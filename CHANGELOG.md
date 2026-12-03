@@ -2,6 +2,10 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-03 (Frame Data + Hitstop Polish) [27c3cec]
+- Frame data + directional attacks: tightened startup frames (jab 2, ftilt 4, etc.), slightly lower dmg/baseKB for better flow while keeping low-TTK, fixed smash input so grounded directional special correctly triggers fsmash/usmash without override.
+- Hitstop + particles: increased hitstop duration (up to 12 frames on strong hits), improved particle spread/life/color for clearer impact feedback.
+
 ## 2026-12-03 (Frame Data + True Short-Hop) [3f59f1c]
 - Frame data + directional attacks: refined startup/active/recovery frames for all moves, added fsmash and usmash (higher KB), directional hitboxes for ftilt/fsmash/utilt/usmash/dtilt/fair, and mapped special button to smash when grounded + direction.
 - True short-hop + fast-fall: fixed 4-frame jumpsquat with release-before-end for short-hop (-11.8), full hop on hold; fast-fall now snaps to 18.0 only once when pressing down while already falling.
