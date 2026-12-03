@@ -2,6 +2,19 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-03 (Full GDD Pass)
+- Implemented full prioritized backlog from GDD v1:
+  - Frame data + directional attacks (jab/ftilt/utilt/dtilt/nair/fair/special)
+  - True short-hop + fast-fall + air control
+  - Hitstop + screen shake + hit particles
+  - Ledge grab + soft platform drop-through
+  - DI + hitstun + tumble animation
+  - Shield visual + shieldstun
+  - Mobile button sizing/feedback already in place
+  - Stick Arena visual proportions and poses
+  - Low-TTK knockback formula
+  - Basic AI spacing + punish
+
 ## 2026-12-03 (GDD Pass)
 - GDD v1 received from critic and set as source of truth
 - Implemented core physics (gravity 0.72, short-hop, fast-fall, air friction)
