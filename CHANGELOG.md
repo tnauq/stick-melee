@@ -2,6 +2,10 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-03 (AI Spacing + Mobile Polish) [0ebe64f]
+- AI spacing: improved approach (dash/walk based on distance), retreat when too close, occasional short-hop approaches, better attack selection (jab/ftilt/nair), and occasional shield use for spacing.
+- Mobile polish: enlarged on-screen buttons to 74px and joystick to 120px with matching stick for better touch targets and responsiveness.
+
 ## 2026-12-03 (Visual Fidelity + Low-TTK Retune) [724a2a5]
 - Visual fidelity: Stick Arena-style proportions (thinner 3.2px lines, larger 15px head, shoulder-based arms, idle bob, attack-specific poses for jab/ftilt/utilt/dtilt/nair/fair, refined limb lengths).
 - Low-TTK retune: higher percent scaling (0.48), velocity multiplier (0.062), boosted baseKB/dmg on jab/ftilt/fair/special so kills occur around 70-110%.
