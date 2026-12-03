@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1.0">
+<title>Stick Melee - Low TTK Platform Fighter</title>
+<style>
+body { margin: 0; background: #000; overflow: hidden; touch-action: none; font-family: monospace; }
+canvas { display: block; width: 100vw; height: 100vh; }
+#ui { position: absolute; bottom: 20px; left: 20px; right: 20px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
+.btn { width: 70px; height: 70px; background: rgba(255,255,255,0.25); border: 3px solid #fff; border-radius: 50%; pointer-events: auto; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 22px; user-select: none; touch-action: none; }
+#joystick { width: 140px; height: 140px; background: rgba(0,0,0,0.5); border: 3px solid #0f0; border-radius: 50%; position: relative; pointer-events: auto; touch-action: none; }
+#stick { width: 60px; height: 60px; background: #0f0; border-radius: 50%; position: absolute; left: 40px; top: 40px; pointer-events: none; }
+#msg { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: #0f0; font-size: 28px; font-weight: bold; text-shadow: 0 0 10px #000; pointer-events: none; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="msg"></div>
+<div id="ui">
+  <div id="joystick"><div id="stick"></div></div>
+  <div style="display:flex; gap:15px;">
+    <div class="btn" id="jump">J</div>
+    <div class="btn" id="attack">A</div>
+    <div class="btn" id="special">B</div>
+    <div class="btn" id="shield">S</div>
+  </div>
+</div>
+<script>
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const msgEl = document.getElementById('msg');
+
+function resize() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resize();
+window.addEventListener('resize', resize);
+
+const gravity = 0.55;
+const friction = 0.85;
+
+function getPlatforms() {
+  const w = canvas.width;
+  const h = canvas.height;
+  const mainW = Math.min(700, w * 0.7);
+  const mainX = (w - mainW) / 2;
+  const mainY = h * 0.72;
+  return [
+    { x: mainX, y: mainY, w: mainW, h: 22, main: true },
+    { x: mainX + mainW*0.15, y: mainY - 140, w: mainW*0.25, h: 16 },
+    { x: mainX + mainW*0.60, y: mainY - 140, w: mainW*0.25, h: 16 },
+    { x: mainX + mainW*0.375, y: mainY - 280, w: mainW*0.25, h: 16 }
+  ];
+}
+
+let platforms = getPlatforms();
+window.addEventListener('resize', () => { platforms = getPlatforms(); });
+
+let players = [
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#111', hp: 0, stocks: 3, jumps: 2, shielding: false, attacking: 0, pose: 'idle' },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#c00', hp: 0, stocks: 3, jumps: 2, shielding: false, attacking: 0, pose: 'idle' }
+];
+
+function resetPositions() {
+  platforms = getPlatforms();
+  const main = platforms[0];
+  players[0].x = main.x + main.w * 0.3;
+  players[0].y = main.y - 40;
+  players[1].x = main.x + main.w * 0.7;
+  players[1].y = main.y - 40;
+  players.forEach(p => { p.vx = 0; p.vy = 0; p.hp = 0; });
+}
+resetPositions();
+
+function drawStick(p) {
+  const t = Date.now() / 120;
+  const speed = Math.abs(p.vx);
+  const running = speed > 1.5 && p.onGround;
+  const jumping = !p.onGround && p.vy < -2;
+  const falling = !p.onGround && p.vy > 2;
+  const attacking = p.attacking > 0;
+
+  let lean = running ? p.facing * 8 : 0;
+  let leg1 = 0, leg2 = 0, arm1 = 0, arm2 = 0, bodyTilt = 0;
+
+  if (running) {
+    const phase = t * (1 + speed * 0.3);
+    leg1 = Math.sin(phase) * 22;
+    leg2 = Math.sin(phase + Math.PI) * 22;
+    arm1 = Math.sin(phase + Math.PI) * 14;
+    arm2 = Math.sin(phase) * 14;
+    bodyTilt = p.facing * 6;
+  } else if (jumping) {
+    leg1 = -18; leg2 = -12; arm1 = -20; arm2 = -10; bodyTilt = -5;
+  } else if (falling) {
+    leg1 = 12; leg2 = 8; arm1 = 15; arm2 = 10; bodyTilt = 4;
+  } else if (attacking) {
+    arm1 = p.facing * 25; arm2 = -5; leg1 = 5; leg2 = -5;
+  }
+
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(bodyTilt * Math.PI / 180);
+  ctx.scale(p.facing, 1);
+
+  ctx.strokeStyle = p.color;
+  ctx.lineWidth = 5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.fillStyle = p.color;
+
+  ctx.beginPath();
+  ctx.arc(0, -48, 16, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(-6, -50, 2.5, 0, Math.PI * 2);
+  ctx.arc(6, -50, 2.5, 0, Math.PI * 2);
+  ctx.fill();
+  if (p.hp > 40) {
+    ctx.strokeStyle = p.color === '#111' ? '#f33' : '#ff0';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-7, -42);
+    ctx.lineTo(7, -42);
+    ctx.stroke();
+  }
+
+  if (p.shielding) {
+    ctx.strokeStyle = 'rgba(0, 255, 255, 0.75)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, -25, 42, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  ctx.strokeStyle = p.color;
+  ctx.lineWidth = 5;
+
+  ctx.beginPath();
+  ctx.moveTo(0, -32);
+  ctx.lineTo(0 + lean * 0.3, 14);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(-22 + arm1, -22);
+  ctx.lineTo(22 + arm2, -22);
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(0, 14);
+  ctx.lineTo(-14 + leg1, 42);
+  ctx.moveTo(0, 14);
+  ctx.lineTo(14 + leg2, 42);
+  ctx.stroke();
+
+  ctx.restore();
+
+  ctx.fillStyle = '#fff';
+  ctx.font = 'bold 20px monospace';
+  ctx.textAlign = 'center';
+  ctx.fillText(p.hp + '%', p.x, p.y - 75);
+  ctx.textAlign = 'left';
+}
+
+function hitTest(a, b) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  return Math.hypot(dx, dy) < 65;
+}
+
+function applyHit(attacker, victim, baseDmg, kbMult = 1) {
+  if (victim.shielding) {
+    baseDmg = Math.floor(baseDmg * 0.3);
+    kbMult *= 0.4;
+  }
+  victim.hp += baseDmg;
+  const kb = (8 + victim.hp * 0.22) * kbMult;
+  const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
+  victim.vx += dir * kb;
+  victim.vy -= kb * 0.55;
+  victim.attacking = 0;
+}
+
+function update() {
+  const p0 = players[0];
+  if (keys['ArrowLeft'] || keys['a'] || keys['A']) p0.vx = -6.5;
+  else if (keys['ArrowRight'] || keys['d'] || keys['D']) p0.vx = 6.5;
+  else if (!joyActive) p0.vx *= friction;
+
+  if ((keys['ArrowUp'] || keys['w'] || keys['W']) && p0.onGround) {
+    p0.vy = -16;
+    p0.jumps = 1;
+  }
+  if ((keys[' '] || keys['ArrowUp']) && p0.jumps > 0 && !p0.onGround) {
+    p0.vy = -14;
+    p0.jumps--;
+  }
+
+  if (keys['j'] || keys['J'] || keys['z'] || keys['Z']) {
+    if (!p0.attacking) doAttack(p0);
+  }
+  if (keys['k'] || keys['K'] || keys['x'] || keys['X']) {
+    if (!p0.attacking) doSpecial(p0);
+  }
+  p0.shielding = !!(keys['l'] || keys['L'] || keys['Shift']);
+
+  players.forEach(p => {
+    if (p.vx > 0.4) p.facing = 1;
+    if (p.vx < -0.4) p.facing = -1;
+    p.vy += gravity;
+    p.x += p.vx;
+    p.y += p.vy;
+    if (p.onGround) p.vx *= friction;
+    p.onGround = false;
+
+    platforms.forEach(plat => {
+      const feet = p.y + 40;
+      if (p.x > plat.x - 5 && p.x < plat.x + plat.w + 5 &&
+          feet > plat.y && feet < plat.y + plat.h + 18 && p.vy >= 0) {
+        p.y = plat.y - 40;
+        p.vy = 0;
+        p.onGround = true;
+        p.jumps = 2;
+      }
+    });
+
+    if (p.y > canvas.height + 80 || p.x < -100 || p.x > canvas.width + 100) {
+      p.stocks--;
+      p.hp = 0;
+      if (p.stocks > 0) {
+        const main = platforms[0];
+        p.x = main.x + main.w / 2 + (p.id === 0 ? -80 : 80);
+        p.y = main.y - 100;
+        p.vy = -5;
+        p.vx = 0;
+      }
+    }
+
+    if (p.attacking > 0) p.attacking--;
+  });
+
+  const p2 = players[1];
+  const p1 = players[0];
+  if (p2.stocks > 0 && p1.stocks > 0) {
+    const dist = p1.x - p2.x;
+    if (Math.abs(dist) > 40) p2.vx = Math.sign(dist) * 4.5;
+    else p2.vx *= 0.8;
+    if (Math.random() < 0.015 && p2.onGround) p2.vy = -15;
+    if (Math.random() < 0.025 && Math.abs(dist) < 90) doAttack(p2);
+    if (Math.random() < 0.01) doSpecial(p2);
+  }
+}
+
+function doAttack(p) {
+  if (p.attacking > 0) return;
+  p.attacking = 12;
+  players.forEach(op => {
+    if (op !== p && hitTest(p, op) && Math.sign(op.x - p.x) === p.facing) {
+      applyHit(p, op, 16 + Math.floor(p.hp / 12), 1.1);
+    }
+  });
+}
+
+function doSpecial(p) {
+  if (p.attacking > 0) return;
+  p.attacking = 18;
+  p.vx = p.facing * 14;
+  players.forEach(op => {
+    if (op !== p && hitTest(p, op)) {
+      applyHit(p, op, 24, 1.4);
+    }
+  });
+}
+
+function draw() {
+  const g = ctx.createLinearGradient(0, 0, 0, canvas.height);
+  g.addColorStop(0, '#050010');
+  g.addColorStop(0.5, '#1a0033');
+  g.addColorStop(1, '#0a0020');
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  ctx.fillStyle = '#ffffff';
+  for (let i = 0; i < 80; i++) {
+    const sx = (i * 73 + Date.now() * 0.01) % canvas.width;
+    const sy = (i * 47) % canvas.height;
+    ctx.globalAlpha = 0.4 + (i % 5) * 0.12;
+    ctx.fillRect(sx, sy, 2, 2);
+  }
+  ctx.globalAlpha = 1;
+
+  platforms.forEach((plat, i) => {
+    const col = plat.main ? '#3a1a5a' : '#4a2a6a';
+    ctx.fillStyle = col;
+    ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+    ctx.strokeStyle = '#cc88ff';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(plat.x, plat.y, plat.w, plat.h);
+    if (plat.main) {
+      ctx.fillStyle = '#2a1040';
+      ctx.fillRect(plat.x + 20, plat.y + plat.h, plat.w - 40, 12);
+    }
+  });
+
+  players.forEach(drawStick);
+
+  ctx.fillStyle = '#0f0';
+  ctx.font = 'bold 26px monospace';
+  ctx.fillText('P1  ' + players[0].stocks + ' ★', 30, 50);
+  ctx.fillText('P2  ' + players[1].stocks + ' ★', canvas.width - 160, 50);
+
+  if (players[0].stocks <= 0) {
+    msgEl.textContent = 'P2 WINS!';
+  } else if (players[1].stocks <= 0) {
+    msgEl.textContent = 'P1 WINS!';
+  } else {
+    msgEl.textContent = '';
+  }
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+loop();
+
+const stick = document.getElementById('stick');
+const joystick = document.getElementById('joystick');
+let joyActive = false;
+let joyOrigin = { x: 0, y: 0 };
+
+joystick.addEventListener('touchstart', e => {
+  e.preventDefault();
+  joyActive = true;
+  const t = e.touches[0];
+  joyOrigin = { x: t.clientX, y: t.clientY };
+}, { passive: false });
+
+document.addEventListener('touchmove', e => {
+  if (!joyActive) return;
+  e.preventDefault();
+  const t = e.touches[0];
+  let dx = t.clientX - joyOrigin.x;
+  let dy = t.clientY - joyOrigin.y;
+  const dist = Math.min(50, Math.hypot(dx, dy));
+  const ang = Math.atan2(dy, dx);
+  stick.style.left = (40 + Math.cos(ang) * dist) + 'px';
+  stick.style.top = (40 + Math.sin(ang) * dist) + 'px';
+  players[0].vx = Math.cos(ang) * 7 * (dist / 50);
+  if (dy < -25 && players[0].onGround) {
+    players[0].vy = -16;
+    players[0].jumps = 1;
+  }
+}, { passive: false });
+
+document.addEventListener('touchend', e => {
+  joyActive = false;
+  stick.style.left = '40px';
+  stick.style.top = '40px';
+  if (!keys['ArrowLeft'] && !keys['ArrowRight'] && !keys['a'] && !keys['d']) {
+    players[0].vx = 0;
+  }
+}, { passive: false });
+
+document.getElementById('jump').addEventListener('touchstart', e => {
+  e.preventDefault();
+  const p = players[0];
+  if (p.onGround) {
+    p.vy = -16;
+    p.jumps = 1;
+  } else if (p.jumps > 0) {
+    p.vy = -14;
+    p.jumps--;
+  }
+}, { passive: false });
+
+document.getElementById('attack').addEventListener('touchstart', e => {
+  e.preventDefault();
+  doAttack(players[0]);
+}, { passive: false });
+
+document.getElementById('special').addEventListener('touchstart', e => {
+  e.preventDefault();
+  doSpecial(players[0]);
+}, { passive: false });
+
+document.getElementById('shield').addEventListener('touchstart', e => {
+  e.preventDefault();
+  players[0].shielding = true;
+}, { passive: false });
+document.getElementById('shield').addEventListener('touchend', () => {
+  players[0].shielding = false;
+});
+
+const keys = {};
+document.addEventListener('keydown', e => { keys[e.key] = true; e.preventDefault(); });
+document.addEventListener('keyup', e => { keys[e.key] = false; });
+</script>
+</body>
+</html>
