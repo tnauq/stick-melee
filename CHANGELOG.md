@@ -2,6 +2,15 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-03 (GDD Pass)
+- GDD v1 received from critic and set as source of truth
+- Implemented core physics (gravity 0.72, short-hop, fast-fall, air friction)
+- Added frame data structure and basic directional attacks (jab/ftilt/nair/special)
+- Added hitstop on hit
+- Updated stage layout to GDD Battlefield proportions
+- Updated stick proportions, line weight, and poses toward Stick Arena style
+- Mobile buttons enlarged to 68px with press feedback
+
 ## 2026-12-03
 - Initial game created and hosted
 - Fixed JS crash (keys/joyActive declared before use)
