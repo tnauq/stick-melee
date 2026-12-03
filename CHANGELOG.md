@@ -2,6 +2,10 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-03 (Visual Fidelity + Low-TTK Retune) [724a2a5]
+- Visual fidelity: Stick Arena-style proportions (thinner 3.2px lines, larger 15px head, shoulder-based arms, idle bob, attack-specific poses for jab/ftilt/utilt/dtilt/nair/fair, refined limb lengths).
+- Low-TTK retune: higher percent scaling (0.48), velocity multiplier (0.062), boosted baseKB/dmg on jab/ftilt/fair/special so kills occur around 70-110%.
+
 ## 2026-12-03 (Shield + Mobile Short-Hop) [46adfff]
 - Shield fidelity: added proper shieldstun (5-20 frames based on damage), input lock during stun, red pulsing shield visual, reduced damage, small pushback, and hit particles on shield.
 - True short-hop on mobile: jump button press duration <80ms triggers short-hop (-11.8), longer hold does full hop. Joystick up also starts jumpsquat. Mobile attack now uses stick direction for ftilt/utilt/dtilt/fair.
