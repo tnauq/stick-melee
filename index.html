@@ -81,8 +81,8 @@ let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); });
 
 let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#000000', hp: 0, stocks: 3, jumps: 2, shielding: false, attackFrame: 0, attackType: null, jumpsquat: 0, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle' },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#b00000', hp: 0, stocks: 3, jumps: 2, shielding: false, attackFrame: 0, attackType: null, jumpsquat: 0, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle' }
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#000000', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle' },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#b00000', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle' }
 ];
 
 function resetPositions() {
@@ -92,7 +92,7 @@ function resetPositions() {
   players[0].y = main.y - 40;
   players[1].x = main.x + main.w * 0.7;
   players[1].y = main.y - 40;
-  players.forEach(p => { p.vx = 0; p.vy = 0; p.hp = 0; p.attackFrame = 0; p.jumps = 2; p.hitstun = 0; p.tumble = false; p.ledge = false; });
+  players.forEach(p => { p.vx = 0; p.vy = 0; p.hp = 0; p.attackFrame = 0; p.jumps = 2; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; });
 }
 resetPositions();
 
@@ -175,11 +175,12 @@ function drawStick(p) {
     ctx.lineWidth = 4;
   }
 
-  if (p.shielding) {
-    ctx.strokeStyle = 'rgba(0, 255, 255, 0.65)';
+  if (p.shielding || p.shieldStun > 0) {
+    const size = 38 + Math.sin(Date.now() / 80) * 2;
+    ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 100, 100, 0.8)' : 'rgba(0, 255, 255, 0.65)';
     ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.arc(0, -20, 40, 0, Math.PI * 2);
+    ctx.arc(0, -20, size, 0, Math.PI * 2);
     ctx.stroke();
     ctx.strokeStyle = p.color;
     ctx.lineWidth = 4;
@@ -218,15 +219,26 @@ function hitTest(a, b) {
 }
 
 function applyHit(attacker, victim, dmg, baseKB, angle) {
-  if (victim.shielding) {
-    dmg = Math.floor(dmg * 0.25);
-    baseKB *= 0.35;
-    attacker.hitstop = Math.max(attacker.hitstop, 7);
+  if (victim.shielding || victim.shieldStun > 0) {
+    const shieldDmg = Math.floor(dmg * 0.25);
+    victim.hp += shieldDmg;
+    const shieldStun = Math.min(20, Math.max(5, Math.floor(dmg * 0.6)));
+    victim.shieldStun = shieldStun;
+    attacker.hitstop = Math.max(attacker.hitstop, 8);
+    // small pushback
+    const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
+    victim.vx += dir * 2.5;
+    spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 4);
+    shake = Math.min(6, 2 + Math.floor(dmg / 5));
+    return;
   }
   victim.hp += dmg;
   let kb = (baseKB + victim.hp * 0.28);
-  if (keys['ArrowLeft'] || keys['a'] || joyDx < -0.2) angle -= 12;
-  if (keys['ArrowRight'] || keys['d'] || joyDx > 0.2) angle += 12;
+  // DI
+  let diX = 0;
+  if (keys['ArrowLeft'] || keys['a'] || joyDx < -0.2) diX = -1;
+  if (keys['ArrowRight'] || keys['d'] || joyDx > 0.2) diX = 1;
+  angle += diX * 15;
   const rad = (angle * Math.PI) / 180;
   const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
   victim.vx += Math.cos(rad) * kb * 0.038 * dir;
@@ -238,12 +250,13 @@ function applyHit(attacker, victim, dmg, baseKB, angle) {
   attacker.hitstop = Math.max(attacker.hitstop, Math.min(6, Math.floor(dmg / 4) + 2));
   victim.attackFrame = 0;
   victim.ledge = false;
+  victim.shieldStun = 0;
   spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8);
   shake = Math.min(8, 3 + Math.floor(dmg / 4));
 }
 
 function startAttack(p, type) {
-  if (p.attackFrame > 0 || p.hitstun > 0) return;
+  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0) return;
   p.attackType = type;
   p.attackFrame = 1;
   p.ledge = false;
@@ -252,8 +265,8 @@ function startAttack(p, type) {
 function update() {
   const p0 = players[0];
 
-  if (p0.hitstun > 0 || p0.hitstop > 0) {
-    // skip input
+  if (p0.hitstun > 0 || p0.hitstop > 0 || p0.shieldStun > 0) {
+    // skip input during stun
   } else {
     let move = 0;
     if (keys['ArrowLeft'] || keys['a'] || keys['A'] || joyDx < -0.12) move = -1;
@@ -265,21 +278,25 @@ function update() {
       p0.vx *= p0.onGround ? groundFriction : airFriction;
     }
 
-    if ((keys[' '] || keys['ArrowUp'] || keys['w'] || keys['W']) && p0.onGround && p0.jumpsquat === 0) {
+    const jumpPressed = keys[' '] || keys['ArrowUp'] || keys['w'] || keys['W'] || p0.jumpHeld;
+    if (jumpPressed && p0.onGround && p0.jumpsquat === 0) {
       p0.jumpsquat = 1;
     }
     if (p0.jumpsquat > 0) {
       p0.jumpsquat++;
-      if (p0.jumpsquat > 4 || !(keys[' '] || keys['ArrowUp'] || keys['w'] || keys['W'])) {
-        p0.vy = p0.jumpsquat <= 4 ? shortHop : fullJump;
+      const stillHeld = keys[' '] || keys['ArrowUp'] || keys['w'] || keys['W'] || p0.jumpHeld;
+      if (p0.jumpsquat > 5 || !stillHeld) {
+        p0.vy = (p0.jumpsquat <= 5 && !stillHeld) ? shortHop : fullJump;
         p0.onGround = false;
         p0.jumps = 1;
         p0.jumpsquat = 0;
+        p0.jumpHeld = false;
       }
     }
-    if ((keys[' '] || keys['ArrowUp']) && p0.jumps > 0 && !p0.onGround && p0.jumpsquat === 0 && !p0.ledge) {
+    if ((keys[' '] || keys['ArrowUp'] || p0.jumpHeld) && p0.jumps > 0 && !p0.onGround && p0.jumpsquat === 0 && !p0.ledge) {
       p0.vy = doubleJump;
       p0.jumps--;
+      p0.jumpHeld = false;
     }
 
     if ((keys['ArrowDown'] || keys['s'] || keys['S'] || joyDy > 0.3) && !p0.onGround && p0.vy > 0) {
@@ -305,6 +322,7 @@ function update() {
   players.forEach(p => {
     if (p.hitstop > 0) { p.hitstop--; return; }
     if (p.hitstun > 0) p.hitstun--;
+    if (p.shieldStun > 0) p.shieldStun--;
 
     if (p.attackFrame > 0 && p.attackType) {
       const atk = attacks[p.attackType];
@@ -371,7 +389,7 @@ function update() {
 
   const p2 = players[1];
   const p1 = players[0];
-  if (p2.stocks > 0 && p1.stocks > 0 && p2.hitstop === 0 && p2.hitstun === 0 && p2.attackFrame === 0) {
+  if (p2.stocks > 0 && p1.stocks > 0 && p2.hitstop === 0 && p2.hitstun === 0 && p2.attackFrame === 0 && p2.shieldStun === 0) {
     const dist = p1.x - p2.x;
     const ad = Math.abs(dist);
     if (ad > 140) p2.vx = Math.sign(dist) * walkSpeed;
@@ -464,7 +482,9 @@ document.addEventListener('touchmove', e => {
   joyDx = (dist / 48) * Math.cos(ang);
   joyDy = (dist / 48) * Math.sin(ang);
   if (Math.abs(joyDx) > 0.12) players[0].vx = joyDx * (Math.abs(joyDx) > 0.6 ? dashSpeed : walkSpeed);
-  if (joyDy < -0.3 && players[0].onGround) { players[0].vy = fullJump; players[0].jumps = 1; }
+  if (joyDy < -0.3 && players[0].onGround && players[0].jumpsquat === 0) {
+    players[0].jumpsquat = 1;
+  }
 }, { passive: false });
 
 document.addEventListener('touchend', e => {
@@ -472,16 +492,40 @@ document.addEventListener('touchend', e => {
   stick.style.left = '33px'; stick.style.top = '33px';
 }, { passive: false });
 
+let jumpTouchStart = 0;
 document.getElementById('jump').addEventListener('touchstart', e => {
   e.preventDefault();
+  jumpTouchStart = Date.now();
+  players[0].jumpHeld = true;
   const p = players[0];
-  if (p.onGround) { p.vy = fullJump; p.jumps = 1; }
-  else if (p.jumps > 0) { p.vy = doubleJump; p.jumps--; }
+  if (p.onGround && p.jumpsquat === 0) {
+    p.jumpsquat = 1;
+  }
 }, { passive: false });
+document.getElementById('jump').addEventListener('touchend', e => {
+  players[0].jumpHeld = false;
+  const holdTime = Date.now() - jumpTouchStart;
+  const p = players[0];
+  if (p.jumpsquat > 0) {
+    p.vy = holdTime < 80 ? shortHop : fullJump;
+    p.onGround = false;
+    p.jumps = 1;
+    p.jumpsquat = 0;
+  } else if (p.jumps > 0 && !p.onGround) {
+    p.vy = doubleJump;
+    p.jumps--;
+  }
+});
 
 document.getElementById('attack').addEventListener('touchstart', e => {
   e.preventDefault();
-  startAttack(players[0], players[0].onGround ? 'jab' : 'nair');
+  const p = players[0];
+  let type = 'jab';
+  if (!p.onGround) type = Math.abs(joyDx) > 0.2 ? 'fair' : 'nair';
+  else if (Math.abs(joyDx) > 0.2) type = 'ftilt';
+  else if (joyDy > 0.3) type = 'dtilt';
+  else if (joyDy < -0.3) type = 'utilt';
+  startAttack(p, type);
 }, { passive: false });
 
 document.getElementById('special').addEventListener('touchstart', e => {
