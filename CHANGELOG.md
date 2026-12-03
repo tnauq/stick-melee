@@ -2,6 +2,10 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-03 (Bair/Dair + Ledge Polish) [35948c6]
+- Frame data + directional attacks: added bair (startup 4, angle 140, back hitbox) and dair (startup 6, angle 270, downward hitbox) with matching poses, keyboard/mobile input mapping (air + back/down), and AI usage.
+- Ledge + soft platforms: ledge hang now persists (skips gravity/movement while hanging), improved snap range, jump-from-ledge release with short-hop, away-direction release; soft platforms continue to support drop-through on hold-down.
+
 ## 2026-12-03 (Frame Data + Hitstop Polish) [27c3cec]
 - Frame data + directional attacks: tightened startup frames (jab 2, ftilt 4, etc.), slightly lower dmg/baseKB for better flow while keeping low-TTK, fixed smash input so grounded directional special correctly triggers fsmash/usmash without override.
 - Hitstop + particles: increased hitstop duration (up to 12 frames on strong hits), improved particle spread/life/color for clearer impact feedback.
