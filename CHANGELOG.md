@@ -2,6 +2,10 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-03 (DI + Tumble + Visual Fidelity) [031c6f8]
+- DI + tumble: stronger horizontal (×28) and vertical (×12) DI based on stick/key strength, earlier tumble threshold (kb > 48), improved flailing-limb tumble animation with continuous spin.
+- Visual fidelity: thinner lines (2.9px), larger head (16px), refined attack-specific poses (more exaggerated limbs for jab/ftilt/utilt/etc.), stronger idle bob.
+
 ## 2026-12-03 (Bair/Dair + Ledge Polish) [35948c6]
 - Frame data + directional attacks: added bair (startup 4, angle 140, back hitbox) and dair (startup 6, angle 270, downward hitbox) with matching poses, keyboard/mobile input mapping (air + back/down), and AI usage.
 - Ledge + soft platforms: ledge hang now persists (skips gravity/movement while hanging), improved snap range, jump-from-ledge release with short-hop, away-direction release; soft platforms continue to support drop-through on hold-down.
