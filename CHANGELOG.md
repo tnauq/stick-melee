@@ -2,6 +2,10 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-03 (Hitstop Formula + Shield Fidelity) [f8d1a81]
+- Hitstop + particles: Melee-style hitlag formula (floor(dmg/3 + 3), capped 14), more particles on strong hits (up to 16), directional/colorful particle burst for clearer impact.
+- Shield fidelity: shield visual radius shrinks with HP (42 - hp*0.15, min 22), slightly higher shieldstun scaling (0.65x dmg, 6-22 frames), better stun feedback.
+
 ## 2026-12-03 (DI + Tumble + Visual Fidelity) [031c6f8]
 - DI + tumble: stronger horizontal (×28) and vertical (×12) DI based on stick/key strength, earlier tumble threshold (kb > 48), improved flailing-limb tumble animation with continuous spin.
 - Visual fidelity: thinner lines (2.9px), larger head (16px), refined attack-specific poses (more exaggerated limbs for jab/ftilt/utilt/etc.), stronger idle bob.
