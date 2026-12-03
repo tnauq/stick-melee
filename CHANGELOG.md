@@ -2,6 +2,10 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-03 (Frame Data + Short-Hop Polish) [d0d250d]
+- Frame data + directional attacks: refined startup/active/recovery closer to Melee feel (jab 3/2/6, ftilt 5/3/10, etc.), added dash attack (startup 5, angle 48) triggered on high ground speed, improved directional hitboxes with per-move ranges, and directional particle bursts based on hit angle.
+- True short-hop + fast-fall: fast-fall now sticky (holds max(vy, 18.0) while down is held), mobile short-hop threshold restored to <80ms hold, consistent jumpsquat release detection for short-hop.
+
 ## 2026-12-03 (Hitstop Formula + Shield Fidelity) [f8d1a81]
 - Hitstop + particles: Melee-style hitlag formula (floor(dmg/3 + 3), capped 14), more particles on strong hits (up to 16), directional/colorful particle burst for clearer impact.
 - Shield fidelity: shield visual radius shrinks with HP (42 - hp*0.15, min 22), slightly higher shieldstun scaling (0.65x dmg, 6-22 frames), better stun feedback.
