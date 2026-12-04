@@ -1,3 +1,11 @@
+## 2026-12-04T14:24-06:00 [IMPLEMENT] Melee ledge hang limit and slow getups at 100%+
+
+- Added LEDGE_HANG_MAX=300, LEDGE_SLOW_EXTRA=20. At ledgeT>=300 option becomes drop with noLedgeT=30. Ledge action dur += 20 if hp>=100. Ledge-attack hit window adjusted to a.dur-16..-13 so same frames below 100%.
+- tools/check.sh: OK (2165 lines, 295 passed).
+- TODO-PASS  Item 3: idle on the ledge: still hanging at ~290 frames, auto-drop by 305, no regrab for 25+ frames  (at290=true dropped=true noLedgeT=25)
+- TODO-PASS  Item 3: ledge getup lasts 30 frames below 100%, 50 at 120%, and both end standing on stage  (dur 30/50 done true/true)
+- TODO-PASS  Item 3: ledge attack at 120% still hits a target 50 in (8 damage)  (dmg=8)
+
 ## 2026-12-04T14:22-06:00 [IMPLEMENT] Final Destination stage + title stage select
 
 - Added STAGES {battlefield, fd}, currentStage, settings.stage default battlefield. getPlatforms uses currentStage (fd = 900-wide main, centred). Title m-stage cycles it; startMatch sets currentStage before restart.
