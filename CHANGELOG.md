@@ -1,3 +1,10 @@
+## 2026-12-04T15:17-06:00 [IMPLEMENT] Slow ledge attack: draw the kick on the hit frames
+
+- In poseFor case 'ledgeattack' and the swinging trail check, use lt = a.t - (a.dur - 40) so the kick/swing aligns with the delayed hit window (dur-16..dur-13) when ledge options are +20 frames at 100%+. Below 100% lt === a.t, no change.
+- tools/check.sh: OK (2166 lines, 308 passed).
+- TODO-PASS  Item 2: ledge attack at 50% and 120%: the hit frame is inside the swing (trail) frames  (50%: hit 23 swing 21-28; 120%: hit 43 swing 41-48)
+- TODO-PASS  Item 2: at 120% the swing starts on frame 40+ (no kick during the slow climb), at 50% unchanged (frame 21-22)  (120%: 41, 50%: 21)
+
 ## 2026-12-04T15:16-06:00 [IMPLEMENT] Fsmash KO% against recovering opponent: 115% -> 100%
 
 - Changed attacks.fsmash kbg from 110 to 120 so a charged-or-not fsmash from center KOs a recovering Hard CPU at 100% on both battlefield and fd (was 115/110).
