@@ -2,6 +2,10 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-04 (Hitstop Formula + Persistent Ledge) [cfc6ad4]
+- Hitstop + particles: Melee-style hitlag formula (floor(dmg/3 + 3), capped 14), more particles on strong hits (up to ~16+), directional/colorful particle burst for clearer impact.
+- Ledge + soft platforms: ledge hang now persists (skips gravity/movement while hanging), improved snap range, jump-from-ledge release with short-hop, away-direction release; soft platforms continue to support drop-through on hold-down. AI auto-releases.
+
 ## 2026-12-04 (Frame Data + Directional Attacks + Sticky Fast-Fall) [1ed57e8]
 - Frame data + directional attacks: added bair (startup 4/active 3/recovery 10, angle 140, reverse hitbox) and dair (startup 6/active 3/recovery 12, angle 270, downward hitbox) with matching poses, keyboard (air + opposite direction/down) and mobile stick mapping, AI usage of fair/nair.
 - True short-hop + fast-fall: sticky fast-fall (once triggered with down while falling, stays at 18.0 until landing), consistent short-hop on mobile with <80ms threshold, fastFalling flag reset on land/hit/ledge.
