@@ -1,3 +1,15 @@
+## 2026-12-04T14:22-06:00 [IMPLEMENT] Final Destination stage + title stage select
+
+- Added STAGES {battlefield, fd}, currentStage, settings.stage default battlefield. getPlatforms uses currentStage (fd = 900-wide main, centred). Title m-stage cycles it; startMatch sets currentStage before restart.
+- tools/check.sh: OK (2162 lines, 295 passed).
+- TODO-PASS  Item 2: settings.stage defaults to battlefield; STAGES has battlefield and fd  (stage=battlefield)
+- TODO-PASS  Item 2: m-stage toggles battlefield -> fd -> battlefield and its label changes  (fd/battlefield "Battlefield" -> "Final Dest.")
+- TODO-PASS  Item 2: fd = one main platform, 860+ wide, centred  (350+900)
+- TODO-PASS  Item 2: fd: both players spawn grounded, and a window resize keeps the fd layout  (grounded=true platforms after resize=1)
+- TODO-PASS  Item 2: fd right ledge can be grabbed  (ledge=true)
+- TODO-PASS  Item 2: Hard CPU recovers on fd from 150 out / 80 below at least 7/10 times  (10/10)
+- TODO-PASS  Item 2: fd fuzz 3000 random frames vs CPU + render: no throw, no NaN, still fd after restarts  (err=null nan=0 platforms=1)
+
 ## 2026-12-04T14:20-06:00 [IMPLEMENT] Point-blank hitboxes for jab/utilt/dsmash + nair reach
 
 - Appended body-joint hitboxes: jab dx:18 dy:-20 r:10, utilt dx:8 dy:-40 r:14, dsmash dx:0 dy:22 r:18, nair dx:20 dy:0 r:26. Existing circles stay first.
