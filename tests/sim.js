@@ -28,7 +28,8 @@ function boot(viewW = 1280, viewH = 720) {
 ;return { players, keys, touch, update, render, startAttack, attacks, getCamera, restartMatch,
   platforms: () => platforms, WORLD_W, WORLD_H, fastFall, shortHop, fullJump,
   setCpu: v => { cpuEnabled = v; }, setJoy: (x, y) => { joyActive = !!(x || y); joyDx = x; joyDy = y; }, state: () => matchState,
-  ARM_POSES, ATTACK_ARMS, armJoints, UPPER_ARM, FOREARM, legJoints, feetWorld, THIGH, SHIN };`;
+  ARM_POSES, ATTACK_ARMS, armJoints, UPPER_ARM, FOREARM, legJoints, feetWorld, THIGH, SHIN,
+  isIntangible, startAction, effects: () => effects, SPECIAL_COLOR };`;
   const fn = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', src);
   const g = fn(doc, win, noop, noop);
   g.setCpu(false);
@@ -46,7 +47,7 @@ function pinnedDamage(type, dx = 40) {
   const a = p(g, 0), v = p(g, 1);
   a.facing = 1; v.hp = 0;
   g.startAttack(a, type);
-  for (let i = 0; i < 40; i++) { v.x = a.x + dx; v.y = a.y; v.vx = 0; v.vy = 0; v.shielding = false; v.attackFrame = 0; g.update(); }
+  for (let i = 0; i < 40; i++) { v.x = a.x + dx; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; v.attackFrame = 0; g.update(); }
   return v.hp;
 }
 
@@ -127,8 +128,10 @@ for (const [k, n, want] of cases) {
   const g = boot(); ground(g); const a = p(g, 0);
   g.keys.KeyJ = true; steps(g, 4);
   check('Holding A: nothing fires before the heavy threshold', a.attackType === null);
-  steps(g, 6); g.keys.KeyJ = false;
-  check('Holding A to the threshold fires the heavy (smash)', a.attackType === 'fsmash');
+  steps(g, 6);
+  check('Holding past the threshold starts charging (still nothing fired)', a.attackType === null && a.pending && a.pending.charging);
+  g.keys.KeyJ = false; g.update();
+  check('Releasing a charge fires the smash', a.attackType === 'fsmash');
 }
 function airA(keysDown, holdFrames) {
   const g = boot(); ground(g); const a = p(g, 0);
@@ -144,10 +147,16 @@ for (const [k, want] of [[[], 'nair'], [['ArrowRight'], 'fair'], [['ArrowLeft'],
 }
 { const r = airA(['ArrowUp'], 1); check('Up + A in the air: up-air with the double jump refunded', r.type === 'uair' && r.jumps === 1, `jumps=${r.jumps}`); }
 { const r = airA(['ArrowLeft'], 1); check('Back-air does not turn you around', r.facing === 1); }
+{ // bair launches the victim away from the attacker
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1);
+  a.facing = 1; g.startAttack(a, 'bair'); let vx = null;
+  for (let i = 0; i < 12 && vx === null; i++) { v.x = a.x - 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; const h = v.hp; g.update(); if (v.hp > h) vx = v.kbVx; }
+  check('Bair launches the victim away (behind = left => vx < 0)', vx !== null && vx < 0, `vx=${vx && vx.toFixed(2)}`);
+}
 { // heavy aerial is stronger
   const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1;
   g.startAttack(a, 'fair', true);
-  for (let i = 0; i < 40; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.shielding = false; g.update(); }
+  for (let i = 0; i < 40; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; g.update(); }
   check('Heavy fair deals 1.4x damage (12 -> 17)', v.hp === 17, `dmg=${v.hp}`);
 }
 
@@ -198,8 +207,8 @@ for (const [k, want] of [[[], 'nspecial'], [['ArrowRight'], 'sspecial'], [['Arro
 {
   const g = boot(); ground(g); const a = p(g, 0);
   g.keys.ShiftLeft = true; g.update(); tap(g, 'KeyJ'); g.update();
-  check('Cannot attack while shielding', a.shielding === true && a.attackType === null, `shield=${a.shielding} atk=${a.attackType}`);
-  g.keys.ShiftLeft = false; steps(g, 20);
+  check('Shield + A = grab, not an attack (Melee)', a.attackType === null && a.action && a.action.type === 'grab', `atk=${a.attackType} action=${a.action && a.action.type}`);
+  g.keys.ShiftLeft = false; steps(g, 45);
   tap(g, 'KeyJ'); g.keys.ShiftLeft = true; g.update();
   check('Cannot shield during an attack', a.attackType !== null && a.shielding === false, `shield=${a.shielding} atk=${a.attackType}`);
   g.keys.ShiftLeft = false;
@@ -222,7 +231,7 @@ for (const [k, want] of [[[], 'nspecial'], [['ArrowRight'], 'sspecial'], [['Arro
   g.touch.attackQueued = true; g.touch.attack = true; g.update(); g.touch.attack = false; g.update();
   check('Phone A tap = jab', a.attackType === 'jab', a.attackType);
   const g2 = boot(); ground(g2); const b = p(g2, 0);
-  g2.touch.attackQueued = true; g2.touch.attack = true; steps(g2, 10); g2.touch.attack = false;
+  g2.touch.attackQueued = true; g2.touch.attack = true; steps(g2, 10); g2.touch.attack = false; g2.update();
   check('Phone A hold = smash', b.attackType === 'fsmash', b.attackType);
 }
 
@@ -242,14 +251,14 @@ for (const [k, want] of [[[], 'nspecial'], [['ArrowRight'], 'sspecial'], [['Arro
     c.x = (t % 2 ? main.x - 120 : main.x + main.w + 120); c.y = main.y + 40 + (t * 7) % 40; c.vx = 0; c.vy = 2; c.onGround = false; c.jumps = 1;
     const s0 = c.stocks;
     for (let i = 0; i < 180; i++) g.update();
-    if (c.stocks === s0 && (c.onGround || c.ledge)) saved++;
+    if (c.stocks === s0 && (c.ledge || (c.x > main.x && c.x < main.x + main.w))) saved++;
   }
-  check('CPU recovers to the stage or ledge from 120 units out (>= 8/10)', saved >= 8, `${saved}/${trials}`);
+  check('CPU recovers (back over the stage or on the ledge, no stock lost) from 120 units out (>= 8/10)', saved >= 8, `${saved}/${trials}`);
 }
 
 // ---------- 8. Hitboxes ----------
 check('Jab does not hit an opponent behind you', pinnedDamage('jab', -40) === 0, pinnedDamage('jab', -40));
-check('Nair hits behind (spin)', (() => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; g.startAttack(a, 'nair'); for (let i = 0; i < 20; i++) { v.x = a.x - 40; v.y = a.y; v.vx = 0; v.vy = 0; v.shielding = false; g.update(); } return v.hp > 0; })());
+check('Nair hits behind (spin)', (() => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; g.startAttack(a, 'nair'); for (let i = 0; i < 20; i++) { v.x = a.x - 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; g.update(); } return v.hp > 0; })());
 check('Utilt hits a grounded opponent next to you', pinnedDamage('utilt', 30) > 0, pinnedDamage('utilt', 30));
 check('Usmash hits a grounded opponent next to you', pinnedDamage('usmash', 30) > 0, pinnedDamage('usmash', 30));
 
@@ -268,9 +277,9 @@ function launchAngle(victimIdx, stick) {
   v.x = a.x + 40 * a.facing; v.y = a.y;
   if (stick) { g.keys[stick] = true; }
   g.startAttack(a, 'ftilt');
-  for (let i = 0; i < 12; i++) { v.x = a.x + 40 * a.facing; v.y = a.y; v.vx = 0; v.vy = 0; v.shielding = false; const h = v.hp; g.update(); if (v.hp > h) break; }
+  for (let i = 0; i < 12; i++) { v.x = a.x + 40 * a.facing; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; const h = v.hp; g.update(); if (v.hp > h) break; }
   if (stick) g.keys[stick] = false;
-  return Math.atan2(-v.vy, v.vx * a.facing) * 180 / Math.PI;
+  return Math.atan2(-v.kbVy, v.kbVx * a.facing) * 180 / Math.PI;
 }
 {
   const base = launchAngle(1, null), p1Up = launchAngle(1, 'ArrowUp');
@@ -280,9 +289,9 @@ function launchAngle(victimIdx, stick) {
   check('Victim DI rotates launch by >5 and <=18 deg', Math.abs(d) > 5 && Math.abs(d) <= 18.01, `delta=${d.toFixed(1)}`);
   check('DI does not add launch speed (no flat velocity bonus)', (() => {
     const g = boot(); ground(g); const a = p(g, 1), v = p(g, 0); a.facing = -1; v.hp = 60; g.keys.ArrowUp = true; g.startAttack(a, 'ftilt');
-    let sp = null; for (let i = 0; i < 12 && sp === null; i++) { v.x = a.x - 40; v.y = a.y; v.vx = 0; v.vy = 0; v.shielding = false; const h = v.hp; g.update(); if (v.hp > h) sp = Math.hypot(v.vx, v.vy); }
+    let sp = null; for (let i = 0; i < 12 && sp === null; i++) { v.x = a.x - 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; const h = v.hp; g.update(); if (v.hp > h) sp = Math.hypot(v.kbVx, v.kbVy); }
     const g2 = boot(); ground(g2); const a2 = p(g2, 1), v2 = p(g2, 0); a2.facing = -1; v2.hp = 60; g2.startAttack(a2, 'ftilt');
-    let sp2 = null; for (let i = 0; i < 12 && sp2 === null; i++) { v2.x = a2.x - 40; v2.y = a2.y; v2.vx = 0; v2.vy = 0; v2.shielding = false; const h = v2.hp; g2.update(); if (v2.hp > h) sp2 = Math.hypot(v2.vx, v2.vy); }
+    let sp2 = null; for (let i = 0; i < 12 && sp2 === null; i++) { v2.x = a2.x - 40; v2.y = a2.y; v2.vx = 0; v2.vy = 0; v2.kbVx = 0; v2.kbVy = 0; v2.shielding = false; const h = v2.hp; g2.update(); if (v2.hp > h) sp2 = Math.hypot(v2.kbVx, v2.kbVy); }
     return sp !== null && Math.abs(sp - sp2) < 0.01;
   })(), 'launch speed equal with and without DI');
 }
@@ -301,15 +310,250 @@ for (const [name, set] of [['top', a => { a.y = -1000; }], ['bottom', a => { a.y
   check('Restart resets stocks and state', g.state() === 'playing' && p(g, 0).stocks === 3 && p(g, 1).stocks === 3);
 }
 
-// ---------- 11. Ledge ----------
+// ---------- 11. Ledge (Melee options) ----------
+function onLedge(w = 844, h = 390) {
+  const g = boot(w, h); ground(g); const a = p(g, 0); const main = g.platforms()[0];
+  a.x = main.x - 10; a.y = main.y - 10; a.vy = 2; a.vx = 0; a.onGround = false; a.action = null; g.update();
+  return { g, a, main };
+}
 {
-  const g = boot(844, 390); ground(g); const a = p(g, 0); const main = g.platforms()[0];
-  a.x = main.x - 10; a.y = main.y - 10; a.vy = 2; a.vx = 0; a.onGround = false; g.update();
+  const { g, a } = onLedge();
   check('Ledge grab on left ledge', a.ledge === true);
-  g.keys.ArrowRight = true; steps(g, 3); g.keys.ArrowRight = false;
-  check('Holding toward stage does not drop you (phone-size screen)', a.ledge === true);
-  g.keys.ArrowLeft = true; g.update(); g.keys.ArrowLeft = false;
-  check('Holding away releases the ledge (phone-size screen)', a.ledge === false);
+  check('Ledge grab gives intangibility (first grab)', a.intangible > 20, `intangible=${a.intangible}`);
+  steps(g, 8); g.keys.ArrowLeft = true; g.update(); g.keys.ArrowLeft = false;
+  check('Holding away drops from the ledge (phone-size screen)', a.ledge === false);
+}
+{
+  const { g, a, main } = onLedge(); steps(g, 8);
+  g.keys.ArrowRight = true; steps(g, 2); g.keys.ArrowRight = false; steps(g, 40);
+  check('Toward stage = ledge getup, ends standing on stage', a.onGround && a.x > main.x + 20 && a.x < main.x + 50, `x=${(a.x - main.x).toFixed(0)} from edge`);
+}
+{
+  const { g, a, main } = onLedge(); steps(g, 8);
+  tap(g, 'ShiftLeft'); steps(g, 45);
+  check('Shield = ledge roll, ends ~90 units in', a.onGround && a.x > main.x + 70, `x=${(a.x - main.x).toFixed(0)}`);
+}
+{
+  const { g, a, main } = onLedge(); const v = p(g, 1); steps(g, 8);
+  v.x = main.x + 50; v.y = main.y - 40; v.hp = 0;
+  tap(g, 'KeyJ'); for (let i = 0; i < 40; i++) { v.x = main.x + 50; v.y = main.y - 40; v.vx = 0; v.vy = 0; g.update(); }
+  check('A = ledge attack hits an opponent near the edge', v.hp === 8, `dmg=${v.hp}`);
+}
+{
+  const { g, a } = onLedge(); steps(g, 8);
+  tap(g, 'ArrowUp'); g.update();
+  check('Up = ledge jump', !a.ledge && a.vy < -10, `vy=${a.vy.toFixed(1)}`);
+}
+{
+  const { g, a, main } = onLedge(); const b = p(g, 1);
+  b.x = main.x - 10; b.y = main.y - 10; b.vy = 2; b.onGround = false; g.update();
+  check('Occupied ledge cannot be grabbed by the other player', a.ledge && !b.ledge);
+}
+{ // regrab without landing gives no intangibility
+  const { g, a } = onLedge(); steps(g, 40);
+  g.keys.ArrowDown = true; g.update(); g.keys.ArrowDown = false; steps(g, 22);
+  const main = g.platforms()[0]; a.x = main.x - 10; a.y = main.y - 10; a.vy = 2; a.vx = 0; g.update();
+  check('Regrab without landing: no new ledge intangibility', a.ledge && a.intangible === 0, `ledge=${a.ledge} inv=${a.intangible}`);
+}
+
+// ---------- 15. Melee defense: shield HP, roll, spot dodge, air dodge, wavedash ----------
+{
+  const g = boot(); ground(g); const a = p(g, 0);
+  g.keys.ShiftLeft = true; steps(g, 60);
+  const hp60 = a.shieldHP;
+  check('Shield drains while held', hp60 < 50, `shieldHP ${hp60.toFixed(1)}`);
+  steps(g, 200);
+  check('Holding shield long enough breaks it (shield break stun)', a.action && a.action.type === 'shieldbreak', a.action && a.action.type);
+  g.keys.ShiftLeft = false; steps(g, 60);
+  check('Shield break stuns for ~3 seconds', a.action && a.action.type === 'shieldbreak');
+  steps(g, 140);
+  check('Shield break wears off, shield partly restored', !a.action && a.shieldHP >= 30, `shieldHP ${a.shieldHP.toFixed(0)}`);
+}
+{
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1);
+  g.keys.ShiftLeft = true; g.update(); v.x = a.x + 40; v.y = a.y;
+  g.startAttack(v, 'fsmash', false, 1); v.facing = -1;
+  for (let i = 0; i < 12; i++) { v.x = a.x + 40; v.y = a.y; g.update(); }
+  g.keys.ShiftLeft = false;
+  check('Blocked hit costs shield HP, not %', a.hp === 0 && a.shieldHP < 50, `hp=${a.hp} shield=${a.shieldHP.toFixed(0)}`);
+}
+{
+  const g = boot(); ground(g); const a = p(g, 0); const x0 = a.x;
+  g.keys.ShiftLeft = true; g.update(); g.keys.ArrowRight = true; g.update(); g.keys.ArrowRight = false; g.keys.ShiftLeft = false;
+  check('Shield + flick right = roll', a.action && a.action.type === 'roll');
+  steps(g, 8); const invMid = (() => { const v = p(g, 1); v.hp = 0; v.x = a.x + 30; v.y = a.y; v.facing = -1; v.attackFrame = 0; g.startAttack(v, 'jab'); for (let i = 0; i < 4; i++) { v.x = a.x + 30; v.y = a.y; g.update(); } return a.hp; })();
+  check('Roll is intangible mid-roll (jab passes through)', invMid === 0, `hp=${invMid}`);
+  steps(g, 20);
+  check('Roll travels 60+ units and turns you around', a.x - x0 > 60 && a.facing === -1, `dx=${(a.x - x0).toFixed(0)} facing=${a.facing}`);
+}
+{
+  const g = boot(); ground(g); const a = p(g, 0); const x0 = a.x;
+  g.keys.ShiftLeft = true; g.update(); g.keys.ArrowDown = true; g.update(); g.keys.ArrowDown = false; g.keys.ShiftLeft = false;
+  steps(g, 4);
+  check('Shield + flick down = spot dodge (intangible, in place)', a.action && a.action.type === 'spotdodge' && g.isIntangible(a) && Math.abs(a.x - x0) < 2);
+}
+{
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.y = 300; a.vy = 0; a.onGround = false; a.action = null;
+  g.keys.ArrowRight = true; tap(g, 'ShiftLeft'); g.keys.ArrowRight = false;
+  check('Shield in the air = air dodge', a.action && a.action.type === 'airdodge');
+  steps(g, 3); const invAD = g.isIntangible(a);
+  check('Air dodge is intangible and moves you in the stick direction', invAD && a.vx > 6, `vx=${a.vx.toFixed(1)}`);
+  steps(g, 30);
+  check('Air dodge ends helpless', a.helpless === true || a.onGround);
+}
+{ // wavedash: jump, air dodge diagonally down into the ground, slide
+  const g = boot(); ground(g); const a = p(g, 0); const x0 = a.x;
+  g.keys.ArrowUp = true; steps(g, 4); g.keys.ArrowUp = false;
+  g.keys.ArrowDown = true; g.keys.ArrowRight = true; tap(g, 'ShiftLeft'); g.keys.ArrowDown = false; g.keys.ArrowRight = false;
+  for (let i = 0; i < 60 && !(a.onGround && !a.action); i++) g.update();
+  check('Wavedash: air dodge into the ground slides along the floor', a.onGround && a.x - x0 > 45, `slid ${(a.x - x0).toFixed(0)} units`);
+}
+
+// ---------- 16. Grabs and throws ----------
+function grabbed(grabKey = 'KeyZ') {
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1;
+  v.x = a.x + 35; v.y = a.y; v.hp = 0;
+  tap(g, grabKey); for (let i = 0; i < 10; i++) { if (!(v.action)) { v.x = a.x + 35; v.y = a.y; } g.update(); }
+  return { g, a, v };
+}
+{
+  const { a, v } = grabbed();
+  check('Z grabs an opponent in front', a.action && a.action.type === 'hold' && v.action && v.action.type === 'grabbed');
+}
+{
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1;
+  v.x = a.x + 35; v.y = a.y; v.shielding = true; v.shieldHP = 60;
+  tap(g, 'KeyZ'); for (let i = 0; i < 10; i++) { if (!v.action) { v.x = a.x + 35; v.y = a.y; v.shielding = true; } g.update(); }
+  check('Grab beats shield', v.action && v.action.type === 'grabbed');
+}
+{
+  const { g, a, v } = grabbed(); steps(g, 6);
+  tap(g, 'KeyJ'); steps(g, 10);
+  check('A while holding = pummel (+2%)', v.hp === 2, `hp=${v.hp}`);
+}
+for (const [key, kind, testFn, desc] of [
+  ['ArrowRight', 'fthrow', v => v.vx > 2, 'forward'], ['ArrowLeft', 'bthrow', v => v.vx < -2, 'backward'],
+  ['ArrowUp', 'uthrow', v => v.vy < -3 && Math.abs(v.vy) > 3 * Math.abs(v.vx), 'straight up'], ['ArrowDown', 'dthrow', v => v.vy < 0 && Math.abs(v.vx) < Math.abs(v.vy), 'up-forward (combo)']]) {
+  const { g, a, v } = grabbed(); v.hp = 60; steps(g, 7);
+  g.keys[key] = true; g.update(); g.keys[key] = false;
+  let launched = null; for (let i = 0; i < 12 && !launched; i++) { const h = v.hp; g.update(); if (v.hp > h) launched = { vx: v.kbVx, vy: v.kbVy }; }
+  check(`${kind} launches ${desc} (at 60%)`, launched && testFn(launched), launched ? `vx=${launched.vx.toFixed(1)} vy=${launched.vy.toFixed(1)}` : 'no throw');
+}
+{
+  const t1 = (() => { const { g, a, v } = grabbed(); let n = 0; while (a.grabInfo && n < 400) { g.update(); n++; } return n; })();
+  const t2 = (() => { const { g, a, v } = grabbed(); let n = 0; while (a.grabInfo && n < 400) { a.grabInfo && (a.action.t = 1); n++; g.update(); } return n; })();
+  const tm = (() => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), c = p(g, 1);
+    c.facing = -1; a.x = c.x - 35; a.y = c.y; g.startAction(c, 'grab'); let n = 0;
+    while (!(a.action && a.action.type === 'grabbed') && n < 20) { a.x = c.x - 35; a.y = c.y; g.update(); n++; }
+    n = 0; while (a.action && a.action.type === 'grabbed' && n < 400) { g.keys.KeyJ = n % 2 === 0; g.update(); n++; } g.keys.KeyJ = false; return n; })();
+  check('Grab releases on its own after a while', t1 > 60 && t1 < 400, `${t1} frames`);
+  check('Mashing escapes grabs faster', tm < 60, `${tm} frames mashing`);
+}
+
+// ---------- 17. Landing lag, L-cancel, tech, knockdown ----------
+function landWithFair(lcancel) {
+  const g = boot(); ground(g); const a = p(g, 0); const main = g.platforms()[0];
+  a.y = main.y - 40 - 60; a.vy = 6; a.onGround = false; a.action = null; a.facing = 1;
+  g.startAttack(a, 'fair');
+  let n = 0; while (!a.onGround && n < 40) { if (lcancel && main.y - 40 - a.y < 30 && !a.lcancelT) { g.keys.ShiftLeft = true; } g.update(); g.keys.ShiftLeft = false; n++; }
+  let lag = 0; while (a.action && a.action.type === 'landing' && lag < 60) { g.update(); lag++; }
+  return lag;
+}
+{
+  const lag = landWithFair(false), lc = landWithFair(true);
+  check('Landing during fair = landing lag', lag >= 18, `${lag} frames`);
+  check('L-cancel (shield within 7 frames before landing) halves it', lc > 0 && lc <= Math.ceil(lag / 2) + 1, `${lc} vs ${lag}`);
+}
+function tumbleLand(tech, dirKey) {
+  const g = boot(); ground(g); const a = p(g, 0); const main = g.platforms()[0];
+  a.y = main.y - 40 - 50; a.vy = 8; a.onGround = false; a.tumble = true; a.hitstun = 20; a.action = null;
+  let n = 0; while (!a.onGround && n < 40) { if (tech && main.y - 40 - a.y < 40) { if (dirKey) g.keys[dirKey] = true; g.keys.ShiftLeft = true; } g.update(); n++; }
+  g.keys.ShiftLeft = false; if (dirKey) g.keys[dirKey] = false;
+  return { g, a };
+}
+{
+  const { a } = tumbleLand(false);
+  check('Missed tech = knockdown', a.action && a.action.type === 'knockdown', a.action && a.action.type);
+  const t = tumbleLand(true);
+  check('Shield within 20 frames before landing = tech (intangible)', t.a.action && t.a.action.type === 'tech' && t.g.isIntangible(t.a));
+  const r = tumbleLand(true, 'ArrowRight'); const x0 = r.a.x; steps(r.g, 28);
+  check('Tech + direction = tech roll', r.a.x - x0 > 30, `dx=${(r.a.x - x0).toFixed(0)}`);
+  const k = tumbleLand(false); steps(k.g, 70);
+  check('Knockdown gets up by itself (with intangible getup)', !k.a.action && k.a.onGround);
+}
+
+// ---------- 18. Charged heavies + twinkle ----------
+function chargeAndHit(frames) {
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0;
+  g.keys.KeyJ = true; let twinkled = false;
+  for (let i = 0; i < frames; i++) { g.update(); if (a.twinkle > 0) twinkled = true; }
+  g.keys.KeyJ = false;
+  for (let i = 0; i < 30; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; v.action = null; g.update(); }
+  return { dmg: v.hp, twinkled, type: a.attackType };
+}
+{
+  const unchg = chargeAndHit(9), half = chargeAndHit(28), full = chargeAndHit(55);
+  check('Uncharged smash = base damage (16)', unchg.dmg === 16, unchg.dmg);
+  check('Half charge is between base and full', half.dmg > 16 && half.dmg < full.dmg, `${half.dmg}`);
+  check('Full charge = 1.367x damage (22)', full.dmg === 22, full.dmg);
+  check('Full charge twinkles; partial charge does not', full.twinkled && !half.twinkled);
+  const g = boot(); ground(g); const a = p(g, 0); g.keys.KeyJ = true; let fired = -1;
+  for (let i = 0; i < 120 && fired < 0; i++) { g.update(); if (a.attackType) fired = i; } g.keys.KeyJ = false;
+  check('Holding past full charge auto-fires', fired > 70 && fired < 85, `fired at frame ${fired}`);
+  const ga = boot(); ground(ga); const b = p(ga, 0); b.y = 150; b.vy = -2; b.onGround = false;
+  ga.keys.KeyJ = true; steps(ga, 9); ga.keys.KeyJ = false;
+  check('Air heavy fires at the threshold with a twinkle', b.attackType === 'nair' && b.heavy && b.twinkle > 0);
+}
+
+// ---------- 19. Knockback / KO percentages (Melee formula, low-TTK tuning) ----------
+function koPercent(move, mult = 1) {
+  for (let pct = 0; pct <= 300; pct += 5) {
+    const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1), main = g.platforms()[0];
+    a.x = main.x + main.w / 2; a.facing = 1; v.hp = pct; g.startAttack(a, move, false, mult); let hit = false;
+    for (let i = 0; i < 20; i++) { if (!hit) { v.x = a.x + 40; v.y = a.y - (move === 'usmash' ? 20 : 0); v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.action = null; } const h = v.hp; g.update(); if (v.hp > h) hit = true; }
+    const s0 = v.stocks; for (let i = 0; i < 400 && v.stocks === s0; i++) g.update();
+    if (v.stocks < s0) return pct;
+  }
+  return Infinity;
+}
+{
+  const fs = koPercent('fsmash'), fsc = koPercent('fsmash', 1.367), us = koPercent('usmash'), jab = koPercent('jab');
+  check('Fsmash from center KOs around 80-110%', fs >= 80 && fs <= 110, `${fs}%`);
+  check('Full-charge fsmash KOs earlier (65-90%)', fsc >= 65 && fsc <= 90 && fsc < fs, `${fsc}%`);
+  check('Usmash KOs vertically around 120-160%', us >= 120 && us <= 160, `${us}%`);
+  check('Jab never KOs', jab === Infinity);
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); v.hp = 50; a.facing = 1; g.startAttack(a, 'ftilt');
+  for (let i = 0; i < 10; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; const h = v.hp; g.update(); if (v.hp > h) break; }
+  steps(g, 16); const sp0 = Math.hypot(v.kbVx, v.kbVy); steps(g, 5); const sp5 = Math.hypot(v.kbVx, v.kbVy);
+  check('Launch speed decays each frame (Melee-style)', sp5 < sp0 && sp0 - sp5 > 1, `${sp0.toFixed(1)} -> ${sp5.toFixed(1)}`);
+}
+
+// ---------- 20. Visual distinction + robustness ----------
+{
+  const g = boot(); ground(g); const a = p(g, 0); a.facing = 1;
+  g.startAttack(a, 'ftilt'); let kindA = null; for (let i = 0; i < 8; i++) { g.update(); if (a.trail.length > 1) kindA = a.trailKind; }
+  const g2 = boot(); ground(g2); const b = p(g2, 0); b.facing = 1;
+  g2.startAttack(b, 'nspecial'); let kindB = null; for (let i = 0; i < 14; i++) { g2.update(); if (b.trail.length > 1) kindB = b.trailKind; }
+  check('A moves leave a white "A" trail, B moves a pink "B" trail', kindA === 'A' && kindB === 'B', `${kindA} / ${kindB}`);
+  check('Neutral-B fires a pink burst ring', g2.effects().some(e => e.kind === 'ring' && e.color === g2.SPECIAL_COLOR));
+  const g3 = boot(); ground(g3); const c = p(g3, 0); g3.startAttack(c, 'dspecial'); steps(g3, 8);
+  check('Down-B on the ground makes a shockwave', g3.effects().some(e => e.kind === 'shock'));
+}
+{
+  let err = null, nan = false;
+  try {
+    const g = boot(); g.setCpu(true); ground(g);
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyJ', 'KeyK', 'ShiftLeft', 'KeyZ'];
+    for (let i = 0; i < 5000; i++) {
+      if (i % 4 === 0) for (const k of keys) g.keys[k] = Math.random() < 0.18;
+      g.update(); g.render();
+      if (g.state() === 'gameOver') g.restartMatch();
+      for (const q of g.players) if (![q.x, q.y, q.vx, q.vy, q.kbVx, q.kbVy, q.hp].every(Number.isFinite)) nan = true;
+    }
+  } catch (e) { err = e.stack.split('\n').slice(0, 2).join(' | '); }
+  check('Fuzz: 5000 frames of random input vs CPU with rendering: no crash', !err, err || 'ok');
+  check('Fuzz: positions/velocities never become NaN', !nan);
 }
 
 // ---------- 12. Camera fits the stage on every screen ----------

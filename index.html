@@ -63,6 +63,7 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 100));
 
 const WORLD_W = 1600;
 const WORLD_H = 900;
+const BLAST_TOP = -120;
 const gravity = 0.72;
 const maxFall = 14.5;
 const fastFall = 18.0;
@@ -101,8 +102,8 @@ let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); });
 
 let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0 },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0 }
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0 },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0 }
 ];
 
 function resetPositions() {
@@ -112,29 +113,29 @@ function resetPositions() {
   players[0].y = main.y - 40;
   players[1].x = main.x + main.w * 0.7;
   players[1].y = main.y - 40;
-  players.forEach(p => { p.vx = 0; p.vy = 0; p.hp = 0; p.attackFrame = 0; p.jumps = 2; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; });
+  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; p.attackFrame = 0; p.jumps = 2; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; });
 }
 resetPositions();
 
 const attacks = {
-  jab: { startup: 2, active: 2, recovery: 4, dmg: 5, baseKB: 9, angle: 45 },  // tighter
-  ftilt: { startup: 4, active: 3, recovery: 8, dmg: 11, baseKB: 18, angle: 40 },
-  utilt: { startup: 3, active: 3, recovery: 8, dmg: 9, baseKB: 11, angle: 90 },
-  dtilt: { startup: 3, active: 2, recovery: 7, dmg: 8, baseKB: 7, angle: 20 },
-  nair: { startup: 3, active: 3, recovery: 10, dmg: 8, baseKB: 12, angle: 55 },
-  fair: { startup: 5, active: 4, recovery: 12, dmg: 12, baseKB: 20, angle: 35 },
-  bair: { startup: 4, active: 3, recovery: 10, dmg: 11, baseKB: 16, angle: 35 },  // angles are relative to "away from attacker"
-  dair: { startup: 6, active: 3, recovery: 12, dmg: 10, baseKB: 14, angle: 270 },
-  dsmash: { startup: 6, active: 4, recovery: 16, dmg: 14, baseKB: 28, angle: 20 },
+  jab: { startup: 2, active: 2, recovery: 4, dmg: 5, bkb: 10, kbg: 50, angle: 45 },  // tighter
+  ftilt: { startup: 4, active: 3, recovery: 8, dmg: 11, bkb: 20, kbg: 100, angle: 40 },
+  utilt: { startup: 3, active: 3, recovery: 8, dmg: 9, bkb: 25, kbg: 110, angle: 90 },
+  dtilt: { startup: 3, active: 2, recovery: 7, dmg: 8, bkb: 20, kbg: 70, angle: 20 },
+  nair: { startup: 3, active: 3, recovery: 10, dmg: 8, bkb: 15, kbg: 90, angle: 55 },
+  fair: { startup: 5, active: 4, recovery: 12, dmg: 12, bkb: 20, kbg: 105, angle: 35 },
+  bair: { startup: 4, active: 3, recovery: 10, dmg: 11, bkb: 20, kbg: 100, angle: 35 },  // angles are relative to "away from attacker"
+  dair: { startup: 6, active: 3, recovery: 12, dmg: 10, bkb: 15, kbg: 90, angle: 270 },
+  dsmash: { startup: 6, active: 4, recovery: 16, dmg: 14, bkb: 30, kbg: 95, angle: 20 },
   // B specials (Melee-style): neutral, side, up (recovery), down
-  nspecial: { startup: 8, active: 3, recovery: 16, dmg: 10, baseKB: 18, angle: 40 },
-  sspecial: { startup: 6, active: 4, recovery: 14, dmg: 12, baseKB: 20, angle: 30, selfVel: 11 },
-  uspecial: { startup: 4, active: 6, recovery: 14, dmg: 8, baseKB: 14, angle: 80, rise: 17 },
-  dspecial: { startup: 5, active: 8, recovery: 16, dmg: 9, baseKB: 12, angle: 270, groundAngle: 35, stomp: 16 },
-  fsmash: { startup: 7, active: 4, recovery: 16, dmg: 16, baseKB: 32, angle: 40 },
-  usmash: { startup: 6, active: 4, recovery: 14, dmg: 14, baseKB: 28, angle: 85 },
-  uair: { startup: 4, active: 3, recovery: 10, dmg: 10, baseKB: 16, angle: 85 },
-  dashatk: { startup: 5, active: 3, recovery: 12, dmg: 9, baseKB: 14, angle: 45 }
+  nspecial: { startup: 8, active: 3, recovery: 16, dmg: 10, bkb: 20, kbg: 80, angle: 40 },
+  sspecial: { startup: 6, active: 4, recovery: 14, dmg: 12, bkb: 25, kbg: 80, angle: 30, selfVel: 11 },
+  uspecial: { startup: 4, active: 6, recovery: 14, dmg: 8, bkb: 40, kbg: 60, angle: 80, rise: 17 },
+  dspecial: { startup: 5, active: 8, recovery: 16, dmg: 9, bkb: 15, kbg: 70, angle: 270, groundAngle: 35, stomp: 16 },
+  fsmash: { startup: 7, active: 4, recovery: 16, dmg: 16, bkb: 30, kbg: 110, angle: 40 },
+  usmash: { startup: 6, active: 4, recovery: 14, dmg: 14, bkb: 35, kbg: 140, angle: 85 },
+  uair: { startup: 4, active: 3, recovery: 10, dmg: 10, bkb: 25, kbg: 125, angle: 85 },
+  dashatk: { startup: 5, active: 3, recovery: 12, dmg: 9, bkb: 30, kbg: 60, angle: 45 }
 };
 // Light vs heavy: tap the button = light, hold it HEAVY_HOLD frames = heavy.
 // On the ground, heavy A is a different move (smash). Aerials and specials get a heavy version:
@@ -144,13 +145,18 @@ const DJ_CANCEL = 3;  // frames after an up-jump in the air where A/B cancels it
 function heavyOf(a) {
   return Object.assign({}, a, {
     startup: a.startup + 3, recovery: a.recovery + 4,
-    dmg: Math.round(a.dmg * 1.4), baseKB: a.baseKB * 1.35,
+    dmg: Math.round(a.dmg * 1.4), bkb: a.bkb * 1.15, kbg: a.kbg * 1.1,
     selfVel: a.selfVel && a.selfVel * 1.35, rise: a.rise && a.rise * 1.25, stomp: a.stomp && a.stomp * 1.2
   });
 }
-function atkData(p) { const a = attacks[p.attackType]; return p.heavy ? heavyOf(a) : a; }
+function atkData(p) {
+  let a = attacks[p.attackType];
+  if (p.heavy) a = heavyOf(a);
+  if (p.chargeMult && p.chargeMult !== 1) a = Object.assign({}, a, { dmg: Math.round(a.dmg * p.chargeMult) });
+  return a;
+}
 
-function spawnParticles(x, y, n, dir = 0) {
+function spawnParticles(x, y, n, dir = 0, palette = null) {
   for (let i = 0; i < n; i++) {
     const spread = (Math.random() - 0.5) * 10;
     particles.push({
@@ -158,7 +164,7 @@ function spawnParticles(x, y, n, dir = 0) {
       vx: spread + dir * 4 + (Math.random() - 0.5) * 3,
       vy: (Math.random() - 0.5) * 8 - 3,
       life: 14 + Math.random() * 10,
-      color: Math.random() > 0.6 ? '#fff' : (Math.random() > 0.5 ? '#ff0' : '#f80')
+      color: palette ? palette[Math.floor(Math.random() * palette.length)] : (Math.random() > 0.6 ? '#fff' : (Math.random() > 0.5 ? '#ff0' : '#f80'))
     });
   }
 }
@@ -209,6 +215,8 @@ function armTarget(p) {
     const P = ARM_POSES[name]; return { nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] };
   }
   const pose = (P) => ({ nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] });
+  const ap = actionPose(p);
+  if (ap) return Object.assign({}, ap.arms, { snap: !!(p.action && /grab|throw|pummel|ledgeattack/.test(p.action.type)) });
   if (p.ledge) return pose(ARM_POSES.ledge);
   if (p.attackFrame > 0 && p.attackType && ATTACK_ARMS[p.attackType]) {
     const A = ATTACK_ARMS[p.attackType], atk = atkData(p), f = p.attackFrame;
@@ -317,6 +325,8 @@ function bodyPose(p) {
   const t = p.animT;
   let tilt = 0, headY = -50;
   const attacking = p.attackFrame > 0;
+  const ap = actionPose(p);
+  if (ap) return { tilt: ap.tilt || 0, headY: -50, pivot: ap.pivot || 0 };
   if (p.ledge) return { tilt: -12, headY: -45 };
   if (p.tumble) tilt = (t * 0.476 * 180 / Math.PI) % 360 * p.facing;
   else if (attacking) {
@@ -353,6 +363,13 @@ function legTarget(p) {
   const t = p.animT;
   const bp = bodyPose(p);
   const fk = L => ({ nH: L.near[0], nK: L.near[1], fH: L.far[0], fK: L.far[1], drop: 0 });
+  const ap = actionPose(p);
+  if (ap) {
+    if (ap.fk || !p.onGround) { const F = ap.fk || [25, 35, -10, 25]; return { nH: F[0], nK: F[1], fH: F[2], fK: F[3], drop: ap.drop || 0 }; }
+    const drop = ap.drop || 0, floor = 40 - drop;
+    const n = plantFoot(p, bp.tilt, ap.stance.near, floor), f = plantFoot(p, bp.tilt, ap.stance.far, floor);
+    return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
+  }
   if (p.ledge) return fk(AIR_LEGS.ledge);
   if (!p.onGround) {
     if (p.tumble) { const ph = t * 0.3; return { nH: Math.sin(ph) * 60, nK: 70 + Math.sin(ph * 1.4) * 30, fH: Math.sin(ph + 2) * 60, fK: 70 + Math.sin(ph * 1.4 + 2) * 30, drop: 0 }; }
@@ -402,6 +419,35 @@ function updateLegs(p) {
   if (!p.leg) p.leg = { nH: tg.nH, nK: tg.nK, fH: tg.fH, fK: tg.fK, drop: tg.drop };
   for (const key of ['nH', 'nK', 'fH', 'fK', 'drop']) p.leg[key] += (tg[key] - p.leg[key]) * k;
   p.leg.nK = clampK(p.leg.nK); p.leg.fK = clampK(p.leg.fK);
+  updateTrail(p);
+}
+
+// World position of the near hand.
+function handWorld(p) {
+  const bp = bodyPose(p), arm = p.arm || { nS: 15, nE: 30 }, drop = p.leg ? p.leg.drop : 0;
+  const j = armJoints(arm.nS, arm.nE), sy = bp.headY + 28;
+  const lx = j.hx * p.facing, ly = sy + j.hy, th = bp.tilt * Math.PI / 180;
+  return { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + drop + lx * Math.sin(th) + ly * Math.cos(th) };
+}
+
+// Swing trail: the hand's path during a move's swing. A moves leave a white trail, B moves a pink one.
+function updateTrail(p) {
+  p.hand = handWorld(p);
+  let swinging = false;
+  if (p.attackFrame > 0 && p.attackType) {
+    const atk = atkData(p);
+    swinging = p.attackFrame >= atk.startup - 1 && p.attackFrame <= atk.startup + atk.active + 2;
+  } else if (p.action) {
+    const a = p.action;
+    swinging = (a.type === 'grab' && a.t >= 6 && a.t <= 11) || (a.type === 'pummel' && a.t >= 5 && a.t <= 10) ||
+               (a.type === 'throw' && a.t >= 5 && a.t <= 10) || (a.type === 'ledgeattack' && a.t >= 22 && a.t <= 30);
+  }
+  if (swinging) {
+    p.trail.push({ x: p.hand.x, y: p.hand.y });
+    if (p.trail.length > 8) p.trail.shift();
+    p.trailKind = p.attackType && SPECIAL_MOVES.has(p.attackType) ? 'B' : 'A';
+    p.trailHeavy = !!(p.heavy || (p.chargeMult > 1.05) || /smash/.test(p.attackType || ''));
+  } else if (p.trail.length) p.trail.shift();
 }
 
 function legJoints(H, K) {
@@ -433,6 +479,64 @@ function feetWorld(p) {
   });
 }
 
+// ---------- Poses for actions (rolls, dodges, grabs, throws, techs, ledge, charging) ----------
+// Returns { arms:{nS,nE,fS,fE}, fk:[nH,nK,fH,fK] | stance:{near,far,drop}, drop, tilt } or null.
+const SPECIAL_MOVES = new Set(['nspecial', 'sspecial', 'uspecial', 'dspecial']);
+const ease = f => f * f * (3 - 2 * f);
+function actionPose(p) {
+  const A = (nS, nE, fS, fE) => ({ nS, nE, fS, fE });
+  if (p.pending && p.pending.charging) {
+    const W = ATTACK_ARMS[p.pending.type] || ATTACK_ARMS.fsmash;
+    const st = GROUND_STANCE[p.pending.type] || GROUND_STANCE.fsmash;
+    return { arms: A(W.wind[0], W.wind[1], W.far[0], W.far[1]), stance: st, drop: (st.windDrop || st.drop) + 3, tilt: -6 };
+  }
+  const a = p.action; if (!a) return null;
+  const f = Math.min(1, a.t / a.dur), t = p.animT;
+  const tuck = { arms: A(110, 140, 90, 140), fk: [100, 140, 80, 140] };
+  switch (a.type) {
+    case 'roll': case 'techroll': case 'ledgeroll': {
+      const dir = a.type === 'ledgeroll' ? -a.side : a.dir;
+      return Object.assign({}, tuck, { drop: 18, pivot: -22, tilt: 360 * ease(Math.min(1, f * 1.15)) * dir });
+    }
+    case 'spotdodge': return { arms: A(-20, 60, -45, 60), stance: { near: 6, far: -16 }, drop: 8, tilt: -12 };
+    case 'airdodge': return { arms: A(70, 140, 50, 140), fk: [70, 120, 40, 110], drop: 0, tilt: 0 };
+    case 'landing': return { arms: A(40, 70, -20, 60), stance: { near: 13, far: -13 }, drop: Math.min(12, 4 + a.dur * 0.35) * (1 - f * 0.5), tilt: 4 };
+    case 'release': return { arms: A(-30, 30, -50, 30), stance: { near: 4, far: -18 }, drop: 4, tilt: -10 };
+    case 'shieldbreak': {
+      const sway = Math.sin(t * 0.12) * 10;
+      if (!p.onGround) return { arms: A(-40, 20, -60, 30), fk: [30, 50, -20, 30], drop: 0, tilt: 15 };
+      return { arms: A(-5 + sway, 15, 5 - sway, 20), stance: { near: 9, far: -9 }, drop: 6, tilt: sway };
+    }
+    case 'grab': {
+      const arms = a.t <= 6 ? A(60, 60, 50, 60) : a.t <= 10 ? A(92, 0, 86, 0) : A(70, 40, 65, 40);
+      return { arms, stance: { near: 16, far: -12 }, drop: 4, tilt: a.t > 6 && a.t <= 10 ? 10 : 4 };
+    }
+    case 'hold': return { arms: A(80, 45, 76, 45), stance: { near: 12, far: -14 }, drop: 3, tilt: 3 };
+    case 'pummel': return { arms: a.t < 6 ? A(60, 120, 76, 45) : a.t < 10 ? A(90, 0, 76, 45) : A(80, 45, 76, 45), stance: { near: 12, far: -14 }, drop: 3, tilt: a.t >= 6 && a.t < 10 ? 8 : 3 };
+    case 'throw': {
+      const k = a.kind, go = a.t >= 6;
+      if (k === 'fthrow') return { arms: go ? A(100, 0, 95, 0) : A(70, 70, 66, 70), stance: { near: 18, far: -14 }, drop: 4, tilt: go ? 12 : -4 };
+      if (k === 'bthrow') return { arms: go ? A(-100, 0, -80, 20) : A(80, 45, 76, 45), stance: { near: 12, far: -18 }, drop: 4, tilt: go ? -15 : 3 };
+      if (k === 'uthrow') return { arms: go ? A(135, 10, 130, 15) : A(60, 100, 55, 100), stance: { near: 10, far: -12 }, drop: go ? 0 : 10, tilt: go ? -10 : 4 };
+      return { arms: go ? A(25, 0, 20, 0) : A(80, 45, 76, 45), stance: { near: 16, far: -14 }, drop: go ? 10 : 3, tilt: go ? 18 : 3 };
+    }
+    case 'grabbed': {
+      const w = Math.sin(t * 0.6) * 15;
+      return { arms: A(-30 + w, 30, -60 - w, 30), fk: [15 + w * 0.6, 30, -10 - w * 0.6, 25], drop: 0, tilt: 8 };
+    }
+    case 'tech': return Object.assign({}, tuck, { drop: 12, pivot: -22, tilt: 360 * Math.min(1, a.t / 12) * p.facing });
+    case 'knockdown': return { arms: A(10, 10, -10, 10), fk: [5, 0, -5, 0], drop: 34, tilt: -90 * p.facing };
+    case 'getup': { const e = ease(f); return { arms: A(60, 90, 40, 90), fk: [10 + 50 * (1 - e), 10 + 90 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
+    case 'ledgegetup': return { arms: A(130 - 90 * f, 30 + 30 * f, 120 - 90 * f, 30 + 30 * f), fk: [70 * (1 - f) + 10, 110 * (1 - f) + 10, 20, 60 * (1 - f) + 10], drop: 0, tilt: -10 * (1 - f) };
+    case 'ledgeattack': {
+      if (a.t < 22) return { arms: A(130 - 80 * f, 30, 120 - 80 * f, 30), fk: [70 * (1 - f * 1.5) + 10, 100, 20, 50], drop: 0, tilt: -8 };
+      const kick = a.t <= 30;
+      return { arms: A(-30, 40, -50, 40), fk: kick ? [85, 0, -10, 20] : [40, 60, -10, 20], drop: 0, tilt: kick ? -14 : 0 };
+    }
+  }
+  return null;
+}
+
 function drawStick(p) {
   const t = p.animT;
   const hurt = p.hitstun > 0;
@@ -444,20 +548,26 @@ function drawStick(p) {
   const shoulderY = headY + 28;
   const joints = poseViewer >= 0;
 
+  const col = p.flash > 0 ? '#ffffff' : p.color;
+  const shakeX = p.pending && p.pending.charging ? (Math.random() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0;
   ctx.save();
-  ctx.translate(p.x, p.y + leg.drop);
+  if (isIntangible(p)) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
+  ctx.translate(p.x + shakeX, p.y + leg.drop);
+  // Rolls spin around the torso (pivot), everything else around the hips.
+  if (bp.pivot) ctx.translate(0, bp.pivot);
   ctx.rotate(bodyTilt * Math.PI / 180);
+  if (bp.pivot) ctx.translate(0, -bp.pivot);
   ctx.scale(p.facing, 1);
   ctx.lineWidth = 3.2;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
   // Far limbs behind the body, 25% darker
-  drawLeg(leg.fH, leg.fK, shade(p.color, 0.75), joints);
-  drawArm(shoulderY, arm.fS, arm.fE, shade(p.color, 0.75), joints);
+  drawLeg(leg.fH, leg.fK, shade(col, 0.75), joints);
+  drawArm(shoulderY, arm.fS, arm.fE, shade(col, 0.75), joints);
 
-  ctx.strokeStyle = p.color;
-  ctx.fillStyle = p.color;
+  ctx.strokeStyle = col;
+  ctx.fillStyle = col;
   // Head
   ctx.beginPath();
   ctx.arc(0, headY, 15, 0, Math.PI * 2);
@@ -480,28 +590,38 @@ function drawStick(p) {
   }
 
   // Body
-  ctx.strokeStyle = p.color;
+  ctx.strokeStyle = col;
   ctx.beginPath();
   ctx.moveTo(0, headY + 15);
   ctx.lineTo(0, 0);
   ctx.stroke();
 
   // Near leg in front
-  drawLeg(leg.nH, leg.nK, p.color, joints);
+  drawLeg(leg.nH, leg.nK, col, joints);
 
   // Near arm in front
-  drawArm(shoulderY, arm.nS, arm.nE, p.color, joints);
-
-  if (p.shielding || p.shieldStun > 0) {
-    const size = 38 + Math.sin(t * 0.2) * 2;
-    ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 100, 100, 0.8)' : 'rgba(0, 255, 255, 0.65)';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(0, -20, size, 0, Math.PI * 2);
-    ctx.stroke();
-  }
-
+  drawArm(shoulderY, arm.nS, arm.nE, col, joints);
   ctx.restore();
+
+  // Shield bubble (world space, not rotated): shrinks and reddens as shield HP drops
+  if (p.shielding || p.shieldStun > 0) {
+    const hpF = Math.max(0, p.shieldHP / SHIELD_MAX);
+    const size = 16 + 26 * hpF + Math.sin(t * 0.2) * 1.5;
+    const r = Math.round(255 * (1 - hpF)), gC = Math.round(200 + 55 * hpF);
+    ctx.save();
+    ctx.fillStyle = `rgba(${r}, ${gC}, 255, 0.22)`;
+    ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 120, 120, 0.9)' : `rgba(${r}, ${gC}, 255, 0.75)`;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  // Dizzy stars after a shield break
+  if (p.action && p.action.type === 'shieldbreak') {
+    for (let i = 0; i < 3; i++) {
+      const a = t * 0.12 + i * Math.PI * 2 / 3;
+      drawStar(p.x + Math.cos(a) * 20, p.y - 72 + leg.drop + Math.sin(a) * 6, 5, t * 0.2, '#ffe36e', 0.9);
+    }
+  }
 
   ctx.fillStyle = '#fff';
   ctx.font = 'bold 18px monospace';
@@ -529,10 +649,17 @@ function hitTest(a, b, type) {
   return dist < 52;
 }
 
-function applyHit(attacker, victim, dmg, baseKB, angle) {
+// Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
+// p = victim % after the hit, d = damage, w = weight (100). Launch speed = KB * KB_SPEED,
+// decaying by KB_DECAY per frame (separate from the character's own velocity, like Melee).
+const KB_SPEED = 0.105, KB_DECAY = 0.28, WEIGHT = 100;
+function meleeKB(pct, dmg, bkb, kbg) {
+  return (((pct / 10 + pct * dmg / 20) * (200 / (WEIGHT + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
+}
+function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100) {
   if (victim.shielding || victim.shieldStun > 0) {
-    const shieldDmg = Math.floor(dmg * 0.25);
-    victim.hp += shieldDmg;
+    victim.shieldHP -= dmg;   // Melee: blocked hits damage the shield, not your %
+    if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
     const shieldStun = Math.min(20, Math.max(5, Math.floor(dmg * 0.6)));
     victim.shieldStun = shieldStun;
     attacker.hitstop = Math.max(attacker.hitstop, 8);
@@ -543,7 +670,8 @@ function applyHit(attacker, victim, dmg, baseKB, angle) {
     return;
   }
   victim.hp += dmg;
-  let kb = (baseKB + victim.hp * 0.48);
+  const kb = meleeKB(victim.hp, dmg, bkb, kbg);
+  victim.lastKB = kb;
   // Launch direction: angle is measured from "away from the attacker" (dir), y up.
   const rad = (angle * Math.PI) / 180;
   const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
@@ -559,30 +687,35 @@ function applyHit(attacker, victim, dmg, baseKB, angle) {
     const cross = lx * sy - ly * sx; // + = stick is counter-clockwise of launch
     launch += (18 * Math.PI / 180) * Math.max(-1, Math.min(1, cross));
   }
-  const mult = 0.062;
-  victim.vx = Math.cos(launch) * kb * mult;
-  victim.vy = -Math.sin(launch) * kb * mult;
-  const hs = Math.min(45, Math.max(8, Math.floor(kb * 0.42)));
-  victim.hitstun = hs;
-  victim.tumble = kb > 48;
+  victim.vx = 0; victim.vy = 0;
+  victim.kbVx = Math.cos(launch) * kb * KB_SPEED;
+  victim.kbVy = -Math.sin(launch) * kb * KB_SPEED;
+  victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
+  victim.tumble = kb > 80;                  // Melee tumble threshold
   victim.hitstop = Math.min(14, Math.floor(dmg / 3) + 3);
   attacker.hitstop = Math.max(attacker.hitstop, Math.min(10, Math.floor(dmg / 3) + 2));
   victim.attackFrame = 0;
   victim.ledge = false;
   victim.helpless = false;
   victim.pending = null;
+  if (victim.grabInfo) releaseGrab(victim, false);
+  if (victim.action && victim.action.type !== 'grabbed') victim.action = null;
+  victim.shielding = false;
   victim.shieldStun = 0;
   victim.fastFalling = false;
   let hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
   if (attacker.attackType === "bair") hitDir = -attacker.facing;
-  spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8 + Math.floor(dmg / 2), hitDir);
+  const pal = attacker.attackType && SPECIAL_MOVES.has(attacker.attackType) ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;
+  spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8 + Math.floor(dmg / 2), hitDir, pal);
   shake = Math.min(8, 3 + Math.floor(dmg / 4));
 }
 
-function startAttack(p, type, heavy = false) {
-  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless) return; // commit through startup/recovery; no attacking out of shield
+function startAttack(p, type, heavy = false, chargeMult = 1) {
+  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
   p.attackType = type;
   p.heavy = !!heavy;
+  p.chargeMult = chargeMult;
+  p.attackAir = !p.onGround;
   p.attackFrame = 1;
   p.hitThisMove = false;
   p.ledge = false;
@@ -590,6 +723,7 @@ function startAttack(p, type, heavy = false) {
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 let lastTapDir = 0, lastTapAge = 99, prevKx = 0, kbDash = false;
+let prevShield = false, prevSide = 0, prevDown = false, prevGrab = false;
 
 function sampleP1Input(p) {
   const k = c => !!keys[c];
@@ -608,7 +742,8 @@ function sampleP1Input(p) {
   const stickY = analog ? joyDy : ky;
   // Tap-jump: up jumps. On the analog stick, a gentle tilt up (0.35-0.6) is "up" for attacks without jumping.
   const jump = analog ? stickY < -0.6 : ky < 0;
-  const attackHeld = k('KeyJ') || k('KeyZ') || touch.attack;
+  const attackHeld = k('KeyJ') || touch.attack;
+  const grabHeld = k('KeyZ');
   const specialHeld = k('KeyK') || k('KeyX') || touch.special;
   p.input = {
     stickX, stickY, analog,
@@ -621,8 +756,16 @@ function sampleP1Input(p) {
     attackHeld, specialHeld,
     attackPressed: (attackHeld && !prevKeyAttack) || touch.attackQueued,
     specialPressed: (specialHeld && !prevKeySpecial) || touch.specialQueued,
-    shield: k('KeyL') || k('ShiftLeft') || k('ShiftRight') || touch.shield
+    shield: k('KeyL') || k('ShiftLeft') || k('ShiftRight') || touch.shield,
+    grabPressed: grabHeld && !prevGrab,
   };
+  const shield = p.input.shield;
+  const side = Math.abs(stickX) > 0.6 ? Math.sign(stickX) : 0;
+  const downNow = stickY > 0.6;
+  p.input.shieldPressed = shield && !prevShield;
+  p.input.sideEdge = side !== 0 && side !== prevSide ? side : 0;   // "flick" left/right
+  p.input.downEdge = downNow && !prevDown;
+  prevShield = shield; prevSide = side; prevDown = downNow; prevGrab = grabHeld;
   prevJump = jump; prevKeyAttack = attackHeld; prevKeySpecial = specialHeld;
   touch.attackQueued = false; touch.specialQueued = false;
 }
@@ -657,16 +800,39 @@ function chooseAttack(p, inp, kind, heavy) {
 }
 
 function controlPlayer(p, inp) {
+  // Windows that must register even while stunned: tech (shield before landing in tumble) and L-cancel.
+  if (inp.shieldPressed) { p.techT = TECH_WINDOW; p.lcancelT = LCANCEL_WINDOW; }
   if (p.djCancel) { p.djCancel.t--; if (p.djCancel.t <= 0) p.djCancel = null; }
+  if (p.action) { actionInput(p, inp); return; }
   if (p.hitstun > 0 || p.hitstop > 0 || p.shieldStun > 0 || p.ledge) { p.pending = null; return; }
   const attacking = p.attackFrame > 0;
   const mx = inp.move;
 
-  // Helpless (after up-B): drift only until you land or grab the ledge.
+  // Helpless (after up-B or air dodge): drift only until you land or grab the ledge.
   if (p.helpless) {
     if (mx > 0 && p.vx < airMax) p.vx = Math.min(airMax, p.vx + airAccel);
     if (mx < 0 && p.vx > -airMax) p.vx = Math.max(-airMax, p.vx - airAccel);
     if (inp.down && p.vy > 1.5) p.fastFalling = true;
+    return;
+  }
+
+  // Out of shield (Melee): flick sideways = roll, flick down = spot dodge, A = grab.
+  if (p.shielding && p.onGround && !attacking) {
+    if (inp.attackPressed) { startAction(p, 'grab'); return; }
+    if (inp.sideEdge) { startAction(p, 'roll', { dir: inp.sideEdge }); return; }
+    if (inp.downEdge) { startAction(p, 'spotdodge'); return; }
+  }
+  // Dedicated grab (Z). In the air Z is a light neutral-air.
+  if (inp.grabPressed && !attacking && !p.pending && p.jumpsquat === 0) {
+    if (p.onGround) { startAction(p, 'grab'); return; }
+    startAttack(p, 'nair'); return;
+  }
+  // Air dodge: shield in the air. Directional dodges keep momentum (wavedash into the ground).
+  if (inp.shieldPressed && !p.onGround && !attacking && !p.pending) {
+    const m = Math.hypot(inp.stickX, inp.stickY);
+    const ux = m > 0.3 ? inp.stickX / m : 0, uy = m > 0.3 ? inp.stickY / m : 0;
+    startAction(p, 'airdodge', { vx: ux * 9.5, vy: uy * 9.5, mag: m > 0.3 ? 1 : 0 });
+    p.fastFalling = false;
     return;
   }
 
@@ -679,8 +845,7 @@ function controlPlayer(p, inp) {
   }
 
   // Shield: grounded only, never while attacking, deciding an attack, or in jumpsquat
-  p.shielding = !!inp.shield && p.onGround && !attacking && !p.pending && p.jumpsquat === 0;
-
+  p.shielding = !!inp.shield && p.onGround && !attacking && !p.pending && p.jumpsquat === 0 && p.shieldHP > 0;
   // Horizontal movement
   if (p.onGround) {
     if (!attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && mx) {
@@ -724,16 +889,270 @@ function controlPlayer(p, inp) {
   // Fast-fall: hold down while falling
   if (inp.down && !p.onGround && p.vy > 1.5 && !p.fastFalling) p.fastFalling = true;
 
-  // Resolve light (released before HEAVY_HOLD) vs heavy (held HEAVY_HOLD frames).
+  // Light vs heavy. Released before HEAVY_HOLD = light. Held to HEAVY_HOLD = heavy:
+  //  - on the ground the heavy CHARGES while you keep holding (release to fire, full charge twinkles,
+  //    auto-fires CHARGE_HOLD frames after full), Melee smash-charge style;
+  //  - in the air it fires immediately (with the twinkle).
   if (p.pending) {
-    p.pending.t++;
-    const held = p.pending.kind === 'A' ? inp.attackHeld : inp.specialHeld;
-    if (!held || p.pending.t >= HEAVY_HOLD) {
-      const [type, heavy] = chooseAttack(p, inp, p.pending.kind, held);
-      p.pending = null;
-      startAttack(p, type, heavy);
+    const P = p.pending;
+    P.t++;
+    const held = P.kind === 'A' ? inp.attackHeld : inp.specialHeld;
+    if (!P.charging) {
+      if (!held) {
+        const [type, heavy] = chooseAttack(p, inp, P.kind, false);
+        p.pending = null; startAttack(p, type, heavy);
+      } else if (P.t >= HEAVY_HOLD) {
+        const [type, heavy] = chooseAttack(p, inp, P.kind, true);
+        if (!p.onGround) { p.pending = null; startAttack(p, type, heavy); p.twinkle = 22; }
+        else { P.charging = true; P.type = type; P.heavy = heavy; P.c = 0; }
+      }
+    } else {
+      P.c++;
+      if (P.c === CHARGE_MAX) p.twinkle = 30;
+      if (!held || P.c >= CHARGE_MAX + CHARGE_HOLD || !p.onGround) {
+        const mult = 1 + CHARGE_BONUS * Math.min(P.c, CHARGE_MAX) / CHARGE_MAX;
+        p.pending = null;
+        startAttack(p, P.type, P.heavy, mult);
+      }
     }
   }
+}
+
+
+// ======================= Melee systems =======================
+// Shield health, rolls/spot dodge/air dodge, grabs + throws, landing lag + L-cancel,
+// techs + knockdown, ledge options, charged heavies. Everything that isn't an attack
+// runs as a timed "action" with optional intangibility frames.
+const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28, SHIELD_REGEN = 0.12;
+const LCANCEL_WINDOW = 7, TECH_WINDOW = 20;
+const CHARGE_MAX = 40, CHARGE_HOLD = 30, CHARGE_BONUS = 0.367; // Melee: full charge = 1.367x damage
+const AIR_LANDING_LAG = { nair: 14, fair: 22, bair: 20, dair: 26, uair: 18, nspecial: 12, sspecial: 12, dspecial: 16 };
+const THROWS = {
+  fthrow: { dmg: 8,  bkb: 45, kbg: 65, angle: 40 },
+  bthrow: { dmg: 10, bkb: 45, kbg: 80, angle: 40 },
+  uthrow: { dmg: 6,  bkb: 55, kbg: 90, angle: 88 },
+  dthrow: { dmg: 6,  bkb: 70, kbg: 20, angle: 70 },   // combo throw: low growth
+};
+const ACTIONS = {
+  roll:        { dur: 22, inv: [4, 16] },
+  spotdodge:   { dur: 22, inv: [2, 16] },
+  airdodge:    { dur: 30, inv: [4, 20] },
+  landing:     { dur: 4 },
+  shieldbreak: { dur: 180 },
+  grab:        { dur: 30 },
+  hold:        { dur: 100000 },
+  pummel:      { dur: 16 },
+  throw:       { dur: 24 },
+  grabbed:     { dur: 100000 },
+  release:     { dur: 14 },
+  tech:        { dur: 26, inv: [0, 20] },
+  techroll:    { dur: 30, inv: [0, 22] },
+  knockdown:   { dur: 30 },
+  getup:       { dur: 22, inv: [1, 20] },
+  ledgegetup:  { dur: 30, inv: [1, 26] },
+  ledgeroll:   { dur: 40, inv: [1, 32] },
+  ledgeattack: { dur: 40, inv: [1, 22] },
+};
+const SPECIAL_COLOR = '#ff4fd8';
+let effects = [];
+
+function startAction(p, type, opts = {}) {
+  p.action = Object.assign({ type, t: 0, dur: ACTIONS[type].dur }, opts);
+  p.pending = null; p.shielding = false; p.attackFrame = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1;
+}
+function isIntangible(p) {
+  if (p.intangible > 0) return true;
+  const a = p.action, inv = a && ACTIONS[a.type].inv;
+  return !!(inv && a.t >= inv[0] && a.t <= inv[1]);
+}
+function otherPlayer(p) { return players[1 - p.id]; }
+function ledgeSide(p) { return p.x < WORLD_W / 2 ? -1 : 1; }
+
+function releaseGrab(holder, launchVictim) {
+  const g = holder.grabInfo; holder.grabInfo = null;
+  if (!g) return;
+  const v = players[g.victim];
+  if (v.action && v.action.type === 'grabbed') v.action = null;
+  if (launchVictim) { v.vx = holder.facing * 5; v.vy = -5; v.onGround = false; holder.vx = -holder.facing * 2; }
+}
+
+function shieldBreak(p) {
+  startAction(p, 'shieldbreak');
+  p.shieldHP = 0; p.vy = -9; p.onGround = false;
+  effects.push({ kind: 'ring', x: p.x, y: p.y - 20, t: 0, dur: 18, color: '#0ff', r: 20 });
+}
+
+// Advance a player's action by one frame. Returns true if the action fully controls position (skip physics).
+function stepAction(p) {
+  const a = p.action; a.t++;
+  const main = platforms[0];
+  let skipPhysics = false;
+  switch (a.type) {
+    case 'roll': case 'techroll': {
+      const spd = a.type === 'roll' ? 4.6 : 3.2;
+      const moving = a.t >= 3 && a.t <= a.dur - 4;
+      p.vx = moving ? a.dir * spd : 0;
+      // rolls stop at the stage edge
+      if (p.onGround && Math.abs(p.y - (main.y - 40)) < 2 && (p.x + p.vx < main.x + 6 || p.x + p.vx > main.x + main.w - 6)) p.vx = 0;
+      if (a.t >= a.dur && a.type === 'roll') p.facing = -a.dir;
+      break;
+    }
+    case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;
+    case 'airdodge':
+      if (a.t <= 20 && a.mag > 0) { p.vx = a.vx; p.vy = a.vy; a.vx *= 0.9; a.vy *= 0.9; p.noGrav = true; }
+      break;
+    case 'shieldbreak':
+      if (p.onGround) p.vx *= 0.5;
+      break;
+    case 'grab':
+      p.vx *= 0.5;
+      if (a.t >= 7 && a.t <= 8 && !p.grabInfo) {
+        const op = otherPlayer(p), dx = op.x - p.x;
+        if (op.stocks > 0 && !op.ledge && !isIntangible(op) && !(op.action && /grab|hold|pummel|throw/.test(op.action.type)) &&
+            Math.sign(dx) === p.facing && Math.abs(dx) < 54 && Math.abs(op.y - p.y) < 40) {
+          p.grabInfo = { victim: op.id, timer: Math.round(90 + op.hp * 0.7) };
+          startAction(p, 'hold');
+          startAction(op, 'grabbed', { by: p.id });
+          op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.facing = -p.facing;
+          p.vx = 0;
+        }
+      }
+      break;
+    case 'hold': case 'pummel': case 'throw': {
+      const g = p.grabInfo; p.vx = 0;
+      if (!g) { if (a.type !== 'throw') p.action = null; break; }
+      const v = players[g.victim];
+      let off = 30, oy = 0;
+      if (a.type === 'throw') {
+        const T = THROWS[a.kind];
+        if (a.kind === 'bthrow') off = a.t < 4 ? 30 - a.t * 15 : -30;
+        if (a.kind === 'uthrow') { off = 10; oy = -Math.min(a.t, 6) * 8; }
+        if (a.kind === 'dthrow') { off = 26; oy = 10; }
+        if (a.t === 8) {
+          v.x = p.x + p.facing * off; v.y = p.y + oy;
+          p.grabInfo = null; v.action = null;
+          applyHit(p, v, T.dmg, T.bkb, T.angle, T.kbg);
+          break;
+        }
+      }
+      v.x = p.x + p.facing * off; v.y = p.y + oy; v.vx = 0; v.vy = 0; v.onGround = p.onGround;
+      if (a.type === 'pummel' && a.t === 6) { v.hp += 2; v.hitstop = 4; p.hitstop = 4; spawnParticles(v.x, v.y - 30, 4, p.facing); }
+      if (a.type !== 'throw') {
+        g.timer--;
+        if (g.timer <= 0) { releaseGrab(p, true); startAction(p, 'release'); }
+      }
+      if (a.type === 'pummel' && a.t >= a.dur && p.grabInfo) { startAction(p, 'hold'); return false; }
+      break;
+    }
+    case 'grabbed': {
+      const h = players[a.by];
+      if (!h.grabInfo || h.grabInfo.victim !== p.id) { p.action = null; return false; }
+      skipPhysics = true;
+      break;
+    }
+    case 'ledgegetup': case 'ledgeroll': case 'ledgeattack': {
+      const edgeX = a.side < 0 ? main.x : main.x + main.w;
+      const inward = -a.side, D = a.type === 'ledgeroll' ? 90 : 34;
+      const xt = edgeX + inward * D, yt = main.y - 40;
+      const f = Math.min(1, a.t / a.dur), climb = Math.min(1, f * 2.2), move = Math.max(0, (f - 0.3) / 0.7);
+      p.x = a.x0 + (xt - a.x0) * (move * move * (3 - 2 * move));
+      p.y = a.y0 + (yt - a.y0) * climb;
+      p.vx = 0; p.vy = 0; skipPhysics = true;
+      if (a.type === 'ledgeattack' && a.t >= 24 && a.t <= 27 && !a.hit) {
+        const op = otherPlayer(p), dx = op.x - p.x;
+        if (op.stocks > 0 && !isIntangible(op) && Math.sign(dx) === inward && Math.abs(dx) < 70 && Math.abs(op.y - p.y) < 45) {
+          applyHit(p, op, 8, 30, 30, 50); a.hit = true;
+        }
+      }
+      if (a.t >= a.dur) { p.x = xt; p.y = yt; p.onGround = true; p.jumps = 2; p.facing = inward; }
+      break;
+    }
+  }
+  if (p.action === a && a.t >= a.dur) {
+    p.action = null;
+    if (a.type === 'airdodge' && !p.onGround) p.helpless = true;
+    if (a.type === 'knockdown') startAction(p, 'getup');
+    if (a.type === 'shieldbreak') p.shieldHP = SHIELD_MAX * 0.5;
+  }
+  return skipPhysics;
+}
+
+// Called when a player touches down this frame.
+function onLand(p, was) {
+  p.ledgeInvUsed = false;
+  if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
+  if (was.tumble) {
+    const cpuTech = p.id === 1 && cpuEnabled && Math.random() < 0.5;
+    if (p.techT > 0 || cpuTech) {
+      const dir = p.id === 0 ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(Math.random() * 3)] : 0);
+      p.hitstun = 0; p.techT = 0;
+      if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
+      effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
+    } else {
+      p.hitstun = 0; p.vx *= 0.3;
+      startAction(p, 'knockdown');
+      shake = Math.max(shake, 3);
+    }
+    return;
+  }
+  if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {
+    let lag = AIR_LANDING_LAG[p.attackType] + (p.heavy ? 6 : 0);
+    const stomp = p.attackType === 'dspecial';
+    if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; }
+    startAction(p, 'landing', { dur: lag });
+    if (stomp) effects.push({ kind: 'shock', x: p.x, y: p.y + 40, t: 0, dur: 16, color: SPECIAL_COLOR, r: 70 });
+    return;
+  }
+  if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash
+  if (was.helpless) { startAction(p, 'landing', { dur: 10 }); return; }
+  if (!p.action && p.attackFrame === 0) startAction(p, 'landing', { dur: 4 });
+}
+
+// Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
+function ledgeOptions(p) {
+  const inp = p.input || {};
+  const side = ledgeSide(p), toward = -side;
+  let opt = null;
+  if (p.id === 1 && cpuEnabled) {
+    if (p.ledgeT >= p.cpuLedgeWait) opt = ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];
+  } else if (p.ledgeT >= 6) {
+    if (inp.jumpPressed) opt = 'jump';
+    else if (inp.attackPressed || inp.specialPressed) opt = 'attack';
+    else if (inp.shieldPressed) opt = 'roll';
+    else if (inp.move * toward > 0.3) opt = 'getup';
+    else if (inp.move * side > 0.3 || inp.down) opt = 'drop';
+  }
+  if (!opt) return false;
+  p.ledge = false; p.fastFalling = false;
+  if (opt === 'jump') { p.vy = -15; p.jumps = 1; p.facing = toward; }
+  else if (opt === 'drop') { p.vy = 2; p.jumps = 1; p.noLedgeT = 20; }
+  else {
+    const type = opt === 'getup' ? 'ledgegetup' : opt === 'roll' ? 'ledgeroll' : 'ledgeattack';
+    startAction(p, type, { side, x0: p.x, y0: p.y });
+    p.facing = toward;
+  }
+  return true;
+}
+
+// Inputs that matter during an action. Returns true if the action consumed the frame.
+function actionInput(p, inp) {
+  const a = p.action;
+  if (a.type === 'grabbed') {
+    const h = players[a.by];
+    if (h.grabInfo && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) h.grabInfo.timer -= 6;
+  } else if (a.type === 'hold' && a.t >= 6) {
+    if (inp.attackPressed) startAction(p, 'pummel');
+    else {
+      let kind = null;
+      if (inp.stickY < -0.5) kind = 'uthrow';
+      else if (inp.stickY > 0.5) kind = 'dthrow';
+      else if (Math.abs(inp.stickX) > 0.5) kind = Math.sign(inp.stickX) === p.facing ? 'fthrow' : 'bthrow';
+      if (kind) startAction(p, 'throw', { kind });
+    }
+  } else if (a.type === 'knockdown' && a.t >= 10) {
+    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.up) startAction(p, 'getup');
+  }
+  return true;
 }
 
 function update() {
@@ -747,28 +1166,27 @@ function update() {
     updateArms(p);
     if (p.hitstun > 0) p.hitstun--;
     if (p.shieldStun > 0) p.shieldStun--;
+    if (p.intangible > 0) p.intangible--;
+    if (p.techT > 0) p.techT--;
+    if (p.lcancelT > 0) p.lcancelT--;
+    if (p.noLedgeT > 0) p.noLedgeT--;
+    if (p.flash > 0) p.flash--;
+    if (p.twinkle > 0) p.twinkle--;
+    p.noGrav = false;
+
+    // Shield health: drains while held, regenerates otherwise, breaks at 0.
+    if (p.shielding) { p.shieldHP -= SHIELD_DRAIN; if (p.shieldHP <= 0) shieldBreak(p); }
+    else if (!(p.action && p.action.type === 'shieldbreak')) p.shieldHP = Math.min(SHIELD_MAX, p.shieldHP + SHIELD_REGEN);
 
     if (p.ledge) {
       p.vx = 0;
       p.vy = 0;
-      // Release on jump or away direction
-      const away = (p.x < WORLD_W / 2 ? -1 : 1);
-      const movingAway = (p.input && p.input.move < -0.3 && away < 0) || (p.input && p.input.move > 0.3 && away > 0);
-      const jumping = !!(p.input && p.input.jumpPressed);
-      const aiRelease = p.id === 1 && Math.random() < 0.04;
-      if (jumping || movingAway || aiRelease) {
-        p.ledge = false;
-        if (jumping) {
-          p.vy = shortHop;
-          p.jumps = 0;
-        } else {
-          p.vy = 2;
-        }
-        p.fastFalling = false;
-      }
-      updateLegs(p);
-      return;
+      p.ledgeT++;
+      ledgeOptions(p);
+      if (p.ledge || p.action) { updateLegs(p); return; }
     }
+
+    if (p.action && stepAction(p)) { updateLegs(p); return; }
 
     if (p.attackFrame > 0 && p.attackType) {
       const atk = atkData(p);
@@ -779,13 +1197,22 @@ function update() {
         p.vy = -atk.rise; p.vx = (p.input ? p.input.stickX : 0) * 4; p.onGround = false; p.fastFalling = false;
       }
       if (p.attackType === 'dspecial' && frame === atk.startup + 1 && !p.onGround) { p.vy = atk.stomp; p.fastFalling = false; }
+      // B-move effects (pink energy) so specials read differently from normals
+      if (SPECIAL_MOVES.has(p.attackType) && p.hand) {
+        if (frame % 2 === 0 && frame <= atk.startup + atk.active) spawnParticles(p.hand.x, p.hand.y, 1, 0, [SPECIAL_COLOR, '#ffd6f5']);
+        if (p.attackType === 'nspecial' && frame === atk.startup + 1) effects.push({ kind: 'ring', x: p.hand.x, y: p.hand.y, t: 0, dur: 14, color: SPECIAL_COLOR, r: p.heavy ? 55 : 40 });
+        if (p.attackType === 'sspecial' && frame > atk.startup && frame <= atk.startup + atk.active) effects.push({ kind: 'streak', x: p.x, y: p.y - 25, t: 0, dur: 8, color: SPECIAL_COLOR, dir: p.facing });
+        if (p.attackType === 'uspecial' && frame > atk.startup && frame <= atk.startup + 12) spawnParticles(p.x, p.y + 30, 2, 0, [SPECIAL_COLOR, '#ffd6f5', '#fff']);
+        if (p.attackType === 'dspecial' && frame === atk.startup + 1 && p.onGround) effects.push({ kind: 'shock', x: p.x, y: p.y + 40, t: 0, dur: 16, color: SPECIAL_COLOR, r: 70 });
+        if (p.attackType === 'dspecial' && !p.onGround && frame > atk.startup) effects.push({ kind: 'vstreak', x: p.x, y: p.y - 40, t: 0, dur: 6, color: SPECIAL_COLOR });
+      }
       if (frame > atk.startup && frame <= atk.startup + atk.active) {
         if (p.attackType === 'sspecial') p.vx = p.facing * atk.selfVel;
         if (!p.hitThisMove) {
           players.forEach(op => {
-            if (op !== p && op.stocks > 0 && hitTest(p, op, p.attackType)) {
+            if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && hitTest(p, op, p.attackType)) {
               const ang = (p.attackType === 'dspecial' && p.onGround) ? atk.groundAngle : atk.angle;
-              applyHit(p, op, atk.dmg, atk.baseKB, ang);
+              applyHit(p, op, atk.dmg, atk.bkb, ang, atk.kbg);
               p.hitThisMove = true;
             }
           });
@@ -800,30 +1227,36 @@ function update() {
 
     // Facing is only changed by controlPlayer / the CPU on the ground, never by velocity.
     if (p.attackFrame > 0) p.shielding = false;
-    p.vy += gravity;
-    p.vy = Math.min(p.vy, maxFall);
-    if (p.fastFalling) p.vy = fastFall;
-    p.x += p.vx;
-    p.y += p.vy;
-    if (p.onGround) p.vx *= groundFriction;
+    if (!p.noGrav) {
+      p.vy += gravity;
+      p.vy = Math.min(p.vy, maxFall);
+      if (p.fastFalling) p.vy = fastFall;
+    }
+    p.x += p.vx + p.kbVx;
+    p.y += p.vy + p.kbVy;
+    { const m = Math.hypot(p.kbVx, p.kbVy); if (m > 0) { const k = Math.max(0, m - KB_DECAY) / m; p.kbVx *= k; p.kbVy *= k; } }
+    if (p.onGround) { p.kbVx *= 0.8; if (p.kbVy > 0) p.kbVy = 0; }
+    if (p.onGround) p.vx *= (p.action && p.action.slide) ? 0.92 : groundFriction;
     else p.vx *= airFriction;
+    const was = { ground: p.onGround, tumble: p.tumble, helpless: p.helpless, airdodge: !!(p.action && p.action.type === 'airdodge') };
     p.onGround = false;
     // do not force ledge=false here; handled above
 
     platforms.forEach(plat => {
       const feet = p.y + 40;
       const holdingDown = p.input && p.input.down;
-      if (plat.soft && holdingDown && p.vy >= 0) return;
+      const tvy = p.vy + p.kbVy;
+      if (plat.soft && holdingDown && tvy >= 0) return;
       // Main stage is solid on all sides
       if (plat.main) {
-        if (p.x > plat.x && p.x < plat.x + plat.w && p.y > plat.y && p.y < plat.y + plat.h + 40 && p.vy < 0) {
-          p.y = plat.y + plat.h + 40; p.vy = 0; // hit from below
+        if (p.x > plat.x && p.x < plat.x + plat.w && p.y > plat.y && p.y < plat.y + plat.h + 40 && tvy < 0) {
+          p.y = plat.y + plat.h + 40; p.vy = 0; p.kbVy = 0; // hit from below
         }
       }
       if (p.x > plat.x - 4 && p.x < plat.x + plat.w + 4 &&
-          feet > plat.y && feet < plat.y + plat.h + 14 && p.vy >= 0) {
+          feet > plat.y && feet < plat.y + plat.h + Math.max(14, tvy + 2) && tvy >= 0) {
         p.y = plat.y - 40;
-        p.vy = 0;
+        p.vy = 0; p.kbVy = 0;
         p.onGround = true;
         p.jumps = 2;
         p.tumble = false;
@@ -831,18 +1264,26 @@ function update() {
         p.helpless = false;
       }
     });
+    if (p.onGround && !was.ground) onLand(p, was);
 
     const main = platforms[0];
     const snapRangeX = 28;
     const snapRangeY = 36;
-    if (!p.onGround && p.vy > 0 && !p.ledge && Math.abs(p.x - main.x) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY) {
-      p.ledge = true; p.x = main.x - 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.jumps = 1; p.fastFalling = false; p.hitstun = 0; p.helpless = false; p.attackFrame = 0; p.attackType = null;
-    }
-    if (!p.onGround && p.vy > 0 && !p.ledge && Math.abs(p.x - (main.x + main.w)) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY) {
-      p.ledge = true; p.x = main.x + main.w + 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.jumps = 1; p.fastFalling = false; p.hitstun = 0; p.helpless = false; p.attackFrame = 0; p.attackType = null;
+    for (const side of [-1, 1]) {
+      const edgeX = side < 0 ? main.x : main.x + main.w;
+      const occupied = players.some(o => o !== p && o.ledge && ledgeSide(o) === side);
+      const canGrab = !p.onGround && p.vy + p.kbVy > 0 && !p.ledge && !occupied && !(p.noLedgeT > 0) &&
+        !(p.action && p.action.type !== 'airdodge') && Math.abs(p.x - edgeX) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY;
+      if (canGrab) {
+        p.ledge = true; p.x = edgeX + side * 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.jumps = 1;
+        p.fastFalling = false; p.hitstun = 0; p.tumble = false; p.helpless = false; p.attackFrame = 0; p.attackType = null;
+        p.action = null; p.pending = null; p.ledgeT = 0; p.facing = -side;
+        p.cpuLedgeWait = 10 + Math.floor(Math.random() * 30);
+        if (!p.ledgeInvUsed) { p.intangible = 30; p.ledgeInvUsed = true; }   // invincible on the first grab per airtime
+      }
     }
 
-    if (p.y > WORLD_H + 200 || p.y < -400 || p.x < -200 || p.x > WORLD_W + 200) {
+    if (p.y > WORLD_H + 200 || p.y < BLAST_TOP || p.x < -200 || p.x > WORLD_W + 200) {
       p.stocks--;
       p.hp = 0;
       if (p.stocks <= 0) { matchState = "gameOver"; }
@@ -855,6 +1296,8 @@ function update() {
         p.tumble = false;
         p.fastFalling = false;
         p.helpless = false; p.attackFrame = 0; p.attackType = null; p.jumps = 2; p.pending = null;
+        p.action = null; p.ledge = false; p.intangible = 90; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
+        if (p.grabInfo) releaseGrab(p, false);
       }
     }
     updateLegs(p);
@@ -876,6 +1319,11 @@ function update() {
       if (p2.vy > 0 && p2.jumps > 0 && p2.y > stage.y - 140) { p2.vy = doubleJump; p2.jumps--; p2.fastFalling = false; }
       else if (p2.vy > 1 && p2.jumps === 0 && p2.y > stage.y - 60) { p2.facing = toStage; startAttack(p2, 'uspecial', p2.y > stage.y + 60); }
     }
+  } else if (cpuEnabled && p2.action) {
+    // CPU during actions: throw after a short hold, mash out of grabs
+    const a = p2.action;
+    if (a.type === 'hold' && a.t > 15 + Math.floor(Math.random() * 25)) startAction(p2, 'throw', { kind: ['fthrow', 'bthrow', 'uthrow', 'dthrow'][Math.floor(Math.random() * 4)] });
+    if (a.type === 'grabbed' && Math.random() < 0.25) { const h = players[a.by]; if (h.grabInfo) h.grabInfo.timer -= 6; }
   } else if (cpuEnabled && !p2.ledge && p2.stocks > 0 && p1.stocks > 0 && p2.hitstop === 0 && p2.hitstun === 0 && p2.attackFrame === 0 && p2.shieldStun === 0 && !p2.helpless) {
     const dist = p1.x - p2.x;
     const ad = Math.abs(dist);
@@ -893,7 +1341,12 @@ function update() {
     if (Math.random() < 0.018 && p2.onGround && ad > 70 && ad < 220) {
       p2.vy = Math.random() < 0.55 ? shortHop : fullJump;
     }
-    if (ad < 80 && !p2.shielding && Math.random() < 0.055) {
+    // Punish shields with grabs; occasionally roll or spot dodge out of shield
+    if (p2.onGround && ad < 55 && p1.shielding && Math.random() < 0.15) { p2.facing = dir; startAction(p2, 'grab'); }
+    else if (p2.shielding && Math.random() < 0.03) startAction(p2, Math.random() < 0.5 ? 'spotdodge' : 'roll', { dir: Math.random() < 0.5 ? -1 : 1 });
+    else if (p2.onGround && ad < 75 && Math.random() < 0.006) startAttack(p2, ['fsmash', 'usmash', 'dsmash'][Math.floor(Math.random() * 3)], false, 1 + Math.random() * CHARGE_BONUS);
+    if (p2.action) { /* started an action this frame */ }
+    else if (ad < 80 && !p2.shielding && Math.random() < 0.055) {
       const atk = p2.onGround ? (Math.random() < 0.6 ? 'ftilt' : 'jab') : (Math.random() < 0.5 ? 'fair' : 'nair');
       startAttack(p2, atk);
     }
@@ -907,9 +1360,64 @@ function update() {
     pt.life--;
     return pt.life > 0;
   });
+  effects = effects.filter(e => ++e.t < e.dur);
   if (shake > 0) shake--;
 
 
+}
+
+function drawStar(x, y, r, rot, color, alpha) {
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = color;
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) { const rr = i % 2 === 0 ? r : r * 0.28, a = i * Math.PI / 4; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+  ctx.closePath(); ctx.fill(); ctx.restore();
+}
+function drawEffects() {
+  for (const e of effects) {
+    const f = e.t / e.dur, al = 1 - f;
+    ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = e.color; ctx.fillStyle = e.color;
+    if (e.kind === 'ring') { ctx.lineWidth = 4 * al + 1; ctx.beginPath(); ctx.arc(e.x, e.y, 6 + e.r * f, 0, Math.PI * 2); ctx.stroke(); }
+    else if (e.kind === 'shock') { ctx.lineWidth = 4 * al + 1; ctx.beginPath(); ctx.ellipse(e.x, e.y, 10 + e.r * f, (10 + e.r * f) * 0.22, 0, 0, Math.PI * 2); ctx.stroke(); }
+    else if (e.kind === 'streak') { ctx.lineWidth = 3; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(e.x - e.dir * 20, e.y + i * 14); ctx.lineTo(e.x - e.dir * (50 + 30 * f), e.y + i * 14); ctx.stroke(); } }
+    else if (e.kind === 'vstreak') { ctx.lineWidth = 3; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(e.x + i * 10, e.y - 10); ctx.lineTo(e.x + i * 10, e.y - 40 - 20 * f); ctx.stroke(); } }
+    ctx.restore();
+  }
+}
+function drawTrail(p) {
+  if (p.trail.length < 2) return;
+  const B = p.trailKind === 'B';
+  const pass = (width, color, alpha) => {
+    ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    for (let i = 1; i < p.trail.length; i++) {
+      const f = i / p.trail.length;
+      ctx.globalAlpha = alpha * f; ctx.strokeStyle = color; ctx.lineWidth = width * f;
+      ctx.beginPath(); ctx.moveTo(p.trail[i - 1].x, p.trail[i - 1].y); ctx.lineTo(p.trail[i].x, p.trail[i].y); ctx.stroke();
+    }
+    ctx.restore();
+  };
+  if (B) { pass(18, SPECIAL_COLOR, 0.35); pass(6, '#ffd6f5', 0.95); }
+  else if (p.trailHeavy) { pass(13, '#ffe36e', 0.5); pass(5, '#fff', 0.9); }
+  else pass(7, '#ffffff', 0.7);
+}
+// Hand glow: pink orb on B moves; growing orb while charging; twinkle star at full charge.
+function drawHandFx(p) {
+  if (!p.hand) return;
+  const h = p.hand, t = p.animT;
+  const orb = (r, color, a) => { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
+  if (p.attackFrame > 0 && SPECIAL_MOVES.has(p.attackType)) {
+    const atk = atkData(p);
+    if (p.attackFrame <= atk.startup + atk.active) { orb(11 + Math.sin(t * 0.8) * 2, SPECIAL_COLOR, 0.3); orb(5, '#ffd6f5', 0.9); }
+  }
+  if (p.pending && p.pending.charging) {
+    const fr = Math.min(1, p.pending.c / CHARGE_MAX);
+    const col = p.pending.kind === 'B' ? SPECIAL_COLOR : '#ffffff';
+    orb(4 + 9 * fr + Math.sin(t * 0.9) * 1.5, col, 0.25 + 0.2 * fr); orb(2 + 3 * fr, '#fff', 0.9);
+  }
+  if (p.twinkle > 0) {
+    const a = Math.min(1, p.twinkle / 12);
+    drawStar(h.x, h.y, 9 + (30 - p.twinkle) * 0.25, t * 0.25, '#fff', a);
+    drawStar(h.x + 10, h.y - 12, 5, -t * 0.3, '#ffe36e', a * 0.8);
+  }
 }
 
 function render() {
@@ -924,11 +1432,13 @@ function render() {
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
     ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
   });
+  drawEffects();
+  players.forEach(p => { if (p.stocks > 0) drawTrail(p); });
   particles.forEach(pt => {
     ctx.fillStyle = pt.color;
     ctx.fillRect(pt.x, pt.y, 3, 3);
   });
-  players.forEach(p => { if (p.stocks > 0) drawStick(p); });
+  players.forEach(p => { if (p.stocks > 0) { drawStick(p); drawHandFx(p); } });
 
   // HUD in screen space
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -949,6 +1459,8 @@ function restartMatch() {
   players.forEach(p => { p.stocks = 3; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });
   resetPositions();
   particles = [];
+  effects = [];
+  players.forEach(p => { p.action = null; p.ledge = false; p.grabInfo = null; p.shieldHP = SHIELD_MAX; p.trail = []; p.intangible = 0; p.twinkle = 0; });
   matchState = "playing";
 }
 
