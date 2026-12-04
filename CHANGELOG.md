@@ -1,5 +1,14 @@
 # Stick Melee Changelog
 
+## 2026-12-04T04:50-06:00 [REVIEW] reviewed 383511b
+- Health OK: index.html 1960 lines, script parses, `tools/check.sh` passes, 5000-frame fuzz and 3000-frame pad fuzz clean.
+- Tests 193/193: the 6 gamepad-fix TODO tests promoted to `check()`, +1 check (non-touch disconnect keeps `#ui` hidden), +2 TODO tests (F4, F5). TODO 0/15.
+- DEV_RULES violations: none (18ffe70 +34/-2 lines in index.html, message matches the diff; 383511b CHANGELOG only).
+- Verified: item 1 gamepad fixes (1 smash per held C-stick flick, touch UI hidden with a pad, Start pauses/resumes and starts from the menu). Not attempted: hitboxes, training mode.
+- New findings: F4 phone pad unplugged mid-match leaves the touch UI hidden; F5 rotating a held C-stick fires 4 attacks (my previous spec re-armed on direction change; corrected).
+- GDD.md: Start button and C-stick re-arm rule documented, tests 193.
+- Assigned: 1) C-stick re-arm from neutral + touch UI back on unplug, 2) joint hitboxes + capsule hurtboxes + KeyH overlay, 3) training mode.
+
 ## 2026-12-04T04:15-06:00 [IMPLEMENT] Gamepad fixes [18ffe70]
 - C-stick edge-triggered: 8-way prevCstickDir; holding right stick 120 frames fires exactly 1 smash; neutral + 2nd flick fires a 2nd (TODO-PASS).
 - padConnected flag on gamepadconnected/disconnected; startMatch shows #ui only when isTouch && !padConnected. Touch device + pad: #ui hidden after startMatch; after disconnect shown again (TODO-PASS).

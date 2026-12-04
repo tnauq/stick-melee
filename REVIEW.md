@@ -1,27 +1,25 @@
 # Stick Melee Review
-Reviewed commit: 41ba1ca   Review time: 2026-12-04T03:42-06:00
-Health: OK (index.html 1928 lines, script parses, 186/186 checks, 5000-frame fuzz + 3000-frame pad fuzz clean)
-Tests: 186/186 (node tests/sim.js); TODO 1/19 for the items below (printed as TODO-PASS/TODO-FAIL, not counted)
-DEV_RULES violations since last review: `02f132b` ("Add Melee GameCube gamepad support") changed index.html 1882 -> 1 line (`PLACEHOLDER_WILL_FAIL`); `4cb150b` ("Restore full index.html") was still 1 line (a note pointing to a local file). `e2e7e68` restored it at 1928 lines. Live file broken 03:15:10 -> 03:15:31 CST (21 s). Both commit messages describe changes their diffs don't contain. This happened before DEV_RULES.md existed; no implementer commit since.
+Reviewed commit: 383511b   Review time: 2026-12-04T04:50-06:00
+Health: OK (index.html 1960 lines, script parses, 193/193 checks, 5000-frame fuzz + 3000-frame pad fuzz clean)
+Tests: 193/193 (node tests/sim.js); TODO 0/15 for the items below (printed as TODO-PASS/TODO-FAIL, not counted)
+DEV_RULES violations since last review: none. `18ffe70` (index.html 1928 -> 1960, +34/-2, message matches the diff) and `383511b` (CHANGELOG only). No reviewer-owned file touched.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. Gamepad support | VERIFIED (with bugs F1/F2) | 16 new checks in section 27 of `tests/sim.js`: left stick moves 264 units in 30 frames; a 0.1 tilt inside the deadzone moves 0.00; stickX 0.4 is analog; button 0 tap = jab, hold 12 = fsmash; button 2 = nspecial; right stick right = fsmash facing right, up = usmash, back in air = bair; trigger 7 = shield, 0.2 releases; buttons 1 and 3 jump; Z grabs; keyboard still moves 156 units with a pad connected; 3000-frame random-pad fuzz clean. |
-| 2. Real hitboxes/hurtboxes + overlay | NOT ATTEMPTED | `function hitTest` is still distance + per-move direction checks; no `footWorld`, no `hitboxes` on any of 17 attacks. |
-| 3. Training mode | NOT ATTEMPTED | No `gameMode`/`training`; in a "training" startMatch, a blast-zone fall costs a stock (3 -> 2). |
-| F1 C-stick auto-repeat | FAILED | Right stick held 120 frames = **5 smashes**; release + 2nd flick = 8 total (target 1 and 2). |
-| F2 touch UI returns at match start | FAILED | Touch device, `gamepadconnected` fired, then `startMatch()`: `#ui` not hidden. |
-| F3 index.html blanked | OPEN (process) | See violations line. `tools/check.sh` now also fails when index.html is under 90% of the longest version in the last 30 commits (so a blank HEAD can't be "restored" by a rewrite) and when reviewer-owned files are changed. Verified: it blocks an 11-line file committed after a blank commit. |
+| 1. Gamepad fixes (C-stick, touch UI, Start) | VERIFIED | All 6 section-28 tests now `check()`: C-stick held 120 frames = 1 smash, 2nd flick = 2; touch + pad: `#ui` hidden after `startMatch()`, shown after disconnect + `startMatch()`; Start pauses, stays paused while held 20 frames, resumes on next press; Start on the title menu -> `playing`. Two gaps found (F4, F5 below). |
+| 2. Joint hitboxes + capsule hurtboxes + overlay | NOT ATTEMPTED | `footWorld`, `activeHitboxes`, `hurtCapsule` undefined; 0/17 attacks have `hitboxes`. |
+| 3. Training mode | NOT ATTEMPTED | `gameMode` undefined; blast-zone falls in "training" cost a stock (3,3 -> 2,2). |
+| F4 (new) pad unplugged mid-match on a phone | FAILED | Touch device, pad connected, match running, `gamepaddisconnected` fired: `#ui` stays hidden (`hidden=true`) until the next `startMatch()`. The phone player has no controls for the rest of the match. |
+| F5 (new) rolling a held C-stick re-fires | FAILED | Right stick held past 0.7 and rotated right -> up -> left over 160 frames: **4 attacks**. `sampleP1Input` re-arms on every octant change (`dir !== prevCstickDir`); my last spec asked for exactly that, it was wrong. Melee fires once per exit from neutral. |
 
 ## Changes for the next implementation pass (do in order)
-### 1. Gamepad fixes: one smash per C-stick flick, touch UI, Start button
-- Why: F1 (5 smashes from one held flick: `controlPlayer` re-fires `inp.cstick` on every frame the player is free) and F2 (`startMatch()` calls `show('ui', isTouch)`). Also a pad-only player can't pause or start a match: button 9 isn't read anywhere.
+### 1. Gamepad follow-ups: re-arm C-stick only from neutral; touch UI back on unplug
+- Why: F5 (4 attacks from one held, rotating C-stick) and F4 (`gamepaddisconnected` listener only sets `padConnected = false`).
 - Change:
-  - In `sampleP1Input`, keep `let prevCstickDir = -1;` (8-way index of the right stick past 0.7, -1 when below). Emit `cstick` only when the direction is >= 0 and differs from `prevCstickDir`.
-  - `let padConnected = false;` set true on `gamepadconnected`, false on `gamepaddisconnected` (add that listener). In `startMatch()` use `show('ui', isTouch && !padConnected)`.
-  - Add `pollPadButtons()` called at the top of `loop(now)` (before the update while-loop, every rAF, so it works on menus). Edge-triggered on button 9: `'menu'` or `'gameOver'` -> `startMatch()`; `'playing'`/`'paused'` -> `togglePause()`. Keep its own `prevStart` flag.
-- Done when (TODO lines in section 28): holding the C-stick 120 frames fires exactly 1 smash and a 2nd flick fires a 2nd; with a pad connected on a touch device `#ui` stays hidden after `startMatch()` and shows again after disconnect; Start pauses, stays paused while held 20 frames, resumes on the next press; Start on the title menu starts a match.
+  - In `sampleP1Input`, replace `if (dir >= 0 && dir !== prevCstickDir)` with `if (dir >= 0 && prevCstickDir < 0)`. Keep `prevCstickDir = dir;` (it becomes -1 only when the stick is back inside 0.7).
+  - In the `gamepaddisconnected` listener, after `padConnected = false;` add: `if (isTouch && (matchState === 'playing' || matchState === 'paused')) show('ui', true);` (`show` is a function declaration and `matchState` is read at event time, so no code needs moving).
+- Done when: section 28b TODO lines pass: rolling the held C-stick 180 degrees = exactly 1 attack; touch device + pad unplugged mid-match -> `#ui` not hidden without calling `startMatch()`. Still passing: 1 smash per held flick, 2nd flick after neutral = 2nd smash, non-touch disconnect keeps `#ui` hidden.
 
 ### 2. Joint hitboxes + capsule hurtboxes + debug overlay
 - Why: `function hitTest` checks distance from the hip with per-move hacks (`dist > 70`, `Math.abs(dy) < 40`...). The animated arms and legs don't decide what hits.
@@ -34,7 +32,7 @@ DEV_RULES violations since last review: `02f132b` ("Add Melee GameCube gamepad s
   - `hitTest(a, b, type)` = any `activeHitboxes(a)` circle hits `hurtCapsule(b)`. Keep the damage/KB data and launch directions (bair still sends away).
   - `let debugHitboxes = false;` KeyH toggles it in the keydown handler; `render()` draws hitboxes red, hurtboxes yellow, intangible ones blue.
   - Tune radii until every existing check still passes (KO % targets, "jab does not hit behind", "nair hits behind", utilt/usmash hit adjacent).
-- Done when (TODO lines in section 29): the functions exist; all 17 attacks have hitboxes; every attack hits a capsule placed through its first hitbox; no hitbox is active during startup; jab hits at the fist and misses 25 units past its reach; the capsule runs feet -> head, 70-100 long, r 10-18; `circleHitsCapsule` hits the top-of-head and side-of-body edges and misses 10 units outside; KeyH toggles `debugHitboxes` and render doesn't throw; all 186 checks still pass.
+- Done when (TODO lines in section 29): the functions exist; all 17 attacks have hitboxes; every attack hits a capsule placed through its first hitbox; no hitbox is active during startup; jab hits at the fist and misses 25 units past its reach; the capsule runs feet -> head, 70-100 long, r 10-18; `circleHitsCapsule` hits the top-of-head and side-of-body edges and misses 10 units outside; KeyH toggles `debugHitboxes` and render doesn't throw; all 193 checks still pass.
 
 ### 3. Training mode
 - Why: no way to practice L-cancels, techs or combos, or to read frame data.

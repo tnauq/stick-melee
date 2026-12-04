@@ -888,7 +888,7 @@ function bootPad(extra = {}) {
   check('Pad fuzz: 3000 frames of random pad input vs CPU, no crash/NaN', !bad, bad || 'clean');
 }
 
-// ---------- 28. Pre-filed F1/F2 + pad menu control (REVIEW item 1, TODO until verified) ----------
+// ---------- 28. Pre-filed F1/F2 + pad menu control (VERIFIED at 18ffe70) ----------
 {
   // F1: holding the C-stick fires exactly one smash; neutral then flick again fires a second.
   let g = bootPad(); ground(g); let a = p(g, 0); let starts = 0, prevAF = 0;
@@ -896,8 +896,8 @@ function bootPad(extra = {}) {
   g.pad.axes[2] = 1; run(120);
   const held = starts;
   g.pad.axes[2] = 0; run(10); g.pad.axes[2] = 1; run(60); g.pad.axes[2] = 0; run(30);
-  todo('F1: holding the C-stick 120 frames fires exactly 1 smash', held === 1, `${held} smashes`);
-  todo('F1: neutral, then a 2nd flick fires a 2nd smash', starts === 2, `${starts} smashes total`);
+  check('F1: holding the C-stick 120 frames fires exactly 1 smash', held === 1, `${held} smashes`);
+  check('F1: neutral, then a 2nd flick fires a 2nd smash', starts === 2, `${starts} smashes total`);
   // C-stick while hanging on the ledge must not start an attack
   g = bootPad(); ground(g); a = p(g, 0); a.ledge = true; a.onGround = false; a.attackFrame = 0;
   g.pad.axes[3] = 1; g.update(); g.pad.axes[3] = 0;
@@ -905,21 +905,39 @@ function bootPad(extra = {}) {
   // F2: touch UI stays hidden after startMatch() when a pad is connected
   g = bootPad({ touch: true }); g.fire('gamepadconnected', { gamepad: g.pad });
   g.startMatch({ countdown: 0 });
-  todo('F2: touch device + pad connected: #ui hidden after startMatch()', g.hidden('ui') === true, `hidden=${g.hidden('ui')}`);
+  check('F2: touch device + pad connected: #ui hidden after startMatch()', g.hidden('ui') === true, `hidden=${g.hidden('ui')}`);
   g.fire('gamepaddisconnected', { gamepad: g.pad }); g.startMatch({ countdown: 0 });
-  todo('F2: after gamepaddisconnected, #ui shown again on startMatch() (touch device)', g.hidden('ui') === false, `hidden=${g.hidden('ui')}`);
+  check('F2: after gamepaddisconnected, #ui shown again on startMatch() (touch device)', g.hidden('ui') === false, `hidden=${g.hidden('ui')}`);
   // Start (button 9): polled once per frame in loop() (it must work on menus too, where update() is idle).
   // playing <-> paused; on the menu or game-over screen it starts a match. Edge-triggered: holding it = 1 action.
   const frames = (gg, n) => { const L = gg.opt('loop'); for (let i = 0; i < n; i++) { gg.t = (gg.t || 1000) + 17; L(gg.t); } };
   g = bootPad(); ground(g);
   g.btn(9, true); frames(g, 1); const s1 = g.state(); frames(g, 20); const s2 = g.state(); g.btn(9, false); frames(g, 2);
   g.btn(9, true); frames(g, 1); g.btn(9, false); frames(g, 1);
-  todo('Pad: Start (button 9) pauses; holding it 20 frames stays paused; pressing again resumes', s1 === 'paused' && s2 === 'paused' && g.state() === 'playing', `${s1} -> ${s2} -> ${g.state()}`);
+  check('Pad: Start (button 9) pauses; holding it 20 frames stays paused; pressing again resumes', s1 === 'paused' && s2 === 'paused' && g.state() === 'playing', `${s1} -> ${s2} -> ${g.state()}`);
   g = bootPad(); const openMenu = g.opt('openMenu'); openMenu(); frames(g, 2);
   g.btn(9, true); frames(g, 1); g.btn(9, false); frames(g, 1);
-  todo('Pad: Start on the title menu starts a match', g.state() === 'playing', `state=${g.state()}`);
+  check('Pad: Start on the title menu starts a match', g.state() === 'playing', `state=${g.state()}`);
 }
 
+
+// ---------- 28b. F4/F5 gamepad follow-ups (REVIEW item 1, TODO until verified) ----------
+{
+  // F4: a pad unplugged mid-match on a touch device must give the touch controls back right away.
+  let g = bootPad({ touch: true }); g.fire('gamepadconnected', { gamepad: g.pad }); g.startMatch({ countdown: 0 });
+  const hid = g.hidden('ui'); g.fire('gamepaddisconnected', { gamepad: g.pad });
+  todo('F4: touch device, pad unplugged mid-match: #ui shown immediately (no startMatch needed)', hid === true && g.hidden('ui') === false, `before=${hid} after=${g.hidden('ui')}`);
+  // F4b: on a non-touch device the disconnect must not show the touch UI.
+  g = bootPad(); g.fire('gamepadconnected', { gamepad: g.pad }); g.startMatch({ countdown: 0 }); g.fire('gamepaddisconnected', { gamepad: g.pad });
+  check('Non-touch device: pad disconnect keeps #ui hidden', g.hidden('ui') === true, `hidden=${g.hidden('ui')}`);
+  // F5: rolling a held C-stick (never back inside 0.7) through 180 degrees = one attack. Re-arm only from neutral.
+  g = bootPad(); ground(g); let a = p(g, 0), starts = 0, prevAF = 0;
+  for (let k = 0; k < 160; k++) {
+    const ang = k / 160 * Math.PI; g.pad.axes[2] = Math.cos(ang); g.pad.axes[3] = -Math.sin(ang); g.update();
+    if (a.attackFrame > 0 && (prevAF === 0 || a.attackFrame < prevAF)) starts++; prevAF = a.attackFrame;
+  }
+  todo('F5: rolling a held C-stick through 180 degrees fires exactly 1 attack', starts === 1, `${starts} attacks`);
+}
 
 // ---------- 29. Joint hitboxes + capsule hurtboxes (REVIEW item 2, TODO until verified) ----------
 // Interface (see REVIEW.md item 2): attacks[t].hitboxes = [{ joint, r, dx, dy }], footWorld(p),

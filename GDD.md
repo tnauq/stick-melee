@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*.
 
-Last updated: 2026-12-04, build `41ba1ca`, tests 186/186 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-04, build `383511b`, tests 193/193 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -28,10 +28,10 @@ Last updated: 2026-12-04, build `41ba1ca`, tests 186/186 (+ TODO tests for assig
 | B | K / X | B | Button 2 |
 | Shield (L) | L / Shift | S | Trigger 6 / 7 (value > 0.3) |
 | Grab (Z) | Z | S + A | Button 5 |
-| Smash / aerial (C-stick) | - | - | Right stick past 0.7: one attack per flick |
-| Pause / start | Esc / Enter | II button | Button 9 (Start), also on menus (assigned, not yet done) |
+| Smash / aerial (C-stick) | - | - | Right stick past 0.7: one attack per flick; re-arms only after the stick returns inside 0.7 |
+| Pause / start | Esc / Enter | II button | Button 9 (Start): pauses/resumes, starts a match from the title or game-over screen |
 
-Gamepad input ORs with keyboard and touch. The touch UI is hidden while a pad is connected.
+Gamepad input ORs with keyboard and touch. The touch UI is hidden while a pad is connected and comes back as soon as it is unplugged (touch devices only).
 
 Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x damage, twinkle at full, auto-fire 30 frames later). Air heavies fire at the threshold.
 
@@ -44,7 +44,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - Hit physics: Melee KB, DI (victim-only, up to 18 degrees), SDI (6 units per flick), crouch cancel (2/3 KB), hitstop, tumble.
 - Ledge: intangible on the first grab per airtime, one player per ledge, get up / roll / attack / jump / drop.
 - Fighters: Stick (balanced), Brick (heavy), Zip (light).
-- Input: keyboard, touch, and gamepad (GameCube layout, C-stick smashes/aerials).
+- Input: keyboard, touch, and gamepad (GameCube layout, C-stick smashes/aerials, Start polled every rAF so it works on menus).
 - CPU: Easy / Normal / Hard; recovers, techs, grabs, throws, dodges.
 - Presentation: articulated arms + knees, per-state poses, white trails (A) vs pink energy (B), charge orb + twinkle, Smash HUD, KO blast + flash + slow motion, synthesized SFX, blood that splats onto platforms (cleared on reset, toggleable), title / pause / game-over menus.
 
