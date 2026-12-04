@@ -110,9 +110,16 @@ const attacks = {
   usmash: { startup: 6, active: 4, recovery: 14, dmg: 14, baseKB: 28, angle: 85 }
 };
 
-function spawnParticles(x, y, n) {
+function spawnParticles(x, y, n, dir = 0) {
   for (let i = 0; i < n; i++) {
-    particles.push({ x, y, vx: (Math.random()-0.5)*6, vy: (Math.random()-0.5)*6 - 2, life: 12 + Math.random()*8, color: Math.random() > 0.5 ? '#fff' : '#000' });
+    const spread = (Math.random() - 0.5) * 10;
+    particles.push({
+      x, y,
+      vx: spread + dir * 4 + (Math.random() - 0.5) * 3,
+      vy: (Math.random() - 0.5) * 8 - 3,
+      life: 14 + Math.random() * 10,
+      color: Math.random() > 0.6 ? '#fff' : (Math.random() > 0.5 ? '#ff0' : '#000')
+    });
   }
 }
 
@@ -264,7 +271,7 @@ function applyHit(attacker, victim, dmg, baseKB, angle) {
     attacker.hitstop = Math.max(attacker.hitstop, 8);
     const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
     victim.vx += dir * 2.5;
-    spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 4);
+    spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 6, dir);
     shake = Math.min(6, 2 + Math.floor(dmg / 5));
     return;
   }
@@ -282,13 +289,14 @@ function applyHit(attacker, victim, dmg, baseKB, angle) {
   const hs = Math.min(45, Math.max(8, Math.floor(kb * 0.42)));
   victim.hitstun = hs;
   victim.tumble = kb > 55;
-  victim.hitstop = Math.min(8, Math.floor(dmg / 3) + 3);
-  attacker.hitstop = Math.max(attacker.hitstop, Math.min(6, Math.floor(dmg / 4) + 2));
+  victim.hitstop = Math.min(14, Math.floor(dmg / 3) + 3);
+  attacker.hitstop = Math.max(attacker.hitstop, Math.min(10, Math.floor(dmg / 3) + 2));
   victim.attackFrame = 0;
   victim.ledge = false;
   victim.shieldStun = 0;
   victim.fastFalling = false;
-  spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8);
+  const hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
+  spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8 + Math.floor(dmg / 2), hitDir);
   shake = Math.min(8, 3 + Math.floor(dmg / 4));
 }
 
@@ -377,6 +385,27 @@ function update() {
     if (p.hitstun > 0) p.hitstun--;
     if (p.shieldStun > 0) p.shieldStun--;
 
+    if (p.ledge) {
+      p.vx = 0;
+      p.vy = 0;
+      // Release on jump or away direction
+      const away = (p.x < canvas.width / 2 ? -1 : 1);
+      const movingAway = (keys['ArrowLeft'] || keys['a'] || joyDx < -0.3) && away < 0 || (keys['ArrowRight'] || keys['d'] || joyDx > 0.3) && away > 0;
+      const jumping = keys[' '] || keys['ArrowUp'] || keys['w'] || keys['W'] || p.jumpHeld;
+      const aiRelease = p.id === 1 && Math.random() < 0.04;
+      if (jumping || movingAway || aiRelease) {
+        p.ledge = false;
+        if (jumping) {
+          p.vy = shortHop;
+          p.jumps = 0;
+        } else {
+          p.vy = 2;
+        }
+        p.fastFalling = false;
+      }
+      return;
+    }
+
     if (p.attackFrame > 0 && p.attackType) {
       const atk = attacks[p.attackType];
       const total = atk.startup + atk.active + atk.recovery;
@@ -403,7 +432,7 @@ function update() {
     if (p.onGround) p.vx *= groundFriction;
     else p.vx *= airFriction;
     p.onGround = false;
-    p.ledge = false;
+    // do not force ledge=false here; handled above
 
     platforms.forEach(plat => {
       const feet = p.y + 40;
@@ -421,11 +450,13 @@ function update() {
     });
 
     const main = platforms[0];
-    if (!p.onGround && p.vy > 0 && Math.abs(p.x - main.x) < 20 && Math.abs(p.y - main.y) < 30) {
-      p.ledge = true; p.x = main.x - 10; p.y = main.y - 20; p.vx = 0; p.vy = 0; p.jumps = 1; p.fastFalling = false;
+    const snapRangeX = 28;
+    const snapRangeY = 36;
+    if (!p.onGround && p.vy > 0 && !p.ledge && Math.abs(p.x - main.x) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY) {
+      p.ledge = true; p.x = main.x - 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.jumps = 1; p.fastFalling = false; p.hitstun = 0;
     }
-    if (!p.onGround && p.vy > 0 && Math.abs(p.x - (main.x + main.w)) < 20 && Math.abs(p.y - main.y) < 30) {
-      p.ledge = true; p.x = main.x + main.w + 10; p.y = main.y - 20; p.vx = 0; p.vy = 0; p.jumps = 1; p.fastFalling = false;
+    if (!p.onGround && p.vy > 0 && !p.ledge && Math.abs(p.x - (main.x + main.w)) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY) {
+      p.ledge = true; p.x = main.x + main.w + 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.jumps = 1; p.fastFalling = false; p.hitstun = 0;
     }
 
     if (p.y > canvas.height + 80 || p.x < -120 || p.x > canvas.width + 120) {
