@@ -1,44 +1,43 @@
 # Stick Melee Review
-Reviewed commit: 600ed7b   Review time: 2026-12-04T12:47-06:00
-Health: OK (`tools/check.sh` OK, 2153 lines; random-input play 3 CPU levels x 20000 frames + render: 0 throws, 0 NaN)
-Tests: 295/295 (node tests/sim.js); TODO 3/12 at 600ed7b, 12/12 with the three new patches applied (check.sh OK, 2165 lines).
-DEV_RULES violations since last review: none. 3 commits (`eb57b71` 2152 lines, `a1aa565` 2152, `600ed7b` 2153), one item each, local git (committer implementer@stick-melee.local), index.html never shrank, messages match the diffs, no reviewer-owned file touched; index.html at HEAD is byte-identical to `1909408` + the three reviewer patches. CHANGELOG entries at line 1, one per commit.
+Reviewed commit: 526436b   Review time: 2026-12-04T14:48-06:00
+Health: OK (`tools/check.sh` OK, 2165 lines; random play 2 stages x 3 CPU levels x 3 fighters x 8000 frames at 844x390 + render: 0 throws, 0 NaN)
+Tests: 308/308 (node tests/sim.js); TODO 1/10 at 526436b, 10/10 with the three new patches applied (2176 lines).
+DEV_RULES violations since last review: none. 3 commits (`9afb0cf` 2153 lines, `0bb904e` 2162, `526436b` 2165), one item each, local git (implementer@stick-melee.local), index.html never shrank, messages match the diffs, no reviewer-owned file touched. index.html at HEAD is byte-identical to `600ed7b` + the three reviewer patches. CHANGELOG entries at line 1, one per commit.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. Forward moves miss a target 0-24 in front | VERIFIED (`eb57b71`) | Pinned-target sweep dx -60..120 step 4: ftilt -8..80, fsmash -8..80, nspecial -8..76, sspecial -8..68, dashatk -8..68, fair -8..76, bair -60..8, no gaps. Reach maxima unchanged (jab 68, ftilt 80, fsmash 80, dsmash 72, nspecial 76, utilt 64, dtilt 60). Promoted to `check()` (34). |
-| 2. P2 tech roll + Start on pad 2 | VERIFIED (`a1aa565`) | 2P, P2 Slash + ArrowLeft in tumble -> `techroll` dx -77; P1 tech roll dx +77; pad 2 Start: playing -> paused -> playing; pad 1 Start still pauses. Promoted (35). |
-| 3. Training reset from the air | VERIFIED (`600ed7b`) | R at y-200 -> `onGround` true, A next frame -> `jab`. Training fuzz (5 modes x 5000 f) passes. Promoted (30c). |
-| Play-test (new) | FINDING | Same sweep: jab misses dx 0-4, utilt misses dx 0, **dsmash misses dx -4..4** (a dsmash on an overlapping target whiffs), nair front reach 44 (old backlog 1). -> item 1. |
-| Play-test (new) | FINDING (backlog) | `applyHit` sets `victim.attackFrame = 0` but leaves `victim.attackType` set for the whole hitstun (random play: attackType `uspecial` held through 94 frames of hitstun). |
+| 1. Point-blank gaps + nair reach | VERIFIED (`9afb0cf`) | jab/utilt hit dx 0 and 4, dsmash dx -8..8; nair front 56, back -48; jab max reach 64-80 kept. Promoted to `check()` (36). |
+| 2. Final Destination stage | VERIFIED (`0bb904e`) | default battlefield; `m-stage` bf -> fd -> bf, label "Battlefield" -> "Final Dest."; fd = 1 platform 350+900; spawn grounded, resize keeps fd; right ledge grabbable; Hard CPU recovers 10/10; fd fuzz clean. Camera `VIEW` x 200-1400 shows both fd edges (350/1250). Promoted (37). |
+| 3. Ledge hang limit + slow options at 100%+ | VERIFIED (`526436b`) with a visual bug | hanging at 290, dropped by 305, noLedgeT 25; getup dur 30/50; ledge roll 40/60 ends 90 in; ledge attack at 120% hits for 8. **But** at 120% the hit lands on frame 43 while the kick pose and trail (`poseFor` case `'ledgeattack'`, `swinging` in the trail code) still run on frames 22-29: the opponent is hit by a retracted leg 14 frames after the kick. -> item 2. Promoted (38). |
+| Play-test (new) | FINDING | The GDD "fsmash from center KOs at 80-110% (now 90%)" was measured with an idle victim. At 90% the victim lands on stage at x 1192, slides off the edge (bf main ends 1160) and falls. With a recovering Hard CPU victim the real value is **115% on bf, 110% on fd** (charged 75, usmash 145). Test fixed (section 19 now uses the Hard CPU victim); -> item 1. |
+| Backlog 1 (stale `attackType` in hitstun) | still present, low impact | Random play: 6520 frames with hitstun > 0, `attackType` set, `attackFrame` 0. All readers found (`AIR_LANDING_LAG` check, `applyHit` bair/special colour, trail) are guarded by `attackFrame` or run after `startAction`, which clears it. Kept in backlog. |
 
 ## Changes for the next implementation pass (do in order)
-Each item has a reviewer-made patch in `tools/patches/`, generated against `600ed7b` and verified on a scratch copy (all three applied in order: 295/295, TODO 12/12, check.sh OK, 2165 lines). Apply with `git apply --check tools/patches/<file> && git apply tools/patches/<file>`, run `bash tools/check.sh`, commit. If `--check` fails, make the same edits by hand.
+Each item has a reviewer-made patch in `tools/patches/`, generated against `526436b` and verified on a scratch copy (all three applied in order: 308/308, TODO 10/10, random play 144000 frames clean, 2176 lines). Apply with `git apply --check tools/patches/<file> && git apply tools/patches/<file>`, run `bash tools/check.sh`, commit. If `--check` fails, make the same edits by hand.
 
-### 1. Point-blank gaps (jab, utilt, dsmash) and nair front reach
-- Why: `HITBOXES` has no circle near the body for `jab` (hand circle only hits from dx 8), `utilt` (misses dx 0) and `dsmash` (two circles at dx +-40 r 18, so dx -4..4 misses). `nair` is one r 34 circle: front reach 44 (60 before `ac1f6c5`).
-- Change: `tools/patches/item1-point-blank-nair.patch`: append `{ joint: 'body', dx: 18, dy: -20, r: 10 }` to `jab`, `{ joint: 'body', dx: 8, dy: -40, r: 14 }` to `utilt`, `{ joint: 'body', dx: 0, dy: 22, r: 18 }` to `dsmash`, `{ joint: 'body', dx: 20, dy: 0, r: 26 }` to `nair`. Existing circles stay first.
-- Done when (section 36 TODO "Item 1"): jab and utilt hit at dx 0 and 4, dsmash at dx -8..8; nair front reach >= 56 (patch: 56), back reach 40-60 (patch: 48). Kept: jab max reach 64-80, all reach / KO / haymaker-whiff checks.
+### 1. Fsmash KO% against a recovering opponent: 115% -> 100%
+- Why: `koPercent` (section 19) now lets the victim recover as the Hard CPU. Measured at 526436b: fsmash 115% bf / 110% fd (target 90-110 on both), charged 75, usmash 145.
+- Change: `tools/patches/item1-fsmash-kbg.patch`: in `attacks`, `fsmash` `kbg: 110` -> `kbg: 120`. Nothing else.
+- Done when (section 19 TODO "Item 1"): fsmash KOs 90-110% on battlefield and fd (patch: 100/100). Kept: charged 60-85 (patch: 65), usmash 120-160 (145), jab never KOs, Zip < Stick < Brick (patch: 85/100/125).
 
-### 2. Second stage: Final Destination
-- Why: one stage only (`getPlatforms()` always returns main + 3 soft platforms). Backlog #2 since 1909408.
-- Change: `tools/patches/item2-fd-stage.patch`: `STAGES = { battlefield, fd }`, `let currentStage` read by `getPlatforms()` (fd = one main platform 900 wide at the same height, centred); `settings.stage` default `'battlefield'`; title row `m-stage` cycles the stage; `startMatch` sets `currentStage` from `settings.stage` before `restartMatch()`. `currentStage` is a separate `let` because `settings` is declared after the first `getPlatforms()` call (TDZ).
-- Done when (section 37 TODO "Item 2"): default `battlefield`; `m-stage` toggles bf -> fd -> bf with a label change; fd = 1 platform, w >= 860, centred; spawn grounded and a `resize` keeps fd; fd right ledge grabbable; Hard CPU recovers from 150 out / 80 below 7/10+ (patch: 10/10); fd fuzz 3000 f: no throw/NaN, still fd after restarts. Kept: battlefield has 4 platforms, main 720.
+### 2. Slow ledge attack: draw the kick on the hit frames
+- Why: at 100%+ `ledgeOptions` adds 20 frames and the hit moved to `a.dur - 16 .. a.dur - 13` (frames 44-47 at 120%), but `poseFor` case `'ledgeattack'` (`a.t < 22`, `kick = a.t <= 30`) and the `swinging` trail check (`a.type === 'ledgeattack' && a.t >= 22 && a.t <= 30`) use fixed frames. Measured at 120%: hit frame 43, swing frames 21-28.
+- Change: `tools/patches/item2-ledgeattack-kick.patch`: both places use `lt = a.t - (a.dur - 40)` instead of `a.t` (below 100% `lt === a.t`, so nothing changes there).
+- Done when (section 39 TODO "Item 2"): at 50% and 120% the hit frame is inside the swing frames (patch: 23 in 21-28, 43 in 41-48); at 120% the swing starts on frame 40+, at 50% on 21-22.
 
-### 3. Melee ledge rules: hang limit, slow getups at 100%+
-- Why: `ledgeOptions` has no hang limit (a player can hang forever) and getup/roll/attack are the same speed at any percent.
-- Change: `tools/patches/item3-ledge-rules.patch`: `LEDGE_HANG_MAX = 300`, `LEDGE_SLOW_EXTRA = 20`; at `ledgeT >= 300` the option is `'drop'` with `noLedgeT = 30`; ledge actions start with `dur: ACTIONS[type].dur + (p.hp >= 100 ? 20 : 0)`; the ledge-attack hit window becomes `a.t >= a.dur - 16 && a.t <= a.dur - 13` (same frames 24-27 below 100%).
-- Done when (section 38 TODO "Item 3"): idle hang still on the ledge at ~290 frames, dropped by 305 with noLedgeT >= 25; getup `dur` 30 at 50%, 50 at 120%, both end standing on stage; ledge attack at 120% hits a target 50 in for 8. Kept: all section 11 ledge tests (getup, roll, attack, jump, occupied ledge, regrab intangibility).
+### 3. Unique moves for Brick and Zip (2 specials + 1 smash each)
+- Why: all three fighters share one move table; they differ only in physics and `power`. Backlog #2 since 1909408.
+- Change: `tools/patches/item3-unique-moves.patch`: `FIGHTERS.brick.moves = { sspecial: { startup: 10, active: 5, dmg: 15, bkb: 35, kbg: 85, selfVel: 8 }, dspecial: { startup: 8, dmg: 13, kbg: 80, stomp: 20 }, fsmash: { startup: 10, dmg: 19, kbg: 115 } }`; `FIGHTERS.zip.moves = { nspecial: { startup: 5, recovery: 10, dmg: 6, kbg: 60 }, uspecial: { startup: 3, dmg: 5, rise: 21 }, usmash: { startup: 4, dmg: 11, bkb: 30, kbg: 150 } }`; `atkData(p)` merges `p.s.moves[p.attackType]` over `attacks[type]` before heavy/charge/power. Stick has no `moves`.
+- Done when (section 40 TODO "Item 3"): Stick damage unchanged (sspecial 12, fsmash 16, usmash 14, nspecial 10); Brick side-B 17 dmg and first hit 3+ frames after Stick's (patch: 11 vs 7); Brick fsmash 21 dmg, 3+ frames later (11 vs 8); Brick ground down-B 15; Zip neutral-B 5 dmg, 3+ frames earlier (6 vs 9); Zip usmash 10 dmg, 2+ frames earlier (5 vs 7); Zip up-B rises 1.4x+ Stick's (324 vs 192). Kept: 9-matchup fuzz clean.
 
 ## Backlog (not this pass, in priority order)
-1. `applyHit`: clear `victim.attackType` (and `heavy`, `chargeMult`) together with `attackFrame = 0`; check render/CPU code that reads `attackType` without `attackFrame`.
-2. Unique movesets: at least 2 different specials and 1 different smash per fighter.
-3. Per-stage blast zones and camera (fd is wider: check the camera still shows both edges at 844x390).
-4. Wall/ceiling techs and wall jumps on the main stage sides.
-5. Music: a short synthesized loop per stage, separate volume from SFX.
-6. Gamepad menu navigation (stick/D-pad + A on the title-screen options and the pause menu) and key/button remapping.
-7. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
+1. Distinct visuals for the unique moves (Brick shoulder-charge pose, Zip up-B spin) so Pillar 3 holds; trail colour stays B-pink.
+2. Wall/ceiling techs and wall jumps on the main stage sides.
+3. Gamepad menu navigation (stick/D-pad + A on the title-screen options and the pause menu) and key/button remapping.
+4. Music: a short synthesized loop per stage, separate volume from SFX.
+5. `applyHit`: clear `victim.attackType`, `heavy`, `chargeMult` with `attackFrame = 0` (no measured effect today, see above).
+6. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
 
 ## Rules for the implementer
 - Read DEV_RULES.md first. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.

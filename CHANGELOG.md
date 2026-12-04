@@ -1,3 +1,11 @@
+## 2026-12-04T14:48-06:00 [REVIEW] reviewed 526436b
+- Health OK: check.sh OK (2165 lines); random play 2 stages x 3 levels x 3 fighters x 8000 frames + render: 0 throws, 0 NaN.
+- Tests 308/308 (items 1-3 TODOs promoted to check(); KO test rewritten; 9-matchup fuzz added); new TODO 1/10 at 526436b (10/10 with the patches applied).
+- DEV_RULES violations: none (9afb0cf, 0bb904e, 526436b: one item each, local git, no shrink, messages match diffs; index.html = 600ed7b + the 3 reviewer patches).
+- VERIFIED: 1) point-blank jab/utilt/dsmash + nair 56, 2) Final Destination + m-stage, 3) ledge hang limit and slow 100%+ options.
+- Findings: the fsmash KO test used an idle victim that slid off the stage; with a recovering Hard CPU fsmash KOs at 115% bf / 110% fd (target 90-110). Slow ledge attack at 120% hits on frame 43 while the kick is drawn on 22-29. Stale attackType through hitstun still present (6520 frames) but no reader affected.
+- Assigned (patches in tools/patches/): 1) fsmash kbg 110 -> 120 (KO 100%), 2) ledge-attack kick pose/trail on the hit frames at 100%+, 3) unique moves for Brick (side-B, down-B, fsmash) and Zip (neutral-B, up-B, usmash).
+
 ## 2026-12-04T14:24-06:00 [IMPLEMENT] Melee ledge hang limit and slow getups at 100%+
 
 - Added LEDGE_HANG_MAX=300, LEDGE_SLOW_EXTRA=20. At ledgeT>=300 option becomes drop with noLedgeT=30. Ledge action dur += 20 if hp>=100. Ledge-attack hit window adjusted to a.dur-16..-13 so same frames below 100%.

@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*.
 
-Last updated: 2026-12-04, build `600ed7b` (2153 lines; forward moves hit point-blank, 2P tech roll + Start on pad 2, training reset from the air), tests 295/295 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-04, build `526436b` (2165 lines; point-blank hitboxes, Final Destination, Melee ledge rules), tests 308/308 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -55,24 +55,27 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - C-stick out of shield (`e42015e`): shield + C-stick side = roll that way, down = spot dodge, up = nothing.
 - Training mode (`a251060`): title-screen "Training" -> `startMatch({ mode: 'training' })`. No stock loss, no game over. Pause-menu CPU mode cycles `stand / shield / jump / attack / cpu`. Panel (top-left): combo count (true combos only: a hit counts only if the victim was still in hitstun), last move frame data (`training.lastMove`; non-attack hits report their action name, e.g. `fthrow`, `slide`, `ledgeattack`, with 0 frame data), L-cancel ok/total. R or pause-menu Reset puts both players at spawn, 0%, no action/grab. Pause-menu Restart stays in training.
 - Hurtboxes (`cd8ab28`): `hurtCapsule(p)` = capsule from the feet midpoint to the head centre, r 14, follows crouch/slide drop and body tilt; `circleHitsCapsule`. KeyH toggles `debugHitboxes` (yellow capsule, blue while intangible, active hitboxes red).
-- Hitboxes (`ac1f6c5`): `HITBOXES` table, circles anchored to `hand` / `foot` / `body` per attack (`attacks[t].hitboxes`), live only on active frames (`activeHitboxes`). `hitTest` = any active circle overlaps the victim's capsule (plus the haymaker low-profile rule). Players can overlap, so forward moves also hit a target 0-24 units in front (inner body circle, `eb57b71`). Open: jab/utilt/dsmash point-blank gaps and nair front reach (REVIEW item 1 at 600ed7b).
+- Hitboxes (`ac1f6c5`): `HITBOXES` table, circles anchored to `hand` / `foot` / `body` per attack (`attacks[t].hitboxes`), live only on active frames (`activeHitboxes`). `hitTest` = any active circle overlaps the victim's capsule (plus the haymaker low-profile rule). Players can overlap, so forward moves, jab, utilt and dsmash also hit a target 0-24 units in front (inner body circles, `eb57b71`, `9afb0cf`); nair front reach 56.
 - Local 2-player versus (`1909408`): title toggle `m-players` ("1 vs CPU" / "2 Players"), `isTwoP()`; per-slot input state `inState[slot]`; the CPU never drives P2 in 2P; game over "P1 WINS!" / "P2 WINS!". Training ignores it. P2 can tech-roll (`a1aa565`); Start on any connected pad pauses.
-- Stages (assigned, REVIEW item 2): `battlefield` (main 720 + 3 soft platforms) and `fd` (one main platform 900 wide, no platforms), title button `m-stage`, `settings.stage`.
-- Ledge rules (assigned, REVIEW item 3): auto-drop after 300 frames hanging (no regrab for 30), getup/roll/attack take 20 more frames at 100%+.
+- Stages (`0bb904e`): `battlefield` (main 720 + 3 soft platforms) and `fd` (one main platform 900 wide, no platforms), title button `m-stage`, `settings.stage`, `currentStage` read by `getPlatforms()`. Same blast zones and fixed camera on both.
+- Ledge rules (`526436b`): auto-drop after 300 frames hanging (no regrab for 30), getup/roll/attack take 20 more frames at 100%+ (same intangibility frames; the ledge-attack kick must be drawn on its hit frames, REVIEW item 2 at 526436b).
+- Unique moves (assigned, REVIEW item 3 at 526436b): `FIGHTERS[key].moves` overrides `attacks[type]` fields in `atkData`. Brick: slow heavy side-B shoulder charge, heavy ground pound down-B, slow 19-damage fsmash. Zip: fast weak neutral-B, high-rising up-B, fast usmash. Stick uses the base table.
 - Presentation: articulated arms + knees, per-state poses, white trails (A) vs pink energy (B), charge orb + twinkle, Smash HUD, KO blast + flash + slow motion, synthesized SFX, blood that splats onto platforms (cleared on reset, toggleable), title / pause / game-over menus.
 
 ## Tuning targets (tests enforce these; don't change them without updating the test in the same review)
 | Target | Value |
 |---|---|
-| Fsmash from center KO (Stick vs Stick) | 80-110% (now 90%) |
-| Full-charge fsmash KO | 65-90% (now 75%) |
+| KO % measurement | victim = Hard CPU that recovers after the hit (section 19 `koPercent`); an idle victim sliding off the stage does not count |
+| Fsmash from center KO (Stick vs Stick, battlefield and fd) | 90-110% (now 115 bf / 110 fd; 100/100 with REVIEW item 1) |
+| Full-charge fsmash KO | 60-85%, below uncharged (now 75%) |
 | Usmash vertical KO | 120-160% (now 145%) |
+| Fsmash KO by victim weight | Zip < Stick < Brick (now 95/115/135) |
 | Jab | never KOs |
 | Haymaker vs crouch / slide | misses both; hits standing; fist 30-60 above the hip on active frames |
 | Crouch head drop | >= 22 units; crouched head top below the haymaker fist |
 | Slide | 60+ units, low the whole time, ends with the player actionable |
 | Attack reach (max pinned hit distance, `REACH = 1.2`) | jab >= 64, ftilt/fsmash >= 80, dsmash >= 70, nspecial >= 72, utilt >= 50, dtilt >= 38 (now 68/80/80/72/76/64/60) |
-| Point-blank (target 0-24 units in front, players overlap) | every forward move, jab, utilt and dsmash hit; nair front reach >= 56 (now 44, REVIEW item 1) |
+| Point-blank (target 0-24 units in front, players overlap) | every forward move, jab, utilt and dsmash hit; nair front reach >= 56 (now 56) |
 | Knockback order | Brick < Stick < Zip |
 | Hard CPU tech rate | at least 40 points above Easy |
 | Fuzz: 5000 random frames vs CPU with rendering | no crash, no NaN |
