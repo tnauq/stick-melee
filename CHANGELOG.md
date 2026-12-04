@@ -1,3 +1,34 @@
+## 2026-12-04T10:26-06:00 [IMPLEMENT] Local 2-player versus (keyboard + second gamepad)
+
+- Per-slot input state (inState[slot]), KEYMAP_1P / KEYMAPS_2P. isTwoP() for versus + settings.players===2. sampleP1Input takes slot; update samples/controls P2 when 2P and skips CPU. Title m-players toggle, game over P1/P2 WINS!. New keys in GAME_KEYS.
+- tools/check.sh: OK (2152 lines, 257 passed).
+- TODO-PASS  2P: settings.players defaults to 1  (players=1)
+- TODO-PASS  2P: title button m-players toggles 1 -> 2 -> 1 and its label changes  (2/1 "1 vs CPU" -> "2 Players")
+- TODO-PASS  2P: arrows move P2, not P1  (P2 dx=-156 P1 dx=0.0)
+- TODO-PASS  2P: KeyD moves P1, not P2  (P1 dx=104 P2 dx=0.0)
+- TODO-PASS  2P: Comma = P2 A button (P2 jabs, P1 does not)  (P2=jab P1=null)
+- TODO-PASS  2P: KeyJ = P1 A button only  (P1=jab P2=null)
+- TODO-PASS  2P: with no P2 input for 600 frames (CPU switched on), P2 never moves, attacks or shields  (dx=0.0 attackFrames=0 shieldFrames=0)
+- TODO-PASS  2P setting is ignored in training (Attack CPU mode still jabs)  (jab frames=33)
+- TODO-PASS  2P pads: second pad left stick moves P2 only  (P2 dx=-264 P1 dx=0.0)
+- TODO-PASS  2P pads: second pad button 0 = P2 A  (P2=jab P1=null)
+- TODO-PASS  2P pads: first pad moves P1 only  (P1 dx=176 P2 dx=0.0)
+- TODO-PASS  2P: P1 losing all stocks shows "P2 WINS!"  (state=gameOver title="P2 WINS!")
+- TODO-PASS  2P fuzz: 3000 random frames on both keyboards + render: no throw, no NaN  (err=null nanFrames=0)
+
+## 2026-12-04T10:21-06:00 [IMPLEMENT] Hitbox rewrite part B: joint hitboxes drive hitTest
+
+- Added HITBOXES table (17 attacks, joint-anchored circles), copied to attacks[t].hitboxes; activeHitboxes(p) returns world circles only on active frames; hitTest now uses circleHitsCapsule against hurtCapsule (kept fsmash low-profile check); drawHurtboxes draws active hitboxes red.
+- tools/check.sh: OK (2130 lines, 257 passed).
+- TODO-PASS  Part B: footWorld, activeHitboxes, hurtCapsule exist  (footWorld=function activeHitboxes=function hurtCapsule=function)
+- TODO-PASS  Part B: every attack has a hitboxes list  (17 attacks)
+- TODO-PASS  Hitboxes: every attack hits a victim whose capsule runs through its hitbox  (all 17)
+- TODO-PASS  Hitboxes: no hitbox is active during startup frames  (none)
+- TODO-PASS  Part B: hitTest uses attacks[t].hitboxes (jab with no hitboxes misses point-blank)  (hp=0)
+- TODO-PASS  Part B: ftilt hitbox follows the fist (within 30 of handWorld on every active frame)  (3 active frames, max dist 22.0)
+- TODO-PASS  Part B: hitboxes mirror with facing (ftilt facing left is 20+ left of the body)  (left=true)
+- TODO-PASS  Part B: render with debugHitboxes on during dsmash active frames does not throw  (true)
+
 # Stick Melee Changelog
 
 ## 2026-12-04T10:24-06:00 [IMPLEMENT] Hitbox rewrite part B: joint hitboxes drive hitTest
