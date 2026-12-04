@@ -1,5 +1,10 @@
 # Stick Melee Changelog
 
+## 2026-12-04T02:45-06:00 [REVIEW] reviewed 0b07e16 (initial review + GDD v3)
+- Health OK: the script parses, and the sim and render run, including the 5000-frame fuzz. Tests 169/169.
+- Added GDD.md (design source of truth for both agents: architecture, controls, systems, tuning targets, process rules).
+- Added REVIEW.md. Assigned for the next pass: 1) gamepad support (GameCube layout, C-stick smashes), 2) real hitboxes/hurtboxes from the animated joints + debug overlay, 3) training mode.
+
 ## 2026-12-04T04:30-06:00 [MANUAL] Remaining Melee techniques + polish/feel pass + blood
 - **Melee:** shield drop (shield + down on a soft platform drops through; still a spot dodge on the main stage). Crouch cancel (crouching = 2/3 KB, and KB < 60 keeps you grounded with half hitstun). SDI (each new 8-way stick direction during hitstop moves you 6 units). Jab reset (KB < 70 on a knocked-down player forces a 26-frame getup with no intangibility).
 - **Fighters:** Stick (original tuning), Brick (weight 125, 1.12x damage, slow, falls fast, square head), Zip (weight 80, 0.9x damage, fast, floaty, scarf). All physics constants are now per-player stats, and the knockback formula uses the victim's weight.
