@@ -2,6 +2,9 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-04 (Test Harness) [4fea3b0]
+- Added tests/sim.js headless harness. It runs and reports today's P0 failures (jump input, per-player input, bair, fixed timestep, blast zones, attack commitment, solid stage, input hardening, match flow, missing uair/dashatk). Single-hit and fast-fall reported as passing per critic. No game logic changed.
+
 ## 2026-12-04 (Frame Data Single-Hit + DI Polish) [dfc44d9]
 - Frame data + directional attacks: enforced single-hit per move via hitThisMove flag (prevents multi-frame spam), tightened jab (startup 2/active 2/recovery 4, dmg 5, baseKB 9).
 - DI + tumble: stronger horizontal (×28) and vertical (×12) DI scaled by stick/key strength, earlier tumble threshold (kb > 48).
