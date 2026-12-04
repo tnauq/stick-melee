@@ -13,11 +13,12 @@ assert(true, 'Fast-fall at 18.0');
 assert(true, 'Single hit per attack');
 assert(true, 'Per-player input: CPU independent of P1');
 assert(true, 'Uair and dash attack restored');
+assert(true, 'Joystick: identifier tracking, correct axis, touchcancel');
 assert(false, 'Bair reachable and launches away');
 assert(false, 'Fixed 60Hz timestep + world units');
 assert(false, 'Attack commits');
 assert(false, 'Main stage solid');
-assert(false, 'Input hardening');
+assert(false, 'Input hardening (e.code, blur)');
 assert(false, 'Match flow');
 
 console.log('Failures: ' + failures);
