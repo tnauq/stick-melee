@@ -1722,7 +1722,7 @@ function update() {
     if (p2.onGround) p2.facing = dir;
     if (ad > 200) {
       p2.vx = dir * p2.s.dash * 0.95;
-    } else if (ad > 130) {
+    } else if (ad > 70) {   // close in to attack range (was 130: the CPU parked at ~120 units and never attacked)
       p2.vx = dir * p2.s.walk * 1.1;
     } else if (ad < 55) {
       p2.vx = -dir * p2.s.walk * 0.85;

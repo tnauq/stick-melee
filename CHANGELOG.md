@@ -1,5 +1,12 @@
 # Stick Melee Changelog
 
+## 2026-12-04T10:22-06:00 [IMPLEMENT] CPU engages idle players (close to attack range)
+
+- Changed CPU approach threshold from ad > 130 to ad > 70 so it walks into attack range (ad < 80) against idle/defensive players.
+- tools/check.sh: OK (2108 lines, 257 passed).
+- TODO-PASS  Item 1: vs an idle P1 for 1800 frames, the CPU starts 10+ attacks and deals damage at every level  ([{"lvl":0,"atk":37,"dmg":194,"lost":2},{"lvl":1,"atk":32,"dmg":255,"lost":3},{"lvl":2,"atk":33,"dmg":227,"lost":3}])
+
+
 ## 2026-12-04T09:51-06:00 [REVIEW] reviewed cd8ab28
 - Health OK: training freeze fixed; check.sh OK (2108 lines); versus + training fuzz clean.
 - Tests 257/257 (17 TODOs for items 1-3 promoted to check()); new TODO 4/20 at cd8ab28 (29/30 with the patches applied).
