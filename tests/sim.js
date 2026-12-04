@@ -26,7 +26,7 @@ function boot(viewW = 1280, viewH = 720) {
 ;return { players, keys, touch, update, render, startAttack, attacks, getCamera, restartMatch,
   platforms: () => platforms, WORLD_W, WORLD_H, fastFall, shortHop, fullJump,
   setCpu: v => { cpuEnabled = v; }, state: () => matchState,
-  ARM_POSES, ATTACK_ARMS, armJoints, UPPER_ARM, FOREARM };`;
+  ARM_POSES, ATTACK_ARMS, armJoints, UPPER_ARM, FOREARM, legJoints, feetWorld, THIGH, SHIN };`;
   const fn = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', src);
   const g = fn(doc, win, noop, noop);
   g.setCpu(false);
@@ -273,6 +273,65 @@ for (const [w, h] of [[844, 390], [390, 844], [1280, 720], [2560, 1080], [1024, 
   { const gg = boot(); ground(gg); const a = p(gg, 0);
     const j = gg.armJoints(gg.ATTACK_ARMS.bair.strike[0], gg.ATTACK_ARMS.bair.strike[1]);
     check('Bair strike pose puts the hand behind the body', j.hx < -20, `hand x=${j.hx.toFixed(1)}`); }
+}
+
+// ---------- 14. Articulated legs (knees) ----------
+{
+  const g = boot(); ground(g);
+  check('Leg segments total 42 (thigh 21 + shin 21)', g.THIGH === 21 && g.SHIN === 21);
+  let kRange = [Infinity, -Infinity], maxLen = 0, n = 0, worstPlant = 0, worstFwd = Infinity;
+  const track = (gg, a, planted) => {
+    for (const [H, K] of [[a.leg.nH, a.leg.nK], [a.leg.fH, a.leg.fK]]) {
+      kRange = [Math.min(kRange[0], K), Math.max(kRange[1], K)];
+      const j = gg.legJoints(H, K); maxLen = Math.max(maxLen, Math.hypot(j.fx, j.fy));
+      // knee sits in front of the hip->foot line (knees bend forward, never backward)
+      const cross = j.fx * j.ky - j.fy * j.kx; if (K > 2) worstFwd = Math.min(worstFwd, -cross);
+    }
+    if (planted) { const f = gg.feetWorld(a); const lowest = Math.max(f[0].y, f[1].y); worstPlant = Math.max(worstPlant, Math.abs(lowest - (a.y + 40))); }
+    n++;
+  };
+  // standing, running both ways, crouching, shielding
+  { const gg = boot(); ground(gg); const a = p(gg, 0);
+    for (let i = 0; i < 20; i++) { gg.update(); track(gg, a, true); }
+    gg.keys.ArrowRight = true; for (let i = 0; i < 60; i++) { gg.update(); if (i > 4) track(gg, a, true); } gg.keys.ArrowRight = false;
+    for (let i = 0; i < 10; i++) gg.update();
+    gg.keys.ArrowLeft = true; for (let i = 0; i < 60; i++) { gg.update(); if (i > 4) track(gg, a, true); } gg.keys.ArrowLeft = false;
+    for (let i = 0; i < 10; i++) gg.update();
+    gg.keys.ArrowDown = true; for (let i = 0; i < 20; i++) { gg.update(); if (i > 4) track(gg, a, true); } gg.keys.ArrowDown = false;
+    gg.keys.ShiftLeft = true; for (let i = 0; i < 20; i++) { gg.update(); if (i > 4) track(gg, a, true); } gg.keys.ShiftLeft = false;
+  }
+  // every grounded attack keeps feet planted
+  for (const type of ['jab', 'ftilt', 'utilt', 'dtilt', 'fsmash', 'usmash', 'special']) {
+    const gg = boot(); ground(gg); const a = p(gg, 0); gg.startAttack(a, type);
+    const atk = gg.attacks[type]; for (let i = 0; i < atk.startup + atk.active + atk.recovery; i++) { gg.update(); if (i > 3 && a.onGround) track(gg, a, true); }
+  }
+  // air: jump, aerials, fall, tumble
+  { const gg = boot(); ground(gg); const a = p(gg, 0);
+    gg.keys.Space = true; for (let i = 0; i < 12; i++) { gg.update(); track(gg, a, false); } gg.keys.Space = false;
+    for (const t of ['nair', 'fair', 'bair', 'dair', 'uair']) { a.y = 100; a.vy = -12; a.onGround = false; a.attackFrame = 0; gg.startAttack(a, t); for (let i = 0; i < 25; i++) { gg.update(); track(gg, a, false); } }
+    a.tumble = true; a.y = 100; for (let i = 0; i < 30; i++) { a.tumble = true; a.onGround = false; gg.update(); track(gg, a, false); }
+  }
+  check('Knee bend stays within 0..150 on every frame', kRange[0] >= 0 && kRange[1] <= 150, `range ${kRange[0].toFixed(1)}..${kRange[1].toFixed(1)} over ${n} frames`);
+  check('Hip-to-foot distance never exceeds 42', maxLen <= 42 + 1e-9, `max ${maxLen.toFixed(2)}`);
+  check('Knees always bend forward', worstFwd >= -1e-6, `min margin ${worstFwd.toFixed(3)}`);
+  check('Grounded feet stay planted on the floor (idle, run, crouch, shield, attacks)', worstPlant < 1.0, `worst error ${worstPlant.toFixed(2)} units`);
+}
+{ // crouch and jumpsquat visibly bend the knees and drop the hips
+  const g = boot(); ground(g); const a = p(g, 0); const k0 = a.leg.nK;
+  g.keys.ArrowDown = true; for (let i = 0; i < 8; i++) g.update(); g.keys.ArrowDown = false;
+  check('Crouch (hold down) bends the knees and drops the hips', a.leg.nK > k0 + 30 && a.leg.drop > 8, `K ${k0.toFixed(0)} -> ${a.leg.nK.toFixed(0)}, drop ${a.leg.drop.toFixed(1)}`);
+  const g2 = boot(); ground(g2); const b = p(g2, 0); g2.keys.Space = true; g2.update(); g2.update(); g2.keys.Space = false;
+  check('Jumpsquat crouches before takeoff', b.leg.drop > 3, `drop ${b.leg.drop.toFixed(1)}`);
+}
+{ // running alternates feet; one foot lifts while the other is planted
+  const g = boot(); ground(g); const a = p(g, 0); let maxLift = 0;
+  g.keys.ArrowRight = true; for (let i = 0; i < 60; i++) { g.update(); if (i > 5) { const f = g.feetWorld(a); maxLift = Math.max(maxLift, Math.abs(f[0].y - f[1].y)); } } g.keys.ArrowRight = false;
+  check('Run cycle lifts the swinging foot (8-14 units)', maxLift > 8 && maxLift < 14, `max lift ${maxLift.toFixed(1)}`);
+}
+{ // hitstop freezes legs
+  const g = boot(); ground(g); const a = p(g, 0); a.y = 100; a.vy = -10; a.onGround = false; g.startAttack(a, 'dair'); g.update(); g.update();
+  a.hitstop = 4; const before = JSON.stringify(a.leg); g.update(); g.update();
+  check('Hitstop freezes the legs', JSON.stringify(a.leg) === before);
 }
 
 console.log(`\n${passes} passed, ${failures} failed`);

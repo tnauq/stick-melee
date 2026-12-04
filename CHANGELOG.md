@@ -1,5 +1,15 @@
 # Stick Melee Changelog
 
+## 2026-12-04T01:45-06:00 [MANUAL] articulated legs (knees)
+- Legs are now two segments, hip -> knee -> foot: thigh 21 + shin 21 = 42, same length as before. Knee bend is clamped to 0..150, so knees only bend forward.
+- On the ground, feet are planted with 2-bone IK. Each stance defines foot positions plus a hip drop, and the knees solve themselves. Body tilt is compensated, so feet stay on the floor while the torso leans. Measured foot error on the ground: 0.00 units across idle, run, crouch, shield and every grounded attack.
+- New grounded stances: crouch (hold down), jumpsquat, 4-frame landing squat, shield, hitstun, plus one per ground attack (dtilt lunge, fsmash wide stance, usmash crouch -> extend, etc.).
+- Run cycle: feet stride +/-22 and the swinging foot lifts up to 12, in phase with the arm swing.
+- In the air, legs use fixed poses: jump tuck, fall, hitstun, ledge, per-aerial poses (dair wind-up tuck -> two-foot stomp), and a tumble flail.
+- Legs update at the end of each sim step, so they match the body tilt actually drawn, and they freeze during hitstop. Far leg drawn behind and darker.
+- bodyPose() is now shared by the sim and the renderer, and the old leg1/leg2 offsets were removed.
+- Tests: 63/63. New: knee range, hip-to-foot <= 42, knees always forward, feet planted on all grounded states, crouch/jumpsquat drop, run foot lift 8-14, hitstop freezes legs.
+
 ## 2026-12-04T01:20-06:00 [MANUAL] articulated arms (elbows + forearms)
 - Arms are now two segments, shoulder -> elbow -> hand: upper arm 15 + forearm 14 = 29, same reach as before. They're driven by a pose table (ARM_POSES / ATTACK_ARMS) using shoulder angle S and elbow bend E. The elbow is clamped to 0..150, so it never bends backward.
 - Attacks hold a wind-up pose through startup and snap to an extended strike on active frames, then ease back during recovery. Arms lerp toward their target each sim frame (0.45, or 0.7 on strikes). The update is skipped during hitstop, so swings freeze on impact.

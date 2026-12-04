@@ -102,8 +102,8 @@ let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); });
 
 let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null }
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0 },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0 }
 ];
 
 function resetPositions() {
@@ -247,56 +247,185 @@ function drawArm(shoulderY, S, E, color, joints) {
   }
 }
 
+// ---------- Articulated legs (hip -> knee -> foot) ----------
+// Angles in degrees, facing-local, y down. H: hip angle, 0 = straight down, + = forward.
+// K: knee bend, 0 = straight, + folds the shin BACK (knees only bend one way). Clamped 0..150.
+// On the ground, feet are planted with 2-bone IK; in the air, legs use fixed FK poses.
+const THIGH = 21, SHIN = 21;
+const clampK = k => Math.max(0, Math.min(150, k));
+// Ground stances: foot positions (forward-positive x, hip-relative) + how far the hips drop.
+const GROUND_STANCE = {
+  idle:    { near: 11, far: -11, drop: 0 },
+  crouch:  { near: 16, far: -14, drop: 12 },
+  shield:  { near: 13, far: -12, drop: 4 },
+  hitstun: { near: 6,  far: -16, drop: 4 },
+  jumpsquat: { near: 12, far: -10, drop: 9 },
+  land:    { near: 13, far: -13, drop: 8 },
+  jab:     { near: 13, far: -11, drop: 2 },
+  ftilt:   { near: 17, far: -15, drop: 3 },
+  utilt:   { near: 10, far: -12, drop: 0 },
+  dtilt:   { near: 22, far: -14, drop: 12 },
+  fsmash:  { near: 20, far: -19, drop: 5 },
+  usmash:  { near: 12, far: -12, drop: 0, windDrop: 10 },
+  dashatk: { near: 21, far: -17, drop: 6 },
+  special: { near: 19, far: -15, drop: 4 },
+};
+// Air poses (FK): near [H, K], far [H, K]. Attacks may define wind/strike.
+const AIR_LEGS = {
+  jump:    { near: [70, 100], far: [20, 50] },
+  fall:    { near: [25, 35],  far: [-10, 25] },
+  hitstun: { near: [35, 60],  far: [-25, 20] },
+  ledge:   { near: [10, 30],  far: [-5, 40] },
+  nair:    { near: [80, 110], far: [-30, 20] },
+  fair:    { near: [50, 70],  far: [-15, 30] },
+  bair:    { near: [-10, 20], far: [-40, 10] },
+  dair:    { near: [60, 110], far: [50, 100], strikeNear: [5, 0], strikeFar: [-5, 0] },
+  uair:    { near: [40, 80],  far: [0, 40] },
+  special: { near: [20, 40],  far: [-20, 30] },
+};
+
+// Body tilt (degrees) and head height; shared by the sim (for foot planting) and the renderer.
+function bodyPose(p) {
+  const t = p.animT;
+  let tilt = 0, headY = -50;
+  const attacking = p.attackFrame > 0;
+  if (p.ledge) return { tilt: -12, headY: -45 };
+  if (p.tumble) tilt = (t * 0.476 * 180 / Math.PI) % 360 * p.facing;
+  else if (attacking) {
+    const T = { jab: 4, ftilt: 8, utilt: -12, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 12, usmash: -18, uair: -15, dashatk: 10, special: 6 };
+    tilt = T[p.attackType] || 6;
+  } else if (p.hitstun > 0) tilt = 15;
+  else if (!p.onGround) tilt = p.vy < -2 ? -8 : (p.vy > 2 ? 6 : 0);
+  else if (Math.abs(p.vx) > 1.5) tilt = p.facing * 10;
+  else headY = -50 + Math.sin(t * 0.093) * 1.5;
+  return { tilt, headY };
+}
+
+// Solve a 2-bone leg so the foot lands on (tx, ty) in facing-local space. Returns [H, K] in degrees.
+function solveLeg(tx, ty) {
+  const d = Math.max(1, Math.min(THIGH + SHIN - 0.001, Math.hypot(tx, ty)));
+  const a = Math.atan2(tx, ty);
+  const A = Math.acos(Math.max(-1, Math.min(1, (d * d + THIGH * THIGH - SHIN * SHIN) / (2 * d * THIGH))));
+  const H = a + A; // knee forward
+  const kx = THIGH * Math.sin(H), ky = THIGH * Math.cos(H);
+  const shin = Math.atan2(tx - kx, ty - ky);
+  return [H * 180 / Math.PI, clampK((H - shin) * 180 / Math.PI)];
+}
+
+// Facing-local foot target for a world-relative offset (forward-positive fx, fy down), undoing body tilt.
+function plantFoot(p, tiltDeg, fx, fy) {
+  const th = tiltDeg * Math.PI / 180;
+  const wx = fx * p.facing, wy = fy;
+  const rx = wx * Math.cos(th) + wy * Math.sin(th);
+  const ry = -wx * Math.sin(th) + wy * Math.cos(th);
+  return solveLeg(rx * p.facing, ry);
+}
+
+function legTarget(p) {
+  const t = p.animT;
+  const bp = bodyPose(p);
+  const fk = L => ({ nH: L.near[0], nK: L.near[1], fH: L.far[0], fK: L.far[1], drop: 0 });
+  if (p.ledge) return fk(AIR_LEGS.ledge);
+  if (!p.onGround) {
+    if (p.tumble) { const ph = t * 0.3; return { nH: Math.sin(ph) * 60, nK: 70 + Math.sin(ph * 1.4) * 30, fH: Math.sin(ph + 2) * 60, fK: 70 + Math.sin(ph * 1.4 + 2) * 30, drop: 0 }; }
+    if (p.attackFrame > 0 && AIR_LEGS[p.attackType]) {
+      const L = AIR_LEGS[p.attackType], atk = attacks[p.attackType];
+      if (L.strikeNear && p.attackFrame > atk.startup && p.attackFrame <= atk.startup + atk.active + 4)
+        return { nH: L.strikeNear[0], nK: L.strikeNear[1], fH: L.strikeFar[0], fK: L.strikeFar[1], drop: 0, snap: true };
+      return fk(L);
+    }
+    if (p.hitstun > 0) return fk(AIR_LEGS.hitstun);
+    return fk(p.vy < 0 ? AIR_LEGS.jump : AIR_LEGS.fall);
+  }
+  // Grounded: plant both feet on the floor (y = 40 below the hip, raised by the hip drop).
+  let st = GROUND_STANCE.idle, drop = 0, nearLift = 0, farLift = 0, nearX, farX;
+  const atkStance = p.attackFrame > 0 && GROUND_STANCE[p.attackType];
+  if (atkStance) {
+    st = atkStance; drop = st.drop;
+    if (st.windDrop && p.attackFrame <= attacks[p.attackType].startup) drop = st.windDrop;
+  } else if (p.hitstun > 0) { st = GROUND_STANCE.hitstun; drop = st.drop; }
+  else if (p.jumpsquat > 0) { st = GROUND_STANCE.jumpsquat; drop = st.drop; }
+  else if (p.landT > 0) { st = GROUND_STANCE.land; drop = st.drop * p.landT / 4; }
+  else if (p.shielding) { st = GROUND_STANCE.shield; drop = st.drop; }
+  else if (p.input && p.input.down && Math.abs(p.vx) < 1.5) { st = GROUND_STANCE.crouch; drop = st.drop; }
+  nearX = st.near; farX = st.far;
+  if (!p.attackFrame && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0) {
+    // Run cycle: feet stride +/-22, the swinging foot lifts up to 12.
+    const ph = t * 0.185;
+    nearX = Math.sin(ph) * 22; farX = Math.sin(ph + Math.PI) * 22;
+    nearLift = Math.max(0, Math.cos(ph)) * 12; farLift = Math.max(0, Math.cos(ph + Math.PI)) * 12;
+    drop = 6; // hips low enough that a full stride still reaches the floor
+  }
+  const floor = 40 - drop;
+  const n = plantFoot(p, bp.tilt, nearX, floor - nearLift);
+  const f = plantFoot(p, bp.tilt, farX, floor - farLift);
+  return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
+}
+
+// Called once per sim frame, after hitstop (so legs freeze on impact too).
+function updateLegs(p) {
+  if (p.onGround && !p.wasGround) p.landT = 4;
+  else if (p.landT > 0) p.landT--;
+  p.wasGround = p.onGround;
+  p.groundFrames = p.onGround ? (p.groundFrames || 0) + 1 : 0;
+  const tg = legTarget(p);
+  // Planted feet track exactly once settled on the ground; everything else eases (~3 frames).
+  const k = (tg.planted && p.groundFrames > 3) ? 1 : (tg.snap ? 0.7 : 0.45);
+  if (!p.leg) p.leg = { nH: tg.nH, nK: tg.nK, fH: tg.fH, fK: tg.fK, drop: tg.drop };
+  for (const key of ['nH', 'nK', 'fH', 'fK', 'drop']) p.leg[key] += (tg[key] - p.leg[key]) * k;
+  p.leg.nK = clampK(p.leg.nK); p.leg.fK = clampK(p.leg.fK);
+}
+
+function legJoints(H, K) {
+  const h = H * Math.PI / 180, s = (H - clampK(K)) * Math.PI / 180;
+  const kx = THIGH * Math.sin(h), ky = THIGH * Math.cos(h);
+  return { kx, ky, fx: kx + SHIN * Math.sin(s), fy: ky + SHIN * Math.cos(s) };
+}
+
+function drawLeg(H, K, color, joints) {
+  const j = legJoints(H, K);
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(j.kx, j.ky);
+  ctx.lineTo(j.fx, j.fy);
+  ctx.stroke();
+  if (joints) {
+    ctx.fillStyle = '#ff0';
+    for (const [x, y] of [[0, 0], [j.kx, j.ky], [j.fx, j.fy]]) { ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill(); }
+  }
+}
+
+// World positions of both feet (used by tests).
+function feetWorld(p) {
+  const bp = bodyPose(p), leg = p.leg, th = bp.tilt * Math.PI / 180;
+  return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K]) => {
+    const j = legJoints(H, K); const lx = j.fx * p.facing, ly = j.fy;
+    return { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + leg.drop + lx * Math.sin(th) + ly * Math.cos(th) };
+  });
+}
+
 function drawStick(p) {
   const t = p.animT;
-  const running = Math.abs(p.vx) > 1.5 && p.onGround && !p.attackFrame;
-  const jumping = !p.onGround && p.vy < -2 && !p.tumble;
-  const falling = !p.onGround && p.vy > 2 && !p.tumble;
-  const attacking = p.attackFrame > 0;
   const hurt = p.hitstun > 0;
-  const idle = !running && !jumping && !falling && !attacking && !hurt && !p.tumble && !p.ledge && p.onGround;
-
-  let leg1 = 8, leg2 = -8, bodyTilt = 0, headY = -50;
-  const legLen = 42;
-
-  if (idle) {
-    headY = -50 + Math.sin(t * 0.093) * 1.5;
-  } else if (p.tumble) {
-    bodyTilt = (t * 0.476 * 180 / Math.PI) % 360 * p.facing;
-    leg1 = 25; leg2 = 20;
-  } else if (running) {
-    const phase = t * 0.185;
-    leg1 = Math.sin(phase) * 32;
-    leg2 = Math.sin(phase + Math.PI) * 32;
-    bodyTilt = p.facing * 10;
-  } else if (jumping) {
-    leg1 = -25; leg2 = -18; bodyTilt = -8;
-  } else if (falling) {
-    leg1 = 18; leg2 = 12; bodyTilt = 6;
-  } else if (attacking) {
-    const atk = p.attackType || 'jab';
-    const tilt = { jab: 4, ftilt: 8, utilt: -12, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 12, usmash: -18, uair: -15, dashatk: 10, special: 6 };
-    const legs = { ftilt: [12, -8], dtilt: [-15, -8], nair: [15, -8], fair: [10, -8], bair: [-10, -8], dair: [40, 30] };
-    bodyTilt = tilt[atk] || 6;
-    if (legs[atk]) { leg1 = legs[atk][0]; leg2 = legs[atk][1]; }
-  } else if (hurt) {
-    leg1 = 22; leg2 = 18; bodyTilt = 15;
-  }
-  if (p.ledge) { bodyTilt = -12; headY = -45; }
+  const bp = bodyPose(p);
+  const bodyTilt = bp.tilt, headY = bp.headY;
+  const leg = p.leg || { nH: 15, nK: 5, fH: -15, fK: 5, drop: 0 };
 
   const arm = p.arm || { nS: 15, nE: 30, fS: -10, fE: 30 };
   const shoulderY = headY + 28;
   const joints = poseViewer >= 0;
 
   ctx.save();
-  ctx.translate(p.x, p.y);
+  ctx.translate(p.x, p.y + leg.drop);
   ctx.rotate(bodyTilt * Math.PI / 180);
   ctx.scale(p.facing, 1);
   ctx.lineWidth = 3.2;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  // Far arm behind the body, 25% darker
+  // Far limbs behind the body, 25% darker
+  drawLeg(leg.fH, leg.fK, shade(p.color, 0.75), joints);
   drawArm(shoulderY, arm.fS, arm.fE, shade(p.color, 0.75), joints);
 
   ctx.strokeStyle = p.color;
@@ -329,13 +458,8 @@ function drawStick(p) {
   ctx.lineTo(0, 0);
   ctx.stroke();
 
-  // Legs
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(-16 + leg1 * 0.5, legLen);
-  ctx.moveTo(0, 0);
-  ctx.lineTo(16 + leg2 * 0.5, legLen);
-  ctx.stroke();
+  // Near leg in front
+  drawLeg(leg.nH, leg.nK, p.color, joints);
 
   // Near arm in front
   drawArm(shoulderY, arm.nS, arm.nE, p.color, joints);
@@ -554,6 +678,7 @@ function update() {
         }
         p.fastFalling = false;
       }
+      updateLegs(p);
       return;
     }
 
@@ -631,6 +756,7 @@ function update() {
         p.fastFalling = false;
       }
     }
+    updateLegs(p);
   });
 
   const p2 = players[1];
