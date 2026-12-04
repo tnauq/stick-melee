@@ -806,6 +806,7 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 let lastTapDir = 0, lastTapAge = 99, prevKx = 0, kbDash = false;
 let prevShield = false, prevSide = 0, prevDown = false, prevGrab = false, prevOct = -1;
+let prevCstickDir = -1;
 
 function sampleP1Input(p) {
   const k = c => !!keys[c];
@@ -843,7 +844,14 @@ function sampleP1Input(p) {
       gpGrab = gpGrab || b(5);
       gpShield = gpShield || bv(6) > 0.3 || bv(7) > 0.3;
       const rsx = gp.axes[2] || 0, rsy = gp.axes[3] || 0;
-      if (Math.hypot(rsx, rsy) > 0.7) cstick = { x: rsx, y: rsy };
+      let dir = -1;
+      if (Math.hypot(rsx, rsy) > 0.7) {
+        // 8-way index (0..7). atan2(y,x): 0=right, increasing CCW; map to 0-7.
+        const ang = Math.atan2(-rsy, rsx); // invert y so up is positive
+        dir = Math.round(ang / (Math.PI / 4)) & 7;
+      }
+      if (dir >= 0 && dir !== prevCstickDir) cstick = { x: rsx, y: rsy };
+      prevCstickDir = dir;
       break;
     }
   }
@@ -1773,7 +1781,26 @@ let lastTime = 0;
 let goShown = true;
 let accumulator = 0;
 const step = 1000 / 60;
+let prevStart = false;
+function pollPadButtons() {
+  if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
+  const pads = navigator.getGamepads();
+  let start = false;
+  for (let i = 0; i < (pads ? pads.length : 0); i++) {
+    const gp = pads[i];
+    if (!gp) continue;
+    const b = gp.buttons && gp.buttons[9];
+    if (b && (b.pressed || (b.value || 0) > 0.5)) start = true;
+    break;
+  }
+  if (start && !prevStart) {
+    if (matchState === 'menu' || matchState === 'gameOver') startMatch();
+    else if (matchState === 'playing' || matchState === 'paused') togglePause();
+  }
+  prevStart = start;
+}
 function loop(now) {
+  pollPadButtons();
   if (!lastTime) lastTime = now;
   let delta = now - lastTime;
   lastTime = now;
@@ -1795,10 +1822,15 @@ requestAnimationFrame(loop);
 // ======================= Menus =======================
 const $ = id => document.getElementById(id);
 const isTouch = typeof window !== 'undefined' && (('ontouchstart' in window) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0));
+let padConnected = false;
 if (typeof window !== 'undefined') {
   window.addEventListener('gamepadconnected', () => {
+    padConnected = true;
     const ui = document.getElementById('ui');
     if (ui) ui.classList.add('hidden');
+  });
+  window.addEventListener('gamepaddisconnected', () => {
+    padConnected = false;
   });
 }
 function show(id, on) { const el = $(id); if (el && el.classList) el.classList[on ? 'remove' : 'add']('hidden'); }
@@ -1819,7 +1851,7 @@ function startMatch(opts = {}) {
   countdown = opts.countdown !== undefined ? opts.countdown : 180;
   goShown = countdown === 0;
   matchState = 'playing';
-  show('menu', false); show('pause', false); show('over', false); show('ui', isTouch); show('pausebtn', true);
+  show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true);
 }
 function openMenu() {
   matchState = 'menu'; refreshMenu();
