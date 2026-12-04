@@ -48,7 +48,7 @@ If it fails and you can't fix it in this pass: `git checkout -- index.html` and 
 ## Committing
 - **One commit per REVIEW.md item, and only after the change is complete and `tools/check.sh` passes.** No "part 1, restore in part 2" commits.
 - The commit message describes what the diff actually does. Never title a commit "Add X" if its diff deletes the file.
-- After pushing, run `bash tools/check.sh --after-push`. It fetches `origin/main` and fails if the live `index.html` is not the full game. If it fails, restore immediately with `git checkout 4c03816 -- index.html` (or the newest good sha), commit, push.
+- After pushing, run `bash tools/check.sh --after-push`. It fetches `origin/main` and fails if the live `index.html` is not the full game. If it fails, restore immediately with `git checkout 1cddbbe -- index.html` (or the newest sha that passes `tools/check.sh`), commit, push.
 - Prepend one CHANGELOG.md entry per commit: `## <ISO time> [IMPLEMENT] <short sha> <title>`, with bullets saying what changed and what you measured. Never rewrite older entries.
 
 ## Scope

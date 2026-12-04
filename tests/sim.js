@@ -942,12 +942,12 @@ function bootPad(extra = {}) {
 }
 
 
-// ---------- 28b. F4/F5 gamepad follow-ups (REVIEW item 1, TODO until verified) ----------
+// ---------- 28b. F4/F5 gamepad follow-ups (VERIFIED at ae867f3) ----------
 {
   // F4: a pad unplugged mid-match on a touch device must give the touch controls back right away.
   let g = bootPad({ touch: true }); g.fire('gamepadconnected', { gamepad: g.pad }); g.startMatch({ countdown: 0 });
   const hid = g.hidden('ui'); g.fire('gamepaddisconnected', { gamepad: g.pad });
-  todo('F4: touch device, pad unplugged mid-match: #ui shown immediately (no startMatch needed)', hid === true && g.hidden('ui') === false, `before=${hid} after=${g.hidden('ui')}`);
+  check('F4: touch device, pad unplugged mid-match: #ui shown immediately (no startMatch needed)', hid === true && g.hidden('ui') === false, `before=${hid} after=${g.hidden('ui')}`);
   // F4b: on a non-touch device the disconnect must not show the touch UI.
   g = bootPad(); g.fire('gamepadconnected', { gamepad: g.pad }); g.startMatch({ countdown: 0 }); g.fire('gamepaddisconnected', { gamepad: g.pad });
   check('Non-touch device: pad disconnect keeps #ui hidden', g.hidden('ui') === true, `hidden=${g.hidden('ui')}`);
@@ -957,7 +957,7 @@ function bootPad(extra = {}) {
     const ang = k / 160 * Math.PI; g.pad.axes[2] = Math.cos(ang); g.pad.axes[3] = -Math.sin(ang); g.update();
     if (a.attackFrame > 0 && (prevAF === 0 || a.attackFrame < prevAF)) starts++; prevAF = a.attackFrame;
   }
-  todo('F5: rolling a held C-stick through 180 degrees fires exactly 1 attack', starts === 1, `${starts} attacks`);
+  check('F5: rolling a held C-stick through 180 degrees fires exactly 1 attack', starts === 1, `${starts} attacks`);
 }
 
 // ---------- 29. Joint hitboxes + capsule hurtboxes (REVIEW item 2, TODO until verified) ----------
@@ -1058,6 +1058,38 @@ function bootTraining(cpuMode) {
   // normal matches are unaffected
   const gn = boot(); gn.startMatch({ countdown: 0 });
   todo('Training: a normal startMatch() sets gameMode back to "versus"', gn.opt('gameMode') === 'versus', `gameMode=${gn.opt('gameMode')}`);
+}
+
+
+// ---------- 31. C-stick out of shield (REVIEW item 3, TODO until verified) ----------
+// Melee: with the shield held on the ground, C-stick sideways = roll that way, C-stick down = spot dodge,
+// C-stick up = nothing. Never a smash out of shield.
+{
+  const oos = (cx, cy, setup) => {
+    const g = bootPad(); ground(g); const a = p(g, 0); if (setup) setup(g, a);
+    g.btn(6, true); g.update(); g.update(); g.update();
+    const shieldUp = a.shielding === true;
+    g.pad.axes[2] = cx; g.pad.axes[3] = cy; g.update(); g.update();
+    const r = { shieldUp, act: a.action && a.action.type, dir: a.action && a.action.dir, atk: a.attackFrame > 0 ? a.attackType : null };
+    g.pad.axes[2] = 0; g.pad.axes[3] = 0; g.btn(6, false); return r;
+  };
+  let r = oos(1, 0);
+  todo('C-stick right while shielding = roll right (no smash)', r.shieldUp && r.act === 'roll' && r.dir === 1 && !r.atk, JSON.stringify(r));
+  r = oos(-1, 0);
+  todo('C-stick left while shielding = roll left (no smash)', r.shieldUp && r.act === 'roll' && r.dir === -1 && !r.atk, JSON.stringify(r));
+  r = oos(0, 1);
+  todo('C-stick down while shielding = spot dodge (no dsmash)', r.shieldUp && r.act === 'spotdodge' && !r.atk, JSON.stringify(r));
+  r = oos(0, -1);
+  todo('C-stick up while shielding = no attack, no action', r.shieldUp && !r.act && !r.atk, JSON.stringify(r));
+  // Holding the C-stick after the roll must not roll again (one action per flick, same re-arm rule as smashes).
+  const g = bootPad(); ground(g); const a = p(g, 0); g.btn(6, true); steps(g, 3);
+  let rolls = 0, prev = null;
+  for (let i = 0; i < 90; i++) { g.pad.axes[2] = 1; g.update(); const t = a.action && a.action.type; if (t === 'roll' && prev !== 'roll') rolls++; prev = t; }
+  g.pad.axes[2] = 0; g.btn(6, false);
+  todo('Held C-stick + held shield for 90 frames = exactly 1 roll', rolls === 1, `${rolls} rolls`);
+  // Without the shield the C-stick still smashes.
+  const g2 = bootPad(); ground(g2); const b = p(g2, 0); g2.pad.axes[2] = 1; g2.update(); g2.update();
+  check('C-stick right without shield still starts fsmash', b.attackType === 'fsmash' && b.attackFrame > 0, `type=${b.attackType}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

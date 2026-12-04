@@ -1,5 +1,12 @@
 # Stick Melee Changelog
 
+## 2026-12-04T06:45-06:00 [REVIEW] reviewed 1cddbbe
+- Health OK: index.html 1964 lines, tools/check.sh passes, fuzz clean; 6x20000-frame random play-test vs CPU: no NaN, no stuck state.
+- Tests 202/202 (+F4/F5 promoted to check, +1 check: C-stick without shield still smashes, +5 TODO: C-stick out of shield). TODO 1/18.
+- DEV_RULES violations: none (ae867f3 +2/-1 via local git, message matches; guard-and-deploy green on every push).
+- Verified: restore (b5a4532), gamepad follow-ups F4/F5 (ae867f3), owner reach +20% (1cddbbe: jab 66, ftilt/fsmash 84, KO targets unchanged). Not attempted: hitboxes (3rd pass), training mode.
+- Assigned: 1) joint hitboxes + capsule hurtboxes, 2) training mode, 3) C-stick out of shield = roll/spot dodge (6-line spec, verified on a scratch copy).
+
 ## 2026-12-04T06:35-06:00 [MANUAL] Attack reach +20% (owner request)
 - index.html: `const REACH = 1.2` above `function hitTest`; every horizontal/distance range in hitTest is multiplied by it, vertical tolerances unchanged. Targeted edit (+14/-11).
 - Measured max pinned hit distance, before -> after: jab 54->66, ftilt 70->84, fsmash 70->84, dsmash 60->74, nspecial 62->76, utilt 44->52, dtilt 34->40.
