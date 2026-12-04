@@ -949,6 +949,12 @@ function controlPlayer(p, inp) {
   if (inp.cstick && !p.attackFrame && !p.pending && !p.action && !p.hitstun && !p.helpless && p.jumpsquat === 0) {
     const cs = inp.cstick;
     const ax = Math.abs(cs.x), ay = Math.abs(cs.y);
+    // Melee: C-stick out of shield = roll (side) / spot dodge (down); up does nothing.
+    if (p.shielding && p.onGround) {
+      if (ax >= ay) startAction(p, 'roll', { dir: Math.sign(cs.x) });
+      else if (cs.y > 0) startAction(p, 'spotdodge');
+      return;
+    }
     let type = 'fsmash';
     if (ay > ax) type = cs.y < 0 ? 'usmash' : 'dsmash';
     if (!p.onGround) {

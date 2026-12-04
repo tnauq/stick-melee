@@ -1,5 +1,14 @@
 # Stick Melee Changelog
 
+## 2026-12-04T13:34-06:00 [IMPLEMENT] C-stick out of shield: roll / spot dodge
+- In controlPlayer C-stick branch, after ax/ay: if shielding and onGround, side (ax >= ay) starts roll with dir = sign(cs.x); down (cs.y > 0) starts spotdodge; then return. Up does nothing. Existing smash logic follows only if not shielding.
+- tools/check.sh: OK (2016 lines, 226 passed).
+- TODO-PASS  C-stick right while shielding = roll right (no smash)  ({"shieldUp":true,"act":"roll","dir":1,"atk":null})
+- TODO-PASS  C-stick left while shielding = roll left (no smash)  ({"shieldUp":true,"act":"roll","dir":-1,"atk":null})
+- TODO-PASS  C-stick down while shielding = spot dodge (no dsmash)  ({"shieldUp":true,"act":"spotdodge","atk":null})
+- TODO-PASS  C-stick up while shielding = no attack, no action  ({"shieldUp":true,"act":null,"dir":null,"atk":null})
+- TODO-PASS  Held C-stick + held shield for 90 frames = exactly 1 roll  (1 rolls)
+
 ## 2026-12-04T07:35-06:00 [MANUAL] Slide knock-up, uppercut, directional step-in reach (owner request)
 - Slide (down while dashing) now hits: low hitbox in front on frames 3-18, once per slide. SLIDE_HIT: 7 dmg, bkb 50, kbg 55, angle 85, so it pops the opponent nearly straight up for a follow-up (measured kb vector vx 0.7, vy -8.0 at 40%). The slide stops short on contact.
 - Up + A = uppercut: the fist is cocked low at the hip while the body sinks 14 (wind-up), then drives up to finish in front of the chin (measured: hand 5 above the hip -> 42 above, 19 in front). Angle 85 (was 90), startup 4. Hits in front and above only, no longer behind (was |dx| < 45 both sides).
