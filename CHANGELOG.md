@@ -1,3 +1,14 @@
+## 2026-12-04T17:26:00-06:00 [IMPLEMENT] Distinct looks for Brick fsmash, Zip neutral-B, Zip usmash
+
+- Brick fsmash arms: wind [195,40], strike [135,0], far [185,40], farStrike [130,5] (two-handed hammer).
+- Zip nspecial: lean 14, arms wind [-10,70], strike [25,85], far [10,85] (two-palm push).
+- Zip usmash: lean -35, arms wind [150,165], strike [165,165], far [150,165] (arms up, body arched).
+- tools/check.sh: OK (2228 lines, 338 passed).
+- TODO-PASS  Item 2: Brick fsmash is a two-handed hammer: far arm raised 150+ on every wind-up frame (Stick 30), both arms within 20 deg on active frames (Stick 100+ apart)  (brick far 185, gap 5; stick far 30, gap 105)
+- TODO-PASS  Item 2: Zip neutral-B is a two-palm push: far arm 60+ forward on active frames (Stick -60), lean 12+ (Stick 8)  (zip far 85 tilt 14; stick far -60 tilt 8)
+- TODO-PASS  Item 2: Zip usmash: both arms 150+ (straight up) and body arched back 30+ on active frames (Stick arms 125, tilt -18)  (zip arms 165 tilt -35; stick arms 125 tilt -18)
+- TODO-PASS  Item 2: the new looks keep the hitbox reach within 4 of ca00040 (Brick fsmash 82, Zip nspecial 76, Zip usmash 44)  (82/78/44)
+
 ## 2026-12-04T17:25:04-06:00 [IMPLEMENT] Hidden menu buttons must not show in a browser
 
 - CSS: added `.overlay button.hidden { display: none; }` so training-only pause buttons (p-cpumode, p-reset) stay hidden in versus.
