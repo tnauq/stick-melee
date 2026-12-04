@@ -1,3 +1,14 @@
+## 2026-12-04T17:27:00-06:00 [IMPLEMENT] Gamepad layout presets + title fits 375 px
+
+- Added PAD_LAYOUTS (gc / modern), padLayout() helper, settings.padLayout default 'gc', m-pad button that cycles layouts (label shows name, sits between m-sound and m-start in MENU_ITEMS).
+- pollPadButtons uses layout-specific button indices for attack/special/jump/grab; modern swaps B/special and jump.
+- tools/check.sh: OK (2239 lines, 338 passed).
+- TODO-PASS  Item 3: GameCube layout: button 1 jumps, button 2 is neutral-B (unchanged)  (b1 rise 92 atk null; b2 nspecial)
+- TODO-PASS  Item 3: A/B-swap layout: button 1 is neutral-B, button 2 jumps, button 0 still jabs  (b1 nspecial rise 0; b2 rise 92 atk null; b0 jab)
+- TODO-PASS  Item 3: title button m-pad cycles gc -> modern -> gc, shows the layout name, and is a pad menu item between m-sound and m-start  (gc -> modern ("A/B swap") -> gc; menu [m-p1,m-players,m-p2,m-lvl,m-stage,m-blood,m-sound,m-pad,m-start,m-training])
+- TODO-PASS  Item 3: A/B-swap layout: B in the pause menu resumes and that held B (now special) starts no attack  (state playing, attack null)
+- TODO-PASS  Item 3: A/B-swap layout pad fuzz, 3000 frames vs CPU + render: no throw, no NaN  (err=null nan=0)
+
 ## 2026-12-04T17:26:00-06:00 [IMPLEMENT] Distinct looks for Brick fsmash, Zip neutral-B, Zip usmash
 
 - Brick fsmash arms: wind [195,40], strike [135,0], far [185,40], farStrike [130,5] (two-handed hammer).
