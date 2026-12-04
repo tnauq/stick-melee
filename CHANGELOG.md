@@ -1,5 +1,9 @@
 # Stick Melee Changelog
 
+## 2026-12-04 (Close remaining harness items) [4f55d98]
+- Bair launches away from attacker facing. Attack commitment: no new actions during attackFrame (startup through recovery). Input hardening: keydown/keyup use e.code (and e.key), window blur clears all keys.
+
+
 ## 2026-12-04 (Solid stage + match flow) [1d76f0b]
 - Main stage is now solid from below (no jumping up through it). matchState gameOver freezes the sim when a player reaches 0 stocks.
 
