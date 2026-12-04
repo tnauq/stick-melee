@@ -723,6 +723,26 @@ function techRate(level) {
   check('Hard CPU techs far more often than Easy', h > e + 0.4, `easy ${(e * 100).toFixed(0)}%, hard ${(h * 100).toFixed(0)}%`);
 }
 
+// ---------- 26b. CPU engages an idle player (REVIEW item 1, TODO until verified) ----------
+// Measured at cd8ab28: at every level the CPU walks to 117-122 units from an idle P1, then hops in place for 30 s and never attacks
+// (spacing band 55-130 in the CPU block only damps vx; attacks need ad < 80).
+{
+  const res = [];
+  for (const lvl of [0, 1, 2]) {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { level: lvl, players: 1 } }); g.setCpu(true);
+    let atk = 0, dmg = 0, lost = 0, hp = 0, st = p(g, 0).stocks;
+    for (let i = 0; i < 1800; i++) {
+      g.update(); const a = p(g, 0), b = p(g, 1);
+      if (b.attackFrame === 1) atk++;
+      if (a.hp > hp) dmg += a.hp - hp; hp = a.hp;
+      if (a.stocks < st) lost++; st = a.stocks;
+      if (g.state() !== 'playing') break;
+    }
+    res.push({ lvl, atk, dmg, lost });
+  }
+  todo('Item 1: vs an idle P1 for 1800 frames, the CPU starts 10+ attacks and deals damage at every level', res.every(r => r.atk >= 10 && (r.dmg > 0 || r.lost > 0)), JSON.stringify(res));
+}
+
 // ---------- 32. Slide knock-up, uppercut, directional reach ----------
 { // slide into a standing opponent: pops them up
   const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1), main = g.platforms()[0];
@@ -1003,7 +1023,7 @@ function bootPad(extra = {}) {
   check('F5: rolling a held C-stick through 180 degrees fires exactly 1 attack', starts === 1, `${starts} attacks`);
 }
 
-// ---------- 29a. Hurtbox capsules + debug overlay (REVIEW item 3, part A of the hitbox rewrite, TODO until verified) ----------
+// ---------- 29a. Hurtbox capsules + debug overlay (part A, VERIFIED at cd8ab28) ----------
 // Additive only: footWorld(p), hurtCapsule(p) -> { x1, y1, x2, y2, r } (feet midpoint -> head centre), circleHitsCapsule(cx, cy, cr, cap),
 // debugHitboxes toggled by KeyH, render() draws capsules. hitTest is NOT changed in part A.
 {
@@ -1011,25 +1031,25 @@ function bootPad(extra = {}) {
   const FW = g.opt('footWorld'), HC = g.opt('hurtCapsule'), CHC = g.opt('circleHitsCapsule');
   const a = p(g, 0);
   const fw = tryVal(() => FW(a)), f0 = g.feetWorld(a)[0];
-  todo('Part A: footWorld(p) = the near foot (feetWorld(p)[0])', !!fw && Math.abs(fw.x - f0.x) < 0.01 && Math.abs(fw.y - f0.y) < 0.01, fw && `${fw.x.toFixed(1)},${fw.y.toFixed(1)} vs ${f0.x.toFixed(1)},${f0.y.toFixed(1)}`);
+  check('Part A: footWorld(p) = the near foot (feetWorld(p)[0])', !!fw && Math.abs(fw.x - f0.x) < 0.01 && Math.abs(fw.y - f0.y) < 0.01, fw && `${fw.x.toFixed(1)},${fw.y.toFixed(1)} vs ${f0.x.toFixed(1)},${f0.y.toFixed(1)}`);
   const c = tryVal(() => HC(a)); const ft = g.feetWorld(a), feetY = (ft[0].y + ft[1].y) / 2;
-  todo('Part A: standing capsule runs feet -> head (y1 = feet midpoint +-3, length 70-100, r 10-18)', !!c && Math.abs(c.y1 - feetY) <= 3 && c.y2 < c.y1 && (c.y1 - c.y2) > 70 && (c.y1 - c.y2) < 100 && c.r >= 10 && c.r <= 18, c && `${JSON.stringify(c)} feetY=${feetY.toFixed(1)}`);
+  check('Part A: standing capsule runs feet -> head (y1 = feet midpoint +-3, length 70-100, r 10-18)', !!c && Math.abs(c.y1 - feetY) <= 3 && c.y2 < c.y1 && (c.y1 - c.y2) > 70 && (c.y1 - c.y2) < 100 && c.r >= 10 && c.r <= 18, c && `${JSON.stringify(c)} feetY=${feetY.toFixed(1)}`);
   g.keys.ArrowDown = true; steps(g, 10); const cc = tryVal(() => HC(a)); g.keys.ArrowDown = false;
-  todo('Part A: crouching lowers the capsule top by 20+', !!c && !!cc && cc.y2 - c.y2 >= 20, c && cc && `top ${c.y2.toFixed(0)} -> ${cc.y2.toFixed(0)}`);
+  check('Part A: crouching lowers the capsule top by 20+', !!c && !!cc && cc.y2 - c.y2 >= 20, c && cc && `top ${c.y2.toFixed(0)} -> ${cc.y2.toFixed(0)}`);
   if (c) {
     const midY = (c.y1 + c.y2) / 2;
     const r1 = tryVal(() => CHC(c.x1 + c.r + 10 + 4, midY, 4, c)), r2 = tryVal(() => CHC(c.x2, c.y2 - c.r - 2, 4, c)), r3 = tryVal(() => CHC(c.x1 + c.r + 2, midY, 4, c));
-    todo('Part A: circleHitsCapsule misses 10 units outside, hits at the head-top and body-side edges', r1 === false && r2 === true && r3 === true, `outside=${r1} headTop=${r2} side=${r3}`);
-  } else todo('Part A: circleHitsCapsule misses 10 units outside, hits at the head-top and body-side edges', false, 'no hurtCapsule');
+    check('Part A: circleHitsCapsule misses 10 units outside, hits at the head-top and body-side edges', r1 === false && r2 === true && r3 === true, `outside=${r1} headTop=${r2} side=${r3}`);
+  } else check('Part A: circleHitsCapsule misses 10 units outside, hits at the head-top and body-side edges', false, 'no hurtCapsule');
   const before = g.opt('debugHitboxes'); g.key('KeyH'); g.key('KeyH', false); const after = g.opt('debugHitboxes');
   g.key('KeyH'); g.key('KeyH', false); const again = g.opt('debugHitboxes'); g.key('KeyH'); g.key('KeyH', false);
-  todo('KeyH toggles debugHitboxes (false -> true -> false)', before === false && after === true && again === false, `${before} -> ${after} -> ${again}`);
+  check('KeyH toggles debugHitboxes (false -> true -> false)', before === false && after === true && again === false, `${before} -> ${after} -> ${again}`);
   // render the overlay with an intangible player and one mid-attack
   let renderOk = true; try { g.startAction(p(g, 1), 'roll', { dir: 1 }); g.startAttack(a, 'jab'); for (let i = 0; i < 6; i++) { g.update(); g.render(); } } catch (e) { renderOk = false; }
-  todo('Render with debugHitboxes on (one player rolling, one attacking) does not throw', g.opt('debugHitboxes') === true && renderOk);
+  check('Render with debugHitboxes on (one player rolling, one attacking) does not throw', g.opt('debugHitboxes') === true && renderOk);
 }
 
-// ---------- 29. Joint hitboxes + capsule hurtboxes (part B, backlog: not assigned this pass) ----------
+// ---------- 29. Joint hitboxes + capsule hurtboxes (part B = REVIEW item 2, TODO until verified) ----------
 // Interface (see REVIEW.md item 2): attacks[t].hitboxes = [{ joint, r, dx, dy }], footWorld(p),
 // activeHitboxes(p) -> [{ x, y, r }] world circles (empty outside active frames), hurtCapsule(p) -> { x1, y1, x2, y2, r },
 // hitTest(a, b, type) = any active circle overlaps b's capsule. debugHitboxes toggled by KeyH.
@@ -1037,10 +1057,10 @@ function bootPad(extra = {}) {
   const g = boot(); ground(g);
   const AH = g.opt('activeHitboxes'), HC = g.opt('hurtCapsule'), FW = g.opt('footWorld');
   const have = typeof AH === 'function' && typeof HC === 'function' && typeof FW === 'function';
-  todo('Part B (backlog): footWorld, activeHitboxes, hurtCapsule exist', have, `footWorld=${typeof FW} activeHitboxes=${typeof AH} hurtCapsule=${typeof HC}`);
+  todo('Part B: footWorld, activeHitboxes, hurtCapsule exist', have, `footWorld=${typeof FW} activeHitboxes=${typeof AH} hurtCapsule=${typeof HC}`);
   const types = Object.keys(g.attacks);
   const noHb = types.filter(t => !(Array.isArray(g.attacks[t].hitboxes) && g.attacks[t].hitboxes.length));
-  todo('Part B (backlog): every attack has a hitboxes list', noHb.length === 0, noHb.length ? 'missing: ' + noHb.join(',') : `${types.length} attacks`);
+  todo('Part B: every attack has a hitboxes list', noHb.length === 0, noHb.length ? 'missing: ' + noHb.join(',') : `${types.length} attacks`);
   if (have) {
     // first active frame of each attack: the victim's capsule placed through the first hitbox centre is hit
     const missed = [], startupLeak = [];
@@ -1084,7 +1104,7 @@ function bootPad(extra = {}) {
   }
 }
 
-// ---------- 30. Training mode (a251060; basics VERIFIED, combo/crash/reset fixes are TODO) ----------
+// ---------- 30. Training mode (a251060; basics VERIFIED; crash/combo/reset fixes VERIFIED in 30b) ----------
 // Interface: startMatch({ mode: 'training', countdown: 0, settings }) sets gameMode = 'training';
 // training = { cpuMode: 'stand'|'shield'|'jump'|'attack'|'cpu', combo, lastMove: { type, startup, active, recovery, dmg, kb, hitstun }, lc: { ok, total } };
 // KeyR in training resets both players' % and positions.
@@ -1126,7 +1146,7 @@ function bootTraining(cpuMode) {
 }
 
 
-// ---------- 30b. Training fixes (REVIEW items 1 and 2, TODO until verified) ----------
+// ---------- 30b. Training fixes (VERIFIED at 8a70aba / 9df61d1) ----------
 // Item 1: in training, any P1 hit that is not a normal attack (throw, slide, ledge attack) threw a TypeError in applyHit
 // (atkData(attacker) with attackType null), which stops the rAF loop: the game freezes.
 {
@@ -1134,16 +1154,16 @@ function bootTraining(cpuMode) {
   const throwT = run('throw', () => { const g = bootTraining('stand'); const a = p(g, 0), b = p(g, 1); b.x = a.x + 30; a.facing = 1;
     g.keys.KeyZ = true; steps(g, 10); g.keys.KeyZ = false; g.keys.ArrowRight = true; steps(g, 40); g.keys.ArrowRight = false;
     return { hp: b.hp, type: g.opt('training').lastMove && g.opt('training').lastMove.type }; });
-  todo('Item 1: training forward throw does not crash; lastMove.type = "fthrow"', !throwT.err && throwT.hp > 0 && throwT.type === 'fthrow', JSON.stringify(throwT));
+  check('Item 1: training forward throw does not crash; lastMove.type = "fthrow"', !throwT.err && throwT.hp > 0 && throwT.type === 'fthrow', JSON.stringify(throwT));
   const slideT = run('slide', () => { const g = bootTraining('stand'); const a = p(g, 0), b = p(g, 1); a.facing = 1; b.x = a.x + 140;
     tap(g, 'ArrowRight'); steps(g, 2); g.keys.ArrowRight = true; steps(g, 10); g.keys.ArrowDown = true; steps(g, 20); g.keys.ArrowRight = g.keys.ArrowDown = false;
     return { hp: b.hp, type: g.opt('training').lastMove && g.opt('training').lastMove.type }; });
-  todo('Item 1: training slide hit does not crash; lastMove.type = "slide"', !slideT.err && slideT.hp > 0 && slideT.type === 'slide', JSON.stringify(slideT));
+  check('Item 1: training slide hit does not crash; lastMove.type = "slide"', !slideT.err && slideT.hp > 0 && slideT.type === 'slide', JSON.stringify(slideT));
   const ledgeT = run('ledge', () => { const g = bootTraining('stand'); const a = p(g, 0), b = p(g, 1); const st = g.platforms()[0];
     a.x = st.x - 5; a.y = st.y + 20; a.vy = 0; a.onGround = false; a.facing = 1; steps(g, 40); const led = !!a.ledge;
     b.x = st.x + 40; b.y = st.y - 40; tap(g, 'KeyJ'); steps(g, 40);
     return { led, hp: b.hp, type: g.opt('training').lastMove && g.opt('training').lastMove.type }; });
-  todo('Item 1: training ledge attack does not crash; lastMove.type = "ledgeattack"', !ledgeT.err && ledgeT.led && ledgeT.hp > 0 && ledgeT.type === 'ledgeattack', JSON.stringify(ledgeT));
+  check('Item 1: training ledge attack does not crash; lastMove.type = "ledgeattack"', !ledgeT.err && ledgeT.led && ledgeT.hp > 0 && ledgeT.type === 'ledgeattack', JSON.stringify(ledgeT));
   // training fuzz: every CPU mode, 5000 random frames with rendering and occasional R
   const fz = [];
   for (const mode of ['stand', 'shield', 'jump', 'attack', 'cpu']) {
@@ -1154,7 +1174,7 @@ function bootTraining(cpuMode) {
       return { stocks: p(g, 0).stocks + p(g, 1).stocks, state: g.state() }; });
     if (r.err || r.stocks !== 6 || r.state !== 'playing') fz.push(mode + ': ' + JSON.stringify(r));
   }
-  todo('Item 1: training fuzz, 5 CPU modes x 5000 random frames + render + R: no throw, no NaN, 3 stocks each, still playing', fz.length === 0, fz.length ? fz.join(' | ') : 'all 5 clean');
+  check('Item 1: training fuzz, 5 CPU modes x 5000 random frames + render + R: no throw, no NaN, 3 stocks each, still playing', fz.length === 0, fz.length ? fz.join(' | ') : 'all 5 clean');
 }
 // Item 2: combo = true combos only; R and the pause-menu reset clear grabs/actions; reset + CPU buttons only in training; Restart keeps the mode.
 {
@@ -1162,24 +1182,24 @@ function bootTraining(cpuMode) {
   const hit = () => { a.facing = 1; g.startAttack(a, 'jab'); for (let i = 0; i < 40 && a.attackFrame; i++) { if (!a.hitThisMove) { b.x = a.x + 30; b.y = a.y; b.kbVx = b.kbVy = 0; b.vx = b.vy = 0; } g.update(); } };
   hit(); const hs = b.hitstun; let w = 0; while (b.hitstun > 0 && w < 100) { g.update(); w++; } steps(g, 5); hit();
   const tr = g.opt('training');
-  todo('Item 2: jab, wait until hitstun ends + 5 frames, jab again = combo 1 (not a combo)', tr.combo === 1, `jab hitstun ${hs}, gap ${w + 5} frames after it, combo=${tr.combo}`);
+  check('Item 2: jab, wait until hitstun ends + 5 frames, jab again = combo 1 (not a combo)', tr.combo === 1, `jab hitstun ${hs}, gap ${w + 5} frames after it, combo=${tr.combo}`);
   g = bootTraining('stand'); a = p(g, 0); b = p(g, 1); b.x = a.x + 30; a.facing = 1;
   g.keys.KeyZ = true; steps(g, 10); g.keys.KeyZ = false; const grabbed = !!a.grabInfo;
   g.key('KeyR'); g.key('KeyR', false); steps(g, 30);
   const st = { grabbed, grabInfo: !!a.grabInfo, a: a.action && a.action.type, b: b.action && b.action.type, ax: Math.round(a.x), bx: Math.round(b.x) };
-  todo('Item 2: R during a grab ends the grab (no hold/grabbed action, players 200+ apart)', grabbed && !st.grabInfo && !st.a && !st.b && st.bx - st.ax > 200, JSON.stringify(st));
+  check('Item 2: R during a grab ends the grab (no hold/grabbed action, players 200+ apart)', grabbed && !st.grabInfo && !st.a && !st.b && st.bx - st.ax > 200, JSON.stringify(st));
   g = bootTraining('stand'); a = p(g, 0); const sx = a.x; g.startAction(a, 'roll', { dir: 1 }); g.update(); g.key('KeyR'); g.key('KeyR', false); steps(g, 30);
-  todo('Item 2: R mid-roll stops the roll (x within 2 of spawn 30 frames later)', !a.action && Math.abs(a.x - sx) < 2, `dx=${(a.x - sx).toFixed(1)} action=${a.action && a.action.type}`);
+  check('Item 2: R mid-roll stops the roll (x within 2 of spawn 30 frames later)', !a.action && Math.abs(a.x - sx) < 2, `dx=${(a.x - sx).toFixed(1)} action=${a.action && a.action.type}`);
   const gv = boot();
   g = bootTraining('stand');
   const vis = { versusCpu: gv.hidden('p-cpumode'), versusReset: gv.hidden('p-reset'), trainCpu: g.hidden('p-cpumode'), trainReset: g.hidden('p-reset') };
-  todo('Item 2: pause-menu "p-cpumode" and "p-reset" are hidden in versus, shown in training', vis.versusCpu && vis.versusReset && !vis.trainCpu && !vis.trainReset, JSON.stringify(vis));
+  check('Item 2: pause-menu "p-cpumode" and "p-reset" are hidden in versus, shown in training', vis.versusCpu && vis.versusReset && !vis.trainCpu && !vis.trainReset, JSON.stringify(vis));
   a = p(g, 0); a.hp = 70; p(g, 1).hp = 40; a.x += 150; g.togglePause(); tryVal(() => g.tapBtn('p-reset'));
-  todo('Item 2: pause-menu Reset (touch/pad path) zeroes both %, puts P1 back at spawn and resumes', a.hp === 0 && p(g, 1).hp === 0 && Math.abs(a.x - sx) < 2 && g.state() === 'playing', `hp ${a.hp},${p(g, 1).hp} dx=${(a.x - sx).toFixed(1)} state=${g.state()}`);
+  check('Item 2: pause-menu Reset (touch/pad path) zeroes both %, puts P1 back at spawn and resumes', a.hp === 0 && p(g, 1).hp === 0 && Math.abs(a.x - sx) < 2 && g.state() === 'playing', `hp ${a.hp},${p(g, 1).hp} dx=${(a.x - sx).toFixed(1)} state=${g.state()}`);
   g.togglePause(); tryVal(() => g.tapBtn('p-restart'));
-  todo('Item 2: pause-menu Restart in training stays in training', g.opt('gameMode') === 'training', `gameMode=${g.opt('gameMode')}`);
+  check('Item 2: pause-menu Restart in training stays in training', g.opt('gameMode') === 'training', `gameMode=${g.opt('gameMode')}`);
   g = bootTraining('shield'); b = p(g, 1); let both = 0; for (let i = 0; i < 900; i++) { g.update(); if (b.action && b.shielding) both++; }
-  todo('Item 2: Shield CPU never has shielding = true during an action (dizzy, shield stun roll...)', both === 0, `${both} frames shielding during an action`);
+  check('Item 2: Shield CPU never has shielding = true during an action (dizzy, shield stun roll...)', both === 0, `${both} frames shielding during an action`);
 }
 
 
@@ -1287,6 +1307,111 @@ function bootTraining(cpuMode) {
   g = boot(); ground(g); a = p(g, 0); a.facing = -1; g.startAttack(a, 'jab'); g.update();
   const tl = g.opt('bodyPose')(a).tilt;
   check('Attack lean follows facing (jab facing left leans left)', tl < 0, `tilt=${tl}`);
+}
+
+// ---------- 29c. Part B extras (REVIEW item 2, TODO until verified) ----------
+{
+  const AHx = boot().opt('activeHitboxes');
+  if (typeof AHx === 'function') {
+    // hitTest is driven by the hitbox data: with the jab's hitboxes removed, a point-blank jab misses
+    const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0;
+    const saved = g.attacks.jab.hitboxes; g.attacks.jab.hitboxes = [];
+    g.startAttack(a, 'jab'); for (let i = 0; i < 10; i++) { v.x = a.x + 30; v.y = a.y; v.vx = 0; v.kbVx = 0; v.kbVy = 0; g.update(); }
+    const hpEmpty = v.hp; g.attacks.jab.hitboxes = saved;
+    todo('Part B: hitTest uses attacks[t].hitboxes (jab with no hitboxes misses point-blank)', hpEmpty === 0, `hp=${hpEmpty}`);
+    // the fist hitbox follows the hand: ftilt's first circle is within 30 of handWorld on every active frame
+    const g2 = boot(); ground(g2); const a2 = p(g2, 0); a2.facing = 1; p(g2, 1).x = a2.x + 400;
+    g2.startAttack(a2, 'ftilt'); let worst = 0, n = 0;
+    for (let i = 0; i < 20 && a2.attackFrame; i++) { g2.update(); const hb = AHx(a2); if (hb.length) { const h = g2.handWorld(a2); worst = Math.max(worst, Math.hypot(hb[0].x - h.x, hb[0].y - h.y)); n++; } }
+    // AHx is bound to the first boot; call g2's own copy
+    const AH2 = g2.opt('activeHitboxes'); worst = 0; n = 0;
+    const g3 = boot(); ground(g3); const a3 = p(g3, 0); a3.facing = 1; p(g3, 1).x = a3.x + 400; const AH3 = g3.opt('activeHitboxes');
+    g3.startAttack(a3, 'ftilt');
+    for (let i = 0; i < 20 && a3.attackFrame; i++) { g3.update(); const hb = AH3(a3); if (hb.length) { const h = g3.handWorld(a3); worst = Math.max(worst, Math.hypot(hb[0].x - h.x, hb[0].y - h.y)); n++; } }
+    todo('Part B: ftilt hitbox follows the fist (within 30 of handWorld on every active frame)', n >= 2 && worst <= 30, `${n} active frames, max dist ${worst.toFixed(1)}`);
+    // facing: ftilt facing left puts its hitbox left of the body
+    const g4 = boot(); ground(g4); const a4 = p(g4, 0); a4.facing = -1; p(g4, 1).x = a4.x + 400; const AH4 = g4.opt('activeHitboxes');
+    g4.startAttack(a4, 'ftilt'); let left = null; for (let i = 0; i < 20 && a4.attackFrame && left === null; i++) { g4.update(); const hb = AH4(a4); if (hb.length) left = hb[0].x < a4.x - 20; }
+    todo('Part B: hitboxes mirror with facing (ftilt facing left is 20+ left of the body)', left === true, `left=${left}`);
+    // render with the overlay on during an active frame does not throw
+    const g5 = boot(); ground(g5); g5.key('KeyH'); g5.key('KeyH', false); g5.startAttack(p(g5, 0), 'dsmash'); let ok = true;
+    for (let i = 0; i < 12; i++) { g5.update(); try { g5.render(); } catch (e) { ok = e.message; } }
+    todo('Part B: render with debugHitboxes on during dsmash active frames does not throw', ok === true, `${ok}`);
+  } else todo('Part B: activeHitboxes exists (hitTest uses attacks[t].hitboxes; hitboxes follow the fist; mirror with facing; overlay draws them)', false, 'activeHitboxes undefined');
+}
+
+// ---------- 30c. Training reset from the air (Backlog 1, not assigned yet) ----------
+{
+  const g = bootTraining('stand'); const a = p(g, 0);
+  a.y -= 200; a.onGround = false; steps(g, 3);
+  g.key('KeyR'); g.key('KeyR', false);
+  const og = a.onGround;
+  g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; steps(g, 2);
+  todo('Backlog: R while airborne leaves P1 grounded, and an A press on the next frame starts a jab', og === true && a.attackType === 'jab', `onGround after R=${og} attackType=${a.attackType}`);
+}
+
+// ---------- 33. Local 2-player versus (REVIEW item 3, TODO until verified) ----------
+// Interface: settings.players (1 | 2, default 1, title button "m-players"), isTwoP() = versus && players === 2.
+// 2P keys: P1 = WASD + J/K(X)/L(ShiftLeft)/Z; P2 = arrows + Numpad1/Comma (A), Numpad2/Period (B), Numpad3/Slash/ShiftRight (shield), Numpad0/Semicolon (grab).
+// 2P pads: first connected pad = P1, second = P2. The CPU never drives P2 in 2P.
+function boot2P(navigator) {
+  const g = boot(1280, 720, navigator ? { navigator } : {});
+  g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: true, players: 2 } });
+  g.setCpu(true);   // even with the CPU switched on, P2 must stay human
+  steps(g, 30); return g;
+}
+{
+  const g0 = boot();
+  todo('2P: settings.players defaults to 1', g0.settings.players === 1, `players=${g0.settings.players}`);
+  const t0 = g0.el('m-players').textContent; g0.tapBtn('m-players'); const v1 = g0.settings.players, t1 = g0.el('m-players').textContent; g0.tapBtn('m-players');
+  todo('2P: title button m-players toggles 1 -> 2 -> 1 and its label changes', v1 === 2 && g0.settings.players === 1 && t0 !== t1 && t1.length > 0, `${v1}/${g0.settings.players} "${t0}" -> "${t1}"`);
+  g0.settings.players = 1;
+  let g = boot2P(); let a = p(g, 0), b = p(g, 1); let ax = a.x, bx = b.x;
+  g.keys.ArrowLeft = true; steps(g, 30); g.keys.ArrowLeft = false;
+  todo('2P: arrows move P2, not P1', bx - b.x > 40 && Math.abs(a.x - ax) < 1, `P2 dx=${(b.x - bx).toFixed(0)} P1 dx=${(a.x - ax).toFixed(1)}`);
+  g = boot2P(); a = p(g, 0); b = p(g, 1); ax = a.x; bx = b.x; g.keys.KeyD = true; steps(g, 20); g.keys.KeyD = false;
+  todo('2P: KeyD moves P1, not P2', a.x - ax > 40 && Math.abs(b.x - bx) < 1, `P1 dx=${(a.x - ax).toFixed(0)} P2 dx=${(b.x - bx).toFixed(1)}`);
+  // A is a tap (light) on release, so press 1 frame, release, then look 2 frames later
+  g = boot2P(); a = p(g, 0); b = p(g, 1); g.keys.Comma = true; g.update(); g.keys.Comma = false; steps(g, 2); const bt = b.attackType, at = a.attackType;
+  todo('2P: Comma = P2 A button (P2 jabs, P1 does not)', bt === 'jab' && !at, `P2=${bt} P1=${at}`);
+  g = boot2P(); a = p(g, 0); b = p(g, 1); g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; steps(g, 2);
+  todo('2P: KeyJ = P1 A button only', a.attackType === 'jab' && !b.attackType, `P1=${a.attackType} P2=${b.attackType}`);
+  g = boot2P(); a = p(g, 0); b = p(g, 1); bx = b.x; let atk = 0, sh = 0;
+  for (let i = 0; i < 600; i++) { g.update(); if (b.attackFrame) atk++; if (b.shielding) sh++; }
+  todo('2P: with no P2 input for 600 frames (CPU switched on), P2 never moves, attacks or shields', Math.abs(b.x - bx) < 2 && atk === 0 && sh === 0, `dx=${(b.x - bx).toFixed(1)} attackFrames=${atk} shieldFrames=${sh}`);
+  // 1P regressions
+  g = boot(); ground(g); a = p(g, 0); ax = a.x; g.keys.ArrowRight = true; steps(g, 30); g.keys.ArrowRight = false;
+  todo('1P: arrows still move P1', a.x - ax > 40, `dx=${(a.x - ax).toFixed(0)}`);
+  g = boot(); ground(g); b = p(g, 1); g.keys.Comma = true; g.update(); g.keys.Comma = false; steps(g, 2);
+  todo('1P: P2 keys (Comma) do nothing', !b.attackType && !p(g, 0).attackType, `P1=${p(g, 0).attackType} P2=${b.attackType}`);
+  // training ignores players = 2: the CPU still drives P2
+  g = boot(); g.startMatch({ mode: 'training', countdown: 0, settings: { players: 2 } }); g.setCpu(true); g.opt("training.cpuMode = 'attack'");
+  let jabs = 0; for (let i = 0; i < 200; i++) { g.update(); if (p(g, 1).attackType === 'jab') jabs++; }
+  todo('2P setting is ignored in training (Attack CPU mode still jabs)', jabs > 0 && g.opt('isTwoP') && g.opt('isTwoP')() === false, `jab frames=${jabs}`);
+  // two pads
+  const pads = [mkPad(), mkPad()]; pads[1].index = 1;
+  g = boot2P({ maxTouchPoints: 0, getGamepads: () => [pads[0], pads[1], null, null] }); a = p(g, 0); b = p(g, 1); ax = a.x; bx = b.x;
+  pads[1].axes[0] = -1; steps(g, 30); pads[1].axes[0] = 0;
+  todo('2P pads: second pad left stick moves P2 only', bx - b.x > 40 && Math.abs(a.x - ax) < 1, `P2 dx=${(b.x - bx).toFixed(0)} P1 dx=${(a.x - ax).toFixed(1)}`);
+  g = boot2P({ maxTouchPoints: 0, getGamepads: () => [pads[0], pads[1], null, null] }); a = p(g, 0); b = p(g, 1);
+  pads[1].buttons[0] = { pressed: true, value: 1 }; g.update(); pads[1].buttons[0] = { pressed: false, value: 0 }; steps(g, 2);
+  todo('2P pads: second pad button 0 = P2 A', b.attackType === 'jab' && !a.attackType, `P2=${b.attackType} P1=${a.attackType}`);
+  g = boot2P({ maxTouchPoints: 0, getGamepads: () => [pads[0], pads[1], null, null] }); a = p(g, 0); b = p(g, 1);
+  ax = a.x; bx = b.x; pads[0].axes[0] = 1; steps(g, 20); pads[0].axes[0] = 0;
+  todo('2P pads: first pad moves P1 only', a.x - ax > 40 && Math.abs(b.x - bx) < 1, `P1 dx=${(a.x - ax).toFixed(0)} P2 dx=${(b.x - bx).toFixed(1)}`);
+  // game over text
+  g = boot2P(); p(g, 0).stocks = 1; p(g, 0).y = 5000; steps(g, 200);
+  todo('2P: P1 losing all stocks shows "P2 WINS!"', g.state() === 'gameOver' && /P2 WINS/.test(g.el('over-title').textContent), `state=${g.state()} title="${g.el('over-title').textContent}"`);
+  // fuzz: both players on random keys, with rendering
+  g = boot2P(); const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Comma', 'Period', 'Slash', 'Semicolon'];
+  let err = null, nan = 0;
+  for (let i = 0; i < 3000 && !err; i++) {
+    if (i % 5 === 0) K.forEach(k => { g.keys[k] = Math.random() < 0.2; });
+    try { g.update(); if (i % 10 === 0) g.render(); } catch (e) { err = e.message; }
+    if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) nan++;
+    if (g.state() === 'gameOver') g.startMatch({ countdown: 0 });
+  }
+  todo('2P fuzz: 3000 random frames on both keyboards + render: no throw, no NaN', !err && nan === 0, `err=${err} nanFrames=${nan}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

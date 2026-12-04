@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*.
 
-Last updated: 2026-12-04, build `a251060` (2077 lines; training mode freezes on throws/slide/ledge attack, see REVIEW.md item 1), tests 240/240 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-04, build `cd8ab28` (2108 lines; training freeze fixed, hurtbox capsules + KeyH overlay added), tests 257/257 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -53,6 +53,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - CPU: Easy / Normal / Hard; recovers, techs, grabs, throws, dodges.
 - C-stick out of shield (`e42015e`): shield + C-stick side = roll that way, down = spot dodge, up = nothing.
 - Training mode (`a251060`): title-screen "Training" -> `startMatch({ mode: 'training' })`. No stock loss, no game over. Pause-menu CPU mode cycles `stand / shield / jump / attack / cpu`. Panel (top-left): combo count (true combos only: a hit counts only if the victim was still in hitstun), last move frame data (`training.lastMove`; non-attack hits report their action name, e.g. `fthrow`, `slide`, `ledgeattack`, with 0 frame data), L-cancel ok/total. R or pause-menu Reset puts both players at spawn, 0%, no action/grab. Pause-menu Restart stays in training.
+- Hurtboxes (`cd8ab28`): `hurtCapsule(p)` = capsule from the feet midpoint to the head centre, r 14, follows crouch/slide drop and body tilt; `circleHitsCapsule`. KeyH toggles `debugHitboxes` (yellow capsule, blue while intangible). `hitTest` does not use them yet (REVIEW item 2 switches it to joint hitboxes).
 - Presentation: articulated arms + knees, per-state poses, white trails (A) vs pink energy (B), charge orb + twinkle, Smash HUD, KO blast + flash + slow motion, synthesized SFX, blood that splats onto platforms (cleared on reset, toggleable), title / pause / game-over menus.
 
 ## Tuning targets (tests enforce these; don't change them without updating the test in the same review)

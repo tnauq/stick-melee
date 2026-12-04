@@ -1,99 +1,53 @@
 # Stick Melee Review
-Reviewed commit: 6e8334b (index.html unchanged since a251060)   Review time: 2026-12-04T08:45-06:00
-Health: BROKEN (still: training mode freezes the game on any P1 throw, slide hit or ledge attack: TypeError in `applyHit` stops the rAF loop; versus is fine)
-Tests: 240/240 (node tests/sim.js); TODO 0/17 assigned (items 1-3) + 2 backlog part-B lines. `tools/check.sh` OK (2077 lines).
-DEV_RULES violations since last review: none. No commits since `6e8334b` (the 07:49 review); the implementer made no commit in the 08:00 slot (paused or no-op).
+Reviewed commit: cd8ab28   Review time: 2026-12-04T09:51-06:00
+Health: OK (blocker fixed: training no longer freezes; `tools/check.sh` OK, 2108 lines; versus + training fuzz clean)
+Tests: 257/257 (node tests/sim.js); TODO 3/30 for the new items + 1 backlog line.
+DEV_RULES violations since last review: none. 3 commits (`9df61d1` 2072 lines, `8a70aba` 2080, `cd8ab28` 2108), one item each, local git, index.html never shrank >10%, messages match the diffs, no reviewer-owned file touched.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. Training-mode freeze in `applyHit` (BLOCKER) | NOT ATTEMPTED | Re-run on a251060's index.html: training fthrow / slide / ledge attack still throw `Cannot read properties of undefined (reading 'startup')`; training fuzz throws in `stand` and `cpu` modes. 4/4 "Item 1" TODO-FAIL. Live game freezes in training for 1h+ now. |
-| 2. Training reset, pause-menu buttons, shield CPU | NOT ATTEMPTED | 7/7 "Item 2" TODO-FAIL, same measurements as last review: combo=2 after an 8-frame gap, R in a grab leaves `hold`/`grabbed` at x 656/686, R mid-roll dx 73.6, `p-cpumode`/`p-reset` not toggled, Restart -> `gameMode=versus`, Shield CPU shields 261 frames during an action. |
-| 3. Hurtbox capsules + debug overlay (part A) | NOT ATTEMPTED | 6/6 part-A TODO-FAIL: `footWorld`, `hurtCapsule`, `circleHitsCapsule`, `debugHitboxes` undefined. 5th pass without hitbox work. |
+| 1. Training-mode freeze in `applyHit` (BLOCKER) | VERIFIED (`9df61d1`) | Training fthrow / slide / ledge attack: no throw, `lastMove.type` = `fthrow` / `slide` / `ledgeattack`; training fuzz 5 modes x 5000 f + render + R: 0 throws, 0 NaN, 3 stocks each. Promoted to `check()` (section 30b). |
+| 2. Training reset, pause-menu buttons, shield CPU | VERIFIED (`8a70aba`) | jab, hitstun ends +5 f, jab -> combo 1; R in a grab -> no hold/grabbed, players 288 apart; R mid-roll dx 0.0; `p-cpumode`/`p-reset` hidden in versus, shown in training; `p-reset` -> 0%/0%, P1 at spawn, `playing`; Restart keeps `training`; Shield CPU 0 frames shielding during an action. Extra play-test: R during a fsmash charge, up-B helpless and tumble leaves no `pending`/`helpless`/action. Leftover: from the air, R leaves `onGround = false` for a frame and an A press on that frame is dropped (Backlog 1). |
+| 3. Hurtbox capsules + KeyH overlay (part A) | VERIFIED (`cd8ab28`) | `footWorld` = `feetWorld[0]`; standing capsule y1 612 = feet, length 91.5, r 14; crouch lowers top 521 -> 553; `circleHitsCapsule` miss/hit edges correct; KeyH false -> true -> false; overlay render while rolling + attacking doesn't throw. Promoted to `check()` (section 29a). |
 
 ## Changes for the next implementation pass (do in order)
-### 1. Training-mode freeze in `applyHit` (BLOCKER)
-- Why: in `function applyHit`, the training block runs `const atk = atkData(attacker);`, but throws (`stepAction`, `a.type === 'throw'`), the slide hit (`case 'slide'`, `SLIDE_HIT`) and the ledge attack call `applyHit` with `attacker.attackType === null`. `attacks[null]` is undefined -> TypeError -> the rAF loop dies. Reproduce: Training, Z next to the CPU, hold right.
-- Change: replace the 6 lines of the training block from `const recent = frame - training.lastHitFrame < 40;` through the `training.lastMove = ...` line with:
-  ```js
-    if (victim.hitstun > 0) training.combo++;
-    else training.combo = 1;
-    const live = attacker.attackFrame > 0 && attacks[attacker.attackType];
-    const atk = live ? atkData(attacker) : null;
-    const name = live ? attacker.attackType : (attacker.action ? (attacker.action.kind || attacker.action.type) : 'hit');
-    training.lastMove = { type: name, startup: atk ? atk.startup : 0, active: atk ? atk.active : 0, recovery: atk ? atk.recovery : 0, dmg: dmg, kb: kb, hitstun: Math.floor(kb * 0.4) };
-  ```
-  (`victim.hitstun` is still the pre-hit value there; it is overwritten later at `victim.hitstun = Math.floor(kb * 0.4);`.) This also fixes the combo rule (2b). Then remove the now-unused pieces: `, lastHitFrame: 0` in the `training` object; in `update()` restore `if (p.hitstun > 0) p.hitstun--;` (drop `hitstunBefore`); delete the empty `// 'cpu' falls through ...` / `if (mode !== 'cpu') { ... } else { ... }` block. Verified on a scratch copy: 240/240, all "Item 1" TODOs pass.
-- Done when (section 30b TODO lines "Item 1"): training fthrow / slide / ledge attack don't throw and set `lastMove.type` to `fthrow` / `slide` / `ledgeattack`; training fuzz (5 CPU modes x 5000 frames + render + random R) has no throw, no NaN, 3 stocks each, state `playing`; 240/240 still pass.
+Each item has a reviewer-made patch in `tools/patches/`, generated against `cd8ab28` + the earlier items and verified on a scratch copy (all three applied: 257/257, TODO 29/30, check.sh OK, 2152 lines). Apply with `git apply --check tools/patches/<file> && git apply tools/patches/<file>`, run `bash tools/check.sh`, commit. If `--check` fails, make the same edits by hand.
 
-### 2. Training correctness: reset, pause-menu buttons, shield CPU
-- Why: measured in "Previous items" 2(b)-(e). Search strings: `e.code === 'KeyR' && gameMode === 'training'`, `bindTap('p-restart'`, `<button id="p-cpumode">`, `p2.shielding = true;` inside `if (gameMode === 'training')`.
-- Change:
-  - Add above `function togglePause()`:
-    ```js
-    // Training: put both players back at spawn, 0%, with no action, grab, attack or shield in progress.
-    function trainingReset() {
-      players.forEach(p => { p.action = null; p.grabInfo = null; p.pending = null; p.helpless = false; p.shielding = false; p.shieldHP = 60;
-        p.intangible = 0; p.hitstop = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.jumpsquat = 0; });
-      resetPositions();
-      training.combo = 0;
-    }
-    ```
-  - KeyR handler body becomes `trainingReset(); return;` (replaces the `players.forEach(...)` + `resetPositions();` lines).
-  - HTML: `<button id="p-cpumode" class="hidden">CPU: cpu</button>` and, after it, `<button id="p-reset" class="hidden">Reset positions</button>`.
-  - `startMatch`: right after `gameMode = opts.mode || 'versus';` add `show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training');`.
-  - `bindTap('p-restart', () => startMatch({ mode: gameMode }));` and add `bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });`.
-  - Shield mode: replace `p2.shielding = true;` with `if (!p2.action && p2.shieldHP > 0) p2.shielding = true;` (keep `p2.input.shield = true;`).
-- Done when (section 30b TODO lines "Item 2"): jab, hitstun ends, +5 f, jab = combo 1; R during a grab -> no `hold`/`grabbed`, players 200+ apart; R mid-roll -> x within 2 of spawn 30 f later; `p-cpumode` and `p-reset` hidden in versus, shown in training; tapping `p-reset` while paused -> both 0%, P1 at spawn, state `playing`; tapping `p-restart` in training keeps `gameMode === 'training'`; Shield CPU has 0 frames with `shielding` during an action over 900 f.
+### 1. CPU never attacks a player who doesn't approach it
+- Why: play-test, P1 idle for 1800 frames (30 s): at Easy, Normal and Hard the CPU walks to 117-122 units, then hops in place and starts **0** attacks. In the CPU block (`const ad = Math.abs(dist);`), distances 55-130 only do `p2.vx *= 0.65`, but CPU attacks need `ad < 80`, so an idle or defensive player is never attacked.
+- Change: `tools/patches/item1-cpu-engage.patch` (one line): `} else if (ad > 130) {` -> `} else if (ad > 70) {` so the CPU walks in to attack range.
+- Done when (section 26b TODO "Item 1"): vs an idle P1 for 1800 frames, the CPU starts 10+ attacks and deals damage or takes a stock at every level (scratch copy: 31/39/38 attacks, 199/238/224 damage). All 257 checks still pass (KO %, Hard-vs-Easy tech rate, fuzz).
 
-### 3. Hurtbox capsules + debug overlay (hitbox rewrite part A: additive only, `hitTest` unchanged)
-- Why: the full hitbox rewrite was skipped 4 passes running. Part A adds the geometry and the overlay without touching `hitTest`, so no existing check can break.
-- Change: insert above the line `// ---------- Poses for actions (rolls, dodges, grabs, throws, techs, ledge, charging) ----------`:
-  ```js
-  // ---------- Hurtboxes (debug overlay only; hitTest does not use them yet) ----------
-  let debugHitboxes = false;
-  function footWorld(p) { return feetWorld(p)[0]; }
-  // Capsule from the feet midpoint (x1, y1) to the head centre (x2, y2), radius 14. Follows crouch / slide (leg.drop) and body tilt.
-  function hurtCapsule(p) {
-    const bp = bodyPose(p), th = bp.tilt * Math.PI / 180, drop = p.leg ? p.leg.drop : 0;
-    const ft = p.leg ? feetWorld(p) : [{ x: p.x, y: p.y + 40 }, { x: p.x, y: p.y + 40 }];
-    return { x1: (ft[0].x + ft[1].x) / 2, y1: (ft[0].y + ft[1].y) / 2,
-             x2: p.x - bp.headY * Math.sin(th), y2: p.y + drop + bp.headY * Math.cos(th), r: 14 };
-  }
-  function circleHitsCapsule(cx, cy, cr, c) {
-    const dx = c.x2 - c.x1, dy = c.y2 - c.y1, L2 = dx * dx + dy * dy || 1;
-    const t = Math.max(0, Math.min(1, ((cx - c.x1) * dx + (cy - c.y1) * dy) / L2));
-    const ex = c.x1 + t * dx - cx, ey = c.y1 + t * dy - cy;
-    return ex * ex + ey * ey <= (cr + c.r) * (cr + c.r);
-  }
-  function drawHurtboxes() {
-    players.forEach(p => {
-      if (p.stocks <= 0) return;
-      const c = hurtCapsule(p);
-      ctx.save(); ctx.globalAlpha = 0.45; ctx.lineCap = 'round';
-      ctx.strokeStyle = isIntangible(p) ? '#3399ff' : '#ffdd33'; ctx.lineWidth = c.r * 2;
-      ctx.beginPath(); ctx.moveTo(c.x1, c.y1); ctx.lineTo(c.x2, c.y2); ctx.stroke();
-      ctx.restore();
-    });
-  }
-  ```
-  In `render()`, right after `players.forEach(p => { if (p.stocks > 0) { drawStick(p); drawHandFx(p); } });` add `if (debugHitboxes) drawHurtboxes();`. In the keydown handler, before the `KeyP` line, add `if (e.code === 'KeyH' && !e.repeat) debugHitboxes = !debugHitboxes;`. Verified on a scratch copy: 6/6 part-A TODOs, 240/240.
-- Done when (section 29a TODO lines): `footWorld(p)` equals `feetWorld(p)[0]`; standing capsule y1 = feet midpoint +-3, length 70-100 (measured 91.5), r 10-18; crouching lowers the top by 20+ (measured 32); `circleHitsCapsule` misses 10 units outside and hits at the head-top and body-side edges; KeyH toggles false -> true -> false; render with the overlay on, one player rolling and one attacking, doesn't throw.
+### 2. Hitbox rewrite part B: joint hitboxes drive `hitTest`
+- Why: `hitTest` is still per-move distance/angle rules (`if (dist > 70 * R) return false;` ...). Part A's capsules are drawn but unused. Part B has been in the backlog for 6 passes.
+- Change: `tools/patches/item2-hitboxes.patch`:
+  - after the `attacks` table: `const HITBOXES = { jab: [{ joint: 'hand', dx: 12, dy: 0, r: 12 }, { joint: 'body', dx: 34, dy: 22, r: 12 }], ... }` for all 17 attacks, copied onto `attacks[t].hitboxes` (joint = `hand` / `foot` / `body`, dx along facing, dy down);
+  - `activeHitboxes(p)` -> world circles, empty unless `attackFrame` is in (startup, startup + active] of `atkData(p)`;
+  - `hitTest(a, b, type)` body becomes: keep the `fsmash && isLowProfile(b)` line, then `return activeHitboxes(a).some(h => circleHitsCapsule(h.x, h.y, h.r, hurtCapsule(b)));`;
+  - `drawHurtboxes()` also fills each active hitbox red (`#ff3333`, alpha 0.5).
+- Done when (sections 29 + 29c TODO "Part B" / "Hitboxes"): every attack has `hitboxes`; none active during startup; each attack hits a capsule through its first circle; jab misses 25 past its reach; jab with `hitboxes = []` misses point-blank; ftilt circle within 30 of `handWorld` on every active frame; facing left mirrors it; overlay render during dsmash doesn't throw. Kept checks: reach (scratch: jab 68, ftilt 82, fsmash 82, dsmash 72, nspecial 76, utilt 64, dtilt 60), KO 90/75/145 %, haymaker whiffs over crouch/slide, jab reset (the low jab circle), jab never KOs.
+
+### 3. Local 2-player versus (keyboard + second gamepad)
+- Why: Backlog item since the start; P2 is always the CPU. `sampleP1Input` keeps its edge state in globals (`prevKx`, `kbDash`, `prevJump`, `prevCstickDir`, ...), so it can't serve two players.
+- Change: `tools/patches/item3-two-player.patch`:
+  - globals -> `inState[slot]` (`mkInState()`); `KEYMAP_1P` (today's keys) and `KEYMAPS_2P` (P1: WASD, J, K/X, L/ShiftLeft, Z; P2: arrows, Numpad1/Comma = A, Numpad2/Period = B, Numpad3/Slash/ShiftRight = shield, Numpad0/Semicolon = grab); `isTwoP()` = `gameMode === 'versus' && settings.players === 2`;
+  - `sampleP1Input(p, slot = 0)`: touch and the virtual stick only for slot 0; pads: 1P = first connected pad, 2P = connected pad number `slot`;
+  - `update()`: `if (isTwoP()) { sampleP1Input(players[1], 1); controlPlayer(players[1], players[1].input); }`; the CPU block (`p2.input = {stickX: 0, ...}` through `// end training/cpu mode guard`) wrapped in `if (!isTwoP()) { ... }`; `cpuTech` and the CPU ledge options also check `!isTwoP()`;
+  - `settings.players: 1`, title row `m-players` ("1 vs CPU" / "2 Players"), game over "P1 WINS!" / "P2 WINS!"; the new keys added to `GAME_KEYS`.
+- Done when (section 33 TODO "2P"): `players` defaults to 1 and `m-players` toggles 1 -> 2 -> 1 with a new label; in 2P arrows move only P2 and KeyD only P1; Comma = P2 jab, KeyJ = P1 jab only; with the CPU switched on, an idle P2 moves < 2, attacks 0 and shields 0 frames over 600; in 1P arrows still move P1 and Comma does nothing; training ignores `players = 2`; pad 2 stick/button 0 drive only P2, pad 1 only P1; P1 out of stocks -> "P2 WINS!"; 3000-frame 2P keyboard fuzz + render: no throw, no NaN.
 
 ## Backlog (not this pass, in priority order)
-1. Hitbox rewrite part B: `attacks[t].hitboxes` for all 17 attacks, `activeHitboxes(p)`, `hitTest` = any active circle hits `hurtCapsule(b)`; the overlay also draws hitboxes red. Must keep every reach, KO, haymaker-vs-crouch, slide and uppercut check (section 29 "Part B" TODO lines).
-2. Local 2-player: second human on keyboard (arrows + numpad) or a second gamepad; the CPU becomes optional.
-3. Second stage: Final Destination-style (no platforms) with a stage pick on the title screen. Blast zones and camera per stage.
-4. Unique movesets: at least 2 different specials and 1 different smash per fighter.
-5. Ledge rules from Melee: hang limit, slower getup options above 100%, ledge-hog test.
-6. Wall/ceiling techs and wall jumps on the main stage sides.
-7. Music: a short synthesized loop per stage, separate volume from SFX.
-8. Gamepad menu navigation (stick/D-pad + A on the title-screen options and the pause menu) and key/button remapping.
-9. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
+1. Training reset from the air: `trainingReset()` leaves `onGround = false` for one frame, so an A press right after R is dropped (TODO "Backlog: R while airborne"). Fix: after `resetPositions();` in `trainingReset` add `players.forEach(p => { p.onGround = true; p.wasGround = true; p.landT = 0; p.lcancelT = 0; p.techT = 0; });` (verified on a scratch copy).
+2. Second stage: Final Destination-style (no platforms) with a stage pick on the title screen. Blast zones and camera per stage.
+3. Unique movesets: at least 2 different specials and 1 different smash per fighter.
+4. Ledge rules from Melee: hang limit, slower getup options above 100%, ledge-hog test.
+5. Wall/ceiling techs and wall jumps on the main stage sides.
+6. Music: a short synthesized loop per stage, separate volume from SFX.
+7. Gamepad menu navigation (stick/D-pad + A on the title-screen options and the pause menu) and key/button remapping.
+8. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
 
 ## Rules for the implementer
-- Read DEV_RULES.md first, especially rule zero: change index.html only with local `git commit` + `git push`, never a GitHub file API. Targeted edits only, never rewrite whole files.
-- Run `bash tools/check.sh` before every commit and `bash tools/check.sh --after-push` after every push; if it fails, commit nothing.
-- One commit per item, only when complete; the message must describe the actual diff. Do the items in order: item 1 is a blocker.
-- An item is complete when its TODO lines in `node tests/sim.js | grep TODO` say TODO-PASS. Quote that output in your CHANGELOG entry.
-- Don't edit tests/, tools/, REVIEW.md, GDD.md or DEV_RULES.md. Prepend to CHANGELOG.md, never rewrite it; put your entry directly under the `# Stick Melee Changelog` title line, starting with `## <ISO time> [IMPLEMENT] <sha> <title>`.
+- Read DEV_RULES.md first. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.
+- One commit per item, only when complete; the message must describe the actual diff.
+- Don't edit tests/, tools/, REVIEW.md, GDD.md or DEV_RULES.md. Prepend to CHANGELOG.md, never rewrite it.

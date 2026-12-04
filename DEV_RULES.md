@@ -28,6 +28,9 @@ The file is about 1,900 lines. Re-emitting it whole is where the blanking comes 
    ```
 4. New code goes **next to** existing code (insert after a unique anchor line). Don't move or reformat code you aren't changing.
 
+## Reviewer-supplied patches (`tools/patches/`)
+When REVIEW.md names a patch in `tools/patches/`, apply it exactly: `git apply --check tools/patches/<file> && git apply tools/patches/<file>`. It was generated against the reviewed commit plus the earlier items' patches, so apply them in item order. If `--check` fails (index.html changed underneath), make the same change by hand with targeted edits. Never edit the patch file itself.
+
 ## Before every commit: run the safety check
 ```bash
 bash tools/check.sh
@@ -49,7 +52,7 @@ If it fails and you can't fix it in this pass: `git checkout -- index.html` and 
 - **One commit per REVIEW.md item, and only after the change is complete and `tools/check.sh` passes.** No "part 1, restore in part 2" commits.
 - The commit message describes what the diff actually does. Never title a commit "Add X" if its diff deletes the file.
 - After pushing, run `bash tools/check.sh --after-push`. It fetches `origin/main` and fails if the live `index.html` is not the full game. If it fails, restore immediately with `git checkout 1cddbbe -- index.html` (or the newest sha that passes `tools/check.sh`), commit, push.
-- Prepend one CHANGELOG.md entry per commit: `## <ISO time> [IMPLEMENT] <short sha> <title>`, with bullets saying what changed and what you measured. Never rewrite older entries.
+- Prepend one CHANGELOG.md entry per commit: `## <ISO time> [IMPLEMENT] <short sha> <title>` (the sha can't be known inside the same commit, so leave it out if the entry is committed with the code; the title must then match the commit message), with bullets saying what changed and what you measured. Never rewrite older entries.
 
 ## Scope
 - Do only the items in REVIEW.md "Changes for the next implementation pass", in order. Address any "Pre-filed findings" listed there first.
