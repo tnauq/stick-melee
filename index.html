@@ -107,7 +107,9 @@ const attacks = {
   dair: { startup: 6, active: 3, recovery: 12, dmg: 10, baseKB: 14, angle: 270 },
   special: { startup: 6, active: 4, recovery: 14, dmg: 15, baseKB: 26, angle: 30, selfVel: 11 },
   fsmash: { startup: 7, active: 4, recovery: 16, dmg: 16, baseKB: 32, angle: 40 },
-  usmash: { startup: 6, active: 4, recovery: 14, dmg: 14, baseKB: 28, angle: 85 }
+  usmash: { startup: 6, active: 4, recovery: 14, dmg: 14, baseKB: 28, angle: 85 },
+  uair: { startup: 4, active: 3, recovery: 10, dmg: 10, baseKB: 16, angle: 85 },
+  dashatk: { startup: 5, active: 3, recovery: 12, dmg: 9, baseKB: 14, angle: 45 }
 };
 
 function spawnParticles(x, y, n, dir = 0) {
@@ -165,6 +167,8 @@ function drawStick(p) {
     else if (atk === 'dair') { arm1 = 20; arm2 = -20; leg1 = 40; bodyTilt = 20; }
     else if (atk === 'fsmash') { arm1 = 70; arm2 = 10; bodyTilt = 12; }
     else if (atk === 'usmash') { arm1 = 15; arm2 = -50; bodyTilt = -18; }
+    else if (atk === 'uair') { arm1 = 10; arm2 = -45; bodyTilt = -15; }
+    else if (atk === 'dashatk') { arm1 = 65; arm2 = 5; bodyTilt = 10; }
     else { arm1 = 45; arm2 = -10; bodyTilt = 6; }
   } else if (hurt) {
     arm1 = 35; arm2 = 30; leg1 = 22; leg2 = 18; bodyTilt = 15;
@@ -366,9 +370,11 @@ function update() {
         let type = 'jab';
         if (!p0.onGround) {
           if (move < 0 && p0.facing > 0 || move > 0 && p0.facing < 0) type = 'bair';
-          else if (keys['ArrowDown'] || keys['s'] || keys['S'] || joyDy > 0.3) type = 'dair';
+          else if (p0.input && p0.input.down) type = 'dair';
+          else if (p0.input && p0.input.up) type = 'uair';
           else type = Math.abs(move) > 0 ? 'fair' : 'nair';
-        } else if (Math.abs(move) > 0) type = 'ftilt';
+        } else if (Math.abs(move) > 0.6) type = 'dashatk';
+        else if (Math.abs(move) > 0) type = 'ftilt';
         else if (keys['ArrowDown'] || keys['s'] || keys['S']) type = 'dtilt';
         else if (keys['ArrowUp'] || keys['w'] || keys['W']) type = 'utilt';
         startAttack(p0, type);
