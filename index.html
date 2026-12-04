@@ -34,6 +34,7 @@ const msgEl = document.getElementById('msg');
 
 const keys = {};
 let joyActive = false;
+let joyId = null;
 let joyOrigin = { x: 0, y: 0 };
 let joyDx = 0, joyDy = 0;
 let particles = [];
@@ -566,32 +567,38 @@ const stick = document.getElementById('stick');
 const joy = document.getElementById('joystick');
 joy.addEventListener('touchstart', e => {
   e.preventDefault();
+  if (joyId !== null) return;
+  const t = e.changedTouches[0];
+  joyId = t.identifier;
   joyActive = true;
-  const t = e.touches[0];
   joyOrigin = { x: t.clientX, y: t.clientY };
 }, { passive: false });
 joy.addEventListener('touchmove', e => {
   e.preventDefault();
-  if (!joyActive) return;
-  const t = e.touches[0];
+  if (joyId === null) return;
+  let t = null;
+  for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === joyId) t = e.touches[i];
+  if (!t) return;
   const dx = t.clientX - joyOrigin.x;
   const dy = t.clientY - joyOrigin.y;
   const dist = Math.min(48, Math.hypot(dx, dy));
   const ang = Math.atan2(dy, dx);
-  stick.style.left = (36 + Math.sin(ang) * dist) + 'px';
-  stick.style.top = (36 + Math.cos(ang) * dist) + 'px';
+  stick.style.left = (36 + Math.cos(ang) * dist) + 'px';
+  stick.style.top = (36 + Math.sin(ang) * dist) + 'px';
   joyDx = (dist / 48) * Math.cos(ang);
   joyDy = (dist / 48) * Math.sin(ang);
-  if (Math.abs(joyDx) > 0.12) players[0].vx = joyDx * (Math.abs(joyDx) > 0.6 ? dashSpeed : walkSpeed);
-  if (joyDy < -0.3 && players[0].onGround && players[0].jumpsquat === 0) {
-    players[0].jumpsquat = 1;
+}, { passive: false });
+function endJoy(e) {
+  if (joyId === null) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === joyId) {
+      joyActive = false; joyId = null; joyDx = 0; joyDy = 0;
+      stick.style.left = '36px'; stick.style.top = '36px';
+    }
   }
-}, { passive: false });
-
-document.addEventListener('touchend', e => {
-  joyActive = false; joyDx = 0; joyDy = 0;
-  stick.style.left = '36px'; stick.style.top = '36px';
-}, { passive: false });
+}
+joy.addEventListener('touchend', endJoy, { passive: false });
+joy.addEventListener('touchcancel', endJoy, { passive: false });
 
 let jumpTouchStart = 0;
 document.getElementById('jump').addEventListener('touchstart', e => {
