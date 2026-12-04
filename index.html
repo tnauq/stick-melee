@@ -204,22 +204,22 @@ const attacks = {
 // dx is along the facing direction, dy is down. Live only on active frames (see activeHitboxes).
 const HITBOXES = {
   jab:      [{ joint: 'hand', dx: 12, dy: 0, r: 12 }, { joint: 'body', dx: 34, dy: 22, r: 12 }],   // low circle: jab reset on a downed opponent
-  ftilt:    [{ joint: 'hand', dx: 22, dy: 0, r: 14 }],
+  ftilt:    [{ joint: 'hand', dx: 22, dy: 0, r: 14 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
   utilt:    [{ joint: 'hand', dx: 14, dy: -4, r: 16 }],
   dtilt:    [{ joint: 'foot', dx: 0, dy: -2, r: 10 }],
   nair:     [{ joint: 'body', dx: 0, dy: -5, r: 34 }],
-  fair:     [{ joint: 'hand', dx: 20, dy: 0, r: 16 }],
-  bair:     [{ joint: 'hand', dx: -14, dy: 0, r: 16 }],
+  fair:     [{ joint: 'hand', dx: 20, dy: 0, r: 16 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
+  bair:     [{ joint: 'hand', dx: -14, dy: 0, r: 16 }, { joint: 'body', dx: -16, dy: -20, r: 12 }],
   dair:     [{ joint: 'body', dx: 0, dy: 52, r: 18 }],
   dsmash:   [{ joint: 'body', dx: 40, dy: 22, r: 18 }, { joint: 'body', dx: -40, dy: 22, r: 18 }],
-  nspecial: [{ joint: 'hand', dx: 16, dy: 0, r: 16 }],
-  sspecial: [{ joint: 'hand', dx: 10, dy: 0, r: 14 }],
+  nspecial: [{ joint: 'hand', dx: 16, dy: 0, r: 16 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
+  sspecial: [{ joint: 'hand', dx: 10, dy: 0, r: 14 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
   uspecial: [{ joint: 'hand', dx: 0, dy: -4, r: 18 }, { joint: 'body', dx: 0, dy: -10, r: 26 }],
   dspecial: [{ joint: 'body', dx: 0, dy: 30, r: 48 }],
-  fsmash:   [{ joint: 'hand', dx: 30, dy: 4, r: 16 }],
+  fsmash:   [{ joint: 'hand', dx: 30, dy: 4, r: 16 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
   usmash:   [{ joint: 'hand', dx: 0, dy: -6, r: 20 }, { joint: 'body', dx: 0, dy: -50, r: 30 }],
   uair:     [{ joint: 'hand', dx: 0, dy: -4, r: 16 }, { joint: 'body', dx: 0, dy: -55, r: 30 }],
-  dashatk:  [{ joint: 'hand', dx: 10, dy: 0, r: 14 }]
+  dashatk:  [{ joint: 'hand', dx: 10, dy: 0, r: 14 }, { joint: 'body', dx: 16, dy: -20, r: 12 }]
 };
 for (const t in HITBOXES) attacks[t].hitboxes = HITBOXES[t];
 // World-space hitbox circles of p's current attack; empty outside its active frames.

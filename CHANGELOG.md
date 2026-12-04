@@ -1,3 +1,10 @@
+## 2026-12-04T12:15-06:00 [IMPLEMENT] Close-range hitboxes for forward moves
+
+- Appended an inner body circle ({ joint: 'body', dx: 16, dy: -20, r: 12 }) to ftilt, fair, nspecial, sspecial, fsmash and dashatk, and the mirrored one to bair, after the existing fist circle in HITBOXES.
+- tools/check.sh: OK (2152 lines, 288 passed).
+- TODO-PASS  Item 1: ftilt/fsmash/nspecial/sspecial/dashatk/fair hit a target 0/8/16/24 units in front, bair 0-24 behind  (all hit)
+- TODO-PASS  Item 1: the 7 forward moves keep their fist circle first and add an inner body circle  (all have 2+)
+
 ## 2026-12-04T10:48-06:00 [REVIEW] reviewed 1909408
 - Health OK: check.sh OK (2152 lines); random-input play 3 levels x 20000 frames + render: 0 throws, 0 NaN.
 - Tests 288/288 (29 TODOs for items 1-3 promoted to check(), 2 new checks); new TODO 0/5 at 1909408 (5/5 with the patches applied).
