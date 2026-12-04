@@ -16,11 +16,15 @@ Or open `index.html` locally in any browser.
 **Mobile:** On-screen joystick + J (jump) / A (attack) / B (special) / S (shield)
 
 **Keyboard:**
-- Move: WASD or Arrow keys
-- Jump: Space or Up (double jump)
+- Move / direction: WASD or Arrow keys (Up + attack = up-tilt / up-air)
+- Jump: Space (tap = short hop, hold = full hop, press again in the air = double jump)
 - Attack: J or Z
-- Special: K or X
+- Special: K or X (grounded + direction = smash)
 - Shield: L or Shift
+- Restart after a match: R or Enter (tap the screen on mobile)
+
+## Tests
+`node tests/sim.js` runs the real game logic headless and checks measured behaviour.
 
 ## Enable GitHub Pages
 1. Go to repo **Settings** → **Pages**

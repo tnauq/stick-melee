@@ -1,5 +1,17 @@
 # Stick Melee Changelog
 
+## 2026-12-04T01:05-06:00 [MANUAL] fix flagged review items
+- tests/sim.js replaced: old file was 14x `assert(true)`. New harness boots the real script headless and measures 47 behaviours. Result: 47/47 pass.
+- Input rewritten: P1 input sampled once per frame (keys by e.code, touch buttons only set flags). Attack/special/jump are edge-triggered. Jump = Space only, so Up+attack gives utilt/uair. Fixed: ftilt was unreachable (every directional attack came out as dashatk). Fixed: the mobile shield button was overwritten the next frame. Fixed: mobile jump release fired an extra double jump.
+- No turnaround in the air: facing only changes on the ground. Bair reachable. Bair angle 140 -> 35, so it launches away (measured vx -1.08, was +1.01).
+- Commitment: can't attack while shielding or shield while attacking. Grounded attacks lock movement. Air drift uses acceleration (airMax 5.0).
+- Hitboxes: jab, dash attack and special are forward-only (jab no longer hits behind). Utilt, usmash and uair hit level/adjacent opponents (were 0 dmg vs grounded).
+- DI: the victim's own stick rotates the launch up to 18 deg perpendicular. Removed the flat +/-12 vertical velocity. Knockback now sets velocity instead of adding to it.
+- Camera: the 1600x900 world is scaled to fit any screen (letterboxed, devicePixelRatio aware). Rendering split from update() and runs once per frame. Stage verified on screen at 844x390, 390x844, 1280x720, 2560x1080, 1024x1366.
+- Ledge release used canvas.width/2 (broke on phones). Now uses WORLD_W/2 and jump is edge-triggered.
+- Match end: R / Enter / tap restarts. CPU faces the player on the ground and doesn't attack from shield.
+- Readability: P1 #000000 -> #33ccff, P2 -> #ff5a5a, no black particles. Mobile buttons are a 2x2 grid (they wrapped into one column and pushed the joystick over the HUD).
+
 ## 2026-12-04T00:42-06:00 [MANUAL] fix syntax error from 7c0efd1
 - update() was never closed after the fixed-timestep loop was pasted inside it, so the script failed to parse and the live game ran nothing (broken since 7c0efd1). Added the missing `}` before `let lastTime`. Verified: `node --check` passes and the sim steps headless.
 
