@@ -1,5 +1,8 @@
 # Stick Melee Changelog
 
+## 2026-12-04T00:42-06:00 [MANUAL] fix syntax error from 7c0efd1
+- update() was never closed after the fixed-timestep loop was pasted inside it, so the script failed to parse and the live game ran nothing (broken since 7c0efd1). Added the missing `}` before `let lastTime`. Verified: `node --check` passes and the sim steps headless.
+
 ## 2026-12-04 (Close remaining harness items) [4f55d98]
 - Bair launches away from attacker facing. Attack commitment: no new actions during attackFrame (startup through recovery). Input hardening: keydown/keyup use e.code (and e.key), window blur clears all keys.
 
