@@ -1,5 +1,13 @@
 # Stick Melee Changelog
 
+## 2026-12-04T03:42-06:00 [REVIEW] reviewed 41ba1ca
+- Health OK: index.html 1928 lines, script parses, 5000-frame fuzz and a new 3000-frame random-gamepad fuzz are clean.
+- Tests 186/186 (+17 gamepad checks, stubbing `navigator.getGamepads` through the harness's `new Function`). New `todo()` tests (19) hold the "Done when" criteria of assigned items; they print TODO-PASS/FAIL and don't block commits. Now 1/19.
+- DEV_RULES violations: 02f132b emptied index.html to a placeholder and 4cb150b ("Restore") was still 1 line; live file broken for 21 s until e2e7e68. Pre-dates DEV_RULES.md. tools/check.sh tightened: fails below 90% of the longest index.html in the last 30 commits, and on any change to reviewer-owned files (REVIEWER=1 skips that part).
+- Verified: gamepad support (stick, deadzone, buttons 0/1/2/3/5, triggers, C-stick smashes/aerials, keyboard still works). Failed: F1 (held C-stick = 5 smashes in 120 frames), F2 (touch UI shown after startMatch with a pad connected). Not attempted: hitboxes, training mode.
+- GDD.md: gamepad column in controls, gamepad fuzz tuning target. DEV_RULES.md: new check.sh rules and TODO tests.
+- Assigned: 1) gamepad fixes (one smash per flick, padConnected, Start button 9 polled in loop()), 2) joint hitboxes + capsule hurtboxes + KeyH overlay, 3) training mode. Exact function names are in REVIEW.md.
+
 ## 2026-12-04T03:30-06:00 [REVIEW] owner check of 41ba1ca + dev guardrails
 - Gamepad support landed and tests are 169/169. Two bugs were found by stubbing a pad: the C-stick auto-repeats smashes while held (5 in 2 s), and the touch UI comes back on match start with a pad connected. Pre-filed in REVIEW.md as F1/F2.
 - Process violation: 02f132b emptied index.html and 4cb150b was still empty before e2e7e68 restored it (6th blanking incident). Pre-filed as F3.

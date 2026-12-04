@@ -30,7 +30,11 @@ It fails (and you must not commit) if:
 - `index.html` is empty, has no `</html>`, or contains "PLACEHOLDER";
 - `index.html` shrank by more than 10% compared with the last commit;
 - the game script doesn't parse (`node --check`);
-- any test in `node tests/sim.js` fails.
+- any `check()` test in `node tests/sim.js` fails;
+- `index.html` is under 90% of the longest version in the last 30 commits (so "restoring" a blanked file by rewriting it fails too: restore with `git checkout <good sha> -- index.html`);
+- you changed a reviewer-owned file (`tests/`, `tools/`, `GDD.md`, `DEV_RULES.md`, `REVIEW.md`).
+
+`TODO-FAIL` lines are the "Done when" tests for the items assigned to you in REVIEW.md. They don't block a commit, but an item is only done when its TODO lines say `TODO-PASS`. Run `node tests/sim.js | grep TODO` after each item and quote the result in the CHANGELOG.
 
 If it fails and you can't fix it in this pass: `git checkout -- index.html` and **commit nothing**. A skipped pass is fine. A blank live site is not.
 

@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*.
 
-Last updated: 2026-12-04, build `0b07e16`, tests 169/169.
+Last updated: 2026-12-04, build `41ba1ca`, tests 186/186 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -17,18 +17,21 @@ Last updated: 2026-12-04, build `0b07e16`, tests 169/169.
 - Non-attack states run as timed **actions** (`ACTIONS`, `startAction`, `stepAction`) with optional intangibility windows.
 - Knockback: Melee formula `meleeKB()`, separate decaying launch vector (`kbVx/kbVy`).
 - Fighters: per-player stats `p.s` from `FIGHTERS`.
-- Tests: `node tests/sim.js` loads the real script headless and measures behavior. **Only the reviewer edits `tests/`.**
+- Tests: `node tests/sim.js` loads the real script headless and measures behavior. `check()` tests must pass; `todo()` tests are the "Done when" criteria of currently assigned items and don't fail the run until the reviewer promotes them. **Only the reviewer edits `tests/`.**
 
 ## Controls (Melee layout)
-| | Keyboard | Phone |
-|---|---|---|
-| Move | A/D, arrows (double-tap = dash) | Stick (>60% = dash) |
-| Jump | W / up (tap = short hop, hold = full hop) | Flick stick up |
-| A | J | A |
-| B | K / X | B |
-| Shield (L) | L / Shift | S |
-| Grab (Z) | Z | S + A |
-| Pause | Esc | II button |
+| | Keyboard | Phone | Gamepad (standard mapping) |
+|---|---|---|---|
+| Move | A/D, arrows (double-tap = dash) | Stick (>60% = dash) | Left stick (deadzone 0.15, analog) |
+| Jump | W / up (tap = short hop, hold = full hop) | Flick stick up | Button 1 / 3, or left stick up past 0.6 |
+| A | J | A | Button 0 |
+| B | K / X | B | Button 2 |
+| Shield (L) | L / Shift | S | Trigger 6 / 7 (value > 0.3) |
+| Grab (Z) | Z | S + A | Button 5 |
+| Smash / aerial (C-stick) | - | - | Right stick past 0.7: one attack per flick |
+| Pause / start | Esc / Enter | II button | Button 9 (Start), also on menus (assigned, not yet done) |
+
+Gamepad input ORs with keyboard and touch. The touch UI is hidden while a pad is connected.
 
 Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x damage, twinkle at full, auto-fire 30 frames later). Air heavies fire at the threshold.
 
@@ -41,6 +44,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - Hit physics: Melee KB, DI (victim-only, up to 18 degrees), SDI (6 units per flick), crouch cancel (2/3 KB), hitstop, tumble.
 - Ledge: intangible on the first grab per airtime, one player per ledge, get up / roll / attack / jump / drop.
 - Fighters: Stick (balanced), Brick (heavy), Zip (light).
+- Input: keyboard, touch, and gamepad (GameCube layout, C-stick smashes/aerials).
 - CPU: Easy / Normal / Hard; recovers, techs, grabs, throws, dodges.
 - Presentation: articulated arms + knees, per-state poses, white trails (A) vs pink energy (B), charge orb + twinkle, Smash HUD, KO blast + flash + slow motion, synthesized SFX, blood that splats onto platforms (cleared on reset, toggleable), title / pause / game-over menus.
 
@@ -54,6 +58,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 | Knockback order | Brick < Stick < Zip |
 | Hard CPU tech rate | at least 40 points above Easy |
 | Fuzz: 5000 random frames vs CPU with rendering | no crash, no NaN |
+| Gamepad fuzz: 3000 random pad frames vs CPU with rendering | no crash, no NaN |
 
 ## Process rules (both agents)
 **The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**
