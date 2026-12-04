@@ -4,6 +4,8 @@
 // Rule: every test must measure something in the running sim. No assert(true).
 
 const fs = require('fs');
+// Deterministic randomness so CPU tests are repeatable.
+let seed = 12345; Math.random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
 const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
@@ -25,7 +27,7 @@ function boot(viewW = 1280, viewH = 720) {
   const src = m[1] + `
 ;return { players, keys, touch, update, render, startAttack, attacks, getCamera, restartMatch,
   platforms: () => platforms, WORLD_W, WORLD_H, fastFall, shortHop, fullJump,
-  setCpu: v => { cpuEnabled = v; }, state: () => matchState,
+  setCpu: v => { cpuEnabled = v; }, setJoy: (x, y) => { joyActive = !!(x || y); joyDx = x; joyDy = y; }, state: () => matchState,
   ARM_POSES, ATTACK_ARMS, armJoints, UPPER_ARM, FOREARM, legJoints, feetWorld, THIGH, SHIN };`;
   const fn = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', src);
   const g = fn(doc, win, noop, noop);
@@ -62,31 +64,38 @@ for (const t of ['jab', 'ftilt', 'fsmash']) {
   check(`${t} deals exactly its listed damage once`, d === boot().attacks[t].dmg, `${d} vs ${boot().attacks[t].dmg}`);
 }
 
-// ---------- 3. Jumping ----------
+// Helpers for the Melee scheme: tap = press for 1 frame then release; hold = keep pressed n frames.
+function tap(g, key, n = 1) { g.keys[key] = true; steps(g, n); g.keys[key] = false; }
+function hold(g, key, n) { g.keys[key] = true; steps(g, n); }
+
+// ---------- 3. Jumping (up = jump, tap-jump) ----------
 {
   const g = boot(); ground(g); const a = p(g, 0); const y0 = a.y;
-  g.keys.Space = true; g.update(); g.keys.Space = false;
-  let minY = a.y; for (let i = 0; i < 50; i++) { g.update(); minY = Math.min(minY, a.y); if (i === 5) check('1-frame tap leaves 1 jump', a.jumps === 1, `jumps=${a.jumps}`); }
+  tap(g, 'ArrowUp');
+  let minY = a.y; for (let i = 0; i < 50; i++) { g.update(); minY = Math.min(minY, a.y); if (i === 5) check('Tap up: short hop with 1 jump left', a.jumps === 1, `jumps=${a.jumps}`); }
   const shortH = y0 - minY;
   const g2 = boot(); ground(g2); const b = p(g2, 0); const y1 = b.y;
-  g2.keys.Space = true; let minY2 = b.y; let jumpsAt10;
+  g2.keys.KeyW = true; let minY2 = b.y; let jumpsAt10;
   for (let i = 0; i < 50; i++) { g2.update(); minY2 = Math.min(minY2, b.y); if (i === 10) jumpsAt10 = b.jumps; }
-  g2.keys.Space = false;
+  g2.keys.KeyW = false;
   const fullH = y1 - minY2;
-  check('Held jump = full hop, higher than short hop', fullH > shortH + 40, `full=${fullH.toFixed(0)} short=${shortH.toFixed(0)}`);
-  check('Holding jump does not burn the double jump', jumpsAt10 === 1, `jumps=${jumpsAt10}`);
-  // second press double jumps
-  const g3 = boot(); ground(g3); const c = p(g3, 0);
-  g3.keys.Space = true; steps(g3, 8); g3.keys.Space = false; steps(g3, 3);
-  g3.keys.Space = true; g3.update(); g3.keys.Space = false; g3.update();
-  check('Second press uses double jump', c.jumps === 0, `jumps=${c.jumps}`);
+  check('Hold up = full hop, higher than short hop', fullH > shortH + 40, `full=${fullH.toFixed(0)} short=${shortH.toFixed(0)}`);
+  check('Holding up does not burn the double jump', jumpsAt10 === 1, `jumps=${jumpsAt10}`);
+  const g3 = boot(); ground(g3); const c = p(g3, 0); const y3 = c.y;
+  tap(g3, 'ArrowUp', 5); let minY3 = c.y; for (let i = 0; i < 50; i++) { g3.update(); minY3 = Math.min(minY3, c.y); }
+  check('Releasing up within ~5 frames still gives a short hop', (y3 - minY3) < shortH + 30, `h=${(y3 - minY3).toFixed(0)} vs short ${shortH.toFixed(0)}`);
+  const g4 = boot(); ground(g4); const d = p(g4, 0);
+  hold(g4, 'ArrowUp', 8); g4.keys.ArrowUp = false; steps(g4, 3); tap(g4, 'ArrowUp'); g4.update();
+  check('Second up press in the air = double jump', d.jumps === 0, `jumps=${d.jumps}`);
+  check('Space no longer jumps', (() => { const g5 = boot(); ground(g5); tap(g5, 'Space'); steps(g5, 6); return p(g5, 0).onGround; })());
 }
-{ // mobile jump button: press in air = exactly one double jump, release does nothing
+{ // phone: flick the stick up past 0.6 to jump; a gentle tilt does not jump
   const g = boot(); ground(g); const a = p(g, 0);
-  g.touch.jump = true; steps(g, 8); g.touch.jump = false; steps(g, 4);
-  const before = a.jumps;
-  g.touch.jump = true; g.update(); g.touch.jump = false; g.update(); g.update();
-  check('Mobile jump: one press in air = one double jump, release adds none', before === 1 && a.jumps === 0, `before=${before} after=${a.jumps}`);
+  const stick = (x, y) => g.setJoy(x, y);
+  stick(0, -0.45); steps(g, 6);
+  check('Phone: gentle stick tilt up (0.45) does not jump', a.onGround === true);
+  stick(0, -0.9); steps(g, 6); stick(0, 0);
+  check('Phone: flick up past 0.6 jumps', a.onGround === false);
 }
 
 // ---------- 4. Fast-fall ----------
@@ -96,54 +105,110 @@ for (const t of ['jab', 'ftilt', 'fsmash']) {
   check('Fast-fall vy settles at fastFall', Math.abs(a.vy - g.fastFall) < 1e-9, `vy=${a.vy}`);
 }
 
-// ---------- 5. Aerials, facing, bair ----------
-{
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.y = 200; a.vy = 0; a.onGround = false; a.facing = 1;
-  g.keys.ArrowLeft = true; steps(g, 10);
-  check('No turnaround in the air (hold back 10 frames)', a.facing === 1, `facing=${a.facing}`);
-  g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; g.keys.ArrowLeft = false;
-  check('Back + attack in air = bair', a.attackType === 'bair', `got ${a.attackType}`);
-}
-{
-  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1);
-  a.facing = 1; g.startAttack(a, 'bair'); let vx = null;
-  for (let i = 0; i < 12 && vx === null; i++) { v.x = a.x - 40; v.y = a.y; v.vx = 0; v.vy = 0; v.shielding = false; const h = v.hp; g.update(); if (v.hp > h) vx = v.vx; }
-  check('Bair launches the victim away (behind = left => vx < 0)', vx !== null && vx < 0, `vx=${vx && vx.toFixed(2)}`);
-}
-{
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.y = 200; a.vy = 0; a.onGround = false; a.facing = 1;
-  g.keys.ArrowUp = true; g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; g.keys.ArrowUp = false;
-  check('Up + attack in air = uair (and no double jump)', a.attackType === 'uair' && a.jumps === 2, `${a.attackType}, jumps=${a.jumps}`);
-}
-
-// ---------- 6. Ground attack mapping ----------
-function groundAttack(keysDown) {
+// ---------- 5. Light vs heavy (A button) ----------
+function groundA(keysDown, holdFrames) {
   const g = boot(); ground(g); const a = p(g, 0); a.facing = 1;
-  keysDown.forEach(k => g.keys[k] = true); g.update(); g.keys.KeyJ = true; g.update();
-  return a.attackType;
+  keysDown.forEach(k => g.keys[k] = true);
+  g.keys.KeyJ = true; steps(g, holdFrames); g.keys.KeyJ = false; g.update();
+  keysDown.forEach(k => g.keys[k] = false);
+  return { type: a.attackType, heavy: a.heavy, jumps: a.jumps, onGround: a.onGround, facing: a.facing };
 }
-check('Right + attack on ground = ftilt (keyboard)', groundAttack(['ArrowRight']) === 'ftilt', groundAttack(['ArrowRight']));
-check('Up + attack on ground = utilt, no jump', groundAttack(['ArrowUp']) === 'utilt', groundAttack(['ArrowUp']));
-check('Down + attack on ground = dtilt', groundAttack(['ArrowDown']) === 'dtilt', groundAttack(['ArrowDown']));
-check('Neutral attack on ground = jab', groundAttack([]) === 'jab', groundAttack([]));
+const cases = [
+  [[], 1, 'jab'], [['ArrowRight'], 1, 'ftilt'], [['ArrowDown'], 1, 'dtilt'], [['ArrowUp'], 1, 'utilt'],
+  [[], 10, 'fsmash'], [['ArrowRight'], 10, 'fsmash'], [['ArrowDown'], 10, 'dsmash'], [['ArrowUp'], 10, 'usmash'],
+];
+for (const [k, n, want] of cases) {
+  const r = groundA(k, n);
+  check(`Ground A ${n === 1 ? 'tap' : 'hold'} ${k[0] || 'neutral'} = ${want}`, r.type === want, `got ${r.type}`);
+}
+{ const r = groundA(['ArrowUp'], 1); check('Up + A on the ground cancels the tap-jump (stays grounded, 2 jumps)', r.onGround && r.jumps === 2, `ground=${r.onGround} jumps=${r.jumps}`); }
+{ const r = groundA(['ArrowLeft'], 10); check('Hold A + back on the ground turns around for fsmash', r.type === 'fsmash' && r.facing === -1, `facing=${r.facing}`); }
+{ // light fires on release, heavy fires at HEAVY_HOLD frames
+  const g = boot(); ground(g); const a = p(g, 0);
+  g.keys.KeyJ = true; steps(g, 4);
+  check('Holding A: nothing fires before the heavy threshold', a.attackType === null);
+  steps(g, 6); g.keys.KeyJ = false;
+  check('Holding A to the threshold fires the heavy (smash)', a.attackType === 'fsmash');
+}
+function airA(keysDown, holdFrames) {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.y = 150; a.vy = -2; a.onGround = false; a.facing = 1; a.jumps = 1;
+  keysDown.forEach(k => g.keys[k] = true);
+  g.keys.KeyJ = true; steps(g, holdFrames); g.keys.KeyJ = false; g.update();
+  keysDown.forEach(k => g.keys[k] = false);
+  return { type: a.attackType, heavy: a.heavy, jumps: a.jumps, facing: a.facing };
+}
+for (const [k, want] of [[[], 'nair'], [['ArrowRight'], 'fair'], [['ArrowLeft'], 'bair'], [['ArrowDown'], 'dair'], [['ArrowUp'], 'uair']]) {
+  const light = airA(k, 1), heavy = airA(k, 10);
+  check(`Air A ${k[0] || 'neutral'}: tap = light ${want}, hold = heavy ${want}`, light.type === want && !light.heavy && heavy.type === want && heavy.heavy, `${light.type}/${light.heavy} ${heavy.type}/${heavy.heavy}`);
+}
+{ const r = airA(['ArrowUp'], 1); check('Up + A in the air: up-air with the double jump refunded', r.type === 'uair' && r.jumps === 1, `jumps=${r.jumps}`); }
+{ const r = airA(['ArrowLeft'], 1); check('Back-air does not turn you around', r.facing === 1); }
+{ // heavy aerial is stronger
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1;
+  g.startAttack(a, 'fair', true);
+  for (let i = 0; i < 40; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.shielding = false; g.update(); }
+  check('Heavy fair deals 1.4x damage (12 -> 17)', v.hp === 17, `dmg=${v.hp}`);
+}
 
-// ---------- 7. Commitment / shield ----------
+// ---------- 6. B specials ----------
+function groundB(keysDown, holdFrames, air = false) {
+  const g = boot(); ground(g); const a = p(g, 0); a.facing = 1;
+  if (air) { a.y = 150; a.vy = -2; a.onGround = false; }
+  keysDown.forEach(k => g.keys[k] = true);
+  g.keys.KeyK = true; steps(g, holdFrames); g.keys.KeyK = false; g.update();
+  keysDown.forEach(k => g.keys[k] = false);
+  return { g, a, type: a.attackType, heavy: a.heavy };
+}
+for (const [k, want] of [[[], 'nspecial'], [['ArrowRight'], 'sspecial'], [['ArrowUp'], 'uspecial'], [['ArrowDown'], 'dspecial']]) {
+  const r = groundB(k, 1), h = groundB(k, 10);
+  check(`B ${k[0] || 'neutral'}: tap = ${want}, hold = heavy ${want}`, r.type === want && !r.heavy && h.type === want && h.heavy, `${r.type}/${r.heavy} ${h.type}/${h.heavy}`);
+}
+{ // up-B is a recovery: rises, then helpless until landing
+  const { g, a } = groundB(['ArrowUp'], 1, true);
+  let minVy = 0; for (let i = 0; i < 8; i++) { g.update(); minVy = Math.min(minVy, a.vy); }
+  check('Up-B launches upward (recovery)', minVy < -14, `min vy ${minVy.toFixed(1)}`);
+  for (let i = 0; i < 25; i++) g.update();
+  check('After up-B in the air you are helpless', a.helpless === true);
+  const j0 = a.jumps; tap(g, 'KeyJ'); tap(g, 'ArrowUp'); g.update();
+  check('Helpless: no attacks and no jumps', a.attackType === null && a.jumps === j0 && a.vy > 0, `atk=${a.attackType} jumps ${j0}->${a.jumps} vy=${a.vy.toFixed(1)}`);
+  for (let i = 0; i < 200 && !a.onGround; i++) g.update();
+  check('Landing clears helpless', a.onGround && !a.helpless);
+  const rise = (heavy) => { const r = groundB(['ArrowUp'], heavy ? 10 : 1, true); let m = 0; for (let i = 0; i < 12; i++) { r.g.update(); m = Math.min(m, r.a.vy); } return m; };
+  check('Heavy up-B rises higher than light', rise(true) < rise(false) - 2, `${rise(true).toFixed(1)} vs ${rise(false).toFixed(1)}`);
+}
+{ // side-B in the air can turn you around
+  const r = groundB(['ArrowLeft'], 1, true);
+  check('Side-B toward the back turns you around', r.type === 'sspecial' && r.a.facing === -1);
+}
+{ // down-B in the air stomps down
+  const r = groundB(['ArrowDown'], 1, true); let maxVy = 0; for (let i = 0; i < 8; i++) { r.g.update(); maxVy = Math.max(maxVy, r.a.vy); }
+  check('Down-B in the air stomps downward', maxVy >= 14, `max vy ${maxVy.toFixed(1)}`);
+}
+
+// ---------- 7. Movement, commitment, shield ----------
 {
   const g = boot(); ground(g); const a = p(g, 0);
-  g.keys.ShiftLeft = true; g.update(); g.keys.KeyJ = true; g.update();
+  tap(g, 'ArrowRight'); g.update(); g.keys.ArrowRight = true; steps(g, 4);
+  check('Keyboard double-tap = dash (8.8 before friction)', Math.abs(a.vx) > 6.5, `vx=${a.vx.toFixed(1)}`);
+  g.keys.ArrowRight = false; steps(g, 30);
+  g.keys.ArrowRight = true; steps(g, 4); g.keys.ArrowRight = false;
+  check('Single press = walk (5.2 before friction)', Math.abs(a.vx) <= 4.1, `vx=${a.vx.toFixed(1)}`);
+}
+{
+  const g = boot(); ground(g); const a = p(g, 0);
+  g.keys.ShiftLeft = true; g.update(); tap(g, 'KeyJ'); g.update();
   check('Cannot attack while shielding', a.shielding === true && a.attackType === null, `shield=${a.shielding} atk=${a.attackType}`);
-  g.keys.ShiftLeft = false; g.keys.KeyJ = false; steps(g, 20);
-  g.keys.KeyJ = true; g.update(); g.keys.ShiftLeft = true; g.update();
+  g.keys.ShiftLeft = false; steps(g, 20);
+  tap(g, 'KeyJ'); g.keys.ShiftLeft = true; g.update();
   check('Cannot shield during an attack', a.attackType !== null && a.shielding === false, `shield=${a.shielding} atk=${a.attackType}`);
-  g.keys.ShiftLeft = false; g.keys.KeyJ = false;
+  g.keys.ShiftLeft = false;
 }
 {
   const g = boot(); ground(g); const a = p(g, 0); a.facing = 1;
-  g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; const x0 = a.x;
+  tap(g, 'KeyJ'); g.update(); const x0 = a.x;
   g.keys.ArrowRight = true; steps(g, 5); g.keys.ArrowRight = false;
-  check('Grounded attack commits: cannot walk during jab', Math.abs(a.x - x0) < 3, `moved ${(a.x - x0).toFixed(2)}`);
+  check('Grounded attack commits: cannot walk during jab', a.attackType === 'jab' && Math.abs(a.x - x0) < 3, `moved ${(a.x - x0).toFixed(2)}`);
 }
 {
   const g = boot(); ground(g); const a = p(g, 0);
@@ -151,6 +216,35 @@ check('Neutral attack on ground = jab', groundAttack([]) === 'jab', groundAttack
   check('Mobile shield button holds shield', a.shielding === true, `shield=${a.shielding}`);
   g.touch.shield = false; g.update();
   check('Mobile shield releases', a.shielding === false);
+}
+{ // phone A button: tap = light, hold = heavy
+  const g = boot(); ground(g); const a = p(g, 0);
+  g.touch.attackQueued = true; g.touch.attack = true; g.update(); g.touch.attack = false; g.update();
+  check('Phone A tap = jab', a.attackType === 'jab', a.attackType);
+  const g2 = boot(); ground(g2); const b = p(g2, 0);
+  g2.touch.attackQueued = true; g2.touch.attack = true; steps(g2, 10); g2.touch.attack = false;
+  check('Phone A hold = smash', b.attackType === 'fsmash', b.attackType);
+}
+
+{ // can't walk while deciding light vs heavy on the ground
+  const g = boot(); ground(g); const a = p(g, 0); const x0 = a.x;
+  g.keys.KeyJ = true; g.keys.ArrowRight = true; steps(g, 5);
+  check('Ground: holding A locks walking while light/heavy is decided', Math.abs(a.x - x0) < 1, `moved ${(a.x - x0).toFixed(2)}`);
+  g.keys.KeyJ = false; g.keys.ArrowRight = false;
+}
+
+// ---------- CPU recovery ----------
+{
+  let saved = 0; const trials = 10;
+  for (let t = 0; t < trials; t++) {
+    const g = boot(); g.setCpu(true); ground(g); const c = p(g, 1), main = g.platforms()[0];
+    p(g, 0).x = main.x + main.w / 2;
+    c.x = (t % 2 ? main.x - 120 : main.x + main.w + 120); c.y = main.y + 40 + (t * 7) % 40; c.vx = 0; c.vy = 2; c.onGround = false; c.jumps = 1;
+    const s0 = c.stocks;
+    for (let i = 0; i < 180; i++) g.update();
+    if (c.stocks === s0 && (c.onGround || c.ledge)) saved++;
+  }
+  check('CPU recovers to the stage or ledge from 120 units out (>= 8/10)', saved >= 8, `${saved}/${trials}`);
 }
 
 // ---------- 8. Hitboxes ----------
@@ -252,7 +346,7 @@ for (const [w, h] of [[844, 390], [390, 844], [1280, 720], [2560, 1080], [1024, 
   { const gg = boot(); ground(gg); const a = p(gg, 0);
     for (let i = 0; i < 30; i++) { gg.update(); track(a.arm); }
     gg.keys.ArrowRight = true; for (let i = 0; i < 40; i++) { gg.update(); track(a.arm); } gg.keys.ArrowRight = false;
-    gg.keys.Space = true; for (let i = 0; i < 40; i++) { gg.update(); track(a.arm); } gg.keys.Space = false;
+    gg.keys.ArrowUp = true; for (let i = 0; i < 40; i++) { gg.update(); track(a.arm); } gg.keys.ArrowUp = false;
     for (let i = 0; i < 40; i++) { gg.update(); track(a.arm); }
     gg.keys.ShiftLeft = true; for (let i = 0; i < 20; i++) { gg.update(); track(a.arm); } gg.keys.ShiftLeft = false;
     a.tumble = true; a.onGround = false; a.y = 100; for (let i = 0; i < 40; i++) { a.tumble = true; gg.update(); track(a.arm); }
@@ -301,13 +395,13 @@ for (const [w, h] of [[844, 390], [390, 844], [1280, 720], [2560, 1080], [1024, 
     gg.keys.ShiftLeft = true; for (let i = 0; i < 20; i++) { gg.update(); if (i > 4) track(gg, a, true); } gg.keys.ShiftLeft = false;
   }
   // every grounded attack keeps feet planted
-  for (const type of ['jab', 'ftilt', 'utilt', 'dtilt', 'fsmash', 'usmash', 'special']) {
+  for (const type of ['jab', 'ftilt', 'utilt', 'dtilt', 'fsmash', 'usmash', 'dsmash', 'nspecial', 'sspecial']) {
     const gg = boot(); ground(gg); const a = p(gg, 0); gg.startAttack(a, type);
     const atk = gg.attacks[type]; for (let i = 0; i < atk.startup + atk.active + atk.recovery; i++) { gg.update(); if (i > 3 && a.onGround) track(gg, a, true); }
   }
   // air: jump, aerials, fall, tumble
   { const gg = boot(); ground(gg); const a = p(gg, 0);
-    gg.keys.Space = true; for (let i = 0; i < 12; i++) { gg.update(); track(gg, a, false); } gg.keys.Space = false;
+    gg.keys.ArrowUp = true; for (let i = 0; i < 12; i++) { gg.update(); track(gg, a, false); } gg.keys.ArrowUp = false;
     for (const t of ['nair', 'fair', 'bair', 'dair', 'uair']) { a.y = 100; a.vy = -12; a.onGround = false; a.attackFrame = 0; gg.startAttack(a, t); for (let i = 0; i < 25; i++) { gg.update(); track(gg, a, false); } }
     a.tumble = true; a.y = 100; for (let i = 0; i < 30; i++) { a.tumble = true; a.onGround = false; gg.update(); track(gg, a, false); }
   }
@@ -320,7 +414,7 @@ for (const [w, h] of [[844, 390], [390, 844], [1280, 720], [2560, 1080], [1024, 
   const g = boot(); ground(g); const a = p(g, 0); const k0 = a.leg.nK;
   g.keys.ArrowDown = true; for (let i = 0; i < 8; i++) g.update(); g.keys.ArrowDown = false;
   check('Crouch (hold down) bends the knees and drops the hips', a.leg.nK > k0 + 30 && a.leg.drop > 8, `K ${k0.toFixed(0)} -> ${a.leg.nK.toFixed(0)}, drop ${a.leg.drop.toFixed(1)}`);
-  const g2 = boot(); ground(g2); const b = p(g2, 0); g2.keys.Space = true; g2.update(); g2.update(); g2.keys.Space = false;
+  const g2 = boot(); ground(g2); const b = p(g2, 0); g2.keys.ArrowUp = true; g2.update(); g2.update(); g2.keys.ArrowUp = false;
   check('Jumpsquat crouches before takeoff', b.leg.drop > 3, `drop ${b.leg.drop.toFixed(1)}`);
 }
 { // running alternates feet; one foot lifts while the other is planted

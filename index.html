@@ -21,9 +21,8 @@ canvas { display: block; width: 100vw; height: 100vh; }
 <div id="ui">
   <div id="joystick"><div id="stick"></div></div>
   <div style="display:grid; grid-template-columns:74px 74px; gap:14px; align-self:flex-end;">
-    <div class="btn" id="jump">J</div>
-    <div class="btn" id="attack">A</div>
     <div class="btn" id="special">B</div>
+    <div class="btn" id="attack">A</div>
     <div class="btn" id="shield">S</div>
   </div>
 </div>
@@ -44,7 +43,7 @@ let matchState = "playing";
 let cssW = 0, cssH = 0, dpr = 1;
 let cpuEnabled = true;
 // Touch button state (written by touch handlers, read once per frame by sampleP1Input)
-const touch = { jump: false, shield: false, attackQueued: false, specialQueued: false };
+const touch = { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
 let prevKeyAttack = false, prevKeySpecial = false, prevJump = false;
 
 function resize() {
@@ -102,8 +101,8 @@ let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); });
 
 let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0 },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0 }
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0 },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0 }
 ];
 
 function resetPositions() {
@@ -126,12 +125,30 @@ const attacks = {
   fair: { startup: 5, active: 4, recovery: 12, dmg: 12, baseKB: 20, angle: 35 },
   bair: { startup: 4, active: 3, recovery: 10, dmg: 11, baseKB: 16, angle: 35 },  // angles are relative to "away from attacker"
   dair: { startup: 6, active: 3, recovery: 12, dmg: 10, baseKB: 14, angle: 270 },
-  special: { startup: 6, active: 4, recovery: 14, dmg: 15, baseKB: 26, angle: 30, selfVel: 11 },
+  dsmash: { startup: 6, active: 4, recovery: 16, dmg: 14, baseKB: 28, angle: 20 },
+  // B specials (Melee-style): neutral, side, up (recovery), down
+  nspecial: { startup: 8, active: 3, recovery: 16, dmg: 10, baseKB: 18, angle: 40 },
+  sspecial: { startup: 6, active: 4, recovery: 14, dmg: 12, baseKB: 20, angle: 30, selfVel: 11 },
+  uspecial: { startup: 4, active: 6, recovery: 14, dmg: 8, baseKB: 14, angle: 80, rise: 17 },
+  dspecial: { startup: 5, active: 8, recovery: 16, dmg: 9, baseKB: 12, angle: 270, groundAngle: 35, stomp: 16 },
   fsmash: { startup: 7, active: 4, recovery: 16, dmg: 16, baseKB: 32, angle: 40 },
   usmash: { startup: 6, active: 4, recovery: 14, dmg: 14, baseKB: 28, angle: 85 },
   uair: { startup: 4, active: 3, recovery: 10, dmg: 10, baseKB: 16, angle: 85 },
   dashatk: { startup: 5, active: 3, recovery: 12, dmg: 9, baseKB: 14, angle: 45 }
 };
+// Light vs heavy: tap the button = light, hold it HEAVY_HOLD frames = heavy.
+// On the ground, heavy A is a different move (smash). Aerials and specials get a heavy version:
+// slower and stronger.
+const HEAVY_HOLD = 8; // frames (~133 ms)
+const DJ_CANCEL = 3;  // frames after an up-jump in the air where A/B cancels it (tap-jump up-air)
+function heavyOf(a) {
+  return Object.assign({}, a, {
+    startup: a.startup + 3, recovery: a.recovery + 4,
+    dmg: Math.round(a.dmg * 1.4), baseKB: a.baseKB * 1.35,
+    selfVel: a.selfVel && a.selfVel * 1.35, rise: a.rise && a.rise * 1.25, stomp: a.stomp && a.stomp * 1.2
+  });
+}
+function atkData(p) { const a = attacks[p.attackType]; return p.heavy ? heavyOf(a) : a; }
 
 function spawnParticles(x, y, n, dir = 0) {
   for (let i = 0; i < n; i++) {
@@ -173,7 +190,11 @@ const ATTACK_ARMS = {
   bair:    { wind: [-100, 0],  strike: [-100, 0], far: [40, 60] },
   dair:    { wind: [160, 20],  strike: [20, 0],   far: [160, 20], farStrike: [20, 0] },
   uair:    { wind: [60, 60],   strike: [135, 10], far: [-20, 40] },
-  special: { wind: [30, 90],   strike: [90, 0],   far: [-45, 20] },
+  dsmash:  { wind: [20, 120],  strike: [40, 0],   far: [-40, 120], farStrike: [-40, 0] },
+  nspecial:{ wind: [-30, 120], strike: [90, 0],   far: [-60, 30] },
+  sspecial:{ wind: [30, 90],   strike: [90, 0],   far: [-45, 20] },
+  uspecial:{ wind: [40, 120],  strike: [135, 0],  far: [-30, 40] },
+  dspecial:{ wind: [130, 30],  strike: [20, 0],   far: [130, 30], farStrike: [-20, 0] },
 };
 const clampE = e => Math.max(0, Math.min(150, e));
 let poseViewer = -1; // debug: press P to cycle poses on P1 (joints drawn as dots)
@@ -190,7 +211,7 @@ function armTarget(p) {
   const pose = (P) => ({ nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] });
   if (p.ledge) return pose(ARM_POSES.ledge);
   if (p.attackFrame > 0 && p.attackType && ATTACK_ARMS[p.attackType]) {
-    const A = ATTACK_ARMS[p.attackType], atk = attacks[p.attackType], f = p.attackFrame;
+    const A = ATTACK_ARMS[p.attackType], atk = atkData(p), f = p.attackFrame;
     if (f <= atk.startup) return { nS: A.wind[0], nE: A.wind[1], fS: A.far[0], fE: A.far[1] };
     if (f <= atk.startup + atk.active) { const fs = A.farStrike || A.far; return { nS: A.strike[0], nE: A.strike[1], fS: fs[0], fE: fs[1], snap: true }; }
     // recovery: fall through to the movement pose and ease back
@@ -268,7 +289,11 @@ const GROUND_STANCE = {
   fsmash:  { near: 20, far: -19, drop: 5 },
   usmash:  { near: 12, far: -12, drop: 0, windDrop: 10 },
   dashatk: { near: 21, far: -17, drop: 6 },
-  special: { near: 19, far: -15, drop: 4 },
+  dsmash:  { near: 18, far: -18, drop: 10 },
+  nspecial:{ near: 16, far: -14, drop: 4 },
+  sspecial:{ near: 19, far: -15, drop: 4 },
+  uspecial:{ near: 10, far: -10, drop: 8 },
+  dspecial:{ near: 15, far: -15, drop: 12 },
 };
 // Air poses (FK): near [H, K], far [H, K]. Attacks may define wind/strike.
 const AIR_LEGS = {
@@ -281,7 +306,10 @@ const AIR_LEGS = {
   bair:    { near: [-10, 20], far: [-40, 10] },
   dair:    { near: [60, 110], far: [50, 100], strikeNear: [5, 0], strikeFar: [-5, 0] },
   uair:    { near: [40, 80],  far: [0, 40] },
-  special: { near: [20, 40],  far: [-20, 30] },
+  nspecial:{ near: [30, 60],  far: [-20, 30] },
+  sspecial:{ near: [20, 40],  far: [-20, 30] },
+  uspecial:{ near: [60, 110], far: [10, 40] },
+  dspecial:{ near: [60, 110], far: [50, 100], strikeNear: [5, 0], strikeFar: [-5, 0] },
 };
 
 // Body tilt (degrees) and head height; shared by the sim (for foot planting) and the renderer.
@@ -292,7 +320,7 @@ function bodyPose(p) {
   if (p.ledge) return { tilt: -12, headY: -45 };
   if (p.tumble) tilt = (t * 0.476 * 180 / Math.PI) % 360 * p.facing;
   else if (attacking) {
-    const T = { jab: 4, ftilt: 8, utilt: -12, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 12, usmash: -18, uair: -15, dashatk: 10, special: 6 };
+    const T = { jab: 4, ftilt: 8, utilt: -12, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 12, usmash: -18, uair: -15, dashatk: 10, dsmash: 10, nspecial: 8, sspecial: 6, uspecial: -10, dspecial: 18 };
     tilt = T[p.attackType] || 6;
   } else if (p.hitstun > 0) tilt = 15;
   else if (!p.onGround) tilt = p.vy < -2 ? -8 : (p.vy > 2 ? 6 : 0);
@@ -329,7 +357,7 @@ function legTarget(p) {
   if (!p.onGround) {
     if (p.tumble) { const ph = t * 0.3; return { nH: Math.sin(ph) * 60, nK: 70 + Math.sin(ph * 1.4) * 30, fH: Math.sin(ph + 2) * 60, fK: 70 + Math.sin(ph * 1.4 + 2) * 30, drop: 0 }; }
     if (p.attackFrame > 0 && AIR_LEGS[p.attackType]) {
-      const L = AIR_LEGS[p.attackType], atk = attacks[p.attackType];
+      const L = AIR_LEGS[p.attackType], atk = atkData(p);
       if (L.strikeNear && p.attackFrame > atk.startup && p.attackFrame <= atk.startup + atk.active + 4)
         return { nH: L.strikeNear[0], nK: L.strikeNear[1], fH: L.strikeFar[0], fK: L.strikeFar[1], drop: 0, snap: true };
       return fk(L);
@@ -342,7 +370,7 @@ function legTarget(p) {
   const atkStance = p.attackFrame > 0 && GROUND_STANCE[p.attackType];
   if (atkStance) {
     st = atkStance; drop = st.drop;
-    if (st.windDrop && p.attackFrame <= attacks[p.attackType].startup) drop = st.windDrop;
+    if (st.windDrop && p.attackFrame <= atkData(p).startup) drop = st.windDrop;
   } else if (p.hitstun > 0) { st = GROUND_STANCE.hitstun; drop = st.drop; }
   else if (p.jumpsquat > 0) { st = GROUND_STANCE.jumpsquat; drop = st.drop; }
   else if (p.landT > 0) { st = GROUND_STANCE.land; drop = st.drop * p.landT / 4; }
@@ -488,7 +516,11 @@ function hitTest(a, b, type) {
   const dist = Math.hypot(dx, dy);
   if (dist > 70) return false;
   if (type === 'ftilt' || type === 'fsmash' || type === 'fair') return Math.sign(dx) === a.facing && Math.abs(dy) < 40;
-  if (type === 'jab' || type === 'dashatk' || type === 'special') return Math.sign(dx) === a.facing && Math.abs(dy) < 40 && dist < 56;
+  if (type === 'jab' || type === 'dashatk' || type === 'sspecial') return Math.sign(dx) === a.facing && Math.abs(dy) < 40 && dist < 56;
+  if (type === 'nspecial') return Math.sign(dx) === a.facing && Math.abs(dy) < 40 && dist < 64;
+  if (type === 'dsmash') return Math.abs(dy) < 30 && dist < 62;          // hits both sides, low
+  if (type === 'uspecial') return dy < 20 && dist < 56;
+  if (type === 'dspecial') return a.onGround ? (Math.abs(dy) < 35 && dist < 60) : (dy > -5 && Math.abs(dx) < 36);
   if (type === 'bair') return Math.sign(dx) === -a.facing && Math.abs(dy) < 40;
   if (type === 'utilt' || type === 'usmash') return dy < 10 && Math.abs(dx) < 45;
   if (type === 'uair') return dy < 10 && Math.abs(dx) < 45;
@@ -537,6 +569,8 @@ function applyHit(attacker, victim, dmg, baseKB, angle) {
   attacker.hitstop = Math.max(attacker.hitstop, Math.min(10, Math.floor(dmg / 3) + 2));
   victim.attackFrame = 0;
   victim.ledge = false;
+  victim.helpless = false;
+  victim.pending = null;
   victim.shieldStun = 0;
   victim.fastFalling = false;
   let hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
@@ -545,72 +579,112 @@ function applyHit(attacker, victim, dmg, baseKB, angle) {
   shake = Math.min(8, 3 + Math.floor(dmg / 4));
 }
 
-function startAttack(p, type) {
-  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge) return; // commit through startup/recovery; no attacking out of shield
+function startAttack(p, type, heavy = false) {
+  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless) return; // commit through startup/recovery; no attacking out of shield
   p.attackType = type;
+  p.heavy = !!heavy;
   p.attackFrame = 1;
   p.hitThisMove = false;
   p.ledge = false;
 }
 
+// Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
+let lastTapDir = 0, lastTapAge = 99, prevKx = 0, kbDash = false;
+
 function sampleP1Input(p) {
   const k = c => !!keys[c];
   const kx = (k('ArrowRight') || k('KeyD') ? 1 : 0) - (k('ArrowLeft') || k('KeyA') ? 1 : 0);
   const ky = (k('ArrowDown') || k('KeyS') ? 1 : 0) - (k('ArrowUp') || k('KeyW') ? 1 : 0);
+  // double-tap detection
+  lastTapAge++;
+  if (kx !== 0 && kx !== prevKx) {
+    kbDash = (kx === lastTapDir && lastTapAge <= 15);
+    lastTapDir = kx; lastTapAge = 0;
+  }
+  if (kx === 0) kbDash = false;
+  prevKx = kx;
   const analog = joyActive && Math.hypot(joyDx, joyDy) > 0.12;
   const stickX = analog ? joyDx : kx;
   const stickY = analog ? joyDy : ky;
-  const jump = k('Space') || touch.jump;
-  const keyAttack = k('KeyJ') || k('KeyZ');
-  const keySpecial = k('KeyK') || k('KeyX');
+  // Tap-jump: up jumps. On the analog stick, a gentle tilt up (0.35-0.6) is "up" for attacks without jumping.
+  const jump = analog ? stickY < -0.6 : ky < 0;
+  const attackHeld = k('KeyJ') || k('KeyZ') || touch.attack;
+  const specialHeld = k('KeyK') || k('KeyX') || touch.special;
   p.input = {
     stickX, stickY, analog,
     move: Math.abs(stickX) > 0.12 ? stickX : 0,
+    dash: analog ? Math.abs(stickX) > 0.6 : kbDash,
     up: stickY < -0.35,
     down: stickY > 0.35,
     jump,
     jumpPressed: jump && !prevJump,
-    attackPressed: (keyAttack && !prevKeyAttack) || touch.attackQueued,
-    specialPressed: (keySpecial && !prevKeySpecial) || touch.specialQueued,
+    attackHeld, specialHeld,
+    attackPressed: (attackHeld && !prevKeyAttack) || touch.attackQueued,
+    specialPressed: (specialHeld && !prevKeySpecial) || touch.specialQueued,
     shield: k('KeyL') || k('ShiftLeft') || k('ShiftRight') || touch.shield
   };
-  prevJump = jump; prevKeyAttack = keyAttack; prevKeySpecial = keySpecial;
+  prevJump = jump; prevKeyAttack = attackHeld; prevKeySpecial = specialHeld;
   touch.attackQueued = false; touch.specialQueued = false;
 }
 
-function chooseAttack(p, inp, special) {
+// Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].
+function chooseAttack(p, inp, kind, heavy) {
   const mx = inp.move;
+  const side = mx !== 0 && !inp.up && !inp.down;
+  if (kind === 'B') {
+    if (inp.up) return ['uspecial', heavy];
+    if (inp.down) return ['dspecial', heavy];
+    if (side) { p.facing = Math.sign(mx); return ['sspecial', heavy]; } // side-B can turn you around
+    return ['nspecial', heavy];
+  }
   if (!p.onGround) {
-    if (special) return 'special';
-    if (mx && Math.sign(mx) !== p.facing) return 'bair';
-    if (inp.down) return 'dair';
-    if (inp.up) return 'uair';
-    return mx ? 'fair' : 'nair';
+    if (mx && Math.sign(mx) !== p.facing && !inp.up && !inp.down) return ['bair', heavy];
+    if (inp.down) return ['dair', heavy];
+    if (inp.up) return ['uair', heavy];
+    return [mx ? 'fair' : 'nair', heavy];
   }
-  if (special) {
-    if (inp.up) return 'usmash';
-    if (mx) return 'fsmash';
-    return 'special';
+  if (heavy) {                         // smashes
+    if (inp.up) return ['usmash', false];
+    if (inp.down) return ['dsmash', false];
+    if (mx) p.facing = Math.sign(mx);
+    return ['fsmash', false];
   }
-  if (Math.abs(p.vx) > 6.5) return 'dashatk';
-  if (inp.up) return 'utilt';
-  if (inp.down) return 'dtilt';
-  if (mx) return 'ftilt';
-  return 'jab';
+  if (Math.abs(p.vx) > 6.5) return ['dashatk', false];
+  if (inp.up) return ['utilt', false];
+  if (inp.down) return ['dtilt', false];
+  if (mx) return ['ftilt', false];
+  return ['jab', false];
 }
 
 function controlPlayer(p, inp) {
-  if (p.hitstun > 0 || p.hitstop > 0 || p.shieldStun > 0 || p.ledge) return;
+  if (p.djCancel) { p.djCancel.t--; if (p.djCancel.t <= 0) p.djCancel = null; }
+  if (p.hitstun > 0 || p.hitstop > 0 || p.shieldStun > 0 || p.ledge) { p.pending = null; return; }
   const attacking = p.attackFrame > 0;
   const mx = inp.move;
 
-  // Shield: grounded only, never while attacking or in jumpsquat
-  p.shielding = !!inp.shield && p.onGround && !attacking && p.jumpsquat === 0;
+  // Helpless (after up-B): drift only until you land or grab the ledge.
+  if (p.helpless) {
+    if (mx > 0 && p.vx < airMax) p.vx = Math.min(airMax, p.vx + airAccel);
+    if (mx < 0 && p.vx > -airMax) p.vx = Math.max(-airMax, p.vx - airAccel);
+    if (inp.down && p.vy > 1.5) p.fastFalling = true;
+    return;
+  }
+
+  // Attack / special press: start deciding light vs heavy. Cancels jumpsquat (up-tilt/up-smash/up-B
+  // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
+  if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding) {
+    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0 };
+    if (p.jumpsquat > 0) p.jumpsquat = 0;
+    if (p.djCancel) { p.jumps++; p.vy = p.djCancel.vy; p.djCancel = null; }
+  }
+
+  // Shield: grounded only, never while attacking, deciding an attack, or in jumpsquat
+  p.shielding = !!inp.shield && p.onGround && !attacking && !p.pending && p.jumpsquat === 0;
 
   // Horizontal movement
   if (p.onGround) {
-    if (!attacking && !p.shielding && p.jumpsquat === 0 && mx) {
-      p.vx = Math.sign(mx) * (inp.analog && Math.abs(mx) > 0.6 ? dashSpeed : walkSpeed);
+    if (!attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && mx) {
+      p.vx = Math.sign(mx) * (inp.dash ? dashSpeed : walkSpeed);
       p.facing = Math.sign(mx); // turning around only happens on the ground
     }
   } else if (mx) {
@@ -619,32 +693,46 @@ function controlPlayer(p, inp) {
     if (mx < 0 && p.vx > -airMax) p.vx = Math.max(-airMax, p.vx - airAccel);
   }
 
-  // Jump (edge-triggered). Shield-jump allowed.
-  if (inp.jumpPressed && p.onGround && p.jumpsquat === 0 && !attacking) {
+  // Jump = up (tap-jump), edge-triggered. Shield-jump allowed. No jumping while deciding an attack.
+  if (inp.jumpPressed && p.onGround && p.jumpsquat === 0 && !attacking && !p.pending) {
     p.jumpsquat = 1;
     p.shielding = false;
   }
   if (p.jumpsquat > 0) {
     p.jumpsquat++;
     if (p.jumpsquat >= 4) {
-      p.vy = inp.jump ? fullJump : shortHop;
+      const full = inp.jump;
+      p.vy = full ? fullJump : shortHop;
+      p.hopT = full ? 1 : 0;
       p.onGround = false;
       p.jumps = 1;
       p.jumpsquat = 0;
       p.fastFalling = false;
     }
-  } else if (inp.jumpPressed && !p.onGround && p.jumps > 0 && !attacking) {
+  } else if (inp.jumpPressed && !p.onGround && p.jumps > 0 && !attacking && !p.pending) {
+    p.djCancel = { t: DJ_CANCEL, vy: p.vy };
     p.vy = doubleJump;
     p.jumps--;
     p.fastFalling = false;
+  }
+  // Late short hop: letting go of up within 4 frames of a full-hop takeoff turns it into a short hop.
+  if (p.hopT > 0) {
+    if (!inp.jump && p.hopT <= 4 && !p.onGround) { p.vy = shortHop + gravity * p.hopT; p.hopT = 0; }
+    else if (++p.hopT > 4) p.hopT = 0;
   }
 
   // Fast-fall: hold down while falling
   if (inp.down && !p.onGround && p.vy > 1.5 && !p.fastFalling) p.fastFalling = true;
 
-  // Attacks
-  if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.shielding && p.jumpsquat === 0) {
-    startAttack(p, chooseAttack(p, inp, inp.specialPressed && !inp.attackPressed));
+  // Resolve light (released before HEAVY_HOLD) vs heavy (held HEAVY_HOLD frames).
+  if (p.pending) {
+    p.pending.t++;
+    const held = p.pending.kind === 'A' ? inp.attackHeld : inp.specialHeld;
+    if (!held || p.pending.t >= HEAVY_HOLD) {
+      const [type, heavy] = chooseAttack(p, inp, p.pending.kind, held);
+      p.pending = null;
+      startAttack(p, type, heavy);
+    }
   }
 }
 
@@ -683,20 +771,31 @@ function update() {
     }
 
     if (p.attackFrame > 0 && p.attackType) {
-      const atk = attacks[p.attackType];
+      const atk = atkData(p);
       const total = atk.startup + atk.active + atk.recovery;
       const frame = p.attackFrame;
-      if (frame > atk.startup && frame <= atk.startup + atk.active && !p.hitThisMove) {
-        players.forEach(op => {
-          if (op !== p && hitTest(p, op, p.attackType)) {
-            applyHit(p, op, atk.dmg, atk.baseKB, atk.angle);
-            p.hitThisMove = true;
-          }
-        });
-        if (p.attackType === 'special') p.vx = p.facing * (atk.selfVel || 11);
+      // Movement effects of specials
+      if (p.attackType === 'uspecial' && frame === atk.startup + 1) {
+        p.vy = -atk.rise; p.vx = (p.input ? p.input.stickX : 0) * 4; p.onGround = false; p.fastFalling = false;
+      }
+      if (p.attackType === 'dspecial' && frame === atk.startup + 1 && !p.onGround) { p.vy = atk.stomp; p.fastFalling = false; }
+      if (frame > atk.startup && frame <= atk.startup + atk.active) {
+        if (p.attackType === 'sspecial') p.vx = p.facing * atk.selfVel;
+        if (!p.hitThisMove) {
+          players.forEach(op => {
+            if (op !== p && op.stocks > 0 && hitTest(p, op, p.attackType)) {
+              const ang = (p.attackType === 'dspecial' && p.onGround) ? atk.groundAngle : atk.angle;
+              applyHit(p, op, atk.dmg, atk.baseKB, ang);
+              p.hitThisMove = true;
+            }
+          });
+        }
       }
       p.attackFrame++;
-      if (p.attackFrame > total) { p.attackFrame = 0; p.attackType = null; }
+      if (p.attackFrame > total) {
+        if (p.attackType === 'uspecial' && !p.onGround) p.helpless = true;
+        p.attackFrame = 0; p.attackType = null; p.heavy = false;
+      }
     }
 
     // Facing is only changed by controlPlayer / the CPU on the ground, never by velocity.
@@ -729,6 +828,7 @@ function update() {
         p.jumps = 2;
         p.tumble = false;
         p.fastFalling = false;
+        p.helpless = false;
       }
     });
 
@@ -736,10 +836,10 @@ function update() {
     const snapRangeX = 28;
     const snapRangeY = 36;
     if (!p.onGround && p.vy > 0 && !p.ledge && Math.abs(p.x - main.x) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY) {
-      p.ledge = true; p.x = main.x - 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.jumps = 1; p.fastFalling = false; p.hitstun = 0;
+      p.ledge = true; p.x = main.x - 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.jumps = 1; p.fastFalling = false; p.hitstun = 0; p.helpless = false; p.attackFrame = 0; p.attackType = null;
     }
     if (!p.onGround && p.vy > 0 && !p.ledge && Math.abs(p.x - (main.x + main.w)) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY) {
-      p.ledge = true; p.x = main.x + main.w + 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.jumps = 1; p.fastFalling = false; p.hitstun = 0;
+      p.ledge = true; p.x = main.x + main.w + 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.jumps = 1; p.fastFalling = false; p.hitstun = 0; p.helpless = false; p.attackFrame = 0; p.attackType = null;
     }
 
     if (p.y > WORLD_H + 200 || p.y < -400 || p.x < -200 || p.x > WORLD_W + 200) {
@@ -754,6 +854,7 @@ function update() {
         p.hitstun = 0;
         p.tumble = false;
         p.fastFalling = false;
+        p.helpless = false; p.attackFrame = 0; p.attackType = null; p.jumps = 2; p.pending = null;
       }
     }
     updateLegs(p);
@@ -763,7 +864,19 @@ function update() {
   const p1 = players[0];
   // CPU writes its own input
   p2.input = {stickX: 0, stickY: 0, move: 0, up: false, down: false, jump: false, jumpPressed: false, attackPressed: false, specialPressed: false, shield: false};
-  if (cpuEnabled && !p2.ledge && p2.stocks > 0 && p1.stocks > 0 && p2.hitstop === 0 && p2.hitstun === 0 && p2.attackFrame === 0 && p2.shieldStun === 0) {
+  const stage = platforms[0];
+  const cpuOffstage = !p2.onGround && !p2.ledge && (p2.x < stage.x + 10 || p2.x > stage.x + stage.w - 10);
+  if (cpuEnabled && cpuOffstage && p2.stocks > 0 && p2.hitstop === 0 && p2.hitstun === 0) {
+    // Recovery: drift toward the stage, double jump when falling, then up-B (heavy if deep).
+    const toStage = p2.x < stage.x + stage.w / 2 ? 1 : -1;
+    p2.input.stickX = toStage; p2.input.move = toStage;
+    if (toStage > 0 && p2.vx < airMax) p2.vx = Math.min(airMax, p2.vx + airAccel);
+    if (toStage < 0 && p2.vx > -airMax) p2.vx = Math.max(-airMax, p2.vx - airAccel);
+    if (!p2.helpless && p2.attackFrame === 0) {
+      if (p2.vy > 0 && p2.jumps > 0 && p2.y > stage.y - 140) { p2.vy = doubleJump; p2.jumps--; p2.fastFalling = false; }
+      else if (p2.vy > 1 && p2.jumps === 0 && p2.y > stage.y - 60) { p2.facing = toStage; startAttack(p2, 'uspecial', p2.y > stage.y + 60); }
+    }
+  } else if (cpuEnabled && !p2.ledge && p2.stocks > 0 && p1.stocks > 0 && p2.hitstop === 0 && p2.hitstun === 0 && p2.attackFrame === 0 && p2.shieldStun === 0 && !p2.helpless) {
     const dist = p1.x - p2.x;
     const ad = Math.abs(dist);
     const dir = Math.sign(dist) || 1;
@@ -833,7 +946,7 @@ function render() {
 }
 
 function restartMatch() {
-  players.forEach(p => { p.stocks = 3; p.attackType = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });
+  players.forEach(p => { p.stocks = 3; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });
   resetPositions();
   particles = [];
   matchState = "playing";
@@ -904,14 +1017,13 @@ function bindButton(id, onDown, onUp) {
     el.addEventListener('touchcancel', () => onUp());
   }
 }
-bindButton('jump', () => { touch.jump = true; }, () => { touch.jump = false; });
-bindButton('attack', () => { touch.attackQueued = true; });
-bindButton('special', () => { touch.specialQueued = true; });
+bindButton('attack', () => { touch.attackQueued = true; touch.attack = true; }, () => { touch.attack = false; });
+bindButton('special', () => { touch.specialQueued = true; touch.special = true; }, () => { touch.special = false; });
 bindButton('shield', () => { touch.shield = true; }, () => { touch.shield = false; });
 
 canvas.addEventListener('touchstart', e => { if (matchState === "gameOver") { e.preventDefault(); restartMatch(); } }, { passive: false });
 
-const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight']);
+const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight']);
 document.addEventListener('keydown', e => {
   if (matchState === "gameOver" && (e.code === 'KeyR' || e.code === 'Enter')) { restartMatch(); return; }
   if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
@@ -921,7 +1033,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => { keys[e.code] = false; });
 window.addEventListener('blur', () => {
   for (let k in keys) keys[k] = false;
-  touch.jump = false; touch.shield = false;
+  touch.shield = false; touch.attack = false; touch.special = false;
 });
 </script>
 </body>

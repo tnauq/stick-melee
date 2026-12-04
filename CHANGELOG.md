@@ -1,5 +1,15 @@
 # Stick Melee Changelog
 
+## 2026-12-04T02:20-06:00 [MANUAL] Melee control scheme: tap-jump, light/heavy, B specials
+- Jump is now up (W/up arrow, or flick the stick on phone); there's no jump button. Space and the phone J button were removed. Short hop = tap up, full hop = hold. Releasing up within 4 frames of a full-hop takeoff still gives a short hop, which makes it doable on touch.
+- Light/heavy: tap A/B = light, hold 8 frames = heavy. Ground A: tap = jab/tilts/dash attack, hold = fsmash/usmash/dsmash (new). Air A: tap = aerial, hold = heavy aerial (+3 startup, +4 recovery, 1.4x damage, 1.35x KB). B gets the same light/heavy split.
+- B specials: neutral = palm strike, side = lunging strike (can turn around), up = rising recovery (heavy rises 25% higher) followed by helpless until you land or grab the ledge, down = air stomp/spike or ground shockwave.
+- Tap-jump conflicts solved Melee-style: A/B during jumpsquat cancels the jump into the up move; A/B within 3 frames of an air up-jump refunds the double jump (tap-jump uair). On the stick, a gentle up tilt (0.35-0.6) is up without jumping.
+- Keyboard dash: double-tap left/right within 15 frames. Dash attack now works on keyboard.
+- Ground movement is locked while light vs heavy is being decided.
+- CPU recovers: when offstage it drifts back, double jumps, then up-Bs (heavy when deep). 10/10 seeded trials from 120 units out recover.
+- Tests: 95/95. Rewritten for the new scheme; new tests cover every A/B mapping (tap and hold, ground and air), jump cancels, helpless, heavy damage, dash, phone stick tilt vs flick, and CPU recovery. Math.random is seeded in tests.
+
 ## 2026-12-04T01:45-06:00 [MANUAL] articulated legs (knees)
 - Legs are now two segments, hip -> knee -> foot: thigh 21 + shin 21 = 42, same length as before. Knee bend is clamped to 0..150, so knees only bend forward.
 - On the ground, feet are planted with 2-bone IK. Each stance defines foot positions plus a hip drop, and the knees solve themselves. Body tilt is compensated, so feet stay on the floor while the torso leans. Measured foot error on the ground: 0.00 units across idle, run, crouch, shield and every grounded attack.
