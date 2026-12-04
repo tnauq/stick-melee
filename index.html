@@ -49,12 +49,14 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <div class="row"><span class="lbl">Blood</span><button id="m-blood"></button></div>
   <div class="row"><span class="lbl">Sound</span><button id="m-sound"></button></div>
   <button id="m-start" class="big">FIGHT!</button>
+  <button id="m-training">Training</button>
   <div class="hint">Keys: move A/D, jump W, attack J, special K, shield L/Shift, grab Z, pause Esc. Tap = light, hold = heavy (charges on the ground).<br>Phone: stick (flick up to jump), A, B, S (shield; S + A = grab).</div>
 </div>
 <div id="pause" class="overlay hidden">
   <h2>PAUSED</h2>
   <button id="p-resume">Resume</button>
   <button id="p-restart">Restart</button>
+  <button id="p-cpumode">CPU: cpu</button>
   <button id="p-menu">Quit to menu</button>
 </div>
 <div id="over" class="overlay hidden">
@@ -87,6 +89,9 @@ let matchState = "playing";
 
 let cssW = 0, cssH = 0, dpr = 1;
 let cpuEnabled = true;
+let gameMode = 'versus';
+const training = { cpuMode: 'cpu', combo: 0, lastMove: null, lc: { ok: 0, total: 0 }, lastHitFrame: 0 };
+let frame = 0;
 // Touch button state (written by touch handlers, read once per frame by sampleP1Input)
 const touch = { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
 let prevKeyAttack = false, prevKeySpecial = false, prevJump = false;
@@ -759,6 +764,15 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100) {
   }
   victim.hp += dmg;
   let kb = meleeKB(victim.hp, dmg, bkb, kbg, victim.s ? victim.s.weight : WEIGHT);
+  // Training mode: combo counter and lastMove
+  if (gameMode === 'training' && attacker.id === 0) {
+    const recent = frame - training.lastHitFrame < 40;
+    if ((victim.hitstunBefore || 0) > 0 || (recent && training.combo > 0)) training.combo++;
+    else training.combo = 1;
+    training.lastHitFrame = frame;
+    const atk = atkData(attacker);
+    training.lastMove = { type: attacker.attackType, startup: atk.startup, active: atk.active, recovery: atk.recovery, dmg: dmg, kb: kb, hitstun: Math.floor(kb * 0.4) };
+  }
   // Jab reset: a weak hit on a knocked-down player forces a vulnerable getup instead of a launch.
   if (victim.action && victim.action.type === 'knockdown' && kb < 70) {
     victim.lastKB = kb;
@@ -1305,7 +1319,8 @@ function onLand(p, was) {
   if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {
     let lag = AIR_LANDING_LAG[p.attackType] + (p.heavy ? 6 : 0);
     const stomp = p.attackType === 'dspecial';
-    if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; SFX.lcancel(); }
+    if (gameMode === 'training' && p.id === 0) training.lc.total++;
+    if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; if (gameMode === 'training' && p.id === 0) training.lc.ok++; SFX.lcancel(); }
     startAction(p, 'landing', { dur: lag });
     if (stomp) effects.push({ kind: 'shock', x: p.x, y: p.y + 40, t: 0, dur: 16, color: SPECIAL_COLOR, r: 70 });
     return;
@@ -1471,6 +1486,7 @@ function koEffects(p) {
 }
 
 function update() {
+  frame++;
   if (matchState !== "playing") return;
   if (countdown > 0) { countdown--; if (countdown % 60 === 0) SFX.count(countdown === 0); return; }
   if (slowmo > 0) slowmo--;
@@ -1484,7 +1500,7 @@ function update() {
   players.forEach(p => {
     if (p.hitstop > 0) { p.hitstop--; return; }
     updateArms(p);
-    if (p.hitstun > 0) p.hitstun--;
+    if (p.hitstun > 0) { p.hitstunBefore = p.hitstun; p.hitstun--; } else p.hitstunBefore = 0;
     if (p.shieldStun > 0) p.shieldStun--;
     if (p.intangible > 0) p.intangible--;
     if (p.techT > 0) p.techT--;
@@ -1610,10 +1626,12 @@ function update() {
 
     if (p.y > WORLD_H + 200 || p.y < BLAST_TOP || p.x < -200 || p.x > WORLD_W + 200) {
       koEffects(p);
-      p.stocks--;
+      if (gameMode !== 'training') {
+        p.stocks--;
+        if (p.stocks <= 0) { matchState = "gameOver"; showOver(); }
+      }
       p.hp = 0;
-      if (p.stocks <= 0) { matchState = "gameOver"; showOver(); }
-      if (p.stocks > 0) {
+      if (p.stocks > 0 || gameMode === 'training') {
         p.x = main.x + main.w / 2 + (p.id === 0 ? -70 : 70);
         p.y = main.y - 80;
         p.vy = -4;
@@ -1634,6 +1652,26 @@ function update() {
   // CPU writes its own input
   p2.input = {stickX: 0, stickY: 0, move: 0, up: false, down: false, jump: false, jumpPressed: false, attackPressed: false, specialPressed: false, shield: false};
   const stage = platforms[0];
+  if (gameMode === 'training') {
+    const mode = training.cpuMode;
+    if (mode === 'stand') {
+      // all-false input, no logic
+    } else if (mode === 'shield') {
+      p2.input.shield = true;
+      p2.shielding = true;
+    } else if (mode === 'jump') {
+      if (p2.onGround) p2.input.jumpPressed = true;
+    } else if (mode === 'attack') {
+      if (p2.attackFrame === 0 && p2.onGround && (p2.animT % 40) === 0) startAttack(p2, 'jab', false);
+    }
+    // 'cpu' falls through to normal logic below
+    if (mode !== 'cpu') {
+      // skip normal CPU for non-cpu modes
+    } else {
+      // normal CPU continues
+    }
+  }
+  if (gameMode !== 'training' || training.cpuMode === 'cpu') {
   if (cpuEnabled && cpuLv().di && p2.hitstun > 0) { p2.input.stickX = p2.x < stage.x + stage.w / 2 ? 1 : -1; p2.input.stickY = -0.7; }
   if (p2.onGround) p2.giveUp = false;
   const cpuOffstage = !p2.onGround && !p2.ledge && (p2.x < stage.x + 10 || p2.x > stage.x + stage.w - 10);
@@ -1684,6 +1722,7 @@ function update() {
     if (ad < 100 && Math.random() < 0.012 * cpuLv().shield && !p2.action) p2.shielding = true;
     else if (Math.random() < 0.3) p2.shielding = false;
   }
+  }  // end training/cpu mode guard
 
   particles = particles.filter(pt => {
     pt.x += pt.vx;
@@ -1806,6 +1845,14 @@ function render() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55})`; ctx.fillRect(0, 0, cssW, cssH); }
   if (matchState !== 'menu') players.forEach((p, i) => drawHudPanel(p, cssW * (i === 0 ? 0.3 : 0.7), 12));
+  if (gameMode === 'training' && matchState === 'playing') {
+    ctx.save(); ctx.textAlign = 'left'; ctx.font = '12px monospace'; ctx.fillStyle = '#fff';
+    const lm = training.lastMove;
+    const txt = lm ? `${lm.type} s${lm.startup}/a${lm.active}/r${lm.recovery} dmg${lm.dmg} kb${Math.round(lm.kb)} hs${lm.hitstun}` : 'no hits yet';
+    ctx.fillText(`Combo: ${training.combo}  L-cancel: ${training.lc.ok}/${training.lc.total}`, 12, 90);
+    ctx.fillText(txt, 12, 106);
+    ctx.restore();
+  }
   if (countdown > 0 && matchState === 'playing') {
     const n = Math.ceil(countdown / 60);
     ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 96px monospace'; ctx.fillStyle = '#fff';
@@ -1901,6 +1948,7 @@ function refreshMenu() {
 function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
 // Start a match with the current settings. opts.countdown: frames of 3-2-1 (tests pass 0).
 function startMatch(opts = {}) {
+  gameMode = opts.mode || 'versus';
   Object.assign(settings, opts.settings || {});
   setFighter(players[0], settings.p1); setFighter(players[1], settings.p2);
   restartMatch();
@@ -1934,8 +1982,16 @@ bindTap('m-lvl', () => { settings.level = (settings.level + 1) % CPU_LEVELS.leng
 bindTap('m-blood', () => { settings.blood = !settings.blood; });
 bindTap('m-sound', () => { settings.sound = !settings.sound; });
 bindTap('m-start', () => startMatch());
+bindTap('m-training', () => startMatch({ mode: 'training' }));
 bindTap('p-resume', () => togglePause());
 bindTap('p-restart', () => startMatch());
+bindTap('p-cpumode', () => {
+  if (gameMode === 'training') {
+    const modes = ['stand', 'shield', 'jump', 'attack', 'cpu'];
+    training.cpuMode = modes[(modes.indexOf(training.cpuMode) + 1) % modes.length];
+    $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
+  }
+});
 bindTap('p-menu', () => openMenu());
 bindTap('o-rematch', () => startMatch());
 bindTap('o-menu', () => openMenu());
@@ -2002,6 +2058,11 @@ document.addEventListener('keydown', e => {
   if (matchState === 'menu' && e.code === 'Enter') { startMatch(); return; }
   if (matchState === "gameOver" && (e.code === 'KeyR' || e.code === 'Enter')) { startMatch(); return; }
   if (e.code === 'Escape') { togglePause(); return; }
+  if (e.code === 'KeyR' && gameMode === 'training' && matchState === 'playing') {
+    players.forEach(p => { p.hp = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hitstun = 0; p.tumble = false; });
+    resetPositions();
+    return;
+  }
   if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
   keys[e.code] = true;
   if (GAME_KEYS.has(e.code)) e.preventDefault();

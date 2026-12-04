@@ -1,5 +1,21 @@
 # Stick Melee Changelog
 
+## 2026-12-04T13:38-06:00 [IMPLEMENT] Training mode
+- Added gameMode ('versus'/'training'), training object (cpuMode, combo, lastMove, lc, lastHitFrame). startMatch sets gameMode from opts.mode. Title-screen Training button calls startMatch({mode:'training'}).
+- CPU modes in training: stand (no input/logic), shield (holds shield), jump (jump when grounded), attack (jab every 40 frames), cpu (normal). Selected via pause menu button.
+- Training KOs do not decrement stocks or end the match. Combo increments on hits while recent hitstun or within 40 frames of previous hit; lastMove records frame data. L-cancel attempts/successes tracked. KeyR resets both players to 0% and spawn positions.
+- Frame-data panel drawn top-left in training.
+- tools/check.sh: OK (2077 lines, 226 passed).
+- TODO-PASS  Training: startMatch({mode:"training"}) sets gameMode  (gameMode=training)
+- TODO-PASS  Training: Stand CPU never moves, attacks, shields or jumps (300 frames)  (dx=0.0 acted=false)
+- TODO-PASS  Training: Shield CPU holds shield
+- TODO-PASS  Training: falling past the blast zones never costs a stock  (stocks 3,3 -> 3,3 state=playing)
+- TODO-PASS  Training: 2nd hit landing during hitstun makes combo 2  (hitstun after hit1=32 combo=2)
+- TODO-PASS  Training: a hit after hitstun ended resets combo to 1  (combo=1)
+- TODO-PASS  Training: lastMove records the utilt frame data  ({"type":"utilt","startup":4,"active":3,"recovery":9,"dmg":9,"kb":123.489,"hitstun":49})
+- TODO-PASS  Training: R resets both players to 0% and their spawn x  (hp 0,0 x 656,944 vs 656,944)
+- TODO-PASS  Training: a normal startMatch() sets gameMode back to "versus"  (gameMode=versus)
+
 ## 2026-12-04T13:34-06:00 [IMPLEMENT] C-stick out of shield: roll / spot dodge
 - In controlPlayer C-stick branch, after ax/ay: if shielding and onGround, side (ax >= ay) starts roll with dir = sign(cs.x); down (cs.y > 0) starts spotdodge; then return. Up does nothing. Existing smash logic follows only if not shielding.
 - tools/check.sh: OK (2016 lines, 226 passed).
