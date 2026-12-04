@@ -1,5 +1,9 @@
 # Stick Melee Changelog
 
+## 2026-12-04 (Solid stage + match flow) [1d76f0b]
+- Main stage is now solid from below (no jumping up through it). matchState gameOver freezes the sim when a player reaches 0 stocks.
+
+
 ## 2026-12-04 (Fixed 60Hz timestep + world units) [7c0efd1]
 - Accumulator loop steps sim at exactly 60 Hz independent of render rate. Stage and blast zones now use fixed world units (1600×900). Vertical kills possible.
 
