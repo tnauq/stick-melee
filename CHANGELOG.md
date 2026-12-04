@@ -1,5 +1,19 @@
 # Stick Melee Changelog
 
+## 2026-12-04T10:24-06:00 [IMPLEMENT] Hitbox rewrite part B: joint hitboxes drive hitTest
+
+- Added HITBOXES table for all 17 attacks (hand/foot/body joints), copied to attacks[t].hitboxes. activeHitboxes returns world circles on active frames. hitTest now uses circleHitsCapsule against hurtCapsule (kept fsmash low-profile check). Overlay draws red hitboxes.
+- tools/check.sh: OK (2130 lines, 257 passed).
+- TODO-PASS  Part B: footWorld, activeHitboxes, hurtCapsule exist
+- TODO-PASS  Part B: every attack has a hitboxes list  (17 attacks)
+- TODO-PASS  Hitboxes: every attack hits a victim whose capsule runs through its hitbox  (all 17)
+- TODO-PASS  Hitboxes: no hitbox is active during startup frames  (none)
+- TODO-PASS  Part B: hitTest uses attacks[t].hitboxes (jab with no hitboxes misses point-blank)  (hp=0)
+- TODO-PASS  Part B: ftilt hitbox follows the fist (within 30 of handWorld on every active frame)  (3 active frames, max dist 22.0)
+- TODO-PASS  Part B: hitboxes mirror with facing (ftilt facing left is 20+ left of the body)  (left=true)
+- TODO-PASS  Part B: render with debugHitboxes on during dsmash active frames does not throw  (true)
+
+
 ## 2026-12-04T10:22-06:00 [IMPLEMENT] CPU engages idle players (close to attack range)
 
 - Changed CPU approach threshold from ad > 130 to ad > 70 so it walks into attack range (ad < 80) against idle/defensive players.
