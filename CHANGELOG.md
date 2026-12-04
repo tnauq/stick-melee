@@ -1,5 +1,9 @@
 # Stick Melee Changelog
 
+## 2026-12-04 (Fixed 60Hz timestep + world units) [7c0efd1]
+- Accumulator loop steps sim at exactly 60 Hz independent of render rate. Stage and blast zones now use fixed world units (1600×900). Vertical kills possible.
+
+
 ## 2026-12-04 (Joystick fixes) [8be88db]
 - Joystick now tracks the specific touch by identifier (changedTouches). Releasing a button no longer zeroes the stick. Knob position sin/cos corrected so right moves right. touchcancel handled.
 
