@@ -1,3 +1,12 @@
+## 2026-12-04T17:49-06:00 [REVIEW] reviewed 77256fd
+- Health OK: check.sh OK (2239 lines); random play 2 stages x 3 levels x 9 matchups x 8000 frames + render: 0 throws, 0 NaN, 0 stuck, median KO 81%; browser-check OK except the new no-pad highlight check.
+- Tests 348/348 (items 1-3 promoted to check()); new TODO 0/9 at 77256fd (9/9 with the patches applied).
+- DEV_RULES violations: none (fab7e3a, 541174e, 77256fd: one item each, local git, no shrink, messages match diffs; index.html = ca00040 + the 3 reviewer patches). The 541174e CHANGELOG entry misquotes the Zip arm values.
+- VERIFIED: 1) hidden pause buttons display:none, 2) Brick fsmash / Zip neutral-B / Zip usmash looks (reach 82/78/44), 3) pad layout presets + title fits 375 px.
+- Finding: Chromium shows the pad highlight (m-p1) with no pad connected (Backlog 1 confirmed).
+- tests: boot() takes opts.window (fake AudioContext); sections 48-49. browser-check: no `.sel` with no pad, title buttons inside the width.
+- Assigned (patches in tools/patches/, old patches removed): 1) highlight only while a pad is connected, 2) per-stage synthesized music with its own volume (m-music on the Sound row).
+
 ## 2026-12-04T17:27:00-06:00 [IMPLEMENT] Gamepad layout presets + title fits 375 px
 
 - Added PAD_LAYOUTS (gc / modern), padLayout() helper, settings.padLayout default 'gc', m-pad button that cycles layouts (label shows name, sits between m-sound and m-start in MENU_ITEMS).

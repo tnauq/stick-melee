@@ -13,6 +13,12 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
     const tb = await pg.evaluate(() => ['m-start', 'm-training'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().bottom)));
     out.push(`${w}x${h} title bottoms m-start ${tb[0]} m-training ${tb[1]}`);
     if (tb.some(v => v > h)) fails.push(`${w}x${h}: title button below the fold (${tb.join('/')} > ${h})`);
+    // Title with no gamepad connected: no button carries the pad highlight ('sel'); every title button fits the width.
+    const tsel = await pg.evaluate(() => [...document.querySelectorAll('.sel')].map(e => e.id));
+    out.push(`${w}x${h} title .sel with no pad: [${tsel.join(',')}]`);
+    if (tsel.length) fails.push(`${w}x${h}: pad highlight shown with no pad connected: ${tsel.join(',')}`);
+    const wide = await pg.evaluate(W => [...document.querySelectorAll('#menu button')].filter(e => e.getBoundingClientRect().right > W || e.getBoundingClientRect().left < 0).map(e => e.id), w);
+    if (wide.length) fails.push(`${w}x${h}: title buttons off screen horizontally: ${wide.join(',')}`);
     // Versus pause: no element with class 'hidden' may be visible.
     await pg.evaluate(() => { startMatch({ countdown: 0 }); togglePause(); });
     const vis = await pg.evaluate(() => [...document.querySelectorAll('.hidden')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id));

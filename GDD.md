@@ -30,8 +30,8 @@ Last updated: 2026-12-04, build `ca00040` (2225 lines; unique-move looks, gamepa
 | Grab (Z) | Z | S + A | Button 5 |
 | Smash / aerial (C-stick) | - | - | Right stick past 0.7: one attack per flick; re-arms only after the stick returns inside 0.7 |
 | Pause / start | Esc / Enter | II button | Button 9 (Start): pauses/resumes, starts a match from the title or game-over screen |
-| Menus | Mouse / tap | Tap | Stick or D-pad (12/13) up-down = highlight, A (0) = press, B (1) = resume from pause, in every pad layout (`c93fdb8`) |
-| Pad layout | - | - | Title "Pad" (`settings.padLayout`): GameCube = A 0 / B 2 / jump 1, 3 / grab 5; A/B swap = A 0 / B 1 / jump 2, 3 / grab 5 (assigned, REVIEW item 3 at ca00040) |
+| Menus | Mouse / tap | Tap | Stick or D-pad (12/13) up-down = highlight, A (0) = press, B (1) = resume from pause, in every pad layout (`c93fdb8`). The highlight shows only while a pad is connected (assigned, REVIEW item 1 at 77256fd) |
+| Pad layout | - | - | Title "Pad" (`settings.padLayout`): GameCube = A 0 / B 2 / jump 1, 3 / grab 5; A/B swap = A 0 / B 1 / jump 2, 3 / grab 5 (`77256fd`) |
 | Training reset | R (training only) | Pause menu "Reset positions" (training only) | Pause menu "Reset positions" |
 | Hurtbox overlay | H (toggles `debugHitboxes`) | - | - |
 | P2 buttons (2-player versus) | A = Numpad1 / Comma, B = Numpad2 / Period, shield = Numpad3 / Slash / ShiftRight, grab = Numpad0 / Semicolon | - | Second connected pad (first pad = P1) |
@@ -62,8 +62,10 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - Stages (`0bb904e`): `battlefield` (main 720 + 3 soft platforms) and `fd` (one main platform 900 wide, no platforms), title button `m-stage`, `settings.stage`, `currentStage` read by `getPlatforms()`. Same blast zones and fixed camera on both.
 - Ledge rules (`526436b`, `3edb8fd`): auto-drop after 300 frames hanging (no regrab for 30), getup/roll/attack take 20 more frames at 100%+ (same intangibility frames); the ledge-attack kick and trail are drawn on the hit frames at any %.
 - Unique moves (`cfbf5e4`): `FIGHTERS[key].moves` overrides `attacks[type]` fields in `atkData`. Brick: slow heavy side-B shoulder charge (17 dmg, frame 11), heavy ground pound down-B (15), slow 21-damage fsmash (frame 11). Zip: fast weak neutral-B (frame 6), up-B rising 1.7x Stick's, fast usmash (frame 5). Stick uses the base table.
-- Unique-move look (`e8bccb3`): move overrides may carry `lean` (body tilt), `arms` (ATTACK_ARMS-style pose), `spin` (body turns) and `shockR`. Brick side-B leans 30 with fists tucked, Brick down-B shockwave r 115 (Stick 70), Zip up-B spins twice. Hand hitboxes follow the drawn arm, so a look change moves the hitbox: Brick side-B reach 56 (Stick 68), Zip up-B 74 (Stick 46), accepted and locked. Assigned (REVIEW item 2 at ca00040): Brick fsmash two-handed hammer, Zip neutral-B two-palm push, Zip usmash arms up + arched back, reach unchanged.
-- Gamepad menus (`c93fdb8`): stick / D-pad up-down moves a highlight (`sel`) over title, pause and game-over buttons, A presses, B resumes from pause; the A/B press that closes a menu is ignored in game until released. Buttons with class `hidden` must be `display:none` in CSS too (assigned, REVIEW item 1 at ca00040: training buttons showed in a versus pause).
+- Unique-move look (`e8bccb3`): move overrides may carry `lean` (body tilt), `arms` (ATTACK_ARMS-style pose), `spin` (body turns) and `shockR`. Brick side-B leans 30 with fists tucked, Brick down-B shockwave r 115 (Stick 70), Zip up-B spins twice. Hand hitboxes follow the drawn arm, so a look change moves the hitbox: Brick side-B reach 56 (Stick 68), Zip up-B 74 (Stick 46), accepted and locked. Brick fsmash two-handed hammer, Zip neutral-B two-palm push (lean 14), Zip usmash arms up + arched back (lean -35), reach unchanged 82/78/44 (`541174e`).
+- Gamepad menus (`c93fdb8`): stick / D-pad up-down moves a highlight (`sel`) over title, pause and game-over buttons, A presses, B resumes from pause; the A/B press that closes a menu is ignored in game until released. Buttons with class `hidden` are `display:none` in CSS too (`.overlay button.hidden`, `fab7e3a`). Assigned (REVIEW item 1 at 77256fd): no highlight while no pad is connected.
+- Pad layouts (`77256fd`): `PAD_LAYOUTS` gc / modern, `settings.padLayout`, title button `m-pad`; menus keep A 0 / B 1.
+- Music (assigned, REVIEW item 2 at 77256fd): `MUSIC` loop per stage (`SONGS.battlefield` 132 bpm, `SONGS.fd` 104 bpm) on its own AudioContext + gain; `settings.music` 0 Off / 1 Low (default) / 2 High, title button `m-music` on the Sound row; `MUSIC.tick()` from `update()`, so it plays only while a match is playing.
 - A hit clears the victim's `attackType` / `heavy` / `chargeMult` (`ca00040`).
 - Presentation: articulated arms + knees, per-state poses, white trails (A) vs pink energy (B), charge orb + twinkle, Smash HUD, KO blast + flash + slow motion, synthesized SFX, blood that splats onto platforms (cleared on reset, toggleable), title / pause / game-over menus.
 
@@ -90,7 +92,8 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 | Gamepad fuzz: 3000 random pad frames vs CPU with rendering | no crash, no NaN |
 | 2P fuzz: 3000 random frames on both keyboards + render | no crash, no NaN |
 | CPU vs an idle player, 1800 frames | 10+ attacks and damage dealt at every level |
-| Phone layout (`node tools/browser-check.js`, Chromium) | FIGHT! and Training on screen at 844x390 and 667x375; no `.hidden` element visible in a versus pause; 0 page errors |
+| Phone layout (`node tools/browser-check.js`, Chromium) | FIGHT! and Training on screen at 844x390 and 667x375; every title button inside the width; no `.hidden` element visible in a versus pause; no `.sel` highlight with no pad; 0 page errors |
+| Music | 10 s battlefield at Low: 60+ notes, 5+ pitches, scheduled <= 0.25 s ahead; 0 notes while paused / on the title / at Off; High gain > Low |
 
 ## Process rules (both agents)
 **The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**

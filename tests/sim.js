@@ -39,6 +39,7 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
   const doc = { getElementById: el, addEventListener: listen(docL) };
   const win = { innerWidth: viewW, innerHeight: viewH, devicePixelRatio: 2, addEventListener: listen(winL) };
   if (opts.touch) win.ontouchstart = null;
+  Object.assign(win, opts.window || {});   // e.g. { AudioContext: FakeAudioContext }
   const nav = opts.navigator || { maxTouchPoints: 0 };
   const src = m[1] + `
 ;return { players, keys, touch, update, render, startAttack, attacks, getCamera, restartMatch,
@@ -1732,7 +1733,7 @@ function pinnedReach(fighter, type) {
   check('Reach lock: Brick side-B 50-62 (tucked fists, was 68 before e8bccb3), Zip up-B 66-80 (spinning hand, was 46), Stick side-B 68', bss >= 50 && bss <= 62 && zus >= 66 && zus <= 80 && sss === 68, `brick sspecial ${bss}, zip uspecial ${zus}, stick sspecial ${sss}`);
 }
 
-// ---------- 45. Hidden menu buttons are really hidden in a browser (REVIEW item 1 at ca00040, TODO until verified) ----------
+// ---------- 45. Hidden menu buttons are really hidden in a browser (VERIFIED at 77256fd, fab7e3a) ----------
 // The harness models classList only, so it can't see CSS. Measured in Chromium at ca00040: a versus pause menu shows 'CPU: cpu' and
 // 'Reset positions' because the only display:none rule is '.overlay.hidden, #pausebtn.hidden, #ui.hidden'. The pad highlight skips them.
 {
@@ -1749,10 +1750,10 @@ function pinnedReach(fighter, type) {
     if (inOverlay) ['.overlay .hidden', '.overlay ' + tn + '.hidden', '#pause ' + tn + '.hidden', '#pause .hidden'].forEach(s => ok.add(s));
     return !hideSels.some(s => ok.has(s.replace(/\s+/g, ' ')));
   });
-  todo('Item 1: every element hidden via show(id, false) has a display:none CSS rule (p-cpumode / p-reset in a versus pause)', ids.length >= 7 && miss.length === 0, `checked ${ids.join(',')}; not hidden by CSS: [${miss.join(',')}]`);
+  check('Item 1: every element hidden via show(id, false) has a display:none CSS rule (p-cpumode / p-reset in a versus pause)', ids.length >= 7 && miss.length === 0, `checked ${ids.join(',')}; not hidden by CSS: [${miss.join(',')}]`);
 }
 
-// ---------- 46. Distinct looks for Brick fsmash, Zip neutral-B, Zip usmash (REVIEW item 2 at ca00040, TODO until verified) ----------
+// ---------- 46. Distinct looks for Brick fsmash, Zip neutral-B, Zip usmash (VERIFIED at 77256fd, 541174e) ----------
 // Pillar 3. Measured at ca00040: these three use Stick's ATTACK_ARMS pose and T-table tilt (fsmash far arm 30, nspecial far arm -60, usmash tilt -18).
 function armTrace(fighter, type) {
   const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false } }); g.setCpu(false); steps(g, 30);
@@ -1769,19 +1770,19 @@ function armTrace(fighter, type) {
   const min = (L, f) => L.length ? Math.min(...L.map(f)) : NaN, max = (L, f) => L.length ? Math.max(...L.map(f)) : NaN;
   const bf = armTrace('brick', 'fsmash'), sf = armTrace('stick', 'fsmash');
   const bWindFar = min(bf.wind, o => o.arm.fS), sWindFar = max(sf.wind, o => o.arm.fS), bGap = max(bf.act, o => Math.abs(o.arm.fS - o.arm.nS)), sGap = min(sf.act, o => Math.abs(o.arm.fS - o.arm.nS));
-  todo('Item 2: Brick fsmash is a two-handed hammer: far arm raised 150+ on every wind-up frame (Stick 30), both arms within 20 deg on active frames (Stick 100+ apart)',
+  check('Item 2: Brick fsmash is a two-handed hammer: far arm raised 150+ on every wind-up frame (Stick 30), both arms within 20 deg on active frames (Stick 100+ apart)',
     bf.wind.length >= 5 && bf.act.length >= 2 && bWindFar >= 150 && bGap <= 20 && sWindFar <= 60 && sGap >= 80, `brick far ${bWindFar}, gap ${bGap}; stick far ${sWindFar}, gap ${sGap}`);
   const zn = armTrace('zip', 'nspecial'), sn = armTrace('stick', 'nspecial');
   const zFar = min(zn.act, o => o.arm.fS), sFar = max(sn.act, o => o.arm.fS), zT = min(zn.act, o => o.tilt), sT = max(sn.act, o => o.tilt);
-  todo('Item 2: Zip neutral-B is a two-palm push: far arm 60+ forward on active frames (Stick -60), lean 12+ (Stick 8)', zn.act.length >= 2 && zFar >= 60 && sFar <= 0 && zT >= 12 && sT <= 10, `zip far ${zFar} tilt ${zT}; stick far ${sFar} tilt ${sT}`);
+  check('Item 2: Zip neutral-B is a two-palm push: far arm 60+ forward on active frames (Stick -60), lean 12+ (Stick 8)', zn.act.length >= 2 && zFar >= 60 && sFar <= 0 && zT >= 12 && sT <= 10, `zip far ${zFar} tilt ${zT}; stick far ${sFar} tilt ${sT}`);
   const zu = armTrace('zip', 'usmash'), su = armTrace('stick', 'usmash');
   const zuA = min(zu.act, o => Math.min(o.arm.nS, o.arm.fS)), suA = max(su.act, o => Math.min(o.arm.nS, o.arm.fS)), zuT = max(zu.act, o => o.tilt), suT = min(su.act, o => o.tilt);
-  todo('Item 2: Zip usmash: both arms 150+ (straight up) and body arched back 30+ on active frames (Stick arms 125, tilt -18)', zu.act.length >= 2 && zuA >= 150 && zuT <= -30 && suA <= 140 && suT >= -20, `zip arms ${zuA} tilt ${zuT}; stick arms ${suA} tilt ${suT}`);
+  check('Item 2: Zip usmash: both arms 150+ (straight up) and body arched back 30+ on active frames (Stick arms 125, tilt -18)', zu.act.length >= 2 && zuA >= 150 && zuT <= -30 && suA <= 140 && suT >= -20, `zip arms ${zuA} tilt ${zuT}; stick arms ${suA} tilt ${suT}`);
   const r = { bf: pinnedReach('brick', 'fsmash'), zn: pinnedReach('zip', 'nspecial'), zu: pinnedReach('zip', 'usmash') };
-  todo('Item 2: the new looks keep the hitbox reach within 4 of ca00040 (Brick fsmash 82, Zip nspecial 76, Zip usmash 44)', Math.abs(r.bf - 82) <= 4 && Math.abs(r.zn - 76) <= 4 && Math.abs(r.zu - 44) <= 4, `${r.bf}/${r.zn}/${r.zu}`);
+  check('Item 2: the new looks keep the hitbox reach within 4 of ca00040 (Brick fsmash 82, Zip nspecial 76, Zip usmash 44)', Math.abs(r.bf - 82) <= 4 && Math.abs(r.zn - 76) <= 4 && Math.abs(r.zu - 44) <= 4, `${r.bf}/${r.zn}/${r.zu}`);
 }
 
-// ---------- 47. Gamepad layout presets (REVIEW item 3 at ca00040, TODO until verified) ----------
+// ---------- 47. Gamepad layout presets (VERIFIED at 77256fd) ----------
 // Title button 'm-pad' cycles settings.padLayout: 'gc' (A 0 attack, B 2 special, 1/3 jump, 5 grab) and 'modern' (A 0, special 1, jump 2/3, grab 5).
 {
   const tryPad = (layout, btnIdx) => {
@@ -1791,21 +1792,102 @@ function armTrace(fighter, type) {
     return { atk, rise: Math.round(y0 - minY) };
   };
   const gc1 = tryPad('gc', 1), gc2 = tryPad('gc', 2), md1 = tryPad('modern', 1), md2 = tryPad('modern', 2), md0 = tryPad('modern', 0);
-  todo('Item 3: GameCube layout: button 1 jumps, button 2 is neutral-B (unchanged)', gc1.rise > 20 && !gc1.atk && gc2.atk === 'nspecial', `b1 rise ${gc1.rise} atk ${gc1.atk}; b2 ${gc2.atk}`);
-  todo('Item 3: A/B-swap layout: button 1 is neutral-B, button 2 jumps, button 0 still jabs', md1.atk === 'nspecial' && md1.rise < 5 && md2.rise > 20 && !md2.atk && md0.atk === 'jab', `b1 ${md1.atk} rise ${md1.rise}; b2 rise ${md2.rise} atk ${md2.atk}; b0 ${md0.atk}`);
+  check('Item 3: GameCube layout: button 1 jumps, button 2 is neutral-B (unchanged)', gc1.rise > 20 && !gc1.atk && gc2.atk === 'nspecial', `b1 rise ${gc1.rise} atk ${gc1.atk}; b2 ${gc2.atk}`);
+  check('Item 3: A/B-swap layout: button 1 is neutral-B, button 2 jumps, button 0 still jabs', md1.atk === 'nspecial' && md1.rise < 5 && md2.rise > 20 && !md2.atk && md0.atk === 'jab', `b1 ${md1.atk} rise ${md1.rise}; b2 rise ${md2.rise} atk ${md2.atk}; b0 ${md0.atk}`);
   const g = bootPad(); tryVal(() => g.opt('openMenu')()); const lay0 = g.settings.padLayout; g.tapBtn('m-pad'); const lay1 = g.settings.padLayout, txt1 = g.el('m-pad').textContent; g.tapBtn('m-pad');
   const items = tryVal(() => g.opt('MENU_ITEMS').menu) || [];
-  todo('Item 3: title button m-pad cycles gc -> modern -> gc, shows the layout name, and is a pad menu item between m-sound and m-start',
-    lay0 === 'gc' && lay1 === 'modern' && g.settings.padLayout === 'gc' && /swap/i.test(txt1) && items.indexOf('m-pad') === items.indexOf('m-sound') + 1 && items.indexOf('m-start') === items.indexOf('m-pad') + 1, `${lay0} -> ${lay1} ("${txt1}") -> ${g.settings.padLayout}; menu [${items.join(',')}]`);
+  check('Item 3: title button m-pad cycles gc -> modern -> gc, shows the layout name, and is a pad menu item after m-sound, right before m-start',
+    lay0 === 'gc' && lay1 === 'modern' && g.settings.padLayout === 'gc' && /swap/i.test(txt1) && items.indexOf('m-pad') > items.indexOf('m-sound') && items.indexOf('m-start') === items.indexOf('m-pad') + 1, `${lay0} -> ${lay1} ("${txt1}") -> ${g.settings.padLayout}; menu [${items.join(',')}]`);
   // The menu A/B stay on buttons 0/1 in either layout, and the resume lock still swallows the layout's special/jump buttons.
   const b = bootPad(); b.settings.padLayout = 'modern'; ground(b); const bp = () => tryVal(() => b.opt('pollPadButtons')()), q = p(b, 0);
   b.btn(9, true); bp(); b.btn(9, false); bp(); b.btn(1, true); bp(); const st = b.state(); let atk = null;
   for (let i = 0; i < 20; i++) { if (i === 10) b.btn(1, false); b.update(); bp(); if (q.attackFrame > 0) atk = q.attackType; }
-  todo('Item 3: A/B-swap layout: B in the pause menu resumes and that held B (now special) starts no attack', st === 'playing' && atk === null, `state ${st}, attack ${atk}`);
+  check('Item 3: A/B-swap layout: B in the pause menu resumes and that held B (now special) starts no attack', st === 'playing' && atk === null, `state ${st}, attack ${atk}`);
   let err = null, nan = 0; const f = bootPad(); f.settings.padLayout = 'modern'; f.setCpu(true);
   for (let i = 0; i < 3000 && !err; i++) { if (i % 3 === 0) { [0, 1, 2, 3, 5, 6].forEach(k => f.btn(k, Math.random() < 0.2)); f.pad.axes[0] = Math.random() * 2 - 1; f.pad.axes[1] = Math.random() * 2 - 1; }
     try { f.update(); if (i % 4 === 0) f.render(); } catch (e) { err = e.message; } if (f.players.some(q => ![q.x, q.y].every(Number.isFinite))) nan++; if (f.state() === 'gameOver') f.restartMatch(); }
-  todo('Item 3: A/B-swap layout pad fuzz, 3000 frames vs CPU + render: no throw, no NaN', !err && nan === 0, `err=${err} nan=${nan}`);
+  check('Item 3: A/B-swap layout pad fuzz, 3000 frames vs CPU + render: no throw, no NaN', !err && nan === 0, `err=${err} nan=${nan}`);
+}
+
+// ---------- 48. Menu highlight only while a pad is connected (REVIEW item 1 at 77256fd, TODO until verified) ----------
+// Chromium always has navigator.getGamepads (returns [null, null, null, null] with no pad), so at 77256fd every mouse/touch
+// player sees the yellow 'sel' ring on m-p1. Measured here with getGamepads -> 4 nulls.
+{
+  let pads = [null, null, null, null]; const pad = mkPad();
+  const g = boot(1280, 720, { navigator: { maxTouchPoints: 0, getGamepads: () => pads } });
+  const poll = () => tryVal(() => g.opt('pollPadButtons')()), sel = () => MENU_IDS.filter(id => g.el(id).classList.contains('sel'));
+  tryVal(() => g.opt('openMenu')()); for (let i = 0; i < 30; i++) poll(); const t0 = sel().join(',');
+  g.startMatch({ countdown: 0 }); g.togglePause(); for (let i = 0; i < 30; i++) poll(); const p0 = sel().join(',');
+  tryVal(() => g.opt("matchState = 'gameOver'")); for (let i = 0; i < 30; i++) poll(); const o0 = sel().join(',');
+  todo('Item 1: no pad connected (getGamepads returns 4 nulls): no menu button has the highlight on the title, pause or game-over screen', t0 === '' && p0 === '' && o0 === '', `title [${t0}] pause [${p0}] over [${o0}]`);
+  tryVal(() => g.opt('openMenu')()); poll(); pads = [pad, null, null, null]; poll(); const t1 = sel().join(',');
+  pad.axes[1] = 1; poll(); pad.axes[1] = 0; poll(); const t2 = sel().join(',');
+  pads = [null, null, null, null]; poll(); const t3 = sel().join(','); pads = [pad, null, null, null]; poll(); const t4 = sel().join(',');
+  todo('Item 1: plugging a pad in shows the highlight on m-p1 and the stick moves it; unplugging clears it; replugging starts again at m-p1', t1 === 'm-p1' && t2 === 'm-players' && t3 === '' && t4 === 'm-p1', `${t1} / ${t2} / ${t3} / ${t4}`);
+  const d = { connected: false, axes: [0, 0], buttons: mkPad().buttons }; pads = [d, null, null, null]; poll();
+  todo('Item 1: a pad object with connected === false counts as no pad', sel().length === 0, `[${sel()}]`);
+}
+
+// ---------- 49. Background music per stage, separate volume (REVIEW item 2 at 77256fd, TODO until verified) ----------
+// Fake WebAudio: records every oscillator (frequency, start time) and gain node (value, what it connects to).
+function fakeAudio() {
+  const rec = { now: 0, ctxs: 0, oscs: [], gains: [] }; const dest = { kind: 'dest' };
+  const param = () => { const p = { value: 1, sets: [] }; p.setValueAtTime = (v, t) => { p.sets.push([v, t]); p.value = v; }; p.exponentialRampToValueAtTime = p.linearRampToValueAtTime = () => {}; return p; };
+  const node = kind => { const n = { kind, outs: [], connect(x) { n.outs.push(x); return x; }, disconnect() {} }; return n; };
+  class AC {
+    constructor() { rec.ctxs++; this.destination = dest; this.state = 'running'; this.sampleRate = 8000; }
+    get currentTime() { return rec.now; }
+    resume() { return Promise.resolve(); }
+    createOscillator() { const o = Object.assign(node('osc'), { frequency: param(), start(t) { o.t = t; }, stop() {} }); rec.oscs.push(o); return o; }
+    createGain() { const gn = Object.assign(node('gain'), { gain: param() }); rec.gains.push(gn); return gn; }
+    createBuffer(c, len) { return { getChannelData: () => new Float32Array(len) }; }
+    createBufferSource() { return Object.assign(node('src'), { start() {}, stop() {} }); }
+    createBiquadFilter() { return Object.assign(node('filter'), { frequency: param(), Q: param() }); }
+  }
+  rec.AC = AC; rec.dest = dest;
+  // Music notes: oscillator -> gain -> (gain that goes to the destination). SFX oscillators go osc -> gain -> destination.
+  rec.musicOut = () => rec.gains.find(gn => gn.outs.includes(dest) && rec.gains.some(x => x.outs.includes(gn)));
+  rec.musicNotes = () => { const out = rec.musicOut(); return out ? rec.oscs.filter(o => o.outs.some(x => x.outs && x.outs.includes(out))) : []; };
+  return rec;
+}
+function musicRun(stage, music, frames, setup) {
+  const A = fakeAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC } });
+  g.settings.music = music; if (setup) setup(g);
+  g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: false, stage } }); g.setCpu(false);
+  for (let i = 0; i < frames; i++) { A.now += 1 / 60; g.update(); }
+  return { g, A, notes: A.musicNotes(), out: A.musicOut() };
+}
+{
+  const bf = musicRun('battlefield', 1, 600), fd = musicRun('fd', 1, 600);
+  const fr = r => r.notes.map(o => Math.round((o.frequency.sets[0] || [0])[0]));
+  const bfF = fr(bf), fdF = fr(fd), times = bf.notes.map(o => o.t);
+  const mono = times.every((t, i) => !i || t >= times[i - 1] - 1e-9), ahead = Math.max(...times) - 10;
+  todo('Item 2: a 10 s battlefield match at Music Low schedules a looping tune: 60+ notes, 5+ distinct pitches, start times in order and at most 0.25 s ahead',
+    bf.notes.length >= 60 && new Set(bfF).size >= 5 && mono && ahead <= 0.25 && bfF.every(Number.isFinite), `${bf.notes.length} notes, ${new Set(bfF).size} pitches, in order ${mono}, ahead ${ahead.toFixed(2)} s`);
+  todo('Item 2: Final Destination plays a different tune (first 12 pitches differ from battlefield)', fdF.length >= 12 && fdF.slice(0, 12).join() !== bfF.slice(0, 12).join(), `bf ${bfF.slice(0, 6).join(',')}... fd ${fdF.slice(0, 6).join(',')}...`);
+  const hi = musicRun('battlefield', 2, 120), off = musicRun('battlefield', 0, 600), noSfx = musicRun('battlefield', 1, 600, g => { g.settings.sound = false; });
+  const lo = bf.out ? bf.out.gain.value : 0, hv = hi.out ? hi.out.gain.value : 0;
+  todo('Item 2: music volume is its own gain: High > Low > 0, Off schedules no notes, and Sound off (SFX) still plays music',
+    lo > 0 && hv > lo && off.notes.length === 0 && noSfx.notes.length >= 60, `low ${lo.toFixed(3)} high ${hv.toFixed(3)}; off ${off.notes.length} notes; sfx off ${noSfx.notes.length} notes`);
+  const r = musicRun('battlefield', 1, 120), n0 = r.A.musicNotes().length; r.g.togglePause();
+  for (let i = 0; i < 300; i++) { r.A.now += 1 / 60; r.g.update(); } const n1 = r.A.musicNotes().length, tResume = r.A.now; r.g.togglePause();
+  for (let i = 0; i < 120; i++) { r.A.now += 1 / 60; r.g.update(); } const n2 = r.A.musicNotes().length;
+  const late = r.A.musicNotes().slice(n1).filter(o => o.t < tResume).length;
+  tryVal(() => r.g.opt('openMenu')()); for (let i = 0; i < 300; i++) { r.A.now += 1 / 60; r.g.update(); } const n3 = r.A.musicNotes().length;
+  todo('Item 2: music stops while paused (0 notes in 5 s) and on the title screen, resumes on unpause with no burst of past-due notes',
+    n0 > 10 && n1 === n0 && n2 > n1 + 10 && late === 0 && n3 === n2, `start ${n0}, paused ${n1 - n0} new, resumed +${n2 - n1} (${late} past-due), title +${n3 - n2}`);
+  const t = bootPad(); tryVal(() => t.opt('openMenu')()); const m0 = t.settings.music, l0 = t.el('m-music').textContent; t.tapBtn('m-music'); const m1 = t.settings.music, l1 = t.el('m-music').textContent;
+  t.tapBtn('m-music'); const m2 = t.settings.music; t.tapBtn('m-music'); const m3 = t.settings.music; const MI = tryVal(() => t.opt('MENU_ITEMS').menu) || [];
+  const sameRow = /<div class="row">[^\n]*id="m-sound"[^\n]*id="m-music"[^\n]*<\/div>/.test(html);
+  todo('Item 2: title button m-music (same row as m-sound) cycles Low -> High -> Off -> Low, label shows the level, pad menu item right after m-sound',
+    m0 === 1 && m1 === 2 && m2 === 0 && m3 === 1 && /low/i.test(l0) && /high/i.test(l1) && MI.indexOf('m-music') === MI.indexOf('m-sound') + 1 && sameRow, `${m0} "${l0}" -> ${m1} "${l1}" -> ${m2} -> ${m3}; same row ${sameRow}; menu [${MI.join(',')}]`);
+  const A = fakeAudio(); const f = boot(844, 390, { window: { AudioContext: A.AC } }); f.settings.music = 2; f.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 2, blood: true, stage: 'fd' } }); f.setCpu(true);
+  let err = null;
+  for (let i = 0; i < 3000 && !err; i++) { A.now += 1 / 60; if (i % 4 === 0) ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ'].forEach(k => { f.keys[k] = Math.random() < 0.2; });
+    try { f.update(); if (i % 5 === 0) f.render(); } catch (e) { err = e.message; } if (f.state() === 'gameOver') f.restartMatch(); }
+  const mn = A.musicNotes(), bad = mn.filter(o => !Number.isFinite(o.t) || !Number.isFinite((o.frequency.sets[0] || [NaN])[0])).length;
+  todo('Item 2: 3000 frames of CPU play with music High + SFX: no throw, every note time/pitch finite, one music AudioContext out at most 2 contexts total, 300+ music notes (fd 104 bpm)',
+    !err && bad === 0 && A.ctxs <= 2 && mn.length >= 300, `err=${err} bad=${bad} contexts ${A.ctxs} notes ${mn.length}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
