@@ -1,3 +1,10 @@
+## 2026-12-04T16:30-06:00 [IMPLEMENT] A hit clears the victim's move state
+
+- In applyHit, after setting attackFrame=0, also clear victim.attackType=null, heavy=false, chargeMult=1 so bodyPose/atkData see a clean state (no leftover fsmash/heavy/1.3 from interrupted startup).
+- tools/check.sh: OK (2225 lines, 319 passed).
+- TODO-PASS  Item 3: a victim hit during its own heavy charged fsmash startup has attackType null, heavy false, chargeMult 1  (before fsmash/true/1.3, after null/false/1, hit true)
+- TODO-PASS  Item 3: random play 2 x 5000 frames: 0 frames in hitstun with a leftover attackType  (stale 0 err=null)
+
 ## 2026-12-04T16:25-06:00 [IMPLEMENT] Gamepad menu navigation (title, pause, game over)
 
 - In pollPadButtons, collect nav (stick/D-pad up/down + A/B) from all pads. MENU_ITEMS per screen; menuItems() skips hidden; markMenuSel keeps one .sel. Edges move menuSel (wrap), A activates TAP[id], B in pause toggles. Entering screen resets highlight, treats held buttons as old. padMenuLock ignores pad 0-3 in sampleP1Input until A+B released. CSS .overlay button.sel highlight.
