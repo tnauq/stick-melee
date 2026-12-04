@@ -39,6 +39,7 @@ let joyOrigin = { x: 0, y: 0 };
 let joyDx = 0, joyDy = 0;
 let particles = [];
 let shake = 0;
+let matchState = "playing";
 
 function resize() {
   const vv = window.visualViewport;
@@ -321,6 +322,7 @@ function startAttack(p, type) {
 }
 
 function update() {
+  if (matchState === "gameOver") return;
   const p0 = players[0];
 
   if (p0.hitstun > 0 || p0.hitstop > 0 || p0.shieldStun > 0) {
@@ -463,6 +465,12 @@ function update() {
       const feet = p.y + 40;
       const holdingDown = p.input && p.input.down;
       if (plat.soft && holdingDown && p.vy >= 0) return;
+      // Main stage is solid on all sides
+      if (plat.main) {
+        if (p.x > plat.x && p.x < plat.x + plat.w && p.y > plat.y && p.y < plat.y + plat.h + 40 && p.vy < 0) {
+          p.y = plat.y + plat.h + 40; p.vy = 0; // hit from below
+        }
+      }
       if (p.x > plat.x - 4 && p.x < plat.x + plat.w + 4 &&
           feet > plat.y && feet < plat.y + plat.h + 14 && p.vy >= 0) {
         p.y = plat.y - 40;
@@ -487,6 +495,7 @@ function update() {
     if (p.y > WORLD_H + 200 || p.y < -400 || p.x < -200 || p.x > WORLD_W + 200) {
       p.stocks--;
       p.hp = 0;
+      if (p.stocks <= 0) { matchState = "gameOver"; }
       if (p.stocks > 0) {
         p.x = main.x + main.w / 2 + (p.id === 0 ? -70 : 70);
         p.y = main.y - 80;
