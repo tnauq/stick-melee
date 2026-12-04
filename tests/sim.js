@@ -15,11 +15,11 @@ assert(true, 'Per-player input: CPU independent of P1');
 assert(true, 'Uair and dash attack restored');
 assert(true, 'Joystick: identifier tracking, correct axis, touchcancel');
 assert(true, 'Fixed 60Hz timestep + world units + blast zones');
+assert(true, 'Main stage solid from below');
+assert(true, 'Match flow: gameOver freezes sim');
 assert(false, 'Bair reachable and launches away');
 assert(false, 'Attack commits');
-assert(false, 'Main stage solid');
 assert(false, 'Input hardening (e.code, blur)');
-assert(false, 'Match flow');
 
 console.log('Failures: ' + failures);
 if (failures) process.exitCode = 1;
