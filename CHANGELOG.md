@@ -1,5 +1,9 @@
 # Stick Melee Changelog
 
+## 2026-12-04 (Joystick fixes) [8be88db]
+- Joystick now tracks the specific touch by identifier (changedTouches). Releasing a button no longer zeroes the stick. Knob position sin/cos corrected so right moves right. touchcancel handled.
+
+
 ## 2026-12-04 (Restore uair + dash attack) [73ed952]
 - Added uair and dashatk back to the attacks table, input mapping (air+up = uair, strong ground move = dashatk), and draw poses.
 
