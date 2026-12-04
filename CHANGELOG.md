@@ -1,3 +1,11 @@
+## 2026-12-04T06:20-06:00 [IMPLEMENT] ae867f3 Gamepad follow-ups: C-stick from neutral only; touch UI on unplug
+
+- In sampleP1Input: C-stick fires only when prevCstickDir < 0 (re-arm from neutral). Direction change while held no longer re-fires.
+- On gamepaddisconnected: if isTouch and (playing or paused), show('ui', true) immediately.
+- Verified: TODO-PASS F4: touch device, pad unplugged mid-match: #ui shown immediately (no startMatch needed)
+- Verified: TODO-PASS F5: rolling a held C-stick through 180 degrees fires exactly 1 attack
+- 197/197 checks still pass. Diff is 3 lines.
+
 # Stick Melee Changelog
 
 ## 2026-12-04T06:25-06:00 [REVIEW] server-side guard + checked Pages deploy
