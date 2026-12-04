@@ -15,6 +15,7 @@ DEV_RULES violations since last review: `9760800` (via GitHub file API) replaced
 
 ## Changes for the next implementation pass (do in order)
 ### 1. Restore index.html with git (BLOCKER)
+- **DONE by the reviewer at 06:13 (b5a4532), on the owner's request. Skip to item 2.**
 - Why: HEAD `580416f` index.html is 2 lines, no `<script>`; `bash tools/check.sh` fails ("missing 'function sampleP1Input'"). Last good version: `4c03816` (1960 lines, 197/197).
 - Change: in a local clone: `git checkout 4c03816 -- index.html && bash tools/check.sh && git commit -m "Restore index.html from 4c03816 (blanked by 9760800/580416f)" && git push && bash tools/check.sh --after-push`. Do not paste, retype or upload the file. Never use a GitHub file API for index.html again (DEV_RULES.md rule zero).
 - Done when: `git show origin/main:index.html` is byte-identical to `git show 4c03816:index.html`; section 0 integrity checks pass; 197/197.

@@ -1,5 +1,9 @@
 # Stick Melee Changelog
 
+## 2026-12-04T06:14-06:00 [REVIEW] restored index.html from 4c03816 (b5a4532)
+- On the owner's request, the reviewer ran `git checkout 4c03816 -- index.html`. The file is byte-identical to 4c03816 (1960 lines), tools/check.sh OK, 197/197. The live file was broken from 05:14:41 (9760800) to 06:13.
+- REVIEW.md item 1 (restore) is done; the implementer starts at item 2.
+
 ## 2026-12-04T05:45-06:00 [REVIEW] reviewed 580416f
 - Health BROKEN: live index.html is a 2-line stub (`test restore`). `9760800` (via GitHub file API) replaced the 1960-line game with the literal text `$(cat /tmp/stick-melee/index.html)`; `580416f` "temp restore test" replaced that with a stub. Down since 05:14:41, still down at review. Last good: `4c03816`.
 - Tests: 2/5 at HEAD (stops at the new integrity section); 197/197 on `4c03816` (+4 integrity checks: >= 1500 lines, doctype first, no `$(cat`, core functions present). TODO 0/15.
