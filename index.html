@@ -81,8 +81,8 @@ let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); });
 
 let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#000000', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#b00000', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false }
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#000000', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#b00000', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false }
 ];
 
 function resetPositions() {
@@ -278,10 +278,11 @@ function applyHit(attacker, victim, dmg, baseKB, angle) {
   victim.hp += dmg;
   let kb = (baseKB + victim.hp * 0.48);
   let diX = 0, diY = 0;
-  if (keys['ArrowLeft'] || keys['a'] || joyDx < -0.15) diX = Math.min(-0.4, joyDx || -1);
-  if (keys['ArrowRight'] || keys['d'] || joyDx > 0.15) diX = Math.max(0.4, joyDx || 1);
-  if (keys['ArrowUp'] || keys['w'] || joyDy < -0.15) diY = Math.min(-0.4, joyDy || -1);
-  if (keys['ArrowDown'] || keys['s'] || joyDy > 0.15) diY = Math.max(0.4, joyDy || 1);
+  const vi = victim.input || {};
+  if (vi.move < -0.15) diX = Math.min(-0.4, vi.move || -1);
+  if (vi.move > 0.15) diX = Math.max(0.4, vi.move || 1);
+  if (vi.up) diY = -0.4;
+  if (vi.down) diY = 0.4;
   angle += diX * 28;
   // vertical DI applied later to velocity
   const rad = (angle * Math.PI) / 180;
@@ -382,6 +383,16 @@ function update() {
       }
     }
     p0.shielding = !!(keys['l'] || keys['L'] || keys['Shift']);
+    // Sample per-player input once per frame
+    p0.input = {
+      move: move,
+      jump: jumpDown,
+      attack: !!(keys['j'] || keys['J'] || keys['z'] || keys['Z']),
+      special: !!(keys['k'] || keys['K'] || keys['x'] || keys['X']),
+      shield: p0.shielding,
+      down: !!(keys['ArrowDown'] || keys['s'] || keys['S'] || joyDy > 0.3),
+      up: !!(keys['ArrowUp'] || keys['w'] || keys['W'] || joyDy < -0.3)
+    };
   }
 
   players.forEach(p => {
@@ -394,8 +405,8 @@ function update() {
       p.vy = 0;
       // Release on jump or away direction
       const away = (p.x < canvas.width / 2 ? -1 : 1);
-      const movingAway = (keys['ArrowLeft'] || keys['a'] || joyDx < -0.3) && away < 0 || (keys['ArrowRight'] || keys['d'] || joyDx > 0.3) && away > 0;
-      const jumping = keys[' '] || keys['ArrowUp'] || keys['w'] || keys['W'] || p.jumpHeld;
+      const movingAway = (p.input && p.input.move < -0.3 && away < 0) || (p.input && p.input.move > 0.3 && away > 0);
+      const jumping = p.input && p.input.jump;
       const aiRelease = p.id === 1 && Math.random() < 0.04;
       if (jumping || movingAway || aiRelease) {
         p.ledge = false;
@@ -441,7 +452,7 @@ function update() {
 
     platforms.forEach(plat => {
       const feet = p.y + 40;
-      const holdingDown = keys['ArrowDown'] || keys['s'] || keys['S'] || joyDy > 0.4;
+      const holdingDown = p.input && p.input.down;
       if (plat.soft && holdingDown && p.vy >= 0) return;
       if (p.x > plat.x - 4 && p.x < plat.x + plat.w + 4 &&
           feet > plat.y && feet < plat.y + plat.h + 14 && p.vy >= 0) {
@@ -481,6 +492,8 @@ function update() {
 
   const p2 = players[1];
   const p1 = players[0];
+  // CPU writes its own input
+  p2.input = p2.input || {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false};
   if (p2.stocks > 0 && p1.stocks > 0 && p2.hitstop === 0 && p2.hitstun === 0 && p2.attackFrame === 0 && p2.shieldStun === 0) {
     const dist = p1.x - p2.x;
     const ad = Math.abs(dist);
