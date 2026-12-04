@@ -1,7 +1,7 @@
 # Stick Melee Review
 Reviewed commit: cd8ab28   Review time: 2026-12-04T09:51-06:00
 Health: OK (blocker fixed: training no longer freezes; `tools/check.sh` OK, 2108 lines; versus + training fuzz clean)
-Tests: 257/257 (node tests/sim.js); TODO 3/30 for the new items + 1 backlog line.
+Tests: 257/257 (node tests/sim.js); TODO 4/20 at cd8ab28 (Part B prints 3 lines until `activeHitboxes` exists; 29/30 with all three patches applied, the 1 left is Backlog 1).
 DEV_RULES violations since last review: none. 3 commits (`9df61d1` 2072 lines, `8a70aba` 2080, `cd8ab28` 2108), one item each, local git, index.html never shrank >10%, messages match the diffs, no reviewer-owned file touched.
 
 ## Previous items

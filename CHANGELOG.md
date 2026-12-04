@@ -2,7 +2,7 @@
 
 ## 2026-12-04T09:51-06:00 [REVIEW] reviewed cd8ab28
 - Health OK: training freeze fixed; check.sh OK (2108 lines); versus + training fuzz clean.
-- Tests 257/257 (17 TODOs for items 1-3 promoted to check()); new TODO 3/30 + 1 backlog line.
+- Tests 257/257 (17 TODOs for items 1-3 promoted to check()); new TODO 4/20 at cd8ab28 (29/30 with the patches applied).
 - DEV_RULES violations: none (9df61d1, 8a70aba, cd8ab28: one item each, local git, no shrink, messages match diffs).
 - VERIFIED: 1) training freeze in applyHit, 2) trainingReset / pause-menu buttons / shield CPU, 3) hurtbox capsules + KeyH overlay.
 - Play-test finding: vs an idle P1 the CPU parks at 117-122 units and starts 0 attacks in 1800 frames at every level.
