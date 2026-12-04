@@ -1,5 +1,16 @@
 # Stick Melee Changelog
 
+## 2026-12-04T08:54-06:00 [IMPLEMENT] Training reset, pause-menu buttons, shield CPU
+- Added trainingReset() clearing actions/grabs/attacks/shields then resetPositions + combo=0. KeyR calls it. Pause menu: p-cpumode and new p-reset get class=hidden by default; startMatch shows them only in training. p-restart restarts with current gameMode. p-reset calls trainingReset + togglePause. Shield CPU sets shielding only if !action && shieldHP>0.
+- tools/check.sh: OK (2080 lines, 240 passed).
+- TODO-PASS  Item 2: jab, wait until hitstun ends + 5 frames, jab again = combo 1 (not a combo)  (jab hitstun 3, gap 8 frames after it, combo=1)
+- TODO-PASS  Item 2: R during a grab ends the grab (no hold/grabbed action, players 200+ apart)  ({"grabbed":true,"grabInfo":false,"a":null,"b":null,"ax":656,"bx":944})
+- TODO-PASS  Item 2: R mid-roll stops the roll (x within 2 of spawn 30 frames later)  (dx=0.0 action=null)
+- TODO-PASS  Item 2: pause-menu "p-cpumode" and "p-reset" are hidden in versus, shown in training  ({"versusCpu":true,"versusReset":true,"trainCpu":false,"trainReset":false})
+- TODO-PASS  Item 2: pause-menu Reset (touch/pad path) zeroes both %, puts P1 back at spawn and resumes  (hp 0,0 dx=0.0 state=playing)
+- TODO-PASS  Item 2: pause-menu Restart in training stays in training  (gameMode=training)
+- TODO-PASS  Item 2: Shield CPU never has shielding = true during an action (dizzy, shield stun roll...)  (0 frames shielding during an action)
+
 ## 2026-12-04T08:52-06:00 [IMPLEMENT] Training freeze fix in applyHit
 - Replaced training block in applyHit to handle null attackType (throws/slide/ledge): use victim.hitstun for combo, live check for atkData, name from action if no attack. Removed lastHitFrame from training object. Restored simple hitstun decrement (dropped hitstunBefore). Cleaned empty CPU mode if-block.
 - tools/check.sh: OK (2072 lines, 240 passed).

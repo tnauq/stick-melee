@@ -56,7 +56,8 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <h2>PAUSED</h2>
   <button id="p-resume">Resume</button>
   <button id="p-restart">Restart</button>
-  <button id="p-cpumode">CPU: cpu</button>
+  <button id="p-cpumode" class="hidden">CPU: cpu</button>
+  <button id="p-reset" class="hidden">Reset positions</button>
   <button id="p-menu">Quit to menu</button>
 </div>
 <div id="over" class="overlay hidden">
@@ -1658,7 +1659,7 @@ function update() {
       // all-false input, no logic
     } else if (mode === 'shield') {
       p2.input.shield = true;
-      p2.shielding = true;
+      if (!p2.action && p2.shieldHP > 0) p2.shielding = true;
     } else if (mode === 'jump') {
       if (p2.onGround) p2.input.jumpPressed = true;
     } else if (mode === 'attack') {
@@ -1944,6 +1945,7 @@ function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
 // Start a match with the current settings. opts.countdown: frames of 3-2-1 (tests pass 0).
 function startMatch(opts = {}) {
   gameMode = opts.mode || 'versus';
+  show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training');
   Object.assign(settings, opts.settings || {});
   setFighter(players[0], settings.p1); setFighter(players[1], settings.p2);
   restartMatch();
@@ -1955,6 +1957,13 @@ function startMatch(opts = {}) {
 function openMenu() {
   matchState = 'menu'; refreshMenu();
   show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
+}
+// Training: put both players back at spawn, 0%, with no action, grab, attack or shield in progress.
+function trainingReset() {
+  players.forEach(p => { p.action = null; p.grabInfo = null; p.pending = null; p.helpless = false; p.shielding = false; p.shieldHP = 60;
+    p.intangible = 0; p.hitstop = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.jumpsquat = 0; });
+  resetPositions();
+  training.combo = 0;
 }
 function togglePause() {
   if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
@@ -1979,7 +1988,8 @@ bindTap('m-sound', () => { settings.sound = !settings.sound; });
 bindTap('m-start', () => startMatch());
 bindTap('m-training', () => startMatch({ mode: 'training' }));
 bindTap('p-resume', () => togglePause());
-bindTap('p-restart', () => startMatch());
+bindTap('p-restart', () => startMatch({ mode: gameMode }));
+bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
 bindTap('p-cpumode', () => {
   if (gameMode === 'training') {
     const modes = ['stand', 'shield', 'jump', 'attack', 'cpu'];
@@ -2054,9 +2064,7 @@ document.addEventListener('keydown', e => {
   if (matchState === "gameOver" && (e.code === 'KeyR' || e.code === 'Enter')) { startMatch(); return; }
   if (e.code === 'Escape') { togglePause(); return; }
   if (e.code === 'KeyR' && gameMode === 'training' && matchState === 'playing') {
-    players.forEach(p => { p.hp = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hitstun = 0; p.tumble = false; });
-    resetPositions();
-    return;
+    trainingReset(); return;
   }
   if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
   keys[e.code] = true;
