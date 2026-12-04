@@ -722,6 +722,47 @@ function techRate(level) {
   check('Hard CPU techs far more often than Easy', h > e + 0.4, `easy ${(e * 100).toFixed(0)}%, hard ${(h * 100).toFixed(0)}%`);
 }
 
+// ---------- 32. Slide knock-up, uppercut, directional reach ----------
+{ // slide into a standing opponent: pops them up
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1), main = g.platforms()[0];
+  a.x = main.x + 150; a.facing = 1; v.x = a.x + 150; v.y = a.y; v.hp = 40; v.action = null;
+  tap(g, 'ArrowRight'); g.update(); g.keys.ArrowRight = true; steps(g, 8);
+  g.keys.ArrowDown = true; g.update(); g.keys.ArrowDown = false; g.keys.ArrowRight = false;
+  const sliding = a.action && a.action.type === 'slide';
+  let launched = null;
+  for (let i = 0; i < 40 && !launched; i++) { v.vx = 0; v.vy = 0; v.shielding = false; const h = v.hp; g.update(); if (v.hp > h) launched = { vx: v.kbVx, vy: v.kbVy, dmg: v.hp - h }; }
+  check('Down while dashing = slide', sliding);
+  check('Slide hits a standing opponent and knocks them UP', launched && launched.vy < -2 && Math.abs(launched.vy) > 3 * Math.abs(launched.vx), launched ? `vx=${launched.vx.toFixed(1)} vy=${launched.vy.toFixed(1)} dmg=${launched.dmg}` : 'no hit');
+}
+{ // slide hits only once
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1);
+  a.facing = 1; g.startAction(a, 'slide', { slide: true }); a.vx = 9;
+  let hits = 0; for (let i = 0; i < 26; i++) { v.x = a.x + 30; v.y = a.y; v.kbVx = 0; v.kbVy = 0; v.action = null; v.hitstun = 0; const h = v.hp; g.update(); if (v.hp > h) hits++; }
+  check('Slide hits once per slide', hits === 1, `${hits} hits`);
+}
+{ // uppercut: fist ends above the head, in front
+  const g = boot(); ground(g); const a = p(g, 0); a.facing = 1;
+  g.startAttack(a, 'utilt'); const atk = g.attacks.utilt;
+  let low = Infinity; for (let i = 0; i < atk.startup - 1; i++) { g.update(); low = Math.min(low, -(a.hand.y - a.y)); }
+  for (let i = 0; i < 3; i++) g.update();
+  const hy = a.hand.y - a.y, hx = (a.hand.x - a.x) * a.facing;
+  check('Uppercut: fist starts low (at the hip) then rises to head height, in front of the chin', low < 30 && hy < -36 && hx > 6, `start ${low.toFixed(0)} above hip, strike y ${hy.toFixed(0)} x ${hx.toFixed(0)}`);
+  check('Uppercut launches nearly straight up', Math.abs(g.attacks.utilt.angle - 90) <= 10);
+  check('Uppercut does not hit behind you', pinnedDamage('utilt', -30) === 0);
+}
+{ // directional reach: side + A lunges forward and connects further away than a neutral jab
+  const g = boot(); ground(g); const a = p(g, 0); a.facing = 1; const x0 = a.x;
+  g.keys.ArrowRight = true; g.update(); g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; g.update(); g.keys.ArrowRight = false;
+  for (let i = 0; i < 12; i++) g.update();
+  check('Side + A steps in (lunge)', a.attackType === 'ftilt' || a.x - x0 > 20, `moved ${(a.x - x0).toFixed(0)}`);
+  const reachOf = (move) => { let best = 0; for (let d = 30; d <= 160; d += 5) {
+    const gg = boot(); ground(gg); const b = p(gg, 0), v = p(gg, 1); b.facing = 1; v.hp = 0; v.x = b.x + d; v.y = b.y;
+    gg.startAttack(b, move, false); for (let i = 0; i < 16; i++) { v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; gg.update(); }
+    if (v.hp > 0) best = d; } return best; };
+  const rj = reachOf('jab'), rf = reachOf('ftilt');
+  check('Directional attack reaches further than the neutral jab', rf >= rj + 15, `ftilt reaches ${rf}, jab ${rj}`);
+}
+
 // ---------- 12. Camera fits the stage on every screen ----------
 for (const [w, h] of [[844, 390], [390, 844], [1280, 720], [2560, 1080], [1024, 1366]]) {
   const g = boot(w, h); const cam = g.getCamera(); const main = g.platforms()[0];

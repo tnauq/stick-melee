@@ -177,7 +177,7 @@ resetPositions();
 const attacks = {
   jab: { startup: 2, active: 2, recovery: 4, dmg: 5, bkb: 10, kbg: 50, angle: 45 },  // tighter
   ftilt: { startup: 4, active: 3, recovery: 8, dmg: 11, bkb: 20, kbg: 100, angle: 40 },
-  utilt: { startup: 3, active: 3, recovery: 8, dmg: 9, bkb: 25, kbg: 110, angle: 90 },
+  utilt: { startup: 4, active: 3, recovery: 9, dmg: 9, bkb: 30, kbg: 110, angle: 85 },   // uppercut
   dtilt: { startup: 3, active: 2, recovery: 7, dmg: 8, bkb: 20, kbg: 70, angle: 20 },
   nair: { startup: 3, active: 3, recovery: 10, dmg: 8, bkb: 15, kbg: 90, angle: 55 },
   fair: { startup: 5, active: 4, recovery: 12, dmg: 12, bkb: 20, kbg: 105, angle: 35 },
@@ -243,9 +243,9 @@ const ARM_POSES = {
 // Attacks: wind-up held through startup, strike on active frames, then ease back.
 const ATTACK_ARMS = {
   jab:     { wind: [50, 120],  strike: [95, 0],   far: [30, 140] },   // straight lead-hand punch from guard; rear hand stays up
-  ftilt:   { wind: [40, 90],   strike: [85, 5],   far: [-30, 40] },
+  ftilt:   { wind: [55, 115],  strike: [95, 0],   far: [35, 135] },  // stepping cross: lunges in from guard, rear hand stays up
   fsmash:  { wind: [210, 100], strike: [135, 0],  far: [30, 140] },   // haymaker: cocked up behind the head, wide overhand arc to head height
-  utilt:   { wind: [60, 100],  strike: [135, 15], far: [20, 60] },
+  utilt:   { wind: [15, 125],  strike: [128, 45], far: [35, 135] },  // uppercut: fist cocked low at the hip, drives up to finish in front of the chin; rear hand guards
   usmash:  { wind: [30, 120],  strike: [135, 15], far: [30, 120], farStrike: [125, 20] },
   dtilt:   { wind: [15, 20],   strike: [10, 0],   far: [-15, 10] },   // leg sweep: hands posted near the floor
   dashatk: { wind: [50, 90],   strike: [90, 0],   far: [-50, 30] },
@@ -349,8 +349,8 @@ const GROUND_STANCE = {
   jumpsquat: { near: 12, far: -10, drop: 9 },
   land:    { near: 13, far: -13, drop: 8 },
   jab:     { near: 13, far: -11, drop: 2 },
-  ftilt:   { near: 17, far: -15, drop: 3 },
-  utilt:   { near: 10, far: -12, drop: 0 },
+  ftilt:   { near: 24, far: -18, drop: 5 },                       // long lunge stance
+  utilt:   { near: 14, far: -12, drop: 0, windDrop: 14 },          // uppercut: sink low, then rise through the punch
   dtilt:   { near: 36, far: -6, drop: 22, sweep: [-10, 36] },   // leg sweep: near foot sweeps along the floor
   fsmash:  { near: 20, far: -19, drop: 2 },
   usmash:  { near: 12, far: -12, drop: 0, windDrop: 10 },
@@ -396,7 +396,7 @@ function bodyPose(p) {
   if (p.ledge) return { tilt: -12, headY: -45 };
   if (p.tumble) tilt = (t * 0.476 * 180 / Math.PI) % 360 * p.facing;
   else if (attacking) {
-    const T = { jab: 4, ftilt: 8, utilt: -12, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 5, usmash: -18, uair: -15, dashatk: 10, dsmash: 10, nspecial: 8, sspecial: 6, uspecial: -10, dspecial: 18 };
+    const T = { jab: 4, ftilt: 8, utilt: 4, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 5, usmash: -18, uair: -15, dashatk: 10, dsmash: 10, nspecial: 8, sspecial: 6, uspecial: -10, dspecial: 18 };
     tilt = (T[p.attackType] || 6) * p.facing;   // lean is relative to facing
     if (p.attackType === 'dtilt') headY = -42;
   } else if (p.hitstun > 0) tilt = 15 * p.facing;
@@ -713,6 +713,7 @@ function drawStick(p) {
 
 // Attack reach multiplier: scales every horizontal/distance range below (vertical tolerances unchanged).
 const REACH = 1.2;
+const STEP_IN = 4.5;   // holding left/right while attacking lunges forward this fast (px/frame) for extra reach
 function hitTest(a, b, type) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
@@ -727,7 +728,8 @@ function hitTest(a, b, type) {
   if (type === 'uspecial') return dy < 20 && dist < 56 * R;
   if (type === 'dspecial') return a.onGround ? (Math.abs(dy) < 35 && dist < 60 * R) : (dy > -5 && Math.abs(dx) < 36 * R);
   if (type === 'bair') return Math.sign(dx) === -a.facing && Math.abs(dy) < 40;
-  if (type === 'utilt' || type === 'usmash') return dy < 10 && Math.abs(dx) < 45 * R;
+  if (type === 'utilt') { const fwd = dx * a.facing; return fwd > -12 && fwd < 50 * R && dy < 15 && dy > -80; }   // uppercut: in front and above, not behind
+  if (type === 'usmash') return dy < 10 && Math.abs(dx) < 45 * R;
   if (type === 'uair') return dy < 10 && Math.abs(dx) < 45 * R;
   if (type === 'dtilt') return dy > -10 && Math.abs(dx) < 42 * R;   // leg sweep along the floor
   if (type === 'dair') return dy > 10 && Math.abs(dx) < 30 * R;
@@ -818,6 +820,7 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.heavy = !!heavy;
   p.chargeMult = chargeMult;
   p.attackAir = !p.onGround;
+  p.stepIn = !!(p.input && p.input.move && Math.sign(p.input.move) === p.facing);
   p.attackFrame = 1;
   p.hitThisMove = false;
   p.ledge = false;
@@ -1134,6 +1137,7 @@ const ACTIONS = {
   ledgeattack: { dur: 40, inv: [1, 22] },
 };
 const SPECIAL_COLOR = '#ff4fd8';
+const SLIDE_HIT = { dmg: 7, bkb: 50, kbg: 55, angle: 85 };   // slide pops the opponent up for a follow-up
 let effects = [];
 
 function startAction(p, type, opts = {}) {
@@ -1179,6 +1183,19 @@ function stepAction(p) {
       break;
     }
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;
+    case 'slide': {
+      // Feet-first slide: hits low in front and pops the opponent straight up.
+      if (a.t >= 3 && a.t <= 18 && !a.hit) {
+        const op = otherPlayer(p), fwd = (op.x - p.x) * p.facing;
+        if (op.stocks > 0 && !isIntangible(op) && !op.ledge && !(op.action && op.action.type === 'grabbed') &&
+            fwd > -10 && fwd < 58 && Math.abs(op.y - p.y) < 40) {
+          applyHit(p, op, SLIDE_HIT.dmg, SLIDE_HIT.bkb, SLIDE_HIT.angle, SLIDE_HIT.kbg);
+          a.hit = true;
+          p.vx *= 0.4;   // the slide stops short on contact
+        }
+      }
+      break;
+    }
     case 'airdodge':
       if (a.t <= 20 && a.mag > 0) { p.vx = a.vx; p.vy = a.vy; a.vx *= 0.9; a.vy *= 0.9; p.noGrav = true; }
       break;
@@ -1495,6 +1512,7 @@ function update() {
         p.vy = -atk.rise; p.vx = (p.input ? p.input.stickX : 0) * 4; p.onGround = false; p.fastFalling = false;
       }
       if (p.attackType === 'dspecial' && frame === atk.startup + 1 && !p.onGround) { p.vy = atk.stomp; p.fastFalling = false; }
+      if (p.attackType === 'ftilt' && p.onGround && frame <= atk.startup) p.vx = p.facing * STEP_IN;
       // B-move effects (pink energy) so specials read differently from normals
       if (SPECIAL_MOVES.has(p.attackType) && p.hand) {
         if (frame % 2 === 0 && frame <= atk.startup + atk.active) spawnParticles(p.hand.x, p.hand.y, 1, 0, [SPECIAL_COLOR, '#ffd6f5']);
@@ -1506,6 +1524,8 @@ function update() {
       }
       if (frame > atk.startup && frame <= atk.startup + atk.active) {
         if (p.attackType === 'sspecial') p.vx = p.facing * atk.selfVel;
+        if (p.attackType === 'ftilt' && p.onGround) p.vx = p.facing * STEP_IN;           // directional attack steps in for reach
+        if (p.attackType === 'fsmash' && p.onGround && p.stepIn) p.vx = p.facing * STEP_IN * 0.7;
         if (!p.hitThisMove) {
           players.forEach(op => {
             if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && hitTest(p, op, p.attackType)) {

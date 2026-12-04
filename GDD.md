@@ -39,6 +39,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - Fighting-move animation (owner, 2026-12-04): both fists stay in guard when idle, walking and crouching. Light A neutral = straight lead-hand jab. Heavy A forward (fsmash) = a wide overhand haymaker aimed at head height (fist ~40 above the hip). Hold down = deep crouch (head drops ~29). Down + A on the ground = leg sweep (dtilt: the near foot sweeps 13 -> 36 along the floor). Down while running at full speed (|vx| >= 0.7 x dash) = feet-first slide (26 frames, ~110 units).
 - Height rule: the haymaker passes over a crouching or sliding target (`isLowProfile`). Jab and leg sweep still hit them.
 - Movement: dash, walk, air drift with no air turnaround, fast-fall, jumpsquat, short/full hop, tap-jump cancels (A/B in jumpsquat; A/B within 3 frames of an air jump refunds it).
+- Ground normals read as real fighting moves: guard stance, straight jab (A tap), stepping cross with extra reach (side + A), uppercut (up + A), leg sweep (down + A), overhand haymaker at head height (A hold; crouching or sliding ducks it), and a slide that knocks the opponent up (down while dashing).
 - Attacks: jab, 3 tilts, dash attack, 3 smashes, 5 aerials (each with a heavy), 4 specials (up-B recovery leaves you helpless).
 - Defense: shield HP (60, drain 0.28/frame, break = 180-frame dizzy), roll, spot dodge, air dodge (wavedash), shield drop.
 - Grabs: Z / shield + A, pummel, 4 throws, mash-out.

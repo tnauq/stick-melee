@@ -1,5 +1,11 @@
 # Stick Melee Changelog
 
+## 2026-12-04T07:35-06:00 [MANUAL] Slide knock-up, uppercut, directional step-in reach (owner request)
+- Slide (down while dashing) now hits: low hitbox in front on frames 3-18, once per slide. SLIDE_HIT: 7 dmg, bkb 50, kbg 55, angle 85, so it pops the opponent nearly straight up for a follow-up (measured kb vector vx 0.7, vy -8.0 at 40%). The slide stops short on contact.
+- Up + A = uppercut: the fist is cocked low at the hip while the body sinks 14 (wind-up), then drives up to finish in front of the chin (measured: hand 5 above the hip -> 42 above, 19 in front). Angle 85 (was 90), startup 4. Hits in front and above only, no longer behind (was |dx| < 45 both sides).
+- Left/right + A = stepping cross (ftilt): lunges at STEP_IN = 4.5 px/frame through startup + active with a long lunge stance; rear hand stays in guard. Measured reach 110 vs the jab's 65. A held direction on a haymaker (fsmash) adds a smaller step-in (0.7x).
+- Tests 226/226 (+8 in section 32): slide = knock-up, slide hits once, uppercut fist path, uppercut angle, uppercut doesn't hit behind, side + A lunge, directional reach > jab + 15. Targeted edits only; tools/check.sh OK.
+
 ## 2026-12-04T07:10-06:00 [MANUAL] Real fighting moves: guard, jab, haymaker, crouch, leg sweep, slide (owner request)
 - Guard: idle/walk/crouch arms are a fighting guard (both fists in front, at shoulder/chin height); arms only swing on a full-speed run.
 - Jab: straight lead-hand punch from guard, rear hand stays up. Haymaker (fsmash): fist cocked up behind the head, wide overhand arc, lands at head height (hand -40 rel. hip, was a straight push).
