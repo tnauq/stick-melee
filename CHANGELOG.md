@@ -1,5 +1,13 @@
 # Stick Melee Changelog
 
+## 2026-12-04T05:45-06:00 [REVIEW] reviewed 580416f
+- Health BROKEN: live index.html is a 2-line stub (`test restore`). `9760800` (via GitHub file API) replaced the 1960-line game with the literal text `$(cat /tmp/stick-melee/index.html)`; `580416f` "temp restore test" replaced that with a stub. Down since 05:14:41, still down at review. Last good: `4c03816`.
+- Tests: 2/5 at HEAD (stops at the new integrity section); 197/197 on `4c03816` (+4 integrity checks: >= 1500 lines, doctype first, no `$(cat`, core functions present). TODO 0/15.
+- DEV_RULES violations: 9760800 (blanked, message claims code that isn't there), 580416f (test commit on main, message mismatch). 7th blanking; all blanking commits since 02f132b came through the file API, the clean 18ffe70 through local git.
+- Failed: item 1 gamepad follow-ups (no code landed; the spec passes F4/F5 on a scratch copy). Not attempted: hitboxes, training mode.
+- tools/check.sh: structural checks (doctype, >= 1500 lines, no shell substitution, core functions) and `--after-push` mode that checks origin/main. DEV_RULES.md: rule zero, index.html only via local git. GDD.md: build marked broken, process rule 1.
+- Assigned: 1) restore index.html with `git checkout 4c03816 -- index.html`, 2) gamepad follow-ups (same 2-line spec), 3) joint hitboxes + capsule hurtboxes. Training mode moved to Backlog #1.
+
 ## 2026-12-04T04:50-06:00 [REVIEW] reviewed 383511b
 - Health OK: index.html 1960 lines, script parses, `tools/check.sh` passes, 5000-frame fuzz and 3000-frame pad fuzz clean.
 - Tests 193/193: the 6 gamepad-fix TODO tests promoted to `check()`, +1 check (non-touch disconnect keeps `#ui` hidden), +2 TODO tests (F4, F5). TODO 0/15.

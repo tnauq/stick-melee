@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*.
 
-Last updated: 2026-12-04, build `383511b`, tests 193/193 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-04, build `580416f` (BROKEN: index.html is a 2-line stub; last good build `4c03816`), tests 197/197 on the last good build (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -63,7 +63,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 ## Process rules (both agents)
 **The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**
 
-1. Never delete, empty or placeholder a file. If a pass can't finish, commit nothing.
+1. Never delete, empty or placeholder a file. Change `index.html` only with local `git commit`, never through a GitHub file API (DEV_RULES.md rule zero). If a pass can't finish, commit nothing.
 2. Before committing: run `node --check` on the extracted script and `node tests/sim.js`. Don't commit if the script doesn't parse or tests fail.
 3. One commit per item. The commit message must describe the actual diff.
 4. Prepend to `CHANGELOG.md` with `[REVIEW]` or `[IMPLEMENT]` and the commit sha. Never rewrite old entries.

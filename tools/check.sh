@@ -1,14 +1,37 @@
 #!/usr/bin/env bash
 # Pre-commit safety check. Run from anywhere: bash tools/check.sh
 # Exit code 0 = safe to commit. Anything else = do NOT commit.
+#   bash tools/check.sh              check the working tree (before committing)
+#   bash tools/check.sh --after-push fetch origin and check origin/main:index.html (after pushing)
 set -uo pipefail
 cd "$(dirname "$0")/.."
 F=index.html
 fail() { echo "FAIL: $*"; echo "Do not commit. If you can't fix it: git checkout -- $F"; exit 1; }
 
-[ -s "$F" ] || fail "$F is empty."
-grep -q '</html>' "$F" || fail "$F is truncated (no </html>)."
-if grep -qi 'PLACEHOLDER' "$F"; then fail "$F contains placeholder text."; fi
+# Structural checks on one copy of index.html ($1 = path to the file).
+structure() {
+  local f=$1
+  [ -s "$f" ] || fail "$f is empty."
+  head -c 200 "$f" | grep -qi '^[[:space:]]*<!doctype html>' || fail "$F does not start with <!DOCTYPE html> (first line: $(head -1 "$f" | cut -c1-80))."
+  grep -q '</html>' "$f" || fail "$F is truncated (no </html>)."
+  if grep -qi 'PLACEHOLDER' "$f"; then fail "$F contains placeholder text."; fi
+  if grep -qE '\$\((cat|<)[[:space:]]' "$f"; then fail "$F contains an unexpanded shell substitution like \$(cat ...). You passed a shell command as file content to an API. Commit with local git only (DEV_RULES.md)."; fi
+  for fn in 'function sampleP1Input' 'function update' 'function render' 'function startMatch' 'function hitTest' 'function meleeKB' 'function startAttack'; do
+    grep -qF "$fn" "$f" || fail "$F is missing '$fn' (core game code gone)."
+  done
+  local n; n=$(wc -l < "$f")
+  [ "$n" -ge 1500 ] || fail "$F has only $n lines (the game is ~1960). Restore with: git checkout 4c03816 -- $F"
+}
+
+if [ "${1:-}" = "--after-push" ]; then
+  git fetch -q origin main || fail "git fetch failed."
+  tmp=$(mktemp); git show origin/main:"$F" > "$tmp" 2>/dev/null
+  structure "$tmp"
+  echo "OK: origin/main:$F is $(wc -l < "$tmp") lines and structurally intact."
+  rm -f "$tmp"; exit 0
+fi
+
+structure "$F"
 
 new=$(wc -l < "$F")
 old=$(git show HEAD:"$F" 2>/dev/null | wc -l)

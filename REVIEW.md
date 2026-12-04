@@ -1,27 +1,32 @@
 # Stick Melee Review
-Reviewed commit: 383511b   Review time: 2026-12-04T04:50-06:00
-Health: OK (index.html 1960 lines, script parses, 193/193 checks, 5000-frame fuzz + 3000-frame pad fuzz clean)
-Tests: 193/193 (node tests/sim.js); TODO 0/15 for the items below (printed as TODO-PASS/TODO-FAIL, not counted)
-DEV_RULES violations since last review: none. `18ffe70` (index.html 1928 -> 1960, +34/-2, message matches the diff) and `383511b` (CHANGELOG only). No reviewer-owned file touched.
+Reviewed commit: 580416f   Review time: 2026-12-04T05:45-06:00
+Health: BROKEN (live index.html is a 2-line stub `<html><body>test restore</body></html>`; the game has been down since 9760800 at 05:14:41)
+Tests: 2/5 at HEAD (exits at the integrity section: no <script>); 197/197 on the restore target `4c03816` (node tests/sim.js)
+DEV_RULES violations since last review: `9760800` (via GitHub file API) replaced index.html (1960 lines) with the 1-line literal text `$(cat /tmp/stick-melee/index.html)`; its message claims the C-stick/touch-UI fixes, the diff is +1/-1960 and contains no code. `580416f` "temp restore test" (also via API) replaced that with a 2-line stub; message doesn't match (nothing restored), and test commits on main are forbidden. Broken for 30+ minutes and still broken at review time. 7th blanking incident. No reviewer-owned file touched.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. Gamepad fixes (C-stick, touch UI, Start) | VERIFIED | All 6 section-28 tests now `check()`: C-stick held 120 frames = 1 smash, 2nd flick = 2; touch + pad: `#ui` hidden after `startMatch()`, shown after disconnect + `startMatch()`; Start pauses, stays paused while held 20 frames, resumes on next press; Start on the title menu -> `playing`. Two gaps found (F4, F5 below). |
-| 2. Joint hitboxes + capsule hurtboxes + overlay | NOT ATTEMPTED | `footWorld`, `activeHitboxes`, `hurtCapsule` undefined; 0/17 attacks have `hitboxes`. |
-| 3. Training mode | NOT ATTEMPTED | `gameMode` undefined; blast-zone falls in "training" cost a stock (3,3 -> 2,2). |
-| F4 (new) pad unplugged mid-match on a phone | FAILED | Touch device, pad connected, match running, `gamepaddisconnected` fired: `#ui` stays hidden (`hidden=true`) until the next `startMatch()`. The phone player has no controls for the rest of the match. |
-| F5 (new) rolling a held C-stick re-fires | FAILED | Right stick held past 0.7 and rotated right -> up -> left over 160 frames: **4 attacks**. `sampleP1Input` re-arms on every octant change (`dir !== prevCstickDir`); my last spec asked for exactly that, it was wrong. Melee fires once per exit from neutral. |
+| 1. Gamepad follow-ups (C-stick re-arm from neutral, touch UI on unplug) | FAILED | `9760800` contains no code (index.html = `$(cat /tmp/stick-melee/index.html)`). F4/F5 TODO tests can't run at HEAD. I applied the 2-line spec to a scratch copy of `4c03816`: F4 and F5 TODO-PASS, 193/193 still pass, so the spec is correct and just needs doing. |
+| 2. Joint hitboxes + capsule hurtboxes + overlay | NOT ATTEMPTED | No commit; HEAD has no game code. |
+| 3. Training mode | NOT ATTEMPTED | No commit. Moved to Backlog #1 to make room for the restore. |
+| F4 pad unplugged mid-match on a phone | FAILED | Still `before=true after=true` on `4c03816`; not fixed anywhere. |
+| F5 rolling a held C-stick re-fires | FAILED | Still 4 attacks on `4c03816`. |
 
 ## Changes for the next implementation pass (do in order)
-### 1. Gamepad follow-ups: re-arm C-stick only from neutral; touch UI back on unplug
-- Why: F5 (4 attacks from one held, rotating C-stick) and F4 (`gamepaddisconnected` listener only sets `padConnected = false`).
-- Change:
-  - In `sampleP1Input`, replace `if (dir >= 0 && dir !== prevCstickDir)` with `if (dir >= 0 && prevCstickDir < 0)`. Keep `prevCstickDir = dir;` (it becomes -1 only when the stick is back inside 0.7).
-  - In the `gamepaddisconnected` listener, after `padConnected = false;` add: `if (isTouch && (matchState === 'playing' || matchState === 'paused')) show('ui', true);` (`show` is a function declaration and `matchState` is read at event time, so no code needs moving).
-- Done when: section 28b TODO lines pass: rolling the held C-stick 180 degrees = exactly 1 attack; touch device + pad unplugged mid-match -> `#ui` not hidden without calling `startMatch()`. Still passing: 1 smash per held flick, 2nd flick after neutral = 2nd smash, non-touch disconnect keeps `#ui` hidden.
+### 1. Restore index.html with git (BLOCKER)
+- Why: HEAD `580416f` index.html is 2 lines, no `<script>`; `bash tools/check.sh` fails ("missing 'function sampleP1Input'"). Last good version: `4c03816` (1960 lines, 197/197).
+- Change: in a local clone: `git checkout 4c03816 -- index.html && bash tools/check.sh && git commit -m "Restore index.html from 4c03816 (blanked by 9760800/580416f)" && git push && bash tools/check.sh --after-push`. Do not paste, retype or upload the file. Never use a GitHub file API for index.html again (DEV_RULES.md rule zero).
+- Done when: `git show origin/main:index.html` is byte-identical to `git show 4c03816:index.html`; section 0 integrity checks pass; 197/197.
 
-### 2. Joint hitboxes + capsule hurtboxes + debug overlay
+### 2. Gamepad follow-ups: re-arm C-stick only from neutral; touch UI back on unplug
+- Why: F5 (4 attacks from one held, rotating C-stick) and F4 (`gamepaddisconnected` listener only sets `padConnected = false`). Verified spec on a scratch copy: both TODOs pass, nothing else breaks.
+- Change (two targeted edits, a separate commit after item 1):
+  - In `sampleP1Input`: `if (dir >= 0 && dir !== prevCstickDir) cstick` -> `if (dir >= 0 && prevCstickDir < 0) cstick`.
+  - In the `gamepaddisconnected` listener, after `padConnected = false;` add `if (isTouch && (matchState === 'playing' || matchState === 'paused')) show('ui', true);`
+- Done when: section 28b TODO lines pass (rolling a held C-stick 180 degrees = exactly 1 attack; touch device + pad unplugged mid-match -> `#ui` visible without `startMatch()`); `git diff 4c03816 -- index.html` changes at most 3 lines; 197/197 still pass.
+
+### 3. Joint hitboxes + capsule hurtboxes + debug overlay
 - Why: `function hitTest` checks distance from the hip with per-move hacks (`dist > 70`, `Math.abs(dy) < 40`...). The animated arms and legs don't decide what hits.
 - Change (use these exact names; the tests call them):
   - `attacks[t].hitboxes = [{ joint: 'hand'|'foot'|'body', r, dx, dy }]` for all 17 attacks (`dx` mirrored by `p.facing`). Nair and dsmash need a circle on each side (`joint: 'body'`).
@@ -32,33 +37,23 @@ DEV_RULES violations since last review: none. `18ffe70` (index.html 1928 -> 1960
   - `hitTest(a, b, type)` = any `activeHitboxes(a)` circle hits `hurtCapsule(b)`. Keep the damage/KB data and launch directions (bair still sends away).
   - `let debugHitboxes = false;` KeyH toggles it in the keydown handler; `render()` draws hitboxes red, hurtboxes yellow, intangible ones blue.
   - Tune radii until every existing check still passes (KO % targets, "jab does not hit behind", "nair hits behind", utilt/usmash hit adjacent).
-- Done when (TODO lines in section 29): the functions exist; all 17 attacks have hitboxes; every attack hits a capsule placed through its first hitbox; no hitbox is active during startup; jab hits at the fist and misses 25 units past its reach; the capsule runs feet -> head, 70-100 long, r 10-18; `circleHitsCapsule` hits the top-of-head and side-of-body edges and misses 10 units outside; KeyH toggles `debugHitboxes` and render doesn't throw; all 193 checks still pass.
-
-### 3. Training mode
-- Why: no way to practice L-cancels, techs or combos, or to read frame data.
-- Change (exact names; the tests call them):
-  - `let gameMode = 'versus';` `startMatch(opts)` sets `gameMode = opts.mode || 'versus'`. A title-screen "Training" button calls `startMatch({ mode: 'training' })`.
-  - `const training = { cpuMode: 'cpu', combo: 0, lastMove: null, lc: { ok: 0, total: 0 } };` `cpuMode` is `'stand'|'shield'|'jump'|'attack'|'cpu'`, picked on the pause menu in training. `'stand'`: P2 gets an all-false input and no CPU logic. `'shield'`: holds shield. `'jump'`: jumps whenever grounded. `'attack'`: jabs every 40 frames. `'cpu'`: normal CPU.
-  - In training, a blast-zone KO respawns without decrementing `stocks` and never reaches `gameOver`.
-  - Combo: in `applyHit`, if the victim had `hitstun > 0` before the hit, `training.combo++`, else `training.combo = 1`.
-  - `training.lastMove = { type, startup, active, recovery, dmg, kb, hitstun }` on every hit P1 lands. Count L-cancel attempts/successes in `lc`.
-  - KeyR in training: both `hp = 0`, spawn positions, velocities 0.
-  - A frame-data panel (top-left, menu overlay styles) shows lastMove, combo and L-cancel %.
-- Done when (TODO lines in section 30): `gameMode` is `'training'`, and `'versus'` again after a normal start; the Stand CPU moves < 1 unit and never attacks/shields/jumps in 300 frames; the Shield CPU shields; blast-zone falls keep 3 stocks and `'playing'`; a 2nd utilt during hitstun -> combo 2, a hit after hitstun -> 1; lastMove records utilt startup/dmg/hitstun; R resets both to 0% and spawn x within 2 units.
+- Done when (TODO lines in section 29): the functions exist; all 17 attacks have hitboxes; every attack hits a capsule placed through its first hitbox; no hitbox is active during startup; jab hits at the fist and misses 25 units past its reach; the capsule runs feet -> head, 70-100 long, r 10-18; `circleHitsCapsule` hits the top-of-head and side-of-body edges and misses 10 units outside; KeyH toggles `debugHitboxes` and render doesn't throw; all 197 checks still pass.
 
 ## Backlog (not this pass, in priority order)
-1. C-stick while shielding should roll (side) / spot dodge (down), like Melee. Now it does nothing (measured: no attack, no action).
-2. Local 2-player: second human on keyboard (arrows + numpad) or a second gamepad; the CPU becomes optional.
-3. Second stage: Final Destination-style (no platforms) with a stage pick on the title screen. Blast zones and camera per stage.
-4. Unique movesets: at least 2 different specials and 1 different smash per fighter.
-5. Ledge rules from Melee: hang limit, slower getup options above 100%, ledge-hog test.
-6. Wall/ceiling techs and wall jumps on the main stage sides.
-7. Music: a short synthesized loop per stage, separate volume from SFX.
-8. Gamepad menu navigation (stick/D-pad + A on the title-screen options) and key/button remapping.
-9. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
+1. Training mode: exactly as specified in REVIEW.md of `4c03816` (item 3 there); its 10 TODO tests are still in tests/sim.js section 30.
+2. C-stick while shielding should roll (side) / spot dodge (down), like Melee. Now it does nothing (measured: no attack, no action).
+3. Local 2-player: second human on keyboard (arrows + numpad) or a second gamepad; the CPU becomes optional.
+4. Second stage: Final Destination-style (no platforms) with a stage pick on the title screen. Blast zones and camera per stage.
+5. Unique movesets: at least 2 different specials and 1 different smash per fighter.
+6. Ledge rules from Melee: hang limit, slower getup options above 100%, ledge-hog test.
+7. Wall/ceiling techs and wall jumps on the main stage sides.
+8. Music: a short synthesized loop per stage, separate volume from SFX.
+9. Gamepad menu navigation (stick/D-pad + A on the title-screen options) and key/button remapping.
+10. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
 
 ## Rules for the implementer
-- Read DEV_RULES.md first. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.
-- One commit per item, only when complete; the message must describe the actual diff.
+- Read DEV_RULES.md first, especially rule zero: change index.html only with local `git commit` + `git push`, never a GitHub file API. Targeted edits only, never rewrite whole files.
+- Run `bash tools/check.sh` before every commit and `bash tools/check.sh --after-push` after every push; if either fails, fix or restore before doing anything else.
+- One commit per item, only when complete; the message must describe the actual diff. No test commits on main.
 - An item is complete when its TODO lines in `node tests/sim.js | grep TODO` say TODO-PASS. Quote that output in your CHANGELOG entry.
 - Don't edit tests/, tools/, REVIEW.md, GDD.md or DEV_RULES.md. Prepend to CHANGELOG.md, never rewrite it.

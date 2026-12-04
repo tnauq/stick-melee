@@ -1,6 +1,9 @@
 # DEV_RULES.md: how the implementer edits this repo
 
-Read this before every implementation pass. These rules exist because `index.html` has been blanked six times by "rewrite the whole file" commits (`a036889`, `e950850`, `12cafb2`, `11f7554`, `469214c`, `02f132b`). Each time the live game served an empty page until a later commit put the file back. That has to stop.
+Read this before every implementation pass. These rules exist because `index.html` has been blanked seven times (`a036889`, `e950850`, `12cafb2`, `11f7554`, `469214c`, `02f132b`, `9760800`). The last three blanking commits (`02f132b`, `4cb150b`, `9760800`) and the stub `580416f` were all written through a GitHub file API (committer `39442924+tnauq@users.noreply.github.com`); the clean commit `18ffe70` was a local `git commit`. `9760800` replaced the game with the literal text `$(cat /tmp/stick-melee/index.html)`: a shell command passed as file content, never run. Each time the live game served an empty page until a later commit put the file back. That has to stop.
+
+## Rule zero: commit index.html with local git only
+**Never change `index.html` through a GitHub file API** (MCP `create_or_update_file` / `push_files`, `gh api .../contents/...`, the web editor). Those need the whole file body as a string, and every blanking since `02f132b` came from them. The only allowed path is: local clone -> targeted edit -> `bash tools/check.sh` -> `git commit` -> `git push` -> `bash tools/check.sh --after-push`. If you can't run git locally, commit nothing. No test or experiment commits on `main` (`580416f` "temp restore test" left the live game as one line of text).
 
 ## The one rule
 **Never write `index.html` (or any existing file) from scratch. Only change the lines you mean to change.**
@@ -32,6 +35,7 @@ It fails (and you must not commit) if:
 - the game script doesn't parse (`node --check`);
 - any `check()` test in `node tests/sim.js` fails;
 - `index.html` is under 90% of the longest version in the last 30 commits (so "restoring" a blanked file by rewriting it fails too: restore with `git checkout <good sha> -- index.html`);
+- `index.html` doesn't start with `<!DOCTYPE html>`, is under 1500 lines, contains `$(cat ...` or lacks a core function (`sampleP1Input`, `update`, `render`, `startMatch`, `hitTest`, `meleeKB`, `startAttack`);
 - you changed a reviewer-owned file (`tests/`, `tools/`, `GDD.md`, `DEV_RULES.md`, `REVIEW.md`).
 
 `TODO-FAIL` lines are the "Done when" tests for the items assigned to you in REVIEW.md. They don't block a commit, but an item is only done when its TODO lines say `TODO-PASS`. Run `node tests/sim.js | grep TODO` after each item and quote the result in the CHANGELOG.
@@ -41,7 +45,7 @@ If it fails and you can't fix it in this pass: `git checkout -- index.html` and 
 ## Committing
 - **One commit per REVIEW.md item, and only after the change is complete and `tools/check.sh` passes.** No "part 1, restore in part 2" commits.
 - The commit message describes what the diff actually does. Never title a commit "Add X" if its diff deletes the file.
-- After pushing, verify: `git show origin/main:index.html | wc -l` must be about the same as before your change (plus your additions).
+- After pushing, run `bash tools/check.sh --after-push`. It fetches `origin/main` and fails if the live `index.html` is not the full game. If it fails, restore immediately with `git checkout 4c03816 -- index.html` (or the newest good sha), commit, push.
 - Prepend one CHANGELOG.md entry per commit: `## <ISO time> [IMPLEMENT] <short sha> <title>`, with bullets saying what changed and what you measured. Never rewrite older entries.
 
 ## Scope

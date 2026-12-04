@@ -74,6 +74,18 @@ function pinnedDamage(type, dx = 40) {
   return v.hp;
 }
 
+// ---------- 0. File integrity (index.html has been blanked 7 times; see DEV_RULES.md) ----------
+{
+  const lines = html.split('\n').length;
+  const REQUIRED = ['function sampleP1Input', 'function update', 'function render', 'function startMatch', 'function hitTest', 'function meleeKB', 'function startAttack'];
+  const missing = REQUIRED.filter(s => !html.includes(s));
+  check('index.html is a full game file (>= 1500 lines)', lines >= 1500, `${lines} lines`);
+  check('index.html starts with <!DOCTYPE html>', /^\s*<!doctype html>/i.test(html), JSON.stringify(html.slice(0, 40)));
+  check('index.html has no unexpanded shell substitution ("$(cat ...")', !/\$\((cat|<)\s/.test(html));
+  check('index.html contains the core functions', missing.length === 0, missing.length ? 'missing: ' + missing.join(', ') : REQUIRED.length + ' found');
+  if (!m) { check('index.html has a <script> block', false, 'none found: the game file is broken, restore it with git checkout <good sha> -- index.html'); console.log('\nFailures: ' + failures); process.exit(1); }
+}
+
 // ---------- 1. Script health ----------
 let g0;
 try { g0 = boot(); check('Script parses and boots', true, 'new Function compiled index.html <script>'); }
