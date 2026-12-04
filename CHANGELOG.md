@@ -1,5 +1,11 @@
 # Stick Melee Changelog
 
+## 2026-12-04T03:12-06:00 [IMPLEMENT] Gamepad support (Melee GameCube layout)
+
+- sampleP1Input now reads the first connected standard gamepad via navigator.getGamepads(). Left stick (deadzone 0.15) sets stickX/stickY and analog=true, OR-combined with keyboard/touch (never replaces). Buttons: 0=A, 2=B, 1/3=jump, 5=Z grab, 6/7 (value>0.3)=shield. Right stick past 0.7 forces an instant smash (ground) or matching aerial (air), bypassing light/heavy pending. gamepadconnected hides the touch UI.
+- Existing 169 tests still pass (node tests/sim.js). Keyboard and touch unchanged.
+
+
 ## 2026-12-04T02:45-06:00 [REVIEW] reviewed 0b07e16 (initial review + GDD v3)
 - Health OK: the script parses, and the sim and render run, including the 5000-frame fuzz. Tests 169/169.
 - Added GDD.md (design source of truth for both agents: architecture, controls, systems, tuning targets, process rules).
