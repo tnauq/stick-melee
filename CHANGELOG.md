@@ -1,3 +1,13 @@
+## 2026-12-04T16:20-06:00 [IMPLEMENT] Unique-move look: Brick shoulder charge, Brick shockwave, Zip up-B spin
+
+- FIGHTERS.brick.moves.sspecial lean:30 + arms (wind/strike/far); dspecial shockR:115; zip.moves.uspecial spin:2. bodyPose uses atkData().lean to replace tilt and spins body 360*spin over active+6 after startup. armTarget uses atk.arms || ATTACK_ARMS. Shock radius from atk.shockR || 70, read into shockR before startAction in onLand.
+- tools/check.sh: OK (2180 lines, 319 passed).
+- TODO-PASS  Item 1: Brick side-B leans 25+ degrees forward on every active frame; Stick side-B stays at 10 or less  (brick min 30 over 5 frames, stick max 6)
+- TODO-PASS  Item 1: Brick side-B keeps the fists tucked: max hand reach on active frames 12+ less than Stick's  (brick 19 stick 31)
+- TODO-PASS  Item 1: Zip up-B spins the body 600+ degrees in total; Stick up-B keeps its fixed -10 lean  (zip 730 deg, stick tilts -10)
+- TODO-PASS  Item 1: Brick down-B shockwave radius 110+ on the ground and on landing; Stick's stays 70  (brick ground 115 air 115, stick 70/70)
+- TODO-PASS  Item 1: every Brick/Zip special and smash, light and heavy, runs 60 frames + render with no throw or NaN  (err=null)
+
 ## 2026-12-04T15:52-06:00 [REVIEW] reviewed cfbf5e4
 - Health OK: check.sh OK (2176 lines); random play 2 stages x 3 levels x 9 matchups x 8000 frames + render: 0 throws, 0 NaN; real Chromium at 844x390: 0 page errors.
 - Tests 319/319 (items 1-3 TODOs promoted to check(); new Brick fsmash 75% / Zip usmash 185% KO lock-in); new TODO 1/18 at cfbf5e4 (18/18 with the patches applied).
