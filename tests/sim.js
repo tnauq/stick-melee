@@ -1340,14 +1340,14 @@ function bootTraining(cpuMode) {
   } else check('Part B: activeHitboxes exists (hitTest uses attacks[t].hitboxes; hitboxes follow the fist; mirror with facing; overlay draws them)', false, 'activeHitboxes undefined');
 }
 
-// ---------- 30c. Training reset from the air (REVIEW item 3, TODO until verified) ----------
+// ---------- 30c. Training reset from the air (VERIFIED at 600ed7b) ----------
 {
   const g = bootTraining('stand'); const a = p(g, 0);
   a.y -= 200; a.onGround = false; steps(g, 3);
   g.key('KeyR'); g.key('KeyR', false);
   const og = a.onGround;
   g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; steps(g, 2);
-  todo('Item 3: R while airborne leaves P1 grounded, and an A press on the next frame starts a jab', og === true && a.attackType === 'jab', `onGround after R=${og} attackType=${a.attackType}`);
+  check('Training: R while airborne leaves P1 grounded, and an A press on the next frame starts a jab', og === true && a.attackType === 'jab', `onGround after R=${og} attackType=${a.attackType}`);
 }
 
 // ---------- 33. Local 2-player versus (VERIFIED at 1909408) ----------
@@ -1414,7 +1414,7 @@ function boot2P(navigator) {
   check('2P fuzz: 3000 random frames on both keyboards + render: no throw, no NaN', !err && nan === 0, `err=${err} nanFrames=${nan}`);
 }
 
-// ---------- 34. Close-range hits (REVIEW item 1, TODO until verified) ----------
+// ---------- 34. Close-range hits (VERIFIED at eb57b71) ----------
 // Players walk through each other, so a target standing inside the attacker (0-24 units) is common.
 // Before ac1f6c5 every forward move hit from 4 units; after it ftilt missed 4-24, fair/nspecial/sspecial/dashatk 4-12, bair 4-16.
 function pointBlankHp(type, dx, air) {
@@ -1428,12 +1428,12 @@ function pointBlankHp(type, dx, air) {
   const fwd = ['ftilt', 'fsmash', 'nspecial', 'sspecial', 'dashatk', 'fair'], misses = [];
   for (const t of fwd) for (const dx of [0, 8, 16, 24]) if (!(pointBlankHp(t, dx, t === 'fair') > 0)) misses.push(t + '@' + dx);
   for (const dx of [0, 8, 16, 24]) if (!(pointBlankHp('bair', -dx, true) > 0)) misses.push('bair@-' + dx);
-  todo('Item 1: ftilt/fsmash/nspecial/sspecial/dashatk/fair hit a target 0/8/16/24 units in front, bair 0-24 behind', misses.length === 0, misses.length ? 'missed: ' + misses.join(',') : 'all hit');
+  check('Close range: ftilt/fsmash/nspecial/sspecial/dashatk/fair hit a target 0/8/16/24 units in front, bair 0-24 behind', misses.length === 0, misses.length ? 'missed: ' + misses.join(',') : 'all hit');
   const g = boot(); const extra = ['ftilt', 'fsmash', 'nspecial', 'sspecial', 'dashatk', 'fair', 'bair'].filter(t => (g.attacks[t].hitboxes || []).length < 2);
-  todo('Item 1: the 7 forward moves keep their fist circle first and add an inner body circle', extra.length === 0, extra.length ? 'single circle: ' + extra.join(',') : 'all have 2+');
+  check('Close range: the 7 forward moves keep their fist circle first and add an inner body circle', extra.length === 0, extra.length ? 'single circle: ' + extra.join(',') : 'all have 2+');
 }
 
-// ---------- 35. 2-player follow-ups: P2 tech roll, Start on the second pad (REVIEW item 2, TODO until verified) ----------
+// ---------- 35. 2-player follow-ups: P2 tech roll, Start on the second pad (VERIFIED at a1aa565) ----------
 {
   const tech = (pid, shieldKey, dirKey) => {
     const g = boot2P(); const v = p(g, pid);
@@ -1443,7 +1443,7 @@ function pointBlankHp(type, dx, air) {
     g.keys[dirKey] = false; steps(g, 40); return { act, dx: v.x - x0 };
   };
   const r2 = tech(1, 'Slash', 'ArrowLeft'), r1 = tech(0, 'KeyL', 'KeyD');
-  todo('Item 2: 2P, P2 shield + left before landing in tumble = tech roll left (40+ units)', r2.act === 'techroll' && r2.dx < -40, `${r2.act} dx=${r2.dx.toFixed(0)}`);
+  check('2P: P2 shield + left before landing in tumble = tech roll left (40+ units)', r2.act === 'techroll' && r2.dx < -40, `${r2.act} dx=${r2.dx.toFixed(0)}`);
   check('2P: P1 shield + right before landing in tumble = tech roll right', r1.act === 'techroll' && r1.dx > 40, `${r1.act} dx=${r1.dx.toFixed(0)}`);
   const pads = [mkPad(), mkPad()]; pads[1].index = 1;
   const g = boot2P({ maxTouchPoints: 0, getGamepads: () => [pads[0], pads[1], null, null] });
@@ -1451,9 +1451,82 @@ function pointBlankHp(type, dx, air) {
   pads[1].buttons[9] = { pressed: true, value: 1 }; poll(); const s1 = g.state();
   pads[1].buttons[9] = { pressed: false, value: 0 }; poll(); pads[1].buttons[9] = { pressed: true, value: 1 }; poll(); const s2 = g.state();
   pads[1].buttons[9] = { pressed: false, value: 0 }; poll();
-  todo('Item 2: Start on the second pad pauses and resumes', s1 === 'paused' && s2 === 'playing', `${s1} -> ${s2}`);
+  check('2P: Start on the second pad pauses and resumes', s1 === 'paused' && s2 === 'playing', `${s1} -> ${s2}`);
   pads[0].buttons[9] = { pressed: true, value: 1 }; poll(); const s3 = g.state(); pads[0].buttons[9] = { pressed: false, value: 0 }; poll();
   check('Start on the first pad still pauses', s3 === 'paused', s3);
+}
+
+// ---------- 36. Point-blank gaps + nair front reach (REVIEW item 1, TODO until verified) ----------
+// Measured at 600ed7b: jab misses dx 0-4, utilt misses dx 0, dsmash misses dx -4..4 (a dsmash on a target standing inside you whiffs),
+// nair front reach 44 (60 before ac1f6c5).
+{
+  const gaps = [];
+  for (const dx of [0, 4]) if (!(pointBlankHp('jab', dx, false) > 0)) gaps.push('jab@' + dx);
+  for (const dx of [0, 4]) if (!(pointBlankHp('utilt', dx, false) > 0)) gaps.push('utilt@' + dx);
+  for (const dx of [-8, -4, 0, 4, 8]) if (!(pointBlankHp('dsmash', dx, false) > 0)) gaps.push('dsmash@' + dx);
+  todo('Item 1: jab and utilt hit a target at dx 0 and 4, dsmash at dx -8..8', gaps.length === 0, gaps.length ? 'missed: ' + gaps.join(',') : 'all hit');
+  let front = -1; for (let dx = 0; dx <= 100; dx += 4) if (pointBlankHp('nair', dx, true) > 0) front = dx;
+  let back = 1; for (let dx = 0; dx >= -100; dx -= 4) if (pointBlankHp('nair', dx, true) > 0) back = dx;
+  todo('Item 1: nair front reach >= 56, back reach stays 40-60', front >= 56 && back <= -40 && back >= -60, `front=${front} back=${back}`);
+  let jabMax = 0; for (let dx = 40; dx <= 120; dx += 4) if (pointBlankHp('jab', dx, false) > 0) jabMax = dx;
+  check('Jab max reach stays 64-80 (GDD reach target)', jabMax >= 64 && jabMax <= 80, `jab max=${jabMax}`);
+}
+
+// ---------- 37. Final Destination stage (REVIEW item 2, TODO until verified) ----------
+// Interface: STAGES = { battlefield, fd } (each { name }), settings.stage (default 'battlefield'), title button "m-stage",
+// startMatch applies settings.stage; getPlatforms() returns the current stage's platforms (fd = one main platform 860+ wide).
+function bootStage(stage, extra = {}) {
+  const g = boot(); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'stick', p2: 'stick', level: 1, blood: true, stage }, extra) }); g.setCpu(false); steps(g, 30); return g;
+}
+{
+  const g0 = boot();
+  todo('Item 2: settings.stage defaults to battlefield; STAGES has battlefield and fd', g0.settings.stage === 'battlefield' && !!tryVal(() => g0.opt('STAGES').fd), `stage=${g0.settings.stage}`);
+  const t0 = g0.el('m-stage').textContent; g0.tapBtn('m-stage'); const v1 = g0.settings.stage, t1 = g0.el('m-stage').textContent; g0.tapBtn('m-stage');
+  todo('Item 2: m-stage toggles battlefield -> fd -> battlefield and its label changes', v1 === 'fd' && g0.settings.stage === 'battlefield' && t1.length > 0 && t0 !== t1, `${v1}/${g0.settings.stage} "${t0}" -> "${t1}"`);
+  let g = bootStage('fd'); const pl = g.platforms();
+  todo('Item 2: fd = one main platform, 860+ wide, centred', pl.length === 1 && pl[0].main && pl[0].w >= 860 && Math.abs(pl[0].x + pl[0].w / 2 - g.WORLD_W / 2) < 2, pl.map(q => `${q.x.toFixed(0)}+${q.w.toFixed(0)}`).join(' '));
+  const ok = p(g, 0).onGround && p(g, 1).onGround && p(g, 0).x < p(g, 1).x;
+  g.fire('resize'); const afterResize = g.platforms().length;
+  todo('Item 2: fd: both players spawn grounded, and a window resize keeps the fd layout', ok && afterResize === 1, `grounded=${ok} platforms after resize=${afterResize}`);
+  const bf = bootStage('battlefield').platforms();
+  check('Battlefield keeps 4 platforms (main 720 wide)', bf.length === 4 && bf[0].w === 720, `${bf.length} platforms, main w=${bf[0] && bf[0].w}`);
+  // ledge on the fd edges
+  g = bootStage('fd'); const main = g.platforms()[0]; const a = p(g, 0);
+  a.x = main.x + main.w + 10; a.y = main.y - 10; a.vy = 2; a.vx = 0; a.onGround = false; a.action = null; g.update();
+  todo('Item 2: fd right ledge can be grabbed', a.ledge === true, `ledge=${a.ledge}`);
+  // CPU recovers on fd: P2 placed 150 out and 80 below the edge, 10 trials
+  let back = 0;
+  for (let t = 0; t < 10; t++) {
+    g = bootStage('fd', { level: 2 }); g.setCpu(true); const m2 = g.platforms()[0], b = p(g, 1);
+    b.x = m2.x + m2.w + 150; b.y = m2.y + 80; b.vx = 0; b.vy = 0; b.onGround = false; b.jumps = 1; const st = b.stocks;
+    steps(g, 300); if (b.stocks === st) back++;
+  }
+  todo('Item 2: Hard CPU recovers on fd from 150 out / 80 below at least 7/10 times', back >= 7, `${back}/10`);
+  // fuzz on fd
+  g = bootStage('fd'); g.setCpu(true); const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ']; let err = null, nan = 0;
+  for (let i = 0; i < 3000 && !err; i++) {
+    if (i % 5 === 0) K.forEach(k => { g.keys[k] = Math.random() < 0.2; });
+    try { g.update(); if (i % 10 === 0) g.render(); } catch (e) { err = e.message; }
+    if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) nan++;
+    if (g.state() === 'gameOver') g.startMatch({ countdown: 0 });
+  }
+  todo('Item 2: fd fuzz 3000 random frames vs CPU + render: no throw, no NaN, still fd after restarts', !err && nan === 0 && g.platforms().length === 1, `err=${err} nan=${nan} platforms=${g.platforms().length}`);
+}
+
+// ---------- 38. Melee ledge rules: hang limit, slow getups at 100%+ (REVIEW item 3, TODO until verified) ----------
+{
+  let { g, a } = onLedge(); steps(g, 290);
+  const still = a.ledge; steps(g, 15);
+  const dropped = !a.ledge && !a.onGround, nl = a.noLedgeT;
+  todo('Item 3: idle on the ledge: still hanging at ~290 frames, auto-drop by 305, no regrab for 25+ frames', still === true && dropped && nl >= 25, `at290=${still} dropped=${dropped} noLedgeT=${nl}`);
+  const getupDur = hp => { const r = onLedge(); r.a.hp = hp; steps(r.g, 8); r.g.keys.ArrowRight = true; r.g.update(); r.g.keys.ArrowRight = false;
+    const d = r.a.action && r.a.action.type === 'ledgegetup' ? r.a.action.dur : null; steps(r.g, 70); return { d, done: r.a.onGround && !r.a.action && r.a.x > r.main.x + 20 }; };
+  const lo = getupDur(50), hi = getupDur(120);
+  todo('Item 3: ledge getup lasts 30 frames below 100%, 50 at 120%, and both end standing on stage', lo.d === 30 && hi.d === 50 && lo.done && hi.done, `dur ${lo.d}/${hi.d} done ${lo.done}/${hi.done}`);
+  // slow ledge attack still hits at 120%
+  ({ g, a } = onLedge()); const main = g.platforms()[0]; const v = p(g, 1); a.hp = 120; steps(g, 8); v.hp = 0;
+  tap(g, 'KeyJ'); for (let i = 0; i < 70; i++) { v.x = main.x + 50; v.y = main.y - 40; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; g.update(); }
+  todo('Item 3: ledge attack at 120% still hits a target 50 in (8 damage)', v.hp === 8, `dmg=${v.hp}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

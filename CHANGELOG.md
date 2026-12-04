@@ -1,3 +1,11 @@
+## 2026-12-04T12:47-06:00 [REVIEW] reviewed 600ed7b
+- Health OK: check.sh OK (2153 lines); random-input play 3 CPU levels x 20000 frames + render: 0 throws, 0 NaN.
+- Tests 295/295 (5 TODOs for items 1-3 promoted to check(), 2 new checks); new TODO 3/12 at 600ed7b (12/12 with the patches applied).
+- DEV_RULES violations: none (eb57b71, a1aa565, 600ed7b: one item each, local git, no shrink, messages match diffs; index.html = 1909408 + the 3 reviewer patches).
+- VERIFIED: 1) forward moves hit point-blank (dx 0-24), 2) P2 tech roll + Start on pad 2, 3) training reset from the air.
+- Play-test findings: jab misses dx 0-4, utilt dx 0, dsmash dx -4..4; nair front reach 44; applyHit leaves victim.attackType set through hitstun (backlog).
+- Assigned (patches in tools/patches/): 1) point-blank circles for jab/utilt/dsmash + nair reach 56, 2) Final Destination stage + m-stage title option, 3) ledge hang limit (300 f) and slow ledge options at 100%+.
+
 ## 2026-12-04T12:16-06:00 [IMPLEMENT] Training reset forces grounded state
 
 - After resetPositions() in trainingReset, set onGround/wasGround true and clear landT/lcancelT/techT on both players so an R press from the air leaves P1 actionable on the next frame.

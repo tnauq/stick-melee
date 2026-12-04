@@ -1,0 +1,60 @@
+diff --git a/index.html b/index.html
+index 24871e3..97dcf00 100644
+--- a/index.html
++++ b/index.html
+@@ -47,6 +47,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
+   <div class="row"><span class="lbl">CPU</span><button id="m-p2"></button></div>
+   <div class="desc" id="m-p2d"></div>
+   <div class="row"><span class="lbl">CPU level</span><button id="m-lvl"></button></div>
++  <div class="row"><span class="lbl">Stage</span><button id="m-stage"></button></div>
+   <div class="row"><span class="lbl">Blood</span><button id="m-blood"></button></div>
+   <div class="row"><span class="lbl">Sound</span><button id="m-sound"></button></div>
+   <button id="m-start" class="big">FIGHT!</button>
+@@ -147,9 +148,14 @@ function getCamera() {
+   return { s, ox, oy };
+ }
+ 
++// Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
++const STAGES = { battlefield: { name: 'Battlefield' }, fd: { name: 'Final Dest.' } };
++const STAGE_KEYS = Object.keys(STAGES);
++let currentStage = 'battlefield';
+ function getPlatforms() {
+   const w = WORLD_W;
+   const h = WORLD_H;
++  if (currentStage === 'fd') { const fdW = 900; return [{ x: (w - fdW) / 2, y: h * 0.68, w: fdW, h: 18, main: true, soft: false }]; }
+   const mainW = 720;
+   const mainX = (w - mainW) / 2;
+   const mainY = h * 0.68;
+@@ -1446,7 +1452,7 @@ function actionInput(p, inp) {
+ 
+ // ======================= Feel: sound, blood, KO effects, settings =======================
+ // Settings persist per browser (wrapped: storage can be unavailable).
+-const settings = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1 };
++const settings = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield' };
+ try { Object.assign(settings, JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}')); } catch (e) {}
+ function saveSettings() { try { localStorage.setItem('stickMeleeSettings', JSON.stringify(settings)); } catch (e) {} }
+ 
+@@ -2006,6 +2012,7 @@ function refreshMenu() {
+   $('m-p1').textContent = '< ' + F1.name + ' >'; $('m-p1d').textContent = F1.desc;
+   $('m-p2').textContent = '< ' + F2.name + ' >'; $('m-p2d').textContent = F2.desc;
+   $('m-lvl').textContent = cpuLv().name;
++  $('m-stage').textContent = (STAGES[settings.stage] || STAGES.battlefield).name;
+   $('m-players').textContent = settings.players === 2 ? '2 Players' : '1 vs CPU';
+   $('m-blood').textContent = settings.blood ? 'On' : 'Off';
+   $('m-sound').textContent = settings.sound ? 'On' : 'Off';
+@@ -2017,6 +2024,7 @@ function startMatch(opts = {}) {
+   show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training');
+   Object.assign(settings, opts.settings || {});
+   setFighter(players[0], settings.p1); setFighter(players[1], settings.p2);
++  currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield';
+   restartMatch();
+   countdown = opts.countdown !== undefined ? opts.countdown : 180;
+   goShown = countdown === 0;
+@@ -2054,6 +2062,7 @@ function bindTap(id, fn) {
+ bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); });
+ bindTap('m-p2', () => { settings.p2 = cycle(FIGHTER_KEYS, settings.p2); });
+ bindTap('m-players', () => { settings.players = settings.players === 2 ? 1 : 2; });
++bindTap('m-stage', () => { settings.stage = cycle(STAGE_KEYS, STAGES[settings.stage] ? settings.stage : 'battlefield'); });
+ bindTap('m-lvl', () => { settings.level = (settings.level + 1) % CPU_LEVELS.length; });
+ bindTap('m-blood', () => { settings.blood = !settings.blood; });
+ bindTap('m-sound', () => { settings.sound = !settings.sound; });
