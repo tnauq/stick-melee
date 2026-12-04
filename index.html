@@ -558,6 +558,32 @@ function feetWorld(p) {
   });
 }
 
+// ---------- Hurtboxes (debug overlay only; hitTest does not use them yet) ----------
+let debugHitboxes = false;
+function footWorld(p) { return feetWorld(p)[0]; }
+// Capsule from the feet midpoint (x1, y1) to the head centre (x2, y2), radius 14. Follows crouch / slide (leg.drop) and body tilt.
+function hurtCapsule(p) {
+  const bp = bodyPose(p), th = bp.tilt * Math.PI / 180, drop = p.leg ? p.leg.drop : 0;
+  const ft = p.leg ? feetWorld(p) : [{ x: p.x, y: p.y + 40 }, { x: p.x, y: p.y + 40 }];
+  return { x1: (ft[0].x + ft[1].x) / 2, y1: (ft[0].y + ft[1].y) / 2,
+           x2: p.x - bp.headY * Math.sin(th), y2: p.y + drop + bp.headY * Math.cos(th), r: 14 };
+}
+function circleHitsCapsule(cx, cy, cr, c) {
+  const dx = c.x2 - c.x1, dy = c.y2 - c.y1, L2 = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((cx - c.x1) * dx + (cy - c.y1) * dy) / L2));
+  const ex = c.x1 + t * dx - cx, ey = c.y1 + t * dy - cy;
+  return ex * ex + ey * ey <= (cr + c.r) * (cr + c.r);
+}
+function drawHurtboxes() {
+  players.forEach(p => {
+    if (p.stocks <= 0) return;
+    const c = hurtCapsule(p);
+    ctx.save(); ctx.globalAlpha = 0.45; ctx.lineCap = 'round';
+    ctx.strokeStyle = isIntangible(p) ? '#3399ff' : '#ffdd33'; ctx.lineWidth = c.r * 2;
+    ctx.beginPath(); ctx.moveTo(c.x1, c.y1); ctx.lineTo(c.x2, c.y2); ctx.stroke();
+    ctx.restore();
+  });
+}
 // ---------- Poses for actions (rolls, dodges, grabs, throws, techs, ledge, charging) ----------
 // Returns { arms:{nS,nE,fS,fE}, fk:[nH,nK,fH,fK] | stance:{near,far,drop}, drop, tilt } or null.
 const SPECIAL_MOVES = new Set(['nspecial', 'sspecial', 'uspecial', 'dspecial']);
@@ -1836,6 +1862,7 @@ function render() {
     ctx.fillRect(pt.x, pt.y, 3, 3);
   });
   players.forEach(p => { if (p.stocks > 0) { drawStick(p); drawHandFx(p); } });
+  if (debugHitboxes) drawHurtboxes();
 
   // HUD in screen space (Smash-style: big % per player that reddens with damage, stock icons)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -2066,6 +2093,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'KeyR' && gameMode === 'training' && matchState === 'playing') {
     trainingReset(); return;
   }
+  if (e.code === 'KeyH' && !e.repeat) debugHitboxes = !debugHitboxes;
   if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
   keys[e.code] = true;
   if (GAME_KEYS.has(e.code)) e.preventDefault();

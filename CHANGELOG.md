@@ -1,5 +1,15 @@
 # Stick Melee Changelog
 
+## 2026-12-04T08:55-06:00 [IMPLEMENT] Hurtbox capsules + KeyH debug overlay
+- Added footWorld, hurtCapsule (feet midpoint to head, r=14, follows tilt/drop), circleHitsCapsule, drawHurtboxes (yellow/blue if intangible), debugHitboxes flag. Render calls drawHurtboxes when on. KeyH toggles it.
+- tools/check.sh: OK (2108 lines, 240 passed).
+- TODO-PASS  Part A: footWorld(p) = the near foot (feetWorld(p)[0])  (667.0,612.0 vs 667.0,612.0)
+- TODO-PASS  Part A: standing capsule runs feet -> head (y1 = feet midpoint +-3, length 70-100, r 10-18)  ({"x1":656,"y1":612,"x2":656,"y2":520.5029183418617,"r":14} feetY=612.0)
+- TODO-PASS  Part A: crouching lowers the capsule top by 20+  (top 521 -> 553)
+- TODO-PASS  Part A: circleHitsCapsule misses 10 units outside, hits at the head-top and body-side edges  (outside=false headTop=true side=true)
+- TODO-PASS  KeyH toggles debugHitboxes (false -> true -> false)  (false -> true -> false)
+- TODO-PASS  Render with debugHitboxes on (one player rolling, one attacking) does not throw
+
 ## 2026-12-04T08:54-06:00 [IMPLEMENT] Training reset, pause-menu buttons, shield CPU
 - Added trainingReset() clearing actions/grabs/attacks/shields then resetPositions + combo=0. KeyR calls it. Pause menu: p-cpumode and new p-reset get class=hidden by default; startMatch shows them only in training. p-restart restarts with current gameMode. p-reset calls trainingReset + togglePause. Shield CPU sets shielding only if !action && shieldHP>0.
 - tools/check.sh: OK (2080 lines, 240 passed).
