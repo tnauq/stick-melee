@@ -850,7 +850,7 @@ function sampleP1Input(p) {
         const ang = Math.atan2(-rsy, rsx); // invert y so up is positive
         dir = Math.round(ang / (Math.PI / 4)) & 7;
       }
-      if (dir >= 0 && dir !== prevCstickDir) cstick = { x: rsx, y: rsy };
+      if (dir >= 0 && prevCstickDir < 0) cstick = { x: rsx, y: rsy };
       prevCstickDir = dir;
       break;
     }
@@ -1831,6 +1831,7 @@ if (typeof window !== 'undefined') {
   });
   window.addEventListener('gamepaddisconnected', () => {
     padConnected = false;
+    if (isTouch && (matchState === 'playing' || matchState === 'paused')) show('ui', true);
   });
 }
 function show(id, on) { const el = $(id); if (el && el.classList) el.classList[on ? 'remove' : 'add']('hidden'); }
