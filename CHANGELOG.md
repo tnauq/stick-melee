@@ -1,5 +1,10 @@
 # Stick Melee Changelog
 
+## 2026-12-04T03:30-06:00 [REVIEW] owner check of 41ba1ca + dev guardrails
+- Gamepad support landed and tests are 169/169. Two bugs were found by stubbing a pad: the C-stick auto-repeats smashes while held (5 in 2 s), and the touch UI comes back on match start with a pad connected. Pre-filed in REVIEW.md as F1/F2.
+- Process violation: 02f132b emptied index.html and 4cb150b was still empty before e2e7e68 restored it (6th blanking incident). Pre-filed as F3.
+- Added DEV_RULES.md (targeted edits only, patch workflow, one finished commit per item) and tools/check.sh. The check fails on an empty, placeholder, truncated or >10%-shrunk index.html, on a parse error, or on failing tests. Verified: it passes on 41ba1ca and blocks a blanked file, a placeholder file and a half-length file.
+
 ## 2026-12-04T03:12-06:00 [IMPLEMENT] Gamepad support (Melee GameCube layout) [e2e7e683]
 
 - sampleP1Input now reads the first connected standard gamepad via navigator.getGamepads(). Left stick (deadzone 0.15) sets stickX/stickY and analog=true, OR-combined with keyboard/touch (never replaces). Buttons: 0=A, 2=B, 1/3=jump, 5=Z grab, 6/7 (value>0.3)=shield. Right stick past 0.7 forces an instant smash (ground) or matching aerial (air), bypassing light/heavy pending. gamepadconnected hides the touch UI.

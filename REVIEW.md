@@ -12,6 +12,13 @@ Tests: 169/169 (node tests/sim.js)
 | Shield drop, crouch cancel, SDI, jab reset | VERIFIED | Section 21 |
 | Fighters, menus, CPU levels, blood, KO effects | VERIFIED | Sections 22-26 |
 
+## Pre-filed findings (owner check at 2026-12-04T03:26 on 41ba1ca; implementer: fix these FIRST; reviewer: verify, add tests, carry into Previous items)
+| # | Finding | Evidence | Fix | Done when |
+| --- | --- | --- | --- | --- |
+| F1 | C-stick auto-repeats smashes while held | Stubbed `navigator.getGamepads` with axes[2] = 1 held for 120 frames: **5 smashes fired**. Melee: one flick = one smash. | In `sampleP1Input`, only emit `cstick` when the right stick crosses 0.7 from below (or changes 8-way direction). Keep a `prevCstick` like `prevOct`. | Holding the right stick fires exactly 1 smash; returning to neutral and flicking again fires a 2nd. |
+| F2 | Touch controls come back at every match start with a gamepad connected | `startMatch()` calls `show('ui', isTouch)`, which ignores the `gamepadconnected` hide | Track `padConnected` (set on `gamepadconnected`, cleared on `gamepaddisconnected`); use `show('ui', isTouch && !padConnected)` | With a pad connected, `#ui` stays hidden after `startMatch()` |
+| F3 | Process: `index.html` blanked again | `02f132b` ("Add ... gamepad support") deleted all 1882 lines; `4cb150b` ("Restore full index.html") was still empty; `e2e7e68` restored it. The live site was blank for about 20 s. | Follow **DEV_RULES.md**: targeted edits only, and run `bash tools/check.sh` before every commit | No commit with an empty, placeholder or >10%-shrunk `index.html`. The reviewer checks `git log --stat` for large deletions. |
+
 ## Changes for the next implementation pass (do in order)
 ### 1. Gamepad support (Melee GameCube layout)
 - Why: this is a Melee game with no controller support. Keyboard tilts are binary, so analog tilt vs smash and analog DI can't be done without a stick.
@@ -39,7 +46,8 @@ Tests: 169/169 (node tests/sim.js)
 8. Key remapping in the menu.
 
 ## Rules for the implementer
+- **Read DEV_RULES.md first.** Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.
 - Edit files in place; never delete, empty, or placeholder a file. If you can't finish, commit nothing.
 - Run `node --check` on the script and `node tests/sim.js` before committing; don't commit if the script doesn't parse.
 - One commit per item; the message must describe the actual diff.
-- Don't edit tests/ or REVIEW.md. Prepend to CHANGELOG.md, never rewrite it.
+- Don't edit tests/, tools/, REVIEW.md, GDD.md or DEV_RULES.md. Prepend to CHANGELOG.md, never rewrite it.

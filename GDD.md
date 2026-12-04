@@ -56,9 +56,11 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 | Fuzz: 5000 random frames vs CPU with rendering | no crash, no NaN |
 
 ## Process rules (both agents)
+**The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**
+
 1. Never delete, empty or placeholder a file. If a pass can't finish, commit nothing.
 2. Before committing: run `node --check` on the extracted script and `node tests/sim.js`. Don't commit if the script doesn't parse or tests fail.
 3. One commit per item. The commit message must describe the actual diff.
 4. Prepend to `CHANGELOG.md` with `[REVIEW]` or `[IMPLEMENT]` and the commit sha. Never rewrite old entries.
-5. Implementer: don't edit `tests/`, `REVIEW.md` or `GDD.md`. Reviewer: don't edit `index.html`.
+5. Implementer: don't edit `tests/`, `tools/`, `REVIEW.md`, `GDD.md` or `DEV_RULES.md`. Reviewer: don't edit `index.html`.
 6. No vague changelog words ("snappier", "polish"). Write what changed and the measured result.
