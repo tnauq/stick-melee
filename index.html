@@ -308,13 +308,14 @@ function applyHit(attacker, victim, dmg, baseKB, angle) {
   victim.ledge = false;
   victim.shieldStun = 0;
   victim.fastFalling = false;
-  const hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
+  let hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
+  if (attacker.attackType === "bair") hitDir = -attacker.facing;
   spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8 + Math.floor(dmg / 2), hitDir);
   shake = Math.min(8, 3 + Math.floor(dmg / 4));
 }
 
 function startAttack(p, type) {
-  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0) return;
+  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0) return; // commit through startup/recovery
   p.attackType = type;
   p.attackFrame = 1;
   p.hitThisMove = false;
@@ -325,7 +326,7 @@ function update() {
   if (matchState === "gameOver") return;
   const p0 = players[0];
 
-  if (p0.hitstun > 0 || p0.hitstop > 0 || p0.shieldStun > 0) {
+  if (p0.hitstun > 0 || p0.hitstop > 0 || p0.shieldStun > 0 || p0.attackFrame > 0) {
     // skip input during stun
   } else {
     let move = 0;
@@ -680,8 +681,9 @@ document.getElementById('shield').addEventListener('touchstart', e => {
 }, { passive: false });
 document.getElementById('shield').addEventListener('touchend', () => { players[0].shielding = false; });
 
-document.addEventListener('keydown', e => { keys[e.key] = true; e.preventDefault(); });
-document.addEventListener('keyup', e => { keys[e.key] = false; });
+document.addEventListener('keydown', e => { keys[e.code] = true; keys[e.key] = true; e.preventDefault(); });
+document.addEventListener('keyup', e => { keys[e.code] = false; keys[e.key] = false; });
+window.addEventListener('blur', () => { for (let k in keys) keys[k] = false; });
 </script>
 </body>
 </html>
