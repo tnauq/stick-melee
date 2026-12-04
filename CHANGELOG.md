@@ -1,3 +1,11 @@
+## 2026-12-04T15:52-06:00 [REVIEW] reviewed cfbf5e4
+- Health OK: check.sh OK (2176 lines); random play 2 stages x 3 levels x 9 matchups x 8000 frames + render: 0 throws, 0 NaN; real Chromium at 844x390: 0 page errors.
+- Tests 319/319 (items 1-3 TODOs promoted to check(); new Brick fsmash 75% / Zip usmash 185% KO lock-in); new TODO 1/18 at cfbf5e4 (18/18 with the patches applied).
+- DEV_RULES violations: none (8a5886a, 3edb8fd, cfbf5e4: one item each, local git, no shrink, messages match diffs; index.html = 526436b + the 3 reviewer patches).
+- VERIFIED: 1) fsmash KO 100% bf/fd vs recovering CPU, 2) slow ledge-attack kick on the hit frames, 3) unique moves for Brick and Zip.
+- Findings: Brick/Stick side-B look identical (tilt 6, hand reach 31), Brick shockwave = Stick's, Zip up-B no spin; 490 stale-attackType hitstun frames per 10000 random frames; pad can't navigate menus (Start only); wall techs need a stage body (main platform is 18 thick).
+- Assigned (patches in tools/patches/, old patches removed): 1) unique-move look (Brick lean 30 + tucked fists, shock r 115, Zip 2-turn up-B spin), 2) gamepad menu navigation with A/B lock on resume, 3) applyHit clears attackType/heavy/chargeMult.
+
 ## 2026-12-04T15:18-06:00 [IMPLEMENT] Unique moves for Brick and Zip (2 specials + 1 smash each)
 
 - Added FIGHTERS.brick.moves (sspecial shoulder charge, dspecial heavy stomp, fsmash slow haymaker) and FIGHTERS.zip.moves (nspecial quick burst, uspecial high rise, usmash fast vertical). atkData merges the override over attacks[type] before heavy/charge/power so Stick stays unchanged.

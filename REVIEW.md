@@ -1,43 +1,43 @@
 # Stick Melee Review
-Reviewed commit: 526436b   Review time: 2026-12-04T14:48-06:00
-Health: OK (`tools/check.sh` OK, 2165 lines; random play 2 stages x 3 CPU levels x 3 fighters x 8000 frames at 844x390 + render: 0 throws, 0 NaN)
-Tests: 308/308 (node tests/sim.js); TODO 1/10 at 526436b, 10/10 with the three new patches applied (2176 lines).
-DEV_RULES violations since last review: none. 3 commits (`9afb0cf` 2153 lines, `0bb904e` 2162, `526436b` 2165), one item each, local git (implementer@stick-melee.local), index.html never shrank, messages match the diffs, no reviewer-owned file touched. index.html at HEAD is byte-identical to `600ed7b` + the three reviewer patches. CHANGELOG entries at line 1, one per commit.
+Reviewed commit: cfbf5e4   Review time: 2026-12-04T15:52-06:00
+Health: OK (`tools/check.sh` OK, 2176 lines; random play 2 stages x 3 CPU levels x 9 matchups x 8000 frames at 844x390 + render: 0 throws, 0 NaN, longest attack 80 frames, longest action 86, 0 grounded-helpless frames; real Chromium at 844x390 (touch): 0 page errors, title + match render)
+Tests: 319/319 (node tests/sim.js); TODO 1/18 at cfbf5e4, 18/18 with the three new patches applied (2225 lines).
+DEV_RULES violations since last review: none. 3 commits (`8a5886a` 2165 lines, `3edb8fd` 2166, `cfbf5e4` 2176), one item each, local git (implementer@stick-melee.local), index.html never shrank, messages match the diffs, no reviewer-owned file touched. index.html at HEAD is byte-identical to `526436b` + the three reviewer patches. CHANGELOG entries at line 1, one per commit.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. Point-blank gaps + nair reach | VERIFIED (`9afb0cf`) | jab/utilt hit dx 0 and 4, dsmash dx -8..8; nair front 56, back -48; jab max reach 64-80 kept. Promoted to `check()` (36). |
-| 2. Final Destination stage | VERIFIED (`0bb904e`) | default battlefield; `m-stage` bf -> fd -> bf, label "Battlefield" -> "Final Dest."; fd = 1 platform 350+900; spawn grounded, resize keeps fd; right ledge grabbable; Hard CPU recovers 10/10; fd fuzz clean. Camera `VIEW` x 200-1400 shows both fd edges (350/1250). Promoted (37). |
-| 3. Ledge hang limit + slow options at 100%+ | VERIFIED (`526436b`) with a visual bug | hanging at 290, dropped by 305, noLedgeT 25; getup dur 30/50; ledge roll 40/60 ends 90 in; ledge attack at 120% hits for 8. **But** at 120% the hit lands on frame 43 while the kick pose and trail (`poseFor` case `'ledgeattack'`, `swinging` in the trail code) still run on frames 22-29: the opponent is hit by a retracted leg 14 frames after the kick. -> item 2. Promoted (38). |
-| Play-test (new) | FINDING | The GDD "fsmash from center KOs at 80-110% (now 90%)" was measured with an idle victim. At 90% the victim lands on stage at x 1192, slides off the edge (bf main ends 1160) and falls. With a recovering Hard CPU victim the real value is **115% on bf, 110% on fd** (charged 75, usmash 145). Test fixed (section 19 now uses the Hard CPU victim); -> item 1. |
-| Backlog 1 (stale `attackType` in hitstun) | still present, low impact | Random play: 6520 frames with hitstun > 0, `attackType` set, `attackFrame` 0. All readers found (`AIR_LANDING_LAG` check, `applyHit` bair/special colour, trail) are guarded by `attackFrame` or run after `startAction`, which clears it. Kept in backlog. |
+| 1. Fsmash KO vs recovering CPU 115% -> 100% | VERIFIED (`8a5886a`) | `koPercent`: bf 100%, fd 100%; charged 65, usmash 145, jab never, Zip/Stick/Brick 85/100/125. Promoted to `check()` (19). |
+| 2. Slow ledge attack: kick on the hit frames | VERIFIED (`3edb8fd`) | 50%: hit 23 in swing 21-28; 120%: hit 43 in swing 41-48 (was 22-29). Promoted (39). |
+| 3. Unique moves for Brick and Zip | VERIFIED (`cfbf5e4`) | Stick 12/16/14/10 unchanged; Brick side-B 17 dmg frame 11 (Stick 7), fsmash 21 frame 11 (8), down-B 15; Zip neutral-B 5 frame 6 (9), usmash 10 frame 5 (7), up-B rise 324 (Stick 192). 9-matchup fuzz clean. Promoted (40). New lock-in test: Brick fsmash KOs Stick at 75%, Zip usmash at 185% (GDD targets 65-90 / 165-205). |
+| Play-test: Pillar 3 on the new moves | FINDING -> item 1 | Brick side-B and Stick side-B have the same pose: body tilt 6 on every active frame for both, max hand reach 31 for both (`bodyPose` table `T`, `armTarget` -> `ATTACK_ARMS`). Brick down-B shock r 70 = Stick's. Zip up-B tilt fixed at -10 like Stick's. Only the stats differ. |
+| Backlog 5 (stale `attackType` in hitstun) | still present | 490 frames in 2 x 5000 random frames (hitstun > 0, `attackFrame` 0, `attackType` set); a victim hit during a heavy 1.3x fsmash startup keeps `fsmash/true/1.3`. With item 1, `bodyPose` calls `atkData`, so stale fields would now feed rendering. -> item 3. |
+| Backlog 2 (wall techs) | re-scoped | Both stages' main platform is 18 units thick (`getPlatforms`): there is no wall to tech on. Needs a stage body first; moved down. |
 
 ## Changes for the next implementation pass (do in order)
-Each item has a reviewer-made patch in `tools/patches/`, generated against `526436b` and verified on a scratch copy (all three applied in order: 308/308, TODO 10/10, random play 144000 frames clean, 2176 lines). Apply with `git apply --check tools/patches/<file> && git apply tools/patches/<file>`, run `bash tools/check.sh`, commit. If `--check` fails, make the same edits by hand.
+Each item has a reviewer-made patch in `tools/patches/`, generated against `cfbf5e4` and verified on a scratch copy (applied in order: 319/319 after each, TODO 5/18 -> 16/18 -> 18/18; random play 9 matchups x 2 stages x 3 levels x 8000 frames clean; KO% unchanged; 2225 lines). Apply with `git apply --check tools/patches/<file> && git apply tools/patches/<file>`, run `bash tools/check.sh`, commit. If `--check` fails, make the same edits by hand.
 
-### 1. Fsmash KO% against a recovering opponent: 115% -> 100%
-- Why: `koPercent` (section 19) now lets the victim recover as the Hard CPU. Measured at 526436b: fsmash 115% bf / 110% fd (target 90-110 on both), charged 75, usmash 145.
-- Change: `tools/patches/item1-fsmash-kbg.patch`: in `attacks`, `fsmash` `kbg: 110` -> `kbg: 120`. Nothing else.
-- Done when (section 19 TODO "Item 1"): fsmash KOs 90-110% on battlefield and fd (patch: 100/100). Kept: charged 60-85 (patch: 65), usmash 120-160 (145), jab never KOs, Zip < Stick < Brick (patch: 85/100/125).
+### 1. Unique-move look: Brick shoulder charge, Brick shockwave, Zip up-B spin
+- Why: Pillar 3 ("every state has a distinct pose"). Measured at cfbf5e4: Brick and Stick side-B both tilt 6, hand reach 31; Brick down-B shock r 70 like Stick; Zip up-B body tilt fixed -10 like Stick.
+- Change: `tools/patches/item1-unique-move-visuals.patch`: `FIGHTERS.brick.moves.sspecial` gets `lean: 30, arms: { wind: [-25, 135], strike: [15, 140], far: [-5, 135] }`, `dspecial` gets `shockR: 115`, `FIGHTERS.zip.moves.uspecial` gets `spin: 2`. `bodyPose`: after the `T` table lean, `atkData(p).lean` replaces the tilt and `spin` turns the body `360 * spin` over `active + 6` frames after startup. `armTarget`: `A = atk.arms || ATTACK_ARMS[p.attackType]`. Both shock effects use `atk.shockR || 70`; in `onLand` read it into `shockR` **before** `startAction` (it clears `attackType`; reading it after throws `Cannot read properties of undefined (reading 'shockR')`, which the training and 2P fuzz tests caught on the first draft).
+- Done when (section 41 TODO "Item 1"): Brick side-B tilt >= 25 on all active frames, Stick's <= 10 (patch: 30 / 6); Brick side-B hand reach 12+ below Stick's (19 vs 31); Zip up-B total spin >= 600 deg, Stick up-B stays -10 (730); Brick down-B shock r >= 110 on the ground and on landing, Stick 70 (115/115); all Brick/Zip specials and smashes, light and heavy, 60 frames + render, no throw. Kept: section 40 damage/frame/rise checks.
 
-### 2. Slow ledge attack: draw the kick on the hit frames
-- Why: at 100%+ `ledgeOptions` adds 20 frames and the hit moved to `a.dur - 16 .. a.dur - 13` (frames 44-47 at 120%), but `poseFor` case `'ledgeattack'` (`a.t < 22`, `kick = a.t <= 30`) and the `swinging` trail check (`a.type === 'ledgeattack' && a.t >= 22 && a.t <= 30`) use fixed frames. Measured at 120%: hit frame 43, swing frames 21-28.
-- Change: `tools/patches/item2-ledgeattack-kick.patch`: both places use `lt = a.t - (a.dur - 40)` instead of `a.t` (below 100% `lt === a.t`, so nothing changes there).
-- Done when (section 39 TODO "Item 2"): at 50% and 120% the hit frame is inside the swing frames (patch: 23 in 21-28, 43 in 41-48); at 120% the swing starts on frame 40+, at 50% on 21-22.
+### 2. Gamepad menu navigation (title, pause, game over)
+- Why: a pad player can only press Start (`pollPadButtons` reads button 9 only); stage, fighters, CPU level, training, Restart and Quit need a mouse or touch.
+- Change: `tools/patches/item2-pad-menu-nav.patch`: in `pollPadButtons`, after the Start handling, OR all pads into `nav = { up: axes[1] < -0.6 || btn 12, down: axes[1] > 0.6 || btn 13, a: btn 0, b: btn 1 }`; `MENU_ITEMS` per screen (`menu`, `paused`, `gameOver`); `menuItems()` skips buttons with class `hidden`; `markMenuSel()` keeps exactly one `.sel`. Edges move `menuSel` (wraps), A calls the button's tap handler (`TAP[id]`, filled by `bindTap`), B in pause calls `togglePause()`. Entering a screen resets the highlight to the first item and treats buttons already held as old. A/B that acted on a menu set `padMenuLock`; `sampleP1Input` ignores pad buttons 0-3 while it is set, and it clears once A and B are both released. CSS `.overlay button.sel { border-color: #ffd23f; box-shadow: 0 0 0 3px #ffd23f; }`.
+- Done when (section 42 TODO "Item 2"): highlight starts on `m-p1`; stick down x2 -> `m-p2`, D-pad down -> `m-lvl`, up -> `m-p2`; holding down 30 polls = one step; up from the top wraps to `m-training`; A on Stage cycles battlefield -> fd and stays on the title; A on FIGHT! starts, no `.sel` while playing; Start -> `p-resume`, down -> `p-restart` -> `p-menu` in versus, -> `p-cpumode` in training; A on Resume held 12 frames starts no attack (without the lock: fsmash); B resumes without jumping (without the lock: rise 186); game over -> `o-rematch`, A rematches; an A held when a menu opens presses nothing until re-pressed; 4000-poll pad fuzz: no throw, exactly one `.sel` on menus, none in play.
 
-### 3. Unique moves for Brick and Zip (2 specials + 1 smash each)
-- Why: all three fighters share one move table; they differ only in physics and `power`. Backlog #2 since 1909408.
-- Change: `tools/patches/item3-unique-moves.patch`: `FIGHTERS.brick.moves = { sspecial: { startup: 10, active: 5, dmg: 15, bkb: 35, kbg: 85, selfVel: 8 }, dspecial: { startup: 8, dmg: 13, kbg: 80, stomp: 20 }, fsmash: { startup: 10, dmg: 19, kbg: 115 } }`; `FIGHTERS.zip.moves = { nspecial: { startup: 5, recovery: 10, dmg: 6, kbg: 60 }, uspecial: { startup: 3, dmg: 5, rise: 21 }, usmash: { startup: 4, dmg: 11, bkb: 30, kbg: 150 } }`; `atkData(p)` merges `p.s.moves[p.attackType]` over `attacks[type]` before heavy/charge/power. Stick has no `moves`.
-- Done when (section 40 TODO "Item 3"): Stick damage unchanged (sspecial 12, fsmash 16, usmash 14, nspecial 10); Brick side-B 17 dmg and first hit 3+ frames after Stick's (patch: 11 vs 7); Brick fsmash 21 dmg, 3+ frames later (11 vs 8); Brick ground down-B 15; Zip neutral-B 5 dmg, 3+ frames earlier (6 vs 9); Zip usmash 10 dmg, 2+ frames earlier (5 vs 7); Zip up-B rises 1.4x+ Stick's (324 vs 192). Kept: 9-matchup fuzz clean.
+### 3. A hit clears the victim's move state
+- Why: `applyHit` sets `victim.attackFrame = 0` but leaves `attackType`, `heavy`, `chargeMult`. Measured: 490 stale frames in 2 x 5000 random frames; a victim hit in a heavy 1.3x fsmash startup keeps `fsmash/true/1.3`. Item 1 makes `bodyPose` call `atkData`, so this state must be clean.
+- Change: `tools/patches/item3-applyhit-clear-move.patch`: `victim.attackFrame = 0; victim.attackType = null; victim.heavy = false; victim.chargeMult = 1;` in `applyHit`.
+- Done when (section 43 TODO "Item 3"): that victim ends with `null/false/1`; 0 stale frames in the 2 x 5000 random frames.
 
 ## Backlog (not this pass, in priority order)
-1. Distinct visuals for the unique moves (Brick shoulder-charge pose, Zip up-B spin) so Pillar 3 holds; trail colour stays B-pink.
-2. Wall/ceiling techs and wall jumps on the main stage sides.
-3. Gamepad menu navigation (stick/D-pad + A on the title-screen options and the pause menu) and key/button remapping.
-4. Music: a short synthesized loop per stage, separate volume from SFX.
-5. `applyHit`: clear `victim.attackType`, `heavy`, `chargeMult` with `attackFrame = 0` (no measured effect today, see above).
-6. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
+1. Gamepad button remapping (title-screen "Controls" page, stored in `settings`), now that menus are pad-navigable.
+2. Music: a short synthesized loop per stage, separate volume from SFX.
+3. Distinct looks for the other unique moves (Brick fsmash wind-up, Zip neutral-B / usmash), same `lean` / `arms` fields.
+4. Stage body under the main platform (walls), then wall techs and wall jumps.
+5. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
 
 ## Rules for the implementer
 - Read DEV_RULES.md first. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.

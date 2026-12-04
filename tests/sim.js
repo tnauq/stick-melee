@@ -570,7 +570,7 @@ function koPercent(move, mult = 1, stage = 'battlefield', victimF = 'stick') {
 }
 {
   const fs = koPercent('fsmash'), fsc = koPercent('fsmash', 1.367), us = koPercent('usmash'), jab = koPercent('jab'), fsFd = koPercent('fsmash', 1, 'fd');
-  todo('Item 1: Fsmash from center KOs a recovering Hard CPU at 90-110% (battlefield and fd)', fs >= 90 && fs <= 110 && fsFd >= 90 && fsFd <= 110, `bf ${fs}% fd ${fsFd}% (115/110 at 526436b)`);
+  check('Fsmash from center KOs a recovering Hard CPU at 90-110% (battlefield and fd)', fs >= 90 && fs <= 110 && fsFd >= 90 && fsFd <= 110, `bf ${fs}% fd ${fsFd}% (115/110 at 526436b)`);
   check('Full-charge fsmash KOs a recovering CPU earlier than uncharged, at 60-85%', fsc >= 60 && fsc <= 85 && fsc < fs, `${fsc}%`);
   check('Usmash KOs a recovering CPU vertically around 120-160%', us >= 120 && us <= 160, `${us}%`);
   check('Jab never KOs', jab === Infinity);
@@ -1537,7 +1537,7 @@ function bootStage(stage, extra = {}) {
   check('Ledge rules: ledge attack at 120% still hits a target 50 in (8 damage)', v.hp === 8, `dmg=${v.hp}`);
 }
 
-// ---------- 39. Slow ledge attack: the kick is drawn on the hit frames (REVIEW item 2, TODO until verified) ----------
+// ---------- 39. Slow ledge attack: the kick is drawn on the hit frames (VERIFIED at 3edb8fd) ----------
 // Measured at 526436b: at 120% the hit lands on action frame 43 but the kick pose / trail ("swinging") run on frames 22-29.
 function ledgeAttackTiming(hp) {
   const { g, a } = onLedge(); const main = g.platforms()[0]; const v = p(g, 1); a.hp = hp; steps(g, 8); v.hp = 0;
@@ -1553,11 +1553,11 @@ function ledgeAttackTiming(hp) {
 {
   const lo = ledgeAttackTiming(50), hi = ledgeAttackTiming(120);
   const inside = r => r.hitT !== null && r.s0 !== null && r.hitT >= r.s0 && r.hitT <= r.s1;
-  todo('Item 2: ledge attack at 50% and 120%: the hit frame is inside the swing (trail) frames', inside(lo) && inside(hi), `50%: hit ${lo.hitT} swing ${lo.s0}-${lo.s1}; 120%: hit ${hi.hitT} swing ${hi.s0}-${hi.s1}`);
-  todo('Item 2: at 120% the swing starts on frame 40+ (no kick during the slow climb), at 50% unchanged (frame 21-22)', hi.s0 >= 40 && lo.s0 >= 20 && lo.s0 <= 22, `120%: ${hi.s0}, 50%: ${lo.s0}`);
+  check('Ledge attack: ledge attack at 50% and 120%: the hit frame is inside the swing (trail) frames', inside(lo) && inside(hi), `50%: hit ${lo.hitT} swing ${lo.s0}-${lo.s1}; 120%: hit ${hi.hitT} swing ${hi.s0}-${hi.s1}`);
+  check('Ledge attack: at 120% the swing starts on frame 40+ (no kick during the slow climb), at 50% unchanged (frame 21-22)', hi.s0 >= 40 && lo.s0 >= 20 && lo.s0 <= 22, `120%: ${hi.s0}, 50%: ${lo.s0}`);
 }
 
-// ---------- 40. Unique moves per fighter (REVIEW item 3, TODO until verified) ----------
+// ---------- 40. Unique moves per fighter (VERIFIED at cfbf5e4) ----------
 // Interface: FIGHTERS[key].moves = { <attack type>: { field overrides } }, merged into attacks[type] by atkData(p) before heavy/charge/power.
 function fighterHit(fighter, type, dx = 40) {
   const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false } }); g.setCpu(false); steps(g, 30);
@@ -1574,16 +1574,26 @@ function upBHeight(fighter) {
 {
   const S = t => fighterHit('stick', t), B = t => fighterHit('brick', t), Z = t => fighterHit('zip', t);
   const st = { ss: S('sspecial'), fs: S('fsmash'), us: S('usmash'), ns: S('nspecial'), ds: S('dspecial', 30) };
-  todo('Item 3: Stick unchanged: sspecial 12, fsmash 16, usmash 14, nspecial 10 damage', st.ss.dmg === 12 && st.fs.dmg === 16 && st.us.dmg === 14 && st.ns.dmg === 10, `${st.ss.dmg}/${st.fs.dmg}/${st.us.dmg}/${st.ns.dmg}`);
+  check('Unique moves: Stick unchanged: sspecial 12, fsmash 16, usmash 14, nspecial 10 damage', st.ss.dmg === 12 && st.fs.dmg === 16 && st.us.dmg === 14 && st.ns.dmg === 10, `${st.ss.dmg}/${st.fs.dmg}/${st.us.dmg}/${st.ns.dmg}`);
   const bss = B('sspecial'), bfs = B('fsmash'), bds = fighterHit('brick', 'dspecial', 30);
-  todo('Item 3: Brick side-B: 17 damage (15 x 1.12), first hit 3+ frames later than Stick\'s', bss.dmg === 17 && bss.frame >= st.ss.frame + 3, `dmg ${bss.dmg} frame ${bss.frame} vs stick ${st.ss.frame}`);
-  todo('Item 3: Brick fsmash: 21 damage (19 x 1.12), first hit 3+ frames later than Stick\'s', bfs.dmg === 21 && bfs.frame >= st.fs.frame + 3, `dmg ${bfs.dmg} frame ${bfs.frame} vs stick ${st.fs.frame}`);
-  todo('Item 3: Brick down-B on the ground: 15 damage (13 x 1.12)', bds.dmg === 15, `dmg ${bds.dmg} (stick ${st.ds.dmg})`);
+  check('Unique moves: Brick side-B: 17 damage (15 x 1.12), first hit 3+ frames later than Stick\'s', bss.dmg === 17 && bss.frame >= st.ss.frame + 3, `dmg ${bss.dmg} frame ${bss.frame} vs stick ${st.ss.frame}`);
+  check('Unique moves: Brick fsmash: 21 damage (19 x 1.12), first hit 3+ frames later than Stick\'s', bfs.dmg === 21 && bfs.frame >= st.fs.frame + 3, `dmg ${bfs.dmg} frame ${bfs.frame} vs stick ${st.fs.frame}`);
+  check('Unique moves: Brick down-B on the ground: 15 damage (13 x 1.12)', bds.dmg === 15, `dmg ${bds.dmg} (stick ${st.ds.dmg})`);
   const zns = Z('nspecial'), zus = Z('usmash');
-  todo('Item 3: Zip neutral-B: 5 damage (6 x 0.9), first hit 3+ frames earlier than Stick\'s', zns.dmg === 5 && zns.frame <= st.ns.frame - 3, `dmg ${zns.dmg} frame ${zns.frame} vs stick ${st.ns.frame}`);
-  todo('Item 3: Zip usmash: 10 damage (11 x 0.9), first hit 2+ frames earlier than Stick\'s', zus.dmg === 10 && zus.frame <= st.us.frame - 2, `dmg ${zus.dmg} frame ${zus.frame} vs stick ${st.us.frame}`);
+  check('Unique moves: Zip neutral-B: 5 damage (6 x 0.9), first hit 3+ frames earlier than Stick\'s', zns.dmg === 5 && zns.frame <= st.ns.frame - 3, `dmg ${zns.dmg} frame ${zns.frame} vs stick ${st.ns.frame}`);
+  check('Unique moves: Zip usmash: 10 damage (11 x 0.9), first hit 2+ frames earlier than Stick\'s', zus.dmg === 10 && zus.frame <= st.us.frame - 2, `dmg ${zus.dmg} frame ${zus.frame} vs stick ${st.us.frame}`);
   const hz = upBHeight('zip'), hs = upBHeight('stick');
-  todo('Item 3: Zip up-B rises 1.4x+ as high as Stick\'s', hz >= hs * 1.4, `zip ${hz.toFixed(0)} stick ${hs.toFixed(0)}`);
+  check('Unique moves: Zip up-B rises 1.4x+ as high as Stick\'s', hz >= hs * 1.4, `zip ${hz.toFixed(0)} stick ${hs.toFixed(0)}`);
+  // Attacker-side KO targets (GDD, measured at cfbf5e4: Brick fsmash 75%, Zip usmash 185% vs a recovering Hard CPU Stick).
+  const koBy = (atkF, move) => { for (let pct = 0; pct <= 300; pct += 5) {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: atkF, p2: 'stick', level: 2, blood: false } }); g.setCpu(false); steps(g, 30);
+    const a = p(g, 0), v = p(g, 1), main = g.platforms()[0]; a.x = main.x + main.w / 2; a.facing = 1; v.hp = pct; g.startAttack(a, move); let hit = false;
+    for (let i = 0; i < 25; i++) { if (!hit) { v.x = a.x + 40; v.y = a.y - (move === 'usmash' ? 20 : 0); v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.action = null; } const h = v.hp; g.update(); if (v.hp > h) hit = true; }
+    g.setCpu(true); const s0 = v.stocks;
+    for (let i = 0; i < 600 && v.stocks === s0; i++) { a.x = main.x + 60; a.y = main.y - 1; a.vx = 0; a.vy = 0; a.hp = 0; a.attackFrame = 0; a.action = null; g.update(); }
+    if (v.stocks < s0) return pct; } return Infinity; };
+  const bfk = koBy('brick', 'fsmash'), zuk = koBy('zip', 'usmash');
+  check('Brick fsmash KOs a recovering Stick at 65-90% (heavy hitter); Zip usmash at 165-205% (weak)', bfk >= 65 && bfk <= 90 && zuk >= 165 && zuk <= 205, `brick fsmash ${bfk}%, zip usmash ${zuk}%`);
   let err = null, nan = 0; const F = ['stick', 'brick', 'zip'];
   for (const f1 of F) for (const f2 of F) {
     const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f1, p2: f2, level: 2, blood: true } }); g.setCpu(true);
@@ -1592,6 +1602,118 @@ function upBHeight(fighter) {
       if (g.players.some(q => ![q.x, q.y, q.hp].every(Number.isFinite))) nan++; if (g.state() === 'gameOver') g.restartMatch(); }
   }
   check('All 9 fighter matchups: 600 random frames vs Hard CPU + render, no throw, no NaN', !err && nan === 0, `err=${err} nan=${nan}`);
+}
+
+// ---------- 41. Unique-move visuals (REVIEW item 1 at cfbf5e4, TODO until verified) ----------
+// Pillar 3: Brick's shoulder charge, Brick's ground pound and Zip's up-B must not look like Stick's moves.
+// Interface: FIGHTERS[key].moves[type] may carry lean (body tilt, degrees), arms ({ wind, strike, far } like ATTACK_ARMS), spin (turns), shockR.
+function movePoseTrace(fighter, type, frames = 30) {
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false } }); g.setCpu(false); steps(g, 30);
+  const a = p(g, 0); p(g, 1).x = a.x + 500; a.facing = 1; const bodyPose = g.opt('bodyPose'); g.startAttack(a, type);
+  const out = []; let shockR = null, e0 = g.effects().length;
+  for (let i = 0; i < frames && a.attackFrame > 0; i++) {
+    g.update(); g.render();
+    const h = g.handWorld(a);
+    out.push({ f: a.attackFrame - 1, tilt: a.attackFrame > 0 ? bodyPose(a).tilt : null, reach: h ? (h.x - a.x) * a.facing : null });
+    g.effects().slice(e0).forEach(e => { if (e.kind === 'shock') shockR = Math.max(shockR || 0, e.r); }); e0 = g.effects().length;
+  }
+  return { out, shockR, g };
+}
+{
+  const act = (tr, st, ac) => tr.out.filter(o => o.f > st && o.f <= st + ac && o.tilt !== null);
+  const bss = movePoseTrace('brick', 'sspecial'), sss = movePoseTrace('stick', 'sspecial');
+  const bA = act(bss, 10, 5), sA = act(sss, 6, 4);
+  const bMinTilt = Math.min(...bA.map(o => o.tilt)), sMaxTilt = Math.max(...sA.map(o => Math.abs(o.tilt)));
+  todo('Item 1: Brick side-B leans 25+ degrees forward on every active frame; Stick side-B stays at 10 or less', bA.length >= 4 && bMinTilt >= 25 && sMaxTilt <= 10, `brick min ${bMinTilt.toFixed(0)} over ${bA.length} frames, stick max ${sMaxTilt.toFixed(0)}`);
+  const bReach = Math.max(...bA.map(o => o.reach)), sReach = Math.max(...sA.map(o => o.reach));
+  todo('Item 1: Brick side-B keeps the fists tucked: max hand reach on active frames 12+ less than Stick\'s', bReach <= sReach - 12, `brick ${bReach.toFixed(0)} stick ${sReach.toFixed(0)}`);
+  const zup = movePoseTrace('zip', 'uspecial'), sup = movePoseTrace('stick', 'uspecial');
+  let spin = 0; for (let i = 1; i < zup.out.length; i++) if (zup.out[i].tilt !== null && zup.out[i - 1].tilt !== null) spin += Math.abs(zup.out[i].tilt - zup.out[i - 1].tilt);
+  const sTilts = sup.out.filter(o => o.tilt !== null).map(o => o.tilt);
+  todo('Item 1: Zip up-B spins the body 600+ degrees in total; Stick up-B keeps its fixed -10 lean', spin >= 600 && sTilts.every(t => t === -10), `zip ${spin.toFixed(0)} deg, stick tilts ${[...new Set(sTilts)].join(',')}`);
+  const bds = movePoseTrace('brick', 'dspecial'), sds = movePoseTrace('stick', 'dspecial');
+  // Air down-B: shock on landing.
+  const airShock = f => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, blood: false } }); g.setCpu(false); steps(g, 30);
+    const a = p(g, 0); p(g, 1).x = a.x + 500; a.y -= 150; a.onGround = false; a.vy = 0; g.startAttack(a, 'dspecial'); let r = null, e0 = g.effects().length;
+    for (let i = 0; i < 60; i++) { g.update(); g.effects().slice(e0).forEach(e => { if (e.kind === 'shock') r = Math.max(r || 0, e.r); }); e0 = g.effects().length; } return r; };
+  const bAir = airShock('brick'), sAir = airShock('stick');
+  todo('Item 1: Brick down-B shockwave radius 110+ on the ground and on landing; Stick\'s stays 70', bds.shockR >= 110 && bAir >= 110 && sds.shockR === 70 && sAir === 70, `brick ground ${bds.shockR} air ${bAir}, stick ${sds.shockR}/${sAir}`);
+  let err = null;
+  for (const f of ['brick', 'zip']) for (const t of ['sspecial', 'uspecial', 'dspecial', 'fsmash', 'usmash', 'nspecial']) for (const hv of [false, true]) {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, blood: false } }); g.setCpu(false); steps(g, 30);
+    try { g.startAttack(p(g, 0), t, hv); for (let i = 0; i < 60; i++) { g.update(); g.render(); } } catch (e) { err = f + ' ' + t + ': ' + e.message; }
+    if (![p(g, 0).x, p(g, 0).y].every(Number.isFinite)) err = err || f + ' ' + t + ' NaN';
+  }
+  todo('Item 1: every Brick/Zip special and smash, light and heavy, runs 60 frames + render with no throw or NaN', !err, `err=${err}`);
+}
+
+// ---------- 42. Gamepad menu navigation (REVIEW item 2 at cfbf5e4, TODO until verified) ----------
+// Stick / D-pad up-down moves a highlight (class 'sel') over the visible buttons of the title, pause and game-over screens;
+// A (button 0) presses it, B (button 1) resumes from pause. pollPadButtons() runs once per animation frame in the game.
+const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-menu', 'o-rematch', 'o-menu'];
+{
+  const g = bootPad(); const poll = () => tryVal(() => g.opt('pollPadButtons')()) , sel = () => MENU_IDS.filter(id => g.el(id).classList.contains('sel'));
+  const press = (i, n = 1) => { for (let k = 0; k < n; k++) { g.btn(i, true); poll(); g.btn(i, false); poll(); } };
+  const stick = (y, n = 1) => { for (let k = 0; k < n; k++) { g.pad.axes[1] = y; poll(); g.pad.axes[1] = 0; poll(); } };
+  tryVal(() => g.opt('openMenu')()); poll();
+  const s0 = sel().join(',');
+  stick(1, 2); const s1 = sel().join(',');
+  press(13); const s2 = sel().join(',');
+  press(12); const s3 = sel().join(',');
+  g.pad.axes[1] = 1; for (let i = 0; i < 30; i++) poll(); g.pad.axes[1] = 0; poll(); const s4 = sel().join(',');
+  todo('Item 2: title menu: highlight starts on m-p1, stick down x2 -> m-p2, D-pad down -> m-lvl, D-pad up -> m-p2, holding down 30 polls moves one step', s0 === 'm-p1' && s1 === 'm-p2' && s2 === 'm-lvl' && s3 === 'm-p2' && s4 === 'm-lvl', `${s0} / ${s1} / ${s2} / ${s3} / ${s4}`);
+  stick(-1, 4); const w = sel().join(',');
+  todo('Item 2: up from the first item wraps to the last (m-training)', w === 'm-training', w);
+  stick(1, 1); stick(1, 4); const st0 = g.settings.stage; press(0); const st1 = g.settings.stage;
+  todo('Item 2: A on the highlighted Stage button cycles the stage and stays on the title screen', sel().join(',') === 'm-stage' && st0 !== st1 && g.state() === 'menu', `${sel()} ${st0} -> ${st1} state ${g.state()}`);
+  stick(1, 3); const onStart = sel().join(','); press(0);
+  todo('Item 2: A on FIGHT! starts the match; no button keeps the highlight while playing', onStart === 'm-start' && g.state() === 'playing' && sel().length === 0, `on ${onStart}, state ${g.state()}, sel [${sel()}]`);
+  tryVal(() => g.opt('countdown = 0')); steps(g, 30); press(9); const ps = sel().join(','); stick(1); const ps1 = sel().join(','); stick(1); const ps2 = sel().join(',');
+  todo('Item 2: Start pauses with p-resume highlighted; down skips the hidden training buttons (p-restart, then p-menu)', ps === 'p-resume' && ps1 === 'p-restart' && ps2 === 'p-menu', `${ps} / ${ps1} / ${ps2}`);
+  stick(-1, 2); const a = p(g, 0), beforeA = g.state(); g.btn(0, true); poll(); const afterA = g.state(); let atk = null;
+  for (let i = 0; i < 30; i++) { if (i === 12) g.btn(0, false); g.update(); poll(); if (a.attackFrame > 0) atk = a.attackType; }
+  todo('Item 2: A on Resume resumes, and that A press (held 12 frames) does not start an attack in game', beforeA === 'paused' && afterA === 'playing' && atk === null, `state ${beforeA} -> ${afterA}, attack ${atk}`);
+  {
+    const b = bootPad(); ground(b); const bp = () => tryVal(() => b.opt('pollPadButtons')()), q = p(b, 0);
+    b.btn(9, true); bp(); b.btn(9, false); bp(); const beforeB = b.state(), y0 = q.y; b.btn(1, true); bp(); const afterB = b.state(); let minY = q.y;
+    for (let i = 0; i < 20; i++) { if (i === 10) b.btn(1, false); b.update(); bp(); minY = Math.min(minY, q.y); }
+    todo('Item 2: B in the pause menu resumes, and that B press (held 10 frames) does not jump', beforeB === 'paused' && afterB === 'playing' && y0 - minY < 2, `state ${beforeB} -> ${afterB}, rise ${(y0 - minY).toFixed(1)}`);
+  }
+  tryVal(() => g.opt("matchState = 'gameOver'")); poll(); const go = sel().join(','); press(0);
+  todo('Item 2: game over: o-rematch highlighted, A starts a new match', go === 'o-rematch' && g.state() === 'playing', `${go} -> ${g.state()}`);
+  tryVal(() => g.opt("matchState = 'gameOver'")); g.btn(0, true); poll(); poll(); const held = g.state(); g.btn(0, false); poll(); press(0);
+  todo('Item 2: an A already held when a menu opens does not press anything until released and pressed again', held === 'gameOver' && g.state() === 'playing', `held: ${held}, after a new press: ${g.state()}`);
+  const t = bootPad(); tryVal(() => t.opt('startMatch')({ mode: 'training', countdown: 0 })); const tp = () => tryVal(() => t.opt('pollPadButtons')());
+  t.btn(9, true); tp(); t.btn(9, false); tp(); for (let k = 0; k < 2; k++) { t.pad.axes[1] = 1; tp(); t.pad.axes[1] = 0; tp(); }
+  const tsel = MENU_IDS.filter(id => t.el(id).classList.contains('sel')).join(',');
+  todo('Item 2: in training the pause menu reaches the training buttons (down x2 -> p-cpumode)', tsel === 'p-cpumode', tsel);
+  let err = null, bad = 0; const f = bootPad();
+  for (let i = 0; i < 4000 && !err; i++) {
+    if (i % 3 === 0) { [0, 1, 9, 12, 13].forEach(b => f.btn(b, Math.random() < 0.15)); f.pad.axes[1] = Math.random() < 0.2 ? (Math.random() < 0.5 ? -1 : 1) : 0; }
+    try { f.opt('pollPadButtons')(); } catch (e) { err = e.message + ' @' + i; }
+    const n = MENU_IDS.filter(id => f.el(id).classList.contains('sel')).length;   // checked right after the poll (a KO in update() shows it next poll)
+    if ((f.state() === 'playing' && n !== 0) || (f.state() !== 'playing' && n !== 1)) bad++;
+    try { if (f.state() === 'playing') f.update(); if (i % 4 === 0) f.render(); } catch (e) { err = e.message + ' @' + i; }
+  }
+  todo('Item 2: pad menu fuzz, 4000 polls of random A/B/Start/D-pad/stick: no throw, exactly one highlight on menus and none in play', !err && bad === 0, `err=${err} bad=${bad}`);
+}
+
+// ---------- 43. A hit cancels the victim's move state (REVIEW item 3 at cfbf5e4, TODO until verified) ----------
+{
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1;
+  v.x = a.x + 40; v.facing = -1; g.startAttack(v, 'fsmash', true, 1.3); g.update();
+  const before = `${v.attackType}/${v.heavy}/${v.chargeMult}`;
+  g.startAttack(a, 'jab'); let hit = false;
+  for (let i = 0; i < 10 && !hit; i++) { v.x = a.x + 40; v.y = a.y; const h = v.hp; g.update(); if (v.hp > h) hit = true; }
+  todo('Item 3: a victim hit during its own heavy charged fsmash startup has attackType null, heavy false, chargeMult 1', hit && v.attackType === null && v.heavy === false && v.chargeMult === 1, `before ${before}, after ${v.attackType}/${v.heavy}/${v.chargeMult}, hit ${hit}`);
+  let stale = 0, err = null;
+  for (const lv of [0, 2]) {
+    const r = boot(); r.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'brick', level: lv, blood: false } }); r.setCpu(true);
+    for (let i = 0; i < 5000 && !err; i++) { if (i % 4 === 0) ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'].forEach(k => { r.keys[k] = Math.random() < 0.2; });
+      try { r.update(); } catch (e) { err = e.message; }
+      r.players.forEach(q => { if (q.hitstun > 0 && q.attackFrame === 0 && q.attackType) stale++; }); if (r.state() === 'gameOver') r.restartMatch(); }
+  }
+  todo('Item 3: random play 2 x 5000 frames: 0 frames in hitstun with a leftover attackType', stale === 0 && !err, `stale ${stale} err=${err}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*.
 
-Last updated: 2026-12-04, build `526436b` (2165 lines; point-blank hitboxes, Final Destination, Melee ledge rules), tests 308/308 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-04, build `cfbf5e4` (2176 lines; fsmash KO 100%, slow ledge-attack kick aligned, unique moves for Brick and Zip), tests 319/319 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -30,6 +30,7 @@ Last updated: 2026-12-04, build `526436b` (2165 lines; point-blank hitboxes, Fin
 | Grab (Z) | Z | S + A | Button 5 |
 | Smash / aerial (C-stick) | - | - | Right stick past 0.7: one attack per flick; re-arms only after the stick returns inside 0.7 |
 | Pause / start | Esc / Enter | II button | Button 9 (Start): pauses/resumes, starts a match from the title or game-over screen |
+| Menus | Mouse / tap | Tap | Stick or D-pad (12/13) up-down = highlight, A = press, B = resume from pause (REVIEW item 2 at cfbf5e4) |
 | Training reset | R (training only) | Pause menu "Reset positions" (training only) | Pause menu "Reset positions" |
 | Hurtbox overlay | H (toggles `debugHitboxes`) | - | - |
 | P2 buttons (2-player versus) | A = Numpad1 / Comma, B = Numpad2 / Period, shield = Numpad3 / Slash / ShiftRight, grab = Numpad0 / Semicolon | - | Second connected pad (first pad = P1) |
@@ -58,18 +59,21 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - Hitboxes (`ac1f6c5`): `HITBOXES` table, circles anchored to `hand` / `foot` / `body` per attack (`attacks[t].hitboxes`), live only on active frames (`activeHitboxes`). `hitTest` = any active circle overlaps the victim's capsule (plus the haymaker low-profile rule). Players can overlap, so forward moves, jab, utilt and dsmash also hit a target 0-24 units in front (inner body circles, `eb57b71`, `9afb0cf`); nair front reach 56.
 - Local 2-player versus (`1909408`): title toggle `m-players` ("1 vs CPU" / "2 Players"), `isTwoP()`; per-slot input state `inState[slot]`; the CPU never drives P2 in 2P; game over "P1 WINS!" / "P2 WINS!". Training ignores it. P2 can tech-roll (`a1aa565`); Start on any connected pad pauses.
 - Stages (`0bb904e`): `battlefield` (main 720 + 3 soft platforms) and `fd` (one main platform 900 wide, no platforms), title button `m-stage`, `settings.stage`, `currentStage` read by `getPlatforms()`. Same blast zones and fixed camera on both.
-- Ledge rules (`526436b`): auto-drop after 300 frames hanging (no regrab for 30), getup/roll/attack take 20 more frames at 100%+ (same intangibility frames; the ledge-attack kick must be drawn on its hit frames, REVIEW item 2 at 526436b).
-- Unique moves (assigned, REVIEW item 3 at 526436b): `FIGHTERS[key].moves` overrides `attacks[type]` fields in `atkData`. Brick: slow heavy side-B shoulder charge, heavy ground pound down-B, slow 19-damage fsmash. Zip: fast weak neutral-B, high-rising up-B, fast usmash. Stick uses the base table.
+- Ledge rules (`526436b`, `3edb8fd`): auto-drop after 300 frames hanging (no regrab for 30), getup/roll/attack take 20 more frames at 100%+ (same intangibility frames); the ledge-attack kick and trail are drawn on the hit frames at any %.
+- Unique moves (`cfbf5e4`): `FIGHTERS[key].moves` overrides `attacks[type]` fields in `atkData`. Brick: slow heavy side-B shoulder charge (17 dmg, frame 11), heavy ground pound down-B (15), slow 21-damage fsmash (frame 11). Zip: fast weak neutral-B (frame 6), up-B rising 1.7x Stick's, fast usmash (frame 5). Stick uses the base table.
+- Unique-move look (assigned, REVIEW item 1 at cfbf5e4): move overrides may carry `lean` (body tilt), `arms` (ATTACK_ARMS-style pose), `spin` (body turns) and `shockR`. Brick side-B leans 30 with fists tucked, Brick down-B shockwave r 115 (Stick 70), Zip up-B spins twice.
+- Gamepad menus (assigned, REVIEW item 2 at cfbf5e4): stick / D-pad up-down moves a highlight (`sel`) over title, pause and game-over buttons, A presses, B resumes from pause; the A/B press that closes a menu is ignored in game until released.
 - Presentation: articulated arms + knees, per-state poses, white trails (A) vs pink energy (B), charge orb + twinkle, Smash HUD, KO blast + flash + slow motion, synthesized SFX, blood that splats onto platforms (cleared on reset, toggleable), title / pause / game-over menus.
 
 ## Tuning targets (tests enforce these; don't change them without updating the test in the same review)
 | Target | Value |
 |---|---|
 | KO % measurement | victim = Hard CPU that recovers after the hit (section 19 `koPercent`); an idle victim sliding off the stage does not count |
-| Fsmash from center KO (Stick vs Stick, battlefield and fd) | 90-110% (now 115 bf / 110 fd; 100/100 with REVIEW item 1) |
-| Full-charge fsmash KO | 60-85%, below uncharged (now 75%) |
+| Fsmash from center KO (Stick vs Stick, battlefield and fd) | 90-110% (now 100 / 100) |
+| Full-charge fsmash KO | 60-85%, below uncharged (now 65%) |
 | Usmash vertical KO | 120-160% (now 145%) |
-| Fsmash KO by victim weight | Zip < Stick < Brick (now 95/115/135) |
+| Fsmash KO by victim weight | Zip < Stick < Brick (now 85/100/125) |
+| KO by attacker (vs recovering Hard CPU Stick) | Brick fsmash 65-90% (now 75), Zip usmash 165-205% (now 185) |
 | Jab | never KOs |
 | Haymaker vs crouch / slide | misses both; hits standing; fist 30-60 above the hip on active frames |
 | Crouch head drop | >= 22 units; crouched head top below the haymaker fist |

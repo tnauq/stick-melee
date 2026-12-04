@@ -1,0 +1,84 @@
+--- a/index.html
++++ b/index.html
+@@ -22,6 +22,7 @@
+ .overlay button { font-family: monospace; font-size: 17px; font-weight: bold; color: #fff; background: #2a2a44; border: 2px solid #667; border-radius: 10px; padding: 9px 14px; min-width: 190px; cursor: pointer; touch-action: manipulation; }
+ .overlay button:active { transform: scale(0.96); }
+ .overlay button.big { background: #ff5a5a; border-color: #fff; font-size: 22px; min-width: 240px; margin-top: 6px; }
++.overlay button.sel { border-color: #ffd23f; box-shadow: 0 0 0 3px #ffd23f; }   /* gamepad menu highlight */
+ .desc { font-size: 12px; color: #889; height: 14px; }
+ .hint { font-size: 11px; color: #778; max-width: 560px; text-align: center; line-height: 1.5; }
+ @media (max-height: 520px) {
+@@ -961,9 +962,11 @@
+       }
+       const b = idx => gp.buttons[idx] && (gp.buttons[idx].pressed || (gp.buttons[idx].value || 0) > 0.5);
+       const bv = idx => gp.buttons[idx] && (gp.buttons[idx].value || 0);
+-      gpAttack = gpAttack || b(0);
+-      gpSpecial = gpSpecial || b(2);
+-      gpJump = gpJump || b(1) || b(3);
++      if (!padMenuLock) {   // A/B that just pressed a menu button stay ignored until released
++        gpAttack = gpAttack || b(0);
++        gpSpecial = gpSpecial || b(2);
++        gpJump = gpJump || b(1) || b(3);
++      }
+       gpGrab = gpGrab || b(5);
+       gpShield = gpShield || bv(6) > 0.3 || bv(7) > 0.3;
+       const rsx = gp.axes[2] || 0, rsy = gp.axes[3] || 0;
+@@ -1988,6 +1991,46 @@
+     else if (matchState === 'playing' || matchState === 'paused') togglePause();
+   }
+   prevStart = start;
++  // Menu navigation on any pad: left stick / D-pad up-down moves the highlight, A presses it, B resumes from pause.
++  const nav = { up: false, down: false, a: false, b: false };
++  const btn = (gp, i) => { const b = gp.buttons && gp.buttons[i]; return !!(b && (b.pressed || (b.value || 0) > 0.5)); };
++  for (let i = 0; i < (pads ? pads.length : 0); i++) {
++    const gp = pads[i]; if (!gp) continue;
++    const ay = gp.axes && gp.axes.length > 1 ? gp.axes[1] : 0;
++    if (ay < -0.6 || btn(gp, 12)) nav.up = true;
++    if (ay > 0.6 || btn(gp, 13)) nav.down = true;
++    if (btn(gp, 0)) nav.a = true;
++    if (btn(gp, 1)) nav.b = true;
++  }
++  const items = menuItems();
++  if (items.length) {
++    if (menuSelState !== matchState) { menuSel = 0; menuSelState = matchState; prevNav = nav; }   // a button held while the menu opens doesn't act
++    if (nav.up && !prevNav.up) menuSel--;
++    if (nav.down && !prevNav.down) menuSel++;
++    markMenuSel();
++    const sel = menuItems()[menuSel];
++    if (nav.a && !prevNav.a && sel && TAP[sel]) { TAP[sel]({ preventDefault() {} }); padMenuLock = true; }
++    else if (nav.b && !prevNav.b && matchState === 'paused') { togglePause(); padMenuLock = true; }
++    if (menuSelState !== matchState) { menuSel = 0; menuSelState = menuItems().length ? matchState : null; markMenuSel(); }   // the press changed screens
++  } else { menuSelState = null; markMenuSel(); }
++  if (!nav.a && !nav.b) padMenuLock = false;
++  prevNav = nav;
++}
++// Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.
++const MENU_ITEMS = {
++  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-start', 'm-training'],
++  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-menu'],
++  gameOver: ['o-rematch', 'o-menu'],
++};
++let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
++function menuItems() {
++  return (MENU_ITEMS[matchState] || []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
++}
++function markMenuSel() {
++  const items = menuItems();
++  if (items.length) menuSel = ((menuSel % items.length) + items.length) % items.length;
++  for (const k in MENU_ITEMS) MENU_ITEMS[k].forEach(id => { const e = $(id); if (e && e.classList) e.classList.remove('sel'); });
++  const e = items.length ? $(items[menuSel]) : null; if (e && e.classList) e.classList.add('sel');
+ }
+ function loop(now) {
+   pollPadButtons();
+@@ -2072,9 +2115,11 @@
+   $('over-sub').textContent = `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
+   show('over', true); show('pausebtn', false);
+ }
++const TAP = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button
+ function bindTap(id, fn) {
+   const el = $(id); if (!el) return;
+   const go = e => { e.preventDefault(); SFX.unlock(); SFX.menu(); fn(); refreshMenu(); saveSettings(); };
++  TAP[id] = go;
+   el.addEventListener('click', go); el.addEventListener('touchend', go, { passive: false });
+ }
+ bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); });

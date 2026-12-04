@@ -1,0 +1,11 @@
+--- a/index.html
++++ b/index.html
+@@ -879,7 +879,7 @@
+   if (cc && kb < 60) { victim.kbVy = 0; victim.hitstun = Math.floor(victim.hitstun / 2); victim.tumble = false; }
+   victim.hitstop = Math.min(14, Math.floor(dmg / 3) + 3);
+   attacker.hitstop = Math.max(attacker.hitstop, Math.min(10, Math.floor(dmg / 3) + 2));
+-  victim.attackFrame = 0;
++  victim.attackFrame = 0; victim.attackType = null; victim.heavy = false; victim.chargeMult = 1;   // a hit cancels the victim's move completely
+   victim.ledge = false;
+   victim.helpless = false;
+   victim.pending = null;
