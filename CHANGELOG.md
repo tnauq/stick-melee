@@ -1,3 +1,15 @@
+## 2026-12-04T15:18-06:00 [IMPLEMENT] Unique moves for Brick and Zip (2 specials + 1 smash each)
+
+- Added FIGHTERS.brick.moves (sspecial shoulder charge, dspecial heavy stomp, fsmash slow haymaker) and FIGHTERS.zip.moves (nspecial quick burst, uspecial high rise, usmash fast vertical). atkData merges the override over attacks[type] before heavy/charge/power so Stick stays unchanged.
+- tools/check.sh: OK (2176 lines, 308 passed).
+- TODO-PASS  Item 3: Stick unchanged: sspecial 12, fsmash 16, usmash 14, nspecial 10 damage  (12/16/14/10)
+- TODO-PASS  Item 3: Brick side-B: 17 damage (15 x 1.12), first hit 3+ frames later than Stick's  (dmg 17 frame 11 vs stick 7)
+- TODO-PASS  Item 3: Brick fsmash: 21 damage (19 x 1.12), first hit 3+ frames later than Stick's  (dmg 21 frame 11 vs stick 8)
+- TODO-PASS  Item 3: Brick down-B on the ground: 15 damage (13 x 1.12)  (dmg 15 (stick 9))
+- TODO-PASS  Item 3: Zip neutral-B: 5 damage (6 x 0.9), first hit 3+ frames earlier than Stick's  (dmg 5 frame 6 vs stick 9)
+- TODO-PASS  Item 3: Zip usmash: 10 damage (11 x 0.9), first hit 2+ frames earlier than Stick's  (dmg 10 frame 5 vs stick 7)
+- TODO-PASS  Item 3: Zip up-B rises 1.4x+ as high as Stick's  (zip 324 stick 192)
+
 ## 2026-12-04T15:17-06:00 [IMPLEMENT] Slow ledge attack: draw the kick on the hit frames
 
 - In poseFor case 'ledgeattack' and the swinging trail check, use lt = a.t - (a.dur - 40) so the kick/swing aligns with the delayed hit window (dur-16..dur-13) when ledge options are +20 frames at 100%+. Below 100% lt === a.t, no change.
