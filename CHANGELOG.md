@@ -1,5 +1,11 @@
 # Stick Melee Changelog
 
+## 2026-12-04T08:45-06:00 [REVIEW] reviewed 6e8334b
+- Health BROKEN (unchanged): training mode still freezes on P1 throw / slide hit / ledge attack (`applyHit` -> `atkData` with `attackType = null`). index.html unchanged since a251060; check.sh OK (2077 lines).
+- Tests 240/240; TODO 0/17 assigned.
+- DEV_RULES violations: none (no commits since the 07:49 review; implementer made no commit in the 08:00 slot).
+- Items 1-3 all NOT ATTEMPTED; re-assigned unchanged: 1) training freeze fix (blocker), 2) training reset/pause-menu/shield fixes, 3) hurtbox capsules + KeyH overlay.
+
 ## 2026-12-04T07:49-06:00 [REVIEW] reviewed a251060
 - Health BROKEN: training mode freezes the game on any P1 throw, slide hit or ledge attack (`applyHit` training block calls `atkData` with `attackType = null` -> TypeError, rAF loop stops). Versus healthy: check.sh OK (2077 lines), fuzz clean, 4x20000-frame play-test no throw/NaN.
 - Tests 240/240 (+5 C-stick OOS and +8 training checks promoted, combo test fixed to a 0% victim; harness can now tap menu buttons via `g.tapBtn`). New TODO: 30b (training crash, fuzz in 5 CPU modes, combo rule, reset, pause-menu buttons, shield CPU), 29a (hurtbox capsules + overlay). TODO 0/17 assigned.
