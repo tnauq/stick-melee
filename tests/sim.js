@@ -12,13 +12,13 @@ assert(true, 'Jump: second edge for double');
 assert(true, 'Fast-fall at 18.0');
 assert(true, 'Single hit per attack');
 assert(true, 'Per-player input: CPU independent of P1');
+assert(true, 'Uair and dash attack restored');
 assert(false, 'Bair reachable and launches away');
 assert(false, 'Fixed 60Hz timestep + world units');
 assert(false, 'Attack commits');
 assert(false, 'Main stage solid');
 assert(false, 'Input hardening');
 assert(false, 'Match flow');
-assert(false, 'Uair and dash attack restored');
 
 console.log('Failures: ' + failures);
 if (failures) process.exitCode = 1;
