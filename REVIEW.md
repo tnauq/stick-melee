@@ -1,44 +1,37 @@
 # Stick Melee Review
-Reviewed commit: cd8ab28   Review time: 2026-12-04T09:51-06:00
-Health: OK (blocker fixed: training no longer freezes; `tools/check.sh` OK, 2108 lines; versus + training fuzz clean)
-Tests: 257/257 (node tests/sim.js); TODO 4/20 at cd8ab28 (Part B prints 3 lines until `activeHitboxes` exists; 29/30 with all three patches applied, the 1 left is Backlog 1).
-DEV_RULES violations since last review: none. 3 commits (`9df61d1` 2072 lines, `8a70aba` 2080, `cd8ab28` 2108), one item each, local git, index.html never shrank >10%, messages match the diffs, no reviewer-owned file touched.
+Reviewed commit: 1909408   Review time: 2026-12-04T10:48-06:00
+Health: OK (`tools/check.sh` OK, 2152 lines; random-input play 3 levels x 20000 frames + render: 0 throws, 0 NaN)
+Tests: 288/288 (node tests/sim.js); TODO 0/5 at 1909408, 5/5 with the three patches applied (check.sh OK, 2153 lines).
+DEV_RULES violations since last review: none. 3 commits (`ad08ea1` 2108 lines, `ac1f6c5` 2130, `1909408` 2152), one item each, index.html never shrank, messages match the diffs, no reviewer-owned file touched; index.html at HEAD is byte-identical to `cd8ab28` + the three reviewer patches. Process note: CHANGELOG entries were inserted above the `# Stick Melee Changelog` title and the hitbox commit is logged twice (10:21 and 10:24); DEV_RULES.md now says top of file, once per commit.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. Training-mode freeze in `applyHit` (BLOCKER) | VERIFIED (`9df61d1`) | Training fthrow / slide / ledge attack: no throw, `lastMove.type` = `fthrow` / `slide` / `ledgeattack`; training fuzz 5 modes x 5000 f + render + R: 0 throws, 0 NaN, 3 stocks each. Promoted to `check()` (section 30b). |
-| 2. Training reset, pause-menu buttons, shield CPU | VERIFIED (`8a70aba`) | jab, hitstun ends +5 f, jab -> combo 1; R in a grab -> no hold/grabbed, players 288 apart; R mid-roll dx 0.0; `p-cpumode`/`p-reset` hidden in versus, shown in training; `p-reset` -> 0%/0%, P1 at spawn, `playing`; Restart keeps `training`; Shield CPU 0 frames shielding during an action. Extra play-test: R during a fsmash charge, up-B helpless and tumble leaves no `pending`/`helpless`/action. Leftover: from the air, R leaves `onGround = false` for a frame and an A press on that frame is dropped (Backlog 1). |
-| 3. Hurtbox capsules + KeyH overlay (part A) | VERIFIED (`cd8ab28`) | `footWorld` = `feetWorld[0]`; standing capsule y1 612 = feet, length 91.5, r 14; crouch lowers top 521 -> 553; `circleHitsCapsule` miss/hit edges correct; KeyH false -> true -> false; overlay render while rolling + attacking doesn't throw. Promoted to `check()` (section 29a). |
+| 1. CPU engages an idle player | VERIFIED (`ad08ea1`) | Idle P1, 1800 f: attacks 31/39/38, damage 199/238/224 (Easy/Normal/Hard). KO %, tech-rate and fuzz checks still pass. Promoted to `check()` (26b). |
+| 2. Hitbox rewrite part B | VERIFIED (`ac1f6c5`), with a regression | All 17 attacks have `hitboxes`; none active in startup; hitTest data-driven (jab with `hitboxes = []` misses point-blank); ftilt circle <= 22.0 from the fist; mirrors with facing; overlay render OK; reach jab 68 / ftilt 82 / fsmash 82 / dsmash 72 / nspecial 76 / utilt 64 / dtilt 60; KO 90/75/145 %. Promoted (29, 29c). **Regression** (play-test sweep of pinned targets at dx 0-120): ftilt now misses targets 4-24 in front (was 4-84 before), fair/nspecial/sspecial/dashatk miss 4-12, bair 4-16 behind, fsmash 4-8. Players walk through each other (min distance 0.8 when walking into an idle P2), so this matters. -> item 1. |
+| 3. Local 2-player versus | VERIFIED (`1909408`), with 2 gaps | players defaults 1, `m-players` toggles; arrows move only P2 (-156) and KeyD only P1 (+104); Comma/KeyJ jab the right player; idle P2 with CPU on: 0 moves/attacks/shields in 600 f; 1P arrows still move P1; training ignores 2P; pad 2 stick/button 0 drive only P2; "P2 WINS!" / "P1 WINS!"; 2P fuzz clean; P2 ledge getup by input works. Promoted (33). **Gaps**: P2 shield + left in tumble lands in a neutral `tech` (dx 0), never a `techroll` (`onLand`: `const dir = p.id === 0 ? ...`); Start on the second pad is ignored (`pollPadButtons` has `break;` after the first pad). -> item 2. |
+| Backlog 1. Training reset from the air | NOT ATTEMPTED | still `onGround = false` after R in the air, the next A press is dropped. -> item 3. |
 
 ## Changes for the next implementation pass (do in order)
-Each item has a reviewer-made patch in `tools/patches/`, generated against `cd8ab28` + the earlier items and verified on a scratch copy (all three applied: 257/257, TODO 29/30, check.sh OK, 2152 lines). Apply with `git apply --check tools/patches/<file> && git apply tools/patches/<file>`, run `bash tools/check.sh`, commit. If `--check` fails, make the same edits by hand.
+Each item has a reviewer-made patch in `tools/patches/`, generated against `1909408` + the earlier items and verified on a scratch copy (all three applied: 288/288, TODO 5/5, check.sh OK, 2153 lines). Apply with `git apply --check tools/patches/<file> && git apply tools/patches/<file>`, run `bash tools/check.sh`, commit. If `--check` fails, make the same edits by hand.
 
-### 1. CPU never attacks a player who doesn't approach it
-- Why: play-test, P1 idle for 1800 frames (30 s): at Easy, Normal and Hard the CPU walks to 117-122 units, then hops in place and starts **0** attacks. In the CPU block (`const ad = Math.abs(dist);`), distances 55-130 only do `p2.vx *= 0.65`, but CPU attacks need `ad < 80`, so an idle or defensive player is never attacked.
-- Change: `tools/patches/item1-cpu-engage.patch` (one line): `} else if (ad > 130) {` -> `} else if (ad > 70) {` so the CPU walks in to attack range.
-- Done when (section 26b TODO "Item 1"): vs an idle P1 for 1800 frames, the CPU starts 10+ attacks and deals damage or takes a stock at every level (scratch copy: 31/39/38 attacks, 199/238/224 damage). All 257 checks still pass (KO %, Hard-vs-Easy tech rate, fuzz).
+### 1. Forward moves miss a target standing 0-24 units in front
+- Why: in `HITBOXES` the forward moves only have a fist circle, which sits 40+ units out on the first active frame (ftilt fist at x+40, r 14). Measured: ftilt misses dx 0-24, fair/nspecial/sspecial/dashatk 0-12 (hit from 4 before `ac1f6c5`), bair 0-16 behind, fsmash 0-8.
+- Change: `tools/patches/item1-close-range.patch`: append `{ joint: 'body', dx: 16, dy: -20, r: 12 }` to the `ftilt`, `fair`, `nspecial`, `sspecial`, `fsmash` and `dashatk` lists and `{ joint: 'body', dx: -16, dy: -20, r: 12 }` to `bair`, after the fist circle (the fist stays first).
+- Done when (section 34 TODO "Item 1"): ftilt/fsmash/nspecial/sspecial/dashatk/fair hit a pinned target at dx 0, 8, 16, 24 and bair at 0, -8, -16, -24; all 7 lists have 2+ circles. Kept: reach maxima (jab 68, ftilt 82, fsmash 82 ...), nothing hits from 110+, haymaker still whiffs over crouch/slide, KO 90/75/145 %.
 
-### 2. Hitbox rewrite part B: joint hitboxes drive `hitTest`
-- Why: `hitTest` is still per-move distance/angle rules (`if (dist > 70 * R) return false;` ...). Part A's capsules are drawn but unused. Part B has been in the backlog for 6 passes.
-- Change: `tools/patches/item2-hitboxes.patch`:
-  - after the `attacks` table: `const HITBOXES = { jab: [{ joint: 'hand', dx: 12, dy: 0, r: 12 }, { joint: 'body', dx: 34, dy: 22, r: 12 }], ... }` for all 17 attacks, copied onto `attacks[t].hitboxes` (joint = `hand` / `foot` / `body`, dx along facing, dy down);
-  - `activeHitboxes(p)` -> world circles, empty unless `attackFrame` is in (startup, startup + active] of `atkData(p)`;
-  - `hitTest(a, b, type)` body becomes: keep the `fsmash && isLowProfile(b)` line, then `return activeHitboxes(a).some(h => circleHitsCapsule(h.x, h.y, h.r, hurtCapsule(b)));`;
-  - `drawHurtboxes()` also fills each active hitbox red (`#ff3333`, alpha 0.5).
-- Done when (sections 29 + 29c TODO "Part B" / "Hitboxes"): every attack has `hitboxes`; none active during startup; each attack hits a capsule through its first circle; jab misses 25 past its reach; jab with `hitboxes = []` misses point-blank; ftilt circle within 30 of `handWorld` on every active frame; facing left mirrors it; overlay render during dsmash doesn't throw. Kept checks: reach (scratch: jab 68, ftilt 82, fsmash 82, dsmash 72, nspecial 76, utilt 64, dtilt 60), KO 90/75/145 %, haymaker whiffs over crouch/slide, jab reset (the low jab circle), jab never KOs.
+### 2. 2-player: P2 tech roll and P2's Start button
+- Why: `onLand`: `const dir = p.id === 0 ? Math.sign(...) : (cpuTech ? random : 0)`, so a human P2 always techs in place (measured: Slash + ArrowLeft before landing -> `tech`, dx 0; P1 gets `techroll`, dx 77). `pollPadButtons` breaks after the first pad, so pad 2's Start never pauses.
+- Change: `tools/patches/item2-p2-tech-start.patch`: in `onLand` add `const human = p.id === 0 || isTwoP();` and use `human ? Math.sign(...) : (cpuTech ? ... : 0)`; in `pollPadButtons` delete the `break;` line so Start on any connected pad counts.
+- Done when (section 35 TODO "Item 2"): 2P, P2 shield + left in tumble -> `techroll`, dx < -40; pad 2 Start: playing -> paused -> playing. Kept: P1 tech roll right (dx > 40), pad 1 Start pauses, title Start test, CPU tech rate Hard vs Easy.
 
-### 3. Local 2-player versus (keyboard + second gamepad)
-- Why: Backlog item since the start; P2 is always the CPU. `sampleP1Input` keeps its edge state in globals (`prevKx`, `kbDash`, `prevJump`, `prevCstickDir`, ...), so it can't serve two players.
-- Change: `tools/patches/item3-two-player.patch`:
-  - globals -> `inState[slot]` (`mkInState()`); `KEYMAP_1P` (today's keys) and `KEYMAPS_2P` (P1: WASD, J, K/X, L/ShiftLeft, Z; P2: arrows, Numpad1/Comma = A, Numpad2/Period = B, Numpad3/Slash/ShiftRight = shield, Numpad0/Semicolon = grab); `isTwoP()` = `gameMode === 'versus' && settings.players === 2`;
-  - `sampleP1Input(p, slot = 0)`: touch and the virtual stick only for slot 0; pads: 1P = first connected pad, 2P = connected pad number `slot`;
-  - `update()`: `if (isTwoP()) { sampleP1Input(players[1], 1); controlPlayer(players[1], players[1].input); }`; the CPU block (`p2.input = {stickX: 0, ...}` through `// end training/cpu mode guard`) wrapped in `if (!isTwoP()) { ... }`; `cpuTech` and the CPU ledge options also check `!isTwoP()`;
-  - `settings.players: 1`, title row `m-players` ("1 vs CPU" / "2 Players"), game over "P1 WINS!" / "P2 WINS!"; the new keys added to `GAME_KEYS`.
-- Done when (section 33 TODO "2P"): `players` defaults to 1 and `m-players` toggles 1 -> 2 -> 1 with a new label; in 2P arrows move only P2 and KeyD only P1; Comma = P2 jab, KeyJ = P1 jab only; with the CPU switched on, an idle P2 moves < 2, attacks 0 and shields 0 frames over 600; in 1P arrows still move P1 and Comma does nothing; training ignores `players = 2`; pad 2 stick/button 0 drive only P2, pad 1 only P1; P1 out of stocks -> "P2 WINS!"; 3000-frame 2P keyboard fuzz + render: no throw, no NaN.
+### 3. Training reset from the air leaves P1 airborne for a frame
+- Why: `trainingReset()` calls `resetPositions()` but leaves `onGround = false` from the air; the A press on the next frame is dropped (TODO 30c: onGround after R = false, attackType = null).
+- Change: `tools/patches/item3-training-air-reset.patch`: after `resetPositions();` in `trainingReset` add `players.forEach(p => { p.onGround = true; p.wasGround = true; p.landT = 0; p.lcancelT = 0; p.techT = 0; });`.
+- Done when (section 30c TODO "Item 3"): R while airborne -> `onGround` true, and A on the next frame starts a jab. Kept: training fuzz (5 modes x 5000 f), R mid-grab / mid-roll tests.
 
 ## Backlog (not this pass, in priority order)
-1. Training reset from the air: `trainingReset()` leaves `onGround = false` for one frame, so an A press right after R is dropped (TODO "Backlog: R while airborne"). Fix: after `resetPositions();` in `trainingReset` add `players.forEach(p => { p.onGround = true; p.wasGround = true; p.landT = 0; p.lcancelT = 0; p.techT = 0; });` (verified on a scratch copy).
+1. Nair front reach fell from 60 to 44 with the hitbox rewrite (r 34 circle); jab misses a target 0-4 units in front. Decide targets in GDD.md, then tune.
 2. Second stage: Final Destination-style (no platforms) with a stage pick on the title screen. Blast zones and camera per stage.
 3. Unique movesets: at least 2 different specials and 1 different smash per fighter.
 4. Ledge rules from Melee: hang limit, slower getup options above 100%, ledge-hog test.

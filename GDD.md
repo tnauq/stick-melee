@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*.
 
-Last updated: 2026-12-04, build `cd8ab28` (2108 lines; training freeze fixed, hurtbox capsules + KeyH overlay added), tests 257/257 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-04, build `1909408` (2152 lines; CPU engages idle players, joint hitboxes drive `hitTest`, local 2-player versus), tests 288/288 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -22,7 +22,7 @@ Last updated: 2026-12-04, build `cd8ab28` (2108 lines; training freeze fixed, hu
 ## Controls (Melee layout)
 | | Keyboard | Phone | Gamepad (standard mapping) |
 |---|---|---|---|
-| Move | A/D, arrows (double-tap = dash) | Stick (>60% = dash) | Left stick (deadzone 0.15, analog) |
+| Move | A/D, arrows (double-tap = dash). 2-player: P1 = WASD, P2 = arrows | Stick (>60% = dash) | Left stick (deadzone 0.15, analog) |
 | Jump | W / up (tap = short hop, hold = full hop) | Flick stick up | Button 1 / 3, or left stick up past 0.6 |
 | A | J | A | Button 0 |
 | B | K / X | B | Button 2 |
@@ -32,6 +32,7 @@ Last updated: 2026-12-04, build `cd8ab28` (2108 lines; training freeze fixed, hu
 | Pause / start | Esc / Enter | II button | Button 9 (Start): pauses/resumes, starts a match from the title or game-over screen |
 | Training reset | R (training only) | Pause menu "Reset positions" (training only) | Pause menu "Reset positions" |
 | Hurtbox overlay | H (toggles `debugHitboxes`) | - | - |
+| P2 buttons (2-player versus) | A = Numpad1 / Comma, B = Numpad2 / Period, shield = Numpad3 / Slash / ShiftRight, grab = Numpad0 / Semicolon | - | Second connected pad (first pad = P1) |
 
 Gamepad input ORs with keyboard and touch. The touch UI is hidden while a pad is connected and comes back as soon as it is unplugged (touch devices only).
 
@@ -50,10 +51,12 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - Ledge: intangible on the first grab per airtime, one player per ledge, get up / roll / attack / jump / drop.
 - Fighters: Stick (balanced), Brick (heavy), Zip (light).
 - Input: keyboard, touch, and gamepad (GameCube layout, C-stick smashes/aerials, Start polled every rAF so it works on menus).
-- CPU: Easy / Normal / Hard; recovers, techs, grabs, throws, dodges.
+- CPU: Easy / Normal / Hard; recovers, techs, grabs, throws, dodges; walks in to attack range (< 70) against a player who doesn't approach (`ad08ea1`).
 - C-stick out of shield (`e42015e`): shield + C-stick side = roll that way, down = spot dodge, up = nothing.
 - Training mode (`a251060`): title-screen "Training" -> `startMatch({ mode: 'training' })`. No stock loss, no game over. Pause-menu CPU mode cycles `stand / shield / jump / attack / cpu`. Panel (top-left): combo count (true combos only: a hit counts only if the victim was still in hitstun), last move frame data (`training.lastMove`; non-attack hits report their action name, e.g. `fthrow`, `slide`, `ledgeattack`, with 0 frame data), L-cancel ok/total. R or pause-menu Reset puts both players at spawn, 0%, no action/grab. Pause-menu Restart stays in training.
-- Hurtboxes (`cd8ab28`): `hurtCapsule(p)` = capsule from the feet midpoint to the head centre, r 14, follows crouch/slide drop and body tilt; `circleHitsCapsule`. KeyH toggles `debugHitboxes` (yellow capsule, blue while intangible). `hitTest` does not use them yet (REVIEW item 2 switches it to joint hitboxes).
+- Hurtboxes (`cd8ab28`): `hurtCapsule(p)` = capsule from the feet midpoint to the head centre, r 14, follows crouch/slide drop and body tilt; `circleHitsCapsule`. KeyH toggles `debugHitboxes` (yellow capsule, blue while intangible, active hitboxes red).
+- Hitboxes (`ac1f6c5`): `HITBOXES` table, circles anchored to `hand` / `foot` / `body` per attack (`attacks[t].hitboxes`), live only on active frames (`activeHitboxes`). `hitTest` = any active circle overlaps the victim's capsule (plus the haymaker low-profile rule). Players can overlap, so forward moves must also hit a target 0-24 units in front (REVIEW item 1 adds an inner body circle).
+- Local 2-player versus (`1909408`): title toggle `m-players` ("1 vs CPU" / "2 Players"), `isTwoP()`; per-slot input state `inState[slot]`; the CPU never drives P2 in 2P; game over "P1 WINS!" / "P2 WINS!". Training ignores it.
 - Presentation: articulated arms + knees, per-state poses, white trails (A) vs pink energy (B), charge orb + twinkle, Smash HUD, KO blast + flash + slow motion, synthesized SFX, blood that splats onto platforms (cleared on reset, toggleable), title / pause / game-over menus.
 
 ## Tuning targets (tests enforce these; don't change them without updating the test in the same review)
@@ -72,6 +75,8 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 | Fuzz: 5000 random frames vs CPU with rendering | no crash, no NaN |
 | Training fuzz: 5 CPU modes x 5000 random frames + render + R | no crash, no NaN, no stock lost |
 | Gamepad fuzz: 3000 random pad frames vs CPU with rendering | no crash, no NaN |
+| 2P fuzz: 3000 random frames on both keyboards + render | no crash, no NaN |
+| CPU vs an idle player, 1800 frames | 10+ attacks and damage dealt at every level |
 
 ## Process rules (both agents)
 **The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**

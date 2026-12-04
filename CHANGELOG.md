@@ -1,3 +1,11 @@
+## 2026-12-04T10:48-06:00 [REVIEW] reviewed 1909408
+- Health OK: check.sh OK (2152 lines); random-input play 3 levels x 20000 frames + render: 0 throws, 0 NaN.
+- Tests 288/288 (29 TODOs for items 1-3 promoted to check(), 2 new checks); new TODO 0/5 at 1909408 (5/5 with the patches applied).
+- DEV_RULES violations: none (ad08ea1, ac1f6c5, 1909408: one item each, local git, no shrink, messages match diffs; index.html = cd8ab28 + the 3 reviewer patches). Process note: CHANGELOG entries put above the title and the hitbox commit logged twice; DEV_RULES.md clarified.
+- VERIFIED: 1) CPU engages idle players, 2) joint hitboxes drive hitTest, 3) local 2-player versus.
+- Play-test findings: forward moves miss targets 0-24 units in front since ac1f6c5 (ftilt 0-24, fair/nspecial/sspecial/dashatk 0-12, bair 0-16); 2P P2 tech roll always neutral; pad 2 Start ignored.
+- Assigned (patches in tools/patches/): 1) inner body circle for the 7 forward moves, 2) P2 tech roll + Start on any pad, 3) training reset from the air.
+
 ## 2026-12-04T10:26-06:00 [IMPLEMENT] Local 2-player versus (keyboard + second gamepad)
 
 - Per-slot input state (inState[slot]), KEYMAP_1P / KEYMAPS_2P. isTwoP() for versus + settings.players===2. sampleP1Input takes slot; update samples/controls P2 when 2P and skips CPU. Title m-players toggle, game over P1/P2 WINS!. New keys in GAME_KEYS.

@@ -52,7 +52,8 @@ If it fails and you can't fix it in this pass: `git checkout -- index.html` and 
 - **One commit per REVIEW.md item, and only after the change is complete and `tools/check.sh` passes.** No "part 1, restore in part 2" commits.
 - The commit message describes what the diff actually does. Never title a commit "Add X" if its diff deletes the file.
 - After pushing, run `bash tools/check.sh --after-push`. It fetches `origin/main` and fails if the live `index.html` is not the full game. If it fails, restore immediately with `git checkout 1cddbbe -- index.html` (or the newest sha that passes `tools/check.sh`), commit, push.
-- Prepend one CHANGELOG.md entry per commit: `## <ISO time> [IMPLEMENT] <short sha> <title>` (the sha can't be known inside the same commit, so leave it out if the entry is committed with the code; the title must then match the commit message), with bullets saying what changed and what you measured. Never rewrite older entries.
+- Prepend one CHANGELOG.md entry per commit at the very top of the file (line 1), and log each commit exactly once (at 1909408 the hitbox commit was logged twice, 10:21 and 10:24).
+- Entry format: `## <ISO time> [IMPLEMENT] <short sha> <title>` (the sha can't be known inside the same commit, so leave it out if the entry is committed with the code; the title must then match the commit message), with bullets saying what changed and what you measured. Never rewrite older entries.
 
 ## Scope
 - Do only the items in REVIEW.md "Changes for the next implementation pass", in order. Address any "Pre-filed findings" listed there first.
