@@ -1,5 +1,9 @@
 # Stick Melee Changelog
 
+## 2026-12-04 (Per-player input) [b720234]
+- Sampled p.input once per frame for P1 from keys/joy. CPU has its own input. DI, ledge release, and soft-platform drop-through now use victim/player input instead of global keys. P1 holding down no longer drops the CPU through platforms.
+
+
 All improvements made by the overnight polish automation and manual updates.
 
 ## 2026-12-04 (Jump Input Edge Detection) [b864a93]
