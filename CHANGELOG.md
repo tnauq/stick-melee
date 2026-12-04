@@ -1,3 +1,10 @@
+## 2026-12-04T14:20-06:00 [IMPLEMENT] Point-blank hitboxes for jab/utilt/dsmash + nair reach
+
+- Appended body-joint hitboxes: jab dx:18 dy:-20 r:10, utilt dx:8 dy:-40 r:14, dsmash dx:0 dy:22 r:18, nair dx:20 dy:0 r:26. Existing circles stay first.
+- tools/check.sh: OK (2153 lines, 295 passed).
+- TODO-PASS  Item 1: jab and utilt hit a target at dx 0 and 4, dsmash at dx -8..8  (all hit)
+- TODO-PASS  Item 1: nair front reach >= 56, back reach stays 40-60  (front=56 back=-48)
+
 ## 2026-12-04T12:47-06:00 [REVIEW] reviewed 600ed7b
 - Health OK: check.sh OK (2153 lines); random-input play 3 CPU levels x 20000 frames + render: 0 throws, 0 NaN.
 - Tests 295/295 (5 TODOs for items 1-3 promoted to check(), 2 new checks); new TODO 3/12 at 600ed7b (12/12 with the patches applied).
