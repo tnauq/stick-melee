@@ -2,7 +2,7 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
-## 2026-12-03 (Frame Data + Short-Hop Polish) [NEW]
+## 2026-12-03 (Frame Data + Short-Hop Polish) [a875b97]
 - Frame data + directional attacks: refined startup/active/recovery closer to Melee (jab 2/2/5, nair 3/5/11, etc.), added uair (startup 4, angle 80, upward hitbox) with pose, input mapping (air + up on stick/keys), AI usage, and hit detection.
 - True short-hop + fast-fall: fixed critical jumpsquat bug (undefined p → p0), raised fast-fall activation threshold to vy > 1.5 for better feel, consistent release detection.
 
