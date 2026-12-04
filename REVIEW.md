@@ -20,6 +20,7 @@ DEV_RULES violations since last review: none. `ae867f3` (implementer, local git,
   - `footWorld(p)` like `handWorld(p)` (near foot, from `legJoints`).
   - `activeHitboxes(p)` -> `[{ x, y, r }]` world circles, `[]` unless `startup < attackFrame <= startup + active`.
   - `hurtCapsule(p)` -> `{ x1, y1, x2, y2, r: 14 }` from the feet midpoint (y1) to the head center (y2).
+  - **Owner design change 2026-12-04 (fighting moves, already in index.html):** the head center for the capsule must come from `bodyPose(p).headY` + `p.leg.drop` (crouch and slide are low). Keep the haymaker rule: `fsmash` never hits a target where `isLowProfile(b)` is true (crouch or slide); jab and the dtilt leg sweep still do. Section 31 of the tests checks this; all of it must still pass after the hitbox rewrite.
   - `circleHitsCapsule(cx, cy, cr, cap)`: point-to-segment distance <= cr + cap.r.
   - `hitTest(a, b, type)` = any `activeHitboxes(a)` circle hits `hurtCapsule(b)`. Keep damage/KB data and launch directions (bair still sends away).
   - `let debugHitboxes = false;` KeyH toggles it in the keydown handler; `render()` draws hitboxes red, hurtboxes yellow, intangible ones blue.

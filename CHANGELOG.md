@@ -1,5 +1,13 @@
 # Stick Melee Changelog
 
+## 2026-12-04T07:10-06:00 [MANUAL] Real fighting moves: guard, jab, haymaker, crouch, leg sweep, slide (owner request)
+- Guard: idle/walk/crouch arms are a fighting guard (both fists in front, at shoulder/chin height); arms only swing on a full-speed run.
+- Jab: straight lead-hand punch from guard, rear hand stays up. Haymaker (fsmash): fist cocked up behind the head, wide overhand arc, lands at head height (hand -40 rel. hip, was a straight push).
+- Crouch: hips drop 20 (was 12), head hunches to -40; head drops 29 units. Leg sweep (dtilt): deep crouch, hands posted, near foot sweeps 13 -> 36 along the floor, trail follows the foot; reach 35 -> 42 base.
+- Slide: new `slide` action (26 frames, slide friction) on down while |vx| >= 0.7 x dash; measured 111 units. `isCrouched()`/`isLowProfile()` added; hitTest: fsmash misses a low-profile target.
+- Fixed: attack/hitstun/air body lean ignored facing (a jab facing left leaned backward); now `* p.facing`.
+- Tests: 218/218 (+16 in section 31, fsmash wind-up check rewritten for the overhand). Rendered and eyeballed every pose headless. Targeted edits only, tools/check.sh OK.
+
 ## 2026-12-04T06:45-06:00 [REVIEW] reviewed 1cddbbe
 - Health OK: index.html 1964 lines, tools/check.sh passes, fuzz clean; 6x20000-frame random play-test vs CPU: no NaN, no stuck state.
 - Tests 202/202 (+F4/F5 promoted to check, +1 check: C-stick without shield still smashes, +5 TODO: C-stick out of shield). TODO 1/18.

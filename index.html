@@ -233,7 +233,7 @@ function spawnParticles(x, y, n, dir = 0, palette = null) {
 const UPPER_ARM = 15, FOREARM = 14;
 const ARM_POSES = {
   //            near arm [S, E]            far arm [S, E]
-  idle:    { near: [15, 30],                 far: [-10, 30] },
+  idle:    { near: [45, 125],                far: [30, 140] },   // fighting guard: both fists up by the chin
   jump:    { near: [140, 20],                far: [120, 30] },
   fall:    { near: [100, 40],                far: [70, 40] },
   shield:  { near: [70, 120],                far: [60, 120] },
@@ -242,12 +242,12 @@ const ARM_POSES = {
 };
 // Attacks: wind-up held through startup, strike on active frames, then ease back.
 const ATTACK_ARMS = {
-  jab:     { wind: [60, 110],  strike: [90, 0],   far: [-20, 60] },
+  jab:     { wind: [50, 120],  strike: [95, 0],   far: [30, 140] },   // straight lead-hand punch from guard; rear hand stays up
   ftilt:   { wind: [40, 90],   strike: [85, 5],   far: [-30, 40] },
-  fsmash:  { wind: [-40, 100], strike: [95, 0],   far: [-60, 30] },
+  fsmash:  { wind: [210, 100], strike: [135, 0],  far: [30, 140] },   // haymaker: cocked up behind the head, wide overhand arc to head height
   utilt:   { wind: [60, 100],  strike: [135, 15], far: [20, 60] },
   usmash:  { wind: [30, 120],  strike: [135, 15], far: [30, 120], farStrike: [125, 20] },
-  dtilt:   { wind: [20, 60],   strike: [60, 0],   far: [-20, 50] },
+  dtilt:   { wind: [15, 20],   strike: [10, 0],   far: [-15, 10] },   // leg sweep: hands posted near the floor
   dashatk: { wind: [50, 90],   strike: [90, 0],   far: [-50, 30] },
   nair:    { wind: [90, 0],    strike: [90, 0],   far: [-90, 0] },
   fair:    { wind: [160, 30],  strike: [60, 10],  far: [-30, 40] },
@@ -289,12 +289,12 @@ function armTarget(p) {
   if (p.hitstun > 0) return pose(ARM_POSES.hitstun);
   if (p.shielding) return pose(ARM_POSES.shield);
   if (!p.onGround) return pose(p.vy < 0 ? ARM_POSES.jump : ARM_POSES.fall);
-  if (Math.abs(p.vx) > 1.5) {
+  if (Math.abs(p.vx) > p.s.dash * 0.7) {
     const ph = t * 0.185;
     return { nS: 10 + Math.sin(ph + Math.PI) * 50, nE: 80, fS: 10 + Math.sin(ph) * 50, fE: 80 };
   }
-  const bob = Math.sin(t * 0.075) * 5;
-  return { nS: ARM_POSES.idle.near[0] + bob, nE: ARM_POSES.idle.near[1], fS: ARM_POSES.idle.far[0] - bob, fE: ARM_POSES.idle.far[1] };
+  const bob = Math.sin(t * 0.075) * 4;   // idle, walking and crouching keep the guard up
+  return { nS: ARM_POSES.idle.near[0] + bob, nE: ARM_POSES.idle.near[1], fS: ARM_POSES.idle.far[0] + bob, fE: ARM_POSES.idle.far[1] };
 }
 
 // Called once per sim frame (skipped during hitstop, so swings freeze on impact).
@@ -343,7 +343,7 @@ const clampK = k => Math.max(0, Math.min(150, k));
 // Ground stances: foot positions (forward-positive x, hip-relative) + how far the hips drop.
 const GROUND_STANCE = {
   idle:    { near: 11, far: -11, drop: 0 },
-  crouch:  { near: 16, far: -14, drop: 12 },
+  crouch:  { near: 15, far: -15, drop: 20 },   // low enough to duck the head-height haymaker
   shield:  { near: 13, far: -12, drop: 4 },
   hitstun: { near: 6,  far: -16, drop: 4 },
   jumpsquat: { near: 12, far: -10, drop: 9 },
@@ -351,8 +351,8 @@ const GROUND_STANCE = {
   jab:     { near: 13, far: -11, drop: 2 },
   ftilt:   { near: 17, far: -15, drop: 3 },
   utilt:   { near: 10, far: -12, drop: 0 },
-  dtilt:   { near: 22, far: -14, drop: 12 },
-  fsmash:  { near: 20, far: -19, drop: 5 },
+  dtilt:   { near: 36, far: -6, drop: 22, sweep: [-10, 36] },   // leg sweep: near foot sweeps along the floor
+  fsmash:  { near: 20, far: -19, drop: 2 },
   usmash:  { near: 12, far: -12, drop: 0, windDrop: 10 },
   dashatk: { near: 21, far: -17, drop: 6 },
   dsmash:  { near: 18, far: -18, drop: 10 },
@@ -379,6 +379,14 @@ const AIR_LEGS = {
 };
 
 // Body tilt (degrees) and head height; shared by the sim (for foot planting) and the renderer.
+// Grounded crouch (hold down, standing still). Used by poses and by hitTest (crouching ducks high attacks).
+function isCrouched(p) {
+  return p.onGround && !p.attackFrame && !p.action && !p.shielding && !p.hitstun && !!(p.input && p.input.down) && Math.abs(p.vx) < 1.5;
+}
+// Low profile: crouching or sliding. High attacks (the haymaker) pass over it.
+function isLowProfile(p) {
+  return p.onGround && (p.crouching || isCrouched(p) || !!(p.action && p.action.type === 'slide'));
+}
 function bodyPose(p) {
   const t = p.animT;
   let tilt = 0, headY = -50;
@@ -388,10 +396,12 @@ function bodyPose(p) {
   if (p.ledge) return { tilt: -12, headY: -45 };
   if (p.tumble) tilt = (t * 0.476 * 180 / Math.PI) % 360 * p.facing;
   else if (attacking) {
-    const T = { jab: 4, ftilt: 8, utilt: -12, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 12, usmash: -18, uair: -15, dashatk: 10, dsmash: 10, nspecial: 8, sspecial: 6, uspecial: -10, dspecial: 18 };
-    tilt = T[p.attackType] || 6;
-  } else if (p.hitstun > 0) tilt = 15;
-  else if (!p.onGround) tilt = p.vy < -2 ? -8 : (p.vy > 2 ? 6 : 0);
+    const T = { jab: 4, ftilt: 8, utilt: -12, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 5, usmash: -18, uair: -15, dashatk: 10, dsmash: 10, nspecial: 8, sspecial: 6, uspecial: -10, dspecial: 18 };
+    tilt = (T[p.attackType] || 6) * p.facing;   // lean is relative to facing
+    if (p.attackType === 'dtilt') headY = -42;
+  } else if (p.hitstun > 0) tilt = 15 * p.facing;
+  else if (!p.onGround) tilt = (p.vy < -2 ? -8 : (p.vy > 2 ? 6 : 0)) * p.facing;
+  else if (isCrouched(p)) { tilt = 14 * p.facing; headY = -40; }
   else if (Math.abs(p.vx) > 1.5) tilt = p.facing * 10;
   else headY = -50 + Math.sin(t * 0.093) * 1.5;
   return { tilt, headY };
@@ -446,11 +456,15 @@ function legTarget(p) {
   if (atkStance) {
     st = atkStance; drop = st.drop;
     if (st.windDrop && p.attackFrame <= atkData(p).startup) drop = st.windDrop;
+    if (st.sweep) {   // foot travels from sweep[0] to sweep[1] across the active frames
+      const atk = atkData(p), k = Math.max(0, Math.min(1, (p.attackFrame - atk.startup) / Math.max(1, atk.active)));
+      st = { near: st.sweep[0] + (st.sweep[1] - st.sweep[0]) * ease(k), far: st.far };
+    }
   } else if (p.hitstun > 0) { st = GROUND_STANCE.hitstun; drop = st.drop; }
   else if (p.jumpsquat > 0) { st = GROUND_STANCE.jumpsquat; drop = st.drop; }
   else if (p.landT > 0) { st = GROUND_STANCE.land; drop = st.drop * p.landT / 4; }
   else if (p.shielding) { st = GROUND_STANCE.shield; drop = st.drop; }
-  else if (p.input && p.input.down && Math.abs(p.vx) < 1.5) { st = GROUND_STANCE.crouch; drop = st.drop; }
+  else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop; }
   nearX = st.near; farX = st.far;
   if (!p.attackFrame && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0) {
     // Run cycle: feet stride +/-22, the swinging foot lifts up to 12.
@@ -501,7 +515,8 @@ function updateTrail(p) {
                (a.type === 'throw' && a.t >= 5 && a.t <= 10) || (a.type === 'ledgeattack' && a.t >= 22 && a.t <= 30);
   }
   if (swinging) {
-    p.trail.push({ x: p.hand.x, y: p.hand.y });
+    const tp = p.attackType === 'dtilt' && p.leg ? feetWorld(p)[0] : p.hand;   // the sweep's trail is the foot
+    p.trail.push({ x: tp.x, y: tp.y });
     if (p.trail.length > 8) p.trail.shift();
     p.trailKind = p.attackType && SPECIAL_MOVES.has(p.attackType) ? 'B' : 'A';
     p.trailHeavy = !!(p.heavy || (p.chargeMult > 1.05) || /smash/.test(p.attackType || ''));
@@ -557,6 +572,7 @@ function actionPose(p) {
       return Object.assign({}, tuck, { drop: 18, pivot: -22, tilt: 360 * ease(Math.min(1, f * 1.15)) * dir });
     }
     case 'spotdodge': return { arms: A(-20, 60, -45, 60), stance: { near: 6, far: -16 }, drop: 8, tilt: -12 };
+    case 'slide': return { arms: A(-25, 40, -50, 30), stance: { near: 34, far: 14 }, drop: 24, tilt: -30 * p.facing };   // feet-first baseball slide
     case 'airdodge': return { arms: A(70, 140, 50, 140), fk: [70, 120, 40, 110], drop: 0, tilt: 0 };
     case 'landing': return { arms: A(40, 70, -20, 60), stance: { near: 13, far: -13 }, drop: Math.min(12, 4 + a.dur * 0.35) * (1 - f * 0.5), tilt: 4 };
     case 'release': return { arms: A(-30, 30, -50, 30), stance: { near: 4, far: -18 }, drop: 4, tilt: -10 };
@@ -703,6 +719,7 @@ function hitTest(a, b, type) {
   const dist = Math.hypot(dx, dy);
   const R = REACH;
   if (dist > 70 * R) return false;
+  if (type === 'fsmash' && isLowProfile(b)) return false;   // the haymaker is aimed at head height: crouch or slide under it
   if (type === 'ftilt' || type === 'fsmash' || type === 'fair') return Math.sign(dx) === a.facing && Math.abs(dy) < 40;
   if (type === 'jab' || type === 'dashatk' || type === 'sspecial') return Math.sign(dx) === a.facing && Math.abs(dy) < 40 && dist < 56 * R;
   if (type === 'nspecial') return Math.sign(dx) === a.facing && Math.abs(dy) < 40 && dist < 64 * R;
@@ -712,7 +729,7 @@ function hitTest(a, b, type) {
   if (type === 'bair') return Math.sign(dx) === -a.facing && Math.abs(dy) < 40;
   if (type === 'utilt' || type === 'usmash') return dy < 10 && Math.abs(dx) < 45 * R;
   if (type === 'uair') return dy < 10 && Math.abs(dx) < 45 * R;
-  if (type === 'dtilt') return dy > -10 && Math.abs(dx) < 35 * R;
+  if (type === 'dtilt') return dy > -10 && Math.abs(dx) < 42 * R;   // leg sweep along the floor
   if (type === 'dair') return dy > 10 && Math.abs(dx) < 30 * R;
   return dist < 52 * R;
 }
@@ -984,6 +1001,14 @@ function controlPlayer(p, inp) {
     return;
   }
 
+  // Slide: press down while running at full speed on the ground.
+  if (inp.downEdge && p.onGround && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && Math.abs(p.vx) >= p.s.dash * 0.7) {
+    const dir = Math.sign(p.vx);
+    startAction(p, 'slide', { slide: true });
+    p.vx = dir * p.s.dash * 1.1; p.facing = dir;
+    return;
+  }
+
   // Attack / special press: start deciding light vs heavy. Cancels jumpsquat (up-tilt/up-smash/up-B
   // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
   if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding) {
@@ -1089,6 +1114,7 @@ const THROWS = {
 const ACTIONS = {
   roll:        { dur: 22, inv: [4, 16] },
   spotdodge:   { dur: 22, inv: [2, 16] },
+  slide:       { dur: 26 },                // down while running at full speed: low slide (ducks high attacks)
   airdodge:    { dur: 30, inv: [4, 20] },
   landing:     { dur: 4 },
   shieldbreak: { dur: 180 },

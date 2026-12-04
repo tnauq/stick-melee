@@ -768,7 +768,8 @@ for (const [w, h] of [[844, 390], [390, 844], [1280, 720], [2560, 1080], [1024, 
     const atk = gg.attacks.jab; for (let i = 0; i < atk.startup + 2; i++) gg.update();
     check('Jab arm is extended on its active frames', a.arm.nE < 25 && a.arm.nS > 75, `S=${a.arm.nS.toFixed(0)} E=${a.arm.nE.toFixed(0)}`); }
   { const gg = boot(); ground(gg); const a = p(gg, 0); gg.startAttack(a, 'fsmash'); gg.update(); gg.update(); gg.update();
-    check('Fsmash winds up behind the body during startup', a.arm.nS < 0, `S=${a.arm.nS.toFixed(0)}`); }
+    const j = gg.armJoints(a.arm.nS, a.arm.nE);
+    check('Haymaker (fsmash) winds up with the fist cocked behind and above the shoulder', j.hx < 0 && j.hy < -5, `hand ${j.hx.toFixed(1)},${j.hy.toFixed(1)} from shoulder`); }
   // hitstop freezes the arm
   { const gg = boot(); ground(gg); const a = p(gg, 0); gg.startAttack(a, 'ftilt'); gg.update(); gg.update();
     a.hitstop = 5; const before = JSON.stringify(a.arm); gg.update(); gg.update();
@@ -1090,6 +1091,81 @@ function bootTraining(cpuMode) {
   // Without the shield the C-stick still smashes.
   const g2 = bootPad(); ground(g2); const b = p(g2, 0); g2.pad.axes[2] = 1; g2.update(); g2.update();
   check('C-stick right without shield still starts fsmash', b.attackType === 'fsmash' && b.attackFrame > 0, `type=${b.attackType}`);
+}
+
+
+// ---------- 31. Real fighting moves (owner request 2026-12-04): guard, jab, haymaker, crouch, leg sweep, slide ----------
+{
+  const handLocal = (g, a, near = true) => g.armJoints(near ? a.arm.nS : a.arm.fS, near ? a.arm.nE : a.arm.fE);
+  const headWorldY = (g, a) => { const bp = g.opt('bodyPose')(a); return a.y + a.leg.drop + bp.headY; };
+  // guard
+  let g = boot(); ground(g); steps(g, 30); let a = p(g, 0);
+  const hn = handLocal(g, a, true), hf = handLocal(g, a, false);
+  check('Idle: both fists up in guard (in front of and at/above the shoulder)', hn.hx > 4 && hf.hx > 4 && hn.hy < 3 && hf.hy < 3, `near ${hn.hx.toFixed(1)},${hn.hy.toFixed(1)} far ${hf.hx.toFixed(1)},${hf.hy.toFixed(1)}`);
+  g.keys.ArrowRight = true; steps(g, 4); g.keys.ArrowRight = false; g.keys.ArrowRight = true; steps(g, 3);
+  const hw = handLocal(g, a, true); g.keys.ArrowRight = false;
+  check('Walking keeps the guard up', hw.hy < 6 && hw.hx > 2, `near ${hw.hx.toFixed(1)},${hw.hy.toFixed(1)} vx=${a.vx.toFixed(1)}`);
+  // jab: straight lead punch, rear hand stays in guard
+  g = boot(); ground(g); steps(g, 20); a = p(g, 0); a.facing = 1;
+  tap(g, 'KeyJ'); g.update(); steps(g, 2);
+  const jf = handLocal(g, a, false);
+  check('Light A = jab; the rear hand stays in guard during it', a.attackType === 'jab' && jf.hx > 2 && jf.hy < 4, `type=${a.attackType} rear ${jf.hx.toFixed(1)},${jf.hy.toFixed(1)}`);
+  // haymaker at head height
+  g = boot(); ground(g); a = p(g, 0); a.facing = 1; g.startAttack(a, 'fsmash');
+  const fs = g.attacks.fsmash; let hy = null;
+  for (let i = 0; i < fs.startup + fs.active; i++) { g.update(); if (a.attackFrame > fs.startup && a.attackFrame <= fs.startup + fs.active) hy = g.handWorld(a).y - a.y; }
+  check('Haymaker (heavy A) lands at head height (hand 30-60 above the hip)', hy !== null && hy < -30 && hy > -60, `hand y ${hy && hy.toFixed(1)} rel. hip (head centre -50)`);
+  // crouch
+  g = boot(); ground(g); a = p(g, 0); const standHead = headWorldY(g, a);
+  g.keys.ArrowDown = true; steps(g, 10);
+  const crouchHead = headWorldY(g, a);
+  check('Holding down = crouch: head drops at least 22 units', crouchHead - standHead >= 22, `head ${standHead.toFixed(0)} -> ${crouchHead.toFixed(0)}`);
+  check('Crouched head top is below the haymaker fist', hy !== null && (crouchHead - a.y) - (a.s.head) > hy, `head top ${((crouchHead - a.y) - a.s.head).toFixed(1)} vs fist ${hy && hy.toFixed(1)}`);
+  g.keys.ArrowDown = false;
+  // haymaker vs crouch / standing; jab + sweep still hit a crouch
+  const dmgVs = (type, crouch, dx = 45) => {
+    const gg = boot(); ground(gg); const at = p(gg, 0), v = p(gg, 1); at.facing = 1; v.hp = 0;
+    gg.startAttack(at, type);
+    for (let i = 0; i < 40; i++) { v.x = at.x + dx; v.y = at.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; v.attackFrame = 0;
+      if (crouch) v.input = Object.assign({}, v.input, { down: true, stickY: 1 }); gg.update(); if (v.hp > 0) break; }
+    return v.hp;
+  };
+  check('Haymaker hits a standing opponent', dmgVs('fsmash', false) > 0, dmgVs('fsmash', false));
+  check('Haymaker whiffs over a crouching opponent', dmgVs('fsmash', true) === 0, dmgVs('fsmash', true));
+  check('Jab and leg sweep still hit a crouching opponent', dmgVs('jab', true) > 0 && dmgVs('dtilt', true, 35) > 0, `jab ${dmgVs('jab', true)} sweep ${dmgVs('dtilt', true, 35)}`);
+  // leg sweep
+  g = boot(); ground(g); a = p(g, 0); a.facing = 1;
+  g.keys.ArrowDown = true; steps(g, 3); tap(g, 'KeyJ'); g.update();
+  const dt = g.attacks.dtilt; const xs = []; let onFloor = true;
+  for (let i = 0; i < dt.startup + dt.active + 1; i++) {
+    g.update();
+    if (a.attackFrame > dt.startup && a.attackFrame <= dt.startup + dt.active + 1) { const ft = g.feetWorld(a)[0]; xs.push(ft.x - a.x); if (Math.abs(ft.y - (a.y + 40)) > 3) onFloor = false; }
+  }
+  g.keys.ArrowDown = false;
+  check('Down + A on the ground = leg sweep (dtilt)', a.attackType === 'dtilt', `type=${a.attackType}`);
+  check('Leg sweep: the near foot sweeps forward along the floor to 30+ units', xs.length > 1 && xs[xs.length - 1] > xs[0] + 10 && Math.max(...xs) >= 30 && onFloor, `foot x ${xs.map(v => v.toFixed(0)).join(' -> ')} onFloor=${onFloor}`);
+  // slide
+  g = boot(); ground(g); a = p(g, 0); a.facing = 1;
+  tap(g, 'ArrowRight'); steps(g, 2); g.keys.ArrowRight = true; steps(g, 12);
+  const x0 = a.x; g.keys.ArrowDown = true; g.update();
+  const slid = a.action && a.action.type;
+  let low = true; for (let i = 0; i < 18; i++) { g.update(); if (!g.opt('isLowProfile')(a)) low = false; }
+  g.keys.ArrowRight = false; g.keys.ArrowDown = false; steps(g, 15);
+  check('Down while running at full speed = slide', slid === 'slide', `action=${slid}`);
+  check('Slide travels 60+ units, stays low, and ends (player can act again)', a.x - x0 > 60 && low && !a.action, `dx=${(a.x - x0).toFixed(0)} low=${low} action=${a.action && a.action.type}`);
+  g = boot(); ground(g); a = p(g, 0); g.keys.ArrowRight = true; steps(g, 6); g.keys.ArrowDown = true; g.update();
+  check('Down while walking does not slide', !(a.action && a.action.type === 'slide'), `action=${a.action && a.action.type}`);
+  g.keys.ArrowRight = false; g.keys.ArrowDown = false;
+  { // haymaker whiffs over a sliding opponent
+    const gg = boot(); ground(gg); const at = p(gg, 0), v = p(gg, 1); at.facing = 1; v.hp = 0;
+    gg.startAction(v, 'slide', { slide: true }); gg.startAttack(at, 'fsmash');
+    for (let i = 0; i < 14; i++) { v.x = at.x + 45; v.y = at.y; v.vx = 0; v.kbVx = 0; v.kbVy = 0; gg.update(); }
+    check('Haymaker whiffs over a sliding opponent', v.hp === 0, `hp=${v.hp}`);
+  }
+  // body lean follows facing
+  g = boot(); ground(g); a = p(g, 0); a.facing = -1; g.startAttack(a, 'jab'); g.update();
+  const tl = g.opt('bodyPose')(a).tilt;
+  check('Attack lean follows facing (jab facing left leans left)', tl < 0, `tilt=${tl}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
