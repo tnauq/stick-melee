@@ -1,3 +1,12 @@
+## 2026-12-04T16:50-06:00 [REVIEW] reviewed ca00040
+- Health OK: check.sh OK (2225 lines); random play 2 stages x 3 levels x 9 matchups x 8000 frames + render: 0 throws, 0 NaN, 0 stuck; Chromium 844x390 with a fake pad: 0 page errors, pad starts a match.
+- Tests 338/338 (items 1-3 promoted to check(); new reach lock-in); new TODO 4/10 at ca00040 (10/10 with the patches applied).
+- DEV_RULES violations: none (e8bccb3, c93fdb8, ca00040: one item each, local git, no shrink, messages match diffs; index.html = cfbf5e4 + the 3 reviewer patches).
+- VERIFIED: 1) unique-move look, 2) gamepad menu navigation (harness), 3) applyHit clears the victim's move state.
+- Findings: Chromium shows the training-only pause buttons in versus (CSS hides only .overlay/#pausebtn/#ui .hidden) and the pad highlight skips them; item 1's look moved hand hitboxes (Brick side-B reach 68 -> 56, Zip up-B 46 -> 74; accepted, locked in GDD + check); title cuts Training off at 667x375.
+- New tools/browser-check.js (Playwright: title fit, visible .hidden, page errors).
+- Assigned (patches in tools/patches/, old patches removed): 1) .overlay button.hidden display:none, 2) looks for Brick fsmash / Zip neutral-B / Zip usmash with reach unchanged, 3) gamepad layout presets (GameCube / A/B swap) + tighter short-screen title CSS.
+
 ## 2026-12-04T16:30-06:00 [IMPLEMENT] A hit clears the victim's move state
 
 - In applyHit, after setting attackFrame=0, also clear victim.attackType=null, heavy=false, chargeMult=1 so bodyPose/atkData see a clean state (no leftover fsmash/heavy/1.3 from interrupted startup).

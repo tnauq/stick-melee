@@ -1,0 +1,85 @@
+diff --git a/index.html b/index.html
+index 4f478da..e7e4206 100644
+--- a/index.html
++++ b/index.html
+@@ -26,9 +26,9 @@ canvas { display: block; width: 100vw; height: 100vh; }
+ .desc { font-size: 12px; color: #889; height: 14px; }
+ .hint { font-size: 11px; color: #778; max-width: 560px; text-align: center; line-height: 1.5; }
+ @media (max-height: 520px) {
+-  .overlay { gap: 5px; justify-content: flex-start; padding-top: 8px; }
+-  .overlay h1 { font-size: 30px; margin: 0; }
+-  .overlay button { padding: 5px 12px; font-size: 15px; }
++  .overlay { gap: 3px; justify-content: flex-start; padding-top: 6px; }   /* 8 title rows + FIGHT! + Training fit in 390 px */
++  .overlay h1 { font-size: 28px; margin: 0; }
++  .overlay button { padding: 3px 12px; font-size: 15px; }
+   .overlay button.big { font-size: 18px; margin-top: 2px; }
+   .desc { display: none; }
+   .hint { display: none; }
+@@ -51,6 +51,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
+   <div class="row"><span class="lbl">Stage</span><button id="m-stage"></button></div>
+   <div class="row"><span class="lbl">Blood</span><button id="m-blood"></button></div>
+   <div class="row"><span class="lbl">Sound</span><button id="m-sound"></button></div>
++  <div class="row"><span class="lbl">Pad</span><button id="m-pad"></button></div>
+   <button id="m-start" class="big">FIGHT!</button>
+   <button id="m-training">Training</button>
+   <div class="hint">Keys: move A/D, jump W, attack J, special K, shield L/Shift, grab Z, pause Esc. Tap = light, hold = heavy (charges on the ground).<br>Phone: stick (flick up to jump), A, B, S (shield; S + A = grab).</div>
+@@ -965,12 +966,13 @@ function sampleP1Input(p, slot = 0) {
+       }
+       const b = idx => gp.buttons[idx] && (gp.buttons[idx].pressed || (gp.buttons[idx].value || 0) > 0.5);
+       const bv = idx => gp.buttons[idx] && (gp.buttons[idx].value || 0);
++      const lay = padLayout(), any = list => list.some(b);
+       if (!padMenuLock) {   // A/B that just pressed a menu button stay ignored until released
+-        gpAttack = gpAttack || b(0);
+-        gpSpecial = gpSpecial || b(2);
+-        gpJump = gpJump || b(1) || b(3);
++        gpAttack = gpAttack || any(lay.attack);
++        gpSpecial = gpSpecial || any(lay.special);
++        gpJump = gpJump || any(lay.jump);
+       }
+-      gpGrab = gpGrab || b(5);
++      gpGrab = gpGrab || any(lay.grab);
+       gpShield = gpShield || bv(6) > 0.3 || bv(7) > 0.3;
+       const rsx = gp.axes[2] || 0, rsy = gp.axes[3] || 0;
+       let dir = -1;
+@@ -1476,8 +1478,15 @@ function actionInput(p, inp) {
+ 
+ // ======================= Feel: sound, blood, KO effects, settings =======================
+ // Settings persist per browser (wrapped: storage can be unavailable).
+-const settings = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield' };
++const settings = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc' };
+ try { Object.assign(settings, JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}')); } catch (e) {}
++// Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
++const PAD_LAYOUTS = {
++  gc:     { name: 'GameCube', attack: [0], special: [2], jump: [1, 3], grab: [5] },   // Melee: A attack, B (left face) special, X/Y jump
++  modern: { name: 'A/B swap', attack: [0], special: [1], jump: [2, 3], grab: [5] },   // most modern pads: right face button = special
++};
++const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);
++function padLayout() { return PAD_LAYOUTS[settings.padLayout] || PAD_LAYOUTS.gc; }
+ function saveSettings() { try { localStorage.setItem('stickMeleeSettings', JSON.stringify(settings)); } catch (e) {} }
+ 
+ // CPU levels
+@@ -2021,7 +2030,7 @@ function pollPadButtons() {
+ }
+ // Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.
+ const MENU_ITEMS = {
+-  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-start', 'm-training'],
++  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-pad', 'm-start', 'm-training'],
+   paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-menu'],
+   gameOver: ['o-rematch', 'o-menu'],
+ };
+@@ -2080,6 +2089,7 @@ function refreshMenu() {
+   $('m-players').textContent = settings.players === 2 ? '2 Players' : '1 vs CPU';
+   $('m-blood').textContent = settings.blood ? 'On' : 'Off';
+   $('m-sound').textContent = settings.sound ? 'On' : 'Off';
++  $('m-pad').textContent = padLayout().name;
+ }
+ function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
+ // Start a match with the current settings. opts.countdown: frames of 3-2-1 (tests pass 0).
+@@ -2132,6 +2142,7 @@ bindTap('m-stage', () => { settings.stage = cycle(STAGE_KEYS, STAGES[settings.st
+ bindTap('m-lvl', () => { settings.level = (settings.level + 1) % CPU_LEVELS.length; });
+ bindTap('m-blood', () => { settings.blood = !settings.blood; });
+ bindTap('m-sound', () => { settings.sound = !settings.sound; });
++bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
+ bindTap('m-start', () => startMatch());
+ bindTap('m-training', () => startMatch({ mode: 'training' }));
+ bindTap('p-resume', () => togglePause());

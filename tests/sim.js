@@ -1604,7 +1604,7 @@ function upBHeight(fighter) {
   check('All 9 fighter matchups: 600 random frames vs Hard CPU + render, no throw, no NaN', !err && nan === 0, `err=${err} nan=${nan}`);
 }
 
-// ---------- 41. Unique-move visuals (REVIEW item 1 at cfbf5e4, TODO until verified) ----------
+// ---------- 41. Unique-move visuals (VERIFIED at ca00040, e8bccb3) ----------
 // Pillar 3: Brick's shoulder charge, Brick's ground pound and Zip's up-B must not look like Stick's moves.
 // Interface: FIGHTERS[key].moves[type] may carry lean (body tilt, degrees), arms ({ wind, strike, far } like ATTACK_ARMS), spin (turns), shockR.
 function movePoseTrace(fighter, type, frames = 30) {
@@ -1624,33 +1624,33 @@ function movePoseTrace(fighter, type, frames = 30) {
   const bss = movePoseTrace('brick', 'sspecial'), sss = movePoseTrace('stick', 'sspecial');
   const bA = act(bss, 10, 5), sA = act(sss, 6, 4);
   const bMinTilt = Math.min(...bA.map(o => o.tilt)), sMaxTilt = Math.max(...sA.map(o => Math.abs(o.tilt)));
-  todo('Item 1: Brick side-B leans 25+ degrees forward on every active frame; Stick side-B stays at 10 or less', bA.length >= 4 && bMinTilt >= 25 && sMaxTilt <= 10, `brick min ${bMinTilt.toFixed(0)} over ${bA.length} frames, stick max ${sMaxTilt.toFixed(0)}`);
+  check('Unique-move look (item 1): Brick side-B leans 25+ degrees forward on every active frame; Stick side-B stays at 10 or less', bA.length >= 4 && bMinTilt >= 25 && sMaxTilt <= 10, `brick min ${bMinTilt.toFixed(0)} over ${bA.length} frames, stick max ${sMaxTilt.toFixed(0)}`);
   const bReach = Math.max(...bA.map(o => o.reach)), sReach = Math.max(...sA.map(o => o.reach));
-  todo('Item 1: Brick side-B keeps the fists tucked: max hand reach on active frames 12+ less than Stick\'s', bReach <= sReach - 12, `brick ${bReach.toFixed(0)} stick ${sReach.toFixed(0)}`);
+  check('Unique-move look (item 1): Brick side-B keeps the fists tucked: max hand reach on active frames 12+ less than Stick\'s', bReach <= sReach - 12, `brick ${bReach.toFixed(0)} stick ${sReach.toFixed(0)}`);
   const zup = movePoseTrace('zip', 'uspecial'), sup = movePoseTrace('stick', 'uspecial');
   let spin = 0; for (let i = 1; i < zup.out.length; i++) if (zup.out[i].tilt !== null && zup.out[i - 1].tilt !== null) spin += Math.abs(zup.out[i].tilt - zup.out[i - 1].tilt);
   const sTilts = sup.out.filter(o => o.tilt !== null).map(o => o.tilt);
-  todo('Item 1: Zip up-B spins the body 600+ degrees in total; Stick up-B keeps its fixed -10 lean', spin >= 600 && sTilts.every(t => t === -10), `zip ${spin.toFixed(0)} deg, stick tilts ${[...new Set(sTilts)].join(',')}`);
+  check('Unique-move look (item 1): Zip up-B spins the body 600+ degrees in total; Stick up-B keeps its fixed -10 lean', spin >= 600 && sTilts.every(t => t === -10), `zip ${spin.toFixed(0)} deg, stick tilts ${[...new Set(sTilts)].join(',')}`);
   const bds = movePoseTrace('brick', 'dspecial'), sds = movePoseTrace('stick', 'dspecial');
   // Air down-B: shock on landing.
   const airShock = f => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, blood: false } }); g.setCpu(false); steps(g, 30);
     const a = p(g, 0); p(g, 1).x = a.x + 500; a.y -= 150; a.onGround = false; a.vy = 0; g.startAttack(a, 'dspecial'); let r = null, e0 = g.effects().length;
     for (let i = 0; i < 60; i++) { g.update(); g.effects().slice(e0).forEach(e => { if (e.kind === 'shock') r = Math.max(r || 0, e.r); }); e0 = g.effects().length; } return r; };
   const bAir = airShock('brick'), sAir = airShock('stick');
-  todo('Item 1: Brick down-B shockwave radius 110+ on the ground and on landing; Stick\'s stays 70', bds.shockR >= 110 && bAir >= 110 && sds.shockR === 70 && sAir === 70, `brick ground ${bds.shockR} air ${bAir}, stick ${sds.shockR}/${sAir}`);
+  check('Unique-move look (item 1): Brick down-B shockwave radius 110+ on the ground and on landing; Stick\'s stays 70', bds.shockR >= 110 && bAir >= 110 && sds.shockR === 70 && sAir === 70, `brick ground ${bds.shockR} air ${bAir}, stick ${sds.shockR}/${sAir}`);
   let err = null;
   for (const f of ['brick', 'zip']) for (const t of ['sspecial', 'uspecial', 'dspecial', 'fsmash', 'usmash', 'nspecial']) for (const hv of [false, true]) {
     const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, blood: false } }); g.setCpu(false); steps(g, 30);
     try { g.startAttack(p(g, 0), t, hv); for (let i = 0; i < 60; i++) { g.update(); g.render(); } } catch (e) { err = f + ' ' + t + ': ' + e.message; }
     if (![p(g, 0).x, p(g, 0).y].every(Number.isFinite)) err = err || f + ' ' + t + ' NaN';
   }
-  todo('Item 1: every Brick/Zip special and smash, light and heavy, runs 60 frames + render with no throw or NaN', !err, `err=${err}`);
+  check('Unique-move look (item 1): every Brick/Zip special and smash, light and heavy, runs 60 frames + render with no throw or NaN', !err, `err=${err}`);
 }
 
-// ---------- 42. Gamepad menu navigation (REVIEW item 2 at cfbf5e4, TODO until verified) ----------
+// ---------- 42. Gamepad menu navigation (VERIFIED at ca00040, c93fdb8) ----------
 // Stick / D-pad up-down moves a highlight (class 'sel') over the visible buttons of the title, pause and game-over screens;
 // A (button 0) presses it, B (button 1) resumes from pause. pollPadButtons() runs once per animation frame in the game.
-const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-menu', 'o-rematch', 'o-menu'];
+const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-pad', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-menu', 'o-rematch', 'o-menu'];
 {
   const g = bootPad(); const poll = () => tryVal(() => g.opt('pollPadButtons')()) , sel = () => MENU_IDS.filter(id => g.el(id).classList.contains('sel'));
   const press = (i, n = 1) => { for (let k = 0; k < n; k++) { g.btn(i, true); poll(); g.btn(i, false); poll(); } };
@@ -1661,32 +1661,32 @@ const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm
   press(13); const s2 = sel().join(',');
   press(12); const s3 = sel().join(',');
   g.pad.axes[1] = 1; for (let i = 0; i < 30; i++) poll(); g.pad.axes[1] = 0; poll(); const s4 = sel().join(',');
-  todo('Item 2: title menu: highlight starts on m-p1, stick down x2 -> m-p2, D-pad down -> m-lvl, D-pad up -> m-p2, holding down 30 polls moves one step', s0 === 'm-p1' && s1 === 'm-p2' && s2 === 'm-lvl' && s3 === 'm-p2' && s4 === 'm-lvl', `${s0} / ${s1} / ${s2} / ${s3} / ${s4}`);
+  check('Pad menus: title menu: highlight starts on m-p1, stick down x2 -> m-p2, D-pad down -> m-lvl, D-pad up -> m-p2, holding down 30 polls moves one step', s0 === 'm-p1' && s1 === 'm-p2' && s2 === 'm-lvl' && s3 === 'm-p2' && s4 === 'm-lvl', `${s0} / ${s1} / ${s2} / ${s3} / ${s4}`);
   stick(-1, 4); const w = sel().join(',');
-  todo('Item 2: up from the first item wraps to the last (m-training)', w === 'm-training', w);
+  check('Pad menus: up from the first item wraps to the last (m-training)', w === 'm-training', w);
   stick(1, 1); stick(1, 4); const st0 = g.settings.stage; press(0); const st1 = g.settings.stage;
-  todo('Item 2: A on the highlighted Stage button cycles the stage and stays on the title screen', sel().join(',') === 'm-stage' && st0 !== st1 && g.state() === 'menu', `${sel()} ${st0} -> ${st1} state ${g.state()}`);
-  stick(1, 3); const onStart = sel().join(','); press(0);
-  todo('Item 2: A on FIGHT! starts the match; no button keeps the highlight while playing', onStart === 'm-start' && g.state() === 'playing' && sel().length === 0, `on ${onStart}, state ${g.state()}, sel [${sel()}]`);
+  check('Pad menus: A on the highlighted Stage button cycles the stage and stays on the title screen', sel().join(',') === 'm-stage' && st0 !== st1 && g.state() === 'menu', `${sel()} ${st0} -> ${st1} state ${g.state()}`);
+  const MI = g.opt('MENU_ITEMS').menu; stick(1, MI.indexOf('m-start') - MI.indexOf('m-stage')); const onStart = sel().join(','); press(0);   // works with or without the m-pad row
+  check('Pad menus: A on FIGHT! starts the match; no button keeps the highlight while playing', onStart === 'm-start' && g.state() === 'playing' && sel().length === 0, `on ${onStart}, state ${g.state()}, sel [${sel()}]`);
   tryVal(() => g.opt('countdown = 0')); steps(g, 30); press(9); const ps = sel().join(','); stick(1); const ps1 = sel().join(','); stick(1); const ps2 = sel().join(',');
-  todo('Item 2: Start pauses with p-resume highlighted; down skips the hidden training buttons (p-restart, then p-menu)', ps === 'p-resume' && ps1 === 'p-restart' && ps2 === 'p-menu', `${ps} / ${ps1} / ${ps2}`);
+  check('Pad menus: Start pauses with p-resume highlighted; down skips the hidden training buttons (p-restart, then p-menu)', ps === 'p-resume' && ps1 === 'p-restart' && ps2 === 'p-menu', `${ps} / ${ps1} / ${ps2}`);
   stick(-1, 2); const a = p(g, 0), beforeA = g.state(); g.btn(0, true); poll(); const afterA = g.state(); let atk = null;
   for (let i = 0; i < 30; i++) { if (i === 12) g.btn(0, false); g.update(); poll(); if (a.attackFrame > 0) atk = a.attackType; }
-  todo('Item 2: A on Resume resumes, and that A press (held 12 frames) does not start an attack in game', beforeA === 'paused' && afterA === 'playing' && atk === null, `state ${beforeA} -> ${afterA}, attack ${atk}`);
+  check('Pad menus: A on Resume resumes, and that A press (held 12 frames) does not start an attack in game', beforeA === 'paused' && afterA === 'playing' && atk === null, `state ${beforeA} -> ${afterA}, attack ${atk}`);
   {
     const b = bootPad(); ground(b); const bp = () => tryVal(() => b.opt('pollPadButtons')()), q = p(b, 0);
     b.btn(9, true); bp(); b.btn(9, false); bp(); const beforeB = b.state(), y0 = q.y; b.btn(1, true); bp(); const afterB = b.state(); let minY = q.y;
     for (let i = 0; i < 20; i++) { if (i === 10) b.btn(1, false); b.update(); bp(); minY = Math.min(minY, q.y); }
-    todo('Item 2: B in the pause menu resumes, and that B press (held 10 frames) does not jump', beforeB === 'paused' && afterB === 'playing' && y0 - minY < 2, `state ${beforeB} -> ${afterB}, rise ${(y0 - minY).toFixed(1)}`);
+    check('Pad menus: B in the pause menu resumes, and that B press (held 10 frames) does not jump', beforeB === 'paused' && afterB === 'playing' && y0 - minY < 2, `state ${beforeB} -> ${afterB}, rise ${(y0 - minY).toFixed(1)}`);
   }
   tryVal(() => g.opt("matchState = 'gameOver'")); poll(); const go = sel().join(','); press(0);
-  todo('Item 2: game over: o-rematch highlighted, A starts a new match', go === 'o-rematch' && g.state() === 'playing', `${go} -> ${g.state()}`);
+  check('Pad menus: game over: o-rematch highlighted, A starts a new match', go === 'o-rematch' && g.state() === 'playing', `${go} -> ${g.state()}`);
   tryVal(() => g.opt("matchState = 'gameOver'")); g.btn(0, true); poll(); poll(); const held = g.state(); g.btn(0, false); poll(); press(0);
-  todo('Item 2: an A already held when a menu opens does not press anything until released and pressed again', held === 'gameOver' && g.state() === 'playing', `held: ${held}, after a new press: ${g.state()}`);
+  check('Pad menus: an A already held when a menu opens does not press anything until released and pressed again', held === 'gameOver' && g.state() === 'playing', `held: ${held}, after a new press: ${g.state()}`);
   const t = bootPad(); tryVal(() => t.opt('startMatch')({ mode: 'training', countdown: 0 })); const tp = () => tryVal(() => t.opt('pollPadButtons')());
   t.btn(9, true); tp(); t.btn(9, false); tp(); for (let k = 0; k < 2; k++) { t.pad.axes[1] = 1; tp(); t.pad.axes[1] = 0; tp(); }
   const tsel = MENU_IDS.filter(id => t.el(id).classList.contains('sel')).join(',');
-  todo('Item 2: in training the pause menu reaches the training buttons (down x2 -> p-cpumode)', tsel === 'p-cpumode', tsel);
+  check('Pad menus: in training the pause menu reaches the training buttons (down x2 -> p-cpumode)', tsel === 'p-cpumode', tsel);
   let err = null, bad = 0; const f = bootPad();
   for (let i = 0; i < 4000 && !err; i++) {
     if (i % 3 === 0) { [0, 1, 9, 12, 13].forEach(b => f.btn(b, Math.random() < 0.15)); f.pad.axes[1] = Math.random() < 0.2 ? (Math.random() < 0.5 ? -1 : 1) : 0; }
@@ -1695,17 +1695,17 @@ const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm
     if ((f.state() === 'playing' && n !== 0) || (f.state() !== 'playing' && n !== 1)) bad++;
     try { if (f.state() === 'playing') f.update(); if (i % 4 === 0) f.render(); } catch (e) { err = e.message + ' @' + i; }
   }
-  todo('Item 2: pad menu fuzz, 4000 polls of random A/B/Start/D-pad/stick: no throw, exactly one highlight on menus and none in play', !err && bad === 0, `err=${err} bad=${bad}`);
+  check('Pad menus: pad menu fuzz, 4000 polls of random A/B/Start/D-pad/stick: no throw, exactly one highlight on menus and none in play', !err && bad === 0, `err=${err} bad=${bad}`);
 }
 
-// ---------- 43. A hit cancels the victim's move state (REVIEW item 3 at cfbf5e4, TODO until verified) ----------
+// ---------- 43. A hit cancels the victim's move state (VERIFIED at ca00040) ----------
 {
   const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1;
   v.x = a.x + 40; v.facing = -1; g.startAttack(v, 'fsmash', true, 1.3); g.update();
   const before = `${v.attackType}/${v.heavy}/${v.chargeMult}`;
   g.startAttack(a, 'jab'); let hit = false;
   for (let i = 0; i < 10 && !hit; i++) { v.x = a.x + 40; v.y = a.y; const h = v.hp; g.update(); if (v.hp > h) hit = true; }
-  todo('Item 3: a victim hit during its own heavy charged fsmash startup has attackType null, heavy false, chargeMult 1', hit && v.attackType === null && v.heavy === false && v.chargeMult === 1, `before ${before}, after ${v.attackType}/${v.heavy}/${v.chargeMult}, hit ${hit}`);
+  check('Hit clears move state: a victim hit during its own heavy charged fsmash startup has attackType null, heavy false, chargeMult 1', hit && v.attackType === null && v.heavy === false && v.chargeMult === 1, `before ${before}, after ${v.attackType}/${v.heavy}/${v.chargeMult}, hit ${hit}`);
   let stale = 0, err = null;
   for (const lv of [0, 2]) {
     const r = boot(); r.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'brick', level: lv, blood: false } }); r.setCpu(true);
@@ -1713,7 +1713,99 @@ const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm
       try { r.update(); } catch (e) { err = e.message; }
       r.players.forEach(q => { if (q.hitstun > 0 && q.attackFrame === 0 && q.attackType) stale++; }); if (r.state() === 'gameOver') r.restartMatch(); }
   }
-  todo('Item 3: random play 2 x 5000 frames: 0 frames in hitstun with a leftover attackType', stale === 0 && !err, `stale ${stale} err=${err}`);
+  check('Hit clears move state: random play 2 x 5000 frames: 0 frames in hitstun with a leftover attackType', stale === 0 && !err, `stale ${stale} err=${err}`);
+}
+
+// ---------- 44. Reach side effects of the unique-move look (measured at ca00040, accepted into GDD) ----------
+// Hand hitboxes follow the drawn arm (handWorld), so a pose change moves the hitbox. Lock the reach so later look changes can't drift it silently.
+function pinnedReach(fighter, type) {
+  let r = 0;
+  for (let dx = 0; dx <= 160; dx += 2) {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false } }); g.setCpu(false); steps(g, 30);
+    const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0; g.startAttack(a, type);
+    for (let i = 0; i < 50 && a.attackFrame > 0; i++) { v.x = a.x + dx; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.action = null; v.attackFrame = 0; v.shielding = false; g.update(); if (v.hp > 0) { r = dx; break; } }
+  }
+  return r;
+}
+{
+  const bss = pinnedReach('brick', 'sspecial'), zus = pinnedReach('zip', 'uspecial'), sss = pinnedReach('stick', 'sspecial');
+  check('Reach lock: Brick side-B 50-62 (tucked fists, was 68 before e8bccb3), Zip up-B 66-80 (spinning hand, was 46), Stick side-B 68', bss >= 50 && bss <= 62 && zus >= 66 && zus <= 80 && sss === 68, `brick sspecial ${bss}, zip uspecial ${zus}, stick sspecial ${sss}`);
+}
+
+// ---------- 45. Hidden menu buttons are really hidden in a browser (REVIEW item 1 at ca00040, TODO until verified) ----------
+// The harness models classList only, so it can't see CSS. Measured in Chromium at ca00040: a versus pause menu shows 'CPU: cpu' and
+// 'Reset positions' because the only display:none rule is '.overlay.hidden, #pausebtn.hidden, #ui.hidden'. The pad highlight skips them.
+{
+  const css = ((html.match(/<style>([\s\S]*?)<\/style>/) || [])[1] || '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(r => ({ sels: r[1].replace(/@media[^{]*$/, '').split(',').map(x => x.trim()).filter(Boolean), body: r[2] }));
+  const hideSels = rules.filter(r => /display\s*:\s*none/.test(r.body)).flatMap(r => r.sels);
+  // Every element the game hides with show(id, false) must be matched by a display:none selector.
+  const ids = [...new Set([...m[1].matchAll(/show\('([\w-]+)'/g)].map(x => x[1]))];
+  const miss = ids.filter(id => {
+    const tag = (html.match(new RegExp('<(\\w+)[^>]*id="' + id + '"[^>]*>')) || [])[0] || '';
+    const tn = (tag.match(/^<(\w+)/) || [])[1] || '', cls = (tag.match(/class="([^"]*)"/) || [, ''])[1].split(/\s+/).filter(c => c && c !== 'hidden');
+    const before = html.slice(0, html.indexOf(tag)), inOverlay = /class="overlay[^"]*"[^>]*>(?:(?!<\/div>)[\s\S])*$/.test(before);
+    const ok = new Set(['.hidden', '#' + id + '.hidden', tn + '.hidden', tn + '#' + id + '.hidden', ...cls.map(c => '.' + c + '.hidden')]);
+    if (inOverlay) ['.overlay .hidden', '.overlay ' + tn + '.hidden', '#pause ' + tn + '.hidden', '#pause .hidden'].forEach(s => ok.add(s));
+    return !hideSels.some(s => ok.has(s.replace(/\s+/g, ' ')));
+  });
+  todo('Item 1: every element hidden via show(id, false) has a display:none CSS rule (p-cpumode / p-reset in a versus pause)', ids.length >= 7 && miss.length === 0, `checked ${ids.join(',')}; not hidden by CSS: [${miss.join(',')}]`);
+}
+
+// ---------- 46. Distinct looks for Brick fsmash, Zip neutral-B, Zip usmash (REVIEW item 2 at ca00040, TODO until verified) ----------
+// Pillar 3. Measured at ca00040: these three use Stick's ATTACK_ARMS pose and T-table tilt (fsmash far arm 30, nspecial far arm -60, usmash tilt -18).
+function armTrace(fighter, type) {
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false } }); g.setCpu(false); steps(g, 30);
+  const a = p(g, 0); p(g, 1).x = a.x + 500; a.facing = 1; const armTarget = g.opt('armTarget'), bodyPose = g.opt('bodyPose');
+  g.startAttack(a, type); const st = tryVal(() => g.opt('atkData')(a)) || {}; const wind = [], act = [];
+  for (let i = 0; i < 40 && a.attackFrame > 0; i++) {
+    g.update(); if (!a.attackFrame) break; g.render();
+    const o = { arm: armTarget(a), tilt: bodyPose(a).tilt };
+    if (a.attackFrame <= st.startup) wind.push(o); else if (a.attackFrame <= st.startup + st.active) act.push(o);
+  }
+  return { wind, act };
+}
+{
+  const min = (L, f) => L.length ? Math.min(...L.map(f)) : NaN, max = (L, f) => L.length ? Math.max(...L.map(f)) : NaN;
+  const bf = armTrace('brick', 'fsmash'), sf = armTrace('stick', 'fsmash');
+  const bWindFar = min(bf.wind, o => o.arm.fS), sWindFar = max(sf.wind, o => o.arm.fS), bGap = max(bf.act, o => Math.abs(o.arm.fS - o.arm.nS)), sGap = min(sf.act, o => Math.abs(o.arm.fS - o.arm.nS));
+  todo('Item 2: Brick fsmash is a two-handed hammer: far arm raised 150+ on every wind-up frame (Stick 30), both arms within 20 deg on active frames (Stick 100+ apart)',
+    bf.wind.length >= 5 && bf.act.length >= 2 && bWindFar >= 150 && bGap <= 20 && sWindFar <= 60 && sGap >= 80, `brick far ${bWindFar}, gap ${bGap}; stick far ${sWindFar}, gap ${sGap}`);
+  const zn = armTrace('zip', 'nspecial'), sn = armTrace('stick', 'nspecial');
+  const zFar = min(zn.act, o => o.arm.fS), sFar = max(sn.act, o => o.arm.fS), zT = min(zn.act, o => o.tilt), sT = max(sn.act, o => o.tilt);
+  todo('Item 2: Zip neutral-B is a two-palm push: far arm 60+ forward on active frames (Stick -60), lean 12+ (Stick 8)', zn.act.length >= 2 && zFar >= 60 && sFar <= 0 && zT >= 12 && sT <= 10, `zip far ${zFar} tilt ${zT}; stick far ${sFar} tilt ${sT}`);
+  const zu = armTrace('zip', 'usmash'), su = armTrace('stick', 'usmash');
+  const zuA = min(zu.act, o => Math.min(o.arm.nS, o.arm.fS)), suA = max(su.act, o => Math.min(o.arm.nS, o.arm.fS)), zuT = max(zu.act, o => o.tilt), suT = min(su.act, o => o.tilt);
+  todo('Item 2: Zip usmash: both arms 150+ (straight up) and body arched back 30+ on active frames (Stick arms 125, tilt -18)', zu.act.length >= 2 && zuA >= 150 && zuT <= -30 && suA <= 140 && suT >= -20, `zip arms ${zuA} tilt ${zuT}; stick arms ${suA} tilt ${suT}`);
+  const r = { bf: pinnedReach('brick', 'fsmash'), zn: pinnedReach('zip', 'nspecial'), zu: pinnedReach('zip', 'usmash') };
+  todo('Item 2: the new looks keep the hitbox reach within 4 of ca00040 (Brick fsmash 82, Zip nspecial 76, Zip usmash 44)', Math.abs(r.bf - 82) <= 4 && Math.abs(r.zn - 76) <= 4 && Math.abs(r.zu - 44) <= 4, `${r.bf}/${r.zn}/${r.zu}`);
+}
+
+// ---------- 47. Gamepad layout presets (REVIEW item 3 at ca00040, TODO until verified) ----------
+// Title button 'm-pad' cycles settings.padLayout: 'gc' (A 0 attack, B 2 special, 1/3 jump, 5 grab) and 'modern' (A 0, special 1, jump 2/3, grab 5).
+{
+  const tryPad = (layout, btnIdx) => {
+    const g = bootPad(); g.settings.padLayout = layout; ground(g); const a = p(g, 0), y0 = a.y; g.btn(btnIdx, true); let atk = null, minY = a.y;
+    for (let i = 0; i < 4; i++) { g.update(); if (a.attackFrame > 0 && !atk) atk = a.attackType; }
+    g.btn(btnIdx, false); for (let i = 0; i < 20; i++) { g.update(); minY = Math.min(minY, a.y); if (a.attackFrame > 0 && !atk) atk = a.attackType; }
+    return { atk, rise: Math.round(y0 - minY) };
+  };
+  const gc1 = tryPad('gc', 1), gc2 = tryPad('gc', 2), md1 = tryPad('modern', 1), md2 = tryPad('modern', 2), md0 = tryPad('modern', 0);
+  todo('Item 3: GameCube layout: button 1 jumps, button 2 is neutral-B (unchanged)', gc1.rise > 20 && !gc1.atk && gc2.atk === 'nspecial', `b1 rise ${gc1.rise} atk ${gc1.atk}; b2 ${gc2.atk}`);
+  todo('Item 3: A/B-swap layout: button 1 is neutral-B, button 2 jumps, button 0 still jabs', md1.atk === 'nspecial' && md1.rise < 5 && md2.rise > 20 && !md2.atk && md0.atk === 'jab', `b1 ${md1.atk} rise ${md1.rise}; b2 rise ${md2.rise} atk ${md2.atk}; b0 ${md0.atk}`);
+  const g = bootPad(); tryVal(() => g.opt('openMenu')()); const lay0 = g.settings.padLayout; g.tapBtn('m-pad'); const lay1 = g.settings.padLayout, txt1 = g.el('m-pad').textContent; g.tapBtn('m-pad');
+  const items = tryVal(() => g.opt('MENU_ITEMS').menu) || [];
+  todo('Item 3: title button m-pad cycles gc -> modern -> gc, shows the layout name, and is a pad menu item between m-sound and m-start',
+    lay0 === 'gc' && lay1 === 'modern' && g.settings.padLayout === 'gc' && /swap/i.test(txt1) && items.indexOf('m-pad') === items.indexOf('m-sound') + 1 && items.indexOf('m-start') === items.indexOf('m-pad') + 1, `${lay0} -> ${lay1} ("${txt1}") -> ${g.settings.padLayout}; menu [${items.join(',')}]`);
+  // The menu A/B stay on buttons 0/1 in either layout, and the resume lock still swallows the layout's special/jump buttons.
+  const b = bootPad(); b.settings.padLayout = 'modern'; ground(b); const bp = () => tryVal(() => b.opt('pollPadButtons')()), q = p(b, 0);
+  b.btn(9, true); bp(); b.btn(9, false); bp(); b.btn(1, true); bp(); const st = b.state(); let atk = null;
+  for (let i = 0; i < 20; i++) { if (i === 10) b.btn(1, false); b.update(); bp(); if (q.attackFrame > 0) atk = q.attackType; }
+  todo('Item 3: A/B-swap layout: B in the pause menu resumes and that held B (now special) starts no attack', st === 'playing' && atk === null, `state ${st}, attack ${atk}`);
+  let err = null, nan = 0; const f = bootPad(); f.settings.padLayout = 'modern'; f.setCpu(true);
+  for (let i = 0; i < 3000 && !err; i++) { if (i % 3 === 0) { [0, 1, 2, 3, 5, 6].forEach(k => f.btn(k, Math.random() < 0.2)); f.pad.axes[0] = Math.random() * 2 - 1; f.pad.axes[1] = Math.random() * 2 - 1; }
+    try { f.update(); if (i % 4 === 0) f.render(); } catch (e) { err = e.message; } if (f.players.some(q => ![q.x, q.y].every(Number.isFinite))) nan++; if (f.state() === 'gameOver') f.restartMatch(); }
+  todo('Item 3: A/B-swap layout pad fuzz, 3000 frames vs CPU + render: no throw, no NaN', !err && nan === 0, `err=${err} nan=${nan}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

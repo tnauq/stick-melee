@@ -44,6 +44,8 @@ It fails (and you must not commit) if:
 - `index.html` doesn't start with `<!DOCTYPE html>`, is under 1500 lines, contains `$(cat ...` or lacks a core function (`sampleP1Input`, `update`, `render`, `startMatch`, `hitTest`, `meleeKB`, `startAttack`);
 - you changed a reviewer-owned file (`tests/`, `tools/`, `GDD.md`, `DEV_RULES.md`, `REVIEW.md`).
 
+If Playwright is installed, also run `node tools/browser-check.js` before committing a change to HTML/CSS or menus: the node harness has no CSS, so a button it reports hidden can still be on screen (training buttons showed in every versus pause until the reviewer checked in Chromium). It prints `SKIP` when Playwright is missing.
+
 `TODO-FAIL` lines are the "Done when" tests for the items assigned to you in REVIEW.md. They don't block a commit, but an item is only done when its TODO lines say `TODO-PASS`. Run `node tests/sim.js | grep TODO` after each item and quote the result in the CHANGELOG.
 
 If it fails and you can't fix it in this pass: `git checkout -- index.html` and **commit nothing**. A skipped pass is fine. A blank live site is not.

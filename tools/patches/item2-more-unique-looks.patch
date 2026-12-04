@@ -1,0 +1,24 @@
+diff --git a/index.html b/index.html
+index c4c6a4a..4f478da 100644
+--- a/index.html
++++ b/index.html
+@@ -139,13 +139,16 @@ const FIGHTERS = {
+            moves: { sspecial: { startup: 10, active: 5, dmg: 15, bkb: 35, kbg: 85, selfVel: 8,
+                                 lean: 30, arms: { wind: [-25, 135], strike: [15, 140], far: [-5, 135] } },   // shoulder first, fists tucked
+                     dspecial: { startup: 8, dmg: 13, kbg: 80, stomp: 20, shockR: 115 },                // wider shockwave
+-                    fsmash:   { startup: 10, dmg: 19, kbg: 115 } } },
++                    fsmash:   { startup: 10, dmg: 19, kbg: 115,
++                                arms: { wind: [195, 40], strike: [135, 0], far: [185, 40], farStrike: [130, 5] } } } },   // two-handed hammer
+   zip:   { name: 'Zip', desc: 'Light: fast and floaty, easy to launch', weight: 80, power: 0.9, walk: 6.1, dash: 10.4, full: -17.6, short: -12.2, dj: -15.6,
+            gravity: 0.66, maxFall: 13.5, fastFall: 17.5, airMax: 6.0, airAccel: 0.78, line: 2.6, head: 13, look: 'scarf',
+            // Unique moves: quick weak burst, high-rising up-B, fast vertical usmash
+-           moves: { nspecial: { startup: 5, recovery: 10, dmg: 6, kbg: 60 },
++           moves: { nspecial: { startup: 5, recovery: 10, dmg: 6, kbg: 60,
++                                lean: 14, arms: { wind: [-50, 130], strike: [90, 0], far: [-50, 130], farStrike: [85, 5] } },   // two-palm push
+                     uspecial: { startup: 3, dmg: 5, rise: 21, spin: 2 },   // two full body spins while rising
+-                    usmash:   { startup: 4, dmg: 11, bkb: 30, kbg: 150 } } },
++                    usmash:   { startup: 4, dmg: 11, bkb: 30, kbg: 150,
++                                lean: -35, arms: { wind: [20, 120], strike: [170, 0], far: [20, 120], farStrike: [165, 5] } } } },   // both arms straight up, body arched back
+ };
+ const FIGHTER_KEYS = Object.keys(FIGHTERS);
+ function setFighter(p, key) { p.fighter = key; p.s = FIGHTERS[key]; }
