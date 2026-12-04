@@ -1,3 +1,19 @@
+## 2026-12-04T16:25-06:00 [IMPLEMENT] Gamepad menu navigation (title, pause, game over)
+
+- In pollPadButtons, collect nav (stick/D-pad up/down + A/B) from all pads. MENU_ITEMS per screen; menuItems() skips hidden; markMenuSel keeps one .sel. Edges move menuSel (wrap), A activates TAP[id], B in pause toggles. Entering screen resets highlight, treats held buttons as old. padMenuLock ignores pad 0-3 in sampleP1Input until A+B released. CSS .overlay button.sel highlight.
+- tools/check.sh: OK (2225 lines, 319 passed).
+- TODO-PASS  Item 2: title menu: highlight starts on m-p1, stick down x2 -> m-p2, D-pad down -> m-lvl, D-pad up -> m-p2, holding down 30 polls moves one step  (m-p1 / m-p2 / m-lvl / m-p2 / m-lvl)
+- TODO-PASS  Item 2: up from the first item wraps to the last (m-training)  (m-training)
+- TODO-PASS  Item 2: A on the highlighted Stage button cycles the stage and stays on the title screen  (m-stage battlefield -> fd state menu)
+- TODO-PASS  Item 2: A on FIGHT! starts the match; no button keeps the highlight while playing  (on m-start, state playing, sel [])
+- TODO-PASS  Item 2: Start pauses with p-resume highlighted; down skips the hidden training buttons (p-restart, then p-menu)  (p-resume / p-restart / p-menu)
+- TODO-PASS  Item 2: A on Resume resumes, and that A press (held 12 frames) does not start an attack in game  (state paused -> playing, attack null)
+- TODO-PASS  Item 2: B in the pause menu resumes, and that B press (held 10 frames) does not jump  (state paused -> playing, rise 0.0)
+- TODO-PASS  Item 2: game over: o-rematch highlighted, A starts a new match  (o-rematch -> playing)
+- TODO-PASS  Item 2: an A already held when a menu opens does not press anything until released and pressed again  (held: gameOver, after a new press: playing)
+- TODO-PASS  Item 2: in training the pause menu reaches the training buttons (down x2 -> p-cpumode)  (p-cpumode)
+- TODO-PASS  Item 2: pad menu fuzz, 4000 polls of random A/B/Start/D-pad/stick: no throw, exactly one highlight on menus and none in play  (err=null bad=0)
+
 ## 2026-12-04T16:20-06:00 [IMPLEMENT] Unique-move look: Brick shoulder charge, Brick shockwave, Zip up-B spin
 
 - FIGHTERS.brick.moves.sspecial lean:30 + arms (wind/strike/far); dspecial shockR:115; zip.moves.uspecial spin:2. bodyPose uses atkData().lean to replace tilt and spins body 360*spin over active+6 after startup. armTarget uses atk.arms || ATTACK_ARMS. Shock radius from atk.shockR || 70, read into shockR before startAction in onLand.
