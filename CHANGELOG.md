@@ -1,1 +1,28 @@
-PLACEHOLDER
+# Stick Melee Changelog
+
+All improvements made by the overnight polish automation and manual updates.
+
+## 2026-12-04 (Jump Input Edge Detection) [b864a93]
+- Restored full index.html and applied jump edge-detection (jumpWasDown / jumpEdge).
+- 1-frame tap leaves 1 jump remaining; held through jumpsquat = full hop with 1 left; second edge required for double jump.
+- Mobile touchend no longer forces double jump.
+
+## 2026-12-04 (Test Harness)
+- tests/sim.js present; jump acceptance tests marked passing; remaining P0 items still failing.
+
+## 2026-12-04 (Frame Data Single-Hit + DI Polish) [dfc44d9]
+- Frame data + directional attacks: enforced single-hit per move via hitThisMove flag.
+- DI + tumble: stronger horizontal (×28) and vertical (×12) DI, earlier tumble (kb > 48).
+
+## 2026-12-04 (Hitstop Formula + Persistent Ledge) [cfc6ad4]
+- Hitstop formula floor(dmg/3 + 3) capped 14; persistent ledge hang/jump/away-release.
+
+## 2026-12-04 (Frame Data + Directional Attacks + Sticky Fast-Fall) [1ed57e8]
+- Added bair and dair; sticky fast-fall at 18.0.
+
+## 2026-12-03
+- Earlier frame data, visual, shield, AI, and mobile polish passes.
+- Initial game and automation started.
+
+---
+*New entries will be prepended below this line.*
