@@ -102,8 +102,8 @@ let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); });
 
 let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false }
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null }
 ];
 
 function resetPositions() {
@@ -146,7 +146,109 @@ function spawnParticles(x, y, n, dir = 0) {
   }
 }
 
+// ---------- Articulated arms (shoulder -> elbow -> hand) ----------
+// Angles in degrees, facing-local, y down. S: 0 = hanging down, 90 = forward, 180 = up, <0 = behind.
+// E: elbow bend relative to the upper arm, 0 = straight, + bends forward/up. Clamped 0..150.
+const UPPER_ARM = 15, FOREARM = 14;
+const ARM_POSES = {
+  //            near arm [S, E]            far arm [S, E]
+  idle:    { near: [15, 30],                 far: [-10, 30] },
+  jump:    { near: [140, 20],                far: [120, 30] },
+  fall:    { near: [100, 40],                far: [70, 40] },
+  shield:  { near: [70, 120],                far: [60, 120] },
+  hitstun: { near: [-40, 20],                far: [-60, 30] },
+  ledge:   { near: [130, 15],                far: [120, 20] },
+};
+// Attacks: wind-up held through startup, strike on active frames, then ease back.
+const ATTACK_ARMS = {
+  jab:     { wind: [60, 110],  strike: [90, 0],   far: [-20, 60] },
+  ftilt:   { wind: [40, 90],   strike: [85, 5],   far: [-30, 40] },
+  fsmash:  { wind: [-40, 100], strike: [95, 0],   far: [-60, 30] },
+  utilt:   { wind: [60, 100],  strike: [135, 15], far: [20, 60] },
+  usmash:  { wind: [30, 120],  strike: [135, 15], far: [30, 120], farStrike: [125, 20] },
+  dtilt:   { wind: [20, 60],   strike: [60, 0],   far: [-20, 50] },
+  dashatk: { wind: [50, 90],   strike: [90, 0],   far: [-50, 30] },
+  nair:    { wind: [90, 0],    strike: [90, 0],   far: [-90, 0] },
+  fair:    { wind: [160, 30],  strike: [60, 10],  far: [-30, 40] },
+  bair:    { wind: [-100, 0],  strike: [-100, 0], far: [40, 60] },
+  dair:    { wind: [160, 20],  strike: [20, 0],   far: [160, 20], farStrike: [20, 0] },
+  uair:    { wind: [60, 60],   strike: [135, 10], far: [-20, 40] },
+  special: { wind: [30, 90],   strike: [90, 0],   far: [-45, 20] },
+};
+const clampE = e => Math.max(0, Math.min(150, e));
+let poseViewer = -1; // debug: press P to cycle poses on P1 (joints drawn as dots)
+const POSE_VIEW_LIST = Object.keys(ARM_POSES).concat(Object.keys(ATTACK_ARMS).map(k => k + ':strike'));
+
+// Target arm angles for a player this frame: { nS, nE, fS, fE, snap }
+function armTarget(p) {
+  const t = p.animT;
+  if (p.id === 0 && poseViewer >= 0) {
+    const name = POSE_VIEW_LIST[poseViewer];
+    if (name.endsWith(':strike')) { const A = ATTACK_ARMS[name.split(':')[0]]; const f = A.farStrike || A.far; return { nS: A.strike[0], nE: A.strike[1], fS: f[0], fE: f[1] }; }
+    const P = ARM_POSES[name]; return { nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] };
+  }
+  const pose = (P) => ({ nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] });
+  if (p.ledge) return pose(ARM_POSES.ledge);
+  if (p.attackFrame > 0 && p.attackType && ATTACK_ARMS[p.attackType]) {
+    const A = ATTACK_ARMS[p.attackType], atk = attacks[p.attackType], f = p.attackFrame;
+    if (f <= atk.startup) return { nS: A.wind[0], nE: A.wind[1], fS: A.far[0], fE: A.far[1] };
+    if (f <= atk.startup + atk.active) { const fs = A.farStrike || A.far; return { nS: A.strike[0], nE: A.strike[1], fS: fs[0], fE: fs[1], snap: true }; }
+    // recovery: fall through to the movement pose and ease back
+  }
+  if (p.tumble) {
+    const ph = t * 0.35;
+    return { nS: Math.sin(ph) * 90, nE: 60 + Math.sin(ph * 1.3) * 30, fS: Math.sin(ph + Math.PI) * 90, fE: 60 + Math.sin(ph * 1.3 + Math.PI) * 30 };
+  }
+  if (p.hitstun > 0) return pose(ARM_POSES.hitstun);
+  if (p.shielding) return pose(ARM_POSES.shield);
+  if (!p.onGround) return pose(p.vy < 0 ? ARM_POSES.jump : ARM_POSES.fall);
+  if (Math.abs(p.vx) > 1.5) {
+    const ph = t * 0.185;
+    return { nS: 10 + Math.sin(ph + Math.PI) * 50, nE: 80, fS: 10 + Math.sin(ph) * 50, fE: 80 };
+  }
+  const bob = Math.sin(t * 0.075) * 5;
+  return { nS: ARM_POSES.idle.near[0] + bob, nE: ARM_POSES.idle.near[1], fS: ARM_POSES.idle.far[0] - bob, fE: ARM_POSES.idle.far[1] };
+}
+
+// Called once per sim frame (skipped during hitstop, so swings freeze on impact).
+function updateArms(p) {
+  p.animT++;
+  const tg = armTarget(p);
+  const k = tg.snap ? 0.7 : 0.45; // ~3 frames to settle, strikes land faster
+  if (!p.arm) p.arm = { nS: tg.nS, nE: tg.nE, fS: tg.fS, fE: tg.fE };
+  for (const key of ['nS', 'nE', 'fS', 'fE']) p.arm[key] += (tg[key] - p.arm[key]) * k;
+  p.arm.nE = clampE(p.arm.nE); p.arm.fE = clampE(p.arm.fE);
+}
+
+// Joint positions in facing-local space relative to the shoulder.
+function armJoints(S, E) {
+  const s = S * Math.PI / 180, e = (S + clampE(E)) * Math.PI / 180;
+  const ex = UPPER_ARM * Math.sin(s), ey = UPPER_ARM * Math.cos(s);
+  return { ex, ey, hx: ex + FOREARM * Math.sin(e), hy: ey + FOREARM * Math.cos(e) };
+}
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = v => Math.round(v * f).toString(16).padStart(2, '0');
+  return '#' + c((n >> 16) & 255) + c((n >> 8) & 255) + c(n & 255);
+}
+
+function drawArm(shoulderY, S, E, color, joints) {
+  const j = armJoints(S, E);
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(j.ex, shoulderY + j.ey);
+  ctx.lineTo(j.hx, shoulderY + j.hy);
+  ctx.stroke();
+  if (joints) {
+    ctx.fillStyle = '#ff0';
+    for (const [x, y] of [[0, 0], [j.ex, j.ey], [j.hx, j.hy]]) { ctx.beginPath(); ctx.arc(x, shoulderY + y, 2.5, 0, Math.PI * 2); ctx.fill(); }
+  }
+}
+
 function drawStick(p) {
+  const t = p.animT;
   const running = Math.abs(p.vx) > 1.5 && p.onGround && !p.attackFrame;
   const jumping = !p.onGround && p.vy < -2 && !p.tumble;
   const falling = !p.onGround && p.vy > 2 && !p.tumble;
@@ -154,65 +256,55 @@ function drawStick(p) {
   const hurt = p.hitstun > 0;
   const idle = !running && !jumping && !falling && !attacking && !hurt && !p.tumble && !p.ledge && p.onGround;
 
-  let arm1 = 10, arm2 = -10, leg1 = 8, leg2 = -8, bodyTilt = 0, headY = -50;
-  let armLen = 28, legLen = 42;
+  let leg1 = 8, leg2 = -8, bodyTilt = 0, headY = -50;
+  const legLen = 42;
 
   if (idle) {
-    const bob = Math.sin(Date.now() / 180) * 1.5;
-    headY = -50 + bob;
-    arm1 = 6 + Math.sin(Date.now() / 220) * 4;
-    arm2 = -6 + Math.sin(Date.now() / 220 + 1) * 4;
+    headY = -50 + Math.sin(t * 0.093) * 1.5;
   } else if (p.tumble) {
-    bodyTilt = (Date.now() / 35) % 360 * p.facing;
-    arm1 = 40; arm2 = 35; leg1 = 25; leg2 = 20;
+    bodyTilt = (t * 0.476 * 180 / Math.PI) % 360 * p.facing;
+    leg1 = 25; leg2 = 20;
   } else if (running) {
-    const phase = Date.now() / 90;
+    const phase = t * 0.185;
     leg1 = Math.sin(phase) * 32;
     leg2 = Math.sin(phase + Math.PI) * 32;
-    arm1 = Math.sin(phase + Math.PI) * 22;
-    arm2 = Math.sin(phase) * 22;
     bodyTilt = p.facing * 10;
   } else if (jumping) {
-    leg1 = -25; leg2 = -18; arm1 = -30; arm2 = -18; bodyTilt = -8;
+    leg1 = -25; leg2 = -18; bodyTilt = -8;
   } else if (falling) {
-    leg1 = 18; leg2 = 12; arm1 = 22; arm2 = 14; bodyTilt = 6;
+    leg1 = 18; leg2 = 12; bodyTilt = 6;
   } else if (attacking) {
     const atk = p.attackType || 'jab';
-    if (atk === 'jab') { arm1 = 55; arm2 = -5; bodyTilt = 4; }
-    else if (atk === 'ftilt') { arm1 = 60; arm2 = 5; leg1 = 12; bodyTilt = 8; }
-    else if (atk === 'utilt') { arm1 = 20; arm2 = -40; bodyTilt = -12; }
-    else if (atk === 'dtilt') { arm1 = 40; arm2 = 10; leg1 = -15; bodyTilt = 15; }
-    else if (atk === 'nair') { arm1 = 35; arm2 = -35; leg1 = 15; bodyTilt = 5; }
-    else if (atk === 'fair') { arm1 = 50; arm2 = -15; leg1 = 10; bodyTilt = 7; }
-    else if (atk === 'bair') { arm1 = -50; arm2 = 15; leg1 = -10; bodyTilt = -7; }
-    else if (atk === 'dair') { arm1 = 20; arm2 = -20; leg1 = 40; bodyTilt = 20; }
-    else if (atk === 'fsmash') { arm1 = 70; arm2 = 10; bodyTilt = 12; }
-    else if (atk === 'usmash') { arm1 = 15; arm2 = -50; bodyTilt = -18; }
-    else if (atk === 'uair') { arm1 = 10; arm2 = -45; bodyTilt = -15; }
-    else if (atk === 'dashatk') { arm1 = 65; arm2 = 5; bodyTilt = 10; }
-    else { arm1 = 45; arm2 = -10; bodyTilt = 6; }
+    const tilt = { jab: 4, ftilt: 8, utilt: -12, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 12, usmash: -18, uair: -15, dashatk: 10, special: 6 };
+    const legs = { ftilt: [12, -8], dtilt: [-15, -8], nair: [15, -8], fair: [10, -8], bair: [-10, -8], dair: [40, 30] };
+    bodyTilt = tilt[atk] || 6;
+    if (legs[atk]) { leg1 = legs[atk][0]; leg2 = legs[atk][1]; }
   } else if (hurt) {
-    arm1 = 35; arm2 = 30; leg1 = 22; leg2 = 18; bodyTilt = 15;
+    leg1 = 22; leg2 = 18; bodyTilt = 15;
   }
+  if (p.ledge) { bodyTilt = -12; headY = -45; }
 
-  if (p.ledge) { arm1 = -45; arm2 = -35; bodyTilt = -12; headY = -45; }
+  const arm = p.arm || { nS: 15, nE: 30, fS: -10, fE: 30 };
+  const shoulderY = headY + 28;
+  const joints = poseViewer >= 0;
 
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(bodyTilt * Math.PI / 180);
   ctx.scale(p.facing, 1);
-
-  ctx.strokeStyle = p.color;
   ctx.lineWidth = 3.2;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.fillStyle = p.color;
 
+  // Far arm behind the body, 25% darker
+  drawArm(shoulderY, arm.fS, arm.fE, shade(p.color, 0.75), joints);
+
+  ctx.strokeStyle = p.color;
+  ctx.fillStyle = p.color;
   // Head
   ctx.beginPath();
   ctx.arc(0, headY, 15, 0, Math.PI * 2);
   ctx.fill();
-
   // Eyes
   ctx.fillStyle = '#fff';
   ctx.beginPath();
@@ -227,34 +319,14 @@ function drawStick(p) {
     ctx.moveTo(-6, headY + 6);
     ctx.lineTo(6, headY + 6);
     ctx.stroke();
-    ctx.strokeStyle = p.color;
-    ctx.lineWidth = 3.2;
-  }
-
-  if (p.shielding || p.shieldStun > 0) {
-    const size = 38 + Math.sin(Date.now() / 80) * 2;
-    ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 100, 100, 0.8)' : 'rgba(0, 255, 255, 0.65)';
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.arc(0, -20, size, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.strokeStyle = p.color;
     ctx.lineWidth = 3.2;
   }
 
   // Body
+  ctx.strokeStyle = p.color;
   ctx.beginPath();
   ctx.moveTo(0, headY + 15);
   ctx.lineTo(0, 0);
-  ctx.stroke();
-
-  // Arms (from shoulders)
-  const shoulderY = headY + 28;
-  ctx.beginPath();
-  ctx.moveTo(0, shoulderY);
-  ctx.lineTo(-armLen * 0.4 + arm1 * 0.45, shoulderY + arm1 * 0.35);
-  ctx.moveTo(0, shoulderY);
-  ctx.lineTo(armLen * 0.4 + arm2 * 0.45, shoulderY + arm2 * 0.35);
   ctx.stroke();
 
   // Legs
@@ -264,6 +336,18 @@ function drawStick(p) {
   ctx.moveTo(0, 0);
   ctx.lineTo(16 + leg2 * 0.5, legLen);
   ctx.stroke();
+
+  // Near arm in front
+  drawArm(shoulderY, arm.nS, arm.nE, p.color, joints);
+
+  if (p.shielding || p.shieldStun > 0) {
+    const size = 38 + Math.sin(t * 0.2) * 2;
+    ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 100, 100, 0.8)' : 'rgba(0, 255, 255, 0.65)';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.arc(0, -20, size, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   ctx.restore();
 
@@ -448,6 +532,7 @@ function update() {
 
   players.forEach(p => {
     if (p.hitstop > 0) { p.hitstop--; return; }
+    updateArms(p);
     if (p.hitstun > 0) p.hitstun--;
     if (p.shieldStun > 0) p.shieldStun--;
 
@@ -614,6 +699,7 @@ function render() {
   ctx.fillText('P1: ' + players[0].stocks + ' stocks', 20, 32);
   ctx.textAlign = 'right';
   ctx.fillText('P2: ' + players[1].stocks + ' stocks', cssW - 20, 32);
+  if (poseViewer >= 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff0'; ctx.fillText('POSE: ' + POSE_VIEW_LIST[poseViewer] + '  (P = next)', cssW / 2, 60); }
   ctx.textAlign = 'left';
   if (players[0].stocks <= 0) msgEl.textContent = 'P2 WINS - tap or press R';
   else if (players[1].stocks <= 0) msgEl.textContent = 'P1 WINS - tap or press R';
@@ -702,6 +788,7 @@ canvas.addEventListener('touchstart', e => { if (matchState === "gameOver") { e.
 const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','Space','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight']);
 document.addEventListener('keydown', e => {
   if (matchState === "gameOver" && (e.code === 'KeyR' || e.code === 'Enter')) { restartMatch(); return; }
+  if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
   keys[e.code] = true;
   if (GAME_KEYS.has(e.code)) e.preventDefault();
 });

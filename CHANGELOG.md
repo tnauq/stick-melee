@@ -1,5 +1,13 @@
 # Stick Melee Changelog
 
+## 2026-12-04T01:20-06:00 [MANUAL] articulated arms (elbows + forearms)
+- Arms are now two segments, shoulder -> elbow -> hand: upper arm 15 + forearm 14 = 29, same reach as before. They're driven by a pose table (ARM_POSES / ATTACK_ARMS) using shoulder angle S and elbow bend E. The elbow is clamped to 0..150, so it never bends backward.
+- Attacks hold a wind-up pose through startup and snap to an extended strike on active frames, then ease back during recovery. Arms lerp toward their target each sim frame (0.45, or 0.7 on strikes). The update is skipped during hitstop, so swings freeze on impact.
+- The far arm is drawn behind the body, 25% darker; the near arm is drawn in front. All body animation now runs off a per-player frame counter (animT) instead of Date.now().
+- Deviation from the GDD table: up-facing strikes (utilt, usmash, uair) and ledge use S 120-135 instead of 165-175, because straight-up arms passed through the head.
+- Debug pose viewer: press P to cycle P1 through every pose with joints drawn.
+- Tests: 54/54. New: elbow range over 524 frames of every attack/state, reach <= 29, jab extended on active frames, fsmash winds up behind, hitstop freezes the arm, bair hand behind the body.
+
 ## 2026-12-04T01:05-06:00 [MANUAL] fix flagged review items
 - tests/sim.js replaced: old file was 14x `assert(true)`. New harness boots the real script headless and measures 47 behaviours. Result: 47/47 pass.
 - Input rewritten: P1 input sampled once per frame (keys by e.code, touch buttons only set flags). Attack/special/jump are edge-triggered. Jump = Space only, so Up+attack gives utilt/uair. Fixed: ftilt was unreachable (every directional attack came out as dashatk). Fixed: the mobile shield button was overwritten the next frame. Fixed: mobile jump release fired an extra double jump.

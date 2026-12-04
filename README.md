@@ -22,6 +22,7 @@ Or open `index.html` locally in any browser.
 - Special: K or X (grounded + direction = smash)
 - Shield: L or Shift
 - Restart after a match: R or Enter (tap the screen on mobile)
+- Debug pose viewer: P cycles P1 through every arm pose with joints shown
 
 ## Tests
 `node tests/sim.js` runs the real game logic headless and checks measured behaviour.

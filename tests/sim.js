@@ -25,7 +25,8 @@ function boot(viewW = 1280, viewH = 720) {
   const src = m[1] + `
 ;return { players, keys, touch, update, render, startAttack, attacks, getCamera, restartMatch,
   platforms: () => platforms, WORLD_W, WORLD_H, fastFall, shortHop, fullJump,
-  setCpu: v => { cpuEnabled = v; }, state: () => matchState };`;
+  setCpu: v => { cpuEnabled = v; }, state: () => matchState,
+  ARM_POSES, ATTACK_ARMS, armJoints, UPPER_ARM, FOREARM };`;
   const fn = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', src);
   const g = fn(doc, win, noop, noop);
   g.setCpu(false);
@@ -223,6 +224,55 @@ for (const [w, h] of [[844, 390], [390, 844], [1280, 720], [2560, 1080], [1024, 
   const left = main.x * cam.s + cam.ox, right = (main.x + main.w) * cam.s + cam.ox;
   const top = (main.y - 260) * cam.s + cam.oy, bottom = (main.y + main.h) * cam.s + cam.oy;
   check(`Stage fully on screen at ${w}x${h}`, left >= 0 && right <= w && top >= 0 && bottom <= h, `x ${left.toFixed(0)}..${right.toFixed(0)} y ${top.toFixed(0)}..${bottom.toFixed(0)}`);
+}
+
+// ---------- 13. Articulated arms ----------
+{
+  const g = boot(); ground(g);
+  const reach = g.UPPER_ARM + g.FOREARM;
+  check('Arm segments total 29 (upper 15 + forearm 14)', g.UPPER_ARM === 15 && g.FOREARM === 14);
+  let worstE = [Infinity, -Infinity], worstReach = 0, frames = 0;
+  const track = arm => {
+    for (const [S, E] of [[arm.nS, arm.nE], [arm.fS, arm.fE]]) {
+      worstE = [Math.min(worstE[0], E), Math.max(worstE[1], E)];
+      const j = g.armJoints(S, E); worstReach = Math.max(worstReach, Math.hypot(j.hx, j.hy));
+    }
+    frames++;
+  };
+  // every frame of every attack, on the ground and in the air
+  for (const type of Object.keys(g.attacks)) {
+    const gg = boot(); ground(gg); const a = p(gg, 0);
+    const air = ['nair', 'fair', 'bair', 'dair', 'uair'].includes(type);
+    if (air) { a.y = 100; a.vy = -10; a.onGround = false; }
+    gg.startAttack(a, type);
+    const atk = gg.attacks[type];
+    for (let i = 0; i < atk.startup + atk.active + atk.recovery + 6; i++) { gg.update(); track(a.arm); }
+  }
+  // idle, run, jump, fall, shield, tumble, ledge
+  { const gg = boot(); ground(gg); const a = p(gg, 0);
+    for (let i = 0; i < 30; i++) { gg.update(); track(a.arm); }
+    gg.keys.ArrowRight = true; for (let i = 0; i < 40; i++) { gg.update(); track(a.arm); } gg.keys.ArrowRight = false;
+    gg.keys.Space = true; for (let i = 0; i < 40; i++) { gg.update(); track(a.arm); } gg.keys.Space = false;
+    for (let i = 0; i < 40; i++) { gg.update(); track(a.arm); }
+    gg.keys.ShiftLeft = true; for (let i = 0; i < 20; i++) { gg.update(); track(a.arm); } gg.keys.ShiftLeft = false;
+    a.tumble = true; a.onGround = false; a.y = 100; for (let i = 0; i < 40; i++) { a.tumble = true; gg.update(); track(a.arm); }
+  }
+  check('Elbow bend stays within 0..150 on every frame', worstE[0] >= 0 && worstE[1] <= 150, `range ${worstE[0].toFixed(1)}..${worstE[1].toFixed(1)} over ${frames} frames`);
+  check('Shoulder-to-hand distance never exceeds 29', worstReach <= reach + 1e-9, `max ${worstReach.toFixed(2)}`);
+  // strike pose is (near) fully extended on active frames
+  { const gg = boot(); ground(gg); const a = p(gg, 0); gg.startAttack(a, 'jab');
+    const atk = gg.attacks.jab; for (let i = 0; i < atk.startup + 2; i++) gg.update();
+    check('Jab arm is extended on its active frames', a.arm.nE < 25 && a.arm.nS > 75, `S=${a.arm.nS.toFixed(0)} E=${a.arm.nE.toFixed(0)}`); }
+  { const gg = boot(); ground(gg); const a = p(gg, 0); gg.startAttack(a, 'fsmash'); gg.update(); gg.update(); gg.update();
+    check('Fsmash winds up behind the body during startup', a.arm.nS < 0, `S=${a.arm.nS.toFixed(0)}`); }
+  // hitstop freezes the arm
+  { const gg = boot(); ground(gg); const a = p(gg, 0); gg.startAttack(a, 'ftilt'); gg.update(); gg.update();
+    a.hitstop = 5; const before = JSON.stringify(a.arm); gg.update(); gg.update();
+    check('Hitstop freezes the arm mid-swing', JSON.stringify(a.arm) === before); }
+  // facing mirrors arms (bair strikes behind the body)
+  { const gg = boot(); ground(gg); const a = p(gg, 0);
+    const j = gg.armJoints(gg.ATTACK_ARMS.bair.strike[0], gg.ATTACK_ARMS.bair.strike[1]);
+    check('Bair strike pose puts the hand behind the body', j.hx < -20, `hand x=${j.hx.toFixed(1)}`); }
 }
 
 console.log(`\n${passes} passed, ${failures} failed`);
