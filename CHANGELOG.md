@@ -2,6 +2,10 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-04 (Frame Data Single-Hit + DI Polish) [dfc44d9]
+- Frame data + directional attacks: enforced single-hit per move via hitThisMove flag (prevents multi-frame spam), tightened jab (startup 2/active 2/recovery 4, dmg 5, baseKB 9).
+- DI + tumble: stronger horizontal (×28) and vertical (×12) DI scaled by stick/key strength, earlier tumble threshold (kb > 48).
+
 ## 2026-12-04 (Hitstop Formula + Persistent Ledge) [cfc6ad4]
 - Hitstop + particles: Melee-style hitlag formula (floor(dmg/3 + 3), capped 14), more particles on strong hits (up to ~16+), directional/colorful particle burst for clearer impact.
 - Ledge + soft platforms: ledge hang now persists (skips gravity/movement while hanging), improved snap range, jump-from-ledge release with short-hop, away-direction release; soft platforms continue to support drop-through on hold-down. AI auto-releases.
