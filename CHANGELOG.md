@@ -1,3 +1,9 @@
+## 2026-12-04T15:16-06:00 [IMPLEMENT] Fsmash KO% against recovering opponent: 115% -> 100%
+
+- Changed attacks.fsmash kbg from 110 to 120 so a charged-or-not fsmash from center KOs a recovering Hard CPU at 100% on both battlefield and fd (was 115/110).
+- tools/check.sh: OK (2165 lines, 308 passed).
+- TODO-PASS  Item 1: Fsmash from center KOs a recovering Hard CPU at 90-110% (battlefield and fd)  (bf 100% fd 100% (115/110 at 526436b))
+
 ## 2026-12-04T14:48-06:00 [REVIEW] reviewed 526436b
 - Health OK: check.sh OK (2165 lines); random play 2 stages x 3 levels x 3 fighters x 8000 frames + render: 0 throws, 0 NaN.
 - Tests 308/308 (items 1-3 TODOs promoted to check(); KO test rewritten; 9-matchup fuzz added); new TODO 1/10 at 526436b (10/10 with the patches applied).
