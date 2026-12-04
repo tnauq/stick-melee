@@ -1369,7 +1369,8 @@ function onLand(p, was) {
   if (was.tumble) {
     const cpuTech = p.id === 1 && cpuEnabled && !isTwoP() && Math.random() < cpuLv().tech;
     if (p.techT > 0 || cpuTech) {
-      const dir = p.id === 0 ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(Math.random() * 3)] : 0);
+      const human = p.id === 0 || isTwoP();   // in 2-player versus P2 tech-rolls with its own stick
+      const dir = human ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(Math.random() * 3)] : 0);
       p.hitstun = 0; p.techT = 0;
       if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
       SFX.tech();
@@ -1956,8 +1957,7 @@ function pollPadButtons() {
     const gp = pads[i];
     if (!gp) continue;
     const b = gp.buttons && gp.buttons[9];
-    if (b && (b.pressed || (b.value || 0) > 0.5)) start = true;
-    break;
+    if (b && (b.pressed || (b.value || 0) > 0.5)) start = true;   // Start on any connected pad (P2's pad too)
   }
   if (start && !prevStart) {
     if (matchState === 'menu' || matchState === 'gameOver') startMatch();

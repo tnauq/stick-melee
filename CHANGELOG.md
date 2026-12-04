@@ -1,3 +1,10 @@
+## 2026-12-04T12:16-06:00 [IMPLEMENT] P2 tech-roll direction and any-pad Start
+
+- In onLand, treat P2 as human when isTwoP() so shield + direction produces a techroll instead of a neutral tech; in pollPadButtons removed the break after the first pad so Start on the second pad also counts.
+- tools/check.sh: OK (2152 lines, 288 passed).
+- TODO-PASS  Item 2: 2P, P2 shield + left before landing in tumble = tech roll left (40+ units)  (techroll dx=-77)
+- TODO-PASS  Item 2: Start on the second pad pauses and resumes  (paused -> playing)
+
 ## 2026-12-04T12:15-06:00 [IMPLEMENT] Close-range hitboxes for forward moves
 
 - Appended an inner body circle ({ joint: 'body', dx: 16, dy: -20, r: 12 }) to ftilt, fair, nspecial, sspecial, fsmash and dashatk, and the mirrored one to bair, after the existing fist circle in HITBOXES.
