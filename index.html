@@ -90,7 +90,7 @@ let matchState = "playing";
 let cssW = 0, cssH = 0, dpr = 1;
 let cpuEnabled = true;
 let gameMode = 'versus';
-const training = { cpuMode: 'cpu', combo: 0, lastMove: null, lc: { ok: 0, total: 0 }, lastHitFrame: 0 };
+const training = { cpuMode: 'cpu', combo: 0, lastMove: null, lc: { ok: 0, total: 0 } };
 let frame = 0;
 // Touch button state (written by touch handlers, read once per frame by sampleP1Input)
 const touch = { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
@@ -766,12 +766,12 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100) {
   let kb = meleeKB(victim.hp, dmg, bkb, kbg, victim.s ? victim.s.weight : WEIGHT);
   // Training mode: combo counter and lastMove
   if (gameMode === 'training' && attacker.id === 0) {
-    const recent = frame - training.lastHitFrame < 40;
-    if ((victim.hitstunBefore || 0) > 0 || (recent && training.combo > 0)) training.combo++;
+    if (victim.hitstun > 0) training.combo++;
     else training.combo = 1;
-    training.lastHitFrame = frame;
-    const atk = atkData(attacker);
-    training.lastMove = { type: attacker.attackType, startup: atk.startup, active: atk.active, recovery: atk.recovery, dmg: dmg, kb: kb, hitstun: Math.floor(kb * 0.4) };
+    const live = attacker.attackFrame > 0 && attacks[attacker.attackType];
+    const atk = live ? atkData(attacker) : null;
+    const name = live ? attacker.attackType : (attacker.action ? (attacker.action.kind || attacker.action.type) : 'hit');
+    training.lastMove = { type: name, startup: atk ? atk.startup : 0, active: atk ? atk.active : 0, recovery: atk ? atk.recovery : 0, dmg: dmg, kb: kb, hitstun: Math.floor(kb * 0.4) };
   }
   // Jab reset: a weak hit on a knocked-down player forces a vulnerable getup instead of a launch.
   if (victim.action && victim.action.type === 'knockdown' && kb < 70) {
@@ -1500,7 +1500,7 @@ function update() {
   players.forEach(p => {
     if (p.hitstop > 0) { p.hitstop--; return; }
     updateArms(p);
-    if (p.hitstun > 0) { p.hitstunBefore = p.hitstun; p.hitstun--; } else p.hitstunBefore = 0;
+    if (p.hitstun > 0) p.hitstun--;
     if (p.shieldStun > 0) p.shieldStun--;
     if (p.intangible > 0) p.intangible--;
     if (p.techT > 0) p.techT--;
@@ -1665,11 +1665,6 @@ function update() {
       if (p2.attackFrame === 0 && p2.onGround && (p2.animT % 40) === 0) startAttack(p2, 'jab', false);
     }
     // 'cpu' falls through to normal logic below
-    if (mode !== 'cpu') {
-      // skip normal CPU for non-cpu modes
-    } else {
-      // normal CPU continues
-    }
   }
   if (gameMode !== 'training' || training.cpuMode === 'cpu') {
   if (cpuEnabled && cpuLv().di && p2.hitstun > 0) { p2.input.stickX = p2.x < stage.x + stage.w / 2 ? 1 : -1; p2.input.stickY = -0.7; }

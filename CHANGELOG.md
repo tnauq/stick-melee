@@ -1,5 +1,14 @@
 # Stick Melee Changelog
 
+## 2026-12-04T08:52-06:00 [IMPLEMENT] Training freeze fix in applyHit
+- Replaced training block in applyHit to handle null attackType (throws/slide/ledge): use victim.hitstun for combo, live check for atkData, name from action if no attack. Removed lastHitFrame from training object. Restored simple hitstun decrement (dropped hitstunBefore). Cleaned empty CPU mode if-block.
+- tools/check.sh: OK (2072 lines, 240 passed).
+- TODO-PASS  Item 1: training forward throw does not crash; lastMove.type = "fthrow"  ({"hp":8,"type":"fthrow"})
+- TODO-PASS  Item 1: training slide hit does not crash; lastMove.type = "slide"  ({"hp":7,"type":"slide"})
+- TODO-PASS  Item 1: training ledge attack does not crash; lastMove.type = "ledgeattack"  ({"led":true,"hp":8,"type":"ledgeattack"})
+- TODO-PASS  Item 1: training fuzz, 5 CPU modes x 5000 random frames + render + R: no throw, no NaN, 3 stocks each, still playing  (all 5 clean)
+- TODO-PASS  Item 2: jab, wait until hitstun ends + 5 frames, jab again = combo 1 (not a combo)  (jab hitstun 3, gap 8 frames after it, combo=1)
+
 ## 2026-12-04T08:45-06:00 [REVIEW] reviewed 6e8334b
 - Health BROKEN (unchanged): training mode still freezes on P1 throw / slide hit / ledge attack (`applyHit` -> `atkData` with `attackType = null`). index.html unchanged since a251060; check.sh OK (2077 lines).
 - Tests 240/240; TODO 0/17 assigned.
