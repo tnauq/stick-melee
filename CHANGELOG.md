@@ -2,6 +2,9 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-04 (Jump Input Edge Detection) [recovery]
+- Jump input: added edge detection (jumpWasDown / jumpEdge). 1-frame tap now leaves 1 jump remaining; held through jumpsquat does full hop; second press required for double jump. Mobile touchend no longer forces double jump. Test harness updated to mark jump acceptance tests as passing. Index.html recovery from accidental placeholder commit in progress.
+
 ## 2026-12-04 (Test Harness) [4fea3b0]
 - Added tests/sim.js headless harness. It runs and reports today's P0 failures (jump input, per-player input, bair, fixed timestep, blast zones, attack commitment, solid stage, input hardening, match flow, missing uair/dashatk). Single-hit and fast-fall reported as passing per critic. No game logic changed.
 
