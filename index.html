@@ -13,12 +13,57 @@ canvas { display: block; width: 100vw; height: 100vh; }
 #joystick { width: 120px; height: 120px; background: rgba(0,0,0,0.5); border: 3px solid #0f0; border-radius: 50%; position: relative; pointer-events: auto; touch-action: none; }
 #stick { width: 48px; height: 48px; background: #0f0; border-radius: 50%; position: absolute; left: 36px; top: 36px; pointer-events: none; }
 #msg { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: #0f0; font-size: 28px; font-weight: bold; text-shadow: 0 0 10px #000; pointer-events: none; }
+.overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(10, 10, 25, 0.82); z-index: 20; color: #fff; overflow-y: auto; padding: 12px; box-sizing: border-box; }
+.overlay.hidden, #pausebtn.hidden, #ui.hidden { display: none; }
+.overlay h1 { font-size: clamp(30px, 8vw, 64px); margin: 0 0 6px; letter-spacing: 4px; color: #33ccff; text-shadow: 4px 4px 0 #ff5a5a; }
+.overlay h2 { font-size: clamp(24px, 6vw, 44px); margin: 0 0 8px; }
+.row { display: flex; align-items: center; gap: 10px; }
+.row .lbl { width: 92px; text-align: right; color: #aab; font-size: 14px; }
+.overlay button { font-family: monospace; font-size: 17px; font-weight: bold; color: #fff; background: #2a2a44; border: 2px solid #667; border-radius: 10px; padding: 9px 14px; min-width: 190px; cursor: pointer; touch-action: manipulation; }
+.overlay button:active { transform: scale(0.96); }
+.overlay button.big { background: #ff5a5a; border-color: #fff; font-size: 22px; min-width: 240px; margin-top: 6px; }
+.desc { font-size: 12px; color: #889; height: 14px; }
+.hint { font-size: 11px; color: #778; max-width: 560px; text-align: center; line-height: 1.5; }
+@media (max-height: 520px) {
+  .overlay { gap: 5px; justify-content: flex-start; padding-top: 8px; }
+  .overlay h1 { font-size: 30px; margin: 0; }
+  .overlay button { padding: 5px 12px; font-size: 15px; }
+  .overlay button.big { font-size: 18px; margin-top: 2px; }
+  .desc { display: none; }
+  .hint { display: none; }
+}
+#pausebtn { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 15; width: 40px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.18); color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; user-select: none; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="msg"></div>
-<div id="ui">
+<div id="pausebtn" class="hidden">II</div>
+<div id="menu" class="overlay">
+  <h1>STICK MELEE</h1>
+  <div class="row"><span class="lbl">You</span><button id="m-p1"></button></div>
+  <div class="desc" id="m-p1d"></div>
+  <div class="row"><span class="lbl">CPU</span><button id="m-p2"></button></div>
+  <div class="desc" id="m-p2d"></div>
+  <div class="row"><span class="lbl">CPU level</span><button id="m-lvl"></button></div>
+  <div class="row"><span class="lbl">Blood</span><button id="m-blood"></button></div>
+  <div class="row"><span class="lbl">Sound</span><button id="m-sound"></button></div>
+  <button id="m-start" class="big">FIGHT!</button>
+  <div class="hint">Keys: move A/D, jump W, attack J, special K, shield L/Shift, grab Z, pause Esc. Tap = light, hold = heavy (charges on the ground).<br>Phone: stick (flick up to jump), A, B, S (shield; S + A = grab).</div>
+</div>
+<div id="pause" class="overlay hidden">
+  <h2>PAUSED</h2>
+  <button id="p-resume">Resume</button>
+  <button id="p-restart">Restart</button>
+  <button id="p-menu">Quit to menu</button>
+</div>
+<div id="over" class="overlay hidden">
+  <h2 id="over-title"></h2>
+  <div class="desc" id="over-sub"></div>
+  <button id="o-rematch" class="big">Rematch</button>
+  <button id="o-menu">Menu</button>
+</div>
+<div id="ui" class="hidden">
   <div id="joystick"><div id="stick"></div></div>
   <div style="display:grid; grid-template-columns:74px 74px; gap:14px; align-self:flex-end;">
     <div class="btn" id="special">B</div>
@@ -76,6 +121,17 @@ const shortHop = -11.8;
 const doubleJump = -15.0;
 const airMax = 5.0;
 const airAccel = 0.6;
+// Fighters: per-player physics + look. Stick is the original tuning.
+const FIGHTERS = {
+  stick: { name: 'Stick', desc: 'Balanced', weight: 100, power: 1.0, walk: 5.2, dash: 8.8, full: -17.2, short: -11.8, dj: -15.0,
+           gravity: 0.72, maxFall: 14.5, fastFall: 18.0, airMax: 5.0, airAccel: 0.6, line: 3.2, head: 15, look: 'round' },
+  brick: { name: 'Brick', desc: 'Heavy: hard to launch, hits hard, slow', weight: 125, power: 1.12, walk: 4.3, dash: 7.3, full: -16.4, short: -11.2, dj: -14.2,
+           gravity: 0.8, maxFall: 15.5, fastFall: 19.5, airMax: 4.2, airAccel: 0.48, line: 4.6, head: 17, look: 'square' },
+  zip:   { name: 'Zip', desc: 'Light: fast and floaty, easy to launch', weight: 80, power: 0.9, walk: 6.1, dash: 10.4, full: -17.6, short: -12.2, dj: -15.6,
+           gravity: 0.66, maxFall: 13.5, fastFall: 17.5, airMax: 6.0, airAccel: 0.78, line: 2.6, head: 13, look: 'scarf' },
+};
+const FIGHTER_KEYS = Object.keys(FIGHTERS);
+function setFighter(p, key) { p.fighter = key; p.s = FIGHTERS[key]; }
 // Camera: fixed view of the world, scaled to fit the screen (letterboxed)
 const VIEW = { x: 200, y: 120, w: 1200, h: 675 };
 function getCamera() {
@@ -102,10 +158,11 @@ let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); });
 
 let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0 },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0 }
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null }
 ];
 
+players.forEach(p => setFighter(p, 'stick'));
 function resetPositions() {
   platforms = getPlatforms();
   const main = platforms[0];
@@ -152,7 +209,8 @@ function heavyOf(a) {
 function atkData(p) {
   let a = attacks[p.attackType];
   if (p.heavy) a = heavyOf(a);
-  if (p.chargeMult && p.chargeMult !== 1) a = Object.assign({}, a, { dmg: Math.round(a.dmg * p.chargeMult) });
+  const mult = (p.chargeMult || 1) * (p.s ? p.s.power : 1);
+  if (mult !== 1) a = Object.assign({}, a, { dmg: Math.round(a.dmg * mult) });
   return a;
 }
 
@@ -526,6 +584,7 @@ function actionPose(p) {
     }
     case 'tech': return Object.assign({}, tuck, { drop: 12, pivot: -22, tilt: 360 * Math.min(1, a.t / 12) * p.facing });
     case 'knockdown': return { arms: A(10, 10, -10, 10), fk: [5, 0, -5, 0], drop: 34, tilt: -90 * p.facing };
+    case 'jabreset': { const e = ease(Math.min(1, f * 1.4)); return { arms: A(-40, 20, -60, 30), fk: [10 + 40 * (1 - e), 10 + 70 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
     case 'getup': { const e = ease(f); return { arms: A(60, 90, 40, 90), fk: [10 + 50 * (1 - e), 10 + 90 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
     case 'ledgegetup': return { arms: A(130 - 90 * f, 30 + 30 * f, 120 - 90 * f, 30 + 30 * f), fk: [70 * (1 - f) + 10, 110 * (1 - f) + 10, 20, 60 * (1 - f) + 10], drop: 0, tilt: -10 * (1 - f) };
     case 'ledgeattack': {
@@ -558,9 +617,19 @@ function drawStick(p) {
   ctx.rotate(bodyTilt * Math.PI / 180);
   if (bp.pivot) ctx.translate(0, -bp.pivot);
   ctx.scale(p.facing, 1);
-  ctx.lineWidth = 3.2;
+  const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
+  ctx.lineWidth = LW;
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
+
+  // Zip's scarf trails behind the head
+  if (look === 'scarf') {
+    const wave = Math.sin(t * 0.35) * 4, trail = Math.min(18, 8 + Math.abs(p.vx) * 1.6);
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(-4, headY + 9); ctx.quadraticCurveTo(-trail * 0.6, headY + 6 + wave, -trail - 6, headY + 10 - wave); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-4, headY + 9); ctx.quadraticCurveTo(-trail * 0.5, headY + 14 - wave, -trail, headY + 18 + wave); ctx.stroke();
+    ctx.lineWidth = LW;
+  }
 
   // Far limbs behind the body, 25% darker
   drawLeg(leg.fH, leg.fK, shade(col, 0.75), joints);
@@ -568,9 +637,10 @@ function drawStick(p) {
 
   ctx.strokeStyle = col;
   ctx.fillStyle = col;
-  // Head
+  // Head (Brick has a square head)
   ctx.beginPath();
-  ctx.arc(0, headY, 15, 0, Math.PI * 2);
+  if (look === 'square') { const r = HR; ctx.moveTo(-r + 4, headY - r); ctx.arcTo(r, headY - r, r, headY + r, 4); ctx.arcTo(r, headY + r, -r, headY + r, 4); ctx.arcTo(-r, headY + r, -r, headY - r, 4); ctx.arcTo(-r, headY - r, r, headY - r, 4); }
+  else ctx.arc(0, headY, HR, 0, Math.PI * 2);
   ctx.fill();
   // Eyes
   ctx.fillStyle = '#fff';
@@ -586,7 +656,7 @@ function drawStick(p) {
     ctx.moveTo(-6, headY + 6);
     ctx.lineTo(6, headY + 6);
     ctx.stroke();
-    ctx.lineWidth = 3.2;
+    ctx.lineWidth = LW;
   }
 
   // Body
@@ -623,11 +693,6 @@ function drawStick(p) {
     }
   }
 
-  ctx.fillStyle = '#fff';
-  ctx.font = 'bold 18px monospace';
-  ctx.textAlign = 'center';
-  ctx.fillText(p.hp + '%', p.x, p.y - 70);
-  ctx.textAlign = 'left';
 }
 
 function hitTest(a, b, type) {
@@ -652,14 +717,15 @@ function hitTest(a, b, type) {
 // Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
 // p = victim % after the hit, d = damage, w = weight (100). Launch speed = KB * KB_SPEED,
 // decaying by KB_DECAY per frame (separate from the character's own velocity, like Melee).
-const KB_SPEED = 0.105, KB_DECAY = 0.28, WEIGHT = 100;
-function meleeKB(pct, dmg, bkb, kbg) {
-  return (((pct / 10 + pct * dmg / 20) * (200 / (WEIGHT + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
+const KB_SPEED = 0.105, KB_DECAY = 0.28, WEIGHT = 100, SDI_DIST = 6;
+function meleeKB(pct, dmg, bkb, kbg, weight = WEIGHT) {
+  return (((pct / 10 + pct * dmg / 20) * (200 / (weight + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
 }
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100) {
   if (victim.shielding || victim.shieldStun > 0) {
     victim.shieldHP -= dmg;   // Melee: blocked hits damage the shield, not your %
     if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
+    SFX.block();
     const shieldStun = Math.min(20, Math.max(5, Math.floor(dmg * 0.6)));
     victim.shieldStun = shieldStun;
     attacker.hitstop = Math.max(attacker.hitstop, 8);
@@ -670,8 +736,19 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100) {
     return;
   }
   victim.hp += dmg;
-  const kb = meleeKB(victim.hp, dmg, bkb, kbg);
-  victim.lastKB = kb;
+  let kb = meleeKB(victim.hp, dmg, bkb, kbg, victim.s ? victim.s.weight : WEIGHT);
+  // Jab reset: a weak hit on a knocked-down player forces a vulnerable getup instead of a launch.
+  if (victim.action && victim.action.type === 'knockdown' && kb < 70) {
+    victim.lastKB = kb;
+    startAction(victim, 'jabreset');
+    victim.hitstop = Math.min(14, Math.floor(dmg / 3) + 3); attacker.hitstop = Math.max(attacker.hitstop, victim.hitstop - 1);
+    spawnParticles(victim.x, victim.y + 20, 6, 0);
+    return;
+  }
+  // Crouch cancel: crouching takes 2/3 knockback; weak hits can't lift you off the ground.
+  const cc = victim.crouching && victim.onGround;
+  if (cc) kb *= 2 / 3;
+  victim.lastKB = kb; victim.lastCC = cc;
   // Launch direction: angle is measured from "away from the attacker" (dir), y up.
   const rad = (angle * Math.PI) / 180;
   const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
@@ -692,6 +769,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100) {
   victim.kbVy = -Math.sin(launch) * kb * KB_SPEED;
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
   victim.tumble = kb > 80;                  // Melee tumble threshold
+  if (cc && kb < 60) { victim.kbVy = 0; victim.hitstun = Math.floor(victim.hitstun / 2); victim.tumble = false; }
   victim.hitstop = Math.min(14, Math.floor(dmg / 3) + 3);
   attacker.hitstop = Math.max(attacker.hitstop, Math.min(10, Math.floor(dmg / 3) + 2));
   victim.attackFrame = 0;
@@ -705,7 +783,11 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100) {
   victim.fastFalling = false;
   let hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
   if (attacker.attackType === "bair") hitDir = -attacker.facing;
-  const pal = attacker.attackType && SPECIAL_MOVES.has(attacker.attackType) ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;
+  const isSp = !!(attacker.attackType && SPECIAL_MOVES.has(attacker.attackType));
+  const pal = isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;
+  spawnBlood(victim.x, victim.y - 30, Math.min(30, 3 + Math.round(dmg * 1.2)), Math.cos(launch), -Math.sin(launch), 3 + kb * 0.035);
+  SFX.hit(dmg, isSp);
+  victim.hudShake = 10;
   spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8 + Math.floor(dmg / 2), hitDir, pal);
   shake = Math.min(8, 3 + Math.floor(dmg / 4));
 }
@@ -723,7 +805,7 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 let lastTapDir = 0, lastTapAge = 99, prevKx = 0, kbDash = false;
-let prevShield = false, prevSide = 0, prevDown = false, prevGrab = false;
+let prevShield = false, prevSide = 0, prevDown = false, prevGrab = false, prevOct = -1;
 
 function sampleP1Input(p) {
   const k = c => !!keys[c];
@@ -765,6 +847,10 @@ function sampleP1Input(p) {
   p.input.shieldPressed = shield && !prevShield;
   p.input.sideEdge = side !== 0 && side !== prevSide ? side : 0;   // "flick" left/right
   p.input.downEdge = downNow && !prevDown;
+  // SDI: a new stick direction (8-way) past 0.6 = one nudge
+  const oct = Math.hypot(stickX, stickY) > 0.6 ? Math.round(Math.atan2(stickY, stickX) / (Math.PI / 4)) & 7 : -1;
+  p.input.sdi = oct >= 0 && oct !== prevOct ? { x: Math.cos(oct * Math.PI / 4), y: Math.sin(oct * Math.PI / 4) } : null;
+  prevOct = oct;
   prevShield = shield; prevSide = side; prevDown = downNow; prevGrab = grabHeld;
   prevJump = jump; prevKeyAttack = attackHeld; prevKeySpecial = specialHeld;
   touch.attackQueued = false; touch.specialQueued = false;
@@ -803,6 +889,13 @@ function controlPlayer(p, inp) {
   // Windows that must register even while stunned: tech (shield before landing in tumble) and L-cancel.
   if (inp.shieldPressed) { p.techT = TECH_WINDOW; p.lcancelT = LCANCEL_WINDOW; }
   if (p.djCancel) { p.djCancel.t--; if (p.djCancel.t <= 0) p.djCancel = null; }
+  // SDI: while frozen in hitstop after being hit, each stick flick nudges you 6 units.
+  if (p.hitstop > 0 && p.hitstun > 0 && inp.sdi && !p.action) {
+    p.x += inp.sdi.x * SDI_DIST;
+    if (!(p.onGround && inp.sdi.y > 0)) p.y += inp.sdi.y * SDI_DIST;
+    p.sdiCount = (p.sdiCount || 0) + 1;
+  }
+  p.crouching = false;
   if (p.action) { actionInput(p, inp); return; }
   if (p.hitstun > 0 || p.hitstop > 0 || p.shieldStun > 0 || p.ledge) { p.pending = null; return; }
   const attacking = p.attackFrame > 0;
@@ -810,8 +903,8 @@ function controlPlayer(p, inp) {
 
   // Helpless (after up-B or air dodge): drift only until you land or grab the ledge.
   if (p.helpless) {
-    if (mx > 0 && p.vx < airMax) p.vx = Math.min(airMax, p.vx + airAccel);
-    if (mx < 0 && p.vx > -airMax) p.vx = Math.max(-airMax, p.vx - airAccel);
+    if (mx > 0 && p.vx < p.s.airMax) p.vx = Math.min(p.s.airMax, p.vx + p.s.airAccel);
+    if (mx < 0 && p.vx > -p.s.airMax) p.vx = Math.max(-p.s.airMax, p.vx - p.s.airAccel);
     if (inp.down && p.vy > 1.5) p.fastFalling = true;
     return;
   }
@@ -820,7 +913,11 @@ function controlPlayer(p, inp) {
   if (p.shielding && p.onGround && !attacking) {
     if (inp.attackPressed) { startAction(p, 'grab'); return; }
     if (inp.sideEdge) { startAction(p, 'roll', { dir: inp.sideEdge }); return; }
-    if (inp.downEdge) { startAction(p, 'spotdodge'); return; }
+    if (inp.downEdge) {
+      // Shield drop: on a soft platform, down out of shield drops through instead of spot dodging.
+      if (p.onSoft) { p.shielding = false; p.dropT = 8; p.onGround = false; p.y += 2; p.vy = 1; return; }
+      startAction(p, 'spotdodge'); return;
+    }
   }
   // Dedicated grab (Z). In the air Z is a light neutral-air.
   if (inp.grabPressed && !attacking && !p.pending && p.jumpsquat === 0) {
@@ -849,13 +946,13 @@ function controlPlayer(p, inp) {
   // Horizontal movement
   if (p.onGround) {
     if (!attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && mx) {
-      p.vx = Math.sign(mx) * (inp.dash ? dashSpeed : walkSpeed);
+      p.vx = Math.sign(mx) * (inp.dash ? p.s.dash : p.s.walk);
       p.facing = Math.sign(mx); // turning around only happens on the ground
     }
   } else if (mx) {
     // Air drift: accelerate toward airMax, never turn around in the air
-    if (mx > 0 && p.vx < airMax) p.vx = Math.min(airMax, p.vx + airAccel);
-    if (mx < 0 && p.vx > -airMax) p.vx = Math.max(-airMax, p.vx - airAccel);
+    if (mx > 0 && p.vx < p.s.airMax) p.vx = Math.min(p.s.airMax, p.vx + p.s.airAccel);
+    if (mx < 0 && p.vx > -p.s.airMax) p.vx = Math.max(-p.s.airMax, p.vx - p.s.airAccel);
   }
 
   // Jump = up (tap-jump), edge-triggered. Shield-jump allowed. No jumping while deciding an attack.
@@ -867,7 +964,8 @@ function controlPlayer(p, inp) {
     p.jumpsquat++;
     if (p.jumpsquat >= 4) {
       const full = inp.jump;
-      p.vy = full ? fullJump : shortHop;
+      SFX.jump();
+      p.vy = full ? p.s.full : p.s.short;
       p.hopT = full ? 1 : 0;
       p.onGround = false;
       p.jumps = 1;
@@ -876,15 +974,19 @@ function controlPlayer(p, inp) {
     }
   } else if (inp.jumpPressed && !p.onGround && p.jumps > 0 && !attacking && !p.pending) {
     p.djCancel = { t: DJ_CANCEL, vy: p.vy };
-    p.vy = doubleJump;
+    SFX.jump();
+    p.vy = p.s.dj;
     p.jumps--;
     p.fastFalling = false;
   }
   // Late short hop: letting go of up within 4 frames of a full-hop takeoff turns it into a short hop.
   if (p.hopT > 0) {
-    if (!inp.jump && p.hopT <= 4 && !p.onGround) { p.vy = shortHop + gravity * p.hopT; p.hopT = 0; }
+    if (!inp.jump && p.hopT <= 4 && !p.onGround) { p.vy = p.s.short + p.s.gravity * p.hopT; p.hopT = 0; }
     else if (++p.hopT > 4) p.hopT = 0;
   }
+
+  // Crouch (for crouch cancel): grounded, holding down, not moving or attacking
+  p.crouching = p.onGround && inp.down && !attacking && !p.pending && !p.shielding && Math.abs(p.vx) < 1.5;
 
   // Fast-fall: hold down while falling
   if (inp.down && !p.onGround && p.vy > 1.5 && !p.fastFalling) p.fastFalling = true;
@@ -903,12 +1005,12 @@ function controlPlayer(p, inp) {
         p.pending = null; startAttack(p, type, heavy);
       } else if (P.t >= HEAVY_HOLD) {
         const [type, heavy] = chooseAttack(p, inp, P.kind, true);
-        if (!p.onGround) { p.pending = null; startAttack(p, type, heavy); p.twinkle = 22; }
+        if (!p.onGround) { p.pending = null; startAttack(p, type, heavy); p.twinkle = 22; SFX.twinkle(); }
         else { P.charging = true; P.type = type; P.heavy = heavy; P.c = 0; }
       }
     } else {
       P.c++;
-      if (P.c === CHARGE_MAX) p.twinkle = 30;
+      if (P.c === CHARGE_MAX) { p.twinkle = 30; SFX.twinkle(); }
       if (!held || P.c >= CHARGE_MAX + CHARGE_HOLD || !p.onGround) {
         const mult = 1 + CHARGE_BONUS * Math.min(P.c, CHARGE_MAX) / CHARGE_MAX;
         p.pending = null;
@@ -949,6 +1051,7 @@ const ACTIONS = {
   techroll:    { dur: 30, inv: [0, 22] },
   knockdown:   { dur: 30 },
   getup:       { dur: 22, inv: [1, 20] },
+  jabreset:    { dur: 26 },               // forced getup with NO intangibility
   ledgegetup:  { dur: 30, inv: [1, 26] },
   ledgeroll:   { dur: 40, inv: [1, 32] },
   ledgeattack: { dur: 40, inv: [1, 22] },
@@ -977,6 +1080,7 @@ function releaseGrab(holder, launchVictim) {
 }
 
 function shieldBreak(p) {
+  SFX.shieldBreak();
   startAction(p, 'shieldbreak');
   p.shieldHP = 0; p.vy = -9; p.onGround = false;
   effects.push({ kind: 'ring', x: p.x, y: p.y - 20, t: 0, dur: 18, color: '#0ff', r: 20 });
@@ -1011,6 +1115,7 @@ function stepAction(p) {
         if (op.stocks > 0 && !op.ledge && !isIntangible(op) && !(op.action && /grab|hold|pummel|throw/.test(op.action.type)) &&
             Math.sign(dx) === p.facing && Math.abs(dx) < 54 && Math.abs(op.y - p.y) < 40) {
           p.grabInfo = { victim: op.id, timer: Math.round(90 + op.hp * 0.7) };
+          SFX.grab();
           startAction(p, 'hold');
           startAction(op, 'grabbed', { by: p.id });
           op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.facing = -p.facing;
@@ -1031,12 +1136,13 @@ function stepAction(p) {
         if (a.t === 8) {
           v.x = p.x + p.facing * off; v.y = p.y + oy;
           p.grabInfo = null; v.action = null;
+          SFX.throw();
           applyHit(p, v, T.dmg, T.bkb, T.angle, T.kbg);
           break;
         }
       }
       v.x = p.x + p.facing * off; v.y = p.y + oy; v.vx = 0; v.vy = 0; v.onGround = p.onGround;
-      if (a.type === 'pummel' && a.t === 6) { v.hp += 2; v.hitstop = 4; p.hitstop = 4; spawnParticles(v.x, v.y - 30, 4, p.facing); }
+      if (a.type === 'pummel' && a.t === 6) { v.hp += 2; v.hitstop = 4; p.hitstop = 4; v.hudShake = 6; spawnParticles(v.x, v.y - 30, 4, p.facing); spawnBlood(v.x, v.y - 30, 3, p.facing, -0.5, 2); SFX.hit(2, false); }
       if (a.type !== 'throw') {
         g.timer--;
         if (g.timer <= 0) { releaseGrab(p, true); startAction(p, 'release'); }
@@ -1082,11 +1188,12 @@ function onLand(p, was) {
   p.ledgeInvUsed = false;
   if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
   if (was.tumble) {
-    const cpuTech = p.id === 1 && cpuEnabled && Math.random() < 0.5;
+    const cpuTech = p.id === 1 && cpuEnabled && Math.random() < cpuLv().tech;
     if (p.techT > 0 || cpuTech) {
       const dir = p.id === 0 ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(Math.random() * 3)] : 0);
       p.hitstun = 0; p.techT = 0;
       if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
+      SFX.tech();
       effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
     } else {
       p.hitstun = 0; p.vx *= 0.3;
@@ -1098,7 +1205,7 @@ function onLand(p, was) {
   if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {
     let lag = AIR_LANDING_LAG[p.attackType] + (p.heavy ? 6 : 0);
     const stomp = p.attackType === 'dspecial';
-    if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; }
+    if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; SFX.lcancel(); }
     startAction(p, 'landing', { dur: lag });
     if (stomp) effects.push({ kind: 'shock', x: p.x, y: p.y + 40, t: 0, dur: 16, color: SPECIAL_COLOR, r: 70 });
     return;
@@ -1106,6 +1213,7 @@ function onLand(p, was) {
   if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash
   if (was.helpless) { startAction(p, 'landing', { dur: 10 }); return; }
   if (!p.action && p.attackFrame === 0) startAction(p, 'landing', { dur: 4 });
+  SFX.land();
 }
 
 // Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
@@ -1155,8 +1263,120 @@ function actionInput(p, inp) {
   return true;
 }
 
+// ======================= Feel: sound, blood, KO effects, settings =======================
+// Settings persist per browser (wrapped: storage can be unavailable).
+const settings = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true };
+try { Object.assign(settings, JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}')); } catch (e) {}
+function saveSettings() { try { localStorage.setItem('stickMeleeSettings', JSON.stringify(settings)); } catch (e) {} }
+
+// CPU levels
+const CPU_LEVELS = [
+  { name: 'Easy',   aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35, di: false },
+  { name: 'Normal', aggro: 1.0, tech: 0.5,  grab: 0.15, shield: 1.0, recoverFail: 0,    di: false },
+  { name: 'Hard',   aggro: 1.7, tech: 0.9,  grab: 0.3,  shield: 1.4, recoverFail: 0,    di: true },
+];
+function cpuLv() { return CPU_LEVELS[settings.level] || CPU_LEVELS[1]; }
+
+// Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
+const SFX = (() => {
+  let ac = null, noiseBuf = null;
+  function A() {
+    if (!settings.sound) return null;
+    if (!ac) {
+      const C = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (!C) return null;
+      try { ac = new C(); } catch (e) { return null; }
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(freq, dur, type = 'square', vol = 0.12, slideTo = 0, delay = 0) {
+    const a = A(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(dur, vol = 0.2, freq = 1200, q = 0.8) {
+    const a = A(); if (!a) return;
+    const t = a.currentTime, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    src.connect(f).connect(g).connect(a.destination); src.start(t); src.stop(t + dur + 0.02);
+  }
+  return {
+    unlock: () => A(),
+    hit: (dmg, special) => { const k = Math.min(1, dmg / 20); noise(0.08 + k * 0.12, 0.18 + k * 0.25, special ? 2400 : 900 - k * 400); tone(special ? 520 : 140 - k * 50, 0.1 + k * 0.1, special ? 'sawtooth' : 'square', 0.08 + k * 0.1, special ? 260 : 50); },
+    block: () => { tone(880, 0.06, 'triangle', 0.1, 660); },
+    shieldBreak: () => { noise(0.4, 0.3, 600); tone(300, 0.5, 'sawtooth', 0.12, 80); },
+    jump: () => tone(330, 0.07, 'triangle', 0.06, 520),
+    land: () => noise(0.05, 0.08, 300),
+    grab: () => tone(200, 0.06, 'square', 0.07, 260),
+    throw: () => { noise(0.12, 0.15, 700); tone(180, 0.12, 'square', 0.08, 90); },
+    twinkle: () => { tone(1568, 0.12, 'sine', 0.09); tone(2093, 0.18, 'sine', 0.08, 0, 0.07); },
+    lcancel: () => tone(1320, 0.04, 'sine', 0.05),
+    tech: () => tone(660, 0.05, 'triangle', 0.08, 990),
+    ko: () => { noise(0.9, 0.4, 400, 0.5); tone(90, 0.9, 'sawtooth', 0.18, 30); tone(1200, 0.4, 'sine', 0.06, 300, 0.05); },
+    menu: () => tone(740, 0.05, 'square', 0.05),
+    count: (go) => tone(go ? 880 : 440, go ? 0.35 : 0.15, 'square', 0.08),
+  };
+})();
+
+// Blood: droplets fly with the hit, splat onto platform tops and stay there until the match resets.
+let blood = [], decals = [];
+const BLOOD_COLORS = ['#8a0303', '#a40a0a', '#6d0202', '#b3120f'];
+const MAX_DECALS = 700;
+function spawnBlood(x, y, n, dx, dy, power) {
+  if (!settings.blood) return;
+  for (let i = 0; i < n; i++) {
+    const sp = power * (0.35 + Math.random() * 0.9);
+    blood.push({ x: x + (Math.random() - 0.5) * 10, y: y + (Math.random() - 0.5) * 10,
+      vx: dx * sp + (Math.random() - 0.5) * 4, vy: dy * sp - Math.random() * 3,
+      r: 1.4 + Math.random() * 2.2, c: BLOOD_COLORS[Math.floor(Math.random() * BLOOD_COLORS.length)] });
+  }
+}
+function updateBlood() {
+  for (let i = blood.length - 1; i >= 0; i--) {
+    const b = blood[i], py = b.y;
+    b.vy += 0.45; b.vx *= 0.99; b.x += b.vx; b.y += b.vy;
+    let landed = false;
+    for (const plat of platforms) {
+      if (py <= plat.y && b.y >= plat.y && b.x >= plat.x && b.x <= plat.x + plat.w) {
+        decals.push({ x: b.x, y: plat.y, w: b.r * (1.4 + Math.random() * 2) * (1 + Math.min(2, Math.abs(b.vx) * 0.12)), h: b.r * 0.5 + Math.random() * 0.6, c: b.c });
+        if (decals.length > MAX_DECALS) decals.shift();
+        landed = true; break;
+      }
+    }
+    if (landed || b.y > WORLD_H + 300 || b.x < -400 || b.x > WORLD_W + 400) blood.splice(i, 1);
+  }
+}
+function drawBlood() {
+  for (const d of decals) { ctx.fillStyle = d.c; ctx.beginPath(); ctx.ellipse(d.x, d.y + 0.5, d.w, d.h, 0, 0, Math.PI * 2); ctx.fill(); }
+  for (const b of blood) { ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); }
+}
+
+// KO: blast from the point where the player left the screen, white flash, big shake, brief slow motion.
+let screenFlash = 0, slowmo = 0, countdown = 0;
+function koEffects(p) {
+  const x = Math.max(VIEW.x + 30, Math.min(VIEW.x + VIEW.w - 30, p.x));
+  const y = Math.max(VIEW.y + 30, Math.min(VIEW.y + VIEW.h - 30, p.y));
+  const ang = Math.atan2((VIEW.y + VIEW.h / 2) - y, (VIEW.x + VIEW.w / 2) - x);
+  effects.push({ kind: 'koblast', x, y, t: 0, dur: 40, color: p.color, ang });
+  screenFlash = 12; shake = 24; slowmo = 40;
+  spawnBlood(x, y, 40, Math.cos(ang), Math.sin(ang), 9);
+  SFX.ko();
+}
+
 function update() {
-  if (matchState === "gameOver") return;
+  if (matchState !== "playing") return;
+  if (countdown > 0) { countdown--; if (countdown % 60 === 0) SFX.count(countdown === 0); return; }
+  if (slowmo > 0) slowmo--;
+  if (screenFlash > 0) screenFlash--;
+  updateBlood();
+  players.forEach(q => { if (q.hudShake > 0) q.hudShake--; });
   const p0 = players[0];
   sampleP1Input(p0);
   controlPlayer(p0, p0.input);
@@ -1170,6 +1390,7 @@ function update() {
     if (p.techT > 0) p.techT--;
     if (p.lcancelT > 0) p.lcancelT--;
     if (p.noLedgeT > 0) p.noLedgeT--;
+    if (p.dropT > 0) p.dropT--;
     if (p.flash > 0) p.flash--;
     if (p.twinkle > 0) p.twinkle--;
     p.noGrav = false;
@@ -1228,9 +1449,9 @@ function update() {
     // Facing is only changed by controlPlayer / the CPU on the ground, never by velocity.
     if (p.attackFrame > 0) p.shielding = false;
     if (!p.noGrav) {
-      p.vy += gravity;
-      p.vy = Math.min(p.vy, maxFall);
-      if (p.fastFalling) p.vy = fastFall;
+      p.vy += p.s.gravity;
+      p.vy = Math.min(p.vy, p.s.maxFall);
+      if (p.fastFalling) p.vy = p.s.fastFall;
     }
     p.x += p.vx + p.kbVx;
     p.y += p.vy + p.kbVy;
@@ -1246,7 +1467,7 @@ function update() {
       const feet = p.y + 40;
       const holdingDown = p.input && p.input.down;
       const tvy = p.vy + p.kbVy;
-      if (plat.soft && holdingDown && tvy >= 0) return;
+      if (plat.soft && (holdingDown || p.dropT > 0) && tvy >= 0) return;
       // Main stage is solid on all sides
       if (plat.main) {
         if (p.x > plat.x && p.x < plat.x + plat.w && p.y > plat.y && p.y < plat.y + plat.h + 40 && tvy < 0) {
@@ -1257,6 +1478,7 @@ function update() {
           feet > plat.y && feet < plat.y + plat.h + Math.max(14, tvy + 2) && tvy >= 0) {
         p.y = plat.y - 40;
         p.vy = 0; p.kbVy = 0;
+        p.onSoft = !!plat.soft;
         p.onGround = true;
         p.jumps = 2;
         p.tumble = false;
@@ -1284,9 +1506,10 @@ function update() {
     }
 
     if (p.y > WORLD_H + 200 || p.y < BLAST_TOP || p.x < -200 || p.x > WORLD_W + 200) {
+      koEffects(p);
       p.stocks--;
       p.hp = 0;
-      if (p.stocks <= 0) { matchState = "gameOver"; }
+      if (p.stocks <= 0) { matchState = "gameOver"; showOver(); }
       if (p.stocks > 0) {
         p.x = main.x + main.w / 2 + (p.id === 0 ? -70 : 70);
         p.y = main.y - 80;
@@ -1308,16 +1531,21 @@ function update() {
   // CPU writes its own input
   p2.input = {stickX: 0, stickY: 0, move: 0, up: false, down: false, jump: false, jumpPressed: false, attackPressed: false, specialPressed: false, shield: false};
   const stage = platforms[0];
+  if (cpuEnabled && cpuLv().di && p2.hitstun > 0) { p2.input.stickX = p2.x < stage.x + stage.w / 2 ? 1 : -1; p2.input.stickY = -0.7; }
+  if (p2.onGround) p2.giveUp = false;
   const cpuOffstage = !p2.onGround && !p2.ledge && (p2.x < stage.x + 10 || p2.x > stage.x + stage.w - 10);
   if (cpuEnabled && cpuOffstage && p2.stocks > 0 && p2.hitstop === 0 && p2.hitstun === 0) {
     // Recovery: drift toward the stage, double jump when falling, then up-B (heavy if deep).
     const toStage = p2.x < stage.x + stage.w / 2 ? 1 : -1;
     p2.input.stickX = toStage; p2.input.move = toStage;
-    if (toStage > 0 && p2.vx < airMax) p2.vx = Math.min(airMax, p2.vx + airAccel);
-    if (toStage < 0 && p2.vx > -airMax) p2.vx = Math.max(-airMax, p2.vx - airAccel);
+    if (toStage > 0 && p2.vx < p2.s.airMax) p2.vx = Math.min(p2.s.airMax, p2.vx + p2.s.airAccel);
+    if (toStage < 0 && p2.vx > -p2.s.airMax) p2.vx = Math.max(-p2.s.airMax, p2.vx - p2.s.airAccel);
     if (!p2.helpless && p2.attackFrame === 0) {
-      if (p2.vy > 0 && p2.jumps > 0 && p2.y > stage.y - 140) { p2.vy = doubleJump; p2.jumps--; p2.fastFalling = false; }
-      else if (p2.vy > 1 && p2.jumps === 0 && p2.y > stage.y - 60) { p2.facing = toStage; startAttack(p2, 'uspecial', p2.y > stage.y + 60); }
+      if (p2.vy > 0 && p2.jumps > 0 && p2.y > stage.y - 140) { p2.vy = p2.s.dj; p2.jumps--; p2.fastFalling = false; }
+      else if (p2.vy > 1 && p2.jumps === 0 && p2.y > stage.y - 60 && !p2.giveUp) {
+        if (Math.random() < cpuLv().recoverFail) p2.giveUp = true;   // Easy CPU sometimes misses its recovery
+        else { p2.facing = toStage; startAttack(p2, 'uspecial', p2.y > stage.y + 60); }
+      }
     }
   } else if (cpuEnabled && p2.action) {
     // CPU during actions: throw after a short hold, mash out of grabs
@@ -1330,27 +1558,27 @@ function update() {
     const dir = Math.sign(dist) || 1;
     if (p2.onGround) p2.facing = dir;
     if (ad > 200) {
-      p2.vx = dir * dashSpeed * 0.95;
+      p2.vx = dir * p2.s.dash * 0.95;
     } else if (ad > 130) {
-      p2.vx = dir * walkSpeed * 1.1;
+      p2.vx = dir * p2.s.walk * 1.1;
     } else if (ad < 55) {
-      p2.vx = -dir * walkSpeed * 0.85;
+      p2.vx = -dir * p2.s.walk * 0.85;
     } else {
       p2.vx *= 0.65;
     }
     if (Math.random() < 0.018 && p2.onGround && ad > 70 && ad < 220) {
-      p2.vy = Math.random() < 0.55 ? shortHop : fullJump;
+      p2.vy = Math.random() < 0.55 ? p2.s.short : p2.s.full;
     }
     // Punish shields with grabs; occasionally roll or spot dodge out of shield
-    if (p2.onGround && ad < 55 && p1.shielding && Math.random() < 0.15) { p2.facing = dir; startAction(p2, 'grab'); }
+    if (p2.onGround && ad < 55 && p1.shielding && Math.random() < cpuLv().grab) { p2.facing = dir; startAction(p2, 'grab'); }
     else if (p2.shielding && Math.random() < 0.03) startAction(p2, Math.random() < 0.5 ? 'spotdodge' : 'roll', { dir: Math.random() < 0.5 ? -1 : 1 });
     else if (p2.onGround && ad < 75 && Math.random() < 0.006) startAttack(p2, ['fsmash', 'usmash', 'dsmash'][Math.floor(Math.random() * 3)], false, 1 + Math.random() * CHARGE_BONUS);
     if (p2.action) { /* started an action this frame */ }
-    else if (ad < 80 && !p2.shielding && Math.random() < 0.055) {
+    else if (ad < 80 && !p2.shielding && Math.random() < 0.055 * cpuLv().aggro) {
       const atk = p2.onGround ? (Math.random() < 0.6 ? 'ftilt' : 'jab') : (Math.random() < 0.5 ? 'fair' : 'nair');
       startAttack(p2, atk);
     }
-    if (ad < 100 && Math.random() < 0.012) p2.shielding = true;
+    if (ad < 100 && Math.random() < 0.012 * cpuLv().shield && !p2.action) p2.shielding = true;
     else if (Math.random() < 0.3) p2.shielding = false;
   }
 
@@ -1379,6 +1607,15 @@ function drawEffects() {
     if (e.kind === 'ring') { ctx.lineWidth = 4 * al + 1; ctx.beginPath(); ctx.arc(e.x, e.y, 6 + e.r * f, 0, Math.PI * 2); ctx.stroke(); }
     else if (e.kind === 'shock') { ctx.lineWidth = 4 * al + 1; ctx.beginPath(); ctx.ellipse(e.x, e.y, 10 + e.r * f, (10 + e.r * f) * 0.22, 0, 0, Math.PI * 2); ctx.stroke(); }
     else if (e.kind === 'streak') { ctx.lineWidth = 3; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(e.x - e.dir * 20, e.y + i * 14); ctx.lineTo(e.x - e.dir * (50 + 30 * f), e.y + i * 14); ctx.stroke(); } }
+    else if (e.kind === 'koblast') {
+      ctx.globalAlpha = al; ctx.lineWidth = 10 * al + 2;
+      for (let i = -3; i <= 3; i++) {
+        const a = e.ang + i * 0.22, len = 120 + 520 * Math.min(1, f * 2.5);
+        ctx.strokeStyle = i % 2 ? '#fff' : e.color;
+        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + Math.cos(a) * len, e.y + Math.sin(a) * len); ctx.stroke();
+      }
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(e.x, e.y, 30 * al + 8, 0, Math.PI * 2); ctx.fill();
+    }
     else if (e.kind === 'vstreak') { ctx.lineWidth = 3; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(e.x + i * 10, e.y - 10); ctx.lineTo(e.x + i * 10, e.y - 40 - 20 * f); ctx.stroke(); } }
     ctx.restore();
   }
@@ -1420,6 +1657,27 @@ function drawHandFx(p) {
   }
 }
 
+function pctColor(pct) {
+  const f = Math.min(1, pct / 150);
+  const r = 255, g = Math.round(255 - 200 * f), b = Math.round(255 - 255 * Math.min(1, f * 2));
+  return `rgb(${r},${g},${b})`;
+}
+function drawHudPanel(p, cx, top) {
+  const sh = p.hudShake > 0 ? (Math.random() - 0.5) * p.hudShake * 0.8 : 0;
+  ctx.save();
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 12px monospace'; ctx.fillStyle = p.color;
+  ctx.fillText((p.id === 0 ? 'P1 ' : 'CPU ') + p.s.name.toUpperCase(), cx, top + 12);
+  ctx.font = 'bold 34px monospace'; ctx.lineWidth = 5; ctx.strokeStyle = '#000';
+  const txt = Math.floor(p.hp) + '%';
+  ctx.strokeText(txt, cx + sh, top + 46 + sh); ctx.fillStyle = pctColor(p.hp); ctx.fillText(txt, cx + sh, top + 46 + sh);
+  for (let i = 0; i < Math.max(0, p.stocks); i++) {
+    ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(cx - (p.stocks - 1) * 9 + i * 18, top + 62, 6, 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.restore();
+}
+let goFlash = 0;
+
 function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#1a1a2e';
@@ -1432,6 +1690,7 @@ function render() {
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
     ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
   });
+  drawBlood();
   drawEffects();
   players.forEach(p => { if (p.stocks > 0) drawTrail(p); });
   particles.forEach(pt => {
@@ -1440,19 +1699,23 @@ function render() {
   });
   players.forEach(p => { if (p.stocks > 0) { drawStick(p); drawHandFx(p); } });
 
-  // HUD in screen space
+  // HUD in screen space (Smash-style: big % per player that reddens with damage, stock icons)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#fff';
-  ctx.font = '18px monospace';
+  if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55})`; ctx.fillRect(0, 0, cssW, cssH); }
+  if (matchState !== 'menu') players.forEach((p, i) => drawHudPanel(p, cssW * (i === 0 ? 0.3 : 0.7), 12));
+  if (countdown > 0 && matchState === 'playing') {
+    const n = Math.ceil(countdown / 60);
+    ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 96px monospace'; ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 6; ctx.globalAlpha = 0.4 + 0.6 * ((countdown % 60) / 60);
+    ctx.strokeText(String(n), cssW / 2, cssH / 2); ctx.fillText(String(n), cssW / 2, cssH / 2); ctx.restore();
+  } else if (matchState === 'playing' && goFlash > 0) {
+    goFlash--;
+    ctx.save(); ctx.textAlign = 'center'; ctx.font = 'bold 96px monospace'; ctx.fillStyle = '#ffe36e'; ctx.strokeStyle = '#000'; ctx.lineWidth = 6;
+    ctx.globalAlpha = goFlash / 40; ctx.strokeText('GO!', cssW / 2, cssH / 2); ctx.fillText('GO!', cssW / 2, cssH / 2); ctx.restore();
+  }
+  if (poseViewer >= 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff0'; ctx.font = '16px monospace'; ctx.fillText('POSE: ' + POSE_VIEW_LIST[poseViewer] + '  (P = next)', cssW / 2, cssH - 12); }
   ctx.textAlign = 'left';
-  ctx.fillText('P1: ' + players[0].stocks + ' stocks', 20, 32);
-  ctx.textAlign = 'right';
-  ctx.fillText('P2: ' + players[1].stocks + ' stocks', cssW - 20, 32);
-  if (poseViewer >= 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff0'; ctx.fillText('POSE: ' + POSE_VIEW_LIST[poseViewer] + '  (P = next)', cssW / 2, 60); }
-  ctx.textAlign = 'left';
-  if (players[0].stocks <= 0) msgEl.textContent = 'P2 WINS - tap or press R';
-  else if (players[1].stocks <= 0) msgEl.textContent = 'P1 WINS - tap or press R';
-  else msgEl.textContent = '';
+  msgEl.textContent = '';
 }
 
 function restartMatch() {
@@ -1460,11 +1723,14 @@ function restartMatch() {
   resetPositions();
   particles = [];
   effects = [];
+  blood = []; decals = [];
+  screenFlash = 0; slowmo = 0;
   players.forEach(p => { p.action = null; p.ledge = false; p.grabInfo = null; p.shieldHP = SHIELD_MAX; p.trail = []; p.intangible = 0; p.twinkle = 0; });
   matchState = "playing";
 }
 
 let lastTime = 0;
+let goShown = true;
 let accumulator = 0;
 const step = 1000 / 60;
 function loop(now) {
@@ -1473,14 +1739,75 @@ function loop(now) {
   lastTime = now;
   if (delta > 100) delta = 100;
   accumulator += delta;
-  while (accumulator >= step) {
+  // Slow motion after a KO: the sim runs at half speed.
+  const stepLen = slowmo > 0 ? step * 2 : step;
+  while (accumulator >= stepLen) {
     update();
-    accumulator -= step;
+    accumulator -= stepLen;
+    if (countdown === 0 && matchState === 'playing' && !goShown) { goShown = true; goFlash = 40; }
   }
   render();
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
+
+
+// ======================= Menus =======================
+const $ = id => document.getElementById(id);
+const isTouch = typeof window !== 'undefined' && (('ontouchstart' in window) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0));
+function show(id, on) { const el = $(id); if (el && el.classList) el.classList[on ? 'remove' : 'add']('hidden'); }
+function refreshMenu() {
+  const F1 = FIGHTERS[settings.p1], F2 = FIGHTERS[settings.p2];
+  $('m-p1').textContent = '< ' + F1.name + ' >'; $('m-p1d').textContent = F1.desc;
+  $('m-p2').textContent = '< ' + F2.name + ' >'; $('m-p2d').textContent = F2.desc;
+  $('m-lvl').textContent = cpuLv().name;
+  $('m-blood').textContent = settings.blood ? 'On' : 'Off';
+  $('m-sound').textContent = settings.sound ? 'On' : 'Off';
+}
+function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
+// Start a match with the current settings. opts.countdown: frames of 3-2-1 (tests pass 0).
+function startMatch(opts = {}) {
+  Object.assign(settings, opts.settings || {});
+  setFighter(players[0], settings.p1); setFighter(players[1], settings.p2);
+  restartMatch();
+  countdown = opts.countdown !== undefined ? opts.countdown : 180;
+  goShown = countdown === 0;
+  matchState = 'playing';
+  show('menu', false); show('pause', false); show('over', false); show('ui', isTouch); show('pausebtn', true);
+}
+function openMenu() {
+  matchState = 'menu'; refreshMenu();
+  show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
+}
+function togglePause() {
+  if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
+  else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
+}
+function showOver() {
+  const win = players[0].stocks > 0 ? 'YOU WIN!' : 'CPU WINS';
+  $('over-title').textContent = win;
+  $('over-sub').textContent = `${players[0].s.name} vs ${players[1].s.name} (${cpuLv().name})`;
+  show('over', true); show('pausebtn', false);
+}
+function bindTap(id, fn) {
+  const el = $(id); if (!el) return;
+  const go = e => { e.preventDefault(); SFX.unlock(); SFX.menu(); fn(); refreshMenu(); saveSettings(); };
+  el.addEventListener('click', go); el.addEventListener('touchend', go, { passive: false });
+}
+bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); });
+bindTap('m-p2', () => { settings.p2 = cycle(FIGHTER_KEYS, settings.p2); });
+bindTap('m-lvl', () => { settings.level = (settings.level + 1) % CPU_LEVELS.length; });
+bindTap('m-blood', () => { settings.blood = !settings.blood; });
+bindTap('m-sound', () => { settings.sound = !settings.sound; });
+bindTap('m-start', () => startMatch());
+bindTap('p-resume', () => togglePause());
+bindTap('p-restart', () => startMatch());
+bindTap('p-menu', () => openMenu());
+bindTap('o-rematch', () => startMatch());
+bindTap('o-menu', () => openMenu());
+bindTap('pausebtn', () => togglePause());
+matchState = 'menu';
+refreshMenu();
 
 // Mobile controls
 const stick = document.getElementById('stick');
@@ -1533,11 +1860,14 @@ bindButton('attack', () => { touch.attackQueued = true; touch.attack = true; }, 
 bindButton('special', () => { touch.specialQueued = true; touch.special = true; }, () => { touch.special = false; });
 bindButton('shield', () => { touch.shield = true; }, () => { touch.shield = false; });
 
-canvas.addEventListener('touchstart', e => { if (matchState === "gameOver") { e.preventDefault(); restartMatch(); } }, { passive: false });
+canvas.addEventListener('touchstart', () => SFX.unlock(), { passive: true });
 
 const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight']);
 document.addEventListener('keydown', e => {
-  if (matchState === "gameOver" && (e.code === 'KeyR' || e.code === 'Enter')) { restartMatch(); return; }
+  SFX.unlock();
+  if (matchState === 'menu' && e.code === 'Enter') { startMatch(); return; }
+  if (matchState === "gameOver" && (e.code === 'KeyR' || e.code === 'Enter')) { startMatch(); return; }
+  if (e.code === 'Escape') { togglePause(); return; }
   if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
   keys[e.code] = true;
   if (GAME_KEYS.has(e.code)) e.preventDefault();

@@ -63,7 +63,23 @@ Tap a button for the **light** version. Hold it for the **heavy** version: on th
 
 **Knockback** uses Melee's formula (damage, percent and per-move growth). Forward smash from center KOs at about 90% (75% fully charged), up smash at about 145%. DI with the stick when hit.
 
-**Not in yet:** shield drop, crouch cancel, SDI, jab resets, character select.
+**More Melee techniques:** shield drop (shield + down on a floating platform), crouch cancel (crouching takes 2/3 knockback, and weak hits can't lift you), SDI (flick the stick while frozen in a hit to nudge yourself), jab resets (weak hits on a knocked-down player force a getup with no invincibility).
+
+### Fighters
+| | Weight | Speed | Power | Look |
+|---|---|---|---|---|
+| Stick | 100 | Balanced | 1.0x | Round head |
+| Brick | 125 (hard to launch) | Slow, falls fast | 1.12x | Square head, thick lines |
+| Zip | 80 (easy to launch) | Fast, floaty | 0.9x | Yellow scarf, thin lines |
+
+### Menus and settings
+Title screen: pick your fighter, the CPU's fighter, CPU level (Easy / Normal / Hard), blood on/off, sound on/off. Settings are remembered. Matches start with a 3-2-1 countdown. Pause with Esc or the II button. After a match you get Rematch or Menu.
+
+CPU levels change aggression, shielding, how often it grabs, how often it techs (Easy ~15%, Hard ~90%), whether it misses recoveries (Easy sometimes does), and whether it DIs (Hard).
+
+### Feel
+Synthesized sound effects (no audio files), a Smash-style HUD (big % that turns yellow then red, stock icons, shakes on hit), KO blast rays with white flash, screen shake and brief slow motion. Blood sprays in the launch direction and splats onto the platforms where it lands. It stays there until the match resets, and you can turn it off in the menu.
+
 
 ## Tests
 `node tests/sim.js` runs the real game logic headless and checks measured behaviour.

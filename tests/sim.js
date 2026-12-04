@@ -29,9 +29,11 @@ function boot(viewW = 1280, viewH = 720) {
   platforms: () => platforms, WORLD_W, WORLD_H, fastFall, shortHop, fullJump,
   setCpu: v => { cpuEnabled = v; }, setJoy: (x, y) => { joyActive = !!(x || y); joyDx = x; joyDy = y; }, state: () => matchState,
   ARM_POSES, ATTACK_ARMS, armJoints, UPPER_ARM, FOREARM, legJoints, feetWorld, THIGH, SHIN,
-  isIntangible, startAction, effects: () => effects, SPECIAL_COLOR };`;
+  isIntangible, startAction, effects: () => effects, SPECIAL_COLOR,
+  startMatch, togglePause, settings, FIGHTERS, blood: () => blood, decals: () => decals, misc: () => ({ screenFlash, slowmo, countdown }), cpuLv };`;
   const fn = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', src);
   const g = fn(doc, win, noop, noop);
+  g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: true } });
   g.setCpu(false);
   g.canvas = canvas;
   return g;
@@ -554,6 +556,128 @@ function koPercent(move, mult = 1) {
   } catch (e) { err = e.stack.split('\n').slice(0, 2).join(' | '); }
   check('Fuzz: 5000 frames of random input vs CPU with rendering: no crash', !err, err || 'ok');
   check('Fuzz: positions/velocities never become NaN', !nan);
+}
+
+// ---------- 21. Shield drop, crouch cancel, SDI, jab reset ----------
+{
+  const g = boot(); ground(g); const a = p(g, 0); const sp = g.platforms()[1];
+  a.x = sp.x + sp.w / 2; a.y = sp.y - 40; a.vy = 0; steps(g, 10);
+  g.keys.ShiftLeft = true; steps(g, 2); g.keys.ArrowDown = true; g.update(); g.keys.ArrowDown = false; g.keys.ShiftLeft = false;
+  steps(g, 6);
+  check('Shield drop: shield + down on a soft platform drops through', a.y > sp.y - 40 + 10 && !(a.action && a.action.type === 'spotdodge'), `y below platform by ${(a.y - (sp.y - 40)).toFixed(0)}`);
+  const g2 = boot(); ground(g2); const b = p(g2, 0);
+  g2.keys.ShiftLeft = true; steps(g2, 2); g2.keys.ArrowDown = true; g2.update(); g2.keys.ArrowDown = false; g2.keys.ShiftLeft = false;
+  check('On the main stage, shield + down is still a spot dodge', b.action && b.action.type === 'spotdodge');
+}
+function hitWhile(crouch, pct, move = 'ftilt') {
+  const g = boot(); ground(g); const a = p(g, 1), v = p(g, 0);
+  a.x = v.x + 40; a.facing = -1; v.hp = pct;
+  if (crouch) g.keys.ArrowDown = true;
+  g.update(); g.startAttack(a, move);
+  for (let i = 0; i < 12; i++) { a.x = v.x + 40; const h = v.hp; g.update(); if (v.hp > h) break; }
+  g.keys.ArrowDown = false;
+  return { kb: v.lastKB, cc: v.lastCC, kbVy: v.kbVy };
+}
+{
+  const n = hitWhile(false, 80), c = hitWhile(true, 80);
+  check('Crouch cancel: crouching takes 2/3 knockback', c.cc && Math.abs(c.kb / n.kb - 2 / 3) < 0.01, `${c.kb.toFixed(1)} vs ${n.kb.toFixed(1)}`);
+  const low = hitWhile(true, 0, 'jab');
+  check('Crouch cancel: weak hits keep you on the ground', low.cc && low.kbVy === 0);
+}
+{
+  const g = boot(); ground(g); const a = p(g, 1), v = p(g, 0); a.x = v.x + 40; a.facing = -1; v.hp = 50;
+  g.startAttack(a, 'fsmash'); let hitFrame = false;
+  for (let i = 0; i < 12 && !hitFrame; i++) { a.x = v.x + 40; const h = v.hp; g.update(); if (v.hp > h) hitFrame = true; }
+  const x0 = v.x, hs = v.hitstop;
+  // flick left, neutral, left, neutral... during hitstop
+  for (let i = 0; i < hs - 1; i++) { g.keys.ArrowLeft = i % 2 === 0; g.update(); }
+  g.keys.ArrowLeft = false;
+  const moved = x0 - v.x;
+  check('SDI: flicking the stick during hitstop nudges you (6 units per flick)', moved >= 12 && v.sdiCount >= 2, `moved ${moved.toFixed(0)} in ${hs} hitstop frames, ${v.sdiCount} flicks`);
+}
+{
+  const g = boot(); ground(g); const a = p(g, 1), v = p(g, 0); a.x = v.x + 40; a.facing = -1;
+  g.startAction(v, 'knockdown'); g.update();
+  g.startAttack(a, 'jab'); for (let i = 0; i < 6; i++) { a.x = v.x + 40; g.update(); }
+  check('Jab reset: weak hit on a knocked-down player forces a getup', v.action && v.action.type === 'jabreset', v.action && v.action.type);
+  check('Jab reset getup is NOT intangible', !g.isIntangible(v));
+}
+
+// ---------- 22. Fighters ----------
+function kbOn(fighter, pct = 80) {
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: fighter } }); g.setCpu(false); ground(g);
+  const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = pct; g.startAttack(a, 'fsmash');
+  for (let i = 0; i < 14; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; const h = v.hp; g.update(); if (v.hp > h) break; }
+  return v.lastKB;
+}
+{
+  const kS = kbOn('stick'), kB = kbOn('brick'), kZ = kbOn('zip');
+  check('Heavier fighter takes less knockback (Brick < Stick < Zip)', kB < kS && kS < kZ, `brick ${kB.toFixed(0)}, stick ${kS.toFixed(0)}, zip ${kZ.toFixed(0)}`);
+  const dash = f => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f } }); g.setCpu(false); ground(g); const a = p(g, 0);
+    tap(g, 'ArrowRight'); g.update(); g.keys.ArrowRight = true; const x0 = a.x; steps(g, 20); g.keys.ArrowRight = false; return a.x - x0; };
+  const dS = dash('stick'), dB = dash('brick'), dZ = dash('zip');
+  check('Dash speed differs by fighter (Zip > Stick > Brick)', dZ > dS && dS > dB, `zip ${dZ.toFixed(0)}, stick ${dS.toFixed(0)}, brick ${dB.toFixed(0)}`);
+  const dmg = f => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f } }); g.setCpu(false); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0; g.startAttack(a, 'ftilt');
+    for (let i = 0; i < 14; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; g.update(); } return v.hp; };
+  check('Brick hits harder, Zip softer (ftilt 12 / 11 / 10)', dmg('brick') === 12 && dmg('stick') === 11 && dmg('zip') === 10, `${dmg('brick')}/${dmg('stick')}/${dmg('zip')}`);
+}
+
+// ---------- 23. Menus, countdown, pause ----------
+{
+  const g = boot();
+  g.startMatch({ countdown: 180, settings: { p1: 'zip', p2: 'brick' } }); g.setCpu(false);
+  check('Match starts with the chosen fighters', p(g, 0).fighter === 'zip' && p(g, 1).fighter === 'brick');
+  const a = p(g, 0); const x0 = a.x; g.keys.ArrowRight = true; steps(g, 60); g.keys.ArrowRight = false;
+  check('Countdown freezes play', a.x === x0 && g.misc().countdown === 120, `countdown ${g.misc().countdown}`);
+  steps(g, 125);
+  g.keys.ArrowRight = true; steps(g, 10); g.keys.ArrowRight = false;
+  check('After the countdown, play starts', a.x > x0);
+  g.togglePause(); const x1 = a.x; g.keys.ArrowRight = true; steps(g, 20); g.keys.ArrowRight = false;
+  check('Pause freezes the game', g.state() === 'paused' && a.x === x1);
+  g.togglePause();
+  check('Unpause resumes', g.state() === 'playing');
+}
+
+// ---------- 24. Blood ----------
+{
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 40;
+  g.startAttack(a, 'fsmash'); for (let i = 0; i < 14; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; const h = v.hp; g.update(); if (v.hp > h) break; }
+  check('A hit sprays blood', g.blood().length > 10, `${g.blood().length} drops`);
+  steps(g, 150);
+  const plats = g.platforms(); const d = g.decals();
+  check('Blood lands and sticks to platform tops', d.length > 0 && d.every(k => plats.some(pl => k.y === pl.y && k.x >= pl.x && k.x <= pl.x + pl.w)), `${d.length} splats`);
+  const n = d.length; steps(g, 300);
+  check('Splats stay on the floor', g.decals().length >= n);
+  g.restartMatch();
+  check('Match reset clears the blood', g.decals().length === 0 && g.blood().length === 0);
+  const g2 = boot(); g2.startMatch({ countdown: 0, settings: { blood: false } }); g2.setCpu(false); ground(g2);
+  const a2 = p(g2, 0), v2 = p(g2, 1); a2.facing = 1; g2.startAttack(a2, 'fsmash'); for (let i = 0; i < 14; i++) { v2.x = a2.x + 40; v2.y = a2.y; g2.update(); }
+  check('Blood setting off = no blood', g2.blood().length === 0 && g2.decals().length === 0);
+  g2.settings.blood = true;
+}
+
+// ---------- 25. KO effects ----------
+{
+  const g = boot(); ground(g); const v = p(g, 1); v.x = 3000; v.onGround = false; g.update();
+  const m = g.misc();
+  check('KO: blast effect, white flash, slow motion', g.effects().some(e => e.kind === 'koblast') && m.screenFlash > 0 && m.slowmo > 0, JSON.stringify(m));
+}
+
+// ---------- 26. CPU levels ----------
+function techRate(level) {
+  let teched = 0;
+  for (let t = 0; t < 40; t++) {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { level } }); g.setCpu(true); ground(g);
+    const c = p(g, 1), main = g.platforms()[0]; p(g, 0).x = main.x + 30;
+    c.x = main.x + main.w - 60; c.y = main.y - 140; c.vy = 6; c.onGround = false; c.tumble = true; c.hitstun = 10; c.action = null;
+    for (let i = 0; i < 40 && !c.action; i++) g.update();
+    if (c.action && /tech/.test(c.action.type)) teched++;
+  }
+  return teched / 40;
+}
+{
+  const e = techRate(0), h = techRate(2);
+  check('Hard CPU techs far more often than Easy', h > e + 0.4, `easy ${(e * 100).toFixed(0)}%, hard ${(h * 100).toFixed(0)}%`);
 }
 
 // ---------- 12. Camera fits the stage on every screen ----------
