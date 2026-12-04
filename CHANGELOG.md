@@ -2,6 +2,10 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-04 (Frame Data Tightening + Short-Hop Consistency) [357d88b]
+- Frame data + directional attacks: tightened recovery frames and slightly lowered dmg/baseKB on jab (2/2/5, dmg 4), ftilt (4/3/8, dmg 9), utilt/dtilt/nair/fair for snappier Melee-like timing and flow; refined hit ranges (jab/dtilt 50, aerials 64, smashes 70).
+- True short-hop + fast-fall: mobile jump button now relies solely on jumpHeld flag for jumpsquat short/full decision (removed conflicting touchend vy set); fast-fall threshold lowered to vy > 1.5 with joyDy > 0.3 for more responsive sticky fast-fall; added jumpsquat crouch pose for better visual feedback.
+
 ## 2026-12-04 (Frame Data Single-Hit + Fast-Fall Polish) [02b81bd]
 - Frame data + directional attacks: enforced single-hit per attack (hitThisMove flag prevents multi-hits during active frames), refined jab recovery to 6 and fair active to 4 / recovery to 12 for better Melee-like timing.
 - True short-hop + fast-fall: raised fast-fall activation threshold to vy > 2.0 and made application more consistent while down is held; reset hit flag on landing.
