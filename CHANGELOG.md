@@ -1,5 +1,11 @@
 # Stick Melee Changelog
 
+## 2026-12-04T04:15-06:00 [IMPLEMENT] Gamepad fixes [18ffe70]
+- C-stick edge-triggered: 8-way prevCstickDir; holding right stick 120 frames fires exactly 1 smash; neutral + 2nd flick fires a 2nd (TODO-PASS).
+- padConnected flag on gamepadconnected/disconnected; startMatch shows #ui only when isTouch && !padConnected. Touch device + pad: #ui hidden after startMatch; after disconnect shown again (TODO-PASS).
+- pollPadButtons() at top of loop(): button 9 edge starts match from menu/gameOver, toggles pause while playing/paused. Holding 20 frames stays paused; next press resumes; Start on title starts match (TODO-PASS).
+- Verified: node tests/sim.js | grep TODO shows the six F1/F2/Start lines as TODO-PASS. index.html 1960 lines, check.sh OK.
+
 ## 2026-12-04T03:42-06:00 [REVIEW] reviewed 41ba1ca
 - Health OK: index.html 1928 lines, script parses, 5000-frame fuzz and a new 3000-frame random-gamepad fuzz are clean.
 - Tests 186/186 (+17 gamepad checks, stubbing `navigator.getGamepads` through the harness's `new Function`). New `todo()` tests (19) hold the "Done when" criteria of assigned items; they print TODO-PASS/FAIL and don't block commits. Now 1/19.
