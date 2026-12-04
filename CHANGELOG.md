@@ -1,5 +1,9 @@
 # Stick Melee Changelog
 
+## 2026-12-04T06:25-06:00 [REVIEW] server-side guard + checked Pages deploy
+- Added .github/workflows/guard-and-deploy.yml: on every push to main it runs tools/check.sh; on failure it restores the newest earlier index.html that passes (simulated on 580416f: picks 18ffe70, 1960 lines) and commits it; GitHub Pages only ever deploys a version that passed the check.
+- DEV_RULES.md: documents the guard. The owner switches Settings -> Pages -> Source to "GitHub Actions".
+
 ## 2026-12-04T06:14-06:00 [REVIEW] restored index.html from 4c03816 (b5a4532)
 - On the owner's request, the reviewer ran `git checkout 4c03816 -- index.html`. The file is byte-identical to 4c03816 (1960 lines), tools/check.sh OK, 197/197. The live file was broken from 05:14:41 (9760800) to 06:13.
 - REVIEW.md item 1 (restore) is done; the implementer starts at item 2.

@@ -5,6 +5,9 @@ Read this before every implementation pass. These rules exist because `index.htm
 ## Rule zero: commit index.html with local git only
 **Never change `index.html` through a GitHub file API** (MCP `create_or_update_file` / `push_files`, `gh api .../contents/...`, the web editor). Those need the whole file body as a string, and every blanking since `02f132b` came from them. The only allowed path is: local clone -> targeted edit -> `bash tools/check.sh` -> `git commit` -> `git push` -> `bash tools/check.sh --after-push`. If you can't run git locally, commit nothing. No test or experiment commits on `main` (`580416f` "temp restore test" left the live game as one line of text).
 
+## Server-side guard (since 2026-12-04)
+`.github/workflows/guard-and-deploy.yml` runs `tools/check.sh` on every push to `main`. If it fails, the workflow restores the newest earlier `index.html` that passes, commits that as `Guard: restore index.html ...` with a `[GUARD]` CHANGELOG entry, and deploys only that checked version to GitHub Pages. Your broken commit never goes live, and your work is thrown away. A `[GUARD]` entry counts as a DEV_RULES violation in the next review.
+
 ## The one rule
 **Never write `index.html` (or any existing file) from scratch. Only change the lines you mean to change.**
 
