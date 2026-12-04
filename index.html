@@ -54,6 +54,8 @@ window.addEventListener('resize', resize);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 100));
 
+const WORLD_W = 1600;
+const WORLD_H = 900;
 const gravity = 0.72;
 const maxFall = 14.5;
 const fastFall = 18.0;
@@ -66,9 +68,9 @@ const shortHop = -11.8;
 const doubleJump = -15.0;
 
 function getPlatforms() {
-  const w = canvas.width;
-  const h = canvas.height;
-  const mainW = Math.min(720, w * 0.68);
+  const w = WORLD_W;
+  const h = WORLD_H;
+  const mainW = 720;
   const mainX = (w - mainW) / 2;
   const mainY = h * 0.68;
   return [
@@ -482,7 +484,7 @@ function update() {
       p.ledge = true; p.x = main.x + main.w + 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.jumps = 1; p.fastFalling = false; p.hitstun = 0;
     }
 
-    if (p.y > canvas.height + 80 || p.x < -120 || p.x > canvas.width + 120) {
+    if (p.y > WORLD_H + 200 || p.y < -400 || p.x < -200 || p.x > WORLD_W + 200) {
       p.stocks--;
       p.hp = 0;
       if (p.stocks > 0) {
@@ -558,9 +560,23 @@ function update() {
   else if (players[1].stocks <= 0) msgEl.textContent = 'P1 WINS';
   else msgEl.textContent = '';
 
-  requestAnimationFrame(update);
+let lastTime = 0;
+let accumulator = 0;
+const step = 1000 / 60;
+function loop(now) {
+  if (!lastTime) lastTime = now;
+  let delta = now - lastTime;
+  lastTime = now;
+  if (delta > 100) delta = 100;
+  accumulator += delta;
+  while (accumulator >= step) {
+    update();
+    accumulator -= step;
+  }
+  // render would go here; for now update is also render
+  requestAnimationFrame(loop);
 }
-update();
+requestAnimationFrame(loop);
 
 // Mobile controls
 const stick = document.getElementById('stick');
