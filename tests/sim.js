@@ -297,6 +297,15 @@ check('Nair hits behind (spin)', (() => { const g = boot(); ground(g); const a =
 check('Utilt hits a grounded opponent next to you', pinnedDamage('utilt', 30) > 0, pinnedDamage('utilt', 30));
 check('Usmash hits a grounded opponent next to you', pinnedDamage('usmash', 30) > 0, pinnedDamage('usmash', 30));
 
+{ // Attack reach (owner request 2026-12-04: ranges +20%). Max pinned distance that still hits.
+  const reach = t => { let mx = 0; for (let d = 10; d <= 120; d += 2) if (pinnedDamage(t, d) > 0) mx = d; return mx; };
+  const want = { jab: 64, ftilt: 80, fsmash: 80, dsmash: 70, nspecial: 72, utilt: 50, dtilt: 38 };
+  const got = Object.fromEntries(Object.keys(want).map(t => [t, reach(t)]));
+  const low = Object.keys(want).filter(t => got[t] < want[t]);
+  check('Attack reach meets the GDD minimums (jab 64, ftilt/fsmash 80, dsmash 70, nspecial 72, utilt 50, dtilt 38)', low.length === 0, JSON.stringify(got));
+  check('Attack reach stays sane: nothing hits from 110+ units', Object.values(got).every(v => v < 110), JSON.stringify(got));
+}
+
 // ---------- 9. Per-player input + DI ----------
 {
   const g = boot(); ground(g); const v = p(g, 1), a = p(g, 0);

@@ -695,23 +695,26 @@ function drawStick(p) {
 
 }
 
+// Attack reach multiplier: scales every horizontal/distance range below (vertical tolerances unchanged).
+const REACH = 1.2;
 function hitTest(a, b, type) {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const dist = Math.hypot(dx, dy);
-  if (dist > 70) return false;
+  const R = REACH;
+  if (dist > 70 * R) return false;
   if (type === 'ftilt' || type === 'fsmash' || type === 'fair') return Math.sign(dx) === a.facing && Math.abs(dy) < 40;
-  if (type === 'jab' || type === 'dashatk' || type === 'sspecial') return Math.sign(dx) === a.facing && Math.abs(dy) < 40 && dist < 56;
-  if (type === 'nspecial') return Math.sign(dx) === a.facing && Math.abs(dy) < 40 && dist < 64;
-  if (type === 'dsmash') return Math.abs(dy) < 30 && dist < 62;          // hits both sides, low
-  if (type === 'uspecial') return dy < 20 && dist < 56;
-  if (type === 'dspecial') return a.onGround ? (Math.abs(dy) < 35 && dist < 60) : (dy > -5 && Math.abs(dx) < 36);
+  if (type === 'jab' || type === 'dashatk' || type === 'sspecial') return Math.sign(dx) === a.facing && Math.abs(dy) < 40 && dist < 56 * R;
+  if (type === 'nspecial') return Math.sign(dx) === a.facing && Math.abs(dy) < 40 && dist < 64 * R;
+  if (type === 'dsmash') return Math.abs(dy) < 30 && dist < 62 * R;          // hits both sides, low
+  if (type === 'uspecial') return dy < 20 && dist < 56 * R;
+  if (type === 'dspecial') return a.onGround ? (Math.abs(dy) < 35 && dist < 60 * R) : (dy > -5 && Math.abs(dx) < 36 * R);
   if (type === 'bair') return Math.sign(dx) === -a.facing && Math.abs(dy) < 40;
-  if (type === 'utilt' || type === 'usmash') return dy < 10 && Math.abs(dx) < 45;
-  if (type === 'uair') return dy < 10 && Math.abs(dx) < 45;
-  if (type === 'dtilt') return dy > -10 && Math.abs(dx) < 35;
-  if (type === 'dair') return dy > 10 && Math.abs(dx) < 30;
-  return dist < 52;
+  if (type === 'utilt' || type === 'usmash') return dy < 10 && Math.abs(dx) < 45 * R;
+  if (type === 'uair') return dy < 10 && Math.abs(dx) < 45 * R;
+  if (type === 'dtilt') return dy > -10 && Math.abs(dx) < 35 * R;
+  if (type === 'dair') return dy > 10 && Math.abs(dx) < 30 * R;
+  return dist < 52 * R;
 }
 
 // Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb

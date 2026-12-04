@@ -1,4 +1,11 @@
-## 2026-12-04T06:20-06:00 [IMPLEMENT] ae867f3 Gamepad follow-ups: C-stick from neutral only; touch UI on unplug
+# Stick Melee Changelog
+
+## 2026-12-04T06:35-06:00 [MANUAL] Attack reach +20% (owner request)
+- index.html: `const REACH = 1.2` above `function hitTest`; every horizontal/distance range in hitTest is multiplied by it, vertical tolerances unchanged. Targeted edit (+14/-11).
+- Measured max pinned hit distance, before -> after: jab 54->66, ftilt 70->84, fsmash 70->84, dsmash 60->74, nspecial 62->76, utilt 44->52, dtilt 34->40.
+- tests: 2 new checks (reach minimums, nothing hits from 110+). GDD tuning table has the reach row. REVIEW item 3 (hitboxes) must keep these. tools/check.sh OK, 199/199.
+
+ [IMPLEMENT] ae867f3 Gamepad follow-ups: C-stick from neutral only; touch UI on unplug
 
 - In sampleP1Input: C-stick fires only when prevCstickDir < 0 (re-arm from neutral). Direction change while held no longer re-fires.
 - On gamepaddisconnected: if isTouch and (playing or paused), show('ui', true) immediately.

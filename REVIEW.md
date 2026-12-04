@@ -37,8 +37,8 @@ DEV_RULES violations since last review: `9760800` (via GitHub file API) replaced
   - `circleHitsCapsule(cx, cy, cr, cap)`: point-to-segment distance <= cr + cap.r.
   - `hitTest(a, b, type)` = any `activeHitboxes(a)` circle hits `hurtCapsule(b)`. Keep the damage/KB data and launch directions (bair still sends away).
   - `let debugHitboxes = false;` KeyH toggles it in the keydown handler; `render()` draws hitboxes red, hurtboxes yellow, intangible ones blue.
-  - Tune radii until every existing check still passes (KO % targets, "jab does not hit behind", "nair hits behind", utilt/usmash hit adjacent).
-- Done when (TODO lines in section 29): the functions exist; all 17 attacks have hitboxes; every attack hits a capsule placed through its first hitbox; no hitbox is active during startup; jab hits at the fist and misses 25 units past its reach; the capsule runs feet -> head, 70-100 long, r 10-18; `circleHitsCapsule` hits the top-of-head and side-of-body edges and misses 10 units outside; KeyH toggles `debugHitboxes` and render doesn't throw; all 197 checks still pass.
+  - Tune radii until every existing check still passes (KO % targets, "jab does not hit behind", "nair hits behind", utilt/usmash hit adjacent), **including the attack-reach minimums the owner asked for on 2026-12-04** (`const REACH = 1.2` above `function hitTest`; GDD tuning table: jab >= 64, ftilt/fsmash >= 80 ...). Scale hitbox `dx`/`r` by `REACH` so the extra reach survives the rewrite.
+- Done when (TODO lines in section 29): the functions exist; all 17 attacks have hitboxes; every attack hits a capsule placed through its first hitbox; no hitbox is active during startup; jab hits at the fist and misses 25 units past its reach; the capsule runs feet -> head, 70-100 long, r 10-18; `circleHitsCapsule` hits the top-of-head and side-of-body edges and misses 10 units outside; KeyH toggles `debugHitboxes` and render doesn't throw; all 199 checks still pass (incl. the 2 attack-reach checks).
 
 ## Backlog (not this pass, in priority order)
 1. Training mode: exactly as specified in REVIEW.md of `4c03816` (item 3 there); its 10 TODO tests are still in tests/sim.js section 30.

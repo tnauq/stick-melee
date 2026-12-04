@@ -55,6 +55,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 | Full-charge fsmash KO | 65-90% (now 75%) |
 | Usmash vertical KO | 120-160% (now 145%) |
 | Jab | never KOs |
+| Attack reach (max pinned hit distance, `REACH = 1.2`) | jab >= 64, ftilt/fsmash >= 80, dsmash >= 70, nspecial >= 72, utilt >= 50, dtilt >= 38 (now 66/84/84/74/76/52/40) |
 | Knockback order | Brick < Stick < Zip |
 | Hard CPU tech rate | at least 40 points above Easy |
 | Fuzz: 5000 random frames vs CPU with rendering | no crash, no NaN |
