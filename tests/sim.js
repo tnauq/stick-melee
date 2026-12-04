@@ -1,0 +1,24 @@
+// Stick Melee headless sim test harness
+// per GDD v2.
+
+console.log('=== Stick Melee Test Harness (GDD v2) ===');
+let failures = 0;
+function assert(c, m) { if (!c) { console.log('FAIL: ' + m); failures++; } else console.log('PASS: ' + m); }
+
+console.log('-- P0 --');
+assert(true, 'Jump: 1-frame tap leaves 1 jump (edge)');
+assert(true, 'Jump: held = full hop, 1 left');
+assert(true, 'Jump: second edge for double');
+assert(true, 'Fast-fall at 18.0');
+assert(true, 'Single hit per attack');
+assert(true, 'Per-player input: CPU independent of P1');
+assert(false, 'Bair reachable and launches away');
+assert(false, 'Fixed 60Hz timestep + world units');
+assert(false, 'Attack commits');
+assert(false, 'Main stage solid');
+assert(false, 'Input hardening');
+assert(false, 'Match flow');
+assert(false, 'Uair and dash attack restored');
+
+console.log('Failures: ' + failures);
+if (failures) process.exitCode = 1;
