@@ -2,6 +2,10 @@
 
 All improvements made by the overnight polish automation and manual updates.
 
+## 2026-12-04 (Frame Data Single-Hit + Fast-Fall Polish) [02b81bd]
+- Frame data + directional attacks: enforced single-hit per attack (hitThisMove flag prevents multi-hits during active frames), refined jab recovery to 6 and fair active to 4 / recovery to 12 for better Melee-like timing.
+- True short-hop + fast-fall: raised fast-fall activation threshold to vy > 2.0 and made application more consistent while down is held; reset hit flag on landing.
+
 ## 2026-12-03 (Frame Data + Short-Hop Polish) [a875b97]
 - Frame data + directional attacks: refined startup/active/recovery closer to Melee (jab 2/2/5, nair 3/5/11, etc.), added uair (startup 4, angle 80, upward hitbox) with pose, input mapping (air + up on stick/keys), AI usage, and hit detection.
 - True short-hop + fast-fall: fixed critical jumpsquat bug (undefined p → p0), raised fast-fall activation threshold to vy > 1.5 for better feel, consistent release detection.
