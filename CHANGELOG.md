@@ -1,3 +1,9 @@
+## 2026-12-04T12:16-06:00 [IMPLEMENT] Training reset forces grounded state
+
+- After resetPositions() in trainingReset, set onGround/wasGround true and clear landT/lcancelT/techT on both players so an R press from the air leaves P1 actionable on the next frame.
+- tools/check.sh: OK (2153 lines, 288 passed).
+- TODO-PASS  Item 3: R while airborne leaves P1 grounded, and an A press on the next frame starts a jab  (onGround after R=true attackType=jab)
+
 ## 2026-12-04T12:16-06:00 [IMPLEMENT] P2 tech-roll direction and any-pad Start
 
 - In onLand, treat P2 as human when isTwoP() so shield + direction produces a techroll instead of a neutral tech; in pollPadButtons removed the break after the first pad so Start on the second pad also counts.
