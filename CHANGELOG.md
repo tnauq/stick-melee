@@ -1,3 +1,9 @@
+## 2026-12-04T17:25:04-06:00 [IMPLEMENT] Hidden menu buttons must not show in a browser
+
+- CSS: added `.overlay button.hidden { display: none; }` so training-only pause buttons (p-cpumode, p-reset) stay hidden in versus.
+- tools/check.sh: OK (2225 lines, 338 passed).
+- TODO-PASS  Item 1: every element hidden via show(id, false) has a display:none CSS rule (p-cpumode / p-reset in a versus pause)  (checked ui,p-cpumode,p-reset,menu,pause,over,pausebtn; not hidden by CSS: [])
+
 ## 2026-12-04T16:50-06:00 [REVIEW] reviewed ca00040
 - Health OK: check.sh OK (2225 lines); random play 2 stages x 3 levels x 9 matchups x 8000 frames + render: 0 throws, 0 NaN, 0 stuck; Chromium 844x390 with a fake pad: 0 page errors, pad starts a match.
 - Tests 338/338 (items 1-3 promoted to check(); new reach lock-in); new TODO 4/10 at ca00040 (10/10 with the patches applied).
