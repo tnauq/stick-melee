@@ -3039,5 +3039,22 @@ function poseOf(g, q) {
   todo('[READY] M0-ATK-04: function hitCircle exists (returns the lowest overlapping active circle index, -1 for none) and hitTest uses it', typeof hc === 'function' && /function hitTest[\s\S]{0,300}hitCircle\(/.test(html), typeof hc);
 }
 
+// ---------- 89. [READY] ROADMAP M0-DEF-02b: shield pushback grows with damage, grounded attacker pushed too (TODO until assigned and verified) ----------
+// Melee (full press; ssbm_utils on_hit.rs): defender pushback velocity = (floor(d) * 0.09 + 0.4) * 0.6 Melee units/frame, capped at 2.0;
+// attacker = floor(d) * 0.07 + 0.02. With the GDD scale (5.26 ours per Melee unit): defender 0.284 d + 1.26 (cap 10.5), attacker 0.368 d + 0.105.
+// Ours: a flat `victim.vx += dir * 2.5` for every hit and nothing for the attacker. Measured: distance each player slides in 40 frames.
+{
+  const push = dmg => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0]; v.x = pl.x + pl.w / 2; a.x = v.x + 40; a.facing = -1;
+    g.keys.KeyL = true; steps(g, 5); const vx0 = v.x, ax0 = a.x;
+    g.opt('applyHit')(a, v, dmg, 20, 45, 100); steps(g, 40); g.keys.KeyL = false;
+    return { def: Math.round(Math.abs(v.x - vx0) * 10) / 10, att: Math.round((a.x - ax0) * 10) / 10 };
+  };
+  const r = { d5: push(5), d12: push(12), d20: push(20) };
+  todo('[READY] M0-DEF-02b: defender pushback grows with damage: 20% slides at least 1.5x as far as 5%, and 12% lies in between', r.d20.def >= r.d5.def * 1.5 && r.d12.def > r.d5.def && r.d12.def < r.d20.def, JSON.stringify(r));
+  todo('[READY] M0-DEF-02b: a grounded attacker hitting a shield is pushed away from it (12%: 5+ units)', r.d12.att >= 5, JSON.stringify(r));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

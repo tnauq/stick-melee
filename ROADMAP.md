@@ -168,7 +168,7 @@ spec: Use the Melee formula (full-press shield; the analog bonus comes with M1-D
 done when: the defender is locked for shield hitlag + shieldstun: d = 5/12/20 give 4/7/10 frames of shieldstun (8/14/19 total with hitlag).
 
 ### M0-DEF-02b Shield pushback
-status: TODO
+status: ASSIGNED f3d431c ([READY] in REVIEW.md Backlog, tests section 89; formula from ssbm_utils on_hit.rs, scaled x5.26)
 area: def   deps: M0-DEF-02a   size: S
 why: Split from M0-DEF-02 (2026-12-05). Ours: a constant `victim.vx += dir * 2.5` on the defender, nothing on the attacker. Melee pushback grows with damage and shield analog, and grounded attackers are pushed back too [verify].
 spec: Defender pushback = Melee formula converted with the GDD scale (5.26 ours per Melee unit). An attacker hitting a shield with a grounded move is pushed back too [verify].

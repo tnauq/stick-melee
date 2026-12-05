@@ -1,6 +1,7 @@
-## 2026-12-05T04:42-06:00 [MANUAL] Roadmap M0 round 11: [READY] sweet / sour hitboxes (owner session)
+## 2026-12-05T04:42-06:00 [MANUAL] Roadmap M0 round 11: [READY] sweet / sour hitboxes + shield pushback (owner session)
 - Reviewer-side only; index.html untouched.
 - ROADMAP ASSIGNED as [READY] Backlog item 11: M0-ATK-04 (section 88: a dummy move with a 20% sweet circle at index 0 hits for its 5% base everywhere; target `hitCircle` + per-circle dmg/bkb/kbg/angle merged in `atkData(p, hb)`, lowest circle wins). Scratch run: all checks pass, frame-data golden unchanged.
+- Also M0-DEF-02b as [READY] Backlog item 12 (section 89: flat 2.5 defender push, no attacker push; Melee formulas from ssbm_utils on_hit.rs scaled x5.26). Scratch run: all checks pass.
 - Tests: 438/438.
 
 ## 2026-12-05T04:05-06:00 [MANUAL] Roadmap M0 round 10: [READY] wavedash by traction + Melee ledge intangibility (owner session)
