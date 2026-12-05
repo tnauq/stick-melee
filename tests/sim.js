@@ -2907,5 +2907,55 @@ function poseOf(g, q) {
     js ? `${js.stick.jumpsquat}/${js.zip.jumpsquat}/${js.brick.jumpsquat}` : 'n/a');
 }
 
+// ---------- 83. [READY] ROADMAP M0-INPUT-02: one STICK threshold table for every stick / trigger read (TODO until assigned and verified) ----------
+// Every analog threshold in sampleP1Input and pollPadButtons comes from `STICK` (exact keys below), with today's values, so
+// M1 can retune them (Melee walk/dash/tilt ranges) in one place. Behaviour: changing STICK.smash changes when the touch stick dashes.
+{
+  const body = name => { const i = html.indexOf('function ' + name + '('); const j = html.indexOf('\nfunction ', i + 10); return i < 0 ? '' : html.slice(i, j).replace(/\/\/[^\n]*/g, ''); };
+  const lit = /(^|[^\w.])0\.(12|15|3|35|5|6|7)(?![\d])/g;
+  const found = ['sampleP1Input', 'pollPadButtons'].map(n => [n, (body(n).match(lit) || []).map(x => x.trim())]);
+  const S = g0.opt('STICK'), WANT = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5 };
+  todo('[READY] M0-INPUT-02: STICK holds { activeTouch 0.12, deadzone 0.15, move 0.12, tilt 0.35, smash 0.6, cstick 0.7, trigger 0.3, button 0.5 } and sampleP1Input / pollPadButtons contain no literal threshold',
+    !!S && Object.entries(WANT).every(([k, v]) => S[k] === v) && found.every(([, l]) => l.length === 0), `STICK ${JSON.stringify(S)}; literals ${JSON.stringify(found)}`);
+  const dashWith = smash => {
+    const g = boot(); ground(g); const a = p(g, 0); const ST = g.opt('STICK'); if (ST && smash !== undefined) ST.smash = smash;
+    g.setJoy(0.7, 0); steps(g, 10); const vx = Math.abs(a.vx); g.setJoy(0, 0); return vx > a.s.walk + 0.5 ? 'dash' : 'walk';
+  };
+  const d0 = dashWith(), d1 = dashWith(0.9);
+  check('M0-INPUT-02 (guard): a 0.7 touch-stick push dashes (default threshold 0.6)', d0 === 'dash', d0);
+  todo('[READY] M0-INPUT-02: the threshold is read from the table: with STICK.smash = 0.9 the same 0.7 push walks', d1 === 'walk', d1);
+}
+
+// ---------- 84. [READY] ROADMAP M0-MOV-02b: per-fighter air jumps; [BACKLOG] M0-MOV-02c: Melee air friction (TODO until assigned and verified) ----------
+// Melee: the number of midair jumps is per character (Puff 5 later), and air friction only applies when the stick is not held
+// sideways (or input is ignored, e.g. hitstun) (SmashWiki "Air friction"). Ours: `jumps` is hard-coded 2/1 in 8 places, and
+// `p.vx *= airFriction` runs every airborne frame, so holding forward tops out at 4.9 instead of airMax 5.0.
+{
+  const airJumpsUsed = n => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0);   // fd: no soft platform to land on mid-test
+    if (n !== undefined) a.s = Object.assign({}, a.s, { airJumps: n });
+    g.keys.KeyW = true; steps(g, 12); g.keys.KeyW = false; steps(g, 2);
+    let used = 0;
+    for (let k = 0; k < 8; k++) { const vy0 = a.vy; g.keys.KeyW = true; g.update(); g.keys.KeyW = false; if (a.vy < vy0 - 3) used++; steps(g, 6); if (a.onGround) break; }
+    steps(g, 200); const landedJumps = a.jumps;
+    return { used, landedJumps };
+  };
+  const def = airJumpsUsed(), three = airJumpsUsed(3);
+  check('M0-MOV-02b (guard): Stick gets exactly 1 midair jump per airtime', def.used === 1, JSON.stringify(def));
+  todo('[READY] M0-MOV-02b: FIGHTERS[key].airJumps sets the midair jumps: airJumps 3 -> 3 double jumps in one airtime, and landing restores 1 + airJumps (4)',
+    three.used === 3 && three.landedJumps === 4, JSON.stringify(three));
+  const fj = tryVal(() => boot().FIGHTERS);
+  todo('[READY] M0-MOV-02b: FIGHTERS stick / brick / zip have airJumps 1', !!fj && ['stick', 'brick', 'zip'].every(k => fj[k].airJumps === 1), fj ? ['stick', 'brick', 'zip'].map(k => fj[k].airJumps).join('/') : 'n/a');
+  const drift = (key, hitstun) => {
+    const g = boot(); ground(g); const a = p(g, 0), pl = g.platforms()[0];
+    Object.assign(a, { y: pl.y - 500, onGround: false, vy: -2, vx: 3, jumps: 1, hitstun: hitstun ? 30 : 0 });
+    if (key) g.keys[key] = true; let vx = 0; for (let i = 0; i < 20; i++) { a.y = Math.min(a.y, pl.y - 300); g.update(); vx = a.vx; } if (key) g.keys[key] = false;
+    return +vx.toFixed(3);
+  };
+  const held = drift('KeyD'), neutral = drift(), stunHeld = drift('KeyD', true);
+  todo('[BACKLOG] M0-MOV-02c: holding forward in the air reaches airMax exactly (5.000, no air friction while the stick is held)', held === 5, `held ${held}`);
+  check('M0-MOV-02c (guard): with the stick neutral, or in hitstun with the stick held, air friction still slows the drift (below 3 after 20 frames)', neutral < 3 && stunHeld < 3, `neutral ${neutral}, hitstun + held ${stunHeld}`);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

@@ -1,3 +1,9 @@
+## 2026-12-05T03:58-06:00 [MANUAL] Roadmap M0 round 8: [READY] STICK table + per-fighter air jumps, air-friction finding (owner session)
+- Reviewer-side only; index.html untouched.
+- ROADMAP ASSIGNED as [READY] Backlog items 6-7: M0-INPUT-02 (section 83: 20+ literal thresholds in sampleP1Input / pollPadButtons; one STICK table, same values), M0-MOV-02b (section 84: per-fighter `airJumps`, today hard-coded 2/1 in 8 places). Both run in a scratch copy: all checks pass.
+- Finding, M0-MOV-02c (Backlog 8, not ready): Melee applies air friction only without sideways input (SmashWiki "Air friction"); ours applies it every airborne frame (holding forward tops out at 4.9, airMax 5.0). Making it Melee-accurate in a scratch copy moved Zip's fsmash KO 85% -> 130% (breaks Zip < Stick < Brick) and failed the stage-lip check, so it needs a tuning decision first.
+- Tests: 435/435.
+
 ## 2026-12-05T03:25-06:00 [MANUAL] Roadmap M0 round 7: [READY] dash grab, per-fighter landing lag, per-fighter jumpsquat (owner session)
 - Reviewer-side only; index.html untouched; the 9a5dc91 review's assigned items unchanged.
 - ROADMAP ASSIGNED as [READY] Backlog items 3-4: M0-GRAB-02 (section 80: Z while dashing starts the 30-frame standing grab; Melee dash grab active 11-12 of 40 with more reach), M0-ATK-01 (section 81: a fighter's `moves.nair.landingLag` override is ignored, lag 14). Guards: standing grab 30 frames, catches at 40 on frame 7-8, misses at 62; Stick nair 14 / 7. Both specs run in a scratch copy: all checks pass, pose test 59 states with no new shared pose.

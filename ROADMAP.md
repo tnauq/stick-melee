@@ -231,7 +231,7 @@ spec: Per-fighter `jumpsquat`: Stick 4, Zip 3, Brick 6. Hop height is decided on
 done when: tests for each fighter: jumpsquat length, plus "release on the last frame = short hop, hold through = full hop".
 
 ### M0-MOV-02 Double jump count and air movement
-status: TODO (fast-fall part M0-MOV-02a DONE 06b0f48: down edge while vy >= 0 and not tumbling, checks in section 74; per-fighter airJumps and neutral-only air friction remain here)
+status: TODO (split 2026-12-05: fast fall = M0-MOV-02a DONE; per-fighter airJumps = M0-MOV-02b ASSIGNED d5fa51b [READY], tests section 84; air friction only without sideways input = M0-MOV-02c TODO, needs a tuning decision: a scratch copy moved Zip fsmash KO 85% -> 130% and broke the stage-lip check)
 area: move   deps: -   size: S
 why: `p.jumps = 2` counts the ground jump. Melee: 1 midair jump for most fighters, more for floaties (Puff 5). Air acceleration and max speed are per fighter, and air friction applies only without stick input [verify].
 spec: Per-fighter `airJumps` (Stick 1, Brick 1, Zip 1, Puff 5 later). Air friction is applied only when the stick is neutral. Check fast-fall rules: Melee allows fast-fall only once vertical velocity ≤ 0, and the stick must be pressed down past a threshold on that frame.
@@ -287,7 +287,7 @@ spec: Measure, in browser-check with synthetic events, the frames from input to 
 done when: the measured numbers are in the GDD. Any path over budget gets a follow-up item.
 
 ### M0-INPUT-02 Analog stick ranges
-status: TODO
+status: ASSIGNED d5fa51b ([READY] in REVIEW.md Backlog, tests section 83; values unchanged, Melee ranges come in M1)
 area: input   deps: -   size: S
 why: Melee uses an 80-unit stick range with specific thresholds: walk ranges, dash at 0.8 (0.8125 [verify]), tilt vs smash, the crouch threshold, the platform drop threshold, and the "hard press" for shield drop. Ours: deadzone 0.15 and dash at 0.6 on touch.
 spec: Write a single `STICK` constant table (deadzone, walkSlow, walkMid, walkFast, dash, crouch, platformDrop, tiltMax, smashFlick) used by every stick read. Keyboard maps to full values. Touch maps its radius to the same table.
