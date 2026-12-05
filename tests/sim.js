@@ -1874,8 +1874,9 @@ function musicRun(stage, music, frames, setup) {
   for (let i = 0; i < 120; i++) { r.A.now += 1 / 60; r.g.update(); } const n2 = r.A.musicNotes().length;
   const late = r.A.musicNotes().slice(n1).filter(o => o.t < tResume).length;
   tryVal(() => r.g.opt('openMenu')()); for (let i = 0; i < 300; i++) { r.A.now += 1 / 60; r.g.update(); } const n3 = r.A.musicNotes().length;
-  check('Item 2: music stops while paused (0 notes in 5 s) and on the title screen, resumes on unpause with no burst of past-due notes',
-    n0 > 10 && n1 === n0 && n2 > n1 + 10 && late === 0 && n3 === n2, `start ${n0}, paused ${n1 - n0} new, resumed +${n2 - n1} (${late} past-due), title +${n3 - n2}`);
+  // (title-screen silence was dropped from this check when title music became REVIEW item 3 at 9f6074b; see section 54)
+  check('Item 2: music stops while paused (0 notes in 5 s), resumes on unpause with no burst of past-due notes',
+    n0 > 10 && n1 === n0 && n2 > n1 + 10 && late === 0, `start ${n0}, paused ${n1 - n0} new, resumed +${n2 - n1} (${late} past-due), title +${n3 - n2}`);
   const t = bootPad(); tryVal(() => t.opt('openMenu')()); const m0 = t.settings.music, l0 = t.el('m-music').textContent; t.tapBtn('m-music'); const m1 = t.settings.music, l1 = t.el('m-music').textContent;
   t.tapBtn('m-music'); const m2 = t.settings.music; t.tapBtn('m-music'); const m3 = t.settings.music; const MI = tryVal(() => t.opt('MENU_ITEMS').menu) || [];
   const sameRow = /<div class="row">[^\n]*id="m-sound"[^\n]*id="m-music"[^\n]*<\/div>/.test(html);
@@ -1890,7 +1891,7 @@ function musicRun(stage, music, frames, setup) {
     !err && bad === 0 && A.ctxs <= 2 && mn.length >= 300, `err=${err} bad=${bad} contexts ${A.ctxs} notes ${mn.length}`);
 }
 
-// ---------- 50. Music AudioContext starts inside a user gesture (REVIEW item 1 at 891b0f8, TODO until verified) ----------
+// ---------- 50. Music AudioContext starts inside a user gesture (VERIFIED at 06dc296) ----------
 // At 891b0f8 SFX.unlock() runs in every tap / key / touch handler, but the MUSIC context is first created by MUSIC.tick() in
 // update() (rAF, outside any gesture). Chromium allows that after any earlier click (sticky activation; measured running), but
 // WebKit (iOS Safari) only starts an AudioContext created or resumed inside the gesture handler. Fake AC records whether each
@@ -1907,21 +1908,21 @@ function gestureAudio() {
   const A = gestureAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC } }); tryVal(() => g.opt('openMenu')()); g.settings.music = 1;
   const before = A.list.length; inG(A, () => g.tapBtn('m-start')); const tapCtx = A.list.length - before, tapUn = A.unlocked();
   for (let i = 0; i < 600; i++) { A.now += 1 / 60; g.update(); }
-  todo('Item 1: tapping FIGHT! with Music Low creates (or resumes) the music AudioContext inside the tap: 2 contexts started in the gesture (SFX + music), no third context after 10 s of play',
+  check('Item 1: tapping FIGHT! with Music Low creates (or resumes) the music AudioContext inside the tap: 2 contexts started in the gesture (SFX + music), no third context after 10 s of play',
     tapUn === 2 && A.list.length === 2 && A.musicNotes().length >= 60, `contexts in tap ${tapCtx}, started in gesture ${tapUn}, total ${A.list.length}, notes ${A.musicNotes().length}`);
   const B = gestureAudio(); const k = boot(1280, 720, { window: { AudioContext: B.AC } }); tryVal(() => k.opt('openMenu')()); k.settings.music = 2;
   inG(B, () => k.key('Enter')); inG(B, () => k.key('Enter', false));
-  todo('Item 1: pressing Enter on the title with Music High starts both contexts inside the keydown', B.unlocked() === 2 && k.state() === 'playing', `started in gesture ${B.unlocked()} of ${B.list.length}, state ${k.state()}`);
+  check('Item 1: pressing Enter on the title with Music High starts both contexts inside the keydown', B.unlocked() === 2 && k.state() === 'playing', `started in gesture ${B.unlocked()} of ${B.list.length}, state ${k.state()}`);
   const C = gestureAudio(); const o = boot(1280, 720, { window: { AudioContext: C.AC } }); tryVal(() => o.opt('openMenu')()); o.settings.music = 0;
   inG(C, () => o.tapBtn('m-sound')); inG(C, () => o.tapBtn('m-sound')); const off = C.list.length - C.unlocked(); const n0 = C.list.length;
   inG(C, () => o.tapBtn('m-music'));
-  todo('Item 1: turning Music Off -> Low on the title creates the music context inside that tap', o.settings.music === 1 && C.list.length === n0 + 1 && C.unlocked() === C.list.length, `music ${o.settings.music}, contexts ${n0} -> ${C.list.length}, started in gesture ${C.unlocked()}`);
+  check('Item 1: turning Music Off -> Low on the title creates the music context inside that tap', o.settings.music === 1 && C.list.length === n0 + 1 && C.unlocked() === C.list.length, `music ${o.settings.music}, contexts ${n0} -> ${C.list.length}, started in gesture ${C.unlocked()}`);
   const T = gestureAudio(); const t = boot(844, 390, { touch: true, window: { AudioContext: T.AC } }); t.settings.music = 1;
   inG(T, () => (t.canvas._L.touchstart || []).forEach(f => f({ preventDefault: () => {} })));
-  todo('Item 1: a touch on the game canvas starts the music context too (like SFX.unlock)', T.unlocked() === 2, `started in gesture ${T.unlocked()} of ${T.list.length}`);
+  check('Item 1: a touch on the game canvas starts the music context too (like SFX.unlock)', T.unlocked() === 2, `started in gesture ${T.unlocked()} of ${T.list.length}`);
 }
 
-// ---------- 51. Stage body: walls and underside (REVIEW item 2 at 891b0f8, TODO until verified) ----------
+// ---------- 51. Stage body: walls and underside (VERIFIED at 2b3e990) ----------
 // At 891b0f8 the main stage is an 18-unit slab (getPlatforms h: 18): a player below the lip passes under it, and the
 // "hit from below" check teleports a player rising past the lip just inside the edge to plat.y + 58 (under the slab).
 {
@@ -1941,7 +1942,7 @@ function gestureAudio() {
     res[stage] = { wl: maxL - L.pl.x, wr: R.pl.x + R.pl.w - minR, top: minTop - U.pl.y, depth: U.pl.depth };
   }
   const ok = r => r.wl <= -9 && r.wl >= -12 && r.wr <= -9 && r.wr >= -12 && r.top >= 125;
-  todo('Item 2: the main stage has a solid body 130 deep on both stages: a player launched into either side 70 below the top stops at the wall (x within 9-12 outside the edge), one rising from below stops under the body (top of body >= 125 below the surface)',
+  check('Item 2: the main stage has a solid body 130 deep on both stages: a player launched into either side 70 below the top stops at the wall (x within 9-12 outside the edge), one rising from below stops under the body (top of body >= 125 below the surface)',
     ok(res.battlefield) && ok(res.fd) && res.battlefield.depth === 130 && res.fd.depth === 130, JSON.stringify(res));
   // rising past the lip right next to the wall, holding toward the stage: must land on top, not be pushed under the stage
   const lip = {};
@@ -1950,7 +1951,7 @@ function gestureAudio() {
     const st0 = S.a.stocks; for (let i = 0; i < 40 && !landed; i++) { S.g.update(); minY = Math.min(minY, S.a.y); landed = S.a.stocks === st0 && S.a.onGround && Math.abs(S.a.y + 40 - S.pl.y) < 1; }
     lip[stage] = landed ? 'landed' : 'pushed to y ' + Math.round(S.a.y - S.pl.y);
   }
-  todo('Item 2: rising past the lip from beside the wall (x edge - 12, 70 below, vy -11) while holding toward the stage lands on the top surface within 40 frames (891b0f8 pushes it under the slab to +58)', lip.battlefield === 'landed' && lip.fd === 'landed', JSON.stringify(lip));
+  check('Item 2: rising past the lip from beside the wall (x edge - 12, 70 below, vy -11) while holding toward the stage lands on the top surface within 40 frames (891b0f8 pushes it under the slab to +58)', lip.battlefield === 'landed' && lip.fd === 'landed', JSON.stringify(lip));
   // Hard CPU recovery from a grid of spots below the lip (2 stages x 3 fighters x 3 distances x 3 depths x 0/1 jumps)
   let rec = 0, tot = 0;
   for (const stage of ['battlefield', 'fd']) for (const f of ['stick', 'brick', 'zip']) for (const d of [20, 50, 90]) for (const dy of [40, 80, 120]) for (const j of [0, 1]) {
@@ -1960,10 +1961,140 @@ function gestureAudio() {
     const st = v.stocks; let r = false; for (let i = 0; i < 300; i++) { g.update(); if (v.stocks < st) break; if (v.onGround || v.ledge) { r = true; break; } }
     tot++; if (r) rec++;
   }
-  todo('Item 2: Hard CPU recovers (lands or grabs the ledge within 300 frames) from 100+ of 108 spots below the lip (891b0f8: 80; with the patch: 104)', rec >= 100, `${rec}/${tot}`);
+  check('Item 2: Hard CPU recovers (lands or grabs the ledge within 300 frames) from 100+ of 108 spots below the lip (891b0f8: 80; with the patch: 104)', rec >= 100, `${rec}/${tot}`);
   const rects = [], g = boot(1280, 720, { rects }); g.render(); const pl = g.platforms()[0];
   const body = rects.find(r => Math.abs(r[0] - pl.x) < 1 && Math.abs(r[2] - pl.w) < 1 && r[3] >= 100);
-  todo('Item 2: render() draws the stage body (a fillRect the stage width and 100+ tall at the stage x)', !!body, body ? body.map(Math.round).join(',') : 'none');
+  check('Item 2: render() draws the stage body (a fillRect the stage width and 100+ tall at the stage x)', !!body, body ? body.map(Math.round).join(',') : 'none');
+}
+
+// ---------- 52. Wall tech (REVIEW item 1 at 9f6074b, TODO until verified) ----------
+// Needs item 2's stage walls. Pressing shield within TECH_WINDOW (20) frames before a tumbling player hits a wall starts the
+// 'walltech' action (18 frames, intangible 0-14): hitstun and tumble end, the player stops at the wall.
+{
+  const setup = stage => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
+    const pl = g.platforms()[0]; p(g, 1).x = pl.x + pl.w / 2; return { g, pl, a: p(g, 0) }; };
+  const launch = (a, x, y, kbVx) => Object.assign(a, { x, y, vx: 0, vy: 0, kbVx, kbVy: 0, onGround: false, ledge: false, action: null, attackFrame: 0, hitstun: 40, tumble: true, helpless: false, jumps: 1, noLedgeT: 60 });
+  // pressAt: frame (from launch) on which shield goes down (-1 = never); contact with the wall happens on about frame 3
+  const run = (stage, side, pressAt) => {
+    const S = setup(stage), { g, pl, a } = S;
+    launch(a, side < 0 ? pl.x - 50 : pl.x + pl.w + 50, pl.y + 70, side < 0 ? 14 : -14);
+    let seen = false, invOnFirst = null, hitstunAfter = null, endT = -1, xAt = null;
+    for (let i = 0; i < 60; i++) {
+      g.keys.KeyL = pressAt >= 0 && i >= pressAt && i < pressAt + 2;
+      g.update();
+      const t = a.action && a.action.type;
+      if (t === 'walltech' && !seen) { seen = true; invOnFirst = g.isIntangible(a); hitstunAfter = a.hitstun; xAt = a.x; }
+      if (seen && endT < 0 && t !== 'walltech') endT = i;
+    }
+    g.keys.KeyL = false;
+    const wall = side < 0 ? pl.x - 10 : pl.x + pl.w + 10;
+    return { seen, invOnFirst, hitstunAfter, endT, dx: xAt === null ? null : Math.round(Math.abs(xAt - wall)), acts: tryVal(() => g.opt('ACTIONS').walltech) };
+  };
+  const res = {};
+  for (const stage of ['battlefield', 'fd']) for (const side of [-1, 1]) res[stage + side] = run(stage, side, 1);
+  const ok = r => r.seen && r.invOnFirst === true && r.hitstunAfter === 0 && r.dx !== null && r.dx <= 2 && r.endT > 0;
+  todo('Item 1: shield pressed 2 frames before a tumbling player hits either wall on both stages -> action walltech at the wall (within 2), intangible on its first frame, hitstun 0, action ends',
+    Object.values(res).every(ok), JSON.stringify(res));
+  const W = tryVal(() => setup('battlefield').g.opt('ACTIONS').walltech);
+  todo('Item 1: ACTIONS.walltech is { dur: 18, inv: [0, 14] }', !!W && W.dur === 18 && W.inv && W.inv[0] === 0 && W.inv[1] === 14, JSON.stringify(W));
+  const no = run('battlefield', -1, -1), late = run('battlefield', -1, 3 - 30);   // never pressed; pressed 30 frames before contact (outside the 20-frame window)
+  const earlyS = setup('battlefield'); earlyS.g.keys.KeyL = true; earlyS.g.update(); earlyS.g.keys.KeyL = false;
+  for (let i = 0; i < 29; i++) earlyS.g.update();   // window opened 30 frames ago
+  launch(earlyS.a, earlyS.pl.x - 50, earlyS.pl.y + 70, 14); let earlySeen = false;
+  for (let i = 0; i < 30; i++) { earlyS.g.update(); if (earlyS.a.action && earlyS.a.action.type === 'walltech') earlySeen = true; }
+  todo('Item 1: no wall tech without a shield press, or with a press 30 frames before contact (TECH_WINDOW 20): the player stays in hitstun at the wall',
+    !no.seen && !earlySeen, `no press: ${no.seen}, press 30 f early: ${earlySeen}`);
+}
+
+// ---------- 53. Wall jump (REVIEW item 2 at 9f6074b, TODO until verified) ----------
+// Airborne, within 4 of a stage wall (in the wall band), pressing jump kicks off the wall: vy = s.dj, vx = 7 away from the stage,
+// does NOT use up the double jump, once per airtime (reset on landing and ledge grab). Not in hitstun, helpless or an action.
+{
+  const setup = (stage, f = 'stick') => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
+    const pl = g.platforms()[0]; p(g, 1).x = pl.x + pl.w / 2; return { g, pl, a: p(g, 0) }; };
+  const hang = (a, x, y, jumps = 0) => Object.assign(a, { x, y, vx: 0, vy: 1, kbVx: 0, kbVy: 0, onGround: false, ledge: false, action: null, attackFrame: 0, hitstun: 0, tumble: false, helpless: false, jumps, noLedgeT: 60, fastFalling: false });
+  // press jump (KeyW) on frame 2 for 1 frame, measure 20 frames
+  const kick = (g, a) => { const x0 = a.x, y0 = a.y; let minY = y0, xs = [];
+    for (let i = 0; i < 20; i++) { g.keys.KeyW = i === 2; g.update(); minY = Math.min(minY, a.y); xs.push(a.x); } g.keys.KeyW = false;
+    return { rise: Math.round(y0 - minY), dx: Math.round(xs[xs.length - 1] - x0), jumps: a.jumps }; };
+  const res = {};
+  for (const stage of ['battlefield', 'fd']) for (const f of ['stick', 'brick', 'zip']) {
+    const L = setup(stage, f); hang(L.a, L.pl.x - 10, L.pl.y + 70); const l = kick(L.g, L.a);
+    const R = setup(stage, f); hang(R.a, R.pl.x + R.pl.w + 10, R.pl.y + 70); const r = kick(R.g, R.a);
+    res[stage + ':' + f] = { l, r };
+  }
+  const ok = v => v.l.rise >= 40 && v.l.dx <= -25 && v.l.jumps === 0 && v.r.rise >= 40 && v.r.dx >= 25 && v.r.jumps === 0;
+  todo('Item 2: airborne against either wall with no double jump left, pressing jump kicks off: rises 40+ and moves 25+ away from the stage within 20 frames, jumps stays 0 (all fighters, both stages)',
+    Object.values(res).every(ok), JSON.stringify(res));
+  const F = setup('battlefield'); hang(F.a, F.pl.x - 40, F.pl.y + 70); const far = kick(F.g, F.a);
+  todo('Item 2: 40 units from the wall with no double jump, pressing jump does nothing (rise < 5)', far.rise < 5, JSON.stringify(far));
+  const T = setup('battlefield'); hang(T.a, T.pl.x - 10, T.pl.y + 70); kick(T.g, T.a); hang(T.a, T.pl.x - 10, T.pl.y + 70); const twice = kick(T.g, T.a);
+  const G = setup('battlefield'); hang(G.a, G.pl.x - 10, G.pl.y + 70); kick(G.g, G.a);
+  Object.assign(G.a, { x: G.pl.x + 100, y: G.pl.y - 60, vy: 2 }); ground(G.g); hang(G.a, G.pl.x - 10, G.pl.y + 70); const afterLand = kick(G.g, G.a);
+  todo('Item 2: one wall jump per airtime: a second press against the wall before landing does nothing (rise < 5); after landing on the stage it works again (rise 40+)',
+    twice.rise < 5 && afterLand.rise >= 40, `second ${JSON.stringify(twice)}, after landing ${JSON.stringify(afterLand)}`);
+  const H = setup('battlefield'); hang(H.a, H.pl.x - 10, H.pl.y + 70); H.a.helpless = true; const hl = kick(H.g, H.a);
+  const D = setup('battlefield'); hang(D.a, D.pl.x - 10, D.pl.y + 70, 1); const dj = kick(D.g, D.a);
+  todo('Item 2: no wall jump while helpless (rise < 5); with a double jump left the wall jump is used first and the double jump is kept (jumps 1)',
+    hl.rise < 5 && dj.rise >= 40 && dj.jumps === 1 && dj.dx <= -25, `helpless ${JSON.stringify(hl)}, with dj ${JSON.stringify(dj)}`);
+}
+
+// ---------- 54. Title music, KO sting and ducking (REVIEW item 3 at 9f6074b, TODO until verified) ----------
+{
+  const A = fakeAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC } }); g.settings.music = 1; tryVal(() => g.opt('openMenu')());
+  for (let i = 0; i < 600; i++) { A.now += 1 / 60; g.update(); }
+  const tn = A.musicNotes(), tf = tn.map(o => Math.round((o.frequency.sets[0] || [0])[0]));
+  const bfLead0 = 440;   // SONGS.battlefield lead[0] = 69
+  const S = tryVal(() => g.opt('SONGS').title);
+  todo('Item 3: the title screen (matchState menu) plays SONGS.title: 40+ notes in 10 s at Music Low, 4+ pitches, and SONGS.title.bpm is 96',
+    !!S && S.bpm === 96 && tn.length >= 40 && new Set(tf).size >= 4, `notes ${tn.length}, pitches ${new Set(tf).size}, bpm ${S && S.bpm}`);
+  const n0 = A.musicNotes().length; g.tapBtn('m-start'); for (let i = 0; i < 120; i++) { A.now += 1 / 60; g.update(); }
+  const after = A.musicNotes().slice(n0).map(o => Math.round((o.frequency.sets[0] || [0])[0]));
+  todo('Item 3: FIGHT! switches from the title tune to the stage tune (battlefield lead 440 Hz is scheduled within 2 s)', g.state() === 'playing' && after.includes(bfLead0), `state ${g.state()}, first ${after.slice(0, 8).join(',')}`);
+  const O = fakeAudio(); const og = boot(1280, 720, { window: { AudioContext: O.AC } }); og.settings.music = 0; tryVal(() => og.opt('openMenu')());
+  for (let i = 0; i < 300; i++) { O.now += 1 / 60; og.update(); }
+  todo('Item 3: Music Off: the title schedules no notes', O.musicNotes().length === 0, `${O.musicNotes().length} notes`);
+  // KO sting + duck
+  const r = musicRun('battlefield', 1, 120), base = r.out ? r.out.gain.value : 0, k0 = r.A.musicNotes().length, tKO = r.A.now;
+  Object.assign(p(r.g, 1), { x: -400, y: 300, vx: 0, vy: 0 }); r.A.now += 1 / 60; r.g.update();
+  const sting = r.A.musicNotes().slice(k0).filter(o => o.t >= tKO && o.t <= tKO + 0.45).map(o => Math.round((o.frequency.sets[0] || [0])[0]));
+  const want = [1047, 784, 523, 392], hasSting = want.every(f => sting.includes(f));
+  const gains = []; for (let i = 0; i < 150; i++) { r.A.now += 1 / 60; r.g.update(); gains.push(r.out.gain.value); }
+  const duck = gains.slice(2, 50), back = gains.slice(100);
+  todo('Item 3: a KO plays a 4-note sting on the music output (MIDI 84, 79, 72, 67 = 1047/784/523/392 Hz) within 0.45 s',
+    hasSting, `stage lost ${p(r.g, 1).stocks < 3}, notes in KO window ${sting.join(',')}`);
+  todo('Item 3: music ducks to 40% (gain 0.35-0.45 x normal) for frames 2-50 after the KO and is back to normal by frame 100',
+    base > 0 && duck.every(v => v / base >= 0.35 && v / base <= 0.45) && back.every(v => Math.abs(v - base) < 1e-9),
+    `normal ${base.toFixed(4)}, during ${(Math.min(...duck) / base).toFixed(2)}-${(Math.max(...duck) / base).toFixed(2)}, after ${(back[0] / base).toFixed(2)}`);
+  const q = musicRun('battlefield', 0, 60), q0 = q.A.musicNotes().length; Object.assign(p(q.g, 1), { x: -400, y: 300 }); q.g.update();
+  todo('Item 3: with Music Off a KO schedules no sting', q.A.musicNotes().length === 0 && q0 === 0, `${q.A.musicNotes().length} notes`);
+}
+
+// ---------- 55. CPU wall tech and wall jump (REVIEW item 4 at 9f6074b, TODO until verified) ----------
+// Needs items 1-2. The CPU techs walls with probability cpuLv().tech (Easy 0.15, Hard 0.9), like ground techs, and wall-jumps
+// when it is against a wall below the lip with no double jump left (before falling back on up-B).
+{
+  const setup = (level, stage, f = 'stick') => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level, stage } }); g.setCpu(true); ground(g);
+    const pl = g.platforms()[0]; p(g, 0).x = pl.x + pl.w - 40; return { g, pl, v: p(g, 1) }; };
+  const rate = level => { let n = 0;
+    for (let k = 0; k < 40; k++) {
+      const { g, pl, v } = setup(level, k % 2 ? 'fd' : 'battlefield'); const side = k % 4 < 2 ? -1 : 1;
+      Object.assign(v, { x: side < 0 ? pl.x - 50 : pl.x + pl.w + 50, y: pl.y + 70, vx: 0, vy: 0, kbVx: side < 0 ? 14 : -14, kbVy: 0, onGround: false, ledge: false, action: null, attackFrame: 0, hitstun: 40, tumble: true, helpless: false, jumps: 1, noLedgeT: 60 });
+      let seen = false; for (let i = 0; i < 20; i++) { g.update(); if (v.action && v.action.type === 'walltech') seen = true; } if (seen) n++;
+    }
+    return n; };
+  const hard = rate(2), easy = rate(0);
+  todo('Item 4: the CPU wall-techs with its level tech rate: Hard 28+/40 tumbling wall hits, Easy 14 or fewer/40', hard >= 28 && easy <= 14, `Hard ${hard}/40, Easy ${easy}/40`);
+  let used = 0, rec = 0, tot = 0; const log = [];
+  for (const stage of ['battlefield', 'fd']) for (const f of ['stick', 'brick', 'zip']) for (const side of [-1, 1]) {
+    const { g, pl, v } = setup(2, stage, f); if (side > 0) p(g, 0).x = pl.x + 40;
+    Object.assign(v, { x: side < 0 ? pl.x - 10 : pl.x + pl.w + 10, y: pl.y + 100, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: 0, onGround: false, ledge: false, hitstun: 0, tumble: false, action: null, attackFrame: 0, helpless: false, noLedgeT: 0 });
+    const st = v.stocks; let wj = false, ok = false;
+    for (let i = 0; i < 300; i++) { g.update(); if (i < 60 && v.wallJumped) wj = true; if (v.stocks < st) break; if (v.onGround || v.ledge) { ok = true; break; } }
+    tot++; if (wj) used++; if (ok) rec++; log.push(`${stage[0]}${f[0]}${side < 0 ? 'L' : 'R'}:${wj ? 'wj' : '-'}${ok ? '+' : 'x'}`);
+  }
+  todo('Item 4: Hard CPU against a wall 100 below the lip with no double jump wall-jumps within 60 frames (10+/12) and still recovers (lands or grabs the ledge within 300 frames, 10+/12)',
+    used >= 10 && rec >= 10, `wall jumps ${used}/${tot}, recovered ${rec}/${tot}: ${log.join(' ')}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

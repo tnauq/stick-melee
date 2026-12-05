@@ -1,3 +1,11 @@
+## 2026-12-04T20:50-06:00 [REVIEW] reviewed 9f6074b
+- Health: OK (check.sh OK, 2298 lines). Tests 365/365 (sections 50-51 promoted to check()); TODO 5/15 for the new items.
+- DEV_RULES violations: none. 06dc296 and 2b3e990 one item each, local git, index.html = 891b0f8 + the two reviewer patches byte for byte. 9f6074b is the owner's [MANUAL] process change.
+- VERIFIED: 1) music context started inside the tap / Enter / touch; 2) stage body: walls 10 outside the edge, underside 130 down, lip riser lands, Hard CPU recovery 104/108.
+- Process (owner request): no reviewer patches. DEV_RULES.md "How a pass works" (do every item in the pass, iterate on the TODO lines, then [READY] backlog); GDD.md process rule 7.
+- Assigned 4 items as specs + TODO tests (no patch): 1) wall tech (`ACTIONS.walltech` 18 f, inv 0-14), 2) wall jump (`wallT`/`wallDir`/`wallJumped`, vx 7, vy s.dj, keeps the double jump), 3) title music (`SONGS.title` 96 bpm) + KO sting 84/79/72/67 + 0.4x duck for 60 frames, 4) CPU wall tech at `cpuLv().tech` + CPU wall jump before up-B.
+- Tests: new sections 52-55 (15 TODO lines); section 49 no longer requires a silent title.
+
 ## 2026-12-04T20:17:30-06:00 [IMPLEMENT] Stage body: walls and underside (depth 130)
 
 - Added STAGE_DEPTH=130, BODY_HALF_W=10. Main platforms get depth: STAGE_DEPTH. In update(), walls stop bodies that enter from the side 10 units outside the edge (zero vx/kbVx into wall); underside stops rising players at bot+30 (zero vy/kbVy). Render fills #26262f body from plat.y+h height depth-h.

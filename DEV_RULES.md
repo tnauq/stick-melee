@@ -11,7 +11,7 @@ Read this before every implementation pass. These rules exist because `index.htm
 ## The one rule
 **Never write `index.html` (or any existing file) from scratch. Only change the lines you mean to change.**
 
-The file is about 1,900 lines. Re-emitting it whole is where the blanking comes from: the output gets cut off, comes out empty, or gets stubbed with a placeholder "to fill in next commit". Nothing gets filled in later; the live site just breaks.
+The file is about 2,300 lines. Re-emitting it whole is where the blanking comes from: the output gets cut off, comes out empty, or gets stubbed with a placeholder "to fill in next commit". Nothing gets filled in later; the live site just breaks.
 
 ## How to edit
 1. Work in a local clone: `git clone https://github.com/tnauq/stick-melee && cd stick-melee`. Don't commit through a "create/update file contents" API that needs the whole file body.
@@ -28,8 +28,16 @@ The file is about 1,900 lines. Re-emitting it whole is where the blanking comes 
    ```
 4. New code goes **next to** existing code (insert after a unique anchor line). Don't move or reformat code you aren't changing.
 
-## You write the code (since 2026-12-04 20:30)
-REVIEW.md gives each item as a spec: the bug or gap with measured evidence, what to change (functions, numbers, constraints; a code snippet only for a few lines) and "Done when" tests in `tests/sim.js` (`TODO-FAIL` lines). **Designing and writing the code is your job.** The reviewer no longer ships ready-made patches in `tools/patches/`. Read the surrounding code, make the change with targeted edits, run `node tests/sim.js | grep TODO`, and iterate until every TODO line for the item says `TODO-PASS` and `tools/check.sh` passes. Use the whole pass if you need it: play-test headless with the harness, check edge cases the TODO lines don't cover, and fix what you find in the same item. If an item still fails at the end of the pass, commit nothing for it and write in the CHANGELOG what you tried and what the TODO output said.
+## How a pass works (since 2026-12-04: you write the code, the reviewer writes the tests)
+The reviewer no longer hands you ready-made patches. REVIEW.md gives each item a spec (where: function names and search strings; what: exact names, constants and numbers; pitfalls) and `tests/sim.js` already holds its "Done when" tests as `TODO-FAIL` lines. Those TODO lines are the contract: an item is done when all of its TODO lines say `TODO-PASS` and every `check()` still passes.
+
+1. Work through **all** items in "Changes for the next implementation pass", in order. Items are sized so the whole list fits one pass; don't stop after the first one.
+2. For each item: read the spec, `grep -n` the anchors it names, make targeted edits, then run `node tests/sim.js | grep -E "^FAIL|TODO"`. Iterate until that item's TODO lines pass and no `FAIL` line appears. Then `bash tools/check.sh` and commit that item alone.
+3. Use the exact names the spec gives (state fields, `ACTIONS` keys, `SONGS` keys, function names): the tests look them up by name.
+4. If a TODO line still fails after 3 honest attempts, `git checkout -- index.html` for that item only, write in the CHANGELOG what you tried and the TODO output, and move on to the next item. If you believe a test itself is wrong, say so in the CHANGELOG with the measured numbers; don't work around it and don't edit `tests/`.
+5. When every assigned item is committed and time is left, continue with the Backlog items marked **[READY]** in REVIEW.md, in order, under the same rules. Never start a Backlog item that isn't marked [READY].
+6. Use the whole pass if you need it: play-test headless with the harness, check edge cases the TODO lines don't cover, and fix what you find in the same item.
+7. You may write throwaway experiment scripts outside the repo (e.g. `/tmp/try.js`) to measure things; never commit them.
 
 ## Before every commit: run the safety check
 ```bash

@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*.
 
-Last updated: 2026-12-04, build `891b0f8` (2288 lines; pad highlight only with a pad, per-stage music), tests 357/357 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-04, build `9f6074b` (2298 lines; music unlocked in gestures, stage body), tests 365/365 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -66,7 +66,9 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - Gamepad menus (`c93fdb8`): stick / D-pad up-down moves a highlight (`sel`) over title, pause and game-over buttons, A presses, B resumes from pause; the A/B press that closes a menu is ignored in game until released. Buttons with class `hidden` are `display:none` in CSS too (`.overlay button.hidden`, `fab7e3a`). No highlight while no pad is connected (`f89d095`).
 - Pad layouts (`77256fd`): `PAD_LAYOUTS` gc / modern, `settings.padLayout`, title button `m-pad`; menus keep A 0 / B 1.
 - Music (`891b0f8`): `MUSIC` loop per stage (`SONGS.battlefield` 132 bpm, `SONGS.fd` 104 bpm) on its own AudioContext + gain; `settings.music` 0 Off / 1 Low (default) / 2 High, title button `m-music` on the Sound row; `MUSIC.tick()` from `update()`, so it plays only while a match is playing. Assigned (REVIEW item 1 at 891b0f8): `MUSIC.unlock()` in every tap / key / canvas-touch handler, so the music context starts inside a user gesture (WebKit).
-- Stage body (assigned, REVIEW item 2 at 891b0f8): the main platform of both stages has `depth: STAGE_DEPTH` (130). Its sides are walls (body half-width `BODY_HALF_W` 10: a player below the landing band stops 10 outside the edge), its bottom is a ceiling (a player rising from below stops with its top at the body bottom), drawn as a dark block. Next: wall tech / wall jump (Backlog).
+- Stage body (`2b3e990`): the main platform of both stages has `depth: STAGE_DEPTH` (130). Its sides are walls (body half-width `BODY_HALF_W` 10: a player below the landing band stops 10 outside the edge), its bottom is a ceiling (a player rising from below stops with its top at the body bottom), drawn as a dark block. Next: wall tech / wall jump (Backlog).
+- Wall tech, wall jump, CPU use of both (assigned, REVIEW items 1, 2, 4 at 9f6074b): shield within 20 frames before a tumbling wall hit -> `walltech` (18 f, intangible 0-14); airborne within 4 of a wall -> jump kicks off (vy `s.dj`, vx 7 away, once per airtime, keeps the double jump); CPU techs at `cpuLv().tech`, wall-jumps before up-B.
+- Title music + KO sting (assigned, REVIEW item 3 at 9f6074b): `SONGS.title` 96 bpm on the title; KO plays MIDI 84/79/72/67 and ducks music to 0.4x for 60 frames.
 - A hit clears the victim's `attackType` / `heavy` / `chargeMult` (`ca00040`).
 - Presentation: articulated arms + knees, per-state poses, white trails (A) vs pink energy (B), charge orb + twinkle, Smash HUD, KO blast + flash + slow motion, synthesized SFX, blood that splats onto platforms (cleared on reset, toggleable), title / pause / game-over menus.
 
@@ -94,8 +96,8 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 | 2P fuzz: 3000 random frames on both keyboards + render | no crash, no NaN |
 | CPU vs an idle player, 1800 frames | 10+ attacks and damage dealt at every level |
 | Phone layout (`node tools/browser-check.js`, Chromium) | FIGHT! and Training on screen at 844x390 and 667x375; every title button inside the width; no `.hidden` element visible in a versus pause; no `.sel` highlight with no pad; 0 page errors |
-| Stage body (assigned) | wall stop at edge -/+ 10 when launched in 70 below the top; underside stops a riser at depth 130; rising past the lip from x edge-12 lands on top; Hard CPU recovers from 100+ of 108 spots below the lip (891b0f8: 80) |
-| Music | 10 s battlefield at Low: 60+ notes, 5+ pitches, scheduled <= 0.25 s ahead; 0 notes while paused / on the title / at Off; High gain > Low; both AudioContexts started inside the FIGHT! tap / Enter key (assigned) |
+| Stage body | wall stop at edge -/+ 10 when launched in 70 below the top; underside stops a riser at depth 130; rising past the lip from x edge-12 lands on top; Hard CPU recovers from 100+ of 108 spots below the lip (891b0f8: 80) |
+| Music | 10 s battlefield at Low: 60+ notes, 5+ pitches, scheduled <= 0.25 s ahead; 0 notes while paused / at Off; title plays `SONGS.title` (assigned); High gain > Low; both AudioContexts started inside the FIGHT! tap / Enter key (assigned) |
 
 ## Process rules (both agents)
 **The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**
@@ -106,3 +108,4 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 4. Prepend to `CHANGELOG.md` with `[REVIEW]` or `[IMPLEMENT]` and the commit sha. Never rewrite old entries.
 5. Implementer: don't edit `tests/`, `tools/`, `REVIEW.md`, `GDD.md` or `DEV_RULES.md`. Reviewer: don't edit `index.html`.
 6. No vague changelog words ("snappier", "polish"). Write what changed and the measured result.
+7. Division of labour (since 2026-12-04): the reviewer writes specs (anchors, exact names and numbers, pitfalls) and the "Done when" tests as TODO lines; it never writes patches or game code for the implementer to apply. The implementer writes all game code, does every assigned item in one pass, then continues with [READY] backlog items.
