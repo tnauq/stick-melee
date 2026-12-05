@@ -1,3 +1,7 @@
+## 2026-12-05T10:55 [MANUAL] Unblock M0-MOV-01; keep launch / baseLaunch in the DI rewrite (owner session)
+- Section 84 guard fix: it counted the landing frame (vy -> 0) as a midair jump when M0-MOV-01's timing put a landing on a press frame. Owner scratch run of REVIEW item 3 (jumpsquat) exactly as written: all checks pass, its 3 TODO lines pass.
+- REVIEW item 1 (DI): keep `launch` (set to the rotated angle) and `baseLaunch`, which backlog items 28 (ground bounce) and 64 (DI indicator) read; item 28 moves its bounce into applyHit. Owner scratch of item 1 with the float-zero fix: all checks pass, its 3 M0-HIT-05b lines pass.
+
 ## 2026-12-05T10:48-06:00 [REVIEW] reviewed 65a6a14
 - Health OK: `REVIEWER=1 bash tools/check.sh` passes, index.html 2405 lines, script parses, all fuzzes clean.
 - Tests 475/475 (467 + 5 promoted + 3 new since 590135f from owner sessions); TODO 0/98.

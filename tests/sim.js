@@ -2990,7 +2990,7 @@ function poseOf(g, q) {
     if (n !== undefined) a.s = Object.assign({}, a.s, { airJumps: n });
     g.keys.KeyW = true; steps(g, 12); g.keys.KeyW = false; steps(g, 2);
     let used = 0;
-    for (let k = 0; k < 8; k++) { const vy0 = a.vy; g.keys.KeyW = true; g.update(); g.keys.KeyW = false; if (a.vy < vy0 - 3) used++; steps(g, 6); if (a.onGround) break; }
+    for (let k = 0; k < 8; k++) { const vy0 = a.vy; g.keys.KeyW = true; g.update(); g.keys.KeyW = false; if (!a.onGround && a.vy < vy0 - 3) used++; steps(g, 6); if (a.onGround) break; }   // owner 2026-12-05: a landing on the press frame also drops vy to 0; don't count it
     steps(g, 200); const landedJumps = a.jumps;
     return { used, landedJumps };
   };
