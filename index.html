@@ -689,6 +689,10 @@ function actionPose(p) {
       if (!p.onGround) return { arms: A(-40, 20, -60, 30), fk: [30, 50, -20, 30], drop: 0, tilt: 15 };
       return { arms: A(-5 + sway, 15, 5 - sway, 20), stance: { near: 9, far: -9 }, drop: 6, tilt: sway };
     }
+    case 'dashgrab': {
+      const reach = a.t >= 10 && a.t <= 14;
+      return { arms: reach ? A(92, 0, 86, 0) : (a.t < 10 ? A(60, 60, 50, 60) : A(70, 40, 65, 40)), stance: { near: 24, far: -20 }, drop: 8, tilt: reach ? 16 : 8 };
+    }
     case 'grab': {
       const arms = a.t <= 6 ? A(60, 60, 50, 60) : a.t <= 10 ? A(92, 0, 86, 0) : A(70, 40, 65, 40);
       return { arms, stance: { near: 16, far: -12 }, drop: 4, tilt: a.t > 6 && a.t <= 10 ? 10 : 4 };
@@ -1146,7 +1150,7 @@ function controlPlayer(p, inp) {
   }
   // Dedicated grab (Z). In the air Z is a light neutral-air.
   if (inp.grabPressed && !attacking && !p.pending && p.jumpsquat === 0) {
-    if (p.onGround) { startAction(p, 'grab'); return; }
+    if (p.onGround) { startAction(p, Math.abs(p.vx) >= p.s.dash * 0.7 ? 'dashgrab' : 'grab'); return; }
     startAttack(p, 'nair'); return;
   }
   // Air dodge: shield in the air. Directional dodges keep momentum (wavedash into the ground).
@@ -1278,6 +1282,7 @@ const ACTIONS = {
   landing:     { dur: 4 },
   shieldbreak: { dur: 180 },
   grab:        { dur: 30 },
+  dashgrab:    { dur: 40 },
   hold:        { dur: 100000 },
   pummel:      { dur: 16 },
   throw:       { dur: 24 },
@@ -1361,12 +1366,14 @@ function stepAction(p) {
     case 'shieldbreak':
       if (p.onGround) p.vx *= 0.5;
       break;
-    case 'grab':
-      p.vx *= 0.5;
-      if (a.t >= 7 && a.t <= 8 && !p.grabInfo) {
+    case 'grab': case 'dashgrab': {
+      const isDash = a.type === 'dashgrab';
+      p.vx *= isDash ? 0.85 : 0.5;
+      const winLo = isDash ? 11 : 7, winHi = isDash ? 12 : 8, reach = isDash ? 64 : 54;
+      if (a.t >= winLo && a.t <= winHi && !p.grabInfo) {
         const op = otherPlayer(p), dx = op.x - p.x;
         if (op.stocks > 0 && !op.ledge && !isIntangible(op) && !(op.action && /grab|hold|pummel|throw/.test(op.action.type)) &&
-            Math.sign(dx) === p.facing && Math.abs(dx) < 54 && Math.abs(op.y - p.y) < 40) {
+            Math.sign(dx) === p.facing && Math.abs(dx) < reach && Math.abs(op.y - p.y) < 40) {
           p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
           SFX.grab();
           startAction(p, 'hold');
@@ -1376,6 +1383,7 @@ function stepAction(p) {
         }
       }
       break;
+    }
     case 'hold': case 'pummel': case 'throw': {
       const g = p.grabInfo; p.vx = 0;
       if (!g) { if (a.type !== 'throw') p.action = null; break; }

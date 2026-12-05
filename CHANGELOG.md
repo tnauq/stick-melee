@@ -1,3 +1,13 @@
+## 2026-12-05T09:50 [IMPLEMENT] Dash grab (M0-GRAB-02)
+- ACTIONS.dashgrab = { dur: 40 }
+- Z while |vx| >= dash*0.7 starts dashgrab, else grab (shield+A remains standing)
+- stepAction handles both: dash window 11-12, reach 64, vx*=0.85; standing 7-8, 54, *0.5
+- New actionPose case for dashgrab with specified arms/stance/drop/tilt
+- check.sh: OK (470 passed)
+- TODO-PASS  M0-GRAB-02: Z while dashing starts ACTIONS.dashgrab, 40 frames...
+- TODO-PASS  M0-GRAB-02: the dash grab reaches a victim held 62 units ahead...
+- Guard still passes.
+
 ## 2026-12-05T09:45 [IMPLEMENT] SKIPPED M0-HIT-06 SDI/ASDI Melee units and floorhugging
 - Depends on item 3 (DI rewrite) which was skipped this pass due to breaking existing checks.
 - Not attempted to avoid compounding issues on the old DI code.
