@@ -1,3 +1,7 @@
+## 2026-12-05T06:44 [MANUAL] [READY] M1-MOV-08 wavelands; holding down in the air lands on platforms (owner session)
+- Finding: any player holding down passes through soft platforms, also mid-air, so fast falls and wavelands with the stick held go through Battlefield's platforms. Melee lands them; a platform drop starts only from standing.
+- REVIEW.md Backlog item 32; tests section 112 (2 TODO lines + a guard that standing + down still drops). Scratch run with items 22-32: 455/455 checks, 19 new TODO lines pass.
+
 ## 2026-12-05T06:41 [MANUAL] M1 batch 4: [READY] rematch reset, ground release, same-frame grabs, sudden-death tiebreak; 4 edge cases done (owner session)
 - REVIEW.md Backlog items 29-31 (rematch from a clean player state, Melee ground release 29/29 frames, same-frame grabs to the lower port) and an addition to item 25 (a double KO during sudden death goes to the lower port). Tests sections 109-111 and a second TODO line in section 105.
 - Findings: a rematch keeps ~20 player fields from the old match, including `ledgeInvUsed` (no ledge invincibility on the rematch's first grab); an escaping victim is actionable at once while the grabber has 14 frames of lag; two grabs on the same frame both whiff.

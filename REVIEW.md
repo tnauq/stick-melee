@@ -207,7 +207,11 @@ ROADMAP "Owner decisions (2026-12-05)" 16-23: Melee-accurate by default (the low
    - Why: today a player in grab startup can't be grabbed (the check `/grab|hold|pummel|throw/` also matches `grab`), so two grabs on the same frame both whiff. Melee: the lower port gets the grab (SmashWiki "Port"); there is no grab clank in Melee.
    - Change: in the `grab` action's victim test use `!(op.action && /^(grabbed|hold|pummel|throw)$/.test(op.action.type))`. P1 is processed first, so P1's grab lands and P2's grab action is replaced by `grabbed`.
    - Done when: section 111's M1-GRAB-03 TODO line passes.
-32. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+32. [READY] Wavelands, and holding down in the air lands on platforms (ROADMAP M1-MOV-08). Added by the owner session 2026-12-05.
+   - Why: today any player holding down passes through soft platforms, also in the air: a fast fall or a waveland (diagonal down air dodge, stick held) goes straight through Battlefield's platforms (section 112). Melee: falling onto a platform while holding down lands; a platform drop starts only from standing on it, and not during landing lag (SmashWiki "Drop cancel"; Smashboards "Platforms 101").
+   - Change: in the `platforms.forEach` landing loop replace `if (plat.soft && (holdingDown || p.dropT > 0) && tvy >= 0) return;` with `if (plat.soft && holdingDown && was.ground && p.onSoft && !p.action && tvy >= 0) p.dropT = Math.max(p.dropT, 8);` followed by `if (plat.soft && p.dropT > 0 && tvy >= 0) return;` (`was` is the object built right above the loop). The flick-vs-slow-hold distinction (crouch on a platform) stays M1-MOV-07.
+   - Done when: section 112's two TODO lines pass and its guard (standing + down still drops) and sections 9 / 33 (shield drop, P1 down doesn't drop the CPU) still pass.
+33. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.

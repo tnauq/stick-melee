@@ -486,7 +486,7 @@ done when: tests for the slow-down crouch (no drop), a flick drop, shield drop, 
 phone: a downward swipe on the stick drops. Holding the stick down slowly crouches. Holding S plus a down swipe = shield drop.
 
 ### M1-MOV-08 Waveland
-status: TODO
+status: ASSIGNED d8a459c ([READY] item 32 in REVIEW.md Backlog; tests section 112; also fixes falling through platforms while holding down)
 area: move   deps: M0-DEF-04   size: S
 why: Melee: an air dodge diagonally onto a platform (rising through it, or falling onto it) lands with wavedash momentum and 10 frames of landing lag. Air dodging down through a soft platform from above can land on it. Check that ours works on soft platforms.
 spec: Air dodge collision with soft platforms: an air dodge moving downward or at a sideways angle onto a soft platform lands on it. An air dodge into a platform from below while moving upward passes through.

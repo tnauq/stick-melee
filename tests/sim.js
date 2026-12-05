@@ -3561,5 +3561,26 @@ function poseOf(g, q) {
   check('M1-EDGE-17: during the countdown held inputs neither move nor attack; after GAME a player leaving the blast zone loses no stock', cdOK && o.state() === 'gameOver' && ov.stocks === st0, `countdown moved ${cp.x - cx0}, attack ${cp.attackType}; after GAME stocks ${st0} -> ${ov.stocks}`);
 }
 
+// ---------- 112. [READY] ROADMAP M1-MOV-08: wavelands, and holding down in the air lands on platforms (TODO until assigned and verified) ----------
+{
+  const wl = [];
+  for (let idx = 1; idx <= 3; idx++) { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[idx];
+    Object.assign(v, { x: q.x + 20, y: q.y - 40 - 30, vx: 0, vy: 0, onGround: false, jumps: 1 }); g.update();
+    g.keys.KeyS = true; g.keys.KeyD = true; g.keys.KeyL = true; g.update(); g.keys.KeyL = false;
+    let landX = null, landY = null, after = 0;
+    for (let i = 0; i < 40; i++) { g.update(); if (v.onGround && landX === null) { landX = v.x; landY = v.y + 40; } if (landX !== null && ++after === 4) { g.keys.KeyS = false; g.keys.KeyD = false; } if (after === 12) break; }
+    g.keys.KeyS = false; g.keys.KeyD = false;
+    wl.push({ idx, landY: landY === null ? null : Math.round(landY), plat: q.y, slide: landX === null ? 0 : Math.round(v.x - landX), still: Math.abs(v.y + 40 - q.y) < 1 });
+  }
+  todo('[READY] M1-MOV-08: a waveland (diagonal down-forward air dodge from 30 above, stick held) lands on each Battlefield platform and slides >= 20 on it',
+    wl.every(r => r.landY === r.plat && r.slide >= 20 && r.still), wl.map(r => `#${r.idx} land ${r.landY}/${r.plat} slide ${r.slide}${r.still ? '' : ' (fell)'}`).join(', '));
+  const ff = (() => { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 160, vx: 0, vy: 0, onGround: false });
+    let land = null; for (let i = 0; i < 60 && land === null; i++) { g.keys.KeyS = i >= 8; g.update(); if (v.onGround) land = Math.round(v.y + 40); } g.keys.KeyS = false; return { land, plat: q.y }; })();
+  todo('[READY] M1-MOV-08: falling (and fast-falling) onto a soft platform while holding down lands on it (Melee: platform drop only from standing)', ff.land === ff.plat, `landed at ${ff.land}, platform ${ff.plat}`);
+  const drop = (() => { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 40, vx: 0, vy: 0, onGround: true, onSoft: true }); steps(g, 20);
+    const y0 = v.y; g.keys.KeyS = true; steps(g, 8); g.keys.KeyS = false; return Math.round(v.y - y0); })();
+  check('M1-MOV-08 (guard): standing on a soft platform and holding down still drops through it', drop > 10, `fell ${drop} in 8 frames`);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;
