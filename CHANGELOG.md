@@ -1,3 +1,10 @@
+## 2026-12-05T01:27:05-06:00 [IMPLEMENT] Melee shield regen 0.07 and 0.7x shield damage
+
+- SHIELD_REGEN = 0.07, added SHIELD_DMG_MULT = 0.7. Blocked hits subtract dmg * 0.7 from shieldHP.
+- tools/check.sh: OK (2344 lines, 397 passed, todo 8/15).
+- TODO-PASS  [READY] M0-DEF-01a: shield regenerates 0.07 HP per frame while not held (0.069-0.071)  (0.0700)
+- TODO-PASS  [READY] M0-DEF-01a: a blocked 10% hit removes 7 shield HP (0.7 x damage)  (7.000)
+
 ## 2026-12-05T01:26:15-06:00 [IMPLEMENT] Melee grab hold time 76 + 1.6 x %
 
 - Grab timer now Math.round(76 + op.hp * 1.6). Mash still -6 per input.

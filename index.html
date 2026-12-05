@@ -835,7 +835,7 @@ function hitlagFrames(d, electric = false, cc = false) {
 
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   if (victim.shielding || victim.shieldStun > 0) {
-    victim.shieldHP -= dmg;   // Melee: blocked hits damage the shield, not your %
+    victim.shieldHP -= dmg * SHIELD_DMG_MULT;   // Melee: blocked hits damage the shield, not your %
     if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
     SFX.block();
     const shieldStun = Math.floor((dmg + 4.45) / 2.235);
@@ -1235,7 +1235,7 @@ function controlPlayer(p, inp) {
 // Shield health, rolls/spot dodge/air dodge, grabs + throws, landing lag + L-cancel,
 // techs + knockdown, ledge options, charged heavies. Everything that isn't an attack
 // runs as a timed "action" with optional intangibility frames.
-const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28, SHIELD_REGEN = 0.12;
+const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28, SHIELD_REGEN = 0.07, SHIELD_DMG_MULT = 0.7;
 const LCANCEL_WINDOW = 7, TECH_WINDOW = 20;
 const CHARGE_MAX = 40, CHARGE_HOLD = 30, CHARGE_BONUS = 0.367; // Melee: full charge = 1.367x damage
 const AIR_LANDING_LAG = { nair: 14, fair: 22, bair: 20, dair: 26, uair: 18, nspecial: 12, sspecial: 12, dspecial: 16 };
