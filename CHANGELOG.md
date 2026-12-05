@@ -1,3 +1,9 @@
+## 2026-12-05T00:24:11.789025-06:00 [IMPLEMENT] Wall-tech jump: jump during walltech kicks off the wall
+
+- In actionInput, if action is walltech and jumpPressed and not wallJumped, set wallDir from position, clear action and intangible, then perform the wall jump (vy=dj, vx=wallDir*7, etc.).
+- tools/check.sh: OK (2333 lines, 384 passed, todo 4/11).
+- TODO-PASS  [READY] Wall-tech jump: jump pressed 4 frames into a walltech ends it and kicks off (rise 40+, 25+ away within 20 frames, double jump kept), both walls and stages  ({"battlefield-1":{"teched":true,"rise":147,"dx":-121,"actAfter":null,"jumps":1},"battlefield1":{"teched":true,"rise":147,"dx":121,"actAfter":null,"jumps":1},"fd-1":{"teched":true,"rise":147,"dx":-121,"actAfter":null,"jumps":1},"fd1":{"teched":true,"rise":147,"dx":121,"actAfter":null,"jumps":1}})
+
 ## 2026-12-05T00:23:22.858247-06:00 [IMPLEMENT] Wall bounce for tumbling hitstun
 
 - Added WALL_BOUNCE = 0.5. In the main stage wall contact, save kbIn before zeroing, and if tumbling hitstun and not teching, set kbVx = -kbIn * WALL_BOUNCE (rebound away).

@@ -1466,6 +1466,7 @@ function ledgeOptions(p) {
 // Inputs that matter during an action. Returns true if the action consumed the frame.
 function actionInput(p, inp) {
   const a = p.action;
+  if (a.type === 'walltech' && inp.jumpPressed && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; SFX.jump(); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir; p.wallJumped = true; p.wallT = 0; p.fastFalling = false; return; }
   if (a.type === 'grabbed') {
     const h = players[a.by];
     if (h.grabInfo && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) h.grabInfo.timer -= 6;
