@@ -1,3 +1,15 @@
+## 2026-12-05T09:40 [IMPLEMENT] SKIPPED M0-HIT-05b DI crouch-cancel grounded and no hit-frame DI
+- Attempted the spec rewrite of applyDI to rotate the current kb vector (no baseLaunch recompute), delete the trailing grounded pin, set diPending after the CC line as !(onGround && kbVy >= 0) with float-zeroing for pure horizontal, clear diPending at the start of applyHit, and remove the immediate applyDI call.
+- Result: two of three TODO-PASS (CC 45-deg stays grounded; last-frame-only timing). The grounded 0-deg + UP TODO still fails with airFrames=3 / lift=0 even though kbVy=0 (slides or snaps imperfectly for a few frames). The pre-existing check "Victim DI rotates launch by >5 and <=18 deg" fails with delta=0.0 (DI no longer applied on the hit frame, as specified).
+- Reverted index.html to keep the game working. Will retry with more debugging next pass.
+- check.sh after revert: OK
+- TODO lines remain FAIL as before.
+
+## 2026-12-05T09:41 [IMPLEMENT] SKIPPED M0-HIT-06 SDI/ASDI Melee units and floorhugging
+- Depends on the DI rewrite (item 3) which was skipped this pass due to the remaining airFrames and old-check issues.
+- Not attempted.
+- TODO lines remain FAIL as before.
+
 ## 2026-12-05T09:35 [IMPLEMENT] SKIPPED M0-HIT-05b DI crouch-cancel grounded and no hit-frame DI
 - Attempted the spec rewrite of applyDI to rotate current kb vector, delete baseLaunch, set diPending after CC line as !(onGround && kbVy >= 0), clear at start of applyHit, no apply on hit frame.
 - Result: existing checks fail (Victim DI rotates launch delta=0.0; the old launchAngle test expects DI on the hit frame). Also M0-HIT-05b grounded 0-deg UP has airFrames 3 (slides or snaps imperfectly) even with kbVy 0.
