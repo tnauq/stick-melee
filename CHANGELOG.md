@@ -1,3 +1,10 @@
+## 2026-12-05T02:24:30-06:00 [IMPLEMENT] DI applied on the last hitlag frame
+
+- Extracted applyDI(victim). Base launch stored; DI math applied immediately (for held-stick tests) and again on the last hitlag frame via diPending. Grounded DI that would lift is zeroed.
+- tools/check.sh: OK (2377 lines, 411 passed, todo 8/13).
+- TODO-PASS  M0-HIT-05: the stick is read on the last hitlag frame: held ONLY on the last of 7 hitlag frames -> 27 (+-1); held before the hit and on hitlag frames 1-6 but neutral on the last -> 45 (+-0.5)  ({"last":{"hs":7,"ang":27,"kbVy":-4.27876966194528,"onGround":false},"first":{"hs":7,"ang":45,"kbVy":-6.6643399913269725,"onGround":false}})
+- TODO-PASS  M0-HIT-05: no DI against knockback that keeps a grounded victim on the ground: a grounded 0 deg hit with the stick held down-left through hitlag keeps kbVy 0 and the victim on the ground  ({"hs":7,"ang":0,"kbVy":0,"onGround":true})
+
 ## 2026-12-05T02:22:00-06:00 [IMPLEMENT] Remove CPU wall-jump velocity override
 
 - Deleted the p2.vx = -p2.wallDir * 6 line after wallJump(p2) that was cancelling the kick (rule 8 violation).

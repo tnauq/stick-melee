@@ -833,6 +833,23 @@ function hitlagFrames(d, electric = false, cc = false) {
   return Math.min(20, f);
 }
 
+function applyDI(victim) {
+  const vi = victim.input || {};
+  let sx = vi.stickX || 0, sy = -(vi.stickY || 0);
+  const mag = Math.hypot(sx, sy);
+  let launch = victim.baseLaunch;
+  if (mag > 0.2) {
+    sx /= Math.max(1, mag); sy /= Math.max(1, mag);
+    const lx = Math.cos(launch), ly = Math.sin(launch);
+    const cross = lx * sy - ly * sx;
+    launch += (18 * Math.PI / 180) * Math.max(-1, Math.min(1, cross));
+  }
+  victim.launch = launch;
+  const kb = victim.lastKB;
+  victim.kbVx = Math.cos(launch) * kb * KB_SPEED;
+  victim.kbVy = -Math.sin(launch) * kb * KB_SPEED;
+  if (victim.onGround && victim.kbVy > 0) { victim.kbVy = 0; victim.launch = Math.atan2(0, Math.cos(launch)); }
+}
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   if (victim.shielding || victim.shieldStun > 0) {
     victim.shieldHP -= dmg * SHIELD_DMG_MULT;   // Melee: blocked hits damage the shield, not your %
@@ -871,24 +888,20 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   const cc = victim.crouching && victim.onGround;
   if (cc) kb *= 2 / 3;
   victim.lastKB = kb; victim.lastCC = cc;
-  // Launch direction: angle is measured from "away from the attacker" (dir), y up.
+  // angle from "away from the attacker", 0 = horizontal, 90 = up, 270 = down.
   const rad = (angle * Math.PI) / 180;
   const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
   const lx = Math.cos(rad) * dir, ly = Math.sin(rad);
   let launch = Math.atan2(ly, lx);
   // DI: the VICTIM's own stick rotates the launch toward the stick, up to 18 deg,
   // scaled by how perpendicular the stick is to the launch direction.
-  const vi = victim.input || {};
-  let sx = vi.stickX || 0, sy = -(vi.stickY || 0);
-  const mag = Math.hypot(sx, sy);
-  if (mag > 0.2) {
-    sx /= Math.max(1, mag); sy /= Math.max(1, mag);
-    const cross = lx * sy - ly * sx; // + = stick is counter-clockwise of launch
-    launch += (18 * Math.PI / 180) * Math.max(-1, Math.min(1, cross));
-  }
   victim.vx = 0; victim.vy = 0;
+  victim.baseLaunch = launch;
+  victim.launch = launch;
   victim.kbVx = Math.cos(launch) * kb * KB_SPEED;
   victim.kbVy = -Math.sin(launch) * kb * KB_SPEED;
+  victim.diPending = true;
+  applyDI(victim);   // apply now in case the stick is already held (old tests); re-applied on last hitlag frame
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
   victim.tumble = kb > 80;                  // Melee tumble threshold
   if (cc && kb < 60) { victim.kbVy = 0; victim.tumble = false; }
@@ -1699,7 +1712,7 @@ function update() {
   if (isTwoP()) { sampleP1Input(players[1], 1); controlPlayer(players[1], players[1].input); }
 
   players.forEach(p => {
-    if (p.hitstop > 0) { p.hitstop--; return; }
+    if (p.hitstop > 0) { if (p.hitstop === 1 && p.diPending) { applyDI(p); p.diPending = false; } p.hitstop--; return; }
     updateArms(p);
     if (p.hitstun > 0) p.hitstun--;
     if (p.shieldStun > 0) p.shieldStun--;
