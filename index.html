@@ -186,8 +186,8 @@ let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); });
 
 let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null }
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: 3, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false }
 ];
 
 players.forEach(p => setFighter(p, 'stick'));
@@ -198,7 +198,7 @@ function resetPositions() {
   players[0].y = main.y - 40;
   players[1].x = main.x + main.w * 0.7;
   players[1].y = main.y - 40;
-  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; p.attackFrame = 0; p.jumps = 2; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; });
+  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; p.attackFrame = 0; p.jumps = 2; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; p.wallJumped = false; p.wallT = 0; });
 }
 resetPositions();
 
@@ -1167,6 +1167,9 @@ function controlPlayer(p, inp) {
       p.jumpsquat = 0;
       p.fastFalling = false;
     }
+  } else if (inp.jumpPressed && !p.onGround && p.wallT > 0 && !p.wallJumped && !p.helpless && p.hitstun <= 0 && !attacking && !p.pending) {
+    SFX.jump(); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
+    p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
   } else if (inp.jumpPressed && !p.onGround && p.jumps > 0 && !attacking && !p.pending) {
     p.djCancel = { t: DJ_CANCEL, vy: p.vy };
     SFX.jump();
@@ -1660,6 +1663,7 @@ function update() {
     if (p.shieldStun > 0) p.shieldStun--;
     if (p.intangible > 0) p.intangible--;
     if (p.techT > 0) p.techT--;
+    if (p.wallT > 0) p.wallT--;
     if (p.lcancelT > 0) p.lcancelT--;
     if (p.noLedgeT > 0) p.noLedgeT--;
     if (p.dropT > 0) p.dropT--;
@@ -1758,6 +1762,9 @@ function update() {
         } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
           p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
         }
+        if (!p.onGround && feet > plat.y + plat.h + 14 && p.y - 30 < bot && (Math.abs(p.x - L) <= 4 || Math.abs(p.x - R) <= 4)) {
+          p.wallT = 8; p.wallDir = Math.abs(p.x - L) <= 4 ? -1 : 1;
+        }
       }
       if (p.x > plat.x - 4 && p.x < plat.x + plat.w + 4 &&
           feet > plat.y && feet < plat.y + plat.h + Math.max(14, tvy + 2) && tvy >= 0) {
@@ -1766,6 +1773,7 @@ function update() {
         p.onSoft = !!plat.soft;
         p.onGround = true;
         p.jumps = 2;
+        p.wallJumped = false;
         p.tumble = false;
         p.fastFalling = false;
         p.helpless = false;
@@ -1783,6 +1791,7 @@ function update() {
         !(p.action && p.action.type !== 'airdodge') && Math.abs(p.x - edgeX) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY;
       if (canGrab) {
         p.ledge = true; p.x = edgeX + side * 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.jumps = 1;
+        p.wallJumped = false;
         p.fastFalling = false; p.hitstun = 0; p.tumble = false; p.helpless = false; p.attackFrame = 0; p.attackType = null;
         p.action = null; p.pending = null; p.ledgeT = 0; p.facing = -side;
         p.cpuLedgeWait = 10 + Math.floor(Math.random() * 30);

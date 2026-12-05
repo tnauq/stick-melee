@@ -1,3 +1,12 @@
+## 2026-12-04T22:14:48-06:00 [IMPLEMENT] Wall jump from stage walls
+
+- Wall contact sets wallT=8, wallDir away. Countdown next to techT. Jump branch before DJ: if wallT && !wallJumped && !helpless etc, vy=dj, vx=wallDir*7, set wallJumped. Reset wallJumped on landing (jumps=2) and ledge grab (jumps=1). Init fields on players.
+- tools/check.sh: OK (2313 lines, 365 passed, todo 10/15).
+- TODO-PASS  Item 2: airborne against either wall with no double jump left, pressing jump kicks off: rises 40+ and moves 25+ away from the stage within 20 frames, jumps stays 0 (all fighters, both stages)  ({"battlefield:stick":{"l":{"rise":143,"dx":-107,"jumps":0},"r":{"rise":143,"dx":107,"jumps":0}},"battlefield:brick":{"l":{"rise":115,"dx":-107,"jumps":0},"r":{"rise":115,"dx":107,"jumps":0}},"battlefield:zip":{"l":{"rise":164,"dx":-107,"jumps":0},"r":{"rise":164,"dx":107,"jumps":0}},"fd:stick":{"l":{"rise":143,"dx":-107,"jumps":0},"r":{"rise":143,"dx":107,"jumps":0}},"fd:brick":{"l":{"rise":115,"dx":-107,"jumps":0},"r":{"rise":115,"dx":107,"jumps":0}},"fd:zip":{"l":{"rise":164,"dx":-107,"jumps":0},"r":{"rise":164,"dx":107,"jumps":0}}})
+- TODO-PASS  Item 2: 40 units from the wall with no double jump, pressing jump does nothing (rise < 5)  ({"rise":0,"dx":0,"jumps":0})
+- TODO-PASS  Item 2: one wall jump per airtime: a second press against the wall before landing does nothing (rise < 5); after landing on the stage it works again (rise 40+)  (second {"rise":0,"dx":0,"jumps":0}, after landing {"rise":143,"dx":-107,"jumps":0})
+- TODO-PASS  Item 2: no wall jump while helpless (rise < 5); with a double jump left the wall jump is used first and the double jump is kept (jumps 1)  (helpless {"rise":0,"dx":0,"jumps":0}, with dj {"rise":143,"dx":-107,"jumps":1})
+
 ## 2026-12-04T22:13:27-06:00 [IMPLEMENT] Wall tech on stage walls
 
 - Added walltech action { dur: 18, inv: [0, 14] } to ACTIONS. stepAction holds vx/vy/kb zero. Pose shares tech. In wall collision branch, if hitstun && techT && !action, clear hitstun/tumble/techT, start walltech and SFX.tech.
