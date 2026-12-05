@@ -29,7 +29,7 @@ function tryVal(f) { try { return f(); } catch (e) { return undefined; } }
 // opts.navigator: fake navigator (e.g. { getGamepads: () => [pad] }); opts.touch: pretend to be a touch device.
 function boot(viewW = 1280, viewH = 720, opts = {}) {
   const noop = () => {};
-  const ctx = new Proxy({}, { get: (t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop: noop }) : noop), set: () => true });
+  const ctx = new Proxy({}, { get: (t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop: noop }) : (opts.rects && k === 'fillRect') ? (x, y, w, h) => opts.rects.push([x, y, w, h]) : noop), set: () => true });   // opts.rects: record fillRect calls
   const elems = {};
   const mkClassList = () => { const c = new Set(); return { add: x => c.add(x), remove: x => c.delete(x), contains: x => c.has(x), toggle: (x, on) => ((on === undefined ? !c.has(x) : on) ? c.add(x) : c.delete(x)) }; };
   const el = id => elems[id] || (elems[id] = { id, style: {}, _L: {}, addEventListener(type, fn) { (this._L[type] = this._L[type] || []).push(fn); }, textContent: '', classList: mkClassList() });
@@ -1809,7 +1809,7 @@ function armTrace(fighter, type) {
   check('Item 3: A/B-swap layout pad fuzz, 3000 frames vs CPU + render: no throw, no NaN', !err && nan === 0, `err=${err} nan=${nan}`);
 }
 
-// ---------- 48. Menu highlight only while a pad is connected (REVIEW item 1 at 77256fd, TODO until verified) ----------
+// ---------- 48. Menu highlight only while a pad is connected (VERIFIED at f89d095) ----------
 // Chromium always has navigator.getGamepads (returns [null, null, null, null] with no pad), so at 77256fd every mouse/touch
 // player sees the yellow 'sel' ring on m-p1. Measured here with getGamepads -> 4 nulls.
 {
@@ -1819,16 +1819,16 @@ function armTrace(fighter, type) {
   tryVal(() => g.opt('openMenu')()); for (let i = 0; i < 30; i++) poll(); const t0 = sel().join(',');
   g.startMatch({ countdown: 0 }); g.togglePause(); for (let i = 0; i < 30; i++) poll(); const p0 = sel().join(',');
   tryVal(() => g.opt("matchState = 'gameOver'")); for (let i = 0; i < 30; i++) poll(); const o0 = sel().join(',');
-  todo('Item 1: no pad connected (getGamepads returns 4 nulls): no menu button has the highlight on the title, pause or game-over screen', t0 === '' && p0 === '' && o0 === '', `title [${t0}] pause [${p0}] over [${o0}]`);
+  check('Item 1: no pad connected (getGamepads returns 4 nulls): no menu button has the highlight on the title, pause or game-over screen', t0 === '' && p0 === '' && o0 === '', `title [${t0}] pause [${p0}] over [${o0}]`);
   tryVal(() => g.opt('openMenu')()); poll(); pads = [pad, null, null, null]; poll(); const t1 = sel().join(',');
   pad.axes[1] = 1; poll(); pad.axes[1] = 0; poll(); const t2 = sel().join(',');
   pads = [null, null, null, null]; poll(); const t3 = sel().join(','); pads = [pad, null, null, null]; poll(); const t4 = sel().join(',');
-  todo('Item 1: plugging a pad in shows the highlight on m-p1 and the stick moves it; unplugging clears it; replugging starts again at m-p1', t1 === 'm-p1' && t2 === 'm-players' && t3 === '' && t4 === 'm-p1', `${t1} / ${t2} / ${t3} / ${t4}`);
+  check('Item 1: plugging a pad in shows the highlight on m-p1 and the stick moves it; unplugging clears it; replugging starts again at m-p1', t1 === 'm-p1' && t2 === 'm-players' && t3 === '' && t4 === 'm-p1', `${t1} / ${t2} / ${t3} / ${t4}`);
   const d = { connected: false, axes: [0, 0], buttons: mkPad().buttons }; pads = [d, null, null, null]; poll();
-  todo('Item 1: a pad object with connected === false counts as no pad', sel().length === 0, `[${sel()}]`);
+  check('Item 1: a pad object with connected === false counts as no pad', sel().length === 0, `[${sel()}]`);
 }
 
-// ---------- 49. Background music per stage, separate volume (REVIEW item 2 at 77256fd, TODO until verified) ----------
+// ---------- 49. Background music per stage, separate volume (VERIFIED at 891b0f8) ----------
 // Fake WebAudio: records every oscillator (frequency, start time) and gain node (value, what it connects to).
 function fakeAudio() {
   const rec = { now: 0, ctxs: 0, oscs: [], gains: [] }; const dest = { kind: 'dest' };
@@ -1862,32 +1862,108 @@ function musicRun(stage, music, frames, setup) {
   const fr = r => r.notes.map(o => Math.round((o.frequency.sets[0] || [0])[0]));
   const bfF = fr(bf), fdF = fr(fd), times = bf.notes.map(o => o.t);
   const mono = times.every((t, i) => !i || t >= times[i - 1] - 1e-9), ahead = Math.max(...times) - 10;
-  todo('Item 2: a 10 s battlefield match at Music Low schedules a looping tune: 60+ notes, 5+ distinct pitches, start times in order and at most 0.25 s ahead',
+  check('Item 2: a 10 s battlefield match at Music Low schedules a looping tune: 60+ notes, 5+ distinct pitches, start times in order and at most 0.25 s ahead',
     bf.notes.length >= 60 && new Set(bfF).size >= 5 && mono && ahead <= 0.25 && bfF.every(Number.isFinite), `${bf.notes.length} notes, ${new Set(bfF).size} pitches, in order ${mono}, ahead ${ahead.toFixed(2)} s`);
-  todo('Item 2: Final Destination plays a different tune (first 12 pitches differ from battlefield)', fdF.length >= 12 && fdF.slice(0, 12).join() !== bfF.slice(0, 12).join(), `bf ${bfF.slice(0, 6).join(',')}... fd ${fdF.slice(0, 6).join(',')}...`);
+  check('Item 2: Final Destination plays a different tune (first 12 pitches differ from battlefield)', fdF.length >= 12 && fdF.slice(0, 12).join() !== bfF.slice(0, 12).join(), `bf ${bfF.slice(0, 6).join(',')}... fd ${fdF.slice(0, 6).join(',')}...`);
   const hi = musicRun('battlefield', 2, 120), off = musicRun('battlefield', 0, 600), noSfx = musicRun('battlefield', 1, 600, g => { g.settings.sound = false; });
   const lo = bf.out ? bf.out.gain.value : 0, hv = hi.out ? hi.out.gain.value : 0;
-  todo('Item 2: music volume is its own gain: High > Low > 0, Off schedules no notes, and Sound off (SFX) still plays music',
+  check('Item 2: music volume is its own gain: High > Low > 0, Off schedules no notes, and Sound off (SFX) still plays music',
     lo > 0 && hv > lo && off.notes.length === 0 && noSfx.notes.length >= 60, `low ${lo.toFixed(3)} high ${hv.toFixed(3)}; off ${off.notes.length} notes; sfx off ${noSfx.notes.length} notes`);
   const r = musicRun('battlefield', 1, 120), n0 = r.A.musicNotes().length; r.g.togglePause();
   for (let i = 0; i < 300; i++) { r.A.now += 1 / 60; r.g.update(); } const n1 = r.A.musicNotes().length, tResume = r.A.now; r.g.togglePause();
   for (let i = 0; i < 120; i++) { r.A.now += 1 / 60; r.g.update(); } const n2 = r.A.musicNotes().length;
   const late = r.A.musicNotes().slice(n1).filter(o => o.t < tResume).length;
   tryVal(() => r.g.opt('openMenu')()); for (let i = 0; i < 300; i++) { r.A.now += 1 / 60; r.g.update(); } const n3 = r.A.musicNotes().length;
-  todo('Item 2: music stops while paused (0 notes in 5 s) and on the title screen, resumes on unpause with no burst of past-due notes',
+  check('Item 2: music stops while paused (0 notes in 5 s) and on the title screen, resumes on unpause with no burst of past-due notes',
     n0 > 10 && n1 === n0 && n2 > n1 + 10 && late === 0 && n3 === n2, `start ${n0}, paused ${n1 - n0} new, resumed +${n2 - n1} (${late} past-due), title +${n3 - n2}`);
   const t = bootPad(); tryVal(() => t.opt('openMenu')()); const m0 = t.settings.music, l0 = t.el('m-music').textContent; t.tapBtn('m-music'); const m1 = t.settings.music, l1 = t.el('m-music').textContent;
   t.tapBtn('m-music'); const m2 = t.settings.music; t.tapBtn('m-music'); const m3 = t.settings.music; const MI = tryVal(() => t.opt('MENU_ITEMS').menu) || [];
   const sameRow = /<div class="row">[^\n]*id="m-sound"[^\n]*id="m-music"[^\n]*<\/div>/.test(html);
-  todo('Item 2: title button m-music (same row as m-sound) cycles Low -> High -> Off -> Low, label shows the level, pad menu item right after m-sound',
+  check('Item 2: title button m-music (same row as m-sound) cycles Low -> High -> Off -> Low, label shows the level, pad menu item right after m-sound',
     m0 === 1 && m1 === 2 && m2 === 0 && m3 === 1 && /low/i.test(l0) && /high/i.test(l1) && MI.indexOf('m-music') === MI.indexOf('m-sound') + 1 && sameRow, `${m0} "${l0}" -> ${m1} "${l1}" -> ${m2} -> ${m3}; same row ${sameRow}; menu [${MI.join(',')}]`);
   const A = fakeAudio(); const f = boot(844, 390, { window: { AudioContext: A.AC } }); f.settings.music = 2; f.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 2, blood: true, stage: 'fd' } }); f.setCpu(true);
   let err = null;
   for (let i = 0; i < 3000 && !err; i++) { A.now += 1 / 60; if (i % 4 === 0) ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ'].forEach(k => { f.keys[k] = Math.random() < 0.2; });
     try { f.update(); if (i % 5 === 0) f.render(); } catch (e) { err = e.message; } if (f.state() === 'gameOver') f.restartMatch(); }
   const mn = A.musicNotes(), bad = mn.filter(o => !Number.isFinite(o.t) || !Number.isFinite((o.frequency.sets[0] || [NaN])[0])).length;
-  todo('Item 2: 3000 frames of CPU play with music High + SFX: no throw, every note time/pitch finite, one music AudioContext out at most 2 contexts total, 300+ music notes (fd 104 bpm)',
+  check('Item 2: 3000 frames of CPU play with music High + SFX: no throw, every note time/pitch finite, one music AudioContext out at most 2 contexts total, 300+ music notes (fd 104 bpm)',
     !err && bad === 0 && A.ctxs <= 2 && mn.length >= 300, `err=${err} bad=${bad} contexts ${A.ctxs} notes ${mn.length}`);
+}
+
+// ---------- 50. Music AudioContext starts inside a user gesture (REVIEW item 1 at 891b0f8, TODO until verified) ----------
+// At 891b0f8 SFX.unlock() runs in every tap / key / touch handler, but the MUSIC context is first created by MUSIC.tick() in
+// update() (rAF, outside any gesture). Chromium allows that after any earlier click (sticky activation; measured running), but
+// WebKit (iOS Safari) only starts an AudioContext created or resumed inside the gesture handler. Fake AC records whether each
+// context was constructed or resumed while a gesture handler was running.
+function gestureAudio() {
+  const A = fakeAudio(), Base = A.AC; A.gesture = false; A.list = [];
+  A.AC = class extends Base { constructor() { super(); this.inGesture = A.gesture; this.resumedInGesture = false; A.list.push(this); }
+    resume() { if (A.gesture) this.resumedInGesture = true; return super.resume(); } };
+  A.unlocked = () => A.list.filter(c => c.inGesture || c.resumedInGesture).length;
+  return A;
+}
+{
+  const inG = (A, f) => { A.gesture = true; try { f(); } finally { A.gesture = false; } };
+  const A = gestureAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC } }); tryVal(() => g.opt('openMenu')()); g.settings.music = 1;
+  const before = A.list.length; inG(A, () => g.tapBtn('m-start')); const tapCtx = A.list.length - before, tapUn = A.unlocked();
+  for (let i = 0; i < 600; i++) { A.now += 1 / 60; g.update(); }
+  todo('Item 1: tapping FIGHT! with Music Low creates (or resumes) the music AudioContext inside the tap: 2 contexts started in the gesture (SFX + music), no third context after 10 s of play',
+    tapUn === 2 && A.list.length === 2 && A.musicNotes().length >= 60, `contexts in tap ${tapCtx}, started in gesture ${tapUn}, total ${A.list.length}, notes ${A.musicNotes().length}`);
+  const B = gestureAudio(); const k = boot(1280, 720, { window: { AudioContext: B.AC } }); tryVal(() => k.opt('openMenu')()); k.settings.music = 2;
+  inG(B, () => k.key('Enter')); inG(B, () => k.key('Enter', false));
+  todo('Item 1: pressing Enter on the title with Music High starts both contexts inside the keydown', B.unlocked() === 2 && k.state() === 'playing', `started in gesture ${B.unlocked()} of ${B.list.length}, state ${k.state()}`);
+  const C = gestureAudio(); const o = boot(1280, 720, { window: { AudioContext: C.AC } }); tryVal(() => o.opt('openMenu')()); o.settings.music = 0;
+  inG(C, () => o.tapBtn('m-sound')); inG(C, () => o.tapBtn('m-sound')); const off = C.list.length - C.unlocked(); const n0 = C.list.length;
+  inG(C, () => o.tapBtn('m-music'));
+  todo('Item 1: turning Music Off -> Low on the title creates the music context inside that tap', o.settings.music === 1 && C.list.length === n0 + 1 && C.unlocked() === C.list.length, `music ${o.settings.music}, contexts ${n0} -> ${C.list.length}, started in gesture ${C.unlocked()}`);
+  const T = gestureAudio(); const t = boot(844, 390, { touch: true, window: { AudioContext: T.AC } }); t.settings.music = 1;
+  inG(T, () => (t.canvas._L.touchstart || []).forEach(f => f({ preventDefault: () => {} })));
+  todo('Item 1: a touch on the game canvas starts the music context too (like SFX.unlock)', T.unlocked() === 2, `started in gesture ${T.unlocked()} of ${T.list.length}`);
+}
+
+// ---------- 51. Stage body: walls and underside (REVIEW item 2 at 891b0f8, TODO until verified) ----------
+// At 891b0f8 the main stage is an 18-unit slab (getPlatforms h: 18): a player below the lip passes under it, and the
+// "hit from below" check teleports a player rising past the lip just inside the edge to plat.y + 58 (under the slab).
+{
+  const setup = (stage, f = 'stick') => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
+    const pl = g.platforms()[0]; p(g, 1).x = pl.x + pl.w / 2; return { g, pl, a: p(g, 0) }; };
+  const place = (a, x, y, vx, vy, kbVx = 0, kbVy = 0) => Object.assign(a, { x, y, vx, vy, kbVx, kbVy, onGround: false, ledge: false, action: null, attackFrame: 0, hitstun: 30, tumble: true, helpless: false, jumps: 0, noLedgeT: 60 });
+  const res = {};
+  for (const stage of ['battlefield', 'fd']) {
+    // launched sideways into the left and right walls, 70 below the top surface
+    const L = setup(stage); place(L.a, L.pl.x - 60, L.pl.y + 70, 0, 0, 14, 0); let maxL = -1e9;
+    for (let i = 0; i < 25; i++) { L.g.update(); maxL = Math.max(maxL, L.a.x); }
+    const R = setup(stage); place(R.a, R.pl.x + R.pl.w + 60, R.pl.y + 70, 0, 0, -14, 0); let minR = 1e9;
+    for (let i = 0; i < 25; i++) { R.g.update(); minR = Math.min(minR, R.a.x); }
+    // rising from far below the middle of the stage
+    const U = setup(stage); place(U.a, U.pl.x + U.pl.w / 2, U.pl.y + 300, 0, -12, 0, -22); let minTop = 1e9;
+    for (let i = 0; i < 15; i++) { U.g.update(); minTop = Math.min(minTop, U.a.y - 30); }   // 15 frames: before the fall reaches the blast zone
+    res[stage] = { wl: maxL - L.pl.x, wr: R.pl.x + R.pl.w - minR, top: minTop - U.pl.y, depth: U.pl.depth };
+  }
+  const ok = r => r.wl <= -9 && r.wl >= -12 && r.wr <= -9 && r.wr >= -12 && r.top >= 125;
+  todo('Item 2: the main stage has a solid body 130 deep on both stages: a player launched into either side 70 below the top stops at the wall (x within 9-12 outside the edge), one rising from below stops under the body (top of body >= 125 below the surface)',
+    ok(res.battlefield) && ok(res.fd) && res.battlefield.depth === 130 && res.fd.depth === 130, JSON.stringify(res));
+  // rising past the lip right next to the wall, holding toward the stage: must land on top, not be pushed under the stage
+  const lip = {};
+  for (const stage of ['battlefield', 'fd']) {
+    const S = setup(stage); place(S.a, S.pl.x - 12, S.pl.y + 70, 3, -11); S.a.hitstun = 0; S.a.tumble = false; S.g.keys.KeyD = true; let landed = false, minY = 1e9;
+    const st0 = S.a.stocks; for (let i = 0; i < 40 && !landed; i++) { S.g.update(); minY = Math.min(minY, S.a.y); landed = S.a.stocks === st0 && S.a.onGround && Math.abs(S.a.y + 40 - S.pl.y) < 1; }
+    lip[stage] = landed ? 'landed' : 'pushed to y ' + Math.round(S.a.y - S.pl.y);
+  }
+  todo('Item 2: rising past the lip from beside the wall (x edge - 12, 70 below, vy -11) while holding toward the stage lands on the top surface within 40 frames (891b0f8 pushes it under the slab to +58)', lip.battlefield === 'landed' && lip.fd === 'landed', JSON.stringify(lip));
+  // Hard CPU recovery from a grid of spots below the lip (2 stages x 3 fighters x 3 distances x 3 depths x 0/1 jumps)
+  let rec = 0, tot = 0;
+  for (const stage of ['battlefield', 'fd']) for (const f of ['stick', 'brick', 'zip']) for (const d of [20, 50, 90]) for (const dy of [40, 80, 120]) for (const j of [0, 1]) {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: 2, stage } }); g.setCpu(true); ground(g);
+    const pl = g.platforms()[0], a = p(g, 0), v = p(g, 1); a.x = pl.x + pl.w - 60;
+    Object.assign(v, { x: pl.x - d, y: pl.y + dy, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: j, onGround: false, hitstun: 0, action: null, attackFrame: 0, helpless: false });
+    const st = v.stocks; let r = false; for (let i = 0; i < 300; i++) { g.update(); if (v.stocks < st) break; if (v.onGround || v.ledge) { r = true; break; } }
+    tot++; if (r) rec++;
+  }
+  todo('Item 2: Hard CPU recovers (lands or grabs the ledge within 300 frames) from 100+ of 108 spots below the lip (891b0f8: 80; with the patch: 104)', rec >= 100, `${rec}/${tot}`);
+  const rects = [], g = boot(1280, 720, { rects }); g.render(); const pl = g.platforms()[0];
+  const body = rects.find(r => Math.abs(r[0] - pl.x) < 1 && Math.abs(r[2] - pl.w) < 1 && r[3] >= 100);
+  todo('Item 2: render() draws the stage body (a fillRect the stage width and 100+ tall at the stage x)', !!body, body ? body.map(Math.round).join(',') : 'none');
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

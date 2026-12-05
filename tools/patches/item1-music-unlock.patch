@@ -1,0 +1,35 @@
+diff --git a/index.html b/index.html
+index d2bfe7b..d33f9ea 100644
+--- a/index.html
++++ b/index.html
+@@ -1527,6 +1527,7 @@ const MUSIC = (() => {
+     o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+   }
+   return {
++    unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
+     start(stage) { song = SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
+     tick() {
+       if (!song) return; const a = ensure(); if (!a) return;
+@@ -2179,7 +2180,7 @@ function showOver() {
+ const TAP = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button
+ function bindTap(id, fn) {
+   const el = $(id); if (!el) return;
+-  const go = e => { e.preventDefault(); SFX.unlock(); SFX.menu(); fn(); refreshMenu(); saveSettings(); };
++  const go = e => { e.preventDefault(); SFX.unlock(); SFX.menu(); fn(); MUSIC.unlock(); refreshMenu(); saveSettings(); };
+   TAP[id] = go;
+   el.addEventListener('click', go); el.addEventListener('touchend', go, { passive: false });
+ }
+@@ -2262,11 +2263,11 @@ bindButton('attack', () => { touch.attackQueued = true; touch.attack = true; },
+ bindButton('special', () => { touch.specialQueued = true; touch.special = true; }, () => { touch.special = false; });
+ bindButton('shield', () => { touch.shield = true; }, () => { touch.shield = false; });
+ 
+-canvas.addEventListener('touchstart', () => SFX.unlock(), { passive: true });
++canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });
+ 
+ const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight','Numpad0','Numpad1','Numpad2','Numpad3','Comma','Period','Slash','Semicolon']);
+ document.addEventListener('keydown', e => {
+-  SFX.unlock();
++  SFX.unlock(); MUSIC.unlock();
+   if (matchState === 'menu' && e.code === 'Enter') { startMatch(); return; }
+   if (matchState === "gameOver" && (e.code === 'KeyR' || e.code === 'Enter')) { startMatch(); return; }
+   if (e.code === 'Escape') { togglePause(); return; }

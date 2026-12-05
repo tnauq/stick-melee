@@ -1,3 +1,12 @@
+## 2026-12-04T18:51-06:00 [REVIEW] reviewed 891b0f8
+- Health OK: check.sh OK (2288 lines); random play 2 stages x 3 levels x 9 matchups x 8000 frames + render, music Low: 0 throws, 0 NaN, 0 stuck, 532 KOs, median 81%; browser-check OK.
+- Tests 357/357 (sections 48-49 promoted to check()); new TODO 0/8 at 891b0f8 (8/8 with the patches applied).
+- DEV_RULES violations: none (f89d095, 891b0f8: one item each, local git, no shrink, index.html = 77256fd + the 2 reviewer patches byte for byte).
+- VERIFIED: 1) pad highlight only while a pad is connected, 2) per-stage music with its own volume (Chromium contexts running after click and Enter).
+- Findings: music context never started inside a gesture (WebKit); 18-unit slab stage: no walls, riser past the lip teleported under it, Hard CPU recovers from 80/108 spots below the lip.
+- tests: boot() takes opts.rects (records fillRect); sections 50 (gesture audio) and 51 (stage body). GDD: music + highlight implemented, stage body assigned, new targets.
+- Assigned (patches in tools/patches/, old patches removed): 1) MUSIC.unlock() in tap/key/touch handlers, 2) stage body 130 deep with walls and underside.
+
 ## 2026-12-04T18:21:00-06:00 [IMPLEMENT] Background music per stage, separate volume
 
 - Added settings.music (1=Low), MUSIC_VOLS/NAMES, SONGS for battlefield (132 bpm) and fd (104 bpm), MUSIC IIFE with own AudioContext scheduling triangle bass + square lead. MUSIC.tick() in update() while playing; start() in startMatch. Title m-music button on Sound row cycles Low/High/Off.
