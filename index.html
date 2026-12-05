@@ -851,20 +851,22 @@ function applyDI(victim) {
   const vi = victim.input || {};
   let sx = vi.stickX || 0, sy = -(vi.stickY || 0);
   const mag = Math.hypot(sx, sy);
-  let launch = victim.baseLaunch;
   if (mag > 0.2) {
     sx /= Math.max(1, mag); sy /= Math.max(1, mag);
-    const lx = Math.cos(launch), ly = Math.sin(launch);
-    const cross = lx * sy - ly * sx;
-    launch += (18 * Math.PI / 180) * Math.max(-1, Math.min(1, cross));
+  } else {
+    sx = 0; sy = 0;
   }
-  victim.launch = launch;
-  const kb = victim.lastKB;
-  victim.kbVx = Math.cos(launch) * kb * KB_SPEED;
-  victim.kbVy = -Math.sin(launch) * kb * KB_SPEED;
-  if (victim.onGround && victim.kbVy > 0) { victim.kbVy = 0; victim.launch = Math.atan2(0, Math.cos(launch)); }
+  const sp = Math.hypot(victim.kbVx, victim.kbVy);
+  if (sp === 0) return;
+  const lx = victim.kbVx / sp, ly = -victim.kbVy / sp;
+  const cross = lx * sy - ly * sx;
+  const a = Math.atan2(ly, lx) + (18 * Math.PI / 180) * Math.max(-1, Math.min(1, cross));
+  victim.kbVx = Math.cos(a) * sp;
+  victim.kbVy = -Math.sin(a) * sp;
+  victim.launch = a;
 }
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
+  victim.diPending = false;
   if (victim.shielding || victim.shieldStun > 0) {
     victim.shieldHP -= dmg * SHIELD_DMG_MULT;   // Melee: blocked hits damage the shield, not your %
     if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
@@ -906,20 +908,20 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   if (angle === 361) angle = !victim.onGround ? 45 : kb <= 32 ? 0 : kb >= 32.1 ? 44 : 44 * (kb - 32) / 0.1;
   const rad = (angle * Math.PI) / 180;
   const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
-  const lx = Math.cos(rad) * dir, ly = Math.sin(rad);
-  let launch = Math.atan2(ly, lx);
+  // Compute launch vector from rad and dir directly for exact zero at 0 deg
+  victim.kbVx = Math.cos(rad) * dir * kb * KB_SPEED;
+  victim.kbVy = -Math.sin(rad) * kb * KB_SPEED;
+  let launch = Math.atan2(-victim.kbVy, victim.kbVx);  // consistent
   // DI: the VICTIM's own stick rotates the launch toward the stick, up to 18 deg,
   // scaled by how perpendicular the stick is to the launch direction.
   victim.vx = 0; victim.vy = 0;
   victim.baseLaunch = launch;
   victim.launch = launch;
-  victim.kbVx = Math.cos(launch) * kb * KB_SPEED;
-  victim.kbVy = -Math.sin(launch) * kb * KB_SPEED;
-  victim.diPending = true;
-  applyDI(victim);   // apply now in case the stick is already held (old tests); re-applied on last hitlag frame
+  // diPending set later; no immediate applyDI
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
   victim.tumble = kb > 80;                  // Melee tumble threshold
   if (cc && kb < 60) { victim.kbVy = 0; victim.tumble = false; }
+  victim.diPending = !(victim.onGround && victim.kbVy >= 0);
   victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
   attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
   victim.attackFrame = 0; victim.attackType = null; victim.heavy = false; victim.chargeMult = 1;   // a hit cancels the victim's move completely

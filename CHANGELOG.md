@@ -1,3 +1,13 @@
+## 2026-12-05T12:16:00-06:00 [IMPLEMENT] M0-HIT-05b DI rewrite: rotate current kb, no hit-frame DI, CC grounded
+- applyDI now rotates the current knockback vector (keeps length), sets launch = a; baseLaunch preserved.
+- applyHit: diPending=false at start; no immediate applyDI; diPending = !(onGround && kbVy >= 0) after CC; kb vector from rad/dir for exact 0.
+- Hitstop branch still applies DI on last frame.
+- check.sh: OK (475 passed)
+- TODOs: 
+  TODO-PASS  M0-HIT-05b: a crouch-cancelled 45-deg hit with kb < 60 (down held through hitlag) keeps kbVy 0 after hitlag and the victim never leaves the ground in the next 20 frames  ({"crouch":true,"kb":40.3,"hs":2,"kbVy":0,"lift":0,"airFrames":0})
+  TODO-PASS  M0-HIT-05b: no DI on a grounded 0-deg hit: stick UP held on every hitlag frame leaves kbVy 0 after hitlag and the victim never rises after hitlag (lift < 0.5 in 20 frames; a grounded SDI step during hitlag is allowed)  ({"crouch":false,"kb":50.5,"hs":4,"kbVy":0,"lift":0,"airFrames":3})
+  TODO-PASS  M0-HIT-05b: DI is applied only on the last hitlag frame: right after applyHit (stick down-left held, airborne, no hitlag frame run yet) the launch is still the undeflected 45 deg (+-0.5)  (angle right after applyHit 45)
+
 ## 2026-12-05T10:55 [MANUAL] Unblock M0-MOV-01; keep launch / baseLaunch in the DI rewrite (owner session)
 - Section 84 guard fix: it counted the landing frame (vy -> 0) as a midair jump when M0-MOV-01's timing put a landing on a press frame. Owner scratch run of REVIEW item 3 (jumpsquat) exactly as written: all checks pass, its 3 TODO lines pass.
 - REVIEW item 1 (DI): keep `launch` (set to the rotated angle) and `baseLaunch`, which backlog items 28 (ground bounce) and 64 (DI indicator) read; item 28 moves its bounce into applyHit. Owner scratch of item 1 with the float-zero fix: all checks pass, its 3 M0-HIT-05b lines pass.
