@@ -50,8 +50,8 @@ fi
 
 # Reviewer-owned files must not be changed by the implementer (reviewer runs with REVIEWER=1).
 if [ "${REVIEWER:-0}" != "1" ]; then
-  owned=$(git status --porcelain -- tests tools GDD.md DEV_RULES.md REVIEW.md 2>/dev/null)
-  [ -z "$owned" ] || fail "reviewer-owned files changed (tests/, tools/, GDD.md, DEV_RULES.md, REVIEW.md): $owned  -> git checkout -- those files."
+  owned=$(git status --porcelain -- tests tools GDD.md DEV_RULES.md REVIEW.md ROADMAP.md 2>/dev/null)
+  [ -z "$owned" ] || fail "reviewer-owned files changed (tests/, tools/, GDD.md, DEV_RULES.md, REVIEW.md, ROADMAP.md): $owned  -> git checkout -- those files."
 fi
 
 node -e '

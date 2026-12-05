@@ -51,7 +51,7 @@ It fails (and you must not commit) if:
 - any `check()` test in `node tests/sim.js` fails;
 - `index.html` is under 90% of the longest version in the last 30 commits (so "restoring" a blanked file by rewriting it fails too: restore with `git checkout <good sha> -- index.html`);
 - `index.html` doesn't start with `<!DOCTYPE html>`, is under 1500 lines, contains `$(cat ...` or lacks a core function (`sampleP1Input`, `update`, `render`, `startMatch`, `hitTest`, `meleeKB`, `startAttack`);
-- you changed a reviewer-owned file (`tests/`, `tools/`, `GDD.md`, `DEV_RULES.md`, `REVIEW.md`).
+- you changed a reviewer-owned file (`tests/`, `tools/`, `GDD.md`, `DEV_RULES.md`, `REVIEW.md`, `ROADMAP.md`).
 
 If Playwright is installed, also run `node tools/browser-check.js` before committing a change to HTML/CSS or menus: the node harness has no CSS, so a button it reports hidden can still be on screen (training buttons showed in every versus pause until the reviewer checked in Chromium). It prints `SKIP` when Playwright is missing.
 
@@ -68,5 +68,5 @@ If it fails and you can't fix it in this pass: `git checkout -- index.html` and 
 
 ## Scope
 - Do only the items in REVIEW.md "Changes for the next implementation pass", in order. Address any "Pre-filed findings" listed there first.
-- Don't edit `tests/`, `REVIEW.md`, `GDD.md`, `DEV_RULES.md` or `tools/`. Those belong to the reviewer.
+- Don't edit `tests/`, `REVIEW.md`, `GDD.md`, `DEV_RULES.md`, `ROADMAP.md` or `tools/`. Those belong to the reviewer. Work only from REVIEW.md, never directly from ROADMAP.md.
 - If an item is too big for one pass, finish the parts you can complete and say in the CHANGELOG what's left. Don't commit half-working code.

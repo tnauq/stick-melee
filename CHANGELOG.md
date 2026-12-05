@@ -1,3 +1,10 @@
+## 2026-12-04T23:40-06:00 [MANUAL] Add ROADMAP.md: long-term to-do list (owner request)
+- New reviewer-owned `ROADMAP.md` (~48,000 words, 371 items + kit sheets), from an owner grilling session. Milestones: M0 fidelity audit of what's built, M1 Melee core complete, M2 content (16 fighters, 10 stages, 16 items, alts), M3 modes / 4 players / rule sets / meta, M4 determinism + rollback online + PWA + itch.io = 1.0, M5 post-1.0. Plus pipeline items (P-*), owner-blocked decisions, risk register, glossary, stage reference geometry, critical path, and per-fighter kit sheets.
+- "Owner decisions" section is binding (Melee competitive fidelity, single file until M2-ENG-01, 16 fighters, 6 tournament layouts + 4 hazard stages, 4 players, rollback over WebRTC with a Cloudflare Worker + manual codes, CPU 1-9 + 10, items toggleable, no Adventure, free + no analytics, PWA + itch.io for 1.0).
+- GDD.md: header points to ROADMAP.md; new process rule 8 (reviewer pulls from ROADMAP.md in milestone order, marks ASSIGNED/DONE/DROPPED/BLOCKED, reads only what it needs).
+- DEV_RULES.md and tools/check.sh: ROADMAP.md added to reviewer-owned files; the implementer works only from REVIEW.md.
+- Reviewer scheduled task prompt updated to read ROADMAP.md (same rules).
+
 ## 2026-12-04T22:47-06:00 [REVIEW] reviewed e80a01b
 - Health: OK (check.sh OK, 2327 lines; browser-check OK). Tests 382/382 (sections 52-55 promoted to check()); TODO 0/6 for the new items + 0/1 [READY].
 - DEV_RULES violations: e80a01b, message claims the CPU wall-jumps but the diff only sets p2.input.jumpPressed + p2.wallJumped ("flag for test"); controlPlayer() never runs for the CPU in 1P, measured 0/12 real kicks. New DEV_RULES rule 8 (make the behavior, not the number). No size/blanking issues (2304/2313/2322/2327 lines).
