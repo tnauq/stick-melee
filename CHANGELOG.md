@@ -1,3 +1,12 @@
+## 2026-12-04T20:17:30-06:00 [IMPLEMENT] Stage body: walls and underside (depth 130)
+
+- Added STAGE_DEPTH=130, BODY_HALF_W=10. Main platforms get depth: STAGE_DEPTH. In update(), walls stop bodies that enter from the side 10 units outside the edge (zero vx/kbVx into wall); underside stops rising players at bot+30 (zero vy/kbVy). Render fills #26262f body from plat.y+h height depth-h.
+- tools/check.sh: OK (2298 lines, 357 passed, todo 8/8).
+- TODO-PASS  Item 2: the main stage has a solid body 130 deep on both stages: a player launched into either side 70 below the top stops at the wall (x within 9-12 outside the edge), one rising from below stops under the body (top of body >= 125 below the surface)  ({"battlefield":{"wl":-10,"wr":-10,"top":130,"depth":130},"fd":{"wl":-10,"wr":-10,"top":130,"depth":130}})
+- TODO-PASS  Item 2: rising past the lip from beside the wall (x edge - 12, 70 below, vy -11) while holding toward the stage lands on the top surface within 40 frames (891b0f8 pushes it under the slab to +58)  ({"battlefield":"landed","fd":"landed"})
+- TODO-PASS  Item 2: Hard CPU recovers (lands or grabs the ledge within 300 frames) from 100+ of 108 spots below the lip (891b0f8: 80; with the patch: 104)  (104/108)
+- TODO-PASS  Item 2: render() draws the stage body (a fillRect the stage width and 100+ tall at the stage x)  (440,630,720,112)
+
 ## 2026-12-04T20:16:09-06:00 [IMPLEMENT] Unlock music AudioContext on user gesture
 
 - Added MUSIC.unlock() that calls ensure(), and call it from bindTap go(), canvas touchstart, and document keydown (alongside SFX.unlock). WebKit starts audio only inside a user gesture.

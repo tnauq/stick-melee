@@ -166,15 +166,17 @@ function getCamera() {
 const STAGES = { battlefield: { name: 'Battlefield' }, fd: { name: 'Final Dest.' } };
 const STAGE_KEYS = Object.keys(STAGES);
 let currentStage = 'battlefield';
+// Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
+const STAGE_DEPTH = 130, BODY_HALF_W = 10;
 function getPlatforms() {
   const w = WORLD_W;
   const h = WORLD_H;
-  if (currentStage === 'fd') { const fdW = 900; return [{ x: (w - fdW) / 2, y: h * 0.68, w: fdW, h: 18, main: true, soft: false }]; }
+  if (currentStage === 'fd') { const fdW = 900; return [{ x: (w - fdW) / 2, y: h * 0.68, w: fdW, h: 18, main: true, soft: false, depth: STAGE_DEPTH }]; }
   const mainW = 720;
   const mainX = (w - mainW) / 2;
   const mainY = h * 0.68;
   return [
-    { x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false },
+    { x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH },
     { x: mainX + mainW * 0.10, y: mainY - 118, w: mainW * 0.26, h: 12, soft: true },
     { x: mainX + mainW * 0.64, y: mainY - 118, w: mainW * 0.26, h: 12, soft: true },
     { x: mainX + mainW * 0.37, y: mainY - 236, w: mainW * 0.26, h: 12, soft: true }
@@ -1741,8 +1743,14 @@ function update() {
       if (plat.soft && (holdingDown || p.dropT > 0) && tvy >= 0) return;
       // Main stage is solid on all sides
       if (plat.main) {
-        if (p.x > plat.x && p.x < plat.x + plat.w && p.y > plat.y && p.y < plat.y + plat.h + 40 && tvy < 0) {
-          p.y = plat.y + plat.h + 40; p.vy = 0; p.kbVy = 0; // hit from below
+        const bot = plat.y + (plat.depth || plat.h), L = plat.x - BODY_HALF_W, R = plat.x + plat.w + BODY_HALF_W;
+        const px = p.x - (p.vx + p.kbVx);   // x before this frame's move
+        // Walls: a body below the landing band that moved into the side of the stage body stops at the wall.
+        if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R && (px <= L || px >= R)) {
+          p.x = px <= L ? L : R;
+          if ((p.vx + p.kbVx) * (px <= L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
+        } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
+          p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
         }
       }
       if (p.x > plat.x - 4 && p.x < plat.x + plat.w + 4 &&
@@ -1978,6 +1986,7 @@ function render() {
   if (shake > 0) { sxh = (Math.random() - 0.5) * shake * 2; syh = (Math.random() - 0.5) * shake * 2; }
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (cam.ox + sxh), dpr * (cam.oy + syh));
   platforms.forEach(plat => {
+    if (plat.depth) { ctx.fillStyle = '#26262f'; ctx.fillRect(plat.x, plat.y + plat.h, plat.w, plat.depth - plat.h); }
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
     ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
   });
