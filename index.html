@@ -835,7 +835,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     victim.shieldHP -= dmg;   // Melee: blocked hits damage the shield, not your %
     if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
     SFX.block();
-    const shieldStun = Math.min(20, Math.max(5, Math.floor(dmg * 0.6)));
+    const shieldStun = Math.floor((dmg + 4.45) / 2.235);
     victim.shieldStun = shieldStun;
     victim.hitstop = hitlagFrames(dmg);
     attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));

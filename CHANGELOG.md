@@ -1,3 +1,9 @@
+## 2026-12-05T00:25:53.398313-06:00 [IMPLEMENT] Melee shieldstun formula
+
+- In applyHit shield branch, shieldStun = Math.floor((dmg + 4.45) / 2.235) (no clamp).
+- tools/check.sh: OK (2338 lines, 384 passed, todo 9/11).
+- TODO-PASS  [READY] M0-DEF-02a: a shielded hit locks the defender for hitlag + floor((d + 4.45) / 2.235): 5% -> 8, 12% -> 14, 20% -> 19 frames  ({"5":{"got":8,"want":8},"12":{"got":14,"want":14},"20":{"got":19,"want":19}})
+
 ## 2026-12-05T00:25:09.999409-06:00 [IMPLEMENT] Melee hitlag formula with electric and crouch-cancel multipliers
 
 - Added hitlagFrames(d, electric, cc) = min(20, floor((d/3+3) * (electric?1.5:1) * (cc?0.666667:1))).
