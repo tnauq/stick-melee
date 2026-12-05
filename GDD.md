@@ -195,6 +195,22 @@ WCAG contrast against the arena background `#1a1a2e`; colour difference as CIE76
 - The two player colours stay distinct for every type tested.
 - Problems for M3-A11Y-01: a deuteranope sees P1's lines and the pink B-move energy as nearly the same colour (15), and a tritanope sees P2 and the pink close (24), so "is that a B move?" relies on colour alone. Blood is the same hue as P2 (25-27 everywhere) and barely visible on the background (contrast 1.7-2.4); the stage body is almost invisible (1.1). 4 players will need 2 more colours checked the same way, plus shape markers (owner decision 14).
 
+## Render / allocation baseline (ROADMAP M0-RENDER-01, measured at `0b4902a`)
+Baseline for M1-PERF-01. Harness: 2 players (Stick vs Hard CPU Brick, Battlefield, blood on), random P1 inputs, 3,600 frames after a 600-frame warm-up; canvas calls counted through the harness's context proxy (each method or property access = 1); allocation = median heap growth per frame over 40 windows of 60 frames (Node 22, 64 MB young generation, windows with a GC skipped).
+
+| Metric (per frame) | Value |
+|---|---|
+| Canvas calls, average / worst frame | 871 / 1642 |
+| `beginPath` / `fill` / `stroke` | 270 / 257 / 13 |
+| `arc` / `lineTo` / `fillRect` / `fillText` | 20 / 21 / 10 / 4 |
+| `save` / `restore` | 4.8 / 4.8 |
+| Heap allocated by `render()` | ~2.0 KB |
+| Heap allocated by `update()` | < 0.1 KB (median; spikes on hits from particle / blood objects) |
+| Live blood drops / decals at the end | 43 / 521 (cap `MAX_DECALS` 700) |
+
+- The draw cost is dominated by blood: `drawBlood()` does `beginPath` + `ellipse`/`arc` + `fill` per decal and per drop. With blood off the same run averages **129** calls per frame (worst 284), so blood is ~740 of the ~870, and it grows as decals pile up toward the cap of 700 (~2,100 calls). Batching decals into one path per colour, or drawing them once into an offscreen canvas, is the first M1-PERF-01 win.
+- `update()` allocates little; per-hit bursts come from `spawnParticles` / `spawnBlood` objects and the per-frame CPU `p2.input = {...}` object (a pool would remove both).
+
 ## Process rules (both agents)
 **The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**
 

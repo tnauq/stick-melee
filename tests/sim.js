@@ -2480,5 +2480,76 @@ function gestureAudio() {
     g.opt('applyHit')(a, v, 3, 10, 45, 100); steps(g, v.hitstop); return Math.abs(Math.atan2(-v.kbVy, -v.kbVx) * 180 / Math.PI - 45) <= 0.5; })() && typeof kbf === 'function', 'see section 71');
 }
 
+// ---------- 72. ROADMAP M0-AUDIO-01: audio nodes don't pile up over a 10-minute match (VERIFIED at 0b4902a, owner session) ----------
+// 36,000 frames of random play vs a Hard CPU with music Low and sound on: every oscillator / buffer source gets a stop time
+// (so the browser can free it), and the number playing at once stays flat (first vs second half within 5% or 0.5 nodes).
+{
+  const rec = { now: 0, ctxs: 0, nodes: [] };
+  const param = () => ({ value: 1, setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} });
+  const node = (kind, ctx) => ({ kind, ctx, connect(x) { return x; }, disconnect() {} });
+  class AC {
+    constructor() { this.id = rec.ctxs++; this.destination = {}; this.state = 'running'; this.sampleRate = 8000; }
+    get currentTime() { return rec.now; }
+    resume() { return Promise.resolve(); }
+    createOscillator() { const o = Object.assign(node('osc', this.id), { frequency: param(), start(t) { o.t0 = t; }, stop(t) { o.t1 = t; } }); rec.nodes.push(o); return o; }
+    createGain() { return Object.assign(node('gain'), { gain: param() }); }
+    createBuffer(c, len) { return { getChannelData: () => new Float32Array(len) }; }
+    createBufferSource() { const o = Object.assign(node('src', this.id), { start(t) { o.t0 = t; }, stop(t) { o.t1 = t; } }); rec.nodes.push(o); return o; }
+    createBiquadFilter() { return Object.assign(node('filter'), { frequency: param(), Q: param() }); }
+  }
+  const g = boot(1280, 720, { window: { AudioContext: AC } });
+  g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 2, stage: 'battlefield', music: 1, sound: true } }); g.setCpu(true);
+  tryVal(() => g.opt('MUSIC').unlock()); tryVal(() => g.opt('SFX').unlock());
+  const keys = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ']; let r = 99; const rnd = () => ((r = (r * 1103515245 + 12345) >>> 0) / 4294967296);
+  const samples = []; let peak = 0;
+  for (let f = 0; f < 36000; f++) {
+    if (f % 6 === 0) for (const k of keys) g.keys[k] = rnd() < 0.25;
+    g.update(); rec.now = f / 60;
+    if (g.state() === 'gameOver') g.restartMatch();
+    if (f % 60 === 0) { const alive = rec.nodes.filter(n => n.t0 !== undefined && n.t0 <= rec.now + 0.3 && (n.t1 === undefined || n.t1 > rec.now)).length; samples.push(alive); peak = Math.max(peak, alive); }
+  }
+  keys.forEach(k => { g.keys[k] = false; });
+  const avg = a => a.reduce((s, x) => s + x, 0) / a.length, h1 = avg(samples.slice(0, 300)), h2 = avg(samples.slice(300));
+  const unstopped = rec.nodes.filter(n => n.t1 === undefined).length;
+  check('M0-AUDIO-01: over 36,000 frames every audio source is stopped and the number playing at once stays flat (halves within 5% or 0.5)',
+    rec.nodes.length > 1000 && unstopped === 0 && Math.abs(h1 - h2) <= Math.max(0.5, h1 * 0.05),
+    `${rec.ctxs} contexts, ${rec.nodes.length} sources (music ${rec.nodes.filter(n => n.ctx === 0).length}, sfx ${rec.nodes.filter(n => n.ctx === 1).length}), never stopped ${unstopped}, playing at once avg ${h1.toFixed(1)} / ${h2.toFixed(1)}, peak ${peak}`);
+}
+
+// ---------- 73. [READY] ROADMAP M0-SIM-03: at most 4 sim steps per animation frame, then slow down (TODO until assigned and verified) ----------
+// loop() caps a frame's delta at 100 ms, so a slow frame runs up to 6 update() calls in one rAF and keeps the backlog.
+// Target: at most MAX_STEPS_PER_FRAME (4) updates per rAF; when the cap is hit the rest of the backlog is dropped (the game slows
+// down instead of catching up), and normal 16.7 ms frames still run exactly one update.
+{
+  const g = boot(); ground(g); const loop = g.opt('loop'), fr = () => g.opt('frame');
+  let t = 1000; loop(t);
+  const run = ms => { const f0 = fr(); t += ms; loop(t); return fr() - f0; };
+  const normal = []; for (let i = 0; i < 10; i++) normal.push(run(1000 / 60));
+  const slow = run(100), after = run(1000 / 60), slow2 = run(250);
+  todo('[READY] M0-SIM-03: a 100 ms frame runs at most 4 updates and the next 16.7 ms frame runs 1 (backlog dropped); a 250 ms frame also at most 4; MAX_STEPS_PER_FRAME is 4',
+    slow <= 4 && slow >= 3 && after === 1 && slow2 <= 4 && g.opt('MAX_STEPS_PER_FRAME') === 4, `100 ms -> ${slow}, next -> ${after}, 250 ms -> ${slow2}, const ${g.opt('MAX_STEPS_PER_FRAME')}`);
+  check('M0-SIM-03 (guard): ten 16.7 ms frames run one update each (9-11 total)', normal.reduce((s, x) => s + x, 0) >= 9 && normal.reduce((s, x) => s + x, 0) <= 11, JSON.stringify(normal));
+}
+
+// ---------- 74. [READY] ROADMAP M0-MOV-02a: Melee fast-fall rule (TODO until assigned and verified) ----------
+// Melee: fast fall starts on a fresh tap of down while falling (vy >= 0), never while rising, never while tumbling; holding down
+// from before the apex does nothing. Ours: holding down fast-falls as soon as vy > 1.5 (also when the down was pressed while rising).
+{
+  const jump = g => { const a = p(g, 0); g.keys.KeyW = true; steps(g, 12); g.keys.KeyW = false; return a; };
+  const maxVy = (g, a, n) => { let m = -99; for (let i = 0; i < n; i++) { g.update(); m = Math.max(m, a.vy); if (a.onGround) break; } return m; };
+  // A: down pressed while rising and held through the apex
+  const gA = boot(); ground(gA); const a = jump(gA); gA.keys.KeyS = true; const vA = maxVy(gA, a, 60); gA.keys.KeyS = false;
+  // B: fresh tap of down on the first frame with vy >= 0
+  const gB = boot(); ground(gB); const b = jump(gB); let k = 0; while (b.vy < 0 && k++ < 60) gB.update();
+  gB.keys.KeyS = true; gB.update(); gB.keys.KeyS = false; const vyB = b.vy; gB.update(); const vyB2 = b.vy;
+  // C: tap down after the apex (guard: works today)
+  const gC = boot(); ground(gC); const c = jump(gC); k = 0; while (c.vy < 4 && k++ < 60) gC.update();
+  gC.keys.KeyS = true; gC.update(); gC.keys.KeyS = false; gC.update(); const vyC = c.vy;
+  const ff = p(gA, 0).s.fastFall, mf = p(gA, 0).s.maxFall;
+  todo('[READY] M0-MOV-02a: down pressed while rising and held through the apex never fast-falls (max vy <= maxFall)', vA <= mf + 0.01, `max vy ${vA.toFixed(2)}, maxFall ${mf}, fastFall ${ff}`);
+  todo('[READY] M0-MOV-02a: a fresh tap of down on the first falling frame (vy >= 0) fast-falls (vy = fastFall within 2 frames)', vyB === ff || vyB2 === ff, `vy ${vyB.toFixed(2)} then ${vyB2.toFixed(2)}`);
+  check('M0-MOV-02a (guard): a tap of down after the apex fast-falls', vyC === ff, `vy ${vyC.toFixed(2)}`);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

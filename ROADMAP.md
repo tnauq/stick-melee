@@ -231,7 +231,7 @@ spec: Per-fighter `jumpsquat`: Stick 4, Zip 3, Brick 6. Hop height is decided on
 done when: tests for each fighter: jumpsquat length, plus "release on the last frame = short hop, hold through = full hop".
 
 ### M0-MOV-02 Double jump count and air movement
-status: TODO
+status: TODO (fast-fall part split out as M0-MOV-02a, ASSIGNED 4e4434d [READY], tests section 74; per-fighter airJumps and neutral-only air friction remain here)
 area: move   deps: -   size: S
 why: `p.jumps = 2` counts the ground jump. Melee: 1 midair jump for most fighters, more for floaties (Puff 5). Air acceleration and max speed are per fighter, and air friction applies only without stick input [verify].
 spec: Per-fighter `airJumps` (Stick 1, Brick 1, Zip 1, Puff 5 later). Air friction is applied only when the stick is neutral. Check fast-fall rules: Melee allows fast-fall only once vertical velocity ≤ 0, and the stick must be pressed down past a threshold on that frame.
@@ -301,14 +301,14 @@ spec: Measure how many more rows fit at 667x375. This decides whether M3-UI-01 (
 done when: the number is in REVIEW.md. Any new title row before M3-UI-01 is blocked if there is no space.
 
 ### M0-RENDER-01 Render audit: draw calls and allocations
-status: TODO
+status: DONE [MANUAL] 2026-12-05 owner session (GDD "Render / allocation baseline": 871 canvas calls/frame, 129 with blood off; render ~2 KB/frame)
 area: perf   deps: -   size: S
 why: `render()` and particles allocate per frame (`blood.push`, particle objects, trail arrays). At 4 players with items this will drop frames on the floor device.
 spec: Count allocations per frame (objects/arrays created in `render` and in `update`) with a harness hook. Record draw calls (save/restore, beginPath, stroke) per frame.
 done when: numbers in the GDD. This is the baseline for M1-PERF-01.
 
 ### M0-AUDIO-01 Audio scheduling audit
-status: TODO
+status: DONE 0b4902a (check section 72: 36,000 frames, every source stopped, 5.6 playing at once in both halves, peak ~15; 2 AudioContexts noted for the iOS question)
 area: audio   deps: -   size: S
 why: SFX and music use separate AudioContexts. On iOS Safari, having more than 1 context can fail or play silently [verify]. Spamming hits creates many nodes.
 spec: Measure the maximum simultaneous oscillators during a fuzz run. Check that nodes are disconnected after use (no leak over 10 minutes).
@@ -336,7 +336,7 @@ spec: Slow motion must be a presentation effect: the sim keeps running at full s
 done when: a test shows the frames until both players are actionable after a KO are identical with presentation on or off.
 
 ### M0-SIM-03 Fixed timestep under load
-status: TODO
+status: ASSIGNED 4e4434d ([READY] in REVIEW.md Backlog, tests section 73)
 area: eng   deps: -   size: S
 why: When a frame takes longer than 16.7 ms, the accumulator loop may run several `update()` calls in one rAF ("spiral of death" if uncapped) or drop time.
 spec: Cap at 4 sim steps per rAF. If the cap is hit, the game slows down instead of skipping. Record the policy in the GDD. Online (M4) will need a different policy.

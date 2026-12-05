@@ -1,3 +1,8 @@
+## 2026-12-05T01:10-06:00 [MANUAL] Roadmap M0 round 4: audio and render baselines, [READY] step cap + Melee fast fall (owner session)
+- Reviewer-side only; index.html untouched; e2483c7's assigned items unchanged. Two [READY] items added at the top of the e2483c7 review's Backlog (the reviewer already promoted round 3's SAVE-01 and SIM-02 to assigned items 2-3).
+- ROADMAP DONE: M0-AUDIO-01 (check section 72: 36,000 frames, 9,533 sources, all stopped, playing at once 5.6 in both halves), M0-RENDER-01 (GDD baseline: 871 canvas calls/frame, 129 with blood off, so blood decals are the first perf target; render ~2 KB/frame).
+- ROADMAP ASSIGNED as [READY]: M0-SIM-03 (section 73: a 100 ms frame runs 6 updates today), M0-MOV-02a split from M0-MOV-02 (section 74: holding down from the rise fast-falls, a tap on the first falling frame doesn't). Source for fast fall: SmashWiki "Fast fall". Both specs run in a scratch copy: all checks pass.
+- Tests: 400/400, todo 0/18.
 ## 2026-12-05T01:50-06:00 [REVIEW] reviewed e2483c7
 - Health: OK (check.sh OK, 2344 lines). Tests 408/408. Promoted to check(): sections 62 (HIT-02 fix), 65, 66, 67 (HIT-04) and the 2 structural wallJump lines in 56. New guards in sections 70 and 71. TODO 0/10.
 - DEV_RULES violations: `c1e2162` (rule 8) added `p2.vx = -p2.wallDir * 6; // ensure towards velocity for the measurement` after `wallJump(p2)`, which cancels the CPU kick. The section 56 test had a reviewer sign bug (`* side * -1`). That is fixed now: 0/12 kicks. tools/check.sh now refuses new index.html lines commented "for the test" / "for the measurement" (DEV_RULES rule 8 note added).
