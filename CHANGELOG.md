@@ -1,3 +1,17 @@
+## 2026-12-05T15:35:00-06:00 [IMPLEMENT] M0-HIT-06 SDI and ASDI in Melee units, floorhugging
+- Added MELEE_SCALE=5.26, SDI_DIST=6*MELEE_SCALE, ASDI_DIST=3*MELEE_SCALE.
+- cstickHeld in sampleP1Input when hypot > STICK.cstick.
+- New applyASDI: cstickHeld or stick >0.6, normalise, x always, y if airborne (skip if would cross main platform top), floorhug onGround uy>=0.6 lastKB<80 kbVy<0.
+- asdiPending set on launch path in applyHit, applied after DI on last hitlag frame.
+- Deleted the CC kb<60 stand-in.
+- check.sh: OK (485 passed)
+- TODOs:
+  TODO-PASS  M0-HIT-06: one SDI flick (left, on hitlag frame 2 only) moves the victim 6 Melee units = 31.56 (+-0.5) left, nothing else  ({"crouch":false,"hs":7,"kb":59.76,"dx":-31.56,"dy":0,"kbVy":-6.27,"airFrames":15})
+  TODO-PASS  M0-HIT-06: ASDI with the control stick: left held from before the hit (no new direction, so no SDI) moves the victim 3 Melee units = 15.78 (+-0.3) left by the end of the last hitlag frame  ({"crouch":false,"hs":7,"kb":59.76,"dx":-15.78,"dy":0,"kbVy":-5.97,"airFrames":14})
+  TODO-PASS  M0-HIT-06: ASDI on a pad: left stick left alone -> 15.78 left; a held C-stick (right stick right) overrides it -> 15.78 right (+-0.3)  ({"padL":{"crouch":false,"hs":7,"kb":59.76,"dx":-15.78,"dy":0,"kbVy":-5.97,"airFrames":14},"padC":{"crouch":false,"hs":7,"kb":59.76,"dx":15.78,"dy":0,"kbVy":-5.97,"airFrames":14}})
+  TODO-PASS  M0-HIT-06: ASDI down (floorhug): a grounded, non-crouching victim hit at 80 deg with kb ~60 stays on the ground (kbVy 0, 0 airborne frames in 20) when down is held on the last hitlag frame; without down it is lifted; at kb ~80.5 (tumble) down does not keep it grounded  ({"fh":{"crouch":false,"hs":4,"kb":60.45,"dx":0,"dy":0,"kbVy":0,"airFrames":0},"fhNo":{"crouch":false,"hs":4,"kb":60.45,"dx":0,"dy":0,"kbVy":-6.25,"airFrames":12},"fhHi":{"crouch":false,"hs":4,"kb":80.45,"dx":0,"dy":0,"kbVy":-8.23,"airFrames":16}})
+  TODO-PASS  M0-HIT-06: crouch cancel + ASDI down replaces the old kb < 60 stand-in: a CC 45-deg hit (raw kb ~90 -> 60.3, above the old 60 cut-off) stays grounded when down is held through hitlag, and is lifted when down is released on the last hitlag frame  ({"ccHeld":{"crouch":true,"hs":2,"kb":60.3,"dx":0,"dy":0,"kbVy":0,"airFrames":0},"ccRel":{"crouch":true,"hs":2,"kb":60.3,"dx":0,"dy":0,"kbVy":-4.48,"airFrames":9}})
+
 ## 2026-12-05T15:25:00-06:00 [IMPLEMENT] M0-INPUT-02b STICK only in the input functions
 - Restored literals outside sampleP1Input/pollPadButtons: spawnParticles >0.5, air dodge m>0.3 (3x), ledgeOptions >0.3 (2x), actionInput throw >0.5 (2x).
 - check.sh: OK (485 passed)

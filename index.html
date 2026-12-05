@@ -163,6 +163,7 @@ function getCamera() {
 }
 
 // Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
+const MELEE_SCALE = 5.26;   // world units per Melee unit
 const STAGES = { battlefield: { name: 'Battlefield' }, fd: { name: 'Final Dest.' } };
 const STAGE_KEYS = Object.keys(STAGES);
 let currentStage = 'battlefield';
@@ -836,7 +837,7 @@ function hitTest(a, b, type) {
 // Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
 // p = victim % after the hit, d = damage, w = weight (100). Launch speed = KB * KB_SPEED,
 // decaying by KB_DECAY per frame (separate from the character's own velocity, like Melee).
-const KB_SPEED = 0.105, KB_DECAY = 0.28, WEIGHT = 100, SDI_DIST = 6;
+const KB_SPEED = 0.105, KB_DECAY = 0.28, WEIGHT = 100, SDI_DIST = 6 * MELEE_SCALE, ASDI_DIST = 3 * MELEE_SCALE;
 function meleeKB(pct, dmg, bkb, kbg, weight = WEIGHT) {
   return (((pct / 10 + pct * dmg / 20) * (200 / (weight + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
 }
@@ -865,8 +866,31 @@ function applyDI(victim) {
   victim.kbVy = -Math.sin(a) * sp;
   victim.launch = a;
 }
+function applyASDI(p) {
+  const inp = p.input || {};
+  let sx = 0, sy = 0;
+  if (inp.cstickHeld) {
+    sx = inp.cstickHeld.x; sy = inp.cstickHeld.y;
+  } else {
+    sx = inp.stickX || 0; sy = inp.stickY || 0;
+    if (Math.hypot(sx, sy) <= 0.6) return;
+  }
+  const mag = Math.hypot(sx, sy);
+  if (mag === 0) return;
+  const ux = sx / mag, uy = sy / mag;
+  p.x += ux * ASDI_DIST;
+  if (!p.onGround) {
+    const dy = uy * ASDI_DIST;
+    let skipY = false;
+    const main = platforms[0];
+    if (main && p.y < main.y && p.y + dy >= main.y) skipY = true;
+    if (!skipY) p.y += dy;
+  }
+  if (p.onGround && uy >= 0.6 && p.lastKB < 80 && p.kbVy < 0) p.kbVy = 0;
+}
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.diPending = false;
+  victim.asdiPending = false;
   if (victim.shielding || victim.shieldStun > 0) {
     victim.shieldHP -= dmg * SHIELD_DMG_MULT;   // Melee: blocked hits damage the shield, not your %
     if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
@@ -920,8 +944,8 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   // diPending set later; no immediate applyDI
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
   victim.tumble = kb > 80;                  // Melee tumble threshold
-  if (cc && kb < 60) { victim.kbVy = 0; victim.tumble = false; }
   victim.diPending = !(victim.onGround && victim.kbVy >= 0);
+  victim.asdiPending = true;
   victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
   attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
   victim.attackFrame = 0; victim.attackType = null; victim.heavy = false; victim.chargeMult = 1;   // a hit cancels the victim's move completely
@@ -993,7 +1017,7 @@ function sampleP1Input(p, slot = 0) {
   let stickX = analog ? joyDx : kx;
   let stickY = analog ? joyDy : ky;
   // Gamepad (standard mapping, first connected). ORs with keyboard/touch.
-  let gpAttack = false, gpSpecial = false, gpJump = false, gpGrab = false, gpShield = false, cstick = null;
+  let gpAttack = false, gpSpecial = false, gpJump = false, gpGrab = false, gpShield = false, cstick = null, cstickHeld = null;
   if (typeof navigator !== 'undefined' && navigator.getGamepads) {
     const pads = navigator.getGamepads();
     const padList = pads ? Array.from(pads).filter(Boolean) : [];
@@ -1020,6 +1044,7 @@ function sampleP1Input(p, slot = 0) {
       const rsx = gp.axes[2] || 0, rsy = gp.axes[3] || 0;
       let dir = -1;
       if (Math.hypot(rsx, rsy) > STICK.cstick) {
+        cstickHeld = { x: rsx, y: rsy };
         // 8-way index (0..7). atan2(y,x): 0=right, increasing CCW; map to 0-7.
         const ang = Math.atan2(-rsy, rsx); // invert y so up is positive
         dir = Math.round(ang / (Math.PI / 4)) & 7;
@@ -1047,7 +1072,7 @@ function sampleP1Input(p, slot = 0) {
     specialPressed: (specialHeld && !S.prevKeySpecial) || T.specialQueued,
     shield: any(KM.shield) || T.shield || gpShield,
     grabPressed: grabHeld && !S.prevGrab,
-    cstick,
+    cstick, cstickHeld,
   };
   const shield = p.input.shield;
   const side = Math.abs(stickX) > STICK.smash ? Math.sign(stickX) : 0;
@@ -1121,7 +1146,7 @@ function controlPlayer(p, inp) {
     return;
   }
   if (p.djCancel) { p.djCancel.t--; if (p.djCancel.t <= 0) p.djCancel = null; }
-  // SDI: while frozen in hitstop after being hit, each stick flick nudges you 6 units.
+  // SDI: while frozen in hitstop after being hit, each stick flick nudges you 6 Melee units.
   if (p.hitstop > 0 && p.hitstun > 0 && inp.sdi && !p.action) {
     p.x += inp.sdi.x * SDI_DIST;
     if (!(p.onGround && inp.sdi.y > 0)) p.y += inp.sdi.y * SDI_DIST;
@@ -1732,7 +1757,7 @@ function update() {
   if (isTwoP()) { sampleP1Input(players[1], 1); controlPlayer(players[1], players[1].input); }
 
   players.forEach(p => {
-    if (p.hitstop > 0) { if (p.hitstop === 1 && p.diPending) { applyDI(p); p.diPending = false; } p.hitstop--; return; }
+    if (p.hitstop > 0) { if (p.hitstop === 1) { if (p.diPending) { applyDI(p); p.diPending = false; } if (p.asdiPending) { applyASDI(p); p.asdiPending = false; } } p.hitstop--; return; }
     updateArms(p);
     if (p.hitstun > 0) p.hitstun--;
     if (p.shieldStun > 0) p.shieldStun--;
