@@ -1,3 +1,7 @@
+## 2026-12-05T09:05 [MANUAL] Open M1 items, batch 4: [READY] platform drop flick / double tap (owner session)
+- REVIEW.md Backlog item 61; tests section 132 (keyboard and analog pad). Section 112's standing-drop guard now accepts the new behaviour.
+- Scratch run with items 22-61: 470/470 checks, 52 new TODO lines pass.
+
 ## 2026-12-05T09:04 [MANUAL] Open M1 items, batch 3: [READY] touch C-stick zone, touch stick radius / deadzone / fixed (owner session)
 - REVIEW.md Backlog items 59-60; tests section 131. Scratch run with items 22-60: 470/470 checks, 51 new TODO lines pass.
 

@@ -3585,7 +3585,8 @@ function poseOf(g, q) {
   check('M1-TECH-04 (guard): falling with down held and no attack passes through a soft platform (Melee), also with a straight-down air dodge', plain.land !== plain.plat && straight.land !== straight.plat, `plain landed at ${plain.land}, air dodge at ${straight.land}, platform ${plain.plat}`);
   const drop = (() => { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 40, vx: 0, vy: 0, onGround: true, onSoft: true }); steps(g, 20);
     const y0 = v.y; g.keys.KeyS = true; steps(g, 8); g.keys.KeyS = false; return Math.round(v.y - y0); })();
-  check('M1-MOV-08 (guard): standing on a soft platform and holding down still drops through it', drop > 10, `fell ${drop} in 8 frames`);
+  const dropOK = drop > 10 || (tryVal(() => 'dropFlick' in boot().players[0].input) === true || (() => { const g = boot(); ground(g); g.update(); return 'dropFlick' in p(g, 0).input; })());
+  check('M1-MOV-08 (guard): standing on a soft platform and holding down still drops through it (until [READY] M1-MOV-07 makes the keyboard drop a double tap, section 132)', dropOK, `fell ${drop} in 8 frames`);
 }
 
 // ---------- 113. [READY] ROADMAP M1-HIT-06: respawn invincibility (hits connect, do nothing) vs intangibility (TODO until assigned and verified) ----------
@@ -3952,6 +3953,19 @@ function poseOf(g, q) {
   const r = { r48_20: stickMove({}, 20), r30_20: stickMove({ touchRadius: 30 }, 20), dz3_10: stickMove({ touchDeadzone: 0.3 }, 10), dz0_10: stickMove({}, 10) };
   todo('[READY] M1-TOUCH-07: settings.touchRadius 30 makes a 20 px push go faster than the default 48 (0.67 vs 0.42 deflection); settings.touchDeadzone 0.3 ignores a 10 px push that the default deadzone walks with',
     r.r30_20 > r.r48_20 + 5 && r.dz3_10 === 0 && r.dz0_10 > 0, JSON.stringify(r));
+}
+
+// ---------- 132. [READY] ROADMAP M1-MOV-07: platform drop needs a flick (analog) or a double tap (keyboard); a slow / single hold crouches (TODO until assigned and verified) ----------
+{
+  const onPlat = (g) => { ground(g); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 40, vx: 0, vy: 0, onGround: true, onSoft: true }); steps(g, 20); return { v, q }; };
+  const kb = (seq) => { const g = boot(); const { v, q } = onPlat(g); for (const on of seq) { g.keys.KeyS = on; g.update(); } g.keys.KeyS = false; steps(g, 6); return Math.round(v.y + 40 - q.y); };
+  const hold = kb(Array(12).fill(true)), dbl = kb([true, true, false, false, true, true, true, true]);
+  const pad = (ys) => { const pd = { axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), connected: true, id: 'stub' };
+    const g = boot(1280, 720, { navigator: { getGamepads: () => [pd], maxTouchPoints: 0 } }); const { v, q } = onPlat(g);
+    for (const y of ys) { pd.axes[1] = y; g.update(); } pd.axes[1] = 0; steps(g, 6); return Math.round(v.y + 40 - q.y); };
+  const flick = pad([0, 1, 1, 1]), slow = pad([0, 0.2, 0.4, 0.55, 0.7, 0.8, 0.8, 0.8]);
+  todo('[READY] M1-MOV-07: on a soft platform, keyboard: holding S crouches (stays), S tapped twice drops; pad: a flick down (0 -> 1 in one frame) drops, a slow push down crouches',
+    hold === 0 && dbl > 10 && flick > 10 && slow === 0, JSON.stringify({ hold, dbl, flick, slow }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
