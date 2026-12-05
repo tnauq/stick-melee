@@ -1,3 +1,6 @@
+## 2026-12-05T09:15 [MANUAL] Open M1 items, batch 8: [READY] sim-driven 3-2-1-GO! (owner session)
+- REVIEW.md Backlog item 66; tests section 138. Scratch run with items 22-66: 470/470 checks, 58 new TODO lines pass.
+
 ## 2026-12-05T09:15 [MANUAL] M1-TEST-01 scenario helper (owner session)
 - tests/sim.js: `scenario({ stage, fighters, settings, cpu, ground, p, frames, input, trace })` returning `{ g, trace, p }`; 12 existing tests rewritten with it, test output byte-identical before and after (HEAD and the scratch build with items 22-65). ROADMAP M1-TEST-01 DONE.
 

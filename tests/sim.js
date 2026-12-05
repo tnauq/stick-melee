@@ -4040,5 +4040,15 @@ function poseOf(g, q) {
   todo('[READY] M1-CPU-01 (with M1-EDGE-16): 18 CPU-vs-CPU matches (cpuThink drives P1 too; 2 stages x 3 pairings x 3 levels, up to 4000 frames): no CPU frozen for 600 frames', ran === 18 && stuck.length === 0, ran ? (stuck.join(', ') || `0/${ran} stuck`) : 'cpuThink missing');
 }
 
+// ---------- 138. [READY] ROADMAP M1-HUD-02: 3-2-1-GO! driven by the sim (TODO until assigned and verified) ----------
+{
+  const texts = []; const g = boot(1280, 720, { texts }); g.startMatch({ countdown: 180, settings: { p1: 'stick', p2: 'stick', level: 1 } }); g.setCpu(false);
+  const seen = []; let goFrames = 0, firstGo = -1;
+  for (let i = 1; i <= 260; i++) { g.update(); texts.length = 0; g.render(); g.render(); const t = texts.map(x => x[0]); const n = t.find(x => /^[123]$/.test(x)); if (n && seen[seen.length - 1] !== n) seen.push(n);
+    if (t.includes('GO!')) { goFrames++; if (firstGo < 0) firstGo = i; } }
+  todo('[READY] M1-HUD-02: the countdown shows 3, 2, 1, then GO! from the update that ends it, for 38-40 updates however often the game renders (rendered twice per update here)',
+    seen.join('') === '321' && firstGo === 180 && goFrames >= 38 && goFrames <= 40, `numbers ${seen.join(',')}, GO! from update ${firstGo} for ${goFrames}`);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

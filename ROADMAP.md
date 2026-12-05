@@ -1228,7 +1228,7 @@ spec: Melee's percent shakes on hit (exists), changes colour gradually from whit
 done when: a render test of the count-up.
 
 ### M1-HUD-02 Countdown and GO
-status: TODO (the 3-2-1 numbers render (section 129 harness can see them); "GO!" is drawn from the rAF loop, so its render test and the scale-in need a browser or a sim-side GO timer)
+status: ASSIGNED af56027 ([READY] item 66; tests section 138)
 area: hud   deps: -   size: S
 spec: Large "3, 2, 1, GO!" text with a scale-in animation, an SFX per number (exists), and the announcer later (M3-AUD-03).
 done when: render test of each number's frame.

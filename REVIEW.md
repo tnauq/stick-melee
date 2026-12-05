@@ -343,7 +343,11 @@ ROADMAP "Owner decisions (2026-12-05)" 16-23: Melee-accurate by default (the low
    - Change: `BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown']`; `function activeKeymap(set)` ('1p', '2p0', '2p1') returns the default map with any `settings.bindings[set][action]` key list replacing that action; `sampleP1Input` uses `const KM = activeKeymap(two ? '2p' + slot : '1p');`. `function bindingConflicts(set)` lists keys bound to two actions ("KeyJ: attack / grab"). `sanitizeSettings` keeps `bindings` per set and action only for arrays of 1-4 key codes matching `/^[A-Za-z0-9]{2,20}$/`, dropping anything else (no default key, so absent = today's keys).
    - Out of scope (part 2): the Controls screen with "press a key" capture, the conflict warning UI, reset to defaults, pad bindings.
    - Done when: section 136's TODO line passes.
-66. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+66. [READY] 3-2-1-GO! driven by the sim, numbers scale in (ROADMAP M1-HUD-02). Added by the owner session 2026-12-05.
+   - Why: "GO!" is triggered from the rAF loop and faded by `render` (`goFlash--` inside it), so its length depends on the render rate and the headless sim never shows it.
+   - Change: at the top of `update()` (after the menu / paused return) `if (goFlash > 0) goFlash--;`; in the countdown line, after `SFX.count(...)`: `if (countdown === 0) goFlash = 40;`. Remove `goFlash--` from `render` and the `goFlash = 40` from the rAF loop (keep `goShown`). Scale-in: each countdown number's font is `96 x k` px with `k = 1 + 0.6 x max(0, (countdown % 60 || 60) - 50) / 10`; "GO!" uses `96 x (1 + 0.6 x max(0, goFlash - 30) / 10)`. The announcer is M3-AUD-03.
+   - Done when: section 138's TODO line passes.
+67. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.
