@@ -4050,5 +4050,16 @@ function poseOf(g, q) {
     seen.join('') === '321' && firstGo === 180 && goFrames >= 38 && goFrames <= 40, `numbers ${seen.join(',')}, GO! from update ${firstGo} for ${goFrames}`);
 }
 
+// ---------- 139. [READY] ROADMAP M1-ART-03 (powershield part): powershield flash and ring (TODO until assigned and verified) ----------
+{
+  const ring = (lead) => { const strokes = []; const g = boot(1280, 720, { strokes }); ground(g); const v = p(g, 0), a = p(g, 1); a.x = v.x + 45; a.facing = -1; v.facing = 1;
+    let hitAt = -1; const START = 20; let rings = 0;
+    for (let i = 1; i < 45; i++) { if (i === START) g.startAttack(a, 'ftilt'); if (i === START + 4 - lead + 1) g.keys.KeyL = true; const ss = v.shieldStun; g.update(); if (ss === 0 && v.shieldStun > 0) hitAt = i;
+      if (hitAt > 0 && i === hitAt + 2) { strokes.length = 0; g.render(); rings = strokes.filter(c => c === '#e8fbff').length; } }
+    g.keys.KeyL = false; return { hitAt, rings }; };
+  const ps = ring(2), normal = ring(8);
+  todo('[READY] M1-ART-03: a powershield draws a white ring (#e8fbff) around the shield right after the hit; a normal block does not', ps.hitAt > 0 && ps.rings >= 1 && normal.hitAt > 0 && normal.rings === 0, JSON.stringify({ ps, normal }));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

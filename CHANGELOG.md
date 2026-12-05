@@ -1,3 +1,6 @@
+## 2026-12-05T09:16 [MANUAL] Open M1 items, batch 9: [READY] powershield visual (owner session)
+- REVIEW.md Backlog item 67 (after item 27); tests section 139. Scratch run with items 22-67: 470/470 checks, 59 new TODO lines pass.
+
 ## 2026-12-05T09:15 [MANUAL] Open M1 items, batch 8: [READY] sim-driven 3-2-1-GO! (owner session)
 - REVIEW.md Backlog item 66; tests section 138. Scratch run with items 22-66: 470/470 checks, 58 new TODO lines pass.
 

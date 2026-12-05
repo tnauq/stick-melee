@@ -1202,7 +1202,7 @@ spec: Sleep (floating Z's, eyes closed if the head has eyes: a closed-line), fre
 done when: render tests per status.
 
 ### M1-ART-03 Shield visual: tilt, light shield, powershield
-status: TODO
+status: ASSIGNED af56027 (powershield visual: [READY] item 67, tests section 139; tilt / light shield wait for M1-DEF-01 / 02)
 area: art   deps: M1-DEF-01..03   size: S
 spec: The bubble moves with the tilt, is larger and more transparent for a light shield, flashes white with a ring on a powershield.
 done when: render tests.

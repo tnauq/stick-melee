@@ -347,7 +347,10 @@ ROADMAP "Owner decisions (2026-12-05)" 16-23: Melee-accurate by default (the low
    - Why: "GO!" is triggered from the rAF loop and faded by `render` (`goFlash--` inside it), so its length depends on the render rate and the headless sim never shows it.
    - Change: at the top of `update()` (after the menu / paused return) `if (goFlash > 0) goFlash--;`; in the countdown line, after `SFX.count(...)`: `if (countdown === 0) goFlash = 40;`. Remove `goFlash--` from `render` and the `goFlash = 40` from the rAF loop (keep `goShown`). Scale-in: each countdown number's font is `96 x k` px with `k = 1 + 0.6 x max(0, (countdown % 60 || 60) - 50) / 10`; "GO!" uses `96 x (1 + 0.6 x max(0, goFlash - 30) / 10)`. The announcer is M3-AUD-03.
    - Done when: section 138's TODO line passes.
-67. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+67. [READY] Powershield flash and ring (ROADMAP M1-ART-03, powershield part). Added by the owner session 2026-12-05. Do after item 27.
+   - Change: `update()` decrements `powershieldT` (set to 12 by item 27) next to item 64's `diShowT`. In `drawStick`'s shield bubble block, after the bubble's fill / stroke: if `p.powershieldT > 0`, fill the bubble again with `rgba(255,255,255, 0.5 x f)` (f = powershieldT / 12) and stroke an expanding ring `#e8fbff` (radius = bubble size + (12 - powershieldT) x 3, alpha f, width 2). The tilt / light-shield parts wait for the analog shield (M1-DEF-01 / 02, blocked on Melee data).
+   - Done when: section 139's TODO line passes.
+68. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.
