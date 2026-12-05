@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*. `ROADMAP.md` (reviewer-owned, owner-approved 2026-12-04) is the long-term to-do list toward 1.0 and beyond; its "Owner decisions" section is binding on both agents.
 
-Last updated: 2026-12-05, build `06b0f48` (2382 lines; settings sanitising, sim-side KO slow motion, 4-step cap, DI on the last hitlag frame, Sakurai angle 361, Melee fast-fall rule, CPU wall-jump kick), tests 428/428 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-05, build `8dcf8db` (2392 lines; settings sanitising, sim-side KO slow motion, 4-step cap, DI on the last hitlag frame, Sakurai angle 361, Melee fast-fall rule, CPU wall-jump kick, fast-fall and helpless poses), tests 439/439 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -93,6 +93,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - Wall-tech jump (`b164e49`): jump during `walltech` ends it and kicks off the wall (rise 147, 121 away, double jump kept).
 - Hitlag (`c3c204f`): `hitlagFrames(d, electric, cc)` for both players and shielded hits, cap 20, electric / crouch cancel on the victim only (nested floors: fix assigned, REVIEW item 2 at 7db01c3). Shieldstun (`b64d95c`): `floor((d + 4.45) / 2.235)` after the shield hitlag.
 - A hit clears the victim's `attackType` / `heavy` / `chargeMult` (`ca00040`).
+- Fall poses (`8dcf8db`, M0-ART-01): `ARM_POSES` / `AIR_LEGS` `helpless` (arms up, legs dangling) and `fastfall` (knees tucked), checked before the generic airborne pose; section 76 finds no two states with the same pose.
 - Presentation: articulated arms + knees, per-state poses, white trails (A) vs pink energy (B), charge orb + twinkle, Smash HUD, KO blast + flash + slow motion, synthesized SFX, blood that splats onto platforms (cleared on reset, toggleable), title / pause / game-over menus.
 
 ## Tuning targets (tests enforce these; don't change them without updating the test in the same review)

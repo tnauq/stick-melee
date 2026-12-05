@@ -2739,7 +2739,7 @@ function poseOf(g, q) {
   }
   const unexpected = same.filter(([x, y]) => !okPair(x, y));
   check('M0-TEST-02: every state can be sampled for the pose test', bad.length === 0, `${names.length - bad.length} states` + (bad.length ? `, not reached: ${bad.join(', ')}` : ''));
-  todo('M0-ART-01: no two states share a pose (all 11 joints within 3 units) unless listed in POSE_SAME_OK',
+  check('M0-ART-01: no two states share a pose (all 11 joints within 3 units) unless listed in POSE_SAME_OK',
     unexpected.length === 0, `${unexpected.length} pairs: ${unexpected.map(x => x.join('=')).join(', ')}; allowed: ${same.filter(([x, y]) => okPair(x, y)).map(x => x.join('=')).join(', ') || 'none'}`);
 }
 
@@ -2794,7 +2794,7 @@ function poseOf(g, q) {
     ccHeld.crouch && ccHeld.kb >= 60 && ccHeld.kb < 80 && ccHeld.airFrames === 0 && ccRel.crouch && ccRel.airFrames > 0, JSON.stringify({ ccHeld, ccRel }));
 }
 
-// ---------- 78. [READY] ROADMAP M0-ATK-03: hit groups for multi-hit moves (TODO until assigned and verified) ----------
+// ---------- 78. ROADMAP M0-ATK-03: hit groups for multi-hit moves (assigned at 7394cf4, TODO until verified) ----------
 // Melee moves can hit the same victim more than once (drills, multi-hit jabs). `attacks[t].rehit` lists the attack frames at which
 // a new hit group starts; a victim can be hit once per group. Every current move has no rehit and still hits exactly once.
 {
@@ -2806,13 +2806,13 @@ function poseOf(g, q) {
   };
   const drill = g => { g.attacks.drill = { startup: 2, active: 9, recovery: 4, dmg: 2, bkb: 0, kbg: 0, angle: 0, rehit: [6, 9], hitboxes: [{ joint: 'body', dx: 20, dy: 0, r: 30 }] }; };
   const d = pinnedHits('drill', drill);
-  todo('[READY] M0-ATK-03: a dummy move with rehit [6, 9] (3 hit groups over active frames 3-11) hits a pinned victim 3 times for 2% each (6%)', d.hits === 3 && d.hp === 6, JSON.stringify(d));
+  todo('M0-ATK-03: a dummy move with rehit [6, 9] (3 hit groups over active frames 3-11) hits a pinned victim 3 times for 2% each (6%)', d.hits === 3 && d.hp === 6, JSON.stringify(d));
   const once = {}; for (const t of ['jab', 'ftilt', 'utilt', 'dtilt', 'fsmash', 'usmash', 'dsmash', 'dashatk', 'nspecial', 'sspecial', 'dspecial']) once[t] = pinnedHits(t);
   check('M0-ATK-03 (guard): every current ground move hits a pinned victim exactly once for its listed damage',
     Object.entries(once).every(([t, r]) => r.hits === 1 && r.hp === g0.attacks[t].dmg), JSON.stringify(once));
 }
 
-// ---------- 79. [READY] ROADMAP M0-GRAB-03: throws as data with fighter overrides and a per-throw release frame (TODO until assigned and verified) ----------
+// ---------- 79. ROADMAP M0-GRAB-03: throws as data with fighter overrides and a per-throw release frame (assigned at 7394cf4, TODO until verified) ----------
 // `throwData(p, kind)` merges THROWS[kind] (each with `release`, default 8) with FIGHTERS[key].throws[kind]; stepAction's throw
 // releases on that frame with those values. Measured: the frame the victim leaves 'grabbed' and the damage it takes.
 {
@@ -2829,10 +2829,10 @@ function poseOf(g, q) {
   check('M0-GRAB-03 (guard): every throw releases on frame 8 with its THROWS damage (8/10/6/6)',
     base.fthrow.release === 8 && base.fthrow.dmg === 8 && base.bthrow.dmg === 10 && base.uthrow.dmg === 6 && base.dthrow.dmg === 6 && Object.values(base).every(r => r.release === 8), JSON.stringify(base));
   const ov = throwRun('fthrow', { fthrow: { dmg: 20, release: 12 } });
-  todo('[READY] M0-GRAB-03: a fighter override FIGHTERS[key].throws.fthrow = { dmg: 20, release: 12 } releases on frame 12 for 20%; the other throws keep their base values',
+  todo('M0-GRAB-03: a fighter override FIGHTERS[key].throws.fthrow = { dmg: 20, release: 12 } releases on frame 12 for 20%; the other throws keep their base values',
     ov.release === 12 && ov.dmg === 20 && throwRun('bthrow', { fthrow: { dmg: 20, release: 12 } }).dmg === 10, JSON.stringify(ov));
   const T = g0.opt('THROWS'), tdf = tryVal(() => boot().opt('throwData'));
-  todo('[READY] M0-GRAB-03: every THROWS entry has release 8 and throwData is a function',
+  todo('M0-GRAB-03: every THROWS entry has release 8 and throwData is a function',
     !!T && Object.values(T).every(x => x.release === 8) && typeof tdf === 'function', `${JSON.stringify(T)}, throwData ${typeof tdf}`);
 }
 
@@ -2857,7 +2857,7 @@ function poseOf(g, q) {
   todo('[READY] M0-GRAB-02: the dash grab reaches a victim held 62 units ahead (standing grab reach 54) and catches on frame 11 or 12', dgHit.type === 'dashgrab' && (dgHit.grabbedAt === 11 || dgHit.grabbedAt === 12), JSON.stringify(dgHit));
 }
 
-// ---------- 81. [READY] ROADMAP M0-ATK-01: per-fighter landing lag (TODO until assigned and verified) ----------
+// ---------- 81. ROADMAP M0-ATK-01: per-fighter landing lag (assigned at 7394cf4, TODO until verified) ----------
 // Melee landing lag is per aerial AND per fighter. Ours is one table for everyone (AIR_LANDING_LAG). A move override
 // FIGHTERS[key].moves[type].landingLag must win (L-cancel halves it, heavy still adds 6).
 {
@@ -2873,7 +2873,7 @@ function poseOf(g, q) {
   const base = [landLag('nair', false), landLag('nair', true)], ov = { nair: { landingLag: 30 } };
   const o = [landLag('nair', false, ov), landLag('nair', true, ov), landLag('nair', false, ov, true), landLag('fair', false, ov)];
   check('M0-ATK-01 (guard): Stick nair landing lag 14, L-cancelled 7', base[0] === 14 && base[1] === 7, JSON.stringify(base));
-  todo('[READY] M0-ATK-01: a move override moves.nair.landingLag = 30 gives nair 30 / L-cancelled 15 / heavy 36, and leaves fair at its table value (22)',
+  todo('M0-ATK-01: a move override moves.nair.landingLag = 30 gives nair 30 / L-cancelled 15 / heavy 36, and leaves fair at its table value (22)',
     o[0] === 30 && o[1] === 15 && o[2] === 36 && o[3] === 22, JSON.stringify(o));
 }
 

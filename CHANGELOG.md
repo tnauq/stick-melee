@@ -1,3 +1,11 @@
+## 2026-12-05T04:46-06:00 [REVIEW] reviewed 7394cf4
+- Health: OK (`REVIEWER=1 bash tools/check.sh`, index.html 2392 lines, all fuzzes clean, KO table unchanged).
+- Tests: 439/439 (M0-ART-01 promoted to check()); TODO 0/31.
+- DEV_RULES violations: none of index.html. Process: the last pass (`8dcf8db`) committed only item 3 of 3, out of order, with no CHANGELOG note on items 1-2. New DEV_RULES rule 4a: every uncommitted assigned item must be named with its TODO output.
+- Verified: M0-ART-01 (`8dcf8db`; also measured with a real fast fall and a real up-B helpless: 27 / 38 units from the falling pose). Not attempted: M0-HIT-05b (item 1), M0-HIT-06 (item 2).
+- ROADMAP: M0-ART-01 DONE 8dcf8db; M0-ATK-03, M0-GRAB-03, M0-ATK-01 ASSIGNED 7394cf4 (were [READY]). GDD: build line, fall poses in Systems.
+- Assigned (5): 1 M0-HIT-05b DI fix, 2 M0-HIT-06 SDI/ASDI, 3 M0-ATK-03 hit groups, 4 M0-GRAB-03 throws as data, 5 M0-ATK-01 per-fighter landing lag. 9 [READY] backlog items remain (GRAB-02, MOV-01, INPUT-02, MOV-02b, DEF-03, DEF-04, LEDGE-01, ATK-04, DEF-02b).
+
 ## 2026-12-05T04:42-06:00 [MANUAL] Roadmap M0 round 11: [READY] sweet / sour hitboxes + shield pushback (owner session)
 - Reviewer-side only; index.html untouched.
 - ROADMAP ASSIGNED as [READY] Backlog item 11: M0-ATK-04 (section 88: a dummy move with a 20% sweet circle at index 0 hits for its 5% base everywhere; target `hitCircle` + per-circle dmg/bkb/kbg/angle merged in `atkData(p, hb)`, lowest circle wins). Scratch run: all checks pass, frame-data golden unchanged.

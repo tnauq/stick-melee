@@ -203,7 +203,7 @@ spec: Add the `dashgrab` action (longer reach, more end lag). Make the grab hitb
 done when: frame data and reach tests for grab and dash grab. A missed dash grab is punishable for 25+ frames.
 
 ### M0-GRAB-03 Throws as real hitboxes
-status: ASSIGNED 9a5dc91 ([READY] in REVIEW.md Backlog, tests section 79; the 12 throws are already in the frame-data golden file, section 75)
+status: ASSIGNED 7394cf4 (REVIEW item 4, tests section 79; the 12 throws are already in the frame-data golden file, section 75)
 area: grab   deps: -   size: S
 why: Throws apply knockback directly. In Melee a throw's knockback uses the thrower's weight-independent values with the victim's weight [verify], and some throws have hitboxes that hit other players (relevant at 4 players).
 spec: Give each throw bkb/kbg/angle/dmg in the attacks table (`fthrow`, `bthrow`, `uthrow`, `dthrow`) so the frame-data dump includes them and fighters can override them. A throw's release frame is per throw.
@@ -245,7 +245,7 @@ spec: Covered as mechanics by M1-MOV-01..05. This audit records current behaviou
 done when: the audit report (in the GDD deviations table) has a row for each of the states listed.
 
 ### M0-ATK-01 Landing lag per aerial, L-cancel
-status: ASSIGNED 9c58297 ([READY] in REVIEW.md Backlog, tests section 81; landing lag per aerial is already in the golden file, section 75)
+status: ASSIGNED 7394cf4 (REVIEW item 5, tests section 81; landing lag per aerial is already in the golden file, section 75)
 area: atk   deps: -   size: S
 why: The L-cancel window of 7 frames matches Melee. Melee landing lag is per aerial and per fighter (e.g. Fox nair 15/7 [verify]). It halves when L-cancelled. Check whether ours is per aerial.
 spec: `landingLag` field per aerial and per fighter. L-cancel halves it (floor). Add the autocancel windows (M1-ATK-04).
@@ -259,7 +259,7 @@ spec: Charge max 60 frames (the GDD may keep 40 as a deliberate deviation; low t
 done when: a deviations row or a changed test.
 
 ### M0-ATK-03 Hit-once-per-move rule and multi-hit moves
-status: ASSIGNED 9a5dc91 ([READY] in REVIEW.md Backlog, tests section 78)
+status: ASSIGNED 7394cf4 (REVIEW item 3, tests section 78; spec and tests by the owner session 9c58297)
 area: atk   deps: -   size: S
 why: `hitThisMove` marks one hit per move. Melee moves can have multiple hitboxes with different IDs, so multi-hit moves (drills, jab combos) can hit several times. Hitboxes of the same move group share one hit per victim.
 spec: Replace `hitThisMove` with a per-victim hit record keyed by hitbox group, reset per "hit group" frame list (`attacks[t].rehit: [frames]`). Needed for multi-hit moves of the new fighters.
@@ -343,7 +343,7 @@ spec: Cap at 4 sim steps per rAF. If the cap is hit, the game slows down instead
 done when: a browser-check run with a throttled CPU (4×) shows no more than 4 updates per rAF and no stutter loop.
 
 ### M0-ART-01 Distinct poses for fast-fall and helpless (found by M0-TEST-02)
-status: ASSIGNED 9a5dc91 (REVIEW item 3, tests section 76)
+status: DONE 8dcf8db (ARM_POSES / AIR_LEGS helpless + fastfall; tests section 76 check; review 7394cf4 also measured a real fast fall (down tap at the peak) and a real up-B into helpless: 27 / 38 units from the falling pose)
 area: art   deps: M0-TEST-02   size: S
 why: The pose test (section 76) finds falling, fast-falling and helpless (special fall) drawn with identical joints (all 11 within 3 units). Melee has a distinct special-fall animation, and a fast-fall should read at a glance (pillar 3).
 spec: New `ARM_POSES.helpless` (arms straight up, limp) and `ARM_POSES.fastfall`, new `AIR_LEGS.helpless` (legs dangling) and `AIR_LEGS.fastfall` (knees tucked), used by `armTarget` / `legTarget` before the generic airborne jump/fall pose.
