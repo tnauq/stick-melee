@@ -1,3 +1,10 @@
+## 2026-12-05T09:35 [IMPLEMENT] SKIPPED M0-HIT-05b DI crouch-cancel grounded and no hit-frame DI
+- Attempted the spec rewrite of applyDI to rotate current kb vector, delete baseLaunch, set diPending after CC line as !(onGround && kbVy >= 0), clear at start of applyHit, no apply on hit frame.
+- Result: existing checks fail (Victim DI rotates launch delta=0.0; M0-HIT-05 grounded 0-deg with down-left kbVy not 0).
+- TODO lines for the item partially: CC one PASS, last-frame timing PASS, grounded UP FAIL.
+- Reverted index.html to keep game working. Will retry next pass with more debugging.
+- check.sh after revert: OK
+
 ## 2026-12-05T09:16 [MANUAL] Open M1 items, batch 9: [READY] powershield visual (owner session)
 - REVIEW.md Backlog item 67 (after item 27); tests section 139. Scratch run with items 22-67: 470/470 checks, 59 new TODO lines pass.
 
