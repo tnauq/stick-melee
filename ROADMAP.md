@@ -434,11 +434,11 @@ The goal: a Melee player picks up Stick and finds every competitive technique wh
 ## M1 movement
 
 ### M1-MOV-01 Initial dash and dash-dance
-status: TODO
+status: ASSIGNED d0c27b6 ([READY] item 37; tests section 117)
 area: move   deps: M0-MOV-03, M0-INPUT-02   size: M
 why: Melee neutral is built on dash-dancing: during the initial dash (Fox 11 frames, Marth 15 [verify]) a flick the other way starts a new initial dash in the opposite direction with no turnaround.
-spec: New ground states `dash` (initial dash, per-fighter `initialDash` frames, fixed speed curve: an impulse on frame 1 up to the fighter's `dash` speed) and `run` (after the initial dash if the stick is still held past `STICK.dash`). A flick opposite during `dash` = new `dash` the other way, so it can be repeated indefinitely. Stick 12 frames, Zip 10, Brick 14.
-done when: tests: alternating flicks every 8 frames for 120 frames keep the player within ±40 units of the start, always in `dash` state. A flick on frame 13 for Stick does a run turnaround instead.
+spec: New ground states `dash` (initial dash, per-fighter `initialDash` frames, fixed speed curve: an impulse on frame 1 up to the fighter's `dash` speed) and `run` (after the initial dash if the stick is still held past `STICK.dash`). A flick opposite during `dash` = new `dash` the other way, so it can be repeated indefinitely. Stick 10 frames, Zip 11, Brick 13 (Melee Mario / Fox / Bowser, SmashWiki "Dash"; corrected 2026-12-05).
+done when: tests: alternating flicks every 8 frames for 120 frames keep the player within ±40 units of the start, always in `dash` state. A reversal after frame 10 for Stick does a run turnaround instead.
 phone: stick past `STICK.dash` (touch radius mapped). Quick left-right swipes dash-dance.
 
 ### M1-MOV-02 Run, run brake, run turnaround

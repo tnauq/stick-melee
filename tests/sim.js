@@ -3663,5 +3663,35 @@ function poseOf(g, q) {
   todo('[READY] M1-TECH-05: p.ledgeGrabs counts every ledge grab in a match (5 scripted grabs = 5) and a new match starts at 0', grabs === 5 && after === 5 && a.ledgeGrabs === 0 && p(g, 1).ledgeGrabs === 0, `grabs ${grabs}, counter ${after}, after a new match ${a.ledgeGrabs}`);
 }
 
+// ---------- 117. [READY] ROADMAP M1-MOV-01: initial dash, dash-dance, run and run turnaround (TODO until assigned and verified) ----------
+// Melee (SmashWiki "Dash"): initial dash Mario 10, Fox 11, Bowser 13 frames (Stick, Zip, Brick); reversing during the initial dash starts a new dash the
+// other way (dash-dance); after it the character runs, and reversing a run is a slow turnaround that only a jump interrupts.
+{
+  const mk = (fighter) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); return g; };
+  const tapDash = (g, d) => { const k = d > 0 ? 'KeyD' : 'KeyA', o = d > 0 ? 'KeyA' : 'KeyD'; g.keys[o] = false; g.keys[k] = true; g.update(); g.keys[k] = false; g.update(); g.keys[k] = true; };
+  // reversal k frames after the dash started: immediate turn (facing and velocity flip within 2 frames) or not
+  const turnsAt = (fighter, k) => { const g = mk(fighter), a = p(g, 0); tapDash(g, 1); steps(g, k - 2); tapDash(g, -1); g.update();
+    const r = a.facing === -1 && a.vx < 0; for (const key in g.keys) g.keys[key] = false; return r; };
+  const lastTurn = f => { let last = 0; for (let k = 3; k <= 22; k++) if (turnsAt(f, k)) last = k; else break; return last; };
+  // the keyboard reversal is a double tap: its dash input registers 2 updates after the reversal starts, so frames into the dash = k + 2 - 2 ... measured: lastTurn - 2
+  const ID = { stick: lastTurn('stick') - 2, zip: lastTurn('zip') - 2, brick: lastTurn('brick') - 2 };
+  todo('[READY] M1-MOV-01: a reversal is an instant dash the other way only inside the initial dash: up to frame 10 (Stick) / 11 (Zip) / 13 (Brick) after the dash started (+-1)',
+    Math.abs(ID.stick - 10) <= 1 && Math.abs(ID.zip - 11) <= 1 && Math.abs(ID.brick - 13) <= 1, JSON.stringify(ID));
+  // dash-dance: reversal every 8 frames for 120 frames stays in a small band
+  const g = mk('stick'), a = p(g, 0), x0 = a.x; let lo = 0, hi = 0, dir = 1, n = 2; tapDash(g, dir);
+  while (n < 120) { for (let i = 0; i < 6 && n < 120; i++, n++) { g.update(); lo = Math.min(lo, a.x - x0); hi = Math.max(hi, a.x - x0); } dir = -dir; tapDash(g, dir); n += 2; }
+  for (const key in g.keys) g.keys[key] = false;
+  check('M1-MOV-01 (guard): dash-dancing (reversal every 8 frames for 120 frames) stays inside an 80-unit band', hi - lo <= 80, `band ${Math.round(lo)}..${Math.round(hi)}`);
+  // run turnaround: reversing 25 frames into a run keeps skidding the old way for >= 4 frames before facing the new way
+  const t = mk('stick'), b = p(t, 0); tapDash(t, 1); steps(t, 23); const xr = b.x; tapDash(t, -1);
+  let fwd = 0, flipAt = -1; for (let i = 0; i < 40; i++) { const x = b.x; t.update(); if (b.x > x) fwd++; if (flipAt < 0 && b.facing === -1) flipAt = i; }
+  for (const key in t.keys) t.keys[key] = false;
+  todo('[READY] M1-MOV-01: reversing a run is a run turnaround: the player keeps sliding forward >= 4 frames and turns only after >= 10 frames (no instant reversal)', fwd >= 4 && flipAt >= 10, `forward frames ${fwd}, facing flipped after ${flipAt} frames, slid ${Math.round(b.x - xr)}`);
+  // a jump interrupts the run turnaround
+  const j = mk('stick'), c = p(j, 0); tapDash(j, 1); steps(j, 23); tapDash(j, -1); steps(j, 3); const midTurn = c.vx > 0 && c.facing === 1;
+  j.keys.KeyW = true; let air = false; for (let i = 0; i < 8; i++) { j.update(); if (!c.onGround) air = true; } for (const key in j.keys) j.keys[key] = false;
+  todo('[READY] M1-MOV-01: a jump during the run turnaround (still sliding forward, 5 frames in) interrupts it: airborne within 8 frames', midTurn && air, `mid-turnaround ${midTurn}, airborne ${air}`);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

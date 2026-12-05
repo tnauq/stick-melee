@@ -228,7 +228,17 @@ ROADMAP "Owner decisions (2026-12-05)" 16-23: Melee-accurate by default (the low
    - Why: tournament rule sets break timeouts with a ledge-grab limit (M3-RULE-05); the count must exist first.
    - Change: `ledgeGrabs: 0` in both player literals; in the ledge-grab block (search `p.wallJumped = false;` right after `p.ledge = true; p.x = edgeX + side * 12;`) add `p.ledgeGrabs = (p.ledgeGrabs || 0) + 1;`. A new match resets it (item 29 does this for every field; if item 29 is not in yet, set `p.ledgeGrabs = 0` in `restartMatch`).
    - Done when: section 116's TODO line passes.
-37. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+37. [READY] Initial dash, dash-dance, run and run turnaround (ROADMAP M1-MOV-01). Added by the owner session 2026-12-05.
+   - Why: Melee (SmashWiki "Dash"): an initial dash lasts Mario 10, Fox 11, Bowser 13 frames; reversing inside it starts a new dash the other way (dash-dance); after it the character runs, and reversing a run is a slow turnaround (up to 51 frames for Marth) that only a jump interrupts. Ours: every reversal is instant at any time (section 117: 20+ frames into a run still reverses at once, sliding 361 units the other way).
+   - Change (the owner session ran exactly this in a scratch copy; all checks pass):
+     - `initialDash: 10` (Stick), `13` (Brick), `11` (Zip) in `FIGHTERS`, after `dash:`.
+     - `const RUNTURN_FRAMES = 20;` above `const ACTIONS` (Melee's per-character value for our cast is unverified) and `runturn: { dur: RUNTURN_FRAMES }` in `ACTIONS`.
+     - In `controlPlayer`'s grounded horizontal movement replace the block `if (!attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && mx) { p.vx = Math.sign(mx) * (inp.dash ? p.s.dash : p.s.walk); p.facing = Math.sign(mx); }` with: `const free = !attacking && !p.pending && !p.shielding && p.jumpsquat === 0; const dir = Math.sign(mx);` then (1) `free && mx && p.running && dir !== p.facing` → `p.running = false; p.dashT = 0; startAction(p, 'runturn', { dir });` (2) else `free && mx && inp.dash` → if `p.dashT > 0 && dir === p.facing`, `if (++p.dashT > p.s.initialDash) { p.running = true; p.dashT = 0; }`; else if `!p.running || dir !== p.facing`, `p.dashT = 1;`; then `p.vx = dir * p.s.dash; p.facing = dir;` (3) else `free && mx` (walk) → `p.vx = dir * p.s.walk; p.facing = dir; p.dashT = 0; p.running = false;` (4) else `p.dashT = 0; p.running = false;`.
+     - `stepAction`: `case 'runturn': if (a.t >= a.dur) p.facing = a.dir; break;` (the player skids on with ground friction). `actionInput`, first line: `if (a.type === 'runturn' && inp.jumpPressed) { p.facing = a.dir; p.action = null; p.jumpsquat = 1; return; }`.
+     - Pose: in the action pose switch next to `case 'release':` add `case 'runturn': return { arms: A(-60, 40, -80, 30), stance: { near: 24, far: -6 }, drop: 8, tilt: -18 };` (section 76 needs every state distinct).
+   - Pitfall: the run brake (releasing the stick in a run) and its frame data are M1-MOV-02, pivots / tilt turns M1-MOV-04: not part of this item. The CPU sets its own `vx` and is not affected.
+   - Done when: section 117's three TODO lines pass and its dash-dance guard still passes.
+38. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.
