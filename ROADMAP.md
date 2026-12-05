@@ -164,11 +164,35 @@ spec: Covered by the mechanic item M1-HIT-03. This audit only records which move
 done when: a table in the GDD lists every downward-angle move as meteor or spike.
 
 ### M0-HIT-09 Melee KO scale: launch speed, decay, blast zones, air friction (owner decision 17)
+status: TODO (split 2026-12-05 after a scratch measurement, see 09a-09d; do them as one pass, in order, because each alone moves the KO targets)
+area: hit   deps: M0-HIT-03   size: L
+why: Owner decision 2026-12-05: full Melee KO scale. Scratch measurement by the owner session (05:50) with Melee launch speed (KB x 0.03 x 5.26 = 0.158), decay (0.051 x 5.26 = 0.268), Melee blast zones (libmelee `stages.BLASTZONES`: Battlefield (-224, 224, 200, -108.8), Final Destination (-246, 246, 188, -140), x 5.26 around the stage centre / top) and Melee air friction: KOs come EARLIER, not later: fsmash 85/90% (bf/fd), charged 55%, usmash 95%, Brick fsmash 60%, Zip usmash 130%, and the weight order breaks (Zip 85 / Stick 85 / Brick 75). Our move knockback (kbg) was tuned for the old, slower launch speed. Check by hand: with Melee physics a horizontal hit needs about 186 KB to KO from the centre of Final Destination (SmashWiki "Knockback" table: 172.5 DI'd down .. 204.75 DI'd away); our fsmash (16 dmg, 30/120) reaches 186 at about 89%, a Mario-like fsmash (17 dmg, kbg ~100) at about 107%. So Melee-like KO percents need the move knockback retuned too; the current 90-110% fsmash target is already close to Melee. Scaling every kbg by 0.8 in the scratch copy gave fsmash 110/120%, usmash ~130%, but Brick still died first (100% vs Stick 110%): the KO-by-weight measurement (a recovering Hard CPU) is dominated by Brick's weaker recovery, not by weight.
+spec: see M0-HIT-09a-09d.
+done when: 09a-09d done.
+
+### M0-HIT-09a Melee launch physics and blast zones (verified values)
 status: TODO
-area: hit   deps: M0-HIT-03   size: L (split when assigning: world/camera first, then physics, then retune)
-why: Owner decision 2026-12-05: full Melee KO scale, replacing the low time-to-kill pillar. Today: launch speed KB x 0.105 (Melee x 0.03 x 5.26 = 0.158), decay 0.28 (Melee 0.051 x 5.26 = 0.268), blast zones +-1000 from centre in a 1600-wide world (Melee Battlefield +-224 x 5.26 = +-1178, top 200 x 5.26 = 1052 above the stage, bottom 108.8 x 5.26 = 572 below), air friction applied every airborne frame (Melee: only without sideways input or in hitstun; scratch run showed Zip's fsmash KO 85% -> 130% with it alone). Also the CPU tumble wall jump (decision 22), which moves the same KO-order measurement.
-spec: (1) World and camera: blast zones per stage from Appendix B x 5.26 around the stage centre; the world grows to contain them; `getCamera()` frames the play area, not the whole world (dynamic zoom comes with M3-CAM). (2) `KB_SPEED` 0.158, `KB_DECAY` 0.268. (3) Air friction only without sideways input or in hitstun (M0-MOV-02c spec, section 84 [BACKLOG] line). (4) CPU: drop `&& !p2.tumble` from the CPU wall-jump branch. (5) Re-measure and rewrite the GDD tuning targets (fsmash / usmash / charged KO %, KO by weight order, KO by attacker) from the new build; the KO-order rule (Zip < Stick < Brick) and "jab never KOs" stay as rules.
-done when: blast zones and KB constants match the scaled Melee values; sections 19 / KO targets pass with the re-derived numbers; the section 84 air-friction line passes; all fuzzes clean.
+area: hit   deps: M0-HIT-03   size: M
+spec: `MELEE_SCALE = 5.26`; `KB_SPEED = 0.03 * MELEE_SCALE`, `KB_DECAY = 0.051 * MELEE_SCALE`; per-stage `blast` from libmelee BLASTZONES (Battlefield -224/224/200/-108.8, FD -246/246/188/-140) converted around the main platform's centre and top, used by the KO check instead of the world-edge test. Camera unchanged (off-screen indicator later, M3-CAM).
+done when: a physics-fidelity test: a 361 hit with KB 205 from FD centre on a weight-100 victim with no DI KOs, KB 170 doesn't (SmashWiki: ~186 needed with no DI).
+
+### M0-HIT-09b Melee air friction and the stage lip
+status: TODO
+area: move   deps: M0-HIT-09a   size: S
+spec: air friction only without sideways input or in hitstun (section 84 [BACKLOG] line). The scratch run showed the stage-lip check (section 51: rising past the lip from edge - 12 while holding toward the stage lands on top) fails with full drift (pushed under the slab): the wall / underside collision must resolve a riser moving toward the stage onto the top surface at the higher drift speed.
+done when: section 84 air-friction line and section 51 lip check both pass.
+
+### M0-HIT-09c Kit knockback retune to Melee-like KO percents
+status: TODO
+area: hit   deps: M0-HIT-09a, M0-HIT-09b   size: M
+spec: Retune bkb / kbg of every move (attacks table, fighter overrides, throws, Appendix F kit sheets) so KO percents under Melee physics match Melee analogs: Stick fsmash ~ Mario fsmash (~105-120% from centre), Zip ~ Fox / Sheik (weaker smashes, strong up-smash), Brick ~ Bowser / DK (strong, slow). The reviewer measures Melee reference KO percents (with sources) before writing the targets. Owner may approve the reference table.
+done when: new GDD tuning targets (sourced) pass; jab never KOs; charged < uncharged.
+
+### M0-HIT-09d KO-by-weight measurement and CPU tumble wall jump
+status: TODO
+area: test   deps: M0-HIT-09c   size: S
+spec: Measure the weight order with a pure launch (victim not recovering, or the same recovery for all) so it reflects weight, not recovery quality; keep the recovering-CPU KO test for the "KO vs recovering CPU" targets. Then drop `&& !p2.tumble` from the CPU wall-jump branch (owner decision 22) and re-measure.
+done when: weight order Zip < Stick < Brick under a pure launch; CPU tumble wall jump on; recovering-CPU targets re-recorded.
 
 ### M0-DEF-01a Shield regen and shield damage
 status: DONE 0f01717 (regen 0.07, SHIELD_DMG_MULT 0.7; checks in section 66)
