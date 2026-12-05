@@ -38,6 +38,7 @@ The reviewer no longer hands you ready-made patches. REVIEW.md gives each item a
 5. When every assigned item is committed and time is left, continue with the Backlog items marked **[READY]** in REVIEW.md, in order, under the same rules. Never start a Backlog item that isn't marked [READY].
 6. Use the whole pass if you need it: play-test headless with the harness, check edge cases the TODO lines don't cover, and fix what you find in the same item.
 7. You may write throwaway experiment scripts outside the repo (e.g. `/tmp/try.js`) to measure things; never commit them.
+8. **Make the behavior, not the number.** A TODO line is a measurement of the behavior the spec describes. Never set a state field, flag or constant only so a test reads it (`e80a01b` set `p2.wallJumped = true` "flag for test" while the CPU never actually kicked off the wall). The reviewer re-measures the behavior itself; an item whose TODO passes without the behavior is FAILED and its commit is reported as a DEV_RULES violation (message doesn't match the diff). If you can't make the behavior work, say so in the CHANGELOG and leave the TODO failing.
 
 ## Before every commit: run the safety check
 ```bash

@@ -56,8 +56,10 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
   g.tapBtn = id => (el(id)._L.click || []).forEach(f => f({ preventDefault: noop }));
   g.fire = (type, ev = {}) => (winL[type] || []).forEach(f => f(ev));
   g.key = (code, down = true) => (docL[down ? 'keydown' : 'keyup'] || []).forEach(f => f({ code, preventDefault: noop, repeat: false }));
-  g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: true } });
-  g.setCpu(false);
+  if (!opts.noStart) {   // opts.noStart: leave the game as the page load left it (title screen)
+    g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: true } });
+    g.setCpu(false);
+  }
   g.canvas = canvas;
   return g;
 }
@@ -1967,7 +1969,7 @@ function gestureAudio() {
   check('Item 2: render() draws the stage body (a fillRect the stage width and 100+ tall at the stage x)', !!body, body ? body.map(Math.round).join(',') : 'none');
 }
 
-// ---------- 52. Wall tech (REVIEW item 1 at 9f6074b, TODO until verified) ----------
+// ---------- 52. Wall tech (VERIFIED at 6e6a1f3) ----------
 // Needs item 2's stage walls. Pressing shield within TECH_WINDOW (20) frames before a tumbling player hits a wall starts the
 // 'walltech' action (18 frames, intangible 0-14): hitstun and tumble end, the player stops at the wall.
 {
@@ -1993,20 +1995,20 @@ function gestureAudio() {
   const res = {};
   for (const stage of ['battlefield', 'fd']) for (const side of [-1, 1]) res[stage + side] = run(stage, side, 1);
   const ok = r => r.seen && r.invOnFirst === true && r.hitstunAfter === 0 && r.dx !== null && r.dx <= 2 && r.endT > 0;
-  todo('Item 1: shield pressed 2 frames before a tumbling player hits either wall on both stages -> action walltech at the wall (within 2), intangible on its first frame, hitstun 0, action ends',
+  check('Item 1: shield pressed 2 frames before a tumbling player hits either wall on both stages -> action walltech at the wall (within 2), intangible on its first frame, hitstun 0, action ends',
     Object.values(res).every(ok), JSON.stringify(res));
   const W = tryVal(() => setup('battlefield').g.opt('ACTIONS').walltech);
-  todo('Item 1: ACTIONS.walltech is { dur: 18, inv: [0, 14] }', !!W && W.dur === 18 && W.inv && W.inv[0] === 0 && W.inv[1] === 14, JSON.stringify(W));
+  check('Item 1: ACTIONS.walltech is { dur: 18, inv: [0, 14] }', !!W && W.dur === 18 && W.inv && W.inv[0] === 0 && W.inv[1] === 14, JSON.stringify(W));
   const no = run('battlefield', -1, -1), late = run('battlefield', -1, 3 - 30);   // never pressed; pressed 30 frames before contact (outside the 20-frame window)
   const earlyS = setup('battlefield'); earlyS.g.keys.KeyL = true; earlyS.g.update(); earlyS.g.keys.KeyL = false;
   for (let i = 0; i < 29; i++) earlyS.g.update();   // window opened 30 frames ago
   launch(earlyS.a, earlyS.pl.x - 50, earlyS.pl.y + 70, 14); let earlySeen = false;
   for (let i = 0; i < 30; i++) { earlyS.g.update(); if (earlyS.a.action && earlyS.a.action.type === 'walltech') earlySeen = true; }
-  todo('Item 1: no wall tech without a shield press, or with a press 30 frames before contact (TECH_WINDOW 20): the player stays in hitstun at the wall',
+  check('Item 1: no wall tech without a shield press, or with a press 30 frames before contact (TECH_WINDOW 20): the player stays in hitstun at the wall',
     !no.seen && !earlySeen, `no press: ${no.seen}, press 30 f early: ${earlySeen}`);
 }
 
-// ---------- 53. Wall jump (REVIEW item 2 at 9f6074b, TODO until verified) ----------
+// ---------- 53. Wall jump (VERIFIED at e0854d9) ----------
 // Airborne, within 4 of a stage wall (in the wall band), pressing jump kicks off the wall: vy = s.dj, vx = 7 away from the stage,
 // does NOT use up the double jump, once per airtime (reset on landing and ledge grab). Not in hitstun, helpless or an action.
 {
@@ -2024,36 +2026,36 @@ function gestureAudio() {
     res[stage + ':' + f] = { l, r };
   }
   const ok = v => v.l.rise >= 40 && v.l.dx <= -25 && v.l.jumps === 0 && v.r.rise >= 40 && v.r.dx >= 25 && v.r.jumps === 0;
-  todo('Item 2: airborne against either wall with no double jump left, pressing jump kicks off: rises 40+ and moves 25+ away from the stage within 20 frames, jumps stays 0 (all fighters, both stages)',
+  check('Item 2: airborne against either wall with no double jump left, pressing jump kicks off: rises 40+ and moves 25+ away from the stage within 20 frames, jumps stays 0 (all fighters, both stages)',
     Object.values(res).every(ok), JSON.stringify(res));
   const F = setup('battlefield'); hang(F.a, F.pl.x - 40, F.pl.y + 70); const far = kick(F.g, F.a);
-  todo('Item 2: 40 units from the wall with no double jump, pressing jump does nothing (rise < 5)', far.rise < 5, JSON.stringify(far));
+  check('Item 2: 40 units from the wall with no double jump, pressing jump does nothing (rise < 5)', far.rise < 5, JSON.stringify(far));
   const T = setup('battlefield'); hang(T.a, T.pl.x - 10, T.pl.y + 70); kick(T.g, T.a); hang(T.a, T.pl.x - 10, T.pl.y + 70); const twice = kick(T.g, T.a);
   const G = setup('battlefield'); hang(G.a, G.pl.x - 10, G.pl.y + 70); kick(G.g, G.a);
   Object.assign(G.a, { x: G.pl.x + 100, y: G.pl.y - 60, vy: 2 }); ground(G.g); hang(G.a, G.pl.x - 10, G.pl.y + 70); const afterLand = kick(G.g, G.a);
-  todo('Item 2: one wall jump per airtime: a second press against the wall before landing does nothing (rise < 5); after landing on the stage it works again (rise 40+)',
+  check('Item 2: one wall jump per airtime: a second press against the wall before landing does nothing (rise < 5); after landing on the stage it works again (rise 40+)',
     twice.rise < 5 && afterLand.rise >= 40, `second ${JSON.stringify(twice)}, after landing ${JSON.stringify(afterLand)}`);
   const H = setup('battlefield'); hang(H.a, H.pl.x - 10, H.pl.y + 70); H.a.helpless = true; const hl = kick(H.g, H.a);
   const D = setup('battlefield'); hang(D.a, D.pl.x - 10, D.pl.y + 70, 1); const dj = kick(D.g, D.a);
-  todo('Item 2: no wall jump while helpless (rise < 5); with a double jump left the wall jump is used first and the double jump is kept (jumps 1)',
+  check('Item 2: no wall jump while helpless (rise < 5); with a double jump left the wall jump is used first and the double jump is kept (jumps 1)',
     hl.rise < 5 && dj.rise >= 40 && dj.jumps === 1 && dj.dx <= -25, `helpless ${JSON.stringify(hl)}, with dj ${JSON.stringify(dj)}`);
 }
 
-// ---------- 54. Title music, KO sting and ducking (REVIEW item 3 at 9f6074b, TODO until verified) ----------
+// ---------- 54. Title music, KO sting and ducking (VERIFIED at dfe769b) ----------
 {
   const A = fakeAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC } }); g.settings.music = 1; tryVal(() => g.opt('openMenu')());
   for (let i = 0; i < 600; i++) { A.now += 1 / 60; g.update(); }
   const tn = A.musicNotes(), tf = tn.map(o => Math.round((o.frequency.sets[0] || [0])[0]));
   const bfLead0 = 440;   // SONGS.battlefield lead[0] = 69
   const S = tryVal(() => g.opt('SONGS').title);
-  todo('Item 3: the title screen (matchState menu) plays SONGS.title: 40+ notes in 10 s at Music Low, 4+ pitches, and SONGS.title.bpm is 96',
+  check('Item 3: the title screen (matchState menu) plays SONGS.title: 40+ notes in 10 s at Music Low, 4+ pitches, and SONGS.title.bpm is 96',
     !!S && S.bpm === 96 && tn.length >= 40 && new Set(tf).size >= 4, `notes ${tn.length}, pitches ${new Set(tf).size}, bpm ${S && S.bpm}`);
   const n0 = A.musicNotes().length; g.tapBtn('m-start'); for (let i = 0; i < 120; i++) { A.now += 1 / 60; g.update(); }
   const after = A.musicNotes().slice(n0).map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  todo('Item 3: FIGHT! switches from the title tune to the stage tune (battlefield lead 440 Hz is scheduled within 2 s)', g.state() === 'playing' && after.includes(bfLead0), `state ${g.state()}, first ${after.slice(0, 8).join(',')}`);
+  check('Item 3: FIGHT! switches from the title tune to the stage tune (battlefield lead 440 Hz is scheduled within 2 s)', g.state() === 'playing' && after.includes(bfLead0), `state ${g.state()}, first ${after.slice(0, 8).join(',')}`);
   const O = fakeAudio(); const og = boot(1280, 720, { window: { AudioContext: O.AC } }); og.settings.music = 0; tryVal(() => og.opt('openMenu')());
   for (let i = 0; i < 300; i++) { O.now += 1 / 60; og.update(); }
-  todo('Item 3: Music Off: the title schedules no notes', O.musicNotes().length === 0, `${O.musicNotes().length} notes`);
+  check('Item 3: Music Off: the title schedules no notes', O.musicNotes().length === 0, `${O.musicNotes().length} notes`);
   // KO sting + duck
   const r = musicRun('battlefield', 1, 120), base = r.out ? r.out.gain.value : 0, k0 = r.A.musicNotes().length, tKO = r.A.now;
   Object.assign(p(r.g, 1), { x: -400, y: 300, vx: 0, vy: 0 }); r.A.now += 1 / 60; r.g.update();
@@ -2061,16 +2063,16 @@ function gestureAudio() {
   const want = [1047, 784, 523, 392], hasSting = want.every(f => sting.includes(f));
   const gains = []; for (let i = 0; i < 150; i++) { r.A.now += 1 / 60; r.g.update(); gains.push(r.out.gain.value); }
   const duck = gains.slice(2, 50), back = gains.slice(100);
-  todo('Item 3: a KO plays a 4-note sting on the music output (MIDI 84, 79, 72, 67 = 1047/784/523/392 Hz) within 0.45 s',
+  check('Item 3: a KO plays a 4-note sting on the music output (MIDI 84, 79, 72, 67 = 1047/784/523/392 Hz) within 0.45 s',
     hasSting, `stage lost ${p(r.g, 1).stocks < 3}, notes in KO window ${sting.join(',')}`);
-  todo('Item 3: music ducks to 40% (gain 0.35-0.45 x normal) for frames 2-50 after the KO and is back to normal by frame 100',
+  check('Item 3: music ducks to 40% (gain 0.35-0.45 x normal) for frames 2-50 after the KO and is back to normal by frame 100',
     base > 0 && duck.every(v => v / base >= 0.35 && v / base <= 0.45) && back.every(v => Math.abs(v - base) < 1e-9),
     `normal ${base.toFixed(4)}, during ${(Math.min(...duck) / base).toFixed(2)}-${(Math.max(...duck) / base).toFixed(2)}, after ${(back[0] / base).toFixed(2)}`);
   const q = musicRun('battlefield', 0, 60), q0 = q.A.musicNotes().length; Object.assign(p(q.g, 1), { x: -400, y: 300 }); q.g.update();
-  todo('Item 3: with Music Off a KO schedules no sting', q.A.musicNotes().length === 0 && q0 === 0, `${q.A.musicNotes().length} notes`);
+  check('Item 3: with Music Off a KO schedules no sting', q.A.musicNotes().length === 0 && q0 === 0, `${q.A.musicNotes().length} notes`);
 }
 
-// ---------- 55. CPU wall tech and wall jump (REVIEW item 4 at 9f6074b, TODO until verified) ----------
+// ---------- 55. CPU wall tech (REVIEW item 4 at 9f6074b: wall tech VERIFIED at e80a01b; the wall-jump half FAILED, see section 56) ----------
 // Needs items 1-2. The CPU techs walls with probability cpuLv().tech (Easy 0.15, Hard 0.9), like ground techs, and wall-jumps
 // when it is against a wall below the lip with no double jump left (before falling back on up-B).
 {
@@ -2084,17 +2086,107 @@ function gestureAudio() {
     }
     return n; };
   const hard = rate(2), easy = rate(0);
-  todo('Item 4: the CPU wall-techs with its level tech rate: Hard 28+/40 tumbling wall hits, Easy 14 or fewer/40', hard >= 28 && easy <= 14, `Hard ${hard}/40, Easy ${easy}/40`);
-  let used = 0, rec = 0, tot = 0; const log = [];
+  check('Item 4: the CPU wall-techs with its level tech rate: Hard 28+/40 tumbling wall hits, Easy 14 or fewer/40', hard >= 28 && easy <= 14, `Hard ${hard}/40, Easy ${easy}/40`);
+}
+
+// ---------- 56. CPU wall jump that actually kicks (REVIEW item 1 at e80a01b, TODO until verified) ----------
+// e80a01b only set p2.input.jumpPressed + p2.wallJumped: in 1-player mode controlPlayer() never runs for the CPU, so the kick
+// never happened (0/12: vx stays toward the stage, then up-B). Measure the kick itself: velocity away from the stage >= 5 while
+// rising, with no double jump used and not in up-B. wallJump(p) is the shared helper both the player and the CPU call.
+{
+  const setup = (stage, f) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: 2, stage } }); g.setCpu(true); ground(g); return { g, pl: g.platforms()[0], v: p(g, 1) }; };
+  let kicks = 0, rec = 0, upAfter = 0, tot = 0; const log = [];
   for (const stage of ['battlefield', 'fd']) for (const f of ['stick', 'brick', 'zip']) for (const side of [-1, 1]) {
-    const { g, pl, v } = setup(2, stage, f); if (side > 0) p(g, 0).x = pl.x + 40;
+    const { g, pl, v } = setup(stage, f); p(g, 0).x = side < 0 ? pl.x + pl.w - 40 : pl.x + 40;
     Object.assign(v, { x: side < 0 ? pl.x - 10 : pl.x + pl.w + 10, y: pl.y + 100, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: 0, onGround: false, ledge: false, hitstun: 0, tumble: false, action: null, attackFrame: 0, helpless: false, noLedgeT: 0 });
-    const st = v.stocks; let wj = false, ok = false;
-    for (let i = 0; i < 300; i++) { g.update(); if (i < 60 && v.wallJumped) wj = true; if (v.stocks < st) break; if (v.onGround || v.ledge) { ok = true; break; } }
-    tot++; if (wj) used++; if (ok) rec++; log.push(`${stage[0]}${f[0]}${side < 0 ? 'L' : 'R'}:${wj ? 'wj' : '-'}${ok ? '+' : 'x'}`);
+    const st = v.stocks; let kick = -1, ok = false, up = false;
+    for (let i = 0; i < 300; i++) {
+      g.update(); const away = (v.vx + v.kbVx) * side * -1;
+      if (kick < 0 && i < 60 && away >= 5 && v.vy < 0 && v.jumps === 0 && v.attackType !== 'uspecial') kick = i;
+      if (kick >= 0 && v.attackType === 'uspecial') up = true;
+      if (v.stocks < st) break; if (v.onGround || v.ledge) { ok = true; break; }
+    }
+    tot++; if (kick >= 0) kicks++; if (ok) rec++; if (up) upAfter++; log.push(`${stage[0]}${f[0]}${side < 0 ? 'L' : 'R'}:${kick >= 0 ? 'k' + kick : '-'}${ok ? '+' : 'x'}`);
   }
-  todo('Item 4: Hard CPU against a wall 100 below the lip with no double jump wall-jumps within 60 frames (10+/12) and still recovers (lands or grabs the ledge within 300 frames, 10+/12)',
-    used >= 10 && rec >= 10, `wall jumps ${used}/${tot}, recovered ${rec}/${tot}: ${log.join(' ')}`);
+  const g0 = boot();
+  todo('Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in 10+/12 spots, and still recovers in 10+/12',
+    kicks >= 10 && rec >= 10, `kicks ${kicks}/${tot}, recovered ${rec}/${tot}, up-B after the kick ${upAfter}: ${log.join(' ')}`);
+  todo('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p), the CPU recovery calls wallJump(p2))',
+    typeof g0.opt('wallJump') === 'function' && /wallJump\(p\)/.test(html) && /wallJump\(p2\)/.test(html), `typeof ${typeof g0.opt('wallJump')}, wallJump(p) ${/wallJump\(p\)/.test(html)}, wallJump(p2) ${/wallJump\(p2\)/.test(html)}`);
+}
+
+// ---------- 57. Title music on page load (REVIEW item 2 at e80a01b, TODO until verified) ----------
+// The page load ends with `matchState = 'menu'; refreshMenu();` and never calls MUSIC.start('title'), so the first title screen
+// a player sees is silent (only openMenu() from pause / game over starts the title tune).
+{
+  const A = fakeAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC }, noStart: true });
+  const st = g.state(); for (let i = 0; i < 600; i++) { A.now += 1 / 60; g.update(); }
+  const T = g.opt('SONGS') && g.opt('SONGS').title, hz = n => Math.round(440 * Math.pow(2, (n - 69) / 12));
+  const allowed = new Set(T ? [...T.bass, ...T.lead].filter(n => n).map(hz) : []);
+  const fr = A.musicNotes().map(o => Math.round((o.frequency.sets[0] || [0])[0]));
+  todo('Item 2: on page load (title screen, no openMenu call, Music Low default) the title tune plays: 40+ notes in 10 s, every pitch from SONGS.title',
+    st === 'menu' && fr.length >= 40 && fr.every(f => allowed.has(f)), `state ${st}, music ${g.settings.music}, notes ${fr.length}, off-tune ${fr.filter(f => !allowed.has(f)).length}`);
+  const n0 = A.musicNotes().length; g.tapBtn('m-start'); for (let i = 0; i < 120; i++) { A.now += 1 / 60; g.update(); }
+  const after = A.musicNotes().slice(n0).map(o => Math.round((o.frequency.sets[0] || [0])[0]));
+  check('Item 2 (guard): after FIGHT! from the page-load title the stage tune plays (battlefield lead 440 Hz within 2 s)', g.state() === 'playing' && after.includes(440), `state ${g.state()}, ${after.slice(0, 6).join(',')}`);
+}
+
+// ---------- 58. Wall bounce (REVIEW item 3 at e80a01b, TODO until verified) ----------
+// Melee: a tumbling player who hits a wall without teching rebounds off it at half speed (WALL_BOUNCE 0.5) instead of stopping dead.
+{
+  const setup = stage => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
+    const pl = g.platforms()[0]; p(g, 1).x = pl.x + pl.w / 2; return { g, pl, a: p(g, 0) }; };
+  const run = (stage, side, tumble = true, shieldAt = -1) => {
+    const { g, pl, a } = setup(stage); const wall = side < 0 ? pl.x - 10 : pl.x + pl.w + 10;
+    Object.assign(a, { x: side < 0 ? pl.x - 50 : pl.x + pl.w + 50, y: pl.y + 70, vx: 0, vy: 0, kbVx: side < 0 ? 14 : -14, kbVy: 0, onGround: false, ledge: false, action: null, attackFrame: 0, hitstun: 40, tumble, helpless: false, jumps: 1, noLedgeT: 60 });
+    let prevKb = a.kbVx, contact = -1, kbBefore = null, kbAfter = null, hsAfter = null, dist12 = null;
+    for (let i = 0; i < 40; i++) {
+      g.keys.KeyL = shieldAt >= 0 && i >= shieldAt && i < shieldAt + 2;
+      g.update();
+      if (contact < 0 && Math.abs(a.x - wall) < 0.5) { contact = i; kbBefore = prevKb; kbAfter = a.kbVx; hsAfter = a.hitstun; }
+      if (contact >= 0 && i === contact + 12) dist12 = Math.round(Math.abs(a.x - wall));
+      prevKb = a.kbVx;
+    }
+    g.keys.KeyL = false;
+    const away = side < 0 ? -1 : 1;   // direction away from the stage
+    return { contact, ratio: kbBefore ? +(kbAfter / kbBefore).toFixed(2) : null, awaySign: Math.sign(kbAfter || 0) === away, hsAfter, dist12, act: a.action && a.action.type };
+  };
+  const res = {}; for (const stage of ['battlefield', 'fd']) for (const side of [-1, 1]) res[stage + side] = run(stage, side);
+  const ok = r => r.contact >= 0 && r.awaySign && r.ratio <= -0.4 && r.ratio >= -0.6 && r.hsAfter > 0 && r.dist12 >= 25;
+  todo('Item 3: a tumbling player hitting either wall (both stages) without a tech rebounds: kbVx right after contact is -0.4..-0.6 x its value before, away from the stage, still in hitstun, 25+ from the wall 12 frames later',
+    Object.values(res).every(ok), JSON.stringify(res));
+  const nt = run('battlefield', -1, false), tech = run('battlefield', -1, true, 1);
+  check('Item 3 (guard): no bounce in non-tumble hitstun (stays at the wall, <= 2 after 12 frames) or after a wall tech (<= 2)', nt.dist12 !== null && nt.dist12 <= 2 && tech.dist12 !== null && tech.dist12 <= 2,
+    `non-tumble ${JSON.stringify(nt)}, tech ${JSON.stringify(tech)}`);
+  const WB = tryVal(() => setup('fd').g.opt('WALL_BOUNCE'));
+  todo('Item 3: constant WALL_BOUNCE is 0.5', WB === 0.5, `${WB}`);
+}
+
+// ---------- 59. [READY] Wall-tech jump (Backlog, TODO until assigned and verified) ----------
+// Melee wall-tech jump: pressing jump during the walltech action ends it and kicks off the wall with wallJump(p).
+{
+  const setup = stage => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
+    const pl = g.platforms()[0]; p(g, 1).x = pl.x + pl.w / 2; return { g, pl, a: p(g, 0) }; };
+  const run = (stage, side, jumpAt) => {
+    const { g, pl, a } = setup(stage);
+    Object.assign(a, { x: side < 0 ? pl.x - 50 : pl.x + pl.w + 50, y: pl.y + 70, vx: 0, vy: 0, kbVx: side < 0 ? 14 : -14, kbVy: 0, onGround: false, ledge: false, action: null, attackFrame: 0, hitstun: 40, tumble: true, helpless: false, jumps: 1, noLedgeT: 60 });
+    let t0 = -1, x0 = 0, y0 = 0, minY = 1e9, xEnd = 0, actAt = null;
+    for (let i = 0; i < 40; i++) {
+      g.keys.KeyL = i >= 1 && i < 3; g.keys.KeyW = t0 >= 0 && i === t0 + jumpAt;
+      g.update();
+      if (t0 < 0 && a.action && a.action.type === 'walltech') { t0 = i; x0 = a.x; y0 = a.y; }
+      if (t0 >= 0 && i <= t0 + jumpAt + 20) { minY = Math.min(minY, a.y); xEnd = a.x; }
+      if (t0 >= 0 && i === t0 + jumpAt + 1) actAt = a.action && a.action.type;
+    }
+    g.keys.KeyW = false; g.keys.KeyL = false;
+    return { teched: t0 >= 0, rise: t0 >= 0 ? Math.round(y0 - minY) : null, dx: t0 >= 0 ? Math.round(xEnd - x0) : null, actAfter: actAt, jumps: a.jumps };
+  };
+  const res = {}; for (const stage of ['battlefield', 'fd']) for (const side of [-1, 1]) res[stage + side] = run(stage, side, 4);
+  const ok = (r, side) => r.teched && r.rise >= 40 && r.dx * side >= 25 && r.actAfter !== 'walltech' && r.jumps === 1;
+  todo('[READY] Wall-tech jump: jump pressed 4 frames into a walltech ends it and kicks off (rise 40+, 25+ away within 20 frames, double jump kept), both walls and stages',
+    ok(res['battlefield-1'], -1) && ok(res.battlefield1, 1) && ok(res['fd-1'], -1) && ok(res.fd1, 1), JSON.stringify(res));
+  const nj = run('battlefield', -1, 99);
+  check('[READY] Wall-tech jump (guard): without a jump press the walltech holds the player at the wall (rise < 5)', nj.teched && nj.rise < 5, JSON.stringify(nj));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

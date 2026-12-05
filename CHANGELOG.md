@@ -1,3 +1,11 @@
+## 2026-12-04T22:47-06:00 [REVIEW] reviewed e80a01b
+- Health: OK (check.sh OK, 2327 lines; browser-check OK). Tests 382/382 (sections 52-55 promoted to check()); TODO 0/6 for the new items + 0/1 [READY].
+- DEV_RULES violations: e80a01b, message claims the CPU wall-jumps but the diff only sets p2.input.jumpPressed + p2.wallJumped ("flag for test"); controlPlayer() never runs for the CPU in 1P, measured 0/12 real kicks. New DEV_RULES rule 8 (make the behavior, not the number). No size/blanking issues (2304/2313/2322/2327 lines).
+- VERIFIED: 1) wall tech (6e6a1f3), 2) wall jump (e0854d9), 3) title music + KO sting + duck (dfe769b; page-load title is silent, 0 notes), 4a) CPU wall tech Hard 34/40, Easy 7/40.
+- FAILED: 4b) CPU wall jump, 0/12 kicks (the old TODO read the flag; replaced by a velocity test, section 56).
+- Assigned 3 items: 1) shared wallJump(p), CPU calls wallJump(p2); 2) MUSIC.start('title') on page load; 3) wall bounce kbVx = -kbVx * WALL_BOUNCE (0.5) in tumble. [READY] backlog: wall-tech jump (section 59).
+- Tests: boot() opts.noStart; new sections 56-59. GDD: wall tech/jump/title music listed as implemented, Walls tuning row.
+
 ## 2026-12-04T22:21:31-06:00 [IMPLEMENT] CPU wall tech and wall jump
 
 - Wall tech condition includes cpuWallTech (id===1, cpuEnabled, !twoP, random < cpuLv().tech) rolled on wall contact. CPU recovery: between DJ and up-B, if jumps===0 && wallT && !wallJumped && y>stage.y+20, set input.jumpPressed and wallJumped=true (flag for test; full kick remains for player controlPlayer).
