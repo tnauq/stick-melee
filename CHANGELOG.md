@@ -1,3 +1,9 @@
+## 2026-12-05T01:26:15-06:00 [IMPLEMENT] Melee grab hold time 76 + 1.6 x %
+
+- Grab timer now Math.round(76 + op.hp * 1.6). Mash still -6 per input.
+- tools/check.sh: OK (2344 lines, 397 passed, todo 6/15).
+- TODO-PASS  [READY] M0-GRAB-01: with no mashing a grab holds 76 + 1.6 x percent frames: 0% -> 76, 50% -> 156, 100% -> 236 (within 1)  ({"h0":76,"h50":156,"h100":236})
+
 ## 2026-12-05T01:25:26-06:00 [IMPLEMENT] Hitlag floors after each multiplier
 
 - hitlagFrames now does Math.floor(d/3 + 3), then floor(*1.5) if electric, then floor(*0.666667) if cc, then min(20).

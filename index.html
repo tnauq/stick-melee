@@ -1341,7 +1341,7 @@ function stepAction(p) {
         const op = otherPlayer(p), dx = op.x - p.x;
         if (op.stocks > 0 && !op.ledge && !isIntangible(op) && !(op.action && /grab|hold|pummel|throw/.test(op.action.type)) &&
             Math.sign(dx) === p.facing && Math.abs(dx) < 54 && Math.abs(op.y - p.y) < 40) {
-          p.grabInfo = { victim: op.id, timer: Math.round(90 + op.hp * 0.7) };
+          p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
           SFX.grab();
           startAction(p, 'hold');
           startAction(op, 'grabbed', { by: p.id });
