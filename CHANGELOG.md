@@ -1,3 +1,12 @@
+## 2026-12-05T17:29:42-06:00 [IMPLEMENT] M1-ENG-03 Event bus between sim and presentation
+- Renamed update() to simStep(); added wrapper update() that calls simStep() then presentEvents()
+- Added simEvents, PRESENT, emit(), presentEvents() that dispatches sfx/music/particles/blood
+- Replaced all SFX/MUSIC/spawnParticles/spawnBlood calls in simStep, controlPlayer, applyHit, stepAction, onLand, shieldBreak, koEffects, wallJump with emit()
+- check.sh: OK (508 passed)
+- TODOs:
+  TODO-PASS  M1-ENG-03: simStep and its callees make no direct SFX / MUSIC / spawnParticles / spawnBlood call, and update() is simStep() + presentEvents()  (direct calls: []; today update() itself has 0)
+  TODO-PASS  M1-ENG-03: with PRESENT.on = false the sim state is identical on all 1,500 frames of a scripted fight (hits, blood, KOs happen)  (first differing frame -1, damage/stocks [-1000,6])
+
 ## 2026-12-05T23:25:34-06:00 [IMPLEMENT] M0-HIT-09 Full Melee KO scale (09a-09d)
 - STAGES blast zones set (bf [-224,224,200,-108.8], fd [-246,246,188,-140]), blastZone() function, KO test uses it
 - KB_SPEED = 0.03*MELEE_SCALE, KB_DECAY = 0.051*MELEE_SCALE
