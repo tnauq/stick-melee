@@ -28,8 +28,8 @@ The file is about 1,900 lines. Re-emitting it whole is where the blanking comes 
    ```
 4. New code goes **next to** existing code (insert after a unique anchor line). Don't move or reformat code you aren't changing.
 
-## Reviewer-supplied patches (`tools/patches/`)
-When REVIEW.md names a patch in `tools/patches/`, apply it exactly: `git apply --check tools/patches/<file> && git apply tools/patches/<file>`. It was generated against the reviewed commit plus the earlier items' patches, so apply them in item order. If `--check` fails (index.html changed underneath), make the same change by hand with targeted edits. Never edit the patch file itself.
+## You write the code (since 2026-12-04 20:30)
+REVIEW.md gives each item as a spec: the bug or gap with measured evidence, what to change (functions, numbers, constraints; a code snippet only for a few lines) and "Done when" tests in `tests/sim.js` (`TODO-FAIL` lines). **Designing and writing the code is your job.** The reviewer no longer ships ready-made patches in `tools/patches/`. Read the surrounding code, make the change with targeted edits, run `node tests/sim.js | grep TODO`, and iterate until every TODO line for the item says `TODO-PASS` and `tools/check.sh` passes. Use the whole pass if you need it: play-test headless with the harness, check edge cases the TODO lines don't cover, and fix what you find in the same item. If an item still fails at the end of the pass, commit nothing for it and write in the CHANGELOG what you tried and what the TODO output said.
 
 ## Before every commit: run the safety check
 ```bash

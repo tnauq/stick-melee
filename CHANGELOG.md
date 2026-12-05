@@ -260,6 +260,11 @@
 
 # Stick Melee Changelog
 
+## 2026-12-04T20:25-06:00 [MANUAL] Workflow: implementer writes the code, no reviewer patches (owner request)
+- DEV_RULES.md: replaced the "Reviewer-supplied patches" section with "You write the code": REVIEW.md items are specs + TODO tests; the implementer designs, writes and iterates until TODO-PASS.
+- Removed tools/patches/ (both patches already applied in 06dc296 / 2b3e990).
+- Reviewer task: no patches or scratch-copy implementations; up to 5 items per pass.
+
 ## 2026-12-04T10:24-06:00 [IMPLEMENT] Hitbox rewrite part B: joint hitboxes drive hitTest
 
 - Added HITBOXES table for all 17 attacks (hand/foot/body joints), copied to attacks[t].hitboxes. activeHitboxes returns world circles on active frames. hitTest now uses circleHitsCapsule against hurtCapsule (kept fsmash low-profile check). Overlay draws red hitboxes.
