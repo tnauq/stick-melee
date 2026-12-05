@@ -128,14 +128,14 @@ spec: Remove the separate halving if Melee has none. Hitstun follows from the re
 done when: tests at kb 79/81 show tumble false/true. A crouch-cancelled 90-KB hit gives kb 60, no tumble, hitstun 24.
 
 ### M0-HIT-05 DI correctness
-status: ASSIGNED 9a5dc91 (last-hitlag-frame read VERIFIED 97daeb3, section 70 checks; FAILED part: applyDI recomputes the vector from baseLaunch and overwrites the crouch-cancel kbVy 0, DIs grounded 0-deg hits upward, and still applies DI on the hit frame: REVIEW item 1, section 70 TODO lines "M0-HIT-05b")
+status: ASSIGNED 590135f (REVIEW item 3, NOT ATTEMPTED at 9a5dc91 and 7394cf4; last-hitlag-frame read VERIFIED 97daeb3, section 70 checks; FAILED part: applyDI recomputes the vector from baseLaunch and overwrites the crouch-cancel kbVy 0, DIs grounded 0-deg hits upward, and still applies DI on the hit frame: REVIEW item 1, section 70 TODO lines "M0-HIT-05b")
 area: hit   deps: -   size: S
 why: The DI is "victim-only, up to 18 degrees". Melee DI uses the stick position on the **last frame of hitlag**, perpendicular component only, and an 18° maximum at full perpendicular deflection. It does not apply to hits that cause no tumble? [verify: Melee DI applies to all knockback.]
 spec: Test a 45° launch with the stick held at 90° to the launch versus parallel. Perpendicular gives a ±18° change, parallel gives 0°, a half-perpendicular deflection scales by sin². Stick reading uses the hitlag's last frame, not the hit frame.
 done when: a test with the stick changed during hitlag (wrong direction on frame 1, right direction on the last frame) gets the last-frame DI.
 
 ### M0-HIT-06 SDI and ASDI
-status: ASSIGNED 9a5dc91 (REVIEW item 2, tests section 77; verified 2026-12-05: SmashWiki "Smash directional influence" SDI 6 / ASDI 3 Melee units, C-stick overrides for ASDI, ASDI down = floorhug; SmashWiki "Crouch cancel": a CC non-tumble hit stays grounded only if down is held at the end of hitlag. Ours: SDI 31.56, ASDI 15.78 (x5.26); floorhug for kb < 80 replaces the CC kb < 60 stand-in)
+status: ASSIGNED 590135f (REVIEW item 4, NOT ATTEMPTED at 9a5dc91 and 7394cf4; tests section 77; verified 2026-12-05: SmashWiki "Smash directional influence" SDI 6 / ASDI 3 Melee units, C-stick overrides for ASDI, ASDI down = floorhug; SmashWiki "Crouch cancel": a CC non-tumble hit stays grounded only if down is held at the end of hitlag. Ours: SDI 31.56, ASDI 15.78 (x5.26); floorhug for kb < 80 replaces the CC kb < 60 stand-in)
 area: hit   deps: M0-HIT-02   size: M
 why: SDI exists at 6 units per flick. Melee SDI is about 6 units [verify: 6 Melee units → convert with M0-HIT-03's factor] per qualifying stick input (a new direction past the deadzone). ASDI (an automatic 3 units in the held direction on the last hitlag frame, C-stick overriding the control stick) is missing.
 spec: Add ASDI: on the last hitlag frame, move the victim 3 Melee units (converted) in the C-stick direction if the C-stick is out of deadzone, else in the control stick direction. ASDI down on the ground into a crouch-cancelled hit keeps the victim grounded (the "ASDI down" technique).
@@ -259,14 +259,14 @@ spec: Use the Melee formula. Every new direction or button press reduces the tim
 done when: tests: the timer at 0%/100% = 76/236 frames with no mashing. 10 mash inputs reduce it by 60.
 
 ### M0-GRAB-02 Grab range, grab frame data, dash grab
-status: ASSIGNED 9c58297 ([READY] in REVIEW.md Backlog, tests section 80; grab-as-joint-hitbox for debugHitboxes left for later)
+status: ASSIGNED 590135f (REVIEW item 5, tests section 80; grab-as-joint-hitbox for debugHitboxes left for later)
 area: grab   deps: -   size: S
 why: The grab is a 30-frame action. Melee standing grab: active frames 7-8, total 30 [verify]. Dash grab: active 11-12, total 40 [verify]. We have no dash grab: a grab while dashing uses the standing grab.
 spec: Add the `dashgrab` action (longer reach, more end lag). Make the grab hitbox a joint hitbox from the hand like other hitboxes, so `debugHitboxes` shows it.
 done when: frame data and reach tests for grab and dash grab. A missed dash grab is punishable for 25+ frames.
 
 ### M0-GRAB-03 Throws as real hitboxes
-status: ASSIGNED 7394cf4 (REVIEW item 4, tests section 79; the 12 throws are already in the frame-data golden file, section 75)
+status: ASSIGNED 590135f (REVIEW item 2; first assigned 7394cf4, NOT ATTEMPTED; tests section 79; the 12 throws are already in the frame-data golden file, section 75)
 area: grab   deps: -   size: S
 why: Throws apply knockback directly. In Melee a throw's knockback uses the thrower's weight-independent values with the victim's weight [verify], and some throws have hitboxes that hit other players (relevant at 4 players).
 spec: Give each throw bkb/kbg/angle/dmg in the attacks table (`fthrow`, `bthrow`, `uthrow`, `dthrow`) so the frame-data dump includes them and fighters can override them. A throw's release frame is per throw.
@@ -315,7 +315,7 @@ spec: `FIGHTERS[key].wallJump` boolean checked by every wall-jump path (player, 
 done when: section 53 TODO line passes; CPU recovery checks unchanged.
 
 ### M0-ATK-01 Landing lag per aerial, L-cancel
-status: ASSIGNED 7394cf4 (REVIEW item 5, tests section 81; landing lag per aerial is already in the golden file, section 75)
+status: DONE ad91fee (verified at review 590135f: section 81 promoted to check(); override nair 30 / L-cancel 15 / heavy 36, fair 22; frame-data golden file unchanged)
 area: atk   deps: -   size: S
 why: The L-cancel window of 7 frames matches Melee. Melee landing lag is per aerial and per fighter (e.g. Fox nair 15/7 [verify]). It halves when L-cancelled. Check whether ours is per aerial.
 spec: `landingLag` field per aerial and per fighter. L-cancel halves it (floor). Add the autocancel windows (M1-ATK-04).
@@ -329,7 +329,7 @@ spec: Charge max 60 frames (the GDD may keep 40 as a deliberate deviation; low t
 done when: a deviations row or a changed test.
 
 ### M0-ATK-03 Hit-once-per-move rule and multi-hit moves
-status: ASSIGNED 7394cf4 (REVIEW item 3, tests section 78; spec and tests by the owner session 9c58297)
+status: ASSIGNED 590135f (REVIEW item 1; first assigned 7394cf4, NOT ATTEMPTED; tests section 78; spec and tests by the owner session 9c58297)
 area: atk   deps: -   size: S
 why: `hitThisMove` marks one hit per move. Melee moves can have multiple hitboxes with different IDs, so multi-hit moves (drills, jab combos) can hit several times. Hitboxes of the same move group share one hit per victim.
 spec: Replace `hitThisMove` with a per-victim hit record keyed by hitbox group, reset per "hit group" frame list (`attacks[t].rehit: [frames]`). Needed for multi-hit moves of the new fighters.

@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*. `ROADMAP.md` (reviewer-owned, owner-approved 2026-12-04) is the long-term to-do list toward 1.0 and beyond; its "Owner decisions" section is binding on both agents.
 
-Last updated: 2026-12-05, build `8dcf8db` (2392 lines; settings sanitising, sim-side KO slow motion, 4-step cap, DI on the last hitlag frame, Sakurai angle 361, Melee fast-fall rule, CPU wall-jump kick, fast-fall and helpless poses), tests 439/439 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-05, build `ad91fee` (2392 lines; per-fighter aerial landing lag override, settings sanitising, sim-side KO slow motion, 4-step cap, DI on the last hitlag frame, Sakurai angle 361, Melee fast-fall rule, CPU wall-jump kick, fast-fall and helpless poses), tests 467/467 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -156,7 +156,7 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 | Ground movement (M0-MOV-03 audit) | walk by tilt (3 speeds), initial dash (fixed frames, reversible = dash-dance), run, run brake, run turnaround, smash vs tilt turn | two speeds only: `vx` is set instantly to `s.walk` or `s.dash` each frame the stick is held; dash = keyboard double-tap within 15 frames, stick past 0.6 on touch / pads; no initial-dash state (turning is instant on any frame, so "dash-dancing" is free and has no fixed window); no run state, no run brake (release = `groundFriction` 0.78 per frame), no turn animation | none | - | M1-MOV-01..05 |
 | Jumpsquat | per fighter (3-8) | same for every fighter: takeoff on the 3rd frame counting the press frame; hop height by hold at takeoff plus a 4-frame late-release window (`hopT`) | none | - | M0-MOV-01 [READY]: Stick 4 / Zip 3 / Brick 6, hop decided on the last squat frame |
 | Smash charge | up to 60 frames, x1.3671 | 40 frames (`CHARGE_MAX`), x1.367 | none (owner: 60) | no: go Melee | M0-ATK-02 [READY] |
-| Landing lag | per aerial and fighter | per aerial (`AIR_LANDING_LAG`), same for every fighter; L-cancel halves it (ceil) | none | - | M0-ATK-01 |
+| Landing lag | per aerial and fighter | per aerial (`AIR_LANDING_LAG`), overridable per fighter by `FIGHTERS[key].moves[type].landingLag` (`ad91fee`; no fighter sets one yet); L-cancel halves it (ceil), heavy +6 | none (values still the shared table) | - | M0-ATK-01 DONE |
 | Hit rule | per hitbox ID, multi-hit moves | one hit per move (`hitThisMove`) | none | - | M0-ATK-03 |
 | Meteor vs spike (M0-HIT-08 audit) | 260-280 degrees = meteor (cancellable with a jump or up-B from 8 frames after hitlag); other downward angles = spike | downward moves: `dair` 270 and air `dspecial` 270 (ground `dspecial` 35, Brick's override keeps the angles) = both meteors by angle, but there is no meteor cancel: the victim can't act until hitstun ends (section 64) | none | - | M1-HIT-03 |
 | Walls | wall tech, wall jump (by fighter), bounce | wall tech, wall-tech jump, wall jump for all fighters (vx 7), bounce 0.5 | none (owner: per fighter, Brick can't) | no: go Melee | [READY] wall jump per fighter |

@@ -2873,7 +2873,7 @@ function poseOf(g, q) {
     !!T && Object.values(T).every(x => x.release === 8) && typeof tdf === 'function', `${JSON.stringify(T)}, throwData ${typeof tdf}`);
 }
 
-// ---------- 80. [READY] ROADMAP M0-GRAB-02: dash grab (TODO until assigned and verified) ----------
+// ---------- 80. ROADMAP M0-GRAB-02: dash grab (assigned at 590135f, TODO until verified) ----------
 // Melee: standing grab active frames 7-8 of 30; dash grab active 11-12 of 40 with longer reach (M2K's frame data). Ours has
 // only the standing grab: Z while dashing starts the same 30-frame grab. Measured with the Z key on a grounded P1.
 {
@@ -2890,11 +2890,11 @@ function poseOf(g, q) {
   };
   const st = grabRun(false), dg = grabRun(true), dgHit = grabRun(true, 62), stFar = grabRun(false, 62), stHit = grabRun(false, 40);
   check('M0-GRAB-02 (guard): Z standing still starts the 30-frame standing grab, catches at 40 units on frame 7-8 and misses at 62 units', st.type === 'grab' && st.frames === 29 && stFar.grabbedAt < 0 && (stHit.grabbedAt === 7 || stHit.grabbedAt === 8), `standing whiff ${JSON.stringify(st)} (29 updates = the 30-frame action counting the press frame), at 40 ${JSON.stringify(stHit)}, at 62 ${JSON.stringify(stFar)}`);
-  todo('[READY] M0-GRAB-02: Z while dashing starts ACTIONS.dashgrab, 40 frames on a whiff (28 frames of end lag after its active frames 11-12)', dg.type === 'dashgrab' && dg.frames === 39, JSON.stringify(dg) + ' (39 updates = a 40-frame action, same counting as the 29 of the standing grab)');
-  todo('[READY] M0-GRAB-02: the dash grab reaches a victim held 62 units ahead (standing grab reach 54) and catches on frame 11 or 12', dgHit.type === 'dashgrab' && (dgHit.grabbedAt === 11 || dgHit.grabbedAt === 12), JSON.stringify(dgHit));
+  todo('M0-GRAB-02: Z while dashing starts ACTIONS.dashgrab, 40 frames on a whiff (28 frames of end lag after its active frames 11-12)', dg.type === 'dashgrab' && dg.frames === 39, JSON.stringify(dg) + ' (39 updates = a 40-frame action, same counting as the 29 of the standing grab)');
+  todo('M0-GRAB-02: the dash grab reaches a victim held 62 units ahead (standing grab reach 54) and catches on frame 11 or 12', dgHit.type === 'dashgrab' && (dgHit.grabbedAt === 11 || dgHit.grabbedAt === 12), JSON.stringify(dgHit));
 }
 
-// ---------- 81. ROADMAP M0-ATK-01: per-fighter landing lag (assigned at 7394cf4, TODO until verified) ----------
+// ---------- 81. ROADMAP M0-ATK-01: per-fighter landing lag (VERIFIED ad91fee, review 590135f) ----------
 // Melee landing lag is per aerial AND per fighter. Ours is one table for everyone (AIR_LANDING_LAG). A move override
 // FIGHTERS[key].moves[type].landingLag must win (L-cancel halves it, heavy still adds 6).
 {
@@ -2910,7 +2910,7 @@ function poseOf(g, q) {
   const base = [landLag('nair', false), landLag('nair', true)], ov = { nair: { landingLag: 30 } };
   const o = [landLag('nair', false, ov), landLag('nair', true, ov), landLag('nair', false, ov, true), landLag('fair', false, ov)];
   check('M0-ATK-01 (guard): Stick nair landing lag 14, L-cancelled 7', base[0] === 14 && base[1] === 7, JSON.stringify(base));
-  todo('M0-ATK-01: a move override moves.nair.landingLag = 30 gives nair 30 / L-cancelled 15 / heavy 36, and leaves fair at its table value (22)',
+  check('M0-ATK-01: a move override moves.nair.landingLag = 30 gives nair 30 / L-cancelled 15 / heavy 36, and leaves fair at its table value (22)',
     o[0] === 30 && o[1] === 15 && o[2] === 36 && o[3] === 22, JSON.stringify(o));
 }
 

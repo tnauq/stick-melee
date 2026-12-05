@@ -1,3 +1,11 @@
+## 2026-12-05T08:47-06:00 [REVIEW] reviewed 590135f
+- Health OK: `REVIEWER=1 bash tools/check.sh` passes, index.html 2392 lines, all fuzzes and the 36,000-frame soak clean, KO table on target.
+- Tests 467/467 (section 81 M0-ATK-01 promoted to check()); TODO 0/86.
+- DEV_RULES violations: no index.html damage. Process (DEV_RULES 4a, 2nd time): `ad91fee` committed only item 5 of 5 and its CHANGELOG entry is silent on items 1-4. `tools/check.sh` now enforces the item order from the new `tools/pass-order.txt` (a later or backlog TODO may pass only when every earlier assigned item passes or is named `SKIPPED <ID>` in the CHANGELOG above the newest [REVIEW] entry); DEV_RULES 4a updated. Guard tested in a scratch clone (blocks, then passes once the SKIPPED lines are written).
+- Verified: M0-ATK-01 per-fighter landing lag (`ad91fee`). Not attempted: M0-HIT-05b, M0-HIT-06 (2nd time), M0-ATK-03, M0-GRAB-03.
+- ROADMAP: M0-ATK-01 DONE ad91fee; ASSIGNED 590135f: M0-ATK-03, M0-GRAB-03, M0-HIT-05, M0-HIT-06 (re-assigned), M0-GRAB-02 (from [READY] backlog 1).
+- Assigned (new order): 1 M0-ATK-03 hit groups, 2 M0-GRAB-03 throw data, 3 M0-HIT-05b DI fix, 4 M0-HIT-06 SDI/ASDI, 5 M0-GRAB-02 dash grab (TODO names renamed from "[READY] M0-GRAB-02").
+
 ## 2026-12-05T08:43 [MANUAL] [READY] M1-ATK-01 smash by flick (owner session)
 - REVIEW.md Backlog item 52: stick flick (analog: neutral to full within 2 frames; keyboard: direction on the same frame) + A = smash, before the dash attack; tests section 125 (keyboard and analog pad stub). Section 5's keyboard tilt cases now hold the direction one frame before A.
 - Scratch run with items 22-52: 466/466 checks, 42 new TODO lines pass.

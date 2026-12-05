@@ -67,4 +67,22 @@ out=$(node tests/sim.js 2>&1); code=$?
 echo "$out" | tail -1
 if [ $code -ne 0 ]; then echo "$out" | grep -E '^FAIL' | head -20; fail "tests failed."; fi
 
+# DEV_RULES 4a: items in order. A later item (or a backlog item) may pass only if every earlier unfinished
+# assigned item is named "SKIPPED <ID>" (with its TODO output) in the CHANGELOG text above the newest [REVIEW] entry.
+if [ "${REVIEWER:-0}" != "1" ] && [ -f tools/pass-order.txt ]; then
+  ord=$(printf '%s\n' "$out" | node -e '
+const fs = require("fs");
+const items = fs.readFileSync("tools/pass-order.txt", "utf8").split("\n").filter(l => l && !l.startsWith("#")).map(l => { const [id, pre] = l.split("\t"); return { id, pre }; });
+const log = fs.readFileSync("CHANGELOG.md", "utf8"); const cut = log.search(/^## .*\[REVIEW\]/m); const pending = cut < 0 ? log : log.slice(0, cut);
+const todos = fs.readFileSync(0, "utf8").split("\n").filter(l => /^TODO-(PASS|FAIL)  /.test(l)).map(l => ({ pass: l.startsWith("TODO-PASS"), name: l.slice(11) }));
+const idx = t => items.findIndex(it => t.name.startsWith(it.pre));
+const open = items.map((it, i) => todos.some(t => idx(t) === i && !t.pass));
+const bad = [];
+for (const t of todos) { if (!t.pass) continue; const k = idx(t), lim = k < 0 ? items.length : k;
+  for (let i = 0; i < lim; i++) if (open[i] && !pending.includes("SKIPPED " + items[i].id) && !bad.includes(items[i].id)) bad.push(items[i].id); }
+if (bad.length) console.log(bad.join(" "));
+')
+  [ -z "$ord" ] || fail "a later item passes while earlier assigned item(s) are unfinished: $ord. Do the items in REVIEW.md order. If you really cannot finish one, write \"SKIPPED <ID>\" with its TODO output and what you tried in your CHANGELOG entry (DEV_RULES 4a)."
+fi
+
 echo "OK: $F is $new lines (was $old), script parses, tests pass. Safe to commit."
