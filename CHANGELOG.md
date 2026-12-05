@@ -1,3 +1,14 @@
+## 2026-12-04T22:16:01-06:00 [IMPLEMENT] Title music, KO sting and ducking
+
+- Added SONGS.title {bpm:96, bass/lead 16 notes}. openMenu starts MUSIC.start('title'). update ticks MUSIC on menu. MUSIC duckT=60 on sting, gain *0.4 while ducking. sting plays 84/79/72/67 square. koEffects calls MUSIC.sting.
+- tools/check.sh: OK (2322 lines, 365 passed, todo 13/15).
+- TODO-PASS  Item 3: the title screen (matchState menu) plays SONGS.title: 40+ notes in 10 s at Music Low, 4+ pitches, and SONGS.title.bpm is 96  (notes 94, pitches 12, bpm 96)
+- TODO-PASS  Item 3: FIGHT! switches from the title tune to the stage tune (battlefield lead 440 Hz is scheduled within 2 s)  (state playing, first 110,440,220,523,110,98,659,196)
+- TODO-PASS  Item 3: Music Off: the title schedules no notes  (0 notes)
+- TODO-PASS  Item 3: a KO plays a 4-note sting on the music output (MIDI 84, 79, 72, 67 = 1047/784/523/392 Hz) within 0.45 s  (stage lost true, notes in KO window 1047,784,523,392)
+- TODO-PASS  Item 3: music ducks to 40% (gain 0.35-0.45 x normal) for frames 2-50 after the KO and is back to normal by frame 100  (normal 0.0750, during 0.40-0.40, after 1.00)
+- TODO-PASS  Item 3: with Music Off a KO schedules no sting  (0 notes)
+
 ## 2026-12-04T22:14:48-06:00 [IMPLEMENT] Wall jump from stage walls
 
 - Wall contact sets wallT=8, wallDir away. Countdown next to techT. Jump branch before DJ: if wallT && !wallJumped && !helpless etc, vy=dj, vx=wallDir*7, set wallJumped. Reset wallJumped on landing (jumps=2) and ledge grab (jumps=1). Init fields on players.

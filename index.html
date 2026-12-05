@@ -1512,9 +1512,10 @@ const MUSIC_VOLS = [0, 0.3, 0.6], MUSIC_NAMES = ['Off', 'Low', 'High'];
 const SONGS = {   // MIDI note per 16th step, 0 = rest
   battlefield: { bpm: 132, bass: [45, 0, 57, 45, 43, 0, 55, 43, 41, 0, 53, 41, 43, 0, 50, 47], lead: [69, 0, 72, 0, 76, 0, 74, 72, 67, 0, 71, 0, 74, 0, 72, 71] },
   fd:          { bpm: 104, bass: [38, 0, 38, 45, 36, 0, 36, 43, 34, 0, 34, 41, 33, 0, 40, 45], lead: [62, 0, 0, 65, 64, 0, 0, 60, 62, 0, 65, 0, 69, 0, 67, 0] },
+  title:       { bpm: 96,  bass: [40, 0, 47, 45, 43, 0, 41, 48, 40, 0, 45, 43, 47, 0, 41, 40], lead: [64, 0, 67, 0, 71, 69, 65, 0, 72, 0, 67, 64, 69, 0, 65, 67] },
 };
 const MUSIC = (() => {
-  let ac = null, out = null, song = null, step = 0, nextT = 0;
+  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0;
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
   function ensure() {
     if (!MUSIC_VOLS[settings.music]) return null;
@@ -1524,7 +1525,7 @@ const MUSIC = (() => {
       try { ac = new C(); out = ac.createGain(); out.connect(ac.destination); } catch (e) { ac = null; return null; }
     }
     if (ac.state === 'suspended' && ac.resume) ac.resume();
-    out.gain.value = MUSIC_VOLS[settings.music] * 0.25;
+    out.gain.value = MUSIC_VOLS[settings.music] * 0.25 * (duckT > 0 ? 0.4 : 1);
     return ac;
   }
   function note(n, t, dur, type, vol) {
@@ -1537,6 +1538,7 @@ const MUSIC = (() => {
     unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
     start(stage) { song = SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
     tick() {
+      if (duckT > 0) duckT--;
       if (!song) return; const a = ensure(); if (!a) return;
       const sp = 60 / song.bpm / 4;
       if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
@@ -1546,6 +1548,10 @@ const MUSIC = (() => {
         if (song.lead[i]) note(song.lead[i], nextT, sp * 1.5, 'square', 0.16);
         step++; nextT += sp;
       }
+    },
+    sting() {
+      const a = ensure(); if (!a) return; duckT = 60;
+      [84, 79, 72, 67].forEach((n, i) => note(n, a.currentTime + 0.02 + i * 0.07, 0.1, 'square', 0.6));
     },
   };
 })();
@@ -1640,10 +1646,12 @@ function koEffects(p) {
   screenFlash = 12; shake = 24; slowmo = 40;
   spawnBlood(x, y, 40, Math.cos(ang), Math.sin(ang), 9);
   SFX.ko();
+  MUSIC.sting();
 }
 
 function update() {
   frame++;
+  if (matchState === "menu") MUSIC.tick();
   if (matchState !== "playing") return;
   MUSIC.tick();
   if (countdown > 0) { countdown--; if (countdown % 60 === 0) SFX.count(countdown === 0); return; }
@@ -2180,6 +2188,7 @@ function startMatch(opts = {}) {
 }
 function openMenu() {
   matchState = 'menu'; refreshMenu();
+  MUSIC.start('title');
   show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
 }
 // Training: put both players back at spawn, 0%, with no action, grab, attack or shield in progress.
