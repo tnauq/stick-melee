@@ -1,3 +1,10 @@
+## 2026-12-05T23:19:10-06:00 [IMPLEMENT] M0-MOV-04 wall jump per fighter
+- Added wallJump: true on FIGHTERS.stick and FIGHTERS.zip, false on brick
+- Gated three wall-jump conditions with p.s.wallJump && (controlPlayer, CPU recovery, walltech jump)
+- check.sh: OK (508 passed)
+- TODOs:
+  TODO-PASS  Wall jump per fighter (owner decision 22): FIGHTERS.stick/zip.wallJump true, brick false, and Brick against the wall pressing jump does not kick (rise < 5)  (flags true/true/false, brick {"rise":0,"dx":0,"jumps":0})
+
 ## 2026-12-05T23:17:50-06:00 [IMPLEMENT] M0-HIT-07b angle 361 for jab/ftilt/nair
 - Changed angle to 361 on attacks.jab, attacks.ftilt, attacks.nair
 - check.sh: OK (508 passed)
