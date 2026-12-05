@@ -3998,5 +3998,16 @@ function poseOf(g, q) {
   todo('[READY] M1-ART-05: in training, a hit draws two launch lines (grey dashed = no DI #9a9aa8, yellow = with DI #ffd23f) for 60 frames; none in versus or after 60 frames', tr === 2 && vs === 0 && late === 0, JSON.stringify({ tr, vs, late }));
 }
 
+// ---------- 136. [READY] ROADMAP M1-INP-02 (binding layer): key remapping, conflicts, saved bindings (TODO until assigned and verified) ----------
+{
+  const jabWith = (bind, key) => { const g = boot(); g.settings.bindings = bind; ground(g); const a = p(g, 0); g.keys[key] = true; g.update(); g.keys[key] = false; let got = null; for (let i = 0; i < 6 && !got; i++) { g.update(); got = a.attackType; } return got; };
+  const b = { '1p': { attack: ['KeyU'] } };
+  const r = { u: jabWith(b, 'KeyU'), j: jabWith(b, 'KeyJ'), dflt: jabWith(undefined, 'KeyJ') };
+  const g = boot(); g.settings.bindings = { '1p': { grab: ['KeyJ'] } }; const conf = tryVal(() => g.opt("bindingConflicts('1p')"));
+  const san = tryVal(() => g.opt('sanitizeSettings')({ bindings: { '1p': { attack: ['KeyU'], jump: [5], evil: ['KeyQ'] }, x: {} } }).bindings);
+  todo('[READY] M1-INP-02: settings.bindings["1p"].attack = ["KeyU"] makes U attack and J do nothing (default J still attacks); binding grab to J (attack\'s key) is reported by bindingConflicts; saved bindings keep valid key lists only',
+    r.u === 'jab' && r.j === null && r.dflt === 'jab' && Array.isArray(conf) && conf.length === 1 && san && JSON.stringify(san) === '{"1p":{"attack":["KeyU"]}}', JSON.stringify({ r, conf, san }));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

@@ -1,3 +1,6 @@
+## 2026-12-05T09:12 [MANUAL] Open M1 items, batch 7: [READY] key remapping binding layer (owner session)
+- REVIEW.md Backlog item 65; tests section 136. Scratch run with items 22-65: 470/470 checks, 56 new TODO lines pass.
+
 ## 2026-12-05T09:09 [MANUAL] Open M1 items, batch 6: [READY] impact frame + reduced flashing, training DI indicator (owner session)
 - REVIEW.md Backlog items 63-64; tests sections 134-135. The harness records every `stroke()`'s strokeStyle (`boot(w, h, { strokes })`).
 - Scratch run with items 22-64: 470/470 checks, 55 new TODO lines pass.

@@ -339,7 +339,11 @@ ROADMAP "Owner decisions (2026-12-05)" 16-23: Melee-accurate by default (the low
 64. [READY] Training DI indicator (ROADMAP M1-ART-05). Added by the owner session 2026-12-05.
    - Change: in `applyHit`, next to `victim.diPending = true;`: `if (gameMode === 'training') victim.diShowT = 60;`; `update()` decrements every player's `diShowT`. In `render`, before the impact frame (item 63) or after the fighters: for each player with `diShowT > 0`, from (x, y - 20), a 140-unit grey dashed line (`#9a9aa8`, `setLineDash([8, 6])`) along `baseLaunch` and a solid yellow one (`#ffd23f`) along `launch` (screen y flips: `y - sin(angle) x L`), alpha fading over the last 20 frames.
    - Done when: section 135's TODO line passes (the harness records each `stroke()`'s `strokeStyle`).
-65. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+65. [READY] Key remapping, binding layer (ROADMAP M1-INP-02, part 1). Added by the owner session 2026-12-05.
+   - Change: `BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown']`; `function activeKeymap(set)` ('1p', '2p0', '2p1') returns the default map with any `settings.bindings[set][action]` key list replacing that action; `sampleP1Input` uses `const KM = activeKeymap(two ? '2p' + slot : '1p');`. `function bindingConflicts(set)` lists keys bound to two actions ("KeyJ: attack / grab"). `sanitizeSettings` keeps `bindings` per set and action only for arrays of 1-4 key codes matching `/^[A-Za-z0-9]{2,20}$/`, dropping anything else (no default key, so absent = today's keys).
+   - Out of scope (part 2): the Controls screen with "press a key" capture, the conflict warning UI, reset to defaults, pad bindings.
+   - Done when: section 136's TODO line passes.
+66. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.
