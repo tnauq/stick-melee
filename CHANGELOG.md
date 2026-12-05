@@ -1,3 +1,8 @@
+## 2026-12-05T04:00-06:00 [MANUAL] Roadmap M0 round 9: [READY] Melee dodge frame data per fighter (owner session)
+- Reviewer-side only; index.html untouched.
+- ROADMAP ASSIGNED as [READY] Backlog item 8: M0-DEF-03 (section 85: every fighter rolls 4-16 of 22, spot dodges 2-16 of 22, air dodges 4-20 of 30; Melee roll 4-19/31, spot dodge 2-15/22 .. 3-20/32, air dodge 4-29/49, verified against the SmashWiki tables). Targets: Stick roll 31 / spot 27, Zip 31 / 22, Brick 34 / 32, air dodge 49 for all; roll distance kept at 74. Scratch run: all checks pass, frame-data golden and pose test unchanged. GDD deviations row updated with the verified values.
+- Tests: 437/437.
+
 ## 2026-12-05T03:58-06:00 [MANUAL] Roadmap M0 round 8: [READY] STICK table + per-fighter air jumps, air-friction finding (owner session)
 - Reviewer-side only; index.html untouched.
 - ROADMAP ASSIGNED as [READY] Backlog items 6-7: M0-INPUT-02 (section 83: 20+ literal thresholds in sampleP1Input / pollPadButtons; one STICK table, same values), M0-MOV-02b (section 84: per-fighter `airJumps`, today hard-coded 2/1 in 8 places). Both run in a scratch copy: all checks pass.

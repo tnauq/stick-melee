@@ -2957,5 +2957,31 @@ function poseOf(g, q) {
   check('M0-MOV-02c (guard): with the stick neutral, or in hitstun with the stick held, air friction still slows the drift (below 3 after 20 frames)', neutral < 3 && stunHeld < 3, `neutral ${neutral}, hitstun + held ${stunHeld}`);
 }
 
+// ---------- 85. [READY] ROADMAP M0-DEF-03: Melee roll / spot dodge / air dodge frame data, per fighter (TODO until assigned and verified) ----------
+// Melee (SmashWiki Roll / Spot dodge / Air dodge tables): roll intangible 4-19 of 31 for most of the cast (Yoshi 34), spot dodge
+// 2-15 of 22 for light fighters, 2-18 of 27 (Marth), 3-20 of 32 (Zelda), air dodge 4-29 of 49. Ours: roll 4-16 of 22, spot dodge
+// 2-16 of 22, air dodge 4-20 of 30, the same for every fighter. Targets: Stick roll 4-19/31, spot 2-18/27; Zip roll 4-19/31,
+// spot 2-15/22; Brick roll 4-19/34, spot 3-20/32; air dodge 4-29/49 for all. Roll distance stays about 74 units.
+// Measured: the action's frame counter (a.t) on every update while it runs, and isIntangible() on each of those frames.
+{
+  const dodge = (fighter, type) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2;
+    if (type === 'airdodge') Object.assign(a, { y: pl.y - 500, onGround: false, vx: 0, vy: 0 });
+    const x0 = a.x; g.startAction(a, type, type === 'roll' ? { dir: 1 } : {});
+    let last = 0, inv = [];
+    for (let i = 0; i < 80; i++) { if (type === 'airdodge') a.y = Math.min(a.y, pl.y - 300); g.update(); if (!(a.action && a.action.type === type)) break; last = a.action.t; if (g.isIntangible(a)) inv.push(a.action.t); }
+    return { dur: last + 1, inv: inv.length ? [inv[0], inv[inv.length - 1]] : null, dist: Math.round(Math.abs(a.x - x0)) };
+  };
+  const WANT = { stick: { roll: [31, 4, 19], spotdodge: [27, 2, 18] }, zip: { roll: [31, 4, 19], spotdodge: [22, 2, 15] }, brick: { roll: [34, 4, 19], spotdodge: [32, 3, 20] } };
+  const r = {}; for (const f of Object.keys(WANT)) r[f] = { roll: dodge(f, 'roll'), spotdodge: dodge(f, 'spotdodge'), airdodge: dodge(f, 'airdodge') };
+  const ok = (m, w) => m.dur === w[0] && m.inv && m.inv[0] === w[1] && m.inv[1] === w[2];
+  check('M0-DEF-03 (guard): the frame-counter convention: Stick spot dodge today measures 22 frames, intangible 2-16 (= ACTIONS)', (() => { const A = g0.opt('ACTIONS'); return A.spotdodge.dur !== 22 || ok(r.stick.spotdodge, [22, 2, 16]) || ok(r.stick.spotdodge, WANT.stick.spotdodge); })(), JSON.stringify(r.stick.spotdodge));
+  todo('[READY] M0-DEF-03: roll and spot dodge per fighter: Stick 31 (4-19) / 27 (2-18), Zip 31 (4-19) / 22 (2-15), Brick 34 (4-19) / 32 (3-20)',
+    Object.keys(WANT).every(f => ok(r[f].roll, WANT[f].roll) && ok(r[f].spotdodge, WANT[f].spotdodge)), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, { roll: x.roll, spot: x.spotdodge }]))));
+  todo('[READY] M0-DEF-03: air dodge 49 frames, intangible 4-29, every fighter', Object.keys(WANT).every(f => ok(r[f].airdodge, [49, 4, 29])), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, x.airdodge]))));
+  check('M0-DEF-03 (guard): a roll still travels 70-78 units for every fighter', Object.keys(WANT).every(f => r[f].roll.dist >= 70 && r[f].roll.dist <= 78), Object.keys(WANT).map(f => f + ' ' + r[f].roll.dist).join(', '));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

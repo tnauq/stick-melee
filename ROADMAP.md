@@ -175,7 +175,7 @@ spec: Defender pushback = Melee formula converted with the GDD scale (5.26 ours 
 done when: pushback grows with damage for d = 5/12/20, and a grounded attacker is pushed away from the shield.
 
 ### M0-DEF-03 Roll, spot dodge and air dodge frame data
-status: TODO
+status: ASSIGNED 1608e42 ([READY] in REVIEW.md Backlog, tests section 85; Melee values verified 2026-12-05 against the SmashWiki Roll / Spot dodge / Air dodge tables)
 area: def   deps: -   size: S
 why: Ours: roll 22 frames (intangible 4-16), spot dodge 22 (2-16), air dodge 30 (4-20). Melee varies by character, and for Fox: roll 4-19 of 35 [verify], spot dodge 2-15 of 22 [verify], air dodge 4-29 of 49 [verify]. Ours are much shorter, which makes defensive options too safe or too punishable in different ways.
 spec: Add per-fighter frame data in `FIGHTERS[key].actions` overriding `ACTIONS`. Set Stick to a Melee mid-cast average. Brick gets longer, slower rolls, Zip shorter ones.
