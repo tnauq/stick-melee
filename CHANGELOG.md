@@ -1,3 +1,11 @@
+## 2026-12-05T12:35:00-06:00 [IMPLEMENT] M0-MOV-02b per-fighter air jumps
+- FIGHTERS.stick/brick/zip.airJumps = 1.
+- All p.jumps = 2 replaced with 1 + p.s.airJumps; p.jumps = 1 with p.s.airJumps (player literals keep jumps: 2).
+- check.sh: OK (475 passed)
+- TODOs:
+  TODO-PASS  M0-MOV-02b: FIGHTERS[key].airJumps sets the midair jumps: airJumps 3 -> 3 double jumps in one airtime, and landing restores 1 + airJumps (4)  ({"used":3,"landedJumps":4})
+  TODO-PASS  M0-MOV-02b: FIGHTERS stick / brick / zip have airJumps 1  (1/1/1)
+
 ## 2026-12-05T12:30:00-06:00 [IMPLEMENT] M0-MOV-01 per-fighter jumpsquat, hop decided at takeoff
 - FIGHTERS.stick.jumpsquat=4, zip=3, brick=6.
 - Takeoff when jumpsquat >= s.jumpsquat + 2; squatHeld stored each update, full = squatHeld at takeoff.
