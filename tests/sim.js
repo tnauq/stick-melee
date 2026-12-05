@@ -3746,5 +3746,81 @@ function poseOf(g, q) {
     tc.every(x => x) && tcEarly === null, `taps 1-3 early: ${JSON.stringify(tc)}, 6 early: ${tcEarly}`);
 }
 
+// ---------- 121. [READY] M1 engine features: hitbox targets, command grabs, swept hitboxes, armor, jump-cancel windows, turn-on frames, DJC, attack routing (TODO until assigned and verified) ----------
+{
+  const base = { startup: 2, active: 4, recovery: 6, dmg: 5, bkb: 20, kbg: 50, angle: 45, hitboxes: [{ joint: 'body', dx: 25, dy: 0, r: 20 }] };
+  const hitsWith = (name, extra, setup) => { const g = boot(); ground(g); g.attacks[name] = Object.assign({}, base, extra); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0;
+    if (setup) setup(g, a, v); g.startAttack(a, name); let hit = false;
+    for (let i = 0; i < 14; i++) { const h0 = v.hp; if (!v.air) Object.assign(v, { x: a.x + 30, y: a.y }); else Object.assign(v, { x: a.x + 30, y: a.y, onGround: false, vy: 0 }); g.update(); if (v.hp > h0) hit = true; }
+    return { hit, g, a, v }; };
+  // M1-HIT-10
+  const gGround = hitsWith('slam', { targets: 'ground' }).hit, gAir = hitsWith('slam', { targets: 'ground' }, (g, a, v) => { v.air = true; }).hit;
+  const aGround = hitsWith('aa', { targets: 'air' }).hit, aAir = hitsWith('aa', { targets: 'air' }, (g, a, v) => { v.air = true; }).hit;
+  todo('[READY] M1-HIT-10: a hitbox with targets "ground" hits a grounded target and not an airborne one; "air" the reverse', gGround && !gAir && !aGround && aAir, JSON.stringify({ gGround, gAir, aGround, aAir }));
+  // M1-HIT-12
+  const cg = (() => { const g = boot(); ground(g); g.attacks.cgrab = Object.assign({}, base, { grab: true, dmg: 0 }); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.x = a.x + 30; g.keys.KeyL = false;
+    g.startAttack(a, 'cgrab'); for (let i = 0; i < 10; i++) { v.shielding = true; v.x = a.x + 30; if (v.action && v.action.type === 'grabbed') break; g.update(); }
+    return { grabbed: !!(v.action && v.action.type === 'grabbed'), holder: !!a.grabInfo, shieldHP: v.shieldHP }; })();
+  todo('[READY] M1-HIT-12: a hitbox with grab: true grabs a shielding target on contact (command grab beats shield)', cg.grabbed && cg.holder, JSON.stringify(cg));
+  // M1-HIT-09: a hitbox that jumps 60 units per frame past a target still hits it
+  const sweep = (() => { const g = boot(); ground(g); g.attacks.zoom = Object.assign({}, base, { startup: 1, active: 3, hitboxes: [{ joint: 'body', dx: 0, dy: 0, r: 8 }] }); const a = p(g, 0), v = p(g, 1);
+    const x0 = a.x; a.facing = 1; v.x = x0 + 90; v.y = a.y; g.startAttack(a, 'zoom'); let hit = false;
+    for (let k = 0; k < 6; k++) { a.x = x0 + 60 * k; a.vx = 0; v.x = x0 + 90; v.vx = 0; const h0 = v.hp; g.update(); if (v.hp > h0) hit = true; } return hit; })();
+  todo('[READY] M1-HIT-09: a body hitbox (r 8) that moves 60 units per frame across a target between two frames hits it (hitboxes swept from the last frame)', sweep, `hit ${sweep}`);
+  // M1-HIT-13: armor
+  const armor = (dmg) => { const g = boot(); ground(g); g.attacks.armd = Object.assign({}, base, { startup: 20, armor: { frames: [1, 20], threshold: 12 } }); const a = p(g, 0), b = p(g, 1); a.facing = 1; b.x = a.x + 30;
+    g.startAttack(a, 'armd'); steps(g, 3); g.opt('applyHit')(b, a, dmg, 40, 45, 100); steps(g, 1); return { still: a.attackType === 'armd', kb: Math.round(Math.hypot(a.kbVx, a.kbVy) * 10) / 10, hp: a.hp }; };
+  const a11 = armor(11), a13 = armor(13);
+  todo('[READY] M1-HIT-13: armor { frames: [1, 20], threshold: 12 }: an 11% hit deals damage but no knockback and the move continues; a 13% hit launches normally and cancels it', a11.still && a11.kb === 0 && a11.hp === 11 && !a13.still && a13.kb > 0, JSON.stringify({ a11, a13 }));
+  // M1-TECH-02: jump-cancel window
+  const jc = (pressAt) => { const g = boot(); ground(g); g.attacks.shine = Object.assign({}, base, { startup: 1, active: 3, recovery: 30, jumpCancel: [4, 999] }); const a = p(g, 0); g.startAttack(a, 'shine');
+    let air = -1; for (let i = 1; i <= 20; i++) { g.keys.KeyW = a.attackFrame === pressAt; g.update(); if (air < 0 && !a.onGround) air = i; } g.keys.KeyW = false; return air; };
+  const jc4 = jc(4), jc2 = jc(2);
+  todo('[READY] M1-TECH-02: a move with jumpCancel [4, 999] cancels into a jump when jump is pressed on its frame 4 (airborne well before the move would end); pressed on frame 2 it does not', jc4 > 0 && jc4 <= 10 && (jc2 < 0 || jc2 > 30), `airborne after ${jc4} (frame 4 press), ${jc2} (frame 2 press)`);
+  // M1-ATK-15: turnOn
+  const tn = (() => { const g = boot(); ground(g); g.attacks.spin = Object.assign({}, base, { turnOn: 3 }); const a = p(g, 0); a.facing = 1; g.startAttack(a, 'spin'); steps(g, 20); return a.facing; })();
+  todo('[READY] M1-ATK-15: a move with turnOn: 3 leaves the attacker facing the other way', tn === -1, `facing ${tn}`);
+  // M1-ATK-13: double-jump cancel
+  const djc = (flag) => { const g = boot(); ground(g); const a = p(g, 0); g.FIGHTERS.stick.djc = flag;
+    g.keys.KeyW = true; steps(g, 8); g.keys.KeyW = false; steps(g, 20); g.keys.KeyW = true; g.update(); g.keys.KeyW = false; steps(g, 4); const y0 = a.y;
+    g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let minY = a.y; for (let i = 0; i < 25; i++) { g.update(); minY = Math.min(minY, a.y); } g.FIGHTERS.stick.djc = undefined; return Math.round(y0 - minY); };
+  const withD = djc(true), without = djc(false);
+  todo('[READY] M1-ATK-13: with djc, an aerial 5 frames after the double jump (past the tap-jump up-air refund window) stops its rise (rises < 25 more); without djc it keeps rising (>= 40)', withD < 25 && without >= 40, `rise with djc ${withD}, without ${without}`);
+  // M1-ATK-08
+  const r8 = (() => { const g = boot(); ground(g); const f = tryVal(() => g.opt('atkRoute')); return typeof f === 'function' ? JSON.stringify(f(p(g, 0), { move: 0, up: false, down: false }, 'A', false)) : 'missing'; })();
+  todo('[READY] M1-ATK-08: atkRoute(p, inp, kind, heavy) exists and routes a neutral A to the jab (every A / B press goes through it)', r8 === '["jab",false]', r8);
+}
+
+// ---------- 122. [READY] ROADMAP M1-GRAB-02 jump-cancelled grab; wavedash from every start state; soak test (TODO until assigned and verified) ----------
+{
+  const mk = f => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); return g; };
+  const jcg = (() => { const g = mk('stick'), a = p(g, 0); g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 20);
+    g.keys.KeyW = true; g.update(); g.keys.KeyW = false; g.keys.KeyZ = true; g.update(); g.keys.KeyZ = false; let act = null;
+    for (let i = 0; i < 6 && !act; i++) { g.update(); if (a.action) act = a.action.type; } for (const k in g.keys) g.keys[k] = false; return { act, ground: a.onGround }; })();
+  todo('[READY] M1-GRAB-02: Z pressed during jumpsquat (out of a run) grabs on the ground instead of jumping (Melee jump-cancelled grab)', jcg.act === 'grab' && jcg.ground, JSON.stringify(jcg));
+  const sg = (() => { const g = mk('stick'), a = p(g, 0); g.keys.KeyL = true; steps(g, 5); g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; const r1 = a.action && a.action.type;
+    g.keys.KeyL = false; const h = mk('stick'), b = p(h, 0); h.keys.KeyL = true; steps(h, 5); h.keys.KeyZ = true; h.update(); h.keys.KeyZ = false; h.keys.KeyL = false; return [r1, b.action && b.action.type]; })();
+  check('M1-GRAB-02 (shield grab): A or Z while shielding = grab (Melee)', sg[0] === 'grab' && sg[1] === 'grab', JSON.stringify(sg));
+  const wd = [];
+  for (const f of ['stick', 'zip', 'brick']) for (const from of ['shield', 'stand', 'run']) {
+    const g = mk(f), a = p(g, 0);
+    if (from === 'shield') { g.keys.KeyL = true; steps(g, 5); g.keys.KeyL = false; }
+    if (from === 'run') { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 20); g.keys.KeyD = false; }
+    const xs = a.x, ys = a.y; g.keys.KeyW = true; g.update(); g.keys.KeyW = false; g.keys.KeyD = true; g.keys.KeyS = true;
+    let dodged = false; for (let i = 0; i < 8; i++) { if (!a.onGround && !dodged) { g.keys.KeyL = true; g.update(); g.keys.KeyL = false; dodged = true; } else g.update(); }
+    steps(g, 20); for (const k in g.keys) g.keys[k] = false;
+    wd.push({ f, from, d: Math.round(a.x - xs), level: Math.abs(a.y - ys) < 1 });
+  }
+  check('M1-TECH-01: a wavedash (jump, then air dodge down-forward on the first airborne frame) works for every fighter from a stand, out of shield and out of a run: >= 60 units, back on the ground', wd.every(r => r.d >= 60 && r.level), wd.map(r => `${r.f}/${r.from} ${r.d}`).join(', '));
+  // M1-TEST-02: soak test, 36,000 frames (10 minutes) of CPU vs scripted P1 on both stages: no throw, every number finite, percent within 0-999
+  let err = null, bad = null;
+  for (const stage of ['battlefield', 'fd']) { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'brick', level: 3, stage } }); g.setCpu(true);
+    try { for (let i = 0; i < 18000 && !bad; i++) { const t = i % 41; g.keys.KeyJ = t < 2; g.keys.KeyK = t === 20; g.keys.KeyD = (i % 300) < 110; g.keys.KeyA = (i % 300) > 170; g.keys.KeyW = t === 9; g.keys.KeyL = t > 35; g.keys.KeyZ = t === 30; g.update();
+        if (g.state() !== 'playing') g.restartMatch();
+        for (const q of g.players) { if (![q.x, q.y, q.vx, q.vy, q.kbVx, q.kbVy, q.hp].every(Number.isFinite) || q.hp < 0 || q.hp > 999) bad = `${stage} frame ${i}: P${q.id + 1} ${[q.x, q.y, q.vx, q.vy, q.hp].map(n => +(+n).toFixed(1))}`; } } }
+    catch (e) { err = `${stage}: ${e.message}`; } for (const k in g.keys) g.keys[k] = false; }
+  check('M1-TEST-02: soak test, 2 x 18,000 frames of CPU vs scripted input: no exception, all positions / velocities / percents finite, percent 0-999', !err && !bad, err || bad || 'clean');
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

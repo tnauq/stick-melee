@@ -1,3 +1,9 @@
+## 2026-12-05T08:33 [MANUAL] M1 batch 5: 9 engine features [READY], M1 triage (owner session)
+- REVIEW.md Backlog items 41-49: hitbox targets (ground / air only), command grabs, swept hitboxes (no skipping), armor, jump-cancel windows, turn-on frames, double-jump cancel, one attack-routing function (item stub), jump-cancelled grab. Tests sections 121 (8 TODO lines with dummy moves) and 122.
+- Section 122 checks (pass today): shield grab with A or Z, wavedash from stand / shield / run for every fighter (M1-TECH-01 DONE), 36,000-frame soak test (M1-TEST-02 DONE).
+- ROADMAP triage of every remaining M1 item: blocked on a browser / device (15, owner decision 23), on Melee data not found yet (17), on other items (CPU slot refactor M1-CPU-01 for the 9 CPU items; items 4 / 8 / 18; M2 fighters / projectiles), or open (33).
+- Scratch run with items 22-49: 466/466 checks, 39 new TODO lines pass.
+
 ## 2026-12-05T08:00 [MANUAL] [READY] M1-INP-01 touch tap buffer (owner session)
 - Keyboard A during the last 3 frames of landing lag is lost, as in Melee (section 120 check, passes today). A touch tap there is lost too: REVIEW.md Backlog item 40 adds a touch-only 3-frame buffer. Scratch run with items 22-40: 463/463 checks, 30 new TODO lines pass.
 

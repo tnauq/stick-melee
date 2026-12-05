@@ -442,14 +442,14 @@ done when: tests: alternating flicks every 8 frames for 120 frames keep the play
 phone: stick past `STICK.dash` (touch radius mapped). Quick left-right swipes dash-dance.
 
 ### M1-MOV-02 Run, run brake, run turnaround
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: move   deps: M1-MOV-01   size: M
 why: Missing states. In Melee, releasing the stick during run gives a run brake (skid, Fox 18 frames [verify]). Reversing gives a run turnaround (slower, with its own frames). From both you can jump, shield, or crouch (crouch from run is immediate).
 spec: States `runbrake` (per-fighter frames, can act with jump, shield, upsmash, grab), `runturn`. Crouch from run cancels into `crouch`. The jump and shield cancels are what make "run → shield → wavedash" work.
 done when: tests for the frame lengths and the actionable windows. A run brake into jump is possible on frame 1.
 
 ### M1-MOV-03 Walk speeds by stick tilt
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: move   deps: M0-INPUT-02   size: S
 why: Melee walks at 3 speeds depending on stick deflection (slow/mid/fast) [verify thresholds]. Keyboard walking is always full walk.
 spec: `walk` speed = fighter walk × {0.33, 0.66, 1.0} by the `STICK` bands. Keyboard: A/D = full walk; holding a "modifier" key (default `Left Alt`, remappable) = half tilt for walk and tilts.
@@ -464,7 +464,7 @@ spec: `turn` state (Melee: 11 frames for every character, SmashWiki "Turn"; no w
 done when: tests: pivot fsmash moves ≥ 15 units in the old direction while facing the new one.
 
 ### M1-MOV-05 Crouch, crawl, crouch-walk exclusion
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: move   deps: -   size: S
 why: Melee crouch has an entry animation (squat), a held crouch and a stand-up animation (crouch-cancel works from the first frame). Some characters crawl (Luigi, Samus [verify]) when holding diagonal-down.
 spec: States `squat` (entry, 3 frames [verify]), `crouch`, `standup`. Per-fighter `crawl` flag (Slick and Shade get crawl).
@@ -533,7 +533,7 @@ done when: tests with the analog pad stub: a flick fsmash, a slow ftilt, a flick
 phone: a quick swipe on the stick plus A = smash. Hold A = charge (current behaviour kept).
 
 ### M1-ATK-02 Jab combos and rapid jab
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: atk   deps: M0-ATK-03   size: M
 why: Melee jab: A, A, A for a 1-2-3 combo for most characters (some have rapid jab when held). Ours: jab is one hit.
 spec: `jab2` and `jab3` attacks, each started by an A press during the previous jab's window (frames 4-12 [verify]). Holding A after jab2 = `rapidjab` (multi-hit, from M0-ATK-03) for fighters that have it (Stick: jab, jab, rapid; Brick: jab, jab, finisher; Zip: rapid).
@@ -547,7 +547,7 @@ spec: Implement the routing table: initial dash + A = dash attack. Run + up-flic
 done when: a test per route.
 
 ### M1-ATK-04 Autocancel windows on aerials
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: atk   deps: M0-ATK-01   size: S
 why: Melee aerials have windows (often the start and end) where landing causes only 4 frames of normal landing lag (autocancel). This is core to short-hop pressure.
 spec: Per aerial `autocancel: [[0, a], [b, end]]`. Landing inside a window = 4 frames of lag, not the aerial's landing lag.
@@ -561,35 +561,35 @@ spec: `iasa` field per move. After that frame, any jump, dodge or attack input e
 done when: the golden table includes IASA. A test interrupts fair at its IASA frame with a double jump.
 
 ### M1-ATK-06 Throw directions, throw facing and grab-reversal
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: grab   deps: M0-GRAB-03   size: S
 why: Melee bthrow turns the thrower. Throw directions are relative to facing. A grab reversal (opponent behind you) is possible with certain timing [verify].
 spec: bthrow turns the thrower after the throw. Throw angle tables match Melee conventions.
 done when: tests for throw angles after a bthrow and the thrower's facing.
 
 ### M1-ATK-07 Smash attack charge and release from any frame
-status: TODO
+status: TODO (after [READY] item 18: 60-frame charge)
 area: atk   deps: M0-ATK-02   size: S
 why: In Melee the charge freezes on a specific frame of the smash (hold frame). Release happens on the frame A is released (or the max). Our charge starts before startup. Check whether the startup frames count during the charge.
 spec: `chargeFrame` per smash = the frame the animation freezes on during charge. Startup before `chargeFrame` plays normally. After release, the remaining startup plays.
 done when: a test shows that fsmash released after 20 frames of charge hits at `chargeFrame + 20 + (startup - chargeFrame)`.
 
 ### M1-ATK-08 Item-throw-capable A (stub for M2 items)
-status: TODO
+status: ASSIGNED 92606a4 ([READY] item 48 in REVIEW.md Backlog; tests section 121)
 area: atk   deps: -   size: S
 why: In Melee, A while holding an item uses or throws it, and Z throws it. Smash inputs throw it hard. Prepare the input routing before items exist so items don't need to rework attack routing.
 spec: `atkRoute(p)` function that decides between move, item use and item throw. For now it always returns a move.
 done when: the route function exists and all attack tests pass through it.
 
 ### M1-ATK-09 Clank and rebound
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: hit   deps: M0-ATK-04   size: M
 why: Melee: grounded hitboxes that overlap each other on the same frame with a damage difference ≤ 9 both "clank": both attacks end, and both players go into a rebound animation (character-specific lag). If the difference is > 9, the stronger one continues and the weaker one stops. Aerial hitboxes pass through other attacks (no clank).
 spec: Hitbox-vs-hitbox test each frame between grounded attackers. Clank = both get `rebound` action (frames by damage [verify]), plus a spark VFX and a clank SFX. > 9 = the weaker one rebounds, the stronger one continues and can hit. Air hitboxes never clank.
 done when: tests: two jabs at point-blank clank (both rebound). A jab vs fsmash: jab rebounds, fsmash hits. A grounded fsmash vs an aerial: no clank, both can hit (trade).
 
 ### M1-ATK-10 Trades
-status: TODO
+status: TODO (design ready, see M1-EDGE-12 finding: one hit pass after every player stepped; shifts hit timing everywhere, so it gets its own frame-data re-baseline)
 area: hit   deps: M1-ATK-09   size: S
 why: When two hitboxes hit two hurtboxes on the same frame (no clank), both players take hits ("trade"). Check that the order of `applyHit` calls doesn't let player 0 win ties.
 spec: Collect all hits for a frame first, then apply them all. With 4 players this needs a "hit events" list per frame.
@@ -603,14 +603,14 @@ spec: `p.staleQueue` (exact). The reduction applies to damage before the KB calc
 done when: tests: 9 fsmashes in a row vs a sandbag: damage goes 16.8, 15.36, ... as per the formula. A fresh move after 9 other moves = ×1.05. The KO targets in the GDD are measured with a fresh move (the test harness clears the queue).
 
 ### M1-ATK-12 Reverse aerials and B-reversal
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: atk   deps: -   size: S
 why: Melee: a B special in the air can be turned around by flicking backward on the first frames (B-reverse), which also reverses momentum (Brawl added wavebounce; Melee only has the turnaround [verify]). Back air needs the stick back.
 spec: For specials: the stick backward within 2 frames of starting a special turns the player around. In the air, reverse horizontal momentum? Melee: turning only [verify]. Implement turning only.
 done when: a test turns neutral-B around with a backward flick on frame 1.
 
 ### M1-ATK-13 Double-jump cancel (DJC) for specific fighters
-status: TODO
+status: ASSIGNED 92606a4 ([READY] item 47 in REVIEW.md Backlog; tests section 121)
 area: atk   deps: M0-MOV-02   size: S
 why: In Melee, characters with "DJC" (Ness, Yoshi, Peach [verify]) can cancel their double jump's rise with an aerial, giving very low aerials. One new fighter (Puff or Twins) gets it. `djCancel` already exists in our code: check what it does.
 spec: Per-fighter flag `djc: true`. An aerial during the double jump cancels the rest of the jump's vertical momentum.
@@ -619,7 +619,7 @@ done when: test: a DJC fighter's fair 1 frame after a double jump stays within 1
 ## M1 defense
 
 ### M1-DEF-01 Analog shield (light vs hard)
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: def   deps: M0-DEF-01   size: M
 why: Melee shields scale with trigger pressure: a light shield is bigger (covers more), drains slower, takes more pushback, and the shield takes more damage per hit [verify]. Keyboard and digital triggers produce a hard shield.
 spec: `p.shieldPress` 0.3-1.0 from analog triggers. Shield radius, drain and pushback lerp between the light and hard ends. Keyboard: Shift = hard shield. A second shield key (`;` by default, remappable) = light shield.
@@ -627,7 +627,7 @@ done when: tests at press 0.3 and 1.0: radius, drain per frame and pushback diff
 phone: the S button is hard. Long-press-and-slide-down on S (a vertical slider) gives light shield. This needs M1-TOUCH-05 for space.
 
 ### M1-DEF-02 Shield tilting and shield pokes
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: def   deps: M1-DEF-01   size: S
 why: In Melee, moving the stick while shielding moves the bubble in that direction, covering a poke. A shrunken shield exposes parts of the hurtbox (shield poke). The shield bubble already shrinks; check that a hitbox can hit a hurtbox outside the bubble.
 spec: The shield bubble centre is offset by the stick direction × 0.4 × (max radius − current radius) [verify]. A hit is blocked only if its hitbox circle overlaps the bubble. Otherwise it hits the hurtbox (shield poke).
@@ -657,7 +657,7 @@ spec: `shieldrelease` action, 15 frames, actionable only by jump? [verify: jump 
 done when: tests: an attack input on frame 1 after letting go of the shield comes out on frame 16.
 
 ### M1-DEF-06 Tech chase options and tech-in-place
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: def   deps: -   size: S
 why: Melee: tech in place (no direction), tech roll left/right, a missed tech (knockdown) leads to getup, getup attack, roll left/right. Check that each has Melee timing, and that "hold a direction to tech roll" works on keyboard for both players.
 spec: Frame data per fighter. Missed tech: knockdown with a bounce frame ("missed tech bounce", vulnerable). The knocked-down player stays down for up to 180 frames [verify] if they don't act, then gets up automatically.
@@ -694,14 +694,14 @@ spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B
 done when: tests: a jump 8 frames after hitlag = cancel. A jump on frame 3 then again on frame 10 = no cancel.
 
 ### M1-HIT-04 Hitbox types: electric, fire, sleep, freeze, bury, stun
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: hit   deps: M0-HIT-02   size: M
 why: The new fighters need effects: electric (Volt, ×1.5 hitlag), fire (visual only), sleep (Puff's rest: knocks out to sleep if the victim doesn't get KO'd? [verify: that's sing]; we use sleep as a status from a dedicated move), freeze (ice block, Twins), bury (Golem down-B), stun (paralysis, Shade?).
 spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'freeze' | 'bury' | 'stun' | 'darkness'. Each has a status timer formula and a pose. Mashing reduces sleep, freeze, bury and stun. Each status has a distinct visual effect.
 done when: tests per effect: the status lasts the formula's frames at 0% and 100%, mashing reduces it, and the victim is actionable after.
 
 ### M1-HIT-05 Hitbox angle flipping (reverse hit)
-status: TODO
+status: TODO (after [READY] item 8: per-circle hit data; also needs the Melee reverse-hit rule)
 area: hit   deps: -   size: S
 why: Melee hitboxes send toward the attacker's facing by default, but some hit in the direction from the hitbox centre to the victim ("auto-link" or "reverse hit" rules). Our angles are "relative to away from attacker".
 spec: Per hitbox `flip`: 'facing' (default), 'away' (direction from the attacker's centre), 'reverse' (toward the attacker). The dsmash back circle uses 'away' so both sides hit outward.
@@ -715,14 +715,14 @@ spec: `p.invincible` separate from `p.intangible`. Invincible victims cause atta
 done when: tests: attacking a respawning player gives the attacker hitlag. Attacking a rolling one gives none.
 
 ### M1-HIT-07 Hitlag shake and SDI window rules
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: hit   deps: M0-HIT-06   size: S
 why: In Melee the victim visibly shakes during hitlag (stronger for bigger hits), which is how players know when to SDI. Pillar 3 needs it.
 spec: A render offset during hitlag (presentation only): amplitude by damage, horizontal shake for most hits. Nothing in the sim changes.
 done when: a render test shows a non-zero offset during hitlag and zero after.
 
 ### M1-HIT-08 Respawn platform
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: rules   deps: M1-HIT-06   size: S
 why: Ours: a respawn gives 90 frames of intangibility at the spawn point. Melee: the player appears on a floating platform above the stage, invincible, and can stay up to ~5 seconds [verify]. Moving off or attacking leaves the platform. Invincibility lasts 120 frames after leaving.
 spec: `respawn` action with a drawn platform. Any input (except a pause) leaves. Max 300 frames. Then 120 frames of invincibility (not intangibility).
@@ -738,7 +738,7 @@ spec: Ground release (SmashWiki "Grab release"): both players 29 frames of lag, 
 done when: tests for both cases near the edge and at the centre.
 
 ### M1-GRAB-02 Jump-cancel grab and shield grab
-status: TODO
+status: ASSIGNED 92606a4 (JC grab: [READY] item 49; shield grab verified by section 122)
 area: grab   deps: M1-ATK-03   size: S
 why: Melee: a grab input during jumpsquat = a standing grab (JC grab), used to grab out of run without a dash grab. A grab from shield = shield grab (a standing grab from the shield state, the best OoS option).
 spec: Grab input during jumpsquat cancels the jump into `grab`. Shield + A already grabs. Check its frame timing.
@@ -759,7 +759,7 @@ spec (corrected 2026-12-05, SmashWiki "Pummel"): in Melee every pummel deals 3% 
 done when: the golden table includes pummels.
 
 ### M1-GRAB-05 Throws at 4 players hit bystanders
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: grab   deps: M0-GRAB-03, M3-ENG-01   size: S
 why: In free-for-all, a thrown player who hits a bystander damages them. Melee: the thrown victim has a hitbox during the throw [verify].
 spec: The thrown body gets a hitbox (dmg = 0.5 × throw damage) for 10 frames after release, hitting anyone except the thrower and the victim.
@@ -768,7 +768,7 @@ done when: a 3-player test: a forward throw into a bystander damages them.
 ## M1 techniques (cross-cutting)
 
 ### M1-TECH-01 Wavedash out of shield and out of jumpsquat on all fighters
-status: TODO
+status: DONE 2026-12-05 (owner session: section 122 wavedashes every fighter from a stand, out of shield and out of a run; passes today)
 area: tech   deps: M0-DEF-04, M1-MOV-11   size: S
 why: Make sure the standard wavedash chain (jumpsquat → air dodge before leaving the ground = wavedash) works from shield, from run and from dash.
 spec: An air dodge input on the jumpsquat frames is buffered to the first airborne frame (Melee behaviour: the air dodge can only start on airborne frame 1). The player's height is under the air dodge's landing threshold, so it immediately lands with momentum.
@@ -776,7 +776,7 @@ done when: tests per fighter and per start state: wavedash distance ≥ the figh
 phone: flick up (jump) and press S in the next 3 frames while holding a diagonal-down direction. Hard on touch: allow "jump button + S" (M1-TOUCH-04).
 
 ### M1-TECH-02 Shine-style jump-cancellable special
-status: TODO
+status: ASSIGNED 92606a4 ([READY] item 45 in REVIEW.md Backlog; tests section 121)
 area: tech   deps: M1-MOV-11   size: S
 why: Owner approved multishine-style techniques. The reflector move of Volt (M2) must be jump-cancellable on its frame 4 [verify Fox shine: jump-cancel from frame 4]. Build the generic flag first.
 spec: Per-move `jumpCancel: [fromFrame, toFrame]`. A jump input inside the window cancels into jumpsquat.
@@ -804,14 +804,14 @@ spec: Count ledge grabs per player per match (`p.ledgeGrabs`). The rule set's LG
 done when: the counter is right in a scripted ledge-stall test.
 
 ### M1-TECH-06 Crouch-cancel, ASDI down, amsah tech
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: tech   deps: M0-HIT-06, M1-HIT-01   size: S
 why: Melee "amsah tech": ASDI down on a hit plus a tech input = a grounded tech that cancels the launch at low KB. It exists as a consequence of ASDI and teching. Verify it emerges.
 spec: No new code if the earlier items are right. Write a test: a 100-KB hit at a 30° angle on a grounded player who holds down (ASDI) and presses shield before the hit: the player techs in place on the ground.
 done when: the test passes. If not, the fix goes here.
 
 ### M1-TECH-07 Hitlag-based techniques: SDI through, SDI out of multi-hits
-status: TODO
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
 area: tech   deps: M0-HIT-06, M0-ATK-03   size: S
 why: Multi-hit moves (rapid jab, drill dair) give SDI chances on every hit, which is how players escape them. Verify that SDI applies on each hit's hitlag.
 spec: A test with a dummy 5-hit move and an SDI flick per hitlag frame: the victim escapes before the last hit.
@@ -827,63 +827,63 @@ spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state 
 done when: tests: a CPU in slot 0 vs a human in slot 1 plays (10+ attacks in 1800 frames). Grep finds no `players[1]` or `p2` in the CPU code. All existing CPU tests pass with the CPU in either slot.
 
 ### M1-CPU-02 Reaction time model
-status: TODO
+status: TODO (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-01   size: M
 why: The CPU reads the true state immediately. A human reacts to a visible change in about 15-25 frames. Level 1 should react in about 40, level 9 in about 12, level 10 in about 10 with "reads" (predictions from habits).
 spec: The CPU sees a delayed copy of the world (`world snapshot` from `reactFrames` ago) for reactive decisions (shielding, punishing, teching reads). It uses current state only for its own body (to avoid self-SDs). `reactFrames` by level: 40, 35, 30, 26, 22, 19, 16, 14, 12, 10.
 done when: test: the CPU's shield response to a fsmash comes ≥ `reactFrames` after the smash starts, measured per level.
 
 ### M1-CPU-03 CPU levels 1-9 + 10 (Pro) with Easy/Normal/Hard mapping
-status: TODO
+status: TODO (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-02   size: M
 why: Owner decision 9.
 spec: `CPU_LEVELS` becomes 10 entries with tuned fields (aggro, tech, grab, shield, recoverFail, di, sdi, reactFrames, techSkill, edgeguard, comboDepth). Settings migrate: Easy → 2, Normal → 5, Hard → 8. The title shows "CPU Lv 1-10". Existing tests that use Easy/Normal/Hard use levels 2/5/8.
 done when: monotonic tests: for each of tech rate, recovery rate and damage dealt per minute vs an idle player, level n+1 ≥ level n (with a tolerance of 5%).
 
 ### M1-CPU-04 CPU uses movement tech (level ≥ 7)
-status: TODO
+status: TODO (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-MOV-01, M1-TECH-01   size: M
 why: A Pro-level CPU must dash-dance in neutral, wavedash out of shield, and L-cancel.
 spec: Level ≥ 7: L-cancel rate 50/75/95/99% for levels 7/8/9/10. Dash-dance at the edge of the opponent's range. Wavedash OoS when shield is pressured at level ≥ 8.
 done when: tests: the L-cancel rate over 100 aerials by level. Dash-dance frames in neutral > 20% of frames at level 10.
 
 ### M1-CPU-05 CPU DI and SDI by level
-status: TODO
+status: TODO (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M0-HIT-05, M0-HIT-06   size: S
 why: Only Hard DIs today.
 spec: Survival DI (perpendicular, toward the stage centre/up) with probability by level (0 for 1-3, rising to 1.0 at 10). Combo DI (away from the follow-up) at level ≥ 8. SDI out of multi-hits at level ≥ 6.
 done when: test: the KO % vs a level-10 CPU is ≥ 10 points higher than vs level 1 for fsmash.
 
 ### M1-CPU-06 CPU edgeguarding
-status: TODO
+status: TODO (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-01   size: M
 why: The CPU only recovers. It doesn't edgeguard. At level ≥ 6 it should: hog the ledge (grab the ledge when the opponent is recovering low), jump out with an aerial, or wait for a ledge getup punish.
 spec: Edgeguard options with weights by level: ledge hog, offstage fair/bair, stand and punish the getup. Never goes offstage below the stage depth without a double jump left (no self-destructs: SD rate < 2% at level ≥ 5).
 done when: tests: a level 9 CPU hogs the ledge against an up-B recovery 50% of the time or more. SD rate measured over 50 edgeguard attempts.
 
 ### M1-CPU-07 CPU combos and tech chases
-status: TODO
+status: TODO (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-02   size: M
 why: The CPU doesn't follow up after a hit. A level 10 CPU should do simple combos (dthrow → aerial), and tech chase (wait, react to the tech option, punish).
 spec: A combo table per fighter: (starter, % range, follow-up). Tech chase: on a knockdown, wait at the predicted position and react to the option with reactFrames.
 done when: tests: a level-10 Stick CPU lands a 2+ hit true combo after a dthrow at 30-60% in ≥ 30% of attempts. Tech chase success ≥ 40% at level 10.
 
 ### M1-CPU-08 CPU shield behaviour and OoS punishes
-status: TODO
+status: TODO (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-DEF-04   size: S
 why: The CPU shields by chance. It doesn't punish a shielded unsafe move.
 spec: After shieldstun, if the opponent's move has more remaining frames than the CPU's fastest OoS option, punish with it (level ≥ 5). Shield drop on platforms at level ≥ 8.
 done when: test: blocking a Stick fsmash, a level-8 CPU punishes it with an OoS option ≥ 70% of the time.
 
 ### M1-CPU-09 CPU ledge options by level
-status: TODO
+status: TODO (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-MOV-10   size: S
 why: CPU ledge options are uniform random after a random wait.
 spec: Level ≥ 7: avoid options that the opponent covers (if the opponent stands at the ledge with a ready attack, choose roll or ledge jump). Level 10 uses ledge-dash.
 done when: a test with an opponent "covering" the getup: a level 10 CPU chooses getup < 20%.
 
 ### M1-CPU-10 CPU training modes extension
-status: TODO
+status: TODO (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-01   size: S
 why: The training CPU modes are stand, shield, jump, attack, cpu. Melee practice needs more: "DI in, DI out, random tech, tech in place, tech left, tech right, shield + OoS option, fox-trot, run away, recover high/low".
 spec: Pause-menu training options split into CPU behaviour, DI behaviour, tech behaviour, and shield options. Each is a separate cycle button.
@@ -920,21 +920,21 @@ spec: `I/J/K/L` would conflict with the current J (A), K (B) and L (shield). Def
 done when: test: the C-stick key gives an fsmash with no stick input.
 
 ### M1-INP-05 Gamepad hot-swap and slot assignment
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: pad   deps: M1-CPU-01   size: S
 why: The first pad = P1, the second = P2. With 4 players we need a per-slot assignment: press Start on a pad to join a slot.
 spec: A "press Start to join" flow on the character select screen (M3-UI-01). Pads keep their slot through disconnect/reconnect within a match (paused on disconnect, Melee-like "controller unplugged" pause).
 done when: tests: unplugging a pad mid-match pauses the game. Replugging resumes control of the same slot.
 
 ### M1-INP-06 GameCube adapter mappings
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: pad   deps: -   size: M
 why: Melee players use GameCube controllers through adapters (Mayflash, the official Nintendo adapter in PC mode). Their browser mappings are non-standard (axes on unusual indices, triggers as axes from −1 to 1).
 spec: A mapping table by gamepad id string for the common adapters (Mayflash "MAYFLASH GameCube Controller Adapter", "Nintendo Co., Ltd. Wii U GameCube Adapter", and the 8BitDo GameCube variants [verify ids]). Calibrated stick ranges (GameCube sticks reach ~0.8, so the full-range scale must be applied). A calibration screen as a fallback.
 done when: tests with stub gamepad ids: each mapping's A, B, X, Y, Z, L, R, analog triggers, stick and C-stick land in the right inputs.
 
 ### M1-INP-07 Gamepad rumble
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: pad   deps: -   size: S
 why: Melee has rumble on hits. Pads in browsers support `vibrationActuator.playEffect('dual-rumble')`.
 spec: Rumble on taking a hit (strength by KB), on a shield break and on a KO. `settings.rumble[slot]` on/off (on by default).
@@ -943,7 +943,7 @@ done when: a test stubbing `vibrationActuator` counts calls with the expected ma
 ## M1 touch
 
 ### M1-TOUCH-01 Touch control audit at 4 phone sizes
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: touch   deps: -   size: S
 why: Only 844x390 and 667x375 are checked. Common sizes also include 932x430 (iPhone Pro Max), 915x412 (Android), 1024x768 (tablet landscape) and 1180x820 (iPad). Notches and home indicators take space (safe areas).
 spec: Add these sizes to browser-check. Use CSS `env(safe-area-inset-*)` for the button positions.
@@ -971,14 +971,14 @@ spec: An optional "J" button. With it on, tap jump on the touch stick can be tur
 done when: tests: a 2-frame tap = short hop, holding = full hop.
 
 ### M1-TOUCH-05 Touch layout editor
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: touch   deps: M1-TOUCH-02, M1-TOUCH-03, M1-TOUCH-04   size: L
 why: Owner decision 7: move, resize and opacity.
 spec: An editor screen from Settings → Controls → Touch layout. Drag each control (stick, A, B, S, Z, J, C-zone, pause), pinch or slider to resize (60%-160%), opacity slider (20%-100%), "reset to default". Saved per screen aspect ratio class (phone, tablet). Controls can't overlap or leave the safe area.
 done when: browser-check: drag the A button 100 px, reload, it's still there. An overlap is rejected.
 
 ### M1-TOUCH-06 Haptics
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: touch   deps: -   size: S
 why: Owner decision 7: vibration. `navigator.vibrate` works on Android Chrome. iOS Safari doesn't support it [verify for iOS 18+].
 spec: Vibrate on button presses (5 ms, optional), on taking hits (strength → length 10-40 ms), on a KO (80 ms). `settings.haptics` on/off. Feature-detect.
@@ -992,7 +992,7 @@ spec: `settings.touchStick` fixed / floating. Floating: the centre is where the 
 done when: browser-check: the floating stick centres where the touch starts.
 
 ### M1-TOUCH-08 Pad attached to a phone
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: touch   deps: -   size: S
 why: Owner decision 7. The touch UI hides while a pad is connected; check this on Android Chrome with a Bluetooth pad (the Gamepad API needs a button press to expose the pad).
 spec: Show a "Press any button on your controller" hint when a touch device has no pad connected but the user picks "Controller" in settings.
@@ -1001,7 +1001,7 @@ done when: browser-check with a stub pad on a touch emulation hides the touch UI
 ## M1 engineering and performance
 
 ### M1-PERF-01 Perf harness
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: perf   deps: M0-RENDER-01   size: M
 why: G7 needs a measurable budget. The floor devices (Snapdragon 665, iPhone 11) are not available to the agents.
 spec: `tools/perf.js` (Playwright): runs a scripted 4-player match (or 2-player until 4P exists) with CPU throttling ×4 (as a proxy for the floor device) at 844x390. Records per-frame sim time and render time (from `performance.now` hooks the game exposes in a debug flag), 95th percentile. Fails when sim p95 > 2 ms or render p95 > 8 ms.
@@ -1015,7 +1015,7 @@ spec: Object pools for particles, blood, decals and trails. Reused arrays for hi
 done when: the allocation counter from M0-RENDER-01 shows < 50 allocations per frame in steady state.
 
 ### M1-PERF-03 Render caching
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: perf   deps: M1-PERF-01   size: S
 why: Stage geometry, background and HUD frames that don't change are redrawn every frame.
 spec: Draw the stage and background to an offscreen canvas once per stage and resize. HUD numbers redraw only when they change.
@@ -1057,7 +1057,7 @@ spec: A helper `scenario({ stage, p: [{ fighter, x, y, hp, state }], frames: [in
 done when: 10 existing tests are rewritten with it, unchanged results.
 
 ### M1-TEST-02 Long-run soak test
-status: TODO
+status: DONE 2026-12-05 (owner session: section 122 soak test, 2 x 18,000 frames, passes today)
 area: test   deps: -   size: S
 why: Fuzz runs 5000 frames. Leaks and slow drift show up over longer runs.
 spec: A 10-minute (36,000-frame) CPU-vs-CPU match on each stage with rendering. It checks memory (array lengths of particles, blood, decals, trails, events) stays bounded, and that no player ever ends up in an impossible state.
@@ -1097,25 +1097,25 @@ spec: Pausing during hitlag, smash charge, a grab hold, a ledge hang, or the cou
 done when: tests: the state hash before pause = the state hash after resume (with no frames advanced); a charge held through the pause and released after resume fires on the release frame.
 
 ### M1-EDGE-06 Tab hidden and rAF throttling
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: eng   deps: M0-SIM-03   size: S
 spec: When the tab is hidden, rAF stops. On return, the accumulator could hold seconds of time. Expected: auto-pause when hidden (local matches), no catch-up burst. Online (M4): hiding the tab must not stall the remote player; show a warning and keep sending inputs from a timer at reduced fidelity, or disconnect after 10 s.
 done when: browser-check: hide the page for 5 s, show it again: the game is paused and no more than 4 updates ran on return.
 
 ### M1-EDGE-07 Window resize and orientation change mid-match
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: ui   deps: -   size: S
 spec: `resize` calls `getPlatforms()` on every resize (`window.addEventListener('resize', () => { platforms = getPlatforms(); })`). If platforms ever depend on time or motion (M2 stages), recalculating on resize would teleport them. Also: the sim must not depend on the window size at all.
 done when: test: the state hash after 600 frames is identical with and without 10 resize events in between.
 
 ### M1-EDGE-08 Gamepad disconnect mid-input
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: pad   deps: -   size: S
 spec: A pad disconnected while holding shield, charge or a direction: inputs must release (not stay stuck down). With M1-INP-05, the match pauses.
 done when: test with a stub pad removed mid-hold: on the next frame the player's inputs are all released.
 
 ### M1-EDGE-09 Multi-touch conflicts
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: touch   deps: -   size: S
 spec: Holding the stick while tapping A and B at once, sliding a finger from A to B, a third finger, a touch starting on a button and ending on the stick area, `touchcancel` (e.g. a notification arriving). No stuck button, no ghost input.
 done when: browser-check with synthetic multi-touch sequences: after all fingers are lifted, every touch input is false.
@@ -1133,7 +1133,7 @@ spec: Changing fighter, stage or rules must be impossible mid-match (only from t
 done when: tests: a sim hash is unaffected by changing audio/video settings mid-pause.
 
 ### M1-EDGE-12 Hit on the frame a move ends or an action starts
-status: TODO
+status: TODO (see finding below; fixed together with M1-ATK-10)
 area: hit   deps: -   size: S
 spec: Order-of-operations bugs: a hit arriving on the same frame the victim starts a roll (intangible from frame 4: the hit should land), the same frame a ledge grab happens (the grab gives intangibility next frame? or this frame? [verify]), the same frame a player lands (landing lag vs hitstun).
 done when: a table of each case with the expected Melee outcome and a test per row.
@@ -1170,19 +1170,19 @@ spec: Inputs during the 3-2-1 countdown must not move or attack (Melee: they don
 done when: tests for both.
 
 ### M1-EDGE-18 Respawn on an occupied platform
-status: TODO
+status: TODO (after M1-HIT-08 respawn platform)
 area: rules   deps: M1-HIT-08   size: S
 spec: Two players KO'd close together respawn on the same frame: their respawn points must differ (4 respawn points per stage). A respawn point occupied by a living player in the way: the respawn platform still appears (players can overlap).
 done when: test: two simultaneous respawns get different positions.
 
 ### M1-EDGE-19 Long press on phone UI (context menus, text selection, zoom)
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: touch   deps: -   size: S
 spec: Long-pressing a touch button on iOS Safari can open the text selection loupe or a context menu; double tap can zoom. CSS `user-select: none`, `-webkit-touch-callout: none`, `touch-action: none` on the game area, and the viewport `user-scalable=no` (or equivalent handling) must be present.
 done when: browser-check asserts the CSS properties on every touch control and the canvas.
 
 ### M1-EDGE-20 Audio after the phone locks or a call interrupts
-status: TODO
+status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
 area: audio   deps: -   size: S
 spec: iOS suspends AudioContexts on lock or a call. On return, the context must resume on the next user gesture, and the music must not burst-play queued notes.
 done when: a test stubbing an AudioContext `suspended` → `running` transition schedules no notes in the past.
@@ -1249,14 +1249,14 @@ done when: tests for the percent setter and the speed setting.
 The kit sheets in Appendix F need these mechanics. Each must work before the first fighter that uses it.
 
 ### M1-HIT-09 Hitbox interpolation (no skipping)
-status: TODO
+status: ASSIGNED 92606a4 ([READY] item 43 in REVIEW.md Backlog; tests section 121)
 area: hit   deps: -   size: M
 why: Fast swings (Blade's fair, Lancer's dsmash, Zip's side-B) move a hitbox circle 30+ units per frame. Testing only the circle's current position skips targets between frames. Melee interpolates hitboxes between frames (each active hitbox is a capsule from its last position to its current one [verify]).
 spec: `activeHitboxes` returns capsules (previous centre → current centre, radius r) from the second active frame onward. `hitTest` uses capsule vs capsule.
 done when: test: a dummy hitbox moving 60 units per frame past a target hits it; a slow move's reach stays within ±2 of its current value (all reach tests unchanged).
 
 ### M1-HIT-10 Grounded-only and aerial-only hitboxes
-status: TODO
+status: ASSIGNED 92606a4 ([READY] item 41 in REVIEW.md Backlog; tests section 121)
 area: hit   deps: -   size: S
 why: Some hitboxes only hit grounded targets (Golem's head slam bury) or only aerial ones (anti-air hits). Rest's hitbox and some throws need special targeting.
 spec: Hitbox `targets: 'all'|'ground'|'air'`.
@@ -1270,56 +1270,56 @@ spec: Hitbox `setKB: n` replaces the percent part of the formula: KB = ((((10 ×
 done when: tests: a setKB hit gives the same KB at 0% and 150%; it still depends on weight.
 
 ### M1-HIT-12 Command grabs and hitbox-triggered grabs
-status: TODO
+status: ASSIGNED 92606a4 ([READY] item 42 in REVIEW.md Backlog; tests section 121)
 area: grab   deps: M0-GRAB-02   size: M
 why: Ogre's side-B and up-B, Mimic's inhale and Hook's tether are grabs started by a hitbox, not by the grab button. They beat shields and can't be teched.
 spec: Hitbox `grab: { action: 'chokeslam'|'inhale'|... }`: on contact with a non-intangible target, start the grab action for both players. Grab immunity rules (M1-GRAB-03) apply.
 done when: test: a dummy command grab beats shield and starts its action.
 
 ### M1-HIT-13 Armor and super armor
-status: TODO
+status: ASSIGNED 92606a4 ([READY] item 44 in REVIEW.md Backlog; tests section 121)
 area: hit   deps: M0-HIT-02   size: S
 why: Brick's fsmash armor (frames 4-9, threshold 12) and Mimic's stone (up to 25) need an armor system. Melee has no general armor except a few moves (Bowser's ... [verify]); the owner allows it as fighter design.
 spec: Per move `armor: { frames: [a, b], threshold: n }` (super armor if threshold is Infinity). Armored hits deal damage and hitlag but no knockback or hitstun. Hits over the threshold apply normally.
 done when: tests at threshold − 1 and threshold + 1.
 
 ### M1-HIT-14 Reflectors and absorbers
-status: TODO
+status: TODO (needs projectiles, M2)
 area: hit   deps: M2-ENG-03   size: S
 why: Volt's shine reflects; Glitch's bucket absorbs; powershield reflects.
 spec: Per move `reflect: { frames, mult, speedMult }` and `absorb: { frames, max }`. A reflected projectile changes owner and direction, damage × mult (max ×2.5 total after repeated reflections).
 done when: tests: one reflection, two reflections (capped), one absorb.
 
 ### M1-ATK-14 Landing hitboxes
-status: TODO
+status: TODO (needs the M2 fighters with landing hits)
 area: atk   deps: M0-ATK-01   size: S
 why: Some aerials have a hitbox on landing (Melee's Peach dair landing hit, Ice Climbers' dair). Puff's dair and Mimic's stone need it.
 spec: Per aerial `landingHit: { dmg, bkb, kbg, angle, r }` active on the first landing-lag frame.
 done when: test: landing during the aerial triggers the hitbox once.
 
 ### M1-ATK-15 Turnaround moves and moves that change facing
-status: TODO
+status: ASSIGNED 92606a4 ([READY] item 46 in REVIEW.md Backlog; tests section 121)
 area: atk   deps: -   size: S
 why: Blade's bair turns Blade around (Marth bair). Some smashes hit behind first. Each needs a `turn` frame.
 spec: Per move `turnOn: frame`: facing flips on that frame. Hitbox dx values after the flip use the new facing.
 done when: test: Blade bair leaves Blade facing the other way.
 
 ### M1-ATK-16 Charge storage for specials
-status: TODO
+status: TODO (needs the M2 specials that store charge to be designed first)
 area: atk   deps: -   size: S
 why: Hook's hook toss, Golem's punch and Shade's needles store charge across actions (Samus/DK/Sheik).
 spec: Per special `charge: { max, store: true, cancel: ['shield', 'jump', 'roll'] }`. The stored level is part of the player's sim state (for determinism) and shown as a small meter or an effect on the fighter.
 done when: test: charge to 50%, cancel with shield, later release fires at 50%.
 
 ### M1-MOV-13 Multiple air jumps with decreasing heights
-status: TODO
+status: TODO (after [READY] item 4: per-fighter airJumps)
 area: move   deps: M0-MOV-02   size: S
 why: Puff and Mimic have 5 air jumps, each lower than the previous.
 spec: Per fighter `airJumpHeights: [h1, h2, ...]`.
 done when: test: Puff's 5 jumps rise by the listed heights ±2 units.
 
 ### M1-MOV-14 Crawl and low profile states for new fighters
-status: TODO
+status: TODO (needs the M2 crawl fighters)
 area: move   deps: M1-MOV-05   size: S
 why: Crawlers (Slick, Shade) duck under high attacks like the current crouch (the haymaker low-profile rule). The `isLowProfile` rule should come from the hurtbox shape, not a state name list.
 spec: Low profile = the hurtbox capsule's top is below a threshold height (from the GDD: the haymaker fist height). Remove state-name checks.
