@@ -888,7 +888,8 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   const cc = victim.crouching && victim.onGround;
   if (cc) kb *= 2 / 3;
   victim.lastKB = kb; victim.lastCC = cc;
-  // angle from "away from the attacker", 0 = horizontal, 90 = up, 270 = down.
+  // angle from "away from the attacker", 0 = horizontal, 90 = up, 270 = down. 361 is the Sakurai angle.
+  if (angle === 361) angle = !victim.onGround ? 45 : kb <= 32 ? 0 : kb >= 32.1 ? 44 : 44 * (kb - 32) / 0.1;
   const rad = (angle * Math.PI) / 180;
   const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
   const lx = Math.cos(rad) * dir, ly = Math.sin(rad);

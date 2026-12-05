@@ -1,3 +1,10 @@
+## 2026-12-05T02:25:10-06:00 [IMPLEMENT] Sakurai angle 361
+
+- In applyHit, angle 361 becomes 45 air, 0/44/lerp ground based on kb <=32 / >=32.1. Documented the angle convention.
+- tools/check.sh: OK (2378 lines, 411 passed, todo 10/13).
+- TODO-PASS  M0-HIT-07: angle 361 on a grounded victim: kb <= 32 launches at exactly 0 deg (kbVy 0), kb >= 32.1 at 44 deg (+-0.5); both away from the attacker  ({"gLow":{"kb":29.1,"ang":0,"away":true},"gHigh":{"kb":79.1,"ang":44,"away":true}})
+- TODO-PASS  M0-HIT-07: angle 361 on an airborne victim launches at 45 deg (+-0.5) at low and high kb  ({"aLow":{"kb":29.1,"ang":45,"away":true},"aHigh":{"kb":79.1,"ang":45,"away":true}})
+
 ## 2026-12-05T02:24:30-06:00 [IMPLEMENT] DI applied on the last hitlag frame
 
 - Extracted applyDI(victim). Base launch stored; DI math applied immediately (for held-stick tests) and again on the last hitlag frame via diPending. Grounded DI that would lift is zeroed.
