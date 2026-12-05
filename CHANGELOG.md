@@ -1,3 +1,14 @@
+## 2026-12-04T18:21:00-06:00 [IMPLEMENT] Background music per stage, separate volume
+
+- Added settings.music (1=Low), MUSIC_VOLS/NAMES, SONGS for battlefield (132 bpm) and fd (104 bpm), MUSIC IIFE with own AudioContext scheduling triangle bass + square lead. MUSIC.tick() in update() while playing; start() in startMatch. Title m-music button on Sound row cycles Low/High/Off.
+- tools/check.sh: OK (2288 lines, 348 passed).
+- TODO-PASS  Item 2: a 10 s battlefield match at Music Low schedules a looping tune: 60+ notes, 5+ distinct pitches, start times in order and at most 0.25 s ahead  (123 notes, 14 pitches, in order true, ahead 0.07 s)
+- TODO-PASS  Item 2: Final Destination plays a different tune (first 12 pitches differ from battlefield)  (bf 110,440,220,523,110,98... fd 73,294,73,110,349,65...)
+- TODO-PASS  Item 2: music volume is its own gain: High > Low > 0, Off schedules no notes, and Sound off (SFX) still plays music  (low 0.075 high 0.150; off 0 notes; sfx off 123 notes)
+- TODO-PASS  Item 2: music stops while paused (0 notes in 5 s) and on the title screen, resumes on unpause with no burst of past-due notes  (start 26, paused 0 new, resumed +25 (0 past-due), title +0)
+- TODO-PASS  Item 2: title button m-music (same row as m-sound) cycles Low -> High -> Off -> Low, label shows the level, pad menu item right after m-sound  (1 "Music: Low" -> 2 "Music: High" -> 0 -> 1; same row true; menu [m-p1,m-players,m-p2,m-lvl,m-stage,m-blood,m-sound,m-music,m-pad,m-start,m-training])
+- TODO-PASS  Item 2: 3000 frames of CPU play with music High + SFX: no throw, every note time/pitch finite, one music AudioContext out at most 2 contexts total, 300+ music notes (fd 104 bpm)  (err=null bad=0 contexts 2 notes 435)
+
 ## 2026-12-04T18:20:00-06:00 [IMPLEMENT] Pad highlight only while a pad is connected
 
 - In pollPadButtons: anyPad checks for a connected gamepad; menu items and highlight only active when anyPad is true. markMenuSel(off) clears all .sel when no pad.
