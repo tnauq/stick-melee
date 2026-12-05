@@ -1,3 +1,6 @@
+## 2026-12-05T09:08 [MANUAL] Open M1 items, batch 5: [READY] training percent setter and speed (owner session)
+- REVIEW.md Backlog item 62; tests section 133; MENU_IDS lists the two new pause buttons. Scratch run with items 22-62: 470/470 checks, 53 new TODO lines pass.
+
 ## 2026-12-05T09:05 [MANUAL] Open M1 items, batch 4: [READY] platform drop flick / double tap (owner session)
 - REVIEW.md Backlog item 61; tests section 132 (keyboard and analog pad). Section 112's standing-drop guard now accepts the new behaviour.
 - Scratch run with items 22-61: 470/470 checks, 52 new TODO lines pass.

@@ -1666,7 +1666,7 @@ function movePoseTrace(fighter, type, frames = 30) {
 // ---------- 42. Gamepad menu navigation (VERIFIED at ca00040, c93fdb8) ----------
 // Stick / D-pad up-down moves a highlight (class 'sel') over the visible buttons of the title, pause and game-over screens;
 // A (button 0) presses it, B (button 1) resumes from pause. pollPadButtons() runs once per animation frame in the game.
-const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-menu', 'o-rematch', 'o-menu'];
+const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-menu', 'o-rematch', 'o-menu'];
 {
   const g = bootPad(); const poll = () => tryVal(() => g.opt('pollPadButtons')()) , sel = () => MENU_IDS.filter(id => g.el(id).classList.contains('sel'));
   const press = (i, n = 1) => { for (let k = 0; k < n; k++) { g.btn(i, true); poll(); g.btn(i, false); poll(); } };
@@ -3966,6 +3966,16 @@ function poseOf(g, q) {
   const flick = pad([0, 1, 1, 1]), slow = pad([0, 0.2, 0.4, 0.55, 0.7, 0.8, 0.8, 0.8]);
   todo('[READY] M1-MOV-07: on a soft platform, keyboard: holding S crouches (stays), S tapped twice drops; pad: a flick down (0 -> 1 in one frame) drops, a slow push down crouches',
     hold === 0 && dbl > 10 && flick > 10 && slow === 0, JSON.stringify({ hold, dbl, flick, slow }));
+}
+
+// ---------- 133. [READY] ROADMAP M1-HUD-04: training percent setter and speed (TODO until assigned and verified) ----------
+{
+  const tr = () => { const g = boot(); tryVal(() => g.opt('startMatch')({ mode: 'training', countdown: 0 })); g.setCpu(false); ground(g); return g; };
+  const g = tr(); const pcts = []; for (let i = 0; i < 3; i++) { g.tapBtn('p-pct'); pcts.push(p(g, 1).hp); }
+  const fall = (speedTaps, calls) => { const k = tr(); for (let i = 0; i < speedTaps; i++) k.tapBtn('p-speed'); const a = p(k, 0); a.y -= 300; a.onGround = false; a.vy = 0; const y0 = a.y; steps(k, calls); return Math.round(a.y - y0); };
+  const f1 = fall(0, 20), fHalf = fall(1, 40), fQuarter = fall(2, 80);
+  todo('[READY] M1-HUD-04: in training the pause-menu percent setter steps the CPU to 50 / 100 / 150 %, and the speed setting x0.5 / x0.25 advances the sim 1 frame per 2 / 4 updates (same fall after 40 / 80 updates as after 20 at x1)',
+    JSON.stringify(pcts) === '[50,100,150]' && f1 > 20 && Math.abs(fHalf - f1) <= 1 && Math.abs(fQuarter - f1) <= 1, JSON.stringify({ pcts, f1, fHalf, fQuarter }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
