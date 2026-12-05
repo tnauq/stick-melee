@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*. `ROADMAP.md` (reviewer-owned, owner-approved 2026-12-04) is the long-term to-do list toward 1.0 and beyond; its "Owner decisions" section is binding on both agents.
 
-Last updated: 2026-12-05, build `b64d95c` (2338 lines; title music on load, wall bounce, wall-tech jump, Melee hitlag (base) and shieldstun), tests 397/397 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-05, build `e2483c7` (2344 lines; shared `wallJump(p)`, Melee hitlag floors, grab timer, shield regen/damage, crouch-cancel hitstun), tests 408/408 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -68,7 +68,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - Defense: shield HP (60, drain 0.28/frame, break = 180-frame dizzy), roll, spot dodge, air dodge (wavedash), shield drop.
 - Grabs: Z / shield + A, pummel, 4 throws, mash-out.
 - Landing lag + L-cancel (7-frame window, halves lag), techs (20-frame window), tech roll, knockdown, getup, jab reset.
-- Hit physics: Melee KB, DI (victim-only, up to 18 degrees), SDI (6 units per flick), crouch cancel (2/3 KB), hitstop, tumble.
+- Hit physics: Melee KB, DI (victim-only, up to 18 degrees; read on the hit frame today, last hitlag frame is M0-HIT-05), SDI (6 units per flick), crouch cancel (2/3 KB), hitstop, tumble.
 - Ledge: intangible on the first grab per airtime, one player per ledge, get up / roll / attack / jump / drop.
 - Fighters: Stick (balanced), Brick (heavy), Zip (light).
 - Input: keyboard, touch, and gamepad (GameCube layout, C-stick smashes/aerials, Start polled every rAF so it works on menus).
@@ -87,7 +87,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - Music (`891b0f8`): `MUSIC` loop per stage (`SONGS.battlefield` 132 bpm, `SONGS.fd` 104 bpm) on its own AudioContext + gain; `settings.music` 0 Off / 1 Low (default) / 2 High, title button `m-music` on the Sound row; `MUSIC.tick()` from `update()`, so it plays only while a match is playing. Assigned (REVIEW item 1 at 891b0f8): `MUSIC.unlock()` in every tap / key / canvas-touch handler, so the music context starts inside a user gesture (WebKit).
 - Stage body (`2b3e990`): the main platform of both stages has `depth: STAGE_DEPTH` (130). Its sides are walls (body half-width `BODY_HALF_W` 10: a player below the landing band stops 10 outside the edge), its bottom is a ceiling (a player rising from below stops with its top at the body bottom), drawn as a dark block. Next: wall tech / wall jump (Backlog).
 - Wall tech (`6e6a1f3`): shield within 20 frames (`techT`) before a hitstun player hits a stage wall -> `walltech` action (18 f, intangible 0-14), hitstun/tumble end, held at the wall. CPU techs walls at `cpuLv().tech` (`e80a01b`; Hard 34/40, Easy 7/40).
-- Wall jump (`e0854d9`): airborne within 4 of a wall in the wall band (`wallT` 8-frame grace, `wallDir` = away from the stage) -> jump kicks off: vy `s.dj`, vx 7 away, `facing` away, once per airtime (`wallJumped`, reset on landing / ledge grab), doesn't use the double jump; not while helpless, in hitstun or attacking. CPU wall jump: assigned (REVIEW item 1 at e80a01b; `e80a01b` only set a flag, the CPU never kicked).
+- Wall jump (`e0854d9`): airborne within 4 of a wall in the wall band (`wallT` 8-frame grace, `wallDir` = away from the stage) -> jump kicks off: vy `s.dj`, vx 7 away, `facing` away, once per airtime (`wallJumped`, reset on landing / ledge grab), doesn't use the double jump; not while helpless, in hitstun or attacking. The kick lives once in `wallJump(p)` (`c1e2162`), called by `controlPlayer`, the wall-tech jump and the CPU recovery. CPU wall jump: still FAILED at e2483c7 (the CPU overwrites the kick with `p2.vx = -p2.wallDir * 6`, toward the stage; REVIEW item 1).
 - Title music + KO sting (`dfe769b`): `SONGS.title` 96 bpm from `openMenu()` and on page load (`c59eb9e`); a KO plays `MUSIC.sting()` MIDI 84/79/72/67 and ducks the music gain to 0.4x for 60 frames.
 - Wall bounce (`5a361d8`): a tumbling player who doesn't tech rebounds off a wall with `kbVx = -kbVx * WALL_BOUNCE` (0.5); non-tumble hitstun stops at the wall.
 - Wall-tech jump (`b164e49`): jump during `walltech` ends it and kicks off the wall (rise 147, 121 away, double jump kept).
@@ -136,15 +136,17 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 | Launch decay | 0.051 Melee u/frame = 0.268 ours, linear | 0.28 (`KB_DECAY`), linear along the vector (verified, section 61) | close (1.04x) | pending | M0-HIT-03 |
 | Blast zones | Battlefield ±224 horizontal = ±1178 ours from centre | ±1000 (200 outside the 1600 world) | low TTK | pending | M2-STG-00 |
 | Stocks | 4 | 3 | low TTK; the Competitive preset (M3) will use 4 | pending | M3-RULE |
-| Hitlag | floor(floor(floor(d/3 + 3) x e) x c) both players, e 1.5 electric and c 0.666667 crouch cancel (victim only), cap 20; shielded hits the same | matches for plain hits (`c3c204f`); electric / CC floor once, 40 of 160 values 1 frame high | none (bug) | - | M0-HIT-02 fix assigned |
+| Hitlag | floor(floor(floor(d/3 + 3) x e) x c) both players, e 1.5 electric and c 0.666667 crouch cancel (victim only), cap 20; shielded hits the same | matches (`c3c204f` base, `1da3099` nested floors; 0/160 mismatches) | - | fixed | M0-HIT-02 DONE | - | M0-HIT-02 fix assigned |
+| DI | stick read on the last hitlag frame; up to 18 deg at a perpendicular stick; none against KB that keeps a grounded victim grounded (SmashWiki "Directional influence") | read on the hit frame; 18 deg x clamp(cross(launch, stick)) (linear in sin); applies to grounded 0 deg hits too | scaling: no Melee formula confirmed, linear kept | pending | M0-HIT-05 assigned |
+| Sakurai angle (361) | grounded: kb <= 32 -> 0 deg, kb >= 32.1 -> 44 deg; airborne 45 deg (SmashWiki "Sakurai angle") | not supported (361 is used as 1 deg) | none | - | M0-HIT-07 assigned |
 | Shieldstun | floor((d + 4.45) / 2.235), more with a light shield | matches at a full press (`b64d95c`); light shield with M1-DEF-01 | - | fixed | M0-DEF-02a DONE |
 | Shield pushback | grows with damage | constant 2.5 on the defender, none on the attacker | none | - | M0-DEF-02b |
-| Shield regen | 0.07 / frame (verified) | 0.12 (`SHIELD_REGEN`) | none recorded | - | M0-DEF-01a [READY] |
-| Shield damage | a blocked hit removes 0.7 x damage at a full press (more with a light shield) | 1.0 x damage | none | - | M0-DEF-01a [READY] |
+| Shield regen | 0.07 / frame (verified) | 0.07 (`SHIELD_REGEN`, `0f01717`) | - | fixed | M0-DEF-01a DONE |
+| Shield damage | a blocked hit removes 0.7 x damage at a full press (more with a light shield) | 0.7 x damage (`SHIELD_DMG_MULT`, `0f01717`) | - | fixed | M0-DEF-01a DONE |
 | Shield break | launched up, stunned (400 - percent) + 90 frames (mashing shortens it), then 30 HP | fixed 180-frame dizzy, then 30 HP (`SHIELD_MAX * 0.5`, matches) | none | - | M0-DEF-01b |
-| Grab escape | 76 + 1.6 x percent frames, -6 per mash input | 90 + 0.7 x percent (measured hold 90 / 125 / 160 frames at 0 / 50 / 100%); -6 per human input matches; CPU -6 on 25% of frames (Melee CPUs try every 3rd frame, 15-90% success by level) | none | - | M0-GRAB-01 [READY], CPU part M1-CPU |
+| Grab escape | 76 + 1.6 x percent frames, -6 per mash input | 76 + 1.6 x percent (`44116d5`, measured 76 / 156 / 236 at 0 / 50 / 100%; not read in 5% steps); -6 per human input matches; CPU -6 on 25% of frames (Melee CPUs try every 3rd frame, 15-90% success by level) | none | - | M0-GRAB-01 DONE, CPU part M1-CPU |
 | Grab / dash grab | standing 7-8 of 30, dash grab 11 of 40 | one 30-frame grab, no dash grab | none | - | M0-GRAB-02 |
-| Crouch cancel | KB x 2/3; hitstun follows from the reduced KB; staying grounded needs ASDI down | KB x 2/3, then if KB < 60: no vertical KB and hitstun halved again | the no-vertical-KB part stands in for ASDI down until M0-HIT-06 | - | M0-HIT-04 assigned (halving goes), M0-HIT-06 |
+| Crouch cancel | KB x 2/3; hitstun follows from the reduced KB; staying grounded needs ASDI down | KB x 2/3, then if KB < 60: no vertical KB (`e2483c7`: the extra hitstun halving is gone) | the no-vertical-KB part stands in for ASDI down until M0-HIT-06 | - | M0-HIT-04 DONE, M0-HIT-06 |
 | Respawn | revival platform, intangible until 120 frames after leaving it | drop in at centre, intangible 90 frames | none | pending | M1 respawn item |
 | Ledge invincibility | every grab, length by fighter and airtime [verify] | first grab per airtime only, 30 frames | later-game rule | - | M0-LEDGE-01 |
 | Rolls / dodges | per fighter, e.g. Fox roll 35 f, spot dodge 22, air dodge 49 [verify] | roll 22 (inv 4-16), spot dodge 22 (2-16), air dodge 30 (4-20), all fighters | none | - | M0-DEF-03 |

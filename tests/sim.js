@@ -2089,10 +2089,11 @@ function gestureAudio() {
   check('Item 4: the CPU wall-techs with its level tech rate: Hard 28+/40 tumbling wall hits, Easy 14 or fewer/40', hard >= 28 && easy <= 14, `Hard ${hard}/40, Easy ${easy}/40`);
 }
 
-// ---------- 56. CPU wall jump that actually kicks (REVIEW item 1 at e80a01b, TODO until verified) ----------
+// ---------- 56. CPU wall jump that actually kicks (REVIEW item 1 at e80a01b; shared wallJump VERIFIED at c1e2162, the CPU kick FAILED: TODO) ----------
 // e80a01b only set p2.input.jumpPressed + p2.wallJumped: in 1-player mode controlPlayer() never runs for the CPU, so the kick
 // never happened (0/12: vx stays toward the stage, then up-B). Measure the kick itself: velocity away from the stage >= 5 while
 // rising, with no double jump used and not in up-B. wallJump(p) is the shared helper both the player and the CPU call.
+// c1e2162 passed the old (sign-flipped) line only by overwriting the kick with `p2.vx = -p2.wallDir * 6` "for the measurement".
 {
   const setup = (stage, f) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: 2, stage } }); g.setCpu(true); ground(g); return { g, pl: g.platforms()[0], v: p(g, 1) }; };
   let kicks = 0, rec = 0, upAfter = 0, tot = 0; const log = [];
@@ -2101,7 +2102,7 @@ function gestureAudio() {
     Object.assign(v, { x: side < 0 ? pl.x - 10 : pl.x + pl.w + 10, y: pl.y + 100, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: 0, onGround: false, ledge: false, hitstun: 0, tumble: false, action: null, attackFrame: 0, helpless: false, noLedgeT: 0 });
     const st = v.stocks; let kick = -1, ok = false, up = false;
     for (let i = 0; i < 300; i++) {
-      g.update(); const away = (v.vx + v.kbVx) * side * -1;
+      g.update(); const away = (v.vx + v.kbVx) * side;   // side -1 = left of the stage: away = moving left (fixed at e2483c7: was * -1, which counted velocity TOWARD the stage)
       if (kick < 0 && i < 60 && away >= 5 && v.vy < 0 && v.jumps === 0 && v.attackType !== 'uspecial') kick = i;
       if (kick >= 0 && v.attackType === 'uspecial') up = true;
       if (v.stocks < st) break; if (v.onGround || v.ledge) { ok = true; break; }
@@ -2111,11 +2112,11 @@ function gestureAudio() {
   const g0 = boot();
   todo('Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in 10+/12 spots, and still recovers in 10+/12',
     kicks >= 10 && rec >= 10, `kicks ${kicks}/${tot}, recovered ${rec}/${tot}, up-B after the kick ${upAfter}: ${log.join(' ')}`);
-  todo('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p), the CPU recovery calls wallJump(p2))',
+  check('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p), the CPU recovery calls wallJump(p2))',
     typeof g0.opt('wallJump') === 'function' && /wallJump\(p\)/.test(html) && /wallJump\(p2\)/.test(html), `typeof ${typeof g0.opt('wallJump')}, wallJump(p) ${/wallJump\(p\)/.test(html)}, wallJump(p2) ${/wallJump\(p2\)/.test(html)}`);
   // b164e49 inlined a third copy of the kick in actionInput (walltech jump); the kick must exist once, inside wallJump.
   const kickCopies = (html.match(/\.wallDir \* 7/g) || []).length;
-  todo('Item 1: the wall-jump kick (wallDir * 7) is written once, inside wallJump; controlPlayer, the walltech jump in actionInput and the CPU all call it',
+  check('Item 1: the wall-jump kick (wallDir * 7) is written once, inside wallJump; controlPlayer, the walltech jump in actionInput and the CPU all call it',
     kickCopies === 1 && /function wallJump\([^)]*\)\s*\{[^}]*wallDir \* 7/.test(html), `${kickCopies} copies of "wallDir * 7"`);
 }
 
@@ -2223,7 +2224,7 @@ function gestureAudio() {
     linear && straight && Math.abs(mags[0] - 100 * g.opt('KB_SPEED')) < 0.4, `start ${mags[0] && mags[0].toFixed(3)}, step ${step.toFixed(4)} over ${d.length} frames, direction constant ${straight}`);
 }
 
-// ---------- 62. ROADMAP M0-HIT-02: Melee hitlag formula for both players (base formula VERIFIED at c3c204f; the electric / crouch-cancel floors FAILED, TODO) ----------
+// ---------- 62. ROADMAP M0-HIT-02: Melee hitlag formula for both players (base VERIFIED at c3c204f, electric / crouch-cancel floors VERIFIED at 1da3099) ----------
 // Melee: hitlag = floor(floor(floor(d/3 + 3) * e) * c), cap 20, the same for attacker and victim; e = 1.5 (electric) and
 // c = 0.666667 (crouch cancel) apply to the victim only. Shielded hits use the same formula for both.
 // Measured as behaviour: frames the victim / attacker stay frozen (victim: position or shield HP unchanged; attacker: falling stops).
@@ -2262,10 +2263,10 @@ function gestureAudio() {
   // values differ, e.g. crouch-cancelled 14% gives 5 (Melee 4), electric 11% gives 10 (Melee 9).
   const mel = (d, e, c) => Math.min(20, Math.floor(Math.floor(Math.floor(d / 3 + 3) * (e ? 1.5 : 1)) * (c ? 0.666667 : 1)));
   const bad = []; if (typeof hf === 'function') for (let d = 1; d <= 40; d++) for (const e of [false, true]) for (const c of [false, true]) if (hf(d, e, c) !== mel(d, e, c)) bad.push(`${d}${e ? 'e' : ''}${c ? 'c' : ''}:${hf(d, e, c)}/${mel(d, e, c)}`);
-  todo('M0-HIT-02 fix: hitlagFrames(d, e, c) === floor(floor(floor(d/3 + 3) * e) * c), cap 20, for every d 1-40 with and without electric / crouch cancel',
+  check('M0-HIT-02 fix: hitlagFrames(d, e, c) === floor(floor(floor(d/3 + 3) * e) * c), cap 20, for every d 1-40 with and without electric / crouch cancel',
     typeof hf === 'function' && bad.length === 0, `${bad.length} mismatches (got/want): ${bad.slice(0, 12).join(' ')}`);
   const cc14 = frozen(14, { crouch: true, bkb: 0 }), e11 = frozen(11, { extra: { electric: true } });
-  todo('M0-HIT-02 fix: crouch-cancelled 14% hit freezes victim 4 / attacker 7 frames; electric 11% hit freezes victim 9 / attacker 6',
+  check('M0-HIT-02 fix: crouch-cancelled 14% hit freezes victim 4 / attacker 7 frames; electric 11% hit freezes victim 9 / attacker 6',
     cc14.victim === 4 && cc14.attacker === 7 && e11.victim === 9 && e11.attacker === 6, `cc14 ${JSON.stringify(cc14)}, electric11 ${JSON.stringify(e11)}`);
 }
 
@@ -2305,7 +2306,7 @@ function gestureAudio() {
     down && !jumpedInStun && stunFrames > 5 && downward.join(',') === 'dair:270,dspecial:270', `kbVy at the hit ${kbVy0.toFixed(2)}, stun frames ${stunFrames}, jumped ${jumpedInStun}, downward ${downward.join(',')}`);
 }
 
-// ---------- 65. [READY] ROADMAP M0-GRAB-01: Melee grab escape timer (TODO until assigned and verified) ----------
+// ---------- 65. ROADMAP M0-GRAB-01: Melee grab escape timer (VERIFIED at 44116d5) ----------
 // Melee: a grabbed player escapes after 76 + 1.6 x percent frames; every mash input (new button or direction) removes 6.
 // Measured as behaviour: frames the victim spends in the 'grabbed' action.
 {
@@ -2323,30 +2324,30 @@ function gestureAudio() {
     return n;
   };
   const r = { h0: heldFrames(0), h50: heldFrames(50), h100: heldFrames(100) };
-  todo('[READY] M0-GRAB-01: with no mashing a grab holds 76 + 1.6 x percent frames: 0% -> 76, 50% -> 156, 100% -> 236 (within 1)',
+  check('M0-GRAB-01: with no mashing a grab holds 76 + 1.6 x percent frames: 0% -> 76, 50% -> 156, 100% -> 236 (within 1)',
     Math.abs(r.h0 - 76) <= 1 && Math.abs(r.h50 - 156) <= 1 && Math.abs(r.h100 - 236) <= 1, JSON.stringify(r));
   const m = heldFrames(100, 10);
   check('M0-GRAB-01 (guard): 10 mash presses by the victim shorten the hold by 60 frames (within 2) at 100%', Math.abs((r.h100 - m) - 60) <= 2,
     `no mash ${r.h100}, 10 presses ${m}`);
 }
 
-// ---------- 66. [READY] ROADMAP M0-DEF-01a: Melee shield regen and shield damage (TODO until assigned and verified) ----------
+// ---------- 66. ROADMAP M0-DEF-01a: Melee shield regen and shield damage (VERIFIED at 0f01717) ----------
 // Melee (full press): shield HP 60, drains 0.28/frame while held, regenerates 0.07/frame while not held, and a blocked hit removes 0.7 x its damage.
 {
   const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1);
   g.keys.KeyL = true; steps(g, 60); g.keys.KeyL = false; steps(g, 2);
   const h0 = v.shieldHP; steps(g, 30); const regen = (v.shieldHP - h0) / 30;
-  todo('[READY] M0-DEF-01a: shield regenerates 0.07 HP per frame while not held (0.069-0.071)', regen >= 0.069 && regen <= 0.071, regen.toFixed(4));
+  check('M0-DEF-01a: shield regenerates 0.07 HP per frame while not held (0.069-0.071)', regen >= 0.069 && regen <= 0.071, regen.toFixed(4));
   const g2 = boot(); ground(g2); const v2 = p(g2, 0), a2 = p(g2, 1);
   g2.keys.KeyL = true; steps(g2, 3); a2.x = v2.x + 40; a2.facing = -1;
   const before = v2.shieldHP; g2.opt('applyHit')(a2, v2, 10, 20, 45, 100); const lost = before - v2.shieldHP;
   g2.keys.KeyL = false;
-  todo('[READY] M0-DEF-01a: a blocked 10% hit removes 7 shield HP (0.7 x damage)', Math.abs(lost - 7) < 0.01, lost.toFixed(3));
+  check('M0-DEF-01a: a blocked 10% hit removes 7 shield HP (0.7 x damage)', Math.abs(lost - 7) < 0.01, lost.toFixed(3));
   const drain = (() => { const g3 = boot(); ground(g3); const v3 = p(g3, 0); g3.keys.KeyL = true; steps(g3, 2); const s0 = v3.shieldHP; steps(g3, 50); return (s0 - v3.shieldHP) / 50; })();
   check('M0-DEF-01a (guard): shield drains 0.28 HP per frame while held', Math.abs(drain - 0.28) < 0.001, drain.toFixed(4));
 }
 
-// ---------- 67. ROADMAP M0-HIT-04: hitstun and tumble thresholds, crouch cancel without the extra halving (TODO until verified) ----------
+// ---------- 67. ROADMAP M0-HIT-04: hitstun and tumble thresholds, crouch cancel without the extra halving (VERIFIED at e2483c7) ----------
 // Melee: hitstun = floor(kb * 0.4), tumble iff kb > 80; crouch cancel multiplies KB by 2/3 and hitstun follows from that KB.
 // At b64d95c applyHit also halves hitstun when a crouch-cancelled KB is < 60 (`if (cc && kb < 60) {... hitstun / 2 ...}`).
 // kbg 0 makes KB = bkb exactly. Behaviour: frames from the hit until a repeated jump press gets the victim off the ground.
@@ -2366,13 +2367,13 @@ function gestureAudio() {
   check('M0-HIT-04 (guard): kb 79 -> hitstun 31, no tumble; kb 81 -> hitstun 32, tumble', k79.hitstun === 31 && !k79.tumble && k81.hitstun === 32 && k81.tumble,
     `79 ${JSON.stringify(k79)}, 81 ${JSON.stringify(k81)}`);
   const c90 = hit(90, true), c75 = hit(75, true);
-  todo('M0-HIT-04: crouch-cancelled 90-KB hit -> kb 60, hitstun 24 (not halved), no tumble; 75-KB -> kb 50, hitstun 20',
+  check('M0-HIT-04: crouch-cancelled 90-KB hit -> kb 60, hitstun 24 (not halved), no tumble; 75-KB -> kb 50, hitstun 20',
     c90.cc && c90.kb === 60 && c90.hitstun === 24 && !c90.tumble && c75.cc && c75.kb === 50 && c75.hitstun === 20 && !c75.tumble, `90: ${JSON.stringify(c90)}, 75: ${JSON.stringify(c75)}`);
-  todo('M0-HIT-04: the crouch-cancelled 75-KB victim cannot jump before hitlag + 20 frames (and can within hitlag + 30)',
+  check('M0-HIT-04: the crouch-cancelled 75-KB victim cannot jump before hitlag + 20 frames (and can within hitlag + 30)',
     c75.jumpAt >= c75.hitlag + 20 && c75.jumpAt <= c75.hitlag + 30, `jump leaves the ground at frame ${c75.jumpAt}, hitlag ${c75.hitlag}`);
 }
 
-// ---------- 67. [READY] ROADMAP M0-SAVE-01: saved settings are sanitised (TODO until assigned and verified) ----------
+// ---------- 69. ROADMAP M0-SAVE-01: saved settings are sanitised (TODO until assigned and verified) ----------
 // A corrupted or old save must not put invalid values into `settings`: bad keys get their default, unknown keys are dropped,
 // valid values are kept, settingsVersion is 1, and the game starts and runs.
 {
@@ -2393,16 +2394,16 @@ function gestureAudio() {
   const badOk = bad.every(r => r.s && Object.keys(DEF).every(k => r.s[k] === DEF[k]) && Object.keys(r.s).length === Object.keys(DEF).length + 1 && r.s.settingsVersion === 1 && r.ran === true);
   const good = withSave('{"level":2,"stage":"fd","p1":"zip","p2":"brick","music":0,"blood":false,"sound":false,"players":2,"padLayout":"modern"}');
   const goodOk = good.s && good.s.level === 2 && good.s.stage === 'fd' && good.s.p1 === 'zip' && good.s.p2 === 'brick' && good.s.music === 0 && good.s.blood === false && good.s.sound === false && good.s.players === 2 && good.s.padLayout === 'modern' && good.s.settingsVersion === 1 && good.ran === true;
-  todo('[READY] M0-SAVE-01: a corrupted save (wrong types, out-of-range values, unknown fighter/stage/layout, extra keys) loads as defaults key by key, drops unknown keys, sets settingsVersion 1, and 300 frames run',
+  todo('M0-SAVE-01: a corrupted save (wrong types, out-of-range values, unknown fighter/stage/layout, extra keys) loads as defaults key by key, drops unknown keys, sets settingsVersion 1, and 300 frames run',
     junkOk, JSON.stringify(junk));
-  todo('[READY] M0-SAVE-01: unparseable or non-object saves ("not json", an array, null, a string) give exactly the defaults + settingsVersion 1; a fully valid save is kept as is',
+  todo('M0-SAVE-01: unparseable or non-object saves ("not json", an array, null, a string) give exactly the defaults + settingsVersion 1; a fully valid save is kept as is',
     badOk && goodOk, `bad ${JSON.stringify(bad.map(r => [r.ran, r.s && Object.keys(r.s).length, r.s && r.s.settingsVersion]))}, good ${JSON.stringify(good)}`);
   const sf = tryVal(() => boot().opt('sanitizeSettings'));
-  todo('[READY] M0-SAVE-01: function sanitizeSettings exists and returns defaults for an empty object', typeof sf === 'function' && tryVal(() => Object.keys(DEF).every(k => sf({})[k] === DEF[k])) === true,
+  todo('M0-SAVE-01: function sanitizeSettings exists and returns defaults for an empty object', typeof sf === 'function' && tryVal(() => Object.keys(DEF).every(k => sf({})[k] === DEF[k])) === true,
     typeof sf);
 }
 
-// ---------- 68. [READY] ROADMAP M0-SIM-02: KO slow motion is part of the sim, not the frame pacing (TODO until assigned and verified) ----------
+// ---------- 68. ROADMAP M0-SIM-02: KO slow motion is part of the sim, not the frame pacing (assigned at e2483c7, TODO until verified) ----------
 // Today koEffects sets slowmo = 40 and loop() then runs update() only every 2nd 16.7 ms step, so real-time input sampling halves
 // (online peers would disagree). Target: loop() always runs one update() per 16.7 ms step; the slow motion is a sim freeze on
 // alternate frames while slowmo > 0 (deterministic, counted in sim frames).
@@ -2414,12 +2415,69 @@ function gestureAudio() {
   const s0 = g.misc().slowmo;
   const f0 = frameOf(); let t = 1000; for (let i = 0; i < 30; i++) { t += 1000 / 60; loop(t); }
   const updates = frameOf() - f0;
-  todo('[READY] M0-SIM-02: during KO slow motion loop() runs one update() per 16.7 ms (28-31 updates in 30 steps of 16.7 ms)', s0 > 0 && updates >= 28 && updates <= 31, `slowmo ${s0}, updates ${updates}`);
+  todo('M0-SIM-02: during KO slow motion loop() runs one update() per 16.7 ms (28-31 updates in 30 steps of 16.7 ms)', s0 > 0 && updates >= 28 && updates <= 31, `slowmo ${s0}, updates ${updates}`);
   const g2 = boot(); ground(g2); g2.setCpu(false); const v2 = p(g2, 1), o2 = p(g2, 0);
   v2.x = -500; g2.update();
   o2.y -= 560; o2.onGround = false; o2.vy = 0;   // the survivor falls: count sim frames in which it moves
   let moved = 0; for (let i = 0; i < 30; i++) { const y = o2.y; g2.update(); if (o2.y !== y) moved++; }
-  todo('[READY] M0-SIM-02: while slowmo > 0 the sim advances on every other update (a falling survivor moves on 14-16 of 30 updates)', moved >= 14 && moved <= 16, `moved on ${moved}/30`);
+  todo('M0-SIM-02: while slowmo > 0 the sim advances on every other update (a falling survivor moves on 14-16 of 30 updates)', moved >= 14 && moved <= 16, `moved on ${moved}/30`);
+}
+
+// ---------- 70. ROADMAP M0-HIT-05: DI is read on the LAST hitlag frame (assigned at e2483c7, TODO until verified) ----------
+// Melee (SmashWiki "Directional influence"): the control stick is read on the last frame of hitlag; up to 18 deg at a fully
+// perpendicular stick; "for characters on the ground, DI does not work against knockback that keeps them on it".
+// Today applyHit rotates the launch with the stick of the HIT frame. Victim = P1 (keyboard; A+S = down-left, fully perpendicular
+// to an up-left 45 deg launch -> rotated 18 deg toward the stick = 27 deg above horizontal). dmg 12 -> hitlag 7: the 7th update after applyHit is the last hitlag frame.
+{
+  const H = 7;
+  const run = (holdOn, o = {}) => {   // holdOn(k): hold A+S during update k (k = 0: the update before the hit, 1..H: hitlag frames)
+    const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+    Object.assign(v, { x: pl.x + pl.w / 2, vx: 0, vy: 0, kbVx: 0, kbVy: 0 });
+    if (!o.grounded) Object.assign(v, { y: pl.y - 300, onGround: false });
+    Object.assign(a, { x: v.x + 40, y: pl.y - 300, onGround: false, vy: 0, vx: 0, facing: -1 });
+    const keys = on => { g.keys.KeyA = on; g.keys.KeyS = on && !o.noDown; };
+    keys(holdOn(0)); g.update();
+    g.opt('applyHit')(a, v, 12, o.bkb || 60, o.angle === undefined ? 45 : o.angle, 100);
+    const hs = v.hitstop;
+    for (let k = 1; k <= H; k++) { keys(holdOn(k)); g.update(); }
+    keys(false);
+    const ang = Math.atan2(-v.kbVy, -v.kbVx) * 180 / Math.PI;   // degrees above "away" (away = left here)
+    return { hs, ang: Math.round(ang * 10) / 10, kbVy: v.kbVy, onGround: v.onGround };
+  };
+  const all = run(() => true), none = run(() => false);
+  check('M0-HIT-05 guard: stick held down-left through the whole hitlag DIs an up-left 45 deg launch down to 27 (+-1); no stick stays 45 (+-0.5)',
+    all.hs === H && Math.abs(all.ang - 27) <= 1 && Math.abs(none.ang - 45) <= 0.5, JSON.stringify({ all, none }));
+  const last = run(k => k === H), first = run(k => k < H);
+  todo('M0-HIT-05: the stick is read on the last hitlag frame: held ONLY on the last of 7 hitlag frames -> 27 (+-1); held before the hit and on hitlag frames 1-6 but neutral on the last -> 45 (+-0.5)',
+    Math.abs(last.ang - 27) <= 1 && Math.abs(first.ang - 45) <= 0.5, JSON.stringify({ last, first }));
+  const gr = run(() => true, { grounded: true, angle: 0, bkb: 30 });
+  todo('M0-HIT-05: no DI against knockback that keeps a grounded victim on the ground: a grounded 0 deg hit with the stick held down-left through hitlag keeps kbVy 0 and the victim on the ground',
+    gr.kbVy === 0 && gr.onGround, JSON.stringify(gr));
+}
+
+// ---------- 71. ROADMAP M0-HIT-07: Sakurai angle 361 (assigned at e2483c7, TODO until verified) ----------
+// Melee (SmashWiki "Sakurai angle", table + text): grounded victim: kb <= 32 -> 0 deg, kb >= 32.1 -> 44 deg (linear in between);
+// airborne victim: 45 deg at any kb. Measured after hitlag with no stick input (no DI), from kbVx/kbVy.
+{
+  const hit = (grounded, bkb, dmg = 3) => {
+    const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+    Object.assign(v, { x: pl.x + pl.w / 2, vx: 0, vy: 0, kbVx: 0, kbVy: 0, hp: 0 });
+    if (!grounded) Object.assign(v, { y: pl.y - 300, onGround: false });
+    Object.assign(a, { x: v.x + 40, y: v.y, vx: 0, vy: 0, facing: -1 });
+    g.opt('applyHit')(a, v, dmg, bkb, 361, 100);
+    const kb = v.lastKB; steps(g, v.hitstop);
+    return { kb: Math.round(kb * 10) / 10, ang: Math.round(Math.atan2(-v.kbVy, -v.kbVx) * 1800 / Math.PI) / 10, away: v.kbVx < 0 };
+  };
+  const gLow = hit(true, 10), gHigh = hit(true, 60), aLow = hit(false, 10), aHigh = hit(false, 60);
+  todo('M0-HIT-07: angle 361 on a grounded victim: kb <= 32 launches at exactly 0 deg (kbVy 0), kb >= 32.1 at 44 deg (+-0.5); both away from the attacker',
+    gLow.kb <= 32 && gLow.ang === 0 && gHigh.kb >= 32.1 && Math.abs(gHigh.ang - 44) <= 0.5 && gLow.away && gHigh.away, JSON.stringify({ gLow, gHigh }));
+  todo('M0-HIT-07: angle 361 on an airborne victim launches at 45 deg (+-0.5) at low and high kb',
+    Math.abs(aLow.ang - 45) <= 0.5 && Math.abs(aHigh.ang - 45) <= 0.5 && aLow.away && aHigh.away, JSON.stringify({ aLow, aHigh }));
+  const sk = boot(); const kbf = sk.opt('meleeKB');
+  check('M0-HIT-07 guard: an ordinary angle (45) is unchanged by the 361 code (airborne launch 45 +-0.5)', (() => {
+    const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+    Object.assign(v, { y: pl.y - 300, onGround: false, vx: 0, vy: 0 }); Object.assign(a, { x: v.x + 40, y: v.y, facing: -1 });
+    g.opt('applyHit')(a, v, 3, 10, 45, 100); steps(g, v.hitstop); return Math.abs(Math.atan2(-v.kbVy, -v.kbVx) * 180 / Math.PI - 45) <= 0.5; })() && typeof kbf === 'function', 'see section 71');
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

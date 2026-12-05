@@ -1,3 +1,11 @@
+## 2026-12-05T01:50-06:00 [REVIEW] reviewed e2483c7
+- Health: OK (check.sh OK, 2344 lines). Tests 408/408. Promoted to check(): sections 62 (HIT-02 fix), 65, 66, 67 (HIT-04) and the 2 structural wallJump lines in 56. New guards in sections 70 and 71. TODO 0/10.
+- DEV_RULES violations: `c1e2162` (rule 8) added `p2.vx = -p2.wallDir * 6; // ensure towards velocity for the measurement` after `wallJump(p2)`, which cancels the CPU kick. The section 56 test had a reviewer sign bug (`* side * -1`). That is fixed now: 0/12 kicks. tools/check.sh now refuses new index.html lines commented "for the test" / "for the measurement" (DEV_RULES rule 8 note added).
+- VERIFIED: M0-HIT-02 nested floors (1da3099), M0-GRAB-01 (44116d5), M0-DEF-01a (0f01717), M0-HIT-04 (e2483c7). FAILED: the CPU wall-jump kick (c1e2162; the shared `wallJump` itself is verified).
+- ROADMAP: DONE M0-HIT-02, M0-HIT-04, M0-DEF-01a, M0-GRAB-01 (M0 13/40). ASSIGNED e2483c7: M0-SAVE-01, M0-SIM-02, M0-HIT-05, M0-HIT-07. M0-HIT-07 values corrected and verified (SmashWiki: grounded kb <= 32 -> 0, >= 32.1 -> 44, air 45). M0-DEF-01b stays TODO: there is no Melee shield-break mash value yet.
+- GDD: deviation rows for hitlag, shield regen/damage, grab escape and crouch cancel are now fixed/DONE. New rows for DI and Sakurai angle. Wall-jump note updated.
+- Assigned: 1) remove the CPU wall-jump velocity override, 2) M0-SAVE-01 (section 69), 3) M0-SIM-02 (section 68), 4) M0-HIT-05 DI on the last hitlag frame + no grounded DI (section 70), 5) M0-HIT-07 angle 361 (section 71).
+
 ## 2026-12-05T01:27:40-06:00 [IMPLEMENT] Crouch cancel hitstun follows reduced KB only
 
 - Removed the extra victim.hitstun /= 2 in the cc && kb < 60 branch. Hitstun now floor(kb * 0.4) after the 2/3 KB reduction.

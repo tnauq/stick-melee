@@ -97,7 +97,7 @@ spec: Measure KB for a 16-damage hit at 0%. Melee order gives p = 16. If our ord
 done when: a test computes the expected KB from the formula with post-damage percent and matches `victim.lastKB` within 0.01. All GDD KO targets still pass.
 
 ### M0-HIT-02 Hitlag formula
-status: ASSIGNED 7db01c3 (c3c204f base formula VERIFIED; FAILED: floors once instead of after each multiplier, 40/160 electric/CC values wrong; fix is REVIEW item 2, tests section 62)
+status: DONE 1da3099 (base formula c3c204f; nested floors for electric/CC 1da3099; checks in tests section 62)
 area: hit   deps: -   size: S
 why: The code uses `min(14, floor(dmg/3)+3)` for the victim and `max(..., min(10, floor(dmg/3)+2))` for the attacker. Melee: both get `floor(d/3 + 3)`, capped at 20; ×1.5 for electric and ×0.666667 for crouch cancel apply to the victim only (verified 2026-12-05).
 spec: One function `hitlagFrames(dmg, opts)` used for both players. Hits on a shield use the same formula. Add an `electric` hitbox flag (used later by Volt).
@@ -111,14 +111,14 @@ spec: Measure `kbVx`/`kbVy` over 60 frames after a 100-KB hit at 45°. The decay
 done when: a test shows a linear decrease in |kb vector| per frame, with a constant step within 1%. The factor is in the GDD.
 
 ### M0-HIT-04 Hitstun and tumble thresholds
-status: ASSIGNED 7db01c3 (REVIEW item 5, tests section 67; the `kbVy = 0` for crouch-cancelled KB < 60 stays as the ASDI-down stand-in until M0-HIT-06)
+status: DONE e2483c7 (extra CC hitstun halving removed; checks in section 67; `kbVy = 0` for CC KB < 60 stays as the ASDI-down stand-in until M0-HIT-06)
 area: hit   deps: M0-HIT-01   size: S
 why: `hitstun = floor(kb * 0.4)` matches Melee, but the tumble threshold (kb > 80) and its interaction with crouch cancel (`cc && kb < 60` halves hitstun) must be checked against Melee. In Melee, crouch cancel multiplies KB by 2/3 before the threshold. It does not halve hitstun separately.
 spec: Remove the separate halving if Melee has none. Hitstun follows from the reduced KB. The tumble flag is set iff the final kb > 80. Ground hits with kb < 80 that send the victim downward do not lift them (Melee "can't be launched downward when grounded"; it slides).
 done when: tests at kb 79/81 show tumble false/true. A crouch-cancelled 90-KB hit gives kb 60, no tumble, hitstun 24.
 
 ### M0-HIT-05 DI correctness
-status: TODO
+status: ASSIGNED e2483c7 (REVIEW item 4, tests section 70: last-hitlag-frame read + no DI for knockback that keeps a grounded victim grounded; the 18-deg scaling stays linear in the cross product, GDD deviation row, because SmashWiki gives no formula)
 area: hit   deps: -   size: S
 why: The DI is "victim-only, up to 18 degrees". Melee DI uses the stick position on the **last frame of hitlag**, perpendicular component only, and an 18° maximum at full perpendicular deflection. It does not apply to hits that cause no tumble? [verify: Melee DI applies to all knockback.]
 spec: Test a 45° launch with the stick held at 90° to the launch versus parallel. Perpendicular gives a ±18° change, parallel gives 0°, a half-perpendicular deflection scales by sin². Stick reading uses the hitlag's last frame, not the hit frame.
@@ -133,9 +133,9 @@ done when: tests show 3-unit ASDI with the control stick, C-stick priority over 
 phone: the stick's position on the last hitlag frame is the ASDI input. There is no C-stick on touch until M1-TOUCH-03.
 
 ### M0-HIT-07 Sakurai angle and angle conventions
-status: TODO
+status: ASSIGNED e2483c7 (REVIEW item 5, tests section 71; values verified 2026-12-05 against SmashWiki "Sakurai angle": grounded kb <= 32 -> 0, kb >= 32.1 -> 44, airborne 45 (not 44); no move converted to 361 in this item)
 area: hit   deps: -   size: S
-why: Melee's 361 angle means 0° for grounded victims with kb < 32 [verify] (scaling up to 44° above that) and 44° in the air. Several of our moves use 40-45°, which may stand in for it.
+why: Melee's 361 angle means 0° for grounded victims with kb ≤ 32 and 44° at kb ≥ 32.1 (linear in between), and 45° in the air (verified 2026-12-05, SmashWiki "Sakurai angle"). Several of our moves use 40-45°, which may stand in for it.
 spec: Support `angle: 361` in `applyHit`. Document the angle conventions (relative to attacker facing, 0 = horizontal away, 90 = up, 270 = down). Convert jab, ftilt and nair to 361 if the GDD says they should combo like Melee's.
 done when: a test shows a 361 hit on a grounded victim at low KB launching at 0°, and in the air at 44°.
 
@@ -147,14 +147,14 @@ spec: Covered by the mechanic item M1-HIT-03. This audit only records which move
 done when: a table in the GDD lists every downward-angle move as meteor or spike.
 
 ### M0-DEF-01a Shield regen and shield damage
-status: ASSIGNED 7db01c3 (REVIEW item 4, tests section 66)
+status: DONE 0f01717 (regen 0.07, SHIELD_DMG_MULT 0.7; checks in section 66)
 area: def   deps: -   size: S
 why: Split from M0-DEF-01 (2026-12-05). Melee (full press, verified against the SSBM technical data page): 60 HP, drain 0.28/frame, regen 0.07/frame, a blocked hit removes 0.7 x its damage, reset to 30 HP after a break. Ours: regen 0.12, a blocked hit removes 1.0 x damage; 60 / 0.28 / 30 already match.
 spec: `SHIELD_REGEN` 0.07; new constant `SHIELD_DMG_MULT = 0.7` used where `applyHit` subtracts shield HP. The analog (light shield) multipliers come with M1-DEF-01.
 done when: measured regen 0.07/frame, a blocked 10% hit removes 7 HP, drain stays 0.28.
 
 ### M0-DEF-01b Shield break stun
-status: TODO
+status: TODO (2026-12-05 search: SmashWiki "Stun (effect)" confirms (400 - p) + 90 for Smash 64 and Melee and 4 frames per mash input in Smash 64, but gives no Melee shield-break mash value; still [verify])
 area: def   deps: M0-DEF-01a   size: S
 why: Split from M0-DEF-01 (2026-12-05). Melee: the broken shield launches the player upward and stuns for `(400 - percent) + 90` frames (SmashWiki "Stun"), shortened by mashing [verify the frames per input]. Ours: a fixed 180-frame `shieldbreak` action, `vy = -9`.
 spec: Stun length from the Melee formula, mash reduces it (same input rule as grab escape), CPU mash by level (M1-CPU). After the stun, shield HP 30 (already).
@@ -189,7 +189,7 @@ spec: Measure the current impulse, decay and landing lag. Match Melee proportion
 done when: a test shows the wavedash distance on each fighter, ordered by traction (Slick longest once added, Zip > Stick > Brick).
 
 ### M0-GRAB-01 Grab timer and mash
-status: ASSIGNED 7db01c3 (REVIEW item 3, tests section 65; CPU mash rate stays for M1-CPU)
+status: DONE 44116d5 (hold 76 + 1.6 x percent; checks in section 65; the 5%-step rounding and CPU mash rate are left for M1-CPU)
 area: grab   deps: -   size: S
 why: Our grab hold timer = `90 + hp*0.7`, mash 6 per input for the CPU. Melee's grab escape timer = `76 + 1.6 × percent` frames, read in 5% steps, and each mash input (a new button or stick direction) removes 6 frames (checked 2026-12-05 against M2K's formula and schmooblidon's mash-out notes on Smashboards; the `1.7 × percent + 90` figure is Brawl's). Ours is `90 + 0.7 × percent`: too long at low percent, far too short at high percent.
 spec: Use the Melee formula. Every new direction or button press reduces the timer by the Melee amount, for humans and CPUs alike. The CPU mash rate depends on level (M1-CPU).
@@ -315,7 +315,7 @@ spec: Measure the maximum simultaneous oscillators during a fuzz run. Check that
 done when: the node count is stable over a 36,000-frame run (± 5%).
 
 ### M0-SAVE-01 Settings robustness
-status: ASSIGNED 4e4434d ([READY] in REVIEW.md Backlog, tests section 67)
+status: ASSIGNED e2483c7 (REVIEW item 2, tests section 69)
 area: save   deps: -   size: S
 why: `Object.assign(settings, JSON.parse(localStorage...))` accepts any keys and types. An old or corrupted save can put invalid values in (e.g. `level: 7`, `stage: 'old'`).
 spec: A `sanitizeSettings()` with per-key validation and a default for each. Add a `settingsVersion` field and migrations.
@@ -329,7 +329,7 @@ spec: List every place `update()` calls into presentation (`spawnParticles`, `sp
 done when: the list is in the GDD under "Architecture". M4-DET-02 uses it.
 
 ### M0-SIM-02 Slow-motion on KO affects the sim
-status: ASSIGNED 4e4434d ([READY] in REVIEW.md Backlog, tests section 68; chosen fix: alternate-frame sim freeze while slowmo > 0)
+status: ASSIGNED e2483c7 (REVIEW item 3, tests section 68; chosen fix: alternate-frame sim freeze while slowmo > 0)
 area: eng   deps: M0-SIM-01   size: S
 why: KO slow motion: if it slows `update()` itself, inputs at that moment are processed differently. In online play the two peers would disagree on timing.
 spec: Slow motion must be a presentation effect: the sim keeps running at full speed and the renderer interpolates or freezes the frame visually. If the sim is slowed, convert it to a "hitlag-style freeze for N frames" that is part of the sim state, so it stays deterministic.

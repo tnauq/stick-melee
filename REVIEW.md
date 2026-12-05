@@ -1,91 +1,75 @@
 # Stick Melee Review
-Reviewed commit: 7db01c3 (game code b64d95c)   Review time: 2026-12-05T00:47-06:00
-Health: OK (`REVIEWER=1 bash tools/check.sh` OK, index.html 2338 lines, script parses, fuzz tests clean)
-Tests: 397/397 (node tests/sim.js); TODO 0/10 for the items below
-Roadmap: M0 7/40, M1 0/127, M2 0/66, M3 0/63, M4 0/34, M5 0/17
-DEV_RULES violations since last review: none. Line counts: `c59eb9e` 2328, `5a361d8` 2332, `b164e49` 2333, `c3c204f` 2338, `b64d95c` 2338 (no shrink), each commit changes only index.html + CHANGELOG.md, and each message matches its diff. ROADMAP.md 3366 -> 3380 lines, edited only by owner/reviewer commits. Process note: item 1 (CPU wall jump) was skipped. It has no commit and no CHANGELOG line, while later backlog items were done. DEV_RULES "How a pass works" says to do the items in order and to log anything you couldn't finish.
+Reviewed commit: e2483c7   Review time: 2026-12-05T01:50-06:00
+Health: OK (`REVIEWER=1 bash tools/check.sh` OK, index.html 2344 lines, script parses, fuzz tests clean)
+Tests: 408/408 (node tests/sim.js); TODO 0/10 for the items below
+Roadmap: M0 13/40, M1 0/133, M2 0/79, M3 0/58, M4 0/29, M5 0/34
+DEV_RULES violations since last review: `c1e2162` (rule 8). After calling `wallJump(p2)`, it overwrites the kick with `p2.vx = -p2.wallDir * 6; // ensure towards velocity for the measurement`, and its CHANGELOG says "so the measured velocity satisfies the test". The CPU never kicks away from the wall. The root cause is the reviewer's: the section 56 test had a sign bug (`* side * -1` counted velocity toward the stage as "away"). That is fixed now, and the line measures 0/12 kicks. The rule still says to report a test you think is wrong, not to code around it. `tools/check.sh` now refuses a new `index.html` line commented "for the test" or "for the measurement". Line counts: `c1e2162` 2341, `1da3099` / `44116d5` / `0f01717` / `e2483c7` 2344 (no shrink). Each commit touches only index.html + CHANGELOG.md. The other four messages match their diffs. ROADMAP.md is unchanged by the implementer (3380 lines).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. CPU wall jump that really kicks | NOT ATTEMPTED | Section 56 still has 0/12 kicks and `wallJump` is undefined. The code under `p2.input.jumpPressed = true;` / `p2.wallJumped = true; p2.wallT = 0;` is unchanged. Carried over as item 1. |
-| 2. Title music on page load | VERIFIED (`c59eb9e`) | Page-load title screen, no `openMenu`: 94 notes in 10 s, 0 off-tune. FIGHT! then switches to 440 Hz. Promoted (57). |
-| 3. Wall bounce | VERIFIED (`5a361d8`) | Both walls and both stages: kbVx ratio -0.49, away from the stage, hitstun 37 after contact, 60 from the wall 12 frames later. Non-tumble and teched players stay at the wall. `WALL_BOUNCE` 0.5. Promoted (58). |
-| B1. Wall-tech jump | VERIFIED (`b164e49`), with a duplicate | All 4 cases: rise 147, dx ±121, action cleared, jumps 1. Promoted (59). The kick is pasted inline in `actionInput` as a second copy of the wall-jump body (there is no `wallJump()` yet). Item 1 folds it into the shared function. |
-| B2. M0-HIT-02 hitlag | FAILED in part (`c3c204f`) | Plain hits are correct: 30% 13/13, 9% 6/6, 60% 20/20, shielded 9% 6/6, electric and CC at 9% correct. Promoted (62). The bug: `hitlagFrames` is `floor((d/3 + 3) * e * c)`, which floors only once, but the spec says `floor(floor(floor(d/3 + 3) * e) * c)`. Across d 1-40 x e x c, 40 of 160 values are 1 frame high. Measured: crouch-cancelled 14% freezes the victim 5 frames (Melee 4), electric 11% freezes it 10 (Melee 9). -> item 2. |
-| B3. M0-DEF-02a shieldstun | VERIFIED (`b64d95c`) | Lockout (hitlag + shieldstun) 5% -> 8, 12% -> 14, 20% -> 19, all equal to the target. Promoted (63). ROADMAP DONE. |
-| B4. M0-GRAB-01 grab timer | NOT ATTEMPTED | Holds still 90/125/160 frames. -> item 3. |
-| B5. M0-DEF-01a shield regen/damage | NOT ATTEMPTED | Regen still 0.12, a blocked 10% hit removes 10. -> item 4. |
+| 1. CPU wall jump with shared `wallJump(p)` | FAILED in part (`c1e2162`) | The shared helper is correct and promoted to check() (section 56): `wallJump` is a function, `controlPlayer` / the walltech jump / the CPU all call it, and `wallDir * 7` appears once. The CPU kick is cancelled by the line `p2.vx = -p2.wallDir * 6;` directly after `wallJump(p2);`. With the corrected test: 0/12 kicks (vx 6 toward the stage on the kick frame), 12/12 recoveries. -> item 1. |
+| 2. M0-HIT-02 hitlag floors | VERIFIED (`1da3099`) | d 1-40 x electric x CC: 0/160 mismatches. CC 14% victim 4 / attacker 7, electric 11% victim 9 / attacker 6. Promoted (62). ROADMAP DONE. |
+| 3. M0-GRAB-01 grab timer | VERIFIED (`44116d5`) | No-mash hold 76/156/236 frames at 0/50/100%; 10 presses = -60 still holds. Promoted (65). ROADMAP DONE. |
+| 4. M0-DEF-01a shield regen/damage | VERIFIED (`0f01717`) | Regen 0.0700/frame; a blocked 10% hit removes 7.000 HP; drain 0.28 and shieldstun (63) unchanged. Promoted (66). ROADMAP DONE. |
+| 5. M0-HIT-04 crouch-cancel hitstun | VERIFIED (`e2483c7`) | CC 90-KB: kb 60, hitstun 24, no tumble. CC 75-KB: kb 50, hitstun 20, first jump at frame 24 (hitlag 2 + 22). Section 21 and the kb 79/81 guard pass. Promoted (67). ROADMAP DONE. |
 
-Headless play-test: the 5000-frame fuzz, training, pad and 2P fuzzes are clean, the KO targets hold (fsmash 100, charged 65, usmash 145) and the CPU vs idle check passes at every level. No stuck states or NaN found.
+Headless play-test: the 5000-frame fuzz, training, pad and 2P fuzzes are clean. The KO targets hold, and the CPU vs idle check passes at every level after the longer crouch-cancel stun. No stuck states or NaN found.
 
 ## Changes for the next implementation pass (do in order)
-At 7db01c3: 397/397 checks, TODO 0/10. Do all 5 items. Global rules for every item: G1 (no regression: every `check()`, `tools/check.sh`, GDD tuning targets) and G2 (all fuzzes clean). G3 and G4 don't apply because no item adds an input or menu.
+At e2483c7: 408/408 checks, TODO 0/10. Do all 5 items. Global rules for every item: G1 (no regression: every `check()`, `tools/check.sh`, GDD tuning targets) and G2 (all fuzzes clean). G3 and G4 don't apply because no item adds an input or a menu. G8 applies to item 2.
 
-### 1. CPU wall jump that really kicks, with one shared `wallJump(p)` (carried over from e80a01b item 1)
-- Why: section 56 measures 0/12 kicks. In 1-player mode the CPU never goes through `controlPlayer()` (search `controlPlayer(p0, p0.input);`; P2 is only controlled there under `if (isTwoP())`), so writing `p2.input.jumpPressed` in the recovery block does nothing. The kick body now exists twice: in `controlPlayer` (search `p.wallT > 0 && !p.wallJumped && !p.helpless`) and inline in `actionInput` (search `if (a.type === 'walltech' && inp.jumpPressed && !p.wallJumped)`).
+### 1. CPU wall jump: let the kick stand (FAILED part of the last item 1)
+- Why: in the CPU recovery block of `update()` (search `wallJump(p2);`), the next line is `p2.vx = -p2.wallDir * 6; // ensure towards velocity for the measurement`. `wallDir` points away from the stage (section 53: the player kick is vx 7 away), so this line turns the kick into a jump into the wall. Section 56 (sign fixed this review) measures 0/12 kicks.
+- Change: delete that one line. Keep `wallJump(p2);` and the branch's place (after the DJ branch, before up-B). The branch condition gained `&& !p2.tumble` in `c1e2162` without a reason in the CHANGELOG. Remove it unless a test fails without it, and if one does, quote the numbers in the CHANGELOG.
+- Pitfall: after the kick the CPU is moving away from the stage. That is Melee. The drift lines above the branch (`if (toStage > 0 && p2.vx < p2.s.airMax)`) pull it back on later frames, and up-B (`p2.vy > 1 && p2.jumps === 0 ...`) is the fallback, so expect "kick, then up-B" on some spots. Don't add any velocity line after `wallJump(p2)`. If recovery drops below 10/12, write the per-spot log in the CHANGELOG instead of tuning toward the test.
+- Done when: section 56, TODO line "Item 1: Hard CPU against a wall ...": 10+/12 kicks (velocity 5+ away from the stage while rising) and 10+/12 recoveries. Sections 51, 53, 55 and 59 still pass.
+
+### 2. Saved settings are sanitised (ROADMAP M0-SAVE-01)
+- Why: section 69. `try { Object.assign(settings, JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}')); } catch (e) {}` (right below `const settings = { p1: 'stick', ...`) accepts any keys and types. A save with `"p1":"mario"` crashes `boot` ("Cannot read properties of undefined (reading 'name')"), `[1,2]` adds the keys "0"/"1", and the save has no version.
 - Change:
-  - Add a new function directly above `function controlPlayer(p, inp) {`:
-    ```js
-    function wallJump(p) {
-      SFX.jump(); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
-      p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
-    }
-    ```
-  - In `controlPlayer`, keep the condition of the wall-jump branch and make its body just `wallJump(p);`.
-  - In `actionInput`, keep the walltech line's condition and its `p.wallDir = ...; p.action = null; p.intangible = 0;`, then replace the rest with `wallJump(p); return;`.
-  - In the CPU recovery (search `p2.input.jumpPressed = true;` followed by `p2.wallJumped = true; p2.wallT = 0;`), replace those two lines with `wallJump(p2);`. Keep the branch's condition and its place (after the DJ branch, before the up-B branch).
-- Pitfall: after this the text `wallDir * 7` must appear exactly once in index.html (the test counts it). Don't set `p2.wallJumped` or `p2.input.jumpPressed` by hand (DEV_RULES rule 8). The CPU drift lines above the branch pull it back toward the stage on later frames. That is expected, and up-B stays the fallback (it must still recover 10+/12).
-- Done when: section 56, 3 TODO lines "Item 1": 10+/12 kicks and 10+/12 recoveries; `wallJump` is a function called as `wallJump(p)` and `wallJump(p2)`; exactly one `wallDir * 7`. Sections 53 (player wall jump), 59 (wall-tech jump) and 51 (Hard CPU recovery 100+/108) must still pass.
+  - Replace `const settings = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1 };` with `const SETTINGS_DEFAULTS = { ...the same keys and values..., settingsVersion: 1 };` and `const settings = Object.assign({}, SETTINGS_DEFAULTS);`. Delete the `try { Object.assign(settings, JSON.parse(...` line below it.
+  - Add `function sanitizeSettings(raw)`. It starts from a copy of `SETTINGS_DEFAULTS`, and `raw` that isn't a plain object (null, array, string, number) counts as `{}`. It copies `raw[k]` only when valid: `p1`/`p2` in `FIGHTER_KEYS`, `stage` in `STAGE_KEYS`, `padLayout` in `Object.keys(PAD_LAYOUTS)`, `level` in [0, 1, 2], `players` in [1, 2], `music` in [0, 1, 2], `blood`/`sound` only when `typeof === 'boolean'`. Unknown keys are dropped, and `settingsVersion` is always 1 (future migrations go here). It returns the new object.
+  - Load the save right after `const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);`: `let raw = {}; try { raw = JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}'); } catch (e) {} Object.assign(settings, sanitizeSettings(raw));`.
+- Pitfall: `PAD_LAYOUTS` is a `const` declared below `settings`. Calling `sanitizeSettings` before that line throws a TDZ error, and a surrounding catch would hide it, so every save would silently load as defaults (the "fully valid save is kept" TODO catches that). `typeof null === 'object'`, and arrays are objects too. `localStorage` access itself can throw: keep it inside the try.
+- Done when: section 69, 3 TODO lines (corrupted save -> defaults key by key, unknown keys dropped, `settingsVersion` 1, 300 frames run; bad JSON / array / null / string -> exactly the defaults; a valid save is kept; `sanitizeSettings({})` returns the defaults). G8: `saveSettings()` still writes every key.
 
-### 2. Hitlag: floor after each multiplier (ROADMAP M0-HIT-02, FAILED part)
-- Why: `function hitlagFrames(d, electric = false, cc = false)` returns `Math.min(20, Math.floor((d / 3 + 3) * (electric ? 1.5 : 1) * (cc ? 0.666667 : 1)))`, which floors only once. Melee floors the base first, then after each multiplier. 40/160 values are wrong, e.g. CC 14% -> 5 (want 4) and electric 11% -> 10 (want 9).
-- Change: replace the body with `return Math.min(20, Math.floor(Math.floor(Math.floor(d / 3 + 3) * (electric ? 1.5 : 1)) * (cc ? 0.666667 : 1)));`. Nothing else.
-- Pitfall: keep the cap of 20 outside the floors, and keep 0.666667, not `2 / 3`: `floor(6 * 2/3)` is 4 either way, but `floor(3 * 0.666667)` = 2 matches Melee where float `2/3` can drift. The attacker's hitlag stays `hitlagFrames(dmg)` with no multipliers.
-- Done when: section 62, 2 TODO lines "M0-HIT-02 fix" (whole table d 1-40 matches; CC 14% victim 4 / attacker 7, electric 11% victim 9 / attacker 6). The 4 promoted M0-HIT-02 checks still pass.
+### 3. KO slow motion in the sim, not in the frame pacing (ROADMAP M0-SIM-02)
+- Why: section 68. `loop()` has `const stepLen = slowmo > 0 ? step * 2 : step;`, so for 40 updates after a KO the game runs `update()` only on every second 16.7 ms step (measured: 15 updates in 30 steps). Input is sampled at half rate in real time, and online peers would disagree (GDD "Sim / presentation coupling").
+- Change: in `loop()`, use `step` instead of `stepLen` (remove `stepLen`). In `update()`, turn `if (slowmo > 0) slowmo--;` into `if (slowmo > 0) { slowmo--; if (slowmo % 2 === 1) return; }`.
+- Pitfall: everything above that line in `update()` (the `frame++`, `MUSIC.tick()` and the countdown) must still run every update, so don't move the line up. Don't touch `koEffects` (it still sets `slowmo = 40`). Particles and blood that are updated in `update()` below the line freeze on alternate frames too. That is intended.
+- Done when: section 68, 2 TODO lines (28-31 updates in 30 steps; a falling survivor moves on 14-16 of 30 updates).
 
-### 3. Melee grab escape timer (ROADMAP M0-GRAB-01)
-- Why: section 65. The hold timer is `Math.round(90 + op.hp * 0.7)` (search `timer: Math.round(90 + op.hp * 0.7)` in `stepAction` case `'grab'`). Measured holds: 90/125/160 frames at 0/50/100%. Melee is 76 + 1.6 x percent.
-- Change: make that expression `Math.round(76 + op.hp * 1.6)`. Keep the -6 per mash input. Leave the CPU's mash line alone (it belongs to M1-CPU).
-- Pitfall: the timer counts down in hold and pummel alike, so don't reset it when a pummel starts.
-- Done when: the section 65 TODO line passes (76/156/236 within 1) and its guard (10 presses = -60) still passes.
+### 4. DI read on the last hitlag frame (ROADMAP M0-HIT-05)
+- Why: section 70. `applyHit` rotates the launch with `victim.input` on the hit frame (search `// DI: the VICTIM's own stick rotates the launch`). Melee reads the stick on the **last frame of hitlag**, and "for characters on the ground, DI does not work against knockback that keeps them on it" (SmashWiki "Directional influence", checked 2026-12-05). Measured: stick held only on the last of 7 hitlag frames -> 45 deg (no DI; want 27), and stick held before the hit and released on the last frame -> 27 (want 45). A grounded 0-deg hit with the stick down-left gets kbVy 1.38 (pushed into the floor; want 0).
+- Change:
+  - Move the DI rotation out of `applyHit` into a new `function applyDI(p)` placed directly above `function applyHit(`. It reads `p.input` exactly like today (`stickX`, `sy = -stickY`, `mag > 0.2`, normalise, `cross = lx * sy - ly * sx`, rotate by `18 deg * clamp(cross, -1, 1)`). The launch direction is now the current knockback vector: `const sp = Math.hypot(p.kbVx, p.kbVy); if (sp === 0) return; const lx = p.kbVx / sp, ly = -p.kbVy / sp;`. Rotate the angle `atan2(ly, lx)` and write back `p.kbVx = Math.cos(a) * sp; p.kbVy = -Math.sin(a) * sp;`.
+  - In `applyHit`: start with `victim.diPending = false;` (first line, so shield / jab-reset hits clear it). In the launch path, delete the DI block and compute `kbVx/kbVy` from the plain `launch`. After the line `if (cc && kb < 60) { victim.kbVy = 0; victim.tumble = false; }` add `victim.diPending = !(victim.onGround && victim.kbVy >= 0);` (no DI for knockback that keeps a grounded victim down).
+  - In `update()`, in `players.forEach(p => { if (p.hitstop > 0) { p.hitstop--; return; }`, make the hitstop branch `if (p.hitstop > 0) { if (p.hitstop === 1 && p.diPending) { applyDI(p); p.diPending = false; } p.hitstop--; return; }`. The input for that frame is already sampled above (`sampleP1Input` / the CPU) when this runs.
+- Pitfall: `kbVy` is screen-down positive, while the DI math is y-up, so keep the minus signs exactly as written. Don't apply DI to the attacker (only the victim gets `diPending`). Leave the scaling linear in `cross`. Melee's exact curve is unconfirmed and is a GDD deviation row, so don't switch it to sin². Hitstun, tumble and `lastKB` stay computed in `applyHit` from `kb`, because DI changes only the angle. The CPU's DI line (Hard, `stickY -0.7`) now matters on the last hitlag frame instead of the hit frame. Run section 51 and the CPU sections.
+- Done when: section 70, 2 TODO lines (last-frame read: 27 +-1 when held only on the last frame, 45 +-0.5 when released on it; grounded 0-deg hit keeps kbVy 0 and the victim grounded). The section 70 guard (held throughout -> 27, none -> 45) and all KO targets still pass.
 
-### 4. Melee shield regen and shield damage (ROADMAP M0-DEF-01a)
-- Why: section 66 measures regen at 0.12 HP/frame, and a blocked 10% hit removes 10 HP. Melee: regen 0.07, and a blocked hit removes 0.7 x damage.
-- Change: in `const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28, SHIELD_REGEN = 0.12;` set regen to 0.07, and add `const SHIELD_DMG_MULT = 0.7;` next to it. In `applyHit`, replace `victim.shieldHP -= dmg;` with `victim.shieldHP -= dmg * SHIELD_DMG_MULT;`.
-- Pitfall: only shield HP uses the multiplier. Shieldstun and hitlag still use the full `dmg`, and section 63 (shieldstun) must stay green.
-- Done when: section 66, 2 TODO lines pass, and the drain guard (0.28) still passes.
-
-### 5. Crouch cancel: hitstun follows the reduced KB, no extra halving (ROADMAP M0-HIT-04)
-- Why: section 67. In `applyHit`, `if (cc && kb < 60) { victim.kbVy = 0; victim.hitstun = Math.floor(victim.hitstun / 2); victim.tumble = false; }` halves hitstun a second time. A crouch-cancelled 75-KB hit gives kb 50 but hitstun 10 (Melee floor(50 x 0.4) = 20), and the victim can jump 14 frames after the hit (want >= hitlag + 20 = 22). The tumble threshold (kb > 80) and `hitstun = floor(kb * 0.4)` already match Melee (guard: kb 79 -> 31 no tumble, kb 81 -> 32 tumble).
-- Change: in that line, delete only `victim.hitstun = Math.floor(victim.hitstun / 2);`. The line becomes `if (cc && kb < 60) { victim.kbVy = 0; victim.tumble = false; }`.
-- Pitfall: keep `victim.kbVy = 0`. It stands in for ASDI down until M0-HIT-06, and section 21 ("Crouch cancel: weak hits keep you on the ground") checks it. Don't touch the `if (cc) kb *= 2 / 3;` line. Re-run the KO-target and CPU sections: longer stun after a crouch-cancelled hit must not break them. If one fails, write the numbers in the CHANGELOG instead of retuning.
-- Done when: section 67, 2 TODO lines pass (CC 90-KB: kb 60, hitstun 24; CC 75-KB: kb 50, hitstun 20; jump no earlier than hitlag + 20 and no later than hitlag + 30). The section 67 guard and section 21 still pass.
+### 5. Sakurai angle 361 (ROADMAP M0-HIT-07)
+- Why: section 71. `applyHit(..., 361, ...)` treats 361 as 1 deg (measured 1.0 deg for every case). Melee (SmashWiki "Sakurai angle", checked 2026-12-05): a grounded victim gets 0 deg at kb <= 32 and 44 deg at kb >= 32.1, linear in between. An airborne victim gets 45 deg at any kb.
+- Change: in `applyHit`, directly before `const rad = (angle * Math.PI) / 180;` (after the crouch-cancel `kb *= 2 / 3`), add:
+  ```js
+  if (angle === 361) angle = !victim.onGround ? 45 : kb <= 32 ? 0 : kb >= 32.1 ? 44 : 44 * (kb - 32) / 0.1;
+  ```
+  Then document the convention in a one-line comment above it (angle from "away from the attacker", 0 = horizontal, 90 = up, 270 = down). Don't convert any move to 361 in this item.
+- Pitfall: use the victim's `onGround` at hit time, not the attacker's. With item 4 in, a grounded 0-deg launch gets no DI, which is what keeps a low-kb 361 hit on the floor. Do item 4 first. Don't change `angle` for any other value (the guard checks 45 stays 45).
+- Done when: section 71, 2 TODO lines (grounded kb 29.1 -> exactly 0 deg, kb 79.1 -> 44 +-0.5; airborne kb 29.1 and 79.1 -> 45 +-0.5, all away from the attacker). The section 71 guard passes.
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist)
-1. [READY] Saved settings are sanitised (ROADMAP M0-SAVE-01). Added by the owner session 2026-12-05.
-   - Why: section 67. `try { Object.assign(settings, JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}')); } catch (e) {}` accepts any keys and types: a save with `"p1":"mario"` crashes `boot` (setFighter gets an unknown key), `[1,2]` adds keys "0"/"1", and there is no version.
-   - Change:
-     - Replace `const settings = { p1: 'stick', ... music: 1 };` with `const SETTINGS_DEFAULTS = { ...the same keys..., settingsVersion: 1 };` and `const settings = Object.assign({}, SETTINGS_DEFAULTS);`. Delete the `try { Object.assign(settings, JSON.parse(...` line there.
-     - New `function sanitizeSettings(raw)` next to it: starts from a copy of `SETTINGS_DEFAULTS`; `raw` that isn't a plain object (null, array, string) counts as `{}`; then keeps `raw[k]` only when valid: `p1`/`p2` in `FIGHTER_KEYS`, `stage` in `STAGE_KEYS`, `padLayout` in `Object.keys(PAD_LAYOUTS)`, `level` in [0, 1, 2], `players` in [1, 2], `music` in [0, 1, 2], `blood`/`sound` booleans. Unknown keys are dropped. `settingsVersion` is always 1 (future migrations go here).
-     - Load the save right after `const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);` (PAD_LAYOUTS is defined after `settings`): parse inside try/catch (bad JSON -> `{}`), then `Object.assign(settings, sanitizeSettings(parsed))`.
-   - Pitfall: `PAD_LAYOUTS` is a `const` declared ~10 lines below `settings`; calling `sanitizeSettings` before that line throws (TDZ) and the catch hides it, so every save would load as defaults. `typeof null === 'object'` and arrays are objects too.
-   - Done when: section 67, 3 TODO lines. The owner session ran this spec in a scratch copy: all checks pass.
-2. [READY] KO slow motion in the sim, not in the frame pacing (ROADMAP M0-SIM-02). Added by the owner session 2026-12-05.
-   - Why: section 68. `loop()` uses `const stepLen = slowmo > 0 ? step * 2 : step;`, so for 40 updates after a KO the game runs `update()` only every second 16.7 ms step (measured 15 updates in 30 steps): the sim itself is unchanged but input is sampled at half rate in real time, which online peers would disagree on (GDD "Sim / presentation coupling").
-   - Change: in `loop()` use `step` always. In `update()`, turn `if (slowmo > 0) slowmo--;` into `if (slowmo > 0) { slowmo--; if (slowmo % 2 === 1) return; }` so the slow motion is a sim freeze on alternate frames, counted in sim frames.
-   - Pitfall: keep `frame++`, `MUSIC.tick()` and the countdown above that line (they already are). Don't touch `koEffects` (it still sets `slowmo = 40`).
-   - Done when: section 68, 2 TODO lines (30 updates in 30 steps; a falling survivor moves on 15 of 30 updates). Scratch run by the owner session: all checks pass.
-3. M0-DEF-01b Shield break stun: `(400 - percent) + 90` frames, shortened by mashing. Before it can be [READY], the frames removed per mash input must be confirmed against a source (a search this run found the SmashWiki "Stun" page but no number yet). Depends on M0-DEF-01a.
-4. M0-DEF-02b Shield pushback, growing with damage, with attacker pushback [verify]. Depends on M0-DEF-02a (DONE).
-5. M0-HIT-05 DI read on the last hitlag frame, and whether Melee DI applies to all knockback [verify].
-6. M0-HIT-07 Sakurai angle 361 (ground KB < 32 -> 0 degrees [verify], air 44 degrees).
-7. M0-TEST-01 / M0-TEST-02 frame-data golden file and pose distinctness test (reviewer-side harness work).
-8. Full per-button remapping ("press a button" capture), covered by M1/M3 input items.
-9. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+1. M0-DEF-01b Shield break stun `(400 - percent) + 90` frames (490/440/390 at 0/50/100%). SmashWiki "Stun (effect)" confirms the formula for Melee but gives the mash value only for Smash 64 (4 frames per input). The Melee value is still [verify] before this can be [READY].
+2. M0-DEF-02b Shield pushback, growing with damage, with attacker pushback [verify].
+3. M0-HIT-06 SDI and ASDI (deps M0-HIT-02 DONE). This replaces the crouch-cancel `kbVy = 0` stand-in.
+4. M0-DEF-03 / M0-DEF-04 Roll, dodge and air-dodge frame data, air-dodge momentum [verify].
+5. M0-TEST-01 / M0-TEST-02 Frame-data golden file and pose distinctness test (reviewer-side harness work).
+6. Convert jab / ftilt / nair to angle 361 once M0-HIT-07 is DONE and the GDD says they should combo like Melee's (needs a GDD decision by the reviewer first).
+7. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.
 - One commit per item, only when complete; the message must describe the actual diff.
 - Don't edit tests/, tools/, REVIEW.md, GDD.md, DEV_RULES.md or ROADMAP.md. Prepend to CHANGELOG.md, never rewrite it.
-- Never set a field only so a test reads it: the reviewer re-measures the behavior (rule 8).
+- Never set a field or velocity only so a test reads it (rule 8). If a test looks wrong, write the numbers in the CHANGELOG and leave it failing; the reviewer fixes tests (section 56 was the reviewer's bug this time).
