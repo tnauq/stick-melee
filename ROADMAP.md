@@ -731,10 +731,10 @@ done when: tests: the max time on the platform, the leave-on-input behaviour, an
 ## M1 grabs
 
 ### M1-GRAB-01 Grab release (ground and air)
-status: TODO
+status: ASSIGNED 62690eb (ground release: [READY] item 30, tests section 110; air release not specified yet: Melee details unverified)
 area: grab   deps: M0-GRAB-01   size: S
 why: Melee: escaping a grab normally = grab release: both players pushed apart, the victim in a ground release (both actionable shortly after) or, if the grabber is near the edge, the victim ends up in the air (air release). Ours: a `release` action of 14 frames, probably ground only.
-spec: Ground release: 14 frames victim / 30 frames grabber? [verify]. Air release: if the victim's position after release is off the stage, the victim is airborne with a fixed upward velocity and can act.
+spec: Ground release (SmashWiki "Grab release"): both players 29 frames of lag, pushed apart, no frame advantage. Air release: if the victim's position after release is off the stage, the victim is airborne with a fixed upward velocity and can act.
 done when: tests for both cases near the edge and at the centre.
 
 ### M1-GRAB-02 Jump-cancel grab and shield grab
@@ -745,10 +745,10 @@ spec: Grab input during jumpsquat cancels the jump into `grab`. Shield + A alrea
 done when: test: run, jump, Z on jumpsquat frame 1 = standing grab (not a dash grab).
 
 ### M1-GRAB-03 Grab vs grab, grab immunity, regrab
-status: TODO
+status: ASSIGNED 62690eb (same-frame grabs = lower port, [READY] item 31, section 111; regrab immunity after a release: not specified, Melee value unverified)
 area: grab   deps: -   size: S
 why: Melee: two simultaneous grabs = both grab, and the result is a grab clank (both pushed back). A player who escaped a grab can't be regrabbed for a few frames? [verify]
-spec: Simultaneous grabs = `grabclank` for both (15 frames [verify]). After a grab release, 10 frames of grab immunity [verify].
+spec (corrected 2026-12-05, SmashWiki "Port"): Melee has no grab clank: same-frame mutual grabs go to the lower port. After a grab release, grab immunity [verify].
 done when: tests for a simultaneous grab and for a regrab after release.
 
 ### M1-GRAB-04 Pummel speed and pummel damage per fighter
@@ -1073,25 +1073,25 @@ spec: Both players cross a blast zone on the same frame on their last stock. Mel
 done when: a scripted double-KO gives sudden death or the tiebreak, independent of slot order.
 
 ### M1-EDGE-02 Both players grab the same ledge on the same frame
-status: TODO
+status: DONE 2026-12-05 (owner session: section 111 measures it and passes today; kept as a regression check)
 area: ledge   deps: -   size: S
 spec: Expected: the lower slot index wins? Melee: [verify] port priority. Document the rule (port priority is Melee-accurate) and test it. With 4 players and rollback, it must be deterministic.
 done when: a scripted test gives the same winner every run.
 
 ### M1-EDGE-03 Grab at the blast zone and throws offstage
-status: TODO
+status: DONE 2026-12-05 (owner session: section 111 measures it and passes today; kept as a regression check)
 area: grab   deps: -   size: S
 spec: A player grabs an opponent while both are on the ledge-edge with the victim's body past the edge. A back throw sends the victim offstage; a victim whose position after release is below the stage surface must not get stuck inside the stage body (walls since `2b3e990`).
 done when: tests: no player ends up inside the stage body after any throw at either edge on any stage.
 
 ### M1-EDGE-04 Shield break offstage and on a platform edge
-status: TODO
+status: DONE 2026-12-05 (owner session: section 111 measures it and passes today; kept as a regression check)
 area: def   deps: -   size: S
 spec: A shield break launches the player upward. Offstage (a shield break from an attack while shielding on a soft platform near its edge) the dizzy player may fall to their death: that's Melee-accurate. Check that the dizzy state doesn't freeze in mid-air and that the player still falls.
 done when: test: a shield break on a platform edge with the player displaced off it: the player falls and the dizzy continues on landing.
 
 ### M1-EDGE-05 Pause during hitlag, charge and grab
-status: TODO
+status: TODO (pause during hitlag verified by section 111; the charge-held-through-pause part waits for M0-ATK-02 / item 18)
 area: menu   deps: -   size: S
 spec: Pausing during hitlag, smash charge, a grab hold, a ledge hang, or the countdown must resume exactly where it left off. Pausing must not let the player release a charge input without it counting (input edges across pause).
 done when: tests: the state hash before pause = the state hash after resume (with no frames advanced); a charge held through the pause and released after resume fires on the release frame.
@@ -1121,7 +1121,7 @@ spec: Holding the stick while tapping A and B at once, sliding a finger from A t
 done when: browser-check with synthetic multi-touch sequences: after all fingers are lifted, every touch input is false.
 
 ### M1-EDGE-10 Rematch state leaks
-status: TODO
+status: ASSIGNED 62690eb ([READY] item 29 in REVIEW.md Backlog; tests section 109)
 area: rules   deps: -   size: S
 spec: After a match: start a rematch and compare every player field with a freshly started match (same settings). Known risks: `staleQueue`, `ledgeGrabs`, `wallJumped`, decals, slowmo, duck timers, `cpuLedgeWait`, training stats.
 done when: test: the state hash at frame 0 of a rematch equals that of a fresh start.
@@ -1163,7 +1163,7 @@ spec: A CPU that doesn't act for 600 frames while not in hitstun, not dead and n
 done when: 0 stuck CPUs in 100 matches on every stage.
 
 ### M1-EDGE-17 Input on the countdown and after GAME
-status: TODO
+status: DONE 2026-12-05 (owner session: section 111 measures it and passes today; kept as a regression check)
 area: rules   deps: -   size: S
 spec: Inputs during the 3-2-1 countdown must not move or attack (Melee: they don't), but holding shield or charge buttons on GO must register as presses only if pressed after GO? Melee: holding a button through GO counts as held [verify]. After GAME!, no further damage or KOs count.
 done when: tests for both.

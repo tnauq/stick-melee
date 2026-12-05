@@ -3428,6 +3428,9 @@ function poseOf(g, q) {
     a.x = -3000; b.x = 6000; g.update(); return { st: g.state(), s: [a.stocks, b.stocks], hp: [a.hp, b.hp], onStage: [a, b].every(q => q.x > g.platforms()[0].x && q.x < g.platforms()[0].x + g.platforms()[0].w) }; })();
   todo('[READY] M1-EDGE-01: both players lose their last stock on the same frame: no winner, sudden death (Melee): match continues, 1 stock each at 300%, both respawned on the stage',
     dbl.st === 'playing' && dbl.s[0] === 1 && dbl.s[1] === 1 && dbl.hp[0] === 300 && dbl.hp[1] === 300 && dbl.onStage, JSON.stringify(dbl));
+  const sd2 = (() => { const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1; a.x = -3000; b.x = 6000; g.update();
+    steps(g, 5); a.x = -3000; b.x = 6000; g.update(); return g.state() + ':' + g.el('over-title').textContent; })();
+  todo('[READY] M1-EDGE-01: a second double KO during sudden death ends the match for the lower port (P1), as in Melee (SmashWiki "Port")', sd2 === 'gameOver:YOU WIN!', sd2);
   const single = [0, 1].map(i => { const g = boot(); ground(g); const a = p(g, i), b = p(g, 1 - i); a.stocks = 1; b.stocks = 1; a.x = -3000; g.update(); return g.state() + ':' + g.el('over-title').textContent; });
   check('M1-EDGE-01: a single last-stock KO still ends the match with the other player as the winner, either slot', single[0] === 'gameOver:CPU WINS' && single[1] === 'gameOver:YOU WIN!', single.join(' | '));
 }
@@ -3483,6 +3486,79 @@ function poseOf(g, q) {
     gb.rise >= 30, `rise ${gb.rise} (KB ${gb.kb})`);
   check('M1-DEF-07: a weak grounded meteor (KB <= 80) does not lift the victim (rise < 5)', weak.rise < 5, `rise ${weak.rise} (KB ${weak.kb})`);
   check('M1-DEF-07: a meteor on an airborne player does not bounce off the stage in Melee (rise after landing < 10)', air.rise < 10, `rise ${air.rise} (KB ${air.kb})`);
+}
+
+// ---------- 109. [READY] ROADMAP M1-EDGE-10: a rematch starts from exactly the state of a fresh match (TODO until assigned and verified) ----------
+{
+  const snap = g => g.players.map(q => { const o = {}; for (const [k, v] of Object.entries(q)) { if (typeof v === 'function' || k === 's') continue; o[k] = v; } return JSON.parse(JSON.stringify(o)); });
+  const S = { countdown: 0, settings: { p1: 'stick', p2: 'brick', level: 3, stage: 'battlefield' } };
+  const g = boot(); g.startMatch(S); g.setCpu(true);
+  for (let i = 0; i < 4000 && g.state() === 'playing'; i++) { const t = i % 37; g.keys.KeyJ = t < 2; g.keys.KeyD = (i % 200) < 90; g.keys.KeyA = (i % 200) > 120; g.keys.KeyW = t === 5; g.keys.KeyL = t > 30; g.keys.KeyZ = t === 20; g.update(); }
+  for (const k in g.keys) g.keys[k] = false;
+  g.startMatch(S); g.setCpu(true);
+  const f = boot(); f.startMatch(S); f.setCpu(true);
+  const a = snap(g), b = snap(f), diff = [];
+  for (let i = 0; i < 2; i++) for (const k of new Set([...Object.keys(a[i]), ...Object.keys(b[i])])) if (JSON.stringify(a[i][k]) !== JSON.stringify(b[i][k])) diff.push(`P${i + 1}.${k}`);
+  for (const n of ['shake', 'slowmo', 'screenFlash', 'suddenDeathOn']) if (JSON.stringify(tryVal(() => g.opt(n))) !== JSON.stringify(tryVal(() => f.opt(n)))) diff.push(n);
+  todo('[READY] M1-EDGE-10: after a 4000-frame match, a rematch with the same settings starts with every player field (and shake / slowmo / flash / sudden death) equal to a fresh match',
+    diff.length === 0, diff.length ? `differs: ${diff.slice(0, 14).join(', ')}${diff.length > 14 ? ' ...' : ''} (ledgeInvUsed = no ledge invincibility on the first grab of the rematch)` : 'identical');
+}
+
+// ---------- 110. [READY] ROADMAP M1-GRAB-01: Melee ground release (TODO until assigned and verified) ----------
+{
+  const rel = () => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1), m = g.platforms()[0];
+    a.x = m.x + m.w / 2; a.facing = 1; v.x = a.x + 30; v.facing = -1; v.hp = 0;
+    a.grabInfo = { victim: 1, timer: 3 }; g.startAction(a, 'hold'); g.startAction(v, 'grabbed', { by: 0 });
+    let r = -1, actA = -1, actV = -1, lift = 0;
+    for (let i = 1; i < 80; i++) { g.update(); if (r < 0 && !a.grabInfo) r = i;
+      if (r > 0) { if (actA < 0 && !a.action) actA = i - r; if (actV < 0 && !v.action) actV = i - r; if (!v.onGround) lift++; } }
+    return { actA, actV, lift, gap: Math.round(Math.abs(v.x - a.x)) }; };
+  const R = rel();
+  todo('[READY] M1-GRAB-01: grab escape at the centre = Melee ground release: grabber and victim both in ~29 frames of lag (27-31, within 1 frame of each other, no frame advantage; SmashWiki "Grab release"), victim stays on the ground, pushed apart >= 40',
+    R.actA >= 27 && R.actA <= 31 && R.actV >= 27 && R.actV <= 31 && Math.abs(R.actA - R.actV) <= 1 && R.lift === 0 && R.gap >= 40, `grabber actionable after ${R.actA}, victim after ${R.actV}, victim airborne ${R.lift} frames, gap ${R.gap}`);
+}
+
+// ---------- 111. Port priority, throws at the edge, shield break off a platform, pause, countdown (owner session; pass today, regression guards) ----------
+{
+  // M1-EDGE-02 + M1-GRAB-03: Melee port priority (SmashWiki "Port"): the lower port wins a same-frame ledge grab and a same-frame mutual grab.
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+  const m = g.platforms()[0];
+  for (const i of [0, 1]) Object.assign(p(g, i), { x: m.x - 20, y: m.y + 10, vx: 0, vy: 2, onGround: false, ledge: false, action: null, helpless: false, noLedgeT: 0, attackFrame: 0, hitstun: 0 });
+  let first = null; for (let k = 0; k < 20 && !first; k++) { g.update(); const L = [0, 1].filter(i => p(g, i).ledge); if (L.length) first = L; }
+  check('M1-EDGE-02: two players reaching the same ledge on the same frame: only the lower port (P1) gets it (Melee port priority)', JSON.stringify(first) === '[0]', JSON.stringify(first));
+  const h = boot(); ground(h); const a = p(h, 0), b = p(h, 1); a.facing = 1; b.facing = -1; b.x = a.x + 35; b.y = a.y;
+  h.startAction(a, 'grab'); h.startAction(b, 'grab'); let who = null;
+  for (let i = 0; i < 20 && !who; i++) { h.update(); if (a.grabInfo) who = 'P1'; else if (b.grabInfo) who = 'P2'; }
+  todo('[READY] M1-GRAB-03: a same-frame mutual grab goes to the lower port (P1 holds P2), as in Melee (no grab clank; today both whiff)', who === 'P1' && b.action && b.action.type === 'grabbed', `${who}, P2 action ${b.action && b.action.type}`);
+  // M1-EDGE-03: every throw at either edge of both stages, grabber facing out or in: the victim is never inside the stage body
+  const bad = [];
+  for (const stage of ['battlefield', 'fd']) for (const side of [-1, 1]) for (const kind of ['fthrow', 'bthrow', 'uthrow', 'dthrow']) for (const out of [true, false]) {
+    const k = boot(); k.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); k.setCpu(false); ground(k);
+    const mm = k.platforms()[0], t = p(k, 0), v = p(k, 1), ex = side < 0 ? mm.x : mm.x + mm.w;
+    t.x = ex - side * 6; t.facing = out ? side : -side; v.x = t.x + t.facing * 30; v.hp = 0;
+    t.grabInfo = { victim: 1, timer: 999 }; k.startAction(v, 'grabbed', { by: 0 }); k.startAction(t, 'throw', { kind });
+    let inside = 0; for (let i = 0; i < 90; i++) { k.update(); if (v.x > mm.x + 2 && v.x < mm.x + mm.w - 2 && v.y + 40 > mm.y + 20 && v.y - 30 < mm.y + (mm.depth || mm.h)) inside++; }
+    if (inside) bad.push(`${stage} ${side < 0 ? 'L' : 'R'} ${kind} ${out ? 'out' : 'in'}`);
+  }
+  check('M1-EDGE-03: 32 throws at the stage edges (4 throws, both edges, both stages, facing out and in): the victim never ends inside the stage body', bad.length === 0, bad.join(', ') || '32/32');
+  // M1-EDGE-04: shield break on a soft platform with the player displaced off it: falls, dizzy continues after landing
+  const s = boot(); ground(s); const q = s.platforms()[1], sv = p(s, 0);
+  Object.assign(sv, { x: q.x + 2, y: q.y - 40, onGround: true, vx: 0, vy: 0 }); s.update();
+  s.opt('shieldBreak')(sv); sv.x = q.x - 20; const y0 = sv.y; let landedDizzy = false;
+  for (let i = 0; i < 120; i++) { s.update(); if (sv.onGround && sv.action && sv.action.type === 'shieldbreak' && sv.y > y0 + 60) landedDizzy = true; }
+  check('M1-EDGE-04: a shield break next to a soft platform edge: the player falls past it and is still in the shield-break state after landing below', landedDizzy, `y ${Math.round(y0)} -> ${Math.round(sv.y)}, action ${sv.action && sv.action.type}`);
+  // M1-EDGE-05 (part): pausing during hitlag changes nothing; resume continues from the same state
+  const snapS = g => JSON.stringify(g.players.map(q => { const o = {}; for (const [k, v] of Object.entries(q)) if (typeof v !== 'function' && k !== 's') o[k] = v; return o; }));
+  const z = boot(); ground(z); const za = p(z, 0), zv = p(z, 1); zv.x = za.x + 30; z.opt('applyHit')(za, zv, 15, 20, 45, 100); z.update();
+  const before = snapS(z); z.togglePause(); steps(z, 30); const during = snapS(z); z.togglePause();
+  check('M1-EDGE-05: 30 frames paused during hitlag change no player field; the match resumes', before === during && z.state() === 'playing' && zv.hitstop > 0, `hitstop ${zv.hitstop}`);
+  // M1-EDGE-17: inputs during the countdown do nothing; after GAME no damage or KO counts
+  const c = boot(); c.startMatch({ countdown: 180, settings: { p1: 'stick', p2: 'stick', level: 1 } }); c.setCpu(false);
+  const cp = p(c, 0), cx0 = cp.x; c.keys.KeyD = true; c.keys.KeyJ = true; steps(c, 100); c.keys.KeyD = false; c.keys.KeyJ = false;
+  const cdOK = cp.x === cx0 && !cp.attackType;
+  const o = boot(); ground(o); p(o, 1).stocks = 1; p(o, 1).x = -3000; o.update(); const ov = p(o, 0), hp0 = ov.hp, st0 = ov.stocks;
+  o.opt('applyHit')(p(o, 1), ov, 0, 0, 0, 0); ov.x = -3000; steps(o, 5);
+  check('M1-EDGE-17: during the countdown held inputs neither move nor attack; after GAME a player leaving the blast zone loses no stock', cdOK && o.state() === 'gameOver' && ov.stocks === st0, `countdown moved ${cp.x - cx0}, attack ${cp.attackType}; after GAME stocks ${st0} -> ${ov.stocks}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

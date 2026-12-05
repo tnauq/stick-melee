@@ -1,3 +1,10 @@
+## 2026-12-05T06:41 [MANUAL] M1 batch 4: [READY] rematch reset, ground release, same-frame grabs, sudden-death tiebreak; 4 edge cases done (owner session)
+- REVIEW.md Backlog items 29-31 (rematch from a clean player state, Melee ground release 29/29 frames, same-frame grabs to the lower port) and an addition to item 25 (a double KO during sudden death goes to the lower port). Tests sections 109-111 and a second TODO line in section 105.
+- Findings: a rematch keeps ~20 player fields from the old match, including `ledgeInvUsed` (no ledge invincibility on the rematch's first grab); an escaping victim is actionable at once while the grabber has 14 frames of lag; two grabs on the same frame both whiff.
+- Section 111 checks (pass today): same-frame ledge grab goes to P1 (M1-EDGE-02), 32 throws at the stage edges never leave the victim inside the stage (M1-EDGE-03), shield break off a soft platform falls and stays dizzy (M1-EDGE-04), pause during hitlag changes nothing (M1-EDGE-05 part), countdown inputs and post-GAME KOs do nothing (M1-EDGE-17). ROADMAP M1-EDGE-02/03/04/17 DONE.
+- ROADMAP M1-GRAB-01 / M1-GRAB-03 specs corrected from SmashWiki ("Grab release": 29 frames each; "Port": no grab clank in Melee, lower port wins).
+- Scratch run of items 22-31 together: 454/454 checks, 17 new TODO lines pass.
+
 ## 2026-12-05T06:29 [MANUAL] M1 batch 3: [READY] percent cap, swept landing, sudden death, set knockback, powershield, ground bounce (owner session)
 - REVIEW.md Backlog items 23-28 with specs; tests sections 103-108 (TODO lines) plus guard checks; section 102 (zero-damage / zero-KB fuzz, M1-EDGE-13) is a check and passes today, so M1-EDGE-13 is DONE.
 - Findings: a double last-stock KO is decided by slot order today ("CPU WINS" with both at 0); a fast meteor tunnels through Battlefield's side platforms (and, after item 22, a 999% spike goes through the main stage); percent goes past 999.
