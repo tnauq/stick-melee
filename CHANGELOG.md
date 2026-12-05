@@ -1,3 +1,10 @@
+## 2026-12-05T00:23:22.858247-06:00 [IMPLEMENT] Wall bounce for tumbling hitstun
+
+- Added WALL_BOUNCE = 0.5. In the main stage wall contact, save kbIn before zeroing, and if tumbling hitstun and not teching, set kbVx = -kbIn * WALL_BOUNCE (rebound away).
+- tools/check.sh: OK (2332 lines, 384 passed, todo 3/11).
+- TODO-PASS  Item 3: a tumbling player hitting either wall (both stages) without a tech rebounds: kbVx right after contact is -0.4..-0.6 x its value before, away from the stage, still in hitstun, 25+ from the wall 12 frames later  ({"battlefield-1":{"contact":2,"ratio":-0.49,"awaySign":true,"hsAfter":37,"dist12":60,"act":null},"battlefield1":{"contact":2,"ratio":-0.49,"awaySign":true,"hsAfter":37,"dist12":60,"act":null},"fd-1":{"contact":2,"ratio":-0.49,"awaySign":true,"hsAfter":37,"dist12":60,"act":null},"fd1":{"contact":2,"ratio":-0.49,"awaySign":true,"hsAfter":37,"dist12":60,"act":null}})
+- TODO-PASS  Item 3: constant WALL_BOUNCE is 0.5  (0.5)
+
 ## 2026-12-05T00:22:31.053767-06:00 [IMPLEMENT] Title music starts on page load
 
 - Added MUSIC.start('title') right after the top-level matchState = 'menu'; refreshMenu(); so the title tune plays on first load (no openMenu call needed).

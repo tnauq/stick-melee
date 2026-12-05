@@ -168,6 +168,7 @@ const STAGE_KEYS = Object.keys(STAGES);
 let currentStage = 'battlefield';
 // Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
 const STAGE_DEPTH = 130, BODY_HALF_W = 10;
+const WALL_BOUNCE = 0.5;
 function getPlatforms() {
   const w = WORLD_W;
   const h = WORLD_H;
@@ -1762,11 +1763,14 @@ function update() {
         // Walls: a body below the landing band that moved into the side of the stage body stops at the wall.
         if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R && (px <= L || px >= R)) {
           p.x = px <= L ? L : R;
+          const kbIn = p.kbVx;
           if ((p.vx + p.kbVx) * (px <= L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
           const cpuWallTech = p.id === 1 && cpuEnabled && !isTwoP() && Math.random() < cpuLv().tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuWallTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0;
             startAction(p, 'walltech'); SFX.tech();
+          } else if (p.hitstun > 0 && p.tumble && kbIn * (px <= L ? 1 : -1) > 1) {
+            p.kbVx = -kbIn * WALL_BOUNCE;   // rebound away from the stage; hitstun, tumble, kbVy unchanged
           }
         } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
           p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
