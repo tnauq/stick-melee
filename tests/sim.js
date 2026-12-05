@@ -3642,5 +3642,16 @@ function poseOf(g, q) {
   check('M1-EDGE-16 (part): in 36 CPU matches (2 stages x 3 fighters x 3 levels x 2 scripts, up to 5000 frames) the CPU never stays frozen for 600 frames', stuck.length === 0, stuck.join(', ') || '0/36 stuck');
 }
 
+// ---------- 115. [READY] ROADMAP M1-ATK-03: A during a dash or run = dash attack (TODO until assigned and verified) ----------
+{
+  const route = (n, walk) => { const g = boot(); ground(g); const a = p(g, 0);
+    if (walk) { g.keys.KeyD = true; steps(g, n); } else { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, n); }
+    g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let seen = null; for (let i = 0; i < 10 && !seen; i++) { g.update(); seen = a.attackType; } g.keys.KeyD = false; return seen; };
+  const r = { dash3: route(3), dash8: route(8), run25: route(25), walk: route(10, true) };
+  todo('[READY] M1-ATK-03: tapping A during an initial dash (3 or 8 frames in) or a run (25 frames in) = dash attack on the keyboard (today the run slows below the 6.5 cut-off before the tap resolves, so it is an ftilt)',
+    r.dash3 === 'dashatk' && r.dash8 === 'dashatk' && r.run25 === 'dashatk', JSON.stringify(r));
+  check('M1-ATK-03 (guard): tapping A while walking is still an ftilt', r.walk === 'ftilt', r.walk);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

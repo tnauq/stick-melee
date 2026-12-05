@@ -1,3 +1,6 @@
+## 2026-12-05T07:04 [MANUAL] [READY] M1-ATK-03 dash attack on the keyboard (owner session)
+- Finding: a keyboard player can't dash attack: the route checks speed > 6.5 when the A tap resolves, after the run has slowed. REVIEW.md Backlog item 35 (remember the dash at the A press); tests section 115 (TODO line + walk guard). Scratch run with items 22-35: 460/460 checks, 22 new TODO lines pass.
+
 ## 2026-12-05T07:02 [MANUAL] Correction: [READY] item 32 rewritten (down-held falls DO pass through platforms in Melee) (owner session)
 - The 06:44 version of item 32 stopped down-held falls from passing through soft platforms. SmashWiki "Platform": in Melee, airborne players holding down pass through; only aerial attacks / most specials land. Item 32 now: aerials land with down held (M1-TECH-04) and sideways air dodges land (wavelands, M1-MOV-08); plain down-held falls keep passing (guard check).
 - Section 112 rewritten to match. Scratch run with items 22-34 (new 32): 459/459 checks, 21 new TODO lines pass.

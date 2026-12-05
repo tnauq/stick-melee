@@ -220,7 +220,11 @@ ROADMAP "Owner decisions (2026-12-05)" 16-23: Melee-accurate by default (the low
    - Why: Melee has no per-character pummel variety in damage: every pummel deals 3%, and most last 24 frames (SmashWiki "Pummel"; Mario, Bowser and Fox are all 24). Ours is 2% / 16 frames.
    - Change: `PUMMEL_DMG = 3` (next to `RELEASE_PUSH` of item 30, or near `ACTIONS`), `ACTIONS.pummel.dur = 24`; in the pummel hit (search `a.type === 'pummel' && a.t === 6`) use `PUMMEL_DMG` for the damage (with item 23's 999 cap), `hitlagFrames(PUMMEL_DMG)` for both hitstops (4 frames, unchanged) and `SFX.hit(PUMMEL_DMG, false)`.
    - Done when: section 114's M1-GRAB-04 TODO line passes and section 7's pummel check (reads `PUMMEL_DMG`) still passes.
-35. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+35. [READY] A during a dash or run = dash attack (ROADMAP M1-ATK-03, dash-attack route). Added by the owner session 2026-12-05.
+   - Why: Melee: A during an initial dash or a run is a dash attack (any A, including up+A: up-smash out of a run needs a jump cancel). Ours decides on `Math.abs(p.vx) > 6.5` when the tap resolves, a frame or more after the press, by which time the keyboard run has slowed below 6.5: a keyboard player can never dash attack (section 115).
+   - Change: `const DASH_ATK_SPEED = 6.5;` above `chooseAttack`; when the pending attack is created (search `p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0 };`) add `dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED`; in `chooseAttack` the ground light route becomes `if (Math.abs(p.vx) > DASH_ATK_SPEED || (p.pending && p.pending.dash)) return ['dashatk', false];` (`p.pending` is still set when `chooseAttack` runs). With M1-MOV-01's dash / run states this can later read the state instead of the speed. The JC up-smash and JC grab routes stay in ROADMAP M1-ATK-03.
+   - Done when: section 115's TODO line passes and its walk guard (walk + A = ftilt) still passes.
+36. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.
