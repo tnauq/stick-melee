@@ -150,7 +150,7 @@ spec: Support `angle: 361` in `applyHit`. Document the angle conventions (relati
 done when: a test shows a 361 hit on a grounded victim at low KB launching at 0°, and in the air at 44°.
 
 ### M0-HIT-07b Angle 361 on jab, ftilt and nair (owner decision 19)
-status: ASSIGNED 51fb0a2 (REVIEW pass item, tests section 99)
+status: DONE bbe9ae8 (verified at review 4000953: section 99 promoted)
 area: hit   deps: M0-HIT-07   size: S
 why: Owner 2026-12-05: these moves should combo like Melee's.
 spec: `angle: 361` on attacks.jab / ftilt / nair.
@@ -164,26 +164,26 @@ spec: Covered by the mechanic item M1-HIT-03. This audit only records which move
 done when: a table in the GDD lists every downward-angle move as meteor or spike.
 
 ### M0-HIT-09 Melee KO scale: launch speed, decay, blast zones, air friction (owner decision 17)
-status: ASSIGNED 51fb0a2 (REVIEW pass item as one item / one commit; tests sections 51, 84, 101)
+status: DONE 6b591ff (verified at review 4000953: sections 51, 84, 101 promoted; KO table fsmash 100/110, charged 65, usmash 140, Brick fsmash 60, Zip usmash 100, weight order 55/65/70)
 area: hit   deps: M0-HIT-03   size: L
 why: Owner decision 2026-12-05: full Melee KO scale. Scratch measurement by the owner session (05:50) with Melee launch speed (KB x 0.03 x 5.26 = 0.158), decay (0.051 x 5.26 = 0.268), Melee blast zones (libmelee `stages.BLASTZONES`: Battlefield (-224, 224, 200, -108.8), Final Destination (-246, 246, 188, -140), x 5.26 around the stage centre / top) and Melee air friction: KOs come EARLIER, not later: fsmash 85/90% (bf/fd), charged 55%, usmash 95%, Brick fsmash 60%, Zip usmash 130%, and the weight order breaks (Zip 85 / Stick 85 / Brick 75). Our move knockback (kbg) was tuned for the old, slower launch speed. Check by hand: with Melee physics a horizontal hit needs about 186 KB to KO from the centre of Final Destination (SmashWiki "Knockback" table: 172.5 DI'd down .. 204.75 DI'd away); our fsmash (16 dmg, 30/120) reaches 186 at about 89%, a Mario-like fsmash (17 dmg, kbg ~100) at about 107%. So Melee-like KO percents need the move knockback retuned too; the current 90-110% fsmash target is already close to Melee. Scaling every kbg by 0.8 in the scratch copy gave fsmash 110/120%, usmash ~130%, but Brick still died first (100% vs Stick 110%): the KO-by-weight measurement (a recovering Hard CPU) is dominated by Brick's weaker recovery, not by weight.
 spec: see M0-HIT-09a-09d.
 done when: 09a-09d done.
 
 ### M0-HIT-09a Melee launch physics and blast zones (verified values)
-status: ASSIGNED 51fb0a2 (REVIEW pass item as one item / one commit; tests sections 51, 84, 101)
+status: DONE 6b591ff (verified at review 4000953: sections 51, 84, 101 promoted; KO table fsmash 100/110, charged 65, usmash 140, Brick fsmash 60, Zip usmash 100, weight order 55/65/70)
 area: hit   deps: M0-HIT-03   size: M
 spec: `MELEE_SCALE = 5.26`; `KB_SPEED = 0.03 * MELEE_SCALE`, `KB_DECAY = 0.051 * MELEE_SCALE`; per-stage `blast` from libmelee BLASTZONES (Battlefield -224/224/200/-108.8, FD -246/246/188/-140) converted around the main platform's centre and top, used by the KO check instead of the world-edge test. Camera unchanged (off-screen indicator later, M3-CAM).
 done when: a physics-fidelity test: a 361 hit with KB 205 from FD centre on a weight-100 victim with no DI KOs, KB 170 doesn't (SmashWiki: ~186 needed with no DI).
 
 ### M0-HIT-09b Melee air friction and the stage lip
-status: ASSIGNED 51fb0a2 (REVIEW pass item as one item / one commit; tests sections 51, 84, 101)
+status: DONE 6b591ff (verified at review 4000953: sections 51, 84, 101 promoted; KO table fsmash 100/110, charged 65, usmash 140, Brick fsmash 60, Zip usmash 100, weight order 55/65/70)
 area: move   deps: M0-HIT-09a   size: S
 spec: air friction only without sideways input or in hitstun (section 84 [BACKLOG] line). Owner-session trace (2026-12-05 06:15) of the section 51 lip check ("rising past the lip from x edge - 12, 70 below, vy -11, holding toward the stage, lands on top"): at HEAD the player only lands because of a wall bug: the wall test reconstructs the previous x as `px = p.x - (p.vx + p.kbVx)` AFTER `vx` was multiplied by air friction, so `px` is off by up to 2% of vx and a player drifting into the wall at -9.4 passes through it into the stage body and is snapped on top. With Melee air friction (no friction while holding) `px` is exact, the wall stops the player correctly, the jump's apex is 31 units below the top (it never rises past the lip) and the player ends up under the stage. Fix: save the real previous position before the move (`const px0 = p.x;` above `p.x += p.vx + p.kbVx;`) and use it in the wall test; rewrite the lip check to a jump that really clears the lip (e.g. vy -15 from 70 below) and lands, plus one that doesn't clear it and must not end inside the body (wall stop, then ledge grab or fall).
 done when: the wall can't be passed through with any drift speed (a sweep of vx 0-6 into both walls); the rewritten lip checks pass; section 84 air-friction line passes.
 
 ### M0-HIT-09c Kit knockback retune to Melee reference moves (reference table approved by the owner 2026-12-05)
-status: ASSIGNED 51fb0a2 (REVIEW pass item as one item / one commit; tests sections 51, 84, 101)
+status: DONE 6b591ff (verified at review 4000953: sections 51, 84, 101 promoted; KO table fsmash 100/110, charged 65, usmash 140, Brick fsmash 60, Zip usmash 100, weight order 55/65/70)
 area: hit   deps: M0-HIT-09a, M0-HIT-09b   size: M
 why: Melee physics with our old kbg values KO too early (see M0-HIT-09). Owner pre-approved a Melee reference table (2026-12-05).
 spec: Each fighter mirrors a Melee archetype; move values (fresh damage after fighter `power`, BKB, KBG) come from the Melee analog's hitbox tables on SmashWiki:
@@ -204,10 +204,17 @@ Owner-session scratch measurement with 09a + air friction + this table (vs a rec
 done when: the table is in the attacks table / fighter overrides; new GDD tuning targets from the re-measurement (fsmash 95-115%, charged 55-75%, usmash 125-155%, Brick fsmash 50-70%, Zip usmash 85-110%, jab never KOs); the older damage-literal checks (section 2 pinned damage, unique-move damage, ftilt by fighter) read the table instead of literals; the frame-data golden file regenerated.
 
 ### M0-HIT-09d KO-by-weight measurement and CPU tumble wall jump
-status: ASSIGNED 51fb0a2 (REVIEW pass item as one item / one commit; tests sections 51, 84, 101)
+status: DONE 6b591ff (verified at review 4000953: sections 51, 84, 101 promoted; KO table fsmash 100/110, charged 65, usmash 140, Brick fsmash 60, Zip usmash 100, weight order 55/65/70)
 area: test   deps: M0-HIT-09c   size: S
 spec: Measure the weight order with a pure launch (victim not recovering, or the same recovery for all) so it reflects weight, not recovery quality; keep the recovering-CPU KO test for the "KO vs recovering CPU" targets. Then drop `&& !p2.tumble` from the CPU wall-jump branch (owner decision 22) and re-measure.
 done when: weight order Zip < Stick < Brick under a pure launch; CPU tumble wall jump on; recovering-CPU targets re-recorded.
+
+### M0-HIT-09e Launched bodies never pass through the stage side at the lip (found at review 4000953)
+status: ASSIGNED 4000953 (REVIEW pass item 1, tests section 141)
+area: hit   deps: M0-HIT-09b   size: S
+why: At 4000953 the M0-HIT-09b corner push-out skips players in hitstun (`p.hitstun <= 0`). A tumbling victim launched sideways with its feet 0-35 below the top surface crosses the wall line inside the landing band (no wall stop there), then sinks below the band while inside the body and flies through the solid stage: 28 of 720 launches, up to 423 units deep (section 141). Melee: the ECB collides with the stage side.
+spec: The push-out applies to every airborne player, hitstun or not: a body below the landing band and inside the body's x range is put on the nearer wall line and its velocity into the stage is zeroed.
+done when: section 141: 0 of 720 launches end more than 1 unit inside the body; the wall stop + bounce guard and every check (sections 51, 53, 140, the KO table) still pass.
 
 ### M0-DEF-01a Shield regen and shield damage
 status: DONE 0f01717 (regen 0.07, SHIELD_DMG_MULT 0.7; checks in section 66)
@@ -308,7 +315,7 @@ spec: Covered as mechanics by M1-MOV-01..05. This audit records current behaviou
 done when: the audit report (in the GDD deviations table) has a row for each of the states listed.
 
 ### M0-MOV-04 Wall jump per fighter (owner decision 22)
-status: ASSIGNED 51fb0a2 (REVIEW pass item, tests section 53 TODO line)
+status: DONE b436774 (verified at review 4000953: section 53 promoted)
 area: move   deps: -   size: S
 why: Melee: only some characters can wall-jump. Owner 2026-12-05: Stick and Zip can, Brick can't.
 spec: `FIGHTERS[key].wallJump` boolean checked by every wall-jump path (player, CPU, walltech jump).
@@ -471,7 +478,7 @@ spec: States `squat` (entry, 3 frames [verify]), `crouch`, `standup`. Per-fighte
 done when: tests for the entry length, crouch-cancel active on the first entry frame, and the crawl speed for crawl fighters.
 
 ### M1-MOV-06 Teeter on the ledge
-status: ASSIGNED bdf951d ([READY] in REVIEW.md Backlog, tests section 93)
+status: ASSIGNED 4000953 (REVIEW pass item 4, tests section 93)
 area: move   deps: -   size: S
 why: Melee: walking slowly to the edge stops you there in a teeter animation. Walking off requires a stronger tilt or a dash. That is how players "stand at the edge" safely.
 spec: If grounded, near the main or soft platform edge (within 4 units), and the walk speed band is slow or mid, stop at the edge in a `teeter` pose. Fast walk, dash and run go off the edge.
@@ -596,7 +603,7 @@ spec: Collect all hits for a frame first, then apply them all. With 4 players th
 done when: a test with symmetric fairs on the same frame: both players take damage on that frame, independent of index order.
 
 ### M1-ATK-11 Stale moves and freshness bonus
-status: ASSIGNED 589786d ([READY] in REVIEW.md Backlog, tests section 94; spec corrected 2026-12-05 to Melee: no freshness bonus, KB uses unstaled damage, shield hits not queued, KO resets (SmashWiki Stale-move negation / Fresh, ssbm_utils))
+status: ASSIGNED 4000953 (REVIEW pass item 5, tests section 94; Melee rules: no freshness bonus, KB uses unstaled damage, shield hits not queued, KO resets)
 area: hit   deps: M0-HIT-01   size: M
 why: Missing. Melee: a 9-entry queue per player of the moves that **hit** (not whiffed, not shielded? [verify: hitting shields also stales in Melee]). Damage is reduced by 0.09, ..., 0.01 per occurrence of the move by queue position. A move not in the queue gets ×1.05. KB uses the staled damage. The queue resets on stock loss [verify].
 spec: `p.staleQueue` (exact). The reduction applies to damage before the KB calculation. Throws and pummels count.
@@ -650,7 +657,7 @@ spec: Write a table of shield exits and frame costs (shield release 15 frames [v
 done when: tests per option: frames from the end of shieldstun to the first active frame of each OoS option match the table.
 
 ### M1-DEF-05 Shield release lag
-status: ASSIGNED bdf951d ([READY] in REVIEW.md Backlog, tests section 92)
+status: ASSIGNED 4000953 (REVIEW pass item 3, tests section 92)
 area: def   deps: -   size: S
 why: Melee: letting go of the shield has 15 frames of release lag [verify]. Ours probably releases immediately.
 spec: `shieldrelease` action, 15 frames, actionable only by jump? [verify: jump out of shield release]. Grab, roll and spot dodge are not possible from release.
@@ -687,7 +694,7 @@ spec: Wall contact in tumble with no tech: kbVx = −kbVx × 0.5, vx = −vx × 
 done when: tests on both walls of both stages: a 120-KB horizontal launch bounces back with |vx| between 40% and 60% of the incoming speed.
 
 ### M1-HIT-03 Meteor cancel
-status: ASSIGNED bdf951d ([READY] in REVIEW.md Backlog, tests section 91)
+status: ASSIGNED 4000953 (REVIEW pass item 2, tests section 91)
 area: hit   deps: M0-HIT-08   size: S
 why: Melee: after a meteor smash (angle in the meteor band), the victim can cancel the downward momentum with a jump or up-B after an 8-frame lockout from the end of hitlag [verify]. Pressing too early locks out for another 40 frames [verify].
 spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B input cancels kbVy and kbVx and performs the action. An early press (during the lockout) = 40 frames of no cancel.
@@ -1043,7 +1050,7 @@ spec: A single `p.state` (exact) string from a documented list, with entry/exit 
 done when: a test asserts every frame that `p.state` is in the list, and a "no impossible flag combinations" invariant check (e.g. not `ledge && onGround`, not `shielding && attackType`) runs in the fuzz.
 
 ### M1-ENG-03 Event bus for presentation
-status: ASSIGNED 51fb0a2 (REVIEW pass item 5, tests section 90)
+status: DONE 4000953 (verified at review 4000953: section 90 promoted, strengthened with a forced KO)
 area: eng   deps: M0-SIM-01   size: M
 why: The sim calls SFX, particles and shake directly. Determinism and replays need the sim to emit events and presentation to consume them.
 spec: `emit(type, data)` from the sim into a per-frame event list. Presentation (`SFX`, particles, blood, shake, flash, rumble, haptics) subscribes and runs after `update()`. The sim never reads presentation state.

@@ -1,3 +1,12 @@
+## 2026-12-05T17:51:00-06:00 [REVIEW] reviewed 4000953
+- Health: OK (check.sh OK, index.html 2476 lines, parses, all fuzzes clean; browser-check OK).
+- Tests: 521/521 checks (12 TODO lines promoted: sections 51, 53, 84, 90, 99, 100, 101; section 90's identical-state line strengthened with a forced KO; 3 tests that still assumed 3 stocks now read START_STOCKS; new section 141); TODO 0/62.
+- DEV_RULES violations: none (5 commits, one per item in order, no shrink). Process slips: `6b591ff` added an unrequested `p.hitstun <= 0` to the 09b corner push-out without a stated reason; four CHANGELOG entries carry UTC times labelled -06:00.
+- VERIFIED: M0-HIT-07b (bbe9ae8), M0-MOV-04 (b436774), START_STOCKS 4 (f72f48d), M0-HIT-09 09a-09d (6b591ff; KO table fsmash 100/110, charged 65, usmash 140, weight 55/65/70, Brick fsmash 60, Zip usmash 100, KO threshold KB 153), M1-ENG-03 (4000953).
+- Finding: a tumbling victim launched into the stage side just below the lip passes through the stage body (28/720 launches, up to 423 units deep, section 141) -> new ROADMAP item M0-HIT-09e.
+- ROADMAP: DONE M0-HIT-07b, M0-MOV-04, M0-HIT-09, M0-HIT-09a-d, M1-ENG-03; added M0-HIT-09e; ASSIGNED 4000953: M0-HIT-09e, M1-HIT-03, M1-DEF-05, M1-MOV-06, M1-ATK-11. M0 45/49, M1 10/127.
+- Assigned: 1 M0-HIT-09e stage-side tunnelling, 2 M1-HIT-03 meteor cancel, 3 M1-DEF-05 shield release lag, 4 M1-MOV-06 teeter, 5 M1-ATK-11 stale moves (Melee rules). GDD updated (event bus, Melee KO scale and blast zones, KO tuning targets, stocks, wall jump per fighter, stale deviation rows for charge / SDI / shield pushback / Sakurai fixed).
+
 ## 2026-12-05T17:29:42-06:00 [IMPLEMENT] M1-ENG-03 Event bus between sim and presentation
 - Renamed update() to simStep(); added wrapper update() that calls simStep() then presentEvents()
 - Added simEvents, PRESENT, emit(), presentEvents() that dispatches sfx/music/particles/blood
