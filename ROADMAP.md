@@ -635,7 +635,7 @@ done when: tests: a 10-HP shield gets poked by a hitbox at head height. Tilting 
 phone: stick direction while holding S.
 
 ### M1-DEF-03 Powershield
-status: TODO
+status: ASSIGNED 891c06f ([READY] item 27 in REVIEW.md Backlog; tests section 107)
 area: def   deps: M0-DEF-02   size: S
 why: Melee: shielding within the first 4 frames [verify] of a hit (the frames after pressing shield) = powershield: no shield damage, no pushback [verify], and projectiles are reflected. Requires a digital press (hard).
 spec: `p.shieldStart` frame counter. A hit within frames 1-4 of shield = powershield: 0 shield damage, half shieldstun [verify], a flash and a distinct SFX. Projectiles reflect (M2).
@@ -664,11 +664,11 @@ spec: Frame data per fighter. Missed tech: knockdown with a bounce frame ("misse
 done when: tests per option. Auto getup after the max.
 
 ### M1-DEF-07 Ground bounce
-status: TODO
+status: ASSIGNED 891c06f ([READY] item 28 in REVIEW.md Backlog; tests section 108)
 area: hit   deps: M1-HIT-02   size: S
 why: In Melee, a tumbling player who hits the ground with downward velocity above a threshold bounces (vertical speed reversed at a reduced value) if they don't tech. Spikes onto the stage cause this bounce.
-spec: Missed tech landing with |vy| > threshold (Melee speed × factor) bounces up with 0.8× [verify] of the speed and keeps the tumble state. The tech window still applies at contact.
-done when: a dair-spiked player at 80% bounces ≥ 30 units without a tech.
+spec (corrected 2026-12-05 from SmashWiki "Meteor smash"): in Melee only a GROUNDED player meteored with tumble knockback (> 80) bounces off the floor, with 20% less knockback; a meteor on an airborne player does not bounce when they land (missed tech as usual). Weaker grounded meteors keep the victim on the ground.
+done when: a grounded player meteored at 80% (13% dmg) rises ≥ 30 units; a weak grounded meteor does not lift; an airborne meteor does not bounce (section 108).
 
 ## M1 hit mechanics
 
@@ -1067,7 +1067,7 @@ done when: the test runs in < 60 s headless and passes.
 Each item is a scenario the reviewer turns into a test first. If the test passes at HEAD, mark the item `DONE <sha> (no bug)`. If it fails, the implementer fixes it. These are the places where "it works" usually turns out not to.
 
 ### M1-EDGE-01 Simultaneous KOs
-status: TODO
+status: ASSIGNED 891c06f ([READY] item 25 in REVIEW.md Backlog; tests section 105)
 area: rules   deps: -   size: S
 spec: Both players cross a blast zone on the same frame on their last stock. Melee: the player who was hit... [verify]: a "simultaneous KO" leads to sudden death. Our current code: whoever is processed first loses. Expected: a draw handled as sudden death (Casual) or a tiebreak (M3-RULE-02).
 done when: a scripted double-KO gives sudden death or the tiebreak, independent of slot order.
@@ -1139,19 +1139,19 @@ spec: Order-of-operations bugs: a hit arriving on the same frame the victim star
 done when: a table of each case with the expected Melee outcome and a test per row.
 
 ### M1-EDGE-13 Zero-damage and zero-KB hits
-status: TODO
+status: DONE 2026-12-05 (owner session: section 102 fuzz passes today; kept as a regression check)
 area: hit   deps: -   size: S
 spec: Moves or items with 0 damage (wind boxes, some throws' first frames) or 0 KB must not divide by zero, must not create NaN angles, and must not set tumble.
 done when: fuzz with a dummy 0-damage/0-KB move added: no NaN.
 
 ### M1-EDGE-14 Extreme percent
-status: TODO
+status: ASSIGNED 891c06f ([READY] item 23 in REVIEW.md Backlog; tests section 103)
 area: hit   deps: -   size: S
 spec: At 999% (cap percent at 999 as in Melee), knockback is huge. Check that the victim leaves the blast zone without tunnelling through a wall (stage body) on the way (swept collision for high speeds) and that hitlag doesn't overflow.
 done when: tests: at 999% a jab into a wall is a wall bounce or KO, never passing through the stage body; percent never exceeds 999.
 
 ### M1-EDGE-15 High-speed tunnelling through platforms
-status: TODO
+status: ASSIGNED 891c06f ([READY] item 24 in REVIEW.md Backlog; tests section 104)
 area: move   deps: -   size: S
 spec: A player falling at max fast-fall speed + KB (e.g. a spike at 300%) may pass through thin soft platforms (12 units) or the main surface (18 units). Use swept collision (segment vs platform top) for landings.
 done when: test: a spike at 300% onto Proving Grounds' main surface lands or bounces, never ends below it.
@@ -1262,7 +1262,7 @@ spec: Hitbox `targets: 'all'|'ground'|'air'`.
 done when: tests for each flag.
 
 ### M1-HIT-11 Fixed knockback (set knockback)
-status: TODO
+status: ASSIGNED 891c06f ([READY] item 26 in REVIEW.md Backlog; tests section 106)
 area: hit   deps: M0-HIT-01   size: S
 why: Melee has "weight-dependent set knockback" (wdsk): a fixed knockback regardless of percent, used for shine, multi-hit links and spikes. Volt's shine (80/0 fixed) and every multi-hit move's linking hits need it.
 spec: Hitbox `setKB: n` replaces the percent part of the formula: KB = ((((10 × setKB / 20) + 10) / 10 × ... [verify the Melee wdsk formula]). The kit sheets' "0/0" multi-hit entries are setKB small values that hold the victim in place.

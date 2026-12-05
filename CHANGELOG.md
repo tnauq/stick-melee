@@ -1,3 +1,10 @@
+## 2026-12-05T06:29 [MANUAL] M1 batch 3: [READY] percent cap, swept landing, sudden death, set knockback, powershield, ground bounce (owner session)
+- REVIEW.md Backlog items 23-28 with specs; tests sections 103-108 (TODO lines) plus guard checks; section 102 (zero-damage / zero-KB fuzz, M1-EDGE-13) is a check and passes today, so M1-EDGE-13 is DONE.
+- Findings: a double last-stock KO is decided by slot order today ("CPU WINS" with both at 0); a fast meteor tunnels through Battlefield's side platforms (and, after item 22, a 999% spike goes through the main stage); percent goes past 999.
+- Melee sources: powershield 4-frame window, no shield damage (SmashWiki "Powershield", "OoS"); fixed knockback formula (SmashWiki "Knockback"); grounded meteors bounce with 20% less knockback, airborne ones don't (SmashWiki "Meteor smash": ROADMAP M1-DEF-07 spec corrected).
+- Section 66's shield-damage check now holds the shield 10 frames before its hit, so it keeps measuring a normal block once powershield exists.
+- Scratch run of items 22-28 together on a copy: 449/449 checks, 13 new TODO lines pass.
+
 ## 2026-12-05T06:12-06:00 [MANUAL] [READY] M0-HIT-09 full Melee KO scale as one item with tests (owner session)
 - One [READY] Backlog item for 09a-09d (one commit): MELEE_SCALE 5.26, Melee launch speed / decay, libmelee blast zones per stage, Melee air friction, the wall pass-through bug fix (prevX) + corner push-out, the owner-approved Melee reference table (Mario / Bowser / Fox analogs), CPU tumble wall jump.
 - Tests: section 101 (constants + blast zones, KOs exactly at the scaled blast lines, physics fidelity: KO threshold 140-205 KB from FD centre, now 223; reference table; CPU tumble wall jump), section 51 lip check rewritten (vy -15 really clears the lip) + a wall pass-through sweep (today a drift at vx 1-6 enters the stage body by 85-120 units), section 84 air-friction line promoted from [BACKLOG]. KO target checks, damage-literal checks and the M1-ATK-11 staling line now read the table / switch ranges with MELEE_KO, so they pass before and after. FRAMEDATA_EXPECTED covers the reference-table fields and the air up-B duration.

@@ -2372,7 +2372,7 @@ function gestureAudio() {
   const h0 = v.shieldHP; steps(g, 30); const regen = (v.shieldHP - h0) / 30;
   check('M0-DEF-01a: shield regenerates 0.07 HP per frame while not held (0.069-0.071)', regen >= 0.069 && regen <= 0.071, regen.toFixed(4));
   const g2 = boot(); ground(g2); const v2 = p(g2, 0), a2 = p(g2, 1);
-  g2.keys.KeyL = true; steps(g2, 3); a2.x = v2.x + 40; a2.facing = -1;
+  g2.keys.KeyL = true; steps(g2, 10); a2.x = v2.x + 40; a2.facing = -1;   // shield up for 10 frames: past the powershield window (M1-DEF-03)
   const before = v2.shieldHP; g2.opt('applyHit')(a2, v2, 10, 20, 45, 100); const lost = before - v2.shieldHP;
   g2.keys.KeyL = false;
   check('M0-DEF-01a: a blocked 10% hit removes 7 shield HP (0.7 x damage)', Math.abs(lost - 7) < 0.01, lost.toFixed(3));
@@ -3367,6 +3367,122 @@ function poseOf(g, q) {
       Object.assign(v, { x: side < 0 ? m.x - 10 : m.x + m.w + 10, y: m.y + 100, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: 0, onGround: false, ledge: false, hitstun: 0, tumble: true, action: null, attackFrame: 0, helpless: false, noLedgeT: 0 });
       for (let i = 0; i < 60; i++) { h.update(); if ((v.vx + v.kbVx) * side >= 5 && v.vy < 0 && v.attackType !== 'uspecial') { kicks++; break; } } } return kicks; })();
   todo('[READY] M0-HIT-09d: a tumbling Hard CPU (hitstun over) against either wall with no double jump wall-jumps (2/2)', tumbleKick === 2, `${tumbleKick}/2`);
+}
+
+// ---------- 102. ROADMAP M1-EDGE-13: zero-damage and zero-knockback hits never produce NaN or tumble (owner session; passes today, regression guard) ----------
+{
+  const bad = [];
+  for (const air of [false, true]) for (const ang of [0, 45, 90, 180, 270, 361]) {
+    const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; a.facing = 1;
+    if (air) { v.y -= 120; v.onGround = false; }
+    g.opt('applyHit')(a, v, 0, 0, ang, 0); steps(g, 40);
+    const nums = [v.x, v.y, v.vx, v.vy, v.kbVx, v.kbVy, v.hp, v.hitstun, v.launch || 0];
+    if (nums.some(n => !Number.isFinite(n)) || v.tumble) bad.push(`${air ? 'air' : 'ground'} ${ang}: ${nums.map(n => +(+n).toFixed(1)).join(',')} tumble ${v.tumble}`);
+  }
+  check('M1-EDGE-13: 0-damage / 0-KB hits at 6 angles, grounded and airborne: no NaN, no tumble (40 frames each)', bad.length === 0, bad.join('; ') || '12/12 clean');
+}
+
+// ---------- 103. [READY] ROADMAP M1-EDGE-14: percent caps at 999 (TODO until assigned and verified) ----------
+{
+  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; a.facing = 1; v.hp = 997;
+  g.opt('applyHit')(a, v, 18, 25, 45, 95); const afterHit = v.hp;
+  const h = boot(); ground(h); const b = p(h, 1); b.hp = 998.5;
+  let pummelMax = b.hp; const st = tryVal(() => { h.startAction(p(h, 0), 'grab'); return true; });
+  // pummel directly: 2% per pummel in today's code; the cap must hold for every source of damage
+  for (let i = 0; i < 3; i++) { h.opt('applyHit')(p(h, 0), b, 2, 0, 45, 0); pummelMax = Math.max(pummelMax, b.hp); }
+  todo('[READY] M1-EDGE-14: percent never exceeds 999 (Melee cap): an 18% hit at 997% and three 2% hits at 998.5%', afterHit === 999 && pummelMax <= 999, `after fsmash-size hit ${afterHit}, after 2% hits ${pummelMax}`);
+  // 999% horizontal hit into the side of the stage: the body never ends inside the stage (wall stop / bounce / KO)
+  const k = boot(); k.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); k.setCpu(false); ground(k);
+  const va = p(k, 1), at = p(k, 0), m = k.platforms()[0];
+  Object.assign(va, { x: m.x - 60, y: m.y + 80, onGround: false, hp: 999, noLedgeT: 60 }); Object.assign(at, { x: m.x - 90, y: m.y + 80, facing: 1, onGround: false });
+  k.opt('applyHit')(at, va, 3, 0, 0, 100);
+  let inside = 0; for (let i = 0; i < 30; i++) { k.update(); if (va.x > m.x + 2 && va.x < m.x + m.w - 2 && va.y + 40 > m.y + 20 && va.y - 30 < m.y + (m.depth || m.h)) inside++; }
+  check('M1-EDGE-14: a 999% hit straight into the side of the stage never puts the body inside the stage (30 frames)', inside === 0, `${inside} frames inside, kbVx ${va.kbVx.toFixed(1)}`);
+}
+
+// ---------- 104. [READY] ROADMAP M1-EDGE-15: swept landing, no tunnelling through the stage or platforms (TODO until assigned and verified) ----------
+{
+  const res = [];
+  for (const stage of ['battlefield', 'fd']) {
+    const g0 = boot(); g0.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } });
+    g0.platforms().forEach((pl, idx) => {
+      for (const bkb of [150, 600, 2500]) {   // falling speeds from ~25 to 400 units per frame
+        const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
+        const v = p(g, 1), a = p(g, 0), q = g.platforms()[idx];
+        Object.assign(v, { x: q.x + q.w / 2, y: q.y - 150, vx: 0, vy: 0, onGround: false, hp: 0, ledge: false, action: null, noLedgeT: 60 });
+        Object.assign(a, { x: q.x + q.w / 2 - 20, y: q.y - 180 });
+        g.opt('applyHit')(a, v, 1, bkb, 270, 0);
+        let below = 0; for (let i = 0; i < 40; i++) { g.update(); if (v.x > q.x && v.x < q.x + q.w && v.y + 40 > q.y + 1 && v.y < q.y + 600) below++; }
+        res.push({ stage, idx, bkb, ok: below === 0 && v.stocks === 3, y: Math.round(v.y + 40 - q.y) });
+      }
+    });
+  }
+  const bad = res.filter(r => !r.ok);
+  todo('[READY] M1-EDGE-15: a meteor at any speed onto the main stage or a soft platform lands on it (feet never below the surface, no KO), both stages',
+    bad.length === 0, `${res.length - bad.length}/${res.length} ok` + (bad.length ? '; through: ' + bad.map(r => `${r.stage}#${r.idx} bkb${r.bkb} feet ${r.y}`).join(', ') : ''));
+}
+
+// ---------- 105. [READY] ROADMAP M1-EDGE-01: simultaneous last-stock KOs go to sudden death (TODO until assigned and verified) ----------
+{
+  const dbl = (() => { const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1;
+    a.x = -3000; b.x = 6000; g.update(); return { st: g.state(), s: [a.stocks, b.stocks], hp: [a.hp, b.hp], onStage: [a, b].every(q => q.x > g.platforms()[0].x && q.x < g.platforms()[0].x + g.platforms()[0].w) }; })();
+  todo('[READY] M1-EDGE-01: both players lose their last stock on the same frame: no winner, sudden death (Melee): match continues, 1 stock each at 300%, both respawned on the stage',
+    dbl.st === 'playing' && dbl.s[0] === 1 && dbl.s[1] === 1 && dbl.hp[0] === 300 && dbl.hp[1] === 300 && dbl.onStage, JSON.stringify(dbl));
+  const single = [0, 1].map(i => { const g = boot(); ground(g); const a = p(g, i), b = p(g, 1 - i); a.stocks = 1; b.stocks = 1; a.x = -3000; g.update(); return g.state() + ':' + g.el('over-title').textContent; });
+  check('M1-EDGE-01: a single last-stock KO still ends the match with the other player as the winner, either slot', single[0] === 'gameOver:CPU WINS' && single[1] === 'gameOver:YOU WIN!', single.join(' | '));
+}
+
+// ---------- 106. [READY] ROADMAP M1-HIT-11: Melee set knockback (TODO until assigned and verified) ----------
+{
+  const kbAt = (fighter, pct, sk) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: fighter, level: 1 } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; a.facing = 1; v.hp = pct; g.opt('applyHit')(a, v, 5, 0, 45, 100, { setKB: sk }); return { kb: v.lastKB, tumble: v.tumble }; };
+  const s0 = kbAt('stick', 0, 80), s150 = kbAt('stick', 150, 80), z = kbAt('zip', 0, 80), b = kbAt('brick', 0, 80);
+  const want = ((1 + 10 * 80 / 20) * 1.4) + 18;   // 75.4 for weight 100 (SmashWiki "Knockback", fixed-knockback formula)
+  todo('[READY] M1-HIT-11: set knockback (opts.setKB / hitbox setKB): the same KB at 0% and 150% (75.4 for setKB 80, bkb 0, kbg 100, weight 100), still weight-dependent: Zip (80) tumbles (> 80 KB) like Melee lightweights under a shine, Brick (125) does not',
+    Math.abs(s0.kb - want) < 0.05 && Math.abs(s150.kb - s0.kb) < 1e-9 && z.kb > s0.kb && b.kb < s0.kb && z.tumble && !b.tumble,
+    `stick 0% ${s0.kb && s0.kb.toFixed(2)}, 150% ${s150.kb && s150.kb.toFixed(2)}, zip ${z.kb && z.kb.toFixed(2)} (tumble ${z.tumble}), brick ${b.kb && b.kb.toFixed(2)} (tumble ${b.tumble})`);
+}
+
+// ---------- 107. [READY] ROADMAP M1-DEF-03: powershield (TODO until assigned and verified) ----------
+{
+  // P1 (keyboard) presses shield `lead` frames before a ftilt from the other slot lands (lead 1 = the hit lands on the first shield frame).
+  const START = 20;
+  const hitFrame = (() => { const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1); a.x = v.x + 45; a.facing = -1; v.facing = 1;
+    for (let i = 1; i < 60; i++) { if (i === START) g.startAttack(a, 'ftilt'); const h0 = v.hp; g.update(); if (v.hp > h0) return i; } return -1; })();
+  const res = [];
+  for (let lead = 1; lead <= 10; lead++) {
+    const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1); a.x = v.x + 45; a.facing = -1; v.facing = 1;
+    let blocked = false, dmg = 0;
+    for (let i = 1; i < 60; i++) {
+      if (i === START) g.startAttack(a, 'ftilt');
+      if (i === hitFrame - lead + 1) g.keys.KeyL = true;
+      const sh0 = v.shieldHP, ss0 = v.shieldStun; g.update();
+      if (!blocked && v.shieldStun > 0 && ss0 === 0) { blocked = true; dmg = sh0 - v.shieldHP - (tryVal(() => g.opt('SHIELD_DRAIN')) || 0); }
+    }
+    g.keys.KeyL = false;
+    res.push({ lead, blocked, dmg: +dmg.toFixed(2) });
+  }
+  const ps = res.filter(r => r.blocked && r.dmg < 0.5).map(r => r.lead), normal = res.filter(r => r.blocked && r.dmg >= 0.5).map(r => r.lead);
+  todo('[READY] M1-DEF-03: powershield (Melee: a physical hit in the first 4 frames of the shield takes no shield damage): shield pressed 1-4 frames before the hit = powershield, 5-10 frames before = a normal block',
+    ps.join() === '1,2,3,4' && normal.join() === '5,6,7,8,9,10', `hit frame ${hitFrame}; powershield at leads ${ps.join(',') || 'none'}; normal blocks at ${normal.join(',') || 'none'}; shield damage ${res.map(r => r.blocked ? r.dmg : '-').join(',')}`);
+}
+
+// ---------- 108. [READY] ROADMAP M1-DEF-07: grounded meteors bounce off the floor (TODO until assigned and verified) ----------
+{
+  const run = (grounded, pct, dmg) => { const g = boot(); ground(g); const v = p(g, 1), a = p(g, 0), m = g.platforms()[0];
+    v.x = m.x + m.w / 2; a.x = v.x - 20; a.facing = 1; v.hp = pct;
+    if (!grounded) { v.y = m.y - 140; v.onGround = false; v.vy = 0; }
+    const kbExp = g.opt('meleeKB')(pct + dmg, dmg, 20, 100, 100);
+    g.opt('applyHit')(a, v, dmg, 20, 270, 100);
+    let rise = 0, landed = grounded; const top = m.y - 40;
+    for (let i = 0; i < 70; i++) { g.update(); if (v.onGround) landed = true; if (landed) rise = Math.max(rise, top - v.y); }
+    return { rise: Math.round(rise), kb: +kbExp.toFixed(1) };
+  };
+  const gb = run(true, 80, 13), weak = run(true, 0, 3), air = run(false, 80, 13);
+  todo('[READY] M1-DEF-07: a grounded player meteored with tumble knockback (> 80) bounces off the floor (vertical speed reversed, 0.8x, SmashWiki "Meteor smash"): rises >= 30 units',
+    gb.rise >= 30, `rise ${gb.rise} (KB ${gb.kb})`);
+  check('M1-DEF-07: a weak grounded meteor (KB <= 80) does not lift the victim (rise < 5)', weak.rise < 5, `rise ${weak.rise} (KB ${weak.kb})`);
+  check('M1-DEF-07: a meteor on an airborne player does not bounce off the stage in Melee (rise after landing < 10)', air.rise < 10, `rise ${air.rise} (KB ${air.kb})`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
