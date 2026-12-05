@@ -65,6 +65,9 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
 }
 
 function steps(g, n) { for (let i = 0; i < n; i++) g.update(); }
+// Owner decision 17 (2026-12-05): full Melee KO scale (ROADMAP M0-HIT-09). The KO tuning targets depend on which scale the build
+// is on: the old low time-to-kill scale (KB_SPEED 0.105) or the Melee scale (KB_SPEED = 0.03 x 5.26 = 0.158) with the retuned kit.
+const MELEE_KO = (() => { try { return (boot().opt('KB_SPEED') || 0) > 0.12; } catch (e) { return false; } })();
 function ground(g) { steps(g, 30); }
 const p = (g, i) => g.players[i];
 
@@ -539,9 +542,10 @@ function chargeAndHit(frames) {
 {
   const CM = g0.opt('CHARGE_MAX') || 40, CH = g0.opt('CHARGE_HOLD') || 0;   // charge-length agnostic (40 + 30 before M0-ATK-02, 60 + 0 after)
   const unchg = chargeAndHit(9), half = chargeAndHit(8 + Math.round(CM / 2)), full = chargeAndHit(CM + 15);
-  check('Uncharged smash = base damage (16)', unchg.dmg === 16, unchg.dmg);
+  const FS = g0.attacks.fsmash.dmg;
+  check(`Uncharged smash = base damage (${FS})`, unchg.dmg === FS, unchg.dmg);
   check('Half charge is between base and full', half.dmg > 16 && half.dmg < full.dmg, `${half.dmg}`);
-  check('Full charge = 1.367x damage (22)', full.dmg === 22, full.dmg);
+  check(`Full charge = 1.367x damage (${Math.round(FS * 1.367)})`, full.dmg === Math.round(FS * 1.367), full.dmg);
   check('Full charge twinkles; partial charge does not', full.twinkled && !half.twinkled);
   const g = boot(); ground(g); const a = p(g, 0); g.keys.KeyJ = true; let fired = -1;
   for (let i = 0; i < 120 && fired < 0; i++) { g.update(); if (a.attackType) fired = i; } g.keys.KeyJ = false;
@@ -570,12 +574,22 @@ function koPercent(move, mult = 1, stage = 'battlefield', victimF = 'stick') {
 }
 {
   const fs = koPercent('fsmash'), fsc = koPercent('fsmash', 1.367), us = koPercent('usmash'), jab = koPercent('jab'), fsFd = koPercent('fsmash', 1, 'fd');
-  check('Fsmash from center KOs a recovering Hard CPU at 90-110% (battlefield and fd)', fs >= 90 && fs <= 110 && fsFd >= 90 && fsFd <= 110, `bf ${fs}% fd ${fsFd}% (115/110 at 526436b)`);
-  check('Full-charge fsmash KOs a recovering CPU earlier than uncharged, at 60-85%', fsc >= 60 && fsc <= 85 && fsc < fs, `${fsc}%`);
-  check('Usmash KOs a recovering CPU vertically around 120-160%', us >= 120 && us <= 160, `${us}%`);
+  const T = MELEE_KO ? { fs: [95, 115], fsc: [55, 75], us: [125, 155] } : { fs: [90, 110], fsc: [60, 85], us: [120, 160] };   // Melee scale: M0-HIT-09c targets
+  check(`Fsmash from center KOs a recovering Hard CPU at ${T.fs[0]}-${T.fs[1]}% (battlefield and fd; ${MELEE_KO ? 'Melee' : 'old'} KO scale)`, fs >= T.fs[0] && fs <= T.fs[1] && fsFd >= T.fs[0] && fsFd <= T.fs[1], `bf ${fs}% fd ${fsFd}%`);
+  check(`Full-charge fsmash KOs a recovering CPU earlier than uncharged, at ${T.fsc[0]}-${T.fsc[1]}%`, fsc >= T.fsc[0] && fsc <= T.fsc[1] && fsc < fs, `${fsc}%`);
+  check(`Usmash KOs a recovering CPU vertically around ${T.us[0]}-${T.us[1]}%`, us >= T.us[0] && us <= T.us[1], `${us}%`);
   check('Jab never KOs', jab === Infinity);
-  const br = koPercent('fsmash', 1, 'battlefield', 'brick'), zp = koPercent('fsmash', 1, 'battlefield', 'zip');
-  check('Fsmash KO order by victim weight: Zip < Stick < Brick', zp < fs && fs < br, `zip ${zp}% stick ${fs}% brick ${br}%`);
+  if (!MELEE_KO) {
+    const br = koPercent('fsmash', 1, 'battlefield', 'brick'), zp = koPercent('fsmash', 1, 'battlefield', 'zip');
+    check('Fsmash KO order by victim weight: Zip < Stick < Brick', zp < fs && fs < br, `zip ${zp}% stick ${fs}% brick ${br}%`);
+  } else {   // M0-HIT-09d: weight order by a pure launch (victim doesn't recover), so it measures weight, not recovery quality
+    const pure = f => { for (let pct = 0; pct <= 300; pct += 5) { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: 2, blood: false, stage: 'fd' } }); g.setCpu(false); steps(g, 30);
+      const a = p(g, 0), v = p(g, 1), main = g.platforms()[0]; a.x = main.x + main.w / 2; a.facing = 1; v.hp = pct; g.startAttack(a, 'fsmash'); const s0 = v.stocks;
+      for (let i = 0; i < 300 && v.stocks === s0; i++) { if (i < 20 && !v.hitstun) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.action = null; } if (i > 20) { a.x = main.x + 60; a.attackFrame = 0; } g.update(); }
+      if (v.stocks < s0) return pct; } return Infinity; };
+    const zp = pure('zip'), sp = pure('stick'), br = pure('brick');
+    check('Fsmash KO order by victim weight with a pure launch (victim doesn\'t recover): Zip < Stick < Brick', zp < sp && sp < br, `zip ${zp}% stick ${sp}% brick ${br}%`);
+  }
   const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); v.hp = 50; a.facing = 1; g.startAttack(a, 'ftilt');
   for (let i = 0; i < 10; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; const h = v.hp; g.update(); if (v.hp > h) break; }
   steps(g, 16); const sp0 = Math.hypot(v.kbVx, v.kbVy); steps(g, 5); const sp5 = Math.hypot(v.kbVx, v.kbVy);
@@ -670,7 +684,8 @@ function kbOn(fighter, pct = 80) {
   check('Dash speed differs by fighter (Zip > Stick > Brick)', dZ > dS && dS > dB, `zip ${dZ.toFixed(0)}, stick ${dS.toFixed(0)}, brick ${dB.toFixed(0)}`);
   const dmg = f => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f } }); g.setCpu(false); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0; g.startAttack(a, 'ftilt');
     for (let i = 0; i < 14; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; g.update(); } return v.hp; };
-  check('Brick hits harder, Zip softer (ftilt 12 / 11 / 10)', dmg('brick') === 12 && dmg('stick') === 11 && dmg('zip') === 10, `${dmg('brick')}/${dmg('stick')}/${dmg('zip')}`);
+  { const F = g0.FIGHTERS, d = g0.attacks.ftilt.dmg, w = k => Math.round(d * F[k].power);
+    check(`Brick hits harder, Zip softer (ftilt ${w('brick')} / ${w('stick')} / ${w('zip')} = table x power)`, dmg('brick') === w('brick') && dmg('stick') === w('stick') && dmg('zip') === w('zip') && w('brick') > w('stick') && w('stick') > w('zip'), `${dmg('brick')}/${dmg('stick')}/${dmg('zip')}`); }
 }
 
 // ---------- 23. Menus, countdown, pause ----------
@@ -1574,14 +1589,14 @@ function upBHeight(fighter) {
 {
   const S = t => fighterHit('stick', t), B = t => fighterHit('brick', t), Z = t => fighterHit('zip', t);
   const st = { ss: S('sspecial'), fs: S('fsmash'), us: S('usmash'), ns: S('nspecial'), ds: S('dspecial', 30) };
-  check('Unique moves: Stick unchanged: sspecial 12, fsmash 16, usmash 14, nspecial 10 damage', st.ss.dmg === 12 && st.fs.dmg === 16 && st.us.dmg === 14 && st.ns.dmg === 10, `${st.ss.dmg}/${st.fs.dmg}/${st.us.dmg}/${st.ns.dmg}`);
+  { const A = g0.attacks; check('Unique moves: Stick uses the base table: sspecial / fsmash / usmash / nspecial damage = attacks table', st.ss.dmg === A.sspecial.dmg && st.fs.dmg === A.fsmash.dmg && st.us.dmg === A.usmash.dmg && st.ns.dmg === A.nspecial.dmg, `${st.ss.dmg}/${st.fs.dmg}/${st.us.dmg}/${st.ns.dmg}`); }
   const bss = B('sspecial'), bfs = B('fsmash'), bds = fighterHit('brick', 'dspecial', 30);
   check('Unique moves: Brick side-B: 17 damage (15 x 1.12), first hit 3+ frames later than Stick\'s', bss.dmg === 17 && bss.frame >= st.ss.frame + 3, `dmg ${bss.dmg} frame ${bss.frame} vs stick ${st.ss.frame}`);
-  check('Unique moves: Brick fsmash: 21 damage (19 x 1.12), first hit 3+ frames later than Stick\'s', bfs.dmg === 21 && bfs.frame >= st.fs.frame + 3, `dmg ${bfs.dmg} frame ${bfs.frame} vs stick ${st.fs.frame}`);
+  { const want = Math.round(g0.FIGHTERS.brick.moves.fsmash.dmg * g0.FIGHTERS.brick.power); check(`Unique moves: Brick fsmash: ${want} damage (override x 1.12), first hit 3+ frames later than Stick's`, bfs.dmg === want && bfs.frame >= st.fs.frame + 3, `dmg ${bfs.dmg} frame ${bfs.frame} vs stick ${st.fs.frame}`); }
   check('Unique moves: Brick down-B on the ground: 15 damage (13 x 1.12)', bds.dmg === 15, `dmg ${bds.dmg} (stick ${st.ds.dmg})`);
   const zns = Z('nspecial'), zus = Z('usmash');
   check('Unique moves: Zip neutral-B: 5 damage (6 x 0.9), first hit 3+ frames earlier than Stick\'s', zns.dmg === 5 && zns.frame <= st.ns.frame - 3, `dmg ${zns.dmg} frame ${zns.frame} vs stick ${st.ns.frame}`);
-  check('Unique moves: Zip usmash: 10 damage (11 x 0.9), first hit 2+ frames earlier than Stick\'s', zus.dmg === 10 && zus.frame <= st.us.frame - 2, `dmg ${zus.dmg} frame ${zus.frame} vs stick ${st.us.frame}`);
+  { const want = Math.round(g0.FIGHTERS.zip.moves.usmash.dmg * g0.FIGHTERS.zip.power); check(`Unique moves: Zip usmash: ${want} damage (override x 0.9), first hit 2+ frames earlier than Stick's`, zus.dmg === want && zus.frame <= st.us.frame - 2, `dmg ${zus.dmg} frame ${zus.frame} vs stick ${st.us.frame}`); }
   const hz = upBHeight('zip'), hs = upBHeight('stick');
   check('Unique moves: Zip up-B rises 1.4x+ as high as Stick\'s', hz >= hs * 1.4, `zip ${hz.toFixed(0)} stick ${hs.toFixed(0)}`);
   // Attacker-side KO targets (GDD, measured at cfbf5e4: Brick fsmash 75%, Zip usmash 185% vs a recovering Hard CPU Stick).
@@ -1593,7 +1608,8 @@ function upBHeight(fighter) {
     for (let i = 0; i < 600 && v.stocks === s0; i++) { a.x = main.x + 60; a.y = main.y - 1; a.vx = 0; a.vy = 0; a.hp = 0; a.attackFrame = 0; a.action = null; g.update(); }
     if (v.stocks < s0) return pct; } return Infinity; };
   const bfk = koBy('brick', 'fsmash'), zuk = koBy('zip', 'usmash');
-  check('Brick fsmash KOs a recovering Stick at 65-90% (heavy hitter); Zip usmash at 165-205% (weak)', bfk >= 65 && bfk <= 90 && zuk >= 165 && zuk <= 205, `brick fsmash ${bfk}%, zip usmash ${zuk}%`);
+  { const T = MELEE_KO ? { b: [50, 70], z: [85, 110] } : { b: [65, 90], z: [165, 205] };   // Melee scale: Bowser fsmash / Fox usmash analogs (M0-HIT-09c)
+    check(`Brick fsmash KOs a recovering Stick at ${T.b[0]}-${T.b[1]}%; Zip usmash at ${T.z[0]}-${T.z[1]}% (${MELEE_KO ? 'Melee' : 'old'} KO scale)`, bfk >= T.b[0] && bfk <= T.b[1] && zuk >= T.z[0] && zuk <= T.z[1], `brick fsmash ${bfk}%, zip usmash ${zuk}%`); }
   let err = null, nan = 0; const F = ['stick', 'brick', 'zip'];
   for (const f1 of F) for (const f2 of F) {
     const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f1, p2: f2, level: 2, blood: true } }); g.setCpu(true);
@@ -1943,14 +1959,30 @@ function gestureAudio() {
   const ok = r => r.wl <= -9 && r.wl >= -12 && r.wr <= -9 && r.wr >= -12 && r.top >= 125;
   check('Item 2: the main stage has a solid body 130 deep on both stages: a player launched into either side 70 below the top stops at the wall (x within 9-12 outside the edge), one rising from below stops under the body (top of body >= 125 below the surface)',
     ok(res.battlefield) && ok(res.fd) && res.battlefield.depth === 130 && res.fd.depth === 130, JSON.stringify(res));
-  // rising past the lip right next to the wall, holding toward the stage: must land on top, not be pushed under the stage
-  const lip = {};
+  // rising past the lip right next to the wall, holding toward the stage (rewritten 2026-12-05 by the owner session, M0-HIT-09b:
+  // the old version (vy -11) only landed because of a wall bug; its jump never reaches the top surface).
+  const lip = {}, lipShort = {};
+  const bodyInside = (a, pl) => a.x > pl.x - 10 + 0.5 && a.x < pl.x + pl.w + 10 - 0.5 && a.y + 40 > pl.y + pl.h + 14 && a.y - 30 < pl.y + pl.depth;
   for (const stage of ['battlefield', 'fd']) {
-    const S = setup(stage); place(S.a, S.pl.x - 12, S.pl.y + 70, 3, -11); S.a.hitstun = 0; S.a.tumble = false; S.g.keys.KeyD = true; let landed = false, minY = 1e9;
-    const st0 = S.a.stocks; for (let i = 0; i < 40 && !landed; i++) { S.g.update(); minY = Math.min(minY, S.a.y); landed = S.a.stocks === st0 && S.a.onGround && Math.abs(S.a.y + 40 - S.pl.y) < 1; }
-    lip[stage] = landed ? 'landed' : 'pushed to y ' + Math.round(S.a.y - S.pl.y);
+    const S = setup(stage); place(S.a, S.pl.x - 12, S.pl.y + 70, 3, -15); S.a.hitstun = 0; S.a.tumble = false; S.g.keys.KeyD = true; let landed = false;
+    const st0 = S.a.stocks; for (let i = 0; i < 40 && !landed; i++) { S.g.update(); landed = S.a.stocks === st0 && S.a.onGround && Math.abs(S.a.y + 40 - S.pl.y) < 1; }
+    S.g.keys.KeyD = false; lip[stage] = landed ? 'landed' : 'at y ' + Math.round(S.a.y - S.pl.y);
+    const T = setup(stage); place(T.a, T.pl.x - 12, T.pl.y + 70, 3, -11); T.a.hitstun = 0; T.a.tumble = false; T.g.keys.KeyD = true; let inside = -1;
+    for (let i = 0; i < 40; i++) { T.g.update(); if (inside < 0 && bodyInside(T.a, T.pl)) inside = i; }
+    T.g.keys.KeyD = false; lipShort[stage] = inside < 0 ? 'never inside the body' : 'inside the body on frame ' + inside;
   }
-  check('Item 2: rising past the lip from beside the wall (x edge - 12, 70 below, vy -11) while holding toward the stage lands on the top surface within 40 frames (891b0f8 pushes it under the slab to +58)', lip.battlefield === 'landed' && lip.fd === 'landed', JSON.stringify(lip));
+  check('Item 2 (M0-HIT-09b rewrite): a jump that clears the lip (x edge - 12, 70 below, vy -15) while holding toward the stage lands on the top surface within 40 frames',
+    lip.battlefield === 'landed' && lip.fd === 'landed', JSON.stringify(lip));
+  // A drift into the stage wall must never pass into the body, at any drift speed (09b: the wall test rebuilt the previous x from a
+  // friction-decayed vx, so a slow drift slipped 0.6 units into the wall and was snapped on top).
+  const sweep = {};
+  for (const stage of ['battlefield', 'fd']) for (const vx of [1, 2, 3, 4, 5, 6]) {
+    const W = setup(stage); place(W.a, W.pl.x - 40, W.pl.y + 70, vx, -8); W.a.hitstun = 0; W.a.tumble = false; W.g.keys.KeyD = true; let deepest = -1e9, wasInside = false;
+    for (let i = 0; i < 30; i++) { W.g.update(); deepest = Math.max(deepest, W.a.x - (W.pl.x - 10)); if (bodyInside(W.a, W.pl)) wasInside = true; }
+    W.g.keys.KeyD = false; sweep[stage + ':' + vx] = wasInside ? 'in by ' + deepest.toFixed(2) : 'ok';
+  }
+  todo('[READY] M0-HIT-09b: a player drifting into either stage wall below the lip (vx 1-6, holding toward the stage) never enters the stage body, and a jump that doesn\'t reach the lip (vy -11) never ends inside it',
+    Object.values(sweep).every(x => x === 'ok') && Object.values(lipShort).every(x => x === 'never inside the body'), JSON.stringify({ sweep, lipShort }));
   // Hard CPU recovery from a grid of spots below the lip (2 stages x 3 fighters x 3 distances x 3 depths x 0/1 jumps)
   let rec = 0, tot = 0;
   for (const stage of ['battlefield', 'fd']) for (const f of ['stick', 'brick', 'zip']) for (const d of [20, 50, 90]) for (const dy of [40, 80, 120]) for (const j of [0, 1]) {
@@ -2592,7 +2624,7 @@ function gestureAudio() {
 // When the reviewer ASSIGNS an item that is meant to change frame data, it lists the affected entry keys (regex) in
 // FRAMEDATA_EXPECTED below, so the implementer's commits aren't blocked; those differences are printed, not failed. The next
 // review verifies them, regenerates the golden file and empties the list.
-const FRAMEDATA_EXPECTED = ['^\\w+/(jab|ftilt|nair)/[^.]*\\.angle$'];   // [READY] M0-HIT-07b (owner session 2026-12-05): 361 for jab / ftilt / nair   // e.g. ['^stick/nair/', '/landingLag'] (matched against "<entry key>.<field>")
+const FRAMEDATA_EXPECTED = ['^\\w+/(jab|ftilt|nair)/[^.]*\\.angle$', '^\\w+/(fsmash|usmash|ftilt|utilt|nair|fair|bair|uair)/[^.]*\\.(dmg|bkb|kbg|angle)$', '^\\w+/uspecial/air[^.]*\\.total$'];   // + [READY] M0-HIT-09 (owner session 2026-12-05): reference-table values; air friction changes air up-B duration   // [READY] M0-HIT-07b (owner session 2026-12-05): 361 for jab / ftilt / nair   // e.g. ['^stick/nair/', '/landingLag'] (matched against "<entry key>.<field>")
 function frameDataOf(fighter, move, o = {}) {
   const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
   const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0];
@@ -2954,7 +2986,7 @@ function poseOf(g, q) {
     return +vx.toFixed(3);
   };
   const held = drift('KeyD'), neutral = drift(), stunHeld = drift('KeyD', true);
-  todo('[BACKLOG] M0-MOV-02c: holding forward in the air reaches airMax exactly (5.000, no air friction while the stick is held)', held === 5, `held ${held}`);
+  todo('[READY] M0-HIT-09b (was M0-MOV-02c): holding forward in the air reaches airMax exactly (5.000, no air friction while the stick is held)', held === 5, `held ${held}`);
   check('M0-MOV-02c (guard): with the stick neutral, or in hitstun with the stick held, air friction still slows the drift (below 3 after 20 frames)', neutral < 3 && stunHeld < 3, `neutral ${neutral}, hitstun + held ${stunHeld}`);
 }
 
@@ -3186,16 +3218,16 @@ function poseOf(g, q) {
     return { out, queue: tryVal(() => a.staleQueue.slice()) };
   };
   const nine = run(Array(10).fill('fsmash'));
-  const want = [16, 14.56, 13.28, 12.16, 11.2, 10.4, 9.76, 9.28, 8.96, 8.8];
+  const D = g0.attacks.fsmash.dmg, want = [0, 0.09, 0.17, 0.24, 0.30, 0.35, 0.39, 0.42, 0.44, 0.45].map(r => +(D * (1 - r)).toFixed(2));   // 16 -> 16, 14.56, ... 8.8 (reads the table: M0-HIT-09c makes fsmash 18)
   const dmg = nine.out.map(x => x.got);
-  todo('[READY] M1-ATK-11: 10 fsmashes in a row deal 16, 14.56, 13.28, 12.16, 11.2, 10.4, 9.76, 9.28, 8.96, 8.8 (0.09 .. 0.01 per queue slot, no freshness bonus)',
+  todo(`[READY] M1-ATK-11: 10 fsmashes in a row deal ${want.join(', ')} (0.09 .. 0.01 per queue slot, no freshness bonus)`,
     dmg.every((d, i) => d !== null && Math.abs(d - want[i]) < 0.02), JSON.stringify(dmg));
   const kbFresh = nine.out[0].kb, kbStale = nine.out[9].kb;
   todo('[READY] M1-ATK-11: knockback uses the unstaled damage: the 10th fsmash (victim reset to 0%) launches within 2 KB units of the KB of the same move fresh at the same post-hit percent',
-    (() => { const k = tryVal(() => g0.opt('meleeKB')(8.8, 16, g0.attacks.fsmash.bkb, g0.attacks.fsmash.kbg, 100)); return kbStale !== null && k !== undefined && Math.abs(kbStale - k) < 2; })(), `fresh ${kbFresh}, 10th ${kbStale}`);
+    (() => { const k = tryVal(() => g0.opt('meleeKB')(want[9], D, g0.attacks.fsmash.bkb, g0.attacks.fsmash.kbg, 100)); return kbStale !== null && k !== undefined && Math.abs(kbStale - k) < 2; })(), `fresh ${kbFresh}, 10th ${kbStale}`);
   const mixed = run(['fsmash', 'fsmash', 'jab', 'KO', 'fsmash']);
-  todo('[READY] M1-ATK-11: a different move is unaffected (jab 5 after two fsmashes) and losing a stock clears the queue (fsmash fresh again: 16)',
-    mixed.out[1].got === 14.56 && mixed.out[2].got === 5 && mixed.out[3] && mixed.out[3].got === 16, JSON.stringify(mixed.out.map(x => x.type + ':' + x.got)));
+  todo('[READY] M1-ATK-11: a different move is unaffected (jab at its table damage after two fsmashes) and losing a stock clears the queue (fsmash fresh again)',
+    mixed.out[1].got === want[1] && mixed.out[2].got === g0.attacks.jab.dmg && mixed.out[3] && mixed.out[3].got === D, JSON.stringify(mixed.out.map(x => x.type + ':' + x.got)));
   const sh = run(['fsmash', 'fsmash'], { shield: true });
   todo('[READY] M1-ATK-11: hits on a shield don\'t enter the queue (staleQueue stays empty after two shielded fsmashes)', Array.isArray(sh.queue) && sh.queue.length === 0, JSON.stringify(sh.queue));
 }
@@ -3293,6 +3325,48 @@ function poseOf(g, q) {
 {
   const g = boot(); const S = tryVal(() => g.opt('START_STOCKS'));
   todo('[READY] Stocks: START_STOCKS is 4 and a new match gives both players 4 stocks', S === 4 && p(g, 0).stocks === 4 && p(g, 1).stocks === 4, `START_STOCKS ${S}, stocks ${p(g, 0).stocks}/${p(g, 1).stocks}`);
+}
+
+// ---------- 101. [READY] ROADMAP M0-HIT-09 (09a-09d, ONE commit): full Melee KO scale (owner decisions 16-17, 22) (TODO until assigned and verified) ----------
+// 09a: MELEE_SCALE 5.26, KB_SPEED = 0.03 x scale, KB_DECAY = 0.051 x scale, per-stage Melee blast zones (libmelee BLASTZONES) used for KOs.
+// 09c: the owner-approved Melee reference values (ROADMAP M0-HIT-09c table). 09d: the CPU may wall-jump while tumbling.
+// The KO targets elsewhere switch to the Melee-scale ranges automatically (MELEE_KO).
+{
+  const g = boot(); const S = n => tryVal(() => g.opt(n));
+  const sc = S('MELEE_SCALE'), kbs = S('KB_SPEED'), kbd = S('KB_DECAY'), ST = S('STAGES');
+  const bzOK = !!ST && ST.battlefield && JSON.stringify(ST.battlefield.blast) === JSON.stringify([-224, 224, 200, -108.8]) && ST.fd && JSON.stringify(ST.fd.blast) === JSON.stringify([-246, 246, 188, -140]);
+  todo('[READY] M0-HIT-09a: MELEE_SCALE 5.26, KB_SPEED 0.03 x 5.26, KB_DECAY 0.051 x 5.26, STAGES.battlefield.blast [-224, 224, 200, -108.8], STAGES.fd.blast [-246, 246, 188, -140]',
+    sc === 5.26 && Math.abs(kbs - 0.1578) < 1e-6 && Math.abs(kbd - 0.26826) < 1e-6 && bzOK, `scale ${sc}, KB_SPEED ${kbs}, KB_DECAY ${kbd}, blast ${ST && JSON.stringify([ST.battlefield.blast, ST.fd.blast])}`);
+  // blast zones in use: a player placed just inside / outside each scaled line on FD
+  const edges = stage => { const out = {}; for (const [side, dx, dy] of [['left', -1, 0], ['right', 1, 0], ['top', 0, -1], ['bottom', 0, 1]]) {
+      const r = {}; for (const inside of [true, false]) { const h = boot(); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); h.setCpu(false); ground(h);
+        const a = p(h, 0), m = h.platforms()[0], b = (tryVal(() => h.opt('STAGES')[stage].blast) || [-224, 224, 200, -108.8]), cx = m.x + m.w / 2;
+        const line = side === 'left' ? cx + b[0] * 5.26 : side === 'right' ? cx + b[1] * 5.26 : side === 'top' ? m.y - b[2] * 5.26 : m.y - b[3] * 5.26;
+        const off = inside ? -6 : 6;
+        Object.assign(a, { x: dx ? line + dx * off : cx, y: dy ? line + dy * off : m.y - 300, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false, ledge: false, action: null, noLedgeT: 60 });
+        const s0 = a.stocks; h.update(); r[inside ? 'in' : 'out'] = a.stocks < s0 ? 'KO' : 'alive'; }
+      out[side] = r; } return out; };
+  const fdE = edges('fd'), bfE = edges('battlefield');
+  todo('[READY] M0-HIT-09a: KOs happen exactly at the scaled Melee blast lines (6 units inside: alive, 6 outside: KO) on all four sides, both stages',
+    [fdE, bfE].every(e => Object.values(e).every(r => r.in === 'alive' && r.out === 'KO')), JSON.stringify({ fd: fdE, bf: bfE }));
+  // physics fidelity (SmashWiki "Knockback": ~186 KB with no DI KOs from the centre of FD): 205 KB at 45 degrees KOs, 170 doesn't
+  const launch = kb => { const h = boot(); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); h.setCpu(false); ground(h);
+    const v = p(h, 0), a = p(h, 1), m = h.platforms()[0]; v.x = m.x + m.w / 2; a.x = v.x - 30; a.facing = 1; const s0 = v.stocks;
+    h.opt('applyHit')(a, v, 1, kb, 45, 0); for (let i = 0; i < 400 && v.stocks === s0; i++) h.update(); return v.stocks < s0 ? 'KO' : 'alive'; };
+  let lo = 60, hi = 320; while (hi - lo > 2) { const mid = (lo + hi) >> 1; if (launch(mid) === 'KO') hi = mid; else lo = mid; }
+  todo('[READY] M0-HIT-09a: physics fidelity: the KB needed to KO a weight-100 fighter launched at 45 degrees from the centre of FD is 140-205 (Melee: ~172-205 depending on DI, SmashWiki "Knockback"; old scale: ~223)',
+    hi >= 140 && hi <= 205, `threshold KB ${hi}`);
+  const A = g.attacks, F = g.FIGHTERS, want = { fsmash: [18, 25, 95], usmash: [15, 32, 97], ftilt: [9, 6, 100], utilt: [8, 26, 122], nair: [12, 20, 100], fair: [12, 10, 100], bair: [11, 10, 100], uair: [11, 0, 100] };
+  const bad = Object.entries(want).filter(([k, [d, b, kg]]) => !(A[k].dmg === d && A[k].bkb === b && A[k].kbg === kg)).map(([k]) => k + ':' + [A[k].dmg, A[k].bkb, A[k].kbg].join('/'));
+  const bf = F.brick.moves.fsmash, zu = F.zip.moves.usmash;
+  todo('[READY] M0-HIT-09c: the Melee reference table (Mario: fsmash 18/25/95, usmash 15/32/97, ftilt 9/6/100, utilt 8/26/122, nair 12/20/100, fair and bair 12|11/10/100, uair 11/0/100; Brick fsmash override dmg 21 bkb 30 kbg 100; Zip usmash override dmg 20 bkb 30 kbg 112 angle 80)',
+    bad.length === 0 && bf.dmg === 21 && bf.bkb === 30 && bf.kbg === 100 && zu.dmg === 20 && zu.bkb === 30 && zu.kbg === 112 && zu.angle === 80, `off: ${bad.join(', ') || 'none'}; brick ${[bf.dmg, bf.bkb, bf.kbg]}, zip ${[zu.dmg, zu.bkb, zu.kbg, zu.angle]}`);
+  // 09d: a tumbling Hard CPU (hitstun over, still tumbling) against the wall with no double jump wall-jumps
+  const tumbleKick = (() => { let kicks = 0; for (const side of [-1, 1]) { const h = boot(); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 2, stage: 'fd' } }); h.setCpu(true); ground(h);
+      const v = p(h, 1), m = h.platforms()[0]; p(h, 0).x = side < 0 ? m.x + m.w - 40 : m.x + 40;
+      Object.assign(v, { x: side < 0 ? m.x - 10 : m.x + m.w + 10, y: m.y + 100, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: 0, onGround: false, ledge: false, hitstun: 0, tumble: true, action: null, attackFrame: 0, helpless: false, noLedgeT: 0 });
+      for (let i = 0; i < 60; i++) { h.update(); if ((v.vx + v.kbVx) * side >= 5 && v.vy < 0 && v.attackType !== 'uspecial') { kicks++; break; } } } return kicks; })();
+  todo('[READY] M0-HIT-09d: a tumbling Hard CPU (hitstun over) against either wall with no double jump wall-jumps (2/2)', tumbleKick === 2, `${tumbleKick}/2`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

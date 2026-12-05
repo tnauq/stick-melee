@@ -100,6 +100,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 | Target | Value |
 |---|---|
 | KO % measurement | victim = Hard CPU that recovers after the hit (section 19 `koPercent`); an idle victim sliding off the stage does not count |
+| KO scale (owner 2026-12-05) | the targets below are the old scale; under the Melee scale ([READY] M0-HIT-09) the tests switch to: fsmash 95-115% (bf and fd), full charge 55-75%, usmash 125-155%, Brick fsmash 50-70%, Zip usmash 85-110%, weight order Zip < Stick < Brick by a pure launch, jab never KOs; physics fidelity: KO threshold from FD centre at 45 deg 140-205 KB (old scale 223) |
 | Fsmash from center KO (Stick vs Stick, battlefield and fd) | 90-110% (now 100 / 100) |
 | Full-charge fsmash KO | 60-85%, below uncharged (now 65%) |
 | Usmash vertical KO | 120-160% (now 145%) |
