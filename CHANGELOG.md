@@ -9,8 +9,13 @@
 - VERIFIED: M0-HIT-02 nested floors (1da3099), M0-GRAB-01 (44116d5), M0-DEF-01a (0f01717), M0-HIT-04 (e2483c7). FAILED: the CPU wall-jump kick (c1e2162; the shared `wallJump` itself is verified).
 - ROADMAP: DONE M0-HIT-02, M0-HIT-04, M0-DEF-01a, M0-GRAB-01 (M0 13/40). ASSIGNED e2483c7: M0-SAVE-01, M0-SIM-02, M0-HIT-05, M0-HIT-07. M0-HIT-07 values corrected and verified (SmashWiki: grounded kb <= 32 -> 0, >= 32.1 -> 44, air 45). M0-DEF-01b stays TODO: there is no Melee shield-break mash value yet.
 - GDD: deviation rows for hitlag, shield regen/damage, grab escape and crouch cancel are now fixed/DONE. New rows for DI and Sakurai angle. Wall-jump note updated.
-- Assigned: 1) remove the CPU wall-jump velocity override, 2) M0-SAVE-01 (section 69), 3) M0-SIM-02 (section 68), 4) M0-HIT-05 DI on the last hitlag frame + no grounded DI (section 70), 5) M0-HIT-07 angle 361 (section 71).
+- Assigned: 1) remove the CPU wall-jump velocity override, 2) M0-SAVE-01 (section 69), 3) M0-SIM-02 (section 68), 4) M0-HIT-05 DI on the last hitlag frame + no grounded DI (section 70), 5) M0-HIT-07 angle 361 (section 71).## 2026-12-05T02:17:51-06:00 [IMPLEMENT] Sanitise saved settings on load
 
+- SETTINGS_DEFAULTS with settingsVersion 1; settings starts from a copy. sanitizeSettings drops invalid/unknown keys, rejects non-objects, always sets version 1. Load happens after PAD_LAYOUTS is defined.
+- tools/check.sh: OK (2365 lines, 397 passed, todo 13/15).
+- TODO-PASS  [READY] M0-SAVE-01: a corrupted save (wrong types, out-of-range values, unknown fighter/stage/layout, extra keys) loads as defaults key by key, drops unknown keys, sets settingsVersion 1, and 300 frames run  ({"s":{"p1":"stick","p2":"stick","level":1,"blood":true,"sound":true,"players":1,"stage":"battlefield","padLayout":"gc","music":1,"settingsVersion":1},"ran":true})
+- TODO-PASS  [READY] M0-SAVE-01: unparseable or non-object saves ("not json", an array, null, a string) give exactly the defaults + settingsVersion 1; a fully valid save is kept as is  (bad [[true,10,1],[true,10,1],[true,10,1],[true,10,1]], good {"s":{"p1":"zip","p2":"brick","level":2,"blood":false,"sound":false,"players":2,"stage":"fd","padLayout":"modern","music":0,"settingsVersion":1},"ran":true})
+- TODO-PASS  [READY] M0-SAVE-01: function sanitizeSettings exists and returns defaults for an empty object  (function)
 ## 2026-12-05T01:27:40-06:00 [IMPLEMENT] Crouch cancel hitstun follows reduced KB only
 
 - Removed the extra victim.hitstun /= 2 in the cc && kb < 60 branch. Hitstun now floor(kb * 0.4) after the 2/3 KB reduction.

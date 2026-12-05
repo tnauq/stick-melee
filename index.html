@@ -1498,14 +1498,35 @@ function actionInput(p, inp) {
 
 // ======================= Feel: sound, blood, KO effects, settings =======================
 // Settings persist per browser (wrapped: storage can be unavailable).
-const settings = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1 };
-try { Object.assign(settings, JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}')); } catch (e) {}
+const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1 };
+const settings = Object.assign({}, SETTINGS_DEFAULTS);
 // Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
 const PAD_LAYOUTS = {
   gc:     { name: 'GameCube', attack: [0], special: [2], jump: [1, 3], grab: [5] },   // Melee: A attack, B (left face) special, X/Y jump
   modern: { name: 'A/B swap', attack: [0], special: [1], jump: [2, 3], grab: [5] },   // most modern pads: right face button = special
 };
 const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);
+function sanitizeSettings(raw) {
+  const out = Object.assign({}, SETTINGS_DEFAULTS);
+  if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+  if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
+  if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
+  if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
+  if (PAD_LAYOUT_KEYS.includes(raw.padLayout)) out.padLayout = raw.padLayout;
+  if ([0, 1, 2].includes(raw.level)) out.level = raw.level;
+  if ([1, 2].includes(raw.players)) out.players = raw.players;
+  if ([0, 1, 2].includes(raw.music)) out.music = raw.music;
+  if (typeof raw.blood === 'boolean') out.blood = raw.blood;
+  if (typeof raw.sound === 'boolean') out.sound = raw.sound;
+  out.settingsVersion = 1;
+  return out;
+}
+try {
+  const parsed = JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}');
+  Object.assign(settings, sanitizeSettings(parsed));
+} catch (e) {
+  Object.assign(settings, sanitizeSettings({}));
+}
 function padLayout() { return PAD_LAYOUTS[settings.padLayout] || PAD_LAYOUTS.gc; }
 function saveSettings() { try { localStorage.setItem('stickMeleeSettings', JSON.stringify(settings)); } catch (e) {} }
 
