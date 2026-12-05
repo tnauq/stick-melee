@@ -1,3 +1,10 @@
+## 2026-12-05T23:20:25-06:00 [IMPLEMENT] START_STOCKS = 4
+- Added const START_STOCKS = 4 next to MELEE_SCALE
+- Used it in both player literals and restartMatch
+- check.sh: OK (508 passed)
+- TODOs:
+  TODO-PASS  Stocks: START_STOCKS is 4 and a new match gives both players 4 stocks  (START_STOCKS 4, stocks 4/4)
+
 ## 2026-12-05T23:19:10-06:00 [IMPLEMENT] M0-MOV-04 wall jump per fighter
 - Added wallJump: true on FIGHTERS.stick and FIGHTERS.zip, false on brick
 - Gated three wall-jump conditions with p.s.wallJump && (controlPlayer, CPU recovery, walltech jump)
