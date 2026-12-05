@@ -1,3 +1,10 @@
+## 2026-12-05T01:25:26-06:00 [IMPLEMENT] Hitlag floors after each multiplier
+
+- hitlagFrames now does Math.floor(d/3 + 3), then floor(*1.5) if electric, then floor(*0.666667) if cc, then min(20).
+- tools/check.sh: OK (2344 lines, 397 passed, todo 5/15).
+- TODO-PASS  M0-HIT-02 fix: hitlagFrames(d, e, c) === floor(floor(floor(d/3 + 3) * e) * c), cap 20, for every d 1-40 with and without electric / crouch cancel  (0 mismatches (got/want): )
+- TODO-PASS  M0-HIT-02 fix: crouch-cancelled 14% hit freezes victim 4 / attacker 7 frames; electric 11% hit freezes victim 9 / attacker 6  (cc14 {"victim":4,"attacker":7}, electric11 {"victim":9,"attacker":6})
+
 ## 2026-12-05T00:53-06:00 [MANUAL] Roadmap M0 round 3: CPU and colour audits, [READY] settings sanitising + sim-side KO slow motion (owner session)
 - Reviewer-side only; index.html untouched; the 4e4434d review's 5 assigned items are unchanged. Two [READY] items added at the top of its Backlog.
 - ROADMAP DONE: M0-CPU-01 (GDD "CPU audit": the CPU doesn't react to attacks; Normal responds before an fsmash lands 41% vs 40% when P1 is idle, Hard 55% vs 58%; per-frame dice on true distance; option table; every hard-coded P2), M0-A11Y-01 (GDD "Colour audit": P1/P2 distinct under all CVD types, delta-E 59+; deutan P1 vs B-move pink 15, tritan P2 vs pink 24; blood contrast 1.7-2.4).
