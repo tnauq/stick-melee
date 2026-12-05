@@ -2249,6 +2249,7 @@ bindTap('o-menu', () => openMenu());
 bindTap('pausebtn', () => togglePause());
 matchState = 'menu';
 refreshMenu();
+MUSIC.start('title');
 
 // Mobile controls
 const stick = document.getElementById('stick');

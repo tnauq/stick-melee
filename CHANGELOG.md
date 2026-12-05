@@ -1,3 +1,9 @@
+## 2026-12-05T00:22:31.053767-06:00 [IMPLEMENT] Title music starts on page load
+
+- Added MUSIC.start('title') right after the top-level matchState = 'menu'; refreshMenu(); so the title tune plays on first load (no openMenu call needed).
+- tools/check.sh: OK (2328 lines, 384 passed, todo 1/11).
+- TODO-PASS  Item 2: on page load (title screen, no openMenu call, Music Low default) the title tune plays: 40+ notes in 10 s, every pitch from SONGS.title  (state menu, music 1, notes 94, off-tune 0)
+
 ## 2026-12-04T23:59-06:00 [MANUAL] Roadmap M0 start: deviations table, sim/presentation audit, 2 audits verified, 2 [READY] items (owner session)
 - Reviewer-side only; index.html untouched. The current pass (REVIEW items 1-3 + [READY] wall-tech jump) is unchanged.
 - ROADMAP DONE: M0-DOC-01 (GDD "Deviations from Melee", 22 rows, scale 5.26 ours per Melee unit), M0-SIM-01 (GDD "Sim / presentation coupling": pose easing drives hitboxes so it is sim state; CPU and cosmetic code share one global Math.random; KO slowmo halves real-time update rate), M0-HIT-01 (KB already uses post-damage %, check section 60: 58.16 vs 38.00 pre-damage), M0-HIT-03 (launch decay already linear along the vector, step 0.2800 over 37 frames, check section 61).
