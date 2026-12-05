@@ -3158,5 +3158,107 @@ function poseOf(g, q) {
   check('M1-MOV-06 (guard): a keyboard (full) walk and a dash still go off the edge', k.fell >= 0 && d.fell >= 0, JSON.stringify({ key: k, dash: d }));
 }
 
+// ---------- 94. [READY] ROADMAP M1-ATK-11: stale-move negation, Melee rules (TODO until assigned and verified) ----------
+// Melee (SmashWiki "Stale-move negation" / "Fresh"; ssbm_utils staled_damage): a 9-entry queue per player of the moves that
+// connected (most recent first); the damage dealt is reduced by 0.09, 0.08, ..., 0.01 for each queue slot holding the same move.
+// Melee has NO freshness bonus (that is Brawl+), knockback uses the move's unstaled damage (the victim's percent still rises
+// by the staled amount), shield hits don't enter the queue, and losing a stock clears the KO'd player's queue.
+{
+  const run = (seq, opts = {}) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), v = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1;
+    const out = [];
+    for (const type of seq) {
+      if (type === 'KO') { const x = a.x; a.x = -500; g.update(); a.x = x; a.y = pl.y - 40; a.vy = 0; a.onGround = true; a.action = null; a.intangible = 0; steps(g, 5); continue; }
+      v.hp = 0; g.startAttack(a, type); let got = null, kb = null;
+      for (let i = 0; i < 40; i++) {
+        Object.assign(v, { x: a.x + 30, y: a.y, vx: 0, vy: 0, kbVx: 0, kbVy: 0, shielding: !!opts.shield, attackFrame: 0, hitstun: 0, action: null, intangible: 0 });
+        const before = v.hp; g.update();
+        if (got === null && v.hp !== before) { got = +(v.hp - before).toFixed(2); kb = +v.lastKB.toFixed(2); }
+      }
+      steps(g, 10); out.push({ type, got, kb });
+    }
+    return { out, queue: tryVal(() => a.staleQueue.slice()) };
+  };
+  const nine = run(Array(10).fill('fsmash'));
+  const want = [16, 14.56, 13.28, 12.16, 11.2, 10.4, 9.76, 9.28, 8.96, 8.8];
+  const dmg = nine.out.map(x => x.got);
+  todo('[READY] M1-ATK-11: 10 fsmashes in a row deal 16, 14.56, 13.28, 12.16, 11.2, 10.4, 9.76, 9.28, 8.96, 8.8 (0.09 .. 0.01 per queue slot, no freshness bonus)',
+    dmg.every((d, i) => d !== null && Math.abs(d - want[i]) < 0.02), JSON.stringify(dmg));
+  const kbFresh = nine.out[0].kb, kbStale = nine.out[9].kb;
+  todo('[READY] M1-ATK-11: knockback uses the unstaled damage: the 10th fsmash (victim reset to 0%) launches within 2 KB units of the KB of the same move fresh at the same post-hit percent',
+    (() => { const k = tryVal(() => g0.opt('meleeKB')(8.8, 16, g0.attacks.fsmash.bkb, g0.attacks.fsmash.kbg, 100)); return kbStale !== null && k !== undefined && Math.abs(kbStale - k) < 2; })(), `fresh ${kbFresh}, 10th ${kbStale}`);
+  const mixed = run(['fsmash', 'fsmash', 'jab', 'KO', 'fsmash']);
+  todo('[READY] M1-ATK-11: a different move is unaffected (jab 5 after two fsmashes) and losing a stock clears the queue (fsmash fresh again: 16)',
+    mixed.out[1].got === 14.56 && mixed.out[2].got === 5 && mixed.out[3] && mixed.out[3].got === 16, JSON.stringify(mixed.out.map(x => x.type + ':' + x.got)));
+  const sh = run(['fsmash', 'fsmash'], { shield: true });
+  todo('[READY] M1-ATK-11: hits on a shield don\'t enter the queue (staleQueue stays empty after two shielded fsmashes)', Array.isArray(sh.queue) && sh.queue.length === 0, JSON.stringify(sh.queue));
+}
+
+// ---------- 95. [READY] ROADMAP M1-HIT-02 (ceiling part): a tumbling player launched up into the stage underside bounces off (TODO until assigned and verified) ----------
+// The wall half is done (WALL_BOUNCE, section 58). Melee rebounds off ceilings the same way. Ours: launched up into the stage body
+// from below in tumble, the player stops dead under it (kbVy 0).
+{
+  const ceil = (tumble, stage = 'fd') => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), pl = g.platforms()[0], bot = pl.y + pl.depth; p(g, 1).x = pl.x + 20;
+    Object.assign(a, { x: pl.x + pl.w / 2, y: bot + 30 + 40, vx: 0, vy: 0, kbVx: 0, kbVy: -14, onGround: false, ledge: false, action: null, attackFrame: 0, hitstun: 40, tumble, helpless: false, noLedgeT: 60 });
+    let prev = a.kbVy, before = null, after = null, gap12 = null, contact = -1;
+    for (let i = 0; i < 30; i++) { g.update(); if (contact < 0 && Math.abs(a.y - (bot + 30)) < 0.5) { contact = i; before = prev; after = a.kbVy; } if (contact >= 0 && i === contact + 12) gap12 = Math.round(a.y - (bot + 30)); prev = a.kbVy; }
+    return { contact, ratio: before ? +(after / before).toFixed(2) : null, gap12 };
+  };
+  const t = { fd: ceil(true), bf: ceil(true, 'battlefield') }, nt = ceil(false);
+  todo('[READY] M1-HIT-02: a tumbling player launched up (kbVy -14) into the stage underside rebounds: kbVy right after contact is -0.4..-0.6 x its value before (now downward), 25+ below the body 12 frames later, both stages',
+    Object.values(t).every(r => r.contact >= 0 && r.ratio <= -0.4 && r.ratio >= -0.6 && r.gap12 >= 25), JSON.stringify(t));
+  check('M1-HIT-02 (guard): without tumble the player still stops under the body (no rebound: kbVy 0 after contact)', nt.contact >= 0 && nt.ratio === 0, JSON.stringify(nt));
+}
+
+// ---------- 96. [READY] ROADMAP M1-ATK-05: IASA frames (TODO until assigned and verified) ----------
+// Melee moves are interruptible as soon as (IASA) a given frame: after it, a jump, attack, special or shield input ends the move.
+// Ours: a move always runs to startup + active + recovery. Target: optional `iasa` (exact) on attacks / fighter move overrides;
+// no current move gets one yet (the frame-data golden file must not change). Tested on a copy of fair with iasa 14.
+{
+  const run = pressAt => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    g.attacks.fairx = Object.assign({}, g.attacks.fair, { iasa: 14 });
+    const a = p(g, 0), pl = g.platforms()[0]; p(g, 1).x = pl.x + 20;
+    Object.assign(a, { x: pl.x + pl.w / 2, y: pl.y - 400, onGround: false, vx: 0, vy: 0, jumps: 1 });
+    g.startAttack(a, 'fairx'); let jumped = false, endedAt = null;
+    for (let f = 1; f <= 30; f++) {
+      g.keys.KeyW = a.attackFrame === pressAt && a.attackType === 'fairx';
+      const j0 = a.jumps; a.y = Math.min(a.y, pl.y - 300); g.update(); g.keys.KeyW = false;
+      if (a.jumps < j0) jumped = true;
+      if (endedAt === null && a.attackType !== 'fairx') endedAt = f;
+    }
+    return { jumped, endedAt };
+  };
+  const at14 = run(14), at12 = run(12);
+  todo('[READY] M1-ATK-05: a move with iasa 14 is interrupted by a double jump pressed on attack frame 14 (jump used, move ends that frame); pressed on frame 12 it does nothing',
+    at14.jumped && at14.endedAt <= 15 && !at12.jumped, JSON.stringify({ at14, at12 }));
+}
+
+// ---------- 97. [READY] ROADMAP M1-TECH-03: edge cancel (TODO until assigned and verified) ----------
+// Melee: an aerial landed on the stage edge whose momentum slides the character off cancels the landing lag (edge cancel).
+// Ours: the 'landing' action keeps running in the air after sliding off.
+{
+  const edge = () => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), pl = g.platforms()[0]; p(g, 1).x = pl.x + 20;
+    const R = pl.x + pl.w;
+    Object.assign(a, { x: R - 14, y: pl.y - 40 - 6, onGround: false, vx: 4.5, vy: 3, jumps: 1, facing: 1 });
+    g.startAttack(a, 'fair'); let landedLag = false, offAt = -1, actAfterOff = null;
+    for (let i = 0; i < 40; i++) {
+      g.update();
+      if (a.onGround && a.action && a.action.type === 'landing') landedLag = true;
+      if (landedLag && offAt < 0 && !a.onGround) offAt = i;
+      if (offAt >= 0 && i === offAt + 1) actAfterOff = a.action ? a.action.type : null;
+    }
+    return { landedLag, offAt, actAfterOff };
+  };
+  const r = edge();
+  check('M1-TECH-03 (guard): the setup lands a fair in landing lag on the edge and slides off', r.landedLag && r.offAt >= 0, JSON.stringify(r));
+  todo('[READY] M1-TECH-03: sliding off the edge during aerial landing lag ends the lag (no action one frame after leaving the platform)', r.landedLag && r.offAt >= 0 && r.actAfterOff === null, JSON.stringify(r));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

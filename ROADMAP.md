@@ -484,7 +484,7 @@ spec: Per aerial `autocancel: [[0, a], [b, end]]`. Landing inside a window = 4 f
 done when: the golden table lists the windows. A test lands nair inside and outside the window.
 
 ### M1-ATK-05 Aerial interruptibility (IASA)
-status: TODO
+status: ASSIGNED 589786d ([READY] in REVIEW.md Backlog, tests section 96; framework only, per-move values come with fighter kits)
 area: atk   deps: -   size: S
 why: Melee moves have IASA (interruptible as soon as) frames: after which any action can cancel the rest of the animation. Our moves only end at `startup+active+recovery`.
 spec: `iasa` field per move. After that frame, any jump, dodge or attack input ends the move. Default = end of the animation.
@@ -526,7 +526,7 @@ spec: Collect all hits for a frame first, then apply them all. With 4 players th
 done when: a test with symmetric fairs on the same frame: both players take damage on that frame, independent of index order.
 
 ### M1-ATK-11 Stale moves and freshness bonus
-status: TODO
+status: ASSIGNED 589786d ([READY] in REVIEW.md Backlog, tests section 94; spec corrected 2026-12-05 to Melee: no freshness bonus, KB uses unstaled damage, shield hits not queued, KO resets (SmashWiki Stale-move negation / Fresh, ssbm_utils))
 area: hit   deps: M0-HIT-01   size: M
 why: Missing. Melee: a 9-entry queue per player of the moves that **hit** (not whiffed, not shielded? [verify: hitting shields also stales in Melee]). Damage is reduced by 0.09, ..., 0.01 per occurrence of the move by queue position. A move not in the queue gets ×1.05. KB uses the staled damage. The queue resets on stock loss [verify].
 spec: `p.staleQueue` (exact). The reduction applies to damage before the KB calculation. Throws and pummels count.
@@ -610,7 +610,7 @@ spec: Tie CC to the squat/crouch states from M1-MOV-05. A crouch-cancelled hit w
 done when: tests: CC at kb 100 = 66.7, tumble false. At kb 130 = 86.7, tumble true.
 
 ### M1-HIT-02 Wall bounce and ceiling bounce
-status: TODO
+status: ASSIGNED 589786d ([READY] in REVIEW.md Backlog, tests section 95; wall half DONE 5a361d8 (WALL_BOUNCE), this is the ceiling half)
 area: hit   deps: -   size: S
 why: In the current Backlog (item 2). A tumbling player who hits a wall without teching rebounds. Melee: the rebound reverses the component into the wall at half speed? [verify]
 spec: Wall contact in tumble with no tech: kbVx = −kbVx × 0.5, vx = −vx × 0.5. The player stays in tumble. Same for the ceiling with the vertical component.
@@ -713,7 +713,7 @@ spec: Per-move `jumpCancel: [fromFrame, toFrame]`. A jump input inside the windo
 done when: a dummy test move with `jumpCancel: [4, 999]` can be cancelled into jumpsquat on frame 4. Multishine with a 1-frame-perfect script hits 5+ times per second.
 
 ### M1-TECH-03 Edge-cancel and ledge-cancel
-status: TODO
+status: ASSIGNED 589786d ([READY] in REVIEW.md Backlog, tests section 97)
 area: tech   deps: -   size: S
 why: Melee: an aerial landing on the stage edge where the character slides off cancels the landing lag (edge cancel). Some specials can slide off ledges and cancel too.
 spec: When a landing-lag state starts on a platform and the player's momentum carries them off the edge, the landing lag ends and the player is airborne (actionable).

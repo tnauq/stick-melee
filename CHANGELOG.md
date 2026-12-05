@@ -1,3 +1,11 @@
+## 2026-12-05T04:57-06:00 [MANUAL] Roadmap M1 batch 2: [READY] stale moves, ceiling bounce, IASA, edge cancel (owner session)
+- Reviewer-side only; index.html untouched. Four more [READY] items in the Backlog (14-17).
+- M1-ATK-11 stale moves (section 94): Melee 9-slot queue, 0.09..0.01 (SmashWiki / ssbm_utils); no freshness bonus, KB unstaled, shield hits not queued, KO resets. The ROADMAP item's 1.05 bonus and staled KB were Brawl rules: corrected in its status line.
+- M1-HIT-02 ceiling half (section 95): tumbling into the stage underside rebounds at WALL_BOUNCE.
+- M1-ATK-05 IASA (section 96): optional `iasa` per move; jump / attack / special / shield ends the move after it.
+- M1-TECH-03 edge cancel (section 97): sliding off during aerial landing lag ends it.
+- All four implemented together in one scratch copy: all checks pass, KO targets and frame-data golden unchanged. Tests: 444/444.
+
 ## 2026-12-05T04:55-06:00 [MANUAL] Roadmap M1 batch 1: [READY] event bus, meteor cancel, shield release lag, teeter (owner session)
 - Reviewer-side only; index.html untouched; the bdf951d review's 5 assigned items unchanged. Four [READY] items added to its Backlog (10-13).
 - M1-ENG-03 event bus (critical path; section 90): `simStep` + `update() { simStep(); presentEvents(); }`, `emit()` replaces 29 direct SFX / MUSIC / particle / blood calls in the sim; with `PRESENT.on = false` a 1,500-frame scripted fight gives identical state.
