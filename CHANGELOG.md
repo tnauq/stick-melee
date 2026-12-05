@@ -1074,3 +1074,10 @@ All improvements made by the overnight polish automation and manual updates.
 
 ---
 *New entries will be prepended below this line.*
+
+## 2026-12-05T09:45 [IMPLEMENT] SKIPPED M0-MOV-01 per-fighter jumpsquat
+- Added jumpsquat: 4/3/6 to stick/zip/brick, changed takeoff to p.jumpsquat >= p.s.jumpsquat + 2, remembered squatHeld, removed late hopT short-hop conversion.
+- All three M0-MOV-01 TODO lines PASS (takeoff timing, hop decided on last squat frame, field values).
+- Broke the M0-MOV-02b guard: Stick midair jumps used=2 instead of 1.
+- Reverted to keep all existing checks passing. Will retry next pass.
+- check.sh after revert: OK
