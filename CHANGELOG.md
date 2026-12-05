@@ -1,3 +1,9 @@
+## 2026-12-05T15:25:00-06:00 [IMPLEMENT] M0-INPUT-02b STICK only in the input functions
+- Restored literals outside sampleP1Input/pollPadButtons: spawnParticles >0.5, air dodge m>0.3 (3x), ledgeOptions >0.3 (2x), actionInput throw >0.5 (2x).
+- check.sh: OK (485 passed)
+- TODOs:
+  TODO-PASS  M0-INPUT-02b: STICK is read only by sampleP1Input / pollPadButtons (spawnParticles, controlPlayer, ledgeOptions, actionInput use their own literals), and with STICK.trigger = STICK.button = 0.95 a 0.71 stick air dodge still goes diagonally (mag 1)  (STICK outside the input functions: []; air dodge mag 1)
+
 ## 2026-12-05T15:20:00-06:00 [IMPLEMENT] M0-MOV-01b hop read on the last jumpsquat frame
 - squatHeld is stored only while jumpsquat <= s.jumpsquat (before increment), so the takeoff update does not overwrite it.
 - check.sh: OK (485 passed)

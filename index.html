@@ -286,7 +286,7 @@ function spawnParticles(x, y, n, dir = 0, palette = null) {
       vx: spread + dir * 4 + (Math.random() - 0.5) * 3,
       vy: (Math.random() - 0.5) * 8 - 3,
       life: 14 + Math.random() * 10,
-      color: palette ? palette[Math.floor(Math.random() * palette.length)] : (Math.random() > 0.6 ? '#fff' : (Math.random() > STICK.button ? '#ff0' : '#f80'))
+      color: palette ? palette[Math.floor(Math.random() * palette.length)] : (Math.random() > 0.6 ? '#fff' : (Math.random() > 0.5 ? '#ff0' : '#f80'))
     });
   }
 }
@@ -1159,8 +1159,8 @@ function controlPlayer(p, inp) {
   // Air dodge: shield in the air. Directional dodges keep momentum (wavedash into the ground).
   if (inp.shieldPressed && !p.onGround && !attacking && !p.pending) {
     const m = Math.hypot(inp.stickX, inp.stickY);
-    const ux = m > STICK.trigger ? inp.stickX / m : 0, uy = m > STICK.trigger ? inp.stickY / m : 0;
-    startAction(p, 'airdodge', { vx: ux * 9.5, vy: uy * 9.5, mag: m > STICK.trigger ? 1 : 0 });
+    const ux = m > 0.3 ? inp.stickX / m : 0, uy = m > 0.3 ? inp.stickY / m : 0;
+    startAction(p, 'airdodge', { vx: ux * 9.5, vy: uy * 9.5, mag: m > 0.3 ? 1 : 0 });
     p.fastFalling = false;
     return;
   }
@@ -1492,8 +1492,8 @@ function ledgeOptions(p) {
     if (inp.jumpPressed) opt = 'jump';
     else if (inp.attackPressed || inp.specialPressed) opt = 'attack';
     else if (inp.shieldPressed) opt = 'roll';
-    else if (inp.move * toward > STICK.trigger) opt = 'getup';
-    else if (inp.move * side > STICK.trigger || inp.down) opt = 'drop';
+    else if (inp.move * toward > 0.3) opt = 'getup';
+    else if (inp.move * side > 0.3 || inp.down) opt = 'drop';
   }
   if (!opt) return false;
   p.ledge = false; p.fastFalling = false;
@@ -1519,8 +1519,8 @@ function actionInput(p, inp) {
     else {
       let kind = null;
       if (inp.stickY < -0.5) kind = 'uthrow';
-      else if (inp.stickY > STICK.button) kind = 'dthrow';
-      else if (Math.abs(inp.stickX) > STICK.button) kind = Math.sign(inp.stickX) === p.facing ? 'fthrow' : 'bthrow';
+      else if (inp.stickY > 0.5) kind = 'dthrow';
+      else if (Math.abs(inp.stickX) > 0.5) kind = Math.sign(inp.stickX) === p.facing ? 'fthrow' : 'bthrow';
       if (kind) startAction(p, 'throw', { kind });
     }
   } else if (a.type === 'knockdown' && a.t >= 10) {
