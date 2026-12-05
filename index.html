@@ -1301,7 +1301,7 @@ function controlPlayer(p, inp) {
 // runs as a timed "action" with optional intangibility frames.
 const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28, SHIELD_REGEN = 0.07, SHIELD_DMG_MULT = 0.7;
 const LCANCEL_WINDOW = 7, TECH_WINDOW = 20;
-const CHARGE_MAX = 40, CHARGE_HOLD = 30, CHARGE_BONUS = 0.367; // Melee: full charge = 1.367x damage
+const CHARGE_MAX = 60, CHARGE_HOLD = 0, CHARGE_BONUS = 0.367; // Melee: full charge = 1.367x damage, up to 60 frames
 const AIR_LANDING_LAG = { nair: 14, fair: 22, bair: 20, dair: 26, uair: 18, nspecial: 12, sspecial: 12, dspecial: 16 };
 const THROWS = {
   fthrow: { dmg: 8,  bkb: 45, kbg: 65, angle: 40, release: 8 },

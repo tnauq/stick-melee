@@ -13,7 +13,7 @@ Low-TTK side-view platform fighter mashup:
 Or open `index.html` locally in any browser.
 
 ### Controls (Super Smash Bros. Melee layout)
-Tap a button for the **light** version. Hold it for the **heavy** version: on the ground, keep holding to **charge** (a white or pink orb grows in your hand, and a twinkle means full charge), then release to fire. In the air, the heavy fires as soon as the hold is long enough.
+Tap a button for the **light** version. Hold it for the **heavy** version: on the ground, keep holding to **charge** up to 60 frames (a white or pink orb grows in your hand, and a twinkle means full charge; it auto-fires at full), then release to fire. In the air, the heavy fires as soon as the hold is long enough.
 
 | | Keyboard | Phone |
 |---|---|---|

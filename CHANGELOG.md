@@ -1,3 +1,10 @@
+## 2026-12-05T16:20:00-06:00 [IMPLEMENT] M0-ATK-02 Smash charge up to 60 frames
+- CHARGE_MAX = 60, CHARGE_HOLD = 0 (CHARGE_BONUS stays 0.367)
+- README controls wording updated to "up to 60 frames ... auto-fires at full"
+- check.sh: OK (498 passed)
+- TODOs:
+  TODO-PASS  M0-ATK-02: holding a smash charges 60 frames then fires (fsmash starts on update 67-69) at x1.367; released after 30 updates the multiplier is 1.12-1.15  ({"full":{"start":68,"type":"fsmash","mult":1.367},"part":{"start":31,"type":"fsmash","mult":1.141}})
+
 ## 2026-12-05T16:18:00-06:00 [IMPLEMENT] M0-DEF-02b Shield pushback grows with damage, grounded attacker pushed
 - In applyHit shield branch: victim.vx += dir * Math.min(10.5, 0.284 * dmg + 1.26)
 - if (attacker.onGround) attacker.vx -= dir * (0.368 * dmg + 0.105)
