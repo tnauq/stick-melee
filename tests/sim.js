@@ -29,7 +29,8 @@ function tryVal(f) { try { return f(); } catch (e) { return undefined; } }
 // opts.navigator: fake navigator (e.g. { getGamepads: () => [pad] }); opts.touch: pretend to be a touch device.
 function boot(viewW = 1280, viewH = 720, opts = {}) {
   const noop = () => {};
-  const ctx = new Proxy({}, { get: (t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop: noop }) : (opts.rects && k === 'fillRect') ? (x, y, w, h) => opts.rects.push([x, y, w, h]) : (opts.texts && k === 'fillText') ? (t, x, y) => opts.texts.push([String(t), x, y]) : noop), set: () => true });   // opts.rects: record fillRect calls; opts.texts: record fillText calls
+  const ctxSet = {};
+  const ctx = new Proxy({}, { get: (t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop: noop }) : (opts.rects && k === 'fillRect') ? (x, y, w, h) => opts.rects.push([x, y, w, h]) : (opts.texts && k === 'fillText') ? (t, x, y) => opts.texts.push([String(t), x, y]) : (opts.strokes && k === 'stroke') ? () => opts.strokes.push(String(ctxSet.strokeStyle)) : noop), set: (t, k, v) => { ctxSet[k] = v; return true; } });   // opts.rects: record fillRect calls; opts.texts: fillText calls; opts.strokes: the strokeStyle of every stroke()
   const elems = {};
   const mkClassList = () => { const c = new Set(); return { add: x => c.add(x), remove: x => c.delete(x), contains: x => c.has(x), toggle: (x, on) => ((on === undefined ? !c.has(x) : on) ? c.add(x) : c.delete(x)) }; };
   const el = id => elems[id] || (elems[id] = { id, style: {}, _L: {}, addEventListener(type, fn) { (this._L[type] = this._L[type] || []).push(fn); }, textContent: '', classList: mkClassList() });
@@ -3976,6 +3977,25 @@ function poseOf(g, q) {
   const f1 = fall(0, 20), fHalf = fall(1, 40), fQuarter = fall(2, 80);
   todo('[READY] M1-HUD-04: in training the pause-menu percent setter steps the CPU to 50 / 100 / 150 %, and the speed setting x0.5 / x0.25 advances the sim 1 frame per 2 / 4 updates (same fall after 40 / 80 updates as after 20 at x1)',
     JSON.stringify(pcts) === '[50,100,150]' && f1 > 20 && Math.abs(fHalf - f1) <= 1 && Math.abs(fQuarter - f1) <= 1, JSON.stringify({ pcts, f1, fHalf, fQuarter }));
+}
+
+// ---------- 134. [READY] ROADMAP M1-ART-04: impact frame on strong hits, off with reduced flashing (TODO until assigned and verified) ----------
+{
+  const fulls = (kbBkb, reduce) => { const rects = []; const g = boot(1280, 720, { rects }); if (reduce) g.settings.reduceFlash = true; ground(g);
+    const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; g.opt('applyHit')(a, v, 10, kbBkb, 45, 0); rects.length = 0; g.render();
+    return rects.filter(r => r[2] >= 1280 && r[3] >= 720).length; };
+  const weak = fulls(60), strong = fulls(160), strongRF = fulls(160, true);
+  todo('[READY] M1-ART-04: a hit with KB > 120 draws an impact frame (one extra full-screen dark layer) right after it; KB 60 does not; settings.reduceFlash turns it off',
+    strong === weak + 1 && strongRF === weak, JSON.stringify({ weak, strong, strongRF }));
+}
+
+// ---------- 135. [READY] ROADMAP M1-ART-05: training DI indicator (TODO until assigned and verified) ----------
+{
+  const lines = (mode, frames) => { const strokes = []; const g = boot(1280, 720, { strokes }); if (mode === 'training') tryVal(() => g.opt('startMatch')({ mode: 'training', countdown: 0 })); g.setCpu(false); ground(g);
+    const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; v.input = Object.assign({}, v.input, { stickX: 0, stickY: -1 }); g.opt('applyHit')(a, v, 12, 60, 45, 100);
+    steps(g, frames); strokes.length = 0; g.render(); return strokes.filter(c => /^#9a9aa8$|^#ffd23f$/i.test(c)).length; };
+  const tr = lines('training', 10), vs = lines('versus', 10), late = lines('training', 80);
+  todo('[READY] M1-ART-05: in training, a hit draws two launch lines (grey dashed = no DI #9a9aa8, yellow = with DI #ffd23f) for 60 frames; none in versus or after 60 frames', tr === 2 && vs === 0 && late === 0, JSON.stringify({ tr, vs, late }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

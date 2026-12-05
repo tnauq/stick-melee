@@ -1,4 +1,8 @@
-## 2026-12-05T09:08 [MANUAL] Open M1 items, batch 5: [READY] training percent setter and speed (owner session)
+## 2026-12-05T09:09 [MANUAL] Open M1 items, batch 6: [READY] impact frame + reduced flashing, training DI indicator (owner session)
+- REVIEW.md Backlog items 63-64; tests sections 134-135. The harness records every `stroke()`'s strokeStyle (`boot(w, h, { strokes })`).
+- Scratch run with items 22-64: 470/470 checks, 55 new TODO lines pass.
+
+## 2026-12-05T09:07 [MANUAL] Open M1 items, batch 5: [READY] training percent setter and speed (owner session)
 - REVIEW.md Backlog item 62; tests section 133; MENU_IDS lists the two new pause buttons. Scratch run with items 22-62: 470/470 checks, 53 new TODO lines pass.
 
 ## 2026-12-05T09:05 [MANUAL] Open M1 items, batch 4: [READY] platform drop flick / double tap (owner session)

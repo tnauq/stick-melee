@@ -1208,13 +1208,13 @@ spec: The bubble moves with the tilt, is larger and more transparent for a light
 done when: render tests.
 
 ### M1-ART-04 Hitlag freeze and impact frames
-status: TODO
+status: ASSIGNED af56027 (impact frame + reduceFlash: [READY] item 63, tests section 134; the hitlag victim shake is M1-HIT-07)
 area: vfx   deps: M1-HIT-07   size: S
 spec: During hitlag both players hold their pose (already true?), the victim shakes (M1-HIT-07), and strong hits (kb > 120) get a 2-frame impact frame (a high-contrast flash of the two players only, respecting reduced-flashing settings).
 done when: render tests: impact frame appears only above the KB threshold and not in reduced-flashing mode.
 
 ### M1-ART-05 Directional influence indicator in training
-status: TODO
+status: ASSIGNED af56027 ([READY] item 64; tests section 135)
 area: hud   deps: M0-HIT-05   size: S
 spec: In training, show the launch line (where the victim would fly with no DI) and the actual DI'd line for 60 frames after a hit, for learning DI.
 done when: training render test shows two lines after a hit with DI.
