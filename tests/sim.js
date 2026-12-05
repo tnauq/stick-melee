@@ -3056,5 +3056,107 @@ function poseOf(g, q) {
   todo('[READY] M0-DEF-02b: a grounded attacker hitting a shield is pushed away from it (12%: 5+ units)', r.d12.att >= 5, JSON.stringify(r));
 }
 
+// ---------- 90. [READY] ROADMAP M1-ENG-03: event bus between sim and presentation (critical path) (TODO until assigned and verified) ----------
+// The sim step (simStep and its callees) must not call SFX, MUSIC, spawnParticles or spawnBlood directly: it calls
+// emit(type, ...args), and presentEvents() plays the frame's events after the step (`function update() { simStep(); presentEvents(); }`).
+// With presentation switched off (PRESENT.on = false) the sim must produce the same state, frame by frame.
+{
+  const fnBody = name => { const i = html.indexOf('\nfunction ' + name + '('); if (i < 0) return null; const j = html.indexOf('\nfunction ', i + 5); return html.slice(i, j).replace(/\/\/[^\n]*/g, ''); };
+  const SIM = ['simStep', 'controlPlayer', 'applyHit', 'stepAction', 'onLand', 'shieldBreak', 'koEffects', 'wallJump', 'ledgeOptions', 'actionInput', 'startAttack', 'startAction', 'releaseGrab'];
+  const direct = /SFX\.|MUSIC\.|spawnParticles\(|spawnBlood\(/g;
+  const hits = SIM.map(n => [n, fnBody(n)]).map(([n, b]) => [n, b === null ? (n === 'simStep' ? 'missing' : 0) : (b.match(direct) || []).length]).filter(([, c]) => c);
+  const upd = fnBody('update') || '';
+  todo('[READY] M1-ENG-03: simStep and its callees make no direct SFX / MUSIC / spawnParticles / spawnBlood call, and update() is simStep() + presentEvents()',
+    hits.length === 0 && /simStep\(\)[\s\S]{0,40}presentEvents\(\)/.test(upd), `direct calls: ${JSON.stringify(hits)}; today update() itself has ${(upd.match(direct) || []).length}`);
+  // identical state with presentation on and off: scripted inputs, CPU off (the CPU still shares Math.random with cosmetics, M4-DET-01)
+  const trace = presentOn => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'brick', level: 1, blood: true, stage: 'battlefield' } }); g.setCpu(false);
+    const P = tryVal(() => g.opt('PRESENT')); if (!P && !presentOn) return null; if (P) P.on = presentOn;
+    const keys = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ']; let r = 4242; const rnd = () => ((r = (r * 1103515245 + 12345) >>> 0) / 4294967296);
+    const out = [];
+    for (let f = 0; f < 1500; f++) {
+      if (f % 5 === 0) for (const k of keys) g.keys[k] = rnd() < 0.3;
+      if (f % 300 === 150) { const b = p(g, 1); b.x = p(g, 0).x + 30; }   // bring the opponent in so hits, grabs and KOs happen
+      g.update();
+      out.push(g.players.map(q => [q.x, q.y, q.vx, q.vy, q.hp, q.stocks, q.hitstun, q.action && q.action.type, q.attackType].join(',')).join('|'));
+    }
+    keys.forEach(k => { g.keys[k] = false; });
+    return { out, dmg: g.players.map(q => q.hp + (3 - q.stocks) * 1000) };
+  };
+  const on = trace(true), off = trace(false);
+  const firstDiff = off ? on.out.findIndex((x, i) => x !== off.out[i]) : -2;
+  todo('[READY] M1-ENG-03: with PRESENT.on = false the sim state is identical on all 1,500 frames of a scripted fight (hits, blood, KOs happen)',
+    off !== null && firstDiff === -1 && on.dmg.some(d => d > 0), off === null ? 'PRESENT missing' : `first differing frame ${firstDiff}, damage/stocks ${JSON.stringify(on.dmg)}`);
+}
+
+// ---------- 91. [READY] ROADMAP M1-HIT-03: meteor cancel (TODO until assigned and verified) ----------
+// Melee: a hit whose angle is in the meteor band (260-280) can be cancelled with a jump or up-B from 8 frames after hitlag ends
+// (SmashWiki Spike / SSBM game mechanics). Other downward angles are spikes and can't be cancelled. Ours: no meteor cancel.
+{
+  const meteor = (angle, pressAt, upB) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+    Object.assign(v, { x: pl.x + pl.w / 2, y: pl.y - 420, onGround: false, vx: 0, vy: 0, jumps: 1 });
+    Object.assign(a, { x: v.x + 10, y: v.y - 60, onGround: false, facing: -1 });
+    g.opt('applyHit')(a, v, 12, 40, angle, 100);
+    let hl = 0; while (v.hitstop > 0 && hl < 30) { g.update(); hl++; }
+    let cancelled = false, stunAt = null;
+    for (let t = 1; t <= 30; t++) {
+      g.keys.KeyW = t === pressAt || (upB && t > pressAt && t <= pressAt + 2);   // up-B: up held while B resolves
+      g.keys.KeyK = upB && t === pressAt;
+      g.update(); g.keys.KeyW = false; g.keys.KeyK = false;
+      if (t === pressAt + 1) stunAt = v.hitstun;
+      if (t > pressAt && t <= pressAt + 4 && v.hitstun === 0 && (v.vy < -5 || v.attackType === 'uspecial') && Math.abs(v.kbVy) < 0.01 && stunAt === 0) cancelled = true;
+    }
+    return { hitlag: hl, cancelled, stunAt };
+  };
+  const jump8 = meteor(270, 8), jump3 = meteor(270, 3), upB8 = meteor(270, 8, true), spike = meteor(290, 8);
+  todo('[READY] M1-HIT-03: a 270-degree hit can be cancelled by a jump 8 frames after hitlag ends (and by up-B), not 3 frames after',
+    jump8.cancelled && upB8.cancelled && !jump3.cancelled, JSON.stringify({ jump8, upB8, jump3 }));
+  check('M1-HIT-03 (guard): a 290-degree hit (spike) is never cancelled by a jump 8 frames after hitlag', !spike.cancelled, JSON.stringify(spike));
+}
+
+// ---------- 92. [READY] ROADMAP M1-DEF-05: shield release lag (TODO until assigned and verified) ----------
+// Melee: letting go of the shield (without shielding a hit) costs 15 frames of shield drop lag, which can be jump-cancelled
+// (SmashWiki "Shield drop lag", "Out of shield"). Ours: releasing the shield is instant.
+// Measured: the earliest update after the release (release update = 1) on which a fresh A press starts an attack / Z starts a grab /
+// up starts a jump.
+{
+  const firstAfter = (key, done, k0 = 1) => {
+    for (let k = k0; k <= 30; k++) {
+      const g = boot(); ground(g); const a = p(g, 0);
+      g.keys.KeyL = true; steps(g, 10); g.keys.KeyL = false;
+      for (let t = 1; t <= k; t++) { g.keys[key] = t === k; g.update(); }
+      g.keys[key] = false; steps(g, 3);
+      if (done(a)) return k;
+    }
+    return null;
+  };
+  const atk = firstAfter('KeyJ', a => a.attackFrame > 0 || (a.attackType && a.attackType !== null)), grab = firstAfter('KeyZ', a => !!(a.action && /grab|hold/.test(a.action.type)), 2), jump = firstAfter('KeyW', a => a.jumpsquat > 0 || !a.onGround);
+  todo('[READY] M1-DEF-05: after letting go of the shield an A press first works on update 16 (15 frames of shield drop lag), a Z grab too (Z on the release update itself is a shield grab and stays allowed)', atk === 16 && grab === 16, `A ${atk}, Z ${grab}, jump ${jump}`);
+  check('M1-DEF-05 (guard): jumping right after letting go of the shield works on the first frames (shield drop lag is jump-cancellable)', jump !== null && jump <= 2, `jump ${jump}`);
+}
+
+// ---------- 93. [READY] ROADMAP M1-MOV-06: teeter at platform edges (TODO until assigned and verified) ----------
+// Melee: walking slowly into an edge stops you there (teeter); a fast walk, dash or run goes off. Until the walk-speed bands of
+// M1-MOV-03 exist, "slow" = an analog stick held below 0.8 (touch / pad) without dashing; the keyboard walk (full tilt) goes off.
+{
+  const edgeRun = (mode, plat = 0) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'battlefield' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), b = p(g, 1), pl = g.platforms()[plat]; b.x = pl.x + 10; a.x = pl.x + pl.w - 60; a.y = pl.y - 40; a.onGround = true; a.vx = 0; a.facing = 1; g.update();
+    if (mode === 'touch') g.setJoy(0.4, 0); else if (mode === 'key') g.keys.KeyD = true; else { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; }
+    let fell = -1; for (let i = 0; i < 120; i++) { g.update(); if (fell < 0 && !a.onGround) fell = i; }
+    const pose = typeof poseOf === 'function' && a.onGround ? poseOf(g, a) : null;
+    g.setJoy(0, 0); g.keys.KeyD = false;
+    const gi = boot(); ground(gi); steps(gi, 10); const idle = poseOf(gi, p(gi, 0));
+    const moved = pose ? pose.filter((pt, k) => Math.hypot(pt[0] - idle[k][0], pt[1] - idle[k][1]) > 3).length : 0;
+    return { fell, edgeGap: Math.round((pl.x + pl.w) - a.x), jointsOffIdle: moved };
+  };
+  const t = edgeRun('touch'), tSoft = edgeRun('touch', 2), k = edgeRun('key'), d = edgeRun('dash');
+  todo('[READY] M1-MOV-06: a slow analog walk (stick 0.4) into the main stage edge and a soft platform edge stays on for 120 frames, in a teeter pose (2+ joints 3+ units off idle)',
+    t.fell < 0 && tSoft.fell < 0 && t.jointsOffIdle >= 2, JSON.stringify({ main: t, soft: tSoft }));
+  check('M1-MOV-06 (guard): a keyboard (full) walk and a dash still go off the edge', k.fell >= 0 && d.fell >= 0, JSON.stringify({ key: k, dash: d }));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

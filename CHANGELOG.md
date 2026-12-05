@@ -1,3 +1,11 @@
+## 2026-12-05T04:55-06:00 [MANUAL] Roadmap M1 batch 1: [READY] event bus, meteor cancel, shield release lag, teeter (owner session)
+- Reviewer-side only; index.html untouched; the bdf951d review's 5 assigned items unchanged. Four [READY] items added to its Backlog (10-13).
+- M1-ENG-03 event bus (critical path; section 90): `simStep` + `update() { simStep(); presentEvents(); }`, `emit()` replaces 29 direct SFX / MUSIC / particle / blood calls in the sim; with `PRESENT.on = false` a 1,500-frame scripted fight gives identical state.
+- M1-HIT-03 meteor cancel (section 91): 260-280 degree hits cancellable by jump / up-B from post-hitlag frame 8 (srk SSBM mechanics); spikes never.
+- M1-DEF-05 shield release lag (section 92): 15 frames, jump-cancellable (SmashWiki "Shield drop lag"); today A works on update 2.
+- M1-MOV-06 teeter (section 93): a slow analog walk (< 0.8) stops at main and soft platform edges; keyboard walk and dash still go off.
+- All four specs implemented together in one scratch copy: all checks pass, frame-data golden and pose tests unchanged. Tests: 442/442.
+
 ## 2026-12-05T04:46-06:00 [REVIEW] reviewed 7394cf4
 - Health: OK (`REVIEWER=1 bash tools/check.sh`, index.html 2392 lines, all fuzzes clean, KO table unchanged).
 - Tests: 439/439 (M0-ART-01 promoted to check()); TODO 0/31.

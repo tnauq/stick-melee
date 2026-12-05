@@ -401,7 +401,7 @@ spec: States `squat` (entry, 3 frames [verify]), `crouch`, `standup`. Per-fighte
 done when: tests for the entry length, crouch-cancel active on the first entry frame, and the crawl speed for crawl fighters.
 
 ### M1-MOV-06 Teeter on the ledge
-status: TODO
+status: ASSIGNED bdf951d ([READY] in REVIEW.md Backlog, tests section 93)
 area: move   deps: -   size: S
 why: Melee: walking slowly to the edge stops you there in a teeter animation. Walking off requires a stronger tilt or a dash. That is how players "stand at the edge" safely.
 spec: If grounded, near the main or soft platform edge (within 4 units), and the walk speed band is slow or mid, stop at the edge in a `teeter` pose. Fast walk, dash and run go off the edge.
@@ -580,7 +580,7 @@ spec: Write a table of shield exits and frame costs (shield release 15 frames [v
 done when: tests per option: frames from the end of shieldstun to the first active frame of each OoS option match the table.
 
 ### M1-DEF-05 Shield release lag
-status: TODO
+status: ASSIGNED bdf951d ([READY] in REVIEW.md Backlog, tests section 92)
 area: def   deps: -   size: S
 why: Melee: letting go of the shield has 15 frames of release lag [verify]. Ours probably releases immediately.
 spec: `shieldrelease` action, 15 frames, actionable only by jump? [verify: jump out of shield release]. Grab, roll and spot dodge are not possible from release.
@@ -617,7 +617,7 @@ spec: Wall contact in tumble with no tech: kbVx = −kbVx × 0.5, vx = −vx × 
 done when: tests on both walls of both stages: a 120-KB horizontal launch bounces back with |vx| between 40% and 60% of the incoming speed.
 
 ### M1-HIT-03 Meteor cancel
-status: TODO
+status: ASSIGNED bdf951d ([READY] in REVIEW.md Backlog, tests section 91)
 area: hit   deps: M0-HIT-08   size: S
 why: Melee: after a meteor smash (angle in the meteor band), the victim can cancel the downward momentum with a jump or up-B after an 8-frame lockout from the end of hitlag [verify]. Pressing too early locks out for another 40 frames [verify].
 spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B input cancels kbVy and kbVx and performs the action. An early press (during the lockout) = 40 frames of no cancel.
@@ -973,7 +973,7 @@ spec: A single `p.state` (exact) string from a documented list, with entry/exit 
 done when: a test asserts every frame that `p.state` is in the list, and a "no impossible flag combinations" invariant check (e.g. not `ledge && onGround`, not `shielding && attackType`) runs in the fuzz.
 
 ### M1-ENG-03 Event bus for presentation
-status: TODO
+status: ASSIGNED bdf951d ([READY] in REVIEW.md Backlog, tests section 90)
 area: eng   deps: M0-SIM-01   size: M
 why: The sim calls SFX, particles and shake directly. Determinism and replays need the sim to emit events and presentation to consume them.
 spec: `emit(type, data)` from the sim into a per-frame event list. Presentation (`SFX`, particles, blood, shake, flash, rumble, haptics) subscribes and runs after `update()`. The sim never reads presentation state.
