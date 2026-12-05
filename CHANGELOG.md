@@ -1,3 +1,9 @@
+## 2026-12-05T23:17:50-06:00 [IMPLEMENT] M0-HIT-07b angle 361 for jab/ftilt/nair
+- Changed angle to 361 on attacks.jab, attacks.ftilt, attacks.nair
+- check.sh: OK (508 passed)
+- TODOs:
+  TODO-PASS  M0-HIT-07b: attacks.jab / ftilt / nair have angle 361, and a jab on a grounded opponent at 0% launches along the floor (0 deg)  (angles 361/361/361, jab launch 0 deg)
+
 ## 2026-12-05T16:47:00-06:00 [REVIEW] reviewed 51fb0a2
 - Health: OK (check.sh OK, index.html 2447 lines, parses, all fuzzes clean; browser-check OK).
 - Tests: 508/508 checks (10 TODO lines promoted: sections 88, 89, 98, 140); TODO 0/73.
