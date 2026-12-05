@@ -3862,5 +3862,17 @@ function poseOf(g, q) {
     JSON.stringify(kb) === '["fsmash","usmash","dsmash"]' && flickF === 'fsmash' && flickU === 'usmash' && flickD === 'dsmash' && slowF === 'ftilt', JSON.stringify({ kb, flickF, flickU, flickD, slowF }));
 }
 
+// ---------- 126. ROADMAP M1-MOV-10: ledge-dash keeps ledge intangibility (owner session; passes today, regression guard) ----------
+{
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+  const a = p(g, 0), m = g.platforms()[0]; Object.assign(a, { x: m.x - 20, y: m.y + 10, vx: 0, vy: 2, onGround: false, ledge: false, action: null, helpless: false, noLedgeT: 0, ledgeInvUsed: false });
+  for (let i = 0; i < 20 && !a.ledge; i++) g.update(); const grabbed = a.ledge; steps(g, 6);
+  g.keys.KeyS = true; g.update(); g.keys.KeyS = false; g.keys.KeyW = true; g.update(); g.keys.KeyW = false; g.update();
+  g.keys.KeyD = true; g.keys.KeyS = true; g.keys.KeyL = true; g.update(); g.keys.KeyL = false;
+  let landed = null; for (let i = 0; i < 30 && !landed; i++) { g.update(); if (a.onGround) landed = { onStage: a.x >= m.x, left: a.intangible, intangible: g.isIntangible(a) }; }
+  g.keys.KeyD = false; g.keys.KeyS = false;
+  check('M1-MOV-10: ledge-dash (grab, drop, jump, air dodge toward the stage) lands on the stage with >= 5 frames of ledge intangibility left', grabbed && landed && landed.onStage && landed.left >= 5 && landed.intangible, JSON.stringify(landed));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

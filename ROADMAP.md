@@ -501,7 +501,7 @@ done when: a scripted stick-rotation test moves the player ≥ 20 units backward
 phone: a curved swipe on the stick through the bottom.
 
 ### M1-MOV-10 Ledge drop, ledge hop, ledge-dash
-status: TODO
+status: DONE 2026-12-05 (owner session: section 126 ledge-dash lands with ledge intangibility left; passes today)
 area: ledge   deps: M0-LEDGE-01, M1-MOV-08   size: M
 why: Melee ledge options include dropping (down or away), dropping and double-jumping back (ledge hop, for an aerial onto the stage), and ledge-dashing (drop, jump, air dodge onto the stage with invincibility still active from the ledge grab).
 spec: Ledge drop keeps ledge invincibility frames if any remain. The jump can be input from frame 1 after the drop. An air dodge onto the stage wavelands. The invincibility carried over is visible in the debug overlay (blue capsule).
@@ -673,7 +673,7 @@ done when: a grounded player meteored at 80% (13% dmg) rises ≥ 30 units; a wea
 ## M1 hit mechanics
 
 ### M1-HIT-01 Crouch cancel complete
-status: TODO
+status: TODO (the CC "stays grounded under kb 80 while down is held" part is [READY] M0-HIT-06 ASDI down (section 54 TODO lines); squat / crouch states wait for M1-MOV-05, blocked on Melee data)
 area: hit   deps: M0-HIT-04   size: S
 why: Crouch cancel exists (2/3 KB). Melee crouch cancel requires the victim to be in `squat` or `crouch`, and the hit still applies hitlag. The "weak hits can't lift you" part is covered by M0-HIT-04.
 spec: Tie CC to the squat/crouch states from M1-MOV-05. A crouch-cancelled hit with resulting kb < 80 keeps the victim grounded (no tumble, no lift).
@@ -1029,7 +1029,7 @@ spec: Cap decals at 400. Bake old ones into the stage cache canvas (M1-PERF-03) 
 done when: a 36,000-frame fuzz run keeps decals ≤ 400 with no visible loss.
 
 ### M1-ENG-01 Constants table and units doc
-status: TODO
+status: TODO (units section written in GDD.md 2026-12-05 by the owner session; the CONST grouping / no-inline-literal part is open)
 area: eng   deps: M0-HIT-03   size: S
 why: Physics constants are spread out (top-level constants, `FIGHTERS`, `ACTIONS`, inline literals).
 spec: Group the global constants in one `CONST` object. Each fighter's stats in `FIGHTERS` reference documented fields. Write a units section in the GDD (world units, frames, degrees).

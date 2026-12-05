@@ -214,6 +214,19 @@ Baseline for M1-PERF-01. Harness: 2 players (Stick vs Hard CPU Brick, Battlefiel
 - The draw cost is dominated by blood: `drawBlood()` does `beginPath` + `ellipse`/`arc` + `fill` per decal and per drop. With blood off the same run averages **129** calls per frame (worst 284), so blood is ~740 of the ~870, and it grows as decals pile up toward the cap of 700 (~2,100 calls). Batching decals into one path per colour, or drawing them once into an offscreen canvas, is the first M1-PERF-01 win.
 - `update()` allocates little; per-hit bursts come from `spawnParticles` / `spawnBlood` objects and the per-frame CPU `p2.input = {...}` object (a pool would remove both).
 
+## Units (ROADMAP M1-ENG-01, units part)
+
+| Quantity | Unit | Notes |
+|---|---|---|
+| Time | frames at 60 Hz | the sim runs a fixed step (`step = 1000 / 60`); every timer, window and frame-data number is in frames. Frame 1 of a move is the first update after it starts. |
+| Distance | world units | the arena is `WORLD_W` x `WORLD_H`; a standing fighter is ~110 units tall (hip `p.y`, feet at `p.y + 40`). After [READY] M0-HIT-09, 1 Melee unit = `MELEE_SCALE` = 5.26 world units (the blast zones use it; stage sizes are our own, not Melee's). |
+| Speed | world units per frame | `vx`, `vy` (own movement) and `kbVx`, `kbVy` (knockback, decays by `KB_DECAY` per frame). |
+| Knockback | Melee knockback units | `meleeKB` / `setKB` give Melee's numbers; launch speed = KB x `KB_SPEED` (Melee: 0.03 Melee units per frame per KB unit, x `MELEE_SCALE`). |
+| Damage | percent | capped at 999 ([READY] M1-EDGE-14). |
+| Angles | degrees | 0 = horizontal away from the attacker, 90 = straight up, 270 = straight down; 361 = Sakurai angle. Screen y grows downward, so launch `kbVy = -sin(angle) x speed`. |
+| Weight | Melee weight | 100 = Mario (Stick), 125 (Brick), 80 (Zip); knockback x 200 / (weight + 100). |
+| Stick | -1..1 per axis | screen convention (stickY > 0 = down); thresholds 0.12 move, 0.35 tilt, 0.6 smash / dash ([READY] M0-INPUT-02 puts them in `STICK`). |
+
 ## Process rules (both agents)
 **The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**
 

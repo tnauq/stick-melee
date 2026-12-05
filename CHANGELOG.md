@@ -1,3 +1,8 @@
+## 2026-12-05T08:46 [MANUAL] M1-MOV-10 ledge-dash guard; GDD units; M1-HIT-01 status (owner session)
+- Section 126 check (passes today): a ledge-dash lands on the stage with ledge intangibility left (M1-MOV-10 DONE).
+- GDD.md: new Units section (frames, world units, Melee scale, knockback units, angles, weight, stick) for M1-ENG-01.
+- ROADMAP M1-HIT-01: the CC-stays-grounded part is covered by [READY] M0-HIT-06 ASDI down; the rest waits for M1-MOV-05.
+
 ## 2026-12-05T08:47-06:00 [REVIEW] reviewed 590135f
 - Health OK: `REVIEWER=1 bash tools/check.sh` passes, index.html 2392 lines, all fuzzes and the 36,000-frame soak clean, KO table on target.
 - Tests 467/467 (section 81 M0-ATK-01 promoted to check()); TODO 0/86.
