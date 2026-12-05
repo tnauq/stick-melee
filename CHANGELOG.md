@@ -1,3 +1,10 @@
+## 2026-12-05T02:18:30-06:00 [IMPLEMENT] KO slowmo is sim freeze on alternate frames
+
+- loop() always uses fixed step. In update(), slowmo decrements and returns early on odd frames so the sim freezes every other frame.
+- tools/check.sh: OK (2365 lines, 397 passed, todo 15/15).
+- TODO-PASS  [READY] M0-SIM-02: during KO slow motion loop() runs one update() per 16.7 ms (28-31 updates in 30 steps of 16.7 ms)  (slowmo 40, updates 30)
+- TODO-PASS  [READY] M0-SIM-02: while slowmo > 0 the sim advances on every other update (a falling survivor moves on 14-16 of 30 updates)  (moved on 15/30)
+
 ## 2026-12-05T01:10-06:00 [MANUAL] Roadmap M0 round 4: audio and render baselines, [READY] step cap + Melee fast fall (owner session)
 - Reviewer-side only; index.html untouched; e2483c7's assigned items unchanged. Two [READY] items added at the top of the e2483c7 review's Backlog (the reviewer already promoted round 3's SAVE-01 and SIM-02 to assigned items 2-3).
 - ROADMAP DONE: M0-AUDIO-01 (check section 72: 36,000 frames, 9,533 sources, all stopped, playing at once 5.6 in both halves), M0-RENDER-01 (GDD baseline: 871 canvas calls/frame, 129 with blood off, so blood decals are the first perf target; render ~2 KB/frame).
@@ -10,7 +17,6 @@
 - ROADMAP: DONE M0-HIT-02, M0-HIT-04, M0-DEF-01a, M0-GRAB-01 (M0 13/40). ASSIGNED e2483c7: M0-SAVE-01, M0-SIM-02, M0-HIT-05, M0-HIT-07. M0-HIT-07 values corrected and verified (SmashWiki: grounded kb <= 32 -> 0, >= 32.1 -> 44, air 45). M0-DEF-01b stays TODO: there is no Melee shield-break mash value yet.
 - GDD: deviation rows for hitlag, shield regen/damage, grab escape and crouch cancel are now fixed/DONE. New rows for DI and Sakurai angle. Wall-jump note updated.
 - Assigned: 1) remove the CPU wall-jump velocity override, 2) M0-SAVE-01 (section 69), 3) M0-SIM-02 (section 68), 4) M0-HIT-05 DI on the last hitlag frame + no grounded DI (section 70), 5) M0-HIT-07 angle 361 (section 71).## 2026-12-05T02:17:51-06:00 [IMPLEMENT] Sanitise saved settings on load
-
 - SETTINGS_DEFAULTS with settingsVersion 1; settings starts from a copy. sanitizeSettings drops invalid/unknown keys, rejects non-objects, always sets version 1. Load happens after PAD_LAYOUTS is defined.
 - tools/check.sh: OK (2365 lines, 397 passed, todo 13/15).
 - TODO-PASS  [READY] M0-SAVE-01: a corrupted save (wrong types, out-of-range values, unknown fighter/stage/layout, extra keys) loads as defaults key by key, drops unknown keys, sets settingsVersion 1, and 300 frames run  ({"s":{"p1":"stick","p2":"stick","level":1,"blood":true,"sound":true,"players":1,"stage":"battlefield","padLayout":"gc","music":1,"settingsVersion":1},"ran":true})

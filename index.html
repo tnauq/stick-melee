@@ -1689,7 +1689,7 @@ function update() {
   if (matchState !== "playing") return;
   MUSIC.tick();
   if (countdown > 0) { countdown--; if (countdown % 60 === 0) SFX.count(countdown === 0); return; }
-  if (slowmo > 0) slowmo--;
+  if (slowmo > 0) { slowmo--; if (slowmo % 2 === 1) return; }
   if (screenFlash > 0) screenFlash--;
   updateBlood();
   players.forEach(q => { if (q.hudShake > 0) q.hudShake--; });
@@ -2172,8 +2172,8 @@ function loop(now) {
   lastTime = now;
   if (delta > 100) delta = 100;
   accumulator += delta;
-  // Slow motion after a KO: the sim runs at half speed.
-  const stepLen = slowmo > 0 ? step * 2 : step;
+  // Slow motion after a KO is a sim freeze on alternate frames (counted in sim frames).
+  const stepLen = step;
   while (accumulator >= stepLen) {
     update();
     accumulator -= stepLen;
