@@ -867,6 +867,14 @@ function applyDI(victim) {
   victim.kbVy = -Math.sin(a) * sp;
   victim.launch = a;
 }
+function hitlagNudge(p, dx, dy) {   // SDI / ASDI: move in <= 4-unit steps, stop before entering the main stage body
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
+  for (let i = 0; i < n; i++) {
+    const nx = p.x + dx / n, ny = p.y + dy / n;
+    if (platforms.some(q => q.main && nx > q.x - BODY_HALF_W && nx < q.x + q.w + BODY_HALF_W && ny + 40 > q.y && ny - 30 < q.y + (q.depth || q.h))) break;
+    p.x = nx; p.y = ny;
+  }
+}
 function applyASDI(p) {
   const inp = p.input || {};
   let sx = 0, sy = 0;
@@ -879,14 +887,7 @@ function applyASDI(p) {
   const mag = Math.hypot(sx, sy);
   if (mag === 0) return;
   const ux = sx / mag, uy = sy / mag;
-  p.x += ux * ASDI_DIST;
-  if (!p.onGround) {
-    const dy = uy * ASDI_DIST;
-    let skipY = false;
-    const main = platforms[0];
-    if (main && p.y < main.y && p.y + dy >= main.y) skipY = true;
-    if (!skipY) p.y += dy;
-  }
+  hitlagNudge(p, ux * ASDI_DIST, p.onGround ? 0 : uy * ASDI_DIST);
   if (p.onGround && uy >= 0.6 && p.lastKB < 80 && p.kbVy < 0) p.kbVy = 0;
 }
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
@@ -1149,8 +1150,7 @@ function controlPlayer(p, inp) {
   if (p.djCancel) { p.djCancel.t--; if (p.djCancel.t <= 0) p.djCancel = null; }
   // SDI: while frozen in hitstop after being hit, each stick flick nudges you 6 Melee units.
   if (p.hitstop > 0 && p.hitstun > 0 && inp.sdi && !p.action) {
-    p.x += inp.sdi.x * SDI_DIST;
-    if (!(p.onGround && inp.sdi.y > 0)) p.y += inp.sdi.y * SDI_DIST;
+    hitlagNudge(p, inp.sdi.x * SDI_DIST, (p.onGround && inp.sdi.y > 0) ? 0 : inp.sdi.y * SDI_DIST);
     p.sdiCount = (p.sdiCount || 0) + 1;
   }
   p.crouching = false;

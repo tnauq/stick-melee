@@ -1,3 +1,14 @@
+## 2026-12-05T16:16:00-06:00 [IMPLEMENT] M0-HIT-06b SDI and ASDI can't push through the stage
+- Added hitlagNudge(p, dx, dy) that steps in <=4-unit increments and stops before entering the main stage body
+- SDI in controlPlayer and ASDI in applyASDI now use hitlagNudge (grounded down Y forced to 0)
+- Floorhug line kept as-is
+- check.sh: OK (498 passed)
+- TODOs:
+  TODO-PASS  M0-HIT-06b: SDI down from 8 above the stage top stops at the top (feet never more than 0.5 below it during hitlag)  ({"sdiDownFeetBelowTop":-0.1,"sdiSideIntoBody":-1,"sdiUpHeadAboveBottom":-2,"asdiDownFeetBelowTop":-0.1})
+  TODO-PASS  M0-HIT-06b: SDI toward the side of the stage body never puts the victim inside it (x stays <= the wall line while below the landing band)  ({"sdiDownFeetBelowTop":-0.1,"sdiSideIntoBody":-1,"sdiUpHeadAboveBottom":-2,"asdiDownFeetBelowTop":-0.1})
+  TODO-PASS  M0-HIT-06b: SDI up from under the stage body never pushes the head into it (head stays >= the body bottom - 0.5)  ({"sdiDownFeetBelowTop":-0.1,"sdiSideIntoBody":-1,"sdiUpHeadAboveBottom":-2,"asdiDownFeetBelowTop":-0.1})
+  TODO-PASS  M0-HIT-06b: ASDI down (held from before the hit) from 8 above the top ends hitlag with the feet at most 0.5 below the top  ({"sdiDownFeetBelowTop":-0.1,"sdiSideIntoBody":-1,"sdiUpHeadAboveBottom":-2,"asdiDownFeetBelowTop":-0.1})
+
 ## 2026-12-05T16:15:00-06:00 [IMPLEMENT] M0-DEF-04b Slide attack stops on contact again
 - Replaced the stray friction line right after a.hit = true; in stepAction case 'slide' with the original p.vx *= 0.4; // the slide stops short on contact
 - The friction line in update() left untouched
