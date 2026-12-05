@@ -3835,5 +3835,18 @@ function poseOf(g, q) {
     slotOK && attacks >= 10 && moved < -20 && src.length > 100 && !/\bp2\b|players\[1\]/.test(src), `cpuSlot settable ${slotOK}, CPU attacks ${attacks}, keyboard moved P2 ${moved} (left, the way it faces), cpuThink ${src.length > 100 ? 'found' : 'missing'}`);
 }
 
+// ---------- 124. [READY] ROADMAP M1-CPU-03: CPU levels 1-10 (TODO until assigned and verified) ----------
+{
+  const g = boot(); const rows = tryVal(() => g.opt('CPU_LEVELS10'));
+  const fields = ['aggro', 'tech', 'grab', 'shield'];
+  const mono = Array.isArray(rows) && rows.length === 10 && rows.every((r, i) => i === 0 || (fields.every(k => r[k] >= rows[i - 1][k]) && r.recoverFail <= rows[i - 1].recoverFail && (r.di || !rows[i - 1].di)));
+  const old = Array.isArray(rows) && [[2, 0], [5, 1], [8, 2]].every(([L, o]) => { const a = rows[L - 1], b = g.opt('CPU_LEVELS')[o]; return ['aggro', 'tech', 'grab', 'shield', 'recoverFail', 'di'].every(k => a[k] === b[k]); });
+  const mapped = [0, 1, 2].map(l => { const h = boot(); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: l } }); return tryVal(() => h.opt('cpuLevelNum()')); });
+  const t = boot(1280, 720, { noStart: true }); const lv0 = tryVal(() => t.opt('cpuLevelNum()')); for (let i = 0; i < 3; i++) t.tapBtn('m-lvl'); const lv3 = tryVal(() => t.opt('cpuLevelNum()'));
+  const san = tryVal(() => [t.opt('sanitizeSettings')({ cpuLevel: 7 }).cpuLevel, t.opt('sanitizeSettings')({ cpuLevel: 11 }).cpuLevel]);
+  todo('[READY] M1-CPU-03: 10 CPU levels: every skill field rises with the level (recovery failures fall), levels 2 / 5 / 8 equal the old Easy / Normal / Hard, the old setting 0 / 1 / 2 maps to 2 / 5 / 8, the menu button steps the level, a saved cpuLevel 1-10 survives sanitizing',
+    mono && old && JSON.stringify(mapped) === '[2,5,8]' && lv0 === 5 && lv3 === 8 && JSON.stringify(san) === '[7,null]', `monotonic ${mono}, old rows kept ${old}, mapping ${JSON.stringify(mapped)}, menu ${lv0} -> ${lv3}, sanitize ${JSON.stringify(san)}`);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

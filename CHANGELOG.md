@@ -1,3 +1,6 @@
+## 2026-12-05T08:41 [MANUAL] [READY] M1-CPU-03 CPU levels 1-10 (owner session)
+- REVIEW.md Backlog item 51: 10 levels interpolated from anchors, 2 / 5 / 8 = old Easy / Normal / Hard, old setting mapped, menu and saved settings; tests section 124. Scratch run with items 22-51: 466/466 checks, 41 new TODO lines pass.
+
 ## 2026-12-05T08:37 [MANUAL] [READY] M1-CPU-01 part 1: CPU brain for any slot (owner session)
 - REVIEW.md Backlog item 50: `cpuThink(c, t)`, `cpuSlot`, `isCpu(p)`; unblocks the M1-CPU items. Tests section 123; section 26's wallJump source check also accepts `wallJump(c)`.
 - Scratch run with items 22-50: 466/466 checks, 40 new TODO lines pass.

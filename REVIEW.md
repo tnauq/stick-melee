@@ -288,7 +288,11 @@ ROADMAP "Owner decisions (2026-12-05)" 16-23: Melee-accurate by default (the low
      - In `update()`: `const p0 = isTwoP() ? players[0] : players[1 - cpuSlot];` (the keyboard / touch player) and, in the CPU section, `const p2 = players[cpuSlot]; const p1 = players[1 - cpuSlot];`.
    - Out of scope (part 2, later): input-only CPU (no direct velocity / timer writes), per-slot `p.cpu` settings, target choice with 3+ players, a menu option for the CPU slot, and `showOver`'s winner text for `cpuSlot = 0`.
    - Done when: section 123's TODO line passes (with `cpuSlot = 0` the CPU plays P1: 10+ attacks in 1800 frames, the keyboard drives P2; `cpuThink` has no `p2` / `players[1]`) and every existing CPU check still passes.
-51. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+51. [READY] CPU levels 1-10 (ROADMAP M1-CPU-03). Added by the owner session 2026-12-05.
+   - Change: keep `CPU_LEVELS` (3 rows) as anchors and add `CPU_ANCHORS` (1: aggro 0.3, tech 0.05, grab 0.02, shield 0.3, recoverFail 0.5; 2 / 5 / 8: the old Easy / Normal / Hard rows; 10: aggro 2.2, tech 1.0, grab 0.4, shield 1.6, recoverFail 0) and `CPU_LEVELS10`: 10 rows interpolated linearly between anchors (fields aggro, tech, grab, shield, recoverFail rounded to 3 decimals; `di: level >= 7`; `name: 'Lv N'` plus ' (Easy)' / ' (Normal)' / ' (Hard)' on 2 / 5 / 8). `function cpuLevelNum()` returns `settings.cpuLevel` when it is 1-10, else maps the old `settings.level` 0 / 1 / 2 to 2 / 5 / 8 (default 5). `cpuLv()` returns `CPU_LEVELS10[cpuLevelNum() - 1]`. The `m-lvl` button: `settings.cpuLevel = cpuLevelNum() % 10 + 1`. `sanitizeSettings` keeps an integer `cpuLevel` 1-10.
+   - Pitfall: tests start matches with `level: 0 / 1 / 2`; they keep working through the mapping, and levels 2 / 5 / 8 must stay exactly the old rows so every CPU check keeps its numbers. Later CPU items (reaction time, DI, edgeguards) add fields to the anchors.
+   - Done when: section 124's TODO line passes.
+52. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.
