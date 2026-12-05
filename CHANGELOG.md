@@ -1,3 +1,6 @@
+## 2026-12-05T09:04 [MANUAL] Open M1 items, batch 3: [READY] touch C-stick zone, touch stick radius / deadzone / fixed (owner session)
+- REVIEW.md Backlog items 59-60; tests section 131. Scratch run with items 22-60: 470/470 checks, 51 new TODO lines pass.
+
 ## 2026-12-05T09:01 [MANUAL] Open M1 items, batch 2: [READY] HUD percent roll-up, match clock, presentation RNG (owner session)
 - REVIEW.md Backlog items 56-58; tests sections 129-130. The harness can now record `fillText` (`boot(w, h, { texts })`).
 - Finding: blood / particles / shake share Math.random with the CPU, so the blood setting (and render frequency) changes CPU behaviour; item 58 gives presentation its own generator.

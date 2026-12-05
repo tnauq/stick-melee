@@ -957,7 +957,7 @@ spec: A "Z" button next to S. It obeys all grab rules (standing grab, dash grab,
 done when: browser-check: the Z button is visible and inside the viewport at all sizes. A tap test grabs.
 
 ### M1-TOUCH-03 C-stick swipe zone
-status: TODO
+status: ASSIGNED af56027 ([READY] item 59; tests section 131)
 area: touch   deps: M1-TOUCH-01   size: M
 why: Owner decision 7. Touch players can't do C-stick smashes, C-stick aerials or C-stick ASDI.
 spec: A swipe area (default: the right of the screen above the A/B buttons, semi-transparent). A swipe in a direction = a C-stick flick in that direction for 1 frame (re-armed by lifting). Its size and position are editable (M1-TOUCH-05).
@@ -985,7 +985,7 @@ spec: Vibrate on button presses (5 ms, optional), on taking hits (strength → l
 done when: a test stubbing `navigator.vibrate` counts calls.
 
 ### M1-TOUCH-07 Touch stick: floating vs fixed, deadzone, dash radius
-status: TODO
+status: ASSIGNED af56027 ([READY] item 60; tests section 131; sliders with M1-INP-02, fixed mode browser check later)
 area: touch   deps: M0-INPUT-02   size: S
 why: The touch stick is fixed. Many mobile fighters use a floating stick (it centres where the thumb lands).
 spec: `settings.touchStick` fixed / floating. Floating: the centre is where the touch starts inside the left half of the screen. Stick radius, deadzone and dash threshold sliders, mapped to the `STICK` table.

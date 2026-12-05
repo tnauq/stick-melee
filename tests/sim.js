@@ -3935,5 +3935,24 @@ function poseOf(g, q) {
   check('M1-GRAB-06 (part): a touch A tap while grabbed takes 6 frames off the grab timer, like a key mash', a.grabInfo && t0 - a.grabInfo.timer >= 7, `timer ${t0} -> ${a.grabInfo && a.grabInfo.timer}`);
 }
 
+// ---------- 131. [READY] ROADMAP M1-TOUCH-03 / M1-TOUCH-07: touch C-stick swipe zone, touch stick radius / deadzone / fixed mode (TODO until assigned and verified) ----------
+{
+  const tev = (id, x, y) => ({ preventDefault() {}, changedTouches: [{ identifier: id, clientX: x, clientY: y }], touches: [{ identifier: id, clientX: x, clientY: y }] });
+  const fire = (g, el, type, ev) => (g.el(el)._L[type] || []).forEach(f => f(ev));
+  // C-stick swipe: right in the zone on the ground = fsmash; up in the air = uair
+  const sw = (dx, dy, air) => { const g = boot(); ground(g); const a = p(g, 0); a.facing = 1; if (air) { a.y -= 300; a.onGround = false; a.vy = 0; }
+    fire(g, 'czone', 'touchstart', tev(5, 500, 300)); fire(g, 'czone', 'touchmove', tev(5, 500 + dx, 300 + dy)); g.update(); fire(g, 'czone', 'touchend', tev(5, 500 + dx, 300 + dy));
+    let got = null; for (let i = 0; i < 6 && !got; i++) { g.update(); got = a.attackType; } return got; };
+  const c = { right: sw(40, 0), up: sw(0, -40), airUp: sw(0, -40, true), short: sw(10, 0) };
+  todo('[READY] M1-TOUCH-03: a 24+ px swipe in the C-stick zone (#czone) is a C-stick flick: right = fsmash, up = usmash, up in the air = uair; a 10 px wiggle does nothing',
+    c.right === 'fsmash' && c.up === 'usmash' && c.airUp === 'uair' && c.short === null, JSON.stringify(c));
+  // stick radius / deadzone
+  const stickMove = (settingsPatch, px) => { const g = boot(); Object.assign(g.settings, settingsPatch); ground(g); const a = p(g, 0); const x0 = a.x;
+    fire(g, 'joystick', 'touchstart', tev(7, 200, 600)); fire(g, 'joystick', 'touchmove', tev(7, 200 + px, 600)); steps(g, 12); fire(g, 'joystick', 'touchend', tev(7, 200 + px, 600)); return Math.round(a.x - x0); };
+  const r = { r48_20: stickMove({}, 20), r30_20: stickMove({ touchRadius: 30 }, 20), dz3_10: stickMove({ touchDeadzone: 0.3 }, 10), dz0_10: stickMove({}, 10) };
+  todo('[READY] M1-TOUCH-07: settings.touchRadius 30 makes a 20 px push go faster than the default 48 (0.67 vs 0.42 deflection); settings.touchDeadzone 0.3 ignores a 10 px push that the default deadzone walks with',
+    r.r30_20 > r.r48_20 + 5 && r.dz3_10 === 0 && r.dz0_10 > 0, JSON.stringify(r));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;
