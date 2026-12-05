@@ -486,7 +486,7 @@ done when: tests for the slow-down crouch (no drop), a flick drop, shield drop, 
 phone: a downward swipe on the stick drops. Holding the stick down slowly crouches. Holding S plus a down swipe = shield drop.
 
 ### M1-MOV-08 Waveland
-status: ASSIGNED d8a459c ([READY] item 32 in REVIEW.md Backlog; tests section 112; also fixes falling through platforms while holding down)
+status: ASSIGNED 0556692 ([READY] item 32 (rewritten 07:02) in REVIEW.md Backlog; tests section 112)
 area: move   deps: M0-DEF-04   size: S
 why: Melee: an air dodge diagonally onto a platform (rising through it, or falling onto it) lands with wavedash momentum and 10 frames of landing lag. Air dodging down through a soft platform from above can land on it. Check that ours works on soft platforms.
 spec: Air dodge collision with soft platforms: an air dodge moving downward or at a sideways angle onto a soft platform lands on it. An air dodge into a platform from below while moving upward passes through.
@@ -790,7 +790,7 @@ spec: When a landing-lag state starts on a platform and the player's momentum ca
 done when: test: a fair landed at the edge with outward momentum ends landing lag when leaving the platform.
 
 ### M1-TECH-04 Platform cancel and platform fall-through aerials
-status: TODO
+status: ASSIGNED 0556692 (aerials land with down held: [READY] item 32; down-held falls already pass through (section 112 guard); the STICK.platformDrop threshold waits for M0-INPUT-02 / M1-MOV-07)
 area: tech   deps: M1-MOV-07   size: S
 why: Melee: holding down during an aerial landing on a soft platform passes through (no landing). Fast-falling through platforms needs down held.
 spec: Down held past `STICK.platformDrop` while falling = pass through soft platforms. Not on the main stage.

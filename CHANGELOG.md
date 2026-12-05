@@ -1,3 +1,7 @@
+## 2026-12-05T07:02 [MANUAL] Correction: [READY] item 32 rewritten (down-held falls DO pass through platforms in Melee) (owner session)
+- The 06:44 version of item 32 stopped down-held falls from passing through soft platforms. SmashWiki "Platform": in Melee, airborne players holding down pass through; only aerial attacks / most specials land. Item 32 now: aerials land with down held (M1-TECH-04) and sideways air dodges land (wavelands, M1-MOV-08); plain down-held falls keep passing (guard check).
+- Section 112 rewritten to match. Scratch run with items 22-34 (new 32): 459/459 checks, 21 new TODO lines pass.
+
 ## 2026-12-05T07:00 [MANUAL] [READY] M1-GRAB-04 Melee pummel; jump-out-of-states and CPU stuck guards (owner session)
 - REVIEW.md Backlog item 34: every pummel 3% / 24 frames (SmashWiki "Pummel": Melee has no per-character pummel damage); ROADMAP M1-GRAB-04 spec corrected. Section 7's pummel check reads `PUMMEL_DMG`.
 - Section 114 checks (pass today): jump out of walk / initial dash / run / crouch / shield on the first frame, none out of landing lag or spot dodge (M1-MOV-11 rows that exist); a 36-match CPU stuck detector (M1-EDGE-16 part).

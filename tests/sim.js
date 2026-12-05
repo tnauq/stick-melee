@@ -3561,7 +3561,9 @@ function poseOf(g, q) {
   check('M1-EDGE-17: during the countdown held inputs neither move nor attack; after GAME a player leaving the blast zone loses no stock', cdOK && o.state() === 'gameOver' && ov.stocks === st0, `countdown moved ${cp.x - cx0}, attack ${cp.attackType}; after GAME stocks ${st0} -> ${ov.stocks}`);
 }
 
-// ---------- 112. [READY] ROADMAP M1-MOV-08: wavelands, and holding down in the air lands on platforms (TODO until assigned and verified) ----------
+// ---------- 112. [READY] ROADMAP M1-MOV-08 / M1-TECH-04: wavelands land; aerials land on platforms with down held (TODO until assigned and verified) ----------
+// Melee: holding down in the air passes through soft platforms (SmashWiki "Platform"), but not during an aerial attack or most specials;
+// a waveland (diagonal down air dodge onto a platform) lands. Ours: any held down passes, so keyboard wavelands and aerials go through.
 {
   const wl = [];
   for (let idx = 1; idx <= 3; idx++) { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[idx];
@@ -3572,11 +3574,14 @@ function poseOf(g, q) {
     g.keys.KeyS = false; g.keys.KeyD = false;
     wl.push({ idx, landY: landY === null ? null : Math.round(landY), plat: q.y, slide: landX === null ? 0 : Math.round(v.x - landX), still: Math.abs(v.y + 40 - q.y) < 1 });
   }
-  todo('[READY] M1-MOV-08: a waveland (diagonal down-forward air dodge from 30 above, stick held) lands on each Battlefield platform and slides >= 20 on it',
+  todo('[READY] M1-MOV-08: a waveland (diagonal down-forward air dodge from 30 above, both keys held) lands on each Battlefield platform and slides >= 20 on it',
     wl.every(r => r.landY === r.plat && r.slide >= 20 && r.still), wl.map(r => `#${r.idx} land ${r.landY}/${r.plat} slide ${r.slide}${r.still ? '' : ' (fell)'}`).join(', '));
-  const ff = (() => { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 160, vx: 0, vy: 0, onGround: false });
-    let land = null; for (let i = 0; i < 60 && land === null; i++) { g.keys.KeyS = i >= 8; g.update(); if (v.onGround) land = Math.round(v.y + 40); } g.keys.KeyS = false; return { land, plat: q.y }; })();
-  todo('[READY] M1-MOV-08: falling (and fast-falling) onto a soft platform while holding down lands on it (Melee: platform drop only from standing)', ff.land === ff.plat, `landed at ${ff.land}, platform ${ff.plat}`);
+  const fallOnto = (setup) => { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 100, vx: 0, vy: 2, onGround: false, jumps: 1 });
+    g.keys.KeyS = true; setup(g, v); let land = null; for (let i = 0; i < 40 && land === null; i++) { g.update(); if (v.onGround) land = Math.round(v.y + 40); } g.keys.KeyS = false; return { land, plat: q.y }; };
+  const air = fallOnto((g, v) => g.startAttack(v, 'nair'));
+  todo('[READY] M1-TECH-04: an aerial (nair) falling onto a soft platform with down held lands on it (Melee: no falling through during an aerial attack)', air.land === air.plat, `landed at ${air.land}, platform ${air.plat}`);
+  const plain = fallOnto(() => {}), straight = fallOnto((g) => { g.keys.KeyL = true; g.update(); g.keys.KeyL = false; });
+  check('M1-TECH-04 (guard): falling with down held and no attack passes through a soft platform (Melee), also with a straight-down air dodge', plain.land !== plain.plat && straight.land !== straight.plat, `plain landed at ${plain.land}, air dodge at ${straight.land}, platform ${plain.plat}`);
   const drop = (() => { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 40, vx: 0, vy: 0, onGround: true, onSoft: true }); steps(g, 20);
     const y0 = v.y; g.keys.KeyS = true; steps(g, 8); g.keys.KeyS = false; return Math.round(v.y - y0); })();
   check('M1-MOV-08 (guard): standing on a soft platform and holding down still drops through it', drop > 10, `fell ${drop} in 8 frames`);
