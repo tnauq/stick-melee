@@ -1,3 +1,11 @@
+## 2026-12-05T16:18:00-06:00 [IMPLEMENT] M0-DEF-02b Shield pushback grows with damage, grounded attacker pushed
+- In applyHit shield branch: victim.vx += dir * Math.min(10.5, 0.284 * dmg + 1.26)
+- if (attacker.onGround) attacker.vx -= dir * (0.368 * dmg + 0.105)
+- check.sh: OK (498 passed)
+- TODOs:
+  TODO-PASS  M0-DEF-02b: defender pushback grows with damage: 20% slides at least 1.5x as far as 5%, and 12% lies in between  ({"d5":{"def":12.2,"att":8.8},"d12":{"def":21.2,"att":20.5},"d20":{"def":31.5,"att":33.9}})
+  TODO-PASS  M0-DEF-02b: a grounded attacker hitting a shield is pushed away from it (12%: 5+ units)  ({"d5":{"def":12.2,"att":8.8},"d12":{"def":21.2,"att":20.5},"d20":{"def":31.5,"att":33.9}})
+
 ## 2026-12-05T16:17:00-06:00 [IMPLEMENT] M0-ATK-04 Per-circle hit data, lowest circle wins
 - Added hitCircle(a, b, type) returning the lowest overlapping active circle index (-1 none); hitTest wraps it
 - atkData(p, hb) optional: after fighter override, hb.dmg/bkb/kbg/angle replace the move's values (heavy/charge/power after)

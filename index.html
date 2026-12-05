@@ -911,7 +911,8 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     victim.hitstop = hitlagFrames(dmg);
     attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
     const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
-    victim.vx += dir * 2.5;
+    victim.vx += dir * Math.min(10.5, 0.284 * dmg + 1.26);
+    if (attacker.onGround) attacker.vx -= dir * (0.368 * dmg + 0.105);
     spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 6, dir);
     shake = Math.min(6, 2 + Math.floor(dmg / 5));
     return;
