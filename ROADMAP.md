@@ -1022,7 +1022,7 @@ spec: Draw the stage and background to an offscreen canvas once per stage and re
 done when: draw calls per frame drop by ≥ 30% from the baseline.
 
 ### M1-PERF-04 Blood decal cap
-status: TODO
+status: TODO (blocked: baking old decals needs the render cache M1-PERF-03 / a browser; decals are already capped at 700 today)
 area: perf   deps: M1-PERF-02   size: S
 why: Decals accumulate until reset. A long match could build thousands.
 spec: Cap decals at 400. Bake old ones into the stage cache canvas (M1-PERF-03) instead of dropping them, so they stay visible.
@@ -1091,7 +1091,7 @@ spec: A shield break launches the player upward. Offstage (a shield break from a
 done when: test: a shield break on a platform edge with the player displaced off it: the player falls and the dizzy continues on landing.
 
 ### M1-EDGE-05 Pause during hitlag, charge and grab
-status: TODO (pause during hitlag verified by section 111; the charge-held-through-pause part waits for M0-ATK-02 / item 18)
+status: TODO (pause during hitlag verified by section 111; the charge-held-through-pause part waits for [READY] item 18 (60-frame charge))
 area: menu   deps: -   size: S
 spec: Pausing during hitlag, smash charge, a grab hold, a ledge hang, or the countdown must resume exactly where it left off. Pausing must not let the player release a charge input without it counting (input edges across pause).
 done when: tests: the state hash before pause = the state hash after resume (with no frames advanced); a charge held through the pause and released after resume fires on the release frame.
@@ -1190,13 +1190,13 @@ done when: a test stubbing an AudioContext `suspended` → `running` transition 
 ## M1 animation and readability (pillar 3)
 
 ### M1-ART-01 Pose set for every new movement state
-status: TODO
+status: TODO (poses ship with each state's item: run turnaround (item 37), ceiling tech (item 38), teeter (item 13) are in their specs and section 76 checks them; squat / crawl / run brake / moonwalk / respawn-platform poses wait for those blocked items)
 area: art   deps: M1-MOV-01..12   size: M
 spec: Distinct poses for: initial dash (leaning, one leg up), run (cycle), run brake (heels dug in, body leaning back), run turnaround, turn, squat, crawl, teeter (arms windmilling), shield release, rebound (arms thrown back), waveland slide, moonwalk (feet sliding backward), ceiling tech, ground bounce, meteor cancel (a jump with a dip), respawn platform stand.
 done when: the pose distinctness test (M0-TEST-02) covers each new state with no new collisions.
 
 ### M1-ART-02 Status effect visuals
-status: TODO
+status: TODO (blocked: needs the status effects of M1-HIT-04, blocked on Melee data)
 area: art   deps: M1-HIT-04   size: S
 spec: Sleep (floating Z's, eyes closed if the head has eyes: a closed-line), freeze (an ice block outline around the body, light blue), bury (body drawn half below the ground line with dirt marks), stun (sparks orbiting the head), electric hit (body flashes with a skeleton-style outline for 4 frames, a Melee reference). All with colourblind-safe shapes, not colour only.
 done when: render tests per status.
