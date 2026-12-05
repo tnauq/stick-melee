@@ -4009,5 +4009,22 @@ function poseOf(g, q) {
     r.u === 'jab' && r.j === null && r.dflt === 'jab' && Array.isArray(conf) && conf.length === 1 && san && JSON.stringify(san) === '{"1p":{"attack":["KeyU"]}}', JSON.stringify({ r, conf, san }));
 }
 
+// ---------- 137. [READY] ROADMAP M1-CPU-01 item 50 / M1-EDGE-16: CPU vs CPU stuck detector (TODO until assigned and verified) ----------
+{
+  const think = tryVal(() => boot().opt('cpuThink'));
+  const stuck = []; let ran = 0;
+  if (typeof think === 'function') {
+    for (const stage of ['battlefield', 'fd']) for (const [f1, f2] of [['stick', 'brick'], ['zip', 'stick'], ['brick', 'zip']]) for (const lv of [0, 1, 2]) {
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f1, p2: f2, level: lv, stage } }); g.setCpu(true); const ct = g.opt('cpuThink'); ran++;
+      const idle = [0, 0], last = ['', ''], mx = [0, 0];
+      for (let i = 0; i < 4000 && g.state() === 'playing'; i++) { g.update(); ct(p(g, 0), p(g, 1));
+        g.players.forEach((c, k) => { const sig = [Math.round(c.x), Math.round(c.y), c.attackType, c.action && c.action.type, c.shielding].join();
+          if (c.hitstun === 0 && c.hitstop === 0 && sig === last[k]) idle[k]++; else idle[k] = 0; mx[k] = Math.max(mx[k], idle[k]); last[k] = sig; }); }
+      if (Math.max(...mx) >= 600) stuck.push(`${stage} ${f1}-${f2} L${lv}: ${mx}`);
+    }
+  }
+  todo('[READY] M1-CPU-01 (with M1-EDGE-16): 18 CPU-vs-CPU matches (cpuThink drives P1 too; 2 stages x 3 pairings x 3 levels, up to 4000 frames): no CPU frozen for 600 frames', ran === 18 && stuck.length === 0, ran ? (stuck.join(', ') || `0/${ran} stuck`) : 'cpuThink missing');
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

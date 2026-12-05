@@ -1,3 +1,6 @@
+## 2026-12-05T09:13 [MANUAL] M1-EDGE-16: CPU-vs-CPU stuck detector added to item 50 (owner session)
+- Section 137: 18 CPU-vs-CPU matches with `cpuThink` driving both slots; part of [READY] item 50's done-when. Scratch run: 0/18 stuck (13 s for the whole suite).
+
 ## 2026-12-05T09:12 [MANUAL] Open M1 items, batch 7: [READY] key remapping binding layer (owner session)
 - REVIEW.md Backlog item 65; tests section 136. Scratch run with items 22-65: 470/470 checks, 56 new TODO lines pass.
 

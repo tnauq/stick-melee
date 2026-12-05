@@ -1158,7 +1158,7 @@ spec: A player falling at max fast-fall speed + KB (e.g. a spike at 300%) may pa
 done when: test: a spike at 300% onto Proving Grounds' main surface lands or bounces, never ends below it.
 
 ### M1-EDGE-16 CPU stuck states
-status: TODO (section 114 runs a 36-match stuck detector for the P2 CPU and passes; the 100 CPU-vs-CPU matches wait for M1-CPU-01)
+status: ASSIGNED af56027 (CPU-vs-CPU stuck detector, section 137, comes with [READY] item 50; the P2-CPU detector in section 114 passes today)
 area: cpu   deps: M1-CPU-01   size: S
 spec: A CPU that doesn't act for 600 frames while not in hitstun, not dead and not in training "stand" mode is stuck. Run 100 seeded CPU-vs-CPU matches and detect it.
 done when: 0 stuck CPUs in 100 matches on every stage.
