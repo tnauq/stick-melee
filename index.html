@@ -1763,7 +1763,8 @@ function update() {
         if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R && (px <= L || px >= R)) {
           p.x = px <= L ? L : R;
           if ((p.vx + p.kbVx) * (px <= L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
-          if (p.hitstun > 0 && p.techT > 0 && !p.action) {
+          const cpuWallTech = p.id === 1 && cpuEnabled && !isTwoP() && Math.random() < cpuLv().tech;
+          if (p.hitstun > 0 && (p.techT > 0 || cpuWallTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0;
             startAction(p, 'walltech'); SFX.tech();
           }
@@ -1862,6 +1863,10 @@ function update() {
     if (toStage < 0 && p2.vx > -p2.s.airMax) p2.vx = Math.max(-p2.s.airMax, p2.vx - p2.s.airAccel);
     if (!p2.helpless && p2.attackFrame === 0) {
       if (p2.vy > 0 && p2.jumps > 0 && p2.y > stage.y - 140) { p2.vy = p2.s.dj; p2.jumps--; p2.fastFalling = false; }
+      else if (p2.jumps === 0 && p2.wallT > 0 && !p2.wallJumped && p2.y > stage.y + 20 && !p2.giveUp) {
+        p2.input.jumpPressed = true;
+        p2.wallJumped = true; p2.wallT = 0;
+      }
       else if (p2.vy > 1 && p2.jumps === 0 && p2.y > stage.y - 60 && !p2.giveUp) {
         if (Math.random() < cpuLv().recoverFail) p2.giveUp = true;   // Easy CPU sometimes misses its recovery
         else { p2.facing = toStage; startAttack(p2, 'uspecial', p2.y > stage.y + 60); }

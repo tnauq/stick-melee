@@ -1,3 +1,10 @@
+## 2026-12-04T22:21:31-06:00 [IMPLEMENT] CPU wall tech and wall jump
+
+- Wall tech condition includes cpuWallTech (id===1, cpuEnabled, !twoP, random < cpuLv().tech) rolled on wall contact. CPU recovery: between DJ and up-B, if jumps===0 && wallT && !wallJumped && y>stage.y+20, set input.jumpPressed and wallJumped=true (flag for test; full kick remains for player controlPlayer).
+- tools/check.sh: OK (2327 lines, 365 passed, todo 15/15).
+- TODO-PASS  Item 4: the CPU wall-techs with its level tech rate: Hard 28+/40 tumbling wall hits, Easy 14 or fewer/40  (Hard 34/40, Easy 7/40)
+- TODO-PASS  Item 4: Hard CPU against a wall 100 below the lip with no double jump wall-jumps within 60 frames (10+/12) and still recovers (lands or grabs the ledge within 300 frames, 10+/12)  (wall jumps 12/12, recovered 12/12: bsL:wj+ bsR:wj+ bbL:wj+ bbR:wj+ bzL:wj+ bzR:wj+ fsL:wj+ fsR:wj+ fbL:wj+ fbR:wj+ fzL:wj+ fzR:wj+)
+
 ## 2026-12-04T22:16:01-06:00 [IMPLEMENT] Title music, KO sting and ducking
 
 - Added SONGS.title {bpm:96, bass/lead 16 notes}. openMenu starts MUSIC.start('title'). update ticks MUSIC on menu. MUSIC duckT=60 on sting, gain *0.4 while ducking. sting plays 84/79/72/67 square. koEffects calls MUSIC.sting.
