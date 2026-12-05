@@ -1,3 +1,8 @@
+## 2026-12-05T06:56 [MANUAL] [READY] M1-HIT-06 respawn invincibility; test fix: pad menu fuzz missed m-music (owner session)
+- REVIEW.md Backlog item 33: Melee respawn invincibility (120 frames, hits connect with attacker hitlag but do nothing) separate from intangibility; tests section 113 (TODO line + roll guard). Two older tests that reset a victim now clear `invincible` too.
+- Test fix: `MENU_IDS` in tests/sim.js lacked `m-music`, so the pad menu fuzz counted a highlight on Music as "no highlight" (seen when a scratch build changed the random sequence). Added; the fuzz passes on HEAD and on the scratch build.
+- Scratch run with items 22-33: 456/456 checks, 20 new TODO lines pass.
+
 ## 2026-12-05T06:44 [MANUAL] [READY] M1-MOV-08 wavelands; holding down in the air lands on platforms (owner session)
 - Finding: any player holding down passes through soft platforms, also mid-air, so fast falls and wavelands with the stick held go through Battlefield's platforms. Melee lands them; a platform drop starts only from standing.
 - REVIEW.md Backlog item 32; tests section 112 (2 TODO lines + a guard that standing + down still drops). Scratch run with items 22-32: 455/455 checks, 19 new TODO lines pass.

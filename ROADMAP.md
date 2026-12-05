@@ -708,7 +708,7 @@ spec: Per hitbox `flip`: 'facing' (default), 'away' (direction from the attacker
 done when: test: dsmash sends a target behind the attacker backward.
 
 ### M1-HIT-06 Invulnerable vs intangible
-status: TODO
+status: ASSIGNED 934eddd ([READY] item 33 in REVIEW.md Backlog; tests section 113; respawn = 120 frames invincible, SmashWiki "Invincibility")
 area: hit   deps: -   size: S
 why: Melee distinguishes intangible (hitboxes pass through, no hitlag) and invincible (hit connects, attacker gets hitlag, victim takes nothing). Respawn and ledge grabs are invincible; rolls and dodges are intangible [verify per case]. Ours has only `intangible`.
 spec: `p.invincible` separate from `p.intangible`. Invincible victims cause attacker hitlag, a spark, and no damage. Debug overlay colours: blue = intangible, green = invincible.

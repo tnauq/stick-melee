@@ -1666,7 +1666,7 @@ function movePoseTrace(fighter, type, frames = 30) {
 // ---------- 42. Gamepad menu navigation (VERIFIED at ca00040, c93fdb8) ----------
 // Stick / D-pad up-down moves a highlight (class 'sel') over the visible buttons of the title, pause and game-over screens;
 // A (button 0) presses it, B (button 1) resumes from pause. pollPadButtons() runs once per animation frame in the game.
-const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-pad', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-menu', 'o-rematch', 'o-menu'];
+const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-menu', 'o-rematch', 'o-menu'];
 {
   const g = bootPad(); const poll = () => tryVal(() => g.opt('pollPadButtons')()) , sel = () => MENU_IDS.filter(id => g.el(id).classList.contains('sel'));
   const press = (i, n = 1) => { for (let k = 0; k < n; k++) { g.btn(i, true); poll(); g.btn(i, false); poll(); } };
@@ -3206,10 +3206,10 @@ function poseOf(g, q) {
     const a = p(g, 0), v = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1;
     const out = [];
     for (const type of seq) {
-      if (type === 'KO') { const x = a.x; a.x = -500; g.update(); a.x = x; a.y = pl.y - 40; a.vy = 0; a.onGround = true; a.action = null; a.intangible = 0; steps(g, 5); continue; }
+      if (type === 'KO') { const x = a.x; a.x = -500; g.update(); a.x = x; a.y = pl.y - 40; a.vy = 0; a.onGround = true; a.action = null; a.intangible = 0; a.invincible = 0; steps(g, 5); continue; }
       v.hp = 0; g.startAttack(a, type); let got = null, kb = null;
       for (let i = 0; i < 40; i++) {
-        Object.assign(v, { x: a.x + 30, y: a.y, vx: 0, vy: 0, kbVx: 0, kbVy: 0, shielding: !!opts.shield, attackFrame: 0, hitstun: 0, action: null, intangible: 0 });
+        Object.assign(v, { x: a.x + 30, y: a.y, vx: 0, vy: 0, kbVx: 0, kbVy: 0, shielding: !!opts.shield, attackFrame: 0, hitstun: 0, action: null, intangible: 0, invincible: 0 });
         const before = v.hp; g.update();
         if (got === null && v.hp !== before) { got = +(v.hp - before).toFixed(2); kb = +v.lastKB.toFixed(2); }
       }
@@ -3580,6 +3580,21 @@ function poseOf(g, q) {
   const drop = (() => { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 40, vx: 0, vy: 0, onGround: true, onSoft: true }); steps(g, 20);
     const y0 = v.y; g.keys.KeyS = true; steps(g, 8); g.keys.KeyS = false; return Math.round(v.y - y0); })();
   check('M1-MOV-08 (guard): standing on a soft platform and holding down still drops through it', drop > 10, `fell ${drop} in 8 frames`);
+}
+
+// ---------- 113. [READY] ROADMAP M1-HIT-06: respawn invincibility (hits connect, do nothing) vs intangibility (TODO until assigned and verified) ----------
+{
+  const jabAt = (prep) => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); prep(g, v);
+    a.x = v.x - 35; a.y = v.y; a.facing = 1; a.onGround = true; v.facing = -1;
+    const hp0 = v.hp; g.startAttack(a, 'jab'); let lag = 0;
+    for (let i = 0; i < 20; i++) { g.update(); if (a.hitstop > 0) lag++; }
+    return { lag, dmg: v.hp - hp0, kb: Math.round(Math.hypot(v.kbVx, v.kbVy) * 10) / 10 }; };
+  const respawned = (g, v) => { v.x = -3000; g.update(); steps(g, 40); v.vx = 0; v.vy = 0; };
+  const early = jabAt((g, v) => { respawned(g, v); }), late = jabAt((g, v) => { respawned(g, v); steps(g, 100); });
+  const roll = jabAt((g, v) => { g.startAction(v, 'roll'); steps(g, 3); });
+  todo('[READY] M1-HIT-06: a jab on a player 40 frames after respawning connects (attacker hitlag) but deals no damage or knockback (Melee respawn invincibility, 120 frames; SmashWiki "Invincibility"); 140 frames after, it hits normally',
+    early.lag > 0 && early.dmg === 0 && early.kb === 0 && late.dmg > 0, `at 40f: attacker hitlag ${early.lag}, dmg ${early.dmg}, kb ${early.kb}; at 140f: dmg ${late.dmg}`);
+  check('M1-HIT-06 (guard): a jab on a rolling (intangible) player passes through: no attacker hitlag, no damage', roll.lag === 0 && roll.dmg === 0, `hitlag ${roll.lag}, dmg ${roll.dmg}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
