@@ -135,7 +135,7 @@ spec: Test a 45° launch with the stick held at 90° to the launch versus parall
 done when: a test with the stick changed during hitlag (wrong direction on frame 1, right direction on the last frame) gets the last-frame DI.
 
 ### M0-HIT-06 SDI and ASDI
-status: ASSIGNED 859151f (5 done-when lines VERIFIED f9d65d6 and promoted in section 77; REVIEW item 2 = M0-HIT-06b: SDI / ASDI move the victim through the stage top, side wall and underside, tests section 140)
+status: DONE f18fa77 (SDI / ASDI f9d65d6; collision-checked via hitlagNudge f18fa77, section 140 promoted)
 area: hit   deps: M0-HIT-02   size: M
 why: SDI exists at 6 units per flick. Melee SDI is about 6 units [verify: 6 Melee units → convert with M0-HIT-03's factor] per qualifying stick input (a new direction past the deadzone). ASDI (an automatic 3 units in the held direction on the last hitlag frame, C-stick overriding the control stick) is missing.
 spec: Add ASDI: on the last hitlag frame, move the victim 3 Melee units (converted) in the C-stick direction if the C-stick is out of deadzone, else in the control stick direction. ASDI down on the ground into a crouch-cancelled hit keeps the victim grounded (the "ASDI down" technique).
@@ -150,7 +150,7 @@ spec: Support `angle: 361` in `applyHit`. Document the angle conventions (relati
 done when: a test shows a 361 hit on a grounded victim at low KB launching at 0°, and in the air at 44°.
 
 ### M0-HIT-07b Angle 361 on jab, ftilt and nair (owner decision 19)
-status: ASSIGNED 9ace406 ([READY] in REVIEW.md Backlog, tests section 99)
+status: ASSIGNED 51fb0a2 (REVIEW pass item, tests section 99)
 area: hit   deps: M0-HIT-07   size: S
 why: Owner 2026-12-05: these moves should combo like Melee's.
 spec: `angle: 361` on attacks.jab / ftilt / nair.
@@ -164,26 +164,26 @@ spec: Covered by the mechanic item M1-HIT-03. This audit only records which move
 done when: a table in the GDD lists every downward-angle move as meteor or spike.
 
 ### M0-HIT-09 Melee KO scale: launch speed, decay, blast zones, air friction (owner decision 17)
-status: ASSIGNED cebce1a ([READY] in REVIEW.md Backlog as one item / one commit; tests sections 51, 84, 101)
+status: ASSIGNED 51fb0a2 (REVIEW pass item as one item / one commit; tests sections 51, 84, 101)
 area: hit   deps: M0-HIT-03   size: L
 why: Owner decision 2026-12-05: full Melee KO scale. Scratch measurement by the owner session (05:50) with Melee launch speed (KB x 0.03 x 5.26 = 0.158), decay (0.051 x 5.26 = 0.268), Melee blast zones (libmelee `stages.BLASTZONES`: Battlefield (-224, 224, 200, -108.8), Final Destination (-246, 246, 188, -140), x 5.26 around the stage centre / top) and Melee air friction: KOs come EARLIER, not later: fsmash 85/90% (bf/fd), charged 55%, usmash 95%, Brick fsmash 60%, Zip usmash 130%, and the weight order breaks (Zip 85 / Stick 85 / Brick 75). Our move knockback (kbg) was tuned for the old, slower launch speed. Check by hand: with Melee physics a horizontal hit needs about 186 KB to KO from the centre of Final Destination (SmashWiki "Knockback" table: 172.5 DI'd down .. 204.75 DI'd away); our fsmash (16 dmg, 30/120) reaches 186 at about 89%, a Mario-like fsmash (17 dmg, kbg ~100) at about 107%. So Melee-like KO percents need the move knockback retuned too; the current 90-110% fsmash target is already close to Melee. Scaling every kbg by 0.8 in the scratch copy gave fsmash 110/120%, usmash ~130%, but Brick still died first (100% vs Stick 110%): the KO-by-weight measurement (a recovering Hard CPU) is dominated by Brick's weaker recovery, not by weight.
 spec: see M0-HIT-09a-09d.
 done when: 09a-09d done.
 
 ### M0-HIT-09a Melee launch physics and blast zones (verified values)
-status: ASSIGNED cebce1a ([READY] in REVIEW.md Backlog as one item / one commit; tests sections 51, 84, 101)
+status: ASSIGNED 51fb0a2 (REVIEW pass item as one item / one commit; tests sections 51, 84, 101)
 area: hit   deps: M0-HIT-03   size: M
 spec: `MELEE_SCALE = 5.26`; `KB_SPEED = 0.03 * MELEE_SCALE`, `KB_DECAY = 0.051 * MELEE_SCALE`; per-stage `blast` from libmelee BLASTZONES (Battlefield -224/224/200/-108.8, FD -246/246/188/-140) converted around the main platform's centre and top, used by the KO check instead of the world-edge test. Camera unchanged (off-screen indicator later, M3-CAM).
 done when: a physics-fidelity test: a 361 hit with KB 205 from FD centre on a weight-100 victim with no DI KOs, KB 170 doesn't (SmashWiki: ~186 needed with no DI).
 
 ### M0-HIT-09b Melee air friction and the stage lip
-status: ASSIGNED cebce1a ([READY] in REVIEW.md Backlog as one item / one commit; tests sections 51, 84, 101)
+status: ASSIGNED 51fb0a2 (REVIEW pass item as one item / one commit; tests sections 51, 84, 101)
 area: move   deps: M0-HIT-09a   size: S
 spec: air friction only without sideways input or in hitstun (section 84 [BACKLOG] line). Owner-session trace (2026-12-05 06:15) of the section 51 lip check ("rising past the lip from x edge - 12, 70 below, vy -11, holding toward the stage, lands on top"): at HEAD the player only lands because of a wall bug: the wall test reconstructs the previous x as `px = p.x - (p.vx + p.kbVx)` AFTER `vx` was multiplied by air friction, so `px` is off by up to 2% of vx and a player drifting into the wall at -9.4 passes through it into the stage body and is snapped on top. With Melee air friction (no friction while holding) `px` is exact, the wall stops the player correctly, the jump's apex is 31 units below the top (it never rises past the lip) and the player ends up under the stage. Fix: save the real previous position before the move (`const px0 = p.x;` above `p.x += p.vx + p.kbVx;`) and use it in the wall test; rewrite the lip check to a jump that really clears the lip (e.g. vy -15 from 70 below) and lands, plus one that doesn't clear it and must not end inside the body (wall stop, then ledge grab or fall).
 done when: the wall can't be passed through with any drift speed (a sweep of vx 0-6 into both walls); the rewritten lip checks pass; section 84 air-friction line passes.
 
 ### M0-HIT-09c Kit knockback retune to Melee reference moves (reference table approved by the owner 2026-12-05)
-status: ASSIGNED cebce1a ([READY] in REVIEW.md Backlog as one item / one commit; tests sections 51, 84, 101)
+status: ASSIGNED 51fb0a2 (REVIEW pass item as one item / one commit; tests sections 51, 84, 101)
 area: hit   deps: M0-HIT-09a, M0-HIT-09b   size: M
 why: Melee physics with our old kbg values KO too early (see M0-HIT-09). Owner pre-approved a Melee reference table (2026-12-05).
 spec: Each fighter mirrors a Melee archetype; move values (fresh damage after fighter `power`, BKB, KBG) come from the Melee analog's hitbox tables on SmashWiki:
@@ -204,7 +204,7 @@ Owner-session scratch measurement with 09a + air friction + this table (vs a rec
 done when: the table is in the attacks table / fighter overrides; new GDD tuning targets from the re-measurement (fsmash 95-115%, charged 55-75%, usmash 125-155%, Brick fsmash 50-70%, Zip usmash 85-110%, jab never KOs); the older damage-literal checks (section 2 pinned damage, unique-move damage, ftilt by fighter) read the table instead of literals; the frame-data golden file regenerated.
 
 ### M0-HIT-09d KO-by-weight measurement and CPU tumble wall jump
-status: ASSIGNED cebce1a ([READY] in REVIEW.md Backlog as one item / one commit; tests sections 51, 84, 101)
+status: ASSIGNED 51fb0a2 (REVIEW pass item as one item / one commit; tests sections 51, 84, 101)
 area: test   deps: M0-HIT-09c   size: S
 spec: Measure the weight order with a pure launch (victim not recovering, or the same recovery for all) so it reflects weight, not recovery quality; keep the recovering-CPU KO test for the "KO vs recovering CPU" targets. Then drop `&& !p2.tumble` from the CPU wall-jump branch (owner decision 22) and re-measure.
 done when: weight order Zip < Stick < Brick under a pure launch; CPU tumble wall jump on; recovering-CPU targets re-recorded.
@@ -231,7 +231,7 @@ spec: Use the Melee formula (full-press shield; the analog bonus comes with M1-D
 done when: the defender is locked for shield hitlag + shieldstun: d = 5/12/20 give 4/7/10 frames of shieldstun (8/14/19 total with hitlag).
 
 ### M0-DEF-02b Shield pushback
-status: ASSIGNED 859151f (REVIEW item 4, tests section 89; formula from ssbm_utils on_hit.rs, scaled x5.26)
+status: DONE 565d6c3 (section 89: defender 12.2 / 21.2 / 31.5 units for 5 / 12 / 20%, attacker 8.8 / 20.5 / 33.9)
 area: def   deps: M0-DEF-02a   size: S
 why: Split from M0-DEF-02 (2026-12-05). Ours: a constant `victim.vx += dir * 2.5` on the defender, nothing on the attacker. Melee pushback grows with damage and shield analog, and grounded attackers are pushed back too [verify].
 spec: Defender pushback = Melee formula converted with the GDD scale (5.26 ours per Melee unit). An attacker hitting a shield with a grounded move is pushed back too [verify].
@@ -245,7 +245,7 @@ spec: Add per-fighter frame data in `FIGHTERS[key].actions` overriding `ACTIONS`
 done when: the frame data table in the golden file includes per-fighter actions. The GDD lists each fighter's roll, spot dodge and air dodge timings.
 
 ### M0-DEF-04 Air dodge momentum and helplessness
-status: ASSIGNED 859151f (wavedash by traction VERIFIED 42d4a65, section 86 promoted: Zip 73 / Stick 65 / Brick 56; REVIEW item 1 = M0-DEF-04b: 42d4a65 also deleted the slide attack's contact stop, tests section 140; the Melee impulse value (3.1 x multiplier) is still [verify], ours stays 9.5)
+status: DONE 8aa86e1 (wavedash by traction 42d4a65; slide contact stop restored 8aa86e1, section 140; the Melee impulse value (3.1 x multiplier) is still [verify], ours stays 9.5)
 area: def   deps: -   size: S
 why: Melee air dodge: a fixed impulse in the stick direction (3.1 × air dodge multiplier [verify]), speed decays at 0.9 per frame [verify], and the player is helpless afterwards with 10 frames of landing lag. A neutral air dodge has no movement. Wavedash distance depends on traction.
 spec: Measure the current impulse, decay and landing lag. Match Melee proportions in our units. Landing from an air dodge without wavedashing = 10 frames of lag.
@@ -308,7 +308,7 @@ spec: Covered as mechanics by M1-MOV-01..05. This audit records current behaviou
 done when: the audit report (in the GDD deviations table) has a row for each of the states listed.
 
 ### M0-MOV-04 Wall jump per fighter (owner decision 22)
-status: ASSIGNED 9ace406 ([READY] in REVIEW.md Backlog, tests section 53 TODO line)
+status: ASSIGNED 51fb0a2 (REVIEW pass item, tests section 53 TODO line)
 area: move   deps: -   size: S
 why: Melee: only some characters can wall-jump. Owner 2026-12-05: Stick and Zip can, Brick can't.
 spec: `FIGHTERS[key].wallJump` boolean checked by every wall-jump path (player, CPU, walltech jump).
@@ -322,7 +322,7 @@ spec: `landingLag` field per aerial and per fighter. L-cancel halves it (floor).
 done when: the golden table includes landing lag (normal and L-cancelled) for each aerial and fighter.
 
 ### M0-ATK-02 Charge smash multiplier
-status: ASSIGNED 859151f (REVIEW item 5, tests section 98; owner decision 18: 60 frames)
+status: DONE 51fb0a2 (CHARGE_MAX 60, CHARGE_HOLD 0; section 98: full charge fires on update 68 at x1.367, 30-update release x1.141)
 area: atk   deps: -   size: S
 why: Ours: max 40 frames, 1.367× damage. Melee: charge holds for up to 60 frames, damage multiplier up to 1.3671 [verify], and KB grows through damage only. Release is automatic at the end.
 spec: Charge max 60 frames (the GDD may keep 40 as a deliberate deviation; low time-to-kill is a valid reason). Record the decision in the deviations table.
@@ -336,7 +336,7 @@ spec: Replace `hitThisMove` with a per-victim hit record keyed by hitbox group, 
 done when: a dummy multi-hit move with 3 groups hits 3 times. Every current move still hits exactly once (all KO targets unchanged).
 
 ### M0-ATK-04 Hitbox priority within a move
-status: ASSIGNED 859151f (REVIEW item 3, tests section 88; independent of M0-ATK-03 in practice: works with or without hit groups)
+status: DONE 376a149 (hitCircle + atkData(p, hb); section 88)
 area: atk   deps: M0-ATK-03   size: S
 why: When several circles of the same move overlap a victim on the same frame, Melee uses the lowest hitbox ID (sweet spot vs sour spot). Ours: "any active circle" with one shared set of damage values.
 spec: Each hitbox circle may carry its own dmg/bkb/kbg/angle (defaults to the move's). On overlap the lowest-index circle wins. This enables sweetspots (Blade's tipper, M2-FTR-BLADE).
@@ -364,7 +364,7 @@ spec: Write a single `STICK` constant table (deadzone, walkSlow, walkMid, walkFa
 done when: grep finds no literal stick threshold outside `STICK`. Tests read the thresholds by name.
 
 ### M0-UI-01 Title screen audit at phone sizes
-status: TODO
+status: DONE 51fb0a2 (reviewer audit in Chromium: the title holds 10 rows at a 31 px pitch, last row bottom 354 of 375 px at 667x375 and of 390 at 844x390: 0 more rows fit at 667x375. Any new title row is blocked until M3-UI-01 (character select) or a two-column title layout)
 area: ui   deps: -   size: S
 why: The title already holds 10 rows. Adding stocks, time, items, team and per-player selection will overflow at 375 px high.
 spec: Measure how many more rows fit at 667x375. This decides whether M3-UI-01 (a character select screen) is a blocker for M1 settings. Record the result.
@@ -1043,7 +1043,7 @@ spec: A single `p.state` (exact) string from a documented list, with entry/exit 
 done when: a test asserts every frame that `p.state` is in the list, and a "no impossible flag combinations" invariant check (e.g. not `ledge && onGround`, not `shielding && attackType`) runs in the fuzz.
 
 ### M1-ENG-03 Event bus for presentation
-status: ASSIGNED bdf951d ([READY] in REVIEW.md Backlog, tests section 90)
+status: ASSIGNED 51fb0a2 (REVIEW pass item 5, tests section 90)
 area: eng   deps: M0-SIM-01   size: M
 why: The sim calls SFX, particles and shake directly. Determinism and replays need the sim to emit events and presentation to consume them.
 spec: `emit(type, data)` from the sim into a per-frame event list. Presentation (`SFX`, particles, blood, shake, flash, rumble, haptics) subscribes and runs after `update()`. The sim never reads presentation state.

@@ -2007,7 +2007,7 @@ function gestureAudio() {
     for (let i = 0; i < 30; i++) { W.g.update(); deepest = Math.max(deepest, W.a.x - (W.pl.x - 10)); if (bodyInside(W.a, W.pl)) wasInside = true; }
     W.g.keys.KeyD = false; sweep[stage + ':' + vx] = wasInside ? 'in by ' + deepest.toFixed(2) : 'ok';
   }
-  todo('[READY] M0-HIT-09b: a player drifting into either stage wall below the lip (vx 1-6, holding toward the stage) never enters the stage body, and a jump that doesn\'t reach the lip (vy -11) never ends inside it',
+  todo('M0-HIT-09b: a player drifting into either stage wall below the lip (vx 1-6, holding toward the stage) never enters the stage body, and a jump that doesn\'t reach the lip (vy -11) never ends inside it',
     Object.values(sweep).every(x => x === 'ok') && Object.values(lipShort).every(x => x === 'never inside the body'), JSON.stringify({ sweep, lipShort }));
   // Hard CPU recovery from a grid of spots below the lip (2 stages x 3 fighters x 3 distances x 3 depths x 0/1 jumps)
   let rec = 0, tot = 0;
@@ -2085,7 +2085,7 @@ function gestureAudio() {
   check('Item 2: airborne against either wall with no double jump left, pressing jump kicks off: rises 40+ and moves 25+ away from the stage within 20 frames, jumps stays 0 (every wall-jumping fighter, both stages)',
     Object.values(res).every(ok), JSON.stringify(res));
   { const B = setup('battlefield', 'brick'); hang(B.a, B.pl.x - 10, B.pl.y + 70); const bk = kick(B.g, B.a); const FF = g0.FIGHTERS;
-    todo('[READY] Wall jump per fighter (owner decision 22): FIGHTERS.stick/zip.wallJump true, brick false, and Brick against the wall pressing jump does not kick (rise < 5)',
+    todo('Wall jump per fighter (owner decision 22): FIGHTERS.stick/zip.wallJump true, brick false, and Brick against the wall pressing jump does not kick (rise < 5)',
       FF.stick.wallJump === true && FF.zip.wallJump === true && FF.brick.wallJump === false && bk.rise < 5, `flags ${FF.stick.wallJump}/${FF.zip.wallJump}/${FF.brick.wallJump}, brick ${JSON.stringify(bk)}`); }
   const F = setup('battlefield'); hang(F.a, F.pl.x - 40, F.pl.y + 70); const far = kick(F.g, F.a);
   check('Item 2: 40 units from the wall with no double jump, pressing jump does nothing (rise < 5)', far.rise < 5, JSON.stringify(far));
@@ -3037,7 +3037,7 @@ function poseOf(g, q) {
     return +vx.toFixed(3);
   };
   const held = drift('KeyD'), neutral = drift(), stunHeld = drift('KeyD', true);
-  todo('[READY] M0-HIT-09b (was M0-MOV-02c): holding forward in the air reaches airMax exactly (5.000, no air friction while the stick is held)', held === 5, `held ${held}`);
+  todo('M0-HIT-09b (was M0-MOV-02c): holding forward in the air reaches airMax exactly (5.000, no air friction while the stick is held)', held === 5, `held ${held}`);
   check('M0-MOV-02c (guard): with the stick neutral, or in hitstun with the stick held, air friction still slows the drift (below 3 after 20 frames)', neutral < 3 && stunHeld < 3, `neutral ${neutral}, hitstun + held ${stunHeld}`);
 }
 
@@ -3121,10 +3121,10 @@ function poseOf(g, q) {
     return v.hp;
   };
   const both = hitAt(40), sourOnly = hitAt(5);
-  todo('M0-ATK-04: a victim overlapped by the sweet circle (index 0, dmg 20) and the sour one takes the sweet 20%; a victim only in the sour circle takes the move\'s 5%',
+  check('M0-ATK-04: a victim overlapped by the sweet circle (index 0, dmg 20) and the sour one takes the sweet 20%; a victim only in the sour circle takes the move\'s 5%',
     both === 20 && sourOnly === 5, `both circles ${both}%, sour only ${sourOnly}%`);
   const hc = tryVal(() => boot().opt('hitCircle'));
-  todo('M0-ATK-04: function hitCircle exists (returns the lowest overlapping active circle index, -1 for none) and hitTest uses it', typeof hc === 'function' && /function hitTest[\s\S]{0,300}hitCircle\(/.test(html), typeof hc);
+  check('M0-ATK-04: function hitCircle exists (returns the lowest overlapping active circle index, -1 for none) and hitTest uses it', typeof hc === 'function' && /function hitTest[\s\S]{0,300}hitCircle\(/.test(html), typeof hc);
 }
 
 // ---------- 89. ROADMAP M0-DEF-02b: shield pushback grows with damage, grounded attacker pushed too (assigned at 859151f, TODO until verified) ----------
@@ -3140,8 +3140,8 @@ function poseOf(g, q) {
     return { def: Math.round(Math.abs(v.x - vx0) * 10) / 10, att: Math.round((a.x - ax0) * 10) / 10 };
   };
   const r = { d5: push(5), d12: push(12), d20: push(20) };
-  todo('M0-DEF-02b: defender pushback grows with damage: 20% slides at least 1.5x as far as 5%, and 12% lies in between', r.d20.def >= r.d5.def * 1.5 && r.d12.def > r.d5.def && r.d12.def < r.d20.def, JSON.stringify(r));
-  todo('M0-DEF-02b: a grounded attacker hitting a shield is pushed away from it (12%: 5+ units)', r.d12.att >= 5, JSON.stringify(r));
+  check('M0-DEF-02b: defender pushback grows with damage: 20% slides at least 1.5x as far as 5%, and 12% lies in between', r.d20.def >= r.d5.def * 1.5 && r.d12.def > r.d5.def && r.d12.def < r.d20.def, JSON.stringify(r));
+  check('M0-DEF-02b: a grounded attacker hitting a shield is pushed away from it (12%: 5+ units)', r.d12.att >= 5, JSON.stringify(r));
 }
 
 // ---------- 90. [READY] ROADMAP M1-ENG-03: event bus between sim and presentation (critical path) (TODO until assigned and verified) ----------
@@ -3154,7 +3154,7 @@ function poseOf(g, q) {
   const direct = /SFX\.|MUSIC\.|spawnParticles\(|spawnBlood\(/g;
   const hits = SIM.map(n => [n, fnBody(n)]).map(([n, b]) => [n, b === null ? (n === 'simStep' ? 'missing' : 0) : (b.match(direct) || []).length]).filter(([, c]) => c);
   const upd = fnBody('update') || '';
-  todo('[READY] M1-ENG-03: simStep and its callees make no direct SFX / MUSIC / spawnParticles / spawnBlood call, and update() is simStep() + presentEvents()',
+  todo('M1-ENG-03: simStep and its callees make no direct SFX / MUSIC / spawnParticles / spawnBlood call, and update() is simStep() + presentEvents()',
     hits.length === 0 && /simStep\(\)[\s\S]{0,40}presentEvents\(\)/.test(upd), `direct calls: ${JSON.stringify(hits)}; today update() itself has ${(upd.match(direct) || []).length}`);
   // identical state with presentation on and off: scripted inputs, CPU off (the CPU still shares Math.random with cosmetics, M4-DET-01)
   const trace = presentOn => {
@@ -3173,7 +3173,7 @@ function poseOf(g, q) {
   };
   const on = trace(true), off = trace(false);
   const firstDiff = off ? on.out.findIndex((x, i) => x !== off.out[i]) : -2;
-  todo('[READY] M1-ENG-03: with PRESENT.on = false the sim state is identical on all 1,500 frames of a scripted fight (hits, blood, KOs happen)',
+  todo('M1-ENG-03: with PRESENT.on = false the sim state is identical on all 1,500 frames of a scripted fight (hits, blood, KOs happen)',
     off !== null && firstDiff === -1 && on.dmg.some(d => d > 0), off === null ? 'PRESENT missing' : `first differing frame ${firstDiff}, damage/stocks ${JSON.stringify(on.dmg)}`);
 }
 
@@ -3357,7 +3357,7 @@ function poseOf(g, q) {
     for (let f = 1; f <= 120; f++) { g.keys.KeyJ = rel ? f <= rel : true; g.update(); if (start < 0 && a.attackType) { start = f; break; } }
     g.keys.KeyJ = false; return { start, type: a.attackType, mult: +(a.chargeMult || 1).toFixed(3) }; };
   const full = hold(), part = hold(30);
-  todo('M0-ATK-02: holding a smash charges 60 frames then fires (fsmash starts on update 67-69) at x1.367; released after 30 updates the multiplier is 1.12-1.15',
+  check('M0-ATK-02: holding a smash charges 60 frames then fires (fsmash starts on update 67-69) at x1.367; released after 30 updates the multiplier is 1.12-1.15',
     full.type === 'fsmash' && full.start >= 67 && full.start <= 69 && Math.abs(full.mult - 1.367) < 0.002 && part.mult >= 1.12 && part.mult <= 1.15, JSON.stringify({ full, part }));
 }
 
@@ -3368,14 +3368,14 @@ function poseOf(g, q) {
   const jab0 = (() => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0; g.startAttack(a, 'jab'); let ang = null;
     for (let i = 0; i < 20 && ang === null; i++) { Object.assign(v, { x: a.x + 30, y: a.y, vx: 0, vy: 0, kbVx: 0, kbVy: 0, shielding: false, hitstun: 0 }); g.update(); if (v.kbVx || v.kbVy) ang = Math.round(Math.atan2(-v.kbVy, Math.abs(v.kbVx)) * 180 / Math.PI); }
     return ang; })();
-  todo('[READY] M0-HIT-07b: attacks.jab / ftilt / nair have angle 361, and a jab on a grounded opponent at 0% launches along the floor (0 deg)',
+  todo('M0-HIT-07b: attacks.jab / ftilt / nair have angle 361, and a jab on a grounded opponent at 0% launches along the floor (0 deg)',
     A.jab.angle === 361 && A.ftilt.angle === 361 && A.nair.angle === 361 && jab0 === 0, `angles ${A.jab.angle}/${A.ftilt.angle}/${A.nair.angle}, jab launch ${jab0} deg`);
 }
 
 // ---------- 100. [READY] Owner decision 20: 4 stocks (TODO until assigned and verified) ----------
 {
   const g = boot(); const S = tryVal(() => g.opt('START_STOCKS'));
-  todo('[READY] Stocks: START_STOCKS is 4 and a new match gives both players 4 stocks', S === 4 && p(g, 0).stocks === 4 && p(g, 1).stocks === 4, `START_STOCKS ${S}, stocks ${p(g, 0).stocks}/${p(g, 1).stocks}`);
+  todo('Stocks: START_STOCKS is 4 and a new match gives both players 4 stocks', S === 4 && p(g, 0).stocks === 4 && p(g, 1).stocks === 4, `START_STOCKS ${S}, stocks ${p(g, 0).stocks}/${p(g, 1).stocks}`);
 }
 
 // ---------- 101. [READY] ROADMAP M0-HIT-09 (09a-09d, ONE commit): full Melee KO scale (owner decisions 16-17, 22) (TODO until assigned and verified) ----------
@@ -3386,7 +3386,7 @@ function poseOf(g, q) {
   const g = boot(); const S = n => tryVal(() => g.opt(n));
   const sc = S('MELEE_SCALE'), kbs = S('KB_SPEED'), kbd = S('KB_DECAY'), ST = S('STAGES');
   const bzOK = !!ST && ST.battlefield && JSON.stringify(ST.battlefield.blast) === JSON.stringify([-224, 224, 200, -108.8]) && ST.fd && JSON.stringify(ST.fd.blast) === JSON.stringify([-246, 246, 188, -140]);
-  todo('[READY] M0-HIT-09a: MELEE_SCALE 5.26, KB_SPEED 0.03 x 5.26, KB_DECAY 0.051 x 5.26, STAGES.battlefield.blast [-224, 224, 200, -108.8], STAGES.fd.blast [-246, 246, 188, -140]',
+  todo('M0-HIT-09a: MELEE_SCALE 5.26, KB_SPEED 0.03 x 5.26, KB_DECAY 0.051 x 5.26, STAGES.battlefield.blast [-224, 224, 200, -108.8], STAGES.fd.blast [-246, 246, 188, -140]',
     sc === 5.26 && Math.abs(kbs - 0.1578) < 1e-6 && Math.abs(kbd - 0.26826) < 1e-6 && bzOK, `scale ${sc}, KB_SPEED ${kbs}, KB_DECAY ${kbd}, blast ${ST && JSON.stringify([ST.battlefield.blast, ST.fd.blast])}`);
   // blast zones in use: a player placed just inside / outside each scaled line on FD
   const edges = stage => { const out = {}; for (const [side, dx, dy] of [['left', -1, 0], ['right', 1, 0], ['top', 0, -1], ['bottom', 0, 1]]) {
@@ -3398,26 +3398,26 @@ function poseOf(g, q) {
         const s0 = a.stocks; h.update(); r[inside ? 'in' : 'out'] = a.stocks < s0 ? 'KO' : 'alive'; }
       out[side] = r; } return out; };
   const fdE = edges('fd'), bfE = edges('battlefield');
-  todo('[READY] M0-HIT-09a: KOs happen exactly at the scaled Melee blast lines (6 units inside: alive, 6 outside: KO) on all four sides, both stages',
+  todo('M0-HIT-09a: KOs happen exactly at the scaled Melee blast lines (6 units inside: alive, 6 outside: KO) on all four sides, both stages',
     [fdE, bfE].every(e => Object.values(e).every(r => r.in === 'alive' && r.out === 'KO')), JSON.stringify({ fd: fdE, bf: bfE }));
   // physics fidelity (SmashWiki "Knockback": ~186 KB with no DI KOs from the centre of FD): 205 KB at 45 degrees KOs, 170 doesn't
   const launch = kb => { const h = boot(); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); h.setCpu(false); ground(h);
     const v = p(h, 0), a = p(h, 1), m = h.platforms()[0]; v.x = m.x + m.w / 2; a.x = v.x - 30; a.facing = 1; const s0 = v.stocks;
     h.opt('applyHit')(a, v, 1, kb, 45, 0); for (let i = 0; i < 400 && v.stocks === s0; i++) h.update(); return v.stocks < s0 ? 'KO' : 'alive'; };
   let lo = 60, hi = 320; while (hi - lo > 2) { const mid = (lo + hi) >> 1; if (launch(mid) === 'KO') hi = mid; else lo = mid; }
-  todo('[READY] M0-HIT-09a: physics fidelity: the KB needed to KO a weight-100 fighter launched at 45 degrees from the centre of FD is 140-205 (Melee: ~172-205 depending on DI, SmashWiki "Knockback"; old scale: ~223)',
+  todo('M0-HIT-09a: physics fidelity: the KB needed to KO a weight-100 fighter launched at 45 degrees from the centre of FD is 140-205 (Melee: ~172-205 depending on DI, SmashWiki "Knockback"; old scale: ~223)',
     hi >= 140 && hi <= 205, `threshold KB ${hi}`);
   const A = g.attacks, F = g.FIGHTERS, want = { fsmash: [18, 25, 95], usmash: [15, 32, 97], ftilt: [9, 6, 100], utilt: [8, 26, 122], nair: [12, 20, 100], fair: [12, 10, 100], bair: [11, 10, 100], uair: [11, 0, 100] };
   const bad = Object.entries(want).filter(([k, [d, b, kg]]) => !(A[k].dmg === d && A[k].bkb === b && A[k].kbg === kg)).map(([k]) => k + ':' + [A[k].dmg, A[k].bkb, A[k].kbg].join('/'));
   const bf = F.brick.moves.fsmash, zu = F.zip.moves.usmash;
-  todo('[READY] M0-HIT-09c: the Melee reference table (Mario: fsmash 18/25/95, usmash 15/32/97, ftilt 9/6/100, utilt 8/26/122, nair 12/20/100, fair and bair 12|11/10/100, uair 11/0/100; Brick fsmash override dmg 21 bkb 30 kbg 100; Zip usmash override dmg 20 bkb 30 kbg 112 angle 80)',
+  todo('M0-HIT-09c: the Melee reference table (Mario: fsmash 18/25/95, usmash 15/32/97, ftilt 9/6/100, utilt 8/26/122, nair 12/20/100, fair and bair 12|11/10/100, uair 11/0/100; Brick fsmash override dmg 21 bkb 30 kbg 100; Zip usmash override dmg 20 bkb 30 kbg 112 angle 80)',
     bad.length === 0 && bf.dmg === 21 && bf.bkb === 30 && bf.kbg === 100 && zu.dmg === 20 && zu.bkb === 30 && zu.kbg === 112 && zu.angle === 80, `off: ${bad.join(', ') || 'none'}; brick ${[bf.dmg, bf.bkb, bf.kbg]}, zip ${[zu.dmg, zu.bkb, zu.kbg, zu.angle]}`);
   // 09d: a tumbling Hard CPU (hitstun over, still tumbling) against the wall with no double jump wall-jumps
   const tumbleKick = (() => { let kicks = 0; for (const side of [-1, 1]) { const h = boot(); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 2, stage: 'fd' } }); h.setCpu(true); ground(h);
       const v = p(h, 1), m = h.platforms()[0]; p(h, 0).x = side < 0 ? m.x + m.w - 40 : m.x + 40;
       Object.assign(v, { x: side < 0 ? m.x - 10 : m.x + m.w + 10, y: m.y + 100, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: 0, onGround: false, ledge: false, hitstun: 0, tumble: true, action: null, attackFrame: 0, helpless: false, noLedgeT: 0 });
       for (let i = 0; i < 60; i++) { h.update(); if ((v.vx + v.kbVx) * side >= 5 && v.vy < 0 && v.attackType !== 'uspecial') { kicks++; break; } } } return kicks; })();
-  todo('[READY] M0-HIT-09d: a tumbling Hard CPU (hitstun over) against either wall with no double jump wall-jumps (2/2)', tumbleKick === 2, `${tumbleKick}/2`);
+  todo('M0-HIT-09d: a tumbling Hard CPU (hitstun over) against either wall with no double jump wall-jumps (2/2)', tumbleKick === 2, `${tumbleKick}/2`);
 }
 
 // ---------- 102. ROADMAP M1-EDGE-13: zero-damage and zero-knockback hits never produce NaN or tumble (owner session; passes today, regression guard) ----------
@@ -4110,7 +4110,7 @@ function poseOf(g, q) {
   };
   const r = { stick: slideHit('stick'), zip: slideHit('zip'), brick: slideHit('brick') };
   check('M0-DEF-04b (guard): the slide attack connects for every fighter', Object.values(r).every(x => x.pre !== null), JSON.stringify(r));
-  todo('M0-DEF-04b: a slide attack stops short on contact again: speed on the hit update <= 0.45 x the update before, every fighter; Stick slides <= 35 units after the hit',
+  check('M0-DEF-04b: a slide attack stops short on contact again: speed on the hit update <= 0.45 x the update before, every fighter; Stick slides <= 35 units after the hit',
     Object.values(r).every(x => x.pre !== null && x.post <= 0.45 * x.pre) && r.stick.after <= 35, JSON.stringify(r));
 }
 // M0-HIT-06b: SDI (31.56 per flick since f9d65d6) and ASDI (15.78) move the victim with no collision, so a victim can be pushed
@@ -4143,10 +4143,10 @@ function poseOf(g, q) {
   const asdi = sdiRun((v, m) => { v.x = m.x + 300; v.y = m.y - 48; }, 'ArrowDown', 0, true);
   const asdiEnd = asdi.tr[asdi.hs - 1].feet - asdi.main.y;
   const r = { sdiDownFeetBelowTop: +downMax.toFixed(1), sdiSideIntoBody: Math.round(sideIn), sdiUpHeadAboveBottom: Math.round(-upMin), asdiDownFeetBelowTop: +asdiEnd.toFixed(1) };
-  todo('M0-HIT-06b: SDI down from 8 above the stage top stops at the top (feet never more than 0.5 below it during hitlag)', downMax <= 0.5, JSON.stringify(r));
-  todo('M0-HIT-06b: SDI toward the side of the stage body never puts the victim inside it (x stays <= the wall line while below the landing band)', sideIn <= 0.5, JSON.stringify(r));
-  todo('M0-HIT-06b: SDI up from under the stage body never pushes the head into it (head stays >= the body bottom - 0.5)', upMin >= -0.5, JSON.stringify(r));
-  todo('M0-HIT-06b: ASDI down (held from before the hit) from 8 above the top ends hitlag with the feet at most 0.5 below the top', asdiEnd <= 0.5, JSON.stringify(r));
+  check('M0-HIT-06b: SDI down from 8 above the stage top stops at the top (feet never more than 0.5 below it during hitlag)', downMax <= 0.5, JSON.stringify(r));
+  check('M0-HIT-06b: SDI toward the side of the stage body never puts the victim inside it (x stays <= the wall line while below the landing band)', sideIn <= 0.5, JSON.stringify(r));
+  check('M0-HIT-06b: SDI up from under the stage body never pushes the head into it (head stays >= the body bottom - 0.5)', upMin >= -0.5, JSON.stringify(r));
+  check('M0-HIT-06b: ASDI down (held from before the hit) from 8 above the top ends hitlag with the feet at most 0.5 below the top', asdiEnd <= 0.5, JSON.stringify(r));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

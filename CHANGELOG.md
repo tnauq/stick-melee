@@ -1,3 +1,11 @@
+## 2026-12-05T16:47:00-06:00 [REVIEW] reviewed 51fb0a2
+- Health: OK (check.sh OK, index.html 2447 lines, parses, all fuzzes clean; browser-check OK).
+- Tests: 508/508 checks (10 TODO lines promoted: sections 88, 89, 98, 140); TODO 0/73.
+- DEV_RULES violations: none (5 commits, one per item in order, every diff hunk matches its spec).
+- VERIFIED: M0-DEF-04b (8aa86e1), M0-HIT-06b (f18fa77), M0-ATK-04 (376a149), M0-DEF-02b (565d6c3), M0-ATK-02 (51fb0a2). Reviewer audit M0-UI-01: 0 more title rows fit at 667x375 (last row ends at 354 of 375 px).
+- ROADMAP: DONE M0-HIT-06, M0-DEF-04, M0-ATK-04, M0-DEF-02b, M0-ATK-02, M0-UI-01; ASSIGNED 51fb0a2: M0-HIT-07b, M0-MOV-04, M0-HIT-09 (09a-09d), M1-ENG-03. M0 38/48.
+- Assigned: 1 M0-HIT-07b angle 361, 2 M0-MOV-04 wall jump per fighter, 3 START_STOCKS = 4, 4 M0-HIT-09 Melee KO scale (one commit), 5 M1-ENG-03 event bus. GDD updated (charge, SDI/ASDI collision, shield pushback, hitCircle).
+
 ## 2026-12-05T16:20:00-06:00 [IMPLEMENT] M0-ATK-02 Smash charge up to 60 frames
 - CHARGE_MAX = 60, CHARGE_HOLD = 0 (CHARGE_BONUS stays 0.367)
 - README controls wording updated to "up to 60 frames ... auto-fires at full"
