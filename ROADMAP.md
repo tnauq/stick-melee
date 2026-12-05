@@ -76,14 +76,14 @@ spec: Add a GDD section with a table (mechanic, Melee value, our value, reason, 
 done when: the section exists. Every later M0 item either fixes its difference or adds a row.
 
 ### M0-TEST-01 Frame-data dump and golden table
-status: TODO
+status: DONE [MANUAL] 2026-12-05 owner session (tests section 75 + tests/framedata.json, 111 entries: 37 reachable move variants x 3 fighters incl. charged smashes, heavy aerials/specials, ground/air specials, landing lag normal + L-cancel; a 1-frame nair startup change fails with an 18-line readable diff; FRAMEDATA_EXPECTED for assigned changes, GDD process rule 9). Throws, autocancel and per-fighter actions join the table with M0-GRAB-03, M1-ATK-04 and M0-DEF-03.
 area: test   deps: -   size: M
 why: No single place shows each move's real frame data as executed (startup, active frames, IASA, landing lag, autocancel window). The `attacks` table is input data, while `atkData` and fighter overrides change it at runtime.
 spec: A harness function `frameDataOf(fighter, move, heavy)` drives a player through the move and records: first active frame, last active frame, total frames until actionable, hitboxes per active frame (joint, offset, radius), damage, bkb, kbg, angle, landing lag (aerials, both L-cancelled and not) and autocancel windows (once M1-ATK-04 exists). Write the results to `tests/framedata.json`, committed by the reviewer as a golden file. A check fails when any value changes without the golden file being updated in the same review.
 done when: the golden file covers every move × 3 fighters × light/heavy. Changing one startup value in a scratch copy makes the check fail with a readable diff.
 
 ### M0-TEST-02 Pose distinctness test (pillar 3)
-status: TODO
+status: DONE [MANUAL] 2026-12-05 owner session (tests section 76: 58 states, 11 joints, 3-unit rule; found falling = fastfall = helpless, fixed by M0-ART-01)
 area: test   deps: -   size: M
 why: Pillar 3 ("every state has a distinct pose") is not measured anywhere.
 spec: For every state (each `ACTIONS` key, each attack type at its first active frame, idle, walk, dash, run, crouch, jumpsquat, rising, falling, fast-fall, helpless, tumble, ledge hang, shield, dizzy, grabbed, held), sample the joint positions the renderer draws (head, neck, hip, elbows, hands, knees, feet) relative to the hip and normalised by facing. Two states are "identical" if every joint is within 3 units. Keep an allow-list of intentional pairs (e.g. tech/walltech share a pose by spec).
@@ -341,6 +341,13 @@ area: eng   deps: -   size: S
 why: When a frame takes longer than 16.7 ms, the accumulator loop may run several `update()` calls in one rAF ("spiral of death" if uncapped) or drop time.
 spec: Cap at 4 sim steps per rAF. If the cap is hit, the game slows down instead of skipping. Record the policy in the GDD. Online (M4) will need a different policy.
 done when: a browser-check run with a throttled CPU (4×) shows no more than 4 updates per rAF and no stutter loop.
+
+### M0-ART-01 Distinct poses for fast-fall and helpless (found by M0-TEST-02)
+status: ASSIGNED d448ca5 ([READY] in REVIEW.md Backlog, tests section 76)
+area: art   deps: M0-TEST-02   size: S
+why: The pose test (section 76) finds falling, fast-falling and helpless (special fall) drawn with identical joints (all 11 within 3 units). Melee has a distinct special-fall animation, and a fast-fall should read at a glance (pillar 3).
+spec: New `ARM_POSES.helpless` (arms straight up, limp) and `ARM_POSES.fastfall`, new `AIR_LEGS.helpless` (legs dangling) and `AIR_LEGS.fastfall` (knees tucked), used by `armTarget` / `legTarget` before the generic airborne jump/fall pose.
+done when: the section 76 TODO line passes (no pose pair outside `POSE_SAME_OK`); all checks, including the frame-data golden file, still pass.
 
 ### M0-A11Y-01 Colour audit
 status: DONE [MANUAL] 2026-12-05 owner session (GDD "Colour audit": contrast + Machado CVD delta-E table)

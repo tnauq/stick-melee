@@ -1,3 +1,8 @@
+## 2026-12-05T02:10-06:00 [MANUAL] Roadmap M0 round 5: frame-data golden table, pose distinctness test, [READY] fall poses (owner session)
+- Reviewer-side only; index.html untouched; the e2483c7 review's assigned items unchanged.
+- ROADMAP DONE: M0-TEST-01 (tests section 75, `frameDataOf` + golden tests/framedata.json, 111 entries: every reachable move variant x 3 fighters with active frames, total, per-frame hitbox circles, dmg/bkb/kbg/angle as executed, aerial landing lag 14/7 style normal/L-cancel; a 1-frame nair startup change fails with 18 readable differences). New GDD process rule 9: the reviewer lists expected frame-data changes in `FRAMEDATA_EXPECTED` when assigning them. M0-TEST-02 (tests section 76: 58 states x 11 joints; falling = fastfall = helpless found).
+- New ROADMAP item M0-ART-01 (distinct fast-fall and helpless poses), ASSIGNED as [READY] Backlog item 3; spec run in a scratch copy: 0 shared pairs, all checks pass.
+- Tests: 414/414, todo 0/14.
 ## 2026-12-05T02:27:40-06:00 [IMPLEMENT] Melee fast-fall on down edge while falling
 
 - Fast-fall now triggers on inp.downEdge && vy >= 0 && !tumble (both the normal and helpless paths), not on held down with vy > 1.5.

@@ -70,13 +70,18 @@ At e2483c7: 408/408 checks, TODO 0/10. Do all 5 items. Global rules for every it
    - Change: both lines use `inp.downEdge && p.vy >= 0 && !p.tumble` instead of `inp.down && p.vy > 1.5` (keep `!p.onGround` / `!p.fastFalling` where they are).
    - Pitfall: `inp.downEdge` is already computed for every input source in `sampleP1Input` (keyboard, touch stick, pad), so phone and pad get the same rule; don't add a separate timer.
    - Done when: section 74, 2 TODO lines; its guard (tap after the apex fast-falls) still passes. Owner scratch run: all checks pass.
-3. M0-DEF-01b Shield break stun `(400 - percent) + 90` frames (490/440/390 at 0/50/100%). SmashWiki "Stun (effect)" confirms the formula for Melee but gives the mash value only for Smash 64 (4 frames per input). The Melee value is still [verify] before this can be [READY].
-4. M0-DEF-02b Shield pushback, growing with damage, with attacker pushback [verify].
-5. M0-HIT-06 SDI and ASDI (deps M0-HIT-02 DONE). This replaces the crouch-cancel `kbVy = 0` stand-in.
-6. M0-DEF-03 / M0-DEF-04 Roll, dodge and air-dodge frame data, air-dodge momentum [verify].
-7. M0-TEST-01 / M0-TEST-02 Frame-data golden file and pose distinctness test (reviewer-side harness work).
-8. Convert jab / ftilt / nair to angle 361 once M0-HIT-07 is DONE and the GDD says they should combo like Melee's (needs a GDD decision by the reviewer first).
-9. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+3. [READY] Distinct poses for fast-fall and helpless (ROADMAP M0-ART-01, found by the new pose test). Added by the owner session 2026-12-05.
+   - Why: section 76 (new M0-TEST-02 pose test, 58 states): falling = fastfall = helpless, all 11 joints within 3 units. The airborne branches of `armTarget` (search `if (!p.onGround) return pose(p.vy < 0 ? ARM_POSES.jump : ARM_POSES.fall);`) and `legTarget` (search `return fk(p.vy < 0 ? AIR_LEGS.jump : AIR_LEGS.fall);`) don't look at `helpless` or `fastFalling`.
+   - Change: add `ARM_POSES.helpless: { near: [170, 10], far: [160, 15] }` (arms straight up, limp) and `ARM_POSES.fastfall: { near: [150, 40], far: [130, 40] }`; add `AIR_LEGS.helpless: { near: [8, 10], far: [-8, 10] }` (legs dangle) and `AIR_LEGS.fastfall: { near: [70, 120], far: [45, 100] }` (knees tucked). In both functions, directly before those generic airborne lines: `helpless` first, then `fastFalling`.
+   - Pitfall: tumble, hitstun and air attacks are handled above those lines and must keep priority (helpless after up-B is set only when the attack ends). The hurtbox follows the feet, so tucked knees shrink a fast-faller's hurtbox a little; the owner scratch run shows every check (KO targets, recovery, frame-data golden file) still passes.
+   - Done when: section 76 TODO line "[READY] M0-ART-01" (0 pairs outside `POSE_SAME_OK`).
+4. M0-DEF-01b Shield break stun `(400 - percent) + 90` frames (490/440/390 at 0/50/100%). SmashWiki "Stun (effect)" confirms the formula for Melee but gives the mash value only for Smash 64 (4 frames per input). The Melee value is still [verify] before this can be [READY].
+5. M0-DEF-02b Shield pushback, growing with damage, with attacker pushback [verify].
+6. M0-HIT-06 SDI and ASDI (deps M0-HIT-02 DONE). This replaces the crouch-cancel `kbVy = 0` stand-in.
+7. M0-DEF-03 / M0-DEF-04 Roll, dodge and air-dodge frame data, air-dodge momentum [verify].
+8. DONE by the owner session 2026-12-05: M0-TEST-01 (section 75, tests/framedata.json; list expected changes in FRAMEDATA_EXPECTED when assigning a move change, GDD process rule 9) and M0-TEST-02 (section 76).
+9. Convert jab / ftilt / nair to angle 361 once M0-HIT-07 is DONE and the GDD says they should combo like Melee's (needs a GDD decision by the reviewer first).
+10. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.

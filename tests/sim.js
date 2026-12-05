@@ -2551,5 +2551,160 @@ function gestureAudio() {
   check('M0-MOV-02a (guard): a tap of down after the apex fast-falls', vyC === ff, `vy ${vyC.toFixed(2)}`);
 }
 
+// ---------- 75. ROADMAP M0-TEST-01: frame-data dump and golden table (owner session 2026-12-05) ----------
+// frameDataOf() drives a real player through each reachable move (ground normals + smashes, smashes at full charge, aerials and
+// specials light/heavy, specials on the ground and in the air) x 3 fighters and records what the sim actually executes: active
+// frames, total frames, hitbox circles per active frame (offset from the body, facing-normalised, radius), dmg/bkb/kbg/angle as
+// executed (atkData), and for aerials the landing lag without and with an L-cancel. tests/framedata.json is the reviewer's golden
+// copy: the check fails on any difference. To accept an intended change, the reviewer regenerates it in the same review:
+//   UPDATE_FRAMEDATA=1 node tests/sim.js
+// When the reviewer ASSIGNS an item that is meant to change frame data, it lists the affected entry keys (regex) in
+// FRAMEDATA_EXPECTED below, so the implementer's commits aren't blocked; those differences are printed, not failed. The next
+// review verifies them, regenerates the golden file and empties the list.
+const FRAMEDATA_EXPECTED = [];   // e.g. ['^stick/nair/', '/landingLag'] (matched against "<entry key>.<field>")
+function frameDataOf(fighter, move, o = {}) {
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
+  const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0];
+  b.x = pl.x + 20; a.x = pl.x + pl.w - 120; a.facing = 1;   // opponent far behind: no hits, no hitlag
+  if (o.air) { Object.assign(a, { y: pl.y - 420, onGround: false, vx: 0, vy: 0, jumps: 1 }); for (let i = 0; i < 3; i++) { a.y = pl.y - 420; a.vy = 0; g.update(); } }
+  const hb = g.opt('activeHitboxes'), atkData = g.opt('atkData');
+  g.startAttack(a, move, !!o.heavy, o.charge ? 1 + g.opt('CHARGE_BONUS') : 1);
+  const r1 = v => Math.round(v * 10) / 10;
+  const frames = []; let first = 0, last = 0, total = 0, data = null;
+  for (let f = 1; f <= 120; f++) {
+    if (o.air) { a.y = Math.min(a.y, pl.y - 300); }   // keep it airborne (uspecial / dspecial move it)
+    const circles = hb(a).map(h => [r1((h.x - a.x) * a.facing), r1(h.y - a.y), h.r]);
+    if (circles.length) { if (!first) first = f; last = f; frames.push(circles); if (!data) { const d = atkData(a); data = { dmg: d.dmg, bkb: r1(d.bkb), kbg: r1(d.kbg), angle: d.angle, groundAngle: d.groundAngle } } }
+    if (!a.attackFrame) { total = f - 1; break; }
+    g.update();
+  }
+  const out = { first, last, total, hitboxes: frames, ...(data || {}) };
+  if (o.air && ['nair', 'fair', 'bair', 'dair', 'uair', 'nspecial', 'sspecial', 'dspecial'].includes(move)) {
+    const land = lc => {
+      const g2 = boot(); g2.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g2.setCpu(false); ground(g2);
+      const c = p(g2, 0), pl2 = g2.platforms()[0]; p(g2, 1).x = pl2.x + 20;
+      Object.assign(c, { y: pl2.y - 40 - 30, onGround: false, vy: 0, vx: 0, jumps: 1 }); g2.update();
+      g2.startAttack(c, move, !!o.heavy); c.vy = 3;
+      let landed = -1, lag = 0;
+      for (let f = 0; f < 80; f++) {
+        g2.keys.KeyL = lc && f === 1; g2.update();
+        if (landed < 0 && c.onGround) landed = f;
+        if (landed >= 0) { if (c.action && c.action.type === 'landing') lag++; else if (f > landed) break; }
+      }
+      g2.keys.KeyL = false;
+      return lag;
+    };
+    out.landingLag = land(false); out.landingLagLC = land(true);
+  }
+  return out;
+}
+{
+  const GROUND = ['jab', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash'], AIR = ['nair', 'fair', 'bair', 'dair', 'uair'], SPECIAL = ['nspecial', 'sspecial', 'uspecial', 'dspecial'];
+  const dump = {};
+  for (const fighter of ['stick', 'brick', 'zip']) {
+    for (const m of GROUND) dump[`${fighter}/${m}/ground`] = frameDataOf(fighter, m);
+    for (const m of ['fsmash', 'usmash', 'dsmash']) dump[`${fighter}/${m}/ground/charged`] = frameDataOf(fighter, m, { charge: true });
+    for (const m of AIR) for (const heavy of [false, true]) dump[`${fighter}/${m}/air${heavy ? '/heavy' : ''}`] = frameDataOf(fighter, m, { air: true, heavy });
+    for (const m of SPECIAL) for (const air of [false, true]) for (const heavy of [false, true]) dump[`${fighter}/${m}/${air ? 'air' : 'ground'}${heavy ? '/heavy' : ''}`] = frameDataOf(fighter, m, { air, heavy });
+  }
+  const gp = path.join(__dirname, 'framedata.json');
+  if (process.env.UPDATE_FRAMEDATA) fs.writeFileSync(gp, JSON.stringify(dump, null, 0).replace(/\},"/g, '},\n"') + '\n');
+  const golden = tryVal(() => JSON.parse(fs.readFileSync(gp, 'utf8')));
+  const diffs = [], expected = [];
+  if (golden) {
+    for (const k of new Set([...Object.keys(golden), ...Object.keys(dump)])) {
+      const A = golden[k], B = dump[k];
+      if (!A || !B) { diffs.push(`${k}: ${A ? 'missing now' : 'new entry'}`); continue; }
+      for (const f of new Set([...Object.keys(A), ...Object.keys(B)])) if (JSON.stringify(A[f]) !== JSON.stringify(B[f])) {
+        const line = `${k}.${f}: golden ${JSON.stringify(A[f]).slice(0, 60)} -> now ${JSON.stringify(B[f]).slice(0, 60)}`;
+        (FRAMEDATA_EXPECTED.some(re => new RegExp(re).test(`${k}.${f}`)) ? expected : diffs).push(line);
+      }
+    }
+  }
+  const allActive = Object.entries(dump).filter(([k, v]) => !v.first).map(([k]) => k);
+  check('M0-TEST-01: every reachable move x 3 fighters has active frames and a hitbox (frame-data dump)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
+  check('M0-TEST-01: executed frame data matches the golden table tests/framedata.json (regenerate with UPDATE_FRAMEDATA=1 only for an intended change, in the same review)',
+    !!golden && diffs.length === 0, golden ? (diffs.length ? `${diffs.length} differences: ${diffs.slice(0, 6).join(' | ')}` : `${Object.keys(golden).length} entries, no unexpected difference`) + (expected.length ? `; ${expected.length} expected (FRAMEDATA_EXPECTED): ${expected.slice(0, 4).join(' | ')}` : '') : 'tests/framedata.json missing');
+}
+
+// ---------- 76. ROADMAP M0-TEST-02: pose distinctness (pillar 3) (owner session 2026-12-05) ----------
+// Samples the 11 drawn joints (head, shoulder, hip, near/far elbow + hand, near/far knee + foot) in the body's own frame
+// (hip at 0,0, facing right, body tilt applied as drawStick does) for every state, and lists every pair of states whose joints
+// are all within 3 units. Pairs not in POSE_SAME_OK (intentional sharing) are TODO-FAIL until they get a distinct pose.
+const POSE_SAME_OK = [['tech', 'walltech']];   // frozen after M0 except by review
+function poseOf(g, q) {
+  const bp = g.opt('bodyPose')(q), arm = q.arm, leg = q.leg, aj = g.armJoints, lj = g.legJoints;
+  const th = bp.tilt * Math.PI / 180, pv = bp.pivot || 0, sy = bp.headY + 28;
+  const rot = ([x, y]) => { const yy = y - pv; return [x * Math.cos(th) - yy * Math.sin(th), x * Math.sin(th) + yy * Math.cos(th) + pv]; };
+  const n = aj(arm.nS, arm.nE), f = aj(arm.fS, arm.fE), nl = lj(leg.nH, leg.nK), fl = lj(leg.fH, leg.fK);
+  return [[0, bp.headY], [0, sy], [0, 0], [n.ex, sy + n.ey], [n.hx, sy + n.hy], [f.ex, sy + f.ey], [f.hx, sy + f.hy],
+    [nl.kx, nl.ky], [nl.fx, nl.fy], [fl.kx, fl.ky], [fl.fx, fl.fy]].map(rot);
+}
+{
+  const fresh = () => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1; b.x = pl.x + 20; b.facing = 1; return { g, a, b, pl }; };
+  const air = (g, a, pl, extra = {}) => { Object.assign(a, { y: pl.y - 400, onGround: false, vx: 0, vy: 0, jumps: 1 }, extra); };
+  const S = {};
+  const take = (name, fn) => { try { const r = fn(); if (r) S[name] = r; } catch (e) { S[name + ' (error: ' + e.message + ')'] = null; } };
+  const hold = (g, k, n) => { g.keys[k] = true; steps(g, n); };
+  take('idle', () => { const { g, a } = fresh(); steps(g, 10); return poseOf(g, a); });
+  take('walk', () => { const { g, a } = fresh(); hold(g, 'KeyD', 12); return poseOf(g, a); });
+  take('dash', () => { const { g, a } = fresh(); g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); hold(g, 'KeyD', 12); return poseOf(g, a); });
+  take('crouch', () => { const { g, a } = fresh(); hold(g, 'KeyS', 12); return poseOf(g, a); });
+  take('shield', () => { const { g, a } = fresh(); hold(g, 'KeyL', 12); return poseOf(g, a); });
+  take('jumpsquat', () => { const { g, a } = fresh(); g.keys.KeyW = true; g.update(); g.keys.KeyW = false; return a.jumpsquat > 0 ? poseOf(g, a) : null; });
+  take('rising', () => { const { g, a } = fresh(); hold(g, 'KeyW', 8); return a.vy < -2 ? poseOf(g, a) : null; });
+  take('falling', () => { const { g, a, pl } = fresh(); air(g, a, pl); steps(g, 10); return poseOf(g, a); });
+  take('fastfall', () => { const { g, a, pl } = fresh(); air(g, a, pl, { vy: 4 }); steps(g, 4); a.fastFalling = true; steps(g, 6); return poseOf(g, a); });
+  take('helpless', () => { const { g, a, pl } = fresh(); air(g, a, pl, { vy: 3, helpless: true }); steps(g, 8); return poseOf(g, a); });
+  take('hitstun', () => { const { g, a, pl } = fresh(); air(g, a, pl, { hitstun: 30, tumble: false }); steps(g, 8); return poseOf(g, a); });
+  take('tumble', () => { const { g, a, pl } = fresh(); air(g, a, pl, { hitstun: 40, tumble: true }); steps(g, 8); return poseOf(g, a); });
+  take('ledge', () => { const { g, a, pl } = fresh(); Object.assign(a, { x: pl.x - 8, y: pl.y - 10, onGround: false, vx: 0, vy: 2, ledgeInvUsed: false }); for (let i = 0; i < 12 && !a.ledge; i++) g.update(); steps(g, 4); return a.ledge ? poseOf(g, a) : null; });
+  const grabPair = () => { const { g, a, b, pl } = fresh(); b.x = a.x + 40; b.facing = -1; g.startAction(a, 'grab'); steps(g, 12); return { g, a, b }; };
+  take('hold', () => { const { g, a } = grabPair(); steps(g, 6); return a.action && a.action.type === 'hold' ? poseOf(g, a) : null; });
+  take('grabbed', () => { const { g, b } = grabPair(); steps(g, 6); return b.action && b.action.type === 'grabbed' ? poseOf(g, b) : null; });
+  take('pummel', () => { const { g, a } = grabPair(); g.startAction(a, 'pummel'); steps(g, 7); return a.action && a.action.type === 'pummel' ? poseOf(g, a) : null; });
+  for (const kind of ['fthrow', 'bthrow', 'uthrow', 'dthrow']) take('throw:' + kind, () => { const { g, a } = grabPair(); g.startAction(a, 'throw', { kind }); steps(g, 6); return a.action && a.action.type === 'throw' ? poseOf(g, a) : null; });
+  const ACT = g0.opt('ACTIONS');
+  const skip = new Set(['hold', 'grabbed', 'pummel', 'throw', 'grab']);
+  for (const type of Object.keys(ACT)) {
+    if (skip.has(type)) continue;
+    take(type, () => {
+      const { g, a, pl } = fresh();
+      if (type === 'airdodge') air(g, a, pl);
+      if (/^ledge/.test(type)) { Object.assign(a, { x: pl.x - 8, y: pl.y - 10, onGround: false, vx: 0, vy: 2 }); for (let i = 0; i < 12 && !a.ledge; i++) g.update(); steps(g, 8); a.ledge = false; }
+      g.startAction(a, type, type === 'roll' || type === 'techroll' ? { dir: 1 } : {});
+      const k = type === 'ledgeattack' ? 24 : Math.min(8, Math.max(1, Math.floor(ACT[type].dur / 3)));   // ledge attack: sample the kick (frames 22-30)
+      for (let i = 0; i < k && a.action && a.action.type === type; i++) g.update();
+      return a.action && a.action.type === type ? poseOf(g, a) : null;
+    });
+  }
+  take('grab', () => { const { g, a } = fresh(); g.startAction(a, 'grab'); steps(g, 7); return a.action && a.action.type === 'grab' ? poseOf(g, a) : null; });
+  // attacks at their first active frame
+  const AIRS = ['nair', 'fair', 'bair', 'dair', 'uair'], SPECIALS = ['nspecial', 'sspecial', 'uspecial', 'dspecial'];
+  for (const m of Object.keys(g0.attacks)) {
+    for (const inAir of SPECIALS.includes(m) ? [false, true] : [AIRS.includes(m)]) {
+      take(m + (SPECIALS.includes(m) ? (inAir ? '/air' : '/ground') : ''), () => {
+        const { g, a, pl } = fresh(); if (inAir) air(g, a, pl);
+        g.startAttack(a, m);
+        const hb = g.opt('activeHitboxes');
+        for (let i = 0; i < 40 && a.attackFrame; i++) { if (inAir) a.y = Math.min(a.y, pl.y - 300); if (hb(a).length) return poseOf(g, a); g.update(); }
+        return null;
+      });
+    }
+  }
+  const names = Object.keys(S), bad = names.filter(n => !S[n]);
+  const same = [];
+  const okPair = (x, y) => POSE_SAME_OK.some(([u, v]) => (u === x && v === y) || (u === y && v === x));
+  for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
+    const A = S[names[i]], B = S[names[j]]; if (!A || !B) continue;
+    if (A.every((pt, k) => Math.hypot(pt[0] - B[k][0], pt[1] - B[k][1]) <= 3)) same.push([names[i], names[j]]);
+  }
+  const unexpected = same.filter(([x, y]) => !okPair(x, y));
+  check('M0-TEST-02: every state can be sampled for the pose test', bad.length === 0, `${names.length - bad.length} states` + (bad.length ? `, not reached: ${bad.join(', ')}` : ''));
+  todo('[READY] M0-ART-01: no two states share a pose (all 11 joints within 3 units) unless listed in POSE_SAME_OK',
+    unexpected.length === 0, `${unexpected.length} pairs: ${unexpected.map(x => x.join('=')).join(', ')}; allowed: ${same.filter(([x, y]) => okPair(x, y)).map(x => x.join('=')).join(', ') || 'none'}`);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;
