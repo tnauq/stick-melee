@@ -1,3 +1,11 @@
+## 2026-12-05T12:40:00-06:00 [IMPLEMENT] M0-INPUT-02 one STICK threshold table
+- Added const STICK = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5 } above sampleP1Input.
+- All threshold literals in sampleP1Input and pollPadButtons now read from STICK.
+- check.sh: OK (475 passed)
+- TODOs:
+  TODO-PASS  M0-INPUT-02: STICK holds { activeTouch 0.12, deadzone 0.15, move 0.12, tilt 0.35, smash 0.6, cstick 0.7, trigger 0.3, button 0.5 } and sampleP1Input / pollPadButtons contain no literal threshold  (STICK {"activeTouch":0.12,"deadzone":0.15,"move":0.12,"tilt":0.35,"smash":0.6,"cstick":0.7,"trigger":0.3,"button":0.5}; literals [["sampleP1Input",[]],["pollPadButtons",[]]])
+  TODO-PASS  M0-INPUT-02: the threshold is read from the table: with STICK.smash = 0.9 the same 0.7 push walks  (walk)
+
 ## 2026-12-05T12:35:00-06:00 [IMPLEMENT] M0-MOV-02b per-fighter air jumps
 - FIGHTERS.stick/brick/zip.airJumps = 1.
 - All p.jumps = 2 replaced with 1 + p.s.airJumps; p.jumps = 1 with p.s.airJumps (player literals keep jumps: 2).

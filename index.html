@@ -286,7 +286,7 @@ function spawnParticles(x, y, n, dir = 0, palette = null) {
       vx: spread + dir * 4 + (Math.random() - 0.5) * 3,
       vy: (Math.random() - 0.5) * 8 - 3,
       life: 14 + Math.random() * 10,
-      color: palette ? palette[Math.floor(Math.random() * palette.length)] : (Math.random() > 0.6 ? '#fff' : (Math.random() > 0.5 ? '#ff0' : '#f80'))
+      color: palette ? palette[Math.floor(Math.random() * palette.length)] : (Math.random() > 0.6 ? '#fff' : (Math.random() > STICK.button ? '#ff0' : '#f80'))
     });
   }
 }
@@ -973,6 +973,7 @@ const KEYMAPS_2P = [
 function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
 
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
+const STICK = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5 };
 function sampleP1Input(p, slot = 0) {
   const S = inState[slot], two = isTwoP();
   const KM = two ? KEYMAPS_2P[slot] : KEYMAP_1P;
@@ -988,7 +989,7 @@ function sampleP1Input(p, slot = 0) {
   }
   if (kx === 0) S.kbDash = false;
   S.prevKx = kx;
-  let analog = slot === 0 && joyActive && Math.hypot(joyDx, joyDy) > 0.12;
+  let analog = slot === 0 && joyActive && Math.hypot(joyDx, joyDy) > STICK.activeTouch;
   let stickX = analog ? joyDx : kx;
   let stickY = analog ? joyDy : ky;
   // Gamepad (standard mapping, first connected). ORs with keyboard/touch.
@@ -1000,13 +1001,13 @@ function sampleP1Input(p, slot = 0) {
     const mine = two ? (padList[slot] ? [padList[slot]] : []) : padList.slice(0, 1);
     for (let i = 0; i < mine.length; i++) {
       const gp = mine[i];
-      const dz = 0.15;
+      const dz = STICK.deadzone;
       let gsx = gp.axes[0] || 0, gsy = gp.axes[1] || 0;
       if (Math.hypot(gsx, gsy) < dz) { gsx = 0; gsy = 0; }
       if (Math.abs(gsx) > Math.abs(stickX) || Math.abs(gsy) > Math.abs(stickY)) {
         stickX = gsx; stickY = gsy; analog = Math.hypot(gsx, gsy) > dz;
       }
-      const b = idx => gp.buttons[idx] && (gp.buttons[idx].pressed || (gp.buttons[idx].value || 0) > 0.5);
+      const b = idx => gp.buttons[idx] && (gp.buttons[idx].pressed || (gp.buttons[idx].value || 0) > STICK.button);
       const bv = idx => gp.buttons[idx] && (gp.buttons[idx].value || 0);
       const lay = padLayout(), any = list => list.some(b);
       if (!padMenuLock) {   // A/B that just pressed a menu button stay ignored until released
@@ -1015,10 +1016,10 @@ function sampleP1Input(p, slot = 0) {
         gpJump = gpJump || any(lay.jump);
       }
       gpGrab = gpGrab || any(lay.grab);
-      gpShield = gpShield || bv(6) > 0.3 || bv(7) > 0.3;
+      gpShield = gpShield || bv(6) > STICK.trigger || bv(7) > STICK.trigger;
       const rsx = gp.axes[2] || 0, rsy = gp.axes[3] || 0;
       let dir = -1;
-      if (Math.hypot(rsx, rsy) > 0.7) {
+      if (Math.hypot(rsx, rsy) > STICK.cstick) {
         // 8-way index (0..7). atan2(y,x): 0=right, increasing CCW; map to 0-7.
         const ang = Math.atan2(-rsy, rsx); // invert y so up is positive
         dir = Math.round(ang / (Math.PI / 4)) & 7;
@@ -1029,16 +1030,16 @@ function sampleP1Input(p, slot = 0) {
     }
   }
   // Tap-jump: up jumps. On the analog stick, a gentle tilt up (0.35-0.6) is "up" for attacks without jumping.
-  const jump = (analog ? stickY < -0.6 : ky < 0) || gpJump;
+  const jump = (analog ? stickY < -STICK.smash : ky < 0) || gpJump;
   const attackHeld = any(KM.attack) || T.attack || gpAttack;
   const grabHeld = any(KM.grab) || gpGrab;
   const specialHeld = any(KM.special) || T.special || gpSpecial;
   p.input = {
     stickX, stickY, analog,
-    move: Math.abs(stickX) > 0.12 ? stickX : 0,
-    dash: analog ? Math.abs(stickX) > 0.6 : S.kbDash,
-    up: stickY < -0.35,
-    down: stickY > 0.35,
+    move: Math.abs(stickX) > STICK.move ? stickX : 0,
+    dash: analog ? Math.abs(stickX) > STICK.smash : S.kbDash,
+    up: stickY < -STICK.tilt,
+    down: stickY > STICK.tilt,
     jump,
     jumpPressed: jump && !S.prevJump,
     attackHeld, specialHeld,
@@ -1049,13 +1050,13 @@ function sampleP1Input(p, slot = 0) {
     cstick,
   };
   const shield = p.input.shield;
-  const side = Math.abs(stickX) > 0.6 ? Math.sign(stickX) : 0;
-  const downNow = stickY > 0.6;
+  const side = Math.abs(stickX) > STICK.smash ? Math.sign(stickX) : 0;
+  const downNow = stickY > STICK.smash;
   p.input.shieldPressed = shield && !S.prevShield;
   p.input.sideEdge = side !== 0 && side !== S.prevSide ? side : 0;   // "flick" left/right
   p.input.downEdge = downNow && !S.prevDown;
   // SDI: a new stick direction (8-way) past 0.6 = one nudge
-  const oct = Math.hypot(stickX, stickY) > 0.6 ? Math.round(Math.atan2(stickY, stickX) / (Math.PI / 4)) & 7 : -1;
+  const oct = Math.hypot(stickX, stickY) > STICK.smash ? Math.round(Math.atan2(stickY, stickX) / (Math.PI / 4)) & 7 : -1;
   p.input.sdi = oct >= 0 && oct !== S.prevOct ? { x: Math.cos(oct * Math.PI / 4), y: Math.sin(oct * Math.PI / 4) } : null;
   S.prevOct = oct;
   S.prevShield = shield; S.prevSide = side; S.prevDown = downNow; S.prevGrab = grabHeld;
@@ -1158,8 +1159,8 @@ function controlPlayer(p, inp) {
   // Air dodge: shield in the air. Directional dodges keep momentum (wavedash into the ground).
   if (inp.shieldPressed && !p.onGround && !attacking && !p.pending) {
     const m = Math.hypot(inp.stickX, inp.stickY);
-    const ux = m > 0.3 ? inp.stickX / m : 0, uy = m > 0.3 ? inp.stickY / m : 0;
-    startAction(p, 'airdodge', { vx: ux * 9.5, vy: uy * 9.5, mag: m > 0.3 ? 1 : 0 });
+    const ux = m > STICK.trigger ? inp.stickX / m : 0, uy = m > STICK.trigger ? inp.stickY / m : 0;
+    startAction(p, 'airdodge', { vx: ux * 9.5, vy: uy * 9.5, mag: m > STICK.trigger ? 1 : 0 });
     p.fastFalling = false;
     return;
   }
@@ -1491,8 +1492,8 @@ function ledgeOptions(p) {
     if (inp.jumpPressed) opt = 'jump';
     else if (inp.attackPressed || inp.specialPressed) opt = 'attack';
     else if (inp.shieldPressed) opt = 'roll';
-    else if (inp.move * toward > 0.3) opt = 'getup';
-    else if (inp.move * side > 0.3 || inp.down) opt = 'drop';
+    else if (inp.move * toward > STICK.trigger) opt = 'getup';
+    else if (inp.move * side > STICK.trigger || inp.down) opt = 'drop';
   }
   if (!opt) return false;
   p.ledge = false; p.fastFalling = false;
@@ -1518,8 +1519,8 @@ function actionInput(p, inp) {
     else {
       let kind = null;
       if (inp.stickY < -0.5) kind = 'uthrow';
-      else if (inp.stickY > 0.5) kind = 'dthrow';
-      else if (Math.abs(inp.stickX) > 0.5) kind = Math.sign(inp.stickX) === p.facing ? 'fthrow' : 'bthrow';
+      else if (inp.stickY > STICK.button) kind = 'dthrow';
+      else if (Math.abs(inp.stickX) > STICK.button) kind = Math.sign(inp.stickX) === p.facing ? 'fthrow' : 'bthrow';
       if (kind) startAction(p, 'throw', { kind });
     }
   } else if (a.type === 'knockdown' && a.t >= 10) {
@@ -2151,7 +2152,7 @@ function pollPadButtons() {
     const gp = pads[i];
     if (!gp) continue;
     const b = gp.buttons && gp.buttons[9];
-    if (b && (b.pressed || (b.value || 0) > 0.5)) start = true;   // Start on any connected pad (P2's pad too)
+    if (b && (b.pressed || (b.value || 0) > STICK.button)) start = true;   // Start on any connected pad (P2's pad too)
   }
   if (start && !prevStart) {
     if (matchState === 'menu' || matchState === 'gameOver') startMatch();
@@ -2160,12 +2161,12 @@ function pollPadButtons() {
   prevStart = start;
   // Menu navigation on any pad: left stick / D-pad up-down moves the highlight, A presses it, B resumes from pause.
   const nav = { up: false, down: false, a: false, b: false };
-  const btn = (gp, i) => { const b = gp.buttons && gp.buttons[i]; return !!(b && (b.pressed || (b.value || 0) > 0.5)); };
+  const btn = (gp, i) => { const b = gp.buttons && gp.buttons[i]; return !!(b && (b.pressed || (b.value || 0) > STICK.button)); };
   for (let i = 0; i < (pads ? pads.length : 0); i++) {
     const gp = pads[i]; if (!gp) continue;
     const ay = gp.axes && gp.axes.length > 1 ? gp.axes[1] : 0;
-    if (ay < -0.6 || btn(gp, 12)) nav.up = true;
-    if (ay > 0.6 || btn(gp, 13)) nav.down = true;
+    if (ay < -STICK.smash || btn(gp, 12)) nav.up = true;
+    if (ay > STICK.smash || btn(gp, 13)) nav.down = true;
     if (btn(gp, 0)) nav.a = true;
     if (btn(gp, 1)) nav.b = true;
   }
