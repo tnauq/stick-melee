@@ -1,3 +1,14 @@
+## 2026-12-05T15:50:00-06:00 [IMPLEMENT] M0-DEF-03 Melee roll/spot/air dodge frame data per fighter
+- ACTIONS.roll 31 [4,19], spotdodge 22 [2,15], airdodge 49 [4,29].
+- FIGHTERS.stick.actions.spotdodge 27 [2,18]; brick.actions roll 34 [4,19] spotdodge 32 [3,20].
+- New actionData(p, type) merges ACTIONS + fighter override; used by startAction and isIntangible.
+- ROLL_DIST=74, roll spd = ROLL_DIST / (dur - 6).
+- Slight spin distinction in actionPose so roll != techroll pose (section 76).
+- check.sh: OK (485 passed)
+- TODOs:
+  TODO-PASS  M0-DEF-03: roll and spot dodge per fighter: Stick 31 (4-19) / 27 (2-18), Zip 31 (4-19) / 22 (2-15), Brick 34 (4-19) / 32 (3-20)  ({"stick":{"roll":{"dur":31,"inv":[4,19],"dist":74},"spot":{"dur":27,"inv":[2,18],"dist":0}},"zip":{"roll":{"dur":31,"inv":[4,19],"dist":74},"spot":{"dur":22,"inv":[2,15],"dist":0}},"brick":{"roll":{"dur":34,"inv":[4,19],"dist":74},"spot":{"dur":32,"inv":[3,20],"dist":0}}})
+  TODO-PASS  M0-DEF-03: air dodge 49 frames, intangible 4-29, every fighter  ({"stick":{"dur":49,"inv":[4,29],"dist":0},"zip":{"dur":49,"inv":[4,29],"dist":0},"brick":{"dur":49,"inv":[4,29],"dist":0}})
+
 ## 2026-12-05T15:35:00-06:00 [IMPLEMENT] M0-HIT-06 SDI and ASDI in Melee units, floorhugging
 - Added MELEE_SCALE=5.26, SDI_DIST=6*MELEE_SCALE, ASDI_DIST=3*MELEE_SCALE.
 - cstickHeld in sampleP1Input when hypot > STICK.cstick.

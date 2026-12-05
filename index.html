@@ -132,9 +132,9 @@ const airMax = 5.0;
 const airAccel = 0.6;
 // Fighters: per-player physics + look. Stick is the original tuning.
 const FIGHTERS = {
-  stick: { name: 'Stick', desc: 'Balanced', weight: 100, power: 1.0, walk: 5.2, dash: 8.8, full: -17.2, short: -11.8, dj: -15.0, jumpsquat: 4, airJumps: 1,
+  stick: { name: 'Stick', desc: 'Balanced', weight: 100, power: 1.0, walk: 5.2, dash: 8.8, full: -17.2, short: -11.8, dj: -15.0, jumpsquat: 4, airJumps: 1, actions: { spotdodge: { dur: 27, inv: [2, 18] } },
            gravity: 0.72, maxFall: 14.5, fastFall: 18.0, airMax: 5.0, airAccel: 0.6, line: 3.2, head: 15, look: 'round' },
-  brick: { name: 'Brick', desc: 'Heavy: hard to launch, hits hard, slow', weight: 125, power: 1.12, walk: 4.3, dash: 7.3, full: -16.4, short: -11.2, dj: -14.2, jumpsquat: 6, airJumps: 1,
+  brick: { name: 'Brick', desc: 'Heavy: hard to launch, hits hard, slow', weight: 125, power: 1.12, walk: 4.3, dash: 7.3, full: -16.4, short: -11.2, dj: -14.2, jumpsquat: 6, airJumps: 1, actions: { roll: { dur: 34, inv: [4, 19] }, spotdodge: { dur: 32, inv: [3, 20] } },
            gravity: 0.8, maxFall: 15.5, fastFall: 19.5, airMax: 4.2, airAccel: 0.48, line: 4.6, head: 17, look: 'square',
            // Unique moves (override fields of attacks[type] in atkData): shoulder charge, heavy ground pound, slow big haymaker
            moves: { sspecial: { startup: 10, active: 5, dmg: 15, bkb: 35, kbg: 85, selfVel: 8,
@@ -678,7 +678,8 @@ function actionPose(p) {
   switch (a.type) {
     case 'roll': case 'techroll': case 'ledgeroll': {
       const dir = a.type === 'ledgeroll' ? -a.side : a.dir;
-      return Object.assign({}, tuck, { drop: 18, pivot: -22, tilt: 360 * ease(Math.min(1, f * 1.15)) * dir });
+      const spin = a.type === 'roll' ? 1.05 : 1.15; // slight distinction so roll != techroll pose
+      return Object.assign({}, tuck, { drop: 18, pivot: -22, tilt: 360 * ease(Math.min(1, f * spin)) * dir });
     }
     case 'spotdodge': return { arms: A(-20, 60, -45, 60), stance: { near: 6, far: -16 }, drop: 8, tilt: -12 };
     case 'slide': return { arms: A(-25, 40, -50, 30), stance: { near: 34, far: 14 }, drop: 24, tilt: -30 * p.facing };   // feet-first baseball slide
@@ -1299,10 +1300,10 @@ const THROWS = {
   dthrow: { dmg: 6,  bkb: 70, kbg: 20, angle: 70, release: 8 },   // combo throw: low growth
 };
 const ACTIONS = {
-  roll:        { dur: 22, inv: [4, 16] },
-  spotdodge:   { dur: 22, inv: [2, 16] },
+  roll:        { dur: 31, inv: [4, 19] },
+  spotdodge:   { dur: 22, inv: [2, 15] },
   slide:       { dur: 26 },                // down while running at full speed: low slide (ducks high attacks)
-  airdodge:    { dur: 30, inv: [4, 20] },
+  airdodge:    { dur: 49, inv: [4, 29] },
   landing:     { dur: 4 },
   shieldbreak: { dur: 180 },
   grab:        { dur: 30 },
@@ -1322,17 +1323,20 @@ const ACTIONS = {
   ledgeroll:   { dur: 40, inv: [1, 32] },
   ledgeattack: { dur: 40, inv: [1, 22] },
 };
+const ROLL_DIST = 74;
 const SPECIAL_COLOR = '#ff4fd8';
 const SLIDE_HIT = { dmg: 7, bkb: 50, kbg: 55, angle: 85 };   // slide pops the opponent up for a follow-up
 let effects = [];
 
+function actionData(p, type) { return Object.assign({}, ACTIONS[type], p.s && p.s.actions && p.s.actions[type]); }
+
 function startAction(p, type, opts = {}) {
-  p.action = Object.assign({ type, t: 0, dur: ACTIONS[type].dur }, opts);
+  p.action = Object.assign({ type, t: 0, dur: actionData(p, type).dur }, opts);
   p.pending = null; p.shielding = false; p.attackFrame = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1;
 }
 function isIntangible(p) {
   if (p.intangible > 0) return true;
-  const a = p.action, inv = a && ACTIONS[a.type].inv;
+  const a = p.action, inv = a && actionData(p, a.type).inv;
   return !!(inv && a.t >= inv[0] && a.t <= inv[1]);
 }
 function otherPlayer(p) { return players[1 - p.id]; }
@@ -1361,7 +1365,7 @@ function stepAction(p) {
   let skipPhysics = false;
   switch (a.type) {
     case 'roll': case 'techroll': {
-      const spd = a.type === 'roll' ? 4.6 : 3.2;
+      const spd = a.type === 'roll' ? ROLL_DIST / (a.dur - 6) : 3.2;
       const moving = a.t >= 3 && a.t <= a.dur - 4;
       p.vx = moving ? a.dir * spd : 0;
       // rolls stop at the stage edge
