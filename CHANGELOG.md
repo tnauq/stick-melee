@@ -1,3 +1,9 @@
+## 2026-12-05T02:22:00-06:00 [IMPLEMENT] Remove CPU wall-jump velocity override
+
+- Deleted the p2.vx = -p2.wallDir * 6 line after wallJump(p2) that was cancelling the kick (rule 8 violation).
+- tools/check.sh: OK (2364 lines, 411 passed, todo 6/13).
+- TODO-PASS  Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in 10+/12 spots, and still recovers in 10+/12  (kicks 12/12, recovered 12/12, up-B after the kick 8: bsL:k0+ bsR:k0+ bbL:k0+ bbR:k0+ bzL:k0+ bzR:k0+ fsL:k0+ fsR:k0+ fbL:k0+ fbR:k0+ fzL:k0+ fzR:k0+)
+
 ## 2026-12-05T02:18:30-06:00 [IMPLEMENT] KO slowmo is sim freeze on alternate frames
 
 - loop() always uses fixed step. In update(), slowmo decrements and returns early on odd frames so the sim freezes every other frame.

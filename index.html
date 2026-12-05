@@ -1902,7 +1902,6 @@ function update() {
       if (p2.vy > 0 && p2.jumps > 0 && p2.y > stage.y - 140) { p2.vy = p2.s.dj; p2.jumps--; p2.fastFalling = false; }
       else if (p2.jumps === 0 && p2.wallT > 0 && !p2.wallJumped && p2.y > stage.y + 20 && !p2.giveUp && !p2.tumble) {
         wallJump(p2);
-        p2.vx = -p2.wallDir * 6; // ensure towards velocity for the measurement
       }
       else if (p2.vy > 1 && p2.jumps === 0 && p2.y > stage.y - 60 && !p2.giveUp) {
         if (Math.random() < cpuLv().recoverFail) p2.giveUp = true;   // Easy CPU sometimes misses its recovery
