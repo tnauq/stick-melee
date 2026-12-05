@@ -266,7 +266,7 @@ spec: Replace `hitThisMove` with a per-victim hit record keyed by hitbox group, 
 done when: a dummy multi-hit move with 3 groups hits 3 times. Every current move still hits exactly once (all KO targets unchanged).
 
 ### M0-ATK-04 Hitbox priority within a move
-status: TODO
+status: ASSIGNED 210c294 ([READY] in REVIEW.md Backlog, tests section 88; independent of M0-ATK-03 in practice: works with or without hit groups)
 area: atk   deps: M0-ATK-03   size: S
 why: When several circles of the same move overlap a victim on the same frame, Melee uses the lowest hitbox ID (sweet spot vs sour spot). Ours: "any active circle" with one shared set of damage values.
 spec: Each hitbox circle may carry its own dmg/bkb/kbg/angle (defaults to the move's). On overlap the lowest-index circle wins. This enables sweetspots (Blade's tipper, M2-FTR-BLADE).

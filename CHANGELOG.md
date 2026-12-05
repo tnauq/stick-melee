@@ -1,3 +1,8 @@
+## 2026-12-05T04:42-06:00 [MANUAL] Roadmap M0 round 11: [READY] sweet / sour hitboxes (owner session)
+- Reviewer-side only; index.html untouched.
+- ROADMAP ASSIGNED as [READY] Backlog item 11: M0-ATK-04 (section 88: a dummy move with a 20% sweet circle at index 0 hits for its 5% base everywhere; target `hitCircle` + per-circle dmg/bkb/kbg/angle merged in `atkData(p, hb)`, lowest circle wins). Scratch run: all checks pass, frame-data golden unchanged.
+- Tests: 438/438.
+
 ## 2026-12-05T04:05-06:00 [MANUAL] Roadmap M0 round 10: [READY] wavedash by traction + Melee ledge intangibility (owner session)
 - Reviewer-side only; index.html untouched.
 - ROADMAP ASSIGNED as [READY] Backlog item 9: M0-DEF-04 (section 86: every fighter wavedashes 65 units; per-fighter `slideFriction` Zip 0.96 / Stick 0.92 / Brick 0.86 gives 73 / 65 / 56 in a scratch run, all checks pass; 0.955 / 0.87 was too close). Guard: every fighter wavedashes 40+ with a 10-frame landing.

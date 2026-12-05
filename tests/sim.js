@@ -3020,5 +3020,24 @@ function poseOf(g, q) {
   todo('[READY] M0-LEDGE-01: after a drop the ledge is taken again on frame 29 or 30 at the earliest (29-frame regrab lock; today 20)', r.relock === 29 || r.relock === 30, JSON.stringify(r));
 }
 
+// ---------- 88. [READY] ROADMAP M0-ATK-04: per-circle hit data, lowest circle wins (TODO until assigned and verified) ----------
+// Melee: when several hitboxes of one move overlap the victim, the lowest hitbox ID wins (sweet spot vs sour spot, Marth's tipper).
+// Ours: any active circle hits with the move's single dmg/bkb/kbg/angle. Target: a circle may carry its own dmg / bkb / kbg / angle
+// (merged before heavy / charge / fighter power); on overlap the lowest-index circle's values are used.
+{
+  const tip = g => { g.attacks.tipper = { startup: 2, active: 6, recovery: 6, dmg: 5, bkb: 10, kbg: 50, angle: 45,
+    hitboxes: [{ joint: 'body', dx: 40, dy: 0, r: 12, dmg: 20, kbg: 120 }, { joint: 'body', dx: 20, dy: 0, r: 30 }] }; };
+  const hitAt = dx => {
+    const g = boot(); ground(g); tip(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0; g.startAttack(a, 'tipper');
+    for (let i = 0; i < 20; i++) { Object.assign(v, { x: a.x + dx, y: a.y, vx: 0, vy: 0, kbVx: 0, kbVy: 0, shielding: false, attackFrame: 0, hitstun: 0, action: null }); g.update(); if (v.hp) break; }
+    return v.hp;
+  };
+  const both = hitAt(40), sourOnly = hitAt(5);
+  todo('[READY] M0-ATK-04: a victim overlapped by the sweet circle (index 0, dmg 20) and the sour one takes the sweet 20%; a victim only in the sour circle takes the move\'s 5%',
+    both === 20 && sourOnly === 5, `both circles ${both}%, sour only ${sourOnly}%`);
+  const hc = tryVal(() => boot().opt('hitCircle'));
+  todo('[READY] M0-ATK-04: function hitCircle exists (returns the lowest overlapping active circle index, -1 for none) and hitTest uses it', typeof hc === 'function' && /function hitTest[\s\S]{0,300}hitCircle\(/.test(html), typeof hc);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;
