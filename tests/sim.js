@@ -2145,8 +2145,8 @@ function gestureAudio() {
   const g0 = boot();
   check('Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in all but 2 spots (10+/12 with 3 wall-jumpers, 6+/8 with 2), and still recovers in all but 2',
     kicks >= tot - 2 && rec >= tot - 2, `kicks ${kicks}/${tot}, recovered ${rec}/${tot}, up-B after the kick ${upAfter}: ${log.join(' ')}`);
-  check('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p), the CPU recovery calls wallJump(p2))',
-    typeof g0.opt('wallJump') === 'function' && /wallJump\(p\)/.test(html) && /wallJump\(p2\)/.test(html), `typeof ${typeof g0.opt('wallJump')}, wallJump(p) ${/wallJump\(p\)/.test(html)}, wallJump(p2) ${/wallJump\(p2\)/.test(html)}`);
+  check('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p), the CPU recovery calls wallJump(p2), or wallJump(c) after M1-CPU-01)',
+    typeof g0.opt('wallJump') === 'function' && /wallJump\(p\)/.test(html) && /wallJump\((p2|c)\)/.test(html), `typeof ${typeof g0.opt('wallJump')}, wallJump(p) ${/wallJump\(p\)/.test(html)}, CPU call ${/wallJump\((p2|c)\)/.test(html)}`);
   // b164e49 inlined a third copy of the kick in actionInput (walltech jump); the kick must exist once, inside wallJump.
   const kickCopies = (html.match(/\.wallDir \* 7/g) || []).length;
   check('Item 1: the wall-jump kick (wallDir * 7) is written once, inside wallJump; controlPlayer, the walltech jump in actionInput and the CPU all call it',
@@ -3820,6 +3820,19 @@ function poseOf(g, q) {
         for (const q of g.players) { if (![q.x, q.y, q.vx, q.vy, q.kbVx, q.kbVy, q.hp].every(Number.isFinite) || q.hp < 0 || q.hp > 999) bad = `${stage} frame ${i}: P${q.id + 1} ${[q.x, q.y, q.vx, q.vy, q.hp].map(n => +(+n).toFixed(1))}`; } } }
     catch (e) { err = `${stage}: ${e.message}`; } for (const k in g.keys) g.keys[k] = false; }
   check('M1-TEST-02: soak test, 2 x 18,000 frames of CPU vs scripted input: no exception, all positions / velocities / percents finite, percent 0-999', !err && !bad, err || bad || 'clean');
+}
+
+// ---------- 123. [READY] ROADMAP M1-CPU-01 (part 1): the CPU brain works for any slot (TODO until assigned and verified) ----------
+{
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 3, stage: 'fd' } });
+  const slotOK = tryVal(() => { g.opt('cpuSlot = 0'); return g.opt('cpuSlot') === 0; });
+  g.setCpu(true); const c = p(g, 0), h = p(g, 1); let attacks = 0, wasAtk = false;
+  for (let i = 0; i < 1800; i++) { g.update(); const at = c.attackFrame > 0 || (c.action && /grab|throw/.test(c.action.type)); if (at && !wasAtk) attacks++; wasAtk = at; if (g.state() !== 'playing') break; }
+  const k = boot(); k.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); tryVal(() => k.opt('cpuSlot = 0')); k.setCpu(true); ground(k);
+  const hx = p(k, 1).x; k.keys.KeyA = true; steps(k, 10); k.keys.KeyA = false; const moved = Math.round(p(k, 1).x - hx);
+  const src = html.slice(html.indexOf('function cpuThink'), html.indexOf('function cpuThink') > 0 ? html.indexOf('\n}\n', html.indexOf('function cpuThink')) : 0);
+  todo('[READY] M1-CPU-01: with cpuSlot = 0 the CPU plays P1 (10+ attacks or grabs in 1800 frames against an idle P2), the keyboard drives P2, and cpuThink(c, t) has no p2 / players[1]',
+    slotOK && attacks >= 10 && moved < -20 && src.length > 100 && !/\bp2\b|players\[1\]/.test(src), `cpuSlot settable ${slotOK}, CPU attacks ${attacks}, keyboard moved P2 ${moved} (left, the way it faces), cpuThink ${src.length > 100 ? 'found' : 'missing'}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

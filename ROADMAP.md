@@ -820,7 +820,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: TODO
+status: ASSIGNED a222b57 (part 1, any-slot cpuThink: [READY] item 50, tests section 123; part 2 = input-only CPU + per-slot settings)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.

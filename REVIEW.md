@@ -280,7 +280,15 @@ ROADMAP "Owner decisions (2026-12-05)" 16-23: Melee-accurate by default (the low
    - Why: Melee: Z during jumpsquat cancels the jump into a grounded grab (the standard grab out of a run). Ours jumps and the Z becomes an aerial.
    - Change: right above the grab line in `controlPlayer` (search `if (inp.grabPressed && !attacking && !p.pending && p.jumpsquat === 0) {`): `if (inp.grabPressed && p.onGround && p.jumpsquat > 0 && !attacking && !p.pending) p.jumpsquat = 0;` so the grab line below fires. With item 1 (dash grab), a JC grab is a standing grab (Melee), not a dash grab.
    - Done when: section 122's TODO line passes and its shield-grab check still passes.
-50. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+50. [READY] CPU brain for any slot, part 1 (ROADMAP M1-CPU-01). Added by the owner session 2026-12-05.
+   - Why: the CPU code hard-codes `p2` / `players[1]` / `p.id === 1`; 4-player matches and every later CPU item (M1-CPU-02..10) need a CPU in any slot.
+   - Change (the owner session ran exactly this in a scratch copy; all checks pass, CPU behaviour unchanged):
+     - `let cpuSlot = 1;` and `function isCpu(p) { return cpuEnabled && !isTwoP() && p.id === cpuSlot; }` after `let cpuEnabled`. Replace the four `p.id === 1 && cpuEnabled && !isTwoP()` (CPU tech on landing, ledge options, wall tech, item 38's ceiling tech) with `isCpu(p)`.
+     - Move the body of `if (gameMode !== 'training' || training.cpuMode === 'cpu') { ... }` (from the DI line to the end of the neutral-game block) into `function cpuThink(c, t)` (top level, with `const stage = platforms[0];`), renaming `p2` -> `c` and `p1` -> `t`; the update calls `if (gameMode !== 'training' || training.cpuMode === 'cpu') cpuThink(p2, p1);`.
+     - In `update()`: `const p0 = isTwoP() ? players[0] : players[1 - cpuSlot];` (the keyboard / touch player) and, in the CPU section, `const p2 = players[cpuSlot]; const p1 = players[1 - cpuSlot];`.
+   - Out of scope (part 2, later): input-only CPU (no direct velocity / timer writes), per-slot `p.cpu` settings, target choice with 3+ players, a menu option for the CPU slot, and `showOver`'s winner text for `cpuSlot = 0`.
+   - Done when: section 123's TODO line passes (with `cpuSlot = 0` the CPU plays P1: 10+ attacks in 1800 frames, the keyboard drives P2; `cpuThink` has no `p2` / `players[1]`) and every existing CPU check still passes.
+51. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.

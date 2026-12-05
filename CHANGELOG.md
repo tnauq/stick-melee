@@ -1,3 +1,7 @@
+## 2026-12-05T08:37 [MANUAL] [READY] M1-CPU-01 part 1: CPU brain for any slot (owner session)
+- REVIEW.md Backlog item 50: `cpuThink(c, t)`, `cpuSlot`, `isCpu(p)`; unblocks the M1-CPU items. Tests section 123; section 26's wallJump source check also accepts `wallJump(c)`.
+- Scratch run with items 22-50: 466/466 checks, 40 new TODO lines pass.
+
 ## 2026-12-05T08:33 [MANUAL] M1 batch 5: 9 engine features [READY], M1 triage (owner session)
 - REVIEW.md Backlog items 41-49: hitbox targets (ground / air only), command grabs, swept hitboxes (no skipping), armor, jump-cancel windows, turn-on frames, double-jump cancel, one attack-routing function (item stub), jump-cancelled grab. Tests sections 121 (8 TODO lines with dummy moves) and 122.
 - Section 122 checks (pass today): shield grab with A or Z, wavedash from stand / shield / run for every fighter (M1-TECH-01 DONE), 36,000-frame soak test (M1-TEST-02 DONE).
