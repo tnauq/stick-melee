@@ -1,3 +1,10 @@
+## 2026-12-05T05:12-06:00 [MANUAL] Owner decisions 16-23 recorded; [READY] smash charge 60, angle 361 for jab/ftilt/nair, 4 stocks; new M0-HIT-09 (owner session)
+- Owner answers 2026-12-05: Melee-accurate by default; full Melee KO scale (drops the GDD "low time-to-kill" pillar); air friction Melee; smash charge 60; angle 361 for jab / ftilt / nair; 4 stocks; Melee respawn platform; wall jump per fighter (Stick, Zip yes; Brick no); CPU may wall-jump out of tumble; M4/M5 owner questions deferred; browser M0 items wait for a session with package installs. Written into ROADMAP "Owner decisions (2026-12-05)" 16-23, GDD pillar 2 and the deviations table.
+- New ROADMAP item M0-HIT-09 (Melee KO scale: launch speed / decay / blast zones / air friction / CPU tumble wall jump + re-measured KO targets), size L, not ready yet; M0-MOV-02c folded into it. New item M0-HIT-07b.
+- [READY] Backlog: M0-ATK-02 charge 60 (section 98), M0-HIT-07b angle 361 (section 99, golden-file angle changes listed in FRAMEDATA_EXPECTED), 4 stocks via START_STOCKS (section 100). The older charge and stock checks were made constant-agnostic so they pass before and after. All three in one scratch copy: all checks pass.
+- Also [READY] M0-MOV-04 wall jump per fighter (new item; section 53 TODO line): Stick and Zip keep it, Brick loses it. Sections 53 and 56 now only count fighters whose `wallJump` isn't false (so they pass before and after). Scratch run: all checks pass, Hard CPU recovery unchanged.
+- Tests: 444/444.
+
 ## 2026-12-05T04:57-06:00 [MANUAL] Roadmap M1 batch 2: [READY] stale moves, ceiling bounce, IASA, edge cancel (owner session)
 - Reviewer-side only; index.html untouched. Four more [READY] items in the Backlog (14-17).
 - M1-ATK-11 stale moves (section 94): Melee 9-slot queue, 0.09..0.01 (SmashWiki / ssbm_utils); no freshness bonus, KB unstaled, shield hits not queued, KO resets. The ROADMAP item's 1.05 bonus and staled KB were Brawl rules: corrected in its status line.

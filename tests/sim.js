@@ -355,7 +355,7 @@ for (const [name, set] of [['top', a => { a.y = -1000; }], ['bottom', a => { a.y
   const a = p(g, 0); const x = a.x; g.keys.ArrowRight = true; steps(g, 10); g.keys.ArrowRight = false;
   check('gameOver freezes the sim', a.x === x);
   g.restartMatch();
-  check('Restart resets stocks and state', g.state() === 'playing' && p(g, 0).stocks === 3 && p(g, 1).stocks === 3);
+  { const S0 = tryVal(() => g.opt('START_STOCKS')) || 3; check('Restart resets stocks and state', g.state() === 'playing' && p(g, 0).stocks === S0 && p(g, 1).stocks === S0, `start stocks ${S0}`); }
 }
 
 // ---------- 11. Ledge (Melee options) ----------
@@ -537,14 +537,15 @@ function chargeAndHit(frames) {
   return { dmg: v.hp, twinkled, type: a.attackType };
 }
 {
-  const unchg = chargeAndHit(9), half = chargeAndHit(28), full = chargeAndHit(55);
+  const CM = g0.opt('CHARGE_MAX') || 40, CH = g0.opt('CHARGE_HOLD') || 0;   // charge-length agnostic (40 + 30 before M0-ATK-02, 60 + 0 after)
+  const unchg = chargeAndHit(9), half = chargeAndHit(8 + Math.round(CM / 2)), full = chargeAndHit(CM + 15);
   check('Uncharged smash = base damage (16)', unchg.dmg === 16, unchg.dmg);
   check('Half charge is between base and full', half.dmg > 16 && half.dmg < full.dmg, `${half.dmg}`);
   check('Full charge = 1.367x damage (22)', full.dmg === 22, full.dmg);
   check('Full charge twinkles; partial charge does not', full.twinkled && !half.twinkled);
   const g = boot(); ground(g); const a = p(g, 0); g.keys.KeyJ = true; let fired = -1;
   for (let i = 0; i < 120 && fired < 0; i++) { g.update(); if (a.attackType) fired = i; } g.keys.KeyJ = false;
-  check('Holding past full charge auto-fires', fired > 70 && fired < 85, `fired at frame ${fired}`);
+  check('Holding past full charge auto-fires', fired >= CM + CH + 5 && fired <= CM + CH + 10, `fired at frame ${fired} (CHARGE_MAX ${CM} + CHARGE_HOLD ${CH})`);
   const ga = boot(); ground(ga); const b = p(ga, 0); b.y = 150; b.vy = -2; b.onGround = false;
   ga.keys.KeyJ = true; steps(ga, 9); ga.keys.KeyJ = false;
   check('Air heavy fires at the threshold with a twinkle', b.attackType === 'nair' && b.heavy && b.twinkle > 0);
@@ -1179,7 +1180,7 @@ function bootTraining(cpuMode) {
         g.update(); if (i % 10 === 0) g.render();
         for (const q of g.players) if (![q.x, q.y, q.vx, q.vy, q.hp].every(Number.isFinite)) return { err: 'NaN at ' + i }; }
       return { stocks: p(g, 0).stocks + p(g, 1).stocks, state: g.state() }; });
-    if (r.err || r.stocks !== 6 || r.state !== 'playing') fz.push(mode + ': ' + JSON.stringify(r));
+    if (r.err || r.stocks !== 2 * (tryVal(() => g0.opt('START_STOCKS')) || 3) || r.state !== 'playing') fz.push(mode + ': ' + JSON.stringify(r));
   }
   check('Item 1: training fuzz, 5 CPU modes x 5000 random frames + render + R: no throw, no NaN, 3 stocks each, still playing', fz.length === 0, fz.length ? fz.join(' | ') : 'all 5 clean');
 }
@@ -2016,14 +2017,18 @@ function gestureAudio() {
     for (let i = 0; i < 20; i++) { g.keys.KeyW = i === 2; g.update(); minY = Math.min(minY, a.y); xs.push(a.x); } g.keys.KeyW = false;
     return { rise: Math.round(y0 - minY), dx: Math.round(xs[xs.length - 1] - x0), jumps: a.jumps }; };
   const res = {};
-  for (const stage of ['battlefield', 'fd']) for (const f of ['stick', 'brick', 'zip']) {
+  const canWJ = f => tryVal(() => g0.FIGHTERS[f].wallJump) !== false;   // owner decision 22: wall jump per fighter (Brick can't)
+  for (const stage of ['battlefield', 'fd']) for (const f of ['stick', 'brick', 'zip'].filter(canWJ)) {
     const L = setup(stage, f); hang(L.a, L.pl.x - 10, L.pl.y + 70); const l = kick(L.g, L.a);
     const R = setup(stage, f); hang(R.a, R.pl.x + R.pl.w + 10, R.pl.y + 70); const r = kick(R.g, R.a);
     res[stage + ':' + f] = { l, r };
   }
   const ok = v => v.l.rise >= 40 && v.l.dx <= -25 && v.l.jumps === 0 && v.r.rise >= 40 && v.r.dx >= 25 && v.r.jumps === 0;
-  check('Item 2: airborne against either wall with no double jump left, pressing jump kicks off: rises 40+ and moves 25+ away from the stage within 20 frames, jumps stays 0 (all fighters, both stages)',
+  check('Item 2: airborne against either wall with no double jump left, pressing jump kicks off: rises 40+ and moves 25+ away from the stage within 20 frames, jumps stays 0 (every wall-jumping fighter, both stages)',
     Object.values(res).every(ok), JSON.stringify(res));
+  { const B = setup('battlefield', 'brick'); hang(B.a, B.pl.x - 10, B.pl.y + 70); const bk = kick(B.g, B.a); const FF = g0.FIGHTERS;
+    todo('[READY] Wall jump per fighter (owner decision 22): FIGHTERS.stick/zip.wallJump true, brick false, and Brick against the wall pressing jump does not kick (rise < 5)',
+      FF.stick.wallJump === true && FF.zip.wallJump === true && FF.brick.wallJump === false && bk.rise < 5, `flags ${FF.stick.wallJump}/${FF.zip.wallJump}/${FF.brick.wallJump}, brick ${JSON.stringify(bk)}`); }
   const F = setup('battlefield'); hang(F.a, F.pl.x - 40, F.pl.y + 70); const far = kick(F.g, F.a);
   check('Item 2: 40 units from the wall with no double jump, pressing jump does nothing (rise < 5)', far.rise < 5, JSON.stringify(far));
   const T = setup('battlefield'); hang(T.a, T.pl.x - 10, T.pl.y + 70); kick(T.g, T.a); hang(T.a, T.pl.x - 10, T.pl.y + 70); const twice = kick(T.g, T.a);
@@ -2093,7 +2098,7 @@ function gestureAudio() {
 {
   const setup = (stage, f) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: 2, stage } }); g.setCpu(true); ground(g); return { g, pl: g.platforms()[0], v: p(g, 1) }; };
   let kicks = 0, rec = 0, upAfter = 0, tot = 0; const log = [];
-  for (const stage of ['battlefield', 'fd']) for (const f of ['stick', 'brick', 'zip']) for (const side of [-1, 1]) {
+  for (const stage of ['battlefield', 'fd']) for (const f of ['stick', 'brick', 'zip'].filter(f => tryVal(() => boot().FIGHTERS[f].wallJump) !== false)) for (const side of [-1, 1]) {   // owner decision 22 (this block shadows g0, so boot() here)
     const { g, pl, v } = setup(stage, f); p(g, 0).x = side < 0 ? pl.x + pl.w - 40 : pl.x + 40;
     Object.assign(v, { x: side < 0 ? pl.x - 10 : pl.x + pl.w + 10, y: pl.y + 100, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: 0, onGround: false, ledge: false, hitstun: 0, tumble: false, action: null, attackFrame: 0, helpless: false, noLedgeT: 0 });
     const st = v.stocks; let kick = -1, ok = false, up = false;
@@ -2106,8 +2111,8 @@ function gestureAudio() {
     tot++; if (kick >= 0) kicks++; if (ok) rec++; if (up) upAfter++; log.push(`${stage[0]}${f[0]}${side < 0 ? 'L' : 'R'}:${kick >= 0 ? 'k' + kick : '-'}${ok ? '+' : 'x'}`);
   }
   const g0 = boot();
-  check('Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in 10+/12 spots, and still recovers in 10+/12',
-    kicks >= 10 && rec >= 10, `kicks ${kicks}/${tot}, recovered ${rec}/${tot}, up-B after the kick ${upAfter}: ${log.join(' ')}`);
+  check('Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in all but 2 spots (10+/12 with 3 wall-jumpers, 6+/8 with 2), and still recovers in all but 2',
+    kicks >= tot - 2 && rec >= tot - 2, `kicks ${kicks}/${tot}, recovered ${rec}/${tot}, up-B after the kick ${upAfter}: ${log.join(' ')}`);
   check('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p), the CPU recovery calls wallJump(p2))',
     typeof g0.opt('wallJump') === 'function' && /wallJump\(p\)/.test(html) && /wallJump\(p2\)/.test(html), `typeof ${typeof g0.opt('wallJump')}, wallJump(p) ${/wallJump\(p\)/.test(html)}, wallJump(p2) ${/wallJump\(p2\)/.test(html)}`);
   // b164e49 inlined a third copy of the kick in actionInput (walltech jump); the kick must exist once, inside wallJump.
@@ -2587,7 +2592,7 @@ function gestureAudio() {
 // When the reviewer ASSIGNS an item that is meant to change frame data, it lists the affected entry keys (regex) in
 // FRAMEDATA_EXPECTED below, so the implementer's commits aren't blocked; those differences are printed, not failed. The next
 // review verifies them, regenerates the golden file and empties the list.
-const FRAMEDATA_EXPECTED = [];   // e.g. ['^stick/nair/', '/landingLag'] (matched against "<entry key>.<field>")
+const FRAMEDATA_EXPECTED = ['^\\w+/(jab|ftilt|nair)/[^.]*\\.angle$'];   // [READY] M0-HIT-07b (owner session 2026-12-05): 361 for jab / ftilt / nair   // e.g. ['^stick/nair/', '/landingLag'] (matched against "<entry key>.<field>")
 function frameDataOf(fighter, move, o = {}) {
   const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
   const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0];
@@ -3258,6 +3263,36 @@ function poseOf(g, q) {
   const r = edge();
   check('M1-TECH-03 (guard): the setup lands a fair in landing lag on the edge and slides off', r.landedLag && r.offAt >= 0, JSON.stringify(r));
   todo('[READY] M1-TECH-03: sliding off the edge during aerial landing lag ends the lag (no action one frame after leaving the platform)', r.landedLag && r.offAt >= 0 && r.actAfterOff === null, JSON.stringify(r));
+}
+
+// ---------- 98. [READY] ROADMAP M0-ATK-02: smash charge up to 60 frames (owner decision 18) (TODO until assigned and verified) ----------
+// Melee: a smash charges for up to 60 frames (x1.367 at full) and then releases. Ours: CHARGE_MAX 40 + CHARGE_HOLD 30 (fires on
+// update 78 when held). Target: CHARGE_MAX 60, released at full charge (held: the fsmash starts on update 68), x1.367 at full,
+// linear in between (released after 30 updates: about 1.135).
+{
+  const hold = rel => { const g = boot(); ground(g); const a = p(g, 0); let start = -1;
+    for (let f = 1; f <= 120; f++) { g.keys.KeyJ = rel ? f <= rel : true; g.update(); if (start < 0 && a.attackType) { start = f; break; } }
+    g.keys.KeyJ = false; return { start, type: a.attackType, mult: +(a.chargeMult || 1).toFixed(3) }; };
+  const full = hold(), part = hold(30);
+  todo('[READY] M0-ATK-02: holding a smash charges 60 frames then fires (fsmash starts on update 67-69) at x1.367; released after 30 updates the multiplier is 1.12-1.15',
+    full.type === 'fsmash' && full.start >= 67 && full.start <= 69 && Math.abs(full.mult - 1.367) < 0.002 && part.mult >= 1.12 && part.mult <= 1.15, JSON.stringify({ full, part }));
+}
+
+// ---------- 99. [READY] ROADMAP M0-HIT-07b: jab, ftilt and nair use Melee angle 361 (owner decision 19) (TODO until assigned and verified) ----------
+// With angle 361 (M0-HIT-07, done) a weak hit on a grounded opponent sends them along the floor (0 degrees) and an airborne one at 45.
+{
+  const A = g0.attacks;
+  const jab0 = (() => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0; g.startAttack(a, 'jab'); let ang = null;
+    for (let i = 0; i < 20 && ang === null; i++) { Object.assign(v, { x: a.x + 30, y: a.y, vx: 0, vy: 0, kbVx: 0, kbVy: 0, shielding: false, hitstun: 0 }); g.update(); if (v.kbVx || v.kbVy) ang = Math.round(Math.atan2(-v.kbVy, Math.abs(v.kbVx)) * 180 / Math.PI); }
+    return ang; })();
+  todo('[READY] M0-HIT-07b: attacks.jab / ftilt / nair have angle 361, and a jab on a grounded opponent at 0% launches along the floor (0 deg)',
+    A.jab.angle === 361 && A.ftilt.angle === 361 && A.nair.angle === 361 && jab0 === 0, `angles ${A.jab.angle}/${A.ftilt.angle}/${A.nair.angle}, jab launch ${jab0} deg`);
+}
+
+// ---------- 100. [READY] Owner decision 20: 4 stocks (TODO until assigned and verified) ----------
+{
+  const g = boot(); const S = tryVal(() => g.opt('START_STOCKS'));
+  todo('[READY] Stocks: START_STOCKS is 4 and a new match gives both players 4 stocks', S === 4 && p(g, 0).stocks === 4 && p(g, 1).stocks === 4, `START_STOCKS ${S}, stocks ${p(g, 0).stocks}/${p(g, 1).stocks}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

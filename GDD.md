@@ -6,7 +6,7 @@ Last updated: 2026-12-05, build `8dcf8db` (2392 lines; settings sanitising, sim-
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
-2. **Low time-to-kill.** Stocks end fast. Tuning targets are below.
+2. **Melee-accurate by default** (owner, 2026-12-05; replaces "Low time-to-kill"). Where we differ from Melee without an owner decision, Melee wins. KO percents move to Melee-like values with ROADMAP M0-HIT-09; until then the tuning targets below describe the current build.
 3. **Readable stick figures.** Every state has a distinct pose. A moves and B moves look different at a glance.
 4. **Plays on a phone.** Every feature must work with the on-screen stick + A/B/S, at 844x390.
 
@@ -57,7 +57,7 @@ Everything `update()` touches (directly or through `controlPlayer`, `applyHit`, 
 
 Gamepad input ORs with keyboard and touch. The touch UI is hidden while a pad is connected and comes back as soon as it is unplugged (touch devices only).
 
-Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x damage, twinkle at full, auto-fire 30 frames later). Air heavies fire at the threshold.
+Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x damage, twinkle at full, auto-fire 30 frames later; owner decision 2026-12-05: 60 frames, released at full, [READY] M0-ATK-02). Air heavies fire at the threshold.
 
 ## Systems (implemented)
 - Fighting-move animation (owner, 2026-12-04): both fists stay in guard when idle, walking and crouching. Light A neutral = straight lead-hand jab. Heavy A forward (fsmash) = a wide overhand haymaker aimed at head height (fist ~40 above the hip). Hold down = deep crouch (head drops ~29). Down + A on the ground = leg sweep (dtilt: the near foot sweeps 13 -> 36 along the floor). Down while running at full speed (|vx| >= 0.7 x dash) = feet-first slide (26 frames, ~110 units).
@@ -132,11 +132,11 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 | Mechanic | Melee | Ours (at `0d66a98`) | Reason | Approved | Item |
 |---|---|---|---|---|---|
 | Attack input | tilt vs smash by stick speed, C-stick | tap = light, hold 8 frames = heavy (`HEAVY_HOLD`); C-stick smashes on pads | phone playability (pillar 4); stick-speed smashes are added on top by M1-INP-03 | yes | M1-INP-03 |
-| Knockback (KO targets) | Melee per-move bkb/kbg | tuned so fsmash KOs ~100% (GDD tuning targets) | low time-to-kill (pillar 2) | yes | - |
-| Launch speed | KB x 0.03 Melee u/frame = KB x 0.158 ours | KB x 0.105 (`KB_SPEED`), 0.67x Melee | low TTK is met by blast zones and KB instead | pending | M0-HIT-03 |
-| Launch decay | 0.051 Melee u/frame = 0.268 ours, linear | 0.28 (`KB_DECAY`), linear along the vector (verified, section 61) | close (1.04x) | pending | M0-HIT-03 |
-| Blast zones | Battlefield ±224 horizontal = ±1178 ours from centre | ±1000 (200 outside the 1600 world) | low TTK | pending | M2-STG-00 |
-| Stocks | 4 | 3 | low TTK; the Competitive preset (M3) will use 4 | pending | M3-RULE |
+| Knockback (KO targets) | Melee per-move bkb/kbg | tuned so fsmash KOs ~100% (GDD tuning targets) | low time-to-kill pillar, dropped 2026-12-05 | no: go Melee | M0-HIT-09 |
+| Launch speed | KB x 0.03 Melee u/frame = KB x 0.158 ours | KB x 0.105 (`KB_SPEED`), 0.67x Melee | none (owner: full Melee) | no: go Melee | M0-HIT-09 |
+| Launch decay | 0.051 Melee u/frame = 0.268 ours, linear | 0.28 (`KB_DECAY`), linear along the vector (verified, section 61) | none (owner: full Melee) | no: go Melee | M0-HIT-09 |
+| Blast zones | Battlefield ±224 horizontal = ±1178 ours from centre | ±1000 (200 outside the 1600 world) | none (owner: full Melee) | no: go Melee | M0-HIT-09 |
+| Stocks | 4 | 3 | none (owner: 4 stocks) | no: go Melee | [READY] stocks 4 |
 | Hitlag | floor(floor(floor(d/3 + 3) x e) x c) both players, e 1.5 electric and c 0.666667 crouch cancel (victim only), cap 20; shielded hits the same | matches (`c3c204f` base, `1da3099` nested floors; 0/160 mismatches) | - | fixed | M0-HIT-02 DONE | - | M0-HIT-02 fix assigned |
 | DI | stick read on the last hitlag frame; up to 18 deg at a perpendicular stick; none against KB that keeps a grounded victim grounded (SmashWiki "Directional influence") | read on the last hitlag frame (`97daeb3`); 18 deg x clamp(cross(launch, stick)) (linear in sin); at 06b0f48 still DIs grounded 0 deg hits upward and undoes the crouch-cancel kbVy 0 | scaling: no Melee formula confirmed, linear kept | pending | M0-HIT-05 re-assigned (item 1) |
 | Sakurai angle (361) | grounded: kb <= 32 -> 0 deg, kb >= 32.1 -> 44 deg; airborne 45 deg (SmashWiki "Sakurai angle") | matches (`fd0148e`); no move uses 361 yet | - | fixed | M0-HIT-07 DONE |
@@ -149,16 +149,16 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 | Grab escape | 76 + 1.6 x percent frames, -6 per mash input | 76 + 1.6 x percent (`44116d5`, measured 76 / 156 / 236 at 0 / 50 / 100%; not read in 5% steps); -6 per human input matches; CPU -6 on 25% of frames (Melee CPUs try every 3rd frame, 15-90% success by level) | none | - | M0-GRAB-01 DONE, CPU part M1-CPU |
 | Grab / dash grab | standing 7-8 of 30, dash grab 11 of 40 | one 30-frame grab, no dash grab | none | - | M0-GRAB-02 |
 | Crouch cancel | KB x 2/3; hitstun follows from the reduced KB; staying grounded needs ASDI down | KB x 2/3, then if KB < 60: no vertical KB (`e2483c7`: the extra hitstun halving is gone) | the no-vertical-KB part stands in for ASDI down until M0-HIT-06 | - | M0-HIT-04 DONE, M0-HIT-06 |
-| Respawn | revival platform, intangible until 120 frames after leaving it | drop in at centre, intangible 90 frames | none | pending | M1 respawn item |
+| Respawn | revival platform, intangible until 120 frames after leaving it | drop in at centre, intangible 90 frames | none (owner: Melee platform) | no: go Melee | M1-HIT-08 |
 | Ledge invincibility | every grab: 7-frame catch + 30 = 37 frames, carries into ledge options; regrab locked 29 frames after letting go (verified, SmashWiki) | first grab per airtime only, 30 frames; regrab lock 20 | later-game rule | - | M0-LEDGE-01 [READY] |
 | Rolls / dodges | roll 4-19 of 31 (most of the cast), spot dodge 2-15 of 22 (light) to 3-20 of 32, air dodge 4-29 of 49 (verified, SmashWiki) | roll 22 (inv 4-16), spot dodge 22 (2-16), air dodge 30 (4-20), all fighters | none | - | M0-DEF-03 [READY] |
 | Ground movement (M0-MOV-03 audit) | walk by tilt (3 speeds), initial dash (fixed frames, reversible = dash-dance), run, run brake, run turnaround, smash vs tilt turn | two speeds only: `vx` is set instantly to `s.walk` or `s.dash` each frame the stick is held; dash = keyboard double-tap within 15 frames, stick past 0.6 on touch / pads; no initial-dash state (turning is instant on any frame, so "dash-dancing" is free and has no fixed window); no run state, no run brake (release = `groundFriction` 0.78 per frame), no turn animation | none | - | M1-MOV-01..05 |
 | Jumpsquat | per fighter (3-8) | same for every fighter: takeoff on the 3rd frame counting the press frame; hop height by hold at takeoff plus a 4-frame late-release window (`hopT`) | none | - | M0-MOV-01 [READY]: Stick 4 / Zip 3 / Brick 6, hop decided on the last squat frame |
-| Smash charge | up to 60 frames, x1.3671 | 40 frames (`CHARGE_MAX`), x1.367 | low TTK (faster charge) | pending | M0-ATK-02 |
+| Smash charge | up to 60 frames, x1.3671 | 40 frames (`CHARGE_MAX`), x1.367 | none (owner: 60) | no: go Melee | M0-ATK-02 [READY] |
 | Landing lag | per aerial and fighter | per aerial (`AIR_LANDING_LAG`), same for every fighter; L-cancel halves it (ceil) | none | - | M0-ATK-01 |
 | Hit rule | per hitbox ID, multi-hit moves | one hit per move (`hitThisMove`) | none | - | M0-ATK-03 |
 | Meteor vs spike (M0-HIT-08 audit) | 260-280 degrees = meteor (cancellable with a jump or up-B from 8 frames after hitlag); other downward angles = spike | downward moves: `dair` 270 and air `dspecial` 270 (ground `dspecial` 35, Brick's override keeps the angles) = both meteors by angle, but there is no meteor cancel: the victim can't act until hitstun ends (section 64) | none | - | M1-HIT-03 |
-| Walls | wall tech, wall jump (by fighter), bounce | wall tech, wall-tech jump, wall jump for all fighters (vx 7), bounce 0.5 | wall jump for everyone keeps recovery readable | pending | REVIEW |
+| Walls | wall tech, wall jump (by fighter), bounce | wall tech, wall-tech jump, wall jump for all fighters (vx 7), bounce 0.5 | none (owner: per fighter, Brick can't) | no: go Melee | [READY] wall jump per fighter |
 
 ## CPU audit (ROADMAP M0-CPU-01, measured at `7db01c3`)
 Drives M1-CPU-01 (refactor) and M1-CPU-02 (reaction model). Probe: CPU (Stick, Final Destination) idle at 62 units from P1, then P1 starts an fsmash (startup 7) versus P1 staying idle; 300 seeded trials per row; "response" = the CPU's first shield, action, attack or jump.

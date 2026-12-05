@@ -53,6 +53,9 @@ At 7394cf4: 439/439 checks, TODO 0/9 for these items. Do all 5, in order, one co
 - Pitfall: read it before `startAction(p, 'landing', ...)` (which clears `attackType`), like the existing `stomp` / `shockR` lines. Don't add `landingLag` to the base `attacks` table (the frame-data golden file would change).
 - Done when: section 81 TODO line (30 / 15 / heavy 36, fair still 22); its guard (Stick nair 14 / 7) and section 75 still pass. Owner scratch run: all checks pass.
 
+## Owner decisions recorded 2026-12-05 (owner session)
+ROADMAP "Owner decisions (2026-12-05)" 16-23: Melee-accurate by default (the low time-to-kill pillar is dropped), full Melee KO scale (M0-HIT-09), smash charge 60, angle 361 for jab / ftilt / nair, 4 stocks, Melee respawn platform (M1-HIT-08), wall jump per fighter (Stick and Zip yes, Brick no), the CPU may wall-jump out of tumble. M4 / M5 owner questions stay open.
+
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist)
 1. [READY] Dash grab (ROADMAP M0-GRAB-02). Spec + tests by the owner session 2026-12-05.
    - Why: section 80. Z while dashing starts the same 30-frame standing grab (search `if (p.onGround) { startAction(p, 'grab'); return; }`). Melee: standing grab active 7-8 of 30, dash grab active 11-12 of 40 with more reach (M2K's frame data on Smashboards).
@@ -139,10 +142,28 @@ At 7394cf4: 439/439 checks, TODO 0/9 for these items. Do all 5, in order, one co
    - Change: in `update()`, right after `if (p.onGround && !was.ground) onLand(p, was);`, add `if (!p.onGround && was.ground && p.action && p.action.type === 'landing') p.action = null;`.
    - Pitfall: this also edge-cancels a wavedash landing that slides off (Melee does the same). Don't clear other actions (knockdown, getup) that slide off.
    - Done when: section 97 TODO line; its guard still passes. Owner scratch run: all checks pass.
-18. M0-MOV-02c Melee air friction (only without sideways input or in hitstun; SmashWiki "Air friction"). Owner session found it changes tuning: in a scratch copy, Zip's fsmash KO rose 85% -> 130% (breaks the Zip < Stick < Brick order) and the stage-body lip check failed, because a recovering CPU holding toward the stage keeps full drift. Needs a tuning decision (lower airMax / higher airFriction, or a GDD deviation) before it can be [READY]. Test line: section 84 [BACKLOG].
-19. CPU wall jump in tumble (reviewer decision first): removing `&& !p2.tumble` from the CPU branch gives 12/12 kicks from tumble but Zip fsmash KO 85 -> 130%, which breaks the KO-order target. That needs either a KO measure that doesn't depend on the CPU's recovery path or a GDD note that the CPU doesn't wall jump in tumble.
-20. Convert jab / ftilt / nair to angle 361 once the GDD says they should combo like Melee's (M0-HIT-07 is DONE; needs a GDD decision and `FRAMEDATA_EXPECTED` entries).
-21. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+18. [READY] Smash charge up to 60 frames (ROADMAP M0-ATK-02, owner decision 18). Added by the owner session 2026-12-05.
+   - Why: section 98. `const CHARGE_MAX = 40, CHARGE_HOLD = 30, CHARGE_BONUS = 0.367;`: a held smash fires on update 78; Melee charges up to 60 frames and releases at full.
+   - Change: `CHARGE_MAX = 60`, `CHARGE_HOLD = 0` (keep the names; `CHARGE_BONUS` stays 0.367, linear in between). Update the README / GDD wording "max 40 frames ... auto-fire 30 frames later" in the same commit (README is the implementer's).
+   - Pitfall: the older charge checks (section ~12: half / full damage, twinkle, auto-fire) were made charge-length agnostic by the owner session (they read `CHARGE_MAX` / `CHARGE_HOLD`); the full-charge KO target (60-85%) is unchanged (damage at full is the same).
+   - Done when: section 98 TODO line (fires on update 67-69 at x1.367; 30-update release 1.12-1.15). Owner scratch run: all checks pass.
+19. [READY] Jab, ftilt and nair use angle 361 (ROADMAP M0-HIT-07b, owner decision 19). Added by the owner session 2026-12-05.
+   - Why: section 99. Angle 361 works (M0-HIT-07 DONE) but no move uses it: jab 45, ftilt 40, nair 55. Owner: make them combo like Melee's.
+   - Change: `angle: 361` on `attacks.jab`, `attacks.ftilt`, `attacks.nair` (fighter overrides don't set angles for these). Nothing else.
+   - Pitfall: the frame-data golden file changes only in those `angle` fields; the owner session listed them in `FRAMEDATA_EXPECTED` (section 75), so the golden check won't block the commit; the next review regenerates the golden file. If another field of those moves changes, the golden check fails: that's a real regression.
+   - Done when: section 99 TODO line (angles 361, a jab on a grounded opponent at 0% launches at 0 deg). Owner scratch run: all checks pass, KO targets unchanged.
+20. [READY] 4 stocks (owner decision 20). Added by the owner session 2026-12-05.
+   - Why: section 100. Matches start with 3 stocks (player literals `stocks: 3` and `restartMatch`'s `p.stocks = 3`); Melee is 4.
+   - Change: `const START_STOCKS = 4;` (exact) near the world constants; use it in both player literals and in `restartMatch`. Update the README if it mentions 3 stocks.
+   - Pitfall: the existing stock checks ("Restart resets stocks", training fuzz stock sum) were made `START_STOCKS`-aware by the owner session. Training mode still never loses stocks.
+   - Done when: section 100 TODO line. Owner scratch run: all checks pass.
+21. [READY] Wall jump per fighter (ROADMAP M0-MOV-04, owner decision 22). Added by the owner session 2026-12-05.
+   - Why: section 53 TODO line. Every fighter can wall-jump; in Melee only some characters can. Owner: Stick and Zip yes, Brick no.
+   - Change: `wallJump: true` on `FIGHTERS.stick` and `FIGHTERS.zip`, `wallJump: false` on `FIGHTERS.brick` (exact field). Add `p.s.wallJump &&` to the three wall-jump conditions: `controlPlayer` (search `p.wallT > 0 && !p.wallJumped`), the CPU recovery (search `p2.wallT > 0 && !p2.wallJumped`) and the walltech jump in `actionInput` (search `if (a.type === 'walltech' && inp.jumpPressed && !p.wallJumped)`).
+   - Pitfall: `wallJump` the field (boolean on the fighter) and `wallJump(p)` the function share a name; the field lives on `p.s`, so `p.s.wallJump` is the flag and `wallJump(p)` stays the call. Wall tech stays for everyone. The player and CPU wall-jump checks (sections 53, 56) now only count fighters whose flag isn't false.
+   - Done when: section 53 TODO line (flags, Brick doesn't kick); sections 51, 53, 56, 59 still pass. Owner scratch run: all checks pass, Hard CPU recovery unchanged.
+22. M0-HIT-09 Melee KO scale (owner decisions 16-17, 22): launch speed 0.158 / decay 0.268, Melee blast zones x5.26 with a larger world and a camera that frames the play area, Melee air friction (was M0-MOV-02c, section 84 [BACKLOG] line), the CPU may wall-jump out of tumble (was the reviewer's tumble question), then re-measure every GDD KO target. Not [READY]: size L, split world/camera -> physics -> retune when assigning.
+23. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.
