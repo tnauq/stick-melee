@@ -1,3 +1,6 @@
+## 2026-12-05T09:15 [MANUAL] M1-TEST-01 scenario helper (owner session)
+- tests/sim.js: `scenario({ stage, fighters, settings, cpu, ground, p, frames, input, trace })` returning `{ g, trace, p }`; 12 existing tests rewritten with it, test output byte-identical before and after (HEAD and the scratch build with items 22-65). ROADMAP M1-TEST-01 DONE.
+
 ## 2026-12-05T09:13 [MANUAL] M1-EDGE-16: CPU-vs-CPU stuck detector added to item 50 (owner session)
 - Section 137: 18 CPU-vs-CPU matches with `cpuThink` driving both slots; part of [READY] item 50's done-when. Scratch run: 0/18 stuck (13 s for the whole suite).
 

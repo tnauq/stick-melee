@@ -1050,7 +1050,7 @@ spec: `emit(type, data)` from the sim into a per-frame event list. Presentation 
 done when: grep finds no `SFX.`, `spawnParticles`, `spawnBlood` or `MUSIC.` calls inside `update()` and its callees. A test runs the sim with presentation disabled and gets identical state.
 
 ### M1-TEST-01 Scenario DSL for tests
-status: TODO
+status: DONE 2026-12-05 (owner session: `scenario()` helper in tests/sim.js; 12 existing tests in sections 103-136 use it with byte-identical output on HEAD and on the scratch build)
 area: test   deps: -   size: M
 why: `tests/sim.js` is 2,100 lines of hand-built setups. Hundreds of new items need short, readable setups.
 spec: A helper `scenario({ stage, p: [{ fighter, x, y, hp, state }], frames: [inputs per frame] })` returning a trace. Used for all new tests.

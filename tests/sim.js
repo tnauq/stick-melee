@@ -70,6 +70,20 @@ function steps(g, n) { for (let i = 0; i < n; i++) g.update(); }
 // is on: the old low time-to-kill scale (KB_SPEED 0.105) or the Melee scale (KB_SPEED = 0.03 x 5.26 = 0.158) with the retuned kit.
 const MELEE_KO = (() => { try { return (boot().opt('KB_SPEED') || 0) > 0.12; } catch (e) { return false; } })();
 function ground(g) { steps(g, 30); }
+
+// ---------- Scenario helper (ROADMAP M1-TEST-01) ----------
+// scenario({ stage, fighters: [f1, f2], settings, cpu, ground (default true), p: [{...P1 fields}, {...P2 fields}], frames, input: (f, g) => ({ KeyJ: f === 0 }), trace: (g, f) => value })
+// returns { g, trace, p: i => player }. Keys set by `input` stay set until changed; all keys are released at the end.
+function scenario(o = {}) {
+  const g = boot(1280, 720, o.boot || {});
+  g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'stick', p2: 'stick', level: 1, stage: o.stage || 'battlefield' }, o.fighters ? { p1: o.fighters[0], p2: o.fighters[1] } : {}, o.settings || {}) });
+  g.setCpu(!!o.cpu); if (o.ground !== false) ground(g);
+  (o.p || []).forEach((st, i) => st && Object.assign(g.players[i], st));
+  const trace = [];
+  for (let f = 0; f < (o.frames || 0); f++) { const k = o.input ? o.input(f, g) : null; if (k) Object.assign(g.keys, k); g.update(); if (o.trace) trace.push(o.trace(g, f)); }
+  for (const k in g.keys) g.keys[k] = false;
+  return { g, trace, p: i => g.players[i] };
+}
 const p = (g, i) => g.players[i];
 
 // Pin the victim in front of attacker and return total damage dealt by one attack.
@@ -3375,7 +3389,7 @@ function poseOf(g, q) {
 {
   const bad = [];
   for (const air of [false, true]) for (const ang of [0, 45, 90, 180, 270, 361]) {
-    const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; a.facing = 1;
+    const { g } = scenario(); const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; a.facing = 1;
     if (air) { v.y -= 120; v.onGround = false; }
     g.opt('applyHit')(a, v, 0, 0, ang, 0); steps(g, 40);
     const nums = [v.x, v.y, v.vx, v.vy, v.kbVx, v.kbVy, v.hp, v.hitstun, v.launch || 0];
@@ -3386,7 +3400,7 @@ function poseOf(g, q) {
 
 // ---------- 103. [READY] ROADMAP M1-EDGE-14: percent caps at 999 (TODO until assigned and verified) ----------
 {
-  const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; a.facing = 1; v.hp = 997;
+  const { g } = scenario(); const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; a.facing = 1; v.hp = 997;
   g.opt('applyHit')(a, v, 18, 25, 45, 95); const afterHit = v.hp;
   const h = boot(); ground(h); const b = p(h, 1); b.hp = 998.5;
   let pummelMax = b.hp; const st = tryVal(() => { h.startAction(p(h, 0), 'grab'); return true; });
@@ -3426,14 +3440,14 @@ function poseOf(g, q) {
 
 // ---------- 105. [READY] ROADMAP M1-EDGE-01: simultaneous last-stock KOs go to sudden death (TODO until assigned and verified) ----------
 {
-  const dbl = (() => { const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1;
+  const dbl = (() => { const { g } = scenario(); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1;
     a.x = -3000; b.x = 6000; g.update(); return { st: g.state(), s: [a.stocks, b.stocks], hp: [a.hp, b.hp], onStage: [a, b].every(q => q.x > g.platforms()[0].x && q.x < g.platforms()[0].x + g.platforms()[0].w) }; })();
   todo('[READY] M1-EDGE-01: both players lose their last stock on the same frame: no winner, sudden death (Melee): match continues, 1 stock each at 300%, both respawned on the stage',
     dbl.st === 'playing' && dbl.s[0] === 1 && dbl.s[1] === 1 && dbl.hp[0] === 300 && dbl.hp[1] === 300 && dbl.onStage, JSON.stringify(dbl));
-  const sd2 = (() => { const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1; a.x = -3000; b.x = 6000; g.update();
+  const sd2 = (() => { const { g } = scenario(); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1; a.x = -3000; b.x = 6000; g.update();
     steps(g, 5); a.x = -3000; b.x = 6000; g.update(); return g.state() + ':' + g.el('over-title').textContent; })();
   todo('[READY] M1-EDGE-01: a second double KO during sudden death ends the match for the lower port (P1), as in Melee (SmashWiki "Port")', sd2 === 'gameOver:YOU WIN!', sd2);
-  const single = [0, 1].map(i => { const g = boot(); ground(g); const a = p(g, i), b = p(g, 1 - i); a.stocks = 1; b.stocks = 1; a.x = -3000; g.update(); return g.state() + ':' + g.el('over-title').textContent; });
+  const single = [0, 1].map(i => { const { g } = scenario(); const a = p(g, i), b = p(g, 1 - i); a.stocks = 1; b.stocks = 1; a.x = -3000; g.update(); return g.state() + ':' + g.el('over-title').textContent; });
   check('M1-EDGE-01: a single last-stock KO still ends the match with the other player as the winner, either slot', single[0] === 'gameOver:CPU WINS' && single[1] === 'gameOver:YOU WIN!', single.join(' | '));
 }
 
@@ -3452,11 +3466,11 @@ function poseOf(g, q) {
 {
   // P1 (keyboard) presses shield `lead` frames before a ftilt from the other slot lands (lead 1 = the hit lands on the first shield frame).
   const START = 20;
-  const hitFrame = (() => { const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1); a.x = v.x + 45; a.facing = -1; v.facing = 1;
+  const hitFrame = (() => { const { g } = scenario(); const v = p(g, 0), a = p(g, 1); a.x = v.x + 45; a.facing = -1; v.facing = 1;
     for (let i = 1; i < 60; i++) { if (i === START) g.startAttack(a, 'ftilt'); const h0 = v.hp; g.update(); if (v.hp > h0) return i; } return -1; })();
   const res = [];
   for (let lead = 1; lead <= 10; lead++) {
-    const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1); a.x = v.x + 45; a.facing = -1; v.facing = 1;
+    const { g } = scenario(); const v = p(g, 0), a = p(g, 1); a.x = v.x + 45; a.facing = -1; v.facing = 1;
     let blocked = false, dmg = 0;
     for (let i = 1; i < 60; i++) {
       if (i === START) g.startAttack(a, 'ftilt');
@@ -3474,7 +3488,7 @@ function poseOf(g, q) {
 
 // ---------- 108. [READY] ROADMAP M1-DEF-07: grounded meteors bounce off the floor (TODO until assigned and verified) ----------
 {
-  const run = (grounded, pct, dmg) => { const g = boot(); ground(g); const v = p(g, 1), a = p(g, 0), m = g.platforms()[0];
+  const run = (grounded, pct, dmg) => { const { g } = scenario(); const v = p(g, 1), a = p(g, 0), m = g.platforms()[0];
     v.x = m.x + m.w / 2; a.x = v.x - 20; a.facing = 1; v.hp = pct;
     if (!grounded) { v.y = m.y - 140; v.onGround = false; v.vy = 0; }
     const kbExp = g.opt('meleeKB')(pct + dmg, dmg, 20, 100, 100);
@@ -3508,7 +3522,7 @@ function poseOf(g, q) {
 
 // ---------- 110. [READY] ROADMAP M1-GRAB-01: Melee ground release (TODO until assigned and verified) ----------
 {
-  const rel = () => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1), m = g.platforms()[0];
+  const rel = () => { const { g } = scenario(); const a = p(g, 0), v = p(g, 1), m = g.platforms()[0];
     a.x = m.x + m.w / 2; a.facing = 1; v.x = a.x + 30; v.facing = -1; v.hp = 0;
     a.grabInfo = { victim: 1, timer: 3 }; g.startAction(a, 'hold'); g.startAction(v, 'grabbed', { by: 0 });
     let r = -1, actA = -1, actV = -1, lift = 0;
@@ -3568,7 +3582,7 @@ function poseOf(g, q) {
 // a waveland (diagonal down air dodge onto a platform) lands. Ours: any held down passes, so keyboard wavelands and aerials go through.
 {
   const wl = [];
-  for (let idx = 1; idx <= 3; idx++) { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[idx];
+  for (let idx = 1; idx <= 3; idx++) { const { g } = scenario(); const v = p(g, 0), q = g.platforms()[idx];
     Object.assign(v, { x: q.x + 20, y: q.y - 40 - 30, vx: 0, vy: 0, onGround: false, jumps: 1 }); g.update();
     g.keys.KeyS = true; g.keys.KeyD = true; g.keys.KeyL = true; g.update(); g.keys.KeyL = false;
     let landX = null, landY = null, after = 0;
@@ -3578,13 +3592,13 @@ function poseOf(g, q) {
   }
   todo('[READY] M1-MOV-08: a waveland (diagonal down-forward air dodge from 30 above, both keys held) lands on each Battlefield platform and slides >= 20 on it',
     wl.every(r => r.landY === r.plat && r.slide >= 20 && r.still), wl.map(r => `#${r.idx} land ${r.landY}/${r.plat} slide ${r.slide}${r.still ? '' : ' (fell)'}`).join(', '));
-  const fallOnto = (setup) => { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 100, vx: 0, vy: 2, onGround: false, jumps: 1 });
+  const fallOnto = (setup) => { const { g } = scenario(); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 100, vx: 0, vy: 2, onGround: false, jumps: 1 });
     g.keys.KeyS = true; setup(g, v); let land = null; for (let i = 0; i < 40 && land === null; i++) { g.update(); if (v.onGround) land = Math.round(v.y + 40); } g.keys.KeyS = false; return { land, plat: q.y }; };
   const air = fallOnto((g, v) => g.startAttack(v, 'nair'));
   todo('[READY] M1-TECH-04: an aerial (nair) falling onto a soft platform with down held lands on it (Melee: no falling through during an aerial attack)', air.land === air.plat, `landed at ${air.land}, platform ${air.plat}`);
   const plain = fallOnto(() => {}), straight = fallOnto((g) => { g.keys.KeyL = true; g.update(); g.keys.KeyL = false; });
   check('M1-TECH-04 (guard): falling with down held and no attack passes through a soft platform (Melee), also with a straight-down air dodge', plain.land !== plain.plat && straight.land !== straight.plat, `plain landed at ${plain.land}, air dodge at ${straight.land}, platform ${plain.plat}`);
-  const drop = (() => { const g = boot(); ground(g); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 40, vx: 0, vy: 0, onGround: true, onSoft: true }); steps(g, 20);
+  const drop = (() => { const { g } = scenario(); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 40, vx: 0, vy: 0, onGround: true, onSoft: true }); steps(g, 20);
     const y0 = v.y; g.keys.KeyS = true; steps(g, 8); g.keys.KeyS = false; return Math.round(v.y - y0); })();
   const dropOK = drop > 10 || (tryVal(() => 'dropFlick' in boot().players[0].input) === true || (() => { const g = boot(); ground(g); g.update(); return 'dropFlick' in p(g, 0).input; })());
   check('M1-MOV-08 (guard): standing on a soft platform and holding down still drops through it (until [READY] M1-MOV-07 makes the keyboard drop a double tap, section 132)', dropOK, `fell ${drop} in 8 frames`);
