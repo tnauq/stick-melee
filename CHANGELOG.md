@@ -1,3 +1,6 @@
+## 2026-12-05T07:05 [MANUAL] [READY] M1-TECH-05 ledge-grab counter (owner session)
+- REVIEW.md Backlog item 36; tests section 116. Scratch run with items 22-36: 460/460 checks, 23 new TODO lines pass.
+
 ## 2026-12-05T07:04 [MANUAL] [READY] M1-ATK-03 dash attack on the keyboard (owner session)
 - Finding: a keyboard player can't dash attack: the route checks speed > 6.5 when the A tap resolves, after the run has slowed. REVIEW.md Backlog item 35 (remember the dash at the A press); tests section 115 (TODO line + walk guard). Scratch run with items 22-35: 460/460 checks, 22 new TODO lines pass.
 

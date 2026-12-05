@@ -797,7 +797,7 @@ spec: Down held past `STICK.platformDrop` while falling = pass through soft plat
 done when: tests: falling with down held passes through a soft platform. Neutral lands.
 
 ### M1-TECH-05 Ledge stall and planking (rules-limited)
-status: TODO
+status: ASSIGNED 0556692 (counter: [READY] item 36, tests section 116; the limit itself is M3-RULE-05)
 area: tech   deps: M0-LEDGE-01   size: S
 why: Melee allows ledge stalling (grab, drop, regrab with invincibility each time). Tournament rule sets limit ledge grabs to 60 in timeouts [verify: LGL rule]. Needed for Competitive presets.
 spec: Count ledge grabs per player per match (`p.ledgeGrabs`). The rule set's LGL decides a timeout tiebreak (M3-RULE-05).

@@ -3653,5 +3653,15 @@ function poseOf(g, q) {
   check('M1-ATK-03 (guard): tapping A while walking is still an ftilt', r.walk === 'ftilt', r.walk);
 }
 
+// ---------- 116. [READY] ROADMAP M1-TECH-05: ledge grabs are counted per player per match (TODO until assigned and verified) ----------
+{
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+  const a = p(g, 0), m = g.platforms()[0]; let grabs = 0;
+  for (let n = 0; n < 5; n++) { Object.assign(a, { x: m.x - 20, y: m.y + 10, vx: 0, vy: 2, onGround: false, ledge: false, action: null, helpless: false, noLedgeT: 0, attackFrame: 0, hitstun: 0 });
+    for (let i = 0; i < 20 && !a.ledge; i++) g.update(); if (a.ledge) grabs++; a.ledge = false; a.x = m.x - 120; a.y = m.y + 200; steps(g, 40); }
+  const after = a.ledgeGrabs; g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } });
+  todo('[READY] M1-TECH-05: p.ledgeGrabs counts every ledge grab in a match (5 scripted grabs = 5) and a new match starts at 0', grabs === 5 && after === 5 && a.ledgeGrabs === 0 && p(g, 1).ledgeGrabs === 0, `grabs ${grabs}, counter ${after}, after a new match ${a.ledgeGrabs}`);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;
