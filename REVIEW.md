@@ -49,12 +49,22 @@ At 9a5dc91: 428/428 checks, TODO 0/9. Do all 3 items, then the [READY] backlog. 
 - Done when: section 76 TODO line "M0-ART-01" (0 pairs outside `POSE_SAME_OK`).
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist)
-1. M0-MOV-01 per-fighter jumpsquat (Stick 4, Zip 3, Brick 6), hop height decided on the last jumpsquat frame. The 4-frame late-release window (`hopT`) is not Melee and goes. Next review writes the tests.
-2. M0-MOV-02 rest: per-fighter `airJumps` (1 each), air friction only with a neutral stick [verify].
-3. M0-DEF-02b shield pushback by damage, attacker pushback [verify]. M0-DEF-03 / M0-DEF-04 roll, dodge, air-dodge frame data and momentum [verify]. M0-DEF-01b shield-break stun still lacks a Melee mash value.
-4. CPU wall jump in tumble (reviewer decision first): removing `&& !p2.tumble` from the CPU branch gives 12/12 kicks from tumble but Zip fsmash KO 85 -> 130%, which breaks the KO-order target. That needs either a KO measure that doesn't depend on the CPU's recovery path or a GDD note that the CPU doesn't wall jump in tumble.
-5. Convert jab / ftilt / nair to angle 361 once the GDD says they should combo like Melee's (M0-HIT-07 is DONE; needs a GDD decision and `FRAMEDATA_EXPECTED` entries).
-6. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+1. [READY] Hit groups for multi-hit moves (ROADMAP M0-ATK-03). Added by the owner session 2026-12-05.
+   - Why: section 78. One hit per move: `p.hitThisMove` (set in `startAttack`, checked in `update()` at `if (!p.hitThisMove) {`) blocks every later hit, so a multi-hit move (drill, jab flurry, new fighters' kits) can't exist. Measured: a dummy move with `rehit: [6, 9]` hits a pinned victim once (2%) instead of 3 times (6%).
+   - Change: `startAttack` also sets `p.hitLog = {};`. In the hit block of `update()`, compute `const grp = (atk.rehit || []).filter(f => frame >= f).length;` (`frame` is the attack frame there), drop the outer `if (!p.hitThisMove)` and skip a victim when `p.hitLog[grp + ':' + op.id]` is set; after `applyHit` set `p.hitLog[grp + ':' + op.id] = true` (keep setting `p.hitThisMove = true` too, other code may read it). `rehit` (exact name) is an optional array of attack frames on `attacks[t]` / fighter move overrides; no current move gets one.
+   - Pitfall: the record must be per victim (4 players later), and the attacker's hitlag freezes `attackFrame`, so groups follow attack frames, not wall-clock frames. Don't add `rehit` to any existing move (the guard check and the frame-data golden file catch it).
+   - Done when: section 78 TODO line; its guard (every current ground move hits once for its damage) and section 75 still pass. Owner scratch run: all checks pass.
+2. [READY] Throws as data with fighter overrides and a release frame (ROADMAP M0-GRAB-03). Added by the owner session 2026-12-05.
+   - Why: section 79. `stepAction`'s throw reads `const T = THROWS[a.kind];` and releases at a hard-coded `if (a.t === 8) {`; fighters can't override throws and the release frame isn't data. Measured: an override `FIGHTERS.stick.throws.fthrow = { dmg: 20, release: 12 }` is ignored (release 8, 8%).
+   - Change: add `release: 8` to each of the 4 `THROWS` entries. New `function throwData(p, kind) { return Object.assign({}, THROWS[kind], p.s && p.s.throws && p.s.throws[kind]); }` next to `releaseGrab`. In `stepAction` use `const T = throwData(p, a.kind);` and `if (a.t === T.release) {`.
+   - Pitfall: keep every current value (the guard check and the frame-data golden file now include all 12 throws: release 8, dmg 8/10/6/6, launch angle and KB). Don't apply fighter `power` to throws in this item (that would change the golden values).
+   - Done when: section 79, 2 TODO lines; its guard and section 75 still pass. Owner scratch run: all checks pass.
+3. M0-MOV-01 per-fighter jumpsquat (Stick 4, Zip 3, Brick 6), hop height decided on the last jumpsquat frame. The 4-frame late-release window (`hopT`) is not Melee and goes. Next review writes the tests.
+4. M0-MOV-02 rest: per-fighter `airJumps` (1 each), air friction only with a neutral stick [verify].
+5. M0-DEF-02b shield pushback by damage, attacker pushback [verify]. M0-DEF-03 / M0-DEF-04 roll, dodge, air-dodge frame data and momentum [verify]. M0-DEF-01b shield-break stun still lacks a Melee mash value.
+6. CPU wall jump in tumble (reviewer decision first): removing `&& !p2.tumble` from the CPU branch gives 12/12 kicks from tumble but Zip fsmash KO 85 -> 130%, which breaks the KO-order target. That needs either a KO measure that doesn't depend on the CPU's recovery path or a GDD note that the CPU doesn't wall jump in tumble.
+7. Convert jab / ftilt / nair to angle 361 once the GDD says they should combo like Melee's (M0-HIT-07 is DONE; needs a GDD decision and `FRAMEDATA_EXPECTED` entries).
+8. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.

@@ -2628,6 +2628,16 @@ function frameDataOf(fighter, move, o = {}) {
   }
   return out;
 }
+// Throws (M0-GRAB-03): measured release frame, damage, launch angle and knockback (launch speed / KB_SPEED) against a Stick at 0%.
+function throwDataOf(fighter, kind) {
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
+  const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1; b.x = a.x + 40; b.facing = -1;
+  g.startAction(a, 'grab'); steps(g, 12);
+  if (!(b.action && b.action.type === 'grabbed')) return { grabbed: false };
+  const hp0 = b.hp; g.startAction(a, 'throw', { kind }); let rel = -1, kb = null, ang = null;
+  for (let t = 1; t <= 24; t++) { g.update(); if (rel < 0 && !(b.action && b.action.type === 'grabbed')) rel = t; if (rel > 0 && kb === null && (b.kbVx || b.kbVy)) { kb = Math.round(Math.hypot(b.kbVx, b.kbVy) / g.opt('KB_SPEED') * 10) / 10; ang = Math.round(Math.atan2(-b.kbVy, b.kbVx * a.facing) * 1800 / Math.PI) / 10; } }
+  return { release: rel, dmg: b.hp - hp0, angle: ang, kb };
+}
 {
   const GROUND = ['jab', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash'], AIR = ['nair', 'fair', 'bair', 'dair', 'uair'], SPECIAL = ['nspecial', 'sspecial', 'uspecial', 'dspecial'];
   const dump = {};
@@ -2636,6 +2646,7 @@ function frameDataOf(fighter, move, o = {}) {
     for (const m of ['fsmash', 'usmash', 'dsmash']) dump[`${fighter}/${m}/ground/charged`] = frameDataOf(fighter, m, { charge: true });
     for (const m of AIR) for (const heavy of [false, true]) dump[`${fighter}/${m}/air${heavy ? '/heavy' : ''}`] = frameDataOf(fighter, m, { air: true, heavy });
     for (const m of SPECIAL) for (const air of [false, true]) for (const heavy of [false, true]) dump[`${fighter}/${m}/${air ? 'air' : 'ground'}${heavy ? '/heavy' : ''}`] = frameDataOf(fighter, m, { air, heavy });
+    for (const k of ['fthrow', 'bthrow', 'uthrow', 'dthrow']) dump[`${fighter}/${k}/throw`] = throwDataOf(fighter, k);
   }
   const gp = path.join(__dirname, 'framedata.json');
   if (process.env.UPDATE_FRAMEDATA) fs.writeFileSync(gp, JSON.stringify(dump, null, 0).replace(/\},"/g, '},\n"') + '\n');
@@ -2651,7 +2662,7 @@ function frameDataOf(fighter, move, o = {}) {
       }
     }
   }
-  const allActive = Object.entries(dump).filter(([k, v]) => !v.first).map(([k]) => k);
+  const allActive = Object.entries(dump).filter(([k, v]) => (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
   check('M0-TEST-01: every reachable move x 3 fighters has active frames and a hitbox (frame-data dump)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
   check('M0-TEST-01: executed frame data matches the golden table tests/framedata.json (regenerate with UPDATE_FRAMEDATA=1 only for an intended change, in the same review)',
     !!golden && diffs.length === 0, golden ? (diffs.length ? `${diffs.length} differences: ${diffs.slice(0, 6).join(' | ')}` : `${Object.keys(golden).length} entries, no unexpected difference`) + (expected.length ? `; ${expected.length} expected (FRAMEDATA_EXPECTED): ${expected.slice(0, 4).join(' | ')}` : '') : 'tests/framedata.json missing');
@@ -2785,6 +2796,48 @@ function poseOf(g, q) {
   const ccRel = run({ grounded: true, dmg: 5, bkb: 70, angle: 45, keys: (k) => (k < 4 ? ['KeyS'] : []) });
   todo('M0-HIT-06: crouch cancel + ASDI down replaces the old kb < 60 stand-in: a CC 45-deg hit (raw kb ~90 -> 60.3, above the old 60 cut-off) stays grounded when down is held through hitlag, and is lifted when down is released on the last hitlag frame',
     ccHeld.crouch && ccHeld.kb >= 60 && ccHeld.kb < 80 && ccHeld.airFrames === 0 && ccRel.crouch && ccRel.airFrames > 0, JSON.stringify({ ccHeld, ccRel }));
+}
+
+// ---------- 78. [READY] ROADMAP M0-ATK-03: hit groups for multi-hit moves (TODO until assigned and verified) ----------
+// Melee moves can hit the same victim more than once (drills, multi-hit jabs). `attacks[t].rehit` lists the attack frames at which
+// a new hit group starts; a victim can be hit once per group. Every current move has no rehit and still hits exactly once.
+{
+  const pinnedHits = (type, setup) => {
+    const g = boot(); ground(g); if (setup) setup(g);
+    const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0; g.startAttack(a, type); let hits = 0, last = 0;
+    for (let i = 0; i < 60; i++) { Object.assign(v, { x: a.x + 30, y: a.y, vx: 0, vy: 0, kbVx: 0, kbVy: 0, shielding: false, attackFrame: 0, hitstun: 0, action: null }); g.update(); if (v.hp !== last) { hits++; last = v.hp; } }
+    return { hp: v.hp, hits };
+  };
+  const drill = g => { g.attacks.drill = { startup: 2, active: 9, recovery: 4, dmg: 2, bkb: 0, kbg: 0, angle: 0, rehit: [6, 9], hitboxes: [{ joint: 'body', dx: 20, dy: 0, r: 30 }] }; };
+  const d = pinnedHits('drill', drill);
+  todo('[READY] M0-ATK-03: a dummy move with rehit [6, 9] (3 hit groups over active frames 3-11) hits a pinned victim 3 times for 2% each (6%)', d.hits === 3 && d.hp === 6, JSON.stringify(d));
+  const once = {}; for (const t of ['jab', 'ftilt', 'utilt', 'dtilt', 'fsmash', 'usmash', 'dsmash', 'dashatk', 'nspecial', 'sspecial', 'dspecial']) once[t] = pinnedHits(t);
+  check('M0-ATK-03 (guard): every current ground move hits a pinned victim exactly once for its listed damage',
+    Object.entries(once).every(([t, r]) => r.hits === 1 && r.hp === g0.attacks[t].dmg), JSON.stringify(once));
+}
+
+// ---------- 79. [READY] ROADMAP M0-GRAB-03: throws as data with fighter overrides and a per-throw release frame (TODO until assigned and verified) ----------
+// `throwData(p, kind)` merges THROWS[kind] (each with `release`, default 8) with FIGHTERS[key].throws[kind]; stepAction's throw
+// releases on that frame with those values. Measured: the frame the victim leaves 'grabbed' and the damage it takes.
+{
+  const throwRun = (kind, override) => {
+    const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1);
+    if (override) a.s = Object.assign({}, a.s, { throws: override });
+    b.x = a.x + 40; b.facing = -1; g.startAction(a, 'grab'); steps(g, 12);
+    if (!(b.action && b.action.type === 'grabbed')) return { grabbed: false };
+    const hp0 = b.hp; g.startAction(a, 'throw', { kind }); let rel = -1;
+    for (let t = 1; t <= 24; t++) { g.update(); if (rel < 0 && !(b.action && b.action.type === 'grabbed')) rel = t; }
+    return { grabbed: true, release: rel, dmg: b.hp - hp0 };
+  };
+  const base = {}; for (const k of ['fthrow', 'bthrow', 'uthrow', 'dthrow']) base[k] = throwRun(k);
+  check('M0-GRAB-03 (guard): every throw releases on frame 8 with its THROWS damage (8/10/6/6)',
+    base.fthrow.release === 8 && base.fthrow.dmg === 8 && base.bthrow.dmg === 10 && base.uthrow.dmg === 6 && base.dthrow.dmg === 6 && Object.values(base).every(r => r.release === 8), JSON.stringify(base));
+  const ov = throwRun('fthrow', { fthrow: { dmg: 20, release: 12 } });
+  todo('[READY] M0-GRAB-03: a fighter override FIGHTERS[key].throws.fthrow = { dmg: 20, release: 12 } releases on frame 12 for 20%; the other throws keep their base values',
+    ov.release === 12 && ov.dmg === 20 && throwRun('bthrow', { fthrow: { dmg: 20, release: 12 } }).dmg === 10, JSON.stringify(ov));
+  const T = g0.opt('THROWS'), tdf = tryVal(() => boot().opt('throwData'));
+  todo('[READY] M0-GRAB-03: every THROWS entry has release 8 and throwData is a function',
+    !!T && Object.values(T).every(x => x.release === 8) && typeof tdf === 'function', `${JSON.stringify(T)}, throwData ${typeof tdf}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

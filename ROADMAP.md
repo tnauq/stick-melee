@@ -203,7 +203,7 @@ spec: Add the `dashgrab` action (longer reach, more end lag). Make the grab hitb
 done when: frame data and reach tests for grab and dash grab. A missed dash grab is punishable for 25+ frames.
 
 ### M0-GRAB-03 Throws as real hitboxes
-status: TODO
+status: ASSIGNED 9a5dc91 ([READY] in REVIEW.md Backlog, tests section 79; the 12 throws are already in the frame-data golden file, section 75)
 area: grab   deps: -   size: S
 why: Throws apply knockback directly. In Melee a throw's knockback uses the thrower's weight-independent values with the victim's weight [verify], and some throws have hitboxes that hit other players (relevant at 4 players).
 spec: Give each throw bkb/kbg/angle/dmg in the attacks table (`fthrow`, `bthrow`, `uthrow`, `dthrow`) so the frame-data dump includes them and fighters can override them. A throw's release frame is per throw.
@@ -259,7 +259,7 @@ spec: Charge max 60 frames (the GDD may keep 40 as a deliberate deviation; low t
 done when: a deviations row or a changed test.
 
 ### M0-ATK-03 Hit-once-per-move rule and multi-hit moves
-status: TODO
+status: ASSIGNED 9a5dc91 ([READY] in REVIEW.md Backlog, tests section 78)
 area: atk   deps: -   size: S
 why: `hitThisMove` marks one hit per move. Melee moves can have multiple hitboxes with different IDs, so multi-hit moves (drills, jab combos) can hit several times. Hitboxes of the same move group share one hit per victim.
 spec: Replace `hitThisMove` with a per-victim hit record keyed by hitbox group, reset per "hit group" frame list (`attacks[t].rehit: [frames]`). Needed for multi-hit moves of the new fighters.

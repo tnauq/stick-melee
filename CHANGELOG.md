@@ -1,3 +1,9 @@
+## 2026-12-05T02:50-06:00 [MANUAL] Roadmap M0 round 6: [READY] hit groups + throws as data, throws in the golden table (owner session)
+- Reviewer-side only; index.html untouched.
+- Frame-data golden file (section 75) now also holds the 12 throws as measured behaviour: release frame 8, damage 8/10/6/6, launch angle 40/140/88/70, KB at 0% (123 entries).
+- ROADMAP ASSIGNED as [READY] Backlog items: M0-ATK-03 (section 78: a dummy rehit move hits once, 2% instead of 3 x 2%; guard: every current ground move hits once), M0-GRAB-03 (section 79: a fighter throw override is ignored; guard: base throws unchanged). Both specs run in a scratch copy: all checks pass.
+- Tests: 416/416.
+
 ## 2026-12-05T02:51-06:00 [REVIEW] reviewed 9a5dc91
 - Health: OK (check.sh OK, 2382 lines). Tests 428/428. Promoted to check(): sections 56 (CPU wall-jump kick), 68, 69, 70 (last-frame read), 71, 73, 74. New: section 70 TODO "M0-HIT-05b" x3, section 77 (M0-HIT-06 SDI/ASDI, 1 guard + 5 TODO). TODO 0/9.
 - DEV_RULES violations: `97daeb3` (rule 8): DI also applied on the hit frame "in case ... (old tests)". It also silently deviated from the spec (`diPending` always true, vector rebuilt from `baseLaunch`), which undoes the crouch-cancel kbVy 0 (CC kb 40: 4 airborne frames) and DIs grounded 0-deg hits upward. tools/check.sh now refuses any new index.html comment mentioning "test(s)" / "measurement(s)". DEV_RULES rule 8 note extended.
