@@ -55,8 +55,8 @@ Sizes: S is less than an hour of implementer time. M fills most of one pass. L i
 ## Reference values (Melee NTSC 1.02; the reviewer verifies any value marked [verify] against a frame-data source before writing a test)
 - Frame rate 60. Knockback: `((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb`, where p = percent **after** the hit's damage and d = (staled) damage.
 - Hitstun = `floor(kb * 0.4)`. Tumble when kb > 80 (hitstun ≥ 32). Launch speed = kb * 0.03, decaying 0.051 per frame along the launch vector.
-- Hitlag (both players) = `floor((floor(d)/3 + 3) * e)`, where e = 1.5 for electric. Crouch-cancelling victim ×0.67 [verify]. No other cap.
-- Shieldstun = `floor((d + 4.45) / 2.235)` [verify]. Shield 60 HP, regen 0.07/frame, drain 0.28/frame at full press.
+- Hitlag (both players) = `floor(floor(floor(d/3 + 3) * e) * c)`, capped at 20 frames; e = 1.5 for electric and c = 0.666667 for a crouch-cancelling victim, both applied to the **victim only** (verified 2026-12-05 against SmashWiki "Hitlag"). Shielded hits use the same formula.
+- Shieldstun = `floor((d + 4.45) / 2.235)` at a full shield press (verified 2026-12-05, SmashWiki "Shieldstun" and the Smashboards calculator thread; a lighter analog shield adds more). Shield 60 HP, regen 0.07/frame, drain 0.28/frame at full press.
 - DI: up to 18° perpendicular. SDI: flick per hitlag frame. ASDI: 3 units on the last hitlag frame (C-stick has priority).
 - Stale moves: a 9-move queue; each occurrence of the move at queue positions 1-9 removes 0.09, 0.08, ..., 0.01 of its damage. A move not in the queue gets ×1.05 (freshness bonus).
 - Clank: a ground hitbox vs a ground hitbox with damage difference ≤ 9 cancels both attacks (rebound). Aerials never clank, and ground-vs-air hitboxes pass through each other ("transcendent" in practice).
@@ -69,7 +69,7 @@ Sizes: S is less than an hour of implementer time. M fills most of one pass. L i
 Every system the GDD lists as "implemented" is assumed incomplete until it is measured against Melee. Each audit item has two parts: **measure** the current behaviour with a harness test, and **fix** any difference unless the GDD records a deliberate deviation. A deliberate deviation must be written into the GDD "Deviations from Melee" section (created by M0-DOC-01) with its reason. The low time-to-kill pillar is the usual reason; it allows changes to knockback numbers only, not to mechanics.
 
 ### M0-DOC-01 GDD "Deviations from Melee" section
-status: TODO
+status: DONE [MANUAL] 2026-12-05 owner session (GDD "Deviations from Melee" table, 22 rows; later M0 items add/close rows)
 area: docs   deps: -   size: S
 why: The current deviations are scattered or undocumented: 3 stocks vs Melee's 4, shield regen 0.12 vs 0.07, respawn invincibility 90 vs 120, hitstop capped at 14, jab KB, a light/heavy button model instead of tilt/smash by stick speed. With no list, an audit cannot tell bugs from choices.
 spec: Add a GDD section with a table (mechanic, Melee value, our value, reason, owner-approved yes/no). Fill it with every difference found by M0 items as they land. The light/heavy hold model (tap = light, hold 8 frames = heavy) is owner-approved, and smashes by stick speed are added on top by M1-INP-03. The low time-to-kill KB targets are owner-approved.
@@ -90,21 +90,21 @@ spec: For every state (each `ACTIONS` key, each attack type at its first active 
 done when: the test lists all pairs within 3 units. Every pair not on the allow-list is a TODO-FAIL until fixed. After M0 the allow-list is frozen except by review.
 
 ### M0-HIT-01 Damage is applied before knockback is computed
-status: TODO
+status: DONE 0d66a98 (already Melee order: `victim.hp += dmg` precedes `meleeKB`; locked by check in tests section 60)
 area: hit   deps: -   size: S
 why: In Melee the knockback formula uses the victim's percent after the hit's damage is added. Check the order in `applyHit` (the line that adds `dmg` to `victim.hp` versus the call to `meleeKB`).
 spec: Measure KB for a 16-damage hit at 0%. Melee order gives p = 16. If our order uses p = 0, swap it, then re-tune the KO targets through kbg only, keeping the GDD tuning table's ranges.
 done when: a test computes the expected KB from the formula with post-damage percent and matches `victim.lastKB` within 0.01. All GDD KO targets still pass.
 
 ### M0-HIT-02 Hitlag formula
-status: TODO
+status: ASSIGNED 0d66a98 ([READY] in REVIEW.md Backlog, tests section 62)
 area: hit   deps: -   size: S
-why: The code uses `min(14, floor(dmg/3)+3)` for the victim and `max(..., min(10, floor(dmg/3)+2))` for the attacker. Melee: both get `floor(floor(d)/3 + 3)`, with no cap, ×1.5 for electric hits, and the crouch-cancel victim multiplier [verify].
+why: The code uses `min(14, floor(dmg/3)+3)` for the victim and `max(..., min(10, floor(dmg/3)+2))` for the attacker. Melee: both get `floor(d/3 + 3)`, capped at 20; ×1.5 for electric and ×0.666667 for crouch cancel apply to the victim only (verified 2026-12-05).
 spec: One function `hitlagFrames(dmg, opts)` used for both players. Hits on a shield use the same formula. Add an `electric` hitbox flag (used later by Volt).
-done when: a 30-damage hit gives 13 frames to both players. A 9-damage hit gives 6. An electric 9-damage hit gives 9. A blocked hit gives the formula value to both.
+done when: a 30-damage hit gives 13 frames to both players. A 9-damage hit gives 6. An electric 9-damage hit gives the victim 9 and the attacker 6. A crouch-cancelled 9-damage hit gives the victim 4. A 60-damage hit gives 20 (cap). A blocked hit gives the formula value to both.
 
 ### M0-HIT-03 Launch speed decay and launch vector
-status: TODO
+status: DONE 0d66a98 (decay already linear along the vector, check in section 61; scale 5.26 ours per Melee unit and the KB_SPEED/KB_DECAY deviations are in the GDD table)
 area: hit   deps: -   size: S
 why: Melee launch speed is kb × 0.03 world units per frame in Melee units, decaying 0.051 per frame. Our world is 1600 wide versus Melee stage scales, so units differ. The audit must record our scale factor, then check that the decay is linear (not multiplicative) and runs along the vector.
 spec: Measure `kbVx`/`kbVy` over 60 frames after a 100-KB hit at 45°. The decay must be a constant subtraction along the vector until zero, and gravity acts separately on `vy`. Write the conversion factor (our units per Melee unit) into the GDD.
@@ -149,16 +149,23 @@ done when: a table in the GDD lists every downward-angle move as meteor or spike
 ### M0-DEF-01 Shield values
 status: TODO
 area: def   deps: -   size: S
-why: SHIELD_MAX 60 and drain 0.28 match Melee. Regen 0.12 versus Melee's 0.07. Shield damage: in Melee the shield takes the hit's damage plus an analog-based bonus (lighter press = more damage taken) [verify exact formula]. Shield break: Melee launches the player upward and the dizzy length depends on percent [verify]. Ours is a fixed 180 frames, then 50% shield.
+why: SHIELD_MAX 60 and drain 0.28 match Melee. Regen 0.12 versus Melee's 0.07. Shield damage: in Melee the shield takes the hit's damage plus an analog-based bonus (lighter press = more damage taken) [verify exact formula]. Shield break: Melee launches the player upward and stuns them for `(400 - percent) + 90` frames (SmashWiki "Stun", checked 2026-12-05). Ours is a fixed 180 frames, then 50% shield.
 spec: Set regen to 0.07 unless M0-DOC-01 records a reason. Shield break dizzy = Melee formula. After the dizzy, shield HP = 30 (Melee resets to 30 [verify]).
 done when: tests measure regen per frame, dizzy length at 0%/50%/100%, and the HP after the dizzy.
 
-### M0-DEF-02 Shieldstun and shield pushback
-status: TODO
+### M0-DEF-02a Shieldstun
+status: ASSIGNED 0d66a98 ([READY] in REVIEW.md Backlog, tests section 63)
 area: def   deps: M0-HIT-02   size: S
-why: Melee shieldstun = `floor((d + 4.45)/2.235)` and pushback depends on damage and shield analog. We have a `shieldStun` field. Its formula must be checked, along with pushback on both the defender and (on aerials) the attacker.
-spec: Use the Melee formula. Defender pushback = Melee formula converted with M0-HIT-03's factor. An attacker hitting a shield with a grounded move is pushed back too [verify].
-done when: tests for d = 5/12/20 give shieldstun 4/7/10 [verify]. Pushback grows with damage.
+why: Split from M0-DEF-02 (2026-12-05). Ours: `Math.min(20, Math.max(5, Math.floor(dmg * 0.6)))` in `applyHit`. Melee: `floor((d + 4.45) / 2.235)` (verified).
+spec: Use the Melee formula (full-press shield; the analog bonus comes with M1-DEF-01).
+done when: the defender is locked for shield hitlag + shieldstun: d = 5/12/20 give 4/7/10 frames of shieldstun (8/14/19 total with hitlag).
+
+### M0-DEF-02b Shield pushback
+status: TODO
+area: def   deps: M0-DEF-02a   size: S
+why: Split from M0-DEF-02 (2026-12-05). Ours: a constant `victim.vx += dir * 2.5` on the defender, nothing on the attacker. Melee pushback grows with damage and shield analog, and grounded attackers are pushed back too [verify].
+spec: Defender pushback = Melee formula converted with the GDD scale (5.26 ours per Melee unit). An attacker hitting a shield with a grounded move is pushed back too [verify].
+done when: pushback grows with damage for d = 5/12/20, and a grounded attacker is pushed away from the shield.
 
 ### M0-DEF-03 Roll, spot dodge and air dodge frame data
 status: TODO
@@ -177,9 +184,9 @@ done when: a test shows the wavedash distance on each fighter, ordered by tracti
 ### M0-GRAB-01 Grab timer and mash
 status: TODO
 area: grab   deps: -   size: S
-why: Our grab hold timer = `90 + hp*0.7`, mash 6 per input for the CPU. Melee's grab escape timer = `floor(percent*1.7 + 90)` [verify], and each mash input removes some frames (8 for most inputs [verify]). Our percent scaling is softer, which makes grabs at high percent escape too quickly.
+why: Our grab hold timer = `90 + hp*0.7`, mash 6 per input for the CPU. Melee's grab escape timer = `76 + 1.6 × percent` frames, read in 5% steps, and each mash input (a new button or stick direction) removes 6 frames (checked 2026-12-05 against M2K's formula and schmooblidon's mash-out notes on Smashboards; the `1.7 × percent + 90` figure is Brawl's). Ours is `90 + 0.7 × percent`: too long at low percent, far too short at high percent.
 spec: Use the Melee formula. Every new direction or button press reduces the timer by the Melee amount, for humans and CPUs alike. The CPU mash rate depends on level (M1-CPU).
-done when: tests: the timer at 0%/100% = 90/260 [verify]. 10 mash inputs reduce it by the Melee amount.
+done when: tests: the timer at 0%/100% = 76/236 frames with no mashing. 10 mash inputs reduce it by 60.
 
 ### M0-GRAB-02 Grab range, grab frame data, dash grab
 status: TODO
@@ -308,7 +315,7 @@ spec: A `sanitizeSettings()` with per-key validation and a default for each. Add
 done when: tests load corrupted JSON, unknown keys, wrong types and out-of-range values: the game starts with defaults for the bad keys and no crash.
 
 ### M0-SIM-01 Hidden render-in-sim coupling
-status: TODO
+status: DONE [MANUAL] 2026-12-05 owner session (GDD "Sim / presentation coupling" table)
 area: eng   deps: -   size: S
 why: Particles and blood are spawned from `update()` with `Math.random()`. Shake and flash timers live in the sim. This blocks determinism (M4) and makes replays diverge.
 spec: List every place `update()` calls into presentation (`spawnParticles`, `spawnBlood`, `SFX.*`, `MUSIC.*`, `hudShake`, `screenFlash`, `slowmo`). Classify each as sim-relevant (e.g. slowmo changes the sim tick rate) or presentation-only.

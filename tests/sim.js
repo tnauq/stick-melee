@@ -2189,5 +2189,92 @@ function gestureAudio() {
   check('[READY] Wall-tech jump (guard): without a jump press the walltech holds the player at the wall (rise < 5)', nj.teched && nj.rise < 5, JSON.stringify(nj));
 }
 
+// ---------- 60. ROADMAP M0-HIT-01: knockback uses the percent AFTER the hit's damage (VERIFIED at 0d66a98, owner session) ----------
+// Melee: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb with p = percent after the hit is added.
+{
+  const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+  Object.assign(v, { hp: 0, y: pl.y - 300, onGround: false, vx: 0, vy: 0 });
+  Object.assign(a, { x: v.x + 40, y: pl.y - 300, onGround: false, facing: -1 });
+  g.opt('applyHit')(a, v, 16, 20, 45, 100);
+  const speed = Math.hypot(v.kbVx, v.kbVy) / g.opt('KB_SPEED');
+  const post = g.opt('meleeKB')(16, 16, 20, 100, 100), pre = g.opt('meleeKB')(0, 16, 20, 100, 100);
+  check('M0-HIT-01: a 16% hit at 0% launches with KB computed from 16% (post-damage), not 0%', Math.abs(speed - post) < 0.01 && Math.abs(speed - pre) > 1,
+    `launch KB ${speed.toFixed(3)}, post-damage ${post.toFixed(3)}, pre-damage ${pre.toFixed(3)}, hp ${v.hp}`);
+}
+
+// ---------- 61. ROADMAP M0-HIT-03: launch speed decays linearly along the launch vector (VERIFIED at 0d66a98, owner session) ----------
+// Melee: launch speed decays by a constant 0.051 Melee units/frame along the vector; gravity acts on vy separately.
+{
+  const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+  Object.assign(v, { hp: 0, x: pl.x + pl.w / 2, y: pl.y - 420, onGround: false, vx: 0, vy: 0 });
+  Object.assign(a, { x: v.x + 40, y: pl.y - 420, onGround: false, facing: -1 });
+  g.opt('applyHit')(a, v, 1, 100, 45, 0);   // kbg 0: KB = bkb = 100
+  const mags = [], angs = [];
+  for (let i = 0; i < 60; i++) { g.update(); if (v.hitstop > 0) continue; mags.push(Math.hypot(v.kbVx, v.kbVy)); if (mags[mags.length - 1] > 0) angs.push(Math.atan2(v.kbVy, v.kbVx)); }
+  const d = []; for (let i = 1; i < mags.length && mags[i] > 0; i++) d.push(mags[i - 1] - mags[i]);
+  const step = d.length ? d.reduce((s, x) => s + x, 0) / d.length : 0;
+  const linear = d.length >= 20 && d.every(x => Math.abs(x - step) <= step * 0.01);
+  const straight = angs.every(x => Math.abs(x - angs[0]) < 1e-6);
+  check('M0-HIT-03: after a 100-KB 45-degree hit the |launch vector| drops by a constant step every frame (within 1%) and keeps its direction',
+    linear && straight && Math.abs(mags[0] - 100 * g.opt('KB_SPEED')) < 0.4, `start ${mags[0] && mags[0].toFixed(3)}, step ${step.toFixed(4)} over ${d.length} frames, direction constant ${straight}`);
+}
+
+// ---------- 62. [READY] ROADMAP M0-HIT-02: Melee hitlag formula for both players (TODO until assigned and verified) ----------
+// Melee: hitlag = floor(floor(floor(d/3 + 3) * e) * c), cap 20, the same for attacker and victim; e = 1.5 (electric) and
+// c = 0.666667 (crouch cancel) apply to the victim only. Shielded hits use the same formula for both.
+// Measured as behaviour: frames the victim / attacker stay frozen (victim: position or shield HP unchanged; attacker: falling stops).
+{
+  const frozen = (dmg, o = {}) => {
+    const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+    if (o.crouch) { g.keys.KeyS = true; steps(g, 5); }
+    if (o.shield) { g.keys.KeyL = true; steps(g, 5); }
+    if (!o.crouch && !o.shield) Object.assign(v, { y: pl.y - 300, onGround: false, vy: 0, vx: 0 });
+    Object.assign(a, { x: v.x + 40, y: pl.y - 300, onGround: false, vy: 0, vx: 0, facing: -1 });
+    g.opt('applyHit')(a, v, dmg, o.bkb === undefined ? 60 : o.bkb, 45, 100, o.extra);
+    let vf = 0, af = 0, vd = false, ad = false, vx = v.x, vy = v.y, ay = a.y, vs = v.shieldHP;
+    for (let i = 0; i < 40; i++) {
+      g.update();
+      const vMoved = o.shield ? v.shieldHP !== vs : (v.x !== vx || v.y !== vy);
+      if (!vd) { if (!vMoved) vf++; else vd = true; }
+      if (!ad) { if (a.y === ay) af++; else ad = true; }
+      vx = v.x; vy = v.y; ay = a.y; vs = v.shieldHP;
+    }
+    g.keys.KeyS = false; g.keys.KeyL = false;
+    return { victim: vf, attacker: af };
+  };
+  const r = { d30: frozen(30), d9: frozen(9), d60: frozen(60, { bkb: 10 }) };
+  todo('[READY] M0-HIT-02: hitlag = floor(d/3 + 3) for BOTH players, cap 20: 30% -> 13/13, 9% -> 6/6, 60% -> 20/20 (victim/attacker frozen frames)',
+    r.d30.victim === 13 && r.d30.attacker === 13 && r.d9.victim === 6 && r.d9.attacker === 6 && r.d60.victim === 20 && r.d60.attacker === 20, JSON.stringify(r));
+  const e = frozen(9, { extra: { electric: true } }), cc = frozen(9, { crouch: true, bkb: 0 });
+  todo('[READY] M0-HIT-02: victim-only multipliers: electric 9% -> victim 9, attacker 6; crouch-cancelled 9% -> victim 4, attacker 6',
+    e.victim === 9 && e.attacker === 6 && cc.victim === 4 && cc.attacker === 6, `electric ${JSON.stringify(e)}, crouch cancel ${JSON.stringify(cc)}`);
+  const s = frozen(9, { shield: true });
+  todo('[READY] M0-HIT-02: a shielded 9% hit freezes both players 6 frames (victim shield HP unchanged for 6 frames)', s.victim === 6 && s.attacker === 6, JSON.stringify(s));
+  const hf = tryVal(() => boot().opt('hitlagFrames'));
+  todo('[READY] M0-HIT-02: function hitlagFrames exists and is used by applyHit (hitlagFrames(30) 13, hitlagFrames(9, true) 9, hitlagFrames(9, false, true) 4, hitlagFrames(90) 20)',
+    typeof hf === 'function' && hf(30) === 13 && hf(9, true) === 9 && hf(9, false, true) === 4 && hf(90) === 20 && (html.match(/hitlagFrames\(/g) || []).length >= 4,
+    typeof hf === 'function' ? `${hf(30)}/${hf(9, true)}/${hf(9, false, true)}/${hf(90)}, ${(html.match(/hitlagFrames\(/g) || []).length} call sites incl. definition` : 'missing');
+}
+
+// ---------- 63. [READY] ROADMAP M0-DEF-02a: Melee shieldstun (TODO until assigned and verified; needs M0-HIT-02 first) ----------
+// Melee: shieldstun = floor((d + 4.45) / 2.235) frames after the shield hitlag. Measured as behaviour: the first frame after the
+// hit on which a jump press (shield released) starts a jump = shield hitlag + shieldstun.
+{
+  const firstAct = dmg => {
+    for (let k = 0; k < 60; k++) {
+      const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1);
+      g.keys.KeyL = true; steps(g, 5); Object.assign(a, { x: v.x + 40, facing: -1 });
+      g.opt('applyHit')(a, v, dmg, 60, 45, 100);
+      g.keys.KeyL = false; steps(g, k); g.keys.KeyW = true; steps(g, 6); g.keys.KeyW = false;
+      if (!v.onGround) return k;
+    }
+    return null;
+  };
+  const want = d => Math.floor(d / 3 + 3) + Math.floor((d + 4.45) / 2.235);
+  const r = {}; for (const d of [5, 12, 20]) r[d] = { got: firstAct(d), want: want(d) };
+  todo('[READY] M0-DEF-02a: a shielded hit locks the defender for hitlag + floor((d + 4.45) / 2.235): 5% -> 8, 12% -> 14, 20% -> 19 frames',
+    Object.values(r).every(x => x.got === x.want), JSON.stringify(r));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

@@ -56,8 +56,23 @@ At e80a01b: 382/382 checks, TODO 0/6 (sections 56-58) + [READY] section 59 0/1. 
    - Change: in `actionInput(p, inp)` (search `function actionInput(p, inp) {`), right after `const a = p.action;`: `if (a.type === 'walltech' && inp.jumpPressed && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; wallJump(p); return; }`
    - Pitfall: `stepAction`'s `walltech` case zeroes vx/vy every frame while the action runs, so clear `p.action` before `wallJump`. The double jump is kept (jumps stays 1).
    - Done when: section 59 TODO line "[READY] Wall-tech jump" (rise 40+, 25+ away within 20 frames, action no longer walltech, jumps 1, both walls and stages); its guard `check` must still pass.
-2. Full per-button remapping ("press a button" capture) if the presets aren't enough.
-3. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
+2. [READY] Melee hitlag formula (ROADMAP M0-HIT-02). Added by the owner session 2026-12-05.
+   - Why: section 62. `applyHit` gives the victim `Math.min(14, Math.floor(dmg / 3) + 3)` and the attacker `Math.min(10, Math.floor(dmg / 3) + 2)`; on a shield the attacker gets a flat 8 and the defender 0. Measured frozen frames victim/attacker: 30% 13/10, 9% 6/5, 60% 14/10, shielded 9% 0/8. Melee: `floor(d/3 + 3)` for both, cap 20; x1.5 electric and x0.666667 crouch cancel on the victim only; shielded hits the same.
+   - Change:
+     - New function directly above `function applyHit(`: `function hitlagFrames(dmg, electric = false, cc = false)` returning `Math.min(20, Math.floor(Math.floor(Math.floor(dmg / 3 + 3) * (electric ? 1.5 : 1)) * (cc ? 0.666667 : 1)))`.
+     - `applyHit` gets a 7th parameter `opts = {}` (`opts.electric`). In `update()` the call `applyHit(p, op, atk.dmg, atk.bkb, ang, atk.kbg);` passes `{ electric: !!atk.electric }` (no move sets `electric` yet; Volt will).
+     - Shield branch (search `attacker.hitstop = Math.max(attacker.hitstop, 8);`): both players get `hitlagFrames(dmg)` (victim `=`, attacker `Math.max`).
+     - Jab-reset branch (search `victim.hitstop = Math.min(14, Math.floor(dmg / 3) + 3); attacker.hitstop = Math.max(attacker.hitstop, victim.hitstop - 1);`): victim `hitlagFrames(dmg, !!opts.electric)`, attacker `Math.max(attacker.hitstop, hitlagFrames(dmg))`.
+     - Main hit (the two lines `victim.hitstop = Math.min(14, ...` / `attacker.hitstop = Math.max(attacker.hitstop, Math.min(10, ...`): victim `hitlagFrames(dmg, !!opts.electric, cc)`, attacker `Math.max(attacker.hitstop, hitlagFrames(dmg))`.
+   - Pitfall: electric and crouch cancel change the victim's hitlag only, never the attacker's. Use the Melee constant 0.666667 (exact name of the multiplier doesn't matter, the value does). Leave the pummel's `hitstop = 4` alone. The shielded test measures frames with the defender's shield HP unchanged, so the defender really must be frozen (the existing `if (p.hitstop > 0) { p.hitstop--; return; }` does that).
+   - Done when: section 62, 4 TODO lines "[READY] M0-HIT-02". All `check()`s still pass (the owner session confirmed the KO targets don't move: hitlag doesn't change knockback).
+3. [READY] Melee shieldstun (ROADMAP M0-DEF-02a). Needs item 2 first (the test measures hitlag + shieldstun). Added by the owner session 2026-12-05.
+   - Why: section 63. Shieldstun is `Math.min(20, Math.max(5, Math.floor(dmg * 0.6)))`; Melee is `floor((d + 4.45) / 2.235)` (verified). Measured lockout (hit to first possible jump) at HEAD: 5% 5, 12% 7, 20% 12 frames.
+   - Change: in `applyHit`'s shield branch (search `const shieldStun = Math.min(20, Math.max(5, Math.floor(dmg * 0.6)));`), use the Melee formula. Nothing else.
+   - Pitfall: no clamp (Melee has none); pushback is a separate item (M0-DEF-02b), leave `victim.vx += dir * 2.5` as is.
+   - Done when: section 63 TODO line "[READY] M0-DEF-02a" (5% -> 8, 12% -> 14, 20% -> 19 frames with hitlag).
+4. Full per-button remapping ("press a button" capture) if the presets aren't enough.
+5. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works", including rule 8). Do every item in this pass, then [READY] backlog items. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.

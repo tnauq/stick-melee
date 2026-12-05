@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*. `ROADMAP.md` (reviewer-owned, owner-approved 2026-12-04) is the long-term to-do list toward 1.0 and beyond; its "Owner decisions" section is binding on both agents.
 
-Last updated: 2026-12-04, build `e80a01b` (2327 lines; wall tech, wall jump, title music + KO sting, CPU wall tech), tests 382/382 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-05, build `0d66a98` (2327 lines; wall tech, wall jump, title music + KO sting, CPU wall tech; owner session added the Melee deviations table and the sim/presentation audit), tests 384/384 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -18,6 +18,25 @@ Last updated: 2026-12-04, build `e80a01b` (2327 lines; wall tech, wall jump, tit
 - Knockback: Melee formula `meleeKB()`, separate decaying launch vector (`kbVx/kbVy`).
 - Fighters: per-player stats `p.s` from `FIGHTERS`.
 - Tests: `node tests/sim.js` loads the real script headless and measures behavior. `check()` tests must pass; `todo()` tests are the "Done when" criteria of currently assigned items and don't fail the run until the reviewer promotes them. **Only the reviewer edits `tests/`.**
+
+### Sim / presentation coupling (ROADMAP M0-SIM-01, audited at `0d66a98`)
+Everything `update()` touches (directly or through `controlPlayer`, `applyHit`, `stepAction`, `onLand`, `shieldBreak`, `ledgeOptions`, `koEffects`) that is not pure game state. **Sim** = changes what later frames compute, so determinism / rollback (M4-DET) must snapshot or replace it. **Presentation** = only drawn or heard, so it must move out of the sim (event bus, M1-ENG-03) or be skipped during rollback re-simulation.
+
+| Where (search string) | What | Class | Note for M4-DET-02 / M1-ENG-03 |
+|---|---|---|---|
+| `if (p.hitstop > 0) { p.hitstop--; return; }` then `updateArms(p)`; `updateLegs(p)` (3 call sites in `update`) | arm / leg easing, `p.animT++`, `p.hand` (set in `updateTrail`) | **Sim** | Hitboxes (`activeHitboxes` -> `handWorld`/`footWorld`) and the hurtbox (`hurtCapsule` -> `bodyPose`, `feetWorld`, `p.leg.drop`) are computed from the eased pose, so the animation state is game state. `p.arm`, `p.leg`, `p.animT`, `p.landT`, `p.groundFrames`, `p.wasGround` must be in a snapshot. `p.animT % 40` also times the training CPU's jab. |
+| `updateTrail(p)` (end of `updateLegs`) | `p.trail`, `p.trailKind`, `p.trailHeavy` | Presentation | Only `p.hand = handWorld(p)` in it is sim-relevant; split it off when the trail moves to the renderer. |
+| `Math.random()` in the CPU block (`// CPU writes its own input`), `cpuWallTech`, `onLand` (`cpuTech`, tech-roll direction), `ledgeOptions` (CPU option), `p.cpuLedgeWait` | CPU decisions | **Sim** | 15 calls. Need a seeded per-match RNG in the sim state (M4-DET-01). |
+| `Math.random()` in `spawnParticles`, `spawnBlood`, `updateBlood` (decal size), `drawStick` (charge shake), `drawHudPanel`, `render` (screen shake) | particle / blood / shake jitter | Presentation | Today they draw from the **same** global `Math.random` as the CPU, so a cosmetic change (more particles, blood off) changes CPU decisions. They must use a separate unseeded RNG. |
+| `koEffects(p)` sets `slowmo = 40` | KO slow motion | **Sim (pacing)** | `loop()` runs `update()` every 2 rAF steps while `slowmo > 0`: per-update logic is unchanged, but real-time input sampling is halved for 40 updates. Online peers would disagree (M0-SIM-02). |
+| `countdown` (`if (countdown > 0) { countdown--; ...return; }`) | 3-2-1 start | **Sim** | Gates the whole sim; part of the snapshot. Its `SFX.count` is presentation. |
+| `matchState = "gameOver"; showOver();` (KO branch) | game end + DOM overlay | Sim + UI | `matchState` is sim; `showOver()` (DOM) must become an event. |
+| `training.combo`, `training.lastMove` (`applyHit`), `training.lc` (`onLand`), `p.lcancels` | training / stats counters | Presentation (stats) | Not read by the sim. |
+| `SFX.*` (13 sites: `applyHit`, `controlPlayer` jumps/twinkle, `stepAction` grab/throw/pummel, `onLand`, wall tech, `shieldBreak`, `koEffects`, countdown) | sound | Presentation | Must not replay during rollback re-simulation. |
+| `MUSIC.tick()` (top of `update`, menu and playing), `MUSIC.sting()` (`koEffects`) | music scheduling | Presentation | `tick` reads the AudioContext clock; keep it out of the fixed-step sim. |
+| `spawnParticles`, `spawnBlood`, `effects.push` (B-move rings/streaks/shocks, tech ring, shield-break ring, KO blast), `particles` / `effects` filtering at the end of `update`, `updateBlood()` | particles, blood, decals, effects | Presentation | Stepped inside `update()`; move to the render step. |
+| `shake`, `screenFlash`, `p.hudShake`, `p.flash` (L-cancel), `p.twinkle` (charge) | screen / HUD feedback timers | Presentation | Decremented in `update()`. None is read by game logic. |
+| `goFlash` (in `loop`), `goShown` | FIGHT! banner | Presentation | Outside `update()`. |
 
 ## Controls (Melee layout)
 | | Keyboard | Phone | Gamepad (standard mapping) |
@@ -101,6 +120,36 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 | Walls | wall tech 18 f intangible 0-14 on both walls/stages; wall jump rise 40+ and 25+ away for all fighters; Hard CPU wall tech 28+/40, Easy <= 14/40 |
 | Stage body | wall stop at edge -/+ 10 when launched in 70 below the top; underside stops a riser at depth 130; rising past the lip from x edge-12 lands on top; Hard CPU recovers from 100+ of 108 spots below the lip (891b0f8: 80) |
 | Music | 10 s battlefield at Low: 60+ notes, 5+ pitches, scheduled <= 0.25 s ahead; 0 notes while paused / at Off; title plays `SONGS.title` (also on page load: assigned); High gain > Low; both AudioContexts started inside the FIGHT! tap / Enter key; KO sting 1047/784/523/392 Hz within 0.45 s, gain 0.4x for frames 2-50 after a KO |
+
+## Deviations from Melee (ROADMAP M0-DOC-01)
+Every place the game differs from Melee (NTSC 1.02) on purpose or not yet fixed. M0 audit items either fix a row or mark it approved with a reason. "Approved" = owner-approved; "pending" = not yet decided, the M0 item named fixes it or records a decision. The low time-to-kill pillar may justify **knockback numbers only**, not mechanics.
+
+Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.8; Final Destination 900 / 171.2 gives the same). Use it to convert every Melee distance and speed (M0-HIT-03).
+
+| Mechanic | Melee | Ours (at `0d66a98`) | Reason | Approved | Item |
+|---|---|---|---|---|---|
+| Attack input | tilt vs smash by stick speed, C-stick | tap = light, hold 8 frames = heavy (`HEAVY_HOLD`); C-stick smashes on pads | phone playability (pillar 4); stick-speed smashes are added on top by M1-INP-03 | yes | M1-INP-03 |
+| Knockback (KO targets) | Melee per-move bkb/kbg | tuned so fsmash KOs ~100% (GDD tuning targets) | low time-to-kill (pillar 2) | yes | - |
+| Launch speed | KB x 0.03 Melee u/frame = KB x 0.158 ours | KB x 0.105 (`KB_SPEED`), 0.67x Melee | low TTK is met by blast zones and KB instead | pending | M0-HIT-03 |
+| Launch decay | 0.051 Melee u/frame = 0.268 ours, linear | 0.28 (`KB_DECAY`), linear along the vector (verified, section 61) | close (1.04x) | pending | M0-HIT-03 |
+| Blast zones | Battlefield ±224 horizontal = ±1178 ours from centre | ±1000 (200 outside the 1600 world) | low TTK | pending | M2-STG-00 |
+| Stocks | 4 | 3 | low TTK; the Competitive preset (M3) will use 4 | pending | M3-RULE |
+| Hitlag | floor(d/3 + 3) both players, x1.5 electric and x0.667 crouch cancel (victim only), cap 20; shielded hits the same | victim min(14, floor(d/3) + 3), attacker min(10, floor(d/3) + 2); blocked: attacker 8, victim 0 | none (bug) | - | M0-HIT-02 [READY] |
+| Shieldstun | floor((d + 4.45) / 2.235), more with a light shield | clamp(floor(d x 0.6), 5, 20) | none (bug) | - | M0-DEF-02a [READY] |
+| Shield pushback | grows with damage | constant 2.5 on the defender, none on the attacker | none | - | M0-DEF-02b |
+| Shield regen | 0.07 / frame | 0.12 (`SHIELD_REGEN`) | none recorded | pending | M0-DEF-01 |
+| Shield break | launched up, stunned (400 - percent) + 90 frames | fixed 180-frame dizzy, then 30 HP (`SHIELD_MAX * 0.5`) | none | - | M0-DEF-01 |
+| Grab escape | 76 + 1.6 x percent frames (read in 5% steps), -6 per mash input | 90 + 0.7 x percent, -6 per input (human), CPU -6 at 25% per frame | none | - | M0-GRAB-01 |
+| Grab / dash grab | standing 7-8 of 30, dash grab 11 of 40 | one 30-frame grab, no dash grab | none | - | M0-GRAB-02 |
+| Crouch cancel | KB x 2/3; hitstun follows from the reduced KB | KB x 2/3, then if KB < 60: no vertical KB and hitstun halved again | none | - | M0-HIT-04 |
+| Respawn | revival platform, intangible until 120 frames after leaving it | drop in at centre, intangible 90 frames | none | pending | M1 respawn item |
+| Ledge invincibility | every grab, length by fighter and airtime [verify] | first grab per airtime only, 30 frames | later-game rule | - | M0-LEDGE-01 |
+| Rolls / dodges | per fighter, e.g. Fox roll 35 f, spot dodge 22, air dodge 49 [verify] | roll 22 (inv 4-16), spot dodge 22 (2-16), air dodge 30 (4-20), all fighters | none | - | M0-DEF-03 |
+| Jumpsquat | per fighter (3-8) | same for every fighter: takeoff on the 3rd frame counting the press frame; hop height by hold at takeoff plus a 4-frame late-release window (`hopT`) | none | - | M0-MOV-01 |
+| Smash charge | up to 60 frames, x1.3671 | 40 frames (`CHARGE_MAX`), x1.367 | low TTK (faster charge) | pending | M0-ATK-02 |
+| Landing lag | per aerial and fighter | per aerial (`AIR_LANDING_LAG`), same for every fighter; L-cancel halves it (ceil) | none | - | M0-ATK-01 |
+| Hit rule | per hitbox ID, multi-hit moves | one hit per move (`hitThisMove`) | none | - | M0-ATK-03 |
+| Walls | wall tech, wall jump (by fighter), bounce | wall tech, wall jump for all fighters (vx 7); bounce assigned | wall jump for everyone keeps recovery readable | pending | REVIEW |
 
 ## Process rules (both agents)
 **The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**
