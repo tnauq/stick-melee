@@ -1,3 +1,10 @@
+## 2026-12-05T12:25:00-06:00 [IMPLEMENT] SKIPPED M0-HIT-06 SDI/ASDI Melee units and floorhugging
+- Attempted: added MELEE_SCALE=5.26, SDI_DIST=6*MELEE_SCALE, ASDI_DIST=3*MELEE_SCALE, cstickHeld in sampleP1Input, applyASDI function (normalise held stick or cstick, x always, y if not ground or not crossing platform, floorhug if onGround && uy>=0.6 && lastKB<80 && kbVy<0), asdiPending set in applyHit, applied after DI on last hitlag frame.
+- 4 of 5 TODOs passed (SDI 31.56, ASDI 15.78 keyboard/pad/C-stick, floorhug at ~60). The CC+ASDI TODO failed because with CC hitlag reduction hs=2, the test's release condition (k < 4) holds down for the entire hitlag, so both held and "rel" stay grounded (airFrames=0). Deleting the kb<60 stand-in also failed the existing "Crouch cancel: weak hits keep you on the ground" check (kbVy not 0 immediately after applyHit).
+- Restoring stand-in passes the old check but not the TODO (same hs issue). Disabling CC hitlag reduction makes the TODO pass (hs=4, rel on k=4) but fails M0-HIT-02 hitlag tests that require the 2/3 reduction.
+- Reverted index.html. Will retry if tests are adjusted.
+- check.sh after revert: OK
+
 ## 2026-12-05T12:16:00-06:00 [IMPLEMENT] M0-HIT-05b DI rewrite: rotate current kb, no hit-frame DI, CC grounded
 - applyDI now rotates the current knockback vector (keeps length), sets launch = a; baseLaunch preserved.
 - applyHit: diPending=false at start; no immediate applyDI; diPending = !(onGround && kbVy >= 0) after CC; kb vector from rad/dir for exact 0.
