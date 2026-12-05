@@ -695,7 +695,7 @@ function actionPose(p) {
       const w = Math.sin(t * 0.6) * 15;
       return { arms: A(-30 + w, 30, -60 - w, 30), fk: [15 + w * 0.6, 30, -10 - w * 0.6, 25], drop: 0, tilt: 8 };
     }
-    case 'tech': return Object.assign({}, tuck, { drop: 12, pivot: -22, tilt: 360 * Math.min(1, a.t / 12) * p.facing });
+    case 'tech': case 'walltech': return Object.assign({}, tuck, { drop: 12, pivot: -22, tilt: 360 * Math.min(1, a.t / 12) * p.facing });
     case 'knockdown': return { arms: A(10, 10, -10, 10), fk: [5, 0, -5, 0], drop: 34, tilt: -90 * p.facing };
     case 'jabreset': { const e = ease(Math.min(1, f * 1.4)); return { arms: A(-40, 20, -60, 30), fk: [10 + 40 * (1 - e), 10 + 70 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
     case 'getup': { const e = ease(f); return { arms: A(60, 90, 40, 90), fk: [10 + 50 * (1 - e), 10 + 90 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
@@ -1245,6 +1245,7 @@ const ACTIONS = {
   release:     { dur: 14 },
   tech:        { dur: 26, inv: [0, 20] },
   techroll:    { dur: 30, inv: [0, 22] },
+  walltech:    { dur: 18, inv: [0, 14] },
   knockdown:   { dur: 30 },
   getup:       { dur: 22, inv: [1, 20] },
   jabreset:    { dur: 26 },               // forced getup with NO intangibility
@@ -1298,6 +1299,7 @@ function stepAction(p) {
       if (a.t >= a.dur && a.type === 'roll') p.facing = -a.dir;
       break;
     }
+    case 'walltech': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; break;
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;
     case 'slide': {
       // Feet-first slide: hits low in front and pops the opponent straight up.
@@ -1749,6 +1751,10 @@ function update() {
         if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R && (px <= L || px >= R)) {
           p.x = px <= L ? L : R;
           if ((p.vx + p.kbVx) * (px <= L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
+          if (p.hitstun > 0 && p.techT > 0 && !p.action) {
+            p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0;
+            startAction(p, 'walltech'); SFX.tech();
+          }
         } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
           p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
         }

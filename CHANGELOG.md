@@ -1,3 +1,11 @@
+## 2026-12-04T22:13:27-06:00 [IMPLEMENT] Wall tech on stage walls
+
+- Added walltech action { dur: 18, inv: [0, 14] } to ACTIONS. stepAction holds vx/vy/kb zero. Pose shares tech. In wall collision branch, if hitstun && techT && !action, clear hitstun/tumble/techT, start walltech and SFX.tech.
+- tools/check.sh: OK (2304 lines, 365 passed, todo 7/15).
+- TODO-PASS  Item 1: shield pressed 2 frames before a tumbling player hits either wall on both stages -> action walltech at the wall (within 2), intangible on its first frame, hitstun 0, action ends  ({"battlefield-1":{"seen":true,"invOnFirst":true,"hitstunAfter":0,"endT":20,"dx":0,"acts":{"dur":18,"inv":[0,14]}},"battlefield1":{"seen":true,"invOnFirst":true,"hitstunAfter":0,"endT":20,"dx":0,"acts":{"dur":18,"inv":[0,14]}},"fd-1":{"seen":true,"invOnFirst":true,"hitstunAfter":0,"endT":20,"dx":0,"acts":{"dur":18,"inv":[0,14]}},"fd1":{"seen":true,"invOnFirst":true,"hitstunAfter":0,"endT":20,"dx":0,"acts":{"dur":18,"inv":[0,14]}}})
+- TODO-PASS  Item 1: ACTIONS.walltech is { dur: 18, inv: [0, 14] }  ({"dur":18,"inv":[0,14]})
+- TODO-PASS  Item 1: no wall tech without a shield press, or with a press 30 frames before contact (TECH_WINDOW 20): the player stays in hitstun at the wall  (no press: false, press 30 f early: false)
+
 ## 2026-12-04T20:50-06:00 [REVIEW] reviewed 9f6074b
 - Health: OK (check.sh OK, 2298 lines). Tests 365/365 (sections 50-51 promoted to check()); TODO 5/15 for the new items.
 - DEV_RULES violations: none. 06dc296 and 2b3e990 one item each, local git, index.html = 891b0f8 + the two reviewer patches byte for byte. 9f6074b is the owner's [MANUAL] process change.
