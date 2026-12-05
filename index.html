@@ -1383,7 +1383,7 @@ function stepAction(p) {
             fwd > -10 && fwd < 58 && Math.abs(op.y - p.y) < 40) {
           applyHit(p, op, SLIDE_HIT.dmg, SLIDE_HIT.bkb, SLIDE_HIT.angle, SLIDE_HIT.kbg);
           a.hit = true;
-    if (p.onGround) p.vx *= (p.action && p.action.slide) ? (p.s.slideFriction || 0.92) : groundFriction;
+          p.vx *= 0.4;   // the slide stops short on contact
         }
       }
       break;

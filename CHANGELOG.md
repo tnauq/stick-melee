@@ -1,3 +1,10 @@
+## 2026-12-05T16:15:00-06:00 [IMPLEMENT] M0-DEF-04b Slide attack stops on contact again
+- Replaced the stray friction line right after a.hit = true; in stepAction case 'slide' with the original p.vx *= 0.4; // the slide stops short on contact
+- The friction line in update() left untouched
+- check.sh: OK (498 passed)
+- TODOs:
+  TODO-PASS  M0-DEF-04b: a slide attack stops short on contact again: speed on the hit update <= 0.45 x the update before, every fighter; Stick slides <= 35 units after the hit  ({"stick":{"pre":7.62,"post":2.8,"after":31},"zip":{"pre":8.29,"post":3.19,"after":53},"brick":{"pre":6.66,"post":2.29,"after":16}})
+
 ## 2026-12-05T16:30:00-06:00 [REVIEW] reviewed 859151f
 - Health: OK (check.sh OK, index.html 2433 lines, parses, all fuzzes clean). Play-testing found 2 regressions (pass items 1-2).
 - Tests: 498/498 checks (12 TODO lines promoted, 1 guard + 5 new TODO lines in section 140); TODO 0/83.
