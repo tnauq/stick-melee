@@ -1137,6 +1137,7 @@ status: TODO
 area: hit   deps: -   size: S
 spec: Order-of-operations bugs: a hit arriving on the same frame the victim starts a roll (intangible from frame 4: the hit should land), the same frame a ledge grab happens (the grab gives intangibility next frame? or this frame? [verify]), the same frame a player lands (landing lag vs hitstun).
 done when: a table of each case with the expected Melee outcome and a test per row.
+finding (owner session 2026-12-05): slot order shifts timed windows by a frame. A roll (intangible 4-16) hit by a jab from the other slot: P1 rolling is hit on roll frames 3 and 17+, P2 rolling on frames 3-4 and 18+ (P2's action timer has not advanced yet when P1's hitbox is tested, because hits are applied inside the per-player loop). Same root cause as M1-ATK-10 (P1 wins ties): fix both with one hit pass after every player has stepped, then re-measure the frame-data golden file.
 
 ### M1-EDGE-13 Zero-damage and zero-KB hits
 status: DONE 2026-12-05 (owner session: section 102 fuzz passes today; kept as a regression check)
