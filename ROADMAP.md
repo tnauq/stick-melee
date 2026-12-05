@@ -128,14 +128,14 @@ spec: Remove the separate halving if Melee has none. Hitstun follows from the re
 done when: tests at kb 79/81 show tumble false/true. A crouch-cancelled 90-KB hit gives kb 60, no tumble, hitstun 24.
 
 ### M0-HIT-05 DI correctness
-status: ASSIGNED 65a6a14 (REVIEW item 1; skipped 3x at 590135f: the implementer's attempt passed 2 of 3 TODO lines and failed two lines that were test bugs, fixed at 65a6a14: section 9 `launchAngle` now steps through hitlag, and the grounded-0-deg UP line no longer counts the SDI step during hitlag as airborne frames. Last-hitlag-frame read VERIFIED 97daeb3)
+status: DONE 862be91 (verified at review 4db19d1: section 70 promoted: CC 45 deg kb 40.3 with down held stays grounded (kbVy 0, 0 airborne frames), grounded 0 deg + stick up kbVy 0 / no rise, launch undeflected 45 deg right after applyHit; DI rotates the current vector on the last hitlag frame; launch / baseLaunch kept. Last-frame read 97daeb3)
 area: hit   deps: -   size: S
 why: The DI is "victim-only, up to 18 degrees". Melee DI uses the stick position on the **last frame of hitlag**, perpendicular component only, and an 18° maximum at full perpendicular deflection. It does not apply to hits that cause no tumble? [verify: Melee DI applies to all knockback.]
 spec: Test a 45° launch with the stick held at 90° to the launch versus parallel. Perpendicular gives a ±18° change, parallel gives 0°, a half-perpendicular deflection scales by sin². Stick reading uses the hitlag's last frame, not the hit frame.
 done when: a test with the stick changed during hitlag (wrong direction on frame 1, right direction on the last frame) gets the last-frame DI.
 
 ### M0-HIT-06 SDI and ASDI
-status: ASSIGNED 65a6a14 (REVIEW item 2, NOT ATTEMPTED at 9a5dc91, 7394cf4 and 590135f (waited on M0-HIT-05b); tests section 77; SmashWiki SDI 6 / ASDI 3 Melee units = 31.56 / 15.78, C-stick overrides ASDI, ASDI down = floorhug)
+status: ASSIGNED 4db19d1 (REVIEW item 3; skipped at f732af2: 4 of 5 TODO lines passed in the attempt, the CC line had a test bug (release at k < 4 with CC hitlag 2) fixed at 4db19d1, and the section 21 CC check that read kbVy right after the hit frame now measures airborne frames with down held; tests section 77)
 area: hit   deps: M0-HIT-02   size: M
 why: SDI exists at 6 units per flick. Melee SDI is about 6 units [verify: 6 Melee units → convert with M0-HIT-03's factor] per qualifying stick input (a new direction past the deadzone). ASDI (an automatic 3 units in the held direction on the last hitlag frame, C-stick overriding the control stick) is missing.
 spec: Add ASDI: on the last hitlag frame, move the victim 3 Melee units (converted) in the C-stick direction if the C-stick is out of deadzone, else in the control stick direction. ASDI down on the ground into a crouch-cancelled hit keeps the victim grounded (the "ASDI down" technique).
@@ -238,14 +238,14 @@ spec: Defender pushback = Melee formula converted with the GDD scale (5.26 ours 
 done when: pushback grows with damage for d = 5/12/20, and a grounded attacker is pushed away from the shield.
 
 ### M0-DEF-03 Roll, spot dodge and air dodge frame data
-status: ASSIGNED 1608e42 ([READY] in REVIEW.md Backlog, tests section 85; Melee values verified 2026-12-05 against the SmashWiki Roll / Spot dodge / Air dodge tables)
+status: ASSIGNED 4db19d1 (REVIEW item 4, tests section 85; Melee values verified 2026-12-05 against the SmashWiki Roll / Spot dodge / Air dodge tables)
 area: def   deps: -   size: S
 why: Ours: roll 22 frames (intangible 4-16), spot dodge 22 (2-16), air dodge 30 (4-20). Melee varies by character, and for Fox: roll 4-19 of 35 [verify], spot dodge 2-15 of 22 [verify], air dodge 4-29 of 49 [verify]. Ours are much shorter, which makes defensive options too safe or too punishable in different ways.
 spec: Add per-fighter frame data in `FIGHTERS[key].actions` overriding `ACTIONS`. Set Stick to a Melee mid-cast average. Brick gets longer, slower rolls, Zip shorter ones.
 done when: the frame data table in the golden file includes per-fighter actions. The GDD lists each fighter's roll, spot dodge and air dodge timings.
 
 ### M0-DEF-04 Air dodge momentum and helplessness
-status: ASSIGNED 0a6b080 ([READY] in REVIEW.md Backlog, tests section 86; covers the wavedash-by-traction done-when; the Melee impulse value (3.1 x multiplier) is still [verify], ours stays 9.5)
+status: ASSIGNED 4db19d1 (REVIEW item 5, tests section 86; covers the wavedash-by-traction done-when; the Melee impulse value (3.1 x multiplier) is still [verify], ours stays 9.5)
 area: def   deps: -   size: S
 why: Melee air dodge: a fixed impulse in the stick direction (3.1 × air dodge multiplier [verify]), speed decays at 0.9 per frame [verify], and the player is helpless afterwards with 10 frames of landing lag. A neutral air dodge has no movement. Wavedash distance depends on traction.
 spec: Measure the current impulse, decay and landing lag. Match Melee proportions in our units. Landing from an air dodge without wavedashing = 10 frames of lag.
@@ -287,14 +287,14 @@ spec: Match Melee proportions. Add ledge drop → jump (ledge hop) and ledge-das
 done when: the golden frame-data table includes all 8 ledge options (4 options × 2 percent bands).
 
 ### M0-MOV-01 Jumpsquat, short hop, full hop
-status: ASSIGNED 65a6a14 (REVIEW item 3; implementer attempt at 590135f passed all 3 TODO lines but broke the section 84 guard (Stick 2 midair jumps), reverted; tests section 82)
+status: ASSIGNED 4db19d1 (jumpsquat 4/3/6 and takeoff on update jumpsquat + 1 VERIFIED 3101808, checks promoted in section 82; REVIEW item 1 = M0-MOV-01b: the hop is read on the takeoff update instead of the last squat frame (held exactly 4 squat frames -> short hop 91, want 197))
 area: move   deps: -   size: S
 why: Melee jumpsquat varies by character (Fox 3, Marth 4, Bowser 8 [verify]). Short hop vs full hop is decided by whether the jump button is still held on the last jumpsquat frame. Check whether ours uses that rule or a hop timer (`hopT`).
 spec: Per-fighter `jumpsquat`: Stick 4, Zip 3, Brick 6. Hop height is decided on the last frame of jumpsquat.
 done when: tests for each fighter: jumpsquat length, plus "release on the last frame = short hop, hold through = full hop".
 
 ### M0-MOV-02 Double jump count and air movement
-status: TODO (split 2026-12-05: fast fall = M0-MOV-02a DONE; per-fighter airJumps = M0-MOV-02b ASSIGNED 65a6a14 (REVIEW item 4), tests section 84; air friction only without sideways input = M0-MOV-02c folded into M0-HIT-09 (owner decisions 16-17: Melee air friction with the KO retune): a scratch copy moved Zip fsmash KO 85% -> 130% and broke the stage-lip check)
+status: DONE f30bffa for M0-MOV-02b (verified at review 4db19d1: airJumps 3 -> 3 double jumps, landing restores 4; section 84 promoted); fast fall = M0-MOV-02a DONE; air friction = M0-MOV-02c folded into M0-HIT-09 (M0-HIT-09b)
 area: move   deps: -   size: S
 why: `p.jumps = 2` counts the ground jump. Melee: 1 midair jump for most fighters, more for floaties (Puff 5). Air acceleration and max speed are per fighter, and air friction applies only without stick input [verify].
 spec: Per-fighter `airJumps` (Stick 1, Brick 1, Zip 1, Puff 5 later). Air friction is applied only when the stick is neutral. Check fast-fall rules: Melee allows fast-fall only once vertical velocity ≤ 0, and the stick must be pressed down past a threshold on that frame.
@@ -357,7 +357,7 @@ spec: Measure, in browser-check with synthetic events, the frames from input to 
 done when: the measured numbers are in the GDD. Any path over budget gets a follow-up item.
 
 ### M0-INPUT-02 Analog stick ranges
-status: ASSIGNED 65a6a14 (REVIEW item 5; tests section 83; values unchanged, Melee ranges come in M1)
+status: ASSIGNED 4db19d1 (STICK table VERIFIED 4db19d1, section 83 promoted; REVIEW item 2 = M0-INPUT-02b: 4db19d1 also replaced same-value literals outside the input functions (spawnParticles, air dodge, ledgeOptions, throw direction) with STICK.trigger / STICK.button)
 area: input   deps: -   size: S
 why: Melee uses an 80-unit stick range with specific thresholds: walk ranges, dash at 0.8 (0.8125 [verify]), tilt vs smash, the crouch threshold, the platform drop threshold, and the "hard press" for shield drop. Ours: deadzone 0.15 and dash at 0.6 on touch.
 spec: Write a single `STICK` constant table (deadzone, walkSlow, walkMid, walkFast, dash, crouch, platformDrop, tiltMax, smashFlick) used by every stick read. Keyboard maps to full values. Touch maps its radius to the same table.

@@ -1,3 +1,12 @@
+## 2026-12-05T12:50-06:00 [REVIEW] reviewed 4db19d1
+- Health OK: `REVIEWER=1 bash tools/check.sh` passes, index.html 2404 lines, script parses, all fuzzes and the soak clean, KO table unchanged.
+- Tests 485/485 (475 + 10 promoted); TODO 0/90 (12 for the 5 assigned items).
+- DEV_RULES violations: `4db19d1` (minor): message / CHANGELOG say only sampleP1Input and pollPadButtons changed, the diff also rewrote 9 same-valued literals in spawnParticles, controlPlayer (air dodge), ledgeOptions and actionInput (throws) to STICK.trigger / STICK.button. DEV_RULES "Scope" now forbids replacing by value.
+- VERIFIED: M0-HIT-05b (`862be91`), M0-MOV-02b (`f30bffa`), M0-INPUT-02 table (`4db19d1`), M0-MOV-01 takeoff timing (`3101808`). FAILED part: M0-MOV-01 reads the hop on the takeoff update (held exactly 4 squat frames -> short hop 91, want 197). SKIPPED: M0-HIT-06 (`f732af2`): the implementer's test-bug report was right.
+- Tests: section 77 CC line now releases down on the last hitlag frame (`keys(k, hs)`); section 21 CC check measures airborne frames with down held instead of kbVy right after the hit frame; new TODO lines M0-MOV-01b (section 82) and M0-INPUT-02b (section 83); M0-DEF-03 / M0-DEF-04 TODO lines un-[READY]'d.
+- Roadmap: DONE M0-HIT-05 (`862be91`), M0-MOV-02 (`f30bffa`, 02b); ASSIGNED 4db19d1: M0-MOV-01 (01b), M0-INPUT-02 (02b), M0-HIT-06, M0-DEF-03, M0-DEF-04.
+- Assigned: 1. M0-MOV-01b hop read on the last squat frame, 2. M0-INPUT-02b STICK only in the input functions, 3. M0-HIT-06 SDI / ASDI / floorhug, 4. M0-DEF-03 dodge frame data per fighter, 5. M0-DEF-04 wavedash by traction. GDD systems, deviations and units updated.
+
 ## 2026-12-05T12:40:00-06:00 [IMPLEMENT] M0-INPUT-02 one STICK threshold table
 - Added const STICK = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5 } above sampleP1Input.
 - All threshold literals in sampleP1Input and pollPadButtons now read from STICK.

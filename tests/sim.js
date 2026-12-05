@@ -663,8 +663,17 @@ function hitWhile(crouch, pct, move = 'ftilt') {
 {
   const n = hitWhile(false, 80), c = hitWhile(true, 80);
   check('Crouch cancel: crouching takes 2/3 knockback', c.cc && Math.abs(c.kb / n.kb - 2 / 3) < 0.01, `${c.kb.toFixed(1)} vs ${n.kb.toFixed(1)}`);
-  const low = hitWhile(true, 0, 'jab');
-  check('Crouch cancel: weak hits keep you on the ground', low.cc && low.kbVy === 0);
+  // Review 4db19d1: measured after hitlag with down held through it (Melee: CC stays grounded through ASDI down on the last hitlag
+  // frame), not kbVy right after the hit frame (that encoded the kb < 60 stand-in M0-HIT-06 removes).
+  const low = (() => {
+    const g = boot(); ground(g); const a = p(g, 1), v = p(g, 0); a.x = v.x + 40; a.facing = -1; v.hp = 0;
+    g.keys.ArrowDown = true; g.update(); g.startAttack(a, 'jab'); let hit = false;
+    for (let i = 0; i < 12 && !hit; i++) { a.x = v.x + 40; const h = v.hp; g.update(); if (v.hp > h) hit = true; }
+    for (let i = 0; i < 25 && v.hitstop > 0; i++) g.update();
+    let air = 0; for (let i = 0; i < 20; i++) { g.update(); if (!v.onGround) air++; }
+    g.keys.ArrowDown = false; return { hit, cc: v.lastCC, kb: Math.round(v.lastKB * 10) / 10, air };
+  })();
+  check('Crouch cancel: a weak hit with down held through hitlag keeps you on the ground (0 airborne frames in 20)', low.hit && low.cc && low.air === 0, JSON.stringify(low));
 }
 {
   const g = boot(); ground(g); const a = p(g, 1), v = p(g, 0); a.x = v.x + 40; a.facing = -1; v.hp = 50;
@@ -2474,7 +2483,7 @@ function gestureAudio() {
   check('M0-SIM-02: while slowmo > 0 the sim advances on every other update (a falling survivor moves on 14-16 of 30 updates)', moved >= 14 && moved <= 16, `moved on ${moved}/30`);
 }
 
-// ---------- 70. ROADMAP M0-HIT-05: DI is read on the LAST hitlag frame (last-frame read VERIFIED 97daeb3; CC regression + grounded DI rule FAILED: TODO lines below) ----------
+// ---------- 70. ROADMAP M0-HIT-05: DI is read on the LAST hitlag frame (VERIFIED 862be91: last-frame read, rotation of the current vector, CC kept grounded, no DI on grounded hits that keep you down) ----------
 // Melee (SmashWiki "Directional influence"): the control stick is read on the last frame of hitlag; up to 18 deg at a fully
 // perpendicular stick; "for characters on the ground, DI does not work against knockback that keeps them on it".
 // Today applyHit rotates the launch with the stick of the HIT frame. Victim = P1 (keyboard; A+S = down-left, fully perpendicular
@@ -2523,19 +2532,19 @@ function gestureAudio() {
     return { crouch, kb: Math.round(kb * 10) / 10, hs, kbVy: Math.round(kbVy * 100) / 100, lift: Math.round(lift * 10) / 10, airFrames: air };
   };
   const ccH = gHit({ keys: () => ['KeyS'], bkb: 40, angle: 45 });
-  todo('M0-HIT-05b: a crouch-cancelled 45-deg hit with kb < 60 (down held through hitlag) keeps kbVy 0 after hitlag and the victim never leaves the ground in the next 20 frames',
+  check('M0-HIT-05b: a crouch-cancelled 45-deg hit with kb < 60 (down held through hitlag) keeps kbVy 0 after hitlag and the victim never leaves the ground in the next 20 frames',
     ccH.crouch && ccH.kb < 60 && ccH.kbVy === 0 && ccH.airFrames === 0 && ccH.lift < 0.5, JSON.stringify(ccH));
   const up0 = gHit({ keys: k => (k >= 1 ? ['KeyW'] : []), bkb: 30, angle: 0 });
   // Review 65a6a14: the stick goes up on hitlag frame 1, which is also a new-direction SDI input (6 units up today), so the
   // victim may be a few units in the air when hitlag ends and fall back (implementer: airFrames 3, lift 0). DI is what this
   // line measures: kbVy 0 after hitlag and no rise at all after it.
-  todo('M0-HIT-05b: no DI on a grounded 0-deg hit: stick UP held on every hitlag frame leaves kbVy 0 after hitlag and the victim never rises after hitlag (lift < 0.5 in 20 frames; a grounded SDI step during hitlag is allowed)',
+  check('M0-HIT-05b: no DI on a grounded 0-deg hit: stick UP held on every hitlag frame leaves kbVy 0 after hitlag and the victim never rises after hitlag (lift < 0.5 in 20 frames; a grounded SDI step during hitlag is allowed)',
     up0.kbVy === 0 && up0.lift < 0.5, JSON.stringify(up0));
   const airHf = (() => { const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
     Object.assign(v, { x: pl.x + pl.w / 2, y: pl.y - 300, onGround: false, vx: 0, vy: 0 }); Object.assign(a, { x: v.x + 40, y: v.y, facing: -1 });
     g.keys.KeyA = true; g.keys.KeyS = true; g.update(); g.opt('applyHit')(a, v, 12, 60, 45, 100);
     const ang = Math.atan2(-v.kbVy, -v.kbVx) * 180 / Math.PI; g.keys.KeyA = false; g.keys.KeyS = false; return Math.round(ang * 10) / 10; })();
-  todo('M0-HIT-05b: DI is applied only on the last hitlag frame: right after applyHit (stick down-left held, airborne, no hitlag frame run yet) the launch is still the undeflected 45 deg (+-0.5)',
+  check('M0-HIT-05b: DI is applied only on the last hitlag frame: right after applyHit (stick down-left held, airborne, no hitlag frame run yet) the launch is still the undeflected 45 deg (+-0.5)',
     Math.abs(airHf - 45) <= 0.5, `angle right after applyHit ${airHf}`);
 }
 
@@ -2801,7 +2810,7 @@ function poseOf(g, q) {
     unexpected.length === 0, `${unexpected.length} pairs: ${unexpected.map(x => x.join('=')).join(', ')}; allowed: ${same.filter(([x, y]) => okPair(x, y)).map(x => x.join('=')).join(', ') || 'none'}`);
 }
 
-// ---------- 77. ROADMAP M0-HIT-06: SDI and ASDI in Melee units (assigned at 9a5dc91, TODO until verified) ----------
+// ---------- 77. ROADMAP M0-HIT-06: SDI and ASDI in Melee units (assigned at 9a5dc91, re-assigned at 4db19d1 with the CC release line fixed; TODO until verified) ----------
 // Melee (SmashWiki "Smash directional influence", checked 2026-12-05): each SDI input moves the victim 6 Melee units, ASDI moves it
 // 3 units after hitlag in the held direction, a held C-stick overrides the control stick for ASDI, and ASDI down lets a grounded
 // victim stay on the ground ("floorhugging"); a crouch-cancelled non-tumble hit (kb < 80) stays grounded only if down is still held
@@ -2814,15 +2823,16 @@ function poseOf(g, q) {
     Object.assign(v, { x: pl.x + pl.w / 2, vx: 0, vy: 0, kbVx: 0, kbVy: 0, hp: 0 });
     if (!o.grounded) Object.assign(v, { y: pl.y - 300, onGround: false });
     Object.assign(a, { x: v.x + 40, y: v.y, vx: 0, vy: 0, facing: -1 });
+    let HS = 0;   // hitlag length, known after applyHit; o.keys(k, HS)
     const set = k => {
-      const on = k < 0 || !o.keys ? [] : (o.keys(k) || []); for (const key of ['KeyA', 'KeyD', 'KeyS', 'KeyW']) g.keys[key] = on.includes(key);
+      const on = k < 0 || !o.keys ? [] : (o.keys(k, HS) || []); for (const key of ['KeyA', 'KeyD', 'KeyS', 'KeyW']) g.keys[key] = on.includes(key);
       if (o.pad) { const ax = k < 0 ? [0, 0, 0, 0] : (o.pad(k) || [0, 0, 0, 0]); for (let i = 0; i < 4; i++) g.pad.axes[i] = ax[i]; }
     };
     set(0); g.update(); if (o.grounded) g.update();
     if (!o.grounded) Object.assign(v, { y: pl.y - 300, onGround: false, vx: 0, vy: 0 });
     const crouch = v.crouching;
     g.opt('applyHit')(a, v, o.dmg || 12, o.bkb === undefined ? 30 : o.bkb, o.angle === undefined ? 90 : o.angle, 100);
-    const x0 = v.x, y0 = v.y, hs = v.hitstop, kb = v.lastKB;
+    const x0 = v.x, y0 = v.y, hs = v.hitstop, kb = v.lastKB; HS = hs;
     for (let k = 1; k <= hs; k++) { set(k); g.update(); }
     const dx = v.x - x0, dy = v.y - y0, kbVy = v.kbVy;
     set(-1); const yg = v.y; let air = 0;
@@ -2847,7 +2857,9 @@ function poseOf(g, q) {
   todo('M0-HIT-06: ASDI down (floorhug): a grounded, non-crouching victim hit at 80 deg with kb ~60 stays on the ground (kbVy 0, 0 airborne frames in 20) when down is held on the last hitlag frame; without down it is lifted; at kb ~80.5 (tumble) down does not keep it grounded',
     fh.kb < 80 && fh.kbVy === 0 && fh.airFrames === 0 && fhNo.airFrames > 0 && fhHi.kb >= 80 && fhHi.airFrames > 0, JSON.stringify({ fh, fhNo, fhHi }));
   const ccHeld = run({ grounded: true, dmg: 5, bkb: 70, angle: 45, keys: () => ['KeyS'] });
-  const ccRel = run({ grounded: true, dmg: 5, bkb: 70, angle: 45, keys: (k) => (k < 4 ? ['KeyS'] : []) });
+  // Review 4db19d1 (implementer at f732af2 was right): a crouch-cancelled 5% hit has hitlag 2, so the old `k < 4` never released down.
+  // Down is now held before the hit (k 0) and on every hitlag frame except the last one (k === hs).
+  const ccRel = run({ grounded: true, dmg: 5, bkb: 70, angle: 45, keys: (k, hs) => (k === 0 || k < hs ? ['KeyS'] : []) });
   todo('M0-HIT-06: crouch cancel + ASDI down replaces the old kb < 60 stand-in: a CC 45-deg hit (raw kb ~90 -> 60.3, above the old 60 cut-off) stays grounded when down is held through hitlag, and is lifted when down is released on the last hitlag frame',
     ccHeld.crouch && ccHeld.kb >= 60 && ccHeld.kb < 80 && ccHeld.airFrames === 0 && ccRel.crouch && ccRel.airFrames > 0, JSON.stringify({ ccHeld, ccRel }));
 }
@@ -2935,7 +2947,7 @@ function poseOf(g, q) {
     o[0] === 30 && o[1] === 15 && o[2] === 36 && o[3] === 22, JSON.stringify(o));
 }
 
-// ---------- 82. ROADMAP M0-MOV-01: per-fighter jumpsquat, hop height decided at takeoff (assigned at 65a6a14, TODO until verified) ----------
+// ---------- 82. ROADMAP M0-MOV-01: per-fighter jumpsquat, hop height decided at takeoff (VERIFIED 3101808 except the hop read: M0-MOV-01b assigned at 4db19d1) ----------
 // Melee: jumpsquat length is per character, and the hop is a short hop iff jump is no longer held on the last jumpsquat frame
 // (no late-release window after takeoff). Targets (ROADMAP): Stick 4, Zip 3, Brick 6 frames on the ground, counting the press frame.
 // Today every fighter leaves the ground on the 3rd update and a release up to 4 frames after takeoff still gives a short hop.
@@ -2949,19 +2961,24 @@ function poseOf(g, q) {
   const JS = { stick: 4, zip: 3, brick: 6 }, r = {};
   for (const f of Object.keys(JS)) {
     const n = JS[f];
-    r[f] = { full: hop(f, 30), lastSquat: hop(f, n - 1), afterTakeoff: hop(f, n + 2) };
+    r[f] = { full: hop(f, 30), lastSquat: hop(f, n - 1), afterTakeoff: hop(f, n + 2), squatOnly: hop(f, n) };
   }
-  todo('M0-MOV-01: jumpsquat per fighter: holding jump leaves the ground on update jumpsquat + 1 (Stick 5, Zip 4, Brick 7)',
+  check('M0-MOV-01: jumpsquat per fighter: holding jump leaves the ground on update jumpsquat + 1 (Stick 5, Zip 4, Brick 7)',
     Object.keys(JS).every(f => r[f].full.off === JS[f] + 1), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, x.full.off]))));
-  todo('M0-MOV-01: hop height decided at takeoff: held through the last jumpsquat frame and released 1 frame after takeoff = full hop (rise within 5 of holding); released on the last jumpsquat frame (held for jumpsquat - 1 updates) = short hop (rise at most 70% of full)',
+  check('M0-MOV-01: hop height decided at takeoff: held through the last jumpsquat frame and released 1 frame after takeoff = full hop (rise within 5 of holding); released on the last jumpsquat frame (held for jumpsquat - 1 updates) = short hop (rise at most 70% of full)',
     Object.keys(JS).every(f => Math.abs(r[f].afterTakeoff.rise - r[f].full.rise) <= 5 && r[f].lastSquat.rise <= r[f].full.rise * 0.7),
     JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, [x.full.rise, x.lastSquat.rise, x.afterTakeoff.rise]]))) + ' (full, released on last squat frame, released 1 after takeoff)');
+  // Review 4db19d1: 3101808 stores `p.squatHeld = !!inp.jump` on every jumpsquat update INCLUDING the takeoff update (jumpsquat + 1),
+  // so holding exactly the jumpsquat frames (1..n) and releasing on the takeoff update gives a short hop (Stick 91, want 197).
+  todo('M0-MOV-01b: the hop is read on the last jumpsquat frame, not the takeoff update: jump held on updates 1..jumpsquat only (released on the takeoff update) = full hop (rise within 5 of holding)',
+    Object.keys(JS).every(f => Math.abs(r[f].squatOnly.rise - r[f].full.rise) <= 5),
+    JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, [x.full.rise, x.squatOnly.rise]]))) + ' (full, held for exactly jumpsquat updates)');
   const js = tryVal(() => boot().FIGHTERS);
-  todo('M0-MOV-01: FIGHTERS[key].jumpsquat is 4 / 3 / 6 for stick / zip / brick', !!js && js.stick.jumpsquat === 4 && js.zip.jumpsquat === 3 && js.brick.jumpsquat === 6,
+  check('M0-MOV-01: FIGHTERS[key].jumpsquat is 4 / 3 / 6 for stick / zip / brick', !!js && js.stick.jumpsquat === 4 && js.zip.jumpsquat === 3 && js.brick.jumpsquat === 6,
     js ? `${js.stick.jumpsquat}/${js.zip.jumpsquat}/${js.brick.jumpsquat}` : 'n/a');
 }
 
-// ---------- 83. ROADMAP M0-INPUT-02: one STICK threshold table for every stick / trigger read (assigned at 65a6a14, TODO until verified) ----------
+// ---------- 83. ROADMAP M0-INPUT-02: one STICK threshold table for every stick / trigger read (VERIFIED 4db19d1; M0-INPUT-02b fix-up assigned at 4db19d1) ----------
 // Every analog threshold in sampleP1Input and pollPadButtons comes from `STICK` (exact keys below), with today's values, so
 // M1 can retune them (Melee walk/dash/tilt ranges) in one place. Behaviour: changing STICK.smash changes when the touch stick dashes.
 {
@@ -2969,7 +2986,7 @@ function poseOf(g, q) {
   const lit = /(^|[^\w.])0\.(12|15|3|35|5|6|7)(?![\d])/g;
   const found = ['sampleP1Input', 'pollPadButtons'].map(n => [n, (body(n).match(lit) || []).map(x => x.trim())]);
   const S = g0.opt('STICK'), WANT = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5 };
-  todo('M0-INPUT-02: STICK holds { activeTouch 0.12, deadzone 0.15, move 0.12, tilt 0.35, smash 0.6, cstick 0.7, trigger 0.3, button 0.5 } and sampleP1Input / pollPadButtons contain no literal threshold',
+  check('M0-INPUT-02: STICK holds { activeTouch 0.12, deadzone 0.15, move 0.12, tilt 0.35, smash 0.6, cstick 0.7, trigger 0.3, button 0.5 } and sampleP1Input / pollPadButtons contain no literal threshold',
     !!S && Object.entries(WANT).every(([k, v]) => S[k] === v) && found.every(([, l]) => l.length === 0), `STICK ${JSON.stringify(S)}; literals ${JSON.stringify(found)}`);
   const dashWith = smash => {
     const g = boot(); ground(g); const a = p(g, 0); const ST = g.opt('STICK'); if (ST && smash !== undefined) ST.smash = smash;
@@ -2977,10 +2994,23 @@ function poseOf(g, q) {
   };
   const d0 = dashWith(), d1 = dashWith(0.9);
   check('M0-INPUT-02 (guard): a 0.7 touch-stick push dashes (default threshold 0.6)', d0 === 'dash', d0);
-  todo('M0-INPUT-02: the threshold is read from the table: with STICK.smash = 0.9 the same 0.7 push walks', d1 === 'walk', d1);
+  check('M0-INPUT-02: the threshold is read from the table: with STICK.smash = 0.9 the same 0.7 push walks', d1 === 'walk', d1);
+  // Review 4db19d1: 4db19d1 also replaced same-VALUE literals outside the two input functions with unrelated keys: the particle colour
+  // dice in spawnParticles (> STICK.button), the air dodge direction deadzone in controlPlayer (> STICK.trigger, 3x), the ledge getup /
+  // drop stick test in ledgeOptions (> STICK.trigger, 2x) and the throw direction in actionInput (> STICK.button, 2x). Retuning the pad
+  // trigger or button threshold in M1 would then silently change air dodges, ledge options, throws and particle colours.
+  const outside = ['spawnParticles', 'controlPlayer', 'ledgeOptions', 'actionInput'].map(n => [n, (body(n).match(/STICK\.\w+/g) || [])]).filter(([, l]) => l.length);
+  const adMag = (() => {
+    const g = boot(); ground(g); const a = p(g, 0), pl = g.platforms()[0]; const ST = g.opt('STICK'); if (ST) { ST.trigger = 0.95; ST.button = 0.95; }
+    Object.assign(a, { y: pl.y - 300, onGround: false, vx: 0, vy: 0 }); g.update();
+    g.setJoy(0.5, 0.5); g.update(); g.keys.ShiftLeft = true; g.update(); g.keys.ShiftLeft = false; g.setJoy(0, 0);
+    return a.action && a.action.type === 'airdodge' ? a.action.mag : 'no airdodge';
+  })();
+  todo('M0-INPUT-02b: STICK is read only by sampleP1Input / pollPadButtons (spawnParticles, controlPlayer, ledgeOptions, actionInput use their own literals), and with STICK.trigger = STICK.button = 0.95 a 0.71 stick air dodge still goes diagonally (mag 1)',
+    outside.length === 0 && adMag === 1, `STICK outside the input functions: ${JSON.stringify(outside)}; air dodge mag ${adMag}`);
 }
 
-// ---------- 84. ROADMAP M0-MOV-02b: per-fighter air jumps (assigned at 65a6a14); [BACKLOG] M0-MOV-02c: Melee air friction (TODO until assigned and verified) ----------
+// ---------- 84. ROADMAP M0-MOV-02b: per-fighter air jumps (VERIFIED f30bffa); [BACKLOG] M0-MOV-02c: Melee air friction (TODO until assigned and verified) ----------
 // Melee: the number of midair jumps is per character (Puff 5 later), and air friction only applies when the stick is not held
 // sideways (or input is ignored, e.g. hitstun) (SmashWiki "Air friction"). Ours: `jumps` is hard-coded 2/1 in 8 places, and
 // `p.vx *= airFriction` runs every airborne frame, so holding forward tops out at 4.9 instead of airMax 5.0.
@@ -2996,10 +3026,10 @@ function poseOf(g, q) {
   };
   const def = airJumpsUsed(), three = airJumpsUsed(3);
   check('M0-MOV-02b (guard): Stick gets exactly 1 midair jump per airtime', def.used === 1, JSON.stringify(def));
-  todo('M0-MOV-02b: FIGHTERS[key].airJumps sets the midair jumps: airJumps 3 -> 3 double jumps in one airtime, and landing restores 1 + airJumps (4)',
+  check('M0-MOV-02b: FIGHTERS[key].airJumps sets the midair jumps: airJumps 3 -> 3 double jumps in one airtime, and landing restores 1 + airJumps (4)',
     three.used === 3 && three.landedJumps === 4, JSON.stringify(three));
   const fj = tryVal(() => boot().FIGHTERS);
-  todo('M0-MOV-02b: FIGHTERS stick / brick / zip have airJumps 1', !!fj && ['stick', 'brick', 'zip'].every(k => fj[k].airJumps === 1), fj ? ['stick', 'brick', 'zip'].map(k => fj[k].airJumps).join('/') : 'n/a');
+  check('M0-MOV-02b: FIGHTERS stick / brick / zip have airJumps 1', !!fj && ['stick', 'brick', 'zip'].every(k => fj[k].airJumps === 1), fj ? ['stick', 'brick', 'zip'].map(k => fj[k].airJumps).join('/') : 'n/a');
   const drift = (key, hitstun) => {
     const g = boot(); ground(g); const a = p(g, 0), pl = g.platforms()[0];
     Object.assign(a, { y: pl.y - 500, onGround: false, vy: -2, vx: 3, jumps: 1, hitstun: hitstun ? 30 : 0 });
@@ -3011,7 +3041,7 @@ function poseOf(g, q) {
   check('M0-MOV-02c (guard): with the stick neutral, or in hitstun with the stick held, air friction still slows the drift (below 3 after 20 frames)', neutral < 3 && stunHeld < 3, `neutral ${neutral}, hitstun + held ${stunHeld}`);
 }
 
-// ---------- 85. [READY] ROADMAP M0-DEF-03: Melee roll / spot dodge / air dodge frame data, per fighter (TODO until assigned and verified) ----------
+// ---------- 85. ROADMAP M0-DEF-03: Melee roll / spot dodge / air dodge frame data, per fighter (assigned at 4db19d1, TODO until verified) ----------
 // Melee (SmashWiki Roll / Spot dodge / Air dodge tables): roll intangible 4-19 of 31 for most of the cast (Yoshi 34), spot dodge
 // 2-15 of 22 for light fighters, 2-18 of 27 (Marth), 3-20 of 32 (Zelda), air dodge 4-29 of 49. Ours: roll 4-16 of 22, spot dodge
 // 2-16 of 22, air dodge 4-20 of 30, the same for every fighter. Targets: Stick roll 4-19/31, spot 2-18/27; Zip roll 4-19/31,
@@ -3031,13 +3061,13 @@ function poseOf(g, q) {
   const r = {}; for (const f of Object.keys(WANT)) r[f] = { roll: dodge(f, 'roll'), spotdodge: dodge(f, 'spotdodge'), airdodge: dodge(f, 'airdodge') };
   const ok = (m, w) => m.dur === w[0] && m.inv && m.inv[0] === w[1] && m.inv[1] === w[2];
   check('M0-DEF-03 (guard): the frame-counter convention: Stick spot dodge today measures 22 frames, intangible 2-16 (= ACTIONS)', (() => { const A = g0.opt('ACTIONS'); return A.spotdodge.dur !== 22 || ok(r.stick.spotdodge, [22, 2, 16]) || ok(r.stick.spotdodge, WANT.stick.spotdodge); })(), JSON.stringify(r.stick.spotdodge));
-  todo('[READY] M0-DEF-03: roll and spot dodge per fighter: Stick 31 (4-19) / 27 (2-18), Zip 31 (4-19) / 22 (2-15), Brick 34 (4-19) / 32 (3-20)',
+  todo('M0-DEF-03: roll and spot dodge per fighter: Stick 31 (4-19) / 27 (2-18), Zip 31 (4-19) / 22 (2-15), Brick 34 (4-19) / 32 (3-20)',
     Object.keys(WANT).every(f => ok(r[f].roll, WANT[f].roll) && ok(r[f].spotdodge, WANT[f].spotdodge)), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, { roll: x.roll, spot: x.spotdodge }]))));
-  todo('[READY] M0-DEF-03: air dodge 49 frames, intangible 4-29, every fighter', Object.keys(WANT).every(f => ok(r[f].airdodge, [49, 4, 29])), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, x.airdodge]))));
+  todo('M0-DEF-03: air dodge 49 frames, intangible 4-29, every fighter', Object.keys(WANT).every(f => ok(r[f].airdodge, [49, 4, 29])), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, x.airdodge]))));
   check('M0-DEF-03 (guard): a roll still travels 70-78 units for every fighter', Object.keys(WANT).every(f => r[f].roll.dist >= 70 && r[f].roll.dist <= 78), Object.keys(WANT).map(f => f + ' ' + r[f].roll.dist).join(', '));
 }
 
-// ---------- 86. [READY] ROADMAP M0-DEF-04: wavedash length by fighter traction (TODO until assigned and verified) ----------
+// ---------- 86. ROADMAP M0-DEF-04: wavedash length by fighter traction (assigned at 4db19d1, TODO until verified) ----------
 // Melee: a wavedash slides farther on low-traction characters. Ours: every fighter slides the same distance (the slide uses one
 // friction, 0.92). Target: per-fighter `slideFriction` (exact) Zip 0.94 > Stick 0.92 > Brick 0.89, so the wavedash is longest for Zip,
 // shortest for Brick, at least 8 units apart; the air dodge impulse and the 10-frame wavedash landing stay as they are.
@@ -3052,7 +3082,7 @@ function poseOf(g, q) {
   };
   const r = { zip: wavedash('zip'), stick: wavedash('stick'), brick: wavedash('brick') };
   check('M0-DEF-04 (guard): every fighter can wavedash (slides 40+ units) with a 10-frame landing', Object.values(r).every(x => x.dist >= 40 && x.lag === 10), JSON.stringify(r));
-  todo('[READY] M0-DEF-04: wavedash length by traction: Zip > Stick > Brick, each at least 8 units apart', r.zip.dist >= r.stick.dist + 8 && r.stick.dist >= r.brick.dist + 8, JSON.stringify(r));
+  todo('M0-DEF-04: wavedash length by traction: Zip > Stick > Brick, each at least 8 units apart', r.zip.dist >= r.stick.dist + 8 && r.stick.dist >= r.brick.dist + 8, JSON.stringify(r));
 }
 
 // ---------- 87. [READY] ROADMAP M0-LEDGE-01: Melee ledge intangibility on every grab, 29-frame regrab lock (TODO until assigned and verified) ----------
