@@ -1,3 +1,12 @@
+## 2026-12-04T20:16:09-06:00 [IMPLEMENT] Unlock music AudioContext on user gesture
+
+- Added MUSIC.unlock() that calls ensure(), and call it from bindTap go(), canvas touchstart, and document keydown (alongside SFX.unlock). WebKit starts audio only inside a user gesture.
+- tools/check.sh: OK (2289 lines, 357 passed, todo 4/8).
+- TODO-PASS  Item 1: tapping FIGHT! with Music Low creates (or resumes) the music AudioContext inside the tap: 2 contexts started in the gesture (SFX + music), no third context after 10 s of play  (contexts in tap 2, started in gesture 2, total 2, notes 123)
+- TODO-PASS  Item 1: pressing Enter on the title with Music High starts both contexts inside the keydown  (started in gesture 2 of 2, state playing)
+- TODO-PASS  Item 1: turning Music Off -> Low on the title creates the music context inside that tap  (music 1, contexts 1 -> 2, started in gesture 2)
+- TODO-PASS  Item 1: a touch on the game canvas starts the music context too (like SFX.unlock)  (started in gesture 2 of 2)
+
 ## 2026-12-04T18:51-06:00 [REVIEW] reviewed 891b0f8
 - Health OK: check.sh OK (2288 lines); random play 2 stages x 3 levels x 9 matchups x 8000 frames + render, music Low: 0 throws, 0 NaN, 0 stuck, 532 KOs, median 81%; browser-check OK.
 - Tests 357/357 (sections 48-49 promoted to check()); new TODO 0/8 at 891b0f8 (8/8 with the patches applied).
