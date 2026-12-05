@@ -1265,10 +1265,10 @@ const LCANCEL_WINDOW = 7, TECH_WINDOW = 20;
 const CHARGE_MAX = 40, CHARGE_HOLD = 30, CHARGE_BONUS = 0.367; // Melee: full charge = 1.367x damage
 const AIR_LANDING_LAG = { nair: 14, fair: 22, bair: 20, dair: 26, uair: 18, nspecial: 12, sspecial: 12, dspecial: 16 };
 const THROWS = {
-  fthrow: { dmg: 8,  bkb: 45, kbg: 65, angle: 40 },
-  bthrow: { dmg: 10, bkb: 45, kbg: 80, angle: 40 },
-  uthrow: { dmg: 6,  bkb: 55, kbg: 90, angle: 88 },
-  dthrow: { dmg: 6,  bkb: 70, kbg: 20, angle: 70 },   // combo throw: low growth
+  fthrow: { dmg: 8,  bkb: 45, kbg: 65, angle: 40, release: 8 },
+  bthrow: { dmg: 10, bkb: 45, kbg: 80, angle: 40, release: 8 },
+  uthrow: { dmg: 6,  bkb: 55, kbg: 90, angle: 88, release: 8 },
+  dthrow: { dmg: 6,  bkb: 70, kbg: 20, angle: 70, release: 8 },   // combo throw: low growth
 };
 const ACTIONS = {
   roll:        { dur: 22, inv: [4, 16] },
@@ -1309,6 +1309,7 @@ function isIntangible(p) {
 function otherPlayer(p) { return players[1 - p.id]; }
 function ledgeSide(p) { return p.x < WORLD_W / 2 ? -1 : 1; }
 
+function throwData(p, kind) { return Object.assign({}, THROWS[kind], p.s && p.s.throws && p.s.throws[kind]); }
 function releaseGrab(holder, launchVictim) {
   const g = holder.grabInfo; holder.grabInfo = null;
   if (!g) return;
@@ -1381,11 +1382,11 @@ function stepAction(p) {
       const v = players[g.victim];
       let off = 30, oy = 0;
       if (a.type === 'throw') {
-        const T = THROWS[a.kind];
+        const T = throwData(p, a.kind);
         if (a.kind === 'bthrow') off = a.t < 4 ? 30 - a.t * 15 : -30;
         if (a.kind === 'uthrow') { off = 10; oy = -Math.min(a.t, 6) * 8; }
         if (a.kind === 'dthrow') { off = 26; oy = 10; }
-        if (a.t === 8) {
+        if (a.t === T.release) {
           v.x = p.x + p.facing * off; v.y = p.y + oy;
           p.grabInfo = null; v.action = null;
           SFX.throw();

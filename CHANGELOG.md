@@ -1,3 +1,12 @@
+## 2026-12-05T09:25 [IMPLEMENT] Throws as data with fighter overrides and release frame (M0-GRAB-03)
+- Added release: 8 to each THROWS entry.
+- New throwData(p, kind) merging base + fighter overrides.
+- stepAction uses T = throwData and a.t === T.release.
+- check.sh: OK
+- TODO-PASS  M0-GRAB-03: a fighter override ... releases on frame 12 for 20%
+- TODO-PASS  M0-GRAB-03: every THROWS entry has release 8 and throwData is a function
+- Guard still passes.
+
 ## 2026-12-05T09:22 [IMPLEMENT] Hit groups for multi-hit moves (M0-ATK-03)
 - Added p.hitLog = {} in startAttack.
 - In update() hit block: compute grp from atk.rehit, skip per-victim per-group, set hitLog after applyHit, keep hitThisMove.
