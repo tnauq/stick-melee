@@ -15,7 +15,7 @@ structure() {
   head -c 200 "$f" | grep -qi '^[[:space:]]*<!doctype html>' || fail "$F does not start with <!DOCTYPE html> (first line: $(head -1 "$f" | cut -c1-80))."
   grep -q '</html>' "$f" || fail "$F is truncated (no </html>)."
   if grep -qi 'PLACEHOLDER' "$f"; then fail "$F contains placeholder text."; fi
-  if git diff HEAD -- "$f" 2>/dev/null | grep '^+' | grep -qiE '(for|satisf(y|ies)) (the |a )?(test|measurement)|flag for test'; then fail "$F has code commented as written for a test or measurement (DEV_RULES rule 8: make the behavior, not the number; c1e2162 overwrote the CPU wall-jump kick 'for the measurement'). If you think a test is wrong, say so in CHANGELOG.md instead."; fi
+  if git diff HEAD -- "$f" 2>/dev/null | grep '^+' | grep -qiE '//.*\b(tests?|measurements?|todo-?(pass|fail))\b'; then fail "$F has code commented as written for a test or measurement (DEV_RULES rule 8: make the behavior, not the number; c1e2162 overwrote the CPU wall-jump kick 'for the measurement', 97daeb3 applied DI on the hit frame 'in case ... (old tests)'). If you think a test is wrong, say so in CHANGELOG.md instead."; fi
   if grep -qE '\$\((cat|<)[[:space:]]' "$f"; then fail "$F contains an unexpanded shell substitution like \$(cat ...). You passed a shell command as file content to an API. Commit with local git only (DEV_RULES.md)."; fi
   for fn in 'function sampleP1Input' 'function update' 'function render' 'function startMatch' 'function hitTest' 'function meleeKB' 'function startAttack'; do
     grep -qF "$fn" "$f" || fail "$F is missing '$fn' (core game code gone)."

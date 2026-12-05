@@ -2089,7 +2089,7 @@ function gestureAudio() {
   check('Item 4: the CPU wall-techs with its level tech rate: Hard 28+/40 tumbling wall hits, Easy 14 or fewer/40', hard >= 28 && easy <= 14, `Hard ${hard}/40, Easy ${easy}/40`);
 }
 
-// ---------- 56. CPU wall jump that actually kicks (REVIEW item 1 at e80a01b; shared wallJump VERIFIED at c1e2162, the CPU kick FAILED: TODO) ----------
+// ---------- 56. CPU wall jump that actually kicks (VERIFIED 0bf06a3: 12/12 kicks) ----------
 // e80a01b only set p2.input.jumpPressed + p2.wallJumped: in 1-player mode controlPlayer() never runs for the CPU, so the kick
 // never happened (0/12: vx stays toward the stage, then up-B). Measure the kick itself: velocity away from the stage >= 5 while
 // rising, with no double jump used and not in up-B. wallJump(p) is the shared helper both the player and the CPU call.
@@ -2110,7 +2110,7 @@ function gestureAudio() {
     tot++; if (kick >= 0) kicks++; if (ok) rec++; if (up) upAfter++; log.push(`${stage[0]}${f[0]}${side < 0 ? 'L' : 'R'}:${kick >= 0 ? 'k' + kick : '-'}${ok ? '+' : 'x'}`);
   }
   const g0 = boot();
-  todo('Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in 10+/12 spots, and still recovers in 10+/12',
+  check('Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in 10+/12 spots, and still recovers in 10+/12',
     kicks >= 10 && rec >= 10, `kicks ${kicks}/${tot}, recovered ${rec}/${tot}, up-B after the kick ${upAfter}: ${log.join(' ')}`);
   check('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p), the CPU recovery calls wallJump(p2))',
     typeof g0.opt('wallJump') === 'function' && /wallJump\(p\)/.test(html) && /wallJump\(p2\)/.test(html), `typeof ${typeof g0.opt('wallJump')}, wallJump(p) ${/wallJump\(p\)/.test(html)}, wallJump(p2) ${/wallJump\(p2\)/.test(html)}`);
@@ -2373,7 +2373,7 @@ function gestureAudio() {
     c75.jumpAt >= c75.hitlag + 20 && c75.jumpAt <= c75.hitlag + 30, `jump leaves the ground at frame ${c75.jumpAt}, hitlag ${c75.hitlag}`);
 }
 
-// ---------- 69. ROADMAP M0-SAVE-01: saved settings are sanitised (TODO until assigned and verified) ----------
+// ---------- 69. ROADMAP M0-SAVE-01: saved settings are sanitised (VERIFIED 51e6d2a) ----------
 // A corrupted or old save must not put invalid values into `settings`: bad keys get their default, unknown keys are dropped,
 // valid values are kept, settingsVersion is 1, and the game starts and runs.
 {
@@ -2394,16 +2394,16 @@ function gestureAudio() {
   const badOk = bad.every(r => r.s && Object.keys(DEF).every(k => r.s[k] === DEF[k]) && Object.keys(r.s).length === Object.keys(DEF).length + 1 && r.s.settingsVersion === 1 && r.ran === true);
   const good = withSave('{"level":2,"stage":"fd","p1":"zip","p2":"brick","music":0,"blood":false,"sound":false,"players":2,"padLayout":"modern"}');
   const goodOk = good.s && good.s.level === 2 && good.s.stage === 'fd' && good.s.p1 === 'zip' && good.s.p2 === 'brick' && good.s.music === 0 && good.s.blood === false && good.s.sound === false && good.s.players === 2 && good.s.padLayout === 'modern' && good.s.settingsVersion === 1 && good.ran === true;
-  todo('M0-SAVE-01: a corrupted save (wrong types, out-of-range values, unknown fighter/stage/layout, extra keys) loads as defaults key by key, drops unknown keys, sets settingsVersion 1, and 300 frames run',
+  check('M0-SAVE-01: a corrupted save (wrong types, out-of-range values, unknown fighter/stage/layout, extra keys) loads as defaults key by key, drops unknown keys, sets settingsVersion 1, and 300 frames run',
     junkOk, JSON.stringify(junk));
-  todo('M0-SAVE-01: unparseable or non-object saves ("not json", an array, null, a string) give exactly the defaults + settingsVersion 1; a fully valid save is kept as is',
+  check('M0-SAVE-01: unparseable or non-object saves ("not json", an array, null, a string) give exactly the defaults + settingsVersion 1; a fully valid save is kept as is',
     badOk && goodOk, `bad ${JSON.stringify(bad.map(r => [r.ran, r.s && Object.keys(r.s).length, r.s && r.s.settingsVersion]))}, good ${JSON.stringify(good)}`);
   const sf = tryVal(() => boot().opt('sanitizeSettings'));
-  todo('M0-SAVE-01: function sanitizeSettings exists and returns defaults for an empty object', typeof sf === 'function' && tryVal(() => Object.keys(DEF).every(k => sf({})[k] === DEF[k])) === true,
+  check('M0-SAVE-01: function sanitizeSettings exists and returns defaults for an empty object', typeof sf === 'function' && tryVal(() => Object.keys(DEF).every(k => sf({})[k] === DEF[k])) === true,
     typeof sf);
 }
 
-// ---------- 68. ROADMAP M0-SIM-02: KO slow motion is part of the sim, not the frame pacing (assigned at e2483c7, TODO until verified) ----------
+// ---------- 68. ROADMAP M0-SIM-02: KO slow motion is part of the sim, not the frame pacing (VERIFIED 5684ad4) ----------
 // Today koEffects sets slowmo = 40 and loop() then runs update() only every 2nd 16.7 ms step, so real-time input sampling halves
 // (online peers would disagree). Target: loop() always runs one update() per 16.7 ms step; the slow motion is a sim freeze on
 // alternate frames while slowmo > 0 (deterministic, counted in sim frames).
@@ -2415,15 +2415,15 @@ function gestureAudio() {
   const s0 = g.misc().slowmo;
   const f0 = frameOf(); let t = 1000; for (let i = 0; i < 30; i++) { t += 1000 / 60; loop(t); }
   const updates = frameOf() - f0;
-  todo('M0-SIM-02: during KO slow motion loop() runs one update() per 16.7 ms (28-31 updates in 30 steps of 16.7 ms)', s0 > 0 && updates >= 28 && updates <= 31, `slowmo ${s0}, updates ${updates}`);
+  check('M0-SIM-02: during KO slow motion loop() runs one update() per 16.7 ms (28-31 updates in 30 steps of 16.7 ms)', s0 > 0 && updates >= 28 && updates <= 31, `slowmo ${s0}, updates ${updates}`);
   const g2 = boot(); ground(g2); g2.setCpu(false); const v2 = p(g2, 1), o2 = p(g2, 0);
   v2.x = -500; g2.update();
   o2.y -= 560; o2.onGround = false; o2.vy = 0;   // the survivor falls: count sim frames in which it moves
   let moved = 0; for (let i = 0; i < 30; i++) { const y = o2.y; g2.update(); if (o2.y !== y) moved++; }
-  todo('M0-SIM-02: while slowmo > 0 the sim advances on every other update (a falling survivor moves on 14-16 of 30 updates)', moved >= 14 && moved <= 16, `moved on ${moved}/30`);
+  check('M0-SIM-02: while slowmo > 0 the sim advances on every other update (a falling survivor moves on 14-16 of 30 updates)', moved >= 14 && moved <= 16, `moved on ${moved}/30`);
 }
 
-// ---------- 70. ROADMAP M0-HIT-05: DI is read on the LAST hitlag frame (assigned at e2483c7, TODO until verified) ----------
+// ---------- 70. ROADMAP M0-HIT-05: DI is read on the LAST hitlag frame (last-frame read VERIFIED 97daeb3; CC regression + grounded DI rule FAILED: TODO lines below) ----------
 // Melee (SmashWiki "Directional influence"): the control stick is read on the last frame of hitlag; up to 18 deg at a fully
 // perpendicular stick; "for characters on the ground, DI does not work against knockback that keeps them on it".
 // Today applyHit rotates the launch with the stick of the HIT frame. Victim = P1 (keyboard; A+S = down-left, fully perpendicular
@@ -2448,14 +2448,44 @@ function gestureAudio() {
   check('M0-HIT-05 guard: stick held down-left through the whole hitlag DIs an up-left 45 deg launch down to 27 (+-1); no stick stays 45 (+-0.5)',
     all.hs === H && Math.abs(all.ang - 27) <= 1 && Math.abs(none.ang - 45) <= 0.5, JSON.stringify({ all, none }));
   const last = run(k => k === H), first = run(k => k < H);
-  todo('M0-HIT-05: the stick is read on the last hitlag frame: held ONLY on the last of 7 hitlag frames -> 27 (+-1); held before the hit and on hitlag frames 1-6 but neutral on the last -> 45 (+-0.5)',
+  check('M0-HIT-05: the stick is read on the last hitlag frame: held ONLY on the last of 7 hitlag frames -> 27 (+-1); held before the hit and on hitlag frames 1-6 but neutral on the last -> 45 (+-0.5)',
     Math.abs(last.ang - 27) <= 1 && Math.abs(first.ang - 45) <= 0.5, JSON.stringify({ last, first }));
   const gr = run(() => true, { grounded: true, angle: 0, bkb: 30 });
-  todo('M0-HIT-05: no DI against knockback that keeps a grounded victim on the ground: a grounded 0 deg hit with the stick held down-left through hitlag keeps kbVy 0 and the victim on the ground',
+  check('M0-HIT-05: no DI against knockback that keeps a grounded victim on the ground: a grounded 0 deg hit with the stick held down-left through hitlag keeps kbVy 0 and the victim on the ground',
     gr.kbVy === 0 && gr.onGround, JSON.stringify(gr));
+  // Review 06b0f48 (FAILED part of 97daeb3): applyDI recomputes kbVx/kbVy from baseLaunch * lastKB on the last hitlag frame, so it
+  // overwrites the crouch-cancel `kbVy = 0` (CC 45 deg kb 40: kbVy -2.26 after hitlag; 0 at e2483c7), and a grounded 0-deg hit
+  // with the stick UP is DI'd 18 deg into the air (kbVy -1.64). It also still applies DI on the hit frame "in case ... (old tests)".
+  const gHit = (o) => {   // grounded P1 victim, attacker P2 on the right; o.keys(k): keys held during update k (0 = before the hit, 1..hs = hitlag)
+    const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+    Object.assign(v, { x: pl.x + pl.w / 2, vx: 0, vy: 0, kbVx: 0, kbVy: 0, hp: 0 });
+    Object.assign(a, { x: v.x + 40, y: v.y, vx: 0, vy: 0, facing: -1 });
+    const set = k => { const on = k < 0 ? [] : (o.keys(k) || []); for (const key of ['KeyA', 'KeyD', 'KeyS', 'KeyW']) g.keys[key] = on.includes(key); };
+    set(0); g.update(); g.update();
+    const crouch = v.crouching;
+    g.opt('applyHit')(a, v, o.dmg || 5, o.bkb, o.angle, 100);
+    const hs = v.hitstop, kb = v.lastKB;
+    for (let k = 1; k <= hs; k++) { set(k); g.update(); }
+    const kbVy = v.kbVy, y0 = v.y; let lift = 0, air = 0;
+    set(-1);   // stick released after hitlag: what matters is the last hitlag frame
+    for (let k = 0; k < 20; k++) { g.update(); lift = Math.max(lift, y0 - v.y); if (!v.onGround) air++; }
+    return { crouch, kb: Math.round(kb * 10) / 10, hs, kbVy: Math.round(kbVy * 100) / 100, lift: Math.round(lift * 10) / 10, airFrames: air };
+  };
+  const ccH = gHit({ keys: () => ['KeyS'], bkb: 40, angle: 45 });
+  todo('M0-HIT-05b: a crouch-cancelled 45-deg hit with kb < 60 (down held through hitlag) keeps kbVy 0 after hitlag and the victim never leaves the ground in the next 20 frames',
+    ccH.crouch && ccH.kb < 60 && ccH.kbVy === 0 && ccH.airFrames === 0 && ccH.lift < 0.5, JSON.stringify(ccH));
+  const up0 = gHit({ keys: k => (k >= 1 ? ['KeyW'] : []), bkb: 30, angle: 0 });
+  todo('M0-HIT-05b: no DI on a grounded 0-deg hit: stick UP held on every hitlag frame leaves kbVy 0 after hitlag and the victim on the ground for 20 frames',
+    up0.kbVy === 0 && up0.airFrames === 0, JSON.stringify(up0));
+  const airHf = (() => { const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+    Object.assign(v, { x: pl.x + pl.w / 2, y: pl.y - 300, onGround: false, vx: 0, vy: 0 }); Object.assign(a, { x: v.x + 40, y: v.y, facing: -1 });
+    g.keys.KeyA = true; g.keys.KeyS = true; g.update(); g.opt('applyHit')(a, v, 12, 60, 45, 100);
+    const ang = Math.atan2(-v.kbVy, -v.kbVx) * 180 / Math.PI; g.keys.KeyA = false; g.keys.KeyS = false; return Math.round(ang * 10) / 10; })();
+  todo('M0-HIT-05b: DI is applied only on the last hitlag frame: right after applyHit (stick down-left held, airborne, no hitlag frame run yet) the launch is still the undeflected 45 deg (+-0.5)',
+    Math.abs(airHf - 45) <= 0.5, `angle right after applyHit ${airHf}`);
 }
 
-// ---------- 71. ROADMAP M0-HIT-07: Sakurai angle 361 (assigned at e2483c7, TODO until verified) ----------
+// ---------- 71. ROADMAP M0-HIT-07: Sakurai angle 361 (VERIFIED fd0148e) ----------
 // Melee (SmashWiki "Sakurai angle", table + text): grounded victim: kb <= 32 -> 0 deg, kb >= 32.1 -> 44 deg (linear in between);
 // airborne victim: 45 deg at any kb. Measured after hitlag with no stick input (no DI), from kbVx/kbVy.
 {
@@ -2469,9 +2499,9 @@ function gestureAudio() {
     return { kb: Math.round(kb * 10) / 10, ang: Math.round(Math.atan2(-v.kbVy, -v.kbVx) * 1800 / Math.PI) / 10, away: v.kbVx < 0 };
   };
   const gLow = hit(true, 10), gHigh = hit(true, 60), aLow = hit(false, 10), aHigh = hit(false, 60);
-  todo('M0-HIT-07: angle 361 on a grounded victim: kb <= 32 launches at exactly 0 deg (kbVy 0), kb >= 32.1 at 44 deg (+-0.5); both away from the attacker',
+  check('M0-HIT-07: angle 361 on a grounded victim: kb <= 32 launches at exactly 0 deg (kbVy 0), kb >= 32.1 at 44 deg (+-0.5); both away from the attacker',
     gLow.kb <= 32 && gLow.ang === 0 && gHigh.kb >= 32.1 && Math.abs(gHigh.ang - 44) <= 0.5 && gLow.away && gHigh.away, JSON.stringify({ gLow, gHigh }));
-  todo('M0-HIT-07: angle 361 on an airborne victim launches at 45 deg (+-0.5) at low and high kb',
+  check('M0-HIT-07: angle 361 on an airborne victim launches at 45 deg (+-0.5) at low and high kb',
     Math.abs(aLow.ang - 45) <= 0.5 && Math.abs(aHigh.ang - 45) <= 0.5 && aLow.away && aHigh.away, JSON.stringify({ aLow, aHigh }));
   const sk = boot(); const kbf = sk.opt('meleeKB');
   check('M0-HIT-07 guard: an ordinary angle (45) is unchanged by the 361 code (airborne launch 45 +-0.5)', (() => {
@@ -2516,7 +2546,7 @@ function gestureAudio() {
     `${rec.ctxs} contexts, ${rec.nodes.length} sources (music ${rec.nodes.filter(n => n.ctx === 0).length}, sfx ${rec.nodes.filter(n => n.ctx === 1).length}), never stopped ${unstopped}, playing at once avg ${h1.toFixed(1)} / ${h2.toFixed(1)}, peak ${peak}`);
 }
 
-// ---------- 73. [READY] ROADMAP M0-SIM-03: at most 4 sim steps per animation frame, then slow down (TODO until assigned and verified) ----------
+// ---------- 73. ROADMAP M0-SIM-03: at most 4 sim steps per animation frame, then slow down (VERIFIED a54d7b7) ----------
 // loop() caps a frame's delta at 100 ms, so a slow frame runs up to 6 update() calls in one rAF and keeps the backlog.
 // Target: at most MAX_STEPS_PER_FRAME (4) updates per rAF; when the cap is hit the rest of the backlog is dropped (the game slows
 // down instead of catching up), and normal 16.7 ms frames still run exactly one update.
@@ -2526,12 +2556,12 @@ function gestureAudio() {
   const run = ms => { const f0 = fr(); t += ms; loop(t); return fr() - f0; };
   const normal = []; for (let i = 0; i < 10; i++) normal.push(run(1000 / 60));
   const slow = run(100), after = run(1000 / 60), slow2 = run(250);
-  todo('[READY] M0-SIM-03: a 100 ms frame runs at most 4 updates and the next 16.7 ms frame runs 1 (backlog dropped); a 250 ms frame also at most 4; MAX_STEPS_PER_FRAME is 4',
+  check('M0-SIM-03: a 100 ms frame runs at most 4 updates and the next 16.7 ms frame runs 1 (backlog dropped); a 250 ms frame also at most 4; MAX_STEPS_PER_FRAME is 4',
     slow <= 4 && slow >= 3 && after === 1 && slow2 <= 4 && g.opt('MAX_STEPS_PER_FRAME') === 4, `100 ms -> ${slow}, next -> ${after}, 250 ms -> ${slow2}, const ${g.opt('MAX_STEPS_PER_FRAME')}`);
   check('M0-SIM-03 (guard): ten 16.7 ms frames run one update each (9-11 total)', normal.reduce((s, x) => s + x, 0) >= 9 && normal.reduce((s, x) => s + x, 0) <= 11, JSON.stringify(normal));
 }
 
-// ---------- 74. [READY] ROADMAP M0-MOV-02a: Melee fast-fall rule (TODO until assigned and verified) ----------
+// ---------- 74. ROADMAP M0-MOV-02a: Melee fast-fall rule (VERIFIED 06b0f48) ----------
 // Melee: fast fall starts on a fresh tap of down while falling (vy >= 0), never while rising, never while tumbling; holding down
 // from before the apex does nothing. Ours: holding down fast-falls as soon as vy > 1.5 (also when the down was pressed while rising).
 {
@@ -2546,8 +2576,8 @@ function gestureAudio() {
   const gC = boot(); ground(gC); const c = jump(gC); k = 0; while (c.vy < 4 && k++ < 60) gC.update();
   gC.keys.KeyS = true; gC.update(); gC.keys.KeyS = false; gC.update(); const vyC = c.vy;
   const ff = p(gA, 0).s.fastFall, mf = p(gA, 0).s.maxFall;
-  todo('[READY] M0-MOV-02a: down pressed while rising and held through the apex never fast-falls (max vy <= maxFall)', vA <= mf + 0.01, `max vy ${vA.toFixed(2)}, maxFall ${mf}, fastFall ${ff}`);
-  todo('[READY] M0-MOV-02a: a fresh tap of down on the first falling frame (vy >= 0) fast-falls (vy = fastFall within 2 frames)', vyB === ff || vyB2 === ff, `vy ${vyB.toFixed(2)} then ${vyB2.toFixed(2)}`);
+  check('M0-MOV-02a: down pressed while rising and held through the apex never fast-falls (max vy <= maxFall)', vA <= mf + 0.01, `max vy ${vA.toFixed(2)}, maxFall ${mf}, fastFall ${ff}`);
+  check('M0-MOV-02a: a fresh tap of down on the first falling frame (vy >= 0) fast-falls (vy = fastFall within 2 frames)', vyB === ff || vyB2 === ff, `vy ${vyB.toFixed(2)} then ${vyB2.toFixed(2)}`);
   check('M0-MOV-02a (guard): a tap of down after the apex fast-falls', vyC === ff, `vy ${vyC.toFixed(2)}`);
 }
 
@@ -2702,8 +2732,59 @@ function poseOf(g, q) {
   }
   const unexpected = same.filter(([x, y]) => !okPair(x, y));
   check('M0-TEST-02: every state can be sampled for the pose test', bad.length === 0, `${names.length - bad.length} states` + (bad.length ? `, not reached: ${bad.join(', ')}` : ''));
-  todo('[READY] M0-ART-01: no two states share a pose (all 11 joints within 3 units) unless listed in POSE_SAME_OK',
+  todo('M0-ART-01: no two states share a pose (all 11 joints within 3 units) unless listed in POSE_SAME_OK',
     unexpected.length === 0, `${unexpected.length} pairs: ${unexpected.map(x => x.join('=')).join(', ')}; allowed: ${same.filter(([x, y]) => okPair(x, y)).map(x => x.join('=')).join(', ') || 'none'}`);
+}
+
+// ---------- 77. ROADMAP M0-HIT-06: SDI and ASDI in Melee units (assigned at 9a5dc91, TODO until verified) ----------
+// Melee (SmashWiki "Smash directional influence", checked 2026-12-05): each SDI input moves the victim 6 Melee units, ASDI moves it
+// 3 units after hitlag in the held direction, a held C-stick overrides the control stick for ASDI, and ASDI down lets a grounded
+// victim stay on the ground ("floorhugging"); a crouch-cancelled non-tumble hit (kb < 80) stays grounded only if down is still held
+// at the end of hitlag (SmashWiki "Crouch cancel"). GDD scale: 5.26 units per Melee unit -> SDI 31.56, ASDI 15.78.
+{
+  const MU = 5.26, SDI = 6 * MU, ASDI = 3 * MU;
+  // P1 victim, P2 attacker on the right. o.keys(k) / o.pad(k): input held during update k (0 = before the hit, 1..hs = hitlag frames).
+  const run = (o) => {
+    const g = o.pad ? bootPad() : boot(); ground(g); g.setCpu(false); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+    Object.assign(v, { x: pl.x + pl.w / 2, vx: 0, vy: 0, kbVx: 0, kbVy: 0, hp: 0 });
+    if (!o.grounded) Object.assign(v, { y: pl.y - 300, onGround: false });
+    Object.assign(a, { x: v.x + 40, y: v.y, vx: 0, vy: 0, facing: -1 });
+    const set = k => {
+      const on = k < 0 || !o.keys ? [] : (o.keys(k) || []); for (const key of ['KeyA', 'KeyD', 'KeyS', 'KeyW']) g.keys[key] = on.includes(key);
+      if (o.pad) { const ax = k < 0 ? [0, 0, 0, 0] : (o.pad(k) || [0, 0, 0, 0]); for (let i = 0; i < 4; i++) g.pad.axes[i] = ax[i]; }
+    };
+    set(0); g.update(); if (o.grounded) g.update();
+    if (!o.grounded) Object.assign(v, { y: pl.y - 300, onGround: false, vx: 0, vy: 0 });
+    const crouch = v.crouching;
+    g.opt('applyHit')(a, v, o.dmg || 12, o.bkb === undefined ? 30 : o.bkb, o.angle === undefined ? 90 : o.angle, 100);
+    const x0 = v.x, y0 = v.y, hs = v.hitstop, kb = v.lastKB;
+    for (let k = 1; k <= hs; k++) { set(k); g.update(); }
+    const dx = v.x - x0, dy = v.y - y0, kbVy = v.kbVy;
+    set(-1); const yg = v.y; let air = 0;
+    for (let k = 0; k < 20; k++) { g.update(); if (!v.onGround) air++; }
+    const r2 = n => Math.round(n * 100) / 100;
+    return { crouch, hs, kb: r2(kb), dx: r2(dx), dy: r2(dy), kbVy: r2(kbVy), airFrames: air };
+  };
+  const none = run({ keys: () => [] });
+  check('M0-HIT-06 guard: no stick input during hitlag leaves the victim where it was hit (dx 0, dy 0)', Math.abs(none.dx) < 0.01 && Math.abs(none.dy) < 0.01, JSON.stringify(none));
+  const sdi1 = run({ keys: k => (k === 2 ? ['KeyA'] : []) });
+  todo('M0-HIT-06: one SDI flick (left, on hitlag frame 2 only) moves the victim 6 Melee units = 31.56 (+-0.5) left, nothing else',
+    Math.abs(sdi1.dx + SDI) <= 0.5 && Math.abs(sdi1.dy) < 0.01, JSON.stringify(sdi1));
+  const asL = run({ keys: () => ['KeyA'] });
+  todo('M0-HIT-06: ASDI with the control stick: left held from before the hit (no new direction, so no SDI) moves the victim 3 Melee units = 15.78 (+-0.3) left by the end of the last hitlag frame',
+    Math.abs(asL.dx + ASDI) <= 0.3 && Math.abs(asL.dy) < 0.01, JSON.stringify(asL));
+  const padL = run({ pad: () => [-1, 0, 0, 0] }), padC = run({ pad: () => [-1, 0, 1, 0] });
+  todo('M0-HIT-06: ASDI on a pad: left stick left alone -> 15.78 left; a held C-stick (right stick right) overrides it -> 15.78 right (+-0.3)',
+    Math.abs(padL.dx + ASDI) <= 0.3 && Math.abs(padC.dx - ASDI) <= 0.3, JSON.stringify({ padL, padC }));
+  const fhNo = run({ grounded: true, dmg: 5, bkb: 40, angle: 80, keys: () => [] });
+  const fh = run({ grounded: true, dmg: 5, bkb: 40, angle: 80, keys: (k) => (k >= 1 ? ['KeyS'] : []) });
+  const fhHi = run({ grounded: true, dmg: 5, bkb: 60, angle: 80, keys: (k) => (k >= 1 ? ['KeyS'] : []) });
+  todo('M0-HIT-06: ASDI down (floorhug): a grounded, non-crouching victim hit at 80 deg with kb ~60 stays on the ground (kbVy 0, 0 airborne frames in 20) when down is held on the last hitlag frame; without down it is lifted; at kb ~80.5 (tumble) down does not keep it grounded',
+    fh.kb < 80 && fh.kbVy === 0 && fh.airFrames === 0 && fhNo.airFrames > 0 && fhHi.kb >= 80 && fhHi.airFrames > 0, JSON.stringify({ fh, fhNo, fhHi }));
+  const ccHeld = run({ grounded: true, dmg: 5, bkb: 70, angle: 45, keys: () => ['KeyS'] });
+  const ccRel = run({ grounded: true, dmg: 5, bkb: 70, angle: 45, keys: (k) => (k < 4 ? ['KeyS'] : []) });
+  todo('M0-HIT-06: crouch cancel + ASDI down replaces the old kb < 60 stand-in: a CC 45-deg hit (raw kb ~90 -> 60.3, above the old 60 cut-off) stays grounded when down is held through hitlag, and is lifted when down is released on the last hitlag frame',
+    ccHeld.crouch && ccHeld.kb >= 60 && ccHeld.kb < 80 && ccHeld.airFrames === 0 && ccRel.crouch && ccRel.airFrames > 0, JSON.stringify({ ccHeld, ccRel }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

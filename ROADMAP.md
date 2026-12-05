@@ -118,14 +118,14 @@ spec: Remove the separate halving if Melee has none. Hitstun follows from the re
 done when: tests at kb 79/81 show tumble false/true. A crouch-cancelled 90-KB hit gives kb 60, no tumble, hitstun 24.
 
 ### M0-HIT-05 DI correctness
-status: ASSIGNED e2483c7 (REVIEW item 4, tests section 70: last-hitlag-frame read + no DI for knockback that keeps a grounded victim grounded; the 18-deg scaling stays linear in the cross product, GDD deviation row, because SmashWiki gives no formula)
+status: ASSIGNED 9a5dc91 (last-hitlag-frame read VERIFIED 97daeb3, section 70 checks; FAILED part: applyDI recomputes the vector from baseLaunch and overwrites the crouch-cancel kbVy 0, DIs grounded 0-deg hits upward, and still applies DI on the hit frame: REVIEW item 1, section 70 TODO lines "M0-HIT-05b")
 area: hit   deps: -   size: S
 why: The DI is "victim-only, up to 18 degrees". Melee DI uses the stick position on the **last frame of hitlag**, perpendicular component only, and an 18° maximum at full perpendicular deflection. It does not apply to hits that cause no tumble? [verify: Melee DI applies to all knockback.]
 spec: Test a 45° launch with the stick held at 90° to the launch versus parallel. Perpendicular gives a ±18° change, parallel gives 0°, a half-perpendicular deflection scales by sin². Stick reading uses the hitlag's last frame, not the hit frame.
 done when: a test with the stick changed during hitlag (wrong direction on frame 1, right direction on the last frame) gets the last-frame DI.
 
 ### M0-HIT-06 SDI and ASDI
-status: TODO
+status: ASSIGNED 9a5dc91 (REVIEW item 2, tests section 77; verified 2026-12-05: SmashWiki "Smash directional influence" SDI 6 / ASDI 3 Melee units, C-stick overrides for ASDI, ASDI down = floorhug; SmashWiki "Crouch cancel": a CC non-tumble hit stays grounded only if down is held at the end of hitlag. Ours: SDI 31.56, ASDI 15.78 (x5.26); floorhug for kb < 80 replaces the CC kb < 60 stand-in)
 area: hit   deps: M0-HIT-02   size: M
 why: SDI exists at 6 units per flick. Melee SDI is about 6 units [verify: 6 Melee units → convert with M0-HIT-03's factor] per qualifying stick input (a new direction past the deadzone). ASDI (an automatic 3 units in the held direction on the last hitlag frame, C-stick overriding the control stick) is missing.
 spec: Add ASDI: on the last hitlag frame, move the victim 3 Melee units (converted) in the C-stick direction if the C-stick is out of deadzone, else in the control stick direction. ASDI down on the ground into a crouch-cancelled hit keeps the victim grounded (the "ASDI down" technique).
@@ -133,7 +133,7 @@ done when: tests show 3-unit ASDI with the control stick, C-stick priority over 
 phone: the stick's position on the last hitlag frame is the ASDI input. There is no C-stick on touch until M1-TOUCH-03.
 
 ### M0-HIT-07 Sakurai angle and angle conventions
-status: ASSIGNED e2483c7 (REVIEW item 5, tests section 71; values verified 2026-12-05 against SmashWiki "Sakurai angle": grounded kb <= 32 -> 0, kb >= 32.1 -> 44, airborne 45 (not 44); no move converted to 361 in this item)
+status: DONE fd0148e (grounded kb <= 32 -> 0, >= 32.1 -> 44, airborne 45; checks in section 71; no move converted yet)
 area: hit   deps: -   size: S
 why: Melee's 361 angle means 0° for grounded victims with kb ≤ 32 and 44° at kb ≥ 32.1 (linear in between), and 45° in the air (verified 2026-12-05, SmashWiki "Sakurai angle"). Several of our moves use 40-45°, which may stand in for it.
 spec: Support `angle: 361` in `applyHit`. Document the angle conventions (relative to attacker facing, 0 = horizontal away, 90 = up, 270 = down). Convert jab, ftilt and nair to 361 if the GDD says they should combo like Melee's.
@@ -231,7 +231,7 @@ spec: Per-fighter `jumpsquat`: Stick 4, Zip 3, Brick 6. Hop height is decided on
 done when: tests for each fighter: jumpsquat length, plus "release on the last frame = short hop, hold through = full hop".
 
 ### M0-MOV-02 Double jump count and air movement
-status: TODO (fast-fall part split out as M0-MOV-02a, ASSIGNED 4e4434d [READY], tests section 74; per-fighter airJumps and neutral-only air friction remain here)
+status: TODO (fast-fall part M0-MOV-02a DONE 06b0f48: down edge while vy >= 0 and not tumbling, checks in section 74; per-fighter airJumps and neutral-only air friction remain here)
 area: move   deps: -   size: S
 why: `p.jumps = 2` counts the ground jump. Melee: 1 midair jump for most fighters, more for floaties (Puff 5). Air acceleration and max speed are per fighter, and air friction applies only without stick input [verify].
 spec: Per-fighter `airJumps` (Stick 1, Brick 1, Zip 1, Puff 5 later). Air friction is applied only when the stick is neutral. Check fast-fall rules: Melee allows fast-fall only once vertical velocity ≤ 0, and the stick must be pressed down past a threshold on that frame.
@@ -315,7 +315,7 @@ spec: Measure the maximum simultaneous oscillators during a fuzz run. Check that
 done when: the node count is stable over a 36,000-frame run (± 5%).
 
 ### M0-SAVE-01 Settings robustness
-status: ASSIGNED e2483c7 (REVIEW item 2, tests section 69)
+status: DONE 51e6d2a (SETTINGS_DEFAULTS + sanitizeSettings, settingsVersion 1; checks in section 69)
 area: save   deps: -   size: S
 why: `Object.assign(settings, JSON.parse(localStorage...))` accepts any keys and types. An old or corrupted save can put invalid values in (e.g. `level: 7`, `stage: 'old'`).
 spec: A `sanitizeSettings()` with per-key validation and a default for each. Add a `settingsVersion` field and migrations.
@@ -329,21 +329,21 @@ spec: List every place `update()` calls into presentation (`spawnParticles`, `sp
 done when: the list is in the GDD under "Architecture". M4-DET-02 uses it.
 
 ### M0-SIM-02 Slow-motion on KO affects the sim
-status: ASSIGNED e2483c7 (REVIEW item 3, tests section 68; chosen fix: alternate-frame sim freeze while slowmo > 0)
+status: DONE 5684ad4 (alternate-frame sim freeze while slowmo > 0, loop() always one update per 16.7 ms; checks in section 68)
 area: eng   deps: M0-SIM-01   size: S
 why: KO slow motion: if it slows `update()` itself, inputs at that moment are processed differently. In online play the two peers would disagree on timing.
 spec: Slow motion must be a presentation effect: the sim keeps running at full speed and the renderer interpolates or freezes the frame visually. If the sim is slowed, convert it to a "hitlag-style freeze for N frames" that is part of the sim state, so it stays deterministic.
 done when: a test shows the frames until both players are actionable after a KO are identical with presentation on or off.
 
 ### M0-SIM-03 Fixed timestep under load
-status: ASSIGNED 4e4434d ([READY] in REVIEW.md Backlog, tests section 73)
+status: DONE a54d7b7 (MAX_STEPS_PER_FRAME 4, backlog dropped; check in section 73)
 area: eng   deps: -   size: S
 why: When a frame takes longer than 16.7 ms, the accumulator loop may run several `update()` calls in one rAF ("spiral of death" if uncapped) or drop time.
 spec: Cap at 4 sim steps per rAF. If the cap is hit, the game slows down instead of skipping. Record the policy in the GDD. Online (M4) will need a different policy.
 done when: a browser-check run with a throttled CPU (4×) shows no more than 4 updates per rAF and no stutter loop.
 
 ### M0-ART-01 Distinct poses for fast-fall and helpless (found by M0-TEST-02)
-status: ASSIGNED d448ca5 ([READY] in REVIEW.md Backlog, tests section 76)
+status: ASSIGNED 9a5dc91 (REVIEW item 3, tests section 76)
 area: art   deps: M0-TEST-02   size: S
 why: The pose test (section 76) finds falling, fast-falling and helpless (special fall) drawn with identical joints (all 11 within 3 units). Melee has a distinct special-fall animation, and a fast-fall should read at a glance (pillar 3).
 spec: New `ARM_POSES.helpless` (arms straight up, limp) and `ARM_POSES.fastfall`, new `AIR_LEGS.helpless` (legs dangling) and `AIR_LEGS.fastfall` (knees tucked), used by `armTarget` / `legTarget` before the generic airborne jump/fall pose.
