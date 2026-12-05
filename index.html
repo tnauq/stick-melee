@@ -2119,6 +2119,7 @@ function restartMatch() {
 let lastTime = 0;
 let goShown = true;
 let accumulator = 0;
+const MAX_STEPS_PER_FRAME = 4;
 const step = 1000 / 60;
 let prevStart = false;
 function pollPadButtons() {
@@ -2187,11 +2188,14 @@ function loop(now) {
   accumulator += delta;
   // Slow motion after a KO is a sim freeze on alternate frames (counted in sim frames).
   const stepLen = step;
-  while (accumulator >= stepLen) {
+  let steps = 0;
+  while (accumulator >= stepLen && steps < MAX_STEPS_PER_FRAME) {
     update();
     accumulator -= stepLen;
+    steps++;
     if (countdown === 0 && matchState === 'playing' && !goShown) { goShown = true; goFlash = 40; }
   }
+  if (steps === MAX_STEPS_PER_FRAME) accumulator = 0;
   render();
   requestAnimationFrame(loop);
 }

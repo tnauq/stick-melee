@@ -1,3 +1,9 @@
+## 2026-12-05T02:27:00-06:00 [IMPLEMENT] Cap sim steps per frame at 4
+
+- Added MAX_STEPS_PER_FRAME = 4. loop() stops the while at 4 updates and drops the accumulator backlog.
+- tools/check.sh: OK (2380 lines, 411 passed, todo 11/13).
+- TODO-PASS  [READY] M0-SIM-03: a 100 ms frame runs at most 4 updates and the next 16.7 ms frame runs 1 (backlog dropped); a 250 ms frame also at most 4; MAX_STEPS_PER_FRAME is 4  (100 ms -> 4, next -> 1, 250 ms -> 4, const 4)
+
 ## 2026-12-05T02:25:10-06:00 [IMPLEMENT] Sakurai angle 361
 
 - In applyHit, angle 361 becomes 45 air, 0/44/lerp ground based on kb <=32 / >=32.1. Documented the angle convention.
