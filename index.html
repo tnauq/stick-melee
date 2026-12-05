@@ -826,14 +826,19 @@ const KB_SPEED = 0.105, KB_DECAY = 0.28, WEIGHT = 100, SDI_DIST = 6;
 function meleeKB(pct, dmg, bkb, kbg, weight = WEIGHT) {
   return (((pct / 10 + pct * dmg / 20) * (200 / (weight + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
 }
-function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100) {
+function hitlagFrames(d, electric = false, cc = false) {
+  return Math.min(20, Math.floor((d / 3 + 3) * (electric ? 1.5 : 1) * (cc ? 0.666667 : 1)));
+}
+
+function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   if (victim.shielding || victim.shieldStun > 0) {
     victim.shieldHP -= dmg;   // Melee: blocked hits damage the shield, not your %
     if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
     SFX.block();
     const shieldStun = Math.min(20, Math.max(5, Math.floor(dmg * 0.6)));
     victim.shieldStun = shieldStun;
-    attacker.hitstop = Math.max(attacker.hitstop, 8);
+    victim.hitstop = hitlagFrames(dmg);
+    attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
     const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
     victim.vx += dir * 2.5;
     spawnParticles((attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 6, dir);
@@ -855,7 +860,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100) {
   if (victim.action && victim.action.type === 'knockdown' && kb < 70) {
     victim.lastKB = kb;
     startAction(victim, 'jabreset');
-    victim.hitstop = Math.min(14, Math.floor(dmg / 3) + 3); attacker.hitstop = Math.max(attacker.hitstop, victim.hitstop - 1);
+    victim.hitstop = hitlagFrames(dmg, !!opts.electric); attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
     spawnParticles(victim.x, victim.y + 20, 6, 0);
     return;
   }
@@ -884,8 +889,8 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100) {
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
   victim.tumble = kb > 80;                  // Melee tumble threshold
   if (cc && kb < 60) { victim.kbVy = 0; victim.hitstun = Math.floor(victim.hitstun / 2); victim.tumble = false; }
-  victim.hitstop = Math.min(14, Math.floor(dmg / 3) + 3);
-  attacker.hitstop = Math.max(attacker.hitstop, Math.min(10, Math.floor(dmg / 3) + 2));
+  victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
+  attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
   victim.attackFrame = 0; victim.attackType = null; victim.heavy = false; victim.chargeMult = 1;   // a hit cancels the victim's move completely
   victim.ledge = false;
   victim.helpless = false;
@@ -1722,7 +1727,7 @@ function update() {
           players.forEach(op => {
             if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && hitTest(p, op, p.attackType)) {
               const ang = (p.attackType === 'dspecial' && p.onGround) ? atk.groundAngle : atk.angle;
-              applyHit(p, op, atk.dmg, atk.bkb, ang, atk.kbg);
+              applyHit(p, op, atk.dmg, atk.bkb, ang, atk.kbg, { electric: !!atk.electric });
               p.hitThisMove = true;
             }
           });

@@ -1,3 +1,13 @@
+## 2026-12-05T00:25:09.999409-06:00 [IMPLEMENT] Melee hitlag formula with electric and crouch-cancel multipliers
+
+- Added hitlagFrames(d, electric, cc) = min(20, floor((d/3+3) * (electric?1.5:1) * (cc?0.666667:1))).
+- applyHit now takes opts, uses hitlagFrames for victim (with electric/cc) and attacker (base) in shield, jab-reset and main hit branches. Main call passes electric from atk.
+- tools/check.sh: OK (2338 lines, 384 passed, todo 8/11).
+- TODO-PASS  [READY] M0-HIT-02: hitlag = floor(d/3 + 3) for BOTH players, cap 20: 30% -> 13/13, 9% -> 6/6, 60% -> 20/20 (victim/attacker frozen frames)  ({"d30":{"victim":13,"attacker":13},"d9":{"victim":6,"attacker":6},"d60":{"victim":20,"attacker":20}})
+- TODO-PASS  [READY] M0-HIT-02: victim-only multipliers: electric 9% -> victim 9, attacker 6; crouch-cancelled 9% -> victim 4, attacker 6  (electric {"victim":9,"attacker":6}, crouch cancel {"victim":4,"attacker":6})
+- TODO-PASS  [READY] M0-HIT-02: a shielded 9% hit freezes both players 6 frames (victim shield HP unchanged for 6 frames)  ({"victim":6,"attacker":6})
+- TODO-PASS  [READY] M0-HIT-02: function hitlagFrames exists and is used by applyHit (hitlagFrames(30) 13, hitlagFrames(9, true) 9, hitlagFrames(9, false, true) 4, hitlagFrames(90) 20)  (13/9/4/20, 7 call sites incl. definition)
+
 ## 2026-12-05T00:24:11.789025-06:00 [IMPLEMENT] Wall-tech jump: jump during walltech kicks off the wall
 
 - In actionInput, if action is walltech and jumpPressed and not wallJumped, set wallDir from position, clear action and intangible, then perform the wall jump (vy=dj, vx=wallDir*7, etc.).
