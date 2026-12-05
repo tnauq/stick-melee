@@ -2372,5 +2372,55 @@ function gestureAudio() {
     c75.jumpAt >= c75.hitlag + 20 && c75.jumpAt <= c75.hitlag + 30, `jump leaves the ground at frame ${c75.jumpAt}, hitlag ${c75.hitlag}`);
 }
 
+// ---------- 67. [READY] ROADMAP M0-SAVE-01: saved settings are sanitised (TODO until assigned and verified) ----------
+// A corrupted or old save must not put invalid values into `settings`: bad keys get their default, unknown keys are dropped,
+// valid values are kept, settingsVersion is 1, and the game starts and runs.
+{
+  const DEF = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1 };
+  const withSave = raw => {
+    const had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
+    globalThis.localStorage = { getItem: () => raw, setItem: () => {} };
+    try {
+      const g = boot(1280, 720, { noStart: true }); const s = Object.assign({}, g.settings);
+      let ran = true; try { g.startMatch({ countdown: 0 }); g.setCpu(true); for (let i = 0; i < 300; i++) { g.update(); g.render(); } } catch (e) { ran = e.message; }
+      return { s, ran };
+    } catch (e) { return { s: null, ran: 'boot: ' + e.message }; }
+    finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; }
+  };
+  const junk = withSave('{"level":7,"stage":"old","p1":"mario","p2":null,"music":"loud","blood":"yes","sound":0,"players":3,"padLayout":5,"evil":{"x":1}}');
+  const junkOk = junk.s && Object.keys(DEF).every(k => junk.s[k] === DEF[k]) && !('evil' in junk.s) && junk.s.settingsVersion === 1 && junk.ran === true;
+  const bad = ['not json', '[1,2]', 'null', '"str"'].map(withSave);
+  const badOk = bad.every(r => r.s && Object.keys(DEF).every(k => r.s[k] === DEF[k]) && Object.keys(r.s).length === Object.keys(DEF).length + 1 && r.s.settingsVersion === 1 && r.ran === true);
+  const good = withSave('{"level":2,"stage":"fd","p1":"zip","p2":"brick","music":0,"blood":false,"sound":false,"players":2,"padLayout":"modern"}');
+  const goodOk = good.s && good.s.level === 2 && good.s.stage === 'fd' && good.s.p1 === 'zip' && good.s.p2 === 'brick' && good.s.music === 0 && good.s.blood === false && good.s.sound === false && good.s.players === 2 && good.s.padLayout === 'modern' && good.s.settingsVersion === 1 && good.ran === true;
+  todo('[READY] M0-SAVE-01: a corrupted save (wrong types, out-of-range values, unknown fighter/stage/layout, extra keys) loads as defaults key by key, drops unknown keys, sets settingsVersion 1, and 300 frames run',
+    junkOk, JSON.stringify(junk));
+  todo('[READY] M0-SAVE-01: unparseable or non-object saves ("not json", an array, null, a string) give exactly the defaults + settingsVersion 1; a fully valid save is kept as is',
+    badOk && goodOk, `bad ${JSON.stringify(bad.map(r => [r.ran, r.s && Object.keys(r.s).length, r.s && r.s.settingsVersion]))}, good ${JSON.stringify(good)}`);
+  const sf = tryVal(() => boot().opt('sanitizeSettings'));
+  todo('[READY] M0-SAVE-01: function sanitizeSettings exists and returns defaults for an empty object', typeof sf === 'function' && tryVal(() => Object.keys(DEF).every(k => sf({})[k] === DEF[k])) === true,
+    typeof sf);
+}
+
+// ---------- 68. [READY] ROADMAP M0-SIM-02: KO slow motion is part of the sim, not the frame pacing (TODO until assigned and verified) ----------
+// Today koEffects sets slowmo = 40 and loop() then runs update() only every 2nd 16.7 ms step, so real-time input sampling halves
+// (online peers would disagree). Target: loop() always runs one update() per 16.7 ms step; the slow motion is a sim freeze on
+// alternate frames while slowmo > 0 (deterministic, counted in sim frames).
+{
+  const g = boot(); ground(g); g.setCpu(false);
+  const v = p(g, 1), o = p(g, 0), loop = g.opt('loop'), frameOf = () => g.opt('frame');
+  if (typeof loop === 'function') loop(1000);
+  v.x = -500; g.update();   // KO: slowmo starts
+  const s0 = g.misc().slowmo;
+  const f0 = frameOf(); let t = 1000; for (let i = 0; i < 30; i++) { t += 1000 / 60; loop(t); }
+  const updates = frameOf() - f0;
+  todo('[READY] M0-SIM-02: during KO slow motion loop() runs one update() per 16.7 ms (28-31 updates in 30 steps of 16.7 ms)', s0 > 0 && updates >= 28 && updates <= 31, `slowmo ${s0}, updates ${updates}`);
+  const g2 = boot(); ground(g2); g2.setCpu(false); const v2 = p(g2, 1), o2 = p(g2, 0);
+  v2.x = -500; g2.update();
+  o2.y -= 560; o2.onGround = false; o2.vy = 0;   // the survivor falls: count sim frames in which it moves
+  let moved = 0; for (let i = 0; i < 30; i++) { const y = o2.y; g2.update(); if (o2.y !== y) moved++; }
+  todo('[READY] M0-SIM-02: while slowmo > 0 the sim advances on every other update (a falling survivor moves on 14-16 of 30 updates)', moved >= 14 && moved <= 16, `moved on ${moved}/30`);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

@@ -156,6 +156,43 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 | Meteor vs spike (M0-HIT-08 audit) | 260-280 degrees = meteor (cancellable with a jump or up-B from 8 frames after hitlag); other downward angles = spike | downward moves: `dair` 270 and air `dspecial` 270 (ground `dspecial` 35, Brick's override keeps the angles) = both meteors by angle, but there is no meteor cancel: the victim can't act until hitstun ends (section 64) | none | - | M1-HIT-03 |
 | Walls | wall tech, wall jump (by fighter), bounce | wall tech, wall-tech jump, wall jump for all fighters (vx 7), bounce 0.5 | wall jump for everyone keeps recovery readable | pending | REVIEW |
 
+## CPU audit (ROADMAP M0-CPU-01, measured at `7db01c3`)
+Drives M1-CPU-01 (refactor) and M1-CPU-02 (reaction model). Probe: CPU (Stick, Final Destination) idle at 62 units from P1, then P1 starts an fsmash (startup 7) versus P1 staying idle; 300 seeded trials per row; "response" = the CPU's first shield, action, attack or jump.
+
+| Level | Responds before the fsmash lands (vs fsmash / vs idle P1) | Median first response frame (vs fsmash / vs idle) | Gets hit by the fsmash |
+|---|---|---|---|
+| Easy | 28% / 17% | 5 / 15 | 57% |
+| Normal | 41% / 40% | 6 / 9 | 38% |
+| Hard | 55% / 58% | 5 / 6 | 19% |
+
+- **No reaction model.** Normal and Hard respond at the same rate whether or not P1 attacks (Easy's gap is within the ±7% noise of 174 trials): the CPU never reads the opponent's attack. Each frame it rolls fixed probabilities from the true current distance (`dist = p1.x - p2.x`, no delay, no misread): attack 0.055 x `aggro` per frame within 80, shield 0.012 x `shield` within 100 (dropped again with 30% per frame), grab 0 unless P1 is shielding within 55 (`grab` per frame), smash 0.006 within 75, hop-in 0.018 at 70-220. "Reaction time" is just the waiting time of those dice (Hard median 5-6 frames, faster than any human; Easy slower only because `aggro` is lower).
+- **Option distribution:** ground attack ftilt 60% / jab 40%; air fair 50% / nair 50%; smash uniform fsmash/usmash/dsmash with a random charge 1-1.367x; out of shield 3%/frame, roll 50% / spot dodge 50%, roll direction 50/50 (it can roll toward P1); throw uniform over 4 after 15-39 frames of hold (no percent or position logic; never pummels); ledge option uniform over getup/roll/attack/jump after 10-39 frames; tech-roll direction uniform over left/in place/right; short hop 55% / full hop 45%; grab mash: -6 on 25% of frames (Melee CPUs try every 3rd frame, success 15-90% by level).
+- **DI:** Hard only, always "toward the stage centre and up" (`stickX` toward centre, `stickY` -0.7) on every hitstun frame; no survival-vs-combo DI choice, no SDI.
+- **Recovery:** drift toward the stage writes `p2.vx` directly (not through input), double jump when falling and above stage.y - 140, a wall-jump branch that at HEAD still only sets `jumpPressed` / `wallJumped` (REVIEW item 1 not done), then up-B (heavy if deep); Easy gives up with 35%.
+- **Hard-coded P2 (every place the CPU is player index 1):** the CPU block in `update()` (search `const p2 = players[1];`, about 70 lines, all on `p2` / `p1`); `onLand` (`cpuTech = p.id === 1 && cpuEnabled`); `ledgeOptions` (`p.id === 1 && cpuEnabled`); the wall branch in `update()` (`cpuWallTech = p.id === 1`); `resetPositions` (`players[1].x = main.x + main.w * 0.7`); `otherPlayer(p)` (`players[1 - p.id]`, 2 players only); the training CPU modes (`training.cpuMode` acts on `p2`). The CPU writes velocity directly in recovery and approach (`p2.vx = ...`, `p2.vy = p2.s.dj`), so it bypasses `controlPlayer`: any rule added to player movement (wall jump, e80a01b) silently doesn't apply to it. M1-CPU-01 should make the CPU produce an input object for `controlPlayer` instead.
+- **Randomness:** all CPU decisions use the global `Math.random` shared with cosmetic effects (see "Sim / presentation coupling").
+
+## Colour audit (ROADMAP M0-A11Y-01, measured at `7db01c3`)
+WCAG contrast against the arena background `#1a1a2e`; colour difference as CIE76 delta-E after a full-severity Machado (2009) colour-vision simulation. delta-E < ~20 is hard to tell apart at a glance on small lines.
+
+| Colour | Contrast vs background |
+|---|---|
+| P1 `#33ccff` | 9.1 |
+| P2 `#ff5a5a` | 5.6 |
+| B-move pink `SPECIAL_COLOR` `#ff4fd8` | 6.0 |
+| Blood `#8a0303` .. `#b3120f` | 1.7 .. 2.4 |
+| Stage body `#26262f` | 1.1 (main top `#3a3a4a`) |
+
+| Pair (delta-E) | Normal | Protan | Deutan | Tritan |
+|---|---|---|---|---|
+| P1 vs P2 | 111 | 59 | 82 | 127 |
+| P2 vs blood | 26 | 27 | 25 | 27 |
+| P2 vs B-move pink | 71 | 70 | 69 | **24** |
+| P1 vs B-move pink | 102 | 31 | **15** | 113 |
+
+- The two player colours stay distinct for every type tested.
+- Problems for M3-A11Y-01: a deuteranope sees P1's lines and the pink B-move energy as nearly the same colour (15), and a tritanope sees P2 and the pink close (24), so "is that a B move?" relies on colour alone. Blood is the same hue as P2 (25-27 everywhere) and barely visible on the background (contrast 1.7-2.4); the stage body is almost invisible (1.1). 4 players will need 2 more colours checked the same way, plus shape markers (owner decision 14).
+
 ## Process rules (both agents)
 **The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**
 

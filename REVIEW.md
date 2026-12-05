@@ -63,13 +63,26 @@ At 7db01c3: 397/397 checks, TODO 0/10. Do all 5 items. Global rules for every it
 - Done when: section 67, 2 TODO lines pass (CC 90-KB: kb 60, hitstun 24; CC 75-KB: kb 50, hitstun 20; jump no earlier than hitlag + 20 and no later than hitlag + 30). The section 67 guard and section 21 still pass.
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist)
-1. M0-DEF-01b Shield break stun: `(400 - percent) + 90` frames, shortened by mashing. Before it can be [READY], the frames removed per mash input must be confirmed against a source (a search this run found the SmashWiki "Stun" page but no number yet). Depends on M0-DEF-01a.
-2. M0-DEF-02b Shield pushback, growing with damage, with attacker pushback [verify]. Depends on M0-DEF-02a (DONE).
-3. M0-HIT-05 DI read on the last hitlag frame, and whether Melee DI applies to all knockback [verify].
-4. M0-HIT-07 Sakurai angle 361 (ground KB < 32 -> 0 degrees [verify], air 44 degrees).
-5. M0-TEST-01 / M0-TEST-02 frame-data golden file and pose distinctness test (reviewer-side harness work).
-6. Full per-button remapping ("press a button" capture), covered by M1/M3 input items.
-7. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+1. [READY] Saved settings are sanitised (ROADMAP M0-SAVE-01). Added by the owner session 2026-12-05.
+   - Why: section 67. `try { Object.assign(settings, JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}')); } catch (e) {}` accepts any keys and types: a save with `"p1":"mario"` crashes `boot` (setFighter gets an unknown key), `[1,2]` adds keys "0"/"1", and there is no version.
+   - Change:
+     - Replace `const settings = { p1: 'stick', ... music: 1 };` with `const SETTINGS_DEFAULTS = { ...the same keys..., settingsVersion: 1 };` and `const settings = Object.assign({}, SETTINGS_DEFAULTS);`. Delete the `try { Object.assign(settings, JSON.parse(...` line there.
+     - New `function sanitizeSettings(raw)` next to it: starts from a copy of `SETTINGS_DEFAULTS`; `raw` that isn't a plain object (null, array, string) counts as `{}`; then keeps `raw[k]` only when valid: `p1`/`p2` in `FIGHTER_KEYS`, `stage` in `STAGE_KEYS`, `padLayout` in `Object.keys(PAD_LAYOUTS)`, `level` in [0, 1, 2], `players` in [1, 2], `music` in [0, 1, 2], `blood`/`sound` booleans. Unknown keys are dropped. `settingsVersion` is always 1 (future migrations go here).
+     - Load the save right after `const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);` (PAD_LAYOUTS is defined after `settings`): parse inside try/catch (bad JSON -> `{}`), then `Object.assign(settings, sanitizeSettings(parsed))`.
+   - Pitfall: `PAD_LAYOUTS` is a `const` declared ~10 lines below `settings`; calling `sanitizeSettings` before that line throws (TDZ) and the catch hides it, so every save would load as defaults. `typeof null === 'object'` and arrays are objects too.
+   - Done when: section 67, 3 TODO lines. The owner session ran this spec in a scratch copy: all checks pass.
+2. [READY] KO slow motion in the sim, not in the frame pacing (ROADMAP M0-SIM-02). Added by the owner session 2026-12-05.
+   - Why: section 68. `loop()` uses `const stepLen = slowmo > 0 ? step * 2 : step;`, so for 40 updates after a KO the game runs `update()` only every second 16.7 ms step (measured 15 updates in 30 steps): the sim itself is unchanged but input is sampled at half rate in real time, which online peers would disagree on (GDD "Sim / presentation coupling").
+   - Change: in `loop()` use `step` always. In `update()`, turn `if (slowmo > 0) slowmo--;` into `if (slowmo > 0) { slowmo--; if (slowmo % 2 === 1) return; }` so the slow motion is a sim freeze on alternate frames, counted in sim frames.
+   - Pitfall: keep `frame++`, `MUSIC.tick()` and the countdown above that line (they already are). Don't touch `koEffects` (it still sets `slowmo = 40`).
+   - Done when: section 68, 2 TODO lines (30 updates in 30 steps; a falling survivor moves on 15 of 30 updates). Scratch run by the owner session: all checks pass.
+3. M0-DEF-01b Shield break stun: `(400 - percent) + 90` frames, shortened by mashing. Before it can be [READY], the frames removed per mash input must be confirmed against a source (a search this run found the SmashWiki "Stun" page but no number yet). Depends on M0-DEF-01a.
+4. M0-DEF-02b Shield pushback, growing with damage, with attacker pushback [verify]. Depends on M0-DEF-02a (DONE).
+5. M0-HIT-05 DI read on the last hitlag frame, and whether Melee DI applies to all knockback [verify].
+6. M0-HIT-07 Sakurai angle 361 (ground KB < 32 -> 0 degrees [verify], air 44 degrees).
+7. M0-TEST-01 / M0-TEST-02 frame-data golden file and pose distinctness test (reviewer-side harness work).
+8. Full per-button remapping ("press a button" capture), covered by M1/M3 input items.
+9. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.

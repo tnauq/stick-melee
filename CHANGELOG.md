@@ -1,3 +1,9 @@
+## 2026-12-05T00:53-06:00 [MANUAL] Roadmap M0 round 3: CPU and colour audits, [READY] settings sanitising + sim-side KO slow motion (owner session)
+- Reviewer-side only; index.html untouched; the 4e4434d review's 5 assigned items are unchanged. Two [READY] items added at the top of its Backlog.
+- ROADMAP DONE: M0-CPU-01 (GDD "CPU audit": the CPU doesn't react to attacks; Normal responds before an fsmash lands 41% vs 40% when P1 is idle, Hard 55% vs 58%; per-frame dice on true distance; option table; every hard-coded P2), M0-A11Y-01 (GDD "Colour audit": P1/P2 distinct under all CVD types, delta-E 59+; deutan P1 vs B-move pink 15, tritan P2 vs pink 24; blood contrast 1.7-2.4).
+- ROADMAP ASSIGNED as [READY]: M0-SAVE-01 (section 67: a save with "p1":"mario" crashes boot today; 3 TODO lines), M0-SIM-02 (section 68: 15 updates in 30 rAF steps during KO slowmo; 2 TODO lines). Both specs were run in a scratch copy: all checks pass.
+- Tests: 397/397, todo 0/15.
+
 ## 2026-12-05T00:47-06:00 [REVIEW] reviewed 7db01c3 (game code b64d95c)
 - Health: OK (check.sh OK, 2338 lines). Tests 397/397 (sections 57, 58, 59, 63 and the 4 base M0-HIT-02 lines in 62 promoted to check(); new check: section 67 guard for kb 79/81); TODO 0/10.
 - DEV_RULES violations: none (2328/2332/2333/2338/2338 lines; messages match their diffs). Process: item 1 (CPU wall jump) was skipped with no CHANGELOG note.

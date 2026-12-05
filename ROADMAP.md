@@ -273,7 +273,7 @@ spec: Each hitbox circle may carry its own dmg/bkb/kbg/angle (defaults to the mo
 done when: a dummy move with sweet and sour circles hits with the sweet values when both overlap, and the sour ones otherwise.
 
 ### M0-CPU-01 CPU decision audit
-status: TODO
+status: DONE [MANUAL] 2026-12-05 owner session (GDD "CPU audit": no reaction model, per-frame dice on true distance, option table, hard-coded P2 list; report kept in the GDD instead of REVIEW.md because REVIEW.md is overwritten every review)
 area: cpu   deps: -   size: M
 why: The CPU is a single block with `p2` hard-coded (`p.id === 1` checks, `players[1]`). It reads true positions and state with no reaction delay. It picks throws and ledge options uniformly at random. It is not deterministic.
 spec: Write an audit report (in REVIEW.md findings) covering reaction time (frames between a player's attack starting and the CPU's response), the option distribution, and every hard-coded `p2`. This report drives M1-CPU-01 (refactor) and M1-CPU-02 (reaction model).
@@ -315,7 +315,7 @@ spec: Measure the maximum simultaneous oscillators during a fuzz run. Check that
 done when: the node count is stable over a 36,000-frame run (± 5%).
 
 ### M0-SAVE-01 Settings robustness
-status: TODO
+status: ASSIGNED 4e4434d ([READY] in REVIEW.md Backlog, tests section 67)
 area: save   deps: -   size: S
 why: `Object.assign(settings, JSON.parse(localStorage...))` accepts any keys and types. An old or corrupted save can put invalid values in (e.g. `level: 7`, `stage: 'old'`).
 spec: A `sanitizeSettings()` with per-key validation and a default for each. Add a `settingsVersion` field and migrations.
@@ -329,7 +329,7 @@ spec: List every place `update()` calls into presentation (`spawnParticles`, `sp
 done when: the list is in the GDD under "Architecture". M4-DET-02 uses it.
 
 ### M0-SIM-02 Slow-motion on KO affects the sim
-status: TODO
+status: ASSIGNED 4e4434d ([READY] in REVIEW.md Backlog, tests section 68; chosen fix: alternate-frame sim freeze while slowmo > 0)
 area: eng   deps: M0-SIM-01   size: S
 why: KO slow motion: if it slows `update()` itself, inputs at that moment are processed differently. In online play the two peers would disagree on timing.
 spec: Slow motion must be a presentation effect: the sim keeps running at full speed and the renderer interpolates or freezes the frame visually. If the sim is slowed, convert it to a "hitlag-style freeze for N frames" that is part of the sim state, so it stays deterministic.
@@ -343,7 +343,7 @@ spec: Cap at 4 sim steps per rAF. If the cap is hit, the game slows down instead
 done when: a browser-check run with a throttled CPU (4×) shows no more than 4 updates per rAF and no stutter loop.
 
 ### M0-A11Y-01 Colour audit
-status: TODO
+status: DONE [MANUAL] 2026-12-05 owner session (GDD "Colour audit": contrast + Machado CVD delta-E table)
 area: a11y   deps: -   size: S
 why: P1 #33ccff and P2 #ff5a5a. Red/cyan is fine for most types of colour blindness, but blood (red) and P2 (red) collide, and 4 players will need 4 safe colours.
 spec: Measure contrast against the background and between player colours with a colour-blindness simulation (deuteranopia, protanopia, tritanopia) in a test helper. Record the results.
