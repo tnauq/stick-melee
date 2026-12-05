@@ -1,3 +1,10 @@
+## 2026-12-05T16:00:00-06:00 [IMPLEMENT] M0-DEF-04 wavedash length by fighter traction
+- FIGHTERS.stick.slideFriction=0.92, zip=0.96, brick=0.86.
+- Ground friction on slide uses p.s.slideFriction (was hardcoded 0.92).
+- check.sh: OK (485 passed)
+- TODOs:
+  TODO-PASS  M0-DEF-04: wavedash length by traction: Zip > Stick > Brick, each at least 8 units apart  ({"zip":{"dist":73,"lag":10},"stick":{"dist":65,"lag":10},"brick":{"dist":56,"lag":10}})
+
 ## 2026-12-05T15:50:00-06:00 [IMPLEMENT] M0-DEF-03 Melee roll/spot/air dodge frame data per fighter
 - ACTIONS.roll 31 [4,19], spotdodge 22 [2,15], airdodge 49 [4,29].
 - FIGHTERS.stick.actions.spotdodge 27 [2,18]; brick.actions roll 34 [4,19] spotdodge 32 [3,20].
