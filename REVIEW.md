@@ -71,8 +71,18 @@ At e80a01b: 382/382 checks, TODO 0/6 (sections 56-58) + [READY] section 59 0/1. 
    - Change: in `applyHit`'s shield branch (search `const shieldStun = Math.min(20, Math.max(5, Math.floor(dmg * 0.6)));`), use the Melee formula. Nothing else.
    - Pitfall: no clamp (Melee has none); pushback is a separate item (M0-DEF-02b), leave `victim.vx += dir * 2.5` as is.
    - Done when: section 63 TODO line "[READY] M0-DEF-02a" (5% -> 8, 12% -> 14, 20% -> 19 frames with hitlag).
-4. Full per-button remapping ("press a button" capture) if the presets aren't enough.
-5. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
+4. [READY] Melee grab escape timer (ROADMAP M0-GRAB-01). Added by the owner session 2026-12-05.
+   - Why: section 65. The hold timer is `Math.round(90 + op.hp * 0.7)` (search `timer: Math.round(90 + op.hp * 0.7)` in `stepAction` case `'grab'`): measured holds 90 / 125 / 160 frames at 0 / 50 / 100%. Melee: 76 + 1.6 x percent (the 90 + 1.7 x figure is Brawl's).
+   - Change: that expression becomes `Math.round(76 + op.hp * 1.6)`. Keep the -6 per mash input (it already matches Melee; guard check in section 65). Don't touch the CPU's mash line (M1-CPU).
+   - Pitfall: the timer counts down in hold and pummel alike; don't reset it when a pummel starts.
+   - Done when: section 65 TODO line (76 / 156 / 236 frames within 1); its guard check (10 presses = -60) still passes.
+5. [READY] Melee shield regen and shield damage (ROADMAP M0-DEF-01a). Added by the owner session 2026-12-05.
+   - Why: section 66. Regen measured 0.12 HP/frame; a blocked 10% hit removes 10 HP. Melee: regen 0.07, blocked hits remove 0.7 x damage (drain 0.28 and break reset 30 already match).
+   - Change: `const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28, SHIELD_REGEN = 0.12;` -> regen 0.07, and add `const SHIELD_DMG_MULT = 0.7;` next to it. In `applyHit` replace `victim.shieldHP -= dmg;` with `victim.shieldHP -= dmg * SHIELD_DMG_MULT;`.
+   - Pitfall: only shield HP uses the multiplier; shieldstun (item 3) and hitlag (item 2) still use the full `dmg`.
+   - Done when: section 66, 2 TODO lines; its guard check (drain 0.28) still passes. The owner session ran all checks with this change in a scratch copy: no `check()` broke.
+6. Full per-button remapping ("press a button" capture) if the presets aren't enough.
+7. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle.
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works", including rule 8). Do every item in this pass, then [READY] backlog items. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.

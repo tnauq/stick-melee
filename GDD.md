@@ -137,18 +137,21 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 | Hitlag | floor(d/3 + 3) both players, x1.5 electric and x0.667 crouch cancel (victim only), cap 20; shielded hits the same | victim min(14, floor(d/3) + 3), attacker min(10, floor(d/3) + 2); blocked: attacker 8, victim 0 | none (bug) | - | M0-HIT-02 [READY] |
 | Shieldstun | floor((d + 4.45) / 2.235), more with a light shield | clamp(floor(d x 0.6), 5, 20) | none (bug) | - | M0-DEF-02a [READY] |
 | Shield pushback | grows with damage | constant 2.5 on the defender, none on the attacker | none | - | M0-DEF-02b |
-| Shield regen | 0.07 / frame | 0.12 (`SHIELD_REGEN`) | none recorded | pending | M0-DEF-01 |
-| Shield break | launched up, stunned (400 - percent) + 90 frames | fixed 180-frame dizzy, then 30 HP (`SHIELD_MAX * 0.5`) | none | - | M0-DEF-01 |
-| Grab escape | 76 + 1.6 x percent frames (read in 5% steps), -6 per mash input | 90 + 0.7 x percent, -6 per input (human), CPU -6 at 25% per frame | none | - | M0-GRAB-01 |
+| Shield regen | 0.07 / frame (verified) | 0.12 (`SHIELD_REGEN`) | none recorded | - | M0-DEF-01a [READY] |
+| Shield damage | a blocked hit removes 0.7 x damage at a full press (more with a light shield) | 1.0 x damage | none | - | M0-DEF-01a [READY] |
+| Shield break | launched up, stunned (400 - percent) + 90 frames (mashing shortens it), then 30 HP | fixed 180-frame dizzy, then 30 HP (`SHIELD_MAX * 0.5`, matches) | none | - | M0-DEF-01b |
+| Grab escape | 76 + 1.6 x percent frames, -6 per mash input | 90 + 0.7 x percent (measured hold 90 / 125 / 160 frames at 0 / 50 / 100%); -6 per human input matches; CPU -6 on 25% of frames (Melee CPUs try every 3rd frame, 15-90% success by level) | none | - | M0-GRAB-01 [READY], CPU part M1-CPU |
 | Grab / dash grab | standing 7-8 of 30, dash grab 11 of 40 | one 30-frame grab, no dash grab | none | - | M0-GRAB-02 |
 | Crouch cancel | KB x 2/3; hitstun follows from the reduced KB | KB x 2/3, then if KB < 60: no vertical KB and hitstun halved again | none | - | M0-HIT-04 |
 | Respawn | revival platform, intangible until 120 frames after leaving it | drop in at centre, intangible 90 frames | none | pending | M1 respawn item |
 | Ledge invincibility | every grab, length by fighter and airtime [verify] | first grab per airtime only, 30 frames | later-game rule | - | M0-LEDGE-01 |
 | Rolls / dodges | per fighter, e.g. Fox roll 35 f, spot dodge 22, air dodge 49 [verify] | roll 22 (inv 4-16), spot dodge 22 (2-16), air dodge 30 (4-20), all fighters | none | - | M0-DEF-03 |
+| Ground movement (M0-MOV-03 audit) | walk by tilt (3 speeds), initial dash (fixed frames, reversible = dash-dance), run, run brake, run turnaround, smash vs tilt turn | two speeds only: `vx` is set instantly to `s.walk` or `s.dash` each frame the stick is held; dash = keyboard double-tap within 15 frames, stick past 0.6 on touch / pads; no initial-dash state (turning is instant on any frame, so "dash-dancing" is free and has no fixed window); no run state, no run brake (release = `groundFriction` 0.78 per frame), no turn animation | none | - | M1-MOV-01..05 |
 | Jumpsquat | per fighter (3-8) | same for every fighter: takeoff on the 3rd frame counting the press frame; hop height by hold at takeoff plus a 4-frame late-release window (`hopT`) | none | - | M0-MOV-01 |
 | Smash charge | up to 60 frames, x1.3671 | 40 frames (`CHARGE_MAX`), x1.367 | low TTK (faster charge) | pending | M0-ATK-02 |
 | Landing lag | per aerial and fighter | per aerial (`AIR_LANDING_LAG`), same for every fighter; L-cancel halves it (ceil) | none | - | M0-ATK-01 |
 | Hit rule | per hitbox ID, multi-hit moves | one hit per move (`hitThisMove`) | none | - | M0-ATK-03 |
+| Meteor vs spike (M0-HIT-08 audit) | 260-280 degrees = meteor (cancellable with a jump or up-B from 8 frames after hitlag); other downward angles = spike | downward moves: `dair` 270 and air `dspecial` 270 (ground `dspecial` 35, Brick's override keeps the angles) = both meteors by angle, but there is no meteor cancel: the victim can't act until hitstun ends (section 64) | none | - | M1-HIT-03 |
 | Walls | wall tech, wall jump (by fighter), bounce | wall tech, wall jump for all fighters (vx 7); bounce assigned | wall jump for everyone keeps recovery readable | pending | REVIEW |
 
 ## Process rules (both agents)

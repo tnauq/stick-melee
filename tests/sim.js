@@ -2276,5 +2276,62 @@ function gestureAudio() {
     Object.values(r).every(x => x.got === x.want), JSON.stringify(r));
 }
 
+// ---------- 64. ROADMAP M0-HIT-08: meteor vs spike audit (VERIFIED at bace7a1, owner session) ----------
+// Melee: launch angles 260-280 are meteor smashes (meteor-cancellable 8 frames after hitlag, M1-HIT-03); other downward angles are spikes.
+// At HEAD there is no meteor cancel: a victim of the 270-degree dair can't jump while in hitstun. GDD lists the downward moves.
+{
+  const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+  Object.assign(v, { y: pl.y - 400, onGround: false, vx: 0, vy: 0, jumps: 1 });
+  Object.assign(a, { x: v.x, y: v.y - 50, onGround: false, facing: 1 });
+  const d = g.attacks.dair; g.opt('applyHit')(a, v, d.dmg, d.bkb, d.angle, d.kbg);
+  const kbVy0 = v.kbVy; let jumpedInStun = false, down = kbVy0 > 0, stunFrames = 0;
+  for (let i = 0; i < 40 && v.hitstun > 0; i++) { g.keys.KeyW = i % 2 === 0; g.update(); if (v.hitstun > 0) { stunFrames++; if (v.jumps !== 1 || v.vy < -1) jumpedInStun = true; } }
+  g.keys.KeyW = false;
+  const downward = Object.entries(g.attacks).filter(([k, t]) => (t.angle > 180 && t.angle < 360)).map(([k, t]) => k + ':' + t.angle);
+  check('M0-HIT-08: dair (270) launches downward and its victim cannot jump during hitstun (no meteor cancel yet); downward-angle moves are exactly dair and air dspecial',
+    down && !jumpedInStun && stunFrames > 5 && downward.join(',') === 'dair:270,dspecial:270', `kbVy at the hit ${kbVy0.toFixed(2)}, stun frames ${stunFrames}, jumped ${jumpedInStun}, downward ${downward.join(',')}`);
+}
+
+// ---------- 65. [READY] ROADMAP M0-GRAB-01: Melee grab escape timer (TODO until assigned and verified) ----------
+// Melee: a grabbed player escapes after 76 + 1.6 x percent frames; every mash input (new button or direction) removes 6.
+// Measured as behaviour: frames the victim spends in the 'grabbed' action.
+{
+  const heldFrames = (hp, mash = 0) => {
+    const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1);
+    a.x = v.x + 40; a.facing = -1; v.hp = hp; g.startAction(a, 'grab');
+    let n = 0, started = false, presses = 0;
+    for (let i = 0; i < 700; i++) {
+      g.keys.KeyJ = started && presses < mash && n % 2 === 0;
+      if (g.keys.KeyJ) presses++;
+      g.update();
+      if (v.action && v.action.type === 'grabbed') { started = true; n++; } else if (started) break;
+    }
+    g.keys.KeyJ = false;
+    return n;
+  };
+  const r = { h0: heldFrames(0), h50: heldFrames(50), h100: heldFrames(100) };
+  todo('[READY] M0-GRAB-01: with no mashing a grab holds 76 + 1.6 x percent frames: 0% -> 76, 50% -> 156, 100% -> 236 (within 1)',
+    Math.abs(r.h0 - 76) <= 1 && Math.abs(r.h50 - 156) <= 1 && Math.abs(r.h100 - 236) <= 1, JSON.stringify(r));
+  const m = heldFrames(100, 10);
+  check('M0-GRAB-01 (guard): 10 mash presses by the victim shorten the hold by 60 frames (within 2) at 100%', Math.abs((r.h100 - m) - 60) <= 2,
+    `no mash ${r.h100}, 10 presses ${m}`);
+}
+
+// ---------- 66. [READY] ROADMAP M0-DEF-01a: Melee shield regen and shield damage (TODO until assigned and verified) ----------
+// Melee (full press): shield HP 60, drains 0.28/frame while held, regenerates 0.07/frame while not held, and a blocked hit removes 0.7 x its damage.
+{
+  const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1);
+  g.keys.KeyL = true; steps(g, 60); g.keys.KeyL = false; steps(g, 2);
+  const h0 = v.shieldHP; steps(g, 30); const regen = (v.shieldHP - h0) / 30;
+  todo('[READY] M0-DEF-01a: shield regenerates 0.07 HP per frame while not held (0.069-0.071)', regen >= 0.069 && regen <= 0.071, regen.toFixed(4));
+  const g2 = boot(); ground(g2); const v2 = p(g2, 0), a2 = p(g2, 1);
+  g2.keys.KeyL = true; steps(g2, 3); a2.x = v2.x + 40; a2.facing = -1;
+  const before = v2.shieldHP; g2.opt('applyHit')(a2, v2, 10, 20, 45, 100); const lost = before - v2.shieldHP;
+  g2.keys.KeyL = false;
+  todo('[READY] M0-DEF-01a: a blocked 10% hit removes 7 shield HP (0.7 x damage)', Math.abs(lost - 7) < 0.01, lost.toFixed(3));
+  const drain = (() => { const g3 = boot(); ground(g3); const v3 = p(g3, 0); g3.keys.KeyL = true; steps(g3, 2); const s0 = v3.shieldHP; steps(g3, 50); return (s0 - v3.shieldHP) / 50; })();
+  check('M0-DEF-01a (guard): shield drains 0.28 HP per frame while held', Math.abs(drain - 0.28) < 0.001, drain.toFixed(4));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

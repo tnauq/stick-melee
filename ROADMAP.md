@@ -140,18 +140,25 @@ spec: Support `angle: 361` in `applyHit`. Document the angle conventions (relati
 done when: a test shows a 361 hit on a grounded victim at low KB launching at 0°, and in the air at 44°.
 
 ### M0-HIT-08 Meteor vs spike
-status: TODO
+status: DONE bace7a1 (GDD deviations row: dair and air dspecial at 270 are meteors by angle, no meteor cancel yet; check in section 64)
 area: hit   deps: -   size: S
 why: Melee: launch angles between 260° and 280° [verify] are meteor smashes, which can be meteor-cancelled with a jump or up-B after hitstun-based lockout (8 frames [verify]). Other downward angles are spikes, which cannot be cancelled. `dair` at 270 and `dspecial` at 270 exist with no meteor-cancel rule.
 spec: Covered by the mechanic item M1-HIT-03. This audit only records which moves are meteors and confirms that, at HEAD, a jump during dair hitstun does nothing.
 done when: a table in the GDD lists every downward-angle move as meteor or spike.
 
-### M0-DEF-01 Shield values
-status: TODO
+### M0-DEF-01a Shield regen and shield damage
+status: ASSIGNED bace7a1 ([READY] in REVIEW.md Backlog, tests section 66)
 area: def   deps: -   size: S
-why: SHIELD_MAX 60 and drain 0.28 match Melee. Regen 0.12 versus Melee's 0.07. Shield damage: in Melee the shield takes the hit's damage plus an analog-based bonus (lighter press = more damage taken) [verify exact formula]. Shield break: Melee launches the player upward and stuns them for `(400 - percent) + 90` frames (SmashWiki "Stun", checked 2026-12-05). Ours is a fixed 180 frames, then 50% shield.
-spec: Set regen to 0.07 unless M0-DOC-01 records a reason. Shield break dizzy = Melee formula. After the dizzy, shield HP = 30 (Melee resets to 30 [verify]).
-done when: tests measure regen per frame, dizzy length at 0%/50%/100%, and the HP after the dizzy.
+why: Split from M0-DEF-01 (2026-12-05). Melee (full press, verified against the SSBM technical data page): 60 HP, drain 0.28/frame, regen 0.07/frame, a blocked hit removes 0.7 x its damage, reset to 30 HP after a break. Ours: regen 0.12, a blocked hit removes 1.0 x damage; 60 / 0.28 / 30 already match.
+spec: `SHIELD_REGEN` 0.07; new constant `SHIELD_DMG_MULT = 0.7` used where `applyHit` subtracts shield HP. The analog (light shield) multipliers come with M1-DEF-01.
+done when: measured regen 0.07/frame, a blocked 10% hit removes 7 HP, drain stays 0.28.
+
+### M0-DEF-01b Shield break stun
+status: TODO
+area: def   deps: M0-DEF-01a   size: S
+why: Split from M0-DEF-01 (2026-12-05). Melee: the broken shield launches the player upward and stuns for `(400 - percent) + 90` frames (SmashWiki "Stun"), shortened by mashing [verify the frames per input]. Ours: a fixed 180-frame `shieldbreak` action, `vy = -9`.
+spec: Stun length from the Melee formula, mash reduces it (same input rule as grab escape), CPU mash by level (M1-CPU). After the stun, shield HP 30 (already).
+done when: tests measure the stun at 0% / 50% / 100% without mashing (490 / 440 / 390 frames), mashing shortens it, HP 30 afterwards.
 
 ### M0-DEF-02a Shieldstun
 status: ASSIGNED 0d66a98 ([READY] in REVIEW.md Backlog, tests section 63)
@@ -182,7 +189,7 @@ spec: Measure the current impulse, decay and landing lag. Match Melee proportion
 done when: a test shows the wavedash distance on each fighter, ordered by traction (Slick longest once added, Zip > Stick > Brick).
 
 ### M0-GRAB-01 Grab timer and mash
-status: TODO
+status: ASSIGNED bace7a1 ([READY] in REVIEW.md Backlog, tests section 65; CPU mash rate stays for M1-CPU)
 area: grab   deps: -   size: S
 why: Our grab hold timer = `90 + hp*0.7`, mash 6 per input for the CPU. Melee's grab escape timer = `76 + 1.6 × percent` frames, read in 5% steps, and each mash input (a new button or stick direction) removes 6 frames (checked 2026-12-05 against M2K's formula and schmooblidon's mash-out notes on Smashboards; the `1.7 × percent + 90` figure is Brawl's). Ours is `90 + 0.7 × percent`: too long at low percent, far too short at high percent.
 spec: Use the Melee formula. Every new direction or button press reduces the timer by the Melee amount, for humans and CPUs alike. The CPU mash rate depends on level (M1-CPU).
@@ -231,7 +238,7 @@ spec: Per-fighter `airJumps` (Stick 1, Brick 1, Zip 1, Puff 5 later). Air fricti
 done when: tests for fast-fall timing (it cannot start while rising), air friction only at neutral, and per-fighter jump count.
 
 ### M0-MOV-03 Dash, run, turn, initial dash
-status: TODO
+status: DONE [MANUAL] 2026-12-05 owner session (GDD deviations row "Ground movement")
 area: move   deps: -   size: M
 why: We have "dash" and "walk". Melee has walk (slow/mid/fast by stick tilt), initial dash (a fixed number of frames during which you can dash-dance), run, run brake, run turnaround, crouch out of run, and smash turn vs tilt turn. Dash-dance is the backbone of Melee neutral.
 spec: Covered as mechanics by M1-MOV-01..05. This audit records current behaviour: is there an initial dash window, can the player reverse during it, how long does run brake last.

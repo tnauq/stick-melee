@@ -1,3 +1,9 @@
+## 2026-12-05T00:20-06:00 [MANUAL] Roadmap M0 round 2: meteor and movement audits, [READY] grab escape + shield values (owner session)
+- Reviewer-side only; index.html untouched; current pass and earlier [READY] items unchanged.
+- ROADMAP DONE: M0-HIT-08 (dair and air dspecial at 270 are meteors by angle, no meteor cancel: victim can't jump in 20 hitstun frames; check section 64; GDD row), M0-MOV-03 (GDD row: two instant speeds, no initial dash / run / run brake / turn states).
+- ROADMAP ASSIGNED as [READY] backlog items 4-5: M0-GRAB-01 (section 65: hold 90/125/160 frames at 0/50/100%, Melee 76/156/236), M0-DEF-01a (section 66: regen 0.12 vs 0.07, blocked 10% hit removes 10 vs 7 HP). M0-DEF-01 split into 01a and 01b (shield-break stun (400 - %) + 90, TODO).
+- Sources checked: SSBM technical data (shield 60 HP, drain 0.28, regen 0.07, x0.7 shield damage, reset 30), SmashWiki Spike/Angle (meteor window 260-280).
+- Tests: 387/387 (new checks: section 64 meteor audit, guards in 65-66), todo 0/14.
 ## 2026-12-05T00:25:53.398313-06:00 [IMPLEMENT] Melee shieldstun formula
 
 - In applyHit shield branch, shieldStun = Math.floor((dmg + 4.45) / 2.235) (no clamp).
