@@ -1509,7 +1509,7 @@ function onLand(p, was) {
 
 // Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
 // Melee rules: auto-drop after LEDGE_HANG_MAX frames; at 100%+ the getup/roll/attack take LEDGE_SLOW_EXTRA more frames (same intangibility).
-const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20;
+const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
 function ledgeOptions(p) {
   const inp = p.input || {};
   const side = ledgeSide(p), toward = -side;
@@ -1527,7 +1527,7 @@ function ledgeOptions(p) {
   if (!opt) return false;
   p.ledge = false; p.fastFalling = false;
   if (opt === 'jump') { p.vy = -15; p.jumps = p.s.airJumps; p.facing = toward; }
-  else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = p.ledgeT >= LEDGE_HANG_MAX ? 30 : 20; }
+  else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = p.ledgeT >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }
   else {
     const type = opt === 'getup' ? 'ledgegetup' : opt === 'roll' ? 'ledgeroll' : 'ledgeattack';
     startAction(p, type, { side, x0: p.x, y0: p.y, dur: ACTIONS[type].dur + (p.hp >= 100 ? LEDGE_SLOW_EXTRA : 0) });
@@ -1906,7 +1906,7 @@ function update() {
         p.fastFalling = false; p.hitstun = 0; p.tumble = false; p.helpless = false; p.attackFrame = 0; p.attackType = null;
         p.action = null; p.pending = null; p.ledgeT = 0; p.facing = -side;
         p.cpuLedgeWait = 10 + Math.floor(Math.random() * 30);
-        if (!p.ledgeInvUsed) { p.intangible = 30; p.ledgeInvUsed = true; }   // invincible on the first grab per airtime
+        p.intangible = LEDGE_INV;   // Melee: 7-frame catch + 30 frames on every grab
       }
     }
 

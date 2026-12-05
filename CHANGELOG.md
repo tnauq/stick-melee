@@ -1,3 +1,12 @@
+## 2026-12-05T15:32:00-06:00 [IMPLEMENT] M0-LEDGE-01 Melee ledge intangibility every grab, 29-frame regrab lock
+- LEDGE_INV=37, LEDGE_REGRAB_LOCK=29 next to LEDGE_HANG_MAX.
+- Every ledge grab sets p.intangible = LEDGE_INV (was first-grab only 30).
+- Drop uses LEDGE_REGRAB_LOCK (was 20; 30 after hang max kept).
+- check.sh: OK (485 passed)
+- TODOs:
+  TODO-PASS  [READY] M0-LEDGE-01: every ledge grab is intangible for 37 frames (7-frame catch + 30), the regrab too  ({"grabbed1":true,"inv1":37,"dropped":true,"relock":29,"inv2":37})
+  TODO-PASS  [READY] M0-LEDGE-01: after a drop the ledge is taken again on frame 29 or 30 at the earliest (29-frame regrab lock; today 20)  ({"grabbed1":true,"inv1":37,"dropped":true,"relock":29,"inv2":37})
+
 ## 2026-12-05T16:00:00-06:00 [IMPLEMENT] M0-DEF-04 wavedash length by fighter traction
 - FIGHTERS.stick.slideFriction=0.92, zip=0.96, brick=0.86.
 - Ground friction on slide uses p.s.slideFriction (was hardcoded 0.92).
