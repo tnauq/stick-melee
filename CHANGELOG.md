@@ -1,3 +1,10 @@
+## 2026-12-05T01:27:40-06:00 [IMPLEMENT] Crouch cancel hitstun follows reduced KB only
+
+- Removed the extra victim.hitstun /= 2 in the cc && kb < 60 branch. Hitstun now floor(kb * 0.4) after the 2/3 KB reduction.
+- tools/check.sh: OK (2344 lines, 397 passed, todo 10/15).
+- TODO-PASS  M0-HIT-04: crouch-cancelled 90-KB hit -> kb 60, hitstun 24 (not halved), no tumble; 75-KB -> kb 50, hitstun 20  (90: {"kb":60,"cc":true,"hitstun":24,"tumble":false,"hitlag":2,"jumpAt":28}, 75: {"kb":50,"cc":true,"hitstun":20,"tumble":false,"hitlag":2,"jumpAt":24})
+- TODO-PASS  M0-HIT-04: the crouch-cancelled 75-KB victim cannot jump before hitlag + 20 frames (and can within hitlag + 30)  (jump leaves the ground at frame 24, hitlag 2)
+
 ## 2026-12-05T01:27:05-06:00 [IMPLEMENT] Melee shield regen 0.07 and 0.7x shield damage
 
 - SHIELD_REGEN = 0.07, added SHIELD_DMG_MULT = 0.7. Blocked hits subtract dmg * 0.7 from shieldHP.

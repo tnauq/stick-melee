@@ -891,7 +891,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.kbVy = -Math.sin(launch) * kb * KB_SPEED;
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
   victim.tumble = kb > 80;                  // Melee tumble threshold
-  if (cc && kb < 60) { victim.kbVy = 0; victim.hitstun = Math.floor(victim.hitstun / 2); victim.tumble = false; }
+  if (cc && kb < 60) { victim.kbVy = 0; victim.tumble = false; }
   victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
   attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
   victim.attackFrame = 0; victim.attackType = null; victim.heavy = false; victim.chargeMult = 1;   // a hit cancels the victim's move completely
