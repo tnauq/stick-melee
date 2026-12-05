@@ -1,3 +1,9 @@
+## 2026-12-05T09:45 [IMPLEMENT] SKIPPED M0-HIT-06 SDI/ASDI Melee units and floorhugging
+- Depends on item 3 (DI rewrite) which was skipped this pass due to breaking existing checks.
+- Not attempted to avoid compounding issues on the old DI code.
+- TODO lines remain FAIL as before.
+- check.sh order requires this before later items.
+
 ## 2026-12-05T09:35 [IMPLEMENT] SKIPPED M0-HIT-05b DI crouch-cancel grounded and no hit-frame DI
 - Attempted the spec rewrite of applyDI to rotate current kb vector, delete baseLaunch, set diPending after CC line as !(onGround && kbVy >= 0), clear at start of applyHit, no apply on hit frame.
 - Result: existing checks fail (Victim DI rotates launch delta=0.0; M0-HIT-05 grounded 0-deg with down-left kbVy not 0).
