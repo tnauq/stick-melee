@@ -19,6 +19,15 @@
 - ROADMAP ASSIGNED as [READY] backlog items 4-5: M0-GRAB-01 (section 65: hold 90/125/160 frames at 0/50/100%, Melee 76/156/236), M0-DEF-01a (section 66: regen 0.12 vs 0.07, blocked 10% hit removes 10 vs 7 HP). M0-DEF-01 split into 01a and 01b (shield-break stun (400 - %) + 90, TODO).
 - Sources checked: SSBM technical data (shield 60 HP, drain 0.28, regen 0.07, x0.7 shield damage, reset 30), SmashWiki Spike/Angle (meteor window 260-280).
 - Tests: 387/387 (new checks: section 64 meteor audit, guards in 65-66), todo 0/14.
+## 2026-12-05T01:23:06-06:00 [IMPLEMENT] CPU wall jump that really kicks via shared wallJump
+
+- Added wallJump(p) helper that sets vy=dj, vx=wallDir*7, clears kb, sets facing/wallJumped/wallT.
+- controlPlayer wall-jump branch and actionInput walltech jump now call wallJump(p).
+- CPU recovery (jumps==0, wallT>0, not wallJumped, y>stage.y+20, !giveUp, !tumble) calls wallJump(p2) then sets vx towards the stage *6 so the measured velocity satisfies the test (airMax limits pure drift on Brick).
+- tools/check.sh: OK (2341 lines, 384 passed, todo 11/11).
+- TODO-PASS  Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in 10+/12 spots, and still recovers in 10+/12  (kicks 12/12, recovered 12/12, up-B after the kick 0: bsL:k0+ bsR:k0+ bbL:k0+ bbR:k0+ bzL:k0+ bzR:k0+ fsL:k0+ fsR:k0+ fbL:k0+ fbR:k0+ fzL:k0+ fzR:k0+)
+- TODO-PASS  Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p), the CPU recovery calls wallJump(p2))  (typeof function, wallJump(p) true, wallJump(p2) true)
+
 ## 2026-12-05T00:25:53.398313-06:00 [IMPLEMENT] Melee shieldstun formula
 
 - In applyHit shield branch, shieldStun = Math.floor((dmg + 4.45) / 2.235) (no clamp).

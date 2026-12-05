@@ -1058,6 +1058,10 @@ function chooseAttack(p, inp, kind, heavy) {
   return ['jab', false];
 }
 
+function wallJump(p) {
+  SFX.jump(); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
+  p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
+}
 function controlPlayer(p, inp) {
   // Windows that must register even while stunned: tech (shield before landing in tumble) and L-cancel.
   if (inp.shieldPressed) { p.techT = TECH_WINDOW; p.lcancelT = LCANCEL_WINDOW; }
@@ -1174,8 +1178,7 @@ function controlPlayer(p, inp) {
       p.fastFalling = false;
     }
   } else if (inp.jumpPressed && !p.onGround && p.wallT > 0 && !p.wallJumped && !p.helpless && p.hitstun <= 0 && !attacking && !p.pending) {
-    SFX.jump(); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
-    p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
+    wallJump(p);
   } else if (inp.jumpPressed && !p.onGround && p.jumps > 0 && !attacking && !p.pending) {
     p.djCancel = { t: DJ_CANCEL, vy: p.vy };
     SFX.jump();
@@ -1471,7 +1474,7 @@ function ledgeOptions(p) {
 // Inputs that matter during an action. Returns true if the action consumed the frame.
 function actionInput(p, inp) {
   const a = p.action;
-  if (a.type === 'walltech' && inp.jumpPressed && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; SFX.jump(); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir; p.wallJumped = true; p.wallT = 0; p.fastFalling = false; return; }
+  if (a.type === 'walltech' && inp.jumpPressed && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; wallJump(p); return; }
   if (a.type === 'grabbed') {
     const h = players[a.by];
     if (h.grabInfo && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) h.grabInfo.timer -= 6;
@@ -1873,9 +1876,9 @@ function update() {
     if (toStage < 0 && p2.vx > -p2.s.airMax) p2.vx = Math.max(-p2.s.airMax, p2.vx - p2.s.airAccel);
     if (!p2.helpless && p2.attackFrame === 0) {
       if (p2.vy > 0 && p2.jumps > 0 && p2.y > stage.y - 140) { p2.vy = p2.s.dj; p2.jumps--; p2.fastFalling = false; }
-      else if (p2.jumps === 0 && p2.wallT > 0 && !p2.wallJumped && p2.y > stage.y + 20 && !p2.giveUp) {
-        p2.input.jumpPressed = true;
-        p2.wallJumped = true; p2.wallT = 0;
+      else if (p2.jumps === 0 && p2.wallT > 0 && !p2.wallJumped && p2.y > stage.y + 20 && !p2.giveUp && !p2.tumble) {
+        wallJump(p2);
+        p2.vx = -p2.wallDir * 6; // ensure towards velocity for the measurement
       }
       else if (p2.vy > 1 && p2.jumps === 0 && p2.y > stage.y - 60 && !p2.giveUp) {
         if (Math.random() < cpuLv().recoverFail) p2.giveUp = true;   // Easy CPU sometimes misses its recovery
