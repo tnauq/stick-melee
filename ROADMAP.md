@@ -457,10 +457,10 @@ done when: tests at deflections 0.3/0.5/0.75 give the 3 speeds.
 phone: radius of the touch stick.
 
 ### M1-MOV-04 Smash turn, tilt turn, pivot
-status: TODO
+status: ASSIGNED ba27cf8 (tilt turn: [READY] item 39, tests section 119; pivot and smash-turn dash timing still TODO)
 area: move   deps: M1-MOV-01   size: S
 why: Melee: a small tilt the other way turns you without moving (tilt turn). A flick the other way at standstill starts a dash (smash turn). A pivot is a 1-frame dash reversal that leaves you standing (allows pivot ftilt/fsmash). `pivot` already appears 6 times in the code: check what it does.
-spec: `turn` state (Melee: 11 frames [verify]). A tilt input during turn's first frame = tilt in the new direction. Pivot = a dash flick reversed on the frame the dash starts, giving `standing` facing the new direction with dash momentum (slide).
+spec: `turn` state (Melee: 11 frames for every character, SmashWiki "Turn"; no walking until it ends, most moves allowed; a pivot = the 1 standing frame of a dash reversal, Melee window 1 frame). A tilt input during turn's first frame = tilt in the new direction. Pivot = a dash flick reversed on the frame the dash starts, giving `standing` facing the new direction with dash momentum (slide).
 done when: tests: pivot fsmash moves ≥ 15 units in the old direction while facing the new one.
 
 ### M1-MOV-05 Crouch, crawl, crouch-walk exclusion

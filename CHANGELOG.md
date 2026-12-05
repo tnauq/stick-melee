@@ -1,3 +1,7 @@
+## 2026-12-05T07:57 [MANUAL] [READY] M1-MOV-04 tilt turn (owner session)
+- REVIEW.md Backlog item 39 (after item 37): reversing from a standstill turns at once but walks only after Melee's 11-frame turn; attacks, jumps and dashes stay available. Tests section 119 (TODO line + ftilt-in-turn guard). ROADMAP M1-MOV-04 turn length sourced (SmashWiki "Turn").
+- Scratch run with items 22-39: 462/462 checks, 29 new TODO lines pass.
+
 ## 2026-12-05T07:47 [MANUAL] [READY] M1-MOV-12 ceiling tech (owner session)
 - REVIEW.md Backlog item 38 (after item 15's ceiling bounce): shield within the tech window before hitting the stage underside in tumble = `ceiltech`; tests section 118. Scratch run with items 22-38: 461/461 checks, 28 new TODO lines pass.
 

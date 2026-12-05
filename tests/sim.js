@@ -3716,5 +3716,20 @@ function poseOf(g, q) {
     t5.act === 'ceiltech' && t18.act === 'ceiltech' && t30.act !== 'ceiltech' && none.act !== 'ceiltech', JSON.stringify({ t5, t18, t30, none }));
 }
 
+// ---------- 119. [READY] ROADMAP M1-MOV-04: tilt turn from a standstill (TODO until assigned and verified) ----------
+// Melee (SmashWiki "Turn"): the standing turn lasts 11 frames for every character; walking can't start before it ends, most moves can.
+{
+  const g = boot(); ground(g); const a = p(g, 0); a.facing = 1; steps(g, 5); const x0 = a.x;
+  g.keys.KeyA = true; let flip = -1, xs = [];
+  for (let i = 1; i <= 20; i++) { g.update(); if (flip < 0 && a.facing === -1) flip = i; xs.push(Math.round(a.x - x0)); }
+  g.keys.KeyA = false;
+  const still = xs.slice(0, 10).every(d => Math.abs(d) < 2), walked = xs[19] <= -5;
+  todo('[READY] M1-MOV-04: holding the opposite direction from a standstill turns at once but walks only after the 11-frame turn (no movement in frames 1-10, walking by frame 20)',
+    flip === 1 && still && walked, `faced back on frame ${flip}; x offsets ${xs.join(',')}`);
+  const h = boot(); ground(h); const b = p(h, 0); b.facing = 1; steps(h, 5);
+  h.keys.KeyA = true; steps(h, 3); h.keys.KeyJ = true; h.update(); h.keys.KeyJ = false; let atk = null, face = null; for (let i = 0; i < 8 && !atk; i++) { h.update(); atk = b.attackType; face = b.facing; } h.keys.KeyA = false;
+  check('M1-MOV-04 (guard): an A tap 3 frames into a turn comes out as a forward tilt facing the new direction', atk === 'ftilt' && face === -1, `${atk} facing ${face}`);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;
