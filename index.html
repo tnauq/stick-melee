@@ -269,10 +269,16 @@ function heavyOf(a) {
     selfVel: a.selfVel && a.selfVel * 1.35, rise: a.rise && a.rise * 1.25, stomp: a.stomp && a.stomp * 1.2
   });
 }
-function atkData(p) {
+function atkData(p, hb) {
   let a = attacks[p.attackType];
   const ov = p.s && p.s.moves && p.s.moves[p.attackType];   // per-fighter unique moves (FIGHTERS[key].moves)
   if (ov) a = Object.assign({}, a, ov);
+  if (hb) {
+    if (hb.dmg != null) a = Object.assign({}, a, { dmg: hb.dmg });
+    if (hb.bkb != null) a = Object.assign({}, a, { bkb: hb.bkb });
+    if (hb.kbg != null) a = Object.assign({}, a, { kbg: hb.kbg });
+    if (hb.angle != null) a = Object.assign({}, a, { angle: hb.angle });
+  }
   if (p.heavy) a = heavyOf(a);
   const mult = (p.chargeMult || 1) * (p.s ? p.s.power : 1);
   if (mult !== 1) a = Object.assign({}, a, { dmg: Math.round(a.dmg * mult) });
@@ -829,10 +835,13 @@ function drawStick(p) {
 // Attack reach multiplier: scales every horizontal/distance range below (vertical tolerances unchanged).
 const REACH = 1.2;
 const STEP_IN = 4.5;   // holding left/right while attacking lunges forward this fast (px/frame) for extra reach
-function hitTest(a, b, type) {
-  if (type === 'fsmash' && isLowProfile(b)) return false;   // the haymaker is aimed at head height: crouch or slide under it
+function hitCircle(a, b, type) {
+  if (type === 'fsmash' && isLowProfile(b)) return -1;   // the haymaker is aimed at head height: crouch or slide under it
   const c = hurtCapsule(b);
-  return activeHitboxes(a).some(h => circleHitsCapsule(h.x, h.y, h.r, c));
+  return activeHitboxes(a).findIndex(h => circleHitsCapsule(h.x, h.y, h.r, c));
+}
+function hitTest(a, b, type) {
+  return hitCircle(a, b, type) >= 0;
 }
 
 // Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
@@ -1814,11 +1823,15 @@ function update() {
         if (p.attackType === 'fsmash' && p.onGround && p.stepIn) p.vx = p.facing * STEP_IN * 0.7;
         const grp = (atk.rehit || []).filter(f => frame >= f).length;
         players.forEach(op => {
-          if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && hitTest(p, op, p.attackType)) {
+          if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
+            const ci = hitCircle(p, op, p.attackType);
+            if (ci < 0) return;
             const key = grp + ':' + op.id;
             if (p.hitLog && p.hitLog[key]) return;
-            const ang = (p.attackType === 'dspecial' && p.onGround) ? atk.groundAngle : atk.angle;
-            applyHit(p, op, atk.dmg, atk.bkb, ang, atk.kbg, { electric: !!atk.electric });
+            const hb = attacks[p.attackType].hitboxes[ci];
+            const ah = atkData(p, hb);
+            const ang = (p.attackType === 'dspecial' && p.onGround) ? (ah.groundAngle != null ? ah.groundAngle : ah.angle) : ah.angle;
+            applyHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric });
             if (!p.hitLog) p.hitLog = {};
             p.hitLog[key] = true;
             p.hitThisMove = true;

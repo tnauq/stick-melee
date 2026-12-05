@@ -1,3 +1,12 @@
+## 2026-12-05T16:17:00-06:00 [IMPLEMENT] M0-ATK-04 Per-circle hit data, lowest circle wins
+- Added hitCircle(a, b, type) returning the lowest overlapping active circle index (-1 none); hitTest wraps it
+- atkData(p, hb) optional: after fighter override, hb.dmg/bkb/kbg/angle replace the move's values (heavy/charge/power after)
+- Hit block uses hitCircle, then atkData with the circle for dmg/bkb/kbg/angle (groundAngle respected)
+- check.sh: OK (498 passed)
+- TODOs:
+  TODO-PASS  M0-ATK-04: a victim overlapped by the sweet circle (index 0, dmg 20) and the sour one takes the sweet 20%; a victim only in the sour circle takes the move's 5%  (both circles 20%, sour only 5%)
+  TODO-PASS  M0-ATK-04: function hitCircle exists (returns the lowest overlapping active circle index, -1 for none) and hitTest uses it  (function)
+
 ## 2026-12-05T16:16:00-06:00 [IMPLEMENT] M0-HIT-06b SDI and ASDI can't push through the stage
 - Added hitlagNudge(p, dx, dy) that steps in <=4-unit increments and stops before entering the main stage body
 - SDI in controlPlayer and ASDI in applyASDI now use hitlagNudge (grounded down Y forced to 0)
