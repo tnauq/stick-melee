@@ -179,14 +179,29 @@ done when: a physics-fidelity test: a 361 hit with KB 205 from FD centre on a we
 ### M0-HIT-09b Melee air friction and the stage lip
 status: TODO
 area: move   deps: M0-HIT-09a   size: S
-spec: air friction only without sideways input or in hitstun (section 84 [BACKLOG] line). The scratch run showed the stage-lip check (section 51: rising past the lip from edge - 12 while holding toward the stage lands on top) fails with full drift (pushed under the slab): the wall / underside collision must resolve a riser moving toward the stage onto the top surface at the higher drift speed.
-done when: section 84 air-friction line and section 51 lip check both pass.
+spec: air friction only without sideways input or in hitstun (section 84 [BACKLOG] line). Owner-session trace (2026-12-05 06:15) of the section 51 lip check ("rising past the lip from x edge - 12, 70 below, vy -11, holding toward the stage, lands on top"): at HEAD the player only lands because of a wall bug: the wall test reconstructs the previous x as `px = p.x - (p.vx + p.kbVx)` AFTER `vx` was multiplied by air friction, so `px` is off by up to 2% of vx and a player drifting into the wall at -9.4 passes through it into the stage body and is snapped on top. With Melee air friction (no friction while holding) `px` is exact, the wall stops the player correctly, the jump's apex is 31 units below the top (it never rises past the lip) and the player ends up under the stage. Fix: save the real previous position before the move (`const px0 = p.x;` above `p.x += p.vx + p.kbVx;`) and use it in the wall test; rewrite the lip check to a jump that really clears the lip (e.g. vy -15 from 70 below) and lands, plus one that doesn't clear it and must not end inside the body (wall stop, then ledge grab or fall).
+done when: the wall can't be passed through with any drift speed (a sweep of vx 0-6 into both walls); the rewritten lip checks pass; section 84 air-friction line passes.
 
-### M0-HIT-09c Kit knockback retune to Melee-like KO percents
+### M0-HIT-09c Kit knockback retune to Melee reference moves (reference table approved by the owner 2026-12-05)
 status: TODO
 area: hit   deps: M0-HIT-09a, M0-HIT-09b   size: M
-spec: Retune bkb / kbg of every move (attacks table, fighter overrides, throws, Appendix F kit sheets) so KO percents under Melee physics match Melee analogs: Stick fsmash ~ Mario fsmash (~105-120% from centre), Zip ~ Fox / Sheik (weaker smashes, strong up-smash), Brick ~ Bowser / DK (strong, slow). The reviewer measures Melee reference KO percents (with sources) before writing the targets. Owner may approve the reference table.
-done when: new GDD tuning targets (sourced) pass; jab never KOs; charged < uncharged.
+why: Melee physics with our old kbg values KO too early (see M0-HIT-09). Owner pre-approved a Melee reference table (2026-12-05).
+spec: Each fighter mirrors a Melee archetype; move values (fresh damage after fighter `power`, BKB, KBG) come from the Melee analog's hitbox tables on SmashWiki:
+| Ours | Melee analog | Dmg | BKB | KBG | Angle |
+|---|---|---|---|---|---|
+| Stick fsmash | Mario fsmash, angled forward, hitbox 0 | 18 | 25 | 95 | keep 40 |
+| Stick usmash | Mario usmash | 15 | 32 | 97 | keep 85 |
+| Stick ftilt | Mario ftilt, angled forward | 9 | 6 | 100 | 361 (owner decision 19) |
+| Stick utilt | Mario utilt, hitbox 1 | 8 | 26 | 122 | keep 85 |
+| Stick nair | Mario nair, clean | 12 | 20 | 100 | 361 |
+| Stick bair | Mario bair, clean | 11 | 10 | 100 | keep 35 (Melee: Sakurai angle) |
+| Stick fair | Mario bair-like (Mario's fair is a 280-degree meteor, a separate kit decision) | 12 | 10 | 100 | keep 35 |
+| Stick uair | Mario uair | 11 | 0 | 100 | keep 85 |
+| Brick fsmash | Bowser fsmash (24%, 30/100, Sakurai angle) | 24 after power 1.12 (override dmg 21) | 30 | 100 | keep 40 |
+| Zip usmash | Fox usmash, clean (18%, 30/112, 80) | 18 after power 0.9 (override dmg 20) | 30 | 112 | 80 |
+Other moves (jab, dtilt, dash attack, dsmash, dair, specials, throws) keep their values until their kit items (M2-FTR) give them analogs.
+Owner-session scratch measurement with 09a + air friction + this table (vs a recovering Hard CPU): Stick fsmash KO 100% (bf) / 110% (fd), charged 65%, usmash 140%, Brick fsmash 60%, Zip usmash 100% (SmashWiki: Fox's usmash KOs most characters at 75-90%), weight order still recovery-dominated (09d).
+done when: the table is in the attacks table / fighter overrides; new GDD tuning targets from the re-measurement (fsmash 95-115%, charged 55-75%, usmash 125-155%, Brick fsmash 50-70%, Zip usmash 85-110%, jab never KOs); the older damage-literal checks (section 2 pinned damage, unique-move damage, ftilt by fighter) read the table instead of literals; the frame-data golden file regenerated.
 
 ### M0-HIT-09d KO-by-weight measurement and CPU tumble wall jump
 status: TODO
