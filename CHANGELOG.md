@@ -1,3 +1,8 @@
+## 2026-12-05T07:00 [MANUAL] [READY] M1-GRAB-04 Melee pummel; jump-out-of-states and CPU stuck guards (owner session)
+- REVIEW.md Backlog item 34: every pummel 3% / 24 frames (SmashWiki "Pummel": Melee has no per-character pummel damage); ROADMAP M1-GRAB-04 spec corrected. Section 7's pummel check reads `PUMMEL_DMG`.
+- Section 114 checks (pass today): jump out of walk / initial dash / run / crouch / shield on the first frame, none out of landing lag or spot dodge (M1-MOV-11 rows that exist); a 36-match CPU stuck detector (M1-EDGE-16 part).
+- Scratch run with items 22-34: 458/458 checks, 21 new TODO lines pass.
+
 ## 2026-12-05T06:56 [MANUAL] [READY] M1-HIT-06 respawn invincibility; test fix: pad menu fuzz missed m-music (owner session)
 - REVIEW.md Backlog item 33: Melee respawn invincibility (120 frames, hits connect with attacker hitlag but do nothing) separate from intangibility; tests section 113 (TODO line + roll guard). Two older tests that reset a victim now clear `invincible` too.
 - Test fix: `MENU_IDS` in tests/sim.js lacked `m-music`, so the pad menu fuzz counted a highlight on Music as "no highlight" (seen when a scratch build changed the random sequence). Added; the fuzz passes on HEAD and on the scratch build.

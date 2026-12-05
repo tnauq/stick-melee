@@ -216,7 +216,11 @@ ROADMAP "Owner decisions (2026-12-05)" 16-23: Melee-accurate by default (the low
    - Change: `p.invincible` frame counter next to `p.intangible` (decrement where `p.intangible` is decremented; 0 in the player literal and in `trainingReset`). Respawn (item 25's `respawn(p)`, or the respawn block in the KO test if item 25 is not in yet) sets `p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE;` with `const RESPAWN_INVINCIBLE = 120;`. First lines of `applyHit`: if `victim.invincible > 0`, give the attacker `hitstop = max(hitstop, hitlagFrames(dmg))`, spawn a small white spark and return. The attack loop still marks `hitThisMove`, so the move hits once. Grabs keep skipping invincible players as they skip respawning ones today (add `!(op.invincible > 0)` to the `grab` action's victim test; Melee detail unverified). Draw invincible players with the same blink as intangible ones. Ledge, roll, dodge and tech frames stay intangible.
    - Pitfall: the M1-ATK-11 stale-moves test (section with "KO" in its sequence) and the frame-data harness clear `invincible` as well as `intangible` (updated by the owner session).
    - Done when: section 113's TODO line passes and its roll guard still passes.
-34. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+34. [READY] Melee pummel: 3% per pummel, 24 frames (ROADMAP M1-GRAB-04). Added by the owner session 2026-12-05.
+   - Why: Melee has no per-character pummel variety in damage: every pummel deals 3%, and most last 24 frames (SmashWiki "Pummel"; Mario, Bowser and Fox are all 24). Ours is 2% / 16 frames.
+   - Change: `PUMMEL_DMG = 3` (next to `RELEASE_PUSH` of item 30, or near `ACTIONS`), `ACTIONS.pummel.dur = 24`; in the pummel hit (search `a.type === 'pummel' && a.t === 6`) use `PUMMEL_DMG` for the damage (with item 23's 999 cap), `hitlagFrames(PUMMEL_DMG)` for both hitstops (4 frames, unchanged) and `SFX.hit(PUMMEL_DMG, false)`.
+   - Done when: section 114's M1-GRAB-04 TODO line passes and section 7's pummel check (reads `PUMMEL_DMG`) still passes.
+35. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.

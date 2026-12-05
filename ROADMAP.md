@@ -509,7 +509,7 @@ done when: a scripted ledge-dash (drop, jump on frame 1, air dodge diagonally to
 phone: a down flick, then jump, then S toward the stage within 3 frames. This is hard on touch, and there is no macro (the owner wants real Melee techniques). The jump button (M1-TOUCH-04) and the layout editor (M1-TOUCH-05) make it practical.
 
 ### M1-MOV-11 Jumps out of states
-status: TODO
+status: TODO (rows that exist today verified by section 114: walk, dash, run, crouch, shield jump; landing lag and spot dodge don't. Run brake / turnaround rows wait for M1-MOV-02 / M1-MOV-04)
 area: move   deps: M1-MOV-02   size: S
 why: Melee allows jump-cancelling from: run, run brake, shield (jump out of shield), dash (jump from initial dash), crouch (whether directly or only after standing up [verify]), turnaround. Landing lag cannot be jump-cancelled.
 spec: A table of states and whether jump cancels them. The implementer checks each state with the table. Shield jump takes jumpsquat normally.
@@ -752,10 +752,10 @@ spec (corrected 2026-12-05, SmashWiki "Port"): Melee has no grab clank: same-fra
 done when: tests for a simultaneous grab and for a regrab after release.
 
 ### M1-GRAB-04 Pummel speed and pummel damage per fighter
-status: TODO
+status: ASSIGNED 0556692 ([READY] item 34: Melee pummel 3% / 24 frames for every fighter; tests section 114)
 area: grab   deps: M0-GRAB-03   size: S
 why: Pummel = 2 damage every 16 frames for everyone. Melee varies (fast weak pummels, slow strong ones).
-spec: Per-fighter `pummel` override (dmg, frames). The pummel counts as a stale move.
+spec (corrected 2026-12-05, SmashWiki "Pummel"): in Melee every pummel deals 3% and most last 24 frames, so no per-fighter variety: 3% / 24 frames for all. Stale-move counting of pummels: [verify].
 done when: the golden table includes pummels.
 
 ### M1-GRAB-05 Throws at 4 players hit bystanders
@@ -1157,7 +1157,7 @@ spec: A player falling at max fast-fall speed + KB (e.g. a spike at 300%) may pa
 done when: test: a spike at 300% onto Proving Grounds' main surface lands or bounces, never ends below it.
 
 ### M1-EDGE-16 CPU stuck states
-status: TODO
+status: TODO (section 114 runs a 36-match stuck detector for the P2 CPU and passes; the 100 CPU-vs-CPU matches wait for M1-CPU-01)
 area: cpu   deps: M1-CPU-01   size: S
 spec: A CPU that doesn't act for 600 frames while not in hitstun, not dead and not in training "stand" mode is stuck. Run 100 seeded CPU-vs-CPU matches and detect it.
 done when: 0 stuck CPUs in 100 matches on every stage.

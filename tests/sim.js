@@ -477,7 +477,7 @@ function grabbed(grabKey = 'KeyZ') {
 {
   const { g, a, v } = grabbed(); steps(g, 6);
   tap(g, 'KeyJ'); steps(g, 10);
-  check('A while holding = pummel (+2%)', v.hp === 2, `hp=${v.hp}`);
+  check('A while holding = one pummel (+2% today, +3% after M1-GRAB-04)', v.hp === (tryVal(() => g.opt('PUMMEL_DMG')) || 2), `hp=${v.hp}`);
 }
 for (const [key, kind, testFn, desc] of [
   ['ArrowRight', 'fthrow', v => v.vx > 2, 'forward'], ['ArrowLeft', 'bthrow', v => v.vx < -2, 'backward'],
@@ -3595,6 +3595,46 @@ function poseOf(g, q) {
   todo('[READY] M1-HIT-06: a jab on a player 40 frames after respawning connects (attacker hitlag) but deals no damage or knockback (Melee respawn invincibility, 120 frames; SmashWiki "Invincibility"); 140 frames after, it hits normally',
     early.lag > 0 && early.dmg === 0 && early.kb === 0 && late.dmg > 0, `at 40f: attacker hitlag ${early.lag}, dmg ${early.dmg}, kb ${early.kb}; at 140f: dmg ${late.dmg}`);
   check('M1-HIT-06 (guard): a jab on a rolling (intangible) player passes through: no attacker hitlag, no damage', roll.lag === 0 && roll.dmg === 0, `hitlag ${roll.lag}, dmg ${roll.dmg}`);
+}
+
+// ---------- 114. [READY] ROADMAP M1-GRAB-04: Melee pummel, 3% every 24 frames; jumps out of states (TODO until assigned and verified) ----------
+{
+  const { g, a, v } = grabbed(); v.hp = 100; if (a.grabInfo) a.grabInfo.timer = 999; steps(g, 6);
+  const hits = []; let h0 = v.hp, live = 0; const lens = [];
+  for (let i = 0; i < 160; i++) { g.keys.KeyJ = i % 2 === 0; const wasP = a.action && a.action.type === 'pummel', frozen = a.hitstop > 0; g.update();
+    const isP = a.action && a.action.type === 'pummel'; if (wasP && !frozen) live++; if (wasP && (!isP || a.action.t < 2) && live > 2) { lens.push(live); live = 0; }
+    if (v.hp > h0) { hits.push(+(v.hp - h0).toFixed(2)); h0 = v.hp; } }
+  g.keys.KeyJ = false;
+  todo('[READY] M1-GRAB-04: each pummel deals 3% and its animation runs 24 frames (not counting hitlag) (Melee: every pummel 3%, most last 24 frames; SmashWiki "Pummel")',
+    hits.length >= 4 && hits.every(h => h === 3) && lens.length >= 3 && lens.every(n => Math.abs(n - 24) <= 1), `damage ${hits.join(',')}; animation frames ${lens.join(',')}`);
+  // M1-MOV-11: jump-cancellable states that exist today (Melee: walk, initial dash, run, crouch, shield yes; landing lag and spot dodge no)
+  const jumpFrom = setup => { const k = boot(); ground(k); const q = p(k, 0); setup(k, q);
+    k.keys.KeyW = true; let js = -1; for (let i = 0; i < 6; i++) { k.update(); if (q.jumpsquat > 0 || !q.onGround) { js = i; break; } } k.keys.KeyW = false; return js; };
+  const rows = {
+    walk: jumpFrom((k) => { k.keys.KeyD = true; steps(k, 6); }),
+    dash: jumpFrom((k) => { k.keys.KeyD = true; k.update(); k.keys.KeyD = false; k.update(); k.keys.KeyD = true; steps(k, 2); }),
+    run: jumpFrom((k) => { k.keys.KeyD = true; k.update(); k.keys.KeyD = false; k.update(); k.keys.KeyD = true; steps(k, 25); }),
+    crouch: jumpFrom((k) => { k.keys.KeyS = true; steps(k, 6); k.keys.KeyS = false; }),
+    shield: jumpFrom((k) => { k.keys.KeyL = true; steps(k, 6); }),
+    landingLag: jumpFrom((k, q) => { q.y -= 60; q.onGround = false; k.startAttack(q, 'fair'); for (let i = 0; i < 40 && !(q.action && q.action.type === 'landing'); i++) k.update(); }),
+    spotdodge: jumpFrom((k, q) => { k.startAction(q, 'spotdodge'); k.update(); }),
+  };
+  const want = { walk: true, dash: true, run: true, crouch: true, shield: true, landingLag: false, spotdodge: false };
+  const off = Object.keys(want).filter(r => (rows[r] >= 0) !== want[r]);
+  check('M1-MOV-11: jump out of walk, initial dash, run, crouch and shield works on the first frame; landing lag and spot dodge do not take a jump (run brake / turnaround rows wait for M1-MOV-02 / 04)', off.length === 0, JSON.stringify(rows));
+  // M1-EDGE-16 (part): CPU stuck detector, CPU (P2) against a scripted P1, 36 matches
+  const stuck = [];
+  for (const stage of ['battlefield', 'fd']) for (const f2 of ['stick', 'brick', 'zip']) for (const lv of [1, 2, 3]) for (const rep of [0, 1]) {
+    const m = boot(); m.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f2, level: lv, stage } }); m.setCpu(true);
+    const c = p(m, 1); let idle = 0, maxIdle = 0, last = '';
+    for (let i = 0; i < 5000 && m.state() === 'playing'; i++) {
+      const t = (i + rep * 17) % 53; m.keys.KeyJ = t < 2; m.keys.KeyD = (i % 300) < 120; m.keys.KeyA = (i % 300) > 180; m.keys.KeyW = t === 9; m.update();
+      const sig = [Math.round(c.x), Math.round(c.y), c.attackType, c.action && c.action.type, c.shielding, c.jumpsquat].join();
+      if (c.hitstun === 0 && c.hitstop === 0 && sig === last) idle++; else idle = 0; maxIdle = Math.max(maxIdle, idle); last = sig;
+    }
+    if (maxIdle >= 600) stuck.push(`${stage} ${f2} L${lv} r${rep}: ${maxIdle}`);
+  }
+  check('M1-EDGE-16 (part): in 36 CPU matches (2 stages x 3 fighters x 3 levels x 2 scripts, up to 5000 frames) the CPU never stays frozen for 600 frames', stuck.length === 0, stuck.join(', ') || '0/36 stuck');
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
