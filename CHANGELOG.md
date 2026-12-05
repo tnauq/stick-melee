@@ -1,3 +1,11 @@
+## 2026-12-05T16:30:00-06:00 [REVIEW] reviewed 859151f
+- Health: OK (check.sh OK, index.html 2433 lines, parses, all fuzzes clean). Play-testing found 2 regressions (pass items 1-2).
+- Tests: 498/498 checks (12 TODO lines promoted, 1 guard + 5 new TODO lines in section 140); TODO 0/83.
+- DEV_RULES violations: 42d4a65 (M0-DEF-04) also replaced the slide attack's contact stop `p.vx *= 0.4` in stepAction with a stray copy of the friction line, not in its message or CHANGELOG (Stick slide goes 72 units past the hit instead of 31). DEV_RULES "Committing" now requires reading the diff. Minor: KO table / run-slide distances not quoted as the specs asked.
+- VERIFIED: M0-MOV-01b (5f30827), M0-INPUT-02b (faeb2d0), M0-HIT-06 as specified (f9d65d6), M0-DEF-03 (73166d8), M0-DEF-04 wavedash (42d4a65), M0-LEDGE-01 (859151f). Found: SDI / ASDI push a victim through the stage top (23.6 below), 85 units into the side wall, up through the underside.
+- ROADMAP: DONE M0-MOV-01, M0-INPUT-02, M0-DEF-03, M0-LEDGE-01; ASSIGNED 859151f: M0-HIT-06 (06b), M0-DEF-04 (04b), M0-ATK-04, M0-DEF-02b, M0-ATK-02. M0 32/48.
+- Assigned: 1 M0-DEF-04b slide contact stop, 2 M0-HIT-06b collision-checked SDI/ASDI (`hitlagNudge`), 3 M0-ATK-04 per-circle hit data, 4 M0-DEF-02b shield pushback, 5 M0-ATK-02 60-frame charge.
+
 ## 2026-12-05T15:32:00-06:00 [IMPLEMENT] M0-LEDGE-01 Melee ledge intangibility every grab, 29-frame regrab lock
 - LEDGE_INV=37, LEDGE_REGRAB_LOCK=29 next to LEDGE_HANG_MAX.
 - Every ledge grab sets p.intangible = LEDGE_INV (was first-grab only 30).

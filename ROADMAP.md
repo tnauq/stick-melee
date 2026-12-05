@@ -135,7 +135,7 @@ spec: Test a 45° launch with the stick held at 90° to the launch versus parall
 done when: a test with the stick changed during hitlag (wrong direction on frame 1, right direction on the last frame) gets the last-frame DI.
 
 ### M0-HIT-06 SDI and ASDI
-status: ASSIGNED 4db19d1 (REVIEW item 3; skipped at f732af2: 4 of 5 TODO lines passed in the attempt, the CC line had a test bug (release at k < 4 with CC hitlag 2) fixed at 4db19d1, and the section 21 CC check that read kbVy right after the hit frame now measures airborne frames with down held; tests section 77)
+status: ASSIGNED 859151f (5 done-when lines VERIFIED f9d65d6 and promoted in section 77; REVIEW item 2 = M0-HIT-06b: SDI / ASDI move the victim through the stage top, side wall and underside, tests section 140)
 area: hit   deps: M0-HIT-02   size: M
 why: SDI exists at 6 units per flick. Melee SDI is about 6 units [verify: 6 Melee units → convert with M0-HIT-03's factor] per qualifying stick input (a new direction past the deadzone). ASDI (an automatic 3 units in the held direction on the last hitlag frame, C-stick overriding the control stick) is missing.
 spec: Add ASDI: on the last hitlag frame, move the victim 3 Melee units (converted) in the C-stick direction if the C-stick is out of deadzone, else in the control stick direction. ASDI down on the ground into a crouch-cancelled hit keeps the victim grounded (the "ASDI down" technique).
@@ -231,21 +231,21 @@ spec: Use the Melee formula (full-press shield; the analog bonus comes with M1-D
 done when: the defender is locked for shield hitlag + shieldstun: d = 5/12/20 give 4/7/10 frames of shieldstun (8/14/19 total with hitlag).
 
 ### M0-DEF-02b Shield pushback
-status: ASSIGNED f3d431c ([READY] in REVIEW.md Backlog, tests section 89; formula from ssbm_utils on_hit.rs, scaled x5.26)
+status: ASSIGNED 859151f (REVIEW item 4, tests section 89; formula from ssbm_utils on_hit.rs, scaled x5.26)
 area: def   deps: M0-DEF-02a   size: S
 why: Split from M0-DEF-02 (2026-12-05). Ours: a constant `victim.vx += dir * 2.5` on the defender, nothing on the attacker. Melee pushback grows with damage and shield analog, and grounded attackers are pushed back too [verify].
 spec: Defender pushback = Melee formula converted with the GDD scale (5.26 ours per Melee unit). An attacker hitting a shield with a grounded move is pushed back too [verify].
 done when: pushback grows with damage for d = 5/12/20, and a grounded attacker is pushed away from the shield.
 
 ### M0-DEF-03 Roll, spot dodge and air dodge frame data
-status: ASSIGNED 4db19d1 (REVIEW item 4, tests section 85; Melee values verified 2026-12-05 against the SmashWiki Roll / Spot dodge / Air dodge tables)
+status: DONE 73166d8 (verified at review 859151f: section 85 promoted: Stick roll 31 (4-19) / spot 27 (2-18), Zip 31 / 22 (2-15), Brick 34 / 32 (3-20), air dodge 49 (4-29), roll 74 units)
 area: def   deps: -   size: S
 why: Ours: roll 22 frames (intangible 4-16), spot dodge 22 (2-16), air dodge 30 (4-20). Melee varies by character, and for Fox: roll 4-19 of 35 [verify], spot dodge 2-15 of 22 [verify], air dodge 4-29 of 49 [verify]. Ours are much shorter, which makes defensive options too safe or too punishable in different ways.
 spec: Add per-fighter frame data in `FIGHTERS[key].actions` overriding `ACTIONS`. Set Stick to a Melee mid-cast average. Brick gets longer, slower rolls, Zip shorter ones.
 done when: the frame data table in the golden file includes per-fighter actions. The GDD lists each fighter's roll, spot dodge and air dodge timings.
 
 ### M0-DEF-04 Air dodge momentum and helplessness
-status: ASSIGNED 4db19d1 (REVIEW item 5, tests section 86; covers the wavedash-by-traction done-when; the Melee impulse value (3.1 x multiplier) is still [verify], ours stays 9.5)
+status: ASSIGNED 859151f (wavedash by traction VERIFIED 42d4a65, section 86 promoted: Zip 73 / Stick 65 / Brick 56; REVIEW item 1 = M0-DEF-04b: 42d4a65 also deleted the slide attack's contact stop, tests section 140; the Melee impulse value (3.1 x multiplier) is still [verify], ours stays 9.5)
 area: def   deps: -   size: S
 why: Melee air dodge: a fixed impulse in the stick direction (3.1 × air dodge multiplier [verify]), speed decays at 0.9 per frame [verify], and the player is helpless afterwards with 10 frames of landing lag. A neutral air dodge has no movement. Wavedash distance depends on traction.
 spec: Measure the current impulse, decay and landing lag. Match Melee proportions in our units. Landing from an air dodge without wavedashing = 10 frames of lag.
@@ -273,7 +273,7 @@ spec: Give each throw bkb/kbg/angle/dmg in the attacks table (`fthrow`, `bthrow`
 done when: the golden table includes throws. Fighter overrides work for throws (tested by a dummy override).
 
 ### M0-LEDGE-01 Ledge grab box and invincibility
-status: ASSIGNED 0a6b080 ([READY] in REVIEW.md Backlog, tests section 87; Melee values verified 2026-12-05: 7-frame catch + 30 intangible on every grab, 29-frame regrab lock (SmashWiki Edge / Ledgestall / Haxdash); the ledge-grab-limit rule part moves to M3-RULE-05)
+status: DONE 859151f (verified at review 859151f: section 87 promoted: 37 intangible frames on every grab, regrab after 29; the ledge-grab-limit rule part moves to M3-RULE-05)
 area: ledge   deps: -   size: S
 why: Ours: 30 frames of intangibility on the first grab per airtime. Melee: ledge invincibility length depends on fighter and airtime [verify]. Melee allows regrabbing for invincibility without our "first grab per airtime" limit (planking was handled by tournament rules, the ledge-grab limit). Our rule is from later games.
 spec: Use Melee behaviour: invincibility on every grab, for a duration matching Melee [verify]. The anti-planking measure moves to the rule set (M3-RULE-05 ledge-grab limit) as an option.
@@ -287,7 +287,7 @@ spec: Match Melee proportions. Add ledge drop → jump (ledge hop) and ledge-das
 done when: the golden frame-data table includes all 8 ledge options (4 options × 2 percent bands).
 
 ### M0-MOV-01 Jumpsquat, short hop, full hop
-status: ASSIGNED 4db19d1 (jumpsquat 4/3/6 and takeoff on update jumpsquat + 1 VERIFIED 3101808, checks promoted in section 82; REVIEW item 1 = M0-MOV-01b: the hop is read on the takeoff update instead of the last squat frame (held exactly 4 squat frames -> short hop 91, want 197))
+status: DONE 5f30827 (verified at review 859151f: jumpsquat 4/3/6, takeoff on update jumpsquat + 1 (3101808), hop read on the last squat frame (5f30827); section 82 promoted)
 area: move   deps: -   size: S
 why: Melee jumpsquat varies by character (Fox 3, Marth 4, Bowser 8 [verify]). Short hop vs full hop is decided by whether the jump button is still held on the last jumpsquat frame. Check whether ours uses that rule or a hop timer (`hopT`).
 spec: Per-fighter `jumpsquat`: Stick 4, Zip 3, Brick 6. Hop height is decided on the last frame of jumpsquat.
@@ -322,7 +322,7 @@ spec: `landingLag` field per aerial and per fighter. L-cancel halves it (floor).
 done when: the golden table includes landing lag (normal and L-cancelled) for each aerial and fighter.
 
 ### M0-ATK-02 Charge smash multiplier
-status: ASSIGNED 9ace406 ([READY] in REVIEW.md Backlog, tests section 98; owner decision 18: 60 frames)
+status: ASSIGNED 859151f (REVIEW item 5, tests section 98; owner decision 18: 60 frames)
 area: atk   deps: -   size: S
 why: Ours: max 40 frames, 1.367× damage. Melee: charge holds for up to 60 frames, damage multiplier up to 1.3671 [verify], and KB grows through damage only. Release is automatic at the end.
 spec: Charge max 60 frames (the GDD may keep 40 as a deliberate deviation; low time-to-kill is a valid reason). Record the decision in the deviations table.
@@ -336,7 +336,7 @@ spec: Replace `hitThisMove` with a per-victim hit record keyed by hitbox group, 
 done when: a dummy multi-hit move with 3 groups hits 3 times. Every current move still hits exactly once (all KO targets unchanged).
 
 ### M0-ATK-04 Hitbox priority within a move
-status: ASSIGNED 210c294 ([READY] in REVIEW.md Backlog, tests section 88; independent of M0-ATK-03 in practice: works with or without hit groups)
+status: ASSIGNED 859151f (REVIEW item 3, tests section 88; independent of M0-ATK-03 in practice: works with or without hit groups)
 area: atk   deps: M0-ATK-03   size: S
 why: When several circles of the same move overlap a victim on the same frame, Melee uses the lowest hitbox ID (sweet spot vs sour spot). Ours: "any active circle" with one shared set of damage values.
 spec: Each hitbox circle may carry its own dmg/bkb/kbg/angle (defaults to the move's). On overlap the lowest-index circle wins. This enables sweetspots (Blade's tipper, M2-FTR-BLADE).
@@ -357,7 +357,7 @@ spec: Measure, in browser-check with synthetic events, the frames from input to 
 done when: the measured numbers are in the GDD. Any path over budget gets a follow-up item.
 
 ### M0-INPUT-02 Analog stick ranges
-status: ASSIGNED 4db19d1 (STICK table VERIFIED 4db19d1, section 83 promoted; REVIEW item 2 = M0-INPUT-02b: 4db19d1 also replaced same-value literals outside the input functions (spawnParticles, air dodge, ledgeOptions, throw direction) with STICK.trigger / STICK.button)
+status: DONE faeb2d0 (verified at review 859151f: STICK table 4db19d1, non-input literals restored faeb2d0; section 83 promoted)
 area: input   deps: -   size: S
 why: Melee uses an 80-unit stick range with specific thresholds: walk ranges, dash at 0.8 (0.8125 [verify]), tilt vs smash, the crouch threshold, the platform drop threshold, and the "hard press" for shield drop. Ours: deadzone 0.15 and dash at 0.6 on touch.
 spec: Write a single `STICK` constant table (deadzone, walkSlow, walkMid, walkFast, dash, crouch, platformDrop, tiltMax, smashFlick) used by every stick read. Keyboard maps to full values. Touch maps its radius to the same table.

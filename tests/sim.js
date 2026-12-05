@@ -2843,24 +2843,24 @@ function poseOf(g, q) {
   const none = run({ keys: () => [] });
   check('M0-HIT-06 guard: no stick input during hitlag leaves the victim where it was hit (dx 0, dy 0)', Math.abs(none.dx) < 0.01 && Math.abs(none.dy) < 0.01, JSON.stringify(none));
   const sdi1 = run({ keys: k => (k === 2 ? ['KeyA'] : []) });
-  todo('M0-HIT-06: one SDI flick (left, on hitlag frame 2 only) moves the victim 6 Melee units = 31.56 (+-0.5) left, nothing else',
+  check('M0-HIT-06: one SDI flick (left, on hitlag frame 2 only) moves the victim 6 Melee units = 31.56 (+-0.5) left, nothing else',
     Math.abs(sdi1.dx + SDI) <= 0.5 && Math.abs(sdi1.dy) < 0.01, JSON.stringify(sdi1));
   const asL = run({ keys: () => ['KeyA'] });
-  todo('M0-HIT-06: ASDI with the control stick: left held from before the hit (no new direction, so no SDI) moves the victim 3 Melee units = 15.78 (+-0.3) left by the end of the last hitlag frame',
+  check('M0-HIT-06: ASDI with the control stick: left held from before the hit (no new direction, so no SDI) moves the victim 3 Melee units = 15.78 (+-0.3) left by the end of the last hitlag frame',
     Math.abs(asL.dx + ASDI) <= 0.3 && Math.abs(asL.dy) < 0.01, JSON.stringify(asL));
   const padL = run({ pad: () => [-1, 0, 0, 0] }), padC = run({ pad: () => [-1, 0, 1, 0] });
-  todo('M0-HIT-06: ASDI on a pad: left stick left alone -> 15.78 left; a held C-stick (right stick right) overrides it -> 15.78 right (+-0.3)',
+  check('M0-HIT-06: ASDI on a pad: left stick left alone -> 15.78 left; a held C-stick (right stick right) overrides it -> 15.78 right (+-0.3)',
     Math.abs(padL.dx + ASDI) <= 0.3 && Math.abs(padC.dx - ASDI) <= 0.3, JSON.stringify({ padL, padC }));
   const fhNo = run({ grounded: true, dmg: 5, bkb: 40, angle: 80, keys: () => [] });
   const fh = run({ grounded: true, dmg: 5, bkb: 40, angle: 80, keys: (k) => (k >= 1 ? ['KeyS'] : []) });
   const fhHi = run({ grounded: true, dmg: 5, bkb: 60, angle: 80, keys: (k) => (k >= 1 ? ['KeyS'] : []) });
-  todo('M0-HIT-06: ASDI down (floorhug): a grounded, non-crouching victim hit at 80 deg with kb ~60 stays on the ground (kbVy 0, 0 airborne frames in 20) when down is held on the last hitlag frame; without down it is lifted; at kb ~80.5 (tumble) down does not keep it grounded',
+  check('M0-HIT-06: ASDI down (floorhug): a grounded, non-crouching victim hit at 80 deg with kb ~60 stays on the ground (kbVy 0, 0 airborne frames in 20) when down is held on the last hitlag frame; without down it is lifted; at kb ~80.5 (tumble) down does not keep it grounded',
     fh.kb < 80 && fh.kbVy === 0 && fh.airFrames === 0 && fhNo.airFrames > 0 && fhHi.kb >= 80 && fhHi.airFrames > 0, JSON.stringify({ fh, fhNo, fhHi }));
   const ccHeld = run({ grounded: true, dmg: 5, bkb: 70, angle: 45, keys: () => ['KeyS'] });
   // Review 4db19d1 (implementer at f732af2 was right): a crouch-cancelled 5% hit has hitlag 2, so the old `k < 4` never released down.
   // Down is now held before the hit (k 0) and on every hitlag frame except the last one (k === hs).
   const ccRel = run({ grounded: true, dmg: 5, bkb: 70, angle: 45, keys: (k, hs) => (k === 0 || k < hs ? ['KeyS'] : []) });
-  todo('M0-HIT-06: crouch cancel + ASDI down replaces the old kb < 60 stand-in: a CC 45-deg hit (raw kb ~90 -> 60.3, above the old 60 cut-off) stays grounded when down is held through hitlag, and is lifted when down is released on the last hitlag frame',
+  check('M0-HIT-06: crouch cancel + ASDI down replaces the old kb < 60 stand-in: a CC 45-deg hit (raw kb ~90 -> 60.3, above the old 60 cut-off) stays grounded when down is held through hitlag, and is lifted when down is released on the last hitlag frame',
     ccHeld.crouch && ccHeld.kb >= 60 && ccHeld.kb < 80 && ccHeld.airFrames === 0 && ccRel.crouch && ccRel.airFrames > 0, JSON.stringify({ ccHeld, ccRel }));
 }
 
@@ -2970,7 +2970,7 @@ function poseOf(g, q) {
     JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, [x.full.rise, x.lastSquat.rise, x.afterTakeoff.rise]]))) + ' (full, released on last squat frame, released 1 after takeoff)');
   // Review 4db19d1: 3101808 stores `p.squatHeld = !!inp.jump` on every jumpsquat update INCLUDING the takeoff update (jumpsquat + 1),
   // so holding exactly the jumpsquat frames (1..n) and releasing on the takeoff update gives a short hop (Stick 91, want 197).
-  todo('M0-MOV-01b: the hop is read on the last jumpsquat frame, not the takeoff update: jump held on updates 1..jumpsquat only (released on the takeoff update) = full hop (rise within 5 of holding)',
+  check('M0-MOV-01b: the hop is read on the last jumpsquat frame, not the takeoff update: jump held on updates 1..jumpsquat only (released on the takeoff update) = full hop (rise within 5 of holding)',
     Object.keys(JS).every(f => Math.abs(r[f].squatOnly.rise - r[f].full.rise) <= 5),
     JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, [x.full.rise, x.squatOnly.rise]]))) + ' (full, held for exactly jumpsquat updates)');
   const js = tryVal(() => boot().FIGHTERS);
@@ -3006,7 +3006,7 @@ function poseOf(g, q) {
     g.setJoy(0.5, 0.5); g.update(); g.keys.ShiftLeft = true; g.update(); g.keys.ShiftLeft = false; g.setJoy(0, 0);
     return a.action && a.action.type === 'airdodge' ? a.action.mag : 'no airdodge';
   })();
-  todo('M0-INPUT-02b: STICK is read only by sampleP1Input / pollPadButtons (spawnParticles, controlPlayer, ledgeOptions, actionInput use their own literals), and with STICK.trigger = STICK.button = 0.95 a 0.71 stick air dodge still goes diagonally (mag 1)',
+  check('M0-INPUT-02b: STICK is read only by sampleP1Input / pollPadButtons (spawnParticles, controlPlayer, ledgeOptions, actionInput use their own literals), and with STICK.trigger = STICK.button = 0.95 a 0.71 stick air dodge still goes diagonally (mag 1)',
     outside.length === 0 && adMag === 1, `STICK outside the input functions: ${JSON.stringify(outside)}; air dodge mag ${adMag}`);
 }
 
@@ -3061,9 +3061,9 @@ function poseOf(g, q) {
   const r = {}; for (const f of Object.keys(WANT)) r[f] = { roll: dodge(f, 'roll'), spotdodge: dodge(f, 'spotdodge'), airdodge: dodge(f, 'airdodge') };
   const ok = (m, w) => m.dur === w[0] && m.inv && m.inv[0] === w[1] && m.inv[1] === w[2];
   check('M0-DEF-03 (guard): the frame-counter convention: Stick spot dodge today measures 22 frames, intangible 2-16 (= ACTIONS)', (() => { const A = g0.opt('ACTIONS'); return A.spotdodge.dur !== 22 || ok(r.stick.spotdodge, [22, 2, 16]) || ok(r.stick.spotdodge, WANT.stick.spotdodge); })(), JSON.stringify(r.stick.spotdodge));
-  todo('M0-DEF-03: roll and spot dodge per fighter: Stick 31 (4-19) / 27 (2-18), Zip 31 (4-19) / 22 (2-15), Brick 34 (4-19) / 32 (3-20)',
+  check('M0-DEF-03: roll and spot dodge per fighter: Stick 31 (4-19) / 27 (2-18), Zip 31 (4-19) / 22 (2-15), Brick 34 (4-19) / 32 (3-20)',
     Object.keys(WANT).every(f => ok(r[f].roll, WANT[f].roll) && ok(r[f].spotdodge, WANT[f].spotdodge)), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, { roll: x.roll, spot: x.spotdodge }]))));
-  todo('M0-DEF-03: air dodge 49 frames, intangible 4-29, every fighter', Object.keys(WANT).every(f => ok(r[f].airdodge, [49, 4, 29])), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, x.airdodge]))));
+  check('M0-DEF-03: air dodge 49 frames, intangible 4-29, every fighter', Object.keys(WANT).every(f => ok(r[f].airdodge, [49, 4, 29])), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, x.airdodge]))));
   check('M0-DEF-03 (guard): a roll still travels 70-78 units for every fighter', Object.keys(WANT).every(f => r[f].roll.dist >= 70 && r[f].roll.dist <= 78), Object.keys(WANT).map(f => f + ' ' + r[f].roll.dist).join(', '));
 }
 
@@ -3082,10 +3082,10 @@ function poseOf(g, q) {
   };
   const r = { zip: wavedash('zip'), stick: wavedash('stick'), brick: wavedash('brick') };
   check('M0-DEF-04 (guard): every fighter can wavedash (slides 40+ units) with a 10-frame landing', Object.values(r).every(x => x.dist >= 40 && x.lag === 10), JSON.stringify(r));
-  todo('M0-DEF-04: wavedash length by traction: Zip > Stick > Brick, each at least 8 units apart', r.zip.dist >= r.stick.dist + 8 && r.stick.dist >= r.brick.dist + 8, JSON.stringify(r));
+  check('M0-DEF-04: wavedash length by traction: Zip > Stick > Brick, each at least 8 units apart', r.zip.dist >= r.stick.dist + 8 && r.stick.dist >= r.brick.dist + 8, JSON.stringify(r));
 }
 
-// ---------- 87. [READY] ROADMAP M0-LEDGE-01: Melee ledge intangibility on every grab, 29-frame regrab lock (TODO until assigned and verified) ----------
+// ---------- 87. ROADMAP M0-LEDGE-01: Melee ledge intangibility on every grab, 29-frame regrab lock (VERIFIED 859151f at review 859151f) ----------
 // Melee (SmashWiki Edge / Ledgestall / Haxdash): grabbing the ledge gives intangibility for the 7-frame catch plus 30 frames (37), on
 // EVERY grab (refreshing it is what ledgestalling is), and after letting go the ledge can't be regrabbed for 29 frames. Ours: 30
 // frames on the first grab per airtime only, 20-frame regrab lock after a drop. (The ledge-grab limit belongs to the rule sets, M3-RULE-05.)
@@ -3104,11 +3104,11 @@ function poseOf(g, q) {
   };
   const r = run();
   check('M0-LEDGE-01 (guard): the setup grabs the ledge, drops with down and regrabs', r.grabbed1 && r.dropped && r.relock > 0, JSON.stringify(r));
-  todo('[READY] M0-LEDGE-01: every ledge grab is intangible for 37 frames (7-frame catch + 30), the regrab too', r.inv1 === 37 && r.inv2 === 37, JSON.stringify(r));
-  todo('[READY] M0-LEDGE-01: after a drop the ledge is taken again on frame 29 or 30 at the earliest (29-frame regrab lock; today 20)', r.relock === 29 || r.relock === 30, JSON.stringify(r));
+  check('M0-LEDGE-01: every ledge grab is intangible for 37 frames (7-frame catch + 30), the regrab too', r.inv1 === 37 && r.inv2 === 37, JSON.stringify(r));
+  check('M0-LEDGE-01: after a drop the ledge is taken again on frame 29 or 30 at the earliest (29-frame regrab lock; today 20)', r.relock === 29 || r.relock === 30, JSON.stringify(r));
 }
 
-// ---------- 88. [READY] ROADMAP M0-ATK-04: per-circle hit data, lowest circle wins (TODO until assigned and verified) ----------
+// ---------- 88. ROADMAP M0-ATK-04: per-circle hit data, lowest circle wins (assigned at 859151f, TODO until verified) ----------
 // Melee: when several hitboxes of one move overlap the victim, the lowest hitbox ID wins (sweet spot vs sour spot, Marth's tipper).
 // Ours: any active circle hits with the move's single dmg/bkb/kbg/angle. Target: a circle may carry its own dmg / bkb / kbg / angle
 // (merged before heavy / charge / fighter power); on overlap the lowest-index circle's values are used.
@@ -3121,13 +3121,13 @@ function poseOf(g, q) {
     return v.hp;
   };
   const both = hitAt(40), sourOnly = hitAt(5);
-  todo('[READY] M0-ATK-04: a victim overlapped by the sweet circle (index 0, dmg 20) and the sour one takes the sweet 20%; a victim only in the sour circle takes the move\'s 5%',
+  todo('M0-ATK-04: a victim overlapped by the sweet circle (index 0, dmg 20) and the sour one takes the sweet 20%; a victim only in the sour circle takes the move\'s 5%',
     both === 20 && sourOnly === 5, `both circles ${both}%, sour only ${sourOnly}%`);
   const hc = tryVal(() => boot().opt('hitCircle'));
-  todo('[READY] M0-ATK-04: function hitCircle exists (returns the lowest overlapping active circle index, -1 for none) and hitTest uses it', typeof hc === 'function' && /function hitTest[\s\S]{0,300}hitCircle\(/.test(html), typeof hc);
+  todo('M0-ATK-04: function hitCircle exists (returns the lowest overlapping active circle index, -1 for none) and hitTest uses it', typeof hc === 'function' && /function hitTest[\s\S]{0,300}hitCircle\(/.test(html), typeof hc);
 }
 
-// ---------- 89. [READY] ROADMAP M0-DEF-02b: shield pushback grows with damage, grounded attacker pushed too (TODO until assigned and verified) ----------
+// ---------- 89. ROADMAP M0-DEF-02b: shield pushback grows with damage, grounded attacker pushed too (assigned at 859151f, TODO until verified) ----------
 // Melee (full press; ssbm_utils on_hit.rs): defender pushback velocity = (floor(d) * 0.09 + 0.4) * 0.6 Melee units/frame, capped at 2.0;
 // attacker = floor(d) * 0.07 + 0.02. With the GDD scale (5.26 ours per Melee unit): defender 0.284 d + 1.26 (cap 10.5), attacker 0.368 d + 0.105.
 // Ours: a flat `victim.vx += dir * 2.5` for every hit and nothing for the attacker. Measured: distance each player slides in 40 frames.
@@ -3140,8 +3140,8 @@ function poseOf(g, q) {
     return { def: Math.round(Math.abs(v.x - vx0) * 10) / 10, att: Math.round((a.x - ax0) * 10) / 10 };
   };
   const r = { d5: push(5), d12: push(12), d20: push(20) };
-  todo('[READY] M0-DEF-02b: defender pushback grows with damage: 20% slides at least 1.5x as far as 5%, and 12% lies in between', r.d20.def >= r.d5.def * 1.5 && r.d12.def > r.d5.def && r.d12.def < r.d20.def, JSON.stringify(r));
-  todo('[READY] M0-DEF-02b: a grounded attacker hitting a shield is pushed away from it (12%: 5+ units)', r.d12.att >= 5, JSON.stringify(r));
+  todo('M0-DEF-02b: defender pushback grows with damage: 20% slides at least 1.5x as far as 5%, and 12% lies in between', r.d20.def >= r.d5.def * 1.5 && r.d12.def > r.d5.def && r.d12.def < r.d20.def, JSON.stringify(r));
+  todo('M0-DEF-02b: a grounded attacker hitting a shield is pushed away from it (12%: 5+ units)', r.d12.att >= 5, JSON.stringify(r));
 }
 
 // ---------- 90. [READY] ROADMAP M1-ENG-03: event bus between sim and presentation (critical path) (TODO until assigned and verified) ----------
@@ -3348,7 +3348,7 @@ function poseOf(g, q) {
   todo('[READY] M1-TECH-03: sliding off the edge during aerial landing lag ends the lag (no action one frame after leaving the platform)', r.landedLag && r.offAt >= 0 && r.actAfterOff === null, JSON.stringify(r));
 }
 
-// ---------- 98. [READY] ROADMAP M0-ATK-02: smash charge up to 60 frames (owner decision 18) (TODO until assigned and verified) ----------
+// ---------- 98. ROADMAP M0-ATK-02: smash charge up to 60 frames (owner decision 18) (assigned at 859151f, TODO until verified) ----------
 // Melee: a smash charges for up to 60 frames (x1.367 at full) and then releases. Ours: CHARGE_MAX 40 + CHARGE_HOLD 30 (fires on
 // update 78 when held). Target: CHARGE_MAX 60, released at full charge (held: the fsmash starts on update 68), x1.367 at full,
 // linear in between (released after 30 updates: about 1.135).
@@ -3357,7 +3357,7 @@ function poseOf(g, q) {
     for (let f = 1; f <= 120; f++) { g.keys.KeyJ = rel ? f <= rel : true; g.update(); if (start < 0 && a.attackType) { start = f; break; } }
     g.keys.KeyJ = false; return { start, type: a.attackType, mult: +(a.chargeMult || 1).toFixed(3) }; };
   const full = hold(), part = hold(30);
-  todo('[READY] M0-ATK-02: holding a smash charges 60 frames then fires (fsmash starts on update 67-69) at x1.367; released after 30 updates the multiplier is 1.12-1.15',
+  todo('M0-ATK-02: holding a smash charges 60 frames then fires (fsmash starts on update 67-69) at x1.367; released after 30 updates the multiplier is 1.12-1.15',
     full.type === 'fsmash' && full.start >= 67 && full.start <= 69 && Math.abs(full.mult - 1.367) < 0.002 && part.mult >= 1.12 && part.mult <= 1.15, JSON.stringify({ full, part }));
 }
 
@@ -4094,6 +4094,59 @@ function poseOf(g, q) {
     g.keys.KeyL = false; return { hitAt, rings }; };
   const ps = ring(2), normal = ring(8);
   todo('[READY] M1-ART-03: a powershield draws a white ring (#e8fbff) around the shield right after the hit; a normal block does not', ps.hitAt > 0 && ps.rings >= 1 && normal.hitAt > 0 && normal.rings === 0, JSON.stringify({ ps, normal }));
+}
+
+// ---------- 140. ROADMAP M0-DEF-04b / M0-HIT-06b: regressions found at review 859151f (TODO until assigned and verified) ----------
+// M0-DEF-04b: 42d4a65 replaced `p.vx *= 0.4;   // the slide stops short on contact` in stepAction's 'slide' case with a copy of the
+// update() friction line, so a slide attack no longer stops on contact (Stick: speed 7.62 -> 6.45 on the hit frame, slides 72 units
+// past the hit point; before: 7.62 -> 2.8, 31 units). Measured: the attacker's vx on the update before and the update of the hit.
+{
+  const slideHit = fighter => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), v = p(g, 1); a.facing = 1; g.startAction(a, 'slide', { slide: true }); a.vx = 9; v.x = a.x + 45; v.y = a.y;
+    let pre = null, post = null, hitX = null;
+    for (let i = 0; i < 40; i++) { const h = v.hp, vx = a.vx; g.update(); if (v.hp > h && hitX === null) { pre = vx; post = a.vx; hitX = a.x; } }
+    return { pre: pre === null ? null : +pre.toFixed(2), post: post === null ? null : +post.toFixed(2), after: hitX === null ? null : Math.round(a.x - hitX) };
+  };
+  const r = { stick: slideHit('stick'), zip: slideHit('zip'), brick: slideHit('brick') };
+  check('M0-DEF-04b (guard): the slide attack connects for every fighter', Object.values(r).every(x => x.pre !== null), JSON.stringify(r));
+  todo('M0-DEF-04b: a slide attack stops short on contact again: speed on the hit update <= 0.45 x the update before, every fighter; Stick slides <= 35 units after the hit',
+    Object.values(r).every(x => x.pre !== null && x.post <= 0.45 * x.pre) && r.stick.after <= 35, JSON.stringify(r));
+}
+// M0-HIT-06b: SDI (31.56 per flick since f9d65d6) and ASDI (15.78) move the victim with no collision, so a victim can be pushed
+// through the main stage's top, into its side wall or up through its underside (Melee: SDI / ASDI are collision-checked; you
+// cannot SDI through the ground or a wall). Measured at HEAD: feet 8 above the top + one down flick -> 24 below the top;
+// beside the body + 3 flicks toward it -> 75 units inside the body, still inside 6 frames later; under the body + 3 flicks up ->
+// through the body to 27 above the top. P1 is the victim (keyboard flicks: a new direction on every other hitlag frame).
+{
+  const sdiRun = (place, key, flicks, holdBefore) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const v = p(g, 0), a = p(g, 1), main = g.platforms()[0];
+    const L = main.x - g.opt('BODY_HALF_W'), R = main.x + main.w + g.opt('BODY_HALF_W'), bot = main.y + main.depth;
+    if (holdBefore) { Object.assign(v, { x: main.x + 300, y: main.y - 400, onGround: false, vx: 0, vy: 0 }); g.keys[key] = true; g.update(); }
+    place(v, main, L, R, bot); Object.assign(v, { vx: 0, vy: 0, onGround: false, hp: 50 });
+    g.opt('applyHit')(a, v, 10, 30, 90, 100, {}); v.kbVx = 0; v.kbVy = 0;
+    const hs = v.hitstop, tr = [];
+    for (let i = 0; i < hs + 10; i++) {
+      if (!holdBefore) g.keys[key] = i < hs && i < flicks * 2 && i % 2 === 0;
+      g.update(); tr.push({ x: v.x, feet: v.y + 40, head: v.y - 30 });
+    }
+    g.keys[key] = false;
+    return { main, L, R, bot, hs, tr };
+  };
+  const down = sdiRun((v, m) => { v.x = m.x + 300; v.y = m.y - 48; }, 'ArrowDown', 1);
+  const downMax = Math.max(...down.tr.slice(0, down.hs).map(t => t.feet - down.main.y));
+  const side = sdiRun((v, m, L) => { v.x = L - 10; v.y = m.y + 20; }, 'ArrowRight', 3);
+  const sideIn = Math.max(...side.tr.map(t => (t.feet > side.main.y + side.main.h + 14 && t.head < side.bot) ? t.x - side.L : -1));
+  const up = sdiRun((v, m, L, R, bot) => { v.x = m.x + 300; v.y = bot + 40; }, 'ArrowUp', 3);
+  const upMin = Math.min(...up.tr.map(t => t.head - up.bot));
+  const asdi = sdiRun((v, m) => { v.x = m.x + 300; v.y = m.y - 48; }, 'ArrowDown', 0, true);
+  const asdiEnd = asdi.tr[asdi.hs - 1].feet - asdi.main.y;
+  const r = { sdiDownFeetBelowTop: +downMax.toFixed(1), sdiSideIntoBody: Math.round(sideIn), sdiUpHeadAboveBottom: Math.round(-upMin), asdiDownFeetBelowTop: +asdiEnd.toFixed(1) };
+  todo('M0-HIT-06b: SDI down from 8 above the stage top stops at the top (feet never more than 0.5 below it during hitlag)', downMax <= 0.5, JSON.stringify(r));
+  todo('M0-HIT-06b: SDI toward the side of the stage body never puts the victim inside it (x stays <= the wall line while below the landing band)', sideIn <= 0.5, JSON.stringify(r));
+  todo('M0-HIT-06b: SDI up from under the stage body never pushes the head into it (head stays >= the body bottom - 0.5)', upMin >= -0.5, JSON.stringify(r));
+  todo('M0-HIT-06b: ASDI down (held from before the hit) from 8 above the top ends hitlag with the feet at most 0.5 below the top', asdiEnd <= 0.5, JSON.stringify(r));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
