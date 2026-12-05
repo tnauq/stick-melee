@@ -1,3 +1,14 @@
+## 2026-12-05T10:48-06:00 [REVIEW] reviewed 65a6a14
+- Health OK: `REVIEWER=1 bash tools/check.sh` passes, index.html 2405 lines, script parses, all fuzzes clean.
+- Tests 475/475 (467 + 5 promoted + 3 new since 590135f from owner sessions); TODO 0/98.
+- DEV_RULES violations: index.html none. Process: `776cd87` appended its CHANGELOG entry at the bottom; `tools/check.sh` now refuses any CHANGELOG.md change except new lines at line 1 (DEV_RULES "Committing" updated).
+- VERIFIED: M0-ATK-03 hit groups (`19b1af8`), M0-GRAB-03 throws as data (`8682b23`), M0-GRAB-02 dash grab (`55da166`); TODO lines promoted to check() (sections 78-80).
+- SKIPPED by the implementer: M0-HIT-05b (3 passes) and M0-HIT-06; M0-MOV-01 (backlog) reverted after breaking the section 84 guard.
+- Test fixes (reviewer bugs found from the implementer's report): section 9 `launchAngle` now steps through hitlag before measuring DI (DI is read on the last hitlag frame); the M0-HIT-05b grounded-0-deg UP line measures `kbVy 0` and no rise after hitlag instead of airborne frames (the SDI step during hitlag lifted the victim). Both still pass / fail at HEAD as before.
+- ROADMAP: M0-ATK-03, M0-GRAB-03, M0-GRAB-02 DONE; M0-HIT-05, M0-HIT-06, M0-MOV-01, M0-MOV-02b, M0-INPUT-02 ASSIGNED 65a6a14. M0 26/48.
+- GDD: grabs / dash grab, throws data, hit-rule rows updated.
+- Assigned (5): 1 M0-HIT-05b DI rewrite (with the float-zero pitfall), 2 M0-HIT-06 SDI/ASDI (constant renamed to MELEE_SCALE to match M0-HIT-09a), 3 M0-MOV-01 jumpsquat (with a debugging plan for the air-jump guard), 4 M0-MOV-02b air jumps, 5 M0-INPUT-02 STICK table.
+
 ## 2026-12-05T10:21 [IMPLEMENT] SKIPPED M0-HIT-06 SDI/ASDI Melee units and floorhugging
 - Depends on the DI rewrite (item 3) which was skipped this pass due to the remaining airFrames and old-check issues.
 - Not attempted.

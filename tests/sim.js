@@ -344,6 +344,8 @@ function launchAngle(victimIdx, stick) {
   if (stick) { g.keys[stick] = true; }
   g.startAttack(a, 'ftilt');
   for (let i = 0; i < 12; i++) { v.x = a.x + 40 * a.facing; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; const h = v.hp; g.update(); if (v.hp > h) break; }
+  // Review 65a6a14: DI is read on the last hitlag frame (M0-HIT-05), so step through the hitlag with the stick still held.
+  for (let k = 0; k < 30 && v.hitstop > 0; k++) g.update();
   if (stick) g.keys[stick] = false;
   return Math.atan2(-v.kbVy, v.kbVx * a.facing) * 180 / Math.PI;
 }
@@ -2524,8 +2526,11 @@ function gestureAudio() {
   todo('M0-HIT-05b: a crouch-cancelled 45-deg hit with kb < 60 (down held through hitlag) keeps kbVy 0 after hitlag and the victim never leaves the ground in the next 20 frames',
     ccH.crouch && ccH.kb < 60 && ccH.kbVy === 0 && ccH.airFrames === 0 && ccH.lift < 0.5, JSON.stringify(ccH));
   const up0 = gHit({ keys: k => (k >= 1 ? ['KeyW'] : []), bkb: 30, angle: 0 });
-  todo('M0-HIT-05b: no DI on a grounded 0-deg hit: stick UP held on every hitlag frame leaves kbVy 0 after hitlag and the victim on the ground for 20 frames',
-    up0.kbVy === 0 && up0.airFrames === 0, JSON.stringify(up0));
+  // Review 65a6a14: the stick goes up on hitlag frame 1, which is also a new-direction SDI input (6 units up today), so the
+  // victim may be a few units in the air when hitlag ends and fall back (implementer: airFrames 3, lift 0). DI is what this
+  // line measures: kbVy 0 after hitlag and no rise at all after it.
+  todo('M0-HIT-05b: no DI on a grounded 0-deg hit: stick UP held on every hitlag frame leaves kbVy 0 after hitlag and the victim never rises after hitlag (lift < 0.5 in 20 frames; a grounded SDI step during hitlag is allowed)',
+    up0.kbVy === 0 && up0.lift < 0.5, JSON.stringify(up0));
   const airHf = (() => { const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
     Object.assign(v, { x: pl.x + pl.w / 2, y: pl.y - 300, onGround: false, vx: 0, vy: 0 }); Object.assign(a, { x: v.x + 40, y: v.y, facing: -1 });
     g.keys.KeyA = true; g.keys.KeyS = true; g.update(); g.opt('applyHit')(a, v, 12, 60, 45, 100);
@@ -2847,7 +2852,7 @@ function poseOf(g, q) {
     ccHeld.crouch && ccHeld.kb >= 60 && ccHeld.kb < 80 && ccHeld.airFrames === 0 && ccRel.crouch && ccRel.airFrames > 0, JSON.stringify({ ccHeld, ccRel }));
 }
 
-// ---------- 78. ROADMAP M0-ATK-03: hit groups for multi-hit moves (assigned at 7394cf4, TODO until verified) ----------
+// ---------- 78. ROADMAP M0-ATK-03: hit groups for multi-hit moves (VERIFIED 19b1af8) ----------
 // Melee moves can hit the same victim more than once (drills, multi-hit jabs). `attacks[t].rehit` lists the attack frames at which
 // a new hit group starts; a victim can be hit once per group. Every current move has no rehit and still hits exactly once.
 {
@@ -2859,13 +2864,13 @@ function poseOf(g, q) {
   };
   const drill = g => { g.attacks.drill = { startup: 2, active: 9, recovery: 4, dmg: 2, bkb: 0, kbg: 0, angle: 0, rehit: [6, 9], hitboxes: [{ joint: 'body', dx: 20, dy: 0, r: 30 }] }; };
   const d = pinnedHits('drill', drill);
-  todo('M0-ATK-03: a dummy move with rehit [6, 9] (3 hit groups over active frames 3-11) hits a pinned victim 3 times for 2% each (6%)', d.hits === 3 && d.hp === 6, JSON.stringify(d));
+  check('M0-ATK-03: a dummy move with rehit [6, 9] (3 hit groups over active frames 3-11) hits a pinned victim 3 times for 2% each (6%)', d.hits === 3 && d.hp === 6, JSON.stringify(d));
   const once = {}; for (const t of ['jab', 'ftilt', 'utilt', 'dtilt', 'fsmash', 'usmash', 'dsmash', 'dashatk', 'nspecial', 'sspecial', 'dspecial']) once[t] = pinnedHits(t);
   check('M0-ATK-03 (guard): every current ground move hits a pinned victim exactly once for its listed damage',
     Object.entries(once).every(([t, r]) => r.hits === 1 && r.hp === g0.attacks[t].dmg), JSON.stringify(once));
 }
 
-// ---------- 79. ROADMAP M0-GRAB-03: throws as data with fighter overrides and a per-throw release frame (assigned at 7394cf4, TODO until verified) ----------
+// ---------- 79. ROADMAP M0-GRAB-03: throws as data with fighter overrides and a per-throw release frame (VERIFIED 8682b23) ----------
 // `throwData(p, kind)` merges THROWS[kind] (each with `release`, default 8) with FIGHTERS[key].throws[kind]; stepAction's throw
 // releases on that frame with those values. Measured: the frame the victim leaves 'grabbed' and the damage it takes.
 {
@@ -2882,14 +2887,14 @@ function poseOf(g, q) {
   check('M0-GRAB-03 (guard): every throw releases on frame 8 with its THROWS damage (8/10/6/6)',
     base.fthrow.release === 8 && base.fthrow.dmg === 8 && base.bthrow.dmg === 10 && base.uthrow.dmg === 6 && base.dthrow.dmg === 6 && Object.values(base).every(r => r.release === 8), JSON.stringify(base));
   const ov = throwRun('fthrow', { fthrow: { dmg: 20, release: 12 } });
-  todo('M0-GRAB-03: a fighter override FIGHTERS[key].throws.fthrow = { dmg: 20, release: 12 } releases on frame 12 for 20%; the other throws keep their base values',
+  check('M0-GRAB-03: a fighter override FIGHTERS[key].throws.fthrow = { dmg: 20, release: 12 } releases on frame 12 for 20%; the other throws keep their base values',
     ov.release === 12 && ov.dmg === 20 && throwRun('bthrow', { fthrow: { dmg: 20, release: 12 } }).dmg === 10, JSON.stringify(ov));
   const T = g0.opt('THROWS'), tdf = tryVal(() => boot().opt('throwData'));
-  todo('M0-GRAB-03: every THROWS entry has release 8 and throwData is a function',
+  check('M0-GRAB-03: every THROWS entry has release 8 and throwData is a function',
     !!T && Object.values(T).every(x => x.release === 8) && typeof tdf === 'function', `${JSON.stringify(T)}, throwData ${typeof tdf}`);
 }
 
-// ---------- 80. ROADMAP M0-GRAB-02: dash grab (assigned at 590135f, TODO until verified) ----------
+// ---------- 80. ROADMAP M0-GRAB-02: dash grab (VERIFIED 55da166) ----------
 // Melee: standing grab active frames 7-8 of 30; dash grab active 11-12 of 40 with longer reach (M2K's frame data). Ours has
 // only the standing grab: Z while dashing starts the same 30-frame grab. Measured with the Z key on a grounded P1.
 {
@@ -2906,8 +2911,8 @@ function poseOf(g, q) {
   };
   const st = grabRun(false), dg = grabRun(true), dgHit = grabRun(true, 62), stFar = grabRun(false, 62), stHit = grabRun(false, 40);
   check('M0-GRAB-02 (guard): Z standing still starts the 30-frame standing grab, catches at 40 units on frame 7-8 and misses at 62 units', st.type === 'grab' && st.frames === 29 && stFar.grabbedAt < 0 && (stHit.grabbedAt === 7 || stHit.grabbedAt === 8), `standing whiff ${JSON.stringify(st)} (29 updates = the 30-frame action counting the press frame), at 40 ${JSON.stringify(stHit)}, at 62 ${JSON.stringify(stFar)}`);
-  todo('M0-GRAB-02: Z while dashing starts ACTIONS.dashgrab, 40 frames on a whiff (28 frames of end lag after its active frames 11-12)', dg.type === 'dashgrab' && dg.frames === 39, JSON.stringify(dg) + ' (39 updates = a 40-frame action, same counting as the 29 of the standing grab)');
-  todo('M0-GRAB-02: the dash grab reaches a victim held 62 units ahead (standing grab reach 54) and catches on frame 11 or 12', dgHit.type === 'dashgrab' && (dgHit.grabbedAt === 11 || dgHit.grabbedAt === 12), JSON.stringify(dgHit));
+  check('M0-GRAB-02: Z while dashing starts ACTIONS.dashgrab, 40 frames on a whiff (28 frames of end lag after its active frames 11-12)', dg.type === 'dashgrab' && dg.frames === 39, JSON.stringify(dg) + ' (39 updates = a 40-frame action, same counting as the 29 of the standing grab)');
+  check('M0-GRAB-02: the dash grab reaches a victim held 62 units ahead (standing grab reach 54) and catches on frame 11 or 12', dgHit.type === 'dashgrab' && (dgHit.grabbedAt === 11 || dgHit.grabbedAt === 12), JSON.stringify(dgHit));
 }
 
 // ---------- 81. ROADMAP M0-ATK-01: per-fighter landing lag (VERIFIED ad91fee, review 590135f) ----------
@@ -2930,7 +2935,7 @@ function poseOf(g, q) {
     o[0] === 30 && o[1] === 15 && o[2] === 36 && o[3] === 22, JSON.stringify(o));
 }
 
-// ---------- 82. [READY] ROADMAP M0-MOV-01: per-fighter jumpsquat, hop height decided at takeoff (TODO until assigned and verified) ----------
+// ---------- 82. ROADMAP M0-MOV-01: per-fighter jumpsquat, hop height decided at takeoff (assigned at 65a6a14, TODO until verified) ----------
 // Melee: jumpsquat length is per character, and the hop is a short hop iff jump is no longer held on the last jumpsquat frame
 // (no late-release window after takeoff). Targets (ROADMAP): Stick 4, Zip 3, Brick 6 frames on the ground, counting the press frame.
 // Today every fighter leaves the ground on the 3rd update and a release up to 4 frames after takeoff still gives a short hop.
@@ -2946,17 +2951,17 @@ function poseOf(g, q) {
     const n = JS[f];
     r[f] = { full: hop(f, 30), lastSquat: hop(f, n - 1), afterTakeoff: hop(f, n + 2) };
   }
-  todo('[READY] M0-MOV-01: jumpsquat per fighter: holding jump leaves the ground on update jumpsquat + 1 (Stick 5, Zip 4, Brick 7)',
+  todo('M0-MOV-01: jumpsquat per fighter: holding jump leaves the ground on update jumpsquat + 1 (Stick 5, Zip 4, Brick 7)',
     Object.keys(JS).every(f => r[f].full.off === JS[f] + 1), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, x.full.off]))));
-  todo('[READY] M0-MOV-01: hop height decided at takeoff: held through the last jumpsquat frame and released 1 frame after takeoff = full hop (rise within 5 of holding); released on the last jumpsquat frame (held for jumpsquat - 1 updates) = short hop (rise at most 70% of full)',
+  todo('M0-MOV-01: hop height decided at takeoff: held through the last jumpsquat frame and released 1 frame after takeoff = full hop (rise within 5 of holding); released on the last jumpsquat frame (held for jumpsquat - 1 updates) = short hop (rise at most 70% of full)',
     Object.keys(JS).every(f => Math.abs(r[f].afterTakeoff.rise - r[f].full.rise) <= 5 && r[f].lastSquat.rise <= r[f].full.rise * 0.7),
     JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, [x.full.rise, x.lastSquat.rise, x.afterTakeoff.rise]]))) + ' (full, released on last squat frame, released 1 after takeoff)');
   const js = tryVal(() => boot().FIGHTERS);
-  todo('[READY] M0-MOV-01: FIGHTERS[key].jumpsquat is 4 / 3 / 6 for stick / zip / brick', !!js && js.stick.jumpsquat === 4 && js.zip.jumpsquat === 3 && js.brick.jumpsquat === 6,
+  todo('M0-MOV-01: FIGHTERS[key].jumpsquat is 4 / 3 / 6 for stick / zip / brick', !!js && js.stick.jumpsquat === 4 && js.zip.jumpsquat === 3 && js.brick.jumpsquat === 6,
     js ? `${js.stick.jumpsquat}/${js.zip.jumpsquat}/${js.brick.jumpsquat}` : 'n/a');
 }
 
-// ---------- 83. [READY] ROADMAP M0-INPUT-02: one STICK threshold table for every stick / trigger read (TODO until assigned and verified) ----------
+// ---------- 83. ROADMAP M0-INPUT-02: one STICK threshold table for every stick / trigger read (assigned at 65a6a14, TODO until verified) ----------
 // Every analog threshold in sampleP1Input and pollPadButtons comes from `STICK` (exact keys below), with today's values, so
 // M1 can retune them (Melee walk/dash/tilt ranges) in one place. Behaviour: changing STICK.smash changes when the touch stick dashes.
 {
@@ -2964,7 +2969,7 @@ function poseOf(g, q) {
   const lit = /(^|[^\w.])0\.(12|15|3|35|5|6|7)(?![\d])/g;
   const found = ['sampleP1Input', 'pollPadButtons'].map(n => [n, (body(n).match(lit) || []).map(x => x.trim())]);
   const S = g0.opt('STICK'), WANT = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5 };
-  todo('[READY] M0-INPUT-02: STICK holds { activeTouch 0.12, deadzone 0.15, move 0.12, tilt 0.35, smash 0.6, cstick 0.7, trigger 0.3, button 0.5 } and sampleP1Input / pollPadButtons contain no literal threshold',
+  todo('M0-INPUT-02: STICK holds { activeTouch 0.12, deadzone 0.15, move 0.12, tilt 0.35, smash 0.6, cstick 0.7, trigger 0.3, button 0.5 } and sampleP1Input / pollPadButtons contain no literal threshold',
     !!S && Object.entries(WANT).every(([k, v]) => S[k] === v) && found.every(([, l]) => l.length === 0), `STICK ${JSON.stringify(S)}; literals ${JSON.stringify(found)}`);
   const dashWith = smash => {
     const g = boot(); ground(g); const a = p(g, 0); const ST = g.opt('STICK'); if (ST && smash !== undefined) ST.smash = smash;
@@ -2972,10 +2977,10 @@ function poseOf(g, q) {
   };
   const d0 = dashWith(), d1 = dashWith(0.9);
   check('M0-INPUT-02 (guard): a 0.7 touch-stick push dashes (default threshold 0.6)', d0 === 'dash', d0);
-  todo('[READY] M0-INPUT-02: the threshold is read from the table: with STICK.smash = 0.9 the same 0.7 push walks', d1 === 'walk', d1);
+  todo('M0-INPUT-02: the threshold is read from the table: with STICK.smash = 0.9 the same 0.7 push walks', d1 === 'walk', d1);
 }
 
-// ---------- 84. [READY] ROADMAP M0-MOV-02b: per-fighter air jumps; [BACKLOG] M0-MOV-02c: Melee air friction (TODO until assigned and verified) ----------
+// ---------- 84. ROADMAP M0-MOV-02b: per-fighter air jumps (assigned at 65a6a14); [BACKLOG] M0-MOV-02c: Melee air friction (TODO until assigned and verified) ----------
 // Melee: the number of midair jumps is per character (Puff 5 later), and air friction only applies when the stick is not held
 // sideways (or input is ignored, e.g. hitstun) (SmashWiki "Air friction"). Ours: `jumps` is hard-coded 2/1 in 8 places, and
 // `p.vx *= airFriction` runs every airborne frame, so holding forward tops out at 4.9 instead of airMax 5.0.
@@ -2991,10 +2996,10 @@ function poseOf(g, q) {
   };
   const def = airJumpsUsed(), three = airJumpsUsed(3);
   check('M0-MOV-02b (guard): Stick gets exactly 1 midair jump per airtime', def.used === 1, JSON.stringify(def));
-  todo('[READY] M0-MOV-02b: FIGHTERS[key].airJumps sets the midair jumps: airJumps 3 -> 3 double jumps in one airtime, and landing restores 1 + airJumps (4)',
+  todo('M0-MOV-02b: FIGHTERS[key].airJumps sets the midair jumps: airJumps 3 -> 3 double jumps in one airtime, and landing restores 1 + airJumps (4)',
     three.used === 3 && three.landedJumps === 4, JSON.stringify(three));
   const fj = tryVal(() => boot().FIGHTERS);
-  todo('[READY] M0-MOV-02b: FIGHTERS stick / brick / zip have airJumps 1', !!fj && ['stick', 'brick', 'zip'].every(k => fj[k].airJumps === 1), fj ? ['stick', 'brick', 'zip'].map(k => fj[k].airJumps).join('/') : 'n/a');
+  todo('M0-MOV-02b: FIGHTERS stick / brick / zip have airJumps 1', !!fj && ['stick', 'brick', 'zip'].every(k => fj[k].airJumps === 1), fj ? ['stick', 'brick', 'zip'].map(k => fj[k].airJumps).join('/') : 'n/a');
   const drift = (key, hitstun) => {
     const g = boot(); ground(g); const a = p(g, 0), pl = g.platforms()[0];
     Object.assign(a, { y: pl.y - 500, onGround: false, vy: -2, vx: 3, jumps: 1, hitstun: hitstun ? 30 : 0 });

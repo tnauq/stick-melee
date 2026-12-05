@@ -128,14 +128,14 @@ spec: Remove the separate halving if Melee has none. Hitstun follows from the re
 done when: tests at kb 79/81 show tumble false/true. A crouch-cancelled 90-KB hit gives kb 60, no tumble, hitstun 24.
 
 ### M0-HIT-05 DI correctness
-status: ASSIGNED 590135f (REVIEW item 3, NOT ATTEMPTED at 9a5dc91 and 7394cf4; last-hitlag-frame read VERIFIED 97daeb3, section 70 checks; FAILED part: applyDI recomputes the vector from baseLaunch and overwrites the crouch-cancel kbVy 0, DIs grounded 0-deg hits upward, and still applies DI on the hit frame: REVIEW item 1, section 70 TODO lines "M0-HIT-05b")
+status: ASSIGNED 65a6a14 (REVIEW item 1; skipped 3x at 590135f: the implementer's attempt passed 2 of 3 TODO lines and failed two lines that were test bugs, fixed at 65a6a14: section 9 `launchAngle` now steps through hitlag, and the grounded-0-deg UP line no longer counts the SDI step during hitlag as airborne frames. Last-hitlag-frame read VERIFIED 97daeb3)
 area: hit   deps: -   size: S
 why: The DI is "victim-only, up to 18 degrees". Melee DI uses the stick position on the **last frame of hitlag**, perpendicular component only, and an 18° maximum at full perpendicular deflection. It does not apply to hits that cause no tumble? [verify: Melee DI applies to all knockback.]
 spec: Test a 45° launch with the stick held at 90° to the launch versus parallel. Perpendicular gives a ±18° change, parallel gives 0°, a half-perpendicular deflection scales by sin². Stick reading uses the hitlag's last frame, not the hit frame.
 done when: a test with the stick changed during hitlag (wrong direction on frame 1, right direction on the last frame) gets the last-frame DI.
 
 ### M0-HIT-06 SDI and ASDI
-status: ASSIGNED 590135f (REVIEW item 4, NOT ATTEMPTED at 9a5dc91 and 7394cf4; tests section 77; verified 2026-12-05: SmashWiki "Smash directional influence" SDI 6 / ASDI 3 Melee units, C-stick overrides for ASDI, ASDI down = floorhug; SmashWiki "Crouch cancel": a CC non-tumble hit stays grounded only if down is held at the end of hitlag. Ours: SDI 31.56, ASDI 15.78 (x5.26); floorhug for kb < 80 replaces the CC kb < 60 stand-in)
+status: ASSIGNED 65a6a14 (REVIEW item 2, NOT ATTEMPTED at 9a5dc91, 7394cf4 and 590135f (waited on M0-HIT-05b); tests section 77; SmashWiki SDI 6 / ASDI 3 Melee units = 31.56 / 15.78, C-stick overrides ASDI, ASDI down = floorhug)
 area: hit   deps: M0-HIT-02   size: M
 why: SDI exists at 6 units per flick. Melee SDI is about 6 units [verify: 6 Melee units → convert with M0-HIT-03's factor] per qualifying stick input (a new direction past the deadzone). ASDI (an automatic 3 units in the held direction on the last hitlag frame, C-stick overriding the control stick) is missing.
 spec: Add ASDI: on the last hitlag frame, move the victim 3 Melee units (converted) in the C-stick direction if the C-stick is out of deadzone, else in the control stick direction. ASDI down on the ground into a crouch-cancelled hit keeps the victim grounded (the "ASDI down" technique).
@@ -259,14 +259,14 @@ spec: Use the Melee formula. Every new direction or button press reduces the tim
 done when: tests: the timer at 0%/100% = 76/236 frames with no mashing. 10 mash inputs reduce it by 60.
 
 ### M0-GRAB-02 Grab range, grab frame data, dash grab
-status: ASSIGNED 590135f (REVIEW item 5, tests section 80; grab-as-joint-hitbox for debugHitboxes left for later)
+status: DONE 55da166 (verified at review 65a6a14: section 80 promoted: ACTIONS.dashgrab 40 frames, catches at 62 on frame 11-12; standing grab guard unchanged; own pose (section 76). Grab-as-joint-hitbox for debugHitboxes left for later)
 area: grab   deps: -   size: S
 why: The grab is a 30-frame action. Melee standing grab: active frames 7-8, total 30 [verify]. Dash grab: active 11-12, total 40 [verify]. We have no dash grab: a grab while dashing uses the standing grab.
 spec: Add the `dashgrab` action (longer reach, more end lag). Make the grab hitbox a joint hitbox from the hand like other hitboxes, so `debugHitboxes` shows it.
 done when: frame data and reach tests for grab and dash grab. A missed dash grab is punishable for 25+ frames.
 
 ### M0-GRAB-03 Throws as real hitboxes
-status: ASSIGNED 590135f (REVIEW item 2; first assigned 7394cf4, NOT ATTEMPTED; tests section 79; the 12 throws are already in the frame-data golden file, section 75)
+status: DONE 8682b23 (verified at review 65a6a14: section 79 promoted: override fthrow { dmg 20, release 12 } releases on frame 12 for 20%; all 4 THROWS release 8; golden file unchanged. Throws as real hitboxes (grab-as-hitbox, per-throw hitbox circles) left for M1)
 area: grab   deps: -   size: S
 why: Throws apply knockback directly. In Melee a throw's knockback uses the thrower's weight-independent values with the victim's weight [verify], and some throws have hitboxes that hit other players (relevant at 4 players).
 spec: Give each throw bkb/kbg/angle/dmg in the attacks table (`fthrow`, `bthrow`, `uthrow`, `dthrow`) so the frame-data dump includes them and fighters can override them. A throw's release frame is per throw.
@@ -287,14 +287,14 @@ spec: Match Melee proportions. Add ledge drop → jump (ledge hop) and ledge-das
 done when: the golden frame-data table includes all 8 ledge options (4 options × 2 percent bands).
 
 ### M0-MOV-01 Jumpsquat, short hop, full hop
-status: ASSIGNED 9c58297 ([READY] in REVIEW.md Backlog, tests section 82)
+status: ASSIGNED 65a6a14 (REVIEW item 3; implementer attempt at 590135f passed all 3 TODO lines but broke the section 84 guard (Stick 2 midair jumps), reverted; tests section 82)
 area: move   deps: -   size: S
 why: Melee jumpsquat varies by character (Fox 3, Marth 4, Bowser 8 [verify]). Short hop vs full hop is decided by whether the jump button is still held on the last jumpsquat frame. Check whether ours uses that rule or a hop timer (`hopT`).
 spec: Per-fighter `jumpsquat`: Stick 4, Zip 3, Brick 6. Hop height is decided on the last frame of jumpsquat.
 done when: tests for each fighter: jumpsquat length, plus "release on the last frame = short hop, hold through = full hop".
 
 ### M0-MOV-02 Double jump count and air movement
-status: TODO (split 2026-12-05: fast fall = M0-MOV-02a DONE; per-fighter airJumps = M0-MOV-02b ASSIGNED d5fa51b [READY], tests section 84; air friction only without sideways input = M0-MOV-02c folded into M0-HIT-09 (owner decisions 16-17: Melee air friction with the KO retune): a scratch copy moved Zip fsmash KO 85% -> 130% and broke the stage-lip check)
+status: TODO (split 2026-12-05: fast fall = M0-MOV-02a DONE; per-fighter airJumps = M0-MOV-02b ASSIGNED 65a6a14 (REVIEW item 4), tests section 84; air friction only without sideways input = M0-MOV-02c folded into M0-HIT-09 (owner decisions 16-17: Melee air friction with the KO retune): a scratch copy moved Zip fsmash KO 85% -> 130% and broke the stage-lip check)
 area: move   deps: -   size: S
 why: `p.jumps = 2` counts the ground jump. Melee: 1 midair jump for most fighters, more for floaties (Puff 5). Air acceleration and max speed are per fighter, and air friction applies only without stick input [verify].
 spec: Per-fighter `airJumps` (Stick 1, Brick 1, Zip 1, Puff 5 later). Air friction is applied only when the stick is neutral. Check fast-fall rules: Melee allows fast-fall only once vertical velocity ≤ 0, and the stick must be pressed down past a threshold on that frame.
@@ -329,7 +329,7 @@ spec: Charge max 60 frames (the GDD may keep 40 as a deliberate deviation; low t
 done when: a deviations row or a changed test.
 
 ### M0-ATK-03 Hit-once-per-move rule and multi-hit moves
-status: ASSIGNED 590135f (REVIEW item 1; first assigned 7394cf4, NOT ATTEMPTED; tests section 78; spec and tests by the owner session 9c58297)
+status: DONE 19b1af8 (verified at review 65a6a14: section 78 promoted to check(): rehit [6, 9] hits a pinned victim 3x for 6%; every current move still hits once; frame-data golden file unchanged)
 area: atk   deps: -   size: S
 why: `hitThisMove` marks one hit per move. Melee moves can have multiple hitboxes with different IDs, so multi-hit moves (drills, jab combos) can hit several times. Hitboxes of the same move group share one hit per victim.
 spec: Replace `hitThisMove` with a per-victim hit record keyed by hitbox group, reset per "hit group" frame list (`attacks[t].rehit: [frames]`). Needed for multi-hit moves of the new fighters.
@@ -357,7 +357,7 @@ spec: Measure, in browser-check with synthetic events, the frames from input to 
 done when: the measured numbers are in the GDD. Any path over budget gets a follow-up item.
 
 ### M0-INPUT-02 Analog stick ranges
-status: ASSIGNED d5fa51b ([READY] in REVIEW.md Backlog, tests section 83; values unchanged, Melee ranges come in M1)
+status: ASSIGNED 65a6a14 (REVIEW item 5; tests section 83; values unchanged, Melee ranges come in M1)
 area: input   deps: -   size: S
 why: Melee uses an 80-unit stick range with specific thresholds: walk ranges, dash at 0.8 (0.8125 [verify]), tilt vs smash, the crouch threshold, the platform drop threshold, and the "hard press" for shield drop. Ours: deadzone 0.15 and dash at 0.6 on touch.
 spec: Write a single `STICK` constant table (deadzone, walkSlow, walkMid, walkFast, dash, crouch, platformDrop, tiltMax, smashFlick) used by every stick read. Keyboard maps to full values. Touch maps its radius to the same table.

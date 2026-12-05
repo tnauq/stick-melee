@@ -2,7 +2,7 @@
 
 Source of truth for both automation agents. The **reviewer** (hourly at :30) writes `REVIEW.md`; the **implementer** (hourly at :00) implements what `REVIEW.md` assigns. This file describes what the game *is* and the targets it must hit; `REVIEW.md` says what to do *next*. `ROADMAP.md` (reviewer-owned, owner-approved 2026-12-04) is the long-term to-do list toward 1.0 and beyond; its "Owner decisions" section is binding on both agents.
 
-Last updated: 2026-12-05, build `ad91fee` (2392 lines; per-fighter aerial landing lag override, settings sanitising, sim-side KO slow motion, 4-step cap, DI on the last hitlag frame, Sakurai angle 361, Melee fast-fall rule, CPU wall-jump kick, fast-fall and helpless poses), tests 467/467 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
+Last updated: 2026-12-05, build `65a6a14` (2405 lines; hit groups `rehit` / `hitLog` (`19b1af8`), throws as data with `release` and fighter overrides (`8682b23`), dash grab (`55da166`), per-fighter aerial landing lag override, settings sanitising, sim-side KO slow motion, 4-step cap, DI on the last hitlag frame, Sakurai angle 361, Melee fast-fall rule, CPU wall-jump kick, fast-fall and helpless poses), tests 475/475 (+ TODO tests for assigned items, see `tests/sim.js` `todo()`).
 
 ## Pillars
 1. **Melee feel.** Controls, physics and techniques follow Super Smash Bros. Melee unless this doc says otherwise.
@@ -66,9 +66,9 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 40 frames, 1.367x
 - Ground normals read as real fighting moves: guard stance, straight jab (A tap), stepping cross with extra reach (side + A), uppercut (up + A), leg sweep (down + A), overhand haymaker at head height (A hold; crouching or sliding ducks it), and a slide that knocks the opponent up (down while dashing).
 - Attacks: jab, 3 tilts, dash attack, 3 smashes, 5 aerials (each with a heavy), 4 specials (up-B recovery leaves you helpless).
 - Defense: shield HP (60, drain 0.28/frame, break = 180-frame dizzy), roll, spot dodge, air dodge (wavedash), shield drop.
-- Grabs: Z / shield + A, pummel, 4 throws, mash-out.
+- Grabs: Z / shield + A (standing grab, active 7-8 of 30, reach 54), dash grab (Z while |vx| >= 0.7 x dash: `ACTIONS.dashgrab`, active 11-12 of 40, reach 64, slides with vx x0.85 per frame; `55da166`), pummel, 4 throws, mash-out. Throws are data: `THROWS[kind]` with a `release` frame (8 for all four), overridable per fighter by `FIGHTERS[key].throws[kind]` through `throwData(p, kind)` (`8682b23`; no fighter overrides one yet).
 - Landing lag + L-cancel (7-frame window, halves lag), techs (20-frame window), tech roll, knockdown, getup, jab reset.
-- Hit physics: Melee KB, DI (victim-only, up to 18 degrees, `applyDI` on the last hitlag frame, `97daeb3`; the crouch-cancel / grounded-0-deg part is REVIEW item 1 at 06b0f48), Sakurai angle 361 (`fd0148e`), SDI (6 units per flick; Melee 6 Melee units = 31.56 and ASDI 15.78 are REVIEW item 2), crouch cancel (2/3 KB), hitstop, tumble.
+- Hit physics: Melee KB, DI (victim-only, up to 18 degrees, `applyDI` on the last hitlag frame, `97daeb3`; the crouch-cancel / grounded-0-deg part is REVIEW item 1 at 65a6a14), Sakurai angle 361 (`fd0148e`), SDI (6 units per flick; Melee 6 Melee units = 31.56 and ASDI 15.78 are REVIEW item 2 at 65a6a14), crouch cancel (2/3 KB), hitstop, tumble.
 - Ledge: intangible on the first grab per airtime, one player per ledge, get up / roll / attack / jump / drop.
 - Fighters: Stick (balanced), Brick (heavy), Zip (light).
 - Input: keyboard, touch, and gamepad (GameCube layout, C-stick smashes/aerials, Start polled every rAF so it works on menus).
@@ -148,7 +148,7 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 | Shield damage | a blocked hit removes 0.7 x damage at a full press (more with a light shield) | 0.7 x damage (`SHIELD_DMG_MULT`, `0f01717`) | - | fixed | M0-DEF-01a DONE |
 | Shield break | launched up, stunned (400 - percent) + 90 frames (mashing shortens it), then 30 HP | fixed 180-frame dizzy, then 30 HP (`SHIELD_MAX * 0.5`, matches) | none | - | M0-DEF-01b |
 | Grab escape | 76 + 1.6 x percent frames, -6 per mash input | 76 + 1.6 x percent (`44116d5`, measured 76 / 156 / 236 at 0 / 50 / 100%; not read in 5% steps); -6 per human input matches; CPU -6 on 25% of frames (Melee CPUs try every 3rd frame, 15-90% success by level) | none | - | M0-GRAB-01 DONE, CPU part M1-CPU |
-| Grab / dash grab | standing 7-8 of 30, dash grab 11 of 40 | one 30-frame grab, no dash grab | none | - | M0-GRAB-02 |
+| Grab / dash grab | standing 7-8 of 30, dash grab 11 of 40 | matches: standing 7-8 of 30, dash grab 11-12 of 40 (`55da166`) | - | fixed | M0-GRAB-02 DONE |
 | Crouch cancel | KB x 2/3; hitstun follows from the reduced KB; staying grounded needs ASDI down | KB x 2/3, then if KB < 60: no vertical KB (`e2483c7`: the extra hitstun halving is gone) | the no-vertical-KB part stands in for ASDI down until M0-HIT-06 | - | M0-HIT-04 DONE, M0-HIT-06 |
 | Respawn | revival platform, intangible until 120 frames after leaving it | drop in at centre, intangible 90 frames | none (owner: Melee platform) | no: go Melee | M1-HIT-08 |
 | Ledge invincibility | every grab: 7-frame catch + 30 = 37 frames, carries into ledge options; regrab locked 29 frames after letting go (verified, SmashWiki) | first grab per airtime only, 30 frames; regrab lock 20 | later-game rule | - | M0-LEDGE-01 [READY] |
@@ -157,7 +157,7 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 | Jumpsquat | per fighter (3-8) | same for every fighter: takeoff on the 3rd frame counting the press frame; hop height by hold at takeoff plus a 4-frame late-release window (`hopT`) | none | - | M0-MOV-01 [READY]: Stick 4 / Zip 3 / Brick 6, hop decided on the last squat frame |
 | Smash charge | up to 60 frames, x1.3671 | 40 frames (`CHARGE_MAX`), x1.367 | none (owner: 60) | no: go Melee | M0-ATK-02 [READY] |
 | Landing lag | per aerial and fighter | per aerial (`AIR_LANDING_LAG`), overridable per fighter by `FIGHTERS[key].moves[type].landingLag` (`ad91fee`; no fighter sets one yet); L-cancel halves it (ceil), heavy +6 | none (values still the shared table) | - | M0-ATK-01 DONE |
-| Hit rule | per hitbox ID, multi-hit moves | one hit per move (`hitThisMove`) | none | - | M0-ATK-03 |
+| Hit rule | per hitbox ID, multi-hit moves | one hit per victim per hit group: `attacks[t].rehit` (attack frames that open a new group), `p.hitLog[group + ':' + victim id]` (`19b1af8`); no current move has `rehit`; per-circle hit data is M0-ATK-04 | - | fixed (groups) | M0-ATK-03 DONE, M0-ATK-04 |
 | Meteor vs spike (M0-HIT-08 audit) | 260-280 degrees = meteor (cancellable with a jump or up-B from 8 frames after hitlag); other downward angles = spike | downward moves: `dair` 270 and air `dspecial` 270 (ground `dspecial` 35, Brick's override keeps the angles) = both meteors by angle, but there is no meteor cancel: the victim can't act until hitstun ends (section 64) | none | - | M1-HIT-03 |
 | Walls | wall tech, wall jump (by fighter), bounce | wall tech, wall-tech jump, wall jump for all fighters (vx 7), bounce 0.5 | none (owner: per fighter, Brick can't) | no: go Melee | [READY] wall jump per fighter |
 

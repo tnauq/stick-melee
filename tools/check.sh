@@ -55,6 +55,16 @@ if [ "${REVIEWER:-0}" != "1" ]; then
   [ -z "$owned" ] || fail "reviewer-owned files changed (tests/, tools/, GDD.md, DEV_RULES.md, REVIEW.md, ROADMAP.md): $owned  -> git checkout -- those files."
 fi
 
+# CHANGELOG.md: entries are prepended at line 1, never appended or inserted elsewhere (776cd87 appended at the bottom).
+if [ "${REVIEWER:-0}" != "1" ]; then
+  hunks=$( { git diff -U0 HEAD -- CHANGELOG.md; git diff -U0 --cached HEAD -- CHANGELOG.md; } 2>/dev/null | grep '^@@' | sort -u)
+  if [ -n "$hunks" ]; then
+    bad=$(printf '%s\n' "$hunks" | grep -vE '^@@ -[0-9]+(,[0-9]+)? \+1(,[0-9]+)? @@' || true)
+    dels=$( { git diff HEAD -- CHANGELOG.md; } 2>/dev/null | grep -E '^-[^-]' | head -1)
+    [ -z "$bad" ] && [ -z "$dels" ] || fail "CHANGELOG.md must only gain lines at the very top (line 1), never elsewhere, and no old line may change: $bad $dels"
+  fi
+fi
+
 node -e '
 const s = require("fs").readFileSync("index.html", "utf8");
 const m = s.match(/<script>([\s\S]*)<\/script>/);
