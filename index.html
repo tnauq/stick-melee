@@ -1455,7 +1455,7 @@ function onLand(p, was) {
     return;
   }
   if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {
-    let lag = AIR_LANDING_LAG[p.attackType] + (p.heavy ? 6 : 0);
+    let lag = (atkData(p).landingLag !== undefined ? atkData(p).landingLag : AIR_LANDING_LAG[p.attackType]) + (p.heavy ? 6 : 0);
     const stomp = p.attackType === 'dspecial', shockR = stomp ? (atkData(p).shockR || 70) : 70;   // read before startAction clears attackType
     if (gameMode === 'training' && p.id === 0) training.lc.total++;
     if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; if (gameMode === 'training' && p.id === 0) training.lc.ok++; SFX.lcancel(); }

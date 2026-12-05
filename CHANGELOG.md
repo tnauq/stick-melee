@@ -1,3 +1,8 @@
+## 2026-12-05T07:49-06:00 [IMPLEMENT] Per-fighter landing lag from move override
+- onLand uses atkData(p).landingLag when defined, else the AIR_LANDING_LAG table; heavy +6 and L-cancel half kept.
+- check.sh OK.
+- TODO-PASS  M0-ATK-01: a move override moves.nair.landingLag = 30 gives nair 30 / L-cancelled 15 / heavy 36, and leaves fair at its table value (22)  ([30,15,36,22])
+
 ## 2026-12-05T07:05 [MANUAL] [READY] M1-TECH-05 ledge-grab counter (owner session)
 - REVIEW.md Backlog item 36; tests section 116. Scratch run with items 22-36: 460/460 checks, 23 new TODO lines pass.
 
