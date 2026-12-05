@@ -1,3 +1,13 @@
+## 2026-12-05T12:30:00-06:00 [IMPLEMENT] M0-MOV-01 per-fighter jumpsquat, hop decided at takeoff
+- FIGHTERS.stick.jumpsquat=4, zip=3, brick=6.
+- Takeoff when jumpsquat >= s.jumpsquat + 2; squatHeld stored each update, full = squatHeld at takeoff.
+- Removed late hopT short-hop conversion.
+- check.sh: OK (475 passed)
+- TODOs:
+  TODO-PASS  M0-MOV-01: jumpsquat per fighter: holding jump leaves the ground on update jumpsquat + 1 (Stick 5, Zip 4, Brick 7)  ({"stick":5,"zip":4,"brick":7})
+  TODO-PASS  M0-MOV-01: hop height decided at takeoff: held through the last jumpsquat frame and released 1 frame after takeoff = full hop (rise within 5 of holding); released on the last jumpsquat frame (held for jumpsquat - 1 updates) = short hop (rise at most 70% of full)  ({"stick":[197,91,197],"zip":[226,107,226],"brick":[160,73,160]} (full, released on last squat frame, released 1 after takeoff))
+  TODO-PASS  M0-MOV-01: FIGHTERS[key].jumpsquat is 4 / 3 / 6 for stick / zip / brick  (4/3/6)
+
 ## 2026-12-05T12:25:00-06:00 [IMPLEMENT] SKIPPED M0-HIT-06 SDI/ASDI Melee units and floorhugging
 - Attempted: added MELEE_SCALE=5.26, SDI_DIST=6*MELEE_SCALE, ASDI_DIST=3*MELEE_SCALE, cstickHeld in sampleP1Input, applyASDI function (normalise held stick or cstick, x always, y if not ground or not crossing platform, floorhug if onGround && uy>=0.6 && lastKB<80 && kbVy<0), asdiPending set in applyHit, applied after DI on last hitlag frame.
 - 4 of 5 TODOs passed (SDI 31.56, ASDI 15.78 keyboard/pad/C-stick, floorhug at ~60). The CC+ASDI TODO failed because with CC hitlag reduction hs=2, the test's release condition (k < 4) holds down for the entire hitlag, so both held and "rel" stay grounded (airFrames=0). Deleting the kb<60 stand-in also failed the existing "Crouch cancel: weak hits keep you on the ground" check (kbVy not 0 immediately after applyHit).
