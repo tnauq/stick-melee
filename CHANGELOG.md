@@ -1,3 +1,7 @@
+## 2026-12-05T08:43 [MANUAL] [READY] M1-ATK-01 smash by flick (owner session)
+- REVIEW.md Backlog item 52: stick flick (analog: neutral to full within 2 frames; keyboard: direction on the same frame) + A = smash, before the dash attack; tests section 125 (keyboard and analog pad stub). Section 5's keyboard tilt cases now hold the direction one frame before A.
+- Scratch run with items 22-52: 466/466 checks, 42 new TODO lines pass.
+
 ## 2026-12-05T08:41 [MANUAL] [READY] M1-CPU-03 CPU levels 1-10 (owner session)
 - REVIEW.md Backlog item 51: 10 levels interpolated from anchors, 2 / 5 / 8 = old Easy / Normal / Hard, old setting mapped, menu and saved settings; tests section 124. Scratch run with items 22-51: 466/466 checks, 41 new TODO lines pass.
 

@@ -525,7 +525,7 @@ done when: tests: tech within 20 frames → `ceiltech`. A press 30 frames early 
 ## M1 attacks
 
 ### M1-ATK-01 Tilts vs smashes by stick speed (C-stick independent)
-status: TODO
+status: ASSIGNED aec726f ([READY] item 52; tests section 125)
 area: atk   deps: M0-INPUT-02   size: M
 why: Owner decision: the tap = light, hold = heavy model stays, and Melee's flick-to-smash is added on top: a stick flick past `STICK.smashFlick` in 2 frames plus A = smash (charge by holding A), so pad players can play the Melee way.
 spec: A flick + A within 2 frames = smash in that direction. Slow tilt + A = tilt. A hold of A still charges a smash as now. C-stick smashes unchanged. Keyboard: the direction pressed in the same frame as A counts as a flick.

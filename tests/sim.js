@@ -149,9 +149,9 @@ function hold(g, key, n) { g.keys[key] = true; steps(g, n); }
 }
 
 // ---------- 5. Light vs heavy (A button) ----------
-function groundA(keysDown, holdFrames) {
+function groundA(keysDown, holdFrames, lead = 0) {   // lead: frames the direction is held before A (0 = same frame = a smash flick after M1-ATK-01)
   const g = boot(); ground(g); const a = p(g, 0); a.facing = 1;
-  keysDown.forEach(k => g.keys[k] = true);
+  keysDown.forEach(k => g.keys[k] = true); steps(g, lead);
   g.keys.KeyJ = true; steps(g, holdFrames); g.keys.KeyJ = false; g.update();
   keysDown.forEach(k => g.keys[k] = false);
   return { type: a.attackType, heavy: a.heavy, jumps: a.jumps, onGround: a.onGround, facing: a.facing };
@@ -161,8 +161,8 @@ const cases = [
   [[], 10, 'fsmash'], [['ArrowRight'], 10, 'fsmash'], [['ArrowDown'], 10, 'dsmash'], [['ArrowUp'], 10, 'usmash'],
 ];
 for (const [k, n, want] of cases) {
-  const r = groundA(k, n);
-  check(`Ground A ${n === 1 ? 'tap' : 'hold'} ${k[0] || 'neutral'} = ${want}`, r.type === want, `got ${r.type}`);
+  const r = groundA(k, n, n === 1 && k.length ? 1 : 0);   // tilts: direction held 1 frame before the A tap
+  check(`Ground A ${n === 1 ? 'tap' : 'hold'} ${k[0] || 'neutral'}${n === 1 && k.length ? ' (direction first)' : ''} = ${want}`, r.type === want, `got ${r.type}`);
 }
 { const r = groundA(['ArrowUp'], 1); check('Up + A on the ground cancels the tap-jump (stays grounded, 2 jumps)', r.onGround && r.jumps === 2, `ground=${r.onGround} jumps=${r.jumps}`); }
 { const r = groundA(['ArrowLeft'], 10); check('Hold A + back on the ground turns around for fsmash', r.type === 'fsmash' && r.facing === -1, `facing=${r.facing}`); }
@@ -3846,6 +3846,20 @@ function poseOf(g, q) {
   const san = tryVal(() => [t.opt('sanitizeSettings')({ cpuLevel: 7 }).cpuLevel, t.opt('sanitizeSettings')({ cpuLevel: 11 }).cpuLevel]);
   todo('[READY] M1-CPU-03: 10 CPU levels: every skill field rises with the level (recovery failures fall), levels 2 / 5 / 8 equal the old Easy / Normal / Hard, the old setting 0 / 1 / 2 maps to 2 / 5 / 8, the menu button steps the level, a saved cpuLevel 1-10 survives sanitizing',
     mono && old && JSON.stringify(mapped) === '[2,5,8]' && lv0 === 5 && lv3 === 8 && JSON.stringify(san) === '[7,null]', `monotonic ${mono}, old rows kept ${old}, mapping ${JSON.stringify(mapped)}, menu ${lv0} -> ${lv3}, sanitize ${JSON.stringify(san)}`);
+}
+
+// ---------- 125. [READY] ROADMAP M1-ATK-01: smash by flick (TODO until assigned and verified) ----------
+// Owner decision: tap = light / hold = heavy stays, and Melee's flick + A = smash is added. Keyboard: a direction pressed on the same frame as A is a flick.
+{
+  const kb = ['ArrowRight', 'ArrowUp', 'ArrowDown'].map(k => groundA([k], 1, 0).type);
+  // pad: left stick from neutral to full in one frame + A within 2 frames = smash; a slow push (0.3 -> 0.5 -> 0.7 over frames) + A = tilt
+  const pad = (path, aAt) => { const pd = { axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), connected: true, id: 'stub' };
+    const g = boot(1280, 720, { navigator: { getGamepads: () => [pd], maxTouchPoints: 0 } }); ground(g); const a = p(g, 0); a.facing = 1; let got = null;
+    for (let i = 0; i < 16 && !got; i++) { const v = path[Math.min(i, path.length - 1)]; pd.axes[0] = v[0]; pd.axes[1] = v[1]; pd.buttons[0].pressed = i === aAt; pd.buttons[0].value = i === aAt ? 1 : 0; g.update(); got = a.attackType; }
+    return got; };
+  const flickF = pad([[0, 0], [1, 0]], 2), flickU = pad([[0, 0], [0, -0.75]], 2), flickD = pad([[0, 0], [0, 1]], 1), slowF = pad([[0, 0], [0.3, 0], [0.45, 0], [0.55, 0]], 5);
+  todo('[READY] M1-ATK-01: keyboard arrow + A on the same frame = smash (fsmash / usmash / dsmash); pad stick flicked to full + A within 2 frames = smash; a slow push to 0.55 (tilt zone) + A = tilt',
+    JSON.stringify(kb) === '["fsmash","usmash","dsmash"]' && flickF === 'fsmash' && flickU === 'usmash' && flickD === 'dsmash' && slowF === 'ftilt', JSON.stringify({ kb, flickF, flickU, flickD, slowF }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
