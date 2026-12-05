@@ -182,7 +182,7 @@ spec: Add per-fighter frame data in `FIGHTERS[key].actions` overriding `ACTIONS`
 done when: the frame data table in the golden file includes per-fighter actions. The GDD lists each fighter's roll, spot dodge and air dodge timings.
 
 ### M0-DEF-04 Air dodge momentum and helplessness
-status: TODO
+status: ASSIGNED 0a6b080 ([READY] in REVIEW.md Backlog, tests section 86; covers the wavedash-by-traction done-when; the Melee impulse value (3.1 x multiplier) is still [verify], ours stays 9.5)
 area: def   deps: -   size: S
 why: Melee air dodge: a fixed impulse in the stick direction (3.1 × air dodge multiplier [verify]), speed decays at 0.9 per frame [verify], and the player is helpless afterwards with 10 frames of landing lag. A neutral air dodge has no movement. Wavedash distance depends on traction.
 spec: Measure the current impulse, decay and landing lag. Match Melee proportions in our units. Landing from an air dodge without wavedashing = 10 frames of lag.
@@ -210,7 +210,7 @@ spec: Give each throw bkb/kbg/angle/dmg in the attacks table (`fthrow`, `bthrow`
 done when: the golden table includes throws. Fighter overrides work for throws (tested by a dummy override).
 
 ### M0-LEDGE-01 Ledge grab box and invincibility
-status: TODO
+status: ASSIGNED 0a6b080 ([READY] in REVIEW.md Backlog, tests section 87; Melee values verified 2026-12-05: 7-frame catch + 30 intangible on every grab, 29-frame regrab lock (SmashWiki Edge / Ledgestall / Haxdash); the ledge-grab-limit rule part moves to M3-RULE-05)
 area: ledge   deps: -   size: S
 why: Ours: 30 frames of intangibility on the first grab per airtime. Melee: ledge invincibility length depends on fighter and airtime [verify]. Melee allows regrabbing for invincibility without our "first grab per airtime" limit (planking was handled by tournament rules, the ledge-grab limit). Our rule is from later games.
 spec: Use Melee behaviour: invincibility on every grab, for a duration matching Melee [verify]. The anti-planking measure moves to the rule set (M3-RULE-05 ledge-grab limit) as an option.

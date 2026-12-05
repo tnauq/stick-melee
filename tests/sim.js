@@ -397,12 +397,8 @@ function onLedge(w = 844, h = 390) {
   b.x = main.x - 10; b.y = main.y - 10; b.vy = 2; b.onGround = false; g.update();
   check('Occupied ledge cannot be grabbed by the other player', a.ledge && !b.ledge);
 }
-{ // regrab without landing gives no intangibility
-  const { g, a } = onLedge(); steps(g, 40);
-  g.keys.ArrowDown = true; g.update(); g.keys.ArrowDown = false; steps(g, 22);
-  const main = g.platforms()[0]; a.x = main.x - 10; a.y = main.y - 10; a.vy = 2; a.vx = 0; g.update();
-  check('Regrab without landing: no new ledge intangibility', a.ledge && a.intangible === 0, `ledge=${a.ledge} inv=${a.intangible}`);
-}
+// (2026-12-05, owner session) The old check 'Regrab without landing: no new ledge intangibility' encoded the later-games
+// first-grab-per-airtime rule; ROADMAP M0-LEDGE-01 replaces it with Melee's intangibility on every grab (section 87).
 
 // ---------- 15. Melee defense: shield HP, roll, spot dodge, air dodge, wavedash ----------
 {
@@ -2981,6 +2977,47 @@ function poseOf(g, q) {
     Object.keys(WANT).every(f => ok(r[f].roll, WANT[f].roll) && ok(r[f].spotdodge, WANT[f].spotdodge)), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, { roll: x.roll, spot: x.spotdodge }]))));
   todo('[READY] M0-DEF-03: air dodge 49 frames, intangible 4-29, every fighter', Object.keys(WANT).every(f => ok(r[f].airdodge, [49, 4, 29])), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, x.airdodge]))));
   check('M0-DEF-03 (guard): a roll still travels 70-78 units for every fighter', Object.keys(WANT).every(f => r[f].roll.dist >= 70 && r[f].roll.dist <= 78), Object.keys(WANT).map(f => f + ' ' + r[f].roll.dist).join(', '));
+}
+
+// ---------- 86. [READY] ROADMAP M0-DEF-04: wavedash length by fighter traction (TODO until assigned and verified) ----------
+// Melee: a wavedash slides farther on low-traction characters. Ours: every fighter slides the same distance (the slide uses one
+// friction, 0.92). Target: per-fighter `slideFriction` (exact) Zip 0.94 > Stick 0.92 > Brick 0.89, so the wavedash is longest for Zip,
+// shortest for Brick, at least 8 units apart; the air dodge impulse and the 10-frame wavedash landing stay as they are.
+{
+  const wavedash = fighter => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), pl = g.platforms()[0]; a.x = pl.x + 200; const x0 = a.x;
+    g.keys.ArrowUp = true; for (let i = 0; i < 10 && a.onGround; i++) g.update(); g.update(); g.keys.ArrowUp = false;
+    g.keys.ArrowDown = true; g.keys.ArrowRight = true; g.keys.ShiftLeft = true; g.update(); g.keys.ShiftLeft = false; g.keys.ArrowDown = false; g.keys.ArrowRight = false;
+    let lag = 0; for (let i = 0; i < 80 && !(a.onGround && !a.action && Math.abs(a.vx) < 0.05); i++) { g.update(); if (a.action && a.action.type === 'landing') lag++; }
+    return { dist: Math.round(a.x - x0), lag };
+  };
+  const r = { zip: wavedash('zip'), stick: wavedash('stick'), brick: wavedash('brick') };
+  check('M0-DEF-04 (guard): every fighter can wavedash (slides 40+ units) with a 10-frame landing', Object.values(r).every(x => x.dist >= 40 && x.lag === 10), JSON.stringify(r));
+  todo('[READY] M0-DEF-04: wavedash length by traction: Zip > Stick > Brick, each at least 8 units apart', r.zip.dist >= r.stick.dist + 8 && r.stick.dist >= r.brick.dist + 8, JSON.stringify(r));
+}
+
+// ---------- 87. [READY] ROADMAP M0-LEDGE-01: Melee ledge intangibility on every grab, 29-frame regrab lock (TODO until assigned and verified) ----------
+// Melee (SmashWiki Edge / Ledgestall / Haxdash): grabbing the ledge gives intangibility for the 7-frame catch plus 30 frames (37), on
+// EVERY grab (refreshing it is what ledgestalling is), and after letting go the ledge can't be regrabbed for 29 frames. Ours: 30
+// frames on the first grab per airtime only, 20-frame regrab lock after a drop. (The ledge-grab limit belongs to the rule sets, M3-RULE-05.)
+{
+  const run = () => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), pl = g.platforms()[0];
+    const toLedge = () => Object.assign(a, { x: pl.x - 8, y: pl.y - 10, onGround: false, vx: 0, vy: 2, action: null, attackFrame: 0 });
+    toLedge(); for (let i = 0; i < 12 && !a.ledge; i++) g.update();
+    const grabbed1 = a.ledge; let inv1 = 0; for (let i = 0; i < 60 && a.ledge; i++) { if (g.isIntangible(a)) inv1++; g.update(); if (i === 45) break; }
+    // drop, then keep offering the ledge every frame: the first frame it is taken again = the regrab lock
+    g.keys.KeyS = true; g.update(); g.keys.KeyS = false; const dropped = !a.ledge;
+    let relock = -1; for (let t = 1; t <= 60; t++) { if (!a.ledge) { a.x = pl.x - 8; a.y = pl.y - 10; a.vy = 2; a.vx = 0; } g.update(); if (a.ledge) { relock = t; break; } }
+    let inv2 = 0; for (let i = 0; i < 60 && a.ledge; i++) { if (g.isIntangible(a)) inv2++; g.update(); if (i === 45) break; }
+    return { grabbed1, inv1, dropped, relock, inv2 };
+  };
+  const r = run();
+  check('M0-LEDGE-01 (guard): the setup grabs the ledge, drops with down and regrabs', r.grabbed1 && r.dropped && r.relock > 0, JSON.stringify(r));
+  todo('[READY] M0-LEDGE-01: every ledge grab is intangible for 37 frames (7-frame catch + 30), the regrab too', r.inv1 === 37 && r.inv2 === 37, JSON.stringify(r));
+  todo('[READY] M0-LEDGE-01: after a drop the ledge is taken again on frame 29 or 30 at the earliest (29-frame regrab lock; today 20)', r.relock === 29 || r.relock === 30, JSON.stringify(r));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

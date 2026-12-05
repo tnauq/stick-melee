@@ -1,3 +1,8 @@
+## 2026-12-05T04:05-06:00 [MANUAL] Roadmap M0 round 10: [READY] wavedash by traction + Melee ledge intangibility (owner session)
+- Reviewer-side only; index.html untouched.
+- ROADMAP ASSIGNED as [READY] Backlog item 9: M0-DEF-04 (section 86: every fighter wavedashes 65 units; per-fighter `slideFriction` Zip 0.96 / Stick 0.92 / Brick 0.86 gives 73 / 65 / 56 in a scratch run, all checks pass; 0.955 / 0.87 was too close). Guard: every fighter wavedashes 40+ with a 10-frame landing.
+- Also M0-LEDGE-01 as [READY] Backlog item 10 (section 87: ledge intangibility 30 frames on the first grab per airtime only, regrab lock 20; Melee 37 on every grab, lock 29, verified against SmashWiki Edge / Ledgestall / Haxdash). Removed the old check 'Regrab without landing: no new ledge intangibility' (it encoded the later-games rule this item removes). Scratch run: all checks pass.
+- Tests: 438/438 (one obsolete check removed, two guards added).
 ## 2026-12-05T10:18+00:00 [IMPLEMENT] Distinct poses for fast-fall and helpless
 - Added ARM_POSES.helpless and .fastfall, AIR_LEGS.helpless and .fastfall.
 - armTarget and legTarget check p.helpless then p.fastFalling before the generic airborne pose.
