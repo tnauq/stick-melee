@@ -1,3 +1,9 @@
+## 2026-12-05T15:20:00-06:00 [IMPLEMENT] M0-MOV-01b hop read on the last jumpsquat frame
+- squatHeld is stored only while jumpsquat <= s.jumpsquat (before increment), so the takeoff update does not overwrite it.
+- check.sh: OK (485 passed)
+- TODOs:
+  TODO-PASS  M0-MOV-01b: the hop is read on the last jumpsquat frame, not the takeoff update: jump held on updates 1..jumpsquat only (released on the takeoff update) = full hop (rise within 5 of holding)  ({"stick":[197,197],"zip":[226,226],"brick":[160,160]} (full, held for exactly jumpsquat updates))
+
 ## 2026-12-05T12:50-06:00 [REVIEW] reviewed 4db19d1
 - Health OK: `REVIEWER=1 bash tools/check.sh` passes, index.html 2404 lines, script parses, all fuzzes and the soak clean, KO table unchanged.
 - Tests 485/485 (475 + 10 promoted); TODO 0/90 (12 for the 5 assigned items).

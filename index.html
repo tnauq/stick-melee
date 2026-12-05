@@ -1201,7 +1201,7 @@ function controlPlayer(p, inp) {
     p.shielding = false;
   }
   if (p.jumpsquat > 0) {
-    p.squatHeld = !!inp.jump;
+    if (p.jumpsquat <= p.s.jumpsquat) p.squatHeld = !!inp.jump;
     p.jumpsquat++;
     if (p.jumpsquat >= p.s.jumpsquat + 2) {
       const full = p.squatHeld;
