@@ -1119,7 +1119,7 @@ function controlPlayer(p, inp) {
   if (p.helpless) {
     if (mx > 0 && p.vx < p.s.airMax) p.vx = Math.min(p.s.airMax, p.vx + p.s.airAccel);
     if (mx < 0 && p.vx > -p.s.airMax) p.vx = Math.max(-p.s.airMax, p.vx - p.s.airAccel);
-    if (inp.down && p.vy > 1.5) p.fastFalling = true;
+    if (inp.downEdge && p.vy >= 0 && !p.tumble) p.fastFalling = true;
     return;
   }
 
@@ -1213,7 +1213,7 @@ function controlPlayer(p, inp) {
   p.crouching = p.onGround && inp.down && !attacking && !p.pending && !p.shielding && Math.abs(p.vx) < 1.5;
 
   // Fast-fall: hold down while falling
-  if (inp.down && !p.onGround && p.vy > 1.5 && !p.fastFalling) p.fastFalling = true;
+  if (inp.downEdge && !p.onGround && p.vy >= 0 && !p.tumble && !p.fastFalling) p.fastFalling = true;
 
   // Light vs heavy. Released before HEAVY_HOLD = light. Held to HEAVY_HOLD = heavy:
   //  - on the ground the heavy CHARGES while you keep holding (release to fire, full charge twinkles,

@@ -1,3 +1,10 @@
+## 2026-12-05T02:27:40-06:00 [IMPLEMENT] Melee fast-fall on down edge while falling
+
+- Fast-fall now triggers on inp.downEdge && vy >= 0 && !tumble (both the normal and helpless paths), not on held down with vy > 1.5.
+- tools/check.sh: OK (2382 lines, 411 passed, todo 13/13).
+- TODO-PASS  [READY] M0-MOV-02a: down pressed while rising and held through the apex never fast-falls (max vy <= maxFall)  (max vy 14.50, maxFall 14.5, fastFall 18)
+- TODO-PASS  [READY] M0-MOV-02a: a fresh tap of down on the first falling frame (vy >= 0) fast-falls (vy = fastFall within 2 frames)  (vy 18.00 then 18.00)
+
 ## 2026-12-05T02:27:00-06:00 [IMPLEMENT] Cap sim steps per frame at 4
 
 - Added MAX_STEPS_PER_FRAME = 4. loop() stops the while at 4 updates and drops the accumulator backlog.
