@@ -947,6 +947,7 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.stepIn = !!(p.input && p.input.move && Math.sign(p.input.move) === p.facing);
   p.attackFrame = 1;
   p.hitThisMove = false;
+  p.hitLog = {};
   p.ledge = false;
 }
 
@@ -1774,15 +1775,18 @@ function update() {
         if (p.attackType === 'sspecial') p.vx = p.facing * atk.selfVel;
         if (p.attackType === 'ftilt' && p.onGround) p.vx = p.facing * STEP_IN;           // directional attack steps in for reach
         if (p.attackType === 'fsmash' && p.onGround && p.stepIn) p.vx = p.facing * STEP_IN * 0.7;
-        if (!p.hitThisMove) {
-          players.forEach(op => {
-            if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && hitTest(p, op, p.attackType)) {
-              const ang = (p.attackType === 'dspecial' && p.onGround) ? atk.groundAngle : atk.angle;
-              applyHit(p, op, atk.dmg, atk.bkb, ang, atk.kbg, { electric: !!atk.electric });
-              p.hitThisMove = true;
-            }
-          });
-        }
+        const grp = (atk.rehit || []).filter(f => frame >= f).length;
+        players.forEach(op => {
+          if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && hitTest(p, op, p.attackType)) {
+            const key = grp + ':' + op.id;
+            if (p.hitLog && p.hitLog[key]) return;
+            const ang = (p.attackType === 'dspecial' && p.onGround) ? atk.groundAngle : atk.angle;
+            applyHit(p, op, atk.dmg, atk.bkb, ang, atk.kbg, { electric: !!atk.electric });
+            if (!p.hitLog) p.hitLog = {};
+            p.hitLog[key] = true;
+            p.hitThisMove = true;
+          }
+        });
       }
       p.attackFrame++;
       if (p.attackFrame > total) {

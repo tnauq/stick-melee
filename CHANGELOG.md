@@ -1,3 +1,11 @@
+## 2026-12-05T09:22 [IMPLEMENT] Hit groups for multi-hit moves (M0-ATK-03)
+- Added p.hitLog = {} in startAttack.
+- In update() hit block: compute grp from atk.rehit, skip per-victim per-group, set hitLog after applyHit, keep hitThisMove.
+- No rehit on existing moves.
+- check.sh: OK (469 passed, 0 failed)
+- TODO-PASS  M0-ATK-03: a dummy move with rehit [6, 9] (3 hit groups over active frames 3-11) hits a pinned victim 3 times for 2% each (6%)  ({hp:6,hits:3})
+- Guard still passes.
+
 ## 2026-12-05T08:57 [MANUAL] Open M1 items, batch 1: [READY] touch Z / J buttons, tap jump toggle, keyboard C-stick (owner session)
 - REVIEW.md Backlog items 53-55; tests sections 127-128; section 69's save test accepts the new `tapJump` default.
 - Keyboard C-stick uses numpad 8/4/6/2 (the arrows also move P1 in 1-player matches); keyboard jump key I (for tap jump off).
