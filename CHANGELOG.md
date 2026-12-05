@@ -1,3 +1,16 @@
+## 2026-12-05T09:35 [IMPLEMENT] SKIPPED M0-HIT-05b DI crouch-cancel grounded and no hit-frame DI
+- Attempted the spec rewrite of applyDI to rotate current kb vector, delete baseLaunch, set diPending after CC line as !(onGround && kbVy >= 0), clear at start of applyHit, no apply on hit frame.
+- Result: existing checks fail (Victim DI rotates launch delta=0.0; the old launchAngle test expects DI on the hit frame). Also M0-HIT-05b grounded 0-deg UP has airFrames 3 (slides or snaps imperfectly) even with kbVy 0.
+- Reverted index.html to keep game working. Will retry next pass with more debugging.
+- check.sh after revert: OK
+- TODO lines remain FAIL as before.
+
+## 2026-12-05T09:36 [IMPLEMENT] SKIPPED M0-HIT-06 SDI/ASDI Melee units and floorhugging
+- Depends on item 3 (DI rewrite) which was skipped this pass due to breaking existing checks.
+- Not attempted to avoid compounding issues on the old DI code.
+- TODO lines remain FAIL as before.
+- check.sh order requires this before later items.
+
 ## 2026-12-05T09:50 [IMPLEMENT] Dash grab (M0-GRAB-02)
 - ACTIONS.dashgrab = { dur: 40 }
 - Z while |vx| >= dash*0.7 starts dashgrab, else grab (shield+A remains standing)
