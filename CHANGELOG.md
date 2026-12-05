@@ -1,3 +1,12 @@
+## 2026-12-05T00:47-06:00 [REVIEW] reviewed 7db01c3 (game code b64d95c)
+- Health: OK (check.sh OK, 2338 lines). Tests 397/397 (sections 57, 58, 59, 63 and the 4 base M0-HIT-02 lines in 62 promoted to check(); new check: section 67 guard for kb 79/81); TODO 0/10.
+- DEV_RULES violations: none (2328/2332/2333/2338/2338 lines; messages match their diffs). Process: item 1 (CPU wall jump) was skipped with no CHANGELOG note.
+- VERIFIED: title music on load (c59eb9e), wall bounce (5a361d8), wall-tech jump (b164e49, kick body duplicated inline), M0-DEF-02a shieldstun (b64d95c).
+- FAILED: M0-HIT-02 multipliers (c3c204f): hitlagFrames floors once; 40/160 electric/CC values 1 frame high (CC 14% -> 5, want 4; electric 11% -> 10, want 9). NOT ATTEMPTED: CPU wall jump, M0-GRAB-01, M0-DEF-01a.
+- ROADMAP: M0-DEF-02a DONE b64d95c; M0-HIT-02, M0-GRAB-01, M0-DEF-01a re-marked ASSIGNED 7db01c3; M0-HIT-04 ASSIGNED 7db01c3. M0 7/40.
+- Assigned: 1) CPU wall jump with one shared wallJump(p) (also replaces the inline walltech kick), 2) hitlag nested floors, 3) M0-GRAB-01, 4) M0-DEF-01a, 5) M0-HIT-04 (drop the extra crouch-cancel hitstun halving; tests section 67).
+- GDD: systems list, Music target, deviations rows (hitlag, shieldstun, crouch cancel, walls) updated.
+
 ## 2026-12-05T00:20-06:00 [MANUAL] Roadmap M0 round 2: meteor and movement audits, [READY] grab escape + shield values (owner session)
 - Reviewer-side only; index.html untouched; current pass and earlier [READY] items unchanged.
 - ROADMAP DONE: M0-HIT-08 (dair and air dspecial at 270 are meteors by angle, no meteor cancel: victim can't jump in 20 hitstun frames; check section 64; GDD row), M0-MOV-03 (GDD row: two instant speeds, no initial dash / run / run brake / turn states).

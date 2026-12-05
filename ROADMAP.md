@@ -97,7 +97,7 @@ spec: Measure KB for a 16-damage hit at 0%. Melee order gives p = 16. If our ord
 done when: a test computes the expected KB from the formula with post-damage percent and matches `victim.lastKB` within 0.01. All GDD KO targets still pass.
 
 ### M0-HIT-02 Hitlag formula
-status: ASSIGNED 0d66a98 ([READY] in REVIEW.md Backlog, tests section 62)
+status: ASSIGNED 7db01c3 (c3c204f base formula VERIFIED; FAILED: floors once instead of after each multiplier, 40/160 electric/CC values wrong; fix is REVIEW item 2, tests section 62)
 area: hit   deps: -   size: S
 why: The code uses `min(14, floor(dmg/3)+3)` for the victim and `max(..., min(10, floor(dmg/3)+2))` for the attacker. Melee: both get `floor(d/3 + 3)`, capped at 20; ×1.5 for electric and ×0.666667 for crouch cancel apply to the victim only (verified 2026-12-05).
 spec: One function `hitlagFrames(dmg, opts)` used for both players. Hits on a shield use the same formula. Add an `electric` hitbox flag (used later by Volt).
@@ -111,7 +111,7 @@ spec: Measure `kbVx`/`kbVy` over 60 frames after a 100-KB hit at 45°. The decay
 done when: a test shows a linear decrease in |kb vector| per frame, with a constant step within 1%. The factor is in the GDD.
 
 ### M0-HIT-04 Hitstun and tumble thresholds
-status: TODO
+status: ASSIGNED 7db01c3 (REVIEW item 5, tests section 67; the `kbVy = 0` for crouch-cancelled KB < 60 stays as the ASDI-down stand-in until M0-HIT-06)
 area: hit   deps: M0-HIT-01   size: S
 why: `hitstun = floor(kb * 0.4)` matches Melee, but the tumble threshold (kb > 80) and its interaction with crouch cancel (`cc && kb < 60` halves hitstun) must be checked against Melee. In Melee, crouch cancel multiplies KB by 2/3 before the threshold. It does not halve hitstun separately.
 spec: Remove the separate halving if Melee has none. Hitstun follows from the reduced KB. The tumble flag is set iff the final kb > 80. Ground hits with kb < 80 that send the victim downward do not lift them (Melee "can't be launched downward when grounded"; it slides).
@@ -147,7 +147,7 @@ spec: Covered by the mechanic item M1-HIT-03. This audit only records which move
 done when: a table in the GDD lists every downward-angle move as meteor or spike.
 
 ### M0-DEF-01a Shield regen and shield damage
-status: ASSIGNED bace7a1 ([READY] in REVIEW.md Backlog, tests section 66)
+status: ASSIGNED 7db01c3 (REVIEW item 4, tests section 66)
 area: def   deps: -   size: S
 why: Split from M0-DEF-01 (2026-12-05). Melee (full press, verified against the SSBM technical data page): 60 HP, drain 0.28/frame, regen 0.07/frame, a blocked hit removes 0.7 x its damage, reset to 30 HP after a break. Ours: regen 0.12, a blocked hit removes 1.0 x damage; 60 / 0.28 / 30 already match.
 spec: `SHIELD_REGEN` 0.07; new constant `SHIELD_DMG_MULT = 0.7` used where `applyHit` subtracts shield HP. The analog (light shield) multipliers come with M1-DEF-01.
@@ -161,7 +161,7 @@ spec: Stun length from the Melee formula, mash reduces it (same input rule as gr
 done when: tests measure the stun at 0% / 50% / 100% without mashing (490 / 440 / 390 frames), mashing shortens it, HP 30 afterwards.
 
 ### M0-DEF-02a Shieldstun
-status: ASSIGNED 0d66a98 ([READY] in REVIEW.md Backlog, tests section 63)
+status: DONE b64d95c (shieldstun floor((d + 4.45) / 2.235); check in section 63)
 area: def   deps: M0-HIT-02   size: S
 why: Split from M0-DEF-02 (2026-12-05). Ours: `Math.min(20, Math.max(5, Math.floor(dmg * 0.6)))` in `applyHit`. Melee: `floor((d + 4.45) / 2.235)` (verified).
 spec: Use the Melee formula (full-press shield; the analog bonus comes with M1-DEF-01).
@@ -189,7 +189,7 @@ spec: Measure the current impulse, decay and landing lag. Match Melee proportion
 done when: a test shows the wavedash distance on each fighter, ordered by traction (Slick longest once added, Zip > Stick > Brick).
 
 ### M0-GRAB-01 Grab timer and mash
-status: ASSIGNED bace7a1 ([READY] in REVIEW.md Backlog, tests section 65; CPU mash rate stays for M1-CPU)
+status: ASSIGNED 7db01c3 (REVIEW item 3, tests section 65; CPU mash rate stays for M1-CPU)
 area: grab   deps: -   size: S
 why: Our grab hold timer = `90 + hp*0.7`, mash 6 per input for the CPU. Melee's grab escape timer = `76 + 1.6 × percent` frames, read in 5% steps, and each mash input (a new button or stick direction) removes 6 frames (checked 2026-12-05 against M2K's formula and schmooblidon's mash-out notes on Smashboards; the `1.7 × percent + 90` figure is Brawl's). Ours is `90 + 0.7 × percent`: too long at low percent, far too short at high percent.
 spec: Use the Melee formula. Every new direction or button press reduces the timer by the Melee amount, for humans and CPUs alike. The CPU mash rate depends on level (M1-CPU).

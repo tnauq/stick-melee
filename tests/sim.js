@@ -2113,9 +2113,13 @@ function gestureAudio() {
     kicks >= 10 && rec >= 10, `kicks ${kicks}/${tot}, recovered ${rec}/${tot}, up-B after the kick ${upAfter}: ${log.join(' ')}`);
   todo('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p), the CPU recovery calls wallJump(p2))',
     typeof g0.opt('wallJump') === 'function' && /wallJump\(p\)/.test(html) && /wallJump\(p2\)/.test(html), `typeof ${typeof g0.opt('wallJump')}, wallJump(p) ${/wallJump\(p\)/.test(html)}, wallJump(p2) ${/wallJump\(p2\)/.test(html)}`);
+  // b164e49 inlined a third copy of the kick in actionInput (walltech jump); the kick must exist once, inside wallJump.
+  const kickCopies = (html.match(/\.wallDir \* 7/g) || []).length;
+  todo('Item 1: the wall-jump kick (wallDir * 7) is written once, inside wallJump; controlPlayer, the walltech jump in actionInput and the CPU all call it',
+    kickCopies === 1 && /function wallJump\([^)]*\)\s*\{[^}]*wallDir \* 7/.test(html), `${kickCopies} copies of "wallDir * 7"`);
 }
 
-// ---------- 57. Title music on page load (REVIEW item 2 at e80a01b, TODO until verified) ----------
+// ---------- 57. Title music on page load (VERIFIED at c59eb9e) ----------
 // The page load ends with `matchState = 'menu'; refreshMenu();` and never calls MUSIC.start('title'), so the first title screen
 // a player sees is silent (only openMenu() from pause / game over starts the title tune).
 {
@@ -2124,14 +2128,14 @@ function gestureAudio() {
   const T = g.opt('SONGS') && g.opt('SONGS').title, hz = n => Math.round(440 * Math.pow(2, (n - 69) / 12));
   const allowed = new Set(T ? [...T.bass, ...T.lead].filter(n => n).map(hz) : []);
   const fr = A.musicNotes().map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  todo('Item 2: on page load (title screen, no openMenu call, Music Low default) the title tune plays: 40+ notes in 10 s, every pitch from SONGS.title',
+  check('Item 2: on page load (title screen, no openMenu call, Music Low default) the title tune plays: 40+ notes in 10 s, every pitch from SONGS.title',
     st === 'menu' && fr.length >= 40 && fr.every(f => allowed.has(f)), `state ${st}, music ${g.settings.music}, notes ${fr.length}, off-tune ${fr.filter(f => !allowed.has(f)).length}`);
   const n0 = A.musicNotes().length; g.tapBtn('m-start'); for (let i = 0; i < 120; i++) { A.now += 1 / 60; g.update(); }
   const after = A.musicNotes().slice(n0).map(o => Math.round((o.frequency.sets[0] || [0])[0]));
   check('Item 2 (guard): after FIGHT! from the page-load title the stage tune plays (battlefield lead 440 Hz within 2 s)', g.state() === 'playing' && after.includes(440), `state ${g.state()}, ${after.slice(0, 6).join(',')}`);
 }
 
-// ---------- 58. Wall bounce (REVIEW item 3 at e80a01b, TODO until verified) ----------
+// ---------- 58. Wall bounce (VERIFIED at 5a361d8) ----------
 // Melee: a tumbling player who hits a wall without teching rebounds off it at half speed (WALL_BOUNCE 0.5) instead of stopping dead.
 {
   const setup = stage => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
@@ -2153,16 +2157,16 @@ function gestureAudio() {
   };
   const res = {}; for (const stage of ['battlefield', 'fd']) for (const side of [-1, 1]) res[stage + side] = run(stage, side);
   const ok = r => r.contact >= 0 && r.awaySign && r.ratio <= -0.4 && r.ratio >= -0.6 && r.hsAfter > 0 && r.dist12 >= 25;
-  todo('Item 3: a tumbling player hitting either wall (both stages) without a tech rebounds: kbVx right after contact is -0.4..-0.6 x its value before, away from the stage, still in hitstun, 25+ from the wall 12 frames later',
+  check('Item 3: a tumbling player hitting either wall (both stages) without a tech rebounds: kbVx right after contact is -0.4..-0.6 x its value before, away from the stage, still in hitstun, 25+ from the wall 12 frames later',
     Object.values(res).every(ok), JSON.stringify(res));
   const nt = run('battlefield', -1, false), tech = run('battlefield', -1, true, 1);
   check('Item 3 (guard): no bounce in non-tumble hitstun (stays at the wall, <= 2 after 12 frames) or after a wall tech (<= 2)', nt.dist12 !== null && nt.dist12 <= 2 && tech.dist12 !== null && tech.dist12 <= 2,
     `non-tumble ${JSON.stringify(nt)}, tech ${JSON.stringify(tech)}`);
   const WB = tryVal(() => setup('fd').g.opt('WALL_BOUNCE'));
-  todo('Item 3: constant WALL_BOUNCE is 0.5', WB === 0.5, `${WB}`);
+  check('Item 3: constant WALL_BOUNCE is 0.5', WB === 0.5, `${WB}`);
 }
 
-// ---------- 59. [READY] Wall-tech jump (Backlog, TODO until assigned and verified) ----------
+// ---------- 59. Wall-tech jump (VERIFIED at b164e49) ----------
 // Melee wall-tech jump: pressing jump during the walltech action ends it and kicks off the wall with wallJump(p).
 {
   const setup = stage => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
@@ -2183,7 +2187,7 @@ function gestureAudio() {
   };
   const res = {}; for (const stage of ['battlefield', 'fd']) for (const side of [-1, 1]) res[stage + side] = run(stage, side, 4);
   const ok = (r, side) => r.teched && r.rise >= 40 && r.dx * side >= 25 && r.actAfter !== 'walltech' && r.jumps === 1;
-  todo('[READY] Wall-tech jump: jump pressed 4 frames into a walltech ends it and kicks off (rise 40+, 25+ away within 20 frames, double jump kept), both walls and stages',
+  check('Wall-tech jump: jump pressed 4 frames into a walltech ends it and kicks off (rise 40+, 25+ away within 20 frames, double jump kept), both walls and stages',
     ok(res['battlefield-1'], -1) && ok(res.battlefield1, 1) && ok(res['fd-1'], -1) && ok(res.fd1, 1), JSON.stringify(res));
   const nj = run('battlefield', -1, 99);
   check('[READY] Wall-tech jump (guard): without a jump press the walltech holds the player at the wall (rise < 5)', nj.teched && nj.rise < 5, JSON.stringify(nj));
@@ -2219,7 +2223,7 @@ function gestureAudio() {
     linear && straight && Math.abs(mags[0] - 100 * g.opt('KB_SPEED')) < 0.4, `start ${mags[0] && mags[0].toFixed(3)}, step ${step.toFixed(4)} over ${d.length} frames, direction constant ${straight}`);
 }
 
-// ---------- 62. [READY] ROADMAP M0-HIT-02: Melee hitlag formula for both players (TODO until assigned and verified) ----------
+// ---------- 62. ROADMAP M0-HIT-02: Melee hitlag formula for both players (base formula VERIFIED at c3c204f; the electric / crouch-cancel floors FAILED, TODO) ----------
 // Melee: hitlag = floor(floor(floor(d/3 + 3) * e) * c), cap 20, the same for attacker and victim; e = 1.5 (electric) and
 // c = 0.666667 (crouch cancel) apply to the victim only. Shielded hits use the same formula for both.
 // Measured as behaviour: frames the victim / attacker stay frozen (victim: position or shield HP unchanged; attacker: falling stops).
@@ -2243,20 +2247,29 @@ function gestureAudio() {
     return { victim: vf, attacker: af };
   };
   const r = { d30: frozen(30), d9: frozen(9), d60: frozen(60, { bkb: 10 }) };
-  todo('[READY] M0-HIT-02: hitlag = floor(d/3 + 3) for BOTH players, cap 20: 30% -> 13/13, 9% -> 6/6, 60% -> 20/20 (victim/attacker frozen frames)',
+  check('M0-HIT-02: hitlag = floor(d/3 + 3) for BOTH players, cap 20: 30% -> 13/13, 9% -> 6/6, 60% -> 20/20 (victim/attacker frozen frames)',
     r.d30.victim === 13 && r.d30.attacker === 13 && r.d9.victim === 6 && r.d9.attacker === 6 && r.d60.victim === 20 && r.d60.attacker === 20, JSON.stringify(r));
   const e = frozen(9, { extra: { electric: true } }), cc = frozen(9, { crouch: true, bkb: 0 });
-  todo('[READY] M0-HIT-02: victim-only multipliers: electric 9% -> victim 9, attacker 6; crouch-cancelled 9% -> victim 4, attacker 6',
+  check('M0-HIT-02: victim-only multipliers: electric 9% -> victim 9, attacker 6; crouch-cancelled 9% -> victim 4, attacker 6',
     e.victim === 9 && e.attacker === 6 && cc.victim === 4 && cc.attacker === 6, `electric ${JSON.stringify(e)}, crouch cancel ${JSON.stringify(cc)}`);
   const s = frozen(9, { shield: true });
-  todo('[READY] M0-HIT-02: a shielded 9% hit freezes both players 6 frames (victim shield HP unchanged for 6 frames)', s.victim === 6 && s.attacker === 6, JSON.stringify(s));
+  check('M0-HIT-02: a shielded 9% hit freezes both players 6 frames (victim shield HP unchanged for 6 frames)', s.victim === 6 && s.attacker === 6, JSON.stringify(s));
   const hf = tryVal(() => boot().opt('hitlagFrames'));
-  todo('[READY] M0-HIT-02: function hitlagFrames exists and is used by applyHit (hitlagFrames(30) 13, hitlagFrames(9, true) 9, hitlagFrames(9, false, true) 4, hitlagFrames(90) 20)',
+  check('M0-HIT-02: function hitlagFrames exists and is used by applyHit (hitlagFrames(30) 13, hitlagFrames(9, true) 9, hitlagFrames(9, false, true) 4, hitlagFrames(90) 20)',
     typeof hf === 'function' && hf(30) === 13 && hf(9, true) === 9 && hf(9, false, true) === 4 && hf(90) === 20 && (html.match(/hitlagFrames\(/g) || []).length >= 4,
     typeof hf === 'function' ? `${hf(30)}/${hf(9, true)}/${hf(9, false, true)}/${hf(90)}, ${(html.match(/hitlagFrames\(/g) || []).length} call sites incl. definition` : 'missing');
+  // Review at b64d95c: c3c204f floors only once, floor((d/3 + 3) * e * c); Melee floors after every step. 40 of 160 (d 1-40 x e x c)
+  // values differ, e.g. crouch-cancelled 14% gives 5 (Melee 4), electric 11% gives 10 (Melee 9).
+  const mel = (d, e, c) => Math.min(20, Math.floor(Math.floor(Math.floor(d / 3 + 3) * (e ? 1.5 : 1)) * (c ? 0.666667 : 1)));
+  const bad = []; if (typeof hf === 'function') for (let d = 1; d <= 40; d++) for (const e of [false, true]) for (const c of [false, true]) if (hf(d, e, c) !== mel(d, e, c)) bad.push(`${d}${e ? 'e' : ''}${c ? 'c' : ''}:${hf(d, e, c)}/${mel(d, e, c)}`);
+  todo('M0-HIT-02 fix: hitlagFrames(d, e, c) === floor(floor(floor(d/3 + 3) * e) * c), cap 20, for every d 1-40 with and without electric / crouch cancel',
+    typeof hf === 'function' && bad.length === 0, `${bad.length} mismatches (got/want): ${bad.slice(0, 12).join(' ')}`);
+  const cc14 = frozen(14, { crouch: true, bkb: 0 }), e11 = frozen(11, { extra: { electric: true } });
+  todo('M0-HIT-02 fix: crouch-cancelled 14% hit freezes victim 4 / attacker 7 frames; electric 11% hit freezes victim 9 / attacker 6',
+    cc14.victim === 4 && cc14.attacker === 7 && e11.victim === 9 && e11.attacker === 6, `cc14 ${JSON.stringify(cc14)}, electric11 ${JSON.stringify(e11)}`);
 }
 
-// ---------- 63. [READY] ROADMAP M0-DEF-02a: Melee shieldstun (TODO until assigned and verified; needs M0-HIT-02 first) ----------
+// ---------- 63. ROADMAP M0-DEF-02a: Melee shieldstun (VERIFIED at b64d95c) ----------
 // Melee: shieldstun = floor((d + 4.45) / 2.235) frames after the shield hitlag. Measured as behaviour: the first frame after the
 // hit on which a jump press (shield released) starts a jump = shield hitlag + shieldstun.
 {
@@ -2272,7 +2285,7 @@ function gestureAudio() {
   };
   const want = d => Math.floor(d / 3 + 3) + Math.floor((d + 4.45) / 2.235);
   const r = {}; for (const d of [5, 12, 20]) r[d] = { got: firstAct(d), want: want(d) };
-  todo('[READY] M0-DEF-02a: a shielded hit locks the defender for hitlag + floor((d + 4.45) / 2.235): 5% -> 8, 12% -> 14, 20% -> 19 frames',
+  check('M0-DEF-02a: a shielded hit locks the defender for hitlag + floor((d + 4.45) / 2.235): 5% -> 8, 12% -> 14, 20% -> 19 frames',
     Object.values(r).every(x => x.got === x.want), JSON.stringify(r));
 }
 
@@ -2331,6 +2344,32 @@ function gestureAudio() {
   todo('[READY] M0-DEF-01a: a blocked 10% hit removes 7 shield HP (0.7 x damage)', Math.abs(lost - 7) < 0.01, lost.toFixed(3));
   const drain = (() => { const g3 = boot(); ground(g3); const v3 = p(g3, 0); g3.keys.KeyL = true; steps(g3, 2); const s0 = v3.shieldHP; steps(g3, 50); return (s0 - v3.shieldHP) / 50; })();
   check('M0-DEF-01a (guard): shield drains 0.28 HP per frame while held', Math.abs(drain - 0.28) < 0.001, drain.toFixed(4));
+}
+
+// ---------- 67. ROADMAP M0-HIT-04: hitstun and tumble thresholds, crouch cancel without the extra halving (TODO until verified) ----------
+// Melee: hitstun = floor(kb * 0.4), tumble iff kb > 80; crouch cancel multiplies KB by 2/3 and hitstun follows from that KB.
+// At b64d95c applyHit also halves hitstun when a crouch-cancelled KB is < 60 (`if (cc && kb < 60) {... hitstun / 2 ...}`).
+// kbg 0 makes KB = bkb exactly. Behaviour: frames from the hit until a repeated jump press gets the victim off the ground.
+{
+  const hit = (bkb, crouch) => {
+    const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1);
+    if (crouch) { g.keys.KeyS = true; steps(g, 5); }
+    Object.assign(a, { x: v.x + 40, facing: -1 });
+    g.opt('applyHit')(a, v, 1, bkb, 45, 0);
+    const r = { kb: +(v.lastKB || 0).toFixed(2), cc: !!v.lastCC, hitstun: v.hitstun, tumble: v.tumble, hitlag: v.hitstop };
+    g.keys.KeyS = false;
+    let off = -1;
+    for (let i = 0; i < 80; i++) { g.keys.KeyW = i % 2 === 0; g.update(); if (crouch && v.vy < 0 && !v.onGround) { off = i; break; } }
+    g.keys.KeyW = false; r.jumpAt = off; return r;
+  };
+  const k79 = hit(79, false), k81 = hit(81, false);
+  check('M0-HIT-04 (guard): kb 79 -> hitstun 31, no tumble; kb 81 -> hitstun 32, tumble', k79.hitstun === 31 && !k79.tumble && k81.hitstun === 32 && k81.tumble,
+    `79 ${JSON.stringify(k79)}, 81 ${JSON.stringify(k81)}`);
+  const c90 = hit(90, true), c75 = hit(75, true);
+  todo('M0-HIT-04: crouch-cancelled 90-KB hit -> kb 60, hitstun 24 (not halved), no tumble; 75-KB -> kb 50, hitstun 20',
+    c90.cc && c90.kb === 60 && c90.hitstun === 24 && !c90.tumble && c75.cc && c75.kb === 50 && c75.hitstun === 20 && !c75.tumble, `90: ${JSON.stringify(c90)}, 75: ${JSON.stringify(c75)}`);
+  todo('M0-HIT-04: the crouch-cancelled 75-KB victim cannot jump before hitlag + 20 frames (and can within hitlag + 30)',
+    c75.jumpAt >= c75.hitlag + 20 && c75.jumpAt <= c75.hitlag + 30, `jump leaves the ground at frame ${c75.jumpAt}, hitlag ${c75.hitlag}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
