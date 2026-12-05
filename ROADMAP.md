@@ -1127,7 +1127,7 @@ spec: After a match: start a rematch and compare every player field with a fresh
 done when: test: the state hash at frame 0 of a rematch equals that of a fresh start.
 
 ### M1-EDGE-11 Settings change mid-pause
-status: TODO
+status: ASSIGNED af56027 ([READY] item 58: presentation randomness off the sim generator; tests section 130)
 area: menu   deps: -   size: S
 spec: Changing fighter, stage or rules must be impossible mid-match (only from the menu). Changing audio, video and control settings from the pause menu (M3-UI-02) must apply immediately with no effect on the sim.
 done when: tests: a sim hash is unaffected by changing audio/video settings mid-pause.
@@ -1222,19 +1222,19 @@ done when: training render test shows two lines after a hit with DI.
 ## M1 HUD and game feel
 
 ### M1-HUD-01 Percent counter Melee behaviour
-status: TODO
+status: ASSIGNED af56027 ([READY] item 56; tests section 129)
 area: hud   deps: -   size: S
 spec: Melee's percent shakes on hit (exists), changes colour gradually from white to yellow to red to dark red (exists in steps), and shows decimals? Melee shows integers. Also add the "percent rolls up" animation when damage is taken (counting up over 6 frames) as presentation only.
 done when: a render test of the count-up.
 
 ### M1-HUD-02 Countdown and GO
-status: TODO
+status: TODO (the 3-2-1 numbers render (section 129 harness can see them); "GO!" is drawn from the rAF loop, so its render test and the scale-in need a browser or a sim-side GO timer)
 area: hud   deps: -   size: S
 spec: Large "3, 2, 1, GO!" text with a scale-in animation, an SFX per number (exists), and the announcer later (M3-AUD-03).
 done when: render test of each number's frame.
 
 ### M1-HUD-03 Timer display
-status: TODO
+status: ASSIGNED af56027 ([READY] item 57, display only; tests section 129; time-out rules are M3)
 area: hud   deps: M3-RULE-02   size: S
 spec: A timer at the top centre (mm:ss.cc as in Melee), red and pulsing in the last 10 s.
 done when: render test.
@@ -1326,7 +1326,7 @@ spec: Low profile = the hurtbox capsule's top is below a threshold height (from 
 done when: tests: crawling Slick ducks the haymaker; a standing one doesn't.
 
 ### M1-GRAB-06 Grab escapes and mash visuals
-status: TODO
+status: TODO (touch mash verified by section 130; the struggle-shake visual is open)
 area: grab   deps: M0-GRAB-01   size: S
 spec: While grabbed, mashing makes the victim visibly struggle (a shake per mash input). Touch: tapping any button or wiggling the stick mashes.
 done when: render test shows the shake per mash; a touch mash reduces the grab timer like a key mash.

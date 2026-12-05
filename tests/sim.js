@@ -29,7 +29,7 @@ function tryVal(f) { try { return f(); } catch (e) { return undefined; } }
 // opts.navigator: fake navigator (e.g. { getGamepads: () => [pad] }); opts.touch: pretend to be a touch device.
 function boot(viewW = 1280, viewH = 720, opts = {}) {
   const noop = () => {};
-  const ctx = new Proxy({}, { get: (t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop: noop }) : (opts.rects && k === 'fillRect') ? (x, y, w, h) => opts.rects.push([x, y, w, h]) : noop), set: () => true });   // opts.rects: record fillRect calls
+  const ctx = new Proxy({}, { get: (t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop: noop }) : (opts.rects && k === 'fillRect') ? (x, y, w, h) => opts.rects.push([x, y, w, h]) : (opts.texts && k === 'fillText') ? (t, x, y) => opts.texts.push([String(t), x, y]) : noop), set: () => true });   // opts.rects: record fillRect calls; opts.texts: record fillText calls
   const elems = {};
   const mkClassList = () => { const c = new Set(); return { add: x => c.add(x), remove: x => c.delete(x), contains: x => c.has(x), toggle: (x, on) => ((on === undefined ? !c.has(x) : on) ? c.add(x) : c.delete(x)) }; };
   const el = id => elems[id] || (elems[id] = { id, style: {}, _L: {}, addEventListener(type, fn) { (this._L[type] = this._L[type] || []).push(fn); }, textContent: '', classList: mkClassList() });
@@ -3903,6 +3903,36 @@ function poseOf(g, q) {
   const r = { n6: cs('Numpad6'), n4: cs('Numpad4'), n8: cs('Numpad8'), n2: cs('Numpad2'), air8: cs('Numpad8', true), air6: cs('Numpad6', true) };
   todo('[READY] M1-INP-04: in 1-player matches numpad 8 / 4 / 6 / 2 are P1\'s C-stick: fsmash (6, and 4 turned around), usmash (8), dsmash (2) on the ground; uair / fair in the air',
     r.n6 === 'fsmash' && r.n4 === 'fsmash' && r.n8 === 'usmash' && r.n2 === 'dsmash' && r.air8 === 'uair' && r.air6 === 'fair', JSON.stringify(r));
+}
+
+// ---------- 129. [READY] ROADMAP M1-HUD-01 / M1-HUD-03: percent roll-up and match clock (TODO until assigned and verified) ----------
+{
+  const hudTexts = (g, texts) => { texts.length = 0; g.render(); return texts.map(t => t[0]); };
+  const texts = []; const g = boot(1280, 720, { texts }); ground(g);
+  const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; g.opt('applyHit')(a, v, 30, 0, 45, 0);
+  const shown = []; for (let i = 0; i < 8; i++) { g.update(); const pc = hudTexts(g, texts).filter(t => /^\d+%$/.test(t)).map(t => +t.slice(0, -1)); shown.push(Math.max(...pc)); }
+  const rising = shown.filter((x, i) => i === 0 || x > shown[i - 1]).length;
+  todo('[READY] M1-HUD-01: a 30% hit rolls the HUD percent up over ~6 frames (3+ distinct rising values, 30 by frame 7), not at once', shown[0] < 30 && rising >= 3 && shown[6] === 30, shown.join(','));
+  const t2 = []; const k = boot(1280, 720, { texts: t2 }); k.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); k.setCpu(false);
+  const c0 = hudTexts(k, t2).find(t => /^\d\d:\d\d\.\d\d$/.test(t)); steps(k, 60); const c60 = hudTexts(k, t2).find(t => /^\d\d:\d\d\.\d\d$/.test(t)); steps(k, 61); const c121 = hudTexts(k, t2).find(t => /^\d\d:\d\d\.\d\d$/.test(t));
+  todo('[READY] M1-HUD-03: a match clock mm:ss.cc counts down from 08:00.00 (60 frames = 1 s): 08:00.00, 07:59.00, then 07:57.98 after 121 frames', c0 === '08:00.00' && c60 === '07:59.00' && c121 === '07:57.98', `${c0} / ${c60} / ${c121}`);
+}
+
+// ---------- 130. [READY] ROADMAP M1-EDGE-11: settings and rendering never change the sim (TODO until assigned and verified) ----------
+// Found by the owner session: blood particles, decals, particles and the render's shake use Math.random, the same generator as the CPU,
+// so turning blood off (or rendering more often) changes what the CPU does.
+{
+  const snap = g => JSON.stringify(g.players.map(q => { const o = {}; for (const [k, v] of Object.entries(q)) if (typeof v !== 'function' && k !== 's' && !/^(arm|leg|hand|trail|animT|hpShown|hpRoll|hpTarget)$/.test(k)) o[k] = v; return o; }));
+  const run = (key, renders) => { seed = 4242; const g = boot(); g.setCpu(true); for (let i = 0; i < 300; i++) { g.update(); for (let r = 0; r < renders; r++) g.render(); }
+    g.togglePause(); if (key) g.settings[key] = key === 'music' ? 2 : !g.settings[key]; g.togglePause();
+    for (let i = 0; i < 600; i++) { g.update(); for (let r = 0; r < renders; r++) g.render(); } return snap(g); };
+  const base = run(null, 0), r = { blood: run('blood', 0) === base, sound: run('sound', 0) === base, music: run('music', 0) === base, render3: run(null, 3) === base };
+  todo('[READY] M1-EDGE-11: toggling blood / sound / music mid-pause, or rendering 3 times per update, leaves the sim identical after 900 frames of CPU play (presentation randomness on its own generator)',
+    Object.values(r).every(Boolean), JSON.stringify(r));
+  // M1-GRAB-06 (part): a touch tap mashes out of a grab like a key press
+  const g = boot(); ground(g); const a = p(g, 1), v = p(g, 0); a.facing = -1; a.x = v.x + 30; a.grabInfo = { victim: 0, timer: 200 }; g.startAction(a, 'hold'); g.startAction(v, 'grabbed', { by: 1 });
+  g.update(); const t0 = a.grabInfo.timer, ev = { preventDefault() {} }; (g.el('attack')._L.touchstart || []).forEach(f => f(ev)); g.update(); (g.el('attack')._L.touchend || []).forEach(f => f(ev)); g.update();
+  check('M1-GRAB-06 (part): a touch A tap while grabbed takes 6 frames off the grab timer, like a key mash', a.grabInfo && t0 - a.grabInfo.timer >= 7, `timer ${t0} -> ${a.grabInfo && a.grabInfo.timer}`);
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

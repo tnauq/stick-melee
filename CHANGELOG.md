@@ -1,3 +1,8 @@
+## 2026-12-05T09:01 [MANUAL] Open M1 items, batch 2: [READY] HUD percent roll-up, match clock, presentation RNG (owner session)
+- REVIEW.md Backlog items 56-58; tests sections 129-130. The harness can now record `fillText` (`boot(w, h, { texts })`).
+- Finding: blood / particles / shake share Math.random with the CPU, so the blood setting (and render frequency) changes CPU behaviour; item 58 gives presentation its own generator.
+- Checks: a touch tap mashes out of a grab (M1-GRAB-06 part). M1-HUD-02 note: "GO!" is drawn from the rAF loop.
+- Scratch run with items 22-58 on HEAD's index.html: 470/470 checks, 49 new TODO lines pass.
 ## 2026-12-05T09:25 [IMPLEMENT] Throws as data with fighter overrides and release frame (M0-GRAB-03)
 - Added release: 8 to each THROWS entry.
 - New throwData(p, kind) merging base + fighter overrides.
