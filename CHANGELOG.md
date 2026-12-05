@@ -1,3 +1,13 @@
+## 2026-12-05T10:20 [IMPLEMENT] SKIPPED M0-HIT-05b DI crouch-cancel grounded and no hit-frame DI
+- Attempted the spec rewrite of applyDI to rotate the current kb vector (no baseLaunch recompute), delete the trailing grounded pin, set diPending after the CC line as !(onGround && kbVy >= 0) with float-zeroing for pure horizontal, clear diPending at the start of applyHit, and remove the immediate applyDI call.
+- Result: two of three TODO-PASS (CC 45-deg stays grounded; last-frame-only timing). The grounded 0-deg + UP TODO still fails with airFrames=3 / lift=0 even though kbVy=0 (slides or snaps imperfectly for a few frames). The pre-existing check "Victim DI rotates launch by >5 and <=18 deg" fails with delta=0.0 (DI no longer applied on the hit frame, as specified).
+- Reverted index.html to keep the game working. Will retry with more debugging next pass.
+- check.sh after revert: OK
+- TODO lines remain FAIL as before:
+  TODO-FAIL  M0-HIT-05b: a crouch-cancelled 45-deg hit with kb < 60 (down held through hitlag) keeps kbVy 0 after hitlag and the victim never leaves the ground in the next 20 frames  ({"crouch":true,"kb":40.3,"hs":2,"kbVy":-2.26,"lift":2.2,"airFrames":4})
+  TODO-FAIL  M0-HIT-05b: no DI on a grounded 0-deg hit: stick UP held on every hitlag frame leaves kbVy 0 after hitlag and the victim on the ground for 20 frames  ({"crouch":false,"kb":50.5,"hs":4,"kbVy":-1.64,"lift":1,"airFrames":5})
+  TODO-FAIL  M0-HIT-05b: DI is applied only on the last hitlag frame: right after applyHit (stick down-left held, airborne, no hitlag frame run yet) the launch is still the undeflected 45 deg (+-0.5)  (angle right after applyHit 27)
+
 ## 2026-12-05T09:40 [IMPLEMENT] SKIPPED M0-HIT-05b DI crouch-cancel grounded and no hit-frame DI
 - Attempted the spec rewrite of applyDI to rotate the current kb vector (no baseLaunch recompute), delete the trailing grounded pin, set diPending after the CC line as !(onGround && kbVy >= 0) with float-zeroing for pure horizontal, clear diPending at the start of applyHit, and remove the immediate applyDI call.
 - Result: two of three TODO-PASS (CC 45-deg stays grounded; last-frame-only timing). The grounded 0-deg + UP TODO still fails with airFrames=3 / lift=0 even though kbVy=0 (slides or snaps imperfectly for a few frames). The pre-existing check "Victim DI rotates launch by >5 and <=18 deg" fails with delta=0.0 (DI no longer applied on the hit frame, as specified).
