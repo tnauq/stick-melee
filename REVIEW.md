@@ -238,7 +238,11 @@ ROADMAP "Owner decisions (2026-12-05)" 16-23: Melee-accurate by default (the low
      - Pose: in the action pose switch next to `case 'release':` add `case 'runturn': return { arms: A(-60, 40, -80, 30), stance: { near: 24, far: -6 }, drop: 8, tilt: -18 };` (section 76 needs every state distinct).
    - Pitfall: the run brake (releasing the stick in a run) and its frame data are M1-MOV-02, pivots / tilt turns M1-MOV-04: not part of this item. The CPU sets its own `vx` and is not affected.
    - Done when: section 117's three TODO lines pass and its dash-dance guard still passes.
-38. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+38. [READY] Ceiling tech (ROADMAP M1-MOV-12). Added by the owner session 2026-12-05. Do after item 15 (same lines).
+   - Why: Melee lets a player tech the stage underside with the same timing as a wall tech; ours only stops (item 15: bounces) a tumbling player there.
+   - Change: in the underside branch (search `// came up from below the body: stop under it`), after item 15's `const kbInY = p.kbVy;` and the stop line: `const cpuCeilTech = p.id === 1 && cpuEnabled && !isTwoP() && Math.random() < cpuLv().tech;` then `if (p.hitstun > 0 && (p.techT > 0 || cpuCeilTech) && !p.action) { p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.kbVx = 0; startAction(p, 'ceiltech'); SFX.tech(); } else if (...item 15's bounce...)`. `ACTIONS.ceiltech = { dur: 18, inv: [0, 14] }` (as `walltech`); `stepAction`: `case 'walltech': case 'ceiltech':` hold the player (zero velocities). Pose: `case 'ceiltech': return Object.assign({}, tuck, { drop: 2, pivot: 20, tilt: -360 * Math.min(1, a.t / 12) * p.facing });` before the `tech` / `walltech` case (section 76 needs a distinct pose).
+   - Done when: section 118's TODO line passes (presses 5 and 18 frames early tech; 30 early or none don't) and section 95 (item 15) still passes.
+39. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer
 - Read DEV_RULES.md first ("How a pass works"). Do every item in this pass, in order, then any [READY] backlog items. If you skip or can't finish an item, say so in the CHANGELOG with the TODO output. Targeted edits only, never rewrite whole files. Run `bash tools/check.sh` before every commit; if it fails, commit nothing.

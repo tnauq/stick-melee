@@ -516,7 +516,7 @@ spec: A table of states and whether jump cancels them. The implementer checks ea
 done when: one test per row of the table.
 
 ### M1-MOV-12 Ceilings and ceiling tech
-status: TODO
+status: ASSIGNED d0c27b6 ([READY] item 38, after item 15; tests section 118)
 area: tech   deps: M1-HIT-02   size: S
 why: Melee allows teching a ceiling (stage underside) when launched upward into it. Our stage underside (depth 130) only stops the player.
 spec: `ceiltech` action (like walltech, hold the player at the ceiling, 18 frames). Same timing as the wall tech: shield within `TECH_WINDOW` before contact. A non-tech bounces (ceiling bounce at half speed, see M1-HIT-02).

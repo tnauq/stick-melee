@@ -1,6 +1,10 @@
+## 2026-12-05T07:47 [MANUAL] [READY] M1-MOV-12 ceiling tech (owner session)
+- REVIEW.md Backlog item 38 (after item 15's ceiling bounce): shield within the tech window before hitting the stage underside in tumble = `ceiltech`; tests section 118. Scratch run with items 22-38: 461/461 checks, 28 new TODO lines pass.
+
 ## 2026-12-05T07:45 [MANUAL] [READY] M1-MOV-01 initial dash, dash-dance, run turnaround (owner session)
 - Finding: every reversal is instant, even deep into a run. REVIEW.md Backlog item 37 (initial dash 10 / 11 / 13 frames for Stick / Zip / Brick from Melee's Mario / Fox / Bowser, run state, 20-frame run turnaround that only a jump interrupts, a skid pose); tests section 117 (3 TODO lines + dash-dance guard). ROADMAP initial-dash values corrected from SmashWiki "Dash".
 - Scratch run with items 22-37: 461/461 checks, 26 new TODO lines pass.
+
 ## 2026-12-05T07:49-06:00 [IMPLEMENT] Per-fighter landing lag from move override
 - onLand uses atkData(p).landingLag when defined, else the AIR_LANDING_LAG table; heavy +6 and L-cancel half kept.
 - check.sh OK.

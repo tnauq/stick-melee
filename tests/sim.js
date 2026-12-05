@@ -3693,5 +3693,28 @@ function poseOf(g, q) {
   todo('[READY] M1-MOV-01: a jump during the run turnaround (still sliding forward, 5 frames in) interrupts it: airborne within 8 frames', midTurn && air, `mid-turnaround ${midTurn}, airborne ${air}`);
 }
 
+// ---------- 118. [READY] ROADMAP M1-MOV-12: ceiling tech (TODO until assigned and verified) ----------
+// Melee: a player launched into a ceiling can tech it with the same timing as a wall tech. Ours: the underside only stops (or, after item 15, bounces).
+{
+  const ceil = (pressBefore) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), pl = g.platforms()[0], bot = pl.y + pl.depth; p(g, 1).x = pl.x + 20;
+    Object.assign(a, { x: pl.x + pl.w / 2, y: bot + 30 + 40, vx: 0, vy: 0, kbVx: 0, kbVy: -14, onGround: false, ledge: false, action: null, attackFrame: 0, hitstun: 60, tumble: true, helpless: false, noLedgeT: 60 });
+    // contact happens on update 3 (section 95); press shield `pressBefore` frames before it (null = never)
+    const pressAt = pressBefore === null ? -99 : 3 - pressBefore;
+    let act = null, prev = a.kbVy, before = null, after = null;
+    for (let i = -40; i < 20; i++) {
+      if (i === pressAt) g.keys.KeyL = true; if (i === pressAt + 1) g.keys.KeyL = false;
+      if (i >= 0) { g.update(); if (!act && a.action) act = a.action.type; if (before === null && Math.abs(a.y - (bot + 30)) < 0.5) { before = prev; after = a.kbVy; } prev = a.kbVy; }
+      else if (i >= pressAt) { const t = a.techT; g.update(); Object.assign(a, { x: pl.x + pl.w / 2, y: bot + 30 + 40, vy: 0, kbVy: -14, hitstun: 60, tumble: true, action: null }); }
+    }
+    g.keys.KeyL = false;
+    return { act, ratio: before ? +(after / before).toFixed(2) : null };
+  };
+  const t5 = ceil(5), t18 = ceil(18), t30 = ceil(30), none = ceil(null);
+  todo('[READY] M1-MOV-12: shield pressed 5 or 18 frames before hitting the stage underside in tumble = ceiling tech (`ceiltech`); 30 frames early or no press = no tech',
+    t5.act === 'ceiltech' && t18.act === 'ceiltech' && t30.act !== 'ceiltech' && none.act !== 'ceiltech', JSON.stringify({ t5, t18, t30, none }));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;
