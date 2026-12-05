@@ -140,7 +140,7 @@ const FIGHTERS = {
            moves: { sspecial: { startup: 10, active: 5, dmg: 15, bkb: 35, kbg: 85, selfVel: 8,
                                 lean: 30, arms: { wind: [-25, 135], strike: [15, 140], far: [-5, 135] } },   // shoulder first, fists tucked
                     dspecial: { startup: 8, dmg: 13, kbg: 80, stomp: 20, shockR: 115 },                // wider shockwave
-                    fsmash:   { startup: 10, dmg: 19, kbg: 115,
+                    fsmash:   { startup: 10, dmg: 21, bkb: 30, kbg: 100,
                                 arms: { wind: [195, 40], strike: [135, 0], far: [185, 40], farStrike: [130, 5] } } } },   // two-handed hammer
   zip:   { name: 'Zip', desc: 'Light: fast and floaty, easy to launch', weight: 80, power: 0.9, walk: 6.1, dash: 10.4, full: -17.6, short: -12.2, dj: -15.6, jumpsquat: 3, airJumps: 1, wallJump: true,
            gravity: 0.66, maxFall: 13.5, fastFall: 17.5, airMax: 6.0, airAccel: 0.78, line: 2.6, head: 13, look: 'scarf', slideFriction: 0.96,
@@ -148,7 +148,7 @@ const FIGHTERS = {
            moves: { nspecial: { startup: 5, recovery: 10, dmg: 6, kbg: 60,
                                 lean: 14, arms: { wind: [-50, 130], strike: [90, 0], far: [-50, 130], farStrike: [85, 5] } },   // two-palm push
                     uspecial: { startup: 3, dmg: 5, rise: 21, spin: 2 },   // two full body spins while rising
-                    usmash:   { startup: 4, dmg: 11, bkb: 30, kbg: 150,
+                    usmash:   { startup: 4, dmg: 20, bkb: 30, kbg: 112, angle: 80,
                                 lean: -35, arms: { wind: [20, 120], strike: [170, 0], far: [20, 120], farStrike: [165, 5] } } } },   // both arms straight up, body arched back
 };
 const FIGHTER_KEYS = Object.keys(FIGHTERS);
@@ -165,7 +165,7 @@ function getCamera() {
 // Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
 const MELEE_SCALE = 5.26;   // world units per Melee unit
 const START_STOCKS = 4;
-const STAGES = { battlefield: { name: 'Battlefield' }, fd: { name: 'Final Dest.' } };
+const STAGES = { battlefield: { name: 'Battlefield', blast: [-224, 224, 200, -108.8] }, fd: { name: 'Final Dest.', blast: [-246, 246, 188, -140] } };
 const STAGE_KEYS = Object.keys(STAGES);
 let currentStage = 'battlefield';
 // Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
@@ -188,6 +188,13 @@ function getPlatforms() {
 let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); });
 
+function blastZone() {
+  const m = platforms[0];
+  const cx = m.x + m.w / 2;
+  const b = STAGES[currentStage].blast;
+  return { left: cx + b[0] * MELEE_SCALE, right: cx + b[1] * MELEE_SCALE, top: m.y - b[2] * MELEE_SCALE, bottom: m.y - b[3] * MELEE_SCALE };
+}
+
 let players = [
   { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false },
   { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false }
@@ -207,12 +214,12 @@ resetPositions();
 
 const attacks = {
   jab: { startup: 2, active: 2, recovery: 4, dmg: 5, bkb: 10, kbg: 50, angle: 361 },  // tighter
-  ftilt: { startup: 4, active: 3, recovery: 8, dmg: 11, bkb: 20, kbg: 100, angle: 361 },
-  utilt: { startup: 4, active: 3, recovery: 9, dmg: 9, bkb: 30, kbg: 110, angle: 85 },   // uppercut
+  ftilt: { startup: 4, active: 3, recovery: 8, dmg: 9, bkb: 6, kbg: 100, angle: 361 },
+  utilt: { startup: 4, active: 3, recovery: 9, dmg: 8, bkb: 26, kbg: 122, angle: 85 },   // uppercut
   dtilt: { startup: 3, active: 2, recovery: 7, dmg: 8, bkb: 20, kbg: 70, angle: 20 },
-  nair: { startup: 3, active: 3, recovery: 10, dmg: 8, bkb: 15, kbg: 90, angle: 361 },
-  fair: { startup: 5, active: 4, recovery: 12, dmg: 12, bkb: 20, kbg: 105, angle: 35 },
-  bair: { startup: 4, active: 3, recovery: 10, dmg: 11, bkb: 20, kbg: 100, angle: 35 },  // angles are relative to "away from attacker"
+  nair: { startup: 3, active: 3, recovery: 10, dmg: 12, bkb: 20, kbg: 100, angle: 361 },
+  fair: { startup: 5, active: 4, recovery: 12, dmg: 12, bkb: 10, kbg: 100, angle: 35 },
+  bair: { startup: 4, active: 3, recovery: 10, dmg: 11, bkb: 10, kbg: 100, angle: 35 },  // angles are relative to "away from attacker"
   dair: { startup: 6, active: 3, recovery: 12, dmg: 10, bkb: 15, kbg: 90, angle: 270 },
   dsmash: { startup: 6, active: 4, recovery: 16, dmg: 14, bkb: 30, kbg: 95, angle: 20 },
   // B specials (Melee-style): neutral, side, up (recovery), down
@@ -220,9 +227,9 @@ const attacks = {
   sspecial: { startup: 6, active: 4, recovery: 14, dmg: 12, bkb: 25, kbg: 80, angle: 30, selfVel: 11 },
   uspecial: { startup: 4, active: 6, recovery: 14, dmg: 8, bkb: 40, kbg: 60, angle: 80, rise: 17 },
   dspecial: { startup: 5, active: 8, recovery: 16, dmg: 9, bkb: 15, kbg: 70, angle: 270, groundAngle: 35, stomp: 16 },
-  fsmash: { startup: 7, active: 4, recovery: 16, dmg: 16, bkb: 30, kbg: 120, angle: 40 },
-  usmash: { startup: 6, active: 4, recovery: 14, dmg: 14, bkb: 35, kbg: 140, angle: 85 },
-  uair: { startup: 4, active: 3, recovery: 10, dmg: 10, bkb: 25, kbg: 125, angle: 85 },
+  fsmash: { startup: 7, active: 4, recovery: 16, dmg: 18, bkb: 25, kbg: 95, angle: 40 },
+  usmash: { startup: 6, active: 4, recovery: 14, dmg: 15, bkb: 32, kbg: 97, angle: 85 },
+  uair: { startup: 4, active: 3, recovery: 10, dmg: 11, bkb: 0, kbg: 100, angle: 85 },
   dashatk: { startup: 5, active: 3, recovery: 12, dmg: 9, bkb: 30, kbg: 60, angle: 45 }
 };
 // Hitboxes: circles anchored to a joint ('hand' = lead hand, 'foot' = near foot, 'body' = p.x, p.y).
@@ -848,7 +855,7 @@ function hitTest(a, b, type) {
 // Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
 // p = victim % after the hit, d = damage, w = weight (100). Launch speed = KB * KB_SPEED,
 // decaying by KB_DECAY per frame (separate from the character's own velocity, like Melee).
-const KB_SPEED = 0.105, KB_DECAY = 0.28, WEIGHT = 100, SDI_DIST = 6 * MELEE_SCALE, ASDI_DIST = 3 * MELEE_SCALE;
+const KB_SPEED = 0.03 * MELEE_SCALE, KB_DECAY = 0.051 * MELEE_SCALE, WEIGHT = 100, SDI_DIST = 6 * MELEE_SCALE, ASDI_DIST = 3 * MELEE_SCALE;
 function meleeKB(pct, dmg, bkb, kbg, weight = WEIGHT) {
   return (((pct / 10 + pct * dmg / 20) * (200 / (weight + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
 }
@@ -1854,12 +1861,13 @@ function update() {
       p.vy = Math.min(p.vy, p.s.maxFall);
       if (p.fastFalling) p.vy = p.s.fastFall;
     }
+    p.prevX = p.x;
     p.x += p.vx + p.kbVx;
     p.y += p.vy + p.kbVy;
     { const m = Math.hypot(p.kbVx, p.kbVy); if (m > 0) { const k = Math.max(0, m - KB_DECAY) / m; p.kbVx *= k; p.kbVy *= k; } }
     if (p.onGround) { p.kbVx *= 0.8; if (p.kbVy > 0) p.kbVy = 0; }
     if (p.onGround) p.vx *= (p.action && p.action.slide) ? (p.s.slideFriction || 0.92) : groundFriction;
-    else p.vx *= airFriction;
+    else if (!(p.input && p.input.move) || p.hitstun > 0) p.vx *= airFriction;
     const was = { ground: p.onGround, tumble: p.tumble, helpless: p.helpless, airdodge: !!(p.action && p.action.type === 'airdodge') };
     p.onGround = false;
     // do not force ledge=false here; handled above
@@ -1872,7 +1880,7 @@ function update() {
       // Main stage is solid on all sides
       if (plat.main) {
         const bot = plat.y + (plat.depth || plat.h), L = plat.x - BODY_HALF_W, R = plat.x + plat.w + BODY_HALF_W;
-        const px = p.x - (p.vx + p.kbVx);   // x before this frame's move
+        const px = p.prevX;
         // Walls: a body below the landing band that moved into the side of the stage body stops at the wall.
         if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R && (px <= L || px >= R)) {
           p.x = px <= L ? L : R;
@@ -1887,6 +1895,10 @@ function update() {
           }
         } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
           p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
+        }
+        if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R && p.hitstun <= 0) {
+          p.x = Math.abs(p.x - L) < Math.abs(p.x - R) ? L : R;
+          if ((p.vx + p.kbVx) * (p.x === L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
         }
         if (!p.onGround && feet > plat.y + plat.h + 14 && p.y - 30 < bot && (Math.abs(p.x - L) <= 4 || Math.abs(p.x - R) <= 4)) {
           p.wallT = 8; p.wallDir = Math.abs(p.x - L) <= 4 ? -1 : 1;
@@ -1925,7 +1937,8 @@ function update() {
       }
     }
 
-    if (p.y > WORLD_H + 200 || p.y < BLAST_TOP || p.x < -200 || p.x > WORLD_W + 200) {
+    const bz = blastZone();
+    if (p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right) {
       koEffects(p);
       if (gameMode !== 'training') {
         p.stocks--;
@@ -1980,7 +1993,7 @@ function update() {
     if (toStage < 0 && p2.vx > -p2.s.airMax) p2.vx = Math.max(-p2.s.airMax, p2.vx - p2.s.airAccel);
     if (!p2.helpless && p2.attackFrame === 0) {
       if (p2.vy > 0 && p2.jumps > 0 && p2.y > stage.y - 140) { p2.vy = p2.s.dj; p2.jumps--; p2.fastFalling = false; }
-      else if (p2.s.wallJump && p2.jumps === 0 && p2.wallT > 0 && !p2.wallJumped && p2.y > stage.y + 20 && !p2.giveUp && !p2.tumble) {
+      else if (p2.s.wallJump && p2.jumps === 0 && p2.wallT > 0 && !p2.wallJumped && p2.y > stage.y + 20 && !p2.giveUp) {
         wallJump(p2);
       }
       else if (p2.vy > 1 && p2.jumps === 0 && p2.y > stage.y - 60 && !p2.giveUp) {

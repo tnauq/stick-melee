@@ -1,3 +1,20 @@
+## 2026-12-05T23:25:34-06:00 [IMPLEMENT] M0-HIT-09 Full Melee KO scale (09a-09d)
+- STAGES blast zones set (bf [-224,224,200,-108.8], fd [-246,246,188,-140]), blastZone() function, KO test uses it
+- KB_SPEED = 0.03*MELEE_SCALE, KB_DECAY = 0.051*MELEE_SCALE
+- Air friction only when no sideways input or in hitstun; prevX for wall collision; corner push-out for non-hitstun inside body
+- Reference table: fsmash 18/25/95, usmash 15/32/97, ftilt 9/6/100, utilt 8/26/122, nair 12/20/100, fair 12/10/100, bair 11/10/100, uair 11/0/100; brick fsmash 21/30/100; zip usmash 20/30/112/80
+- CPU wall-jump while tumbling (removed !tumble)
+- check.sh: OK (508 passed)
+- TODOs:
+  TODO-PASS  M0-HIT-09b: a player drifting into either stage wall below the lip (vx 1-6, holding toward the stage) never enters the stage body, and a jump that doesn't reach the lip (vy -11) never ends inside it  ({"sweep":{"battlefield:1":"ok",...},"lipShort":{"battlefield":"never inside the body","fd":"never inside the body"}})
+  TODO-PASS  M0-HIT-09b (was M0-MOV-02c): holding forward in the air reaches airMax exactly (5.000, no air friction while the stick is held)  (held 5)
+  TODO-PASS  M0-HIT-09a: MELEE_SCALE 5.26, KB_SPEED 0.03 x 5.26, KB_DECAY 0.051 x 5.26, STAGES.battlefield.blast [-224, 224, 200, -108.8], STAGES.fd.blast [-246, 246, 188, -140]  (scale 5.26, KB_SPEED 0.1578, KB_DECAY 0.26826, blast [[-224,224,200,-108.8],[-246,246,188,-140]])
+  TODO-PASS  M0-HIT-09a: KOs happen exactly at the scaled Melee blast lines (6 units inside: alive, 6 outside: KO) on all four sides, both stages  ({"fd":{"left":{"in":"alive","out":"KO"},...}})
+  TODO-PASS  M0-HIT-09a: physics fidelity: the KB needed to KO a weight-100 fighter launched at 45 degrees from the centre of FD is 140-205 (Melee: ~172-205 depending on DI, SmashWiki "Knockback"; old scale: ~223)  (threshold KB 153)
+  TODO-PASS  M0-HIT-09c: the Melee reference table (Mario: fsmash 18/25/95, usmash 15/32/97, ftilt 9/6/100, utilt 8/26/122, nair 12/20/100, fair and bair 12|11/10/100, uair 11/0/100; Brick fsmash override dmg 21 bkb 30 kbg 100; Zip usmash override dmg 20 bkb 30 kbg 112 angle 80)  (off: none; brick 21,30,100, zip 20,30,112,80)
+  TODO-PASS  M0-HIT-09d: a tumbling Hard CPU (hitstun over) against either wall with no double jump wall-jumps (2/2)  (2/2)
+- KO table: fsmash 100% bf / 110% fd, charged 65%, usmash 140%, weight order zip 55% / stick 65% / brick 70%
+
 ## 2026-12-05T23:20:25-06:00 [IMPLEMENT] START_STOCKS = 4
 - Added const START_STOCKS = 4 next to MELEE_SCALE
 - Used it in both player literals and restartMatch
