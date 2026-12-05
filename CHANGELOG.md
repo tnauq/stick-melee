@@ -1,3 +1,6 @@
+## 2026-12-05T08:00 [MANUAL] [READY] M1-INP-01 touch tap buffer (owner session)
+- Keyboard A during the last 3 frames of landing lag is lost, as in Melee (section 120 check, passes today). A touch tap there is lost too: REVIEW.md Backlog item 40 adds a touch-only 3-frame buffer. Scratch run with items 22-40: 463/463 checks, 30 new TODO lines pass.
+
 ## 2026-12-05T07:57 [MANUAL] [READY] M1-MOV-04 tilt turn (owner session)
 - REVIEW.md Backlog item 39 (after item 37): reversing from a standstill turns at once but walks only after Melee's 11-frame turn; attacks, jumps and dashes stay available. Tests section 119 (TODO line + ftilt-in-turn guard). ROADMAP M1-MOV-04 turn length sourced (SmashWiki "Turn").
 - Scratch run with items 22-39: 462/462 checks, 29 new TODO lines pass.

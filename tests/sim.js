@@ -3731,5 +3731,20 @@ function poseOf(g, q) {
   check('M1-MOV-04 (guard): an A tap 3 frames into a turn comes out as a forward tilt facing the new direction', atk === 'ftilt' && face === -1, `${atk} facing ${face}`);
 }
 
+// ---------- 120. [READY] ROADMAP M1-INP-01: no input buffer on keyboard (Melee), a 3-frame buffer for touch taps (TODO until assigned and verified) ----------
+{
+  const lagTest = (lead, touchTap) => { const g = boot(); ground(g); const a = p(g, 0); a.y -= 60; a.onGround = false; g.startAttack(a, 'fair');
+    for (let i = 0; i < 60 && !(a.action && a.action.type === 'landing'); i++) g.update();
+    const dur = a.action.dur; while (a.action && a.action.t < dur - lead) g.update();
+    const ev = { preventDefault() {} };
+    if (touchTap) { (g.el('attack')._L.touchstart || []).forEach(f => f(ev)); g.update(); (g.el('attack')._L.touchend || []).forEach(f => f(ev)); }
+    else { g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; }
+    let atk = null; for (let i = 0; i < 12 && !atk; i++) { g.update(); atk = a.attackType; } return atk; };
+  const kb = [1, 2, 3].map(l => lagTest(l, false)), tc = [1, 2, 3].map(l => lagTest(l, true)), tcEarly = lagTest(6, true);
+  check('M1-INP-01: keyboard A pressed 1-3 frames before landing lag ends does nothing (Melee has no general buffer)', kb.every(x => x === null), JSON.stringify(kb));
+  todo('[READY] M1-INP-01: a touch A tap 1-3 frames before landing lag ends comes out when the player can act; a tap 6 frames early is still lost',
+    tc.every(x => x) && tcEarly === null, `taps 1-3 early: ${JSON.stringify(tc)}, 6 early: ${tcEarly}`);
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

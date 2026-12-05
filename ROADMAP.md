@@ -892,7 +892,7 @@ done when: tests per option: e.g. tech left = 100% tech left in 20 trials.
 ## M1 input
 
 ### M1-INP-01 Input buffer policy
-status: TODO
+status: ASSIGNED 3f1bb55 (keyboard: no buffer, verified by section 120; touch 3-frame buffer: [READY] item 40)
 area: input   deps: -   size: S
 why: Melee has no general input buffer (the exceptions are specific, e.g. jump input during jumpsquat [verify the full list]). Inputs pressed during lag are lost. Check how `pending` and `attackQueued` behave: if they buffer more than Melee, it changes feel.
 spec: Write down every buffer we have (touch `attackQueued`, `pending`, etc.). Keep only Melee buffers. Touch buffers stay (owner: phone must be playable), but limited to 3 frames and only for touch.
