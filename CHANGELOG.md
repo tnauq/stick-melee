@@ -1,3 +1,11 @@
+## 2026-12-04T18:20:00-06:00 [IMPLEMENT] Pad highlight only while a pad is connected
+
+- In pollPadButtons: anyPad checks for a connected gamepad; menu items and highlight only active when anyPad is true. markMenuSel(off) clears all .sel when no pad.
+- tools/check.sh: OK (2240 lines, 348 passed).
+- TODO-PASS  Item 1: no pad connected (getGamepads returns 4 nulls): no menu button has the highlight on the title, pause or game-over screen  (title [] pause [] over [])
+- TODO-PASS  Item 1: plugging a pad in shows the highlight on m-p1 and the stick moves it; unplugging clears it; replugging starts again at m-p1  (m-p1 / m-players /  / m-p1)
+- TODO-PASS  Item 1: a pad object with connected === false counts as no pad  ([])
+
 ## 2026-12-04T17:49-06:00 [REVIEW] reviewed 77256fd
 - Health OK: check.sh OK (2239 lines); random play 2 stages x 3 levels x 9 matchups x 8000 frames + render: 0 throws, 0 NaN, 0 stuck, median KO 81%; browser-check OK except the new no-pad highlight check.
 - Tests 348/348 (items 1-3 promoted to check()); new TODO 0/9 at 77256fd (9/9 with the patches applied).
