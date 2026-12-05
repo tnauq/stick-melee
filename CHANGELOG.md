@@ -1,3 +1,8 @@
+## 2026-12-05T08:57 [MANUAL] Open M1 items, batch 1: [READY] touch Z / J buttons, tap jump toggle, keyboard C-stick (owner session)
+- REVIEW.md Backlog items 53-55; tests sections 127-128; section 69's save test accepts the new `tapJump` default.
+- Keyboard C-stick uses numpad 8/4/6/2 (the arrows also move P1 in 1-player matches); keyboard jump key I (for tap jump off).
+- Scratch run with items 22-55 on HEAD's index.html: 469/469 checks, 46 new TODO lines pass.
+
 ## 2026-12-05T08:46 [MANUAL] M1-MOV-10 ledge-dash guard; GDD units; M1-HIT-01 status (owner session)
 - Section 126 check (passes today): a ledge-dash lands on the stage with ledge intangibility left (M1-MOV-10 DONE).
 - GDD.md: new Units section (frames, world units, Melee scale, knockback units, angles, weight, stick) for M1-ENG-01.

@@ -906,14 +906,14 @@ spec: A "Controls" screen per input type (keyboard per player, pad per slot). "P
 done when: tests: remapping jump to `KeyI` makes `KeyI` jump and `KeyW` not jump. A conflict shows a warning. Persisted after reload.
 
 ### M1-INP-03 Tap jump toggle
-status: TODO
+status: ASSIGNED 55e4caa ([READY] item 54; tests section 127; the menu toggle comes with M1-INP-02)
 area: input   deps: -   size: S
 why: Melee always has tap jump (up on the stick = jump). Many players turn it off in later games. On phone the stick flick up is the only jump, unless a jump button is added (M1-TOUCH-04).
 spec: `settings.tapJump[slot]` on/off (on by default). Off = stick up does not jump, so up-tilts and up-B are easier.
 done when: test: with tap jump off, stick up + A = utilt with no jump.
 
 ### M1-INP-04 C-stick on keyboard
-status: TODO
+status: ASSIGNED 55e4caa ([READY] item 55, numpad 8/4/6/2 instead of the arrows; tests section 128)
 area: input   deps: M1-INP-02   size: S
 why: The C-stick is a gamepad-only input. Keyboard players can't do C-stick aerials or C-stick smashes.
 spec: `I/J/K/L` would conflict with the current J (A), K (B) and L (shield). Defaults: the arrow keys are P1's C-stick in 1-player matches; in 2-player matches (where P2 uses the arrows) P1's C-stick is numpad 8/4/6/2. Remappable (M1-INP-02).
@@ -950,7 +950,7 @@ spec: Add these sizes to browser-check. Use CSS `env(safe-area-inset-*)` for the
 done when: browser-check passes at 6 sizes, with every touch button inside the safe area.
 
 ### M1-TOUCH-02 Separate Z (grab) button
-status: TODO
+status: ASSIGNED 55e4caa ([READY] item 53; tests section 127; the in-viewport check waits for M1-TOUCH-01 / a browser)
 area: touch   deps: M1-TOUCH-01   size: S
 why: Owner decision 7. Grab on touch is S + A. Shield-grab is fine, but a standing grab while not shielding, and a JC grab, need their own button.
 spec: A "Z" button next to S. It obeys all grab rules (standing grab, dash grab, JC grab, item throw later).
@@ -964,7 +964,7 @@ spec: A swipe area (default: the right of the screen above the A/B buttons, semi
 done when: tests: a right swipe on the ground = fsmash. In the air = fair. On the last hitlag frame = ASDI.
 
 ### M1-TOUCH-04 Jump button
-status: TODO
+status: ASSIGNED 55e4caa ([READY] item 53; tests section 127)
 area: touch   deps: M1-TOUCH-01   size: S
 why: Flicking up to jump makes short hops and wavedashes hard on touch, and conflicts with up-tilts.
 spec: An optional "J" button. With it on, tap jump on the touch stick can be turned off. Tap = short hop if released before the end of jumpsquat (Melee behaviour).

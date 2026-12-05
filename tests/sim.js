@@ -2411,6 +2411,7 @@ function gestureAudio() {
 // valid values are kept, settingsVersion is 1, and the game starts and runs.
 {
   const DEF = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1 };
+  if ('tapJump' in (tryVal(() => boot(1280, 720, { noStart: true }).opt('SETTINGS_DEFAULTS')) || {})) DEF.tapJump = true;   // M1-INP-03 adds tap jump (default on)
   const withSave = raw => {
     const had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
     globalThis.localStorage = { getItem: () => raw, setItem: () => {} };
@@ -3872,6 +3873,36 @@ function poseOf(g, q) {
   let landed = null; for (let i = 0; i < 30 && !landed; i++) { g.update(); if (a.onGround) landed = { onStage: a.x >= m.x, left: a.intangible, intangible: g.isIntangible(a) }; }
   g.keys.KeyD = false; g.keys.KeyS = false;
   check('M1-MOV-10: ledge-dash (grab, drop, jump, air dodge toward the stage) lands on the stage with >= 5 frames of ledge intangibility left', grabbed && landed && landed.onStage && landed.left >= 5 && landed.intangible, JSON.stringify(landed));
+}
+
+// ---------- 127. [READY] ROADMAP M1-TOUCH-02 / M1-TOUCH-04 / M1-INP-03: touch Z and J buttons, tap jump toggle (TODO until assigned and verified) ----------
+{
+  const ev = { preventDefault() {} };
+  const press = (g, id, on) => (g.el(id)._L[on ? 'touchstart' : 'touchend'] || []).forEach(f => f(ev));
+  // Z: a tap next to the opponent grabs
+  const z = (() => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.x = a.x + 35; press(g, 'zbtn', true); g.update(); press(g, 'zbtn', false);
+    let got = null; for (let i = 0; i < 12 && !got; i++) { g.update(); if (a.action && /grab|hold/.test(a.action.type)) got = a.action.type; } return got; })();
+  todo('[READY] M1-TOUCH-02: the touch Z button (#zbtn) grabs', z === 'grab' || z === 'hold', `${z}`);
+  // J: a 2-frame tap = short hop, held = full hop
+  const hop = n => { const g = boot(); ground(g); const a = p(g, 0), y0 = a.y; press(g, 'jbtn', true); steps(g, n); press(g, 'jbtn', false); let top = a.y; for (let i = 0; i < 50; i++) { g.update(); top = Math.min(top, a.y); } return Math.round(y0 - top); };
+  const sh = hop(2), fh = hop(12);
+  todo('[READY] M1-TOUCH-04: the touch J button (#jbtn): a 2-frame tap = short hop, held = full hop (higher by 40+)', sh > 20 && fh > sh + 40, `short ${sh}, full ${fh}`);
+  // tap jump off: W (up) no longer jumps, so W + A = up-tilt on the ground; the jump key KeyI still jumps
+  const tj = (() => { const g = boot(); g.settings.tapJump = false; ground(g); const a = p(g, 0);
+    g.keys.KeyW = true; steps(g, 6); const stayed = a.onGround; g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let atk = null; for (let i = 0; i < 8 && !atk; i++) { g.update(); atk = a.attackType; } g.keys.KeyW = false; steps(g, 20);
+    g.keys.KeyI = true; let air = false; for (let i = 0; i < 10; i++) { g.update(); if (!a.onGround) air = true; } g.keys.KeyI = false; return { stayed, atk, air }; })();
+  todo('[READY] M1-INP-03: with settings.tapJump = false, holding up does not jump, up + A = utilt, and the jump key (I) jumps', tj.stayed && tj.atk === 'utilt' && tj.air, JSON.stringify(tj));
+  const on = (() => { const g = boot(); ground(g); const a = p(g, 0); g.keys.KeyW = true; let air = false; for (let i = 0; i < 10; i++) { g.update(); if (!a.onGround) air = true; } g.keys.KeyW = false; return air; })();
+  check('M1-INP-03 (guard): tap jump is on by default (up jumps)', on, `${on}`);
+}
+
+// ---------- 128. [READY] ROADMAP M1-INP-04: keyboard C-stick (TODO until assigned and verified) ----------
+{
+  const cs = (key, air) => { const g = boot(); ground(g); const a = p(g, 0); a.facing = 1; if (air) { a.y -= 300; a.onGround = false; a.vy = 0; }   // well above Battlefield's platforms
+    g.keys[key] = true; g.update(); g.keys[key] = false; let got = null; for (let i = 0; i < 6 && !got; i++) { g.update(); got = a.attackType; } return got; };
+  const r = { n6: cs('Numpad6'), n4: cs('Numpad4'), n8: cs('Numpad8'), n2: cs('Numpad2'), air8: cs('Numpad8', true), air6: cs('Numpad6', true) };
+  todo('[READY] M1-INP-04: in 1-player matches numpad 8 / 4 / 6 / 2 are P1\'s C-stick: fsmash (6, and 4 turned around), usmash (8), dsmash (2) on the ground; uair / fair in the air',
+    r.n6 === 'fsmash' && r.n4 === 'fsmash' && r.n8 === 'usmash' && r.n2 === 'dsmash' && r.air8 === 'uair' && r.air6 === 'fair', JSON.stringify(r));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
