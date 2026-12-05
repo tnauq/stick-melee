@@ -300,6 +300,8 @@ const ARM_POSES = {
   idle:    { near: [45, 125],                far: [30, 140] },   // fighting guard: both fists up by the chin
   jump:    { near: [140, 20],                far: [120, 30] },
   fall:    { near: [100, 40],                far: [70, 40] },
+  helpless: { near: [170, 10],               far: [160, 15] },
+  fastfall: { near: [150, 40],               far: [130, 40] },
   shield:  { near: [70, 120],                far: [60, 120] },
   hitstun: { near: [-40, 20],                far: [-60, 30] },
   ledge:   { near: [130, 15],                far: [120, 20] },
@@ -352,7 +354,11 @@ function armTarget(p) {
   }
   if (p.hitstun > 0) return pose(ARM_POSES.hitstun);
   if (p.shielding) return pose(ARM_POSES.shield);
-  if (!p.onGround) return pose(p.vy < 0 ? ARM_POSES.jump : ARM_POSES.fall);
+  if (!p.onGround) {
+    if (p.helpless) return pose(ARM_POSES.helpless);
+    if (p.fastFalling) return pose(ARM_POSES.fastfall);
+    return pose(p.vy < 0 ? ARM_POSES.jump : ARM_POSES.fall);
+  }
   if (Math.abs(p.vx) > p.s.dash * 0.7) {
     const ph = t * 0.185;
     return { nS: 10 + Math.sin(ph + Math.PI) * 50, nE: 80, fS: 10 + Math.sin(ph) * 50, fE: 80 };
@@ -429,6 +435,8 @@ const GROUND_STANCE = {
 const AIR_LEGS = {
   jump:    { near: [70, 100], far: [20, 50] },
   fall:    { near: [25, 35],  far: [-10, 25] },
+  helpless: { near: [8, 10], far: [-8, 10] },
+  fastfall: { near: [70, 120], far: [45, 100] },
   hitstun: { near: [35, 60],  far: [-25, 20] },
   ledge:   { near: [10, 30],  far: [-5, 40] },
   nair:    { near: [80, 110], far: [-30, 20] },
@@ -515,6 +523,8 @@ function legTarget(p) {
       return fk(L);
     }
     if (p.hitstun > 0) return fk(AIR_LEGS.hitstun);
+    if (p.helpless) return fk(AIR_LEGS.helpless);
+    if (p.fastFalling) return fk(AIR_LEGS.fastfall);
     return fk(p.vy < 0 ? AIR_LEGS.jump : AIR_LEGS.fall);
   }
   // Grounded: plant both feet on the floor (y = 40 below the hip, raised by the hip drop).

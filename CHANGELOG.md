@@ -1,3 +1,9 @@
+## 2026-12-05T10:18+00:00 [IMPLEMENT] Distinct poses for fast-fall and helpless
+- Added ARM_POSES.helpless and .fastfall, AIR_LEGS.helpless and .fastfall.
+- armTarget and legTarget check p.helpless then p.fastFalling before the generic airborne pose.
+- check.sh OK.
+- TODO-PASS  M0-ART-01: no two states share a pose (all 11 joints within 3 units) unless listed in POSE_SAME_OK  (0 pairs: ; allowed: none)
+
 ## 2026-12-05T04:00-06:00 [MANUAL] Roadmap M0 round 9: [READY] Melee dodge frame data per fighter (owner session)
 - Reviewer-side only; index.html untouched.
 - ROADMAP ASSIGNED as [READY] Backlog item 8: M0-DEF-03 (section 85: every fighter rolls 4-16 of 22, spot dodges 2-16 of 22, air dodges 4-20 of 30; Melee roll 4-19/31, spot dodge 2-15/22 .. 3-20/32, air dodge 4-29/49, verified against the SmashWiki tables). Targets: Stick roll 31 / spot 27, Zip 31 / 22, Brick 34 / 32, air dodge 49 for all; roll distance kept at 74. Scratch run: all checks pass, frame-data golden and pose test unchanged. GDD deviations row updated with the verified values.
