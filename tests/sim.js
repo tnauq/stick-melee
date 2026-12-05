@@ -122,8 +122,8 @@ function hold(g, key, n) { g.keys[key] = true; steps(g, n); }
   check('Hold up = full hop, higher than short hop', fullH > shortH + 40, `full=${fullH.toFixed(0)} short=${shortH.toFixed(0)}`);
   check('Holding up does not burn the double jump', jumpsAt10 === 1, `jumps=${jumpsAt10}`);
   const g3 = boot(); ground(g3); const c = p(g3, 0); const y3 = c.y;
-  tap(g3, 'ArrowUp', 5); let minY3 = c.y; for (let i = 0; i < 50; i++) { g3.update(); minY3 = Math.min(minY3, c.y); }
-  check('Releasing up within ~5 frames still gives a short hop', (y3 - minY3) < shortH + 30, `h=${(y3 - minY3).toFixed(0)} vs short ${shortH.toFixed(0)}`);
+  tap(g3, 'ArrowUp', 2); let minY3 = c.y; for (let i = 0; i < 50; i++) { g3.update(); minY3 = Math.min(minY3, c.y); }
+  check('Releasing up before takeoff gives a short hop (2-frame tap; was 5 frames before M0-MOV-01 moved the hop decision to takeoff)', (y3 - minY3) < shortH + 30, `h=${(y3 - minY3).toFixed(0)} vs short ${shortH.toFixed(0)}`);
   const g4 = boot(); ground(g4); const d = p(g4, 0);
   hold(g4, 'ArrowUp', 8); g4.keys.ArrowUp = false; steps(g4, 3); tap(g4, 'ArrowUp'); g4.update();
   check('Second up press in the air = double jump', d.jumps === 0, `jumps=${d.jumps}`);
@@ -452,7 +452,7 @@ function onLedge(w = 844, h = 390) {
 }
 { // wavedash: jump, air dodge diagonally down into the ground, slide
   const g = boot(); ground(g); const a = p(g, 0); const x0 = a.x;
-  g.keys.ArrowUp = true; steps(g, 4); g.keys.ArrowUp = false;
+  g.keys.ArrowUp = true; for (let i = 0; i < 10 && a.onGround; i++) g.update(); g.update(); g.keys.ArrowUp = false;   // first airborne frame + 1, whatever the jumpsquat
   g.keys.ArrowDown = true; g.keys.ArrowRight = true; tap(g, 'ShiftLeft'); g.keys.ArrowDown = false; g.keys.ArrowRight = false;
   for (let i = 0; i < 60 && !(a.onGround && !a.action); i++) g.update();
   check('Wavedash: air dodge into the ground slides along the floor', a.onGround && a.x - x0 > 45, `slid ${(a.x - x0).toFixed(0)} units`);
@@ -2838,6 +2838,73 @@ function poseOf(g, q) {
   const T = g0.opt('THROWS'), tdf = tryVal(() => boot().opt('throwData'));
   todo('[READY] M0-GRAB-03: every THROWS entry has release 8 and throwData is a function',
     !!T && Object.values(T).every(x => x.release === 8) && typeof tdf === 'function', `${JSON.stringify(T)}, throwData ${typeof tdf}`);
+}
+
+// ---------- 80. [READY] ROADMAP M0-GRAB-02: dash grab (TODO until assigned and verified) ----------
+// Melee: standing grab active frames 7-8 of 30; dash grab active 11-12 of 40 with longer reach (M2K's frame data). Ours has
+// only the standing grab: Z while dashing starts the same 30-frame grab. Measured with the Z key on a grounded P1.
+{
+  const grabRun = (dash, dist) => {
+    const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0];
+    a.x = pl.x + 120; a.facing = 1; b.x = pl.x + pl.w - 30;
+    if (dash) { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 14); g.keys.KeyD = false; }
+    const vx0 = a.vx;
+    if (dist) { b.x = a.x + dist; b.facing = -1; }
+    g.keys.KeyZ = true; g.update(); g.keys.KeyZ = false;
+    const type = a.action && a.action.type; let n = type ? 1 : 0, grabbedAt = -1;
+    for (let t = 2; t <= 60; t++) { if (dist && !(b.action && b.action.type === 'grabbed')) { b.x = a.x + dist; b.y = a.y; } g.update(); if (grabbedAt < 0 && b.action && b.action.type === 'grabbed') grabbedAt = t; if (a.action && a.action.type === type) n = t; }
+    return { vx0: +vx0.toFixed(1), type, frames: n, grabbedAt };
+  };
+  const st = grabRun(false), dg = grabRun(true), dgHit = grabRun(true, 62), stFar = grabRun(false, 62), stHit = grabRun(false, 40);
+  check('M0-GRAB-02 (guard): Z standing still starts the 30-frame standing grab, catches at 40 units on frame 7-8 and misses at 62 units', st.type === 'grab' && st.frames === 29 && stFar.grabbedAt < 0 && (stHit.grabbedAt === 7 || stHit.grabbedAt === 8), `standing whiff ${JSON.stringify(st)} (29 updates = the 30-frame action counting the press frame), at 40 ${JSON.stringify(stHit)}, at 62 ${JSON.stringify(stFar)}`);
+  todo('[READY] M0-GRAB-02: Z while dashing starts ACTIONS.dashgrab, 40 frames on a whiff (28 frames of end lag after its active frames 11-12)', dg.type === 'dashgrab' && dg.frames === 39, JSON.stringify(dg) + ' (39 updates = a 40-frame action, same counting as the 29 of the standing grab)');
+  todo('[READY] M0-GRAB-02: the dash grab reaches a victim held 62 units ahead (standing grab reach 54) and catches on frame 11 or 12', dgHit.type === 'dashgrab' && (dgHit.grabbedAt === 11 || dgHit.grabbedAt === 12), JSON.stringify(dgHit));
+}
+
+// ---------- 81. [READY] ROADMAP M0-ATK-01: per-fighter landing lag (TODO until assigned and verified) ----------
+// Melee landing lag is per aerial AND per fighter. Ours is one table for everyone (AIR_LANDING_LAG). A move override
+// FIGHTERS[key].moves[type].landingLag must win (L-cancel halves it, heavy still adds 6).
+{
+  const landLag = (move, lc, moves, heavy = false) => {
+    const g = boot(); ground(g); const c = p(g, 0), pl = g.platforms()[0];
+    if (moves) c.s = Object.assign({}, c.s, { moves });
+    Object.assign(c, { y: pl.y - 70, onGround: false, vy: 0, vx: 0, jumps: 1 }); g.update();
+    g.startAttack(c, move, heavy); c.vy = 3;
+    let landed = -1, lag = 0;
+    for (let f = 0; f < 80; f++) { g.keys.KeyL = lc && f === 1; g.update(); if (landed < 0 && c.onGround) landed = f; if (landed >= 0) { if (c.action && c.action.type === 'landing') lag++; else if (f > landed) break; } }
+    g.keys.KeyL = false; return lag;
+  };
+  const base = [landLag('nair', false), landLag('nair', true)], ov = { nair: { landingLag: 30 } };
+  const o = [landLag('nair', false, ov), landLag('nair', true, ov), landLag('nair', false, ov, true), landLag('fair', false, ov)];
+  check('M0-ATK-01 (guard): Stick nair landing lag 14, L-cancelled 7', base[0] === 14 && base[1] === 7, JSON.stringify(base));
+  todo('[READY] M0-ATK-01: a move override moves.nair.landingLag = 30 gives nair 30 / L-cancelled 15 / heavy 36, and leaves fair at its table value (22)',
+    o[0] === 30 && o[1] === 15 && o[2] === 36 && o[3] === 22, JSON.stringify(o));
+}
+
+// ---------- 82. [READY] ROADMAP M0-MOV-01: per-fighter jumpsquat, hop height decided at takeoff (TODO until assigned and verified) ----------
+// Melee: jumpsquat length is per character, and the hop is a short hop iff jump is no longer held on the last jumpsquat frame
+// (no late-release window after takeoff). Targets (ROADMAP): Stick 4, Zip 3, Brick 6 frames on the ground, counting the press frame.
+// Today every fighter leaves the ground on the 3rd update and a release up to 4 frames after takeoff still gives a short hop.
+{
+  const hop = (fighter, holdFrames) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), y0 = a.y; let off = -1, minY = a.y;
+    for (let i = 1; i <= 70; i++) { g.keys.KeyW = i <= holdFrames; g.update(); if (off < 0 && !a.onGround) off = i; minY = Math.min(minY, a.y); }
+    g.keys.KeyW = false; return { off, rise: Math.round(y0 - minY) };
+  };
+  const JS = { stick: 4, zip: 3, brick: 6 }, r = {};
+  for (const f of Object.keys(JS)) {
+    const n = JS[f];
+    r[f] = { full: hop(f, 30), lastSquat: hop(f, n - 1), afterTakeoff: hop(f, n + 2) };
+  }
+  todo('[READY] M0-MOV-01: jumpsquat per fighter: holding jump leaves the ground on update jumpsquat + 1 (Stick 5, Zip 4, Brick 7)',
+    Object.keys(JS).every(f => r[f].full.off === JS[f] + 1), JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, x.full.off]))));
+  todo('[READY] M0-MOV-01: hop height decided at takeoff: held through the last jumpsquat frame and released 1 frame after takeoff = full hop (rise within 5 of holding); released on the last jumpsquat frame (held for jumpsquat - 1 updates) = short hop (rise at most 70% of full)',
+    Object.keys(JS).every(f => Math.abs(r[f].afterTakeoff.rise - r[f].full.rise) <= 5 && r[f].lastSquat.rise <= r[f].full.rise * 0.7),
+    JSON.stringify(Object.fromEntries(Object.entries(r).map(([f, x]) => [f, [x.full.rise, x.lastSquat.rise, x.afterTakeoff.rise]]))) + ' (full, released on last squat frame, released 1 after takeoff)');
+  const js = tryVal(() => boot().FIGHTERS);
+  todo('[READY] M0-MOV-01: FIGHTERS[key].jumpsquat is 4 / 3 / 6 for stick / zip / brick', !!js && js.stick.jumpsquat === 4 && js.zip.jumpsquat === 3 && js.brick.jumpsquat === 6,
+    js ? `${js.stick.jumpsquat}/${js.zip.jumpsquat}/${js.brick.jumpsquat}` : 'n/a');
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

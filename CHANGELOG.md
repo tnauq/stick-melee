@@ -1,3 +1,9 @@
+## 2026-12-05T03:25-06:00 [MANUAL] Roadmap M0 round 7: [READY] dash grab, per-fighter landing lag, per-fighter jumpsquat (owner session)
+- Reviewer-side only; index.html untouched; the 9a5dc91 review's assigned items unchanged.
+- ROADMAP ASSIGNED as [READY] Backlog items 3-4: M0-GRAB-02 (section 80: Z while dashing starts the 30-frame standing grab; Melee dash grab active 11-12 of 40 with more reach), M0-ATK-01 (section 81: a fighter's `moves.nair.landingLag` override is ignored, lag 14). Guards: standing grab 30 frames, catches at 40 on frame 7-8, misses at 62; Stick nair 14 / 7. Both specs run in a scratch copy: all checks pass, pose test 59 states with no new shared pose.
+- Also M0-MOV-01 as [READY] Backlog item 5 (section 82: every fighter takes off on update 3 and a release up to 4 frames after takeoff still short-hops; target Stick 4 / Zip 3 / Brick 6 squat frames, hop decided on the last squat frame). Section 3's short-hop check now taps 2 frames and the wavedash check waits for takeoff, so neither depends on the old 3-update takeoff. Scratch run: all checks pass.
+- Tests: 432/432.
+
 ## 2026-12-05T02:50-06:00 [MANUAL] Roadmap M0 round 6: [READY] hit groups + throws as data, throws in the golden table (owner session)
 - Reviewer-side only; index.html untouched.
 - Frame-data golden file (section 75) now also holds the 12 throws as measured behaviour: release frame 8, damage 8/10/6/6, launch angle 40/140/88/70, KB at 0% (123 entries).

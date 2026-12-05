@@ -196,7 +196,7 @@ spec: Use the Melee formula. Every new direction or button press reduces the tim
 done when: tests: the timer at 0%/100% = 76/236 frames with no mashing. 10 mash inputs reduce it by 60.
 
 ### M0-GRAB-02 Grab range, grab frame data, dash grab
-status: TODO
+status: ASSIGNED 9c58297 ([READY] in REVIEW.md Backlog, tests section 80; grab-as-joint-hitbox for debugHitboxes left for later)
 area: grab   deps: -   size: S
 why: The grab is a 30-frame action. Melee standing grab: active frames 7-8, total 30 [verify]. Dash grab: active 11-12, total 40 [verify]. We have no dash grab: a grab while dashing uses the standing grab.
 spec: Add the `dashgrab` action (longer reach, more end lag). Make the grab hitbox a joint hitbox from the hand like other hitboxes, so `debugHitboxes` shows it.
@@ -224,7 +224,7 @@ spec: Match Melee proportions. Add ledge drop → jump (ledge hop) and ledge-das
 done when: the golden frame-data table includes all 8 ledge options (4 options × 2 percent bands).
 
 ### M0-MOV-01 Jumpsquat, short hop, full hop
-status: TODO
+status: ASSIGNED 9c58297 ([READY] in REVIEW.md Backlog, tests section 82)
 area: move   deps: -   size: S
 why: Melee jumpsquat varies by character (Fox 3, Marth 4, Bowser 8 [verify]). Short hop vs full hop is decided by whether the jump button is still held on the last jumpsquat frame. Check whether ours uses that rule or a hop timer (`hopT`).
 spec: Per-fighter `jumpsquat`: Stick 4, Zip 3, Brick 6. Hop height is decided on the last frame of jumpsquat.
@@ -245,7 +245,7 @@ spec: Covered as mechanics by M1-MOV-01..05. This audit records current behaviou
 done when: the audit report (in the GDD deviations table) has a row for each of the states listed.
 
 ### M0-ATK-01 Landing lag per aerial, L-cancel
-status: TODO
+status: ASSIGNED 9c58297 ([READY] in REVIEW.md Backlog, tests section 81; landing lag per aerial is already in the golden file, section 75)
 area: atk   deps: -   size: S
 why: The L-cancel window of 7 frames matches Melee. Melee landing lag is per aerial and per fighter (e.g. Fox nair 15/7 [verify]). It halves when L-cancelled. Check whether ours is per aerial.
 spec: `landingLag` field per aerial and per fighter. L-cancel halves it (floor). Add the autocancel windows (M1-ATK-04).
