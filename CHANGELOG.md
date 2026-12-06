@@ -1,3 +1,13 @@
+## 2026-12-06T00:23:00-06:00 [IMPLEMENT] M1-DEF-05 shield release lag
+- Added ACTIONS.shieldrelease = { dur: 15 }
+- In controlPlayer: wasShield before shield set; on real release startAction shieldrelease and return
+- In actionInput: jumpPressed on shieldrelease clears action and sets jumpsquat=1
+- Added actionPose case for shieldrelease
+- check.sh: OK (521 passed)
+- TODOs:
+  TODO-PASS  M1-DEF-05: after letting go of the shield an A press first works on update 16 (15 frames of shield drop lag), a Z grab too (Z on the release update itself is a shield grab and stays allowed)  (A 16, Z 16, jump 1)
+  PASS  M1-DEF-05 (guard): jumping right after letting go of the shield works on the first frames (shield drop lag is jump-cancellable)  (jump 1)
+
 ## 2026-12-06T00:21:30-06:00 [IMPLEMENT] M1-HIT-03 meteor cancel
 - Set victim.meteorT = 7 for airborne 260-280 deg hits (else -1) next to tumble in applyHit
 - Decrement meteorT > 0 in simStep timers after hitstop return

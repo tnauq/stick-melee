@@ -699,6 +699,7 @@ function actionPose(p) {
     case 'slide': return { arms: A(-25, 40, -50, 30), stance: { near: 34, far: 14 }, drop: 24, tilt: -30 * p.facing };   // feet-first baseball slide
     case 'airdodge': return { arms: A(70, 140, 50, 140), fk: [70, 120, 40, 110], drop: 0, tilt: 0 };
     case 'landing': return { arms: A(40, 70, -20, 60), stance: { near: 13, far: -13 }, drop: Math.min(12, 4 + a.dur * 0.35) * (1 - f * 0.5), tilt: 4 };
+    case 'shieldrelease': return { arms: A(55, 90, 45, 100), stance: { near: 14, far: -12 }, drop: 6, tilt: 2 };
     case 'release': return { arms: A(-30, 30, -50, 30), stance: { near: 4, far: -18 }, drop: 4, tilt: -10 };
     case 'shieldbreak': {
       const sway = Math.sin(t * 0.12) * 10;
@@ -1231,7 +1232,9 @@ function controlPlayer(p, inp) {
   }
 
   // Shield: grounded only, never while attacking, deciding an attack, or in jumpsquat
+  const wasShield = p.shielding;
   p.shielding = !!inp.shield && p.onGround && !attacking && !p.pending && p.jumpsquat === 0 && p.shieldHP > 0;
+  if (wasShield && !p.shielding && !inp.shield && p.onGround && !attacking && !p.pending && !inp.jumpPressed) { startAction(p, 'shieldrelease'); return; }
   // Horizontal movement
   if (p.onGround) {
     if (!attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && mx) {
@@ -1340,6 +1343,7 @@ const ACTIONS = {
   techroll:    { dur: 30, inv: [0, 22] },
   walltech:    { dur: 18, inv: [0, 14] },
   knockdown:   { dur: 30 },
+  shieldrelease: { dur: 15 },
   getup:       { dur: 22, inv: [1, 20] },
   jabreset:    { dur: 26 },               // forced getup with NO intangibility
   ledgegetup:  { dur: 30, inv: [1, 26] },
@@ -1562,6 +1566,7 @@ function ledgeOptions(p) {
 // Inputs that matter during an action. Returns true if the action consumed the frame.
 function actionInput(p, inp) {
   const a = p.action;
+  if (a.type === 'shieldrelease' && inp.jumpPressed) { p.action = null; p.jumpsquat = 1; return; }
   if (a.type === 'walltech' && inp.jumpPressed && p.s.wallJump && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; wallJump(p); return; }
   if (a.type === 'grabbed') {
     const h = players[a.by];
