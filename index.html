@@ -2176,7 +2176,8 @@ function cpuThink(c, t) {
     const dir = Math.sign(dist) || 1;
     if (c.onGround) c.facing = dir;
     const offstageThreat = view && !view.onGround && (view.x < stage.x + 20 || view.x > stage.x + stage.w - 20);
-    if (ad > 200 || offstageThreat) {
+    const recovering = view && (view.attackType === 'uspecial' || (view.vy && view.vy < -2 && !view.onGround));
+    if (ad > 200 || offstageThreat || recovering) {
       c.vx = dir * c.s.dash * 0.95;
     } else if (ad > 70) {   // close in to attack range (was 130: the CPU parked at ~120 units and never attacked)
       c.vx = dir * c.s.walk * 1.1;
