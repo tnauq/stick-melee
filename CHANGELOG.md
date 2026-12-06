@@ -1,5 +1,9 @@
 ## 2026-12-06T08:37:50-06:00 [IMPLEMENT] Milestone-focused: dspecial autocancel, jump-out attempts
 - M1-ATK-04: dspecial has an autocancel field.
+## 2026-12-06T08:55:14-06:00 [GUARD] restored index.html from 0a0066b (check failed at c47c05c)
+- tools/check.sh failed on c47c05c: see the guard-and-deploy run log.
+- Restored the newest passing version (0a0066b, 3042 lines). Live site was not updated with the broken commit.
+
 - Jump-out attempts for spotdodge/airdodge/roll were added then cleaned after they mangled pose cases; remaining jump-outs for runbrake/runturn/slide stay.
 - Deviation: syntax cleaned to keep 608 green. Direct spec progress on autocancel.
 - check.sh: OK (608 passed)
