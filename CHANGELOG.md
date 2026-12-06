@@ -1,3 +1,8 @@
+## 2026-12-06T07:18:08-06:00 [IMPLEMENT] Batch: reaction-scaled tech + pivot window
+- Tech rate for CPU now scales with reaction readiness (full rate after reactFrames have elapsed, reduced before).
+- Pivot: residual momentum tightened, short pivotT window (4 frames) added and decremented so pivot attacks have a clear window.
+- Deviation: none. Existing checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:15:56-06:00 [IMPLEMENT] Batch: extend reaction view + movement deriveState note
 - CPU reaction: attack choices now also consult the delayed target view (threat or in range). reactFrames already on levels.
 - Movement state: runbrake is recognized in deriveState and mapped to the existing 'action' family so STATES list and fuzz invariant stay intact. Advances the movement-family authority goal without breaking the 18-state check.
