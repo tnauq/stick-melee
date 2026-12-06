@@ -1,4 +1,11 @@
-## 2026-12-06T06:27:28-06:00 [IMPLEMENT] M1-CPU-03: CPU levels 1-10
+## 2026-12-06T06:30:45-06:00 [IMPLEMENT] M1-ATK-01: Smash by flick
+- In sampleP1Input: smashFlick detection using STICK.tilt/smash thresholds and lowAge/flickT (analog 2 frames, keyboard 0).
+- smashFlick added to p.input; pending.flick = !!inp.smashFlick && inp.attackPressed.
+- In chooseAttack ground light route, before dashatk: if pending.flick, return usmash/dsmash/fsmash (facing update).
+- check.sh: OK (573 passed)
+- TODO-PASS  M1-ATK-01: keyboard arrow + A on the same frame = smash (fsmash / usmash / dsmash); pad stick flicked to full + A within 2 frames = smash; a slow push to 0.55 (tilt zone) + A = tilt  ({"kb":["fsmash","usmash","dsmash"],"flickF":"fsmash","flickU":"usmash","flickD":"dsmash","slowF":"ftilt"})
+
+
 - Added CPU_ANCHORS (1/2/5/8/10) and interpolated CPU_LEVELS10 (10 rows, di at >=7, names Lv N with Easy/Normal/Hard on 2/5/8).
 - cpuLevelNum maps old level 0/1/2 to 2/5/8 or uses settings.cpuLevel 1-10; cpuLv returns the row.
 - m-lvl button steps cpuLevel = cpuLevelNum() % 10 + 1; sanitize keeps integer cpuLevel 1-10.
