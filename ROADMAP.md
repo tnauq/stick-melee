@@ -464,7 +464,7 @@ done when: tests at deflections 0.3/0.5/0.75 give the 3 speeds.
 phone: radius of the touch stick.
 
 ### M1-MOV-04 Smash turn, tilt turn, pivot
-status: ASSIGNED d69fa39 (tilt turn: pass item 2, tests section 119; pivot and smash-turn dash timing still TODO)
+status: TODO (tilt turn DONE 582a7d7, verified review 993c207, tests section 119; pivot and smash-turn dash timing still open)
 area: move   deps: M1-MOV-01   size: S
 why: Melee: a small tilt the other way turns you without moving (tilt turn). A flick the other way at standstill starts a dash (smash turn). A pivot is a 1-frame dash reversal that leaves you standing (allows pivot ftilt/fsmash). `pivot` already appears 6 times in the code: check what it does.
 spec: `turn` state (Melee: 11 frames for every character, SmashWiki "Turn"; no walking until it ends, most moves allowed; a pivot = the 1 standing frame of a dash reversal, Melee window 1 frame). A tilt input during turn's first frame = tilt in the new direction. Pivot = a dash flick reversed on the frame the dash starts, giving `standing` facing the new direction with dash momentum (slide).
@@ -523,7 +523,7 @@ spec: A table of states and whether jump cancels them. The implementer checks ea
 done when: one test per row of the table.
 
 ### M1-MOV-12 Ceilings and ceiling tech
-status: ASSIGNED d69fa39 (pass item 3, tests section 118)
+status: DONE 8cdff78
 area: tech   deps: M1-HIT-02   size: S
 why: Melee allows teching a ceiling (stage underside) when launched upward into it. Our stage underside (depth 130) only stops the player.
 spec: `ceiltech` action (like walltech, hold the player at the ceiling, 18 frames). Same timing as the wall tech: shield within `TECH_WINDOW` before contact. A non-tech bounces (ceiling bounce at half speed, see M1-HIT-02).
@@ -532,7 +532,7 @@ done when: tests: tech within 20 frames → `ceiltech`. A press 30 frames early 
 ## M1 attacks
 
 ### M1-ATK-01 Tilts vs smashes by stick speed (C-stick independent)
-status: ASSIGNED aec726f ([READY] item 52; tests section 125)
+status: ASSIGNED 993c207 (pass item 4; tests section 125)
 area: atk   deps: M0-INPUT-02   size: M
 why: Owner decision: the tap = light, hold = heavy model stays, and Melee's flick-to-smash is added on top: a stick flick past `STICK.smashFlick` in 2 frames plus A = smash (charge by holding A), so pad players can play the Melee way.
 spec: A flick + A within 2 frames = smash in that direction. Slow tilt + A = tilt. A hold of A still charges a smash as now. C-stick smashes unchanged. Keyboard: the direction pressed in the same frame as A counts as a flick.
@@ -582,7 +582,7 @@ spec: `chargeFrame` per smash = the frame the animation freezes on during charge
 done when: a test shows that fsmash released after 20 frames of charge hits at `chargeFrame + 20 + (startup - chargeFrame)`.
 
 ### M1-ATK-08 Item-throw-capable A (stub for M2 items)
-status: ASSIGNED 92606a4 ([READY] item 48 in REVIEW.md Backlog; tests section 121)
+status: DONE c3f376e (stub; the item-use / item-throw branches come with M2 items)
 area: atk   deps: -   size: S
 why: In Melee, A while holding an item uses or throws it, and Z throws it. Smash inputs throw it hard. Prepare the input routing before items exist so items don't need to rework attack routing.
 spec: `atkRoute(p)` function that decides between move, item use and item throw. For now it always returns a move.
@@ -624,7 +624,7 @@ spec: For specials: the stick backward within 2 frames of starting a special tur
 done when: a test turns neutral-B around with a backward flick on frame 1.
 
 ### M1-ATK-13 Double-jump cancel (DJC) for specific fighters
-status: ASSIGNED 92606a4 ([READY] item 47 in REVIEW.md Backlog; tests section 121)
+status: ASSIGNED 993c207 (done in bbcf00b except: djRise must clear on every attack start, fix R993-2, section 145)
 area: atk   deps: M0-MOV-02   size: S
 why: In Melee, characters with "DJC" (Ness, Yoshi, Peach [verify]) can cancel their double jump's rise with an aerial, giving very low aerials. One new fighter (Puff or Twins) gets it. `djCancel` already exists in our code: check what it does.
 spec: Per-fighter flag `djc: true`. An aerial during the double jump cancels the rest of the jump's vertical momentum.
@@ -752,7 +752,7 @@ spec: Ground release (SmashWiki "Grab release"): both players 29 frames of lag, 
 done when: tests for both cases near the edge and at the centre.
 
 ### M1-GRAB-02 Jump-cancel grab and shield grab
-status: ASSIGNED 92606a4 (JC grab: [READY] item 49; shield grab verified by section 122)
+status: ASSIGNED 993c207 (JC grab done in 993c207 but zeroes the run momentum; fix R993-1, section 145; shield grab verified by section 122)
 area: grab   deps: M1-ATK-03   size: S
 why: Melee: a grab input during jumpsquat = a standing grab (JC grab), used to grab out of run without a dash grab. A grab from shield = shield grab (a standing grab from the shield state, the best OoS option).
 spec: Grab input during jumpsquat cancels the jump into `grab`. Shield + A already grabs. Check its frame timing.
@@ -790,7 +790,7 @@ done when: tests per fighter and per start state: wavedash distance ≥ the figh
 phone: flick up (jump) and press S in the next 3 frames while holding a diagonal-down direction. Hard on touch: allow "jump button + S" (M1-TOUCH-04).
 
 ### M1-TECH-02 Shine-style jump-cancellable special
-status: ASSIGNED 92606a4 ([READY] item 45 in REVIEW.md Backlog; tests section 121)
+status: DONE 290fc4b
 area: tech   deps: M1-MOV-11   size: S
 why: Owner approved multishine-style techniques. The reflector move of Volt (M2) must be jump-cancellable on its frame 4 [verify Fox shine: jump-cancel from frame 4]. Build the generic flag first.
 spec: Per-move `jumpCancel: [fromFrame, toFrame]`. A jump input inside the window cancels into jumpsquat.
@@ -834,7 +834,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED a222b57 (part 1, any-slot cpuThink: [READY] item 50, tests section 123; part 2 = input-only CPU + per-slot settings)
+status: ASSIGNED 993c207 (part 1, any-slot cpuThink: pass item 2, tests sections 123 and 137; part 2 = input-only CPU + per-slot settings)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.
@@ -848,7 +848,7 @@ spec: The CPU sees a delayed copy of the world (`world snapshot` from `reactFram
 done when: test: the CPU's shield response to a fsmash comes ≥ `reactFrames` after the smash starts, measured per level.
 
 ### M1-CPU-03 CPU levels 1-9 + 10 (Pro) with Easy/Normal/Hard mapping
-status: ASSIGNED 38008a7 ([READY] item 51; tests section 124; behaviour-level monotonic tests come with the per-level CPU items)
+status: ASSIGNED 993c207 (pass item 3; tests section 124; behaviour-level monotonic tests come with the per-level CPU items)
 area: cpu   deps: M1-CPU-02   size: M
 why: Owner decision 9.
 spec: `CPU_LEVELS` becomes 10 entries with tuned fields (aggro, tech, grab, shield, recoverFail, di, sdi, reactFrames, techSkill, edgeguard, comboDepth). Settings migrate: Easy → 2, Normal → 5, Hard → 8. The title shows "CPU Lv 1-10". Existing tests that use Easy/Normal/Hard use levels 2/5/8.
@@ -906,7 +906,7 @@ done when: tests per option: e.g. tech left = 100% tech left in 20 trials.
 ## M1 input
 
 ### M1-INP-01 Input buffer policy
-status: ASSIGNED 3f1bb55 (keyboard: no buffer, verified by section 120; touch 3-frame buffer: [READY] item 40)
+status: DONE 5fdd24d (keyboard: no buffer, section 120; touch: 3-frame A / B buffer, section 120)
 area: input   deps: -   size: S
 why: Melee has no general input buffer (the exceptions are specific, e.g. jump input during jumpsquat [verify the full list]). Inputs pressed during lag are lost. Check how `pending` and `attackQueued` behave: if they buffer more than Melee, it changes feel.
 spec: Write down every buffer we have (touch `attackQueued`, `pending`, etc.). Keep only Melee buffers. Touch buffers stay (owner: phone must be playable), but limited to 3 frames and only for touch.
@@ -964,7 +964,7 @@ spec: Add these sizes to browser-check. Use CSS `env(safe-area-inset-*)` for the
 done when: browser-check passes at 6 sizes, with every touch button inside the safe area.
 
 ### M1-TOUCH-02 Separate Z (grab) button
-status: ASSIGNED 55e4caa ([READY] item 53; tests section 127; the in-viewport check waits for M1-TOUCH-01 / a browser)
+status: ASSIGNED 993c207 (pass item 5; tests section 127; the in-viewport check waits for M1-TOUCH-01 / a browser)
 area: touch   deps: M1-TOUCH-01   size: S
 why: Owner decision 7. Grab on touch is S + A. Shield-grab is fine, but a standing grab while not shielding, and a JC grab, need their own button.
 spec: A "Z" button next to S. It obeys all grab rules (standing grab, dash grab, JC grab, item throw later).
@@ -978,7 +978,7 @@ spec: A swipe area (default: the right of the screen above the A/B buttons, semi
 done when: tests: a right swipe on the ground = fsmash. In the air = fair. On the last hitlag frame = ASDI.
 
 ### M1-TOUCH-04 Jump button
-status: ASSIGNED 55e4caa ([READY] item 53; tests section 127)
+status: ASSIGNED 993c207 (pass item 5; tests section 127)
 area: touch   deps: M1-TOUCH-01   size: S
 why: Flicking up to jump makes short hops and wavedashes hard on touch, and conflicts with up-tilts.
 spec: An optional "J" button. With it on, tap jump on the touch stick can be turned off. Tap = short hop if released before the end of jumpsquat (Melee behaviour).
@@ -1263,14 +1263,14 @@ done when: tests for the percent setter and the speed setting.
 The kit sheets in Appendix F need these mechanics. Each must work before the first fighter that uses it.
 
 ### M1-HIT-09 Hitbox interpolation (no skipping)
-status: ASSIGNED 92606a4 ([READY] item 43 in REVIEW.md Backlog; tests section 121)
+status: DONE 36516c2
 area: hit   deps: -   size: M
 why: Fast swings (Blade's fair, Lancer's dsmash, Zip's side-B) move a hitbox circle 30+ units per frame. Testing only the circle's current position skips targets between frames. Melee interpolates hitboxes between frames (each active hitbox is a capsule from its last position to its current one [verify]).
 spec: `activeHitboxes` returns capsules (previous centre → current centre, radius r) from the second active frame onward. `hitTest` uses capsule vs capsule.
 done when: test: a dummy hitbox moving 60 units per frame past a target hits it; a slow move's reach stays within ±2 of its current value (all reach tests unchanged).
 
 ### M1-HIT-10 Grounded-only and aerial-only hitboxes
-status: ASSIGNED d69fa39 (pass item 4, tests section 121)
+status: DONE d504f91
 area: hit   deps: -   size: S
 why: Some hitboxes only hit grounded targets (Golem's head slam bury) or only aerial ones (anti-air hits). Rest's hitbox and some throws need special targeting.
 spec: Hitbox `targets: 'all'|'ground'|'air'`.
@@ -1284,14 +1284,14 @@ spec: Hitbox `setKB: n` replaces the percent part of the formula: KB = ((((10 ×
 done when: tests: a setKB hit gives the same KB at 0% and 150%; it still depends on weight.
 
 ### M1-HIT-12 Command grabs and hitbox-triggered grabs
-status: ASSIGNED d69fa39 (pass item 5, tests section 121)
+status: DONE fb6fb75
 area: grab   deps: M0-GRAB-02   size: M
 why: Ogre's side-B and up-B, Mimic's inhale and Hook's tether are grabs started by a hitbox, not by the grab button. They beat shields and can't be teched.
 spec: Hitbox `grab: { action: 'chokeslam'|'inhale'|... }`: on contact with a non-intangible target, start the grab action for both players. Grab immunity rules (M1-GRAB-03) apply.
 done when: test: a dummy command grab beats shield and starts its action.
 
 ### M1-HIT-13 Armor and super armor
-status: ASSIGNED 92606a4 ([READY] item 44 in REVIEW.md Backlog; tests section 121)
+status: DONE 88c2702 (threshold compared with the staled damage dealt)
 area: hit   deps: M0-HIT-02   size: S
 why: Brick's fsmash armor (frames 4-9, threshold 12) and Mimic's stone (up to 25) need an armor system. Melee has no general armor except a few moves (Bowser's ... [verify]); the owner allows it as fighter design.
 spec: Per move `armor: { frames: [a, b], threshold: n }` (super armor if threshold is Infinity). Armored hits deal damage and hitlag but no knockback or hitstun. Hits over the threshold apply normally.
@@ -1312,7 +1312,7 @@ spec: Per aerial `landingHit: { dmg, bkb, kbg, angle, r }` active on the first l
 done when: test: landing during the aerial triggers the hitbox once.
 
 ### M1-ATK-15 Turnaround moves and moves that change facing
-status: ASSIGNED 92606a4 ([READY] item 46 in REVIEW.md Backlog; tests section 121)
+status: DONE f1488c5
 area: atk   deps: -   size: S
 why: Blade's bair turns Blade around (Marth bair). Some smashes hit behind first. Each needs a `turn` frame.
 spec: Per move `turnOn: frame`: facing flips on that frame. Hitbox dx values after the flip use the new facing.

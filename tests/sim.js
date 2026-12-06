@@ -3796,7 +3796,7 @@ function poseOf(g, q) {
     return { act, ratio: before ? +(after / before).toFixed(2) : null };
   };
   const t5 = ceil(5), t18 = ceil(18), t30 = ceil(30), none = ceil(null);
-  todo('M1-MOV-12: shield pressed 5 or 18 frames before hitting the stage underside in tumble = ceiling tech (`ceiltech`); 30 frames early or no press = no tech',
+  check('M1-MOV-12: shield pressed 5 or 18 frames before hitting the stage underside in tumble = ceiling tech (`ceiltech`); 30 frames early or no press = no tech',
     t5.act === 'ceiltech' && t18.act === 'ceiltech' && t30.act !== 'ceiltech' && none.act !== 'ceiltech', JSON.stringify({ t5, t18, t30, none }));
 }
 
@@ -3808,7 +3808,7 @@ function poseOf(g, q) {
   for (let i = 1; i <= 20; i++) { g.update(); if (flip < 0 && a.facing === -1) flip = i; xs.push(Math.round(a.x - x0)); }
   g.keys.KeyA = false;
   const still = xs.slice(0, 10).every(d => Math.abs(d) < 2), walked = xs[19] <= -5;
-  todo('M1-MOV-04: holding the opposite direction from a standstill turns at once but walks only after the 11-frame turn (no movement in frames 1-10, walking by frame 20)',
+  check('M1-MOV-04: holding the opposite direction from a standstill turns at once but walks only after the 11-frame turn (no movement in frames 1-10, walking by frame 20)',
     flip === 1 && still && walked, `faced back on frame ${flip}; x offsets ${xs.join(',')}`);
   const h = boot(); ground(h); const b = p(h, 0); b.facing = 1; steps(h, 5);
   h.keys.KeyA = true; steps(h, 3); h.keys.KeyJ = true; h.update(); h.keys.KeyJ = false; let atk = null, face = null; for (let i = 0; i < 8 && !atk; i++) { h.update(); atk = b.attackType; face = b.facing; } h.keys.KeyA = false;
@@ -3826,7 +3826,7 @@ function poseOf(g, q) {
     let atk = null; for (let i = 0; i < 12 && !atk; i++) { g.update(); atk = a.attackType; } return atk; };
   const kb = [1, 2, 3].map(l => lagTest(l, false)), tc = [1, 2, 3].map(l => lagTest(l, true)), tcEarly = lagTest(6, true);
   check('M1-INP-01: keyboard A pressed 1-3 frames before landing lag ends does nothing (Melee has no general buffer)', kb.every(x => x === null), JSON.stringify(kb));
-  todo('[READY] M1-INP-01: a touch A tap 1-3 frames before landing lag ends comes out when the player can act; a tap 6 frames early is still lost',
+  check('M1-INP-01: a touch A tap 1-3 frames before landing lag ends comes out when the player can act; a tap 6 frames early is still lost',
     tc.every(x => x) && tcEarly === null, `taps 1-3 early: ${JSON.stringify(tc)}, 6 early: ${tcEarly}`);
 }
 
@@ -3840,39 +3840,39 @@ function poseOf(g, q) {
   // M1-HIT-10
   const gGround = hitsWith('slam', { targets: 'ground' }).hit, gAir = hitsWith('slam', { targets: 'ground' }, (g, a, v) => { v.air = true; }).hit;
   const aGround = hitsWith('aa', { targets: 'air' }).hit, aAir = hitsWith('aa', { targets: 'air' }, (g, a, v) => { v.air = true; }).hit;
-  todo('M1-HIT-10: a hitbox with targets "ground" hits a grounded target and not an airborne one; "air" the reverse', gGround && !gAir && !aGround && aAir, JSON.stringify({ gGround, gAir, aGround, aAir }));
+  check('M1-HIT-10: a hitbox with targets "ground" hits a grounded target and not an airborne one; "air" the reverse', gGround && !gAir && !aGround && aAir, JSON.stringify({ gGround, gAir, aGround, aAir }));
   // M1-HIT-12
   const cg = (() => { const g = boot(); ground(g); g.attacks.cgrab = Object.assign({}, base, { grab: true, dmg: 0 }); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.x = a.x + 30; g.keys.KeyL = false;
     g.startAttack(a, 'cgrab'); for (let i = 0; i < 10; i++) { v.shielding = true; v.x = a.x + 30; if (v.action && v.action.type === 'grabbed') break; g.update(); }
     return { grabbed: !!(v.action && v.action.type === 'grabbed'), holder: !!a.grabInfo, shieldHP: v.shieldHP }; })();
-  todo('M1-HIT-12: a hitbox with grab: true grabs a shielding target on contact (command grab beats shield)', cg.grabbed && cg.holder, JSON.stringify(cg));
+  check('M1-HIT-12: a hitbox with grab: true grabs a shielding target on contact (command grab beats shield)', cg.grabbed && cg.holder, JSON.stringify(cg));
   // M1-HIT-09: a hitbox that jumps 60 units per frame past a target still hits it
   const sweep = (() => { const g = boot(); ground(g); g.attacks.zoom = Object.assign({}, base, { startup: 1, active: 3, hitboxes: [{ joint: 'body', dx: 0, dy: 0, r: 8 }] }); const a = p(g, 0), v = p(g, 1);
     const x0 = a.x; a.facing = 1; v.x = x0 + 90; v.y = a.y; g.startAttack(a, 'zoom'); let hit = false;
     for (let k = 0; k < 6; k++) { a.x = x0 + 60 * k; a.vx = 0; v.x = x0 + 90; v.vx = 0; const h0 = v.hp; g.update(); if (v.hp > h0) hit = true; } return hit; })();
-  todo('[READY] M1-HIT-09: a body hitbox (r 8) that moves 60 units per frame across a target between two frames hits it (hitboxes swept from the last frame)', sweep, `hit ${sweep}`);
+  check('M1-HIT-09: a body hitbox (r 8) that moves 60 units per frame across a target between two frames hits it (hitboxes swept from the last frame)', sweep, `hit ${sweep}`);
   // M1-HIT-13: armor
   const armor = (dmg) => { const g = boot(); ground(g); g.attacks.armd = Object.assign({}, base, { startup: 20, armor: { frames: [1, 20], threshold: 12 } }); const a = p(g, 0), b = p(g, 1); a.facing = 1; b.x = a.x + 30;
     g.startAttack(a, 'armd'); steps(g, 3); g.opt('applyHit')(b, a, dmg, 40, 45, 100); steps(g, 1); return { still: a.attackType === 'armd', kb: Math.round(Math.hypot(a.kbVx, a.kbVy) * 10) / 10, hp: a.hp }; };
   const a11 = armor(11), a13 = armor(13);
-  todo('[READY] M1-HIT-13: armor { frames: [1, 20], threshold: 12 }: an 11% hit deals damage but no knockback and the move continues; a 13% hit launches normally and cancels it', a11.still && a11.kb === 0 && a11.hp === 11 && !a13.still && a13.kb > 0, JSON.stringify({ a11, a13 }));
+  check('M1-HIT-13: armor { frames: [1, 20], threshold: 12 }: an 11% hit deals damage but no knockback and the move continues; a 13% hit launches normally and cancels it', a11.still && a11.kb === 0 && a11.hp === 11 && !a13.still && a13.kb > 0, JSON.stringify({ a11, a13 }));
   // M1-TECH-02: jump-cancel window
   const jc = (pressAt) => { const g = boot(); ground(g); g.attacks.shine = Object.assign({}, base, { startup: 1, active: 3, recovery: 30, jumpCancel: [4, 999] }); const a = p(g, 0); g.startAttack(a, 'shine');
     let air = -1; for (let i = 1; i <= 20; i++) { g.keys.KeyW = a.attackFrame === pressAt; g.update(); if (air < 0 && !a.onGround) air = i; } g.keys.KeyW = false; return air; };
   const jc4 = jc(4), jc2 = jc(2);
-  todo('[READY] M1-TECH-02: a move with jumpCancel [4, 999] cancels into a jump when jump is pressed on its frame 4 (airborne well before the move would end); pressed on frame 2 it does not', jc4 > 0 && jc4 <= 10 && (jc2 < 0 || jc2 > 30), `airborne after ${jc4} (frame 4 press), ${jc2} (frame 2 press)`);
+  check('M1-TECH-02: a move with jumpCancel [4, 999] cancels into a jump when jump is pressed on its frame 4 (airborne well before the move would end); pressed on frame 2 it does not', jc4 > 0 && jc4 <= 10 && (jc2 < 0 || jc2 > 30), `airborne after ${jc4} (frame 4 press), ${jc2} (frame 2 press)`);
   // M1-ATK-15: turnOn
   const tn = (() => { const g = boot(); ground(g); g.attacks.spin = Object.assign({}, base, { turnOn: 3 }); const a = p(g, 0); a.facing = 1; g.startAttack(a, 'spin'); steps(g, 20); return a.facing; })();
-  todo('[READY] M1-ATK-15: a move with turnOn: 3 leaves the attacker facing the other way', tn === -1, `facing ${tn}`);
+  check('M1-ATK-15: a move with turnOn: 3 leaves the attacker facing the other way', tn === -1, `facing ${tn}`);
   // M1-ATK-13: double-jump cancel
   const djc = (flag) => { const g = boot(); ground(g); const a = p(g, 0); g.FIGHTERS.stick.djc = flag;
     g.keys.KeyW = true; steps(g, 8); g.keys.KeyW = false; steps(g, 20); g.keys.KeyW = true; g.update(); g.keys.KeyW = false; steps(g, 4); const y0 = a.y;
     g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let minY = a.y; for (let i = 0; i < 25; i++) { g.update(); minY = Math.min(minY, a.y); } g.FIGHTERS.stick.djc = undefined; return Math.round(y0 - minY); };
   const withD = djc(true), without = djc(false);
-  todo('[READY] M1-ATK-13: with djc, an aerial 5 frames after the double jump (past the tap-jump up-air refund window) stops its rise (rises < 25 more); without djc it keeps rising (>= 40)', withD < 25 && without >= 40, `rise with djc ${withD}, without ${without}`);
+  check('M1-ATK-13: with djc, an aerial 5 frames after the double jump (past the tap-jump up-air refund window) stops its rise (rises < 25 more); without djc it keeps rising (>= 40)', withD < 25 && without >= 40, `rise with djc ${withD}, without ${without}`);
   // M1-ATK-08
   const r8 = (() => { const g = boot(); ground(g); const f = tryVal(() => g.opt('atkRoute')); return typeof f === 'function' ? JSON.stringify(f(p(g, 0), { move: 0, up: false, down: false }, 'A', false)) : 'missing'; })();
-  todo('[READY] M1-ATK-08: atkRoute(p, inp, kind, heavy) exists and routes a neutral A to the jab (every A / B press goes through it)', r8 === '["jab",false]', r8);
+  check('M1-ATK-08: atkRoute(p, inp, kind, heavy) exists and routes a neutral A to the jab (every A / B press goes through it)', r8 === '["jab",false]', r8);
 }
 
 // ---------- 122. [READY] ROADMAP M1-GRAB-02 jump-cancelled grab; wavedash from every start state; soak test (TODO until assigned and verified) ----------
@@ -3881,7 +3881,7 @@ function poseOf(g, q) {
   const jcg = (() => { const g = mk('stick'), a = p(g, 0); g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 20);
     g.keys.KeyW = true; g.update(); g.keys.KeyW = false; g.keys.KeyZ = true; g.update(); g.keys.KeyZ = false; let act = null;
     for (let i = 0; i < 6 && !act; i++) { g.update(); if (a.action) act = a.action.type; } for (const k in g.keys) g.keys[k] = false; return { act, ground: a.onGround }; })();
-  todo('[READY] M1-GRAB-02: Z pressed during jumpsquat (out of a run) grabs on the ground instead of jumping (Melee jump-cancelled grab)', jcg.act === 'grab' && jcg.ground, JSON.stringify(jcg));
+  check('M1-GRAB-02: Z pressed during jumpsquat (out of a run) grabs on the ground instead of jumping (Melee jump-cancelled grab)', jcg.act === 'grab' && jcg.ground, JSON.stringify(jcg));
   const sg = (() => { const g = mk('stick'), a = p(g, 0); g.keys.KeyL = true; steps(g, 5); g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; const r1 = a.action && a.action.type;
     g.keys.KeyL = false; const h = mk('stick'), b = p(h, 0); h.keys.KeyL = true; steps(h, 5); h.keys.KeyZ = true; h.update(); h.keys.KeyZ = false; h.keys.KeyL = false; return [r1, b.action && b.action.type]; })();
   check('M1-GRAB-02 (shield grab): A or Z while shielding = grab (Melee)', sg[0] === 'grab' && sg[1] === 'grab', JSON.stringify(sg));
@@ -3915,7 +3915,7 @@ function poseOf(g, q) {
   const k = boot(); k.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); tryVal(() => k.opt('cpuSlot = 0')); k.setCpu(true); ground(k);
   const hx = p(k, 1).x; k.keys.KeyA = true; steps(k, 10); k.keys.KeyA = false; const moved = Math.round(p(k, 1).x - hx);
   const src = html.slice(html.indexOf('function cpuThink'), html.indexOf('function cpuThink') > 0 ? html.indexOf('\n}\n', html.indexOf('function cpuThink')) : 0);
-  todo('[READY] M1-CPU-01: with cpuSlot = 0 the CPU plays P1 (10+ attacks or grabs in 1800 frames against an idle P2), the keyboard drives P2, and cpuThink(c, t) has no p2 / players[1]',
+  todo('M1-CPU-01: with cpuSlot = 0 the CPU plays P1 (10+ attacks or grabs in 1800 frames against an idle P2), the keyboard drives P2, and cpuThink(c, t) has no p2 / players[1]',
     slotOK && attacks >= 10 && moved < -20 && src.length > 100 && !/\bp2\b|players\[1\]/.test(src), `cpuSlot settable ${slotOK}, CPU attacks ${attacks}, keyboard moved P2 ${moved} (left, the way it faces), cpuThink ${src.length > 100 ? 'found' : 'missing'}`);
 }
 
@@ -3928,7 +3928,7 @@ function poseOf(g, q) {
   const mapped = [0, 1, 2].map(l => { const h = boot(); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: l } }); return tryVal(() => h.opt('cpuLevelNum()')); });
   const t = boot(1280, 720, { noStart: true }); const lv0 = tryVal(() => t.opt('cpuLevelNum()')); for (let i = 0; i < 3; i++) t.tapBtn('m-lvl'); const lv3 = tryVal(() => t.opt('cpuLevelNum()'));
   const san = tryVal(() => [t.opt('sanitizeSettings')({ cpuLevel: 7 }).cpuLevel, t.opt('sanitizeSettings')({ cpuLevel: 11 }).cpuLevel]);
-  todo('[READY] M1-CPU-03: 10 CPU levels: every skill field rises with the level (recovery failures fall), levels 2 / 5 / 8 equal the old Easy / Normal / Hard, the old setting 0 / 1 / 2 maps to 2 / 5 / 8, the menu button steps the level, a saved cpuLevel 1-10 survives sanitizing',
+  todo('M1-CPU-03: 10 CPU levels: every skill field rises with the level (recovery failures fall), levels 2 / 5 / 8 equal the old Easy / Normal / Hard, the old setting 0 / 1 / 2 maps to 2 / 5 / 8, the menu button steps the level, a saved cpuLevel 1-10 survives sanitizing',
     mono && old && JSON.stringify(mapped) === '[2,5,8]' && lv0 === 5 && lv3 === 8 && JSON.stringify(san) === '[7,null]', `monotonic ${mono}, old rows kept ${old}, mapping ${JSON.stringify(mapped)}, menu ${lv0} -> ${lv3}, sanitize ${JSON.stringify(san)}`);
 }
 
@@ -3942,7 +3942,7 @@ function poseOf(g, q) {
     for (let i = 0; i < 16 && !got; i++) { const v = path[Math.min(i, path.length - 1)]; pd.axes[0] = v[0]; pd.axes[1] = v[1]; pd.buttons[0].pressed = i === aAt; pd.buttons[0].value = i === aAt ? 1 : 0; g.update(); got = a.attackType; }
     return got; };
   const flickF = pad([[0, 0], [1, 0]], 2), flickU = pad([[0, 0], [0, -0.75]], 2), flickD = pad([[0, 0], [0, 1]], 1), slowF = pad([[0, 0], [0.3, 0], [0.45, 0], [0.55, 0]], 5);
-  todo('[READY] M1-ATK-01: keyboard arrow + A on the same frame = smash (fsmash / usmash / dsmash); pad stick flicked to full + A within 2 frames = smash; a slow push to 0.55 (tilt zone) + A = tilt',
+  todo('M1-ATK-01: keyboard arrow + A on the same frame = smash (fsmash / usmash / dsmash); pad stick flicked to full + A within 2 frames = smash; a slow push to 0.55 (tilt zone) + A = tilt',
     JSON.stringify(kb) === '["fsmash","usmash","dsmash"]' && flickF === 'fsmash' && flickU === 'usmash' && flickD === 'dsmash' && slowF === 'ftilt', JSON.stringify({ kb, flickF, flickU, flickD, slowF }));
 }
 
@@ -3965,11 +3965,11 @@ function poseOf(g, q) {
   // Z: a tap next to the opponent grabs
   const z = (() => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.x = a.x + 35; press(g, 'zbtn', true); g.update(); press(g, 'zbtn', false);
     let got = null; for (let i = 0; i < 12 && !got; i++) { g.update(); if (a.action && /grab|hold/.test(a.action.type)) got = a.action.type; } return got; })();
-  todo('[READY] M1-TOUCH-02: the touch Z button (#zbtn) grabs', z === 'grab' || z === 'hold', `${z}`);
+  todo('M1-TOUCH-02: the touch Z button (#zbtn) grabs', z === 'grab' || z === 'hold', `${z}`);
   // J: a 2-frame tap = short hop, held = full hop
   const hop = n => { const g = boot(); ground(g); const a = p(g, 0), y0 = a.y; press(g, 'jbtn', true); steps(g, n); press(g, 'jbtn', false); let top = a.y; for (let i = 0; i < 50; i++) { g.update(); top = Math.min(top, a.y); } return Math.round(y0 - top); };
   const sh = hop(2), fh = hop(12);
-  todo('[READY] M1-TOUCH-04: the touch J button (#jbtn): a 2-frame tap = short hop, held = full hop (higher by 40+)', sh > 20 && fh > sh + 40, `short ${sh}, full ${fh}`);
+  todo('M1-TOUCH-04: the touch J button (#jbtn): a 2-frame tap = short hop, held = full hop (higher by 40+)', sh > 20 && fh > sh + 40, `short ${sh}, full ${fh}`);
   // tap jump off: W (up) no longer jumps, so W + A = up-tilt on the ground; the jump key KeyI still jumps
   const tj = (() => { const g = boot(); g.settings.tapJump = false; ground(g); const a = p(g, 0);
     g.keys.KeyW = true; steps(g, 6); const stayed = a.onGround; g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let atk = null; for (let i = 0; i < 8 && !atk; i++) { g.update(); atk = a.attackType; } g.keys.KeyW = false; steps(g, 20);
@@ -4104,7 +4104,7 @@ function poseOf(g, q) {
       if (Math.max(...mx) >= 600) stuck.push(`${stage} ${f1}-${f2} L${lv}: ${mx}`);
     }
   }
-  todo('[READY] M1-CPU-01 (with M1-EDGE-16): 18 CPU-vs-CPU matches (cpuThink drives P1 too; 2 stages x 3 pairings x 3 levels, up to 4000 frames): no CPU frozen for 600 frames', ran === 18 && stuck.length === 0, ran ? (stuck.join(', ') || `0/${ran} stuck`) : 'cpuThink missing');
+  todo('M1-CPU-01 (with M1-EDGE-16): 18 CPU-vs-CPU matches (cpuThink drives P1 too; 2 stages x 3 pairings x 3 levels, up to 4000 frames): no CPU frozen for 600 frames', ran === 18 && stuck.length === 0, ran ? (stuck.join(', ') || `0/${ran} stuck`) : 'cpuThink missing');
 }
 
 // ---------- 138. [READY] ROADMAP M1-HUD-02: 3-2-1-GO! driven by the sim (TODO until assigned and verified) ----------
@@ -4257,19 +4257,44 @@ function poseOf(g, q) {
   const air = staleRun((g, a, m) => { rel(g); a.y -= 120; a.onGround = false; a.vx = 0; a.vy = 0; });
   const dgrab = staleRun((g, a) => { g.keys.KeyZ = true; g.update(); g.keys.KeyZ = false; });
   const hit = staleRun((g, a) => { rel(g); g.opt('applyHit')(p(g, 1), a, 3, 0, 0, 0); });
-  todo('RD69-1: a run ends when the player leaves the ground, starts an action (dash grab) or is hit: walking the other way afterwards is a walk, never a run turnaround',
+  check('RD69-1: a run ends when the player leaves the ground, starts an action (dash grab) or is hit: walking the other way afterwards is a walk, never a run turnaround',
     air.wasRunning && dgrab.wasRunning && hit.wasRunning && !air.turn && !dgrab.turn && !hit.turn, `runturn after airtime ${air.turn}, after a dash grab ${dgrab.turn}, after a hit ${hit.turn}`);
   // run turnaround right at the edge: the player slides off; the turnaround must end in the air (at most 1 airborne frame still in runturn)
   const e = mk(), b = p(e, 0), m = e.platforms()[0]; p(e, 1).x = m.x + 40; b.x = m.x + m.w - 165 - 30; tapDash(e, 1); steps(e, 20);
   tapDash(e, -1); let airTurn = 0, left = false; for (let i = 0; i < 30; i++) { e.update(); if (!b.onGround) { left = true; if (b.action && b.action.type === 'runturn') airTurn++; } } rel(e);
-  todo('RD69-2: a run turnaround that slides off the edge ends when the player leaves the ground (<= 1 airborne frame in runturn)', left && airTurn <= 1, `left the stage ${left}, airborne frames in runturn ${airTurn}`);
+  check('RD69-2: a run turnaround that slides off the edge ends when the player leaves the ground (<= 1 airborne frame in runturn)', left && airTurn <= 1, `left the stage ${left}, airborne frames in runturn ${airTurn}`);
   // turnaround with the new direction still held (keyboard double tap held) goes straight into a run (Melee TurnRun -> Run): no standing frame, no new initial dash
   const t = mk(), c = p(t, 0); tapDash(t, 1); steps(t, 23); tapDash(t, -1); let k = 0; while (c.action && c.action.type === 'runturn' && k++ < 40) t.update();
   const after = []; for (let i = 0; i < 3; i++) { t.update(); after.push(c.vx.toFixed(2)); }
   tapDash(t, 1); t.update(); const instant = c.facing === 1 && c.vx > 0, act = c.action && c.action.type; rel(t);
   const ref = mk(), d = p(ref, 0); tapDash(ref, -1); steps(ref, 25); const runVx = d.vx.toFixed(2); rel(ref);   // a plain leftward run
-  todo('RD69-3: a run turnaround with the new direction held ends in a run (Melee TurnRun -> Run): 3 frames later it moves at the plain run speed, and reversing again is another run turnaround, not an instant dash',
+  check('RD69-3: a run turnaround with the new direction held ends in a run (Melee TurnRun -> Run): 3 frames later it moves at the plain run speed, and reversing again is another run turnaround, not an instant dash',
     after.every(v => v === runVx) && !instant && act === 'runturn', `vx after the turn ${after.join(', ')} (run ${runVx}); reversal 3 frames later: ${instant ? 'instant dash' : 'no instant turn'}, action ${act}`);
+}
+
+// ---------- 145. Review 993c207 findings (R993): JC grab keeps the run momentum; djRise clears on every attack start; both player literals carry the same fields (TODO until verified) ----------
+// Measured at 993c207: the JC-grab line in controlPlayer sets `p.vx = 0` (Melee, SmashWiki "Jump-canceled grab": a standing grab that keeps some momentum from the dash);
+// startAttack clears `p.djRise` only when it stops a rise, so a later non-double-jump rise of a djc fighter is stopped by an aerial; P2's literal lacks `turnT`.
+{
+  const mk = () => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); return g; };
+  const rel = g => { for (const k in g.keys) g.keys[k] = false; };
+  // R993-1: run, jump, Z on the next frame (inside jumpsquat): a standing grab that slides forward
+  const jc = (() => { const g = mk(), a = p(g, 0), m = g.platforms()[0]; p(g, 1).x = m.x + 40; a.x = m.x + 200; a.facing = 1;
+    g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 20);
+    g.keys.KeyW = true; g.update(); g.keys.KeyW = false; g.keys.KeyD = false; const vx0 = +a.vx.toFixed(2); const x0 = a.x; g.keys.KeyZ = true; g.update(); g.keys.KeyZ = false;
+    let act = null; for (let i = 0; i < 12; i++) { if (!act && a.action) act = a.action.type; g.update(); } rel(g); return { act, ground: a.onGround, vx0, slid: Math.round(a.x - x0) }; })();
+  todo('R993-1: a jump-cancelled grab out of a run is a standing grab (`grab`) that keeps the run momentum: slides 4+ units forward from the Z frame (Melee)', jc.act === 'grab' && jc.ground && jc.slid >= 4, JSON.stringify(jc));
+  // R993-2: djc fighter: double jump, fall, aerial (no rise to stop), then a rise that is not a double jump (vy -10) + aerial: the rise continues
+  const dj = (() => { const g = mk(), a = p(g, 0), top = g.platforms()[0].y; g.FIGHTERS.stick.djc = true;
+    g.keys.KeyW = true; steps(g, 8); g.keys.KeyW = false; steps(g, 20); g.keys.KeyW = true; g.update(); g.keys.KeyW = false; steps(g, 30);
+    const falling = a.vy > 0; Object.assign(a, { y: top - 600, vy: 0 }); g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let k = 0; while (a.attackType && k++ < 60) g.update();
+    Object.assign(a, { y: top - 600, vy: -10, onGround: false }); const y0 = a.y; g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let minY = a.y; for (let i = 0; i < 8; i++) { g.update(); minY = Math.min(minY, a.y); }
+    g.FIGHTERS.stick.djc = undefined; rel(g); return { falling, aerialEnded: !a.attackType || k < 60, rise: Math.round(y0 - minY) }; })();
+  todo('R993-2: with djc, an aerial after the double jump has stopped rising clears the cancel: a later rise that is not a double jump (vy -10) keeps rising through an aerial (20+ units in 8 frames)', dj.falling && dj.rise >= 20, JSON.stringify(dj));
+  // R993-3: both player literals have the same fields (restartMatch rebuilds each player from its own literal)
+  const keys = (() => { const g = boot(); const init = tryVal(() => g.opt('PLAYER_INIT')); if (!init) return null; const k = init.map(j => Object.keys(JSON.parse(j)));
+    return { only0: k[0].filter(x => !k[1].includes(x)), only1: k[1].filter(x => !k[0].includes(x)) }; })();
+  todo('R993-3: both player literals in `let players = [` have the same fields (P2 lacks turnT at 993c207)', keys && keys.only0.length === 0 && keys.only1.length === 0, JSON.stringify(keys));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

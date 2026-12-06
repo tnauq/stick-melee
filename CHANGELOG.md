@@ -1,3 +1,11 @@
+## 2026-12-05T23:44:24-06:00 [REVIEW] reviewed 993c207
+- Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2660 lines, parses, all fuzzes clean, KO table unchanged).
+- Tests: 573/573 (15 TODO lines promoted in sections 118-122 and 144; new section 145 with 3 TODO lines); TODO 0/23.
+- DEV_RULES violations: none. 13 commits, one per item in order (5 assigned + [READY] 40, 43-49). Unreported deviations: `993c207` zeroes the run momentum on the JC grab, `bbcf00b` clears `djRise` only in the stop branch; `582a7d7` added `turnT` to P1's literal only. Three committer names in one pass; the pass stopped at backlog 50 without saying why.
+- Verified: RD69 (`6386049`), M1-MOV-04 tilt turn (`582a7d7`), M1-MOV-12 (`8cdff78`), M1-HIT-10 (`d504f91`), M1-HIT-12 (`fb6fb75`), M1-INP-01 (`5fdd24d`), M1-HIT-09 (`36516c2`), M1-HIT-13 (`88c2702`), M1-TECH-02 (`290fc4b`), M1-ATK-15 (`f1488c5`), M1-ATK-08 (`c3f376e`); M1-ATK-13 (`bbcf00b`) and M1-GRAB-02 (`993c207`) verified with defects (fix R993, measured: JC grab slides 0 from run vx 6.86; djc rise 9 vs 58).
+- Roadmap: DONE M1-MOV-12, M1-HIT-10, M1-HIT-12, M1-INP-01, M1-HIT-09, M1-HIT-13, M1-TECH-02, M1-ATK-15, M1-ATK-08; M1-MOV-04 back to TODO (tilt turn done; pivot / smash-turn timing open); ASSIGNED 993c207: M1-ATK-13, M1-GRAB-02 (fix R993), M1-CPU-01, M1-CPU-03, M1-ATK-01, M1-TOUCH-02, M1-TOUCH-04. M1 now 40/128.
+- Assigned: 1. R993 (JC grab momentum, djRise clear, P2 turnT), 2. M1-CPU-01 part 1, 3. M1-CPU-03, 4. M1-ATK-01, 5. M1-TOUCH-02 / 04; then [READY] backlog 54-67. GDD systems list and ground-movement deviation row updated; tools/pass-order.txt rewritten.
+
 ## 2026-12-05T23:42:53-06:00 [IMPLEMENT] M1-GRAB-02: jump-cancelled grab from jumpsquat
 - Above the grab line: if grabPressed while onGround and jumpsquat > 0, clear jumpsquat, dashT, running and vx so the grab below fires as a standing grab.
 - check.sh: OK (558 passed)
