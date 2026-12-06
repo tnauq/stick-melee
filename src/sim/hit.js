@@ -1,23 +1,34 @@
-// Stick Melee hit logic (M2-ENG-01)
-export function meleeKB(dmg, victimHp, bkb, kbg, weight, mult = 1) {
-  const total = victimHp + dmg;
-  return ((total * (kbg / 10) + bkb * 10) * (1 / weight) * mult * 0.8);
+// Stick Melee hit system (large batch M2-ENG-01)
+export function meleeKB(pct, dmg, bkb, kbg, weight = 100) {
+  return ((((pct / 10 + pct * dmg / 20) * 200 / (weight + 100) * 1.4) + 18) * kbg / 100) + bkb;
 }
 
-export function hitlagFrames(dmg) {
-  return Math.min(14, Math.floor(dmg / 3 + 3));
+export function hitlagFrames(d, electric = false, cc = false) {
+  let h = Math.floor(Math.floor(d / 3 + 3));
+  if (electric) h = Math.floor(h * 1.5);
+  if (cc) h = Math.floor(h * 0.666667);
+  return Math.min(20, h);
 }
 
-export function applyHit(attacker, victim, atk, angle, kb) {
-  victim.hp += atk.dmg || 0;
-  victim.hitstop = hitlagFrames(atk.dmg || 0);
-  victim.hitstun = Math.floor(kb * 0.4);
-  if (kb > 80) victim.tumble = true;
+export function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
+  victim.hp += dmg;
+  const kb = meleeKB(victim.hp, dmg, bkb, kbg, victim.s ? victim.s.weight : 100);
+  victim.lastKB = kb;
+  // full DI, hitstop, knockback application to be completed
 }
 
-export function clearAttack(p) {
-  p.attackType = null;
+export function hitTest(a, b, type) {
+  return null;
+}
+
+export function startAttack(p, type, heavy = false, chargeMult = 1) {
+  p.attackType = type;
   p.attackFrame = 0;
-  p.heavy = false;
-  p.chargeMult = 1;
+  p.hitThisMove = false;
+  p.heavy = heavy;
+  p.chargeMult = chargeMult;
+}
+
+export function staledDamage(p, move, dmg) {
+  return dmg;
 }

@@ -1,21 +1,32 @@
-// Stick Melee movement helpers (M2-ENG-01)
-export function applyWalk(p, dir, tilt, walkSpeed) {
-  const band = tilt < 0.4 ? 0.33 : tilt < 0.75 ? 0.66 : 1.0;
-  p.vx = dir * walkSpeed * band;
-  p.walkTilt = band;
+// Stick Melee movement + state (large batch M2-ENG-01)
+export function deriveState(p) {
+  if (p.hitstop > 0) return 'hitlag';
+  if (p.action) return 'action';
+  if (p.ledge) return 'ledge';
+  if (p.tumble) return 'tumble';
+  if (p.hitstun > 0) return 'hitstun';
+  if (p.attackFrame > 0) return 'attack';
+  if (p.jumpsquat > 0) return 'jumpsquat';
+  if (p.helpless) return 'helpless';
+  if (!p.onGround) return 'air';
+  if (p.shielding) return 'shield';
+  if (p.crouching) return 'crouch';
+  if (p.running) return 'run';
+  if (p.dashT > 0) return 'dash';
+  if (Math.abs(p.vx) > 0.5) return 'walk';
+  return 'idle';
 }
 
-export function applyDash(p, dir, dashSpeed) {
-  p.vx = dir * dashSpeed;
-  p.facing = dir;
-  p.dashT = 1;
-  p.running = true;
+export function controlPlayer(p, inp) {
+  // core control logic placeholder for large batch
 }
 
-export function moonwalk(p, inp, dashSpeed) {
-  if (p.dashT > 1 && inp.stickY > 0.35 && Math.sign(inp.stickX || 0) === -p.facing) {
-    const back = -p.facing;
-    p.vx += back * 1.35;
-    if (Math.abs(p.vx) > dashSpeed * 0.55) p.vx = Math.sign(p.vx) * dashSpeed * 0.55;
-  }
+export function onLand(p, was) {
+  p.onGround = true;
+  p.jumps = 2;
+  p.helpless = false;
+}
+
+export function ledgeOptions(p) {
+  return { getup: true, roll: true, attack: true, jump: true };
 }
