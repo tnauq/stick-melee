@@ -1196,6 +1196,7 @@ function sampleP1Input(p, slot = 0) {
 
 // Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].
 const DASH_ATK_SPEED = 6.5;
+function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); }
 function chooseAttack(p, inp, kind, heavy) {
   const mx = inp.move;
   const side = mx !== 0 && !inp.up && !inp.down;
@@ -1408,10 +1409,10 @@ function controlPlayer(p, inp) {
     const held = P.kind === 'A' ? inp.attackHeld : inp.specialHeld;
     if (!P.charging) {
       if (!held) {
-        const [type, heavy] = chooseAttack(p, inp, P.kind, false);
+        const [type, heavy] = atkRoute(p, inp, P.kind, false);
         p.pending = null; startAttack(p, type, heavy);
       } else if (P.t >= HEAVY_HOLD) {
-        const [type, heavy] = chooseAttack(p, inp, P.kind, true);
+        const [type, heavy] = atkRoute(p, inp, P.kind, true);
         if (!p.onGround) { p.pending = null; startAttack(p, type, heavy); p.twinkle = 22; emit('sfx', 'twinkle'); }
         else { P.charging = true; P.type = type; P.heavy = heavy; P.c = 0; }
       }

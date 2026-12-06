@@ -1,3 +1,9 @@
+## 2026-12-05T23:40:43-06:00 [IMPLEMENT] M1-ATK-08: atkRoute wrapper for pending attack resolution
+- function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); } above chooseAttack.
+- The two pending-attack resolution calls now use atkRoute instead of chooseAttack.
+- check.sh: OK (558 passed)
+- TODO-PASS  [READY] M1-ATK-08: atkRoute(p, inp, kind, heavy) exists and routes a neutral A to the jab (every A / B press goes through it)  (["jab",false])
+
 ## 2026-12-05T23:38:38-06:00 [IMPLEMENT] M1-ATK-13: double-jump cancel for flagged fighters
 - Set p.djRise = true where the double jump starts (next to djCancel).
 - Clear p.djRise at the top of onLand.
