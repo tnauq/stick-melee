@@ -984,6 +984,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.kbVx = Math.cos(rad) * dir * kb * KB_SPEED;
   victim.kbVy = -Math.sin(rad) * kb * KB_SPEED;
   let launch = Math.atan2(-victim.kbVy, victim.kbVx);  // consistent
+  if (victim.onGround && victim.kbVy > 0 && kb > 80) { victim.kbVx *= 0.8; victim.kbVy *= -0.8; launch = Math.atan2(-victim.kbVy, victim.kbVx); }
   // DI: the VICTIM's own stick rotates the launch toward the stick, up to 18 deg,
   // scaled by how perpendicular the stick is to the launch direction.
   victim.vx = 0; victim.vy = 0;

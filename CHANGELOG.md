@@ -6,6 +6,13 @@
 - TODOs:
   TODO-PASS  M1-HIT-11: set knockback (opts.setKB / hitbox setKB): the same KB at 0% and 150% (75.4 for setKB 80, bkb 0, kbg 100, weight 100), still weight-dependent: Zip (80) tumbles (> 80 KB) like Melee lightweights under a shine, Brick (125) does not  (stick 0% 75.40, 150% 75.40, zip 81.78 (tumble true), brick 69.02 (tumble false))
 
+## 2026-12-06T02:22:32-06:00 [IMPLEMENT] M1-DEF-07 grounded meteor bounce
+- In applyHit after launch calc: if onGround && kbVy > 0 && kb > 80: kbVx *= 0.8, kbVy *= -0.8, recompute launch
+- DI and tumble apply to the bounced vector
+- check.sh: OK (536 passed)
+- TODOs:
+  TODO-PASS  M1-DEF-07: a grounded player meteored with tumble knockback (> 80) bounces off the floor (vertical speed reversed, 0.8x, SmashWiki "Meteor smash"): rises >= 30 units  (rise 144 (KB 135.6))
+
 ## 2026-12-06T02:21:09-06:00 [IMPLEMENT] M1-DEF-03 powershield
 - POWERSHIELD_FRAMES = 4 next to SHIELD_DMG_MULT
 - shieldAge and powershieldT on both players
