@@ -1,3 +1,9 @@
+## 2026-12-06T02:32:42-06:00 [IMPLEMENT] SKIPPED M1-MOV-07: platform drop flick/double-tap
+- Added dropFlick detection in sampleP1Input (using STICK.tilt / STICK.smash) and the landing dropT set + !was.ground on passDown.
+- check.sh failed R634-3 (shieldAir:1 in 4x6000 frames) after the landing change; input-only was OK.
+- Spec requires the passDown change; reverted. Next item proceeds.
+- TODO-FAIL  [READY] M1-MOV-07: on a soft platform, keyboard: holding S crouches (stays), S tapped twice drops; pad: a flick down (0 -> 1 in one frame) drops, a slow push down crouches  ({"hold":118,"dbl":0,"flick":0,"slow":118})
+
 ## 2026-12-06T02:28:49-06:00 [IMPLEMENT] M1-TOUCH-07: Touch stick radius, deadzone and fixed/floating centre
 - touchstart uses joystick centre when settings.touchStick === 'fixed'; touchmove uses settings.touchRadius || 48 (knob scaled 48/R); sampleP1Input threshold > (settings.touchDeadzone ?? STICK.activeTouch).
 - sanitizeSettings keeps touchStick ('floating'/'fixed'), touchRadius 30-80, touchDeadzone 0-0.4.
