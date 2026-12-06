@@ -1,3 +1,10 @@
+## 2026-12-06T03:17:14-06:00 [IMPLEMENT] RDAD: Leaving the ground ends shield, shieldstun, jumpsquat and shield release
+- In simStep physics, after platforms loop: if left ground, clear landing/shieldrelease action, shielding, shieldStun, jumpsquat. Shieldrelease jump-cancel requires onGround.
+- Deviation: none.
+- check.sh: OK (599 passed)
+- TODO-PASS  RDAD-1: a player who slides off a platform edge while shielding, in shieldstun, in jumpsquat or in shield release (jump pressed in the air) is airborne with no shield, no shieldstun, no jumpsquat and no shieldrelease action from its first airborne frame  ({"shield":{"airF":17,"bad":0,"first":{"sh":false,"ss":0,"js":0,"act":null}},"shieldStun":{"airF":17,"bad":0,"first":{"sh":false,"ss":0,"js":0,"act":null}},"jumpsquat":{"airF":17,"bad":0,"first":{"sh":false,"ss":0,"js":0,"act":null}},"release":{"airF":29,"bad":0,"first":{"sh":false,"ss":0,"js":0,"act":null}}})
+- TODO-PASS  RDAD-2: the R634-3 flag invariants hold on 3 more fixed seeds (3 x 4 x 6000 fuzz frames vs the CPU; at dad0a6d shieldAir and jumpsquatAir occur on these seeds)  ({"shieldAir":0,"jumpsquatAir":0,"shieldAttack":0,"ledgeGround":0,"actionAttack":0,"helplessGround":0,"hitstunAttack":0,"pendingAttack":0,"typeWithoutFrame":0})
+
 ## 2026-12-06T02:58:10-06:00 [REVIEW] reviewed 89b40b1
 - Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2915 lines, parses, all fuzzes clean, KO table unchanged; browser-check OK incl. #czone at 6 sizes).
 - Tests: 599/599 (11 TODO lines promoted in sections 128-139); TODO 0/6. New: section 149 (RDAD-1 edge slide-off states, RDAD-2 the R634-3 invariants on 3 fixed seeds, seed restored after), section 150 (M1-TOUCH-03b held swipe / numpad ASDI), section 151 (M1-HUD-04b combo damage). tools/pass-order.txt rewritten.

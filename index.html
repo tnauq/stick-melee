@@ -1776,7 +1776,7 @@ function ledgeOptions(p) {
 function actionInput(p, inp) {
   const a = p.action;
   if (a.type === 'runturn' && inp.jumpPressed) { p.facing = a.dir; p.action = null; p.jumpsquat = 1; return; }
-  if (a.type === 'shieldrelease' && inp.jumpPressed) { p.action = null; p.jumpsquat = 1; return; }
+  if (a.type === 'shieldrelease' && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 1; return; }
   if (a.type === 'walltech' && inp.jumpPressed && p.s.wallJump && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; wallJump(p); return; }
   if (a.type === 'grabbed') {
     const h = players[a.by];
@@ -2306,7 +2306,10 @@ function simStep() {
       }
     });
     if (p.onGround && !was.ground) onLand(p, was);
-    if (!p.onGround && was.ground && p.action && p.action.type === 'landing') p.action = null;
+    if (!p.onGround && was.ground) {
+      if (p.action && (p.action.type === 'landing' || p.action.type === 'shieldrelease')) p.action = null;
+      p.shielding = false; p.shieldStun = 0; p.jumpsquat = 0;
+    }
 
     const main = platforms[0];
     const snapRangeX = 28;
