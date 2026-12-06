@@ -1,3 +1,13 @@
+## 2026-12-06T02:16:57-06:00 [IMPLEMENT] M1-EDGE-01 sudden death on simultaneous last-stock KOs
+- Extracted respawn(p) from the KO block in simStep (position, clear states, releaseGrab)
+- Removed per-player if (p.stocks <= 0) gameOver; added post-forEach check: if all out and !suddenDeathOn then suddenDeath(), else if all out again P1 wins, else single out ends match
+- suddenDeath sets stocks=1, respawn, hp=300, suddenDeathOn=true, msg for 90 frames
+- suddenDeathOn and msg timer cleared in restartMatch
+- check.sh: OK (536 passed)
+- TODOs:
+  TODO-PASS  M1-EDGE-01: both players lose their last stock on the same frame: no winner, sudden death (Melee): match continues, 1 stock each at 300%, both respawned on the stage  ({"st":"playing","s":[1,1],"hp":[300,300],"onStage":true})
+  TODO-PASS  M1-EDGE-01: a second double KO during sudden death ends the match for the lower port (P1), as in Melee (SmashWiki "Port")  (gameOver:YOU WIN!)
+
 ## 2026-12-05T20:13:00-06:00 [IMPLEMENT] M1-EDGE-15 swept landing no tunnelling
 - Added p.prevY = p.y before position update (next to prevX)
 - In platforms.forEach after soft drop-through return: const crossedTop = tvy >= 0 && p.prevY + 40 <= plat.y + 0.01 && feet > plat.y && p.x > plat.x - 4 && p.x < plat.x + plat.w + 4

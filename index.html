@@ -91,6 +91,7 @@ let joyDx = 0, joyDy = 0;
 let particles = [];
 let shake = 0;
 let matchState = "playing";
+let suddenDeathOn = false;
 
 let cssW = 0, cssH = 0, dpr = 1;
 let cpuEnabled = true;
@@ -1806,6 +1807,28 @@ function koEffects(p) {
   emit('music', 'sting');
 }
 
+function respawn(p) {
+  const main = platforms[0];
+  p.x = main.x + main.w / 2 + (p.id === 0 ? -70 : 70);
+  p.y = main.y - 80;
+  p.vy = -4;
+  p.vx = 0;
+  p.hitstun = 0;
+  p.tumble = false;
+  p.fastFalling = false;
+  p.helpless = false; p.attackFrame = 0; p.attackType = null; p.jumps = 1 + p.s.airJumps; p.pending = null;
+  p.action = null; p.ledge = false; p.intangible = 90; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
+  if (p.grabInfo) releaseGrab(p, false);
+}
+
+let suddenDeathMsgT = 0;
+function suddenDeath() {
+  suddenDeathOn = true;
+  players.forEach(q => { q.stocks = 1; respawn(q); q.hp = 300; });
+  msgEl.textContent = 'SUDDEN DEATH';
+  suddenDeathMsgT = 90;
+}
+
 let simEvents = [];
 const PRESENT = { on: true };
 function emit(type, ...args) { simEvents.push([type, args]); }
@@ -2005,24 +2028,21 @@ function simStep() {
       if (gameMode !== 'training') {
         p.stocks--;
         p.staleQueue = [];
-        if (p.stocks <= 0) { matchState = "gameOver"; showOver(); }
       }
       p.hp = 0;
       if (p.stocks > 0 || gameMode === 'training') {
-        p.x = main.x + main.w / 2 + (p.id === 0 ? -70 : 70);
-        p.y = main.y - 80;
-        p.vy = -4;
-        p.vx = 0;
-        p.hitstun = 0;
-        p.tumble = false;
-        p.fastFalling = false;
-        p.helpless = false; p.attackFrame = 0; p.attackType = null; p.jumps = 1 + p.s.airJumps; p.pending = null;
-        p.action = null; p.ledge = false; p.intangible = 90; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
-        if (p.grabInfo) releaseGrab(p, false);
+        respawn(p);
       }
     }
     updateLegs(p);
   });
+
+  if (gameMode !== 'training' && matchState === 'playing') {
+    const out = players.filter(q => q.stocks <= 0).length;
+    if (out === players.length && !suddenDeathOn) suddenDeath();
+    else if (out === players.length) { players[0].stocks = 1; matchState = 'gameOver'; showOver(); }
+    else if (out > 0) { matchState = 'gameOver'; showOver(); }
+  }
 
   const p2 = players[1];
   const p1 = players[0];
@@ -2246,7 +2266,8 @@ function render() {
   }
   if (poseViewer >= 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff0'; ctx.font = '16px monospace'; ctx.fillText('POSE: ' + POSE_VIEW_LIST[poseViewer] + '  (P = next)', cssW / 2, cssH - 12); }
   ctx.textAlign = 'left';
-  msgEl.textContent = '';
+  msgEl.textContent = suddenDeathMsgT > 0 ? 'SUDDEN DEATH' : '';
+  if (suddenDeathMsgT > 0) suddenDeathMsgT--;
 }
 
 function restartMatch() {
@@ -2258,6 +2279,8 @@ function restartMatch() {
   screenFlash = 0; slowmo = 0;
   players.forEach(p => { p.action = null; p.ledge = false; p.grabInfo = null; p.shieldHP = SHIELD_MAX; p.trail = []; p.intangible = 0; p.twinkle = 0; });
   matchState = "playing";
+  suddenDeathOn = false;
+  suddenDeathMsgT = 0;
 }
 
 let lastTime = 0;
