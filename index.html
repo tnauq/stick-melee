@@ -133,9 +133,9 @@ const airMax = 5.0;
 const airAccel = 0.6;
 // Fighters: per-player physics + look. Stick is the original tuning.
 const FIGHTERS = {
-  stick: { name: 'Stick', desc: 'Balanced', weight: 100, power: 1.0, walk: 5.2, dash: 8.8, full: -17.2, short: -11.8, dj: -15.0, jumpsquat: 4, airJumps: 1, wallJump: true, actions: { spotdodge: { dur: 27, inv: [2, 18] } },
+  stick: { name: 'Stick', desc: 'Balanced', weight: 100, power: 1.0, walk: 5.2, dash: 8.8, initialDash: 10, full: -17.2, short: -11.8, dj: -15.0, jumpsquat: 4, airJumps: 1, wallJump: true, actions: { spotdodge: { dur: 27, inv: [2, 18] } },
            gravity: 0.72, maxFall: 14.5, fastFall: 18.0, airMax: 5.0, airAccel: 0.6, line: 3.2, head: 15, look: 'round', slideFriction: 0.92 },
-  brick: { name: 'Brick', desc: 'Heavy: hard to launch, hits hard, slow', weight: 125, power: 1.12, walk: 4.3, dash: 7.3, full: -16.4, short: -11.2, dj: -14.2, jumpsquat: 6, airJumps: 1, wallJump: false, actions: { roll: { dur: 34, inv: [4, 19] }, spotdodge: { dur: 32, inv: [3, 20] } },
+  brick: { name: 'Brick', desc: 'Heavy: hard to launch, hits hard, slow', weight: 125, power: 1.12, walk: 4.3, dash: 7.3, initialDash: 13, full: -16.4, short: -11.2, dj: -14.2, jumpsquat: 6, airJumps: 1, wallJump: false, actions: { roll: { dur: 34, inv: [4, 19] }, spotdodge: { dur: 32, inv: [3, 20] } },
            gravity: 0.8, maxFall: 15.5, fastFall: 19.5, airMax: 4.2, airAccel: 0.48, line: 4.6, head: 17, look: 'square', slideFriction: 0.86,
            // Unique moves (override fields of attacks[type] in atkData): shoulder charge, heavy ground pound, slow big haymaker
            moves: { sspecial: { startup: 10, active: 5, dmg: 15, bkb: 35, kbg: 85, selfVel: 8,
@@ -143,7 +143,7 @@ const FIGHTERS = {
                     dspecial: { startup: 8, dmg: 13, kbg: 80, stomp: 20, shockR: 115 },                // wider shockwave
                     fsmash:   { startup: 10, dmg: 21, bkb: 30, kbg: 100,
                                 arms: { wind: [195, 40], strike: [135, 0], far: [185, 40], farStrike: [130, 5] } } } },   // two-handed hammer
-  zip:   { name: 'Zip', desc: 'Light: fast and floaty, easy to launch', weight: 80, power: 0.9, walk: 6.1, dash: 10.4, full: -17.6, short: -12.2, dj: -15.6, jumpsquat: 3, airJumps: 1, wallJump: true,
+  zip:   { name: 'Zip', desc: 'Light: fast and floaty, easy to launch', weight: 80, power: 0.9, walk: 6.1, dash: 10.4, initialDash: 11, full: -17.6, short: -12.2, dj: -15.6, jumpsquat: 3, airJumps: 1, wallJump: true,
            gravity: 0.66, maxFall: 13.5, fastFall: 17.5, airMax: 6.0, airAccel: 0.78, line: 2.6, head: 13, look: 'scarf', slideFriction: 0.96,
            // Unique moves: quick weak burst, high-rising up-B, fast vertical usmash
            moves: { nspecial: { startup: 5, recovery: 10, dmg: 6, kbg: 60,
@@ -197,8 +197,8 @@ function blastZone() {
 }
 
 let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0 },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0 }
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false }
 ];
 const PLAYER_INIT = players.map(q => JSON.stringify(q));
 
@@ -705,6 +705,7 @@ function actionPose(p) {
     case 'landing': return { arms: A(40, 70, -20, 60), stance: { near: 13, far: -13 }, drop: Math.min(12, 4 + a.dur * 0.35) * (1 - f * 0.5), tilt: 4 };
     case 'shieldrelease': return { arms: A(55, 90, 45, 100), stance: { near: 14, far: -12 }, drop: 6, tilt: 2 };
     case 'release': return { arms: A(-30, 30, -50, 30), stance: { near: 4, far: -18 }, drop: 4, tilt: -10 };
+    case 'runturn': return { arms: A(-60, 40, -80, 30), stance: { near: 24, far: -6 }, drop: 8, tilt: -18 };
     case 'shieldbreak': {
       const sway = Math.sin(t * 0.12) * 10;
       if (!p.onGround) return { arms: A(-40, 20, -60, 30), fk: [30, 50, -20, 30], drop: 0, tilt: 15 };
@@ -1271,9 +1272,17 @@ function controlPlayer(p, inp) {
   if (wasShield && !p.shielding && !inp.shield && p.onGround && !attacking && !p.pending && !inp.jumpPressed) { startAction(p, 'shieldrelease'); return; }
   // Horizontal movement
   if (p.onGround) {
-    if (!attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && mx) {
-      p.vx = Math.sign(mx) * (inp.dash ? p.s.dash : p.s.walk);
-      p.facing = Math.sign(mx); // turning around only happens on the ground
+    const free = !attacking && !p.pending && !p.shielding && p.jumpsquat === 0;
+    const dir = Math.sign(mx);
+    if (free && mx && p.running && dir !== p.facing) {
+      p.running = false; p.dashT = 0; startAction(p, 'runturn', { dir });
+    } else if (free && mx && inp.dash) {
+      if (p.dashT > 0 && dir === p.facing) {
+        if (++p.dashT > p.s.initialDash) { p.running = true; p.dashT = 0; }
+      } else if (!p.running || dir !== p.facing) p.dashT = 1;
+      p.vx = dir * p.s.dash; p.facing = dir;
+    } else if (free && mx) {
+      p.vx = dir * p.s.walk; p.facing = dir; p.dashT = 0; p.running = false;
       if (!inp.dash && Math.abs(inp.stickX || inp.move) < 0.8) {
         const plat = platforms.find(q => Math.abs(p.y + 40 - q.y) < 2 && p.x >= q.x - 4 && p.x <= q.x + q.w + 4);
         if (plat) {
@@ -1284,6 +1293,8 @@ function controlPlayer(p, inp) {
           }
         }
       }
+    } else {
+      p.dashT = 0; p.running = false;
     }
   } else if (mx) {
     // Air drift: accelerate toward airMax, never turn around in the air
@@ -1369,6 +1380,7 @@ const THROWS = {
   uthrow: { dmg: 6,  bkb: 55, kbg: 90, angle: 88, release: 8 },
   dthrow: { dmg: 6,  bkb: 70, kbg: 20, angle: 70, release: 8 },   // combo throw: low growth
 };
+const RUNTURN_FRAMES = 20; // unverified for our cast; GDD deviation
 const ACTIONS = {
   roll:        { dur: 31, inv: [4, 19] },
   spotdodge:   { dur: 22, inv: [2, 15] },
@@ -1393,6 +1405,7 @@ const ACTIONS = {
   ledgegetup:  { dur: 30, inv: [1, 26] },
   ledgeroll:   { dur: 40, inv: [1, 32] },
   ledgeattack: { dur: 40, inv: [1, 22] },
+  runturn:     { dur: RUNTURN_FRAMES },
 };
 const ROLL_DIST = 74;
 const SPECIAL_COLOR = '#ff4fd8';
@@ -1446,6 +1459,7 @@ function stepAction(p) {
     }
     case 'walltech': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; break;
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;
+    case 'runturn': if (a.t >= a.dur) p.facing = a.dir; break;
     case 'slide': {
       // Feet-first slide: hits low in front and pops the opponent straight up.
       if (a.t >= 3 && a.t <= 18 && !a.hit) {
@@ -1611,6 +1625,7 @@ function ledgeOptions(p) {
 // Inputs that matter during an action. Returns true if the action consumed the frame.
 function actionInput(p, inp) {
   const a = p.action;
+  if (a.type === 'runturn' && inp.jumpPressed) { p.facing = a.dir; p.action = null; p.jumpsquat = 1; return; }
   if (a.type === 'shieldrelease' && inp.jumpPressed) { p.action = null; p.jumpsquat = 1; return; }
   if (a.type === 'walltech' && inp.jumpPressed && p.s.wallJump && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; wallJump(p); return; }
   if (a.type === 'grabbed') {

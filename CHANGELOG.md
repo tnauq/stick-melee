@@ -1,3 +1,16 @@
+## 2026-12-05T22:21:08-06:00 [IMPLEMENT] M1-MOV-01: initial dash, dash-dance, run and run turnaround
+- Added initialDash: 10/13/11 to Stick/Brick/Zip FIGHTERS after dash.
+- const RUNTURN_FRAMES = 20; (GDD deviation: unverified for cast) and runturn: { dur: RUNTURN_FRAMES } in ACTIONS.
+- Added dashT: 0, running: false to both player literals.
+- Rewrote grounded free movement in controlPlayer: runturn on reverse while running; initialDash tracking then run; walk clears flags; teeter kept in walk branch.
+- stepAction case 'runturn': facing = a.dir when t >= dur.
+- actionInput: jump during runturn sets facing, clears action, starts jumpsquat.
+- Pose case 'runturn' next to release.
+- check.sh: OK (550 passed)
+- TODO-PASS  M1-MOV-01: a reversal is an instant dash the other way only inside the initial dash: up to frame 10 (Stick) / 11 (Zip) / 13 (Brick) after the dash started (+-1)  ({"stick":10,"zip":11,"brick":13})
+- TODO-PASS  M1-MOV-01: reversing a run is a run turnaround: the player keeps sliding forward >= 4 frames and turns only after >= 10 frames (no instant reversal)  (forward frames 18, facing flipped after 17 frames, slid -163)
+- TODO-PASS  M1-MOV-01: a jump during the run turnaround (still sliding forward, 5 frames in) interrupts it: airborne within 8 frames  (mid-turnaround true, airborne true)
+
 ## 2026-12-05T22:19:23-06:00 [IMPLEMENT] M1-TECH-05: count ledge grabs
 - Added ledgeGrabs: 0 to both player literals (after powershieldT).
 - On successful ledge grab (inside canGrab, after p.ledge = true; ... p.wallJumped = false;): p.ledgeGrabs = (p.ledgeGrabs || 0) + 1;
