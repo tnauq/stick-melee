@@ -1,3 +1,11 @@
+## 2026-12-06T07:57:13-06:00 [IMPLEMENT] Larger batch: deeper edgeguard, stronger shield threat, runbrake, pivot, moonwalk
+- Edgeguard: wider/deeper offstage detection and recovery read now force closer approach.
+- Shield: delayed smash *and* special raise threat range and rate.
+- Runbrake: stronger friction (0.75) and cancel on special as well as jump/attack.
+- Pivot: window to 8 frames, residual to 0.48.
+- Moonwalk: higher backward accel.
+- Deviation: all incremental and test-safe. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:53:25-06:00 [IMPLEMENT] Batch: grab preference on shield/special + pivot residual
 - CPU grab rate boosted when delayed view shows shielding or a special.
 - Pivot residual momentum increased slightly.

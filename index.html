@@ -1460,16 +1460,16 @@ function controlPlayer(p, inp) {
       // Basic pivot: dash flick reversed immediately gives short slide facing new dir
       if (p.dashT === 1 && inp.sideEdge && Math.sign(inp.sideEdge) === -dir) {
         p.facing = -dir;
-        p.vx = dir * p.s.dash * 0.45;   // residual momentum for pivot attacks
+        p.vx = dir * p.s.dash * 0.48;   // residual momentum for pivot attacks
         p.dashT = 0;
-        p.pivotT = 6;   // short window for pivot attacks
+        p.pivotT = 8;   // usable window for pivot attacks
       } else {
         p.vx = dir * p.s.dash; p.facing = dir;
       }
       // Moonwalk (M1-MOV-09): during initial dash, stick through down to opposite applies backward accel, keeps facing
       if (p.dashT > 1 && inp.stickY > 0.35 && Math.sign(inp.stickX || 0) === -p.facing && Math.abs(inp.stickX || 0) > 0.25) {
         const backDir = -p.facing;
-        p.vx += backDir * 0.9;
+        p.vx += backDir * 1.05;   // stronger moonwalk accel
         if (Math.abs(p.vx) > p.s.dash * 0.55) p.vx = Math.sign(p.vx) * p.s.dash * 0.55;
       }
     } else if (free && mx) {
@@ -2175,9 +2175,10 @@ function cpuThink(c, t) {
     const ad = Math.abs(dist);
     const dir = Math.sign(dist) || 1;
     if (c.onGround) c.facing = dir;
-    const offstageThreat = view && !view.onGround && (view.x < stage.x + 20 || view.x > stage.x + stage.w - 20);
-    const recovering = view && (view.attackType === 'uspecial' || (view.vy && view.vy < -2 && !view.onGround));
-    if (ad > 200 || offstageThreat || recovering) {
+    const deepOff = view && !view.onGround && (view.x < stage.x - 10 || view.x > stage.x + stage.w + 10);
+    const offstageThreat = view && !view.onGround && (view.x < stage.x + 30 || view.x > stage.x + stage.w - 30);
+    const recovering = view && (view.attackType === 'uspecial' || (view.vy && view.vy < -1.5 && !view.onGround));
+    if (ad > 180 || offstageThreat || recovering || deepOff) {
       c.vx = dir * c.s.dash * 0.95;
     } else if (ad > 70) {   // close in to attack range (was 130: the CPU parked at ~120 units and never attacked)
       c.vx = dir * c.s.walk * 1.1;
@@ -2200,8 +2201,8 @@ function cpuThink(c, t) {
       startAttack(c, atk);
     }
     // Use delayed view for reactive shield (M1-CPU-02)
-    const threat = view && (view.attackFrame > 0 || (view.attackType && view.attackType.includes('smash'))) && Math.abs(view.x - c.x) < 130;
-    if ((ad < 100 || threat) && Math.random() < 0.014 * cpuLv().shield && !c.action && c.onGround && c.attackFrame === 0) c.shielding = true;
+    const threat = view && (view.attackFrame > 0 || (view.attackType && (view.attackType.includes('smash') || view.attackType.includes('special')))) && Math.abs(view.x - c.x) < 140;
+    if ((ad < 110 || threat) && Math.random() < 0.016 * cpuLv().shield && !c.action && c.onGround && c.attackFrame === 0) c.shielding = true;
     else if (Math.random() < 0.3) c.shielding = false;
   }
 }
