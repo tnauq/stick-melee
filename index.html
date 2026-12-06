@@ -95,6 +95,8 @@ let suddenDeathOn = false;
 
 let cssW = 0, cssH = 0, dpr = 1;
 let cpuEnabled = true;
+let cpuSlot = 1;
+function isCpu(p) { return cpuEnabled && !isTwoP() && p.id === cpuSlot; }
 let gameMode = 'versus';
 const training = { cpuMode: 'cpu', combo: 0, lastMove: null, lc: { ok: 0, total: 0 } };
 let frame = 0;
@@ -1634,7 +1636,7 @@ function onLand(p, was) {
   p.ledgeInvUsed = false;
   if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
   if (was.tumble) {
-    const cpuTech = p.id === 1 && cpuEnabled && !isTwoP() && Math.random() < cpuLv().tech;
+    const cpuTech = isCpu(p) && Math.random() < cpuLv().tech;
     if (p.techT > 0 || cpuTech) {
       const human = p.id === 0 || isTwoP();   // in 2-player versus P2 tech-rolls with its own stick
       const dir = human ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(Math.random() * 3)] : 0);
@@ -1672,7 +1674,7 @@ function ledgeOptions(p) {
   const side = ledgeSide(p), toward = -side;
   let opt = null;
   if (p.ledgeT >= LEDGE_HANG_MAX) opt = 'drop';
-  else if (p.id === 1 && cpuEnabled && !isTwoP()) {
+  else if (isCpu(p)) {
     if (p.ledgeT >= p.cpuLedgeWait) opt = ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];
   } else if (p.ledgeT >= 6) {
     if (inp.jumpPressed) opt = 'jump';
@@ -1939,6 +1941,63 @@ function presentEvents() {
     else if (type === 'blood') spawnBlood(...args);
   }
 }
+function cpuThink(c, t) {
+  const stage = platforms[0];
+  if (cpuEnabled && cpuLv().di && c.hitstun > 0) { c.input.stickX = c.x < stage.x + stage.w / 2 ? 1 : -1; c.input.stickY = -0.7; }
+  if (c.onGround) c.giveUp = false;
+  const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10);
+  if (cpuEnabled && cpuOffstage && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {
+    // Recovery: drift toward the stage, double jump when falling, then up-B (heavy if deep).
+    const toStage = c.x < stage.x + stage.w / 2 ? 1 : -1;
+    c.input.stickX = toStage; c.input.move = toStage;
+    if (toStage > 0 && c.vx < c.s.airMax) c.vx = Math.min(c.s.airMax, c.vx + c.s.airAccel);
+    if (toStage < 0 && c.vx > -c.s.airMax) c.vx = Math.max(-c.s.airMax, c.vx - c.s.airAccel);
+    if (!c.helpless && c.attackFrame === 0) {
+      if (c.vy > 0 && c.jumps > 0 && c.y > stage.y - 140) { c.vy = c.s.dj; c.jumps--; c.fastFalling = false; }
+      else if (c.s.wallJump && c.jumps === 0 && c.wallT > 0 && !c.wallJumped && c.y > stage.y + 20 && !c.giveUp) {
+        wallJump(c);
+      }
+      else if (c.vy > 1 && c.jumps === 0 && c.y > stage.y - 60 && !c.giveUp) {
+        if (Math.random() < cpuLv().recoverFail) c.giveUp = true;   // Easy CPU sometimes misses its recovery
+        else { c.facing = toStage; startAttack(c, 'uspecial', c.y > stage.y + 60); }
+      }
+    }
+  } else if (cpuEnabled && c.action) {
+    // CPU during actions: throw after a short hold, mash out of grabs
+    const a = c.action;
+    if (a.type === 'hold' && a.t > 15 + Math.floor(Math.random() * 25)) startAction(c, 'throw', { kind: ['fthrow', 'bthrow', 'uthrow', 'dthrow'][Math.floor(Math.random() * 4)] });
+    if (a.type === 'grabbed' && Math.random() < 0.25) { const h = players[a.by]; if (h.grabInfo) h.grabInfo.timer -= 6; }
+  } else if (cpuEnabled && !c.ledge && c.stocks > 0 && t.stocks > 0 && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless) {
+    const dist = t.x - c.x;
+    const ad = Math.abs(dist);
+    const dir = Math.sign(dist) || 1;
+    if (c.onGround) c.facing = dir;
+    if (ad > 200) {
+      c.vx = dir * c.s.dash * 0.95;
+    } else if (ad > 70) {   // close in to attack range (was 130: the CPU parked at ~120 units and never attacked)
+      c.vx = dir * c.s.walk * 1.1;
+    } else if (ad < 55) {
+      c.vx = -dir * c.s.walk * 0.85;
+    } else {
+      c.vx *= 0.65;
+    }
+    if (Math.random() < 0.018 && c.onGround && ad > 70 && ad < 220) {
+      c.vy = Math.random() < 0.55 ? c.s.short : c.s.full;
+    }
+    // Punish shields with grabs; occasionally roll or spot dodge out of shield
+    if (c.onGround && ad < 55 && t.shielding && Math.random() < cpuLv().grab) { c.facing = dir; startAction(c, 'grab'); }
+    else if (c.shielding && Math.random() < 0.03) startAction(c, Math.random() < 0.5 ? 'spotdodge' : 'roll', { dir: Math.random() < 0.5 ? -1 : 1 });
+    else if (c.onGround && ad < 75 && Math.random() < 0.006) startAttack(c, ['fsmash', 'usmash', 'dsmash'][Math.floor(Math.random() * 3)], false, 1 + Math.random() * CHARGE_BONUS);
+    if (c.action) { /* started an action this frame */ }
+    else if (ad < 80 && !c.shielding && Math.random() < 0.055 * cpuLv().aggro) {
+      const atk = c.onGround ? (Math.random() < 0.6 ? 'ftilt' : 'jab') : (Math.random() < 0.5 ? 'fair' : 'nair');
+      startAttack(c, atk);
+    }
+    if (ad < 100 && Math.random() < 0.012 * cpuLv().shield && !c.action) c.shielding = true;
+    else if (Math.random() < 0.3) c.shielding = false;
+  }
+}
+
 function simStep() {
   frame++;
   if (suddenDeathMsgT > 0) suddenDeathMsgT--;
@@ -1950,7 +2009,7 @@ function simStep() {
   if (screenFlash > 0) screenFlash--;
   updateBlood();
   players.forEach(q => { if (q.hudShake > 0) q.hudShake--; });
-  const p0 = players[0];
+  const p0 = isTwoP() ? players[0] : players[1 - cpuSlot];
   sampleP1Input(p0, 0);
   controlPlayer(p0, p0.input);
   if (p0.pending) { touch.attackQueued = 0; touch.specialQueued = 0; } else { touch.attackQueued = Math.max(0, +touch.attackQueued - 1); touch.specialQueued = Math.max(0, +touch.specialQueued - 1); }
@@ -2075,7 +2134,7 @@ function simStep() {
           p.x = px <= L ? L : R;
           const kbIn = p.kbVx;
           if ((p.vx + p.kbVx) * (px <= L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
-          const cpuWallTech = p.id === 1 && cpuEnabled && !isTwoP() && Math.random() < cpuLv().tech;
+          const cpuWallTech = isCpu(p) && Math.random() < cpuLv().tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuWallTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0;
             startAction(p, 'walltech'); emit('sfx', 'tech');
@@ -2085,7 +2144,7 @@ function simStep() {
         } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
           const kbInY = p.kbVy;
           p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
-          const cpuCeilTech = p.hitstun > 0 && p.id === 1 && cpuEnabled && !isTwoP() && Math.random() < cpuLv().tech;
+          const cpuCeilTech = p.hitstun > 0 && isCpu(p) && Math.random() < cpuLv().tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuCeilTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.kbVx = 0;
             startAction(p, 'ceiltech'); emit('sfx', 'tech');
@@ -2155,8 +2214,7 @@ function simStep() {
     else if (out > 0) { matchState = 'gameOver'; showOver(); }
   }
 
-  const p2 = players[1];
-  const p1 = players[0];
+  const p2 = players[cpuSlot]; const p1 = players[1 - cpuSlot];
   // CPU writes its own input (not in 2-player versus: P2's input was sampled at the top of update())
   if (!isTwoP()) {
   p2.input = {stickX: 0, stickY: 0, move: 0, up: false, down: false, jump: false, jumpPressed: false, attackPressed: false, specialPressed: false, shield: false};

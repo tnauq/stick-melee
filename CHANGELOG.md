@@ -1,4 +1,12 @@
-## 2026-12-06T06:22:48-06:00 [IMPLEMENT] R993: JC grab keeps momentum; djRise clears on every attack; P2 literal gets turnT
+## 2026-12-06T06:24:58-06:00 [IMPLEMENT] M1-CPU-01: CPU brain for any slot
+- Added cpuSlot=1 and isCpu(p); replaced 4 hard-coded p.id===1 && cpuEnabled checks with isCpu(p).
+- Extracted CPU logic into cpuThink(c, t) (stage inside, p2->c p1->t); call site uses cpuThink(p2, p1).
+- simStep: p0 = isTwoP() ? players[0] : players[1-cpuSlot]; p2=players[cpuSlot], p1=players[1-cpuSlot].
+- check.sh: OK (573 passed)
+- TODO-PASS  M1-CPU-01: with cpuSlot = 0 the CPU plays P1 (10+ attacks or grabs in 1800 frames against an idle P2), the keyboard drives P2, and cpuThink(c, t) has no p2 / players[1]  (cpuSlot settable true, CPU attacks 34, keyboard moved P2 -52 (left, the way it faces), cpuThink found)
+- TODO-PASS  M1-CPU-01 (with M1-EDGE-16): 18 CPU-vs-CPU matches (cpuThink drives P1 too; 2 stages x 3 pairings x 3 levels, up to 4000 frames): no CPU frozen for 600 frames  (0/18 stuck)
+
+
 - (a) controlPlayer: JC grab sets jcGrab=true without zeroing vx/dashT/running; grab choice uses !jcGrab && dash speed for dashgrab.
 - (b) startAttack: always clear p.djRise = false after the optional vy=0 stop.
 - (c) P2 player literal gets turnT: 0.
