@@ -100,6 +100,7 @@ const training = { cpuMode: 'cpu', combo: 0, lastMove: null, lc: { ok: 0, total:
 let frame = 0;
 // Touch button state (written by touch handlers, read once per frame by sampleP1Input)
 const touch = { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
+const TOUCH_BUFFER = 3;
 
 function resize() {
   const vv = window.visualViewport;
@@ -1131,8 +1132,8 @@ function sampleP1Input(p, slot = 0) {
     jump,
     jumpPressed: jump && !S.prevJump,
     attackHeld, specialHeld,
-    attackPressed: (attackHeld && !S.prevKeyAttack) || T.attackQueued,
-    specialPressed: (specialHeld && !S.prevKeySpecial) || T.specialQueued,
+    attackPressed: (attackHeld && !S.prevKeyAttack) || !!T.attackQueued,
+    specialPressed: (specialHeld && !S.prevKeySpecial) || !!T.specialQueued,
     shield: any(KM.shield) || T.shield || gpShield,
     grabPressed: grabHeld && !S.prevGrab,
     cstick, cstickHeld,
@@ -1149,7 +1150,6 @@ function sampleP1Input(p, slot = 0) {
   S.prevOct = oct;
   S.prevShield = shield; S.prevSide = side; S.prevDown = downNow; S.prevGrab = grabHeld;
   S.prevJump = jump; S.prevKeyAttack = attackHeld; S.prevKeySpecial = specialHeld;
-  if (slot === 0) { touch.attackQueued = false; touch.specialQueued = false; }
 }
 
 // Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].
@@ -1901,6 +1901,7 @@ function simStep() {
   const p0 = players[0];
   sampleP1Input(p0, 0);
   controlPlayer(p0, p0.input);
+  if (p0.pending) { touch.attackQueued = 0; touch.specialQueued = 0; } else { touch.attackQueued = Math.max(0, +touch.attackQueued - 1); touch.specialQueued = Math.max(0, +touch.specialQueued - 1); }
   if (isTwoP()) { sampleP1Input(players[1], 1); controlPlayer(players[1], players[1].input); }
   players.forEach(q => { q.shieldAge = q.shielding ? (q.shieldAge || 0) + 1 : 0; });
 
@@ -2576,8 +2577,8 @@ function bindButton(id, onDown, onUp) {
     el.addEventListener('touchcancel', () => onUp());
   }
 }
-bindButton('attack', () => { touch.attackQueued = true; touch.attack = true; }, () => { touch.attack = false; });
-bindButton('special', () => { touch.specialQueued = true; touch.special = true; }, () => { touch.special = false; });
+bindButton('attack', () => { touch.attackQueued = TOUCH_BUFFER + 1; touch.attack = true; }, () => { touch.attack = false; });
+bindButton('special', () => { touch.specialQueued = TOUCH_BUFFER + 1; touch.special = true; }, () => { touch.special = false; });
 bindButton('shield', () => { touch.shield = true; }, () => { touch.shield = false; });
 
 canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });

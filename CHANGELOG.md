@@ -1,3 +1,13 @@
+## 2026-12-05T23:28:47.874089-06:00 [IMPLEMENT] M1-INP-01: touch-only 3-frame buffer for A/B taps
+- const TOUCH_BUFFER = 3; after touch object.
+- bindButton sets attackQueued/specialQueued = TOUCH_BUFFER + 1 on tap.
+- Removed per-sample clear in sampleP1Input.
+- After controlPlayer(p0): if pending clear queues, else decrement counters.
+- sampleP1Input attackPressed/specialPressed use !!T.xxxQueued.
+- check.sh: OK (558 passed)
+- TODO-PASS  [READY] M1-INP-01: a touch A tap 1-3 frames before landing lag ends comes out when the player can act; a tap 6 frames early is still lost  (taps 1-3 early: ["jab","jab","jab"], 6 early: null)
+- PASS  M1-INP-01: keyboard A pressed 1-3 frames before landing lag ends does nothing (Melee has no general buffer)  ([null,null,null])
+
 ## 2026-12-05T23:24:32-06:00 [IMPLEMENT] M1-HIT-12: command grabs started by a hitbox
 - Added function commandGrab(p, op) after targetOK: clears shield/stun/hitstun/tumble/vel, sets grabInfo, clears attack, starts hold/grabbed, emits sfx.
 - In hit loop, after targetOK: if (ah.grab) { if (!(op.invincible > 0) && !op.ledge) commandGrab(p, op); p.hitThisMove = true; return; }
