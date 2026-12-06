@@ -11,3 +11,11 @@ export async function loadData() {
 export async function loadMain() {
   return import('../src/main.js');
 }
+
+// Example pure module boot for harness
+export async function pureBoot() {
+  // Browser stubs would go here
+  const sim = await loadSim();
+  const data = await loadData();
+  return { sim, data };
+}
