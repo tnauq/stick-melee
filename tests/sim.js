@@ -3979,29 +3979,29 @@ function poseOf(g, q) {
   check('M1-INP-03 (guard): tap jump is on by default (up jumps)', on, `${on}`);
 }
 
-// ---------- 128. [READY] ROADMAP M1-INP-04: keyboard C-stick (TODO until assigned and verified) ----------
+// ---------- 128. ROADMAP M1-INP-04: keyboard C-stick (verified at 6158211) ----------
 {
   const cs = (key, air) => { const g = boot(); ground(g); const a = p(g, 0); a.facing = 1; if (air) { a.y -= 300; a.onGround = false; a.vy = 0; }   // well above Battlefield's platforms
     g.keys[key] = true; g.update(); g.keys[key] = false; let got = null; for (let i = 0; i < 6 && !got; i++) { g.update(); got = a.attackType; } return got; };
   const r = { n6: cs('Numpad6'), n4: cs('Numpad4'), n8: cs('Numpad8'), n2: cs('Numpad2'), air8: cs('Numpad8', true), air6: cs('Numpad6', true) };
-  todo('M1-INP-04: in 1-player matches numpad 8 / 4 / 6 / 2 are P1\'s C-stick: fsmash (6, and 4 turned around), usmash (8), dsmash (2) on the ground; uair / fair in the air',
+  check('M1-INP-04: in 1-player matches numpad 8 / 4 / 6 / 2 are P1\'s C-stick: fsmash (6, and 4 turned around), usmash (8), dsmash (2) on the ground; uair / fair in the air',
     r.n6 === 'fsmash' && r.n4 === 'fsmash' && r.n8 === 'usmash' && r.n2 === 'dsmash' && r.air8 === 'uair' && r.air6 === 'fair', JSON.stringify(r));
 }
 
-// ---------- 129. [READY] ROADMAP M1-HUD-01 / M1-HUD-03: percent roll-up and match clock (TODO until assigned and verified) ----------
+// ---------- 129. ROADMAP M1-HUD-01 / M1-HUD-03: percent roll-up and match clock (verified at 98e87af / 4ea3c04) ----------
 {
   const hudTexts = (g, texts) => { texts.length = 0; g.render(); return texts.map(t => t[0]); };
   const texts = []; const g = boot(1280, 720, { texts }); ground(g);
   const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; g.opt('applyHit')(a, v, 30, 0, 45, 0);
   const shown = []; for (let i = 0; i < 8; i++) { g.update(); const pc = hudTexts(g, texts).filter(t => /^\d+%$/.test(t)).map(t => +t.slice(0, -1)); shown.push(Math.max(...pc)); }
   const rising = shown.filter((x, i) => i === 0 || x > shown[i - 1]).length;
-  todo('M1-HUD-01: a 30% hit rolls the HUD percent up over ~6 frames (3+ distinct rising values, 30 by frame 7), not at once', shown[0] < 30 && rising >= 3 && shown[6] === 30, shown.join(','));
+  check('M1-HUD-01: a 30% hit rolls the HUD percent up over ~6 frames (3+ distinct rising values, 30 by frame 7), not at once', shown[0] < 30 && rising >= 3 && shown[6] === 30, shown.join(','));
   const t2 = []; const k = boot(1280, 720, { texts: t2 }); k.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); k.setCpu(false);
   const c0 = hudTexts(k, t2).find(t => /^\d\d:\d\d\.\d\d$/.test(t)); steps(k, 60); const c60 = hudTexts(k, t2).find(t => /^\d\d:\d\d\.\d\d$/.test(t)); steps(k, 61); const c121 = hudTexts(k, t2).find(t => /^\d\d:\d\d\.\d\d$/.test(t));
-  todo('M1-HUD-03: a match clock mm:ss.cc counts down from 08:00.00 (60 frames = 1 s): 08:00.00, 07:59.00, then 07:57.98 after 121 frames', c0 === '08:00.00' && c60 === '07:59.00' && c121 === '07:57.98', `${c0} / ${c60} / ${c121}`);
+  check('M1-HUD-03: a match clock mm:ss.cc counts down from 08:00.00 (60 frames = 1 s): 08:00.00, 07:59.00, then 07:57.98 after 121 frames', c0 === '08:00.00' && c60 === '07:59.00' && c121 === '07:57.98', `${c0} / ${c60} / ${c121}`);
 }
 
-// ---------- 130. [READY] ROADMAP M1-EDGE-11: settings and rendering never change the sim (TODO until assigned and verified) ----------
+// ---------- 130. ROADMAP M1-EDGE-11: settings and rendering never change the sim (re-assigned at review 89b40b1; TODO until verified) ----------
 // Found by the owner session: blood particles, decals, particles and the render's shake use Math.random, the same generator as the CPU,
 // so turning blood off (or rendering more often) changes what the CPU does.
 {
@@ -4018,7 +4018,7 @@ function poseOf(g, q) {
   check('M1-GRAB-06 (part): a touch A tap while grabbed takes 6 frames off the grab timer, like a key mash', a.grabInfo && t0 - a.grabInfo.timer >= 7, `timer ${t0} -> ${a.grabInfo && a.grabInfo.timer}`);
 }
 
-// ---------- 131. [READY] ROADMAP M1-TOUCH-03 / M1-TOUCH-07: touch C-stick swipe zone, touch stick radius / deadzone / fixed mode (TODO until assigned and verified) ----------
+// ---------- 131. ROADMAP M1-TOUCH-03 / M1-TOUCH-07: touch C-stick swipe zone, touch stick radius / deadzone / fixed mode (verified at a6c9761 / 3596e10; C-stick ASDI = section 150) ----------
 {
   const tev = (id, x, y) => ({ preventDefault() {}, changedTouches: [{ identifier: id, clientX: x, clientY: y }], touches: [{ identifier: id, clientX: x, clientY: y }] });
   const fire = (g, el, type, ev) => (g.el(el)._L[type] || []).forEach(f => f(ev));
@@ -4027,17 +4027,17 @@ function poseOf(g, q) {
     fire(g, 'czone', 'touchstart', tev(5, 500, 300)); fire(g, 'czone', 'touchmove', tev(5, 500 + dx, 300 + dy)); g.update(); fire(g, 'czone', 'touchend', tev(5, 500 + dx, 300 + dy));
     let got = null; for (let i = 0; i < 6 && !got; i++) { g.update(); got = a.attackType; } return got; };
   const c = { right: sw(40, 0), up: sw(0, -40), airUp: sw(0, -40, true), short: sw(10, 0) };
-  todo('M1-TOUCH-03: a 24+ px swipe in the C-stick zone (#czone) is a C-stick flick: right = fsmash, up = usmash, up in the air = uair; a 10 px wiggle does nothing',
+  check('M1-TOUCH-03: a 24+ px swipe in the C-stick zone (#czone) is a C-stick flick: right = fsmash, up = usmash, up in the air = uair; a 10 px wiggle does nothing',
     c.right === 'fsmash' && c.up === 'usmash' && c.airUp === 'uair' && c.short === null, JSON.stringify(c));
   // stick radius / deadzone
   const stickMove = (settingsPatch, px) => { const g = boot(); Object.assign(g.settings, settingsPatch); ground(g); const a = p(g, 0); const x0 = a.x;
     fire(g, 'joystick', 'touchstart', tev(7, 200, 600)); fire(g, 'joystick', 'touchmove', tev(7, 200 + px, 600)); steps(g, 12); fire(g, 'joystick', 'touchend', tev(7, 200 + px, 600)); return Math.round(a.x - x0); };
   const r = { r48_20: stickMove({}, 20), r30_20: stickMove({ touchRadius: 30 }, 20), dz3_10: stickMove({ touchDeadzone: 0.3 }, 10), dz0_10: stickMove({}, 10) };
-  todo('[READY] M1-TOUCH-07: settings.touchRadius 30 makes a 20 px push go faster than the default 48 (0.67 vs 0.42 deflection); settings.touchDeadzone 0.3 ignores a 10 px push that the default deadzone walks with',
+  check('M1-TOUCH-07: settings.touchRadius 30 makes a 20 px push go faster than the default 48 (0.67 vs 0.42 deflection); settings.touchDeadzone 0.3 ignores a 10 px push that the default deadzone walks with',
     r.r30_20 > r.r48_20 + 5 && r.dz3_10 === 0 && r.dz0_10 > 0, JSON.stringify(r));
 }
 
-// ---------- 132. [READY] ROADMAP M1-MOV-07: platform drop needs a flick (analog) or a double tap (keyboard); a slow / single hold crouches (TODO until assigned and verified) ----------
+// ---------- 132. ROADMAP M1-MOV-07: platform drop needs a flick (analog) or a double tap (keyboard); a slow / single hold crouches (re-assigned at review 89b40b1; TODO until verified) ----------
 {
   const onPlat = (g) => { ground(g); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 40, vx: 0, vy: 0, onGround: true, onSoft: true }); steps(g, 20); return { v, q }; };
   const kb = (seq) => { const g = boot(); const { v, q } = onPlat(g); for (const on of seq) { g.keys.KeyS = on; g.update(); } g.keys.KeyS = false; steps(g, 6); return Math.round(v.y + 40 - q.y); };
@@ -4046,47 +4046,47 @@ function poseOf(g, q) {
     const g = boot(1280, 720, { navigator: { getGamepads: () => [pd], maxTouchPoints: 0 } }); const { v, q } = onPlat(g);
     for (const y of ys) { pd.axes[1] = y; g.update(); } pd.axes[1] = 0; steps(g, 6); return Math.round(v.y + 40 - q.y); };
   const flick = pad([0, 1, 1, 1]), slow = pad([0, 0.2, 0.4, 0.55, 0.7, 0.8, 0.8, 0.8]);
-  todo('[READY] M1-MOV-07: on a soft platform, keyboard: holding S crouches (stays), S tapped twice drops; pad: a flick down (0 -> 1 in one frame) drops, a slow push down crouches',
+  todo('M1-MOV-07: on a soft platform, keyboard: holding S crouches (stays), S tapped twice drops; pad: a flick down (0 -> 1 in one frame) drops, a slow push down crouches',
     hold === 0 && dbl > 10 && flick > 10 && slow === 0, JSON.stringify({ hold, dbl, flick, slow }));
 }
 
-// ---------- 133. [READY] ROADMAP M1-HUD-04: training percent setter and speed (TODO until assigned and verified) ----------
+// ---------- 133. ROADMAP M1-HUD-04: training percent setter and speed (verified at 902b2e4) ----------
 {
   const tr = () => { const g = boot(); tryVal(() => g.opt('startMatch')({ mode: 'training', countdown: 0 })); g.setCpu(false); ground(g); return g; };
   const g = tr(); const pcts = []; for (let i = 0; i < 3; i++) { g.tapBtn('p-pct'); pcts.push(p(g, 1).hp); }
   const fall = (speedTaps, calls) => { const k = tr(); for (let i = 0; i < speedTaps; i++) k.tapBtn('p-speed'); const a = p(k, 0); a.y -= 300; a.onGround = false; a.vy = 0; const y0 = a.y; steps(k, calls); return Math.round(a.y - y0); };
   const f1 = fall(0, 20), fHalf = fall(1, 40), fQuarter = fall(2, 80);
-  todo('[READY] M1-HUD-04: in training the pause-menu percent setter steps the CPU to 50 / 100 / 150 %, and the speed setting x0.5 / x0.25 advances the sim 1 frame per 2 / 4 updates (same fall after 40 / 80 updates as after 20 at x1)',
+  check('M1-HUD-04: in training the pause-menu percent setter steps the CPU to 50 / 100 / 150 %, and the speed setting x0.5 / x0.25 advances the sim 1 frame per 2 / 4 updates (same fall after 40 / 80 updates as after 20 at x1)',
     JSON.stringify(pcts) === '[50,100,150]' && f1 > 20 && Math.abs(fHalf - f1) <= 1 && Math.abs(fQuarter - f1) <= 1, JSON.stringify({ pcts, f1, fHalf, fQuarter }));
 }
 
-// ---------- 134. [READY] ROADMAP M1-ART-04: impact frame on strong hits, off with reduced flashing (TODO until assigned and verified) ----------
+// ---------- 134. ROADMAP M1-ART-04: impact frame on strong hits, off with reduced flashing (verified at 1b52185) ----------
 {
   const fulls = (kbBkb, reduce) => { const rects = []; const g = boot(1280, 720, { rects }); if (reduce) g.settings.reduceFlash = true; ground(g);
     const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; g.opt('applyHit')(a, v, 10, kbBkb, 45, 0); rects.length = 0; g.render();
     return rects.filter(r => r[2] >= 1280 && r[3] >= 720).length; };
   const weak = fulls(60), strong = fulls(160), strongRF = fulls(160, true);
-  todo('[READY] M1-ART-04: a hit with KB > 120 draws an impact frame (one extra full-screen dark layer) right after it; KB 60 does not; settings.reduceFlash turns it off',
+  check('M1-ART-04: a hit with KB > 120 draws an impact frame (one extra full-screen dark layer) right after it; KB 60 does not; settings.reduceFlash turns it off',
     strong === weak + 1 && strongRF === weak, JSON.stringify({ weak, strong, strongRF }));
 }
 
-// ---------- 135. [READY] ROADMAP M1-ART-05: training DI indicator (TODO until assigned and verified) ----------
+// ---------- 135. ROADMAP M1-ART-05: training DI indicator (verified at fd6e818) ----------
 {
   const lines = (mode, frames) => { const strokes = []; const g = boot(1280, 720, { strokes }); if (mode === 'training') tryVal(() => g.opt('startMatch')({ mode: 'training', countdown: 0 })); g.setCpu(false); ground(g);
     const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; v.input = Object.assign({}, v.input, { stickX: 0, stickY: -1 }); g.opt('applyHit')(a, v, 12, 60, 45, 100);
     steps(g, frames); strokes.length = 0; g.render(); return strokes.filter(c => /^#9a9aa8$|^#ffd23f$/i.test(c)).length; };
   const tr = lines('training', 10), vs = lines('versus', 10), late = lines('training', 80);
-  todo('[READY] M1-ART-05: in training, a hit draws two launch lines (grey dashed = no DI #9a9aa8, yellow = with DI #ffd23f) for 60 frames; none in versus or after 60 frames', tr === 2 && vs === 0 && late === 0, JSON.stringify({ tr, vs, late }));
+  check('M1-ART-05: in training, a hit draws two launch lines (grey dashed = no DI #9a9aa8, yellow = with DI #ffd23f) for 60 frames; none in versus or after 60 frames', tr === 2 && vs === 0 && late === 0, JSON.stringify({ tr, vs, late }));
 }
 
-// ---------- 136. [READY] ROADMAP M1-INP-02 (binding layer): key remapping, conflicts, saved bindings (TODO until assigned and verified) ----------
+// ---------- 136. ROADMAP M1-INP-02 (binding layer): key remapping, conflicts, saved bindings (verified at 0d1d63c) ----------
 {
   const jabWith = (bind, key) => { const g = boot(); g.settings.bindings = bind; ground(g); const a = p(g, 0); g.keys[key] = true; g.update(); g.keys[key] = false; let got = null; for (let i = 0; i < 6 && !got; i++) { g.update(); got = a.attackType; } return got; };
   const b = { '1p': { attack: ['KeyU'] } };
   const r = { u: jabWith(b, 'KeyU'), j: jabWith(b, 'KeyJ'), dflt: jabWith(undefined, 'KeyJ') };
   const g = boot(); g.settings.bindings = { '1p': { grab: ['KeyJ'] } }; const conf = tryVal(() => g.opt("bindingConflicts('1p')"));
   const san = tryVal(() => g.opt('sanitizeSettings')({ bindings: { '1p': { attack: ['KeyU'], jump: [5], evil: ['KeyQ'] }, x: {} } }).bindings);
-  todo('[READY] M1-INP-02: settings.bindings["1p"].attack = ["KeyU"] makes U attack and J do nothing (default J still attacks); binding grab to J (attack\'s key) is reported by bindingConflicts; saved bindings keep valid key lists only',
+  check('M1-INP-02: settings.bindings["1p"].attack = ["KeyU"] makes U attack and J do nothing (default J still attacks); binding grab to J (attack\'s key) is reported by bindingConflicts; saved bindings keep valid key lists only',
     r.u === 'jab' && r.j === null && r.dflt === 'jab' && Array.isArray(conf) && conf.length === 1 && san && JSON.stringify(san) === '{"1p":{"attack":["KeyU"]}}', JSON.stringify({ r, conf, san }));
 }
 
@@ -4107,17 +4107,17 @@ function poseOf(g, q) {
   check('M1-CPU-01 (with M1-EDGE-16): 18 CPU-vs-CPU matches (cpuThink drives P1 too; 2 stages x 3 pairings x 3 levels, up to 4000 frames): no CPU frozen for 600 frames', ran === 18 && stuck.length === 0, ran ? (stuck.join(', ') || `0/${ran} stuck`) : 'cpuThink missing');
 }
 
-// ---------- 138. [READY] ROADMAP M1-HUD-02: 3-2-1-GO! driven by the sim (TODO until assigned and verified) ----------
+// ---------- 138. ROADMAP M1-HUD-02: 3-2-1-GO! driven by the sim (verified at dad0a6d) ----------
 {
   const texts = []; const g = boot(1280, 720, { texts }); g.startMatch({ countdown: 180, settings: { p1: 'stick', p2: 'stick', level: 1 } }); g.setCpu(false);
   const seen = []; let goFrames = 0, firstGo = -1;
   for (let i = 1; i <= 260; i++) { g.update(); texts.length = 0; g.render(); g.render(); const t = texts.map(x => x[0]); const n = t.find(x => /^[123]$/.test(x)); if (n && seen[seen.length - 1] !== n) seen.push(n);
     if (t.includes('GO!')) { goFrames++; if (firstGo < 0) firstGo = i; } }
-  todo('[READY] M1-HUD-02: the countdown shows 3, 2, 1, then GO! from the update that ends it, for 38-40 updates however often the game renders (rendered twice per update here)',
+  check('M1-HUD-02: the countdown shows 3, 2, 1, then GO! from the update that ends it, for 38-40 updates however often the game renders (rendered twice per update here)',
     seen.join('') === '321' && firstGo === 180 && goFrames >= 38 && goFrames <= 40, `numbers ${seen.join(',')}, GO! from update ${firstGo} for ${goFrames}`);
 }
 
-// ---------- 139. [READY] ROADMAP M1-ART-03 (powershield part): powershield flash and ring (TODO until assigned and verified) ----------
+// ---------- 139. ROADMAP M1-ART-03 (powershield part): powershield flash and ring (verified at 89b40b1) ----------
 {
   const ring = (lead) => { const strokes = []; const g = boot(1280, 720, { strokes }); ground(g); const v = p(g, 0), a = p(g, 1); a.x = v.x + 45; a.facing = -1; v.facing = 1;
     let hitAt = -1; const START = 20; let rings = 0;
@@ -4125,7 +4125,7 @@ function poseOf(g, q) {
       if (hitAt > 0 && i === hitAt + 2) { strokes.length = 0; g.render(); rings = strokes.filter(c => c === '#e8fbff').length; } }
     g.keys.KeyL = false; return { hitAt, rings }; };
   const ps = ring(2), normal = ring(8);
-  todo('[READY] M1-ART-03: a powershield draws a white ring (#e8fbff) around the shield right after the hit; a normal block does not', ps.hitAt > 0 && ps.rings >= 1 && normal.hitAt > 0 && normal.rings === 0, JSON.stringify({ ps, normal }));
+  check('M1-ART-03: a powershield draws a white ring (#e8fbff) around the shield right after the hit; a normal block does not', ps.hitAt > 0 && ps.rings >= 1 && normal.hitAt > 0 && normal.rings === 0, JSON.stringify({ ps, normal }));
 }
 
 // ---------- 140. ROADMAP M0-DEF-04b / M0-HIT-06b: regressions found at review 859151f (TODO until assigned and verified) ----------
@@ -4381,6 +4381,108 @@ function poseOf(g, q) {
   const lit = tryVal(() => boot().opt('PLAYER_INIT').map(j => JSON.parse(j).state));
   check('M1-ENG-02 part 1: STATES lists the 18 states; every player\'s p.state equals the documented derivation after every update (2 x 4000 fuzz frames vs the CPU), 12+ different states occur, both player literals start at state "idle"',
     sameList && wrong === 0 && seen.size >= 12 && JSON.stringify(lit) === '["idle","idle"]', JSON.stringify({ sameList, frames, wrong, ex, seen: [...seen].join(' '), lit }));
+}
+
+// ---------- 149. Review dad0a6d findings (RDAD): leaving the ground in the physics step ends shield, shieldstun, jumpsquat and shield release on that frame (TODO until assigned and verified) ----------
+// Found at review dad0a6d: the R634-3 invariant fuzz failed for both skipped items (M1-EDGE-11, M1-MOV-07) only because their changes shifted the
+// random sequence. Over 40 seeds x 4 x 6000 frames at dad0a6d: 544 frames shielding in the air (P1 shielding or in shieldstun slides off a platform edge
+// and keeps the shield until shieldstun ends) and 15 airborne jumpsquat frames (jumpsquat sliding off an edge; and a shield release that slid off an edge
+// is jump-cancelled in the air: jumpsquat 1, then a ledge grab holds it there).
+{
+  const edge = (o) => {   // P1 on the right end of the lowest soft platform, sliding right at vx 4 with o.set applied
+    const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0), a = p(g, 1);
+    const soft = g.platforms().filter(q => q.soft).sort((x, y) => y.y - x.y)[0];
+    a.x = soft.x - 400;
+    Object.assign(v, { x: soft.x + soft.w - 1, y: soft.y - 40, vy: 0, vx: 4, kbVx: 0, kbVy: 0, onGround: true, onSoft: true, facing: 1 });
+    if (o.shield) g.keys.ShiftLeft = true;
+    if (o.set) o.set(g, v);
+    let bad = 0, airF = 0, first = null, js = 0;
+    for (let i = 0; i < 30; i++) { if (o.jumpAt === i) g.keys.ArrowUp = true; if (o.jumpAt !== undefined && i === o.jumpAt + 1) g.keys.ArrowUp = false; g.update();
+      if (!v.onGround && !v.ledge) { airF++; if (first === null) first = { sh: v.shielding, ss: v.shieldStun, js: v.jumpsquat, act: v.action && v.action.type };
+        if (v.shielding || v.shieldStun > 0 || v.jumpsquat > 0 || (v.action && v.action.type === 'shieldrelease')) bad++; } }
+    g.keys.ShiftLeft = false; g.keys.ArrowUp = false;
+    return { airF, bad, first };
+  };
+  const R = {
+    shield: edge({ shield: true }),
+    shieldStun: edge({ shield: true, set: (g, v) => { g.update(); v.shieldStun = 12; v.vx = 4; } }),
+    jumpsquat: edge({ set: (g, v) => { v.jumpsquat = 2; } }),
+    release: edge({ set: (g, v) => { g.startAction(v, 'shieldrelease'); v.vx = 4; }, jumpAt: 3 }),
+  };
+  todo('RDAD-1: a player who slides off a platform edge while shielding, in shieldstun, in jumpsquat or in shield release (jump pressed in the air) is airborne with no shield, no shieldstun, no jumpsquat and no shieldrelease action from its first airborne frame',
+    Object.values(R).every(r => r.airF >= 5 && r.bad === 0), JSON.stringify(R));
+  // the R634-3 invariants on 3 more seeds (seed saved and restored so later sections see the same random sequence)
+  const saved = seed;
+  const RULES = { shieldAir: q => q.shielding && !q.onGround, jumpsquatAir: q => q.jumpsquat > 0 && !q.onGround, shieldAttack: q => q.shielding && q.attackFrame > 0,
+    ledgeGround: q => q.ledge && q.onGround, actionAttack: q => !!q.action && q.attackFrame > 0, helplessGround: q => q.helpless && q.onGround,
+    hitstunAttack: q => q.hitstun > 0 && q.attackFrame > 0, pendingAttack: q => !!q.pending && q.attackFrame > 0, typeWithoutFrame: q => !!q.attackType !== (q.attackFrame > 0) };
+  const inv = {}; Object.keys(RULES).forEach(k => { inv[k] = 0; });
+  for (const s of [7919, 15838, 23757]) {
+    seed = s;
+    for (let run = 0; run < 4; run++) {
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: ['stick', 'zip', 'brick', 'stick'][run], p2: ['brick', 'stick', 'zip', 'zip'][run], level: run % 3, stage: run < 2 ? 'battlefield' : 'fd' } }); g.setCpu(true); ground(g);
+      const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyJ', 'KeyK', 'ShiftLeft', 'KeyZ'];
+      for (let i = 0; i < 6000; i++) { if (i % 4 === 0) for (const k of keys) g.keys[k] = Math.random() < 0.18; g.update(); if (g.state() === 'gameOver') g.restartMatch();
+        for (const q of g.players) for (const k in RULES) if (RULES[k](q)) inv[k]++; }
+      for (const k of keys) g.keys[k] = false;
+    }
+  }
+  seed = saved;
+  todo('RDAD-2: the R634-3 flag invariants hold on 3 more fixed seeds (3 x 4 x 6000 fuzz frames vs the CPU; at dad0a6d shieldAir and jumpsquatAir occur on these seeds)',
+    Object.values(inv).every(x => x === 0), JSON.stringify(inv));
+}
+
+// ---------- 150. ROADMAP M1-TOUCH-03b (M1-TOUCH-03 ASDI part, also the numpad): a held touch swipe or numpad key is a held C-stick for ASDI (TODO until assigned and verified) ----------
+// Measured at dad0a6d: the swipe zone and the numpad set only the one-frame `cstick` flick; `applyASDI` reads `inp.cstickHeld`, which only the pad sets,
+// so neither gives C-stick ASDI (M1-TOUCH-03 done-when: "on the last hitlag frame = ASDI"). Melee: a held C-stick overrides the control stick for ASDI.
+{
+  const MU = 5.26, ASDI = 3 * MU;
+  const tev = (id, x, y) => ({ preventDefault() {}, changedTouches: [{ identifier: id, clientX: x, clientY: y }], touches: [{ identifier: id, clientX: x, clientY: y }] });
+  const fire = (g, type, ev) => (g.el('czone')._L[type] || []).forEach(f => f(ev));
+  // airborne P1 hit by P2 (90 deg, 12%); o.during(g, k, hs) runs before hitlag update k (1..hs); returns the x moved during hitlag
+  const run = (o) => {
+    const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0), a = p(g, 1), pl = g.platforms()[0];
+    Object.assign(v, { x: pl.x + pl.w / 2, y: pl.y - 300, onGround: false, vx: 0, vy: 0, kbVx: 0, kbVy: 0, hp: 0 });
+    Object.assign(a, { x: v.x + 40, y: v.y, vx: 0, vy: 0, facing: -1 });
+    if (o.keys) o.keys.forEach(k => { g.keys[k] = true; });
+    g.update(); Object.assign(v, { y: pl.y - 300, onGround: false, vx: 0, vy: 0 });
+    g.opt('applyHit')(a, v, 12, 30, 90, 100);
+    const x0 = v.x, hs = v.hitstop;
+    for (let k = 1; k <= hs; k++) { if (o.during) o.during(g, k, hs); g.update(); }
+    for (const k in g.keys) g.keys[k] = false;
+    return Math.round((v.x - x0) * 100) / 100;
+  };
+  const R = {
+    key6: run({ keys: ['Numpad6'] }),                       // numpad 6 held from before the hit
+    key6overA: run({ keys: ['Numpad6', 'KeyA'] }),          // C-stick right overrides the control stick left
+    swipe: run({ during: (g, k) => { if (k === 1) { fire(g, 'touchstart', tev(7, 500, 300)); fire(g, 'touchmove', tev(7, 540, 300)); } } }),
+    swipeLifted: run({ during: (g, k, hs) => { if (k === 1) { fire(g, 'touchstart', tev(7, 500, 300)); fire(g, 'touchmove', tev(7, 540, 300)); } if (k === hs - 1) fire(g, 'touchend', tev(7, 540, 300)); } }),
+    wiggle: run({ during: (g, k) => { if (k === 1) { fire(g, 'touchstart', tev(7, 500, 300)); fire(g, 'touchmove', tev(7, 510, 300)); } } }),
+    none: run({}),
+  };
+  todo('M1-TOUCH-03b: a held C-stick on the numpad (6, also over A = control stick left) or a held 24+ px swipe in #czone moves the victim 3 Melee units = 15.78 (+-0.3) right by the end of hitlag (ASDI); a swipe lifted before the last hitlag frame, a 10 px wiggle and no input move it 0',
+    [R.key6, R.key6overA, R.swipe].every(x => Math.abs(x - ASDI) <= 0.3) && [R.swipeLifted, R.wiggle, R.none].every(x => Math.abs(x) < 0.01), JSON.stringify(R));
+}
+
+// ---------- 151. ROADMAP M1-HUD-04b (M1-HUD-04 part 2): training combo damage, counted for the human in either slot (TODO until assigned and verified) ----------
+// Measured at dad0a6d: the panel shows "Combo: N" with no damage, and the combo block in applyHit counts only attacker.id === 0, so with cpuSlot = 0 the
+// human's (P2's) combos are never counted.
+{
+  const run = (slot) => {
+    const texts = []; const g = boot(1280, 720, { texts }); g.setCpu(true);
+    if (slot === 0) tryVal(() => g.opt('cpuSlot = 0'));
+    g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); const tr = g.opt('training'); tr.cpuMode = 'stand'; ground(g);
+    const h = p(g, 1 - slot), c = p(g, slot); const hit = d => g.opt('applyHit')(h, c, d, 60, 45, 100);
+    const panel = () => { texts.length = 0; g.render(); const t = texts.map(x => x[0]).find(x => /^Combo:/.test(x)); return t || null; };
+    hit(5); g.update(); hit(5); g.update(); const two = panel();
+    for (let i = 0; i < 200 && (c.hitstun > 0 || c.hitstop > 0 || !c.onGround); i++) g.update();
+    hit(7); g.update(); const fresh = panel();
+    return { two, fresh };
+  };
+  const R = { slot1: run(1), slot0: run(0) };
+  const ok = r => r.two && /^Combo: 2 \(10%\)/.test(r.two) && r.fresh && /^Combo: 1 \(7%\)/.test(r.fresh);
+  todo('M1-HUD-04b: the training panel shows the combo\'s total damage, "Combo: 2 (10%)" after two 5% hits inside hitstun and "Combo: 1 (7%)" for a new 7% hit after hitstun ended, for the human in either slot (cpuSlot 1 and 0)',
+    ok(R.slot1) && ok(R.slot0), JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

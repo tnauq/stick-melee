@@ -1,3 +1,12 @@
+## 2026-12-06T02:58:10-06:00 [REVIEW] reviewed 89b40b1
+- Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2915 lines, parses, all fuzzes clean, KO table unchanged; browser-check OK incl. #czone at 6 sizes).
+- Tests: 599/599 (11 TODO lines promoted in sections 128-139); TODO 0/6. New: section 149 (RDAD-1 edge slide-off states, RDAD-2 the R634-3 invariants on 3 fixed seeds, seed restored after), section 150 (M1-TOUCH-03b held swipe / numpad ASDI), section 151 (M1-HUD-04b combo damage). tools/pass-order.txt rewritten.
+- DEV_RULES violations: none in the 12 commits 6158211..89b40b1. Process misses: the SKIPPED M1-EDGE-11 entry rode in the M1-TOUCH-03 commit; no closing entry naming the skipped items.
+- Verified: M1-INP-04 (6158211), M1-HUD-01 (98e87af), M1-HUD-03 (4ea3c04), M1-TOUCH-03 part 1 (a6c9761), M1-TOUCH-07 (3596e10), M1-HUD-04 part 1 (902b2e4), M1-ART-04 (1b52185), M1-ART-05 (fd6e818), M1-INP-02 part 1 (0d1d63c), M1-HUD-02 (dad0a6d), M1-ART-03 powershield part (89b40b1). Not attempted: M1-EDGE-11, M1-MOV-07 (both skipped for R634-3).
+- Finding RDAD: R634-3 passes only by luck of the random sequence. 40 seeds x 4 x 6000 frames at dad0a6d: 544 shield-in-the-air frames and 15 airborne-jumpsquat frames, all from sliding off an edge while shielding / in shieldstun / in jumpsquat / in shieldrelease (jump-cancelled in the air). That, not the items, failed both skipped items.
+- Roadmap: DONE M1-INP-04, M1-HUD-01, M1-HUD-03, M1-HUD-02, M1-ART-04, M1-ART-05, M1-TOUCH-07; M1-ART-03 and M1-INP-02 stay TODO with their done parts noted; ASSIGNED 89b40b1: M1-EDGE-11, M1-MOV-07, M1-TOUCH-03 (part 2 = M1-TOUCH-03b), M1-HUD-04 (part 2 = M1-HUD-04b). Counts: M0 46/49, M1 53/128.
+- Assigned: 1. RDAD leaving the ground ends shield / shieldstun / jumpsquat / shieldrelease, 2. M1-EDGE-11 fxRandom, 3. M1-MOV-07 drop flick, 4. M1-TOUCH-03b held swipe / numpad = held C-stick for ASDI, 5. M1-HUD-04b training combo damage for the human in either slot. GDD build line and M1 systems list updated.
+
 ## 2026-12-06T02:44:30-06:00 [IMPLEMENT] M1-ART-03: Powershield flash and ring
 - In drawStick shield bubble, after fill/stroke: if powershieldT > 0, white fill (0.5*f) and expanding #e8fbff ring (size + (12-t)*3, alpha f, width 2). Decrement already present next to other timers.
 - Deviation: did not add a second decrement (one already exists in the per-player timer block).

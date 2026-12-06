@@ -485,7 +485,7 @@ spec: If grounded, near the main or soft platform edge (within 4 units), and the
 done when: tests: a slow walk to the edge stays on the stage for 120 frames, a fast walk falls off. The pose is distinct (G5).
 
 ### M1-MOV-07 Platform drop and shield drop windows
-status: ASSIGNED af56027 ([READY] item 61; tests section 132; the shield-drop notch window is still open)
+status: ASSIGNED 89b40b1 (pass item 3 of review 89b40b1; skipped in the last pass for the same RDAD reason; tests: TODO "M1-MOV-07:", section 132; the shield-drop notch window is still open)
 area: move   deps: M0-INPUT-02   size: S
 why: Ours: down on a soft platform drops through. Melee: a down flick past the platform-drop threshold drops through. Holding down slowly crouches. Shield drop = shield + a down input inside a specific angle and speed window [verify] (the "axe method" and "notch" on GCC). Ours exists (`shield + down`), with an unmeasured window.
 spec: Platform drop needs a stick velocity above `STICK.platformDropFlick` within 2 frames. Holding down slowly = crouch on the platform. Shield drop window = Melee notch angles. Keyboard: shield + down = shield drop. Down tapped twice quickly = platform drop.
@@ -913,7 +913,7 @@ spec: Write down every buffer we have (touch `attackQueued`, `pending`, etc.). K
 done when: a test: on keyboard, A pressed during the last 3 frames of landing lag does nothing. On touch it comes out on the first actionable frame.
 
 ### M1-INP-02 Full button remapping
-status: ASSIGNED af56027 (binding layer: [READY] item 65, tests section 136; Controls screen UI = part 2, open)
+status: TODO (part 1 DONE 0d1d63c: activeKeymap / bindingConflicts / settings.bindings, verified review 89b40b1, section 136; part 2 = the Controls screen with key capture, conflict warning, reset, pad bindings, open)
 area: input   deps: -   size: M
 why: Backlog item 1 and owner decision 14.
 spec: A "Controls" screen per input type (keyboard per player, pad per slot). "Press a button" capture for each action (jump, A, B, shield, grab, light shield, modifier, start, C-stick up/down/left/right on keyboard, taunt). Conflicts are flagged. Reset to defaults. Stored in `settings.bindings`.
@@ -927,7 +927,7 @@ spec: `settings.tapJump[slot]` on/off (on by default). Off = stick up does not j
 done when: test: with tap jump off, stick up + A = utilt with no jump.
 
 ### M1-INP-04 C-stick on keyboard
-status: ASSIGNED 08172bd (pass item 1 of review 08172bd, was [READY] item 55; tests: TODO "M1-INP-04:")
+status: DONE 6158211 (verified review 89b40b1, section 128: numpad 8/4/6/2 = P1 C-stick in 1-player; deviation: the numpad, not the arrows, because the arrows move P1 in 1-player; held-key ASDI is M1-TOUCH-03b)
 area: input   deps: M1-INP-02   size: S
 why: The C-stick is a gamepad-only input. Keyboard players can't do C-stick aerials or C-stick smashes.
 spec: `I/J/K/L` would conflict with the current J (A), K (B) and L (shield). Defaults: the arrow keys are P1's C-stick in 1-player matches; in 2-player matches (where P2 uses the arrows) P1's C-stick is numpad 8/4/6/2. Remappable (M1-INP-02).
@@ -971,7 +971,7 @@ spec: A "Z" button next to S. It obeys all grab rules (standing grab, dash grab,
 done when: browser-check: the Z button is visible and inside the viewport at all sizes. A tap test grabs.
 
 ### M1-TOUCH-03 C-stick swipe zone
-status: ASSIGNED 08172bd (pass item 5 of review 08172bd, was [READY] item 59; tests: TODO "M1-TOUCH-03:")
+status: ASSIGNED 89b40b1 (part 1 DONE a6c9761: #czone swipe = one C-stick flick, verified review 89b40b1, section 131; part 2 M1-TOUCH-03b = pass item 4 of review 89b40b1: a held swipe / numpad key is a held C-stick for ASDI, section 150)
 area: touch   deps: M1-TOUCH-01   size: M
 why: Owner decision 7. Touch players can't do C-stick smashes, C-stick aerials or C-stick ASDI.
 spec: A swipe area (default: the right of the screen above the A/B buttons, semi-transparent). A swipe in a direction = a C-stick flick in that direction for 1 frame (re-armed by lifting). Its size and position are editable (M1-TOUCH-05).
@@ -999,7 +999,7 @@ spec: Vibrate on button presses (5 ms, optional), on taking hits (strength → l
 done when: a test stubbing `navigator.vibrate` counts calls.
 
 ### M1-TOUCH-07 Touch stick: floating vs fixed, deadzone, dash radius
-status: ASSIGNED af56027 ([READY] item 60; tests section 131; sliders with M1-INP-02, fixed mode browser check later)
+status: DONE 3596e10 (verified review 89b40b1, section 131: settings.touchRadius 30-80, touchDeadzone 0-0.4, touchStick fixed / floating; the sliders come with the M1-INP-02 part 2 Controls screen)
 area: touch   deps: M0-INPUT-02   size: S
 why: The touch stick is fixed. Many mobile fighters use a floating stick (it centres where the thumb lands).
 spec: `settings.touchStick` fixed / floating. Floating: the centre is where the touch starts inside the left half of the screen. Stick radius, deadzone and dash threshold sliders, mapped to the `STICK` table.
@@ -1141,7 +1141,7 @@ spec: After a match: start a rematch and compare every player field with a fresh
 done when: test: the state hash at frame 0 of a rematch equals that of a fresh start.
 
 ### M1-EDGE-11 Settings change mid-pause
-status: ASSIGNED 08172bd (pass item 4 of review 08172bd, was [READY] item 58; tests: TODO "M1-EDGE-11:")
+status: ASSIGNED 89b40b1 (pass item 2 of review 89b40b1; skipped in the last pass only because R634-3 caught the RDAD shield-in-the-air bug under the new random sequence; tests: TODO "M1-EDGE-11:", section 130)
 area: menu   deps: -   size: S
 spec: Changing fighter, stage or rules must be impossible mid-match (only from the menu). Changing audio, video and control settings from the pause menu (M3-UI-02) must apply immediately with no effect on the sim.
 done when: tests: a sim hash is unaffected by changing audio/video settings mid-pause.
@@ -1216,19 +1216,19 @@ spec: Sleep (floating Z's, eyes closed if the head has eyes: a closed-line), fre
 done when: render tests per status.
 
 ### M1-ART-03 Shield visual: tilt, light shield, powershield
-status: ASSIGNED af56027 (powershield visual: [READY] item 67, tests section 139; tilt / light shield wait for M1-DEF-01 / 02)
+status: TODO (powershield part DONE 89b40b1: white flash + expanding #e8fbff ring for powershieldT, verified review 89b40b1, section 139; tilt / light shield wait for M1-DEF-01 / 02)
 area: art   deps: M1-DEF-01..03   size: S
 spec: The bubble moves with the tilt, is larger and more transparent for a light shield, flashes white with a ring on a powershield.
 done when: render tests.
 
 ### M1-ART-04 Hitlag freeze and impact frames
-status: ASSIGNED af56027 (impact frame + reduceFlash: [READY] item 63, tests section 134; the hitlag victim shake is M1-HIT-07)
+status: DONE 1b52185 (verified review 89b40b1, section 134: IMPACT_KB 120, impactT 2, settings.reduceFlash also drops the KO flash; the hitlag victim shake is M1-HIT-07; the menu toggle comes with the M3 accessibility UI)
 area: vfx   deps: M1-HIT-07   size: S
 spec: During hitlag both players hold their pose (already true?), the victim shakes (M1-HIT-07), and strong hits (kb > 120) get a 2-frame impact frame (a high-contrast flash of the two players only, respecting reduced-flashing settings).
 done when: render tests: impact frame appears only above the KB threshold and not in reduced-flashing mode.
 
 ### M1-ART-05 Directional influence indicator in training
-status: ASSIGNED af56027 ([READY] item 64; tests section 135)
+status: DONE fd6e818 (verified review 89b40b1, section 135: diShowT 60, grey dashed baseLaunch and yellow launch lines)
 area: hud   deps: M0-HIT-05   size: S
 spec: In training, show the launch line (where the victim would fly with no DI) and the actual DI'd line for 60 frames after a hit, for learning DI.
 done when: training render test shows two lines after a hit with DI.
@@ -1236,25 +1236,25 @@ done when: training render test shows two lines after a hit with DI.
 ## M1 HUD and game feel
 
 ### M1-HUD-01 Percent counter Melee behaviour
-status: ASSIGNED 08172bd (pass item 2 of review 08172bd, was [READY] item 56; tests: TODO "M1-HUD-01:")
+status: DONE 98e87af (verified review 89b40b1, section 129: p.hpShown rolls up over 6 updates in simStep, presentation only)
 area: hud   deps: -   size: S
 spec: Melee's percent shakes on hit (exists), changes colour gradually from white to yellow to red to dark red (exists in steps), and shows decimals? Melee shows integers. Also add the "percent rolls up" animation when damage is taken (counting up over 6 frames) as presentation only.
 done when: a render test of the count-up.
 
 ### M1-HUD-02 Countdown and GO
-status: ASSIGNED af56027 ([READY] item 66; tests section 138)
+status: DONE dad0a6d (verified review 89b40b1, section 138: goFlash counted in simStep, numbers and GO! scale in; announcer = M3-AUD-03)
 area: hud   deps: -   size: S
 spec: Large "3, 2, 1, GO!" text with a scale-in animation, an SFX per number (exists), and the announcer later (M3-AUD-03).
 done when: render test of each number's frame.
 
 ### M1-HUD-03 Timer display
-status: ASSIGNED 08172bd (pass item 3 of review 08172bd, was [READY] item 57; tests: TODO "M1-HUD-03:")
+status: DONE 4ea3c04 (verified review 89b40b1, section 129: TIME_LIMIT 8:00, matchFrames, fmtClock mm:ss.cc, red pulse in the last 600 frames; what 0:00 does is M3-RULE-02)
 area: hud   deps: M3-RULE-02   size: S
 spec: A timer at the top centre (mm:ss.cc as in Melee), red and pulsing in the last 10 s.
 done when: render test.
 
 ### M1-HUD-04 Training panel expansion
-status: ASSIGNED af56027 (percent setter + speed: [READY] item 62, tests section 133; combo damage, frame advantage, input display still open)
+status: ASSIGNED 89b40b1 (part 1 DONE 902b2e4: percent setter + speed, verified review 89b40b1, section 133; part 2 M1-HUD-04b combo damage = pass item 5 of review 89b40b1, section 151; frame advantage and the input display still open)
 area: hud   deps: M3-REP-05   size: S
 spec: Training panel adds: damage of the last combo, frame advantage, the CPU's percent setter (set to any percent from the pause menu), the speed setting (×0.25, ×0.5, ×1: presentation slow-down of the whole sim, local only), and the input display toggle.
 done when: tests for the percent setter and the speed setting.
