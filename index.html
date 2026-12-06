@@ -1056,7 +1056,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.asdiPending = true;
   victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
   attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
-  victim.attackFrame = 0; victim.attackType = null; victim.heavy = false; victim.chargeMult = 1;   // a hit cancels the victim's move completely
+  victim.attackFrame = 0; victim.attackType = null; victim.heavy = false; victim.chargeMult = 1; victim.jumpsquat = 0;   // a hit cancels the victim's move completely
   victim.ledge = false;
   victim.helpless = false;
   victim.pending = null;
@@ -1343,7 +1343,7 @@ function controlPlayer(p, inp) {
   p.shielding = !!inp.shield && p.onGround && !attacking && !p.pending && p.jumpsquat === 0 && p.shieldHP > 0;
   if (wasShield && !p.shielding && !inp.shield && p.onGround && !attacking && !p.pending && !inp.jumpPressed) { startAction(p, 'shieldrelease'); return; }
   // Horizontal movement
-  if (!p.onGround) { p.dashT = 0; p.running = false; p.turnT = 0; }
+  if (!p.onGround) { p.dashT = 0; p.running = false; p.turnT = 0; p.jumpsquat = 0; }
   if (p.onGround) {
     const free = !attacking && !p.pending && !p.shielding && p.jumpsquat === 0;
     const dir = Math.sign(mx);
@@ -1501,7 +1501,7 @@ function actionData(p, type) { return Object.assign({}, ACTIONS[type], p.s && p.
 
 function startAction(p, type, opts = {}) {
   p.action = Object.assign({ type, t: 0, dur: actionData(p, type).dur }, opts);
-  p.pending = null; p.shielding = false; p.attackFrame = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.dashT = 0; p.running = false;
+  p.pending = null; p.shielding = false; p.attackFrame = 0; p.jumpsquat = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.dashT = 0; p.running = false;
 }
 function isIntangible(p) {
   if (p.intangible > 0) return true;
@@ -2041,7 +2041,7 @@ function cpuThink(c, t) {
       const atk = c.onGround ? (Math.random() < 0.6 ? 'ftilt' : 'jab') : (Math.random() < 0.5 ? 'fair' : 'nair');
       startAttack(c, atk);
     }
-    if (ad < 100 && Math.random() < 0.012 * cpuLv().shield && !c.action) c.shielding = true;
+    if (ad < 100 && Math.random() < 0.012 * cpuLv().shield && !c.action && c.onGround && c.attackFrame === 0) c.shielding = true;
     else if (Math.random() < 0.3) c.shielding = false;
   }
 }
@@ -2282,59 +2282,7 @@ function simStep() {
     // 'cpu' falls through to normal logic below
   }
   if (gameMode !== 'training' || training.cpuMode === 'cpu') {
-  if (cpuEnabled && cpuLv().di && p2.hitstun > 0) { p2.input.stickX = p2.x < stage.x + stage.w / 2 ? 1 : -1; p2.input.stickY = -0.7; }
-  if (p2.onGround) p2.giveUp = false;
-  const cpuOffstage = !p2.onGround && !p2.ledge && (p2.x < stage.x + 10 || p2.x > stage.x + stage.w - 10);
-  if (cpuEnabled && cpuOffstage && p2.stocks > 0 && p2.hitstop === 0 && p2.hitstun === 0) {
-    // Recovery: drift toward the stage, double jump when falling, then up-B (heavy if deep).
-    const toStage = p2.x < stage.x + stage.w / 2 ? 1 : -1;
-    p2.input.stickX = toStage; p2.input.move = toStage;
-    if (toStage > 0 && p2.vx < p2.s.airMax) p2.vx = Math.min(p2.s.airMax, p2.vx + p2.s.airAccel);
-    if (toStage < 0 && p2.vx > -p2.s.airMax) p2.vx = Math.max(-p2.s.airMax, p2.vx - p2.s.airAccel);
-    if (!p2.helpless && p2.attackFrame === 0) {
-      if (p2.vy > 0 && p2.jumps > 0 && p2.y > stage.y - 140) { p2.vy = p2.s.dj; p2.jumps--; p2.fastFalling = false; }
-      else if (p2.s.wallJump && p2.jumps === 0 && p2.wallT > 0 && !p2.wallJumped && p2.y > stage.y + 20 && !p2.giveUp) {
-        wallJump(p2);
-      }
-      else if (p2.vy > 1 && p2.jumps === 0 && p2.y > stage.y - 60 && !p2.giveUp) {
-        if (Math.random() < cpuLv().recoverFail) p2.giveUp = true;   // Easy CPU sometimes misses its recovery
-        else { p2.facing = toStage; startAttack(p2, 'uspecial', p2.y > stage.y + 60); }
-      }
-    }
-  } else if (cpuEnabled && p2.action) {
-    // CPU during actions: throw after a short hold, mash out of grabs
-    const a = p2.action;
-    if (a.type === 'hold' && a.t > 15 + Math.floor(Math.random() * 25)) startAction(p2, 'throw', { kind: ['fthrow', 'bthrow', 'uthrow', 'dthrow'][Math.floor(Math.random() * 4)] });
-    if (a.type === 'grabbed' && Math.random() < 0.25) { const h = players[a.by]; if (h.grabInfo) h.grabInfo.timer -= 6; }
-  } else if (cpuEnabled && !p2.ledge && p2.stocks > 0 && p1.stocks > 0 && p2.hitstop === 0 && p2.hitstun === 0 && p2.attackFrame === 0 && p2.shieldStun === 0 && !p2.helpless) {
-    const dist = p1.x - p2.x;
-    const ad = Math.abs(dist);
-    const dir = Math.sign(dist) || 1;
-    if (p2.onGround) p2.facing = dir;
-    if (ad > 200) {
-      p2.vx = dir * p2.s.dash * 0.95;
-    } else if (ad > 70) {   // close in to attack range (was 130: the CPU parked at ~120 units and never attacked)
-      p2.vx = dir * p2.s.walk * 1.1;
-    } else if (ad < 55) {
-      p2.vx = -dir * p2.s.walk * 0.85;
-    } else {
-      p2.vx *= 0.65;
-    }
-    if (Math.random() < 0.018 && p2.onGround && ad > 70 && ad < 220) {
-      p2.vy = Math.random() < 0.55 ? p2.s.short : p2.s.full;
-    }
-    // Punish shields with grabs; occasionally roll or spot dodge out of shield
-    if (p2.onGround && ad < 55 && p1.shielding && Math.random() < cpuLv().grab) { p2.facing = dir; startAction(p2, 'grab'); }
-    else if (p2.shielding && Math.random() < 0.03) startAction(p2, Math.random() < 0.5 ? 'spotdodge' : 'roll', { dir: Math.random() < 0.5 ? -1 : 1 });
-    else if (p2.onGround && ad < 75 && Math.random() < 0.006) startAttack(p2, ['fsmash', 'usmash', 'dsmash'][Math.floor(Math.random() * 3)], false, 1 + Math.random() * CHARGE_BONUS);
-    if (p2.action) { /* started an action this frame */ }
-    else if (ad < 80 && !p2.shielding && Math.random() < 0.055 * cpuLv().aggro) {
-      const atk = p2.onGround ? (Math.random() < 0.6 ? 'ftilt' : 'jab') : (Math.random() < 0.5 ? 'fair' : 'nair');
-      startAttack(p2, atk);
-    }
-    if (ad < 100 && Math.random() < 0.012 * cpuLv().shield && !p2.action) p2.shielding = true;
-    else if (Math.random() < 0.3) p2.shielding = false;
-  }
+  cpuThink(p2, p1);
   }  // end training/cpu mode guard
   }  // end 2-player guard
 

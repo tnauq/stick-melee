@@ -1,3 +1,12 @@
+## 2026-12-06T01:18:37-06:00 [IMPLEMENT] R634: cpuThink sole brain, jumpsquat ends on hit/air/action, CPU shield grounded idle only
+- (a) simStep CPU section replaced with cpuThink(p2, p1); duplicate inline body deleted. grep -c "0.055 * cpuLv().aggro" = 1; definition + one call.
+- (b) applyHit sets victim.jumpsquat=0 on the cancel line; startAction sets p.jumpsquat=0; controlPlayer clears jumpsquat when leaving ground.
+- (c) cpuThink shield line: conditions !c.action && c.onGround && c.attackFrame===0 after Math.random().
+- check.sh: OK (583 passed)
+- TODO-PASS  R634-1: the game calls cpuThink(c, t) every update for the CPU (600 calls in 600 updates, c = players[cpuSlot], t = the other player, slot 1 and slot 0); with cpuThink stubbed the CPU does nothing (0 attacks / actions); never in 2-player  ({"s1":{"calls":600,"args":true,"cpuActs":0},"s0":{"calls":600,"args":true,"cpuActs":0},"two":{"calls":0,"args":true,"cpuActs":0}})
+- TODO-PASS  R634-2: a hit during jumpsquat ends it (Melee): jumpsquat 0 from the first hitstun frame, no take-off (vy < -5) in the 20 frames after hitstun ends  ({"hitSeen":true,"jsAtHit":0,"takeoffFramesAfterHitstun":0})
+- TODO-PASS  R634-3: no impossible flag combination in 4 x 6000 fuzz frames vs the CPU: shielding in the air or on an attack frame, jumpsquat while airborne, ledge + ground, action + attack, helpless on the ground, hitstun + attack, pending + attack, attackType without attackFrame (all 0)  ({"shieldAir":0,"shieldAttack":0,"jumpsquatAir":0,"ledgeGround":0,"actionAttack":0,"helplessGround":0,"hitstunAttack":0,"pendingAttack":0,"typeWithoutFrame":0})
+
 ## 2026-12-06T00:57:17-06:00 [REVIEW] reviewed 634a977
 - Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2769 lines, parses, all fuzzes clean, KO table unchanged; browser-check OK).
 - Tests: 583/583 (10 TODO lines promoted in sections 123-125, 127, 137, 145; R993-2 test fixed: it never waited for its first aerial, as the implementer reported; new sections 146-148 with 5 TODO lines); TODO 0/18. tools/browser-check.js gains a touch-layout part (6 sizes: every button inside the viewport, none overlapping; passes).
