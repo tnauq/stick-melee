@@ -1,3 +1,8 @@
+## 2026-12-06T08:24:06-06:00 [IMPLEMENT] Milestone-focused: fair/uair autocancel, pivot facing
+- M1-ATK-04: fair and uair now have autocancel fields (land after window clears aerial).
+- M1-MOV-04: startAttack flips facing on ftilt/jab/fsmash while pivotT is active.
+- Deviation: direct spec progress. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T08:17:15-06:00 [IMPLEMENT] Milestone-focused: deeper walk-by-tilt, nair autocancel
 - M1-MOV-03: walk speed now scales more fully with stick tilt (0.3–1.0 × walk), stores walkTilt.
 - M1-ATK-04 starter: nair has an autocancel field; landing after the window clears the aerial (no landing lag).

@@ -265,7 +265,7 @@ const attacks = {
   utilt: { startup: 4, active: 3, recovery: 9, dmg: 8, bkb: 26, kbg: 122, angle: 85 },   // uppercut
   dtilt: { startup: 3, active: 2, recovery: 7, dmg: 8, bkb: 20, kbg: 70, angle: 20 },
   nair: { startup: 3, active: 3, recovery: 10, dmg: 12, bkb: 20, kbg: 100, angle: 361, autocancel: 8 },
-  fair: { startup: 5, active: 4, recovery: 12, dmg: 12, bkb: 10, kbg: 100, angle: 35 },
+  fair: { autocancel: 10, startup: 5, active: 4, recovery: 12, dmg: 12, bkb: 10, kbg: 100, angle: 35 },
   bair: { startup: 4, active: 3, recovery: 10, dmg: 11, bkb: 10, kbg: 100, angle: 35 },  // angles are relative to "away from attacker"
   dair: { startup: 6, active: 3, recovery: 12, dmg: 10, bkb: 15, kbg: 90, angle: 270 },
   dsmash: { startup: 6, active: 4, recovery: 16, dmg: 14, bkb: 30, kbg: 95, angle: 20 },
@@ -276,7 +276,7 @@ const attacks = {
   dspecial: { startup: 5, active: 8, recovery: 16, dmg: 9, bkb: 15, kbg: 70, angle: 270, groundAngle: 35, stomp: 16 },
   fsmash: { startup: 7, active: 4, recovery: 16, dmg: 18, bkb: 25, kbg: 95, angle: 40 },
   usmash: { startup: 6, active: 4, recovery: 14, dmg: 15, bkb: 32, kbg: 97, angle: 85 },
-  uair: { startup: 4, active: 3, recovery: 10, dmg: 11, bkb: 0, kbg: 100, angle: 85 },
+  uair: { autocancel: 10, startup: 4, active: 3, recovery: 10, dmg: 11, bkb: 0, kbg: 100, angle: 85 },
   dashatk: { startup: 5, active: 3, recovery: 12, dmg: 9, bkb: 30, kbg: 60, angle: 45 }
 };
 // Hitboxes: circles anchored to a joint ('hand' = lead hand, 'foot' = near foot, 'body' = p.x, p.y).
@@ -1138,6 +1138,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
 }
 
 function startAttack(p, type, heavy = false, chargeMult = 1) {
+  if ((p.pivotT || 0) > 0 && (type === 'ftilt' || type === 'jab' || type === 'fsmash')) p.facing = -p.facing;
   if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
   p.attackType = type;
   p.heavy = !!heavy;
