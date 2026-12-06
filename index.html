@@ -1737,6 +1737,7 @@ function sanitizeSettings(raw) {
   if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
   if (PAD_LAYOUT_KEYS.includes(raw.padLayout)) out.padLayout = raw.padLayout;
   if ([0, 1, 2].includes(raw.level)) out.level = raw.level;
+  if (Number.isInteger(raw.cpuLevel) && raw.cpuLevel >= 1 && raw.cpuLevel <= 10) out.cpuLevel = raw.cpuLevel;
   if ([1, 2].includes(raw.players)) out.players = raw.players;
   if ([0, 1, 2].includes(raw.music)) out.music = raw.music;
   if (typeof raw.blood === 'boolean') out.blood = raw.blood;
@@ -1759,7 +1760,37 @@ const CPU_LEVELS = [
   { name: 'Normal', aggro: 1.0, tech: 0.5,  grab: 0.15, shield: 1.0, recoverFail: 0,    di: false },
   { name: 'Hard',   aggro: 1.7, tech: 0.9,  grab: 0.3,  shield: 1.4, recoverFail: 0,    di: true },
 ];
-function cpuLv() { return CPU_LEVELS[settings.level] || CPU_LEVELS[1]; }
+const CPU_ANCHORS = [
+  { aggro: 0.3, tech: 0.05, grab: 0.02, shield: 0.3, recoverFail: 0.5 },
+  { aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35 },
+  { aggro: 1.0, tech: 0.5,  grab: 0.15, shield: 1.0, recoverFail: 0 },
+  { aggro: 1.7, tech: 0.9,  grab: 0.3,  shield: 1.4, recoverFail: 0 },
+  { aggro: 2.2, tech: 1.0,  grab: 0.4,  shield: 1.6, recoverFail: 0 },
+];
+const CPU_LEVELS10 = [];
+for (let n = 1; n <= 10; n++) {
+  const anchors = [1,2,5,8,10];
+  let lo = 1, hi = 10, aLo = CPU_ANCHORS[0], aHi = CPU_ANCHORS[4];
+  for (let i = 0; i < anchors.length - 1; i++) {
+    if (n >= anchors[i] && n <= anchors[i+1]) {
+      lo = anchors[i]; hi = anchors[i+1];
+      aLo = CPU_ANCHORS[i]; aHi = CPU_ANCHORS[i+1]; break;
+    }
+  }
+  const t = hi === lo ? 0 : (n - lo) / (hi - lo);
+  const lerp = (a, b) => Math.round((a + (b - a) * t) * 1000) / 1000;
+  const name = 'Lv ' + n + (n === 2 ? ' (Easy)' : n === 5 ? ' (Normal)' : n === 8 ? ' (Hard)' : '');
+  CPU_LEVELS10.push({
+    name, aggro: lerp(aLo.aggro, aHi.aggro), tech: lerp(aLo.tech, aHi.tech),
+    grab: lerp(aLo.grab, aHi.grab), shield: lerp(aLo.shield, aHi.shield),
+    recoverFail: lerp(aLo.recoverFail, aHi.recoverFail), di: n >= 7
+  });
+}
+function cpuLevelNum() {
+  if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
+  return [2, 5, 8][settings.level] || 5;
+}
+function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }
 
 // Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
 // Background music: one synthesized 16-step loop per stage on its own AudioContext + gain, so settings.music
@@ -2617,7 +2648,7 @@ bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); });
 bindTap('m-p2', () => { settings.p2 = cycle(FIGHTER_KEYS, settings.p2); });
 bindTap('m-players', () => { settings.players = settings.players === 2 ? 1 : 2; });
 bindTap('m-stage', () => { settings.stage = cycle(STAGE_KEYS, STAGES[settings.stage] ? settings.stage : 'battlefield'); });
-bindTap('m-lvl', () => { settings.level = (settings.level + 1) % CPU_LEVELS.length; });
+bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
 bindTap('m-blood', () => { settings.blood = !settings.blood; });
 bindTap('m-sound', () => { settings.sound = !settings.sound; });
 bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
