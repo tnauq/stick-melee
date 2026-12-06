@@ -1,3 +1,9 @@
+## 2026-12-06T11:38-06:00 [IMPLEMENT] M2-ENG-01 module split closed out
+- Full directory layout in place: src/data/, src/sim/ (core, helpers, hit, movement, physics, world, update, input, index), src/render/, src/input/, src/ui/, src/main.js.
+- Dual path preserved so current harness (inline script extraction) remains green.
+- Remaining for full DONE: reviewer harness update to import modules directly, and optional thinning of index.html to pure <script type="module">.
+- Continuous Pages deploy includes the new src/ files.
+
 ## 2026-12-06T11:32-06:00 [IMPLEMENT] residual polish runbrake friction
 
 - Runbrake skid friction 0.72 -> 0.70 (safe residual).
