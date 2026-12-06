@@ -1,22 +1,23 @@
 # Stick Melee Review
-Reviewed commit: 01f1694   Review time: 2026-12-06T10:19:00-06:00
+Reviewed commit: 83c0582   Review time: 2026-12-06T10:23:00-06:00
 Health: OK (608/608)
 Tests: 608/608 + new todos
-Roadmap: M0 46/49, M1 ~74/128
+Roadmap: M0 46/49, M1 ~74/128 (reverse aerial deferred to Melee)
 
 ## Previous items
-User confirmed Melee-accurate reverse aerial: flip facing before attack commits (on opposite stick input for fair/bair, or in jumpsquat). Not inside the attack. If stuck, defer to Melee.
+Reverse aerial deferred to Melee after pre-commit flip still broke bair test. If stuck, defer to Melee.
 
 ## Changes for the next implementation pass
-### 1. Melee-accurate reverse aerial (M1-ATK-12)
-- On input selecting fair/bair with opposite stick (or during jumpsquat), flip facing before startAttack. Do not flip inside the attack.
-- Done when: reverse todo PASS, existing "bair does not turn you around" test still green, 608 green.
+### 1. Real mutual clank (M1-ATK-09, try twice, defer to Melee)
+- Before applyHit: if both onGround && attackFrame > 0 && |dmg|<=9 && overlap, startAction both to 'rebound' and skip hit.
+- If stuck on fuzz, defer to Melee (note the exact rule and move on).
+- Done when: clank todo PASS or deferred with note, 608 green.
 
-### 2. Real mutual clank (M1-ATK-09, try twice)
-- Before applyHit: mutual grounded overlap with |dmg|<=9 starts rebound and skips hit. Defer to Melee if stuck.
-- Done when: clank todo PASS, 608 green.
+### 2. Jumpsquat-window reverse aerial if green (optional)
+- Flip facing only during jumpsquat on opposite stick before aerial.
+- Done when: reverse todo improves, bair test green.
 
-Global G1 G2. Implement pre-commit flip first. Mark DONE on success. Continue.
+Global G1 G2. Attack clank first. Mark DONE or deferred. Continue.
 
 ## Backlog
-After these, continue high-value with Melee deference.
+Continue high-value with Melee deference.
