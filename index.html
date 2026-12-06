@@ -1112,12 +1112,13 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
-const mkInState = () => ({ lastTapDir: 0, lastTapAge: 99, prevKx: 0, kbDash: false, prevShield: false, prevSide: 0, prevDown: false,
+const mkInState = () => ({ lastTapDir: 0, lastTapAge: 99, prevKx: 0, kbDash: false, prevShield: false, prevSide: 0, prevDown: false, prevKC: false,
   prevGrab: false, prevOct: -1, prevCstickDir: -1, prevJump: false, prevKeyAttack: false, prevKeySpecial: false });
 const inState = [mkInState(), mkInState()];
 // Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
 const KEYMAP_1P = { left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], jump: ['KeyI'],
-  attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft', 'ShiftRight'], grab: ['KeyZ'] };
+  attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft', 'ShiftRight'], grab: ['KeyZ'],
+  cUp: ['Numpad8'], cLeft: ['Numpad4'], cRight: ['Numpad6'], cDown: ['Numpad2'] };
 const KEYMAPS_2P = [ // P1 has jump
   { left: ['KeyA'], right: ['KeyD'], up: ['KeyW'], down: ['KeyS'], jump: ['KeyI'], attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft'], grab: ['KeyZ'] },
   { left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'], attack: ['Numpad1', 'Comma'], special: ['Numpad2', 'Period'],
@@ -1192,6 +1193,10 @@ function sampleP1Input(p, slot = 0) {
   if (mag < STICK.smash) S.flickHeld = false;
   const smashFlick = S.flickT <= (analog ? 2 : 0);
   // Tap-jump: up jumps. On the analog stick, a gentle tilt up (0.35-0.6) is "up" for attacks without jumping.
+  // Keyboard C-stick (numpad 8/4/6/2 in 1P)
+  const kcx = (any(KM.cRight || []) ? 1 : 0) - (any(KM.cLeft || []) ? 1 : 0), kcy = (any(KM.cDown || []) ? 1 : 0) - (any(KM.cUp || []) ? 1 : 0);
+  if ((kcx || kcy) && !S.prevKC && !cstick) cstick = { x: kcx, y: kcy };
+  S.prevKC = !!(kcx || kcy);
   const tapJump = settings.tapJump !== false; const jump = (tapJump && (analog ? stickY < -STICK.smash : ky < 0)) || gpJump || !!T.jump || any(KM.jump || []);
   const attackHeld = any(KM.attack) || T.attack || gpAttack;
   const grabHeld = any(KM.grab) || gpGrab || !!T.grab;

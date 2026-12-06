@@ -1,3 +1,10 @@
+## 2026-12-06T02:16:33-06:00 [IMPLEMENT] M1-INP-04: Keyboard C-stick on numpad
+- KEYMAP_1P adds cUp/cLeft/cRight/cDown = Numpad8/4/6/2.
+- sampleP1Input: keyboard C-stick flick (edge via prevKC) after pad cstick, before tapJump.
+- mkInState adds prevKC.
+- check.sh: OK (588 passed)
+- TODO-PASS  M1-INP-04: in 1-player matches numpad 8 / 4 / 6 / 2 are P1's C-stick: fsmash (6, and 4 turned around), usmash (8), dsmash (2) on the ground; uair / fair in the air  ({"n6":"fsmash","n4":"fsmash","n8":"usmash","n2":"dsmash","air8":"uair","air6":"fair"})
+
 ## 2026-12-06T01:48:39-06:00 [REVIEW] reviewed 08172bd
 - Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2736 lines, parses, all fuzzes clean, KO table unchanged; browser-check OK).
 - Tests: 588/588 (5 TODO lines promoted in sections 146-148); TODO 0/13. The 5 assigned [READY] TODO names lose their "[READY] " prefix (M1-INP-04, M1-HUD-01, M1-HUD-03, M1-EDGE-11, M1-TOUCH-03); tools/pass-order.txt rewritten for them; tools/browser-check.js also checks #czone (inside the viewport, no overlap) once it exists.
