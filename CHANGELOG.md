@@ -1,3 +1,14 @@
+## 2026-12-06T07:59:32-06:00 [IMPLEMENT] Even larger batch: punish, uair, grab, runbrake, pivot, moonwalk, shield
+- Stronger punish range/rate on delayed attack.
+- Uair preference more sensitive to high delayed targets.
+- Grab boosted when target (or delayed view) is shielding.
+- Runbrake friction to 0.72.
+- Pivot residual to 0.52.
+- Moonwalk accel higher.
+- Shield rate slightly higher.
+- DI strength left at previous level (stronger version broke usmash KO recovery check).
+- Deviation: DI revert required to keep 608 green. All other changes kept.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:57:13-06:00 [IMPLEMENT] Larger batch: deeper edgeguard, stronger shield threat, runbrake, pivot, moonwalk
 - Edgeguard: wider/deeper offstage detection and recovery read now force closer approach.
 - Shield: delayed smash *and* special raise threat range and rate.
