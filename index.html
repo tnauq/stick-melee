@@ -859,6 +859,13 @@ function hitTest(a, b, type) {
   return hitCircle(a, b, type) >= 0;
 }
 function targetOK(atk, op) { return !atk.targets || atk.targets === 'all' || (atk.targets === 'ground') === !!op.onGround; }
+function commandGrab(p, op) {
+  op.shielding = false; op.shieldStun = 0; op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0;
+  p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
+  p.attackFrame = 0; p.attackType = null;
+  startAction(p, 'hold'); startAction(op, 'grabbed', { by: p.id }); op.facing = -p.facing;
+  emit('sfx', 'grab');
+}
 
 // Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
 // p = victim % after the hit, d = damage, w = weight (100). Launch speed = KB * KB_SPEED,
@@ -1962,6 +1969,7 @@ function simStep() {
             const hb = attacks[p.attackType].hitboxes[ci];
             const ah = atkData(p, hb);
             if (!targetOK(hb.targets ? { targets: hb.targets } : ah, op)) return;
+            if (ah.grab) { if (!(op.invincible > 0) && !op.ledge) commandGrab(p, op); p.hitThisMove = true; return; }
             const ang = (p.attackType === 'dspecial' && p.onGround) ? (ah.groundAngle != null ? ah.groundAngle : ah.angle) : ah.angle;
             applyHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, move: p.attackType, setKB: ah.setKB });
             if (!p.hitLog) p.hitLog = {};

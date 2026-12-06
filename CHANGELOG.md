@@ -1,3 +1,10 @@
+## 2026-12-05T23:24:32-06:00 [IMPLEMENT] M1-HIT-12: command grabs started by a hitbox
+- Added function commandGrab(p, op) after targetOK: clears shield/stun/hitstun/tumble/vel, sets grabInfo, clears attack, starts hold/grabbed, emits sfx.
+- In hit loop, after targetOK: if (ah.grab) { if (!(op.invincible > 0) && !op.ledge) commandGrab(p, op); p.hitThisMove = true; return; }
+- Invincible and ledge targets are not grabbed (R854).
+- check.sh: OK (558 passed)
+- TODO-PASS  M1-HIT-12: a hitbox with grab: true grabs a shielding target on contact (command grab beats shield)  ({\"grabbed\":true,\"holder\":true,\"shieldHP\":59.51})
+
 ## 2026-12-05T23:22:42-06:00 [IMPLEMENT] M1-HIT-10: ground-only / air-only hitboxes
 - Added function targetOK(atk, op) after hitTest: returns true if no targets, 'all', or (targets==='ground') === !!op.onGround.
 - In attack hit loop, after const ah = atkData(p, hb); : if (!targetOK(hb.targets ? { targets: hb.targets } : ah, op)) return;
