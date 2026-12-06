@@ -7,3 +7,7 @@ export async function loadSim() {
 export async function loadData() {
   return import('../src/data/fighters.js');
 }
+
+export async function loadMain() {
+  return import('../src/main.js');
+}
