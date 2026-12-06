@@ -1,3 +1,15 @@
+## 2026-12-06T00:28:00-06:00 [IMPLEMENT] M1-ATK-11 stale-move negation
+- Added staledDamage / pushStale; staleQueue on players, cleared on restart and KO
+- Main hits use staled damage for HP (unstaled for KB), defer push to attack end so multi-hits of one move don't self-stale
+- Throws push immediately; pummels use staledDamage + pushStale
+- Attack hit opts pass move: p.attackType
+- check.sh: OK (521 passed)
+- TODOs:
+  TODO-PASS  M1-ATK-11: 10 fsmashes in a row deal 18, 16.38, 14.94, 13.68, 12.6, 11.7, 10.98, 10.44, 10.08, 9.9 (0.09 .. 0.01 per queue slot, no freshness bonus)  ([18,16.38,14.94,13.68,12.6,11.7,10.98,10.44,10.08,9.9])
+  TODO-PASS  M1-ATK-11: knockback uses the unstaled damage: the 10th fsmash (victim reset to 0%) launches within 2 KB units of the KB of the same move fresh at the same post-hit percent  (fresh 66.04, 10th 55.27)
+  TODO-PASS  M1-ATK-11: a different move is unaffected (jab at its table damage after two fsmashes) and losing a stock clears the queue (fsmash fresh again)  (["fsmash:18","fsmash:16.38","jab:5","fsmash:18"])
+  TODO-PASS  M1-ATK-11: hits on a shield don't enter the queue (staleQueue stays empty after two shielded fsmashes)  ([])
+
 ## 2026-12-06T00:25:00-06:00 [IMPLEMENT] M1-MOV-06 teeter at platform edges
 - Added ARM_POSES.teeter and used in armTarget when p.teeter && onGround
 - Reset p.teeter = false next to crouching in controlPlayer

@@ -196,8 +196,8 @@ function blastZone() {
 }
 
 let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false }
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [] },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [] }
 ];
 
 players.forEach(p => setFighter(p, 'stick'));
@@ -910,6 +910,15 @@ function applyASDI(p) {
   hitlagNudge(p, ux * ASDI_DIST, p.onGround ? 0 : uy * ASDI_DIST);
   if (p.onGround && uy >= 0.6 && p.lastKB < 80 && p.kbVy < 0) p.kbVy = 0;
 }
+function staledDamage(p, move, dmg) {
+  const q = p.staleQueue || [];
+  let sum = 0;
+  for (let i = 0; i < q.length; i++) if (q[i] === move) sum += 0.09 - 0.01 * i;
+  return dmg * (1 - sum);
+}
+function pushStale(p, move) {
+  p.staleQueue = [move].concat(p.staleQueue || []).slice(0, 9);
+}
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.diPending = false;
   victim.asdiPending = false;
@@ -928,7 +937,11 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     shake = Math.min(6, 2 + Math.floor(dmg / 5));
     return;
   }
-  victim.hp += dmg;
+  victim.hp += opts.move ? staledDamage(attacker, opts.move, dmg) : dmg;
+  if (opts.move) {
+    if (attacker.attackType) attacker.pendingStale = opts.move;
+    else pushStale(attacker, opts.move);
+  }
   let kb = meleeKB(victim.hp, dmg, bkb, kbg, victim.s ? victim.s.weight : WEIGHT);
   // Training mode: combo counter and lastMove
   if (gameMode === 'training' && attacker.id === 0) {
@@ -1466,12 +1479,12 @@ function stepAction(p) {
           v.x = p.x + p.facing * off; v.y = p.y + oy;
           p.grabInfo = null; v.action = null;
           emit('sfx', 'throw');
-          applyHit(p, v, T.dmg, T.bkb, T.angle, T.kbg);
+          applyHit(p, v, T.dmg, T.bkb, T.angle, T.kbg, { move: a.kind });
           break;
         }
       }
       v.x = p.x + p.facing * off; v.y = p.y + oy; v.vx = 0; v.vy = 0; v.onGround = p.onGround;
-      if (a.type === 'pummel' && a.t === 6) { v.hp += 2; v.hitstop = 4; p.hitstop = 4; v.hudShake = 6; emit('particles', v.x, v.y - 30, 4, p.facing); emit('blood', v.x, v.y - 30, 3, p.facing, -0.5, 2); emit('sfx', 'hit', 2, false); }
+      if (a.type === 'pummel' && a.t === 6) { v.hp += staledDamage(p, 'pummel', 2); pushStale(p, 'pummel'); v.hitstop = 4; p.hitstop = 4; v.hudShake = 6; emit('particles', v.x, v.y - 30, 4, p.facing); emit('blood', v.x, v.y - 30, 3, p.facing, -0.5, 2); emit('sfx', 'hit', 2, false); }
       if (a.type !== 'throw') {
         g.timer--;
         if (g.timer <= 0) { releaseGrab(p, true); startAction(p, 'release'); }
@@ -1877,7 +1890,7 @@ function simStep() {
             const hb = attacks[p.attackType].hitboxes[ci];
             const ah = atkData(p, hb);
             const ang = (p.attackType === 'dspecial' && p.onGround) ? (ah.groundAngle != null ? ah.groundAngle : ah.angle) : ah.angle;
-            applyHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric });
+            applyHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, move: p.attackType });
             if (!p.hitLog) p.hitLog = {};
             p.hitLog[key] = true;
             p.hitThisMove = true;
@@ -1887,6 +1900,7 @@ function simStep() {
       p.attackFrame++;
       if (p.attackFrame > total) {
         if (p.attackType === 'uspecial' && !p.onGround) p.helpless = true;
+        if (p.pendingStale) { pushStale(p, p.pendingStale); p.pendingStale = null; }
         p.attackFrame = 0; p.attackType = null; p.heavy = false;
       }
     }
@@ -1979,6 +1993,7 @@ function simStep() {
       koEffects(p);
       if (gameMode !== 'training') {
         p.stocks--;
+        p.staleQueue = [];
         if (p.stocks <= 0) { matchState = "gameOver"; showOver(); }
       }
       p.hp = 0;
@@ -2224,7 +2239,7 @@ function render() {
 }
 
 function restartMatch() {
-  players.forEach(p => { p.stocks = START_STOCKS; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });
+  players.forEach(p => { p.staleQueue = []; p.stocks = START_STOCKS; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });
   resetPositions();
   particles = [];
   effects = [];
