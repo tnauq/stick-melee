@@ -441,7 +441,7 @@ The goal: a Melee player picks up Stick and finds every competitive technique wh
 ## M1 movement
 
 ### M1-MOV-01 Initial dash and dash-dance
-status: ASSIGNED 85452f3 (pass item 5, tests section 117)
+status: DONE d69fa39 (initial dash, dash-dance, run, run turnaround `runturn`; follow-ups RD69 at review d69fa39: run state survives airtime / actions / hits, the turnaround continues in the air, TurnRun -> Run)
 area: move   deps: M0-MOV-03, M0-INPUT-02   size: M
 why: Melee neutral is built on dash-dancing: during the initial dash (Fox 11 frames, Marth 15 [verify]) a flick the other way starts a new initial dash in the opposite direction with no turnaround.
 spec: New ground states `dash` (initial dash, per-fighter `initialDash` frames, fixed speed curve: an impulse on frame 1 up to the fighter's `dash` speed) and `run` (after the initial dash if the stick is still held past `STICK.dash`). A flick opposite during `dash` = new `dash` the other way, so it can be repeated indefinitely. Stick 10 frames, Zip 11, Brick 13 (Melee Mario / Fox / Bowser, SmashWiki "Dash"; corrected 2026-12-05).
@@ -449,7 +449,7 @@ done when: tests: alternating flicks every 8 frames for 120 frames keep the play
 phone: stick past `STICK.dash` (touch radius mapped). Quick left-right swipes dash-dance.
 
 ### M1-MOV-02 Run, run brake, run turnaround
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec. The `runturn` state exists since d69fa39 (M1-MOV-01) with a placeholder RUNTURN_FRAMES 20 for every fighter; this item sets the per-fighter values and adds the run brake)
 area: move   deps: M1-MOV-01   size: M
 why: Missing states. In Melee, releasing the stick during run gives a run brake (skid, Fox 18 frames [verify]). Reversing gives a run turnaround (slower, with its own frames). From both you can jump, shield, or crouch (crouch from run is immediate).
 spec: States `runbrake` (per-fighter frames, can act with jump, shield, upsmash, grab), `runturn`. Crouch from run cancels into `crouch`. The jump and shield cancels are what make "run → shield → wavedash" work.
@@ -464,7 +464,7 @@ done when: tests at deflections 0.3/0.5/0.75 give the 3 speeds.
 phone: radius of the touch stick.
 
 ### M1-MOV-04 Smash turn, tilt turn, pivot
-status: ASSIGNED ba27cf8 (tilt turn: [READY] item 39, tests section 119; pivot and smash-turn dash timing still TODO)
+status: ASSIGNED d69fa39 (tilt turn: pass item 2, tests section 119; pivot and smash-turn dash timing still TODO)
 area: move   deps: M1-MOV-01   size: S
 why: Melee: a small tilt the other way turns you without moving (tilt turn). A flick the other way at standstill starts a dash (smash turn). A pivot is a 1-frame dash reversal that leaves you standing (allows pivot ftilt/fsmash). `pivot` already appears 6 times in the code: check what it does.
 spec: `turn` state (Melee: 11 frames for every character, SmashWiki "Turn"; no walking until it ends, most moves allowed; a pivot = the 1 standing frame of a dash reversal, Melee window 1 frame). A tilt input during turn's first frame = tilt in the new direction. Pivot = a dash flick reversed on the frame the dash starts, giving `standing` facing the new direction with dash momentum (slide).
@@ -523,7 +523,7 @@ spec: A table of states and whether jump cancels them. The implementer checks ea
 done when: one test per row of the table.
 
 ### M1-MOV-12 Ceilings and ceiling tech
-status: ASSIGNED d0c27b6 ([READY] item 38, after item 15; tests section 118)
+status: ASSIGNED d69fa39 (pass item 3, tests section 118)
 area: tech   deps: M1-HIT-02   size: S
 why: Melee allows teching a ceiling (stage underside) when launched upward into it. Our stage underside (depth 130) only stops the player.
 spec: `ceiltech` action (like walltech, hold the player at the ceiling, 18 frames). Same timing as the wall tech: shield within `TECH_WINDOW` before contact. A non-tech bounces (ceiling bounce at half speed, see M1-HIT-02).
@@ -547,7 +547,7 @@ spec: `jab2` and `jab3` attacks, each started by an A press during the previous 
 done when: tests: A pressed 3 times in time does 3 different moves. The rapid jab hits every 3 frames while A is held, ending 6 frames after release.
 
 ### M1-ATK-03 Dash attack, dash cancel options
-status: ASSIGNED 85452f3 (dash attack route: pass item 3, tests section 115; JC up-smash / JC grab routes still TODO)
+status: TODO (dash-attack route DONE 6e37b33, section 115; JC up-smash and JC grab routes still TODO)
 area: atk   deps: M1-MOV-01   size: S
 why: Melee: A during initial dash = dash attack. During run = dash attack. A smash during initial dash = an upsmash/fsmash out of dash [verify: fsmash out of dash is possible only after a dash-dance flick]. Jump-cancelled upsmash (JC upsmash) out of run.
 spec: Implement the routing table: initial dash + A = dash attack. Run + up-flick-A = JC upsmash (jump then upsmash on jumpsquat frame 1). Run + shield then A = JC grab.
@@ -766,7 +766,7 @@ spec (corrected 2026-12-05, SmashWiki "Port"): Melee has no grab clank: same-fra
 done when: tests for a simultaneous grab and for a regrab after release.
 
 ### M1-GRAB-04 Pummel speed and pummel damage per fighter
-status: ASSIGNED 85452f3 (pass item 2, tests section 114)
+status: DONE d3f3767 (flat 3% per pummel, 24 frames, measured by section 114; pummels are not in the frame-data golden file because they are not attacks)
 area: grab   deps: M0-GRAB-03   size: S
 why: Pummel = 2 damage every 16 frames for everyone. Melee varies (fast weak pummels, slow strong ones).
 spec (corrected 2026-12-05, SmashWiki "Pummel"): in Melee every pummel deals 3% and most last 24 frames, so no per-fighter variety: 3% / 24 frames for all. Stale-move counting of pummels (review 85452f3, SmashWiki "Pummel": "all pummels deal 3%", pummels are used "to restore moves from stale-move negation"): pummels enter the stale queue, their own damage stays a flat 3%.
@@ -811,7 +811,7 @@ spec: Down held past `STICK.platformDrop` while falling = pass through soft plat
 done when: tests: falling with down held passes through a soft platform. Neutral lands.
 
 ### M1-TECH-05 Ledge stall and planking (rules-limited)
-status: ASSIGNED 85452f3 (counter: pass item 4, tests section 116; the limit itself is M3-RULE-05)
+status: DONE 53f3b79 (p.ledgeGrabs; the limit itself is M3-RULE-05)
 area: tech   deps: M0-LEDGE-01   size: S
 why: Melee allows ledge stalling (grab, drop, regrab with invincibility each time). Tournament rule sets limit ledge grabs to 60 in timeouts [verify: LGL rule]. Needed for Competitive presets.
 spec: Count ledge grabs per player per match (`p.ledgeGrabs`). The rule set's LGL decides a timeout tiebreak (M3-RULE-05).
@@ -1270,7 +1270,7 @@ spec: `activeHitboxes` returns capsules (previous centre → current centre, rad
 done when: test: a dummy hitbox moving 60 units per frame past a target hits it; a slow move's reach stays within ±2 of its current value (all reach tests unchanged).
 
 ### M1-HIT-10 Grounded-only and aerial-only hitboxes
-status: ASSIGNED 92606a4 ([READY] item 41 in REVIEW.md Backlog; tests section 121)
+status: ASSIGNED d69fa39 (pass item 4, tests section 121)
 area: hit   deps: -   size: S
 why: Some hitboxes only hit grounded targets (Golem's head slam bury) or only aerial ones (anti-air hits). Rest's hitbox and some throws need special targeting.
 spec: Hitbox `targets: 'all'|'ground'|'air'`.
@@ -1284,7 +1284,7 @@ spec: Hitbox `setKB: n` replaces the percent part of the formula: KB = ((((10 ×
 done when: tests: a setKB hit gives the same KB at 0% and 150%; it still depends on weight.
 
 ### M1-HIT-12 Command grabs and hitbox-triggered grabs
-status: ASSIGNED 92606a4 ([READY] item 42 in REVIEW.md Backlog; tests section 121)
+status: ASSIGNED d69fa39 (pass item 5, tests section 121)
 area: grab   deps: M0-GRAB-02   size: M
 why: Ogre's side-B and up-B, Mimic's inhale and Hook's tether are grabs started by a hitbox, not by the grab button. They beat shields and can't be teched.
 spec: Hitbox `grab: { action: 'chokeslam'|'inhale'|... }`: on contact with a non-intangible target, start the grab action for both players. Grab immunity rules (M1-GRAB-03) apply.

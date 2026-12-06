@@ -1,3 +1,12 @@
+## 2026-12-05T22:50:02-06:00 [REVIEW] reviewed d69fa39
+- Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2581 lines, parses, all checks pass).
+- Tests: 558/558 (8 TODO lines promoted in sections 114-117 and 143; new section 144 with 3 TODO lines for RD69); TODO 0/35.
+- DEV_RULES violations: none (5 commits, one per item, in order, diffs match their entries). The pass again stopped after the assigned items with 30 [READY] backlog items open (step 5).
+- Verified: R854 (`f5386b7`), M1-GRAB-04 (`d3f3767`), M1-ATK-03 dash-attack route (`6e37b33`), M1-TECH-05 (`53f3b79`), M1-MOV-01 (`d69fa39`, with three gaps found by play-test: run state survives airtime / dash grab / hits, the run turnaround continues 17 frames in the air, a held turnaround ends in a new initial dash instead of a run).
+- Roadmap: DONE M1-MOV-01, M1-GRAB-04, M1-TECH-05; M1-ATK-03 back to TODO for the JC routes (dash-attack route done); ASSIGNED d69fa39: M1-MOV-04 (tilt turn), M1-MOV-12, M1-HIT-10, M1-HIT-12; M1-MOV-02 notes the placeholder RUNTURN_FRAMES.
+- Assigned: 1. RD69 run-state follow-ups, 2. M1-MOV-04 tilt turn, 3. M1-MOV-12 ceiling tech, 4. M1-HIT-10 ground/air-only hitboxes, 5. M1-HIT-12 command grabs; then [READY] backlog from item 40.
+- GDD: systems list (d69fa39 batch), ground-movement deviation row updated.
+
 ## 2026-12-05T22:21:08-06:00 [IMPLEMENT] M1-MOV-01: initial dash, dash-dance, run and run turnaround
 - Added initialDash: 10/13/11 to Stick/Brick/Zip FIGHTERS after dash.
 - const RUNTURN_FRAMES = 20; (GDD deviation: unverified for cast) and runturn: { dur: RUNTURN_FRAMES } in ACTIONS.
