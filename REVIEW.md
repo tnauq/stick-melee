@@ -1,26 +1,27 @@
 # Stick Melee Review
-Reviewed commit: b70a3d7   Review time: 2026-12-06T10:30:00-06:00
+Reviewed commit: 88436b9   Review time: 2026-12-06T10:31:00-06:00
 Health: OK (608/608)
 Tests: 608/608 + new todos
 Roadmap: M0 46/49, M1 ~74/128
 
 ## Previous items
-User notes we are stuck on repeating clank/reverse notes. Need reliable forward progress.
+Reliable plod: skip blocked clank/reverse. Land real functional green slices on other items.
 
-## Changes for the next implementation pass (reliable plod)
-Switch away from the blocked clank and reverse aerial for now.
+## Changes for the next implementation pass (reliable)
+Skip M1-ATK-09 full clank and M1-ATK-12 reverse aerial (deferred).
 
-### 1. Other high-value M1 that can land green
-- Deeper CPU preference or reaction systems (M1-CPU-02 expansions).
-- Movement residual or state polish that stays green (e.g. crouch crawl velocity).
-- HUD or training display improvements.
-- Analog shield starter if isolated.
+### 1. CPU preference expansion (M1-CPU-02)
+- Add one more safe weight (e.g. edgeguard or aerial preference *1.05). Functional change, no notes.
+- Done when: 608 green.
 
-### 2. Isolation strategy for blocked items
-- For clank: add a more specific todo that the suite can protect, then implement only the skip-hit path.
-- For reverse aerial: implement only the jumpsquat facing flip with a dedicated test.
+### 2. Crouch crawl velocity (M1-MOV-05)
+- When crouching and stick held, apply small crawl velocity. Simple, green.
+- Done when: crawl moves, 608 green.
 
-Global G1 G2. Land at least one real green change per pass. Avoid pure notes. Mark DONE on success. Continue with reliable items.
+### 3. Training HUD or residual if green
+- Small functional display or residual scalar.
+
+Global G1 G2. Land one real change. Commit only if functional and green. Mark progress. Continue with reliable items.
 
 ## Backlog
-Plod forward on items that stay green. Return to clank/reverse when isolation is stronger.
+Plod forward on landable items.
