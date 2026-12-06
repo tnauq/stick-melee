@@ -1,25 +1,24 @@
 # Stick Melee Review
-Reviewed commit: 795c52c   Review time: 2026-12-06T10:10:00-06:00
+Reviewed commit: 28931c3   Review time: 2026-12-06T10:13:00-06:00
 Health: OK (608/608)
-Tests: 608/608
-Roadmap: M0 46/49, M1 ~74/128
+Tests: 608/608 + new todos
+Roadmap: M0 46/49, M1 ~74/128 (todos added)
 
 ## Previous items
-User chose option 3 then 1: add missing tests first, then attack real systems, try twice if fails.
+Option 3 done: todos for clank and reverse aerial added. Markers for attempts on main.
 
 ## Changes for the next implementation pass
-### 1. Add missing tests (option 3)
-- Strengthen or add todo() for mutual clank (M1-ATK-09): both grounded active, |dmg|<=9, overlap -> both rebound, no hit applied.
-- Strengthen or add todo() for reverse aerial (M1-ATK-12): opposite stick flips facing on fair/bair.
-- Done when: tests present and fail as expected until implement.
+### 1. Real mutual clank check (M1-ATK-09, try twice)
+- Before applyHit: if both onGround && attackFrame > 0 && |dmg|<=9 && overlap, startAction both to 'rebound' and skip hit.
+- Validate against the new todo. If fails, refine once and try again.
+- Done when: clank todo PASS, 608 green.
 
-### 2. Attack real clank (option 1, try twice)
-- Implement the mutual check before applyHit. Validate. If fails, refine once and try again. Mark DONE if todo PASS and 608 green.
+### 2. Real reverse aerial (M1-ATK-12, try twice)
+- On fair/bair start, if stick opposite facing, flip facing.
+- Validate against the new todo. Refine once if fails.
+- Done when: reverse todo PASS, 608 green.
 
-### 3. Attack reverse aerial (try twice)
-- Implement facing flip on opposite stick. Validate. Refine once if fails. Mark if green.
-
-Global G1 G2. Add tests, then implement. Continue after.
+Global G1 G2. Implement against the todos. Mark DONE on success. Continue after.
 
 ## Backlog
-After these, continue high-value.
+After these land, continue high-value systems.
