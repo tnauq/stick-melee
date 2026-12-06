@@ -1,7 +1,7 @@
 # Stick Melee Changelog
 
 ## 2026-12-06
-- High-value: squatT entry transition for M1-MOV-05 (e2e5e8e)
-- Reverse aerial attempted and reverted (broke bair test)
-- Jab2 on main, CPU tech weight local
+- High-value: rebound action + cleaner clank marker (c097308)
+- SquatT entry transition on main
+- Reverse aerial and crouch pose note reverted
 - Existing 608/608 green
