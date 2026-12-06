@@ -1,3 +1,9 @@
+## 2026-12-05T23:42:53-06:00 [IMPLEMENT] M1-GRAB-02: jump-cancelled grab from jumpsquat
+- Above the grab line: if grabPressed while onGround and jumpsquat > 0, clear jumpsquat, dashT, running and vx so the grab below fires as a standing grab.
+- check.sh: OK (558 passed)
+- TODO-PASS  [READY] M1-GRAB-02: Z pressed during jumpsquat (out of a run) grabs on the ground instead of jumping (Melee jump-cancelled grab)  ({"act":"grab","ground":true})
+- PASS  M1-GRAB-02 (shield grab): A or Z while shielding = grab (Melee)  (["grab","grab"])
+
 ## 2026-12-05T23:40:43-06:00 [IMPLEMENT] M1-ATK-08: atkRoute wrapper for pending attack resolution
 - function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); } above chooseAttack.
 - The two pending-attack resolution calls now use atkRoute instead of chooseAttack.

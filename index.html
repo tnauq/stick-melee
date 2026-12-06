@@ -1289,6 +1289,7 @@ function controlPlayer(p, inp) {
     }
   }
   // Dedicated grab (Z). In the air Z is a light neutral-air.
+  if (inp.grabPressed && p.onGround && p.jumpsquat > 0 && !attacking && !p.pending) { p.jumpsquat = 0; p.dashT = 0; p.running = false; p.vx = 0; }
   if (inp.grabPressed && !attacking && !p.pending && p.jumpsquat === 0) {
     if (p.onGround) { startAction(p, Math.abs(p.vx) >= p.s.dash * 0.7 ? 'dashgrab' : 'grab'); return; }
     startAttack(p, 'nair'); return;
