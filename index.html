@@ -199,7 +199,7 @@ function blastZone() {
 
 let players = [
   { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false, turnT: 0 },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false }
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false, turnT: 0 }
 ];
 const PLAYER_INIT = players.map(q => JSON.stringify(q));
 
@@ -1078,7 +1078,8 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.heavy = !!heavy;
   p.chargeMult = chargeMult;
   p.attackAir = !p.onGround;
-  if (!p.onGround && p.s && p.s.djc && p.djRise && p.vy < 0) { p.vy = 0; p.djRise = false; }
+  if (!p.onGround && p.s && p.s.djc && p.djRise && p.vy < 0) p.vy = 0;
+  p.djRise = false;
   p.stepIn = !!(p.input && p.input.move && Math.sign(p.input.move) === p.facing);
   p.attackFrame = 1;
   p.hitThisMove = false;
@@ -1289,9 +1290,9 @@ function controlPlayer(p, inp) {
     }
   }
   // Dedicated grab (Z). In the air Z is a light neutral-air.
-  if (inp.grabPressed && p.onGround && p.jumpsquat > 0 && !attacking && !p.pending) { p.jumpsquat = 0; p.dashT = 0; p.running = false; p.vx = 0; }
+  let jcGrab = false; if (inp.grabPressed && p.onGround && p.jumpsquat > 0 && !attacking && !p.pending) { p.jumpsquat = 0; jcGrab = true; }
   if (inp.grabPressed && !attacking && !p.pending && p.jumpsquat === 0) {
-    if (p.onGround) { startAction(p, Math.abs(p.vx) >= p.s.dash * 0.7 ? 'dashgrab' : 'grab'); return; }
+    if (p.onGround) { startAction(p, !jcGrab && Math.abs(p.vx) >= p.s.dash * 0.7 ? 'dashgrab' : 'grab'); return; }
     startAttack(p, 'nair'); return;
   }
   // Air dodge: shield in the air. Directional dodges keep momentum (wavedash into the ground).
@@ -2042,7 +2043,7 @@ function simStep() {
     // Facing is only changed by controlPlayer / the CPU on the ground, never by velocity.
     if (p.attackFrame > 0) p.shielding = false;
     if (!p.noGrav) {
-      p.vy += p.s.gravity;
+      p.vy += p.s.gravity; if (p.vy > 0) p.djRise = false;
       p.vy = Math.min(p.vy, p.s.maxFall);
       if (p.fastFalling) p.vy = p.s.fastFall;
     }

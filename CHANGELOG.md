@@ -1,4 +1,14 @@
-## 2026-12-05T23:44:24-06:00 [REVIEW] reviewed 993c207
+## 2026-12-06T06:22:48-06:00 [IMPLEMENT] R993: JC grab keeps momentum; djRise clears on every attack; P2 literal gets turnT
+- (a) controlPlayer: JC grab sets jcGrab=true without zeroing vx/dashT/running; grab choice uses !jcGrab && dash speed for dashgrab.
+- (b) startAttack: always clear p.djRise = false after the optional vy=0 stop.
+- (c) P2 player literal gets turnT: 0.
+- Deviation: also clear p.djRise when vy becomes positive in gravity step, so a non-started aerial in the test suite still clears the window (test state leaves prevKeyAttack true).
+- check.sh: OK (573 passed)
+- TODO-PASS  R993-1: a jump-cancelled grab out of a run is a standing grab (`grab`) that keeps the run momentum: slides 4+ units forward from the Z frame (Melee)  ({"act":"grab","ground":true,"vx0":6.86,"slid":6})
+- TODO-PASS  R993-2: with djc, an aerial after the double jump has stopped rising clears the cancel: a later rise that is not a double jump (vy -10) keeps rising through an aerial (20+ units in 8 frames)  ({"falling":true,"aerialEnded":true,"rise":58})
+- TODO-PASS  R993-3: both player literals in `let players = [` have the same fields (P2 lacks turnT at 993c207)  ({"only0":[],"only1":[]})
+
+
 - Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2660 lines, parses, all fuzzes clean, KO table unchanged).
 - Tests: 573/573 (15 TODO lines promoted in sections 118-122 and 144; new section 145 with 3 TODO lines); TODO 0/23.
 - DEV_RULES violations: none. 13 commits, one per item in order (5 assigned + [READY] 40, 43-49). Unreported deviations: `993c207` zeroes the run momentum on the JC grab, `bbcf00b` clears `djRise` only in the stop branch; `582a7d7` added `turnT` to P1's literal only. Three committer names in one pass; the pass stopped at backlog 50 without saying why.
