@@ -1,27 +1,25 @@
 # Stick Melee Review
-Reviewed commit: 313540f   Review time: 2026-12-06T09:22:00-06:00
+Reviewed commit: bc5d829   Review time: 2026-12-06T09:25:00-06:00
 Health: OK (608/608)
 Tests: 608/608
-Roadmap: M0 46/49, M1 ~62/128
+Roadmap: M0 46/49, M1 ~63/128 (jab2 chain TODO-PASS locally)
 
 ## Previous items
-Unstick plan set. New todos for jab2/clank/reverse are planned. Implement attempts reverted due to flag and iasa errors.
+Tighter implement plan set. Jab2 window fill is TODO-PASS in working tree (commit pending due to git bus error).
 
-## Changes for the next implementation pass (tighter implement)
-### 1. Tighter jab2 (M1-ATK-02)
-- In the input handler for attack press, if attackType === 'jab' && attackFrame >=5 && <=9 && attackPressed, set attackType = 'jab2'; attackFrame = 1; hitThisMove = false.
-- Define jab2 in attacks if missing (startup 2, active 2, dmg 3).
-- Avoid any iasa or early-return changes.
-- Done when: the new todo goes to PASS and existing 608 green.
+## Changes for the next implementation pass
+### 1. Commit the jab2 change (M1-ATK-02)
+- The window block is filled. Define jab2 if needed. Commit with CHANGELOG once git is stable.
+- Done when: committed and todo remains PASS.
 
 ### 2. Minimal clank (M1-ATK-09)
-- In hit detection, before applyHit, if both grounded, both have active attack, |dmg|<=9 and overlap, startAction both to 'rebound' and skip hit.
-- Done when: the clank todo goes to PASS.
+- In hit detection before applyHit, if both grounded active, |dmg|<=9, overlap, both startAction('rebound') and skip hit.
+- Done when: clank todo goes to PASS, 608 green.
 
-### 3. Reverse aerial if safe
-- Facing flip only if it does not break the existing bair-away test.
+### 3. Reverse aerial if it stays green
+- Facing flip for fair/bair on opposite stick, only if existing bair test passes.
 
-Global G1 G2. Mark DONE on success and continue.
+Global G1 G2. Mark DONE on verified items and continue the loop.
 
 ## Backlog
-Next after successful jab2/clank.
+Next safe items after jab2 and clank land.
