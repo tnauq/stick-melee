@@ -76,6 +76,8 @@ canvas { display: block; width: 100vw; height: 100vh; }
     <div class="btn" id="special">B</div>
     <div class="btn" id="attack">A</div>
     <div class="btn" id="shield">S</div>
+    <div class="btn" id="zbtn">Z</div>
+    <div class="btn" id="jbtn">J</div>
   </div>
 </div>
 <script>
@@ -101,7 +103,7 @@ let gameMode = 'versus';
 const training = { cpuMode: 'cpu', combo: 0, lastMove: null, lc: { ok: 0, total: 0 } };
 let frame = 0;
 // Touch button state (written by touch handlers, read once per frame by sampleP1Input)
-const touch = { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
+const touch = { shield: false, attack: false, special: false, grab: false, jump: false, attackQueued: false, specialQueued: false };
 const TOUCH_BUFFER = 3;
 
 function resize() {
@@ -1172,9 +1174,9 @@ function sampleP1Input(p, slot = 0) {
   if (mag < STICK.smash) S.flickHeld = false;
   const smashFlick = S.flickT <= (analog ? 2 : 0);
   // Tap-jump: up jumps. On the analog stick, a gentle tilt up (0.35-0.6) is "up" for attacks without jumping.
-  const jump = (analog ? stickY < -STICK.smash : ky < 0) || gpJump;
+  const jump = (analog ? stickY < -STICK.smash : ky < 0) || gpJump || !!T.jump;
   const attackHeld = any(KM.attack) || T.attack || gpAttack;
-  const grabHeld = any(KM.grab) || gpGrab;
+  const grabHeld = any(KM.grab) || gpGrab || !!T.grab;
   const specialHeld = any(KM.special) || T.special || gpSpecial;
   p.input = {
     stickX, stickY, analog,
@@ -2737,6 +2739,8 @@ function bindButton(id, onDown, onUp) {
 bindButton('attack', () => { touch.attackQueued = TOUCH_BUFFER + 1; touch.attack = true; }, () => { touch.attack = false; });
 bindButton('special', () => { touch.specialQueued = TOUCH_BUFFER + 1; touch.special = true; }, () => { touch.special = false; });
 bindButton('shield', () => { touch.shield = true; }, () => { touch.shield = false; });
+bindButton('zbtn', () => { touch.grab = true; }, () => { touch.grab = false; });
+bindButton('jbtn', () => { touch.jump = true; }, () => { touch.jump = false; });
 
 canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });
 
@@ -2757,7 +2761,7 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => { keys[e.code] = false; });
 window.addEventListener('blur', () => {
   for (let k in keys) keys[k] = false;
-  touch.shield = false; touch.attack = false; touch.special = false;
+  touch.shield = false; touch.attack = false; touch.special = false; touch.grab = false; touch.jump = false;
 });
 </script>
 </body>

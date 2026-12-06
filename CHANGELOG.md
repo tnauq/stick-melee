@@ -1,4 +1,11 @@
-## 2026-12-06T06:30:45-06:00 [IMPLEMENT] M1-ATK-01: Smash by flick
+## 2026-12-06T06:33:36-06:00 [IMPLEMENT] M1-TOUCH-02 / M1-TOUCH-04: Touch Z (grab) and J (jump) buttons
+- Added #zbtn and #jbtn after #shield; touch.grab and touch.jump; bindButton for both; clear in reset.
+- sampleP1Input: grabHeld ORs !!T.grab; jump ORs !!T.jump (short tap = short hop, hold = full via normal rules).
+- check.sh: OK (573 passed)
+- TODO-PASS  M1-TOUCH-02: the touch Z button (#zbtn) grabs  (grab)
+- TODO-PASS  M1-TOUCH-04: the touch J button (#jbtn): a 2-frame tap = short hop, held = full hop (higher by 40+)  (short 91, full 197)
+
+
 - In sampleP1Input: smashFlick detection using STICK.tilt/smash thresholds and lowAge/flickT (analog 2 frames, keyboard 0).
 - smashFlick added to p.input; pending.flick = !!inp.smashFlick && inp.attackPressed.
 - In chooseAttack ground light route, before dashatk: if pending.flick, return usmash/dsmash/fsmash (facing update).
