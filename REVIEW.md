@@ -1,11 +1,11 @@
 # Stick Melee Review
-Reviewed commit: c0c68e5   Review time: 2026-12-06T10:06:00-06:00
+Reviewed commit: 654e1d6   Review time: 2026-12-06T10:08:00-06:00
 Health: OK (608/608)
 Tests: 608/608
-Roadmap: M0 46/49, M1 ~73/128 (crouch transition on main)
+Roadmap: M0 46/49, M1 ~74/128 (rebound confirmed on main)
 
 ## Previous items
-High-value focus. Rebound + crouch transition on main. Full clank deferred. Reverse aerial blocked.
+High-value focus. Rebound action confirmed on main. Crouch transition on main. Full clank deferred. Reverse aerial blocked.
 
 ## Changes for the next implementation pass (high-value)
 ### 1. Real mutual overlap check (M1-ATK-09)
