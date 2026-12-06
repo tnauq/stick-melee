@@ -2076,6 +2076,8 @@ function simStep() {
   if (matchState !== "playing") return;
   emit('music', 'tick');
   if (countdown > 0) { countdown--; if (countdown % 60 === 0) emit('sfx', 'count', countdown === 0); return; }
+  // HUD percent roll-up (presentation only)
+  players.forEach(q => { const s0 = q.hpShown || 0; if (q.hp <= s0) { q.hpShown = q.hp; q.hpTarget = q.hp; } else { if (q.hpTarget !== q.hp) { q.hpRoll = (q.hp - s0) / 6; q.hpTarget = q.hp; } q.hpShown = Math.min(q.hp, s0 + q.hpRoll); } });
   if (slowmo > 0) { slowmo--; if (slowmo % 2 === 1) return; }
   if (screenFlash > 0) screenFlash--;
   updateBlood();
@@ -2397,8 +2399,9 @@ function drawHudPanel(p, cx, top) {
   ctx.font = 'bold 12px monospace'; ctx.fillStyle = p.color;
   ctx.fillText((isCpu(p) ? 'CPU ' : 'P' + (p.id + 1) + ' ') + p.s.name.toUpperCase(), cx, top + 12);
   ctx.font = 'bold 34px monospace'; ctx.lineWidth = 5; ctx.strokeStyle = '#000';
-  const txt = Math.floor(p.hp) + '%';
-  ctx.strokeText(txt, cx + sh, top + 46 + sh); ctx.fillStyle = pctColor(p.hp); ctx.fillText(txt, cx + sh, top + 46 + sh);
+  const shown = p.hpShown === undefined ? p.hp : p.hpShown;
+  const txt = Math.floor(shown) + '%';
+  ctx.strokeText(txt, cx + sh, top + 46 + sh); ctx.fillStyle = pctColor(shown); ctx.fillText(txt, cx + sh, top + 46 + sh);
   for (let i = 0; i < Math.max(0, p.stocks); i++) {
     ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(cx - (p.stocks - 1) * 9 + i * 18, top + 62, 6, 0, Math.PI * 2); ctx.fill();
   }

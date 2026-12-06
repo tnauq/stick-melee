@@ -1,3 +1,9 @@
+## 2026-12-06T02:19:50-06:00 [IMPLEMENT] M1-HUD-01: HUD percent rolls up
+- simStep after countdown: presentation hpShown/hpRoll/hpTarget rolls up over ~6 frames.
+- drawHudPanel uses Math.floor(shown) + '%' and pctColor(shown).
+- check.sh: OK (588 passed)
+- TODO-PASS  M1-HUD-01: a 30% hit rolls the HUD percent up over ~6 frames (3+ distinct rising values, 30 by frame 7), not at once  (5,10,15,20,25,30,30,30)
+
 ## 2026-12-06T02:16:33-06:00 [IMPLEMENT] M1-INP-04: Keyboard C-stick on numpad
 - KEYMAP_1P adds cUp/cLeft/cRight/cDown = Numpad8/4/6/2.
 - sampleP1Input: keyboard C-stick flick (edge via prevKC) after pad cstick, before tapJump.
