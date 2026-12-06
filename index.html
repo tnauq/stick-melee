@@ -198,7 +198,7 @@ function blastZone() {
 
 let players = [
   { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0 },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [] }
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0 }
 ];
 
 players.forEach(p => setFighter(p, 'stick'));
@@ -1851,6 +1851,7 @@ function presentEvents() {
 }
 function simStep() {
   frame++;
+  if (suddenDeathMsgT > 0) suddenDeathMsgT--;
   if (matchState === "menu") emit('music', 'tick');
   if (matchState !== "playing") return;
   emit('music', 'tick');
@@ -2276,7 +2277,6 @@ function render() {
   if (poseViewer >= 0) { ctx.textAlign = 'center'; ctx.fillStyle = '#ff0'; ctx.font = '16px monospace'; ctx.fillText('POSE: ' + POSE_VIEW_LIST[poseViewer] + '  (P = next)', cssW / 2, cssH - 12); }
   ctx.textAlign = 'left';
   msgEl.textContent = suddenDeathMsgT > 0 ? 'SUDDEN DEATH' : '';
-  if (suddenDeathMsgT > 0) suddenDeathMsgT--;
 }
 
 function restartMatch() {

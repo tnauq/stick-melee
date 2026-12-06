@@ -1,3 +1,10 @@
+## 2026-12-05T21:13:33-06:00 [IMPLEMENT] R717: sudden-death banner counted by the sim; powershield fields in P2's literal
+- Moved suddenDeathMsgT decrement from render() to simStep() right after frame++ so the banner duration is independent of display refresh rate.
+- Added shieldAge: 0, powershieldT: 0 to the { id: 1 } player literal (P1 already had them).
+- check.sh: OK (542 passed)
+- TODO-PASS  R717-1: the SUDDEN DEATH banner stays up 88-90 updates after a double last-stock KO, rendered twice per update (timer counted in simStep, render() only reads it), and never shows in a normal match  (shown for 89 updates (2 renders each), normal match 0)
+- TODO-PASS  R717-2: a freshly booted game has shieldAge 0 and powershieldT 0 on both players (player literals)  ([[0,0],[0,0]])
+
 ## 2026-12-05T20:49:35-06:00 [REVIEW] reviewed 717728e
 - Health: OK (check.sh OK, index.html 2558 lines, parses, all fuzzes clean, KO table unchanged).
 - Tests: 542/542 checks (6 TODO lines promoted in sections 104-108; new section 142 with 2 TODO lines); TODO 0/46 (9 for the 6 assigned items).
