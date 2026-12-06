@@ -1,3 +1,12 @@
+## 2026-12-06T05:19:13-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b1
+- Attempted stage 1: added cpuBlankInput/cpuStick helpers, rewrote cpuThink to drive via c.input/c.cpu for DI/ledge/actions/shield/dummies, moved call site to input phase before physics, removed old CPU block and cpuLedgeWait/isCpu ledge branch.
+- Deviation: none from spec for stage 1 (neutral/recovery still direct writes).
+- check.sh: FAIL (605 passed, 3 failed: Haymaker whiffs over crouching (18), Hard CPU wall kick 0/8 recovered 8/8, M0-HIT-09d wall-jump 0/2). Assigned TODOs for b1 passed (3x TODO-PASS M1-CPU-01b1, guard 16/16). Later stages still FAIL as expected.
+- Reverted index.html to keep game intact (call site move before physics broke wall-jump recovery timing for CPU). Later stages not attempted.
+- TODO-PASS  M1-CPU-01b1: cpuThink runs in the input phase ... ({"calls":10660,"frames":10800,"cpuObj":6,...})
+- TODO-PASS  M1-CPU-01b1: the CPU drops its shield ... ({"drops":27,"dropNoLag":0})
+- TODO-PASS  M1-CPU-01b1: ledgeOptions has no isCpu branch ... ({"ledgeIsCpu":false,...})
+
 ## 2026-12-06T04:48:39-06:00 [REVIEW] reviewed 2cebb50
 - Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2969 lines, parses, all fuzzes clean, KO table unchanged).
 - Tests: 608/608 (sections 153 M1-HUD-04c and 154 M1-INP-02b promoted; new guard check: CPU ledge options 16/16 seeds); TODO 0/6. Section 152 split into staged TODO lines M1-CPU-01b1 (x3), M1-CPU-01b2, M1-CPU-01b3 (x2), with per-call-class change counts and noSquat / dropNoLag diagnostics. Test bugs fixed: section 26b counted CPU attacks as attackFrame === 1, which a CPU starting attacks in the input phase never shows (now counts new attacks); section 56 required the literal wallJump(c) (now also accepts a CPU that presses jump); the m-pad menu check now allows m-controls between m-pad and m-start (the implementer's reported deviation was right). tools/pass-order.txt rewritten.
