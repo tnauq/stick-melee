@@ -1,3 +1,11 @@
+## 2026-12-05T20:19:00-06:00 [IMPLEMENT] M1-HIT-11 Melee set knockback
+- Added setKB(s, bkb, kbg, weight) next to meleeKB using fixed-knockback formula (1 + 10*s/20)
+- In applyHit: use setKB when opts.setKB != null, else meleeKB
+- Attack hit call passes setKB: ah.setKB
+- check.sh: OK (536 passed)
+- TODOs:
+  TODO-PASS  M1-HIT-11: set knockback (opts.setKB / hitbox setKB): the same KB at 0% and 150% (75.4 for setKB 80, bkb 0, kbg 100, weight 100), still weight-dependent: Zip (80) tumbles (> 80 KB) like Melee lightweights under a shine, Brick (125) does not  (stick 0% 75.40, 150% 75.40, zip 81.78 (tumble true), brick 69.02 (tumble false))
+
 ## 2026-12-06T02:18:46-06:00 [IMPLEMENT] M1-HIT-11 Melee set knockback
 - Added setKB(s, bkb, kbg, weight) next to meleeKB: percent term replaced by 1 + 10*s/20
 - In applyHit: const wt = ...; let kb = opts.setKB != null ? setKB(...) : meleeKB(...)
