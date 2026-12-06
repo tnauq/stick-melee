@@ -33,6 +33,7 @@ check('STAGES has battlefield', !!STAGES.battlefield);
 const p = { hp: 0, s: { weight: 100 } };
 const kb = sim.meleeKB(p, 5, 10, 50);
 check('meleeKB returns number', typeof kb === 'number' && kb > 0);
+check('meleeKB scales with dmg', sim.meleeKB(p, 10, 10, 50) > kb);
 
 console.log(`\nPure checks: ${passes} pass, ${failures} fail`);
 process.exit(failures ? 1 : 0);
