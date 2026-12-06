@@ -927,7 +927,7 @@ function pushStale(p, move) {
 }
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   if (victim.invincible > 0) { attacker.hitstop = Math.max(attacker.hitstop || 0, hitlagFrames(dmg)); emit('particles', victim.x, victim.y - 20, 4, 0); return; }
-  victim.diPending = false;
+  victim.diPending = false; victim.dashT = 0; victim.running = false;
   victim.asdiPending = false;
   if (victim.shielding || victim.shieldStun > 0) {
     const powershield = victim.shieldAge >= 1 && victim.shieldAge <= POWERSHIELD_FRAMES;
@@ -1271,6 +1271,7 @@ function controlPlayer(p, inp) {
   p.shielding = !!inp.shield && p.onGround && !attacking && !p.pending && p.jumpsquat === 0 && p.shieldHP > 0;
   if (wasShield && !p.shielding && !inp.shield && p.onGround && !attacking && !p.pending && !inp.jumpPressed) { startAction(p, 'shieldrelease'); return; }
   // Horizontal movement
+  if (!p.onGround) { p.dashT = 0; p.running = false; }
   if (p.onGround) {
     const free = !attacking && !p.pending && !p.shielding && p.jumpsquat === 0;
     const dir = Math.sign(mx);
@@ -1416,7 +1417,7 @@ function actionData(p, type) { return Object.assign({}, ACTIONS[type], p.s && p.
 
 function startAction(p, type, opts = {}) {
   p.action = Object.assign({ type, t: 0, dur: actionData(p, type).dur }, opts);
-  p.pending = null; p.shielding = false; p.attackFrame = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1;
+  p.pending = null; p.shielding = false; p.attackFrame = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.dashT = 0; p.running = false;
 }
 function isIntangible(p) {
   if (p.intangible > 0) return true;
@@ -1459,7 +1460,10 @@ function stepAction(p) {
     }
     case 'walltech': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; break;
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;
-    case 'runturn': if (a.t >= a.dur) p.facing = a.dir; break;
+    case 'runturn':
+      if (!p.onGround) { p.action = null; break; }   // slid off the edge: the turnaround ends, the player falls
+      if (a.t >= a.dur) { p.facing = a.dir; if (p.input && p.input.dash && Math.sign(p.input.move) === a.dir) p.running = true; }
+      break;
     case 'slide': {
       // Feet-first slide: hits low in front and pops the opponent straight up.
       if (a.t >= 3 && a.t <= 18 && !a.hit) {

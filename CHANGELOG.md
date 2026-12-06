@@ -1,3 +1,13 @@
+## 2026-12-05T23:15:05-06:00 [IMPLEMENT] RD69: run ends on air/action/hit; turnaround ends in air and goes to run
+- (a) startAction clears dashT and running.
+- (b) applyHit clears victim.dashT and victim.running right after diPending=false.
+- (c) controlPlayer clears dashT/running when !onGround, above the horizontal movement if.
+- (d) stepAction runturn: ends if !onGround; on completion sets facing and sets running if input.dash in the new dir.
+- check.sh: OK (558 passed)
+- TODO-PASS  RD69-1: a run ends when the player leaves the ground, starts an action (dash grab) or is hit: walking the other way afterwards is a walk, never a run turnaround  (runturn after airtime false, after a dash grab false, after a hit false)
+- TODO-PASS  RD69-2: a run turnaround that slides off the edge ends when the player leaves the ground (<= 1 airborne frame in runturn)  (left the stage true, airborne frames in runturn 1)
+- TODO-PASS  RD69-3: a run turnaround with the new direction held ends in a run (Melee TurnRun -> Run): 3 frames later it moves at the plain run speed, and reversing again is another run turnaround, not an instant dash  (vx after the turn -6.86, -6.86, -6.86 (run -6.86); reversal 3 frames later: no instant turn, action runturn)
+
 ## 2026-12-05T22:50:02-06:00 [REVIEW] reviewed d69fa39
 - Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2581 lines, parses, all checks pass).
 - Tests: 558/558 (8 TODO lines promoted in sections 114-117 and 143; new section 144 with 3 TODO lines for RD69); TODO 0/35.
