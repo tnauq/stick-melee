@@ -1,3 +1,11 @@
+## 2026-12-06T07:22:57-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b1: call site move before physics breaks Hard CPU wall-jump recovery checks (same as prior 3 attempts)
+- Prior honest attempts (0bc0d5b, 860a149, 2efdf16) implemented the full stage 1 (helpers, cpuThink rewrite for DI/ledge/actions/shield/dummies/training, call site to input phase, ledgeOptions isCpu branch removed, cpuLedgeWait deleted). M1-CPU-01b1 TODO lines all PASS after the change.
+- check.sh failed on: FAIL Haymaker whiffs over a crouching opponent (18); FAIL Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (kicks 0/8, recovered 8/8, up-B after the kick 0: ...); FAIL M0-HIT-09d: a tumbling Hard CPU (hitstun over) against either wall with no double jump wall-jumps (0/2).
+- These pass on HEAD. Per REVIEW.md ("if one fails, log its name and numbers with SKIPPED M1-CPU-01b1 rather than retuning dice") and "if a stage fails after 3 honest attempts ... stop (later stages build on it)", stopping. No re-attempt this pass (timing of wallJump/startAttack relative to physics is the root cause; no retune).
+- Deviation: none (no index.html change this run).
+- Remaining this pass: M1-CPU-01b2, M1-CPU-01b3 (depend on b1).
+- check.sh: OK (HEAD)
+
 ## 2026-12-06T07:21:07-06:00 [IMPLEMENT] Batch: delayed DI direction + pivot attack window
 - CPU DI now prefers the delayed target view for horizontal stick when available (falls back to stage center).
 - PivotT window explicitly allowed for attack/special presses so pivot attacks can come out during the residual momentum.
