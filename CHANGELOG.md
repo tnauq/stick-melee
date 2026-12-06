@@ -6,6 +6,12 @@
 - FAILED: M1-ATK-11 (eb6e746): its 4 section-94 lines pass, but the deferred push loses landed aerials (queue [] after a nair hit that lands mid-move, then a whiffed jab pushes "nair") and re-adds a move after a KO (["fsmash"] after the KO) -> new ROADMAP item M1-ATK-11b.
 - ROADMAP: DONE M0-HIT-09e, M1-HIT-03, M1-DEF-05, M1-MOV-06; added M1-ATK-11b; ASSIGNED eb6e746: M1-ATK-11 (via 11b), M1-ATK-11b, M1-HIT-02, M1-ATK-05, M1-TECH-03, M1-EDGE-14. M0 46/49, M1 13/128.
 - Assigned: 1 M1-ATK-11b stale entry at connect time, 2 M1-HIT-02 ceiling bounce, 3 M1-ATK-05 IASA, 4 M1-TECH-03 edge cancel, 5 M1-EDGE-14 999% cap. GDD: systems bullet for the verified batch, meteor-cancel deviation row closed.
+## 2026-12-05T19:16:50-06:00 [IMPLEMENT] M1-HIT-02 ceiling bounce
+- In underside branch of simStep (stage body from below): saved const kbInY = p.kbVy before zeroing, then if hitstun && tumble && kbInY < -1 set p.kbVy = -kbInY * WALL_BOUNCE
+- check.sh: OK (521 passed)
+- TODOs:
+  TODO-PASS  [READY] M1-HIT-02: a tumbling player launched up (kbVy -14) into the stage underside rebounds: kbVy right after contact is -0.4..-0.6 x its value before (now downward), 25+ below the body 12 frames later, both stages  ({"fd":{"contact":3,"ratio":-0.49,"gap12":116},"bf":{"contact":3,"ratio":-0.49,"gap12":116}})
+  PASS  M1-HIT-02 (guard): without tumble the player still stops under the body (no rebound: kbVy 0 after contact)  ({"contact":3,"ratio":0,"gap12":56})
 
 ## 2026-12-06T00:28:00-06:00 [IMPLEMENT] M1-ATK-11 stale-move negation
 - Added staledDamage / pushStale; staleQueue on players, cleared on restart and KO
