@@ -1,3 +1,8 @@
+## 2026-12-06T08:32:45-06:00 [IMPLEMENT] Closing: M1-CPU-01b2 and M1-CPU-01b3 left for next pass
+- Stage 1 M1-CPU-01b1 skipped (call site move broke wall-jump recovery checks; see previous entry).
+- Stages 2 and 3 build on stage 1, so not attempted this pass.
+- check.sh: OK
+
 ## 2026-12-06T08:31:55-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b1: call site move before physics breaks Hard CPU wall-jump recovery checks (prior attempts)
 - Attempted stage 1 (helpers cpuBlankInput/cpuStick, cpuThink rewrite for DI/ledge/actions/shield/dummies/training modes, call site moved to input phase before physics, ledgeOptions isCpu branch removed, cpuLedgeWait deleted).
 - M1-CPU-01b1 TODO lines all PASS after the change.
