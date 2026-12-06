@@ -3984,7 +3984,7 @@ function poseOf(g, q) {
   const cs = (key, air) => { const g = boot(); ground(g); const a = p(g, 0); a.facing = 1; if (air) { a.y -= 300; a.onGround = false; a.vy = 0; }   // well above Battlefield's platforms
     g.keys[key] = true; g.update(); g.keys[key] = false; let got = null; for (let i = 0; i < 6 && !got; i++) { g.update(); got = a.attackType; } return got; };
   const r = { n6: cs('Numpad6'), n4: cs('Numpad4'), n8: cs('Numpad8'), n2: cs('Numpad2'), air8: cs('Numpad8', true), air6: cs('Numpad6', true) };
-  todo('[READY] M1-INP-04: in 1-player matches numpad 8 / 4 / 6 / 2 are P1\'s C-stick: fsmash (6, and 4 turned around), usmash (8), dsmash (2) on the ground; uair / fair in the air',
+  todo('M1-INP-04: in 1-player matches numpad 8 / 4 / 6 / 2 are P1\'s C-stick: fsmash (6, and 4 turned around), usmash (8), dsmash (2) on the ground; uair / fair in the air',
     r.n6 === 'fsmash' && r.n4 === 'fsmash' && r.n8 === 'usmash' && r.n2 === 'dsmash' && r.air8 === 'uair' && r.air6 === 'fair', JSON.stringify(r));
 }
 
@@ -3995,10 +3995,10 @@ function poseOf(g, q) {
   const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; g.opt('applyHit')(a, v, 30, 0, 45, 0);
   const shown = []; for (let i = 0; i < 8; i++) { g.update(); const pc = hudTexts(g, texts).filter(t => /^\d+%$/.test(t)).map(t => +t.slice(0, -1)); shown.push(Math.max(...pc)); }
   const rising = shown.filter((x, i) => i === 0 || x > shown[i - 1]).length;
-  todo('[READY] M1-HUD-01: a 30% hit rolls the HUD percent up over ~6 frames (3+ distinct rising values, 30 by frame 7), not at once', shown[0] < 30 && rising >= 3 && shown[6] === 30, shown.join(','));
+  todo('M1-HUD-01: a 30% hit rolls the HUD percent up over ~6 frames (3+ distinct rising values, 30 by frame 7), not at once', shown[0] < 30 && rising >= 3 && shown[6] === 30, shown.join(','));
   const t2 = []; const k = boot(1280, 720, { texts: t2 }); k.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); k.setCpu(false);
   const c0 = hudTexts(k, t2).find(t => /^\d\d:\d\d\.\d\d$/.test(t)); steps(k, 60); const c60 = hudTexts(k, t2).find(t => /^\d\d:\d\d\.\d\d$/.test(t)); steps(k, 61); const c121 = hudTexts(k, t2).find(t => /^\d\d:\d\d\.\d\d$/.test(t));
-  todo('[READY] M1-HUD-03: a match clock mm:ss.cc counts down from 08:00.00 (60 frames = 1 s): 08:00.00, 07:59.00, then 07:57.98 after 121 frames', c0 === '08:00.00' && c60 === '07:59.00' && c121 === '07:57.98', `${c0} / ${c60} / ${c121}`);
+  todo('M1-HUD-03: a match clock mm:ss.cc counts down from 08:00.00 (60 frames = 1 s): 08:00.00, 07:59.00, then 07:57.98 after 121 frames', c0 === '08:00.00' && c60 === '07:59.00' && c121 === '07:57.98', `${c0} / ${c60} / ${c121}`);
 }
 
 // ---------- 130. [READY] ROADMAP M1-EDGE-11: settings and rendering never change the sim (TODO until assigned and verified) ----------
@@ -4010,7 +4010,7 @@ function poseOf(g, q) {
     g.togglePause(); if (key) g.settings[key] = key === 'music' ? 2 : !g.settings[key]; g.togglePause();
     for (let i = 0; i < 600; i++) { g.update(); for (let r = 0; r < renders; r++) g.render(); } return snap(g); };
   const base = run(null, 0), r = { blood: run('blood', 0) === base, sound: run('sound', 0) === base, music: run('music', 0) === base, render3: run(null, 3) === base };
-  todo('[READY] M1-EDGE-11: toggling blood / sound / music mid-pause, or rendering 3 times per update, leaves the sim identical after 900 frames of CPU play (presentation randomness on its own generator)',
+  todo('M1-EDGE-11: toggling blood / sound / music mid-pause, or rendering 3 times per update, leaves the sim identical after 900 frames of CPU play (presentation randomness on its own generator)',
     Object.values(r).every(Boolean), JSON.stringify(r));
   // M1-GRAB-06 (part): a touch tap mashes out of a grab like a key press
   const g = boot(); ground(g); const a = p(g, 1), v = p(g, 0); a.facing = -1; a.x = v.x + 30; a.grabInfo = { victim: 0, timer: 200 }; g.startAction(a, 'hold'); g.startAction(v, 'grabbed', { by: 1 });
@@ -4027,7 +4027,7 @@ function poseOf(g, q) {
     fire(g, 'czone', 'touchstart', tev(5, 500, 300)); fire(g, 'czone', 'touchmove', tev(5, 500 + dx, 300 + dy)); g.update(); fire(g, 'czone', 'touchend', tev(5, 500 + dx, 300 + dy));
     let got = null; for (let i = 0; i < 6 && !got; i++) { g.update(); got = a.attackType; } return got; };
   const c = { right: sw(40, 0), up: sw(0, -40), airUp: sw(0, -40, true), short: sw(10, 0) };
-  todo('[READY] M1-TOUCH-03: a 24+ px swipe in the C-stick zone (#czone) is a C-stick flick: right = fsmash, up = usmash, up in the air = uair; a 10 px wiggle does nothing',
+  todo('M1-TOUCH-03: a 24+ px swipe in the C-stick zone (#czone) is a C-stick flick: right = fsmash, up = usmash, up in the air = uair; a 10 px wiggle does nothing',
     c.right === 'fsmash' && c.up === 'usmash' && c.airUp === 'uair' && c.short === null, JSON.stringify(c));
   // stick radius / deadzone
   const stickMove = (settingsPatch, px) => { const g = boot(); Object.assign(g.settings, settingsPatch); ground(g); const a = p(g, 0); const x0 = a.x;
@@ -4297,7 +4297,7 @@ function poseOf(g, q) {
   check('R993-3: both player literals in `let players = [` have the same fields (P2 lacks turnT at 993c207)', keys && keys.only0.length === 0 && keys.only1.length === 0, JSON.stringify(keys));
 }
 
-// ---------- 146. Review 634a977 findings (R634): cpuThink is the game's only CPU brain; a hit or leaving the ground ends jumpsquat; the CPU never shields in the air or while attacking (TODO until verified) ----------
+// ---------- 146. Review 634a977 findings (R634): cpuThink is the game's only CPU brain; a hit or leaving the ground ends jumpsquat; the CPU never shields in the air or while attacking (verified at 6468b7e) ----------
 // Measured at 634a977: cpuThink(c, t) exists but is never called (0 calls in 600 frames; with it stubbed the CPU still attacks 14 times: the old
 // inline copy in simStep still drives it). A Brick hit by a utilt during jumpsquat keeps jumpsquat 6 through 51 frames of hitstun, then takes off
 // from mid-air (vy -10.4) 2 frames after hitstun ends. Fuzz (4 x 8000 frames): CPU shielding in the air 96 frames, shielding on an attack frame 13,
@@ -4311,7 +4311,7 @@ function poseOf(g, q) {
     const c = p(g, slot); let atk = 0, was = false; for (let i = 0; i < 600; i++) { g.update(); const at = c.attackFrame > 0 || (!!c.action && c.action.type !== 'landing'); if (at && !was) atk++; was = at; }
     return Object.assign(log, { cpuActs: atk }); };
   const s1 = think(1), s0 = think(0), two = think(1, true);
-  todo('R634-1: the game calls cpuThink(c, t) every update for the CPU (600 calls in 600 updates, c = players[cpuSlot], t = the other player, slot 1 and slot 0); with cpuThink stubbed the CPU does nothing (0 attacks / actions); never in 2-player',
+  check('R634-1: the game calls cpuThink(c, t) every update for the CPU (600 calls in 600 updates, c = players[cpuSlot], t = the other player, slot 1 and slot 0); with cpuThink stubbed the CPU does nothing (0 attacks / actions); never in 2-player',
     s1 && s0 && two && s1.calls === 600 && s0.calls === 600 && s1.args && s0.args && s1.cpuActs === 0 && s0.cpuActs === 0 && two.calls === 0, JSON.stringify({ s1, s0, two }));
   // R634-2: a hit during jumpsquat ends it: no take-off after hitstun
   const js = (() => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'brick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
@@ -4321,7 +4321,7 @@ function poseOf(g, q) {
     for (let i = 0; i < 90; i++) { g.update(); if (!hitSeen && a.hitstun > 0) { hitSeen = true; jsAtHit = a.jumpsquat; }
       if (hitSeen && hsEnd === null && a.hitstun === 0 && a.hitstop === 0) hsEnd = i; if (hsEnd !== null && i <= hsEnd + 20 && a.vy < -5) rise++; }
     return { hitSeen, jsAtHit, takeoffFramesAfterHitstun: rise }; })();
-  todo('R634-2: a hit during jumpsquat ends it (Melee): jumpsquat 0 from the first hitstun frame, no take-off (vy < -5) in the 20 frames after hitstun ends', js.hitSeen && js.jsAtHit === 0 && js.takeoffFramesAfterHitstun === 0, JSON.stringify(js));
+  check('R634-2: a hit during jumpsquat ends it (Melee): jumpsquat 0 from the first hitstun frame, no take-off (vy < -5) in the 20 frames after hitstun ends', js.hitSeen && js.jsAtHit === 0 && js.takeoffFramesAfterHitstun === 0, JSON.stringify(js));
   // R634-3: flag invariants over a CPU fuzz (4 runs x 6000 frames, random P1 keys, CPU levels 0-2, both stages)
   const RULES = {
     shieldAir: q => q.shielding && !q.onGround, shieldAttack: q => q.shielding && q.attackFrame > 0, jumpsquatAir: q => q.jumpsquat > 0 && !q.onGround,
@@ -4335,11 +4335,11 @@ function poseOf(g, q) {
       for (const q of g.players) for (const k in RULES) if (RULES[k](q)) inv[k]++; }
     for (const k of keys) g.keys[k] = false;
   }
-  todo('R634-3: no impossible flag combination in 4 x 6000 fuzz frames vs the CPU: shielding in the air or on an attack frame, jumpsquat while airborne, ledge + ground, action + attack, helpless on the ground, hitstun + attack, pending + attack, attackType without attackFrame (all 0)',
+  check('R634-3: no impossible flag combination in 4 x 6000 fuzz frames vs the CPU: shielding in the air or on an attack frame, jumpsquat while airborne, ledge + ground, action + attack, helpless on the ground, hitstun + attack, pending + attack, attackType without attackFrame (all 0)',
     Object.values(inv).every(v => v === 0), JSON.stringify(inv));
 }
 
-// ---------- 147. ROADMAP M1-CPU-01 part 2a: everything that names a slot follows cpuSlot / isCpu (TODO until assigned and verified) ----------
+// ---------- 147. ROADMAP M1-CPU-01 part 2a: everything that names a slot follows cpuSlot / isCpu (verified at 4f7f4a2) ----------
 // Measured at 634a977: the HUD labels players[1] "CPU" even in 2-player versus; with cpuSlot = 0 the CPU (P1) is labelled "P1" and the human "CPU",
 // the human's tech roll ignores its stick (onLand: human = p.id === 0 || isTwoP()), the game-over title reads "CPU WINS" when the human wins,
 // and the training L-cancel counter counts P1 (the CPU) instead of the human.
@@ -4357,12 +4357,12 @@ function poseOf(g, q) {
   const lc = (() => { const g = boot(); g.startMatch({ countdown: 0, mode: 'training', settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); tryVal(() => g.opt('cpuSlot = 0')); ground(g);
     const tr = g.opt('training'); const h = p(g, 1), c = p(g, 0); c.x = h.x - 300; const t0 = tr.lc.total; h.y -= 60; h.onGround = false; h.vy = 0; g.startAttack(h, 'nair');
     for (let i = 0; i < 60 && !h.onGround; i++) g.update(); steps(g, 30); return tr.lc.total - t0; })();
-  todo('M1-CPU-01 part 2a: HUD labels follow cpuSlot ("P1"/"CPU", "CPU"/"P2" with cpuSlot 0, "P1"/"P2" in 2-player); with cpuSlot 0 the human (P2) tech-rolls with its stick (40+ left), wins as "YOU WIN!", and its L-cancel landings count in training',
+  check('M1-CPU-01 part 2a: HUD labels follow cpuSlot ("P1"/"CPU", "CPU"/"P2" with cpuSlot 0, "P1"/"P2" in 2-player); with cpuSlot 0 the human (P2) tech-rolls with its stick (40+ left), wins as "YOU WIN!", and its L-cancel landings count in training',
     JSON.stringify(L.vs1) === '["P1 STICK","CPU ZIP"]' && JSON.stringify(L.vs0) === '["CPU STICK","P2 ZIP"]' && JSON.stringify(L.two) === '["P1 STICK","P2 ZIP"]' &&
     tech.act === 'techroll' && tech.dx < -40 && O.cpu1out === 'YOU WIN!' && O.cpu0out === 'YOU WIN!' && lc === 1, JSON.stringify({ L, tech, O, lc }));
 }
 
-// ---------- 148. ROADMAP M1-ENG-02 part 1: one derived p.state per player per frame (TODO until assigned and verified) ----------
+// ---------- 148. ROADMAP M1-ENG-02 part 1: one derived p.state per player per frame (verified at 08172bd) ----------
 {
   const LIST = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'crouch', 'run', 'dash', 'walk', 'idle'];
   const derive = q => q.stocks <= 0 ? 'out' : q.hitstop > 0 ? 'hitlag' : q.action ? 'action' : q.ledge ? 'ledge' : q.hitstun > 0 ? (q.tumble ? 'tumble' : 'hitstun') : q.attackFrame > 0 ? 'attack'
@@ -4379,7 +4379,7 @@ function poseOf(g, q) {
     for (const k of keys) g.keys[k] = false;
   }
   const lit = tryVal(() => boot().opt('PLAYER_INIT').map(j => JSON.parse(j).state));
-  todo('M1-ENG-02 part 1: STATES lists the 18 states; every player\'s p.state equals the documented derivation after every update (2 x 4000 fuzz frames vs the CPU), 12+ different states occur, both player literals start at state "idle"',
+  check('M1-ENG-02 part 1: STATES lists the 18 states; every player\'s p.state equals the documented derivation after every update (2 x 4000 fuzz frames vs the CPU), 12+ different states occur, both player literals start at state "idle"',
     sameList && wrong === 0 && seen.size >= 12 && JSON.stringify(lit) === '["idle","idle"]', JSON.stringify({ sameList, frames, wrong, ex, seen: [...seen].join(' '), lit }));
 }
 

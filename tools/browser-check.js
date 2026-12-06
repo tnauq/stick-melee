@@ -28,13 +28,13 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
     await pg.close();
   }
   // Touch controls (review 634a977; ROADMAP M1-TOUCH-01 sizes, M1-TOUCH-02 / 04 buttons): on a touch device every touch
-  // button and the joystick are fully inside the viewport and no two buttons overlap, at 6 phone / tablet sizes.
+  // button, the joystick and (once it exists, M1-TOUCH-03) the C-stick zone #czone are fully inside the viewport and none overlap, at 6 sizes.
   for (const [w, h] of [[844, 390], [667, 375], [932, 430], [915, 412], [1024, 768], [1180, 820]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => errs.push(e.message));
     await pg.goto(file); await pg.waitForTimeout(200);
     await pg.evaluate(() => { startMatch({ countdown: 0 }); }); await pg.waitForTimeout(150);
-    const r = await pg.evaluate(() => [...document.querySelectorAll('#ui .btn'), document.getElementById('joystick')].filter(Boolean)
+    const r = await pg.evaluate(() => [...document.querySelectorAll('#ui .btn'), document.getElementById('joystick'), document.getElementById('czone')].filter(Boolean)
       .map(e => { const q = e.getBoundingClientRect(); return { id: e.id, l: q.left, t: q.top, r: q.right, b: q.bottom, shown: getComputedStyle(e).display !== 'none' && q.width > 0 }; }));
     const ids = r.map(q => q.id);
     const outside = r.filter(q => !q.shown || q.l < 0 || q.t < 0 || q.r > w || q.b > h).map(q => q.id);

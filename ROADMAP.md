@@ -834,7 +834,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED 634a977 (part 1 FAILED at 634a977: 16a5a53 copied the CPU body into cpuThink but simStep still runs the old inline copy, cpuThink is never called: fix R634-1, section 146; part 2a = every slot-named site follows cpuSlot, section 147; part 2b later = input-only CPU through controlPlayer + per-slot p.cpu settings + target choice)
+status: TODO (part 1 DONE 6468b7e: cpuThink(c, t) is the only CPU brain, after the failed copy 16a5a53; part 2a DONE 4f7f4a2: HUD labels, tech roll, game-over text, training L-cancel follow cpuSlot; both verified review 08172bd, sections 123, 137, 146, 147. Left = part 2b: the CPU produces an input object and runs through controlPlayer, per-slot p.cpu)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.
@@ -927,7 +927,7 @@ spec: `settings.tapJump[slot]` on/off (on by default). Off = stick up does not j
 done when: test: with tap jump off, stick up + A = utilt with no jump.
 
 ### M1-INP-04 C-stick on keyboard
-status: ASSIGNED 55e4caa ([READY] item 55, numpad 8/4/6/2 instead of the arrows; tests section 128)
+status: ASSIGNED 08172bd (pass item 1 of review 08172bd, was [READY] item 55; tests: TODO "M1-INP-04:")
 area: input   deps: M1-INP-02   size: S
 why: The C-stick is a gamepad-only input. Keyboard players can't do C-stick aerials or C-stick smashes.
 spec: `I/J/K/L` would conflict with the current J (A), K (B) and L (shield). Defaults: the arrow keys are P1's C-stick in 1-player matches; in 2-player matches (where P2 uses the arrows) P1's C-stick is numpad 8/4/6/2. Remappable (M1-INP-02).
@@ -971,7 +971,7 @@ spec: A "Z" button next to S. It obeys all grab rules (standing grab, dash grab,
 done when: browser-check: the Z button is visible and inside the viewport at all sizes. A tap test grabs.
 
 ### M1-TOUCH-03 C-stick swipe zone
-status: ASSIGNED af56027 ([READY] item 59; tests section 131)
+status: ASSIGNED 08172bd (pass item 5 of review 08172bd, was [READY] item 59; tests: TODO "M1-TOUCH-03:")
 area: touch   deps: M1-TOUCH-01   size: M
 why: Owner decision 7. Touch players can't do C-stick smashes, C-stick aerials or C-stick ASDI.
 spec: A swipe area (default: the right of the screen above the A/B buttons, semi-transparent). A swipe in a direction = a C-stick flick in that direction for 1 frame (re-armed by lifting). Its size and position are editable (M1-TOUCH-05).
@@ -1050,7 +1050,7 @@ spec: Group the global constants in one `CONST` object. Each fighter's stats in 
 done when: grep finds no inline physics literal in `update()` except 0, 1 and −1.
 
 ### M1-ENG-02 State machine table
-status: ASSIGNED 634a977 (part 1: derived p.state + STATES list, section 148; later parts make one state family authoritative per pass)
+status: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement)
 area: eng   deps: -   size: L
 why: Player states are spread across flags (`action`, `attackType`, `ledge`, `helpless`, `hitstun`, `tumble`, `jumpsquat`, `pending`, `shielding`...). Adding 13 fighters on top of flags will produce impossible combinations.
 spec: A single `p.state` (exact) string from a documented list, with entry/exit functions and a transition table that lists which inputs each state accepts. Flags that remain must be derived or orthogonal (timers, counters). Migrate incrementally: one family of states per pass (movement, attacks, defense, hit, ledge, grab).
@@ -1141,7 +1141,7 @@ spec: After a match: start a rematch and compare every player field with a fresh
 done when: test: the state hash at frame 0 of a rematch equals that of a fresh start.
 
 ### M1-EDGE-11 Settings change mid-pause
-status: ASSIGNED af56027 ([READY] item 58: presentation randomness off the sim generator; tests section 130)
+status: ASSIGNED 08172bd (pass item 4 of review 08172bd, was [READY] item 58; tests: TODO "M1-EDGE-11:")
 area: menu   deps: -   size: S
 spec: Changing fighter, stage or rules must be impossible mid-match (only from the menu). Changing audio, video and control settings from the pause menu (M3-UI-02) must apply immediately with no effect on the sim.
 done when: tests: a sim hash is unaffected by changing audio/video settings mid-pause.
@@ -1236,7 +1236,7 @@ done when: training render test shows two lines after a hit with DI.
 ## M1 HUD and game feel
 
 ### M1-HUD-01 Percent counter Melee behaviour
-status: ASSIGNED af56027 ([READY] item 56; tests section 129)
+status: ASSIGNED 08172bd (pass item 2 of review 08172bd, was [READY] item 56; tests: TODO "M1-HUD-01:")
 area: hud   deps: -   size: S
 spec: Melee's percent shakes on hit (exists), changes colour gradually from white to yellow to red to dark red (exists in steps), and shows decimals? Melee shows integers. Also add the "percent rolls up" animation when damage is taken (counting up over 6 frames) as presentation only.
 done when: a render test of the count-up.
@@ -1248,7 +1248,7 @@ spec: Large "3, 2, 1, GO!" text with a scale-in animation, an SFX per number (ex
 done when: render test of each number's frame.
 
 ### M1-HUD-03 Timer display
-status: ASSIGNED af56027 ([READY] item 57, display only; tests section 129; time-out rules are M3)
+status: ASSIGNED 08172bd (pass item 3 of review 08172bd, was [READY] item 57; tests: TODO "M1-HUD-03:")
 area: hud   deps: M3-RULE-02   size: S
 spec: A timer at the top centre (mm:ss.cc as in Melee), red and pulsing in the last 10 s.
 done when: render test.

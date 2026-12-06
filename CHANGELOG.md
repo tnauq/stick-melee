@@ -1,3 +1,11 @@
+## 2026-12-06T01:48:39-06:00 [REVIEW] reviewed 08172bd
+- Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2736 lines, parses, all fuzzes clean, KO table unchanged; browser-check OK).
+- Tests: 588/588 (5 TODO lines promoted in sections 146-148); TODO 0/13. The 5 assigned [READY] TODO names lose their "[READY] " prefix (M1-INP-04, M1-HUD-01, M1-HUD-03, M1-EDGE-11, M1-TOUCH-03); tools/pass-order.txt rewritten for them; tools/browser-check.js also checks #czone (inside the viewport, no overlap) once it exists.
+- DEV_RULES violations: none in the 3 commits (code + entry together, CHANGELOG only prepended, Chicago times, messages match diffs). Process miss: the pass stopped after item 3 without starting the [READY] backlog or saying why.
+- Verified: R634 (6468b7e: deleted block = cpuThink body after p2->c / p1->t; 600 calls / 600 updates; stubbed CPU 0 acts; jumpsquat 0 on hit; all 9 invariants 0), M1-CPU-01 part 2a (4f7f4a2), M1-ENG-02 part 1 (08172bd: 0 wrong of 15996 frames, 16 states seen).
+- Roadmap: M1-CPU-01 and M1-ENG-02 stay TODO with their finished parts noted (2b / part 2 left); ASSIGNED 08172bd: M1-INP-04, M1-HUD-01, M1-HUD-03, M1-EDGE-11, M1-TOUCH-03. Counts unchanged: M0 46/49, M1 46/128.
+- Assigned: 1. M1-INP-04 numpad C-stick, 2. M1-HUD-01 percent roll-up, 3. M1-HUD-03 match clock, 4. M1-EDGE-11 fxRandom for effects, 5. M1-TOUCH-03 C-stick swipe zone (CSS corrected: right 176px / bottom 0, the old bottom 270px put it off a 375 px screen); then [READY] backlog 60-67. GDD build line and M1 systems list updated.
+
 ## 2026-12-06T01:22:12-06:00 [IMPLEMENT] M1-ENG-02 part 1: STATES list, deriveState, p.state set at end of simStep
 - const STATES (exact 18 names) and function deriveState(p) next to PLAYER_INIT (precedence as specified).
 - Both player literals gain state: "idle" after turnT: 0.
