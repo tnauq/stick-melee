@@ -1,3 +1,12 @@
+## 2026-12-06T00:21:30-06:00 [IMPLEMENT] M1-HIT-03 meteor cancel
+- Set victim.meteorT = 7 for airborne 260-280 deg hits (else -1) next to tumble in applyHit
+- Decrement meteorT > 0 in simStep timers after hitstop return
+- In controlPlayer, before hitstun return: if meteorT===0 and jump/up-B, clear hitstun/tumble/kb and continue
+- check.sh: OK (521 passed)
+- TODOs:
+  TODO-PASS  M1-HIT-03: a 270-degree hit can be cancelled by a jump 8 frames after hitlag ends (and by up-B), not 3 frames after  ({"jump8":{"hitlag":7,"cancelled":true,"stunAt":0},"upB8":{"hitlag":7,"cancelled":true,"stunAt":0},"jump3":{"hitlag":7,"cancelled":false,"stunAt":23}})
+  PASS  M1-HIT-03 (guard): a 290-degree hit (spike) is never cancelled by a jump 8 frames after hitlag  ({"hitlag":7,"cancelled":false,"stunAt":18})
+
 ## 2026-12-06T00:20:00-06:00 [IMPLEMENT] M0-HIT-09e stage-side tunnelling
 - Removed && p.hitstun <= 0 from the corner push-out condition in simStep (now applies to hitstun players too)
 - check.sh: OK (521 passed)

@@ -964,6 +964,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   // diPending set later; no immediate applyDI
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
   victim.tumble = kb > 80;                  // Melee tumble threshold
+  victim.meteorT = (angle >= 260 && angle <= 280 && !victim.onGround) ? 7 : -1;
   victim.diPending = !(victim.onGround && victim.kbVy >= 0);
   victim.asdiPending = true;
   victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
@@ -1173,6 +1174,10 @@ function controlPlayer(p, inp) {
   }
   p.crouching = false;
   if (p.action) { actionInput(p, inp); return; }
+  if (p.meteorT === 0 && p.hitstun > 0 && p.hitstop === 0 && !p.onGround &&
+      ((inp.jumpPressed && p.jumps > 0) || (inp.specialPressed && inp.up))) {
+    p.hitstun = 0; p.tumble = false; p.kbVx = 0; p.kbVy = 0; p.meteorT = -1;
+  }
   if (p.hitstun > 0 || p.hitstop > 0 || p.shieldStun > 0 || p.ledge) { p.pending = null; return; }
   const attacking = p.attackFrame > 0;
   const mx = inp.move;
@@ -1798,6 +1803,7 @@ function simStep() {
     if (p.shieldStun > 0) p.shieldStun--;
     if (p.intangible > 0) p.intangible--;
     if (p.techT > 0) p.techT--;
+    if (p.meteorT > 0) p.meteorT--;
     if (p.wallT > 0) p.wallT--;
     if (p.lcancelT > 0) p.lcancelT--;
     if (p.noLedgeT > 0) p.noLedgeT--;
