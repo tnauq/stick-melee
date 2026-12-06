@@ -1,3 +1,11 @@
+## 2026-12-06T00:35:44-06:00 [IMPLEMENT] M1-INP-03: tapJump toggle and KeyI jump
+- SETTINGS_DEFAULTS adds tapJump: true; sanitizeSettings keeps boolean tapJump.
+- KEYMAP_1P and P1 KEYMAPS_2P add jump: ['KeyI'].
+- sampleP1Input: jump respects settings.tapJump !== false for stick/up, ORs any(KM.jump).
+- check.sh: OK (573 passed)
+- TODO-PASS  [READY] M1-INP-03: with settings.tapJump = false, holding up does not jump, up + A = utilt, and the jump key (I) jumps  ({"stayed":true,"atk":"utilt","air":true})
+- PASS  M1-INP-03 (guard): tap jump is on by default (up jumps)  (true)
+
 ## 2026-12-06T06:33:36-06:00 [IMPLEMENT] M1-TOUCH-02 / M1-TOUCH-04: Touch Z (grab) and J (jump) buttons
 - Added #zbtn and #jbtn after #shield; touch.grab and touch.jump; bindButton for both; clear in reset.
 - sampleP1Input: grabHeld ORs !!T.grab; jump ORs !!T.jump (short tap = short hop, hold = full via normal rules).

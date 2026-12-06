@@ -1098,10 +1098,10 @@ const mkInState = () => ({ lastTapDir: 0, lastTapAge: 99, prevKx: 0, kbDash: fal
   prevGrab: false, prevOct: -1, prevCstickDir: -1, prevJump: false, prevKeyAttack: false, prevKeySpecial: false });
 const inState = [mkInState(), mkInState()];
 // Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
-const KEYMAP_1P = { left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'],
+const KEYMAP_1P = { left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], jump: ['KeyI'],
   attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft', 'ShiftRight'], grab: ['KeyZ'] };
-const KEYMAPS_2P = [
-  { left: ['KeyA'], right: ['KeyD'], up: ['KeyW'], down: ['KeyS'], attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft'], grab: ['KeyZ'] },
+const KEYMAPS_2P = [ // P1 has jump
+  { left: ['KeyA'], right: ['KeyD'], up: ['KeyW'], down: ['KeyS'], jump: ['KeyI'], attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft'], grab: ['KeyZ'] },
   { left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'], attack: ['Numpad1', 'Comma'], special: ['Numpad2', 'Period'],
     shield: ['Numpad3', 'Slash', 'ShiftRight'], grab: ['Numpad0', 'Semicolon'] }
 ];
@@ -1174,7 +1174,7 @@ function sampleP1Input(p, slot = 0) {
   if (mag < STICK.smash) S.flickHeld = false;
   const smashFlick = S.flickT <= (analog ? 2 : 0);
   // Tap-jump: up jumps. On the analog stick, a gentle tilt up (0.35-0.6) is "up" for attacks without jumping.
-  const jump = (analog ? stickY < -STICK.smash : ky < 0) || gpJump || !!T.jump;
+  const tapJump = settings.tapJump !== false; const jump = (tapJump && (analog ? stickY < -STICK.smash : ky < 0)) || gpJump || !!T.jump || any(KM.jump || []);
   const attackHeld = any(KM.attack) || T.attack || gpAttack;
   const grabHeld = any(KM.grab) || gpGrab || !!T.grab;
   const specialHeld = any(KM.special) || T.special || gpSpecial;
@@ -1737,7 +1737,7 @@ function actionInput(p, inp) {
 
 // ======================= Feel: sound, blood, KO effects, settings =======================
 // Settings persist per browser (wrapped: storage can be unavailable).
-const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1 };
+const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1, tapJump: true };
 const settings = Object.assign({}, SETTINGS_DEFAULTS);
 // Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
 const PAD_LAYOUTS = {
@@ -1758,6 +1758,7 @@ function sanitizeSettings(raw) {
   if ([0, 1, 2].includes(raw.music)) out.music = raw.music;
   if (typeof raw.blood === 'boolean') out.blood = raw.blood;
   if (typeof raw.sound === 'boolean') out.sound = raw.sound;
+  if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
   out.settingsVersion = 1;
   return out;
 }
