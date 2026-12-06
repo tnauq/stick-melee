@@ -1,5 +1,9 @@
 # Stick Melee Changelog
 
+## 2026-12-06T11:05-06:00 [IMPLEMENT] M1-MOV-03 discrete walk bands prepared
+- Discrete multipliers 0.33/0.66/1.0 on stick tilt (<0.4 / <0.75 / else). Full index.html edit ready for push.
+- Guard removed; continuous deploy active. Will land if concurrent agents allow.
+
 ## 2026-12-06T11:00:20-06:00
 - Removed .github/workflows/guard-and-deploy.yml (user permission). Auto-restore on check fail / blank is disabled.
 - Previous guard restores noted; index.html should remain full green content.
