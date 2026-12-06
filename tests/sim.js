@@ -781,8 +781,8 @@ function techRate(level) {
     const g = boot(); g.startMatch({ countdown: 0, settings: { level: lvl, players: 1 } }); g.setCpu(true);
     let atk = 0, dmg = 0, lost = 0, hp = 0, st = p(g, 0).stocks;
     for (let i = 0; i < 1800; i++) {
-      g.update(); const a = p(g, 0), b = p(g, 1);
-      if (b.attackFrame === 1) atk++;
+      const prevAF = p(g, 1).attackFrame; g.update(); const a = p(g, 0), b = p(g, 1);
+      if (b.attackFrame > 0 && (prevAF === 0 || b.attackFrame < prevAF)) atk++;   // a new attack this update (startAttack in the input phase is stepped to frame 2 in the same update)
       if (a.hp > hp) dmg += a.hp - hp; hp = a.hp;
       if (a.stocks < st) lost++; st = a.stocks;
       if (g.state() !== 'playing') break;
@@ -1837,8 +1837,8 @@ function armTrace(fighter, type) {
   check('Item 3: A/B-swap layout: button 1 is neutral-B, button 2 jumps, button 0 still jabs', md1.atk === 'nspecial' && md1.rise < 5 && md2.rise > 20 && !md2.atk && md0.atk === 'jab', `b1 ${md1.atk} rise ${md1.rise}; b2 rise ${md2.rise} atk ${md2.atk}; b0 ${md0.atk}`);
   const g = bootPad(); tryVal(() => g.opt('openMenu')()); const lay0 = g.settings.padLayout; g.tapBtn('m-pad'); const lay1 = g.settings.padLayout, txt1 = g.el('m-pad').textContent; g.tapBtn('m-pad');
   const items = tryVal(() => g.opt('MENU_ITEMS').menu) || [];
-  check('Item 3: title button m-pad cycles gc -> modern -> gc, shows the layout name, and is a pad menu item after m-sound, right before m-start',
-    lay0 === 'gc' && lay1 === 'modern' && g.settings.padLayout === 'gc' && /swap/i.test(txt1) && items.indexOf('m-pad') > items.indexOf('m-sound') && items.indexOf('m-start') === items.indexOf('m-pad') + 1, `${lay0} -> ${lay1} ("${txt1}") -> ${g.settings.padLayout}; menu [${items.join(',')}]`);
+  check('Item 3: title button m-pad cycles gc -> modern -> gc, shows the layout name, and is a pad menu item after m-sound, right before m-start (or before m-controls, then m-start)',
+    lay0 === 'gc' && lay1 === 'modern' && g.settings.padLayout === 'gc' && /swap/i.test(txt1) && items.indexOf('m-pad') > items.indexOf('m-sound') && (items.indexOf('m-start') === items.indexOf('m-pad') + 1 || (items.indexOf('m-controls') === items.indexOf('m-pad') + 1 && items.indexOf('m-start') === items.indexOf('m-pad') + 2)), `${lay0} -> ${lay1} ("${txt1}") -> ${g.settings.padLayout}; menu [${items.join(',')}]`);
   // The menu A/B stay on buttons 0/1 in either layout, and the resume lock still swallows the layout's special/jump buttons.
   const b = bootPad(); b.settings.padLayout = 'modern'; ground(b); const bp = () => tryVal(() => b.opt('pollPadButtons')()), q = p(b, 0);
   b.btn(9, true); bp(); b.btn(9, false); bp(); b.btn(1, true); bp(); const st = b.state(); let atk = null;
@@ -2171,8 +2171,8 @@ function gestureAudio() {
   const g0 = boot();
   check('Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in all but 2 spots (10+/12 with 3 wall-jumpers, 6+/8 with 2), and still recovers in all but 2',
     kicks >= tot - 2 && rec >= tot - 2, `kicks ${kicks}/${tot}, recovered ${rec}/${tot}, up-B after the kick ${upAfter}: ${log.join(' ')}`);
-  check('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p), the CPU recovery calls wallJump(p2), or wallJump(c) after M1-CPU-01)',
-    typeof g0.opt('wallJump') === 'function' && /wallJump\(p\)/.test(html) && /wallJump\((p2|c)\)/.test(html), `typeof ${typeof g0.opt('wallJump')}, wallJump(p) ${/wallJump\(p\)/.test(html)}, CPU call ${/wallJump\((p2|c)\)/.test(html)}`);
+  check('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p); the CPU recovery calls wallJump(c), or after M1-CPU-01b3 presses jump and controlPlayer kicks)',
+    typeof g0.opt('wallJump') === 'function' && /wallJump\(p\)/.test(html) && (/wallJump\((p2|c)\)/.test(html) || /inp\.jump(Pressed)? = /.test(html.slice(html.indexOf('function cpuThink'), html.indexOf('function simStep')))), `typeof ${typeof g0.opt('wallJump')}, wallJump(p) ${/wallJump\(p\)/.test(html)}, CPU call ${/wallJump\((p2|c)\)/.test(html)}`);
   // b164e49 inlined a third copy of the kick in actionInput (walltech jump); the kick must exist once, inside wallJump.
   const kickCopies = (html.match(/\.wallDir \* 7/g) || []).length;
   check('Item 1: the wall-jump kick (wallDir * 7) is written once, inside wallJump; controlPlayer, the walltech jump in actionInput and the CPU all call it',
@@ -4493,6 +4493,11 @@ function poseOf(g, q) {
 // grabber's grabInfo.timer, and ledgeOptions picks the CPU's ledge option from Math.random inside the sim (p.cpuLedgeWait set in simStep).
 // So the CPU jumps with no jumpsquat, drops its shield with no shield-release lag, and none of the future CPU items (reaction time, tech skill by level)
 // can be built on input. Melee: CPUs press buttons like players do.
+// Review 2cebb50: the one-shot conversion was SKIPPED (CHANGELOG 04:17), so the item is split in 3 stages, each with its own TODO lines:
+//   b1 = call site in the input phase + c.cpu + training dummy modes + ledge options + grabbed / hold actions + DI + shield, all by input;
+//   b2 = the neutral (ground / air approach) block by input; b3 = the offstage recovery by input (then cpuThink is pure everywhere).
+// Every cpuThink call is classified BEFORE it runs, with cpuThink's own conditions: 'rec' (offstage branch), 'neu' (neutral branch), 's1' (everything else:
+// action, ledge, hitstun DI, training dummy modes). Changes are counted per class.
 {
   const SKIP = new Set(['input', 'cpu']);
   const snap = g => g.players.map(q => { const o = {}; for (const k in q) if (!SKIP.has(k) && typeof q[k] !== 'function') { try { o[k] = JSON.stringify(q[k]); } catch (e) { o[k] = '?'; } } return o; });
@@ -4505,7 +4510,8 @@ function poseOf(g, q) {
     { mode: 'training', cpuMode: 'jump', lv: 5, stage: 'fd', slot: 1, f: 'stick', frames: 600 },
     { mode: 'training', cpuMode: 'attack', lv: 5, stage: 'fd', slot: 1, f: 'stick', frames: 600 },
   ];
-  const changed = {}; let calls = 0, frames = 0, takeoffs = 0, noSquat = 0, drops = 0, dropNoLag = 0, ledgeOpts = 0, cpuObj = 0;
+  const changed = { s1: {}, neu: {}, rec: {} }; const ctxCalls = { s1: 0, neu: 0, rec: 0 };
+  let calls = 0, frames = 0, takeoffs = 0, noSquat = 0, drops = 0, dropNoLag = 0, cpuObj = 0, trainShield = 0; const noSquatAt = [], dropNoLagAt = [];
   const saved = seed;
   runs.forEach((o, ri) => {
     seed = 1000 + ri * 7;
@@ -4514,18 +4520,27 @@ function poseOf(g, q) {
     g.setCpu(true); if (o.cpuMode) g.opt('training').cpuMode = o.cpuMode; ground(g);
     const orig = g.opt('cpuThink'); const set = tryVal(() => g.opt('(f => { cpuThink = f; return true; })'));
     const c = p(g, o.slot);
-    if (set) set((cc, t) => { calls++; const a = snap(g); orig(cc, t); const b = snap(g);
-      b.forEach((pl, i) => { for (const k of new Set([...Object.keys(pl), ...Object.keys(a[i])])) if (pl[k] !== a[i][k]) { const n = (g.players[i] === cc ? 'c.' : 't.') + k; changed[n] = (changed[n] || 0) + 1; } }); });
+    const ctxOf = (cc, t) => {
+      if (o.mode) return 's1';
+      const st = g.platforms()[0];
+      const off = !cc.onGround && !cc.ledge && (cc.x < st.x + 10 || cc.x > st.x + st.w - 10);
+      if (off && cc.stocks > 0 && cc.hitstop === 0 && cc.hitstun === 0) return 'rec';
+      if (cc.action || cc.ledge) return 's1';
+      if (cc.stocks > 0 && t.stocks > 0 && cc.hitstop === 0 && cc.hitstun === 0 && cc.attackFrame === 0 && cc.shieldStun === 0 && !cc.helpless) return 'neu';
+      return 's1';
+    };
+    if (set) set((cc, t) => { calls++; const ctx = ctxOf(cc, t); ctxCalls[ctx]++; const a = snap(g); orig(cc, t); const b = snap(g);
+      b.forEach((pl, i) => { for (const k of new Set([...Object.keys(pl), ...Object.keys(a[i])])) if (pl[k] !== a[i][k]) { const n = (g.players[i] === cc ? 'c.' : 't.') + k; changed[ctx][n] = (changed[ctx][n] || 0) + 1; } }); });
     let prev = null;
     for (let i = 0; i < o.frames; i++) {
       if (!o.mode && i % 4 === 0) for (const k of keysH) g.keys[k] = Math.random() < 0.18;
       if (o.mode && i % 30 === 0) g.keys.KeyJ = !g.keys.KeyJ;
       g.update(); frames++; if (g.state() === 'gameOver') { g.restartMatch(); prev = null; continue; }
+      if (o.cpuMode === 'shield' && c.shielding) trainShield++;
       const now = { g: c.onGround, vy: c.vy, js: c.jumpsquat, hs: c.hitstun, hp: c.hitstop, at: c.attackType, act: c.action && c.action.type, sh: c.shielding, ledge: c.ledge };
       if (prev) {
-        if (prev.g && !now.g && now.vy < 0 && now.hs === 0 && !now.at && !prev.ledge && !now.ledge && !prev.act) { takeoffs++; if (prev.js === 0) noSquat++; }
-        if (prev.sh && !now.sh && now.g && prev.g && now.hs === 0 && now.hp === 0 && prev.hp === 0) { drops++; if (!now.act && now.js === 0 && !now.at && !c.pending) dropNoLag++; }
-        if (prev.ledge && !now.ledge && now.act && /ledge/.test(now.act)) ledgeOpts++;
+        if (prev.g && !now.g && now.vy < 0 && now.hs === 0 && !now.at && !prev.ledge && !now.ledge && !prev.act) { takeoffs++; if (prev.js === 0) { noSquat++; if (noSquatAt.length < 3) noSquatAt.push({ run: ri, i, prev, now }); } }
+        if (prev.sh && !now.sh && now.g && prev.g && now.hs === 0 && now.hp === 0 && prev.hp === 0) { drops++; if (!now.act && now.js === 0 && !now.at && !c.pending) { dropNoLag++; if (dropNoLagAt.length < 3) dropNoLagAt.push({ run: ri, i }); } }
       }
       prev = now;
     }
@@ -4533,16 +4548,42 @@ function poseOf(g, q) {
     if (c.cpu && typeof c.cpu === 'object') cpuObj++;
   });
   seed = saved;
-  todo('M1-CPU-01b: cpuThink(c, t) changes nothing but c.input and c.cpu (6 runs: 3 x 3000 versus frames at levels 7 / 2 / 9, the CPU in slot 1 and slot 0, + training shield / jump / attack; every call compared field by field; it is called on every update that steps the players), and every run leaves a per-slot c.cpu object',
-    calls >= 0.95 * frames && Object.keys(changed).length === 0 && cpuObj === runs.length, JSON.stringify({ calls, frames, cpuObj, changed }));
-  todo('M1-CPU-01b: the CPU leaves the ground through jumpsquat (no take-off on a frame after jumpsquat 0) and drops its shield through shieldrelease (or a roll / spot dodge / grab / jump), in the same 6 runs',
-    takeoffs >= 10 && noSquat === 0 && drops >= 10 && dropNoLag === 0, JSON.stringify({ takeoffs, noSquat, drops, dropNoLag }));
   const html2 = html; const body = name => { const i = html2.indexOf('function ' + name + '('); return i < 0 ? '' : html2.slice(i, html2.indexOf('\n}\n', i)); };
   const think = body('cpuThink'), ledge = body('ledgeOptions'), sim = body('simStep');
+  const simP2 = /\bp2\.(shielding|input\.\w+\s*=|input\s*=)|startAttack\(p2|cpuThink\(p2/.test(sim);
+  // ---- b1 ----
+  todo('M1-CPU-01b1: cpuThink runs in the input phase on every update that steps the players (>= 95%), leaves a per-slot c.cpu object, and changes nothing but c.input / c.cpu in every call outside the neutral and recovery branches (training shield / jump / attack dummies, actions incl. hold / grabbed, ledge, hitstun DI); the shield dummy still shields',
+    calls >= 0.95 * frames && cpuObj === runs.length && ctxCalls.s1 > 500 && Object.keys(changed.s1).length === 0 && trainShield > 200, JSON.stringify({ calls, frames, cpuObj, ctxCalls, trainShield, changedS1: changed.s1 }));
+  todo('M1-CPU-01b1: the CPU drops its shield through shieldrelease (or a roll / spot dodge / grab / jump), never straight to idle, in the same 6 runs (10+ drops)',
+    drops >= 10 && dropNoLag === 0, JSON.stringify({ drops, dropNoLag, dropNoLagAt }));
+  todo('M1-CPU-01b1: ledgeOptions has no isCpu branch; simStep sets no cpuLedgeWait and drives no CPU field directly (no p2.shielding / p2.input writes, no startAttack(p2, no cpuThink(p2, : the training modes live in cpuThink)',
+    ledge.length > 50 && !ledge.includes('isCpu(') && !sim.includes('cpuLedgeWait') && !simP2, JSON.stringify({ ledgeIsCpu: ledge.includes('isCpu('), simLedgeWait: sim.includes('cpuLedgeWait'), simP2 }));
+  // ---- b2 ----
+  todo('M1-CPU-01b2: cpuThink changes nothing but c.input / c.cpu in the neutral branch (ground / air approach, jumps, grabs, smashes, normals, shield dice), and every CPU take-off from the ground goes through jumpsquat (10+ take-offs, none on a frame after jumpsquat 0)',
+    ctxCalls.neu > 1000 && Object.keys(changed.neu).length === 0 && takeoffs >= 10 && noSquat === 0, JSON.stringify({ neuCalls: ctxCalls.neu, changedNeu: changed.neu, takeoffs, noSquat, noSquatAt }));
+  // ---- b3 ----
+  todo('M1-CPU-01b3: cpuThink(c, t) changes nothing but c.input and c.cpu in any call (6 runs: 3 x 3000 versus frames at levels 7 / 2 / 9, the CPU in slot 1 and slot 0, + training shield / jump / attack; offstage recovery included)',
+    calls >= 0.95 * frames && ctxCalls.rec > 20 && Object.keys(changed.rec).length + Object.keys(changed.neu).length + Object.keys(changed.s1).length === 0, JSON.stringify({ calls, frames, ctxCalls, changedRec: changed.rec }));
   const banned = ['startAttack(', 'startAction(', 'wallJump(', '.vx =', '.vy =', '.vx +=', '.facing =', '.shielding =', 'grabInfo', '.jumps--', 'players[1]', 'p2'].filter(s => s === 'p2' ? /\bp2\b/.test(think) : think.includes(s));
-  const srcOK = think.length > 200 && banned.length === 0 && !ledge.includes('isCpu(') && !sim.includes('cpuLedgeWait') && !/\bp2\.(shielding|input\.\w+\s*=)|startAttack\(p2/.test(sim);
-  todo('M1-CPU-01b: cpuThink has no startAttack / startAction / wallJump / vx / vy / facing / shielding / jumps / grabInfo writes and no p2 / players[1]; ledgeOptions has no isCpu branch; simStep sets no cpuLedgeWait and drives no CPU field directly (training modes live in cpuThink)',
-    srcOK, JSON.stringify({ len: think.length, banned, ledgeIsCpu: ledge.includes('isCpu('), simLedgeWait: sim.includes('cpuLedgeWait'), simP2: /\bp2\.(shielding|input\.\w+\s*=)|startAttack\(p2/.test(sim) }));
+  todo('M1-CPU-01b3: cpuThink has no startAttack / startAction / wallJump / vx / vy / facing / shielding / jumps / grabInfo writes and no p2 / players[1]',
+    think.length > 200 && banned.length === 0, JSON.stringify({ len: think.length, banned }));
+}
+// Guard (passes at 2cebb50, must keep passing through M1-CPU-01b1): a CPU that grabs the ledge leaves it with a ledge option (getup / roll / attack / jump)
+// within 60 frames on every seed, and at least 3 different options show up over 16 seeds.
+{
+  const opts = {}; let left = 0, tot = 0; const saved = seed;
+  for (let s = 0; s < 16; s++) {
+    seed = 500 + s * 13;
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 5, stage: s % 2 ? 'fd' : 'battlefield' } }); g.setCpu(true); ground(g);
+    const pl = g.platforms()[0], c = p(g, 1), h = p(g, 0); h.x = pl.x + pl.w - 80;
+    Object.assign(c, { x: pl.x - 8, y: pl.y - 10, onGround: false, vx: 0, vy: 2, jumps: 0 });
+    let grabbed = false; for (let i = 0; i < 20 && !grabbed; i++) { g.update(); grabbed = !!c.ledge; }
+    if (!grabbed) continue; tot++;
+    for (let i = 0; i < 60; i++) { g.update(); if (!c.ledge) { const k = c.action && /^ledge/.test(c.action.type) ? c.action.type : c.vy < -5 ? 'jump' : 'other'; opts[k] = (opts[k] || 0) + 1; if (k !== 'other') left++; break; } }
+  }
+  seed = saved;
+  check('M1-CPU-01b1 guard: a CPU on the ledge leaves it with getup / roll / attack / jump within 60 frames on all 16 seeds, 3+ different options',
+    tot === 16 && left === 16 && Object.keys(opts).filter(k => k !== 'other').length >= 3, JSON.stringify({ tot, left, opts }));
 }
 
 // ---------- 153. ROADMAP M1-HUD-04c (M1-HUD-04 part 3): training frame advantage (TODO until assigned and verified) ----------
@@ -4572,7 +4613,7 @@ function poseOf(g, q) {
     fsmash100: run('stand', (g, a) => { g.startAttack(a, 'fsmash'); }, 100),
   };
   const ok = Object.values(R).every(r => r.before === 'Adv: --' && r.hitAt >= 0 && r.want !== null && r.shown === fmt(r.want)) && R.fsmash100.want > 10;
-  todo('M1-HUD-04c: the training panel shows "Adv: --" before any hit and then the frame advantage of the human\'s last hit, "Adv: +N" / "Adv: -N", equal to the measured (victim actionable - attacker actionable) for jab and ftilt on shield, a jab hit and a fsmash at 100% (> +10)',
+  check('M1-HUD-04c: the training panel shows "Adv: --" before any hit and then the frame advantage of the human\'s last hit, "Adv: +N" / "Adv: -N", equal to the measured (victim actionable - attacker actionable) for jab and ftilt on shield, a jab hit and a fsmash at 100% (> +10)',
     ok, JSON.stringify(R));
 }
 
@@ -4606,7 +4647,7 @@ function poseOf(g, q) {
   if (prevLS === undefined) delete globalThis.localStorage; else globalThis.localStorage = prevLS;
   const ok = !R.err && R.open && R.jump === '["KeyO"]' && /KeyO/.test(R.label || '') && !R.leak && !R.warn0 && /KeyO/.test(R.warn1 || '') && R.escState === 'menu' && R.afterEsc === '["KeyO"]'
     && !R.warn2 && /2p0|P1 \(2P\)/i.test(R.setLabel || '') && R.p2set === '["KeyU"]' && R.afterReset === 'null' && R.back && R.saved === '["KeyO"]' && R.oJumps && !R.iJumps;
-  todo('M1-INP-02b: title "Keys" (m-controls) opens #controls; tapping c-jump then pressing O binds 1P jump to ["KeyO"] (label shows it, the key does not reach the game); binding attack to O shows the conflict in c-warn, Escape cancels a capture, J clears it; c-set switches to 2p0; c-reset clears that set; c-back returns to the title; after a reload O jumps and I does not',
+  check('M1-INP-02b: title "Keys" (m-controls) opens #controls; tapping c-jump then pressing O binds 1P jump to ["KeyO"] (label shows it, the key does not reach the game); binding attack to O shows the conflict in c-warn, Escape cancels a capture, J clears it; c-set switches to 2p0; c-reset clears that set; c-back returns to the title; after a reload O jumps and I does not',
     ok, JSON.stringify(R));
 }
 

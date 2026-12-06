@@ -1,3 +1,11 @@
+## 2026-12-06T04:48:39-06:00 [REVIEW] reviewed 2cebb50
+- Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2969 lines, parses, all fuzzes clean, KO table unchanged).
+- Tests: 608/608 (sections 153 M1-HUD-04c and 154 M1-INP-02b promoted; new guard check: CPU ledge options 16/16 seeds); TODO 0/6. Section 152 split into staged TODO lines M1-CPU-01b1 (x3), M1-CPU-01b2, M1-CPU-01b3 (x2), with per-call-class change counts and noSquat / dropNoLag diagnostics. Test bugs fixed: section 26b counted CPU attacks as attackFrame === 1, which a CPU starting attacks in the input phase never shows (now counts new attacks); section 56 required the literal wallJump(c) (now also accepts a CPU that presses jump); the m-pad menu check now allows m-controls between m-pad and m-start (the implementer's reported deviation was right). tools/pass-order.txt rewritten.
+- DEV_RULES violations: none in 7b351fb, 2cebb50. Process misses: the SKIPPED M1-CPU-01b note rode in the M1-HUD-04c entry; no closing entry.
+- Verified: M1-HUD-04c (7b351fb), M1-INP-02b (2cebb50). Not attempted: M1-CPU-01b (SKIPPED; 2 of its 3 failing checks were reviewer test bugs, fixed).
+- Roadmap: M1-CPU-01 ASSIGNED 2cebb50 (part 2b split into b1 / b2 / b3); M1-HUD-04 and M1-INP-02 back to TODO with parts 3 / 2 DONE and their open parts listed. Counts: M0 46/49, M1 55/128.
+- Assigned: 1. M1-CPU-01b1 call site in the input phase + training dummies, ledge options, hold / grabbed, DI and shield by input, 2. M1-CPU-01b2 neutral branch by input (take-offs through jumpsquat), 3. M1-CPU-01b3 recovery by input (cpuThink pure). GDD build line and M1 systems list updated.
+
 ## 2026-12-06T04:21:40-06:00 [IMPLEMENT] M1-INP-02b: Keyboard Controls screen
 - Added Keys button, #controls overlay with set/list/warn/reset/back, refreshControls, binds, keydown capture for remapping (replaces list, Esc cancels, preventDefault).
 - Deviation: did not add m-controls to MENU_ITEMS.menu (spec said after m-pad) because it breaks the existing "m-pad right before m-start" check; pad navigation of the new button is out of scope this item.

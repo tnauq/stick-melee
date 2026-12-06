@@ -834,7 +834,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED 8b8265c (part 1 DONE 6468b7e, part 2a DONE 4f7f4a2; part 2b M1-CPU-01b = pass item 1 of review 8b8265c: cpuThink writes only c.input / c.cpu and controlPlayer runs the CPU, ledge options by input, section 152. Left after it: target selection for 4 players, tech decisions (onLand / wall / ceiling) still rolled inside the sim)
+status: ASSIGNED 2cebb50 (part 1 DONE 6468b7e, part 2a DONE 4f7f4a2; part 2b was SKIPPED in the pass after review 8b8265c (one-shot conversion broke checks) and is split at review 2cebb50 into M1-CPU-01b1 (call site in the input phase, c.cpu, training dummies, ledge options, hold / grabbed, DI and shield by input), M1-CPU-01b2 (neutral branch by input, take-offs through jumpsquat), M1-CPU-01b3 (recovery by input, cpuThink pure), section 152 = pass items 1-3. Left after it: target selection for 4 players, tech decisions (onLand / wall / ceiling) still rolled inside the sim)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.
@@ -913,7 +913,7 @@ spec: Write down every buffer we have (touch `attackQueued`, `pending`, etc.). K
 done when: a test: on keyboard, A pressed during the last 3 frames of landing lag does nothing. On touch it comes out on the first actionable frame.
 
 ### M1-INP-02 Full button remapping
-status: ASSIGNED 8b8265c (part 1 DONE 0d1d63c: activeKeymap / bindingConflicts / settings.bindings, section 136; part 2 M1-INP-02b = pass item 3 of review 8b8265c: the keyboard Controls screen, section 154. Left: pad bindings, light shield / modifier / taunt actions, pad navigation inside the Controls screen)
+status: TODO (part 1 DONE 0d1d63c: activeKeymap / bindingConflicts / settings.bindings, section 136; part 2 DONE 2cebb50: keyboard Controls screen `#controls` / `m-controls`, section 154 (not yet in MENU_ITEMS.menu); left: pad bindings, light shield / modifier / taunt actions, pad navigation inside the Controls screen + m-controls in MENU_ITEMS)
 area: input   deps: -   size: M
 why: Backlog item 1 and owner decision 14.
 spec: A "Controls" screen per input type (keyboard per player, pad per slot). "Press a button" capture for each action (jump, A, B, shield, grab, light shield, modifier, start, C-stick up/down/left/right on keyboard, taunt). Conflicts are flagged. Reset to defaults. Stored in `settings.bindings`.
@@ -1254,7 +1254,7 @@ spec: A timer at the top centre (mm:ss.cc as in Melee), red and pulsing in the l
 done when: render test.
 
 ### M1-HUD-04 Training panel expansion
-status: ASSIGNED 8b8265c (part 1 DONE 902b2e4: percent setter + speed, section 133; part 2 DONE 8b8265c: combo damage for the human in either slot, section 151; part 3 M1-HUD-04c frame advantage = pass item 2 of review 8b8265c, section 153; the input display is still open)
+status: TODO (part 1 DONE 902b2e4: percent setter + speed, section 133; part 2 DONE 8b8265c: combo damage, section 151; part 3 DONE 7b351fb: frame advantage `Adv: +N`, section 153; left: the input display)
 area: hud   deps: M3-REP-05   size: S
 spec: Training panel adds: damage of the last combo, frame advantage, the CPU's percent setter (set to any percent from the pause menu), the speed setting (×0.25, ×0.5, ×1: presentation slow-down of the whole sim, local only), and the input display toggle.
 done when: tests for the percent setter and the speed setting.
