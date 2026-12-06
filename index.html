@@ -1358,6 +1358,12 @@ function controlPlayer(p, inp) {
   }
 
   // Jump = up (tap-jump), edge-triggered. Shield-jump allowed. No jumping while deciding an attack.
+  if (inp.jumpPressed && p.onGround && attacking && p.attackType) {
+    const jc = atkData(p).jumpCancel;
+    if (jc && p.attackFrame >= jc[0] && p.attackFrame <= jc[1]) {
+      p.attackFrame = 0; p.attackType = null; p.heavy = false; p.jumpsquat = 1; p.shielding = false;
+    }
+  }
   if (inp.jumpPressed && p.onGround && p.jumpsquat === 0 && !attacking && !p.pending) {
     p.jumpsquat = 1;
     p.shielding = false;
