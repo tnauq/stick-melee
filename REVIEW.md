@@ -1,25 +1,25 @@
 # Stick Melee Review
-Reviewed commit: f633a29   Review time: 2026-12-06T09:54:00-06:00
+Reviewed commit: 1bd3aee   Review time: 2026-12-06T09:56:00-06:00
 Health: OK (608/608)
 Tests: 608/608
-Roadmap: M0 46/49, M1 ~69/128 (squatT transition on main)
+Roadmap: M0 46/49, M1 ~70/128 (clank marker on main)
 
 ## Previous items
-High-value focus. Squat entry transition landed (M1-MOV-05). Reverse aerial reverted. Clank deferred.
+High-value focus continues. Rebound action + clank marker landed (M1-ATK-09). Deeper crouch reverted. Reverse aerial blocked.
 
 ## Changes for the next implementation pass (high-value)
-### 1. Cleaner mutual clank (M1-ATK-09)
-- Exact same-frame grounded overlap check before applyHit. Both startAction('rebound') and skip. Reuse existing rebound.
-- Done when: clank todo PASS or SKIPPED with note. Keep 608 green.
+### 1. Minimal mutual clank check (M1-ATK-09)
+- Before applyHit: if both onGround, both attackFrame active, |dmg|<=9, overlap, startAction both to rebound and skip.
+- Done when: todo improves or PASS, 608 green. Revert only this if breaks.
 
-### 2. Deeper crouch/crawl (M1-MOV-05)
-- After squat, crouch state with distinct pose. Crawl if stick held during crouch.
-- Done when: crouch pose works, green.
+### 2. Isolated crouch state (M1-MOV-05)
+- After squatT reaches 0, set crouching and distinct pose. No complex strings.
+- Done when: crouch works, green.
 
-### 3. Other high-value
-- Jab3 chain if jab2 solid. Analog shield if isolated.
+### 3. Other high-value if green
+- Jab3 if possible. Analog shield starter.
 
-Global G1 G2. Attack the systems. Mark DONE on success. Continue to next high-value.
+Global G1 G2. Attack the systems. Mark DONE on success. Continue.
 
 ## Backlog
-Keep exhausting high-value M1.
+Exhaust high-value M1 systems.
