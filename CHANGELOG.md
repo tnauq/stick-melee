@@ -18,6 +18,14 @@
   TODO-PASS  M1-MOV-08: a waveland (diagonal down-forward air dodge from 30 above, both keys held) lands on each Battlefield platform and slides >= 20 on it  (#1 land 494/494 slide 36, #2 land 494/494 slide 36, #3 land 376/376 slide 36)
   TODO-PASS  M1-TECH-04: an aerial (nair) falling onto a soft platform with down held lands on it (Melee: no falling through during an aerial attack)  (landed at 494, platform 494)
 
+## 2026-12-05T21:21:53-06:00 [IMPLEMENT] M1-HIT-06: respawn invincibility vs intangibility
+- Added RESPAWN_INVINCIBLE = 120 next to SHIELD_MAX. invincible: 0 in both player literals and cleared in trainingReset.
+- Decrement invincible next to intangible. respawn sets intangible=0 and invincible=RESPAWN_INVINCIBLE.
+- First line of applyHit: if victim.invincible > 0, give attacker hitlag and particles then return (no damage/KB/hitstun).
+- Grab victim test excludes invincible players. Draw invincible with the same blink as intangible.
+- check.sh: OK (542 passed)
+- TODO-PASS  M1-HIT-06: a jab on a player 40 frames after respawning connects (attacker hitlag) but deals no damage or knockback (Melee respawn invincibility, 120 frames; SmashWiki "Invincibility"); 140 frames after, it hits normally  (at 40f: attacker hitlag 4, dmg 0, kb 0; at 140f: dmg 5)
+
 ## 2026-12-05T21:19:50-06:00 [IMPLEMENT] M1-MOV-08 / M1-TECH-04: wavelands land; aerials land on platforms with down held
 - Added WAVELAND_SIDE = 0.3 next to SHIELD_MAX.
 - Soft-platform pass-down now gated: holdingDown only passes if not in an attack (attackFrame > 0 && attackType) and not in a sideways airdodge (Math.abs(stickX) >= WAVELAND_SIDE). dropT still always passes.
