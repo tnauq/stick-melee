@@ -1,22 +1,27 @@
 # Stick Melee Review
-Reviewed commit: 1ca8068 + local jab2   Review time: 2026-12-06T09:35:00-06:00
+Reviewed commit: e3ff147   Review time: 2026-12-06T09:37:00-06:00
 Health: OK (608/608)
 Tests: 608/608
-Roadmap: M0 46/49, M1 ~65/128 (M1-ATK-02 jab2 chain TODO-PASS)
+Roadmap: M0 46/49, M1 ~66/128 (M1-ATK-02 jab2 chain on main)
 
 ## Previous items
-Jab2 window fill is TODO-PASS. CHANGELOG updated. The change is ready on the local recovered clone.
+Jab2 chain TODO-PASS and on main (e3ff147). Returning to larger gauntlet loop.
 
-## Changes for the next implementation pass
-### 1. Land the jab2 fill on origin (M1-ATK-02)
-- The window block is filled in the working tree. Push via connected tools if needed.
-- Done when: on main and todo PASS.
+## Changes for the next implementation pass (larger gauntlet + clank)
+### 1. Minimal clank (M1-ATK-09)
+- Before applyHit in hit loop: if both onGround, both active attack, |dmg|<=9, hitboxes overlap, startAction both 'rebound' (dur 16) and skip the hit.
+- Done when: clank todo PASS (or SKIPPED if breaks), 608 green.
 
-### 2. Minimal clank (M1-ATK-09)
-- Mutual grounded active check before applyHit, startAction both to rebound if |dmg|<=9 and overlap, skip hit.
-- Done when: clank todo PASS, 608 green.
+### 2. Next linear safe M1 items
+- M1-MOV-05 squat entry usage if not complete.
+- M1-CPU-02 more preference weights if green.
+- M1-ATK-07 confirm smash release.
+- Any other partials that can be deepened without flag risk.
 
-Global G1 G2. Mark DONE on verified and continue the loop.
+### 3. Larger batch if green
+- Continue linear order from ROADMAP, mark partial DONE, pull next.
+
+Global G1 G2. One or more commits. Prepend CHANGELOG. Then as reviewer update ROADMAP and assign next cycle.
 
 ## Backlog
-Next after clank lands.
+Continue exhausting M1: analog shield, more states, reverse aerials if safe, etc.
