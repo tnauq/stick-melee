@@ -1,3 +1,15 @@
+## 2026-12-05T21:18:47-06:00 [IMPLEMENT] M1-GRAB-03 same-frame grab to lower port
+- Changed grab victim test from /grab|hold|pummel|throw/ to /^(grabbed|hold|pummel|throw)$/ so grab/dashgrab startup remains grabbable
+- P1 processes first, so mutual grab goes to P1
+- check.sh: OK (542 passed)
+- TODOs:
+  TODO-PASS  M1-GRAB-03: a same-frame mutual grab goes to the lower port (P1 holds P2), as in Melee (no grab clank; today both whiff)  (P1, P2 action grabbed)
+
+## 2026-12-05T21:18:41-06:00 [IMPLEMENT] M1-GRAB-03: same-frame grabs go to the lower port
+- Changed the grab victim exclusion regex from /grab|hold|pummel|throw/ to /^(grabbed|hold|pummel|throw)$/ so a player in grab/dashgrab startup is still grabbable. P1 (lower port) lands the grab first.
+- check.sh: OK (542 passed)
+- TODO-PASS  M1-GRAB-03: a same-frame mutual grab goes to the lower port (P1 holds P2), as in Melee (no grab clank; today both whiff)  (P1, P2 action grabbed)
+
 ## 2026-12-05T21:17:33-06:00 [IMPLEMENT] M1-GRAB-01 Melee ground release
 - Added RELEASE_PUSH = 6 next to SHIELD_MAX
 - ACTIONS release dur changed from 14 to 29

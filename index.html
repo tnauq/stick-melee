@@ -1469,7 +1469,7 @@ function stepAction(p) {
       const winLo = isDash ? 11 : 7, winHi = isDash ? 12 : 8, reach = isDash ? 64 : 54;
       if (a.t >= winLo && a.t <= winHi && !p.grabInfo) {
         const op = otherPlayer(p), dx = op.x - p.x;
-        if (op.stocks > 0 && !op.ledge && !isIntangible(op) && !(op.action && /grab|hold|pummel|throw/.test(op.action.type)) &&
+        if (op.stocks > 0 && !op.ledge && !isIntangible(op) && !(op.action && /^(grabbed|hold|pummel|throw)$/.test(op.action.type)) &&
             Math.sign(dx) === p.facing && Math.abs(dx) < reach && Math.abs(op.y - p.y) < 40) {
           p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
           emit('sfx', 'grab');
