@@ -1456,7 +1456,14 @@ function controlPlayer(p, inp) {
       if (p.dashT > 0 && dir === p.facing) {
         if (++p.dashT > p.s.initialDash) { p.running = true; p.dashT = 0; }
       } else if (!p.running || dir !== p.facing) p.dashT = 1;
-      p.vx = dir * p.s.dash; p.facing = dir;
+      // Basic pivot: dash flick reversed immediately gives short slide facing new dir
+      if (p.dashT === 1 && inp.sideEdge && Math.sign(inp.sideEdge) === -dir) {
+        p.facing = -dir;
+        p.vx = dir * p.s.dash * 0.4;   // residual momentum
+        p.dashT = 0;
+      } else {
+        p.vx = dir * p.s.dash; p.facing = dir;
+      }
       // Moonwalk (M1-MOV-09): during initial dash, stick through down to opposite applies backward accel, keeps facing
       if (p.dashT > 1 && inp.stickY > 0.35 && Math.sign(inp.stickX || 0) === -p.facing && Math.abs(inp.stickX || 0) > 0.25) {
         const backDir = -p.facing;
@@ -1929,10 +1936,11 @@ for (let n = 1; n <= 10; n++) {
   const t = hi === lo ? 0 : (n - lo) / (hi - lo);
   const lerp = (a, b) => Math.round((a + (b - a) * t) * 1000) / 1000;
   const name = 'Lv ' + n + (n === 2 ? ' (Easy)' : n === 5 ? ' (Normal)' : n === 8 ? ' (Hard)' : '');
+  const reactFrames = [40, 35, 30, 26, 22, 19, 16, 14, 12, 10][n - 1];
   CPU_LEVELS10.push({
     name, aggro: lerp(aLo.aggro, aHi.aggro), tech: lerp(aLo.tech, aHi.tech),
     grab: lerp(aLo.grab, aHi.grab), shield: lerp(aLo.shield, aHi.shield),
-    recoverFail: lerp(aLo.recoverFail, aHi.recoverFail), di: n >= 7
+    recoverFail: lerp(aLo.recoverFail, aHi.recoverFail), di: n >= 7, reactFrames
   });
 }
 function cpuLevelNum() {
@@ -2124,6 +2132,14 @@ function presentEvents() {
 }
 function cpuThink(c, t) {
   const stage = platforms[0];
+  // M1-CPU-02: basic reaction delay for reactive decisions
+  if (!c.cpuMem) c.cpuMem = { delay: [], frames: 0 };
+  const rf = cpuLv().reactFrames || 20;
+  c.cpuMem.frames++;
+  // Store a delayed view of the target for reactive choices
+  const delayed = c.cpuMem.delay.length >= rf ? c.cpuMem.delay.shift() : null;
+  c.cpuMem.delay.push({ x: t.x, attackFrame: t.attackFrame, attackType: t.attackType, onGround: t.onGround });
+  const view = delayed || t;   // use delayed if available, else current (own body always current)
   if (cpuEnabled && cpuLv().di && c.hitstun > 0) { c.input.stickX = c.x < stage.x + stage.w / 2 ? 1 : -1; c.input.stickY = -0.7; }
   if (c.onGround) c.giveUp = false;
   const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10);
@@ -2174,7 +2190,9 @@ function cpuThink(c, t) {
       const atk = c.onGround ? (Math.random() < 0.6 ? 'ftilt' : 'jab') : (Math.random() < 0.5 ? 'fair' : 'nair');
       startAttack(c, atk);
     }
-    if (ad < 100 && Math.random() < 0.012 * cpuLv().shield && !c.action && c.onGround && c.attackFrame === 0) c.shielding = true;
+    // Use delayed view for reactive shield (M1-CPU-02)
+    const threat = view && view.attackFrame > 0 && Math.abs(view.x - c.x) < 120;
+    if ((ad < 100 || threat) && Math.random() < 0.012 * cpuLv().shield && !c.action && c.onGround && c.attackFrame === 0) c.shielding = true;
     else if (Math.random() < 0.3) c.shielding = false;
   }
 }

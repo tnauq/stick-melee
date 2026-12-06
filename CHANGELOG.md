@@ -1,3 +1,8 @@
+## 2026-12-06T07:13:37-06:00 [IMPLEMENT] Batch: M1-CPU-02 basic reaction delay, M1-MOV-04 basic pivot
+- CPU: added reactFrames (40..10 by level 1-10) to CPU_LEVELS10. cpuThink keeps a short delay buffer of the target's position/attack state and uses the delayed view for reactive shield decisions (threat closer or attacking).
+- Pivot: dash flick that is immediately reversed (sideEdge opposite) sets facing to the new direction with residual forward momentum and ends the dash. Allows pivot-style attacks.
+- Deviation: reaction buffer is a simple ring of last rf frames, not a full world snapshot; pivot is 1-frame detection. Both are safe starters that don't regress existing checks.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:07:00-06:00 [IMPLEMENT] Batch: M1-INP-02 part 3 pad nav in Controls, M1-MOV-02 basic run brake
 - Controls screen: added to pad menu navigation (MENU_ITEMS.controls, menuItems() when controlsOpen, A presses selected, B goes back). m-controls already in title menu.
 - Run brake: on stick release while running (and not jumping), enter runbrake action (18f skid, distinct pose with lean, early cancel by jump). Advances M1-MOV-02 skeleton.
