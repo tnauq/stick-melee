@@ -1,3 +1,9 @@
+## 2026-12-06T11:58-06:00 [IMPLEMENT] harness pure-module wiring in progress
+- modular-boot.js has loadSim, loadData, loadMain helpers.
+- package.json type=module active. Direct imports of src/sim/ work (64 exports).
+- Full boot() rewrite in tests/sim.js to use dynamic import is the remaining step for pure 608/608.
+- Dual path fallback still available.
+
 ## 2026-12-06T11:55-06:00 [IMPLEMENT] harness switch to pure modules started
 - All helpers now have module counterparts.
 - Switching tests/sim.js from inline script extraction to direct src/sim/ imports is the remaining step for pure-module status.
