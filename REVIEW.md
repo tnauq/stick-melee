@@ -1,27 +1,24 @@
 # Stick Melee Review
-Reviewed commit: 88436b9   Review time: 2026-12-06T10:31:00-06:00
+Reviewed commit: 171e3f7   Review time: 2026-12-06T10:32:00-06:00
 Health: OK (608/608)
 Tests: 608/608 + new todos
-Roadmap: M0 46/49, M1 ~74/128
+Roadmap: M0 46/49, M1 ~75/128 (CPU tech *1.08 on main)
 
 ## Previous items
-Reliable plod: skip blocked clank/reverse. Land real functional green slices on other items.
+User wants two items this cycle. Reliable plod: land real functional green slices.
 
-## Changes for the next implementation pass (reliable)
-Skip M1-ATK-09 full clank and M1-ATK-12 reverse aerial (deferred).
+## Changes for the next implementation pass (two items)
+Skip blocked clank and reverse aerial.
 
-### 1. CPU preference expansion (M1-CPU-02)
-- Add one more safe weight (e.g. edgeguard or aerial preference *1.05). Functional change, no notes.
+### 1. Another CPU preference (M1-CPU-02)
+- Edgeguard or aerial preference *1.05. Functional.
 - Done when: 608 green.
 
 ### 2. Crouch crawl velocity (M1-MOV-05)
-- When crouching and stick held, apply small crawl velocity. Simple, green.
+- When crouching and stick held, apply small crawl vx. Functional.
 - Done when: crawl moves, 608 green.
 
-### 3. Training HUD or residual if green
-- Small functional display or residual scalar.
-
-Global G1 G2. Land one real change. Commit only if functional and green. Mark progress. Continue with reliable items.
+Validate once. Commit if both functional and green. Mark progress. Continue reliable.
 
 ## Backlog
-Plod forward on landable items.
+Do two per cycle when possible.
