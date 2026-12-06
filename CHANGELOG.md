@@ -1,3 +1,10 @@
+## 2026-12-05T22:13:45-06:00 [IMPLEMENT] R854: invincible players can't be grabbed; trainingReset clears invincible
+- In stepAction grab/dashgrab victim test: added `!(op.invincible > 0) &&` after `!isIntangible(op) &&`.
+- In trainingReset: added `p.invincible = 0;` next to `p.intangible = 0;`.
+- check.sh: OK (550 passed)
+- TODO-PASS  R854-1: a grab on a player still invincible after respawning whiffs (Melee: invincible hurtboxes cannot be grabbed); once invincibility ends the same grab works  (invincible 84: grabbed false; invincible 0: grabbed true)
+- TODO-PASS  R854-2: the training reset (trainingReset) clears invincible on both players, as it clears intangible  ([0,0])
+
 ## 2026-12-05T21:49:10-06:00 [REVIEW] reviewed 85452f3
 - Health: OK (check.sh OK, index.html 2565 lines, parses, all fuzzes clean, KO table unchanged).
 - Tests: 550/550 checks (8 TODO lines promoted in sections 109-113 and 142; new section 143 with 2 TODO lines); TODO 0/40 (10 for the 5 assigned items).

@@ -1470,7 +1470,7 @@ function stepAction(p) {
       const winLo = isDash ? 11 : 7, winHi = isDash ? 12 : 8, reach = isDash ? 64 : 54;
       if (a.t >= winLo && a.t <= winHi && !p.grabInfo) {
         const op = otherPlayer(p), dx = op.x - p.x;
-        if (op.stocks > 0 && !op.ledge && !isIntangible(op) && !(op.action && /^(grabbed|hold|pummel|throw)$/.test(op.action.type)) &&
+        if (op.stocks > 0 && !op.ledge && !isIntangible(op) && !(op.invincible > 0) && !(op.action && /^(grabbed|hold|pummel|throw)$/.test(op.action.type)) &&
             Math.sign(dx) === p.facing && Math.abs(dx) < reach && Math.abs(op.y - p.y) < 40) {
           p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
           emit('sfx', 'grab');
@@ -2436,7 +2436,7 @@ function openMenu() {
 // Training: put both players back at spawn, 0%, with no action, grab, attack or shield in progress.
 function trainingReset() {
   players.forEach(p => { p.action = null; p.grabInfo = null; p.pending = null; p.helpless = false; p.shielding = false; p.shieldHP = 60;
-    p.intangible = 0; p.hitstop = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.jumpsquat = 0; });
+    p.intangible = 0; p.invincible = 0; p.hitstop = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.jumpsquat = 0; });
   resetPositions();
   players.forEach(p => { p.onGround = true; p.wasGround = true; p.landT = 0; p.lcancelT = 0; p.techT = 0; });   // reset from the air: actionable on the next frame
   training.combo = 0;
