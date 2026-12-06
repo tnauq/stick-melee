@@ -1,3 +1,8 @@
+## 2026-12-06T02:40:34-06:00 [IMPLEMENT] M1-INP-02: Key remapping binding layer
+- BIND_ACTIONS, activeKeymap (defaults overridden by settings.bindings), bindingConflicts; sampleP1Input uses activeKeymap; sanitizeSettings keeps valid 1-4 key lists per set/action.
+- check.sh: OK (588 passed)
+- TODO-PASS  [READY] M1-INP-02: settings.bindings["1p"].attack = ["KeyU"] makes U attack and J do nothing (default J still attacks); binding grab to J (attack's key) is reported by bindingConflicts; saved bindings keep valid key lists only  ({"r":{"u":"jab","j":null,"dflt":"jab"},"conf":["KeyJ: attack / grab"],"san":{"1p":{"attack":["KeyU"]}}})
+
 ## 2026-12-06T02:38:42-06:00 [IMPLEMENT] M1-ART-05: Training DI indicator
 - On hit in training, victim.diShowT = 60; decremented each simStep; render draws grey dashed baseLaunch and yellow solid launch lines (140 units, alpha fade last 20f) from (x, y-20).
 - check.sh: OK (588 passed)

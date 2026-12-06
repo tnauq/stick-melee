@@ -1132,12 +1132,31 @@ const KEYMAPS_2P = [ // P1 has jump
     shield: ['Numpad3', 'Slash', 'ShiftRight'], grab: ['Numpad0', 'Semicolon'] }
 ];
 function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
+const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown'];
+function activeKeymap(set) {
+  const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
+  const out = Object.assign({}, base);
+  const binds = settings.bindings && settings.bindings[set];
+  if (binds) for (const a of BIND_ACTIONS) if (Array.isArray(binds[a])) out[a] = binds[a];
+  return out;
+}
+function bindingConflicts(set) {
+  const km = activeKeymap(set);
+  const byKey = {};
+  for (const a of BIND_ACTIONS) for (const k of (km[a] || [])) {
+    if (!byKey[k]) byKey[k] = [];
+    byKey[k].push(a);
+  }
+  const conflicts = [];
+  for (const k in byKey) if (byKey[k].length > 1) conflicts.push(k + ': ' + byKey[k].join(' / '));
+  return conflicts;
+}
 
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
 const STICK = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5 };
 function sampleP1Input(p, slot = 0) {
   const S = inState[slot], two = isTwoP();
-  const KM = two ? KEYMAPS_2P[slot] : KEYMAP_1P;
+  const KM = activeKeymap(two ? '2p' + slot : '1p');
   const T = slot === 0 ? touch : { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
   const k = c => !!keys[c], any = list => list.some(k);
   const kx = (any(KM.right) ? 1 : 0) - (any(KM.left) ? 1 : 0);
@@ -1792,6 +1811,19 @@ function sanitizeSettings(raw) {
   if (typeof raw.sound === 'boolean') out.sound = raw.sound;
   if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
   if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
+  if (raw.bindings && typeof raw.bindings === 'object') {
+    out.bindings = {};
+    for (const set of ['1p', '2p0', '2p1']) {
+      if (raw.bindings[set] && typeof raw.bindings[set] === 'object') {
+        out.bindings[set] = {};
+        for (const a of BIND_ACTIONS) {
+          const list = raw.bindings[set][a];
+          if (Array.isArray(list) && list.length >= 1 && list.length <= 4 && list.every(k => typeof k === 'string' && /^[A-Za-z0-9]{2,20}$/.test(k)))
+            out.bindings[set][a] = list.slice();
+        }
+      }
+    }
+  }
   if (raw.touchStick === 'floating' || raw.touchStick === 'fixed') out.touchStick = raw.touchStick;
   if (typeof raw.touchRadius === 'number' && raw.touchRadius >= 30 && raw.touchRadius <= 80) out.touchRadius = raw.touchRadius;
   if (typeof raw.touchDeadzone === 'number' && raw.touchDeadzone >= 0 && raw.touchDeadzone <= 0.4) out.touchDeadzone = raw.touchDeadzone;
