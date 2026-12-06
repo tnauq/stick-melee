@@ -2078,6 +2078,7 @@ function simStep() {
   if (countdown > 0) { countdown--; if (countdown % 60 === 0) emit('sfx', 'count', countdown === 0); return; }
   // HUD percent roll-up (presentation only)
   players.forEach(q => { const s0 = q.hpShown || 0; if (q.hp <= s0) { q.hpShown = q.hp; q.hpTarget = q.hp; } else { if (q.hpTarget !== q.hp) { q.hpRoll = (q.hp - s0) / 6; q.hpTarget = q.hp; } q.hpShown = Math.min(q.hp, s0 + q.hpRoll); } });
+  matchFrames++;
   if (slowmo > 0) { slowmo--; if (slowmo % 2 === 1) return; }
   if (screenFlash > 0) screenFlash--;
   updateBlood();
@@ -2408,9 +2409,33 @@ function drawHudPanel(p, cx, top) {
   ctx.restore();
 }
 let goFlash = 0;
+const TIME_LIMIT = 8 * 60 * 60;
+let matchFrames = 0;
 
 function update() { simStep(); presentEvents(); }
 
+function fmtClock(frames) {
+  const f = Math.max(0, frames);
+  const mm = Math.floor(f / 3600);
+  const ss = Math.floor((f % 3600) / 60);
+  const cc = Math.floor((f % 60) * 100 / 60);
+  return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0') + '.' + String(cc).padStart(2, '0');
+}
+function drawClock() {
+  const left = Math.max(0, TIME_LIMIT - matchFrames);
+  const txt = fmtClock(left);
+  const low = left <= 600;
+  ctx.save();
+  ctx.font = 'bold 20px monospace';
+  ctx.textAlign = 'center';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#000';
+  ctx.fillStyle = low ? '#ff3b3b' : '#fff';
+  if (low) ctx.globalAlpha = 0.6 + 0.4 * Math.abs(Math.sin(frame * 0.2));
+  ctx.strokeText(txt, cssW / 2, 62);
+  ctx.fillText(txt, cssW / 2, 62);
+  ctx.restore();
+}
 function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = '#1a1a2e';
@@ -2438,6 +2463,7 @@ function render() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55})`; ctx.fillRect(0, 0, cssW, cssH); }
   if (matchState !== 'menu') players.forEach((p, i) => drawHudPanel(p, cssW * (i === 0 ? 0.3 : 0.7), 12));
+  if (matchState !== 'menu' && gameMode !== 'training') drawClock();
   if (gameMode === 'training' && matchState === 'playing') {
     ctx.save(); ctx.textAlign = 'left'; ctx.font = '12px monospace'; ctx.fillStyle = '#fff';
     const lm = training.lastMove;
@@ -2462,6 +2488,7 @@ function render() {
 }
 
 function restartMatch() {
+  matchFrames = 0;
   players.forEach((p, i) => { const f = p.fighter; for (const k of Object.keys(p)) delete p[k]; Object.assign(p, JSON.parse(PLAYER_INIT[i])); setFighter(p, f); });
   shake = 0;
   players.forEach(p => { p.staleQueue = []; p.stocks = START_STOCKS; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });

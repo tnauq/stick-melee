@@ -1,3 +1,10 @@
+## 2026-12-06T02:21:41-06:00 [IMPLEMENT] M1-HUD-03: Match clock
+- TIME_LIMIT 8min, matchFrames++ after countdown in simStep, reset in restartMatch.
+- fmtClock mm:ss.cc, drawClock top-centre (red pulse under 10s).
+- render calls it when not menu and not training.
+- check.sh: OK (588 passed)
+- TODO-PASS  M1-HUD-03: a match clock mm:ss.cc counts down from 08:00.00 (60 frames = 1 s): 08:00.00, 07:59.00, then 07:57.98 after 121 frames  (08:00.00 / 07:59.00 / 07:57.98)
+
 ## 2026-12-06T02:19:50-06:00 [IMPLEMENT] M1-HUD-01: HUD percent rolls up
 - simStep after countdown: presentation hpShown/hpRoll/hpTarget rolls up over ~6 frames.
 - drawHudPanel uses Math.floor(shown) + '%' and pctColor(shown).
