@@ -1,3 +1,10 @@
+## 2026-12-05T23:22:42-06:00 [IMPLEMENT] M1-HIT-10: ground-only / air-only hitboxes
+- Added function targetOK(atk, op) after hitTest: returns true if no targets, 'all', or (targets==='ground') === !!op.onGround.
+- In attack hit loop, after const ah = atkData(p, hb); : if (!targetOK(hb.targets ? { targets: hb.targets } : ah, op)) return;
+- Check is before hitLog assignment, so a skipped target can be hit later if ground state changes.
+- check.sh: OK (558 passed)
+- TODO-PASS  M1-HIT-10: a hitbox with targets "ground" hits a grounded target and not an airborne one; "air" the reverse  ({\"gGround\":true,\"gAir\":false,\"aGround\":false,\"aAir\":true})
+
 ## 2026-12-05T23:20:59-06:00 [IMPLEMENT] M1-MOV-12: ceiling tech
 - In simStep underside branch: added cpuCeilTech (only when hitstun>0) and if techT or cpuCeilTech and !action, start ceiltech and clear hitstun/tumble/techT/vx/kbVx; else the bounce.
 - Added ceiltech: { dur: 18, inv: [0, 14] } to ACTIONS after runturn.
