@@ -493,7 +493,7 @@ done when: tests for the slow-down crouch (no drop), a flick drop, shield drop, 
 phone: a downward swipe on the stick drops. Holding the stick down slowly crouches. Holding S plus a down swipe = shield drop.
 
 ### M1-MOV-08 Waveland
-status: ASSIGNED 0556692 ([READY] item 32 (rewritten 07:02) in REVIEW.md Backlog; tests section 112)
+status: ASSIGNED 717728e (pass item 5, tests section 112)
 area: move   deps: M0-DEF-04   size: S
 why: Melee: an air dodge diagonally onto a platform (rising through it, or falling onto it) lands with wavedash momentum and 10 frames of landing lag. Air dodging down through a soft platform from above can land on it. Check that ours works on soft platforms.
 spec: Air dodge collision with soft platforms: an air dodge moving downward or at a sideways angle onto a soft platform lands on it. An air dodge into a platform from below while moving upward passes through.
@@ -649,7 +649,7 @@ done when: tests: a 10-HP shield gets poked by a hitbox at head height. Tilting 
 phone: stick direction while holding S.
 
 ### M1-DEF-03 Powershield
-status: ASSIGNED 7d80480 (REVIEW pass item 4, tests section 107)
+status: DONE 721d12b (code; committed under an M1-HIT-11 title, see review 717728e)
 area: def   deps: M0-DEF-02   size: S
 why: Melee: shielding within the first 4 frames [verify] of a hit (the frames after pressing shield) = powershield: no shield damage, no pushback [verify], and projectiles are reflected. Requires a digital press (hard).
 spec: `p.shieldStart` frame counter. A hit within frames 1-4 of shield = powershield: 0 shield damage, half shieldstun [verify], a flash and a distinct SFX. Projectiles reflect (M2).
@@ -678,7 +678,7 @@ spec: Frame data per fighter. Missed tech: knockdown with a bounce frame ("misse
 done when: tests per option. Auto getup after the max.
 
 ### M1-DEF-07 Ground bounce
-status: ASSIGNED 7d80480 (REVIEW pass item 5, tests section 108)
+status: DONE 717728e
 area: hit   deps: M1-HIT-02   size: S
 why: In Melee, a tumbling player who hits the ground with downward velocity above a threshold bounces (vertical speed reversed at a reduced value) if they don't tech. Spikes onto the stage cause this bounce.
 spec (corrected 2026-12-05 from SmashWiki "Meteor smash"): in Melee only a GROUNDED player meteored with tumble knockback (> 80) bounces off the floor, with 20% less knockback; a meteor on an airborne player does not bounce when they land (missed tech as usual). Weaker grounded meteors keep the victim on the ground.
@@ -722,7 +722,7 @@ spec: Per hitbox `flip`: 'facing' (default), 'away' (direction from the attacker
 done when: test: dsmash sends a target behind the attacker backward.
 
 ### M1-HIT-06 Invulnerable vs intangible
-status: ASSIGNED 934eddd ([READY] item 33 in REVIEW.md Backlog; tests section 113; respawn = 120 frames invincible, SmashWiki "Invincibility")
+status: ASSIGNED 717728e (pass item 6, tests section 113)
 area: hit   deps: -   size: S
 why: Melee distinguishes intangible (hitboxes pass through, no hitlag) and invincible (hit connects, attacker gets hitlag, victim takes nothing). Respawn and ledge grabs are invincible; rolls and dodges are intangible [verify per case]. Ours has only `intangible`.
 spec: `p.invincible` separate from `p.intangible`. Invincible victims cause attacker hitlag, a spark, and no damage. Debug overlay colours: blue = intangible, green = invincible.
@@ -745,7 +745,7 @@ done when: tests: the max time on the platform, the leave-on-input behaviour, an
 ## M1 grabs
 
 ### M1-GRAB-01 Grab release (ground and air)
-status: ASSIGNED 62690eb (ground release: [READY] item 30, tests section 110; air release not specified yet: Melee details unverified)
+status: ASSIGNED 717728e (ground release, pass item 3, tests section 110; air release still unspecified)
 area: grab   deps: M0-GRAB-01   size: S
 why: Melee: escaping a grab normally = grab release: both players pushed apart, the victim in a ground release (both actionable shortly after) or, if the grabber is near the edge, the victim ends up in the air (air release). Ours: a `release` action of 14 frames, probably ground only.
 spec: Ground release (SmashWiki "Grab release"): both players 29 frames of lag, pushed apart, no frame advantage. Air release: if the victim's position after release is off the stage, the victim is airborne with a fixed upward velocity and can act.
@@ -759,7 +759,7 @@ spec: Grab input during jumpsquat cancels the jump into `grab`. Shield + A alrea
 done when: test: run, jump, Z on jumpsquat frame 1 = standing grab (not a dash grab).
 
 ### M1-GRAB-03 Grab vs grab, grab immunity, regrab
-status: ASSIGNED 62690eb (same-frame grabs = lower port, [READY] item 31, section 111; regrab immunity after a release: not specified, Melee value unverified)
+status: ASSIGNED 717728e (same-frame grabs = lower port, pass item 4, section 111; regrab immunity still unspecified)
 area: grab   deps: -   size: S
 why: Melee: two simultaneous grabs = both grab, and the result is a grab clank (both pushed back). A player who escaped a grab can't be regrabbed for a few frames? [verify]
 spec (corrected 2026-12-05, SmashWiki "Port"): Melee has no grab clank: same-frame mutual grabs go to the lower port. After a grab release, grab immunity [verify].
@@ -804,7 +804,7 @@ spec: When a landing-lag state starts on a platform and the player's momentum ca
 done when: test: a fair landed at the edge with outward momentum ends landing lag when leaving the platform.
 
 ### M1-TECH-04 Platform cancel and platform fall-through aerials
-status: ASSIGNED 0556692 (aerials land with down held: [READY] item 32; down-held falls already pass through (section 112 guard); the STICK.platformDrop threshold waits for M0-INPUT-02 / M1-MOV-07)
+status: ASSIGNED 717728e (aerials land with down held, pass item 5, section 112)
 area: tech   deps: M1-MOV-07   size: S
 why: Melee: holding down during an aerial landing on a soft platform passes through (no landing). Fast-falling through platforms needs down held.
 spec: Down held past `STICK.platformDrop` while falling = pass through soft platforms. Not on the main stage.
@@ -1081,7 +1081,7 @@ done when: the test runs in < 60 s headless and passes.
 Each item is a scenario the reviewer turns into a test first. If the test passes at HEAD, mark the item `DONE <sha> (no bug)`. If it fails, the implementer fixes it. These are the places where "it works" usually turns out not to.
 
 ### M1-EDGE-01 Simultaneous KOs
-status: ASSIGNED 7d80480 (REVIEW pass item 2, tests section 105)
+status: DONE 9a358b2
 area: rules   deps: -   size: S
 spec: Both players cross a blast zone on the same frame on their last stock. Melee: the player who was hit... [verify]: a "simultaneous KO" leads to sudden death. Our current code: whoever is processed first loses. Expected: a draw handled as sudden death (Casual) or a tiebreak (M3-RULE-02).
 done when: a scripted double-KO gives sudden death or the tiebreak, independent of slot order.
@@ -1135,7 +1135,7 @@ spec: Holding the stick while tapping A and B at once, sliding a finger from A t
 done when: browser-check with synthetic multi-touch sequences: after all fingers are lifted, every touch input is false.
 
 ### M1-EDGE-10 Rematch state leaks
-status: ASSIGNED 62690eb ([READY] item 29 in REVIEW.md Backlog; tests section 109)
+status: ASSIGNED 717728e (pass item 2, tests section 109)
 area: rules   deps: -   size: S
 spec: After a match: start a rematch and compare every player field with a freshly started match (same settings). Known risks: `staleQueue`, `ledgeGrabs`, `wallJumped`, decals, slowmo, duck timers, `cpuLedgeWait`, training stats.
 done when: test: the state hash at frame 0 of a rematch equals that of a fresh start.
@@ -1166,7 +1166,7 @@ spec: At 999% (cap percent at 999 as in Melee), knockback is huge. Check that th
 done when: tests: at 999% a jab into a wall is a wall bounce or KO, never passing through the stage body; percent never exceeds 999.
 
 ### M1-EDGE-15 High-speed tunnelling through platforms
-status: ASSIGNED 7d80480 (REVIEW pass item 1, tests section 104)
+status: DONE fe48bf1
 area: move   deps: -   size: S
 spec: A player falling at max fast-fall speed + KB (e.g. a spike at 300%) may pass through thin soft platforms (12 units) or the main surface (18 units). Use swept collision (segment vs platform top) for landings.
 done when: test: a spike at 300% onto Proving Grounds' main surface lands or bounces, never ends below it.
@@ -1277,7 +1277,7 @@ spec: Hitbox `targets: 'all'|'ground'|'air'`.
 done when: tests for each flag.
 
 ### M1-HIT-11 Fixed knockback (set knockback)
-status: ASSIGNED 7d80480 (REVIEW pass item 3, tests section 106)
+status: DONE 2425be7
 area: hit   deps: M0-HIT-01   size: S
 why: Melee has "weight-dependent set knockback" (wdsk): a fixed knockback regardless of percent, used for shine, multi-hit links and spikes. Volt's shine (80/0 fixed) and every multi-hit move's linking hits need it.
 spec: Hitbox `setKB: n` replaces the percent part of the formula: KB = ((((10 × setKB / 20) + 10) / 10 × ... [verify the Melee wdsk formula]). The kit sheets' "0/0" multi-hit entries are setKB small values that hold the victim in place.

@@ -3483,7 +3483,7 @@ function poseOf(g, q) {
   check('M1-EDGE-14: a 999% hit straight into the side of the stage never puts the body inside the stage (30 frames)', inside === 0, `${inside} frames inside, kbVx ${va.kbVx.toFixed(1)}`);
 }
 
-// ---------- 104. [READY] ROADMAP M1-EDGE-15: swept landing, no tunnelling through the stage or platforms (TODO until assigned and verified) ----------
+// ---------- 104. ROADMAP M1-EDGE-15: swept landing, no tunnelling through the stage or platforms (verified at review 717728e) ----------
 {
   const res = [];
   for (const stage of ['battlefield', 'fd']) {
@@ -3501,35 +3501,35 @@ function poseOf(g, q) {
     });
   }
   const bad = res.filter(r => !r.ok);
-  todo('M1-EDGE-15: a meteor at any speed onto the main stage or a soft platform lands on it (feet never below the surface, no KO), both stages',
+  check('M1-EDGE-15: a meteor at any speed onto the main stage or a soft platform lands on it (feet never below the surface, no KO), both stages',
     bad.length === 0, `${res.length - bad.length}/${res.length} ok` + (bad.length ? '; through: ' + bad.map(r => `${r.stage}#${r.idx} bkb${r.bkb} feet ${r.y}`).join(', ') : ''));
 }
 
-// ---------- 105. [READY] ROADMAP M1-EDGE-01: simultaneous last-stock KOs go to sudden death (TODO until assigned and verified) ----------
+// ---------- 105. ROADMAP M1-EDGE-01: simultaneous last-stock KOs go to sudden death (verified at review 717728e) ----------
 {
   const dbl = (() => { const { g } = scenario(); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1;
     a.x = -3000; b.x = 6000; g.update(); return { st: g.state(), s: [a.stocks, b.stocks], hp: [a.hp, b.hp], onStage: [a, b].every(q => q.x > g.platforms()[0].x && q.x < g.platforms()[0].x + g.platforms()[0].w) }; })();
-  todo('M1-EDGE-01: both players lose their last stock on the same frame: no winner, sudden death (Melee): match continues, 1 stock each at 300%, both respawned on the stage',
+  check('M1-EDGE-01: both players lose their last stock on the same frame: no winner, sudden death (Melee): match continues, 1 stock each at 300%, both respawned on the stage',
     dbl.st === 'playing' && dbl.s[0] === 1 && dbl.s[1] === 1 && dbl.hp[0] === 300 && dbl.hp[1] === 300 && dbl.onStage, JSON.stringify(dbl));
   const sd2 = (() => { const { g } = scenario(); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1; a.x = -3000; b.x = 6000; g.update();
     steps(g, 5); a.x = -3000; b.x = 6000; g.update(); return g.state() + ':' + g.el('over-title').textContent; })();
-  todo('M1-EDGE-01: a second double KO during sudden death ends the match for the lower port (P1), as in Melee (SmashWiki "Port")', sd2 === 'gameOver:YOU WIN!', sd2);
+  check('M1-EDGE-01: a second double KO during sudden death ends the match for the lower port (P1), as in Melee (SmashWiki "Port")', sd2 === 'gameOver:YOU WIN!', sd2);
   const single = [0, 1].map(i => { const { g } = scenario(); const a = p(g, i), b = p(g, 1 - i); a.stocks = 1; b.stocks = 1; a.x = -3000; g.update(); return g.state() + ':' + g.el('over-title').textContent; });
   check('M1-EDGE-01: a single last-stock KO still ends the match with the other player as the winner, either slot', single[0] === 'gameOver:CPU WINS' && single[1] === 'gameOver:YOU WIN!', single.join(' | '));
 }
 
-// ---------- 106. [READY] ROADMAP M1-HIT-11: Melee set knockback (TODO until assigned and verified) ----------
+// ---------- 106. ROADMAP M1-HIT-11: Melee set knockback (verified at review 717728e) ----------
 {
   const kbAt = (fighter, pct, sk) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: fighter, level: 1 } }); g.setCpu(false); ground(g);
     const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; a.facing = 1; v.hp = pct; g.opt('applyHit')(a, v, 5, 0, 45, 100, { setKB: sk }); return { kb: v.lastKB, tumble: v.tumble }; };
   const s0 = kbAt('stick', 0, 80), s150 = kbAt('stick', 150, 80), z = kbAt('zip', 0, 80), b = kbAt('brick', 0, 80);
   const want = ((1 + 10 * 80 / 20) * 1.4) + 18;   // 75.4 for weight 100 (SmashWiki "Knockback", fixed-knockback formula)
-  todo('M1-HIT-11: set knockback (opts.setKB / hitbox setKB): the same KB at 0% and 150% (75.4 for setKB 80, bkb 0, kbg 100, weight 100), still weight-dependent: Zip (80) tumbles (> 80 KB) like Melee lightweights under a shine, Brick (125) does not',
+  check('M1-HIT-11: set knockback (opts.setKB / hitbox setKB): the same KB at 0% and 150% (75.4 for setKB 80, bkb 0, kbg 100, weight 100), still weight-dependent: Zip (80) tumbles (> 80 KB) like Melee lightweights under a shine, Brick (125) does not',
     Math.abs(s0.kb - want) < 0.05 && Math.abs(s150.kb - s0.kb) < 1e-9 && z.kb > s0.kb && b.kb < s0.kb && z.tumble && !b.tumble,
     `stick 0% ${s0.kb && s0.kb.toFixed(2)}, 150% ${s150.kb && s150.kb.toFixed(2)}, zip ${z.kb && z.kb.toFixed(2)} (tumble ${z.tumble}), brick ${b.kb && b.kb.toFixed(2)} (tumble ${b.tumble})`);
 }
 
-// ---------- 107. [READY] ROADMAP M1-DEF-03: powershield (TODO until assigned and verified) ----------
+// ---------- 107. ROADMAP M1-DEF-03: powershield (verified at review 717728e) ----------
 {
   // P1 (keyboard) presses shield `lead` frames before a ftilt from the other slot lands (lead 1 = the hit lands on the first shield frame).
   const START = 20;
@@ -3549,11 +3549,11 @@ function poseOf(g, q) {
     res.push({ lead, blocked, dmg: +dmg.toFixed(2) });
   }
   const ps = res.filter(r => r.blocked && r.dmg < 0.5).map(r => r.lead), normal = res.filter(r => r.blocked && r.dmg >= 0.5).map(r => r.lead);
-  todo('M1-DEF-03: powershield (Melee: a physical hit in the first 4 frames of the shield takes no shield damage): shield pressed 1-4 frames before the hit = powershield, 5-10 frames before = a normal block',
+  check('M1-DEF-03: powershield (Melee: a physical hit in the first 4 frames of the shield takes no shield damage): shield pressed 1-4 frames before the hit = powershield, 5-10 frames before = a normal block',
     ps.join() === '1,2,3,4' && normal.join() === '5,6,7,8,9,10', `hit frame ${hitFrame}; powershield at leads ${ps.join(',') || 'none'}; normal blocks at ${normal.join(',') || 'none'}; shield damage ${res.map(r => r.blocked ? r.dmg : '-').join(',')}`);
 }
 
-// ---------- 108. [READY] ROADMAP M1-DEF-07: grounded meteors bounce off the floor (TODO until assigned and verified) ----------
+// ---------- 108. ROADMAP M1-DEF-07: grounded meteors bounce off the floor (verified at review 717728e) ----------
 {
   const run = (grounded, pct, dmg) => { const { g } = scenario(); const v = p(g, 1), a = p(g, 0), m = g.platforms()[0];
     v.x = m.x + m.w / 2; a.x = v.x - 20; a.facing = 1; v.hp = pct;
@@ -3565,7 +3565,7 @@ function poseOf(g, q) {
     return { rise: Math.round(rise), kb: +kbExp.toFixed(1) };
   };
   const gb = run(true, 80, 13), weak = run(true, 0, 3), air = run(false, 80, 13);
-  todo('M1-DEF-07: a grounded player meteored with tumble knockback (> 80) bounces off the floor (vertical speed reversed, 0.8x, SmashWiki "Meteor smash"): rises >= 30 units',
+  check('M1-DEF-07: a grounded player meteored with tumble knockback (> 80) bounces off the floor (vertical speed reversed, 0.8x, SmashWiki "Meteor smash"): rises >= 30 units',
     gb.rise >= 30, `rise ${gb.rise} (KB ${gb.kb})`);
   check('M1-DEF-07: a weak grounded meteor (KB <= 80) does not lift the victim (rise < 5)', weak.rise < 5, `rise ${weak.rise} (KB ${weak.kb})`);
   check('M1-DEF-07: a meteor on an airborne player does not bounce off the stage in Melee (rise after landing < 10)', air.rise < 10, `rise ${air.rise} (KB ${air.kb})`);
@@ -3583,7 +3583,7 @@ function poseOf(g, q) {
   const a = snap(g), b = snap(f), diff = [];
   for (let i = 0; i < 2; i++) for (const k of new Set([...Object.keys(a[i]), ...Object.keys(b[i])])) if (JSON.stringify(a[i][k]) !== JSON.stringify(b[i][k])) diff.push(`P${i + 1}.${k}`);
   for (const n of ['shake', 'slowmo', 'screenFlash', 'suddenDeathOn']) if (JSON.stringify(tryVal(() => g.opt(n))) !== JSON.stringify(tryVal(() => f.opt(n)))) diff.push(n);
-  todo('[READY] M1-EDGE-10: after a 4000-frame match, a rematch with the same settings starts with every player field (and shake / slowmo / flash / sudden death) equal to a fresh match',
+  todo('M1-EDGE-10: after a 4000-frame match, a rematch with the same settings starts with every player field (and shake / slowmo / flash / sudden death) equal to a fresh match',
     diff.length === 0, diff.length ? `differs: ${diff.slice(0, 14).join(', ')}${diff.length > 14 ? ' ...' : ''} (ledgeInvUsed = no ledge invincibility on the first grab of the rematch)` : 'identical');
 }
 
@@ -3597,7 +3597,7 @@ function poseOf(g, q) {
       if (r > 0) { if (actA < 0 && !a.action) actA = i - r; if (actV < 0 && !v.action) actV = i - r; if (!v.onGround) lift++; } }
     return { actA, actV, lift, gap: Math.round(Math.abs(v.x - a.x)) }; };
   const R = rel();
-  todo('[READY] M1-GRAB-01: grab escape at the centre = Melee ground release: grabber and victim both in ~29 frames of lag (27-31, within 1 frame of each other, no frame advantage; SmashWiki "Grab release"), victim stays on the ground, pushed apart >= 40',
+  todo('M1-GRAB-01: grab escape at the centre = Melee ground release: grabber and victim both in ~29 frames of lag (27-31, within 1 frame of each other, no frame advantage; SmashWiki "Grab release"), victim stays on the ground, pushed apart >= 40',
     R.actA >= 27 && R.actA <= 31 && R.actV >= 27 && R.actV <= 31 && Math.abs(R.actA - R.actV) <= 1 && R.lift === 0 && R.gap >= 40, `grabber actionable after ${R.actA}, victim after ${R.actV}, victim airborne ${R.lift} frames, gap ${R.gap}`);
 }
 
@@ -3612,7 +3612,7 @@ function poseOf(g, q) {
   const h = boot(); ground(h); const a = p(h, 0), b = p(h, 1); a.facing = 1; b.facing = -1; b.x = a.x + 35; b.y = a.y;
   h.startAction(a, 'grab'); h.startAction(b, 'grab'); let who = null;
   for (let i = 0; i < 20 && !who; i++) { h.update(); if (a.grabInfo) who = 'P1'; else if (b.grabInfo) who = 'P2'; }
-  todo('[READY] M1-GRAB-03: a same-frame mutual grab goes to the lower port (P1 holds P2), as in Melee (no grab clank; today both whiff)', who === 'P1' && b.action && b.action.type === 'grabbed', `${who}, P2 action ${b.action && b.action.type}`);
+  todo('M1-GRAB-03: a same-frame mutual grab goes to the lower port (P1 holds P2), as in Melee (no grab clank; today both whiff)', who === 'P1' && b.action && b.action.type === 'grabbed', `${who}, P2 action ${b.action && b.action.type}`);
   // M1-EDGE-03: every throw at either edge of both stages, grabber facing out or in: the victim is never inside the stage body
   const bad = [];
   for (const stage of ['battlefield', 'fd']) for (const side of [-1, 1]) for (const kind of ['fthrow', 'bthrow', 'uthrow', 'dthrow']) for (const out of [true, false]) {
@@ -3657,12 +3657,12 @@ function poseOf(g, q) {
     g.keys.KeyS = false; g.keys.KeyD = false;
     wl.push({ idx, landY: landY === null ? null : Math.round(landY), plat: q.y, slide: landX === null ? 0 : Math.round(v.x - landX), still: Math.abs(v.y + 40 - q.y) < 1 });
   }
-  todo('[READY] M1-MOV-08: a waveland (diagonal down-forward air dodge from 30 above, both keys held) lands on each Battlefield platform and slides >= 20 on it',
+  todo('M1-MOV-08: a waveland (diagonal down-forward air dodge from 30 above, both keys held) lands on each Battlefield platform and slides >= 20 on it',
     wl.every(r => r.landY === r.plat && r.slide >= 20 && r.still), wl.map(r => `#${r.idx} land ${r.landY}/${r.plat} slide ${r.slide}${r.still ? '' : ' (fell)'}`).join(', '));
   const fallOnto = (setup) => { const { g } = scenario(); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 100, vx: 0, vy: 2, onGround: false, jumps: 1 });
     g.keys.KeyS = true; setup(g, v); let land = null; for (let i = 0; i < 40 && land === null; i++) { g.update(); if (v.onGround) land = Math.round(v.y + 40); } g.keys.KeyS = false; return { land, plat: q.y }; };
   const air = fallOnto((g, v) => g.startAttack(v, 'nair'));
-  todo('[READY] M1-TECH-04: an aerial (nair) falling onto a soft platform with down held lands on it (Melee: no falling through during an aerial attack)', air.land === air.plat, `landed at ${air.land}, platform ${air.plat}`);
+  todo('M1-TECH-04: an aerial (nair) falling onto a soft platform with down held lands on it (Melee: no falling through during an aerial attack)', air.land === air.plat, `landed at ${air.land}, platform ${air.plat}`);
   const plain = fallOnto(() => {}), straight = fallOnto((g) => { g.keys.KeyL = true; g.update(); g.keys.KeyL = false; });
   check('M1-TECH-04 (guard): falling with down held and no attack passes through a soft platform (Melee), also with a straight-down air dodge', plain.land !== plain.plat && straight.land !== straight.plat, `plain landed at ${plain.land}, air dodge at ${straight.land}, platform ${plain.plat}`);
   const drop = (() => { const { g } = scenario(); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 40, vx: 0, vy: 0, onGround: true, onSoft: true }); steps(g, 20);
@@ -3681,7 +3681,7 @@ function poseOf(g, q) {
   const respawned = (g, v) => { v.x = -3000; g.update(); steps(g, 40); v.vx = 0; v.vy = 0; };
   const early = jabAt((g, v) => { respawned(g, v); }), late = jabAt((g, v) => { respawned(g, v); steps(g, 100); });
   const roll = jabAt((g, v) => { g.startAction(v, 'roll'); steps(g, 3); });
-  todo('[READY] M1-HIT-06: a jab on a player 40 frames after respawning connects (attacker hitlag) but deals no damage or knockback (Melee respawn invincibility, 120 frames; SmashWiki "Invincibility"); 140 frames after, it hits normally',
+  todo('M1-HIT-06: a jab on a player 40 frames after respawning connects (attacker hitlag) but deals no damage or knockback (Melee respawn invincibility, 120 frames; SmashWiki "Invincibility"); 140 frames after, it hits normally',
     early.lag > 0 && early.dmg === 0 && early.kb === 0 && late.dmg > 0, `at 40f: attacker hitlag ${early.lag}, dmg ${early.dmg}, kb ${early.kb}; at 140f: dmg ${late.dmg}`);
   check('M1-HIT-06 (guard): a jab on a rolling (intangible) player passes through: no attacker hitlag, no damage', roll.lag === 0 && roll.dmg === 0, `hitlag ${roll.lag}, dmg ${roll.dmg}`);
 }
@@ -4210,6 +4210,19 @@ function poseOf(g, q) {
   Object.assign(v, { x: L - 30, y: m.y + 40, vx: 0, vy: 0, kbVx: 20, kbVy: 0, hitstun: 40, tumble: true, onGround: false, action: null, attackType: null, attackFrame: 0, ledge: false, noLedgeT: 100, techT: 0 });
   let minGap = 1e9, kbAfter = null; for (let f = 0; f < 6; f++) { g.update(); minGap = Math.min(minGap, L - v.x); if (kbAfter === null && v.kbVx < 0) kbAfter = v.kbVx; }
   check('M0-HIT-09e (guard): a tumbling victim launched into the wall 80 below the top stops at the wall line and bounces off (kbVx < 0)', minGap >= -0.5 && kbAfter !== null && kbAfter < 0, `min gap ${minGap.toFixed(1)}, kbVx after ${kbAfter && kbAfter.toFixed(1)}`);
+}
+
+// ---------- 142. Review 717728e findings: SUDDEN DEATH banner timed by the sim; powershield fields in both player literals (TODO until assigned and verified) ----------
+{
+  // Banner: 90 sim frames (1.5 s) however often the game renders. At 717728e render() decrements suddenDeathMsgT, so two renders per update halve it.
+  const { g } = scenario(); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1; a.x = -3000; b.x = 6000; g.update();
+  let shown = 0; for (let i = 0; i < 150; i++) { g.update(); g.render(); g.render(); if (g.el('msg').textContent === 'SUDDEN DEATH') shown++; }
+  const none = (() => { const { g: h } = scenario(); let n = 0; for (let i = 0; i < 30; i++) { h.update(); h.render(); h.render(); if (h.el('msg').textContent === 'SUDDEN DEATH') n++; } return n; })();
+  todo('R717-1: the SUDDEN DEATH banner stays up 88-90 updates after a double last-stock KO, rendered twice per update (timer counted in simStep, render() only reads it), and never shows in a normal match',
+    shown >= 88 && shown <= 90 && none === 0, `shown for ${shown} updates (2 renders each), normal match ${none}`);
+  // Spec of M1-DEF-03 asked for shieldAge: 0 and powershieldT: 0 in BOTH player literals; 721d12b added them to P1's only.
+  const f = boot(); const lit = [0, 1].map(i => [p(f, i).shieldAge, p(f, i).powershieldT]);
+  todo('R717-2: a freshly booted game has shieldAge 0 and powershieldT 0 on both players (player literals)', JSON.stringify(lit) === '[[0,0],[0,0]]', JSON.stringify(lit));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

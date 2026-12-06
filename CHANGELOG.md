@@ -1,3 +1,12 @@
+## 2026-12-05T20:49:35-06:00 [REVIEW] reviewed 717728e
+- Health: OK (check.sh OK, index.html 2558 lines, parses, all fuzzes clean, KO table unchanged).
+- Tests: 542/542 checks (6 TODO lines promoted in sections 104-108; new section 142 with 2 TODO lines); TODO 0/46 (9 for the 6 assigned items).
+- DEV_RULES violations (no code damage, no shrink): M1-HIT-11 committed twice (2425be7, 721d12b); 721d12b's diff is the M1-DEF-03 powershield code under a HIT-11 title; 4489381 "M1-DEF-03" changes only CHANGELOG.md; four entries carry UTC times labelled -06:00, which check.sh refuses, so check.sh did not run on those commits although they say "OK (536 passed)"; fe48bf1's entry quotes 530 checks and a [READY] test name that tree cannot produce. Looks like two implementer runs in one clone (Needs owner). Unreported deviation: P2 literal lacks shieldAge / powershieldT.
+- Hardening: tools/check.sh fails on a failed git fetch, on a new [IMPLEMENT] entry without an index.html change (unless SKIPPED), and on a second [IMPLEMENT] entry for the same item ID in a pass; DEV_RULES rule 9.
+- VERIFIED: M1-EDGE-15 (fe48bf1), M1-EDGE-01 (9a358b2; banner timer in render() is a new finding), M1-HIT-11 (2425be7), M1-DEF-03 (721d12b), M1-DEF-07 (717728e).
+- ROADMAP: DONE M1-EDGE-15, M1-EDGE-01, M1-HIT-11, M1-DEF-03, M1-DEF-07; ASSIGNED 717728e: M1-EDGE-10, M1-GRAB-01, M1-GRAB-03, M1-MOV-08, M1-TECH-04, M1-HIT-06. M0 46/49, M1 24/128.
+- Assigned: 1 R717 sudden-death banner counted in simStep + P2 literal fields, 2 M1-EDGE-10 rematch clean slate, 3 M1-GRAB-01 ground release, 4 M1-GRAB-03 same-frame grab to P1, 5 M1-MOV-08 / M1-TECH-04 wavelands and aerials land on platforms, 6 M1-HIT-06 respawn invincibility. GDD: systems bullet for the verified batch, powershield deviation row.
+
 ## 2026-12-05T20:19:00-06:00 [IMPLEMENT] M1-HIT-11 Melee set knockback
 - Added setKB(s, bkb, kbg, weight) next to meleeKB using fixed-knockback formula (1 + 10*s/20)
 - In applyHit: use setKB when opts.setKB != null, else meleeKB

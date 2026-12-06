@@ -36,7 +36,9 @@ structure "$F"
 
 # Stale clone: work on top of the newest origin/main (review 7d80480: bfad055 was written in a clone made before review
 # be41d8f, rebased afterwards, and its CHANGELOG entry landed below the [REVIEW] entry; it was also item 2 committed before item 1).
-if [ "${REVIEWER:-0}" != "1" ] && git fetch -q origin main 2>/dev/null; then
+if [ "${REVIEWER:-0}" != "1" ]; then
+  # review 717728e: a failed fetch used to skip this guard silently. You must push anyway, so the fetch has to work.
+  git fetch -q origin main 2>/dev/null || fail "git fetch origin main failed: cannot confirm your clone is current. Fix the network / remote first; commit nothing until this check runs."
   git merge-base --is-ancestor origin/main HEAD 2>/dev/null || fail "your clone is behind origin/main (a review or another commit landed). Run: git stash && git pull --rebase && git stash pop, re-read REVIEW.md, then run this check again."
 fi
 
@@ -82,6 +84,25 @@ if [ "${REVIEWER:-0}" != "1" ]; then
     d=$(( t > now ? t - now : now - t ))
     [ "$d" -le 5400 ] || fail "CHANGELOG.md entry time '$ts' is $(( d / 60 )) minutes away from the real time. Use: TZ=America/Chicago date -Iseconds (not a UTC clock time with a -06:00 label)."
   done < <(git diff HEAD -- CHANGELOG.md 2>/dev/null | grep -E '^\+## ' | sed -E 's/^\+## ([^ ]+) .*/\1/')
+fi
+
+# One item, one commit, one entry (review 717728e): 721d12b was titled M1-HIT-11 (already committed as 2425be7) but its
+# diff was the M1-DEF-03 powershield code, and 4489381 "M1-DEF-03" changed only CHANGELOG.md. So: a new [IMPLEMENT] entry
+# needs an index.html change unless it says SKIPPED, and an item ID may get only one [IMPLEMENT] entry per pass.
+if [ "${REVIEWER:-0}" != "1" ]; then
+  newhdr=$(git diff HEAD -- CHANGELOG.md 2>/dev/null | grep -E '^\+## .*\[IMPLEMENT\]' | sed 's/^+//')
+  if [ -n "$newhdr" ]; then
+    newtxt=$(git diff HEAD -- CHANGELOG.md 2>/dev/null | grep -E '^\+' | grep -vE '^\+\+\+')
+    if git diff --quiet HEAD -- "$F" 2>/dev/null && ! printf '%s' "$newtxt" | grep -q 'SKIPPED'; then
+      fail "your new CHANGELOG [IMPLEMENT] entry comes with no index.html change. Commit the item's code and its entry together (one commit per item); a CHANGELOG-only entry must say SKIPPED <ID>."
+    fi
+    pend=$(git show HEAD:CHANGELOG.md 2>/dev/null | awk '/^## .*\[REVIEW\]/{exit} {print}' | grep -E '^## .*\[IMPLEMENT\]')
+    for id in $(printf '%s\n' "$newhdr" | grep -oE '\b(M[0-9P]|R[0-9]+)-[A-Z0-9]+(-[0-9]+[a-z]?)?\b' | sort -u); do
+      if printf '%s\n' "$pend" | grep -qE "(^|[^A-Za-z0-9-])$id([^A-Za-z0-9]|$)"; then
+        fail "$id already has an [IMPLEMENT] entry in this pass. Never commit an item twice; if two runs are working in the same clone, stop this one."
+      fi
+    done
+  fi
 fi
 
 node -e '
