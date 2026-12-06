@@ -1,3 +1,11 @@
+## 2026-12-06T03:56:27-06:00 [REVIEW] reviewed 8b8265c
+- Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2929 lines, parses, all fuzzes clean, KO table unchanged; browser-check OK at 6 touch sizes).
+- Tests: 605/605 (6 TODO lines promoted in sections 130, 132, 149, 150, 151); TODO 0/5. New: section 152 (M1-CPU-01b: cpuThink purity over 6 runs, jumpsquat / shield-release for CPU jumps and shield drops, source checks), section 153 (M1-HUD-04c frame advantage), section 154 (M1-INP-02b Controls screen, key capture, conflicts, reset, reload). Section 137 (CPU vs CPU) now feeds P1's input from cpuThink instead of calling it after update(), so it survives the input-only CPU. tools/pass-order.txt rewritten.
+- DEV_RULES violations: none in the 5 commits 231b70f..8b8265c. Process misses: the M1-EDGE-11 entry claims Math.random dropped by 18 (real: 45 -> 24 = 21; code right, claim wrong); no closing entry after item 5.
+- Verified: RDAD (231b70f), M1-EDGE-11 (c08f068), M1-MOV-07 platform-drop part (74090b3), M1-TOUCH-03b (877ced9), M1-HUD-04b (8b8265c). Reviewer play-test: 25 seeds x 2 x 6000 frames with rendering, every R634-3 invariant 0, no NaN.
+- Roadmap: DONE M1-EDGE-11, M1-TOUCH-03; M1-MOV-07 stays TODO (shield-drop notch window open); ASSIGNED 8b8265c: M1-CPU-01 (part 2b), M1-HUD-04 (part 3), M1-INP-02 (part 2). Counts: M0 46/49, M1 55/128.
+- Assigned: 1. M1-CPU-01b the CPU only writes its input and controlPlayer runs it (training dummy modes and ledge options by input), 2. M1-HUD-04c training frame advantage, 3. M1-INP-02b keyboard Controls screen. GDD build line and M1 systems list updated.
+
 ## 2026-12-06T03:26:23-06:00 [IMPLEMENT] M1-HUD-04b: Training combo damage for human in either slot
 - training.comboDmg added; combo block uses !isCpu(attacker), accumulates dealt on continued hitstun or sets on new combo; trainingReset clears it; panel shows "Combo: N (D%)  L-cancel: ...".
 - Deviation: none.

@@ -485,7 +485,7 @@ spec: If grounded, near the main or soft platform edge (within 4 units), and the
 done when: tests: a slow walk to the edge stays on the stage for 120 frames, a fast walk falls off. The pose is distinct (G5).
 
 ### M1-MOV-07 Platform drop and shield drop windows
-status: ASSIGNED 89b40b1 (pass item 3 of review 89b40b1; skipped in the last pass for the same RDAD reason; tests: TODO "M1-MOV-07:", section 132; the shield-drop notch window is still open)
+status: TODO (platform-drop part DONE 74090b3: dropFlick = analog flick to 0.6875 within 2 frames of leaving the tilt zone, or a keyboard double tap within 15 frames; holding down crouches; verified review 8b8265c, section 132. Left: the shield-drop notch window [verify])
 area: move   deps: M0-INPUT-02   size: S
 why: Ours: down on a soft platform drops through. Melee: a down flick past the platform-drop threshold drops through. Holding down slowly crouches. Shield drop = shield + a down input inside a specific angle and speed window [verify] (the "axe method" and "notch" on GCC). Ours exists (`shield + down`), with an unmeasured window.
 spec: Platform drop needs a stick velocity above `STICK.platformDropFlick` within 2 frames. Holding down slowly = crouch on the platform. Shield drop window = Melee notch angles. Keyboard: shield + down = shield drop. Down tapped twice quickly = platform drop.
@@ -834,7 +834,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: TODO (part 1 DONE 6468b7e: cpuThink(c, t) is the only CPU brain, after the failed copy 16a5a53; part 2a DONE 4f7f4a2: HUD labels, tech roll, game-over text, training L-cancel follow cpuSlot; both verified review 08172bd, sections 123, 137, 146, 147. Left = part 2b: the CPU produces an input object and runs through controlPlayer, per-slot p.cpu)
+status: ASSIGNED 8b8265c (part 1 DONE 6468b7e, part 2a DONE 4f7f4a2; part 2b M1-CPU-01b = pass item 1 of review 8b8265c: cpuThink writes only c.input / c.cpu and controlPlayer runs the CPU, ledge options by input, section 152. Left after it: target selection for 4 players, tech decisions (onLand / wall / ceiling) still rolled inside the sim)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.
@@ -913,7 +913,7 @@ spec: Write down every buffer we have (touch `attackQueued`, `pending`, etc.). K
 done when: a test: on keyboard, A pressed during the last 3 frames of landing lag does nothing. On touch it comes out on the first actionable frame.
 
 ### M1-INP-02 Full button remapping
-status: TODO (part 1 DONE 0d1d63c: activeKeymap / bindingConflicts / settings.bindings, verified review 89b40b1, section 136; part 2 = the Controls screen with key capture, conflict warning, reset, pad bindings, open)
+status: ASSIGNED 8b8265c (part 1 DONE 0d1d63c: activeKeymap / bindingConflicts / settings.bindings, section 136; part 2 M1-INP-02b = pass item 3 of review 8b8265c: the keyboard Controls screen, section 154. Left: pad bindings, light shield / modifier / taunt actions, pad navigation inside the Controls screen)
 area: input   deps: -   size: M
 why: Backlog item 1 and owner decision 14.
 spec: A "Controls" screen per input type (keyboard per player, pad per slot). "Press a button" capture for each action (jump, A, B, shield, grab, light shield, modifier, start, C-stick up/down/left/right on keyboard, taunt). Conflicts are flagged. Reset to defaults. Stored in `settings.bindings`.
@@ -971,7 +971,7 @@ spec: A "Z" button next to S. It obeys all grab rules (standing grab, dash grab,
 done when: browser-check: the Z button is visible and inside the viewport at all sizes. A tap test grabs.
 
 ### M1-TOUCH-03 C-stick swipe zone
-status: ASSIGNED 89b40b1 (part 1 DONE a6c9761: #czone swipe = one C-stick flick, verified review 89b40b1, section 131; part 2 M1-TOUCH-03b = pass item 4 of review 89b40b1: a held swipe / numpad key is a held C-stick for ASDI, section 150)
+status: DONE 877ced9 (part 1 a6c9761 swipe = one C-stick flick, section 131; part 2 877ced9 held swipe / numpad = held C-stick for ASDI, section 150; verified review 8b8265c)
 area: touch   deps: M1-TOUCH-01   size: M
 why: Owner decision 7. Touch players can't do C-stick smashes, C-stick aerials or C-stick ASDI.
 spec: A swipe area (default: the right of the screen above the A/B buttons, semi-transparent). A swipe in a direction = a C-stick flick in that direction for 1 frame (re-armed by lifting). Its size and position are editable (M1-TOUCH-05).
@@ -1141,7 +1141,7 @@ spec: After a match: start a rematch and compare every player field with a fresh
 done when: test: the state hash at frame 0 of a rematch equals that of a fresh start.
 
 ### M1-EDGE-11 Settings change mid-pause
-status: ASSIGNED 89b40b1 (pass item 2 of review 89b40b1; skipped in the last pass only because R634-3 caught the RDAD shield-in-the-air bug under the new random sequence; tests: TODO "M1-EDGE-11:", section 130)
+status: DONE c08f068 (fxRandom for particles / blood / decals / shakes / noise; verified review 8b8265c, section 130)
 area: menu   deps: -   size: S
 spec: Changing fighter, stage or rules must be impossible mid-match (only from the menu). Changing audio, video and control settings from the pause menu (M3-UI-02) must apply immediately with no effect on the sim.
 done when: tests: a sim hash is unaffected by changing audio/video settings mid-pause.
@@ -1254,7 +1254,7 @@ spec: A timer at the top centre (mm:ss.cc as in Melee), red and pulsing in the l
 done when: render test.
 
 ### M1-HUD-04 Training panel expansion
-status: ASSIGNED 89b40b1 (part 1 DONE 902b2e4: percent setter + speed, verified review 89b40b1, section 133; part 2 M1-HUD-04b combo damage = pass item 5 of review 89b40b1, section 151; frame advantage and the input display still open)
+status: ASSIGNED 8b8265c (part 1 DONE 902b2e4: percent setter + speed, section 133; part 2 DONE 8b8265c: combo damage for the human in either slot, section 151; part 3 M1-HUD-04c frame advantage = pass item 2 of review 8b8265c, section 153; the input display is still open)
 area: hud   deps: M3-REP-05   size: S
 spec: Training panel adds: damage of the last combo, frame advantage, the CPU's percent setter (set to any percent from the pause menu), the speed setting (×0.25, ×0.5, ×1: presentation slow-down of the whole sim, local only), and the input display toggle.
 done when: tests for the percent setter and the speed setting.

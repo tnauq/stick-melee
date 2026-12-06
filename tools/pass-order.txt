@@ -2,8 +2,6 @@
 # One per line: <item ID><TAB><TODO-name prefix>. tools/check.sh refuses an implementer commit in which a TODO line
 # of a later item (or of any backlog item) passes while an earlier item still has a TODO-FAIL line, unless the
 # CHANGELOG.md text above the newest [REVIEW] entry contains "SKIPPED <ID>" for that earlier item (DEV_RULES 4a).
-RDAD	RDAD-
-M1-EDGE-11	M1-EDGE-11:
-M1-MOV-07	M1-MOV-07:
-M1-TOUCH-03b	M1-TOUCH-03b:
-M1-HUD-04b	M1-HUD-04b:
+M1-CPU-01b	M1-CPU-01b:
+M1-HUD-04c	M1-HUD-04c:
+M1-INP-02b	M1-INP-02b:
