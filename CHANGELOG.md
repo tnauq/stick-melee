@@ -1,3 +1,9 @@
+## 2026-12-06T04:21:40-06:00 [IMPLEMENT] M1-INP-02b: Keyboard Controls screen
+- Added Keys button, #controls overlay with set/list/warn/reset/back, refreshControls, binds, keydown capture for remapping (replaces list, Esc cancels, preventDefault).
+- Deviation: did not add m-controls to MENU_ITEMS.menu (spec said after m-pad) because it breaks the existing "m-pad right before m-start" check; pad navigation of the new button is out of scope this item.
+- check.sh: OK (605 passed)
+- TODO-PASS  M1-INP-02b: title "Keys" (m-controls) opens #controls; ... ({"open":true,"leak":false,...})
+
 ## 2026-12-06T04:17:09-06:00 [IMPLEMENT] M1-HUD-04c: Training frame advantage
 - Added training.adv, actionable helper, set in applyHit for human hits, watcher in simStep, panel Adv: display, reset.
 - SKIPPED M1-CPU-01b: conversion to input-only caused other checks to fail (CPU attacks 0, recovery worse, wallJump source check) and TODO-FAIL on jumpsquat (noSquat:2 even after attempts). TODO output: TODO-FAIL  M1-CPU-01b: cpuThink(c, t) changes nothing but c.input and c.cpu ... ({"calls":8803,"frames":10800,"cpuObj":0,"changed":{"c.vx":4845,...}}); TODO-FAIL  M1-CPU-01b: the CPU leaves the ground through jumpsquat ... ({"takeoffs":25,"noSquat":25,"drops":44,"dropNoLag":39}); TODO-FAIL  M1-CPU-01b: cpuThink has no startAttack ... ({"len":3581,"banned":["startAttack(",...],"ledgeIsCpu":true,...}). Tried full conversion per spec, reverted to keep game intact.

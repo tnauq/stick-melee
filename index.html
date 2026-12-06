@@ -35,6 +35,8 @@ canvas { display: block; width: 100vw; height: 100vh; }
   .hint { display: none; }
 }
 #pausebtn { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 15; width: 40px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.18); color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; user-select: none; }
+#c-list { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
+#controls { overflow-y: auto; }
 </style>
 </head>
 <body>
@@ -52,7 +54,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <div class="row"><span class="lbl">Stage</span><button id="m-stage"></button></div>
   <div class="row"><span class="lbl">Blood</span><button id="m-blood"></button></div>
   <div class="row"><span class="lbl">Sound</span><button id="m-sound"></button><button id="m-music"></button></div>
-  <div class="row"><span class="lbl">Pad</span><button id="m-pad"></button></div>
+  <div class="row"><span class="lbl">Pad</span><button id="m-pad"></button><button id="m-controls">Keys</button></div>
   <button id="m-start" class="big">FIGHT!</button>
   <button id="m-training">Training</button>
   <div class="hint">Keys: move A/D, jump W, attack J, special K, shield L/Shift, grab Z, pause Esc. Tap = light, hold = heavy (charges on the ground).<br>Phone: stick (flick up to jump), A, B, S (shield; S + A = grab).</div>
@@ -72,6 +74,19 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <div class="desc" id="over-sub"></div>
   <button id="o-rematch" class="big">Rematch</button>
   <button id="o-menu">Menu</button>
+</div>
+<div id="controls" class="overlay hidden">
+  <h2>KEYS</h2>
+  <button id="c-set"></button>
+  <div id="c-list">
+    <button id="c-left"></button><button id="c-right"></button><button id="c-up"></button>
+    <button id="c-down"></button><button id="c-jump"></button><button id="c-attack"></button>
+    <button id="c-special"></button><button id="c-shield"></button><button id="c-grab"></button>
+    <button id="c-cUp"></button><button id="c-cLeft"></button><button id="c-cRight"></button><button id="c-cDown"></button>
+  </div>
+  <div class="desc" id="c-warn"></div>
+  <button id="c-reset">Reset</button>
+  <button id="c-back">Back</button>
 </div>
 <div id="ui" class="hidden">
   <div id="joystick"><div id="stick"></div></div>
@@ -1162,6 +1177,15 @@ function bindingConflicts(set) {
   const conflicts = [];
   for (const k in byKey) if (byKey[k].length > 1) conflicts.push(k + ': ' + byKey[k].join(' / '));
   return conflicts;
+}
+const BIND_SETS = ['1p', '2p0', '2p1'], BIND_SET_NAMES = { '1p': '1P keyboard', '2p0': 'P1 (2P)', '2p1': 'P2 (2P)' }; let bindSet = '1p', bindCapture = null, controlsOpen = false;
+function refreshControls() {
+  $('c-set').textContent = 'Set: ' + BIND_SET_NAMES[bindSet];
+  for (const a of BIND_ACTIONS) {
+    const el = $('c-' + a);
+    if (el) el.textContent = bindCapture === a ? a + ': press a key (Esc cancels)' : a + ': ' + ((activeKeymap(bindSet)[a] || []).join(' ') || '-');
+  }
+  $('c-warn').textContent = bindingConflicts(bindSet).length ? 'Conflict: ' + bindingConflicts(bindSet).join(', ') : '';
 }
 
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
@@ -2776,6 +2800,11 @@ bindTap('m-blood', () => { settings.blood = !settings.blood; });
 bindTap('m-sound', () => { settings.sound = !settings.sound; });
 bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
 bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
+bindTap('m-controls', () => { controlsOpen = true; bindCapture = null; show('menu', false); show('controls', true); refreshControls(); });
+BIND_ACTIONS.forEach(a => bindTap('c-' + a, () => { bindCapture = a; refreshControls(); }));
+bindTap('c-set', () => { bindSet = cycle(BIND_SETS, bindSet); bindCapture = null; refreshControls(); });
+bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindSet]; bindCapture = null; refreshControls(); });
+bindTap('c-back', () => { controlsOpen = false; bindCapture = null; show('controls', false); show('menu', true); });
 bindTap('m-start', () => startMatch());
 bindTap('m-training', () => startMatch({ mode: 'training' }));
 bindTap('p-resume', () => togglePause());
@@ -2914,6 +2943,11 @@ canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, {
 const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight','Numpad0','Numpad1','Numpad2','Numpad3','Comma','Period','Slash','Semicolon']);
 document.addEventListener('keydown', e => {
   SFX.unlock(); MUSIC.unlock();
+  if (controlsOpen) {
+    if (bindCapture) { if (e.code !== 'Escape') { settings.bindings = settings.bindings || {}; settings.bindings[bindSet] = Object.assign({}, settings.bindings[bindSet], { [bindCapture]: [e.code] }); saveSettings(); } bindCapture = null; refreshControls(); }
+    else if (e.code === 'Escape') { controlsOpen = false; show('controls', false); show('menu', true); }
+    if (e.preventDefault) e.preventDefault(); return;
+  }
   if (matchState === 'menu' && e.code === 'Enter') { startMatch(); return; }
   if (matchState === "gameOver" && (e.code === 'KeyR' || e.code === 'Enter')) { startMatch(); return; }
   if (e.code === 'Escape') { togglePause(); return; }
