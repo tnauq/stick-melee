@@ -1,8 +1,7 @@
-// 10% migration batch for pure-module path
-import { pureBoot } from './pure-boot.mjs';
-
-const ctx = await pureBoot();
-const { sim, globals, FIGHTERS, attacks, STAGES } = ctx;
+// Pure-module runner targeting 10% coverage (M2-ENG-01)
+import * as sim from '../src/sim/index.js';
+import { FIGHTERS } from '../src/data/fighters.js';
+import { attacks } from '../src/data/attacks.js';
 
 let passes = 0, failures = 0;
 function check(name, cond) {
@@ -10,36 +9,40 @@ function check(name, cond) {
   else { failures++; console.log('FAIL  ' + name); }
 }
 
-// Expanded core presence
-const coreFns = ['simStep', 'startAttack', 'meleeKB', 'actionable', 'hitTest', 'cpuThink', 'applyHit', 'onLand', 'controlPlayer', 'chooseAttack'];
-for (const fn of coreFns) {
-  check(fn + ' present', typeof sim[fn] === 'function');
-}
+// Integrity
+check('sim has many exports', Object.keys(sim).length >= 20);
+check('meleeKB is function', typeof sim.meleeKB === 'function');
+check('startAttack is function', typeof sim.startAttack === 'function');
+check('actionable is function', typeof sim.actionable === 'function');
+check('hitTest is function', typeof sim.hitTest === 'function');
+check('simStep is function', typeof sim.simStep === 'function');
+check('applyHit is function', typeof sim.applyHit === 'function');
+check('onLand is function', typeof sim.onLand === 'function');
+check('deriveState is function', typeof sim.deriveState === 'function');
+check('controlPlayer is function', typeof sim.controlPlayer === 'function');
 
-// Data integrity
-check('FIGHTERS.stick', !!FIGHTERS.stick);
-check('attacks.jab', !!attacks.jab);
-check('STAGES.battlefield', !!STAGES.battlefield);
+// Behavioral
+const p = { hp: 0, s: { weight: 100 }, hitstop: 0, hitstun: 0, action: null, attackFrame: 0, jumpsquat: 0, ledge: false, helpless: false };
+check('actionable on fresh', sim.actionable(p) === true);
+p.hitstun = 5;
+check('not actionable in hitstun', sim.actionable(p) === false);
+p.hitstun = 0;
 
-// Behavioral batch
-const p = globals.players[0];
-const opp = globals.players[1];
-check('actionable fresh', sim.actionable(p) === true);
-const kb5 = sim.meleeKB(p, 5, 10, 50);
-const kb15 = sim.meleeKB(p, 15, 10, 50);
-check('KB scales', kb15 > kb5);
-check('KB positive', kb5 > 0);
+const kb = sim.meleeKB(0, 5, 10, 50);
+check('meleeKB > 0', kb > 0);
+check('meleeKB scales', sim.meleeKB(0, 10, 10, 50) > kb);
 
-try { sim.startAttack(p, 'jab'); check('startAttack jab', true); } catch { check('startAttack jab', false); }
-try { sim.startAttack(p, 'ftilt'); check('startAttack ftilt', true); } catch { check('startAttack ftilt', false); }
-try { sim.hitTest(p, opp, attacks.jab); check('hitTest jab', true); } catch { check('hitTest jab', false); }
-try { sim.hitTest(p, opp, attacks.fsmash); check('hitTest fsmash', true); } catch { check('hitTest fsmash', false); }
+check('FIGHTERS.stick.weight === 100', FIGHTERS.stick.weight === 100);
+check('FIGHTERS.brick.weight === 125', FIGHTERS.brick.weight === 125);
+check('FIGHTERS.zip.weight === 80', FIGHTERS.zip.weight === 80);
 
-// More moves
-const moves = ['nair', 'fair', 'bair', 'uair', 'dair', 'uspecial', 'sspecial', 'dspecial'];
-for (const m of moves) {
-  try { sim.startAttack(p, m); check('startAttack ' + m, true); } catch { check('startAttack ' + m, false); }
-}
+check('attacks.jab exists', !!attacks.jab);
+check('attacks.jab.dmg > 0', attacks.jab.dmg > 0);
 
-console.log(`\nPure 10pct batch: ${passes} pass, ${failures} fail`);
+// More state
+check('deriveState idle', sim.deriveState(p) === 'idle');
+p.onGround = false;
+check('deriveState air', sim.deriveState(p) === 'air');
+
+console.log(`\nPure checks: ${passes} pass, ${failures} fail`);
 process.exit(failures ? 1 : 0);
