@@ -197,7 +197,7 @@ function blastZone() {
 }
 
 let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false },
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false, turnT: 0 },
   { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false }
 ];
 const PLAYER_INIT = players.map(q => JSON.stringify(q));
@@ -1271,19 +1271,22 @@ function controlPlayer(p, inp) {
   p.shielding = !!inp.shield && p.onGround && !attacking && !p.pending && p.jumpsquat === 0 && p.shieldHP > 0;
   if (wasShield && !p.shielding && !inp.shield && p.onGround && !attacking && !p.pending && !inp.jumpPressed) { startAction(p, 'shieldrelease'); return; }
   // Horizontal movement
-  if (!p.onGround) { p.dashT = 0; p.running = false; }
+  if (!p.onGround) { p.dashT = 0; p.running = false; p.turnT = 0; }
   if (p.onGround) {
     const free = !attacking && !p.pending && !p.shielding && p.jumpsquat === 0;
     const dir = Math.sign(mx);
     if (free && mx && p.running && dir !== p.facing) {
       p.running = false; p.dashT = 0; startAction(p, 'runturn', { dir });
     } else if (free && mx && inp.dash) {
+      p.turnT = 0;
       if (p.dashT > 0 && dir === p.facing) {
         if (++p.dashT > p.s.initialDash) { p.running = true; p.dashT = 0; }
       } else if (!p.running || dir !== p.facing) p.dashT = 1;
       p.vx = dir * p.s.dash; p.facing = dir;
     } else if (free && mx) {
-      p.vx = dir * p.s.walk; p.facing = dir; p.dashT = 0; p.running = false;
+      if (dir !== p.facing && !p.turnT && Math.abs(p.vx) < 1) p.turnT = 1;   // tilt turn from a standstill
+      p.facing = dir; p.dashT = 0; p.running = false;
+      if (!p.turnT) p.vx = dir * p.s.walk;
       if (!inp.dash && Math.abs(inp.stickX || inp.move) < 0.8) {
         const plat = platforms.find(q => Math.abs(p.y + 40 - q.y) < 2 && p.x >= q.x - 4 && p.x <= q.x + q.w + 4);
         if (plat) {
@@ -1297,6 +1300,7 @@ function controlPlayer(p, inp) {
     } else {
       p.dashT = 0; p.running = false;
     }
+    if (p.turnT && ++p.turnT > TURN_FRAMES) p.turnT = 0;
   } else if (mx) {
     // Air drift: accelerate toward airMax, never turn around in the air
     if (mx > 0 && p.vx < p.s.airMax) p.vx = Math.min(p.s.airMax, p.vx + p.s.airAccel);
@@ -1382,6 +1386,7 @@ const THROWS = {
   dthrow: { dmg: 6,  bkb: 70, kbg: 20, angle: 70, release: 8 },   // combo throw: low growth
 };
 const RUNTURN_FRAMES = 20; // unverified for our cast; GDD deviation
+const TURN_FRAMES = 11;
 const ACTIONS = {
   roll:        { dur: 31, inv: [4, 19] },
   spotdodge:   { dur: 22, inv: [2, 15] },

@@ -1,3 +1,15 @@
+## 2026-12-05T23:18:59-06:00 [IMPLEMENT] M1-MOV-04: tilt turn from a standstill (11 frames)
+- Added TURN_FRAMES = 11 after RUNTURN_FRAMES.
+- turnT: 0 in both player literals (after running: false).
+- Airborne clear now also zeros turnT.
+- Walk branch: if opposite dir, no turnT and |vx|<1, set turnT=1; always set facing/dashT/running; only set walk vx if !turnT. Teeter block unchanged.
+- Dash branch: p.turnT = 0 as first statement.
+- After the movement chain, inside onGround: if (p.turnT && ++p.turnT > TURN_FRAMES) p.turnT = 0;
+- check.sh: OK (558 passed)
+- TODO-PASS  M1-MOV-04: holding the opposite direction from a standstill turns at once but walks only after the 11-frame turn (no movement in frames 1-10, walking by frame 20)  (faced back on frame 1; x offsets 0,0,0,0,0,0,0,0,0,0,0,-5,-10,-16,-21,-26,-31,-36,-42,-47)
+- PASS  M1-MOV-04 (guard): an A tap 3 frames into a turn comes out as a forward tilt facing the new direction  (ftilt facing -1)
+- RD69 TODOs still pass.
+
 ## 2026-12-05T23:15:05-06:00 [IMPLEMENT] RD69: run ends on air/action/hit; turnaround ends in air and goes to run
 - (a) startAction clears dashT and running.
 - (b) applyHit clears victim.dashT and victim.running right after diPending=false.
