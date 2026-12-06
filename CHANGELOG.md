@@ -1,3 +1,11 @@
+## 2026-12-06T02:18:46-06:00 [IMPLEMENT] M1-HIT-11 Melee set knockback
+- Added setKB(s, bkb, kbg, weight) next to meleeKB: percent term replaced by 1 + 10*s/20
+- In applyHit: const wt = ...; let kb = opts.setKB != null ? setKB(...) : meleeKB(...)
+- Attack hit call passes setKB: ah.setKB in opts
+- check.sh: OK (536 passed)
+- TODOs:
+  TODO-PASS  M1-HIT-11: set knockback (opts.setKB / hitbox setKB): the same KB at 0% and 150% (75.4 for setKB 80, bkb 0, kbg 100, weight 100), still weight-dependent: Zip (80) tumbles (> 80 KB) like Melee lightweights under a shine, Brick (125) does not  (stick 0% 75.40, 150% 75.40, zip 81.78 (tumble true), brick 69.02 (tumble false))
+
 ## 2026-12-06T02:16:57-06:00 [IMPLEMENT] M1-EDGE-01 sudden death on simultaneous last-stock KOs
 - Extracted respawn(p) from the KO block in simStep (position, clear states, releaseGrab)
 - Removed per-player if (p.stocks <= 0) gameOver; added post-forEach check: if all out and !suddenDeathOn then suddenDeath(), else if all out again P1 wins, else single out ends match
