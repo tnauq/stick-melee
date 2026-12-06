@@ -1,3 +1,9 @@
+## 2026-12-06T04:17:09-06:00 [IMPLEMENT] M1-HUD-04c: Training frame advantage
+- Added training.adv, actionable helper, set in applyHit for human hits, watcher in simStep, panel Adv: display, reset.
+- SKIPPED M1-CPU-01b: conversion to input-only caused other checks to fail (CPU attacks 0, recovery worse, wallJump source check) and TODO-FAIL on jumpsquat (noSquat:2 even after attempts). TODO output: TODO-FAIL  M1-CPU-01b: cpuThink(c, t) changes nothing but c.input and c.cpu ... ({"calls":8803,"frames":10800,"cpuObj":0,"changed":{"c.vx":4845,...}}); TODO-FAIL  M1-CPU-01b: the CPU leaves the ground through jumpsquat ... ({"takeoffs":25,"noSquat":25,"drops":44,"dropNoLag":39}); TODO-FAIL  M1-CPU-01b: cpuThink has no startAttack ... ({"len":3581,"banned":["startAttack(",...],"ledgeIsCpu":true,...}). Tried full conversion per spec, reverted to keep game intact.
+- check.sh: OK (after skip note)
+- TODO-PASS  M1-HUD-04c: the training panel shows "Adv: --" ...
+
 ## 2026-12-06T03:56:27-06:00 [REVIEW] reviewed 8b8265c
 - Health: OK (`REVIEWER=1 bash tools/check.sh`: index.html 2929 lines, parses, all fuzzes clean, KO table unchanged; browser-check OK at 6 touch sizes).
 - Tests: 605/605 (6 TODO lines promoted in sections 130, 132, 149, 150, 151); TODO 0/5. New: section 152 (M1-CPU-01b: cpuThink purity over 6 runs, jumpsquat / shield-release for CPU jumps and shield drops, source checks), section 153 (M1-HUD-04c frame advantage), section 154 (M1-INP-02b Controls screen, key capture, conflicts, reset, reload). Section 137 (CPU vs CPU) now feeds P1's input from cpuThink instead of calling it after update(), so it survives the input-only CPU. tools/pass-order.txt rewritten.

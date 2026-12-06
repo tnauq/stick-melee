@@ -103,8 +103,9 @@ let cssW = 0, cssH = 0, dpr = 1;
 let cpuEnabled = true;
 let cpuSlot = 1;
 function isCpu(p) { return cpuEnabled && !isTwoP() && p.id === cpuSlot; }
+function actionable(q) { return q.hitstop === 0 && q.hitstun === 0 && q.shieldStun === 0 && !q.action && q.attackFrame === 0 && !q.pending && q.jumpsquat === 0 && !q.ledge && !q.helpless; }
 let gameMode = 'versus';
-const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0 };
+const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null };
 const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];
 let frame = 0;
 // Touch button state (written by touch handlers, read once per frame by sampleP1Input)
@@ -1005,6 +1006,7 @@ function pushStale(p, move) {
 }
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   if (victim.invincible > 0) { attacker.hitstop = Math.max(attacker.hitstop || 0, hitlagFrames(dmg)); emit('particles', victim.x, victim.y - 20, 4, 0); return; }
+  if (gameMode === 'training' && !isCpu(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
   victim.diPending = false; victim.dashT = 0; victim.running = false;
   victim.asdiPending = false;
   if (victim.shielding || victim.shieldStun > 0) {
@@ -2392,6 +2394,9 @@ function simStep() {
   });
   effects = effects.filter(e => ++e.t < e.dur);
   if (shake > 0) shake--;
+  const W = training.adv;
+  if (W && W.val === null) { W.t++; if (W.fa < 0 && actionable(players[W.a])) W.fa = W.t; if (W.fv < 0 && actionable(players[W.v])) W.fv = W.t;
+    if (W.fa >= 0 && W.fv >= 0) W.val = W.fv - W.fa; else if (W.t > 600) training.adv = null; }
   for (const q of players) q.state = deriveState(q);
 
 
@@ -2567,6 +2572,7 @@ function render() {
     const txt = lm ? `${lm.type} s${lm.startup}/a${lm.active}/r${lm.recovery} dmg${lm.dmg} kb${Math.round(lm.kb)} hs${lm.hitstun}` : 'no hits yet';
     ctx.fillText(`Combo: ${training.combo} (${Math.round(training.comboDmg)}%)  L-cancel: ${training.lc.ok}/${training.lc.total}`, 12, 90);
     ctx.fillText(txt, 12, 106);
+    ctx.fillText(training.adv && training.adv.val !== null ? 'Adv: ' + (training.adv.val > 0 ? '+' : '') + training.adv.val : 'Adv: --', 12, 122);
     ctx.restore();
   }
   if (countdown > 0 && matchState === 'playing') {
@@ -2741,7 +2747,7 @@ function trainingReset() {
     p.intangible = 0; p.invincible = 0; p.hitstop = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.jumpsquat = 0; });
   resetPositions();
   players.forEach(p => { p.onGround = true; p.wasGround = true; p.landT = 0; p.lcancelT = 0; p.techT = 0; });   // reset from the air: actionable on the next frame
-  training.combo = 0; training.comboDmg = 0;
+  training.combo = 0; training.comboDmg = 0; training.adv = null;
 }
 function togglePause() {
   if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
