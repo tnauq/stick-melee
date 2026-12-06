@@ -1,7 +1,5 @@
 # Stick Melee Changelog
 
 ## 2026-12-06
-- Reliable 4-attempt: CPU tech *1.05 (b3252dd)
-- Other CPU weights reverted
-- Clank/reverse skipped
-- Existing 608/608 green
+- Blocked M1-ATK-09 full mutual clank and M1-ATK-12 reverse aerial for now (430733b)
+- Next cycles will focus on completable items to move the ~55/128 count
