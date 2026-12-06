@@ -532,7 +532,7 @@ done when: tests: tech within 20 frames → `ceiltech`. A press 30 frames early 
 ## M1 attacks
 
 ### M1-ATK-01 Tilts vs smashes by stick speed (C-stick independent)
-status: ASSIGNED 993c207 (pass item 4; tests section 125)
+status: DONE 6040e77 (verified review 634a977, section 125; note: a flick smash starts when A is released or after HEAVY_HOLD, like every A press)
 area: atk   deps: M0-INPUT-02   size: M
 why: Owner decision: the tap = light, hold = heavy model stays, and Melee's flick-to-smash is added on top: a stick flick past `STICK.smashFlick` in 2 frames plus A = smash (charge by holding A), so pad players can play the Melee way.
 spec: A flick + A within 2 frames = smash in that direction. Slow tilt + A = tilt. A hold of A still charges a smash as now. C-stick smashes unchanged. Keyboard: the direction pressed in the same frame as A counts as a flick.
@@ -624,7 +624,7 @@ spec: For specials: the stick backward within 2 frames of starting a special tur
 done when: a test turns neutral-B around with a backward flick on frame 1.
 
 ### M1-ATK-13 Double-jump cancel (DJC) for specific fighters
-status: ASSIGNED 993c207 (done in bbcf00b except: djRise must clear on every attack start, fix R993-2, section 145)
+status: DONE 3725f73 (bbcf00b + fix R993-2 3725f73, verified review 634a977: sections 121 and 145)
 area: atk   deps: M0-MOV-02   size: S
 why: In Melee, characters with "DJC" (Ness, Yoshi, Peach [verify]) can cancel their double jump's rise with an aerial, giving very low aerials. One new fighter (Puff or Twins) gets it. `djCancel` already exists in our code: check what it does.
 spec: Per-fighter flag `djc: true`. An aerial during the double jump cancels the rest of the jump's vertical momentum.
@@ -752,7 +752,7 @@ spec: Ground release (SmashWiki "Grab release"): both players 29 frames of lag, 
 done when: tests for both cases near the edge and at the centre.
 
 ### M1-GRAB-02 Jump-cancel grab and shield grab
-status: ASSIGNED 993c207 (JC grab done in 993c207 but zeroes the run momentum; fix R993-1, section 145; shield grab verified by section 122)
+status: DONE 3725f73 (993c207 + fix R993-1 3725f73: JC grab keeps the run momentum, slides 6; verified review 634a977, sections 122 and 145)
 area: grab   deps: M1-ATK-03   size: S
 why: Melee: a grab input during jumpsquat = a standing grab (JC grab), used to grab out of run without a dash grab. A grab from shield = shield grab (a standing grab from the shield state, the best OoS option).
 spec: Grab input during jumpsquat cancels the jump into `grab`. Shield + A already grabs. Check its frame timing.
@@ -834,7 +834,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED 993c207 (part 1, any-slot cpuThink: pass item 2, tests sections 123 and 137; part 2 = input-only CPU + per-slot settings)
+status: ASSIGNED 634a977 (part 1 FAILED at 634a977: 16a5a53 copied the CPU body into cpuThink but simStep still runs the old inline copy, cpuThink is never called: fix R634-1, section 146; part 2a = every slot-named site follows cpuSlot, section 147; part 2b later = input-only CPU through controlPlayer + per-slot p.cpu settings + target choice)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.
@@ -848,7 +848,7 @@ spec: The CPU sees a delayed copy of the world (`world snapshot` from `reactFram
 done when: test: the CPU's shield response to a fsmash comes ≥ `reactFrames` after the smash starts, measured per level.
 
 ### M1-CPU-03 CPU levels 1-9 + 10 (Pro) with Easy/Normal/Hard mapping
-status: ASSIGNED 993c207 (pass item 3; tests section 124; behaviour-level monotonic tests come with the per-level CPU items)
+status: TODO (table, mapping 0/1/2 -> 2/5/8, menu and sanitize done in ce29a14, verified review 634a977, section 124 promoted; the done-when behaviour test is not met: damage dealt to an idle Stick per 2 x 3600 frames at L1..L10 = 346 332 392 530 414 463 513 509 538 530, not monotonic; revisit with M1-CPU-02 reactFrames)
 area: cpu   deps: M1-CPU-02   size: M
 why: Owner decision 9.
 spec: `CPU_LEVELS` becomes 10 entries with tuned fields (aggro, tech, grab, shield, recoverFail, di, sdi, reactFrames, techSkill, edgeguard, comboDepth). Settings migrate: Easy → 2, Normal → 5, Hard → 8. The title shows "CPU Lv 1-10". Existing tests that use Easy/Normal/Hard use levels 2/5/8.
@@ -920,7 +920,7 @@ spec: A "Controls" screen per input type (keyboard per player, pad per slot). "P
 done when: tests: remapping jump to `KeyI` makes `KeyI` jump and `KeyW` not jump. A conflict shows a warning. Persisted after reload.
 
 ### M1-INP-03 Tap jump toggle
-status: ASSIGNED 55e4caa ([READY] item 54; tests section 127; the menu toggle comes with M1-INP-02)
+status: DONE 634a977 (verified review 634a977: section 127; menu toggle comes with M1-INP-02)
 area: input   deps: -   size: S
 why: Melee always has tap jump (up on the stick = jump). Many players turn it off in later games. On phone the stick flick up is the only jump, unless a jump button is added (M1-TOUCH-04).
 spec: `settings.tapJump[slot]` on/off (on by default). Off = stick up does not jump, so up-tilts and up-B are easier.
@@ -957,14 +957,14 @@ done when: a test stubbing `vibrationActuator` counts calls with the expected ma
 ## M1 touch
 
 ### M1-TOUCH-01 Touch control audit at 4 phone sizes
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: TODO (no longer blocked: tools/browser-check.js checks every touch control inside the viewport and non-overlapping at 844x390, 667x375, 932x430, 915x412, 1024x768, 1180x820 since review 634a977, all pass; left: safe-area insets via env(safe-area-inset-*) and viewport-fit=cover; the 3-row button grid now covers the right Battlefield platform at 667x375)
 area: touch   deps: -   size: S
 why: Only 844x390 and 667x375 are checked. Common sizes also include 932x430 (iPhone Pro Max), 915x412 (Android), 1024x768 (tablet landscape) and 1180x820 (iPad). Notches and home indicators take space (safe areas).
 spec: Add these sizes to browser-check. Use CSS `env(safe-area-inset-*)` for the button positions.
 done when: browser-check passes at 6 sizes, with every touch button inside the safe area.
 
 ### M1-TOUCH-02 Separate Z (grab) button
-status: ASSIGNED 993c207 (pass item 5; tests section 127; the in-viewport check waits for M1-TOUCH-01 / a browser)
+status: DONE 55d98f2 (verified review 634a977: section 127; tools/browser-check.js touch part: inside the viewport, no overlap, at 6 sizes)
 area: touch   deps: M1-TOUCH-01   size: S
 why: Owner decision 7. Grab on touch is S + A. Shield-grab is fine, but a standing grab while not shielding, and a JC grab, need their own button.
 spec: A "Z" button next to S. It obeys all grab rules (standing grab, dash grab, JC grab, item throw later).
@@ -978,7 +978,7 @@ spec: A swipe area (default: the right of the screen above the A/B buttons, semi
 done when: tests: a right swipe on the ground = fsmash. In the air = fair. On the last hitlag frame = ASDI.
 
 ### M1-TOUCH-04 Jump button
-status: ASSIGNED 993c207 (pass item 5; tests section 127)
+status: DONE 55d98f2 (verified review 634a977: section 127, short hop 91 / full hop 197)
 area: touch   deps: M1-TOUCH-01   size: S
 why: Flicking up to jump makes short hops and wavedashes hard on touch, and conflicts with up-tilts.
 spec: An optional "J" button. With it on, tap jump on the touch stick can be turned off. Tap = short hop if released before the end of jumpsquat (Melee behaviour).
@@ -1050,7 +1050,7 @@ spec: Group the global constants in one `CONST` object. Each fighter's stats in 
 done when: grep finds no inline physics literal in `update()` except 0, 1 and −1.
 
 ### M1-ENG-02 State machine table
-status: TODO
+status: ASSIGNED 634a977 (part 1: derived p.state + STATES list, section 148; later parts make one state family authoritative per pass)
 area: eng   deps: -   size: L
 why: Player states are spread across flags (`action`, `attackType`, `ledge`, `helpless`, `hitstun`, `tumble`, `jumpsquat`, `pending`, `shielding`...). Adding 13 fighters on top of flags will produce impossible combinations.
 spec: A single `p.state` (exact) string from a documented list, with entry/exit functions and a transition table that lists which inputs each state accepts. Flags that remain must be derived or orthogonal (timers, counters). Migrate incrementally: one family of states per pass (movement, attacks, defense, hit, ledge, grab).

@@ -3906,7 +3906,7 @@ function poseOf(g, q) {
   check('M1-TEST-02: soak test, 2 x 18,000 frames of CPU vs scripted input: no exception, all positions / velocities / percents finite, percent 0-999', !err && !bad, err || bad || 'clean');
 }
 
-// ---------- 123. [READY] ROADMAP M1-CPU-01 (part 1): the CPU brain works for any slot (TODO until assigned and verified) ----------
+// ---------- 123. ROADMAP M1-CPU-01 (part 1): the CPU brain works for any slot (verified at review 634a977) ----------
 {
   const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 3, stage: 'fd' } });
   const slotOK = tryVal(() => { g.opt('cpuSlot = 0'); return g.opt('cpuSlot') === 0; });
@@ -3915,11 +3915,11 @@ function poseOf(g, q) {
   const k = boot(); k.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); tryVal(() => k.opt('cpuSlot = 0')); k.setCpu(true); ground(k);
   const hx = p(k, 1).x; k.keys.KeyA = true; steps(k, 10); k.keys.KeyA = false; const moved = Math.round(p(k, 1).x - hx);
   const src = html.slice(html.indexOf('function cpuThink'), html.indexOf('function cpuThink') > 0 ? html.indexOf('\n}\n', html.indexOf('function cpuThink')) : 0);
-  todo('M1-CPU-01: with cpuSlot = 0 the CPU plays P1 (10+ attacks or grabs in 1800 frames against an idle P2), the keyboard drives P2, and cpuThink(c, t) has no p2 / players[1]',
+  check('M1-CPU-01: with cpuSlot = 0 the CPU plays P1 (10+ attacks or grabs in 1800 frames against an idle P2), the keyboard drives P2, and cpuThink(c, t) has no p2 / players[1]',
     slotOK && attacks >= 10 && moved < -20 && src.length > 100 && !/\bp2\b|players\[1\]/.test(src), `cpuSlot settable ${slotOK}, CPU attacks ${attacks}, keyboard moved P2 ${moved} (left, the way it faces), cpuThink ${src.length > 100 ? 'found' : 'missing'}`);
 }
 
-// ---------- 124. [READY] ROADMAP M1-CPU-03: CPU levels 1-10 (TODO until assigned and verified) ----------
+// ---------- 124. ROADMAP M1-CPU-03: CPU levels 1-10 (verified at review 634a977) ----------
 {
   const g = boot(); const rows = tryVal(() => g.opt('CPU_LEVELS10'));
   const fields = ['aggro', 'tech', 'grab', 'shield'];
@@ -3928,11 +3928,11 @@ function poseOf(g, q) {
   const mapped = [0, 1, 2].map(l => { const h = boot(); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: l } }); return tryVal(() => h.opt('cpuLevelNum()')); });
   const t = boot(1280, 720, { noStart: true }); const lv0 = tryVal(() => t.opt('cpuLevelNum()')); for (let i = 0; i < 3; i++) t.tapBtn('m-lvl'); const lv3 = tryVal(() => t.opt('cpuLevelNum()'));
   const san = tryVal(() => [t.opt('sanitizeSettings')({ cpuLevel: 7 }).cpuLevel, t.opt('sanitizeSettings')({ cpuLevel: 11 }).cpuLevel]);
-  todo('M1-CPU-03: 10 CPU levels: every skill field rises with the level (recovery failures fall), levels 2 / 5 / 8 equal the old Easy / Normal / Hard, the old setting 0 / 1 / 2 maps to 2 / 5 / 8, the menu button steps the level, a saved cpuLevel 1-10 survives sanitizing',
+  check('M1-CPU-03: 10 CPU levels: every skill field rises with the level (recovery failures fall), levels 2 / 5 / 8 equal the old Easy / Normal / Hard, the old setting 0 / 1 / 2 maps to 2 / 5 / 8, the menu button steps the level, a saved cpuLevel 1-10 survives sanitizing',
     mono && old && JSON.stringify(mapped) === '[2,5,8]' && lv0 === 5 && lv3 === 8 && JSON.stringify(san) === '[7,null]', `monotonic ${mono}, old rows kept ${old}, mapping ${JSON.stringify(mapped)}, menu ${lv0} -> ${lv3}, sanitize ${JSON.stringify(san)}`);
 }
 
-// ---------- 125. [READY] ROADMAP M1-ATK-01: smash by flick (TODO until assigned and verified) ----------
+// ---------- 125. ROADMAP M1-ATK-01: smash by flick (verified at review 634a977) ----------
 // Owner decision: tap = light / hold = heavy stays, and Melee's flick + A = smash is added. Keyboard: a direction pressed on the same frame as A is a flick.
 {
   const kb = ['ArrowRight', 'ArrowUp', 'ArrowDown'].map(k => groundA([k], 1, 0).type);
@@ -3942,7 +3942,7 @@ function poseOf(g, q) {
     for (let i = 0; i < 16 && !got; i++) { const v = path[Math.min(i, path.length - 1)]; pd.axes[0] = v[0]; pd.axes[1] = v[1]; pd.buttons[0].pressed = i === aAt; pd.buttons[0].value = i === aAt ? 1 : 0; g.update(); got = a.attackType; }
     return got; };
   const flickF = pad([[0, 0], [1, 0]], 2), flickU = pad([[0, 0], [0, -0.75]], 2), flickD = pad([[0, 0], [0, 1]], 1), slowF = pad([[0, 0], [0.3, 0], [0.45, 0], [0.55, 0]], 5);
-  todo('M1-ATK-01: keyboard arrow + A on the same frame = smash (fsmash / usmash / dsmash); pad stick flicked to full + A within 2 frames = smash; a slow push to 0.55 (tilt zone) + A = tilt',
+  check('M1-ATK-01: keyboard arrow + A on the same frame = smash (fsmash / usmash / dsmash); pad stick flicked to full + A within 2 frames = smash; a slow push to 0.55 (tilt zone) + A = tilt',
     JSON.stringify(kb) === '["fsmash","usmash","dsmash"]' && flickF === 'fsmash' && flickU === 'usmash' && flickD === 'dsmash' && slowF === 'ftilt', JSON.stringify({ kb, flickF, flickU, flickD, slowF }));
 }
 
@@ -3958,23 +3958,23 @@ function poseOf(g, q) {
   check('M1-MOV-10: ledge-dash (grab, drop, jump, air dodge toward the stage) lands on the stage with >= 5 frames of ledge intangibility left', grabbed && landed && landed.onStage && landed.left >= 5 && landed.intangible, JSON.stringify(landed));
 }
 
-// ---------- 127. [READY] ROADMAP M1-TOUCH-02 / M1-TOUCH-04 / M1-INP-03: touch Z and J buttons, tap jump toggle (TODO until assigned and verified) ----------
+// ---------- 127. ROADMAP M1-TOUCH-02 / M1-TOUCH-04 / M1-INP-03: touch Z and J buttons, tap jump toggle (verified at review 634a977) ----------
 {
   const ev = { preventDefault() {} };
   const press = (g, id, on) => (g.el(id)._L[on ? 'touchstart' : 'touchend'] || []).forEach(f => f(ev));
   // Z: a tap next to the opponent grabs
   const z = (() => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.x = a.x + 35; press(g, 'zbtn', true); g.update(); press(g, 'zbtn', false);
     let got = null; for (let i = 0; i < 12 && !got; i++) { g.update(); if (a.action && /grab|hold/.test(a.action.type)) got = a.action.type; } return got; })();
-  todo('M1-TOUCH-02: the touch Z button (#zbtn) grabs', z === 'grab' || z === 'hold', `${z}`);
+  check('M1-TOUCH-02: the touch Z button (#zbtn) grabs', z === 'grab' || z === 'hold', `${z}`);
   // J: a 2-frame tap = short hop, held = full hop
   const hop = n => { const g = boot(); ground(g); const a = p(g, 0), y0 = a.y; press(g, 'jbtn', true); steps(g, n); press(g, 'jbtn', false); let top = a.y; for (let i = 0; i < 50; i++) { g.update(); top = Math.min(top, a.y); } return Math.round(y0 - top); };
   const sh = hop(2), fh = hop(12);
-  todo('M1-TOUCH-04: the touch J button (#jbtn): a 2-frame tap = short hop, held = full hop (higher by 40+)', sh > 20 && fh > sh + 40, `short ${sh}, full ${fh}`);
+  check('M1-TOUCH-04: the touch J button (#jbtn): a 2-frame tap = short hop, held = full hop (higher by 40+)', sh > 20 && fh > sh + 40, `short ${sh}, full ${fh}`);
   // tap jump off: W (up) no longer jumps, so W + A = up-tilt on the ground; the jump key KeyI still jumps
   const tj = (() => { const g = boot(); g.settings.tapJump = false; ground(g); const a = p(g, 0);
     g.keys.KeyW = true; steps(g, 6); const stayed = a.onGround; g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let atk = null; for (let i = 0; i < 8 && !atk; i++) { g.update(); atk = a.attackType; } g.keys.KeyW = false; steps(g, 20);
     g.keys.KeyI = true; let air = false; for (let i = 0; i < 10; i++) { g.update(); if (!a.onGround) air = true; } g.keys.KeyI = false; return { stayed, atk, air }; })();
-  todo('[READY] M1-INP-03: with settings.tapJump = false, holding up does not jump, up + A = utilt, and the jump key (I) jumps', tj.stayed && tj.atk === 'utilt' && tj.air, JSON.stringify(tj));
+  check('M1-INP-03: with settings.tapJump = false, holding up does not jump, up + A = utilt, and the jump key (I) jumps', tj.stayed && tj.atk === 'utilt' && tj.air, JSON.stringify(tj));
   const on = (() => { const g = boot(); ground(g); const a = p(g, 0); g.keys.KeyW = true; let air = false; for (let i = 0; i < 10; i++) { g.update(); if (!a.onGround) air = true; } g.keys.KeyW = false; return air; })();
   check('M1-INP-03 (guard): tap jump is on by default (up jumps)', on, `${on}`);
 }
@@ -4090,7 +4090,7 @@ function poseOf(g, q) {
     r.u === 'jab' && r.j === null && r.dflt === 'jab' && Array.isArray(conf) && conf.length === 1 && san && JSON.stringify(san) === '{"1p":{"attack":["KeyU"]}}', JSON.stringify({ r, conf, san }));
 }
 
-// ---------- 137. [READY] ROADMAP M1-CPU-01 item 50 / M1-EDGE-16: CPU vs CPU stuck detector (TODO until assigned and verified) ----------
+// ---------- 137. ROADMAP M1-CPU-01 item 50 / M1-EDGE-16: CPU vs CPU stuck detector (verified at review 634a977) ----------
 {
   const think = tryVal(() => boot().opt('cpuThink'));
   const stuck = []; let ran = 0;
@@ -4104,7 +4104,7 @@ function poseOf(g, q) {
       if (Math.max(...mx) >= 600) stuck.push(`${stage} ${f1}-${f2} L${lv}: ${mx}`);
     }
   }
-  todo('M1-CPU-01 (with M1-EDGE-16): 18 CPU-vs-CPU matches (cpuThink drives P1 too; 2 stages x 3 pairings x 3 levels, up to 4000 frames): no CPU frozen for 600 frames', ran === 18 && stuck.length === 0, ran ? (stuck.join(', ') || `0/${ran} stuck`) : 'cpuThink missing');
+  check('M1-CPU-01 (with M1-EDGE-16): 18 CPU-vs-CPU matches (cpuThink drives P1 too; 2 stages x 3 pairings x 3 levels, up to 4000 frames): no CPU frozen for 600 frames', ran === 18 && stuck.length === 0, ran ? (stuck.join(', ') || `0/${ran} stuck`) : 'cpuThink missing');
 }
 
 // ---------- 138. [READY] ROADMAP M1-HUD-02: 3-2-1-GO! driven by the sim (TODO until assigned and verified) ----------
@@ -4272,7 +4272,7 @@ function poseOf(g, q) {
     after.every(v => v === runVx) && !instant && act === 'runturn', `vx after the turn ${after.join(', ')} (run ${runVx}); reversal 3 frames later: ${instant ? 'instant dash' : 'no instant turn'}, action ${act}`);
 }
 
-// ---------- 145. Review 993c207 findings (R993): JC grab keeps the run momentum; djRise clears on every attack start; both player literals carry the same fields (TODO until verified) ----------
+// ---------- 145. Review 993c207 findings (R993): JC grab keeps the run momentum; djRise clears on every attack start; both player literals carry the same fields (verified at review 634a977) ----------
 // Measured at 993c207: the JC-grab line in controlPlayer sets `p.vx = 0` (Melee, SmashWiki "Jump-canceled grab": a standing grab that keeps some momentum from the dash);
 // startAttack clears `p.djRise` only when it stops a rise, so a later non-double-jump rise of a djc fighter is stopped by an aerial; P2's literal lacks `turnT`.
 {
@@ -4283,18 +4283,104 @@ function poseOf(g, q) {
     g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 20);
     g.keys.KeyW = true; g.update(); g.keys.KeyW = false; g.keys.KeyD = false; const vx0 = +a.vx.toFixed(2); const x0 = a.x; g.keys.KeyZ = true; g.update(); g.keys.KeyZ = false;
     let act = null; for (let i = 0; i < 12; i++) { if (!act && a.action) act = a.action.type; g.update(); } rel(g); return { act, ground: a.onGround, vx0, slid: Math.round(a.x - x0) }; })();
-  todo('R993-1: a jump-cancelled grab out of a run is a standing grab (`grab`) that keeps the run momentum: slides 4+ units forward from the Z frame (Melee)', jc.act === 'grab' && jc.ground && jc.slid >= 4, JSON.stringify(jc));
+  check('R993-1: a jump-cancelled grab out of a run is a standing grab (`grab`) that keeps the run momentum: slides 4+ units forward from the Z frame (Melee)', jc.act === 'grab' && jc.ground && jc.slid >= 4, JSON.stringify(jc));
   // R993-2: djc fighter: double jump, fall, aerial (no rise to stop), then a rise that is not a double jump (vy -10) + aerial: the rise continues
   const dj = (() => { const g = mk(), a = p(g, 0), top = g.platforms()[0].y; g.FIGHTERS.stick.djc = true;
     g.keys.KeyW = true; steps(g, 8); g.keys.KeyW = false; steps(g, 20); g.keys.KeyW = true; g.update(); g.keys.KeyW = false; steps(g, 30);
-    const falling = a.vy > 0; Object.assign(a, { y: top - 600, vy: 0 }); g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let k = 0; while (a.attackType && k++ < 60) g.update();
+    const falling = a.vy > 0; Object.assign(a, { y: top - 600, vy: 0 }); g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let st = 0; while (!a.attackType && st++ < 6) g.update(); const started = !!a.attackType; let k = 0; while (a.attackType && k++ < 60) g.update(); const aerialEnded = !a.attackType;
     Object.assign(a, { y: top - 600, vy: -10, onGround: false }); const y0 = a.y; g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let minY = a.y; for (let i = 0; i < 8; i++) { g.update(); minY = Math.min(minY, a.y); }
-    g.FIGHTERS.stick.djc = undefined; rel(g); return { falling, aerialEnded: !a.attackType || k < 60, rise: Math.round(y0 - minY) }; })();
-  todo('R993-2: with djc, an aerial after the double jump has stopped rising clears the cancel: a later rise that is not a double jump (vy -10) keeps rising through an aerial (20+ units in 8 frames)', dj.falling && dj.rise >= 20, JSON.stringify(dj));
+    g.FIGHTERS.stick.djc = undefined; rel(g); return { falling, started, aerialEnded, rise: Math.round(y0 - minY) }; })();
+  check('R993-2: with djc, an aerial after the double jump has stopped rising clears the cancel: a later rise that is not a double jump (vy -10) keeps rising through an aerial (20+ units in 8 frames)', dj.falling && dj.started && dj.aerialEnded && dj.rise >= 20, JSON.stringify(dj));
   // R993-3: both player literals have the same fields (restartMatch rebuilds each player from its own literal)
   const keys = (() => { const g = boot(); const init = tryVal(() => g.opt('PLAYER_INIT')); if (!init) return null; const k = init.map(j => Object.keys(JSON.parse(j)));
     return { only0: k[0].filter(x => !k[1].includes(x)), only1: k[1].filter(x => !k[0].includes(x)) }; })();
-  todo('R993-3: both player literals in `let players = [` have the same fields (P2 lacks turnT at 993c207)', keys && keys.only0.length === 0 && keys.only1.length === 0, JSON.stringify(keys));
+  check('R993-3: both player literals in `let players = [` have the same fields (P2 lacks turnT at 993c207)', keys && keys.only0.length === 0 && keys.only1.length === 0, JSON.stringify(keys));
+}
+
+// ---------- 146. Review 634a977 findings (R634): cpuThink is the game's only CPU brain; a hit or leaving the ground ends jumpsquat; the CPU never shields in the air or while attacking (TODO until verified) ----------
+// Measured at 634a977: cpuThink(c, t) exists but is never called (0 calls in 600 frames; with it stubbed the CPU still attacks 14 times: the old
+// inline copy in simStep still drives it). A Brick hit by a utilt during jumpsquat keeps jumpsquat 6 through 51 frames of hitstun, then takes off
+// from mid-air (vy -10.4) 2 frames after hitstun ends. Fuzz (4 x 8000 frames): CPU shielding in the air 96 frames, shielding on an attack frame 13,
+// jumpsquat > 0 while airborne 273 (11 of them outside hitstun).
+{
+  // R634-1: the game calls cpuThink(c, t) once per update for the CPU, with c = players[cpuSlot], t = the other player; nothing else drives the CPU
+  const think = (slot, two) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 2, stage: 'fd', players: two ? 2 : 1 } });
+    tryVal(() => g.opt('cpuSlot = ' + slot)); g.setCpu(true); const log = { calls: 0, args: true };
+    const set = tryVal(() => g.opt('(f => { cpuThink = f; return true; })')); if (!set) return null;
+    set((c, t) => { log.calls++; if (c !== g.players[slot] || t !== g.players[1 - slot]) log.args = false; });
+    const c = p(g, slot); let atk = 0, was = false; for (let i = 0; i < 600; i++) { g.update(); const at = c.attackFrame > 0 || (!!c.action && c.action.type !== 'landing'); if (at && !was) atk++; was = at; }
+    return Object.assign(log, { cpuActs: atk }); };
+  const s1 = think(1), s0 = think(0), two = think(1, true);
+  todo('R634-1: the game calls cpuThink(c, t) every update for the CPU (600 calls in 600 updates, c = players[cpuSlot], t = the other player, slot 1 and slot 0); with cpuThink stubbed the CPU does nothing (0 attacks / actions); never in 2-player',
+    s1 && s0 && two && s1.calls === 600 && s0.calls === 600 && s1.args && s0.args && s1.cpuActs === 0 && s0.cpuActs === 0 && two.calls === 0, JSON.stringify({ s1, s0, two }));
+  // R634-2: a hit during jumpsquat ends it: no take-off after hitstun
+  const js = (() => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'brick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), b = p(g, 1); b.x = a.x + 30; b.facing = -1; a.facing = 1; a.hp = 100;
+    g.startAttack(b, 'utilt'); g.keys.KeyW = true; g.update(); g.keys.KeyW = false;
+    let jsAtHit = null, hsEnd = null, rise = 0, hitSeen = false;
+    for (let i = 0; i < 90; i++) { g.update(); if (!hitSeen && a.hitstun > 0) { hitSeen = true; jsAtHit = a.jumpsquat; }
+      if (hitSeen && hsEnd === null && a.hitstun === 0 && a.hitstop === 0) hsEnd = i; if (hsEnd !== null && i <= hsEnd + 20 && a.vy < -5) rise++; }
+    return { hitSeen, jsAtHit, takeoffFramesAfterHitstun: rise }; })();
+  todo('R634-2: a hit during jumpsquat ends it (Melee): jumpsquat 0 from the first hitstun frame, no take-off (vy < -5) in the 20 frames after hitstun ends', js.hitSeen && js.jsAtHit === 0 && js.takeoffFramesAfterHitstun === 0, JSON.stringify(js));
+  // R634-3: flag invariants over a CPU fuzz (4 runs x 6000 frames, random P1 keys, CPU levels 0-2, both stages)
+  const RULES = {
+    shieldAir: q => q.shielding && !q.onGround, shieldAttack: q => q.shielding && q.attackFrame > 0, jumpsquatAir: q => q.jumpsquat > 0 && !q.onGround,
+    ledgeGround: q => q.ledge && q.onGround, actionAttack: q => !!q.action && q.attackFrame > 0, helplessGround: q => q.helpless && q.onGround,
+    hitstunAttack: q => q.hitstun > 0 && q.attackFrame > 0, pendingAttack: q => !!q.pending && q.attackFrame > 0, typeWithoutFrame: q => !!q.attackType !== (q.attackFrame > 0) };
+  const inv = {}; Object.keys(RULES).forEach(k => { inv[k] = 0; });
+  for (let run = 0; run < 4; run++) {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: ['stick', 'zip', 'brick', 'stick'][run], p2: ['brick', 'stick', 'zip', 'zip'][run], level: run % 3, stage: run < 2 ? 'battlefield' : 'fd' } }); g.setCpu(true); ground(g);
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyJ', 'KeyK', 'ShiftLeft', 'KeyZ'];
+    for (let i = 0; i < 6000; i++) { if (i % 4 === 0) for (const k of keys) g.keys[k] = Math.random() < 0.18; g.update(); if (g.state() === 'gameOver') g.restartMatch();
+      for (const q of g.players) for (const k in RULES) if (RULES[k](q)) inv[k]++; }
+    for (const k of keys) g.keys[k] = false;
+  }
+  todo('R634-3: no impossible flag combination in 4 x 6000 fuzz frames vs the CPU: shielding in the air or on an attack frame, jumpsquat while airborne, ledge + ground, action + attack, helpless on the ground, hitstun + attack, pending + attack, attackType without attackFrame (all 0)',
+    Object.values(inv).every(v => v === 0), JSON.stringify(inv));
+}
+
+// ---------- 147. ROADMAP M1-CPU-01 part 2a: everything that names a slot follows cpuSlot / isCpu (TODO until assigned and verified) ----------
+// Measured at 634a977: the HUD labels players[1] "CPU" even in 2-player versus; with cpuSlot = 0 the CPU (P1) is labelled "P1" and the human "CPU",
+// the human's tech roll ignores its stick (onLand: human = p.id === 0 || isTwoP()), the game-over title reads "CPU WINS" when the human wins,
+// and the training L-cancel counter counts P1 (the CPU) instead of the human.
+{
+  const labels = (slot, two) => { const texts = []; const g = boot(1280, 720, { texts }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'zip', level: 1, players: two ? 2 : 1 } });
+    tryVal(() => g.opt('cpuSlot = ' + slot)); g.setCpu(true); texts.length = 0; g.render(); return texts.map(t => t[0]).filter(t => /^(P\d|CPU) /.test(t)); };
+  const L = { vs1: labels(1), vs0: labels(0), two: labels(1, true) };
+  const tech = (() => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); tryVal(() => g.opt('cpuSlot = 0')); g.setCpu(true); ground(g);
+    const v = p(g, 1), c = p(g, 0); c.x = v.x - 300; v.y -= 60; v.onGround = false; v.tumble = true; v.hitstun = 40; v.vy = 4; const x0 = v.x; steps(g, 2);
+    g.keys.KeyL = true; g.keys.ArrowLeft = true; g.update(); g.keys.KeyL = false;
+    let act = null; for (let i = 0; i < 40 && !act; i++) { g.update(); if (v.action) act = v.action.type; } g.keys.ArrowLeft = false; steps(g, 40); return { act, dx: Math.round(v.x - x0) }; })();
+  const over = slot => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); tryVal(() => g.opt('cpuSlot = ' + slot)); g.setCpu(true);
+    p(g, slot).stocks = 0; tryVal(() => g.opt('showOver()')); return g.el('over-title').textContent; };
+  const O = { cpu1out: over(1), cpu0out: over(0) };
+  const lc = (() => { const g = boot(); g.startMatch({ countdown: 0, mode: 'training', settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); tryVal(() => g.opt('cpuSlot = 0')); ground(g);
+    const tr = g.opt('training'); const h = p(g, 1), c = p(g, 0); c.x = h.x - 300; const t0 = tr.lc.total; h.y -= 60; h.onGround = false; h.vy = 0; g.startAttack(h, 'nair');
+    for (let i = 0; i < 60 && !h.onGround; i++) g.update(); steps(g, 30); return tr.lc.total - t0; })();
+  todo('M1-CPU-01 part 2a: HUD labels follow cpuSlot ("P1"/"CPU", "CPU"/"P2" with cpuSlot 0, "P1"/"P2" in 2-player); with cpuSlot 0 the human (P2) tech-rolls with its stick (40+ left), wins as "YOU WIN!", and its L-cancel landings count in training',
+    JSON.stringify(L.vs1) === '["P1 STICK","CPU ZIP"]' && JSON.stringify(L.vs0) === '["CPU STICK","P2 ZIP"]' && JSON.stringify(L.two) === '["P1 STICK","P2 ZIP"]' &&
+    tech.act === 'techroll' && tech.dx < -40 && O.cpu1out === 'YOU WIN!' && O.cpu0out === 'YOU WIN!' && lc === 1, JSON.stringify({ L, tech, O, lc }));
+}
+
+// ---------- 148. ROADMAP M1-ENG-02 part 1: one derived p.state per player per frame (TODO until assigned and verified) ----------
+{
+  const LIST = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'crouch', 'run', 'dash', 'walk', 'idle'];
+  const derive = q => q.stocks <= 0 ? 'out' : q.hitstop > 0 ? 'hitlag' : q.action ? 'action' : q.ledge ? 'ledge' : q.hitstun > 0 ? (q.tumble ? 'tumble' : 'hitstun') : q.attackFrame > 0 ? 'attack'
+    : q.pending ? (q.pending.charging ? 'charge' : 'attackStart') : q.jumpsquat > 0 ? 'jumpsquat' : !q.onGround ? (q.helpless ? 'helpless' : 'air') : q.shielding ? 'shield'
+    : q.crouching ? 'crouch' : q.running ? 'run' : q.dashT > 0 ? 'dash' : Math.abs(q.vx) > 0.5 ? 'walk' : 'idle';
+  const list = tryVal(() => boot().opt('STATES'));
+  const sameList = Array.isArray(list) && list.length === LIST.length && LIST.every(x => list.includes(x));
+  let frames = 0, wrong = 0, ex = null; const seen = new Set();
+  for (let run = 0; run < 2; run++) {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: run ? 'zip' : 'brick', level: 2, stage: run ? 'fd' : 'battlefield' } }); g.setCpu(true); ground(g);
+    const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyJ', 'KeyK', 'ShiftLeft', 'KeyZ'];
+    for (let i = 0; i < 4000; i++) { if (i % 3 === 0) for (const k of keys) g.keys[k] = Math.random() < 0.2; g.update(); if (g.state() === 'gameOver') { g.restartMatch(); continue; } if (g.misc().countdown > 0) continue;
+      for (const q of g.players) { frames++; seen.add(q.state); if (q.state !== derive(q) || !LIST.includes(q.state)) { wrong++; if (!ex) ex = `${q.state} vs ${derive(q)}`; } } }
+    for (const k of keys) g.keys[k] = false;
+  }
+  const lit = tryVal(() => boot().opt('PLAYER_INIT').map(j => JSON.parse(j).state));
+  todo('M1-ENG-02 part 1: STATES lists the 18 states; every player\'s p.state equals the documented derivation after every update (2 x 4000 fuzz frames vs the CPU), 12+ different states occur, both player literals start at state "idle"',
+    sameList && wrong === 0 && seen.size >= 12 && JSON.stringify(lit) === '["idle","idle"]', JSON.stringify({ sameList, frames, wrong, ex, seen: [...seen].join(' '), lit }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

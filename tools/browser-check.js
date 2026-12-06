@@ -27,6 +27,25 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
     await pg.waitForTimeout(100); if (errs.length) fails.push(`${w}x${h}: page errors: ${errs.join(' | ')}`);
     await pg.close();
   }
+  // Touch controls (review 634a977; ROADMAP M1-TOUCH-01 sizes, M1-TOUCH-02 / 04 buttons): on a touch device every touch
+  // button and the joystick are fully inside the viewport and no two buttons overlap, at 6 phone / tablet sizes.
+  for (const [w, h] of [[844, 390], [667, 375], [932, 430], [915, 412], [1024, 768], [1180, 820]]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage(); const errs = [];
+    pg.on('pageerror', e => errs.push(e.message));
+    await pg.goto(file); await pg.waitForTimeout(200);
+    await pg.evaluate(() => { startMatch({ countdown: 0 }); }); await pg.waitForTimeout(150);
+    const r = await pg.evaluate(() => [...document.querySelectorAll('#ui .btn'), document.getElementById('joystick')].filter(Boolean)
+      .map(e => { const q = e.getBoundingClientRect(); return { id: e.id, l: q.left, t: q.top, r: q.right, b: q.bottom, shown: getComputedStyle(e).display !== 'none' && q.width > 0 }; }));
+    const ids = r.map(q => q.id);
+    const outside = r.filter(q => !q.shown || q.l < 0 || q.t < 0 || q.r > w || q.b > h).map(q => q.id);
+    const overl = []; for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) { const A = r[i], B = r[j]; if (A.l < B.r && B.l < A.r && A.t < B.b && B.t < A.b) overl.push(A.id + '/' + B.id); }
+    out.push(`${w}x${h} touch: ${ids.join(',')}; outside [${outside.join(',')}], overlapping [${overl.join(',')}]`);
+    for (const need of ['attack', 'special', 'shield', 'zbtn', 'jbtn', 'joystick']) if (!ids.includes(need)) fails.push(`${w}x${h}: touch control #${need} missing`);
+    if (outside.length) fails.push(`${w}x${h}: touch controls hidden or outside the viewport: ${outside.join(',')}`);
+    if (overl.length) fails.push(`${w}x${h}: touch controls overlap: ${overl.join(',')}`);
+    if (errs.length) fails.push(`${w}x${h} touch: page errors: ${errs.join(' | ')}`);
+    await ctx.close();
+  }
   await b.close(); out.forEach(l => console.log(l));
   if (fails.length) { fails.forEach(f => console.log('FAIL  ' + f)); process.exitCode = 1; } else console.log('OK: browser check passed');
 })();
