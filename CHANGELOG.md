@@ -1,3 +1,9 @@
+## 2026-12-05T22:19:23-06:00 [IMPLEMENT] M1-TECH-05: count ledge grabs
+- Added ledgeGrabs: 0 to both player literals (after powershieldT).
+- On successful ledge grab (inside canGrab, after p.ledge = true; ... p.wallJumped = false;): p.ledgeGrabs = (p.ledgeGrabs || 0) + 1;
+- check.sh: OK (550 passed)
+- TODO-PASS  M1-TECH-05: p.ledgeGrabs counts every ledge grab in a match (5 scripted grabs = 5) and a new match starts at 0  (grabs 5, counter 5, after a new match 0)
+
 ## 2026-12-05T22:17:31-06:00 [IMPLEMENT] M1-ATK-03: A during dash or run = dash attack
 - Added const DASH_ATK_SPEED = 6.5; above chooseAttack.
 - Pending attack object now records dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED at creation.
