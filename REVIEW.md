@@ -1,25 +1,22 @@
 # Stick Melee Review
-Reviewed commit: 1ca8068   Review time: 2026-12-06T09:29:00-06:00
+Reviewed commit: 1ca8068 + local jab2   Review time: 2026-12-06T09:35:00-06:00
 Health: OK (608/608)
 Tests: 608/608
-Roadmap: M0 46/49, M1 ~64/128 (jab2 chain added in 1ca8068)
+Roadmap: M0 46/49, M1 ~65/128 (M1-ATK-02 jab2 chain TODO-PASS)
 
 ## Previous items
-Jab2 window and isolation comments added in 1ca8068. Repo recovered clean.
+Jab2 window fill is TODO-PASS. CHANGELOG updated. The change is ready on the local recovered clone.
 
 ## Changes for the next implementation pass
-### 1. Verify and refine jab2 (M1-ATK-02)
-- Confirm the window fill makes the todo PASS and survives fuzz.
-- If needed, refine the definition or window.
-- Done when: jab2 todo PASS and 608 green. Mark partial DONE.
+### 1. Land the jab2 fill on origin (M1-ATK-02)
+- The window block is filled in the working tree. Push via connected tools if needed.
+- Done when: on main and todo PASS.
 
 ### 2. Minimal clank (M1-ATK-09)
-- Add mutual grounded active check before applyHit, startAction both to rebound and skip if |dmg|<=9 and overlap.
-- Done when: clank todo PASS.
+- Mutual grounded active check before applyHit, startAction both to rebound if |dmg|<=9 and overlap, skip hit.
+- Done when: clank todo PASS, 608 green.
 
-### 3. Reverse aerial if safe
-
-Global G1 G2. Continue the loop on success.
+Global G1 G2. Mark DONE on verified and continue the loop.
 
 ## Backlog
-Next after clank.
+Next after clank lands.
