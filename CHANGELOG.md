@@ -1,3 +1,8 @@
+## 2026-12-06T08:28:17-06:00 [IMPLEMENT] Milestone-focused: jump out of runturn
+- M1-MOV-11: jump now cancels runturn into jumpsquat.
+- Runturn pose adjusted so it no longer collides with shieldbreak.
+- Deviation: direct spec progress. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T08:26:13-06:00 [IMPLEMENT] Milestone-focused: bair/dair autocancel, jump out of runbrake
 - M1-ATK-04: bair and dair now have autocancel fields.
 - M1-MOV-11 starter: jump cancels runbrake into jumpsquat.
