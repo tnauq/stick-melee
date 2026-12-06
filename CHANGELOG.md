@@ -1,3 +1,9 @@
+## 2026-12-06T11:27-06:00 [IMPLEMENT] M1-HUD-04 training input display
+
+- Added ground/crouch/facing flags to training input line (G/C/F).
+- bash tools/check.sh: OK (608/608)
+- Assigned TODOs for this item: none new; existing 608 green. Progress on M1-HUD-04.
+
 ## 2026-12-06T11:26-06:00 [IMPLEMENT] M1-MOV-05 crouch crawl velocity
 
 - Applied 0.35x walk speed when holding down during grounded movement (small vx crawl).

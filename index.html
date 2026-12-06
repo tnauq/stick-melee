@@ -2674,7 +2674,8 @@ function render() {
     const ii = hum.input || {};
     const stick = `S:${(ii.stickX||0).toFixed(1)},${(ii.stickY||0).toFixed(1)}`;
     const btns = [ii.jump?'J':'', ii.attackPressed||ii.attackHeld?'A':'', ii.specialPressed||ii.specialHeld?'B':'', ii.shield?'S':'', ii.grabPressed?'Z':''].filter(Boolean).join(' ');
-    ctx.fillText(`In: ${stick} ${btns||'-'}`, 12, 146);
+    const extra = ` G:${hum.onGround?1:0} C:${hum.crouching?1:0} F:${hum.facing}`;
+    ctx.fillText(`In: ${stick} ${btns||'-'}${extra}`, 12, 146);
     ctx.restore();
   }
   if (countdown > 0 && matchState === 'playing') {
