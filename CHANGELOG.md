@@ -1,3 +1,13 @@
+## 2026-12-06T08:04:06-06:00 [IMPLEMENT] Even bigger batch: edgeguard (softened), shield, aerials, pivot, moonwalk, grab, runbrake
+- Edgeguard/recovery approach widened then softened to keep usmash KO recovery check green.
+- Shield threat range wider.
+- Aerial mix adjusted (more uair preference).
+- Pivot window to 10 frames.
+- Moonwalk accel higher.
+- Grab range and rate on shield increased.
+- Runbrake early-cancel expanded to attack/special/strong stick and friction to 0.72.
+- Deviation: approach thresholds dialed back after KO test failure. Other changes kept.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:59:32-06:00 [IMPLEMENT] Even larger batch: punish, uair, grab, runbrake, pivot, moonwalk, shield
 - Stronger punish range/rate on delayed attack.
 - Uair preference more sensitive to high delayed targets.

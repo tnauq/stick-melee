@@ -1462,14 +1462,14 @@ function controlPlayer(p, inp) {
         p.facing = -dir;
         p.vx = dir * p.s.dash * 0.52;   // residual momentum for pivot attacks
         p.dashT = 0;
-        p.pivotT = 8;   // usable window for pivot attacks
+        p.pivotT = 10;   // usable window for pivot attacks
       } else {
         p.vx = dir * p.s.dash; p.facing = dir;
       }
       // Moonwalk (M1-MOV-09): during initial dash, stick through down to opposite applies backward accel, keeps facing
       if (p.dashT > 1 && inp.stickY > 0.35 && Math.sign(inp.stickX || 0) === -p.facing && Math.abs(inp.stickX || 0) > 0.25) {
         const backDir = -p.facing;
-        p.vx += backDir * 1.2;   // stronger moonwalk accel
+        p.vx += backDir * 1.35;   // stronger moonwalk accel
         if (Math.abs(p.vx) > p.s.dash * 0.55) p.vx = Math.sign(p.vx) * p.s.dash * 0.55;
       }
     } else if (free && mx) {
@@ -1668,9 +1668,10 @@ function stepAction(p) {
       break;
     case 'runbrake':
       if (!p.onGround) { p.action = null; break; }
-      p.vx *= 0.75;   // skid
+      p.vx *= 0.72;   // skid
       if (a.t >= a.dur) p.action = null;
-      // allow early jump/shield (handled by controlPlayer before step)
+      // early cancel on jump/attack/special or strong stick
+      if (p.input && (p.input.jump || p.input.attack || p.input.special || Math.abs(p.input.move || 0) > 0.65)) p.action = null;
       break;
     case 'slide': {
       // Feet-first slide: hits low in front and pops the opponent straight up.
@@ -2175,10 +2176,10 @@ function cpuThink(c, t) {
     const ad = Math.abs(dist);
     const dir = Math.sign(dist) || 1;
     if (c.onGround) c.facing = dir;
-    const deepOff = view && !view.onGround && (view.x < stage.x - 10 || view.x > stage.x + stage.w + 10);
-    const offstageThreat = view && !view.onGround && (view.x < stage.x + 30 || view.x > stage.x + stage.w - 30);
-    const recovering = view && (view.attackType === 'uspecial' || (view.vy && view.vy < -1.5 && !view.onGround));
-    if (ad > 180 || offstageThreat || recovering || deepOff) {
+    const deepOff = view && !view.onGround && (view.x < stage.x - 5 || view.x > stage.x + stage.w + 5);
+    const offstageThreat = view && !view.onGround && (view.x < stage.x + 25 || view.x > stage.x + stage.w - 25);
+    const recovering = view && (view.attackType === 'uspecial' || (view.vy && view.vy < -2 && !view.onGround));
+    if (ad > 190 || offstageThreat || recovering || deepOff) {
       c.vx = dir * c.s.dash * 0.95;
     } else if (ad > 70) {   // close in to attack range (was 130: the CPU parked at ~120 units and never attacked)
       c.vx = dir * c.s.walk * 1.1;
@@ -2191,17 +2192,17 @@ function cpuThink(c, t) {
       c.vy = Math.random() < 0.55 ? c.s.short : c.s.full;
     }
     // Punish shields with grabs; occasionally roll or spot dodge out of shield
-    if (c.onGround && ad < 60 && (t.shielding || (view && view.shielding)) && Math.random() < cpuLv().grab * 1.5) { c.facing = dir; startAction(c, 'grab'); }
+    if (c.onGround && ad < 70 && (t.shielding || (view && view.shielding)) && Math.random() < cpuLv().grab * 1.6) { c.facing = dir; startAction(c, 'grab'); }
     else if (c.shielding && Math.random() < 0.03) startAction(c, Math.random() < 0.5 ? 'spotdodge' : 'roll', { dir: Math.random() < 0.5 ? -1 : 1 });
     else if (c.onGround && ad < 75 && Math.random() < 0.006) startAttack(c, ['fsmash', 'usmash', 'dsmash'][Math.floor(Math.random() * 3)], false, 1 + Math.random() * CHARGE_BONUS);
     if (c.action) { /* started an action this frame */ }
     else if ((ad < 90 || (view && (view.attackFrame > 0 || view.attackType))) && !c.shielding && Math.random() < 0.058 * cpuLv().aggro) {
       const high = view && !view.onGround && (view.vy || 0) < -0.5;
-      const atk = c.onGround ? (Math.random() < 0.6 ? 'ftilt' : 'jab') : (high ? (Math.random() < 0.6 ? 'uair' : 'nair') : (Math.random() < 0.5 ? 'fair' : 'nair'));
+      const atk = c.onGround ? (Math.random() < 0.55 ? 'ftilt' : 'jab') : (high ? (Math.random() < 0.65 ? 'uair' : 'nair') : (Math.random() < 0.45 ? 'fair' : 'nair'));
       startAttack(c, atk);
     }
     // Use delayed view for reactive shield (M1-CPU-02)
-    const threat = view && (view.attackFrame > 0 || (view.attackType && (view.attackType.includes('smash') || view.attackType.includes('special')))) && Math.abs(view.x - c.x) < 140;
+    const threat = view && (view.attackFrame > 0 || (view.attackType && (view.attackType.includes('smash') || view.attackType.includes('special')))) && Math.abs(view.x - c.x) < 155;
     if ((ad < 110 || threat) && Math.random() < 0.018 * cpuLv().shield && !c.action && c.onGround && c.attackFrame === 0) c.shielding = true;
     else if (Math.random() < 0.3) c.shielding = false;
   }
