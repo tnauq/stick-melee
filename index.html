@@ -108,7 +108,7 @@ const training = { cpuMode: 'cpu', combo: 0, lastMove: null, lc: { ok: 0, total:
 const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];
 let frame = 0;
 // Touch button state (written by touch handlers, read once per frame by sampleP1Input)
-const touch = { shield: false, attack: false, special: false, grab: false, jump: false, attackQueued: false, specialQueued: false, cstickQ: null };
+const touch = { shield: false, attack: false, special: false, grab: false, jump: false, attackQueued: false, specialQueued: false, cstickQ: null, cstickHold: null };
 const TOUCH_BUFFER = 3;
 
 function resize() {
@@ -1236,6 +1236,8 @@ function sampleP1Input(p, slot = 0) {
   const kcx = (any(KM.cRight || []) ? 1 : 0) - (any(KM.cLeft || []) ? 1 : 0), kcy = (any(KM.cDown || []) ? 1 : 0) - (any(KM.cUp || []) ? 1 : 0);
   if ((kcx || kcy) && !S.prevKC && !cstick) cstick = { x: kcx, y: kcy };
   S.prevKC = !!(kcx || kcy);
+  if (!cstickHeld && slot === 0 && T.cstickHold) cstickHeld = T.cstickHold;
+  if (!cstickHeld && (kcx || kcy)) { const m = Math.hypot(kcx, kcy); cstickHeld = { x: kcx / m, y: kcy / m }; }
   S.downLow = stickY < STICK.tilt ? 0 : (S.downLow || 0) + 1; S.downTapAge = (S.downTapAge ?? 99) + 1;
   let dropFlick = false;
   if (analog) { dropFlick = stickY >= 0.6875 && S.downLow <= 2 && !S.dropHeld; }
@@ -2864,22 +2866,24 @@ czone.addEventListener('touchstart', e => {
 }, { passive: false });
 czone.addEventListener('touchmove', e => {
   e.preventDefault();
-  if (czId === null || czFired) return;
+  if (czId === null) return;
   let t = null;
   for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === czId) t = e.touches[i];
   if (!t) return;
   const dx = t.clientX - czOrigin.x, dy = t.clientY - czOrigin.y;
   const d = Math.hypot(dx, dy);
   if (d >= 24) {
-    touch.cstickQ = { x: dx / d, y: dy / d };
-    czFired = true;
+    touch.cstickHold = { x: dx / d, y: dy / d };
+    if (!czFired) { touch.cstickQ = { x: dx / d, y: dy / d }; czFired = true; }
+  } else {
+    touch.cstickHold = null;
   }
 }, { passive: false });
 function endCz(e) {
   e.preventDefault();
   if (czId === null) return;
   for (let i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === czId) {
-    czId = null; czOrigin = null; czFired = false;
+    czId = null; czOrigin = null; czFired = false; touch.cstickHold = null;
   }
 }
 czone.addEventListener('touchend', endCz, { passive: false });

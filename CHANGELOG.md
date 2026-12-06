@@ -1,3 +1,10 @@
+## 2026-12-06T03:24:18-06:00 [IMPLEMENT] M1-TOUCH-03b: Held touch swipe / numpad key = held C-stick for ASDI
+- touch.cstickHold updated every touchmove when d>=24 (null otherwise); cleared in endCz. In sampleP1Input after prevKC: if !cstickHeld && slot==0 && T.cstickHold then set; else if keys set normalized cstickHeld.
+- Deviation: none. grep cstickHeld shows only applyASDI reads it (plus the new sets).
+- check.sh: OK (599 passed)
+- TODO-PASS  M1-TOUCH-03b: a held C-stick on the numpad (6, also over A = control stick left) or a held 24+ px swipe in #czone moves the victim 3 Melee units = 15.78 (+-0.3) right by the end of hitlag (ASDI); a swipe lifted before the last hitlag frame, a 10 px wiggle and no input move it 0  ({"key6":15.78,"key6overA":15.78,"swipe":15.78,"swipeLifted":0,"wiggle":0,"none":0})
+- node tools/browser-check.js: SKIP (playwright not installed)
+
 ## 2026-12-06T03:22:11-06:00 [IMPLEMENT] M1-MOV-07: Platform drop needs a flick or a double tap
 - In sampleP1Input: downLow/downTapAge tracking, dropFlick for analog (stickY>=0.6875 && downLow<=2 && !dropHeld) or keyboard double-tap (ky edge && downTapAge<=15). dropFlick in p.input. In platforms loop: set dropT=8 on soft + was.ground + onSoft + dropFlick; passDown now starts with !was.ground &&.
 - Deviation: none.
