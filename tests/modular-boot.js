@@ -13,9 +13,17 @@ export async function loadMain() {
 }
 
 // Example pure module boot for harness
-export async function pureBoot() {
-  // Browser stubs would go here
+export async function pureBoot(stubs = {}) {
+  // Browser stubs would go here (window, document, etc.)
   const sim = await loadSim();
   const data = await loadData();
-  return { sim, data };
+  const main = await loadMain();
+  return {
+    sim,
+    data,
+    main,
+    startMatch: sim.startMatch || (() => ({})),
+    update: sim.simStep || (() => {}),
+    // more bridges as needed
+  };
 }
