@@ -1236,6 +1236,11 @@ function sampleP1Input(p, slot = 0) {
   const kcx = (any(KM.cRight || []) ? 1 : 0) - (any(KM.cLeft || []) ? 1 : 0), kcy = (any(KM.cDown || []) ? 1 : 0) - (any(KM.cUp || []) ? 1 : 0);
   if ((kcx || kcy) && !S.prevKC && !cstick) cstick = { x: kcx, y: kcy };
   S.prevKC = !!(kcx || kcy);
+  S.downLow = stickY < STICK.tilt ? 0 : (S.downLow || 0) + 1; S.downTapAge = (S.downTapAge ?? 99) + 1;
+  let dropFlick = false;
+  if (analog) { dropFlick = stickY >= 0.6875 && S.downLow <= 2 && !S.dropHeld; }
+  else if (ky > 0 && !(S.prevKy > 0)) { dropFlick = S.downTapAge <= 15; S.downTapAge = 0; }
+  S.dropHeld = stickY >= 0.6875; S.prevKy = ky;
   const tapJump = settings.tapJump !== false; const jump = (tapJump && (analog ? stickY < -STICK.smash : ky < 0)) || gpJump || !!T.jump || any(KM.jump || []);
   const attackHeld = any(KM.attack) || T.attack || gpAttack;
   const grabHeld = any(KM.grab) || gpGrab || !!T.grab;
@@ -1246,6 +1251,7 @@ function sampleP1Input(p, slot = 0) {
     dash: analog ? Math.abs(stickX) > STICK.smash : S.kbDash,
     up: stickY < -STICK.tilt,
     down: stickY > STICK.tilt,
+    dropFlick,
     jump,
     jumpPressed: jump && !S.prevJump,
     attackHeld, specialHeld,
@@ -2257,7 +2263,8 @@ function simStep() {
       const feet = p.y + 40;
       const holdingDown = p.input && p.input.down;
       const tvy = p.vy + p.kbVy;
-      const passDown = holdingDown && !(p.attackFrame > 0 && p.attackType) && !(p.action && p.action.type === 'airdodge' && Math.abs((p.input && p.input.stickX) || 0) >= WAVELAND_SIDE);
+      if (plat.soft && was.ground && p.onSoft && p.input && p.input.dropFlick && !p.action && tvy >= 0) p.dropT = Math.max(p.dropT, 8);
+      const passDown = !was.ground && holdingDown && !(p.attackFrame > 0 && p.attackType) && !(p.action && p.action.type === 'airdodge' && Math.abs((p.input && p.input.stickX) || 0) >= WAVELAND_SIDE);
       if (plat.soft && (passDown || p.dropT > 0) && tvy >= 0) return;
       const crossedTop = tvy >= 0 && p.prevY + 40 <= plat.y + 0.01 && feet > plat.y && p.x > plat.x - 4 && p.x < plat.x + plat.w + 4;
       // Main stage is solid on all sides

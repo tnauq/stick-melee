@@ -1,3 +1,9 @@
+## 2026-12-06T03:22:11-06:00 [IMPLEMENT] M1-MOV-07: Platform drop needs a flick or a double tap
+- In sampleP1Input: downLow/downTapAge tracking, dropFlick for analog (stickY>=0.6875 && downLow<=2 && !dropHeld) or keyboard double-tap (ky edge && downTapAge<=15). dropFlick in p.input. In platforms loop: set dropT=8 on soft + was.ground + onSoft + dropFlick; passDown now starts with !was.ground &&.
+- Deviation: none.
+- check.sh: OK (599 passed)
+- TODO-PASS  M1-MOV-07: on a soft platform, keyboard: holding S crouches (stays), S tapped twice drops; pad: a flick down (0 -> 1 in one frame) drops, a slow push down crouches  ({"hold":0,"dbl":40,"flick":32,"slow":0})
+
 ## 2026-12-06T03:19:52-06:00 [IMPLEMENT] M1-EDGE-11: Presentation randomness on its own generator
 - Added fxRandom() (LCG seed 0x9e3779b9); replaced Math.random with fxRandom at spawnParticles (5), spawnBlood (6), updateBlood decals (2), charge shake (1), HUD shake (1), screen shake (2), audio noise (1). CPU Math.random unchanged. Math.random count dropped by 18.
 - Deviation: none.
