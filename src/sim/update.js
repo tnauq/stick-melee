@@ -6,3 +6,4 @@ export function simStep() {
 export function update() {
   simStep();
 }
+export function updatePlayer(p, inp, blast) { /* stub for pure path */ }

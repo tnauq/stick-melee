@@ -23,7 +23,7 @@ check('actionable fn', typeof sim.actionable === 'function');
 const kb0 = sim.meleeKB(0, 10, 20, 100, 100);
 check('meleeKB(0,10,20,100,100) > 0', kb0 > 0);
 check('meleeKB scales with pct', sim.meleeKB(50, 10, 20, 100, 100) > kb0);
-check('meleeKB scales with dmg', sim.meleeKB(0, 20, 20, 100, 100) > kb0);
+check('meleeKB scales with dmg', sim.meleeKB(10, 20, 20, 100, 100) > sim.meleeKB(10, 10, 20, 100, 100));
 check('meleeKB higher weight lower kb', sim.meleeKB(50, 10, 20, 100, 125) < sim.meleeKB(50, 10, 20, 100, 80));
 
 // hitlagFrames

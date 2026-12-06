@@ -1,6 +1,6 @@
 // Stick Melee sim re-exports (expanded)
 export * from './hit.js';
-export * from './movement.js';
+// export * from './movement.js'; // conflict on deriveState
 export * from './input.js';
 export * from './physics.js';
 export * from './world.js';
@@ -13,7 +13,9 @@ export * from './state.js';
 export * from './core.js';
 export * from './helpers.js';
 export * from './update.js';
-export { meleeKB, hitTest, startAttack, actionable } from './hit.js';
+export { meleeKB, hitTest, startAttack, hitlagFrames } from './hit.js';
+export { actionable } from './helpers.js';
 export { simStep } from './step.js';
 export { cpuThink } from './cpu.js';
 export { startMatch } from './match.js';
+export { deriveState, updatePhysics, checkBlast } from './core.js';
