@@ -732,6 +732,7 @@ function actionPose(p) {
       const w = Math.sin(t * 0.6) * 15;
       return { arms: A(-30 + w, 30, -60 - w, 30), fk: [15 + w * 0.6, 30, -10 - w * 0.6, 25], drop: 0, tilt: 8 };
     }
+    case 'ceiltech': return Object.assign({}, tuck, { drop: 2, pivot: 20, tilt: -360 * Math.min(1, a.t / 12) * p.facing });
     case 'tech': case 'walltech': return Object.assign({}, tuck, { drop: 12, pivot: -22, tilt: 360 * Math.min(1, a.t / 12) * p.facing });
     case 'knockdown': return { arms: A(10, 10, -10, 10), fk: [5, 0, -5, 0], drop: 34, tilt: -90 * p.facing };
     case 'jabreset': { const e = ease(Math.min(1, f * 1.4)); return { arms: A(-40, 20, -60, 30), fk: [10 + 40 * (1 - e), 10 + 70 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
@@ -1412,6 +1413,7 @@ const ACTIONS = {
   ledgeroll:   { dur: 40, inv: [1, 32] },
   ledgeattack: { dur: 40, inv: [1, 22] },
   runturn:     { dur: RUNTURN_FRAMES },
+  ceiltech:    { dur: 18, inv: [0, 14] },
 };
 const ROLL_DIST = 74;
 const SPECIAL_COLOR = '#ff4fd8';
@@ -1463,7 +1465,7 @@ function stepAction(p) {
       if (a.t >= a.dur && a.type === 'roll') p.facing = -a.dir;
       break;
     }
-    case 'walltech': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; break;
+    case 'walltech': case 'ceiltech': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; break;
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;
     case 'runturn':
       if (!p.onGround) { p.action = null; break; }   // slid off the edge: the turnaround ends, the player falls
@@ -2018,7 +2020,11 @@ function simStep() {
         } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
           const kbInY = p.kbVy;
           p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
-          if (p.hitstun > 0 && p.tumble && kbInY < -1) p.kbVy = -kbInY * WALL_BOUNCE;
+          const cpuCeilTech = p.hitstun > 0 && p.id === 1 && cpuEnabled && !isTwoP() && Math.random() < cpuLv().tech;
+          if (p.hitstun > 0 && (p.techT > 0 || cpuCeilTech) && !p.action) {
+            p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.kbVx = 0;
+            startAction(p, 'ceiltech'); emit('sfx', 'tech');
+          } else if (p.hitstun > 0 && p.tumble && kbInY < -1) p.kbVy = -kbInY * WALL_BOUNCE;
         }
         if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R) {
           p.x = Math.abs(p.x - L) < Math.abs(p.x - R) ? L : R;

@@ -1,3 +1,11 @@
+## 2026-12-05T23:20:59-06:00 [IMPLEMENT] M1-MOV-12: ceiling tech
+- In simStep underside branch: added cpuCeilTech (only when hitstun>0) and if techT or cpuCeilTech and !action, start ceiltech and clear hitstun/tumble/techT/vx/kbVx; else the bounce.
+- Added ceiltech: { dur: 18, inv: [0, 14] } to ACTIONS after runturn.
+- stepAction: case 'walltech': case 'ceiltech': same zeroing.
+- actionPose: case 'ceiltech': distinct pose with drop 2, pivot 20, tilt -360...
+- check.sh: OK (558 passed)
+- TODO-PASS  M1-MOV-12: shield pressed 5 or 18 frames before hitting the stage underside in tumble = ceiling tech (`ceiltech`); 30 frames early or no press = no tech  ({\"t5\":{\"act\":\"ceiltech\",\"ratio\":0},\"t18\":{\"act\":\"ceiltech\",\"ratio\":0},\"t30\":{\"act\":null,\"ratio\":-0.49},\"none\":{\"act\":null,\"ratio\":-0.49}})
+
 ## 2026-12-05T23:18:59-06:00 [IMPLEMENT] M1-MOV-04: tilt turn from a standstill (11 frames)
 - Added TURN_FRAMES = 11 after RUNTURN_FRAMES.
 - turnT: 0 in both player literals (after running: false).
