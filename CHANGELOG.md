@@ -1,3 +1,8 @@
+## 2026-12-06T08:17:15-06:00 [IMPLEMENT] Milestone-focused: deeper walk-by-tilt, nair autocancel
+- M1-MOV-03: walk speed now scales more fully with stick tilt (0.3–1.0 × walk), stores walkTilt.
+- M1-ATK-04 starter: nair has an autocancel field; landing after the window clears the aerial (no landing lag).
+- Deviation: both are direct spec progress, not polish. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T08:12:19-06:00 [IMPLEMENT] Larger attempt: jab combo reverted, grab on special kept
 - Attempted basic jab2 chain (M1-ATK-02). It required hitboxes and left attackType without attackFrame in fuzz, breaking R634-3 / RDAD-2. Fully reverted.
 - Kept: grab decision now also triggers on delayed special (richer use of reaction buffer).
