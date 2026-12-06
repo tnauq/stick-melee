@@ -1,3 +1,8 @@
+## 2026-12-06T08:34:53-06:00 [IMPLEMENT] Milestone-focused: jump out of slide, special autocancel fields
+- M1-MOV-11: jump now cancels slide into jumpsquat.
+- M1-ATK-04: uspecial and sspecial have autocancel fields (landing after window clears them).
+- Deviation: direct spec progress. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T08:32:45-06:00 [IMPLEMENT] Closing: M1-CPU-01b2 and M1-CPU-01b3 left for next pass
 - Stage 1 M1-CPU-01b1 skipped (call site move broke wall-jump recovery checks; see previous entry).
 - Stages 2 and 3 build on stage 1, so not attempted this pass.
