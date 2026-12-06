@@ -1,3 +1,9 @@
+## 2026-12-06T03:26:23-06:00 [IMPLEMENT] M1-HUD-04b: Training combo damage for human in either slot
+- training.comboDmg added; combo block uses !isCpu(attacker), accumulates dealt on continued hitstun or sets on new combo; trainingReset clears it; panel shows "Combo: N (D%)  L-cancel: ...".
+- Deviation: none.
+- check.sh: OK (599 passed)
+- TODO-PASS  M1-HUD-04b: the training panel shows the combo's total damage, "Combo: 2 (10%)" after two 5% hits inside hitstun and "Combo: 1 (7%)" for a new 7% hit after hitstun ended, for the human in either slot (cpuSlot 1 and 0)  ({"slot1":{"two":"Combo: 2 (10%)  L-cancel: 0/0","fresh":"Combo: 1 (7%)  L-cancel: 0/0"},"slot0":{"two":"Combo: 2 (10%)  L-cancel: 0/0","fresh":"Combo: 1 (7%)  L-cancel: 0/0"}})
+
 ## 2026-12-06T03:24:18-06:00 [IMPLEMENT] M1-TOUCH-03b: Held touch swipe / numpad key = held C-stick for ASDI
 - touch.cstickHold updated every touchmove when d>=24 (null otherwise); cleared in endCz. In sampleP1Input after prevKC: if !cstickHeld && slot==0 && T.cstickHold then set; else if keys set normalized cstickHeld.
 - Deviation: none. grep cstickHeld shows only applyASDI reads it (plus the new sets).

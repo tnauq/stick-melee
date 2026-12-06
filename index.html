@@ -104,7 +104,7 @@ let cpuEnabled = true;
 let cpuSlot = 1;
 function isCpu(p) { return cpuEnabled && !isTwoP() && p.id === cpuSlot; }
 let gameMode = 'versus';
-const training = { cpuMode: 'cpu', combo: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0 };
+const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0 };
 const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];
 let frame = 0;
 // Touch button state (written by touch handlers, read once per frame by sampleP1Input)
@@ -1048,9 +1048,8 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   const wt = victim.s ? victim.s.weight : WEIGHT;
   let kb = opts.setKB != null ? setKB(opts.setKB, bkb, kbg, wt) : meleeKB(victim.hp, dmg, bkb, kbg, wt);
   // Training mode: combo counter and lastMove
-  if (gameMode === 'training' && attacker.id === 0) {
-    if (victim.hitstun > 0) training.combo++;
-    else training.combo = 1;
+  if (gameMode === 'training' && !isCpu(attacker)) {
+    if (victim.hitstun > 0) { training.combo++; training.comboDmg += dealt; } else { training.combo = 1; training.comboDmg = dealt; }
     const live = attacker.attackFrame > 0 && attacks[attacker.attackType];
     const atk = live ? atkData(attacker) : null;
     const name = live ? attacker.attackType : (attacker.action ? (attacker.action.kind || attacker.action.type) : 'hit');
@@ -2566,7 +2565,7 @@ function render() {
     ctx.save(); ctx.textAlign = 'left'; ctx.font = '12px monospace'; ctx.fillStyle = '#fff';
     const lm = training.lastMove;
     const txt = lm ? `${lm.type} s${lm.startup}/a${lm.active}/r${lm.recovery} dmg${lm.dmg} kb${Math.round(lm.kb)} hs${lm.hitstun}` : 'no hits yet';
-    ctx.fillText(`Combo: ${training.combo}  L-cancel: ${training.lc.ok}/${training.lc.total}`, 12, 90);
+    ctx.fillText(`Combo: ${training.combo} (${Math.round(training.comboDmg)}%)  L-cancel: ${training.lc.ok}/${training.lc.total}`, 12, 90);
     ctx.fillText(txt, 12, 106);
     ctx.restore();
   }
@@ -2742,7 +2741,7 @@ function trainingReset() {
     p.intangible = 0; p.invincible = 0; p.hitstop = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.jumpsquat = 0; });
   resetPositions();
   players.forEach(p => { p.onGround = true; p.wasGround = true; p.landT = 0; p.lcancelT = 0; p.techT = 0; });   // reset from the air: actionable on the next frame
-  training.combo = 0;
+  training.combo = 0; training.comboDmg = 0;
 }
 function togglePause() {
   if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
