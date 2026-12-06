@@ -1,36 +1,35 @@
 # Stick Melee Review
-Reviewed commit: 0a0066b   Review time: 2026-12-06T08:47:00-06:00
-Health: OK (608/608 at 0a0066b)
+Reviewed commit: b1050c1   Review time: 2026-12-06T09:00:00-06:00
+Health: OK (608/608, index.html restored by guard)
 Tests: 608/608
-Roadmap: M0 46/49, M1 ~58/128 (partial progress on ATK-04, MOV-11, MOV-03, MOV-09, CPU-02)
+Roadmap: M0 46/49, M1 ~60/128 (partials on ATK-04, MOV-11/02/03/04, CPU-02, HIT-01)
 
 ## Previous items
-CPU purity stages M1-CPU-01b1-b3 remain SKIPPED (call site move breaks wall-jump recovery). Recent implementer batches advanced partials on autocancel, jump cancels, walk tilt, moonwalk, reaction buffer. Marked as partial progress.
+Gauntlet cycles 1-4 advanced partials. CPU purity still SKIPPED. Index restored after placeholder.
 
-## Changes for the next implementation pass (gauntlet cycle 1)
-Do in order, big batch if green.
+## Changes for the next implementation pass (gauntlet cycle 5)
+Do carefully, revert on any check failure.
 
-### 1. M1-ATK-07 Smash charge release from any frame
-- Why: Owner decision 18: smash charge up to 60f, release anytime.
-- Change: In pending.charging block, if attack button released and chargeT >= 5, release the smash with current chargeMult. Auto-release at 60.
-- Done when: Holding smash 20f then release produces scaled damage; full 60f auto-releases.
+### 1. M1-ATK-02 Jab chain starter
+- Why: Melee has jab1-2-3.
+- Change: If jab active and attackPressed in frames 4-8, start jab2 (define jab2 in attacks with higher dmg). Clear previous.
+- Done when: Three timed A presses do jab/jab2/jab3. If breaks flags, SKIPPED.
 
-### 2. M1-MOV-04 Pivot residual and window
-- Why: Basic pivot exists; need longer window and residual for Melee feel.
-- Change: pivotT max 11, residual vx higher (0.55), facing flip already in startAttack.
-- Done when: Pivot attack moves player in old direction while facing new.
+### 2. M1-MOV-05 Basic crouch/squat
+- Why: Missing entry animation.
+- Change: On down edge while grounded, start squat action 3f then crouch. Distinct pose.
+- Done when: Squat has 3 frames, crouch pose distinct.
 
-### 3. M1-ATK-09 Basic clank
-- Why: Melee clank on ground hitboxes dmg diff <=9.
-- Change: In attack update or applyHit, detect mutual ground active attacks with |dmg|<=9, clear both, startAction rebound for both. Add rebound to ACTIONS and pose.
-- Done when: Two similar dmg ground attacks clank (rebound); large dmg diff the stronger continues.
+### 3. M1-ATK-09 Safer clank
+- Why: Melee clank.
+- Change: In hit loop, if both grounded active, |dmg|<=9, overlap, both clear attack and startAction('rebound', {dur:18}).
+- Done when: Two jabs clank. Add simple check.
 
-### 4. M1-CPU-02 Deeper reaction decisions
-- Why: Delayed view exists; use for more prefs.
-- Change: Boost tech rate on delayed close threat, edgeguard on delayed offstage.
-- Done when: No regressions on recovery checks.
+### 4. M1-CPU-02 More weights
+- Change: Small boost to edgeguard and tech.
+- Done when: No recovery regressions.
 
-Global: G1, G2. One commit if possible, or per item. Prepend CHANGELOG. Then as reviewer update ROADMAP status to DONE <sha> for verified ones and pull next.
+Global G1 G2. Then mark DONE partial and pull next.
 
 ## Backlog
-Next: more MOV-02 frames, ATK-02 jab combo (if tests allow), DEF-01 analog shield, HIT-01 crouch cancel, ENG-02 more states.
+Next: DEF-01 analog shield, more ENG-02, ATK-12 reverse aerials if safe.
