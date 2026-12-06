@@ -1,3 +1,9 @@
+## 2026-12-06T11:32-06:00 [IMPLEMENT] residual polish runbrake friction
+
+- Runbrake skid friction 0.72 -> 0.70 (safe residual).
+- bash tools/check.sh: OK (608/608)
+- Assigned TODOs for this item: none new; existing 608 green.
+
 ## 2026-12-06T11:27-06:00 [IMPLEMENT] M1-HUD-04 training input display
 
 - Added ground/crouch/facing flags to training input line (G/C/F).
