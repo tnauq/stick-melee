@@ -1357,7 +1357,7 @@ function controlPlayer(p, inp) {
 // Shield health, rolls/spot dodge/air dodge, grabs + throws, landing lag + L-cancel,
 // techs + knockdown, ledge options, charged heavies. Everything that isn't an attack
 // runs as a timed "action" with optional intangibility frames.
-const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28, SHIELD_REGEN = 0.07, SHIELD_DMG_MULT = 0.7, POWERSHIELD_FRAMES = 4;
+const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28, SHIELD_REGEN = 0.07, SHIELD_DMG_MULT = 0.7, POWERSHIELD_FRAMES = 4, RELEASE_PUSH = 6;
 const LCANCEL_WINDOW = 7, TECH_WINDOW = 20;
 const CHARGE_MAX = 60, CHARGE_HOLD = 0, CHARGE_BONUS = 0.367; // Melee: full charge = 1.367x damage, up to 60 frames
 const AIR_LANDING_LAG = { nair: 14, fair: 22, bair: 20, dair: 26, uair: 18, nspecial: 12, sspecial: 12, dspecial: 16 };
@@ -1380,7 +1380,7 @@ const ACTIONS = {
   pummel:      { dur: 16 },
   throw:       { dur: 24 },
   grabbed:     { dur: 100000 },
-  release:     { dur: 14 },
+  release:     { dur: 29 },
   tech:        { dur: 26, inv: [0, 20] },
   techroll:    { dur: 30, inv: [0, 22] },
   walltech:    { dur: 18, inv: [0, 14] },
@@ -1503,7 +1503,8 @@ function stepAction(p) {
       if (a.type === 'pummel' && a.t === 6) { v.hp = Math.min(999, v.hp + staledDamage(p, 'pummel', 2)); pushStale(p, 'pummel'); v.hitstop = 4; p.hitstop = 4; v.hudShake = 6; emit('particles', v.x, v.y - 30, 4, p.facing); emit('blood', v.x, v.y - 30, 3, p.facing, -0.5, 2); emit('sfx', 'hit', 2, false); }
       if (a.type !== 'throw') {
         g.timer--;
-        if (g.timer <= 0) { releaseGrab(p, true); startAction(p, 'release'); }
+        if (g.timer <= 0) { const v = players[g.victim]; releaseGrab(p, false); startAction(p, 'release'); startAction(v, 'release');
+          p.vx = -p.facing * RELEASE_PUSH; v.vx = p.facing * RELEASE_PUSH; v.facing = -p.facing; }
       }
       if (a.type === 'pummel' && a.t >= a.dur && p.grabInfo) { startAction(p, 'hold'); return false; }
       break;

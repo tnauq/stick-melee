@@ -6,6 +6,11 @@
 - TODOs:
   TODO-PASS  M1-EDGE-10: after a 4000-frame match, a rematch with the same settings starts with every player field (and shake / slowmo / flash / sudden death) equal to a fresh match  (identical)
 
+## 2026-12-05T21:16:49-06:00 [IMPLEMENT] M1-EDGE-10: rematches start from a clean slate
+- Added PLAYER_INIT snapshot of the initial player literals (before setFighter). restartMatch now deletes all keys on each player object, restores from the snapshot, and re-applies the current fighter, then shake = 0. Existing reset lines kept (now harmless).
+- check.sh: OK (542 passed)
+- TODO-PASS  M1-EDGE-10: after a 4000-frame match, a rematch with the same settings starts with every player field (and shake / slowmo / flash / sudden death) equal to a fresh match  (identical)
+
 ## 2026-12-05T21:13:33-06:00 [IMPLEMENT] R717: sudden-death banner counted by the sim; powershield fields in P2's literal
 - Moved suddenDeathMsgT decrement from render() to simStep() right after frame++ so the banner duration is independent of display refresh rate.
 - Added shieldAge: 0, powershieldT: 0 to the { id: 1 } player literal (P1 already had them).
