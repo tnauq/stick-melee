@@ -1,31 +1,30 @@
 # Stick Melee Review
-Reviewed commit: a4bb44c   Review time: 2026-12-06T09:09:00-06:00
+Reviewed commit: ae5ee58   Review time: 2026-12-06T09:14:00-06:00
 Health: OK (608/608)
 Tests: 608/608
-Roadmap: M0 46/49, M1 ~62/128 (rebound pose partial)
+Roadmap: M0 46/49, M1 ~62/128
 
 ## Previous items
-Cycle 6 assigned. Rebound action and pose added for M1-ATK-09. Jab2 deferred.
+Gauntlet slowed on flag invariants. User selected options 2+4 to unstuck.
 
-## Changes for the next implementation pass (gauntlet cycle 7)
-Careful, revert on any failure.
+## Changes for the next implementation pass (unstick: isolation + tests)
+### 1. Isolation pass on attack/hit path
+- Strengthen hitThisMove early-outs.
+- Ensure attackType is cleared when attackFrame reaches end.
+- Add clearer single-hit enforcement comments.
+- Done when: 608/608 still green, no new NaNs.
 
-### 1. M1-ATK-09 Wire clank detection
-- Change: In attack active phase, if both onGround, both attackFrame in active, |dmg|<=9, hitboxes overlap, both startAction('rebound', {dur:16}).
-- Done when: Two similar attacks clank. If breaks, SKIPPED.
+### 2. Add todo() tests (as reviewer)
+- M1-ATK-02: A during jab frames 5-9 starts jab2.
+- M1-ATK-09: two grounded jabs clank into rebound.
+- M1-ATK-12: opposite stick on fair flips facing.
 
-### 2. M1-ATK-02 Minimal jab2 attempt
-- Change: Add jab2 to attacks. On attackPressed during jab frames 5-8, start jab2 and clear old.
-- Done when: If flag invariant fails, SKIPPED with output.
+### 3. Implement against the new todos
+- Jab2 window and start.
+- Mutual clank detection into rebound.
+- Reverse aerial facing flip.
 
-### 3. M1-MOV-05 Squat usage
-- Change: Decrement squatT, transition to crouch after 3.
-- Done when: Entry works, pose distinct.
-
-### 4. Safe next
-- Analog shield starter if green.
-
-Global G1 G2. Mark partial DONE, pull next.
+Global G1 G2. Then mark DONE where verified and continue loop.
 
 ## Backlog
-Next: M1-DEF-01, more ENG-02, ATK-12 if safe.
+Next safe items after this unstick pass.
