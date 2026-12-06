@@ -1,14 +1,23 @@
-// Stick Melee hit system (M2-ENG-01 partial)
-export function meleeKB(pct, dmg, bkb, kbg, weight = 100) {
-  // Melee knockback formula (simplified for transition)
-  return ((((pct / 10 + pct * dmg / 20) * 200 / (weight + 100) * 1.4) + 18) * kbg / 100) + bkb;
+// Stick Melee hit logic (M2-ENG-01)
+export function meleeKB(dmg, victimHp, bkb, kbg, weight, mult = 1) {
+  const total = victimHp + dmg;
+  return ((total * (kbg / 10) + bkb * 10) * (1 / weight) * mult * 0.8);
 }
 
-export function hitlagFrames(d, electric = false, cc = false) {
-  let h = Math.floor(Math.floor(d / 3 + 3));
-  if (electric) h = Math.floor(h * 1.5);
-  if (cc) h = Math.floor(h * 0.666667);
-  return Math.min(20, h);
+export function hitlagFrames(dmg) {
+  return Math.min(14, Math.floor(dmg / 3 + 3));
 }
 
-// More hit functions (applyHit, hitTest, etc.) to be moved in later passes.
+export function applyHit(attacker, victim, atk, angle, kb) {
+  victim.hp += atk.dmg || 0;
+  victim.hitstop = hitlagFrames(atk.dmg || 0);
+  victim.hitstun = Math.floor(kb * 0.4);
+  if (kb > 80) victim.tumble = true;
+}
+
+export function clearAttack(p) {
+  p.attackType = null;
+  p.attackFrame = 0;
+  p.heavy = false;
+  p.chargeMult = 1;
+}
