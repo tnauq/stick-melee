@@ -1,3 +1,10 @@
+## 2026-12-06T08:06:11-06:00 [IMPLEMENT] Larger distinct batch: walk-by-tilt, B-reverse, expanded reaction buffer, pivot visual
+- M1-MOV-03 starter: walk speed now scales with stick tilt (0.45–1.0 × walk).
+- M1-ATK-12 starter: basic B-reverse — opposite stick on special start flips facing.
+- Reaction buffer now stores y, vy, and shielding for richer delayed decisions.
+- Simple pivot visual (alpha pulse while pivotT > 3).
+- Deviation: all new systems, not parameter tweaks. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T08:04:06-06:00 [IMPLEMENT] Even bigger batch: edgeguard (softened), shield, aerials, pivot, moonwalk, grab, runbrake
 - Edgeguard/recovery approach widened then softened to keep usmash KO recovery check green.
 - Shield threat range wider.
