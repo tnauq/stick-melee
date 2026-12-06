@@ -1,3 +1,8 @@
+## 2026-12-06T07:27:24-06:00 [IMPLEMENT] Batch: punish preference + runbrake friction
+- CPU attack decision now also treats delayed view attackType as a punish opportunity.
+- Run brake friction tightened (0.82 → 0.78) and stop threshold lowered for a slightly more Melee-like skid.
+- Deviation: none. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:22:57-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b1: call site move before physics breaks Hard CPU wall-jump recovery checks (same as prior 3 attempts)
 - Prior honest attempts (0bc0d5b, 860a149, 2efdf16) implemented the full stage 1 (helpers, cpuThink rewrite for DI/ledge/actions/shield/dummies/training, call site to input phase, ledgeOptions isCpu branch removed, cpuLedgeWait deleted). M1-CPU-01b1 TODO lines all PASS after the change.
 - check.sh failed on: FAIL Haymaker whiffs over a crouching opponent (18); FAIL Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (kicks 0/8, recovered 8/8, up-B after the kick 0: ...); FAIL M0-HIT-09d: a tumbling Hard CPU (hitstun over) against either wall with no double jump wall-jumps (0/2).
