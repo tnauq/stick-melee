@@ -2199,7 +2199,7 @@ function cpuThink(c, t) {
     else if (c.onGround && ad < 75 && Math.random() < 0.006) startAttack(c, ['fsmash', 'usmash', 'dsmash'][Math.floor(Math.random() * 3)], false, 1 + Math.random() * CHARGE_BONUS);
     if (c.action) { /* started an action this frame */ }
     else if ((ad < 90 || (view && (view.attackFrame > 0 || view.attackType))) && !c.shielding && Math.random() < 0.058 * cpuLv().aggro) {
-      const high = view && !view.onGround && (view.vy || 0) < -0.5;
+      const high = view && !view.onGround && ((view.vy || 0) < -0.4 || (view.y && view.y < c.y - 30));
       const atk = c.onGround ? (Math.random() < 0.55 ? 'ftilt' : 'jab') : (high ? (Math.random() < 0.65 ? 'uair' : 'nair') : (Math.random() < 0.45 ? 'fair' : 'nair'));
       startAttack(c, atk);
     }

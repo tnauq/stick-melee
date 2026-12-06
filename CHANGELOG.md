@@ -1,3 +1,8 @@
+## 2026-12-06T08:08:45-06:00 [IMPLEMENT] Larger batch attempt: smash-turn and reverse aerial reverted, high aerial kept
+- Attempted smash-turn dash and reverse aerial; both broke existing turn and bair tests and were reverted.
+- Kept: high aerial preference now also uses delayed y position (richer use of the expanded reaction buffer).
+- Deviation: two new systems reverted to protect 608. One incremental decision improvement kept.
+- check.sh: OK (608 passed)
 ## 2026-12-06T08:06:11-06:00 [IMPLEMENT] Larger distinct batch: walk-by-tilt, B-reverse, expanded reaction buffer, pivot visual
 - M1-MOV-03 starter: walk speed now scales with stick tilt (0.45–1.0 × walk).
 - M1-ATK-12 starter: basic B-reverse — opposite stick on special start flips facing.
