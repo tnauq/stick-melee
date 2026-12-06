@@ -1,3 +1,8 @@
+## 2026-12-06T07:21:07-06:00 [IMPLEMENT] Batch: delayed DI direction + pivot attack window
+- CPU DI now prefers the delayed target view for horizontal stick when available (falls back to stage center).
+- PivotT window explicitly allowed for attack/special presses so pivot attacks can come out during the residual momentum.
+- Deviation: none. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:18:08-06:00 [IMPLEMENT] Batch: reaction-scaled tech + pivot window
 - Tech rate for CPU now scales with reaction readiness (full rate after reactFrames have elapsed, reduced before).
 - Pivot: residual momentum tightened, short pivotT window (4 frames) added and decremented so pivot attacks have a clear window.

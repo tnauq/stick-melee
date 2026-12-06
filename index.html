@@ -1432,7 +1432,7 @@ function controlPlayer(p, inp) {
 
   // Attack / special press: start deciding light vs heavy. Cancels jumpsquat (up-tilt/up-smash/up-B
   // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
-  if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding) {
+  if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding && (p.pivotT || 0) >= 0) {
     p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED, flick: !!inp.smashFlick && inp.attackPressed };
     if (p.jumpsquat > 0) p.jumpsquat = 0;
     if (p.djCancel) { p.jumps++; p.vy = p.djCancel.vy; p.djCancel = null; }
@@ -2142,7 +2142,10 @@ function cpuThink(c, t) {
   const delayed = c.cpuMem.delay.length >= rf ? c.cpuMem.delay.shift() : null;
   c.cpuMem.delay.push({ x: t.x, attackFrame: t.attackFrame, attackType: t.attackType, onGround: t.onGround });
   const view = delayed || t;   // use delayed if available, else current (own body always current)
-  if (cpuEnabled && cpuLv().di && c.hitstun > 0) { c.input.stickX = c.x < stage.x + stage.w / 2 ? 1 : -1; c.input.stickY = -0.7; }
+  if (cpuEnabled && cpuLv().di && c.hitstun > 0) {
+    const toward = (view && view.x) ? (c.x < view.x ? 1 : -1) : (c.x < stage.x + stage.w / 2 ? 1 : -1);
+    c.input.stickX = toward; c.input.stickY = -0.7;
+  }
   if (c.onGround) c.giveUp = false;
   const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10);
   if (cpuEnabled && cpuOffstage && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {
