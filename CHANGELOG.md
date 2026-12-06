@@ -1,3 +1,8 @@
+## 2026-12-06T02:42:27-06:00 [IMPLEMENT] M1-HUD-02: 3-2-1-GO driven by the sim, numbers scale in
+- goFlash decremented in simStep; set to 40 when countdown reaches 0; removed from render and rAF; scale-in k for countdown numbers and GO.
+- check.sh: OK (588 passed)
+- TODO-PASS  [READY] M1-HUD-02: the countdown shows 3, 2, 1, then GO! from the update that ends it, for 38-40 updates however often the game renders (rendered twice per update here)  (numbers 3,2,1, GO! from update 180 for 40)
+
 ## 2026-12-06T02:40:34-06:00 [IMPLEMENT] M1-INP-02: Key remapping binding layer
 - BIND_ACTIONS, activeKeymap (defaults overridden by settings.bindings), bindingConflicts; sampleP1Input uses activeKeymap; sanitizeSettings keeps valid 1-4 key lists per set/action.
 - check.sh: OK (588 passed)
