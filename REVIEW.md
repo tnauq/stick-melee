@@ -1,25 +1,25 @@
 # Stick Melee Review
-Reviewed commit: fac1357   Review time: 2026-12-06T09:58:00-06:00
+Reviewed commit: fac1357   Review time: 2026-12-06T10:00:00-06:00
 Health: OK (608/608)
 Tests: 608/608
-Roadmap: M0 46/49, M1 ~71/128 (rebound + squatT confirmed)
+Roadmap: M0 46/49, M1 ~71/128 (rebound + squatT on main)
 
 ## Previous items
-High-value focus. Rebound confirmed + squatT field on main. Full clank and reverse aerial deferred.
+High-value focus continues. Rebound and squatT confirmed on main. Full clank and reverse aerial deferred.
 
 ## Changes for the next implementation pass (high-value)
 ### 1. Minimal mutual overlap check (M1-ATK-09)
-- Before applyHit: if both onGround && attackFrame > 0 && |dmg|<=9 && overlap, startAction both 'rebound' and skip.
-- Done when: todo improves, 608 green. Revert only this if breaks.
+- Before applyHit in the hit loop: if both onGround && attackFrame > 0 && |dmg diff| <=9 && hitTest overlap, startAction both to 'rebound' and skip the hit.
+- Done when: clank todo improves or PASS, 608 green. Revert only this part if it breaks.
 
 ### 2. Isolated crouch logic (M1-MOV-05)
-- After squatT reaches 0, set crouching = true and simple pose. No complex strings.
+- After squatT reaches 0, set crouching = true and a simple pose flag. No complex string changes.
 - Done when: crouch state works, green.
 
 ### 3. Other high-value if green
-- Jab3 chain starter. Analog shield if isolated.
+- Jab3 chain if jab2 solid. Analog shield starter if isolated.
 
 Global G1 G2. Attack the systems. Mark DONE on success. Continue to next high-value.
 
 ## Backlog
-Exhaust high-value M1 systems.
+Keep exhausting high-value M1 systems.
