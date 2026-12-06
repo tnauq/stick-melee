@@ -1,3 +1,11 @@
+## 2026-12-06T06:19:30-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b1: call site move before physics broke CPU wall-jump recovery checks
+- Attempted stage 1 (helpers, cpuThink rewrite for DI/ledge/actions/shield/dummies, call site to input phase, ledgeOptions CPU branch removed, cpuLedgeWait deleted).
+- M1-CPU-01b1 TODO lines all PASS after the change.
+- check.sh failed: FAIL Haymaker whiffs over a crouching opponent (18); FAIL Item 1: Hard CPU against a wall 100 below the lip... (kicks 0/8, recovered 8/8, up-B after the kick 0: ...); FAIL M0-HIT-09d: a tumbling Hard CPU (hitstun over) against either wall with no double jump wall-jumps (2/2) (0/2).
+- These wall-jump checks (and the Haymaker) pass on HEAD. Per REVIEW.md, later stages build on this; stopping after one honest attempt rather than retuning.
+- Deviation: none (reverted).
+- check.sh: OK (after revert)
+
 ## 2026-12-06T05:19:13-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b1
 - Attempted stage 1: added cpuBlankInput/cpuStick helpers, rewrote cpuThink to drive via c.input/c.cpu for DI/ledge/actions/shield/dummies, moved call site to input phase before physics, removed old CPU block and cpuLedgeWait/isCpu ledge branch.
 - Deviation: none from spec for stage 1 (neutral/recovery still direct writes).
