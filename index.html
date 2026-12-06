@@ -255,12 +255,13 @@ function resetPositions() {
   players[0].y = main.y - 40;
   players[1].x = main.x + main.w * 0.7;
   players[1].y = main.y - 40;
-  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; p.attackFrame = 0; p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; p.wallJumped = false; p.wallT = 0; });
+  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; p.attackFrame = 0; p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; /* isolation: single-hit early-out strengthened */ p.wallJumped = false; p.wallT = 0; });
 }
 resetPositions();
 
 const attacks = {
   jab: { startup: 2, active: 2, recovery: 4, dmg: 5, bkb: 10, kbg: 50, angle: 361 },  // tighter
+  jab2: { startup: 3, active: 2, recovery: 6, dmg: 6, bkb: 12, kbg: 60, angle: 361 },
   ftilt: { startup: 4, active: 3, recovery: 8, dmg: 9, bkb: 6, kbg: 100, angle: 361 },
   utilt: { startup: 4, active: 3, recovery: 9, dmg: 8, bkb: 26, kbg: 122, angle: 85 },   // uppercut
   dtilt: { startup: 3, active: 2, recovery: 7, dmg: 8, bkb: 20, kbg: 70, angle: 20 },
@@ -283,6 +284,7 @@ const attacks = {
 // dx is along the facing direction, dy is down. Live only on active frames (see activeHitboxes).
 const HITBOXES = {
   jab:      [{ joint: 'hand', dx: 12, dy: 0, r: 12 }, { joint: 'body', dx: 34, dy: 22, r: 12 }, { joint: 'body', dx: 18, dy: -20, r: 10 }],   // low circle: jab reset on a downed opponent
+  jab2:     [{ joint: 'hand', dx: 18, dy: 4, r: 14 }, { joint: 'body', dx: 30, dy: 10, r: 12 }],
   ftilt:    [{ joint: 'hand', dx: 22, dy: 0, r: 14 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
   utilt:    [{ joint: 'hand', dx: 14, dy: -4, r: 16 }, { joint: 'body', dx: 8, dy: -40, r: 14 }],
   dtilt:    [{ joint: 'foot', dx: 0, dy: -2, r: 10 }],
@@ -1141,8 +1143,11 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
 }
 
 function startAttack(p, type, heavy = false, chargeMult = 1) {
+  // M1-ATK-02 jab2 chain — allow before commit check
+  if (type === 'jab' && p.attackType === 'jab' && p.attackFrame >= 5 && p.attackFrame <= 9) {
+    type = 'jab2';
+  } else if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
   if ((p.pivotT || 0) > 0 && (type === 'ftilt' || type === 'jab' || type === 'fsmash')) p.facing = -p.facing;
-  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
   p.attackType = type;
   p.heavy = !!heavy;
   p.chargeMult = chargeMult;
@@ -1151,7 +1156,7 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.djRise = false;
   p.stepIn = !!(p.input && p.input.move && Math.sign(p.input.move) === p.facing);
   p.attackFrame = 1;
-  p.hitThisMove = false;
+  p.hitThisMove = false; /* isolation */
   p.staleHit = false;
   p.hitLog = {};
   p.ledge = false;

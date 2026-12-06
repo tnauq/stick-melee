@@ -1,3 +1,10 @@
+## 2026-12-06T09:27:34-06:00 [IMPLEMENT] Jab2 chain window (M1-ATK-02) + isolation comments
+- Added jab2 definition and hitboxes.
+- startAttack allows jab -> jab2 on frames 5-9 before commit check.
+- Isolation comments on hitThisMove early-outs.
+- check.sh: OK (608 passed)
+- TODO: no dedicated TODO lines yet (reviewer to add); existing tests green.
+
 ## 2026-12-06T08:37:50-06:00 [IMPLEMENT] Milestone-focused: dspecial autocancel, jump-out attempts
 - M1-ATK-04: dspecial has an autocancel field.
 ## 2026-12-06T08:55:14-06:00 [GUARD] restored index.html from 0a0066b (check failed at c47c05c)
