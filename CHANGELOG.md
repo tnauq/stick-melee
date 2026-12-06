@@ -1,3 +1,11 @@
+## 2026-12-05T21:16:01-06:00 [IMPLEMENT] M1-EDGE-10 rematch clean slate
+- Added const PLAYER_INIT = players.map(q => JSON.stringify(q)); right after the players literal (before setFighter)
+- In restartMatch: for each player keep fighter, delete all keys, Object.assign from PLAYER_INIT, setFighter; then shake = 0
+- Existing restartMatch lines kept below (harmless)
+- check.sh: OK (542 passed)
+- TODOs:
+  TODO-PASS  M1-EDGE-10: after a 4000-frame match, a rematch with the same settings starts with every player field (and shake / slowmo / flash / sudden death) equal to a fresh match  (identical)
+
 ## 2026-12-05T21:13:33-06:00 [IMPLEMENT] R717: sudden-death banner counted by the sim; powershield fields in P2's literal
 - Moved suddenDeathMsgT decrement from render() to simStep() right after frame++ so the banner duration is independent of display refresh rate.
 - Added shieldAge: 0, powershieldT: 0 to the { id: 1 } player literal (P1 already had them).
