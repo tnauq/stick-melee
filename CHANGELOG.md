@@ -1,3 +1,11 @@
+## 2026-12-06T01:20:15-06:00 [IMPLEMENT] M1-CPU-01 part 2a: HUD labels, tech-roll, game-over text and training L-cancel follow cpuSlot
+- drawHudPanel: (isCpu(p) ? "CPU " : "P" + (p.id + 1) + " ").
+- onLand: const human = !isCpu(p);
+- showOver: humanP = players[1 - cpuSlot]; win text uses humanP.stocks for 1P.
+- onLand L-cancel counters: gameMode === "training" && !isCpu(p) (both total and ok).
+- check.sh: OK (583 passed)
+- TODO-PASS  M1-CPU-01 part 2a: HUD labels follow cpuSlot ("P1"/"CPU", "CPU"/"P2" with cpuSlot 0, "P1"/"P2" in 2-player); with cpuSlot 0 the human (P2) tech-rolls with its stick (40+ left), wins as "YOU WIN!", and its L-cancel landings count in training  ({"L":{"vs1":["P1 STICK","CPU ZIP"],"vs0":["CPU STICK","P2 ZIP"],"two":["P1 STICK","P2 ZIP"]},"tech":{"act":"techroll","dx":-77},"O":{"cpu1out":"YOU WIN!","cpu0out":"YOU WIN!"},"lc":1})
+
 ## 2026-12-06T01:18:37-06:00 [IMPLEMENT] R634: cpuThink sole brain, jumpsquat ends on hit/air/action, CPU shield grounded idle only
 - (a) simStep CPU section replaced with cpuThink(p2, p1); duplicate inline body deleted. grep -c "0.055 * cpuLv().aggro" = 1; definition + one call.
 - (b) applyHit sets victim.jumpsquat=0 on the cancel line; startAction sets p.jumpsquat=0; controlPlayer clears jumpsquat when leaving ground.

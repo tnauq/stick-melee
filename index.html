@@ -1654,7 +1654,7 @@ function onLand(p, was) {
   if (was.tumble) {
     const cpuTech = isCpu(p) && Math.random() < cpuLv().tech;
     if (p.techT > 0 || cpuTech) {
-      const human = p.id === 0 || isTwoP();   // in 2-player versus P2 tech-rolls with its own stick
+      const human = !isCpu(p);   // in 2-player versus P2 tech-rolls with its own stick
       const dir = human ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(Math.random() * 3)] : 0);
       p.hitstun = 0; p.techT = 0;
       if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
@@ -1670,8 +1670,8 @@ function onLand(p, was) {
   if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {
     let lag = (atkData(p).landingLag !== undefined ? atkData(p).landingLag : AIR_LANDING_LAG[p.attackType]) + (p.heavy ? 6 : 0);
     const stomp = p.attackType === 'dspecial', shockR = stomp ? (atkData(p).shockR || 70) : 70;   // read before startAction clears attackType
-    if (gameMode === 'training' && p.id === 0) training.lc.total++;
-    if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; if (gameMode === 'training' && p.id === 0) training.lc.ok++; emit('sfx', 'lcancel'); }
+    if (gameMode === 'training' && !isCpu(p)) training.lc.total++;
+    if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; if (gameMode === 'training' && !isCpu(p)) training.lc.ok++; emit('sfx', 'lcancel'); }
     startAction(p, 'landing', { dur: lag });
     if (stomp) effects.push({ kind: 'shock', x: p.x, y: p.y + 40, t: 0, dur: 16, color: SPECIAL_COLOR, r: shockR });
     return;
@@ -2371,7 +2371,7 @@ function drawHudPanel(p, cx, top) {
   ctx.save();
   ctx.textAlign = 'center';
   ctx.font = 'bold 12px monospace'; ctx.fillStyle = p.color;
-  ctx.fillText((p.id === 0 ? 'P1 ' : 'CPU ') + p.s.name.toUpperCase(), cx, top + 12);
+  ctx.fillText((isCpu(p) ? 'CPU ' : 'P' + (p.id + 1) + ' ') + p.s.name.toUpperCase(), cx, top + 12);
   ctx.font = 'bold 34px monospace'; ctx.lineWidth = 5; ctx.strokeStyle = '#000';
   const txt = Math.floor(p.hp) + '%';
   ctx.strokeText(txt, cx + sh, top + 46 + sh); ctx.fillStyle = pctColor(p.hp); ctx.fillText(txt, cx + sh, top + 46 + sh);
@@ -2597,7 +2597,7 @@ function togglePause() {
 }
 function showOver() {
   const two = isTwoP();
-  const win = players[0].stocks > 0 ? (two ? 'P1 WINS!' : 'YOU WIN!') : (two ? 'P2 WINS!' : 'CPU WINS');
+  const humanP = players[1 - cpuSlot]; const win = two ? (players[0].stocks > 0 ? 'P1 WINS!' : 'P2 WINS!') : (humanP.stocks > 0 ? 'YOU WIN!' : 'CPU WINS');
   $('over-title').textContent = win;
   $('over-sub').textContent = `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
   show('over', true); show('pausebtn', false);
