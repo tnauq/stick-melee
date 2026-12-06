@@ -1,3 +1,10 @@
+## 2026-12-06T00:20:00-06:00 [IMPLEMENT] M0-HIT-09e stage-side tunnelling
+- Removed && p.hitstun <= 0 from the corner push-out condition in simStep (now applies to hitstun players too)
+- check.sh: OK (521 passed)
+- TODOs:
+  TODO-PASS  M0-HIT-09e: a tumbling victim launched into either side of the stage body from just below the lip (feet 0-35 below the top, 2-25 outside, kbVx 5-45 in, kbVy 5-30 down) never ends more than 1 unit inside the body (720 launches, both stages)  (0/720 inside, worst 0 units deep; e.g. )
+  PASS  M0-HIT-09e (guard): a tumbling victim launched into the wall 80 below the top stops at the wall line and bounces off (kbVx < 0)  (min gap 0.0, kbVx after -9.7)
+
 ## 2026-12-05T17:51:00-06:00 [REVIEW] reviewed 4000953
 - Health: OK (check.sh OK, index.html 2476 lines, parses, all fuzzes clean; browser-check OK).
 - Tests: 521/521 checks (12 TODO lines promoted: sections 51, 53, 84, 90, 99, 100, 101; section 90's identical-state line strengthened with a forced KO; 3 tests that still assumed 3 stocks now read START_STOCKS; new section 141); TODO 0/62.

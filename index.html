@@ -1909,7 +1909,7 @@ function simStep() {
         } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
           p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
         }
-        if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R && p.hitstun <= 0) {
+        if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R) {
           p.x = Math.abs(p.x - L) < Math.abs(p.x - R) ? L : R;
           if ((p.vx + p.kbVx) * (p.x === L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
         }
