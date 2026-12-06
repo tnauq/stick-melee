@@ -996,6 +996,17 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     dealt = dmg * attacker.staleMult;
   }
   victim.hp = Math.min(999, victim.hp + dealt);
+  // Armor: if victim's current move has armor and this hit is under threshold during the window, absorb without KB
+  if (victim.attackType && victim.attackFrame > 0) {
+    const atk = atkData(victim);
+    if (atk.armor && atk.armor.frames && victim.attackFrame >= atk.armor.frames[0] && victim.attackFrame <= atk.armor.frames[1] && dealt <= (atk.armor.threshold || 0)) {
+      const lag = hitlagFrames(dealt);
+      victim.hitstop = lag; attacker.hitstop = Math.max(attacker.hitstop || 0, lag);
+      victim.flash = 4;
+      emit('particles', victim.x, victim.y - 20, 3, 0);
+      return; // no knockback, move continues
+    }
+  }
   const wt = victim.s ? victim.s.weight : WEIGHT;
   let kb = opts.setKB != null ? setKB(opts.setKB, bkb, kbg, wt) : meleeKB(victim.hp, dmg, bkb, kbg, wt);
   // Training mode: combo counter and lastMove

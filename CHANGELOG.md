@@ -1,3 +1,8 @@
+## 2026-12-05T23:33:51-06:00 [IMPLEMENT] M1-HIT-13: armor on moves absorbs hits under threshold
+- In applyHit, right after victim.hp += dealt: if victim is in a move with armor, attackFrame in frames, and dealt <= threshold, apply hitlag to both, flash=4, small particles, and return (no KB/hitstun, move continues).
+- check.sh: OK (558 passed)
+- TODO-PASS  [READY] M1-HIT-13: armor { frames: [1, 20], threshold: 12 }: an 11% hit deals damage but no knockback and the move continues; a 13% hit launches normally and cancels it  (a11 still:true kb:0 hp:11; a13 still:false kb:11.3 hp:13)
+
 ## 2026-12-05T23:32:05-06:00 [IMPLEMENT] M1-HIT-09: swept hitboxes, no skipping
 - In activeHitboxes, if hbPrev matches type and previous frame, attach px/py from last positions (same index).
 - Before attackFrame++, store p.hbPrev = { type, frame, list of {x,y} }.
