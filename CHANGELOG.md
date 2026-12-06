@@ -1,3 +1,9 @@
+## 2026-12-06T03:19:52-06:00 [IMPLEMENT] M1-EDGE-11: Presentation randomness on its own generator
+- Added fxRandom() (LCG seed 0x9e3779b9); replaced Math.random with fxRandom at spawnParticles (5), spawnBlood (6), updateBlood decals (2), charge shake (1), HUD shake (1), screen shake (2), audio noise (1). CPU Math.random unchanged. Math.random count dropped by 18.
+- Deviation: none.
+- check.sh: OK (599 passed)
+- TODO-PASS  M1-EDGE-11: toggling blood / sound / music mid-pause, or rendering 3 times per update, leaves the sim identical after 900 frames of CPU play (presentation randomness on its own generator)  ({"blood":true,"sound":true,"music":true,"render3":true})
+
 ## 2026-12-06T03:17:14-06:00 [IMPLEMENT] RDAD: Leaving the ground ends shield, shieldstun, jumpsquat and shield release
 - In simStep physics, after platforms loop: if left ground, clear landing/shieldrelease action, shielding, shieldStun, jumpsquat. Shieldrelease jump-cancel requires onGround.
 - Deviation: none.

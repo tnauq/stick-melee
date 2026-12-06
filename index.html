@@ -327,15 +327,16 @@ function atkData(p, hb) {
   return a;
 }
 
+let fxSeed = 0x9e3779b9; function fxRandom() { fxSeed = (fxSeed * 1664525 + 1013904223) >>> 0; return fxSeed / 4294967296; }
 function spawnParticles(x, y, n, dir = 0, palette = null) {
   for (let i = 0; i < n; i++) {
-    const spread = (Math.random() - 0.5) * 10;
+    const spread = (fxRandom() - 0.5) * 10;
     particles.push({
       x, y,
-      vx: spread + dir * 4 + (Math.random() - 0.5) * 3,
-      vy: (Math.random() - 0.5) * 8 - 3,
-      life: 14 + Math.random() * 10,
-      color: palette ? palette[Math.floor(Math.random() * palette.length)] : (Math.random() > 0.6 ? '#fff' : (Math.random() > 0.5 ? '#ff0' : '#f80'))
+      vx: spread + dir * 4 + (fxRandom() - 0.5) * 3,
+      vy: (fxRandom() - 0.5) * 8 - 3,
+      life: 14 + fxRandom() * 10,
+      color: palette ? palette[Math.floor(fxRandom() * palette.length)] : (fxRandom() > 0.6 ? '#fff' : (fxRandom() > 0.5 ? '#ff0' : '#f80'))
     });
   }
 }
@@ -818,7 +819,7 @@ function drawStick(p) {
   const joints = poseViewer >= 0;
 
   const col = p.flash > 0 ? '#ffffff' : p.color;
-  const shakeX = p.pending && p.pending.charging ? (Math.random() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0;
+  const shakeX = p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0;
   ctx.save();
   if (isIntangible(p) || p.invincible > 0) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
   ctx.translate(p.x + shakeX, p.y + leg.drop);
@@ -1948,7 +1949,7 @@ const SFX = (() => {
       if (!C) return null;
       try { ac = new C(); } catch (e) { return null; }
       noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
-      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = fxRandom() * 2 - 1;
     }
     if (ac.state === 'suspended') ac.resume();
     return ac;
@@ -1993,10 +1994,10 @@ const MAX_DECALS = 700;
 function spawnBlood(x, y, n, dx, dy, power) {
   if (!settings.blood) return;
   for (let i = 0; i < n; i++) {
-    const sp = power * (0.35 + Math.random() * 0.9);
-    blood.push({ x: x + (Math.random() - 0.5) * 10, y: y + (Math.random() - 0.5) * 10,
-      vx: dx * sp + (Math.random() - 0.5) * 4, vy: dy * sp - Math.random() * 3,
-      r: 1.4 + Math.random() * 2.2, c: BLOOD_COLORS[Math.floor(Math.random() * BLOOD_COLORS.length)] });
+    const sp = power * (0.35 + fxRandom() * 0.9);
+    blood.push({ x: x + (fxRandom() - 0.5) * 10, y: y + (fxRandom() - 0.5) * 10,
+      vx: dx * sp + (fxRandom() - 0.5) * 4, vy: dy * sp - fxRandom() * 3,
+      r: 1.4 + fxRandom() * 2.2, c: BLOOD_COLORS[Math.floor(fxRandom() * BLOOD_COLORS.length)] });
   }
 }
 function updateBlood() {
@@ -2006,7 +2007,7 @@ function updateBlood() {
     let landed = false;
     for (const plat of platforms) {
       if (py <= plat.y && b.y >= plat.y && b.x >= plat.x && b.x <= plat.x + plat.w) {
-        decals.push({ x: b.x, y: plat.y, w: b.r * (1.4 + Math.random() * 2) * (1 + Math.min(2, Math.abs(b.vx) * 0.12)), h: b.r * 0.5 + Math.random() * 0.6, c: b.c });
+        decals.push({ x: b.x, y: plat.y, w: b.r * (1.4 + fxRandom() * 2) * (1 + Math.min(2, Math.abs(b.vx) * 0.12)), h: b.r * 0.5 + fxRandom() * 0.6, c: b.c });
         if (decals.length > MAX_DECALS) decals.shift();
         landed = true; break;
       }
@@ -2457,7 +2458,7 @@ function pctColor(pct) {
   return `rgb(${r},${g},${b})`;
 }
 function drawHudPanel(p, cx, top) {
-  const sh = p.hudShake > 0 ? (Math.random() - 0.5) * p.hudShake * 0.8 : 0;
+  const sh = p.hudShake > 0 ? (fxRandom() - 0.5) * p.hudShake * 0.8 : 0;
   ctx.save();
   ctx.textAlign = 'center';
   ctx.font = 'bold 12px monospace'; ctx.fillStyle = p.color;
@@ -2505,7 +2506,7 @@ function render() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   const cam = getCamera();
   let sxh = 0, syh = 0;
-  if (shake > 0) { sxh = (Math.random() - 0.5) * shake * 2; syh = (Math.random() - 0.5) * shake * 2; }
+  if (shake > 0) { sxh = (fxRandom() - 0.5) * shake * 2; syh = (fxRandom() - 0.5) * shake * 2; }
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (cam.ox + sxh), dpr * (cam.oy + syh));
   platforms.forEach(plat => {
     if (plat.depth) { ctx.fillStyle = '#26262f'; ctx.fillRect(plat.x, plat.y + plat.h, plat.w, plat.depth - plat.h); }
