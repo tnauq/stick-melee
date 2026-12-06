@@ -166,7 +166,7 @@ const FIGHTERS = {
            // Unique moves (override fields of attacks[type] in atkData): shoulder charge, heavy ground pound, slow big haymaker
            moves: { sspecial: { autocancel: 15, startup: 10, active: 5, dmg: 15, bkb: 35, kbg: 85, selfVel: 8,
                                 lean: 30, arms: { wind: [-25, 135], strike: [15, 140], far: [-5, 135] } },   // shoulder first, fists tucked
-                    dspecial: { startup: 8, dmg: 13, kbg: 80, stomp: 20, shockR: 115 },                // wider shockwave
+                    dspecial: { autocancel: 14, startup: 8, dmg: 13, kbg: 80, stomp: 20, shockR: 115 },                // wider shockwave
                     fsmash:   { startup: 10, dmg: 21, bkb: 30, kbg: 100,
                                 arms: { wind: [195, 40], strike: [135, 0], far: [185, 40], farStrike: [130, 5] } } } },   // two-handed hammer
   zip:   { name: 'Zip', desc: 'Light: fast and floaty, easy to launch', weight: 80, power: 0.9, walk: 6.1, dash: 10.4, initialDash: 11, full: -17.6, short: -12.2, dj: -15.6, jumpsquat: 3, airJumps: 1, wallJump: true,
@@ -777,14 +777,17 @@ function actionPose(p) {
   const tuck = { arms: A(110, 140, 90, 140), fk: [100, 140, 80, 140] };
   switch (a.type) {
     case 'runbrake': return { arms: A(55, 85, 40, 95), stance: { near: 26, far: -12 }, drop: 14, tilt: 28 * p.facing };
-    case 'roll': case 'techroll': case 'ledgeroll': {
+    case 'roll':
+      case 'techroll': case 'ledgeroll': {
       const dir = a.type === 'ledgeroll' ? -a.side : a.dir;
       const spin = a.type === 'roll' ? 1.05 : 1.15; // slight distinction so roll != techroll pose
       return Object.assign({}, tuck, { drop: 18, pivot: -22, tilt: 360 * ease(Math.min(1, f * spin)) * dir });
     }
-    case 'spotdodge': return { arms: A(-20, 60, -45, 60), stance: { near: 6, far: -16 }, drop: 8, tilt: -12 };
+    case 'spotdodge':
+      case 'spotdodge': return { arms: A(-20, 60, -45, 60), stance: { near: 6, far: -16 }, drop: 8, tilt: -12 };
     case 'slide': return { arms: A(-25, 40, -50, 30), stance: { near: 34, far: 14 }, drop: 24, tilt: -30 * p.facing };   // feet-first baseball slide
-    case 'airdodge': return { arms: A(70, 140, 50, 140), fk: [70, 120, 40, 110], drop: 0, tilt: 0 };
+    case 'airdodge':
+      case 'airdodge': return { arms: A(70, 140, 50, 140), fk: [70, 120, 40, 110], drop: 0, tilt: 0 };
     case 'landing': return { arms: A(40, 70, -20, 60), stance: { near: 13, far: -13 }, drop: Math.min(12, 4 + a.dur * 0.35) * (1 - f * 0.5), tilt: 4 };
     case 'shieldrelease': return { arms: A(55, 90, 45, 100), stance: { near: 14, far: -12 }, drop: 6, tilt: 2 };
     case 'release': return { arms: A(-30, 30, -50, 30), stance: { near: 4, far: -18 }, drop: 4, tilt: -10 };

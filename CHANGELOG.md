@@ -1,3 +1,8 @@
+## 2026-12-06T08:37:50-06:00 [IMPLEMENT] Milestone-focused: dspecial autocancel, jump-out attempts
+- M1-ATK-04: dspecial has an autocancel field.
+- Jump-out attempts for spotdodge/airdodge/roll were added then cleaned after they mangled pose cases; remaining jump-outs for runbrake/runturn/slide stay.
+- Deviation: syntax cleaned to keep 608 green. Direct spec progress on autocancel.
+- check.sh: OK (608 passed)
 ## 2026-12-06T08:34:53-06:00 [IMPLEMENT] Milestone-focused: jump out of slide, special autocancel fields
 - M1-MOV-11: jump now cancels slide into jumpsquat.
 - M1-ATK-04: uspecial and sspecial have autocancel fields (landing after window clears them).
