@@ -1,3 +1,14 @@
+## 2026-12-05T21:21:36-06:00 [IMPLEMENT] M1-HIT-06 respawn invincibility
+- Added RESPAWN_INVINCIBLE = 120 next to SHIELD_MAX
+- invincible: 0 in both player literals
+- In respawn: p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE
+- Decrement invincible next to intangible
+- First line of applyHit: if invincible, set attacker hitstop, emit particles, return (no damage/KB)
+- Draw uses same blink for invincible as intangible
+- check.sh: OK (542 passed)
+- TODOs:
+  TODO-PASS  M1-HIT-06: a jab on a player 40 frames after respawning connects (attacker hitlag) but deals no damage or knockback (Melee respawn invincibility, 120 frames; SmashWiki "Invincibility"); 140 frames after, it hits normally  (at 40f: attacker hitlag 4, dmg 0, kb 0; at 140f: dmg 5)
+
 ## 2026-12-05T21:20:10-06:00 [IMPLEMENT] M1-MOV-08 / M1-TECH-04 wavelands and aerials land on platforms
 - Added WAVELAND_SIDE = 0.3 next to SHIELD_MAX
 - Soft platform pass: passDown only if holdingDown and not (attacking or sideways airdodge with |stickX| >= WAVELAND_SIDE)
