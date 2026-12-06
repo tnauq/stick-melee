@@ -1,4 +1,11 @@
-## 2026-12-06T06:24:58-06:00 [IMPLEMENT] M1-CPU-01: CPU brain for any slot
+## 2026-12-06T06:27:28-06:00 [IMPLEMENT] M1-CPU-03: CPU levels 1-10
+- Added CPU_ANCHORS (1/2/5/8/10) and interpolated CPU_LEVELS10 (10 rows, di at >=7, names Lv N with Easy/Normal/Hard on 2/5/8).
+- cpuLevelNum maps old level 0/1/2 to 2/5/8 or uses settings.cpuLevel 1-10; cpuLv returns the row.
+- m-lvl button steps cpuLevel = cpuLevelNum() % 10 + 1; sanitize keeps integer cpuLevel 1-10.
+- check.sh: OK (573 passed)
+- TODO-PASS  M1-CPU-03: 10 CPU levels: every skill field rises with the level (recovery failures fall), levels 2 / 5 / 8 equal the old Easy / Normal / Hard, the old setting 0 / 1 / 2 maps to 2 / 5 / 8, the menu button steps the level, a saved cpuLevel 1-10 survives sanitizing  (monotonic true, old rows kept true, mapping [2,5,8], menu 5 -> 8, sanitize [7,null])
+
+
 - Added cpuSlot=1 and isCpu(p); replaced 4 hard-coded p.id===1 && cpuEnabled checks with isCpu(p).
 - Extracted CPU logic into cpuThink(c, t) (stage inside, p2->c p1->t); call site uses cpuThink(p2, p1).
 - simStep: p0 = isTwoP() ? players[0] : players[1-cpuSlot]; p2=players[cpuSlot], p1=players[1-cpuSlot].
