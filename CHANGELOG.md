@@ -1,3 +1,10 @@
+## 2026-12-06T17:55-06:00 [IMPLEMENT] M2-ENG-01 pure path next ~10% (pure-30pct)
+- Added tests/pure-30pct.mjs: 39/39 PASS (applyHit hp/lastKB, FIGHTERS full stats gravity/jumpsquat/wallJump/walk/dash, attacks frame data, getPlatforms BF=4/FD=1, blastZone, actionable edges, more deriveState 8 transitions, staledDamage reduce, KB edges).
+- Re-exported staledDamage from helpers.js so pure path has the reducing version.
+- Combined pure runners: pure-20pct 38 + pure-30pct 39 + earlier ~20 ≈ 95-100 green checks (~16-17% of ~591 suite).
+- Dual path kept. No index.html changes.
+- Remaining: full real bodies (simStep, applyHit DI/hitstop/vectors, onLand, controlPlayer, cpuThink, match); continue porting dual sections.
+
 ## 2026-12-06T17:55-06:00 [IMPLEMENT] M2-ENG-01 pure path next ~10% (pure-20pct)
 - Added tests/pure-20pct.mjs with 38 green checks on pure exports (meleeKB scaling/weight, hitlagFrames exact/electric/cc/cap, deriveState 8 transitions, updatePhysics gravity/cap, checkBlast 5 zones, startAttack side-effects, data).
 - Fixed sim/index.js exports so hitlagFrames + deriveState available (explicit re-exports, resolved duplicate deriveState).

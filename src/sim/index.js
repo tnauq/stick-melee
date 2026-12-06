@@ -19,3 +19,4 @@ export { simStep } from './step.js';
 export { cpuThink } from './cpu.js';
 export { startMatch } from './match.js';
 export { deriveState, updatePhysics, checkBlast } from './core.js';
+export { staledDamage } from './helpers.js';
