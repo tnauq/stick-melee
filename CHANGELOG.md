@@ -1,3 +1,9 @@
+## 2026-12-06T02:44:30-06:00 [IMPLEMENT] M1-ART-03: Powershield flash and ring
+- In drawStick shield bubble, after fill/stroke: if powershieldT > 0, white fill (0.5*f) and expanding #e8fbff ring (size + (12-t)*3, alpha f, width 2). Decrement already present next to other timers.
+- Deviation: did not add a second decrement (one already exists in the per-player timer block).
+- check.sh: OK (588 passed)
+- TODO-PASS  [READY] M1-ART-03: a powershield draws a white ring (#e8fbff) around the shield right after the hit; a normal block does not  ({"ps":{"hitAt":24,"rings":1},"normal":{"hitAt":24,"rings":0}})
+
 ## 2026-12-06T02:42:27-06:00 [IMPLEMENT] M1-HUD-02: 3-2-1-GO driven by the sim, numbers scale in
 - goFlash decremented in simStep; set to 40 when countdown reaches 0; removed from render and rAF; scale-in k for countdown numbers and GO.
 - check.sh: OK (588 passed)

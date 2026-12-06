@@ -893,6 +893,16 @@ function drawStick(p) {
     ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 120, 120, 0.9)' : `rgba(${r}, ${gC}, 255, 0.75)`;
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (p.powershieldT > 0) {
+      const f = p.powershieldT / 12;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.5 * f) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, size, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e8fbff';
+      ctx.globalAlpha = f;
+      ctx.lineWidth = 2;
+      const ringR = size + (12 - p.powershieldT) * 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, ringR, 0, Math.PI * 2); ctx.stroke();
+    }
     ctx.restore();
   }
   // Dizzy stars after a shield break
