@@ -1460,7 +1460,7 @@ function controlPlayer(p, inp) {
       // Basic pivot: dash flick reversed immediately gives short slide facing new dir
       if (p.dashT === 1 && inp.sideEdge && Math.sign(inp.sideEdge) === -dir) {
         p.facing = -dir;
-        p.vx = dir * p.s.dash * 0.42;   // residual momentum for pivot attacks
+        p.vx = dir * p.s.dash * 0.45;   // residual momentum for pivot attacks
         p.dashT = 0;
         p.pivotT = 6;   // short window for pivot attacks
       } else {

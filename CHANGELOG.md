@@ -1,3 +1,8 @@
+## 2026-12-06T07:53:25-06:00 [IMPLEMENT] Batch: grab preference on shield/special + pivot residual
+- CPU grab rate boosted when delayed view shows shielding or a special.
+- Pivot residual momentum increased slightly.
+- Deviation: none. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:51:48-06:00 [IMPLEMENT] Batch: DI away from threat + runbrake attack cancel
 - CPU DI now prefers the direction away from the delayed-view threat when available.
 - Run brake now cancels on attack press as well as jump.
