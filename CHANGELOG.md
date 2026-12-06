@@ -1,3 +1,11 @@
+## 2026-12-05T19:48:20-06:00 [REVIEW] reviewed 7d80480
+- Health: OK (check.sh OK, index.html 2524 lines, parses, all fuzzes clean).
+- Tests: 536/536 checks (6 TODO lines promoted in sections 94-97 and 103); TODO 0/50 (6 for the 5 assigned items).
+- DEV_RULES violations: bfad055 (M1-HIT-02) was written in a clone from before review be41d8f (CHANGELOG quotes 521 checks and the old [READY] test name), committed before item 1, and after the rebase its CHANGELOG entry sits below the [REVIEW] entry; check.sh never ran on the pushed tree. No code damage, no shrink. Hardening: tools/check.sh now refuses a commit when origin/main is not an ancestor of HEAD; DEV_RULES step 0. The pass also stopped after the assigned items with 44 [READY] backlog items open.
+- VERIFIED: M1-ATK-11b (650ee38), M1-HIT-02 (bfad055), M1-ATK-05 (d4c1fae), M1-TECH-03 (3b995f4), M1-EDGE-14 (7d80480); with 11b, M1-ATK-11 is complete.
+- ROADMAP: DONE M1-ATK-11, M1-ATK-11b, M1-HIT-02, M1-ATK-05, M1-TECH-03, M1-EDGE-14; ASSIGNED 7d80480: M1-EDGE-15, M1-EDGE-01, M1-HIT-11, M1-DEF-03, M1-DEF-07. M0 46/49, M1 19/128.
+- Assigned: 1 M1-EDGE-15 swept landing, 2 M1-EDGE-01 sudden death, 3 M1-HIT-11 set knockback, 4 M1-DEF-03 powershield, 5 M1-DEF-07 grounded meteor bounce (spec re-anchored: the old applyDI / float-zeroing anchors are gone). GDD: systems bullet for the verified batch, 999 cap row.
+
 ## 2026-12-05T19:22:50-06:00 [IMPLEMENT] M1-EDGE-14 percent caps at 999
 - applyHit: victim.hp = Math.min(999, victim.hp + dealt)
 - pummel: v.hp = Math.min(999, v.hp + staledDamage(...))

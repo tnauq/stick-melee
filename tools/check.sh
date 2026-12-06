@@ -34,6 +34,12 @@ fi
 
 structure "$F"
 
+# Stale clone: work on top of the newest origin/main (review 7d80480: bfad055 was written in a clone made before review
+# be41d8f, rebased afterwards, and its CHANGELOG entry landed below the [REVIEW] entry; it was also item 2 committed before item 1).
+if [ "${REVIEWER:-0}" != "1" ] && git fetch -q origin main 2>/dev/null; then
+  git merge-base --is-ancestor origin/main HEAD 2>/dev/null || fail "your clone is behind origin/main (a review or another commit landed). Run: git stash && git pull --rebase && git stash pop, re-read REVIEW.md, then run this check again."
+fi
+
 new=$(wc -l < "$F")
 old=$(git show HEAD:"$F" 2>/dev/null | wc -l)
 if [ "${old:-0}" -gt 0 ] && [ "$new" -lt $(( old * 9 / 10 )) ]; then

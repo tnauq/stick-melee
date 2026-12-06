@@ -561,7 +561,7 @@ spec: Per aerial `autocancel: [[0, a], [b, end]]`. Landing inside a window = 4 f
 done when: the golden table lists the windows. A test lands nair inside and outside the window.
 
 ### M1-ATK-05 Aerial interruptibility (IASA)
-status: ASSIGNED eb6e746 (REVIEW pass item 3, tests section 96)
+status: DONE d4c1fae (field and interrupt; per-move values come with the M2 kits)
 area: atk   deps: -   size: S
 why: Melee moves have IASA (interruptible as soon as) frames: after which any action can cancel the rest of the animation. Our moves only end at `startup+active+recovery`.
 spec: `iasa` field per move. After that frame, any jump, dodge or attack input ends the move. Default = end of the animation.
@@ -603,14 +603,14 @@ spec: Collect all hits for a frame first, then apply them all. With 4 players th
 done when: a test with symmetric fairs on the same frame: both players take damage on that frame, independent of index order.
 
 ### M1-ATK-11 Stale moves and freshness bonus
-status: ASSIGNED eb6e746 (eb6e746 implemented section 94 lines 1-4, promoted; the remaining gap is sub-item M1-ATK-11b, REVIEW pass item 1)
+status: DONE eb6e746 (connect-time fix 650ee38, M1-ATK-11b)
 area: hit   deps: M0-HIT-01   size: M
 why: Missing. Melee: a 9-entry queue per player of the moves that **hit** (not whiffed, not shielded? [verify: hitting shields also stales in Melee]). Damage is reduced by 0.09, ..., 0.01 per occurrence of the move by queue position. A move not in the queue gets ×1.05. KB uses the staled damage. The queue resets on stock loss [verify].
 spec: `p.staleQueue` (exact). The reduction applies to damage before the KB calculation. Throws and pummels count.
 done when: tests: 9 fsmashes in a row vs a sandbag: damage goes 16.8, 15.36, ... as per the formula. A fresh move after 9 other moves = ×1.05. The KO targets in the GDD are measured with a fresh move (the test harness clears the queue).
 
 ### M1-ATK-11b Stale queue entry at connect time, one per move use (found at review eb6e746)
-status: ASSIGNED eb6e746 (REVIEW pass item 1, tests section 94 "M1-ATK-11b")
+status: DONE 650ee38
 area: hit   deps: M1-ATK-11   size: S
 why: eb6e746 defers the queue push to the natural end of the move (`pendingStale`). Measured: a nair that hits and lands mid-move leaves the queue empty, and the leftover entry is pushed later at the end of an unrelated whiffed jab; an fsmash that connects right before its user is KO'd reappears in the queue after the KO (the KO clear runs before the deferred push).
 spec: The entry is pushed on the update the move first connects (one entry per use of a move: later hit groups of the same use push nothing and deal the same multiplier as the first). No deferred state survives the move.
@@ -649,7 +649,7 @@ done when: tests: a 10-HP shield gets poked by a hitbox at head height. Tilting 
 phone: stick direction while holding S.
 
 ### M1-DEF-03 Powershield
-status: ASSIGNED 891c06f ([READY] item 27 in REVIEW.md Backlog; tests section 107)
+status: ASSIGNED 7d80480 (REVIEW pass item 4, tests section 107)
 area: def   deps: M0-DEF-02   size: S
 why: Melee: shielding within the first 4 frames [verify] of a hit (the frames after pressing shield) = powershield: no shield damage, no pushback [verify], and projectiles are reflected. Requires a digital press (hard).
 spec: `p.shieldStart` frame counter. A hit within frames 1-4 of shield = powershield: 0 shield damage, half shieldstun [verify], a flash and a distinct SFX. Projectiles reflect (M2).
@@ -678,7 +678,7 @@ spec: Frame data per fighter. Missed tech: knockdown with a bounce frame ("misse
 done when: tests per option. Auto getup after the max.
 
 ### M1-DEF-07 Ground bounce
-status: ASSIGNED 891c06f ([READY] item 28 in REVIEW.md Backlog; tests section 108)
+status: ASSIGNED 7d80480 (REVIEW pass item 5, tests section 108)
 area: hit   deps: M1-HIT-02   size: S
 why: In Melee, a tumbling player who hits the ground with downward velocity above a threshold bounces (vertical speed reversed at a reduced value) if they don't tech. Spikes onto the stage cause this bounce.
 spec (corrected 2026-12-05 from SmashWiki "Meteor smash"): in Melee only a GROUNDED player meteored with tumble knockback (> 80) bounces off the floor, with 20% less knockback; a meteor on an airborne player does not bounce when they land (missed tech as usual). Weaker grounded meteors keep the victim on the ground.
@@ -694,7 +694,7 @@ spec: Tie CC to the squat/crouch states from M1-MOV-05. A crouch-cancelled hit w
 done when: tests: CC at kb 100 = 66.7, tumble false. At kb 130 = 86.7, tumble true.
 
 ### M1-HIT-02 Wall bounce and ceiling bounce
-status: ASSIGNED eb6e746 (REVIEW pass item 2, ceiling part, tests section 95)
+status: DONE bfad055 (wall part earlier, ceiling bfad055)
 area: hit   deps: -   size: S
 why: In the current Backlog (item 2). A tumbling player who hits a wall without teching rebounds. Melee: the rebound reverses the component into the wall at half speed? [verify]
 spec: Wall contact in tumble with no tech: kbVx = −kbVx × 0.5, vx = −vx × 0.5. The player stays in tumble. Same for the ceiling with the vertical component.
@@ -797,7 +797,7 @@ spec: Per-move `jumpCancel: [fromFrame, toFrame]`. A jump input inside the windo
 done when: a dummy test move with `jumpCancel: [4, 999]` can be cancelled into jumpsquat on frame 4. Multishine with a 1-frame-perfect script hits 5+ times per second.
 
 ### M1-TECH-03 Edge-cancel and ledge-cancel
-status: ASSIGNED eb6e746 (REVIEW pass item 4, tests section 97)
+status: DONE 3b995f4 (edge cancel; ledge-cancel of specials comes with the M2 kits)
 area: tech   deps: -   size: S
 why: Melee: an aerial landing on the stage edge where the character slides off cancels the landing lag (edge cancel). Some specials can slide off ledges and cancel too.
 spec: When a landing-lag state starts on a platform and the player's momentum carries them off the edge, the landing lag ends and the player is airborne (actionable).
@@ -1081,7 +1081,7 @@ done when: the test runs in < 60 s headless and passes.
 Each item is a scenario the reviewer turns into a test first. If the test passes at HEAD, mark the item `DONE <sha> (no bug)`. If it fails, the implementer fixes it. These are the places where "it works" usually turns out not to.
 
 ### M1-EDGE-01 Simultaneous KOs
-status: ASSIGNED 891c06f ([READY] item 25 in REVIEW.md Backlog; tests section 105)
+status: ASSIGNED 7d80480 (REVIEW pass item 2, tests section 105)
 area: rules   deps: -   size: S
 spec: Both players cross a blast zone on the same frame on their last stock. Melee: the player who was hit... [verify]: a "simultaneous KO" leads to sudden death. Our current code: whoever is processed first loses. Expected: a draw handled as sudden death (Casual) or a tiebreak (M3-RULE-02).
 done when: a scripted double-KO gives sudden death or the tiebreak, independent of slot order.
@@ -1160,13 +1160,13 @@ spec: Moves or items with 0 damage (wind boxes, some throws' first frames) or 0 
 done when: fuzz with a dummy 0-damage/0-KB move added: no NaN.
 
 ### M1-EDGE-14 Extreme percent
-status: ASSIGNED eb6e746 (REVIEW pass item 5, tests section 103)
+status: DONE 7d80480
 area: hit   deps: -   size: S
 spec: At 999% (cap percent at 999 as in Melee), knockback is huge. Check that the victim leaves the blast zone without tunnelling through a wall (stage body) on the way (swept collision for high speeds) and that hitlag doesn't overflow.
 done when: tests: at 999% a jab into a wall is a wall bounce or KO, never passing through the stage body; percent never exceeds 999.
 
 ### M1-EDGE-15 High-speed tunnelling through platforms
-status: ASSIGNED 891c06f ([READY] item 24 in REVIEW.md Backlog; tests section 104)
+status: ASSIGNED 7d80480 (REVIEW pass item 1, tests section 104)
 area: move   deps: -   size: S
 spec: A player falling at max fast-fall speed + KB (e.g. a spike at 300%) may pass through thin soft platforms (12 units) or the main surface (18 units). Use swept collision (segment vs platform top) for landings.
 done when: test: a spike at 300% onto Proving Grounds' main surface lands or bounces, never ends below it.
@@ -1277,7 +1277,7 @@ spec: Hitbox `targets: 'all'|'ground'|'air'`.
 done when: tests for each flag.
 
 ### M1-HIT-11 Fixed knockback (set knockback)
-status: ASSIGNED 891c06f ([READY] item 26 in REVIEW.md Backlog; tests section 106)
+status: ASSIGNED 7d80480 (REVIEW pass item 3, tests section 106)
 area: hit   deps: M0-HIT-01   size: S
 why: Melee has "weight-dependent set knockback" (wdsk): a fixed knockback regardless of percent, used for shine, multi-hit links and spikes. Volt's shine (80/0 fixed) and every multi-hit move's linking hits need it.
 spec: Hitbox `setKB: n` replaces the percent part of the formula: KB = ((((10 × setKB / 20) + 10) / 10 × ... [verify the Melee wdsk formula]). The kit sheets' "0/0" multi-hit entries are setKB small values that hold the victim in place.

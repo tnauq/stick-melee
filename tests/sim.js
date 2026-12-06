@@ -3307,9 +3307,9 @@ function poseOf(g, q) {
     const multi = { hits, queue: tryVal(() => s.a.staleQueue.slice()) };
     return { air, ko, multi };
   })();
-  todo('M1-ATK-11b: a move enters the stale queue on the update it connects: a nair that hits and then lands mid-move has "nair" first in staleQueue right after the hit, and a later whiffed jab adds nothing (queue stays ["nair"])',
+  check('M1-ATK-11b: a move enters the stale queue on the update it connects: a nair that hits and then lands mid-move has "nair" first in staleQueue right after the hit, and a later whiffed jab adds nothing (queue stays ["nair"])',
     Array.isArray(atk11b.air.atHit) && atk11b.air.atHit[0] === 'nair' && JSON.stringify(atk11b.air.afterJab) === '["nair"]', JSON.stringify(atk11b.air));
-  todo('M1-ATK-11b: a move that connected just before its user is KO\'d does not reappear in the queue after the KO (queue empty after a whiffed jab)',
+  check('M1-ATK-11b: a move that connected just before its user is KO\'d does not reappear in the queue after the KO (queue empty after a whiffed jab)',
     atk11b.ko.hit && Array.isArray(atk11b.ko.afterJab) && atk11b.ko.afterJab.length === 0, JSON.stringify(atk11b.ko));
   check('M1-ATK-11b (guard): one use of a two-group move (rehit) that hits twice makes one queue entry, and both hits deal the fresh damage (Melee: one entry per move instance)',
     atk11b.multi.hits.length === 2 && atk11b.multi.hits.every(d => d === g0.attacks.fsmash.dmg) && JSON.stringify(atk11b.multi.queue) === '["fsmash"]', JSON.stringify(atk11b.multi));
@@ -3328,7 +3328,7 @@ function poseOf(g, q) {
     return { contact, ratio: before ? +(after / before).toFixed(2) : null, gap12 };
   };
   const t = { fd: ceil(true), bf: ceil(true, 'battlefield') }, nt = ceil(false);
-  todo('M1-HIT-02: a tumbling player launched up (kbVy -14) into the stage underside rebounds: kbVy right after contact is -0.4..-0.6 x its value before (now downward), 25+ below the body 12 frames later, both stages',
+  check('M1-HIT-02: a tumbling player launched up (kbVy -14) into the stage underside rebounds: kbVy right after contact is -0.4..-0.6 x its value before (now downward), 25+ below the body 12 frames later, both stages',
     Object.values(t).every(r => r.contact >= 0 && r.ratio <= -0.4 && r.ratio >= -0.6 && r.gap12 >= 25), JSON.stringify(t));
   check('M1-HIT-02 (guard): without tumble the player still stops under the body (no rebound: kbVy 0 after contact)', nt.contact >= 0 && nt.ratio === 0, JSON.stringify(nt));
 }
@@ -3353,7 +3353,7 @@ function poseOf(g, q) {
     return { jumped, endedAt };
   };
   const at14 = run(14), at12 = run(12);
-  todo('M1-ATK-05: a move with iasa 14 is interrupted by a double jump pressed on attack frame 14 (jump used, move ends that frame); pressed on frame 12 it does nothing',
+  check('M1-ATK-05: a move with iasa 14 is interrupted by a double jump pressed on attack frame 14 (jump used, move ends that frame); pressed on frame 12 it does nothing',
     at14.jumped && at14.endedAt <= 15 && !at12.jumped, JSON.stringify({ at14, at12 }));
 }
 
@@ -3377,7 +3377,7 @@ function poseOf(g, q) {
   };
   const r = edge();
   check('M1-TECH-03 (guard): the setup lands a fair in landing lag on the edge and slides off', r.landedLag && r.offAt >= 0, JSON.stringify(r));
-  todo('M1-TECH-03: sliding off the edge during aerial landing lag ends the lag (no action one frame after leaving the platform)', r.landedLag && r.offAt >= 0 && r.actAfterOff === null, JSON.stringify(r));
+  check('M1-TECH-03: sliding off the edge during aerial landing lag ends the lag (no action one frame after leaving the platform)', r.landedLag && r.offAt >= 0 && r.actAfterOff === null, JSON.stringify(r));
 }
 
 // ---------- 98. ROADMAP M0-ATK-02: smash charge up to 60 frames (owner decision 18) (assigned at 859151f, TODO until verified) ----------
@@ -3473,7 +3473,7 @@ function poseOf(g, q) {
   let pummelMax = b.hp; const st = tryVal(() => { h.startAction(p(h, 0), 'grab'); return true; });
   // pummel directly: 2% per pummel in today's code; the cap must hold for every source of damage
   for (let i = 0; i < 3; i++) { h.opt('applyHit')(p(h, 0), b, 2, 0, 45, 0); pummelMax = Math.max(pummelMax, b.hp); }
-  todo('M1-EDGE-14: percent never exceeds 999 (Melee cap): an 18% hit at 997% and three 2% hits at 998.5%', afterHit === 999 && pummelMax <= 999, `after fsmash-size hit ${afterHit}, after 2% hits ${pummelMax}`);
+  check('M1-EDGE-14: percent never exceeds 999 (Melee cap): an 18% hit at 997% and three 2% hits at 998.5%', afterHit === 999 && pummelMax <= 999, `after fsmash-size hit ${afterHit}, after 2% hits ${pummelMax}`);
   // 999% horizontal hit into the side of the stage: the body never ends inside the stage (wall stop / bounce / KO)
   const k = boot(); k.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); k.setCpu(false); ground(k);
   const va = p(k, 1), at = p(k, 0), m = k.platforms()[0];
@@ -3501,7 +3501,7 @@ function poseOf(g, q) {
     });
   }
   const bad = res.filter(r => !r.ok);
-  todo('[READY] M1-EDGE-15: a meteor at any speed onto the main stage or a soft platform lands on it (feet never below the surface, no KO), both stages',
+  todo('M1-EDGE-15: a meteor at any speed onto the main stage or a soft platform lands on it (feet never below the surface, no KO), both stages',
     bad.length === 0, `${res.length - bad.length}/${res.length} ok` + (bad.length ? '; through: ' + bad.map(r => `${r.stage}#${r.idx} bkb${r.bkb} feet ${r.y}`).join(', ') : ''));
 }
 
@@ -3509,11 +3509,11 @@ function poseOf(g, q) {
 {
   const dbl = (() => { const { g } = scenario(); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1;
     a.x = -3000; b.x = 6000; g.update(); return { st: g.state(), s: [a.stocks, b.stocks], hp: [a.hp, b.hp], onStage: [a, b].every(q => q.x > g.platforms()[0].x && q.x < g.platforms()[0].x + g.platforms()[0].w) }; })();
-  todo('[READY] M1-EDGE-01: both players lose their last stock on the same frame: no winner, sudden death (Melee): match continues, 1 stock each at 300%, both respawned on the stage',
+  todo('M1-EDGE-01: both players lose their last stock on the same frame: no winner, sudden death (Melee): match continues, 1 stock each at 300%, both respawned on the stage',
     dbl.st === 'playing' && dbl.s[0] === 1 && dbl.s[1] === 1 && dbl.hp[0] === 300 && dbl.hp[1] === 300 && dbl.onStage, JSON.stringify(dbl));
   const sd2 = (() => { const { g } = scenario(); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1; a.x = -3000; b.x = 6000; g.update();
     steps(g, 5); a.x = -3000; b.x = 6000; g.update(); return g.state() + ':' + g.el('over-title').textContent; })();
-  todo('[READY] M1-EDGE-01: a second double KO during sudden death ends the match for the lower port (P1), as in Melee (SmashWiki "Port")', sd2 === 'gameOver:YOU WIN!', sd2);
+  todo('M1-EDGE-01: a second double KO during sudden death ends the match for the lower port (P1), as in Melee (SmashWiki "Port")', sd2 === 'gameOver:YOU WIN!', sd2);
   const single = [0, 1].map(i => { const { g } = scenario(); const a = p(g, i), b = p(g, 1 - i); a.stocks = 1; b.stocks = 1; a.x = -3000; g.update(); return g.state() + ':' + g.el('over-title').textContent; });
   check('M1-EDGE-01: a single last-stock KO still ends the match with the other player as the winner, either slot', single[0] === 'gameOver:CPU WINS' && single[1] === 'gameOver:YOU WIN!', single.join(' | '));
 }
@@ -3524,7 +3524,7 @@ function poseOf(g, q) {
     const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; a.facing = 1; v.hp = pct; g.opt('applyHit')(a, v, 5, 0, 45, 100, { setKB: sk }); return { kb: v.lastKB, tumble: v.tumble }; };
   const s0 = kbAt('stick', 0, 80), s150 = kbAt('stick', 150, 80), z = kbAt('zip', 0, 80), b = kbAt('brick', 0, 80);
   const want = ((1 + 10 * 80 / 20) * 1.4) + 18;   // 75.4 for weight 100 (SmashWiki "Knockback", fixed-knockback formula)
-  todo('[READY] M1-HIT-11: set knockback (opts.setKB / hitbox setKB): the same KB at 0% and 150% (75.4 for setKB 80, bkb 0, kbg 100, weight 100), still weight-dependent: Zip (80) tumbles (> 80 KB) like Melee lightweights under a shine, Brick (125) does not',
+  todo('M1-HIT-11: set knockback (opts.setKB / hitbox setKB): the same KB at 0% and 150% (75.4 for setKB 80, bkb 0, kbg 100, weight 100), still weight-dependent: Zip (80) tumbles (> 80 KB) like Melee lightweights under a shine, Brick (125) does not',
     Math.abs(s0.kb - want) < 0.05 && Math.abs(s150.kb - s0.kb) < 1e-9 && z.kb > s0.kb && b.kb < s0.kb && z.tumble && !b.tumble,
     `stick 0% ${s0.kb && s0.kb.toFixed(2)}, 150% ${s150.kb && s150.kb.toFixed(2)}, zip ${z.kb && z.kb.toFixed(2)} (tumble ${z.tumble}), brick ${b.kb && b.kb.toFixed(2)} (tumble ${b.tumble})`);
 }
@@ -3549,7 +3549,7 @@ function poseOf(g, q) {
     res.push({ lead, blocked, dmg: +dmg.toFixed(2) });
   }
   const ps = res.filter(r => r.blocked && r.dmg < 0.5).map(r => r.lead), normal = res.filter(r => r.blocked && r.dmg >= 0.5).map(r => r.lead);
-  todo('[READY] M1-DEF-03: powershield (Melee: a physical hit in the first 4 frames of the shield takes no shield damage): shield pressed 1-4 frames before the hit = powershield, 5-10 frames before = a normal block',
+  todo('M1-DEF-03: powershield (Melee: a physical hit in the first 4 frames of the shield takes no shield damage): shield pressed 1-4 frames before the hit = powershield, 5-10 frames before = a normal block',
     ps.join() === '1,2,3,4' && normal.join() === '5,6,7,8,9,10', `hit frame ${hitFrame}; powershield at leads ${ps.join(',') || 'none'}; normal blocks at ${normal.join(',') || 'none'}; shield damage ${res.map(r => r.blocked ? r.dmg : '-').join(',')}`);
 }
 
@@ -3565,7 +3565,7 @@ function poseOf(g, q) {
     return { rise: Math.round(rise), kb: +kbExp.toFixed(1) };
   };
   const gb = run(true, 80, 13), weak = run(true, 0, 3), air = run(false, 80, 13);
-  todo('[READY] M1-DEF-07: a grounded player meteored with tumble knockback (> 80) bounces off the floor (vertical speed reversed, 0.8x, SmashWiki "Meteor smash"): rises >= 30 units',
+  todo('M1-DEF-07: a grounded player meteored with tumble knockback (> 80) bounces off the floor (vertical speed reversed, 0.8x, SmashWiki "Meteor smash"): rises >= 30 units',
     gb.rise >= 30, `rise ${gb.rise} (KB ${gb.kb})`);
   check('M1-DEF-07: a weak grounded meteor (KB <= 80) does not lift the victim (rise < 5)', weak.rise < 5, `rise ${weak.rise} (KB ${weak.kb})`);
   check('M1-DEF-07: a meteor on an airborne player does not bounce off the stage in Melee (rise after landing < 10)', air.rise < 10, `rise ${air.rise} (KB ${air.kb})`);
