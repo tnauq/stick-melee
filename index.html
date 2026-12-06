@@ -2195,7 +2195,8 @@ function cpuThink(c, t) {
     else if (c.onGround && ad < 75 && Math.random() < 0.006) startAttack(c, ['fsmash', 'usmash', 'dsmash'][Math.floor(Math.random() * 3)], false, 1 + Math.random() * CHARGE_BONUS);
     if (c.action) { /* started an action this frame */ }
     else if ((ad < 80 || (view && (view.attackFrame > 0 || view.attackType))) && !c.shielding && Math.random() < 0.055 * cpuLv().aggro) {
-      const atk = c.onGround ? (Math.random() < 0.6 ? 'ftilt' : 'jab') : (Math.random() < 0.5 ? 'fair' : 'nair');
+      const high = view && !view.onGround && (view.vy || 0) < -1;
+      const atk = c.onGround ? (Math.random() < 0.6 ? 'ftilt' : 'jab') : (high ? (Math.random() < 0.6 ? 'uair' : 'nair') : (Math.random() < 0.5 ? 'fair' : 'nair'));
       startAttack(c, atk);
     }
     // Use delayed view for reactive shield (M1-CPU-02)
