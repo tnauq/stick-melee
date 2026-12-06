@@ -240,7 +240,7 @@ function deriveState(p) {
   if (!p.onGround) return p.helpless ? 'helpless' : 'air';
   if (p.shielding) return 'shield';
   if (p.crouching) return 'crouch';
-  if (p.action && p.action.type === 'runbrake') return 'action';   // runbrake treated as action family for now
+  if (p.action && p.action.type === 'runbrake') return 'action';   // runbrake in action family (M1-ENG-02 incremental)
   if (p.running) return 'run';
   if (p.dashT > 0) return 'dash';
   return Math.abs(p.vx) > 0.5 ? 'walk' : 'idle';
@@ -2199,8 +2199,8 @@ function cpuThink(c, t) {
       startAttack(c, atk);
     }
     // Use delayed view for reactive shield (M1-CPU-02)
-    const threat = view && view.attackFrame > 0 && Math.abs(view.x - c.x) < 120;
-    if ((ad < 100 || threat) && Math.random() < 0.012 * cpuLv().shield && !c.action && c.onGround && c.attackFrame === 0) c.shielding = true;
+    const threat = view && (view.attackFrame > 0 || (view.attackType && view.attackType.includes('smash'))) && Math.abs(view.x - c.x) < 130;
+    if ((ad < 100 || threat) && Math.random() < 0.014 * cpuLv().shield && !c.action && c.onGround && c.attackFrame === 0) c.shielding = true;
     else if (Math.random() < 0.3) c.shielding = false;
   }
 }

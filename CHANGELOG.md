@@ -1,3 +1,8 @@
+## 2026-12-06T07:48:49-06:00 [IMPLEMENT] Batch: smash threat shield + state note
+- Shield decision now treats delayed-view smash attacks as stronger threats (wider range, slightly higher rate).
+- deriveState comment notes runbrake as incremental movement-family step.
+- Deviation: none. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:47:18-06:00 [IMPLEMENT] Batch: recovery-read approach preference
 - CPU now prefers closing distance when the delayed view shows a recovery attempt (uspecial or strong upward offstage velocity).
 - Deviation: none. Checks remain green.
