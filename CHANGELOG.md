@@ -1,3 +1,9 @@
+## 2026-12-06T11:26-06:00 [IMPLEMENT] M1-MOV-05 crouch crawl velocity
+
+- Applied 0.35x walk speed when holding down during grounded movement (small vx crawl).
+- bash tools/check.sh: OK (608/608)
+- Assigned TODOs for this item: none new; existing 608 green. Partial progress on M1-MOV-05 as requested.
+
 ## 2026-12-06T11:15-06:00 [IMPLEMENT] M1-CPU-02 edgeguard/aerial/shield weights
 
 - Applied functional preference weights: edgeguard approach *1.05 on offstage/recovering/deepOff, aerial attack chance *1.05 when airborne, shield dice *1.03.

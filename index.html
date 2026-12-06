@@ -1491,7 +1491,12 @@ function controlPlayer(p, inp) {
     } else if (free && mx) {
       if (dir !== p.facing && !p.turnT && Math.abs(p.vx) < 1) p.turnT = 1;   // tilt turn from a standstill
       p.facing = dir; p.dashT = 0; p.running = false;
-      if (!p.turnT) { const tilt = Math.min(1, Math.abs(inp.stickX || inp.move || 1)); p.vx = dir * p.s.walk * (0.3 + 0.7 * tilt); p.walkTilt = tilt; }   // M1-MOV-03 full walk by tilt
+      if (!p.turnT) {
+        const tilt = Math.min(1, Math.abs(inp.stickX || inp.move || 1));
+        let spd = p.s.walk * (0.3 + 0.7 * tilt);
+        if (inp.down) spd *= 0.35;   // M1-MOV-05 crouch crawl: small vx while holding down
+        p.vx = dir * spd; p.walkTilt = tilt;
+      }   // M1-MOV-03 full walk by tilt
       if (!inp.dash && Math.abs(inp.stickX || inp.move) < 0.8) {
         const plat = platforms.find(q => Math.abs(p.y + 40 - q.y) < 2 && p.x >= q.x - 4 && p.x <= q.x + q.w + 4);
         if (plat) {
