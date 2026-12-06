@@ -6,6 +6,16 @@
 - TODOs:
   TODO-PASS  M1-HIT-11: set knockback (opts.setKB / hitbox setKB): the same KB at 0% and 150% (75.4 for setKB 80, bkb 0, kbg 100, weight 100), still weight-dependent: Zip (80) tumbles (> 80 KB) like Melee lightweights under a shine, Brick (125) does not  (stick 0% 75.40, 150% 75.40, zip 81.78 (tumble true), brick 69.02 (tumble false))
 
+## 2026-12-06T02:21:09-06:00 [IMPLEMENT] M1-DEF-03 powershield
+- POWERSHIELD_FRAMES = 4 next to SHIELD_DMG_MULT
+- shieldAge and powershieldT on both players
+- After both controlPlayer calls: update shieldAge = shielding ? age+1 : 0
+- In applyHit shield branch: powershield (age 1-4) sets powershieldT/flash/emit, else normal shieldHP damage
+- powershieldT decremented next to flash--
+- check.sh: OK (536 passed)
+- TODOs:
+  TODO-PASS  M1-DEF-03: powershield (Melee: a physical hit in the first 4 frames of the shield takes no shield damage): shield pressed 1-4 frames before the hit = powershield, 5-10 frames before = a normal block  (hit frame 24; powershield at leads 1,2,3,4; normal blocks at 5,6,7,8,9,10; shield damage 0,0,0,0,6.3,6.3,6.3,6.3,6.3,6.3)
+
 ## 2026-12-06T02:18:46-06:00 [IMPLEMENT] M1-HIT-11 Melee set knockback
 - Added setKB(s, bkb, kbg, weight) next to meleeKB: percent term replaced by 1 + 10*s/20
 - In applyHit: const wt = ...; let kb = opts.setKB != null ? setKB(...) : meleeKB(...)
