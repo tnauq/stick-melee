@@ -1,3 +1,13 @@
+## 2026-12-05T19:19:22-06:00 [IMPLEMENT] M1-ATK-11b stale queue at connect time
+- Deleted pendingStale sites in applyHit and simStep attack end
+- In startAttack: p.staleHit = false next to hitThisMove
+- In applyHit main path: on first connect of a move, set staleMult from current queue, pushStale, set staleHit; dealt = dmg * staleMult; subsequent hits of same use reuse mult without re-push
+- check.sh: OK (530 passed)
+- TODOs:
+  TODO-PASS  M1-ATK-11b: a move enters the stale queue on the update it connects: a nair that hits and then lands mid-move has "nair" first in staleQueue right after the hit, and a later whiffed jab adds nothing (queue stays ["nair"])  ({"atHit":["nair"],"landedMidMove":true,"afterJab":["nair"]})
+  TODO-PASS  M1-ATK-11b: a move that connected just before its user is KO'd does not reappear in the queue after the KO (queue empty after a whiffed jab)  ({"hit":true,"stocks":3,"afterJab":[]})
+  PASS  M1-ATK-11b (guard): one use of a two-group move (rehit) that hits twice makes one queue entry, and both hits deal the fresh damage (Melee: one entry per move instance)  ({"hits":[18,18],"queue":["fsmash"]})
+
 ## 2026-12-05T18:52:00-06:00 [REVIEW] reviewed eb6e746
 - Health: OK (check.sh OK, index.html 2515 lines, parses, all fuzzes clean; browser-check OK).
 - Tests: 530/530 checks (8 TODO lines promoted in sections 91-94 and 141; new section 94 lines M1-ATK-11b: 2 TODO + 1 guard); TODO 0/56.

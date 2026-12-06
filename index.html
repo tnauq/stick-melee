@@ -937,11 +937,16 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     shake = Math.min(6, 2 + Math.floor(dmg / 5));
     return;
   }
-  victim.hp += opts.move ? staledDamage(attacker, opts.move, dmg) : dmg;
+  let dealt = dmg;
   if (opts.move) {
-    if (attacker.attackType) attacker.pendingStale = opts.move;
-    else pushStale(attacker, opts.move);
+    if (!(attacker.attackType === opts.move && attacker.staleHit)) {   // first connect of this use of the move
+      attacker.staleMult = staledDamage(attacker, opts.move, 1);       // read the queue BEFORE pushing
+      pushStale(attacker, opts.move);
+      if (attacker.attackType === opts.move) attacker.staleHit = true;
+    }
+    dealt = dmg * attacker.staleMult;
   }
+  victim.hp += dealt;
   let kb = meleeKB(victim.hp, dmg, bkb, kbg, victim.s ? victim.s.weight : WEIGHT);
   // Training mode: combo counter and lastMove
   if (gameMode === 'training' && attacker.id === 0) {
@@ -1014,6 +1019,7 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.stepIn = !!(p.input && p.input.move && Math.sign(p.input.move) === p.facing);
   p.attackFrame = 1;
   p.hitThisMove = false;
+  p.staleHit = false;
   p.hitLog = {};
   p.ledge = false;
 }
@@ -1900,7 +1906,6 @@ function simStep() {
       p.attackFrame++;
       if (p.attackFrame > total) {
         if (p.attackType === 'uspecial' && !p.onGround) p.helpless = true;
-        if (p.pendingStale) { pushStale(p, p.pendingStale); p.pendingStale = null; }
         p.attackFrame = 0; p.attackType = null; p.heavy = false;
       }
     }
