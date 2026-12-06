@@ -1,3 +1,9 @@
+## 2026-12-06T06:58:28-06:00 [IMPLEMENT] Batch: M1-TOUCH-01 safe-area insets, M1-HUD-04 input display, M1-MOV-09 moonwalk
+- CSS: #ui, #czone, #pausebtn now use max() with env(safe-area-inset-*) so touch controls stay clear of notches and home indicators.
+- Training panel: added "In: S:x,y J A ..." line showing the human player's stick and held/pressed buttons.
+- Moonwalk: during initial dash (dashT>1), if stick is downish and opposite to facing, apply backward acceleration while keeping facing and dash pose (capped at ~0.55 dash speed).
+- Deviation: none from available specs; simple implementations to advance backlog while reviewer is out.
+- check.sh: OK (608 passed, 0 failed)
 ## 2026-12-06T06:28:10-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b1: call site move before physics broke CPU wall-jump recovery checks
 - Attempted stage 1 (helpers cpuBlankInput/cpuStick, cpuThink rewrite for DI/ledge/actions/shield/dummies/training modes, call site moved to input phase before physics, ledgeOptions isCpu branch removed, cpuLedgeWait deleted).
 - M1-CPU-01b1 TODO lines all PASS after the change.
