@@ -1,3 +1,8 @@
+## 2026-12-06T08:12:19-06:00 [IMPLEMENT] Larger attempt: jab combo reverted, grab on special kept
+- Attempted basic jab2 chain (M1-ATK-02). It required hitboxes and left attackType without attackFrame in fuzz, breaking R634-3 / RDAD-2. Fully reverted.
+- Kept: grab decision now also triggers on delayed special (richer use of reaction buffer).
+- Deviation: new attack system reverted to protect flag invariants. One decision improvement kept.
+- check.sh: OK (608 passed)
 ## 2026-12-06T08:08:45-06:00 [IMPLEMENT] Larger batch attempt: smash-turn and reverse aerial reverted, high aerial kept
 - Attempted smash-turn dash and reverse aerial; both broke existing turn and bair tests and were reverted.
 - Kept: high aerial preference now also uses delayed y position (richer use of the expanded reaction buffer).
