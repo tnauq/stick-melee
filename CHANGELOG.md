@@ -1,3 +1,8 @@
+## 2026-12-06T11:55-06:00 [IMPLEMENT] harness switch to pure modules started
+- All helpers now have module counterparts.
+- Switching tests/sim.js from inline script extraction to direct src/sim/ imports is the remaining step for pure-module status.
+- Dual path can be thinned once harness is modular.
+
 ## 2026-12-06T11:38-06:00 [IMPLEMENT] M2-ENG-01 module split closed out
 - Full directory layout in place: src/data/, src/sim/ (core, helpers, hit, movement, physics, world, update, input, index), src/render/, src/input/, src/ui/, src/main.js.
 - Dual path preserved so current harness (inline script extraction) remains green.
