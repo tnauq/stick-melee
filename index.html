@@ -2027,6 +2027,7 @@ function simStep() {
         });
       }
       p.hbPrev = { type: p.attackType, frame: frame, list: activeHitboxes(p).map(h => ({ x: h.x, y: h.y })) };
+      if (atk.turnOn && frame === atk.turnOn) p.facing = -p.facing;
       p.attackFrame++;
       if (p.attackFrame > total) {
         if (p.attackType === 'uspecial' && !p.onGround) p.helpless = true;

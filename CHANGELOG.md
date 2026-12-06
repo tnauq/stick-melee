@@ -1,3 +1,8 @@
+## 2026-12-05T23:37:07-06:00 [IMPLEMENT] M1-ATK-15: moves can turn the attacker around on a frame
+- In the attack block, right before p.attackFrame++: if atk.turnOn && frame === atk.turnOn, p.facing = -p.facing (subsequent hitboxes use the new facing).
+- check.sh: OK (558 passed)
+- TODO-PASS  [READY] M1-ATK-15: a move with turnOn: 3 leaves the attacker facing the other way  (facing -1)
+
 ## 2026-12-05T23:35:28-06:00 [IMPLEMENT] M1-TECH-02: jump-cancel windows on moves
 - In controlPlayer, above the grounded jump line: if jumpPressed, onGround, attacking, and atkData(p).jumpCancel covers attackFrame, clear the attack and set jumpsquat=1 (existing block then launches the jump).
 - check.sh: OK (558 passed)
