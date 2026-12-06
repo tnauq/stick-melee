@@ -1,3 +1,10 @@
+## 2026-12-06T01:22:12-06:00 [IMPLEMENT] M1-ENG-02 part 1: STATES list, deriveState, p.state set at end of simStep
+- const STATES (exact 18 names) and function deriveState(p) next to PLAYER_INIT (precedence as specified).
+- Both player literals gain state: "idle" after turnT: 0.
+- simStep ends with for (const q of players) q.state = deriveState(q);
+- check.sh: OK (583 passed)
+- TODO-PASS  M1-ENG-02 part 1: STATES lists the 18 states; every player's p.state equals the documented derivation after every update (2 x 4000 fuzz frames vs the CPU), 12+ different states occur, both player literals start at state "idle"  ({"sameList":true,"frames":15996,"wrong":0,"ex":null,"seen":"walk attackStart attack hitlag hitstun idle air action dash shield ledge crouch helpless jumpsquat charge tumble","lit":["idle","idle"]})
+
 ## 2026-12-06T01:20:15-06:00 [IMPLEMENT] M1-CPU-01 part 2a: HUD labels, tech-roll, game-over text and training L-cancel follow cpuSlot
 - drawHudPanel: (isCpu(p) ? "CPU " : "P" + (p.id + 1) + " ").
 - onLand: const human = !isCpu(p);
