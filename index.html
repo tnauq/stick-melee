@@ -320,6 +320,7 @@ const ARM_POSES = {
   shield:  { near: [70, 120],                far: [60, 120] },
   hitstun: { near: [-40, 20],                far: [-60, 30] },
   ledge:   { near: [130, 15],                far: [120, 20] },
+  teeter:  { near: [150, 40],                far: [-130, 40] },
 };
 // Attacks: wind-up held through startup, strike on active frames, then ease back.
 const ATTACK_ARMS = {
@@ -369,6 +370,7 @@ function armTarget(p) {
   }
   if (p.hitstun > 0) return pose(ARM_POSES.hitstun);
   if (p.shielding) return pose(ARM_POSES.shield);
+  if (p.teeter && p.onGround) return pose(ARM_POSES.teeter);
   if (!p.onGround) {
     if (p.helpless) return pose(ARM_POSES.helpless);
     if (p.fastFalling) return pose(ARM_POSES.fastfall);
@@ -1174,6 +1176,7 @@ function controlPlayer(p, inp) {
     p.sdiCount = (p.sdiCount || 0) + 1;
   }
   p.crouching = false;
+  p.teeter = false;
   if (p.action) { actionInput(p, inp); return; }
   if (p.meteorT === 0 && p.hitstun > 0 && p.hitstop === 0 && !p.onGround &&
       ((inp.jumpPressed && p.jumps > 0) || (inp.specialPressed && inp.up))) {
@@ -1240,6 +1243,16 @@ function controlPlayer(p, inp) {
     if (!attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && mx) {
       p.vx = Math.sign(mx) * (inp.dash ? p.s.dash : p.s.walk);
       p.facing = Math.sign(mx); // turning around only happens on the ground
+      if (!inp.dash && Math.abs(inp.stickX || inp.move) < 0.8) {
+        const plat = platforms.find(q => Math.abs(p.y + 40 - q.y) < 2 && p.x >= q.x - 4 && p.x <= q.x + q.w + 4);
+        if (plat) {
+          const edge = p.vx > 0 ? plat.x + plat.w - 2 : plat.x + 2;
+          if ((p.vx > 0 && p.x + p.vx > edge) || (p.vx < 0 && p.x + p.vx < edge)) {
+            p.vx = edge - p.x;
+            p.teeter = true;
+          }
+        }
+      }
     }
   } else if (mx) {
     // Air drift: accelerate toward airMax, never turn around in the air

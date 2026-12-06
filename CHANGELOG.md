@@ -1,3 +1,12 @@
+## 2026-12-06T00:25:00-06:00 [IMPLEMENT] M1-MOV-06 teeter at platform edges
+- Added ARM_POSES.teeter and used in armTarget when p.teeter && onGround
+- Reset p.teeter = false next to crouching in controlPlayer
+- After setting facing on ground: if slow walk (!dash && |stickX or move| < 0.8), clamp vx to edge line and set teeter if would cross
+- check.sh: OK (521 passed)
+- TODOs:
+  TODO-PASS  M1-MOV-06: a slow analog walk (stick 0.4) into the main stage edge and a soft platform edge stays on for 120 frames, in a teeter pose (2+ joints 3+ units off idle)  ({"main":{"fell":-1,"edgeGap":2,"jointsOffIdle":4},"soft":{"fell":-1,"edgeGap":2,"jointsOffIdle":4}})
+  PASS  M1-MOV-06 (guard): a keyboard (full) walk and a dash still go off the edge  ({"key":{"fell":12,"edgeGap":297,"jointsOffIdle":9},"dash":{"fell":6,"edgeGap":208,"jointsOffIdle":9}})
+
 ## 2026-12-06T00:23:00-06:00 [IMPLEMENT] M1-DEF-05 shield release lag
 - Added ACTIONS.shieldrelease = { dur: 15 }
 - In controlPlayer: wasShield before shield set; on real release startAction shieldrelease and return
