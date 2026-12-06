@@ -1,3 +1,20 @@
+## 2026-12-05T21:20:10-06:00 [IMPLEMENT] M1-MOV-08 / M1-TECH-04 wavelands and aerials land on platforms
+- Added WAVELAND_SIDE = 0.3 next to SHIELD_MAX
+- Soft platform pass: passDown only if holdingDown and not (attacking or sideways airdodge with |stickX| >= WAVELAND_SIDE)
+- dropT still always passes; crossedTop from M1-EDGE-15 unchanged
+- check.sh: OK (542 passed)
+- TODOs:
+  TODO-PASS  M1-MOV-08: a waveland (diagonal down-forward air dodge from 30 above, both keys held) lands on each Battlefield platform and slides >= 20 on it  (#1 land 494/494 slide 36, #2 land 494/494 slide 36, #3 land 376/376 slide 36)
+  TODO-PASS  M1-TECH-04: an aerial (nair) falling onto a soft platform with down held lands on it (Melee: no falling through during an aerial attack)  (landed at 494, platform 494)
+
+## 2026-12-05T21:19:50-06:00 [IMPLEMENT] M1-MOV-08 / M1-TECH-04: wavelands land; aerials land on platforms with down held
+- Added WAVELAND_SIDE = 0.3 next to SHIELD_MAX.
+- Soft-platform pass-down now gated: holdingDown only passes if not in an attack (attackFrame > 0 && attackType) and not in a sideways airdodge (Math.abs(stickX) >= WAVELAND_SIDE). dropT still always passes.
+- Keyboard input fills p.input.stickX (used directly).
+- check.sh: OK (542 passed)
+- TODO-PASS  M1-MOV-08: a waveland (diagonal down-forward air dodge from 30 above, both keys held) lands on each Battlefield platform and slides >= 20 on it  (#1 land 494/494 slide 36, #2 land 494/494 slide 36, #3 land 376/376 slide 36)
+- TODO-PASS  M1-TECH-04: an aerial (nair) falling onto a soft platform with down held lands on it (Melee: no falling through during an aerial attack)  (landed at 494, platform 494)
+
 ## 2026-12-05T21:18:47-06:00 [IMPLEMENT] M1-GRAB-03 same-frame grab to lower port
 - Changed grab victim test from /grab|hold|pummel|throw/ to /^(grabbed|hold|pummel|throw)$/ so grab/dashgrab startup remains grabbable
 - P1 processes first, so mutual grab goes to P1
