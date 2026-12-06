@@ -1163,6 +1163,14 @@ function sampleP1Input(p, slot = 0) {
       break;
     }
   }
+  // Smash flick detection
+  const mag = Math.max(Math.abs(stickX), Math.abs(stickY));
+  S.lowAge = mag < STICK.tilt ? 0 : (S.lowAge || 0) + 1;
+  if (mag >= STICK.smash && S.lowAge <= (analog ? 2 : 1) && !S.flickHeld) {
+    S.flickT = 0; S.flickHeld = true;
+  } else S.flickT = (S.flickT === undefined ? 99 : S.flickT + 1);
+  if (mag < STICK.smash) S.flickHeld = false;
+  const smashFlick = S.flickT <= (analog ? 2 : 0);
   // Tap-jump: up jumps. On the analog stick, a gentle tilt up (0.35-0.6) is "up" for attacks without jumping.
   const jump = (analog ? stickY < -STICK.smash : ky < 0) || gpJump;
   const attackHeld = any(KM.attack) || T.attack || gpAttack;
@@ -1179,6 +1187,7 @@ function sampleP1Input(p, slot = 0) {
     attackHeld, specialHeld,
     attackPressed: (attackHeld && !S.prevKeyAttack) || !!T.attackQueued,
     specialPressed: (specialHeld && !S.prevKeySpecial) || !!T.specialQueued,
+    smashFlick,
     shield: any(KM.shield) || T.shield || gpShield,
     grabPressed: grabHeld && !S.prevGrab,
     cstick, cstickHeld,
@@ -1220,6 +1229,11 @@ function chooseAttack(p, inp, kind, heavy) {
     if (inp.down) return ['dsmash', false];
     if (mx) p.facing = Math.sign(mx);
     return ['fsmash', false];
+  }
+  if (p.pending && p.pending.flick) {
+    if (inp.up) return ['usmash', false];
+    if (inp.down) return ['dsmash', false];
+    if (mx) { p.facing = Math.sign(mx); return ['fsmash', false]; }
   }
   if (Math.abs(p.vx) > DASH_ATK_SPEED || (p.pending && p.pending.dash)) return ['dashatk', false];
   if (inp.up) return ['utilt', false];
@@ -1317,7 +1331,7 @@ function controlPlayer(p, inp) {
   // Attack / special press: start deciding light vs heavy. Cancels jumpsquat (up-tilt/up-smash/up-B
   // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
   if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding) {
-    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED };
+    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED, flick: !!inp.smashFlick && inp.attackPressed };
     if (p.jumpsquat > 0) p.jumpsquat = 0;
     if (p.djCancel) { p.jumps++; p.vy = p.djCancel.vy; p.djCancel = null; }
   }
