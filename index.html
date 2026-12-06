@@ -1073,6 +1073,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.launch = launch;
   // diPending set later; no immediate applyDI
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
+  if (kb > IMPACT_KB && !settings.reduceFlash) impactT = 2;
   victim.tumble = kb > 80;                  // Melee tumble threshold
   victim.meteorT = (angle >= 260 && angle <= 280 && !victim.onGround) ? 7 : -1;
   victim.diPending = !(victim.onGround && victim.kbVy >= 0);
@@ -1789,6 +1790,7 @@ function sanitizeSettings(raw) {
   if (typeof raw.blood === 'boolean') out.blood = raw.blood;
   if (typeof raw.sound === 'boolean') out.sound = raw.sound;
   if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
+  if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
   if (raw.touchStick === 'floating' || raw.touchStick === 'fixed') out.touchStick = raw.touchStick;
   if (typeof raw.touchRadius === 'number' && raw.touchRadius >= 30 && raw.touchRadius <= 80) out.touchRadius = raw.touchRadius;
   if (typeof raw.touchDeadzone === 'number' && raw.touchDeadzone >= 0 && raw.touchDeadzone <= 0.4) out.touchDeadzone = raw.touchDeadzone;
@@ -1975,13 +1977,14 @@ function drawBlood() {
 }
 
 // KO: blast from the point where the player left the screen, white flash, big shake, brief slow motion.
-let screenFlash = 0, slowmo = 0, countdown = 0;
+let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0;
+const IMPACT_KB = 120;
 function koEffects(p) {
   const x = Math.max(VIEW.x + 30, Math.min(VIEW.x + VIEW.w - 30, p.x));
   const y = Math.max(VIEW.y + 30, Math.min(VIEW.y + VIEW.h - 30, p.y));
   const ang = Math.atan2((VIEW.y + VIEW.h / 2) - y, (VIEW.x + VIEW.w / 2) - x);
   effects.push({ kind: 'koblast', x, y, t: 0, dur: 40, color: p.color, ang });
-  screenFlash = 12; shake = 24; slowmo = 40;
+  screenFlash = settings.reduceFlash ? 0 : 12; shake = 24; slowmo = 40;
   emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
   emit('sfx', 'ko');
   emit('music', 'sting');
@@ -2092,6 +2095,7 @@ function simStep() {
   if (slowmo > 0) { slowmo--; if (slowmo % 2 === 1) return; }
   if (gameMode === 'training' && training.speed < 1) { training.speedAcc += training.speed; if (training.speedAcc < 1 - 1e-9) return; training.speedAcc -= 1; }
   if (screenFlash > 0) screenFlash--;
+  if (impactT > 0) impactT--;
   updateBlood();
   players.forEach(q => { if (q.hudShake > 0) q.hudShake--; });
   const p0 = isTwoP() ? players[0] : players[1 - cpuSlot];
@@ -2468,6 +2472,14 @@ function render() {
     ctx.fillRect(pt.x, pt.y, 3, 3);
   });
   players.forEach(p => { if (p.stocks > 0) { drawStick(p); drawHandFx(p); } });
+  if (impactT > 0) {
+    ctx.save();
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = 'rgba(0,0,0,0.8)';
+    ctx.fillRect(0, 0, cssW, cssH);
+    ctx.restore();
+    players.forEach(p => { if (p.stocks > 0) { drawStick(p); drawHandFx(p); } });
+  }
   if (debugHitboxes) drawHurtboxes();
 
   // HUD in screen space (Smash-style: big % per player that reddens with damage, stock icons)

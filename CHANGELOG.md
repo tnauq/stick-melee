@@ -1,3 +1,8 @@
+## 2026-12-06T02:36:40-06:00 [IMPLEMENT] M1-ART-04: Impact frame on strong hits; reduced-flashing
+- impactT=2 on kb > IMPACT_KB (120) unless settings.reduceFlash; decremented in simStep; full-screen dark rect + re-draw fighters in render; reduceFlash also zeros KO screenFlash; kept by sanitizeSettings.
+- check.sh: OK (588 passed)
+- TODO-PASS  [READY] M1-ART-04: a hit with KB > 120 draws an impact frame (one extra full-screen dark layer) right after it; KB 60 does not; settings.reduceFlash turns it off  ({"weak":1,"strong":2,"strongRF":1})
+
 ## 2026-12-06T02:34:36-06:00 [IMPLEMENT] M1-HUD-04: Training percent setter and speed setting
 - training.speed/speedAcc, TRAINING_PCTS/SPEEDS; pause buttons p-pct and p-speed (shown in training, in MENU_ITEMS.paused); step CPU hp and training.speed; simStep skips frames when speed < 1.
 - check.sh: OK (588 passed)
