@@ -1143,6 +1143,7 @@ function sampleP1Input(p, slot = 0) {
 }
 
 // Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].
+const DASH_ATK_SPEED = 6.5;
 function chooseAttack(p, inp, kind, heavy) {
   const mx = inp.move;
   const side = mx !== 0 && !inp.up && !inp.down;
@@ -1164,7 +1165,7 @@ function chooseAttack(p, inp, kind, heavy) {
     if (mx) p.facing = Math.sign(mx);
     return ['fsmash', false];
   }
-  if (Math.abs(p.vx) > 6.5) return ['dashatk', false];
+  if (Math.abs(p.vx) > DASH_ATK_SPEED || (p.pending && p.pending.dash)) return ['dashatk', false];
   if (inp.up) return ['utilt', false];
   if (inp.down) return ['dtilt', false];
   if (mx) return ['ftilt', false];
@@ -1259,7 +1260,7 @@ function controlPlayer(p, inp) {
   // Attack / special press: start deciding light vs heavy. Cancels jumpsquat (up-tilt/up-smash/up-B
   // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
   if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding) {
-    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0 };
+    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED };
     if (p.jumpsquat > 0) p.jumpsquat = 0;
     if (p.djCancel) { p.jumps++; p.vy = p.djCancel.vy; p.djCancel = null; }
   }

@@ -1,3 +1,10 @@
+## 2026-12-05T22:17:31-06:00 [IMPLEMENT] M1-ATK-03: A during dash or run = dash attack
+- Added const DASH_ATK_SPEED = 6.5; above chooseAttack.
+- Pending attack object now records dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED at creation.
+- chooseAttack light ground route uses Math.abs(p.vx) > DASH_ATK_SPEED || (p.pending && p.pending.dash).
+- check.sh: OK (550 passed)
+- TODO-PASS  M1-ATK-03: tapping A during an initial dash (3 or 8 frames in) or a run (25 frames in) = dash attack on the keyboard (today the run slows below the 6.5 cut-off before the tap resolves, so it is an ftilt)  ({"dash3":"dashatk","dash8":"dashatk","run25":"dashatk","walk":"ftilt"})
+
 ## 2026-12-05T22:15:29-06:00 [IMPLEMENT] M1-GRAB-04: Melee pummel 3% every 24 frames
 - Added PUMMEL_DMG = 3 after RESPAWN_INVINCIBLE.
 - ACTIONS pummel dur 16 -> 24.
