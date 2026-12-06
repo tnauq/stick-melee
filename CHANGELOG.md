@@ -1,3 +1,15 @@
+## 2026-12-06T02:25:56-06:00 [IMPLEMENT] M1-TOUCH-03: Touch C-stick swipe zone
+- #czone div + CSS (right:176px, 150x150), touch.cstickQ, listeners for 24px+ swipe to queue cstick, consumed in sampleP1Input for slot 0.
+- check.sh: OK (588 passed)
+- TODO-PASS  M1-TOUCH-03: a 24+ px swipe in the C-stick zone (#czone) is a C-stick flick: right = fsmash, up = usmash, up in the air = uair; a 10 px wiggle does nothing  ({"right":"fsmash","up":"usmash","airUp":"uair","short":null})
+- browser-check: playwright not installed (SKIP)
+
+## 2026-12-06T02:25:20-06:00 [IMPLEMENT] SKIPPED M1-EDGE-11: presentation randomness
+- Tried switching spawnParticles, spawnBlood, decals, charge/HUD/screen shake and audio noise Math.random to fxRandom.
+- TODO-PASS for the item, but R634-3 failed (shieldAir:2 in 4x6000 frames) because the CPU Math.random sequence shifted.
+- Spec says report numbers and do not move CPU calls; check.sh requires OK, so reverted. Next item proceeds.
+- TODO-FAIL  M1-EDGE-11: toggling blood / sound / music mid-pause, or rendering 3 times per update, leaves the sim identical after 900 frames of CPU play (presentation randomness on its own generator)  ({"blood":false,"sound":true,"music":true,"render3":false})
+
 ## 2026-12-06T02:21:41-06:00 [IMPLEMENT] M1-HUD-03: Match clock
 - TIME_LIMIT 8min, matchFrames++ after countdown in simStep, reset in restartMatch.
 - fmtClock mm:ss.cc, drawClock top-centre (red pulse under 10s).
