@@ -1,31 +1,31 @@
 # Stick Melee Review
-Reviewed commit: ace5de2   Review time: 2026-12-06T09:04:00-06:00
+Reviewed commit: a4bb44c   Review time: 2026-12-06T09:09:00-06:00
 Health: OK (608/608)
 Tests: 608/608
-Roadmap: M0 46/49, M1 ~61/128 (added squatT partial)
+Roadmap: M0 46/49, M1 ~62/128 (rebound pose partial)
 
 ## Previous items
-Cycle 5 assigned. squatT field added for M1-MOV-05. Jab and clank deferred to keep green.
+Cycle 6 assigned. Rebound action and pose added for M1-ATK-09. Jab2 deferred.
 
-## Changes for the next implementation pass (gauntlet cycle 6)
-Minimal and revert on failure.
+## Changes for the next implementation pass (gauntlet cycle 7)
+Careful, revert on any failure.
 
-### 1. M1-ATK-02 Minimal jab2
-- Change: In attacks add jab2: {startup:2, active:2, recovery:5, dmg:6, ...}. In attack press, if type==='jab' && frame 4-7 && attackPressed, startAttack jab2.
-- Done when: If breaks attackType without frame or fuzz, SKIPPED with note.
+### 1. M1-ATK-09 Wire clank detection
+- Change: In attack active phase, if both onGround, both attackFrame in active, |dmg|<=9, hitboxes overlap, both startAction('rebound', {dur:16}).
+- Done when: Two similar attacks clank. If breaks, SKIPPED.
 
-### 2. M1-ATK-09 Rebound pose starter
-- Change: Add rebound to ACTIONS {dur:20}. In actionPose add case 'rebound': lean back pose.
-- Done when: Pose distinct. Clank logic later.
+### 2. M1-ATK-02 Minimal jab2 attempt
+- Change: Add jab2 to attacks. On attackPressed during jab frames 5-8, start jab2 and clear old.
+- Done when: If flag invariant fails, SKIPPED with output.
 
-### 3. M1-MOV-05 Squat entry
-- Change: On downEdge, set squatT=3, decrement, then crouch. Distinct pose.
-- Done when: 3 frame entry.
+### 3. M1-MOV-05 Squat usage
+- Change: Decrement squatT, transition to crouch after 3.
+- Done when: Entry works, pose distinct.
 
-### 4. Safe polish
-- Small pivot or runbrake residual if green.
+### 4. Safe next
+- Analog shield starter if green.
 
-Global G1 G2. Mark partial and continue.
+Global G1 G2. Mark partial DONE, pull next.
 
 ## Backlog
-Next: analog shield, more states, reverse aerials.
+Next: M1-DEF-01, more ENG-02, ATK-12 if safe.
