@@ -1,3 +1,12 @@
+## 2026-12-05T21:17:33-06:00 [IMPLEMENT] M1-GRAB-01 Melee ground release
+- Added RELEASE_PUSH = 6 next to SHIELD_MAX
+- ACTIONS release dur changed from 14 to 29
+- On grab timer <=0: releaseGrab(p, false), startAction both 'release', push apart with RELEASE_PUSH, victim faces opposite
+- Existing case 'release' slide (vx *= 0.5) handles the motion
+- check.sh: OK (542 passed)
+- TODOs:
+  TODO-PASS  M1-GRAB-01: grab escape at the centre = Melee ground release: grabber and victim both in ~29 frames of lag (27-31, within 1 frame of each other, no frame advantage; SmashWiki "Grab release"), victim stays on the ground, pushed apart >= 40  (grabber actionable after 29, victim after 28, victim airborne 0 frames, gap 45)
+
 ## 2026-12-05T21:16:01-06:00 [IMPLEMENT] M1-EDGE-10 rematch clean slate
 - Added const PLAYER_INIT = players.map(q => JSON.stringify(q)); right after the players literal (before setFighter)
 - In restartMatch: for each player keep fighter, delete all keys, Object.assign from PLAYER_INIT, setFighter; then shake = 0
