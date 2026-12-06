@@ -1977,6 +1977,7 @@ function simStep() {
       }
     });
     if (p.onGround && !was.ground) onLand(p, was);
+    if (!p.onGround && was.ground && p.action && p.action.type === 'landing') p.action = null;
 
     const main = platforms[0];
     const snapRangeX = 28;

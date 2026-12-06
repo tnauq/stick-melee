@@ -1,3 +1,10 @@
+## 2026-12-05T19:21:40-06:00 [IMPLEMENT] M1-TECH-03 edge cancel
+- In simStep, right after onLand call: if left ground while action is landing, clear action (edge cancel)
+- check.sh: OK (530 passed)
+- TODOs:
+  TODO-PASS  M1-TECH-03: sliding off the edge during aerial landing lag ends the lag (no action one frame after leaving the platform)  ({"landedLag":true,"offAt":4,"actAfterOff":null})
+  PASS  M1-TECH-03 (guard): the setup lands a fair in landing lag on the edge and slides off  ({"landedLag":true,"offAt":4,"actAfterOff":null})
+
 ## 2026-12-05T19:20:30-06:00 [IMPLEMENT] M1-ATK-05 IASA frames
 - In controlPlayer, after hitstun/hitstop/shield/ledge return, before attacking const: if attack running and atkData(p).iasa set and attackFrame >= iasa and jump/attack/special/shield pressed, clear attackFrame/type/heavy so rest of frame handles input
 - No iasa values set on any move (section 75 unchanged)
