@@ -1145,7 +1145,7 @@ function sampleP1Input(p, slot = 0) {
   }
   if (kx === 0) S.kbDash = false;
   S.prevKx = kx;
-  let analog = slot === 0 && joyActive && Math.hypot(joyDx, joyDy) > STICK.activeTouch;
+  let analog = slot === 0 && joyActive && Math.hypot(joyDx, joyDy) > (settings.touchDeadzone ?? STICK.activeTouch);
   let stickX = analog ? joyDx : kx;
   let stickY = analog ? joyDy : ky;
   // Gamepad (standard mapping, first connected). ORs with keyboard/touch.
@@ -1786,6 +1786,9 @@ function sanitizeSettings(raw) {
   if (typeof raw.blood === 'boolean') out.blood = raw.blood;
   if (typeof raw.sound === 'boolean') out.sound = raw.sound;
   if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
+  if (raw.touchStick === 'floating' || raw.touchStick === 'fixed') out.touchStick = raw.touchStick;
+  if (typeof raw.touchRadius === 'number' && raw.touchRadius >= 30 && raw.touchRadius <= 80) out.touchRadius = raw.touchRadius;
+  if (typeof raw.touchDeadzone === 'number' && raw.touchDeadzone >= 0 && raw.touchDeadzone <= 0.4) out.touchDeadzone = raw.touchDeadzone;
   out.settingsVersion = 1;
   return out;
 }
@@ -2705,7 +2708,12 @@ joy.addEventListener('touchstart', e => {
   const t = e.changedTouches[0];
   joyId = t.identifier;
   joyActive = true;
-  joyOrigin = { x: t.clientX, y: t.clientY };
+  if (settings.touchStick === 'fixed') {
+    const r = joy.getBoundingClientRect();
+    joyOrigin = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  } else {
+    joyOrigin = { x: t.clientX, y: t.clientY };
+  }
 }, { passive: false });
 joy.addEventListener('touchmove', e => {
   e.preventDefault();
@@ -2715,12 +2723,14 @@ joy.addEventListener('touchmove', e => {
   if (!t) return;
   const dx = t.clientX - joyOrigin.x;
   const dy = t.clientY - joyOrigin.y;
-  const dist = Math.min(48, Math.hypot(dx, dy));
+  const R = settings.touchRadius || 48;
+  const dist = Math.min(R, Math.hypot(dx, dy));
   const ang = Math.atan2(dy, dx);
-  stick.style.left = (36 + Math.cos(ang) * dist) + 'px';
-  stick.style.top = (36 + Math.sin(ang) * dist) + 'px';
-  joyDx = (dist / 48) * Math.cos(ang);
-  joyDy = (dist / 48) * Math.sin(ang);
+  const knob = dist * 48 / R;
+  stick.style.left = (36 + Math.cos(ang) * knob) + 'px';
+  stick.style.top = (36 + Math.sin(ang) * knob) + 'px';
+  joyDx = (dist / R) * Math.cos(ang);
+  joyDy = (dist / R) * Math.sin(ang);
 }, { passive: false });
 function endJoy(e) {
   if (joyId === null) return;

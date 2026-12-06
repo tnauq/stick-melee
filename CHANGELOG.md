@@ -1,3 +1,10 @@
+## 2026-12-06T02:28:49-06:00 [IMPLEMENT] M1-TOUCH-07: Touch stick radius, deadzone and fixed/floating centre
+- touchstart uses joystick centre when settings.touchStick === 'fixed'; touchmove uses settings.touchRadius || 48 (knob scaled 48/R); sampleP1Input threshold > (settings.touchDeadzone ?? STICK.activeTouch).
+- sanitizeSettings keeps touchStick ('floating'/'fixed'), touchRadius 30-80, touchDeadzone 0-0.4.
+- Deviation: used STICK.activeTouch (0.12) instead of literal 0.12 so M0-INPUT-02 (no literal thresholds in sampleP1Input) stays green.
+- check.sh: OK (588 passed)
+- TODO-PASS  [READY] M1-TOUCH-07: settings.touchRadius 30 makes a 20 px push go faster than the default 48 (0.67 vs 0.42 deflection); settings.touchDeadzone 0.3 ignores a 10 px push that the default deadzone walks with  ({"r48_20":62,"r30_20":106,"dz3_10":0,"dz0_10":62})
+
 ## 2026-12-06T02:25:56-06:00 [IMPLEMENT] M1-TOUCH-03: Touch C-stick swipe zone
 - #czone div + CSS (right:176px, 150x150), touch.cstickQ, listeners for 24px+ swipe to queue cstick, consumed in sampleP1Input for slot 0.
 - check.sh: OK (588 passed)
