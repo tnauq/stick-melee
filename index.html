@@ -1919,6 +1919,7 @@ function simStep() {
       if (p.fastFalling) p.vy = p.s.fastFall;
     }
     p.prevX = p.x;
+    p.prevY = p.y;
     p.x += p.vx + p.kbVx;
     p.y += p.vy + p.kbVy;
     { const m = Math.hypot(p.kbVx, p.kbVy); if (m > 0) { const k = Math.max(0, m - KB_DECAY) / m; p.kbVx *= k; p.kbVy *= k; } }
@@ -1934,8 +1935,9 @@ function simStep() {
       const holdingDown = p.input && p.input.down;
       const tvy = p.vy + p.kbVy;
       if (plat.soft && (holdingDown || p.dropT > 0) && tvy >= 0) return;
+      const crossedTop = tvy >= 0 && p.prevY + 40 <= plat.y + 0.01 && feet > plat.y && p.x > plat.x - 4 && p.x < plat.x + plat.w + 4;
       // Main stage is solid on all sides
-      if (plat.main) {
+      if (plat.main && !crossedTop) {
         const bot = plat.y + (plat.depth || plat.h), L = plat.x - BODY_HALF_W, R = plat.x + plat.w + BODY_HALF_W;
         const px = p.prevX;
         // Walls: a body below the landing band that moved into the side of the stage body stops at the wall.
@@ -1963,8 +1965,8 @@ function simStep() {
           p.wallT = 8; p.wallDir = Math.abs(p.x - L) <= 4 ? -1 : 1;
         }
       }
-      if (p.x > plat.x - 4 && p.x < plat.x + plat.w + 4 &&
-          feet > plat.y && feet < plat.y + plat.h + Math.max(14, tvy + 2) && tvy >= 0) {
+      if ((p.x > plat.x - 4 && p.x < plat.x + plat.w + 4 &&
+          feet > plat.y && feet < plat.y + plat.h + Math.max(14, tvy + 2) && tvy >= 0) || crossedTop) {
         p.y = plat.y - 40;
         p.vy = 0; p.kbVy = 0;
         p.onSoft = !!plat.soft;

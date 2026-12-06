@@ -1,3 +1,12 @@
+## 2026-12-05T20:13:00-06:00 [IMPLEMENT] M1-EDGE-15 swept landing no tunnelling
+- Added p.prevY = p.y before position update (next to prevX)
+- In platforms.forEach after soft drop-through return: const crossedTop = tvy >= 0 && p.prevY + 40 <= plat.y + 0.01 && feet > plat.y && p.x > plat.x - 4 && p.x < plat.x + plat.w + 4
+- Skip main-stage wall/corner block when crossedTop (if (plat.main && !crossedTop))
+- Landing condition appends || crossedTop so fast meteors land
+- check.sh: OK (530 passed)
+- TODOs:
+  TODO-PASS  [READY] M1-EDGE-15: a meteor at any speed onto the main stage or a soft platform lands on it (feet never below the surface, no KO), both stages  (15/15 ok)
+
 ## 2026-12-05T19:48:20-06:00 [REVIEW] reviewed 7d80480
 - Health: OK (check.sh OK, index.html 2524 lines, parses, all fuzzes clean).
 - Tests: 536/536 checks (6 TODO lines promoted in sections 94-97 and 103); TODO 0/50 (6 for the 5 assigned items).
