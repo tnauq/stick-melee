@@ -1,3 +1,10 @@
+## 2026-12-05T19:20:30-06:00 [IMPLEMENT] M1-ATK-05 IASA frames
+- In controlPlayer, after hitstun/hitstop/shield/ledge return, before attacking const: if attack running and atkData(p).iasa set and attackFrame >= iasa and jump/attack/special/shield pressed, clear attackFrame/type/heavy so rest of frame handles input
+- No iasa values set on any move (section 75 unchanged)
+- check.sh: OK (530 passed)
+- TODOs:
+  TODO-PASS  M1-ATK-05: a move with iasa 14 is interrupted by a double jump pressed on attack frame 14 (jump used, move ends that frame); pressed on frame 12 it does nothing  ({"at14":{"jumped":true,"endedAt":14},"at12":{"jumped":false,"endedAt":21}})
+
 ## 2026-12-05T19:19:22-06:00 [IMPLEMENT] M1-ATK-11b stale queue at connect time
 - Deleted pendingStale sites in applyHit and simStep attack end
 - In startAttack: p.staleHit = false next to hitThisMove

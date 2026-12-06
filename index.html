@@ -1202,6 +1202,7 @@ function controlPlayer(p, inp) {
     p.hitstun = 0; p.tumble = false; p.kbVx = 0; p.kbVy = 0; p.meteorT = -1;
   }
   if (p.hitstun > 0 || p.hitstop > 0 || p.shieldStun > 0 || p.ledge) { p.pending = null; return; }
+  if (p.attackFrame > 0 && p.attackType) { const ia = atkData(p).iasa; if (ia && p.attackFrame >= ia && (inp.jumpPressed || inp.attackPressed || inp.specialPressed || inp.shieldPressed)) { p.attackFrame = 0; p.attackType = null; p.heavy = false; } }
   const attacking = p.attackFrame > 0;
   const mx = inp.move;
 
