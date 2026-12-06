@@ -1,3 +1,8 @@
+## 2026-12-06T02:34:36-06:00 [IMPLEMENT] M1-HUD-04: Training percent setter and speed setting
+- training.speed/speedAcc, TRAINING_PCTS/SPEEDS; pause buttons p-pct and p-speed (shown in training, in MENU_ITEMS.paused); step CPU hp and training.speed; simStep skips frames when speed < 1.
+- check.sh: OK (588 passed)
+- TODO-PASS  [READY] M1-HUD-04: in training the pause-menu percent setter steps the CPU to 50 / 100 / 150 %, and the speed setting x0.5 / x0.25 advances the sim 1 frame per 2 / 4 updates (same fall after 40 / 80 updates as after 20 at x1)  ({"pcts":[50,100,150],"f1":151,"fHalf":151,"fQuarter":151})
+
 ## 2026-12-06T02:32:42-06:00 [IMPLEMENT] SKIPPED M1-MOV-07: platform drop flick/double-tap
 - Added dropFlick detection in sampleP1Input (using STICK.tilt / STICK.smash) and the landing dropT set + !was.ground on passDown.
 - check.sh failed R634-3 (shieldAir:1 in 4x6000 frames) after the landing change; input-only was OK.
