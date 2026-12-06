@@ -3571,7 +3571,7 @@ function poseOf(g, q) {
   check('M1-DEF-07: a meteor on an airborne player does not bounce off the stage in Melee (rise after landing < 10)', air.rise < 10, `rise ${air.rise} (KB ${air.kb})`);
 }
 
-// ---------- 109. [READY] ROADMAP M1-EDGE-10: a rematch starts from exactly the state of a fresh match (TODO until assigned and verified) ----------
+// ---------- 109. ROADMAP M1-EDGE-10: a rematch starts from exactly the state of a fresh match (verified at review 85452f3) ----------
 {
   const snap = g => g.players.map(q => { const o = {}; for (const [k, v] of Object.entries(q)) { if (typeof v === 'function' || k === 's') continue; o[k] = v; } return JSON.parse(JSON.stringify(o)); });
   const S = { countdown: 0, settings: { p1: 'stick', p2: 'brick', level: 3, stage: 'battlefield' } };
@@ -3583,11 +3583,11 @@ function poseOf(g, q) {
   const a = snap(g), b = snap(f), diff = [];
   for (let i = 0; i < 2; i++) for (const k of new Set([...Object.keys(a[i]), ...Object.keys(b[i])])) if (JSON.stringify(a[i][k]) !== JSON.stringify(b[i][k])) diff.push(`P${i + 1}.${k}`);
   for (const n of ['shake', 'slowmo', 'screenFlash', 'suddenDeathOn']) if (JSON.stringify(tryVal(() => g.opt(n))) !== JSON.stringify(tryVal(() => f.opt(n)))) diff.push(n);
-  todo('M1-EDGE-10: after a 4000-frame match, a rematch with the same settings starts with every player field (and shake / slowmo / flash / sudden death) equal to a fresh match',
+  check('M1-EDGE-10: after a 4000-frame match, a rematch with the same settings starts with every player field (and shake / slowmo / flash / sudden death) equal to a fresh match',
     diff.length === 0, diff.length ? `differs: ${diff.slice(0, 14).join(', ')}${diff.length > 14 ? ' ...' : ''} (ledgeInvUsed = no ledge invincibility on the first grab of the rematch)` : 'identical');
 }
 
-// ---------- 110. [READY] ROADMAP M1-GRAB-01: Melee ground release (TODO until assigned and verified) ----------
+// ---------- 110. ROADMAP M1-GRAB-01: Melee ground release (verified at review 85452f3) ----------
 {
   const rel = () => { const { g } = scenario(); const a = p(g, 0), v = p(g, 1), m = g.platforms()[0];
     a.x = m.x + m.w / 2; a.facing = 1; v.x = a.x + 30; v.facing = -1; v.hp = 0;
@@ -3597,7 +3597,7 @@ function poseOf(g, q) {
       if (r > 0) { if (actA < 0 && !a.action) actA = i - r; if (actV < 0 && !v.action) actV = i - r; if (!v.onGround) lift++; } }
     return { actA, actV, lift, gap: Math.round(Math.abs(v.x - a.x)) }; };
   const R = rel();
-  todo('M1-GRAB-01: grab escape at the centre = Melee ground release: grabber and victim both in ~29 frames of lag (27-31, within 1 frame of each other, no frame advantage; SmashWiki "Grab release"), victim stays on the ground, pushed apart >= 40',
+  check('M1-GRAB-01: grab escape at the centre = Melee ground release: grabber and victim both in ~29 frames of lag (27-31, within 1 frame of each other, no frame advantage; SmashWiki "Grab release"), victim stays on the ground, pushed apart >= 40',
     R.actA >= 27 && R.actA <= 31 && R.actV >= 27 && R.actV <= 31 && Math.abs(R.actA - R.actV) <= 1 && R.lift === 0 && R.gap >= 40, `grabber actionable after ${R.actA}, victim after ${R.actV}, victim airborne ${R.lift} frames, gap ${R.gap}`);
 }
 
@@ -3612,7 +3612,7 @@ function poseOf(g, q) {
   const h = boot(); ground(h); const a = p(h, 0), b = p(h, 1); a.facing = 1; b.facing = -1; b.x = a.x + 35; b.y = a.y;
   h.startAction(a, 'grab'); h.startAction(b, 'grab'); let who = null;
   for (let i = 0; i < 20 && !who; i++) { h.update(); if (a.grabInfo) who = 'P1'; else if (b.grabInfo) who = 'P2'; }
-  todo('M1-GRAB-03: a same-frame mutual grab goes to the lower port (P1 holds P2), as in Melee (no grab clank; today both whiff)', who === 'P1' && b.action && b.action.type === 'grabbed', `${who}, P2 action ${b.action && b.action.type}`);
+  check('M1-GRAB-03: a same-frame mutual grab goes to the lower port (P1 holds P2), as in Melee (no grab clank; today both whiff)', who === 'P1' && b.action && b.action.type === 'grabbed', `${who}, P2 action ${b.action && b.action.type}`);
   // M1-EDGE-03: every throw at either edge of both stages, grabber facing out or in: the victim is never inside the stage body
   const bad = [];
   for (const stage of ['battlefield', 'fd']) for (const side of [-1, 1]) for (const kind of ['fthrow', 'bthrow', 'uthrow', 'dthrow']) for (const out of [true, false]) {
@@ -3644,7 +3644,7 @@ function poseOf(g, q) {
   check('M1-EDGE-17: during the countdown held inputs neither move nor attack; after GAME a player leaving the blast zone loses no stock', cdOK && o.state() === 'gameOver' && ov.stocks === st0, `countdown moved ${cp.x - cx0}, attack ${cp.attackType}; after GAME stocks ${st0} -> ${ov.stocks}`);
 }
 
-// ---------- 112. [READY] ROADMAP M1-MOV-08 / M1-TECH-04: wavelands land; aerials land on platforms with down held (TODO until assigned and verified) ----------
+// ---------- 112. ROADMAP M1-MOV-08 / M1-TECH-04: wavelands land; aerials land on platforms with down held (verified at review 85452f3) ----------
 // Melee: holding down in the air passes through soft platforms (SmashWiki "Platform"), but not during an aerial attack or most specials;
 // a waveland (diagonal down air dodge onto a platform) lands. Ours: any held down passes, so keyboard wavelands and aerials go through.
 {
@@ -3657,12 +3657,12 @@ function poseOf(g, q) {
     g.keys.KeyS = false; g.keys.KeyD = false;
     wl.push({ idx, landY: landY === null ? null : Math.round(landY), plat: q.y, slide: landX === null ? 0 : Math.round(v.x - landX), still: Math.abs(v.y + 40 - q.y) < 1 });
   }
-  todo('M1-MOV-08: a waveland (diagonal down-forward air dodge from 30 above, both keys held) lands on each Battlefield platform and slides >= 20 on it',
+  check('M1-MOV-08: a waveland (diagonal down-forward air dodge from 30 above, both keys held) lands on each Battlefield platform and slides >= 20 on it',
     wl.every(r => r.landY === r.plat && r.slide >= 20 && r.still), wl.map(r => `#${r.idx} land ${r.landY}/${r.plat} slide ${r.slide}${r.still ? '' : ' (fell)'}`).join(', '));
   const fallOnto = (setup) => { const { g } = scenario(); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 100, vx: 0, vy: 2, onGround: false, jumps: 1 });
     g.keys.KeyS = true; setup(g, v); let land = null; for (let i = 0; i < 40 && land === null; i++) { g.update(); if (v.onGround) land = Math.round(v.y + 40); } g.keys.KeyS = false; return { land, plat: q.y }; };
   const air = fallOnto((g, v) => g.startAttack(v, 'nair'));
-  todo('M1-TECH-04: an aerial (nair) falling onto a soft platform with down held lands on it (Melee: no falling through during an aerial attack)', air.land === air.plat, `landed at ${air.land}, platform ${air.plat}`);
+  check('M1-TECH-04: an aerial (nair) falling onto a soft platform with down held lands on it (Melee: no falling through during an aerial attack)', air.land === air.plat, `landed at ${air.land}, platform ${air.plat}`);
   const plain = fallOnto(() => {}), straight = fallOnto((g) => { g.keys.KeyL = true; g.update(); g.keys.KeyL = false; });
   check('M1-TECH-04 (guard): falling with down held and no attack passes through a soft platform (Melee), also with a straight-down air dodge', plain.land !== plain.plat && straight.land !== straight.plat, `plain landed at ${plain.land}, air dodge at ${straight.land}, platform ${plain.plat}`);
   const drop = (() => { const { g } = scenario(); const v = p(g, 0), q = g.platforms()[1]; Object.assign(v, { x: q.x + 60, y: q.y - 40, vx: 0, vy: 0, onGround: true, onSoft: true }); steps(g, 20);
@@ -3671,7 +3671,7 @@ function poseOf(g, q) {
   check('M1-MOV-08 (guard): standing on a soft platform and holding down still drops through it (until [READY] M1-MOV-07 makes the keyboard drop a double tap, section 132)', dropOK, `fell ${drop} in 8 frames`);
 }
 
-// ---------- 113. [READY] ROADMAP M1-HIT-06: respawn invincibility (hits connect, do nothing) vs intangibility (TODO until assigned and verified) ----------
+// ---------- 113. ROADMAP M1-HIT-06: respawn invincibility (hits connect, do nothing) vs intangibility (verified at review 85452f3) ----------
 {
   const jabAt = (prep) => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); prep(g, v);
     a.x = v.x - 35; a.y = v.y; a.facing = 1; a.onGround = true; v.facing = -1;
@@ -3681,12 +3681,12 @@ function poseOf(g, q) {
   const respawned = (g, v) => { v.x = -3000; g.update(); steps(g, 40); v.vx = 0; v.vy = 0; };
   const early = jabAt((g, v) => { respawned(g, v); }), late = jabAt((g, v) => { respawned(g, v); steps(g, 100); });
   const roll = jabAt((g, v) => { g.startAction(v, 'roll'); steps(g, 3); });
-  todo('M1-HIT-06: a jab on a player 40 frames after respawning connects (attacker hitlag) but deals no damage or knockback (Melee respawn invincibility, 120 frames; SmashWiki "Invincibility"); 140 frames after, it hits normally',
+  check('M1-HIT-06: a jab on a player 40 frames after respawning connects (attacker hitlag) but deals no damage or knockback (Melee respawn invincibility, 120 frames; SmashWiki "Invincibility"); 140 frames after, it hits normally',
     early.lag > 0 && early.dmg === 0 && early.kb === 0 && late.dmg > 0, `at 40f: attacker hitlag ${early.lag}, dmg ${early.dmg}, kb ${early.kb}; at 140f: dmg ${late.dmg}`);
   check('M1-HIT-06 (guard): a jab on a rolling (intangible) player passes through: no attacker hitlag, no damage', roll.lag === 0 && roll.dmg === 0, `hitlag ${roll.lag}, dmg ${roll.dmg}`);
 }
 
-// ---------- 114. [READY] ROADMAP M1-GRAB-04: Melee pummel, 3% every 24 frames; jumps out of states (TODO until assigned and verified) ----------
+// ---------- 114. ROADMAP M1-GRAB-04: Melee pummel, 3% every 24 frames; jumps out of states (TODO until assigned and verified) ----------
 {
   const { g, a, v } = grabbed(); v.hp = 100; if (a.grabInfo) a.grabInfo.timer = 999; steps(g, 6);
   const hits = []; let h0 = v.hp, live = 0; const lens = [];
@@ -3694,7 +3694,7 @@ function poseOf(g, q) {
     const isP = a.action && a.action.type === 'pummel'; if (wasP && !frozen) live++; if (wasP && (!isP || a.action.t < 2) && live > 2) { lens.push(live); live = 0; }
     if (v.hp > h0) { hits.push(+(v.hp - h0).toFixed(2)); h0 = v.hp; } }
   g.keys.KeyJ = false;
-  todo('[READY] M1-GRAB-04: each pummel deals 3% and its animation runs 24 frames (not counting hitlag) (Melee: every pummel 3%, most last 24 frames; SmashWiki "Pummel")',
+  todo('M1-GRAB-04: each pummel deals 3% and its animation runs 24 frames (not counting hitlag) (Melee: every pummel 3%, most last 24 frames; SmashWiki "Pummel")',
     hits.length >= 4 && hits.every(h => h === 3) && lens.length >= 3 && lens.every(n => Math.abs(n - 24) <= 1), `damage ${hits.join(',')}; animation frames ${lens.join(',')}`);
   // M1-MOV-11: jump-cancellable states that exist today (Melee: walk, initial dash, run, crouch, shield yes; landing lag and spot dodge no)
   const jumpFrom = setup => { const k = boot(); ground(k); const q = p(k, 0); setup(k, q);
@@ -3726,28 +3726,28 @@ function poseOf(g, q) {
   check('M1-EDGE-16 (part): in 36 CPU matches (2 stages x 3 fighters x 3 levels x 2 scripts, up to 5000 frames) the CPU never stays frozen for 600 frames', stuck.length === 0, stuck.join(', ') || '0/36 stuck');
 }
 
-// ---------- 115. [READY] ROADMAP M1-ATK-03: A during a dash or run = dash attack (TODO until assigned and verified) ----------
+// ---------- 115. ROADMAP M1-ATK-03: A during a dash or run = dash attack (TODO until assigned and verified) ----------
 {
   const route = (n, walk) => { const g = boot(); ground(g); const a = p(g, 0);
     if (walk) { g.keys.KeyD = true; steps(g, n); } else { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, n); }
     g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; let seen = null; for (let i = 0; i < 10 && !seen; i++) { g.update(); seen = a.attackType; } g.keys.KeyD = false; return seen; };
   const r = { dash3: route(3), dash8: route(8), run25: route(25), walk: route(10, true) };
-  todo('[READY] M1-ATK-03: tapping A during an initial dash (3 or 8 frames in) or a run (25 frames in) = dash attack on the keyboard (today the run slows below the 6.5 cut-off before the tap resolves, so it is an ftilt)',
+  todo('M1-ATK-03: tapping A during an initial dash (3 or 8 frames in) or a run (25 frames in) = dash attack on the keyboard (today the run slows below the 6.5 cut-off before the tap resolves, so it is an ftilt)',
     r.dash3 === 'dashatk' && r.dash8 === 'dashatk' && r.run25 === 'dashatk', JSON.stringify(r));
   check('M1-ATK-03 (guard): tapping A while walking is still an ftilt', r.walk === 'ftilt', r.walk);
 }
 
-// ---------- 116. [READY] ROADMAP M1-TECH-05: ledge grabs are counted per player per match (TODO until assigned and verified) ----------
+// ---------- 116. ROADMAP M1-TECH-05: ledge grabs are counted per player per match (TODO until assigned and verified) ----------
 {
   const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
   const a = p(g, 0), m = g.platforms()[0]; let grabs = 0;
   for (let n = 0; n < 5; n++) { Object.assign(a, { x: m.x - 20, y: m.y + 10, vx: 0, vy: 2, onGround: false, ledge: false, action: null, helpless: false, noLedgeT: 0, attackFrame: 0, hitstun: 0 });
     for (let i = 0; i < 20 && !a.ledge; i++) g.update(); if (a.ledge) grabs++; a.ledge = false; a.x = m.x - 120; a.y = m.y + 200; steps(g, 40); }
   const after = a.ledgeGrabs; g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } });
-  todo('[READY] M1-TECH-05: p.ledgeGrabs counts every ledge grab in a match (5 scripted grabs = 5) and a new match starts at 0', grabs === 5 && after === 5 && a.ledgeGrabs === 0 && p(g, 1).ledgeGrabs === 0, `grabs ${grabs}, counter ${after}, after a new match ${a.ledgeGrabs}`);
+  todo('M1-TECH-05: p.ledgeGrabs counts every ledge grab in a match (5 scripted grabs = 5) and a new match starts at 0', grabs === 5 && after === 5 && a.ledgeGrabs === 0 && p(g, 1).ledgeGrabs === 0, `grabs ${grabs}, counter ${after}, after a new match ${a.ledgeGrabs}`);
 }
 
-// ---------- 117. [READY] ROADMAP M1-MOV-01: initial dash, dash-dance, run and run turnaround (TODO until assigned and verified) ----------
+// ---------- 117. ROADMAP M1-MOV-01: initial dash, dash-dance, run and run turnaround (TODO until assigned and verified) ----------
 // Melee (SmashWiki "Dash"): initial dash Mario 10, Fox 11, Bowser 13 frames (Stick, Zip, Brick); reversing during the initial dash starts a new dash the
 // other way (dash-dance); after it the character runs, and reversing a run is a slow turnaround that only a jump interrupts.
 {
@@ -3759,7 +3759,7 @@ function poseOf(g, q) {
   const lastTurn = f => { let last = 0; for (let k = 3; k <= 22; k++) if (turnsAt(f, k)) last = k; else break; return last; };
   // the keyboard reversal is a double tap: its dash input registers 2 updates after the reversal starts, so frames into the dash = k + 2 - 2 ... measured: lastTurn - 2
   const ID = { stick: lastTurn('stick') - 2, zip: lastTurn('zip') - 2, brick: lastTurn('brick') - 2 };
-  todo('[READY] M1-MOV-01: a reversal is an instant dash the other way only inside the initial dash: up to frame 10 (Stick) / 11 (Zip) / 13 (Brick) after the dash started (+-1)',
+  todo('M1-MOV-01: a reversal is an instant dash the other way only inside the initial dash: up to frame 10 (Stick) / 11 (Zip) / 13 (Brick) after the dash started (+-1)',
     Math.abs(ID.stick - 10) <= 1 && Math.abs(ID.zip - 11) <= 1 && Math.abs(ID.brick - 13) <= 1, JSON.stringify(ID));
   // dash-dance: reversal every 8 frames for 120 frames stays in a small band
   const g = mk('stick'), a = p(g, 0), x0 = a.x; let lo = 0, hi = 0, dir = 1, n = 2; tapDash(g, dir);
@@ -3770,11 +3770,11 @@ function poseOf(g, q) {
   const t = mk('stick'), b = p(t, 0); tapDash(t, 1); steps(t, 23); const xr = b.x; tapDash(t, -1);
   let fwd = 0, flipAt = -1; for (let i = 0; i < 40; i++) { const x = b.x; t.update(); if (b.x > x) fwd++; if (flipAt < 0 && b.facing === -1) flipAt = i; }
   for (const key in t.keys) t.keys[key] = false;
-  todo('[READY] M1-MOV-01: reversing a run is a run turnaround: the player keeps sliding forward >= 4 frames and turns only after >= 10 frames (no instant reversal)', fwd >= 4 && flipAt >= 10, `forward frames ${fwd}, facing flipped after ${flipAt} frames, slid ${Math.round(b.x - xr)}`);
+  todo('M1-MOV-01: reversing a run is a run turnaround: the player keeps sliding forward >= 4 frames and turns only after >= 10 frames (no instant reversal)', fwd >= 4 && flipAt >= 10, `forward frames ${fwd}, facing flipped after ${flipAt} frames, slid ${Math.round(b.x - xr)}`);
   // a jump interrupts the run turnaround
   const j = mk('stick'), c = p(j, 0); tapDash(j, 1); steps(j, 23); tapDash(j, -1); steps(j, 3); const midTurn = c.vx > 0 && c.facing === 1;
   j.keys.KeyW = true; let air = false; for (let i = 0; i < 8; i++) { j.update(); if (!c.onGround) air = true; } for (const key in j.keys) j.keys[key] = false;
-  todo('[READY] M1-MOV-01: a jump during the run turnaround (still sliding forward, 5 frames in) interrupts it: airborne within 8 frames', midTurn && air, `mid-turnaround ${midTurn}, airborne ${air}`);
+  todo('M1-MOV-01: a jump during the run turnaround (still sliding forward, 5 frames in) interrupts it: airborne within 8 frames', midTurn && air, `mid-turnaround ${midTurn}, airborne ${air}`);
 }
 
 // ---------- 118. [READY] ROADMAP M1-MOV-12: ceiling tech (TODO until assigned and verified) ----------
@@ -4212,17 +4212,35 @@ function poseOf(g, q) {
   check('M0-HIT-09e (guard): a tumbling victim launched into the wall 80 below the top stops at the wall line and bounces off (kbVx < 0)', minGap >= -0.5 && kbAfter !== null && kbAfter < 0, `min gap ${minGap.toFixed(1)}, kbVx after ${kbAfter && kbAfter.toFixed(1)}`);
 }
 
-// ---------- 142. Review 717728e findings: SUDDEN DEATH banner timed by the sim; powershield fields in both player literals (TODO until assigned and verified) ----------
+// ---------- 142. Review 717728e findings: SUDDEN DEATH banner timed by the sim; powershield fields in both player literals (verified at review 85452f3) ----------
 {
   // Banner: 90 sim frames (1.5 s) however often the game renders. At 717728e render() decrements suddenDeathMsgT, so two renders per update halve it.
   const { g } = scenario(); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1; a.x = -3000; b.x = 6000; g.update();
   let shown = 0; for (let i = 0; i < 150; i++) { g.update(); g.render(); g.render(); if (g.el('msg').textContent === 'SUDDEN DEATH') shown++; }
   const none = (() => { const { g: h } = scenario(); let n = 0; for (let i = 0; i < 30; i++) { h.update(); h.render(); h.render(); if (h.el('msg').textContent === 'SUDDEN DEATH') n++; } return n; })();
-  todo('R717-1: the SUDDEN DEATH banner stays up 88-90 updates after a double last-stock KO, rendered twice per update (timer counted in simStep, render() only reads it), and never shows in a normal match',
+  check('R717-1: the SUDDEN DEATH banner stays up 88-90 updates after a double last-stock KO, rendered twice per update (timer counted in simStep, render() only reads it), and never shows in a normal match',
     shown >= 88 && shown <= 90 && none === 0, `shown for ${shown} updates (2 renders each), normal match ${none}`);
   // Spec of M1-DEF-03 asked for shieldAge: 0 and powershieldT: 0 in BOTH player literals; 721d12b added them to P1's only.
   const f = boot(); const lit = [0, 1].map(i => [p(f, i).shieldAge, p(f, i).powershieldT]);
-  todo('R717-2: a freshly booted game has shieldAge 0 and powershieldT 0 on both players (player literals)', JSON.stringify(lit) === '[[0,0],[0,0]]', JSON.stringify(lit));
+  check('R717-2: a freshly booted game has shieldAge 0 and powershieldT 0 on both players (player literals)', JSON.stringify(lit) === '[[0,0],[0,0]]', JSON.stringify(lit));
+}
+
+// ---------- 143. Review 85452f3 findings: M1-HIT-06 follow-ups (invincible players can't be grabbed; training reset clears invincibility) (TODO until assigned and verified) ----------
+{
+  // 85452f3's CHANGELOG says "Grab victim test excludes invincible players" and "cleared in trainingReset"; the diff has neither.
+  const grabAt = wait => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); v.x = -3000; g.update(); steps(g, wait);
+    for (let i = 0; i < 60 && !v.onGround; i++) g.update();   // respawned player settles on the stage
+    steps(g, 20);   // past the respawn landing lag (the KO slow-motion also halves the countdown at first)
+    v.vx = 0; a.x = v.x - 35; a.y = v.y; a.vx = 0; a.onGround = true; a.facing = 1; a.action = null; a.attackType = null;
+    tap(g, 'KeyZ', 2); const inv = v.invincible; let got = false; for (let i = 0; i < 12; i++) { g.update(); if (v.action && v.action.type === 'grabbed') got = true; }
+    return { inv, got }; };
+  const e = grabAt(20), l = grabAt(240);
+  todo('R854-1: a grab on a player still invincible after respawning whiffs (Melee: invincible hurtboxes cannot be grabbed); once invincibility ends the same grab works',
+    e.inv > 0 && !e.got && l.inv === 0 && l.got, `invincible ${e.inv}: grabbed ${e.got}; invincible ${l.inv}: grabbed ${l.got}`);
+  const t = boot(); const tr = t.opt('trainingReset'); [0, 1].forEach(i => { p(t, i).invincible = 77; });
+  if (typeof tr === 'function') tr();
+  todo('R854-2: the training reset (trainingReset) clears invincible on both players, as it clears intangible', typeof tr === 'function' && p(t, 0).invincible === 0 && p(t, 1).invincible === 0,
+    typeof tr === 'function' ? `[${p(t, 0).invincible},${p(t, 1).invincible}]` : 'trainingReset missing');
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

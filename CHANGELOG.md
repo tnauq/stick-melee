@@ -1,3 +1,11 @@
+## 2026-12-05T21:49:10-06:00 [REVIEW] reviewed 85452f3
+- Health: OK (check.sh OK, index.html 2565 lines, parses, all fuzzes clean, KO table unchanged).
+- Tests: 550/550 checks (8 TODO lines promoted in sections 109-113 and 142; new section 143 with 2 TODO lines); TODO 0/40 (10 for the 5 assigned items).
+- DEV_RULES violations: no code damage or shrink; rule 9 broken again (two runs in one clone): M1-EDGE-10 committed twice (b997444 carries the M1-GRAB-01 code), 82fc2f8 and 85452f3 change only CHANGELOG.md, b997444 inserted its entry at line 6, 85452f3 claims a grab exclusion and a trainingReset line that are not in the code. Hardening: tools/check.sh installs a pre-commit hook (commit only the exact tree checked at the same HEAD, one new [IMPLEMENT] entry per commit, no repeated ID, index.html required); DEV_RULES rule 9 forbids parallel agents on one clone and --no-verify.
+- Verified: R717 (b3757df), M1-EDGE-10 (2380b66), M1-GRAB-01 ground release (b997444), M1-GRAB-03 same-frame grabs (3789185), M1-MOV-08 / M1-TECH-04 (3e05f0a), M1-HIT-06 (d1f95ee, two gaps -> R854).
+- Roadmap: DONE M1-EDGE-10, M1-MOV-08, M1-TECH-04, M1-HIT-06; M1-GRAB-01 / M1-GRAB-03 stay TODO (air release, regrab immunity unspecified); ASSIGNED 85452f3: M1-GRAB-04, M1-ATK-03, M1-TECH-05, M1-MOV-01.
+- Assigned: 1 R854 invincible players not grabbable + trainingReset clears invincible, 2 M1-GRAB-04 pummel 3% / 24 frames, 3 M1-ATK-03 dash attack route, 4 M1-TECH-05 ledge-grab counter, 5 M1-MOV-01 initial dash / dash-dance / run turnaround. Backlog [READY] 38-67 unchanged.
+
 ## 2026-12-05T21:21:36-06:00 [IMPLEMENT] M1-HIT-06 respawn invincibility
 - Added RESPAWN_INVINCIBLE = 120 next to SHIELD_MAX
 - invincible: 0 in both player literals

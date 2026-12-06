@@ -441,7 +441,7 @@ The goal: a Melee player picks up Stick and finds every competitive technique wh
 ## M1 movement
 
 ### M1-MOV-01 Initial dash and dash-dance
-status: ASSIGNED d0c27b6 ([READY] item 37; tests section 117)
+status: ASSIGNED 85452f3 (pass item 5, tests section 117)
 area: move   deps: M0-MOV-03, M0-INPUT-02   size: M
 why: Melee neutral is built on dash-dancing: during the initial dash (Fox 11 frames, Marth 15 [verify]) a flick the other way starts a new initial dash in the opposite direction with no turnaround.
 spec: New ground states `dash` (initial dash, per-fighter `initialDash` frames, fixed speed curve: an impulse on frame 1 up to the fighter's `dash` speed) and `run` (after the initial dash if the stick is still held past `STICK.dash`). A flick opposite during `dash` = new `dash` the other way, so it can be repeated indefinitely. Stick 10 frames, Zip 11, Brick 13 (Melee Mario / Fox / Bowser, SmashWiki "Dash"; corrected 2026-12-05).
@@ -493,7 +493,7 @@ done when: tests for the slow-down crouch (no drop), a flick drop, shield drop, 
 phone: a downward swipe on the stick drops. Holding the stick down slowly crouches. Holding S plus a down swipe = shield drop.
 
 ### M1-MOV-08 Waveland
-status: ASSIGNED 717728e (pass item 5, tests section 112)
+status: DONE 3e05f0a
 area: move   deps: M0-DEF-04   size: S
 why: Melee: an air dodge diagonally onto a platform (rising through it, or falling onto it) lands with wavedash momentum and 10 frames of landing lag. Air dodging down through a soft platform from above can land on it. Check that ours works on soft platforms.
 spec: Air dodge collision with soft platforms: an air dodge moving downward or at a sideways angle onto a soft platform lands on it. An air dodge into a platform from below while moving upward passes through.
@@ -547,7 +547,7 @@ spec: `jab2` and `jab3` attacks, each started by an A press during the previous 
 done when: tests: A pressed 3 times in time does 3 different moves. The rapid jab hits every 3 frames while A is held, ending 6 frames after release.
 
 ### M1-ATK-03 Dash attack, dash cancel options
-status: ASSIGNED 0556692 (dash attack route: [READY] item 35, tests section 115; JC up-smash / JC grab routes still TODO)
+status: ASSIGNED 85452f3 (dash attack route: pass item 3, tests section 115; JC up-smash / JC grab routes still TODO)
 area: atk   deps: M1-MOV-01   size: S
 why: Melee: A during initial dash = dash attack. During run = dash attack. A smash during initial dash = an upsmash/fsmash out of dash [verify: fsmash out of dash is possible only after a dash-dance flick]. Jump-cancelled upsmash (JC upsmash) out of run.
 spec: Implement the routing table: initial dash + A = dash attack. Run + up-flick-A = JC upsmash (jump then upsmash on jumpsquat frame 1). Run + shield then A = JC grab.
@@ -722,7 +722,7 @@ spec: Per hitbox `flip`: 'facing' (default), 'away' (direction from the attacker
 done when: test: dsmash sends a target behind the attacker backward.
 
 ### M1-HIT-06 Invulnerable vs intangible
-status: ASSIGNED 717728e (pass item 6, tests section 113)
+status: DONE d1f95ee (follow-up R854 in pass 85452f3: invincible players cannot be grabbed, trainingReset clears invincible)
 area: hit   deps: -   size: S
 why: Melee distinguishes intangible (hitboxes pass through, no hitlag) and invincible (hit connects, attacker gets hitlag, victim takes nothing). Respawn and ledge grabs are invincible; rolls and dodges are intangible [verify per case]. Ours has only `intangible`.
 spec: `p.invincible` separate from `p.intangible`. Invincible victims cause attacker hitlag, a spark, and no damage. Debug overlay colours: blue = intangible, green = invincible.
@@ -745,7 +745,7 @@ done when: tests: the max time on the platform, the leave-on-input behaviour, an
 ## M1 grabs
 
 ### M1-GRAB-01 Grab release (ground and air)
-status: ASSIGNED 717728e (ground release, pass item 3, tests section 110; air release still unspecified)
+status: TODO (ground release DONE b997444 (its code was committed under the M1-EDGE-10 title), verified review 85452f3; air release still unspecified)
 area: grab   deps: M0-GRAB-01   size: S
 why: Melee: escaping a grab normally = grab release: both players pushed apart, the victim in a ground release (both actionable shortly after) or, if the grabber is near the edge, the victim ends up in the air (air release). Ours: a `release` action of 14 frames, probably ground only.
 spec: Ground release (SmashWiki "Grab release"): both players 29 frames of lag, pushed apart, no frame advantage. Air release: if the victim's position after release is off the stage, the victim is airborne with a fixed upward velocity and can act.
@@ -759,17 +759,17 @@ spec: Grab input during jumpsquat cancels the jump into `grab`. Shield + A alrea
 done when: test: run, jump, Z on jumpsquat frame 1 = standing grab (not a dash grab).
 
 ### M1-GRAB-03 Grab vs grab, grab immunity, regrab
-status: ASSIGNED 717728e (same-frame grabs = lower port, pass item 4, section 111; regrab immunity still unspecified)
+status: TODO (same-frame grabs = lower port DONE 3789185, verified review 85452f3; regrab immunity still unspecified [verify])
 area: grab   deps: -   size: S
 why: Melee: two simultaneous grabs = both grab, and the result is a grab clank (both pushed back). A player who escaped a grab can't be regrabbed for a few frames? [verify]
 spec (corrected 2026-12-05, SmashWiki "Port"): Melee has no grab clank: same-frame mutual grabs go to the lower port. After a grab release, grab immunity [verify].
 done when: tests for a simultaneous grab and for a regrab after release.
 
 ### M1-GRAB-04 Pummel speed and pummel damage per fighter
-status: ASSIGNED 0556692 ([READY] item 34: Melee pummel 3% / 24 frames for every fighter; tests section 114)
+status: ASSIGNED 85452f3 (pass item 2, tests section 114)
 area: grab   deps: M0-GRAB-03   size: S
 why: Pummel = 2 damage every 16 frames for everyone. Melee varies (fast weak pummels, slow strong ones).
-spec (corrected 2026-12-05, SmashWiki "Pummel"): in Melee every pummel deals 3% and most last 24 frames, so no per-fighter variety: 3% / 24 frames for all. Stale-move counting of pummels: [verify].
+spec (corrected 2026-12-05, SmashWiki "Pummel"): in Melee every pummel deals 3% and most last 24 frames, so no per-fighter variety: 3% / 24 frames for all. Stale-move counting of pummels (review 85452f3, SmashWiki "Pummel": "all pummels deal 3%", pummels are used "to restore moves from stale-move negation"): pummels enter the stale queue, their own damage stays a flat 3%.
 done when: the golden table includes pummels.
 
 ### M1-GRAB-05 Throws at 4 players hit bystanders
@@ -804,14 +804,14 @@ spec: When a landing-lag state starts on a platform and the player's momentum ca
 done when: test: a fair landed at the edge with outward momentum ends landing lag when leaving the platform.
 
 ### M1-TECH-04 Platform cancel and platform fall-through aerials
-status: ASSIGNED 717728e (aerials land with down held, pass item 5, section 112)
+status: DONE 3e05f0a
 area: tech   deps: M1-MOV-07   size: S
 why: Melee: holding down during an aerial landing on a soft platform passes through (no landing). Fast-falling through platforms needs down held.
 spec: Down held past `STICK.platformDrop` while falling = pass through soft platforms. Not on the main stage.
 done when: tests: falling with down held passes through a soft platform. Neutral lands.
 
 ### M1-TECH-05 Ledge stall and planking (rules-limited)
-status: ASSIGNED 0556692 (counter: [READY] item 36, tests section 116; the limit itself is M3-RULE-05)
+status: ASSIGNED 85452f3 (counter: pass item 4, tests section 116; the limit itself is M3-RULE-05)
 area: tech   deps: M0-LEDGE-01   size: S
 why: Melee allows ledge stalling (grab, drop, regrab with invincibility each time). Tournament rule sets limit ledge grabs to 60 in timeouts [verify: LGL rule]. Needed for Competitive presets.
 spec: Count ledge grabs per player per match (`p.ledgeGrabs`). The rule set's LGL decides a timeout tiebreak (M3-RULE-05).
@@ -1135,7 +1135,7 @@ spec: Holding the stick while tapping A and B at once, sliding a finger from A t
 done when: browser-check with synthetic multi-touch sequences: after all fingers are lifted, every touch input is false.
 
 ### M1-EDGE-10 Rematch state leaks
-status: ASSIGNED 717728e (pass item 2, tests section 109)
+status: DONE 2380b66
 area: rules   deps: -   size: S
 spec: After a match: start a rematch and compare every player field with a freshly started match (same settings). Known risks: `staleQueue`, `ledgeGrabs`, `wallJumped`, decals, slowmo, duck timers, `cpuLedgeWait`, training stats.
 done when: test: the state hash at frame 0 of a rematch equals that of a fresh start.

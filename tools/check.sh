@@ -135,4 +135,36 @@ if (bad.length) console.log(bad.join(" "));
   [ -z "$ord" ] || fail "a later item passes while earlier assigned item(s) are unfinished: $ord. Do the items in REVIEW.md order. If you really cannot finish one, write \"SKIPPED <ID>\" with its TODO output and what you tried in your CHANGELOG entry (DEV_RULES 4a)."
 fi
 
+# Review 85452f3: the pass after review 717728e again looks like two runs in one clone (EDGE-10 and HIT-06 committed twice,
+# b997444 "M1-EDGE-10" carries the M1-GRAB-01 code, 82fc2f8 / 85452f3 change only CHANGELOG.md, b997444 inserted its entry at
+# line 6). Those commits were never checked: check.sh passed on another tree. So check.sh now stamps exactly what it checked
+# (HEAD + index.html + CHANGELOG.md) and installs a git pre-commit hook that refuses any commit whose staged files or HEAD differ
+# from the last successful check, or that repeats an item entry / has an entry without index.html. Never use --no-verify.
+if [ "${REVIEWER:-0}" != "1" ] && [ -d .git ]; then
+  printf '%s %s %s\n' "$(git rev-parse HEAD)" "$(git hash-object "$F")" "$(git hash-object CHANGELOG.md)" > .git/stick-checked
+  mkdir -p .git/hooks
+  cat > .git/hooks/pre-commit <<'HOOK'
+#!/usr/bin/env bash
+# Installed by tools/check.sh (reviewer-owned). Do not edit or bypass (no --no-verify): DEV_RULES rule 9.
+cd "$(git rev-parse --show-toplevel)" || exit 1
+no() { echo "pre-commit REFUSED: $*"; exit 1; }
+[ -f .git/stick-checked ] || no "run bash tools/check.sh first."
+read -r h fi ch < .git/stick-checked
+[ "$h" = "$(git rev-parse HEAD)" ] || no "HEAD moved since your last bash tools/check.sh. Run the check again right before every commit. If the new HEAD commit is not yours, another run is working in this clone: stop and commit nothing."
+[ "$fi" = "$(git rev-parse :index.html)" ] && [ "$ch" = "$(git rev-parse :CHANGELOG.md)" ] || no "the staged index.html / CHANGELOG.md are not what bash tools/check.sh checked. Stage exactly the checked files (git add index.html CHANGELOG.md) or run the check again."
+git diff --cached --name-only | grep -qvE '^(index\.html|CHANGELOG\.md)$' && no "only index.html and CHANGELOG.md may be committed by the implementer: $(git diff --cached --name-only | tr '\n' ' ')"
+newhdr=$(git diff --cached HEAD -- CHANGELOG.md | grep -E '^\+## .*\[IMPLEMENT\]')
+if [ -n "$newhdr" ]; then
+  [ "$(printf '%s\n' "$newhdr" | wc -l)" -eq 1 ] || no "one [IMPLEMENT] entry per commit."
+  if git diff --cached --quiet HEAD -- index.html && ! git diff --cached HEAD -- CHANGELOG.md | grep -q '^+.*SKIPPED'; then no "an [IMPLEMENT] entry without an index.html change (unless it says SKIPPED <ID>)."; fi
+  pend=$(git show HEAD:CHANGELOG.md | awk '/^## .*\[REVIEW\]/{exit} {print}' | grep -E '^## .*\[IMPLEMENT\]')
+  for id in $(printf '%s\n' "$newhdr" | grep -oE '\b(M[0-9P]|R[0-9]+)-[A-Z0-9]+(-[0-9]+[a-z]?)?\b' | sort -u); do
+    printf '%s\n' "$pend" | grep -qE "(^|[^A-Za-z0-9-])$id([^A-Za-z0-9]|$)" && no "$id already has an [IMPLEMENT] entry in this pass."
+  done
+fi
+exit 0
+HOOK
+  chmod +x .git/hooks/pre-commit
+fi
+
 echo "OK: $F is $new lines (was $old), script parses, tests pass. Safe to commit."
