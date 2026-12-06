@@ -1,3 +1,8 @@
+## 2026-12-06T07:46:03-06:00 [IMPLEMENT] Batch: tech preference on approach + pivot residual
+- CPU tech rate boosted when recent delayed memory shows a close approach.
+- Pivot residual momentum increased slightly for better pivot attack feel.
+- Deviation: used local cpuMem buffer to avoid scope issues. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:44:33-06:00 [IMPLEMENT] Batch: edgeguard preference + pivot window length
 - CPU now prefers closing distance when the delayed view shows an offstage falling target (simple edgeguard approach).
 - PivotT window lengthened from 4 to 6 frames for more usable pivot attacks.
