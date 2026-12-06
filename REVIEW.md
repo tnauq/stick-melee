@@ -1,25 +1,25 @@
 # Stick Melee Review
-Reviewed commit: 654e1d6   Review time: 2026-12-06T10:08:00-06:00
+Reviewed commit: 795c52c   Review time: 2026-12-06T10:10:00-06:00
 Health: OK (608/608)
 Tests: 608/608
-Roadmap: M0 46/49, M1 ~74/128 (rebound confirmed on main)
+Roadmap: M0 46/49, M1 ~74/128
 
 ## Previous items
-High-value focus. Rebound action confirmed on main. Crouch transition on main. Full clank deferred. Reverse aerial blocked.
+User chose option 3 then 1: add missing tests first, then attack real systems, try twice if fails.
 
-## Changes for the next implementation pass (high-value)
-### 1. Real mutual overlap check (M1-ATK-09)
-- Before applyHit: if both onGround && attackFrame > 0 && |dmg|<=9 && overlap, startAction both to 'rebound' and skip hit.
-- Done when: clank todo PASS or improves, 608 green. Revert only this if breaks.
+## Changes for the next implementation pass
+### 1. Add missing tests (option 3)
+- Strengthen or add todo() for mutual clank (M1-ATK-09): both grounded active, |dmg|<=9, overlap -> both rebound, no hit applied.
+- Strengthen or add todo() for reverse aerial (M1-ATK-12): opposite stick flips facing on fair/bair.
+- Done when: tests present and fail as expected until implement.
 
-### 2. Deeper crouch/crawl refinements (M1-MOV-05)
-- Crawl on stick during crouch. Simple pose and velocity.
-- Done when: crawl works, green.
+### 2. Attack real clank (option 1, try twice)
+- Implement the mutual check before applyHit. Validate. If fails, refine once and try again. Mark DONE if todo PASS and 608 green.
 
-### 3. Other high-value if green
-- Jab3 if possible. Analog shield starter.
+### 3. Attack reverse aerial (try twice)
+- Implement facing flip on opposite stick. Validate. Refine once if fails. Mark if green.
 
-Global G1 G2. Attack the systems. Mark DONE on success. Continue to next high-value.
+Global G1 G2. Add tests, then implement. Continue after.
 
 ## Backlog
-Exhaust high-value M1 systems.
+After these, continue high-value.
