@@ -946,7 +946,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     }
     dealt = dmg * attacker.staleMult;
   }
-  victim.hp += dealt;
+  victim.hp = Math.min(999, victim.hp + dealt);
   let kb = meleeKB(victim.hp, dmg, bkb, kbg, victim.s ? victim.s.weight : WEIGHT);
   // Training mode: combo counter and lastMove
   if (gameMode === 'training' && attacker.id === 0) {
@@ -1491,7 +1491,7 @@ function stepAction(p) {
         }
       }
       v.x = p.x + p.facing * off; v.y = p.y + oy; v.vx = 0; v.vy = 0; v.onGround = p.onGround;
-      if (a.type === 'pummel' && a.t === 6) { v.hp += staledDamage(p, 'pummel', 2); pushStale(p, 'pummel'); v.hitstop = 4; p.hitstop = 4; v.hudShake = 6; emit('particles', v.x, v.y - 30, 4, p.facing); emit('blood', v.x, v.y - 30, 3, p.facing, -0.5, 2); emit('sfx', 'hit', 2, false); }
+      if (a.type === 'pummel' && a.t === 6) { v.hp = Math.min(999, v.hp + staledDamage(p, 'pummel', 2)); pushStale(p, 'pummel'); v.hitstop = 4; p.hitstop = 4; v.hudShake = 6; emit('particles', v.x, v.y - 30, 4, p.facing); emit('blood', v.x, v.y - 30, 3, p.facing, -0.5, 2); emit('sfx', 'hit', 2, false); }
       if (a.type !== 'throw') {
         g.timer--;
         if (g.timer <= 0) { releaseGrab(p, true); startAction(p, 'release'); }

@@ -1,3 +1,12 @@
+## 2026-12-05T19:22:50-06:00 [IMPLEMENT] M1-EDGE-14 percent caps at 999
+- applyHit: victim.hp = Math.min(999, victim.hp + dealt)
+- pummel: v.hp = Math.min(999, v.hp + staledDamage(...))
+- No other hp += sites
+- check.sh: OK (530 passed)
+- TODOs:
+  TODO-PASS  M1-EDGE-14: percent never exceeds 999 (Melee cap): an 18% hit at 997% and three 2% hits at 998.5%  (after fsmash-size hit 999, after 2% hits 999)
+  PASS  M1-EDGE-14: a 999% hit straight into the side of the stage never puts the body inside the stage (30 frames)  (0 frames inside, kbVx -22.2)
+
 ## 2026-12-05T19:21:40-06:00 [IMPLEMENT] M1-TECH-03 edge cancel
 - In simStep, right after onLand call: if left ground while action is landing, clear action (edge cancel)
 - check.sh: OK (530 passed)
