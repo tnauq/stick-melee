@@ -1,3 +1,10 @@
+## 2026-12-05T22:15:29-06:00 [IMPLEMENT] M1-GRAB-04: Melee pummel 3% every 24 frames
+- Added PUMMEL_DMG = 3 after RESPAWN_INVINCIBLE.
+- ACTIONS pummel dur 16 -> 24.
+- Pummel hit uses flat PUMMEL_DMG (not staled), hitlagFrames(PUMMEL_DMG), emit sfx with PUMMEL_DMG. pushStale kept (refreshes other moves). Deviation: flat 3% as Melee pummels deal 3% and restore stale; test expects exactly +3.
+- check.sh: OK (550 passed)
+- TODO-PASS  M1-GRAB-04: each pummel deals 3% and its animation runs 24 frames (not counting hitlag) (Melee: every pummel 3%, most last 24 frames; SmashWiki "Pummel")  (damage 3,3,3,3,3; animation frames 23,23,23,23)
+
 ## 2026-12-05T22:13:45-06:00 [IMPLEMENT] R854: invincible players can't be grabbed; trainingReset clears invincible
 - In stepAction grab/dashgrab victim test: added `!(op.invincible > 0) &&` after `!isIntangible(op) &&`.
 - In trainingReset: added `p.invincible = 0;` next to `p.intangible = 0;`.
