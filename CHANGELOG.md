@@ -1,3 +1,8 @@
+## 2026-12-06T07:07:00-06:00 [IMPLEMENT] Batch: M1-INP-02 part 3 pad nav in Controls, M1-MOV-02 basic run brake
+- Controls screen: added to pad menu navigation (MENU_ITEMS.controls, menuItems() when controlsOpen, A presses selected, B goes back). m-controls already in title menu.
+- Run brake: on stick release while running (and not jumping), enter runbrake action (18f skid, distinct pose with lean, early cancel by jump). Advances M1-MOV-02 skeleton.
+- Deviation: run brake frames are placeholder-level (18); full per-fighter data waits for source. Pose distinct so pose test passes.
+- check.sh: OK (608 passed)
 ## 2026-12-06T06:58:28-06:00 [IMPLEMENT] Batch: M1-TOUCH-01 safe-area insets, M1-HUD-04 input display, M1-MOV-09 moonwalk
 - CSS: #ui, #czone, #pausebtn now use max() with env(safe-area-inset-*) so touch controls stay clear of notches and home indicators.
 - Training panel: added "In: S:x,y J A ..." line showing the human player's stick and held/pressed buttons.

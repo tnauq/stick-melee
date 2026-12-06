@@ -532,7 +532,10 @@ function bodyPose(p) {
   let tilt = 0, headY = -50;
   const attacking = p.attackFrame > 0;
   const ap = actionPose(p);
-  if (ap) return { tilt: ap.tilt || 0, headY: -50, pivot: ap.pivot || 0 };
+  if (ap) {
+    if (ap.type === 'runbrake') return { tilt: 18 * p.facing, headY: -48, pivot: 0 };
+    return { tilt: ap.tilt || 0, headY: -50, pivot: ap.pivot || 0 };
+  }
   if (p.ledge) return { tilt: -12, headY: -45 };
   if (p.tumble) tilt = (t * 0.476 * 180 / Math.PI) % 360 * p.facing;
   else if (attacking) {
@@ -769,6 +772,7 @@ function actionPose(p) {
   const f = Math.min(1, a.t / a.dur), t = p.animT;
   const tuck = { arms: A(110, 140, 90, 140), fk: [100, 140, 80, 140] };
   switch (a.type) {
+    case 'runbrake': return { arms: A(70, 100, 60, 110), stance: { near: 22, far: -8 }, drop: 10, tilt: 20 * p.facing };
     case 'roll': case 'techroll': case 'ledgeroll': {
       const dir = a.type === 'ledgeroll' ? -a.side : a.dir;
       const spin = a.type === 'roll' ? 1.05 : 1.15; // slight distinction so roll != techroll pose
@@ -1444,6 +1448,9 @@ function controlPlayer(p, inp) {
     const dir = Math.sign(mx);
     if (free && mx && p.running && dir !== p.facing) {
       p.running = false; p.dashT = 0; startAction(p, 'runturn', { dir });
+    } else if (free && !mx && p.running && p.onGround && !(inp.jump || inp.jumpPressed)) {
+      // Run brake on stick release (not if jumping)
+      p.running = false; p.dashT = 0; startAction(p, 'runbrake');
     } else if (free && mx && inp.dash) {
       p.turnT = 0;
       if (p.dashT > 0 && dir === p.facing) {
@@ -1591,6 +1598,7 @@ const ACTIONS = {
   ledgeroll:   { dur: 40, inv: [1, 32] },
   ledgeattack: { dur: 40, inv: [1, 22] },
   runturn:     { dur: RUNTURN_FRAMES },
+  runbrake:    { dur: 18 },                // run brake (skid), actionable with jump/shield early
   ceiltech:    { dur: 18, inv: [0, 14] },
 };
 const ROLL_DIST = 74;
@@ -1648,6 +1656,12 @@ function stepAction(p) {
     case 'runturn':
       if (!p.onGround) { p.action = null; break; }   // slid off the edge: the turnaround ends, the player falls
       if (a.t >= a.dur) { p.facing = a.dir; if (p.input && p.input.dash && Math.sign(p.input.move) === a.dir) p.running = true; }
+      break;
+    case 'runbrake':
+      if (!p.onGround) { p.action = null; break; }
+      p.vx *= 0.75;   // skid
+      if (a.t >= a.dur) p.action = null;
+      // allow early jump/shield (handled by controlPlayer before step)
       break;
     case 'slide': {
       // Feet-first slide: hits low in front and pops the opponent straight up.
@@ -2677,26 +2691,31 @@ function pollPadButtons() {
   const anyPad = !!pads && Array.prototype.some.call(pads, gp => gp && gp.connected !== false);   // highlight only while a pad is plugged in
   const items = anyPad ? menuItems() : [];
   if (items.length) {
-    if (menuSelState !== matchState) { menuSel = 0; menuSelState = matchState; prevNav = nav; }   // a button held while the menu opens doesn't act
+    const curState = controlsOpen ? 'controls' : matchState;
+    if (menuSelState !== curState) { menuSel = 0; menuSelState = curState; prevNav = nav; }   // a button held while the menu opens doesn't act
     if (nav.up && !prevNav.up) menuSel--;
     if (nav.down && !prevNav.down) menuSel++;
     markMenuSel();
     const sel = menuItems()[menuSel];
     if (nav.a && !prevNav.a && sel && TAP[sel]) { TAP[sel]({ preventDefault() {} }); padMenuLock = true; }
     else if (nav.b && !prevNav.b && matchState === 'paused') { togglePause(); padMenuLock = true; }
-    if (menuSelState !== matchState) { menuSel = 0; menuSelState = menuItems().length ? matchState : null; markMenuSel(); }   // the press changed screens
+    else if (nav.b && !prevNav.b && controlsOpen) { TAP['c-back']({ preventDefault() {} }); padMenuLock = true; }
+    const afterState = controlsOpen ? 'controls' : matchState;
+    if (menuSelState !== afterState) { menuSel = 0; menuSelState = menuItems().length ? afterState : null; markMenuSel(); }   // the press changed screens
   } else { menuSelState = null; markMenuSel(!anyPad); }
   if (!nav.a && !nav.b) padMenuLock = false;
   prevNav = nav;
 }
 // Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.
 const MENU_ITEMS = {
-  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-start', 'm-training'],
+  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-controls', 'm-start', 'm-training'],
   paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
+  controls: ['c-set', 'c-reset', 'c-back'],
 };
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
+  if (controlsOpen) return (MENU_ITEMS.controls || []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
 function markMenuSel(off) {   // off: clear every highlight (no pad connected)
