@@ -1,3 +1,8 @@
+## 2026-12-06T07:44:33-06:00 [IMPLEMENT] Batch: edgeguard preference + pivot window length
+- CPU now prefers closing distance when the delayed view shows an offstage falling target (simple edgeguard approach).
+- PivotT window lengthened from 4 to 6 frames for more usable pivot attacks.
+- Deviation: none. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:27:24-06:00 [IMPLEMENT] Batch: punish preference + runbrake friction
 - CPU attack decision now also treats delayed view attackType as a punish opportunity.
 - Run brake friction tightened (0.82 → 0.78) and stop threshold lowered for a slightly more Melee-like skid.

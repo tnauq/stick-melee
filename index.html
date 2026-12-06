@@ -1462,7 +1462,7 @@ function controlPlayer(p, inp) {
         p.facing = -dir;
         p.vx = dir * p.s.dash * 0.35;   // residual momentum for pivot attacks
         p.dashT = 0;
-        p.pivotT = 4;   // short window for pivot attacks
+        p.pivotT = 6;   // short window for pivot attacks
       } else {
         p.vx = dir * p.s.dash; p.facing = dir;
       }
@@ -2174,7 +2174,8 @@ function cpuThink(c, t) {
     const ad = Math.abs(dist);
     const dir = Math.sign(dist) || 1;
     if (c.onGround) c.facing = dir;
-    if (ad > 200) {
+    const offstageThreat = view && !view.onGround && (view.x < stage.x + 20 || view.x > stage.x + stage.w - 20);
+    if (ad > 200 || offstageThreat) {
       c.vx = dir * c.s.dash * 0.95;
     } else if (ad > 70) {   // close in to attack range (was 130: the CPU parked at ~120 units and never attacked)
       c.vx = dir * c.s.walk * 1.1;
