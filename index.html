@@ -2199,7 +2199,7 @@ function cpuThink(c, t) {
     const offstageThreat = view && !view.onGround && (view.x < stage.x + 25 || view.x > stage.x + stage.w - 25);
     const recovering = view && (view.attackType === 'uspecial' || (view.vy && view.vy < -2 && !view.onGround));
     if (ad > 190 || offstageThreat || recovering || deepOff) {
-      c.vx = dir * c.s.dash * 0.95;
+      c.vx = dir * c.s.dash * 0.95 * (offstageThreat || recovering || deepOff ? 1.05 : 1); // M1-CPU-02 edgeguard *1.05
     } else if (ad > 70) {   // close in to attack range (was 130: the CPU parked at ~120 units and never attacked)
       c.vx = dir * c.s.walk * 1.1;
     } else if (ad < 55) {
@@ -2215,14 +2215,14 @@ function cpuThink(c, t) {
     else if (c.shielding && Math.random() < 0.03) startAction(c, Math.random() < 0.5 ? 'spotdodge' : 'roll', { dir: Math.random() < 0.5 ? -1 : 1 });
     else if (c.onGround && ad < 75 && Math.random() < 0.006) startAttack(c, ['fsmash', 'usmash', 'dsmash'][Math.floor(Math.random() * 3)], false, 1 + Math.random() * CHARGE_BONUS);
     if (c.action) { /* started an action this frame */ }
-    else if ((ad < 90 || (view && (view.attackFrame > 0 || view.attackType))) && !c.shielding && Math.random() < 0.058 * cpuLv().aggro) {
+    else if ((ad < 90 || (view && (view.attackFrame > 0 || view.attackType))) && !c.shielding && Math.random() < 0.058 * cpuLv().aggro * (c.onGround ? 1 : 1.05)) { // M1-CPU-02 aerial *1.05
       const high = view && !view.onGround && ((view.vy || 0) < -0.4 || (view.y && view.y < c.y - 30));
       const atk = c.onGround ? (Math.random() < 0.55 ? 'ftilt' : 'jab') : (high ? (Math.random() < 0.65 ? 'uair' : 'nair') : (Math.random() < 0.45 ? 'fair' : 'nair'));
       startAttack(c, atk);
     }
     // Use delayed view for reactive shield (M1-CPU-02)
     const threat = view && (view.attackFrame > 0 || (view.attackType && (view.attackType.includes('smash') || view.attackType.includes('special')))) && Math.abs(view.x - c.x) < 155;
-    if ((ad < 110 || threat) && Math.random() < 0.018 * cpuLv().shield && !c.action && c.onGround && c.attackFrame === 0) c.shielding = true;
+    if ((ad < 110 || threat) && Math.random() < 0.018 * cpuLv().shield * 1.03 && !c.action && c.onGround && c.attackFrame === 0) c.shielding = true; // M1-CPU-02 shield *1.03
     else if (Math.random() < 0.3) c.shielding = false;
   }
 }
