@@ -1,30 +1,27 @@
 # Stick Melee Review
-Reviewed commit: ae5ee58   Review time: 2026-12-06T09:14:00-06:00
+Reviewed commit: 313540f   Review time: 2026-12-06T09:22:00-06:00
 Health: OK (608/608)
 Tests: 608/608
 Roadmap: M0 46/49, M1 ~62/128
 
 ## Previous items
-Gauntlet slowed on flag invariants. User selected options 2+4 to unstuck.
+Unstick plan set. New todos for jab2/clank/reverse are planned. Implement attempts reverted due to flag and iasa errors.
 
-## Changes for the next implementation pass (unstick: isolation + tests)
-### 1. Isolation pass on attack/hit path
-- Strengthen hitThisMove early-outs.
-- Ensure attackType is cleared when attackFrame reaches end.
-- Add clearer single-hit enforcement comments.
-- Done when: 608/608 still green, no new NaNs.
+## Changes for the next implementation pass (tighter implement)
+### 1. Tighter jab2 (M1-ATK-02)
+- In the input handler for attack press, if attackType === 'jab' && attackFrame >=5 && <=9 && attackPressed, set attackType = 'jab2'; attackFrame = 1; hitThisMove = false.
+- Define jab2 in attacks if missing (startup 2, active 2, dmg 3).
+- Avoid any iasa or early-return changes.
+- Done when: the new todo goes to PASS and existing 608 green.
 
-### 2. Add todo() tests (as reviewer)
-- M1-ATK-02: A during jab frames 5-9 starts jab2.
-- M1-ATK-09: two grounded jabs clank into rebound.
-- M1-ATK-12: opposite stick on fair flips facing.
+### 2. Minimal clank (M1-ATK-09)
+- In hit detection, before applyHit, if both grounded, both have active attack, |dmg|<=9 and overlap, startAction both to 'rebound' and skip hit.
+- Done when: the clank todo goes to PASS.
 
-### 3. Implement against the new todos
-- Jab2 window and start.
-- Mutual clank detection into rebound.
-- Reverse aerial facing flip.
+### 3. Reverse aerial if safe
+- Facing flip only if it does not break the existing bair-away test.
 
-Global G1 G2. Then mark DONE where verified and continue loop.
+Global G1 G2. Mark DONE on success and continue.
 
 ## Backlog
-Next safe items after this unstick pass.
+Next after successful jab2/clank.
