@@ -1078,6 +1078,7 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.heavy = !!heavy;
   p.chargeMult = chargeMult;
   p.attackAir = !p.onGround;
+  if (!p.onGround && p.s && p.s.djc && p.djRise && p.vy < 0) { p.vy = 0; p.djRise = false; }
   p.stepIn = !!(p.input && p.input.move && Math.sign(p.input.move) === p.facing);
   p.attackFrame = 1;
   p.hitThisMove = false;
@@ -1383,7 +1384,7 @@ function controlPlayer(p, inp) {
   } else if (inp.jumpPressed && !p.onGround && p.s.wallJump && p.wallT > 0 && !p.wallJumped && !p.helpless && p.hitstun <= 0 && !attacking && !p.pending) {
     wallJump(p);
   } else if (inp.jumpPressed && !p.onGround && p.jumps > 0 && !attacking && !p.pending) {
-    p.djCancel = { t: DJ_CANCEL, vy: p.vy };
+    p.djCancel = { t: DJ_CANCEL, vy: p.vy }; p.djRise = true;
     emit('sfx', 'jump');
     p.vy = p.s.dj;
     p.jumps--;
@@ -1626,6 +1627,7 @@ function stepAction(p) {
 
 // Called when a player touches down this frame.
 function onLand(p, was) {
+  p.djRise = false;
   p.ledgeInvUsed = false;
   if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
   if (was.tumble) {

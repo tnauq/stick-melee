@@ -1,3 +1,10 @@
+## 2026-12-05T23:38:38-06:00 [IMPLEMENT] M1-ATK-13: double-jump cancel for flagged fighters
+- Set p.djRise = true where the double jump starts (next to djCancel).
+- Clear p.djRise at the top of onLand.
+- In startAttack, after p.attackAir = !p.onGround: if airborne, fighter has djc, djRise and rising, set vy=0 and clear djRise.
+- check.sh: OK (558 passed)
+- TODO-PASS  [READY] M1-ATK-13: with djc, an aerial 5 frames after the double jump (past the tap-jump up-air refund window) stops its rise (rises < 25 more); without djc it keeps rising (>= 40)  (rise with djc 11, without 85)
+
 ## 2026-12-05T23:37:07-06:00 [IMPLEMENT] M1-ATK-15: moves can turn the attacker around on a frame
 - In the attack block, right before p.attackFrame++: if atk.turnOn && frame === atk.turnOn, p.facing = -p.facing (subsequent hitboxes use the new facing).
 - check.sh: OK (558 passed)
