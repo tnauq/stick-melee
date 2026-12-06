@@ -263,10 +263,14 @@ function activeHitboxes(p) {
   const atk = atkData(p);
   if (p.attackFrame <= atk.startup || p.attackFrame > atk.startup + atk.active) return [];
   const hand = handWorld(p), foot = footWorld(p);
-  return (attacks[p.attackType].hitboxes || []).map(h => {
+  const list = (attacks[p.attackType].hitboxes || []).map(h => {
     const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : { x: p.x, y: p.y };
     return { x: o.x + h.dx * p.facing, y: o.y + h.dy, r: h.r };
   });
+  if (p.hbPrev && p.hbPrev.type === p.attackType && p.hbPrev.frame === p.attackFrame - 1 && p.hbPrev.list) {
+    list.forEach((h, i) => { if (p.hbPrev.list[i]) { h.px = p.hbPrev.list[i].x; h.py = p.hbPrev.list[i].y; } });
+  }
+  return list;
 }
 // Light vs heavy: tap the button = light, hold it HEAVY_HOLD frames = heavy.
 // On the ground, heavy A is a different move (smash). Aerials and specials get a heavy version:
@@ -665,6 +669,32 @@ function circleHitsCapsule(cx, cy, cr, c) {
   const ex = c.x1 + t * dx - cx, ey = c.y1 + t * dy - cy;
   return ex * ex + ey * ey <= (cr + c.r) * (cr + c.r);
 }
+function capsulesTouch(x1, y1, x2, y2, r, c) {
+  // segment (x1,y1)-(x2,y2) vs capsule c, radius r + c.r
+  const rad = r + c.r;
+  // endpoint checks
+  if (circleHitsCapsule(x1, y1, r, c) || circleHitsCapsule(x2, y2, r, c)) return true;
+  // segment-segment distance
+  const dx1 = x2 - x1, dy1 = y2 - y1, dx2 = c.x2 - c.x1, dy2 = c.y2 - c.y1;
+  const den = dx1 * dy2 - dy1 * dx2;
+  if (Math.abs(den) > 1e-6) {
+    const t = ((c.x1 - x1) * dy2 - (c.y1 - y1) * dx2) / den;
+    const u = ((c.x1 - x1) * dy1 - (c.y1 - y1) * dx1) / den;
+    if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return true; // cross
+  }
+  // min distance between segments
+  function segDist(ax, ay, bx, by, cx, cy, dx, dy) {
+    const ux = bx - ax, uy = by - ay, vx = dx - cx, vy = dy - cy;
+    const wx = ax - cx, wy = ay - cy;
+    const a = ux*ux + uy*uy, b = ux*vx + uy*vy, c = vx*vx + vy*vy, d = ux*wx + uy*wy, e = vx*wx + vy*wy;
+    const den2 = a*c - b*b || 1;
+    let s = (b*e - c*d) / den2, t = (a*e - b*d) / den2;
+    s = Math.max(0, Math.min(1, s)); t = Math.max(0, Math.min(1, t));
+    const px = ax + s*ux - (cx + t*vx), py = ay + s*uy - (cy + t*vy);
+    return px*px + py*py;
+  }
+  return segDist(x1, y1, x2, y2, c.x1, c.y1, c.x2, c.y2) <= rad * rad;
+}
 function drawHurtboxes() {
   players.forEach(p => {
     if (p.stocks <= 0) return;
@@ -854,7 +884,7 @@ const STEP_IN = 4.5;   // holding left/right while attacking lunges forward this
 function hitCircle(a, b, type) {
   if (type === 'fsmash' && isLowProfile(b)) return -1;   // the haymaker is aimed at head height: crouch or slide under it
   const c = hurtCapsule(b);
-  return activeHitboxes(a).findIndex(h => circleHitsCapsule(h.x, h.y, h.r, c));
+  return activeHitboxes(a).findIndex(h => h.px !== undefined ? capsulesTouch(h.px, h.py, h.x, h.y, h.r, c) : circleHitsCapsule(h.x, h.y, h.r, c));
 }
 function hitTest(a, b, type) {
   return hitCircle(a, b, type) >= 0;
@@ -1979,6 +2009,7 @@ function simStep() {
           }
         });
       }
+      p.hbPrev = { type: p.attackType, frame: frame, list: activeHitboxes(p).map(h => ({ x: h.x, y: h.y })) };
       p.attackFrame++;
       if (p.attackFrame > total) {
         if (p.attackType === 'uspecial' && !p.onGround) p.helpless = true;

@@ -1,3 +1,11 @@
+## 2026-12-05T23:32:05-06:00 [IMPLEMENT] M1-HIT-09: swept hitboxes, no skipping
+- In activeHitboxes, if hbPrev matches type and previous frame, attach px/py from last positions (same index).
+- Before attackFrame++, store p.hbPrev = { type, frame, list of {x,y} }.
+- hitCircle uses capsulesTouch (segment-segment or endpoints) when h.px defined, else circleHitsCapsule.
+- New capsulesTouch helper next to circleHitsCapsule.
+- check.sh: OK (558 passed)
+- TODO-PASS  [READY] M1-HIT-09: a body hitbox (r 8) that moves 60 units per frame across a target between two frames hits it (hitboxes swept from the last frame)  (hit true)
+
 ## 2026-12-05T23:28:47.874089-06:00 [IMPLEMENT] M1-INP-01: touch-only 3-frame buffer for A/B taps
 - const TOUCH_BUFFER = 3; after touch object.
 - bindButton sets attackQueued/specialQueued = TOUCH_BUFFER + 1 on tap.
