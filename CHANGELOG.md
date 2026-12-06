@@ -1,3 +1,8 @@
+## 2026-12-06T02:38:42-06:00 [IMPLEMENT] M1-ART-05: Training DI indicator
+- On hit in training, victim.diShowT = 60; decremented each simStep; render draws grey dashed baseLaunch and yellow solid launch lines (140 units, alpha fade last 20f) from (x, y-20).
+- check.sh: OK (588 passed)
+- TODO-PASS  [READY] M1-ART-05: in training, a hit draws two launch lines (grey dashed = no DI #9a9aa8, yellow = with DI #ffd23f) for 60 frames; none in versus or after 60 frames  ({"tr":2,"vs":0,"late":0})
+
 ## 2026-12-06T02:36:40-06:00 [IMPLEMENT] M1-ART-04: Impact frame on strong hits; reduced-flashing
 - impactT=2 on kb > IMPACT_KB (120) unless settings.reduceFlash; decremented in simStep; full-screen dark rect + re-draw fighters in render; reduceFlash also zeros KO screenFlash; kept by sanitizeSettings.
 - check.sh: OK (588 passed)

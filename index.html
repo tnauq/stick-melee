@@ -1077,6 +1077,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.tumble = kb > 80;                  // Melee tumble threshold
   victim.meteorT = (angle >= 260 && angle <= 280 && !victim.onGround) ? 7 : -1;
   victim.diPending = !(victim.onGround && victim.kbVy >= 0);
+  if (gameMode === 'training') victim.diShowT = 60;
   victim.asdiPending = true;
   victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
   attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
@@ -2096,6 +2097,7 @@ function simStep() {
   if (gameMode === 'training' && training.speed < 1) { training.speedAcc += training.speed; if (training.speedAcc < 1 - 1e-9) return; training.speedAcc -= 1; }
   if (screenFlash > 0) screenFlash--;
   if (impactT > 0) impactT--;
+  players.forEach(p => { if (p.diShowT > 0) p.diShowT--; });
   updateBlood();
   players.forEach(q => { if (q.hudShake > 0) q.hudShake--; });
   const p0 = isTwoP() ? players[0] : players[1 - cpuSlot];
@@ -2472,6 +2474,23 @@ function render() {
     ctx.fillRect(pt.x, pt.y, 3, 3);
   });
   players.forEach(p => { if (p.stocks > 0) { drawStick(p); drawHandFx(p); } });
+  players.forEach(p => {
+    if (p.diShowT > 0 && p.baseLaunch != null && p.launch != null) {
+      const L = 140;
+      const ax = Math.cos(p.baseLaunch) * L, ay = -Math.sin(p.baseLaunch) * L;
+      const bx = Math.cos(p.launch) * L, by = -Math.sin(p.launch) * L;
+      const alpha = p.diShowT > 20 ? 1 : p.diShowT / 20;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = '#9a9aa8';
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y - 20); ctx.lineTo(p.x + ax, p.y - 20 + ay); ctx.stroke();
+      ctx.strokeStyle = '#ffd23f';
+      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(p.x, p.y - 20); ctx.lineTo(p.x + bx, p.y - 20 + by); ctx.stroke();
+      ctx.restore();
+    }
+  });
   if (impactT > 0) {
     ctx.save();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
