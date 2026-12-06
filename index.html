@@ -2144,8 +2144,8 @@ function cpuThink(c, t) {
   c.cpuMem.delay.push({ x: t.x, attackFrame: t.attackFrame, attackType: t.attackType, onGround: t.onGround });
   const view = delayed || t;   // use delayed if available, else current (own body always current)
   if (cpuEnabled && cpuLv().di && c.hitstun > 0) {
-    const toward = (view && view.x) ? (c.x < view.x ? 1 : -1) : (c.x < stage.x + stage.w / 2 ? 1 : -1);
-    c.input.stickX = toward; c.input.stickY = -0.7;
+    const away = (view && view.x) ? (c.x < view.x ? -1 : 1) : (c.x < stage.x + stage.w / 2 ? 1 : -1);
+    c.input.stickX = away; c.input.stickY = -0.7;
   }
   if (c.onGround) c.giveUp = false;
   const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10);

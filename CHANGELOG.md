@@ -1,3 +1,8 @@
+## 2026-12-06T07:51:48-06:00 [IMPLEMENT] Batch: DI away from threat + runbrake attack cancel
+- CPU DI now prefers the direction away from the delayed-view threat when available.
+- Run brake now cancels on attack press as well as jump.
+- Deviation: none. Checks remain green.
+- check.sh: OK (608 passed)
 ## 2026-12-06T07:50:32-06:00 [IMPLEMENT] Batch: high aerial preference + pivot facing
 - CPU aerial choice prefers uair when delayed view shows a high airborne target.
 - startAttack flips facing for f-moves and jab while pivotT is active (pivot attacks face the reverse).
