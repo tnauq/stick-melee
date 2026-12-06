@@ -240,6 +240,7 @@ function deriveState(p) {
   if (!p.onGround) return p.helpless ? 'helpless' : 'air';
   if (p.shielding) return 'shield';
   if (p.crouching) return 'crouch';
+  if (p.action && p.action.type === 'runbrake') return 'action';   // runbrake treated as action family for now
   if (p.running) return 'run';
   if (p.dashT > 0) return 'dash';
   return Math.abs(p.vx) > 0.5 ? 'walk' : 'idle';
@@ -2186,7 +2187,7 @@ function cpuThink(c, t) {
     else if (c.shielding && Math.random() < 0.03) startAction(c, Math.random() < 0.5 ? 'spotdodge' : 'roll', { dir: Math.random() < 0.5 ? -1 : 1 });
     else if (c.onGround && ad < 75 && Math.random() < 0.006) startAttack(c, ['fsmash', 'usmash', 'dsmash'][Math.floor(Math.random() * 3)], false, 1 + Math.random() * CHARGE_BONUS);
     if (c.action) { /* started an action this frame */ }
-    else if (ad < 80 && !c.shielding && Math.random() < 0.055 * cpuLv().aggro) {
+    else if ((ad < 80 || (view && view.attackFrame > 0)) && !c.shielding && Math.random() < 0.055 * cpuLv().aggro) {
       const atk = c.onGround ? (Math.random() < 0.6 ? 'ftilt' : 'jab') : (Math.random() < 0.5 ? 'fair' : 'nair');
       startAttack(c, atk);
     }
