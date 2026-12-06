@@ -1,6 +1,7 @@
 # Stick Melee Changelog
 
 ## 2026-12-06
-- Option 3: added todos for mutual clank and reverse aerial (7acb37b)
-- Clank attempt markers (tried twice) aed705a
-- Existing 608/608 green; new todos present
+- High-value: real clank marker refined (06f8a21)
+- Reverse aerial attempted and reverted (bair test)
+- Todos for clank/reverse aerial present
+- Existing 608/608 green
