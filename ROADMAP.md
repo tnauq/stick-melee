@@ -210,7 +210,7 @@ spec: Measure the weight order with a pure launch (victim not recovering, or the
 done when: weight order Zip < Stick < Brick under a pure launch; CPU tumble wall jump on; recovering-CPU targets re-recorded.
 
 ### M0-HIT-09e Launched bodies never pass through the stage side at the lip (found at review 4000953)
-status: ASSIGNED 4000953 (REVIEW pass item 1, tests section 141)
+status: DONE e5c59b4
 area: hit   deps: M0-HIT-09b   size: S
 why: At 4000953 the M0-HIT-09b corner push-out skips players in hitstun (`p.hitstun <= 0`). A tumbling victim launched sideways with its feet 0-35 below the top surface crosses the wall line inside the landing band (no wall stop there), then sinks below the band while inside the body and flies through the solid stage: 28 of 720 launches, up to 423 units deep (section 141). Melee: the ECB collides with the stage side.
 spec: The push-out applies to every airborne player, hitstun or not: a body below the landing band and inside the body's x range is put on the nearer wall line and its velocity into the stage is zeroed.
@@ -478,7 +478,7 @@ spec: States `squat` (entry, 3 frames [verify]), `crouch`, `standup`. Per-fighte
 done when: tests for the entry length, crouch-cancel active on the first entry frame, and the crawl speed for crawl fighters.
 
 ### M1-MOV-06 Teeter on the ledge
-status: ASSIGNED 4000953 (REVIEW pass item 4, tests section 93)
+status: DONE 7e2318b
 area: move   deps: -   size: S
 why: Melee: walking slowly to the edge stops you there in a teeter animation. Walking off requires a stronger tilt or a dash. That is how players "stand at the edge" safely.
 spec: If grounded, near the main or soft platform edge (within 4 units), and the walk speed band is slow or mid, stop at the edge in a `teeter` pose. Fast walk, dash and run go off the edge.
@@ -561,7 +561,7 @@ spec: Per aerial `autocancel: [[0, a], [b, end]]`. Landing inside a window = 4 f
 done when: the golden table lists the windows. A test lands nair inside and outside the window.
 
 ### M1-ATK-05 Aerial interruptibility (IASA)
-status: ASSIGNED 589786d ([READY] in REVIEW.md Backlog, tests section 96; framework only, per-move values come with fighter kits)
+status: ASSIGNED eb6e746 (REVIEW pass item 3, tests section 96)
 area: atk   deps: -   size: S
 why: Melee moves have IASA (interruptible as soon as) frames: after which any action can cancel the rest of the animation. Our moves only end at `startup+active+recovery`.
 spec: `iasa` field per move. After that frame, any jump, dodge or attack input ends the move. Default = end of the animation.
@@ -603,11 +603,18 @@ spec: Collect all hits for a frame first, then apply them all. With 4 players th
 done when: a test with symmetric fairs on the same frame: both players take damage on that frame, independent of index order.
 
 ### M1-ATK-11 Stale moves and freshness bonus
-status: ASSIGNED 4000953 (REVIEW pass item 5, tests section 94; Melee rules: no freshness bonus, KB uses unstaled damage, shield hits not queued, KO resets)
+status: ASSIGNED eb6e746 (eb6e746 implemented section 94 lines 1-4, promoted; the remaining gap is sub-item M1-ATK-11b, REVIEW pass item 1)
 area: hit   deps: M0-HIT-01   size: M
 why: Missing. Melee: a 9-entry queue per player of the moves that **hit** (not whiffed, not shielded? [verify: hitting shields also stales in Melee]). Damage is reduced by 0.09, ..., 0.01 per occurrence of the move by queue position. A move not in the queue gets ×1.05. KB uses the staled damage. The queue resets on stock loss [verify].
 spec: `p.staleQueue` (exact). The reduction applies to damage before the KB calculation. Throws and pummels count.
 done when: tests: 9 fsmashes in a row vs a sandbag: damage goes 16.8, 15.36, ... as per the formula. A fresh move after 9 other moves = ×1.05. The KO targets in the GDD are measured with a fresh move (the test harness clears the queue).
+
+### M1-ATK-11b Stale queue entry at connect time, one per move use (found at review eb6e746)
+status: ASSIGNED eb6e746 (REVIEW pass item 1, tests section 94 "M1-ATK-11b")
+area: hit   deps: M1-ATK-11   size: S
+why: eb6e746 defers the queue push to the natural end of the move (`pendingStale`). Measured: a nair that hits and lands mid-move leaves the queue empty, and the leftover entry is pushed later at the end of an unrelated whiffed jab; an fsmash that connects right before its user is KO'd reappears in the queue after the KO (the KO clear runs before the deferred push).
+spec: The entry is pushed on the update the move first connects (one entry per use of a move: later hit groups of the same use push nothing and deal the same multiplier as the first). No deferred state survives the move.
+done when: section 94 TODO lines "M1-ATK-11b" (nair queued at its hit, nothing added by a whiffed jab; KO'd user's queue empty) pass; the two-group guard (one entry, both hits fresh) and the M1-ATK-11 checks still pass.
 
 ### M1-ATK-12 Reverse aerials and B-reversal
 status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
@@ -657,7 +664,7 @@ spec: Write a table of shield exits and frame costs (shield release 15 frames [v
 done when: tests per option: frames from the end of shieldstun to the first active frame of each OoS option match the table.
 
 ### M1-DEF-05 Shield release lag
-status: ASSIGNED 4000953 (REVIEW pass item 3, tests section 92)
+status: DONE f30ddbf
 area: def   deps: -   size: S
 why: Melee: letting go of the shield has 15 frames of release lag [verify]. Ours probably releases immediately.
 spec: `shieldrelease` action, 15 frames, actionable only by jump? [verify: jump out of shield release]. Grab, roll and spot dodge are not possible from release.
@@ -687,14 +694,14 @@ spec: Tie CC to the squat/crouch states from M1-MOV-05. A crouch-cancelled hit w
 done when: tests: CC at kb 100 = 66.7, tumble false. At kb 130 = 86.7, tumble true.
 
 ### M1-HIT-02 Wall bounce and ceiling bounce
-status: ASSIGNED 589786d ([READY] in REVIEW.md Backlog, tests section 95; wall half DONE 5a361d8 (WALL_BOUNCE), this is the ceiling half)
+status: ASSIGNED eb6e746 (REVIEW pass item 2, ceiling part, tests section 95)
 area: hit   deps: -   size: S
 why: In the current Backlog (item 2). A tumbling player who hits a wall without teching rebounds. Melee: the rebound reverses the component into the wall at half speed? [verify]
 spec: Wall contact in tumble with no tech: kbVx = −kbVx × 0.5, vx = −vx × 0.5. The player stays in tumble. Same for the ceiling with the vertical component.
 done when: tests on both walls of both stages: a 120-KB horizontal launch bounces back with |vx| between 40% and 60% of the incoming speed.
 
 ### M1-HIT-03 Meteor cancel
-status: ASSIGNED 4000953 (REVIEW pass item 2, tests section 91)
+status: DONE fdad7b5
 area: hit   deps: M0-HIT-08   size: S
 why: Melee: after a meteor smash (angle in the meteor band), the victim can cancel the downward momentum with a jump or up-B after an 8-frame lockout from the end of hitlag [verify]. Pressing too early locks out for another 40 frames [verify].
 spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B input cancels kbVy and kbVx and performs the action. An early press (during the lockout) = 40 frames of no cancel.
@@ -790,7 +797,7 @@ spec: Per-move `jumpCancel: [fromFrame, toFrame]`. A jump input inside the windo
 done when: a dummy test move with `jumpCancel: [4, 999]` can be cancelled into jumpsquat on frame 4. Multishine with a 1-frame-perfect script hits 5+ times per second.
 
 ### M1-TECH-03 Edge-cancel and ledge-cancel
-status: ASSIGNED 589786d ([READY] in REVIEW.md Backlog, tests section 97)
+status: ASSIGNED eb6e746 (REVIEW pass item 4, tests section 97)
 area: tech   deps: -   size: S
 why: Melee: an aerial landing on the stage edge where the character slides off cancels the landing lag (edge cancel). Some specials can slide off ledges and cancel too.
 spec: When a landing-lag state starts on a platform and the player's momentum carries them off the edge, the landing lag ends and the player is airborne (actionable).
@@ -1153,7 +1160,7 @@ spec: Moves or items with 0 damage (wind boxes, some throws' first frames) or 0 
 done when: fuzz with a dummy 0-damage/0-KB move added: no NaN.
 
 ### M1-EDGE-14 Extreme percent
-status: ASSIGNED 891c06f ([READY] item 23 in REVIEW.md Backlog; tests section 103)
+status: ASSIGNED eb6e746 (REVIEW pass item 5, tests section 103)
 area: hit   deps: -   size: S
 spec: At 999% (cap percent at 999 as in Melee), knockback is huge. Check that the victim leaves the blast zone without tunnelling through a wall (stage body) on the way (swept collision for high speeds) and that hitlag doesn't overflow.
 done when: tests: at 999% a jab into a wall is a wall bounce or KO, never passing through the stage body; percent never exceeds 999.

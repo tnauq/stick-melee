@@ -3200,7 +3200,7 @@ function poseOf(g, q) {
     return { hitlag: hl, cancelled, stunAt };
   };
   const jump8 = meteor(270, 8), jump3 = meteor(270, 3), upB8 = meteor(270, 8, true), spike = meteor(290, 8);
-  todo('M1-HIT-03: a 270-degree hit can be cancelled by a jump 8 frames after hitlag ends (and by up-B), not 3 frames after',
+  check('M1-HIT-03: a 270-degree hit can be cancelled by a jump 8 frames after hitlag ends (and by up-B), not 3 frames after',
     jump8.cancelled && upB8.cancelled && !jump3.cancelled, JSON.stringify({ jump8, upB8, jump3 }));
   check('M1-HIT-03 (guard): a 290-degree hit (spike) is never cancelled by a jump 8 frames after hitlag', !spike.cancelled, JSON.stringify(spike));
 }
@@ -3222,7 +3222,7 @@ function poseOf(g, q) {
     return null;
   };
   const atk = firstAfter('KeyJ', a => a.attackFrame > 0 || (a.attackType && a.attackType !== null)), grab = firstAfter('KeyZ', a => !!(a.action && /grab|hold/.test(a.action.type)), 2), jump = firstAfter('KeyW', a => a.jumpsquat > 0 || !a.onGround);
-  todo('M1-DEF-05: after letting go of the shield an A press first works on update 16 (15 frames of shield drop lag), a Z grab too (Z on the release update itself is a shield grab and stays allowed)', atk === 16 && grab === 16, `A ${atk}, Z ${grab}, jump ${jump}`);
+  check('M1-DEF-05: after letting go of the shield an A press first works on update 16 (15 frames of shield drop lag), a Z grab too (Z on the release update itself is a shield grab and stays allowed)', atk === 16 && grab === 16, `A ${atk}, Z ${grab}, jump ${jump}`);
   check('M1-DEF-05 (guard): jumping right after letting go of the shield works on the first frames (shield drop lag is jump-cancellable)', jump !== null && jump <= 2, `jump ${jump}`);
 }
 
@@ -3242,7 +3242,7 @@ function poseOf(g, q) {
     return { fell, edgeGap: Math.round((pl.x + pl.w) - a.x), jointsOffIdle: moved };
   };
   const t = edgeRun('touch'), tSoft = edgeRun('touch', 2), k = edgeRun('key'), d = edgeRun('dash');
-  todo('M1-MOV-06: a slow analog walk (stick 0.4) into the main stage edge and a soft platform edge stays on for 120 frames, in a teeter pose (2+ joints 3+ units off idle)',
+  check('M1-MOV-06: a slow analog walk (stick 0.4) into the main stage edge and a soft platform edge stays on for 120 frames, in a teeter pose (2+ joints 3+ units off idle)',
     t.fell < 0 && tSoft.fell < 0 && t.jointsOffIdle >= 2, JSON.stringify({ main: t, soft: tSoft }));
   check('M1-MOV-06 (guard): a keyboard (full) walk and a dash still go off the edge', k.fell >= 0 && d.fell >= 0, JSON.stringify({ key: k, dash: d }));
 }
@@ -3272,16 +3272,47 @@ function poseOf(g, q) {
   const nine = run(Array(10).fill('fsmash'));
   const D = g0.attacks.fsmash.dmg, want = [0, 0.09, 0.17, 0.24, 0.30, 0.35, 0.39, 0.42, 0.44, 0.45].map(r => +(D * (1 - r)).toFixed(2));   // 16 -> 16, 14.56, ... 8.8 (reads the table: M0-HIT-09c makes fsmash 18)
   const dmg = nine.out.map(x => x.got);
-  todo(`M1-ATK-11: 10 fsmashes in a row deal ${want.join(', ')} (0.09 .. 0.01 per queue slot, no freshness bonus)`,
+  check(`M1-ATK-11: 10 fsmashes in a row deal ${want.join(', ')} (0.09 .. 0.01 per queue slot, no freshness bonus)`,
     dmg.every((d, i) => d !== null && Math.abs(d - want[i]) < 0.02), JSON.stringify(dmg));
   const kbFresh = nine.out[0].kb, kbStale = nine.out[9].kb;
-  todo('M1-ATK-11: knockback uses the unstaled damage: the 10th fsmash (victim reset to 0%) launches within 2 KB units of the KB of the same move fresh at the same post-hit percent',
+  check('M1-ATK-11: knockback uses the unstaled damage: the 10th fsmash (victim reset to 0%) launches within 2 KB units of the KB of the same move fresh at the same post-hit percent',
     (() => { const k = tryVal(() => g0.opt('meleeKB')(want[9], D, g0.attacks.fsmash.bkb, g0.attacks.fsmash.kbg, 100)); return kbStale !== null && k !== undefined && Math.abs(kbStale - k) < 2; })(), `fresh ${kbFresh}, 10th ${kbStale}`);
   const mixed = run(['fsmash', 'fsmash', 'jab', 'KO', 'fsmash']);
-  todo('M1-ATK-11: a different move is unaffected (jab at its table damage after two fsmashes) and losing a stock clears the queue (fsmash fresh again)',
+  check('M1-ATK-11: a different move is unaffected (jab at its table damage after two fsmashes) and losing a stock clears the queue (fsmash fresh again)',
     mixed.out[1].got === want[1] && mixed.out[2].got === g0.attacks.jab.dmg && mixed.out[3] && mixed.out[3].got === D, JSON.stringify(mixed.out.map(x => x.type + ':' + x.got)));
   const sh = run(['fsmash', 'fsmash'], { shield: true });
-  todo('M1-ATK-11: hits on a shield don\'t enter the queue (staleQueue stays empty after two shielded fsmashes)', Array.isArray(sh.queue) && sh.queue.length === 0, JSON.stringify(sh.queue));
+  check('M1-ATK-11: hits on a shield don\'t enter the queue (staleQueue stays empty after two shielded fsmashes)', Array.isArray(sh.queue) && sh.queue.length === 0, JSON.stringify(sh.queue));
+  // M1-ATK-11b (review eb6e746): the queue entry must be made when the move connects, not when the move runs to its natural end.
+  // eb6e746 deferred the push to the natural end (pendingStale): an aerial that lands (or a move interrupted by a hit or a KO)
+  // never entered the queue at its hit, and the leftover entry was pushed later at the end of an unrelated (even whiffed) move.
+  const atk11b = (() => {
+    const mk = () => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+      const a = p(g, 0), v = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1; return { g, a, v, pl }; };
+    const hold = (a, v, dx) => Object.assign(v, { x: a.x + dx, y: a.y, vx: 0, vy: 0, kbVx: 0, kbVy: 0, hitstun: 0, action: null, intangible: 0, invincible: 0, attackFrame: 0, shielding: false });
+    // (a) a nair that hits 25 above the floor and lands before the move ends, then a whiffed jab
+    let s = mk(); s.a.y = s.pl.y - 65; s.a.onGround = false; s.a.vy = 4; s.g.startAttack(s.a, 'nair');
+    let atHit = null, landed = false;
+    for (let i = 0; i < 60; i++) { if (atHit === null) hold(s.a, s.v, 20); const b = s.v.hp; s.g.update(); if (atHit === null && s.v.hp !== b) atHit = tryVal(() => s.a.staleQueue.slice()); if (s.a.onGround) landed = true; }
+    s.v.x = s.a.x + 400; s.g.startAttack(s.a, 'jab'); steps(s.g, 40);
+    const air = { atHit, landedMidMove: landed, afterJab: tryVal(() => s.a.staleQueue.slice()) };
+    // (b) an fsmash connects, the attacker is KO'd before the move ends, then a whiffed jab
+    s = mk(); s.g.startAttack(s.a, 'fsmash'); let hit = false;
+    for (let i = 0; i < 40 && !hit; i++) { hold(s.a, s.v, 30); const b = s.v.hp; s.g.update(); if (s.v.hp !== b) hit = true; }
+    s.a.x = -5000; s.g.update(); steps(s.g, 200); s.a.action = null; s.a.intangible = 0; s.a.invincible = 0; s.v.x = s.a.x + 400; s.g.startAttack(s.a, 'jab'); steps(s.g, 40);
+    const ko = { hit, stocks: s.a.stocks, afterJab: tryVal(() => s.a.staleQueue.slice()) };
+    // (c) a two-group move (rehit) hitting twice in one use: one queue entry, both hits at the fresh damage
+    s = mk(); const fs0 = s.g.attacks.fsmash; s.g.attacks.fsmash = Object.assign({}, fs0, { rehit: [fs0.startup + 3] }); s.g.startAttack(s.a, 'fsmash');
+    const hits = []; for (let i = 0; i < 70; i++) { hold(s.a, s.v, 30); const b = s.v.hp; s.g.update(); if (s.v.hp !== b) hits.push(+(s.v.hp - b).toFixed(2)); }
+    s.g.attacks.fsmash = fs0;
+    const multi = { hits, queue: tryVal(() => s.a.staleQueue.slice()) };
+    return { air, ko, multi };
+  })();
+  todo('M1-ATK-11b: a move enters the stale queue on the update it connects: a nair that hits and then lands mid-move has "nair" first in staleQueue right after the hit, and a later whiffed jab adds nothing (queue stays ["nair"])',
+    Array.isArray(atk11b.air.atHit) && atk11b.air.atHit[0] === 'nair' && JSON.stringify(atk11b.air.afterJab) === '["nair"]', JSON.stringify(atk11b.air));
+  todo('M1-ATK-11b: a move that connected just before its user is KO\'d does not reappear in the queue after the KO (queue empty after a whiffed jab)',
+    atk11b.ko.hit && Array.isArray(atk11b.ko.afterJab) && atk11b.ko.afterJab.length === 0, JSON.stringify(atk11b.ko));
+  check('M1-ATK-11b (guard): one use of a two-group move (rehit) that hits twice makes one queue entry, and both hits deal the fresh damage (Melee: one entry per move instance)',
+    atk11b.multi.hits.length === 2 && atk11b.multi.hits.every(d => d === g0.attacks.fsmash.dmg) && JSON.stringify(atk11b.multi.queue) === '["fsmash"]', JSON.stringify(atk11b.multi));
 }
 
 // ---------- 95. [READY] ROADMAP M1-HIT-02 (ceiling part): a tumbling player launched up into the stage underside bounces off (TODO until assigned and verified) ----------
@@ -3297,7 +3328,7 @@ function poseOf(g, q) {
     return { contact, ratio: before ? +(after / before).toFixed(2) : null, gap12 };
   };
   const t = { fd: ceil(true), bf: ceil(true, 'battlefield') }, nt = ceil(false);
-  todo('[READY] M1-HIT-02: a tumbling player launched up (kbVy -14) into the stage underside rebounds: kbVy right after contact is -0.4..-0.6 x its value before (now downward), 25+ below the body 12 frames later, both stages',
+  todo('M1-HIT-02: a tumbling player launched up (kbVy -14) into the stage underside rebounds: kbVy right after contact is -0.4..-0.6 x its value before (now downward), 25+ below the body 12 frames later, both stages',
     Object.values(t).every(r => r.contact >= 0 && r.ratio <= -0.4 && r.ratio >= -0.6 && r.gap12 >= 25), JSON.stringify(t));
   check('M1-HIT-02 (guard): without tumble the player still stops under the body (no rebound: kbVy 0 after contact)', nt.contact >= 0 && nt.ratio === 0, JSON.stringify(nt));
 }
@@ -3322,7 +3353,7 @@ function poseOf(g, q) {
     return { jumped, endedAt };
   };
   const at14 = run(14), at12 = run(12);
-  todo('[READY] M1-ATK-05: a move with iasa 14 is interrupted by a double jump pressed on attack frame 14 (jump used, move ends that frame); pressed on frame 12 it does nothing',
+  todo('M1-ATK-05: a move with iasa 14 is interrupted by a double jump pressed on attack frame 14 (jump used, move ends that frame); pressed on frame 12 it does nothing',
     at14.jumped && at14.endedAt <= 15 && !at12.jumped, JSON.stringify({ at14, at12 }));
 }
 
@@ -3346,7 +3377,7 @@ function poseOf(g, q) {
   };
   const r = edge();
   check('M1-TECH-03 (guard): the setup lands a fair in landing lag on the edge and slides off', r.landedLag && r.offAt >= 0, JSON.stringify(r));
-  todo('[READY] M1-TECH-03: sliding off the edge during aerial landing lag ends the lag (no action one frame after leaving the platform)', r.landedLag && r.offAt >= 0 && r.actAfterOff === null, JSON.stringify(r));
+  todo('M1-TECH-03: sliding off the edge during aerial landing lag ends the lag (no action one frame after leaving the platform)', r.landedLag && r.offAt >= 0 && r.actAfterOff === null, JSON.stringify(r));
 }
 
 // ---------- 98. ROADMAP M0-ATK-02: smash charge up to 60 frames (owner decision 18) (assigned at 859151f, TODO until verified) ----------
@@ -3442,7 +3473,7 @@ function poseOf(g, q) {
   let pummelMax = b.hp; const st = tryVal(() => { h.startAction(p(h, 0), 'grab'); return true; });
   // pummel directly: 2% per pummel in today's code; the cap must hold for every source of damage
   for (let i = 0; i < 3; i++) { h.opt('applyHit')(p(h, 0), b, 2, 0, 45, 0); pummelMax = Math.max(pummelMax, b.hp); }
-  todo('[READY] M1-EDGE-14: percent never exceeds 999 (Melee cap): an 18% hit at 997% and three 2% hits at 998.5%', afterHit === 999 && pummelMax <= 999, `after fsmash-size hit ${afterHit}, after 2% hits ${pummelMax}`);
+  todo('M1-EDGE-14: percent never exceeds 999 (Melee cap): an 18% hit at 997% and three 2% hits at 998.5%', afterHit === 999 && pummelMax <= 999, `after fsmash-size hit ${afterHit}, after 2% hits ${pummelMax}`);
   // 999% horizontal hit into the side of the stage: the body never ends inside the stage (wall stop / bounce / KO)
   const k = boot(); k.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); k.setCpu(false); ground(k);
   const va = p(k, 1), at = p(k, 0), m = k.platforms()[0];
@@ -4171,7 +4202,7 @@ function poseOf(g, q) {
     worst = Math.max(worst, deep);
     (deep > 1 ? bad : ok).push(`${stage}:${side}:${kvx}/${kvy}:${dx}/${dy}:${Math.round(deep)}`);
   }
-  todo('M0-HIT-09e: a tumbling victim launched into either side of the stage body from just below the lip (feet 0-35 below the top, 2-25 outside, kbVx 5-45 in, kbVy 5-30 down) never ends more than 1 unit inside the body (720 launches, both stages)',
+  check('M0-HIT-09e: a tumbling victim launched into either side of the stage body from just below the lip (feet 0-35 below the top, 2-25 outside, kbVx 5-45 in, kbVy 5-30 down) never ends more than 1 unit inside the body (720 launches, both stages)',
     bad.length === 0, `${bad.length}/${bad.length + ok.length} inside, worst ${Math.round(worst)} units deep; e.g. ${bad.slice(0, 4).join(', ')}`);
   // guard: the existing wall stop + bounce for a launch from clearly below the lip keeps working
   const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'battlefield' } }); g.setCpu(false); ground(g);

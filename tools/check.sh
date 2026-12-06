@@ -65,6 +65,19 @@ if [ "${REVIEWER:-0}" != "1" ]; then
   fi
 fi
 
+# CHANGELOG.md timestamps: a new entry's ISO time must be the real time (America/Chicago) within 90 minutes. Review eb6e746:
+# the implementer labelled UTC clock times "-06:00" two passes in a row (e.g. "2026-12-06T00:28:00-06:00" for a commit made at
+# 18:26 Chicago). Write the time with: TZ=America/Chicago date -Iseconds
+if [ "${REVIEWER:-0}" != "1" ]; then
+  now=$(date +%s)
+  while IFS= read -r ts; do
+    [ -z "$ts" ] && continue
+    t=$(date -d "$ts" +%s 2>/dev/null) || fail "CHANGELOG.md entry time '$ts' is not a valid ISO time. Use: TZ=America/Chicago date -Iseconds"
+    d=$(( t > now ? t - now : now - t ))
+    [ "$d" -le 5400 ] || fail "CHANGELOG.md entry time '$ts' is $(( d / 60 )) minutes away from the real time. Use: TZ=America/Chicago date -Iseconds (not a UTC clock time with a -06:00 label)."
+  done < <(git diff HEAD -- CHANGELOG.md 2>/dev/null | grep -E '^\+## ' | sed -E 's/^\+## ([^ ]+) .*/\1/')
+fi
+
 node -e '
 const s = require("fs").readFileSync("index.html", "utf8");
 const m = s.match(/<script>([\s\S]*)<\/script>/);

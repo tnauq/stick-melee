@@ -1,3 +1,12 @@
+## 2026-12-05T18:52:00-06:00 [REVIEW] reviewed eb6e746
+- Health: OK (check.sh OK, index.html 2515 lines, parses, all fuzzes clean; browser-check OK).
+- Tests: 530/530 checks (8 TODO lines promoted in sections 91-94 and 141; new section 94 lines M1-ATK-11b: 2 TODO + 1 guard); TODO 0/56.
+- DEV_RULES violations: none (5 commits, one per item in order, no shrink). Process slips: all five CHANGELOG entries carry UTC clock times labelled -06:00 (second pass in a row): tools/check.sh now refuses a new entry more than 90 min from the real time. eb6e746 deviated from the spec (deferred stale push), stated with a reason, but it is a bug.
+- VERIFIED: M0-HIT-09e (e5c59b4), M1-HIT-03 (fdad7b5), M1-DEF-05 (f30ddbf), M1-MOV-06 (7e2318b).
+- FAILED: M1-ATK-11 (eb6e746): its 4 section-94 lines pass, but the deferred push loses landed aerials (queue [] after a nair hit that lands mid-move, then a whiffed jab pushes "nair") and re-adds a move after a KO (["fsmash"] after the KO) -> new ROADMAP item M1-ATK-11b.
+- ROADMAP: DONE M0-HIT-09e, M1-HIT-03, M1-DEF-05, M1-MOV-06; added M1-ATK-11b; ASSIGNED eb6e746: M1-ATK-11 (via 11b), M1-ATK-11b, M1-HIT-02, M1-ATK-05, M1-TECH-03, M1-EDGE-14. M0 46/49, M1 13/128.
+- Assigned: 1 M1-ATK-11b stale entry at connect time, 2 M1-HIT-02 ceiling bounce, 3 M1-ATK-05 IASA, 4 M1-TECH-03 edge cancel, 5 M1-EDGE-14 999% cap. GDD: systems bullet for the verified batch, meteor-cancel deviation row closed.
+
 ## 2026-12-06T00:28:00-06:00 [IMPLEMENT] M1-ATK-11 stale-move negation
 - Added staledDamage / pushStale; staleQueue on players, cleared on restart and KO
 - Main hits use staled damage for HP (unstaled for KB), defer push to attack end so multi-hits of one move don't self-stale
