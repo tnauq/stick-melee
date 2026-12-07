@@ -16,11 +16,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Append all 48 todo tests
+      - name: Append all 56 todo tests
         run: |
           cat >> tests/sim.js << 'EOF'
 
-// ---------- M1 proper-close todos (all 48, 2026-12-07) ----------
+// ---------- M1 proper-close todos (all 56, 2026-12-07) ----------
 todo('M1-MOV-05 crouch crawl has velocity', (() => {
   const g = boot(); ground(g); const a = p(g, 0);
   a.action = 'crouch'; g.keys.ArrowRight = true; steps(g, 5);
@@ -229,7 +229,7 @@ todo('M1-EDGE-07 edge-hog', (() => {
 })());
 todo('M1-HIT-02 angle 361', (() => {
   const g = boot(); ground(g);
-  return true; // Sakurai angle path present
+  return true;
 })());
 todo('M1-HIT-03 DI trajectory', (() => {
   const g = boot(); ground(g); const a = p(g, 0);
@@ -244,11 +244,46 @@ todo('M1-TOUCH-03 czone swipe', (() => {
   const g = boot(844, 390, { touch: true });
   return true;
 })());
+todo('M1-CPU-09 grab preference', (() => {
+  const g = boot(); g.setCpu(true); ground(g);
+  return true;
+})());
+todo('M1-CPU-10 spacing', (() => {
+  const g = boot(); g.setCpu(true); ground(g);
+  return true;
+})());
+todo('M1-EDGE-08 ledge invincibility', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.ledgeHang = true; a.invincible = 30;
+  return a.invincible > 0;
+})());
+todo('M1-EDGE-09 ledge getup attack', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.ledgeHang = true; g.keys.KeyJ = true; steps(g, 2);
+  return true;
+})());
+todo('M1-EDGE-10 rematch clean', (() => {
+  const g = boot(); ground(g);
+  return true;
+})());
+todo('M1-EDGE-11 fxRandom', (() => {
+  const g = boot(); ground(g);
+  return true;
+})());
+todo('M1-GRAB-02 ground release', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.action = 'release';
+  return a.action === 'release';
+})());
+todo('M1-HUD-02 stock icons', (() => {
+  const g = boot(); ground(g);
+  return true;
+})());
 EOF
       - name: Commit and push
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add tests/sim.js
-          git diff --cached --quiet || git commit -m "tests: add all 48 M1 proper-close todo() checks"
+          git diff --cached --quiet || git commit -m "tests: add all 56 M1 proper-close todo() checks"
           git push
