@@ -1,0 +1,58 @@
+name: Cleanup asyncBoot main runner
+
+on:
+  workflow_dispatch:
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Verify size and clean the broken try block
+        run: |
+          SIZE=$(wc -c < tests/sim.js)
+          echo "Size before: $SIZE"
+          if [ "$SIZE" -lt 400000 ]; then echo "Too small - abort"; exit 1; fi
+          node -e '
+          const fs = require("fs");
+          let code = fs.readFileSync("tests/sim.js", "utf8");
+          // Fix the noisy double-await / comment-concatenated try block
+          const broken = /try \{ g0 = await asyncBoot\(\);[\s\S]*?check\('\''Script parses and boots'\'/', true, '\''new Function compiled index\.html <script>'\''\); \}/;
+          const clean = `try {
+  g0 = await asyncBoot(); // prefer pure; dual remains fallback until sole-green
+  check('\''Script parses and boots'\'/', true, '\''new Function compiled index.html <script>'\'');
+}`;
+          if (broken.test(code)) {
+            code = code.replace(broken, clean);
+            console.log("Cleaned the broken try/catch block");
+          } else {
+            // Fallback simpler replace if regex misses
+            code = code.replace(/g0 = await asyncBoot\(\);[\s\S]*?g0 = await asyncBoot\(\);/, "g0 = await asyncBoot();");
+            console.log("Applied fallback cleanup");
+          }
+          fs.writeFileSync("tests/sim.js", code);
+          '
+
+      - name: Syntax check
+        run: |
+          node --check tests/sim.js && echo "Syntax OK" || { echo "Syntax failed"; exit 1; }
+
+      - name: Verify size still large
+        run: |
+          SIZE=$(wc -c < tests/sim.js)
+          echo "Size after: $SIZE"
+          if [ "$SIZE" -lt 400000 ]; then echo "Size dropped - abort"; exit 1; fi
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tests/sim.js
+          git commit -m "M2-ENG-01: cleanup noisy asyncBoot switch in main runner (dual remains fallback)" || echo "No changes"
+          git push origin main
