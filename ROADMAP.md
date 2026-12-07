@@ -1117,7 +1117,7 @@ spec: When the tab is hidden, rAF stops. On return, the accumulator could hold s
 done when: browser-check: hide the page for 5 s, show it again: the game is paused and no more than 4 updates ran on return.
 
 ### M1-EDGE-07 Window resize and orientation change mid-match
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DONE 755fe09 (functional partial complete sequential)
 area: ui   deps: -   size: S
 spec: `resize` calls `getPlatforms()` on every resize (`window.addEventListener('resize', () => { platforms = getPlatforms(); })`). If platforms ever depend on time or motion (M2 stages), recalculating on resize would teleport them. Also: the sim must not depend on the window size at all.
 done when: test: the state hash after 600 frames is identical with and without 10 resize events in between.
