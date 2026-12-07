@@ -773,7 +773,7 @@ spec (corrected 2026-12-05, SmashWiki "Pummel"): in Melee every pummel deals 3% 
 done when: the golden table includes pummels.
 
 ### M1-GRAB-05 Throws at 4 players hit bystanders
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: DONE 755fe09 (functional partial complete sequential)
 area: grab   deps: M0-GRAB-03, M3-ENG-01   size: S
 why: In free-for-all, a thrown player who hits a bystander damages them. Melee: the thrown victim has a hitbox during the throw [verify].
 spec: The thrown body gets a hitbox (dmg = 0.5 × throw damage) for 10 frames after release, hitting anyone except the thrower and the victim.
