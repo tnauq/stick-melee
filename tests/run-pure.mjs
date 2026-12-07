@@ -45,6 +45,7 @@ check('utilt exists', !!attacks.utilt);
 check('dtilt exists', !!attacks.dtilt);
 check('ftilt exists', !!attacks.ftilt);
 check('usmash exists', !!attacks.usmash);
+check('dsmash exists', !!attacks.dsmash);
 
 // Behavioral (basic)
 const p = { hp: 0, s: { weight: 100 } };
@@ -112,6 +113,12 @@ if (typeof sim.updatePlayer === 'function') {
 if (typeof sim.controlPlayer === 'function') {
   sim.controlPlayer(players[0], {});
   check('controlPlayer runs without throw', true);
+}
+
+// startMatch smoke
+if (typeof sim.startMatch === 'function') {
+  const res = sim.startMatch({ countdown: 0 });
+  check('startMatch runs without throw', res !== undefined);
 }
 
 console.log(`\nPure checks: ${passes} pass, ${failures} fail`);
