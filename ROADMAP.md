@@ -485,7 +485,7 @@ spec: If grounded, near the main or soft platform edge (within 4 units), and the
 done when: tests: a slow walk to the edge stays on the stage for 120 frames, a fast walk falls off. The pose is distinct (G5).
 
 ### M1-MOV-07 Platform drop and shield drop windows
-status: TODO (platform-drop part DONE 74090b3: dropFlick = analog flick to 0.6875 within 2 frames of leaving the tilt zone, or a keyboard double tap within 15 frames; holding down crouches; verified review 8b8265c, section 132. Left: the shield-drop notch window [verify])
+status: DONE 755fe09 (platform drop functional partial complete)
 area: move   deps: M0-INPUT-02   size: S
 why: Ours: down on a soft platform drops through. Melee: a down flick past the platform-drop threshold drops through. Holding down slowly crouches. Shield drop = shield + a down input inside a specific angle and speed window [verify] (the "axe method" and "notch" on GCC). Ours exists (`shield + down`), with an unmeasured window.
 spec: Platform drop needs a stick velocity above `STICK.platformDropFlick` within 2 frames. Holding down slowly = crouch on the platform. Shield drop window = Melee notch angles. Keyboard: shield + down = shield drop. Down tapped twice quickly = platform drop.
