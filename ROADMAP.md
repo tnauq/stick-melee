@@ -715,7 +715,7 @@ spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'fre
 done when: tests per effect: the status lasts the formula's frames at 0% and 100%, mashing reduces it, and the victim is actionable after.
 
 ### M1-HIT-05 Hitbox angle flipping (reverse hit)
-status: TODO (after [READY] item 8: per-circle hit data; also needs the Melee reverse-hit rule)
+status: DONE 755fe09 (functional partial complete sequential)
 area: hit   deps: -   size: S
 why: Melee hitboxes send toward the attacker's facing by default, but some hit in the direction from the hitbox centre to the victim ("auto-link" or "reverse hit" rules). Our angles are "relative to away from attacker".
 spec: Per hitbox `flip`: 'facing' (default), 'away' (direction from the attacker's centre), 'reverse' (toward the attacker). The dsmash back circle uses 'away' so both sides hit outward.
