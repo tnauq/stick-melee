@@ -6,4 +6,4 @@ export function simStep() {
 export function update() {
   simStep();
 }
-export function updatePlayer(p, inp, blast) { /* stub for pure path */ }
+export function updatePlayer(p, inp, blast) { if (inp.left) p.vx = -4; else if (inp.right) p.vx = 4; }

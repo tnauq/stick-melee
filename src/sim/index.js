@@ -23,3 +23,5 @@ export { staledDamage } from './helpers.js';
 export { onLand, ledgeOptions } from './movement.js';
 export { isCpu, setFighter } from './helpers.js';
 export { controlPlayer } from './movement.js';
+export { updatePlayer } from './update.js';
+export { WORLD_W, WORLD_H, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed } from './world.js';
