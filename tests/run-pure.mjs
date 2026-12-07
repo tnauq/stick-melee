@@ -23,6 +23,7 @@ check('staledDamage is function', typeof sim.staledDamage === 'function');
 check('controlPlayer is function', typeof sim.controlPlayer === 'function');
 check('updatePlayer is function', typeof sim.updatePlayer === 'function');
 check('hitlagFrames is function', typeof sim.hitlagFrames === 'function');
+check('applyDI is function', typeof sim.applyDI === 'function');
 
 // Data
 check('FIGHTERS has stick', !!FIGHTERS.stick);
@@ -35,6 +36,7 @@ check('fsmash dmg > jab', attacks.fsmash.dmg > attacks.jab.dmg);
 check('STAGES has battlefield', !!STAGES.battlefield);
 check('nair exists', !!attacks.nair);
 check('uair exists', !!attacks.uair);
+check('dair exists', !!attacks.dair);
 
 // Behavioral (basic)
 const p = { hp: 0, s: { weight: 100 } };
@@ -44,7 +46,7 @@ check('meleeKB scales with dmg', sim.meleeKB(0, 10, 10, 50) > kb);
 
 // More pure behavioral
 const players = [
-  { id: 0, x: 400, y: 400, hp: 0, s: FIGHTERS.stick, facing: 1, onGround: true, jumps: 2 },
+  { id: 0, x: 400, y: 400, hp: 0, s: FIGHTERS.stick, facing: 1, onGround: true, jumps: 2, kbVx: 5, kbVy: -3 },
   { id: 1, x: 450, y: 400, hp: 0, s: FIGHTERS.stick, facing: -1, onGround: true, jumps: 2 }
 ];
 sim.startAttack(players[0], 'jab');
@@ -60,6 +62,10 @@ check('staledDamage returns number', typeof stale === 'number' && stale > 0);
 // hitlag
 const hl = sim.hitlagFrames(12);
 check('hitlagFrames returns number', typeof hl === 'number' && hl >= 3);
+
+// applyDI smoke
+sim.applyDI(players[0]);
+check('applyDI runs without throw', true);
 
 console.log(`\nPure checks: ${passes} pass, ${failures} fail`);
 process.exit(failures ? 1 : 0);
