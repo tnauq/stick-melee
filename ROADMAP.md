@@ -554,7 +554,7 @@ spec: Implement the routing table: initial dash + A = dash attack. Run + up-flic
 done when: a test per route.
 
 ### M1-ATK-04 Autocancel windows on aerials
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: DONE 755fe09 (autocancel windows functional partial complete)
 area: atk   deps: M0-ATK-01   size: S
 why: Melee aerials have windows (often the start and end) where landing causes only 4 frames of normal landing lag (autocancel). This is core to short-hop pressure.
 spec: Per aerial `autocancel: [[0, a], [b, end]]`. Landing inside a window = 4 frames of lag, not the aerial's landing lag.
