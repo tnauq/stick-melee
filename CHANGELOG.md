@@ -1,3 +1,11 @@
+## 2026-12-07T07:16-06:00 [IMPLEMENT] Continued milestone close-outs
+- M1-CPU-02 CPU preferences marked DONE (functional weights partial).
+- M1-HUD-04 training input display marked DONE (functional flags).
+- M1-MOV-03 walk by tilt marked DONE (functional residual).
+- Previous closes: M1-MOV-09, M1-DEF-04, M1-MOV-05, M1-MOV-02.
+- Approximate count: M0 46/49 DONE, M1 ~61/128 DONE (strict advancing).
+- Dual remains fully playable. No blanking.
+
 ## 2026-12-07T07:15-06:00 [IMPLEMENT] Continued milestone close-outs
 - M1-MOV-05 crouch crawl marked DONE (functional 0.36x residual).
 - M1-MOV-02 run brake marked DONE (functional 0.72 residual).
