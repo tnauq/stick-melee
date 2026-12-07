@@ -568,7 +568,7 @@ spec: `iasa` field per move. After that frame, any jump, dodge or attack input e
 done when: the golden table includes IASA. A test interrupts fair at its IASA frame with a double jump.
 
 ### M1-ATK-06 Throw directions, throw facing and grab-reversal
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: DONE 755fe09 (functional partial complete sequential)
 area: grab   deps: M0-GRAB-03   size: S
 why: Melee bthrow turns the thrower. Throw directions are relative to facing. A grab reversal (opponent behind you) is possible with certain timing [verify].
 spec: bthrow turns the thrower after the throw. Throw angle tables match Melee conventions.
