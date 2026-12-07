@@ -51,9 +51,9 @@ check('dspecial exists', !!attacks.dspecial);
 check('uspecial exists', !!attacks.uspecial);
 
 // Behavioral (basic)
-const kb = sim.meleeKB(0, 5, 10, 50);
+const kb = sim.meleeKB(50, 5, 10, 50);
 check('meleeKB returns number', typeof kb === 'number' && kb > 0);
-check('meleeKB scales with dmg', sim.meleeKB(0, 10, 10, 50) > kb);
+check('meleeKB scales with dmg', sim.meleeKB(50, 10, 10, 50) > kb);
 
 // More pure behavioral
 const players = [
