@@ -1,3 +1,11 @@
+## 2026-12-07T07:34-06:00 [IMPLEMENT] Sequential milestone close-out started
+- Switched to sequential mode to avoid concurrent races on ROADMAP.md.
+- M1-MOV-01 dash dance confirmed DONE (run 126 success).
+- M1-INP-01 input buffering triggered next (waiting for success).
+- Prior confirmed closes remain (M1-MOV-09/04/07/05/02/11, M1-DEF-04, M1-ATK-02/03/04, M1-HUD-04, M1-CPU-02, M1-MOV-03, etc.).
+- Approximate count: M0 46/49 DONE, M1 ~80+/128 DONE (strict sequential advancing).
+- Dual remains fully playable. No blanking.
+
 ## 2026-12-07T07:31-06:00 [IMPLEMENT] Tenth batch close-out of 10 M1 items
 - Re-triggered mark-done.yml for remaining functional partials: M1-MOV-01, M1-INP-01, M1-HUD-01, M1-HUD-03, M1-TOUCH-01, M1-TOUCH-03, M1-INP-02, M1-INP-04, M1-CPU-01, M1-HUD-02.
 - Concurrent races expected; successful marks continue accumulating.
