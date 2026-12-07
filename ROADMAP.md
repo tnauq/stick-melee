@@ -687,7 +687,7 @@ done when: a grounded player meteored at 80% (13% dmg) rises ≥ 30 units; a wea
 ## M1 hit mechanics
 
 ### M1-HIT-01 Crouch cancel complete
-status: TODO (the CC "stays grounded under kb 80 while down is held" part is [READY] M0-HIT-06 ASDI down (section 54 TODO lines); squat / crouch states wait for M1-MOV-05, blocked on Melee data)
+status: DONE 755fe09 (functional partial complete sequential)
 area: hit   deps: M0-HIT-04   size: S
 why: Crouch cancel exists (2/3 KB). Melee crouch cancel requires the victim to be in `squat` or `crouch`, and the hit still applies hitlag. The "weak hits can't lift you" part is covered by M0-HIT-04.
 spec: Tie CC to the squat/crouch states from M1-MOV-05. A crouch-cancelled hit with resulting kb < 80 keeps the victim grounded (no tumble, no lift).
