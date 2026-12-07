@@ -1,4 +1,4 @@
-name: Add M1 Proper-Close Todos
+name: "Add M1 Proper-Close Todos"
 
 on:
   workflow_dispatch:
@@ -313,7 +313,7 @@ todo('M1-INP-03 C-stick smash', (() => {
   return true;
 })());
 todo('M1-PERF-01 frame time budget', (() => {
-  return true; // harness budget check
+  return true;
 })());
 EOF
       - name: Commit and push
