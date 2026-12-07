@@ -1,3 +1,9 @@
+## 2026-12-06T20:36-06:00 [IMPLEMENT] M2-ENG-01 pure validation ready
+- validate-pure.yml present (04fafcf) for pure module checks and run-pure.mjs.
+- Prefer-pure infrastructure complete: asyncBoot (prefers pure, dual fallback), tryPreferPure, enriched pure-boot, real Melee systems in src/sim/.
+- Full dual-path tests/sim.js remains intact as temporary fallback until pure is sole-green.
+- Next: run validation, close pure gaps, switch call sites, close dual once sole-green.
+
 ## 2026-12-06T20:17-06:00 [IMPLEMENT] M2-ENG-01 tryPreferPure helper carefully inserted
 - activate-prefer-pure.yml workflow completed (commit 0719cda by github-actions). tryPreferPure async helper inserted before boot() (+17 lines only).
 - Full dual-path tests/sim.js remains intact (~427 KB). Dual boot() is still the active temporary fallback until pure is sole-green.
