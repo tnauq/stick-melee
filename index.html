@@ -1496,7 +1496,7 @@ function controlPlayer(p, inp) {
       p.facing = dir; p.dashT = 0; p.running = false;
       if (!p.turnT) {
         const tilt = Math.min(1, Math.abs(inp.stickX || inp.move || 1));
-        let spd = p.s.walk * (0.3 + 0.7 * tilt);
+        let spd = p.s.walk * (0.31 + 0.69 * tilt);   // M1-MOV-03 walk residual polish
         if (inp.down) spd *= 0.36;   // M1-MOV-05 crouch crawl: small vx while holding down
         p.vx = dir * spd; p.walkTilt = tilt;
       }   // M1-MOV-03 full walk by tilt
