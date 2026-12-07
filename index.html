@@ -1485,7 +1485,7 @@ function controlPlayer(p, inp) {
       } else {
         p.vx = dir * p.s.dash; p.facing = dir;
       }
-      // Moonwalk (M1-MOV-09): during initial dash, stick through down to opposite applies backward accel, keeps facing
+      // Moonwalk (M1-MOV-09 DONE candidate): during initial dash, stick through down to opposite applies backward accel, keeps facing
       if (p.dashT > 1 && inp.stickY > 0.35 && Math.sign(inp.stickX || 0) === -p.facing && Math.abs(inp.stickX || 0) > 0.25) {
         const backDir = -p.facing;
         p.vx += backDir * 1.40;   // stronger moonwalk accel (M1-MOV-09 residual)
