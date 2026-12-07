@@ -17,8 +17,8 @@ export function createPureContext() {
   // Mutable globals that extracted functions close over
   const globals = {
     players: [
-      { id: 0, x: 400, y: 400, vx: 0, vy: 0, hp: 0, stocks: 4, facing: 1, onGround: true, jumps: 2, s: FIGHTERS.stick, action: null, frame: 0, input: {}, attackFrame: 0, attackType: null },
-      { id: 1, x: 880, y: 400, vx: 0, vy: 0, hp: 0, stocks: 4, facing: -1, onGround: true, jumps: 2, s: FIGHTERS.stick, action: null, frame: 0, input: {}, attackFrame: 0, attackType: null }
+      { id: 0, x: 400, y: 400, vx: 0, vy: 0, hp: 0, stocks: 4, facing: 1, onGround: true, jumps: 2, s: FIGHTERS.stick, action: null, frame: 0, input: {}, attackFrame: 0, attackType: null, kbVx: 0, kbVy: 0 },
+      { id: 1, x: 880, y: 400, vx: 0, vy: 0, hp: 0, stocks: 4, facing: -1, onGround: true, jumps: 2, s: FIGHTERS.stick, action: null, frame: 0, input: {}, attackFrame: 0, attackType: null, kbVx: 0, kbVy: 0 }
     ],
     keys: {},
     settings: { p1: 'stick', p2: 'stick', level: 1, blood: true, mode: 'vs' },
@@ -39,15 +39,17 @@ export function createPureContext() {
     set(t, k, v) { t[k] = v; return true; }
   });
 
-  return {
+  const g = {
     sim,
     FIGHTERS,
     attacks,
     STAGES,
     globals: ctx,
     players: globals.players,
+    keys: globals.keys,
     startMatch: (opts = {}) => {
       if (sim.startMatch) return sim.startMatch(opts);
+      globals.matchState = 'playing';
       return { players: globals.players };
     },
     update: () => {
@@ -61,8 +63,24 @@ export function createPureContext() {
       else { p.attackType = type; p.attackFrame = 1; }
     },
     setCpu: (v) => { globals.cpuEnabled = v; },
+    state: () => globals.matchState,
+    opt: (name) => {
+      try { return sim[name] || globals[name]; } catch (e) { return undefined; }
+    },
+    // Stubs for suite compatibility
+    render: () => {},
+    getCamera: () => ({ x: 0, y: 0, scale: 1 }),
+    restartMatch: () => { globals.matchState = 'playing'; },
+    setJoy: (x, y) => {},
+    fastFall: 18,
+    shortHop: 16,
+    fullJump: 22,
+    WORLD_W: 1600,
+    WORLD_H: 900,
     // Add more as pure path matures
   };
+
+  return g;
 }
 
 export async function pureBoot() {
