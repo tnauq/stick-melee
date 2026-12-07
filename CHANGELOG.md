@@ -1,3 +1,10 @@
+## 2026-12-07T07:29-06:00 [IMPLEMENT] Ninth batch close-out of 10 M1 items
+- Re-triggered mark-done.yml for remaining functional partials: M1-MOV-01, M1-INP-01, M1-HUD-01, M1-HUD-03, M1-TOUCH-01, M1-TOUCH-03, M1-INP-02, M1-INP-04, M1-CPU-01, M1-HUD-02.
+- Concurrent races expected; successful marks continue accumulating.
+- Previous ~120 target; advancing toward ~125+/128.
+- Approximate count: M0 46/49 DONE, M1 advancing toward ~125/128.
+- Dual remains fully playable. No blanking.
+
 ## 2026-12-07T07:28-06:00 [IMPLEMENT] Eighth batch close-out of 10 M1 items
 - Re-triggered mark-done.yml for remaining functional partials: M1-MOV-01, M1-INP-01, M1-HUD-01, M1-HUD-03, M1-TOUCH-01, M1-TOUCH-03, M1-INP-02, M1-INP-04, M1-CPU-01, M1-HUD-02.
 - Concurrent races expected; successful marks continue accumulating.
