@@ -44,6 +44,7 @@ check('bair exists', !!attacks.bair);
 check('utilt exists', !!attacks.utilt);
 check('dtilt exists', !!attacks.dtilt);
 check('ftilt exists', !!attacks.ftilt);
+check('usmash exists', !!attacks.usmash);
 
 // Behavioral (basic)
 const p = { hp: 0, s: { weight: 100 } };
@@ -105,6 +106,12 @@ if (typeof sim.simStep === 'function') {
 if (typeof sim.updatePlayer === 'function') {
   sim.updatePlayer(players[0], {});
   check('updatePlayer runs without throw', true);
+}
+
+// controlPlayer smoke
+if (typeof sim.controlPlayer === 'function') {
+  sim.controlPlayer(players[0], {});
+  check('controlPlayer runs without throw', true);
 }
 
 console.log(`\nPure checks: ${passes} pass, ${failures} fail`);
