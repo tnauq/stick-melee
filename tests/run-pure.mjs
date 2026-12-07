@@ -48,6 +48,7 @@ check('usmash exists', !!attacks.usmash);
 check('dsmash exists', !!attacks.dsmash);
 check('sspecial exists', !!attacks.sspecial);
 check('dspecial exists', !!attacks.dspecial);
+check('uspecial exists', !!attacks.uspecial);
 
 // Behavioral (basic)
 const kb = sim.meleeKB(0, 5, 10, 50);
@@ -72,6 +73,8 @@ check('staledDamage returns number', typeof stale === 'number' && stale > 0);
 // hitlag
 const hl = sim.hitlagFrames(12);
 check('hitlagFrames returns number', typeof hl === 'number' && hl >= 3);
+const hlCap = sim.hitlagFrames(100);
+check('hitlagFrames caps at 20', hlCap <= 20);
 
 // applyDI smoke
 sim.applyDI(players[0]);
@@ -130,8 +133,8 @@ try {
   check('pureBoot has players', Array.isArray(g.players) && g.players.length === 2);
   g.update();
   check('pure update runs', true);
-  g.startAttack(g.players[0], 'dspecial');
-  check('pure startAttack dspecial', g.players[0].attackType === 'dspecial');
+  g.startAttack(g.players[0], 'uspecial');
+  check('pure startAttack uspecial', g.players[0].attackType === 'uspecial');
 } catch (e) {
   check('pureBoot smoke', false);
   console.log('pureBoot error:', e.message);
