@@ -2,6 +2,12 @@ name: Add M1 Todo Tests
 
 on:
   workflow_dispatch:
+    inputs:
+      dummy:
+        description: ignore
+        required: false
+        default: go
+        type: string
 
 jobs:
   add:
