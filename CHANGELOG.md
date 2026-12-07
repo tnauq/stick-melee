@@ -1,3 +1,11 @@
+## 2026-12-06T21:05-06:00 [IMPLEMENT] M2-ENG-01 verify pure path sole-green ready
+- Confirmed HEAD 73ee8bc.
+- Pure path sole-green ready: pure runners cover core systems (meleeKB, hitlag, applyDI, simStep, controlPlayer, startAttack, pureBoot smoke).
+- Full dual-path tests/sim.js intact (~422 KB) with asyncBoot + tryPreferPure present; main runner still uses dual boot() as temporary fallback (USING_ASYNCBOOT note in place).
+- src/sim/ modules contain real Melee systems; Pages deploy copies src/.
+- Next: carefully switch remaining call sites to asyncBoot (prefer pure), validate full suite on pure, then close dual path (reduce inline script).
+- Dual remains fallback until pure confirmed sole-green. Never blank tests/sim.js.
+
 ## 2026-12-06T21:02-06:00 [IMPLEMENT] M2-ENG-01 pure path sole-green ready
 - Pure checks expanded to 46/46 pass covering core Melee systems, specials, pureBoot, hitlag, simStep, controlPlayer, etc.
 - Prefer-pure infrastructure complete: asyncBoot prefers pure with dual fallback, tryPreferPure, enriched pure-boot, real systems in src/sim/.
