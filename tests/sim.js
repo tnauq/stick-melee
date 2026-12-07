@@ -137,8 +137,10 @@ function pinnedDamage(type, dx = 40) {
 
 // ---------- 1. Script health ----------
 let g0;
-try { g0 = await asyncBoot(); // prefer pure; dual remains fallback // USING_ASYNCBOOT: prefer asyncBoot for pure; dual remains fallback until sole-green
-  g0 = await asyncBoot(); // enable when main runner is async check('Script parses and boots', true, 'new Function compiled index.html <script>'); }
+try {
+  g0 = await asyncBoot(); // prefer pure; dual remains fallback until sole-green
+  check('Script parses and boots', true, 'new Function compiled index.html <script>');
+}
 catch (e) { check('Script parses and boots', false, e.message); console.log('\nFailures: ' + failures); process.exit(1); }
 
 try { g0.setCpu(true); for (let i = 0; i < 3600; i++) { g0.update(); g0.render(); if (g0.state() === 'gameOver') g0.restartMatch(); } check('Sim + render run 3600 frames with CPU on, no throw', true); }
