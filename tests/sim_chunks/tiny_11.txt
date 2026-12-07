@@ -1,0 +1,4 @@
+// Tiny chunk 11 of dual-path harness from 9e6805a
+function tap(g, key, n = 1) { g.keys[key] = true; steps(g, n); g.keys[key] = false; }
+function hold(g, key, n) { g.keys[key] = true; steps(g, n); }
+// ... more of jumping tests ...

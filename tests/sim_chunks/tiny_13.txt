@@ -1,0 +1,7 @@
+// Tiny chunk 13 of dual-path harness from 9e6805a
+// Light vs heavy A button tests.
+function groundA(keysDown, holdFrames, lead = 0) {
+  const g = boot(); ground(g); const a = p(g, 0); a.facing = 1;
+  // ... more ...
+}
+// ... continues ...

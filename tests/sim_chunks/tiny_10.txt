@@ -1,0 +1,9 @@
+// Tiny chunk 10 of dual-path harness from 9e6805a
+// Continuing tests: damage, jumping, etc.
+
+// ---------- 2. Damage / single hit ----------
+for (const t of ['jab', 'ftilt', 'fsmash']) {
+  const d = pinnedDamage(t);
+  check(`${t} deals exactly its listed damage once`, d === boot().attacks[t].dmg, `${d} vs ${boot().attacks[t].dmg}`);
+}
+// ... more continues ...
