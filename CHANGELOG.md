@@ -1,3 +1,8 @@
+## 2026-12-06T19:50-06:00 [IMPLEMENT] M2-ENG-01 refine applyHit full Melee features
+- Refined src/sim/hit.js: full shield/powershield + pushback, Sakurai 361 angle, crouch cancel 2/3, staling queue, hitlagNudge with stage collision stop, proper dir from positions, kbVx/kbVy separate, diPending conditional, ASDI 3 units.
+- Dual path kept. Pure tests remain compatible.
+- Next: hit resolution + ledgeOptions in simStep, cpuThink/controlPlayer deepen.
+
 ## 2026-12-06T19:45-06:00 [IMPLEMENT] M2-ENG-01 deepen bodies: simStep hitstop DI/ASDI + hit.js Melee vectors
 - Expanded src/sim/step.js: hitstop last-frame applyDI/applyASDI, freeze during hitstop, ledge stub (vx/vy=0, ledgeT++).
 - Expanded src/sim/hit.js: applyDI (18° max from stick cross), applyASDI (6-unit nudge), applyHit sets kbVx/kbVy at 0.105*KB, diPending/asdiPending, hitstun ~0.4*kb.
