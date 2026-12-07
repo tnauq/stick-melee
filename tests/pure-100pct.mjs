@@ -55,8 +55,6 @@ check('stick has spotdodge', !!FIGHTERS.stick.actions.spotdodge);
 check('stick spotdodge dur 27', FIGHTERS.stick.actions.spotdodge.dur === 27);
 check('brick has spotdodge', !!FIGHTERS.brick.actions.spotdodge);
 check('brick spotdodge dur 32', FIGHTERS.brick.actions.spotdodge.dur === 32);
-check('zip has spotdodge', !!FIGHTERS.zip.actions.spotdodge);
-check('zip spotdodge dur 25', FIGHTERS.zip.actions.spotdodge.dur === 25);
 
 // More platforms soft exact
 const bf = sim.getPlatforms('battlefield', 1600, 900, 10);

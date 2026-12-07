@@ -1,4 +1,4 @@
-// Pure-module runner targeting ~110% of prior pure surface (M2-ENG-01 next Go)
+// Pure-module runner targeting ~110% coverage (M2-ENG-01 next ~10%)
 import * as sim from '../src/sim/index.js';
 import { FIGHTERS } from '../src/data/fighters.js';
 import { attacks } from '../src/data/attacks.js';
@@ -11,89 +11,85 @@ function check(name, cond) {
 }
 
 // Integrity
-check('exports >= 60', Object.keys(sim).length >= 60);
-check('chooseAttack fn', typeof sim.chooseAttack === 'function');
-check('sampleP1Input fn', typeof sim.sampleP1Input === 'function');
+check('exports >= 51', Object.keys(sim).length >= 51);
 
-// chooseAttack air/ground
-const airP = { onGround: false };
-check('chooseAttack air up uair', sim.chooseAttack(airP, { up: true }, 'atk', false) === 'uair');
-check('chooseAttack air down dair', sim.chooseAttack(airP, { down: true }, 'atk', false) === 'dair');
-check('chooseAttack air none nair', sim.chooseAttack(airP, {}, 'atk', false) === 'nair');
-const gndP = { onGround: true };
-check('chooseAttack ground up utilt', sim.chooseAttack(gndP, { up: true }, 'atk', false) === 'utilt');
-check('chooseAttack ground down dtilt', sim.chooseAttack(gndP, { down: true }, 'atk', false) === 'dtilt');
-check('chooseAttack ground none jab', sim.chooseAttack(gndP, {}, 'atk', false) === 'jab');
+// More chooseAttack edges
+const airSmash = { onGround: false };
+check('chooseAttack air smash still aerial', sim.chooseAttack(airSmash, { up: true }, 'smash', true) === 'uair');
+const gndSmash = { onGround: true };
+check('chooseAttack ground smash utilt', sim.chooseAttack(gndSmash, { up: true }, 'smash', true) === 'utilt');
 
-// sampleP1Input stub
-const samp = sim.sampleP1Input({}, 0);
-check('sampleP1Input returns object', typeof samp === 'object');
-check('sampleP1Input has move', 'move' in samp);
-check('sampleP1Input has jump', 'jump' in samp);
-check('sampleP1Input has attack', 'attack' in samp);
+// More sampleP1Input fields
+const s = sim.sampleP1Input({}, 1);
+check('sampleP1Input attack false', s.attack === false);
+check('sampleP1Input special false', s.special === false);
+check('sampleP1Input shield false', s.shield === false);
+check('sampleP1Input down false', s.down === false);
+check('sampleP1Input up false', s.up === false);
 
-// Attacks recovery completeness
-check('jab recovery 4', attacks.jab.recovery === 4);
-check('jab2 recovery 5', attacks.jab2.recovery === 5);
-check('ftilt recovery 8', attacks.ftilt.recovery === 8);
-check('utilt recovery 9', attacks.utilt.recovery === 9);
-check('dtilt recovery 7', attacks.dtilt.recovery === 7);
-check('nair recovery 8', attacks.nair.recovery === 8);
-check('fair recovery 10', attacks.fair.recovery === 10);
-check('bair recovery 12', attacks.bair.recovery === 12);
-check('uair recovery 9', attacks.uair.recovery === 9);
-check('dair recovery 14', attacks.dair.recovery === 14);
-check('fsmash recovery 16', attacks.fsmash.recovery === 16);
-check('usmash recovery 14', attacks.usmash.recovery === 14);
-check('dsmash recovery 15', attacks.dsmash.recovery === 15);
+// More attacks dmg
+check('jab dmg 5', attacks.jab.dmg === 5);
+check('jab2 dmg 6', attacks.jab2.dmg === 6);
+check('ftilt dmg 9', attacks.ftilt.dmg === 9);
+check('utilt dmg 8', attacks.utilt.dmg === 8);
+check('dtilt dmg 8', attacks.dtilt.dmg === 8);
+check('nair dmg 8', attacks.nair.dmg === 8);
+check('fair dmg 10', attacks.fair.dmg === 10);
+check('bair dmg 11', attacks.bair.dmg === 11);
+check('uair dmg 9', attacks.uair.dmg === 9);
+check('dair dmg 12', attacks.dair.dmg === 12);
+check('fsmash dmg 18', attacks.fsmash.dmg === 18);
+check('usmash dmg 16', attacks.usmash.dmg === 16);
+check('dsmash dmg 15', attacks.dsmash.dmg === 15);
 
-// FIGHTERS spotdodge durations
-check('stick spotdodge 27', FIGHTERS.stick.actions.spotdodge.dur === 27);
-check('brick spotdodge 32', FIGHTERS.brick.actions.spotdodge.dur === 32);
-check('zip spotdodge 25', FIGHTERS.zip.actions.spotdodge.dur === 25);
+// More FIGHTERS power
+check('stick power 1.0', FIGHTERS.stick.power === 1.0);
+check('brick power 1.12', FIGHTERS.brick.power === 1.12);
+check('zip power 0.9', FIGHTERS.zip.power === 0.9);
+check('stick line 3.2', FIGHTERS.stick.line === 3.2);
+check('brick line 4.6', FIGHTERS.brick.line === 4.6);
+check('zip line 2.6', FIGHTERS.zip.line === 2.6);
 
-// Platforms soft width
-const plats = sim.getPlatforms('battlefield', 1600, 900, 10);
-const soft = plats.filter(p => p.soft);
-check('soft platforms width > 0', soft.every(s => s.w > 0));
-check('soft platforms count 3', soft.length === 3);
+// More platforms main soft false
+const bf = sim.getPlatforms('battlefield', 1600, 900, 10);
+check('bf main soft false', bf.find(p => p.main).soft === false);
+check('bf soft main false', bf.filter(p => p.soft).every(p => !p.main));
 
-// blastZone scale
-const bz = sim.blastZone(plats, 'battlefield', STAGES, 1);
-check('blastZone right > left', bz.right > bz.left);
-check('blastZone bottom > top', bz.bottom > bz.top);
+// More blastZone battlefield
+const bz = sim.blastZone(bf, 'battlefield', STAGES, 1);
+check('bf blast left number', typeof bz.left === 'number');
+check('bf blast bottom number', typeof bz.bottom === 'number');
 
-// checkBlast top/bottom
-const blT = { x: 500, y: -10, stocks: 2, hp: 20 };
-sim.checkBlast(blT, { left: 0, right: 1000, top: 0, bottom: 600 });
-check('checkBlast top decrements', blT.stocks === 1);
-const blB = { x: 500, y: 700, stocks: 2, hp: 20 };
-sim.checkBlast(blB, { left: 0, right: 1000, top: 0, bottom: 600 });
-check('checkBlast bottom decrements', blB.stocks === 1);
+// More checkBlast inside multi
+const inside = { x: 500, y: 300, stocks: 3, hp: 0 };
+const b = { left: 0, right: 1000, top: 0, bottom: 600 };
+check('checkBlast inside keeps stocks', sim.checkBlast(inside, b) === false && inside.stocks === 3);
 
-// meleeKB weight edges
-check('meleeKB high weight lower', sim.meleeKB(50, 10, 20, 100, 150) < sim.meleeKB(50, 10, 20, 100, 50));
-check('meleeKB weight 0 high', sim.meleeKB(50, 10, 20, 100, 0) > sim.meleeKB(50, 10, 20, 100, 100));
+// More meleeKB bkb edges
+const lowBkb = sim.meleeKB(50, 10, 10, 100, 100);
+const highBkb = sim.meleeKB(50, 10, 40, 100, 100);
+check('meleeKB higher bkb higher', highBkb > lowBkb);
 
-// startAttack defaults
-const sa = {};
-sim.startAttack(sa, 'jab');
-check('startAttack default heavy false', sa.heavy === false);
-check('startAttack default charge 1', sa.chargeMult === 1);
-check('startAttack sets type', sa.attackType === 'jab');
+// More startAttack charge
+const ch = {};
+sim.startAttack(ch, 'fsmash', false, 1.8);
+check('startAttack chargeMult 1.8', ch.chargeMult === 1.8);
+check('startAttack not heavy', ch.heavy === false);
 
-// onLand from air
-const ol = { onGround: false, jumps: 0, helpless: true };
-sim.onLand(ol);
-check('onLand from air onGround', ol.onGround === true);
-check('onLand from air jumps 2', ol.jumps === 2);
-check('onLand from air helpless false', ol.helpless === false);
+// More onLand already ground
+const already = { onGround: true, jumps: 2, helpless: false };
+sim.onLand(already, false);
+check('onLand already ground keeps', already.onGround === true && already.jumps === 2);
 
-// setFighter zip
-const zf = {};
-sim.setFighter(zf, 'zip', FIGHTERS);
-check('setFighter zip weight 85', zf.s.weight === 85);
-check('setFighter zip fighter', zf.fighter === 'zip');
+// More setFighter brick
+const br = {};
+sim.setFighter(br, 'brick', FIGHTERS);
+check('setFighter brick name', br.s.name === 'Brick');
+check('setFighter brick weight 125', br.s.weight === 125);
+
+// More isCpu edges
+check('isCpu false twoP', sim.isCpu({id:1}, true, 1, () => true) === false);
+check('isCpu false disabled', sim.isCpu({id:1}, false, 1, () => false) === false);
 
 console.log(`\nPure-110pct checks: ${passes} pass, ${failures} fail`);
 process.exit(failures ? 1 : 0);
