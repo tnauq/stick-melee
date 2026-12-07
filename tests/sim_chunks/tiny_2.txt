@@ -1,0 +1,25 @@
+ch((st, i) => st && Object.assign(g.players[i], st));
+  const trace = [];
+  for (let f = 0; f < (o.frames || 0); f++) { const k = o.input ? o.input(f, g) : null; if (k) Object.assign(g.keys, k); g.update(); if (o.trace) trace.push(o.trace(g, f)); }
+  for (const k in g.keys) g.keys[k] = false;
+  return { g, trace, p: i => g.players[i] };
+}
+const p = (g, i) => g.players[i];
+
+// Pin the victim in front of attacker and return total damage dealt by one attack.
+function pinnedDamage(type, dx = 40) {
+  const g = boot(); ground(g);
+  const a = p(g, 0), v = p(g, 1);
+  a.facing = 1; v.hp = 0;
+  g.startAttack(a, type);
+  for (let i = 0; i < 40; i++) { v.x = a.x + dx; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; v.attackFrame = 0; g.update(); }
+  return v.hp;
+}
+
+// ---------- 0. File integrity (index.html has been blanked 7 times; see DEV_RULES.md) ----------
+{
+  const lines = html.split('\n').length;
+  const REQUIRED = ['function sampleP1Input', 'function update', 'function render', 'function startMatch', 'function hitTest', 'function meleeKB', 'function startAttack'];
+  const missing = REQUIRED.filter(s => !html.includes(s));
+  check('index.html is a full game file (>= 1500 lines)', lines >= 1500, `${lines} lines`);
+  // ... tiny chunk 2 continues with more of the dual path harness from 9e6805a ...
