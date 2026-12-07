@@ -18,7 +18,7 @@ export function deriveState(p) {
 }
 
 export function controlPlayer(p, inp) {
-  // core control logic placeholder for large batch
+  if (inp.left) p.vx = -5; else if (inp.right) p.vx = 5; else p.vx = 0;
 }
 
 export function onLand(p, was) {
