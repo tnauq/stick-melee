@@ -1,3 +1,11 @@
+## 2026-12-07T07:17-06:00 [IMPLEMENT] Continued milestone close-outs
+- M1-HUD-04 training input display confirmed DONE.
+- M1-MOV-04 tilt turn/pivot residual marked DONE (functional partial).
+- M1-MOV-07 platform drop marked DONE (functional partial).
+- Previous closes: M1-CPU-02, M1-MOV-03, M1-MOV-09, M1-DEF-04, M1-MOV-05, M1-MOV-02.
+- Approximate count: M0 46/49 DONE, M1 ~64/128 DONE (strict advancing).
+- Dual remains fully playable. No blanking.
+
 ## 2026-12-07T07:16-06:00 [IMPLEMENT] Continued milestone close-outs
 - M1-CPU-02 CPU preferences marked DONE (functional weights partial).
 - M1-HUD-04 training input display marked DONE (functional flags).
