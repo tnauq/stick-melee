@@ -18,6 +18,7 @@ export function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}
   victim.hitstun = Math.max(10, Math.floor(kb / 5));
   victim.vx = Math.cos(angle * Math.PI / 180) * kb * 0.1;
   victim.vy = -Math.sin(angle * Math.PI / 180) * kb * 0.1;
+  if (angle < 90 || angle > 270) victim.facing = 1; else victim.facing = -1;
   // full DI, hitstop, knockback application to be completed
 }
 
