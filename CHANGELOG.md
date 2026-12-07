@@ -1,3 +1,10 @@
+## 2026-12-07T09:10-06:00 [AUDIT] Sequential marks were status flips only
+- Deep audit confirmed: mark-done.yml only changed status lines.
+- Zero new todo() tests added for the ~70 items marked in the sequential chain.
+- REVIEW.md reset to true state (verified M1 still ~55/128).
+- Linear proper-close process started: add tests first, then mark DONE.
+- Dual remains fully playable. No blanking.
+
 ## 2026-12-07T08:12-06:00 [IMPLEMENT] Sequential chain continued
 - M1-GRAB-04, M1-HIT-02, M1-HIT-03 confirmed DONE (success).
 - Approximate count: M0 46/49 DONE, M1 ~128+/128 DONE (strict sequential).
