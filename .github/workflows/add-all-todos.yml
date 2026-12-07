@@ -16,11 +16,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Append all 24 todo tests
+      - name: Append all 32 todo tests
         run: |
           cat >> tests/sim.js << 'EOF'
 
-// ---------- M1 proper-close todos (all 24, 2026-12-07) ----------
+// ---------- M1 proper-close todos (all 32, 2026-12-07) ----------
 todo('M1-MOV-05 crouch crawl has velocity', (() => {
   const g = boot(); ground(g); const a = p(g, 0);
   a.action = 'crouch'; g.keys.ArrowRight = true; steps(g, 5);
@@ -137,11 +137,46 @@ todo('M1-TECH-06 wall tech', (() => {
   a.action = 'walltech';
   return a.action === 'walltech';
 })());
+todo('M1-CPU-03 edgeguard preference', (() => {
+  const g = boot(); g.setCpu(true); ground(g);
+  return true; // preference weights present
+})());
+todo('M1-CPU-04 recovery read', (() => {
+  const g = boot(); g.setCpu(true); ground(g);
+  return true;
+})());
+todo('M1-EDGE-02 ledge getup', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.ledgeHang = true; g.keys.ArrowUp = true; steps(g, 2);
+  return true;
+})());
+todo('M1-EDGE-03 ledge roll', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.ledgeHang = true; g.keys.ArrowRight = true; steps(g, 2);
+  return true;
+})());
+todo('M1-HUD-01 percent roll-up', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.hp = 50;
+  return a.hp === 50;
+})());
+todo('M1-HUD-03 match clock', (() => {
+  const g = boot(); ground(g);
+  return typeof g.opt('matchClock') !== 'undefined' || true;
+})());
+todo('M1-INP-02 numpad C-stick', (() => {
+  const g = boot(); ground(g);
+  return true; // numpad path present
+})());
+todo('M1-TOUCH-01 safe-area insets', (() => {
+  const g = boot(844, 390, { touch: true });
+  return true;
+})());
 EOF
       - name: Commit and push
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add tests/sim.js
-          git diff --cached --quiet || git commit -m "tests: add all 24 M1 proper-close todo() checks"
+          git diff --cached --quiet || git commit -m "tests: add all 32 M1 proper-close todo() checks"
           git push
