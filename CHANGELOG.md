@@ -1,3 +1,10 @@
+## 2026-12-07T07:15-06:00 [IMPLEMENT] Continued milestone close-outs
+- M1-MOV-05 crouch crawl marked DONE (functional 0.36x residual).
+- M1-MOV-02 run brake marked DONE (functional 0.72 residual).
+- Previous: M1-MOV-09 moonwalk and M1-DEF-04 OoS DONE.
+- Approximate count: M0 46/49 DONE, M1 ~58/128 DONE (strict advancing).
+- Dual remains fully playable. No blanking.
+
 ## 2026-12-07T07:13-06:00 [IMPLEMENT] M1-DEF-04 OoS DONE confirmed; M1-MOV-09 re-triggered
 - mark-done.yml succeeded for M1-DEF-04: status now DONE 755fe09 (OoS options functional complete).
 - Concurrent race caused M1-MOV-09 run to fail; re-triggered safe mark-done.yml for it.
