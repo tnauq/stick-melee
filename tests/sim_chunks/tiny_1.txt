@@ -1,0 +1,16 @@
+ { return undefined; } } };`;
+  const fn = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', 'navigator', src);
+  const g = fn(doc, win, noop, noop, nav);
+  g.el = el; g.hidden = id => el(id).classList.contains('hidden');
+  g.tapBtn = id => (el(id)._L.click || []).forEach(f => f({ preventDefault: noop }));
+  g.fire = (type, ev = {}) => (winL[type] || []).forEach(f => f(ev));
+  g.key = (code, down = true) => (docL[down ? 'keydown' : 'keyup'] || []).forEach(f => f({ code, preventDefault: noop, repeat: false }));
+  if (!opts.noStart) {
+    g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: true } });
+    g.setCpu(false);
+  }
+  g.canvas = canvas;
+  return g;
+}
+
+// ... tiny chunk 1 continues with more of the dual path harness from 9e6805a ...
