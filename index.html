@@ -381,7 +381,7 @@ const ARM_POSES = {
 };
 // Attacks: wind-up held through startup, strike on active frames, then ease back.
 const ATTACK_ARMS = {
-  jab:     { wind: [50, 120],  strike: [95, 0],   far: [30, 140] },   // straight lead-hand punch from guard; rear hand stays up
+  jab:     { wind: [50, 120],  strike: [110, 0],   far: [30, 140] },   // straight lead-hand punch from guard; rear hand stays up
   ftilt:   { wind: [55, 115],  strike: [95, 0],   far: [35, 135] },  // stepping cross: lunges in from guard, rear hand stays up
   fsmash:  { wind: [210, 100], strike: [135, 0],  far: [30, 140] },   // haymaker: cocked up behind the head, wide overhand arc to head height
   utilt:   { wind: [15, 125],  strike: [128, 45], far: [35, 135] },  // uppercut: fist cocked low at the hip, drives up to finish in front of the chin; rear hand guards
@@ -437,7 +437,7 @@ function armTarget(p) {
     const ph = t * 0.185;
     return { nS: 10 + Math.sin(ph + Math.PI) * 50, nE: 80, fS: 10 + Math.sin(ph) * 50, fE: 80 };
   }
-  const bob = Math.sin(t * 0.075) * 4;   // idle, walking and crouching keep the guard up
+  const bob = Math.sin(t * 0.075) * 8;   // idle, walking and crouching keep the guard up
   return { nS: ARM_POSES.idle.near[0] + bob, nE: ARM_POSES.idle.near[1], fS: ARM_POSES.idle.far[0] + bob, fE: ARM_POSES.idle.far[1] };
 }
 
