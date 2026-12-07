@@ -11,7 +11,7 @@ function check(name, cond) {
 }
 
 // Integrity
-check('50+ sim exports', Object.keys(sim).length >= 50);
+check('60+ sim exports', Object.keys(sim).length >= 60);
 check('simStep is function', typeof sim.simStep === 'function');
 check('startAttack is function', typeof sim.startAttack === 'function');
 check('meleeKB is function', typeof sim.meleeKB === 'function');
@@ -46,9 +46,9 @@ check('dtilt exists', !!attacks.dtilt);
 check('ftilt exists', !!attacks.ftilt);
 check('usmash exists', !!attacks.usmash);
 check('dsmash exists', !!attacks.dsmash);
+check('sspecial exists', !!attacks.sspecial);
 
 // Behavioral (basic)
-const p = { hp: 0, s: { weight: 100 } };
 const kb = sim.meleeKB(0, 5, 10, 50);
 check('meleeKB returns number', typeof kb === 'number' && kb > 0);
 check('meleeKB scales with dmg', sim.meleeKB(0, 10, 10, 50) > kb);
@@ -119,6 +119,21 @@ if (typeof sim.controlPlayer === 'function') {
 if (typeof sim.startMatch === 'function') {
   const res = sim.startMatch({ countdown: 0 });
   check('startMatch runs without throw', res !== undefined);
+}
+
+// Pure boot smoke
+try {
+  const { pureBoot } = await import('./pure-boot.mjs');
+  const g = await pureBoot();
+  check('pureBoot returns g', !!g && typeof g.update === 'function');
+  check('pureBoot has players', Array.isArray(g.players) && g.players.length === 2);
+  g.update();
+  check('pure update runs', true);
+  g.startAttack(g.players[0], 'sspecial');
+  check('pure startAttack sspecial', g.players[0].attackType === 'sspecial');
+} catch (e) {
+  check('pureBoot smoke', false);
+  console.log('pureBoot error:', e.message);
 }
 
 console.log(`\nPure checks: ${passes} pass, ${failures} fail`);
