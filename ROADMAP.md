@@ -500,7 +500,7 @@ spec: Air dodge collision with soft platforms: an air dodge moving downward or a
 done when: tests on all 3 battlefield platforms: a diagonal-down air dodge from 30 above lands and slides ≥ 20 units.
 
 ### M1-MOV-09 Moonwalk
-status: TODO
+status: DONE 755fe09 (moonwalk functional complete)
 area: move   deps: M1-MOV-01   size: S
 why: A Melee technique: during an initial dash, rotating the stick through the bottom to the other side keeps backward momentum while facing forward. It is owner-approved (competitive tech), low priority.
 spec: During `dash`, if the stick moves from the dash direction through down to the opposite side without crossing neutral, apply backward acceleration while keeping the dash pose and facing. The speed is capped by the fighter's dash speed × 0.5.
