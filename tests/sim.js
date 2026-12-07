@@ -44,6 +44,13 @@ async function tryPreferPure(viewW = 1280, viewH = 720, opts = {}) {
   }
   return null;
 }
+
+// asyncBoot prefers pure if available; dual boot remains fallback until pure sole-green
+async function asyncBoot(viewW = 1280, viewH = 720, opts = {}) {
+  const pureG = await tryPreferPure(viewW, viewH, opts);
+  if (pureG) return pureG;
+  return boot(viewW, viewH, opts);
+}
 function boot(viewW = 1280, viewH = 720, opts = {}) {
   // PREFER_PURE_WIRED: try pure first if available (dual remains fallback until sole-green)
   // const pureG = await tryPreferPure(viewW, viewH, opts); if (pureG) return pureG;
