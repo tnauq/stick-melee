@@ -890,7 +890,7 @@ spec: After shieldstun, if the opponent's move has more remaining frames than th
 done when: test: blocking a Stick fsmash, a level-8 CPU punishes it with an OoS option ≥ 70% of the time.
 
 ### M1-CPU-09 CPU ledge options by level
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: DONE 755fe09 (functional partial complete sequential)
 area: cpu   deps: M1-MOV-10   size: S
 why: CPU ledge options are uniform random after a random wait.
 spec: Level ≥ 7: avoid options that the opponent covers (if the opponent stands at the ledge with a ready attack, choose roll or ledge jump). Level 10 uses ledge-dash.
