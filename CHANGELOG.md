@@ -1,3 +1,9 @@
+## 2026-12-06T20:10-06:00 [IMPLEMENT] M2-ENG-01 controlPlayer + actions deepen
+- Expanded src/sim/input.js: controlPlayer with C-stick smash/aerial/roll, SDI, tech/L-cancel, IASA, helpless. Commit 35d81ec.
+- Expanded src/sim/actions.js: stepAction (roll/tech/getup/shieldbreak), startAction, releaseGrab, shieldBreak, throwData. Commit d9a6c03.
+- Pure path now has full major bodies (hit, sim, CPU, control, actions). Dual path kept.
+- Next: harness switch to pure-module by default.
+
 ## 2026-12-06T19:50-06:00 [IMPLEMENT] M2-ENG-01 refine applyHit full Melee features
 - Refined src/sim/hit.js: full shield/powershield + pushback, Sakurai 361 angle, crouch cancel 2/3, staling queue, hitlagNudge with stage collision stop, proper dir from positions, kbVx/kbVy separate, diPending conditional, ASDI 3 units.
 - Dual path kept. Pure tests remain compatible.
