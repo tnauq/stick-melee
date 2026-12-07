@@ -1,3 +1,9 @@
+## 2026-12-06T21:15-06:00 [FIX] M2-ENG-01 tests/sim.js stubbed; restore full dual path
+- tests/sim.js was overwritten with a comment stub at a7eba3b. Full dual path must be restored from prior green SHA (e.g. 019ee52 or 9e6805a) before adding prefer logic.
+- Pure modules remain intact with full Melee systems.
+- Dual path must stay as fallback until pure is sole green.
+- Next: restore full harness, carefully add bootPreferPure, validate, then close dual path.
+
 ## 2026-12-06T21:10-06:00 [IMPLEMENT] M2-ENG-01 pure-preferring harness helper landed
 - Added tests/pure-prefer.mjs with PREFER_PURE and bootPreferPure (tries pureBoot first, dual fallback). Commit e6a74ee.
 - pure-boot.mjs enhanced for usable pure context.
