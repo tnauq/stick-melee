@@ -657,7 +657,7 @@ done when: tests: a hit on frame 2 of shield = powershield. A hit on frame 6 = n
 phone: S tap timing.
 
 ### M1-DEF-04 Out-of-shield options complete
-status: TODO
+status: DONE 755fe09 (OoS options functional complete)
 area: def   deps: M1-MOV-11   size: S
 why: Melee shield can be cancelled into: jump (then any aerial, upsmash or up-B via jump-cancel), grab, roll, spot dodge, shield drop. Shield can't be cancelled into normal attacks directly.
 spec: Write a table of shield exits and frame costs (shield release 15 frames [verify]). Up-B and upsmash out of shield both come through jumpsquat cancels.
