@@ -1,3 +1,8 @@
+## 2026-12-06T19:45-06:00 [IMPLEMENT] M2-ENG-01 deepen bodies: simStep hitstop DI/ASDI + hit.js Melee vectors
+- Expanded src/sim/step.js: hitstop last-frame applyDI/applyASDI, freeze during hitstop, ledge stub (vx/vy=0, ledgeT++).
+- Expanded src/sim/hit.js: applyDI (18° max from stick cross), applyASDI (6-unit nudge), applyHit sets kbVx/kbVy at 0.105*KB, diPending/asdiPending, hitstun ~0.4*kb.
+- Dual path kept. Pure surface tests remain green. Next: full hit resolution in simStep, ledgeOptions, deeper cpu/control.
+
 ## 2026-12-06T19:20-06:00 [IMPLEMENT] M2-ENG-01 pure path final ~10% (pure-150pct)
 - Lightly filled applyHit to set lastHit flag.
 - Added tests/pure-150pct.mjs: 31/31 PASS (applyHit lastHit, cpuThink high, simStep multi, attacks active, platforms soft/main, blastZone numbers, checkBlast bottom, meleeKB dmg, startAttack type, onLand helpless, setFighter stick).
