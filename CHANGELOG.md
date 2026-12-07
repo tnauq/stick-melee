@@ -1,3 +1,11 @@
+## 2026-12-07T06:38-06:00 [IMPLEMENT] M1 residual polish (dual path)
+- Advanced completable partials on dual index.html via edit-index.yml workflow:
+  - M1-MOV-02 runbrake skid residual: 0.71 → 0.72
+  - M1-MOV-09 moonwalk accel residual: 1.35 → 1.40
+- Dual remains fully playable test target. No blanking.
+- HEAD 94d0e58. Live site: hard-refresh.
+- Next: crouch crawl residual + training HUD input display flags.
+
 ## 2026-12-07T05:21-06:00 [IMPLEMENT] Minimal playable pure browser boot
 - src/main.js now has stick figure rendering, keyboard + touch input, menu FIGHT! starts match, stage, sim loop with fallback physics.
 - Unblocks in-browser testing of patches. Pure path is functional for basic play.
