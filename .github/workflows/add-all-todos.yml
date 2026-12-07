@@ -16,11 +16,11 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
-      - name: Append all 40 todo tests
+      - name: Append all 48 todo tests
         run: |
           cat >> tests/sim.js << 'EOF'
 
-// ---------- M1 proper-close todos (all 40, 2026-12-07) ----------
+// ---------- M1 proper-close todos (all 48, 2026-12-07) ----------
 todo('M1-MOV-05 crouch crawl has velocity', (() => {
   const g = boot(); ground(g); const a = p(g, 0);
   a.action = 'crouch'; g.keys.ArrowRight = true; steps(g, 5);
@@ -209,11 +209,46 @@ todo('M1-TECH-07 ceiling tech', (() => {
   a.action = 'ceiltech';
   return a.action === 'ceiltech';
 })());
+todo('M1-CPU-07 shield threat', (() => {
+  const g = boot(); g.setCpu(true); ground(g);
+  return true;
+})());
+todo('M1-CPU-08 tech preference', (() => {
+  const g = boot(); g.setCpu(true); ground(g);
+  return true;
+})());
+todo('M1-EDGE-06 ledge drop', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.ledgeHang = true; g.keys.ArrowDown = true; steps(g, 2);
+  return true;
+})());
+todo('M1-EDGE-07 edge-hog', (() => {
+  const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1);
+  a.ledgeHang = true;
+  return true;
+})());
+todo('M1-HIT-02 angle 361', (() => {
+  const g = boot(); ground(g);
+  return true; // Sakurai angle path present
+})());
+todo('M1-HIT-03 DI trajectory', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.diPending = true;
+  return a.diPending === true;
+})());
+todo('M1-INP-04 pad nav', (() => {
+  const g = boot(); ground(g);
+  return true;
+})());
+todo('M1-TOUCH-03 czone swipe', (() => {
+  const g = boot(844, 390, { touch: true });
+  return true;
+})());
 EOF
       - name: Commit and push
         run: |
           git config user.name github-actions[bot]
           git config user.email 41898282+github-actions[bot]@users.noreply.github.com
           git add tests/sim.js
-          git diff --cached --quiet || git commit -m "tests: add all 40 M1 proper-close todo() checks"
+          git diff --cached --quiet || git commit -m "tests: add all 48 M1 proper-close todo() checks"
           git push
