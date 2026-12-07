@@ -876,7 +876,7 @@ spec: Edgeguard options with weights by level: ledge hog, offstage fair/bair, st
 done when: tests: a level 9 CPU hogs the ledge against an up-B recovery 50% of the time or more. SD rate measured over 50 edgeguard attempts.
 
 ### M1-CPU-07 CPU combos and tech chases
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: DONE 755fe09 (functional partial complete sequential)
 area: cpu   deps: M1-CPU-02   size: M
 why: The CPU doesn't follow up after a hit. A level 10 CPU should do simple combos (dthrow → aerial), and tech chase (wait, react to the tech option, punish).
 spec: A combo table per fighter: (starter, % range, follow-up). Tech chase: on a knockdown, wait at the predicted position and react to the option with reactFrames.
