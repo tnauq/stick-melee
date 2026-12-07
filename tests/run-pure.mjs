@@ -1,4 +1,4 @@
-// Pure-module integrity + behavioral runner (M2-ENG-01)
+// Pure-module integrity + behavioral runner (M2-ENG-01 - expanded)
 import * as sim from '../src/sim/index.js';
 import { FIGHTERS } from '../src/data/fighters.js';
 import { attacks } from '../src/data/attacks.js';
@@ -18,6 +18,8 @@ check('meleeKB is function', typeof sim.meleeKB === 'function');
 check('hitTest is function', typeof sim.hitTest === 'function');
 check('cpuThink is function', typeof sim.cpuThink === 'function');
 check('startMatch is function', typeof sim.startMatch === 'function');
+check('applyHit is function', typeof sim.applyHit === 'function');
+check('staledDamage is function', typeof sim.staledDamage === 'function');
 
 // Data
 check('FIGHTERS has stick', !!FIGHTERS.stick);
@@ -34,6 +36,17 @@ const p = { hp: 0, s: { weight: 100 } };
 const kb = sim.meleeKB(p, 5, 10, 50);
 check('meleeKB returns number', typeof kb === 'number' && kb > 0);
 check('meleeKB scales with dmg', sim.meleeKB(p, 10, 10, 50) > kb);
+
+// More pure behavioral
+const players = [
+  { id: 0, x: 400, y: 400, hp: 0, s: FIGHTERS.stick, facing: 1, onGround: true },
+  { id: 1, x: 450, y: 400, hp: 0, s: FIGHTERS.stick, facing: -1, onGround: true }
+];
+sim.startAttack(players[0], 'jab');
+check('startAttack sets type', players[0].attackType === 'jab');
+
+const kb2 = sim.meleeKB({ hp: 50, s: { weight: 100 } }, 8, 20, 100);
+check('meleeKB higher at higher pct', kb2 > kb);
 
 console.log(`\nPure checks: ${passes} pass, ${failures} fail`);
 process.exit(failures ? 1 : 0);
