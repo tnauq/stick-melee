@@ -19,7 +19,7 @@ export { simStep } from './step.js';
 export { cpuThink } from './cpu.js';
 export { startMatch } from './match.js';
 export { deriveState, updatePhysics, checkBlast } from './core.js';
-export { staledDamage } from './helpers.js';
+export { staledDamage } from './hit.js';
 export { onLand, ledgeOptions } from './movement.js';
 export { isCpu, setFighter } from './helpers.js';
 export { controlPlayer } from './movement.js';
