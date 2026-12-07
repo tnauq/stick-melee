@@ -1,0 +1,48 @@
+name: Remove large inline script
+
+on:
+  workflow_dispatch:
+
+jobs:
+  remove:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Remove large inline script, keep module entry
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('index.html')
+          html = p.read_text()
+          # Keep the module script, remove the large inline one
+          module_tag = '<script type="module" src="src/main.js"></script>'
+          if module_tag not in html:
+              html = module_tag + '\n' + html
+          # Remove the big inline script block
+          import re
+          html = re.sub(r'<script>\s*const canvas[\s\S]*?</script>', '', html, count=1)
+          # Clean up any leftover TEMPORARY comments
+          html = html.replace('// TEMPORARY DUAL FALLBACK (remove once pure is sole in browser)\n', '')
+          p.write_text(html)
+          print('Removed large inline script. Browser now uses pure modules only.')
+          PY
+
+      - name: Verify size
+        run: |
+          SIZE=$(wc -c < index.html)
+          echo "index.html size: $SIZE"
+          if [ "$SIZE" -gt 80000 ]; then echo "Still large"; exit 1; fi
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "M2-ENG-01: remove large inline script, browser switches to pure modules only" || echo "No changes"
+          git push origin main
