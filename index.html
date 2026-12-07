@@ -1488,7 +1488,7 @@ function controlPlayer(p, inp) {
       // Moonwalk (M1-MOV-09): during initial dash, stick through down to opposite applies backward accel, keeps facing
       if (p.dashT > 1 && inp.stickY > 0.35 && Math.sign(inp.stickX || 0) === -p.facing && Math.abs(inp.stickX || 0) > 0.25) {
         const backDir = -p.facing;
-        p.vx += backDir * 1.35;   // stronger moonwalk accel
+        p.vx += backDir * 1.40;   // stronger moonwalk accel (M1-MOV-09 residual)
         if (Math.abs(p.vx) > p.s.dash * 0.55) p.vx = Math.sign(p.vx) * p.s.dash * 0.55;
       }
     } else if (free && mx) {
@@ -1694,7 +1694,7 @@ function stepAction(p) {
     case 'runbrake':
       if (!p.onGround) { p.action = null; break; }
       if (p.input && p.input.jump && p.jumps > 0) { p.action = null; p.jumpsquat = 3; break; }   // M1-MOV-11 jump out
-      p.vx *= 0.71;   // skid residual polish (M1 residual)
+      p.vx *= 0.72;   // skid residual polish (M1 residual, 0.71->0.72)
       if (a.t >= a.dur) p.action = null;
       // early cancel on jump/attack/special or strong stick
       if (p.input && (p.input.jump || p.input.attack || p.input.special || Math.abs(p.input.move || 0) > 0.65)) p.action = null;
