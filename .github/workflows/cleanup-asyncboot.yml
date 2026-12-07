@@ -19,29 +19,31 @@ jobs:
           SIZE=$(wc -c < tests/sim.js)
           echo "Size before: $SIZE"
           if [ "$SIZE" -lt 400000 ]; then echo "Too small - abort"; exit 1; fi
-          node -e '
-          const fs = require("fs");
-          let code = fs.readFileSync("tests/sim.js", "utf8");
-          // Fix the noisy double-await / comment-concatenated try block
-          const broken = /try \{ g0 = await asyncBoot\(\);[\s\S]*?check\('\''Script parses and boots'\'/', true, '\''new Function compiled index\.html <script>'\''\); \}/;
-          const clean = `try {
+          node <<'EOF'
+          const fs = require('fs');
+          let code = fs.readFileSync('tests/sim.js', 'utf8');
+          // Target the noisy block and replace with clean version
+          const startMarker = 'try { g0 = await asyncBoot();';
+          const endMarker = "check('Script parses and boots', true, 'new Function compiled index.html <script>'); }";
+          const start = code.indexOf(startMarker);
+          if (start !== -1) {
+            const end = code.indexOf(endMarker, start);
+            if (end !== -1) {
+              const clean = `try {
   g0 = await asyncBoot(); // prefer pure; dual remains fallback until sole-green
-  check('\''Script parses and boots'\'/', true, '\''new Function compiled index.html <script>'\'');
+  check('Script parses and boots', true, 'new Function compiled index.html <script>');
 }`;
-          if (broken.test(code)) {
-            code = code.replace(broken, clean);
-            console.log("Cleaned the broken try/catch block");
+              code = code.slice(0, start) + clean + code.slice(end + endMarker.length);
+              console.log('Cleaned the broken try block');
+            }
           } else {
-            // Fallback simpler replace if regex misses
-            code = code.replace(/g0 = await asyncBoot\(\);[\s\S]*?g0 = await asyncBoot\(\);/, "g0 = await asyncBoot();");
-            console.log("Applied fallback cleanup");
+            console.log('Broken marker not found, skipping');
           }
-          fs.writeFileSync("tests/sim.js", code);
-          '
+          fs.writeFileSync('tests/sim.js', code);
+          EOF
 
       - name: Syntax check
-        run: |
-          node --check tests/sim.js && echo "Syntax OK" || { echo "Syntax failed"; exit 1; }
+        run: node --check tests/sim.js && echo "Syntax OK"
 
       - name: Verify size still large
         run: |
