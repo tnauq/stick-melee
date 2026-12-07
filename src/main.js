@@ -269,12 +269,14 @@ function bootPure() {
 
     if (playing) {
       const inputs = [sampleInput(), { move: Math.sin(frame / 40) * 0.6, attackPressed: frame % 90 < 5 }];
-      if (sim.simStep) {
-        sim.simStep(players, inputs, {}, frame);
-      } else {
-        // Fallback simple physics
-        players.forEach(p => {
-          const inp = inputs[p.id] || {};
+
+      // Always apply basic movement so controls work even if pure sim is incomplete
+      players.forEach((p, i) => {
+        const inp = inputs[i] || {};
+        if (sim.updatePlayer) {
+          sim.updatePlayer(p, inp, {});
+        } else {
+          // Inline fallback
           p.vx = (inp.move || 0) * 6;
           if (inp.jumpPressed && p.onGround) { p.vy = -12; p.onGround = false; }
           p.vy += 0.6;
@@ -284,7 +286,13 @@ function bootPure() {
           if (inp.attackPressed && !p.attackFrame) { p.attackFrame = 1; p.attackType = 'jab'; }
           if (p.attackFrame) p.attackFrame++;
           if (p.attackFrame > 12) { p.attackFrame = 0; p.attackType = null; }
-        });
+        }
+      });
+
+      // Still call simStep for hit resolution etc. if available
+      if (sim.simStep) {
+        // Avoid double-update by letting simStep also call updatePlayer, but our version is now good
+        sim.simStep(players, inputs, {}, frame);
       }
     }
 
