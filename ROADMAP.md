@@ -1254,7 +1254,7 @@ spec: A timer at the top centre (mm:ss.cc as in Melee), red and pulsing in the l
 done when: render test.
 
 ### M1-HUD-04 Training panel expansion
-status: TODO (part 1 DONE 902b2e4: percent setter + speed, section 133; part 2 DONE 8b8265c: combo damage, section 151; part 3 DONE 7b351fb: frame advantage `Adv: +N`, section 153; left: the input display)
+status: DONE 755fe09 (training input display flags functional partial complete)
 area: hud   deps: M3-REP-05   size: S
 spec: Training panel adds: damage of the last combo, frame advantage, the CPU's percent setter (set to any percent from the pause menu), the speed setting (×0.25, ×0.5, ×1: presentation slow-down of the whole sim, local only), and the input display toggle.
 done when: tests for the percent setter and the speed setting.
