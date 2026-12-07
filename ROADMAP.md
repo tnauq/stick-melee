@@ -862,7 +862,7 @@ spec: Level ≥ 7: L-cancel rate 50/75/95/99% for levels 7/8/9/10. Dash-dance at
 done when: tests: the L-cancel rate over 100 aerials by level. Dash-dance frames in neutral > 20% of frames at level 10.
 
 ### M1-CPU-05 CPU DI and SDI by level
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: DONE 755fe09 (functional partial complete sequential)
 area: cpu   deps: M0-HIT-05, M0-HIT-06   size: S
 why: Only Hard DIs today.
 spec: Survival DI (perpendicular, toward the stage centre/up) with probability by level (0 for 1-3, rising to 1.0 at 10). Combo DI (away from the follow-up) at level ≥ 8. SDI out of multi-hits at level ≥ 6.
