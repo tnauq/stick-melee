@@ -47,6 +47,7 @@ check('ftilt exists', !!attacks.ftilt);
 check('usmash exists', !!attacks.usmash);
 check('dsmash exists', !!attacks.dsmash);
 check('sspecial exists', !!attacks.sspecial);
+check('dspecial exists', !!attacks.dspecial);
 
 // Behavioral (basic)
 const kb = sim.meleeKB(0, 5, 10, 50);
@@ -129,8 +130,8 @@ try {
   check('pureBoot has players', Array.isArray(g.players) && g.players.length === 2);
   g.update();
   check('pure update runs', true);
-  g.startAttack(g.players[0], 'sspecial');
-  check('pure startAttack sspecial', g.players[0].attackType === 'sspecial');
+  g.startAttack(g.players[0], 'dspecial');
+  check('pure startAttack dspecial', g.players[0].attackType === 'dspecial');
 } catch (e) {
   check('pureBoot smoke', false);
   console.log('pureBoot error:', e.message);
