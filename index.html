@@ -1532,10 +1532,10 @@ function controlPlayer(p, inp) {
     p.shielding = false;
   }
   if (p.jumpsquat > 0) {
-    if (p.jumpsquat <= p.s.jumpsquat) p.squatHeld = !!inp.jump;
+    if (p.jumpsquat <= p.s.jumpsquat) p.squatHeld = !!inp.jump; if (!inp.jump && p.jumpsquat <= 5) p.forceShort = true;
     p.jumpsquat++;
     if (p.jumpsquat >= p.s.jumpsquat + 2) {
-      const full = p.squatHeld;
+      const full = p.squatHeld && !p.forceShort; p.forceShort = false;
       emit('sfx', 'jump');
       p.vy = full ? p.s.full : p.s.short;
       p.onGround = false;
