@@ -25,3 +25,4 @@ export { isCpu, setFighter } from './helpers.js';
 export { controlPlayer } from './movement.js';
 export { updatePlayer } from './update.js';
 export { WORLD_W, WORLD_H, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed } from './world.js';
+export { chooseAttack, sampleP1Input } from './input.js';

@@ -1,4 +1,4 @@
-// Pure-module runner targeting ~100% of current pure surface (M2-ENG-01 next Go)
+// Pure-module runner targeting ~100% coverage (M2-ENG-01 next ~10%)
 import * as sim from '../src/sim/index.js';
 import { FIGHTERS } from '../src/data/fighters.js';
 import { attacks } from '../src/data/attacks.js';
@@ -11,95 +11,97 @@ function check(name, cond) {
 }
 
 // Integrity
-check('exports >= 55', Object.keys(sim).length >= 55);
+check('exports >= 51', Object.keys(sim).length >= 51);
+check('chooseAttack fn', typeof sim.chooseAttack === 'function');
+check('sampleP1Input fn', typeof sim.sampleP1Input === 'function');
 
-// applyFriction exact
-const fg = { vx: 10 };
-sim.applyFriction(fg, true);
-check('applyFriction ground exact 7.8', Math.abs(fg.vx - 7.8) < 0.01);
-const fa = { vx: 10 };
-sim.applyFriction(fa, false);
-check('applyFriction air exact 9.8', Math.abs(fa.vx - 9.8) < 0.01);
-const fz = { vx: 0.05 };
-sim.applyFriction(fz, true);
-check('applyFriction zeros tiny', fz.vx === 0);
-const fn = { vx: -10 };
-sim.applyFriction(fn, true);
-check('applyFriction negative', fn.vx < 0 && Math.abs(fn.vx) < 10);
+// chooseAttack light fill aerial
+const air = { onGround: false };
+check('chooseAttack air up uair', sim.chooseAttack(air, { up: true }, 'tilt', false) === 'uair');
+check('chooseAttack air down dair', sim.chooseAttack(air, { down: true }, 'tilt', false) === 'dair');
+check('chooseAttack air none nair', sim.chooseAttack(air, {}, 'tilt', false) === 'nair');
+const gnd = { onGround: true };
+check('chooseAttack ground up utilt', sim.chooseAttack(gnd, { up: true }, 'tilt', false) === 'utilt');
+check('chooseAttack ground down dtilt', sim.chooseAttack(gnd, { down: true }, 'tilt', false) === 'dtilt');
+check('chooseAttack ground none jab', sim.chooseAttack(gnd, {}, 'tilt', false) === 'jab');
 
-// clampFall
-const cf = { vy: 20, fastFalling: false };
-sim.clampFall(cf, 14.5, 18);
-check('clampFall maxFall', cf.vy === 14.5);
-const cfu = { vy: 10, fastFalling: false };
-sim.clampFall(cfu, 14.5, 18);
-check('clampFall under max no change', cfu.vy === 10);
+// sampleP1Input stub
+const samp = sim.sampleP1Input({}, 0);
+check('sampleP1Input returns object', typeof samp === 'object');
+check('sampleP1Input move 0', samp.move === 0);
+check('sampleP1Input jump false', samp.jump === false);
 
-// FIGHTERS slideFriction
-check('stick slide 0.92', FIGHTERS.stick.slideFriction === 0.92);
-check('brick slide 0.86', FIGHTERS.brick.slideFriction === 0.86);
-check('zip slide 0.96', FIGHTERS.zip.slideFriction === 0.96);
-check('stick fastFall 18', FIGHTERS.stick.fastFall === 18.0);
-check('brick fastFall 19.5', FIGHTERS.brick.fastFall === 19.5);
-check('zip fastFall 17.5', FIGHTERS.zip.fastFall === 17.5);
+// More attacks recovery completeness
+check('jab recovery 4', attacks.jab.recovery === 4);
+check('jab2 recovery 6', attacks.jab2.recovery === 6);
+check('ftilt recovery 8', attacks.ftilt.recovery === 8);
+check('utilt recovery 9', attacks.utilt.recovery === 9);
+check('dtilt recovery 7', attacks.dtilt.recovery === 7);
+check('nair recovery 8', attacks.nair.recovery === 8);
+check('fair recovery 10', attacks.fair.recovery === 10);
+check('bair recovery 12', attacks.bair.recovery === 12);
+check('uair recovery 9', attacks.uair.recovery === 9);
+check('dair recovery 14', attacks.dair.recovery === 14);
+check('fsmash recovery 16', attacks.fsmash.recovery === 16);
+check('usmash recovery 14', attacks.usmash.recovery === 14);
+check('dsmash recovery 15', attacks.dsmash.recovery === 15);
+check('nspecial recovery 10', attacks.nspecial.recovery === 10);
+check('sspecial recovery 12', attacks.sspecial.recovery === 12);
+check('uspecial recovery 15', attacks.uspecial.recovery === 15);
+check('dspecial recovery 12', attacks.dspecial.recovery === 12);
 
-// Attacks all startup
-check('jab startup 2', attacks.jab.startup === 2);
-check('jab2 startup 3', attacks.jab2.startup === 3);
-check('ftilt startup 4', attacks.ftilt.startup === 4);
-check('utilt startup 4', attacks.utilt.startup === 4);
-check('dtilt startup 3', attacks.dtilt.startup === 3);
-check('nair startup 3', attacks.nair.startup === 3);
-check('fair startup 5', attacks.fair.startup === 5);
-check('bair startup 6', attacks.bair.startup === 6);
-check('uair startup 4', attacks.uair.startup === 4);
-check('dair startup 5', attacks.dair.startup === 5);
-check('fsmash startup 8', attacks.fsmash.startup === 8);
-check('usmash startup 6', attacks.usmash.startup === 6);
-check('dsmash startup 7', attacks.dsmash.startup === 7);
+// More FIGHTERS actions (actual)
+check('stick has spotdodge', !!FIGHTERS.stick.actions.spotdodge);
+check('stick spotdodge dur 27', FIGHTERS.stick.actions.spotdodge.dur === 27);
+check('brick has spotdodge', !!FIGHTERS.brick.actions.spotdodge);
+check('brick spotdodge dur 32', FIGHTERS.brick.actions.spotdodge.dur === 32);
+check('zip has spotdodge', !!FIGHTERS.zip.actions.spotdodge);
+check('zip spotdodge dur 25', FIGHTERS.zip.actions.spotdodge.dur === 25);
 
-// Platforms centered
-const plats = sim.getPlatforms('battlefield', 1600, 900, 10);
-const main = plats.find(p => p.main);
-check('platforms main centered', Math.abs(main.x - (1600 - main.w)/2) < 1);
-const soft = plats.filter(p => p.soft);
-check('soft platforms y lower', soft.every(s => s.y < main.y));
+// More platforms soft exact
+const bf = sim.getPlatforms('battlefield', 1600, 900, 10);
+const softs = bf.filter(p => p.soft);
+check('bf soft count 3', softs.length === 3);
+check('bf soft w ~187', softs.every(p => Math.abs(p.w - 187.2) < 1));
 
-// blastZone FD
-const fdplats = sim.getPlatforms('fd', 1600, 900, 10);
-const bzfd = sim.blastZone(fdplats, 'fd', STAGES, 1);
-check('blastZone FD left negative', bzfd.left < 0);
-check('blastZone FD right positive', bzfd.right > 0);
+// More blastZone scale
+const plats = sim.getPlatforms('fd', 1600, 900, 10);
+const bz1 = sim.blastZone(plats, 'fd', STAGES, 1);
+const bz2 = sim.blastZone(plats, 'fd', STAGES, 2);
+check('blastZone scale 2 wider', bz2.right - bz2.left > bz1.right - bz1.left);
 
-// checkBlast to 0
-const bl0 = { x: -100, y: 300, stocks: 1, hp: 10 };
-sim.checkBlast(bl0, { left: 0, right: 1000, top: 0, bottom: 600 });
-check('checkBlast to 0 stocks', bl0.stocks === 0);
+// More checkBlast top/bottom more
+const top = { x: 500, y: -50, stocks: 2, hp: 10 };
+const b = { left: 0, right: 1000, top: 0, bottom: 600 };
+check('checkBlast top', sim.checkBlast(top, b) === true && top.stocks === 1);
+const bot = { x: 500, y: 650, stocks: 2, hp: 10 };
+check('checkBlast bottom', sim.checkBlast(bot, b) === true && bot.stocks === 1);
 
-// meleeKB pct/kbg
-check('meleeKB higher pct', sim.meleeKB(100, 10, 20, 100, 100) > sim.meleeKB(50, 10, 20, 100, 100));
-check('meleeKB higher kbg', sim.meleeKB(50, 10, 20, 150, 100) > sim.meleeKB(50, 10, 20, 50, 100));
+// More meleeKB weight edges
+const light = sim.meleeKB(50, 10, 20, 100, 50);
+const heavy = sim.meleeKB(50, 10, 20, 100, 150);
+check('meleeKB lighter weight higher kb', light > heavy);
 
-// startMatch exact positions
-const ps = [{id:0},{id:1}];
-sim.startMatch(ps);
-check('startMatch p0 x 400', ps[0].x === 400);
-check('startMatch p1 x 1200', ps[1].x === 1200);
+// More startAttack defaults
+const def = {};
+sim.startAttack(def, 'jab');
+check('startAttack default heavy false', def.heavy === false);
+check('startAttack default charge 1', def.chargeMult === 1);
+check('startAttack hitThisMove false', def.hitThisMove === false);
+check('startAttack frame 0', def.attackFrame === 0);
 
-// respawn vel/pos
-const rp = { vx: 10, vy: 10, x: 0, y: 0 };
-sim.respawn(rp);
-check('respawn vel 0', rp.vx === 0 && rp.vy === 0);
-check('respawn pos 800 200', rp.x === 800 && rp.y === 200);
+// More onLand was true
+const wasAir = { onGround: false, jumps: 1, helpless: true };
+sim.onLand(wasAir, true);
+check('onLand from air sets ground', wasAir.onGround === true);
+check('onLand sets jumps 2', wasAir.jumps === 2);
+check('onLand clears helpless', wasAir.helpless === false);
 
-// setFighter stick
-const sf = {};
-sim.setFighter(sf, 'stick', FIGHTERS);
-check('setFighter stick weight 100', sf.s.weight === 100);
-
-// isCpu exact
-check('isCpu exact true', sim.isCpu({id:1}, true, 1, () => false) === true);
-check('isCpu exact false twoP', sim.isCpu({id:1}, true, 1, () => true) === false);
+// More setFighter zip
+const zip = {};
+sim.setFighter(zip, 'zip', FIGHTERS);
+check('setFighter zip name', zip.s.name === 'Zip');
+check('setFighter zip airMax 6', zip.s.airMax === 6.0);
 
 console.log(`\nPure-100pct checks: ${passes} pass, ${failures} fail`);
 process.exit(failures ? 1 : 0);

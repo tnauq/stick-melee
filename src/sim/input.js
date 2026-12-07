@@ -4,6 +4,7 @@ export function sampleP1Input(p, slot = 0) {
 }
 
 export function chooseAttack(p, inp, kind, heavy) {
+  if (!p.onGround) return inp.up ? 'uair' : inp.down ? 'dair' : 'nair';
   if (inp.up) return 'utilt';
   if (inp.down) return 'dtilt';
   return 'jab';
