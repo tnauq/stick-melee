@@ -1,4 +1,4 @@
-// Pure-module integrity + behavioral runner (M2-ENG-01 - expanded)
+// Pure-module integrity + behavioral runner (M2-ENG-01 - further expanded)
 import * as sim from '../src/sim/index.js';
 import { FIGHTERS } from '../src/data/fighters.js';
 import { attacks } from '../src/data/attacks.js';
@@ -20,6 +20,8 @@ check('cpuThink is function', typeof sim.cpuThink === 'function');
 check('startMatch is function', typeof sim.startMatch === 'function');
 check('applyHit is function', typeof sim.applyHit === 'function');
 check('staledDamage is function', typeof sim.staledDamage === 'function');
+check('controlPlayer is function', typeof sim.controlPlayer === 'function');
+check('updatePlayer is function', typeof sim.updatePlayer === 'function');
 
 // Data
 check('FIGHTERS has stick', !!FIGHTERS.stick);
@@ -30,6 +32,7 @@ check('attacks has jab', !!attacks.jab);
 check('jab dmg defined', attacks.jab.dmg > 0);
 check('fsmash dmg > jab', attacks.fsmash.dmg > attacks.jab.dmg);
 check('STAGES has battlefield', !!STAGES.battlefield);
+check('nair exists', !!attacks.nair);
 
 // Behavioral (basic)
 const p = { hp: 0, s: { weight: 100 } };
@@ -39,14 +42,18 @@ check('meleeKB scales with dmg', sim.meleeKB(p, 10, 10, 50) > kb);
 
 // More pure behavioral
 const players = [
-  { id: 0, x: 400, y: 400, hp: 0, s: FIGHTERS.stick, facing: 1, onGround: true },
-  { id: 1, x: 450, y: 400, hp: 0, s: FIGHTERS.stick, facing: -1, onGround: true }
+  { id: 0, x: 400, y: 400, hp: 0, s: FIGHTERS.stick, facing: 1, onGround: true, jumps: 2 },
+  { id: 1, x: 450, y: 400, hp: 0, s: FIGHTERS.stick, facing: -1, onGround: true, jumps: 2 }
 ];
 sim.startAttack(players[0], 'jab');
 check('startAttack sets type', players[0].attackType === 'jab');
 
 const kb2 = sim.meleeKB({ hp: 50, s: { weight: 100 } }, 8, 20, 100);
 check('meleeKB higher at higher pct', kb2 > kb);
+
+// staledDamage basic
+const stale = sim.staledDamage(players[0], 'jab', 5);
+check('staledDamage returns number', typeof stale === 'number' && stale > 0);
 
 console.log(`\nPure checks: ${passes} pass, ${failures} fail`);
 process.exit(failures ? 1 : 0);
