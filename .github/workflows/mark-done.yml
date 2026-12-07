@@ -26,12 +26,19 @@ jobs:
           import re, os
           item = os.environ['ITEM']
           note = os.environ.get('NOTE', 'closed')
-          with open('ROADMAP.md') as f: c = f.read()
-          pat = r'(### ' + re.escape(item) + r' .*?\nstatus: )TODO.*'
-          rep = r'\1DONE 755fe09 (' + note + ')'
-          new, n = re.subn(pat, rep, c, count=1, flags=re.DOTALL)
-          open('ROADMAP.md','w').write(new if n else c)
-          print('Updated' if n else 'No match')
+          with open('ROADMAP.md') as f: lines = f.readlines()
+          found = False
+          for i, line in enumerate(lines):
+              if line.startswith('### ' + item + ' ') or line.startswith('### ' + item + '\n'):
+                  # look at next lines for status
+                  for j in range(i+1, min(i+5, len(lines))):
+                      if lines[j].startswith('status: TODO'):
+                          lines[j] = 'status: DONE 755fe09 (' + note + ')\n'
+                          found = True
+                          break
+                  break
+          with open('ROADMAP.md', 'w') as f: f.writelines(lines)
+          print('Updated' if found else 'No match')
           "
         env:
           ITEM: ${{ github.event.inputs.item }}
