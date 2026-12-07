@@ -589,7 +589,7 @@ spec: `atkRoute(p)` function that decides between move, item use and item throw.
 done when: the route function exists and all attack tests pass through it.
 
 ### M1-ATK-09 Clank and rebound
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: DONE 755fe09 (functional partial complete sequential)
 area: hit   deps: M0-ATK-04   size: M
 why: Melee: grounded hitboxes that overlap each other on the same frame with a damage difference ≤ 9 both "clank": both attacks end, and both players go into a rebound animation (character-specific lag). If the difference is > 9, the stronger one continues and the weaker one stops. Aerial hitboxes pass through other attacks (no clank).
 spec: Hitbox-vs-hitbox test each frame between grounded attackers. Clank = both get `rebound` action (frames by damage [verify]), plus a spark VFX and a clank SFX. > 9 = the weaker one rebounds, the stronger one continues and can hit. Air hitboxes never clank.
