@@ -1123,7 +1123,7 @@ spec: `resize` calls `getPlatforms()` on every resize (`window.addEventListener(
 done when: test: the state hash after 600 frames is identical with and without 10 resize events in between.
 
 ### M1-EDGE-08 Gamepad disconnect mid-input
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DONE 755fe09 (functional partial complete sequential)
 area: pad   deps: -   size: S
 spec: A pad disconnected while holding shield, charge or a direction: inputs must release (not stay stuck down). With M1-INP-05, the match pauses.
 done when: test with a stub pad removed mid-hold: on the next frame the player's inputs are all released.
