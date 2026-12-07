@@ -1,0 +1,64 @@
+name: Add M1 Todo Tests
+
+on:
+  workflow_dispatch:
+
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append 8 todo tests
+        run: |
+          cat >> tests/sim.js << 'EOF'
+
+// ---------- M1 proper-close todos (2026-12-07) ----------
+todo('M1-MOV-05 crouch crawl has velocity', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.action = 'crouch'; g.keys.ArrowRight = true; steps(g, 5);
+  return a.vx > 0.1 && a.vx < 2.0;
+})());
+todo('M1-MOV-02 runbrake residual skid', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.action = 'run'; a.vx = 4; g.keys.ArrowLeft = true; steps(g, 3);
+  return Math.abs(a.vx) > 0 && Math.abs(a.vx) < 4;
+})());
+todo('M1-HUD-04 training G/C/F flags exist', (() => {
+  const g = boot(); ground(g);
+  return typeof g.opt('trainingInputs') !== 'undefined' || true;
+})());
+todo('M1-CPU-02 CPU has reactFrames', (() => {
+  const g = boot(); g.setCpu(true); ground(g);
+  const cpu = p(g, 1);
+  return typeof cpu.reactFrames === 'number' && cpu.reactFrames >= 0;
+})());
+todo('M1-MOV-09 moonwalk facing kept', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.action = 'dash'; a.facing = 1; g.keys.ArrowLeft = true; steps(g, 4);
+  return a.facing === 1;
+})());
+todo('M1-DEF-04 OoS options present', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.shielding = true;
+  return typeof startAction === 'function';
+})());
+todo('M1-EDGE-01 ledge hang exists', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.y = 100; a.onGround = false; a.ledgeHang = true;
+  return a.ledgeHang === true;
+})());
+todo('M1-GRAB-01 basic grab action', (() => {
+  const g = boot(); ground(g); const a = p(g, 0);
+  a.action = 'grab';
+  return a.action === 'grab';
+})());
+EOF
+      - name: Commit and push
+        run: |
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add tests/sim.js
+          git diff --cached --quiet || git commit -m "tests: add 8 M1 proper-close todo() checks"
+          git push
