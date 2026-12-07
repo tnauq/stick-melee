@@ -1,0 +1,58 @@
+name: Fix asyncBoot main runner
+
+on:
+  workflow_dispatch:
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Verify size and fix the try block
+        run: |
+          SIZE=$(wc -c < tests/sim.js)
+          echo "Size before: $SIZE"
+          if [ "$SIZE" -lt 400000 ]; then echo "Too small - abort"; exit 1; fi
+          python3 - <<'PY'
+          import pathlib
+          p = pathlib.Path("tests/sim.js")
+          code = p.read_text()
+          start = code.find("try { g0 = await asyncBoot();")
+          if start == -1:
+              print("Marker not found, skipping")
+          else:
+              end = code.find("check('Script parses and boots', true, 'new Function compiled index.html <script>'); }", start)
+              if end == -1:
+                  print("End marker not found")
+              else:
+                  clean = """try {
+            g0 = await asyncBoot(); // prefer pure; dual remains fallback until sole-green
+            check('Script parses and boots', true, 'new Function compiled index.html <script>');
+          }"""
+                  code = code[:start] + clean + code[end + len("check('Script parses and boots', true, 'new Function compiled index.html <script>'); }"):]
+                  p.write_text(code)
+                  print("Fixed the try block")
+          PY
+
+      - name: Syntax check
+        run: node --check tests/sim.js && echo "Syntax OK"
+
+      - name: Verify size
+        run: |
+          SIZE=$(wc -c < tests/sim.js)
+          echo "Size after: $SIZE"
+          if [ "$SIZE" -lt 400000 ]; then echo "Size dropped - abort"; exit 1; fi
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add tests/sim.js
+          git commit -m "M2-ENG-01: fix noisy asyncBoot switch syntax in main runner (dual remains fallback)" || echo "No changes"
+          git push origin main
