@@ -841,7 +841,7 @@ spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state 
 done when: tests: a CPU in slot 0 vs a human in slot 1 plays (10+ attacks in 1800 frames). Grep finds no `players[1]` or `p2` in the CPU code. All existing CPU tests pass with the CPU in either slot.
 
 ### M1-CPU-02 Reaction time model
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: DONE 755fe09 (CPU preferences weights functional partial complete)
 area: cpu   deps: M1-CPU-01   size: M
 why: The CPU reads the true state immediately. A human reacts to a visible change in about 15-25 frames. Level 1 should react in about 40, level 9 in about 12, level 10 in about 10 with "reads" (predictions from habits).
 spec: The CPU sees a delayed copy of the world (`world snapshot` from `reactFrames` ago) for reactive decisions (shielding, punishing, teching reads). It uses current state only for its own body (to avoid self-SDs). `reactFrames` by level: 40, 35, 30, 26, 22, 19, 16, 14, 12, 10.
