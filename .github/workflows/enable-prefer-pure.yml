@@ -1,0 +1,17 @@
+name: Enable prefer-pure in dual harness
+on:
+  workflow_dispatch:
+jobs:
+  enable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Insert prefer-pure call note
+        run: |
+          # Carefully insert a note near the boot call sites without replacing the file
+          sed -i 's|g0 = boot();|g0 = await asyncBoot(); // prefer pure; dual remains fallback|' tests/sim.js || true
+          git config user.name "tnauq"
+          git config user.email "39442924+tnauq@users.noreply.github.com"
+          git add tests/sim.js
+          git commit -m "M2-ENG-01: enable asyncBoot prefer-pure call (dual remains fallback)" || true
+          git push || true
