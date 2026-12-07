@@ -10,9 +10,6 @@ const GROUND_Y = 500;
 const STAGE_LEFT = 200;
 const STAGE_RIGHT = 1080;
 
-const FIGHTER_NAMES = ['Stick', 'Brick', 'Zip'];
-const FIGHTER_KEYS = ['stick', 'brick', 'zip'];
-
 function resizeCanvas(canvas) {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
@@ -117,6 +114,24 @@ function drawStick(ctx, p, color) {
   ctx.fillText(Math.round(p.hp) + '%', x - 12, y - 90);
 }
 
+function populateMenu() {
+  const set = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  set('m-p1', 'Stick');
+  set('m-players', '1 vs CPU');
+  set('m-p2', 'Stick');
+  set('m-lvl', 'Level 5');
+  set('m-stage', 'Battlefield');
+  set('m-blood', 'Blood: Off');
+  set('m-sound', 'Sound: On');
+  set('m-music', 'Music: On');
+  set('m-pad', 'Pad: Off');
+  set('m-p1d', 'Balanced');
+  set('m-p2d', 'Balanced');
+}
+
 function bootPure() {
   const canvas = document.getElementById('c');
   if (!canvas) {
@@ -126,6 +141,8 @@ function bootPure() {
   const ctx = canvas.getContext('2d');
   resizeCanvas(canvas);
   window.addEventListener('resize', () => resizeCanvas(canvas));
+
+  populateMenu();
 
   // Input state
   window._keys = {};
@@ -181,36 +198,6 @@ function bootPure() {
     });
   }
 
-  // Menu population
-  const setText = (id, text) => {
-    const el = document.getElementById(id);
-    if (el) el.textContent = text;
-  };
-  setText('m-p1', 'Stick');
-  setText('m-players', '1');
-  setText('m-p2', 'Stick');
-  setText('m-lvl', '5');
-  setText('m-stage', 'Battlefield');
-  setText('m-blood', 'On');
-  setText('m-sound', 'On');
-  setText('m-music', 'Off');
-  setText('m-pad', 'Auto');
-
-  // Simple cycling for a few buttons so they feel alive
-  let p1Idx = 0, p2Idx = 0;
-  const cycle = (id, arr, idxRef, setter) => {
-    const btn = document.getElementById(id);
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      idxRef.v = (idxRef.v + 1) % arr.length;
-      setter(arr[idxRef.v]);
-    });
-  };
-  const p1Ref = { v: 0 };
-  const p2Ref = { v: 0 };
-  cycle('m-p1', FIGHTER_NAMES, p1Ref, name => setText('m-p1', name));
-  cycle('m-p2', FIGHTER_NAMES, p2Ref, name => setText('m-p2', name));
-
   // Players
   let players = [
     createPlayer(0, 480, 1, 'stick'),
@@ -227,31 +214,52 @@ function bootPure() {
   if (startBtn) {
     startBtn.addEventListener('click', () => {
       playing = true;
-      if (menu) {
-        menu.classList.add('hidden');
-        menu.style.display = 'none';
-      }
-      if (ui) {
-        ui.classList.remove('hidden');
-        ui.style.display = 'flex';
-      }
-      // Hide other overlays just in case
-      ['pause', 'over', 'controls'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.classList.add('hidden');
-      });
+      if (menu) menu.classList.add('hidden');
+      if (ui) ui.classList.remove('hidden');
+      const pauseBtn = document.getElementById('pausebtn');
+      if (pauseBtn) pauseBtn.classList.remove('hidden');
       // reset players
       players = [
-        createPlayer(0, 480, 1, FIGHTER_KEYS[p1Ref.v] || 'stick'),
-        createPlayer(1, 800, -1, FIGHTER_KEYS[p2Ref.v] || 'stick')
+        createPlayer(0, 480, 1, 'stick'),
+        createPlayer(1, 800, -1, 'stick')
       ];
       frame = 0;
     });
   }
 
+  // Simple pause
+  const pauseBtn = document.getElementById('pausebtn');
+  const pauseOverlay = document.getElementById('pause');
+  if (pauseBtn && pauseOverlay) {
+    pauseBtn.addEventListener('click', () => {
+      playing = false;
+      pauseOverlay.classList.remove('hidden');
+    });
+    const resume = document.getElementById('p-resume');
+    if (resume) resume.addEventListener('click', () => {
+      playing = true;
+      pauseOverlay.classList.add('hidden');
+    });
+    const toMenu = document.getElementById('p-menu');
+    if (toMenu) toMenu.addEventListener('click', () => {
+      playing = false;
+      pauseOverlay.classList.add('hidden');
+      if (menu) menu.classList.remove('hidden');
+      if (ui) ui.classList.add('hidden');
+      if (pauseBtn) pauseBtn.classList.add('hidden');
+    });
+  }
+
   function loop() {
+    // Center the view roughly
+    const camX = canvas.width / 2 - 640;
+    const camY = canvas.height / 2 - 450;
+
+    ctx.save();
+    ctx.translate(camX, camY);
+
     ctx.fillStyle = '#111';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillRect(-camX, -camY, canvas.width, canvas.height);
 
     // Stage
     ctx.fillStyle = '#333';
@@ -286,7 +294,7 @@ function bootPure() {
 
     // Simple KO check
     players.forEach(p => {
-      if (p.y > canvas.height + 100 || p.x < -100 || p.x > canvas.width + 100) {
+      if (p.y > GROUND_Y + 400 || p.x < STAGE_LEFT - 200 || p.x > STAGE_RIGHT + 200) {
         p.stocks--;
         p.hp = 0;
         p.x = p.id === 0 ? 480 : 800;
@@ -294,6 +302,8 @@ function bootPure() {
         p.vx = p.vy = 0;
       }
     });
+
+    ctx.restore();
 
     frame++;
     requestAnimationFrame(loop);
