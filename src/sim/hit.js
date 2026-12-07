@@ -164,6 +164,4 @@ export function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.chargeMult = chargeMult;
 }
 
-export function staledDamage(p, move, dmg) {
-  return dmg;
-}
+// Removed duplicate stub staledDamage to allow clean pure module import.
