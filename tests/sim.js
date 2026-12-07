@@ -27,6 +27,23 @@ function tryVal(f) { try { return f(); } catch (e) { return undefined; } }
 
 // ---------- Boot a fresh game instance ----------
 // opts.navigator: fake navigator (e.g. { getGamepads: () => [pad] }); opts.touch: pretend to be a touch device.
+
+// Prefer-pure attempt (M2-ENG-01). Dual path remains fallback until pure is sole-green.
+async function tryPreferPure(viewW = 1280, viewH = 720, opts = {}) {
+  try {
+    const mod = await import("./pure-prefer.mjs");
+    if (mod.PREFER_PURE) {
+      const pureG = await mod.bootPreferPure(viewW, viewH, opts);
+      if (pureG) {
+        console.log("Using pure path for this boot");
+        return pureG;
+      }
+    }
+  } catch (e) {
+    console.log("Prefer-pure skipped:", e.message);
+  }
+  return null;
+}
 function boot(viewW = 1280, viewH = 720, opts = {}) {
   const noop = () => {};
   const ctxSet = {};
