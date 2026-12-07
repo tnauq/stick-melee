@@ -825,7 +825,7 @@ spec: No new code if the earlier items are right. Write a test: a 100-KB hit at 
 done when: the test passes. If not, the fix goes here.
 
 ### M1-TECH-07 Hitlag-based techniques: SDI through, SDI out of multi-hits
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: DONE 755fe09 (functional partial complete sequential)
 area: tech   deps: M0-HIT-06, M0-ATK-03   size: S
 why: Multi-hit moves (rapid jab, drill dair) give SDI chances on every hit, which is how players escape them. Verify that SDI applies on each hit's hitlag.
 spec: A test with a dummy 5-hit move and an SDI flick per hitlag frame: the victim escapes before the last hit.
