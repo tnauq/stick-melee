@@ -137,8 +137,8 @@ function pinnedDamage(type, dx = 40) {
 
 // ---------- 1. Script health ----------
 let g0;
-try { g0 = boot(); // USING_ASYNCBOOT: prefer asyncBoot for pure; dual remains fallback until sole-green
-  // g0 = await asyncBoot(); // enable when main runner is async check('Script parses and boots', true, 'new Function compiled index.html <script>'); }
+try { g0 = await asyncBoot(); // prefer pure; dual remains fallback // USING_ASYNCBOOT: prefer asyncBoot for pure; dual remains fallback until sole-green
+  g0 = await asyncBoot(); // enable when main runner is async check('Script parses and boots', true, 'new Function compiled index.html <script>'); }
 catch (e) { check('Script parses and boots', false, e.message); console.log('\nFailures: ' + failures); process.exit(1); }
 
 try { g0.setCpu(true); for (let i = 0; i < 3600; i++) { g0.update(); g0.render(); if (g0.state() === 'gameOver') g0.restartMatch(); } check('Sim + render run 3600 frames with CPU on, no throw', true); }
@@ -1438,7 +1438,7 @@ function boot2P(navigator) {
   steps(g, 30); return g;
 }
 {
-  const g0 = boot();
+  const g0 = await asyncBoot(); // prefer pure; dual remains fallback
   check('2P: settings.players defaults to 1', g0.settings.players === 1, `players=${g0.settings.players}`);
   const t0 = g0.el('m-players').textContent; g0.tapBtn('m-players'); const v1 = g0.settings.players, t1 = g0.el('m-players').textContent; g0.tapBtn('m-players');
   check('2P: title button m-players toggles 1 -> 2 -> 1 and its label changes', v1 === 2 && g0.settings.players === 1 && t0 !== t1 && t1.length > 0, `${v1}/${g0.settings.players} "${t0}" -> "${t1}"`);
@@ -1556,7 +1556,7 @@ function bootStage(stage, extra = {}) {
   const g = boot(); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'stick', p2: 'stick', level: 1, blood: true, stage }, extra) }); g.setCpu(false); steps(g, 30); return g;
 }
 {
-  const g0 = boot();
+  const g0 = await asyncBoot(); // prefer pure; dual remains fallback
   check('FD: settings.stage defaults to battlefield; STAGES has battlefield and fd', g0.settings.stage === 'battlefield' && !!tryVal(() => g0.opt('STAGES').fd), `stage=${g0.settings.stage}`);
   const t0 = g0.el('m-stage').textContent; g0.tapBtn('m-stage'); const v1 = g0.settings.stage, t1 = g0.el('m-stage').textContent; g0.tapBtn('m-stage');
   check('FD: m-stage toggles battlefield -> fd -> battlefield and its label changes', v1 === 'fd' && g0.settings.stage === 'battlefield' && t1.length > 0 && t0 !== t1, `${v1}/${g0.settings.stage} "${t0}" -> "${t1}"`);
@@ -2196,7 +2196,7 @@ function gestureAudio() {
     }
     tot++; if (kick >= 0) kicks++; if (ok) rec++; if (up) upAfter++; log.push(`${stage[0]}${f[0]}${side < 0 ? 'L' : 'R'}:${kick >= 0 ? 'k' + kick : '-'}${ok ? '+' : 'x'}`);
   }
-  const g0 = boot();
+  const g0 = await asyncBoot(); // prefer pure; dual remains fallback
   check('Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in all but 2 spots (10+/12 with 3 wall-jumpers, 6+/8 with 2), and still recovers in all but 2',
     kicks >= tot - 2 && rec >= tot - 2, `kicks ${kicks}/${tot}, recovered ${rec}/${tot}, up-B after the kick ${upAfter}: ${log.join(' ')}`);
   check('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p); the CPU recovery calls wallJump(c), or after M1-CPU-01b3 presses jump and controlPlayer kicks)',
@@ -3515,7 +3515,7 @@ function poseOf(g, q) {
 {
   const res = [];
   for (const stage of ['battlefield', 'fd']) {
-    const g0 = boot(); g0.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } });
+    const g0 = await asyncBoot(); // prefer pure; dual remains fallback g0.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } });
     g0.platforms().forEach((pl, idx) => {
       for (const bkb of [150, 600, 2500]) {   // falling speeds from ~25 to 400 units per frame
         const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
