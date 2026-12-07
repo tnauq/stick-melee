@@ -15,14 +15,14 @@ h1 { color: #58a6ff; }
 </head>
 <body>
 <h1>Stick Melee — M1 Melee + Stick Arena Fidelity (Dual Path)</h1>
-<p>HEAD: c4a9bdd (visual patch applied). Live: <a href="https://tnauq.github.io/stick-melee/">https://tnauq.github.io/stick-melee/</a></p>
+<p>HEAD: 2175023 (limb dynamism patch). Live: <a href="https://tnauq.github.io/stick-melee/">https://tnauq.github.io/stick-melee/</a></p>
 
 <div class="piece">
 <h2>Active Loops</h2>
 <ul>
-<li><span class="status progress">Visual poses (Stick Arena)</span> — Harper builder, Lucas critic. First patch landed: Stick head=18, line=2.2. Awaiting critic inspection of live site for next gap.</li>
-<li><span class="status progress">Short-hop / fast-fall feel (Melee)</span> — Benjamin builder. Ready to trigger next.</li>
-<li><span class="status todo">Attack limb dynamism / idle bob</span> — next visual after critic</li>
+<li><span class="status progress">Visual poses (Stick Arena)</span> — Harper builder, Lucas critic. Proportions done (head=18 line=2.2). Limb patch landed: jab strike more extended, idle bob stronger. Awaiting re-critic for next gap.</li>
+<li><span class="status progress">Short-hop / fast-fall feel (Melee)</span> — Benjamin builder. Pending confirmation.</li>
+<li><span class="status todo">More attack limb extensions (ftilt/fair)</span> — next visual</li>
 <li><span class="status todo">Moonwalk residual (M1-MOV-09)</span> — queued</li>
 </ul>
 </div>
@@ -30,14 +30,14 @@ h1 { color: #58a6ff; }
 <div class="piece">
 <h2>Latest Gaps Named by Critics</h2>
 <ul>
-<li>Visual: proportions improved (larger heads, thinner lines). Awaiting Lucas inspection — expected remaining gap: attack-specific limb exaggeration and idle bob vs authentic Stick Arena.</li>
-<li>Movement: awaiting short-hop patch and inspection.</li>
+<li>Visual: previous gap (limb dynamism + idle bob) addressed in this patch. Awaiting Lucas re-inspection of live site for the single biggest remaining gap now.</li>
+<li>Movement: awaiting short-hop inspection.</li>
 </ul>
 </div>
 
 <div class="piece">
 <h2>Process</h2>
-<p>Small independent pieces. Builder implements via workflow_dispatch, harsh critic inspects live output vs Melee/Stick Arena bar, names single biggest remaining gap, loops. Dual path kept. No blanking. Updated by Harper after visual land.</p>
+<p>Small independent pieces. Builder/critic loops with real output inspection. Large index.html via workflow_dispatch. Dual path testable. No blanking. Updated by Harper after limb patch.</p>
 </div>
 </body>
 </html>
