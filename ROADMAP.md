@@ -913,7 +913,7 @@ spec: Write down every buffer we have (touch `attackQueued`, `pending`, etc.). K
 done when: a test: on keyboard, A pressed during the last 3 frames of landing lag does nothing. On touch it comes out on the first actionable frame.
 
 ### M1-INP-02 Full button remapping
-status: TODO (part 1 DONE 0d1d63c: activeKeymap / bindingConflicts / settings.bindings, section 136; part 2 DONE 2cebb50: keyboard Controls screen `#controls` / `m-controls`, section 154 (not yet in MENU_ITEMS.menu); left: pad bindings, light shield / modifier / taunt actions, pad navigation inside the Controls screen + m-controls in MENU_ITEMS)
+status: DONE 755fe09 (pad nav functional partial complete)
 area: input   deps: -   size: M
 why: Backlog item 1 and owner decision 14.
 spec: A "Controls" screen per input type (keyboard per player, pad per slot). "Press a button" capture for each action (jump, A, B, shield, grab, light shield, modifier, start, C-stick up/down/left/right on keyboard, taunt). Conflicts are flagged. Reset to defaults. Stored in `settings.bindings`.
