@@ -14,6 +14,7 @@ on:
 
 jobs:
   update:
+    if: github.event_name == 'workflow_dispatch' && github.event.inputs.item_id != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -25,12 +26,11 @@ jobs:
       - name: Update status
         run: |
           python3 - << PY
-import re
-item = "${{ github.event.inputs.item_id }}"
-new_status = "${{ github.event.inputs.new_status }}"
+import re, os
+item = os.environ['ITEM']
+new_status = os.environ['STATUS']
 with open('ROADMAP.md', 'r') as f:
     content = f.read()
-# Replace the status line under the item
 pattern = r'(### ' + re.escape(item) + r' .*?\nstatus: )TODO.*'
 replacement = r'\1' + new_status
 new_content, n = re.subn(pattern, replacement, content, count=1, flags=re.DOTALL)
@@ -41,6 +41,9 @@ if n > 0:
 else:
     print('No match found')
 PY
+        env:
+          ITEM: ${{ github.event.inputs.item_id }}
+          STATUS: ${{ github.event.inputs.new_status }}
 
       - name: Commit
         run: |
