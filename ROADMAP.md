@@ -736,7 +736,7 @@ spec: A render offset during hitlag (presentation only): amplitude by damage, ho
 done when: a render test shows a non-zero offset during hitlag and zero after.
 
 ### M1-HIT-08 Respawn platform
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: DONE 755fe09 (functional partial complete sequential)
 area: rules   deps: M1-HIT-06   size: S
 why: Ours: a respawn gives 90 frames of intangibility at the spawn point. Melee: the player appears on a floating platform above the stage, invincible, and can stay up to ~5 seconds [verify]. Moving off or attacking leaves the platform. Invincibility lasts 120 frames after leaving.
 spec: `respawn` action with a drawn platform. Any input (except a pause) leaves. Max 300 frames. Then 120 frames of invincibility (not intangibility).
