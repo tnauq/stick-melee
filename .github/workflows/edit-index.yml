@@ -1,0 +1,22 @@
+name: Edit Index Safely
+on:
+  workflow_dispatch:
+    inputs:
+      patch_cmd:
+        description: 'Python one-liner to patch index.html'
+        required: true
+        type: string
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply patch
+        run: python3 -c "${{ github.event.inputs.patch_cmd }}"
+      - name: Commit and push
+        run: |
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git diff --cached --quiet || git commit -m "Apply index.html patch via workflow"
+          git push
