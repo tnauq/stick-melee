@@ -45,6 +45,9 @@ async function tryPreferPure(viewW = 1280, viewH = 720, opts = {}) {
   return null;
 }
 function boot(viewW = 1280, viewH = 720, opts = {}) {
+  // PREFER_PURE_WIRED: try pure first if available (dual remains fallback until sole-green)
+  // const pureG = await tryPreferPure(viewW, viewH, opts); if (pureG) return pureG;
+
   const noop = () => {};
   const ctxSet = {};
   const ctx = new Proxy({}, { get: (t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop: noop }) : (opts.rects && k === 'fillRect') ? (x, y, w, h) => opts.rects.push([x, y, w, h]) : (opts.texts && k === 'fillText') ? (t, x, y) => opts.texts.push([String(t), x, y]) : (opts.strokes && k === 'stroke') ? () => opts.strokes.push(String(ctxSet.strokeStyle)) : noop), set: (t, k, v) => { ctxSet[k] = v; return true; } });   // opts.rects: record fillRect calls; opts.texts: fillText calls; opts.strokes: the strokeStyle of every stroke()
