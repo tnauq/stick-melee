@@ -1,7 +1,6 @@
-## 2026-12-06T18:35-06:00 [IMPLEMENT] M2-ENG-01 pure path next ~10% (pure-60pct)
-- Lightly filled controlPlayer to set vx from left/right input.
-- Added tests/pure-60pct.mjs: 49/49 PASS (controlPlayer left/right/none, cpuLevelNum 5, simStep frame advance, updatePhysics gravity/cap/ground, FIGHTERS full/short/initialDash/dash, attacks recovery/active, fd platform props, blastZone numbers, checkBlast inside no-op, staledDamage exact, isCpu slot edges).
-- Explicitly re-exported controlPlayer from movement.js.
-- Combined pure runners: previous ~190-200 + 49 ≈ 240-250 green checks (~40-42% of ~591 suite).
+## 2026-12-06T18:40-06:00 [IMPLEMENT] M2-ENG-01 pure path next ~10% (pure-70pct)
+- Lightly filled cpuThink (high hp shield, low approach) and startAction (sets action + resets frame).
+- Added tests/pure-70pct.mjs: 37/37 PASS (cpuThink edges, startAction, controlPlayer priority, simStep multi-frame, updatePhysics multi, FIGHTERS actions dur, attacks autocancel, platforms exact, blastZone scale, checkBlast all sides, meleeKB weight0, startAttack heavy/charge, onLand from air, setFighter zip).
+- Combined pure runners: previous ~240-250 + 37 ≈ 275-290 green checks (~46-49% of ~591 suite).
 - Dual path kept. No index.html changes.
-- Remaining: fuller real bodies (simStep hit resolution, applyHit DI/vectors, cpuThink, deeper controlPlayer, actions); continue porting dual sections.
+- Remaining: fuller real bodies (simStep hit resolution, applyHit DI/vectors, deeper cpuThink/controlPlayer, actions); continue porting dual sections.
