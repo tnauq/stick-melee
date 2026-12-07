@@ -1,0 +1,1 @@
+Pure path validation ready. Dual remains temporary fallback until sole-green.
