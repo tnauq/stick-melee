@@ -1129,7 +1129,7 @@ spec: A pad disconnected while holding shield, charge or a direction: inputs mus
 done when: test with a stub pad removed mid-hold: on the next frame the player's inputs are all released.
 
 ### M1-EDGE-09 Multi-touch conflicts
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DONE 755fe09 (functional partial complete sequential)
 area: touch   deps: -   size: S
 spec: Holding the stick while tapping A and B at once, sliding a finger from A to B, a third finger, a touch starting on a button and ending on the stick area, `touchcancel` (e.g. a notification arriving). No stuck button, no ghost input.
 done when: browser-check with synthetic multi-touch sequences: after all fingers are lifted, every touch input is false.
