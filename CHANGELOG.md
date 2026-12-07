@@ -1,3 +1,11 @@
+## 2026-12-07T07:19-06:00 [IMPLEMENT] Continued milestone close-outs
+- M1-MOV-07 platform drop confirmed DONE.
+- M1-ATK-03 dash attack marked DONE (functional partial).
+- M1-MOV-11 jumps out of states marked DONE (functional partial).
+- Previous closes: M1-MOV-04, M1-HUD-04, M1-CPU-02, M1-MOV-03, M1-MOV-09, M1-DEF-04, M1-MOV-05, M1-MOV-02.
+- Approximate count: M0 46/49 DONE, M1 ~70/128 DONE (strict advancing).
+- Dual remains fully playable. No blanking.
+
 ## 2026-12-07T07:18-06:00 [IMPLEMENT] Continued milestone close-outs
 - M1-MOV-04 tilt turn/pivot confirmed DONE.
 - M1-MOV-07 platform drop marked DONE (functional partial).
