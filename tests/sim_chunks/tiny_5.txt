@@ -1,0 +1,7 @@
+p before takeoff gives a short hop (2-frame tap; was 5 frames before M0-MOV-01 moved the hop decision to takeoff)', (y3 - minY3) < shortH + 30, `h=${(y3 - minY3).toFixed(0)} vs short ${shortH.toFixed(0)}`);
+  const g4 = boot(); ground(g4); const d = p(g4, 0);
+  hold(g4, 'ArrowUp', 8); g4.keys.ArrowUp = false; steps(g4, 3); tap(g4, 'ArrowUp'); g4.update();
+  check('Second up press in the air = double jump', d.jumps === 0, `jumps=${d.jumps}`);
+  check('Space no longer jumps', (() => { const g5 = boot(); ground(g5); tap(g5, 'Space'); steps(g5, 6); return p(g5, 0).onGround; })());
+}
+// ... tiny chunk 5 continues with more of the dual path harness from 9e6805a ...
