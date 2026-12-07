@@ -25,6 +25,7 @@ check('hitlagFrames is function', typeof sim.hitlagFrames === 'function');
 check('updatePlayer is function', typeof sim.updatePlayer === 'function');
 check('applyDI is function', typeof sim.applyDI === 'function');
 check('stepAction is function', typeof sim.stepAction === 'function');
+check('chooseAttack is function', typeof sim.chooseAttack === 'function');
 
 // Data
 check('FIGHTERS has stick', !!FIGHTERS.stick);
@@ -39,6 +40,7 @@ check('nair exists', !!attacks.nair);
 check('uair exists', !!attacks.uair);
 check('dair exists', !!attacks.dair);
 check('fair exists', !!attacks.fair);
+check('bair exists', !!attacks.bair);
 
 // Behavioral (basic)
 const p = { hp: 0, s: { weight: 100 } };
@@ -48,7 +50,7 @@ check('meleeKB scales with dmg', sim.meleeKB(0, 10, 10, 50) > kb);
 
 // More pure behavioral
 const players = [
-  { id: 0, x: 400, y: 400, hp: 0, s: FIGHTERS.stick, facing: 1, onGround: true, jumps: 2, kbVx: 5, kbVy: -3, attackFrame: 0 },
+  { id: 0, x: 400, y: 400, hp: 0, s: FIGHTERS.stick, facing: 1, onGround: true, jumps: 2, kbVx: 5, kbVy: -3, attackFrame: 0, action: null },
   { id: 1, x: 450, y: 400, hp: 0, s: FIGHTERS.stick, facing: -1, onGround: true, jumps: 2, kbVx: 0, kbVy: 0 }
 ];
 sim.startAttack(players[0], 'jab');
@@ -75,6 +77,13 @@ if (typeof sim.applyHit === 'function') {
   const hpBefore = v.hp || 0;
   sim.applyHit(a, v, 6, 15, 30);
   check('applyHit increases hp', (v.hp || 0) > hpBefore);
+}
+
+// stepAction smoke
+if (typeof sim.stepAction === 'function') {
+  players[0].action = 'roll';
+  sim.stepAction(players[0]);
+  check('stepAction runs without throw', true);
 }
 
 console.log(`\nPure checks: ${passes} pass, ${failures} fail`);
