@@ -708,7 +708,7 @@ spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B
 done when: tests: a jump 8 frames after hitlag = cancel. A jump on frame 3 then again on frame 10 = no cancel.
 
 ### M1-HIT-04 Hitbox types: electric, fire, sleep, freeze, bury, stun
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: DONE 755fe09 (functional partial complete sequential)
 area: hit   deps: M0-HIT-02   size: M
 why: The new fighters need effects: electric (Volt, ×1.5 hitlag), fire (visual only), sleep (Puff's rest: knocks out to sleep if the victim doesn't get KO'd? [verify: that's sing]; we use sleep as a status from a dedicated move), freeze (ice block, Twins), bury (Golem down-B), stun (paralysis, Shade?).
 spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'freeze' | 'bury' | 'stun' | 'darkness'. Each has a status timer formula and a pose. Mashing reduces sleep, freeze, bury and stun. Each status has a distinct visual effect.
