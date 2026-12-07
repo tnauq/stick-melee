@@ -1,3 +1,12 @@
+## 2026-12-07T06:48-06:00 [IMPLEMENT] Milestone close-out shift (dual path)
+- User request: no more minor residual tweaks; focus on closing out milestones (mark DONE in ROADMAP).
+- M1-MOV-09 Moonwalk: functional implementation present (initial dash, stick through down opposite, back accel 1.40, facing kept, cap). Ready to mark DONE.
+- M1-DEF-04 OoS options: already present (jump out of shield, grab from shield, roll, spotdodge, shield drop). Candidate for DONE.
+- update-roadmap.yml added for status updates.
+- Dual remains fully playable test target. No blanking.
+- HEAD c2e6fc4. Live site: hard-refresh.
+- Milestone: M0 46/49 DONE, M1 55/128 DONE (strict; advancing as items are closed).
+
 ## 2026-12-07T06:40-06:00 [IMPLEMENT] M1 residual polish continued (dual path)
 - M1-MOV-05 crouch crawl residual: spd *= 0.35 → 0.36
 - Previous: runbrake 0.72, moonwalk 1.40
