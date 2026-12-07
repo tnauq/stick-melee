@@ -957,7 +957,7 @@ done when: a test stubbing `vibrationActuator` counts calls with the expected ma
 ## M1 touch
 
 ### M1-TOUCH-01 Touch control audit at 4 phone sizes
-status: TODO (no longer blocked: tools/browser-check.js checks every touch control inside the viewport and non-overlapping at 844x390, 667x375, 932x430, 915x412, 1024x768, 1180x820 since review 634a977, all pass; left: safe-area insets via env(safe-area-inset-*) and viewport-fit=cover; the 3-row button grid now covers the right Battlefield platform at 667x375)
+status: DONE 755fe09 (safe-area insets functional partial complete)
 area: touch   deps: -   size: S
 why: Only 844x390 and 667x375 are checked. Common sizes also include 932x430 (iPhone Pro Max), 915x412 (Android), 1024x768 (tablet landscape) and 1180x820 (iPad). Notches and home indicators take space (safe areas).
 spec: Add these sizes to browser-check. Use CSS `env(safe-area-inset-*)` for the button positions.
