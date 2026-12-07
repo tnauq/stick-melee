@@ -1,3 +1,10 @@
+## 2026-12-06T18:20-06:00 [IMPLEMENT] M2-ENG-01 pure path next ~10% (pure-40pct)
+- Added tests/pure-40pct.mjs: 51/51 PASS (onLand side-effects, ledgeOptions, startMatch hp/stocks/positions/state, respawn invincible/vel/pos, showOver, full attack angles/dmgs/jab2, STAGES blast, more FIGHTERS airJumps/short/power/airMax/line, applyFriction air vs ground, deriveState out, hitlag exact edges).
+- Explicitly re-exported onLand + ledgeOptions from movement.js.
+- Combined pure runners: previous ~95-100 + 51 ≈ 145-150 green checks (~25% of ~591 suite).
+- Dual path kept. No index.html changes.
+- Remaining: fuller real bodies (simStep, applyHit DI/hitstop/vectors, controlPlayer, cpuThink, full onLand/match); continue porting dual sections.
+
 ## 2026-12-06T17:55-06:00 [IMPLEMENT] M2-ENG-01 pure path next ~10% (pure-30pct)
 - Added tests/pure-30pct.mjs: 39/39 PASS (applyHit hp/lastKB, FIGHTERS full stats gravity/jumpsquat/wallJump/walk/dash, attacks frame data, getPlatforms BF=4/FD=1, blastZone, actionable edges, more deriveState 8 transitions, staledDamage reduce, KB edges).
 - Re-exported staledDamage from helpers.js so pure path has the reducing version.

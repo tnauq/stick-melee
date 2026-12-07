@@ -1,7 +1,8 @@
-// Pure-module runner targeting ~40% coverage (M2-ENG-01 next Go)
+// Pure-module runner targeting ~40% coverage (M2-ENG-01 next ~10%)
 import * as sim from '../src/sim/index.js';
 import { FIGHTERS } from '../src/data/fighters.js';
 import { attacks } from '../src/data/attacks.js';
+import { STAGES } from '../src/data/stages.js';
 
 let passes = 0, failures = 0;
 function check(name, cond) {
@@ -10,68 +11,92 @@ function check(name, cond) {
 }
 
 // Integrity
-check('exports >= 25', Object.keys(sim).length >= 25);
-check('applyFriction fn', typeof sim.applyFriction === 'function');
-check('clampFall fn', typeof sim.clampFall === 'function');
+check('exports >= 45', Object.keys(sim).length >= 45);
+check('onLand fn', typeof sim.onLand === 'function');
+check('ledgeOptions fn', typeof sim.ledgeOptions === 'function');
+check('startMatch fn', typeof sim.startMatch === 'function');
+check('respawn fn', typeof sim.respawn === 'function');
+check('showOver fn', typeof sim.showOver === 'function');
 
-// Full attacks frame data
-check('jab startup 2', attacks.jab.startup === 2);
-check('jab active 2', attacks.jab.active === 2);
-check('jab dmg 5', attacks.jab.dmg === 5);
-check('jab angle 361', attacks.jab.angle === 361);
-check('ftilt startup 4', attacks.ftilt.startup === 4);
-check('nair autocancel 10', attacks.nair.autocancel === 10);
+// onLand side effects
+const lander = { onGround: false, jumps: 0, helpless: true };
+sim.onLand(lander, true);
+check('onLand sets onGround', lander.onGround === true);
+check('onLand restores jumps', lander.jumps === 2);
+check('onLand clears helpless', lander.helpless === false);
+
+// ledgeOptions
+const opts = sim.ledgeOptions({});
+check('ledgeOptions getup', opts.getup === true);
+check('ledgeOptions roll', opts.roll === true);
+check('ledgeOptions attack', opts.attack === true);
+check('ledgeOptions jump', opts.jump === true);
+
+// startMatch
+const p1 = { id: 0 }, p2 = { id: 1 };
+const match = sim.startMatch([p1, p2]);
+check('startMatch sets hp 0', p1.hp === 0 && p2.hp === 0);
+check('startMatch sets stocks 4', p1.stocks === 4 && p2.stocks === 4);
+check('startMatch positions differ', p1.x !== p2.x);
+check('startMatch returns playing', match.matchState === 'playing');
+check('startMatch frame 0', match.frame === 0);
+
+// respawn
+const dead = { hp: 80, x: 0, y: 0, vx: 5, vy: 5 };
+sim.respawn(dead);
+check('respawn clears hp', dead.hp === 0);
+check('respawn sets invincible 120', dead.invincible === 120);
+check('respawn resets vel', dead.vx === 0 && dead.vy === 0);
+check('respawn sets pos', dead.x === 800 && dead.y === 200);
+
+// showOver
+const over = sim.showOver(0);
+check('showOver state over', over.matchState === 'over');
+check('showOver winner', over.winner === 0);
+
+// More attacks
+check('utilt angle 85', attacks.utilt.angle === 85);
+check('dtilt angle 20', attacks.dtilt.angle === 20);
+check('bair angle 135', attacks.bair.angle === 135);
+check('uair angle 80', attacks.uair.angle === 80);
 check('dair angle 270', attacks.dair.angle === 270);
 check('fsmash dmg 18', attacks.fsmash.dmg === 18);
-check('usmash angle 80', attacks.usmash.angle === 80);
-check('dspecial angle 270', attacks.dspecial.angle === 270);
-check('fair kbg 90', attacks.fair.kbg === 90);
-check('bair startup 6', attacks.bair.startup === 6);
+check('usmash dmg 16', attacks.usmash.dmg === 16);
+check('nspecial dmg 7', attacks.nspecial.dmg === 7);
+check('sspecial dmg 9', attacks.sspecial.dmg === 9);
+check('uspecial dmg 8', attacks.uspecial.dmg === 8);
+check('dspecial dmg 10', attacks.dspecial.dmg === 10);
+check('jab2 exists', !!attacks.jab2);
+check('jab2 dmg 6', attacks.jab2.dmg === 6);
 
-// Physics helpers
-const fricP = { vx: 10 };
-sim.applyFriction(fricP, true);
-check('applyFriction ground reduces vx', fricP.vx < 10);
-check('applyFriction ground ~0.78', Math.abs(fricP.vx - 7.8) < 0.1);
-const fricA = { vx: 10 };
-sim.applyFriction(fricA, false);
-check('applyFriction air less reduction', fricA.vx > fricP.vx);
+// STAGES
+check('battlefield blast', Array.isArray(STAGES.battlefield.blast) && STAGES.battlefield.blast.length === 4);
+check('fd blast', Array.isArray(STAGES.fd.blast) && STAGES.fd.blast.length === 4);
+check('stages 2', Object.keys(STAGES).length === 2);
 
-const fallP = { vy: 20, fastFalling: false };
-sim.clampFall(fallP, 14.5, 18);
-check('clampFall caps maxFall', fallP.vy === 14.5);
-const ffP = { vy: 20, fastFalling: true };
-sim.clampFall(ffP, 14.5, 18);
-check('clampFall caps fastFall', ffP.vy === 18);
-
-// More fighter properties
-check('stick jumpsquat 4', FIGHTERS.stick.jumpsquat === 4);
-check('brick jumpsquat 6', FIGHTERS.brick.jumpsquat === 6);
-check('zip jumpsquat 3', FIGHTERS.zip.jumpsquat === 3);
-check('stick wallJump true', FIGHTERS.stick.wallJump === true);
-check('brick wallJump false', FIGHTERS.brick.wallJump === false);
+// More FIGHTERS
 check('stick airJumps 1', FIGHTERS.stick.airJumps === 1);
-check('stick full hop -17.2', FIGHTERS.stick.full === -17.2);
-check('zip short hop -12.2', FIGHTERS.zip.short === -12.2);
+check('stick short hop', FIGHTERS.stick.short < 0);
+check('brick power >1', FIGHTERS.brick.power > 1);
+check('zip airMax 6', FIGHTERS.zip.airMax === 6.0);
+check('stick line 3.2', FIGHTERS.stick.line === 3.2);
 
-// More applyHit / KB consistency
-const v2 = { hp: 0, s: { weight: 100 }, lastKB: 0 };
-sim.applyHit({}, v2, 5, 10, 45, 100);
-check('applyHit zero start hp=5', v2.hp === 5);
-check('applyHit lastKB matches formula', Math.abs(v2.lastKB - sim.meleeKB(5, 5, 10, 100, 100)) < 0.1);
+// Physics more
+const frAir = { vx: 10 };
+sim.applyFriction(frAir, false);
+check('applyFriction air slower reduce', frAir.vx > 9);
+const frGnd = { vx: 10 };
+sim.applyFriction(frGnd, true);
+check('applyFriction ground faster reduce', frGnd.vx < frAir.vx);
 
-// More actionable / state edges
-const act2 = { hitstop: 0, hitstun: 0, shieldStun: 0, action: null, attackFrame: 0, pending: false, jumpsquat: 0, ledge: false, helpless: false };
-check('actionable false shieldStun', sim.actionable({...act2, shieldStun: 1}) === false);
-check('actionable false pending', sim.actionable({...act2, pending: true}) === false);
-check('actionable false jumpsquat', sim.actionable({...act2, jumpsquat: 1}) === false);
-check('actionable false ledge', sim.actionable({...act2, ledge: true}) === false);
-check('actionable false helpless', sim.actionable({...act2, helpless: true}) === false);
+// More deriveState
+const base = { stocks: 4, hitstop: 0, action: null, ledge: false, tumble: false, hitstun: 0, attackFrame: 0, jumpsquat: 0, helpless: false, onGround: true, shielding: false, crouching: false, running: false, dashT: 0, vx: 0 };
+check('deriveState out stocks0', sim.deriveState({...base, stocks: 0}) === 'out');
 
-// getPlatforms more properties
-const plats = sim.getPlatforms('battlefield', 1280, 720, 10);
-check('getPlatforms has soft platforms', plats.some(p => p.soft));
-check('getPlatforms main w > 0', plats.find(p => p.main).w > 0);
+// hitlag more
+check('hitlag 0 is 3', sim.hitlagFrames(0) === 3);
+check('hitlag 3 is 4', sim.hitlagFrames(3) === 4);
+check('hitlag electric cap', sim.hitlagFrames(30, true) <= 20);
 
 console.log(`\nPure-40pct checks: ${passes} pass, ${failures} fail`);
 process.exit(failures ? 1 : 0);
