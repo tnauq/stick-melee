@@ -1,3 +1,8 @@
+## 2026-12-06T21:35-06:00 [FIX] M2-ENG-01 accidental short content on tests/sim.js; restore re-triggered
+- Prefer-pure comment push accidentally replaced tests/sim.js with short content. Restore-sim.yml workflow re-triggered (run 3) to restore full dual path from 9e6805a.
+- Dual path must stay as fallback until pure is sole green.
+- Next: confirm full restore, carefully add bootPreferPure with dual fallback, validate, then close dual path.
+
 ## 2026-12-06T21:25-06:00 [FIX] M2-ENG-01 tests/sim.js still placeholder; full dual path restore still required
 - tests/sim.js is currently PLACEHOLDER_FULL_CONTENT at 467025c. Full dual path must be restored from prior green SHA (e.g. 9e6805a or 019ee52) before adding prefer logic.
 - Pure modules remain intact with full Melee systems.
@@ -15,19 +20,3 @@
 - pure-boot.mjs enhanced for usable pure context.
 - Pure path core complete. Dual path temporary fallback.
 - Next: integrate bootPreferPure into tests/sim.js boot(), validate pure green, close dual path.
-
-## 2026-12-06T20:40-06:00 [IMPLEMENT] M2-ENG-01 integrate stepAction into pure simStep
-- Updated src/sim/step.js to call stepAction. Commit 7bdc4d3.
-- Pure path complete core loop.
-
-## 2026-12-06T20:10-06:00 [IMPLEMENT] M2-ENG-01 controlPlayer + actions deepen
-- controlPlayer and actions deepened.
-
-## 2026-12-06T19:50-06:00 [IMPLEMENT] M2-ENG-01 refine applyHit
-- applyHit full Melee features.
-
-## 2026-12-06T19:45-06:00 [IMPLEMENT] M2-ENG-01 deepen bodies
-- simStep and hit.js deepened.
-
-## 2026-12-06T19:20-06:00 [IMPLEMENT] M2-ENG-01 pure path final ~10%
-- pure-150pct green. Dual path kept.
