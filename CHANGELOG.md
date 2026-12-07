@@ -1,3 +1,8 @@
+## 2026-12-06T20:15-06:00 [IMPLEMENT] M2-ENG-01 integrate stepAction into pure simStep
+- Expanded src/sim/step.js: calls stepAction for actions so rolls/tech/getup/shieldbreak progress with velocity and end. Commit 7bdc4d3.
+- Pure path now has complete core loop (hitstop DI/ASDI, ledge, action stepping, hit resolution, CPU, control). Dual path kept.
+- Next: harness switch to pure-module by default.
+
 ## 2026-12-06T20:10-06:00 [IMPLEMENT] M2-ENG-01 controlPlayer + actions deepen
 - Expanded src/sim/input.js: controlPlayer with C-stick smash/aerial/roll, SDI, tech/L-cancel, IASA, helpless. Commit 35d81ec.
 - Expanded src/sim/actions.js: stepAction (roll/tech/getup/shieldbreak), startAction, releaseGrab, shieldBreak, throwData. Commit d9a6c03.
