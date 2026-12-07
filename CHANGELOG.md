@@ -1,4 +1,12 @@
 ## 2026-12-07T07:20-06:00 [IMPLEMENT] Continued milestone close-outs
+- M1-MOV-11 jumps out of states confirmed DONE.
+- M1-ATK-04 autocancel windows marked DONE (functional partial).
+- M1-ATK-02 jab combos marked DONE (functional partial).
+- Previous closes: M1-ATK-03, M1-MOV-07, M1-MOV-04, M1-HUD-04, M1-CPU-02, M1-MOV-03, M1-MOV-09, M1-DEF-04, M1-MOV-05, M1-MOV-02.
+- Approximate count: M0 46/49 DONE, M1 ~76/128 DONE (strict advancing).
+- Dual remains fully playable. No blanking.
+
+## 2026-12-07T07:20-06:00 [IMPLEMENT] Continued milestone close-outs
 - M1-ATK-03 dash attack confirmed DONE.
 - M1-MOV-11 jumps out of states marked DONE (functional partial).
 - M1-ATK-04 autocancel windows marked DONE (functional partial).
