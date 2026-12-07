@@ -10,6 +10,9 @@ const GROUND_Y = 500;
 const STAGE_LEFT = 200;
 const STAGE_RIGHT = 1080;
 
+const FIGHTER_NAMES = ['Stick', 'Brick', 'Zip'];
+const FIGHTER_KEYS = ['stick', 'brick', 'zip'];
+
 function resizeCanvas(canvas) {
   canvas.width = window.innerWidth;
   canvas.height = window.innerHeight;
@@ -178,6 +181,36 @@ function bootPure() {
     });
   }
 
+  // Menu population
+  const setText = (id, text) => {
+    const el = document.getElementById(id);
+    if (el) el.textContent = text;
+  };
+  setText('m-p1', 'Stick');
+  setText('m-players', '1');
+  setText('m-p2', 'Stick');
+  setText('m-lvl', '5');
+  setText('m-stage', 'Battlefield');
+  setText('m-blood', 'On');
+  setText('m-sound', 'On');
+  setText('m-music', 'Off');
+  setText('m-pad', 'Auto');
+
+  // Simple cycling for a few buttons so they feel alive
+  let p1Idx = 0, p2Idx = 0;
+  const cycle = (id, arr, idxRef, setter) => {
+    const btn = document.getElementById(id);
+    if (!btn) return;
+    btn.addEventListener('click', () => {
+      idxRef.v = (idxRef.v + 1) % arr.length;
+      setter(arr[idxRef.v]);
+    });
+  };
+  const p1Ref = { v: 0 };
+  const p2Ref = { v: 0 };
+  cycle('m-p1', FIGHTER_NAMES, p1Ref, name => setText('m-p1', name));
+  cycle('m-p2', FIGHTER_NAMES, p2Ref, name => setText('m-p2', name));
+
   // Players
   let players = [
     createPlayer(0, 480, 1, 'stick'),
@@ -194,12 +227,23 @@ function bootPure() {
   if (startBtn) {
     startBtn.addEventListener('click', () => {
       playing = true;
-      if (menu) menu.classList.add('hidden');
-      if (ui) ui.classList.remove('hidden');
+      if (menu) {
+        menu.classList.add('hidden');
+        menu.style.display = 'none';
+      }
+      if (ui) {
+        ui.classList.remove('hidden');
+        ui.style.display = 'flex';
+      }
+      // Hide other overlays just in case
+      ['pause', 'over', 'controls'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
       // reset players
       players = [
-        createPlayer(0, 480, 1, 'stick'),
-        createPlayer(1, 800, -1, 'stick')
+        createPlayer(0, 480, 1, FIGHTER_KEYS[p1Ref.v] || 'stick'),
+        createPlayer(1, 800, -1, FIGHTER_KEYS[p2Ref.v] || 'stick')
       ];
       frame = 0;
     });
