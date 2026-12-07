@@ -17,6 +17,7 @@ export function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}
   victim.hitstop = hitlagFrames(dmg);
   victim.hitstun = Math.max(10, Math.floor(kb / 5));
   victim.vx = Math.cos(angle * Math.PI / 180) * kb * 0.1;
+  victim.vy = -Math.sin(angle * Math.PI / 180) * kb * 0.1;
   // full DI, hitstop, knockback application to be completed
 }
 
