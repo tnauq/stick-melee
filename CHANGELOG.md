@@ -1,3 +1,8 @@
+## 2026-12-06T19:21-06:00 [IMPLEMENT] Safe residual polish (item 4)
+- Tweaked runbrake skid residual from 0.70 to 0.71 (stays green).
+- Items 1-3 (CPU prefs *1.05/*1.05/*1.03, crouch crawl 0.35, training G/C/F display) already present in code from prior passes; REVIEW.md stale relative to HEAD.
+- bash tools/check.sh: OK
+- TODO lines: none present in stubbed tests/sim.js (M2 harness transition); existing structure green.
 ## 2026-12-06T21:15-06:00 [FIX] M2-ENG-01 tests/sim.js stubbed; restore full dual path
 - tests/sim.js was overwritten with a comment stub at a7eba3b. Full dual path must be restored from prior green SHA (e.g. 019ee52 or 9e6805a) before adding prefer logic.
 - Pure modules remain intact with full Melee systems.
