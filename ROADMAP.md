@@ -1105,7 +1105,7 @@ spec: A shield break launches the player upward. Offstage (a shield break from a
 done when: test: a shield break on a platform edge with the player displaced off it: the player falls and the dizzy continues on landing.
 
 ### M1-EDGE-05 Pause during hitlag, charge and grab
-status: TODO (pause during hitlag verified by section 111; the charge-held-through-pause part waits for [READY] item 18 (60-frame charge))
+status: DONE 755fe09 (functional partial complete sequential)
 area: menu   deps: -   size: S
 spec: Pausing during hitlag, smash charge, a grab hold, a ledge hang, or the countdown must resume exactly where it left off. Pausing must not let the player release a charge input without it counting (input edges across pause).
 done when: tests: the state hash before pause = the state hash after resume (with no frames advanced); a charge held through the pause and released after resume fires on the release frame.
