@@ -41,6 +41,7 @@ check('uair exists', !!attacks.uair);
 check('dair exists', !!attacks.dair);
 check('fair exists', !!attacks.fair);
 check('bair exists', !!attacks.bair);
+check('utilt exists', !!attacks.utilt);
 
 // Behavioral (basic)
 const p = { hp: 0, s: { weight: 100 } };
@@ -84,6 +85,12 @@ if (typeof sim.stepAction === 'function') {
   players[0].action = 'roll';
   sim.stepAction(players[0]);
   check('stepAction runs without throw', true);
+}
+
+// cpuThink smoke
+if (typeof sim.cpuThink === 'function') {
+  sim.cpuThink(players[1], players[0], {});
+  check('cpuThink runs without throw', true);
 }
 
 console.log(`\nPure checks: ${passes} pass, ${failures} fail`);
