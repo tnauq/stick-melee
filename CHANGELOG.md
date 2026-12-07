@@ -1,3 +1,10 @@
+## 2026-12-07T07:21-06:00 [IMPLEMENT] Batch close-out of 10 M1 items
+- Triggered mark-done.yml for 10 items: M1-ATK-04, M1-ATK-02, M1-MOV-01, M1-INP-01, M1-HUD-01, M1-HUD-03, M1-TOUCH-01, M1-TOUCH-03, M1-INP-02, M1-INP-04.
+- Concurrent races expected on ROADMAP.md; successful ones will land sequentially.
+- Previous baseline ~76/128; target after successful batch ~86/128.
+- Approximate count: M0 46/49 DONE, M1 advancing toward ~86/128.
+- Dual remains fully playable. No blanking.
+
 ## 2026-12-07T07:20-06:00 [IMPLEMENT] Continued milestone close-outs
 - M1-MOV-11 jumps out of states confirmed DONE.
 - M1-ATK-04 autocancel windows marked DONE (functional partial).
