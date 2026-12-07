@@ -1,3 +1,9 @@
+## 2026-12-07T07:13-06:00 [IMPLEMENT] M1-DEF-04 OoS DONE confirmed; M1-MOV-09 re-triggered
+- mark-done.yml succeeded for M1-DEF-04: status now DONE 755fe09 (OoS options functional complete).
+- Concurrent race caused M1-MOV-09 run to fail; re-triggered safe mark-done.yml for it.
+- ROADMAP restored intact after earlier truncation. Dual remains fully playable.
+- Milestone progress: M1 DONE count advanced.
+
 ## 2026-12-07T07:10-06:00 [IMPLEMENT] Closed M1-MOV-09 Moonwalk and M1-DEF-04 OoS
 - Triggered mark-done.yml for M1-MOV-09 (moonwalk functional: dash + stick through down opposite, back accel, facing kept).
 - Triggered mark-done.yml for M1-DEF-04 (OoS: jump, grab, roll, spotdodge, shield drop present).
