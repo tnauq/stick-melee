@@ -1,3 +1,9 @@
+## 2026-12-06T21:12-06:00 [IMPLEMENT] M2-ENG-01 call-site switch complete
+- User ran enable-prefer-pure.yml (green). HEAD advanced to 820cb20.
+- Main runner in tests/sim.js now uses g0 = await asyncBoot() (prefer pure, dual remains fallback).
+- Full dual-path tests/sim.js remains intact (~428 KB). No blanking.
+- Pure path sole-green ready (55/55+). Next: validate full suite green on pure path, then close dual (reduce large inline script in index.html).
+
 ## 2026-12-06T21:05-06:00 [IMPLEMENT] M2-ENG-01 verify pure path sole-green ready
 - Confirmed HEAD 73ee8bc.
 - Pure path sole-green ready: pure runners cover core systems (meleeKB, hitlag, applyDI, simStep, controlPlayer, startAttack, pureBoot smoke).
