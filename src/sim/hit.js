@@ -14,6 +14,7 @@ export function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}
   victim.hp += dmg;
   const kb = meleeKB(victim.hp, dmg, bkb, kbg, victim.s ? victim.s.weight : 100);
   victim.lastKB = kb;
+  victim.hitstop = hitlagFrames(dmg);
   // full DI, hitstop, knockback application to be completed
 }
 

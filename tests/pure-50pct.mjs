@@ -1,4 +1,4 @@
-// Pure-module runner targeting ~50% coverage (M2-ENG-01 next Go)
+// Pure-module runner targeting ~50% coverage (M2-ENG-01 next ~10%)
 import * as sim from '../src/sim/index.js';
 import { FIGHTERS } from '../src/data/fighters.js';
 import { attacks } from '../src/data/attacks.js';
@@ -11,73 +11,93 @@ function check(name, cond) {
 }
 
 // Integrity
-check('exports >= 30', Object.keys(sim).length >= 30);
-check('onLand fn', typeof sim.onLand === 'function');
-check('ledgeOptions fn', typeof sim.ledgeOptions === 'function');
-check('startMatch fn', typeof sim.startMatch === 'function');
-check('respawn fn', typeof sim.respawn === 'function');
-check('showOver fn', typeof sim.showOver === 'function');
+check('exports >= 48', Object.keys(sim).length >= 48);
+check('isCpu fn', typeof sim.isCpu === 'function');
+check('setFighter fn', typeof sim.setFighter === 'function');
+check('chooseAttack fn', typeof sim.chooseAttack === 'function');
 
-// onLand side effects
-const landP = { onGround: false, jumps: 0, helpless: true };
-sim.onLand(landP);
-check('onLand sets onGround', landP.onGround === true);
-check('onLand restores jumps', landP.jumps === 2);
-check('onLand clears helpless', landP.helpless === false);
+// applyHit now sets hitstop
+const vic = { hp: 0, s: { weight: 100 }, lastKB: 0, hitstop: 0 };
+sim.applyHit({}, vic, 9, 20, 45, 100);
+check('applyHit sets hitstop from hitlag', vic.hitstop === sim.hitlagFrames(9));
+check('applyHit hitstop > 0', vic.hitstop > 0);
 
-// ledgeOptions
-const ledgeOpts = sim.ledgeOptions({ ledge: true });
-check('ledgeOptions getup', ledgeOpts.getup === true);
-check('ledgeOptions roll', ledgeOpts.roll === true);
-check('ledgeOptions attack', ledgeOpts.attack === true);
-check('ledgeOptions jump', ledgeOpts.jump === true);
+// isCpu
+const cpuP = { id: 1 };
+const humanP = { id: 0 };
+check('isCpu true for cpu slot', sim.isCpu(cpuP, true, 1, () => false) === true);
+check('isCpu false for human', sim.isCpu(humanP, true, 1, () => false) === false);
+check('isCpu false if twoP', sim.isCpu(cpuP, true, 1, () => true) === false);
+check('isCpu false if disabled', sim.isCpu(cpuP, false, 1, () => false) === false);
 
-// Match flow
-const players = [{ id: 0, hp: 50, stocks: 2, x: 0, y: 0 }, { id: 1, hp: 30, stocks: 1, x: 0, y: 0 }];
-const match = sim.startMatch(players);
-check('startMatch sets hp 0', players[0].hp === 0 && players[1].hp === 0);
-check('startMatch sets stocks 4', players[0].stocks === 4 && players[1].stocks === 4);
-check('startMatch sets positions', players[0].x === 400 && players[1].x === 1200);
-check('startMatch returns playing', match.matchState === 'playing');
+// setFighter
+const f = {};
+sim.setFighter(f, 'brick', FIGHTERS);
+check('setFighter sets key', f.fighter === 'brick');
+check('setFighter sets s', f.s === FIGHTERS.brick);
+check('setFighter weight', f.s.weight === 125);
 
-const resp = { hp: 80, invincible: 0, x: 0, y: 0, vx: 5, vy: 5 };
-sim.respawn(resp);
-check('respawn hp 0', resp.hp === 0);
-check('respawn invincible 120', resp.invincible === 120);
-check('respawn pos 800/200', resp.x === 800 && resp.y === 200);
-check('respawn clears vel', resp.vx === 0 && resp.vy === 0);
+// chooseAttack
+const inpUp = { up: true };
+const inpDown = { down: true };
+const inpNone = {};
+check('chooseAttack up utilt', sim.chooseAttack({}, inpUp, 'tilt', false) === 'utilt');
+check('chooseAttack down dtilt', sim.chooseAttack({}, inpDown, 'tilt', false) === 'dtilt');
+check('chooseAttack none jab', sim.chooseAttack({}, inpNone, 'tilt', false) === 'jab');
 
-const over = sim.showOver(0);
-check('showOver matchState over', over.matchState === 'over');
-check('showOver winner', over.winner === 0);
+// More FIGHTERS details
+check('stick slideFriction 0.92', FIGHTERS.stick.slideFriction === 0.92);
+check('brick slideFriction 0.86', FIGHTERS.brick.slideFriction === 0.86);
+check('zip slideFriction 0.96', FIGHTERS.zip.slideFriction === 0.96);
+check('stick head 15', FIGHTERS.stick.head === 15);
+check('brick head 17', FIGHTERS.brick.head === 17);
+check('zip head 13', FIGHTERS.zip.head === 13);
+check('stick look round', FIGHTERS.stick.look === 'round');
+check('brick look square', FIGHTERS.brick.look === 'square');
+check('zip look scarf', FIGHTERS.zip.look === 'scarf');
+check('stick airAccel 0.6', FIGHTERS.stick.airAccel === 0.6);
+check('zip airAccel 0.78', FIGHTERS.zip.airAccel === 0.78);
+check('brick airAccel 0.48', FIGHTERS.brick.airAccel === 0.48);
 
-// Stages blast
-check('STAGES battlefield blast', Array.isArray(STAGES.battlefield.blast) && STAGES.battlefield.blast.length === 4);
-check('STAGES fd blast', Array.isArray(STAGES.fd.blast) && STAGES.fd.blast[0] === -246);
+// STAGES names
+check('battlefield name', STAGES.battlefield.name === 'Battlefield');
+check('fd name', STAGES.fd.name === 'Final Dest.');
 
-// More attacks
-check('utilt angle 85', attacks.utilt.angle === 85);
-check('dtilt angle 20', attacks.dtilt.angle === 20);
-check('uair angle 80', attacks.uair.angle === 80);
-check('jab2 dmg 6', attacks.jab2.dmg === 6);
-check('nspecial dmg 7', attacks.nspecial.dmg === 7);
+// More platforms properties
+const plats = sim.getPlatforms('battlefield', 1280, 720, 10);
+check('platforms have x/y/w/h', plats.every(p => 'x' in p && 'y' in p && 'w' in p && 'h' in p));
+check('platforms main has depth', plats.find(p => p.main).depth === 10);
+check('platforms soft exist', plats.filter(p => p.soft).length === 3);
 
-// More FIGHTERS
-check('stick power 1.0', FIGHTERS.stick.power === 1.0);
-check('brick power 1.12', FIGHTERS.brick.power === 1.12);
-check('zip power 0.9', FIGHTERS.zip.power === 0.9);
-check('stick airMax 5.0', FIGHTERS.stick.airMax === 5.0);
-check('zip airMax 6.0', FIGHTERS.zip.airMax === 6.0);
-check('stick line 3.2', FIGHTERS.stick.line === 3.2);
+// More hitlag exact
+check('hitlag 6 is 5', sim.hitlagFrames(6) === 5);
+check('hitlag 9 is 6', sim.hitlagFrames(9) === 6);
+check('hitlag 12 is 7', sim.hitlagFrames(12) === 7);
+check('hitlag electric 6', sim.hitlagFrames(6, true) === 7);
+check('hitlag cc 9', sim.hitlagFrames(9, false, true) === 4);
 
-// Physics more
-const fricZero = { vx: 0.05 };
-sim.applyFriction(fricZero, true);
-check('applyFriction zeros small vx', fricZero.vx === 0);
+// More meleeKB edges
+check('meleeKB high dmg higher', sim.meleeKB(50, 20, 20, 100, 100) > sim.meleeKB(50, 10, 20, 100, 100));
+check('meleeKB high kbg higher', sim.meleeKB(50, 10, 20, 120, 100) > sim.meleeKB(50, 10, 20, 80, 100));
+check('meleeKB high bkb higher', sim.meleeKB(50, 10, 40, 100, 100) > sim.meleeKB(50, 10, 10, 100, 100));
 
-// More deriveState edges
-const base = { stocks: 4, hitstop: 0, action: null, ledge: false, tumble: false, hitstun: 0, attackFrame: 0, jumpsquat: 0, helpless: false, onGround: true, shielding: false, crouching: false, running: false, dashT: 0, vx: 0 };
-check('deriveState idle vx small', sim.deriveState({...base, vx: 0.3}) === 'idle');
+// More startAttack
+const att = {};
+sim.startAttack(att, 'fair', true, 1.5);
+check('startAttack chargeMult', att.chargeMult === 1.5);
+check('startAttack heavy', att.heavy === true);
+
+// More onLand idempotent
+const already = { onGround: true, jumps: 2, helpless: false };
+sim.onLand(already, true);
+check('onLand keeps onGround', already.onGround === true);
+check('onLand keeps jumps', already.jumps === 2);
+
+// checkBlast stocks decrement
+const blaster = { x: -100, y: 300, stocks: 3, hp: 50 };
+const blast = { left: 0, right: 1000, top: 0, bottom: 600 };
+check('checkBlast decrements stocks', sim.checkBlast(blaster, blast) === true && blaster.stocks === 2);
+check('checkBlast clears hp', blaster.hp === 0);
 
 console.log(`\nPure-50pct checks: ${passes} pass, ${failures} fail`);
 process.exit(failures ? 1 : 0);
