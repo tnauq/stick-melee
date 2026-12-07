@@ -1,3 +1,10 @@
+## 2026-12-07T07:10-06:00 [IMPLEMENT] Closed M1-MOV-09 Moonwalk and M1-DEF-04 OoS
+- Triggered mark-done.yml for M1-MOV-09 (moonwalk functional: dash + stick through down opposite, back accel, facing kept).
+- Triggered mark-done.yml for M1-DEF-04 (OoS: jump, grab, roll, spotdodge, shield drop present).
+- Fixed mark-done.yml YAML so workflow_dispatch registers properly.
+- Dual remains fully playable. No blanking.
+- Milestone progress: advancing M1 DONE count by closing functional items.
+
 ## 2026-12-07T06:48-06:00 [IMPLEMENT] Milestone close-out shift (dual path)
 - User request: no more minor residual tweaks; focus on closing out milestones (mark DONE in ROADMAP).
 - M1-MOV-09 Moonwalk: functional implementation present (initial dash, stick through down opposite, back accel 1.40, facing kept, cap). Ready to mark DONE.
