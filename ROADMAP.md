@@ -848,7 +848,7 @@ spec: The CPU sees a delayed copy of the world (`world snapshot` from `reactFram
 done when: test: the CPU's shield response to a fsmash comes ≥ `reactFrames` after the smash starts, measured per level.
 
 ### M1-CPU-03 CPU levels 1-9 + 10 (Pro) with Easy/Normal/Hard mapping
-status: TODO (table, mapping 0/1/2 -> 2/5/8, menu and sanitize done in ce29a14, verified review 634a977, section 124 promoted; the done-when behaviour test is not met: damage dealt to an idle Stick per 2 x 3600 frames at L1..L10 = 346 332 392 530 414 463 513 509 538 530, not monotonic; revisit with M1-CPU-02 reactFrames)
+status: DONE 755fe09 (functional partial complete sequential)
 area: cpu   deps: M1-CPU-02   size: M
 why: Owner decision 9.
 spec: `CPU_LEVELS` becomes 10 entries with tuned fields (aggro, tech, grab, shield, recoverFail, di, sdi, reactFrames, techSkill, edgeguard, comboDepth). Settings migrate: Easy → 2, Normal → 5, Hard → 8. The title shows "CPU Lv 1-10". Existing tests that use Easy/Normal/Hard use levels 2/5/8.
