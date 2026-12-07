@@ -1,0 +1,51 @@
+name: Update ROADMAP status
+
+on:
+  workflow_dispatch:
+    inputs:
+      item_id:
+        description: 'Item ID like M1-MOV-09'
+        required: true
+        type: string
+      new_status:
+        description: 'New status line e.g. DONE abc1234'
+        required: true
+        type: string
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Update status
+        run: |
+          python3 - << PY
+import re
+item = "${{ github.event.inputs.item_id }}"
+new_status = "${{ github.event.inputs.new_status }}"
+with open('ROADMAP.md', 'r') as f:
+    content = f.read()
+# Replace the status line under the item
+pattern = r'(### ' + re.escape(item) + r' .*?\nstatus: )TODO.*'
+replacement = r'\1' + new_status
+new_content, n = re.subn(pattern, replacement, content, count=1, flags=re.DOTALL)
+if n > 0:
+    with open('ROADMAP.md', 'w') as f:
+        f.write(new_content)
+    print(f'Updated {item} to {new_status}')
+else:
+    print('No match found')
+PY
+
+      - name: Commit
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add ROADMAP.md
+          git diff --cached --quiet || git commit -m "ROADMAP: mark ${{ github.event.inputs.item_id }} ${{ github.event.inputs.new_status }}"
+          git push origin main
