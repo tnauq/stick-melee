@@ -11,19 +11,20 @@ function check(name, cond) {
 }
 
 // Integrity
-check('20+ sim exports', Object.keys(sim).length >= 20);
+check('50+ sim exports', Object.keys(sim).length >= 50);
 check('simStep is function', typeof sim.simStep === 'function');
 check('startAttack is function', typeof sim.startAttack === 'function');
 check('meleeKB is function', typeof sim.meleeKB === 'function');
 check('hitTest is function', typeof sim.hitTest === 'function');
 check('cpuThink is function', typeof sim.cpuThink === 'function');
 check('startMatch is function', typeof sim.startMatch === 'function');
+check('controlPlayer is function', typeof sim.controlPlayer === 'function');
 check('applyHit is function', typeof sim.applyHit === 'function');
 check('staledDamage is function', typeof sim.staledDamage === 'function');
-check('controlPlayer is function', typeof sim.controlPlayer === 'function');
-check('updatePlayer is function', typeof sim.updatePlayer === 'function');
 check('hitlagFrames is function', typeof sim.hitlagFrames === 'function');
+check('updatePlayer is function', typeof sim.updatePlayer === 'function');
 check('applyDI is function', typeof sim.applyDI === 'function');
+check('stepAction is function', typeof sim.stepAction === 'function');
 
 // Data
 check('FIGHTERS has stick', !!FIGHTERS.stick);
@@ -37,6 +38,7 @@ check('STAGES has battlefield', !!STAGES.battlefield);
 check('nair exists', !!attacks.nair);
 check('uair exists', !!attacks.uair);
 check('dair exists', !!attacks.dair);
+check('fair exists', !!attacks.fair);
 
 // Behavioral (basic)
 const p = { hp: 0, s: { weight: 100 } };
@@ -46,8 +48,8 @@ check('meleeKB scales with dmg', sim.meleeKB(0, 10, 10, 50) > kb);
 
 // More pure behavioral
 const players = [
-  { id: 0, x: 400, y: 400, hp: 0, s: FIGHTERS.stick, facing: 1, onGround: true, jumps: 2, kbVx: 5, kbVy: -3 },
-  { id: 1, x: 450, y: 400, hp: 0, s: FIGHTERS.stick, facing: -1, onGround: true, jumps: 2 }
+  { id: 0, x: 400, y: 400, hp: 0, s: FIGHTERS.stick, facing: 1, onGround: true, jumps: 2, kbVx: 5, kbVy: -3, attackFrame: 0 },
+  { id: 1, x: 450, y: 400, hp: 0, s: FIGHTERS.stick, facing: -1, onGround: true, jumps: 2, kbVx: 0, kbVy: 0 }
 ];
 sim.startAttack(players[0], 'jab');
 check('startAttack sets type', players[0].attackType === 'jab');
@@ -66,6 +68,14 @@ check('hitlagFrames returns number', typeof hl === 'number' && hl >= 3);
 // applyDI smoke
 sim.applyDI(players[0]);
 check('applyDI runs without throw', true);
+
+// applyHit smoke
+if (typeof sim.applyHit === 'function') {
+  const a = players[0], v = players[1];
+  const hpBefore = v.hp || 0;
+  sim.applyHit(a, v, 6, 15, 30);
+  check('applyHit increases hp', (v.hp || 0) > hpBefore);
+}
 
 console.log(`\nPure checks: ${passes} pass, ${failures} fail`);
 process.exit(failures ? 1 : 0);
