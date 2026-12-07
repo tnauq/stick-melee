@@ -1,8 +1,9 @@
-// Stick Melee simStep (pure-module, further deepened M2-ENG-01)
+// Stick Melee simStep (pure-module, further deepened M2-ENG-01 with stepAction)
 import { updatePlayer } from './update.js';
 import { deriveState } from './core.js';
 import { applyDI, applyASDI, applyHit } from './hit.js';
 import { attacks } from '../data/attacks.js';
+import { stepAction } from './actions.js';
 
 const LEDGE_HANG_MAX = 300;
 const LEDGE_REGRAB_LOCK = 20;
@@ -88,6 +89,11 @@ export function simStep(players, inputs, blast, frame) {
       p.ledgeT = (p.ledgeT || 0) + 1;
       ledgeOptions(p);
       return;
+    }
+    // Integrate stepAction for actions (rolls, tech, etc.)
+    if (p.action) {
+      stepAction(p);
+      if (p.action) return; // continue action, skip other
     }
     if (p.attackFrame > 0 && p.attackType) {
       p.attackFrame++;
