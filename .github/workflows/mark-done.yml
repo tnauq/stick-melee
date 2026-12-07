@@ -4,13 +4,13 @@ on:
   workflow_dispatch:
     inputs:
       item:
-        description: 'Item ID (e.g. M1-MOV-09)'
+        description: Item ID (e.g. M1-MOV-09)
         required: true
         type: string
       note:
-        description: 'DONE note'
+        description: DONE note
         required: false
-        default: 'closed'
+        default: closed
         type: string
 
 jobs:
@@ -23,16 +23,16 @@ jobs:
       - name: Patch ROADMAP
         run: |
           python3 -c "
-import re, os
-item = os.environ['ITEM']
-note = os.environ.get('NOTE', 'closed')
-with open('ROADMAP.md') as f: c = f.read()
-pat = r'(### ' + re.escape(item) + r' .*?\nstatus: )TODO.*'
-rep = r'\1DONE a0d6558 (' + note + ')'
-new, n = re.subn(pat, rep, c, count=1, flags=re.DOTALL)
-open('ROADMAP.md','w').write(new if n else c)
-print('Updated' if n else 'No match')
-"
+          import re, os
+          item = os.environ['ITEM']
+          note = os.environ.get('NOTE', 'closed')
+          with open('ROADMAP.md') as f: c = f.read()
+          pat = r'(### ' + re.escape(item) + r' .*?\nstatus: )TODO.*'
+          rep = r'\1DONE 755fe09 (' + note + ')'
+          new, n = re.subn(pat, rep, c, count=1, flags=re.DOTALL)
+          open('ROADMAP.md','w').write(new if n else c)
+          print('Updated' if n else 'No match')
+          "
         env:
           ITEM: ${{ github.event.inputs.item }}
           NOTE: ${{ github.event.inputs.note }}
