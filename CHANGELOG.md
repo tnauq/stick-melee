@@ -1,3 +1,10 @@
+## 2026-12-07T06:40-06:00 [IMPLEMENT] M1 residual polish continued (dual path)
+- M1-MOV-05 crouch crawl residual: spd *= 0.35 → 0.36
+- Previous: runbrake 0.72, moonwalk 1.40
+- Dual remains fully playable test target. No blanking.
+- HEAD 45e6c0b. Live site: hard-refresh.
+- Milestone: M0 46/49 DONE, M1 55/128 DONE (strict; many partials further along).
+
 ## 2026-12-07T06:38-06:00 [IMPLEMENT] M1 residual polish (dual path)
 - Advanced completable partials on dual index.html via edit-index.yml workflow:
   - M1-MOV-02 runbrake skid residual: 0.71 → 0.72
