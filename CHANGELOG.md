@@ -1,3 +1,8 @@
+## 2026-12-06T20:17-06:00 [IMPLEMENT] M2-ENG-01 tryPreferPure helper carefully inserted
+- activate-prefer-pure.yml workflow completed (commit 0719cda by github-actions). tryPreferPure async helper inserted before boot() (+17 lines only).
+- Full dual-path tests/sim.js remains intact (~427 KB). Dual boot() is still the active temporary fallback until pure is sole-green.
+- No further user action needed on the yml. Next: wire tryPreferPure calls, enrich pure-boot context, validate full suite green on pure, then close dual.
+
 ## 2026-12-06T21:40-06:00 [IMPLEMENT] M2-ENG-01 careful prefer-pure activation starting
 - Full dual-path tests/sim.js confirmed restored and intact. Prefer-pure wiring (bootPreferPure with dual fallback) is being carefully activated on top of the restored harness.
 - Dual path remains the temporary fallback until pure is sole green.
