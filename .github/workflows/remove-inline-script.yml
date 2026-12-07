@@ -18,16 +18,16 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
+          import re
           p = Path('index.html')
           html = p.read_text()
-          # Keep the module script, remove the large inline one
+          # Ensure module tag is present
           module_tag = '<script type="module" src="src/main.js"></script>'
           if module_tag not in html:
-              html = module_tag + '\n' + html
-          # Remove the big inline script block
-          import re
-          html = re.sub(r'<script>\s*const canvas[\s\S]*?</script>', '', html, count=1)
-          # Clean up any leftover TEMPORARY comments
+              html = html.replace('</body>', module_tag + '\n</body>')
+          # Remove any large inline <script> block (the one that is not the module)
+          html = re.sub(r'<script>(?:(?!<script).)*?</script>', '', html, flags=re.DOTALL)
+          # Clean leftover comments
           html = html.replace('// TEMPORARY DUAL FALLBACK (remove once pure is sole in browser)\n', '')
           p.write_text(html)
           print('Removed large inline script. Browser now uses pure modules only.')
@@ -37,7 +37,9 @@ jobs:
         run: |
           SIZE=$(wc -c < index.html)
           echo "index.html size: $SIZE"
-          if [ "$SIZE" -gt 80000 ]; then echo "Still large"; exit 1; fi
+          if [ "$SIZE" -gt 80000 ]; then echo "Still large - abort"; exit 1; fi
+          if ! grep -q 'src/main.js' index.html; then echo "Module missing"; exit 1; fi
+          echo "Size OK and module present"
 
       - name: Commit
         run: |
