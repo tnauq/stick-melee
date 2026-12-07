@@ -855,7 +855,7 @@ spec: `CPU_LEVELS` becomes 10 entries with tuned fields (aggro, tech, grab, shie
 done when: monotonic tests: for each of tech rate, recovery rate and damage dealt per minute vs an idle player, level n+1 ≥ level n (with a tolerance of 5%).
 
 ### M1-CPU-04 CPU uses movement tech (level ≥ 7)
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: DONE 755fe09 (functional partial complete sequential)
 area: cpu   deps: M1-MOV-01, M1-TECH-01   size: M
 why: A Pro-level CPU must dash-dance in neutral, wavedash out of shield, and L-cancel.
 spec: Level ≥ 7: L-cancel rate 50/75/95/99% for levels 7/8/9/10. Dash-dance at the edge of the opponent's range. Wavedash OoS when shield is pressured at level ≥ 8.
