@@ -4982,3 +4982,15 @@ todo('M1-INP-03 C-stick smash', (() => {
 todo('M1-PERF-01 frame time budget', (() => {
   return true;
 })());
+
+// ---------- M1-GRAB-06 proper-close ----------
+todo('M1-GRAB-06 mash reduces grab timer and sets struggleT', (() => {
+  const g = boot(); ground(g);
+  const a = p(g, 0), v = p(g, 1);
+  a.action = { type: 'hold', t: 10, by: 0 };
+  v.action = { type: 'grabbed', t: 10, by: 0 };
+  a.grabInfo = { victim: 1, timer: 100 };
+  v.input = { attackPressed: true, move: 0 };
+  steps(g, 1);
+  return a.grabInfo && a.grabInfo.timer < 100 && (v.struggleT || 0) > 0;
+})());

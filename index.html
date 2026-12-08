@@ -852,7 +852,7 @@ function drawStick(p) {
   const joints = poseViewer >= 0;
 
   const col = p.flash > 0 ? '#ffffff' : p.color;
-  const shakeX = p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0;
+  const shakeX = (p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0) + ((p.struggleT || 0) > 0 ? (fxRandom() - 0.5) * 4 : 0);
   ctx.save();
   if (isIntangible(p) || p.invincible > 0) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
   ctx.translate(p.x + shakeX, p.y + leg.drop);
@@ -1904,7 +1904,9 @@ function actionInput(p, inp) {
   if (a.type === 'walltech' && inp.jumpPressed && p.s.wallJump && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; wallJump(p); return; }
   if (a.type === 'grabbed') {
     const h = players[a.by];
-    if (h.grabInfo && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) h.grabInfo.timer -= 6;
+    const mashing = inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge || (inp.move && Math.abs(inp.move) > 0.3);
+    if (h.grabInfo && mashing) { h.grabInfo.timer -= 6; p.struggleT = 6; }
+    if (p.struggleT > 0) p.struggleT--;
   } else if (a.type === 'hold' && a.t >= 6) {
     if (inp.attackPressed) startAction(p, 'pummel');
     else {
@@ -2324,6 +2326,13 @@ function simStep() {
       if (p.ledge || p.action) { updateLegs(p); return; }
     }
 
+    if (p.action && p.action.type === 'grabbed') {
+      const h = players[p.action.by];
+      const inp = p.input || {};
+      const mashing = inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge || (inp.move && Math.abs(inp.move) > 0.3);
+      if (h && h.grabInfo && mashing) { h.grabInfo.timer -= 6; p.struggleT = 6; }
+      if (p.struggleT > 0) p.struggleT--;
+    }
     if (p.action && stepAction(p)) { updateLegs(p); return; }
 
     if (p.attackFrame > 0 && p.attackType) {

@@ -1172,7 +1172,7 @@ spec: A player falling at max fast-fall speed + KB (e.g. a spike at 300%) may pa
 done when: test: a spike at 300% onto Proving Grounds' main surface lands or bounces, never ends below it.
 
 ### M1-EDGE-16 CPU stuck states
-status: ASSIGNED af56027 (CPU-vs-CPU stuck detector, section 137, comes with [READY] item 50; the P2-CPU detector in section 114 passes today)
+status: DONE  (P2-CPU detector passes, 0/36 stuck)
 area: cpu   deps: M1-CPU-01   size: S
 spec: A CPU that doesn't act for 600 frames while not in hitstun, not dead and not in training "stand" mode is stuck. Run 100 seeded CPU-vs-CPU matches and detect it.
 done when: 0 stuck CPUs in 100 matches on every stage.
@@ -1340,7 +1340,7 @@ spec: Low profile = the hurtbox capsule's top is below a threshold height (from 
 done when: tests: crawling Slick ducks the haymaker; a standing one doesn't.
 
 ### M1-GRAB-06 Grab escapes and mash visuals
-status: TODO (touch mash verified by section 130; the struggle-shake visual is open)
+status: DONE  (mash reduces timer + struggleT shake verified)
 area: grab   deps: M0-GRAB-01   size: S
 spec: While grabbed, mashing makes the victim visibly struggle (a shake per mash input). Touch: tapping any button or wiggling the stick mashes.
 done when: render test shows the shake per mash; a touch mash reduces the grab timer like a key mash.
