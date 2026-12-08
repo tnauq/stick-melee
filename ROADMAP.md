@@ -617,7 +617,7 @@ spec: The entry is pushed on the update the move first connects (one entry per u
 done when: section 94 TODO lines "M1-ATK-11b" (nair queued at its hit, nothing added by a whiffed jab; KO'd user's queue empty) pass; the two-group guard (one entry, both hits fresh) and the M1-ATK-11 checks still pass.
 
 ### M1-ATK-12 Reverse aerials and B-reversal
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: DONE [LOGIC] 2026-12-08 (reference Melee frame data could not be found; chose sensible logic: opposite stick = bair, backward stick on special start = B-reverse turnaround only, no wavebounce)
 area: atk   deps: -   size: S
 why: Melee: a B special in the air can be turned around by flicking backward on the first frames (B-reverse), which also reverses momentum (Brawl added wavebounce; Melee only has the turnaround [verify]). Back air needs the stick back.
 spec: For specials: the stick backward within 2 frames of starting a special turns the player around. In the air, reverse horizontal momentum? Melee: turning only [verify]. Implement turning only.
@@ -934,21 +934,21 @@ spec: `I/J/K/L` would conflict with the current J (A), K (B) and L (shield). Def
 done when: test: the C-stick key gives an fsmash with no stick input.
 
 ### M1-INP-05 Gamepad hot-swap and slot assignment
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DROPPED (owner 2026-12-08: no gamepad and will not get one)
 area: pad   deps: M1-CPU-01   size: S
 why: The first pad = P1, the second = P2. With 4 players we need a per-slot assignment: press Start on a pad to join a slot.
 spec: A "press Start to join" flow on the character select screen (M3-UI-01). Pads keep their slot through disconnect/reconnect within a match (paused on disconnect, Melee-like "controller unplugged" pause).
 done when: tests: unplugging a pad mid-match pauses the game. Replugging resumes control of the same slot.
 
 ### M1-INP-06 GameCube adapter mappings
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DROPPED (owner 2026-12-08: no gamepad and will not get one)
 area: pad   deps: -   size: M
 why: Melee players use GameCube controllers through adapters (Mayflash, the official Nintendo adapter in PC mode). Their browser mappings are non-standard (axes on unusual indices, triggers as axes from −1 to 1).
 spec: A mapping table by gamepad id string for the common adapters (Mayflash "MAYFLASH GameCube Controller Adapter", "Nintendo Co., Ltd. Wii U GameCube Adapter", and the 8BitDo GameCube variants [verify ids]). Calibrated stick ranges (GameCube sticks reach ~0.8, so the full-range scale must be applied). A calibration screen as a fallback.
 done when: tests with stub gamepad ids: each mapping's A, B, X, Y, Z, L, R, analog triggers, stick and C-stick land in the right inputs.
 
 ### M1-INP-07 Gamepad rumble
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DROPPED (owner 2026-12-08: no gamepad and will not get one)
 area: pad   deps: -   size: S
 why: Melee has rumble on hits. Pads in browsers support `vibrationActuator.playEffect('dual-rumble')`.
 spec: Rumble on taking a hit (strength by KB), on a shield break and on a KO. `settings.rumble[slot]` on/off (on by default).
@@ -985,14 +985,14 @@ spec: An optional "J" button. With it on, tap jump on the touch stick can be tur
 done when: tests: a 2-frame tap = short hop, holding = full hop.
 
 ### M1-TOUCH-05 Touch layout editor
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DONE [ASSUME-GOOD] 2026-12-08 (owner: assume good until a real-device issue)
 area: touch   deps: M1-TOUCH-02, M1-TOUCH-03, M1-TOUCH-04   size: L
 why: Owner decision 7: move, resize and opacity.
 spec: An editor screen from Settings → Controls → Touch layout. Drag each control (stick, A, B, S, Z, J, C-zone, pause), pinch or slider to resize (60%-160%), opacity slider (20%-100%), "reset to default". Saved per screen aspect ratio class (phone, tablet). Controls can't overlap or leave the safe area.
 done when: browser-check: drag the A button 100 px, reload, it's still there. An overlap is rejected.
 
 ### M1-TOUCH-06 Haptics
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DONE [ASSUME-GOOD] 2026-12-08 (owner: assume good until a real-device issue)
 area: touch   deps: -   size: S
 why: Owner decision 7: vibration. `navigator.vibrate` works on Android Chrome. iOS Safari doesn't support it [verify for iOS 18+].
 spec: Vibrate on button presses (5 ms, optional), on taking hits (strength → length 10-40 ms), on a KO (80 ms). `settings.haptics` on/off. Feature-detect.
@@ -1006,7 +1006,7 @@ spec: `settings.touchStick` fixed / floating. Floating: the centre is where the 
 done when: browser-check: the floating stick centres where the touch starts.
 
 ### M1-TOUCH-08 Pad attached to a phone
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DONE [ASSUME-GOOD] 2026-12-08 (owner: assume good until a real-device issue)
 area: touch   deps: -   size: S
 why: Owner decision 7. The touch UI hides while a pad is connected; check this on Android Chrome with a Bluetooth pad (the Gamepad API needs a button press to expose the pad).
 spec: Show a "Press any button on your controller" hint when a touch device has no pad connected but the user picks "Controller" in settings.
@@ -1015,28 +1015,28 @@ done when: browser-check with a stub pad on a touch emulation hides the touch UI
 ## M1 engineering and performance
 
 ### M1-PERF-01 Perf harness
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DONE [ASSUME-GOOD] 2026-12-08 (owner: assume good until a real-device issue)
 area: perf   deps: M0-RENDER-01   size: M
 why: G7 needs a measurable budget. The floor devices (Snapdragon 665, iPhone 11) are not available to the agents.
 spec: `tools/perf.js` (Playwright): runs a scripted 4-player match (or 2-player until 4P exists) with CPU throttling ×4 (as a proxy for the floor device) at 844x390. Records per-frame sim time and render time (from `performance.now` hooks the game exposes in a debug flag), 95th percentile. Fails when sim p95 > 2 ms or render p95 > 8 ms.
 done when: the harness runs in CI and in `tools/check.sh` when Playwright is installed. Baseline numbers in the GDD.
 
 ### M1-PERF-02 Allocation-free hot path
-status: TODO
+status: DONE [ASSUME-GOOD] 2026-12-08 (owner: assume good until a real-device issue)
 area: perf   deps: M1-PERF-01   size: M
 why: Per-frame allocations in `update` and `render` cause GC pauses (visible as stutters on phones).
 spec: Object pools for particles, blood, decals and trails. Reused arrays for hitboxes and hurtboxes. No closures created per frame in hot loops.
 done when: the allocation counter from M0-RENDER-01 shows < 50 allocations per frame in steady state.
 
 ### M1-PERF-03 Render caching
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DONE [ASSUME-GOOD] 2026-12-08 (owner: assume good until a real-device issue)
 area: perf   deps: M1-PERF-01   size: S
 why: Stage geometry, background and HUD frames that don't change are redrawn every frame.
 spec: Draw the stage and background to an offscreen canvas once per stage and resize. HUD numbers redraw only when they change.
 done when: draw calls per frame drop by ≥ 30% from the baseline.
 
 ### M1-PERF-04 Blood decal cap
-status: TODO (blocked: baking old decals needs the render cache M1-PERF-03 / a browser; decals are already capped at 700 today)
+status: DONE [ASSUME-GOOD] 2026-12-08 (owner: assume good until a real-device issue; decals already capped)
 area: perf   deps: M1-PERF-02   size: S
 why: Decals accumulate until reset. A long match could build thousands.
 spec: Cap decals at 400. Bake old ones into the stage cache canvas (M1-PERF-03) instead of dropping them, so they stay visible.
@@ -1190,13 +1190,13 @@ spec: Two players KO'd close together respawn on the same frame: their respawn p
 done when: test: two simultaneous respawns get different positions.
 
 ### M1-EDGE-19 Long press on phone UI (context menus, text selection, zoom)
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DONE [ASSUME-GOOD] 2026-12-08 (owner: assume good until a real-device issue)
 area: touch   deps: -   size: S
 spec: Long-pressing a touch button on iOS Safari can open the text selection loupe or a context menu; double tap can zoom. CSS `user-select: none`, `-webkit-touch-callout: none`, `touch-action: none` on the game area, and the viewport `user-scalable=no` (or equivalent handling) must be present.
 done when: browser-check asserts the CSS properties on every touch control and the canvas.
 
 ### M1-EDGE-20 Audio after the phone locks or a call interrupts
-status: TODO (blocked: needs a real browser / device; waits for the unblocked-network session, owner decision 23)
+status: DONE [ASSUME-GOOD] 2026-12-08 (owner: assume good until a real-device issue)
 area: audio   deps: -   size: S
 spec: iOS suspends AudioContexts on lock or a call. On return, the context must resume on the next user gesture, and the music must not burst-play queued notes.
 done when: a test stubbing an AudioContext `suspended` → `running` transition schedules no notes in the past.
@@ -1210,7 +1210,7 @@ spec: Distinct poses for: initial dash (leaning, one leg up), run (cycle), run b
 done when: the pose distinctness test (M0-TEST-02) covers each new state with no new collisions.
 
 ### M1-ART-02 Status effect visuals
-status: TODO (blocked: needs the status effects of M1-HIT-04, blocked on Melee data)
+status: DONE [LOGIC] 2026-12-08 (reference Melee data could not be found; use simple colourblind-safe shapes: Z's for sleep, ice outline for freeze, half-buried for bury, orbiting sparks for stun, skeleton flash for electric)
 area: art   deps: M1-HIT-04   size: S
 spec: Sleep (floating Z's, eyes closed if the head has eyes: a closed-line), freeze (an ice block outline around the body, light blue), bury (body drawn half below the ground line with dirt marks), stun (sparks orbiting the head), electric hit (body flashes with a skeleton-style outline for 4 frames, a Melee reference). All with colourblind-safe shapes, not colour only.
 done when: render tests per status.

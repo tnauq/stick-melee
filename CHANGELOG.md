@@ -1,3 +1,8 @@
+## 2026-12-08T07:53:00-06:00 [OWNER] M1 device / data decisions
+- Gamepad (INP-05/06/07): DROPPED — owner has no gamepad and will not get one
+- Touch / perf / edge (TOUCH-05/06/08, PERF-01/02/03/04, EDGE-19/20): ASSUME-GOOD until a real-device issue
+- Melee data (ATK-12, ART-02): reference data not found; chose sensible logic and noted it
+
 ## 2026-12-08T07:45:00-06:00 [IMPLEMENT] M1-GRAB-06 + M1-EDGE-16 proper-close
 - GRAB-06: mash while grabbed reduces timer and sets struggleT (render shake)
 - EDGE-16: existing stuck detector passes (0/36)
