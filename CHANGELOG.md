@@ -1,3 +1,11 @@
+## 2026-12-08T15:45:00-06:00 [REVIEW] reviewed 435a4a5
+- Health: OK. index.html == 3386c60 (3053 lines, no module script); Chromium load shows the real game after FIGHT (stage, HUD, clock), 0 page errors.
+- Tests: 609/609 (was 596/609); TODO 1/8.
+- DEV_RULES violations: none (1 commit, 435a4a5: index.html restore + CHANGELOG, message matches diff).
+- Verified: R0812-1 (blocker closed). Not attempted: M1-CPU-01b1, b2, b3, M1-GRAB-06 (all their TODO lines still fail).
+- ROADMAP: no status changes (M1-CPU-01, M1-GRAB-06 stay ASSIGNED).
+- Assigned (carried over, renumbered 1-4): M1-CPU-01b1, M1-CPU-01b2, M1-CPU-01b3, M1-GRAB-06. tools/pass-order.txt: R0812-1 removed. Needs owner 1-4 still open.
+
 ## 2026-12-08T15:18:13-06:00 [IMPLEMENT] R0812-1 restore last good game from 3386c60
 - Restored index.html exactly from 3386c60 (3053 lines, no module script).
 - tools/check.sh: OK (609 passed, 0 failed).
