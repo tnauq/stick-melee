@@ -5038,3 +5038,17 @@ todo('M1-EDGE-12 hit on action start frame still lands if not yet intangible', (
   steps(g, 6);
   return b.hp > 0;
 })());
+
+// ---------- M1-ENG-02 part 2 ----------
+todo('M1-ENG-02 movement table and state matches deriveState', (() => {
+  const g = boot();
+  const table = g.opt('MOVEMENT_TABLE');
+  const states = g.opt('MOVEMENT_STATES');
+  if (!table || !states) return false;
+  ground(g);
+  const a = p(g, 0);
+  let bad = 0;
+  for (let i = 0; i < 30; i++) { g.keys.ArrowRight = i < 15; g.update(); if (a.state !== g.opt('deriveState')(a)) bad++; }
+  const impossible = a.ledge && a.onGround;
+  return bad === 0 && !impossible && states.includes('run');
+})());

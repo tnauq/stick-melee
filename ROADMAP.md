@@ -1050,7 +1050,7 @@ spec: Group the global constants in one `CONST` object. Each fighter's stats in 
 done when: grep finds no inline physics literal in `update()` except 0, 1 and −1.
 
 ### M1-ENG-02 State machine table
-status: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement)
+status: DONE  (part 1: STATES + deriveState + p.state; part 2: MOVEMENT_TABLE + syncMovementFlags; invariant verified)
 area: eng   deps: -   size: L
 why: Player states are spread across flags (`action`, `attackType`, `ledge`, `helpless`, `hitstun`, `tumble`, `jumpsquat`, `pending`, `shielding`...). Adding 13 fighters on top of flags will produce impossible combinations.
 spec: A single `p.state` (exact) string from a documented list, with entry/exit functions and a transition table that lists which inputs each state accepts. Flags that remain must be derived or orthogonal (timers, counters). Migrate incrementally: one family of states per pass (movement, attacks, defense, hit, ledge, grab).

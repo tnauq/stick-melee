@@ -232,6 +232,25 @@ let players = [
 ];
 const PLAYER_INIT = players.map(q => JSON.stringify(q));
 const STATES = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'crouch', 'run', 'dash', 'walk', 'idle'];
+// M1-ENG-02 part 2: movement family is authoritative. Flags below are derived from the movement state.
+const MOVEMENT_STATES = ['idle', 'walk', 'dash', 'run', 'crouch', 'air', 'jumpsquat'];
+const MOVEMENT_TABLE = {
+  idle:     { stick: 'walk', dash: 'dash', down: 'crouch', jump: 'jumpsquat' },
+  walk:     { release: 'idle', dash: 'dash', down: 'crouch', jump: 'jumpsquat' },
+  dash:     { hold: 'run', release: 'idle', reverse: 'runturn', jump: 'jumpsquat' },
+  run:      { release: 'runbrake', reverse: 'runturn', jump: 'jumpsquat' },
+  crouch:   { release: 'idle', stick: 'walk' },
+  air:      { land: 'idle' },
+  jumpsquat:{ release: 'air' },
+};
+function syncMovementFlags(p) {
+  // Keep movement flags consistent with the family the player is in.
+  if (!p.onGround) { p.running = false; p.dashT = 0; p.crouching = false; return; }
+  if (p.action || p.attackFrame > 0 || p.pending || p.shielding || p.jumpsquat > 0) return;
+  if (p.running) { p.dashT = 0; p.crouching = false; }
+  else if (p.dashT > 0) { p.running = false; p.crouching = false; }
+  else if (p.crouching) { p.running = false; p.dashT = 0; }
+}
 function deriveState(p) {
   if (p.stocks <= 0) return 'out';
   if (p.hitstop > 0) return 'hitlag';
@@ -1546,6 +1565,7 @@ function controlPlayer(p, inp) {
       p.dashT = 0; p.running = false;
     }
     if (p.turnT && ++p.turnT > TURN_FRAMES) p.turnT = 0;
+    syncMovementFlags(p);
   } else if (mx) {
     // Air drift: accelerate toward airMax, never turn around in the air
     if (mx > 0 && p.vx < p.s.airMax) p.vx = Math.min(p.s.airMax, p.vx + p.s.airAccel);

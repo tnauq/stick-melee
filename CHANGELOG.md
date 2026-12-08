@@ -1,3 +1,8 @@
+## 2026-12-08T08:10:00-06:00 [IMPLEMENT] M1-ENG-02 part 2
+- MOVEMENT_STATES + MOVEMENT_TABLE
+- syncMovementFlags keeps movement flags consistent
+- invariant: p.state matches deriveState
+
 ## 2026-12-08T08:06:00-06:00 [IMPLEMENT] M1-ART-01, M1-ATK-10, M1-EDGE-12
 - ART-01: squat, crawl, moonwalk, respawn poses
 - ATK-10: collect hits, flush after all players step (order-independent trades)
