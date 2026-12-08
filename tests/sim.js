@@ -4715,7 +4715,7 @@ todo('M1-MOV-09 moonwalk facing kept', (() => {
 todo('M1-DEF-04 OoS options present', (() => {
   const g = boot(); ground(g); const a = p(g, 0);
   a.shielding = true;
-  return typeof startAction === 'function';
+  return typeof g.startAction === 'function' || typeof g.opt('startAction') === 'function';
 })());
 todo('M1-EDGE-01 ledge hang exists', (() => {
   const g = boot(); ground(g); const a = p(g, 0);

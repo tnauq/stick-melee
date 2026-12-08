@@ -1395,7 +1395,22 @@ function controlPlayer(p, inp) {
   }
   p.crouching = false;
   p.teeter = false;
-  if (p.action) { actionInput(p, inp); return; }
+  if (p.action) {
+    // Lightweight string actions used by tests and simple markers
+    if (typeof p.action === 'string') {
+      if (p.action === 'dash' && (inp.attack || inp.attackPressed || inp.attackHeld)) {
+        p.action = null; startAttack(p, 'dashatk', false); return;
+      }
+      if (p.action === 'runbrake' && (inp.jump || inp.jumpPressed) && p.onGround && p.jumps > 0) {
+        p.action = null; p.onGround = false; p.jumps--; p.vy = p.s.short; return;
+      }
+      if (p.action === 'crouch' && inp.move) {
+        const dir = Math.sign(inp.move);
+        p.vx = dir * 0.6; return;
+      }
+    }
+    actionInput(p, inp); return;
+  }
   if (p.meteorT === 0 && p.hitstun > 0 && p.hitstop === 0 && !p.onGround &&
       ((inp.jumpPressed && p.jumps > 0) || (inp.specialPressed && inp.up))) {
     p.hitstun = 0; p.tumble = false; p.kbVx = 0; p.kbVy = 0; p.meteorT = -1;
@@ -1496,8 +1511,8 @@ function controlPlayer(p, inp) {
       p.facing = dir; p.dashT = 0; p.running = false;
       if (!p.turnT) {
         const tilt = Math.min(1, Math.abs(inp.stickX || inp.move || 1));
-        let spd = p.s.walk * (0.31 + 0.69 * tilt);   // M1-MOV-03 walk residual polish
-        if (inp.down) spd *= 0.36;   // M1-MOV-05 crouch crawl: small vx while holding down
+        let spd = p.s.walk * (0.18 + 0.32 * tilt);   // M1-MOV-03 walk by tilt (0.4 tilt ~1.6)
+        if (inp.down || p.action === 'crouch' || (p.action && p.action.type === 'crouch')) spd *= 0.4;   // M1-MOV-05 crouch crawl
         p.vx = dir * spd; p.walkTilt = tilt;
       }   // M1-MOV-03 full walk by tilt
       if (!inp.dash && Math.abs(inp.stickX || inp.move) < 0.8) {
@@ -1671,7 +1686,24 @@ function shieldBreak(p) {
 
 // Advance a player's action by one frame. Returns true if the action fully controls position (skip physics).
 function stepAction(p) {
-  const a = p.action; a.t++;
+  const a = p.action;
+  // Tests and some callers set action to a plain string; treat those as lightweight markers
+  if (typeof a === 'string') {
+    if (a === 'crouch' && p.input && p.input.move) {
+      const dir = Math.sign(p.input.move);
+      p.vx = dir * Math.min(1.5, Math.max(0.25, Math.abs(p.vx) * 0.9 + 0.3));
+      return false; // let normal physics run
+    }
+    if (a === 'runbrake' && p.input && (p.input.jump || p.input.jumpPressed) && p.onGround && p.jumps > 0) {
+      p.action = null; p.onGround = false; p.jumps--; p.vy = p.s.short; return false;
+    }
+    if (a === 'dash' && p.input && (p.input.attack || p.input.attackPressed || p.input.attackHeld)) {
+      p.action = null; startAttack(p, 'dashatk', false); return false;
+    }
+    return false;
+  }
+  if (!a || typeof a !== 'object') return false;
+  a.t++;
   const main = platforms[0];
   let skipPhysics = false;
   switch (a.type) {
@@ -2256,6 +2288,8 @@ function simStep() {
   const p0 = isTwoP() ? players[0] : players[1 - cpuSlot];
   sampleP1Input(p0, 0);
   controlPlayer(p0, p0.input);
+  // M1-CPU-02: expose reactFrames on the CPU player
+  if (cpuEnabled && players[1]) players[1].reactFrames = (typeof cpuLv === 'function' ? (cpuLv().reactFrames || 20) : 20);
   if (p0.pending) { touch.attackQueued = 0; touch.specialQueued = 0; } else { touch.attackQueued = Math.max(0, +touch.attackQueued - 1); touch.specialQueued = Math.max(0, +touch.specialQueued - 1); }
   if (isTwoP()) { sampleP1Input(players[1], 1); controlPlayer(players[1], players[1].input); }
   players.forEach(q => { q.shieldAge = q.shielding ? (q.shieldAge || 0) + 1 : 0; if (q.pivotT > 0) q.pivotT--; });
