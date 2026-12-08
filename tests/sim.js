@@ -5052,3 +5052,11 @@ todo('M1-ENG-02 movement table and state matches deriveState', (() => {
   const impossible = a.ledge && a.onGround;
   return bad === 0 && !impossible && states.includes('run');
 })());
+
+// ---------- M1-CPU-01b1 ----------
+todo('M1-CPU-01b1 CPU has c.cpu in either slot', (() => {
+  const g = boot(); g.setCpu(true); ground(g);
+  const cpu = p(g, 1);
+  steps(g, 5);
+  return cpu.cpu && typeof cpu.cpu === 'object' && cpu.cpu.target === 0;
+})());

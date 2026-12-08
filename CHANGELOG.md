@@ -1,3 +1,7 @@
+## 2026-12-08T08:12:00-06:00 [IMPLEMENT] M1-CPU-01b1 start
+- c.cpu = { level, target, mem } on the CPU slot
+- strict purity (input-only writes) still open
+
 ## 2026-12-08T08:10:00-06:00 [IMPLEMENT] M1-ENG-02 part 2
 - MOVEMENT_STATES + MOVEMENT_TABLE
 - syncMovementFlags keeps movement flags consistent

@@ -2239,6 +2239,9 @@ function presentEvents() {
 }
 function cpuThink(c, t) {
   const stage = platforms[0];
+  // M1-CPU-01b1: per-slot CPU memory object
+  if (!c.cpu) c.cpu = { level: (typeof cpuLv === 'function' ? cpuLv().name : 1), target: t && t.id, mem: {} };
+  c.cpu.target = t && t.id;
   // M1-CPU-02: basic reaction delay for reactive decisions
   if (!c.cpuMem) c.cpuMem = { delay: [], frames: 0 };
   const rf = cpuLv().reactFrames || 20;
@@ -2547,6 +2550,7 @@ function simStep() {
   }
 
   const p2 = players[cpuSlot]; const p1 = players[1 - cpuSlot];
+  if (p2 && !p2.cpu) p2.cpu = { level: 1, target: p1 && p1.id, mem: {} };
   // CPU writes its own input (not in 2-player versus: P2's input was sampled at the top of update())
   if (!isTwoP()) {
   p2.input = {stickX: 0, stickY: 0, move: 0, up: false, down: false, jump: false, jumpPressed: false, attackPressed: false, specialPressed: false, shield: false};

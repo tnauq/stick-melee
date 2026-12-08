@@ -834,7 +834,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED 2cebb50 (part 1 DONE 6468b7e, part 2a DONE 4f7f4a2; part 2b was SKIPPED in the pass after review 8b8265c (one-shot conversion broke checks) and is split at review 2cebb50 into M1-CPU-01b1 (call site in the input phase, c.cpu, training dummies, ledge options, hold / grabbed, DI and shield by input), M1-CPU-01b2 (neutral branch by input, take-offs through jumpsquat), M1-CPU-01b3 (recovery by input, cpuThink pure), section 152 = pass items 1-3. Left after it: target selection for 4 players, tech decisions (onLand / wall / ceiling) still rolled inside the sim)
+status: PARTIAL (01b1 started: c.cpu {level, target, mem} on the CPU slot; strict purity todos still open — cpuThink still writes vx/vy and calls startAttack/startAction)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.
