@@ -1,3 +1,9 @@
+## 2026-12-08T15:18:13-06:00 [IMPLEMENT] R0812-1 restore last good game from 3386c60
+- Restored index.html exactly from 3386c60 (3053 lines, no module script).
+- tools/check.sh: OK (609 passed, 0 failed).
+- TODO: TODO-PASS  R0812-1: index.html loads no module script and does not reference src/main.js (the stub game drew over the real one)  (module script false, src/main.js referenced false)
+- Deviation: none (git diff 3386c60 -- index.html empty).
+
 ## 2026-12-08T14:58:00-06:00 [REVIEW] reviewed a45eca0
 - Health: BROKEN. index.html loads `src/main.js`, a stub game that draws over the real one on the live page (Chromium screenshot: flat bar, two 0% figures, no stage / HUD) since cec4734 (~41 h). 13 check() fail at HEAD; 12 are verified behaviour broken by unassigned commits (M0-TEST-01, M0-MOV-01b, M0-GRAB-01 guard, M0-HIT-09d, CPU wall jump, M1-ENG-02/03, M1-TECH-01, M1-CPU-01 slot 0, R634-1, M1-HUD-04b, M1-CPU-01b1 guard).
 - Tests: 596/609 at HEAD; 609/609 on 3386c60:index.html (restore target).
