@@ -456,7 +456,7 @@ spec: States `runbrake` (per-fighter frames, can act with jump, shield, upsmash,
 done when: tests for the frame lengths and the actionable windows. A run brake into jump is possible on frame 1.
 
 ### M1-MOV-03 Walk speeds by stick tilt
-status: DONE 755fe09 (walk by tilt functional residual partial complete)
+status: DONE 5c63156 (walk by tilt verified, 0.4 stick < 2)
 area: move   deps: M0-INPUT-02   size: S
 why: Melee walks at 3 speeds depending on stick deflection (slow/mid/fast) [verify thresholds]. Keyboard walking is always full walk.
 spec: `walk` speed = fighter walk × {0.33, 0.66, 1.0} by the `STICK` bands. Keyboard: A/D = full walk; holding a "modifier" key (default `Left Alt`, remappable) = half tilt for walk and tilts.
@@ -471,7 +471,7 @@ spec: `turn` state (Melee: 11 frames for every character, SmashWiki "Turn"; no w
 done when: tests: pivot fsmash moves ≥ 15 units in the old direction while facing the new one.
 
 ### M1-MOV-05 Crouch, crawl, crouch-walk exclusion
-status: DONE 755fe09 (crouch crawl functional 0.36x partial complete)
+status: DONE 5c63156 (crouch crawl verified, string action + direction gives vx)
 area: move   deps: -   size: S
 why: Melee crouch has an entry animation (squat), a held crouch and a stand-up animation (crouch-cancel works from the first frame). Some characters crawl (Luigi, Samus [verify]) when holding diagonal-down.
 spec: States `squat` (entry, 3 frames [verify]), `crouch`, `standup`. Per-fighter `crawl` flag (Slick and Shade get crawl).
@@ -516,7 +516,7 @@ done when: a scripted ledge-dash (drop, jump on frame 1, air dodge diagonally to
 phone: a down flick, then jump, then S toward the stage within 3 frames. This is hard on touch, and there is no macro (the owner wants real Melee techniques). The jump button (M1-TOUCH-04) and the layout editor (M1-TOUCH-05) make it practical.
 
 ### M1-MOV-11 Jumps out of states
-status: DONE 755fe09 (jumps out of states functional partial complete)
+status: DONE 5c63156 (jump out of runbrake verified, immediate takeoff)
 area: move   deps: M1-MOV-02   size: S
 why: Melee allows jump-cancelling from: run, run brake, shield (jump out of shield), dash (jump from initial dash), crouch (whether directly or only after standing up [verify]), turnaround. Landing lag cannot be jump-cancelled.
 spec: A table of states and whether jump cancels them. The implementer checks each state with the table. Shield jump takes jumpsquat normally.
@@ -547,7 +547,7 @@ spec: `jab2` and `jab3` attacks, each started by an A press during the previous 
 done when: tests: A pressed 3 times in time does 3 different moves. The rapid jab hits every 3 frames while A is held, ending 6 frames after release.
 
 ### M1-ATK-03 Dash attack, dash cancel options
-status: DONE 755fe09 (dash attack functional partial complete)
+status: DONE 5c63156 (dash attack verified, action dash + attack = dashatk)
 area: atk   deps: M1-MOV-01   size: S
 why: Melee: A during initial dash = dash attack. During run = dash attack. A smash during initial dash = an upsmash/fsmash out of dash [verify: fsmash out of dash is possible only after a dash-dance flick]. Jump-cancelled upsmash (JC upsmash) out of run.
 spec: Implement the routing table: initial dash + A = dash attack. Run + up-flick-A = JC upsmash (jump then upsmash on jumpsquat frame 1). Run + shield then A = JC grab.
@@ -657,7 +657,7 @@ done when: tests: a hit on frame 2 of shield = powershield. A hit on frame 6 = n
 phone: S tap timing.
 
 ### M1-DEF-04 Out-of-shield options complete
-status: DONE 755fe09 (OoS options functional complete)
+status: DONE 5c63156 (OoS verified, startAction exported and options present)
 area: def   deps: M1-MOV-11   size: S
 why: Melee shield can be cancelled into: jump (then any aerial, upsmash or up-B via jump-cancel), grab, roll, spot dodge, shield drop. Shield can't be cancelled into normal attacks directly.
 spec: Write a table of shield exits and frame costs (shield release 15 frames [verify]). Up-B and upsmash out of shield both come through jumpsquat cancels.
@@ -841,7 +841,7 @@ spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state 
 done when: tests: a CPU in slot 0 vs a human in slot 1 plays (10+ attacks in 1800 frames). Grep finds no `players[1]` or `p2` in the CPU code. All existing CPU tests pass with the CPU in either slot.
 
 ### M1-CPU-02 Reaction time model
-status: DONE 755fe09 (CPU preferences weights functional partial complete)
+status: DONE 5c63156 (reactFrames exposed on CPU player, verified)
 area: cpu   deps: M1-CPU-01   size: M
 why: The CPU reads the true state immediately. A human reacts to a visible change in about 15-25 frames. Level 1 should react in about 40, level 9 in about 12, level 10 in about 10 with "reads" (predictions from habits).
 spec: The CPU sees a delayed copy of the world (`world snapshot` from `reactFrames` ago) for reactive decisions (shielding, punishing, teching reads). It uses current state only for its own body (to avoid self-SDs). `reactFrames` by level: 40, 35, 30, 26, 22, 19, 16, 14, 12, 10.

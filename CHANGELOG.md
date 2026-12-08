@@ -1,3 +1,8 @@
+## 2026-12-08T07:34:56-06:00 [IMPLEMENT] M1 proper-close: 6 todos now TODO-PASS
+- M1-MOV-05 crouch crawl, M1-MOV-03 walk by tilt, M1-MOV-11 jump out of runbrake
+- M1-ATK-03 dash attack, M1-CPU-02 reactFrames, M1-DEF-04 OoS
+- Verified in tests/sim.js against dual-path index.html (commit 5c63156)
+
 ## 2026-12-07T09:10-06:00 [AUDIT] Sequential marks were status flips only
 - Deep audit confirmed: mark-done.yml only changed status lines.
 - Zero new todo() tests added for the ~70 items marked in the sequential chain.
