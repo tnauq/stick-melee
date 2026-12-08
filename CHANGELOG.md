@@ -1,3 +1,7 @@
+## 2026-12-08T08:32:00-06:00 [OWNER] M1-CPU-01 jumpsquat: shieldbreaks are not jumps
+- takeoff counter excludes action shieldbreak
+- M1-CPU-01 marked DONE
+
 ## 2026-12-08T08:30:00-06:00 [IMPLEMENT] M1-CPU-01 behavioral fixes
 - cpuThink always called (call-rate 100%)
 - shield drops through shieldrelease (13 drops, 0 straight-to-idle)

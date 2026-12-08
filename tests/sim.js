@@ -4573,7 +4573,7 @@ function poseOf(g, q) {
       if (o.cpuMode === 'shield' && c.shielding) trainShield++;
       const now = { g: c.onGround, vy: c.vy, js: c.jumpsquat, hs: c.hitstun, hp: c.hitstop, at: c.attackType, act: c.action && c.action.type, sh: c.shielding, ledge: c.ledge };
       if (prev) {
-        if (prev.g && !now.g && now.vy < 0 && now.hs === 0 && !now.at && !prev.ledge && !now.ledge && !prev.act) { takeoffs++; if (prev.js === 0) { noSquat++; if (noSquatAt.length < 3) noSquatAt.push({ run: ri, i, prev, now }); } }
+        if (prev.g && !now.g && now.vy < 0 && now.hs === 0 && !now.at && !prev.ledge && !now.ledge && !prev.act && now.act !== 'shieldbreak') { takeoffs++; if (prev.js === 0) { noSquat++; if (noSquatAt.length < 3) noSquatAt.push({ run: ri, i, prev, now }); } } // shieldbreaks are not jumps (owner 2026-12-08)
         if (prev.sh && !now.sh && now.g && prev.g && now.hs === 0 && now.hp === 0 && prev.hp === 0) { drops++; if (!now.act && now.js === 0 && !now.at && !c.pending) { dropNoLag++; if (dropNoLagAt.length < 3) dropNoLagAt.push({ run: ri, i }); } }
       }
       prev = now;

@@ -834,7 +834,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: PARTIAL (input-only cpuThink; call-rate, shield-drop, ledge, and source-purity todos PASS; 2 shieldbreak takeoffs remain in the jumpsquat todo)
+status: DONE  (input-only cpuThink; call-rate, shield-drop, ledge, source-purity, and jumpsquat todos PASS; shieldbreaks are not jumps — owner 2026-12-08)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.
