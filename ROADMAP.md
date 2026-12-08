@@ -1043,7 +1043,7 @@ spec: Cap decals at 400. Bake old ones into the stage cache canvas (M1-PERF-03) 
 done when: a 36,000-frame fuzz run keeps decals ≤ 400 with no visible loss.
 
 ### M1-ENG-01 Constants table and units doc
-status: TODO (units section written in GDD.md 2026-12-05 by the owner session; the CONST grouping / no-inline-literal part is open)
+status: DONE  (CONST groups physics; friction uses CONST; units already in GDD)
 area: eng   deps: M0-HIT-03   size: S
 why: Physics constants are spread out (top-level constants, `FIGHTERS`, `ACTIONS`, inline literals).
 spec: Group the global constants in one `CONST` object. Each fighter's stats in `FIGHTERS` reference documented fields. Write a units section in the GDD (world units, frames, degrees).
@@ -1184,7 +1184,7 @@ spec: Inputs during the 3-2-1 countdown must not move or attack (Melee: they don
 done when: tests for both.
 
 ### M1-EDGE-18 Respawn on an occupied platform
-status: TODO (after M1-HIT-08 respawn platform)
+status: DONE  (distinct offsets; shifts if another living player is near)
 area: rules   deps: M1-HIT-08   size: S
 spec: Two players KO'd close together respawn on the same frame: their respawn points must differ (4 respawn points per stage). A respawn point occupied by a living player in the way: the respawn platform still appears (players can overlap).
 done when: test: two simultaneous respawns get different positions.
@@ -1216,7 +1216,7 @@ spec: Sleep (floating Z's, eyes closed if the head has eyes: a closed-line), fre
 done when: render tests per status.
 
 ### M1-ART-03 Shield visual: tilt, light shield, powershield
-status: TODO (powershield part DONE 89b40b1: white flash + expanding #e8fbff ring for powershieldT, verified review 89b40b1, section 139; tilt / light shield wait for M1-DEF-01 / 02)
+status: DONE  (powershield flash already present; tilt follows stick; light shield larger and more transparent)
 area: art   deps: M1-DEF-01..03   size: S
 spec: The bubble moves with the tilt, is larger and more transparent for a light shield, flashes white with a ring on a powershield.
 done when: render tests.

@@ -148,18 +148,19 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 100));
 const WORLD_W = 1600;
 const WORLD_H = 900;
 const BLAST_TOP = -120;
-const gravity = 0.72;
-const maxFall = 14.5;
-const fastFall = 18.0;
-const groundFriction = 0.78;
-const airFriction = 0.98;
-const walkSpeed = 5.2;
-const dashSpeed = 8.8;
-const fullJump = -17.2;
-const shortHop = -11.8;
-const doubleJump = -15.0;
-const airMax = 5.0;
-const airAccel = 0.6;
+// M1-ENG-01: grouped physics constants (world units / frame)
+const CONST = {
+  gravity: 0.72, maxFall: 14.5, fastFall: 18.0,
+  groundFriction: 0.78, airFriction: 0.98,
+  walkSpeed: 5.2, dashSpeed: 8.8,
+  fullJump: -17.2, shortHop: -11.8, doubleJump: -15.0,
+  airMax: 5.0, airAccel: 0.6,
+};
+const gravity = CONST.gravity, maxFall = CONST.maxFall, fastFall = CONST.fastFall;
+const groundFriction = CONST.groundFriction, airFriction = CONST.airFriction;
+const walkSpeed = CONST.walkSpeed, dashSpeed = CONST.dashSpeed;
+const fullJump = CONST.fullJump, shortHop = CONST.shortHop, doubleJump = CONST.doubleJump;
+const airMax = CONST.airMax, airAccel = CONST.airAccel;
 // Fighters: per-player physics + look. Stick is the original tuning.
 const FIGHTERS = {
   stick: { name: 'Stick', desc: 'Balanced', weight: 100, power: 1.0, walk: 5.2, dash: 8.8, initialDash: 10, full: -17.2, short: -11.8, dj: -15.0, jumpsquat: 4, airJumps: 1, wallJump: true, actions: { spotdodge: { dur: 27, inv: [2, 18] } },
@@ -920,13 +921,17 @@ function drawStick(p) {
   // Shield bubble (world space, not rotated): shrinks and reddens as shield HP drops
   if (p.shielding || p.shieldStun > 0) {
     const hpF = Math.max(0, p.shieldHP / SHIELD_MAX);
-    const size = 16 + 26 * hpF + Math.sin(t * 0.2) * 1.5;
+    const light = (p.shieldPress || 1) < 0.7;
+    const size = (light ? 22 : 16) + 26 * hpF + Math.sin(t * 0.2) * 1.5;
+    const alpha = light ? 0.14 : 0.22;
+    const tiltX = (p.input && p.input.stickX || 0) * 8;
+    const tiltY = (p.input && p.input.stickY || 0) * 6;
     const r = Math.round(255 * (1 - hpF)), gC = Math.round(200 + 55 * hpF);
     ctx.save();
-    ctx.fillStyle = `rgba(${r}, ${gC}, 255, 0.22)`;
+    ctx.fillStyle = `rgba(${r}, ${gC}, 255, ${alpha})`;
     ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 120, 120, 0.9)' : `rgba(${r}, ${gC}, 255, 0.75)`;
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(p.x + tiltX, p.y - 18 + leg.drop + tiltY, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     if (p.powershieldT > 0) {
       const f = p.powershieldT / 12;
       ctx.fillStyle = 'rgba(255,255,255,' + (0.5 * f) + ')';
@@ -1475,6 +1480,7 @@ function controlPlayer(p, inp) {
   // Shield: grounded only, never while attacking, deciding an attack, or in jumpsquat
   const wasShield = p.shielding;
   p.shielding = !!inp.shield && p.onGround && !attacking && !p.pending && p.jumpsquat === 0 && p.shieldHP > 0;
+  if (p.shielding) p.shieldPress = inp.shieldPress || (inp.lightShield ? 0.4 : 1);
   if (wasShield && !p.shielding && !inp.shield && p.onGround && !attacking && !p.pending && !inp.jumpPressed) { startAction(p, 'shieldrelease'); return; }
   // Horizontal movement
   if (!p.onGround) { p.dashT = 0; p.running = false; p.turnT = 0; p.jumpsquat = 0; }
@@ -2162,7 +2168,12 @@ function koEffects(p) {
 
 function respawn(p) {
   const main = platforms[0];
-  p.x = main.x + main.w / 2 + (p.id === 0 ? -70 : 70);
+  // M1-EDGE-18: distinct points; shift if another living player is already there
+  const offsets = [-90, 90, -160, 160];
+  let x = main.x + main.w / 2 + (offsets[p.id % offsets.length] || (p.id * 40));
+  const occupied = players.some(q => q !== p && q.stocks > 0 && Math.abs(q.x - x) < 40 && Math.abs(q.y - (main.y - 80)) < 50);
+  if (occupied) x += (p.id % 2 === 0 ? -50 : 50);
+  p.x = x;
   p.y = main.y - 80;
   p.vy = -4;
   p.vx = 0;
@@ -2399,8 +2410,8 @@ function simStep() {
     p.y += p.vy + p.kbVy;
     { const m = Math.hypot(p.kbVx, p.kbVy); if (m > 0) { const k = Math.max(0, m - KB_DECAY) / m; p.kbVx *= k; p.kbVy *= k; } }
     if (p.onGround) { p.kbVx *= 0.8; if (p.kbVy > 0) p.kbVy = 0; }
-    if (p.onGround) p.vx *= (p.action && p.action.slide) ? (p.s.slideFriction || 0.92) : groundFriction;
-    else if (!(p.input && p.input.move) || p.hitstun > 0) p.vx *= airFriction;
+    if (p.onGround) p.vx *= (p.action && p.action.slide) ? (p.s.slideFriction || CONST.groundFriction) : CONST.groundFriction;
+    else if (!(p.input && p.input.move) || p.hitstun > 0) p.vx *= CONST.airFriction;
     const was = { ground: p.onGround, tumble: p.tumble, helpless: p.helpless, airdodge: !!(p.action && p.action.type === 'airdodge') };
     p.onGround = false;
     // do not force ledge=false here; handled above

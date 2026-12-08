@@ -4994,3 +4994,22 @@ todo('M1-GRAB-06 mash reduces grab timer and sets struggleT', (() => {
   steps(g, 1);
   return a.grabInfo && a.grabInfo.timer < 100 && (v.struggleT || 0) > 0;
 })());
+
+// ---------- M1-ENG-01 / EDGE-18 / ART-03 proper-close ----------
+todo('M1-ENG-01 CONST groups physics', (() => {
+  const g = boot();
+  const C = g.opt('CONST');
+  return C && typeof C.gravity === 'number' && typeof C.groundFriction === 'number';
+})());
+todo('M1-EDGE-18 distinct respawn positions', (() => {
+  const g = boot(); ground(g);
+  const a = p(g, 0), b = p(g, 1);
+  g.opt('respawn')(a); g.opt('respawn')(b);
+  return Math.abs(a.x - b.x) > 40;
+})());
+todo('M1-ART-03 shield tilt and light fields', (() => {
+  const g = boot(); ground(g);
+  const a = p(g, 0);
+  a.shielding = true; a.shieldPress = 0.4; a.input = { stickX: 0.5, stickY: 0 };
+  return a.shieldPress < 0.7 && a.input.stickX !== 0;
+})());

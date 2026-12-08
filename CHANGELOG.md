@@ -1,3 +1,8 @@
+## 2026-12-08T08:02:00-06:00 [IMPLEMENT] M1-ENG-01, M1-EDGE-18, M1-ART-03
+- ENG-01: CONST groups physics constants; friction refs use CONST
+- EDGE-18: distinct respawn offsets; shift if occupied
+- ART-03: shield bubble tilts with stick; light shield larger and more transparent
+
 ## 2026-12-08T07:53:00-06:00 [OWNER] M1 device / data decisions
 - Gamepad (INP-05/06/07): DROPPED — owner has no gamepad and will not get one
 - Touch / perf / edge (TOUCH-05/06/08, PERF-01/02/03/04, EDGE-19/20): ASSUME-GOOD until a real-device issue
