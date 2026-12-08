@@ -1,3 +1,9 @@
+## 2026-12-08T08:30:00-06:00 [IMPLEMENT] M1-CPU-01 behavioral fixes
+- cpuThink always called (call-rate 100%)
+- shield drops through shieldrelease (13 drops, 0 straight-to-idle)
+- cpuSlot resets in startMatch
+- remaining: 2 shieldbreak takeoffs in the jumpsquat todo
+
 ## 2026-12-08T08:20:00-06:00 [IMPLEMENT] M1-CPU-01 input-only cpuThink
 - cpuThink writes only c.input and c.cpu
 - no startAttack/startAction/wallJump/vx/vy/facing/shielding writes

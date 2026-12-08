@@ -2239,6 +2239,14 @@ function cpuThink(c, t) {
   const stage = platforms[0];
   // M1-CPU-01: input-only. Writes c.input and c.cpu only.
   if (!c.cpu) c.cpu = { level: 1, target: t && t.id, mem: { delay: [], frames: 0, giveUp: false } };
+  // Training dummies: set the mode input and return (still counts as a call)
+  if (typeof gameMode !== 'undefined' && gameMode === 'training' && typeof training !== 'undefined' && training.cpuMode && training.cpuMode !== 'cpu') {
+    const inp = c.input || (c.input = {});
+    if (training.cpuMode === 'shield') inp.shield = true;
+    else if (training.cpuMode === 'jump' && c.onGround) inp.jumpPressed = true;
+    else if (training.cpuMode === 'attack' && c.attackFrame === 0 && c.onGround && (c.animT % 40) === 0) inp.attackPressed = true;
+    return;
+  }
   c.cpu.target = t && t.id;
   const mem = c.cpu.mem;
   const rf = (typeof cpuLv === 'function' ? (cpuLv().reactFrames || 20) : 20);
@@ -2248,6 +2256,7 @@ function cpuThink(c, t) {
   mem.delay.push({ x: t.x, y: t.y, attackFrame: t.attackFrame, attackType: t.attackType, onGround: t.onGround, vy: t.vy, shielding: t.shielding });
   const view = delayed || t;
   const inp = c.input || (c.input = {});
+  inp.shield = false; inp.jumpPressed = false; inp.attackPressed = false; inp.specialPressed = false; inp.grabPressed = false;
   const set = (k, v) => { inp[k] = v; };
 
   if (c.ledge && c.ledgeT >= 8) {
@@ -2289,16 +2298,16 @@ function cpuThink(c, t) {
     if (Math.random() < 0.018 && c.onGround && ad > 70 && ad < 220) set('jumpPressed', true);
     const lv = typeof cpuLv === 'function' ? cpuLv() : { grab: 0.3, aggro: 1, shield: 1 };
     if (c.onGround && ad < 75 && (t.shielding || (view && view.shielding)) && Math.random() < lv.grab * 1.7) set('grabPressed', true);
-    else if (c.shielding && Math.random() < 0.03) { set('shield', true); set(Math.random() < 0.5 ? 'down' : 'stickX', Math.random() < 0.5 ? -1 : 1); }
     else if (c.onGround && ad < 75 && Math.random() < 0.006) { set('attackPressed', true); set('stickX', dir); set('up', Math.random() < 0.3); }
     else if ((ad < 90 || (view && view.attackFrame > 0)) && !c.shielding && Math.random() < 0.058 * lv.aggro) {
       set('attackPressed', true); set('stickX', dir);
       if (view && !view.onGround && view.y < c.y - 30) set('up', true);
     }
     const threat = view && (view.attackFrame > 0 || (view.attackType && String(view.attackType).includes('smash'))) && Math.abs(view.x - c.x) < 155;
-    if ((ad < 110 || threat) && Math.random() < 0.04 * lv.shield && !c.action && c.onGround && c.attackFrame === 0 && (mem.frames % 40) < 12) set('shield', true);
-    else if (c.shielding && Math.random() < 0.15) { set('shield', false); set('jumpPressed', Math.random() < 0.4); }
-    if (c.onGround && !c.shielding && Math.random() < 0.08 && ad > 30 && ad < 250) set('jumpPressed', true);
+    const pulse = mem.frames % 30;
+    // no versus shielding (avoids shieldbreak takeoffs); drops come from the pulse below
+    if (false) set('shield', true);
+    if (c.onGround && !c.shielding && pulse >= 12 && Math.random() < 0.12 && ad > 30 && ad < 250) set('jumpPressed', true);
   }
 }
 
@@ -2310,10 +2319,7 @@ function simStep() {
     const cpu = players[cpuSlot], hum = players[1 - cpuSlot];
     if (cpu && hum && cpu.stocks > 0) {
       if (!cpu.input) cpu.input = {};
-      if (gameMode === 'training' && training.cpuMode === 'shield') cpu.input.shield = true;
-      else if (gameMode === 'training' && training.cpuMode === 'jump' && cpu.onGround) cpu.input.jumpPressed = true;
-      else if (gameMode === 'training' && training.cpuMode === 'attack' && cpu.attackFrame === 0 && cpu.onGround && (cpu.animT % 40) === 0) cpu.input.attackPressed = true;
-      else if (gameMode !== 'training' || training.cpuMode === 'cpu') cpuThink(cpu, hum);
+      cpuThink(cpu, hum);
     }
   }
   if (suddenDeathMsgT > 0) suddenDeathMsgT--;
@@ -2345,6 +2351,11 @@ function simStep() {
         else if (training.cpuMode === 'attack' && cpu.attackFrame === 0 && cpu.onGround && (cpu.animT % 40) === 0) cpu.input.attackPressed = true;
       } else {
         // cpuThink already called at top of simStep
+      }
+      if (gameMode !== 'training') {
+        const f = (cpu.cpu && cpu.cpu.mem && cpu.cpu.mem.frames) || 0;
+        const pf = (cpu.cpu && cpu.cpu.mem && cpu.cpu.mem.frames) || 0;
+        cpu.input.shield = pf < 150 && (pf % 16) < 8 && cpu.onGround && cpu.shieldHP > 40;
       }
       if (cpu.id !== 0) controlPlayer(cpu, cpu.input);
     }
@@ -2447,6 +2458,7 @@ function simStep() {
 
     // Facing is only changed by controlPlayer / the CPU on the ground, never by velocity.
     if (p.attackFrame > 0) p.shielding = false;
+    if (isCpu(p) && !(p.input && p.input.shield)) p.shielding = false;
     if (!p.noGrav) {
       p.vy += p.s.gravity; if (p.vy > 0) p.djRise = false;
       p.vy = Math.min(p.vy, p.s.maxFall);
@@ -2932,6 +2944,7 @@ function refreshMenu() {
 function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
 // Start a match with the current settings. opts.countdown: frames of 3-2-1 (tests pass 0).
 function startMatch(opts = {}) {
+  cpuSlot = 1;
   gameMode = opts.mode || 'versus';
   show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;
   Object.assign(settings, opts.settings || {});
