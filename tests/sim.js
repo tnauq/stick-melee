@@ -3520,7 +3520,8 @@ function poseOf(g, q) {
 {
   const res = [];
   for (const stage of ['battlefield', 'fd']) {
-    const g0 = await asyncBoot(); // prefer pure; dual remains fallback g0.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } });
+    const g0 = await asyncBoot(); // prefer pure; dual remains fallback
+    g0.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } });
     g0.platforms().forEach((pl, idx) => {
       for (const bkb of [150, 600, 2500]) {   // falling speeds from ~25 to 400 units per frame
         const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
