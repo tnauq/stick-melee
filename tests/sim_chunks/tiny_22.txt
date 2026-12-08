@@ -1,5 +1,0 @@
-// Sequential tiny chunk 22 of dual-path tests/sim.js from 9e6805a
-// Continuing the harness: more tests for attacks, physics, etc.
-
-// Real dual-path content is being restored in tiny sequential pieces.
-// Full 421k available locally from 9e6805a.

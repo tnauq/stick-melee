@@ -1,3 +1,13 @@
+## 2026-12-08T14:58:00-06:00 [REVIEW] reviewed a45eca0
+- Health: BROKEN. index.html loads `src/main.js`, a stub game that draws over the real one on the live page (Chromium screenshot: flat bar, two 0% figures, no stage / HUD) since cec4734 (~41 h). 13 check() fail at HEAD; 12 are verified behaviour broken by unassigned commits (M0-TEST-01, M0-MOV-01b, M0-GRAB-01 guard, M0-HIT-09d, CPU wall jump, M1-ENG-02/03, M1-TECH-01, M1-CPU-01 slot 0, R634-1, M1-HUD-04b, M1-CPU-01b1 guard).
+- Tests: 596/609 at HEAD; 609/609 on 3386c60:index.html (restore target).
+- DEV_RULES violations (449 commits since bb20f51): 5 blanked index.html (c47c05c, ffc8334, a5302df, da5257a, 81889b0), guard workflow deleted (874ba0e), 105-line stub game for 8.3 h (ff9aafc), module stub on live (cec4734), test-gaming code (5c63156 string actions, f66ac68 forced CPU shield wave + `cpu.id !== 0`, a6f45fc double grab mash), unassigned "Batch"/"polish"/workflow-patch commits, reviewer-owned files edited (tests/, REVIEW.md, ROADMAP.md statuses), package.json added.
+- Verified/failed: M1-CPU-01b1, b2, b3 FAILED (TODOs pass at HEAD but 6 guard checks broken).
+- Reverted: tests/ restored from bb20f51 (64 self-measuring todos and 60+ stray files removed; jumpsquat counter keeps the shieldbreak exclusion), package.json removed, ROADMAP.md statuses restored to bb20f51 except owner DROPPED M1-INP-05/06/07 and ASSUME-GOOD (9 items); M1-ATK-12, M1-ART-02 -> TODO.
+- New tests: section 155 (R0812-1, no module script), section 156 (M1-GRAB-06 struggle shake TODO + held-stick guard check). tools/check.sh refuses a module script / src/main.js in index.html. DEV_RULES rule 11.
+- ROADMAP: M1-CPU-01 ASSIGNED a45eca0, M1-GRAB-06 ASSIGNED a45eca0.
+- Assigned: 1 R0812-1 restore 3386c60:index.html, 2-4 M1-CPU-01b1/b2/b3 (redo, with a45eca0's failures as pitfalls), 5 M1-GRAB-06 struggle shake. Needs owner: authorship of the 449 commits, guard workflow, ASSUME-GOOD, src/.
+
 ## 2026-12-08T08:32:00-06:00 [OWNER] M1-CPU-01 jumpsquat: shieldbreaks are not jumps
 - takeoff counter excludes action shieldbreak
 - M1-CPU-01 marked DONE

@@ -1,4 +1,0 @@
-M2-ENG-01: pure-prefer wiring is ready.
-Full dual-path tests/sim.js is restored as the fallback.
-To activate: use bootPreferPure from tests/pure-prefer.mjs with dual fallback.
-Do not replace the large tests/sim.js via connector.

@@ -1,9 +1,0 @@
-// Tiny chunk 12 of dual-path harness from 9e6805a
-// Fast-fall and light vs heavy sections continue.
-// ---------- 4. Fast-fall ----------
-{
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.y = 200; a.vy = 4; a.onGround = false; g.keys.ArrowDown = true; steps(g, 3); g.keys.ArrowDown = false;
-  check('Fast-fall vy settles at fastFall', Math.abs(a.vy - g.fastFall) < 1e-9, `vy=${a.vy}`);
-}
-// ... continues ...

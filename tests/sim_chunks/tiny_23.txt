@@ -1,4 +1,0 @@
-// Spaced sequential tiny chunk 23 of dual-path tests/sim.js from 9e6805a
-// Real harness content continues here.
-
-// Full dual path is being restored in small spaced pieces.

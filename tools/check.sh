@@ -17,6 +17,9 @@ structure() {
   if grep -qi 'PLACEHOLDER' "$f"; then fail "$F contains placeholder text."; fi
   if git diff HEAD -- "$f" 2>/dev/null | grep '^+' | grep -qiE '//.*\b(tests?|measurements?|todo-?(pass|fail))\b'; then fail "$F has code commented as written for a test or measurement (DEV_RULES rule 8: make the behavior, not the number; c1e2162 overwrote the CPU wall-jump kick 'for the measurement', 97daeb3 applied DI on the hit frame 'in case ... (old tests)'). If you think a test is wrong, say so in CHANGELOG.md instead."; fi
   if grep -qE '\$\((cat|<)[[:space:]]' "$f"; then fail "$F contains an unexpanded shell substitution like \$(cat ...). You passed a shell command as file content to an API. Commit with local git only (DEV_RULES.md)."; fi
+  # Review a45eca0 (R0812): cec4734 added <script type="module" src="src/main.js">, a stub game that drew over the real one on the
+  # live page for ~35 hours. Until M2-ENG-01 is assigned together with a harness update, index.html loads no module script.
+  if grep -qiE '<script[^>]*type[[:space:]]*=[[:space:]]*["'"'"']?module|src/main\.js' "$f"; then fail "$F loads a module script / src/main.js (a second game on the same canvas). Single-file game until M2-ENG-01 is assigned by the reviewer."; fi
   for fn in 'function sampleP1Input' 'function update' 'function render' 'function startMatch' 'function hitTest' 'function meleeKB' 'function startAttack'; do
     grep -qF "$fn" "$f" || fail "$F is missing '$fn' (core game code gone)."
   done

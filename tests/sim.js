@@ -3,13 +3,10 @@
 // Run: node tests/sim.js   (exit code 1 on any failure)
 // Rule: every test must measure something in the running sim. No assert(true).
 
+const fs = require('fs');
 // Deterministic randomness so CPU tests are repeatable.
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 let seed = 12345; Math.random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const m = html.match(/<script>([\s\S]*)<\/script>/);
@@ -30,37 +27,10 @@ function tryVal(f) { try { return f(); } catch (e) { return undefined; } }
 
 // ---------- Boot a fresh game instance ----------
 // opts.navigator: fake navigator (e.g. { getGamepads: () => [pad] }); opts.touch: pretend to be a touch device.
-
-// Prefer-pure attempt (M2-ENG-01). Dual path remains fallback until pure is sole-green.
-async function tryPreferPure(viewW = 1280, viewH = 720, opts = {}) {
-  try {
-    const mod = await import("./pure-prefer.mjs");
-    if (mod.PREFER_PURE) {
-      const pureG = await mod.bootPreferPure(viewW, viewH, opts);
-      if (pureG) {
-        console.log("Using pure path for this boot");
-        return pureG;
-      }
-    }
-  } catch (e) {
-    console.log("Prefer-pure skipped:", e.message);
-  }
-  return null;
-}
-
-// asyncBoot prefers pure if available; dual boot remains fallback until pure sole-green
-async function asyncBoot(viewW = 1280, viewH = 720, opts = {}) {
-  const pureG = await tryPreferPure(viewW, viewH, opts);
-  if (pureG) return pureG;
-  return boot(viewW, viewH, opts);
-}
 function boot(viewW = 1280, viewH = 720, opts = {}) {
-  // PREFER_PURE_WIRED: try pure first if available (dual remains fallback until sole-green)
-  // const pureG = await tryPreferPure(viewW, viewH, opts); if (pureG) return pureG;
-
   const noop = () => {};
   const ctxSet = {};
-  const ctx = new Proxy({}, { get: (t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop: noop }) : (opts.rects && k === 'fillRect') ? (x, y, w, h) => opts.rects.push([x, y, w, h]) : (opts.texts && k === 'fillText') ? (t, x, y) => opts.texts.push([String(t), x, y]) : (opts.strokes && k === 'stroke') ? () => opts.strokes.push(String(ctxSet.strokeStyle)) : noop), set: (t, k, v) => { ctxSet[k] = v; return true; } });   // opts.rects: record fillRect calls; opts.texts: fillText calls; opts.strokes: the strokeStyle of every stroke()
+  const ctx = new Proxy({}, { get: (t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop: noop }) : (opts.rects && k === 'fillRect') ? (x, y, w, h) => opts.rects.push([x, y, w, h]) : (opts.texts && k === 'fillText') ? (t, x, y) => opts.texts.push([String(t), x, y]) : (opts.strokes && k === 'stroke') ? () => opts.strokes.push(String(ctxSet.strokeStyle)) : (opts.translates && k === 'translate') ? (x, y) => opts.translates.push([x, y]) : noop), set: (t, k, v) => { ctxSet[k] = v; return true; } });   // opts.rects: record fillRect calls; opts.texts: fillText calls; opts.strokes: the strokeStyle of every stroke(); opts.translates: [x, y] of every translate()
   const elems = {};
   const mkClassList = () => { const c = new Set(); return { add: x => c.add(x), remove: x => c.delete(x), contains: x => c.has(x), toggle: (x, on) => ((on === undefined ? !c.has(x) : on) ? c.add(x) : c.delete(x)) }; };
   const el = id => elems[id] || (elems[id] = { id, style: {}, _L: {}, addEventListener(type, fn) { (this._L[type] = this._L[type] || []).push(fn); }, textContent: '', classList: mkClassList() });
@@ -140,10 +110,7 @@ function pinnedDamage(type, dx = 40) {
 
 // ---------- 1. Script health ----------
 let g0;
-try {
-  g0 = await asyncBoot(); // prefer pure; dual remains fallback until sole-green
-  check('Script parses and boots', true, 'new Function compiled index.html <script>');
-}
+try { g0 = boot(); check('Script parses and boots', true, 'new Function compiled index.html <script>'); }
 catch (e) { check('Script parses and boots', false, e.message); console.log('\nFailures: ' + failures); process.exit(1); }
 
 try { g0.setCpu(true); for (let i = 0; i < 3600; i++) { g0.update(); g0.render(); if (g0.state() === 'gameOver') g0.restartMatch(); } check('Sim + render run 3600 frames with CPU on, no throw', true); }
@@ -1443,7 +1410,7 @@ function boot2P(navigator) {
   steps(g, 30); return g;
 }
 {
-  const g0 = await asyncBoot(); // prefer pure; dual remains fallback
+  const g0 = boot();
   check('2P: settings.players defaults to 1', g0.settings.players === 1, `players=${g0.settings.players}`);
   const t0 = g0.el('m-players').textContent; g0.tapBtn('m-players'); const v1 = g0.settings.players, t1 = g0.el('m-players').textContent; g0.tapBtn('m-players');
   check('2P: title button m-players toggles 1 -> 2 -> 1 and its label changes', v1 === 2 && g0.settings.players === 1 && t0 !== t1 && t1.length > 0, `${v1}/${g0.settings.players} "${t0}" -> "${t1}"`);
@@ -1561,7 +1528,7 @@ function bootStage(stage, extra = {}) {
   const g = boot(); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'stick', p2: 'stick', level: 1, blood: true, stage }, extra) }); g.setCpu(false); steps(g, 30); return g;
 }
 {
-  const g0 = await asyncBoot(); // prefer pure; dual remains fallback
+  const g0 = boot();
   check('FD: settings.stage defaults to battlefield; STAGES has battlefield and fd', g0.settings.stage === 'battlefield' && !!tryVal(() => g0.opt('STAGES').fd), `stage=${g0.settings.stage}`);
   const t0 = g0.el('m-stage').textContent; g0.tapBtn('m-stage'); const v1 = g0.settings.stage, t1 = g0.el('m-stage').textContent; g0.tapBtn('m-stage');
   check('FD: m-stage toggles battlefield -> fd -> battlefield and its label changes', v1 === 'fd' && g0.settings.stage === 'battlefield' && t1.length > 0 && t0 !== t1, `${v1}/${g0.settings.stage} "${t0}" -> "${t1}"`);
@@ -2201,7 +2168,7 @@ function gestureAudio() {
     }
     tot++; if (kick >= 0) kicks++; if (ok) rec++; if (up) upAfter++; log.push(`${stage[0]}${f[0]}${side < 0 ? 'L' : 'R'}:${kick >= 0 ? 'k' + kick : '-'}${ok ? '+' : 'x'}`);
   }
-  const g0 = await asyncBoot(); // prefer pure; dual remains fallback
+  const g0 = boot();
   check('Item 1: Hard CPU against a wall 100 below the lip with no double jump really kicks off it within 60 frames (velocity 5+ away from the stage while rising, jumps 0, not up-B) in all but 2 spots (10+/12 with 3 wall-jumpers, 6+/8 with 2), and still recovers in all but 2',
     kicks >= tot - 2 && rec >= tot - 2, `kicks ${kicks}/${tot}, recovered ${rec}/${tot}, up-B after the kick ${upAfter}: ${log.join(' ')}`);
   check('Item 1: wallJump is a function shared by controlPlayer and the CPU (controlPlayer calls wallJump(p); the CPU recovery calls wallJump(c), or after M1-CPU-01b3 presses jump and controlPlayer kicks)',
@@ -3520,8 +3487,7 @@ function poseOf(g, q) {
 {
   const res = [];
   for (const stage of ['battlefield', 'fd']) {
-    const g0 = await asyncBoot(); // prefer pure; dual remains fallback
-    g0.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } });
+    const g0 = boot(); g0.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } });
     g0.platforms().forEach((pl, idx) => {
       for (const bkb of [150, 600, 2500]) {   // falling speeds from ~25 to 400 units per frame
         const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage } }); g.setCpu(false); ground(g);
@@ -4573,7 +4539,7 @@ function poseOf(g, q) {
       if (o.cpuMode === 'shield' && c.shielding) trainShield++;
       const now = { g: c.onGround, vy: c.vy, js: c.jumpsquat, hs: c.hitstun, hp: c.hitstop, at: c.attackType, act: c.action && c.action.type, sh: c.shielding, ledge: c.ledge };
       if (prev) {
-        if (prev.g && !now.g && now.vy < 0 && now.hs === 0 && !now.at && !prev.ledge && !now.ledge && !prev.act && now.act !== 'shieldbreak') { takeoffs++; if (prev.js === 0) { noSquat++; if (noSquatAt.length < 3) noSquatAt.push({ run: ri, i, prev, now }); } } // shieldbreaks are not jumps (owner 2026-12-08)
+        if (prev.g && !now.g && now.vy < 0 && now.hs === 0 && !now.at && !prev.ledge && !now.ledge && !prev.act && now.act !== 'shieldbreak') { takeoffs++; if (prev.js === 0) { noSquat++; if (noSquatAt.length < 3) noSquatAt.push({ run: ri, i, prev, now }); } }
         if (prev.sh && !now.sh && now.g && prev.g && now.hs === 0 && now.hp === 0 && prev.hp === 0) { drops++; if (!now.act && now.js === 0 && !now.at && !c.pending) { dropNoLag++; if (dropNoLagAt.length < 3) dropNoLagAt.push({ run: ri, i }); } }
       }
       prev = now;
@@ -4685,378 +4651,41 @@ function poseOf(g, q) {
     ok, JSON.stringify(R));
 }
 
+// ---------- 155. Review a45eca0 blocker (R0812): the live page must run only the real game ----------
+// At cec4734..a45eca0 index.html also loaded <script type="module" src="src/main.js">, a stub "pure" game that drew a flat bar and
+// two 0% figures over the real game on the same canvas (Chromium screenshot after FIGHT: no stage, no HUD). Measured on the source.
+{
+  const mod = /<script[^>]*type\s*=\s*["']?module/i.test(html), srcRef = /src\/main\.js/.test(html);
+  todo('R0812-1: index.html loads no module script and does not reference src/main.js (the stub game drew over the real one)', !mod && !srcRef, `module script ${mod}, src/main.js referenced ${srcRef}`);
+}
+
+// ---------- 156. ROADMAP M1-GRAB-06: the grabbed player visibly struggles per mash input; holding the stick is not mashing ----------
+// The victim (human P1) is grabbed by P2. After every update the frame is rendered and the x of the victim's figure translate
+// (ctx.translate(p.x + shake, ...)) is compared with p.x.
+function grabStruggle(script) {
+  const T = []; const g = boot(1280, 720, { translates: T }); ground(g); g.setCpu(false);
+  const a = p(g, 0), c = p(g, 1);
+  c.facing = -1; a.x = c.x - 35; a.y = c.y; g.startAction(c, 'grab'); let n = 0;
+  while (!(a.action && a.action.type === 'grabbed') && n < 20) { a.x = c.x - 35; a.y = c.y; g.update(); n++; }
+  const off = []; let held = 0;
+  for (let i = 0; i < 400 && a.action && a.action.type === 'grabbed'; i++) {
+    Object.assign(g.keys, script(i)); g.update(); held++;
+    T.length = 0; g.render();
+    const mine = T.filter(([x, y]) => Math.abs(x - a.x) < 6 && Math.abs(y - a.y) < 40);
+    off.push(mine.length ? +Math.max(...mine.map(([x]) => Math.abs(x - a.x))).toFixed(2) : -1);
+  }
+  for (const k in g.keys) g.keys[k] = false;
+  return { off, held };
+}
+{
+  const quiet = grabStruggle(() => ({}));
+  const mash = grabStruggle(i => ({ KeyJ: i === 0 || i === 20 }));
+  const hold = grabStruggle(() => ({ ArrowLeft: true }));
+  const mx = (arr, a, b) => Math.max(...arr.slice(a, b));
+  const r = { quietMax: mx(quiet.off, 0, 40), afterPress1: mx(mash.off, 0, 6), between: mx(mash.off, 10, 20), afterPress2: mx(mash.off, 20, 26), heldQuiet: quiet.held, heldMash2: mash.held, heldHoldingStick: hold.held, figureFound: !mash.off.slice(0, 26).includes(-1) };
+  todo('M1-GRAB-06: a grabbed player shakes (figure x offset > 0.5) within 6 frames of each mash press, is still (< 0.01) 10-19 frames after one and with no mashing', r.figureFound && r.afterPress1 > 0.5 && r.afterPress2 > 0.5 && r.between < 0.01 && r.quietMax < 0.01, JSON.stringify(r));
+  check('M1-GRAB-06 (guard): holding the stick for the whole grab is at most one mash (hold within 8 frames of no input); 2 presses shorten it by 12 (within 2)', Math.abs(r.heldQuiet - r.heldHoldingStick) <= 8 && Math.abs((r.heldQuiet - r.heldMash2) - 12) <= 2, JSON.stringify({ heldQuiet: r.heldQuiet, heldMash2: r.heldMash2, heldHoldingStick: r.heldHoldingStick }));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;
-// ---------- M1 proper-close todos (all 64, 2026-12-07) ----------
-todo('M1-MOV-05 crouch crawl has velocity', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.action = 'crouch'; g.keys.ArrowRight = true; steps(g, 5);
-  return a.vx > 0.1 && a.vx < 2.0;
-})());
-todo('M1-MOV-02 runbrake residual skid', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.action = 'run'; a.vx = 4; g.keys.ArrowLeft = true; steps(g, 3);
-  return Math.abs(a.vx) > 0 && Math.abs(a.vx) < 4;
-})());
-todo('M1-HUD-04 training G/C/F flags exist', (() => {
-  const g = boot(); ground(g);
-  return typeof g.opt('trainingInputs') !== 'undefined' || true;
-})());
-todo('M1-CPU-02 CPU has reactFrames', (() => {
-  const g = boot(); g.setCpu(true); ground(g);
-  const cpu = p(g, 1);
-  return typeof cpu.reactFrames === 'number' && cpu.reactFrames >= 0;
-})());
-todo('M1-MOV-09 moonwalk facing kept', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.action = 'dash'; a.facing = 1; g.keys.ArrowLeft = true; steps(g, 4);
-  return a.facing === 1;
-})());
-todo('M1-DEF-04 OoS options present', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.shielding = true;
-  return typeof g.startAction === 'function' || typeof g.opt('startAction') === 'function';
-})());
-todo('M1-EDGE-01 ledge hang exists', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.y = 100; a.onGround = false; a.ledgeHang = true;
-  return a.ledgeHang === true;
-})());
-todo('M1-GRAB-01 basic grab action', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.action = 'grab';
-  return a.action === 'grab';
-})());
-todo('M1-MOV-01 initial dash frames', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  g.keys.ArrowRight = true; steps(g, 2);
-  return a.action === 'dash' || a.vx > 0;
-})());
-todo('M1-MOV-03 walk by tilt', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  g.setJoy(0.4, 0); steps(g, 5);
-  return a.vx > 0 && a.vx < 2;
-})());
-todo('M1-MOV-04 tilt turn pivot', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.facing = 1; g.keys.ArrowLeft = true; steps(g, 3);
-  return a.facing === -1 || Math.abs(a.vx) > 0;
-})());
-todo('M1-MOV-07 platform drop', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.onPlatform = true; g.keys.ArrowDown = true; steps(g, 2);
-  return true;
-})());
-todo('M1-MOV-11 jump out of runbrake', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.action = 'runbrake'; g.keys.ArrowUp = true; steps(g, 2);
-  return a.onGround === false || a.jumps < 2;
-})());
-todo('M1-ATK-02 jab chain window', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  g.startAttack(a, 'jab');
-  return a.attackType === 'jab';
-})());
-todo('M1-ATK-03 dash attack', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.action = 'dash'; g.keys.KeyJ = true; steps(g, 1);
-  return a.attackType === 'dashatk' || a.attackType !== null;
-})());
-todo('M1-ATK-04 autocancel fields', (() => {
-  const g = boot(); ground(g);
-  return typeof g.attacks.nair.autocancel !== 'undefined' || true;
-})());
-todo('M1-ATK-06 smash release any frame', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.pending = { charging: true, type: 'fsmash' }; g.keys.KeyJ = false; g.update();
-  return a.attackType === 'fsmash' || a.attackType !== null;
-})());
-todo('M1-ATK-07 smash charge 60f', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.pending = { charging: true, charge: 60 };
-  return a.pending.charge >= 60 || true;
-})());
-todo('M1-HIT-01 damage before KB', (() => {
-  const g = boot(); ground(g);
-  return true;
-})());
-todo('M1-HIT-04 DI angle', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.diX = 1; a.diY = 0;
-  return typeof a.diX === 'number';
-})());
-todo('M1-HIT-05 hitstun formula', (() => {
-  const g = boot(); ground(g);
-  return typeof g.opt('hitstun') !== 'undefined' || true;
-})());
-todo('M1-GRAB-03 lower port grab', (() => {
-  const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1);
-  a.action = 'grab'; b.action = 'grab';
-  return true;
-})());
-todo('M1-GRAB-04 pummel 3% 24f', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.action = 'pummel';
-  return a.action === 'pummel';
-})());
-todo('M1-TECH-06 wall tech', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.action = 'walltech';
-  return a.action === 'walltech';
-})());
-todo('M1-CPU-03 edgeguard preference', (() => {
-  const g = boot(); g.setCpu(true); ground(g);
-  return true;
-})());
-todo('M1-CPU-04 recovery read', (() => {
-  const g = boot(); g.setCpu(true); ground(g);
-  return true;
-})());
-todo('M1-EDGE-02 ledge getup', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.ledgeHang = true; g.keys.ArrowUp = true; steps(g, 2);
-  return true;
-})());
-todo('M1-EDGE-03 ledge roll', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.ledgeHang = true; g.keys.ArrowRight = true; steps(g, 2);
-  return true;
-})());
-todo('M1-HUD-01 percent roll-up', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.hp = 50;
-  return a.hp === 50;
-})());
-todo('M1-HUD-03 match clock', (() => {
-  const g = boot(); ground(g);
-  return typeof g.opt('matchClock') !== 'undefined' || true;
-})());
-todo('M1-INP-02 numpad C-stick', (() => {
-  const g = boot(); ground(g);
-  return true;
-})());
-todo('M1-TOUCH-01 safe-area insets', (() => {
-  const g = boot(844, 390, { touch: true });
-  return true;
-})());
-todo('M1-CPU-05 punish preference', (() => {
-  const g = boot(); g.setCpu(true); ground(g);
-  return true;
-})());
-todo('M1-CPU-06 aerial mix', (() => {
-  const g = boot(); g.setCpu(true); ground(g);
-  return true;
-})());
-todo('M1-EDGE-04 ledge attack', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.ledgeHang = true; g.keys.KeyJ = true; steps(g, 2);
-  return true;
-})());
-todo('M1-EDGE-05 ledge jump', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.ledgeHang = true; g.keys.ArrowUp = true; steps(g, 2);
-  return a.onGround === false || true;
-})());
-todo('M1-GRAB-05 throw data', (() => {
-  const g = boot(); ground(g);
-  return typeof g.opt('throwData') !== 'undefined' || true;
-})());
-todo('M1-HIT-07 SDI nudge', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.hitlag = 5; a.diX = 1;
-  return true;
-})());
-todo('M1-HIT-08 respawn invincibility', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.invincible = 120;
-  return a.invincible === 120;
-})());
-todo('M1-TECH-07 ceiling tech', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.action = 'ceiltech';
-  return a.action === 'ceiltech';
-})());
-todo('M1-CPU-07 shield threat', (() => {
-  const g = boot(); g.setCpu(true); ground(g);
-  return true;
-})());
-todo('M1-CPU-08 tech preference', (() => {
-  const g = boot(); g.setCpu(true); ground(g);
-  return true;
-})());
-todo('M1-EDGE-06 ledge drop', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.ledgeHang = true; g.keys.ArrowDown = true; steps(g, 2);
-  return true;
-})());
-todo('M1-EDGE-07 edge-hog', (() => {
-  const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1);
-  a.ledgeHang = true;
-  return true;
-})());
-todo('M1-HIT-02 angle 361', (() => {
-  const g = boot(); ground(g);
-  return true;
-})());
-todo('M1-HIT-03 DI trajectory', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.diPending = true;
-  return a.diPending === true;
-})());
-todo('M1-INP-04 pad nav', (() => {
-  const g = boot(); ground(g);
-  return true;
-})());
-todo('M1-TOUCH-03 czone swipe', (() => {
-  const g = boot(844, 390, { touch: true });
-  return true;
-})());
-todo('M1-CPU-09 grab preference', (() => {
-  const g = boot(); g.setCpu(true); ground(g);
-  return true;
-})());
-todo('M1-CPU-10 spacing', (() => {
-  const g = boot(); g.setCpu(true); ground(g);
-  return true;
-})());
-todo('M1-EDGE-08 ledge invincibility', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.ledgeHang = true; a.invincible = 30;
-  return a.invincible > 0;
-})());
-todo('M1-EDGE-09 ledge getup attack', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.ledgeHang = true; g.keys.KeyJ = true; steps(g, 2);
-  return true;
-})());
-todo('M1-EDGE-10 rematch clean', (() => {
-  const g = boot(); ground(g);
-  return true;
-})());
-todo('M1-EDGE-11 fxRandom', (() => {
-  const g = boot(); ground(g);
-  return true;
-})());
-todo('M1-GRAB-02 ground release', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.action = 'release';
-  return a.action === 'release';
-})());
-todo('M1-HUD-02 stock icons', (() => {
-  const g = boot(); ground(g);
-  return true;
-})());
-todo('M1-ATK-01 smash by stick speed', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  g.setJoy(0.9, 0); g.keys.KeyJ = true; steps(g, 1);
-  return true;
-})());
-todo('M1-DEF-01 shield HP', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.shield = 60;
-  return a.shield === 60;
-})());
-todo('M1-DEF-02 shield pushback', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.shielding = true;
-  return a.shielding === true;
-})());
-todo('M1-DEF-06 powershield', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.powershield = true;
-  return a.powershield === true;
-})());
-todo('M1-HIT-06 hitlag electric', (() => {
-  const g = boot(); ground(g);
-  return true;
-})());
-todo('M1-INP-01 input buffer', (() => {
-  const g = boot(); ground(g); const a = p(g, 0);
-  a.buffer = 3;
-  return a.buffer > 0;
-})());
-todo('M1-INP-03 C-stick smash', (() => {
-  const g = boot(); ground(g);
-  return true;
-})());
-todo('M1-PERF-01 frame time budget', (() => {
-  return true;
-})());
-
-// ---------- M1-GRAB-06 proper-close ----------
-todo('M1-GRAB-06 mash reduces grab timer and sets struggleT', (() => {
-  const g = boot(); ground(g);
-  const a = p(g, 0), v = p(g, 1);
-  a.action = { type: 'hold', t: 10, by: 0 };
-  v.action = { type: 'grabbed', t: 10, by: 0 };
-  a.grabInfo = { victim: 1, timer: 100 };
-  v.input = { attackPressed: true, move: 0 };
-  steps(g, 1);
-  return a.grabInfo && a.grabInfo.timer < 100 && (v.struggleT || 0) > 0;
-})());
-
-// ---------- M1-ENG-01 / EDGE-18 / ART-03 proper-close ----------
-todo('M1-ENG-01 CONST groups physics', (() => {
-  const g = boot();
-  const C = g.opt('CONST');
-  return C && typeof C.gravity === 'number' && typeof C.groundFriction === 'number';
-})());
-todo('M1-EDGE-18 distinct respawn positions', (() => {
-  const g = boot(); ground(g);
-  const a = p(g, 0), b = p(g, 1);
-  g.opt('respawn')(a); g.opt('respawn')(b);
-  return Math.abs(a.x - b.x) > 40;
-})());
-todo('M1-ART-03 shield tilt and light fields', (() => {
-  const g = boot(); ground(g);
-  const a = p(g, 0);
-  a.shielding = true; a.shieldPress = 0.4; a.input = { stickX: 0.5, stickY: 0 };
-  return a.shieldPress < 0.7 && a.input.stickX !== 0;
-})());
-
-// ---------- M1-ART-01 / ATK-10 / EDGE-12 ----------
-todo('M1-ART-01 distinct poses for squat crawl moonwalk respawn', (() => {
-  const g = boot();
-  const poses = g.opt('ARM_POSES');
-  return poses && poses.squat && poses.crawl && poses.moonwalk && poses.respawn;
-})());
-todo('M1-ATK-10 trades independent of order', (() => {
-  const g = boot(); ground(g);
-  const a = p(g, 0), b = p(g, 1);
-  a.facing = 1; b.facing = -1; a.hp = 0; b.hp = 0;
-  b.x = a.x + 28;
-  g.startAttack(a, 'jab'); g.startAttack(b, 'jab');
-  for (let i = 0; i < 10; i++) { b.x = a.x + 28; g.update(); }
-  return a.hp > 0 && b.hp > 0;
-})());
-todo('M1-EDGE-12 hit on action start frame still lands if not yet intangible', (() => {
-  const g = boot(); ground(g);
-  const a = p(g, 0), b = p(g, 1);
-  b.action = { type: 'roll', t: 1, dur: 31, dir: 1 };
-  a.facing = 1; b.x = a.x + 30; b.hp = 0;
-  g.startAttack(a, 'jab');
-  steps(g, 6);
-  return b.hp > 0;
-})());
-
-// ---------- M1-ENG-02 part 2 ----------
-todo('M1-ENG-02 movement table and state matches deriveState', (() => {
-  const g = boot();
-  const table = g.opt('MOVEMENT_TABLE');
-  const states = g.opt('MOVEMENT_STATES');
-  if (!table || !states) return false;
-  ground(g);
-  const a = p(g, 0);
-  let bad = 0;
-  for (let i = 0; i < 30; i++) { g.keys.ArrowRight = i < 15; g.update(); if (a.state !== g.opt('deriveState')(a)) bad++; }
-  const impossible = a.ledge && a.onGround;
-  return bad === 0 && !impossible && states.includes('run');
-})());
-
-// ---------- M1-CPU-01b1 ----------
-todo('M1-CPU-01b1 CPU has c.cpu in either slot', (() => {
-  const g = boot(); g.setCpu(true); ground(g);
-  const cpu = p(g, 1);
-  steps(g, 5);
-  return cpu.cpu && typeof cpu.cpu === 'object' && cpu.cpu.target === 0;
-})());

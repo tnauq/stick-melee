@@ -11,6 +11,7 @@ Last updated: 2026-12-06, build `2cebb50` (2969 lines; M1 batch at review 2cebb5
 4. **Plays on a phone.** Every feature must work with the on-screen stick + A/B/S, at 844x390.
 
 ## Architecture (single file: `index.html`)
+- Review a45eca0: the game is the single inline script in `index.html`; nothing else may run on the page. `src/` (an unassigned M2-ENG-01 "pure module" experiment, 2026-12-06..08) is not loaded by the game, not tested, and not part of the design until M2-ENG-01 is assigned with a harness update (owner decision 2).
 - Fixed 60 Hz sim (`update()` = `simStep()` + `presentEvents()`, `4000953`), rendering separate (`render()`), world 1600x900 scaled to the screen by `getCamera()`. The sim never calls `SFX` / `MUSIC` / `spawnParticles` / `spawnBlood` directly: it calls `emit(type, ...args)` into `simEvents`, and `presentEvents()` plays them after the step unless `PRESENT.on` is false (same sim state either way, section 90). `effects`, `shake`, `screenFlash` and the particle / blood stepping still live in `simStep` (presentation-only state, M1-EDGE-11 / M4-DET).
 - Per-player input sampled once per frame (`sampleP1Input` -> `p.input`). The CPU writes `p2.input`. The sim never reads `keys` directly.
 - Attacks: `attacks` table (startup/active/recovery, dmg, bkb, kbg, angle). `atkData(p)` applies heavy / charge / fighter power.
