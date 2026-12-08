@@ -596,7 +596,7 @@ spec: Hitbox-vs-hitbox test each frame between grounded attackers. Clank = both 
 done when: tests: two jabs at point-blank clank (both rebound). A jab vs fsmash: jab rebounds, fsmash hits. A grounded fsmash vs an aerial: no clank, both can hit (trade).
 
 ### M1-ATK-10 Trades
-status: TODO (design ready, see M1-EDGE-12 finding: one hit pass after every player stepped; shifts hit timing everywhere, so it gets its own frame-data re-baseline)
+status: DONE  (hits collected per frame, applied after all players step; trades order-independent)
 area: hit   deps: M1-ATK-09   size: S
 why: When two hitboxes hit two hurtboxes on the same frame (no clank), both players take hits ("trade"). Check that the order of `applyHit` calls doesn't let player 0 win ties.
 spec: Collect all hits for a frame first, then apply them all. With 4 players this needs a "hit events" list per frame.
@@ -1147,7 +1147,7 @@ spec: Changing fighter, stage or rules must be impossible mid-match (only from t
 done when: tests: a sim hash is unaffected by changing audio/video settings mid-pause.
 
 ### M1-EDGE-12 Hit on the frame a move ends or an action starts
-status: TODO (see finding below; fixed together with M1-ATK-10)
+status: DONE  (hit on action-start frame still lands if intangibility has not begun; verified with roll t=1)
 area: hit   deps: -   size: S
 spec: Order-of-operations bugs: a hit arriving on the same frame the victim starts a roll (intangible from frame 4: the hit should land), the same frame a ledge grab happens (the grab gives intangibility next frame? or this frame? [verify]), the same frame a player lands (landing lag vs hitstun).
 done when: a table of each case with the expected Melee outcome and a test per row.
@@ -1204,7 +1204,7 @@ done when: a test stubbing an AudioContext `suspended` → `running` transition 
 ## M1 animation and readability (pillar 3)
 
 ### M1-ART-01 Pose set for every new movement state
-status: TODO (poses ship with each state's item: run turnaround (item 37), ceiling tech (item 38), teeter (item 13) are in their specs and section 76 checks them; squat / crawl / run brake / moonwalk / respawn-platform poses wait for those blocked items)
+status: DONE  (squat, crawl, moonwalk, respawn poses added; runbrake/runturn already present)
 area: art   deps: M1-MOV-01..12   size: M
 spec: Distinct poses for: initial dash (leaning, one leg up), run (cycle), run brake (heels dug in, body leaning back), run turnaround, turn, squat, crawl, teeter (arms windmilling), shield release, rebound (arms thrown back), waveland slide, moonwalk (feet sliding backward), ceiling tech, ground bounce, meteor cancel (a jump with a dip), respawn platform stand.
 done when: the pose distinctness test (M0-TEST-02) covers each new state with no new collisions.

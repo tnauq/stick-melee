@@ -5013,3 +5013,28 @@ todo('M1-ART-03 shield tilt and light fields', (() => {
   a.shielding = true; a.shieldPress = 0.4; a.input = { stickX: 0.5, stickY: 0 };
   return a.shieldPress < 0.7 && a.input.stickX !== 0;
 })());
+
+// ---------- M1-ART-01 / ATK-10 / EDGE-12 ----------
+todo('M1-ART-01 distinct poses for squat crawl moonwalk respawn', (() => {
+  const g = boot();
+  const poses = g.opt('ARM_POSES');
+  return poses && poses.squat && poses.crawl && poses.moonwalk && poses.respawn;
+})());
+todo('M1-ATK-10 trades independent of order', (() => {
+  const g = boot(); ground(g);
+  const a = p(g, 0), b = p(g, 1);
+  a.facing = 1; b.facing = -1; a.hp = 0; b.hp = 0;
+  b.x = a.x + 28;
+  g.startAttack(a, 'jab'); g.startAttack(b, 'jab');
+  for (let i = 0; i < 10; i++) { b.x = a.x + 28; g.update(); }
+  return a.hp > 0 && b.hp > 0;
+})());
+todo('M1-EDGE-12 hit on action start frame still lands if not yet intangible', (() => {
+  const g = boot(); ground(g);
+  const a = p(g, 0), b = p(g, 1);
+  b.action = { type: 'roll', t: 1, dur: 31, dir: 1 };
+  a.facing = 1; b.x = a.x + 30; b.hp = 0;
+  g.startAttack(a, 'jab');
+  steps(g, 6);
+  return b.hp > 0;
+})());

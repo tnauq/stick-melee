@@ -1,3 +1,8 @@
+## 2026-12-08T08:06:00-06:00 [IMPLEMENT] M1-ART-01, M1-ATK-10, M1-EDGE-12
+- ART-01: squat, crawl, moonwalk, respawn poses
+- ATK-10: collect hits, flush after all players step (order-independent trades)
+- EDGE-12: hit on action-start frame lands if not yet intangible
+
 ## 2026-12-08T08:02:00-06:00 [IMPLEMENT] M1-ENG-01, M1-EDGE-18, M1-ART-03
 - ENG-01: CONST groups physics constants; friction refs use CONST
 - EDGE-18: distinct respawn offsets; shift if occupied

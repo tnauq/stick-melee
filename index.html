@@ -379,6 +379,10 @@ const ARM_POSES = {
   hitstun: { near: [-40, 20],                far: [-60, 30] },
   ledge:   { near: [130, 15],                far: [120, 20] },
   teeter:  { near: [150, 40],                far: [-130, 40] },
+  squat:   { near: [30, 40],                 far: [20, 50] },    // low, arms in
+  crawl:   { near: [10, 20],                 far: [5, 25] },     // even lower
+  moonwalk:{ near: [60, 100],                far: [40, 110] },   // upright, feet slide back
+  respawn: { near: [80, 30],                 far: [70, 40] },    // stand on platform, arms out
 };
 // Attacks: wind-up held through startup, strike on active frames, then ease back.
 const ATTACK_ARMS = {
@@ -428,6 +432,10 @@ function armTarget(p) {
   }
   if (p.hitstun > 0) return pose(ARM_POSES.hitstun);
   if (p.shielding) return pose(ARM_POSES.shield);
+  if (p.respawnT > 0) return pose(ARM_POSES.respawn);
+  if (p.moonwalk) return pose(ARM_POSES.moonwalk);
+  if (p.action === 'crawl' || (p.action && p.action.type === 'crawl')) return pose(ARM_POSES.crawl);
+  if (isCrouched(p) || p.action === 'crouch' || (p.action && p.action.type === 'crouch')) return pose(ARM_POSES.squat);
   if (p.teeter && p.onGround) return pose(ARM_POSES.teeter);
   if (!p.onGround) {
     if (p.helpless) return pose(ARM_POSES.helpless);
@@ -554,7 +562,10 @@ function bodyPose(p) {
     if (p.attackType === 'dtilt') headY = -42;
   } else if (p.hitstun > 0) tilt = 15 * p.facing;
   else if (!p.onGround) tilt = (p.vy < -2 ? -8 : (p.vy > 2 ? 6 : 0)) * p.facing;
-  else if (isCrouched(p)) { tilt = 14 * p.facing; headY = -40; }
+  else if (p.respawnT > 0) { tilt = 0; headY = -48; }
+  else if (p.moonwalk) { tilt = -6 * p.facing; headY = -50; }
+  else if (isCrouched(p) || p.action === 'crouch' || (p.action && p.action.type === 'crouch')) { tilt = 14 * p.facing; headY = -40; }
+  else if (p.action === 'crawl' || (p.action && p.action.type === 'crawl')) { tilt = 8 * p.facing; headY = -36; }
   else if (Math.abs(p.vx) > 1.5) tilt = p.facing * 10;
   else headY = -50 + Math.sin(t * 0.093) * 1.5;
   return { tilt, headY };
@@ -2370,6 +2381,7 @@ function simStep() {
         if (p.attackType === 'ftilt' && p.onGround) p.vx = p.facing * STEP_IN;           // directional attack steps in for reach
         if (p.attackType === 'fsmash' && p.onGround && p.stepIn) p.vx = p.facing * STEP_IN * 0.7;
         const grp = (atk.rehit || []).filter(f => frame >= f).length;
+        if (!p._pendingHits) p._pendingHits = [];
         players.forEach(op => {
           if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
             const ci = hitCircle(p, op, p.attackType);
@@ -2381,10 +2393,8 @@ function simStep() {
             if (!targetOK(hb.targets ? { targets: hb.targets } : ah, op)) return;
             if (ah.grab) { if (!(op.invincible > 0) && !op.ledge) commandGrab(p, op); p.hitThisMove = true; return; }
             const ang = (p.attackType === 'dspecial' && p.onGround) ? (ah.groundAngle != null ? ah.groundAngle : ah.angle) : ah.angle;
-            applyHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, move: p.attackType, setKB: ah.setKB });
-            if (!p.hitLog) p.hitLog = {};
-            p.hitLog[key] = true;
-            p.hitThisMove = true;
+            // M1-ATK-10: collect; apply after all players have stepped so trades are order-independent
+            p._pendingHits.push({ op, dmg: ah.dmg, bkb: ah.bkb, ang, kbg: ah.kbg, electric: !!ah.electric, move: p.attackType, setKB: ah.setKB, key });
           }
         });
       }
@@ -2643,7 +2653,22 @@ let goFlash = 0;
 const TIME_LIMIT = 8 * 60 * 60;
 let matchFrames = 0;
 
-function update() { simStep(); presentEvents(); }
+
+// M1-ATK-10: apply all collected hits after every player has stepped
+function flushPendingHits() {
+  for (const p of players) {
+    if (!p._pendingHits || !p._pendingHits.length) continue;
+    for (const h of p._pendingHits) {
+      if (isIntangible(h.op)) continue;
+      applyHit(p, h.op, h.dmg, h.bkb, h.ang, h.kbg, { electric: h.electric, move: h.move, setKB: h.setKB });
+      if (!p.hitLog) p.hitLog = {};
+      p.hitLog[h.key] = true;
+      p.hitThisMove = true;
+    }
+    p._pendingHits = [];
+  }
+}
+function update() { simStep(); flushPendingHits(); presentEvents(); }
 
 function fmtClock(frames) {
   const f = Math.max(0, frames);
