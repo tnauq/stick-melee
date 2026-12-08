@@ -2,7 +2,7 @@
 // Use this to prefer pure path; dual is temporary fallback.
 import { pureBoot } from './pure-boot.mjs';
 
-export const PREFER_PURE = true;
+export const PREFER_PURE = false; // temporarily dual-only until pure is sole-green
 
 export async function bootPreferPure(viewW = 1280, viewH = 720, opts = {}) {
   if (PREFER_PURE) {

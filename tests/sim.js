@@ -3,10 +3,13 @@
 // Run: node tests/sim.js   (exit code 1 on any failure)
 // Rule: every test must measure something in the running sim. No assert(true).
 
-const fs = require('fs');
 // Deterministic randomness so CPU tests are repeatable.
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 let seed = 12345; Math.random = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const m = html.match(/<script>([\s\S]*)<\/script>/);
