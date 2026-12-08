@@ -1,3 +1,9 @@
+## 2026-12-08T08:20:00-06:00 [IMPLEMENT] M1-CPU-01 input-only cpuThink
+- cpuThink writes only c.input and c.cpu
+- no startAttack/startAction/wallJump/vx/vy/facing/shielding writes
+- ledge options via input; cpuLedgeWait removed
+- call-rate and shield-drop behavioral todos still open
+
 ## 2026-12-08T08:12:00-06:00 [IMPLEMENT] M1-CPU-01b1 start
 - c.cpu = { level, target, mem } on the CPU slot
 - strict purity (input-only writes) still open
