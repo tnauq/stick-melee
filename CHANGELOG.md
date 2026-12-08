@@ -1,3 +1,9 @@
+## 2026-12-08T16:49:18-06:00 [MANUAL] owner: guard restored, file-editing workflows removed
+- Restored `.github/workflows/guard-and-deploy.yml` exactly from 874ba0e^ (answers REVIEW Needs owner 2: yes).
+- Deleted 21 workflows: the 20 that commit to index.html, tests/, ROADMAP.md or CHANGELOG.md (activate-prefer-call, activate-prefer-pure, add-m1-todos, close-item, edit-index, edit-residual, enable-prefer-pure, fix-asyncboot, fix-pure-kb, mark-done, mark-roadmap, remove-inline-script, restore-full-index, restore-roadmap, restore-sim, switch-browser-to-pure, switch-to-asyncboot, update-roadmap, validate-pure, wire-prefer-pure) and deploy-pages.yml (deployed unchecked; guard-and-deploy deploys only a version that passes tools/check.sh).
+- Kept validate-full-pure.yml (manual-only, read-only; tied to src/, Needs owner 4 still open).
+- No change to index.html, tests/, tools/, ROADMAP.md, REVIEW.md, GDD.md, DEV_RULES.md. REVIEWER=1 tools/check.sh: OK, 609/609.
+
 ## 2026-12-08T15:45:00-06:00 [REVIEW] reviewed 435a4a5
 - Health: OK. index.html == 3386c60 (3053 lines, no module script); Chromium load shows the real game after FIGHT (stage, HUD, clock), 0 page errors.
 - Tests: 609/609 (was 596/609); TODO 1/8.
