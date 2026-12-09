@@ -1,3 +1,7 @@
+## 2026-12-08T19:48:01-06:00 [MANUAL] owner: removed src/ (answers REVIEW Needs owner 4)
+- Deleted src/ (28 files, 1279 lines: the out-of-order M2-ENG-01 "pure" module split, unloaded since R0812-1) and validate-full-pure.yml, its only user. Still in git history (e.g. `git show cba6c0f:src/main.js`). M2-ENG-01 starts fresh when the reviewer assigns it, with a harness update in the same cycle.
+- No change to index.html, tests/ or tools/.
+
 ## 2026-12-08T19:43:07-06:00 [MANUAL] owner answers to REVIEW Needs owner 1-3
 - ROADMAP: new "Owner decisions (2026-12-08)" 24-26: the 12-06..08 commits were the implementer prompted by the owner (reverts confirmed); ASSUME-GOOD items count for 1.0, but the reviewer adds an automatic test wherever one is possible; guard restored and file-editing workflows banned.
 - REVIEW.md Needs owner 1-3 marked ANSWERED; 4 (src/) still open.
