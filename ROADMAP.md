@@ -739,14 +739,14 @@ spec: `p.invincible` separate from `p.intangible`. Invincible victims cause atta
 done when: tests: attacking a respawning player gives the attacker hitlag. Attacking a rolling one gives none.
 
 ### M1-HIT-07 Hitlag shake and SDI window rules
-status: ASSIGNED bdd281c (Harper, section 165: `hitlagShake(p)` added to drawStick's x shake; amplitude estimate min(6, 1.5 + lastKB / 40), owner decision 27)
+status: DONE ec2be19 (hitlag shake `hitlagShake(p)`, verified review 92d34ed, section 165; the SDI-window part of the title is M0-HIT-06, DONE)
 area: hit   deps: M0-HIT-06   size: S
 why: In Melee the victim visibly shakes during hitlag (stronger for bigger hits), which is how players know when to SDI. Pillar 3 needs it.
 spec: A render offset during hitlag (presentation only): amplitude by damage, horizontal shake for most hits. Nothing in the sim changes.
 done when: a render test shows a non-zero offset during hitlag and zero after.
 
 ### M1-HIT-08 Respawn platform
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED 92d34ed (Harper, section 166: action `respawn` 300 frames max, platform feet at main.y - 120, leave on input / CPU after 20 frames; estimates per owner decision 27)
 area: rules   deps: M1-HIT-06   size: S
 why: Ours: a respawn gives 90 frames of intangibility at the spawn point. Melee: the player appears on a floating platform above the stage, invincible, and can stay up to ~5 seconds [verify]. Moving off or attacking leaves the platform. Invincibility lasts 120 frames after leaving.
 spec: `respawn` action with a drawn platform. Any input (except a pause) leaves. Max 300 frames. Then 120 frames of invincibility (not intangibility).

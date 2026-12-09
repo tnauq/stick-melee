@@ -1,29 +1,29 @@
 # Stick Melee Review
-Reviewed commit: bdd281cd4e6e5062ed5a71aef25be37bf37cad02   Review time: 2026-12-09T14:48:08-06:00
-Health: OK (index.html 3075 lines; every commit since 4d5235b 3071-3075 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 627/627 (node tests/sim.js; 2 TODO lines promoted to check); TODO 0/11 (every TODO line of items 1-4 and the [READY] backlog fails as expected at bdd281c)
-Roadmap: M0 48/49, M1 71/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (DONE or DROPPED; M1-GRAB-01 DONE; M1-HIT-07 ASSIGNED)
-DEV_RULES violations since last review (5d828ed; 3 commits): none. `8abbe01` (tnauq) only creates `edits/M1-GRAB-01b.md` (mobile path); `f13479b` is its apply-edits commit (index.html + one CHANGELOG entry at line 1, no deleted CHANGELOG lines); `bdd281c` is the bookkeeping commit (edits/done, view/). The diff matches the 4 specified blocks (block 3 indented 12 / 14 spaces instead of 8 / 10: cosmetic, matched line by line). tests/, tools/, GDD.md, DEV_RULES.md, REVIEW.md, ROADMAP.md (311406 bytes, unchanged by the implementer), .github/ untouched. No new files in edits/rejected/.
+Reviewed commit: 92d34edc0235cb0f14964b6f43ef42f5b55fe6fa   Review time: 2026-12-09T15:49:19-06:00
+Health: OK (index.html 3081 lines; every commit since bdd281c 3075-3081 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 628/628 (node tests/sim.js; M1-HIT-07 promoted to check); TODO 0/13 (every TODO line of items 1-4 and the [READY] backlog fails as expected at 92d34ed)
+Roadmap: M0 48/49, M1 72/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (DONE or DROPPED; M1-HIT-07 DONE; M1-HIT-08 ASSIGNED)
+DEV_RULES violations since last review (875565f; 5 commits): none. `9166eec` and `4da3f88` (tnauq) only create `edits/M1-HIT-07.md` / `edits/M1-MOV-03b.md` (mobile path); `ec2be19` is the apply-edits commit (index.html = exactly the 2 specified blocks, + one CHANGELOG entry at line 1); `4d45b18` / `92d34ed` are bookkeeping (edits/done, edits/rejected, view/). tests/, tools/, GDD.md, DEV_RULES.md, REVIEW.md, ROADMAP.md, .github/ untouched by the implementer. New in edits/rejected/: `20261209-211535-M1-MOV-03b.md` (cause: the reviewer's spec, see item 3).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. M1-CPU-01b1a2 | NOT ATTEMPTED (no edit file this pass) | TODO lines still fail at bdd281c: cpuThink on 8860 of 10800 updates, after the physics loop (offset 13968 vs 1695); 46 of 54 CPU shield drops straight to idle; simStep still writes `p2.`. Re-assigned unchanged as item 1 (every SEARCH text re-checked at bdd281c, each once; M1-GRAB-01b touched none of them). |
+| 1. M1-CPU-01b1a2 | NOT ATTEMPTED (no edit file, 3rd pass) | TODO lines still fail at 92d34ed: cpuThink on 8860 of 10800 updates, after the physics loop (offset 13968 vs 1695); 46 of 54 CPU shield drops straight to idle; simStep still writes `p2.`. Re-assigned as item 1 (SEARCH texts re-checked; History line now says to submit what can be written). |
 | 2. M1-CPU-01b1b | NOT ATTEMPTED (waits for item 1) | Re-assigned unchanged as item 2. |
-| 3. M1-GRAB-01b | VERIFIED (`f13479b`) | Diff = the 4 specified blocks. Section 163: with up held the victim is in `airrelease` on the release update, airborne at once, rises 40.5 units, `airrelease` lasts 28 updates, never helpless, the grabber in `release`; the `airrelease` pose differs from release / grabbed / fall; guard "M1-GRAB-01b (guard)" (no input or pummelled = ground release) passes. Both TODO lines promoted to check(). ROADMAP M1-GRAB-01 DONE f13479b. |
-| 4. M1-MOV-03b | NOT ATTEMPTED (no edit file this pass) | TODO lines still fail at bdd281c (Left Alt + D walks at ratio 1.0; `BIND_ACTIONS` has no `mod`). Re-assigned unchanged as item 4 (SEARCH texts re-checked, each once). |
-| Play-test | OK | 627 checks incl. the 5000-frame fuzz, RDAD-2, R634-3, the KO table (section 19), Hard CPU recovery (section 51), training / 2P / gamepad fuzzes. No stuck state, NaN or drift found. Render probe (section 165, new): a hit victim is drawn exactly at `p.x` through its whole hitlag (no hitlag shake) -> item 3. |
+| 3. M1-HIT-07 | VERIFIED (`ec2be19`) | Diff = the 2 specified blocks. Section 165: the victim's figure is offset 1.89 units on all 4 hitlag frames of a 3% hit (kb 15.7) and 4.22 on all 9 of a 20% hit (kb 108.8), 0 after hitlag, the attacker 0; `p.x` unchanged; section 156 (grab struggle) passes. TODO promoted to check(). ROADMAP M1-HIT-07 DONE ec2be19; GDD deviation row updated. |
+| 4. M1-MOV-03b | FAILED (rejected; reviewer's spec error) | `edits/M1-MOV-03b.md` matched the spec exactly; both TODO lines passed, but the check M0-INPUT-02 (section 83) rejects the literals `0.5`, `0.5` the spec put in `sampleP1Input`. Spec fixed (`STICK.kbHalf`), re-assigned as item 3; TODO line 2 now also requires `STICK.kbHalf === 0.5`. |
+| Play-test | OK | 628 checks incl. the 5000-frame fuzz, RDAD-2, R634-3, the KO table (section 19), section 51, training / 2P / gamepad fuzzes. No stuck state, NaN or drift found. Respawn probe (section 166, new): a KO'd player is back in play at once at main.y - 80 with its invincibility already counting -> item 4 (M1-HIT-08). |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-01b1a2, M1-CPU-01b1b; Harper = M1-HIT-07; Lucas = M1-MOV-03b. Items 1, 3 and 4 have `After: none` and may be drafted and submitted in parallel; Grok (coordinator) creates every edits/ file, one at a time.
-Base: bdd281c. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and Hard CPU recovery section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76). Item 4 also G3 / G4 (see the item). The frame-data golden file (section 75) must not change.
-How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at bdd281c and occurs there once (checked with `grep -cF`). Copy it from this file or from the named chunk, keep the leading spaces, and never shorten it. Items 1-2 edit `cpuThink` / `simStep` / `ledgeOptions`; item 3 adds one function above `drawStick` and edits its `const shakeX` line; item 4 edits `KEYMAP_1P` / `KEYMAPS_2P` / `BIND_ACTIONS` / `sampleP1Input`, one HTML line and `GAME_KEYS`. No two items share a SEARCH line (checked with grep).
-If a fuzz check (RDAD-2, R634-3, the 5000-frame fuzz) fails on an invariant your item does not touch, submit `ITEM: SKIPPED <ID>` with the check's JSON (the R634-3 / RDAD-2 details end with `first: {...}`, naming the run, frame, player and action of the first bad frame) instead of adding unrelated fixes: the reviewer traces it.
+Lanes: Benjamin = M1-CPU-01b1a2, M1-CPU-01b1b; Harper = M1-HIT-08; Lucas = M1-MOV-03b. Items 1, 3 and 4 have `After: none` and may be drafted and submitted in parallel; Grok (coordinator) creates every edits/ file, one at a time.
+Base: 92d34ed. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76). Item 3 also G3 / G4 (see the item). The frame-data golden file (section 75) must not change.
+How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at 92d34ed and occurs there once (checked with `grep -cF`). Copy it from this file or from the named chunk, keep the leading spaces, and never shorten it. No two items share a SEARCH line (checked with grep).
+If a fuzz check (RDAD-2, R634-3, the 5000-frame fuzz) fails on an invariant your item does not touch, submit `ITEM: SKIPPED <ID>` with the check's JSON instead of adding unrelated fixes: the reviewer traces it.
 Background for items 1-2 (and backlog items 69-70) (ROADMAP M1-CPU-01 part 2b): today the CPU never runs `controlPlayer`. `simStep` builds `p2.input` itself near its end (after the physics loop), runs the training dummy modes there with direct writes (`p2.shielding = true`, `startAttack(p2, 'jab', false)`), and `cpuThink(c, t)` writes the body directly (`c.vx`, `c.vy`, `c.shielding`, `startAttack`, `startAction`, `wallJump`, the grabber's `grabInfo.timer`). So the CPU jumps with no jumpsquat and drops its shield with no shield-release lag. Goal of the 3 stages: `cpuThink` only writes `c.input` (a fresh object every call) and its own memory `c.cpu`; `controlPlayer(c, c.input)` turns that input into actions exactly as for a human.
 
 ### 1. M1-CPU-01b1a2: CPU brain in the input phase; training dummies and shield by input (ROADMAP M1-CPU-01 part 2b, stage 1a, part 2)
 - Lane: Benjamin | After: none (M1-CPU-01b1a1, which it builds on, is DONE `c3278bf`)
-- History: assigned at reviews 1b4856e and 4d5235b, no edit file yet (first pass waited for M1-CPU-01b1a1, `c3278bf`). Every SEARCH text below re-checked at bdd281c: each occurs once in index.html.
+- History: assigned at reviews 1b4856e, 4d5235b and bdd281c, no edit file yet (3 passes). The spec is 5 blocks and every SEARCH text below is re-checked at 92d34ed (each occurs once in index.html; M1-HIT-07 changed only `view/index-04.txt`). If a block cannot be written as given, submit the other blocks' file anyway and name the block in a CHANGELOG bullet: the reviewer will fix the spec.
 - Why: section 152 at e1474ae: TODO "M1-CPU-01b1a2:" x3 fail: `cpuThink` is called at the end of `simStep` (source offset 13968, after the physics loop at 1695), only on 8840 of 10800 updates (the training dummy modes skip it); 36 of 43 CPU shield drops go straight to idle (no `shieldrelease`); simStep writes `p2.input` / `p2.shielding` and calls `startAttack(p2` / `cpuThink(p2`.
 - Change (5 SEARCH/REPLACE blocks, all in `view/index-09.txt`). Uses `M`, `inp`, `dummy` and `cpuStick`, which M1-CPU-01b1a1 (`c3278bf`) added at the top of `cpuThink`: `const M = c.cpu || (c.cpu = { ... });`, `const inp = c.input = cpuBlankInput();`, `const dummy = gameMode === 'training' && training.cpuMode !== 'cpu';`:
   1. Hitstun DI by input, never for a dummy. SEARCH (4 lines):
@@ -92,7 +92,7 @@ Background for items 1-2 (and backlog items 69-70) (ROADMAP M1-CPU-01 part 2b): 
 
 ### 2. M1-CPU-01b1b: ledge options, hold / grabbed, recovery drift and give-up by input (ROADMAP M1-CPU-01 part 2b, stage 1b)
 - Lane: Benjamin | After: M1-CPU-01b1a2 (item 1)
-- History: not attempted (waits for item 1). Every SEARCH text re-checked at bdd281c: each occurs once.
+- History: not attempted (waits for item 1). Every SEARCH text re-checked at 92d34ed: each occurs once.
 - Why: section 152 at e1474ae (same numbers as at 5f44953): TODO "M1-CPU-01b1b:" x2 fail: outside the neutral / recovery branches cpuThink still changes `t.grabInfo` (36x: the grabbed mash writes the grabber's timer), `c.action` (the hold branch calls `startAction(c, 'throw'`) and `c.giveUp`; `ledgeOptions` picks the CPU's ledge option from `Math.random` in its `else if (isCpu(p))` branch with `p.cpuLedgeWait` set in `simStep`.
 - Change (6 blocks; blocks 1-4 and 6 in `view/index-09.txt`, block 5 in `view/index-08.txt` (`ledgeOptions` moved there at e1474ae)). Uses `M`, `inp` and `cpuStick` (from M1-CPU-01b1a1, `c3278bf`) and item 1 (M1-CPU-01b1a2).
   1. SEARCH `  if (c.onGround) c.giveUp = false;` -> REPLACE `  if (c.onGround) M.giveUp = false;`
@@ -145,31 +145,14 @@ Background for items 1-2 (and backlog items 69-70) (ROADMAP M1-CPU-01 part 2b): 
 - Pitfall: (a) getup is the stick toward the stage: `-ledgeSide(c)` (ledgeSide is the side of the stage the ledge is on); (b) the roll needs both `inp.shield` and `inp.shieldPressed`; (c) no `players[a.by]` / `grabInfo` left in cpuThink; (d) the ledge branch must come before the action branch and after the recovery branch (the recovery condition already excludes `c.ledge`); (e) if the guard "M1-CPU-01b1 guard" drops below 16/16 or below 3 option kinds, report its JSON with `SKIPPED M1-CPU-01b1b`.
 - Done when: the 2 TODO lines "M1-CPU-01b1b:" pass (no `s1`-class change in 500+ calls; `ledgeOptions` without `isCpu(`, `simStep` without `cpuLedgeWait`); the "M1-CPU-01b1a1:" and "M1-CPU-01b1a2:" lines still pass; "M1-CPU-01b1 guard", section 51 (Hard CPU recovers 100+/108), the KO table (section 19), sections 123, 137, 146, 147; G1, G2.
 
-### 3. M1-HIT-07: hitlag shake (ROADMAP M1-HIT-07)
-- Lane: Harper | After: none. Edit sites: one new function above `drawStick` and the `const shakeX = ...` line inside `drawStick` (both `view/index-04.txt`). Items 1-2 edit `cpuThink` / `simStep` (index-09) and `ledgeOptions` (index-08); item 4 edits input code (index-01, index-05, index-12): no SEARCH text overlaps (checked with grep). Tests: section 165 only (section 156, the grab struggle shake, must keep passing).
-- Why: Melee: a player frozen in hitlag visibly shakes, more for harder hits; it is how players see when to SDI (pillar 3). Ours: `drawStick` shakes the figure only while charging a smash (`p.pending.charging`) or struggling in a grab (`p.struggleT`). Section 165 at bdd281c: after `applyHit` (3% / bkb 10 and 20% / bkb 60, kb 16 and 109) the victim's figure is drawn exactly at `p.x` on all 4 / 9 hitlag frames (offset 0). No public source gives the amplitude: estimate `min(6, 1.5 + lastKB / 40)` units, sign alternating every hitlag frame (GDD deviation row "Hitlag shake", `estimate`).
-- Change (2 SEARCH/REPLACE blocks, both `view/index-04.txt`; presentation only, no sim field is written):
-  1. SEARCH (1 line): `function drawStick(p) {`
-     REPLACE (7 lines):
-     ```js
-     // M1-HIT-07: a player in hitlag after being hit shakes sideways (presentation only); harder hits shake more
-     function hitlagShake(p) {
-       if (!(p.hitstop > 0 && p.hitstun > 0)) return 0;
-       const amp = Math.min(6, 1.5 + (p.lastKB || 0) / 40);
-       return (p.hitstop % 2 ? 1 : -1) * amp;
-     }
-     function drawStick(p) {
-     ```
-  2. SEARCH (1 line, 2 leading spaces):
-     `  const shakeX = (p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0) + (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0);`
-     REPLACE: the same line with ` + hitlagShake(p)` inserted before the final `;` (so it ends `... (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0) + hitlagShake(p);`).
-- Pitfall: (a) the condition needs BOTH `p.hitstop > 0` and `p.hitstun > 0`: the attacker also gets hitstop but no hitstun and must not shake, and a pummelled / grabbed victim (hitstop, no hitstun) must stay still or section 156 (M1-GRAB-06) breaks; (b) no `fxRandom()` / `Math.random()` here: the sign alternates with `p.hitstop % 2`, so every hitlag frame is at least 1.5 units off; (c) never change `p.x`, `p.hitstop` or any other player field (the shake lives only in the `ctx.translate` of `drawStick`); (d) `p.lastKB` is set by `applyHit`; keep the `|| 0`.
-- Done when: the TODO line "M1-HIT-07:" passes (section 165: the victim's figure offset is 0.5-8 on every hitlag frame and < 0.01 once hitlag ends; the 20% hit shakes at least 1.0 more on average than the 3% hit; the attacker never shakes); section 156 (M1-GRAB-06) and the render checks still pass; G1, G2. G3 / G4 / G5: no new input or state (a render offset only).
-
-### 4. M1-MOV-03b: keyboard half-tilt modifier key (ROADMAP M1-MOV-03, part b)
-- Lane: Lucas | After: none. Edit sites: `KEYMAP_1P`, `KEYMAPS_2P`, `BIND_ACTIONS`, 3 lines of `sampleP1Input` (all `view/index-05.txt`), the Controls-screen button row (`view/index-01.txt`, HTML line 85) and `GAME_KEYS` (`view/index-12.txt`). Items 1-3 edit none of these (item 1 block 5 edits the `sampleP1Input(players[1], 1)` CALL line in `simStep`, a different line; item 3 edits `drawStick`). Tests: section 164 only.
+### 3. M1-MOV-03b: keyboard half-tilt modifier key (ROADMAP M1-MOV-03, part b)
+- Lane: Lucas | After: none. Edit sites: `STICK`, `KEYMAP_1P`, `KEYMAPS_2P`, `BIND_ACTIONS`, 3 lines of `sampleP1Input` (all `view/index-05.txt`), the Controls-screen button row (`view/index-01.txt`) and `GAME_KEYS` (`view/index-12.txt`). Items 1, 2 and 4 edit none of these (item 1 block 5 edits the `sampleP1Input(players[1], 1)` CALL line in `simStep`, a different line; item 4 edits `controlPlayer`'s first line, `ACTIONS`, `stepAction`, `actionPose`, `drawStick`, `respawn`). Tests: section 164 only.
+- History: `edits/M1-MOV-03b.md` (15:15) applied all 9 blocks and both TODO lines passed, but it was REJECTED because the check "M0-INPUT-02: STICK holds ... and sampleP1Input / pollPadButtons contain no literal threshold" found the two `0.5` literals of block 5 (`stickX *= 0.5; stickY *= 0.5;`). That was the reviewer's spec error, not yours. Fixed spec: new block 0 adds `kbHalf: 0.5` to the `STICK` table and block 5 multiplies by `STICK.kbHalf`. Everything else is unchanged: resubmit the same file with block 0 added and block 5 changed (a NEW file name, e.g. `edits/M1-MOV-03b-2.md`).
 - Why: ROADMAP M1-MOV-03: "Keyboard: A/D = full walk; holding a modifier key (default Left Alt, remappable) = half tilt for walk and tilts." Keyboard directions are always 1.0, so a keyboard player can't walk slowly, can't hold up without tap-jumping, and a double tap always dashes. Section 164 at 4d5235b (same at bdd281c): Left Alt + D walks at ratio 1.0 (full walk) for Stick / Brick / Zip; Alt + D double tap dashes and runs; Alt + W jumps; `BIND_ACTIONS` has no `mod`.
-- Change (9 SEARCH/REPLACE blocks):
+- Change (10 SEARCH/REPLACE blocks):
+  0. `STICK` (`view/index-05.txt`). SEARCH (1 line):
+     `const STICK = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5 };`
+     REPLACE: the same line with `, kbHalf: 0.5` inserted before ` };` (so it ends `button: 0.5, kbHalf: 0.5 };`).
   1. `KEYMAP_1P` (`view/index-05.txt`). SEARCH (1 line, 2 leading spaces):
      `  cUp: ['Numpad8'], cLeft: ['Numpad4'], cRight: ['Numpad6'], cDown: ['Numpad2'] };`
      REPLACE: `  cUp: ['Numpad8'], cLeft: ['Numpad4'], cRight: ['Numpad6'], cDown: ['Numpad2'], mod: ['AltLeft'] };`
@@ -187,7 +170,7 @@ Background for items 1-2 (and backlog items 69-70) (ROADMAP M1-CPU-01 part 2b): 
      ```
        let stickY = analog ? joyDy : ky;
        const halfTilt = !analog && any(KM.mod || []);   // M1-MOV-03b: keyboard modifier = half tilt (middle walk, no dash, no tap-jump)
-       if (halfTilt) { stickX *= 0.5; stickY *= 0.5; }
+       if (halfTilt) { stickX *= STICK.kbHalf; stickY *= STICK.kbHalf; }
      ```
   6. No keyboard dash while held. SEARCH (1 line, 4 leading spaces): `    dash: analog ? Math.abs(stickX) > STICK.smash : S.kbDash,`
      REPLACE: `    dash: analog ? Math.abs(stickX) > STICK.smash : S.kbDash && !halfTilt,`
@@ -201,14 +184,58 @@ Background for items 1-2 (and backlog items 69-70) (ROADMAP M1-CPU-01 part 2b): 
      `const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight','Numpad0','Numpad1','Numpad2','Numpad3','Comma','Period','Slash','Semicolon']);`
      REPLACE: the same line ending `'Comma','Period','Slash','Semicolon','AltLeft','AltRight']);` (so the keydown handler calls `preventDefault` and the browser does not focus its menu bar on Alt).
   Why this works: walk speed reads `inp.stickX` (0.5 -> the middle band, 2/3 walk); `up` / `down` stay true at 0.5 (> `STICK.tilt` 0.35), so up-tilt / down-tilt / crouch still work; 0.5 is below `STICK.smash` 0.6, so no smash flick.
-- Pitfall: (a) `halfTilt` must be computed right after `stickY` is set and BEFORE the gamepad loop (a pad that takes over sets `analog` true; the keyboard modifier must not touch pad or touch values: hence `!analog`); (b) declare it with `const` at function level, not inside the gamepad `for` loop (the loop declares its own `any`); (c) `S.kbDash && !halfTilt`, not `!S.kbDash`; (d) keep `mod` the LAST entry of `BIND_ACTIONS`; (e) the HTML button id is exactly `c-mod`; (f) G3: touch already has analog tilt (stick radius), no touch change; G4: pads are analog, no pad change.
-- Done when: the 2 TODO lines "M1-MOV-03b:" pass (section 164: Left Alt + D = 2/3 walk within 0.02 for Stick / Brick / Zip, no dash or run, also after a D double tap; Left Alt + W never leaves the ground and `input.up` is true; `mod` in `BIND_ACTIONS`, defaults AltLeft / AltLeft / AltRight, the Controls button `#c-mod` reads `mod: AltLeft`, the HTML has `<button id="c-mod"></button>` and `GAME_KEYS` lists AltLeft, AltRight); sections 161 (walk bands), 136 (bindings / conflicts), 3 (tap-jump), the keyboard dash and smash checks still pass; G1, G2.
+- Pitfall: (0) NO number literal in `sampleP1Input`: write `STICK.kbHalf`, never `0.5` (that is what rejected the first file); (a) `halfTilt` must be computed right after `stickY` is set and BEFORE the gamepad loop (a pad that takes over sets `analog` true; the keyboard modifier must not touch pad or touch values: hence `!analog`); (b) declare it with `const` at function level, not inside the gamepad `for` loop (the loop declares its own `any`); (c) `S.kbDash && !halfTilt`, not `!S.kbDash`; (d) keep `mod` the LAST entry of `BIND_ACTIONS`; (e) the HTML button id is exactly `c-mod`; (f) G3: touch already has analog tilt (stick radius), no touch change; G4: pads are analog, no pad change.
+- Done when: the 2 TODO lines "M1-MOV-03b:" pass (section 164: Left Alt + D = 2/3 walk within 0.02 for Stick / Brick / Zip, no dash or run, also after a D double tap; Left Alt + W never leaves the ground and `input.up` is true; `mod` in `BIND_ACTIONS`, defaults AltLeft / AltLeft / AltRight, `STICK.kbHalf` 0.5, the Controls button `#c-mod` reads `mod: AltLeft`, the HTML has `<button id="c-mod"></button>` and `GAME_KEYS` lists AltLeft, AltRight); sections 83 (M0-INPUT-02: no literal thresholds in sampleP1Input), 161 (walk bands), 136 (bindings / conflicts), 3 (tap-jump), the keyboard dash and smash checks still pass; G1, G2.
+
+### 4. M1-HIT-08: respawn platform (ROADMAP M1-HIT-08)
+- Lane: Harper | After: none. Edit sites: the first line of `controlPlayer` (`view/index-06.txt`), the `ledgejump` row of `ACTIONS` and the `walltech` case of `stepAction` (`view/index-07.txt`), the `runturn` case of `actionPose` and the `const col` line of `drawStick` (`view/index-04.txt`), the body of `respawn(p)` (`view/index-09.txt`, lines 2149-2161, outside `cpuThink` / `simStep` which items 1-2 edit). Item 3 edits only `sampleP1Input` / keymaps / HTML / `GAME_KEYS`. No SEARCH line is shared with items 1-3 (checked with grep). Tests: section 166 only; sections 113 and 143 now end the platform themselves (helper `offPlatform`), so they pass before and after this item.
+- Why: Melee (owner decision 21): a KO'd player reappears on a revival platform above the stage, invincible, stays until it moves or presses a button (or a time limit), and keeps 120 invincible frames after leaving. Ours (`respawn(p)`): the player is dropped at `main.y - 80` with `vy = -4` and its 120 invincible frames start counting at once. Section 166 at 92d34ed: no `respawn` action, y0 = main.y - 80, a hit 90 updates after the KO already finds only 46 invincible frames left. No public source gives the platform time (2026-12-09 search): estimates (owner decision 27, GDD deviation row "Respawn"): max 300 frames, feet 120 above the main stage, a CPU leaves after 20 frames.
+- Change (7 SEARCH/REPLACE blocks):
+  1. `ACTIONS` (`view/index-07.txt`). SEARCH (1 line, 2 leading spaces; copy the whole line from the chunk, it ends with a comment):
+     `  ledgejump:   { dur: 15, inv: [1, 19] },             // ledge jump climb (Melee: intangible 1-14, airborne frame 15; 100%+: dur 20)`
+     REPLACE: that line unchanged, then the new line
+     `  respawn:     { dur: 300 },              // M1-HIT-08: respawn platform, max 300 frames (estimate); invincible, not intangible`
+  2. `stepAction` (`view/index-07.txt`). SEARCH (1 line, 4 leading spaces):
+     `    case 'walltech': case 'ceiltech': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; break;`
+     REPLACE: that line unchanged, then the new line
+     `    case 'respawn': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.invincible = RESPAWN_INVINCIBLE; skipPhysics = true; if (isCpu(p) && a.t >= 20) p.action = null; break;   // M1-HIT-08: frozen on the platform; a CPU leaves after 20 frames (estimate)`
+  3. `controlPlayer` (`view/index-06.txt`). SEARCH (1 line): `function controlPlayer(p, inp) {`
+     REPLACE (2 lines):
+     ```js
+     function controlPlayer(p, inp) {
+       if (p.action && p.action.type === 'respawn' && (Math.abs(inp.stickX) > 0.3 || Math.abs(inp.stickY) > 0.3 || inp.jumpPressed || inp.attackPressed || inp.specialPressed || inp.shieldPressed || inp.grabPressed || inp.cstick)) p.action = null;   // M1-HIT-08: any input leaves the platform and then acts below
+     ```
+  4. `respawn(p)` (`view/index-09.txt`). SEARCH (2 lines, 2 leading spaces each):
+     ```
+       p.y = main.y - 80;
+       p.vy = -4;
+     ```
+     REPLACE (2 lines):
+     ```js
+       p.y = main.y - 160;   // M1-HIT-08: on the respawn platform, feet 120 above the stage
+       p.vy = 0; p.onGround = false;
+     ```
+  5. Still `respawn(p)`. SEARCH (1 line, 2 leading spaces): `  if (p.grabInfo) releaseGrab(p, false);`
+     REPLACE (2 lines): that line unchanged, then `  startAction(p, 'respawn');`
+  6. Platform drawing in `drawStick` (`view/index-04.txt`). SEARCH (1 line, 2 leading spaces):
+     `  const col = p.flash > 0 ? '#ffffff' : p.color;`
+     REPLACE (2 lines):
+     ```js
+       if (p.action && p.action.type === 'respawn') { ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = p.color; ctx.fillRect(p.x - 30, p.y + 40, 60, 6); ctx.restore(); }   // M1-HIT-08: the respawn platform under the feet
+       const col = p.flash > 0 ? '#ffffff' : p.color;
+     ```
+  7. Pose, in `actionPose` (same chunk `view/index-04.txt`). SEARCH (1 line, 4 leading spaces):
+     `    case 'runturn': return { arms: A(-50, 30, -70, 20), stance: { near: 28, far: -10 }, drop: 12, tilt: -22 };`
+     REPLACE: that line unchanged, then the new line
+     `    case 'respawn': return { arms: A(170, 0, -10, 20), stance: { near: 6, far: -6 }, drop: 0, tilt: 0 };   // M1-HIT-08: one arm raised on the platform`
+- Pitfall: (a) the leave line must be the FIRST line inside `controlPlayer`, before the C-stick block and before `if (p.action) { actionInput(p, inp); return; }`, so the leaving input jumps / attacks on the same update; never put it in `actionInput` (that returns before the input acts); (b) invincible, NOT intangible: never set `p.intangible` and don't add `inv:` to the `respawn` row (section 166 requires `isIntangible` false on the platform; hits must connect with attacker hitlag); (c) `startAction(p, 'respawn')` must come AFTER `releaseGrab` and after the line that sets `p.action = null`, i.e. as the last line of `respawn(p)`; (d) `skipPhysics = true` in the case is what freezes the player (no gravity, no blast-zone check); keep `p.invincible = RESPAWN_INVINCIBLE` there so the 120 frames start when the player leaves; (e) the CPU line uses `isCpu(p)` (false in 2-player versus, where P2 leaves by input); don't touch `cpuThink`; (f) literals `0.3` in `controlPlayer` are correct: section 83 forbids `STICK.` outside the input functions; (g) the fillRect goes BEFORE `ctx.save(); ... ctx.translate(...)` of the figure (world coordinates) and inside its own save / restore; (h) if section 76 (pose distinctness) lists `respawn` as identical to another state, change the near-arm angle 170 to 160 and say so in a CHANGELOG bullet; (i) if a G1 check (KO table section 19, section 51, a CPU or fuzz check) fails, submit `ITEM: SKIPPED M1-HIT-08` with its name and numbers.
+- Done when: the 3 TODO lines "M1-HIT-08:" pass (section 166: action `respawn` over the stage, feet 115-125 above it, frozen, invincible >= 118, not intangible, 298-301 frames with no input, platform rect drawn, 118-120 invincible frames left after the timeout; D leaves within 2 updates moving right, W jumps on the same update using one midair jump, A starts an aerial on the same update, a hit on the platform gives attacker hitlag and 0 damage; a CPU leaves after 19-22 frames with 118-120 invincible left); sections 105 (sudden death), 113 (M1-HIT-06), 143 (R854), 76 (poses), 19, 51 still pass; G1, G2, G5. G3 / G4: leaving uses the existing stick / buttons on every device (touch and pad included); no new input.
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist)
 1.-68. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
 69. [READY] M1-CPU-01b2 (After: M1-CPU-01b1b, Lane Benjamin): the neutral branch by input; CPU take-offs through jumpsquat. TODO line "M1-CPU-01b2:" (section 152). Spec unchanged from review 3520e42; it will be quoted in full in REVIEW.md when assigned. Measured at e1474ae: in the neutral branch cpuThink writes `c.vx` 3454x, `c.facing` 99x, `c.shielding` 87x, `c.vy` 15x; 26 of 26 CPU take-offs skip jumpsquat.
 70. [READY] M1-CPU-01b3 (After: M1-CPU-01b2, Lane Benjamin): the recovery by input; cpuThink pure. TODO lines "M1-CPU-01b3:" x2 (section 152). Spec as in review 3520e42 (4 blocks in the recovery branch of `cpuThink`, `view/index-09.txt`): block 1 `M.holdB` held up-B + `!c.pending` guard; block 2 double jump by `inp.jump = inp.jumpPressed = true`; block 3 `wallJump(c);` -> jump press; block 4 up-B by stick up + `inp.specialPressed`, `M.holdB = deep ? HEAVY_HOLD : 0`.
-71. (M1-MOV-03b is item 4 of this pass.) M1-ATK-03 JC up-smash / JC grab routes: the code exists (`controlPlayer`: `jcGrab` and the "Cancels jumpsquat" attack line); a reviewer-side test per route is planned, then M1-ATK-03 can be marked DONE without implementer work.
+71. (M1-MOV-03b is item 3 of this pass.) M1-ATK-03 JC up-smash / JC grab routes: the code exists (`controlPlayer`: `jcGrab` and the "Cancels jumpsquat" attack line); a reviewer-side test per route is planned, then M1-ATK-03 can be marked DONE without implementer work.
 72. Next (not yet specified): M1-MOV-11b (per-row table: crouch-to-jump, turnaround rows after M1-MOV-02 / 04), M1-CPU-01 part 2c (CPU tech / wall tech by input, 4-player target choice), M1-CPU-02 reaction time, M1-MOV-02 run brake per fighter (`runbrake` exists with dur 18 for everyone; needs per-fighter values, estimates per owner decision 27), M1-MOV-11 jumps out of states (blocks M1-DEF-04).
 73. M1-MOV-09 moonwalk: NOT ready. Measured at f99fd1b: rotating the stick forward -> down -> back during an initial dash starts `slide` on the down edge, 0 units backward; the check 'Down while dashing = slide' must keep passing, so the spec must decide how a down-back rotation bypasses the slide.
 74. Analog dash threshold: a touch / pad stick ramped slowly past 0.6 starts a run (section 161 probe at e1474ae: ramp 0.1 per 2 frames to 0.75 = running). In Melee a dash needs a fast flick; a slow tilt to full is a walk. Candidate finding for M1-MOV-03b / M0-INPUT-02; not yet specified.
@@ -217,7 +244,8 @@ Background for items 1-2 (and backlog items 69-70) (ROADMAP M1-CPU-01 part 2b): 
 77. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 78. M1-GRAB-01 DONE (f13479b). M1-MOV-02 run brake / turnaround per fighter: Melee per-character RunBrake / TurnRun lengths not found (SmashWiki "Run" lists only initial dash; 2026-12-09 search); next step is an estimate table per owner decision 27.
 
-79. Next independent candidates for the Harper / Lucas lanes: M1-ATK-04 autocancel windows (needs per-aerial Melee windows: research, else estimates), M1-DEF-06 tech chase / auto getup after 180 frames [verify], M1-HIT-08 respawn platform (max 300 frames, 120 invincible after leaving).
+79. Next independent candidates for the Harper / Lucas lanes: M1-ATK-04 autocancel windows (an end window exists: `attacks.nair.autocancel` 8 etc. and the check in line ~637; needs the start window `[[0, a], [b, end]]` and per-aerial values: research, else estimates), M1-DEF-06 tech chase / auto getup after 180 frames [verify] (note: the CPU gives no knockdown input until M1-CPU-01b; spec must say how a CPU leaves knockdown), M1-EDGE-18 (after M1-HIT-08).
+80. M1-HIT-08 note: its CPU leave rule lives in `stepAction` (`isCpu(p) && a.t >= 20`) until M1-CPU-01b3 makes the CPU act by input; move it into `cpuThink` then (a stick tilt from the action branch).
 
 ## Rules for the implementer
 - Read edits/README.md and DEV_RULES.md ("Mobile path", "Lanes") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.

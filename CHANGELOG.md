@@ -1,3 +1,13 @@
+## 2026-12-09T15:49:19-06:00 [REVIEW] reviewed 92d34ed
+- Health: OK. index.html 3081 lines (3075-3081 across the 5 commits since 875565f); script parses; `REVIEWER=1 bash tools/check.sh` OK.
+- Tests: 628/628 (M1-HIT-07 TODO promoted to check); TODO 0/13, every line fails as expected at 92d34ed.
+- DEV_RULES violations: none (edits/ files via the mobile path, apply-edits and bookkeeping commits only).
+- Verified: M1-HIT-07 (`ec2be19`, section 165: shake 1.89 units at kb 16, 4.22 at kb 109, attacker / after-hitlag 0). Not attempted: M1-CPU-01b1a2 (3rd pass without an edit file), M1-CPU-01b1b (waits).
+- Rejected: `edits/M1-MOV-03b.md`: the spec (reviewer error) put `0.5` literals in `sampleP1Input`, which the check M0-INPUT-02 (section 83) forbids; the file itself matched the spec and passed both TODO lines. Spec fixed: `STICK.kbHalf` 0.5 (new block 0); TODO line 2 also checks `STICK.kbHalf`.
+- Roadmap: M1-HIT-07 DONE ec2be19; M1-HIT-08 ASSIGNED 92d34ed. GDD deviation rows "Hitlag shake" (fixed, estimate) and "Respawn" (estimates: 300-frame platform, feet main.y - 120, CPU leaves after 20 frames; no public source found) updated.
+- Tests: new section 166 (M1-HIT-08, 3 TODO lines); sections 113 and 143 end the respawn platform via the new helper `offPlatform` (no-op today) so they keep measuring the 120 invincible frames after it lands.
+- Assigned: Benjamin = M1-CPU-01b1a2, M1-CPU-01b1b (After M1-CPU-01b1a2); Harper = M1-HIT-08 (new, After none); Lucas = M1-MOV-03b (fixed spec, resubmit under a new file name).
+
 ## 2026-12-09T15:14:20-06:00 [IMPLEMENT] M1-HIT-07
 - Add hitlagShake(p) presentation function above drawStick: returns alternating sideways offset min(6, 1.5 + lastKB/40) only if hitstop>0 and hitstun>0.
 - Wire +hitlagShake(p) into shakeX in drawStick.

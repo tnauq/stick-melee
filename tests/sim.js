@@ -123,6 +123,9 @@ for (const t of ['jab', 'ftilt', 'fsmash']) {
 }
 
 // Helpers for the Melee scheme: tap = press for 1 frame then release; hold = keep pressed n frames.
+// M1-HIT-08: a respawned player waits on the respawn platform (action 'respawn') until it gives an input; tests that only need
+// "respawned, then falls to the stage" end the platform at once (a no-op before M1-HIT-08 lands).
+function offPlatform(q) { if (q.action && q.action.type === 'respawn') q.action = null; }
 function tap(g, key, n = 1) { g.keys[key] = true; steps(g, n); g.keys[key] = false; }
 function hold(g, key, n) { g.keys[key] = true; steps(g, n); }
 
@@ -3679,7 +3682,7 @@ function poseOf(g, q) {
     const hp0 = v.hp; g.startAttack(a, 'jab'); let lag = 0;
     for (let i = 0; i < 20; i++) { g.update(); if (a.hitstop > 0) lag++; }
     return { lag, dmg: v.hp - hp0, kb: Math.round(Math.hypot(v.kbVx, v.kbVy) * 10) / 10 }; };
-  const respawned = (g, v) => { v.x = -3000; g.update(); steps(g, 40); v.vx = 0; v.vy = 0; };
+  const respawned = (g, v) => { v.x = -3000; g.update(); offPlatform(v); steps(g, 40); v.vx = 0; v.vy = 0; };   // offPlatform: M1-HIT-08 (the 120 frames count from leaving the platform)
   const early = jabAt((g, v) => { respawned(g, v); }), late = jabAt((g, v) => { respawned(g, v); steps(g, 100); });
   const roll = jabAt((g, v) => { g.startAction(v, 'roll'); steps(g, 3); });
   check('M1-HIT-06: a jab on a player 40 frames after respawning connects (attacker hitlag) but deals no damage or knockback (Melee respawn invincibility, 120 frames; SmashWiki "Invincibility"); 140 frames after, it hits normally',
@@ -4232,7 +4235,7 @@ function poseOf(g, q) {
 // ---------- 143. Review 85452f3 findings: M1-HIT-06 follow-ups (invincible players can't be grabbed; training reset clears invincibility) (verified at review d69fa39) ----------
 {
   // 85452f3's CHANGELOG says "Grab victim test excludes invincible players" and "cleared in trainingReset"; the diff has neither.
-  const grabAt = wait => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); v.x = -3000; g.update(); steps(g, wait);
+  const grabAt = wait => { const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); v.x = -3000; g.update(); offPlatform(v); steps(g, wait);
     for (let i = 0; i < 60 && !v.onGround; i++) g.update();   // respawned player settles on the stage
     steps(g, 20);   // past the respawn landing lag (the KO slow-motion also halves the countdown at first)
     v.vx = 0; a.x = v.x - 35; a.y = v.y; a.vx = 0; a.onGround = true; a.facing = 1; a.action = null; a.attackType = null;
@@ -4956,12 +4959,13 @@ function modWalk(fighter, keysDown, frames, dbl) {
   todo('M1-MOV-03b: holding Left Alt with D walks at 2/3 walk speed (within 0.02) for Stick / Brick / Zip, never dashing or running; with a D double tap it still does not dash; with W it never leaves the ground and input.up is true',
     Object.values(W).every(w => Math.abs(w.ratio - 0.667) <= 0.02 && !w.run && !w.dash && !w.act) && !dd.dash && !dd.run && !upw.air && upw.up === true,
     JSON.stringify({ W, dd, upw }));
-  todo('M1-MOV-03b: "mod" is a binding: in BIND_ACTIONS, default AltLeft (1P and 2P P1) / AltRight (2P P2), shown on the Controls screen button #c-mod',
-    B.includes('mod') && JSON.stringify(km1.mod) === '["AltLeft"]' && JSON.stringify(km2a.mod) === '["AltLeft"]' && JSON.stringify(km2b.mod) === '["AltRight"]' && typeof btn === 'string' && /^mod: AltLeft/.test(btn) && /<button id="c-mod"><\/button>/.test(html) && /'AltLeft'\s*,\s*'AltRight'/.test(html.slice(html.indexOf('const GAME_KEYS'))),
-    JSON.stringify({ B, m1: km1.mod, m2a: km2a.mod, m2b: km2b.mod, btn, htmlBtn: /<button id="c-mod">/.test(html) }));
+  const kbHalf = tryVal(() => g.opt('STICK').kbHalf);
+  todo('M1-MOV-03b: "mod" is a binding: in BIND_ACTIONS, default AltLeft (1P and 2P P1) / AltRight (2P P2), shown on the Controls screen button #c-mod; the half-tilt factor is STICK.kbHalf = 0.5',
+    kbHalf === 0.5 && B.includes('mod') && JSON.stringify(km1.mod) === '["AltLeft"]' && JSON.stringify(km2a.mod) === '["AltLeft"]' && JSON.stringify(km2b.mod) === '["AltRight"]' && typeof btn === 'string' && /^mod: AltLeft/.test(btn) && /<button id="c-mod"><\/button>/.test(html) && /'AltLeft'\s*,\s*'AltRight'/.test(html.slice(html.indexOf('const GAME_KEYS'))),
+    JSON.stringify({ kbHalf, B, m1: km1.mod, m2a: km2a.mod, m2b: km2b.mod, btn, htmlBtn: /<button id="c-mod">/.test(html) }));
 }
 
-// ---------- 165. ROADMAP M1-HIT-07: hitlag shake (presentation only) (review bdd281c) ----------
+// ---------- 165. ROADMAP M1-HIT-07: hitlag shake (presentation only) (VERIFIED ec2be19) ----------
 // Melee: a victim frozen in hitlag visibly shakes, harder hits shake more; that is how players time SDI. The attacker (hitlag, no hitstun)
 // does not shake. Spec: drawStick adds hitlagShake(p) to its x shake: 0 unless p.hitstop > 0 && p.hitstun > 0, else
 // (p.hitstop % 2 ? 1 : -1) * Math.min(6, 1.5 + p.lastKB / 40). Measured: the victim's figure translate x minus p.x, rendered once right
@@ -4985,9 +4989,57 @@ function hitShake(dmg, bkb, kbg) {
 {
   const weak = hitShake(3, 10, 30), strong = hitShake(20, 60, 100);
   const r = { weak, strong };
-  todo('M1-HIT-07: a victim in hitlag shakes (figure x offset 0.5-8 on every hitlag frame, no frame without its figure), is still (< 0.01) once hitlag ends, and a hard hit (20%, kb 100+) shakes at least 1.0 more on average than a weak one (3%); the attacker in hitlag never shakes',
+  check('M1-HIT-07: a victim in hitlag shakes (figure x offset 0.5-8 on every hitlag frame, no frame without its figure), is still (< 0.01) once hitlag ends, and a hard hit (20%, kb 100+) shakes at least 1.0 more on average than a weak one (3%); the attacker in hitlag never shakes',
     [weak, strong].every(s => s.nLag >= 3 && s.lagMin >= 0.5 && s.lagMax <= 8 && s.afterMax >= 0 && s.afterMax < 0.01 && s.atkMax < 0.01) && strong.lagMean >= weak.lagMean + 1.0,
     JSON.stringify(r));
+}
+
+// ---------- 166. ROADMAP M1-HIT-08: respawn platform (review 92d34ed) ----------
+// Melee: a KO'd player reappears on a revival platform above the stage, invincible, and stays until it gives an input (or a
+// time limit). Leaving gives 120 frames of invincibility (not intangibility). Ours at 92d34ed: respawn() drops the player at
+// main.y - 80 with vy -4 and 120 invincible frames counting at once. Spec (estimates, owner decision 27): action 'respawn'
+// (ACTIONS.respawn.dur 300), position main.y - 160 (feet at main.y - 120), frozen (vx = vy = 0) with invincible held at 120;
+// a human leaves on any stick tilt > 0.3 or any button press and that same input acts (jump = midair jump, A = aerial);
+// a CPU leaves after 20 frames; the platform is drawn as a fillRect 60 wide at the feet. Frames are counted by action.t
+// (the KO slow-motion skips sim frames at first).
+function respawnRun(opts = {}) {
+  const R = []; const g = boot(1280, 720, { rects: R }); ground(g); g.setCpu(!!opts.cpu);
+  const v = p(g, 1), main = g.platforms()[0]; v.stocks = 3; v.x = -3000; g.update();
+  const out = { act: v.action && v.action.type, y0: +(v.y - main.y).toFixed(1), x0in: v.x > main.x && v.x < main.x + main.w, maxT: 0, yDrift: 0, invMin: 999, intang: 0, onT: 0 };
+  const y0 = v.y; let i = 0;
+  for (; i < 500 && v.action && v.action.type === 'respawn'; i++) {
+    if (opts.press && v.action.t >= 30) { for (const k of opts.press) g.keys[k] = true; }
+    if (opts.render && v.action.t === 10) { R.length = 0; g.render(); out.rects = R.filter(([x, y, w, h]) => w >= 50 && w <= 80 && h >= 3 && h <= 12 && Math.abs(x + w / 2 - v.x) < 5 && Math.abs(y - (v.y + 40)) <= 4).length; }
+    out.maxT = Math.max(out.maxT, v.action.t); out.yDrift = Math.max(out.yDrift, Math.abs(v.y - y0)); out.invMin = Math.min(out.invMin, v.invincible);
+    if (g.opt('isIntangible')(v)) out.intang++;
+    const vy = v.vy; g.update(); out.onT++;
+  }
+  out.after = { act: v.action && v.action.type, inv: v.invincible, vy: +v.vy.toFixed(2), atk: v.attackType || null, vx: +v.vx.toFixed(2) };
+  if (opts.press) for (const k of opts.press) g.keys[k] = false;
+  return out;
+}
+{
+  const wait = respawnRun({ render: true }), cpu = respawnRun({ cpu: true });
+  const stick = (() => { const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0), main = g.platforms()[0]; v.stocks = 3; v.x = -3000; g.update();
+    const a0 = v.action && v.action.type; steps(g, 90); const t0 = v.action && v.action.t; g.keys.KeyD = true; let left = -1;
+    for (let i = 0; i < 4; i++) { g.update(); if (left < 0 && !(v.action && v.action.type === 'respawn')) left = i + 1; }
+    const r = { a0, t0, left, vx: +v.vx.toFixed(2), inv: v.invincible }; g.keys.KeyD = false; return r; })();
+  const jumpOff = (() => { const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0); v.stocks = 3; v.x = -3000; g.update(); steps(g, 90);
+    const j0 = v.jumps; g.keys.KeyW = true; g.update(); const r = { act: v.action && v.action.type, vy: +v.vy.toFixed(2), jumps: [j0, v.jumps] }; g.keys.KeyW = false; return r; })();
+  const atkOff = (() => { const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0); v.stocks = 3; v.x = -3000; g.update(); steps(g, 90);
+    g.keys.KeyJ = true; g.update(); const r = { act: v.action && v.action.type, atk: v.attackType || null, air: !v.onGround }; g.keys.KeyJ = false; return r; })();
+  const hit = (() => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), v = p(g, 1); v.stocks = 3; v.x = -3000; g.update(); steps(g, 90);
+    const hp0 = v.hp, onP = !!(v.action && v.action.type === 'respawn'); g.opt('applyHit')(a, v, 10, 30, 45, 100); return { onP, dmg: v.hp - hp0, still: !!(v.action && v.action.type === 'respawn'), atkLag: a.hitstop }; })();
+  todo('M1-HIT-08: a KO\'d player (stocks left) reappears in action "respawn" over the stage, feet 115-125 above the main stage top, and with no input stays frozen there (y drift < 0.01), invincible (>= 118) and not intangible, for 298-301 frames; the platform (a fillRect 50-80 wide at the feet) is drawn; after the timeout it falls with 118-120 invincible frames left',
+    wait.act === 'respawn' && wait.x0in && wait.y0 >= -165 && wait.y0 <= -155 && wait.yDrift < 0.01 && wait.invMin >= 118 && wait.intang === 0 && wait.maxT >= 298 && wait.maxT <= 301 && wait.rects >= 1 && wait.after.act !== 'respawn' && wait.after.inv >= 118 && wait.after.inv <= 120,
+    JSON.stringify(wait));
+  todo('M1-HIT-08: a human leaves the platform on input, and that input acts: D -> off the platform within 2 updates and moving right; W -> a jump on the same update (vy < 0, one midair jump used); A -> an aerial on the same update; a hit on the platform connects (attacker hitlag) but deals no damage',
+    stick.a0 === 'respawn' && stick.t0 >= 40 && stick.left >= 1 && stick.left <= 2 && stick.vx > 0 && stick.inv >= 115 &&
+    jumpOff.act !== 'respawn' && jumpOff.vy < 0 && jumpOff.jumps[1] === jumpOff.jumps[0] - 1 && atkOff.act !== 'respawn' && atkOff.atk !== null && atkOff.air &&
+    hit.onP && hit.dmg === 0 && hit.atkLag > 0,
+    JSON.stringify({ stick, jumpOff, atkOff, hit }));
+  todo('M1-HIT-08: a CPU leaves the respawn platform after 20 frames (estimate) with 118-120 invincible frames left',
+    cpu.act === 'respawn' && cpu.maxT >= 19 && cpu.maxT <= 22 && cpu.after.act !== 'respawn' && cpu.after.inv >= 118 && cpu.after.inv <= 120, JSON.stringify(cpu));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
