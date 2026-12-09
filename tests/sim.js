@@ -4331,16 +4331,16 @@ function poseOf(g, q) {
     shieldAir: q => q.shielding && !q.onGround, shieldAttack: q => q.shielding && q.attackFrame > 0, jumpsquatAir: q => q.jumpsquat > 0 && !q.onGround,
     ledgeGround: q => q.ledge && q.onGround, actionAttack: q => !!q.action && q.attackFrame > 0, helplessGround: q => q.helpless && q.onGround,
     hitstunAttack: q => q.hitstun > 0 && q.attackFrame > 0, pendingAttack: q => !!q.pending && q.attackFrame > 0, typeWithoutFrame: q => !!q.attackType !== (q.attackFrame > 0) };
-  const inv = {}; Object.keys(RULES).forEach(k => { inv[k] = 0; });
+  const inv = {}, where = {}; Object.keys(RULES).forEach(k => { inv[k] = 0; });
   for (let run = 0; run < 4; run++) {
     const g = boot(); g.startMatch({ countdown: 0, settings: { p1: ['stick', 'zip', 'brick', 'stick'][run], p2: ['brick', 'stick', 'zip', 'zip'][run], level: run % 3, stage: run < 2 ? 'battlefield' : 'fd' } }); g.setCpu(true); ground(g);
     const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyJ', 'KeyK', 'ShiftLeft', 'KeyZ'];
     for (let i = 0; i < 6000; i++) { if (i % 4 === 0) for (const k of keys) g.keys[k] = Math.random() < 0.18; g.update(); if (g.state() === 'gameOver') g.restartMatch();
-      for (const q of g.players) for (const k in RULES) if (RULES[k](q)) inv[k]++; }
+      for (const q of g.players) for (const k in RULES) if (RULES[k](q)) { inv[k]++; if (!where[k]) where[k] = 'run ' + run + ' frame ' + i + ' P' + (q.id + 1) + ' in ' + (q.action ? q.action.type : q.attackType || (q.ledge ? 'ledge' : q.hitstun > 0 ? 'hitstun' : 'none')) + (q.helpless ? '+helpless' : ''); } }
     for (const k of keys) g.keys[k] = false;
   }
   check('R634-3: no impossible flag combination in 4 x 6000 fuzz frames vs the CPU: shielding in the air or on an attack frame, jumpsquat while airborne, ledge + ground, action + attack, helpless on the ground, hitstun + attack, pending + attack, attackType without attackFrame (all 0)',
-    Object.values(inv).every(v => v === 0), JSON.stringify(inv));
+    Object.values(inv).every(v => v === 0), JSON.stringify(inv) + (Object.keys(where).length ? ' first: ' + JSON.stringify(where) : ''));
 }
 
 // ---------- 147. ROADMAP M1-CPU-01 part 2a: everything that names a slot follows cpuSlot / isCpu (verified at 4f7f4a2) ----------
@@ -4420,20 +4420,20 @@ function poseOf(g, q) {
   const RULES = { shieldAir: q => q.shielding && !q.onGround, jumpsquatAir: q => q.jumpsquat > 0 && !q.onGround, shieldAttack: q => q.shielding && q.attackFrame > 0,
     ledgeGround: q => q.ledge && q.onGround, actionAttack: q => !!q.action && q.attackFrame > 0, helplessGround: q => q.helpless && q.onGround,
     hitstunAttack: q => q.hitstun > 0 && q.attackFrame > 0, pendingAttack: q => !!q.pending && q.attackFrame > 0, typeWithoutFrame: q => !!q.attackType !== (q.attackFrame > 0) };
-  const inv = {}; Object.keys(RULES).forEach(k => { inv[k] = 0; });
+  const inv = {}, where = {}; Object.keys(RULES).forEach(k => { inv[k] = 0; });
   for (const s of [7919, 15838, 23757]) {
     seed = s;
     for (let run = 0; run < 4; run++) {
       const g = boot(); g.startMatch({ countdown: 0, settings: { p1: ['stick', 'zip', 'brick', 'stick'][run], p2: ['brick', 'stick', 'zip', 'zip'][run], level: run % 3, stage: run < 2 ? 'battlefield' : 'fd' } }); g.setCpu(true); ground(g);
       const keys = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyJ', 'KeyK', 'ShiftLeft', 'KeyZ'];
       for (let i = 0; i < 6000; i++) { if (i % 4 === 0) for (const k of keys) g.keys[k] = Math.random() < 0.18; g.update(); if (g.state() === 'gameOver') g.restartMatch();
-        for (const q of g.players) for (const k in RULES) if (RULES[k](q)) inv[k]++; }
+        for (const q of g.players) for (const k in RULES) if (RULES[k](q)) { inv[k]++; if (!where[k]) where[k] = 'seed ' + s + ' run ' + run + ' frame ' + i + ' P' + (q.id + 1) + ' in ' + (q.action ? q.action.type : q.attackType || (q.ledge ? 'ledge' : q.hitstun > 0 ? 'hitstun' : 'none')) + (q.helpless ? '+helpless' : ''); } }
       for (const k of keys) g.keys[k] = false;
     }
   }
   seed = saved;
   check('RDAD-2: the R634-3 flag invariants hold on 3 more fixed seeds (3 x 4 x 6000 fuzz frames vs the CPU; at dad0a6d shieldAir and jumpsquatAir occur on these seeds)',
-    Object.values(inv).every(x => x === 0), JSON.stringify(inv));
+    Object.values(inv).every(x => x === 0), JSON.stringify(inv) + (Object.keys(where).length ? ' first: ' + JSON.stringify(where) : ''));
 }
 
 // ---------- 150. ROADMAP M1-TOUCH-03b (M1-TOUCH-03 ASDI part, also the numpad): a held touch swipe or numpad key is a held C-stick for ASDI (verified at 877ced9, review 8b8265c) ----------

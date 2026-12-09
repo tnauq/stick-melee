@@ -1,3 +1,12 @@
+## 2026-12-09T11:47:00-06:00 [REVIEW] reviewed ff5df4e
+- Health: OK. index.html 3066 lines, unchanged since e1474ae; `REVIEWER=1 bash tools/check.sh` OK. Tests 617/617, TODO 0/14.
+- DEV_RULES violations: none (2 commits: `6645922` creates edits/M1-CPU-01b1a1.md, `ff5df4e` is its apply-edits rejection).
+- Rejected edit file: `edits/rejected/20261209-172131-M1-CPU-01b1a1.md` (R634-3 `helplessGround` 25). Its 3 blocks are correct (TODO passed); reproduced at ff5df4e and traced: all 25 frames are P1 in action `grabbed` with `helpless` true, i.e. the pre-existing grab bug RL02-1 fixes (3rd file rejected by it). M1-CPU-01b1a1: FAILED (not its own code); RL02-1, M1-MOV-03a: NOT ATTEMPTED.
+- Reorder: RL02-1 is now item 1; M1-CPU-01b1a1, M0-LEDGE-02a and M1-MOV-03a are `After: RL02-1` (tools/pass-order.txt), so check.sh refuses them until the grab fix lands. Specs otherwise unchanged (anchors still valid).
+- tests/sim.js: R634-3 and RDAD-2 details now end with `first: {...}` (run, frame, player, action of the first bad frame per invariant) so fuzz rejections are self-diagnosing.
+- Roadmap: no status changes (M0-LEDGE-02, M1-CPU-01, M1-MOV-03 stay ASSIGNED).
+- Lanes: Benjamin = M1-CPU-01b1a1, M1-CPU-01b1a2, M1-CPU-01b1b; Harper = RL02-1, M0-LEDGE-02a; Lucas = M1-MOV-03a.
+
 ## 2026-12-09T10:50:36-06:00 [REVIEW] reviewed e1474ae
 - Health: OK. index.html 3066 lines; REVIEWER=1 tools/check.sh OK.
 - Tests: 617/617; TODO 0/14 (all TODO lines of the 6 assigned items fail as expected).
