@@ -36,7 +36,7 @@ jobs:
           node-version: 22
       - name: Apply pending edit files
         run: |
-          set -u
+          set +e -u  # errors are handled explicitly; `git rebase --abort` with no rebase exits 128
           git config user.name "stick-melee-apply-edits"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           fresh() { git rebase --abort 2>/dev/null; git fetch -q origin main && git reset -q --hard origin/main && git clean -qfd edits view; }
