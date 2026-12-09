@@ -71,6 +71,12 @@ function actionPose(p) {
   return null;
 }
 
+// M1-HIT-07: a player in hitlag after being hit shakes sideways (presentation only); harder hits shake more
+function hitlagShake(p) {
+  if (!(p.hitstop > 0 && p.hitstun > 0)) return 0;
+  const amp = Math.min(6, 1.5 + (p.lastKB || 0) / 40);
+  return (p.hitstop % 2 ? 1 : -1) * amp;
+}
 function drawStick(p) {
   if ((p.pivotT || 0) > 3) ctx.globalAlpha = 0.6;
   const t = p.animT;
@@ -84,7 +90,7 @@ function drawStick(p) {
   const joints = poseViewer >= 0;
 
   const col = p.flash > 0 ? '#ffffff' : p.color;
-  const shakeX = (p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0) + (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0);
+  const shakeX = (p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0) + (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0) + hitlagShake(p);
   ctx.save();
   if (isIntangible(p) || p.invincible > 0) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
   ctx.translate(p.x + shakeX, p.y + leg.drop);
@@ -243,19 +249,4 @@ function hitlagNudge(p, dx, dy) {   // SDI / ASDI: move in <= 4-unit steps, stop
     if (platforms.some(q => q.main && nx > q.x - BODY_HALF_W && nx < q.x + q.w + BODY_HALF_W && ny + 40 > q.y && ny - 30 < q.y + (q.depth || q.h))) break;
     p.x = nx; p.y = ny;
   }
-}
-function applyASDI(p) {
-  const inp = p.input || {};
-  let sx = 0, sy = 0;
-  if (inp.cstickHeld) {
-    sx = inp.cstickHeld.x; sy = inp.cstickHeld.y;
-  } else {
-    sx = inp.stickX || 0; sy = inp.stickY || 0;
-    if (Math.hypot(sx, sy) <= 0.6) return;
-  }
-  const mag = Math.hypot(sx, sy);
-  if (mag === 0) return;
-  const ux = sx / mag, uy = sy / mag;
-  hitlagNudge(p, ux * ASDI_DIST, p.onGround ? 0 : uy * ASDI_DIST);
-  if (p.onGround && uy >= 0.6 && p.lastKB < 80 && p.kbVy < 0) p.kbVy = 0;
 }

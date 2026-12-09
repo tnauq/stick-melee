@@ -1,3 +1,18 @@
+function applyASDI(p) {
+  const inp = p.input || {};
+  let sx = 0, sy = 0;
+  if (inp.cstickHeld) {
+    sx = inp.cstickHeld.x; sy = inp.cstickHeld.y;
+  } else {
+    sx = inp.stickX || 0; sy = inp.stickY || 0;
+    if (Math.hypot(sx, sy) <= 0.6) return;
+  }
+  const mag = Math.hypot(sx, sy);
+  if (mag === 0) return;
+  const ux = sx / mag, uy = sy / mag;
+  hitlagNudge(p, ux * ASDI_DIST, p.onGround ? 0 : uy * ASDI_DIST);
+  if (p.onGround && uy >= 0.6 && p.lastKB < 80 && p.kbVy < 0) p.kbVy = 0;
+}
 function staledDamage(p, move, dmg) {
   const q = p.staleQueue || [];
   let sum = 0;
