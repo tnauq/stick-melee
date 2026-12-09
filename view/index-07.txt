@@ -68,7 +68,7 @@ function releaseGrab(holder, launchVictim) {
 
 function shieldBreak(p) {
   emit('sfx', 'shieldBreak');
-  startAction(p, 'shieldbreak');
+  startAction(p, 'shieldbreak', { dur: Math.max(0, 400 - Math.floor(p.hp)) + 90 });   // M0-DEF-01b: Melee (400 - %) + 90
   p.shieldHP = 0; p.vy = -9; p.onGround = false;
   effects.push({ kind: 'ring', x: p.x, y: p.y - 20, t: 0, dur: 18, color: '#0ff', r: 20 });
 }

@@ -1,3 +1,4 @@
+const IMPACT_KB = 120;
 function koEffects(p) {
   const x = Math.max(VIEW.x + 30, Math.min(VIEW.x + VIEW.w - 30, p.x));
   const y = Math.max(VIEW.y + 30, Math.min(VIEW.y + VIEW.h - 30, p.y));
