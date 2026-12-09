@@ -1,3 +1,8 @@
+## 2026-12-09T14:17:16-06:00 [IMPLEMENT] M1-GRAB-01b
+- Add AIR_RELEASE_VX=3, AIR_RELEASE_VY=-8 constants; airrelease action (dur 29); in stepAction timer expiry, if victim holds jump or up (and not pummel) start airrelease with air vel and onGround=false; distinct airrelease pose in actionPose.
+- TODO: M1-GRAB-01b: passes (with up held victim in airrelease, airborne, rises 20+, ends 30+ away, 27-30 frames, not helpless; grabber in release; pose distinct)
+- Deviation: none
+
 ## 2026-12-09T13:52:52-06:00 [REVIEW] reviewed 4d5235b
 - Health: OK. index.html 3071 lines (3066-3073 across the 9 commits since 1b4856e); script parses; `REVIEWER=1 bash tools/check.sh` OK.
 - Tests: 625/625 (5 TODO lines promoted to check: M1-CPU-01b1a1, M0-LEDGE-02a x3, M1-MOV-11a; new guard check M1-GRAB-01b (guard)); TODO 0/12, every line fails as expected at 4d5235b.
