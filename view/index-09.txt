@@ -67,15 +67,20 @@ function presentEvents() {
     else if (type === 'blood') spawnBlood(...args);
   }
 }
+function cpuBlankInput() { return { stickX: 0, stickY: 0, analog: true, move: 0, dash: false, up: false, down: false, dropFlick: false, jump: false, jumpPressed: false, attackHeld: false, specialHeld: false, attackPressed: false, specialPressed: false, smashFlick: false, shield: false, shieldPressed: false, grabPressed: false, cstick: null, cstickHeld: null, sideEdge: 0, downEdge: false, sdi: null }; }
+function cpuStick(inp, x, y) { inp.stickX = x; inp.stickY = y; inp.move = Math.abs(x) > STICK.move ? x : 0; inp.dash = Math.abs(x) > STICK.smash; inp.up = y < -STICK.tilt; inp.down = y > STICK.tilt; }
 function cpuThink(c, t) {
+  const M = c.cpu || (c.cpu = { shield: false, prevShield: false, jumpHold: 0, holdB: 0, ledgeWait: -1, giveUp: false, delay: [], frames: 0 });
+  const inp = c.input = cpuBlankInput();
+  if (!c.ledge) M.ledgeWait = -1;
+  const dummy = gameMode === 'training' && training.cpuMode !== 'cpu';
   const stage = platforms[0];
   // M1-CPU-02: basic reaction delay for reactive decisions
-  if (!c.cpuMem) c.cpuMem = { delay: [], frames: 0 };
   const rf = cpuLv().reactFrames || 20;
-  c.cpuMem.frames++;
+  M.frames++;
   // Store a delayed view of the target for reactive choices
-  const delayed = c.cpuMem.delay.length >= rf ? c.cpuMem.delay.shift() : null;
-  c.cpuMem.delay.push({ x: t.x, y: t.y, attackFrame: t.attackFrame, attackType: t.attackType, onGround: t.onGround, vy: t.vy, shielding: t.shielding });
+  const delayed = M.delay.length >= rf ? M.delay.shift() : null;
+  M.delay.push({ x: t.x, y: t.y, attackFrame: t.attackFrame, attackType: t.attackType, onGround: t.onGround, vy: t.vy, shielding: t.shielding });
   const view = delayed || t;   // use delayed if available, else current (own body always current)
   if (cpuEnabled && cpuLv().di && c.hitstun > 0) {
     const away = (view && view.x) ? (c.x < view.x ? -1 : 1) : (c.x < stage.x + stage.w / 2 ? 1 : -1);
