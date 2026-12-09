@@ -1,3 +1,10 @@
+## 2026-12-09T08:22:48-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b1
+- Skipped: the Change says "exactly the 8 steps of item 1 in review bb20f51 (`git show bb20f51:REVIEW.md` ...)". Implementer has no shell and cannot run git show or read the old review. This matches pre-filed F1 (blocker for the Benjamin lane; 4th pass with no edit file).
+- Current code (from view/ chunks): cpuThink still writes c.vx / startAction / c.shielding directly and calls wallJump(c)/startAttack; ledgeOptions has the else if (isCpu(p)) branch; simStep sets p.cpuLedgeWait and the CPU call is after the 2P block in the physics phase.
+- Needs the reviewer to rewrite items 1-3 so each is self-contained in REVIEW.md: no git commands, quote every SEARCH anchor character-for-character, name the view/index-NN.txt chunk it is in, and keep each item to at most ~8 SEARCH/REPLACE blocks.
+- No SEARCH/REPLACE blocks submitted; a partial rewrite would risk G1/G2 failures without the exact steps.
+- Deviation: none (item skipped pending self-contained spec)
+
 ## 2026-12-09T08:21:59-06:00 [IMPLEMENT] M0-DEF-01b
 - Shield break stun now uses Melee formula (400 - %) + 90 frames, min 90; mashing shortens by 3 frames per press edge (attack/special/jump/side/shield/down).
 - TODO: M0-DEF-01b: section 158 490/440/390/90 frames at 0/50/100/450% within 2, shield HP 30 after; 20 taps shorten by 60 within 3; held buttons by at most 3
