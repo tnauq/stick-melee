@@ -1,3 +1,15 @@
+## 2026-12-09T08:52:00-06:00 [REVIEW] reviewed 5f44953
+- Health: OK. index.html 3057 lines; REVIEWER=1 tools/check.sh OK; tools/browser-check.js OK.
+- Tests: 616/616 (+2: M0-DEF-01b x2 promoted to check()); TODO 0/8.
+- DEV_RULES violations: none (2 [MANUAL] owner commits, 2 edit-file submissions, 1 apply-edits code commit matching its diff, 1 SKIPPED entry, 2 bookkeeping). No rejected edit files.
+- Verified: M0-DEF-01b (543924b: stun 489 / 439 / 389 / 89 frames at 0 / 50 / 100 / 450%, 20 taps -60, held -3, HP 30 after). Skipped by the implementer: M1-CPU-01b1 (its spec pointed at an old review the implementer cannot read: owner finding F1, confirmed). Not attempted: M1-CPU-01b2, b3.
+- F1 fixed: the CPU chain is re-specified self-contained (every SEARCH text quoted, with its view/ chunk, at most 8 blocks per item). M1-CPU-01b1 split into M1-CPU-01b1a (brain call site in the input phase, c.cpu memory incl. the reaction-delay queue, training dummies and shield by input; 8 blocks) and M1-CPU-01b1b (ledge options, hold / grabbed, recovery drift, giveUp by input; 6 blocks). F2 done (anchors name view/ chunks).
+- tests/sim.js section 152: the 3 "M1-CPU-01b1:" TODO lines become 3 "M1-CPU-01b1a:" lines (adds: no c.cpuMem left, cpuThink before the physics loop; shield-dummy threshold 200 -> 120 frames because the dummy's held shield now breaks and the M0-DEF-01b stun is 490 frames) and 2 "M1-CPU-01b1b:" lines. All fail at 5f44953 as expected.
+- tools/browser-check.js: new TODO line "M1-TOUCH-01:" (CDP safe-area insets 47 / 47 / 21 at 6 sizes). Measured at 5f44953: #attack / #zbtn reach 6 px into the right inset (.btn 80 px content-box in 74 px grid columns).
+- ROADMAP: M0-DEF-01b -> DONE 543924b; M1-TOUCH-01 -> ASSIGNED 5f44953; M1-CPU-01 status notes the b1a / b1b split.
+- GDD: shield break stun in Systems and the deviation table.
+- Lanes: Benjamin = M1-CPU-01b1a -> M1-CPU-01b1b -> M1-CPU-01b2; Harper = M1-TOUCH-01; Lucas = empty. Backlog [READY]: M1-CPU-01b3 (self-contained 4-block spec).
+
 ## 2026-12-09T08:22:48-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b1
 - Skipped: the Change says "exactly the 8 steps of item 1 in review bb20f51 (`git show bb20f51:REVIEW.md` ...)". Implementer has no shell and cannot run git show or read the old review. This matches pre-filed F1 (blocker for the Benjamin lane; 4th pass with no edit file).
 - Current code (from view/ chunks): cpuThink still writes c.vx / startAction / c.shielding directly and calls wallJump(c)/startAttack; ledgeOptions has the else if (isCpu(p)) branch; simStep sets p.cpuLedgeWait and the CPU call is after the 2P block in the physics phase.

@@ -229,7 +229,7 @@ spec: `SHIELD_REGEN` 0.07; new constant `SHIELD_DMG_MULT = 0.7` used where `appl
 done when: measured regen 0.07/frame, a blocked 10% hit removes 7 HP, drain stays 0.28.
 
 ### M0-DEF-01b Shield break stun
-status: ASSIGNED 24fde3b (verified 2026-12-09 against SmashWiki "Stun (effect)": (400 - p) + 90, minimum 90, mashing -3 frames per input in games after 64; Melee-specific mash value not separately stated, recorded as such in the GDD deviation table; CPU mash waits for M1-CPU)
+status: DONE 543924b (verified review 5f44953: section 158, 489 / 439 / 389 / 89 frames at 0 / 50 / 100 / 450%, 20 taps -60, held -3; verified 2026-12-09 against SmashWiki "Stun (effect)": (400 - p) + 90, minimum 90, mashing -3 frames per input in games after 64; Melee-specific mash value not separately stated, recorded as such in the GDD deviation table; CPU mash waits for M1-CPU)
 area: def   deps: M0-DEF-01a   size: S
 why: Split from M0-DEF-01 (2026-12-05). Melee: the broken shield launches the player upward and stuns for `(400 - percent) + 90` frames (SmashWiki "Stun"), shortened by mashing [verify the frames per input]. Ours: a fixed 180-frame `shieldbreak` action, `vy = -9`.
 spec: Stun length from the Melee formula, mash reduces it (same input rule as grab escape), CPU mash by level (M1-CPU). After the stun, shield HP 30 (already).
@@ -839,7 +839,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED a45eca0 (part 2b = M1-CPU-01b1..b3; parts 1, 2a verified earlier)
+status: ASSIGNED a45eca0 (part 2b = M1-CPU-01b1a, b1b, b2, b3; b1 split into b1a / b1b at review 5f44953 because the implementer has no shell and its spec pointed at an old review; parts 1, 2a verified earlier)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.
@@ -962,7 +962,7 @@ done when: a test stubbing `vibrationActuator` counts calls with the expected ma
 ## M1 touch
 
 ### M1-TOUCH-01 Touch control audit at 4 phone sizes
-status: TODO (no longer blocked: tools/browser-check.js checks every touch control inside the viewport and non-overlapping at 844x390, 667x375, 932x430, 915x412, 1024x768, 1180x820 since review 634a977, all pass; left: safe-area insets via env(safe-area-inset-*) and viewport-fit=cover; the 3-row button grid now covers the right Battlefield platform at 667x375)
+status: ASSIGNED 5f44953 (safe-area part: viewport-fit=cover and env(safe-area-inset-*) on #ui / #czone / #pausebtn exist since the 12-06 batch; measured at 5f44953 with CDP safe-area insets 47 / 47 / 21: #attack and #zbtn reach 6 px into the right inset at all 6 sizes because .btn is 80 px wide (content-box border) in 74 px grid columns; tools/browser-check.js TODO line "M1-TOUCH-01:". no longer blocked: tools/browser-check.js checks every touch control inside the viewport and non-overlapping at 844x390, 667x375, 932x430, 915x412, 1024x768, 1180x820 since review 634a977, all pass; left: safe-area insets via env(safe-area-inset-*) and viewport-fit=cover; the 3-row button grid now covers the right Battlefield platform at 667x375)
 area: touch   deps: -   size: S
 why: Only 844x390 and 667x375 are checked. Common sizes also include 932x430 (iPhone Pro Max), 915x412 (Android), 1024x768 (tablet landscape) and 1180x820 (iPad). Notches and home indicators take space (safe areas).
 spec: Add these sizes to browser-check. Use CSS `env(safe-area-inset-*)` for the button positions.

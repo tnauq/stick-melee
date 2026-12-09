@@ -4512,7 +4512,7 @@ function poseOf(g, q) {
     { mode: 'training', cpuMode: 'attack', lv: 5, stage: 'fd', slot: 1, f: 'stick', frames: 600 },
   ];
   const changed = { s1: {}, neu: {}, rec: {} }; const ctxCalls = { s1: 0, neu: 0, rec: 0 };
-  let calls = 0, frames = 0, takeoffs = 0, noSquat = 0, drops = 0, dropNoLag = 0, cpuObj = 0, trainShield = 0; const noSquatAt = [], dropNoLagAt = [];
+  let calls = 0, frames = 0, takeoffs = 0, noSquat = 0, drops = 0, dropNoLag = 0, cpuObj = 0, cpuMemLeft = 0, trainShield = 0; const noSquatAt = [], dropNoLagAt = [];
   const saved = seed;
   runs.forEach((o, ri) => {
     seed = 1000 + ri * 7;
@@ -4547,18 +4547,24 @@ function poseOf(g, q) {
     }
     for (const k in g.keys) g.keys[k] = false;
     if (c.cpu && typeof c.cpu === 'object') cpuObj++;
+    if (c.cpuMem !== undefined) cpuMemLeft++;
   });
   seed = saved;
   const html2 = html; const body = name => { const i = html2.indexOf('function ' + name + '('); return i < 0 ? '' : html2.slice(i, html2.indexOf('\n}\n', i)); };
   const think = body('cpuThink'), ledge = body('ledgeOptions'), sim = body('simStep');
   const simP2 = /\bp2\.(shielding|input\.\w+\s*=|input\s*=)|startAttack\(p2|cpuThink\(p2/.test(sim);
-  // ---- b1 ----
-  todo('M1-CPU-01b1: cpuThink runs in the input phase on every update that steps the players (>= 95%), leaves a per-slot c.cpu object, and changes nothing but c.input / c.cpu in every call outside the neutral and recovery branches (training shield / jump / attack dummies, actions incl. hold / grabbed, ledge, hitstun DI); the shield dummy still shields',
-    calls >= 0.95 * frames && cpuObj === runs.length && ctxCalls.s1 > 500 && Object.keys(changed.s1).length === 0 && trainShield > 200, JSON.stringify({ calls, frames, cpuObj, ctxCalls, trainShield, changedS1: changed.s1 }));
-  todo('M1-CPU-01b1: the CPU drops its shield through shieldrelease (or a roll / spot dodge / grab / jump), never straight to idle, in the same 6 runs (10+ drops)',
+  // ---- b1 (review 5f44953: split into b1a = brain call site / c.cpu / dummies / shield by input, b1b = actions / ledge / giveUp / drift) ----
+  const iThink = sim.indexOf('cpuThink('), iPhys = sim.indexOf('if (p.hitstop > 0) { if (p.hitstop === 1)');
+  todo('M1-CPU-01b1a: cpuThink runs on >= 95% of updates (training dummy modes included) and before the physics loop of simStep, leaves a per-slot c.cpu object and no c.cpuMem in all 6 runs; the shield dummy shields 120+ of 600 frames',
+    calls >= 0.95 * frames && cpuObj === runs.length && cpuMemLeft === 0 && trainShield >= 120 && iThink > 0 && iThink < iPhys, JSON.stringify({ calls, frames, cpuObj, cpuMemLeft, trainShield, iThink, iPhys }));
+  todo('M1-CPU-01b1a: the CPU drops its shield through shieldrelease (or a roll / spot dodge / grab / jump), never straight to idle, in the same 6 runs (10+ drops)',
     drops >= 10 && dropNoLag === 0, JSON.stringify({ drops, dropNoLag, dropNoLagAt }));
-  todo('M1-CPU-01b1: ledgeOptions has no isCpu branch; simStep sets no cpuLedgeWait and drives no CPU field directly (no p2.shielding / p2.input writes, no startAttack(p2, no cpuThink(p2, : the training modes live in cpuThink)',
-    ledge.length > 50 && !ledge.includes('isCpu(') && !sim.includes('cpuLedgeWait') && !simP2, JSON.stringify({ ledgeIsCpu: ledge.includes('isCpu('), simLedgeWait: sim.includes('cpuLedgeWait'), simP2 }));
+  todo('M1-CPU-01b1a: simStep drives no CPU field directly (no p2.shielding / p2.input writes, no startAttack(p2, no cpuThink(p2, : the training modes live in cpuThink)',
+    sim.length > 500 && !simP2, JSON.stringify({ simP2 }));
+  todo('M1-CPU-01b1b: cpuThink changes nothing but c.input / c.cpu in every call outside the neutral and recovery branches (training shield / jump / attack dummies, actions incl. hold / grabbed, ledge, hitstun DI)',
+    ctxCalls.s1 > 500 && Object.keys(changed.s1).length === 0, JSON.stringify({ ctxCalls, changedS1: changed.s1 }));
+  todo('M1-CPU-01b1b: ledgeOptions has no isCpu branch; simStep sets no cpuLedgeWait',
+    ledge.length > 50 && !ledge.includes('isCpu(') && !sim.includes('cpuLedgeWait'), JSON.stringify({ ledgeIsCpu: ledge.includes('isCpu('), simLedgeWait: sim.includes('cpuLedgeWait') }));
   // ---- b2 ----
   todo('M1-CPU-01b2: cpuThink changes nothing but c.input / c.cpu in the neutral branch (ground / air approach, jumps, grabs, smashes, normals, shield dice), and every CPU take-off from the ground goes through jumpsquat (10+ take-offs, none on a frame after jumpsquat 0)',
     ctxCalls.neu > 1000 && Object.keys(changed.neu).length === 0 && takeoffs >= 10 && noSquat === 0, JSON.stringify({ neuCalls: ctxCalls.neu, changedNeu: changed.neu, takeoffs, noSquat, noSquatAt }));
@@ -4741,9 +4747,9 @@ function breakStun(pct, script) {
   const held = breakStun(0, () => ({ KeyJ: true, ArrowLeft: true }));          // held buttons / stick are not mashing
   const near = (x, y, d) => Math.abs(x - y) <= d;
   const r = { s0, s50, s100, s450, mash, held };
-  todo('M0-DEF-01b: shield break stun lasts (400 - percent) + 90 frames without mashing: 490 / 440 / 390 at 0 / 50 / 100% (within 2), 90 at 450% (minimum); shield HP 30 afterwards',
+  check('M0-DEF-01b: shield break stun lasts (400 - percent) + 90 frames without mashing: 490 / 440 / 390 at 0 / 50 / 100% (within 2), 90 at 450% (minimum); shield HP 30 afterwards',
     s0.broke && near(s0.len, 490, 2) && near(s50.len, 440, 2) && near(s100.len, 390, 2) && near(s450.len, 90, 2) && s0.free && s0.hpAfter === 30, JSON.stringify(r));
-  todo('M0-DEF-01b: 20 mash presses (attack taps) shorten the stun by 60 frames (within 3); holding attack + a stick direction the whole time shortens it by at most 3',
+  check('M0-DEF-01b: 20 mash presses (attack taps) shorten the stun by 60 frames (within 3); holding attack + a stick direction the whole time shortens it by at most 3',
     mash.broke && held.broke && near(s0.len - mash.len, 60, 3) && Math.abs(s0.len - held.len) <= 3, JSON.stringify({ s0: s0.len, mash: mash.len, held: held.len }));
 }
 

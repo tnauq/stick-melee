@@ -46,6 +46,23 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
     if (errs.length) fails.push(`${w}x${h} touch: page errors: ${errs.join(' | ')}`);
     await ctx.close();
   }
+  // ROADMAP M1-TOUCH-01 (review 5f44953): with iPhone-landscape safe-area insets emulated (CDP Emulation.setSafeAreaInsetsOverride:
+  // left 47, right 47, bottom 21, top 0) every touch control lies inside the safe area at all 6 sizes. Measured at 5f44953: the .btn
+  // boxes are 80 px wide (74 + 2 x 3 px border, content-box) in 74 px grid columns, so #attack / #zbtn reach 6 px into the right inset.
+  { const bad = [];
+    for (const [w, h] of [[844, 390], [667, 375], [932, 430], [915, 412], [1024, 768], [1180, 820]]) {
+      const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage();
+      const cdp = await ctx.newCDPSession(pg); let ok = true;
+      try { await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, left: 47, right: 47, bottom: 21 } }); } catch (e) { ok = false; }
+      if (!ok) { bad.push('no-override'); await ctx.close(); break; }
+      await pg.goto(file); await pg.waitForTimeout(200);
+      await pg.evaluate(() => { startMatch({ countdown: 0 }); }); await pg.waitForTimeout(150);
+      const r = await pg.evaluate(() => [...document.querySelectorAll('#ui .btn'), document.getElementById('joystick'), document.getElementById('czone'), document.getElementById('pausebtn')].filter(Boolean)
+        .map(e => { const q = e.getBoundingClientRect(); return { id: e.id, l: q.left, t: q.top, r: q.right, b: q.bottom }; }));
+      r.forEach(q => { if (q.l < 47 - 0.5 || q.r > w - 47 + 0.5 || q.b > h - 21 + 0.5 || q.t < -0.5) bad.push(`${w}x${h}:${q.id}(${Math.round(q.l)}..${Math.round(q.r)},${Math.round(q.b)})`); });
+      await ctx.close();
+    }
+    console.log((bad.length ? 'TODO-FAIL' : 'TODO-PASS') + '  M1-TOUCH-01: with safe-area insets left 47 / right 47 / bottom 21 every touch button, the joystick, #czone and #pausebtn lie inside the safe area at all 6 sizes  (' + JSON.stringify(bad.slice(0, 8)) + ')'); }
   await b.close(); out.forEach(l => console.log(l));
   if (fails.length) { fails.forEach(f => console.log('FAIL  ' + f)); process.exitCode = 1; } else console.log('OK: browser check passed');
 })();
