@@ -26,6 +26,7 @@ function actionPose(p) {
     case 'landing': return { arms: A(40, 70, -20, 60), stance: { near: 13, far: -13 }, drop: Math.min(12, 4 + a.dur * 0.35) * (1 - f * 0.5), tilt: 4 };
     case 'shieldrelease': return { arms: A(55, 90, 45, 100), stance: { near: 14, far: -12 }, drop: 6, tilt: 2 };
     case 'release': return { arms: A(-30, 30, -50, 30), stance: { near: 4, far: -18 }, drop: 4, tilt: -10 };
+    case 'airrelease': return { arms: A(150, 40, 120, 40), fk: [40, 70, -30, 50], drop: 0, tilt: -20 };   // thrown clear: arms up, legs tucked
     case 'runturn': return { arms: A(-50, 30, -70, 20), stance: { near: 28, far: -10 }, drop: 12, tilt: -22 };
     case 'shieldbreak': {
       const sway = Math.sin(t * 0.12) * 10;

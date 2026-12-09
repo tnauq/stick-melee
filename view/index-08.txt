@@ -1,3 +1,4 @@
+const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
 function ledgeOptions(p) {
   const inp = p.input || {};
   const side = ledgeSide(p), toward = -side;

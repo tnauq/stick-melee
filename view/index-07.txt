@@ -1,4 +1,5 @@
 const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28, SHIELD_REGEN = 0.07, SHIELD_DMG_MULT = 0.7, POWERSHIELD_FRAMES = 4, RELEASE_PUSH = 6, WAVELAND_SIDE = 0.3, RESPAWN_INVINCIBLE = 120, PUMMEL_DMG = 3;
+const AIR_RELEASE_VX = 3, AIR_RELEASE_VY = -8;   // M1-GRAB-01b: air release velocity (estimate; SmashWiki "Grab release" gives no numbers)
 const LCANCEL_WINDOW = 7, TECH_WINDOW = 20;
 const CHARGE_MAX = 60, CHARGE_HOLD = 0, CHARGE_BONUS = 0.367; // Melee: full charge = 1.367x damage, up to 60 frames
 const AIR_LANDING_LAG = { nair: 14, fair: 22, bair: 20, dair: 26, uair: 18, nspecial: 12, sspecial: 12, dspecial: 16 };
@@ -24,6 +25,7 @@ const ACTIONS = {
   throw:       { dur: 24 },
   grabbed:     { dur: 100000 },
   release:     { dur: 29 },
+  airrelease:  { dur: 29 },              // M1-GRAB-01b: forced air release, 29 frames like the ground release
   tech:        { dur: 26, inv: [0, 20] },
   techroll:    { dur: 30, inv: [0, 22] },
   walltech:    { dur: 18, inv: [0, 14] },
@@ -161,8 +163,9 @@ function stepAction(p) {
       if (a.type === 'pummel' && a.t === 6) { v.hp = Math.min(999, v.hp + PUMMEL_DMG); pushStale(p, 'pummel'); v.hitstop = hitlagFrames(PUMMEL_DMG); p.hitstop = hitlagFrames(PUMMEL_DMG); v.hudShake = 6; emit('particles', v.x, v.y - 30, 4, p.facing); emit('blood', v.x, v.y - 30, 3, p.facing, -0.5, 2); emit('sfx', 'hit', PUMMEL_DMG, false); }
       if (a.type !== 'throw') {
         g.timer--;
-        if (g.timer <= 0) { const v = players[g.victim]; releaseGrab(p, false); startAction(p, 'release'); startAction(v, 'release');
-          p.vx = -p.facing * RELEASE_PUSH; v.vx = p.facing * RELEASE_PUSH; v.facing = -p.facing; }
+            if (g.timer <= 0) { const v = players[g.victim], air = a.type !== 'pummel' && !!(v.input && (v.input.jump || v.input.up)); releaseGrab(p, false); startAction(p, 'release'); startAction(v, air ? 'airrelease' : 'release');
+              p.vx = -p.facing * RELEASE_PUSH; v.vx = p.facing * (air ? AIR_RELEASE_VX : RELEASE_PUSH); v.facing = -p.facing;
+              if (air) { v.vy = AIR_RELEASE_VY; v.onGround = false; } }   // M1-GRAB-01b: jump / up held by the victim = air release (not while pummelled)
       }
       if (a.type === 'pummel' && a.t >= a.dur && p.grabInfo) { startAction(p, 'hold'); return false; }
       break;
@@ -247,4 +250,3 @@ function onLand(p, was) {
 
 // Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
 // Melee rules: auto-drop after LEDGE_HANG_MAX frames; at 100%+ the getup/roll/attack take LEDGE_SLOW_EXTRA more frames (same intangibility).
-const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
