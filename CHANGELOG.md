@@ -1,3 +1,7 @@
+## 2026-12-09T09:20:00-06:00 [REVIEW] owner decision 28 recorded: no idle lanes
+- ROADMAP: decision 28 (owner, in the reviewer session): every lane gets work each pass; blocked items are flagged and the lane gets the next unblocked item, if needed with `After:` another lane's item instead of staying empty.
+- DEV_RULES "Lanes" paragraph updated. The reviewer's scheduled prompt now follows decisions 27 and 28. The current pass's empty Lucas lane is filled at the next review.
+
 ## 2026-12-09T09:10:00-06:00 [REVIEW] owner decision 27 recorded; M0-LEDGE-02 data filled in
 - ROADMAP: new "Owner decisions (2026-12-09)" section, decision 27 (owner, in the reviewer session): where no public Melee frame data exists, use a sensible estimate, logged in the GDD deviation table as `estimate`; no pirated game copies.
 - ROADMAP: the 16 items marked "blocked: Melee frame data not found" are no longer blocked (research again per item, else estimate).

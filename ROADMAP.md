@@ -42,6 +42,8 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 ## Owner decisions (2026-12-09, binding; given by the owner in the reviewer session)
 27. **Sensible estimates where no Melee data exists.** For every value marked [verify] or "Melee frame data not found", the reviewer first searches public sources (SmashWiki per-character frame-data pages, the community frame-data spreadsheets, Smashboards frame-data threads). If no source gives the value, the reviewer picks a sensible estimate (from the closest move or fighter that does have data, keeping Melee's proportions), writes the test on it, and lists it in the GDD "Deviations from Melee" table marked `estimate` so it can be replaced later. An item is no longer BLOCKED only because data is missing. No pirated game copies are used; extracting data from a disc the owner owns is allowed.
 
+28. **No idle lanes.** Every implementer lane (Benjamin, Harper, Lucas) gets work in every pass. A blocked item is flagged (`BLOCKED <reason>` here, listed in REVIEW.md) and its lane gets the next unblocked item instead (any later item whose deps are DONE, from a later milestone if needed). If the only candidates share edit sites with another lane's item, the reviewer assigns one anyway with `After:` that item rather than leaving the lane empty.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
