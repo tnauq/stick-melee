@@ -1,3 +1,8 @@
+## 2026-12-09T13:18:43-06:00 [IMPLEMENT] M1-CPU-01b1a1
+- Added cpuBlankInput and cpuStick helpers above cpuThink; renamed CPU memory from c.cpuMem to c.cpu (M object with delay/frames); onLand reads p.cpu instead of p.cpuMem. Nothing else changes; CPU behavior identical this stage.
+- TODO: M1-CPU-01b1a1: every versus run leaves c.cpu with a delay array and frames > 0, no c.cpuMem; onLand and cpuThink contain no cpuMem; cpuBlankInput and cpuStick exist
+- Deviation: none
+
 ## 2026-12-09T12:49:39-06:00 [REVIEW] reviewed 1b4856e
 - Health: OK. index.html 3066 lines at every commit since ff5df4e; `REVIEWER=1 bash tools/check.sh` OK. Tests 619/619 (2 TODO lines promoted), TODO 0/13.
 - DEV_RULES violations: none (6 commits: 2 edit-file submissions, 2 apply-edits commits whose diffs match their specs, 2 bookkeeping commits). No new rejected edit files.
