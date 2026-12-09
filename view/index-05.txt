@@ -1,0 +1,298 @@
+function staledDamage(p, move, dmg) {
+  const q = p.staleQueue || [];
+  let sum = 0;
+  for (let i = 0; i < q.length; i++) if (q[i] === move) sum += 0.09 - 0.01 * i;
+  return dmg * (1 - sum);
+}
+function pushStale(p, move) {
+  p.staleQueue = [move].concat(p.staleQueue || []).slice(0, 9);
+}
+function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
+  if (victim.invincible > 0) { attacker.hitstop = Math.max(attacker.hitstop || 0, hitlagFrames(dmg)); emit('particles', victim.x, victim.y - 20, 4, 0); return; }
+  if (gameMode === 'training' && !isCpu(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
+  victim.diPending = false; victim.dashT = 0; victim.running = false;
+  victim.asdiPending = false;
+  if (victim.shielding || victim.shieldStun > 0) {
+    const powershield = victim.shieldAge >= 1 && victim.shieldAge <= POWERSHIELD_FRAMES;
+    if (powershield) { victim.powershieldT = 12; victim.flash = 6; emit('powershield', victim.id); }
+    else victim.shieldHP -= dmg * SHIELD_DMG_MULT;   // Melee: blocked hits damage the shield, not your %
+    if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
+    emit('sfx', 'block');
+    const shieldStun = Math.floor((dmg + 4.45) / 2.235);
+    victim.shieldStun = shieldStun;
+    victim.hitstop = hitlagFrames(dmg);
+    attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
+    const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
+    victim.vx += dir * Math.min(10.5, 0.284 * dmg + 1.26);
+    if (attacker.onGround) attacker.vx -= dir * (0.368 * dmg + 0.105);
+    emit('particles', (attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 6, dir);
+    shake = Math.min(6, 2 + Math.floor(dmg / 5));
+    return;
+  }
+  let dealt = dmg;
+  if (opts.move) {
+    if (!(attacker.attackType === opts.move && attacker.staleHit)) {   // first connect of this use of the move
+      attacker.staleMult = staledDamage(attacker, opts.move, 1);       // read the queue BEFORE pushing
+      pushStale(attacker, opts.move);
+      if (attacker.attackType === opts.move) attacker.staleHit = true;
+    }
+    dealt = dmg * attacker.staleMult;
+  }
+  victim.hp = Math.min(999, victim.hp + dealt);
+  // Armor: if victim's current move has armor and this hit is under threshold during the window, absorb without KB
+  if (victim.attackType && victim.attackFrame > 0) {
+    const atk = atkData(victim);
+    if (atk.armor && atk.armor.frames && victim.attackFrame >= atk.armor.frames[0] && victim.attackFrame <= atk.armor.frames[1] && dealt <= (atk.armor.threshold || 0)) {
+      const lag = hitlagFrames(dealt);
+      victim.hitstop = lag; attacker.hitstop = Math.max(attacker.hitstop || 0, lag);
+      victim.flash = 4;
+      emit('particles', victim.x, victim.y - 20, 3, 0);
+      return; // no knockback, move continues
+    }
+  }
+  const wt = victim.s ? victim.s.weight : WEIGHT;
+  let kb = opts.setKB != null ? setKB(opts.setKB, bkb, kbg, wt) : meleeKB(victim.hp, dmg, bkb, kbg, wt);
+  // Training mode: combo counter and lastMove
+  if (gameMode === 'training' && !isCpu(attacker)) {
+    if (victim.hitstun > 0) { training.combo++; training.comboDmg += dealt; } else { training.combo = 1; training.comboDmg = dealt; }
+    const live = attacker.attackFrame > 0 && attacks[attacker.attackType];
+    const atk = live ? atkData(attacker) : null;
+    const name = live ? attacker.attackType : (attacker.action ? (attacker.action.kind || attacker.action.type) : 'hit');
+    training.lastMove = { type: name, startup: atk ? atk.startup : 0, active: atk ? atk.active : 0, recovery: atk ? atk.recovery : 0, dmg: dmg, kb: kb, hitstun: Math.floor(kb * 0.4) };
+  }
+  // Jab reset: a weak hit on a knocked-down player forces a vulnerable getup instead of a launch.
+  if (victim.action && victim.action.type === 'knockdown' && kb < 70) {
+    victim.lastKB = kb;
+    startAction(victim, 'jabreset');
+    victim.hitstop = hitlagFrames(dmg, !!opts.electric); attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
+    emit('particles', victim.x, victim.y + 20, 6, 0);
+    return;
+  }
+  // Crouch cancel: crouching takes 2/3 knockback; weak hits can't lift you off the ground.
+  const cc = victim.crouching && victim.onGround;
+  if (cc) kb *= 2 / 3;
+  victim.lastKB = kb; victim.lastCC = cc;
+  // angle from "away from the attacker", 0 = horizontal, 90 = up, 270 = down. 361 is the Sakurai angle.
+  if (angle === 361) angle = !victim.onGround ? 45 : kb <= 32 ? 0 : kb >= 32.1 ? 44 : 44 * (kb - 32) / 0.1;
+  const rad = (angle * Math.PI) / 180;
+  const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
+  // Compute launch vector from rad and dir directly for exact zero at 0 deg
+  victim.kbVx = Math.cos(rad) * dir * kb * KB_SPEED;
+  victim.kbVy = -Math.sin(rad) * kb * KB_SPEED;
+  let launch = Math.atan2(-victim.kbVy, victim.kbVx);  // consistent
+  if (victim.onGround && victim.kbVy > 0 && kb > 80) { victim.kbVx *= 0.8; victim.kbVy *= -0.8; launch = Math.atan2(-victim.kbVy, victim.kbVx); }
+  // DI: the VICTIM's own stick rotates the launch toward the stick, up to 18 deg,
+  // scaled by how perpendicular the stick is to the launch direction.
+  victim.vx = 0; victim.vy = 0;
+  victim.baseLaunch = launch;
+  victim.launch = launch;
+  // diPending set later; no immediate applyDI
+  victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
+  if (kb > IMPACT_KB && !settings.reduceFlash) impactT = 2;
+  victim.tumble = kb > 80;                  // Melee tumble threshold
+  victim.meteorT = (angle >= 260 && angle <= 280 && !victim.onGround) ? 7 : -1;
+  victim.diPending = !(victim.onGround && victim.kbVy >= 0);
+  if (gameMode === 'training') victim.diShowT = 60;
+  victim.asdiPending = true;
+  victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
+  attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
+  victim.attackFrame = 0; victim.attackType = null; victim.heavy = false; victim.chargeMult = 1; victim.jumpsquat = 0;   // a hit cancels the victim's move completely
+  victim.ledge = false;
+  victim.helpless = false;
+  victim.pending = null;
+  if (victim.grabInfo) releaseGrab(victim, false);
+  if (victim.action && victim.action.type !== 'grabbed') victim.action = null;
+  victim.shielding = false;
+  victim.shieldStun = 0;
+  victim.fastFalling = false;
+  let hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
+  if (attacker.attackType === "bair") hitDir = -attacker.facing;
+  const isSp = !!(attacker.attackType && SPECIAL_MOVES.has(attacker.attackType));
+  const pal = isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;
+  emit('blood', victim.x, victim.y - 30, Math.min(30, 3 + Math.round(dmg * 1.2)), Math.cos(launch), -Math.sin(launch), 3 + kb * 0.035);
+  emit('sfx', 'hit', dmg, isSp);
+  victim.hudShake = 10;
+  emit('particles', (attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8 + Math.floor(dmg / 2), hitDir, pal);
+  shake = Math.min(8, 3 + Math.floor(dmg / 4));
+}
+
+function startAttack(p, type, heavy = false, chargeMult = 1) {
+  // M1-ATK-02 jab2 chain — allow before commit check
+  if (type === 'jab' && p.attackType === 'jab' && p.attackFrame >= 5 && p.attackFrame <= 9) {
+    type = 'jab2';
+  } else if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
+  if ((p.pivotT || 0) > 0 && (type === 'ftilt' || type === 'jab' || type === 'fsmash')) p.facing = -p.facing;
+  p.attackType = type;
+  p.heavy = !!heavy;
+  p.chargeMult = chargeMult;
+  p.attackAir = !p.onGround;
+  if (!p.onGround && p.s && p.s.djc && p.djRise && p.vy < 0) p.vy = 0;
+  p.djRise = false;
+  p.stepIn = !!(p.input && p.input.move && Math.sign(p.input.move) === p.facing);
+  p.attackFrame = 1;
+  p.hitThisMove = false; /* isolation */
+  p.staleHit = false;
+  p.hitLog = {};
+  p.ledge = false;
+}
+
+// Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
+// Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
+const mkInState = () => ({ lastTapDir: 0, lastTapAge: 99, prevKx: 0, kbDash: false, prevShield: false, prevSide: 0, prevDown: false, prevKC: false,
+  prevGrab: false, prevOct: -1, prevCstickDir: -1, prevJump: false, prevKeyAttack: false, prevKeySpecial: false });
+const inState = [mkInState(), mkInState()];
+// Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
+const KEYMAP_1P = { left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], jump: ['KeyI'],
+  attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft', 'ShiftRight'], grab: ['KeyZ'],
+  cUp: ['Numpad8'], cLeft: ['Numpad4'], cRight: ['Numpad6'], cDown: ['Numpad2'] };
+const KEYMAPS_2P = [ // P1 has jump
+  { left: ['KeyA'], right: ['KeyD'], up: ['KeyW'], down: ['KeyS'], jump: ['KeyI'], attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft'], grab: ['KeyZ'] },
+  { left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'], attack: ['Numpad1', 'Comma'], special: ['Numpad2', 'Period'],
+    shield: ['Numpad3', 'Slash', 'ShiftRight'], grab: ['Numpad0', 'Semicolon'] }
+];
+function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
+const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown'];
+function activeKeymap(set) {
+  const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
+  const out = Object.assign({}, base);
+  const binds = settings.bindings && settings.bindings[set];
+  if (binds) for (const a of BIND_ACTIONS) if (Array.isArray(binds[a])) out[a] = binds[a];
+  return out;
+}
+function bindingConflicts(set) {
+  const km = activeKeymap(set);
+  const byKey = {};
+  for (const a of BIND_ACTIONS) for (const k of (km[a] || [])) {
+    if (!byKey[k]) byKey[k] = [];
+    byKey[k].push(a);
+  }
+  const conflicts = [];
+  for (const k in byKey) if (byKey[k].length > 1) conflicts.push(k + ': ' + byKey[k].join(' / '));
+  return conflicts;
+}
+const BIND_SETS = ['1p', '2p0', '2p1'], BIND_SET_NAMES = { '1p': '1P keyboard', '2p0': 'P1 (2P)', '2p1': 'P2 (2P)' }; let bindSet = '1p', bindCapture = null, controlsOpen = false;
+function refreshControls() {
+  $('c-set').textContent = 'Set: ' + BIND_SET_NAMES[bindSet];
+  for (const a of BIND_ACTIONS) {
+    const el = $('c-' + a);
+    if (el) el.textContent = bindCapture === a ? a + ': press a key (Esc cancels)' : a + ': ' + ((activeKeymap(bindSet)[a] || []).join(' ') || '-');
+  }
+  $('c-warn').textContent = bindingConflicts(bindSet).length ? 'Conflict: ' + bindingConflicts(bindSet).join(', ') : '';
+}
+
+// slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
+const STICK = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5 };
+function sampleP1Input(p, slot = 0) {
+  const S = inState[slot], two = isTwoP();
+  const KM = activeKeymap(two ? '2p' + slot : '1p');
+  const T = slot === 0 ? touch : { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
+  const k = c => !!keys[c], any = list => list.some(k);
+  const kx = (any(KM.right) ? 1 : 0) - (any(KM.left) ? 1 : 0);
+  const ky = (any(KM.down) ? 1 : 0) - (any(KM.up) ? 1 : 0);
+  // double-tap detection
+  S.lastTapAge++;
+  if (kx !== 0 && kx !== S.prevKx) {
+    S.kbDash = (kx === S.lastTapDir && S.lastTapAge <= 15);
+    S.lastTapDir = kx; S.lastTapAge = 0;
+  }
+  if (kx === 0) S.kbDash = false;
+  S.prevKx = kx;
+  let analog = slot === 0 && joyActive && Math.hypot(joyDx, joyDy) > (settings.touchDeadzone ?? STICK.activeTouch);
+  let stickX = analog ? joyDx : kx;
+  let stickY = analog ? joyDy : ky;
+  // Gamepad (standard mapping, first connected). ORs with keyboard/touch.
+  let gpAttack = false, gpSpecial = false, gpJump = false, gpGrab = false, gpShield = false, cstick = null, cstickHeld = null;
+  if (typeof navigator !== 'undefined' && navigator.getGamepads) {
+    const pads = navigator.getGamepads();
+    const padList = pads ? Array.from(pads).filter(Boolean) : [];
+    // 1P: the first connected pad drives P1. 2P: the first pad is P1's, the second is P2's.
+    const mine = two ? (padList[slot] ? [padList[slot]] : []) : padList.slice(0, 1);
+    for (let i = 0; i < mine.length; i++) {
+      const gp = mine[i];
+      const dz = STICK.deadzone;
+      let gsx = gp.axes[0] || 0, gsy = gp.axes[1] || 0;
+      if (Math.hypot(gsx, gsy) < dz) { gsx = 0; gsy = 0; }
+      if (Math.abs(gsx) > Math.abs(stickX) || Math.abs(gsy) > Math.abs(stickY)) {
+        stickX = gsx; stickY = gsy; analog = Math.hypot(gsx, gsy) > dz;
+      }
+      const b = idx => gp.buttons[idx] && (gp.buttons[idx].pressed || (gp.buttons[idx].value || 0) > STICK.button);
+      const bv = idx => gp.buttons[idx] && (gp.buttons[idx].value || 0);
+      const lay = padLayout(), any = list => list.some(b);
+      if (!padMenuLock) {   // A/B that just pressed a menu button stay ignored until released
+        gpAttack = gpAttack || any(lay.attack);
+        gpSpecial = gpSpecial || any(lay.special);
+        gpJump = gpJump || any(lay.jump);
+      }
+      gpGrab = gpGrab || any(lay.grab);
+      gpShield = gpShield || bv(6) > STICK.trigger || bv(7) > STICK.trigger;
+      const rsx = gp.axes[2] || 0, rsy = gp.axes[3] || 0;
+      let dir = -1;
+      if (Math.hypot(rsx, rsy) > STICK.cstick) {
+        cstickHeld = { x: rsx, y: rsy };
+        // 8-way index (0..7). atan2(y,x): 0=right, increasing CCW; map to 0-7.
+        const ang = Math.atan2(-rsy, rsx); // invert y so up is positive
+        dir = Math.round(ang / (Math.PI / 4)) & 7;
+      }
+      if (dir >= 0 && S.prevCstickDir < 0) cstick = { x: rsx, y: rsy };
+      S.prevCstickDir = dir;
+      break;
+    }
+  }
+  // Smash flick detection
+  const mag = Math.max(Math.abs(stickX), Math.abs(stickY));
+  S.lowAge = mag < STICK.tilt ? 0 : (S.lowAge || 0) + 1;
+  if (mag >= STICK.smash && S.lowAge <= (analog ? 2 : 1) && !S.flickHeld) {
+    S.flickT = 0; S.flickHeld = true;
+  } else S.flickT = (S.flickT === undefined ? 99 : S.flickT + 1);
+  if (mag < STICK.smash) S.flickHeld = false;
+  const smashFlick = S.flickT <= (analog ? 2 : 0);
+  // Tap-jump: up jumps. On the analog stick, a gentle tilt up (0.35-0.6) is "up" for attacks without jumping.
+  // Touch C-stick zone
+  if (slot === 0 && T.cstickQ && !cstick) { cstick = T.cstickQ; touch.cstickQ = null; }
+  // Keyboard C-stick (numpad 8/4/6/2 in 1P)
+  const kcx = (any(KM.cRight || []) ? 1 : 0) - (any(KM.cLeft || []) ? 1 : 0), kcy = (any(KM.cDown || []) ? 1 : 0) - (any(KM.cUp || []) ? 1 : 0);
+  if ((kcx || kcy) && !S.prevKC && !cstick) cstick = { x: kcx, y: kcy };
+  S.prevKC = !!(kcx || kcy);
+  if (!cstickHeld && slot === 0 && T.cstickHold) cstickHeld = T.cstickHold;
+  if (!cstickHeld && (kcx || kcy)) { const m = Math.hypot(kcx, kcy); cstickHeld = { x: kcx / m, y: kcy / m }; }
+  S.downLow = stickY < STICK.tilt ? 0 : (S.downLow || 0) + 1; S.downTapAge = (S.downTapAge ?? 99) + 1;
+  let dropFlick = false;
+  if (analog) { dropFlick = stickY >= 0.6875 && S.downLow <= 2 && !S.dropHeld; }
+  else if (ky > 0 && !(S.prevKy > 0)) { dropFlick = S.downTapAge <= 15; S.downTapAge = 0; }
+  S.dropHeld = stickY >= 0.6875; S.prevKy = ky;
+  const tapJump = settings.tapJump !== false; const jump = (tapJump && (analog ? stickY < -STICK.smash : ky < 0)) || gpJump || !!T.jump || any(KM.jump || []);
+  const attackHeld = any(KM.attack) || T.attack || gpAttack;
+  const grabHeld = any(KM.grab) || gpGrab || !!T.grab;
+  const specialHeld = any(KM.special) || T.special || gpSpecial;
+  p.input = {
+    stickX, stickY, analog,
+    move: Math.abs(stickX) > STICK.move ? stickX : 0,
+    dash: analog ? Math.abs(stickX) > STICK.smash : S.kbDash,
+    up: stickY < -STICK.tilt,
+    down: stickY > STICK.tilt,
+    dropFlick,
+    jump,
+    jumpPressed: jump && !S.prevJump,
+    attackHeld, specialHeld,
+    attackPressed: (attackHeld && !S.prevKeyAttack) || !!T.attackQueued,
+    specialPressed: (specialHeld && !S.prevKeySpecial) || !!T.specialQueued,
+    smashFlick,
+    shield: any(KM.shield) || T.shield || gpShield,
+    grabPressed: grabHeld && !S.prevGrab,
+    cstick, cstickHeld,
+  };
+  const shield = p.input.shield;
+  const side = Math.abs(stickX) > STICK.smash ? Math.sign(stickX) : 0;
+  const downNow = stickY > STICK.smash;
+  p.input.shieldPressed = shield && !S.prevShield;
+  p.input.sideEdge = side !== 0 && side !== S.prevSide ? side : 0;   // "flick" left/right
+  p.input.downEdge = downNow && !S.prevDown;
+  // SDI: a new stick direction (8-way) past 0.6 = one nudge
+  const oct = Math.hypot(stickX, stickY) > STICK.smash ? Math.round(Math.atan2(stickY, stickX) / (Math.PI / 4)) & 7 : -1;
+  p.input.sdi = oct >= 0 && oct !== S.prevOct ? { x: Math.cos(oct * Math.PI / 4), y: Math.sin(oct * Math.PI / 4) } : null;
+  S.prevOct = oct;
+  S.prevShield = shield; S.prevSide = side; S.prevDown = downNow; S.prevGrab = grabHeld;
+  S.prevJump = jump; S.prevKeyAttack = attackHeld; S.prevKeySpecial = specialHeld;
+}
+
+// Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].

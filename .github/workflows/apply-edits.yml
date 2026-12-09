@@ -1,16 +1,19 @@
-# Mobile implementer path (owner decision 2026-12-08, DEV_RULES "Mobile path").
+# Mobile implementer path (owner decisions 2026-12-08, DEV_RULES "Mobile path").
 # The implementer (Grok app) has no shell; its GitHub connector truncates large files. So it commits a small
 # edit file edits/<ID>.md and this workflow applies it to index.html, runs tools/check.sh (implementer mode:
 # tests, order, CHANGELOG rules, pre-commit hook) and commits only if everything passes.
 #   accepted -> commit "<ID>: ..." (index.html + CHANGELOG.md), edit file moved to edits/done/
 #   rejected -> nothing applied, edit file moved to edits/rejected/ with the reason appended at the bottom
-# Every run processes ALL pending edits/*.md (so a cancelled queued run loses nothing), in tools/pass-order.txt order.
+# Every run processes ALL pending edits/*.md in tools/pass-order.txt order, and an hourly sweep picks up
+# anything a failed or cancelled run left behind. It also keeps view/ (read-only chunks of index.html) current.
 name: apply-edits
 
 on:
   push:
     branches: [main]
     paths: ['edits/*.md']
+  schedule:
+    - cron: '15 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -36,21 +39,18 @@ jobs:
           set -u
           git config user.name "stick-melee-apply-edits"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          sync() { git -c core.hooksPath=/dev/null pull -q --rebase origin main; }
-          push() { for i in 1 2 3 4; do git push -q origin HEAD:main && return 0; sleep 5; sync; done; return 1; }
+          fresh() { git rebase --abort 2>/dev/null; git fetch -q origin main && git reset -q --hard origin/main && git clean -qfd edits view; }
           order() {
             ls edits/*.md 2>/dev/null | grep -v '/README.md$' | while read -r f; do
-              id=$(sed -nE '1s/^[[:space:]]*ITEM:[[:space:]]*(SKIPPED[[:space:]]+)?([^[:space:]]+).*/\2/p' "$f")
+              id=$(sed -nE '1,3s/^[[:space:]*`]*ITEM[*`]*:[*`]*[[:space:]]*(SKIPPED[[:space:]]+)?([A-Za-z0-9-]+).*/\2/p' "$f" | head -1)
               rank=$(grep -v '^#' tools/pass-order.txt 2>/dev/null | cut -f1 | grep -nxF "$id" | cut -d: -f1)
               printf '%03d\t%s\n' "${rank:-999}" "$f"
             done | sort | cut -f2
           }
-          sync
-          for f in $(order); do
-            [ -f "$f" ] || continue
-            sync
-            base=$(basename "$f")
-            cp index.html /tmp/index.bak; cp CHANGELOG.md /tmp/changelog.bak
+          # One edit file, start to push, on a fresh copy of main. Returns 0 when pushed (accepted or rejected).
+          one() {
+            f=$1; base=$(basename "$f")
+            fresh; [ -f "$f" ] || return 0
             ok=0
             if python3 tools/apply_edits.py "$f" > /tmp/out.txt 2>&1; then
               if bash tools/check.sh > /tmp/check.txt 2>&1; then ok=1; else cat /tmp/check.txt >> /tmp/out.txt; fi
@@ -59,19 +59,34 @@ jobs:
             if [ $ok = 1 ]; then
               msg=$(grep -m1 '^APPLIED' /tmp/out.txt | sed 's/^APPLIED //' | cut -c1-120)
               git add index.html CHANGELOG.md
-              git commit -q -m "$msg" || { echo "commit refused"; git reset -q; ok=0; cp /tmp/index.bak index.html; cp /tmp/changelog.bak CHANGELOG.md; }
+              git commit -q -m "$msg" || { echo "pre-commit hook refused" >> /tmp/out.txt; ok=0; git reset -q --hard origin/main; }
             fi
             mkdir -p edits/done edits/rejected
             if [ $ok = 1 ]; then
               git mv "$f" "edits/done/$base"
+              python3 tools/make_view.py && git add -A view
               git -c core.hooksPath=/dev/null commit -q -m "edits: $base applied"
             else
-              cp /tmp/index.bak index.html; cp /tmp/changelog.bak CHANGELOG.md
+              git checkout -q -- index.html CHANGELOG.md
               dest="edits/rejected/$(date +%Y%m%d-%H%M%S)-$base"
               git mv "$f" "$dest"
               { echo; echo "# REJECTED $(TZ=America/Chicago date -Iseconds) (nothing was applied)"; echo '```'; grep -vE '^(PASS|TODO-PASS) ' /tmp/out.txt | tail -40; echo '```'; } >> "$dest"
               git add "$dest"
               git -c core.hooksPath=/dev/null commit -q -m "edits: $base rejected"
             fi
-            push || { echo "::error::push failed"; exit 1; }
+            git push -q origin HEAD:main
+          }
+          fresh
+          for f in $(order); do
+            done_=0
+            for attempt in 1 2 3; do
+              if one "$f"; then done_=1; break; fi
+              echo "push raced with another commit; retrying $f on the new main ($attempt)"; sleep 10
+            done
+            [ $done_ = 1 ] || echo "::warning::could not push $f; the hourly sweep will retry"
           done
+          # keep view/ in step with index.html even after [MANUAL] commits
+          fresh; python3 tools/make_view.py
+          if [ -n "$(git status --porcelain view)" ]; then
+            git add -A view && git -c core.hooksPath=/dev/null commit -q -m "view: regenerate from index.html" && git push -q origin HEAD:main || echo "::warning::view push raced; next run retries"
+          fi

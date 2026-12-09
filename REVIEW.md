@@ -5,6 +5,10 @@ Tests: 614/614 (node tests/sim.js); TODO 0/8 (all TODO lines of items 1-4 fail a
 Roadmap: M0 46/49, M1 66/128, M2 0/66, M3 0/63, M4 0/34, M5 0/17, P 0/10
 DEV_RULES violations since last review (5548ed3; 6 commits): none. `96c89aa` / `0d5e39a` create only `edits/M1-GRAB-06-2.md` / `edits/M1-ATK-12-2.md` (mobile path); `0d7cfdd` / `a8ef874` are apply-edits commits (index.html 3053 -> 3053 -> 3056 lines, CHANGELOG prepended only, messages match the diffs); `21c8825` / `24fde3b` are bookkeeping. ROADMAP.md (3477 lines), tests/, tools/, GDD.md and .github/ untouched by the implementer. No new file in edits/rejected/.
 
+## Pre-filed findings (owner, 2026-12-09)
+- F1 (blocker for the Benjamin lane): item 1's Change says "exactly the 8 steps of item 1 in review bb20f51 (`git show bb20f51:REVIEW.md`)". The implementer has no shell and cannot run git, so it cannot read that spec; this is the likely reason the chain has had no edit file for 4 passes. Rewrite items 1-3 so each spec is self-contained in REVIEW.md: no git commands, quote every anchor, and name the `view/index-NN.txt` chunk it is in. Keep each item to at most ~8 SEARCH/REPLACE blocks (one edit file); split M1-CPU-01b1 into smaller items with `After:` links if it is bigger.
+- F2: new since 07:50: `view/` (chunked read-only copy of index.html, `tools/make_view.py`), an hourly sweep in apply-edits, and whitespace-tolerant SEARCH matching (DEV_RULES "Mobile path"). Point anchors at `view/` chunks from now on.
+
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |

@@ -27,16 +27,19 @@ def reject(msg):
     sys.exit(1)
 
 def main(path):
-    raw = open(path, encoding="utf-8").read().replace("\r\n", "\n")
+    raw = open(path, encoding="utf-8-sig").read().replace("\r\n", "\n")
+    # Tolerate chat formatting: code-fence lines (index.html has none) and **ITEM:** / `ITEM:` decoration.
+    raw = "\n".join(l for l in raw.split("\n") if not re.match(r"^\s*```[\w-]*\s*$", l))
+    raw = re.sub(r"^\s*[*`]*(ITEM|CHANGELOG)[*`]*:[*`]*", r"\1:", raw, flags=re.M)
     m = re.match(r"\s*ITEM:\s*(SKIPPED\s+)?([A-Z0-9]+(?:-[A-Za-z0-9]+)+)\s*\n", raw)
     if not m:
         reject("first line must be 'ITEM: <ID>' or 'ITEM: SKIPPED <ID>'.")
     skipped, item = bool(m.group(1)), m.group(2)
     rest = raw[m.end():]
-    cm = re.match(r"CHANGELOG:\s*\n((?:[ \t]*-.*\n?)+)", rest)
+    cm = re.match(r"\s*CHANGELOG:\s*\n((?:[ \t]*[-*\u2022].*\n?)+)", rest)
     if not cm:
         reject("second section must be 'CHANGELOG:' followed by '- ' bullet lines.")
-    bullets = [l.rstrip() for l in cm.group(1).splitlines() if l.strip()]
+    bullets = ["- " + re.sub(r"^\s*[-*\u2022]\s*", "", l).rstrip() for l in cm.group(1).splitlines() if l.strip()]
     body = rest[cm.end():]
     blocks = re.findall(r"<<<<<<< SEARCH\n(.*?)\n?=======\n(.*?)\n?>>>>>>> REPLACE", body, re.S)
     leftovers = re.sub(r"<<<<<<< SEARCH\n.*?>>>>>>> REPLACE", "", body, flags=re.S)
@@ -52,6 +55,19 @@ def main(path):
         if not search.strip():
             reject(f"block {i}: empty SEARCH text.")
         n = src.count(search)
+        if n == 0:
+            # Fallback: the same lines with only leading/trailing whitespace differing (a common copy error).
+            sl = [l.strip() for l in search.split("\n")]
+            lines = src.split("\n")
+            st = [l.strip() for l in lines]
+            hits = [k for k in range(len(lines) - len(sl) + 1) if st[k:k + len(sl)] == sl]
+            if len(hits) == 1:
+                k = hits[0]
+                lines[k:k + len(sl)] = repl.split("\n")
+                src = "\n".join(lines)
+                print(f"block {i}: matched ignoring indentation (line {k + 1})")
+                continue
+            n = len(hits)
         if n != 1:
             first = search.strip().splitlines()[0][:100]
             hint = ""

@@ -1,0 +1,255 @@
+function resetPositions() {
+  platforms = getPlatforms();
+  const main = platforms[0];
+  players[0].x = main.x + main.w * 0.3;
+  players[0].y = main.y - 40;
+  players[1].x = main.x + main.w * 0.7;
+  players[1].y = main.y - 40;
+  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; p.attackFrame = 0; p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; /* isolation: single-hit early-out strengthened */ p.wallJumped = false; p.wallT = 0; });
+}
+resetPositions();
+
+const attacks = {
+  jab: { startup: 2, active: 2, recovery: 4, dmg: 5, bkb: 10, kbg: 50, angle: 361 },  // tighter
+  jab2: { startup: 3, active: 2, recovery: 6, dmg: 6, bkb: 12, kbg: 60, angle: 361 },
+  ftilt: { startup: 4, active: 3, recovery: 8, dmg: 9, bkb: 6, kbg: 100, angle: 361 },
+  utilt: { startup: 4, active: 3, recovery: 9, dmg: 8, bkb: 26, kbg: 122, angle: 85 },   // uppercut
+  dtilt: { startup: 3, active: 2, recovery: 7, dmg: 8, bkb: 20, kbg: 70, angle: 20 },
+  nair: { startup: 3, active: 3, recovery: 10, dmg: 12, bkb: 20, kbg: 100, angle: 361, autocancel: 8 },
+  fair: { autocancel: 10, startup: 5, active: 4, recovery: 12, dmg: 12, bkb: 10, kbg: 100, angle: 35 },
+  bair: { autocancel: 12, startup: 4, active: 3, recovery: 10, dmg: 11, bkb: 10, kbg: 100, angle: 35 },  // angles are relative to "away from attacker"
+  dair: { autocancel: 12, startup: 6, active: 3, recovery: 12, dmg: 10, bkb: 15, kbg: 90, angle: 270 },
+  dsmash: { startup: 6, active: 4, recovery: 16, dmg: 14, bkb: 30, kbg: 95, angle: 20 },
+  // B specials (Melee-style): neutral, side, up (recovery), down
+  nspecial: { startup: 8, active: 3, recovery: 16, dmg: 10, bkb: 20, kbg: 80, angle: 40 },
+  sspecial: { startup: 6, active: 4, recovery: 14, dmg: 12, bkb: 25, kbg: 80, angle: 30, selfVel: 11 },
+  uspecial: { startup: 4, active: 6, recovery: 14, dmg: 8, bkb: 40, kbg: 60, angle: 80, rise: 17 },
+  dspecial: { startup: 5, active: 8, recovery: 16, dmg: 9, bkb: 15, kbg: 70, angle: 270, groundAngle: 35, stomp: 16 },
+  fsmash: { startup: 7, active: 4, recovery: 16, dmg: 18, bkb: 25, kbg: 95, angle: 40 },
+  usmash: { startup: 6, active: 4, recovery: 14, dmg: 15, bkb: 32, kbg: 97, angle: 85 },
+  uair: { autocancel: 10, startup: 4, active: 3, recovery: 10, dmg: 11, bkb: 0, kbg: 100, angle: 85 },
+  dashatk: { startup: 5, active: 3, recovery: 12, dmg: 9, bkb: 30, kbg: 60, angle: 45 }
+};
+// Hitboxes: circles anchored to a joint ('hand' = lead hand, 'foot' = near foot, 'body' = p.x, p.y).
+// dx is along the facing direction, dy is down. Live only on active frames (see activeHitboxes).
+const HITBOXES = {
+  jab:      [{ joint: 'hand', dx: 12, dy: 0, r: 12 }, { joint: 'body', dx: 34, dy: 22, r: 12 }, { joint: 'body', dx: 18, dy: -20, r: 10 }],   // low circle: jab reset on a downed opponent
+  jab2:     [{ joint: 'hand', dx: 18, dy: 4, r: 14 }, { joint: 'body', dx: 30, dy: 10, r: 12 }],
+  ftilt:    [{ joint: 'hand', dx: 22, dy: 0, r: 14 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
+  utilt:    [{ joint: 'hand', dx: 14, dy: -4, r: 16 }, { joint: 'body', dx: 8, dy: -40, r: 14 }],
+  dtilt:    [{ joint: 'foot', dx: 0, dy: -2, r: 10 }],
+  nair:     [{ joint: 'body', dx: 0, dy: -5, r: 34 }, { joint: 'body', dx: 20, dy: 0, r: 26 }],
+  fair:     [{ joint: 'hand', dx: 20, dy: 0, r: 16 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
+  bair:     [{ joint: 'hand', dx: -14, dy: 0, r: 16 }, { joint: 'body', dx: -16, dy: -20, r: 12 }],
+  dair:     [{ joint: 'body', dx: 0, dy: 52, r: 18 }],
+  dsmash:   [{ joint: 'body', dx: 40, dy: 22, r: 18 }, { joint: 'body', dx: -40, dy: 22, r: 18 }, { joint: 'body', dx: 0, dy: 22, r: 18 }],
+  nspecial: [{ joint: 'hand', dx: 16, dy: 0, r: 16 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
+  sspecial: [{ joint: 'hand', dx: 10, dy: 0, r: 14 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
+  uspecial: [{ joint: 'hand', dx: 0, dy: -4, r: 18 }, { joint: 'body', dx: 0, dy: -10, r: 26 }],
+  dspecial: [{ joint: 'body', dx: 0, dy: 30, r: 48 }],
+  fsmash:   [{ joint: 'hand', dx: 30, dy: 4, r: 16 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
+  usmash:   [{ joint: 'hand', dx: 0, dy: -6, r: 20 }, { joint: 'body', dx: 0, dy: -50, r: 30 }],
+  uair:     [{ joint: 'hand', dx: 0, dy: -4, r: 16 }, { joint: 'body', dx: 0, dy: -55, r: 30 }],
+  dashatk:  [{ joint: 'hand', dx: 10, dy: 0, r: 14 }, { joint: 'body', dx: 16, dy: -20, r: 12 }]
+};
+for (const t in HITBOXES) attacks[t].hitboxes = HITBOXES[t];
+// World-space hitbox circles of p's current attack; empty outside its active frames.
+function activeHitboxes(p) {
+  if (!p.attackFrame || !p.attackType || !attacks[p.attackType]) return [];
+  const atk = atkData(p);
+  if (p.attackFrame <= atk.startup || p.attackFrame > atk.startup + atk.active) return [];
+  const hand = handWorld(p), foot = footWorld(p);
+  const list = (attacks[p.attackType].hitboxes || []).map(h => {
+    const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : { x: p.x, y: p.y };
+    return { x: o.x + h.dx * p.facing, y: o.y + h.dy, r: h.r };
+  });
+  if (p.hbPrev && p.hbPrev.type === p.attackType && p.hbPrev.frame === p.attackFrame - 1 && p.hbPrev.list) {
+    list.forEach((h, i) => { if (p.hbPrev.list[i]) { h.px = p.hbPrev.list[i].x; h.py = p.hbPrev.list[i].y; } });
+  }
+  return list;
+}
+// Light vs heavy: tap the button = light, hold it HEAVY_HOLD frames = heavy.
+// On the ground, heavy A is a different move (smash). Aerials and specials get a heavy version:
+// slower and stronger.
+const HEAVY_HOLD = 8; // frames (~133 ms)
+const DJ_CANCEL = 3;  // frames after an up-jump in the air where A/B cancels it (tap-jump up-air)
+function heavyOf(a) {
+  return Object.assign({}, a, {
+    startup: a.startup + 3, recovery: a.recovery + 4,
+    dmg: Math.round(a.dmg * 1.4), bkb: a.bkb * 1.15, kbg: a.kbg * 1.1,
+    selfVel: a.selfVel && a.selfVel * 1.35, rise: a.rise && a.rise * 1.25, stomp: a.stomp && a.stomp * 1.2
+  });
+}
+function atkData(p, hb) {
+  let a = attacks[p.attackType];
+  const ov = p.s && p.s.moves && p.s.moves[p.attackType];   // per-fighter unique moves (FIGHTERS[key].moves)
+  if (ov) a = Object.assign({}, a, ov);
+  if (hb) {
+    if (hb.dmg != null) a = Object.assign({}, a, { dmg: hb.dmg });
+    if (hb.bkb != null) a = Object.assign({}, a, { bkb: hb.bkb });
+    if (hb.kbg != null) a = Object.assign({}, a, { kbg: hb.kbg });
+    if (hb.angle != null) a = Object.assign({}, a, { angle: hb.angle });
+  }
+  if (p.heavy) a = heavyOf(a);
+  const mult = (p.chargeMult || 1) * (p.s ? p.s.power : 1);
+  if (mult !== 1) a = Object.assign({}, a, { dmg: Math.round(a.dmg * mult) });
+  return a;
+}
+
+let fxSeed = 0x9e3779b9; function fxRandom() { fxSeed = (fxSeed * 1664525 + 1013904223) >>> 0; return fxSeed / 4294967296; }
+function spawnParticles(x, y, n, dir = 0, palette = null) {
+  for (let i = 0; i < n; i++) {
+    const spread = (fxRandom() - 0.5) * 10;
+    particles.push({
+      x, y,
+      vx: spread + dir * 4 + (fxRandom() - 0.5) * 3,
+      vy: (fxRandom() - 0.5) * 8 - 3,
+      life: 14 + fxRandom() * 10,
+      color: palette ? palette[Math.floor(fxRandom() * palette.length)] : (fxRandom() > 0.6 ? '#fff' : (fxRandom() > 0.5 ? '#ff0' : '#f80'))
+    });
+  }
+}
+
+// ---------- Articulated arms (shoulder -> elbow -> hand) ----------
+// Angles in degrees, facing-local, y down. S: 0 = hanging down, 90 = forward, 180 = up, <0 = behind.
+// E: elbow bend relative to the upper arm, 0 = straight, + bends forward/up. Clamped 0..150.
+const UPPER_ARM = 15, FOREARM = 14;
+const ARM_POSES = {
+  //            near arm [S, E]            far arm [S, E]
+  idle:    { near: [45, 125],                far: [30, 140] },   // fighting guard: both fists up by the chin
+  jump:    { near: [140, 20],                far: [120, 30] },
+  fall:    { near: [100, 40],                far: [70, 40] },
+  helpless: { near: [170, 10],               far: [160, 15] },
+  fastfall: { near: [150, 40],               far: [130, 40] },
+  shield:  { near: [70, 120],                far: [60, 120] },
+  hitstun: { near: [-40, 20],                far: [-60, 30] },
+  ledge:   { near: [130, 15],                far: [120, 20] },
+  teeter:  { near: [150, 40],                far: [-130, 40] },
+};
+// Attacks: wind-up held through startup, strike on active frames, then ease back.
+const ATTACK_ARMS = {
+  jab:     { wind: [50, 120],  strike: [95, 0],   far: [30, 140] },   // straight lead-hand punch from guard; rear hand stays up
+  ftilt:   { wind: [55, 115],  strike: [95, 0],   far: [35, 135] },  // stepping cross: lunges in from guard, rear hand stays up
+  fsmash:  { wind: [210, 100], strike: [135, 0],  far: [30, 140] },   // haymaker: cocked up behind the head, wide overhand arc to head height
+  utilt:   { wind: [15, 125],  strike: [128, 45], far: [35, 135] },  // uppercut: fist cocked low at the hip, drives up to finish in front of the chin; rear hand guards
+  usmash:  { wind: [30, 120],  strike: [135, 15], far: [30, 120], farStrike: [125, 20] },
+  dtilt:   { wind: [15, 20],   strike: [10, 0],   far: [-15, 10] },   // leg sweep: hands posted near the floor
+  dashatk: { wind: [50, 90],   strike: [90, 0],   far: [-50, 30] },
+  nair:    { wind: [90, 0],    strike: [90, 0],   far: [-90, 0] },
+  fair:    { wind: [160, 30],  strike: [60, 10],  far: [-30, 40] },
+  bair:    { wind: [-100, 0],  strike: [-100, 0], far: [40, 60] },
+  dair:    { wind: [160, 20],  strike: [20, 0],   far: [160, 20], farStrike: [20, 0] },
+  uair:    { wind: [60, 60],   strike: [135, 10], far: [-20, 40] },
+  dsmash:  { wind: [20, 120],  strike: [40, 0],   far: [-40, 120], farStrike: [-40, 0] },
+  nspecial:{ wind: [-30, 120], strike: [90, 0],   far: [-60, 30] },
+  sspecial:{ wind: [30, 90],   strike: [90, 0],   far: [-45, 20] },
+  uspecial:{ wind: [40, 120],  strike: [135, 0],  far: [-30, 40] },
+  dspecial:{ wind: [130, 30],  strike: [20, 0],   far: [130, 30], farStrike: [-20, 0] },
+};
+const clampE = e => Math.max(0, Math.min(150, e));
+let poseViewer = -1; // debug: press P to cycle poses on P1 (joints drawn as dots)
+const POSE_VIEW_LIST = Object.keys(ARM_POSES).concat(Object.keys(ATTACK_ARMS).map(k => k + ':strike'));
+
+// Target arm angles for a player this frame: { nS, nE, fS, fE, snap }
+function armTarget(p) {
+  const t = p.animT;
+  if (p.id === 0 && poseViewer >= 0) {
+    const name = POSE_VIEW_LIST[poseViewer];
+    if (name.endsWith(':strike')) { const A = ATTACK_ARMS[name.split(':')[0]]; const f = A.farStrike || A.far; return { nS: A.strike[0], nE: A.strike[1], fS: f[0], fE: f[1] }; }
+    const P = ARM_POSES[name]; return { nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] };
+  }
+  const pose = (P) => ({ nS: P.near[0], nE: P.near[1], fS: P.far[0], fE: P.far[1] });
+  const ap = actionPose(p);
+  if (ap) return Object.assign({}, ap.arms, { snap: !!(p.action && /grab|throw|pummel|ledgeattack/.test(p.action.type)) });
+  if (p.ledge) return pose(ARM_POSES.ledge);
+  if (p.attackFrame > 0 && p.attackType && ATTACK_ARMS[p.attackType]) {
+    const atk = atkData(p), A = atk.arms || ATTACK_ARMS[p.attackType], f = p.attackFrame;
+    if (f <= atk.startup) return { nS: A.wind[0], nE: A.wind[1], fS: A.far[0], fE: A.far[1] };
+    if (f <= atk.startup + atk.active) { const fs = A.farStrike || A.far; return { nS: A.strike[0], nE: A.strike[1], fS: fs[0], fE: fs[1], snap: true }; }
+    // recovery: fall through to the movement pose and ease back
+  }
+  if (p.tumble) {
+    const ph = t * 0.35;
+    return { nS: Math.sin(ph) * 90, nE: 60 + Math.sin(ph * 1.3) * 30, fS: Math.sin(ph + Math.PI) * 90, fE: 60 + Math.sin(ph * 1.3 + Math.PI) * 30 };
+  }
+  if (p.hitstun > 0) return pose(ARM_POSES.hitstun);
+  if (p.shielding) return pose(ARM_POSES.shield);
+  if (p.teeter && p.onGround) return pose(ARM_POSES.teeter);
+  if (!p.onGround) {
+    if (p.helpless) return pose(ARM_POSES.helpless);
+    if (p.fastFalling) return pose(ARM_POSES.fastfall);
+    return pose(p.vy < 0 ? ARM_POSES.jump : ARM_POSES.fall);
+  }
+  if (Math.abs(p.vx) > p.s.dash * 0.7) {
+    const ph = t * 0.185;
+    return { nS: 10 + Math.sin(ph + Math.PI) * 50, nE: 80, fS: 10 + Math.sin(ph) * 50, fE: 80 };
+  }
+  const bob = Math.sin(t * 0.075) * 4;   // idle, walking and crouching keep the guard up
+  return { nS: ARM_POSES.idle.near[0] + bob, nE: ARM_POSES.idle.near[1], fS: ARM_POSES.idle.far[0] + bob, fE: ARM_POSES.idle.far[1] };
+}
+
+// Called once per sim frame (skipped during hitstop, so swings freeze on impact).
+function updateArms(p) {
+  p.animT++;
+  const tg = armTarget(p);
+  const k = tg.snap ? 0.7 : 0.45; // ~3 frames to settle, strikes land faster
+  if (!p.arm) p.arm = { nS: tg.nS, nE: tg.nE, fS: tg.fS, fE: tg.fE };
+  for (const key of ['nS', 'nE', 'fS', 'fE']) p.arm[key] += (tg[key] - p.arm[key]) * k;
+  p.arm.nE = clampE(p.arm.nE); p.arm.fE = clampE(p.arm.fE);
+}
+
+// Joint positions in facing-local space relative to the shoulder.
+function armJoints(S, E) {
+  const s = S * Math.PI / 180, e = (S + clampE(E)) * Math.PI / 180;
+  const ex = UPPER_ARM * Math.sin(s), ey = UPPER_ARM * Math.cos(s);
+  return { ex, ey, hx: ex + FOREARM * Math.sin(e), hy: ey + FOREARM * Math.cos(e) };
+}
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = v => Math.round(v * f).toString(16).padStart(2, '0');
+  return '#' + c((n >> 16) & 255) + c((n >> 8) & 255) + c(n & 255);
+}
+
+function drawArm(shoulderY, S, E, color, joints) {
+  const j = armJoints(S, E);
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(j.ex, shoulderY + j.ey);
+  ctx.lineTo(j.hx, shoulderY + j.hy);
+  ctx.stroke();
+  if (joints) {
+    ctx.fillStyle = '#ff0';
+    for (const [x, y] of [[0, 0], [j.ex, j.ey], [j.hx, j.hy]]) { ctx.beginPath(); ctx.arc(x, shoulderY + y, 2.5, 0, Math.PI * 2); ctx.fill(); }
+  }
+}
+
+// ---------- Articulated legs (hip -> knee -> foot) ----------
+// Angles in degrees, facing-local, y down. H: hip angle, 0 = straight down, + = forward.
+// K: knee bend, 0 = straight, + folds the shin BACK (knees only bend one way). Clamped 0..150.
+// On the ground, feet are planted with 2-bone IK; in the air, legs use fixed FK poses.
+const THIGH = 21, SHIN = 21;
+const clampK = k => Math.max(0, Math.min(150, k));
+// Ground stances: foot positions (forward-positive x, hip-relative) + how far the hips drop.
+const GROUND_STANCE = {
+  idle:    { near: 11, far: -11, drop: 0 },
+  crouch:  { near: 15, far: -15, drop: 20 },   // low enough to duck the head-height haymaker
+  shield:  { near: 13, far: -12, drop: 4 },
+  hitstun: { near: 6,  far: -16, drop: 4 },
+  jumpsquat: { near: 12, far: -10, drop: 9 },
+  land:    { near: 13, far: -13, drop: 8 },
+  jab:     { near: 13, far: -11, drop: 2 },
+  ftilt:   { near: 24, far: -18, drop: 5 },                       // long lunge stance
+  utilt:   { near: 14, far: -12, drop: 0, windDrop: 14 },          // uppercut: sink low, then rise through the punch
+  dtilt:   { near: 36, far: -6, drop: 22, sweep: [-10, 36] },   // leg sweep: near foot sweeps along the floor
+  fsmash:  { near: 20, far: -19, drop: 2 },
+  usmash:  { near: 12, far: -12, drop: 0, windDrop: 10 },
+  dashatk: { near: 21, far: -17, drop: 6 },
+  dsmash:  { near: 18, far: -18, drop: 10 },
+  nspecial:{ near: 16, far: -14, drop: 4 },
+  sspecial:{ near: 19, far: -15, drop: 4 },
+  uspecial:{ near: 10, far: -10, drop: 8 },
+  dspecial:{ near: 15, far: -15, drop: 12 },
+};
+// Air poses (FK): near [H, K], far [H, K]. Attacks may define wind/strike.

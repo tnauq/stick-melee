@@ -1,3 +1,10 @@
+## 2026-12-09T07:48:48-06:00 [MANUAL] owner: harden the mobile pipeline after research into Grok-app limits
+- view/: index.html split into read-only chunks (~15 KB, cut at top-level declarations) + view/MAP.md (tools/make_view.py). The Grok GitHub connector is reported to mangle ~100 KB+ bodies, and its first GRAB-06 edit quoted a line that does not exist. apply-edits regenerates view/ after every change.
+- tools/apply_edits.py tolerates chat formatting (code fences, **ITEM:**, * bullets, BOM) and matches a SEARCH that differs only in leading/trailing whitespace when that match is unique.
+- apply-edits: each edit file is retried up to 3 times on a fresh main if its push races another commit, plus an hourly sweep at :15 for anything left pending.
+- REVIEW.md pre-filed F1: item 1 sends the implementer to `git show bb20f51`, which it cannot run (likely why the CPU chain has had no edit file for 4 passes). Reviewer task prompt: specs self-contained, no commands, at most ~8 blocks per item, anchors name their view/ chunk.
+- Local test on a scratch remote: fenced + indent-drifted edit applied through tools/check.sh, bad edit rejected, view/ byte-identical to index.html.
+
 ## 2026-12-09T05:53:00-06:00 [REVIEW] reviewed 24fde3b
 - Health: OK. index.html 3056 lines; REVIEWER=1 tools/check.sh OK.
 - Tests: 614/614 (+3: M1-GRAB-06 x1 and M1-ATK-12 x2 promoted to check()); TODO 0/8. Section 15's shield-break wear-off check now waits until the stun ends (up to 520 frames) instead of a fixed 200.

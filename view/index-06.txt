@@ -1,0 +1,272 @@
+const DASH_ATK_SPEED = 6.5;
+function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); }
+function chooseAttack(p, inp, kind, heavy) {
+  const mx = inp.move;
+  const side = mx !== 0 && !inp.up && !inp.down;
+  if (kind === 'B') {
+    const L = (p.pending && p.pending.lock) || { up: inp.up, down: inp.down, move: mx };   // M1-ATK-12: press-frame direction
+    if (L.up) return ['uspecial', heavy];
+    if (L.down) return ['dspecial', heavy];
+    if (L.move) { p.facing = Math.sign(L.move); return ['sspecial', heavy]; } // side-B can turn you around
+    return ['nspecial', heavy];
+  }
+  if (!p.onGround) {
+    if (mx && Math.sign(mx) !== p.facing && !inp.up && !inp.down) return ['bair', heavy];
+    if (inp.down) return ['dair', heavy];
+    if (inp.up) return ['uair', heavy];
+    return [mx ? 'fair' : 'nair', heavy];
+  }
+  if (heavy) {                         // smashes
+    if (inp.up) return ['usmash', false];
+    if (inp.down) return ['dsmash', false];
+    if (mx) p.facing = Math.sign(mx);
+    return ['fsmash', false];
+  }
+  if (p.pending && p.pending.flick) {
+    if (inp.up) return ['usmash', false];
+    if (inp.down) return ['dsmash', false];
+    if (mx) { p.facing = Math.sign(mx); return ['fsmash', false]; }
+  }
+  if (Math.abs(p.vx) > DASH_ATK_SPEED || (p.pending && p.pending.dash)) return ['dashatk', false];
+  if (inp.up) return ['utilt', false];
+  if (inp.down) return ['dtilt', false];
+  if (mx) return ['ftilt', false];
+  return ['jab', false];
+}
+
+function wallJump(p) {
+  emit('sfx', 'jump'); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
+  p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
+}
+function controlPlayer(p, inp) {
+  // Windows that must register even while stunned: tech (shield before landing in tumble) and L-cancel.
+  if (inp.shieldPressed) { p.techT = TECH_WINDOW; p.lcancelT = LCANCEL_WINDOW; }
+  // Melee C-stick (right stick): instant smash on ground, matching aerial in air. Bypasses light/heavy.
+  if (inp.cstick && !p.attackFrame && !p.pending && !p.action && !p.hitstun && !p.helpless && p.jumpsquat === 0) {
+    const cs = inp.cstick;
+    const ax = Math.abs(cs.x), ay = Math.abs(cs.y);
+    // Melee: C-stick out of shield = roll (side) / spot dodge (down); up does nothing.
+    if (p.shielding && p.onGround) {
+      if (ax >= ay) startAction(p, 'roll', { dir: Math.sign(cs.x) });
+      else if (cs.y > 0) startAction(p, 'spotdodge');
+      return;
+    }
+    let type = 'fsmash';
+    if (ay > ax) type = cs.y < 0 ? 'usmash' : 'dsmash';
+    if (!p.onGround) {
+      if (ay > ax) type = cs.y < 0 ? 'uair' : 'dair';
+      else type = Math.sign(cs.x) === p.facing ? 'fair' : 'bair';
+    } else if (type === 'fsmash' && cs.x) p.facing = Math.sign(cs.x);
+    startAttack(p, type, false);
+    p.pending = null;
+    return;
+  }
+  if (p.djCancel) { p.djCancel.t--; if (p.djCancel.t <= 0) p.djCancel = null; }
+  // SDI: while frozen in hitstop after being hit, each stick flick nudges you 6 Melee units.
+  if (p.hitstop > 0 && p.hitstun > 0 && inp.sdi && !p.action) {
+    hitlagNudge(p, inp.sdi.x * SDI_DIST, (p.onGround && inp.sdi.y > 0) ? 0 : inp.sdi.y * SDI_DIST);
+    p.sdiCount = (p.sdiCount || 0) + 1;
+  }
+  p.crouching = false;
+  p.teeter = false;
+  if (p.action) { actionInput(p, inp); return; }
+  if (p.meteorT === 0 && p.hitstun > 0 && p.hitstop === 0 && !p.onGround &&
+      ((inp.jumpPressed && p.jumps > 0) || (inp.specialPressed && inp.up))) {
+    p.hitstun = 0; p.tumble = false; p.kbVx = 0; p.kbVy = 0; p.meteorT = -1;
+  }
+  if (p.hitstun > 0 || p.hitstop > 0 || p.shieldStun > 0 || p.ledge) { p.pending = null; return; }
+  if (p.attackFrame > 0 && p.attackType === 'jab' && p.input && p.input.attackPressed && p.attackFrame >= 3 && p.attackFrame <= 7) {
+    }
+    if (p.attackFrame > 0 && p.attackType) { const ia = atkData(p).iasa; if (ia && p.attackFrame >= ia && (inp.jumpPressed || inp.attackPressed || inp.specialPressed || inp.shieldPressed)) { p.attackFrame = 0; p.attackType = null; p.heavy = false; } }
+  const attacking = p.attackFrame > 0;
+  const mx = inp.move;
+
+  // Helpless (after up-B or air dodge): drift only until you land or grab the ledge.
+  if (p.helpless) {
+    if (mx > 0 && p.vx < p.s.airMax) p.vx = Math.min(p.s.airMax, p.vx + p.s.airAccel);
+    if (mx < 0 && p.vx > -p.s.airMax) p.vx = Math.max(-p.s.airMax, p.vx - p.s.airAccel);
+    if (inp.downEdge && p.vy >= 0 && !p.tumble) p.fastFalling = true;
+    return;
+  }
+
+  // Out of shield (Melee): flick sideways = roll, flick down = spot dodge, A = grab.
+  if (p.shielding && p.onGround && !attacking) {
+    if (inp.attackPressed) { startAction(p, 'grab'); return; }
+    if (inp.sideEdge) { startAction(p, 'roll', { dir: inp.sideEdge }); return; }
+    if (inp.downEdge) {
+      // Shield drop: on a soft platform, down out of shield drops through instead of spot dodging.
+      if (p.onSoft) { p.shielding = false; p.dropT = 8; p.onGround = false; p.y += 2; p.vy = 1; return; }
+      startAction(p, 'spotdodge'); return;
+    }
+  }
+  // Dedicated grab (Z). In the air Z is a light neutral-air.
+  let jcGrab = false; if (inp.grabPressed && p.onGround && p.jumpsquat > 0 && !attacking && !p.pending) { p.jumpsquat = 0; jcGrab = true; }
+  if (inp.grabPressed && !attacking && !p.pending && p.jumpsquat === 0) {
+    if (p.onGround) { startAction(p, !jcGrab && Math.abs(p.vx) >= p.s.dash * 0.7 ? 'dashgrab' : 'grab'); return; }
+    startAttack(p, 'nair'); return;
+  }
+  // Air dodge: shield in the air. Directional dodges keep momentum (wavedash into the ground).
+  if (inp.shieldPressed && !p.onGround && !attacking && !p.pending) {
+    const m = Math.hypot(inp.stickX, inp.stickY);
+    const ux = m > 0.3 ? inp.stickX / m : 0, uy = m > 0.3 ? inp.stickY / m : 0;
+    startAction(p, 'airdodge', { vx: ux * 9.5, vy: uy * 9.5, mag: m > 0.3 ? 1 : 0 });
+    p.fastFalling = false;
+    return;
+  }
+
+  // Slide: press down while running at full speed on the ground.
+  if (inp.downEdge && p.onGround && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && Math.abs(p.vx) >= p.s.dash * 0.7) {
+    const dir = Math.sign(p.vx);
+    startAction(p, 'slide', { slide: true });
+    p.vx = dir * p.s.dash * 1.1; p.facing = dir;
+    return;
+  }
+
+  // Attack / special press: start deciding light vs heavy. Cancels jumpsquat (up-tilt/up-smash/up-B
+  // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
+  if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding && (p.pivotT || 0) >= 0) {
+    if (inp.specialPressed && !inp.attackPressed && inp.stickX && Math.sign(inp.stickX) === -p.facing && Math.abs(inp.stickX) > 0.35) p.facing = -p.facing;   // basic B-reverse
+    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, lock: { up: !!inp.up, down: !!inp.down, move: inp.move || 0 }, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED, flick: !!inp.smashFlick && inp.attackPressed };
+    if (p.jumpsquat > 0) p.jumpsquat = 0;
+    if (p.djCancel) { p.jumps++; p.vy = p.djCancel.vy; p.djCancel = null; }
+  }
+
+  // Shield: grounded only, never while attacking, deciding an attack, or in jumpsquat
+  const wasShield = p.shielding;
+  p.shielding = !!inp.shield && p.onGround && !attacking && !p.pending && p.jumpsquat === 0 && p.shieldHP > 0;
+  if (wasShield && !p.shielding && !inp.shield && p.onGround && !attacking && !p.pending && !inp.jumpPressed) { startAction(p, 'shieldrelease'); return; }
+  // Horizontal movement
+  if (!p.onGround) { p.dashT = 0; p.running = false; p.turnT = 0; p.jumpsquat = 0; }
+  if (p.onGround) {
+    const free = !attacking && !p.pending && !p.shielding && p.jumpsquat === 0;
+    const dir = Math.sign(mx);
+    if (free && mx && p.running && dir !== p.facing) {
+      p.running = false; p.dashT = 0; startAction(p, 'runturn', { dir });
+    } else if (free && !mx && p.running && p.onGround && !(inp.jump || inp.jumpPressed)) {
+      // Run brake on stick release (not if jumping)
+      p.running = false; p.dashT = 0; startAction(p, 'runbrake');
+    } else if (free && mx && inp.dash) {
+      p.turnT = 0;
+      if (p.dashT > 0 && dir === p.facing) {
+        if (++p.dashT > p.s.initialDash) { p.running = true; p.dashT = 0; }
+      } else if (!p.running || dir !== p.facing) p.dashT = 1;
+      // Basic pivot: dash flick reversed immediately gives short slide facing new dir
+      if (p.dashT === 1 && inp.sideEdge && Math.sign(inp.sideEdge) === -dir) {
+        p.facing = -dir;
+        p.vx = dir * p.s.dash * 0.52;   // residual momentum for pivot attacks
+        p.dashT = 0;
+        p.pivotT = 10;   // usable window for pivot attacks
+      } else {
+        p.vx = dir * p.s.dash; p.facing = dir;
+      }
+      // Moonwalk (M1-MOV-09): during initial dash, stick through down to opposite applies backward accel, keeps facing
+      if (p.dashT > 1 && inp.stickY > 0.35 && Math.sign(inp.stickX || 0) === -p.facing && Math.abs(inp.stickX || 0) > 0.25) {
+        const backDir = -p.facing;
+        p.vx += backDir * 1.35;   // stronger moonwalk accel
+        if (Math.abs(p.vx) > p.s.dash * 0.55) p.vx = Math.sign(p.vx) * p.s.dash * 0.55;
+      }
+    } else if (free && mx) {
+      if (dir !== p.facing && !p.turnT && Math.abs(p.vx) < 1) p.turnT = 1;   // tilt turn from a standstill
+      p.facing = dir; p.dashT = 0; p.running = false;
+      if (!p.turnT) {
+        const tilt = Math.min(1, Math.abs(inp.stickX || inp.move || 1));
+        let spd = p.s.walk * (0.3 + 0.7 * tilt);
+        if (inp.down) spd *= 0.35;   // M1-MOV-05 crouch crawl: small vx while holding down
+        p.vx = dir * spd; p.walkTilt = tilt;
+      }   // M1-MOV-03 full walk by tilt
+      if (!inp.dash && Math.abs(inp.stickX || inp.move) < 0.8) {
+        const plat = platforms.find(q => Math.abs(p.y + 40 - q.y) < 2 && p.x >= q.x - 4 && p.x <= q.x + q.w + 4);
+        if (plat) {
+          const edge = p.vx > 0 ? plat.x + plat.w - 2 : plat.x + 2;
+          if ((p.vx > 0 && p.x + p.vx > edge) || (p.vx < 0 && p.x + p.vx < edge)) {
+            p.vx = edge - p.x;
+            p.teeter = true;
+          }
+        }
+      }
+    } else {
+      p.dashT = 0; p.running = false;
+    }
+    if (p.turnT && ++p.turnT > TURN_FRAMES) p.turnT = 0;
+  } else if (mx) {
+    // Air drift: accelerate toward airMax, never turn around in the air
+    if (mx > 0 && p.vx < p.s.airMax) p.vx = Math.min(p.s.airMax, p.vx + p.s.airAccel);
+    if (mx < 0 && p.vx > -p.s.airMax) p.vx = Math.max(-p.s.airMax, p.vx - p.s.airAccel);
+  }
+
+  // Jump = up (tap-jump), edge-triggered. Shield-jump allowed. No jumping while deciding an attack.
+  if (inp.jumpPressed && p.onGround && attacking && p.attackType) {
+    const jc = atkData(p).jumpCancel;
+    if (jc && p.attackFrame >= jc[0] && p.attackFrame <= jc[1]) {
+      p.attackFrame = 0; p.attackType = null; p.heavy = false; p.jumpsquat = 1; p.shielding = false;
+    }
+  }
+  if (inp.jumpPressed && p.onGround && p.jumpsquat === 0 && !attacking && !p.pending) {
+    p.jumpsquat = 1;
+    p.shielding = false;
+  }
+  if (p.jumpsquat > 0) {
+    if (p.jumpsquat <= p.s.jumpsquat) p.squatHeld = !!inp.jump;
+    p.jumpsquat++;
+    if (p.jumpsquat >= p.s.jumpsquat + 2) {
+      const full = p.squatHeld;
+      emit('sfx', 'jump');
+      p.vy = full ? p.s.full : p.s.short;
+      p.onGround = false;
+      p.jumps = p.s.airJumps;
+      p.jumpsquat = 0;
+      p.fastFalling = false;
+    }
+  } else if (inp.jumpPressed && !p.onGround && p.s.wallJump && p.wallT > 0 && !p.wallJumped && !p.helpless && p.hitstun <= 0 && !attacking && !p.pending) {
+    wallJump(p);
+  } else if (inp.jumpPressed && !p.onGround && p.jumps > 0 && !attacking && !p.pending) {
+    p.djCancel = { t: DJ_CANCEL, vy: p.vy }; p.djRise = true;
+    emit('sfx', 'jump');
+    p.vy = p.s.dj;
+    p.jumps--;
+    p.fastFalling = false;
+  }
+
+
+  // Crouch (for crouch cancel): grounded, holding down, not moving or attacking
+  p.crouching = p.onGround && inp.down && !attacking && !p.pending && !p.shielding && Math.abs(p.vx) < 1.5;
+
+  // Fast-fall: hold down while falling
+  if (inp.downEdge && !p.onGround && p.vy >= 0 && !p.tumble && !p.fastFalling) p.fastFalling = true;
+
+  // Light vs heavy. Released before HEAVY_HOLD = light. Held to HEAVY_HOLD = heavy:
+  //  - on the ground the heavy CHARGES while you keep holding (release to fire, full charge twinkles,
+  //    auto-fires CHARGE_HOLD frames after full), Melee smash-charge style;
+  //  - in the air it fires immediately (with the twinkle).
+  if (p.pending) {
+    const P = p.pending;
+    P.t++;
+    // M1-ATK-12 B-reverse: P.t is 1 on the press frame, so 2-3 = the 2 frames after it. Turn only (vx unchanged).
+    if (P.kind === 'B' && !P.rev && P.t >= 2 && P.t <= 3 && inp.stickX && Math.sign(inp.stickX) === -p.facing && Math.abs(inp.stickX) > 0.35) { p.facing = -p.facing; P.rev = true; }
+    const held = P.kind === 'A' ? inp.attackHeld : inp.specialHeld;
+    if (!P.charging) {
+      if (!held) {
+        const [type, heavy] = atkRoute(p, inp, P.kind, false);
+        p.pending = null; startAttack(p, type, heavy);
+      } else if (P.t >= HEAVY_HOLD) {
+        const [type, heavy] = atkRoute(p, inp, P.kind, true);
+        if (!p.onGround) { p.pending = null; startAttack(p, type, heavy); p.twinkle = 22; emit('sfx', 'twinkle'); }
+        else { P.charging = true; P.type = type; P.heavy = heavy; P.c = 0; }
+      }
+    } else {
+      P.c++;
+      if (P.c === CHARGE_MAX) { p.twinkle = 30; emit('sfx', 'twinkle'); }
+      if (!held || P.c >= CHARGE_MAX + CHARGE_HOLD || !p.onGround) {
+        const mult = 1 + CHARGE_BONUS * Math.min(P.c, CHARGE_MAX) / CHARGE_MAX;
+        p.pending = null;
+        startAttack(p, P.type, P.heavy, mult);
+      }
+    }
+  }
+}
+
+
+// ======================= Melee systems =======================
+// Shield health, rolls/spot dodge/air dodge, grabs + throws, landing lag + L-cancel,
+// techs + knockdown, ledge options, charged heavies. Everything that isn't an attack
+// runs as a timed "action" with optional intangibility frames.

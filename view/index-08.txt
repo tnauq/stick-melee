@@ -1,0 +1,250 @@
+function actionInput(p, inp) {
+  const a = p.action;
+  if (a.type === 'runturn' && inp.jumpPressed) { p.facing = a.dir; p.action = null; p.jumpsquat = 1; return; }
+  if (a.type === 'shieldrelease' && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 1; return; }
+  if (a.type === 'walltech' && inp.jumpPressed && p.s.wallJump && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; wallJump(p); return; }
+  if (a.type === 'grabbed') {
+    const h = players[a.by];
+    if (h.grabInfo && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) { h.grabInfo.timer -= 6; p.struggleT = 6; }
+  } else if (a.type === 'hold' && a.t >= 6) {
+    if (inp.attackPressed) startAction(p, 'pummel');
+    else {
+      let kind = null;
+      if (inp.stickY < -0.5) kind = 'uthrow';
+      else if (inp.stickY > 0.5) kind = 'dthrow';
+      else if (Math.abs(inp.stickX) > 0.5) kind = Math.sign(inp.stickX) === p.facing ? 'fthrow' : 'bthrow';
+      if (kind) startAction(p, 'throw', { kind });
+    }
+  } else if (a.type === 'knockdown' && a.t >= 10) {
+    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.up) startAction(p, 'getup');
+  }
+  return true;
+}
+
+// ======================= Feel: sound, blood, KO effects, settings =======================
+// Settings persist per browser (wrapped: storage can be unavailable).
+const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1, tapJump: true };
+const settings = Object.assign({}, SETTINGS_DEFAULTS);
+// Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
+const PAD_LAYOUTS = {
+  gc:     { name: 'GameCube', attack: [0], special: [2], jump: [1, 3], grab: [5] },   // Melee: A attack, B (left face) special, X/Y jump
+  modern: { name: 'A/B swap', attack: [0], special: [1], jump: [2, 3], grab: [5] },   // most modern pads: right face button = special
+};
+const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);
+function sanitizeSettings(raw) {
+  const out = Object.assign({}, SETTINGS_DEFAULTS);
+  if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+  if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
+  if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
+  if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
+  if (PAD_LAYOUT_KEYS.includes(raw.padLayout)) out.padLayout = raw.padLayout;
+  if ([0, 1, 2].includes(raw.level)) out.level = raw.level;
+  if (Number.isInteger(raw.cpuLevel) && raw.cpuLevel >= 1 && raw.cpuLevel <= 10) out.cpuLevel = raw.cpuLevel;
+  if ([1, 2].includes(raw.players)) out.players = raw.players;
+  if ([0, 1, 2].includes(raw.music)) out.music = raw.music;
+  if (typeof raw.blood === 'boolean') out.blood = raw.blood;
+  if (typeof raw.sound === 'boolean') out.sound = raw.sound;
+  if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
+  if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
+  if (raw.bindings && typeof raw.bindings === 'object') {
+    out.bindings = {};
+    for (const set of ['1p', '2p0', '2p1']) {
+      if (raw.bindings[set] && typeof raw.bindings[set] === 'object') {
+        out.bindings[set] = {};
+        for (const a of BIND_ACTIONS) {
+          const list = raw.bindings[set][a];
+          if (Array.isArray(list) && list.length >= 1 && list.length <= 4 && list.every(k => typeof k === 'string' && /^[A-Za-z0-9]{2,20}$/.test(k)))
+            out.bindings[set][a] = list.slice();
+        }
+      }
+    }
+  }
+  if (raw.touchStick === 'floating' || raw.touchStick === 'fixed') out.touchStick = raw.touchStick;
+  if (typeof raw.touchRadius === 'number' && raw.touchRadius >= 30 && raw.touchRadius <= 80) out.touchRadius = raw.touchRadius;
+  if (typeof raw.touchDeadzone === 'number' && raw.touchDeadzone >= 0 && raw.touchDeadzone <= 0.4) out.touchDeadzone = raw.touchDeadzone;
+  out.settingsVersion = 1;
+  return out;
+}
+try {
+  const parsed = JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}');
+  Object.assign(settings, sanitizeSettings(parsed));
+} catch (e) {
+  Object.assign(settings, sanitizeSettings({}));
+}
+function padLayout() { return PAD_LAYOUTS[settings.padLayout] || PAD_LAYOUTS.gc; }
+function saveSettings() { try { localStorage.setItem('stickMeleeSettings', JSON.stringify(settings)); } catch (e) {} }
+
+// CPU levels
+const CPU_LEVELS = [
+  { name: 'Easy',   aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35, di: false },
+  { name: 'Normal', aggro: 1.0, tech: 0.5,  grab: 0.15, shield: 1.0, recoverFail: 0,    di: false },
+  { name: 'Hard',   aggro: 1.7, tech: 0.9,  grab: 0.3,  shield: 1.4, recoverFail: 0,    di: true },
+];
+const CPU_ANCHORS = [
+  { aggro: 0.3, tech: 0.05, grab: 0.02, shield: 0.3, recoverFail: 0.5 },
+  { aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35 },
+  { aggro: 1.0, tech: 0.5,  grab: 0.15, shield: 1.0, recoverFail: 0 },
+  { aggro: 1.7, tech: 0.9,  grab: 0.3,  shield: 1.4, recoverFail: 0 },
+  { aggro: 2.2, tech: 1.0,  grab: 0.4,  shield: 1.6, recoverFail: 0 },
+];
+const CPU_LEVELS10 = [];
+for (let n = 1; n <= 10; n++) {
+  const anchors = [1,2,5,8,10];
+  let lo = 1, hi = 10, aLo = CPU_ANCHORS[0], aHi = CPU_ANCHORS[4];
+  for (let i = 0; i < anchors.length - 1; i++) {
+    if (n >= anchors[i] && n <= anchors[i+1]) {
+      lo = anchors[i]; hi = anchors[i+1];
+      aLo = CPU_ANCHORS[i]; aHi = CPU_ANCHORS[i+1]; break;
+    }
+  }
+  const t = hi === lo ? 0 : (n - lo) / (hi - lo);
+  const lerp = (a, b) => Math.round((a + (b - a) * t) * 1000) / 1000;
+  const name = 'Lv ' + n + (n === 2 ? ' (Easy)' : n === 5 ? ' (Normal)' : n === 8 ? ' (Hard)' : '');
+  const reactFrames = [40, 35, 30, 26, 22, 19, 16, 14, 12, 10][n - 1];
+  CPU_LEVELS10.push({
+    name, aggro: lerp(aLo.aggro, aHi.aggro), tech: lerp(aLo.tech, aHi.tech),
+    grab: lerp(aLo.grab, aHi.grab), shield: lerp(aLo.shield, aHi.shield),
+    recoverFail: lerp(aLo.recoverFail, aHi.recoverFail), di: n >= 7, reactFrames
+  });
+}
+function cpuLevelNum() {
+  if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
+  return [2, 5, 8][settings.level] || 5;
+}
+function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }
+
+// Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
+// Background music: one synthesized 16-step loop per stage on its own AudioContext + gain, so settings.music
+// (0 Off / 1 Low / 2 High) is separate from settings.sound (SFX). MUSIC.tick() runs from update(), so music only
+// advances while a match is playing: pause, game over and the title stop it within the 0.2 s look-ahead.
+const MUSIC_VOLS = [0, 0.3, 0.6], MUSIC_NAMES = ['Off', 'Low', 'High'];
+const SONGS = {   // MIDI note per 16th step, 0 = rest
+  battlefield: { bpm: 132, bass: [45, 0, 57, 45, 43, 0, 55, 43, 41, 0, 53, 41, 43, 0, 50, 47], lead: [69, 0, 72, 0, 76, 0, 74, 72, 67, 0, 71, 0, 74, 0, 72, 71] },
+  fd:          { bpm: 104, bass: [38, 0, 38, 45, 36, 0, 36, 43, 34, 0, 34, 41, 33, 0, 40, 45], lead: [62, 0, 0, 65, 64, 0, 0, 60, 62, 0, 65, 0, 69, 0, 67, 0] },
+  title:       { bpm: 96,  bass: [40, 0, 47, 45, 43, 0, 41, 48, 40, 0, 45, 43, 47, 0, 41, 40], lead: [64, 0, 67, 0, 71, 69, 65, 0, 72, 0, 67, 64, 69, 0, 65, 67] },
+};
+const MUSIC = (() => {
+  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0;
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  function ensure() {
+    if (!MUSIC_VOLS[settings.music]) return null;
+    if (!ac) {
+      const C = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (!C) return null;
+      try { ac = new C(); out = ac.createGain(); out.connect(ac.destination); } catch (e) { ac = null; return null; }
+    }
+    if (ac.state === 'suspended' && ac.resume) ac.resume();
+    out.gain.value = MUSIC_VOLS[settings.music] * 0.25 * (duckT > 0 ? 0.4 : 1);
+    return ac;
+  }
+  function note(n, t, dur, type, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(hz(n), t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+  }
+  return {
+    unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
+    start(stage) { song = SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
+    tick() {
+      if (duckT > 0) duckT--;
+      if (!song) return; const a = ensure(); if (!a) return;
+      const sp = 60 / song.bpm / 4;
+      if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
+      while (nextT < a.currentTime + 0.2) {
+        const i = step % 16;
+        if (song.bass[i]) note(song.bass[i], nextT, sp * 1.8, 'triangle', 0.5);
+        if (song.lead[i]) note(song.lead[i], nextT, sp * 1.5, 'square', 0.16);
+        step++; nextT += sp;
+      }
+    },
+    sting() {
+      const a = ensure(); if (!a) return; duckT = 60;
+      [84, 79, 72, 67].forEach((n, i) => note(n, a.currentTime + 0.02 + i * 0.07, 0.1, 'square', 0.6));
+    },
+  };
+})();
+
+const SFX = (() => {
+  let ac = null, noiseBuf = null;
+  function A() {
+    if (!settings.sound) return null;
+    if (!ac) {
+      const C = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (!C) return null;
+      try { ac = new C(); } catch (e) { return null; }
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = fxRandom() * 2 - 1;
+    }
+    if (ac.state === 'suspended') ac.resume();
+    return ac;
+  }
+  function tone(freq, dur, type = 'square', vol = 0.12, slideTo = 0, delay = 0) {
+    const a = A(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(dur, vol = 0.2, freq = 1200, q = 0.8) {
+    const a = A(); if (!a) return;
+    const t = a.currentTime, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    src.connect(f).connect(g).connect(a.destination); src.start(t); src.stop(t + dur + 0.02);
+  }
+  return {
+    unlock: () => A(),
+    hit: (dmg, special) => { const k = Math.min(1, dmg / 20); noise(0.08 + k * 0.12, 0.18 + k * 0.25, special ? 2400 : 900 - k * 400); tone(special ? 520 : 140 - k * 50, 0.1 + k * 0.1, special ? 'sawtooth' : 'square', 0.08 + k * 0.1, special ? 260 : 50); },
+    block: () => { tone(880, 0.06, 'triangle', 0.1, 660); },
+    shieldBreak: () => { noise(0.4, 0.3, 600); tone(300, 0.5, 'sawtooth', 0.12, 80); },
+    jump: () => tone(330, 0.07, 'triangle', 0.06, 520),
+    land: () => noise(0.05, 0.08, 300),
+    grab: () => tone(200, 0.06, 'square', 0.07, 260),
+    throw: () => { noise(0.12, 0.15, 700); tone(180, 0.12, 'square', 0.08, 90); },
+    twinkle: () => { tone(1568, 0.12, 'sine', 0.09); tone(2093, 0.18, 'sine', 0.08, 0, 0.07); },
+    lcancel: () => tone(1320, 0.04, 'sine', 0.05),
+    tech: () => tone(660, 0.05, 'triangle', 0.08, 990),
+    ko: () => { noise(0.9, 0.4, 400, 0.5); tone(90, 0.9, 'sawtooth', 0.18, 30); tone(1200, 0.4, 'sine', 0.06, 300, 0.05); },
+    menu: () => tone(740, 0.05, 'square', 0.05),
+    count: (go) => tone(go ? 880 : 440, go ? 0.35 : 0.15, 'square', 0.08),
+  };
+})();
+
+// Blood: droplets fly with the hit, splat onto platform tops and stay there until the match resets.
+let blood = [], decals = [];
+const BLOOD_COLORS = ['#8a0303', '#a40a0a', '#6d0202', '#b3120f'];
+const MAX_DECALS = 700;
+function spawnBlood(x, y, n, dx, dy, power) {
+  if (!settings.blood) return;
+  for (let i = 0; i < n; i++) {
+    const sp = power * (0.35 + fxRandom() * 0.9);
+    blood.push({ x: x + (fxRandom() - 0.5) * 10, y: y + (fxRandom() - 0.5) * 10,
+      vx: dx * sp + (fxRandom() - 0.5) * 4, vy: dy * sp - fxRandom() * 3,
+      r: 1.4 + fxRandom() * 2.2, c: BLOOD_COLORS[Math.floor(fxRandom() * BLOOD_COLORS.length)] });
+  }
+}
+function updateBlood() {
+  for (let i = blood.length - 1; i >= 0; i--) {
+    const b = blood[i], py = b.y;
+    b.vy += 0.45; b.vx *= 0.99; b.x += b.vx; b.y += b.vy;
+    let landed = false;
+    for (const plat of platforms) {
+      if (py <= plat.y && b.y >= plat.y && b.x >= plat.x && b.x <= plat.x + plat.w) {
+        decals.push({ x: b.x, y: plat.y, w: b.r * (1.4 + fxRandom() * 2) * (1 + Math.min(2, Math.abs(b.vx) * 0.12)), h: b.r * 0.5 + fxRandom() * 0.6, c: b.c });
+        if (decals.length > MAX_DECALS) decals.shift();
+        landed = true; break;
+      }
+    }
+    if (landed || b.y > WORLD_H + 300 || b.x < -400 || b.x > WORLD_W + 400) blood.splice(i, 1);
+  }
+}
+function drawBlood() {
+  for (const d of decals) { ctx.fillStyle = d.c; ctx.beginPath(); ctx.ellipse(d.x, d.y + 0.5, d.w, d.h, 0, 0, Math.PI * 2); ctx.fill(); }
+  for (const b of blood) { ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); }
+}
+
+// KO: blast from the point where the player left the screen, white flash, big shake, brief slow motion.
+let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0;
+const IMPACT_KB = 120;

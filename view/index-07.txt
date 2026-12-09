@@ -1,0 +1,271 @@
+const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28, SHIELD_REGEN = 0.07, SHIELD_DMG_MULT = 0.7, POWERSHIELD_FRAMES = 4, RELEASE_PUSH = 6, WAVELAND_SIDE = 0.3, RESPAWN_INVINCIBLE = 120, PUMMEL_DMG = 3;
+const LCANCEL_WINDOW = 7, TECH_WINDOW = 20;
+const CHARGE_MAX = 60, CHARGE_HOLD = 0, CHARGE_BONUS = 0.367; // Melee: full charge = 1.367x damage, up to 60 frames
+const AIR_LANDING_LAG = { nair: 14, fair: 22, bair: 20, dair: 26, uair: 18, nspecial: 12, sspecial: 12, dspecial: 16 };
+const THROWS = {
+  fthrow: { dmg: 8,  bkb: 45, kbg: 65, angle: 40, release: 8 },
+  bthrow: { dmg: 10, bkb: 45, kbg: 80, angle: 40, release: 8 },
+  uthrow: { dmg: 6,  bkb: 55, kbg: 90, angle: 88, release: 8 },
+  dthrow: { dmg: 6,  bkb: 70, kbg: 20, angle: 70, release: 8 },   // combo throw: low growth
+};
+const RUNTURN_FRAMES = 20; // unverified for our cast; GDD deviation
+const TURN_FRAMES = 11;
+const ACTIONS = {
+  roll:        { dur: 31, inv: [4, 19] },
+  spotdodge:   { dur: 22, inv: [2, 15] },
+  slide:       { dur: 26 },                // down while running at full speed: low slide (ducks high attacks)
+  airdodge:    { dur: 49, inv: [4, 29] },
+  landing:     { dur: 4 },
+  shieldbreak: { dur: 180 },
+  grab:        { dur: 30 },
+  dashgrab:    { dur: 40 },
+  hold:        { dur: 100000 },
+  pummel:      { dur: 24 },
+  throw:       { dur: 24 },
+  grabbed:     { dur: 100000 },
+  release:     { dur: 29 },
+  tech:        { dur: 26, inv: [0, 20] },
+  techroll:    { dur: 30, inv: [0, 22] },
+  walltech:    { dur: 18, inv: [0, 14] },
+  knockdown:   { dur: 30 },
+  shieldrelease: { dur: 15 },
+  getup:       { dur: 22, inv: [1, 20] },
+  jabreset:    { dur: 26 },               // forced getup with NO intangibility
+  ledgegetup:  { dur: 30, inv: [1, 26] },
+  ledgeroll:   { dur: 40, inv: [1, 32] },
+  ledgeattack: { dur: 40, inv: [1, 22] },
+  runturn:     { dur: RUNTURN_FRAMES },
+  runbrake:    { dur: 18 },                // run brake (skid), actionable with jump/shield early
+  ceiltech:    { dur: 18, inv: [0, 14] },
+};
+const ROLL_DIST = 74;
+const SPECIAL_COLOR = '#ff4fd8';
+const SLIDE_HIT = { dmg: 7, bkb: 50, kbg: 55, angle: 85 };   // slide pops the opponent up for a follow-up
+let effects = [];
+
+function actionData(p, type) { return Object.assign({}, ACTIONS[type], p.s && p.s.actions && p.s.actions[type]); }
+
+function startAction(p, type, opts = {}) {
+  p.action = Object.assign({ type, t: 0, dur: actionData(p, type).dur }, opts);
+  p.pending = null; p.shielding = false; p.attackFrame = 0; p.jumpsquat = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.dashT = 0; p.running = false;
+}
+function isIntangible(p) {
+  if (p.intangible > 0) return true;
+  const a = p.action, inv = a && actionData(p, a.type).inv;
+  return !!(inv && a.t >= inv[0] && a.t <= inv[1]);
+}
+function otherPlayer(p) { return players[1 - p.id]; }
+function ledgeSide(p) { return p.x < WORLD_W / 2 ? -1 : 1; }
+
+function throwData(p, kind) { return Object.assign({}, THROWS[kind], p.s && p.s.throws && p.s.throws[kind]); }
+function releaseGrab(holder, launchVictim) {
+  const g = holder.grabInfo; holder.grabInfo = null;
+  if (!g) return;
+  const v = players[g.victim];
+  if (v.action && v.action.type === 'grabbed') v.action = null;
+  if (launchVictim) { v.vx = holder.facing * 5; v.vy = -5; v.onGround = false; holder.vx = -holder.facing * 2; }
+}
+
+function shieldBreak(p) {
+  emit('sfx', 'shieldBreak');
+  startAction(p, 'shieldbreak');
+  p.shieldHP = 0; p.vy = -9; p.onGround = false;
+  effects.push({ kind: 'ring', x: p.x, y: p.y - 20, t: 0, dur: 18, color: '#0ff', r: 20 });
+}
+
+// Advance a player's action by one frame. Returns true if the action fully controls position (skip physics).
+function stepAction(p) {
+  const a = p.action; a.t++;
+  const main = platforms[0];
+  let skipPhysics = false;
+  switch (a.type) {
+    case 'roll': case 'techroll': {
+      const spd = a.type === 'roll' ? ROLL_DIST / (a.dur - 6) : 3.2;
+      const moving = a.t >= 3 && a.t <= a.dur - 4;
+      p.vx = moving ? a.dir * spd : 0;
+      // rolls stop at the stage edge
+      if (p.onGround && Math.abs(p.y - (main.y - 40)) < 2 && (p.x + p.vx < main.x + 6 || p.x + p.vx > main.x + main.w - 6)) p.vx = 0;
+      if (a.t >= a.dur && a.type === 'roll') p.facing = -a.dir;
+      break;
+    }
+    case 'walltech': case 'ceiltech': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; break;
+    case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;
+    case 'runturn':
+      if (!p.onGround) { p.action = null; break; }   // slid off the edge: the turnaround ends, the player falls
+      if (p.input && p.input.jump && p.jumps > 0) { p.action = null; p.jumpsquat = 3; break; }   // jump out of runturn
+      if (a.t >= a.dur) { p.facing = a.dir; if (p.input && p.input.dash && Math.sign(p.input.move) === a.dir) p.running = true; }
+      break;
+    case 'runbrake':
+      if (!p.onGround) { p.action = null; break; }
+      if (p.input && p.input.jump && p.jumps > 0) { p.action = null; p.jumpsquat = 3; break; }   // M1-MOV-11 jump out
+      p.vx *= 0.71;   // skid residual polish (M1 residual)
+      if (a.t >= a.dur) p.action = null;
+      // early cancel on jump/attack/special or strong stick
+      if (p.input && (p.input.jump || p.input.attack || p.input.special || Math.abs(p.input.move || 0) > 0.65)) p.action = null;
+      break;
+    case 'slide': {
+      if (p.input && p.input.jump && p.jumps > 0 && p.onGround) { p.action = null; p.jumpsquat = 3; break; }   // jump out of slide
+      // Feet-first slide: hits low in front and pops the opponent straight up.
+      if (a.t >= 3 && a.t <= 18 && !a.hit) {
+        const op = otherPlayer(p), fwd = (op.x - p.x) * p.facing;
+        if (op.stocks > 0 && !isIntangible(op) && !op.ledge && !(op.action && op.action.type === 'grabbed') &&
+            fwd > -10 && fwd < 58 && Math.abs(op.y - p.y) < 40) {
+          applyHit(p, op, SLIDE_HIT.dmg, SLIDE_HIT.bkb, SLIDE_HIT.angle, SLIDE_HIT.kbg);
+          a.hit = true;
+          p.vx *= 0.4;   // the slide stops short on contact
+        }
+      }
+      break;
+    }
+    case 'airdodge':
+      if (a.t <= 20 && a.mag > 0) { p.vx = a.vx; p.vy = a.vy; a.vx *= 0.9; a.vy *= 0.9; p.noGrav = true; }
+      break;
+    case 'shieldbreak':
+      if (p.onGround) p.vx *= 0.5;
+      break;
+    case 'grab': case 'dashgrab': {
+      const isDash = a.type === 'dashgrab';
+      p.vx *= isDash ? 0.85 : 0.5;
+      const winLo = isDash ? 11 : 7, winHi = isDash ? 12 : 8, reach = isDash ? 64 : 54;
+      if (a.t >= winLo && a.t <= winHi && !p.grabInfo) {
+        const op = otherPlayer(p), dx = op.x - p.x;
+        if (op.stocks > 0 && !op.ledge && !isIntangible(op) && !(op.invincible > 0) && !(op.action && /^(grabbed|hold|pummel|throw)$/.test(op.action.type)) &&
+            Math.sign(dx) === p.facing && Math.abs(dx) < reach && Math.abs(op.y - p.y) < 40) {
+          p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
+          emit('sfx', 'grab');
+          startAction(p, 'hold');
+          startAction(op, 'grabbed', { by: p.id });
+          op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.facing = -p.facing;
+          p.vx = 0;
+        }
+      }
+      break;
+    }
+    case 'hold': case 'pummel': case 'throw': {
+      const g = p.grabInfo; p.vx = 0;
+      if (!g) { if (a.type !== 'throw') p.action = null; break; }
+      const v = players[g.victim];
+      let off = 30, oy = 0;
+      if (a.type === 'throw') {
+        const T = throwData(p, a.kind);
+        if (a.kind === 'bthrow') off = a.t < 4 ? 30 - a.t * 15 : -30;
+        if (a.kind === 'uthrow') { off = 10; oy = -Math.min(a.t, 6) * 8; }
+        if (a.kind === 'dthrow') { off = 26; oy = 10; }
+        if (a.t === T.release) {
+          v.x = p.x + p.facing * off; v.y = p.y + oy;
+          p.grabInfo = null; v.action = null;
+          emit('sfx', 'throw');
+          applyHit(p, v, T.dmg, T.bkb, T.angle, T.kbg, { move: a.kind });
+          break;
+        }
+      }
+      v.x = p.x + p.facing * off; v.y = p.y + oy; v.vx = 0; v.vy = 0; v.onGround = p.onGround;
+      if (a.type === 'pummel' && a.t === 6) { v.hp = Math.min(999, v.hp + PUMMEL_DMG); pushStale(p, 'pummel'); v.hitstop = hitlagFrames(PUMMEL_DMG); p.hitstop = hitlagFrames(PUMMEL_DMG); v.hudShake = 6; emit('particles', v.x, v.y - 30, 4, p.facing); emit('blood', v.x, v.y - 30, 3, p.facing, -0.5, 2); emit('sfx', 'hit', PUMMEL_DMG, false); }
+      if (a.type !== 'throw') {
+        g.timer--;
+        if (g.timer <= 0) { const v = players[g.victim]; releaseGrab(p, false); startAction(p, 'release'); startAction(v, 'release');
+          p.vx = -p.facing * RELEASE_PUSH; v.vx = p.facing * RELEASE_PUSH; v.facing = -p.facing; }
+      }
+      if (a.type === 'pummel' && a.t >= a.dur && p.grabInfo) { startAction(p, 'hold'); return false; }
+      break;
+    }
+    case 'grabbed': {
+      const h = players[a.by];
+      if (!h.grabInfo || h.grabInfo.victim !== p.id) { p.action = null; return false; }
+      skipPhysics = true;
+      break;
+    }
+    case 'ledgegetup': case 'ledgeroll': case 'ledgeattack': {
+      const edgeX = a.side < 0 ? main.x : main.x + main.w;
+      const inward = -a.side, D = a.type === 'ledgeroll' ? 90 : 34;
+      const xt = edgeX + inward * D, yt = main.y - 40;
+      const f = Math.min(1, a.t / a.dur), climb = Math.min(1, f * 2.2), move = Math.max(0, (f - 0.3) / 0.7);
+      p.x = a.x0 + (xt - a.x0) * (move * move * (3 - 2 * move));
+      p.y = a.y0 + (yt - a.y0) * climb;
+      p.vx = 0; p.vy = 0; skipPhysics = true;
+      if (a.type === 'ledgeattack' && a.t >= a.dur - 16 && a.t <= a.dur - 13 && !a.hit) {
+        const op = otherPlayer(p), dx = op.x - p.x;
+        if (op.stocks > 0 && !isIntangible(op) && Math.sign(dx) === inward && Math.abs(dx) < 70 && Math.abs(op.y - p.y) < 45) {
+          applyHit(p, op, 8, 30, 30, 50); a.hit = true;
+        }
+      }
+      if (a.t >= a.dur) { p.x = xt; p.y = yt; p.onGround = true; p.jumps = 1 + p.s.airJumps; p.facing = inward; }
+      break;
+    }
+  }
+  if (p.action === a && a.t >= a.dur) {
+    p.action = null;
+    if (a.type === 'airdodge' && !p.onGround) p.helpless = true;
+    if (a.type === 'knockdown') startAction(p, 'getup');
+    if (a.type === 'shieldbreak') p.shieldHP = SHIELD_MAX * 0.5;
+  }
+  return skipPhysics;
+}
+
+// Called when a player touches down this frame.
+function onLand(p, was) {
+  p.djRise = false;
+  p.ledgeInvUsed = false;
+  if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
+  if (was.tumble) {
+    const fastApproach = p.cpuMem && p.cpuMem.delay && p.cpuMem.delay.length && Math.abs((p.cpuMem.delay[0].x || 0) - p.x) < 80;
+    const cpuTech = isCpu(p) && Math.random() < cpuLv().tech * (p.cpuMem && p.cpuMem.frames > (cpuLv().reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);
+    if (p.techT > 0 || cpuTech) {
+      const human = !isCpu(p);   // in 2-player versus P2 tech-rolls with its own stick
+      const dir = human ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(Math.random() * 3)] : 0);
+      p.hitstun = 0; p.techT = 0;
+      if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
+      emit('sfx', 'tech');
+      effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
+    } else {
+      p.hitstun = 0; p.vx *= 0.3;
+      startAction(p, 'knockdown');
+      shake = Math.max(shake, 3);
+    }
+    return;
+  }
+  if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {
+    let lag = (atkData(p).landingLag !== undefined ? atkData(p).landingLag : AIR_LANDING_LAG[p.attackType]) + (p.heavy ? 6 : 0);
+    const stomp = p.attackType === 'dspecial', shockR = stomp ? (atkData(p).shockR || 70) : 70;   // read before startAction clears attackType
+    if (gameMode === 'training' && !isCpu(p)) training.lc.total++;
+    if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; if (gameMode === 'training' && !isCpu(p)) training.lc.ok++; emit('sfx', 'lcancel'); }
+    startAction(p, 'landing', { dur: lag });
+    if (stomp) effects.push({ kind: 'shock', x: p.x, y: p.y + 40, t: 0, dur: 16, color: SPECIAL_COLOR, r: shockR });
+    return;
+  }
+  if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash
+  if (was.helpless) { startAction(p, 'landing', { dur: 10 }); return; }
+  if (!p.action && p.attackFrame === 0) startAction(p, 'landing', { dur: 4 });
+  emit('sfx', 'land');
+}
+
+// Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
+// Melee rules: auto-drop after LEDGE_HANG_MAX frames; at 100%+ the getup/roll/attack take LEDGE_SLOW_EXTRA more frames (same intangibility).
+const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
+function ledgeOptions(p) {
+  const inp = p.input || {};
+  const side = ledgeSide(p), toward = -side;
+  let opt = null;
+  if (p.ledgeT >= LEDGE_HANG_MAX) opt = 'drop';
+  else if (isCpu(p)) {
+    if (p.ledgeT >= p.cpuLedgeWait) opt = ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];
+  } else if (p.ledgeT >= 6) {
+    if (inp.jumpPressed) opt = 'jump';
+    else if (inp.attackPressed || inp.specialPressed) opt = 'attack';
+    else if (inp.shieldPressed) opt = 'roll';
+    else if (inp.move * toward > 0.3) opt = 'getup';
+    else if (inp.move * side > 0.3 || inp.down) opt = 'drop';
+  }
+  if (!opt) return false;
+  p.ledge = false; p.fastFalling = false;
+  if (opt === 'jump') { p.vy = -15; p.jumps = p.s.airJumps; p.facing = toward; }
+  else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = p.ledgeT >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }
+  else {
+    const type = opt === 'getup' ? 'ledgegetup' : opt === 'roll' ? 'ledgeroll' : 'ledgeattack';
+    startAction(p, type, { side, x0: p.x, y0: p.y, dur: ACTIONS[type].dur + (p.hp >= 100 ? LEDGE_SLOW_EXTRA : 0) });
+    p.facing = toward;
+  }
+  return true;
+}
+
+// Inputs that matter during an action. Returns true if the action consumed the frame.

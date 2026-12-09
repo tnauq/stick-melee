@@ -4,6 +4,9 @@ You never write `index.html`, `CHANGELOG.md` or any other existing file. For eac
 - `edits/done/<file>` + a commit `<ITEM-ID>: ...` = accepted (live after the guard deploys it).
 - `edits/rejected/<time>-<file>` = nothing applied; the reason is at the bottom of that file.
 
+## Reading index.html
+Don't read the whole 168 KB `index.html`: your tool cuts it off. Open `view/MAP.md`, find the function you need, and read only that chunk (`view/index-NN.txt`, ~15 KB each). Each chunk is an exact copy of those lines of index.html, regenerated after every change, so copy SEARCH text from it.
+
 ## Format (exactly)
 ```
 ITEM: M1-GRAB-06
@@ -18,6 +21,7 @@ the same lines with your change
 >>>>>>> REPLACE
 ```
 - Add as many SEARCH/REPLACE blocks as you need; they apply top to bottom, each to the file as changed by the blocks before it.
+- Commit straight to `main` (no branch, no pull request). Several edit files may go in one commit.
 - Each SEARCH must match **exactly once**. Include 2-4 whole lines, enough to be unique. Never use `...` or abbreviate.
 - To insert code: SEARCH an anchor line, REPLACE with the anchor line plus your new lines.
 - Skipping an item you can't finish: `ITEM: SKIPPED <ID>`, bullets saying what you tried and why it failed, and no blocks.

@@ -1,0 +1,259 @@
+const SPECIAL_MOVES = new Set(['nspecial', 'sspecial', 'uspecial', 'dspecial']);
+const ease = f => f * f * (3 - 2 * f);
+function actionPose(p) {
+  const A = (nS, nE, fS, fE) => ({ nS, nE, fS, fE });
+  if (p.pending && p.pending.charging) {
+    const W = ATTACK_ARMS[p.pending.type] || ATTACK_ARMS.fsmash;
+    const st = GROUND_STANCE[p.pending.type] || GROUND_STANCE.fsmash;
+    return { arms: A(W.wind[0], W.wind[1], W.far[0], W.far[1]), stance: st, drop: (st.windDrop || st.drop) + 3, tilt: -6 };
+  }
+  const a = p.action; if (!a) return null;
+  const f = Math.min(1, a.t / a.dur), t = p.animT;
+  const tuck = { arms: A(110, 140, 90, 140), fk: [100, 140, 80, 140] };
+  switch (a.type) {
+    case 'runbrake': return { arms: A(55, 85, 40, 95), stance: { near: 26, far: -12 }, drop: 14, tilt: 28 * p.facing };
+    case 'roll':
+      case 'techroll': case 'ledgeroll': {
+      const dir = a.type === 'ledgeroll' ? -a.side : a.dir;
+      const spin = a.type === 'roll' ? 1.05 : 1.15; // slight distinction so roll != techroll pose
+      return Object.assign({}, tuck, { drop: 18, pivot: -22, tilt: 360 * ease(Math.min(1, f * spin)) * dir });
+    }
+    case 'spotdodge':
+      case 'spotdodge': return { arms: A(-20, 60, -45, 60), stance: { near: 6, far: -16 }, drop: 8, tilt: -12 };
+    case 'slide': return { arms: A(-25, 40, -50, 30), stance: { near: 34, far: 14 }, drop: 24, tilt: -30 * p.facing };   // feet-first baseball slide
+    case 'airdodge':
+      case 'airdodge': return { arms: A(70, 140, 50, 140), fk: [70, 120, 40, 110], drop: 0, tilt: 0 };
+    case 'landing': return { arms: A(40, 70, -20, 60), stance: { near: 13, far: -13 }, drop: Math.min(12, 4 + a.dur * 0.35) * (1 - f * 0.5), tilt: 4 };
+    case 'shieldrelease': return { arms: A(55, 90, 45, 100), stance: { near: 14, far: -12 }, drop: 6, tilt: 2 };
+    case 'release': return { arms: A(-30, 30, -50, 30), stance: { near: 4, far: -18 }, drop: 4, tilt: -10 };
+    case 'runturn': return { arms: A(-50, 30, -70, 20), stance: { near: 28, far: -10 }, drop: 12, tilt: -22 };
+    case 'shieldbreak': {
+      const sway = Math.sin(t * 0.12) * 10;
+      if (!p.onGround) return { arms: A(-40, 20, -60, 30), fk: [30, 50, -20, 30], drop: 0, tilt: 15 };
+      return { arms: A(-5 + sway, 15, 5 - sway, 20), stance: { near: 9, far: -9 }, drop: 6, tilt: sway };
+    }
+    case 'dashgrab': {
+      const reach = a.t >= 10 && a.t <= 14;
+      return { arms: reach ? A(92, 0, 86, 0) : (a.t < 10 ? A(60, 60, 50, 60) : A(70, 40, 65, 40)), stance: { near: 24, far: -20 }, drop: 8, tilt: reach ? 16 : 8 };
+    }
+    case 'grab': {
+      const arms = a.t <= 6 ? A(60, 60, 50, 60) : a.t <= 10 ? A(92, 0, 86, 0) : A(70, 40, 65, 40);
+      return { arms, stance: { near: 16, far: -12 }, drop: 4, tilt: a.t > 6 && a.t <= 10 ? 10 : 4 };
+    }
+    case 'hold': return { arms: A(80, 45, 76, 45), stance: { near: 12, far: -14 }, drop: 3, tilt: 3 };
+    case 'pummel': return { arms: a.t < 6 ? A(60, 120, 76, 45) : a.t < 10 ? A(90, 0, 76, 45) : A(80, 45, 76, 45), stance: { near: 12, far: -14 }, drop: 3, tilt: a.t >= 6 && a.t < 10 ? 8 : 3 };
+    case 'throw': {
+      const k = a.kind, go = a.t >= 6;
+      if (k === 'fthrow') return { arms: go ? A(100, 0, 95, 0) : A(70, 70, 66, 70), stance: { near: 18, far: -14 }, drop: 4, tilt: go ? 12 : -4 };
+      if (k === 'bthrow') return { arms: go ? A(-100, 0, -80, 20) : A(80, 45, 76, 45), stance: { near: 12, far: -18 }, drop: 4, tilt: go ? -15 : 3 };
+      if (k === 'uthrow') return { arms: go ? A(135, 10, 130, 15) : A(60, 100, 55, 100), stance: { near: 10, far: -12 }, drop: go ? 0 : 10, tilt: go ? -10 : 4 };
+      return { arms: go ? A(25, 0, 20, 0) : A(80, 45, 76, 45), stance: { near: 16, far: -14 }, drop: go ? 10 : 3, tilt: go ? 18 : 3 };
+    }
+    case 'grabbed': {
+      const w = Math.sin(t * 0.6) * 15;
+      return { arms: A(-30 + w, 30, -60 - w, 30), fk: [15 + w * 0.6, 30, -10 - w * 0.6, 25], drop: 0, tilt: 8 };
+    }
+    case 'ceiltech': return Object.assign({}, tuck, { drop: 2, pivot: 20, tilt: -360 * Math.min(1, a.t / 12) * p.facing });
+    case 'tech': case 'walltech': return Object.assign({}, tuck, { drop: 12, pivot: -22, tilt: 360 * Math.min(1, a.t / 12) * p.facing });
+    case 'knockdown': return { arms: A(10, 10, -10, 10), fk: [5, 0, -5, 0], drop: 34, tilt: -90 * p.facing };
+    case 'jabreset': { const e = ease(Math.min(1, f * 1.4)); return { arms: A(-40, 20, -60, 30), fk: [10 + 40 * (1 - e), 10 + 70 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
+    case 'getup': { const e = ease(f); return { arms: A(60, 90, 40, 90), fk: [10 + 50 * (1 - e), 10 + 90 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
+    case 'ledgegetup': return { arms: A(130 - 90 * f, 30 + 30 * f, 120 - 90 * f, 30 + 30 * f), fk: [70 * (1 - f) + 10, 110 * (1 - f) + 10, 20, 60 * (1 - f) + 10], drop: 0, tilt: -10 * (1 - f) };
+    case 'ledgeattack': {
+      const lt = a.t - (a.dur - 40);   // 100%+: the 20 extra frames are a longer climb; the kick stays on the hit frames (dur-16..dur-13)
+      if (lt < 22) return { arms: A(130 - 80 * f, 30, 120 - 80 * f, 30), fk: [70 * (1 - f * 1.5) + 10, 100, 20, 50], drop: 0, tilt: -8 };
+      const kick = lt <= 30;
+      return { arms: A(-30, 40, -50, 40), fk: kick ? [85, 0, -10, 20] : [40, 60, -10, 20], drop: 0, tilt: kick ? -14 : 0 };
+    }
+  }
+  return null;
+}
+
+function drawStick(p) {
+  if ((p.pivotT || 0) > 3) ctx.globalAlpha = 0.6;
+  const t = p.animT;
+  const hurt = p.hitstun > 0;
+  const bp = bodyPose(p);
+  const bodyTilt = bp.tilt, headY = bp.headY;
+  const leg = p.leg || { nH: 15, nK: 5, fH: -15, fK: 5, drop: 0 };
+
+  const arm = p.arm || { nS: 15, nE: 30, fS: -10, fE: 30 };
+  const shoulderY = headY + 28;
+  const joints = poseViewer >= 0;
+
+  const col = p.flash > 0 ? '#ffffff' : p.color;
+  const shakeX = (p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0) + (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0);
+  ctx.save();
+  if (isIntangible(p) || p.invincible > 0) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
+  ctx.translate(p.x + shakeX, p.y + leg.drop);
+  // Rolls spin around the torso (pivot), everything else around the hips.
+  if (bp.pivot) ctx.translate(0, bp.pivot);
+  ctx.rotate(bodyTilt * Math.PI / 180);
+  if (bp.pivot) ctx.translate(0, -bp.pivot);
+  ctx.scale(p.facing, 1);
+  const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
+  ctx.lineWidth = LW;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Zip's scarf trails behind the head
+  if (look === 'scarf') {
+    const wave = Math.sin(t * 0.35) * 4, trail = Math.min(18, 8 + Math.abs(p.vx) * 1.6);
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(-4, headY + 9); ctx.quadraticCurveTo(-trail * 0.6, headY + 6 + wave, -trail - 6, headY + 10 - wave); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-4, headY + 9); ctx.quadraticCurveTo(-trail * 0.5, headY + 14 - wave, -trail, headY + 18 + wave); ctx.stroke();
+    ctx.lineWidth = LW;
+  }
+
+  // Far limbs behind the body, 25% darker
+  drawLeg(leg.fH, leg.fK, shade(col, 0.75), joints);
+  drawArm(shoulderY, arm.fS, arm.fE, shade(col, 0.75), joints);
+
+  ctx.strokeStyle = col;
+  ctx.fillStyle = col;
+  // Head (Brick has a square head)
+  ctx.beginPath();
+  if (look === 'square') { const r = HR; ctx.moveTo(-r + 4, headY - r); ctx.arcTo(r, headY - r, r, headY + r, 4); ctx.arcTo(r, headY + r, -r, headY + r, 4); ctx.arcTo(-r, headY + r, -r, headY - r, 4); ctx.arcTo(-r, headY - r, r, headY - r, 4); }
+  else ctx.arc(0, headY, HR, 0, Math.PI * 2);
+  ctx.fill();
+  // Eyes
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(-5.5, headY - 1.5, 2.8, 0, Math.PI * 2);
+  ctx.arc(5.5, headY - 1.5, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (p.hp > 40 || hurt) {
+    ctx.strokeStyle = '#f33';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, headY + 6);
+    ctx.lineTo(6, headY + 6);
+    ctx.stroke();
+    ctx.lineWidth = LW;
+  }
+
+  // Body
+  ctx.strokeStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(0, headY + 15);
+  ctx.lineTo(0, 0);
+  ctx.stroke();
+
+  // Near leg in front
+  drawLeg(leg.nH, leg.nK, col, joints);
+
+  // Near arm in front
+  drawArm(shoulderY, arm.nS, arm.nE, col, joints);
+  ctx.restore();
+
+  // Shield bubble (world space, not rotated): shrinks and reddens as shield HP drops
+  if (p.shielding || p.shieldStun > 0) {
+    const hpF = Math.max(0, p.shieldHP / SHIELD_MAX);
+    const size = 16 + 26 * hpF + Math.sin(t * 0.2) * 1.5;
+    const r = Math.round(255 * (1 - hpF)), gC = Math.round(200 + 55 * hpF);
+    ctx.save();
+    ctx.fillStyle = `rgba(${r}, ${gC}, 255, 0.22)`;
+    ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 120, 120, 0.9)' : `rgba(${r}, ${gC}, 255, 0.75)`;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (p.powershieldT > 0) {
+      const f = p.powershieldT / 12;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.5 * f) + ')';
+      ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, size, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e8fbff';
+      ctx.globalAlpha = f;
+      ctx.lineWidth = 2;
+      const ringR = size + (12 - p.powershieldT) * 3;
+      ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, ringR, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+  // Dizzy stars after a shield break
+  if (p.action && p.action.type === 'shieldbreak') {
+    for (let i = 0; i < 3; i++) {
+      const a = t * 0.12 + i * Math.PI * 2 / 3;
+      drawStar(p.x + Math.cos(a) * 20, p.y - 72 + leg.drop + Math.sin(a) * 6, 5, t * 0.2, '#ffe36e', 0.9);
+    }
+  }
+
+}
+
+// Attack reach multiplier: scales every horizontal/distance range below (vertical tolerances unchanged).
+const REACH = 1.2;
+const STEP_IN = 4.5;   // holding left/right while attacking lunges forward this fast (px/frame) for extra reach
+function hitCircle(a, b, type) {
+  if (type === 'fsmash' && isLowProfile(b)) return -1;   // the haymaker is aimed at head height: crouch or slide under it
+  const c = hurtCapsule(b);
+  return activeHitboxes(a).findIndex(h => h.px !== undefined ? capsulesTouch(h.px, h.py, h.x, h.y, h.r, c) : circleHitsCapsule(h.x, h.y, h.r, c));
+}
+function hitTest(a, b, type) {
+  return hitCircle(a, b, type) >= 0;
+}
+function targetOK(atk, op) { return !atk.targets || atk.targets === 'all' || (atk.targets === 'ground') === !!op.onGround; }
+function commandGrab(p, op) {
+  op.shielding = false; op.shieldStun = 0; op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0;
+  p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
+  p.attackFrame = 0; p.attackType = null;
+  startAction(p, 'hold'); startAction(op, 'grabbed', { by: p.id }); op.facing = -p.facing;
+  emit('sfx', 'grab');
+}
+
+// Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
+// p = victim % after the hit, d = damage, w = weight (100). Launch speed = KB * KB_SPEED,
+// decaying by KB_DECAY per frame (separate from the character's own velocity, like Melee).
+const KB_SPEED = 0.03 * MELEE_SCALE, KB_DECAY = 0.051 * MELEE_SCALE, WEIGHT = 100, SDI_DIST = 6 * MELEE_SCALE, ASDI_DIST = 3 * MELEE_SCALE;
+function meleeKB(pct, dmg, bkb, kbg, weight = WEIGHT) {
+  return (((pct / 10 + pct * dmg / 20) * (200 / (weight + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
+}
+function setKB(s, bkb, kbg, weight = WEIGHT) {
+  return (((1 + 10 * s / 20) * (200 / (weight + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
+}
+function hitlagFrames(d, electric = false, cc = false) {
+  let f = Math.floor(d / 3 + 3);
+  if (electric) f = Math.floor(f * 1.5);
+  if (cc) f = Math.floor(f * 0.666667);
+  return Math.min(20, f);
+}
+
+function applyDI(victim) {
+  const vi = victim.input || {};
+  let sx = vi.stickX || 0, sy = -(vi.stickY || 0);
+  const mag = Math.hypot(sx, sy);
+  if (mag > 0.2) {
+    sx /= Math.max(1, mag); sy /= Math.max(1, mag);
+  } else {
+    sx = 0; sy = 0;
+  }
+  const sp = Math.hypot(victim.kbVx, victim.kbVy);
+  if (sp === 0) return;
+  const lx = victim.kbVx / sp, ly = -victim.kbVy / sp;
+  const cross = lx * sy - ly * sx;
+  const a = Math.atan2(ly, lx) + (18 * Math.PI / 180) * Math.max(-1, Math.min(1, cross));
+  victim.kbVx = Math.cos(a) * sp;
+  victim.kbVy = -Math.sin(a) * sp;
+  victim.launch = a;
+}
+function hitlagNudge(p, dx, dy) {   // SDI / ASDI: move in <= 4-unit steps, stop before entering the main stage body
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
+  for (let i = 0; i < n; i++) {
+    const nx = p.x + dx / n, ny = p.y + dy / n;
+    if (platforms.some(q => q.main && nx > q.x - BODY_HALF_W && nx < q.x + q.w + BODY_HALF_W && ny + 40 > q.y && ny - 30 < q.y + (q.depth || q.h))) break;
+    p.x = nx; p.y = ny;
+  }
+}
+function applyASDI(p) {
+  const inp = p.input || {};
+  let sx = 0, sy = 0;
+  if (inp.cstickHeld) {
+    sx = inp.cstickHeld.x; sy = inp.cstickHeld.y;
+  } else {
+    sx = inp.stickX || 0; sy = inp.stickY || 0;
+    if (Math.hypot(sx, sy) <= 0.6) return;
+  }
+  const mag = Math.hypot(sx, sy);
+  if (mag === 0) return;
+  const ux = sx / mag, uy = sy / mag;
+  hitlagNudge(p, ux * ASDI_DIST, p.onGround ? 0 : uy * ASDI_DIST);
+  if (p.onGround && uy >= 0.6 && p.lastKB < 80 && p.kbVy < 0) p.kbVy = 0;
+}
