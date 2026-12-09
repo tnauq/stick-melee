@@ -170,7 +170,7 @@ function controlPlayer(p, inp) {
       p.facing = dir; p.dashT = 0; p.running = false;
       if (!p.turnT) {
         const tilt = Math.min(1, Math.abs(inp.stickX || inp.move || 1));
-        let spd = p.s.walk * (0.3 + 0.7 * tilt);
+        let spd = p.s.walk * (tilt < 0.4 ? 1 / 3 : tilt < 0.75 ? 2 / 3 : 1);   // M1-MOV-03a: slow / middle / fast walk (cut-offs are an estimate)
         if (inp.down) spd *= 0.35;   // M1-MOV-05 crouch crawl: small vx while holding down
         p.vx = dir * spd; p.walkTilt = tilt;
       }   // M1-MOV-03 full walk by tilt
