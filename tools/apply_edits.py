@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""Apply one implementer edit file (edits/<ID>.md) to index.html and prepend its CHANGELOG entry.
+
+Used by .github/workflows/apply-edits.yml (the mobile path: the implementer has no shell, only a
+GitHub file API that truncates large files, so it commits a small edit file and CI applies it).
+
+Edit file format (plain text):
+    ITEM: M1-GRAB-06
+    CHANGELOG:
+    - what changed (one or more bullets)
+    - Deviation: none
+    <<<<<<< SEARCH
+    exact lines copied from index.html
+    =======
+    replacement lines
+    >>>>>>> REPLACE
+    (more SEARCH/REPLACE blocks...)
+
+A SKIPPED item has `ITEM: SKIPPED M1-GRAB-06` and no blocks (its CHANGELOG bullets say what failed).
+Every SEARCH text must occur exactly once in index.html at the moment its block is applied.
+Exit 0 = applied; exit 1 = rejected (reason on stdout). Never writes anything on rejection.
+"""
+import re, sys, subprocess
+
+def reject(msg):
+    print("REJECTED: " + msg)
+    sys.exit(1)
+
+def main(path):
+    raw = open(path, encoding="utf-8").read().replace("\r\n", "\n")
+    m = re.match(r"\s*ITEM:\s*(SKIPPED\s+)?([A-Z0-9]+(?:-[A-Za-z0-9]+)+)\s*\n", raw)
+    if not m:
+        reject("first line must be 'ITEM: <ID>' or 'ITEM: SKIPPED <ID>'.")
+    skipped, item = bool(m.group(1)), m.group(2)
+    rest = raw[m.end():]
+    cm = re.match(r"CHANGELOG:\s*\n((?:[ \t]*-.*\n?)+)", rest)
+    if not cm:
+        reject("second section must be 'CHANGELOG:' followed by '- ' bullet lines.")
+    bullets = [l.rstrip() for l in cm.group(1).splitlines() if l.strip()]
+    body = rest[cm.end():]
+    blocks = re.findall(r"<<<<<<< SEARCH\n(.*?)\n?=======\n(.*?)\n?>>>>>>> REPLACE", body, re.S)
+    leftovers = re.sub(r"<<<<<<< SEARCH\n.*?>>>>>>> REPLACE", "", body, flags=re.S)
+    if re.search(r"<<<<<<<|=======|>>>>>>>", leftovers):
+        reject("a SEARCH/REPLACE block is malformed (markers must be exactly '<<<<<<< SEARCH', '=======', '>>>>>>> REPLACE' on their own lines).")
+    if skipped and blocks:
+        reject("a SKIPPED item must not contain SEARCH/REPLACE blocks.")
+    if not skipped and not blocks:
+        reject("no SEARCH/REPLACE blocks (write 'ITEM: SKIPPED <ID>' to skip an item).")
+
+    src = open("index.html", encoding="utf-8").read()
+    for i, (search, repl) in enumerate(blocks, 1):
+        if not search.strip():
+            reject(f"block {i}: empty SEARCH text.")
+        n = src.count(search)
+        if n != 1:
+            first = search.strip().splitlines()[0][:100]
+            hint = ""
+            if n == 0:
+                loose = [ln for ln in src.splitlines() if ln.strip() == first.strip()]
+                hint = (" A line with the same text exists but indentation/whitespace differs; copy it exactly."
+                        if loose else " Its first line does not exist either: re-read the current index.html from main.")
+            reject(f"block {i}: SEARCH text found {n} times (must be exactly 1). First line: {first!r}.{hint}"
+                   + (" Add more surrounding lines to make it unique." if n > 1 else ""))
+        src = src.replace(search, repl, 1)
+
+    now = subprocess.run(["date", "-Iseconds"], capture_output=True, text=True,
+                         env={"TZ": "America/Chicago", "PATH": "/usr/bin:/bin"}).stdout.strip()
+    title = ("SKIPPED " + item) if skipped else item
+    entry = f"## {now} [IMPLEMENT] {title}\n" + "\n".join(b if b.lstrip().startswith("-") else "- " + b for b in bullets) + "\n\n"
+    if blocks:
+        open("index.html", "w", encoding="utf-8").write(src)
+    log = open("CHANGELOG.md", encoding="utf-8").read()
+    open("CHANGELOG.md", "w", encoding="utf-8").write(entry + log)
+    first_bullet = bullets[0].lstrip("- ").strip() if bullets else ""
+    print(f"APPLIED {title}: {first_bullet}"[:200])
+    print(f"({len(blocks)} block(s) applied)")
+
+if __name__ == "__main__":
+    main(sys.argv[1])

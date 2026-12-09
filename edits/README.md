@@ -1,0 +1,24 @@
+# edits/: how the implementer changes index.html without a shell
+
+You never write `index.html`, `CHANGELOG.md` or any other existing file. For each item you **create one new file** `edits/<ITEM-ID>.md` (retry: `edits/<ITEM-ID>-2.md`). The `apply-edits` workflow applies it, runs `bash tools/check.sh` (all tests, item order, CHANGELOG rules) and commits only if everything passes. Result, usually within 3 minutes:
+- `edits/done/<file>` + a commit `<ITEM-ID>: ...` = accepted (live after the guard deploys it).
+- `edits/rejected/<time>-<file>` = nothing applied; the reason is at the bottom of that file.
+
+## Format (exactly)
+```
+ITEM: M1-GRAB-06
+CHANGELOG:
+- what you changed, in one line per change
+- TODO: <the item's TODO line(s) as you expect them>
+- Deviation: none (or every place you differ from the REVIEW.md spec)
+<<<<<<< SEARCH
+lines copied EXACTLY from the current index.html on main (indentation included)
+=======
+the same lines with your change
+>>>>>>> REPLACE
+```
+- Add as many SEARCH/REPLACE blocks as you need; they apply top to bottom, each to the file as changed by the blocks before it.
+- Each SEARCH must match **exactly once**. Include 2-4 whole lines, enough to be unique. Never use `...` or abbreviate.
+- To insert code: SEARCH an anchor line, REPLACE with the anchor line plus your new lines.
+- Skipping an item you can't finish: `ITEM: SKIPPED <ID>`, bullets saying what you tried and why it failed, and no blocks.
+- Never edit files in `edits/done/` or `edits/rejected/`.

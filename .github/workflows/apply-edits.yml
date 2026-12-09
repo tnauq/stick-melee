@@ -1,0 +1,77 @@
+# Mobile implementer path (owner decision 2026-12-08, DEV_RULES "Mobile path").
+# The implementer (Grok app) has no shell; its GitHub connector truncates large files. So it commits a small
+# edit file edits/<ID>.md and this workflow applies it to index.html, runs tools/check.sh (implementer mode:
+# tests, order, CHANGELOG rules, pre-commit hook) and commits only if everything passes.
+#   accepted -> commit "<ID>: ..." (index.html + CHANGELOG.md), edit file moved to edits/done/
+#   rejected -> nothing applied, edit file moved to edits/rejected/ with the reason appended at the bottom
+# Every run processes ALL pending edits/*.md (so a cancelled queued run loses nothing), in tools/pass-order.txt order.
+name: apply-edits
+
+on:
+  push:
+    branches: [main]
+    paths: ['edits/*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apply-edits
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 60
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Apply pending edit files
+        run: |
+          set -u
+          git config user.name "stick-melee-apply-edits"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          sync() { git -c core.hooksPath=/dev/null pull -q --rebase origin main; }
+          push() { for i in 1 2 3 4; do git push -q origin HEAD:main && return 0; sleep 5; sync; done; return 1; }
+          order() {
+            ls edits/*.md 2>/dev/null | grep -v '/README.md$' | while read -r f; do
+              id=$(sed -nE '1s/^[[:space:]]*ITEM:[[:space:]]*(SKIPPED[[:space:]]+)?([^[:space:]]+).*/\2/p' "$f")
+              rank=$(grep -v '^#' tools/pass-order.txt 2>/dev/null | cut -f1 | grep -nxF "$id" | cut -d: -f1)
+              printf '%03d\t%s\n' "${rank:-999}" "$f"
+            done | sort | cut -f2
+          }
+          sync
+          for f in $(order); do
+            [ -f "$f" ] || continue
+            sync
+            base=$(basename "$f")
+            cp index.html /tmp/index.bak; cp CHANGELOG.md /tmp/changelog.bak
+            ok=0
+            if python3 tools/apply_edits.py "$f" > /tmp/out.txt 2>&1; then
+              if bash tools/check.sh > /tmp/check.txt 2>&1; then ok=1; else cat /tmp/check.txt >> /tmp/out.txt; fi
+            fi
+            cat /tmp/out.txt
+            if [ $ok = 1 ]; then
+              msg=$(grep -m1 '^APPLIED' /tmp/out.txt | sed 's/^APPLIED //' | cut -c1-120)
+              git add index.html CHANGELOG.md
+              git commit -q -m "$msg" || { echo "commit refused"; git reset -q; ok=0; cp /tmp/index.bak index.html; cp /tmp/changelog.bak CHANGELOG.md; }
+            fi
+            mkdir -p edits/done edits/rejected
+            if [ $ok = 1 ]; then
+              git mv "$f" "edits/done/$base"
+              git -c core.hooksPath=/dev/null commit -q -m "edits: $base applied"
+            else
+              cp /tmp/index.bak index.html; cp /tmp/changelog.bak CHANGELOG.md
+              dest="edits/rejected/$(date +%Y%m%d-%H%M%S)-$base"
+              git mv "$f" "$dest"
+              { echo; echo "# REJECTED $(TZ=America/Chicago date -Iseconds) (nothing was applied)"; echo '```'; grep -vE '^(PASS|TODO-PASS) ' /tmp/out.txt | tail -40; echo '```'; } >> "$dest"
+              git add "$dest"
+              git -c core.hooksPath=/dev/null commit -q -m "edits: $base rejected"
+            fi
+            push || { echo "::error::push failed"; exit 1; }
+          done

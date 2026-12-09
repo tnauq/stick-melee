@@ -1,3 +1,8 @@
+## 2026-12-08T19:51:25-06:00 [MANUAL] owner: edit-file pipeline for the mobile implementer; R0812-1 promoted
+- The implementer now runs in the Grok app (no shell; its GitHub connector truncates large files, the cause of the blank/stub index.html commits). New path: it creates edits/<ID>.md (SEARCH/REPLACE blocks + CHANGELOG bullets, format in edits/README.md); .github/workflows/apply-edits.yml applies it with tools/apply_edits.py, runs tools/check.sh in implementer mode and commits only on success, else moves it to edits/rejected/ with the reason. guard-and-deploy also runs after apply-edits (GITHUB_TOKEN commits do not trigger push workflows). DEV_RULES: new "Mobile path" section; REVIEW.md rules line amended.
+- tests/sim.js section 155: R0812-1 todo() -> check() (verified at review 435a4a5). As a todo it passed with no pass-order entry, so tools/check.sh failed EVERY implementer commit with "a later item passes while earlier assigned item(s) are unfinished". 609 -> 610 checks.
+- Dry-run of the pipeline on a scratch remote: a valid edit was applied and committed through the pre-commit hook, a bad SEARCH was rejected with its reason.
+
 ## 2026-12-08T19:48:01-06:00 [MANUAL] owner: removed src/ (answers REVIEW Needs owner 4)
 - Deleted src/ (28 files, 1279 lines: the out-of-order M2-ENG-01 "pure" module split, unloaded since R0812-1) and validate-full-pure.yml, its only user. Still in git history (e.g. `git show cba6c0f:src/main.js`). M2-ENG-01 starts fresh when the reviewer assigns it, with a harness update in the same cycle.
 - No change to index.html, tests/ or tools/.

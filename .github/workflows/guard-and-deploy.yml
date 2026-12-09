@@ -11,6 +11,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Commits made by apply-edits (GITHUB_TOKEN) do not trigger push workflows, so deploy after it finishes.
+  workflow_run:
+    workflows: [apply-edits]
+    types: [completed]
 
 permissions:
   contents: write
@@ -29,6 +33,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:

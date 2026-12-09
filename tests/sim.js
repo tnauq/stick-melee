@@ -4656,7 +4656,7 @@ function poseOf(g, q) {
 // two 0% figures over the real game on the same canvas (Chromium screenshot after FIGHT: no stage, no HUD). Measured on the source.
 {
   const mod = /<script[^>]*type\s*=\s*["']?module/i.test(html), srcRef = /src\/main\.js/.test(html);
-  todo('R0812-1: index.html loads no module script and does not reference src/main.js (the stub game drew over the real one)', !mod && !srcRef, `module script ${mod}, src/main.js referenced ${srcRef}`);
+  check('R0812-1: index.html loads no module script and does not reference src/main.js (the stub game drew over the real one)', !mod && !srcRef, `module script ${mod}, src/main.js referenced ${srcRef}`);
 }
 
 // ---------- 156. ROADMAP M1-GRAB-06: the grabbed player visibly struggles per mash input; holding the stick is not mashing ----------
