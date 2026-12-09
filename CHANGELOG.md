@@ -1,3 +1,10 @@
+## 2026-12-09T05:16:13-06:00 [IMPLEMENT] M1-ATK-12
+- Lock special direction on press frame via pending.lock {up,down,move}
+- B-reverse window on P.t 2-3 after increment: turn facing only (no vx change) on back stick > 0.35
+- chooseAttack B branch reads locked direction instead of live stick
+- TODO: M1-ATK-12: (expect both lines TODO-PASS)
+- Deviation: none
+
 ## 2026-12-09T05:15:27-06:00 [IMPLEMENT] M1-GRAB-06
 - Add struggleT = 6 on mash press in actionInput grabbed branch, countdown next to diShowT in simStep, init struggleT: 0 on both player literals, add (fxRandom()-0.5)*4 to shakeX in drawStick when struggleT > 0.
 - TODO: M1-GRAB-06: passes (offset > 0.5 within 6 frames of each of 2 presses, < 0.01 later)

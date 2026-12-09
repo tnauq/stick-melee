@@ -1328,9 +1328,10 @@ function chooseAttack(p, inp, kind, heavy) {
   const mx = inp.move;
   const side = mx !== 0 && !inp.up && !inp.down;
   if (kind === 'B') {
-    if (inp.up) return ['uspecial', heavy];
-    if (inp.down) return ['dspecial', heavy];
-    if (side) { p.facing = Math.sign(mx); return ['sspecial', heavy]; } // side-B can turn you around
+    const L = (p.pending && p.pending.lock) || { up: inp.up, down: inp.down, move: mx };   // M1-ATK-12: press-frame direction
+    if (L.up) return ['uspecial', heavy];
+    if (L.down) return ['dspecial', heavy];
+    if (L.move) { p.facing = Math.sign(L.move); return ['sspecial', heavy]; } // side-B can turn you around
     return ['nspecial', heavy];
   }
   if (!p.onGround) {
@@ -1449,7 +1450,7 @@ function controlPlayer(p, inp) {
   // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
   if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding && (p.pivotT || 0) >= 0) {
     if (inp.specialPressed && !inp.attackPressed && inp.stickX && Math.sign(inp.stickX) === -p.facing && Math.abs(inp.stickX) > 0.35) p.facing = -p.facing;   // basic B-reverse
-    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED, flick: !!inp.smashFlick && inp.attackPressed };
+    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, lock: { up: !!inp.up, down: !!inp.down, move: inp.move || 0 }, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED, flick: !!inp.smashFlick && inp.attackPressed };
     if (p.jumpsquat > 0) p.jumpsquat = 0;
     if (p.djCancel) { p.jumps++; p.vy = p.djCancel.vy; p.djCancel = null; }
   }
@@ -1564,6 +1565,8 @@ function controlPlayer(p, inp) {
   if (p.pending) {
     const P = p.pending;
     P.t++;
+    // M1-ATK-12 B-reverse: P.t is 1 on the press frame, so 2-3 = the 2 frames after it. Turn only (vx unchanged).
+    if (P.kind === 'B' && !P.rev && P.t >= 2 && P.t <= 3 && inp.stickX && Math.sign(inp.stickX) === -p.facing && Math.abs(inp.stickX) > 0.35) { p.facing = -p.facing; P.rev = true; }
     const held = P.kind === 'A' ? inp.attackHeld : inp.specialHeld;
     if (!P.charging) {
       if (!held) {
