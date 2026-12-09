@@ -1,3 +1,8 @@
+## 2026-12-09T13:23:55-06:00 [IMPLEMENT] M0-LEDGE-02a
+- Ledge getup/roll/attack now use Melee Fox frame data: fast 34/49/54 (inv 1-30/1-34/1-21, attack hits 25-34), slow 59/79/69 (inv 1-55/1-62/1-53, hits 57-59). Attack uses setKB 90, angle 361, bkb 0, kbg 100.
+- TODO: M0-LEDGE-02a: section 159 durations 34/49/54 at 50% and 59/79/69 at 120%, ending on stage; intangible exactly 1-30/1-34/1-21 and 1-55/1-62/1-53; attack hits on 25-34 / 57-59 with launch independent of percent (setKB 90)
+- Deviation: none
+
 ## 2026-12-09T13:18:43-06:00 [IMPLEMENT] M1-CPU-01b1a1
 - Added cpuBlankInput and cpuStick helpers above cpuThink; renamed CPU memory from c.cpuMem to c.cpu (M object with delay/frames); onLand reads p.cpu instead of p.cpuMem. Nothing else changes; CPU behavior identical this stage.
 - TODO: M1-CPU-01b1a1: every versus run leaves c.cpu with a delay array and frames > 0, no c.cpuMem; onLand and cpuThink contain no cpuMem; cpuBlankInput and cpuStick exist

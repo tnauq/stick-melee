@@ -666,7 +666,7 @@ function updateTrail(p) {
   } else if (p.action) {
     const a = p.action;
     swinging = (a.type === 'grab' && a.t >= 6 && a.t <= 11) || (a.type === 'pummel' && a.t >= 5 && a.t <= 10) ||
-               (a.type === 'throw' && a.t >= 5 && a.t <= 10) || (a.type === 'ledgeattack' && a.t - (a.dur - 40) >= 22 && a.t - (a.dur - 40) <= 30);
+               (a.type === 'throw' && a.t >= 5 && a.t <= 10) || (a.type === 'ledgeattack' && a.t >= (a.hitWin || [25, 34])[0] - 3 && a.t <= (a.hitWin || [25, 34])[1]);
   }
   if (swinging) {
     const tp = p.attackType === 'dtilt' && p.leg ? feetWorld(p)[0] : p.hand;   // the sweep's trail is the foot
@@ -828,9 +828,9 @@ function actionPose(p) {
     case 'ledgejump': return { arms: A(170, 10, 150, 20), fk: [60, 100, 10, 30], drop: 0, tilt: -6 };
     case 'ledgegetup': return { arms: A(130 - 90 * f, 30 + 30 * f, 120 - 90 * f, 30 + 30 * f), fk: [70 * (1 - f) + 10, 110 * (1 - f) + 10, 20, 60 * (1 - f) + 10], drop: 0, tilt: -10 * (1 - f) };
     case 'ledgeattack': {
-      const lt = a.t - (a.dur - 40);   // 100%+: the 20 extra frames are a longer climb; the kick stays on the hit frames (dur-16..dur-13)
-      if (lt < 22) return { arms: A(130 - 80 * f, 30, 120 - 80 * f, 30), fk: [70 * (1 - f * 1.5) + 10, 100, 20, 50], drop: 0, tilt: -8 };
-      const kick = lt <= 30;
+          const hw = a.hitWin || [25, 34];   // the kick is drawn from 3 frames before the hit window to its end
+          if (a.t < hw[0] - 3) return { arms: A(130 - 80 * f, 30, 120 - 80 * f, 30), fk: [70 * (1 - f * 1.5) + 10, 100, 20, 50], drop: 0, tilt: -8 };
+          const kick = a.t <= hw[1];
       return { arms: A(-30, 40, -50, 40), fk: kick ? [85, 0, -10, 20] : [40, 60, -10, 20], drop: 0, tilt: kick ? -14 : 0 };
     }
   }
@@ -1628,9 +1628,9 @@ const ACTIONS = {
   shieldrelease: { dur: 15 },
   getup:       { dur: 22, inv: [1, 20] },
   jabreset:    { dur: 26 },               // forced getup with NO intangibility
-  ledgegetup:  { dur: 30, inv: [1, 26] },
-  ledgeroll:   { dur: 40, inv: [1, 32] },
-  ledgeattack: { dur: 40, inv: [1, 22] },
+  ledgegetup:  { dur: 34, inv: [1, 30], slow: { dur: 59, inv: [1, 55] } },      // Melee (Fox) below 100% / slow = 100%+
+  ledgeroll:   { dur: 49, inv: [1, 34], slow: { dur: 79, inv: [1, 62] } },
+  ledgeattack: { dur: 54, inv: [1, 21], hitWin: [25, 34], slow: { dur: 69, inv: [1, 53], hitWin: [57, 59] } },
   runturn:     { dur: RUNTURN_FRAMES },
   runbrake:    { dur: 18 },                // run brake (skid), actionable with jump/shield early
   ceiltech:    { dur: 18, inv: [0, 14] },
@@ -1649,7 +1649,7 @@ function startAction(p, type, opts = {}) {
 }
 function isIntangible(p) {
   if (p.intangible > 0) return true;
-  const a = p.action, inv = a && actionData(p, a.type).inv;
+  const a = p.action, inv = a && (a.inv || actionData(p, a.type).inv);
   return !!(inv && a.t >= inv[0] && a.t <= inv[1]);
 }
 function otherPlayer(p) { return players[1 - p.id]; }
@@ -1788,10 +1788,11 @@ function stepAction(p) {
       p.x = a.x0 + (xt - a.x0) * (move * move * (3 - 2 * move));
       p.y = a.y0 + (yt - a.y0) * climb;
       p.vx = 0; p.vy = 0; skipPhysics = true;
-      if (a.type === 'ledgeattack' && a.t >= a.dur - 16 && a.t <= a.dur - 13 && !a.hit) {
-        const op = otherPlayer(p), dx = op.x - p.x;
-        if (op.stocks > 0 && !isIntangible(op) && Math.sign(dx) === inward && Math.abs(dx) < 70 && Math.abs(op.y - p.y) < 45) {
-          applyHit(p, op, 8, 30, 30, 50); a.hit = true;
+          const hw = a.hitWin || actionData(p, 'ledgeattack').hitWin;
+          if (a.type === 'ledgeattack' && a.t >= hw[0] && a.t <= hw[1] && !a.hit) {
+            const op = otherPlayer(p), dx = op.x - p.x;
+            if (op.stocks > 0 && !isIntangible(op) && Math.sign(dx) === inward && Math.abs(dx) < 70 && Math.abs(op.y - p.y) < 45) {
+              applyHit(p, op, 8, 0, 361, 100, { setKB: 90 }); a.hit = true;
         }
       }
       if (a.t >= a.dur) { p.x = xt; p.y = yt; p.onGround = true; p.jumps = 1 + p.s.airJumps; p.facing = inward; }
@@ -1867,7 +1868,8 @@ function ledgeOptions(p) {
   else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = p.ledgeT >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }
   else {
     const type = opt === 'getup' ? 'ledgegetup' : opt === 'roll' ? 'ledgeroll' : 'ledgeattack';
-    startAction(p, type, { side, x0: p.x, y0: p.y, dur: ACTIONS[type].dur + (p.hp >= 100 ? LEDGE_SLOW_EXTRA : 0) });
+    const d = actionData(p, type), b = p.hp >= 100 && d.slow ? d.slow : d;
+    startAction(p, type, { side, x0: p.x, y0: p.y, dur: b.dur, inv: b.inv, hitWin: b.hitWin });
     p.facing = toward;
   }
   return true;
