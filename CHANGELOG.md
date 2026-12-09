@@ -1,3 +1,8 @@
+## 2026-12-09T10:24:34-06:00 [IMPLEMENT] M0-LEDGE-02b
+- Ledge jump is now a climbing action: 15 frames (intangible 1-14) below 100%, 20 frames (intangible 1-19) at 100%+, airborne with vy -15 at the end.
+- TODO: M0-LEDGE-02b: section 159 action ledgejump of 15 frames at 50% and 20 at 120%, intangible exactly on frames 1-14 / 1-19, no upward velocity before frame 15 / 20, then no action and vy <= -10, above the stage top within 30 frames
+- Deviation: none
+
 ## 2026-12-09T09:52:00-06:00 [REVIEW] reviewed 3520e42
 - Health: OK. index.html 3057 lines; REVIEWER=1 tools/check.sh OK; tools/browser-check.js OK.
 - Tests: 616/616; TODO 0/12 (all 12 TODO lines of items 1-5 fail as expected).
