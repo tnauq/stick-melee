@@ -1,3 +1,8 @@
+## 2026-12-09T05:15:27-06:00 [IMPLEMENT] M1-GRAB-06
+- Add struggleT = 6 on mash press in actionInput grabbed branch, countdown next to diShowT in simStep, init struggleT: 0 on both player literals, add (fxRandom()-0.5)*4 to shakeX in drawStick when struggleT > 0.
+- TODO: M1-GRAB-06: passes (offset > 0.5 within 6 frames of each of 2 presses, < 0.01 later)
+- Deviation: none
+
 ## 2026-12-09T03:35:00-06:00 [REVIEW] reviewed a1c97ab
 - Health: OK. index.html unchanged since 435a4a5 (3053 lines); REVIEWER=1 tools/check.sh OK.
 - Tests: 611/611; TODO 0/9.
