@@ -39,6 +39,9 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 25. **ASSUME-GOOD items count toward 1.0** (M1-TOUCH-05/06/08, M1-PERF-01..04, M1-EDGE-19/20). Where the reviewer can check one automatically (headless sim, fake touch events, frame-time budget in node, Chromium if available), it writes that test; the item then stays DONE only while the test passes. Items with no automatic check stay DONE as they are.
 26. **Guard workflow restored** (`guard-and-deploy.yml`, 2026-12-08); workflows that edit `index.html`, `tests/`, `ROADMAP.md` or `CHANGELOG.md` are removed and must not come back.
 
+## Owner decisions (2026-12-09, binding; given by the owner in the reviewer session)
+27. **Sensible estimates where no Melee data exists.** For every value marked [verify] or "Melee frame data not found", the reviewer first searches public sources (SmashWiki per-character frame-data pages, the community frame-data spreadsheets, Smashboards frame-data threads). If no source gives the value, the reviewer picks a sensible estimate (from the closest move or fighter that does have data, keeping Melee's proportions), writes the test on it, and lists it in the GDD "Deviations from Melee" table marked `estimate` so it can be replaced later. An item is no longer BLOCKED only because data is missing. No pirated game copies are used; extracting data from a disc the owner owns is allowed.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -292,7 +295,7 @@ spec: Use Melee behaviour: invincibility on every grab, for a duration matching 
 done when: tests: regrab gives invincibility again. The ledge-grab-limit rule exists in the Competitive preset.
 
 ### M0-LEDGE-02 Ledge options frame data
-status: TODO (research 2026-12-09, SmashWiki "Fox (SSBM)/Edge getups (fast)": neutral getup 34 frames, intangible 1-30; roll 49, intangible 1-34; ledge jump 51, intangible 1-14, airborne frame 15. Slow (100%+) getups and both edge attacks not yet fetched: needed before a spec)
+status: TODO (data complete 2026-12-09, SmashWiki Fox (SSBM) pages "Edge getups (fast)", "Edge getups (slow)", "Edge attack (fast)", "Edge attack (slow)"; reference fighter Fox for Stick until per-fighter tables exist. Under 100%: getup 34 frames, intangible 1-30; roll 49, intangible 1-34; ledge jump 51, intangible 1-14, airborne frame 15; attack 54, intangible 1-21, hitbox 25-34, 8% / 8% / 6%, BKB 0, KBG 100, set KB 90, Sakurai angle. 100%+: getup 59, intangible 1-55; roll 79, intangible 1-62; ledge jump 51, intangible 1-19; attack 69, intangible 1-53, hitbox 57-59, same damage / knockback. Ready to spec; Brick / Zip values scale by owner decision 27 estimates)
 area: ledge   deps: -   size: S
 why: Ours: getup 30 frames (intangible 1-26), roll 40 (1-32), attack 40 (1-22), +20 frames at 100%+. Melee: < 100% and ≥ 100% have different animations with different intangibility [verify].
 spec: Match Melee proportions. Add ledge drop → jump (ledge hop) and ledge-dash, both covered as techniques in M1-LEDGE.
@@ -454,14 +457,14 @@ done when: tests: alternating flicks every 8 frames for 120 frames keep the play
 phone: stick past `STICK.dash` (touch radius mapped). Quick left-right swipes dash-dance.
 
 ### M1-MOV-02 Run, run brake, run turnaround
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec. The `runturn` state exists since d69fa39 (M1-MOV-01) with a placeholder RUNTURN_FRAMES 20 for every fighter; this item sets the per-fighter values and adds the run brake)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked. The `runturn` state exists since d69fa39 (M1-MOV-01) with a placeholder RUNTURN_FRAMES 20 for every fighter; this item sets the per-fighter values and adds the run brake)
 area: move   deps: M1-MOV-01   size: M
 why: Missing states. In Melee, releasing the stick during run gives a run brake (skid, Fox 18 frames [verify]). Reversing gives a run turnaround (slower, with its own frames). From both you can jump, shield, or crouch (crouch from run is immediate).
 spec: States `runbrake` (per-fighter frames, can act with jump, shield, upsmash, grab), `runturn`. Crouch from run cancels into `crouch`. The jump and shield cancels are what make "run → shield → wavedash" work.
 done when: tests for the frame lengths and the actionable windows. A run brake into jump is possible on frame 1.
 
 ### M1-MOV-03 Walk speeds by stick tilt
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: move   deps: M0-INPUT-02   size: S
 why: Melee walks at 3 speeds depending on stick deflection (slow/mid/fast) [verify thresholds]. Keyboard walking is always full walk.
 spec: `walk` speed = fighter walk × {0.33, 0.66, 1.0} by the `STICK` bands. Keyboard: A/D = full walk; holding a "modifier" key (default `Left Alt`, remappable) = half tilt for walk and tilts.
@@ -476,7 +479,7 @@ spec: `turn` state (Melee: 11 frames for every character, SmashWiki "Turn"; no w
 done when: tests: pivot fsmash moves ≥ 15 units in the old direction while facing the new one.
 
 ### M1-MOV-05 Crouch, crawl, crouch-walk exclusion
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: move   deps: -   size: S
 why: Melee crouch has an entry animation (squat), a held crouch and a stand-up animation (crouch-cancel works from the first frame). Some characters crawl (Luigi, Samus [verify]) when holding diagonal-down.
 spec: States `squat` (entry, 3 frames [verify]), `crouch`, `standup`. Per-fighter `crawl` flag (Slick and Shade get crawl).
@@ -545,7 +548,7 @@ done when: tests with the analog pad stub: a flick fsmash, a slow ftilt, a flick
 phone: a quick swipe on the stick plus A = smash. Hold A = charge (current behaviour kept).
 
 ### M1-ATK-02 Jab combos and rapid jab
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: atk   deps: M0-ATK-03   size: M
 why: Melee jab: A, A, A for a 1-2-3 combo for most characters (some have rapid jab when held). Ours: jab is one hit.
 spec: `jab2` and `jab3` attacks, each started by an A press during the previous jab's window (frames 4-12 [verify]). Holding A after jab2 = `rapidjab` (multi-hit, from M0-ATK-03) for fighters that have it (Stick: jab, jab, rapid; Brick: jab, jab, finisher; Zip: rapid).
@@ -559,7 +562,7 @@ spec: Implement the routing table: initial dash + A = dash attack. Run + up-flic
 done when: a test per route.
 
 ### M1-ATK-04 Autocancel windows on aerials
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: atk   deps: M0-ATK-01   size: S
 why: Melee aerials have windows (often the start and end) where landing causes only 4 frames of normal landing lag (autocancel). This is core to short-hop pressure.
 spec: Per aerial `autocancel: [[0, a], [b, end]]`. Landing inside a window = 4 frames of lag, not the aerial's landing lag.
@@ -573,7 +576,7 @@ spec: `iasa` field per move. After that frame, any jump, dodge or attack input e
 done when: the golden table includes IASA. A test interrupts fair at its IASA frame with a double jump.
 
 ### M1-ATK-06 Throw directions, throw facing and grab-reversal
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: grab   deps: M0-GRAB-03   size: S
 why: Melee bthrow turns the thrower. Throw directions are relative to facing. A grab reversal (opponent behind you) is possible with certain timing [verify].
 spec: bthrow turns the thrower after the throw. Throw angle tables match Melee conventions.
@@ -594,7 +597,7 @@ spec: `atkRoute(p)` function that decides between move, item use and item throw.
 done when: the route function exists and all attack tests pass through it.
 
 ### M1-ATK-09 Clank and rebound
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: hit   deps: M0-ATK-04   size: M
 why: Melee: grounded hitboxes that overlap each other on the same frame with a damage difference ≤ 9 both "clank": both attacks end, and both players go into a rebound animation (character-specific lag). If the difference is > 9, the stronger one continues and the weaker one stops. Aerial hitboxes pass through other attacks (no clank).
 spec: Hitbox-vs-hitbox test each frame between grounded attackers. Clank = both get `rebound` action (frames by damage [verify]), plus a spark VFX and a clank SFX. > 9 = the weaker one rebounds, the stronger one continues and can hit. Air hitboxes never clank.
@@ -638,7 +641,7 @@ done when: test: a DJC fighter's fair 1 frame after a double jump stays within 1
 ## M1 defense
 
 ### M1-DEF-01 Analog shield (light vs hard)
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: def   deps: M0-DEF-01   size: M
 why: Melee shields scale with trigger pressure: a light shield is bigger (covers more), drains slower, takes more pushback, and the shield takes more damage per hit [verify]. Keyboard and digital triggers produce a hard shield.
 spec: `p.shieldPress` 0.3-1.0 from analog triggers. Shield radius, drain and pushback lerp between the light and hard ends. Keyboard: Shift = hard shield. A second shield key (`;` by default, remappable) = light shield.
@@ -646,7 +649,7 @@ done when: tests at press 0.3 and 1.0: radius, drain per frame and pushback diff
 phone: the S button is hard. Long-press-and-slide-down on S (a vertical slider) gives light shield. This needs M1-TOUCH-05 for space.
 
 ### M1-DEF-02 Shield tilting and shield pokes
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: def   deps: M1-DEF-01   size: S
 why: In Melee, moving the stick while shielding moves the bubble in that direction, covering a poke. A shrunken shield exposes parts of the hurtbox (shield poke). The shield bubble already shrinks; check that a hitbox can hit a hurtbox outside the bubble.
 spec: The shield bubble centre is offset by the stick direction × 0.4 × (max radius − current radius) [verify]. A hit is blocked only if its hitbox circle overlaps the bubble. Otherwise it hits the hurtbox (shield poke).
@@ -676,7 +679,7 @@ spec: `shieldrelease` action, 15 frames, actionable only by jump? [verify: jump 
 done when: tests: an attack input on frame 1 after letting go of the shield comes out on frame 16.
 
 ### M1-DEF-06 Tech chase options and tech-in-place
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: def   deps: -   size: S
 why: Melee: tech in place (no direction), tech roll left/right, a missed tech (knockdown) leads to getup, getup attack, roll left/right. Check that each has Melee timing, and that "hold a direction to tech roll" works on keyboard for both players.
 spec: Frame data per fighter. Missed tech: knockdown with a bounce frame ("missed tech bounce", vulnerable). The knocked-down player stays down for up to 180 frames [verify] if they don't act, then gets up automatically.
@@ -713,7 +716,7 @@ spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B
 done when: tests: a jump 8 frames after hitlag = cancel. A jump on frame 3 then again on frame 10 = no cancel.
 
 ### M1-HIT-04 Hitbox types: electric, fire, sleep, freeze, bury, stun
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: hit   deps: M0-HIT-02   size: M
 why: The new fighters need effects: electric (Volt, ×1.5 hitlag), fire (visual only), sleep (Puff's rest: knocks out to sleep if the victim doesn't get KO'd? [verify: that's sing]; we use sleep as a status from a dedicated move), freeze (ice block, Twins), bury (Golem down-B), stun (paralysis, Shade?).
 spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'freeze' | 'bury' | 'stun' | 'darkness'. Each has a status timer formula and a pose. Mashing reduces sleep, freeze, bury and stun. Each status has a distinct visual effect.
@@ -734,14 +737,14 @@ spec: `p.invincible` separate from `p.intangible`. Invincible victims cause atta
 done when: tests: attacking a respawning player gives the attacker hitlag. Attacking a rolling one gives none.
 
 ### M1-HIT-07 Hitlag shake and SDI window rules
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: hit   deps: M0-HIT-06   size: S
 why: In Melee the victim visibly shakes during hitlag (stronger for bigger hits), which is how players know when to SDI. Pillar 3 needs it.
 spec: A render offset during hitlag (presentation only): amplitude by damage, horizontal shake for most hits. Nothing in the sim changes.
 done when: a render test shows a non-zero offset during hitlag and zero after.
 
 ### M1-HIT-08 Respawn platform
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: rules   deps: M1-HIT-06   size: S
 why: Ours: a respawn gives 90 frames of intangibility at the spawn point. Melee: the player appears on a floating platform above the stage, invincible, and can stay up to ~5 seconds [verify]. Moving off or attacking leaves the platform. Invincibility lasts 120 frames after leaving.
 spec: `respawn` action with a drawn platform. Any input (except a pause) leaves. Max 300 frames. Then 120 frames of invincibility (not intangibility).
@@ -778,7 +781,7 @@ spec (corrected 2026-12-05, SmashWiki "Pummel"): in Melee every pummel deals 3% 
 done when: the golden table includes pummels.
 
 ### M1-GRAB-05 Throws at 4 players hit bystanders
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: grab   deps: M0-GRAB-03, M3-ENG-01   size: S
 why: In free-for-all, a thrown player who hits a bystander damages them. Melee: the thrown victim has a hitbox during the throw [verify].
 spec: The thrown body gets a hitbox (dmg = 0.5 × throw damage) for 10 frames after release, hitting anyone except the thrower and the victim.
@@ -823,14 +826,14 @@ spec: Count ledge grabs per player per match (`p.ledgeGrabs`). The rule set's LG
 done when: the counter is right in a scripted ledge-stall test.
 
 ### M1-TECH-06 Crouch-cancel, ASDI down, amsah tech
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: tech   deps: M0-HIT-06, M1-HIT-01   size: S
 why: Melee "amsah tech": ASDI down on a hit plus a tech input = a grounded tech that cancels the launch at low KB. It exists as a consequence of ASDI and teching. Verify it emerges.
 spec: No new code if the earlier items are right. Write a test: a 100-KB hit at a 30° angle on a grounded player who holds down (ASDI) and presses shield before the hit: the player techs in place on the ground.
 done when: the test passes. If not, the fix goes here.
 
 ### M1-TECH-07 Hitlag-based techniques: SDI through, SDI out of multi-hits
-status: TODO (blocked: Melee frame data not found in the 2026-12-05 owner-session research; needs a source before a [READY] spec)
+status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: tech   deps: M0-HIT-06, M0-ATK-03   size: S
 why: Multi-hit moves (rapid jab, drill dair) give SDI chances on every hit, which is how players escape them. Verify that SDI applies on each hit's hitlag.
 spec: A test with a dummy 5-hit move and an SDI flick per hitlag frame: the victim escapes before the last hit.

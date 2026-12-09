@@ -1,3 +1,9 @@
+## 2026-12-09T09:10:00-06:00 [REVIEW] owner decision 27 recorded; M0-LEDGE-02 data filled in
+- ROADMAP: new "Owner decisions (2026-12-09)" section, decision 27 (owner, in the reviewer session): where no public Melee frame data exists, use a sensible estimate, logged in the GDD deviation table as `estimate`; no pirated game copies.
+- ROADMAP: the 16 items marked "blocked: Melee frame data not found" are no longer blocked (research again per item, else estimate).
+- ROADMAP M0-LEDGE-02: complete Fox data from SmashWiki (edge getups fast / slow, edge attack fast / slow): under 100% getup 34 (int 1-30), roll 49 (1-34), jump 51 (1-14), attack 54 (1-21, hits 25-34); 100%+ getup 59 (1-55), roll 79 (1-62), jump 51 (1-19), attack 69 (1-53, hits 57-59). Ready to spec next review.
+- GDD: deviation table notes the `estimate` marker. REVIEW.md backlog 72 updated. No code, test or assignment changes.
+
 ## 2026-12-09T08:52:00-06:00 [REVIEW] reviewed 5f44953
 - Health: OK. index.html 3057 lines; REVIEWER=1 tools/check.sh OK; tools/browser-check.js OK.
 - Tests: 616/616 (+2: M0-DEF-01b x2 promoted to check()); TODO 0/8.

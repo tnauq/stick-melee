@@ -140,6 +140,8 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 | Music | 10 s battlefield at Low: 60+ notes, 5+ pitches, scheduled <= 0.25 s ahead; 0 notes while paused / at Off; title plays `SONGS.title` (also on page load); High gain > Low; both AudioContexts started inside the FIGHT! tap / Enter key; KO sting 1047/784/523/392 Hz within 0.45 s, gain 0.4x for frames 2-50 after a KO |
 
 ## Deviations from Melee (ROADMAP M0-DOC-01)
+
+Rows marked `estimate` (owner decision 27, 2026-12-09) use a sensible guess because no public Melee source gives the value; replace them when a source turns up.
 Every place the game differs from Melee (NTSC 1.02) on purpose or not yet fixed. M0 audit items either fix a row or mark it approved with a reason. "Approved" = owner-approved; "pending" = not yet decided, the M0 item named fixes it or records a decision. The low time-to-kill pillar may justify **knockback numbers only**, not mechanics.
 
 Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.8; Final Destination 900 / 171.2 gives the same). Use it to convert every Melee distance and speed (M0-HIT-03).
