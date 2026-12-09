@@ -1,3 +1,8 @@
+## 2026-12-09T12:19:02-06:00 [IMPLEMENT] M1-MOV-03a
+- Changed walk speed to three discrete bands by stick tilt: slow (1/3) for tilt < 0.4, middle (2/3) for tilt < 0.75, fast (1) otherwise. Keyboard full tilt remains 1.0. Crawl unchanged.
+- TODO: M1-MOV-03a: Stick / Brick / Zip at stick 0.3 = 0.333 walk and stick 0.5 = 0.667 walk within 0.02, keyboard = 1.0, no dash or run
+- Deviation: none
+
 ## 2026-12-09T12:17:57-06:00 [IMPLEMENT] RL02-1
 - Grab (commandGrab and normal grab connect) now clears helpless and fastFalling on the victim. Special fall ends on grab.
 - TODO: RL02-1: section 160 a helpless airborne Stick grabbed by standing Stick is not helpless on any of its 5+ grabbed frames
