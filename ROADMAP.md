@@ -739,7 +739,7 @@ spec: `p.invincible` separate from `p.intangible`. Invincible victims cause atta
 done when: tests: attacking a respawning player gives the attacker hitlag. Attacking a rolling one gives none.
 
 ### M1-HIT-07 Hitlag shake and SDI window rules
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED bdd281c (Harper, section 165: `hitlagShake(p)` added to drawStick's x shake; amplitude estimate min(6, 1.5 + lastKB / 40), owner decision 27)
 area: hit   deps: M0-HIT-06   size: S
 why: In Melee the victim visibly shakes during hitlag (stronger for bigger hits), which is how players know when to SDI. Pillar 3 needs it.
 spec: A render offset during hitlag (presentation only): amplitude by damage, horizontal shake for most hits. Nothing in the sim changes.
@@ -755,7 +755,7 @@ done when: tests: the max time on the platform, the leave-on-input behaviour, an
 ## M1 grabs
 
 ### M1-GRAB-01 Grab release (ground and air)
-status: ASSIGNED 4d5235b (part b air release, Harper, section 163: a victim holding jump / up when the grab timer runs out (not during a pummel) gets "airrelease", 29 frames, AIR_RELEASE_VX 3 / AIR_RELEASE_VY -8 (estimate, SmashWiki "Grab release" gives no velocities). Ground release DONE b997444 (its code was committed under the M1-EDGE-10 title), verified review 85452f3)
+status: DONE f13479b (air release `airrelease` f13479b, verified review bdd281c, section 163; ground release b997444, verified review 85452f3)
 area: grab   deps: M0-GRAB-01   size: S
 why: Melee: escaping a grab normally = grab release: both players pushed apart, the victim in a ground release (both actionable shortly after) or, if the grabber is near the edge, the victim ends up in the air (air release). Ours: a `release` action of 14 frames, probably ground only.
 spec: Ground release (SmashWiki "Grab release"): both players 29 frames of lag, pushed apart, no frame advantage. Air release: if the victim's position after release is off the stage, the victim is airborne with a fixed upward velocity and can act.

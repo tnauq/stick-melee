@@ -4885,7 +4885,7 @@ function jumpOut(fighter, setup) {
     bad.length === 0, JSON.stringify({ bad, R }));
 }
 
-// ---------- 163. ROADMAP M1-GRAB-01 (part b): air release (review 4d5235b) ----------
+// ---------- 163. ROADMAP M1-GRAB-01 (part b): air release (review 4d5235b; verified review bdd281c, f13479b) ----------
 // Melee (SmashWiki "Grab release"): when the grab timer runs out, a victim that holds jump or up on the control stick forces an AIR release
 // (unless the grabber is pummelling): it travels in a backward arc, gravity applies, and both players have 29 frames of lag. Without that input
 // it is a ground release (29 frames each, pushed apart). No source gives the air-release velocities: estimate (GDD deviation row)
@@ -4915,7 +4915,7 @@ function grabRelease(mode) {   // mode: 'up' | 'none' | 'pummelUp'
 }
 {
   const up = grabRelease('up'), none = grabRelease('none'), pum = grabRelease('pummelUp');
-  todo('M1-GRAB-01b: a victim holding up / tap-jump when the grab timer runs out is air-released: action "airrelease" on the release update, airborne within 2 updates, rises 20+ units, ends 30+ units further from the grabber, airrelease lasts 27-30 updates, never helpless; the grabber is in "release"',
+  check('M1-GRAB-01b: a victim holding up / tap-jump when the grab timer runs out is air-released: action "airrelease" on the release update, airborne within 2 updates, rises 20+ units, ends 30+ units further from the grabber, airrelease lasts 27-30 updates, never helpless; the grabber is in "release"',
     up.rel >= 0 && up.vAct === 'airrelease' && up.aAct === 'release' && up.airAt >= 0 && up.airAt <= 2 && up.rise >= 20 && up.dxGain >= 30 && up.airrel >= 27 && up.airrel <= 30 && !up.helpless, JSON.stringify(up));
   check('M1-GRAB-01b (guard): with no input, or with up held while the grabber is pummelling, the release stays a ground release (both "release", the victim on the ground every update)',
     none.rel >= 0 && none.vAct === 'release' && none.aAct === 'release' && none.groundAll && pum.rel >= 0 && pum.vAct === 'release' && pum.groundAll, JSON.stringify({ none, pum }));
@@ -4929,7 +4929,7 @@ function grabRelease(mode) {   // mode: 'up' | 'none' | 'pummelUp'
     const ar = at('airrelease', 10, true), others = { release: at('release', 10, false), grabbed: at('grabbed', 10, false), fall: at(null, 0, true) };
     poseR = {}; for (const k in others) poseR[k] = far(ar, others[k]);
   } catch (e) { poseR = { error: e.message }; }
-  todo('M1-GRAB-01b: the airrelease pose is distinct (some joint 3+ units away) from release, grabbed and a plain fall (G5)',
+  check('M1-GRAB-01b: the airrelease pose is distinct (some joint 3+ units away) from release, grabbed and a plain fall (G5)',
     poseR && poseR.release === true && poseR.grabbed === true && poseR.fall === true, JSON.stringify(poseR));
 }
 
@@ -4959,6 +4959,35 @@ function modWalk(fighter, keysDown, frames, dbl) {
   todo('M1-MOV-03b: "mod" is a binding: in BIND_ACTIONS, default AltLeft (1P and 2P P1) / AltRight (2P P2), shown on the Controls screen button #c-mod',
     B.includes('mod') && JSON.stringify(km1.mod) === '["AltLeft"]' && JSON.stringify(km2a.mod) === '["AltLeft"]' && JSON.stringify(km2b.mod) === '["AltRight"]' && typeof btn === 'string' && /^mod: AltLeft/.test(btn) && /<button id="c-mod"><\/button>/.test(html) && /'AltLeft'\s*,\s*'AltRight'/.test(html.slice(html.indexOf('const GAME_KEYS'))),
     JSON.stringify({ B, m1: km1.mod, m2a: km2a.mod, m2b: km2b.mod, btn, htmlBtn: /<button id="c-mod">/.test(html) }));
+}
+
+// ---------- 165. ROADMAP M1-HIT-07: hitlag shake (presentation only) (review bdd281c) ----------
+// Melee: a victim frozen in hitlag visibly shakes, harder hits shake more; that is how players time SDI. The attacker (hitlag, no hitstun)
+// does not shake. Spec: drawStick adds hitlagShake(p) to its x shake: 0 unless p.hitstop > 0 && p.hitstun > 0, else
+// (p.hitstop % 2 ? 1 : -1) * Math.min(6, 1.5 + p.lastKB / 40). Measured: the victim's figure translate x minus p.x, rendered once right
+// after applyHit and after every update for 40 updates. At bdd281c the offset is 0 on every hitlag frame.
+function hitShake(dmg, bkb, kbg) {
+  const T = []; const g = boot(1280, 720, { translates: T }); ground(g); g.setCpu(false);
+  const a = p(g, 0), v = p(g, 1); a.x = v.x - 300; a.facing = 1;
+  g.opt('applyHit')(a, v, dmg, bkb, 45, kbg);
+  const fig = q => { const m = T.filter(([x, y]) => Math.abs(x - q.x) < 10 && Math.abs(y - q.y) < 40); return m.length ? Math.max(...m.map(([x]) => Math.abs(x - q.x))) : -1; };
+  const lag = [], after = [], atk = []; const hs0 = v.hitstop, x0 = v.x;
+  for (let i = 0; i < 40; i++) {
+    T.length = 0; g.render();
+    const o = fig(v), oa = fig(a);
+    if (v.hitstop > 0 && v.hitstun > 0) lag.push(o); else after.push(o);
+    if (a.hitstop > 0) atk.push(oa);
+    g.update();
+  }
+  const mean = arr => arr.length ? +(arr.reduce((s, x) => s + x, 0) / arr.length).toFixed(2) : -1;
+  return { hs0, nLag: lag.length, lagMin: lag.length ? +Math.min(...lag).toFixed(2) : -1, lagMean: mean(lag), lagMax: lag.length ? +Math.max(...lag).toFixed(2) : -1, afterMax: after.length ? +Math.max(...after).toFixed(2) : -1, atkMax: atk.length ? +Math.max(...atk).toFixed(2) : -1, kb: +v.lastKB.toFixed(1), simX: x0 === v.x || v.hitstop === 0 };
+}
+{
+  const weak = hitShake(3, 10, 30), strong = hitShake(20, 60, 100);
+  const r = { weak, strong };
+  todo('M1-HIT-07: a victim in hitlag shakes (figure x offset 0.5-8 on every hitlag frame, no frame without its figure), is still (< 0.01) once hitlag ends, and a hard hit (20%, kb 100+) shakes at least 1.0 more on average than a weak one (3%); the attacker in hitlag never shakes',
+    [weak, strong].every(s => s.nLag >= 3 && s.lagMin >= 0.5 && s.lagMax <= 8 && s.afterMax >= 0 && s.afterMax < 0.01 && s.atkMax < 0.01) && strong.lagMean >= weak.lagMean + 1.0,
+    JSON.stringify(r));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

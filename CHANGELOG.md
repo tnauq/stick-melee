@@ -1,3 +1,12 @@
+## 2026-12-09T14:48:08-06:00 [REVIEW] reviewed bdd281c
+- Health: OK. index.html 3075 lines (3071-3075 across the 3 commits since 5d828ed); script parses; `REVIEWER=1 bash tools/check.sh` OK.
+- Tests: 627/627 (2 TODO lines promoted to check: M1-GRAB-01b x2); TODO 0/11, every line fails as expected at bdd281c.
+- DEV_RULES violations: none (1 edit-file submission `8abbe01`, its apply-edits commit `f13479b` and bookkeeping commit `bdd281c`; the diff matches the spec; no reviewer-owned file touched). No rejected edit files.
+- Verified: M1-GRAB-01b (`f13479b`: air release rises 40.5 units, 28 updates in `airrelease`, grabber in `release`, distinct pose; pummel / no-input guard passes). Not attempted: M1-CPU-01b1a2, M1-CPU-01b1b, M1-MOV-03b (re-assigned unchanged, SEARCH texts re-checked at bdd281c).
+- Roadmap: M1-GRAB-01 DONE f13479b; M1-HIT-07 ASSIGNED bdd281c.
+- New tests: section 165 (M1-HIT-07 hitlag shake: 1 TODO line, measured offset 0 on every hitlag frame at bdd281c). GDD: grab-release row and Grabs system line updated; new deviation row "Hitlag shake" (estimate amplitude min(6, 1.5 + lastKB / 40)).
+- Assigned per lane: Benjamin = M1-CPU-01b1a2, M1-CPU-01b1b (After b1a2); Harper = M1-HIT-07; Lucas = M1-MOV-03b.
+
 ## 2026-12-09T14:17:16-06:00 [IMPLEMENT] M1-GRAB-01b
 - Add AIR_RELEASE_VX=3, AIR_RELEASE_VY=-8 constants; airrelease action (dur 29); in stepAction timer expiry, if victim holds jump or up (and not pummel) start airrelease with air vel and onGround=false; distinct airrelease pose in actionPose.
 - TODO: M1-GRAB-01b: passes (with up held victim in airrelease, airborne, rises 20+, ends 30+ away, 27-30 frames, not helpless; grabber in release; pose distinct)
