@@ -1,3 +1,9 @@
+## 2026-12-08T20:40:17-06:00 [MANUAL] owner: parallel lanes for the Grok Heavy implementer
+- tools/pass-order.txt gains columns 3-4: After ("-" = independent, or IDs) and Lane (Benjamin = dependent chain, Harper / Lucas = independent items; Grok = coordinator, sole creator of edits/ files).
+- tools/check.sh order rule (DEV_RULES 4a) now follows only After: dependencies, transitively; no 3rd column keeps the old all-earlier rule. Checked: GRAB-06 alone passes, b2 before b1 -> M1-CPU-01b1, b3 -> b1 b2, unmatched TODO -> all open.
+- Current pass: M1-CPU-01b1 -> b2 -> b3 lane Benjamin; M1-GRAB-06 independent (lane Harper; its edit sites do not overlap the CPU items). REVIEW.md items carry Lane / After lines. DEV_RULES "Lanes" paragraph; edits/README.md note.
+- Reviewer scheduled task prompt updated: Grok-app implementer via edits/, read edits/rejected/, assign lanes, promote verified TODOs to check() in the same run.
+
 ## 2026-12-08T19:51:25-06:00 [MANUAL] owner: edit-file pipeline for the mobile implementer; R0812-1 promoted
 - The implementer now runs in the Grok app (no shell; its GitHub connector truncates large files, the cause of the blank/stub index.html commits). New path: it creates edits/<ID>.md (SEARCH/REPLACE blocks + CHANGELOG bullets, format in edits/README.md); .github/workflows/apply-edits.yml applies it with tools/apply_edits.py, runs tools/check.sh in implementer mode and commits only on success, else moves it to edits/rejected/ with the reason. guard-and-deploy also runs after apply-edits (GITHUB_TOKEN commits do not trigger push workflows). DEV_RULES: new "Mobile path" section; REVIEW.md rules line amended.
 - tests/sim.js section 155: R0812-1 todo() -> check() (verified at review 435a4a5). As a todo it passed with no pass-order entry, so tools/check.sh failed EVERY implementer commit with "a later item passes while earlier assigned item(s) are unfinished". 609 -> 610 checks.

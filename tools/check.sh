@@ -125,17 +125,21 @@ if [ $code -ne 0 ]; then echo "$out" | grep -E '^FAIL' | head -20; fail "tests f
 if [ "${REVIEWER:-0}" != "1" ] && [ -f tools/pass-order.txt ]; then
   ord=$(printf '%s\n' "$out" | node -e '
 const fs = require("fs");
-const items = fs.readFileSync("tools/pass-order.txt", "utf8").split("\n").filter(l => l && !l.startsWith("#")).map(l => { const [id, pre] = l.split("\t"); return { id, pre }; });
+const items = fs.readFileSync("tools/pass-order.txt", "utf8").split("\n").filter(l => l && !l.startsWith("#")).map(l => { const [id, pre, after] = l.split("\t"); return { id, pre, after: after === undefined ? null : after.trim() }; });
+// deps(k): the earlier items item k must wait for. No 3rd column = every earlier item (the old rule); "-" = none;
+// "ID1,ID2" = those items and, transitively, their own deps. Owner decision 2026-12-08 (parallel lanes).
+const deps = (k, seen = new Set()) => { const it = items[k]; const list = it.after === null ? items.slice(0, k).map(x => x.id) : it.after === "-" || it.after === "" ? [] : it.after.split(",").map(x => x.trim());
+  for (const id of list) { if (seen.has(id)) continue; seen.add(id); const j = items.findIndex(x => x.id === id); if (j >= 0) deps(j, seen); } return seen; };
 const log = fs.readFileSync("CHANGELOG.md", "utf8"); const cut = log.search(/^## .*\[REVIEW\]/m); const pending = cut < 0 ? log : log.slice(0, cut);
 const todos = fs.readFileSync(0, "utf8").split("\n").filter(l => /^TODO-(PASS|FAIL)  /.test(l)).map(l => ({ pass: l.startsWith("TODO-PASS"), name: l.slice(11) }));
 const idx = t => items.findIndex(it => t.name.startsWith(it.pre));
 const open = items.map((it, i) => todos.some(t => idx(t) === i && !t.pass));
 const bad = [];
-for (const t of todos) { if (!t.pass) continue; const k = idx(t), lim = k < 0 ? items.length : k;
-  for (let i = 0; i < lim; i++) if (open[i] && !pending.includes("SKIPPED " + items[i].id) && !bad.includes(items[i].id)) bad.push(items[i].id); }
+for (const t of todos) { if (!t.pass) continue; const k = idx(t), need = k < 0 ? new Set(items.map(x => x.id)) : deps(k);
+  items.forEach((it, i) => { if (need.has(it.id) && open[i] && !pending.includes("SKIPPED " + it.id) && !bad.includes(it.id)) bad.push(it.id); }); }
 if (bad.length) console.log(bad.join(" "));
 ')
-  [ -z "$ord" ] || fail "a later item passes while earlier assigned item(s) are unfinished: $ord. Do the items in REVIEW.md order. If you really cannot finish one, write \"SKIPPED <ID>\" with its TODO output and what you tried in your CHANGELOG entry (DEV_RULES 4a)."
+  [ -z "$ord" ] || fail "an item passes while item(s) it depends on are unfinished: $ord (tools/pass-order.txt column 3). Do dependent items in REVIEW.md order. If you really cannot finish one, write \"SKIPPED <ID>\" with its TODO output and what you tried in your CHANGELOG entry (DEV_RULES 4a)."
 fi
 
 # Review 85452f3: the pass after review 717728e again looks like two runs in one clone (EDGE-10 and HIT-06 committed twice,

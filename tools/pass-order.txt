@@ -1,8 +1,10 @@
 # Assigned items of the current pass, in REVIEW.md order (reviewer-owned; rewritten every review).
-# One per line: <item ID><TAB><TODO-name prefix>. tools/check.sh refuses an implementer commit in which a TODO line
-# of a later item (or of any backlog item) passes while an earlier item still has a TODO-FAIL line, unless the
-# CHANGELOG.md text above the newest [REVIEW] entry contains "SKIPPED <ID>" for that earlier item (DEV_RULES 4a).
-M1-CPU-01b1	M1-CPU-01b1:
-M1-CPU-01b2	M1-CPU-01b2:
-M1-CPU-01b3	M1-CPU-01b3:
-M1-GRAB-06	M1-GRAB-06:
+# One per line, TAB-separated: <item ID> <TODO-name prefix> <after> <lane>
+#   after: "-" = independent; "ID1,ID2" = must wait for those items (and their deps); column missing = waits for every earlier item.
+#   lane: the Grok Heavy agent that drafts it (Benjamin = dependent chain; Harper, Lucas = independent items; Grok = reviews + creates the files).
+# tools/check.sh refuses an implementer commit in which an item's TODO line passes while an item it depends on still has a TODO-FAIL
+# line, unless the CHANGELOG.md text above the newest [REVIEW] entry contains "SKIPPED <ID>" for that item (DEV_RULES 4a).
+M1-CPU-01b1	M1-CPU-01b1:	-	Benjamin
+M1-CPU-01b2	M1-CPU-01b2:	M1-CPU-01b1	Benjamin
+M1-CPU-01b3	M1-CPU-01b3:	M1-CPU-01b2	Benjamin
+M1-GRAB-06	M1-GRAB-06:	-	Harper

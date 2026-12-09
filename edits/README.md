@@ -22,3 +22,4 @@ the same lines with your change
 - To insert code: SEARCH an anchor line, REPLACE with the anchor line plus your new lines.
 - Skipping an item you can't finish: `ITEM: SKIPPED <ID>`, bullets saying what you tried and why it failed, and no blocks.
 - Never edit files in `edits/done/` or `edits/rejected/`.
+- Independent items (`After: none` in REVIEW.md) may be submitted in any order; an item with `After: <ID>` is rejected while that item is still open, so submit it after, and write its SEARCH text against the code as it will be once that item is applied.
