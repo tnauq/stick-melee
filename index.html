@@ -1690,19 +1690,16 @@ function stepAction(p) {
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;
     case 'runturn':
       if (!p.onGround) { p.action = null; break; }   // slid off the edge: the turnaround ends, the player falls
-      if (p.input && p.input.jump && p.jumps > 0) { p.action = null; p.jumpsquat = 3; break; }   // jump out of runturn
       if (a.t >= a.dur) { p.facing = a.dir; if (p.input && p.input.dash && Math.sign(p.input.move) === a.dir) p.running = true; }
       break;
     case 'runbrake':
       if (!p.onGround) { p.action = null; break; }
-      if (p.input && p.input.jump && p.jumps > 0) { p.action = null; p.jumpsquat = 3; break; }   // M1-MOV-11 jump out
       p.vx *= 0.71;   // skid residual polish (M1 residual)
       if (a.t >= a.dur) p.action = null;
       // early cancel on jump/attack/special or strong stick
       if (p.input && (p.input.jump || p.input.attack || p.input.special || Math.abs(p.input.move || 0) > 0.65)) p.action = null;
       break;
     case 'slide': {
-      if (p.input && p.input.jump && p.jumps > 0 && p.onGround) { p.action = null; p.jumpsquat = 3; break; }   // jump out of slide
       // Feet-first slide: hits low in front and pops the opponent straight up.
       if (a.t >= 3 && a.t <= 18 && !a.hit) {
         const op = otherPlayer(p), fwd = (op.x - p.x) * p.facing;
@@ -1878,8 +1875,9 @@ function ledgeOptions(p) {
 // Inputs that matter during an action. Returns true if the action consumed the frame.
 function actionInput(p, inp) {
   const a = p.action;
-  if (a.type === 'runturn' && inp.jumpPressed) { p.facing = a.dir; p.action = null; p.jumpsquat = 1; return; }
-  if (a.type === 'shieldrelease' && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 1; return; }
+  if (a.type === 'runturn' && inp.jumpPressed) { p.facing = a.dir; p.action = null; p.jumpsquat = 2; return; }   // M1-MOV-11a: 2 = what a standing jump reaches on its press update
+  if (a.type === 'shieldrelease' && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 2; return; }
+  if ((a.type === 'runbrake' || a.type === 'slide') && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 2; return; }
   if (a.type === 'walltech' && inp.jumpPressed && p.s.wallJump && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; wallJump(p); return; }
   if (a.type === 'shieldbreak' && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) a.dur -= 3;   // M0-DEF-01b: mash -3 frames per input
   if (a.type === 'grabbed') {

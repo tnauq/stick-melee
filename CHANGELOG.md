@@ -1,3 +1,8 @@
+## 2026-12-09T13:24:54-06:00 [IMPLEMENT] M1-MOV-11a
+- Fixed jumpsquat timing so jumps out of runbrake/slide/runturn/shieldrelease leave the ground on the same update as a standing jump (set to 2 in actionInput for press, removed held-jump early sets of 3 in stepAction).
+- TODO: M1-MOV-11a: for Stick / Brick / Zip a jump pressed on run brake frame 1 and 6, run turnaround frame 1 and 6, slide frame 2 and shield release frame 1 leaves the ground on the same update as the standing jump: 4 / 6 / 3
+- Deviation: none
+
 ## 2026-12-09T13:23:55-06:00 [IMPLEMENT] M0-LEDGE-02a
 - Ledge getup/roll/attack now use Melee Fox frame data: fast 34/49/54 (inv 1-30/1-34/1-21, attack hits 25-34), slow 59/79/69 (inv 1-55/1-62/1-53, hits 57-59). Attack uses setKB 90, angle 361, bkb 0, kbg 100.
 - TODO: M0-LEDGE-02a: section 159 durations 34/49/54 at 50% and 59/79/69 at 120%, ending on stage; intangible exactly 1-30/1-34/1-21 and 1-55/1-62/1-53; attack hits on 25-34 / 57-59 with launch independent of percent (setKB 90)
