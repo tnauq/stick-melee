@@ -34,6 +34,11 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 22. **Wall jump per fighter** like Melee (only some characters): Stick and Zip can wall-jump, Brick can't. A tumbling CPU may wall-jump (Melee allows acting out of tumble); bundled into M0-HIT-09 because it moves the KO-order measurement.
 23. **Later decisions:** the M4/M5 owner questions ("Owner decisions still needed" 1-5, 9, 10) stay open until those milestones; nothing before M4 waits on them. M0 browser items (M0-INPUT-01, M0-UI-01) wait for a session with package installs allowed (Playwright).
 
+## Owner decisions (2026-12-08, binding; recorded by the owner session)
+24. **The 2026-12-06..08 commits** (`tnauq`, tagged [IMPLEMENT] / [OWNER] / [AUDIT]) were the implementer, prompted directly by the owner. The reverts at reviews a45eca0 and 435a4a5 are confirmed. From now on the implementer works only from REVIEW.md (DEV_RULES rule 11).
+25. **ASSUME-GOOD items count toward 1.0** (M1-TOUCH-05/06/08, M1-PERF-01..04, M1-EDGE-19/20). Where the reviewer can check one automatically (headless sim, fake touch events, frame-time budget in node, Chromium if available), it writes that test; the item then stays DONE only while the test passes. Items with no automatic check stay DONE as they are.
+26. **Guard workflow restored** (`guard-and-deploy.yml`, 2026-12-08); workflows that edit `index.html`, `tests/`, `ROADMAP.md` or `CHANGELOG.md` are removed and must not come back.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 

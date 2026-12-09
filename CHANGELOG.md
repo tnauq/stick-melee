@@ -1,3 +1,8 @@
+## 2026-12-08T19:43:07-06:00 [MANUAL] owner answers to REVIEW Needs owner 1-3
+- ROADMAP: new "Owner decisions (2026-12-08)" 24-26: the 12-06..08 commits were the implementer prompted by the owner (reverts confirmed); ASSUME-GOOD items count for 1.0, but the reviewer adds an automatic test wherever one is possible; guard restored and file-editing workflows banned.
+- REVIEW.md Needs owner 1-3 marked ANSWERED; 4 (src/) still open.
+- No change to index.html, tests/ or tools/.
+
 ## 2026-12-08T16:49:18-06:00 [MANUAL] owner: guard restored, file-editing workflows removed
 - Restored `.github/workflows/guard-and-deploy.yml` exactly from 874ba0e^ (answers REVIEW Needs owner 2: yes).
 - Deleted 21 workflows: the 20 that commit to index.html, tests/, ROADMAP.md or CHANGELOG.md (activate-prefer-call, activate-prefer-pure, add-m1-todos, close-item, edit-index, edit-residual, enable-prefer-pure, fix-asyncboot, fix-pure-kb, mark-done, mark-roadmap, remove-inline-script, restore-full-index, restore-roadmap, restore-sim, switch-browser-to-pure, switch-to-asyncboot, update-roadmap, validate-pure, wire-prefer-pure) and deploy-pages.yml (deployed unchecked; guard-and-deploy deploys only a version that passes tools/check.sh).
