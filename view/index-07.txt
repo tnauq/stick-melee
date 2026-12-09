@@ -93,19 +93,16 @@ function stepAction(p) {
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;
     case 'runturn':
       if (!p.onGround) { p.action = null; break; }   // slid off the edge: the turnaround ends, the player falls
-      if (p.input && p.input.jump && p.jumps > 0) { p.action = null; p.jumpsquat = 3; break; }   // jump out of runturn
       if (a.t >= a.dur) { p.facing = a.dir; if (p.input && p.input.dash && Math.sign(p.input.move) === a.dir) p.running = true; }
       break;
     case 'runbrake':
       if (!p.onGround) { p.action = null; break; }
-      if (p.input && p.input.jump && p.jumps > 0) { p.action = null; p.jumpsquat = 3; break; }   // M1-MOV-11 jump out
       p.vx *= 0.71;   // skid residual polish (M1 residual)
       if (a.t >= a.dur) p.action = null;
       // early cancel on jump/attack/special or strong stick
       if (p.input && (p.input.jump || p.input.attack || p.input.special || Math.abs(p.input.move || 0) > 0.65)) p.action = null;
       break;
     case 'slide': {
-      if (p.input && p.input.jump && p.jumps > 0 && p.onGround) { p.action = null; p.jumpsquat = 3; break; }   // jump out of slide
       // Feet-first slide: hits low in front and pops the opponent straight up.
       if (a.t >= 3 && a.t <= 18 && !a.hit) {
         const op = otherPlayer(p), fwd = (op.x - p.x) * p.facing;
@@ -250,3 +247,4 @@ function onLand(p, was) {
 
 // Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
 // Melee rules: auto-drop after LEDGE_HANG_MAX frames; at 100%+ the getup/roll/attack take LEDGE_SLOW_EXTRA more frames (same intangibility).
+const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
