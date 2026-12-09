@@ -505,7 +505,7 @@ spec: Air dodge collision with soft platforms: an air dodge moving downward or a
 done when: tests on all 3 battlefield platforms: a diagonal-down air dodge from 30 above lands and slides ≥ 20 units.
 
 ### M1-MOV-09 Moonwalk
-status: TODO
+status: TODO (review f99fd1b: the 12-06 batch moonwalk code in controlPlayer's dash branch is unreachable: rotating the stick forward -> down -> back during a dash fires the slide on the down edge (measured: 'slide' action, 0 units backward, facing 1). Needs a spec that resolves the slide-vs-moonwalk conflict before assigning)
 area: move   deps: M1-MOV-01   size: S
 why: A Melee technique: during an initial dash, rotating the stick through the bottom to the other side keeps backward momentum while facing forward. It is owner-approved (competitive tech), low priority.
 spec: During `dash`, if the stick moves from the dash direction through down to the opposite side without crossing neutral, apply backward acceleration while keeping the dash pose and facing. The speed is capped by the fighter's dash speed × 0.5.
@@ -622,7 +622,7 @@ spec: The entry is pushed on the update the move first connects (one entry per u
 done when: section 94 TODO lines "M1-ATK-11b" (nair queued at its hit, nothing added by a whiffed jab; KO'd user's queue empty) pass; the two-group guard (one entry, both hits fresh) and the M1-ATK-11 checks still pass.
 
 ### M1-ATK-12 Reverse aerials and B-reversal
-status: TODO (owner 2026-12-08: reference Melee frame data could not be found; chose sensible logic: opposite stick = bair, backward stick on special start = B-reverse turnaround only, no wavebounce; not yet specified or verified by the reviewer)
+status: ASSIGNED f99fd1b (owner 2026-12-08: reference Melee frame data could not be found; chose sensible logic: opposite stick = bair, backward stick on special start = B-reverse turnaround only, no wavebounce. Spec review f99fd1b: special direction locked on the press frame, back flick on frames 1-2 after the press turns; side-B not B-reversible; tests section 157)
 area: atk   deps: -   size: S
 why: Melee: a B special in the air can be turned around by flicking backward on the first frames (B-reverse), which also reverses momentum (Brawl added wavebounce; Melee only has the turnaround [verify]). Back air needs the stick back.
 spec: For specials: the stick backward within 2 frames of starting a special turns the player around. In the air, reverse horizontal momentum? Melee: turning only [verify]. Implement turning only.

@@ -4687,5 +4687,36 @@ function grabStruggle(script) {
   check('M1-GRAB-06 (guard): holding the stick for the whole grab is at most one mash (hold within 8 frames of no input); 2 presses shorten it by 12 (within 2)', Math.abs(r.heldQuiet - r.heldHoldingStick) <= 8 && Math.abs((r.heldQuiet - r.heldMash2) - 12) <= 2, JSON.stringify({ heldQuiet: r.heldQuiet, heldMash2: r.heldMash2, heldHoldingStick: r.heldHoldingStick }));
 }
 
+// ---------- 157. ROADMAP M1-ATK-12: B-reverse (owner 2026-12-08: backward stick right after a special starts = turnaround only) ----------
+// Ours at f99fd1b: the special's direction is read when B is RELEASED (chooseAttack), so B on a neutral stick + a back flick 1 frame
+// later gives a side-B toward the back, never a turned-around neutral-B. Target: the direction class is locked on the press frame
+// (p.pending.lock); a back flick on frames 1-2 after the press turns the player around (P.rev) without changing the move or vx.
+// script(f) -> keys for frame f (f = 0 is the B press frame); returns what the special became and the facing / vx when it started.
+function bRev(script, air = false) {
+  const g = boot(); ground(g); const a = p(g, 0); a.facing = 1;
+  if (air) { a.y -= 160; a.onGround = false; a.vy = -2; a.vx = 3; }
+  let started = null;
+  for (let f = 0; f < 30 && !started; f++) {
+    const k = script(f); for (const c of ['KeyK', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown']) g.keys[c] = !!k[c];
+    g.update();
+    if (a.attackType) started = { type: a.attackType, facing: a.facing, vx: +a.vx.toFixed(2), frame: f };
+  }
+  for (const k in g.keys) g.keys[k] = false;
+  return started || { type: null, facing: a.facing };
+}
+{
+  const flick1 = bRev(f => ({ KeyK: f <= 1, ArrowLeft: f === 1 || f === 2 }));           // B neutral, back on frame 1, released on frame 2 with back still held
+  const flick2 = bRev(f => ({ KeyK: f <= 2, ArrowLeft: f === 2 }));                       // back on frame 2 only
+  const air = bRev(f => ({ KeyK: f <= 1, ArrowLeft: f === 1 }), true);                     // in the air, drifting forward (vx 3)
+  const late = bRev(f => ({ KeyK: f <= 5, ArrowLeft: f >= 4 && f <= 6 }));                // back from frame 4: too late
+  const plain = bRev(f => ({ KeyK: f === 0 }));
+  const sideBack = bRev(f => ({ KeyK: f === 0, ArrowLeft: f === 0 }));                    // back held on the press frame = side-B toward the back
+  const upB = bRev(f => ({ KeyK: f <= 1, ArrowUp: f === 0, ArrowLeft: f === 1 }), true);   // up-B, back flick on frame 1 (stays up-B, turns)
+  const r = { flick1, flick2, air, late, plain, sideBack, upB };
+  todo('M1-ATK-12: B on a neutral stick + a back flick on frame 1 or 2 = neutral-B turned around (facing -1), also with back still held on release; in the air vx keeps its sign (turn only); up-B + back flick stays up-B and turns', flick1.type === 'nspecial' && flick1.facing === -1 && flick2.type === 'nspecial' && flick2.facing === -1 && air.type === 'nspecial' && air.facing === -1 && air.vx > 0 && upB.type === 'uspecial' && upB.facing === -1, JSON.stringify(r));
+  todo('M1-ATK-12: the direction is locked on the press frame: a back flick from frame 4 is too late (still neutral-B, facing 1); back held only on the press frame = side-B toward the back', late.type === 'nspecial' && late.facing === 1 && sideBack.type === 'sspecial' && sideBack.facing === -1, JSON.stringify({ late, sideBack }));
+  check('M1-ATK-12 (guard): a plain neutral-B tap keeps facing and starts on the release frame', plain.type === 'nspecial' && plain.facing === 1 && plain.frame === 1, JSON.stringify(plain));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

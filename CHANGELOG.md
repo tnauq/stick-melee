@@ -1,3 +1,14 @@
+## 2026-12-08T22:50:00-06:00 [REVIEW] reviewed f99fd1b
+- Health: OK. index.html unchanged since 435a4a5 (3053 lines); REVIEWER=1 tools/check.sh OK.
+- Tests: 611/611 (+1 guard check, section 157); TODO 0/9.
+- DEV_RULES violations: none (5 [MANUAL] owner commits, 1 edits/ submission, 1 pipeline bookkeeping commit).
+- Rejected edit: edits/rejected/20261209-041437-M1-GRAB-06.md, block 5 searched the P2 literal with a trailing comma it doesn't have (last array element). Applied in a scratch copy with only that comma removed, the item's TODO passes and 610/610 checks hold: the code is right, only the anchor was wrong. Respecified with exact literal anchors.
+- Not attempted: M1-CPU-01b1, b2, b3 (TODO lines still fail).
+- New tests: section 157 M1-ATK-12 (2 todo + 1 guard check). Measured: special direction is read on B release, so a back flick 1 frame after B makes a side-B (flick1 sspecial), no turn in the air, a 4-frame-late flick still makes side-B.
+- Finding: the 12-06 moonwalk code (controlPlayer dash branch) is unreachable; a forward->down->back rotation during a dash starts the slide (0 units backward). M1-MOV-09 status annotated; needs a slide-conflict spec before assignment.
+- ROADMAP: M1-ATK-12 -> ASSIGNED f99fd1b; M1-MOV-09 status note. No DONE changes.
+- Assigned: Benjamin = M1-CPU-01b1 -> b2 -> b3 (carried); Harper = M1-GRAB-06 (resubmit as M1-GRAB-06-2.md); Lucas = M1-ATK-12 (new). tools/pass-order.txt +M1-ATK-12.
+
 ## 2026-12-08T20:40:17-06:00 [MANUAL] owner: parallel lanes for the Grok Heavy implementer
 - tools/pass-order.txt gains columns 3-4: After ("-" = independent, or IDs) and Lane (Benjamin = dependent chain, Harper / Lucas = independent items; Grok = coordinator, sole creator of edits/ files).
 - tools/check.sh order rule (DEV_RULES 4a) now follows only After: dependencies, transitively; no 3rd column keeps the old all-earlier rule. Checked: GRAB-06 alone passes, b2 before b1 -> M1-CPU-01b1, b3 -> b1 b2, unmatched TODO -> all open.
