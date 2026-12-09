@@ -136,7 +136,7 @@ function stepAction(p) {
           emit('sfx', 'grab');
           startAction(p, 'hold');
           startAction(op, 'grabbed', { by: p.id });
-          op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.facing = -p.facing;
+          op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.facing = -p.facing; op.helpless = false; op.fastFalling = false;
           p.vx = 0;
         }
       }
