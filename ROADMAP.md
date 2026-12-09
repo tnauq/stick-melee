@@ -466,7 +466,7 @@ spec: States `runbrake` (per-fighter frames, can act with jump, shield, upsmash,
 done when: tests for the frame lengths and the actionable windows. A run brake into jump is possible on frame 1.
 
 ### M1-MOV-03 Walk speeds by stick tilt
-status: ASSIGNED e1474ae (part a = 3 bands by stick tilt, estimate cut-offs 0.4 / 0.75 (SmashWiki "Walk": 3 speeds, no thresholds), Lucas, section 161; part b = the keyboard half-tilt modifier key, not yet specified)
+status: TODO (part a DONE 9d8ca90, verified review 1b4856e: 3 bands by stick tilt, estimate cut-offs 0.4 / 0.75 (SmashWiki "Walk": 3 speeds, no thresholds), section 161; part b = the keyboard half-tilt modifier key, not yet specified)
 area: move   deps: M0-INPUT-02   size: S
 why: Melee walks at 3 speeds depending on stick deflection (slow/mid/fast) [verify thresholds]. Keyboard walking is always full walk.
 spec: `walk` speed = fighter walk × {0.33, 0.66, 1.0} by the `STICK` bands. Keyboard: A/D = full walk; holding a "modifier" key (default `Left Alt`, remappable) = half tilt for walk and tilts.
@@ -526,7 +526,7 @@ done when: a scripted ledge-dash (drop, jump on frame 1, air dodge diagonally to
 phone: a down flick, then jump, then S toward the stage within 3 frames. This is hard on touch, and there is no macro (the owner wants real Melee techniques). The jump button (M1-TOUCH-04) and the layout editor (M1-TOUCH-05) make it practical.
 
 ### M1-MOV-11 Jumps out of states
-status: TODO (rows that exist today verified by section 114: walk, dash, run, crouch, shield jump; landing lag and spot dodge don't. Run brake / turnaround rows wait for M1-MOV-02 / M1-MOV-04)
+status: ASSIGNED 1b4856e (part a, Lucas, section 162: every jump cancel takes the full jumpsquat; measured at 1b4856e: out of run brake / slide 1 update early (stepAction sets jumpsquat 3), out of run turnaround / shield release 1 update late (actionInput sets jumpsquat 1 and returns). Rows that exist today verified by section 114: walk, dash, run, crouch, shield jump; landing lag and spot dodge don't. Per-fighter run brake / turnaround lengths wait for M1-MOV-02)
 area: move   deps: M1-MOV-02   size: S
 why: Melee allows jump-cancelling from: run, run brake, shield (jump out of shield), dash (jump from initial dash), crouch (whether directly or only after standing up [verify]), turnaround. Landing lag cannot be jump-cancelled.
 spec: A table of states and whether jump cancels them. The implementer checks each state with the table. Shield jump takes jumpsquat normally.

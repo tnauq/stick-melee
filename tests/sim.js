@@ -4814,7 +4814,7 @@ function ledgeOpt(opt, hp) {
     JSON.stringify(J));
 }
 
-// ---------- 160. Review e1474ae finding RL02-1: a player grabbed while helpless (special fall) stays helpless on the ground ----------
+// ---------- 160. Review e1474ae finding RL02-1 (verified review 1b4856e, c3b0287): a player grabbed while helpless (special fall) stays helpless on the ground ----------
 // Found at review e1474ae: M0-LEDGE-02a was rejected twice by RDAD-2 (helplessGround 30 / 24). Instrumented at e1474ae + the rejected edit: all 24 frames
 // are one grab (seed 7919, run 3, frame 925): the human P1 in special fall is grabbed in the air by the CPU (|dy| < 40), the hold puts it on the ground,
 // and it stays `helpless` through the whole hold (grabbed t 1-24). Melee: being grabbed ends special fall. The grab code never clears `helpless`.
@@ -4830,11 +4830,11 @@ function grabHelpless() {
 }
 {
   const r = grabHelpless();
-  todo('RL02-1: a player grabbed while helpless (special fall, in the air within grab range) is not helpless on any grabbed frame (5+ grabbed frames)',
+  check('RL02-1: a player grabbed while helpless (special fall, in the air within grab range) is not helpless on any grabbed frame (5+ grabbed frames)',
     r.grabbedAt !== null && r.grabbedFrames >= 5 && r.helplessWhileGrabbed === 0, JSON.stringify(r));
 }
 
-// ---------- 161. ROADMAP M1-MOV-03 (part a): 3 walk speeds by stick tilt ----------
+// ---------- 161. ROADMAP M1-MOV-03 (part a): 3 walk speeds by stick tilt (verified review 1b4856e, 9d8ca90) ----------
 // Melee (SmashWiki "Walk"): every fighter has three walking speeds depending on how far the control stick is tilted; no source gives the cut-offs,
 // so the bands are an estimate (GDD deviation row): |stickX| < 0.4 = slow walk (1/3 of s.walk), < 0.75 = middle walk (2/3), else full walk.
 // Ours at e1474ae: speed = walk * (0.3 + 0.7 * tilt) (continuous): 0.51 walk at stick 0.3, 0.65 at 0.5, 1.0 on the keyboard.
@@ -4849,8 +4849,40 @@ function walkRatio(fighter, x) {
 {
   const W = {}; for (const f of ['stick', 'brick', 'zip']) W[f] = { s30: walkRatio(f, 0.3), s50: walkRatio(f, 0.5), key: walkRatio(f, 'key') };
   const near = (r, v) => !r.running && !r.act && Math.abs(r.ratio - v) <= 0.02;
-  todo('M1-MOV-03a: walk speed by stick tilt in 3 bands for Stick / Brick / Zip: stick 0.3 = 1/3 walk, stick 0.5 = 2/3 walk (within 0.02), keyboard = full walk (1.0)',
+  check('M1-MOV-03a: walk speed by stick tilt in 3 bands for Stick / Brick / Zip: stick 0.3 = 1/3 walk, stick 0.5 = 2/3 walk (within 0.02), keyboard = full walk (1.0)',
     Object.values(W).every(w => near(w.s30, 0.333) && near(w.s50, 0.667) && near(w.key, 1)), JSON.stringify(W));
+}
+
+// ---------- 162. ROADMAP M1-MOV-11 (part a): a jump out of run brake / run turnaround / slide / shield release takes the fighter's full jumpsquat ----------
+// Melee: jumpsquat has the same length whatever state the jump cancels (SmashWiki "Jump": jumpsquat is per character). Measured at 1b4856e (first update
+// index, counted from the update that sees the jump press, on which the fighter is airborne): standing Stick 4 / Brick 6 / Zip 3; out of run brake and
+// slide one update EARLY (3 / 5 / 2: stepAction sets p.jumpsquat = 3 on the held jump), out of run turnaround and shield release one update LATE
+// (5 / 7 / 4: actionInput sets p.jumpsquat = 1 and returns before controlPlayer's jumpsquat counter runs that frame).
+function jumpOut(fighter, setup) {
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const q = p(g, 0);
+  setup(g, q); const act = q.action && q.action.type; g.keys.KeyW = true; let air = -1;
+  for (let i = 0; i < 20; i++) { g.update(); if (!q.onGround) { air = i; break; } }
+  g.keys.KeyW = false; return { act, air };
+}
+{
+  const runTo = g => { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 25); };
+  const R = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) {
+    const r = R[f] = {
+      stand: jumpOut(f, () => {}),
+      runbrake1: jumpOut(f, g => { runTo(g); g.keys.KeyD = false; g.update(); }),
+      runbrake6: jumpOut(f, g => { runTo(g); g.keys.KeyD = false; steps(g, 6); }),
+      runturn1: jumpOut(f, g => { runTo(g); g.keys.KeyD = false; g.keys.KeyA = true; g.update(); }),
+      runturn6: jumpOut(f, g => { runTo(g); g.keys.KeyD = false; g.keys.KeyA = true; steps(g, 6); }),
+      slide2: jumpOut(f, g => { runTo(g); g.keys.KeyS = true; steps(g, 2); g.keys.KeyS = false; }),
+      shieldrelease1: jumpOut(f, g => { g.keys.KeyL = true; steps(g, 8); g.keys.KeyL = false; g.update(); }),
+    };
+    const want = { runbrake1: 'runbrake', runbrake6: 'runbrake', runturn1: 'runturn', runturn6: 'runturn', slide2: 'slide', shieldrelease1: 'shieldrelease' };
+    if (r.stand.air < 0 || r.stand.act) bad.push(f + '.stand');
+    for (const k in want) if (r[k].act !== want[k] || r[k].air !== r.stand.air) bad.push(f + '.' + k);
+  }
+  todo('M1-MOV-11a: a jump pressed during run brake (frame 1 and 6), run turnaround (frame 1 and 6), slide or shield release leaves the ground on the same update as a standing jump (Stick 4 / Brick 6 / Zip 3 updates), for Stick / Brick / Zip',
+    bad.length === 0, JSON.stringify({ bad, R }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

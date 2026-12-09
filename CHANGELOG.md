@@ -1,3 +1,12 @@
+## 2026-12-09T12:49:39-06:00 [REVIEW] reviewed 1b4856e
+- Health: OK. index.html 3066 lines at every commit since ff5df4e; `REVIEWER=1 bash tools/check.sh` OK. Tests 619/619 (2 TODO lines promoted), TODO 0/13.
+- DEV_RULES violations: none (6 commits: 2 edit-file submissions, 2 apply-edits commits whose diffs match their specs, 2 bookkeeping commits). No new rejected edit files.
+- Verified: RL02-1 (`c3b0287`, section 160: 0 of 34 grabbed frames helpless, was 34) and M1-MOV-03a (`9d8ca90`, section 161: 1/3, 2/3, 1 walk for all 3 fighters). Both promoted to check().
+- Re-ran the rejected files `20261209-172131-M1-CPU-01b1a1.md` and `20261209-162207-M0-LEDGE-02a.md` on a copy at 1b4856e: both apply and pass all 619 checks and their TODO lines; to be resubmitted unchanged.
+- New finding (section 162): jumps out of run brake / slide leave the ground 1 update early (stepAction sets jumpsquat 3), out of run turnaround / shield release 1 update late (actionInput sets jumpsquat 1 and returns). Stick 3 / 5 vs standing 4.
+- Roadmap: M1-MOV-03 part a DONE 9d8ca90 (item stays TODO for part b); M1-MOV-11 ASSIGNED 1b4856e (part a). GDD: walk-speed deviation row marked done; grab ends special fall recorded.
+- Assigned: Benjamin = M1-CPU-01b1a1 (now After none), M1-CPU-01b1a2, M1-CPU-01b1b; Harper = M0-LEDGE-02a (now After none); Lucas = M1-MOV-11a (new, 5 blocks, TODO section 162).
+
 ## 2026-12-09T12:19:02-06:00 [IMPLEMENT] M1-MOV-03a
 - Changed walk speed to three discrete bands by stick tilt: slow (1/3) for tilt < 0.4, middle (2/3) for tilt < 0.75, fast (1) otherwise. Keyboard full tilt remains 1.0. Crawl unchanged.
 - TODO: M1-MOV-03a: Stick / Brick / Zip at stick 0.3 = 0.333 walk and stick 0.5 = 0.667 walk within 0.02, keyboard = 1.0, no dash or run
