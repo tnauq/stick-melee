@@ -1,3 +1,12 @@
+## 2026-12-09T13:52:52-06:00 [REVIEW] reviewed 4d5235b
+- Health: OK. index.html 3071 lines (3066-3073 across the 9 commits since 1b4856e); script parses; `REVIEWER=1 bash tools/check.sh` OK.
+- Tests: 625/625 (5 TODO lines promoted to check: M1-CPU-01b1a1, M0-LEDGE-02a x3, M1-MOV-11a; new guard check M1-GRAB-01b (guard)); TODO 0/12, every line fails as expected at 4d5235b.
+- DEV_RULES violations: none (3 edit-file submissions, 3 apply-edits commits, 3 bookkeeping commits; diffs match their specs; no reviewer-owned file touched).
+- Verified: M1-CPU-01b1a1 (`c3278bf`), M0-LEDGE-02a (`0e893ed`), M1-MOV-11a (`786902d`). Not attempted: M1-CPU-01b1a2, M1-CPU-01b1b (re-assigned unchanged, SEARCH texts re-checked at 4d5235b). No rejected edit files.
+- Roadmap: M0-LEDGE-02 DONE 0e893ed; M1-MOV-11 back to TODO (part a done, part b waits for M1-MOV-02 / 04); M1-CPU-01 notes b1a1 done; M1-GRAB-01 ASSIGNED 4d5235b (part b); M1-MOV-03 ASSIGNED 4d5235b (part b).
+- New tests: section 163 (M1-GRAB-01b air release: 2 TODO lines + 1 guard check), section 164 (M1-MOV-03b keyboard modifier: 2 TODO lines). GDD: ledge rules / deviation rows updated; new deviation rows "Grab release" (estimate AIR_RELEASE_VX 3 / VY -8) and "Keyboard walk".
+- Assigned per lane: Benjamin = M1-CPU-01b1a2, M1-CPU-01b1b (After b1a2); Harper = M1-GRAB-01b; Lucas = M1-MOV-03b.
+
 ## 2026-12-09T13:24:54-06:00 [IMPLEMENT] M1-MOV-11a
 - Fixed jumpsquat timing so jumps out of runbrake/slide/runturn/shieldrelease leave the ground on the same update as a standing jump (set to 2 in actionInput for press, removed held-jump early sets of 3 in stepAction).
 - TODO: M1-MOV-11a: for Stick / Brick / Zip a jump pressed on run brake frame 1 and 6, run turnaround frame 1 and 6, slide frame 2 and shield release frame 1 leaves the ground on the same update as the standing jump: 4 / 6 / 3

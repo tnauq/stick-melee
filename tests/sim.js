@@ -4558,7 +4558,7 @@ function poseOf(g, q) {
   const iThink = sim.indexOf('cpuThink('), iPhys = sim.indexOf('if (p.hitstop > 0) { if (p.hitstop === 1)');
   // review e1474ae: b1a had no edit file for 2 passes -> split into b1a1 (helpers + memory rename, 3 blocks) and b1a2 (call site, dummies, shield by input)
   const onLandSrc = body('onLand');
-  todo('M1-CPU-01b1a1: every versus run leaves a c.cpu memory object (delay array, frames > 0) and no c.cpuMem; onLand and cpuThink contain no "cpuMem"; cpuThink defines cpuBlankInput / cpuStick',
+  check('M1-CPU-01b1a1: every versus run leaves a c.cpu memory object (delay array, frames > 0) and no c.cpuMem; onLand and cpuThink contain no "cpuMem"; cpuThink defines cpuBlankInput / cpuStick',
     vsRuns >= 3 && vsCpuObj === vsRuns && cpuMemLeft === 0 && onLandSrc.length > 100 && !/cpuMem/.test(onLandSrc) && !/cpuMem/.test(think) && /function cpuBlankInput\(/.test(html2) && /function cpuStick\(/.test(html2), JSON.stringify({ vsRuns, vsCpuObj, cpuMemLeft, onLandCpuMem: /cpuMem/.test(onLandSrc), thinkCpuMem: /cpuMem/.test(think) }));
   todo('M1-CPU-01b1a2: cpuThink runs on >= 95% of updates (training dummy modes included) and before the physics loop of simStep, leaves a per-slot c.cpu object and no c.cpuMem in all 6 runs; the shield dummy shields 120+ of 600 frames',
     calls >= 0.95 * frames && cpuObj === runs.length && cpuMemLeft === 0 && trainShield >= 120 && iThink > 0 && iThink < iPhys, JSON.stringify({ calls, frames, cpuObj, cpuMemLeft, trainShield, iThink, iPhys }));
@@ -4791,10 +4791,10 @@ function ledgeOpt(opt, hp) {
   for (const hp of [50, 120]) for (const o of ['getup', 'roll', 'attack']) R[o + hp] = ledgeOpt(o, hp);
   const eq = (s, lo, hi) => !!s && s[0] === lo && s[1] === hi && s[2] === hi - lo + 1;
   const dur = (r, t, d) => r.type === t && r.dur === d && r.end && r.end.onGround;
-  todo('M0-LEDGE-02a: ledge getup / roll / attack last 34 / 49 / 54 frames at 50% and 59 / 79 / 69 at 120%, each ends standing on the stage',
+  check('M0-LEDGE-02a: ledge getup / roll / attack last 34 / 49 / 54 frames at 50% and 59 / 79 / 69 at 120%, each ends standing on the stage',
     dur(R.getup50, 'ledgegetup', 34) && dur(R.roll50, 'ledgeroll', 49) && dur(R.attack50, 'ledgeattack', 54) && dur(R.getup120, 'ledgegetup', 59) && dur(R.roll120, 'ledgeroll', 79) && dur(R.attack120, 'ledgeattack', 69),
     Object.entries(R).map(([k, r]) => `${k}: ${r.type} dur ${r.dur} end ${JSON.stringify(r.end)}`).join('; '));
-  todo('M0-LEDGE-02a: intangible exactly on action frames 1-30 / 1-34 / 1-21 at 50% and 1-55 / 1-62 / 1-53 at 120% (getup / roll / attack)',
+  check('M0-LEDGE-02a: intangible exactly on action frames 1-30 / 1-34 / 1-21 at 50% and 1-55 / 1-62 / 1-53 at 120% (getup / roll / attack)',
     eq(R.getup50.inv, 1, 30) && eq(R.roll50.inv, 1, 34) && eq(R.attack50.inv, 1, 21) && eq(R.getup120.inv, 1, 55) && eq(R.roll120.inv, 1, 62) && eq(R.attack120.inv, 1, 53),
     Object.entries(R).map(([k, r]) => `${k}: ${JSON.stringify(r.inv)}`).join('; '));
   // set knockback 90: the launch speed is the same against a 0% and a 150% Stick (a weight-only formula); 8% at 50% and 120%
@@ -4802,7 +4802,7 @@ function ledgeOpt(opt, hp) {
     for (let i = 0; i < 80 && kb === null; i++) { v.x = main.x + 50; v.y = main.y - 40; if (v.hp === vhp) { v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; } const h = v.hp; g.update(); if (v.hp > h) kb = +Math.hypot(v.kbVx, v.kbVy).toFixed(2); }
     return kb; };
   const k0 = atkKb(0), k150 = atkKb(150);
-  todo('M0-LEDGE-02a: the ledge attack hits on action frame 25 at 50% (window 25-34) and 57 at 120% (window 57-59), 8% each time, set knockback 90 (launch speed vs a 0% and a 150% Stick within 1%)',
+  check('M0-LEDGE-02a: the ledge attack hits on action frame 25 at 50% (window 25-34) and 57 at 120% (window 57-59), 8% each time, set knockback 90 (launch speed vs a 0% and a 150% Stick within 1%)',
     R.attack50.hits && R.attack50.hits[0] === 25 && R.attack120.hits && R.attack120.hits[0] === 57 && R.attack50.dmg === 8 && R.attack120.dmg === 8 && k0 > 0 && Math.abs(k0 - k150) <= 0.01 * k0,
     JSON.stringify({ hit50: R.attack50.hits, hit120: R.attack120.hits, dmg: [R.attack50.dmg, R.attack120.dmg], kbAt0: k0, kbAt150: k150 }));
   const J = { j50: ledgeOpt('jump', 50), j120: ledgeOpt('jump', 120) };
@@ -4881,8 +4881,84 @@ function jumpOut(fighter, setup) {
     if (r.stand.air < 0 || r.stand.act) bad.push(f + '.stand');
     for (const k in want) if (r[k].act !== want[k] || r[k].air !== r.stand.air) bad.push(f + '.' + k);
   }
-  todo('M1-MOV-11a: a jump pressed during run brake (frame 1 and 6), run turnaround (frame 1 and 6), slide or shield release leaves the ground on the same update as a standing jump (Stick 4 / Brick 6 / Zip 3 updates), for Stick / Brick / Zip',
+  check('M1-MOV-11a: a jump pressed during run brake (frame 1 and 6), run turnaround (frame 1 and 6), slide or shield release leaves the ground on the same update as a standing jump (Stick 4 / Brick 6 / Zip 3 updates), for Stick / Brick / Zip',
     bad.length === 0, JSON.stringify({ bad, R }));
+}
+
+// ---------- 163. ROADMAP M1-GRAB-01 (part b): air release (review 4d5235b) ----------
+// Melee (SmashWiki "Grab release"): when the grab timer runs out, a victim that holds jump or up on the control stick forces an AIR release
+// (unless the grabber is pummelling): it travels in a backward arc, gravity applies, and both players have 29 frames of lag. Without that input
+// it is a ground release (29 frames each, pushed apart). No source gives the air-release velocities: estimate (GDD deviation row)
+// AIR_RELEASE_VX 3 (away from the grabber) and AIR_RELEASE_VY -8 (up), ours units. Measured at 4d5235b: every release is a ground release.
+// 2P versus: P1 (WASD side) grabs with Z, P2 holds ArrowUp (= up + tap-jump in the 2P map) or nothing.
+function grabRelease(mode) {   // mode: 'up' | 'none' | 'pummelUp'
+  const g = boot2P(); const a = p(g, 0), v = p(g, 1), pl = g.platforms()[0];
+  a.x = pl.x + pl.w / 2; a.vx = 0; a.facing = 1; v.x = a.x + 35; v.y = a.y; v.vx = 0; v.facing = -1; v.hp = 0;
+  tap(g, 'KeyZ'); for (let i = 0; i < 10; i++) { if (!v.action) { v.x = a.x + 35; v.y = a.y; } g.update(); }
+  if (!a.grabInfo) return { err: 'no grab', aAct: a.action && a.action.type };
+  if (mode === 'pummelUp') { a.grabInfo.timer = 999; steps(g, 8); tap(g, 'KeyJ'); if (!(a.action && a.action.type === 'pummel')) return { err: 'no pummel', aAct: a.action && a.action.type }; }
+  if (mode !== 'none') g.keys.ArrowUp = true;
+  if (a.grabInfo) a.grabInfo.timer = 3;
+  const y0 = v.y, dx0 = Math.abs(v.x - a.x); let rel = -1, vAct = null, aAct = null, airAt = -1, minY = v.y, airrel = 0, groundAll = true, dxEnd = 0, helpless = false;
+  for (let i = 0; i < 45; i++) {
+    g.update();
+    if (rel < 0 && !a.grabInfo) { rel = i; vAct = v.action && v.action.type; aAct = a.action && a.action.type; }
+    if (rel >= 0) {
+      if (!v.onGround && airAt < 0) airAt = i - rel;
+      if (v.onGround === false) groundAll = false;
+      if (v.action && v.action.type === 'airrelease') airrel++;
+      minY = Math.min(minY, v.y); dxEnd = Math.abs(v.x - a.x); if (v.helpless) helpless = true;
+    }
+  }
+  g.keys.ArrowUp = false;
+  return { rel, vAct, aAct, airAt, rise: +(y0 - minY).toFixed(1), airrel, groundAll, dxGain: +(dxEnd - dx0).toFixed(1), helpless };
+}
+{
+  const up = grabRelease('up'), none = grabRelease('none'), pum = grabRelease('pummelUp');
+  todo('M1-GRAB-01b: a victim holding up / tap-jump when the grab timer runs out is air-released: action "airrelease" on the release update, airborne within 2 updates, rises 20+ units, ends 30+ units further from the grabber, airrelease lasts 27-30 updates, never helpless; the grabber is in "release"',
+    up.rel >= 0 && up.vAct === 'airrelease' && up.aAct === 'release' && up.airAt >= 0 && up.airAt <= 2 && up.rise >= 20 && up.dxGain >= 30 && up.airrel >= 27 && up.airrel <= 30 && !up.helpless, JSON.stringify(up));
+  check('M1-GRAB-01b (guard): with no input, or with up held while the grabber is pummelling, the release stays a ground release (both "release", the victim on the ground every update)',
+    none.rel >= 0 && none.vAct === 'release' && none.aAct === 'release' && none.groundAll && pum.rel >= 0 && pum.vAct === 'release' && pum.groundAll, JSON.stringify({ none, pum }));
+  // G5: the airrelease pose differs from release, grabbed and a plain fall (some joint more than 3 units away)
+  let poseR = null;
+  try {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1;
+    const at = (type, t, air) => { Object.assign(a, { onGround: !air, y: air ? pl.y - 300 : a.y, vx: 0, vy: 0 }); a.action = type ? { type, t, dur: 29 } : null; g.opt('bodyPose')(a); return poseOf(g, a); };
+    const far = (P, Q) => P.some((j, i) => Math.hypot(j[0] - Q[i][0], j[1] - Q[i][1]) > 3);
+    const ar = at('airrelease', 10, true), others = { release: at('release', 10, false), grabbed: at('grabbed', 10, false), fall: at(null, 0, true) };
+    poseR = {}; for (const k in others) poseR[k] = far(ar, others[k]);
+  } catch (e) { poseR = { error: e.message }; }
+  todo('M1-GRAB-01b: the airrelease pose is distinct (some joint 3+ units away) from release, grabbed and a plain fall (G5)',
+    poseR && poseR.release === true && poseR.grabbed === true && poseR.fall === true, JSON.stringify(poseR));
+}
+
+// ---------- 164. ROADMAP M1-MOV-03 (part b): keyboard half-tilt modifier (review 4d5235b) ----------
+// ROADMAP M1-MOV-03: "Keyboard: A/D = full walk; holding a modifier key (default Left Alt, remappable) = half tilt for walk and tilts."
+// Spec: a new binding "mod" (KEYMAP_1P and KEYMAPS_2P[0] ['AltLeft'], KEYMAPS_2P[1] ['AltRight'], in BIND_ACTIONS and the Controls screen as
+// button #c-mod); while it is held and the stick is keyboard-driven, stickX / stickY are halved (0.5 = the middle walk band, 2/3 walk), the
+// keyboard double-tap dash is off and keyboard tap-jump is off (up = up-tilt / up-B direction only). Measured at 4d5235b: no "mod" binding,
+// AltLeft + D walks at full speed.
+function modWalk(fighter, keysDown, frames, dbl) {
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0); a.facing = 1;
+  g.keys.AltLeft = true; if (dbl) { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); }
+  for (const k of keysDown) g.keys[k] = true;
+  let air = false, run = false, dash = false; const yy = a.y;
+  for (let i = 0; i < frames; i++) { g.update(); if (!a.onGround) air = true; if (a.running) run = true; if (a.dashT > 0) dash = true; }
+  const x0 = a.x; g.update(); const out = { ratio: +((a.x - x0) / a.s.walk).toFixed(3), air, run, dash, inpX: a.input && a.input.stickX, up: a.input && a.input.up, act: a.action && a.action.type };
+  for (const k of keysDown) g.keys[k] = false; g.keys.AltLeft = false; return out;
+}
+{
+  const W = {}; for (const f of ['stick', 'brick', 'zip']) W[f] = modWalk(f, ['KeyD'], 15, false);
+  const dd = modWalk('stick', ['KeyD'], 15, true), upw = modWalk('stick', ['KeyW'], 20, false);
+  const g = boot(); const B = tryVal(() => g.opt('BIND_ACTIONS')) || [], km1 = tryVal(() => g.opt('activeKeymap')('1p')) || {}, km2a = tryVal(() => g.opt('activeKeymap')('2p0')) || {}, km2b = tryVal(() => g.opt('activeKeymap')('2p1')) || {};
+  let btn = null; try { g.opt('refreshControls')(); btn = g.el('c-mod') && g.el('c-mod').textContent; } catch (e) { btn = 'error: ' + e.message; }
+  todo('M1-MOV-03b: holding Left Alt with D walks at 2/3 walk speed (within 0.02) for Stick / Brick / Zip, never dashing or running; with a D double tap it still does not dash; with W it never leaves the ground and input.up is true',
+    Object.values(W).every(w => Math.abs(w.ratio - 0.667) <= 0.02 && !w.run && !w.dash && !w.act) && !dd.dash && !dd.run && !upw.air && upw.up === true,
+    JSON.stringify({ W, dd, upw }));
+  todo('M1-MOV-03b: "mod" is a binding: in BIND_ACTIONS, default AltLeft (1P and 2P P1) / AltRight (2P P2), shown on the Controls screen button #c-mod',
+    B.includes('mod') && JSON.stringify(km1.mod) === '["AltLeft"]' && JSON.stringify(km2a.mod) === '["AltLeft"]' && JSON.stringify(km2b.mod) === '["AltRight"]' && typeof btn === 'string' && /^mod: AltLeft/.test(btn) && /<button id="c-mod"><\/button>/.test(html) && /'AltLeft'\s*,\s*'AltRight'/.test(html.slice(html.indexOf('const GAME_KEYS'))),
+    JSON.stringify({ B, m1: km1.mod, m2a: km2a.mod, m2b: km2b.mod, btn, htmlBtn: /<button id="c-mod">/.test(html) }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
