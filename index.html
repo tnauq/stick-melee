@@ -960,7 +960,7 @@ function hitTest(a, b, type) {
 }
 function targetOK(atk, op) { return !atk.targets || atk.targets === 'all' || (atk.targets === 'ground') === !!op.onGround; }
 function commandGrab(p, op) {
-  op.shielding = false; op.shieldStun = 0; op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0;
+  op.shielding = false; op.shieldStun = 0; op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.helpless = false; op.fastFalling = false;
   p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
   p.attackFrame = 0; p.attackType = null;
   startAction(p, 'hold'); startAction(op, 'grabbed', { by: p.id }); op.facing = -p.facing;
@@ -1733,7 +1733,7 @@ function stepAction(p) {
           emit('sfx', 'grab');
           startAction(p, 'hold');
           startAction(op, 'grabbed', { by: p.id });
-          op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.facing = -p.facing;
+          op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.facing = -p.facing; op.helpless = false; op.fastFalling = false;
           p.vx = 0;
         }
       }

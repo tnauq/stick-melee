@@ -1,3 +1,8 @@
+## 2026-12-09T12:17:57-06:00 [IMPLEMENT] RL02-1
+- Grab (commandGrab and normal grab connect) now clears helpless and fastFalling on the victim. Special fall ends on grab.
+- TODO: RL02-1: section 160 a helpless airborne Stick grabbed by standing Stick is not helpless on any of its 5+ grabbed frames
+- Deviation: none
+
 ## 2026-12-09T11:47:00-06:00 [REVIEW] reviewed ff5df4e
 - Health: OK. index.html 3066 lines, unchanged since e1474ae; `REVIEWER=1 bash tools/check.sh` OK. Tests 617/617, TODO 0/14.
 - DEV_RULES violations: none (2 commits: `6645922` creates edits/M1-CPU-01b1a1.md, `ff5df4e` is its apply-edits rejection).
