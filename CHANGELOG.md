@@ -1,3 +1,12 @@
+## 2026-12-09T16:46:20-06:00 [REVIEW] reviewed 34e4c68
+- Health: OK. index.html 3081 lines, unchanged since 92d34ed; script parses; `REVIEWER=1 bash tools/check.sh` OK.
+- Tests: 628/628; TODO 0/13 at 34e4c68 (all fail as expected).
+- DEV_RULES violations: none (`ee6a679` creates edits/M1-CPU-01b1a2.md; `34e4c68` apply-edits bookkeeping).
+- Rejected: `edits/M1-CPU-01b1a2.md`. The file matched the spec and passed its 3 TODO lines; it was rejected by 3 reviewer checks that relied on cpuThink running after the physics: "Haymaker whiffs over a crouching opponent" (test wrote the CPU slot's input), section 56 CPU wall-jump kick and M0-HIT-09d (CPU placed at the wall with wallT 0, so it up-Bed one frame before feeling the wall). Tests fixed (P1 crouches by key; CPU starts with wallT 8 / wallDir side); HEAD and the rejected file now both pass 628/628.
+- Not attempted: M1-CPU-01b1b (waits), M1-MOV-03b, M1-HIT-08.
+- Roadmap: no status change (M1-CPU-01, M1-MOV-03, M1-HIT-08 stay ASSIGNED).
+- Assigned: Benjamin = M1-CPU-01b1a2 (resubmit the same file under a new name), M1-CPU-01b1b (After b1a2); Harper = M1-HIT-08; Lucas = M1-MOV-03b.
+
 ## 2026-12-09T15:49:19-06:00 [REVIEW] reviewed 92d34ed
 - Health: OK. index.html 3081 lines (3075-3081 across the 5 commits since 875565f); script parses; `REVIEWER=1 bash tools/check.sh` OK.
 - Tests: 628/628 (M1-HIT-07 TODO promoted to check); TODO 0/13, every line fails as expected at 92d34ed.

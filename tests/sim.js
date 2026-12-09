@@ -1316,12 +1316,15 @@ function bootTraining(cpuMode) {
   check('Crouched head top is below the haymaker fist', hy !== null && (crouchHead - a.y) - (a.s.head) > hy, `head top ${((crouchHead - a.y) - a.s.head).toFixed(1)} vs fist ${hy && hy.toFixed(1)}`);
   g.keys.ArrowDown = false;
   // haymaker vs crouch / standing; jab + sweep still hit a crouch
+  // review 34e4c68: the victim is the human P1 crouching by key (ArrowDown), the attacker the idle CPU slot. Writing the CPU
+  // slot's input from the test stops working once cpuThink builds that slot's input before the physics (M1-CPU-01b1a2).
   const dmgVs = (type, crouch, dx = 45) => {
-    const gg = boot(); ground(gg); const at = p(gg, 0), v = p(gg, 1); at.facing = 1; v.hp = 0;
+    const gg = boot(); ground(gg); const at = p(gg, 1), v = p(gg, 0); at.facing = -1; v.hp = 0;
+    gg.keys.ArrowDown = !!crouch; if (crouch) steps(gg, 6);
     gg.startAttack(at, type);
-    for (let i = 0; i < 40; i++) { v.x = at.x + dx; v.y = at.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; v.attackFrame = 0;
-      if (crouch) v.input = Object.assign({}, v.input, { down: true, stickY: 1 }); gg.update(); if (v.hp > 0) break; }
-    return v.hp;
+    for (let i = 0; i < 40; i++) { v.x = at.x - dx; v.y = at.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; v.attackFrame = 0;
+      gg.update(); if (v.hp > 0) break; }
+    gg.keys.ArrowDown = false; return v.hp;
   };
   check('Haymaker hits a standing opponent', dmgVs('fsmash', false) > 0, dmgVs('fsmash', false));
   check('Haymaker whiffs over a crouching opponent', dmgVs('fsmash', true) === 0, dmgVs('fsmash', true));
@@ -2161,7 +2164,7 @@ function gestureAudio() {
   let kicks = 0, rec = 0, upAfter = 0, tot = 0; const log = [];
   for (const stage of ['battlefield', 'fd']) for (const f of ['stick', 'brick', 'zip'].filter(f => tryVal(() => boot().FIGHTERS[f].wallJump) !== false)) for (const side of [-1, 1]) {   // owner decision 22 (this block shadows g0, so boot() here)
     const { g, pl, v } = setup(stage, f); p(g, 0).x = side < 0 ? pl.x + pl.w - 40 : pl.x + 40;
-    Object.assign(v, { x: side < 0 ? pl.x - 10 : pl.x + pl.w + 10, y: pl.y + 100, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: 0, onGround: false, ledge: false, hitstun: 0, tumble: false, action: null, attackFrame: 0, helpless: false, noLedgeT: 0 });
+    Object.assign(v, { x: side < 0 ? pl.x - 10 : pl.x + pl.w + 10, y: pl.y + 100, vx: 0, vy: 2, kbVx: 0, kbVy: 0, wallT: 8, wallDir: side, jumps: 0, onGround: false, ledge: false, hitstun: 0, tumble: false, action: null, attackFrame: 0, helpless: false, noLedgeT: 0 });
     const st = v.stocks; let kick = -1, ok = false, up = false;
     for (let i = 0; i < 300; i++) {
       g.update(); const away = (v.vx + v.kbVx) * side;   // side -1 = left of the stage: away = moving left (fixed at e2483c7: was * -1, which counted velocity TOWARD the stage)
@@ -3451,7 +3454,7 @@ function poseOf(g, q) {
   // 09d: a tumbling Hard CPU (hitstun over, still tumbling) against the wall with no double jump wall-jumps
   const tumbleKick = (() => { let kicks = 0; for (const side of [-1, 1]) { const h = boot(); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 2, stage: 'fd' } }); h.setCpu(true); ground(h);
       const v = p(h, 1), m = h.platforms()[0]; p(h, 0).x = side < 0 ? m.x + m.w - 40 : m.x + 40;
-      Object.assign(v, { x: side < 0 ? m.x - 10 : m.x + m.w + 10, y: m.y + 100, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: 0, onGround: false, ledge: false, hitstun: 0, tumble: true, action: null, attackFrame: 0, helpless: false, noLedgeT: 0 });
+      Object.assign(v, { x: side < 0 ? m.x - 10 : m.x + m.w + 10, y: m.y + 100, vx: 0, vy: 2, kbVx: 0, kbVy: 0, wallT: 8, wallDir: side, jumps: 0, onGround: false, ledge: false, hitstun: 0, tumble: true, action: null, attackFrame: 0, helpless: false, noLedgeT: 0 });
       for (let i = 0; i < 60; i++) { h.update(); if ((v.vx + v.kbVx) * side >= 5 && v.vy < 0 && v.attackType !== 'uspecial') { kicks++; break; } } } return kicks; })();
   check('M0-HIT-09d: a tumbling Hard CPU (hitstun over) against either wall with no double jump wall-jumps (2/2)', tumbleKick === 2, `${tumbleKick}/2`);
 }
