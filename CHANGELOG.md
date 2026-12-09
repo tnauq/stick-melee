@@ -1,3 +1,9 @@
+## 2026-12-09T17:42:26-06:00 [MANUAL] owner: reviewer budget (owner decision 29)
+- ROADMAP owner decision 29: Harper drafts specs in proposals/; hourly verify run (cheaper model) + 4-hourly spec run (strongest model); about 4 hours of work per spec run; at most 3 [READY] backlog items; STATE.md first.
+- New: .github/workflows/state.yml (writes only STATE.md and proposals/), tools/state.py (generated STATE.md: tests, lanes, commits since the last review, backlog, drafts, a "Work needed" line), tools/check_proposals.py (anchors exactly once in index.html and inside the named view/ chunk, ROADMAP item TODO and not assigned, required fields, at most 3 waiting, one draft per item), proposals/README.md (draft format).
+- DEV_RULES: Lanes paragraph (Harper drafts, Lucas independent items) and "Draft specs" paragraph.
+- Tested on a scratch clone: good draft passes and gets a CI CHECK line, wrong chunk / non-unique anchor / assigned item / unknown ID / 4th draft / duplicate ID rejected to proposals/rejected/ with reasons; second run changes nothing; STATE.md at 5ebfdc2 matches review 14fe22f (tests 628/628, roadmap counts) and flags Lucas empty + HIT-08 rejection.
+
 ## 2026-12-09T17:50:41-06:00 [REVIEW] reviewed 5ebfdc2
 - Health: OK (index.html 3070 lines, script parses, `REVIEWER=1 bash tools/check.sh` OK).
 - Tests: 634/634 (was 628: 5 TODO lines promoted to check(), 1 new guard check); TODO 0/10 at HEAD.

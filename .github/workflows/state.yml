@@ -1,0 +1,54 @@
+# Reviewer budget (owner decision 29, 2026-12-09).
+#   1. tools/check_proposals.py: checks the implementer's draft specs in proposals/ (anchors unique, item is TODO,
+#      at most 3 waiting); passing drafts get a "# CI CHECK ... OK" line, failing ones go to proposals/rejected/.
+#   2. tools/state.py: writes STATE.md, a generated snapshot (tests, lanes, commits since the last review, backlog,
+#      proposals) that the reviewer reads first instead of re-deriving it from git and four long files.
+# Writes only STATE.md and proposals/ (never index.html, tests/, ROADMAP.md or CHANGELOG.md: owner decision 26).
+name: state
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['STATE.md']
+  # Commits made with GITHUB_TOKEN (apply-edits) do not trigger push workflows.
+  workflow_run:
+    workflows: [apply-edits]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: state
+  cancel-in-progress: false
+
+jobs:
+  state:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 80
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check proposals, write STATE.md, push
+        run: |
+          set +e -u
+          git config user.name "stick-melee-state"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for attempt in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main && git clean -qfd proposals
+            python3 tools/check_proposals.py
+            python3 tools/state.py
+            git add -A STATE.md proposals
+            # STATE.md alone changes on every run (its time line); commit it only with a real change or with proposals.
+            if git diff --cached --quiet -- proposals && [ -z "$(git diff --cached -U0 -- STATE.md | grep -E '^[-+][^-+]' | grep -vE '^[-+]Generated: ')" ]; then
+              echo "nothing new"; exit 0
+            fi
+            git -c core.hooksPath=/dev/null commit -q -m "state: STATE.md / proposals check" && git push -q origin HEAD:main && exit 0
+            echo "push raced; retrying ($attempt)"; sleep 10
+          done
+          echo "::warning::could not push STATE.md; the next run retries"
