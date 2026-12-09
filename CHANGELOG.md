@@ -1,3 +1,9 @@
+## 2026-12-09T15:14:20-06:00 [IMPLEMENT] M1-HIT-07
+- Add hitlagShake(p) presentation function above drawStick: returns alternating sideways offset min(6, 1.5 + lastKB/40) only if hitstop>0 and hitstun>0.
+- Wire +hitlagShake(p) into shakeX in drawStick.
+- TODO: M1-HIT-07: passes (victim figure offset non-zero on hitlag frames after applyHit; attacker and grabbed no shake)
+- Deviation: none
+
 ## 2026-12-09T14:48:08-06:00 [REVIEW] reviewed bdd281c
 - Health: OK. index.html 3075 lines (3071-3075 across the 3 commits since 5d828ed); script parses; `REVIEWER=1 bash tools/check.sh` OK.
 - Tests: 627/627 (2 TODO lines promoted to check: M1-GRAB-01b x2); TODO 0/11, every line fails as expected at bdd281c.
