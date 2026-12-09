@@ -1,3 +1,8 @@
+## 2026-12-09T08:21:59-06:00 [IMPLEMENT] M0-DEF-01b
+- Shield break stun now uses Melee formula (400 - %) + 90 frames, min 90; mashing shortens by 3 frames per press edge (attack/special/jump/side/shield/down).
+- TODO: M0-DEF-01b: section 158 490/440/390/90 frames at 0/50/100/450% within 2, shield HP 30 after; 20 taps shorten by 60 within 3; held buttons by at most 3
+- Deviation: none
+
 ## 2026-12-09T07:48:48-06:00 [MANUAL] owner: harden the mobile pipeline after research into Grok-app limits
 - view/: index.html split into read-only chunks (~15 KB, cut at top-level declarations) + view/MAP.md (tools/make_view.py). The Grok GitHub connector is reported to mangle ~100 KB+ bodies, and its first GRAB-06 edit quoted a line that does not exist. apply-edits regenerates view/ after every change.
 - tools/apply_edits.py tolerates chat formatting (code fences, **ITEM:**, * bullets, BOM) and matches a SEARCH that differs only in leading/trailing whitespace when that match is unique.
