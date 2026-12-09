@@ -297,7 +297,7 @@ spec: Use Melee behaviour: invincibility on every grab, for a duration matching 
 done when: tests: regrab gives invincibility again. The ledge-grab-limit rule exists in the Competitive preset.
 
 ### M0-LEDGE-02 Ledge options frame data
-status: ASSIGNED 3520e42 (split: M0-LEDGE-02a getup / roll / attack durations, intangibility, attack hit window and set KB 90, Harper; M0-LEDGE-02b ledge jump as a 14 / 19-frame intangible "ledgejump" climb, Lucas; tests/sim.js section 159. Values are Fox's for every fighter until per-fighter tables exist (GDD deviation rows, estimate). data complete 2026-12-09, SmashWiki Fox (SSBM) pages "Edge getups (fast)", "Edge getups (slow)", "Edge attack (fast)", "Edge attack (slow)"; reference fighter Fox for Stick until per-fighter tables exist. Under 100%: getup 34 frames, intangible 1-30; roll 49, intangible 1-34; ledge jump 51, intangible 1-14, airborne frame 15; attack 54, intangible 1-21, hitbox 25-34, 8% / 8% / 6%, BKB 0, KBG 100, set KB 90, Sakurai angle. 100%+: getup 59, intangible 1-55; roll 79, intangible 1-62; ledge jump 51, intangible 1-19; attack 69, intangible 1-53, hitbox 57-59, same damage / knockback. Ready to spec; Brick / Zip values scale by owner decision 27 estimates)
+status: ASSIGNED e1474ae (M0-LEDGE-02b ledge jump DONE 350de54, verified review e1474ae (TODO off-by-one fixed: action frame 15 = update 16); M0-LEDGE-02a re-assigned After RL02-1 (rejected twice by RDAD-2 helplessGround: a pre-existing grab bug, not the ledge code). split: M0-LEDGE-02a getup / roll / attack durations, intangibility, attack hit window and set KB 90, Harper; M0-LEDGE-02b ledge jump as a 14 / 19-frame intangible "ledgejump" climb, Lucas; tests/sim.js section 159. Values are Fox's for every fighter until per-fighter tables exist (GDD deviation rows, estimate). data complete 2026-12-09, SmashWiki Fox (SSBM) pages "Edge getups (fast)", "Edge getups (slow)", "Edge attack (fast)", "Edge attack (slow)"; reference fighter Fox for Stick until per-fighter tables exist. Under 100%: getup 34 frames, intangible 1-30; roll 49, intangible 1-34; ledge jump 51, intangible 1-14, airborne frame 15; attack 54, intangible 1-21, hitbox 25-34, 8% / 8% / 6%, BKB 0, KBG 100, set KB 90, Sakurai angle. 100%+: getup 59, intangible 1-55; roll 79, intangible 1-62; ledge jump 51, intangible 1-19; attack 69, intangible 1-53, hitbox 57-59, same damage / knockback. Ready to spec; Brick / Zip values scale by owner decision 27 estimates)
 area: ledge   deps: -   size: S
 why: Ours: getup 30 frames (intangible 1-26), roll 40 (1-32), attack 40 (1-22), +20 frames at 100%+. Melee: < 100% and ≥ 100% have different animations with different intangibility [verify].
 spec: Match Melee proportions. Add ledge drop → jump (ledge hop) and ledge-dash, both covered as techniques in M1-LEDGE.
@@ -466,7 +466,7 @@ spec: States `runbrake` (per-fighter frames, can act with jump, shield, upsmash,
 done when: tests for the frame lengths and the actionable windows. A run brake into jump is possible on frame 1.
 
 ### M1-MOV-03 Walk speeds by stick tilt
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED e1474ae (part a = 3 bands by stick tilt, estimate cut-offs 0.4 / 0.75 (SmashWiki "Walk": 3 speeds, no thresholds), Lucas, section 161; part b = the keyboard half-tilt modifier key, not yet specified)
 area: move   deps: M0-INPUT-02   size: S
 why: Melee walks at 3 speeds depending on stick deflection (slow/mid/fast) [verify thresholds]. Keyboard walking is always full walk.
 spec: `walk` speed = fighter walk × {0.33, 0.66, 1.0} by the `STICK` bands. Keyboard: A/D = full walk; holding a "modifier" key (default `Left Alt`, remappable) = half tilt for walk and tilts.
@@ -844,7 +844,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED a45eca0 (part 2b = M1-CPU-01b1a, b1b, b2, b3; b1 split into b1a / b1b at review 5f44953 because the implementer has no shell and its spec pointed at an old review; parts 1, 2a verified earlier)
+status: ASSIGNED a45eca0 (review e1474ae: b1a had no edit file for 2 passes, split into b1a1 (helpers + memory rename) and b1a2; part 2b = M1-CPU-01b1a1, b1a2, b1b, b2, b3; b1 split into b1a / b1b at review 5f44953 because the implementer has no shell and its spec pointed at an old review; parts 1, 2a verified earlier)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.

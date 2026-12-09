@@ -1,3 +1,14 @@
+## 2026-12-09T10:50:36-06:00 [REVIEW] reviewed e1474ae
+- Health: OK. index.html 3066 lines; REVIEWER=1 tools/check.sh OK.
+- Tests: 617/617; TODO 0/14 (all TODO lines of the 6 assigned items fail as expected).
+- DEV_RULES violations: none (6 commits since a3cd627: 2 edit-file submissions, 2 apply-edits rejections, 1 apply-edits commit + its bookkeeping commit).
+- Verified: M0-LEDGE-02b (350de54): diff = the 4 specified blocks; ledgejump 15 / 20 frames, intangible 1-14 / 1-19, airborne with vy -15 on action frame 15 / 20. Its TODO line had an off-by-one (compared update counts against action frames); fixed and promoted to check().
+- Failed: M0-LEDGE-02a, rejected twice (edits/rejected/20261209-162207-M0-LEDGE-02a.md, 20261209-162432-M0-LEDGE-02a-2.md), both only by RDAD-2 helplessGround. Traced to a pre-existing grab bug (a helpless player grabbed in the air stays helpless on the ground for the whole hold); new finding RL02-1 + test section 160. 02a re-assigned unchanged After RL02-1.
+- Not attempted: M1-CPU-01b1a (2nd pass without an edit file) -> split into M1-CPU-01b1a1 (helpers + c.cpuMem -> c.cpu, new TODO line) and M1-CPU-01b1a2 (TODO lines renamed); M1-CPU-01b2 moved to the Backlog [READY].
+- Tests: section 159 02b line fixed + promoted; section 160 RL02-1 TODO; section 161 M1-MOV-03a TODO (walk 1/3 / 2/3 / full by stick tilt, all 3 fighters); section 152 b1a1 TODO line added.
+- Roadmap: M0-LEDGE-02 ASSIGNED e1474ae (02b DONE 350de54, 02a pending); M1-MOV-03 ASSIGNED e1474ae (part a); M1-CPU-01 status notes the b1a split. GDD: deviation row for walk bands (estimate cut-offs 0.4 / 0.75).
+- Assigned: Benjamin = M1-CPU-01b1a1, M1-CPU-01b1a2, M1-CPU-01b1b; Harper = RL02-1, M0-LEDGE-02a (After RL02-1); Lucas = M1-MOV-03a.
+
 ## 2026-12-09T10:24:34-06:00 [IMPLEMENT] M0-LEDGE-02b
 - Ledge jump is now a climbing action: 15 frames (intangible 1-14) below 100%, 20 frames (intangible 1-19) at 100%+, airborne with vy -15 at the end.
 - TODO: M0-LEDGE-02b: section 159 action ledgejump of 15 frames at 50% and 20 at 120%, intangible exactly on frames 1-14 / 1-19, no upward velocity before frame 15 / 20, then no action and vy <= -10, above the stage top within 30 frames

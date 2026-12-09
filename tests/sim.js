@@ -4512,7 +4512,7 @@ function poseOf(g, q) {
     { mode: 'training', cpuMode: 'attack', lv: 5, stage: 'fd', slot: 1, f: 'stick', frames: 600 },
   ];
   const changed = { s1: {}, neu: {}, rec: {} }; const ctxCalls = { s1: 0, neu: 0, rec: 0 };
-  let calls = 0, frames = 0, takeoffs = 0, noSquat = 0, drops = 0, dropNoLag = 0, cpuObj = 0, cpuMemLeft = 0, trainShield = 0; const noSquatAt = [], dropNoLagAt = [];
+  let calls = 0, frames = 0, takeoffs = 0, noSquat = 0, drops = 0, dropNoLag = 0, cpuObj = 0, cpuMemLeft = 0, trainShield = 0, vsCpuObj = 0, vsRuns = 0; const noSquatAt = [], dropNoLagAt = [];
   const saved = seed;
   runs.forEach((o, ri) => {
     seed = 1000 + ri * 7;
@@ -4547,6 +4547,7 @@ function poseOf(g, q) {
     }
     for (const k in g.keys) g.keys[k] = false;
     if (c.cpu && typeof c.cpu === 'object') cpuObj++;
+    if (!o.mode) { vsRuns++; if (c.cpu && typeof c.cpu === 'object' && Array.isArray(c.cpu.delay) && c.cpu.frames > 0) vsCpuObj++; }
     if (c.cpuMem !== undefined) cpuMemLeft++;
   });
   seed = saved;
@@ -4555,11 +4556,15 @@ function poseOf(g, q) {
   const simP2 = /\bp2\.(shielding|input\.\w+\s*=|input\s*=)|startAttack\(p2|cpuThink\(p2/.test(sim);
   // ---- b1 (review 5f44953: split into b1a = brain call site / c.cpu / dummies / shield by input, b1b = actions / ledge / giveUp / drift) ----
   const iThink = sim.indexOf('cpuThink('), iPhys = sim.indexOf('if (p.hitstop > 0) { if (p.hitstop === 1)');
-  todo('M1-CPU-01b1a: cpuThink runs on >= 95% of updates (training dummy modes included) and before the physics loop of simStep, leaves a per-slot c.cpu object and no c.cpuMem in all 6 runs; the shield dummy shields 120+ of 600 frames',
+  // review e1474ae: b1a had no edit file for 2 passes -> split into b1a1 (helpers + memory rename, 3 blocks) and b1a2 (call site, dummies, shield by input)
+  const onLandSrc = body('onLand');
+  todo('M1-CPU-01b1a1: every versus run leaves a c.cpu memory object (delay array, frames > 0) and no c.cpuMem; onLand and cpuThink contain no "cpuMem"; cpuThink defines cpuBlankInput / cpuStick',
+    vsRuns >= 3 && vsCpuObj === vsRuns && cpuMemLeft === 0 && onLandSrc.length > 100 && !/cpuMem/.test(onLandSrc) && !/cpuMem/.test(think) && /function cpuBlankInput\(/.test(html2) && /function cpuStick\(/.test(html2), JSON.stringify({ vsRuns, vsCpuObj, cpuMemLeft, onLandCpuMem: /cpuMem/.test(onLandSrc), thinkCpuMem: /cpuMem/.test(think) }));
+  todo('M1-CPU-01b1a2: cpuThink runs on >= 95% of updates (training dummy modes included) and before the physics loop of simStep, leaves a per-slot c.cpu object and no c.cpuMem in all 6 runs; the shield dummy shields 120+ of 600 frames',
     calls >= 0.95 * frames && cpuObj === runs.length && cpuMemLeft === 0 && trainShield >= 120 && iThink > 0 && iThink < iPhys, JSON.stringify({ calls, frames, cpuObj, cpuMemLeft, trainShield, iThink, iPhys }));
-  todo('M1-CPU-01b1a: the CPU drops its shield through shieldrelease (or a roll / spot dodge / grab / jump), never straight to idle, in the same 6 runs (10+ drops)',
+  todo('M1-CPU-01b1a2: the CPU drops its shield through shieldrelease (or a roll / spot dodge / grab / jump), never straight to idle, in the same 6 runs (10+ drops)',
     drops >= 10 && dropNoLag === 0, JSON.stringify({ drops, dropNoLag, dropNoLagAt }));
-  todo('M1-CPU-01b1a: simStep drives no CPU field directly (no p2.shielding / p2.input writes, no startAttack(p2, no cpuThink(p2, : the training modes live in cpuThink)',
+  todo('M1-CPU-01b1a2: simStep drives no CPU field directly (no p2.shielding / p2.input writes, no startAttack(p2, no cpuThink(p2, : the training modes live in cpuThink)',
     sim.length > 500 && !simP2, JSON.stringify({ simP2 }));
   todo('M1-CPU-01b1b: cpuThink changes nothing but c.input / c.cpu in every call outside the neutral and recovery branches (training shield / jump / attack dummies, actions incl. hold / grabbed, ledge, hitstun DI)',
     ctxCalls.s1 > 500 && Object.keys(changed.s1).length === 0, JSON.stringify({ ctxCalls, changedS1: changed.s1 }));
@@ -4802,10 +4807,50 @@ function ledgeOpt(opt, hp) {
     JSON.stringify({ hit50: R.attack50.hits, hit120: R.attack120.hits, dmg: [R.attack50.dmg, R.attack120.dmg], kbAt0: k0, kbAt150: k150 }));
   const J = { j50: ledgeOpt('jump', 50), j120: ledgeOpt('jump', 120) };
   // "ledgejump" lasts 15 frames (20 at 100%+): action frames 1-14 (1-19) are the intangible climb with vy 0; on frame 15 (20) the action ends with vy -15
-  // (the Melee airborne frame). Frames are action.t after each update, as for the other options.
-  todo('M0-LEDGE-02b: ledge jump = action "ledgejump" of 15 frames at 50% / 20 at 120%: intangible on frames 1-14 / 1-19, no upward velocity before frame 15 / 20, then airborne (no action) with vy <= -10, above the stage top within 30 frames',
-    J.j50.type === 'ledgejump' && J.j120.type === 'ledgejump' && J.j50.dur === 15 && J.j120.dur === 20 && J.j50.firstMoveUp === 15 && J.j120.firstMoveUp === 20 && J.j50.airborneAt === 15 && J.j120.airborneAt === 20 && eq(J.j50.inv, 1, 14) && eq(J.j120.inv, 1, 19) && J.j50.vyAfter <= -10 && J.j120.vyAfter <= -10 && J.j50.above && J.j120.above,
+  // (the Melee airborne frame). firstMoveUp / airborneAt count updates from the press update (= update 1, action.t 0), so action frame 15 (20) is update 16 (21);
+// fixed at review e1474ae (the TODO compared against 15 / 20 and failed by this off-by-one while the action matched the spec). Verified at 350de54.
+  check('M0-LEDGE-02b: ledge jump = action "ledgejump" of 15 frames at 50% / 20 at 120%: intangible on frames 1-14 / 1-19, no upward velocity before frame 15 / 20, then airborne (no action) with vy <= -10, above the stage top within 30 frames',
+    J.j50.type === 'ledgejump' && J.j120.type === 'ledgejump' && J.j50.dur === 15 && J.j120.dur === 20 && J.j50.firstMoveUp === 16 && J.j120.firstMoveUp === 21 && J.j50.airborneAt === 16 && J.j120.airborneAt === 21 && eq(J.j50.inv, 1, 14) && eq(J.j120.inv, 1, 19) && J.j50.vyAfter <= -10 && J.j120.vyAfter <= -10 && J.j50.above && J.j120.above,
     JSON.stringify(J));
+}
+
+// ---------- 160. Review e1474ae finding RL02-1: a player grabbed while helpless (special fall) stays helpless on the ground ----------
+// Found at review e1474ae: M0-LEDGE-02a was rejected twice by RDAD-2 (helplessGround 30 / 24). Instrumented at e1474ae + the rejected edit: all 24 frames
+// are one grab (seed 7919, run 3, frame 925): the human P1 in special fall is grabbed in the air by the CPU (|dy| < 40), the hold puts it on the ground,
+// and it stays `helpless` through the whole hold (grabbed t 1-24). Melee: being grabbed ends special fall. The grab code never clears `helpless`.
+function grabHelpless() {
+  const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), v = p(g, 1);
+  a.facing = 1; v.x = a.x + 30; v.facing = -1;
+  const hold = () => { if (!(v.action && v.action.type === 'grabbed')) { v.y = a.y - 25; v.vx = 0; v.vy = 0; v.onGround = false; v.helpless = true; } };
+  hold(); g.keys.KeyZ = true; let grabbedAt = null, bad = 0, n = 0, after = null;
+  for (let i = 0; i < 40; i++) { hold(); g.update(); if (i === 0) g.keys.KeyZ = false;
+    if (v.action && v.action.type === 'grabbed') { n++; if (grabbedAt === null) { grabbedAt = i; after = { helpless: v.helpless, onGround: v.onGround }; } if (v.helpless) bad++; } }
+  g.keys.KeyZ = false;
+  return { grabbedAt, grabbedFrames: n, helplessWhileGrabbed: bad, first: after };
+}
+{
+  const r = grabHelpless();
+  todo('RL02-1: a player grabbed while helpless (special fall, in the air within grab range) is not helpless on any grabbed frame (5+ grabbed frames)',
+    r.grabbedAt !== null && r.grabbedFrames >= 5 && r.helplessWhileGrabbed === 0, JSON.stringify(r));
+}
+
+// ---------- 161. ROADMAP M1-MOV-03 (part a): 3 walk speeds by stick tilt ----------
+// Melee (SmashWiki "Walk"): every fighter has three walking speeds depending on how far the control stick is tilted; no source gives the cut-offs,
+// so the bands are an estimate (GDD deviation row): |stickX| < 0.4 = slow walk (1/3 of s.walk), < 0.75 = middle walk (2/3), else full walk.
+// Ours at e1474ae: speed = walk * (0.3 + 0.7 * tilt) (continuous): 0.51 walk at stick 0.3, 0.65 at 0.5, 1.0 on the keyboard.
+// Measured as the x distance per update after 15 updates of a steady analog stick (touch joystick, ramped up 0.1 per 2 frames so it never dashes).
+function walkRatio(fighter, x) {
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0); a.facing = 1;
+  if (x === 'key') g.keys.ArrowRight = true; else { for (let r = 0.1; r < x - 1e-9; r += 0.1) { g.setJoy(r, 0); steps(g, 2); } g.setJoy(x, 0); }
+  steps(g, 15); const x0 = a.x; g.update(); const dx = a.x - x0;
+  const out = { ratio: +(dx / a.s.walk).toFixed(3), running: !!a.running, dashT: a.dashT, act: a.action && a.action.type };
+  g.setJoy(0, 0); g.keys.ArrowRight = false; return out;
+}
+{
+  const W = {}; for (const f of ['stick', 'brick', 'zip']) W[f] = { s30: walkRatio(f, 0.3), s50: walkRatio(f, 0.5), key: walkRatio(f, 'key') };
+  const near = (r, v) => !r.running && !r.act && Math.abs(r.ratio - v) <= 0.02;
+  todo('M1-MOV-03a: walk speed by stick tilt in 3 bands for Stick / Brick / Zip: stick 0.3 = 1/3 walk, stick 0.5 = 2/3 walk (within 0.02), keyboard = full walk (1.0)',
+    Object.values(W).every(w => near(w.s30, 0.333) && near(w.s50, 0.667) && near(w.key, 1)), JSON.stringify(W));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
