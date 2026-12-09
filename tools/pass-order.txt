@@ -7,4 +7,5 @@
 M1-CPU-01b1a	M1-CPU-01b1a:	-	Benjamin
 M1-CPU-01b1b	M1-CPU-01b1b:	M1-CPU-01b1a	Benjamin
 M1-CPU-01b2	M1-CPU-01b2:	M1-CPU-01b1b	Benjamin
-M1-TOUCH-01	M1-TOUCH-01:	-	Harper
+M0-LEDGE-02a	M0-LEDGE-02a:	-	Harper
+M0-LEDGE-02b	M0-LEDGE-02b:	-	Lucas

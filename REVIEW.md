@@ -1,24 +1,22 @@
 # Stick Melee Review
-Reviewed commit: 5f44953bbb8b6357bf82f5476070f69bdbddd97e   Review time: 2026-12-09T08:52:00-06:00
-Health: OK (index.html 3057 lines, script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 616/616 (node tests/sim.js); TODO 0/8 (every TODO line of items 1-3 fails as expected); tools/browser-check.js OK, its TODO line "M1-TOUCH-01:" fails as expected
-Roadmap: M0 47/49, M1 66/128, M2 0/66, M3 0/63, M4 0/34, M5 0/17, P 0/10
-DEV_RULES violations since last review (26fcc20; 8 commits): none. `b81d24a` / `a4329b5` are [MANUAL] owner commits (.github, tools/apply_edits.py, tools/make_view.py, view/, DEV_RULES, REVIEW pre-filed findings). `5cde3d6` / `5060f5e` only create `edits/M0-DEF-01b.md` / `edits/M1-CPU-01b1.md` (mobile path). `543924b` is an apply-edits commit (index.html 3056 -> 3057 lines, CHANGELOG prepended only, message matches the 2-line diff). `4f067f3` is the apply-edits commit of a SKIPPED edit file (CHANGELOG only). `29400e0` / `5f44953` are bookkeeping. ROADMAP.md (3477 lines before this review), tests/, GDD.md untouched by the implementer. No new file in edits/rejected/.
+Reviewed commit: 3520e422c93b9cf88fbc52b0e08f72f68e4acac3   Review time: 2026-12-09T09:52:00-06:00
+Health: OK (index.html 3057 lines, script parses; `REVIEWER=1 bash tools/check.sh` OK; tools/browser-check.js OK)
+Tests: 616/616 (node tests/sim.js); TODO 0/12 (every TODO line of items 1-5 fails as expected); tools/browser-check.js: M1-TOUCH-01 line promoted to a failure check, passes
+Roadmap: M0 47/49, M1 67/128, M2 0/66, M3 0/63, M4 0/34, M5 0/17, P 0/10
+DEV_RULES violations since last review (5f44953; 6 commits): none. `3502b9b`, `7309d30`, `c6aac27` are reviewer commits. `d80501d` only creates `edits/M1-TOUCH-01.md` (mobile path). `f88db67` is the apply-edits commit (index.html 3057 -> 3057 lines, CHANGELOG prepended only, message matches the 1-line diff). `3520e42` is its bookkeeping commit (edits/done, view/index-01.txt). ROADMAP.md 3477 -> 3482 lines (reviewer only); tests/, tools/, GDD.md untouched by the implementer. No new file in edits/rejected/.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| F1 (owner): CPU chain spec not self-contained | FIXED in this review | The old item 1 sent the implementer to an old review it cannot read; the implementer said so in `edits/M1-CPU-01b1.md` (SKIPPED). Items 1-3 below quote every SEARCH text, name its view/ chunk, and have at most 8 blocks each. M1-CPU-01b1 is split into M1-CPU-01b1a (8 blocks) and M1-CPU-01b1b (6 blocks), each with its own TODO lines. |
-| F2 (owner): point anchors at view/ chunks | DONE | Every anchor below names its `view/index-NN.txt` chunk (checked: each occurs once in index.html and lies inside that chunk at 5f44953). |
-| 1. M1-CPU-01b1 | NOT ATTEMPTED (SKIPPED, spec unreadable) | TODO lines still fail at 5f44953: cpuObj 0, cpuMem left in 3/3 versus runs, changedS1 {c.cpuMem 4895, t.grabInfo 36, c.action 1}, 38 of 46 shield drops skip shieldrelease, ledgeIsCpu / simLedgeWait / simP2 true. Re-specified as items 1 and 2. |
-| 2. M1-CPU-01b2 | NOT ATTEMPTED | changedNeu c.vx 3278x, c.shielding 92x, c.facing 103x; 21/21 take-offs without jumpsquat. Re-specified as item 3. |
-| 3. M1-CPU-01b3 | NOT ATTEMPTED | changedRec c.vx 505x, c.jumps 16x; source still has 9 banned writes. Backlog [READY] (spec below). |
-| 4. M0-DEF-01b | VERIFIED (`543924b`) | Diff = exactly the 2 specified lines. Section 158: stun 489 / 439 / 389 / 89 frames at 0 / 50 / 100 / 450% (target 490 / 440 / 390 / 90 within 2), shield HP 30 after, 20 attack taps -60 (429), held buttons -3 (486). Section 15 and the dizzy-landing check pass. Both TODO lines promoted to check(). ROADMAP DONE 543924b; GDD Systems and deviation row updated. |
+| 1. M1-CPU-01b1a | NOT ATTEMPTED (1st pass with the self-contained spec) | No edit file. The 3 TODO lines still fail at 3520e42. Spec unchanged below (anchors re-checked: each still occurs once). |
+| 2. M1-CPU-01b1b | NOT ATTEMPTED | Waits for item 1. Spec unchanged. |
+| 3. M1-CPU-01b2 | NOT ATTEMPTED | Waits for item 2. Spec unchanged. |
+| 4. M1-TOUCH-01 | VERIFIED (`f88db67`) | Diff = exactly the specified `.btn { box-sizing: border-box; ...` line. tools/browser-check.js in Chromium with CDP safe-area insets 47 / 47 / 21: no control outside the safe area at 844x390, 667x375, 932x430, 915x412, 1024x768, 1180x820 (was `#attack` / `#zbtn` 6 px into the right inset); viewport / overlap checks still pass. The TODO line is now a browser-check failure. ROADMAP DONE f88db67. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-01b1a, M1-CPU-01b1b, M1-CPU-01b2; Harper = M1-TOUCH-01; Lucas = (empty: every other unblocked M0/M1 item still lacks Melee data or depends on the CPU chain). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ file, one at a time.
-Base: 5f44953. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and Hard CPU recovery section 51), G2 (all fuzzes), G3/G4 (no new input). The frame-data golden file (section 75) must not change.
-How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at 5f44953 and occurs there once. Copy it from this file or from the named chunk, keep the leading spaces, and never shorten it. Items 2 and 3 edit code that items 1 and 2 leave unchanged, so their SEARCH texts stay valid after the earlier items land.
+Lanes: Benjamin = M1-CPU-01b1a, M1-CPU-01b1b, M1-CPU-01b2; Harper = M0-LEDGE-02a; Lucas = M0-LEDGE-02b. Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ file, one at a time.
+Base: 3520e42. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and Hard CPU recovery section 51), G2 (all fuzzes), G3/G4 (no new input), G5 (pose distinctness, section 76). The frame-data golden file (section 75) must not change.
+How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at 5f44953 (still identical at 3520e42: the only index.html change since is the `.btn` CSS line) and occurs there once. Copy it from this file or from the named chunk, keep the leading spaces, and never shorten it. Items 2 and 3 edit code that items 1 and 2 leave unchanged, so their SEARCH texts stay valid after the earlier items land.
 Background for items 1-3 (ROADMAP M1-CPU-01 part 2b): today the CPU never runs `controlPlayer`. `simStep` builds `p2.input` itself near its end (after the physics loop), runs the training dummy modes there with direct writes (`p2.shielding = true`, `startAttack(p2, 'jab', false)`), and `cpuThink(c, t)` writes the body directly (`c.vx`, `c.vy`, `c.shielding`, `startAttack`, `startAction`, `wallJump`, the grabber's `grabInfo.timer`). So the CPU jumps with no jumpsquat and drops its shield with no shield-release lag. Goal of the 3 stages: `cpuThink` only writes `c.input` (a fresh object every call) and its own memory `c.cpu`; `controlPlayer(c, c.input)` turns that input into actions exactly as for a human.
 
 ### 1. M1-CPU-01b1a: CPU brain in the input phase; c.cpu memory; training dummies and shield by input (ROADMAP M1-CPU-01 part 2b, stage 1a)
@@ -204,12 +202,85 @@ Background for items 1-3 (ROADMAP M1-CPU-01 part 2b): today the CPU never runs `
 - Pitfall: (a) no `c.facing =`, `c.vx`, `c.vy`, `startAttack(`, `startAction(` may remain in the neutral branch; (b) without `M.jumpHold` every hop is short (`squatHeld` is read while `jumpsquat <= s.jumpsquat`); (c) the C-stick smash must not fire while shielding (C-stick out of shield = roll / spot dodge); (d) the shield lines from item 1 (`M.shield = ...`, `if (M.shield && c.onGround) inp.shield = true;`) stay last in the branch; (e) if `noSquat` stays above 0, quote `noSquatAt` from the TODO output instead of special-casing; if section 26b (10+ attacks at every level) or the KO table fails, submit `SKIPPED M1-CPU-01b2` with the numbers.
 - Done when: the TODO line "M1-CPU-01b2:" passes (no `neu`-class change in 1000+ calls; 10+ take-offs, 0 without jumpsquat); items 1-2's TODO lines still pass; sections 19, 26b, 51, 123, 137; G1, G2.
 
-### 4. M1-TOUCH-01: touch buttons inside the safe area (ROADMAP M1-TOUCH-01)
-- Lane: Harper | After: none (edit site: the `.btn` CSS rule in the `<style>` block, `view/index-01.txt`; items 1-3 edit only `cpuThink`, `onLand`, `ledgeOptions` and `simStep`. Test: tools/browser-check.js only.)
-- Why: measured at 5f44953 in Chromium with iPhone-landscape safe-area insets (left 47, right 47, bottom 21; tools/browser-check.js TODO "M1-TOUCH-01:"): `#attack` and `#zbtn` reach 6 px into the right inset at all 6 sizes (844x390: right edge 803 > 797). Cause: `.btn` is `width: 74px; height: 74px` with a 3 px border and the default `box-sizing: content-box`, so each button is 80 px wide, but the button grid (`<div style="display:grid; grid-template-columns:74px 74px; ...">`) has 74 px columns; the right column overflows the grid by 6 px. `viewport-fit=cover` and the `env(safe-area-inset-*)` offsets on `#ui`, `#czone` and `#pausebtn` already exist.
-- Change (1 block, `view/index-01.txt`): SEARCH `.btn { width: 74px; height: 74px;` -> REPLACE `.btn { box-sizing: border-box; width: 74px; height: 74px;` (the border is then inside the 74 px box, which fits the grid columns).
-- Pitfall: (a) don't widen the grid columns instead: at 667x375 the grid would then move 12 px toward `#czone`; (b) don't touch `#ui`, `#czone`, `#joystick` or the grid markup; (c) the `.btn:active` rule stays.
-- Done when: tools/browser-check.js prints `TODO-PASS  M1-TOUCH-01:` (every button, the joystick, #czone and #pausebtn inside the 47 / 47 / 21 safe area at 844x390, 667x375, 932x430, 915x412, 1024x768, 1180x820) and still `OK: browser check passed` (inside the viewport, no overlaps); G1. The reviewer runs it (the CI has no browser).
+### 4. M0-LEDGE-02a: Melee ledge getup / roll / attack frame data (ROADMAP M0-LEDGE-02, part a)
+- Lane: Harper | After: none (edit sites: the 3 ledge rows of `ACTIONS`, `isIntangible`, the `startAction(p, type, ...` line of `ledgeOptions`, the ledge-attack hit lines in `stepAction`, the `swinging` line in `updateTrail`, the `ledgeattack` pose. Items 1-3 edit only `cpuThink`, `onLand`, the `isCpu` branch of `ledgeOptions` and `simStep`; item 5 edits other lines (the `ceiltech` row, the `opt === 'jump'` line, a new `case` above the ledge case, a new pose `case` above `ledgegetup`). Tests: section 159 lines "M0-LEDGE-02a:" only.)
+- Why: section 159 at 3520e42 (the player hangs 40 frames, then picks the option): getup / roll / attack last 30 / 40 / 40 frames at 50% and 50 / 60 / 60 at 120% (`LEDGE_SLOW_EXTRA` 20), intangible 1-26 / 1-32 / 1-22 at both percents; the attack hits on action frame 24 (50%) and 44 (120%) with bkb 30 / kbg 50 / angle 30, so its launch grows with the victim's percent (6.6 at 0%, 14.9 at 150%). Melee (Fox, SmashWiki "Edge getups (fast / slow)", "Edge attack (fast / slow)"): below 100% getup 34 frames (intangible 1-30), roll 49 (1-34), attack 54 (1-21, hits 25-34); at 100%+ getup 59 (1-55), roll 79 (1-62), attack 69 (1-53, hits 57-59); attack 8%, BKB 0, KBG 100, set knockback 90, angle 361. Every fighter uses these values for now (GDD deviation row, `estimate`).
+- Change (6 SEARCH/REPLACE blocks; blocks 1-4 in `view/index-07.txt`, block 5 in `view/index-03.txt`, block 6 in `view/index-04.txt`; every SEARCH text occurs once in index.html):
+  1. `ACTIONS` ledge rows. SEARCH (3 lines):
+     ```
+       ledgegetup:  { dur: 30, inv: [1, 26] },
+       ledgeroll:   { dur: 40, inv: [1, 32] },
+       ledgeattack: { dur: 40, inv: [1, 22] },
+     ```
+     REPLACE (3 lines; `slow` = the 100%+ version):
+     ```
+       ledgegetup:  { dur: 34, inv: [1, 30], slow: { dur: 59, inv: [1, 55] } },      // Melee (Fox) below 100% / slow = 100%+
+       ledgeroll:   { dur: 49, inv: [1, 34], slow: { dur: 79, inv: [1, 62] } },
+       ledgeattack: { dur: 54, inv: [1, 21], hitWin: [25, 34], slow: { dur: 69, inv: [1, 53], hitWin: [57, 59] } },
+     ```
+  2. `isIntangible` reads an action's own `inv` first. SEARCH `  const a = p.action, inv = a && actionData(p, a.type).inv;` -> REPLACE `  const a = p.action, inv = a && (a.inv || actionData(p, a.type).inv);`
+  3. `ledgeOptions` picks the fast or slow row. SEARCH (1 line):
+     `    startAction(p, type, { side, x0: p.x, y0: p.y, dur: ACTIONS[type].dur + (p.hp >= 100 ? LEDGE_SLOW_EXTRA : 0) });`
+     REPLACE (2 lines):
+     ```
+         const d = actionData(p, type), b = p.hp >= 100 && d.slow ? d.slow : d;
+         startAction(p, type, { side, x0: p.x, y0: p.y, dur: b.dur, inv: b.inv, hitWin: b.hitWin });
+     ```
+  4. Ledge-attack hit window and knockback (`stepAction`, case `'ledgegetup': case 'ledgeroll': case 'ledgeattack'`). SEARCH (4 lines):
+     ```
+           if (a.type === 'ledgeattack' && a.t >= a.dur - 16 && a.t <= a.dur - 13 && !a.hit) {
+             const op = otherPlayer(p), dx = op.x - p.x;
+             if (op.stocks > 0 && !isIntangible(op) && Math.sign(dx) === inward && Math.abs(dx) < 70 && Math.abs(op.y - p.y) < 45) {
+               applyHit(p, op, 8, 30, 30, 50); a.hit = true;
+     ```
+     REPLACE (5 lines):
+     ```
+           const hw = a.hitWin || actionData(p, 'ledgeattack').hitWin;
+           if (a.type === 'ledgeattack' && a.t >= hw[0] && a.t <= hw[1] && !a.hit) {
+             const op = otherPlayer(p), dx = op.x - p.x;
+             if (op.stocks > 0 && !isIntangible(op) && Math.sign(dx) === inward && Math.abs(dx) < 70 && Math.abs(op.y - p.y) < 45) {
+               applyHit(p, op, 8, 0, 361, 100, { setKB: 90 }); a.hit = true;
+     ```
+  5. The trail follows the hit window (`view/index-03.txt`). SEARCH `(a.type === 'ledgeattack' && a.t - (a.dur - 40) >= 22 && a.t - (a.dur - 40) <= 30);` -> REPLACE `(a.type === 'ledgeattack' && a.t >= (a.hitWin || [25, 34])[0] - 3 && a.t <= (a.hitWin || [25, 34])[1]);`
+  6. The kick pose follows the hit window (`view/index-04.txt`, `case 'ledgeattack':` of the pose function). SEARCH (3 lines):
+     ```
+           const lt = a.t - (a.dur - 40);   // 100%+: the 20 extra frames are a longer climb; the kick stays on the hit frames (dur-16..dur-13)
+           if (lt < 22) return { arms: A(130 - 80 * f, 30, 120 - 80 * f, 30), fk: [70 * (1 - f * 1.5) + 10, 100, 20, 50], drop: 0, tilt: -8 };
+           const kick = lt <= 30;
+     ```
+     REPLACE (3 lines):
+     ```
+           const hw = a.hitWin || [25, 34];   // the kick is drawn from 3 frames before the hit window to its end
+           if (a.t < hw[0] - 3) return { arms: A(130 - 80 * f, 30, 120 - 80 * f, 30), fk: [70 * (1 - f * 1.5) + 10, 100, 20, 50], drop: 0, tilt: -8 };
+           const kick = a.t <= hw[1];
+     ```
+- Pitfall: (a) the window field is `hitWin`, never `hit`: `a.hit` is the existing "already hit" flag, and reusing the name makes the attack never connect; (b) `setKB: 90` goes in the options object (7th argument) with bkb 0 and kbg 100; angle 361 is the number 361; (c) leave `LEDGE_SLOW_EXTRA` declared (unused is fine) and don't touch the `opt === 'jump'` line or the `isCpu` branch (items 5 and 2 edit those); (d) the pose test (section 76) starts `ledgeattack` without `hitWin`, so blocks 5-6 need the `[25, 34]` fallback.
+- Done when: the 3 TODO lines "M0-LEDGE-02a:" pass (section 159: durations 34 / 49 / 54 at 50% and 59 / 79 / 69 at 120%, each ending on the stage; intangible exactly 1-30 / 1-34 / 1-21 and 1-55 / 1-62 / 1-53; first hit on action frame 25 at 50% and 57 at 120%, 8% each, the same launch speed against a 0% and a 150% Stick within 1%); sections 11, 38, 39 (the kick drawn on the hit frame, 120% swing from frame 40+, 50% from 21-22), 76 still pass; G1, G2, G5.
+
+### 5. M0-LEDGE-02b: Melee ledge jump (ROADMAP M0-LEDGE-02, part b)
+- Lane: Lucas | After: none (edit sites: a new `ACTIONS` row after `ceiltech`, the `opt === 'jump'` line of `ledgeOptions`, a new `case 'ledgejump'` in `stepAction` above the ledge case, a new pose `case` above `ledgegetup`; none of these lines is touched by items 1-4. Tests: section 159 line "M0-LEDGE-02b:" only.)
+- Why: section 159 at 3520e42: the ledge jump is instant (`p.vy = -15` on the press frame: vy -14.3 after the first update, no intangibility at all once the 37-frame grab intangibility is over). Melee (Fox): intangible on frames 1-14 while climbing, airborne on frame 15; at 100%+ intangible 1-19 (airborne frame 20 is our estimate, logged in the GDD deviation table).
+- Change (4 SEARCH/REPLACE blocks; blocks 1-3 in `view/index-07.txt`, block 4 in `view/index-04.txt`):
+  1. SEARCH `  ceiltech:    { dur: 18, inv: [0, 14] },` -> REPLACE: that line unchanged, then the new line
+     `  ledgejump:   { dur: 15, inv: [1, 19] },             // ledge jump climb (Melee: intangible 1-14, airborne frame 15; 100%+: dur 20)`
+  2. SEARCH `  if (opt === 'jump') { p.vy = -15; p.jumps = p.s.airJumps; p.facing = toward; }` -> REPLACE
+     `  if (opt === 'jump') { startAction(p, 'ledgejump', { side, x0: p.x, y0: p.y, dur: p.hp >= 100 ? 20 : 15 }); p.facing = toward; }`
+  3. New case in `stepAction`. SEARCH `    case 'ledgegetup': case 'ledgeroll': case 'ledgeattack': {` -> REPLACE: these 7 new lines, then that line unchanged:
+     ```
+         case 'ledgejump': {
+           if (a.y0 == null) { a.x0 = p.x; a.y0 = p.y; }
+           p.x = a.x0; p.y = a.y0 + (main.y - 50 - a.y0) * Math.min(1, a.t / a.dur);
+           p.vx = 0; p.vy = 0; p.onGround = false; skipPhysics = true;
+           if (a.t >= a.dur) { p.vy = -15; p.jumps = p.s.airJumps; if (a.side) p.facing = -a.side; }
+           break;
+         }
+     ```
+     (`main` is already defined at the top of `stepAction`. The generic end-of-action code below the switch clears the action on frame 15 / 20, so the player is airborne with vy -15 from then on and keeps its air jump, as today.)
+  4. Pose (`view/index-04.txt`). SEARCH `    case 'ledgegetup': return {` -> REPLACE: the new line
+     `    case 'ledgejump': return { arms: A(170, 10, 150, 20), fk: [60, 100, 10, 30], drop: 0, tilt: -6 };`
+     then `    case 'ledgegetup': return {` unchanged (only that prefix is in the SEARCH; the rest of the `ledgegetup` line stays as it is).
+- Pitfall: (a) the slow duration is 20 frames, chosen in `ledgeOptions` by `p.hp >= 100` (no `slow` row here: `inv: [1, 19]` covers both, the fast action ends on frame 15); (b) set `vy` only on the last frame (`a.t >= a.dur`): before it `vy` stays 0 and `skipPhysics` true, or the climb turns into a launch; (c) the `a.y0 == null` fallback is needed because the pose test starts `ledgejump` without `x0` / `y0`; (d) a ledge grab is impossible during the climb because `canGrab` requires no action: don't add a `noLedgeT`; (e) if the pose test (section 76) reports `ledgejump` sharing a pose, change only the numbers of the new pose line and say so in the CHANGELOG bullet.
+- Done when: the TODO line "M0-LEDGE-02b:" passes (section 159: action `ledgejump` of 15 frames at 50% and 20 at 120%, intangible exactly on frames 1-14 / 1-19, no upward velocity before frame 15 / 20, then no action and vy <= -10, above the stage top within 30 frames); section 11 "Up = ledge jump", "M1-CPU-01b1 guard" (16/16, 3+ kinds), section 51, 76 still pass; G1, G2, G5.
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist)
 1.-68. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
@@ -221,7 +292,8 @@ Background for items 1-3 (ROADMAP M1-CPU-01 part 2b): today the CPU never runs `
     Pitfall: the heavy up-B now fires 8 frames after the decision. If section 51 drops below 100/108, "Item 1: Hard CPU against a wall ... kicks" below 6/8, "M0-HIT-09d" below 2/2 or a KO-table cell leaves its band, submit `SKIPPED M1-CPU-01b3` with the numbers; no CPU-only shortcut. Done when: both "M1-CPU-01b3:" lines pass (no change of any class over the 6 runs with 20+ recovery calls; no `startAttack( startAction( wallJump( .vx = .vy = .facing = .shielding = grabInfo .jumps-- players[1] p2` in cpuThink); sections 19, 51, 52, 123, 137, 146, 147; G1, G2.
 70. Next (not yet specified): M1-CPU-01 part 2c (CPU tech / wall tech by input, target choice for 4 players), M1-CPU-02 reaction time (`reactFrames` by level; the delayed-view code from the 12-06 batch now lives in `c.cpu.delay`), M1-ENG-02 part 2 (movement family authoritative), M1-ATK-10 trades (blocked on clank data), M1-INP-02 part 3, M1-HUD-04 input display, M1-MOV-09 moonwalk.
 71. M1-MOV-09 moonwalk: NOT ready. Measured at f99fd1b: rotating the stick forward -> down -> back during an initial dash starts `slide` on the down edge, 0 units backward; the check 'Down while dashing = slide' must keep passing, so the spec must decide how a down-back rotation bypasses the slide.
-72. M0-LEDGE-02 ledge options frame data: data complete (2026-12-09, SmashWiki Fox (SSBM) edge getup / edge attack pages, fast and slow; numbers in its ROADMAP status line). To be specified at the next review. Owner decision 27 (2026-12-09): items marked "Melee frame data not found" are no longer blocked; each is researched again, else specified with a logged estimate.
+72. M0-LEDGE-02: assigned this pass as items 4-5. After it is verified, the 8 ledge options join the golden frame-data table (its done-when). Owner decision 27 (2026-12-09): items marked "Melee frame data not found" are no longer blocked; each is researched again, else specified with a logged estimate.
+75. M0-INPUT-01 input latency audit (reviewer-side measurement in tools/browser-check.js; owner decision 23's Playwright condition is met in this session). Not an implementer item; planned for a later review.
 73. Audit of the 12-06 unassigned "Batch" commits (`dca55fc`..`0a0066b`, `36dbe7f`, `d62bbc7`, `63bafa2`) against ROADMAP specs before any is marked DONE.
 74. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 

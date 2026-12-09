@@ -1,3 +1,14 @@
+## 2026-12-09T09:52:00-06:00 [REVIEW] reviewed 3520e42
+- Health: OK. index.html 3057 lines; REVIEWER=1 tools/check.sh OK; tools/browser-check.js OK.
+- Tests: 616/616; TODO 0/12 (all 12 TODO lines of items 1-5 fail as expected).
+- DEV_RULES violations: none (1 edit-file submission, 1 apply-edits code commit matching its 1-line diff, 1 bookkeeping commit, 3 reviewer commits). No rejected edit files.
+- Verified: M1-TOUCH-01 (f88db67: `.btn` box-sizing border-box; no touch control inside the 47 / 47 / 21 safe-area insets at all 6 sizes). Its browser-check TODO line is now a failure check. Not attempted: M1-CPU-01b1a, b1b, b2 (first pass with the self-contained spec; unchanged).
+- ROADMAP: M1-TOUCH-01 -> DONE f88db67; M0-LEDGE-02 -> ASSIGNED 3520e42 (split into 02a and 02b).
+- tests/sim.js section 159 (new): 3 TODO lines "M0-LEDGE-02a:" (getup / roll / attack 34 / 49 / 54 and 59 / 79 / 69 frames, intangible 1-30 / 1-34 / 1-21 and 1-55 / 1-62 / 1-53, attack first hit frame 25 / 57, 8%, set KB 90) and 1 line "M0-LEDGE-02b:" (15 / 20-frame intangible "ledgejump" climb, then vy -15). Measured at 3520e42: 30 / 40 / 40 and 50 / 60 / 60 frames, intangible 1-26 / 1-32 / 1-22, hits on frame 24 / 44 with growing knockback (6.6 at 0%, 14.9 at 150%), instant ledge jump.
+- tests/sim.js: 3 old ledge checks accept the Melee values too (roll test waits 55 frames, "Up = ledge jump" accepts the ledgejump climb, section 38 getup 30 / 50 or 34 / 59).
+- GDD: deviation row "Ledge options" (Fox values for every fighter and the 100%+ ledge-jump airborne frame are `estimate`s, owner decision 27).
+- Lanes: Benjamin = M1-CPU-01b1a -> M1-CPU-01b1b -> M1-CPU-01b2; Harper = M0-LEDGE-02a; Lucas = M0-LEDGE-02b (both After: none, disjoint edit lines). Backlog [READY]: M1-CPU-01b3.
+
 ## 2026-12-09T09:20:41-06:00 [IMPLEMENT] M1-TOUCH-01
 - Add box-sizing: border-box to .btn so the 3px border is inside the 74px width/height, fitting the grid columns and keeping touch buttons inside the safe-area insets.
 - TODO: M1-TOUCH-01: with safe-area insets left 47 / right 47 / bottom 21 every touch button, the joystick, #czone and #pausebtn lie inside the safe area at all 6 sizes

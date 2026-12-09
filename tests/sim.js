@@ -398,7 +398,7 @@ function onLedge(w = 844, h = 390) {
 }
 {
   const { g, a, main } = onLedge(); steps(g, 8);
-  tap(g, 'ShiftLeft'); steps(g, 45);
+  tap(g, 'ShiftLeft'); steps(g, 55);   // 55: the Melee roll (M0-LEDGE-02a) lasts 49 frames
   check('Shield = ledge roll, ends ~90 units in', a.onGround && a.x > main.x + 70, `x=${(a.x - main.x).toFixed(0)}`);
 }
 {
@@ -410,7 +410,7 @@ function onLedge(w = 844, h = 390) {
 {
   const { g, a } = onLedge(); steps(g, 8);
   tap(g, 'ArrowUp'); g.update();
-  check('Up = ledge jump', !a.ledge && a.vy < -10, `vy=${a.vy.toFixed(1)}`);
+  check('Up = ledge jump (instant launch, or the M0-LEDGE-02b "ledgejump" climb)', !a.ledge && (a.vy < -10 || !!(a.action && a.action.type === 'ledgejump')), `vy=${a.vy.toFixed(1)} action=${a.action && a.action.type}`);
 }
 {
   const { g, a, main } = onLedge(); const b = p(g, 1);
@@ -1571,7 +1571,7 @@ function bootStage(stage, extra = {}) {
   const getupDur = hp => { const r = onLedge(); r.a.hp = hp; steps(r.g, 8); r.g.keys.ArrowRight = true; r.g.update(); r.g.keys.ArrowRight = false;
     const d = r.a.action && r.a.action.type === 'ledgegetup' ? r.a.action.dur : null; steps(r.g, 70); return { d, done: r.a.onGround && !r.a.action && r.a.x > r.main.x + 20 }; };
   const lo = getupDur(50), hi = getupDur(120);
-  check('Ledge rules: ledge getup lasts 30 frames below 100%, 50 at 120%, and both end standing on stage', lo.d === 30 && hi.d === 50 && lo.done && hi.done, `dur ${lo.d}/${hi.d} done ${lo.done}/${hi.done}`);
+  check('Ledge rules: ledge getup lasts 30 frames below 100%, 50 at 120% (or the M0-LEDGE-02a Melee 34 / 59), and both end standing on stage', ((lo.d === 30 && hi.d === 50) || (lo.d === 34 && hi.d === 59)) && lo.done && hi.done, `dur ${lo.d}/${hi.d} done ${lo.done}/${hi.done}`);
   // slow ledge attack still hits at 120%
   ({ g, a } = onLedge()); const main = g.platforms()[0]; const v = p(g, 1); a.hp = 120; steps(g, 8); v.hp = 0;
   tap(g, 'KeyJ'); for (let i = 0; i < 70; i++) { v.x = main.x + 50; v.y = main.y - 40; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; g.update(); }
@@ -4751,6 +4751,61 @@ function breakStun(pct, script) {
     s0.broke && near(s0.len, 490, 2) && near(s50.len, 440, 2) && near(s100.len, 390, 2) && near(s450.len, 90, 2) && s0.free && s0.hpAfter === 30, JSON.stringify(r));
   check('M0-DEF-01b: 20 mash presses (attack taps) shorten the stun by 60 frames (within 3); holding attack + a stick direction the whole time shortens it by at most 3',
     mash.broke && held.broke && near(s0.len - mash.len, 60, 3) && Math.abs(s0.len - held.len) <= 3, JSON.stringify({ s0: s0.len, mash: mash.len, held: held.len }));
+}
+
+// ---------- 159. ROADMAP M0-LEDGE-02: ledge options frame data (Melee Fox, SmashWiki "Edge getups (fast / slow)", "Edge attack (fast / slow)") ----------
+// Melee (< 100% / 100%+): getup 34 frames, intangible 1-30 / 59, 1-55; roll 49, 1-34 / 79, 1-62; attack 54, 1-21, hits 25-34 / 69, 1-53, hits 57-59
+// (8%, BKB 0, KBG 100, set KB 90, angle 361); ledge jump intangible 1-14, airborne frame 15 / intangible 1-19, airborne frame 20 (estimate).
+// Ours at 3520e42: getup 30 (1-26), roll 40 (1-32), attack 40 (1-22, hits 24-27), +20 frames at 100%+ with the same intangibility; ledge jump = instant vy -15.
+// The player hangs 40 frames first (the 37-frame grab intangibility is over), then picks the option; frames are action.t values after each update.
+function ledgeOpt(opt, hp) {
+  const { g, a, main } = onLedge(); const v = p(g, 1); g.setCpu(false); a.hp = hp; steps(g, 40);
+  const isInt = g.opt('isIntangible'); const r = { hanging: a.ledge, type: null, dur: null, inv: [], hits: [], firstMoveUp: null, airborneAt: null, vyAfter: null, kb0: null, end: null };
+  const key = { getup: 'ArrowRight', roll: 'ShiftLeft', attack: 'KeyJ', jump: 'ArrowUp' }[opt];
+  if (opt === 'attack') { v.x = main.x + 50; v.y = main.y - 40; v.hp = 0; }
+  const y0 = a.y; g.keys[key] = true;
+  for (let i = 0; i < 110; i++) {
+    if (opt === 'attack' && v.hp === 0) { v.x = main.x + 50; v.y = main.y - 40; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; }
+    const hpBefore = v.hp; g.update(); if (i === 0) g.keys[key] = false;
+    const act = a.action && /^ledge/.test(a.action.type) ? a.action : null;
+    if (act) { if (!r.type) { r.type = act.type; r.dur = act.dur; } if (isInt(a)) r.inv.push(act.t); }
+    if (opt === 'attack' && v.hp > hpBefore) { r.hits.push(act ? act.t : -1); if (r.kb0 === null) r.kb0 = +Math.hypot(v.kbVx, v.kbVy).toFixed(2); r.dmg = v.hp; }
+    if (opt === 'jump') {
+      if (r.firstMoveUp === null && a.vy < -5) { r.firstMoveUp = i + 1; r.vyAfter = +a.vy.toFixed(1); r.intUntil = r.inv.length ? Math.max(...r.inv) : 0; }
+      if (r.airborneAt === null && !a.ledge && !(a.action && a.action.type === 'ledgejump') && a.vy < -5) r.airborneAt = i + 1;
+      if (i === 29) r.above = a.y < main.y - 40;
+    }
+    if (r.end === null && r.type && !a.action && opt !== 'jump') r.end = { frame: i + 1, onGround: a.onGround, inX: +(a.x - main.x).toFixed(0) };
+  }
+  const span = xs => xs.length ? [Math.min(...xs), Math.max(...xs), xs.length] : null;
+  r.inv = span(r.inv); r.hits = span(r.hits);
+  return r;
+}
+{
+  const R = {};
+  for (const hp of [50, 120]) for (const o of ['getup', 'roll', 'attack']) R[o + hp] = ledgeOpt(o, hp);
+  const eq = (s, lo, hi) => !!s && s[0] === lo && s[1] === hi && s[2] === hi - lo + 1;
+  const dur = (r, t, d) => r.type === t && r.dur === d && r.end && r.end.onGround;
+  todo('M0-LEDGE-02a: ledge getup / roll / attack last 34 / 49 / 54 frames at 50% and 59 / 79 / 69 at 120%, each ends standing on the stage',
+    dur(R.getup50, 'ledgegetup', 34) && dur(R.roll50, 'ledgeroll', 49) && dur(R.attack50, 'ledgeattack', 54) && dur(R.getup120, 'ledgegetup', 59) && dur(R.roll120, 'ledgeroll', 79) && dur(R.attack120, 'ledgeattack', 69),
+    Object.entries(R).map(([k, r]) => `${k}: ${r.type} dur ${r.dur} end ${JSON.stringify(r.end)}`).join('; '));
+  todo('M0-LEDGE-02a: intangible exactly on action frames 1-30 / 1-34 / 1-21 at 50% and 1-55 / 1-62 / 1-53 at 120% (getup / roll / attack)',
+    eq(R.getup50.inv, 1, 30) && eq(R.roll50.inv, 1, 34) && eq(R.attack50.inv, 1, 21) && eq(R.getup120.inv, 1, 55) && eq(R.roll120.inv, 1, 62) && eq(R.attack120.inv, 1, 53),
+    Object.entries(R).map(([k, r]) => `${k}: ${JSON.stringify(r.inv)}`).join('; '));
+  // set knockback 90: the launch speed is the same against a 0% and a 150% Stick (a weight-only formula); 8% at 50% and 120%
+  const atkKb = vhp => { const { g, a, main } = onLedge(); const v = p(g, 1); g.setCpu(false); steps(g, 40); v.hp = vhp; tap(g, 'KeyJ'); let kb = null;
+    for (let i = 0; i < 80 && kb === null; i++) { v.x = main.x + 50; v.y = main.y - 40; if (v.hp === vhp) { v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; } const h = v.hp; g.update(); if (v.hp > h) kb = +Math.hypot(v.kbVx, v.kbVy).toFixed(2); }
+    return kb; };
+  const k0 = atkKb(0), k150 = atkKb(150);
+  todo('M0-LEDGE-02a: the ledge attack hits on action frame 25 at 50% (window 25-34) and 57 at 120% (window 57-59), 8% each time, set knockback 90 (launch speed vs a 0% and a 150% Stick within 1%)',
+    R.attack50.hits && R.attack50.hits[0] === 25 && R.attack120.hits && R.attack120.hits[0] === 57 && R.attack50.dmg === 8 && R.attack120.dmg === 8 && k0 > 0 && Math.abs(k0 - k150) <= 0.01 * k0,
+    JSON.stringify({ hit50: R.attack50.hits, hit120: R.attack120.hits, dmg: [R.attack50.dmg, R.attack120.dmg], kbAt0: k0, kbAt150: k150 }));
+  const J = { j50: ledgeOpt('jump', 50), j120: ledgeOpt('jump', 120) };
+  // "ledgejump" lasts 15 frames (20 at 100%+): action frames 1-14 (1-19) are the intangible climb with vy 0; on frame 15 (20) the action ends with vy -15
+  // (the Melee airborne frame). Frames are action.t after each update, as for the other options.
+  todo('M0-LEDGE-02b: ledge jump = action "ledgejump" of 15 frames at 50% / 20 at 120%: intangible on frames 1-14 / 1-19, no upward velocity before frame 15 / 20, then airborne (no action) with vy <= -10, above the stage top within 30 frames',
+    J.j50.type === 'ledgejump' && J.j120.type === 'ledgejump' && J.j50.dur === 15 && J.j120.dur === 20 && J.j50.firstMoveUp === 15 && J.j120.firstMoveUp === 20 && J.j50.airborneAt === 15 && J.j120.airborneAt === 20 && eq(J.j50.inv, 1, 14) && eq(J.j120.inv, 1, 19) && J.j50.vyAfter <= -10 && J.j120.vyAfter <= -10 && J.j50.above && J.j120.above,
+    JSON.stringify(J));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
