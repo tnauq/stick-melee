@@ -430,7 +430,7 @@ function onLedge(w = 844, h = 390) {
   check('Holding shield long enough breaks it (shield break stun)', a.action && a.action.type === 'shieldbreak', a.action && a.action.type);
   g.keys.ShiftLeft = false; steps(g, 60);
   check('Shield break stuns for ~3 seconds', a.action && a.action.type === 'shieldbreak');
-  steps(g, 140);
+  for (let i = 0; i < 520 && a.action && a.action.type === 'shieldbreak'; i++) g.update();   // M0-DEF-01b: stun (400 - %) + 90, so up to 490 frames at 0%
   check('Shield break wears off, shield partly restored', !a.action && a.shieldHP >= 30, `shieldHP ${a.shieldHP.toFixed(0)}`);
 }
 {
@@ -4684,7 +4684,7 @@ function grabStruggle(script) {
   const hold = grabStruggle(() => ({ ArrowLeft: true }));
   const mx = (arr, a, b) => Math.max(...arr.slice(a, b));
   const r = { quietMax: mx(quiet.off, 0, 40), afterPress1: mx(mash.off, 0, 6), between: mx(mash.off, 10, 20), afterPress2: mx(mash.off, 20, 26), heldQuiet: quiet.held, heldMash2: mash.held, heldHoldingStick: hold.held, figureFound: !mash.off.slice(0, 26).includes(-1) };
-  todo('M1-GRAB-06: a grabbed player shakes (figure x offset > 0.5) within 6 frames of each mash press, is still (< 0.01) 10-19 frames after one and with no mashing', r.figureFound && r.afterPress1 > 0.5 && r.afterPress2 > 0.5 && r.between < 0.01 && r.quietMax < 0.01, JSON.stringify(r));
+  check('M1-GRAB-06: a grabbed player shakes (figure x offset > 0.5) within 6 frames of each mash press, is still (< 0.01) 10-19 frames after one and with no mashing', r.figureFound && r.afterPress1 > 0.5 && r.afterPress2 > 0.5 && r.between < 0.01 && r.quietMax < 0.01, JSON.stringify(r));
   check('M1-GRAB-06 (guard): holding the stick for the whole grab is at most one mash (hold within 8 frames of no input); 2 presses shorten it by 12 (within 2)', Math.abs(r.heldQuiet - r.heldHoldingStick) <= 8 && Math.abs((r.heldQuiet - r.heldMash2) - 12) <= 2, JSON.stringify({ heldQuiet: r.heldQuiet, heldMash2: r.heldMash2, heldHoldingStick: r.heldHoldingStick }));
 }
 
@@ -4714,9 +4714,37 @@ function bRev(script, air = false) {
   const sideBack = bRev(f => ({ KeyK: f === 0, ArrowLeft: f === 0 }));                    // back held on the press frame = side-B toward the back
   const upB = bRev(f => ({ KeyK: f <= 1, ArrowUp: f === 0, ArrowLeft: f === 1 }), true);   // up-B, back flick on frame 1 (stays up-B, turns)
   const r = { flick1, flick2, air, late, plain, sideBack, upB };
-  todo('M1-ATK-12: B on a neutral stick + a back flick on frame 1 or 2 = neutral-B turned around (facing -1), also with back still held on release; in the air vx keeps its sign (turn only); up-B + back flick stays up-B and turns', flick1.type === 'nspecial' && flick1.facing === -1 && flick2.type === 'nspecial' && flick2.facing === -1 && air.type === 'nspecial' && air.facing === -1 && air.vx > 0 && upB.type === 'uspecial' && upB.facing === -1, JSON.stringify(r));
-  todo('M1-ATK-12: the direction is locked on the press frame: a back flick from frame 4 is too late (still neutral-B, facing 1); back held only on the press frame = side-B toward the back', late.type === 'nspecial' && late.facing === 1 && sideBack.type === 'sspecial' && sideBack.facing === -1, JSON.stringify({ late, sideBack }));
+  check('M1-ATK-12: B on a neutral stick + a back flick on frame 1 or 2 = neutral-B turned around (facing -1), also with back still held on release; in the air vx keeps its sign (turn only); up-B + back flick stays up-B and turns', flick1.type === 'nspecial' && flick1.facing === -1 && flick2.type === 'nspecial' && flick2.facing === -1 && air.type === 'nspecial' && air.facing === -1 && air.vx > 0 && upB.type === 'uspecial' && upB.facing === -1, JSON.stringify(r));
+  check('M1-ATK-12: the direction is locked on the press frame: a back flick from frame 4 is too late (still neutral-B, facing 1); back held only on the press frame = side-B toward the back', late.type === 'nspecial' && late.facing === 1 && sideBack.type === 'sspecial' && sideBack.facing === -1, JSON.stringify({ late, sideBack }));
   check('M1-ATK-12 (guard): a plain neutral-B tap keeps facing and starts on the release frame', plain.type === 'nspecial' && plain.facing === 1 && plain.frame === 1, JSON.stringify(plain));
+}
+
+// ---------- 158. ROADMAP M0-DEF-01b: shield break stun = (400 - percent) + 90 frames, mashing shortens it 3 frames per input ----------
+// SmashWiki "Stun (effect)": shield break stun in Smash 64 / Melee = (400 - p) + 90 frames (p = percent at the break, minimum 90);
+// mashing shortens it by 3 frames per input (games after 64). Ours at 24fde3b: a fixed 180-frame shieldbreak action.
+// The human P1 holds shield on the ground until it breaks (CPU off), then mashes per script(i) (i = frames since the break started).
+function breakStun(pct, script) {
+  const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0); a.hp = pct;
+  g.keys.ShiftLeft = true; let n = 0;
+  while (!(a.action && a.action.type === 'shieldbreak') && n < 400) { g.update(); n++; }
+  g.keys.ShiftLeft = false;
+  if (!(a.action && a.action.type === 'shieldbreak')) return { broke: false };
+  let len = 1;   // the break frame itself
+  for (let i = 0; i < 700 && a.action && a.action.type === 'shieldbreak'; i++) { Object.assign(g.keys, script(i)); g.update(); if (a.action && a.action.type === 'shieldbreak') len++; }
+  for (const k in g.keys) g.keys[k] = false;
+  return { broke: true, len, hpAfter: +a.shieldHP.toFixed(1), free: !a.action };
+}
+{
+  const none = () => ({});
+  const s0 = breakStun(0, none), s50 = breakStun(50, none), s100 = breakStun(100, none), s450 = breakStun(450, none);
+  const mash = breakStun(0, i => ({ KeyJ: i < 80 && i % 4 === 0 }));          // 20 presses (one-frame taps)
+  const held = breakStun(0, () => ({ KeyJ: true, ArrowLeft: true }));          // held buttons / stick are not mashing
+  const near = (x, y, d) => Math.abs(x - y) <= d;
+  const r = { s0, s50, s100, s450, mash, held };
+  todo('M0-DEF-01b: shield break stun lasts (400 - percent) + 90 frames without mashing: 490 / 440 / 390 at 0 / 50 / 100% (within 2), 90 at 450% (minimum); shield HP 30 afterwards',
+    s0.broke && near(s0.len, 490, 2) && near(s50.len, 440, 2) && near(s100.len, 390, 2) && near(s450.len, 90, 2) && s0.free && s0.hpAfter === 30, JSON.stringify(r));
+  todo('M0-DEF-01b: 20 mash presses (attack taps) shorten the stun by 60 frames (within 3); holding attack + a stick direction the whole time shortens it by at most 3',
+    mash.broke && held.broke && near(s0.len - mash.len, 60, 3) && Math.abs(s0.len - held.len) <= 3, JSON.stringify({ s0: s0.len, mash: mash.len, held: held.len }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

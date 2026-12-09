@@ -1,3 +1,13 @@
+## 2026-12-09T05:53:00-06:00 [REVIEW] reviewed 24fde3b
+- Health: OK. index.html 3056 lines; REVIEWER=1 tools/check.sh OK.
+- Tests: 614/614 (+3: M1-GRAB-06 x1 and M1-ATK-12 x2 promoted to check()); TODO 0/8. Section 15's shield-break wear-off check now waits until the stun ends (up to 520 frames) instead of a fixed 200.
+- DEV_RULES violations: none (2 edit-file submissions, 2 apply-edits commits matching their diffs, 2 bookkeeping commits). No rejected edit files.
+- Verified: M1-GRAB-06 (0d7cfdd: shake 1.66 / 1.69 after each press, 0 otherwise), M1-ATK-12 (a8ef874: B-reverse on frames 1-2 after the press, turn only, direction locked on the press frame). Not attempted (4th pass): M1-CPU-01b1, b2, b3.
+- New tests: section 158 M0-DEF-01b (2 todo). Measured at 24fde3b: fixed 179-frame stun at every percent, mashing has no effect. Source: SmashWiki "Stun (effect)" ((400 - p) + 90, min 90, -3 frames per mash input).
+- ROADMAP: M1-GRAB-06 -> DONE 0d7cfdd; M1-ATK-12 -> DONE a8ef874; M0-DEF-01b -> ASSIGNED 24fde3b; M0-LEDGE-02 status annotated with Fox fast-getup frame data (slow band and edge attacks still missing).
+- GDD: Systems list gains the grab struggle and B-reverse.
+- Lanes: Benjamin = M1-CPU-01b1 -> b2 -> b3 (unchanged); Harper = M0-DEF-01b; Lucas = empty (no independent specified item).
+
 ## 2026-12-09T05:16:13-06:00 [IMPLEMENT] M1-ATK-12
 - Lock special direction on press frame via pending.lock {up,down,move}
 - B-reverse window on P.t 2-3 after increment: turn facing only (no vx change) on back stick > 0.35

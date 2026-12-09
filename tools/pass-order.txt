@@ -7,5 +7,4 @@
 M1-CPU-01b1	M1-CPU-01b1:	-	Benjamin
 M1-CPU-01b2	M1-CPU-01b2:	M1-CPU-01b1	Benjamin
 M1-CPU-01b3	M1-CPU-01b3:	M1-CPU-01b2	Benjamin
-M1-GRAB-06	M1-GRAB-06:	-	Harper
-M1-ATK-12	M1-ATK-12:	-	Lucas
+M0-DEF-01b	M0-DEF-01b:	-	Harper

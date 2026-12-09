@@ -1,22 +1,23 @@
 # Stick Melee Review
-Reviewed commit: a1c97abc813304b7dfaee3936681e4fadd4e0ca0   Review time: 2026-12-09T03:35:00-06:00
-Health: OK (index.html unchanged since 435a4a5: 3053 lines, script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 611/611 (node tests/sim.js); TODO 0/9 (all TODO lines of items 1-5 fail as expected)
-Roadmap: M0 46/49, M1 64/128, M2 0/66, M3 0/64, M4 0/34, M5 0/17, P 0/10
-DEV_RULES violations since last review (f99fd1b / a865c3d; 2 commits): none. `48f7319` creates only `edits/M1-ATK-12.md` (mobile path); `a1c97ab` is the pipeline's `edits: ... rejected` bookkeeping commit. index.html, ROADMAP.md (3477 lines), tests/ and tools/ untouched by the implementer.
+Reviewed commit: 24fde3b0a79dea34f747f3f23af4496534791322   Review time: 2026-12-09T05:53:00-06:00
+Health: OK (index.html 3056 lines, script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 614/614 (node tests/sim.js); TODO 0/8 (all TODO lines of items 1-4 fail as expected)
+Roadmap: M0 46/49, M1 66/128, M2 0/66, M3 0/63, M4 0/34, M5 0/17, P 0/10
+DEV_RULES violations since last review (5548ed3; 6 commits): none. `96c89aa` / `0d5e39a` create only `edits/M1-GRAB-06-2.md` / `edits/M1-ATK-12-2.md` (mobile path); `0d7cfdd` / `a8ef874` are apply-edits commits (index.html 3053 -> 3053 -> 3056 lines, CHANGELOG prepended only, messages match the diffs); `21c8825` / `24fde3b` are bookkeeping. ROADMAP.md (3477 lines), tests/, tools/, GDD.md and .github/ untouched by the implementer. No new file in edits/rejected/.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. M1-CPU-01b1 | NOT ATTEMPTED | No edit file. TODO "M1-CPU-01b1:" x3 still fail at a1c97ab (index.html == 435a4a5). Carried as item 1. |
-| 2. M1-CPU-01b2 | NOT ATTEMPTED | No edit file; TODO fails. Carried as item 2. |
-| 3. M1-CPU-01b3 | NOT ATTEMPTED | No edit file; TODO x2 fail. Carried as item 3. |
-| 4. M1-GRAB-06 | NOT ATTEMPTED | No `edits/M1-GRAB-06-2.md` yet; TODO "M1-GRAB-06:" still fails (afterPress1 0). Carried as item 4 (spec unchanged). |
-| 5. M1-ATK-12 | FAILED (rejected; reviewer spec error + fragile test) | `edits/rejected/20261209-072735-M1-ATK-12.md` followed the spec exactly. 2 checks failed: (a) "M0-INPUT-02b" (STICK may only be read in sampleP1Input / pollPadButtons): the spec's block 2 told you to write `STICK.tilt` in `controlPlayer`, which that check forbids. My error. (b) "M1-ENG-03" needed a non-zero percent at the END of a random 1,500-frame fight; B-reverse changes the random fight so both players end at 0% (one just KO'd). Fragile test, fixed in tests/sim.js: it now requires a non-zero percent on any frame (peak 26 at HEAD). Measured: the rejected file with only `STICK.tilt` -> `0.35` applies cleanly, both TODO "M1-ATK-12:" lines pass (flick1/flick2/air/upB nspecial-or-uspecial facing -1, air vx 2.29, late facing 1, sideBack sspecial facing -1), 611/611 checks. Carried as item 5: resubmit as `edits/M1-ATK-12-2.md`. |
+| 1. M1-CPU-01b1 | NOT ATTEMPTED (4th pass) | No edit file. The 3 TODO lines "M1-CPU-01b1:" still fail at 24fde3b (cpuObj 0; ledgeIsCpu true, simLedgeWait true, simP2 true; 38 of 46 shield drops skip shieldrelease). Carried as item 1. |
+| 2. M1-CPU-01b2 | NOT ATTEMPTED | TODO fails (neutral branch writes c.vx 3278x, c.shielding 92x; 21/21 take-offs without jumpsquat). Carried as item 2. |
+| 3. M1-CPU-01b3 | NOT ATTEMPTED | TODO x2 fail (recovery branch writes c.vx 505x, c.jumps 16x; 9 banned writes in cpuThink). Carried as item 3. |
+| 4. M1-GRAB-06 | VERIFIED (`0d7cfdd`) | Diff = exactly the 5 specified blocks (struggleT in both literals, `{ h.grabInfo.timer -= 6; p.struggleT = 6; }`, countdown in the diShowT forEach, `fxRandom` shake in drawStick). Section 156: figure offset 1.66 / 1.69 within 6 frames of each press, 0 between and with no mash; guard: hold 70 vs quiet 76 frames, 2 presses -12. TODO promoted to check(). ROADMAP DONE 0d7cfdd. |
+| 5. M1-ATK-12 | VERIFIED (`a8ef874`) | Diff = the 3 specified edits with `0.35` (no `STICK.` in controlPlayer). Section 157: flick1 / flick2 nspecial facing -1; air nspecial facing -1 vx 2.29 (turn only); upB uspecial facing -1; late (frame 4) nspecial facing 1; back on press frame = sspecial facing -1; plain tap facing 1 on frame 1. Section 6 (specials) passes. Both TODO lines promoted. ROADMAP DONE a8ef874. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-01b1, M1-CPU-01b2, M1-CPU-01b3; Harper = M1-GRAB-06; Lucas = M1-ATK-12. Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ file, one at a time.
-Base: a1c97ab (index.html == f99fd1b == 435a4a5 == 3386c60). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and Hard CPU recovery section 51), G2 (all fuzzes), G3/G4 (no new input: B-reverse uses the existing stick + B on keyboard, touch and pad). The frame-data golden file (section 75) must not change. Every SEARCH text must occur exactly once in the current index.html: copy it from the file, and remember that the last element of an array literal has no trailing comma.
+Lanes: Benjamin = M1-CPU-01b1, M1-CPU-01b2, M1-CPU-01b3; Harper = M0-DEF-01b; Lucas = (empty: the next M0 item, M0-LEDGE-02, still lacks Melee data for the 100%+ band, and no other unblocked roadmap item is independent of the CPU chain and specified). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ file, one at a time.
+Base: 24fde3b. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and Hard CPU recovery section 51), G2 (all fuzzes), G3/G4 (no new input). The frame-data golden file (section 75) must not change. Every SEARCH text must occur exactly once in the current index.html: copy it from the file, and remember that the last element of an array literal has no trailing comma.
+Note to Grok: the Benjamin chain has now gone 4 passes without an edit file. If it is too big for one edit file, submit `edits/M1-CPU-01b1.md` with `ITEM: SKIPPED M1-CPU-01b1` and bullets naming the step that blocks you, so the next review can split it further.
 
 ### 1. M1-CPU-01b1: call site, training dummies, ledge, actions, DI and shield by input (ROADMAP M1-CPU-01 part 2b, stage 1)
 - Lane: Benjamin | After: none
@@ -35,46 +36,26 @@ Base: a1c97ab (index.html == f99fd1b == 435a4a5 == 3386c60). Global rules for ev
 - Change: exactly item 3 of review bb20f51 (`M.holdB` for heavy up-B; double jump and wall jump by `inp.jump = inp.jumpPressed = true`; up-B by `cpuStick(inp, toStage, -1); inp.specialPressed = true; ...`).
 - Pitfall: controlPlayer's wall-jump branch (search `wallJump(p);` in `controlPlayer`) needs `!p.onGround && p.s.wallJump && p.wallT > 0 && !p.wallJumped && !p.helpless && p.hitstun <= 0 && !attacking && !p.pending`: the CPU must press jump on a frame where `c.wallT > 0`, before it starts up-B. a45eca0 never did ("Item 1" kicks 0/8, M0-HIT-09d 0/2). Keep the old condition that chose the wall jump and only replace `wallJump(c);` with the press. No CPU-only shortcut.
 - Done when: the 2 TODO lines "M1-CPU-01b3:" pass; checks "Item 1: Hard CPU against a wall ... kicks" (6+/8), "M0-HIT-09d" (2/2), section 51 (Hard CPU recovers 100+/108), the KO table (section 19), sections 52, 123, 137, 146, 147; G1, G2.
-
-### 4. M1-GRAB-06: the grabbed player struggles per mash (ROADMAP M1-GRAB-06, visual part)
-- Lane: Harper | After: none (touches `actionInput`'s grabbed branch, the `diShowT` timer line, the two player literals and `drawStick`'s `shakeX`; none is an edit site of items 1-3 or 5)
-- Why: TODO "M1-GRAB-06:" fails at f99fd1b (afterPress1 0, afterPress2 0). The previous edit file was correct except one anchor (see Previous items 4).
-- Change: resubmit the rejected file as `edits/M1-GRAB-06-2.md` with blocks 1-3 unchanged and these two literal blocks instead of blocks 4-5 (each SEARCH occurs exactly once, checked with a substring count at a1c97ab):
-  - P1 (line 226, ends with a comma): SEARCH `pivotT: 0, state: 'idle' },` -> REPLACE `pivotT: 0, state: 'idle', struggleT: 0 },`
-  - P2 (line 227, last element, NO comma, followed by the line `];`): SEARCH the two lines `pivotT: 0, state: 'idle' }` + newline + `];` -> REPLACE `pivotT: 0, state: 'idle', struggleT: 0 }` + newline + `];`
-  - Blocks 1-3 as before: `{ h.grabInfo.timer -= 6; p.struggleT = 6; }` in the grabbed branch (keep the mash condition exactly), `if (p.struggleT > 0) p.struggleT--;` inside the `diShowT` forEach, `+ (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0)` added to `shakeX`.
-- Pitfall: (a) a SEARCH text is matched as a substring, so a short unique fragment is safer than a whole 1,000-character line; (b) don't apply `timer -= 6` anywhere else; never count a held stick as a mash; (c) `fxRandom`, not `Math.random`; the shake is render-only.
-- Done when: TODO "M1-GRAB-06:" passes (section 156); checks "M1-GRAB-06 (guard)", "M0-GRAB-01 (guard)" (10 presses = 60), section 130 (touch mash); G1, G2.
-
-### 5. M1-ATK-12: B-reverse; special direction read on the press frame (ROADMAP M1-ATK-12)
-- Lane: Lucas | After: none (edit sites: the `p.pending = { kind: ... }` line in `controlPlayer`, the `const P = p.pending; P.t++;` lines in `controlPlayer`, and the `if (kind === 'B')` branch of `chooseAttack`. Items 1-3 edit `cpuThink`, `ledgeOptions` and `simStep`'s CPU block; item 4 edits `actionInput`, the literals and `drawStick`. No overlap; its tests (section 157) only drive P1 with the CPU off.)
-- Why: resubmit: the first file (`edits/rejected/20261209-072735-M1-ATK-12.md`) was right except `STICK.tilt` in block 2 (see Previous items 5). Create `edits/M1-ATK-12-2.md` = that file with `> STICK.tilt)` replaced by `> 0.35)`; nothing else changes. Measured at f99fd1b (section 157): the special is chosen when B is **released** (`chooseAttack` reads the stick then), so B on a neutral stick + a back flick 1 frame later gives `sspecial` toward the back (flick1: sspecial), a back flick on frame 2 with neutral at release does nothing (flick2: nspecial, facing 1), the air case doesn't turn (facing 1), and back pressed 4 frames late still makes a side-B (late: sspecial, facing -1). Owner logic (ROADMAP status line): a backward stick right after a special starts = turnaround only, no momentum change (no wavebounce). Melee reads the special's direction on the press frame.
-- Change (3 edits):
-  1. Lock the direction on the press frame. In the line starting `    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0,` (once) add the field `lock: { up: !!inp.up, down: !!inp.down, move: inp.move || 0 }` inside the object (e.g. right after `t: 0,`). Leave the `// basic B-reverse` line above it unchanged.
-  2. The B-reverse window. Anchor (2 lines, once): `    const P = p.pending;` + newline + `    P.t++;`. Right after `P.t++;` add:
+### 4. M0-DEF-01b: shield break stun from the Melee formula, shortened by mashing (ROADMAP M0-DEF-01b)
+- Lane: Harper | After: none (edit sites: `function shieldBreak` and one new line in `actionInput` above the grabbed branch. Items 1-3 edit `cpuThink`, `ledgeOptions` and `simStep`'s CPU block; none of those lines is touched. Tests: section 158 drives P1 with the CPU off; section 15's last check now waits for the stun to end.)
+- Why: measured at 24fde3b (section 158): the stun is a fixed 180-frame `shieldbreak` action (`ACTIONS` line `  shieldbreak: { dur: 180 },`): 179 frames at 0%, 50%, 100% and 450%, and 20 mash presses change nothing (179). Melee (SmashWiki "Stun (effect)", checked 2026-12-09): shield break stun = (400 - p) + 90 frames, p = percent at the break, minimum 90; each mash input shortens it by 3 frames.
+- Change (2 edits):
+  1. In `function shieldBreak(p)`, SEARCH `  startAction(p, 'shieldbreak');` (once) -> REPLACE `  startAction(p, 'shieldbreak', { dur: Math.max(0, 400 - Math.floor(p.hp)) + 90 });   // M0-DEF-01b: Melee (400 - %) + 90`. `startAction` already does `Object.assign({ type, t: 0, dur: ... }, opts)`, so `opts.dur` overrides the table's 180.
+  2. In `function actionInput`, SEARCH `  if (a.type === 'grabbed') {` (once) -> REPLACE with these 2 lines (the new line first, the anchor unchanged):
      ```js
-     // M1-ATK-12 B-reverse: P.t is 1 on the press frame, so 2-3 = the 2 frames after it. Turn only (vx unchanged).
-     if (P.kind === 'B' && !P.rev && P.t >= 2 && P.t <= 3 && inp.stickX && Math.sign(inp.stickX) === -p.facing && Math.abs(inp.stickX) > 0.35) { p.facing = -p.facing; P.rev = true; }
+     if (a.type === 'shieldbreak' && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) a.dur -= 3;   // M0-DEF-01b: mash -3 frames per input
+     if (a.type === 'grabbed') {
      ```
-  3. `chooseAttack`, the B branch (anchor `  if (kind === 'B') {`, once): read the locked direction instead of the live stick:
-     ```js
-     if (kind === 'B') {
-       const L = (p.pending && p.pending.lock) || { up: inp.up, down: inp.down, move: mx };   // M1-ATK-12: press-frame direction
-       if (L.up) return ['uspecial', heavy];
-       if (L.down) return ['dspecial', heavy];
-       if (L.move) { p.facing = Math.sign(L.move); return ['sspecial', heavy]; } // side-B can turn you around
-       return ['nspecial', heavy];
-     }
-     ```
-     Replace exactly the 4 `if/return` lines of the existing B branch (`if (inp.up) return ['uspecial', heavy];` through `return ['nspecial', heavy];`) and nothing in the A part below it. `chooseAttack` runs while `p.pending` is still set (both `atkRoute(p, inp, P.kind, ...)` calls come before `p.pending = null`), so `p.pending.lock` is available there.
-- Pitfall: (0) never write `STICK.` anywhere in `controlPlayer`, `ledgeOptions`, `actionInput` or `spawnParticles` (check "M0-INPUT-02b"); use the literal `0.35` like the existing `// basic B-reverse` line; (a) do not reverse `p.vx` (owner: turning only; the air test checks vx keeps its sign); (b) the window is P.t 2..3 **after** the increment, not 0..2 (P.t is already 1 on the press frame because the pending block runs in the same `controlPlayer` call that creates it); (c) side-B is not B-reversible: its press direction sets the facing in `chooseAttack`; don't add a special case for it; (d) don't touch the A (normals) routing: aerial direction (bair) and smash/tilt choices still read the live stick.
-- Done when: the 2 TODO lines "M1-ATK-12:" pass (section 157: back flick on frame 1 or 2 -> nspecial facing -1, also with back still held on release; air: facing -1, vx > 0; up-B + back flick -> uspecial facing -1; flick from frame 4 -> nspecial facing 1; back held only on the press frame -> sspecial facing -1); check "M1-ATK-12 (guard)" and section 6 (B specials: tap/hold, side-B turnaround, up-B recovery, down-B stomp) still pass; G1, G2.
+     (indent both with 2 spaces like the surrounding lines).
+- Pitfall: (a) use only the press edges listed (same set as the grab mash); `inp.attack` / `inp.move` are held values and would shorten the stun every frame (the test holds J + left the whole time: at most 3 frames shorter); (b) don't change `ACTIONS.shieldbreak`'s `dur: 180`, the vy -9 pop or the `SHIELD_MAX * 0.5` refill in `stepAction`; (c) no `return` after the new line and no `else` in front of the anchor: the grabbed / hold chain below must stay as it is; (d) no CPU mashing yet (that is M1-CPU, not this item); (e) if a G1 check fails because a CPU now stays stunned longer, don't tune anything: report the check name and numbers in a CHANGELOG bullet.
+- Done when: the 2 TODO lines "M0-DEF-01b:" pass (section 158: 490 / 440 / 390 / 90 frames at 0 / 50 / 100 / 450% within 2, shield HP 30 after; 20 taps shorten by 60 within 3; held buttons by at most 3); section 15 ("Shield break wears off, shield partly restored"), the dizzy-landing check (`landedDizzy` in tests/sim.js) and the M1-CPU-01b2 take-off guard still behave; G1, G2.
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist)
 1.-68. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
 69. M1-MOV-09 moonwalk: NOT ready. Measured at f99fd1b: rotating the analog stick forward -> down -> back during an initial dash starts the `slide` action on the down edge (`// Slide: press down while running at full speed on the ground.`), 0 units backward, facing 1; the 12-06 moonwalk block in the dash branch is unreachable. The check 'Down while dashing = slide' (down pressed 9 frames into a dash, stick down-forward) must keep passing, so the spec must decide how a down-back rotation cancels or bypasses the slide.
-70. Next (not yet specified): M1-CPU-01 part 2c (CPU tech / wall tech by input, target choice for 4 players), M1-CPU-02 reaction time (`reactFrames` by level, delayed world copy), M1-ENG-02 part 2 (movement family authoritative), M1-ATK-10 trades (deps M1-ATK-09, blocked on clank data; for the spec: collected hits must be applied inside `simStep` before `q.state = deriveState(q)`), M1-INP-02 part 3, M1-HUD-04 input display, M1-TOUCH-01, M1-MOV-09 moonwalk, M1-ATK-12 B-reverse (now item 5).
+70. Next (not yet specified): M1-CPU-01 part 2c (CPU tech / wall tech by input, target choice for 4 players), M1-CPU-02 reaction time (`reactFrames` by level, delayed world copy), M1-ENG-02 part 2 (movement family authoritative), M1-ATK-10 trades (deps M1-ATK-09, blocked on clank data; for the spec: collected hits must be applied inside `simStep` before `q.state = deriveState(q)`), M1-INP-02 part 3, M1-HUD-04 input display, M1-TOUCH-01, M1-MOV-09 moonwalk.
 71. Audit of the 12-06 unassigned "Batch" commits inside 3386c60 (`dca55fc`..`0a0066b`, `36dbe7f` CPU weights x1.05, `d62bbc7` crawl, `63bafa2` G/C/F flags): all 609 checks pass with them; the reviewer measures them against ROADMAP specs before any is marked DONE.
+73. M0-LEDGE-02 ledge options frame data: NOT ready. Researched (SmashWiki Fox (SSBM) edge getups, fast): getup 34 f intangible 1-30, roll 49 f 1-34, ledge jump 51 f 1-14 (airborne frame 15); ours getup 30 (1-26), roll 40 (1-32), attack 40 (1-22). Needs the slow (100%+) getups and both edge attacks before a spec.
 72. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 
 ## Rules for the implementer

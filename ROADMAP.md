@@ -229,7 +229,7 @@ spec: `SHIELD_REGEN` 0.07; new constant `SHIELD_DMG_MULT = 0.7` used where `appl
 done when: measured regen 0.07/frame, a blocked 10% hit removes 7 HP, drain stays 0.28.
 
 ### M0-DEF-01b Shield break stun
-status: TODO (2026-12-05 search: SmashWiki "Stun (effect)" confirms (400 - p) + 90 for Smash 64 and Melee and 4 frames per mash input in Smash 64, but gives no Melee shield-break mash value; still [verify])
+status: ASSIGNED 24fde3b (verified 2026-12-09 against SmashWiki "Stun (effect)": (400 - p) + 90, minimum 90, mashing -3 frames per input in games after 64; Melee-specific mash value not separately stated, recorded as such in the GDD deviation table; CPU mash waits for M1-CPU)
 area: def   deps: M0-DEF-01a   size: S
 why: Split from M0-DEF-01 (2026-12-05). Melee: the broken shield launches the player upward and stuns for `(400 - percent) + 90` frames (SmashWiki "Stun"), shortened by mashing [verify the frames per input]. Ours: a fixed 180-frame `shieldbreak` action, `vy = -9`.
 spec: Stun length from the Melee formula, mash reduces it (same input rule as grab escape), CPU mash by level (M1-CPU). After the stun, shield HP 30 (already).
@@ -292,7 +292,7 @@ spec: Use Melee behaviour: invincibility on every grab, for a duration matching 
 done when: tests: regrab gives invincibility again. The ledge-grab-limit rule exists in the Competitive preset.
 
 ### M0-LEDGE-02 Ledge options frame data
-status: TODO
+status: TODO (research 2026-12-09, SmashWiki "Fox (SSBM)/Edge getups (fast)": neutral getup 34 frames, intangible 1-30; roll 49, intangible 1-34; ledge jump 51, intangible 1-14, airborne frame 15. Slow (100%+) getups and both edge attacks not yet fetched: needed before a spec)
 area: ledge   deps: -   size: S
 why: Ours: getup 30 frames (intangible 1-26), roll 40 (1-32), attack 40 (1-22), +20 frames at 100%+. Melee: < 100% and ≥ 100% have different animations with different intangibility [verify].
 spec: Match Melee proportions. Add ledge drop → jump (ledge hop) and ledge-dash, both covered as techniques in M1-LEDGE.
@@ -622,7 +622,7 @@ spec: The entry is pushed on the update the move first connects (one entry per u
 done when: section 94 TODO lines "M1-ATK-11b" (nair queued at its hit, nothing added by a whiffed jab; KO'd user's queue empty) pass; the two-group guard (one entry, both hits fresh) and the M1-ATK-11 checks still pass.
 
 ### M1-ATK-12 Reverse aerials and B-reversal
-status: ASSIGNED f99fd1b (owner 2026-12-08: reference Melee frame data could not be found; chose sensible logic: opposite stick = bair, backward stick on special start = B-reverse turnaround only, no wavebounce. Spec review f99fd1b: special direction locked on the press frame, back flick on frames 1-2 after the press turns; side-B not B-reversible; tests section 157)
+status: DONE a8ef874 (B-reverse: special direction locked on the press frame in `p.pending.lock`, back flick on P.t 2-3 turns only; verified review 24fde3b, section 157 promoted. Reverse aerials = existing bair routing. Owner 2026-12-08: no wavebounce)
 area: atk   deps: -   size: S
 why: Melee: a B special in the air can be turned around by flicking backward on the first frames (B-reverse), which also reverses momentum (Brawl added wavebounce; Melee only has the turnaround [verify]). Back air needs the stick back.
 spec: For specials: the stick backward within 2 frames of starting a special turns the player around. In the air, reverse horizontal momentum? Melee: turning only [verify]. Implement turning only.
@@ -1345,7 +1345,7 @@ spec: Low profile = the hurtbox capsule's top is below a threshold height (from 
 done when: tests: crawling Slick ducks the haymaker; a standing one doesn't.
 
 ### M1-GRAB-06 Grab escapes and mash visuals
-status: ASSIGNED a45eca0 (touch mash verified by section 130; the struggle-shake visual is this pass)
+status: DONE 0d7cfdd (struggle shake per mash press, `p.struggleT` 6 frames; verified review 24fde3b, section 156 promoted; touch mash section 130)
 area: grab   deps: M0-GRAB-01   size: S
 spec: While grabbed, mashing makes the victim visibly struggle (a shake per mash input). Touch: tapping any button or wiggling the stick mashes.
 done when: render test shows the shake per mash; a touch mash reduces the grab timer like a key mash.
