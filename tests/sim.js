@@ -3519,7 +3519,7 @@ function poseOf(g, q) {
   check('M1-EDGE-01: both players lose their last stock on the same frame: no winner, sudden death (Melee): match continues, 1 stock each at 300%, both respawned on the stage',
     dbl.st === 'playing' && dbl.s[0] === 1 && dbl.s[1] === 1 && dbl.hp[0] === 300 && dbl.hp[1] === 300 && dbl.onStage, JSON.stringify(dbl));
   const sd2 = (() => { const { g } = scenario(); const a = p(g, 0), b = p(g, 1); a.stocks = 1; b.stocks = 1; a.x = -3000; b.x = 6000; g.update();
-    steps(g, 5); a.x = -3000; b.x = 6000; g.update(); return g.state() + ':' + g.el('over-title').textContent; })();
+    steps(g, 5); offPlatform(a); offPlatform(b); a.x = -3000; b.x = 6000; g.update(); return g.state() + ':' + g.el('over-title').textContent; })();   // offPlatform: M1-HIT-08 (no blast-zone KO on the respawn platform)
   check('M1-EDGE-01: a second double KO during sudden death ends the match for the lower port (P1), as in Melee (SmashWiki "Port")', sd2 === 'gameOver:YOU WIN!', sd2);
   const single = [0, 1].map(i => { const { g } = scenario(); const a = p(g, i), b = p(g, 1 - i); a.stocks = 1; b.stocks = 1; a.x = -3000; g.update(); return g.state() + ':' + g.el('over-title').textContent; });
   check('M1-EDGE-01: a single last-stock KO still ends the match with the other player as the winner, either slot', single[0] === 'gameOver:CPU WINS' && single[1] === 'gameOver:YOU WIN!', single.join(' | '));
@@ -4566,11 +4566,11 @@ function poseOf(g, q) {
   const onLandSrc = body('onLand');
   check('M1-CPU-01b1a1: every versus run leaves a c.cpu memory object (delay array, frames > 0) and no c.cpuMem; onLand and cpuThink contain no "cpuMem"; cpuThink defines cpuBlankInput / cpuStick',
     vsRuns >= 3 && vsCpuObj === vsRuns && cpuMemLeft === 0 && onLandSrc.length > 100 && !/cpuMem/.test(onLandSrc) && !/cpuMem/.test(think) && /function cpuBlankInput\(/.test(html2) && /function cpuStick\(/.test(html2), JSON.stringify({ vsRuns, vsCpuObj, cpuMemLeft, onLandCpuMem: /cpuMem/.test(onLandSrc), thinkCpuMem: /cpuMem/.test(think) }));
-  todo('M1-CPU-01b1a2: cpuThink runs on >= 95% of updates (training dummy modes included) and before the physics loop of simStep, leaves a per-slot c.cpu object and no c.cpuMem in all 6 runs; the shield dummy shields 120+ of 600 frames',
+  check('M1-CPU-01b1a2: cpuThink runs on >= 95% of updates (training dummy modes included) and before the physics loop of simStep, leaves a per-slot c.cpu object and no c.cpuMem in all 6 runs; the shield dummy shields 120+ of 600 frames',
     calls >= 0.95 * frames && cpuObj === runs.length && cpuMemLeft === 0 && trainShield >= 120 && iThink > 0 && iThink < iPhys, JSON.stringify({ calls, frames, cpuObj, cpuMemLeft, trainShield, iThink, iPhys }));
-  todo('M1-CPU-01b1a2: the CPU drops its shield through shieldrelease (or a roll / spot dodge / grab / jump), never straight to idle, in the same 6 runs (10+ drops)',
+  check('M1-CPU-01b1a2: the CPU drops its shield through shieldrelease (or a roll / spot dodge / grab / jump), never straight to idle, in the same 6 runs (10+ drops)',
     drops >= 10 && dropNoLag === 0, JSON.stringify({ drops, dropNoLag, dropNoLagAt }));
-  todo('M1-CPU-01b1a2: simStep drives no CPU field directly (no p2.shielding / p2.input writes, no startAttack(p2, no cpuThink(p2, : the training modes live in cpuThink)',
+  check('M1-CPU-01b1a2: simStep drives no CPU field directly (no p2.shielding / p2.input writes, no startAttack(p2, no cpuThink(p2, : the training modes live in cpuThink)',
     sim.length > 500 && !simP2, JSON.stringify({ simP2 }));
   todo('M1-CPU-01b1b: cpuThink changes nothing but c.input / c.cpu in every call outside the neutral and recovery branches (training shield / jump / attack dummies, actions incl. hold / grabbed, ledge, hitstun DI)',
     ctxCalls.s1 > 500 && Object.keys(changed.s1).length === 0, JSON.stringify({ ctxCalls, changedS1: changed.s1 }));
@@ -4959,11 +4959,11 @@ function modWalk(fighter, keysDown, frames, dbl) {
   const dd = modWalk('stick', ['KeyD'], 15, true), upw = modWalk('stick', ['KeyW'], 20, false);
   const g = boot(); const B = tryVal(() => g.opt('BIND_ACTIONS')) || [], km1 = tryVal(() => g.opt('activeKeymap')('1p')) || {}, km2a = tryVal(() => g.opt('activeKeymap')('2p0')) || {}, km2b = tryVal(() => g.opt('activeKeymap')('2p1')) || {};
   let btn = null; try { g.opt('refreshControls')(); btn = g.el('c-mod') && g.el('c-mod').textContent; } catch (e) { btn = 'error: ' + e.message; }
-  todo('M1-MOV-03b: holding Left Alt with D walks at 2/3 walk speed (within 0.02) for Stick / Brick / Zip, never dashing or running; with a D double tap it still does not dash; with W it never leaves the ground and input.up is true',
+  check('M1-MOV-03b: holding Left Alt with D walks at 2/3 walk speed (within 0.02) for Stick / Brick / Zip, never dashing or running; with a D double tap it still does not dash; with W it never leaves the ground and input.up is true',
     Object.values(W).every(w => Math.abs(w.ratio - 0.667) <= 0.02 && !w.run && !w.dash && !w.act) && !dd.dash && !dd.run && !upw.air && upw.up === true,
     JSON.stringify({ W, dd, upw }));
   const kbHalf = tryVal(() => g.opt('STICK').kbHalf);
-  todo('M1-MOV-03b: "mod" is a binding: in BIND_ACTIONS, default AltLeft (1P and 2P P1) / AltRight (2P P2), shown on the Controls screen button #c-mod; the half-tilt factor is STICK.kbHalf = 0.5',
+  check('M1-MOV-03b: "mod" is a binding: in BIND_ACTIONS, default AltLeft (1P and 2P P1) / AltRight (2P P2), shown on the Controls screen button #c-mod; the half-tilt factor is STICK.kbHalf = 0.5',
     kbHalf === 0.5 && B.includes('mod') && JSON.stringify(km1.mod) === '["AltLeft"]' && JSON.stringify(km2a.mod) === '["AltLeft"]' && JSON.stringify(km2b.mod) === '["AltRight"]' && typeof btn === 'string' && /^mod: AltLeft/.test(btn) && /<button id="c-mod"><\/button>/.test(html) && /'AltLeft'\s*,\s*'AltRight'/.test(html.slice(html.indexOf('const GAME_KEYS'))),
     JSON.stringify({ kbHalf, B, m1: km1.mod, m2a: km2a.mod, m2b: km2b.mod, btn, htmlBtn: /<button id="c-mod">/.test(html) }));
 }
@@ -5030,7 +5030,7 @@ function respawnRun(opts = {}) {
   const jumpOff = (() => { const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0); v.stocks = 3; v.x = -3000; g.update(); steps(g, 90);
     const j0 = v.jumps; g.keys.KeyW = true; g.update(); const r = { act: v.action && v.action.type, vy: +v.vy.toFixed(2), jumps: [j0, v.jumps] }; g.keys.KeyW = false; return r; })();
   const atkOff = (() => { const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0); v.stocks = 3; v.x = -3000; g.update(); steps(g, 90);
-    g.keys.KeyJ = true; g.update(); const r = { act: v.action && v.action.type, atk: v.attackType || null, air: !v.onGround }; g.keys.KeyJ = false; return r; })();
+    g.keys.KeyJ = true; g.update(); const r = { act: v.action && v.action.type, atk: v.attackType || (v.pending && v.pending.kind === 'A' ? 'pending:A' : null), air: !v.onGround };   /* an A press first opens p.pending (direction window), as for any airborne player */ g.keys.KeyJ = false; return r; })();
   const hit = (() => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), v = p(g, 1); v.stocks = 3; v.x = -3000; g.update(); steps(g, 90);
     const hp0 = v.hp, onP = !!(v.action && v.action.type === 'respawn'); g.opt('applyHit')(a, v, 10, 30, 45, 100); return { onP, dmg: v.hp - hp0, still: !!(v.action && v.action.type === 'respawn'), atkLag: a.hitstop }; })();
   todo('M1-HIT-08: a KO\'d player (stocks left) reappears in action "respawn" over the stage, feet 115-125 above the main stage top, and with no input stays frozen there (y drift < 0.01), invincible (>= 118) and not intangible, for 298-301 frames; the platform (a fillRect 50-80 wide at the feet) is drawn; after the timeout it falls with 118-120 invincible frames left',
@@ -5043,6 +5043,51 @@ function respawnRun(opts = {}) {
     JSON.stringify({ stick, jumpOff, atkOff, hit }));
   todo('M1-HIT-08: a CPU leaves the respawn platform after 20 frames (estimate) with 118-120 invincible frames left',
     cpu.act === 'respawn' && cpu.maxT >= 19 && cpu.maxT <= 22 && cpu.after.act !== 'respawn' && cpu.after.inv >= 118 && cpu.after.inv <= 120, JSON.stringify(cpu));
+}
+
+// ---------- 167. ROADMAP M1-ATK-04: autocancel windows on aerials (review 5ebfdc2) ----------
+// Melee: landing in an aerial's early window (its first frames) or late window (from its autocancel frame on) gives the normal
+// 4-frame landing, not the aerial's landing lag (SmashWiki Mario (SSBM): fair autocancel 1-2 and 43+, uair 1 and 16+).
+// Ours at 5ebfdc2: `attacks.<aerial>.autocancel` (the late window) is dead code: updateLegs checks it AFTER onLand has already
+// started the aerial landing lag, so nair landing on attackFrame 2..16 always gets 14 frames. Spec: AC_EARLY table
+// { nair: 2, fair: 2, bair: 2, uair: 2, dair: 3 } (estimate, owner decision 27), checked in onLand on p.attackFrame (onLand runs
+// after the frame counter's increment, so 2 = landing on the update right after the aerial started); heavy aerials (startup +3,
+// recovery +4) get autocancel + 7 through heavyOf. landAt(L) lands the aerial with p.attackFrame === L inside onLand.
+function acLandAt(fighter, move, L, heavy = false) {
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
+  const a = p(g, 0), m = g.platforms()[0]; p(g, 1).x = m.x + 20;
+  Object.assign(a, { x: m.x + m.w / 2, y: m.y - 200, vx: 0, vy: 0, onGround: false, jumps: 1 });
+  g.startAttack(a, move, heavy);
+  for (let i = 0; i < 80 && a.attackType === move && a.attackFrame < L - 1; i++) { a.y = m.y - 200; a.vy = 0; g.update(); }
+  if (a.attackType !== move || a.attackFrame !== L - 1) return 'setup:' + a.attackFrame;
+  a.y = m.y - 41; a.vy = 3; a.lcancelT = 0; g.update();
+  if (!a.onGround) return 'air';
+  return a.action && a.action.type === 'landing' ? a.action.dur : 'act:' + (a.action && a.action.type);
+}
+{
+  const E = { nair: 2, fair: 2, bair: 2, uair: 2, dair: 3 };
+  const atk = tryVal(() => boot().opt('attacks')) || {}, acT = tryVal(() => boot().opt('AC_EARLY'));
+  const bad = [], rows = {};
+  for (const f of ['stick', 'brick', 'zip']) for (const mv of Object.keys(E)) {
+    const A = atk[mv].autocancel, e = E[mv];
+    const r = { early: acLandAt(f, mv, e), afterEarly: acLandAt(f, mv, e + 1), beforeLate: acLandAt(f, mv, A - 1), late: acLandAt(f, mv, A) };
+    const lag = r.afterEarly;
+    const ok = r.early === 4 && typeof lag === 'number' && lag > 4 && r.beforeLate === lag && r.late === 4;
+    if (f === 'stick') rows[mv] = r;
+    if (!ok) bad.push(`${f}/${mv} ${JSON.stringify(r)}`);
+  }
+  todo('M1-ATK-04: every aerial (nair / fair / bair / uair / dair, Stick / Brick / Zip) landing with attackFrame <= AC_EARLY (2 / 2 / 2 / 3 for dair) or >= attacks[m].autocancel gets the 4-frame landing; landing in between gets the aerial landing lag; AC_EARLY = { nair: 2, fair: 2, bair: 2, uair: 2, dair: 3 }',
+    bad.length === 0 && !!acT && Object.keys(E).every(k => acT[k] === E[k]), JSON.stringify({ AC_EARLY: acT || null, stick: rows, bad: bad.slice(0, 4) }));
+  const hv = {}, hbad = [];
+  for (const mv of Object.keys(E)) {
+    const A = atk[mv].autocancel;
+    const r = { early: acLandAt('stick', mv, E[mv], true), before: acLandAt('stick', mv, A + 6, true), late: acLandAt('stick', mv, A + 7, true) };
+    hv[mv] = r; if (!(r.early === 4 && typeof r.before === 'number' && r.before > 4 && r.late === 4)) hbad.push(mv);
+  }
+  todo('M1-ATK-04: heavy aerials (startup +3, recovery +4): the late window starts at autocancel + 7 (landing at autocancel + 6 = heavy landing lag, at + 7 = 4 frames); the early window is unchanged',
+    hbad.length === 0, JSON.stringify(hv));
+  const dsp = acLandAt('brick', 'dspecial', 15);
+  check('M1-ATK-04 guard: specials keep their landing lag (Brick dspecial landing on frame 15, past its own autocancel 14, still lands with 16 frames)', dsp === 16, JSON.stringify(dsp));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

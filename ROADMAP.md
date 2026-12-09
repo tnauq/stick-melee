@@ -466,7 +466,7 @@ spec: States `runbrake` (per-fighter frames, can act with jump, shield, upsmash,
 done when: tests for the frame lengths and the actionable windows. A run brake into jump is possible on frame 1.
 
 ### M1-MOV-03 Walk speeds by stick tilt
-status: ASSIGNED 4d5235b (part b, Lucas, section 164: keyboard modifier binding "mod" (AltLeft / 2P P2 AltRight) halves the keyboard stick: middle walk, no dash, no tap-jump. Part a DONE 9d8ca90, verified review 1b4856e: 3 bands by stick tilt, estimate cut-offs 0.4 / 0.75)
+status: DONE 41816c1 (part b: keyboard half-tilt modifier "mod" AltLeft / AltRight, STICK.kbHalf 0.5, verified review 5ebfdc2; part a DONE 9d8ca90, verified review 1b4856e)
 area: move   deps: M0-INPUT-02   size: S
 why: Melee walks at 3 speeds depending on stick deflection (slow/mid/fast) [verify thresholds]. Keyboard walking is always full walk.
 spec: `walk` speed = fighter walk × {0.33, 0.66, 1.0} by the `STICK` bands. Keyboard: A/D = full walk; holding a "modifier" key (default `Left Alt`, remappable) = half tilt for walk and tilts.
@@ -564,7 +564,7 @@ spec: Implement the routing table: initial dash + A = dash attack. Run + up-flic
 done when: a test per route.
 
 ### M1-ATK-04 Autocancel windows on aerials
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED 5ebfdc2 (Lucas, section 167: AC_EARLY { nair 2, fair 2, bair 2, uair 2, dair 3 } (estimate from SmashWiki Mario (SSBM) fair 1-2 / uair 1) + the existing late `autocancel`, checked in onLand; the late window was dead code (updateLegs ran after onLand))
 area: atk   deps: M0-ATK-01   size: S
 why: Melee aerials have windows (often the start and end) where landing causes only 4 frames of normal landing lag (autocancel). This is core to short-hop pressure.
 spec: Per aerial `autocancel: [[0, a], [b, end]]`. Landing inside a window = 4 frames of lag, not the aerial's landing lag.
@@ -746,7 +746,7 @@ spec: A render offset during hitlag (presentation only): amplitude by damage, ho
 done when: a render test shows a non-zero offset during hitlag and zero after.
 
 ### M1-HIT-08 Respawn platform
-status: ASSIGNED 92d34ed (Harper, section 166: action `respawn` 300 frames max, platform feet at main.y - 120, leave on input / CPU after 20 frames; estimates per owner decision 27)
+status: ASSIGNED 5ebfdc2 (Harper, section 166; the 23:16 edit file was correct and was rejected by 2 reviewer test errors, fixed at review 5ebfdc2: resubmit)
 area: rules   deps: M1-HIT-06   size: S
 why: Ours: a respawn gives 90 frames of intangibility at the spawn point. Melee: the player appears on a floating platform above the stage, invincible, and can stay up to ~5 seconds [verify]. Moving off or attacking leaves the platform. Invincibility lasts 120 frames after leaving.
 spec: `respawn` action with a drawn platform. Any input (except a pause) leaves. Max 300 frames. Then 120 frames of invincibility (not intangibility).
@@ -844,7 +844,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED a45eca0 (M1-CPU-01b1a1 DONE c3278bf, verified review 4d5235b (cpuBlankInput / cpuStick, c.cpu memory); review e1474ae: b1a had no edit file for 2 passes, split into b1a1 (helpers + memory rename) and b1a2; part 2b = M1-CPU-01b1a1, b1a2, b1b, b2, b3; b1 split into b1a / b1b at review 5f44953 because the implementer has no shell and its spec pointed at an old review; parts 1, 2a verified earlier)
+status: ASSIGNED 5ebfdc2 (Benjamin: M1-CPU-01b1b then M1-CPU-01b2; M1-CPU-01b1a2 DONE 56a0ac8, verified review 5ebfdc2 (cpuThink in the input phase, training dummies and shield by input); M1-CPU-01b1a1 DONE c3278bf; part 2b = b1a1, b1a2, b1b, b2, b3; parts 1, 2a verified earlier)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.

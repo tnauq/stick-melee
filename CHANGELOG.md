@@ -1,3 +1,13 @@
+## 2026-12-09T17:50:41-06:00 [REVIEW] reviewed 5ebfdc2
+- Health: OK (index.html 3070 lines, script parses, `REVIEWER=1 bash tools/check.sh` OK).
+- Tests: 634/634 (was 628: 5 TODO lines promoted to check(), 1 new guard check); TODO 0/10 at HEAD.
+- DEV_RULES violations: none (7 commits since 34e4c68: 2 edit-file submissions, 2 apply-edits commits matching their specs, 3 bookkeeping commits).
+- Verified: M1-CPU-01b1a2 (`56a0ac8`: cpuThink in the input phase, 10620/10800 updates, 33 shield drops all through shieldrelease) and M1-MOV-03b (`41816c1`: Alt half tilt = 0.667 walk, no dash / tap-jump, `mod` binding). Their TODO lines are now check().
+- Rejected edit file: `M1-HIT-08.md` (23:16) was correct; it failed the old check "M1-EDGE-01: a second double KO during sudden death" (section 105), which teleported players past the blast zone while still on the respawn platform. Test fixed (`offPlatform` first); the M1-HIT-08 TODO line 2 also had a reviewer error (an A press opens `p.pending` first) and is fixed. With the rejected file on a scratch copy: 634/634 and 3/3 M1-HIT-08 TODO lines pass.
+- New finding: the late aerial autocancel (`attacks[m].autocancel`) is dead code (updateLegs runs after onLand); every aerial landing gets full lag. Now item M1-ATK-04 with section 167 TODO tests; estimate `AC_EARLY` (owner decision 27, from SmashWiki Mario (SSBM) fair / uair) added to the GDD deviations table.
+- Roadmap: M1-MOV-03 DONE 41816c1; M1-CPU-01 ASSIGNED 5ebfdc2 (b1a2 DONE 56a0ac8); M1-HIT-08 ASSIGNED 5ebfdc2 (resubmit); M1-ATK-04 ASSIGNED 5ebfdc2.
+- Assigned: Benjamin = M1-CPU-01b1b, M1-CPU-01b2 (After b1b); Harper = M1-HIT-08 (resubmit the same blocks under a new name); Lucas = M1-ATK-04 (3 blocks).
+
 ## 2026-12-09T17:16:07-06:00 [IMPLEMENT] M1-MOV-03b
 - Keyboard half-tilt modifier (default AltLeft / AltRight) halves stickX/Y for walk and tilts via STICK.kbHalf, disables dash and tap-jump while held.
 - Added mod to KEYMAP_1P, KEYMAPS_2P, BIND_ACTIONS, Controls button, GAME_KEYS, and kbHalf: 0.5 to STICK.
