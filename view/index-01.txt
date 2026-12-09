@@ -82,7 +82,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
     <button id="c-left"></button><button id="c-right"></button><button id="c-up"></button>
     <button id="c-down"></button><button id="c-jump"></button><button id="c-attack"></button>
     <button id="c-special"></button><button id="c-shield"></button><button id="c-grab"></button>
-    <button id="c-cUp"></button><button id="c-cLeft"></button><button id="c-cRight"></button><button id="c-cDown"></button>
+    <button id="c-cUp"></button><button id="c-cLeft"></button><button id="c-cRight"></button><button id="c-cDown"></button><button id="c-mod"></button>
   </div>
   <div class="desc" id="c-warn"></div>
   <button id="c-reset">Reset</button>
