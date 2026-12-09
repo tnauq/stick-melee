@@ -82,7 +82,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
     <button id="c-left"></button><button id="c-right"></button><button id="c-up"></button>
     <button id="c-down"></button><button id="c-jump"></button><button id="c-attack"></button>
     <button id="c-special"></button><button id="c-shield"></button><button id="c-grab"></button>
-    <button id="c-cUp"></button><button id="c-cLeft"></button><button id="c-cRight"></button><button id="c-cDown"></button>
+    <button id="c-cUp"></button><button id="c-cLeft"></button><button id="c-cRight"></button><button id="c-cDown"></button><button id="c-mod"></button>
   </div>
   <div class="desc" id="c-warn"></div>
   <button id="c-reset">Reset</button>
@@ -1178,14 +1178,14 @@ const inState = [mkInState(), mkInState()];
 // Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
 const KEYMAP_1P = { left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], jump: ['KeyI'],
   attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft', 'ShiftRight'], grab: ['KeyZ'],
-  cUp: ['Numpad8'], cLeft: ['Numpad4'], cRight: ['Numpad6'], cDown: ['Numpad2'] };
+  cUp: ['Numpad8'], cLeft: ['Numpad4'], cRight: ['Numpad6'], cDown: ['Numpad2'], mod: ['AltLeft'] };
 const KEYMAPS_2P = [ // P1 has jump
-  { left: ['KeyA'], right: ['KeyD'], up: ['KeyW'], down: ['KeyS'], jump: ['KeyI'], attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft'], grab: ['KeyZ'] },
+  { left: ['KeyA'], right: ['KeyD'], up: ['KeyW'], down: ['KeyS'], jump: ['KeyI'], attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft'], grab: ['KeyZ'], mod: ['AltLeft'] },
   { left: ['ArrowLeft'], right: ['ArrowRight'], up: ['ArrowUp'], down: ['ArrowDown'], attack: ['Numpad1', 'Comma'], special: ['Numpad2', 'Period'],
-    shield: ['Numpad3', 'Slash', 'ShiftRight'], grab: ['Numpad0', 'Semicolon'] }
+    shield: ['Numpad3', 'Slash', 'ShiftRight'], grab: ['Numpad0', 'Semicolon'], mod: ['AltRight'] }
 ];
 function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
-const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown'];
+const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown', 'mod'];
 function activeKeymap(set) {
   const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
   const out = Object.assign({}, base);
@@ -1215,7 +1215,7 @@ function refreshControls() {
 }
 
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
-const STICK = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5 };
+const STICK = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5, kbHalf: 0.5 };
 function sampleP1Input(p, slot = 0) {
   const S = inState[slot], two = isTwoP();
   const KM = activeKeymap(two ? '2p' + slot : '1p');
@@ -1234,6 +1234,8 @@ function sampleP1Input(p, slot = 0) {
   let analog = slot === 0 && joyActive && Math.hypot(joyDx, joyDy) > (settings.touchDeadzone ?? STICK.activeTouch);
   let stickX = analog ? joyDx : kx;
   let stickY = analog ? joyDy : ky;
+  const halfTilt = !analog && any(KM.mod || []);   // M1-MOV-03b: keyboard modifier = half tilt (middle walk, no dash, no tap-jump)
+  if (halfTilt) { stickX *= STICK.kbHalf; stickY *= STICK.kbHalf; }
   // Gamepad (standard mapping, first connected). ORs with keyboard/touch.
   let gpAttack = false, gpSpecial = false, gpJump = false, gpGrab = false, gpShield = false, cstick = null, cstickHeld = null;
   if (typeof navigator !== 'undefined' && navigator.getGamepads) {
@@ -1294,14 +1296,14 @@ function sampleP1Input(p, slot = 0) {
   if (analog) { dropFlick = stickY >= 0.6875 && S.downLow <= 2 && !S.dropHeld; }
   else if (ky > 0 && !(S.prevKy > 0)) { dropFlick = S.downTapAge <= 15; S.downTapAge = 0; }
   S.dropHeld = stickY >= 0.6875; S.prevKy = ky;
-  const tapJump = settings.tapJump !== false; const jump = (tapJump && (analog ? stickY < -STICK.smash : ky < 0)) || gpJump || !!T.jump || any(KM.jump || []);
+  const tapJump = settings.tapJump !== false; const jump = (tapJump && (analog ? stickY < -STICK.smash : ky < 0 && !halfTilt)) || gpJump || !!T.jump || any(KM.jump || []);
   const attackHeld = any(KM.attack) || T.attack || gpAttack;
   const grabHeld = any(KM.grab) || gpGrab || !!T.grab;
   const specialHeld = any(KM.special) || T.special || gpSpecial;
   p.input = {
     stickX, stickY, analog,
     move: Math.abs(stickX) > STICK.move ? stickX : 0,
-    dash: analog ? Math.abs(stickX) > STICK.smash : S.kbDash,
+    dash: analog ? Math.abs(stickX) > STICK.smash : S.kbDash && !halfTilt,
     up: stickY < -STICK.tilt,
     down: stickY > STICK.tilt,
     dropFlick,
@@ -3039,7 +3041,7 @@ bindButton('jbtn', () => { touch.jump = true; }, () => { touch.jump = false; });
 
 canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });
 
-const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight','Numpad0','Numpad1','Numpad2','Numpad3','Comma','Period','Slash','Semicolon']);
+const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight','Numpad0','Numpad1','Numpad2','Numpad3','Comma','Period','Slash','Semicolon','AltLeft','AltRight']);
 document.addEventListener('keydown', e => {
   SFX.unlock(); MUSIC.unlock();
   if (controlsOpen) {

@@ -1,3 +1,9 @@
+## 2026-12-09T17:16:07-06:00 [IMPLEMENT] M1-MOV-03b
+- Keyboard half-tilt modifier (default AltLeft / AltRight) halves stickX/Y for walk and tilts via STICK.kbHalf, disables dash and tap-jump while held.
+- Added mod to KEYMAP_1P, KEYMAPS_2P, BIND_ACTIONS, Controls button, GAME_KEYS, and kbHalf: 0.5 to STICK.
+- TODO: M1-MOV-03b: Left Alt + D = 2/3 walk within 0.02 for Stick/Brick/Zip, no dash/run; Alt + W stays grounded with input.up true; mod in BIND_ACTIONS with defaults.
+- Deviation: none
+
 ## 2026-12-09T17:14:50-06:00 [IMPLEMENT] M1-CPU-01b1a2
 - CPU brain moved to input phase: cpuThink now called before physics, writes only input via cpuBlankInput and cpuStick; training dummies and shield by input; old end-of-simStep CPU block deleted.
 - Hitstun DI uses cpuStick and skips dummies; shield press derived at end of cpuThink; controlPlayer called for CPU when enabled.
