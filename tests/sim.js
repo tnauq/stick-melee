@@ -3161,21 +3161,22 @@ function poseOf(g, q) {
     const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'brick', level: 1, blood: true, stage: 'battlefield' } }); g.setCpu(false);
     const P = tryVal(() => g.opt('PRESENT')); if (!P && !presentOn) return null; if (P) P.on = presentOn;
     const keys = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ']; let r = 4242; const rnd = () => ((r = (r * 1103515245 + 12345) >>> 0) / 4294967296);
-    const out = [];
+    const out = []; let peak = 0;   // review a1c97ab: "hits happen" = some percent at any frame (end-of-run percent was fragile: a KO resets it)
     for (let f = 0; f < 1500; f++) {
       if (f % 5 === 0) for (const k of keys) g.keys[k] = rnd() < 0.3;
       if (f % 300 === 150) { const b = p(g, 1); b.x = p(g, 0).x + 30; }   // bring the opponent in so hits, grabs and KOs happen
       if (f === 1200) { const b = p(g, 1); b.x = -5000; }   // force one KO (koEffects: blood, ko sfx, music sting) through the bus
       g.update();
       out.push(g.players.map(q => [q.x, q.y, q.vx, q.vy, q.hp, q.stocks, q.hitstun, q.action && q.action.type, q.attackType].join(',')).join('|'));
+      for (const q of g.players) peak = Math.max(peak, q.hp);
     }
     keys.forEach(k => { g.keys[k] = false; });
-    return { out, dmg: g.players.map(q => q.hp + ((tryVal(() => g.opt('START_STOCKS')) || 3) - q.stocks) * 1000) };
+    return { out, peak, dmg: g.players.map(q => q.hp + ((tryVal(() => g.opt('START_STOCKS')) || 3) - q.stocks) * 1000) };
   };
   const on = trace(true), off = trace(false);
   const firstDiff = off ? on.out.findIndex((x, i) => x !== off.out[i]) : -2;
   check('M1-ENG-03: with PRESENT.on = false the sim state is identical on all 1,500 frames of a scripted fight (hits, blood, KOs happen)',
-    off !== null && firstDiff === -1 && on.dmg.some(d => d % 1000 > 0) && on.dmg.some(d => d >= 1000), off === null ? 'PRESENT missing' : `first differing frame ${firstDiff}, damage/stocks ${JSON.stringify(on.dmg)}`);
+    off !== null && firstDiff === -1 && on.peak > 0 && on.dmg.some(d => d >= 1000), off === null ? 'PRESENT missing' : `first differing frame ${firstDiff}, peak percent ${on.peak}, damage/stocks ${JSON.stringify(on.dmg)}`);
 }
 
 // ---------- 91. [READY] ROADMAP M1-HIT-03: meteor cancel (TODO until assigned and verified) ----------

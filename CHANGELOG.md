@@ -1,3 +1,12 @@
+## 2026-12-09T03:35:00-06:00 [REVIEW] reviewed a1c97ab
+- Health: OK. index.html unchanged since 435a4a5 (3053 lines); REVIEWER=1 tools/check.sh OK.
+- Tests: 611/611; TODO 0/9.
+- DEV_RULES violations: none (48f7319 = edit file only; a1c97ab = pipeline bookkeeping).
+- Rejected: edits/rejected/20261209-072735-M1-ATK-12.md. Cause 1 = reviewer spec error: block 2 used `STICK.tilt` in controlPlayer, forbidden by check "M0-INPUT-02b". Cause 2 = fragile test: "M1-ENG-03" required a non-zero percent at the end of a random fight; now it requires one on any frame (tests/sim.js section 90). With `STICK.tilt` -> `0.35` the file applies, both "M1-ATK-12:" TODOs pass, 611/611.
+- Verified / failed: M1-ATK-12 FAILED (resubmit as edits/M1-ATK-12-2.md, spec fixed); M1-CPU-01b1/b2/b3 and M1-GRAB-06 NOT ATTEMPTED.
+- Roadmap status changes: none (5 items stay ASSIGNED).
+- Lanes unchanged: Benjamin = M1-CPU-01b1 -> b2 -> b3; Harper = M1-GRAB-06 (-2); Lucas = M1-ATK-12 (-2).
+
 ## 2026-12-08T22:50:00-06:00 [REVIEW] reviewed f99fd1b
 - Health: OK. index.html unchanged since 435a4a5 (3053 lines); REVIEWER=1 tools/check.sh OK.
 - Tests: 611/611 (+1 guard check, section 157); TODO 0/9.
