@@ -1,3 +1,25 @@
+function updateBlood() {
+  for (let i = blood.length - 1; i >= 0; i--) {
+    const b = blood[i], py = b.y;
+    b.vy += 0.45; b.vx *= 0.99; b.x += b.vx; b.y += b.vy;
+    let landed = false;
+    for (const plat of platforms) {
+      if (py <= plat.y && b.y >= plat.y && b.x >= plat.x && b.x <= plat.x + plat.w) {
+        decals.push({ x: b.x, y: plat.y, w: b.r * (1.4 + fxRandom() * 2) * (1 + Math.min(2, Math.abs(b.vx) * 0.12)), h: b.r * 0.5 + fxRandom() * 0.6, c: b.c });
+        if (decals.length > MAX_DECALS) decals.shift();
+        landed = true; break;
+      }
+    }
+    if (landed || b.y > WORLD_H + 300 || b.x < -400 || b.x > WORLD_W + 400) blood.splice(i, 1);
+  }
+}
+function drawBlood() {
+  for (const d of decals) { ctx.fillStyle = d.c; ctx.beginPath(); ctx.ellipse(d.x, d.y + 0.5, d.w, d.h, 0, 0, Math.PI * 2); ctx.fill(); }
+  for (const b of blood) { ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); }
+}
+
+// KO: blast from the point where the player left the screen, white flash, big shake, brief slow motion.
+let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0;
 const IMPACT_KB = 120;
 function koEffects(p) {
   const x = Math.max(VIEW.x + 30, Math.min(VIEW.x + VIEW.w - 30, p.x));

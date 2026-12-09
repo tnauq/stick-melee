@@ -58,6 +58,7 @@ function actionPose(p) {
     case 'knockdown': return { arms: A(10, 10, -10, 10), fk: [5, 0, -5, 0], drop: 34, tilt: -90 * p.facing };
     case 'jabreset': { const e = ease(Math.min(1, f * 1.4)); return { arms: A(-40, 20, -60, 30), fk: [10 + 40 * (1 - e), 10 + 70 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
     case 'getup': { const e = ease(f); return { arms: A(60, 90, 40, 90), fk: [10 + 50 * (1 - e), 10 + 90 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
+    case 'ledgejump': return { arms: A(170, 10, 150, 20), fk: [60, 100, 10, 30], drop: 0, tilt: -6 };
     case 'ledgegetup': return { arms: A(130 - 90 * f, 30 + 30 * f, 120 - 90 * f, 30 + 30 * f), fk: [70 * (1 - f) + 10, 110 * (1 - f) + 10, 20, 60 * (1 - f) + 10], drop: 0, tilt: -10 * (1 - f) };
     case 'ledgeattack': {
       const lt = a.t - (a.dur - 40);   // 100%+: the 20 extra frames are a longer climb; the kick stays on the hit frames (dur-16..dur-13)

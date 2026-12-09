@@ -1,3 +1,31 @@
+const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
+function ledgeOptions(p) {
+  const inp = p.input || {};
+  const side = ledgeSide(p), toward = -side;
+  let opt = null;
+  if (p.ledgeT >= LEDGE_HANG_MAX) opt = 'drop';
+  else if (isCpu(p)) {
+    if (p.ledgeT >= p.cpuLedgeWait) opt = ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];
+  } else if (p.ledgeT >= 6) {
+    if (inp.jumpPressed) opt = 'jump';
+    else if (inp.attackPressed || inp.specialPressed) opt = 'attack';
+    else if (inp.shieldPressed) opt = 'roll';
+    else if (inp.move * toward > 0.3) opt = 'getup';
+    else if (inp.move * side > 0.3 || inp.down) opt = 'drop';
+  }
+  if (!opt) return false;
+  p.ledge = false; p.fastFalling = false;
+  if (opt === 'jump') { startAction(p, 'ledgejump', { side, x0: p.x, y0: p.y, dur: p.hp >= 100 ? 20 : 15 }); p.facing = toward; }
+  else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = p.ledgeT >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }
+  else {
+    const type = opt === 'getup' ? 'ledgegetup' : opt === 'roll' ? 'ledgeroll' : 'ledgeattack';
+    startAction(p, type, { side, x0: p.x, y0: p.y, dur: ACTIONS[type].dur + (p.hp >= 100 ? LEDGE_SLOW_EXTRA : 0) });
+    p.facing = toward;
+  }
+  return true;
+}
+
+// Inputs that matter during an action. Returns true if the action consumed the frame.
 function actionInput(p, inp) {
   const a = p.action;
   if (a.type === 'runturn' && inp.jumpPressed) { p.facing = a.dir; p.action = null; p.jumpsquat = 1; return; }
@@ -226,25 +254,3 @@ function spawnBlood(x, y, n, dx, dy, power) {
       r: 1.4 + fxRandom() * 2.2, c: BLOOD_COLORS[Math.floor(fxRandom() * BLOOD_COLORS.length)] });
   }
 }
-function updateBlood() {
-  for (let i = blood.length - 1; i >= 0; i--) {
-    const b = blood[i], py = b.y;
-    b.vy += 0.45; b.vx *= 0.99; b.x += b.vx; b.y += b.vy;
-    let landed = false;
-    for (const plat of platforms) {
-      if (py <= plat.y && b.y >= plat.y && b.x >= plat.x && b.x <= plat.x + plat.w) {
-        decals.push({ x: b.x, y: plat.y, w: b.r * (1.4 + fxRandom() * 2) * (1 + Math.min(2, Math.abs(b.vx) * 0.12)), h: b.r * 0.5 + fxRandom() * 0.6, c: b.c });
-        if (decals.length > MAX_DECALS) decals.shift();
-        landed = true; break;
-      }
-    }
-    if (landed || b.y > WORLD_H + 300 || b.x < -400 || b.x > WORLD_W + 400) blood.splice(i, 1);
-  }
-}
-function drawBlood() {
-  for (const d of decals) { ctx.fillStyle = d.c; ctx.beginPath(); ctx.ellipse(d.x, d.y + 0.5, d.w, d.h, 0, 0, Math.PI * 2); ctx.fill(); }
-  for (const b of blood) { ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); }
-}
-
-// KO: blast from the point where the player left the screen, white flash, big shake, brief slow motion.
-let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0;

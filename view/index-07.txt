@@ -37,6 +37,7 @@ const ACTIONS = {
   runturn:     { dur: RUNTURN_FRAMES },
   runbrake:    { dur: 18 },                // run brake (skid), actionable with jump/shield early
   ceiltech:    { dur: 18, inv: [0, 14] },
+  ledgejump:   { dur: 15, inv: [1, 19] },             // ledge jump climb (Melee: intangible 1-14, airborne frame 15; 100%+: dur 20)
 };
 const ROLL_DIST = 74;
 const SPECIAL_COLOR = '#ff4fd8';
@@ -175,6 +176,13 @@ function stepAction(p) {
       skipPhysics = true;
       break;
     }
+        case 'ledgejump': {
+          if (a.y0 == null) { a.x0 = p.x; a.y0 = p.y; }
+          p.x = a.x0; p.y = a.y0 + (main.y - 50 - a.y0) * Math.min(1, a.t / a.dur);
+          p.vx = 0; p.vy = 0; p.onGround = false; skipPhysics = true;
+          if (a.t >= a.dur) { p.vy = -15; p.jumps = p.s.airJumps; if (a.side) p.facing = -a.side; }
+          break;
+        }
     case 'ledgegetup': case 'ledgeroll': case 'ledgeattack': {
       const edgeX = a.side < 0 ? main.x : main.x + main.w;
       const inward = -a.side, D = a.type === 'ledgeroll' ? 90 : 34;
@@ -241,31 +249,3 @@ function onLand(p, was) {
 
 // Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
 // Melee rules: auto-drop after LEDGE_HANG_MAX frames; at 100%+ the getup/roll/attack take LEDGE_SLOW_EXTRA more frames (same intangibility).
-const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
-function ledgeOptions(p) {
-  const inp = p.input || {};
-  const side = ledgeSide(p), toward = -side;
-  let opt = null;
-  if (p.ledgeT >= LEDGE_HANG_MAX) opt = 'drop';
-  else if (isCpu(p)) {
-    if (p.ledgeT >= p.cpuLedgeWait) opt = ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];
-  } else if (p.ledgeT >= 6) {
-    if (inp.jumpPressed) opt = 'jump';
-    else if (inp.attackPressed || inp.specialPressed) opt = 'attack';
-    else if (inp.shieldPressed) opt = 'roll';
-    else if (inp.move * toward > 0.3) opt = 'getup';
-    else if (inp.move * side > 0.3 || inp.down) opt = 'drop';
-  }
-  if (!opt) return false;
-  p.ledge = false; p.fastFalling = false;
-  if (opt === 'jump') { p.vy = -15; p.jumps = p.s.airJumps; p.facing = toward; }
-  else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = p.ledgeT >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }
-  else {
-    const type = opt === 'getup' ? 'ledgegetup' : opt === 'roll' ? 'ledgeroll' : 'ledgeattack';
-    startAction(p, type, { side, x0: p.x, y0: p.y, dur: ACTIONS[type].dur + (p.hp >= 100 ? LEDGE_SLOW_EXTRA : 0) });
-    p.facing = toward;
-  }
-  return true;
-}
-
-// Inputs that matter during an action. Returns true if the action consumed the frame.
