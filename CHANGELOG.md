@@ -1,3 +1,9 @@
+## 2026-12-09T17:14:50-06:00 [IMPLEMENT] M1-CPU-01b1a2
+- CPU brain moved to input phase: cpuThink now called before physics, writes only input via cpuBlankInput and cpuStick; training dummies and shield by input; old end-of-simStep CPU block deleted.
+- Hitstun DI uses cpuStick and skips dummies; shield press derived at end of cpuThink; controlPlayer called for CPU when enabled.
+- TODO: M1-CPU-01b1a2: cpuThink on >=95% updates before physics loop, c.cpu no c.cpuMem, shield dummy 120+/600, 10+ shield drops 0 to idle, no p2. writes in simStep.
+- Deviation: none
+
 ## 2026-12-09T16:46:20-06:00 [REVIEW] reviewed 34e4c68
 - Health: OK. index.html 3081 lines, unchanged since 92d34ed; script parses; `REVIEWER=1 bash tools/check.sh` OK.
 - Tests: 628/628; TODO 0/13 at 34e4c68 (all fail as expected).
