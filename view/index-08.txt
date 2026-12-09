@@ -19,7 +19,8 @@ function ledgeOptions(p) {
   else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = p.ledgeT >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }
   else {
     const type = opt === 'getup' ? 'ledgegetup' : opt === 'roll' ? 'ledgeroll' : 'ledgeattack';
-    startAction(p, type, { side, x0: p.x, y0: p.y, dur: ACTIONS[type].dur + (p.hp >= 100 ? LEDGE_SLOW_EXTRA : 0) });
+    const d = actionData(p, type), b = p.hp >= 100 && d.slow ? d.slow : d;
+    startAction(p, type, { side, x0: p.x, y0: p.y, dur: b.dur, inv: b.inv, hitWin: b.hitWin });
     p.facing = toward;
   }
   return true;

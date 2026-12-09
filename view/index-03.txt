@@ -161,7 +161,7 @@ function updateTrail(p) {
   } else if (p.action) {
     const a = p.action;
     swinging = (a.type === 'grab' && a.t >= 6 && a.t <= 11) || (a.type === 'pummel' && a.t >= 5 && a.t <= 10) ||
-               (a.type === 'throw' && a.t >= 5 && a.t <= 10) || (a.type === 'ledgeattack' && a.t - (a.dur - 40) >= 22 && a.t - (a.dur - 40) <= 30);
+               (a.type === 'throw' && a.t >= 5 && a.t <= 10) || (a.type === 'ledgeattack' && a.t >= (a.hitWin || [25, 34])[0] - 3 && a.t <= (a.hitWin || [25, 34])[1]);
   }
   if (swinging) {
     const tp = p.attackType === 'dtilt' && p.leg ? feetWorld(p)[0] : p.hand;   // the sweep's trail is the foot

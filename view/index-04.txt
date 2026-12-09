@@ -61,9 +61,9 @@ function actionPose(p) {
     case 'ledgejump': return { arms: A(170, 10, 150, 20), fk: [60, 100, 10, 30], drop: 0, tilt: -6 };
     case 'ledgegetup': return { arms: A(130 - 90 * f, 30 + 30 * f, 120 - 90 * f, 30 + 30 * f), fk: [70 * (1 - f) + 10, 110 * (1 - f) + 10, 20, 60 * (1 - f) + 10], drop: 0, tilt: -10 * (1 - f) };
     case 'ledgeattack': {
-      const lt = a.t - (a.dur - 40);   // 100%+: the 20 extra frames are a longer climb; the kick stays on the hit frames (dur-16..dur-13)
-      if (lt < 22) return { arms: A(130 - 80 * f, 30, 120 - 80 * f, 30), fk: [70 * (1 - f * 1.5) + 10, 100, 20, 50], drop: 0, tilt: -8 };
-      const kick = lt <= 30;
+          const hw = a.hitWin || [25, 34];   // the kick is drawn from 3 frames before the hit window to its end
+          if (a.t < hw[0] - 3) return { arms: A(130 - 80 * f, 30, 120 - 80 * f, 30), fk: [70 * (1 - f * 1.5) + 10, 100, 20, 50], drop: 0, tilt: -8 };
+          const kick = a.t <= hw[1];
       return { arms: A(-30, 40, -50, 40), fk: kick ? [85, 0, -10, 20] : [40, 60, -10, 20], drop: 0, tilt: kick ? -14 : 0 };
     }
   }
