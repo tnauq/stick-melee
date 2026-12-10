@@ -1,3 +1,8 @@
+## 2026-12-09T18:36:09-06:00 [REVIEW] verify run, reviewed c26c1b8
+- Health OK: index.html 3070 -> 3076 lines (`df85700`), check.sh OK, no DEV_RULES violations.
+- Tests 637/637: M1-HIT-08 VERIFIED (diff = the 7 spec blocks; 3/3 TODO lines pass), promoted to check(), dropped from pass-order, ROADMAP DONE df85700.
+- No rejected edit files. Benjamin (M1-CPU-01b1b, M1-CPU-01b2) and Lucas (M1-ATK-04) still have open items; no Backlog refill.
+
 ## 2026-12-09T18:13:25-06:00 [IMPLEMENT] M1-HIT-08
 - Add respawn action: frozen on platform at main.y-160, invincible 120 after leave, max 300f, CPU leaves at 20f, any input leaves.
 - TODO: M1-HIT-08: respawn action exists, y0 = main.y - 160, 120 invincible frames left 90 updates after KO leave.

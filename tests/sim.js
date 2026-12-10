@@ -5033,15 +5033,15 @@ function respawnRun(opts = {}) {
     g.keys.KeyJ = true; g.update(); const r = { act: v.action && v.action.type, atk: v.attackType || (v.pending && v.pending.kind === 'A' ? 'pending:A' : null), air: !v.onGround };   /* an A press first opens p.pending (direction window), as for any airborne player */ g.keys.KeyJ = false; return r; })();
   const hit = (() => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), v = p(g, 1); v.stocks = 3; v.x = -3000; g.update(); steps(g, 90);
     const hp0 = v.hp, onP = !!(v.action && v.action.type === 'respawn'); g.opt('applyHit')(a, v, 10, 30, 45, 100); return { onP, dmg: v.hp - hp0, still: !!(v.action && v.action.type === 'respawn'), atkLag: a.hitstop }; })();
-  todo('M1-HIT-08: a KO\'d player (stocks left) reappears in action "respawn" over the stage, feet 115-125 above the main stage top, and with no input stays frozen there (y drift < 0.01), invincible (>= 118) and not intangible, for 298-301 frames; the platform (a fillRect 50-80 wide at the feet) is drawn; after the timeout it falls with 118-120 invincible frames left',
+  check('M1-HIT-08: a KO\'d player (stocks left) reappears in action "respawn" over the stage, feet 115-125 above the main stage top, and with no input stays frozen there (y drift < 0.01), invincible (>= 118) and not intangible, for 298-301 frames; the platform (a fillRect 50-80 wide at the feet) is drawn; after the timeout it falls with 118-120 invincible frames left',
     wait.act === 'respawn' && wait.x0in && wait.y0 >= -165 && wait.y0 <= -155 && wait.yDrift < 0.01 && wait.invMin >= 118 && wait.intang === 0 && wait.maxT >= 298 && wait.maxT <= 301 && wait.rects >= 1 && wait.after.act !== 'respawn' && wait.after.inv >= 118 && wait.after.inv <= 120,
     JSON.stringify(wait));
-  todo('M1-HIT-08: a human leaves the platform on input, and that input acts: D -> off the platform within 2 updates and moving right; W -> a jump on the same update (vy < 0, one midair jump used); A -> an aerial on the same update; a hit on the platform connects (attacker hitlag) but deals no damage',
+  check('M1-HIT-08: a human leaves the platform on input, and that input acts: D -> off the platform within 2 updates and moving right; W -> a jump on the same update (vy < 0, one midair jump used); A -> an aerial on the same update; a hit on the platform connects (attacker hitlag) but deals no damage',
     stick.a0 === 'respawn' && stick.t0 >= 40 && stick.left >= 1 && stick.left <= 2 && stick.vx > 0 && stick.inv >= 115 &&
     jumpOff.act !== 'respawn' && jumpOff.vy < 0 && jumpOff.jumps[1] === jumpOff.jumps[0] - 1 && atkOff.act !== 'respawn' && atkOff.atk !== null && atkOff.air &&
     hit.onP && hit.dmg === 0 && hit.atkLag > 0,
     JSON.stringify({ stick, jumpOff, atkOff, hit }));
-  todo('M1-HIT-08: a CPU leaves the respawn platform after 20 frames (estimate) with 118-120 invincible frames left',
+  check('M1-HIT-08: a CPU leaves the respawn platform after 20 frames (estimate) with 118-120 invincible frames left',
     cpu.act === 'respawn' && cpu.maxT >= 19 && cpu.maxT <= 22 && cpu.after.act !== 'respawn' && cpu.after.inv >= 118 && cpu.after.inv <= 120, JSON.stringify(cpu));
 }
 
