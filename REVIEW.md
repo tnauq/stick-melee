@@ -1,14 +1,16 @@
 # Stick Melee Review
-Reviewed commit: 3f4c89c   Review time: 2026-12-10T04:45:00-06:00   Run: spec
+Reviewed commit: d3aed4a   Review time: 2026-12-10T05:30:00-06:00   Run: verify
 Last spec run: 3f4c89c
-Health: OK (index.html 3084 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at 3f4c89c)
+Health: OK (index.html 3086 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at d3aed4a)
 Tests: 650/650 (node tests/sim.js); TODO 0/7 (assigned items, not counted)
-Roadmap: M0 48/49, M1 77/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (M1-ATK-03 DONE this run)
-DEV_RULES violations since last review (beff064): none. `a69e10f` only creates edits/M1-ATK-03.md; `14aeda8`, `c46232f` apply-edits; `f78ea50`, `3f4c89c` state; `e4f23fd` verify review. index.html 3080 -> 3084 lines.
+Roadmap: M0 48/49, M1 77/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10
+DEV_RULES violations since last review (3f4c89c): none. `3f3ce5c` only creates edits/M1-CPU-01b2b.md; `94852fc`, `0675b77` apply-edits; `dea9905`, `d3aed4a` state; `8ec7dd8` spec review. index.html 3084 -> 3086 lines.
+Needs spec run: item 1 M1-CPU-01b2b FAILED with the spec's exact change (see Previous items); Benjamin lane blocked (items 3, 4 wait on it).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 1. M1-CPU-01b2b | FAILED (`94852fc`), Needs spec run | Diff = the spec's 2 blocks exactly (drop line before the shield-punish comment, `|| inp.dropFlick` in the option line); no test-only code; 650/650 still pass. TODO "M1-CPU-01b2b:" fails 1 of 9: zip2 reaches the main stage at frame 126 (> 120), hit 144; other 8: down 25-92, hit 21-100. Trace zip2: the CPU ftilts / jabs the air on the platform for ~100 frames (attack dice at level 2 fire before the 10% drop roll succeeds on a free frame), drops at ~98, then falls 236 units (y 336 -> 572) in ~28 frames with a fair. The spec's change is too weak for level 2; needs a spec decision (e.g. drop roll before / suppressing the air attacks when the target is below, or a higher chance), not an implementer fix. |
 | 3. M1-ATK-03 | VERIFIED (`14aeda8`) | Diff = the spec's 5 blocks exactly (`kbTapJump` in sampleP1Input + `S.kbTapJump` carry, `jcUp` in the press block's pending, `p.pending.jcUp` -> `usmash` in chooseAttack before `if (heavy)`, C-stick up zeroes jumpsquat). No test-only code. Both TODO lines pass (I then W + J, I then Numpad8 -> `usmash`, never airborne, 3 fighters, run / stand); section 5 keyboard tap-jump up-tilt, JC grab, section 115 still pass. Promoted to check(); pass-order line dropped; ROADMAP DONE 14aeda8. |
 | 1. M1-CPU-01b3 | SKIPPED (`ea2cfb3`) -> traced and re-specified as item 3 | Re-applied the rejected edit file at 3f4c89c in a scratch copy and traced the 3 failing checks (no new game code written): "Item 2" 84/108 = all 24 misses at 0 jumps, 80 / 120 below the lip, 20 / 50 out: the 7-update B hold drops the CPU's head below the stage body's bottom and the up-B's take-off `vx = stickX * 4` carries it under the stage (bonk on the underside at y +160); "Item 1" level 0 = the CPU stood 1800 frames on the top platform above P1 (new item 1); RDAD-2 jumpsquatAir = a jump press on the airborne frame of a runturn sets jumpsquat in the air (new item 2, a human can do it too). |
 | 2. M1-CPU-01b4 | open (after item 3) | unchanged spec, renumbered 4. |

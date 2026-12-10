@@ -1,3 +1,9 @@
+## 2026-12-10T05:30:00-06:00 [REVIEW] verify run, reviewed d3aed4a
+- Health OK (index.html 3084 -> 3086 lines, check.sh OK); no DEV_RULES violations.
+- Tests 650/650; TODO 0/7.
+- M1-CPU-01b2b FAILED: applied diff matches the spec exactly, but section 172 fails for zip level 2 (main stage at frame 126 > 120; CPU attacks the air ~100 frames before the 10% drop roll lands). Needs spec run; Benjamin lane blocked.
+- No rejected edit files; Backlog empty, Lucas lane still has R3F4-1, M1-DEF-04a.
+
 ## 2026-12-10T05:16:21-06:00 [IMPLEMENT] M1-CPU-01b2b
 - CPU drops through soft platform when target is below (neutral branch, input only via dropFlick)
 - TODO: M1-CPU-01b2b: on the main stage within 120 frames and P1 hit within 600, 9 runs
