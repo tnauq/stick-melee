@@ -1,3 +1,12 @@
+## 2026-12-10T00:15:23-06:00 [IMPLEMENT] M1-CPU-01b2
+- cpuThink neutral branch: facing write replaced by jumpHold decrement for full hop
+- movement: direct c.vx replaced by cpuStick (dash/walk/turn; back-pedal removed)
+- jump: direct c.vy replaced by jump button + M.jumpHold for jumpsquat
+- grab/OoS/smash: direct startAction/startAttack replaced by input presses (grabPressed, shield+edge, cstick)
+- normals: startAttack replaced by stick + attackPressed (chooseAttack selects)
+- TODO: M1-CPU-01b2: no neu-class change in 1000+ calls; 10+ take-offs, 0 without jumpsquat
+- Deviation: none
+
 ## 2026-12-09T23:30:00-06:00 [REVIEW] verify run, reviewed 98cad2b
 - Health OK (index.html 3083 lines, `REVIEWER=1 bash tools/check.sh` OK); no DEV_RULES violations (457d2d1 edits file only, e293ec3 apply-edits).
 - Tests 645/645; TODO 0/5.
