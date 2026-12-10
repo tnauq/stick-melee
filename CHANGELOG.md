@@ -1,3 +1,9 @@
+## 2026-12-10T06:18:03-06:00 [IMPLEMENT] M1-DEF-04a
+- neutral/side A/B press no longer cancels jumpsquat (only up + A/B does)
+- TODO: M1-DEF-04a:
+- TODO: M1-DEF-04a (guard):
+- Deviation: none
+
 ## 2026-12-10T06:17:40-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b2b
 - The exact 2-block change from REVIEW.md is already present in cpuThink (from prior apply 94852fc).
 - TODO: M1-CPU-01b2b: fails as previously traced (level 2 attacks air ~100 frames before 10% drop succeeds).
