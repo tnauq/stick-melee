@@ -474,7 +474,7 @@ done when: tests: alternating flicks every 8 frames for 120 frames keep the play
 phone: stick past `STICK.dash` (touch radius mapped). Quick left-right swipes dash-dance.
 
 ### M1-MOV-02 Run, run brake, run turnaround
-status: ASSIGNED ec8cd9a (part a DONE 226f87b, verified spec run ec8cd9a: per-fighter runbrake / runturn dur 18/22/15 and 20/24/18 (estimate), shield and grab out of run brake, section 178. Part b M1-MOV-02b (Lucas): up-smash out of run brake (up + A or C-stick up, uncharged), section 181. Crouch from run: with M1-MOV-05)
+status: DONE 339f2da (part b M1-MOV-02b verified review 17be435: up-smash out of run brake, section 181; part a DONE 226f87b, verified spec run ec8cd9a: per-fighter runbrake / runturn dur 18/22/15 and 20/24/18 (estimate), shield and grab out of run brake, section 178. Crouch from run: with M1-MOV-05)
 area: move   deps: M1-MOV-01   size: M
 why: Missing states. In Melee, releasing the stick during run gives a run brake (skid, Fox 18 frames [verify]). Reversing gives a run turnaround (slower, with its own frames). From both you can jump, shield, or crouch (crouch from run is immediate).
 spec: States `runbrake` (per-fighter frames, can act with jump, shield, upsmash, grab), `runturn`. Crouch from run cancels into `crouch`. The jump and shield cancels are what make "run → shield → wavedash" work.
@@ -496,7 +496,7 @@ spec: `turn` state (Melee: 11 frames for every character, SmashWiki "Turn"; no w
 done when: tests: pivot fsmash moves ≥ 15 units in the old direction while facing the new one.
 
 ### M1-MOV-05 Crouch, crawl, crouch-walk exclusion
-status: ASSIGNED ec8cd9a (part a M1-MOV-05a (Benjamin; draft proposals/done/M1-MOV-05.md): squat / standup states via p.crouchT / p.standT, SQUAT_FRAMES 3, STANDUP_FRAMES 6 (estimate, GDD deviations), section 180. Crawl waits for the M2 crawl fighters (M1-MOV-14))
+status: TODO (part a M1-MOV-05a DONE 90e4695, verified review 17be435: squat / standup states via p.crouchT / p.standT, SQUAT_FRAMES 3, STANDUP_FRAMES 6 (estimate, GDD deviations), section 180. Crawl waits for the M2 crawl fighters (M1-MOV-14))
 area: move   deps: -   size: S
 why: Melee crouch has an entry animation (squat), a held crouch and a stand-up animation (crouch-cancel works from the first frame). Some characters crawl (Luigi, Samus [verify]) when holding diagonal-down.
 spec: States `squat` (entry, 3 frames [verify]), `crouch`, `standup`. Per-fighter `crawl` flag (Slick and Shade get crawl).

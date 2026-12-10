@@ -546,7 +546,7 @@ function tumbleLand(tech, dirKey) {
   check('Shield within 20 frames before landing = tech (intangible)', t.a.action && t.a.action.type === 'tech' && t.g.isIntangible(t.a));
   const r = tumbleLand(true, 'ArrowRight'); const x0 = r.a.x; steps(r.g, 28);
   check('Tech + direction = tech roll', r.a.x - x0 > 30, `dx=${(r.a.x - x0).toFixed(0)}`);
-  const k = tumbleLand(false); steps(k.g, 70);
+  const k = tumbleLand(false); steps(k.g, 230);   // M1-DEF-06c: knockdown dur 180 + getup
   check('Knockdown gets up by itself (with intangible getup)', !k.a.action && k.a.onGround);
 }
 
@@ -5510,13 +5510,13 @@ function acLandAt(fighter, move, L, heavy = false) {
     if (head.slice(0, 3).join() !== 'squat,squat,squat' || head.slice(3).some(x => x !== 'crouch') || nsq !== 3) bad.push(f + ':squat');
     if (Math.abs(nst - 6) > 1 || tail[0] !== 'standup' || tail.slice(nst).some(x => x !== 'idle')) bad.push(f + ':standup');
   }
-  todo('M1-MOV-05a: holding down gives p.state squat on updates 1-3 then crouch; releasing gives standup for 6 (+-1) updates, then idle (Stick / Brick / Zip)', bad.length === 0, JSON.stringify({ bad, S }));
+  check('M1-MOV-05a: holding down gives p.state squat on updates 1-3 then crouch; releasing gives standup for 6 (+-1) updates, then idle (Stick / Brick / Zip)', bad.length === 0, JSON.stringify({ bad, S }));
   // walking out of the crouch: down released and right held on the same update -> no standup state while moving
   const g = scenario({ fighters: ['stick', 'stick'], p: [{ x: 500 }, { x: 1100 }] }).g, a = p(g, 0), w = [];
   for (let i = 0; i < 30; i++) { g.keys.KeyS = i < 15; g.keys.KeyD = i >= 15; g.update(); if (i >= 15) w.push(a.state + (Math.abs(a.vx) > 0.5 ? '+' : '')); }
   for (const k in g.keys) g.keys[k] = false;
   const sq = (() => { const q = scenario({ fighters: ['stick', 'stick'], p: [{ x: 640 }, { x: 1100 }] }).g; q.keys.KeyS = true; q.update(); const r = { st: p(q, 0).state, t: p(q, 0).crouchT }; q.keys.KeyS = false; return r; })();
-  todo('M1-MOV-05a: p.crouchT = 1 on the first crouching update (squat); a player that walks out of a crouch is never in standup while moving (|vx| > 0.5)',
+  check('M1-MOV-05a: p.crouchT = 1 on the first crouching update (squat); a player that walks out of a crouch is never in standup while moving (|vx| > 0.5)',
     sq.st === 'squat' && sq.t === 1 && !w.some(x => x === 'standup+') && w.some(x => x.endsWith('+')), JSON.stringify({ sq, w: w.join(',') }));
   // guard (passes at ec8cd9a, must stay): crouch cancel applies on a squat frame. Find the update the ftilt hits a standing P1, then press down 2 updates before it.
   const hitAt = downAt => { const q = boot(); ground(q); const at = p(q, 1), v = p(q, 0); at.x = v.x + 40; at.facing = -1; v.hp = 80; q.startAttack(at, 'ftilt');
@@ -5544,7 +5544,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     if (ua.before !== 'runbrake' || ua.act !== null || ua.atk !== 'usmash') bad.push(f + ':upA');
     if (cs.before !== 'runbrake' || cs.act !== null || cs.atk !== 'usmash') bad.push(f + ':cstick');
   }
-  todo('M1-MOV-02b: up + A (keyboard W + J, tap jump off) or C-stick up (Numpad8) pressed on run-brake frame 4 ends the brake and starts usmash on the same update (Stick / Brick / Zip)', bad.length === 0, JSON.stringify({ bad, R }));
+  check('M1-MOV-02b: up + A (keyboard W + J, tap jump off) or C-stick up (Numpad8) pressed on run-brake frame 4 ends the brake and starts usmash on the same update (Stick / Brick / Zip)', bad.length === 0, JSON.stringify({ bad, R }));
   const plain = brake('stick', { KeyJ: true });
   check('M1-MOV-02b (guard): A alone (no up) on run-brake frame 4 starts no up-smash', plain.before === 'runbrake' && plain.atk !== 'usmash', JSON.stringify(plain));
 }

@@ -1,14 +1,18 @@
 # Stick Melee Review
-Reviewed commit: ec8cd9a   Review time: 2026-12-10T16:30:00-06:00   Run: spec
+Reviewed commit: 17be435   Review time: 2026-12-10T17:32:09-06:00   Run: verify
 Last spec run: ec8cd9a
-Health: OK (index.html 3112 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at ec8cd9a)
-Tests: 679/679 (node tests/sim.js; M1-ATK-02c's 2 and M1-MOV-02's 2 TODO lines promoted, 1 test-side timing fix); TODO 0/5 (M1-MOV-05a, M1-DEF-06c, M1-MOV-02b, assigned, not counted)
-Roadmap: M0 48/49, M1 78/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (M1-ATK-02 DONE 71c262d; M1-MOV-02 part a DONE 226f87b, item stays ASSIGNED for part b)
-DEV_RULES violations since last review (bcad4b5; last spec run 523e338): none. `8c313d8`, `96ad177`, `990a72d` only create edits/ and proposals/ files; `71c262d` (M1-ATK-02c), `226f87b` (M1-MOV-02) apply-edits; state commits. index.html 3106 -> 3110 -> 3112 lines.
+Health: OK (index.html 3119 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at 17be435)
+Tests: 682/682 (node tests/sim.js; M1-MOV-05a's 2 and M1-MOV-02b's 1 TODO lines promoted; 1 old check's timing fixed for M1-DEF-06c); TODO 0/2 (M1-DEF-06c, assigned, not counted)
+Roadmap: M0 48/49, M1 79/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (M1-MOV-02 DONE 339f2da; M1-MOV-05 part a DONE 90e4695, item back to TODO for crawl)
+DEV_RULES violations since last review (ec8cd9a): none. `ff5bcb0`, `063e95c` only create edits/ and proposals/ files; `90e4695` (M1-MOV-05a), `339f2da` (M1-MOV-02b) apply-edits; state / edits commits. index.html 3112 -> 3118 -> 3119 lines.
+Needs spec run: Benjamin empty (Backlog 0 [READY]); proposals/M1-MOV-04.md waits for review.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 1. M1-MOV-05a | VERIFIED (`90e4695`, file `M1-MOV-05a.md`) | Diff = the spec's 6 blocks exactly (STATES + squat / standup, SQUAT_FRAMES 3 / STANDUP_FRAMES 6, deriveState 2 lines, controlPlayer crouchT / standT lines, legTarget stance ramp). No test-only code. Section 180: squat updates 1-3 then crouch, standup 6 then idle, Stick / Brick / Zip; never standup while moving. 2 lines promoted. |
+| 3. M1-MOV-02b | VERIFIED (`339f2da`, file `M1-MOV-02b.md`) | Diff = the spec's 1 line in actionInput. No test-only code. Section 181: usmash on the press update from W + J and Numpad8, action null, 3 fighters; guard (A alone) passes. 1 line promoted. |
+| 2. M1-DEF-06c | REJECTED by CI, reviewer-side, fixed (`edits/rejected/20261210-231832-M1-DEF-06c.md`) | Edit copied correctly (block 2's indentation differs from the spec, harmless). Only failure: old check 'Knockdown gets up by itself' (tests/sim.js ~line 548) stepped 70 updates, shorter than the new 180-frame lying; now steps 230. With the rejected file applied locally: 682 passed, 0 failed, both M1-DEF-06c TODO lines pass (lying 179 for 3 fighters; 200 CPU knockdowns auto 0, mean 25, min 10, getup 46 / rolls 36+58 / getup attack 60). Resubmit the same edit file unchanged. |
 | 2. M1-ATK-02c | VERIFIED (`71c262d`, file `M1-ATK-02c.md`) | Diff = the spec's 7 blocks exactly (attacks.rapidjab 3/1/6 1 dmg 5/30 361 cycle 3; HITBOXES / ATTACK_ARMS rapidjab; JAB_END stick / zip; Zip moves.rapidjab cycle 2 kbg 25; held-A jab2 -> rapid; loop line clears hitLog). No test-only code. Loop: Stick active every 3, Zip every 2, ends 6 / 5 updates after release. Connect line failed only on the test: its second A press (update 4) fell inside jab 1's hitstop (updates 3-7), where controlPlayer drops presses, so jab 2 never started; press moved to update 8 -> Stick 5, 6, then 1% rapid hits every 6 updates (hit + 3 hitstop). 2 lines promoted. |
 | 4. M1-MOV-02 | VERIFIED (`226f87b`, file `M1-MOV-02.md`) | Diff = the spec's 4 blocks (FIGHTERS actions runbrake / runturn Stick 18/20, Brick 22/24, Zip 15/18; shield and grab lines after the run-brake jump line). No test-only code. Counts 17/19, 21/23, 14/17; shield / grab on brake frame 4 for 3 fighters. 2 lines promoted. Up-smash out of run brake (ROADMAP spec) was left out: now item 3 (M1-MOV-02b). |
 | Draft `M1-DEF-06c-2` | -> item 2 (proposals/done/) | Core right (dur 180 + CPU choice in one item). Fixed: `Math.random() < 0.4` per frame decides on lying frame ~16 almost always (its "~60% auto getup" was wrong); now 6% per frame from frame 10 and a uniform 4-way pick (getup / roll toward / roll away / getup attack); the stepAction anchor is not needed (end-of-action getup stays). |
@@ -18,12 +22,12 @@ DEV_RULES violations since last review (bcad4b5; last spec run 523e338): none. `
 | Seams / play-test | 1 finding, no bug | Diff 523e338..ec8cd9a read as one change. Presses inside hitlag are dropped (`p.pending = null` in controlPlayer's stun return), so a mashed jab 2 press during jab 1's 4-frame hitlag is lost; Melee also processes no interrupts during hitlag, so kept (recorded here, no item). Rapid jab on a pinned victim: 1% every 6 updates (hit + 3 hitstop), no stuck state; `hitLog` is per attack and cleared only by the rapidjab loop. M1-MOV-02's `actions` overrides merge with Stick's / Brick's existing spotdodge / roll entries (section 178 + spot dodge checks pass). Fuzz, RDAD-2, R634-3 pass. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-MOV-05a; Lucas = M1-DEF-06c, M1-MOV-02b; Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
+Lanes: Benjamin = none (Needs spec run: Benjamin empty, Backlog has 0 [READY] items); Lucas = M1-DEF-06c (resubmit the rejected file unchanged; test fixed); Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
 Base: ec8cd9a. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at ec8cd9a and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. No two items share a SEARCH line or a function line (checked: item 1 = STATES / deriveState / controlPlayer's crouch lines / the stance line; item 2 = ACTIONS.knockdown / cpuThink; item 3 = actionInput).
 If a check fails on something your item does not touch, submit `ITEM: SKIPPED <ID>` with the check's JSON instead of adding unrelated fixes: the reviewer traces it.
 
-### 1. M1-MOV-05a: crouch entry (squat) and stand-up states (ROADMAP M1-MOV-05, part a)
+### 1. [DONE 90e4695] M1-MOV-05a: crouch entry (squat) and stand-up states (ROADMAP M1-MOV-05, part a)
 - Lane: Benjamin | After: none. Edit sites: `STATES` and `deriveState` (`view/index-01.txt`), `isCrouched` stance line in `legTarget` (`view/index-03.txt`), two lines of `controlPlayer` (`view/index-06.txt`). No other item of this pass touches them.
 - Why: section 180 at ec8cd9a: holding down gives p.state 'crouch' on the first update and releasing gives 'idle' at once (trace `crouch x20, idle x12`); there is no `p.crouchT`. Melee has Squat (entry), SquatWait and SquatRv (stand up); crouch cancel works from the first squat frame. Frame counts not found (owner decision 27): estimate SQUAT_FRAMES 3, STANDUP_FRAMES 6 (GDD deviations).
 - Change (6 blocks):
@@ -37,6 +41,7 @@ If a check fails on something your item does not touch, submit `ITEM: SKIPPED <I
 - Done when: the 2 TODO lines "M1-MOV-05a:" pass (section 180: squat on updates 1-3 then crouch, standup 6 +-1 then idle, Stick / Brick / Zip; crouchT 1 on the first crouch update; never 'standup' while moving); "M1-MOV-05a (guard)", section 148 (M1-ENG-02, now accepting the 20 states), "Crouch cancel" (section ~20) and "Part A: crouching lowers the capsule top" still pass; G1, G2, G5.
 
 ### 2. M1-DEF-06c: lying time and the CPU's knockdown choice (ROADMAP M1-DEF-06, part c)
+- Verify run 17be435: CI rejection was reviewer-side (old knockdown check stepped only 70 updates); test fixed. Resubmit `edits/rejected/20261210-231832-M1-DEF-06c.md`'s blocks unchanged as `edits/M1-DEF-06c.md`. Anchors still occur once.
 - Lane: Lucas | After: none. Edit sites: `ACTIONS.knockdown` (`view/index-07.txt`), `cpuThink`'s action branch (`view/index-09.txt`). No overlap with items 1 and 3.
 - Why: section 179 at ec8cd9a: with no input a knockdown lasts 29 updates (ACTIONS.knockdown dur 30), then the auto getup; in 200 CPU knockdowns the CPU always took the in-place getup after 29 updates (cpuThink's action branch handles only 'hold' and 'grabbed', so the CPU gives no input lying down). Melee: a player may lie until it acts. Limit not found (owner decision 27): estimate 180 frames (ROADMAP "up to 180 [verify]"), GDD deviations. Both changes land together, or a longer lying time would leave the CPU down 3 seconds every time.
 - Change (2 blocks):
@@ -51,7 +56,7 @@ If a check fails on something your item does not touch, submit `ITEM: SKIPPED <I
 - Pitfall: (a) a per-frame chance, not a once-per-lying pick: no new CPU memory field is needed, because the knockdown ends on the frame the CPU acts; (b) only set `inp` fields (actionInput's knockdown branch, active from `a.t >= 10`, starts techroll for |stickX| >= 0.6, getupattack for A, getup for up); never call startAction from cpuThink; (c) keep stepAction's `if (a.type === 'knockdown') startAction(p, 'getup');` (the auto getup after 180); (d) do not touch the human input path: a human who presses nothing now lies 180 frames (Melee).
 - Done when: the 2 TODO lines "M1-DEF-06c:" pass (section 179: no input -> 179 +-1 updates lying then getup, Stick / Brick / Zip; A on update 150 -> getupattack; 200 CPU knockdowns: <= 2 auto getups, none before update 10, mean wait 12-60, getup 15-40%, getup attack 15-40%, each roll 10%+); sections 174 (M1-DEF-06a, its loop now 200 updates), 177 (M1-DEF-06b) and the jab-reset checks still pass; G1, G2 (fuzzes vs the CPU).
 
-### 3. M1-MOV-02b: up-smash out of run brake (ROADMAP M1-MOV-02, part b)
+### 3. [DONE 339f2da] M1-MOV-02b: up-smash out of run brake (ROADMAP M1-MOV-02, part b)
 - Lane: Lucas | After: none (independent: actionInput's run-brake lines; no other item of this pass edits actionInput).
 - Why: section 181 at ec8cd9a: in 'runbrake', W + J (tap jump off) or C-stick up (Numpad8) on brake frame 4 leaves the player in 'runbrake' with no attack (Stick / Brick / Zip). ROADMAP M1-MOV-02 spec: run brake "can act with jump, shield, upsmash, grab"; part a (226f87b) added shield and grab only.
 - Change (1 block): `view/index-08.txt` (actionInput). SEARCH `  if (a.type === 'runbrake' && p.onGround && inp.grabPressed) { startAction(p, 'grab'); return; }   // M1-MOV-02: standing grab out of run brake` -> REPLACE: that line unchanged, then

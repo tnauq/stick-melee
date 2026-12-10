@@ -1,3 +1,10 @@
+## 2026-12-10T17:32:09-06:00 [REVIEW] verify run, reviewed 17be435
+- Health OK: index.html 3119 lines, check.sh OK, no DEV_RULES violations.
+- Tests 682/682; TODO 0/2 (M1-DEF-06c).
+- VERIFIED M1-MOV-05a (90e4695) and M1-MOV-02b (339f2da): 3 TODO lines promoted, pass-order lines dropped; ROADMAP M1-MOV-02 DONE 339f2da, M1-MOV-05 back to TODO (crawl left).
+- Rejected edits/rejected/20261210-231832-M1-DEF-06c.md: reviewer-side, old check 'Knockdown gets up by itself' stepped 70 < 180 updates; now 230. With the edit applied locally all tests pass; resubmit unchanged.
+- Needs spec run: Benjamin lane empty, Backlog 0 [READY]; proposals/M1-MOV-04.md waits for review.
+
 ## 2026-12-10T17:18:34-06:00 [IMPLEMENT] M1-MOV-02b
 - Added up-smash out of runbrake on up+A or C-stick up
 - TODO: M1-MOV-02b: usmash on the press update from W+J and Numpad8, action null
