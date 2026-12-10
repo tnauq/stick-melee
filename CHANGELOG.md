@@ -1,3 +1,13 @@
+## 2026-12-10T08:50:20-06:00 [REVIEW] spec run, reviewed 6a14c3b
+- Health OK (`REVIEWER=1 bash tools/check.sh`); tests 658/658, TODO 0/7. Violations: none (f93a9a3 edits-only, 7bdaa5f apply-edits, 18bd5fa [MANUAL]).
+- VERIFIED M1-CPU-01b3 (7bdaa5f): diff = spec's 4 blocks; 2 TODO lines promoted to check(); pass-order line dropped; ROADMAP M1-CPU-01 notes b3 DONE.
+- Rejected edit file 20261210-142827-M1-CPU-01b2b.md: stale SKIPPED note for an already VERIFIED item; no action.
+- Drafts: none waiting (Harper delivered 0 of 2 in the last implementer run).
+- Seams (diff 3f4c89c..6a14c3b): no new finding; CPU now goes through R3F4-1 / M1-DEF-04a rules; CPU gives no input in knockdown, so M1-DEF-06a doesn't change it.
+- New specs + TODO tests: M1-ATK-02a jab 1 -> jab 2 (section 173, 4 TODO + 1 guard; replaces the 12-06 batch's dead jab2 code), M1-DEF-06a getup roll by held stick out of knockdown (section 174, 2 TODO + 1 guard). Both windows logged as `estimate` in GDD deviations.
+- ROADMAP: M1-ATK-02, M1-DEF-06 -> ASSIGNED 6a14c3b (part a); M1-CPU-01 ASSIGNED 6a14c3b (b4 left).
+- Lanes: Benjamin = M1-CPU-01b4; Lucas = M1-ATK-02a, M1-DEF-06a; Harper = drafting (next: M1-DEF-06b, M1-ATK-02b, M1-MOV-05, M1-MOV-02, M1-CPU-02). [READY] 0.
+
 ## 2026-12-10T08:28:13-06:00 [IMPLEMENT] M1-CPU-01b3
 - CPU offstage recovery now purely by input: holdB decrements and sets specialHeld for heavy up-B; stick rule prevents drifting under stage; double jump and wall jump via jump press; up-B via stick up + specialPressed + holdB timer.
 - TODO: M1-CPU-01b3: cpuThink pure (only input/cpu writes); recovery by input (heavy/light up-B, walljump)

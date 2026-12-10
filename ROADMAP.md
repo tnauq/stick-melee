@@ -565,7 +565,7 @@ done when: tests with the analog pad stub: a flick fsmash, a slow ftilt, a flick
 phone: a quick swipe on the stick plus A = smash. Hold A = charge (current behaviour kept).
 
 ### M1-ATK-02 Jab combos and rapid jab
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED 6a14c3b (part a, Lucas: jab 1 -> jab 2 chain in controlPlayer, section 173; the 12-06 batch jab2 rule in startAttack and the empty controlPlayer block are replaced. Part b (jab 3 / rapid jab per fighter: Stick jab, jab, rapid; Brick jab, jab, finisher; Zip rapid) open. Window = estimate, GDD deviations)
 area: atk   deps: M0-ATK-03   size: M
 why: Melee jab: A, A, A for a 1-2-3 combo for most characters (some have rapid jab when held). Ours: jab is one hit.
 spec: `jab2` and `jab3` attacks, each started by an A press during the previous jab's window (frames 4-12 [verify]). Holding A after jab2 = `rapidjab` (multi-hit, from M0-ATK-03) for fighters that have it (Stick: jab, jab, rapid; Brick: jab, jab, finisher; Zip: rapid).
@@ -696,7 +696,7 @@ spec: `shieldrelease` action, 15 frames, actionable only by jump? [verify: jump 
 done when: tests: an attack input on frame 1 after letting go of the shield comes out on frame 16.
 
 ### M1-DEF-06 Tech chase options and tech-in-place
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED 6a14c3b (part a, Lucas: getup roll by held left / right out of knockdown, reusing techroll, section 174. Open: part b getup attack (A / B from knockdown, hits both sides), part c lying time (Melee lets a player lie until it acts; ours auto-gets-up after 30 frames) together with the CPU knockdown choice in cpuThink)
 area: def   deps: -   size: S
 why: Melee: tech in place (no direction), tech roll left/right, a missed tech (knockdown) leads to getup, getup attack, roll left/right. Check that each has Melee timing, and that "hold a direction to tech roll" works on keyboard for both players.
 spec: Frame data per fighter. Missed tech: knockdown with a bounce frame ("missed tech bounce", vulnerable). The knocked-down player stays down for up to 180 frames [verify] if they don't act, then gets up automatically.
@@ -859,7 +859,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED 3f4c89c (Benjamin: M1-CPU-01b2b DONE 94852fc, verified review 9c6b095 (drop through a soft platform by input, section 172), then M1-CPU-01b3 (recovery by input; re-specified at 3f4c89c after SKIPPED ea2cfb3: no drift under the stage body during the up-B), then M1-CPU-01b4 (respawn leave by input); M1-CPU-01b2 DONE 4af7302, verified spec run af870ac (neutral branch by input, take-offs through jumpsquat); M1-CPU-01b1b DONE e293ec3; M1-CPU-01b1a2 DONE 56a0ac8; M1-CPU-01b1a1 DONE c3278bf; part 2b = b1a1, b1a2, b1b, b2, b3, b4; parts 1, 2a verified earlier)
+status: ASSIGNED 6a14c3b (Benjamin: M1-CPU-01b2b DONE 94852fc, verified review 9c6b095 (drop through a soft platform by input, section 172), M1-CPU-01b3 DONE 7bdaa5f, verified spec run 6a14c3b (recovery by input, cpuThink pure, section 152 promoted), then M1-CPU-01b4 (respawn leave by input); M1-CPU-01b2 DONE 4af7302, verified spec run af870ac (neutral branch by input, take-offs through jumpsquat); M1-CPU-01b1b DONE e293ec3; M1-CPU-01b1a2 DONE 56a0ac8; M1-CPU-01b1a1 DONE c3278bf; part 2b = b1a1, b1a2, b1b, b2, b3, b4; parts 1, 2a verified earlier)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.

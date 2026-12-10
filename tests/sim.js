@@ -4580,10 +4580,10 @@ function poseOf(g, q) {
   check('M1-CPU-01b2: cpuThink changes nothing but c.input / c.cpu in the neutral branch (ground / air approach, jumps, grabs, smashes, normals, shield dice), and every CPU take-off from the ground goes through jumpsquat (10+ take-offs, none on a frame after jumpsquat 0)',
     ctxCalls.neu > 1000 && Object.keys(changed.neu).length === 0 && takeoffs >= 10 && noSquat === 0, JSON.stringify({ neuCalls: ctxCalls.neu, changedNeu: changed.neu, takeoffs, noSquat, noSquatAt }));
   // ---- b3 ----
-  todo('M1-CPU-01b3: cpuThink(c, t) changes nothing but c.input and c.cpu in any call (6 runs: 3 x 3000 versus frames at levels 7 / 2 / 9, the CPU in slot 1 and slot 0, + training shield / jump / attack; offstage recovery included)',
+  check('M1-CPU-01b3: cpuThink(c, t) changes nothing but c.input and c.cpu in any call (6 runs: 3 x 3000 versus frames at levels 7 / 2 / 9, the CPU in slot 1 and slot 0, + training shield / jump / attack; offstage recovery included)',
     calls >= 0.95 * frames && ctxCalls.rec > 20 && Object.keys(changed.rec).length + Object.keys(changed.neu).length + Object.keys(changed.s1).length === 0, JSON.stringify({ calls, frames, ctxCalls, changedRec: changed.rec }));
   const banned = ['startAttack(', 'startAction(', 'wallJump(', '.vx =', '.vy =', '.vx +=', '.facing =', '.shielding =', 'grabInfo', '.jumps--', 'players[1]', 'p2'].filter(s => s === 'p2' ? /\bp2\b/.test(think) : think.includes(s));
-  todo('M1-CPU-01b3: cpuThink has no startAttack / startAction / wallJump / vx / vy / facing / shielding / jumps / grabInfo writes and no p2 / players[1]',
+  check('M1-CPU-01b3: cpuThink has no startAttack / startAction / wallJump / vx / vy / facing / shielding / jumps / grabInfo writes and no p2 / players[1]',
     think.length > 200 && banned.length === 0, JSON.stringify({ len: think.length, banned }));
 }
 // ---- M1-CPU-01b3 guard (spec run 7a2da15, passes at 7a2da15): a CPU dropped deep offstage (no jumps, 100 below the lip) recovers with a HEAVY up-B,
@@ -5246,6 +5246,79 @@ function acLandAt(fighter, move, L, heavy = false) {
   check('M1-CPU-01b2b: a CPU standing on the top Battlefield platform above an idle P1 (20 units to the side, 3 fighters x levels 0 / 1 / 2) is on the main stage within 120 frames and hits P1 within 600',
     bad.length === 0, JSON.stringify({ bad, R }));
   seed = savedSeed;
+}
+
+// ---------- 173. ROADMAP M1-ATK-02a: jab 1 -> jab 2 (spec run 6a14c3b) ----------
+// Measured at 6a14c3b: a second neutral A (J) pressed 1-14 updates after the first never gives jab2 (Stick / Brick / Zip): the press block needs
+// !attacking, controlPlayer's 12-06 batch `if (... 'jab' ... attackFrame >= 3 && <= 7) {}` is empty, and startAttack's batch rule (jab during jab
+// frames 5-9 -> jab2) is reached by no caller. Melee: A, A = jab 1, jab 2. Window (estimate, GDD deviations): a neutral A press after jab 1's startup
+// counts; jab 2 comes out on jab 1's first recovery frame (or at once if pressed later), until jab 1 ends.
+{
+  const jabRun = (f, gap, extra) => scenario({ fighters: [f, 'stick'], p: [{ x: 600, facing: 1 }, { x: 900 }], frames: 30,
+    input: i => Object.assign({ KeyJ: i === 0 || i === gap }, extra ? extra(i) : {}), trace: g => g.players[0].attackType });
+  const R = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) {
+    const start = {};
+    for (const gap of [1, 2, 3, 4, 5, 6, 12]) { const tr = jabRun(f, gap).trace; start[gap] = tr.indexOf('jab2'); }
+    R[f] = start;
+    if (start[1] >= 0 || start[12] >= 0) bad.push(f + ':early/late');
+    for (const gap of [2, 3, 4, 5, 6]) if (start[gap] < 0) bad.push(f + ':' + gap);
+    if (!(start[2] >= 0 && start[2] === start[3] && start[3] === start[4] && start[4] >= 3)) bad.push(f + ':firstRecovery');
+    if (!(start[5] === 5 && start[6] === 6)) bad.push(f + ':atOnce');
+  }
+  todo('M1-ATK-02a: a second neutral A after jab 1\'s startup gives jab2 (300 units from P2, Stick / Brick / Zip): presses 2-4 updates after the first all start jab2 on the same update (jab 1\'s first recovery frame), presses 5 / 6 updates after start it at once; a press 1 update after (startup) or 12 after (jab over) gives no jab2',
+    bad.length === 0, JSON.stringify({ bad, R }));
+  // Connects: mash J (1-update taps every 3 updates) against P2 40 in front: jab 1 then jab 2 hit
+  const R2 = {}, bad2 = [];
+  for (const f of ['stick', 'brick', 'zip']) {
+    let lastHp = 0; const hits = [];
+    scenario({ fighters: [f, 'stick'], p: [{ x: 600, facing: 1 }, { x: 640, facing: -1 }], frames: 40, input: i => ({ KeyJ: i % 3 === 0 }),
+      trace: g => { const v = g.players[1]; if (v.hp > lastHp + 0.01) { hits.push(g.players[0].attackType); lastHp = v.hp; } } });
+    R2[f] = hits; if (hits[0] !== 'jab' || !hits.includes('jab2')) bad2.push(f);
+  }
+  todo('M1-ATK-02a: mashing A (a 1-update tap every 3 updates) next to P2 lands jab then jab2 (Stick / Brick / Zip)', bad2.length === 0, JSON.stringify({ bad2, R2 }));
+  // startAttack keeps its commit rule for jab too (the batch's jab -> jab2 rewrite inside startAttack is gone)
+  const g = scenario({ p: [{ x: 600 }, { x: 900 }] }).g, a = p(g, 0);
+  Object.assign(a, { attackType: 'jab', attackFrame: 6, heavy: false }); g.startAttack(a, 'jab');
+  todo('M1-ATK-02a: startAttack(p, \'jab\') on a player 6 frames into a jab changes nothing (commit rule; the chain lives in controlPlayer)', a.attackType === 'jab' && a.attackFrame === 6, a.attackType + '/' + a.attackFrame);
+  // G5: jab2 has its own arm pose (the rear arm on its active frames differs from jab's)
+  const armOn = (type, gap) => { const out = []; scenario({ p: [{ x: 600, facing: 1 }, { x: 900 }], frames: 20, input: i => ({ KeyJ: i === 0 || i === gap }),
+    trace: g => { const q = g.players[0], A = g.attacks[q.attackType]; if (q.attackType === type && A && q.attackFrame > A.startup && q.attackFrame <= A.startup + A.active && q.arm) out.push(q.arm.fS); } }); return out; };
+  const j1 = armOn('jab', 30), j2 = armOn('jab2', 4);
+  todo('M1-ATK-02a (G5): jab2 has an arm pose of its own: the rear arm on jab2\'s active frames is 20+ degrees from jab\'s', j1.length > 0 && j2.length > 0 && Math.abs(j2[j2.length - 1] - j1[j1.length - 1]) >= 20, JSON.stringify({ j1, j2 }));
+  // Guard: forward + A during the jab is not a jab 2
+  const fw = jabRun('stick', 4, i => ({ KeyD: i >= 3 })).trace;
+  check('M1-ATK-02a (guard): forward held + A pressed during the jab gives no jab2', !fw.includes('jab2'), [...new Set(fw)].join(','));
+}
+
+// ---------- 174. ROADMAP M1-DEF-06a: getup roll out of a missed-tech knockdown (spec run 6a14c3b) ----------
+// Measured at 6a14c3b: actionInput's knockdown branch starts the same in-place 'getup' for every input (A, B, jump, shield, up, a side flick) and a held
+// side direction does nothing. Melee: from the lying state, left / right = getup roll that way (intangible), up / jump / shield / A-less = stand up.
+// Estimate (GDD deviations): the roll reuses the tech roll action ('techroll', 30 frames, intangible 0-22, ~77 units).
+{
+  const kd = (f, keys, joy) => {   // keys: held keys, or i => keys for update i
+    const g = scenario({ fighters: [f, 'stick'], p: [{ x: 640 }, { x: 1000 }] }).g, a = p(g, 0), x0 = a.x;
+    g.startAction(a, 'knockdown'); if (joy) g.setJoy(joy, 0);
+    let first = null, inv = null, dx = 0;
+    for (let i = 0; i < 70; i++) { Object.assign(g.keys, typeof keys === 'function' ? keys(i) : keys); g.update(); const t = a.action && a.action.type;
+      if (t && t !== 'knockdown' && !first) { first = t + (a.action.dir ? ':' + a.action.dir : ''); inv = g.isIntangible(a); }
+      if (t === 'techroll' || (t === 'getup' && first === 'getup')) dx = Math.round(a.x - x0); }   // movement during the roll / getup only (not the walk after it)
+    if (joy) g.setJoy(0, 0); for (const k in g.keys) g.keys[k] = false;
+    return { first, inv, dx };
+  };
+  const R = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) {
+    const r = kd(f, { KeyD: true }), l = kd(f, { KeyA: true });
+    R[f] = { r, l };
+    if (r.first !== 'techroll:1' || !r.inv || r.dx < 40) bad.push(f + 'R');
+    if (l.first !== 'techroll:-1' || !l.inv || l.dx > -40) bad.push(f + 'L');
+  }
+  todo('M1-DEF-06a: holding right / left (keyboard) through a knockdown gives a getup roll that way (action techroll, dir +-1, intangible on its first frame, 40+ units), Stick / Brick / Zip', bad.length === 0, JSON.stringify({ bad, R }));
+  const tj = kd('stick', {}, 1);
+  todo('M1-DEF-06a: the touch / analog stick held right (joystick x 1) also rolls right out of knockdown', tj.first === 'techroll:1' && tj.dx >= 40, JSON.stringify(tj));
+  const none = kd('stick', {}), up = kd('stick', { KeyW: true }), jab = kd('stick', i => ({ KeyJ: i === 14 }));
+  check('M1-DEF-06a (guard): no input = getup after the knockdown, up held = getup, A pressed 14 frames in = getup (all within 10 units of the spot)',
+    none.first === 'getup' && up.first === 'getup' && jab.first === 'getup' && Math.abs(none.dx) < 10 && Math.abs(up.dx) < 10 && Math.abs(jab.dx) < 10, JSON.stringify({ none, up, jab }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
