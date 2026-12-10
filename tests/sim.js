@@ -5332,20 +5332,20 @@ function acLandAt(fighter, move, L, heavy = false) {
   const at = k => jr('brick', [0, 4, s2 + k]).indexOf('jab3');
   const W = { s2, k1: at(1), k2: at(2), k4: at(4), k7: at(7), k13: at(13) };
   const okWin = s2 > 0 && W.k1 < 0 && W.k13 < 0 && W.k2 > 0 && W.k2 === W.k4 && W.k2 === s2 + 5 && W.k7 === s2 + 7;
-  todo('M1-ATK-02b: Brick: a third neutral A pressed 2-4 updates after jab2 starts gives jab3 on jab2\'s first recovery frame (jab2 start + 5), 7 after gives it at once; 1 after (jab2 startup) or 13 after (jab2 over) gives none',
+  check('M1-ATK-02b: Brick: a third neutral A pressed 2-4 updates after jab2 starts gives jab3 on jab2\'s first recovery frame (jab2 start + 5), 7 after gives it at once; 1 after (jab2 startup) or 13 after (jab2 over) gives none',
     okWin, JSON.stringify(W));
   const mash = f => [...new Set(jr(f, [0, 3, 6, 9, 12, 15, 18, 21]).filter(Boolean))];
   const M = { stick: mash('stick'), brick: mash('brick'), zip: mash('zip') };
-  todo('M1-ATK-02b: mashing A (a tap every 3 updates) gives jab, jab2, jab3 in that order for Brick; Stick and Zip never reach jab3',
+  check('M1-ATK-02b: mashing A (a tap every 3 updates) gives jab, jab2, jab3 in that order for Brick; Stick and Zip never reach jab3',
     M.brick.join() === 'jab,jab2,jab3' && !M.stick.includes('jab3') && !M.zip.includes('jab3'), JSON.stringify(M));
   // executed data: startup 6, active 3, total 34; Brick's 9 damage (8 x power 1.12), launched up and away (angle 40)
   const g = scenario({ fighters: ['brick', 'stick'], p: [{ x: 600, facing: 1 }, { x: 900 }] }).g, a = p(g, 0), v = p(g, 1), hb = g.opt('activeHitboxes');
   const A = g.attacks.jab3 || {}; let first = 0, last = 0, total = 0, dmg = 0, vx = 0, vy = 0;
   if (g.attacks.jab3) {
     Object.assign(v, { x: a.x + 45, y: a.y, hp: 0, facing: -1 }); g.startAttack(a, 'jab3');
-    for (let f = 1; f <= 60; f++) { if (hb(a).length) { if (!first) first = f; last = f; } if (!a.attackFrame) { total = f - 1; break; } g.update(); if (v.hp > 0 && !dmg) { dmg = v.hp; } if (v.kbVx || v.kbVy) { vx = vx || v.kbVx; vy = vy || v.kbVy; } }
+    for (let f = 1; f <= 80; f++) { const af = a.attackFrame; if (hb(a).length) { if (!first) first = af; last = af; } if (!af) break; total = Math.max(total, af); g.update(); if (v.hp > 0 && !dmg) { dmg = v.hp; } if (v.kbVx || v.kbVy) { vx = vx || v.kbVx; vy = vy || v.kbVy; } }
   }
-  todo('M1-ATK-02b: attacks.jab3 = startup 6, active 3, total 34 (frames 7-9 active), angle 40; Brick\'s jab3 deals 9 to a Stick 45 in front and sends it right and up',
+  check('M1-ATK-02b: attacks.jab3 = startup 6, active 3, total 34 (frames 7-9 active), angle 40; Brick\'s jab3 deals 9 to a Stick 45 in front and sends it right and up',
     A.startup === 6 && A.active === 3 && A.startup + A.active + A.recovery === 34 && A.angle === 40 && first === 7 && last === 9 && total === 34 && Math.round(dmg) === 9 && vx > 0 && vy < 0,
     JSON.stringify({ A: { st: A.startup, act: A.active, rec: A.recovery, ang: A.angle }, first, last, total, dmg, vx, vy }));
   check('M1-ATK-02b (guard): Brick with two presses (0, 4) gives jab then jab2 and no jab3', (() => { const t = jr('brick', [0, 4]); return t.includes('jab2') && !t.includes('jab3'); })(), [...new Set(jr('brick', [0, 4]))].join(','));
@@ -5414,11 +5414,11 @@ function acLandAt(fighter, move, L, heavy = false) {
     R[f] = { r, l, b };
     for (const [k, x, s] of [['R', r, 1], ['L', l, -1], ['B', b, 1]]) if (x.first !== 'getupattack' || !x.inv || x.n !== 1 || x.dmg < 5 || x.hitT < 18 || x.hitT > 25 || x.dir !== s) bad.push(f + k);
   }
-  todo('M1-DEF-06b: A or B pressed in a knockdown starts getupattack (intangible on its first frame) that hits a Stick 45 units to the right OR left exactly once, 5+ dmg, on action frames 18-25, sending it away (Stick / Brick / Zip)',
+  check('M1-DEF-06b: A or B pressed in a knockdown starts getupattack (intangible on its first frame) that hits a Stick 45 units to the right OR left exactly once, 5+ dmg, on action frames 18-25, sending it away (Stick / Brick / Zip)',
     bad.length === 0, JSON.stringify({ bad, R }));
   const far = gu('stick', 'KeyJ', 0), sh = gu('stick', 'KeyL', 1);
-  todo('M1-DEF-06b: the getup attack lasts 49 frames; shield pressed in a knockdown is still a plain getup that hits nothing',
-    far.first === 'getupattack' && far.dur === 49 && sh.first === 'getup' && sh.n === 0, JSON.stringify({ far, sh }));
+  check('M1-DEF-06b: the getup attack lasts 49 frames (last action.t seen = dur - 1 = 48, as for every action); shield pressed in a knockdown is still a plain getup that hits nothing',
+    far.first === 'getupattack' && far.dur === 48 && sh.first === 'getup' && sh.n === 0, JSON.stringify({ far, sh }));
 }
 
 // ---------- 178. ROADMAP M1-MOV-02: run brake and run turnaround length per fighter (spec run 523e338) ----------

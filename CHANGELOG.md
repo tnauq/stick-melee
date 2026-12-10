@@ -1,3 +1,10 @@
+## 2026-12-10T14:30:00-06:00 [REVIEW] verify run, reviewed bcad4b5
+- Health OK: index.html 3106 lines, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations.
+- Tests 673/673; TODO 0/4 (M1-ATK-02c, M1-MOV-02 open).
+- VERIFIED M1-ATK-02b (8040265) and M1-DEF-06b (87d921f); 5 TODO lines promoted to check(), both dropped from tools/pass-order.txt (M1-ATK-02c now After: -).
+- Test-side fixes: section 175 jab3 data line now counts p.attackFrame (it counted hitstop updates: total 40 -> 34); section 177 dur line expects last action.t 48 (= dur 49 - 1).
+- No rejected edit files. [READY] Backlog empty: needs spec run (lanes still hold M1-ATK-02c / M1-MOV-02). Drafts M1-MOV-05, M1-DEF-06c, M1-CPU-02-2 left for the spec run.
+
 ## 2026-12-10T14:15:37-06:00 [IMPLEMENT] M1-DEF-06b
 - Added getupattack action (dur 49, inv [1,23], hitWin [18,25]) for A/B from knockdown
 - stepAction: getupattack hits opponent within 60 units either side during hitWin, one hit

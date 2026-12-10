@@ -1,14 +1,16 @@
 # Stick Melee Review
-Reviewed commit: 523e338   Review time: 2026-12-10T12:53:53-06:00   Run: spec
+Reviewed commit: bcad4b5   Review time: 2026-12-10T14:30:00-06:00   Run: verify
 Last spec run: 523e338
-Health: OK (index.html 3093 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at 523e338)
-Tests: 668/668 (node tests/sim.js; M1-ATK-02a's 4 lines promoted; new guards for items 1-4); TODO 0/9 (items 1-4, assigned, not counted)
-Roadmap: M0 48/49, M1 77/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md; M1-ATK-02a is a part, M1-ATK-02 stays ASSIGNED). Golden frame data (section 75) regenerated: the 116 expected M0-HIT-09 / M1-ATK-04 differences accepted, FRAMEDATA_EXPECTED emptied (old Backlog 81).
-DEV_RULES violations since last review (c4859ad): none. `c2daaf1`, `55c4652`, `8ab70b3`, `2d152f8` only create edits/ and proposals/ files; `d792440` apply-edits (M1-ATK-02a); `523e338` edits; state commits. index.html 3091 -> 3093 lines.
+Health: OK (index.html 3106 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at bcad4b5)
+Tests: 673/673 (node tests/sim.js; M1-ATK-02b's 3 and M1-DEF-06b's 2 TODO lines promoted after two test-side counting fixes); TODO 0/4 (M1-ATK-02c, M1-MOV-02, assigned, not counted)
+Roadmap: M0 48/49, M1 77/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md; M1-ATK-02b / M1-DEF-06b are parts, their items stay ASSIGNED). Needs spec run: [READY] Backlog empty (both lanes still hold an open item).
+DEV_RULES violations since last review (523e338): none. `a59341b`, `6d65975`, `7748b2e` only create edits/ and proposals/ files; `8040265` (M1-ATK-02b), `87d921f` (M1-DEF-06b) apply-edits; state commits. index.html 3093 -> 3097 -> 3106 lines.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 1. M1-ATK-02b | VERIFIED (`8040265`, file `M1-ATK-02b.md`) | Diff = spec's 4 blocks (jab3 data 6/3/25 8 dmg x1.12, angle 40; HITBOXES.jab3; JAB_END = { brick: 'jab3' }; ATTACK_ARMS.jab3; controlPlayer chain extended to jab2 -> JAB_END). No test-only code. Window W = {s2:5,k2:10,k4:10,k7:12,k1/k13:-1}; mash brick jab,jab2,jab3, stick/zip no jab3. Data line failed only on the test: it counted loop updates incl. the 6+ hitstop updates after the hit (last 15, total 40); fixed to count p.attackFrame -> first 7, last 9, total 34, dmg 9, vx>0 vy<0. 3 lines promoted. |
+| 3. M1-DEF-06b | VERIFIED (`87d921f`, file `M1-DEF-06b.md`) | Diff = spec's 3 blocks (ACTIONS.getupattack dur 49 inv 1-23 hitWin 18-25; stepAction hit 6 dmg 80/361/50 within 60 x / 45 y, once; actionInput A/B -> getupattack, jump/shield/up -> getup; pose). No test-only code. Hits at t 18, 6 dmg, both sides, 3 fighters. Dur line failed only on the test: last action.t seen is dur - 1 = 48 for every action (same as M1-MOV-02's runbrake 17 for dur 18); expectation fixed to 48. 2 lines promoted. |
 | 2. M1-ATK-02a | VERIFIED (`d792440`, file `M1-ATK-02a.md`) | Diff = the spec's 3 blocks (jab2 arm pose; startAttack's batch jab2 rewrite removed + `p.jabNext = false`; controlPlayer chain block with `>= J.startup`). Only deviation: the block is indented 6 spaces instead of 2 (cosmetic). No test-only code. All 4 TODO lines pass (window R stick/brick/zip; mash jab -> jab2; commit rule; jab2 rear arm 75 vs 30 deg); guard and section 26 pass; 665/665. Promoted to check(); pass-order line dropped; ROADMAP M1-ATK-02 notes part a DONE d792440. |
 | CI-rejected drafts `20261210-181323-M1-DEF-06b.md`, `20261210-181419-M1-ATK-02b.md` | reviewer-side cause, fixed | Both parts of ASSIGNED items, so `tools/check_proposals.py` refused them ("only TODO items may be drafted"). Fixed: a part `<ID>b` of an ASSIGNED item may now be drafted while it is not in tools/pass-order.txt. Their ideas are used in items 1 and 3 (data from ROADMAP Appendix F instead of the drafts' guesses). |
 | Draft `M1-MOV-02` | -> item 4 (proposals/done/) | Numbers changed (Brick 22, run turnaround per fighter added), shield / grab out of run brake added. |
@@ -18,7 +20,7 @@ DEV_RULES violations since last review (c4859ad): none. `c2daaf1`, `55c4652`, `8
 | Seams / play-test | no new finding | Diff 6a14c3b..523e338 (M1-CPU-01b4, M1-DEF-06a, M1-ATK-02a, all VERIFIED) read as one change: the CPU's A presses now chain jab 2 too (Melee-like); `p.jabNext` is cleared by every startAttack, so a hit mid-jab leaves no stale chain; the CPU gives no input in knockdown, so DEF-06a/b do not change it (part c). Fuzz, RDAD-2, R634-3 pass. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-ATK-02b, M1-ATK-02c (chain); Lucas = M1-DEF-06b, M1-MOV-02 (both `After: none`); Harper = drafting (see "Next for Harper to draft"; a part `<ID>b` of an ASSIGNED item may now be drafted). Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
+Lanes: Benjamin = M1-ATK-02c (M1-ATK-02b DONE 8040265); Lucas = M1-MOV-02 (M1-DEF-06b DONE 87d921f); Harper = drafting (see "Next for Harper to draft"; a part `<ID>b` of an ASSIGNED item may now be drafted). Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
 Base: 523e338. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76: every ACTIONS entry and every `attacks` entry is sampled, so new ones need a pose of their own). The frame-data golden file (section 75, just regenerated) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at 523e338 and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. No two items share a SEARCH line (checked); item 2 searches text that item 1 adds.
 If a check fails on something your item does not touch, submit `ITEM: SKIPPED <ID>` with the check's JSON instead of adding unrelated fixes: the reviewer traces it.

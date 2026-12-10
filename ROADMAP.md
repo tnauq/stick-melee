@@ -565,7 +565,7 @@ done when: tests with the analog pad stub: a flick fsmash, a slow ftilt, a flick
 phone: a quick swipe on the stick plus A = smash. Hold A = charge (current behaviour kept).
 
 ### M1-ATK-02 Jab combos and rapid jab
-status: ASSIGNED 523e338 (part a DONE d792440 (spec run 523e338): jab 1 -> jab 2 in controlPlayer, section 173. Part b (Benjamin): Brick's jab 3 finisher via JAB_END, section 175, Appendix F2 data. Part c (Benjamin, after b): rapid jab for Stick / Zip (loop while A held, cycle 3 / 2, Appendix F1 / F3), section 176. Rapid-jab finisher (F1: 3 dmg, 40/90, 45 deg) left for M2-FTR kits. Zip = jab, jab, rapid (ATK-02a already gives Zip jab 2). Window = estimate, GDD deviations)
+status: ASSIGNED 523e338 (part a DONE d792440 (spec run 523e338): jab 1 -> jab 2 in controlPlayer, section 173. part b DONE 8040265 (verified review bcad4b5): Brick's jab 3 finisher via JAB_END, section 175, Appendix F2 data. Part c (Benjamin, after b): rapid jab for Stick / Zip (loop while A held, cycle 3 / 2, Appendix F1 / F3), section 176. Rapid-jab finisher (F1: 3 dmg, 40/90, 45 deg) left for M2-FTR kits. Zip = jab, jab, rapid (ATK-02a already gives Zip jab 2). Window = estimate, GDD deviations)
 area: atk   deps: M0-ATK-03   size: M
 why: Melee jab: A, A, A for a 1-2-3 combo for most characters (some have rapid jab when held). Ours: jab is one hit.
 spec: `jab2` and `jab3` attacks, each started by an A press during the previous jab's window (frames 4-12 [verify]). Holding A after jab2 = `rapidjab` (multi-hit, from M0-ATK-03) for fighters that have it (Stick: jab, jab, rapid; Brick: jab, jab, finisher; Zip: rapid).
@@ -696,7 +696,7 @@ spec: `shieldrelease` action, 15 frames, actionable only by jump? [verify: jump 
 done when: tests: an attack input on frame 1 after letting go of the shield comes out on frame 16.
 
 ### M1-DEF-06 Tech chase options and tech-in-place
-status: ASSIGNED 523e338 (part a DONE a74f38f: getup roll by held left / right, section 174. Part b (Lucas): getup attack 'getupattack' from A / B in knockdown, section 177 (estimate dur 49, inv 1-23, hits 18-25 both sides, 6 dmg 80/50 361; GDD deviations). Open: part c lying time (Melee lets a player lie until it acts; ours auto-gets-up after 30 frames) together with the CPU knockdown choice in cpuThink)
+status: ASSIGNED 523e338 (part a DONE a74f38f: getup roll by held left / right, section 174. part b DONE 87d921f (verified review bcad4b5): getup attack 'getupattack' from A / B in knockdown, section 177 (estimate dur 49, inv 1-23, hits 18-25 both sides, 6 dmg 80/50 361; GDD deviations). Open: part c lying time (Melee lets a player lie until it acts; ours auto-gets-up after 30 frames) together with the CPU knockdown choice in cpuThink)
 area: def   deps: -   size: S
 why: Melee: tech in place (no direction), tech roll left/right, a missed tech (knockdown) leads to getup, getup attack, roll left/right. Check that each has Melee timing, and that "hold a direction to tech roll" works on keyboard for both players.
 spec: Frame data per fighter. Missed tech: knockdown with a bounce frame ("missed tech bounce", vulnerable). The knocked-down player stays down for up to 180 frames [verify] if they don't act, then gets up automatically.
