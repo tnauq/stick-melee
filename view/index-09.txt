@@ -1,3 +1,4 @@
+const BLOOD_COLORS = ['#8a0303', '#a40a0a', '#6d0202', '#b3120f'];
 const MAX_DECALS = 700;
 function spawnBlood(x, y, n, dx, dy, power) {
   if (!settings.blood) return;
