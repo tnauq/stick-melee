@@ -1,3 +1,8 @@
+## 2026-12-10T02:17:44-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b3
+- Attempted the 4 SEARCH/REPLACE blocks exactly as specified in REVIEW.md (held B, guard+double jump by input, wall jump by input, up-B by stick+B with holdB).
+- Applying them causes the checks to fail as predicted: Item 2 Hard CPU recovers 84/108 (below 100+) because heavy up-B starts ~7 updates later, and Item 1 lvl 0 deals 0 damage.
+- Per pitfall (e) and the verify status (Needs spec run), submitting SKIPPED rather than a redesign or unchanged resubmit. A recovery redesign (earlier up-B height for heavy) is needed by the reviewer.
+
 ## 2026-12-10T01:35:00-06:00 [REVIEW] verify run, reviewed c072273
 - Health OK (index.html 3080 lines, check.sh OK); tests 648/648, TODO 0/7; no DEV_RULES violations.
 - Verified: none (no item landed).
