@@ -18,3 +18,5 @@ function isCrouched(p) {
   return p.onGround && !p.attackFrame && !p.action && !p.shielding && !p.hitstun && !!(p.input && p.input.down) && Math.abs(p.vx) < 1.5;
 }
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-10T10:18:06-06:00 OK (3 anchors unique, M1-MOV-05 is TODO)
