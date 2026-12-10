@@ -14,3 +14,5 @@ Edit sites: ACTIONS or fighter data in view/index-02.txt / index-07.txt, stepAct
       if (!p.onGround) { p.action = null; break; }
       p.vx *= 0.71;   // skid residual polish (M1 residual)
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-10T11:18:15-06:00 OK (2 anchors unique, M1-MOV-02 is TODO)
