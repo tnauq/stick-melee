@@ -1,3 +1,13 @@
+## 2026-12-10T00:55:00-06:00 [REVIEW] spec run, reviewed af870ac
+- Health OK (index.html 3080 lines, `REVIEWER=1 bash tools/check.sh` OK); no DEV_RULES violations (52687d4 edits file only, 4af7302 apply-edits 3083 -> 3080).
+- Tests 648/648; TODO 0/7 (all assigned items fail as expected).
+- VERIFIED M1-CPU-01b2 (4af7302): diff = spec's 5 blocks; neuCalls 3508 / changedNeu {}, 28 take-offs, 0 without jumpsquat; play-test vs 98cad2b: 0 SDs, 0 NaN, short / full hops 19 / 18. Promoted.
+- M1-ATK-03 (rejected once): re-specified with input field `kbTapJump` so keyboard up-key tap-jump then A stays an up-tilt; jump button / analog flick then up + A = JC up-smash. GDD deviation row added.
+- Seam finding: any A / B press during jumpsquat cancels the jump into a grounded attack (jump then A = jab), incl. the CPU's own jumps since b2 -> new item M1-DEF-04a (section 170, 2 TODO + 1 guard). Melee: only up smash, up-B, grab interrupt jumpsquat.
+- New tests: "M1-CPU-01b3 (guard)" (heavy up-B deep, light near the lip), TODO "M1-CPU-01b4:" (CPU respawn leave by input, old Backlog 80), section 170.
+- No drafts waiting; none reviewed. Roadmap: M1-CPU-01 ASSIGNED af870ac (b3, b4), M1-ATK-03 ASSIGNED af870ac, M1-DEF-04 ASSIGNED af870ac (part a).
+- Assigned: Benjamin = M1-CPU-01b3, M1-CPU-01b4; Lucas = M1-ATK-03, M1-DEF-04a; Harper = drafting (M1-DEF-06, M1-MOV-05, M1-MOV-02, M1-HIT-05, M1-CPU-02). [READY] 0.
+
 ## 2026-12-10T00:15:23-06:00 [IMPLEMENT] M1-CPU-01b2
 - cpuThink neutral branch: facing write replaced by jumpHold decrement for full hop
 - movement: direct c.vx replaced by cpuStick (dash/walk/turn; back-pedal removed)

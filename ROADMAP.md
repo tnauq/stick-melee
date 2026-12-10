@@ -565,7 +565,7 @@ spec: `jab2` and `jab3` attacks, each started by an A press during the previous 
 done when: tests: A pressed 3 times in time does 3 different moves. The rapid jab hits every 3 frames while A is held, ending 6 frames after release.
 
 ### M1-ATK-03 Dash attack, dash cancel options
-status: ASSIGNED eaef2d9 (Lucas, section 168: dash-attack route DONE 6e37b33, section 115; JC grab route checked at eaef2d9; JC up-smash by up + A or C-stick up in jumpsquat assigned)
+status: ASSIGNED af870ac (Lucas, section 168: dash-attack route DONE 6e37b33, section 115; JC grab route checked at eaef2d9; JC up-smash re-specified at af870ac after 1 rejection: keyboard up-key tap-jump then A stays an up-tilt, new input field kbTapJump)
 area: atk   deps: M1-MOV-01   size: S
 why: Melee: A during initial dash = dash attack. During run = dash attack. A smash during initial dash = an upsmash/fsmash out of dash [verify: fsmash out of dash is possible only after a dash-dance flick]. Jump-cancelled upsmash (JC upsmash) out of run.
 spec: Implement the routing table: initial dash + A = dash attack. Run + up-flick-A = JC upsmash (jump then upsmash on jumpsquat frame 1). Run + shield then A = JC grab.
@@ -675,7 +675,7 @@ done when: tests: a hit on frame 2 of shield = powershield. A hit on frame 6 = n
 phone: S tap timing.
 
 ### M1-DEF-04 Out-of-shield options complete
-status: TODO
+status: ASSIGNED af870ac (part a, Lucas: only up + A / up + B / Z / C-stick up interrupt jumpsquat, section 170 (dep M1-MOV-11 part a DONE 786902d covers the shield-release jump); part b = the OoS table as reviewer tests after M1-ATK-03, measured in REVIEW.md Backlog 82)
 area: def   deps: M1-MOV-11   size: S
 why: Melee shield can be cancelled into: jump (then any aerial, upsmash or up-B via jump-cancel), grab, roll, spot dodge, shield drop. Shield can't be cancelled into normal attacks directly.
 spec: Write a table of shield exits and frame costs (shield release 15 frames [verify]). Up-B and upsmash out of shield both come through jumpsquat cancels.
@@ -852,7 +852,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED 5ebfdc2 (Benjamin: M1-CPU-01b2 next; M1-CPU-01b1b DONE e293ec3, verified verify run 98cad2b (ledge options, hold / grabbed, recovery drift and give-up by input); M1-CPU-01b1a2 DONE 56a0ac8, verified review 5ebfdc2 (cpuThink in the input phase, training dummies and shield by input); M1-CPU-01b1a1 DONE c3278bf; part 2b = b1a1, b1a2, b1b, b2, b3; parts 1, 2a verified earlier)
+status: ASSIGNED af870ac (Benjamin: M1-CPU-01b3 (recovery by input) then M1-CPU-01b4 (respawn leave by input); M1-CPU-01b2 DONE 4af7302, verified spec run af870ac (neutral branch by input, take-offs through jumpsquat); M1-CPU-01b1b DONE e293ec3; M1-CPU-01b1a2 DONE 56a0ac8; M1-CPU-01b1a1 DONE c3278bf; part 2b = b1a1, b1a2, b1b, b2, b3, b4; parts 1, 2a verified earlier)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.

@@ -4576,8 +4576,8 @@ function poseOf(g, q) {
     ctxCalls.s1 > 500 && Object.keys(changed.s1).length === 0, JSON.stringify({ ctxCalls, changedS1: changed.s1 }));
   check('M1-CPU-01b1b: ledgeOptions has no isCpu branch; simStep sets no cpuLedgeWait',
     ledge.length > 50 && !ledge.includes('isCpu(') && !sim.includes('cpuLedgeWait'), JSON.stringify({ ledgeIsCpu: ledge.includes('isCpu('), simLedgeWait: sim.includes('cpuLedgeWait') }));
-  // ---- b2 ----
-  todo('M1-CPU-01b2: cpuThink changes nothing but c.input / c.cpu in the neutral branch (ground / air approach, jumps, grabs, smashes, normals, shield dice), and every CPU take-off from the ground goes through jumpsquat (10+ take-offs, none on a frame after jumpsquat 0)',
+  // ---- b2 (VERIFIED 4af7302, spec run 7a2da15) ----
+  check('M1-CPU-01b2: cpuThink changes nothing but c.input / c.cpu in the neutral branch (ground / air approach, jumps, grabs, smashes, normals, shield dice), and every CPU take-off from the ground goes through jumpsquat (10+ take-offs, none on a frame after jumpsquat 0)',
     ctxCalls.neu > 1000 && Object.keys(changed.neu).length === 0 && takeoffs >= 10 && noSquat === 0, JSON.stringify({ neuCalls: ctxCalls.neu, changedNeu: changed.neu, takeoffs, noSquat, noSquatAt }));
   // ---- b3 ----
   todo('M1-CPU-01b3: cpuThink(c, t) changes nothing but c.input and c.cpu in any call (6 runs: 3 x 3000 versus frames at levels 7 / 2 / 9, the CPU in slot 1 and slot 0, + training shield / jump / attack; offstage recovery included)',
@@ -4585,6 +4585,36 @@ function poseOf(g, q) {
   const banned = ['startAttack(', 'startAction(', 'wallJump(', '.vx =', '.vy =', '.vx +=', '.facing =', '.shielding =', 'grabInfo', '.jumps--', 'players[1]', 'p2'].filter(s => s === 'p2' ? /\bp2\b/.test(think) : think.includes(s));
   todo('M1-CPU-01b3: cpuThink has no startAttack / startAction / wallJump / vx / vy / facing / shielding / jumps / grabInfo writes and no p2 / players[1]',
     think.length > 200 && banned.length === 0, JSON.stringify({ len: think.length, banned }));
+}
+// ---- M1-CPU-01b3 guard (spec run 7a2da15, passes at 7a2da15): a CPU dropped deep offstage (no jumps, 100 below the lip) recovers with a HEAVY up-B,
+// one dropped near the lip (25 below) with a LIGHT up-B, both facing the stage, Stick / Brick / Zip, both sides. Must keep passing once up-B is a B press.
+{
+  const res = {}; const bad = []; const saved = seed;
+  for (const f of ['stick', 'brick', 'zip']) for (const side of [-1, 1]) for (const deep of [true, false]) {
+    seed = 900 + (f.length * 7) + side + (deep ? 3 : 0);
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: 8, stage: 'fd' } }); g.setCpu(true); ground(g);
+    const pl = g.platforms()[0], c = p(g, 1), h = p(g, 0); h.x = pl.x + pl.w / 2;
+    const toStage = side < 0 ? 1 : -1;
+    Object.assign(c, { x: side < 0 ? pl.x - 45 : pl.x + pl.w + 45, y: pl.y + (deep ? 100 : 25), vx: 0, vy: 2, jumps: 0, onGround: false, facing: -toStage, fastFalling: false });
+    let up = null;
+    for (let i = 1; i <= 50 && !up; i++) { g.update(); if (c.attackType === 'uspecial') { up = { heavy: !!c.heavy, facing: c.facing, t: i }; } }
+    const k = f + (side < 0 ? 'L' : 'R') + (deep ? '/deep' : '/lip'); res[k] = up ? up.heavy + '/' + up.facing + '/' + up.t : '-';
+    if (!up || up.heavy !== deep || up.facing !== toStage) bad.push(k);
+  }
+  seed = saved;
+  check('M1-CPU-01b3 (guard): a CPU with no jumps 100 below the lip uses a heavy up-B, 25 below the lip a light up-B, facing the stage, within 50 frames (Stick / Brick / Zip, both sides)',
+    bad.length === 0, JSON.stringify({ bad, res }));
+}
+// ---- M1-CPU-01b4 (spec run 7a2da15): the CPU leaves the respawn platform by input (stick down at a.t >= 20 in cpuThink), not by an isCpu rule in stepAction.
+{
+  const html2 = html; const body = name => { const i = html2.indexOf('function ' + name + '('); return i < 0 ? '' : html2.slice(i, html2.indexOf('\n}\n', i)); };
+  const step = body('stepAction'), think = body('cpuThink');
+  const dummy = (() => { const g = boot(); g.startMatch({ countdown: 0, mode: 'training', settings: { p1: 'stick', p2: 'stick', level: 5, stage: 'fd' } }); g.setCpu(true); g.opt('training').cpuMode = 'stand'; ground(g);
+    const c = p(g, 1); g.opt('respawn')(c); let maxT = 0, left = -1; for (let i = 1; i <= 60 && left < 0; i++) { if (c.action && c.action.type === 'respawn') maxT = Math.max(maxT, c.action.t); g.update(); if (!(c.action && c.action.type === 'respawn')) left = i; }
+    return { maxT, left, inv: c.invincible }; })();
+  todo('M1-CPU-01b4: stepAction\'s respawn case has no isCpu rule; cpuThink tilts the stick to leave the respawn platform (it names \'respawn\'); a training "stand" dummy still leaves the platform after 19-22 frames with 118-120 invincible frames left',
+    step.length > 200 && !/isCpu\(p\)\s*&&\s*a\.t\s*>=/.test(step) && think.includes("'respawn'") && dummy.maxT >= 19 && dummy.maxT <= 22 && dummy.left > 0 && dummy.inv >= 118 && dummy.inv <= 120,
+    JSON.stringify({ stepIsCpu: /isCpu\(p\)\s*&&\s*a\.t\s*>=/.test(step), thinkRespawn: think.includes("'respawn'"), dummy }));
 }
 // Guard (passes at 2cebb50, must keep passing through M1-CPU-01b1): a CPU that grabs the ledge leaves it with a ledge option (getup / roll / attack / jump)
 // within 60 frames on every seed, and at least 3 different options show up over 16 seeds.
@@ -5136,6 +5166,33 @@ function acLandAt(fighter, move, L, heavy = false) {
   const sd = rs((g, a, b, cx) => { g.opt('suddenDeath')(); return { a: +(a.x - cx).toFixed(1), b: +(b.x - cx).toFixed(1) }; });
   check('M1-EDGE-18 (guard): normal respawns keep their spots (P1 centre - 70, P2 centre + 70, also in sudden death), and a living player standing on P2\'s spot does not move it (respawn platforms may overlap players)',
     plain.a === -70 && plain.b === 70 && living.b === 70 && sd.a === -70 && sd.b === 70, JSON.stringify({ plain, living, sd }));
+}
+
+// ---------- 170. ROADMAP M1-DEF-04a: only up + A / up + B / Z / C-stick up interrupt jumpsquat (spec run 7a2da15) ----------
+// Melee (SmashWiki "Jump canceling"): jumpsquat can be interrupted by an up smash, an up special and a grab (JC options); any other A or B press
+// during jumpsquat does nothing and the jump comes out. Measured at 7a2da15: jump (I) then a neutral A (J) on the next update gives a grounded
+// jab (dash attack out of a run) and the jump never happens; jump then neutral B (K) gives a grounded neutral special. This turns every
+// "jump, then A a frame early" into a ground attack. Kept: keyboard tap-jump (up key) then A = up-tilt (GDD keyboard design, section 5), JC up-B.
+{
+  const jq = (f, routeKeys, run) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', stage: 'fd' } }); ground(g); const a = p(g, 0);
+    if (run) { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 25); g.keys.KeyD = false; }
+    g.keys.KeyI = true; g.update(); g.keys.KeyI = false; const js = a.jumpsquat;
+    for (const k of routeKeys) g.keys[k] = true; g.update(); for (const k of routeKeys) g.keys[k] = false;
+    let groundAtk = null, air = false, upB = null;
+    for (let i = 0; i < 14; i++) { if (a.onGround && a.attackType && !groundAtk) groundAtk = a.attackType; if (!a.onGround) air = true; if (a.attackType === 'uspecial' && !upB) upB = a.attackType; g.update(); }
+    for (const k in g.keys) g.keys[k] = false; return { js, groundAtk, air, upB };
+  };
+  const A = {}, B = {}, UB = {}, ab = [], bb = [], ubb = [];
+  for (const f of ['stick', 'brick', 'zip']) for (const run of [true, false]) { const k = f + (run ? '/run' : '/stand');
+    A[k] = jq(f, ['KeyJ'], run); if (!(A[k].js > 0 && A[k].air && !A[k].groundAtk)) ab.push(k);
+    B[k] = jq(f, ['KeyK'], run); if (!(B[k].js > 0 && B[k].air && !B[k].groundAtk)) bb.push(k);
+    UB[k] = jq(f, ['KeyW', 'KeyK'], run); if (!(UB[k].js > 0 && UB[k].upB)) ubb.push(k); }
+  todo('M1-DEF-04a: jump (I) then a neutral A (J) on the next update, during jumpsquat: the jump comes out (airborne) and no grounded attack starts, out of a run and standing, Stick / Brick / Zip',
+    ab.length === 0, JSON.stringify({ bad: ab, stick: A['stick/run'], brick: A['brick/stand'] }));
+  todo('M1-DEF-04a: jump (I) then a neutral B (K) on the next update, during jumpsquat: the jump comes out and no grounded special starts, out of a run and standing, Stick / Brick / Zip',
+    bb.length === 0, JSON.stringify({ bad: bb, stick: B['stick/stand'] }));
+  check('M1-DEF-04a (guard): jump (I) then up + B (W + K) during jumpsquat = up special (JC up-B), out of a run and standing, Stick / Brick / Zip',
+    ubb.length === 0, JSON.stringify({ bad: ubb, stick: UB['stick/run'] }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
