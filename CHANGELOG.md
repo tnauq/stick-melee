@@ -1,3 +1,8 @@
+## 2026-12-10T05:16:21-06:00 [IMPLEMENT] M1-CPU-01b2b
+- CPU drops through soft platform when target is below (neutral branch, input only via dropFlick)
+- TODO: M1-CPU-01b2b: on the main stage within 120 frames and P1 hit within 600, 9 runs
+- Deviation: none
+
 ## 2026-12-10T04:45:00-06:00 [REVIEW] spec run, reviewed 3f4c89c
 - Health OK (`REVIEWER=1 bash tools/check.sh`); tests 650/650 after promotion; DEV_RULES violations: none (a69e10f edit file only; apply-edits / state commits).
 - VERIFIED M1-ATK-03 (`14aeda8`: the 5 blocks exactly, no test-only code); its 2 TODO lines promoted to check(); ROADMAP DONE 14aeda8.
