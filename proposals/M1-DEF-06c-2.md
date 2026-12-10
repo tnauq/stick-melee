@@ -23,3 +23,5 @@ Edit sites: ACTIONS and stepAction end (view/index-07.txt), cpuThink action bran
     if (a.type === 'grabbed' && Math.random() < 0.25) inp.attackPressed = true;
   }
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-10T16:16:39-06:00 OK (3 anchors unique, M1-DEF-06c is TODO)
