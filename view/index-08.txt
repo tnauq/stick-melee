@@ -4,9 +4,7 @@ function ledgeOptions(p) {
   const side = ledgeSide(p), toward = -side;
   let opt = null;
   if (p.ledgeT >= LEDGE_HANG_MAX) opt = 'drop';
-  else if (isCpu(p)) {
-    if (p.ledgeT >= p.cpuLedgeWait) opt = ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];
-  } else if (p.ledgeT >= 6) {
+  else if (p.ledgeT >= 6) {
     if (inp.jumpPressed) opt = 'jump';
     else if (inp.attackPressed || inp.specialPressed) opt = 'attack';
     else if (inp.shieldPressed) opt = 'roll';
