@@ -172,7 +172,7 @@ const FIGHTERS = {
   zip:   { name: 'Zip', desc: 'Light: fast and floaty, easy to launch', weight: 80, power: 0.9, walk: 6.1, dash: 10.4, initialDash: 11, full: -17.6, short: -12.2, dj: -15.6, jumpsquat: 3, airJumps: 1, wallJump: true,
            gravity: 0.66, maxFall: 13.5, fastFall: 17.5, airMax: 6.0, airAccel: 0.78, line: 2.6, head: 13, look: 'scarf', slideFriction: 0.96,
            // Unique moves: quick weak burst, high-rising up-B, fast vertical usmash
-           moves: { nspecial: { startup: 5, recovery: 10, dmg: 6, kbg: 60,
+           moves: { rapidjab: { cycle: 2, kbg: 25 }, nspecial: { startup: 5, recovery: 10, dmg: 6, kbg: 60,
                                 lean: 14, arms: { wind: [-50, 130], strike: [90, 0], far: [-50, 130], farStrike: [85, 5] } },   // two-palm push
                     uspecial: { autocancel: 15, startup: 3, dmg: 5, rise: 21, spin: 2 },   // two full body spins while rising
                     usmash:   { startup: 4, dmg: 20, bkb: 30, kbg: 112, angle: 80,
@@ -263,6 +263,7 @@ const attacks = {
   jab: { startup: 2, active: 2, recovery: 4, dmg: 5, bkb: 10, kbg: 50, angle: 361 },  // tighter
   jab2: { startup: 3, active: 2, recovery: 6, dmg: 6, bkb: 12, kbg: 60, angle: 361 },
   jab3: { startup: 6, active: 3, recovery: 25, dmg: 8, bkb: 20, kbg: 80, angle: 40 },   // M1-ATK-02b: Brick's jab 3 finisher (Appendix F2: 9 dmg = 8 x power 1.12)
+  rapidjab: { startup: 3, active: 1, recovery: 6, dmg: 1, bkb: 5, kbg: 30, angle: 361, cycle: 3 },   // M1-ATK-02c: loops while A is held (Appendix F1)
   ftilt: { startup: 4, active: 3, recovery: 8, dmg: 9, bkb: 6, kbg: 100, angle: 361 },
   utilt: { startup: 4, active: 3, recovery: 9, dmg: 8, bkb: 26, kbg: 122, angle: 85 },   // uppercut
   dtilt: { startup: 3, active: 2, recovery: 7, dmg: 8, bkb: 20, kbg: 70, angle: 20 },
@@ -287,6 +288,7 @@ const HITBOXES = {
   jab:      [{ joint: 'hand', dx: 12, dy: 0, r: 12 }, { joint: 'body', dx: 34, dy: 22, r: 12 }, { joint: 'body', dx: 18, dy: -20, r: 10 }],   // low circle: jab reset on a downed opponent
   jab2:     [{ joint: 'hand', dx: 18, dy: 4, r: 14 }, { joint: 'body', dx: 30, dy: 10, r: 12 }],
   jab3:     [{ joint: 'hand', dx: 20, dy: 0, r: 16 }, { joint: 'body', dx: 34, dy: -4, r: 14 }],
+  rapidjab: [{ joint: 'hand', dx: 14, dy: 0, r: 13 }, { joint: 'body', dx: 30, dy: 0, r: 12 }],
   ftilt:    [{ joint: 'hand', dx: 22, dy: 0, r: 14 }, { joint: 'body', dx: 16, dy: -20, r: 12 }],
   utilt:    [{ joint: 'hand', dx: 14, dy: -4, r: 16 }, { joint: 'body', dx: 8, dy: -40, r: 14 }],
   dtilt:    [{ joint: 'foot', dx: 0, dy: -2, r: 10 }],
@@ -305,7 +307,7 @@ const HITBOXES = {
   dashatk:  [{ joint: 'hand', dx: 10, dy: 0, r: 14 }, { joint: 'body', dx: 16, dy: -20, r: 12 }]
 };
 for (const t in HITBOXES) attacks[t].hitboxes = HITBOXES[t];
-const JAB_END = { brick: 'jab3' };   // M1-ATK-02b: the move a neutral A during jab 2 chains into, per fighter key (M1-ATK-02c adds rapidjab)
+const JAB_END = { brick: 'jab3', stick: 'rapidjab', zip: 'rapidjab' };   // M1-ATK-02b: the move a neutral A during jab 2 chains into, per fighter key (M1-ATK-02c adds rapidjab)
 // World-space hitbox circles of p's current attack; empty outside its active frames.
 function activeHitboxes(p) {
   if (!p.attackFrame || !p.attackType || !attacks[p.attackType]) return [];
@@ -384,6 +386,7 @@ const ATTACK_ARMS = {
   jab:     { wind: [50, 120],  strike: [95, 0],   far: [30, 140] },   // straight lead-hand punch from guard; rear hand stays up
   jab2:    { wind: [40, 125],  strike: [100, 10], far: [30, 140], farStrike: [95, -5] },   // M1-ATK-02a: second punch: the rear hand drives out too
   jab3:    { wind: [65, 105],  strike: [115, -5], far: [-20, 120], farStrike: [110, 0] },   // M1-ATK-02b: both fists drive out together (finisher)
+  rapidjab:{ wind: [80, 60],   strike: [80, 40],  far: [70, 50],  farStrike: [110, 0] },   // M1-ATK-02c: flurry of alternating fists
   ftilt:   { wind: [55, 115],  strike: [95, 0],   far: [35, 135] },  // stepping cross: lunges in from guard, rear hand stays up
   fsmash:  { wind: [210, 100], strike: [135, 0],  far: [30, 140] },   // haymaker: cocked up behind the head, wide overhand arc to head height
   utilt:   { wind: [15, 125],  strike: [128, 45], far: [35, 135] },  // uppercut: fist cocked low at the hip, drives up to finish in front of the chin; rear hand guards
@@ -1422,9 +1425,10 @@ function controlPlayer(p, inp) {
   if (p.hitstun > 0 || p.hitstop > 0 || p.shieldStun > 0 || p.ledge) { p.pending = null; return; }
       if ((p.attackType === 'jab' || (p.attackType === 'jab2' && JAB_END[p.fighter])) && p.attackFrame > 0 && p.onGround) {   // M1-ATK-02a/b: jab 1 -> jab 2 -> JAB_END (window: estimate, GDD deviations)
         const J = atkData(p);
-        if (inp.attackPressed && !inp.up && !inp.down && !inp.move && p.attackFrame >= J.startup) p.jabNext = true;   // a neutral A from jab 1's last startup frame on
+        if ((inp.attackPressed || (inp.attackHeld && p.attackType === 'jab2' && JAB_END[p.fighter] === 'rapidjab')) && !inp.up && !inp.down && !inp.move && p.attackFrame >= J.startup) p.jabNext = true;   // M1-ATK-02c: A held through jab 2 = rapid jab
         if (p.jabNext && p.attackFrame > J.startup + J.active) { const next = p.attackType === 'jab' ? 'jab2' : JAB_END[p.fighter]; p.attackFrame = 0; p.attackType = null; p.heavy = false; startAttack(p, next); }   // out on the previous jab's first recovery frame
       }
+    if (p.attackType === 'rapidjab' && inp.attackHeld && p.onGround) { const R = atkData(p); if (p.attackFrame > R.startup + R.active) { p.attackFrame = R.startup + R.active + 1 - R.cycle; p.hitLog = {}; } }   // M1-ATK-02c: loop while A is held; each loop may hit again
     if (p.attackFrame > 0 && p.attackType) { const ia = atkData(p).iasa; if (ia && p.attackFrame >= ia && (inp.jumpPressed || inp.attackPressed || inp.specialPressed || inp.shieldPressed)) { p.attackFrame = 0; p.attackType = null; p.heavy = false; } }
   const attacking = p.attackFrame > 0;
   const mx = inp.move;

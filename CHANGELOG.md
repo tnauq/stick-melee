@@ -1,3 +1,11 @@
+## 2026-12-10T16:18:50-06:00 [IMPLEMENT] M1-ATK-02c
+- Add rapidjab attack data, hitboxes, arms pose, and Zip cycle override
+- Extend JAB_END for stick/zip rapidjab
+- Chain from jab2 on held A for rapidjab fighters; loop while held clearing hitLog
+- TODO: M1-ATK-02c: Stick / Zip, A then A held: rapidjab, active once every 3 / 2 updates (5+ times), ends within cycle + 7 updates after release; a pinned Stick takes 4+ rapid hits of ~1% each
+- TODO: M1-ATK-02c (guard): tap twice stays jab, jab2 (no rapid); Brick jab3 still press-only
+- Deviation: none
+
 ## 2026-12-10T15:35:00-06:00 [REVIEW] verify run (tooling, owner request), reviewed dd4c7e6
 - New tools/runlog.py: rebuilds tools/runs.md from git history (needs a full clone): per-lane delivered / SKIPPED / silent-idle counts, skip reasons from CHANGELOG.md, rejected edit files by cause, hours with no implementer run, and a per-run table.
 - First report: 35 implementer runs; Benjamin 12 edits / 3 runs SKIPPED / 17 idle, Lucas 16 / 0 / 14, Harper 12 drafts in 35 runs; 15 rejections (11 tests failed).
