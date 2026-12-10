@@ -1,3 +1,11 @@
+## 2026-12-10T14:15:37-06:00 [IMPLEMENT] M1-DEF-06b
+- Added getupattack action (dur 49, inv [1,23], hitWin [18,25]) for A/B from knockdown
+- stepAction: getupattack hits opponent within 60 units either side during hitWin, one hit
+- actionInput: A/B from knockdown starts getupattack, jump/shield/up starts getup
+- actionPose: distinct pose for getupattack with kick during hit window
+- TODO: M1-DEF-06b: A or B -> getupattack, intangible first frame, one hit 5+ dmg frames 18-25 to Stick 45 right or left, sent away, 3 fighters; lasts 49; shield = getup no hit
+- Deviation: none
+
 ## 2026-12-10T14:15:17-06:00 [IMPLEMENT] M1-ATK-02b
 - Add jab3 finisher for Brick (startup 6 active 3 recovery 25 dmg 8 bkb 20 kbg 80 angle 40) with hitboxes and arm pose
 - Add JAB_END map (brick: jab3) after HITBOXES assignment
