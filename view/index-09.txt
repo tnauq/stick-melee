@@ -137,11 +137,13 @@ function cpuThink(c, t) {
     if (Math.random() < 0.018 && c.onGround && ad > 70 && ad < 220) {
       const full = Math.random() >= 0.55; inp.jump = inp.jumpPressed = true; M.jumpHold = full ? c.s.jumpsquat + 2 : 0;
     }
+    // M1-CPU-01b2b: target below while standing on a soft platform: flick the stick down to drop through (no jump, no attack this update)
+    if (c.onGround && c.onSoft && t.y > c.y + 30 && ad < 160 && !inp.jumpPressed && Math.random() < 0.1) { cpuStick(inp, 0, 1); inp.dropFlick = true; }
     // Punish shields with grabs; occasionally roll or spot dodge out of shield
     if (c.onGround && ad < 75 && (t.shielding || (view && view.shielding) || (view && view.attackType && view.attackType.includes('special'))) && Math.random() < cpuLv().grab * 1.7) { inp.grabPressed = true; }
     else if (c.shielding && Math.random() < 0.03) { inp.shield = true; if (Math.random() < 0.5) { cpuStick(inp, 0, 1); inp.downEdge = true; } else { const d = Math.random() < 0.5 ? -1 : 1; cpuStick(inp, d, 0); inp.sideEdge = d; } }
     else if (c.onGround && ad < 75 && !c.shielding && Math.random() < 0.006) { const k = Math.floor(Math.random() * 3); inp.cstick = k === 0 ? { x: dir, y: 0 } : k === 1 ? { x: 0, y: -1 } : { x: 0, y: 1 }; }
-    if (inp.grabPressed || inp.cstick || inp.sideEdge || inp.downEdge) { /* pressed an option this frame */ }
+    if (inp.grabPressed || inp.cstick || inp.sideEdge || inp.downEdge || inp.dropFlick) { /* pressed an option this frame */ }
     else if ((ad < 90 || (view && (view.attackFrame > 0 || view.attackType))) && !c.shielding && Math.random() < 0.058 * cpuLv().aggro * (c.onGround ? 1 : 1.05)) { // M1-CPU-02 aerial *1.05
       const high = view && !view.onGround && ((view.vy || 0) < -0.4 || (view.y && view.y < c.y - 30));
       const atk = c.onGround ? (Math.random() < 0.55 ? 'ftilt' : 'jab') : (high ? (Math.random() < 0.65 ? 'uair' : 'nair') : (Math.random() < 0.45 ? 'fair' : 'nair'));
