@@ -110,7 +110,8 @@ function legTarget(p) {
   else if (p.jumpsquat > 0) { st = GROUND_STANCE.jumpsquat; drop = st.drop; }
   else if (p.landT > 0) { st = GROUND_STANCE.land; drop = st.drop * p.landT / 4; }
   else if (p.shielding) { st = GROUND_STANCE.shield; drop = st.drop; }
-  else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop; }
+  else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop * Math.min(1, (p.crouchT || SQUAT_FRAMES) / SQUAT_FRAMES); }   // M1-MOV-05a: squat lowers over 3 frames
+  else if (p.standT > 0 && Math.abs(p.vx) <= 0.5) { st = GROUND_STANCE.crouch; drop = st.drop * p.standT / (STANDUP_FRAMES + 1); }   // M1-MOV-05a: stand-up rises over 6 frames
   nearX = st.near; farX = st.far;
   if (!p.attackFrame && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0) {
     // Run cycle: feet stride +/-22, the swinging foot lifts up to 12.

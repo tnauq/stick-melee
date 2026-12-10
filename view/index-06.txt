@@ -70,6 +70,8 @@ function controlPlayer(p, inp) {
     hitlagNudge(p, inp.sdi.x * SDI_DIST, (p.onGround && inp.sdi.y > 0) ? 0 : inp.sdi.y * SDI_DIST);
     p.sdiCount = (p.sdiCount || 0) + 1;
   }
+  if (!p.crouching) p.crouchT = 0;   // M1-MOV-05a: p.crouching still holds last update's value here
+  p.standT = Math.max(0, (p.standT || 0) - 1);
   p.crouching = false;
   p.teeter = false;
   if (p.action) { actionInput(p, inp); return; }
@@ -237,6 +239,8 @@ function controlPlayer(p, inp) {
 
   // Crouch (for crouch cancel): grounded, holding down, not moving or attacking
   p.crouching = p.onGround && inp.down && !attacking && !p.pending && !p.shielding && Math.abs(p.vx) < 1.5;
+  if (p.crouchT > 0 && !p.crouching) p.standT = STANDUP_FRAMES;   // M1-MOV-05a: released this update
+  p.crouchT = p.crouching ? (p.crouchT || 0) + 1 : 0;
 
   // Fast-fall: hold down while falling
   if (inp.downEdge && !p.onGround && p.vy >= 0 && !p.tumble && !p.fastFalling) p.fastFalling = true;
