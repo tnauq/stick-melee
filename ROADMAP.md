@@ -696,7 +696,7 @@ spec: `shieldrelease` action, 15 frames, actionable only by jump? [verify: jump 
 done when: tests: an attack input on frame 1 after letting go of the shield comes out on frame 16.
 
 ### M1-DEF-06 Tech chase options and tech-in-place
-status: ASSIGNED 6a14c3b (part a, Lucas: getup roll by held left / right out of knockdown, reusing techroll, section 174. Open: part b getup attack (A / B from knockdown, hits both sides), part c lying time (Melee lets a player lie until it acts; ours auto-gets-up after 30 frames) together with the CPU knockdown choice in cpuThink)
+status: ASSIGNED 6a14c3b (part a DONE a74f38f (verify run c4859ad): getup roll by held left / right out of knockdown, reusing techroll, section 174. Open: part b getup attack (A / B from knockdown, hits both sides), part c lying time (Melee lets a player lie until it acts; ours auto-gets-up after 30 frames) together with the CPU knockdown choice in cpuThink)
 area: def   deps: -   size: S
 why: Melee: tech in place (no direction), tech roll left/right, a missed tech (knockdown) leads to getup, getup attack, roll left/right. Check that each has Melee timing, and that "hold a direction to tech roll" works on keyboard for both players.
 spec: Frame data per fighter. Missed tech: knockdown with a bounce frame ("missed tech bounce", vulnerable). The knocked-down player stays down for up to 180 frames [verify] if they don't act, then gets up automatically.

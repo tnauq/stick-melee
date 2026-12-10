@@ -1,3 +1,9 @@
+## 2026-12-10T10:33:02-06:00 [REVIEW] verify run, reviewed c4859ad
+- Health OK (index.html 3091 lines, check.sh OK); tests 661/661, TODO 0/4.
+- VERIFIED M1-DEF-06a (a74f38f): 2 TODO lines promoted to check(), pass-order line dropped, ROADMAP notes part a DONE.
+- Rejected edits/rejected/20261210-161902-M1-ATK-02a.md: reviewer-side. Spec block 3 off-by-one fixed (`>= J.startup`, todo 6/6 in a scratch apply); pass-order prefix fixed to `M1-ATK-02a` so the "(G5)" TODO maps to its item. Grok resubmits.
+- Needs spec run: Benjamin empty (0 [READY] Backlog items); drafts M1-MOV-05 and M1-DEF-06b-2 wait for review.
+
 ## 2026-12-10T10:19:04-06:00 [IMPLEMENT] M1-DEF-06a
 - Knockdown: held |stickX| >= 0.6 starts techroll toward it (reuses existing action); else attack/special/jump/shield/up starts in-place getup. sideEdge removed.
 - TODO: M1-DEF-06a: right / left held through a knockdown -> techroll dir +-1, intangible on its first frame, 40+ units, 3 fighters; touch joystick x 1 rolls right

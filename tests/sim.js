@@ -5313,9 +5313,9 @@ function acLandAt(fighter, move, L, heavy = false) {
     if (r.first !== 'techroll:1' || !r.inv || r.dx < 40) bad.push(f + 'R');
     if (l.first !== 'techroll:-1' || !l.inv || l.dx > -40) bad.push(f + 'L');
   }
-  todo('M1-DEF-06a: holding right / left (keyboard) through a knockdown gives a getup roll that way (action techroll, dir +-1, intangible on its first frame, 40+ units), Stick / Brick / Zip', bad.length === 0, JSON.stringify({ bad, R }));
+  check('M1-DEF-06a: holding right / left (keyboard) through a knockdown gives a getup roll that way (action techroll, dir +-1, intangible on its first frame, 40+ units), Stick / Brick / Zip', bad.length === 0, JSON.stringify({ bad, R }));
   const tj = kd('stick', {}, 1);
-  todo('M1-DEF-06a: the touch / analog stick held right (joystick x 1) also rolls right out of knockdown', tj.first === 'techroll:1' && tj.dx >= 40, JSON.stringify(tj));
+  check('M1-DEF-06a: the touch / analog stick held right (joystick x 1) also rolls right out of knockdown', tj.first === 'techroll:1' && tj.dx >= 40, JSON.stringify(tj));
   const none = kd('stick', {}), up = kd('stick', { KeyW: true }), jab = kd('stick', i => ({ KeyJ: i === 14 }));
   check('M1-DEF-06a (guard): no input = getup after the knockdown, up held = getup, A pressed 14 frames in = getup (all within 10 units of the spot)',
     none.first === 'getup' && up.first === 'getup' && jab.first === 'getup' && Math.abs(none.dx) < 10 && Math.abs(up.dx) < 10 && Math.abs(jab.dx) < 10, JSON.stringify({ none, up, jab }));
