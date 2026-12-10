@@ -4612,7 +4612,7 @@ function poseOf(g, q) {
   const dummy = (() => { const g = boot(); g.startMatch({ countdown: 0, mode: 'training', settings: { p1: 'stick', p2: 'stick', level: 5, stage: 'fd' } }); g.setCpu(true); g.opt('training').cpuMode = 'stand'; ground(g);
     const c = p(g, 1); g.opt('respawn')(c); let maxT = 0, left = -1; for (let i = 1; i <= 60 && left < 0; i++) { if (c.action && c.action.type === 'respawn') maxT = Math.max(maxT, c.action.t); g.update(); if (!(c.action && c.action.type === 'respawn')) left = i; }
     return { maxT, left, inv: c.invincible }; })();
-  todo('M1-CPU-01b4: stepAction\'s respawn case has no isCpu rule; cpuThink tilts the stick to leave the respawn platform (it names \'respawn\'); a training "stand" dummy still leaves the platform after 19-22 frames with 118-120 invincible frames left',
+  check('M1-CPU-01b4: stepAction\'s respawn case has no isCpu rule; cpuThink tilts the stick to leave the respawn platform (it names \'respawn\'); a training "stand" dummy still leaves the platform after 19-22 frames with 118-120 invincible frames left',
     step.length > 200 && !/isCpu\(p\)\s*&&\s*a\.t\s*>=/.test(step) && think.includes("'respawn'") && dummy.maxT >= 19 && dummy.maxT <= 22 && dummy.left > 0 && dummy.inv >= 118 && dummy.inv <= 120,
     JSON.stringify({ stepIsCpu: /isCpu\(p\)\s*&&\s*a\.t\s*>=/.test(step), thinkRespawn: think.includes("'respawn'"), dummy }));
 }

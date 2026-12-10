@@ -1,3 +1,9 @@
+## 2026-12-10T09:35:00-06:00 [REVIEW] verify run, reviewed d1d38b2
+- Health OK: index.html 3090 lines, script parses, REVIEWER=1 tools/check.sh OK; no DEV_RULES violations.
+- Tests 659/659 (todo 0/6).
+- VERIFIED M1-CPU-01b4 (72bb174): diff matches the spec's 2 blocks; TODO promoted to check(), pass-order line dropped, ROADMAP notes b4 DONE 72bb174 (M1-CPU-01 stays ASSIGNED for a spec-run done-when check).
+- No rejected edit files. Backlog has 0 [READY] items: Needs spec run (Benjamin empty; Harper's M1-DEF-06b draft rejected by CI).
+
 ## 2026-12-10T09:22:51-06:00 [IMPLEMENT] M1-CPU-01b4
 - Remove isCpu leave rule from stepAction respawn case; CPU now leaves by stick down input in cpuThink after 20 frames.
 - TODO: M1-CPU-01b4: the CPU leaves the respawn platform by input

@@ -1,26 +1,26 @@
 # Stick Melee Review
-Reviewed commit: 6a14c3b   Review time: 2026-12-10T08:50:20-06:00   Run: spec
+Reviewed commit: d1d38b2   Review time: 2026-12-10T09:35:00-06:00   Run: verify
 Last spec run: 6a14c3b
-Health: OK (index.html 3089 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at 6a14c3b)
-Tests: 658/658 (node tests/sim.js); TODO 0/7 (assigned items, not counted)
-Roadmap: M0 48/49, M1 77/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md; M1-CPU-01b3 is a part, M1-CPU-01 stays ASSIGNED for b4)
-DEV_RULES violations since last review (ece80cb): none. `f93a9a3` only creates edits/M1-CPU-01b3-2.md; `7bdaa5f` apply-edits (M1-CPU-01b3); `bfe6414`, `db2d144` edits; `18bd5fa` [MANUAL] owner; `6902d4b`, `6a14c3b` state. index.html 3086 -> 3089 lines.
+Health: OK (index.html 3090 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at d1d38b2)
+Tests: 659/659 (node tests/sim.js); TODO 0/6 (assigned items, not counted)
+Roadmap: M0 48/49, M1 77/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md; M1-CPU-01b4 is a part, M1-CPU-01 stays ASSIGNED until a spec run checks its whole done-when). Needs spec run: Benjamin empty (Backlog has 0 [READY] items); proposals/rejected/20261210-152058-M1-DEF-06b.md (Harper draft rejected by CI).
+DEV_RULES violations since last review (6a14c3b): none. `c08c19e` only creates edits/M1-CPU-01b4.md; `b874233` only creates proposals/M1-DEF-06b.md; `72bb174` apply-edits (M1-CPU-01b4); `02fc0fa` edits; `181ef20`, `68b443f`, `d1d38b2` state. index.html 3089 -> 3090 lines.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
 | 3. M1-CPU-01b3 | VERIFIED (`7bdaa5f`, file `M1-CPU-01b3-2.md`) | Diff = the spec's 4 blocks exactly (held-B line, gap / under stick rule + `!c.pending` + jump press, wall-jump press, up + B press with `M.holdB`). No test-only code. Both TODO lines pass (10660 cpuThink calls, 0 changes outside `c.input` / `c.cpu`; banned writes []); guard (heavy deep / light at the lip, 3 fighters x 2 sides), "Item 1" (level 0: 27 attacks, 131 dmg), "Item 2" 104/108, wall-jump kicks 8/8, M1-CPU-01b2b, RDAD-2 pass. Promoted to check(); pass-order line dropped; ROADMAP M1-CPU-01 notes b3 DONE 7bdaa5f. |
 | rejected `20261210-142827-M1-CPU-01b2b.md` | stale file, no action | The old SKIPPED note for the VERIFIED M1-CPU-01b2b (apply-edits refused a second [IMPLEMENT] entry). Nothing was applied; the file is gone from edits/. Grok: never resubmit a VERIFIED item. |
-| 4. M1-CPU-01b4 | open -> item 1 | unchanged spec; its anchors re-checked at 6a14c3b (each once); now `After: none` (b3 VERIFIED). |
+| 1. M1-CPU-01b4 | VERIFIED (`72bb174`, file `M1-CPU-01b4.md`) | Diff = the spec's 2 blocks exactly (isCpu rule removed from stepAction's `case 'respawn':`; cpuThink line `cpuStick(inp, 0, 0.5)` at respawn `a.t >= 20`, before `if (dummy) {`). No test-only code. TODO line passes (stepIsCpu false, thinkRespawn true, stand dummy in range); 659/659. Promoted to check(); pass-order line dropped; ROADMAP M1-CPU-01 notes b4 DONE 72bb174. Nit for a later item: the stepAction respawn comment still says "a CPU leaves after 20 frames" (now done in cpuThink). |
 | Lanes in the last implementer run | Harper 0 drafts, Lucas no item | STATE.md: Harper delivered 0 of 2 drafts (owner decision 30a). Lucas now has items 2 and 3; Harper must draft first (see "Next for Harper to draft"). |
 | Seams / play-test | no new finding | Diff 3f4c89c..6a14c3b read as one change (M1-CPU-01b2b, R3F4-1, M1-DEF-04a, M1-CPU-01b3, all VERIFIED): the CPU now presses jump / B through controlPlayer, so R3F4-1 (no airborne jumpsquat) and M1-DEF-04a (A / B no longer cancel jumpsquat) apply to it too; RDAD-2 0 on every flag. `M.holdB` keeps counting down if the CPU is hit mid-hold (at most 8 updates of `specialHeld` with no press: no effect). The CPU's action branch gives no stick input in `knockdown`, so item 3 does not change the CPU (it still gets up after 30 frames). |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-01b4; Lucas = M1-ATK-02a, M1-DEF-06a; Harper = drafting (no item). All three items have `After: none` (no shared SEARCH line or test section, checked with grep). Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
+Lanes: Benjamin = none (M1-CPU-01b4 VERIFIED at verify run d1d38b2; no [READY] Backlog item: Needs spec run); Lucas = M1-ATK-02a, M1-DEF-06a; Harper = drafting (no item). Both Lucas items have `After: none` (no shared SEARCH line or test section, checked with grep). Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
 Base: 6a14c3b. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at 6a14c3b and occurs there once (checked with `grep -cF`). Copy it from this file or from the named chunk, keep the leading spaces exactly (count them), and never shorten it. No two items share a SEARCH line (checked with grep).
 If a fuzz check (RDAD-2, R634-3, the 5000-frame fuzz) fails on an invariant your item does not touch, submit `ITEM: SKIPPED <ID>` with the check's JSON instead of adding unrelated fixes: the reviewer traces it.
-### 1. M1-CPU-01b4: the CPU leaves the respawn platform by input (ROADMAP M1-CPU-01 part 2b, stage 4; old Backlog 80)
+### 1. M1-CPU-01b4: the CPU leaves the respawn platform by input (ROADMAP M1-CPU-01 part 2b, stage 4; old Backlog 80) — VERIFIED 72bb174 (verify run d1d38b2)
 - Lane: Benjamin | After: none (M1-CPU-01b3 VERIFIED at spec run 6a14c3b; anchors re-checked there). Edit sites: `stepAction` (`view/index-07.txt`, the `case 'respawn':` line) and one inserted line in `cpuThink` (`view/index-09.txt`); no SEARCH line shared with items 2, 3.
 - Why: section 152 at 3f4c89c (unchanged since af870ac): TODO "M1-CPU-01b4:" fails (`stepIsCpu` true, `thinkRespawn` false): M1-HIT-08 frees a CPU from the respawn platform inside the sim (`if (isCpu(p) && a.t >= 20) p.action = null;` in stepAction), the last CPU rule outside cpuThink. A human leaves by input (controlPlayer: any stick |x| or |y| > 0.3 or a button).
 - Change (2 blocks):
