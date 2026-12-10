@@ -1,3 +1,9 @@
+## 2026-12-10T12:14:52-06:00 [IMPLEMENT] M1-ATK-02a
+- M1-ATK-02a: jab 1 chains to jab 2 on neutral A from last startup frame onward; jab2 arm pose added; pending jabNext cleared on new attacks.
+- TODO: M1-ATK-02a: presses 2-4 after first start jab2 same update; 5/6 at once; 1 and 12 none; 3 fighters; mash lands jab then jab2; startAttack(jab) 6 frames in changes nothing; jab2 rear arm 20+ deg from jab on active.
+- TODO: M1-ATK-02a (G5): jab2 rear arm distinct.
+- Deviation: none (block 3 uses >= J.startup as corrected in verify run).
+
 ## 2026-12-10T10:33:02-06:00 [REVIEW] verify run, reviewed c4859ad
 - Health OK (index.html 3091 lines, check.sh OK); tests 661/661, TODO 0/4.
 - VERIFIED M1-DEF-06a (a74f38f): 2 TODO lines promoted to check(), pass-order line dropped, ROADMAP notes part a DONE.
