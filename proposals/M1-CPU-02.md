@@ -15,3 +15,5 @@ Edit sites: only the delay / view logic inside cpuThink (view/index-09.txt). No 
   M.delay.push({ x: t.x, y: t.y, attackFrame: t.attackFrame, attackType: t.attackType, onGround: t.onGround, vy: t.vy, shielding: t.shielding });
   const view = delayed || t;   // use delayed if available, else current (own body always current)
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-10T11:19:12-06:00 OK (1 anchors unique, M1-CPU-02 is TODO)
