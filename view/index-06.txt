@@ -16,6 +16,7 @@ function chooseAttack(p, inp, kind, heavy) {
     if (inp.up) return ['uair', heavy];
     return [mx ? 'fair' : 'nair', heavy];
   }
+  if (p.pending && p.pending.jcUp) return ['usmash', false];   // M1-ATK-03: up + A during jumpsquat = JC up-smash
   if (heavy) {                         // smashes
     if (inp.up) return ['usmash', false];
     if (inp.down) return ['dsmash', false];
@@ -42,6 +43,7 @@ function controlPlayer(p, inp) {
   if (p.action && p.action.type === 'respawn' && (Math.abs(inp.stickX) > 0.3 || Math.abs(inp.stickY) > 0.3 || inp.jumpPressed || inp.attackPressed || inp.specialPressed || inp.shieldPressed || inp.grabPressed || inp.cstick)) p.action = null;   // M1-HIT-08: any input leaves the platform and then acts below
   // Windows that must register even while stunned: tech (shield before landing in tumble) and L-cancel.
   if (inp.shieldPressed) { p.techT = TECH_WINDOW; p.lcancelT = LCANCEL_WINDOW; }
+  if (inp.cstick && p.onGround && p.jumpsquat > 0 && !p.attackFrame && !p.pending && !p.action && -inp.cstick.y > Math.abs(inp.cstick.x)) p.jumpsquat = 0;   // M1-ATK-03: C-stick up in jumpsquat = JC up-smash
   // Melee C-stick (right stick): instant smash on ground, matching aerial in air. Bypasses light/heavy.
   if (inp.cstick && !p.attackFrame && !p.pending && !p.action && !p.hitstun && !p.helpless && p.jumpsquat === 0) {
     const cs = inp.cstick;
@@ -127,7 +129,7 @@ function controlPlayer(p, inp) {
   // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
   if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding && (p.pivotT || 0) >= 0) {
     if (inp.specialPressed && !inp.attackPressed && inp.stickX && Math.sign(inp.stickX) === -p.facing && Math.abs(inp.stickX) > 0.35) p.facing = -p.facing;   // basic B-reverse
-    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, lock: { up: !!inp.up, down: !!inp.down, move: inp.move || 0 }, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED, flick: !!inp.smashFlick && inp.attackPressed };
+    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, lock: { up: !!inp.up, down: !!inp.down, move: inp.move || 0 }, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED, flick: !!inp.smashFlick && inp.attackPressed, jcUp: p.onGround && p.jumpsquat > 0 && !!inp.up && !!inp.attackPressed && !inp.kbTapJump };
     if (p.jumpsquat > 0) p.jumpsquat = 0;
     if (p.djCancel) { p.jumps++; p.vy = p.djCancel.vy; p.djCancel = null; }
   }

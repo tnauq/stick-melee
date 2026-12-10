@@ -290,6 +290,7 @@ function sampleP1Input(p, slot = 0) {
     dropFlick,
     jump,
     jumpPressed: jump && !S.prevJump,
+    kbTapJump: jump && (S.prevJump ? !!S.kbTapJump : !analog && !(gpJump || T.jump || any(KM.jump || []))),   // M1-ATK-03: this held jump began as a keyboard tap-jump (up key, no jump button)
     attackHeld, specialHeld,
     attackPressed: (attackHeld && !S.prevKeyAttack) || !!T.attackQueued,
     specialPressed: (specialHeld && !S.prevKeySpecial) || !!T.specialQueued,
@@ -309,6 +310,7 @@ function sampleP1Input(p, slot = 0) {
   p.input.sdi = oct >= 0 && oct !== S.prevOct ? { x: Math.cos(oct * Math.PI / 4), y: Math.sin(oct * Math.PI / 4) } : null;
   S.prevOct = oct;
   S.prevShield = shield; S.prevSide = side; S.prevDown = downNow; S.prevGrab = grabHeld;
+  S.kbTapJump = p.input.kbTapJump;
   S.prevJump = jump; S.prevKeyAttack = attackHeld; S.prevKeySpecial = specialHeld;
 }
 
