@@ -1,3 +1,8 @@
+## 2026-12-10T06:16:54-06:00 [IMPLEMENT] R3F4-1
+- actionInput runturn jump now requires onGround (no airborne jumpsquat out of runturn slide-off)
+- TODO: R3F4-1:
+- Deviation: none
+
 ## 2026-12-10T05:30:00-06:00 [REVIEW] verify run, reviewed d3aed4a
 - Health OK (index.html 3084 -> 3086 lines, check.sh OK); no DEV_RULES violations.
 - Tests 650/650; TODO 0/7.
