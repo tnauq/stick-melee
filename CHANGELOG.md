@@ -1,3 +1,8 @@
+## 2026-12-10T06:17:40-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b2b
+- The exact 2-block change from REVIEW.md is already present in cpuThink (from prior apply 94852fc).
+- TODO: M1-CPU-01b2b: fails as previously traced (level 2 attacks air ~100 frames before 10% drop succeeds).
+- Deviation: none; change already applied, needs spec revision (higher chance or suppress air attacks when target below) per Previous items.
+
 ## 2026-12-10T06:16:54-06:00 [IMPLEMENT] R3F4-1
 - actionInput runturn jump now requires onGround (no airborne jumpsquat out of runturn slide-off)
 - TODO: R3F4-1:
