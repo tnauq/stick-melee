@@ -1,3 +1,8 @@
+## 2026-12-10T07:26:38-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b2b
+- The exact 2-block change from REVIEW.md is already present in cpuThink (from prior apply 94852fc).
+- TODO: M1-CPU-01b2b: fails as previously traced (level 2 attacks air ~100 frames before 10% drop succeeds).
+- Deviation: none; change already applied, needs spec revision (higher chance or suppress air attacks when target below) per Previous items.
+
 ## 2026-12-10T06:33:39-06:00 [REVIEW] verify run, reviewed 9c6b095
 - Health OK: index.html 3086 lines, script parses, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations (implementer commits only created edits/*.md).
 - Tests 654/654 after promoting 4 TODO lines to check(); TODO 0/3 (M1-CPU-01b3 x2, M1-CPU-01b4).
