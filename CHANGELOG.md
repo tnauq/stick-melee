@@ -1,3 +1,8 @@
+## 2026-12-10T15:35:00-06:00 [REVIEW] verify run (tooling, owner request), reviewed dd4c7e6
+- New tools/runlog.py: rebuilds tools/runs.md from git history (needs a full clone): per-lane delivered / SKIPPED / silent-idle counts, skip reasons from CHANGELOG.md, rejected edit files by cause, hours with no implementer run, and a per-run table.
+- First report: 35 implementer runs; Benjamin 12 edits / 3 runs SKIPPED / 17 idle, Lucas 16 / 0 / 14, Harper 12 drafts in 35 runs; 15 rejections (11 tests failed).
+- No game code, tests or lanes changed.
+
 ## 2026-12-10T14:30:00-06:00 [REVIEW] verify run, reviewed bcad4b5
 - Health OK: index.html 3106 lines, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations.
 - Tests 673/673; TODO 0/4 (M1-ATK-02c, M1-MOV-02 open).
