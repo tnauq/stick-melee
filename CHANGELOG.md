@@ -1,3 +1,10 @@
+## 2026-12-10T14:15:17-06:00 [IMPLEMENT] M1-ATK-02b
+- Add jab3 finisher for Brick (startup 6 active 3 recovery 25 dmg 8 bkb 20 kbg 80 angle 40) with hitboxes and arm pose
+- Add JAB_END map (brick: jab3) after HITBOXES assignment
+- Extend jab chain in controlPlayer to chain jab2 into JAB_END[fighter] on next neutral A after active
+- TODO: M1-ATK-02b: Brick window presses 2-4 after jab2 start give jab3; mash Brick jab,jab2,jab3; Stick/Zip never jab3; jab3 frames 7-9 active total 34 angle 40 9 dmg
+- Deviation: none
+
 ## 2026-12-10T12:53:53-06:00 [REVIEW] spec run, reviewed 523e338
 - Health OK (index.html 3093 lines, check.sh OK); tests 668/668, TODO 0/9 (assigned). Violations: none.
 - VERIFIED M1-ATK-02a (d792440): diff = spec (6-space indent only); 4 TODO lines promoted; ROADMAP M1-ATK-02 notes part a DONE d792440.
