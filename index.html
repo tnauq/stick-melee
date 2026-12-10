@@ -1915,7 +1915,8 @@ function actionInput(p, inp) {
       if (kind) startAction(p, 'throw', { kind });
     }
   } else if (a.type === 'knockdown' && a.t >= 10) {
-    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.up) startAction(p, 'getup');
+    if (Math.abs(inp.stickX || 0) >= 0.6) startAction(p, 'techroll', { dir: Math.sign(inp.stickX) });   // M1-DEF-06a: getup roll toward the held stick (estimate: tech-roll data, GDD deviations)
+    else if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.shieldPressed || inp.up) startAction(p, 'getup');
   }
   return true;
 }

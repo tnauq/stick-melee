@@ -1,3 +1,9 @@
+## 2026-12-10T10:19:04-06:00 [IMPLEMENT] M1-DEF-06a
+- Knockdown: held |stickX| >= 0.6 starts techroll toward it (reuses existing action); else attack/special/jump/shield/up starts in-place getup. sideEdge removed.
+- TODO: M1-DEF-06a: right / left held through a knockdown -> techroll dir +-1, intangible on its first frame, 40+ units, 3 fighters; touch joystick x 1 rolls right
+- TODO: M1-DEF-06a (guard): no input / up / A = getup in place
+- Deviation: none
+
 ## 2026-12-10T09:35:00-06:00 [REVIEW] verify run, reviewed d1d38b2
 - Health OK: index.html 3090 lines, script parses, REVIEWER=1 tools/check.sh OK; no DEV_RULES violations.
 - Tests 659/659 (todo 0/6).
