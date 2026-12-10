@@ -852,7 +852,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED 5ebfdc2 (Benjamin: M1-CPU-01b1b then M1-CPU-01b2; M1-CPU-01b1a2 DONE 56a0ac8, verified review 5ebfdc2 (cpuThink in the input phase, training dummies and shield by input); M1-CPU-01b1a1 DONE c3278bf; part 2b = b1a1, b1a2, b1b, b2, b3; parts 1, 2a verified earlier)
+status: ASSIGNED 5ebfdc2 (Benjamin: M1-CPU-01b2 next; M1-CPU-01b1b DONE e293ec3, verified verify run 98cad2b (ledge options, hold / grabbed, recovery drift and give-up by input); M1-CPU-01b1a2 DONE 56a0ac8, verified review 5ebfdc2 (cpuThink in the input phase, training dummies and shield by input); M1-CPU-01b1a1 DONE c3278bf; part 2b = b1a1, b1a2, b1b, b2, b3; parts 1, 2a verified earlier)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.

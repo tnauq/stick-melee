@@ -4572,9 +4572,9 @@ function poseOf(g, q) {
     drops >= 10 && dropNoLag === 0, JSON.stringify({ drops, dropNoLag, dropNoLagAt }));
   check('M1-CPU-01b1a2: simStep drives no CPU field directly (no p2.shielding / p2.input writes, no startAttack(p2, no cpuThink(p2, : the training modes live in cpuThink)',
     sim.length > 500 && !simP2, JSON.stringify({ simP2 }));
-  todo('M1-CPU-01b1b: cpuThink changes nothing but c.input / c.cpu in every call outside the neutral and recovery branches (training shield / jump / attack dummies, actions incl. hold / grabbed, ledge, hitstun DI)',
+  check('M1-CPU-01b1b: cpuThink changes nothing but c.input / c.cpu in every call outside the neutral and recovery branches (training shield / jump / attack dummies, actions incl. hold / grabbed, ledge, hitstun DI)',
     ctxCalls.s1 > 500 && Object.keys(changed.s1).length === 0, JSON.stringify({ ctxCalls, changedS1: changed.s1 }));
-  todo('M1-CPU-01b1b: ledgeOptions has no isCpu branch; simStep sets no cpuLedgeWait',
+  check('M1-CPU-01b1b: ledgeOptions has no isCpu branch; simStep sets no cpuLedgeWait',
     ledge.length > 50 && !ledge.includes('isCpu(') && !sim.includes('cpuLedgeWait'), JSON.stringify({ ledgeIsCpu: ledge.includes('isCpu('), simLedgeWait: sim.includes('cpuLedgeWait') }));
   // ---- b2 ----
   todo('M1-CPU-01b2: cpuThink changes nothing but c.input / c.cpu in the neutral branch (ground / air approach, jumps, grabs, smashes, normals, shield dice), and every CPU take-off from the ground goes through jumpsquat (10+ take-offs, none on a frame after jumpsquat 0)',

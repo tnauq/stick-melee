@@ -1,3 +1,10 @@
+## 2026-12-09T23:30:00-06:00 [REVIEW] verify run, reviewed 98cad2b
+- Health OK (index.html 3083 lines, `REVIEWER=1 bash tools/check.sh` OK); no DEV_RULES violations (457d2d1 edits file only, e293ec3 apply-edits).
+- Tests 645/645; TODO 0/5.
+- VERIFIED M1-CPU-01b1b (`e293ec3`): diff = the 6 spec blocks; both TODO lines pass (changedS1 {}, no isCpu in ledgeOptions, no cpuLedgeWait); guard 16/16 with 4 options; Hard CPU recovers 108/108. Promoted to check(), pass-order line dropped, ROADMAP notes b1b DONE e293ec3.
+- M1-CPU-01b2 (Benjamin) unblocked (after `-`); its SEARCH anchors re-checked, each once. No rejected edit files; no Backlog move (both lanes have an open item).
+- Left for the spec run: M1-ATK-03 (Lucas) redesign after its rejection.
+
 ## 2026-12-09T23:13:06-06:00 [IMPLEMENT] M1-CPU-01b1b
 - CPU ledge options, hold/grabbed, recovery drift and give-up now by input only (M.giveUp, cpuStick, no direct body writes or startAction in those branches)
 - ledgeOptions no longer has CPU branch; cpuLedgeWait removed from simStep

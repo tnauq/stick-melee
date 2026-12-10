@@ -1,17 +1,17 @@
 # Stick Melee Review
-Reviewed commit: b60f266   Review time: 2026-12-09T22:31:00-06:00   Run: verify
+Reviewed commit: 98cad2b   Review time: 2026-12-09T23:30:00-06:00   Run: verify
 Needs spec run: M1-ATK-03 (Lucas) rejected: keyboard ArrowUp tap-jump vs the `groundA` up-tilt check, see item 4
 Last spec run: eaef2d9
 Health: OK (index.html 3083 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 643/643 (node tests/sim.js); TODO 0/7 (items 1, 2, 4 and the [READY] backlog fail as expected); with the rejected M1-ATK-03 edit applied: 642/643, todo 2/7
+Tests: 645/645 (node tests/sim.js; the 2 "M1-CPU-01b1b:" lines promoted); TODO 0/5 (items 2, 4 and the [READY] backlog fail as expected)
 Roadmap: M0 48/49, M1 76/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since last review (bbf594d; 4 commits): none. `0347503` only creates edits/M1-ATK-03.md; `6d9764f` apply-edits rejection; `f1f20b5`, `b60f266` state. index.html unchanged (3083).
+DEV_RULES violations since last review (b60f266): none. `457d2d1` only creates edits/M1-CPU-01b1b.md; `e293ec3` apply-edits (index.html 3083 -> 3083); `fec5272` edits; `641b050`, `98cad2b` state.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. M1-CPU-01b1b | NOT ATTEMPTED | TODO lines still fail at eaef2d9 (no edit file since the pass started). Kept unchanged as item 1; SEARCH texts re-checked with `grep -cF` (1 each). |
-| 2. M1-CPU-01b2 | NOT ATTEMPTED (waits for item 1) | Kept unchanged as item 2. |
+| 1. M1-CPU-01b1b | VERIFIED (`e293ec3`) | Diff = the spec's 6 blocks exactly (M.giveUp x4, `cpuStick(inp, toStage, 0)` recovery drift, new ledge branch with `M.ledgeWait` (reset by the existing `if (!c.ledge) M.ledgeWait = -1`), hold/grabbed by stick / A press, `ledgeOptions` CPU branch and `cpuLedgeWait` removed). No test-only code. Both TODO lines pass (s1 calls 7104, changedS1 {}; ledgeIsCpu false, simLedgeWait false); guard 16/16 with 4 options (attack 6, roll 4, jump 4, getup 2); Item 2 Hard CPU recovers 108/108; FD 10/10. Promoted to check(); pass-order line dropped; ROADMAP M1-CPU-01 status notes b1b DONE e293ec3 (parent stays ASSIGNED: b2, b3 left). |
+| 2. M1-CPU-01b2 | NOT ATTEMPTED (item 1 now done; unblocked) | TODO still fails at 98cad2b (neutral branch writes c.vx 2715x, c.attackFrame 166x ...; 9/20 take-offs skip jumpsquat). pass-order after-column set to `-`. |
 | 3. M1-EDGE-18 | VERIFIED (`2e8b91c`) | Diff = the spec's 1 SEARCH/REPLACE block exactly (`RESPAWN_POINTS` const + 5-line `respawn(p)` head). No test-only code. TODO "M1-EDGE-18:" passes (occ a 70, b -25, bAct respawn; pts [-70,70,-25,25]); guard (plain -70/70, living 70, sudden death -70/70) and section 166 pass. Promoted to check(); ROADMAP DONE 2e8b91c. |
 | 4. M1-ATK-04 | VERIFIED (`6a2f6d9`) | Diff = the 3 spec blocks exactly (`AC_EARLY` line, `heavyOf` `autocancel + 7`, the 2-line check before `let lag` in `onLand`, returning before `training.lc.total++`). No test-only code. Both "M1-ATK-04:" TODO lines pass (Stick nair early 4 / afterEarly 14 / beforeLate 14 / late 4; heavy late 4 at autocancel + 7); guard (Brick dspecial 16), section 75 and section 147 pass. Promoted to check(); ROADMAP DONE 6a2f6d9. |
 | 4. M1-ATK-03 | REJECTED (`edits/rejected/20261210-041348-M1-ATK-03.md`), Needs spec run | Implementer copied the 3 blocks exactly. With them applied: 642/643, both "M1-ATK-03:" TODO lines pass, but `Ground A tap ArrowUp (direction first) = utilt` gets `usmash` (ArrowUp held 1 frame = tap-jump jumpsquat, then J sets `jcUp`). This is the collision pitfall (e) foresaw (should have been `ITEM: SKIPPED`). Design choice for the spec run: keep keyboard ArrowUp-then-J = utilt (e.g. restrict `jcUp` to a run / jump key, or require jumpsquat started by the jump button) or change the `groundA` table expectation. Not changed by the verify run. |
@@ -19,7 +19,7 @@ DEV_RULES violations since last review (bbf594d; 4 commits): none. `0347503` onl
 | Play-test / seams | OK | 642 checks incl. the 5000-frame fuzz, RDAD-2, R634-3, KO table (section 19), section 51, the 36-match CPU stuck detector. Diff 5ebfdc2..eaef2d9 read as one change (M1-HIT-08, M1-MOV-03b, M1-CPU-01b1a2, M1-ATK-04): no shared state between lanes; the only coupling is the CPU respawn leave rule in `stepAction` (backlog 80). New finding (item 4): jump then up + A during jumpsquat out of a run gives a dash attack (Stick / Zip) or a jab (Brick), and C-stick up during jumpsquat is dropped (plain jump): no JC up-smash route (section 168). |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-01b1b, M1-CPU-01b2; Lucas = M1-ATK-03 (rejected once at b60f266: Needs spec run, see Previous items); Harper = drafting (no item). Items 1, 3 and 4 have `After: none` and may be drafted and submitted in parallel; item 2 only after item 1 is applied. Grok (coordinator) creates every edits/ file, one at a time.
+Lanes: Benjamin = M1-CPU-01b2 (M1-CPU-01b1b VERIFIED e293ec3); Lucas = M1-ATK-03 (rejected once at b60f266: Needs spec run, see Previous items); Harper = drafting (no item). Item 1 is done; item 2 (`After: none` now) may be drafted; item 4 waits for the spec run. Grok (coordinator) creates every edits/ file, one at a time.
 Base: eaef2d9. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at eaef2d9 and occurs there once (checked with `grep -cF`); item 2's are untouched by item 1. Copy it from this file or from the named chunk, keep the leading spaces, and never shorten it. No two items share a SEARCH line (checked with grep).
 If a fuzz check (RDAD-2, R634-3, the 5000-frame fuzz) fails on an invariant your item does not touch, submit `ITEM: SKIPPED <ID>` with the check's JSON instead of adding unrelated fixes: the reviewer traces it.
@@ -81,7 +81,7 @@ Background for items 1-2 (ROADMAP M1-CPU-01 part 2b): since `56a0ac8` `cpuThink(
 - Done when: the 2 TODO lines "M1-CPU-01b1b:" pass (no `s1`-class change in 500+ calls; `ledgeOptions` without `isCpu(`, `simStep` without `cpuLedgeWait`); the checks "M1-CPU-01b1a1:" and "M1-CPU-01b1a2:" (now check() lines) still pass; "M1-CPU-01b1 guard", section 51 (Hard CPU recovers 100+/108), the KO table (section 19), sections 123, 137, 146, 147; G1, G2.
 
 ### 2. M1-CPU-01b2: the neutral branch by input; CPU take-offs through jumpsquat (ROADMAP M1-CPU-01 part 2b, stage 2)
-- Lane: Benjamin | After: M1-CPU-01b1b (item 1). Edit sites: the neutral branch of `cpuThink` only (`view/index-09.txt`); item 1 edits other lines of cpuThink (no shared SEARCH line, checked).
+- Lane: Benjamin | After: none (M1-CPU-01b1b DONE `e293ec3`). Edit sites: the neutral branch of `cpuThink` only (`view/index-09.txt`); item 1 edits other lines of cpuThink (no shared SEARCH line, checked).
 - Why: section 152 at 5ebfdc2: TODO "M1-CPU-01b2:" fails: in the neutral branch cpuThink writes `c.vx` 2907x, `c.facing` 31x, `c.vy` 5x and starts attacks / actions directly (`c.attackType` 145x, `c.action` 36x); 5 of 16 CPU take-offs skip jumpsquat (the other 11 go through `controlPlayer` since `56a0ac8`). Every SEARCH text below re-checked at 5ebfdc2: each occurs once.
 - Change (5 blocks, all in the neutral branch of `cpuThink`, `view/index-09.txt`; same conditions and dice unless stated):
   1. SEARCH `    if (c.onGround) c.facing = dir;` -> REPLACE `    if (M.jumpHold > 0) { M.jumpHold--; inp.jump = true; }` (held jump = full hop).
