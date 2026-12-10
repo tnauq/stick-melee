@@ -10,7 +10,7 @@ Run by .github/workflows/state.yml. Prints what it did; exit 0 always (results a
 """
 import glob, os, re, subprocess, datetime
 
-MAX = 3
+MAX = 6
 now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-6))).isoformat(timespec="seconds")
 src = open("index.html", encoding="utf-8").read()
 roadmap = open("ROADMAP.md", encoding="utf-8").read()

@@ -1,3 +1,10 @@
+## 2026-12-10T08:20:00-06:00 [MANUAL] owner: every lane delivers every run (owner decision 30)
+- Why: since decision 29 (Dec 9 17:43) Harper made one draft (M1-EDGE-18, 20:13) in 14 implementer runs; every run produced a single Benjamin/Lucas edit file. With no drafts the Backlog stayed empty and Lucas went idle (06:30 today).
+- ROADMAP owner decision 30: Harper drafts one spec every run, first; Benjamin and Lucas submit their open item every run; a lane with no open item drafts a different spec instead; draft cap 3 -> 6.
+- tools/state.py: new "Last implementer run" line; any lane that delivered nothing (or too few drafts) makes "Work needed: YES". tools/check_proposals.py: MAX 6.
+- DEV_RULES Lanes paragraph, proposals/README.md and REVIEW.md "Rules for the implementer" / Lanes line updated to match.
+- Tested: at HEAD it reports Harper/drafts 0 of 2 (Lucas empty); at 6bf4e89 Benjamin and Lucas count as delivered, Harper 0 of 1.
+
 ## 2026-12-10T07:33:12-06:00 [REVIEW] verify run, reviewed ece80cb
 - Health OK (index.html 3086 lines, unchanged); tests 654/654; no DEV_RULES violations; 0 verified.
 - Rejected edits/rejected/20261210-132636-M1-CPU-01b3.md: the copy matched the spec and both its TODO lines passed; the promoted M1-CPU-01b2b check failed (brick1 down 123 > 120) because its random drop moved with the random sequence (30 seeds with the edit: 267/270 runs pass).

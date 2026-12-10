@@ -85,6 +85,51 @@ for lane, iid, after, st, tp in items:
 # Harper drafts specs in proposals/ (owner decision 29a), so only Benjamin and Lucas must have an open item.
 empty = [ln for ln in ("Benjamin", "Lucas") if not any(st == "open" for _, _, st, _ in lanes.get(ln, []))]
 
+# --- last implementer run: did every lane deliver? (owner decision 30) ---------------------------
+# A run = the implementer's submission commits (only new edits/ or proposals/ files) within 40 minutes of its
+# newest one. Benjamin / Lucas delivered if the run names one of their items (edit file or SKIPPED note), per the
+# pass-order.txt of that time; a lane with no open item drafts instead. Harper delivered if the run added a
+# proposals/ file; when Lucas had no item the run needs one more draft.
+def last_run():
+    rows = []
+    for line in sh("git", "log", "-60", "--format=%h\t%ct\t%an\t%s").splitlines():
+        if not line:
+            continue
+        h, ct, an, s = line.split("\t", 3)
+        if an.startswith("stick-melee-") or an.startswith("github-actions") or s.startswith("Review ") or "[MANUAL]" in s:
+            continue
+        files = [f for f in sh("git", "show", "--name-only", "--diff-filter=A", "--format=", h).splitlines() if f]
+        if files and all(re.match(r"^(edits|proposals)/[^/]+\.md$", f) for f in files):
+            rows.append((h, int(ct), s, files))
+    if not rows:
+        return None
+    t0 = rows[0][1]
+    return [r for r in rows if t0 - r[1] <= 40 * 60]
+
+run = last_run()
+idle = []
+run_line = "none found in the last 60 commits"
+if run:
+    oldest = run[-1][0]
+    po = sh("git", "show", f"{oldest}^:tools/pass-order.txt") or ""
+    lane_of = {}
+    for l in po.splitlines():
+        if l and not l.startswith("#"):
+            c = l.split("\t") + ["", "", "", ""]
+            lane_of[c[0]] = c[3].strip()
+    text = " ".join(r[2] + " " + " ".join(r[3]) for r in run)
+    drafts = sum(1 for r in run for f in r[3] if f.startswith("proposals/"))
+    def named(ln):
+        return any(re.search(r"(?<![\w-])" + re.escape(i) + r"(?![\w-])", text) for i, l in lane_of.items() if l == ln)
+    had = {ln: any(l == ln for l in lane_of.values()) for ln in ("Benjamin", "Lucas")}
+    need_drafts = 1 + sum(1 for ln in ("Benjamin", "Lucas") if not had[ln])
+    for ln in ("Benjamin", "Lucas"):
+        if had[ln] and not named(ln):
+            idle.append(ln)
+    if drafts < need_drafts:
+        idle.append(f"Harper/drafts ({drafts} of {need_drafts})")
+    run_line = f"{', '.join(r[0] for r in reversed(run))}; drafts {drafts}/{need_drafts}; idle: {', '.join(idle) or 'none'}"
+
 # --- backlog and proposals ---------------------------------------------------------------------
 bl = re.search(r"^## Backlog.*?(?=^## |\Z)", review, re.S | re.M)
 ready = re.findall(r"^\d+\.\s*\[READY\]\s*(\S+)", bl.group(0), re.M) if bl else []
@@ -116,6 +161,7 @@ if index_changed: reasons.append("index.html changed")
 if new_rejected: reasons.append(f"{len(new_rejected)} new edit rejection(s)")
 if any(" OK (" in p for p in props): reasons.append("proposal(s) passed CI and wait for review")
 if empty: reasons.append("lane(s) with no open item: " + ", ".join(empty))
+if idle: reasons.append("lane(s) idle in the last implementer run: " + ", ".join(idle))
 if other: reasons.append("unclassified commit(s) to inspect")
 fm = re.search(r"(\d+) failed", summary)
 if r.returncode != 0 or (fm and int(fm.group(1)) > 0): reasons.append("tests failing")
@@ -133,6 +179,7 @@ L = [
     "- Rejected edit files: " + (", ".join(new_rejected) or "none"),
     "- Pending edit files (not yet processed): " + (", ".join(pending_edits) or "none"),
     "- Implementer submissions: " + ("; ".join(submissions) or "none"),
+    "- Last implementer run (owner decision 30: every lane delivers every run): " + run_line,
     "- Reviews: " + ("; ".join(reviews) or "none"),
     "- [MANUAL] owner commits: " + ("; ".join(manual) or "none"),
     "- Other commits (inspect for DEV_RULES violations): " + ("; ".join(other) or "none"),
@@ -141,7 +188,7 @@ L = [
 ]
 for ln in ("Benjamin", "Harper", "Lucas"):
     rows = lanes.get(ln, [])
-    L.append(f"- {ln}: " + ("; ".join(f"{i} [{st}, TODO {tp}, after {a}]" for i, a, st, tp in rows) or ("drafting in proposals/" if ln == "Harper" else "(nothing assigned)")))
+    L.append(f"- {ln}: " + ("; ".join(f"{i} [{st}, TODO {tp}, after {a}]" for i, a, st, tp in rows) or ("drafting in proposals/" if ln == "Harper" else "(nothing assigned: drafts in proposals/)")))
 for ln in sorted(set(lanes) - {"Benjamin", "Harper", "Lucas"}):
     L.append(f"- {ln}: " + "; ".join(f"{i} [{st}]" for i, a, st, tp in lanes[ln]))
 L += [

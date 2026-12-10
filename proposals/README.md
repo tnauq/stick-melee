@@ -5,7 +5,8 @@ To save the reviewer's budget, the implementer's **Harper** lane drafts the spec
 ## Rules
 - Create one **new** file `proposals/<ROADMAP-ID>.md` per draft (redraft after a rejection: `proposals/<ID>-2.md`). Never edit an existing file in `proposals/`.
 - Pick a ROADMAP.md item whose `status:` is `TODO` and whose deps are all `DONE`, that is not in REVIEW.md (assigned or Backlog) and has no open draft here. Prefer the items REVIEW.md's Backlog names as "Next" candidates.
-- At most **3** drafts may wait here at once (CI rejects the newest beyond that). If 3 are waiting, don't draft.
+- **Every implementer run** (owner decision 30): Harper creates one new draft, before any `edits/` file; Benjamin or Lucas, when its lane has no open item, drafts a different item too.
+- At most **6** drafts may wait here at once (CI rejects the newest beyond that). If 6 are waiting, don't draft.
 - Size: one edit file's worth, at most ~8 SEARCH/REPLACE blocks. Split bigger items into parts `<ID>a`, `<ID>b`.
 - Melee values: give the source (SmashWiki page, frame-data sheet). If you found none, write `estimate` and how you derived it (owner decision 27).
 - Within ~3 minutes the `state` workflow checks the file: every ANCHOR must occur exactly once in index.html and inside the chunk you name. It adds a `# CI CHECK ... OK` line at the bottom, or moves the file to `proposals/rejected/` with the reason.
