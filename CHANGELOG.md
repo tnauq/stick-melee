@@ -1,3 +1,8 @@
+## 2026-12-09T21:12:24-06:00 [IMPLEMENT] M1-EDGE-18
+- Respawn points: RESPAWN_POINTS = [-70, 70, -25, 25], slot by p.id % 4, avoid occupied respawn platforms (only other players in 'respawn' action block a point within 40 units)
+- TODO: M1-EDGE-18: pass (P2 avoids P1's platform, RESPAWN_POINTS exact)
+- Deviation: none
+
 ## 2026-12-09T20:55:00-06:00 [REVIEW] spec run, reviewed eaef2d9
 - Health OK: index.html 3079 lines, script parses, `REVIEWER=1 bash tools/check.sh` OK. No DEV_RULES violations (6 commits since f76513c: apply-edits, state, one edits/ and one proposals/ creation).
 - Tests 642/642 (+2 promoted M1-ATK-04, +3 new checks); TODO 0/8.
