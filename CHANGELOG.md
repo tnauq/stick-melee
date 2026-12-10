@@ -1,3 +1,9 @@
+## 2026-12-10T01:35:00-06:00 [REVIEW] verify run, reviewed c072273
+- Health OK (index.html 3080 lines, check.sh OK); tests 648/648, TODO 0/7; no DEV_RULES violations.
+- Verified: none (no item landed).
+- Rejected edits/rejected/20261210-071716-M1-CPU-01b3.md: spec blocks copied exactly; pitfall (e) hit (Item 2 Hard CPU recovers 84/108 < 100; Item 1 lvl0 dmg 0). Marked "Needs spec run"; Benjamin lane blocked (b4 after b3).
+- Backlog empty: no refill. Lucas keeps M1-ATK-03, M1-DEF-04a.
+
 ## 2026-12-10T00:55:00-06:00 [REVIEW] spec run, reviewed af870ac
 - Health OK (index.html 3080 lines, `REVIEWER=1 bash tools/check.sh` OK); no DEV_RULES violations (52687d4 edits file only, 4af7302 apply-edits 3083 -> 3080).
 - Tests 648/648; TODO 0/7 (all assigned items fail as expected).
