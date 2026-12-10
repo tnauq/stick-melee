@@ -1,3 +1,9 @@
+## 2026-12-10T04:12:20-06:00 [IMPLEMENT] M1-ATK-03
+- Add kbTapJump field to distinguish keyboard tap-jump from button/analog jumps for JC up-smash
+- JC up-smash on up+A or C-stick up during jumpsquat (except pure keyboard tap-jump)
+- TODO: M1-ATK-03: JC up-smash (I then W+J or Numpad8) -> usmash, never airborne
+- Deviation: none
+
 ## 2026-12-10T03:31:23-06:00 [REVIEW] verify run, reviewed beff064
 - Health OK (index.html 3080 lines, check.sh OK); no DEV_RULES violations.
 - Tests 648/648; TODO 0/7; 0 verified, 0 failed.
