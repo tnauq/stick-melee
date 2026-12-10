@@ -1,22 +1,23 @@
 # Stick Melee Review
-Reviewed commit: eaef2d9   Review time: 2026-12-09T20:55:00-06:00   Run: spec
+Reviewed commit: bbf594d   Review time: 2026-12-09T21:31:52-06:00   Run: verify
 Last spec run: eaef2d9
-Health: OK (index.html 3079 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 642/642 (node tests/sim.js); TODO 0/8 (items 1-4 and the [READY] backlog fail as expected)
-Roadmap: M0 48/49, M1 75/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since last review (f76513c; 6 commits): none. `93aaeee` only creates edits/M1-ATK-04-2.md, `cfc75a3` only creates proposals/M1-EDGE-18.md; `6a2f6d9` / `8f113c1` apply-edits; `853bf91`, `eaef2d9` state. index.html 3076 -> 3079.
+Health: OK (index.html 3083 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 643/643 (node tests/sim.js); TODO 0/7 (items 1, 2, 4 and the [READY] backlog fail as expected)
+Roadmap: M0 48/49, M1 76/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10
+DEV_RULES violations since last review (eaef2d9; 6 commits): none. `1b2b352` only creates edits/M1-EDGE-18.md; `2e8b91c` / `b0da928` apply-edits; `ce0c75f` review; `9e344d6`, `bbf594d` state. index.html 3079 -> 3083.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
 | 1. M1-CPU-01b1b | NOT ATTEMPTED | TODO lines still fail at eaef2d9 (no edit file since the pass started). Kept unchanged as item 1; SEARCH texts re-checked with `grep -cF` (1 each). |
 | 2. M1-CPU-01b2 | NOT ATTEMPTED (waits for item 1) | Kept unchanged as item 2. |
+| 3. M1-EDGE-18 | VERIFIED (`2e8b91c`) | Diff = the spec's 1 SEARCH/REPLACE block exactly (`RESPAWN_POINTS` const + 5-line `respawn(p)` head). No test-only code. TODO "M1-EDGE-18:" passes (occ a 70, b -25, bAct respawn; pts [-70,70,-25,25]); guard (plain -70/70, living 70, sudden death -70/70) and section 166 pass. Promoted to check(); ROADMAP DONE 2e8b91c. |
 | 4. M1-ATK-04 | VERIFIED (`6a2f6d9`) | Diff = the 3 spec blocks exactly (`AC_EARLY` line, `heavyOf` `autocancel + 7`, the 2-line check before `let lag` in `onLand`, returning before `training.lc.total++`). No test-only code. Both "M1-ATK-04:" TODO lines pass (Stick nair early 4 / afterEarly 14 / beforeLate 14 / late 4; heavy late 4 at autocancel + 7); guard (Brick dspecial 16), section 75 and section 147 pass. Promoted to check(); ROADMAP DONE 6a2f6d9. |
 | Draft M1-EDGE-18 | REVIEWED -> item 3 | Harper's anchor is right, but the draft's points [-90, -40, 40, 90] would move every normal respawn (P1 -70 -> -90) and its "first free point" rule ignores the slot; with 2 players `p.id === 0 ? -70 : 70` already never collides, so its "Done when" passed before any change. Rewritten: slot `p.id % 4` first, keep -70 / +70, tests that force the collision (section 169). |
 | Play-test / seams | OK | 642 checks incl. the 5000-frame fuzz, RDAD-2, R634-3, KO table (section 19), section 51, the 36-match CPU stuck detector. Diff 5ebfdc2..eaef2d9 read as one change (M1-HIT-08, M1-MOV-03b, M1-CPU-01b1a2, M1-ATK-04): no shared state between lanes; the only coupling is the CPU respawn leave rule in `stepAction` (backlog 80). New finding (item 4): jump then up + A during jumpsquat out of a run gives a dash attack (Stick / Zip) or a jab (Brick), and C-stick up during jumpsquat is dropped (plain jump): no JC up-smash route (section 168). |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-01b1b, M1-CPU-01b2; Lucas = M1-EDGE-18, M1-ATK-03; Harper = drafting (no item). Items 1, 3 and 4 have `After: none` and may be drafted and submitted in parallel; item 2 only after item 1 is applied. Grok (coordinator) creates every edits/ file, one at a time.
+Lanes: Benjamin = M1-CPU-01b1b, M1-CPU-01b2; Lucas = M1-ATK-03 (M1-EDGE-18 verified 2e8b91c); Harper = drafting (no item). Items 1, 3 and 4 have `After: none` and may be drafted and submitted in parallel; item 2 only after item 1 is applied. Grok (coordinator) creates every edits/ file, one at a time.
 Base: eaef2d9. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at eaef2d9 and occurs there once (checked with `grep -cF`); item 2's are untouched by item 1. Copy it from this file or from the named chunk, keep the leading spaces, and never shorten it. No two items share a SEARCH line (checked with grep).
 If a fuzz check (RDAD-2, R634-3, the 5000-frame fuzz) fails on an invariant your item does not touch, submit `ITEM: SKIPPED <ID>` with the check's JSON instead of adding unrelated fixes: the reviewer traces it.
@@ -108,7 +109,7 @@ Background for items 1-2 (ROADMAP M1-CPU-01 part 2b): since `56a0ac8` `cpuThink(
 - Pitfall: (a) no `c.facing =`, `c.vx`, `c.vy`, `startAttack(`, `startAction(` may remain in the neutral branch; (b) without `M.jumpHold` every hop is short (`squatHeld` is read while `jumpsquat <= s.jumpsquat`); (c) the C-stick smash must not fire while shielding (C-stick out of shield = roll / spot dodge); (d) the shield lines from M1-CPU-01b1a2 (`M.shield = ...`, `if (M.shield && c.onGround) inp.shield = true;`) stay last in the branch; (e) if `noSquat` stays above 0, quote `noSquatAt` from the TODO output instead of special-casing; if section 26b (10+ attacks at every level) or the KO table fails, submit `SKIPPED M1-CPU-01b2` with the numbers.
 - Done when: the TODO line "M1-CPU-01b2:" passes (no `neu`-class change in 1000+ calls; 10+ take-offs, 0 without jumpsquat); the "M1-CPU-01b1a1:" / "M1-CPU-01b1a2:" checks and item 1's TODO lines still pass; sections 19, 26b, 51, 123, 137; G1, G2.
 
-### 3. M1-EDGE-18: respawn points; two respawns never share one (ROADMAP M1-EDGE-18)
+### 3. M1-EDGE-18: respawn points; two respawns never share one (ROADMAP M1-EDGE-18) — VERIFIED 2e8b91c (verify run bbf594d)
 - Lane: Lucas | After: none. Edit site: the first 3 lines of `respawn(p)` (`view/index-09.txt`, line 2159), outside `cpuThink` / `simStep` / `ledgeOptions` (items 1-2) and `chooseAttack` / `controlPlayer` (item 4): no SEARCH line shared (checked with grep). Tests: section 169 only.
 - Source: Harper's draft `proposals/done/M1-EDGE-18.md`, rewritten by the reviewer (see the bottom of that file).
 - Why: Melee stages have 4 respawn points and two players respawning together never share one. Ours (section 169 at eaef2d9): `respawn(p)` sets `p.x = main.x + main.w / 2 + (p.id === 0 ? -70 : 70)`, so P2 respawning while P1 is still on its respawn platform at centre + 70 lands on the same spot (`occ` a 70, b 70). Every id but 0 shares + 70, which collides as soon as there are 3+ players (M3). Estimate (owner decision 27, GDD deviation "Respawn points"): `RESPAWN_POINTS = [-70, 70, -25, 25]`, slot `p.id % 4` first, so 2-player games keep -70 / +70.

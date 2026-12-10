@@ -1,3 +1,9 @@
+## 2026-12-09T21:31:52-06:00 [REVIEW] verify run, reviewed bbf594d
+- Health OK: index.html 3079 -> 3083 lines, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations.
+- Tests 643/643 (TODO line M1-EDGE-18 promoted to check()); TODO 0/7.
+- Verified M1-EDGE-18 (2e8b91c): diff matches the spec block exactly; ROADMAP DONE 2e8b91c, pass-order line dropped.
+- No rejected edit files. No refill: Benjamin (M1-CPU-01b1b, M1-CPU-01b2) and Lucas (M1-ATK-03) still have open items.
+
 ## 2026-12-09T21:12:24-06:00 [IMPLEMENT] M1-EDGE-18
 - Respawn points: RESPAWN_POINTS = [-70, 70, -25, 25], slot by p.id % 4, avoid occupied respawn platforms (only other players in 'respawn' action block a point within 40 units)
 - TODO: M1-EDGE-18: pass (P2 avoids P1's platform, RESPAWN_POINTS exact)

@@ -1202,7 +1202,7 @@ spec: Inputs during the 3-2-1 countdown must not move or attack (Melee: they don
 done when: tests for both.
 
 ### M1-EDGE-18 Respawn on an occupied platform
-status: ASSIGNED eaef2d9 (Lucas, section 169: RESPAWN_POINTS [-70, 70, -25, 25] estimate, slot p.id % 4 first, skip points within 40 of a player in action 'respawn'; from Harper's draft, rewritten)
+status: DONE 2e8b91c
 area: rules   deps: M1-HIT-08   size: S
 spec: Two players KO'd close together respawn on the same frame: their respawn points must differ (4 respawn points per stage). A respawn point occupied by a living player in the way: the respawn platform still appears (players can overlap).
 done when: test: two simultaneous respawns get different positions.

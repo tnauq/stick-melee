@@ -5129,7 +5129,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return setup(g, a, b, cx, R); };
   const occ = rs((g, a, b, cx, R) => { R(a); a.x = cx + 70; R(b); return { a: +(a.x - cx).toFixed(1), b: +(b.x - cx).toFixed(1), bAct: b.action && b.action.type }; });
   const pts = tryVal(() => rs(g => g.opt('RESPAWN_POINTS')));
-  todo('M1-EDGE-18: a player respawning while another player is on its respawn platform at that player\'s point lands at a different point (|dx| >= 40), in action "respawn"; RESPAWN_POINTS = [-70, 70, -25, 25]',
+  check('M1-EDGE-18: a player respawning while another player is on its respawn platform at that player\'s point lands at a different point (|dx| >= 40), in action "respawn"; RESPAWN_POINTS = [-70, 70, -25, 25]',
     Math.abs(occ.a - occ.b) >= 40 && occ.bAct === 'respawn' && JSON.stringify(pts) === '[-70,70,-25,25]', JSON.stringify({ occ, pts: pts || null }));
   const plain = rs((g, a, b, cx, R) => { R(a); R(b); return { a: +(a.x - cx).toFixed(1), b: +(b.x - cx).toFixed(1) }; });
   const living = rs((g, a, b, cx, R) => { a.x = cx + 70; g.update(); R(b); return { b: +(b.x - cx).toFixed(1), aAct: a.action && a.action.type }; });
