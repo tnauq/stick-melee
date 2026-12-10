@@ -5187,9 +5187,9 @@ function acLandAt(fighter, move, L, heavy = false) {
     A[k] = jq(f, ['KeyJ'], run); if (!(A[k].js > 0 && A[k].air && !A[k].groundAtk)) ab.push(k);
     B[k] = jq(f, ['KeyK'], run); if (!(B[k].js > 0 && B[k].air && !B[k].groundAtk)) bb.push(k);
     UB[k] = jq(f, ['KeyW', 'KeyK'], run); if (!(UB[k].js > 0 && UB[k].upB)) ubb.push(k); }
-  todo('M1-DEF-04a: jump (I) then a neutral A (J) on the next update, during jumpsquat: the jump comes out (airborne) and no grounded attack starts, out of a run and standing, Stick / Brick / Zip',
+  check('M1-DEF-04a: jump (I) then a neutral A (J) on the next update, during jumpsquat: the jump comes out (airborne) and no grounded attack starts, out of a run and standing, Stick / Brick / Zip',
     ab.length === 0, JSON.stringify({ bad: ab, stick: A['stick/run'], brick: A['brick/stand'] }));
-  todo('M1-DEF-04a: jump (I) then a neutral B (K) on the next update, during jumpsquat: the jump comes out and no grounded special starts, out of a run and standing, Stick / Brick / Zip',
+  check('M1-DEF-04a: jump (I) then a neutral B (K) on the next update, during jumpsquat: the jump comes out and no grounded special starts, out of a run and standing, Stick / Brick / Zip',
     bb.length === 0, JSON.stringify({ bad: bb, stick: B['stick/stand'] }));
   check('M1-DEF-04a (guard): jump (I) then up + B (W + K) during jumpsquat = up special (JC up-B), out of a run and standing, Stick / Brick / Zip',
     ubb.length === 0, JSON.stringify({ bad: ubb, stick: UB['stick/run'] }));
@@ -5217,7 +5217,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     for (const k in g.keys) g.keys[k] = false;
     R[f + '/' + key] = { pressed, jsAir, dj }; if (pressed < 0 || jsAir > 0) bad.push(f + '/' + key);
   }
-  todo('R3F4-1: a jump (I or up key) pressed on the first airborne frame of a run turnaround that slid off the FD edge starts no jumpsquat in the air (0 airborne frames with jumpsquat > 0), Stick / Brick / Zip',
+  check('R3F4-1: a jump (I or up key) pressed on the first airborne frame of a run turnaround that slid off the FD edge starts no jumpsquat in the air (0 airborne frames with jumpsquat > 0), Stick / Brick / Zip',
     bad.length === 0, JSON.stringify({ bad, stick: R['stick/KeyI'], zip: R['zip/ArrowUp'] }));
 }
 
@@ -5239,7 +5239,7 @@ function acLandAt(fighter, move, L, heavy = false) {
       if (down < 0 && c.onGround && Math.abs(c.y + 40 - main.y) < 2) down = i; if (hit < 0 && a.hp > 0) hit = i; }
     R[f + lvl] = { down, hit }; if (down < 0 || down > 120 || hit < 0) bad.push(f + lvl);
   }
-  todo('M1-CPU-01b2b: a CPU standing on the top Battlefield platform above an idle P1 (20 units to the side, 3 fighters x levels 0 / 1 / 2) is on the main stage within 120 frames and hits P1 within 600',
+  check('M1-CPU-01b2b: a CPU standing on the top Battlefield platform above an idle P1 (20 units to the side, 3 fighters x levels 0 / 1 / 2) is on the main stage within 120 frames and hits P1 within 600',
     bad.length === 0, JSON.stringify({ bad, R }));
 }
 

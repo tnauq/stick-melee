@@ -1,3 +1,10 @@
+## 2026-12-10T06:33:39-06:00 [REVIEW] verify run, reviewed 9c6b095
+- Health OK: index.html 3086 lines, script parses, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations (implementer commits only created edits/*.md).
+- Tests 654/654 after promoting 4 TODO lines to check(); TODO 0/3 (M1-CPU-01b3 x2, M1-CPU-01b4).
+- VERIFIED: R3F4-1 (affc9e2), M1-DEF-04a (a4eabb1), M1-CPU-01b2b (94852fc; now passes 9/9, 179/180 runs over 20 extra seeds, one zip2 level-2 miss at 128 frames). Pass-order lines dropped; ROADMAP statuses updated.
+- No rejected edit files. M1-CPU-01b3 now After: none, anchors re-checked (each occurs once).
+- Needs spec run: Lucas lane empty (0 [READY] Backlog items); optional stronger level-2 platform drop for M1-CPU-01b2b.
+
 ## 2026-12-10T06:18:03-06:00 [IMPLEMENT] M1-DEF-04a
 - neutral/side A/B press no longer cancels jumpsquat (only up + A/B does)
 - TODO: M1-DEF-04a:
