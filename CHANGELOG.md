@@ -1,3 +1,13 @@
+## 2026-12-09T20:55:00-06:00 [REVIEW] spec run, reviewed eaef2d9
+- Health OK: index.html 3079 lines, script parses, `REVIEWER=1 bash tools/check.sh` OK. No DEV_RULES violations (6 commits since f76513c: apply-edits, state, one edits/ and one proposals/ creation).
+- Tests 642/642 (+2 promoted M1-ATK-04, +3 new checks); TODO 0/8.
+- VERIFIED M1-ATK-04 (`6a2f6d9`): diff = the 3 spec blocks; TODO lines promoted; ROADMAP DONE. No rejected edit files.
+- Draft M1-EDGE-18 reviewed -> item 3 (rewritten: points [-70, 70, -25, 25], slot first, 2-player positions unchanged; its own "Done when" already passed at HEAD). Moved to proposals/done/.
+- Seams 5ebfdc2..eaef2d9 (HIT-08, MOV-03b, CPU-01b1a2, ATK-04): no cross-lane state conflict. Finding: no JC up-smash (jump then up + A in jumpsquat out of a run = dashatk / jab; C-stick up in jumpsquat dropped) -> item 4 (M1-ATK-03); JC grab route checked (section 168).
+- New tests: section 168 (M1-ATK-03: 2 TODO, JC grab check, C-stick-down guard), section 169 (M1-EDGE-18: 1 TODO, guard).
+- Roadmap: M1-ATK-04 DONE; M1-EDGE-18, M1-ATK-03 ASSIGNED eaef2d9. GDD: autocancel row updated, "Respawn points" estimate row added.
+- Lanes: Benjamin = M1-CPU-01b1b, M1-CPU-01b2 (unchanged, not attempted yet); Lucas = M1-EDGE-18, M1-ATK-03; Harper = drafting (next: M1-DEF-06, M1-MOV-05, M1-MOV-02, M1-HIT-05, M1-CPU-02). Backlog [READY]: 1 (M1-CPU-01b3).
+
 ## 2026-12-09T20:12:52-06:00 [IMPLEMENT] M1-ATK-04
 - Added AC_EARLY constant for early autocancel on aerials (nair/fair/bair/uair 2, dair 3)
 - heavyOf extends autocancel by +7 for heavy aerials

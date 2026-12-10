@@ -5076,7 +5076,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     if (f === 'stick') rows[mv] = r;
     if (!ok) bad.push(`${f}/${mv} ${JSON.stringify(r)}`);
   }
-  todo('M1-ATK-04: every aerial (nair / fair / bair / uair / dair, Stick / Brick / Zip) landing with attackFrame <= AC_EARLY (2 / 2 / 2 / 3 for dair) or >= attacks[m].autocancel gets the 4-frame landing; landing in between gets the aerial landing lag; AC_EARLY = { nair: 2, fair: 2, bair: 2, uair: 2, dair: 3 }',
+  check('M1-ATK-04: every aerial (nair / fair / bair / uair / dair, Stick / Brick / Zip) landing with attackFrame <= AC_EARLY (2 / 2 / 2 / 3 for dair) or >= attacks[m].autocancel gets the 4-frame landing; landing in between gets the aerial landing lag; AC_EARLY = { nair: 2, fair: 2, bair: 2, uair: 2, dair: 3 }',
     bad.length === 0 && !!acT && Object.keys(E).every(k => acT[k] === E[k]), JSON.stringify({ AC_EARLY: acT || null, stick: rows, bad: bad.slice(0, 4) }));
   const hv = {}, hbad = [];
   for (const mv of Object.keys(E)) {
@@ -5084,10 +5084,58 @@ function acLandAt(fighter, move, L, heavy = false) {
     const r = { early: acLandAt('stick', mv, E[mv], true), before: acLandAt('stick', mv, A + 6, true), late: acLandAt('stick', mv, A + 7, true) };
     hv[mv] = r; if (!(r.early === 4 && typeof r.before === 'number' && r.before > 4 && r.late === 4)) hbad.push(mv);
   }
-  todo('M1-ATK-04: heavy aerials (startup +3, recovery +4): the late window starts at autocancel + 7 (landing at autocancel + 6 = heavy landing lag, at + 7 = 4 frames); the early window is unchanged',
+  check('M1-ATK-04: heavy aerials (startup +3, recovery +4): the late window starts at autocancel + 7 (landing at autocancel + 6 = heavy landing lag, at + 7 = 4 frames); the early window is unchanged',
     hbad.length === 0, JSON.stringify(hv));
   const dsp = acLandAt('brick', 'dspecial', 15);
   check('M1-ATK-04 guard: specials keep their landing lag (Brick dspecial landing on frame 15, past its own autocancel 14, still lands with 16 frames)', dsp === 16, JSON.stringify(dsp));
+}
+
+// ---------- 168. ROADMAP M1-ATK-03: JC up-smash and JC grab (spec run eaef2d9) ----------
+// Melee: during jumpsquat, up + A or C-stick up = up smash and Z = grab, on the ground (the jump never happens).
+// Measured at eaef2d9: JC grab works; jump (I) then W + J out of a run = dashatk (Stick / Zip) or jab (Brick, W released), C-stick up = a plain jump.
+{
+  const jc = (f, routeKeys, run, hold = 1) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', stage: 'fd' } }); ground(g); const a = p(g, 0);
+    if (run) { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 25); }
+    g.keys.KeyI = true; g.update(); g.keys.KeyI = false; const js = a.jumpsquat;
+    for (const k of routeKeys) g.keys[k] = true;
+    let atk = null, act = null, air = false;
+    for (let i = 0; i < 14 && !atk && !act; i++) { if (i === hold) { for (const k of routeKeys) g.keys[k] = false; g.keys.KeyD = false; } g.update();
+      if (!a.onGround) air = true; atk = a.attackType; act = a.action && a.action.type; }
+    g.keys.KeyD = false; return { js, atk, act, air };
+  };
+  const U = {}, C = {}, G = {}, D = {}, ub = [], cb = [], gb = [];
+  for (const f of ['stick', 'brick', 'zip']) for (const run of [true, false]) { const k = f + (run ? '/run' : '/stand');
+    U[k] = jc(f, ['KeyW', 'KeyJ'], run, 4); if (!(U[k].js > 0 && U[k].atk === 'usmash' && !U[k].air)) ub.push(k);
+    C[k] = jc(f, ['Numpad8'], run); if (!(C[k].js > 0 && C[k].atk === 'usmash' && !C[k].air)) cb.push(k);
+    G[k] = jc(f, ['KeyZ'], run); if (!(G[k].js > 0 && G[k].act === 'grab' && !G[k].air)) gb.push(k);
+    D[k] = jc(f, ['Numpad2'], run); }
+  todo('M1-ATK-03: jump (I) then up + A (W + J) on the next update, during jumpsquat = up smash on the ground (never airborne), out of a run and standing, Stick / Brick / Zip',
+    ub.length === 0, JSON.stringify({ bad: ub, stick: U['stick/run'], brick: U['brick/run'] }));
+  todo('M1-ATK-03: jump (I) then C-stick up (Numpad8) on the next update = up smash on the ground (never airborne), out of a run and standing, Stick / Brick / Zip',
+    cb.length === 0, JSON.stringify({ bad: cb, stick: C['stick/run'] }));
+  check('M1-ATK-03: jump (I) then Z on the next update = JC grab: action "grab" (not "dashgrab"), never airborne, out of a run and standing, Stick / Brick / Zip',
+    gb.length === 0, JSON.stringify({ bad: gb, stick: G['stick/run'] }));
+  const db = Object.keys(D).filter(k => D[k].atk === 'dsmash' || !D[k].air);
+  check('M1-ATK-03 (guard): C-stick down during jumpsquat is not a ground smash (the jump still happens)', db.length === 0, JSON.stringify({ bad: db, stick: D['stick/run'] }));
+}
+
+// ---------- 169. ROADMAP M1-EDGE-18: respawn points (spec run eaef2d9) ----------
+// Melee stages have 4 respawn points; two players respawning at once never share one. Ours at eaef2d9: respawn(p) puts
+// p.id 0 at the main-stage centre - 70 and every other id at + 70, even when that spot is taken by a player still on
+// its respawn platform. Spec: RESPAWN_POINTS = [-70, 70, -25, 25] (offsets from the main-stage centre, estimate), slot
+// p.id % 4 first, else the next point (in order) with no other player in action 'respawn' within 40 units of it.
+{
+  const rs = (setup) => { const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1), main = g.platforms()[0], cx = main.x + main.w / 2, R = g.opt('respawn');
+    return setup(g, a, b, cx, R); };
+  const occ = rs((g, a, b, cx, R) => { R(a); a.x = cx + 70; R(b); return { a: +(a.x - cx).toFixed(1), b: +(b.x - cx).toFixed(1), bAct: b.action && b.action.type }; });
+  const pts = tryVal(() => rs(g => g.opt('RESPAWN_POINTS')));
+  todo('M1-EDGE-18: a player respawning while another player is on its respawn platform at that player\'s point lands at a different point (|dx| >= 40), in action "respawn"; RESPAWN_POINTS = [-70, 70, -25, 25]',
+    Math.abs(occ.a - occ.b) >= 40 && occ.bAct === 'respawn' && JSON.stringify(pts) === '[-70,70,-25,25]', JSON.stringify({ occ, pts: pts || null }));
+  const plain = rs((g, a, b, cx, R) => { R(a); R(b); return { a: +(a.x - cx).toFixed(1), b: +(b.x - cx).toFixed(1) }; });
+  const living = rs((g, a, b, cx, R) => { a.x = cx + 70; g.update(); R(b); return { b: +(b.x - cx).toFixed(1), aAct: a.action && a.action.type }; });
+  const sd = rs((g, a, b, cx) => { g.opt('suddenDeath')(); return { a: +(a.x - cx).toFixed(1), b: +(b.x - cx).toFixed(1) }; });
+  check('M1-EDGE-18 (guard): normal respawns keep their spots (P1 centre - 70, P2 centre + 70, also in sudden death), and a living player standing on P2\'s spot does not move it (respawn platforms may overlap players)',
+    plain.a === -70 && plain.b === 70 && living.b === 70 && sd.a === -70 && sd.b === 70, JSON.stringify({ plain, living, sd }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -565,14 +565,14 @@ spec: `jab2` and `jab3` attacks, each started by an A press during the previous 
 done when: tests: A pressed 3 times in time does 3 different moves. The rapid jab hits every 3 frames while A is held, ending 6 frames after release.
 
 ### M1-ATK-03 Dash attack, dash cancel options
-status: TODO (dash-attack route DONE 6e37b33, section 115; JC up-smash and JC grab routes still TODO)
+status: ASSIGNED eaef2d9 (Lucas, section 168: dash-attack route DONE 6e37b33, section 115; JC grab route checked at eaef2d9; JC up-smash by up + A or C-stick up in jumpsquat assigned)
 area: atk   deps: M1-MOV-01   size: S
 why: Melee: A during initial dash = dash attack. During run = dash attack. A smash during initial dash = an upsmash/fsmash out of dash [verify: fsmash out of dash is possible only after a dash-dance flick]. Jump-cancelled upsmash (JC upsmash) out of run.
 spec: Implement the routing table: initial dash + A = dash attack. Run + up-flick-A = JC upsmash (jump then upsmash on jumpsquat frame 1). Run + shield then A = JC grab.
 done when: a test per route.
 
 ### M1-ATK-04 Autocancel windows on aerials
-status: ASSIGNED 5ebfdc2 (Lucas, section 167: AC_EARLY { nair 2, fair 2, bair 2, uair 2, dair 3 } (estimate from SmashWiki Mario (SSBM) fair 1-2 / uair 1) + the existing late `autocancel`, checked in onLand; the late window was dead code (updateLegs ran after onLand))
+status: DONE 6a2f6d9 (AC_EARLY { nair 2, fair 2, bair 2, uair 2, dair 3 } estimate + late `autocancel` checked in onLand; heavy +7; verified at eaef2d9)
 area: atk   deps: M0-ATK-01   size: S
 why: Melee aerials have windows (often the start and end) where landing causes only 4 frames of normal landing lag (autocancel). This is core to short-hop pressure.
 spec: Per aerial `autocancel: [[0, a], [b, end]]`. Landing inside a window = 4 frames of lag, not the aerial's landing lag.
@@ -1202,7 +1202,7 @@ spec: Inputs during the 3-2-1 countdown must not move or attack (Melee: they don
 done when: tests for both.
 
 ### M1-EDGE-18 Respawn on an occupied platform
-status: TODO (after M1-HIT-08 respawn platform)
+status: ASSIGNED eaef2d9 (Lucas, section 169: RESPAWN_POINTS [-70, 70, -25, 25] estimate, slot p.id % 4 first, skip points within 40 of a player in action 'respawn'; from Harper's draft, rewritten)
 area: rules   deps: M1-HIT-08   size: S
 spec: Two players KO'd close together respawn on the same frame: their respawn points must differ (4 respawn points per stage). A respawn point occupied by a living player in the way: the respawn platform still appears (players can overlap).
 done when: test: two simultaneous respawns get different positions.

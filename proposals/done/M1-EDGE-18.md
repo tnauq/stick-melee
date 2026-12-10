@@ -14,3 +14,4 @@ function respawn(p) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-09T20:13:56-06:00 OK (1 anchors unique, M1-EDGE-18 is TODO)
+# REVIEWED 2026-12-09T20:55-06:00 -> item 3 (points [-90, -40, 40, 90] -> [-70, 70, -25, 25] so 2-player respawns keep -70 / +70; slot p.id % 4 first instead of the first free point; only players in action respawn block a point; 40-unit test; the draft's "Done when" already passed at HEAD, replaced by section 169 which forces the collision)
