@@ -4377,8 +4377,10 @@ function poseOf(g, q) {
   const LIST = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'crouch', 'run', 'dash', 'walk', 'idle'];
   const derive = q => q.stocks <= 0 ? 'out' : q.hitstop > 0 ? 'hitlag' : q.action ? 'action' : q.ledge ? 'ledge' : q.hitstun > 0 ? (q.tumble ? 'tumble' : 'hitstun') : q.attackFrame > 0 ? 'attack'
     : q.pending ? (q.pending.charging ? 'charge' : 'attackStart') : q.jumpsquat > 0 ? 'jumpsquat' : !q.onGround ? (q.helpless ? 'helpless' : 'air') : q.shielding ? 'shield'
-    : q.crouching ? 'crouch' : q.running ? 'run' : q.dashT > 0 ? 'dash' : Math.abs(q.vx) > 0.5 ? 'walk' : 'idle';
+    : q.crouching ? (SQ && q.crouchT <= 3 ? 'squat' : 'crouch') : q.running ? 'run' : q.dashT > 0 ? 'dash' : Math.abs(q.vx) > 0.5 ? 'walk' : (SQ && q.standT > 0 ? 'standup' : 'idle');
   const list = tryVal(() => boot().opt('STATES'));
+  const SQ = Array.isArray(list) && list.includes('squat');   // M1-MOV-05a (spec run ec8cd9a) adds 'squat' (before 'crouch') and 'standup' (before 'idle')
+  if (SQ) LIST.splice(LIST.indexOf('crouch'), 0, 'squat'), LIST.splice(LIST.indexOf('idle'), 0, 'standup');
   const sameList = Array.isArray(list) && list.length === LIST.length && LIST.every(x => list.includes(x));
   let frames = 0, wrong = 0, ex = null; const seen = new Set();
   for (let run = 0; run < 2; run++) {
@@ -5300,7 +5302,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     const g = scenario({ fighters: [f, 'stick'], p: [{ x: 640 }, { x: 1000 }] }).g, a = p(g, 0), x0 = a.x;
     g.startAction(a, 'knockdown'); if (joy) g.setJoy(joy, 0);
     let first = null, inv = null, dx = 0;
-    for (let i = 0; i < 70; i++) { Object.assign(g.keys, typeof keys === 'function' ? keys(i) : keys); g.update(); const t = a.action && a.action.type;
+    for (let i = 0; i < 200; i++) { Object.assign(g.keys, typeof keys === 'function' ? keys(i) : keys); g.update(); const t = a.action && a.action.type;   // 200: M1-DEF-06c makes a no-input knockdown last 180
       if (t && t !== 'knockdown' && !first) { first = t + (a.action.dir ? ':' + a.action.dir : ''); inv = g.isIntangible(a); }
       if (t === 'techroll' || (t === 'getup' && first === 'getup')) dx = Math.round(a.x - x0); }   // movement during the roll / getup only (not the walk after it)
     if (joy) g.setJoy(0, 0); for (const k in g.keys) g.keys[k] = false;
@@ -5371,19 +5373,19 @@ function acLandAt(fighter, move, L, heavy = false) {
     if (rs < 0 || act.length < 5 || gaps.some(d => d !== cyc)) bad.push(f + ':loop');
     if (!(end >= 41 && end <= 40 + cyc + 7)) bad.push(f + ':end');
   }
-  todo('M1-ATK-02c: Stick / Zip: A, then A held -> rapidjab after jab2; while held it is active once every 3 (Stick) / 2 (Zip) frames (5+ active frames), and it ends within cycle + 7 updates of the release',
+  check('M1-ATK-02c: Stick / Zip: A, then A held -> rapidjab after jab2; while held it is active once every 3 (Stick) / 2 (Zip) frames (5+ active frames), and it ends within cycle + 7 updates of the release',
     bad.length === 0, JSON.stringify({ bad, R }));
   // connects: P2 pinned 35 in front takes repeated 1% hits while A is held
   const conn = {};
   for (const f of ['stick', 'zip']) {
     let last = 0; const hits = [];
-    scenario({ fighters: [f, 'stick'], p: [{ x: 600, facing: 1 }, { x: 635, facing: -1, hp: 0 }], frames: 60, input: i => ({ KeyJ: i === 0 || i >= 4 }),
+    scenario({ fighters: [f, 'stick'], p: [{ x: 600, facing: 1 }, { x: 635, facing: -1, hp: 0 }], frames: 60, input: i => ({ KeyJ: i === 0 || i >= 8 }),   // jab 1 hits on update 3 and its hitstop lasts to 7: a press inside hitlag is dropped (controlPlayer), so the jab 2 press comes at 8 (spec run ec8cd9a fix)
       trace: g => { const a = g.players[0], v = g.players[1]; if (v.hp > last + 0.01) { hits.push([a.attackType, Math.round((v.hp - last) * 10) / 10]); last = v.hp; }
         Object.assign(v, { x: a.x + 35, y: a.y, vx: 0, vy: 0, kbVx: 0, kbVy: 0, shielding: false, attackFrame: 0 }); } });
     conn[f] = hits;
   }
   const rapidHits = f => conn[f].filter(h => h[0] === 'rapidjab');
-  todo('M1-ATK-02c: holding A next to a pinned Stick lands 4+ rapid jab hits of about 1% each (0.5-1.5 after staling; Stick / Zip)',
+  check('M1-ATK-02c: holding A next to a pinned Stick lands 4+ rapid jab hits of about 1% each (0.5-1.5 after staling; Stick / Zip)',
     ['stick', 'zip'].every(f => rapidHits(f).length >= 4 && rapidHits(f).every(h => h[1] >= 0.5 && h[1] <= 1.5)), JSON.stringify(conn));
   const bt = hold('brick', 40).map(x => x[0]);
   check('M1-ATK-02c (guard): Brick holding A after jab 2 never starts rapidjab', !bt.includes('rapidjab'), [...new Set(bt)].join(','));
@@ -5437,7 +5439,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   for (const f of ['stick', 'brick', 'zip']) L[f] = { brake: len(f, 'runbrake'), turn: len(f, 'runturn') };
   const near = (x, y) => Math.abs(x - y) <= 1;
   // counted = updates that END in the action after the release update = dur - 1 (measured 17 / 19 for every fighter at 523e338 with dur 18 / 20)
-  todo('M1-MOV-02: run brake dur Stick 18 / Brick 22 / Zip 15 and run turnaround dur Stick 20 / Brick 24 / Zip 18 (counted as dur - 1 updates in the action, +-1; estimate, GDD deviations)',
+  check('M1-MOV-02: run brake dur Stick 18 / Brick 22 / Zip 15 and run turnaround dur Stick 20 / Brick 24 / Zip 18 (counted as dur - 1 updates in the action, +-1; estimate, GDD deviations)',
     near(L.stick.brake, 17) && near(L.brick.brake, 21) && near(L.zip.brake, 14) && near(L.stick.turn, 19) && near(L.brick.turn, 23) && near(L.zip.turn, 17) && L.brick.brake > L.stick.brake && L.stick.brake > L.zip.brake && L.brick.turn > L.stick.turn && L.stick.turn > L.zip.turn, JSON.stringify(L));
   const outOf = (f, key, k) => {
     const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const q = p(g, 0), pl = g.platforms()[0];
@@ -5452,8 +5454,99 @@ function acLandAt(fighter, move, L, heavy = false) {
     if (sh.before !== 'runbrake' || sh.r1.act === 'runbrake' || !(sh.r1.sh || sh.r2.sh)) bad.push(f + ':shield');
     if (gr.before !== 'runbrake' || gr.r1.act !== 'grab') bad.push(f + ':grab');
   }
-  todo('M1-MOV-02: shield (L) pressed on run-brake frame 4 ends the brake and the player shields within 2 updates; Z there starts a standing grab on the same update (Stick / Brick / Zip)',
+  check('M1-MOV-02: shield (L) pressed on run-brake frame 4 ends the brake and the player shields within 2 updates; Z there starts a standing grab on the same update (Stick / Brick / Zip)',
     bad.length === 0, JSON.stringify({ bad, S }));
+}
+
+// ---------- 179. ROADMAP M1-DEF-06c: lying time and the CPU's knockdown choice (spec run ec8cd9a) ----------
+// Measured at ec8cd9a: ACTIONS.knockdown dur 30, so a player who gives no input stands up after 29 updates in the knockdown; the CPU gives no input
+// in a knockdown (cpuThink's action branch handles only 'hold' and 'grabbed'), so it always takes the in-place getup at 30. Melee: a player may lie
+// until it acts. Lying limit not found (owner decision 27): estimate 180 frames (ROADMAP M1-DEF-06 "up to 180 [verify]"), GDD deviations.
+{
+  const lie = (f, key, at) => {   // human P1 in a knockdown; `key` pressed on update `at` (none: no input). Returns updates spent in it and what follows.
+    const g = scenario({ fighters: [f, 'stick'], p: [{ x: 640 }, { x: 1100 }] }).g, a = p(g, 0); g.startAction(a, 'knockdown');
+    let n = 0, next = null;
+    for (let i = 0; i < 260 && !next; i++) { if (key) g.keys[key] = i === at; g.update(); const t = a.action && a.action.type; if (t === 'knockdown') n++; else next = t || 'none'; }
+    for (const k in g.keys) g.keys[k] = false; return { n, next };
+  };
+  const L = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) { L[f] = lie(f); if (Math.abs(L[f].n - 179) > 1 || L[f].next !== 'getup') bad.push(f); }
+  const late = lie('stick', 'KeyJ', 150);
+  todo('M1-DEF-06c: with no input a knockdown lasts ACTIONS.knockdown dur 180 (179 +-1 updates in it, as every action counts dur - 1), then the in-place getup (Stick / Brick / Zip); A pressed on update 150 of the lying still gives getupattack',
+    bad.length === 0 && late.next === 'getupattack' && late.n >= 149 && late.n <= 151, JSON.stringify({ bad, L, late }));
+  // CPU: 200 knockdowns of the CPU (P2), P1 far away; record the first action after the knockdown, its dir and the update it left.
+  const g = scenario({ fighters: ['stick', 'stick'], cpu: true, stage: 'fd' }).g, c = p(g, 1), h = p(g, 0), pl = g.platforms()[0];
+  const R = { getup: 0, rollL: 0, rollR: 0, getupattack: 0, other: 0, auto: 0, waits: [] };
+  for (let trial = 0; trial < 200; trial++) {
+    for (let i = 0; i < 150 && (c.action || !c.onGround || c.attackFrame || c.hitstun); i++) { h.x = pl.x + 40; g.update(); }   // let the previous choice finish
+    h.x = pl.x + 40; c.x = pl.x + pl.w / 2; c.vx = c.kbVx = 0; c.pending = null; c.shielding = false; c.action = null;
+    g.startAction(c, 'knockdown'); let n = 0, t = 'knockdown';
+    for (let i = 0; i < 220; i++) { h.x = pl.x + 40; g.update(); t = c.action ? c.action.type : 'none'; if (t !== 'knockdown') break; n++; }
+    if (t === 'getup') { if (n >= 175) R.auto++; else R.getup++; }
+    else if (t === 'techroll') { if (c.action.dir < 0) R.rollL++; else R.rollR++; }
+    else if (t === 'getupattack') R.getupattack++; else R.other++;
+    R.waits.push(n);
+  }
+  const mean = R.waits.reduce((x, y) => x + y, 0) / R.waits.length, minW = Math.min(...R.waits); delete R.waits; R.mean = Math.round(mean); R.min = minW;
+  todo('M1-DEF-06c: in 200 CPU knockdowns the CPU acts by itself (at most 2 reach the 180-frame auto getup), never before lying update 10, mean wait 12-60 updates; it picks getup in place 15-40%, getup attack 15-40%, a roll each way 10%+ (rolls 35-65% together)',
+    R.auto <= 2 && R.other === 0 && minW >= 9 && mean >= 12 && mean <= 60 && R.getup >= 30 && R.getup <= 80 && R.getupattack >= 30 && R.getupattack <= 80 && R.rollL >= 20 && R.rollR >= 20 && R.rollL + R.rollR >= 70 && R.rollL + R.rollR <= 130, JSON.stringify(R));
+}
+
+// ---------- 180. ROADMAP M1-MOV-05a: crouch entry (squat) and stand-up states (spec run ec8cd9a) ----------
+// Measured at ec8cd9a: holding down sets p.crouching on the first update and p.state is 'crouch' at once; releasing it gives 'idle' at once.
+// Melee: Squat (entry), SquatWait (held), SquatRv (stand up); crouch cancel works from the first squat frame. Frame counts not found
+// (owner decision 27): estimate SQUAT_FRAMES 3, STANDUP_FRAMES 6 (GDD deviations). Crawl (ROADMAP M1-MOV-05 / M1-MOV-14) waits for the M2 crawl fighters.
+{
+  const seq = f => {   // hold down (S) 20 updates, then release 12; p.state after every update
+    const g = scenario({ fighters: [f, 'stick'], p: [{ x: 640 }, { x: 1100 }] }).g, a = p(g, 0), out = [];
+    for (let i = 0; i < 32; i++) { g.keys.KeyS = i < 20; g.update(); out.push(a.state); }
+    g.keys.KeyS = false; return out;
+  };
+  const S = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) {
+    const s = seq(f); S[f] = s.join(',');
+    const head = s.slice(0, 20), tail = s.slice(20);
+    const nsq = head.filter(x => x === 'squat').length, nst = tail.filter(x => x === 'standup').length;
+    if (head.slice(0, 3).join() !== 'squat,squat,squat' || head.slice(3).some(x => x !== 'crouch') || nsq !== 3) bad.push(f + ':squat');
+    if (Math.abs(nst - 6) > 1 || tail[0] !== 'standup' || tail.slice(nst).some(x => x !== 'idle')) bad.push(f + ':standup');
+  }
+  todo('M1-MOV-05a: holding down gives p.state squat on updates 1-3 then crouch; releasing gives standup for 6 (+-1) updates, then idle (Stick / Brick / Zip)', bad.length === 0, JSON.stringify({ bad, S }));
+  // walking out of the crouch: down released and right held on the same update -> no standup state while moving
+  const g = scenario({ fighters: ['stick', 'stick'], p: [{ x: 500 }, { x: 1100 }] }).g, a = p(g, 0), w = [];
+  for (let i = 0; i < 30; i++) { g.keys.KeyS = i < 15; g.keys.KeyD = i >= 15; g.update(); if (i >= 15) w.push(a.state + (Math.abs(a.vx) > 0.5 ? '+' : '')); }
+  for (const k in g.keys) g.keys[k] = false;
+  const sq = (() => { const q = scenario({ fighters: ['stick', 'stick'], p: [{ x: 640 }, { x: 1100 }] }).g; q.keys.KeyS = true; q.update(); const r = { st: p(q, 0).state, t: p(q, 0).crouchT }; q.keys.KeyS = false; return r; })();
+  todo('M1-MOV-05a: p.crouchT = 1 on the first crouching update (squat); a player that walks out of a crouch is never in standup while moving (|vx| > 0.5)',
+    sq.st === 'squat' && sq.t === 1 && !w.some(x => x === 'standup+') && w.some(x => x.endsWith('+')), JSON.stringify({ sq, w: w.join(',') }));
+  // guard (passes at ec8cd9a, must stay): crouch cancel applies on a squat frame. Find the update the ftilt hits a standing P1, then press down 2 updates before it.
+  const hitAt = downAt => { const q = boot(); ground(q); const at = p(q, 1), v = p(q, 0); at.x = v.x + 40; at.facing = -1; v.hp = 80; q.startAttack(at, 'ftilt');
+    for (let i = 0; i < 14; i++) { at.x = v.x + 40; q.keys.ArrowDown = downAt >= 0 && i >= downAt; const h0 = v.hp; q.update(); if (v.hp > h0) { q.keys.ArrowDown = false; return { i, cc: !!v.lastCC, held: downAt >= 0 ? i - downAt + 1 : 0 }; } }
+    q.keys.ArrowDown = false; return { i: -1 }; };
+  const st = hitAt(-1), cc = st.i >= 2 ? hitAt(st.i - 2) : { i: -1 };
+  check('M1-MOV-05a (guard): crouch cancel already applies when down has been held only 3 updates (a squat frame): ftilt on an 80% P1 sets lastCC', st.i >= 2 && cc.i === st.i && cc.cc && cc.held <= 3, JSON.stringify({ st, cc }));
+}
+
+// ---------- 181. ROADMAP M1-MOV-02b: up-smash out of run brake (spec run ec8cd9a) ----------
+// Measured at ec8cd9a: in 'runbrake' only jump (M1-MOV-11a), shield and grab (M1-MOV-02) act; up + A or C-stick up does nothing until the brake ends.
+// Melee: RunBrake is interruptible by up-smash (ROADMAP M1-MOV-02 spec: "can act with jump, shield, upsmash, grab").
+{
+  const runTo = g => { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 25); };
+  const brake = (f, press) => {   // run right, release, 3 updates into the brake, then `press` (keys held for 1 update); tapJump off so W is not a jump
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'fd', tapJump: false } }); g.setCpu(false); ground(g); const q = p(g, 0), pl = g.platforms()[0];
+    q.x = pl.x + 150; runTo(g); g.keys.KeyD = false; steps(g, 3); const before = q.action && q.action.type;
+    Object.assign(g.keys, press); g.update(); const r = { before, act: q.action ? q.action.type : null, atk: q.attackType };
+    for (const k in g.keys) g.keys[k] = false; g.startMatch({ countdown: 0, settings: { tapJump: true } }); return r;
+  };
+  const R = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) {
+    const ua = brake(f, { KeyW: true, KeyJ: true }), cs = brake(f, { Numpad8: true });
+    R[f] = { ua, cs };
+    if (ua.before !== 'runbrake' || ua.act !== null || ua.atk !== 'usmash') bad.push(f + ':upA');
+    if (cs.before !== 'runbrake' || cs.act !== null || cs.atk !== 'usmash') bad.push(f + ':cstick');
+  }
+  todo('M1-MOV-02b: up + A (keyboard W + J, tap jump off) or C-stick up (Numpad8) pressed on run-brake frame 4 ends the brake and starts usmash on the same update (Stick / Brick / Zip)', bad.length === 0, JSON.stringify({ bad, R }));
+  const plain = brake('stick', { KeyJ: true });
+  check('M1-MOV-02b (guard): A alone (no up) on run-brake frame 4 starts no up-smash', plain.before === 'runbrake' && plain.atk !== 'usmash', JSON.stringify(plain));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

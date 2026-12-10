@@ -25,3 +25,4 @@ Edit sites: ACTIONS and stepAction end (view/index-07.txt), cpuThink action bran
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-10T16:16:39-06:00 OK (3 anchors unique, M1-DEF-06c is TODO)
+# REVIEWED 2026-12-10T16:30-06:00 -> item 2 (M1-DEF-06c) (per-frame 0.4 replaced by 6% per frame from lying frame 10 + uniform 4-way pick incl. roll away; stepAction anchor dropped; TODO tests section 179)

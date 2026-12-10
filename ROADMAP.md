@@ -474,7 +474,7 @@ done when: tests: alternating flicks every 8 frames for 120 frames keep the play
 phone: stick past `STICK.dash` (touch radius mapped). Quick left-right swipes dash-dance.
 
 ### M1-MOV-02 Run, run brake, run turnaround
-status: ASSIGNED 523e338 (Lucas; draft proposals/done/M1-MOV-02.md: per-fighter runbrake / runturn dur via FIGHTERS actions (estimate: brake 18 / 22 / 15, turnaround 20 / 24 / 18, GDD deviations) + shield and grab out of run brake, section 178. Up-smash out of run brake and crouch from run left for M1-MOV-05 / a part b)
+status: ASSIGNED ec8cd9a (part a DONE 226f87b, verified spec run ec8cd9a: per-fighter runbrake / runturn dur 18/22/15 and 20/24/18 (estimate), shield and grab out of run brake, section 178. Part b M1-MOV-02b (Lucas): up-smash out of run brake (up + A or C-stick up, uncharged), section 181. Crouch from run: with M1-MOV-05)
 area: move   deps: M1-MOV-01   size: M
 why: Missing states. In Melee, releasing the stick during run gives a run brake (skid, Fox 18 frames [verify]). Reversing gives a run turnaround (slower, with its own frames). From both you can jump, shield, or crouch (crouch from run is immediate).
 spec: States `runbrake` (per-fighter frames, can act with jump, shield, upsmash, grab), `runturn`. Crouch from run cancels into `crouch`. The jump and shield cancels are what make "run → shield → wavedash" work.
@@ -496,7 +496,7 @@ spec: `turn` state (Melee: 11 frames for every character, SmashWiki "Turn"; no w
 done when: tests: pivot fsmash moves ≥ 15 units in the old direction while facing the new one.
 
 ### M1-MOV-05 Crouch, crawl, crouch-walk exclusion
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED ec8cd9a (part a M1-MOV-05a (Benjamin; draft proposals/done/M1-MOV-05.md): squat / standup states via p.crouchT / p.standT, SQUAT_FRAMES 3, STANDUP_FRAMES 6 (estimate, GDD deviations), section 180. Crawl waits for the M2 crawl fighters (M1-MOV-14))
 area: move   deps: -   size: S
 why: Melee crouch has an entry animation (squat), a held crouch and a stand-up animation (crouch-cancel works from the first frame). Some characters crawl (Luigi, Samus [verify]) when holding diagonal-down.
 spec: States `squat` (entry, 3 frames [verify]), `crouch`, `standup`. Per-fighter `crawl` flag (Slick and Shade get crawl).
@@ -565,7 +565,7 @@ done when: tests with the analog pad stub: a flick fsmash, a slow ftilt, a flick
 phone: a quick swipe on the stick plus A = smash. Hold A = charge (current behaviour kept).
 
 ### M1-ATK-02 Jab combos and rapid jab
-status: ASSIGNED 523e338 (part a DONE d792440 (spec run 523e338): jab 1 -> jab 2 in controlPlayer, section 173. part b DONE 8040265 (verified review bcad4b5): Brick's jab 3 finisher via JAB_END, section 175, Appendix F2 data. Part c (Benjamin, after b): rapid jab for Stick / Zip (loop while A held, cycle 3 / 2, Appendix F1 / F3), section 176. Rapid-jab finisher (F1: 3 dmg, 40/90, 45 deg) left for M2-FTR kits. Zip = jab, jab, rapid (ATK-02a already gives Zip jab 2). Window = estimate, GDD deviations)
+status: DONE 71c262d (part a d792440 jab 1 -> jab 2, section 173; part b 8040265 Brick jab 3, section 175; part c 71c262d rapid jab Stick / Zip (held A loops, cycle 3 / 2), verified spec run ec8cd9a, section 176. Rapid-jab finisher (F1: 3 dmg, 40/90, 45 deg) left for M2-FTR kits. Window = estimate, GDD deviations)
 area: atk   deps: M0-ATK-03   size: M
 why: Melee jab: A, A, A for a 1-2-3 combo for most characters (some have rapid jab when held). Ours: jab is one hit.
 spec: `jab2` and `jab3` attacks, each started by an A press during the previous jab's window (frames 4-12 [verify]). Holding A after jab2 = `rapidjab` (multi-hit, from M0-ATK-03) for fighters that have it (Stick: jab, jab, rapid; Brick: jab, jab, finisher; Zip: rapid).
@@ -696,7 +696,7 @@ spec: `shieldrelease` action, 15 frames, actionable only by jump? [verify: jump 
 done when: tests: an attack input on frame 1 after letting go of the shield comes out on frame 16.
 
 ### M1-DEF-06 Tech chase options and tech-in-place
-status: ASSIGNED 523e338 (part a DONE a74f38f: getup roll by held left / right, section 174. part b DONE 87d921f (verified review bcad4b5): getup attack 'getupattack' from A / B in knockdown, section 177 (estimate dur 49, inv 1-23, hits 18-25 both sides, 6 dmg 80/50 361; GDD deviations). Open: part c lying time (Melee lets a player lie until it acts; ours auto-gets-up after 30 frames) together with the CPU knockdown choice in cpuThink)
+status: ASSIGNED ec8cd9a (part a DONE a74f38f: getup roll, section 174. part b DONE 87d921f: getupattack, section 177. Part c M1-DEF-06c (Lucas; draft proposals/done/M1-DEF-06c-2.md): knockdown dur 180 (estimate) + CPU picks getup / roll toward / roll away / getup attack at 6% per frame from lying frame 10, section 179)
 area: def   deps: -   size: S
 why: Melee: tech in place (no direction), tech roll left/right, a missed tech (knockdown) leads to getup, getup attack, roll left/right. Check that each has Melee timing, and that "hold a direction to tech roll" works on keyboard for both players.
 spec: Frame data per fighter. Missed tech: knockdown with a bounce frame ("missed tech bounce", vulnerable). The knocked-down player stays down for up to 180 frames [verify] if they don't act, then gets up automatically.

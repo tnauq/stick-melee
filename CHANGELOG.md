@@ -1,3 +1,13 @@
+## 2026-12-10T16:30:00-06:00 [REVIEW] spec run, reviewed ec8cd9a
+- Health OK (check.sh OK, index.html 3112 lines). Tests 679/679, TODO 0/5. DEV_RULES violations: none.
+- VERIFIED M1-ATK-02c (71c262d) and M1-MOV-02 (226f87b): diffs match the specs; 4 TODO lines promoted. M1-ATK-02c's connect test fixed test-side (its jab 2 press fell inside jab 1's hitlag, where presses are dropped; moved to update 8). ROADMAP M1-ATK-02 DONE 71c262d.
+- Rejected edit files: none. CI-rejected draft M1-DEF-06c (paraphrased anchor) was redrafted by Harper.
+- Drafts: M1-DEF-06c-2 -> item 2 (per-frame 0.4 chance fixed to 6% from lying frame 10, 4-way pick); M1-MOV-05 -> item 1 as M1-MOV-05a (rewritten into exact blocks, crawl deferred to M2). Both to proposals/done/.
+- Seams: presses inside hitlag are dropped (Melee-like, no item); rapid jab on a pinned victim hits 1% every 6 updates, no stuck state.
+- New tests: sections 179 (M1-DEF-06c), 180 (M1-MOV-05a + CC-on-squat guard), 181 (M1-MOV-02b + guard); section 148 accepts the 20-state list; section 174 loops 200 updates. GDD deviations: 3 estimate rows.
+- Roadmap: M1-ATK-02 DONE; M1-MOV-02 (part b), M1-MOV-05 (part a), M1-DEF-06 (part c) ASSIGNED ec8cd9a.
+- Assigned: Benjamin = M1-MOV-05a; Lucas = M1-DEF-06c, M1-MOV-02b; Harper drafting (M1-MOV-04, M1-CPU-02-2, M1-MOV-07b, M1-HIT-01, M1-ATK-06). [READY] 0.
+
 ## 2026-12-10T16:19:11-06:00 [IMPLEMENT] M1-MOV-02
 - Per-fighter runbrake/runturn durations via FIGHTERS.actions overrides: Stick 18/20, Brick 22/24, Zip 15/18 (estimate by traction/weight, owner decision 27)
 - Shield and grab out of runbrake in actionInput (jump remains first)

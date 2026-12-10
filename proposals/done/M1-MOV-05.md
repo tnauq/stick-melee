@@ -20,3 +20,4 @@ function isCrouched(p) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-10T10:18:06-06:00 OK (3 anchors unique, M1-MOV-05 is TODO)
+# REVIEWED 2026-12-10T16:30-06:00 -> item 1 (M1-MOV-05a) (rewritten as p.crouchT / p.standT timers + 'squat' / 'standup' in STATES / deriveState + stance ramp, 6 exact blocks; crawl dropped: no current crawl fighter; TODO tests section 180)
