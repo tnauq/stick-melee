@@ -77,7 +77,7 @@ function heavyOf(a) {
   return Object.assign({}, a, {
     startup: a.startup + 3, recovery: a.recovery + 4,
     dmg: Math.round(a.dmg * 1.4), bkb: a.bkb * 1.15, kbg: a.kbg * 1.1,
-    selfVel: a.selfVel && a.selfVel * 1.35, rise: a.rise && a.rise * 1.25, stomp: a.stomp && a.stomp * 1.2
+    selfVel: a.selfVel && a.selfVel * 1.35, rise: a.rise && a.rise * 1.25, stomp: a.stomp && a.stomp * 1.2, autocancel: a.autocancel && a.autocancel + 7
   });
 }
 function atkData(p, hb) {
