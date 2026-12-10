@@ -172,7 +172,7 @@ const FIGHTERS = {
   zip:   { name: 'Zip', desc: 'Light: fast and floaty, easy to launch', weight: 80, power: 0.9, walk: 6.1, dash: 10.4, initialDash: 11, full: -17.6, short: -12.2, dj: -15.6, jumpsquat: 3, airJumps: 1, wallJump: true,
            gravity: 0.66, maxFall: 13.5, fastFall: 17.5, airMax: 6.0, airAccel: 0.78, line: 2.6, head: 13, look: 'scarf', slideFriction: 0.96,
            // Unique moves: quick weak burst, high-rising up-B, fast vertical usmash
-           moves: { nspecial: { startup: 5, recovery: 10, dmg: 6, kbg: 60,
+           moves: { rapidjab: { cycle: 2, kbg: 25 }, nspecial: { startup: 5, recovery: 10, dmg: 6, kbg: 60,
                                 lean: 14, arms: { wind: [-50, 130], strike: [90, 0], far: [-50, 130], farStrike: [85, 5] } },   // two-palm push
                     uspecial: { autocancel: 15, startup: 3, dmg: 5, rise: 21, spin: 2 },   // two full body spins while rising
                     usmash:   { startup: 4, dmg: 20, bkb: 30, kbg: 112, angle: 80,
