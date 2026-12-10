@@ -2660,7 +2660,7 @@ function gestureAudio() {
 // When the reviewer ASSIGNS an item that is meant to change frame data, it lists the affected entry keys (regex) in
 // FRAMEDATA_EXPECTED below, so the implementer's commits aren't blocked; those differences are printed, not failed. The next
 // review verifies them, regenerates the golden file and empties the list.
-const FRAMEDATA_EXPECTED = ['^\\w+/(jab|ftilt|nair)/[^.]*\\.angle$', '^\\w+/(fsmash|usmash|ftilt|utilt|nair|fair|bair|uair)/[^.]*\\.(dmg|bkb|kbg|angle)$', '^\\w+/uspecial/air[^.]*\\.total$'];   // + [READY] M0-HIT-09 (owner session 2026-12-05): reference-table values; air friction changes air up-B duration   // [READY] M0-HIT-07b (owner session 2026-12-05): 361 for jab / ftilt / nair   // e.g. ['^stick/nair/', '/landingLag'] (matched against "<entry key>.<field>")
+const FRAMEDATA_EXPECTED = [];   // golden regenerated at spec run 523e338 (M0-HIT-09 / M1-ATK-04 values accepted)
 function frameDataOf(fighter, move, o = {}) {
   const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
   const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0];
@@ -5266,7 +5266,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     if (!(start[2] >= 0 && start[2] === start[3] && start[3] === start[4] && start[4] >= 3)) bad.push(f + ':firstRecovery');
     if (!(start[5] === 5 && start[6] === 6)) bad.push(f + ':atOnce');
   }
-  todo('M1-ATK-02a: a second neutral A after jab 1\'s startup gives jab2 (300 units from P2, Stick / Brick / Zip): presses 2-4 updates after the first all start jab2 on the same update (jab 1\'s first recovery frame), presses 5 / 6 updates after start it at once; a press 1 update after (startup) or 12 after (jab over) gives no jab2',
+  check('M1-ATK-02a: a second neutral A after jab 1\'s startup gives jab2 (300 units from P2, Stick / Brick / Zip): presses 2-4 updates after the first all start jab2 on the same update (jab 1\'s first recovery frame), presses 5 / 6 updates after start it at once; a press 1 update after (startup) or 12 after (jab over) gives no jab2',
     bad.length === 0, JSON.stringify({ bad, R }));
   // Connects: mash J (1-update taps every 3 updates) against P2 40 in front: jab 1 then jab 2 hit
   const R2 = {}, bad2 = [];
@@ -5276,16 +5276,16 @@ function acLandAt(fighter, move, L, heavy = false) {
       trace: g => { const v = g.players[1]; if (v.hp > lastHp + 0.01) { hits.push(g.players[0].attackType); lastHp = v.hp; } } });
     R2[f] = hits; if (hits[0] !== 'jab' || !hits.includes('jab2')) bad2.push(f);
   }
-  todo('M1-ATK-02a: mashing A (a 1-update tap every 3 updates) next to P2 lands jab then jab2 (Stick / Brick / Zip)', bad2.length === 0, JSON.stringify({ bad2, R2 }));
+  check('M1-ATK-02a: mashing A (a 1-update tap every 3 updates) next to P2 lands jab then jab2 (Stick / Brick / Zip)', bad2.length === 0, JSON.stringify({ bad2, R2 }));
   // startAttack keeps its commit rule for jab too (the batch's jab -> jab2 rewrite inside startAttack is gone)
   const g = scenario({ p: [{ x: 600 }, { x: 900 }] }).g, a = p(g, 0);
   Object.assign(a, { attackType: 'jab', attackFrame: 6, heavy: false }); g.startAttack(a, 'jab');
-  todo('M1-ATK-02a: startAttack(p, \'jab\') on a player 6 frames into a jab changes nothing (commit rule; the chain lives in controlPlayer)', a.attackType === 'jab' && a.attackFrame === 6, a.attackType + '/' + a.attackFrame);
+  check('M1-ATK-02a: startAttack(p, \'jab\') on a player 6 frames into a jab changes nothing (commit rule; the chain lives in controlPlayer)', a.attackType === 'jab' && a.attackFrame === 6, a.attackType + '/' + a.attackFrame);
   // G5: jab2 has its own arm pose (the rear arm on its active frames differs from jab's)
   const armOn = (type, gap) => { const out = []; scenario({ p: [{ x: 600, facing: 1 }, { x: 900 }], frames: 20, input: i => ({ KeyJ: i === 0 || i === gap }),
     trace: g => { const q = g.players[0], A = g.attacks[q.attackType]; if (q.attackType === type && A && q.attackFrame > A.startup && q.attackFrame <= A.startup + A.active && q.arm) out.push(q.arm.fS); } }); return out; };
   const j1 = armOn('jab', 30), j2 = armOn('jab2', 4);
-  todo('M1-ATK-02a (G5): jab2 has an arm pose of its own: the rear arm on jab2\'s active frames is 20+ degrees from jab\'s', j1.length > 0 && j2.length > 0 && Math.abs(j2[j2.length - 1] - j1[j1.length - 1]) >= 20, JSON.stringify({ j1, j2 }));
+  check('M1-ATK-02a (G5): jab2 has an arm pose of its own: the rear arm on jab2\'s active frames is 20+ degrees from jab\'s', j1.length > 0 && j2.length > 0 && Math.abs(j2[j2.length - 1] - j1[j1.length - 1]) >= 20, JSON.stringify({ j1, j2 }));
   // Guard: forward + A during the jab is not a jab 2
   const fw = jabRun('stick', 4, i => ({ KeyD: i >= 3 })).trace;
   check('M1-ATK-02a (guard): forward held + A pressed during the jab gives no jab2', !fw.includes('jab2'), [...new Set(fw)].join(','));
@@ -5316,9 +5316,144 @@ function acLandAt(fighter, move, L, heavy = false) {
   check('M1-DEF-06a: holding right / left (keyboard) through a knockdown gives a getup roll that way (action techroll, dir +-1, intangible on its first frame, 40+ units), Stick / Brick / Zip', bad.length === 0, JSON.stringify({ bad, R }));
   const tj = kd('stick', {}, 1);
   check('M1-DEF-06a: the touch / analog stick held right (joystick x 1) also rolls right out of knockdown', tj.first === 'techroll:1' && tj.dx >= 40, JSON.stringify(tj));
-  const none = kd('stick', {}), up = kd('stick', { KeyW: true }), jab = kd('stick', i => ({ KeyJ: i === 14 }));
-  check('M1-DEF-06a (guard): no input = getup after the knockdown, up held = getup, A pressed 14 frames in = getup (all within 10 units of the spot)',
+  const none = kd('stick', {}), up = kd('stick', { KeyW: true }), jab = kd('stick', i => ({ KeyL: i === 14 }));   // shield (A became the getup attack in M1-DEF-06b)
+  check('M1-DEF-06a (guard): no input = getup after the knockdown, up held = getup, shield pressed 14 frames in = getup (all within 10 units of the spot)',
     none.first === 'getup' && up.first === 'getup' && jab.first === 'getup' && Math.abs(none.dx) < 10 && Math.abs(up.dx) < 10 && Math.abs(jab.dx) < 10, JSON.stringify({ none, up, jab }));
+}
+
+// ---------- 175. ROADMAP M1-ATK-02b: Brick's jab 3 finisher (spec run 523e338) ----------
+// Measured at 523e338: after jab 2 nothing chains (A, A, A = jab, jab2, then a new jab); attacks.jab3 does not exist.
+// ROADMAP Appendix F2 (Brick): jab1 / jab2 / jab3, jab3 startup 6, active 3, total 34, 9 dmg, 20 / 80, angle 40; Brick has no rapid jab.
+// Window (estimate, same rule as M1-ATK-02a): a neutral A from jab 2's last startup frame on; jab 3 comes out on jab 2's first recovery frame.
+{
+  const jr = (f, presses, extra) => scenario({ fighters: [f, 'stick'], p: [{ x: 600, facing: 1 }, { x: 900 }], frames: 40,
+    input: i => Object.assign({ KeyJ: presses.includes(i) }, extra ? extra(i) : {}), trace: g => g.players[0].attackType }).trace;
+  const s2 = jr('brick', [0, 4]).indexOf('jab2');
+  const at = k => jr('brick', [0, 4, s2 + k]).indexOf('jab3');
+  const W = { s2, k1: at(1), k2: at(2), k4: at(4), k7: at(7), k13: at(13) };
+  const okWin = s2 > 0 && W.k1 < 0 && W.k13 < 0 && W.k2 > 0 && W.k2 === W.k4 && W.k2 === s2 + 5 && W.k7 === s2 + 7;
+  todo('M1-ATK-02b: Brick: a third neutral A pressed 2-4 updates after jab2 starts gives jab3 on jab2\'s first recovery frame (jab2 start + 5), 7 after gives it at once; 1 after (jab2 startup) or 13 after (jab2 over) gives none',
+    okWin, JSON.stringify(W));
+  const mash = f => [...new Set(jr(f, [0, 3, 6, 9, 12, 15, 18, 21]).filter(Boolean))];
+  const M = { stick: mash('stick'), brick: mash('brick'), zip: mash('zip') };
+  todo('M1-ATK-02b: mashing A (a tap every 3 updates) gives jab, jab2, jab3 in that order for Brick; Stick and Zip never reach jab3',
+    M.brick.join() === 'jab,jab2,jab3' && !M.stick.includes('jab3') && !M.zip.includes('jab3'), JSON.stringify(M));
+  // executed data: startup 6, active 3, total 34; Brick's 9 damage (8 x power 1.12), launched up and away (angle 40)
+  const g = scenario({ fighters: ['brick', 'stick'], p: [{ x: 600, facing: 1 }, { x: 900 }] }).g, a = p(g, 0), v = p(g, 1), hb = g.opt('activeHitboxes');
+  const A = g.attacks.jab3 || {}; let first = 0, last = 0, total = 0, dmg = 0, vx = 0, vy = 0;
+  if (g.attacks.jab3) {
+    Object.assign(v, { x: a.x + 45, y: a.y, hp: 0, facing: -1 }); g.startAttack(a, 'jab3');
+    for (let f = 1; f <= 60; f++) { if (hb(a).length) { if (!first) first = f; last = f; } if (!a.attackFrame) { total = f - 1; break; } g.update(); if (v.hp > 0 && !dmg) { dmg = v.hp; } if (v.kbVx || v.kbVy) { vx = vx || v.kbVx; vy = vy || v.kbVy; } }
+  }
+  todo('M1-ATK-02b: attacks.jab3 = startup 6, active 3, total 34 (frames 7-9 active), angle 40; Brick\'s jab3 deals 9 to a Stick 45 in front and sends it right and up',
+    A.startup === 6 && A.active === 3 && A.startup + A.active + A.recovery === 34 && A.angle === 40 && first === 7 && last === 9 && total === 34 && Math.round(dmg) === 9 && vx > 0 && vy < 0,
+    JSON.stringify({ A: { st: A.startup, act: A.active, rec: A.recovery, ang: A.angle }, first, last, total, dmg, vx, vy }));
+  check('M1-ATK-02b (guard): Brick with two presses (0, 4) gives jab then jab2 and no jab3', (() => { const t = jr('brick', [0, 4]); return t.includes('jab2') && !t.includes('jab3'); })(), [...new Set(jr('brick', [0, 4]))].join(','));
+}
+
+// ---------- 176. ROADMAP M1-ATK-02c: rapid jab for Stick and Zip (spec run 523e338) ----------
+// Measured at 523e338: holding A after jab 2 does nothing (jab2 ends, the held A starts no move); attacks.rapidjab does not exist.
+// ROADMAP Appendix F1 / F3: Stick rapid jab startup 3, a hit every 3 frames, 1 dmg each, 5 / 30, angle 361; Zip a hit every 2 frames, 5 / 25.
+// Spec: A held (or pressed) from jab 2's last startup frame -> 'rapidjab' on jab 2's first recovery frame; while A is held it loops (one active frame
+// every `cycle` attack frames, each loop may hit again); after release it ends through its 6 recovery frames. Brick has no rapid jab (jab 3 instead).
+{
+  const hbOf = g => g.opt('activeHitboxes');
+  // A at 0, then A from 4 held until update `rel` (exclusive); P2 300 away (no hits, no hitlag). Returns per-update [type, active?].
+  const hold = (f, rel, frames = 60) => { const out = []; scenario({ fighters: [f, 'stick'], p: [{ x: 600, facing: 1 }, { x: 900 }], frames,
+    input: i => ({ KeyJ: i === 0 || (i >= 4 && i < rel) }), trace: g => { const a = g.players[0]; out.push([a.attackType, hbOf(g)(a).length > 0 ? 1 : 0]); } }); return out; };
+  const R = {}, bad = [];
+  for (const [f, cyc] of [['stick', 3], ['zip', 2]]) {
+    const tr = hold(f, 40), rs = tr.findIndex(x => x[0] === 'rapidjab');
+    const act = tr.map((x, i) => (x[0] === 'rapidjab' && x[1] ? i : -1)).filter(i => i >= 0 && i < 40);
+    const gaps = act.slice(1).map((x, i) => x - act[i]);
+    const end = tr.findIndex((x, i) => i >= 40 && x[0] !== 'rapidjab');
+    R[f] = { rs, act: act.length, gaps: [...new Set(gaps)], end };
+    if (rs < 0 || act.length < 5 || gaps.some(d => d !== cyc)) bad.push(f + ':loop');
+    if (!(end >= 41 && end <= 40 + cyc + 7)) bad.push(f + ':end');
+  }
+  todo('M1-ATK-02c: Stick / Zip: A, then A held -> rapidjab after jab2; while held it is active once every 3 (Stick) / 2 (Zip) frames (5+ active frames), and it ends within cycle + 7 updates of the release',
+    bad.length === 0, JSON.stringify({ bad, R }));
+  // connects: P2 pinned 35 in front takes repeated 1% hits while A is held
+  const conn = {};
+  for (const f of ['stick', 'zip']) {
+    let last = 0; const hits = [];
+    scenario({ fighters: [f, 'stick'], p: [{ x: 600, facing: 1 }, { x: 635, facing: -1, hp: 0 }], frames: 60, input: i => ({ KeyJ: i === 0 || i >= 4 }),
+      trace: g => { const a = g.players[0], v = g.players[1]; if (v.hp > last + 0.01) { hits.push([a.attackType, Math.round((v.hp - last) * 10) / 10]); last = v.hp; }
+        Object.assign(v, { x: a.x + 35, y: a.y, vx: 0, vy: 0, kbVx: 0, kbVy: 0, shielding: false, attackFrame: 0 }); } });
+    conn[f] = hits;
+  }
+  const rapidHits = f => conn[f].filter(h => h[0] === 'rapidjab');
+  todo('M1-ATK-02c: holding A next to a pinned Stick lands 4+ rapid jab hits of about 1% each (0.5-1.5 after staling; Stick / Zip)',
+    ['stick', 'zip'].every(f => rapidHits(f).length >= 4 && rapidHits(f).every(h => h[1] >= 0.5 && h[1] <= 1.5)), JSON.stringify(conn));
+  const bt = hold('brick', 40).map(x => x[0]);
+  check('M1-ATK-02c (guard): Brick holding A after jab 2 never starts rapidjab', !bt.includes('rapidjab'), [...new Set(bt)].join(','));
+  const tap = hold('stick', 5).map(x => x[0]);   // A at 0 and a 1-update tap at 4: jab, jab2, no rapid
+  check('M1-ATK-02c (guard): Stick tapping A twice (0 and 4, released) gives jab and jab2 but no rapidjab', tap.includes('jab2') && !tap.includes('rapidjab'), [...new Set(tap)].join(','));
+}
+
+// ---------- 177. ROADMAP M1-DEF-06b: getup attack out of a missed-tech knockdown (spec run 523e338) ----------
+// Measured at 523e338: A or B from knockdown starts the same in-place 'getup' as jump / shield / up; nothing hits. Melee: A / B while lying = getup
+// attack, intangible through its start, hits both sides. Estimate (GDD deviations, no per-character getup-attack table found): 'getupattack'
+// dur 49, intangible 1-23, hit window frames 18-25, 6 dmg, BKB 80, KBG 50, angle 361, one hit per opponent, reaching 60 units to either side.
+{
+  const gu = (f, key, side) => {   // side: P2 at +45 / -45 of P1 (0 = far away)
+    const g = scenario({ fighters: [f, 'stick'], p: [{ x: 640, facing: 1 }, { x: side ? 640 + 45 * side : 1100, facing: -1 }] }).g, a = p(g, 0), v = p(g, 1);
+    v.hp = 0; g.startAction(a, 'knockdown');
+    let first = null, inv = null, hitT = -1, n = 0, last = 0, dir = 0, dur = 0;
+    for (let i = 0; i < 80; i++) { g.keys[key] = i === 12; g.update(); const t = a.action && a.action.type;
+      if (t && t !== 'knockdown' && !first) { first = t; inv = g.isIntangible(a); }
+      if (t === 'getupattack') dur = a.action.t;
+      if (v.hp > last + 0.01) { n++; last = v.hp; if (hitT < 0) { hitT = a.action ? a.action.t : -2; dir = Math.sign(v.kbVx || v.vx); } }
+      if (side) { v.x = a.x + 45 * side; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; } }
+    for (const k in g.keys) g.keys[k] = false;
+    return { first, inv, hitT, n, dmg: Math.round(last * 10) / 10, dir, dur };
+  };
+  const R = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) {
+    const r = gu(f, 'KeyJ', 1), l = gu(f, 'KeyJ', -1), b = gu(f, 'KeyK', 1);
+    R[f] = { r, l, b };
+    for (const [k, x, s] of [['R', r, 1], ['L', l, -1], ['B', b, 1]]) if (x.first !== 'getupattack' || !x.inv || x.n !== 1 || x.dmg < 5 || x.hitT < 18 || x.hitT > 25 || x.dir !== s) bad.push(f + k);
+  }
+  todo('M1-DEF-06b: A or B pressed in a knockdown starts getupattack (intangible on its first frame) that hits a Stick 45 units to the right OR left exactly once, 5+ dmg, on action frames 18-25, sending it away (Stick / Brick / Zip)',
+    bad.length === 0, JSON.stringify({ bad, R }));
+  const far = gu('stick', 'KeyJ', 0), sh = gu('stick', 'KeyL', 1);
+  todo('M1-DEF-06b: the getup attack lasts 49 frames; shield pressed in a knockdown is still a plain getup that hits nothing',
+    far.first === 'getupattack' && far.dur === 49 && sh.first === 'getup' && sh.n === 0, JSON.stringify({ far, sh }));
+}
+
+// ---------- 178. ROADMAP M1-MOV-02: run brake and run turnaround length per fighter (spec run 523e338) ----------
+// Measured at 523e338: 'runbrake' lasts 18 frames and 'runturn' RUNTURN_FRAMES 20 for every fighter; out of run brake only jump acts (shield and grab
+// do nothing until it ends). Melee per-character RunBrake / TurnRun lengths: not found (owner decision 27): estimate by traction / weight, logged in
+// GDD deviations: run brake Stick 18 / Brick 22 / Zip 15, run turnaround Stick 20 / Brick 24 / Zip 18. Shield and grab out of run brake (ROADMAP spec).
+{
+  const runTo = g => { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 25); };
+  const len = (f, type) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const q = p(g, 0), pl = g.platforms()[0];
+    q.x = pl.x + 150; runTo(g); g.keys.KeyD = false; if (type === 'runturn') g.keys.KeyA = true;
+    let n = 0, seen = false; for (let i = 0; i < 60; i++) { g.update(); const t = q.action && q.action.type; if (t === type) { n++; seen = true; } else if (seen) break; }
+    for (const k in g.keys) g.keys[k] = false; return n;
+  };
+  const L = {};
+  for (const f of ['stick', 'brick', 'zip']) L[f] = { brake: len(f, 'runbrake'), turn: len(f, 'runturn') };
+  const near = (x, y) => Math.abs(x - y) <= 1;
+  // counted = updates that END in the action after the release update = dur - 1 (measured 17 / 19 for every fighter at 523e338 with dur 18 / 20)
+  todo('M1-MOV-02: run brake dur Stick 18 / Brick 22 / Zip 15 and run turnaround dur Stick 20 / Brick 24 / Zip 18 (counted as dur - 1 updates in the action, +-1; estimate, GDD deviations)',
+    near(L.stick.brake, 17) && near(L.brick.brake, 21) && near(L.zip.brake, 14) && near(L.stick.turn, 19) && near(L.brick.turn, 23) && near(L.zip.turn, 17) && L.brick.brake > L.stick.brake && L.stick.brake > L.zip.brake && L.brick.turn > L.stick.turn && L.stick.turn > L.zip.turn, JSON.stringify(L));
+  const outOf = (f, key, k) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const q = p(g, 0), pl = g.platforms()[0];
+    q.x = pl.x + 150; runTo(g); g.keys.KeyD = false; steps(g, k); const before = q.action && q.action.type;
+    g.keys[key] = true; g.update(); const r1 = { act: q.action ? q.action.type : null, sh: q.shielding }; g.update(); const r2 = { act: q.action ? q.action.type : null, sh: q.shielding };
+    for (const x in g.keys) g.keys[x] = false; return { before, r1, r2 };
+  };
+  const S = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) {
+    const sh = outOf(f, 'KeyL', 3), gr = outOf(f, 'KeyZ', 3);
+    S[f] = { sh, gr };
+    if (sh.before !== 'runbrake' || sh.r1.act === 'runbrake' || !(sh.r1.sh || sh.r2.sh)) bad.push(f + ':shield');
+    if (gr.before !== 'runbrake' || gr.r1.act !== 'grab') bad.push(f + ':grab');
+  }
+  todo('M1-MOV-02: shield (L) pressed on run-brake frame 4 ends the brake and the player shields within 2 updates; Z there starts a standing grab on the same update (Stick / Brick / Zip)',
+    bad.length === 0, JSON.stringify({ bad, S }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

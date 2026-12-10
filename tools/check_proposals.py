@@ -15,6 +15,7 @@ now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-6))).iso
 src = open("index.html", encoding="utf-8").read()
 roadmap = open("ROADMAP.md", encoding="utf-8").read()
 review = open("REVIEW.md", encoding="utf-8").read()
+passorder = open("tools/pass-order.txt", encoding="utf-8").read() if os.path.isfile("tools/pass-order.txt") else ""
 
 def status(iid):
     m = re.search(r"^### " + re.escape(iid) + r"\b.*\n(?:(?!### ).*\n)*?status:\s*(\S+)", roadmap, re.M)
@@ -34,10 +35,13 @@ def check(path):
         if not re.search(r"^" + f + r":\s*\S", t, re.M):
             errs.append(f"missing field '{f}:'")
     base = re.sub(r"(?<=\d)[a-z]$", "", iid)  # M1-ATK-04a -> M1-ATK-04
-    st = status(iid) or status(base)
+    own = status(iid)
+    st = own or status(base)
+    # A part (<ID>b) of an ASSIGNED item may be drafted while it is not itself assigned (spec run 523e338).
+    part_open = own is None and iid != base and st is not None and st.startswith("ASSIGNED") and not re.search(r"^" + re.escape(iid) + r"\t", passorder, re.M)
     if st is None:
         errs.append(f"{iid} is not a ROADMAP.md item (### {iid} not found)")
-    elif not st.startswith("TODO"):
+    elif not st.startswith("TODO") and not part_open:
         errs.append(f"{iid} has status {st} in ROADMAP.md (only TODO items may be drafted)")
     if re.search(r"^###\s+\d+\.\s+" + re.escape(iid) + r"\b", review, re.M) or re.search(r"\[READY\]\s*" + re.escape(iid) + r"\b", review):
         errs.append(f"{iid} is already assigned or [READY] in REVIEW.md")

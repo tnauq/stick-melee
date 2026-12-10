@@ -1,3 +1,15 @@
+## 2026-12-10T12:53:53-06:00 [REVIEW] spec run, reviewed 523e338
+- Health OK (index.html 3093 lines, check.sh OK); tests 668/668, TODO 0/9 (assigned). Violations: none.
+- VERIFIED M1-ATK-02a (d792440): diff = spec (6-space indent only); 4 TODO lines promoted; ROADMAP M1-ATK-02 notes part a DONE d792440.
+- Rejected edit files: none. CI-rejected drafts M1-DEF-06b / M1-ATK-02b: reviewer-side cause (parts of ASSIGNED items refused); tools/check_proposals.py now accepts a part `<ID>b` of an ASSIGNED item not in pass-order.
+- Drafts: M1-MOV-02 -> done (item 4; numbers fixed, run turnaround + shield / grab out of run brake added); M1-CPU-02 -> rejected (no cpuThink line named); M1-MOV-05 waits.
+- Golden frame data regenerated (116 expected M0-HIT-09 / M1-ATK-04 diffs accepted), FRAMEDATA_EXPECTED emptied.
+- Seams (6a14c3b..523e338): no finding; CPU A presses chain jab 2 too; jabNext cleared by every startAttack.
+- New tests: sections 175 (ATK-02b), 176 (ATK-02c), 177 (DEF-06b), 178 (MOV-02): 9 TODO lines all TODO-FAIL at HEAD, 3 guard checks pass; DEF-06a guard now presses shield (A becomes the getup attack).
+- GDD deviations: 3 estimate rows (jab 3 / rapid jab rule, getup attack, run brake / turnaround lengths).
+- ROADMAP: M1-ATK-02, M1-DEF-06, M1-MOV-02 -> ASSIGNED 523e338.
+- Assigned: Benjamin = M1-ATK-02b -> M1-ATK-02c; Lucas = M1-DEF-06b, M1-MOV-02. [READY] 0 (M1-MOV-05 draft waits for the next spec run).
+
 ## 2026-12-10T12:14:52-06:00 [IMPLEMENT] M1-ATK-02a
 - M1-ATK-02a: jab 1 chains to jab 2 on neutral A from last startup frame onward; jab2 arm pose added; pending jabNext cleared on new attacks.
 - TODO: M1-ATK-02a: presses 2-4 after first start jab2 same update; 5/6 at once; 1 and 12 none; 3 fighters; mash lands jab then jab2; startAttack(jab) 6 frames in changes nothing; jab2 rear arm 20+ deg from jab on active.

@@ -16,3 +16,4 @@ Edit sites: ACTIONS or fighter data in view/index-02.txt / index-07.txt, stepAct
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-10T11:18:15-06:00 OK (2 anchors unique, M1-MOV-02 is TODO)
+# REVIEWED 2026-12-10T12:53:53-06:00 -> item 4 (Lucas) (numbers: run brake Brick 22 / Zip 15 (was 20 / 15), Stick stays 18 so existing tests hold; added per-fighter run turnaround 20 / 24 / 18 via FIGHTERS actions instead of RUNTURN_FRAMES; added shield and grab out of run brake; dropped the vague 'residual friction' change; tests section 178)
