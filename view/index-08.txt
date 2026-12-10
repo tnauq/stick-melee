@@ -46,7 +46,8 @@ function actionInput(p, inp) {
     }
   } else if (a.type === 'knockdown' && a.t >= 10) {
     if (Math.abs(inp.stickX || 0) >= 0.6) startAction(p, 'techroll', { dir: Math.sign(inp.stickX) });   // M1-DEF-06a: getup roll toward the held stick (estimate: tech-roll data, GDD deviations)
-    else if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.shieldPressed || inp.up) startAction(p, 'getup');
+    else if (inp.attackPressed || inp.specialPressed) startAction(p, 'getupattack');   // M1-DEF-06b
+    else if (inp.jumpPressed || inp.shieldPressed || inp.up) startAction(p, 'getup');
   }
   return true;
 }
