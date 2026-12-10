@@ -20,3 +20,5 @@ function chooseAttack(p, inp, kind, heavy) {
   const side = mx !== 0 && !inp.up && !inp.down;
   if (kind === 'B') {
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-10T17:15:33-06:00 OK (2 anchors unique, M1-MOV-04 is TODO)
