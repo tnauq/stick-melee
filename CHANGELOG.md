@@ -1,3 +1,8 @@
+## 2026-12-10T08:28:13-06:00 [IMPLEMENT] M1-CPU-01b3
+- CPU offstage recovery now purely by input: holdB decrements and sets specialHeld for heavy up-B; stick rule prevents drifting under stage; double jump and wall jump via jump press; up-B via stick up + specialPressed + holdB timer.
+- TODO: M1-CPU-01b3: cpuThink pure (only input/cpu writes); recovery by input (heavy/light up-B, walljump)
+- Deviation: none
+
 ## 2026-12-10T08:20:00-06:00 [MANUAL] owner: every lane delivers every run (owner decision 30)
 - Why: since decision 29 (Dec 9 17:43) Harper made one draft (M1-EDGE-18, 20:13) in 14 implementer runs; every run produced a single Benjamin/Lucas edit file. With no drafts the Backlog stayed empty and Lucas went idle (06:30 today).
 - ROADMAP owner decision 30: Harper drafts one spec every run, first; Benjamin and Lucas submit their open item every run; a lane with no open item drafts a different spec instead; draft cap 3 -> 6.
