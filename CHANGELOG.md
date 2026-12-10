@@ -1,3 +1,9 @@
+## 2026-12-10T16:19:11-06:00 [IMPLEMENT] M1-MOV-02
+- Per-fighter runbrake/runturn durations via FIGHTERS.actions overrides: Stick 18/20, Brick 22/24, Zip 15/18 (estimate by traction/weight, owner decision 27)
+- Shield and grab out of runbrake in actionInput (jump remains first)
+- TODO: the 2 TODO lines "M1-MOV-02:" pass (section 178)
+- Deviation: none
+
 ## 2026-12-10T16:18:50-06:00 [IMPLEMENT] M1-ATK-02c
 - Add rapidjab attack data, hitboxes, arms pose, and Zip cycle override
 - Extend JAB_END for stick/zip rapidjab
