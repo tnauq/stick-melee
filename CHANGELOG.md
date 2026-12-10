@@ -1,3 +1,8 @@
+## 2026-12-10T17:18:34-06:00 [IMPLEMENT] M1-MOV-02b
+- Added up-smash out of runbrake on up+A or C-stick up
+- TODO: M1-MOV-02b: usmash on the press update from W+J and Numpad8, action null
+- Deviation: none
+
 ## 2026-12-10T17:17:57-06:00 [IMPLEMENT] M1-MOV-05a
 - Added squat and standup states for crouch entry (3 frames) and stand-up (6 frames); timers crouchT/standT; stance ramps over those frames
 - TODO: M1-MOV-05a: squat on updates 1-3 then crouch, standup 6 +-1 then idle
