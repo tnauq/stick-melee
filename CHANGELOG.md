@@ -1,3 +1,8 @@
+## 2026-12-10T17:17:57-06:00 [IMPLEMENT] M1-MOV-05a
+- Added squat and standup states for crouch entry (3 frames) and stand-up (6 frames); timers crouchT/standT; stance ramps over those frames
+- TODO: M1-MOV-05a: squat on updates 1-3 then crouch, standup 6 +-1 then idle
+- Deviation: none
+
 ## 2026-12-10T16:30:00-06:00 [REVIEW] spec run, reviewed ec8cd9a
 - Health OK (check.sh OK, index.html 3112 lines). Tests 679/679, TODO 0/5. DEV_RULES violations: none.
 - VERIFIED M1-ATK-02c (71c262d) and M1-MOV-02 (226f87b): diffs match the specs; 4 TODO lines promoted. M1-ATK-02c's connect test fixed test-side (its jab 2 press fell inside jab 1's hitlag, where presses are dropped; moved to update 8). ROADMAP M1-ATK-02 DONE 71c262d.
