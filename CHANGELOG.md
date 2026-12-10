@@ -1,3 +1,10 @@
+## 2026-12-09T20:12:52-06:00 [IMPLEMENT] M1-ATK-04
+- Added AC_EARLY constant for early autocancel on aerials (nair/fair/bair/uair 2, dair 3)
+- heavyOf extends autocancel by +7 for heavy aerials
+- onLand checks early/late autocancel before landing lag, applies 4-frame land if in window
+- TODO: M1-ATK-04: early and late autocancel windows apply for Stick/Brick/Zip all 5 aerials; heavy late +7
+- Deviation: none
+
 ## 2026-12-09T19:33:38-06:00 [REVIEW] verify run, reviewed f76513c
 - Health OK: index.html 3076 lines, unchanged; check.sh OK; no DEV_RULES violations.
 - Tests 637/637; nothing landed, 0 verified.
