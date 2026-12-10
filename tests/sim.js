@@ -4365,7 +4365,7 @@ function poseOf(g, q) {
     p(g, slot).stocks = 0; tryVal(() => g.opt('showOver()')); return g.el('over-title').textContent; };
   const O = { cpu1out: over(1), cpu0out: over(0) };
   const lc = (() => { const g = boot(); g.startMatch({ countdown: 0, mode: 'training', settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); tryVal(() => g.opt('cpuSlot = 0')); ground(g);
-    const tr = g.opt('training'); const h = p(g, 1), c = p(g, 0); c.x = h.x - 300; const t0 = tr.lc.total; h.y -= 60; h.onGround = false; h.vy = 0; g.startAttack(h, 'nair');
+    const tr = g.opt('training'); const h = p(g, 1), c = p(g, 0); c.x = h.x - 300; const t0 = tr.lc.total; h.y -= 10; h.onGround = false; h.vy = 0; g.startAttack(h, 'nair');   // drop 10: lands on nair frame ~6, outside the M1-ATK-04 autocancel windows (<= 2, >= 8); 60 landed on frame 13 = autocancelled, not an L-cancel attempt
     for (let i = 0; i < 60 && !h.onGround; i++) g.update(); steps(g, 30); return tr.lc.total - t0; })();
   check('M1-CPU-01 part 2a: HUD labels follow cpuSlot ("P1"/"CPU", "CPU"/"P2" with cpuSlot 0, "P1"/"P2" in 2-player); with cpuSlot 0 the human (P2) tech-rolls with its stick (40+ left), wins as "YOU WIN!", and its L-cancel landings count in training',
     JSON.stringify(L.vs1) === '["P1 STICK","CPU ZIP"]' && JSON.stringify(L.vs0) === '["CPU STICK","P2 ZIP"]' && JSON.stringify(L.two) === '["P1 STICK","P2 ZIP"]' &&

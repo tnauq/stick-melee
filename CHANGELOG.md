@@ -1,3 +1,9 @@
+## 2026-12-09T19:33:38-06:00 [REVIEW] verify run, reviewed f76513c
+- Health OK: index.html 3076 lines, unchanged; check.sh OK; no DEV_RULES violations.
+- Tests 637/637; nothing landed, 0 verified.
+- Rejected edits/rejected/20261210-011643-M1-ATK-04.md: reviewer-side. The edit matches the spec; section 147's L-cancel probe (drop 60, nair) landed on attackFrame 13, inside the new late autocancel window. Probe now drops 10 (nair frame ~6, lag 14); passes with and without the edit, ATK-04 TODO 2/2 with it. Lucas: resubmit unchanged.
+- No Backlog refill: Benjamin and Lucas still have open items.
+
 ## 2026-12-09T18:36:09-06:00 [REVIEW] verify run, reviewed c26c1b8
 - Health OK: index.html 3070 -> 3076 lines (`df85700`), check.sh OK, no DEV_RULES violations.
 - Tests 637/637: M1-HIT-08 VERIFIED (diff = the 7 spec blocks; 3/3 TODO lines pass), promoted to check(), dropped from pass-order, ROADMAP DONE df85700.

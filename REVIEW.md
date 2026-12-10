@@ -1,9 +1,9 @@
 # Stick Melee Review
-Reviewed commit: c26c1b8f1576f8eb24886c241f2625089ca779a8   Review time: 2026-12-09T18:36:09-06:00   Run: verify
-Health: OK (index.html 3076 lines, was 3070; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 637/637 (node tests/sim.js; the 3 "M1-HIT-08:" lines promoted to check()); TODO 0/7 (items 1, 2, 4 and the [READY] backlog still fail as expected).
-Roadmap: M0 48/49, M1 74/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (DONE or DROPPED; M1-HIT-08 DONE this run)
-DEV_RULES violations since last review (5ebfdc2; 5 commits): none. `21b9f23` only creates edits/M1-HIT-08-2.md; `df85700` is the apply-edits commit (index.html 3070 -> 3076 lines, diff = the 7 spec blocks of item 3 exactly); `6ad768f`, `c26c1b8` bookkeeping; `960826d` [MANUAL].
+Reviewed commit: f76513c861a2c2b218cbf7db5d8d6d26ff793f46   Review time: 2026-12-09T19:33:38-06:00   Run: verify
+Health: OK (index.html 3076 lines, unchanged since c26c1b8; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 637/637 (node tests/sim.js); TODO 0/7 (items 1, 2, 4 and the [READY] backlog still fail as expected). Section 147 L-cancel probe fixed this run (see item 4).
+Roadmap: M0 48/49, M1 74/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (DONE or DROPPED; none changed this run)
+DEV_RULES violations since last review (c26c1b8; 4 commits): none. `ea08f78` only creates edits/M1-ATK-04.md; `f202d98` moves it to edits/rejected/; `5cf4140`, `f76513c` state; `c2ac649` reviewer. index.html unchanged.
 
 ## Previous items
 | Item | Status | Evidence |
@@ -12,6 +12,7 @@ DEV_RULES violations since last review (5ebfdc2; 5 commits): none. `21b9f23` onl
 | 2. M1-CPU-01b1b | NOT ATTEMPTED (waited for item 1) | TODO lines still fail at 5ebfdc2 (`changedS1` c.action 3, t.grabInfo 32, c.giveUp 1; `ledgeOptions` has `isCpu(`; simStep sets `cpuLedgeWait`). Re-assigned unchanged as item 1, now `After: none`. |
 | 3. M1-MOV-03b | VERIFIED (`41816c1`) | Both TODO lines pass: Left Alt + D walks at ratio 0.667 for Stick / Brick / Zip, no dash / run, also after a D double tap; Alt + W stays grounded with `input.up` true; `BIND_ACTIONS` ends with `mod`, defaults AltLeft / AltLeft / AltRight, `STICK.kbHalf` 0.5, `#c-mod` reads `mod: AltLeft`. Section 83 (no literal thresholds) passes. Promoted to check(); ROADMAP M1-MOV-03 DONE. |
 | 3. M1-HIT-08 | VERIFIED (`df85700`) | Diff matches the 7 spec blocks (ACTIONS row `respawn` dur 300, stepAction case with `skipPhysics` + CPU leave at `a.t >= 20`, leave line first in `controlPlayer`, `respawn(p)` y = main.y - 160 / vy 0 / `startAction` last, platform fillRect, pose). No test-only code. All 3 "M1-HIT-08:" TODO lines pass at c26c1b8; promoted to check() (637/637). ROADMAP DONE df85700. |
+| 4. M1-ATK-04 | REJECTED (`edits/rejected/20261210-011643-M1-ATK-04.md`), reviewer-side, test fixed | The edit copies the 3 spec blocks exactly. With it applied (scratch copy): both "M1-ATK-04:" TODO lines pass, but section 147 (M1-CPU-01 part 2a) failed with `lc` 0: its probe dropped Stick 60 units in nair and landed on attackFrame 13 (>= nair autocancel 8) = 4-frame autocancel landing, correctly not counted as an L-cancel attempt (pitfall (d)). Probe now drops 10 units: lands on nair frame ~6 (lag 14), `lc` 1 before and after the edit (637/637 + ATK-04 TODO 2/2 with it). Resubmit the SAME edit file unchanged. |
 | Play-test | OK | 634 checks incl. the 5000-frame fuzz, RDAD-2, R634-3, the KO table (section 19), section 51, training / 2P / gamepad fuzzes at HEAD. No stuck state, NaN or drift. New finding (now item 4): the aerial late autocancel (`attacks[m].autocancel`) never applies; every aerial landing gets full lag. |
 
 ## Changes for the next implementation pass (do in order)
@@ -173,6 +174,7 @@ Background for items 1-2 (ROADMAP M1-CPU-01 part 2b): since `56a0ac8` `cpuThink(
          let lag = (atkData(p).landingLag !== undefined ? atkData(p).landingLag : AIR_LANDING_LAG[p.attackType]) + (p.heavy ? 6 : 0);
      ```
 - Pitfall: (a) the check must sit INSIDE the `if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {` block, before `let lag`, and must read `p.attackType` / `atkData(p)` BEFORE `startAction` (startAction clears `attackType`, `attackFrame` and `heavy`); (b) only the 5 aerials have `AC_EARLY`: specials (`nspecial`, `sspecial`, Brick's `dspecial` stomp with its own `autocancel: 14`) must keep their landing lag and the stomp shockwave: the `acEarly &&` guard does that (guard check "M1-ATK-04 guard"); (c) don't touch the old dead check in `updateLegs` (harmless; removing it is not part of this item); (d) don't count an autocancelled landing as an L-cancel attempt (return before the `training.lc.total++` line, as the snippet does); (e) the golden frame-data table (section 75) must not change: its landing probe lands on `attackFrame` 7, outside every window (measured); if section 75 fails, submit `ITEM: SKIPPED M1-ATK-04` with its output.
+- Verify run 2026-12-09T19:33: the first submission (ea08f78) was rejected only by a section 147 test probe that landed inside the new late window; the probe is fixed. Resubmit the same 3 blocks unchanged.
 - Done when: the 2 TODO lines "M1-ATK-04:" pass (section 167: for Stick / Brick / Zip and all 5 aerials, landing at attackFrame = AC_EARLY -> 4 frames, AC_EARLY + 1 and autocancel - 1 -> the aerial's lag, autocancel -> 4; heavy: AC_EARLY -> 4, autocancel + 6 -> heavy lag, autocancel + 7 -> 4; `AC_EARLY` exactly as above); the check "M1-ATK-04 guard" (Brick dspecial landing on frame 15 = 16 frames) and section 75 (golden frame data), the L-cancel checks, the KO table (section 19) still pass; G1, G2. G3 / G4 / G5: no new input or state.
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist)
