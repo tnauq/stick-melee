@@ -1,16 +1,16 @@
 # Stick Melee Review
-Reviewed commit: c072273   Review time: 2026-12-10T01:35:00-06:00   Run: verify
+Reviewed commit: beff064   Review time: 2026-12-10T03:31:23-06:00   Run: verify
 Last spec run: af870ac
-Health: OK (index.html 3080 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at c072273)
+Health: OK (index.html 3080 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at beff064)
 Tests: 648/648 (node tests/sim.js); TODO 0/7 (assigned items not counted)
 Roadmap: M0 48/49, M1 76/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (M1-CPU-01 stays ASSIGNED until b3 / b4)
-DEV_RULES violations since last review (af870ac): none. `a46d1c7` only creates edits/M1-CPU-01b3.md; `2986f42` edits (rejected); `f1feaa3`, `c072273` state.
-Needs spec run: M1-CPU-01b3 rejected by pitfall (e) (Item 2 84/108 < 100; Item 1 lvl 0 dmg 0); Benjamin lane blocked (b4 waits on b3). Backlog: 0 [READY].
+DEV_RULES violations since last review (c072273): none. `98ff0ac`, `7997919` only create edits/M1-CPU-01b3*.md; `ea2cfb3` (CHANGELOG SKIPPED entry), `bf47dd1`, `3b6ae42` apply-edits; `e72f8eb`, `beff064` state.
+Needs spec run: M1-CPU-01b3 redesign (implementer SKIPPED it per pitfall (e), `ea2cfb3`: Item 2 84/108 < 100; Item 1 lvl 0 dmg 0); Benjamin lane blocked (b4 waits on b3). Backlog: 0 [READY].
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. M1-CPU-01b3 | REJECTED once (`edits/rejected/20261210-071716-M1-CPU-01b3.md`) -> Needs spec run | Edit = the spec's 4 blocks exactly (block 2 matched ignoring indentation). With it both TODO "M1-CPU-01b3:" pass but 2 checks fail: "Item 2: Hard CPU recovers ... 100+ of 108" = 84/108 (pitfall (e): the heavy up-B now fires 7 updates later), and "Item 1: vs an idle P1 for 1800 frames, the CPU starts 10+ attacks and deals damage at every level" = lvl0 atk 36 dmg 0 (lvl1 105.1, lvl2 151.0). Implementer should have sent `ITEM: SKIPPED` per (e); not a copy error. Needs a recovery redesign (e.g. earlier up-B trigger height for the heavy hold) -> spec run. |
+| 1. M1-CPU-01b3 | REJECTED once (`edits/rejected/20261210-071716-M1-CPU-01b3.md`), then SKIPPED (`ea2cfb3`); duplicate SKIPPED file rejected (`20261210-091541-M1-CPU-01b3-2.md`) -> Needs spec run | Edit = the spec's 4 blocks exactly (block 2 matched ignoring indentation). With it both TODO "M1-CPU-01b3:" pass but 2 checks fail: "Item 2: Hard CPU recovers ... 100+ of 108" = 84/108 (pitfall (e): the heavy up-B now fires 7 updates later), and "Item 1: vs an idle P1 for 1800 frames, the CPU starts 10+ attacks and deals damage at every level" = lvl0 atk 36 dmg 0 (lvl1 105.1, lvl2 151.0). Implementer should have sent `ITEM: SKIPPED` per (e); not a copy error. Needs a recovery redesign (e.g. earlier up-B trigger height for the heavy hold) -> spec run. |
 | 2. M1-CPU-01b2 | VERIFIED (`4af7302`) | Diff = the spec's 5 blocks exactly (`M.jumpHold` full hop, 3-line stick movement, jump by button, grab / OoS / C-stick smash by input with `!c.shielding`, normals by stick + A). No test-only code. TODO passes (neuCalls 3508, changedNeu {}, takeoffs 28, noSquat 0); sections 19, 26b, 51, 123, 137 pass. Headless play-test (lv 3 / 9 x 3 fighters, 4000 frames vs a walking jabber) vs 98cad2b: 0 SDs, 0 NaN, 3 KOs each run as before; attacks per run 40-79 (before 49-100); full / short hops 18 / 19 in 37 take-offs (dice 45 / 55), heights 180 / 80. Promoted to check(); pass-order line dropped. |
 | 4. M1-ATK-03 | REJECTED once (b60f266), re-specified -> item 3 | Design decision: keyboard digital tap-jump (up key) then A stays an up-tilt (the keyboard has no light tilt; GDD comment "up-tilt/up-smash/up-B out of tap-jump"); a jump started by a jump button or by an analog stick flick (pad / touch, Melee-correct) gives the JC up-smash. New input field `kbTapJump`. |
 | Seams / play-test | 1 finding -> item 4 | Diff eaef2d9..af870ac read as one change (M1-EDGE-18, M1-ATK-04, M1-CPU-01b1b, M1-CPU-01b2): no shared fields between lanes. Finding: any A or B press during jumpsquat cancels the jump into a grounded attack (jump then neutral A = jab, out of a run too; then neutral B = grounded nspecial; section 170). Melee (SmashWiki "Jump canceling"): only up smash, up special and grab interrupt jumpsquat. Seam: since b2 the CPU's neutral dice can press A during its own jumpsquat, which today turns its jump into a jab; item 4 fixes both. Backlog 80 (CPU respawn leave rule in `stepAction`) becomes item 2. |
@@ -22,7 +22,7 @@ How to write the SEARCH texts: every SEARCH text below is quoted exactly from in
 If a fuzz check (RDAD-2, R634-3, the 5000-frame fuzz) fails on an invariant your item does not touch, submit `ITEM: SKIPPED <ID>` with the check's JSON instead of adding unrelated fixes: the reviewer traces it.
 
 ### 1. M1-CPU-01b3: the offstage recovery by input; cpuThink pure (ROADMAP M1-CPU-01 part 2b, stage 3)
-- Status (verify c072273): REJECTED once; Needs spec run (Item 2 84/108, Item 1 lvl0 dmg 0 with the 4 blocks applied as written). Do not resubmit unchanged.
+- Status (verify beff064): SKIPPED by the implementer (`ea2cfb3`, pitfall (e)); Needs spec run (Item 2 84/108, Item 1 lvl0 dmg 0 with the 4 blocks applied as written). Do not resubmit unchanged; a second SKIPPED file (`edits/rejected/20261210-091541-M1-CPU-01b3-2.md`) was rejected as a duplicate entry: send nothing for M1-CPU-01b3 until the spec run rewrites it.
 - Lane: Benjamin | After: none (M1-CPU-01b2 DONE `4af7302`). Edit sites: `cpuThink` only (`view/index-09.txt`): its 4th line and the recovery branch. Items 3-4 edit `sampleP1Input` / `chooseAttack` / `controlPlayer` (index-05 / 06): no shared SEARCH line.
 - Why: section 152 at af870ac: TODO "M1-CPU-01b3:" x2 fail: the recovery branch writes `c.vy` / `c.jumps` (18x each: the double jump), calls `wallJump(c)` and `startAttack(c, 'uspecial', ...)` with `c.facing = toStage`. So the CPU's double jump and up-B skip controlPlayer (no `djCancel`, no B-reverse, no pending window). Goal: cpuThink only writes `c.input` (a fresh object every call) and `c.cpu` (`M`; `M.holdB` already exists in its initialiser).
 - Change (4 blocks, all `view/index-09.txt`):

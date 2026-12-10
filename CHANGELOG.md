@@ -1,3 +1,9 @@
+## 2026-12-10T03:31:23-06:00 [REVIEW] verify run, reviewed beff064
+- Health OK (index.html 3080 lines, check.sh OK); no DEV_RULES violations.
+- Tests 648/648; TODO 0/7; 0 verified, 0 failed.
+- M1-CPU-01b3: implementer SKIPPED it (ea2cfb3, pitfall e); second SKIPPED file 20261210-091541-M1-CPU-01b3-2.md rejected as a duplicate entry (not a reviewer-side fault, nothing to fix).
+- Backlog empty, no lane refill. Left for the spec run: M1-CPU-01b3 recovery redesign (Benjamin lane blocked).
+
 ## 2026-12-10T02:17:44-06:00 [IMPLEMENT] SKIPPED M1-CPU-01b3
 - Attempted the 4 SEARCH/REPLACE blocks exactly as specified in REVIEW.md (held B, guard+double jump by input, wall jump by input, up-B by stick+B with holdB).
 - Applying them causes the checks to fail as predicted: Item 2 Hard CPU recovers 84/108 (below 100+) because heavy up-B starts ~7 updates later, and Item 1 lvl 0 deals 0 damage.
