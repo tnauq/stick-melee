@@ -795,6 +795,7 @@ function actionPose(p) {
     case 'release': return { arms: A(-30, 30, -50, 30), stance: { near: 4, far: -18 }, drop: 4, tilt: -10 };
     case 'airrelease': return { arms: A(150, 40, 120, 40), fk: [40, 70, -30, 50], drop: 0, tilt: -20 };   // thrown clear: arms up, legs tucked
     case 'runturn': return { arms: A(-50, 30, -70, 20), stance: { near: 28, far: -10 }, drop: 12, tilt: -22 };
+    case 'respawn': return { arms: A(170, 0, -10, 20), stance: { near: 6, far: -6 }, drop: 0, tilt: 0 };   // M1-HIT-08: one arm raised on the platform
     case 'shieldbreak': {
       const sway = Math.sin(t * 0.12) * 10;
       if (!p.onGround) return { arms: A(-40, 20, -60, 30), fk: [30, 50, -20, 30], drop: 0, tilt: 15 };
@@ -856,6 +857,7 @@ function drawStick(p) {
   const shoulderY = headY + 28;
   const joints = poseViewer >= 0;
 
+  if (p.action && p.action.type === 'respawn') { ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = p.color; ctx.fillRect(p.x - 30, p.y + 40, 60, 6); ctx.restore(); }   // M1-HIT-08: the respawn platform under the feet
   const col = p.flash > 0 ? '#ffffff' : p.color;
   const shakeX = (p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0) + (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0) + hitlagShake(p);
   ctx.save();
@@ -1373,6 +1375,7 @@ function wallJump(p) {
   p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
 }
 function controlPlayer(p, inp) {
+  if (p.action && p.action.type === 'respawn' && (Math.abs(inp.stickX) > 0.3 || Math.abs(inp.stickY) > 0.3 || inp.jumpPressed || inp.attackPressed || inp.specialPressed || inp.shieldPressed || inp.grabPressed || inp.cstick)) p.action = null;   // M1-HIT-08: any input leaves the platform and then acts below
   // Windows that must register even while stunned: tech (shield before landing in tumble) and L-cancel.
   if (inp.shieldPressed) { p.techT = TECH_WINDOW; p.lcancelT = LCANCEL_WINDOW; }
   // Melee C-stick (right stick): instant smash on ground, matching aerial in air. Bypasses light/heavy.
@@ -1646,6 +1649,7 @@ const ACTIONS = {
   runbrake:    { dur: 18 },                // run brake (skid), actionable with jump/shield early
   ceiltech:    { dur: 18, inv: [0, 14] },
   ledgejump:   { dur: 15, inv: [1, 19] },             // ledge jump climb (Melee: intangible 1-14, airborne frame 15; 100%+: dur 20)
+  respawn:     { dur: 300 },              // M1-HIT-08: respawn platform, max 300 frames (estimate); invincible, not intangible
 };
 const ROLL_DIST = 74;
 const SPECIAL_COLOR = '#ff4fd8';
@@ -1698,6 +1702,7 @@ function stepAction(p) {
       break;
     }
     case 'walltech': case 'ceiltech': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; break;
+    case 'respawn': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.invincible = RESPAWN_INVINCIBLE; skipPhysics = true; if (isCpu(p) && a.t >= 20) p.action = null; break;   // M1-HIT-08: frozen on the platform; a CPU leaves after 20 frames (estimate)
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;
     case 'runturn':
       if (!p.onGround) { p.action = null; break; }   // slid off the edge: the turnaround ends, the player falls
@@ -2151,8 +2156,8 @@ function koEffects(p) {
 function respawn(p) {
   const main = platforms[0];
   p.x = main.x + main.w / 2 + (p.id === 0 ? -70 : 70);
-  p.y = main.y - 80;
-  p.vy = -4;
+  p.y = main.y - 160;   // M1-HIT-08: on the respawn platform, feet 120 above the stage
+  p.vy = 0; p.onGround = false;
   p.vx = 0;
   p.hitstun = 0;
   p.tumble = false;
@@ -2160,6 +2165,7 @@ function respawn(p) {
   p.helpless = false; p.attackFrame = 0; p.attackType = null; p.jumps = 1 + p.s.airJumps; p.pending = null;
   p.action = null; p.ledge = false; p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
   if (p.grabInfo) releaseGrab(p, false);
+  startAction(p, 'respawn');
 }
 
 let suddenDeathMsgT = 0;

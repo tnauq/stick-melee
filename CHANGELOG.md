@@ -1,3 +1,8 @@
+## 2026-12-09T18:13:25-06:00 [IMPLEMENT] M1-HIT-08
+- Add respawn action: frozen on platform at main.y-160, invincible 120 after leave, max 300f, CPU leaves at 20f, any input leaves.
+- TODO: M1-HIT-08: respawn action exists, y0 = main.y - 160, 120 invincible frames left 90 updates after KO leave.
+- Deviation: none
+
 ## 2026-12-09T17:42:26-06:00 [MANUAL] owner: reviewer budget (owner decision 29)
 - ROADMAP owner decision 29: Harper drafts specs in proposals/; hourly verify run (cheaper model) + 4-hourly spec run (strongest model); about 4 hours of work per spec run; at most 3 [READY] backlog items; STATE.md first.
 - New: .github/workflows/state.yml (writes only STATE.md and proposals/), tools/state.py (generated STATE.md: tests, lanes, commits since the last review, backlog, drafts, a "Work needed" line), tools/check_proposals.py (anchors exactly once in index.html and inside the named view/ chunk, ROADMAP item TODO and not assigned, required fields, at most 3 waiting, one draft per item), proposals/README.md (draft format).
