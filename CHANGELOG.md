@@ -1,3 +1,8 @@
+## 2026-12-10T09:22:51-06:00 [IMPLEMENT] M1-CPU-01b4
+- Remove isCpu leave rule from stepAction respawn case; CPU now leaves by stick down input in cpuThink after 20 frames.
+- TODO: M1-CPU-01b4: the CPU leaves the respawn platform by input
+- Deviation: none
+
 ## 2026-12-10T08:50:20-06:00 [REVIEW] spec run, reviewed 6a14c3b
 - Health OK (`REVIEWER=1 bash tools/check.sh`); tests 658/658, TODO 0/7. Violations: none (f93a9a3 edits-only, 7bdaa5f apply-edits, 18bd5fa [MANUAL]).
 - VERIFIED M1-CPU-01b3 (7bdaa5f): diff = spec's 4 blocks; 2 TODO lines promoted to check(); pass-order line dropped; ROADMAP M1-CPU-01 notes b3 DONE.
