@@ -14,3 +14,5 @@ Edit sites: FIGHTERS entries (view/index-01.txt), ACTIONS or actionData (view/in
 <<<<<<< ANCHOR view/index-08.txt
     else if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.shieldPressed || inp.up) startAction(p, 'getup');
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-10T14:13:21-06:00 OK (2 anchors unique, M1-DEF-06c is TODO)
