@@ -1,3 +1,9 @@
+## 2026-12-09T22:31:00-06:00 [REVIEW] verify run, reviewed b60f266
+- Health OK: index.html 3083 lines unchanged, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations (4 commits: 1 edit file, 1 rejection, 2 state).
+- Tests 643/643, TODO 0/7; nothing landed, nothing verified.
+- Rejected edits/rejected/20261210-041348-M1-ATK-03.md: blocks copied exactly, but `Ground A tap ArrowUp (direction first) = utilt` got `usmash` (keyboard tap-jump jumpsquat + J now sets `jcUp`); pitfall (e) case. Marked Needs spec run (design choice), spec and tests unchanged.
+- Lanes unchanged (Benjamin M1-CPU-01b1b/01b2 open, Lucas M1-ATK-03 open); no Backlog refill.
+
 ## 2026-12-09T21:31:52-06:00 [REVIEW] verify run, reviewed bbf594d
 - Health OK: index.html 3079 -> 3083 lines, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations.
 - Tests 643/643 (TODO line M1-EDGE-18 promoted to check()); TODO 0/7.

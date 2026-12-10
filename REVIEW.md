@@ -1,10 +1,11 @@
 # Stick Melee Review
-Reviewed commit: bbf594d   Review time: 2026-12-09T21:31:52-06:00   Run: verify
+Reviewed commit: b60f266   Review time: 2026-12-09T22:31:00-06:00   Run: verify
+Needs spec run: M1-ATK-03 (Lucas) rejected: keyboard ArrowUp tap-jump vs the `groundA` up-tilt check, see item 4
 Last spec run: eaef2d9
 Health: OK (index.html 3083 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 643/643 (node tests/sim.js); TODO 0/7 (items 1, 2, 4 and the [READY] backlog fail as expected)
+Tests: 643/643 (node tests/sim.js); TODO 0/7 (items 1, 2, 4 and the [READY] backlog fail as expected); with the rejected M1-ATK-03 edit applied: 642/643, todo 2/7
 Roadmap: M0 48/49, M1 76/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since last review (eaef2d9; 6 commits): none. `1b2b352` only creates edits/M1-EDGE-18.md; `2e8b91c` / `b0da928` apply-edits; `ce0c75f` review; `9e344d6`, `bbf594d` state. index.html 3079 -> 3083.
+DEV_RULES violations since last review (bbf594d; 4 commits): none. `0347503` only creates edits/M1-ATK-03.md; `6d9764f` apply-edits rejection; `f1f20b5`, `b60f266` state. index.html unchanged (3083).
 
 ## Previous items
 | Item | Status | Evidence |
@@ -13,11 +14,12 @@ DEV_RULES violations since last review (eaef2d9; 6 commits): none. `1b2b352` onl
 | 2. M1-CPU-01b2 | NOT ATTEMPTED (waits for item 1) | Kept unchanged as item 2. |
 | 3. M1-EDGE-18 | VERIFIED (`2e8b91c`) | Diff = the spec's 1 SEARCH/REPLACE block exactly (`RESPAWN_POINTS` const + 5-line `respawn(p)` head). No test-only code. TODO "M1-EDGE-18:" passes (occ a 70, b -25, bAct respawn; pts [-70,70,-25,25]); guard (plain -70/70, living 70, sudden death -70/70) and section 166 pass. Promoted to check(); ROADMAP DONE 2e8b91c. |
 | 4. M1-ATK-04 | VERIFIED (`6a2f6d9`) | Diff = the 3 spec blocks exactly (`AC_EARLY` line, `heavyOf` `autocancel + 7`, the 2-line check before `let lag` in `onLand`, returning before `training.lc.total++`). No test-only code. Both "M1-ATK-04:" TODO lines pass (Stick nair early 4 / afterEarly 14 / beforeLate 14 / late 4; heavy late 4 at autocancel + 7); guard (Brick dspecial 16), section 75 and section 147 pass. Promoted to check(); ROADMAP DONE 6a2f6d9. |
+| 4. M1-ATK-03 | REJECTED (`edits/rejected/20261210-041348-M1-ATK-03.md`), Needs spec run | Implementer copied the 3 blocks exactly. With them applied: 642/643, both "M1-ATK-03:" TODO lines pass, but `Ground A tap ArrowUp (direction first) = utilt` gets `usmash` (ArrowUp held 1 frame = tap-jump jumpsquat, then J sets `jcUp`). This is the collision pitfall (e) foresaw (should have been `ITEM: SKIPPED`). Design choice for the spec run: keep keyboard ArrowUp-then-J = utilt (e.g. restrict `jcUp` to a run / jump key, or require jumpsquat started by the jump button) or change the `groundA` table expectation. Not changed by the verify run. |
 | Draft M1-EDGE-18 | REVIEWED -> item 3 | Harper's anchor is right, but the draft's points [-90, -40, 40, 90] would move every normal respawn (P1 -70 -> -90) and its "first free point" rule ignores the slot; with 2 players `p.id === 0 ? -70 : 70` already never collides, so its "Done when" passed before any change. Rewritten: slot `p.id % 4` first, keep -70 / +70, tests that force the collision (section 169). |
 | Play-test / seams | OK | 642 checks incl. the 5000-frame fuzz, RDAD-2, R634-3, KO table (section 19), section 51, the 36-match CPU stuck detector. Diff 5ebfdc2..eaef2d9 read as one change (M1-HIT-08, M1-MOV-03b, M1-CPU-01b1a2, M1-ATK-04): no shared state between lanes; the only coupling is the CPU respawn leave rule in `stepAction` (backlog 80). New finding (item 4): jump then up + A during jumpsquat out of a run gives a dash attack (Stick / Zip) or a jab (Brick), and C-stick up during jumpsquat is dropped (plain jump): no JC up-smash route (section 168). |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-01b1b, M1-CPU-01b2; Lucas = M1-ATK-03 (M1-EDGE-18 verified 2e8b91c); Harper = drafting (no item). Items 1, 3 and 4 have `After: none` and may be drafted and submitted in parallel; item 2 only after item 1 is applied. Grok (coordinator) creates every edits/ file, one at a time.
+Lanes: Benjamin = M1-CPU-01b1b, M1-CPU-01b2; Lucas = M1-ATK-03 (rejected once at b60f266: Needs spec run, see Previous items); Harper = drafting (no item). Items 1, 3 and 4 have `After: none` and may be drafted and submitted in parallel; item 2 only after item 1 is applied. Grok (coordinator) creates every edits/ file, one at a time.
 Base: eaef2d9. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at eaef2d9 and occurs there once (checked with `grep -cF`); item 2's are untouched by item 1. Copy it from this file or from the named chunk, keep the leading spaces, and never shorten it. No two items share a SEARCH line (checked with grep).
 If a fuzz check (RDAD-2, R634-3, the 5000-frame fuzz) fails on an invariant your item does not touch, submit `ITEM: SKIPPED <ID>` with the check's JSON instead of adding unrelated fixes: the reviewer traces it.
@@ -134,6 +136,7 @@ Background for items 1-2 (ROADMAP M1-CPU-01 part 2b): since `56a0ac8` `cpuThink(
 - Done when: the TODO line "M1-EDGE-18:" passes (section 169: P1 on its platform moved to centre + 70, then `respawn(P2)` -> P2 40+ units away, in action `respawn`; `RESPAWN_POINTS` = [-70, 70, -25, 25]); the check "M1-EDGE-18 (guard)" (plain respawns -70 / + 70, sudden death -70 / + 70, a living player on P2's spot leaves it at + 70) and section 166 (M1-HIT-08) still pass; G1, G2.
 
 ### 4. M1-ATK-03: JC up-smash (up + A or C-stick up during jumpsquat) (ROADMAP M1-ATK-03)
+- Verify run b60f266: rejected (`Ground A tap ArrowUp (direction first) = utilt` got `usmash`); Needs spec run. Do not resubmit unchanged.
 - Lane: Lucas | After: none. Edit sites: `chooseAttack` (one inserted line) and `controlPlayer` (the `p.pending = {` line and one inserted line before the C-stick block), all in `view/index-06.txt`. Items 1-2 edit `cpuThink` / `ledgeOptions` / `simStep` (index-08 / 09), item 3 `respawn`: no SEARCH line shared (checked with grep). Tests: section 168 only (keyboard player 0).
 - Why: Melee: during jumpsquat, A with the stick up (or C-stick up) gives an up smash on the ground (the jump never happens): the "JC up-smash" out of a run; Z gives a grab (JC grab). Section 168 at eaef2d9: JC grab works (action `grab`, not `dashgrab`, never airborne: check promoted, part of this item done). But jump (I) then W + J on the next update gives `dashatk` (Stick / Zip, run speed > `DASH_ATK_SPEED` sets `pending.dash`) or `jab` (Brick; `chooseAttack` reads the live `inp.up`, which is gone when the press resolves), standing gives `utilt`; and jump then C-stick up (Numpad8) is dropped (the C-stick block requires `p.jumpsquat === 0`), so the player just jumps.
 - Change (3 SEARCH/REPLACE blocks, all `view/index-06.txt`):
