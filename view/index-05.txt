@@ -132,10 +132,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
 }
 
 function startAttack(p, type, heavy = false, chargeMult = 1) {
-  // M1-ATK-02 jab2 chain — allow before commit check
-  if (type === 'jab' && p.attackType === 'jab' && p.attackFrame >= 5 && p.attackFrame <= 9) {
-    type = 'jab2';
-  } else if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
+  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
   if ((p.pivotT || 0) > 0 && (type === 'ftilt' || type === 'jab' || type === 'fsmash')) p.facing = -p.facing;
   p.attackType = type;
   p.heavy = !!heavy;
@@ -146,6 +143,7 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.stepIn = !!(p.input && p.input.move && Math.sign(p.input.move) === p.facing);
   p.attackFrame = 1;
   p.hitThisMove = false; /* isolation */
+  p.jabNext = false;   // M1-ATK-02a: a new move clears a pending jab-2 press
   p.staleHit = false;
   p.hitLog = {};
   p.ledge = false;

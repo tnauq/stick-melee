@@ -129,6 +129,7 @@ const ARM_POSES = {
 // Attacks: wind-up held through startup, strike on active frames, then ease back.
 const ATTACK_ARMS = {
   jab:     { wind: [50, 120],  strike: [95, 0],   far: [30, 140] },   // straight lead-hand punch from guard; rear hand stays up
+  jab2:    { wind: [40, 125],  strike: [100, 10], far: [30, 140], farStrike: [95, -5] },   // M1-ATK-02a: second punch: the rear hand drives out too
   ftilt:   { wind: [55, 115],  strike: [95, 0],   far: [35, 135] },  // stepping cross: lunges in from guard, rear hand stays up
   fsmash:  { wind: [210, 100], strike: [135, 0],  far: [30, 140] },   // haymaker: cocked up behind the head, wide overhand arc to head height
   utilt:   { wind: [15, 125],  strike: [128, 45], far: [35, 135] },  // uppercut: fist cocked low at the hip, drives up to finish in front of the chin; rear hand guards

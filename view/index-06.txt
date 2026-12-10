@@ -78,8 +78,11 @@ function controlPlayer(p, inp) {
     p.hitstun = 0; p.tumble = false; p.kbVx = 0; p.kbVy = 0; p.meteorT = -1;
   }
   if (p.hitstun > 0 || p.hitstop > 0 || p.shieldStun > 0 || p.ledge) { p.pending = null; return; }
-  if (p.attackFrame > 0 && p.attackType === 'jab' && p.input && p.input.attackPressed && p.attackFrame >= 3 && p.attackFrame <= 7) {
-    }
+      if (p.attackType === 'jab' && p.attackFrame > 0 && p.onGround) {   // M1-ATK-02a: jab 1 -> jab 2 (window: estimate, GDD deviations)
+        const J = atkData(p);
+        if (inp.attackPressed && !inp.up && !inp.down && !inp.move && p.attackFrame >= J.startup) p.jabNext = true;   // a neutral A from jab 1's last startup frame on
+        if (p.jabNext && p.attackFrame > J.startup + J.active) { p.attackFrame = 0; p.attackType = null; p.heavy = false; startAttack(p, 'jab2'); }   // comes out on jab 1's first recovery frame
+      }
     if (p.attackFrame > 0 && p.attackType) { const ia = atkData(p).iasa; if (ia && p.attackFrame >= ia && (inp.jumpPressed || inp.attackPressed || inp.specialPressed || inp.shieldPressed)) { p.attackFrame = 0; p.attackType = null; p.heavy = false; } }
   const attacking = p.attackFrame > 0;
   const mx = inp.move;
