@@ -40,6 +40,7 @@ const ACTIONS = {
   runbrake:    { dur: 18 },                // run brake (skid), actionable with jump/shield early
   ceiltech:    { dur: 18, inv: [0, 14] },
   ledgejump:   { dur: 15, inv: [1, 19] },             // ledge jump climb (Melee: intangible 1-14, airborne frame 15; 100%+: dur 20)
+  respawn:     { dur: 300 },              // M1-HIT-08: respawn platform, max 300 frames (estimate); invincible, not intangible
 };
 const ROLL_DIST = 74;
 const SPECIAL_COLOR = '#ff4fd8';
@@ -92,6 +93,7 @@ function stepAction(p) {
       break;
     }
     case 'walltech': case 'ceiltech': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; break;
+    case 'respawn': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.invincible = RESPAWN_INVINCIBLE; skipPhysics = true; if (isCpu(p) && a.t >= 20) p.action = null; break;   // M1-HIT-08: frozen on the platform; a CPU leaves after 20 frames (estimate)
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;
     case 'runturn':
       if (!p.onGround) { p.action = null; break; }   // slid off the edge: the turnaround ends, the player falls

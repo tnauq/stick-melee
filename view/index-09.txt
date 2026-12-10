@@ -35,8 +35,8 @@ function koEffects(p) {
 function respawn(p) {
   const main = platforms[0];
   p.x = main.x + main.w / 2 + (p.id === 0 ? -70 : 70);
-  p.y = main.y - 80;
-  p.vy = -4;
+  p.y = main.y - 160;   // M1-HIT-08: on the respawn platform, feet 120 above the stage
+  p.vy = 0; p.onGround = false;
   p.vx = 0;
   p.hitstun = 0;
   p.tumble = false;
@@ -44,6 +44,7 @@ function respawn(p) {
   p.helpless = false; p.attackFrame = 0; p.attackType = null; p.jumps = 1 + p.s.airJumps; p.pending = null;
   p.action = null; p.ledge = false; p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
   if (p.grabInfo) releaseGrab(p, false);
+  startAction(p, 'respawn');
 }
 
 let suddenDeathMsgT = 0;

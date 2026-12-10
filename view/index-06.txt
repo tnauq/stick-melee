@@ -39,6 +39,7 @@ function wallJump(p) {
   p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
 }
 function controlPlayer(p, inp) {
+  if (p.action && p.action.type === 'respawn' && (Math.abs(inp.stickX) > 0.3 || Math.abs(inp.stickY) > 0.3 || inp.jumpPressed || inp.attackPressed || inp.specialPressed || inp.shieldPressed || inp.grabPressed || inp.cstick)) p.action = null;   // M1-HIT-08: any input leaves the platform and then acts below
   // Windows that must register even while stunned: tech (shield before landing in tumble) and L-cancel.
   if (inp.shieldPressed) { p.techT = TECH_WINDOW; p.lcancelT = LCANCEL_WINDOW; }
   // Melee C-stick (right stick): instant smash on ground, matching aerial in air. Bypasses light/heavy.
