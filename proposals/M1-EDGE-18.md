@@ -12,3 +12,5 @@ function respawn(p) {
   p.x = main.x + main.w / 2 + (p.id === 0 ? -70 : 70);
   p.y = main.y - 160;   // M1-HIT-08: on the respawn platform, feet 120 above the stage
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-09T20:13:56-06:00 OK (1 anchors unique, M1-EDGE-18 is TODO)
