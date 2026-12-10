@@ -1,3 +1,9 @@
+## 2026-12-09T23:13:06-06:00 [IMPLEMENT] M1-CPU-01b1b
+- CPU ledge options, hold/grabbed, recovery drift and give-up now by input only (M.giveUp, cpuStick, no direct body writes or startAction in those branches)
+- ledgeOptions no longer has CPU branch; cpuLedgeWait removed from simStep
+- TODO: M1-CPU-01b1b: no s1-class change in 500+ calls; ledgeOptions without isCpu(, simStep without cpuLedgeWait
+- Deviation: none
+
 ## 2026-12-09T22:31:00-06:00 [REVIEW] verify run, reviewed b60f266
 - Health OK: index.html 3083 lines unchanged, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations (4 commits: 1 edit file, 1 rejection, 2 state).
 - Tests 643/643, TODO 0/7; nothing landed, nothing verified.
