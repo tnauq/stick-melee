@@ -5139,9 +5139,9 @@ function acLandAt(fighter, move, L, heavy = false) {
     C[k] = jc(f, ['Numpad8'], run); if (!(C[k].js > 0 && C[k].atk === 'usmash' && !C[k].air)) cb.push(k);
     G[k] = jc(f, ['KeyZ'], run); if (!(G[k].js > 0 && G[k].act === 'grab' && !G[k].air)) gb.push(k);
     D[k] = jc(f, ['Numpad2'], run); }
-  todo('M1-ATK-03: jump (I) then up + A (W + J) on the next update, during jumpsquat = up smash on the ground (never airborne), out of a run and standing, Stick / Brick / Zip',
+  check('M1-ATK-03: jump (I) then up + A (W + J) on the next update, during jumpsquat = up smash on the ground (never airborne), out of a run and standing, Stick / Brick / Zip',
     ub.length === 0, JSON.stringify({ bad: ub, stick: U['stick/run'], brick: U['brick/run'] }));
-  todo('M1-ATK-03: jump (I) then C-stick up (Numpad8) on the next update = up smash on the ground (never airborne), out of a run and standing, Stick / Brick / Zip',
+  check('M1-ATK-03: jump (I) then C-stick up (Numpad8) on the next update = up smash on the ground (never airborne), out of a run and standing, Stick / Brick / Zip',
     cb.length === 0, JSON.stringify({ bad: cb, stick: C['stick/run'] }));
   check('M1-ATK-03: jump (I) then Z on the next update = JC grab: action "grab" (not "dashgrab"), never airborne, out of a run and standing, Stick / Brick / Zip',
     gb.length === 0, JSON.stringify({ bad: gb, stick: G['stick/run'] }));
@@ -5193,6 +5193,54 @@ function acLandAt(fighter, move, L, heavy = false) {
     bb.length === 0, JSON.stringify({ bad: bb, stick: B['stick/stand'] }));
   check('M1-DEF-04a (guard): jump (I) then up + B (W + K) during jumpsquat = up special (JC up-B), out of a run and standing, Stick / Brick / Zip',
     ubb.length === 0, JSON.stringify({ bad: ubb, stick: UB['stick/run'] }));
+}
+
+// ---------- 171. Review 3f4c89c finding R3F4-1: a jump pressed on the one airborne frame of a run turnaround that slid off the edge starts no jumpsquat in the air ----------
+// Found at spec run 3f4c89c: with the rejected M1-CPU-01b3 edit applied, RDAD-2 failed (jumpsquatAir, seed 23757 run 3 frame 2571): the CPU (Zip) slid off
+// the FD edge in a `runturn`, pressed jump on its first airborne frame (offstage recovery), and actionInput's runturn line set `p.jumpsquat = 2` in the air
+// (`if (a.type === 'runturn' && inp.jumpPressed) { ... p.jumpsquat = 2; return; }` has no `p.onGround`, unlike the shieldrelease / runbrake / slide lines).
+// A human does the same with the keyboard (measured below at 3f4c89c). Melee: a jump in the air is a double jump; jumpsquat exists only on the ground.
+{
+  const R = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) for (const key of ['KeyI', 'ArrowUp']) {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', stage: 'fd' } }); g.setCpu(false); ground(g);
+    const m = g.platforms()[0], v = p(g, 0); p(g, 1).x = m.x + 40;
+    Object.assign(v, { x: m.x + m.w - 2, y: m.y - 40, vx: 4, vy: 0, kbVx: 0, kbVy: 0, onGround: true, facing: 1 });
+    g.startAction(v, 'runturn', { dir: -1 });
+    let pressed = -1, jsAir = 0, j0 = v.jumps, dj = false;
+    for (let i = 0; i < 20; i++) {
+      if (pressed < 0 && !v.onGround) { pressed = i; g.keys[key] = true; }
+      g.update(); if (pressed >= 0 && i === pressed + 1) g.keys[key] = false;
+      if (!v.onGround && v.jumpsquat > 0) jsAir++;
+      if (v.jumps < j0 && v.vy < 0) dj = true;
+    }
+    for (const k in g.keys) g.keys[k] = false;
+    R[f + '/' + key] = { pressed, jsAir, dj }; if (pressed < 0 || jsAir > 0) bad.push(f + '/' + key);
+  }
+  todo('R3F4-1: a jump (I or up key) pressed on the first airborne frame of a run turnaround that slid off the FD edge starts no jumpsquat in the air (0 airborne frames with jumpsquat > 0), Stick / Brick / Zip',
+    bad.length === 0, JSON.stringify({ bad, stick: R['stick/KeyI'], zip: R['zip/ArrowUp'] }));
+}
+
+// ---------- 172. ROADMAP M1-CPU-01b2b (M1-CPU-01 part 2b): the CPU drops through a soft platform to reach a target below it (spec run 3f4c89c) ----------
+// Found at spec run 3f4c89c: with the rejected M1-CPU-01b3 edit applied, "Item 1" (section 26b) failed at level 0 (36 attacks, 0 damage): the CPU stood on
+// the Battlefield top platform (118 above P1) for the whole 1800 frames, jabbing and f-tilting the air above an idle P1 standing below it. cpuThink's
+// neutral branch has no way down: it never flicks the stick down on a soft platform (dropFlick), and its jump dice need ad > 70. Today the test passes
+// only because the random sequence keeps the CPU off that platform. Melee: a CPU drops through a platform to reach a target below.
+{
+  const R = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) for (const lvl of [0, 1, 2]) {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: lvl, stage: 'battlefield' } }); g.setCpu(true); ground(g);
+    const main = g.platforms()[0], soft = g.platforms().filter(q => q.soft).sort((x, y) => x.y - y.y)[0];
+    const a = p(g, 0), c = p(g, 1);
+    Object.assign(a, { x: soft.x + soft.w / 2 + 20, y: main.y - 40, vx: 0, vy: 0, onGround: true, action: null, attackFrame: 0, attackType: null, hp: 0 });
+    Object.assign(c, { x: soft.x + soft.w / 2, y: soft.y - 40, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: true, onSoft: true, action: null, attackFrame: 0, attackType: null, pending: null, jumpsquat: 0 });
+    let down = -1, hit = -1;
+    for (let i = 0; i < 600; i++) { g.update(); a.x = soft.x + soft.w / 2 + 20; a.vx = 0;   // P1 idle (pinned under the platform)
+      if (down < 0 && c.onGround && Math.abs(c.y + 40 - main.y) < 2) down = i; if (hit < 0 && a.hp > 0) hit = i; }
+    R[f + lvl] = { down, hit }; if (down < 0 || down > 120 || hit < 0) bad.push(f + lvl);
+  }
+  todo('M1-CPU-01b2b: a CPU standing on the top Battlefield platform above an idle P1 (20 units to the side, 3 fighters x levels 0 / 1 / 2) is on the main stage within 120 frames and hits P1 within 600',
+    bad.length === 0, JSON.stringify({ bad, R }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

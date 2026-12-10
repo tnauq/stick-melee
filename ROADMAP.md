@@ -534,7 +534,7 @@ done when: a scripted ledge-dash (drop, jump on frame 1, air dodge diagonally to
 phone: a down flick, then jump, then S toward the stage within 3 frames. This is hard on touch, and there is no macro (the owner wants real Melee techniques). The jump button (M1-TOUCH-04) and the layout editor (M1-TOUCH-05) make it practical.
 
 ### M1-MOV-11 Jumps out of states
-status: TODO (part a DONE 786902d, verified review 4d5235b, section 162: jumps out of run brake / run turnaround / slide / shield release take the full jumpsquat (Stick 4 / Brick 6 / Zip 3 updates). Rows verified by section 114: walk, dash, run, crouch, shield jump; landing lag and spot dodge don't. Part b (per-row table incl. crouch and turnaround rows) waits for M1-MOV-02 / M1-MOV-04)
+status: TODO (follow-up R3F4-1 ASSIGNED 3f4c89c (Lucas): the runturn jump line in actionInput lacks p.onGround, so a jump on the runturn's airborne frame starts jumpsquat in the air, section 171; part a DONE 786902d, verified review 4d5235b, section 162: jumps out of run brake / run turnaround / slide / shield release take the full jumpsquat (Stick 4 / Brick 6 / Zip 3 updates). Rows verified by section 114: walk, dash, run, crouch, shield jump; landing lag and spot dodge don't. Part b (per-row table incl. crouch and turnaround rows) waits for M1-MOV-02 / M1-MOV-04)
 area: move   deps: M1-MOV-02   size: S
 why: Melee allows jump-cancelling from: run, run brake, shield (jump out of shield), dash (jump from initial dash), crouch (whether directly or only after standing up [verify]), turnaround. Landing lag cannot be jump-cancelled.
 spec: A table of states and whether jump cancels them. The implementer checks each state with the table. Shield jump takes jumpsquat normally.
@@ -565,7 +565,7 @@ spec: `jab2` and `jab3` attacks, each started by an A press during the previous 
 done when: tests: A pressed 3 times in time does 3 different moves. The rapid jab hits every 3 frames while A is held, ending 6 frames after release.
 
 ### M1-ATK-03 Dash attack, dash cancel options
-status: ASSIGNED af870ac (Lucas, section 168: dash-attack route DONE 6e37b33, section 115; JC grab route checked at eaef2d9; JC up-smash re-specified at af870ac after 1 rejection: keyboard up-key tap-jump then A stays an up-tilt, new input field kbTapJump)
+status: DONE 14aeda8 (JC up-smash + C-stick up in jumpsquat, kbTapJump; verified spec run 3f4c89c, section 168 promoted; dash-attack route DONE 6e37b33, section 115; JC grab route checked at eaef2d9; JC up-smash re-specified at af870ac after 1 rejection: keyboard up-key tap-jump then A stays an up-tilt, new input field kbTapJump)
 area: atk   deps: M1-MOV-01   size: S
 why: Melee: A during initial dash = dash attack. During run = dash attack. A smash during initial dash = an upsmash/fsmash out of dash [verify: fsmash out of dash is possible only after a dash-dance flick]. Jump-cancelled upsmash (JC upsmash) out of run.
 spec: Implement the routing table: initial dash + A = dash attack. Run + up-flick-A = JC upsmash (jump then upsmash on jumpsquat frame 1). Run + shield then A = JC grab.
@@ -675,7 +675,7 @@ done when: tests: a hit on frame 2 of shield = powershield. A hit on frame 6 = n
 phone: S tap timing.
 
 ### M1-DEF-04 Out-of-shield options complete
-status: ASSIGNED af870ac (part a, Lucas: only up + A / up + B / Z / C-stick up interrupt jumpsquat, section 170 (dep M1-MOV-11 part a DONE 786902d covers the shield-release jump); part b = the OoS table as reviewer tests after M1-ATK-03, measured in REVIEW.md Backlog 82)
+status: ASSIGNED 3f4c89c (part a, Lucas, now After: none since M1-ATK-03 DONE 14aeda8: only up + A / up + B / Z / C-stick up interrupt jumpsquat, section 170 (dep M1-MOV-11 part a DONE 786902d covers the shield-release jump); part b = the OoS table as reviewer tests after M1-ATK-03, measured in REVIEW.md Backlog 82)
 area: def   deps: M1-MOV-11   size: S
 why: Melee shield can be cancelled into: jump (then any aerial, upsmash or up-B via jump-cancel), grab, roll, spot dodge, shield drop. Shield can't be cancelled into normal attacks directly.
 spec: Write a table of shield exits and frame costs (shield release 15 frames [verify]). Up-B and upsmash out of shield both come through jumpsquat cancels.
@@ -852,7 +852,7 @@ done when: the test passes.
 ## M1 CPU
 
 ### M1-CPU-01 CPU controller refactor (any slot, any fighter)
-status: ASSIGNED af870ac (Benjamin: M1-CPU-01b3 (recovery by input) then M1-CPU-01b4 (respawn leave by input); M1-CPU-01b2 DONE 4af7302, verified spec run af870ac (neutral branch by input, take-offs through jumpsquat); M1-CPU-01b1b DONE e293ec3; M1-CPU-01b1a2 DONE 56a0ac8; M1-CPU-01b1a1 DONE c3278bf; part 2b = b1a1, b1a2, b1b, b2, b3, b4; parts 1, 2a verified earlier)
+status: ASSIGNED 3f4c89c (Benjamin: M1-CPU-01b2b (drop through a soft platform by input, new at spec run 3f4c89c), then M1-CPU-01b3 (recovery by input; re-specified at 3f4c89c after SKIPPED ea2cfb3: no drift under the stage body during the up-B), then M1-CPU-01b4 (respawn leave by input); M1-CPU-01b2 DONE 4af7302, verified spec run af870ac (neutral branch by input, take-offs through jumpsquat); M1-CPU-01b1b DONE e293ec3; M1-CPU-01b1a2 DONE 56a0ac8; M1-CPU-01b1a1 DONE c3278bf; part 2b = b1a1, b1a2, b1b, b2, b3, b4; parts 1, 2a verified earlier)
 area: cpu   deps: M0-CPU-01   size: L
 why: The CPU code hard-codes `p2`, `players[1]` and `p.id === 1`. 4-player matches need a CPU in any slot against any target.
 spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state or timers directly (today some CPU code writes `grabInfo.timer` and `input.jumpPressed`; the timer write becomes mash inputs). Per-slot `p.cpu = { level, mode, target, memory }`. Target selection: the nearest opponent, with a bias toward the highest-% one at level ≥ 7.

@@ -1,3 +1,11 @@
+## 2026-12-10T04:45:00-06:00 [REVIEW] spec run, reviewed 3f4c89c
+- Health OK (`REVIEWER=1 bash tools/check.sh`); tests 650/650 after promotion; DEV_RULES violations: none (a69e10f edit file only; apply-edits / state commits).
+- VERIFIED M1-ATK-03 (`14aeda8`: the 5 blocks exactly, no test-only code); its 2 TODO lines promoted to check(); ROADMAP DONE 14aeda8.
+- M1-CPU-01b3 (SKIPPED ea2cfb3) traced with the rejected edit in a scratch copy: Item 2 misses = the CPU drifts under the stage body during a late heavy up-B; Item 1 lvl 0 = CPU stuck on a platform above P1; RDAD-2 = jumpsquat in the air out of a runturn. Re-specified (new block 2: no drift under the stage); now After M1-CPU-01b2b, R3F4-1.
+- New items + TODO tests: M1-CPU-01b2b (section 172, CPU drops through a soft platform, fails 9/9 at HEAD), R3F4-1 (section 171, runturn air jumpsquat, fails 6/6 at HEAD).
+- Rejected edit files since last review: none. Drafts: none waiting.
+- Lanes: Benjamin = M1-CPU-01b2b, M1-CPU-01b3, M1-CPU-01b4; Lucas = R3F4-1, M1-DEF-04a (now After none). [READY] Backlog: 0.
+
 ## 2026-12-10T04:12:20-06:00 [IMPLEMENT] M1-ATK-03
 - Add kbTapJump field to distinguish keyboard tap-jump from button/analog jumps for JC up-smash
 - JC up-smash on up+A or C-stick up during jumpsquat (except pure keyboard tap-jump)
