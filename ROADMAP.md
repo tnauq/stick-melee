@@ -61,7 +61,7 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 
 ## Owner decisions (2026-12-11, binding; given by the owner in a spec-reviewer session)
 31. **Deeper [READY] Backlog: 6** (replaces decision 29d's cap of 3; the owner may raise it again).
-    a. **Top off every spec run.** Each spec run fills the lanes first, then writes [READY] items (spec + TODO tests; reviewed drafts first, else the next unblocked TODO items) toward 6, at most 3 new [READY] specs per run so a run's cost stays bounded; the Backlog reaches 6 over a few runs. Never more than 6. If fewer than 6 unblocked items exist, the REVIEW.md header says why ("Backlog short: <why>").
+    a. **Top off every spec run.** Each spec run fills the lanes first, then writes [READY] items (spec + TODO tests; reviewed drafts first, else the next unblocked TODO items) up to 6 every run (owner, 2026-12-11 evening: no per-run cap, so the lanes never run dry when implementation goes fast). Never more than 6. If fewer than 6 unblocked items exist, the REVIEW.md header says why ("Backlog short: <why>").
     b. **Order for freshness.** [READY] specs quote exact index.html lines, which go stale as other items land. The Backlog lists first the items whose edit sites overlap no open lane item; items touching lines an open item changes go last.
     c. **Re-check before handing out.** The verify run, before moving a [READY] item into a lane, re-checks every anchor with `grep -cF` (exactly 1) and runs `node tests/sim.js` to confirm the item's TODO lines still fail (guards pass). A small reviewer-side fix (an anchor changed by a landed item) is made on the spot; otherwise the item is marked "Needs spec run" and the next [READY] item is taken.
 

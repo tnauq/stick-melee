@@ -1,3 +1,6 @@
+## 2026-12-11T17:42:00-06:00 [MANUAL] Owner decision 31a: fill the [READY] Backlog to 6 every spec run
+- ROADMAP.md decision 31a: the per-run cap of 3 new [READY] specs is removed; each spec run fills the Backlog up to 6 (still never more than 6).
+
 ## 2026-12-11T18:30:00-06:00 [REVIEW] verify run, reviewed a3481a8
 - Health OK (index.html 3213 lines, no DEV_RULES violations); tests 746/746 (M1-HIT-04a's 4 TODO lines promoted to check(), pass-order line dropped).
 - VERIFIED M1-HIT-04a 4cf90ce (diff matches spec; cosmetic: old respawn comment text ended up on the asleep ACTIONS line).
