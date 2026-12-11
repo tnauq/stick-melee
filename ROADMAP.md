@@ -72,6 +72,9 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
     c. **M1-CPU-03 damage rule: seed-robust test.** 16 fixed seeds x 3600 updates per level; no level more than 10% below the level beneath it; level 10 >= 1.3x level 1.
     d. **Sliding off the edge ends a grounded-only action** (knockdown, getup, getup attack, jab reset, tech, techroll, roll, spot dodge, landing lag, shield release) and the player falls normally, able to act (Melee edge cancel). Item M1-EDGE-21.
 
+## Owner decisions (2026-12-11 evening, binding; given by the owner in a spec-reviewer session)
+33. **Reviewer decides small design points.** When a blocker or open design point concerns how one mechanic works (numbers, edge cases, Melee details, test method), the reviewer takes its own recommended option, records it in the item's status and the GDD "Deviations from Melee" table, and moves on: no owner question. Only big-picture questions (scope, milestones, roster, stages, modes, architecture, platforms, monetization, anything that changes an earlier owner decision) go to the owner under "Needs owner".
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 

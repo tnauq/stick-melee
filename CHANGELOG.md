@@ -1,3 +1,6 @@
+## 2026-12-11T15:00:00-06:00 [MANUAL] Owner decision 33 (recorded by the reviewer session)
+- The reviewer decides small mechanic-level design points itself (its recommended option, logged in the item status and GDD deviations); only big-picture questions go to the owner.
+
 ## 2026-12-11T14:45:00-06:00 [REVIEW] spec run (owner session follow-up), reviewed 2441fca
 - Owner decision 32 recorded in ROADMAP.md (owner answered the open design questions): a M1-EDGE-12 tests hits after every player stepped; b M1-HIT-05 keeps "away", DROPPED for M1; c M1-CPU-03 damage rule is seed-robust (16 seeds, <= 10% dips, L10 >= 1.3x L1); d sliding off the edge ends grounded-only actions.
 - Health OK, tests 735/735 (TODO 0/6). Violations: none.
