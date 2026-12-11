@@ -593,7 +593,7 @@ spec: `iasa` field per move. After that frame, any jump, dodge or attack input e
 done when: the golden table includes IASA. A test interrupts fair at its IASA frame with a double jump.
 
 ### M1-ATK-06 Throw directions, throw facing and grab-reversal
-status: ASSIGNED 14ea395 (Benjamin item 5, section 188: bthrow turns the thrower at the end of the throw action, estimate. Grab-reversal DROPPED: no Melee rule found (SmashWiki "Back throw" / "Grab"); in Melee it depends on each fighter's grab box, which comes with the M2 fighter kits)
+status: DONE 4bea8b1 (verified verify run f9f09b9, section 188 promoted; bthrow turns the thrower at the end of the throw action, estimate. Grab-reversal DROPPED: no Melee rule found; depends on each fighter's grab box, M2 kits)
 area: grab   deps: M0-GRAB-03   size: S
 why: Melee bthrow turns the thrower. Throw directions are relative to facing. A grab reversal (opponent behind you) is possible with certain timing [verify].
 spec: bthrow turns the thrower after the throw. Throw angle tables match Melee conventions.
@@ -658,7 +658,7 @@ done when: test: a DJC fighter's fair 1 frame after a double jump stays within 1
 ## M1 defense
 
 ### M1-DEF-01 Analog shield (light vs hard)
-status: ASSIGNED 9c7ab8b (M1-DEF-01a DONE c30ebe9, verified spec run a1d5b66, section 192 promoted; 01b and 01c (Lucas, After none) open; spec run 9c7ab8b, data: SmashWiki "Shield" Melee section + ssbm_utils on_hit.rs, GDD deviations row; split: M1-DEF-01a light key + drain + radius (Lucas, section 192), M1-DEF-01b shield damage / shieldstun / pushback / no light powershield (Lucas, After 01a, section 193), M1-DEF-01c remappable key (Backlog [READY], section 194); Harper drafts M1-DEF-01 / -2 CI-rejected for anchors)
+status: ASSIGNED 9c7ab8b (M1-DEF-01a DONE c30ebe9, verified spec run a1d5b66, section 192 promoted; M1-DEF-01b DONE c8e355b, verified verify run f9f09b9, section 193 promoted; 01c (Lucas) open; spec run 9c7ab8b, data: SmashWiki "Shield" Melee section + ssbm_utils on_hit.rs, GDD deviations row; split: M1-DEF-01a light key + drain + radius (Lucas, section 192), M1-DEF-01b shield damage / shieldstun / pushback / no light powershield (Lucas, After 01a, section 193), M1-DEF-01c remappable key (Backlog [READY], section 194); Harper drafts M1-DEF-01 / -2 CI-rejected for anchors)
 area: def   deps: M0-DEF-01   size: M
 why: Melee shields scale with trigger pressure: a light shield is bigger (covers more), drains slower, takes more pushback, and the shield takes more damage per hit [verify]. Keyboard and digital triggers produce a hard shield.
 spec: `p.shieldPress` 0.3-1.0 from analog triggers. Shield radius, drain and pushback lerp between the light and hard ends. Keyboard: Shift = hard shield. A second shield key (`;` by default, remappable) = light shield.

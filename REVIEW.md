@@ -1,27 +1,28 @@
 # Stick Melee Review
-Reviewed commit: a1d5b66   Review time: 2026-12-11T08:55:00-06:00   Run: spec
+Reviewed commit: f9f09b9   Review time: 2026-12-11T09:35:00-06:00   Run: verify
 Last spec run: a1d5b66
-Health: OK (index.html 3166 lines, +4 from M1-DEF-01a via apply-edits c30ebe9; script parses; `REVIEWER=1 bash tools/check.sh` OK at a1d5b66)
-Tests: 718/718 (node tests/sim.js; M1-DEF-01a 2 TODO promoted in section 192; new sections 195 M1-TECH-06 (3 TODO + 3 guards), 196 M1-EDGE-05 (2 checks)); TODO 0/12 (open items)
-Roadmap: M0 48/49, M1 90/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md + M1-EDGE-05 closed this run; M1-DEF-01 stays ASSIGNED until 01b / 01c)
-DEV_RULES violations since last review (618e0c4): none. Commits: 6439d58 (proposals/M1-DEF-02.md, CI-rejected), d3ed2bf (proposals/M1-ATK-10.md, CI-rejected), 4f94031 (edits/M1-DEF-01a.md), c30ebe9 + 5554cb1 (apply-edits), state commits; no "Other commits".
+Health: OK (index.html 3166 lines, unchanged count: M1-ATK-06 4bea8b1 1 line, M1-DEF-01b c8e355b 5 lines, both via apply-edits; script parses; `REVIEWER=1 bash tools/check.sh` OK at f9f09b9)
+Tests: 722/722 (node tests/sim.js; M1-ATK-06 1 TODO promoted in section 188, M1-DEF-01b 3 TODO promoted in section 193); TODO 0/8 (open items)
+Roadmap: M0 48/49, M1 90/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md 89 + M1-ATK-06 DONE; M1-DEF-01 stays ASSIGNED until 01c)
+DEV_RULES violations since last review (a1d5b66): none. Commits: 3f8b331 (edits/M1-ATK-06.md), 043df79 (edits/M1-DEF-01b.md, proposals/M1-DEF-02-2.md), 4bea8b1 + c8e355b + apply/state commits, 0d709f9 [MANUAL]; no "Other commits".
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
 | M1-DEF-01a | VERIFIED c30ebe9 | Diff = the 5 spec blocks exactly (KEYMAP_1P `lightShield: ['Semicolon']`, sampleP1Input `shield` / `shieldPress`, SHIELD_LIGHT_PRESS + shieldLight + shieldRadius, simStep drain x (1 - 0.94 L), drawStick size); no test-only code. Measured: Semicolon shields at press 0.3, drain 0.0168, radius 68 vs hard 42; hard / both keys 0.28. Section 192 TODOs -> check(); pass-order line dropped; ROADMAP M1-DEF-01 stays ASSIGNED (01b, 01c open). |
-| M1-DEF-01b | NOT ATTEMPTED | 0/3 TODO at a1d5b66; now `After: none` (01a done). |
-| M1-ATK-06, M1-CPU-05 | NOT ATTEMPTED (Benjamin idle 3 implementer runs) | 0/1, 0/4 TODO. ATK-06 is a 1-line item; its `After: M1-ATK-07` and a stale "resubmit item 4" line in the last REVIEW.md may have read as blocked: both removed, ATK-06 now `After: none`. |
+| M1-DEF-01b | VERIFIED c8e355b | Diff = the 5 spec blocks exactly (powershield gated on `shieldLight(victim) === 0`; shield dmg x (SHIELD_DMG_MULT + 0.2 L); shieldstun floor((dmg (1 + 2.18 L) + 4.45) / 2.235); defender (0.284 + 0.607 L) dmg + 1.26 capped 10.5; attacker 0.368 (1 - L) dmg + 0.105); no test-only code. Measured 10% light: 9 HP, 16 f, -10.17 / 0.105, no light powershield; hard guard 7 / 6 / -4.10 / 3.785 and hard powershield unchanged. Section 193 TODOs -> check(); pass-order line dropped; ROADMAP M1-DEF-01 stays ASSIGNED (01c open). |
+| M1-ATK-06 | VERIFIED 4bea8b1 | Diff = the 1 spec line (stepAction `if (!g)`: bthrow flips `p.facing` when `a.t >= a.dur`); no test-only code. Measured: bthrow end facing -1, facing right during frames 1-20, victim kbVx -8; fthrow guard facing 1, kbVx 7.3. Section 188 TODO -> check(); ROADMAP DONE 4bea8b1. |
+| M1-CPU-05 | open (Benjamin) | 0/4 TODO; its `After: M1-ATK-06` is satisfied, pass-order after column now `-`. |
 | Draft `M1-TECH-06-2` (Harper) | -> item 3, proposals/done/ | Gap measured first (section 195): C-stick down + shield on KB 100 / 30 deg flies ~180 units. Draft's onLand change replaced by one applyASDI branch (in-place tech, angle < 45 estimate, no KB cap); GDD deviations row added. |
 | Drafts `M1-ATK-10`, `M1-DEF-02` | CI-rejected (anchor 0 hits: lost indentation / non-existent line) | Re-listed for Harper with the open design points (Next for Harper 1-2). |
 | M1-EDGE-05 | DONE a1d5b66 (emerged) | Charge held through a 30-update pause keeps its counter and fires on release; a release during the pause fires on the first update after resume (section 196 check()). |
 | Seams / play-test | OK | Diff 9c7ab8b..a1d5b66 = DEF-01a only. `shieldLight` reads `p.input.shieldPress`: CPU input (`cpuBlankInput`) and 2P keymaps have none -> treated as hard (1), measured via the hard guard. Pass-level: item 1 (applyHit shield block) vs item 3 (applyASDI): a shielding victim takes no knockback, so the amsah branch never sees a blocked hit; item 3's `effects.push` / `emit` follow onLand's existing tech pattern (sim-side effects list, unchanged architecture). Item 5 (cpuThink DI stick) vs item 3: a survival-DI stick with stickY >= 0.6 on a grounded CPU is also ASDI down, so a CPU whose techT > 0 can amsah-tech: acceptable (Melee allows it), no shared line. Fuzz, RDAD-2, R634-3 pass. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-ATK-06, M1-CPU-05; Lucas = M1-DEF-01b, M1-DEF-01c, M1-TECH-06 (all three `After: none`); Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
+Lanes: Benjamin = M1-CPU-05 (ATK-06 DONE); Lucas = M1-DEF-01c, M1-TECH-06 (both `After: none`; DEF-01b DONE); Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
 Base: a1d5b66 (index.html = 9c7ab8b plus M1-DEF-01a c30ebe9). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at a1d5b66 and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = applyHit's shield block; item 2 = BIND_ACTIONS, the controls-screen buttons; item 3 = `function applyASDI(p) {` and applyASDI's last line; item 4 = stepAction's `if (!g)` line; item 5 = CPU_LEVELS10 push, `function cpuLv`, cpuThink's DI block. No two items share a line.
-Items M1-ATK-09b, M1-DEF-01a and M1-ATK-07 are DONE (verified): do not resubmit them.
+Items M1-ATK-09b, M1-DEF-01a, M1-ATK-07, M1-DEF-01b (item 1) and M1-ATK-06 (item 4) are DONE (verified): do not resubmit them.
 
 ### 1. M1-DEF-01b: light shield on hit (ROADMAP M1-DEF-01, part b)
 - Lane: Lucas | After: none (M1-DEF-01a DONE c30ebe9: `shieldLight` exists; edit sites = applyHit's shield block only, no other item of this pass touches it)

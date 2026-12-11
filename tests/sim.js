@@ -5728,7 +5728,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { end: a.facing, during: face.slice(0, 20).every(f => f === 1), kbVx, action: a.action && a.action.type };
   };
   const B = throwFace('bthrow'), F = throwFace('fthrow');
-  todo('M1-ATK-06: a bthrow (thrower facing right) sends the victim left and the thrower faces left once the throw action ends (and right during frames 1-20)', B.end === -1 && B.during && B.kbVx < 0, JSON.stringify(B));
+  check('M1-ATK-06: a bthrow (thrower facing right) sends the victim left and the thrower faces left once the throw action ends (and right during frames 1-20)', B.end === -1 && B.during && B.kbVx < 0, JSON.stringify(B));
   check('M1-ATK-06 (guard): an fthrow leaves the thrower facing right', F.end === 1 && F.kbVx > 0, JSON.stringify(F));
 }
 
@@ -5861,13 +5861,13 @@ function acLandAt(fighter, move, L, heavy = false) {
     const h0 = v.shieldHP; g.opt('applyHit')(a, v, 10, 20, 45, 100);
     const r = { lost: +(h0 - v.shieldHP).toFixed(3), stun: v.shieldStun, vvx: +v.vx.toFixed(3), avx: +a.vx.toFixed(3), press: v.input && v.input.shieldPress }; g.keys[key] = false; return r; };
   const H = blockHit('KeyL'), L = blockHit('Semicolon');
-  todo('M1-DEF-01b: a blocked 10% hit on the light shield (Semicolon) costs 9 shield HP (0.9 x) and 16 frames of shieldstun', Math.abs(L.lost - 9) < 0.01 && L.stun === 16, JSON.stringify(L));
-  todo('M1-DEF-01b: the light shield pushes the defender back 10.17 (+- 0.01, away from the attacker) and the grounded attacker only 0.105', Math.abs(L.vvx + 10.17) < 0.01 && Math.abs(L.avx - 0.105) < 0.01, JSON.stringify(L));
+  check('M1-DEF-01b: a blocked 10% hit on the light shield (Semicolon) costs 9 shield HP (0.9 x) and 16 frames of shieldstun', Math.abs(L.lost - 9) < 0.01 && L.stun === 16, JSON.stringify(L));
+  check('M1-DEF-01b: the light shield pushes the defender back 10.17 (+- 0.01, away from the attacker) and the grounded attacker only 0.105', Math.abs(L.vvx + 10.17) < 0.01 && Math.abs(L.avx - 0.105) < 0.01, JSON.stringify(L));
   const psHit = key => { const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1); g.keys[key] = true; steps(g, 2);
     a.x = v.x + 40; a.y = v.y; a.facing = -1; const h0 = v.shieldHP, age = v.shieldAge; g.opt('applyHit')(a, v, 10, 20, 45, 100); g.keys[key] = false;
     return { age, lost: +(h0 - v.shieldHP).toFixed(3), ps: v.powershieldT > 0 }; };
   const PSH = psHit('KeyL'), PSL = psHit('Semicolon');
-  todo('M1-DEF-01b: a light shield (Semicolon) hit on shield frame 2 is no powershield (Melee: only a digital press powershields): 9 shield HP lost, powershieldT 0', PSL.age === 2 && !PSL.ps && Math.abs(PSL.lost - 9) < 0.01, JSON.stringify(PSL));
+  check('M1-DEF-01b: a light shield (Semicolon) hit on shield frame 2 is no powershield (Melee: only a digital press powershields): 9 shield HP lost, powershieldT 0', PSL.age === 2 && !PSL.ps && Math.abs(PSL.lost - 9) < 0.01, JSON.stringify(PSL));
   check('M1-DEF-01b (guard): a hard shield (KeyL) hit on shield frame 2 still powershields (0 shield HP lost)', PSH.age === 2 && PSH.ps && PSH.lost === 0, JSON.stringify(PSH));
   check('M1-DEF-01b (guard): the hard shield (KeyL) keeps 7 HP, 6 frames, defender 4.10, attacker 3.785', Math.abs(H.lost - 7) < 0.01 && H.stun === 6 && Math.abs(H.vvx + 4.1) < 0.01 && Math.abs(H.avx - 3.785) < 0.01, JSON.stringify(H));
 }
