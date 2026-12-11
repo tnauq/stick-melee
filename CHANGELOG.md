@@ -1,3 +1,9 @@
+## 2026-12-11T09:21:34-06:00 [IMPLEMENT] M1-DEF-01b
+- light shield scales shield damage, stun, and pushback by shieldLight factor
+- only hard (digital) press powershields
+- TODO: M1-DEF-01b: light shield 9 HP + 16 frames; 10.17 / 0.105; no light powershield
+- Deviation: none
+
 ## 2026-12-11T09:20:28-06:00 [IMPLEMENT] M1-ATK-06
 - a bthrow turns the thrower when the throw action ends (estimate)
 - TODO: M1-ATK-06: a bthrow ... the thrower faces left once the throw action ends (and right during frames 1-20)
