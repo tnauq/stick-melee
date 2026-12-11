@@ -80,7 +80,7 @@ function hitlagShake(p) {
   return (p.hitstop % 2 ? 1 : -1) * amp;
 }
 function drawStick(p) {
-  if ((p.pivotT || 0) > 3) ctx.globalAlpha = 0.6;
+
   const t = p.animT;
   const hurt = p.hitstun > 0;
   const bp = bodyPose(p);

@@ -12,6 +12,7 @@ const THROWS = {
 };
 const RUNTURN_FRAMES = 20; // unverified for our cast; GDD deviation
 const TURN_FRAMES = 11;
+const PIVOT_FRAMES = 10;   // M1-MOV-04: pivotT after a pivot (marks pivot attacks; estimate, GDD deviations)
 const ACTIONS = {
   roll:        { dur: 31, inv: [4, 19] },
   spotdodge:   { dur: 22, inv: [2, 15] },
