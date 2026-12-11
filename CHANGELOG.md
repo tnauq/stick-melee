@@ -1,3 +1,8 @@
+## 2026-12-11T11:20:16-06:00 [IMPLEMENT] M1-TECH-06
+- AMSAH_MAX_ANGLE = 45; amsah tech in applyASDI for low-angle tumble + ASDI down + tech input
+- TODO: M1-TECH-06: C-stick down + shield, stick down + shield, KB 140: tech the update after hitlag, grounded, within 10 units
+- Deviation: none
+
 ## 2026-12-11T11:18:17-06:00 [IMPLEMENT] M1-CPU-05
 - CPU_LEVELS10 di is now a chance 0 at levels 1-3 to 1 at 10; COMBO_DI_KB = 100 added
 - cpuThink rolls M.diMode once per hit and applies survival or combo DI stick based on level and KB
