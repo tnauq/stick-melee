@@ -554,7 +554,7 @@ function tumbleLand(tech, dirKey) {
 function chargeAndHit(frames) {
   const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0;
   g.keys.KeyJ = true; let twinkled = false;
-  for (let i = 0; i < frames; i++) { g.update(); if (a.twinkle > 0) twinkled = true; }
+  for (let i = 0; i < frames; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; v.action = null; g.update(); if (a.twinkle > 0) twinkled = true; }   // victim placed during the hold too: an auto-fired full charge (M1-ATK-07 chargeFrame) can hit before A is released
   g.keys.KeyJ = false;
   for (let i = 0; i < 30; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; v.action = null; g.update(); }
   return { dmg: v.hp, twinkled, type: a.attackType };

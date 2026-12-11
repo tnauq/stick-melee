@@ -1,3 +1,9 @@
+## 2026-12-11T03:32:13-06:00 [REVIEW] verify run, reviewed 7aed9a8
+- Health OK: index.html 3120 lines (unchanged), script parses, check.sh OK; no DEV_RULES violations.
+- Tests 701/701, TODO 0/10; nothing landed to verify.
+- Rejected edits/rejected/20261211-091657-M1-ATK-07.md: copied correctly; cause was reviewer-side (section 18 `chargeAndHit` placed the victim only after release, so the auto-fired full charge hit nothing: 0 vs 25). Harness fixed; with the edit applied locally 701/701 and both M1-ATK-07 TODOs pass. Resubmit unchanged.
+- No Backlog items moved (both lanes have open items; [READY] Backlog empty). Left for the spec run: proposals/M1-MOV-11.md and the M1-DEF-01 drafts rejected by CI.
+
 ## 2026-12-11T01:32:03-06:00 [REVIEW] verify run, reviewed bcc3bdd
 - Health OK: index.html 3120 lines (3119 -> 3120 by 27d0454), script parses, check.sh OK; no DEV_RULES violations.
 - Tests 701/701 (+3: section 185 promoted), TODO 0/10.

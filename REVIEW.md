@@ -1,14 +1,15 @@
 # Stick Melee Review
-Reviewed commit: bcc3bdd   Review time: 2026-12-11T01:32:03-06:00   Run: verify
+Reviewed commit: 7aed9a8   Review time: 2026-12-11T03:32:13-06:00   Run: verify
 Last spec run: 14ea395
-Health: OK (index.html 3120 lines, was 3119; script parses; `REVIEWER=1 bash tools/check.sh` OK at a6ae2ff)
-Tests: 701/701 (node tests/sim.js; +3 check(): section 185 M1-CPU-02 promoted); TODO 0/10 (sections 186-189, this pass)
-Roadmap: M0 48/49, M1 84/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 as in STATE.md (M1-CPU-02 now DONE, counted on the next STATE run -> M1 85/128)
-DEV_RULES violations since last review (14ea395): none. Commits: 27d0454 (apply-edits M1-CPU-02, index.html 3119 -> 3120), 3735e60 / b90c32c (edits/ and proposals/ files only), edits/state commits; no "Other commits".
+Health: OK (index.html 3120 lines, unchanged; script parses; `REVIEWER=1 bash tools/check.sh` OK at 7aed9a8)
+Tests: 701/701 (node tests/sim.js; section 18 harness fixed, see item 4); TODO 0/10 (sections 186-189, this pass)
+Roadmap: M0 48/49, M1 85/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 as in STATE.md
+DEV_RULES violations since last review (bcc3bdd): none. index.html unchanged; commits 7948af5 (edits/M1-ATK-07.md), 28a4329 / fbe154f / b7fcbd4 (proposals/ only), a650d9c (apply-edits rejection), state commits; no "Other commits".
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M1-ATK-07 | REJECTED (edits/rejected/20261211-091657-M1-ATK-07.md), reviewer-side, test fixed (verify run 7aed9a8) | Edit file = the 4 spec blocks exactly. It broke section 18 `Half charge is between base and full` (21) and `Full charge = 1.367x` (0): the full charge auto-fires at hold update 67 and with chargeFrame 4 its active frames (67-70) end before A is released at 74, while `chargeAndHit` only placed the victim after the release. Harness now places the victim during the hold too. With the edit applied locally: 701/701, TODO-PASS both M1-ATK-07 lines (charged hit 4, flick 7), full 25, half 21. Resubmit the same edit file unchanged. |
 | M1-CPU-02 | VERIFIED 27d0454 (verify run bcc3bdd) | Diff = the 3 spec blocks exactly (queue trim, `view = delayed`, `t.shielding ||` removed from the shield-grab line); no test-only code. Section 185 at HEAD: earliest response L1/L5/L9 = 43/23/13 (fresh CPU), grab after shield 42/23/13, parked 41/23/15 vs reactFrames 40/22/12. Promoted to check(); pass-order line dropped. Lucas next: M1-ATK-09a. |
 | Lanes in the implementer runs since 32e89e8 (23:15, 00:14) | Lucas idle (4 runs on M1-CPU-02 / M1-ATK-09) | STATE.md: no edit file for either item since spec run df5712c. M1-ATK-09 split into 09a (2 blocks) / 09b (2 blocks); M1-CPU-02 unchanged (3 one-line blocks), now item 1. Benjamin (empty) drafted M1-CPU-05, Harper drafted M1-GRAB-03 twice (first CI-rejected: anchor). |
 | Draft `M1-ATK-07-2` (Harper) | -> item 4 (proposals/done/) | Its startAttack parameter would also skip startup for the C-stick smash, the frame-data golden and every test calling `startAttack`: moved to one line after the charge-release `startAttack`, guarded by `p.attackType === P.type`. Measured (section 187): charged and flick fsmash both hit 7 updates after the release today. chargeFrame 4 kept (estimate, GDD deviations). |
@@ -66,6 +67,7 @@ Lucas: item 1 is 3 one-line replacements and has waited 4 runs; deliver it (or a
   4. `view/index-06.txt` (controlPlayer, the `if (P.charging)` release). SEARCH `        startAttack(p, P.type, P.heavy, mult);` -> REPLACE that line unchanged plus a new line after it: `        if (p.attackType === P.type && p.attackFrame === 1 && atkData(p).chargeFrame) p.attackFrame = atkData(p).chargeFrame;   // M1-ATK-07: the HEAVY_HOLD wait was the startup before the charge frame`
 - Pitfall: (a) do NOT put this in `startAttack`: the C-stick smash, the frame-data golden table (section 75) and many tests call `startAttack` directly and must keep the full startup; only a released (or auto-fired) charge skips ahead; (b) the tap-flick smash (A released before `HEAVY_HOLD`) goes through the other `startAttack` call in the `!P.charging` branch and must not change; (c) read `chargeFrame` through `atkData(p)` (fighter overrides), not `attacks[...]`.
 - Done when: section 187 `M1-ATK-07: fsmash / usmash / dsmash have an integer chargeFrame` and `M1-ATK-07: fsmash charged 20 updates hits (chargeFrame - 1) updates sooner ...` pass (charged 4 updates after the release, flick 7); the check() `M1-ATK-07 (guard)` keeps passing; section 17's charge checks (base / half / full damage, twinkle, auto-fire) and the frame-data golden file unchanged. G1, G2.
+- Rejected once (verify run 7aed9a8): reviewer-side, section 18's `chargeAndHit` did not place the victim during the hold, so the auto-fired full charge (now hitting before release) missed. Test fixed; resubmit the same 4 blocks unchanged.
 
 ### 5. M1-ATK-06: back throw turns the thrower (ROADMAP M1-ATK-06)
 - Lane: Benjamin | After: M1-ATK-07 (chain order only; the edit site is in stepAction, no overlap)
