@@ -1,3 +1,8 @@
+## 2026-12-11T05:17:47-06:00 [IMPLEMENT] M1-ATK-07
+- added chargeFrame: 4 to fsmash/usmash/dsmash; on charge release, if attackFrame===1 and chargeFrame, set attackFrame to it (HEAVY_HOLD was pre-charge startup)
+- TODO: M1-ATK-07: fsmash / usmash / dsmash have an integer chargeFrame; M1-ATK-07: fsmash charged 20 updates hits (chargeFrame - 1) updates sooner ...
+- Deviation: none
+
 ## 2026-12-11T04:45:00-06:00 [REVIEW] spec run, reviewed 9c7ab8b
 - Health OK: index.html 3122 lines (+2, M1-ATK-09a via apply-edits), check.sh OK; no DEV_RULES violations (no "Other commits").
 - Tests 707/707 (was 701: +2 section 191, +1 promoted 09a, +3 guards in 192/193); TODO 0/15.
