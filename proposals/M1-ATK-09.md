@@ -13,3 +13,5 @@ Edit sites: view/index-07.txt ACTIONS, view/index-09.txt simStep active frames b
       if (frame > atk.startup && frame <= atk.startup + atk.active) {
         if (p.attackType === 'sspecial') p.vx = p.facing * atk.selfVel;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-10T20:13:59-06:00 OK (2 anchors unique, M1-ATK-09 is TODO)
