@@ -22,3 +22,4 @@ function chooseAttack(p, inp, kind, heavy) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-10T17:15:33-06:00 OK (2 anchors unique, M1-MOV-04 is TODO)
+# REVIEWED 2026-12-10T20:50:14-06:00 -> item 1 (core rewritten: the old pivot branch is dead code; old dash speed kept on reversal frame 1, neutral next update = pivot; dead startAttack flip and drawStick alpha removed; section 183)

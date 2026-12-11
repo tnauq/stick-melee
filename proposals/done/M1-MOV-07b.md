@@ -15,3 +15,4 @@ Edit sites: controlPlayer shield branch (view/index-06.txt). No overlap with ope
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-10T19:19:33-06:00 OK (1 anchors unique, M1-MOV-07b is TODO)
+# REVIEWED 2026-12-10T20:50:14-06:00 -> item 2 (held-key clause dropped; band SHIELD_DROP_Y [0.65, 0.75) after SmashWiki 'Shield drop', checked after the roll flick; straight flick = spot dodge; section 184)

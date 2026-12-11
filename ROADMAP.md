@@ -489,7 +489,7 @@ done when: tests at deflections 0.3/0.5/0.75 give the 3 speeds.
 phone: radius of the touch stick.
 
 ### M1-MOV-04 Smash turn, tilt turn, pivot
-status: TODO (tilt turn DONE 582a7d7, verified review 993c207, tests section 119; pivot and smash-turn dash timing still open)
+status: ASSIGNED df5712c (pivot, item 1 of spec run df5712c, section 183; tilt turn DONE 582a7d7, verified review 993c207, section 119; smash-turn dash timing left for a later part)
 area: move   deps: M1-MOV-01   size: S
 why: Melee: a small tilt the other way turns you without moving (tilt turn). A flick the other way at standstill starts a dash (smash turn). A pivot is a 1-frame dash reversal that leaves you standing (allows pivot ftilt/fsmash). `pivot` already appears 6 times in the code: check what it does.
 spec: `turn` state (Melee: 11 frames for every character, SmashWiki "Turn"; no walking until it ends, most moves allowed; a pivot = the 1 standing frame of a dash reversal, Melee window 1 frame). A tilt input during turn's first frame = tilt in the new direction. Pivot = a dash flick reversed on the frame the dash starts, giving `standing` facing the new direction with dash momentum (slide).
@@ -510,12 +510,12 @@ spec: If grounded, near the main or soft platform edge (within 4 units), and the
 done when: tests: a slow walk to the edge stays on the stage for 120 frames, a fast walk falls off. The pose is distinct (G5).
 
 ### M1-MOV-07 Platform drop and shield drop windows
-status: TODO (platform-drop part DONE 74090b3: dropFlick = analog flick to 0.6875 within 2 frames of leaving the tilt zone, or a keyboard double tap within 15 frames; holding down crouches; verified review 8b8265c, section 132. Left: the shield-drop notch window [verify])
+status: ASSIGNED df5712c (shield-drop band part b = item 2 of spec run df5712c, section 184: SHIELD_DROP_Y [0.65, 0.75) estimate; platform-drop part DONE 74090b3, verified review 8b8265c, section 132)
 area: move   deps: M0-INPUT-02   size: S
 why: Ours: down on a soft platform drops through. Melee: a down flick past the platform-drop threshold drops through. Holding down slowly crouches. Shield drop = shield + a down input inside a specific angle and speed window [verify] (the "axe method" and "notch" on GCC). Ours exists (`shield + down`), with an unmeasured window.
 spec: Platform drop needs a stick velocity above `STICK.platformDropFlick` within 2 frames. Holding down slowly = crouch on the platform. Shield drop window = Melee notch angles. Keyboard: shield + down = shield drop. Down tapped twice quickly = platform drop.
 done when: tests for the slow-down crouch (no drop), a flick drop, shield drop, and a keyboard double-tap drop.
-phone: a downward swipe on the stick drops. Holding the stick down slowly crouches. Holding S plus a down swipe = shield drop.
+phone: a downward swipe on the stick drops. Holding the stick down slowly crouches. Holding S plus a slow down swipe (into the SHIELD_DROP_Y band) = shield drop; a fast full swipe = spot dodge (spec run df5712c).
 
 ### M1-MOV-08 Waveland
 status: DONE 3e05f0a
@@ -614,7 +614,7 @@ spec: `atkRoute(p)` function that decides between move, item use and item throw.
 done when: the route function exists and all attack tests pass through it.
 
 ### M1-ATK-09 Clank and rebound
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED df5712c (item 4 of spec run df5712c, section 186: SmashWiki "Rebound": ceil(0.559 x (dmg + 10)) frames after the stronger hit's hitlag)
 area: hit   deps: M0-ATK-04   size: M
 why: Melee: grounded hitboxes that overlap each other on the same frame with a damage difference ≤ 9 both "clank": both attacks end, and both players go into a rebound animation (character-specific lag). If the difference is > 9, the stronger one continues and the weaker one stops. Aerial hitboxes pass through other attacks (no clank).
 spec: Hitbox-vs-hitbox test each frame between grounded attackers. Clank = both get `rebound` action (frames by damage [verify]), plus a spark VFX and a clank SFX. > 9 = the weaker one rebounds, the stronger one continues and can hit. Air hitboxes never clank.
@@ -712,7 +712,7 @@ done when: a grounded player meteored at 80% (13% dmg) rises ≥ 30 units; a wea
 ## M1 hit mechanics
 
 ### M1-HIT-01 Crouch cancel complete
-status: TODO (the CC "stays grounded under kb 80 while down is held" part is [READY] M0-HIT-06 ASDI down (section 54 TODO lines); squat / crouch states wait for M1-MOV-05, blocked on Melee data)
+status: DONE 90e4695 (met by M0-HIT-04 + M1-MOV-05a 90e4695: CC = p.crouching = squat / crouch; ASDI down keeps kb < 80 grounded; checks section 182, spec run df5712c)
 area: hit   deps: M0-HIT-04   size: S
 why: Crouch cancel exists (2/3 KB). Melee crouch cancel requires the victim to be in `squat` or `crouch`, and the hit still applies hitlag. The "weak hits can't lift you" part is covered by M0-HIT-04.
 spec: Tie CC to the squat/crouch states from M1-MOV-05. A crouch-cancelled hit with resulting kb < 80 keeps the victim grounded (no tumble, no lift).
@@ -866,7 +866,7 @@ spec: `cpuThink(p, world)` writes only `p.input`. It never sets velocity, state 
 done when: tests: a CPU in slot 0 vs a human in slot 1 plays (10+ attacks in 1800 frames). Grep finds no `players[1]` or `p2` in the CPU code. All existing CPU tests pass with the CPU in either slot.
 
 ### M1-CPU-02 Reaction time model
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED df5712c (item 3 of spec run df5712c, section 185: no live fallback before reactFrames, shield-grab on the delayed view)
 area: cpu   deps: M1-CPU-01   size: M
 why: The CPU reads the true state immediately. A human reacts to a visible change in about 15-25 frames. Level 1 should react in about 40, level 9 in about 12, level 10 in about 10 with "reads" (predictions from habits).
 spec: The CPU sees a delayed copy of the world (`world snapshot` from `reactFrames` ago) for reactive decisions (shielding, punishing, teching reads). It uses current state only for its own body (to avoid self-SDs). `reactFrames` by level: 40, 35, 30, 26, 22, 19, 16, 14, 12, 10.

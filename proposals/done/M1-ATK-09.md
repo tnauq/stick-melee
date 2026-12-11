@@ -15,3 +15,4 @@ Edit sites: view/index-07.txt ACTIONS, view/index-09.txt simStep active frames b
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-10T20:13:59-06:00 OK (2 anchors unique, M1-ATK-09 is TODO)
+# REVIEWED 2026-12-10T20:50:14-06:00 -> item 4 (rebound = stronger hitlag + ceil(0.559 x (own dmg + 10)) per SmashWiki 'Rebound'; one clankCheck() before the step loop instead of inside it; grab boxes excluded; rebound pose; section 186)

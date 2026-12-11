@@ -5549,5 +5549,141 @@ function acLandAt(fighter, move, L, heavy = false) {
   check('M1-MOV-02b (guard): A alone (no up) on run-brake frame 4 starts no up-smash', plain.before === 'runbrake' && plain.atk !== 'usmash', JSON.stringify(plain));
 }
 
+// ---------- 182. ROADMAP M1-HIT-01: crouch cancel complete (spec run df5712c) ----------
+// Measured at df5712c: the ROADMAP done-when already holds (M0-HIT-04 + M1-MOV-05a): `cc = victim.crouching && victim.onGround`, and
+// p.crouching is exactly the squat / crouch states; held down = ASDI down keeps a CC'd kb < 80 hit grounded (applyASDI). Closed DONE.
+{
+  const R = {};
+  for (const raw of [100, 130]) for (const down of [true, false]) {
+    const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1);
+    a.x = v.x + 30; a.facing = -1; v.facing = 1;
+    g.keys.KeyS = down; steps(g, 8);
+    const st = v.state; g.opt('applyHit')(a, v, 1, raw, 45, 0);   // kbg 0: raw knockback = bkb
+    const r = { st, kb: +v.lastKB.toFixed(2), cc: v.lastCC, tumble: v.tumble };
+    steps(g, v.hitstop + 3); r.ground = v.onGround; g.keys.KeyS = false;
+    R[raw + (down ? 'd' : 'n')] = r;
+  }
+  check('M1-HIT-01: crouching (down held) hit with raw kb 100 -> kb 66.67, no tumble, stays grounded; raw 130 -> 86.67, tumble', R['100d'].st === 'crouch' && Math.abs(R['100d'].kb - 66.67) < 0.01 && !R['100d'].tumble && R['100d'].ground && Math.abs(R['130d'].kb - 86.67) < 0.01 && R['130d'].tumble, JSON.stringify(R));
+  check('M1-HIT-01: standing (no down) takes the full kb (100 / 130, tumble, no CC)', R['100n'].kb === 100 && !R['100n'].cc && R['100n'].tumble && R['130n'].kb === 130, JSON.stringify({ n100: R['100n'], n130: R['130n'] }));
+}
+
+// ---------- 183. ROADMAP M1-MOV-04: pivot (spec run df5712c) ----------
+// Measured at df5712c: the "Basic pivot" branch in controlPlayer needs `inp.sideEdge === -dir`, which never happens (sideEdge has the
+// sign of the stick, dir too), so p.pivotT stays 0: dash right, stick left 1 update, neutral, C-stick left = an fsmash that moves LEFT
+// (Stick -5.4, Brick -4.4, Zip -6.3 units), i.e. a plain dash-back. Melee pivot: reverse the dash and return to neutral after 1 frame =
+// stand facing the new way while the old dash momentum slides on.
+{
+  const piv = (f, flick = 1) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2 - 100; b.x = pl.x + 20;
+    g.setJoy(1, 0); steps(g, 6); g.setJoy(-1, 0); steps(g, flick); g.setJoy(0, 0); g.update();
+    const x0 = a.x, pv = a.pivotT; g.keys.Numpad4 = true; g.update(); g.keys.Numpad4 = false;
+    let maxX = a.x, faceBad = 0, sawFs = false;
+    for (let i = 0; i < 30; i++) { g.update(); maxX = Math.max(maxX, a.x); if (a.attackType === 'fsmash') { sawFs = true; if (a.facing !== -1) faceBad++; } }
+    return { pv, fs: sawFs, faceBad, dx: +(maxX - x0).toFixed(1) };
+  };
+  const R = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) { const r = piv(f); R[f] = r; if (!r.fs || r.faceBad || r.dx < 15) bad.push(f); }
+  todo('M1-MOV-04: pivot (dash right 6 updates, stick left 1 update, neutral 1 update, then C-stick left) = an fsmash facing left the whole move that slides >= 15 units RIGHT (Stick / Brick / Zip)', bad.length === 0, JSON.stringify({ bad, R }));
+  const dashBack = (f) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0); g.setJoy(1, 0); steps(g, 6); g.setJoy(-1, 0); steps(g, 3); const r = { vx: +a.vx.toFixed(2), facing: a.facing, dash: a.s.dash }; g.setJoy(0, 0); return r; };
+  const D = ['stick', 'brick', 'zip'].map(dashBack);
+  todo('M1-MOV-04 (guard): holding the reversed stick 3 updates is a normal dash-back (facing left, vx <= -0.7 x dash)', D.every(d => d.facing === -1 && d.vx <= -0.7 * d.dash), JSON.stringify(D));
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0);
+  steps(g, 5); g.setJoy(-1, 0); g.update(); g.setJoy(0, 0); g.update();
+  todo('M1-MOV-04 (guard): a 1-update smash turn from a standstill (no dash before it) is no pivot (pivotT stays 0)', !(a.pivotT > 0), JSON.stringify({ pivotT: a.pivotT, facing: a.facing }));
+}
+
+// ---------- 184. ROADMAP M1-MOV-07b: shield drop window (spec run df5712c) ----------
+// Measured at df5712c: on a soft platform ANY analog down edge out of shield drops through (straight-down flick to (0, 1): dropped 29 units,
+// no spot dodge), so a platform spot dodge is impossible. Melee: a fast, far down input from shield = spot dodge; the drop needs the stick in a
+// narrow band ("three Y values", SmashWiki "Shield drop"; reached slowly or along the gate to the down-diagonal notch = axe method).
+// Estimate (GDD deviations): band SHIELD_DROP_Y = [0.65, 0.75) on the analog stick; keyboard shield + down stays a drop (section 21).
+{
+  const sd = (seq, soft = true) => {
+    const g = boot(); ground(g); const a = p(g, 0); const sp = g.platforms()[1];
+    if (soft) { a.x = sp.x + sp.w / 2; a.y = sp.y - 40; a.vy = 0; steps(g, 10); }
+    const y0 = a.y; g.keys.ShiftLeft = true; steps(g, 3); const sh = a.shielding; let act = null;
+    for (const [x, y] of seq) { g.setJoy(x, y); g.update(); act = act || (a.action && a.action.type); }
+    g.setJoy(0, 0); g.keys.ShiftLeft = false; steps(g, 6);
+    return { sh, act, drop: a.y > y0 + 10 };
+  };
+  const flick = sd([[0, 1]]), slow = sd([[0, 0.5], [0, 0.7]]), notch = sd([[0.4, 0.55], [0.5, 0.7]]), hard = sd([[0, 1]], false);
+  todo('M1-MOV-07b: shield on a soft platform + stick flicked straight down to (0, 1) in one update = spot dodge, no drop', flick.sh && flick.act === 'spotdodge' && !flick.drop, JSON.stringify(flick));
+  todo('M1-MOV-07b (guard): shield on a soft platform + stick moved slowly into the band ((0, 0.5) then (0, 0.7)) or along the gate toward the down-diagonal notch ((0.4, 0.55) then (0.5, 0.7)) = shield drop, no spot dodge', slow.drop && slow.act !== 'spotdodge' && notch.drop && notch.act !== 'spotdodge', JSON.stringify({ slow, notch }));
+  todo('M1-MOV-07b (guard): on the main stage the straight-down flick is still a spot dodge', hard.act === 'spotdodge' && !hard.drop, JSON.stringify(hard));
+}
+
+// ---------- 185. ROADMAP M1-CPU-02: reaction time (spec run df5712c) ----------
+// Measured at df5712c: cpuThink uses `view = delayed || t`, i.e. the LIVE target until reactFrames of history exist, and the shield-grab
+// line also reads live `t.shielding`. CPU parked 120 from the human for only 5 updates, human fsmash: first CPU shield / dodge / attack at
+// L1 on update 2-4 (reactFrames 40). Human raises shield 60 apart: first CPU grab on update 1-2 at L5 / L9 (reactFrames 22 / 12).
+{
+  const seedSave = seed; seed = 12345;   // fixed RNG stream: the dice outcomes do not depend on the tests before this one; restored at the end
+  const run = (L, trials, gap, park, human) => {
+    const out = [];
+    for (let k = 0; k < trials; k++) {
+      const g = boot(); g.settings.cpuLevel = L; g.setCpu(true); ground(g);
+      const h = p(g, 0), c = p(g, 1), cx = h.x + gap;
+      const pin = () => { c.x = cx; c.vx = 0; h.x = cx - gap; h.vx = 0; h.facing = 1; };
+      for (let i = 0; i < park; i++) { pin(); c.shielding = false; c.attackFrame = 0; c.attackType = null; c.action = null; c.pending = null; if (c.cpu) c.cpu.shield = false; g.update(); }
+      let first = 99;
+      if (human === 'fsmash') {
+        pin(); g.startAttack(h, 'fsmash');
+        for (let f = 1; f <= 80 && first === 99; f++) { pin(); g.update();
+          if (c.shielding || (c.action && /roll|spotdodge|grab/.test(c.action.type)) || c.attackFrame > 0 || c.pending) first = f; }
+      } else {
+        g.keys.ShiftLeft = true;
+        for (let f = 1; f <= 80 && first === 99; f++) { pin(); c.attackFrame = 0; c.attackType = null; c.pending = null; c.shielding = false; if (c.cpu) c.cpu.shield = false;
+          if (c.action && c.action.type !== 'grab') c.action = null; h.shieldHP = 60; g.update(); if (c.action && c.action.type === 'grab') first = f; }
+        g.keys.ShiftLeft = false;
+      }
+      out.push(first);
+    }
+    return Math.min(...out);
+  };
+  const RF = { 1: 40, 5: 22, 9: 12 }, A = {}, B = {}, C = {};
+  for (const L of [1, 5, 9]) { A[L] = run(L, 30, 120, 5, 'fsmash'); B[L] = run(L, 15, 60, 60, 'shield'); C[L] = run(L, 8, 120, 60, 'fsmash'); }
+  todo('M1-CPU-02: CPU only 5 updates old, human fsmash from 120 away: the earliest CPU shield / dodge / attack is >= reactFrames after the smash starts (L1 40, L5 22, L9 12; 30 trials)', [1, 5, 9].every(L => A[L] >= RF[L]), JSON.stringify({ earliest: A, RF }));
+  todo('M1-CPU-02: human raises shield 60 away (parked 60 updates): the earliest CPU grab is >= reactFrames after the shield went up (L1 / L5 / L9; 15 trials)', [1, 5, 9].every(L => B[L] >= RF[L]), JSON.stringify({ earliest: B, RF }));
+  todo('M1-CPU-02 (guard): parked 60 updates at 120 apart, human fsmash: earliest CPU response >= reactFrames (L1 / L5 / L9)', [1, 5, 9].every(L => C[L] >= RF[L]), JSON.stringify({ earliest: C, RF }));
+  seed = seedSave;
+}
+
+// ---------- 186. ROADMAP M1-ATK-09: clank and rebound (spec run df5712c) ----------
+// Measured at df5712c: no hitbox-vs-hitbox test; the lower player index steps first and wins every same-frame exchange (P1 jab vs P2 jab
+// point-blank: P2 takes 5%, P1 0%; P1 jab vs P2 fsmash: P2 takes 5% and its fsmash is cancelled). Melee (SmashWiki "Rebound"): grounded hitboxes
+// that overlap clank; damage difference <= 9 = both rebound, > 9 = only the weaker one; rebound = the stronger attack's hitlag, then
+// ceil(0.559 x (own damage + 10)) frames. Aerials never clank; grab hitboxes win over hitboxes (no clank).
+{
+  const duel = (t0, t1, off, opts = {}) => {   // P1 (index 0) does t0, P2 (index 1) t1, 50 apart, facing each other; off > 0: P2 starts off updates before P1, off < 0: P1 starts first
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), b = p(g, 1); b.x = a.x + 50; a.facing = 1; b.facing = -1;
+    const y0 = a.y, pinB = () => { if (opts.air) { b.y = y0 - 30; b.onGround = false; b.vy = 0; } };
+    pinB(); const first = off >= 0 ? [b, t1, a, t0] : [a, t0, b, t1];   // the move with the longer startup starts first
+    g.startAttack(first[0], first[1]); for (let i = 0; i < Math.abs(off); i++) { pinB(); g.update(); }
+    pinB(); g.startAttack(first[2], first[3]);
+    const seen = { a: null, b: null, aDur: null, bDur: null, aLag: null, bLag: null };
+    for (let i = 0; i < 30; i++) { if (i < 14) pinB(); g.update();
+      if (!seen.a && a.action && a.action.type === 'rebound') { seen.a = i; seen.aDur = a.action.dur; seen.aLag = a.hitstop; }
+      if (!seen.b && b.action && b.action.type === 'rebound') { seen.b = i; seen.bDur = b.action.dur; seen.bLag = b.hitstop; } }
+    return Object.assign(seen, { hpA: a.hp, hpB: b.hp });
+  };
+  const atk = boot().attacks, R = n => Math.ceil(0.559 * (n + 10)), lag = boot().opt('hitlagFrames');
+  const jj = duel('jab', 'jab', 0);
+  todo('M1-ATK-09: P1 jab vs P2 jab started the same update 50 apart: both rebound (dur ceil(0.559 x (5 + 10)) = 9, hitstop set to hitlagFrames(5), read after that update counted it down once), neither takes damage',
+    jj.a !== null && jj.b !== null && jj.hpA === 0 && jj.hpB === 0 && jj.aDur === R(atk.jab.dmg) && jj.bDur === R(atk.jab.dmg) && jj.aLag === lag(atk.jab.dmg) - 1 && jj.bLag === lag(atk.jab.dmg) - 1, JSON.stringify(jj));
+  const jf = duel('jab', 'fsmash', atk.fsmash.startup - atk.jab.startup);
+  todo('M1-ATK-09: P1 jab (5%) vs P2 fsmash (18%) with first active frames on the same update: only P1 rebounds (dur 9), P2\'s fsmash goes on and hits P1 for 18%',
+    jf.a !== null && jf.b === null && jf.aDur === R(atk.jab.dmg) && jf.hpA === atk.fsmash.dmg && jf.hpB === 0, JSON.stringify(jf));
+  const fa = duel('fsmash', 'nair', atk.nair.startup - atk.fsmash.startup, { air: true });
+  todo('M1-ATK-09 (guard): grounded P1 fsmash vs an airborne P2 nair (30 above, active frames overlapping): nobody rebounds', fa.a === null && fa.b === null, JSON.stringify(fa));
+  const g = boot(); ground(g); const q = p(g, 0); const base = poseOf(g, q);
+  g.startAction(q, 'rebound'); steps(g, 4); const rb = (q.action && q.action.type === 'rebound') ? poseOf(g, q) : null;
+  const g2 = boot(); ground(g2); const q2 = p(g2, 0); g2.keys.KeyL = true; steps(g2, 12); const sh = poseOf(g2, q2);
+  const differs = (P, Q) => P && Q && P.some((j, i) => Math.hypot(j[0] - Q[i][0], j[1] - Q[i][1]) > 3);
+  todo('M1-ATK-09: the rebound action has its own pose (some joint > 3 units from the idle and the shield pose; G5)', differs(rb, base) && differs(rb, sh), JSON.stringify({ rebound: !!rb }));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

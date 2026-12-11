@@ -1,68 +1,110 @@
 # Stick Melee Review
-Reviewed commit: efc2eb4   Review time: 2026-12-10T18:31:46-06:00   Run: verify
-Last spec run: ec8cd9a
-Health: OK (index.html 3123 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at efc2eb4)
-Tests: 684/684 (node tests/sim.js; M1-DEF-06c's 2 TODO lines promoted); TODO 0/0 (no item assigned)
-Roadmap: M0 48/49, M1 79/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 as in STATE.md (M1-DEF-06 now DONE 50067ba, counted on the next STATE run)
-DEV_RULES violations since last review (17be435): none. `6f1ea61` creates edits/M1-DEF-06c.md, `c7eb803` creates proposals/M1-CPU-02-2.md; `50067ba` (M1-DEF-06c) apply-edits; state / edits commits. index.html 3119 -> 3123 lines.
-Needs spec run: Benjamin empty, Lucas empty (Backlog 0 [READY]); proposals/M1-MOV-04.md and proposals/M1-CPU-02-2.md wait for review.
+Reviewed commit: df5712c   Review time: 2026-12-10T20:50:14-06:00   Run: spec
+Last spec run: df5712c
+Health: OK (index.html 3123 lines, unchanged since efc2eb4; script parses; `REVIEWER=1 bash tools/check.sh` OK at df5712c)
+Tests: 686/686 (node tests/sim.js; +2 M1-HIT-01 checks, section 182); TODO 6/13 (sections 183-186, this pass; the 6 passing lines are guards)
+Roadmap: M0 48/49, M1 80/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 as in STATE.md (M1-HIT-01 now DONE, counted on the next STATE run -> M1 81/128)
+DEV_RULES violations since last review (efc2eb4): none. Since then only implementer commits that create proposals/*.md (`fe2aa76`, `dc9ab2f`, `5d5e45b`, `07c3d4c`) and state commits; index.html untouched.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 1. M1-MOV-05a | VERIFIED (`90e4695`, file `M1-MOV-05a.md`) | Diff = the spec's 6 blocks exactly (STATES + squat / standup, SQUAT_FRAMES 3 / STANDUP_FRAMES 6, deriveState 2 lines, controlPlayer crouchT / standT lines, legTarget stance ramp). No test-only code. Section 180: squat updates 1-3 then crouch, standup 6 then idle, Stick / Brick / Zip; never standup while moving. 2 lines promoted. |
-| 3. M1-MOV-02b | VERIFIED (`339f2da`, file `M1-MOV-02b.md`) | Diff = the spec's 1 line in actionInput. No test-only code. Section 181: usmash on the press update from W + J and Numpad8, action null, 3 fighters; guard (A alone) passes. 1 line promoted. |
-| 2. M1-DEF-06c | VERIFIED (`50067ba`, file `M1-DEF-06c.md`) | Diff = the spec's 2 blocks (ACTIONS.knockdown dur 180; cpuThink knockdown branch: 6% per frame from a.t >= 10, uniform getup / roll toward / roll away / getup attack; block 2 indented 4 extra spaces, harmless). No test-only code. Section 179 passes: no-input lying 179 updates then getup (3 fighters), A at 150 -> getupattack; 200 CPU knockdowns within bounds. 684 passed. 2 lines promoted. |
-| 2. M1-ATK-02c | VERIFIED (`71c262d`, file `M1-ATK-02c.md`) | Diff = the spec's 7 blocks exactly (attacks.rapidjab 3/1/6 1 dmg 5/30 361 cycle 3; HITBOXES / ATTACK_ARMS rapidjab; JAB_END stick / zip; Zip moves.rapidjab cycle 2 kbg 25; held-A jab2 -> rapid; loop line clears hitLog). No test-only code. Loop: Stick active every 3, Zip every 2, ends 6 / 5 updates after release. Connect line failed only on the test: its second A press (update 4) fell inside jab 1's hitstop (updates 3-7), where controlPlayer drops presses, so jab 2 never started; press moved to update 8 -> Stick 5, 6, then 1% rapid hits every 6 updates (hit + 3 hitstop). 2 lines promoted. |
-| 4. M1-MOV-02 | VERIFIED (`226f87b`, file `M1-MOV-02.md`) | Diff = the spec's 4 blocks (FIGHTERS actions runbrake / runturn Stick 18/20, Brick 22/24, Zip 15/18; shield and grab lines after the run-brake jump line). No test-only code. Counts 17/19, 21/23, 14/17; shield / grab on brake frame 4 for 3 fighters. 2 lines promoted. Up-smash out of run brake (ROADMAP spec) was left out: now item 3 (M1-MOV-02b). |
-| Draft `M1-DEF-06c-2` | -> item 2 (proposals/done/) | Core right (dur 180 + CPU choice in one item). Fixed: `Math.random() < 0.4` per frame decides on lying frame ~16 almost always (its "~60% auto getup" was wrong); now 6% per frame from frame 10 and a uniform 4-way pick (getup / roll toward / roll away / getup attack); the stepAction anchor is not needed (end-of-action getup stays). |
-| Draft `M1-MOV-05` | -> item 1 as part a (proposals/done/) | Draft gave no code lines; rewritten as two timers `crouchT` / `standT`, states 'squat' / 'standup' in deriveState, stance ramp. Crawl dropped from this part: no current fighter crawls (Slick / Shade are M2; M1-MOV-14). |
-| CI-rejected draft `20261210-211423-M1-DEF-06c.md` | Harper's own anchor error | Anchor 2 was a paraphrase, not index.html text; the redraft `-2` passed. Nothing to fix reviewer-side. |
-| Lanes in the last implementer run | all delivered | STATE.md: drafts 1/1, idle none. |
-| Seams / play-test | 1 finding, no bug | Diff 523e338..ec8cd9a read as one change. Presses inside hitlag are dropped (`p.pending = null` in controlPlayer's stun return), so a mashed jab 2 press during jab 1's 4-frame hitlag is lost; Melee also processes no interrupts during hitlag, so kept (recorded here, no item). Rapid jab on a pinned victim: 1% every 6 updates (hit + 3 hitstop), no stuck state; `hitLog` is per attack and cleared only by the rapidjab loop. M1-MOV-02's `actions` overrides merge with Stick's / Brick's existing spotdodge / roll entries (section 178 + spot dodge checks pass). Fuzz, RDAD-2, R634-3 pass. |
+| Last pass (M1-MOV-05a, M1-DEF-06c, M1-MOV-02b, M1-ATK-02c, M1-MOV-02) | all VERIFIED earlier | see CHANGELOG reviews 17be435 / efc2eb4; specs removed from this file. |
+| Draft `M1-HIT-01` (Benjamin) | -> proposals/rejected/ ; ROADMAP M1-HIT-01 closed DONE 90e4695 | Measured at df5712c (new section 182, 2 check() lines): crouching + raw kb 100 -> lastKB 66.67, tumble false, still grounded after hitlag; raw 130 -> 86.67, tumble true; standing -> full kb. `cc = victim.crouching && victim.onGround` already IS squat + crouch (deriveState derives both from p.crouching), and held down keeps a kb < 80 CC grounded through ASDI down (applyASDI). The draft's extra "kb < 80 -> kbVy = 0" line would keep the victim grounded even when it lets go of down during hitlag (Melee lifts it then) and its `victim.state` test reads last update's state: nothing to implement. |
+| Draft `M1-MOV-04` (Benjamin) | -> item 1 (proposals/done/) | Core wrong: the existing "Basic pivot" branch is dead code (`inp.sideEdge === -dir` never holds: both have the stick's sign), so tuning 0.52 -> 0.72 changes nothing. Measured: dash right, left 1 update, neutral, C-stick left = fsmash moving LEFT 4-6 units (section 183). Rewritten as Melee's pivot (old dash speed kept on reversal frame 1, neutral next update = pivot), dead facing flip in startAttack and the pivot translucency in drawStick removed. |
+| Draft `M1-MOV-07b` (Harper) | -> item 2 (proposals/done/) | Its keyboard clause (`inp.down && !inp.analog`) would drop on a HELD key and its notch numbers had no source. Measured: every analog down edge drops (straight flick (0, 1) drops 29 units; no platform spot dodge). Rewritten after SmashWiki "Shield drop" (a far + fast down = spot dodge; the drop is a narrow Y band reached slowly / via the notch): band SHIELD_DROP_Y [0.65, 0.75) (estimate, GDD deviations). |
+| Draft `M1-CPU-02-2` (Harper) | -> item 3 (proposals/done/) | Its done-when (parked 60 updates at 120) already passes at HEAD (earliest L1 43, L5 23, L9 17: guard line). The real gaps measured: `view = delayed || t` reads the LIVE target until reactFrames of history exist (CPU 5 updates old: L1 answers an fsmash on update 4), and the shield-grab line reads live `t.shielding` (grab 1-3 updates after the human shields at every level). Kept its 2 lines, added the queue trim; tests rewritten (section 185, fixed RNG stream). |
+| Draft `M1-ATK-09` (Lucas) | -> item 4 (proposals/done/) | Rebound length found (SmashWiki "Rebound": stronger attack's hitlag, then ceil(0.559 x (own dmg + 10)) frames; grabs win; aerials never clank), replacing its flat 15. Its "before the players.forEach(op) loop" site is inside each player's step, so P1 would hit P2 before P2's boxes are checked: moved to one `clankCheck()` before the per-player loop. Rebound pose added (G5). |
+| CI-rejected drafts `M1-ATK-06` (x2), `M1-ATK-07` | Harper's own anchor errors | ATK-06 anchor 3 `emit('sfx', 'throw');` had wrong leading spaces; ATK-07 anchor 1 paraphrased the fsmash line. Redraft both (copy anchors from the chunk, whole lines). |
+| Lanes in the last implementer run | all delivered | STATE.md: drafts 4/3, idle none. |
+| Seams / play-test | no new finding | Diff ec8cd9a..df5712c read as one change (squat / standup timers, knockdown 180 + CPU choice, usmash out of run brake): the CPU's knockdown "getup" (stick up) reaches actionInput's `inp.up` branch; jab reset on a lying player still forces `jabreset` during the longer lying time (Melee-like). Fuzz, RDAD-2, R634-3 pass. Seam inside this pass: after item 2 the CPU's shield "down" option (cpuStick 0, 1 + downEdge) spot-dodges on platforms instead of dropping (intended). |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = none, Lucas = none (Needs spec run: both empty, Backlog has 0 [READY] items); Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
-Base: ec8cd9a. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76). The frame-data golden file (section 75) must not change.
-How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at ec8cd9a and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. No two items share a SEARCH line or a function line (checked: item 1 = STATES / deriveState / controlPlayer's crouch lines / the stance line; item 2 = ACTIONS.knockdown / cpuThink; item 3 = actionInput).
+Lanes: Benjamin = M1-MOV-04, M1-MOV-07b; Lucas = M1-CPU-02, M1-ATK-09; Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
+Base: df5712c. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76). The frame-data golden file (section 75) must not change.
+How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at df5712c and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = controlPlayer's dash and neutral branches, startAttack's first pivot line, drawStick's first line, `const TURN_FRAMES`; item 2 = controlPlayer's shield branch, `const STICK`; item 3 = cpuThink; item 4 = ACTIONS.knockdown line, actionPose's runbrake case, `function simStep() {`, simStep's shieldAge line. No two items share a line.
 If a check fails on something your item does not touch, submit `ITEM: SKIPPED <ID>` with the check's JSON instead of adding unrelated fixes: the reviewer traces it.
 
-### 1. [DONE 90e4695] M1-MOV-05a: crouch entry (squat) and stand-up states (ROADMAP M1-MOV-05, part a)
-- Lane: Benjamin | After: none. Edit sites: `STATES` and `deriveState` (`view/index-01.txt`), `isCrouched` stance line in `legTarget` (`view/index-03.txt`), two lines of `controlPlayer` (`view/index-06.txt`). No other item of this pass touches them.
-- Why: section 180 at ec8cd9a: holding down gives p.state 'crouch' on the first update and releasing gives 'idle' at once (trace `crouch x20, idle x12`); there is no `p.crouchT`. Melee has Squat (entry), SquatWait and SquatRv (stand up); crouch cancel works from the first squat frame. Frame counts not found (owner decision 27): estimate SQUAT_FRAMES 3, STANDUP_FRAMES 6 (GDD deviations).
-- Change (6 blocks):
-  1. `view/index-01.txt`. SEARCH `const STATES = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'crouch', 'run', 'dash', 'walk', 'idle'];` -> REPLACE `const STATES = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'squat', 'crouch', 'run', 'dash', 'walk', 'standup', 'idle'];` and a new line after it: `const SQUAT_FRAMES = 3, STANDUP_FRAMES = 6;   // M1-MOV-05a: crouch entry / stand-up frames (estimate, GDD deviations)`
-  2. `view/index-01.txt`. SEARCH `  if (p.crouching) return 'crouch';` -> REPLACE `  if (p.crouching) return p.crouchT <= SQUAT_FRAMES ? 'squat' : 'crouch';   // M1-MOV-05a`
-  3. `view/index-01.txt`. SEARCH `  return Math.abs(p.vx) > 0.5 ? 'walk' : 'idle';` -> REPLACE `  return Math.abs(p.vx) > 0.5 ? 'walk' : (p.standT > 0 ? 'standup' : 'idle');   // M1-MOV-05a`
-  4. `view/index-06.txt` (controlPlayer, before the action check). SEARCH `  p.crouching = false;` -> REPLACE two lines: `  if (!p.crouching) p.crouchT = 0;   // M1-MOV-05a: p.crouching still holds last update's value here` and `  p.standT = Math.max(0, (p.standT || 0) - 1);` then the original `  p.crouching = false;` line.
-  5. `view/index-06.txt`. SEARCH `  p.crouching = p.onGround && inp.down && !attacking && !p.pending && !p.shielding && Math.abs(p.vx) < 1.5;` -> REPLACE: that line unchanged, then `  if (p.crouchT > 0 && !p.crouching) p.standT = STANDUP_FRAMES;   // M1-MOV-05a: released this update` and `  p.crouchT = p.crouching ? (p.crouchT || 0) + 1 : 0;`
-  6. `view/index-03.txt` (legTarget stance). SEARCH `  else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop; }` -> REPLACE `  else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop * Math.min(1, (p.crouchT || SQUAT_FRAMES) / SQUAT_FRAMES); }   // M1-MOV-05a: squat lowers over 3 frames` and a new line `  else if (p.standT > 0 && Math.abs(p.vx) <= 0.5) { st = GROUND_STANCE.crouch; drop = st.drop * p.standT / (STANDUP_FRAMES + 1); }   // M1-MOV-05a: stand-up rises over 6 frames`
-- Pitfall: (a) order in block 5 matters: set `standT` from the OLD `crouchT` before `crouchT` is updated; (b) block 4 must sit before `p.crouching = false;`, which runs every update before the action and stun returns (only the C-stick attack returns earlier), so a hit or an action clears `crouchT` and a stale `standT` runs out by itself; (c) keep `p.crouching` exactly as it is (crouch cancel and the low profile read it from squat frame 1: guard line); (d) add no new movement lock: walking, jumping or attacking out of standup is allowed (deriveState shows 'walk' etc. first); (e) the player literals need no new fields (`|| 0` handles undefined); (f) STATES must list exactly the 20 names (section 148 compares the list).
-- Done when: the 2 TODO lines "M1-MOV-05a:" pass (section 180: squat on updates 1-3 then crouch, standup 6 +-1 then idle, Stick / Brick / Zip; crouchT 1 on the first crouch update; never 'standup' while moving); "M1-MOV-05a (guard)", section 148 (M1-ENG-02, now accepting the 20 states), "Crouch cancel" (section ~20) and "Part A: crouching lowers the capsule top" still pass; G1, G2, G5.
+### 1. M1-MOV-04: pivot (ROADMAP M1-MOV-04)
+- Lane: Benjamin | After: none
+- Why: section 183 at df5712c: the "Basic pivot" branch in controlPlayer needs `inp.sideEdge` to have the opposite sign of `dir`, which never happens (both carry the stick's sign), so `p.pivotT` is never set. Dash right, stick left 1 update, neutral 1 update, C-stick left = an fsmash that moves LEFT (Stick -5.4, Brick -4.4, Zip -6.3 units). Melee pivot: reverse a dash and return to neutral after 1 frame = stand facing the new way while the old dash momentum slides on (the new dash's speed starts on its frame 2).
+- Change (5 blocks):
+  1. `view/index-06.txt` (controlPlayer, dash branch). SEARCH these 10 lines:
+     `      } else if (!p.running || dir !== p.facing) p.dashT = 1;`
+     `      // Basic pivot: dash flick reversed immediately gives short slide facing new dir`
+     `      if (p.dashT === 1 && inp.sideEdge && Math.sign(inp.sideEdge) === -dir) {`
+     `        p.facing = -dir;`
+     `        p.vx = dir * p.s.dash * 0.52;   // residual momentum for pivot attacks`
+     `        p.dashT = 0;`
+     `        p.pivotT = 10;   // usable window for pivot attacks`
+     `      } else {`
+     `        p.vx = dir * p.s.dash; p.facing = dir;`
+     `      }`
+     REPLACE with 4 lines:
+     `      } else if (!p.running || dir !== p.facing) { p.pivotReady = p.dashT > 0 && dir !== p.facing; p.dashT = 1; }   // M1-MOV-04: true = this dash reverses a dash`
+     `      // M1-MOV-04 pivot: on frame 1 of a reversed dash the old dash speed is kept (the new speed starts on frame 2); neutral on the next update = pivot`
+     `      if (p.pivotReady && p.dashT === 1) { p.vx = -dir * p.s.dash; p.facing = dir; }`
+     `      else { p.pivotReady = false; p.vx = dir * p.s.dash; p.facing = dir; }`
+  2. `view/index-06.txt` (controlPlayer, the last branch of the ground movement). SEARCH:
+     `    } else {`
+     `      p.dashT = 0; p.running = false;`
+     `    }`
+     `    if (p.turnT && ++p.turnT > TURN_FRAMES) p.turnT = 0;`
+     REPLACE:
+     `    } else {`
+     `      if (p.pivotReady && p.dashT === 1 && free && !mx) p.pivotT = PIVOT_FRAMES;   // M1-MOV-04: neutral right after a dash reversal = pivot (stands facing the new way; the old momentum slides)`
+     `      p.pivotReady = false; p.dashT = 0; p.running = false;`
+     `    }`
+     `    if (p.turnT && ++p.turnT > TURN_FRAMES) p.turnT = 0;`
+  3. `view/index-05.txt` (startAttack). SEARCH `  if ((p.pivotT || 0) > 0 && (type === 'ftilt' || type === 'jab' || type === 'fsmash')) p.facing = -p.facing;` -> REPLACE with nothing (delete the line: after a real pivot the player already faces the new way; flipping would aim the attack backwards).
+  4. `view/index-04.txt` (drawStick, first line). SEARCH `  if ((p.pivotT || 0) > 3) ctx.globalAlpha = 0.6;` -> REPLACE with nothing (pivots now happen; a see-through fighter reads as intangible, G5).
+  5. `view/index-07.txt`. SEARCH `const TURN_FRAMES = 11;` -> REPLACE that line plus a new line `const PIVOT_FRAMES = 10;   // M1-MOV-04: pivotT after a pivot (marks pivot attacks; estimate, GDD deviations)`.
+- Pitfall: (a) in block 1 the kept speed is the OLD direction, `-dir * p.s.dash` (dir is the new stick direction); (b) set `p.pivotReady` only in the `else if` that restarts the dash, clear it on every other path (blocks 1 and 2), or a stale value turns a later dash into a 1-frame stall; (c) the `simStep` line that counts `q.pivotT` down stays as it is; (d) a dash held in the new direction must still become a normal dash-back on its 2nd update (guard line).
+- Done when: section 183: `M1-MOV-04: pivot ...` (fsmash facing left the whole move, slides >= 15 units right, Stick / Brick / Zip) passes; guards `holding the reversed stick 3 updates is a normal dash-back` and `a 1-update smash turn from a standstill is no pivot` keep passing. G1, G2, G5.
 
-### 2. [DONE 50067ba] M1-DEF-06c: lying time and the CPU's knockdown choice (ROADMAP M1-DEF-06, part c)
-- Verify run 17be435: CI rejection was reviewer-side (old knockdown check stepped only 70 updates); test fixed. Resubmit `edits/rejected/20261210-231832-M1-DEF-06c.md`'s blocks unchanged as `edits/M1-DEF-06c.md`. Anchors still occur once.
-- Lane: Lucas | After: none. Edit sites: `ACTIONS.knockdown` (`view/index-07.txt`), `cpuThink`'s action branch (`view/index-09.txt`). No overlap with items 1 and 3.
-- Why: section 179 at ec8cd9a: with no input a knockdown lasts 29 updates (ACTIONS.knockdown dur 30), then the auto getup; in 200 CPU knockdowns the CPU always took the in-place getup after 29 updates (cpuThink's action branch handles only 'hold' and 'grabbed', so the CPU gives no input lying down). Melee: a player may lie until it acts. Limit not found (owner decision 27): estimate 180 frames (ROADMAP "up to 180 [verify]"), GDD deviations. Both changes land together, or a longer lying time would leave the CPU down 3 seconds every time.
+### 2. M1-MOV-07b: shield drop window (ROADMAP M1-MOV-07, part b)
+- Lane: Benjamin | After: M1-MOV-04 (same function, controlPlayer; submit after item 1 is applied)
+- Why: section 184 at df5712c: on a soft platform ANY analog down edge out of shield drops through (straight-down flick to (0, 1): dropped, no spot dodge), so a spot dodge on a platform is impossible. Melee (SmashWiki "Shield drop"): pressing down too far and too fast from shield is a spot dodge; the drop needs the stick in a narrow Y band, reached slowly or by rolling the stick along the gate into the down-diagonal notch. Estimate (GDD deviations): band SHIELD_DROP_Y = [0.65, 0.75) on the analog stick (touch, pad, CPU); keyboard shield + down stays a drop.
 - Change (2 blocks):
-  1. `view/index-07.txt`. SEARCH `  knockdown:   { dur: 30 },` -> REPLACE `  knockdown:   { dur: 180 },   // M1-DEF-06c: lie until an input, auto getup after 180 (estimate, GDD deviations)`
-  2. `view/index-09.txt`. SEARCH `    if (a.type === 'grabbed' && Math.random() < 0.25) inp.attackPressed = true;` -> REPLACE: that line unchanged, then
-     ```js
-         if (a.type === 'knockdown' && a.t >= 10 && Math.random() < 0.06) {   // M1-DEF-06c: lie a little, then getup / roll toward / roll away / getup attack
-           const k = Math.floor(Math.random() * 4);
-           if (k === 0) cpuStick(inp, 0, -1); else if (k === 1) cpuStick(inp, c.facing, 0); else if (k === 2) cpuStick(inp, -c.facing, 0); else inp.attackPressed = true;
-         }
-     ```
-- Pitfall: (a) a per-frame chance, not a once-per-lying pick: no new CPU memory field is needed, because the knockdown ends on the frame the CPU acts; (b) only set `inp` fields (actionInput's knockdown branch, active from `a.t >= 10`, starts techroll for |stickX| >= 0.6, getupattack for A, getup for up); never call startAction from cpuThink; (c) keep stepAction's `if (a.type === 'knockdown') startAction(p, 'getup');` (the auto getup after 180); (d) do not touch the human input path: a human who presses nothing now lies 180 frames (Melee).
-- Done when: the 2 TODO lines "M1-DEF-06c:" pass (section 179: no input -> 179 +-1 updates lying then getup, Stick / Brick / Zip; A on update 150 -> getupattack; 200 CPU knockdowns: <= 2 auto getups, none before update 10, mean wait 12-60, getup 15-40%, getup attack 15-40%, each roll 10%+); sections 174 (M1-DEF-06a, its loop now 200 updates), 177 (M1-DEF-06b) and the jab-reset checks still pass; G1, G2 (fuzzes vs the CPU).
+  1. `view/index-05.txt`. SEARCH the line starting `const STICK = { activeTouch: 0.12, deadzone: 0.15,` (copy the whole line) -> REPLACE that line plus a new line `const SHIELD_DROP_Y = [0.65, 0.75];   // M1-MOV-07b: analog shield-drop band (stickY, down = +); a flick past it = spot dodge (estimate, GDD deviations)`.
+  2. `view/index-06.txt` (controlPlayer, "Out of shield" block). SEARCH:
+     `    if (inp.downEdge) {`
+     `      // Shield drop: on a soft platform, down out of shield drops through instead of spot dodging.`
+     `      if (p.onSoft) { p.shielding = false; p.dropT = 8; p.onGround = false; p.y += 2; p.vy = 1; return; }`
+     `      startAction(p, 'spotdodge'); return;`
+     `    }`
+     REPLACE:
+     `    // M1-MOV-07b: shield drop = analog stick inside the SHIELD_DROP_Y band (slow press / notch) or a keyboard down press; a flick past the band = spot dodge`
+     `    const sdBand = inp.analog && inp.stickY >= SHIELD_DROP_Y[0] && inp.stickY < SHIELD_DROP_Y[1];`
+     `    if (p.onSoft && (sdBand || (inp.downEdge && !inp.analog))) { p.shielding = false; p.dropT = 8; p.onGround = false; p.y += 2; p.vy = 1; return; }`
+     `    if (inp.downEdge) { startAction(p, 'spotdodge'); return; }`
+- Pitfall: (a) the band test does not need a down edge (a slowly moved stick enters the band one update after crossing 0.6); (b) keep the roll line (`if (inp.sideEdge) ...`) above it unchanged, so a sideways flick still rolls first; (c) keyboard: `inp.analog` is false, keep the down-press drop (section 21 check); (d) main stage (`p.onSoft` false): any down edge is still a spot dodge.
+- Done when: section 184: `M1-MOV-07b: ... flicked straight down to (0, 1) in one update = spot dodge, no drop` passes; both guards keep passing (slow / notch = drop; main stage = spot dodge) and section 21's keyboard shield-drop check. G1, G2. Phone: a slow downward swipe on the stick while holding S drops; a fast full swipe spot-dodges (ROADMAP phone line updated).
 
-### 3. [DONE 339f2da] M1-MOV-02b: up-smash out of run brake (ROADMAP M1-MOV-02, part b)
-- Lane: Lucas | After: none (independent: actionInput's run-brake lines; no other item of this pass edits actionInput).
-- Why: section 181 at ec8cd9a: in 'runbrake', W + J (tap jump off) or C-stick up (Numpad8) on brake frame 4 leaves the player in 'runbrake' with no attack (Stick / Brick / Zip). ROADMAP M1-MOV-02 spec: run brake "can act with jump, shield, upsmash, grab"; part a (226f87b) added shield and grab only.
-- Change (1 block): `view/index-08.txt` (actionInput). SEARCH `  if (a.type === 'runbrake' && p.onGround && inp.grabPressed) { startAction(p, 'grab'); return; }   // M1-MOV-02: standing grab out of run brake` -> REPLACE: that line unchanged, then
-  `  if (a.type === 'runbrake' && p.onGround && ((inp.attackPressed && inp.up) || (inp.cstick && inp.cstick.y < 0 && -inp.cstick.y > Math.abs(inp.cstick.x)))) { p.action = null; startAttack(p, 'usmash', false); return; }   // M1-MOV-02b: up-smash out of run brake (uncharged)`
-- Pitfall: (a) `p.action = null` BEFORE startAttack, or the attack runs under the action; (b) only up + A or C-stick up: A alone stays as it is (guard line); (c) the jump line above stays first, so with tap jump on, pressing up jumps (Melee); (d) `inp.cstick` is an object `{ x, y }` (up = y < 0) or null, as in cpuThink's C-stick line.
-- Done when: the TODO line "M1-MOV-02b:" passes (section 181: usmash on the press update from W + J and from Numpad8, action null, Stick / Brick / Zip); "M1-MOV-02b (guard)", section 178 (M1-MOV-02) and section 162 (M1-MOV-11a) still pass; G1, G2.
+### 3. M1-CPU-02: reaction time, no live fallback (ROADMAP M1-CPU-02)
+- Lane: Lucas | After: none
+- Why: section 185 at df5712c (fixed RNG stream): cpuThink sets `const view = delayed || t;`, so until `reactFrames` updates of history exist (a fresh match, a just-started CPU) every reactive read sees the LIVE target: CPU 5 updates old, human fsmash from 120 away: L1 answers on update 4 (reactFrames 40). The shield-grab line also reads live `t.shielding`: the human raises shield 60 away -> the CPU grabs on update 3 (L1), 1 (L5), 1 (L9). Parked 60 updates (queue full) the fsmash response is already >= reactFrames (guard line).
+- Change (3 blocks, all `view/index-09.txt`, cpuThink):
+  1. SEARCH `  const delayed = M.delay.length >= rf ? M.delay.shift() : null;` -> REPLACE two lines: `  while (M.delay.length > rf) M.delay.shift();   // M1-CPU-02: a lower level (smaller reactFrames) shortens the queue` and then the original line unchanged.
+  2. SEARCH `  const view = delayed || t;   // use delayed if available, else current (own body always current)` -> REPLACE `  const view = delayed;   // M1-CPU-02: reactive reads see the target as it was reactFrames ago, null until that much history exists; own body, spacing (dist / ad from t) and recovery stay live`
+  3. SEARCH the line starting `    if (c.onGround && ad < 75 && (t.shielding || (view && view.shielding) ||` (copy the whole line) -> REPLACE the same line with `t.shielding || ` removed, so the condition reads `(c.onGround && ad < 75 && ((view && view.shielding) || (view && view.attackType && view.attackType.includes('special'))) && Math.random() < cpuLv().grab * 1.7)`; the rest of the line unchanged.
+- Pitfall: (a) every other use of `view` in cpuThink already checks `view &&` first: keep those checks; do not add a `|| t` anywhere; (b) do not touch `dist`, `ad`, `dir` (spacing reads the live target on purpose), the recovery branch or the knockdown branch; (c) keep every dice rate as it is.
+- Done when: section 185: `M1-CPU-02: CPU only 5 updates old ...` and `M1-CPU-02: human raises shield 60 away ...` pass; the guard (parked 60 updates) keeps passing. G1 (the CPU-level checks, section 124, and the CPU fuzz), G2.
+
+### 4. M1-ATK-09: clank and rebound (ROADMAP M1-ATK-09)
+- Lane: Lucas | After: none (independent of item 3: different functions; checked with grep)
+- Why: section 186 at df5712c: there is no hitbox-vs-hitbox test. The lower player index steps first and wins every same-update exchange: P1 jab vs P2 jab point-blank = P2 takes 5%, P1 0%; P1 jab vs P2 fsmash (same first active update) = P2 takes 5% and its fsmash is cancelled. Melee (SmashWiki "Rebound"; ROADMAP reference values): grounded hitboxes that overlap clank; damage difference <= 9 = both rebound, > 9 = only the weaker one rebounds and the stronger attack goes on; the rebounding player first freezes for the stronger attack's hitlag, then rebounds for `ceil(0.559 x (own damage + 10))` frames. Aerials never clank; a grab box wins over a hitbox (no clank).
+- Change (4 blocks):
+  1. `view/index-07.txt`. SEARCH `  knockdown:   { dur: 180 },   // M1-DEF-06c: lie until an input, auto getup after 180 (estimate, GDD deviations)` -> REPLACE that line plus a new line `  rebound:     { dur: 12 },                // M1-ATK-09: clank recoil; startAction passes dur = ceil(0.559 x (own damage + 10)) (SmashWiki "Rebound")`
+  2. `view/index-04.txt` (actionPose). SEARCH `    case 'runbrake': return { arms: A(55, 85, 40, 95), stance: { near: 26, far: -12 }, drop: 14, tilt: 28 * p.facing };` -> REPLACE that line plus a new line `    case 'rebound': return { arms: A(150, 170, 135, 175), stance: { near: -6, far: -26 }, drop: 4, tilt: -16 * p.facing };   // M1-ATK-09: knocked back by the clank`
+  3. `view/index-09.txt`. SEARCH `function simStep() {` -> REPLACE with a new constant and a new function `clankCheck()` (no arguments), then the original `function simStep() {` line. `const CLANK_RANGE = 9;   // M1-ATK-09: Melee priority range (damage difference)`. `clankCheck()` does, for every pair of players i < j:
+     - "clank boxes" of a player q: none unless `q.stocks > 0 && q.hitstop === 0 && q.onGround && !q.attackAir && q.attackType`; else the list `activeHitboxes(q)` (empty outside the active frames), where entry k belongs to `attacks[q.attackType].hitboxes[k]` and its data is `atkData(q, attacks[q.attackType].hitboxes[k])`; drop entries whose data has `grab`.
+     - two boxes overlap when `Math.hypot(b1.x - b2.x, b1.y - b2.y) < b1.r + b2.r`. `da` = the highest `dmg` among player i's boxes that overlap any box of j, `db` the same for j. No overlap: nothing happens.
+     - else `const lag = hitlagFrames(Math.max(da, db));` player i rebounds if `da <= db + CLANK_RANGE`, player j if `db <= da + CLANK_RANGE` (difference <= 9: both; else only the weaker one). Rebound of q with its own damage d: `startAction(q, 'rebound', { dur: Math.ceil(0.559 * (d + 10)) }); q.hitstop = lag; q.vx = 0;`
+     - once per clanking pair: `emit('sfx', 'block');` and `emit('particles', (x of i + x of j) / 2, (y of i + y of j) / 2 - 20, 6, 0, ['#fff', '#ffe066']);`
+  4. `view/index-09.txt` (simStep). SEARCH `  players.forEach(q => { q.shieldAge = q.shielding ? (q.shieldAge || 0) + 1 : 0; if (q.pivotT > 0) q.pivotT--; });` -> REPLACE that line unchanged plus a new line `  clankCheck();   // M1-ATK-09: all hitbox-vs-hitbox clanks of this update, before any player's hits`
+- Pitfall: (a) the check must run once, before the `players.forEach(p => {` step loop, not inside it (inside, P1's hit cancels P2's move before P2's boxes are seen); (b) `startAction` already ends the attack (attackFrame 0, attackType null); do not call it for the winner of a > 9 clank: its attack continues and may hit the rebounding player in the same update; (c) aerials: `p.attackAir` is true for an attack started in the air, skip those even if they land; (d) the test reads `hitstop` after the update, which the step loop has counted down once: set `q.hitstop = lag`, not `lag - 1`.
+- Done when: section 186: `jab vs jab ... both rebound`, `jab (5%) vs fsmash (18%) ... only P1 rebounds`, `the rebound action has its own pose` pass; the aerial guard keeps passing. G1, G2, G5 (section 76 pose distinctness).
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
@@ -77,19 +119,19 @@ If a check fails on something your item does not touch, submit `ITEM: SKIPPED <I
 79. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
-83. M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 0** (spec run ec8cd9a: both waiting drafts became items 1 and 2 of this pass, M1-MOV-02b item 3. 3 items for 2 lanes plus Harper's drafts; the verify run refills from the next spec run).
+83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
+**[READY] count: 0** (spec run df5712c: 4 of 5 waiting drafts became items 1-4, M1-HIT-01 closed without code; 4 items for 2 lanes; when a lane empties, it drafts per owner decision 30b).
 85. M1-ATK-02: DONE 71c262d (parts a-c; rapid-jab finisher left for M2 fighter kits).
 86. M1-DEF-06 part c: item 2 of this pass (spec run ec8cd9a). Was: Melee lying time (lie until an input; auto getup after a maximum) together with a CPU knockdown choice in cpuThink's action branch (today the CPU gives no input in knockdown, so a longer lying time would leave it down: both must land in one item).
 84. CPU platform play (after item 1): the CPU never jumps UP to a platform target either (its jump dice need `ad > 70` and aim at nothing); candidate for M1-CPU-07 / the reaction-time draft.
 81. Golden frame data (section 75): regenerated at spec run 523e338, FRAMEDATA_EXPECTED emptied.
 
 ## Next for Harper to draft (in order)
-1. M1-MOV-04 pivot and smash-turn dash timing (tilt turn DONE; ROADMAP M1-MOV-04 done-when: pivot fsmash moves >= 15 units in the old direction while facing the new one).
-2. M1-CPU-02-2 reaction time, redrafted with the exact cpuThink lines (read the rejection note in proposals/rejected/*-M1-CPU-02.md and Backlog 83).
-3. M1-MOV-07b shield drop window (platform-drop part DONE; ROADMAP M1-MOV-07: shield + down inside a notch window; keyboard shield + down).
-4. M1-HIT-01 crouch cancel tied to squat / crouch (after item 1: check what is still missing against its ROADMAP done-when, CC kb 100 -> 66.7 no tumble, 130 -> 86.7 tumble).
-5. M1-ATK-06 (next TODO M1 attack item; read its ROADMAP entry).
+1. M1-ATK-06 throw facing (bthrow turns the thrower) and grab-reversal: redraft; both CI rejections were anchor 3 (`emit('sfx', 'throw');` copied with the wrong leading spaces). Copy whole lines from view/index-07.txt.
+2. M1-ATK-07 smash charge frame (`chargeFrame`): redraft; anchor 1 paraphrased the fsmash line of `attacks` (view/index-02.txt): copy it exactly.
+3. M1-GRAB-03 grab vs grab, grab immunity, regrab (same-frame part DONE; read its ROADMAP entry for what is left).
+4. M1-CPU-05 CPU DI and SDI by level (after item 3 lands: reactive reads go through `view`).
+5. M1-MOV-11 jumps out of states (the per-row table, Backlog 74).
 
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.
