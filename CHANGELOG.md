@@ -1,3 +1,9 @@
+## 2026-12-11T10:32:07-06:00 [REVIEW] verify run, reviewed 85aac0c
+- Health OK: index.html 3166 lines, check.sh OK, no DEV_RULES violations.
+- Tests 723/723: M1-DEF-01c VERIFIED 73a265f (section 194 TODO -> check()); ROADMAP M1-DEF-01 DONE 73a265f.
+- M1-CPU-05 rejected twice (161911, 162027) by a reviewer-side test: section 124 compared the now-numeric `di` with the old booleans. Fixed the test; the 162027 edit trial-applies to 723/723 with all 4 section 189 TODOs passing. Benjamin: resubmit unchanged.
+- No refill: Benjamin (M1-CPU-05) and Lucas (M1-TECH-06) still open; Backlog has 0 [READY]. Left for the spec run: proposals/M1-ATK-10-2.md.
+
 ## 2026-12-11T10:19:57-06:00 [IMPLEMENT] M1-DEF-01c
 - BIND_ACTIONS includes lightShield so the Controls screen can rebind it
 - controls HTML adds the c-lightShield button

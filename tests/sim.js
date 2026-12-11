@@ -3930,8 +3930,8 @@ function poseOf(g, q) {
 {
   const g = boot(); const rows = tryVal(() => g.opt('CPU_LEVELS10'));
   const fields = ['aggro', 'tech', 'grab', 'shield'];
-  const mono = Array.isArray(rows) && rows.length === 10 && rows.every((r, i) => i === 0 || (fields.every(k => r[k] >= rows[i - 1][k]) && r.recoverFail <= rows[i - 1].recoverFail && (r.di || !rows[i - 1].di)));
-  const old = Array.isArray(rows) && [[2, 0], [5, 1], [8, 2]].every(([L, o]) => { const a = rows[L - 1], b = g.opt('CPU_LEVELS')[o]; return ['aggro', 'tech', 'grab', 'shield', 'recoverFail', 'di'].every(k => a[k] === b[k]); });
+  const mono = Array.isArray(rows) && rows.length === 10 && rows.every((r, i) => i === 0 || (fields.every(k => r[k] >= rows[i - 1][k]) && r.recoverFail <= rows[i - 1].recoverFail && +r.di >= +rows[i - 1].di));   // di: boolean before M1-CPU-05, a chance 0-1 after
+  const old = Array.isArray(rows) && [[2, 0], [5, 1], [8, 2]].every(([L, o]) => { const a = rows[L - 1], b = g.opt('CPU_LEVELS')[o]; return ['aggro', 'tech', 'grab', 'shield', 'recoverFail'].every(k => a[k] === b[k]); });   // di left out: M1-CPU-05 replaces the old on/off DI
   const mapped = [0, 1, 2].map(l => { const h = boot(); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: l } }); return tryVal(() => h.opt('cpuLevelNum()')); });
   const t = boot(1280, 720, { noStart: true }); const lv0 = tryVal(() => t.opt('cpuLevelNum()')); for (let i = 0; i < 3; i++) t.tapBtn('m-lvl'); const lv3 = tryVal(() => t.opt('cpuLevelNum()'));
   const san = tryVal(() => [t.opt('sanitizeSettings')({ cpuLevel: 7 }).cpuLevel, t.opt('sanitizeSettings')({ cpuLevel: 11 }).cpuLevel]);
@@ -5872,7 +5872,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   check('M1-DEF-01b (guard): the hard shield (KeyL) keeps 7 HP, 6 frames, defender 4.10, attacker 3.785', Math.abs(H.lost - 7) < 0.01 && H.stun === 6 && Math.abs(H.vvx + 4.1) < 0.01 && Math.abs(H.avx - 3.785) < 0.01, JSON.stringify(H));
 }
 
-// ---------- 194. ROADMAP M1-DEF-01c: the light shield key is remappable (spec run 9c7ab8b) ----------
+// ---------- 194. ROADMAP M1-DEF-01c: the light shield key is remappable (verified at review 85aac0c) ----------
 // ROADMAP M1-DEF-01: "a second shield key (`;` by default, remappable)". After M1-DEF-01a the key exists in KEYMAP_1P only; the Controls
 // screen binds the actions in BIND_ACTIONS through one <button id="c-<action>"> each. Measured at 9c7ab8b: no 'lightShield' action, no button.
 {
@@ -5882,7 +5882,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   g.keys.Semicolon = true; steps(g, 3); remap.oldKey = v.shielding; g.keys.Semicolon = false;
   const RC = g.opt('refreshControls'); if (typeof RC === 'function') { try { RC(); } catch (e) {} }
   remap.label = g.el('c-lightShield').textContent; remap.button = html.includes('<button id="c-lightShield"></button>');
-  todo('M1-DEF-01c: with the 1P binding lightShield = KeyO, KeyO raises a light shield (shieldPress 0.3), Semicolon no longer shields, the Controls screen has <button id="c-lightShield"> labelled "lightShield: KeyO"', remap.sh === true && remap.press === 0.3 && remap.oldKey === false && remap.button && remap.label === 'lightShield: KeyO', JSON.stringify(remap));
+  check('M1-DEF-01c: with the 1P binding lightShield = KeyO, KeyO raises a light shield (shieldPress 0.3), Semicolon no longer shields, the Controls screen has <button id="c-lightShield"> labelled "lightShield: KeyO"', remap.sh === true && remap.press === 0.3 && remap.oldKey === false && remap.button && remap.label === 'lightShield: KeyO', JSON.stringify(remap));
 }
 
 // ---------- 195. ROADMAP M1-TECH-06: amsah tech (spec run a1d5b66) ----------
