@@ -164,7 +164,7 @@ const KEYMAPS_2P = [ // P1 has jump
     shield: ['Numpad3', 'Slash', 'ShiftRight'], grab: ['Numpad0', 'Semicolon'], mod: ['AltRight'] }
 ];
 function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
-const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown', 'mod'];
+const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'lightShield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown', 'mod'];
 function activeKeymap(set) {
   const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
   const out = Object.assign({}, base);
