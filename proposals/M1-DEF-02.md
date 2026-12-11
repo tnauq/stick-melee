@@ -16,3 +16,5 @@ Edit sites: drawStick shield arc (view/index-04.txt), hitTest or applyHit shield
     if (powershield) { victim.powershieldT = 12; victim.flash = 6; emit('powershield', victim.id); }
     else victim.shieldHP -= dmg * SHIELD_DMG_MULT;   // Melee: blocked hits damage the shield, not your %
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-11T07:24:36-06:00 OK (2 anchors unique, M1-DEF-02 is TODO)
