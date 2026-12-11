@@ -5950,10 +5950,11 @@ function acLandAt(fighter, move, L, heavy = false) {
   check('M1-ATK-10 (guard): the fair still connects on update 6 (P1 victim)', N.hit[1] === 6, JSON.stringify(N));
 }
 
-// ---------- 198. ROADMAP M1-DEF-02: shield pokes (a) and shield tilting (b) (spec run d7a0cbf) ----------
-// Measured at d7a0cbf: a shielding Stick at 12 shield HP (bubble radius ~21 around (x, y - 18 + leg.drop) = y - 14) blocks a fair whose
-// first circle (r 16) is centred 55 above the victim's x / y, although that circle only touches the head (hurt capsule head at y - 46, r 14)
-// and misses the bubble by ~4: applyHit blocks every hit on a shielding victim. Melee: a hitbox that misses the shrunken bubble hits
+// ---------- 198. ROADMAP M1-DEF-02: shield pokes (a, VERIFIED 6ec5efa at spec run 2441fca) and shield tilting (b) (spec run d7a0cbf) ----------
+// Measured at d7a0cbf: a shielding Stick at 12 shield HP (bubble radius ~21 around (x, y - 18 + leg.drop) = y - 14) blocks every hit,
+// also a fair from an attacker pinned 30 behind / 25 above whose connecting circle reaches only the head (applyHit blocked every hit on a
+// shielding victim). Corrected at spec run 2441fca: the circle positions are taken after updateArms inside simStep; with the attacker
+// 7 above (first version of this test) the circle still overlapped the bubble; 25 above it pokes, 20 above it is blocked. Melee: a hitbox that misses the shrunken bubble hits
 // the body (shield poke); tilting the shield toward it covers it.
 {
   const poke = (hp, inp) => {
@@ -5962,22 +5963,58 @@ function acLandAt(fighter, move, L, heavy = false) {
     v.x = pl.x + pl.w / 2; v.facing = -1; v.hp = 0; v.shielding = true; v.shieldHP = hp; v.input = Object.assign({ stickX: 0, stickY: 0, analog: false, shieldPress: 1 }, inp || {});
     steps(g, 2); v.shielding = true; v.shieldHP = hp;
     const vx = v.x, vy = v.y; a.facing = 1;
-    Object.assign(a, { x: vx - 30, y: vy - 7, vx: 0, vy: 0, onGround: false, jumps: 1 });
+    Object.assign(a, { x: vx - 30, y: vy - 25, vx: 0, vy: 0, onGround: false, jumps: 1 });
     g.startAttack(a, 'fair');
     let sh0 = v.shieldHP, blocked = false;
-    for (let f = 0; f < 14; f++) { if (!a.hitstop) { a.x = vx - 30; a.y = vy - 7; a.vy = 0; } v.x = vx; g.update(); if (v.shieldHP < sh0 - 1e-9 && v.hp === 0) blocked = true; sh0 = v.shieldHP; }
+    for (let f = 0; f < 14; f++) { if (!a.hitstop) { a.x = vx - 30; a.y = vy - 25; a.vy = 0; } v.x = vx; g.update(); if (v.shieldHP < sh0 - 1 && v.hp === 0) blocked = true; sh0 = v.shieldHP; }
     return { hp: v.hp, blocked, shielding: v.shielding, shieldHP: +v.shieldHP.toFixed(2) };
   };
   const P10 = poke(12), FULL = poke(60), UP = poke(12, { analog: true, stickY: -0.6 }), KBUP = poke(12, { analog: false, stickY: -1 });
-  todo('M1-DEF-02a: shield poke: a fair circle centred 55 above a 12-HP shielding victim (touches the head, misses the bubble by ~4) hits it: hp > 0, not blocked', P10.hp > 0 && !P10.blocked, JSON.stringify(P10));
+  check('M1-DEF-02a: shield poke: a fair from 30 behind / 25 above a 12-HP shielding victim (its connecting circle misses the bubble) hits it: hp > 0, not blocked', P10.hp > 0 && !P10.blocked, JSON.stringify(P10));
   check('M1-DEF-02 (guard): the same fair against a full (60 HP) hard shield is blocked: hp 0, shield damaged', FULL.hp === 0 && FULL.blocked, JSON.stringify(FULL));
-  todo('M1-DEF-02b: shield tilt: the analog stick held up at 0.6 (full tilt) moves the 12-HP bubble up ~0.4 x (42 - 21) = 8.4 and the same fair is blocked (hp 0, shield damaged), while untilted it pokes', UP.hp === 0 && UP.blocked && P10.hp > 0, JSON.stringify({ UP, untilted: P10 }));
+  todo('M1-DEF-02b: shield tilt: the analog stick held up at 0.6 (full tilt) moves the 12-HP bubble up ~0.4 x (42 - 21) = 8.4 and the same fair (25 above) is blocked (hp 0, shield damaged), while untilted it pokes', UP.hp === 0 && UP.blocked && P10.hp > 0, JSON.stringify({ UP, untilted: P10 }));
   const g = boot(); const sc = g.opt('shieldCentre'), v = p(g, 1);
   const c0 = tryVal(() => { v.shieldHP = 10; v.input = { analog: true, stickX: 0.3, stickY: 0, shieldPress: 1 }; const c = sc(v); return [+(c.x - v.x).toFixed(2), +(c.y - v.y).toFixed(2)]; });
   const ck = tryVal(() => { v.input = { analog: false, stickX: 1, stickY: 0, shieldPress: 1 }; const c = sc(v); return [+(c.x - v.x).toFixed(2), +(c.y - v.y).toFixed(2)]; });
   const drop = (v.leg ? v.leg.drop : 0);
   todo('M1-DEF-02b: shieldCentre(p): analog stickX 0.3 at 10 shield HP = half tilt: x offset 0.5 x 0.4 x (42 - 20.33) = 4.33, y = -18 + leg.drop; keyboard (analog false) never tilts', !!c0 && Math.abs(c0[0] - 4.33) < 0.02 && Math.abs(c0[1] - (-18 + drop)) < 0.01 && !!ck && ck[0] === 0, JSON.stringify({ c0, ck, drop }));
-  todo('M1-DEF-02b: a keyboard up (analog false, stickY -1) does not tilt: the 12-HP shield is still poked', KBUP.hp > 0 && !KBUP.blocked, JSON.stringify(KBUP));
+  check('M1-DEF-02b (guard): a keyboard up (analog false, stickY -1) does not tilt: the 12-HP shield is still poked', KBUP.hp > 0 && !KBUP.blocked, JSON.stringify(KBUP));
+}
+
+// ---------- 199. ROADMAP M1-EDGE-21: a grounded-only action ends when the player leaves the ground (owner decision 32d, spec run d7a0cbf) ----------
+// Measured at 2441fca: a Stick lying in knockdown 6 from the right edge with kbVx 6 slides off and falls the whole way in 'knockdown'
+// (CPU on: the knockdown choice starts a techroll in mid-air) and loses a stock. Melee: sliding off the edge cancels the grounded state
+// into a normal fall (edge cancel). This is what rejected M1-ATK-10 three times (Brick fsmash KO 20%).
+{
+  const slide = (type, cpu) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 2, stage: 'battlefield' } }); g.setCpu(false); ground(g);
+    const v = p(g, 1), a = p(g, 0), m = g.platforms()[0]; a.x = m.x + 60; v.x = m.x + m.w - 6; v.facing = -1;
+    g.startAction(v, type, type === 'techroll' || type === 'roll' ? { dir: 1 } : undefined); v.vx = 0; v.kbVx = 6; g.setCpu(!!cpu);
+    let off = -1, act = null;
+    for (let i = 0; i < 40; i++) { g.update(); if (off < 0 && !v.onGround && !v.ledge) off = i; if (off >= 0 && i === off + 3) act = v.action ? v.action.type : null; }
+    return { off, act, helpless: !!v.helpless, jumps: v.jumps };
+  };
+  const rows = ['knockdown', 'getup', 'tech', 'spotdodge'].map(t => [t, slide(t)]);
+  const bad = rows.filter(([t, r]) => !(r.off >= 0 && r.act === null && !r.helpless && r.jumps >= 1));
+  todo('M1-EDGE-21: knockdown / getup / tech / spot dodge pushed off the right edge by kbVx 6: 3 updates after leaving the ground the player has no action (normal fall), is not helpless and keeps its air jump', bad.length === 0, JSON.stringify(Object.fromEntries(rows)));
+  const C = slide('knockdown', true);
+  todo('M1-EDGE-21: a level-2 CPU lying at the edge and pushed off is in no action 3 updates after leaving the ground (no mid-air techroll)', C.off >= 0 && C.act === null, JSON.stringify(C));
+}
+
+// ---------- 200. ROADMAP M1-CPU-03: damage per minute rises with the CPU level (owner decision 32c, spec run d7a0cbf) ----------
+// Seed-robust form: 16 fixed seeds x 3600 updates per level, CPU (slot 1) vs an idle Stick; no level may deal more than 10% less than
+// the level below, and level 10 deals >= 1.3x level 1. Measured at 2441fca: 2923 3569 3585 3674 3794 4186 3773 4484 4520 4389.
+{
+  const saved = seed, dmg = [];
+  for (let L = 1; L <= 10; L++) { let d = 0;
+    for (let r = 0; r < 16; r++) { seed = 1000 + L * 7 + r * 131;
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, cpuLevel: L, stage: 'battlefield' } }); g.setCpu(true); ground(g);
+      const v = p(g, 0); let last = v.hp;
+      for (let f = 0; f < 3600; f++) { g.update(); if (v.hp > last) d += v.hp - last; last = v.hp; if (v.stocks < 4 || v.hp > 150) { v.hp = 0; last = 0; v.stocks = 4; } } }
+    dmg.push(Math.round(d)); }
+  seed = saved;
+  const dips = dmg.filter((d, i) => i > 0 && d < dmg[i - 1] * 0.9).length;
+  check('M1-CPU-03: damage dealt to an idle Stick (16 seeds x 3600 updates) never drops more than 10% from one level to the next, and level 10 deals >= 1.3x level 1', dips === 0 && dmg[9] >= 1.3 * dmg[0], dmg.join(' '));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -65,6 +65,13 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
     b. **Order for freshness.** [READY] specs quote exact index.html lines, which go stale as other items land. The Backlog lists first the items whose edit sites overlap no open lane item; items touching lines an open item changes go last.
     c. **Re-check before handing out.** The verify run, before moving a [READY] item into a lane, re-checks every anchor with `grep -cF` (exactly 1) and runs `node tests/sim.js` to confirm the item's TODO lines still fail (guards pass). A small reviewer-side fix (an anchor changed by a landed item) is made on the spot; otherwise the item is marked "Needs spec run" and the next [READY] item is taken.
 
+## Owner decisions (2026-12-11 afternoon, binding; given by the owner in a spec-reviewer session)
+32. **Design decisions that unblock the Backlog.**
+    a. **M1-EDGE-12: test hits after every player has stepped** (Melee order): every player steps first, then one pass tests all hitboxes against everyone's updated hurtboxes and applies them (with M1-ATK-10's queue). Timing tests that move by one update are re-baselined by the reviewer.
+    b. **M1-HIT-05: keep "away from the attacker centre" as the default** and defer per-hitbox `flip` overrides to the M2 fighter kits that need one. No change now.
+    c. **M1-CPU-03 damage rule: seed-robust test.** 16 fixed seeds x 3600 updates per level; no level more than 10% below the level beneath it; level 10 >= 1.3x level 1.
+    d. **Sliding off the edge ends a grounded-only action** (knockdown, getup, getup attack, jab reset, tech, techroll, roll, spot dodge, landing lag, shield release) and the player falls normally, able to act (Melee edge cancel). Item M1-EDGE-21.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -672,7 +679,7 @@ done when: tests at press 0.3 and 1.0: radius, drain per frame and pushback diff
 phone: the S button is hard. Long-press-and-slide-down on S (a vertical slider) gives light shield. This needs M1-TOUCH-05 for space.
 
 ### M1-DEF-02 Shield tilting and shield pokes
-status: ASSIGNED d7a0cbf (Lucas, REVIEW items 2 = M1-DEF-02a shield poke, 3 = M1-DEF-02b analog tilt; section 198; tilt 0.4 x (42 - radius), analog only, GDD deviations)
+status: ASSIGNED d7a0cbf (part a DONE 6ec5efa, verified spec run 2441fca: shieldCentre / shieldPoked, poke flag skips the block, section 198 check(); part b = M1-DEF-02b analog tilt, Lucas; tilt 0.4 x (42 - radius), analog only, GDD deviations)
 area: def   deps: M1-DEF-01   size: S
 why: In Melee, moving the stick while shielding moves the bubble in that direction, covering a poke. A shrunken shield exposes parts of the hurtbox (shield poke). The shield bubble already shrinks; check that a hitbox can hit a hurtbox outside the bubble.
 spec: The shield bubble centre is offset by the stick direction × 0.4 × (max radius − current radius) [verify]. A hit is blocked only if its hitbox circle overlaps the bubble. Otherwise it hits the hurtbox (shield poke).
@@ -746,7 +753,7 @@ spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'fre
 done when: tests per effect: the status lasts the formula's frames at 0% and 100%, mashing reduces it, and the victim is actionable after.
 
 ### M1-HIT-05 Hitbox angle flipping (reverse hit)
-status: TODO (draft M1-HIT-05 rejected at spec run d7a0cbf: no source for the Melee direction rule. Today every hit goes away from the attacker centre, so "dsmash back circle sends backward" already holds; a redraft must cite the Melee rule (SmashWiki "Reverse hit" / "Angle") and list each move whose direction would change, with a test that measures one such change; its edit site (the hit-loop opts `setKB: ah.setKB }`) is changed by M1-DEF-02a: draft after it lands)
+status: DROPPED for M1 (owner decision 32b, 2026-12-11: the default stays "away from the attacker centre", which already sends the dsmash back circle backward; per-hitbox `flip` overrides come with the M2 fighter kits that need one. Draft rejected at spec run d7a0cbf)
 area: hit   deps: -   size: S
 why: Melee hitboxes send toward the attacker's facing by default, but some hit in the direction from the hitbox centre to the victim ("auto-link" or "reverse hit" rules). Our angles are "relative to away from attacker".
 spec: Per hitbox `flip`: 'facing' (default), 'away' (direction from the attacker's centre), 'reverse' (toward the attacker). The dsmash back circle uses 'away' so both sides hit outward.
@@ -879,7 +886,7 @@ spec: The CPU sees a delayed copy of the world (`world snapshot` from `reactFram
 done when: test: the CPU's shield response to a fsmash comes ≥ `reactFrames` after the smash starts, measured per level.
 
 ### M1-CPU-03 CPU levels 1-9 + 10 (Pro) with Easy/Normal/Hard mapping
-status: TODO (table, mapping and menu verified 634a977, section 124. Draft M1-CPU-03 rejected at spec run d7a0cbf (no concrete change). Measured at d7a0cbf, damage to an idle Stick over 8 seeds x 3600 frames, L1..L10: 1570 1585 1726 1985 1871 2046 2248 2254 2179 2223: only L4->L5 (-5.7%) breaks the 5% tolerance; the dice test is seed-sensitive, so the reviewer decides the measurement (seeds, length) before any code change; tech / recovery rates not yet measured)
+status: TODO (table, mapping, menu verified 634a977, section 124. Damage part DONE as a check() at spec run d7a0cbf under owner decision 32c (section 200: 16 seeds, <= 10% dips, L10 >= 1.3x L1; measured 3163 3074 3499 3848 4101 4050 4200 4529 4377 4570). Left: tech rate and recovery rate monotonic (reviewer measurement first). Draft rejected at spec run d7a0cbf)
 area: cpu   deps: M1-CPU-02   size: M
 why: Owner decision 9.
 spec: `CPU_LEVELS` becomes 10 entries with tuned fields (aggro, tech, grab, shield, recoverFail, di, sdi, reactFrames, techSkill, edgeguard, comboDepth). Settings migrate: Easy → 2, Normal → 5, Hard → 8. The title shows "CPU Lv 1-10". Existing tests that use Easy/Normal/Hard use levels 2/5/8.
@@ -1178,7 +1185,7 @@ spec: Changing fighter, stage or rules must be impossible mid-match (only from t
 done when: tests: a sim hash is unaffected by changing audio/video settings mid-pause.
 
 ### M1-EDGE-12 Hit on the frame a move ends or an action starts
-status: TODO (see finding below; fixed together with M1-ATK-10)
+status: TODO (design: owner decision 32a, test all hits after every player stepped; after M1-ATK-10; next for Harper)
 area: hit   deps: -   size: S
 spec: Order-of-operations bugs: a hit arriving on the same frame the victim starts a roll (intangible from frame 4: the hit should land), the same frame a ledge grab happens (the grab gives intangibility next frame? or this frame? [verify]), the same frame a player lands (landing lag vs hitstun).
 done when: a table of each case with the expected Melee outcome and a test per row.
@@ -1234,6 +1241,13 @@ done when: a test stubbing an AudioContext `suspended` → `running` transition 
 
 ## M1 animation and readability (pillar 3)
 
+
+### M1-EDGE-21 Sliding off the edge ends a grounded-only action
+status: ASSIGNED 2441fca (Benjamin, before M1-ATK-10; section 199)
+area: hit   deps: -   size: S
+why: found at spec run d7a0cbf while checking M1-ATK-10's rejections: a player lying in knockdown at the edge with leftover knockback slides off and falls the whole way in 'knockdown' (a CPU starts a techroll in mid-air), unable to act, and loses a stock. Only 'landing' and 'shieldrelease' end when the player leaves the ground today.
+spec: owner decision 32d: leaving the ground ends knockdown, getup, getupattack, jabreset, tech, techroll, roll, spotdodge, landing, shieldrelease; the player falls normally (jumps kept, not helpless).
+done when: section 199: each of these pushed off the edge has no action 3 updates later and keeps its air jump; the level-2 CPU case too; M1-ATK-10's KO check passes with M1-ATK-10 applied.
 ### M1-ART-01 Pose set for every new movement state
 status: TODO (poses ship with each state's item: run turnaround (item 37), ceiling tech (item 38), teeter (item 13) are in their specs and section 76 checks them; squat / crawl / run brake / moonwalk / respawn-platform poses wait for those blocked items)
 area: art   deps: M1-MOV-01..12   size: M

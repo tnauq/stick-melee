@@ -1,3 +1,11 @@
+## 2026-12-11T14:45:00-06:00 [REVIEW] spec run (owner session follow-up), reviewed 2441fca
+- Owner decision 32 recorded in ROADMAP.md (owner answered the open design questions): a M1-EDGE-12 tests hits after every player stepped; b M1-HIT-05 keeps "away", DROPPED for M1; c M1-CPU-03 damage rule is seed-robust (16 seeds, <= 10% dips, L10 >= 1.3x L1); d sliding off the edge ends grounded-only actions.
+- Health OK, tests 735/735 (TODO 0/6). Violations: none.
+- M1-ATK-10 FAILED 3x (edit files 191348, 201440, 201614): the edits matched the spec; each failed only `Brick fsmash KOs a recovering Stick` (20%). Root cause reproduced at 2441fca without the edit: a lying player pushed off the edge falls in 'knockdown' (CPU techrolls in mid-air) and dies. New blocker item M1-EDGE-21 (Benjamin item 1, section 199); M1-ATK-10 After it, to be resubmitted unchanged.
+- M1-DEF-02a VERIFIED 6ec5efa: diff = spec. Its test was wrong (circle positions read before updateArms; the 0.28 shield drain counted as a block): fixed, promoted to check(). M1-DEF-02b now After none.
+- M1-CPU-03: section 200 damage check() added (passes: 3163 3074 3499 3848 4101 4050 4200 4529 4377 4570); tech / recovery rates left. M1-HIT-05 DROPPED for M1. GDD deviation row: edge cancel of grounded actions.
+- Lanes: Benjamin = M1-EDGE-21, M1-ATK-10; Lucas = M1-DEF-02b; Harper = drafting (M1-EDGE-12 first). [READY] 0/6, 0 new: Backlog short (header).
+
 ## 2026-12-11T13:40:00-06:00 [REVIEW] verify run, reviewed 8991d7b
 - Health OK (index.html 3188 lines), tests 732/732, TODO 0/6; no DEV_RULES violations.
 - 0 verified. M1-DEF-02a landed (6ec5efa) but TODO fails: swept hitbox connects at the end point, which overlaps the bubble (measured dist 25 < 32.95); left for the spec run.
