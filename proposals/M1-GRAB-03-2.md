@@ -15,3 +15,5 @@ Edit sites: stepAction grab case and release points (view/index-07.txt), simStep
 <<<<<<< ANCHOR view/index-09.txt
   players.forEach(q => { q.shieldAge = q.shielding ? (q.shieldAge || 0) + 1 : 0; if (q.pivotT > 0) q.pivotT--; });
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-11T00:14:38-06:00 OK (2 anchors unique, M1-GRAB-03 is TODO)
