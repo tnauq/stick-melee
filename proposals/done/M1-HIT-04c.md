@@ -17,3 +17,4 @@ function pushStale(p, move) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-11T17:16:34-06:00 OK (3 anchors unique, M1-HIT-04c is TODO)
+# REVIEWED 2026-12-11T17:50:00-06:00 -> item 5 (rewritten: 6 SEARCH/REPLACE blocks; freeze applied after the normal launch so the block slides with kbVx / kbVy, no hitstun / DI / ASDI; any hit breaks it; timer 60 + 0.5 x % instead of 120 + 0.8 x %; mash SLEEP_MASH; TODO tests section 205)

@@ -1,27 +1,26 @@
 # Stick Melee Review
-Reviewed commit: a3481a8   Review time: 2026-12-11T18:30:00-06:00   Run: verify
-Last spec run: fca5066
-Health: OK (index.html 3200 lines: M1-ATK-10 dd59664 and M1-DEF-02b b10c795 via apply-edits; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 746/746 (node tests/sim.js; M1-HIT-04a's 4 lines promoted to check(); M1-HIT-10 fixture fixed)
-Roadmap: M0 48/49, M1 104/129 (owner decision 34: 7 M1 items moved out, marked DROPPED for M1), M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 5e80c1b: none (implementer commits 66afd40, 3bc5a33 create edits/ and proposals/ files only; apply / state commits; no other commits).
-Needs spec run: Backlog empty (0 [READY]; 89 moved to item 4 at verify run a3481a8). Owner decision 34 (2026-12-11 night): every remaining M1 item is completed in M1 except 7 moved to M2 / M3 (ROADMAP header). Unblocked now: M1-EDGE-06..09 (headless Chromium), M1-HUD-04 input display, M1-MOV-09 moonwalk, M1-MOV-13, the CPU items 03 rest / 04 / 06-10, M1-INP-02 rest, M1-ENG-02 part 2, M1-ART-01 / 02. The next spec run tops up to 6 from these and Harper's drafts.
+Reviewed commit: e60b00a   Review time: 2026-12-11T17:50:00-06:00   Run: spec
+Last spec run: e60b00a
+Health: OK (index.html 3213 lines, unchanged since a3481a8; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 749/749 (node tests/sim.js; 3 new guard check()s; todo 0/15: 5 open lane lines + 10 new TODO lines for items 5-6 and [READY] 90-92)
+Roadmap: M0 48/49, M1 104/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10
+DEV_RULES violations since a3481a8: none (STATE.md: no implementer submissions, no other commits).
+Backlog: 3 [READY] (90-92, all new this run; owner decision 31a caps new [READY] specs at 3 per run, the next spec run adds up to 3 more).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| M1-ATK-10 | VERIFIED dd59664 | Diff = the 3 spec blocks exactly (hitEvents / queueHit, the one queued call, the apply line after the loop); no test-only code. Section 197 both trade lines pass (12% each on update 6, sides swapped identical): promoted to check(). |
-| M1-DEF-02b | VERIFIED b10c795 | Diff = the 5 spec blocks exactly. The section 198 tilt TODO was WRONG: it wrote `v.input` on P2, which readInput overwrites every update (shield not held, shielding false both ways). Rewritten with a stubbed pad on P1 (R held, stick y -0.6): at b10c795 the tilted shield blocks (hp 0, shield 12 -> 1.64, still shielding, grounded), untilted is poked (hp 12); at b10c795^ both are poked. Promoted with the shieldCentre line. |
-| M1-HIT-04a | VERIFIED 4cf90ce | Diff = the spec blocks (ACTIONS line, stepAction, actionInput mash, applyHit sleep block, sleepFrames, actionPose); no test-only code. Cosmetic: the ACTIONS block put the new line's comment after the old respawn line's text (respawn comment lost), harmless. Section 202: 91 / 190 frames, mash < 0.6x, wake on hit (hitstun 26), own pose: promoted to check(). |
-| M1-EDGE-12 | REJECTED (reviewer side) | edits/rejected/20261211-231547: M1-EDGE-12's 2 TODO lines pass with the edit, but M1-HIT-10 failed (gAir true, aGround false). Cause: the test pinned the 'airborne' victim at y = a.y, onGround false; now the victim steps before the hit pass, lands, and counts as grounded. Fixed tests/sim.js (airborne victim placed at a.y - 14, vy -2); verified in a scratch copy with the edit applied: 742/742, EDGE-12 TODO-PASS x2. Resubmit the SAME edit file unchanged. |
-| Draft proposals/M1-EDGE-12-2.md | REVIEWED -> item 1 | Right idea, not implementable as written: after the step `attackFrame` has advanced (and `attackType` may be null), so `activeHitboxes(p)` / `atkData(p)` cannot be called in a later pass. Rewritten: snapshot the frame's circles + per-circle data in the loop, test them after it. Measured (section 201): the roll window for a P1 vs a P2 victim differs by one update (jab start k: 0, 16+ vs 0-1, 17+); spot dodge 15+ vs 16+. |
-| Draft proposals/M1-HIT-04.md | REVIEWED -> item 2 (M1-HIT-04a) | Kept sleep only; the flat 180-frame `sleepT` field became an `asleep` action (ACTIONS / startAction / stepAction already lock input and end at dur) with a %-based length, mashing, wake on hit, no re-sleep, grounded non-tumble only and its own pose. SmashWiki "Sleep (effect)": length depends on damage and KB, no formula: logged estimate (GDD deviations, owner decision 33). Stun split off as Backlog [READY] 89. |
-| Seams / play-test | 1 finding -> item 1 | Diff 2441fca..fca5066 = EDGE-21, ATK-10, DEF-02b. ATK-10 queues only the main hit loop: getup attack, slide and ledge attack (`stepAction`) still call `applyHit` at once inside the loop, so their trades still favour the lower slot: folded into item 1. The queued apply reads the attacker AFTER its step (`attacker.attackType` for staling / training lastMove): the same move unless it ended on the hit update, then staling still pushes the move: harmless. Fuzz, 2P / pad fuzz, KO table pass. |
+| M1-EDGE-12 | NOT ATTEMPTED since the fixture fix | No edit file since edits/rejected/20261211-231547 (the rejection was the M1-HIT-10 test fixture, fixed at a3481a8). Section 201 still TODO-FAIL (R ["1000000000000000111111111111111","1100000000000000011111111111111"]). Resubmit the same edit file. |
+| M1-ART-03 | NOT ATTEMPTED | Section 203 TODO-FAIL (light and hard outline both alpha 0.75). |
+| M1-HIT-04b | NOT ATTEMPTED | Section 204 TODO-FAIL (`stunFrames` undefined, no 'stunned' action). Anchors re-checked at e60b00a: each once. |
+| Draft proposals/M1-HIT-04c.md | REVIEWED -> item 5 | Right item, too thin to implement (no blocks, no slide rule). Rewritten: freeze is decided before crouch cancel and applied AFTER the normal launch (the block keeps kbVx / kbVy and slides, no hitstun / DI / ASDI); any hit on a frozen victim breaks it; timer 60 + 0.5 x % (draft 120 + 0.8 x %: 2 s of ice from a 0-KB hit is too long; estimate, GDD deviations "Freeze"), mash = SLEEP_MASH; anchors chosen so items 4 and 5 never edit the same line. Section 205. |
+| Seams / play-test | no new finding | index.html diff fca5066..e60b00a = M1-HIT-04a only (verified at a3481a8). Checked for items 4-6 and [READY] 90-92: `onLand` starts no landing lag while an action runs, so a frozen / stunned airborne victim stays in its action through landing; `canGrab` refuses any action but airdodge, so an ice block cannot grab the ledge (it can be gimped, as in Melee); effects are decided in applyHit after `victim.action = null` would have woken a sleeper, so freeze / bury on a sleeping victim replace the sleep. Fuzz, 2P / pad fuzz, KO table pass. |
+| STATE.md "Last implementer run": 3e1c88e, 128f3bb, drafts 1/1, idle none | OK | Harper's one draft reviewed above. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-EDGE-12 (resubmit, same edit file: the rejection was a test fixture, now fixed); Lucas = M1-ART-03, M1-HIT-04b (item 4); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
-Base: fca5066. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (item 2's pose). The frame-data golden file (section 75) must not change.
-How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at fca5066 and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = `hitTest` (index-04), the hit loop and the line after the per-player loop in simStep (index-09), three `applyHit(` calls in stepAction (index-07); item 2 = `pushStale` and applyHit's crouch-cancel comment (index-05), ACTIONS / stepAction (index-07), actionPose (index-04), actionInput (index-08); item 3 = drawStick's two shield colour lines (index-04). No two items share a line.
+Lanes: Benjamin = M1-EDGE-12 (item 1: resubmit, same edit file: the rejection was a test fixture, now fixed), then M1-MOV-13 (item 6); Lucas = M1-ART-03 (item 3), M1-HIT-04b (item 4), then M1-HIT-04c (item 5); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Base: fca5066 (items 1, 3, 4); e60b00a (items 5, 6). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (the poses of items 4 and 5). The frame-data golden file (section 75) must not change.
+How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at fca5066 and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = `hitTest` (index-04), the hit loop and the line after the per-player loop in simStep (index-09), three `applyHit(` calls in stepAction (index-07); item 2 = `pushStale` and applyHit's crouch-cancel comment (index-05), ACTIONS / stepAction (index-07), actionPose (index-04), actionInput (index-08); item 3 = drawStick's two shield colour lines (index-04); item 4 = see its Lane line; item 5 = the `respawn:` ACTIONS line (index-07), the `sleepFrames` line, applyHit's crouch-cancel comment and its `  victim.fastFalling = false;` line (index-05), actionInput's knockdown line (index-08), actionPose's `case 'shieldbreak': {` (index-04); item 6 = `function wallJump(p) {` and `    p.vy = p.s.dj;` (index-06). No two items replace the same line: items 4 and 5 only insert next to lines the other leaves unchanged, so every SEARCH text stays unique whichever lands first.
 Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not resubmit them.
 
 ### 1. M1-EDGE-12: test all hits after every player has stepped (ROADMAP M1-EDGE-12; owner decision 32a)
@@ -68,34 +67,7 @@ Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not r
 - Done when: section 201's two `M1-EDGE-12:` TODO lines pass (roll pattern 1000000000000000111111111111111 and spot-dodge pattern 0000000000000001111111111111111 for both slots); section 197's trade checks, section 198's shield checks and section 75's golden frame data unchanged. G1, G2.
 
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
-- Lane: Lucas | After: none (edit sites: `pushStale` and applyHit's crouch-cancel comment in `view/index-05.txt`, `respawn:` in ACTIONS and stepAction's `case 'spotdodge': ...` line in `view/index-07.txt`, actionPose's `case 'shieldbreak': {` in `view/index-04.txt`, actionInput's knockdown line in `view/index-08.txt`; items 1 and 3 touch none of these lines)
-- Why: section 202 at fca5066: `applyHit(a, v, 1, 0, 361, 0, { effect: 'sleep' })` on a grounded Stick leaves no state (no action; the effect is ignored). The M2 kits (Puff's sing, Shade) need a sleep hitbox effect. Melee (SmashWiki "Sleep (effect)"): the length depends on the victim's damage and the move's knockback; an already sleeping fighter is not re-slept; a hit wakes. No formula found: estimate (GDD deviations "Sleep").
-- Change (6 blocks):
-  1. `view/index-07.txt`. SEARCH `  respawn:     { dur: 300 },` -> REPLACE with the original line unchanged followed by `  asleep:      { dur: 90 },                // M1-HIT-04a: sleep; startAction passes dur = sleepFrames(victim %) (estimate, GDD deviations)`
-  2. Same chunk, stepAction. SEARCH `    case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': p.vx *= 0.5; break;` -> REPLACE `    case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': case 'asleep': p.vx *= 0.5; break;`
-  3. `view/index-05.txt`. SEARCH `function pushStale(p, move) {` -> REPLACE with these two lines followed by the original line unchanged:
-     ```
-     const SLEEP_BASE = 90, SLEEP_PER_PCT = 1.0, SLEEP_MASH = 3;   // M1-HIT-04a: sleep length and mash (estimate, GDD deviations)
-     function sleepFrames(pct) { return Math.round(SLEEP_BASE + SLEEP_PER_PCT * pct); }
-     ```
-  4. Same chunk (applyHit). SEARCH `  // Crouch cancel: crouching takes 2/3 knockback; weak hits can't lift you off the ground.` -> REPLACE with this block followed by the original line unchanged (2 spaces of indent on the `if` line):
-     ```
-     if (opts.effect === 'sleep' && victim.onGround && kb <= 80) {   // M1-HIT-04a: a grounded, non-tumble sleep hit: no launch
-       if (!(victim.action && victim.action.type === 'asleep')) startAction(victim, 'asleep', { dur: sleepFrames(victim.hp) });   // never re-slept
-       victim.vx = 0; victim.vy = 0; victim.kbVx = 0; victim.kbVy = 0; victim.hitstun = 0; victim.tumble = false; victim.lastKB = kb;
-       victim.hitstop = hitlagFrames(dmg); attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
-       emit('particles', victim.x, victim.y - 30, 6, 0);
-       return;
-     }
-     ```
-  5. `view/index-08.txt` (actionInput). SEARCH `  } else if (a.type === 'knockdown' && a.t >= 10) {` -> REPLACE with these two lines followed by the original line unchanged:
-     ```
-       } else if (a.type === 'asleep') {   // M1-HIT-04a: mashing wakes sooner (the same inputs as a grab struggle)
-         if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
-     ```
-  6. `view/index-04.txt` (actionPose). SEARCH `    case 'shieldbreak': {` -> REPLACE with this new line followed by the original line unchanged: `    case 'asleep': return { arms: A(-15, 5, -25, 10), stance: { near: 8, far: -8 }, drop: 10, tilt: 14 * p.facing + Math.sin(t * 0.05) * 3 };   // M1-HIT-04a: slumped, slow breathing sway`
-- Pitfall: (a) the sleep block goes AFTER the jab-reset block and after `victim.hp` is raised (so `sleepFrames` reads the % after the hit) and before crouch cancel; a shielded sleep hit never reaches it (the shield branch returns first: blocked); (b) an airborne or tumble (kb > 80) sleep hit falls through to the normal launch; (c) a normal hit wakes the sleeper by itself (applyHit's `victim.action = null` line): add nothing for that; (d) no hitbox has `effect` yet, so do NOT touch the simStep hit loop (item 1 moves it); the M2 kits pass `effect` later; (e) `'asleep'` is NOT a grounded-only action (do not add it to GROUND_ONLY_ACTIONS).
-- Done when: section 202's four `M1-HIT-04a:` TODO lines pass (sleepFrames 91 / 190; 91 and 190 asleep updates; mashing < 0.6x; a second sleep hit changes nothing; a normal hit wakes; own pose) and its guard (airborne / tumble sleep hits are normal hits) keeps passing. G1, G2, G5 (the pose test, section 76). Phone / pad: no new input (mashing uses existing buttons).
+- Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
 
 ### 3. M1-ART-03: a light shield is drawn paler (ROADMAP M1-ART-03, light-shield part)
 - Lane: Lucas | After: none (edit site: drawStick's two shield colour lines in `view/index-04.txt`; items 1 and 2 touch none of these lines)
@@ -118,6 +90,46 @@ Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not r
 - Pitfall: (a) a stunned player in the air must still land: do not set `p.noGrav` and do not skip physics; (b) 'stunned' is not a grounded-only action; (c) do not touch the simStep hit loop (no hitbox has `effect` yet).
 - Done when: section 204's two `M1-HIT-04b:` TODO lines pass (stunFrames 40 / 100; 41 and 100 stunned updates; an airborne Stick stunned 40 above the floor has landed when it ends; own pose, different from asleep / shieldbreak / knockdown); section 202 keeps passing. G1, G2, G5.
 
+### 5. M1-HIT-04c: freeze hits (ROADMAP M1-HIT-04, part c; Harper's draft, rewritten)
+- Lane: Lucas | After: M1-HIT-04b (no shared line: every SEARCH text below is a line item 4 leaves unchanged; ordered after it only so the stun / freeze blocks land in one sequence)
+- Why: section 205 at e60b00a: `applyHit(a, v, 1, 0, 361, 0, { effect: 'freeze' })` leaves no state. Twins (M2) need an ice block: Melee's Blizzard / Freezie freeze the victim, the block keeps sliding with the hit's knockback, a hit breaks it, longer with damage (SmashWiki "Freeze", no formula): estimate freezeFrames(%) = round(60 + 0.5 x %), GDD deviations "Freeze".
+- Change (6 blocks):
+  1. `view/index-07.txt` (ACTIONS). SEARCH `  respawn:     { dur: 300 },` -> REPLACE with the original line unchanged followed by `  frozen:      { dur: 60 },                // M1-HIT-04c: ice block; startAction passes dur = freezeFrames(victim %) (estimate, GDD deviations)`
+  2. `view/index-05.txt`. SEARCH `function sleepFrames(pct) { return Math.round(SLEEP_BASE + SLEEP_PER_PCT * pct); }` -> REPLACE with the original line unchanged followed by these two lines:
+     ```
+     const FREEZE_BASE = 60, FREEZE_PER_PCT = 0.5;   // M1-HIT-04c: freeze length (estimate, GDD deviations); mashing uses SLEEP_MASH
+     function freezeFrames(pct) { return Math.round(FREEZE_BASE + FREEZE_PER_PCT * pct); }
+     ```
+  3. Same chunk (applyHit). SEARCH `  // Crouch cancel: crouching takes 2/3 knockback; weak hits can't lift you off the ground.` -> REPLACE with this line (2 spaces of indent) followed by the original line unchanged:
+     `  const freezeIt = opts.effect === 'freeze' && kb <= 80 && !(victim.action && (victim.action.type === 'frozen' || victim.action.type === 'grabbed'));   // M1-HIT-04c: a frozen victim is broken out (normal hit), never re-frozen`
+  4. Same chunk (applyHit, further down). SEARCH `  victim.fastFalling = false;` -> REPLACE with the original line unchanged followed by (2 spaces of indent):
+     `  if (freezeIt) { startAction(victim, 'frozen', { dur: freezeFrames(victim.hp) }); victim.hitstun = 0; victim.tumble = false; victim.diPending = false; victim.asdiPending = false; }   // M1-HIT-04c: launched as usual, the block keeps kbVx / kbVy and slides`
+  5. `view/index-08.txt` (actionInput). SEARCH `  } else if (a.type === 'knockdown' && a.t >= 10) {` -> REPLACE with these two lines followed by the original line unchanged:
+     ```
+       } else if (a.type === 'frozen') {   // M1-HIT-04c: mashing breaks the ice sooner (the same inputs as a grab struggle)
+         if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
+     ```
+  6. `view/index-04.txt` (actionPose). SEARCH `    case 'shieldbreak': {` -> REPLACE with this line followed by the original line unchanged: `    case 'frozen': return { arms: A(40, 10, -40, 10), stance: { near: 7, far: -7 }, drop: 0, tilt: 0 };   // M1-HIT-04c: stiff, no sway (inside the ice)`
+- Pitfall: (a) block 3 only DECIDES (before crouch cancel cuts kb); the action starts in block 4, AFTER applyHit has set the launch and run `victim.action = null`; putting `startAction` in block 3 would be wiped by that line; (b) do NOT zero `kbVx` / `kbVy` / `vx` and add no stepAction case: the normal physics slides and drops the block; (c) do not add 'frozen' to GROUND_ONLY_ACTIONS (the block keeps falling off an edge); (d) a hit on a frozen victim needs no code: `freezeIt` is false and the normal path ends the action; (e) do not touch the simStep hit loop (item 1 moves it; no hitbox has `effect` yet).
+- Done when: section 205's four `M1-HIT-04c:` TODO lines pass (freezeFrames 60 / 110; 61 and 110 frozen updates, hitstun 0, airborne victims frozen and landed at the end; slides > 10 in 20 updates with bkb 40 at angle 0; mashing < 0.6x; a normal or a second freeze hit breaks it; tumble freeze = normal; own pose); sections 202 and 204 keep passing. G1, G2, G5. Phone / pad: no new input (mashing uses existing buttons).
+
+### 6. M1-MOV-13: air jumps with falling heights (ROADMAP M1-MOV-13; owner decision 34a)
+- Lane: Benjamin | After: M1-EDGE-12 (no shared line with any item of this pass; edit sites `function wallJump(p) {` and the double-jump branch of controlPlayer in `view/index-06.txt`)
+- Why: section 206 at e60b00a: every air jump sets `p.vy = p.s.dj` (Stick rises 148.8); a fighter cannot give its air jumps different heights. Puff and Mimic (M2) have 5 air jumps, each lower than the last.
+- Change (2 blocks, `view/index-06.txt`):
+  1. SEARCH `function wallJump(p) {` -> REPLACE with this new function followed by the original line unchanged:
+     ```
+     function airJumpVel(p) {   // M1-MOV-13: s.airJumpHeights[i] = rise (units) of the i-th air jump; fighters without it keep s.dj
+       const h = p.s.airJumpHeights;
+       if (!h || !h.length) return p.s.dj;
+       const i = Math.max(0, Math.min(h.length - 1, p.s.airJumps - p.jumps)), g = p.s.gravity;
+       return -(g / 2 + Math.sqrt(g * g / 4 + 2 * g * h[i]));   // rise exactly h under the sim's "vy += g, then y += vy"
+     }
+     ```
+  2. SEARCH `    p.vy = p.s.dj;` (4 spaces; the double-jump branch, right after `emit('sfx', 'jump');` and before `    p.jumps--;`) -> REPLACE `    p.vy = airJumpVel(p);`
+- Pitfall: (a) `airJumpVel(p)` must run BEFORE `p.jumps--` (block 2 keeps the order), else every jump reads the next height; (b) leave `wallJump`'s own `p.vy = p.s.dj` alone (one line in `wallJump`, not 4 spaces of indent); (c) add no `airJumpHeights` to Stick / Brick / Zip (the M2 kits add it; the test uses a stand-in copy of Stick); (d) if item 1 is still rejected when this one is ready, submit this edit file anyway with `SKIPPED M1-EDGE-12` in its CHANGELOG bullet (DEV_RULES 4a).
+- Done when: section 206's `M1-MOV-13:` TODO line passes (a stand-in Stick with airJumps 5 and heights [100, 85, 70, 55, 40] rises those +-2; the 6th press does nothing; airJumpVel -12.365 for the first) and its guard (Stick keeps 148.8) keeps passing. G1, G2. Phone / pad: no new input.
+
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 6, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
 71. M1-CPU-01b3: DONE 7bdaa5f (verified spec run 6a14c3b).
@@ -132,7 +144,62 @@ Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not r
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 0** (verify run a3481a8 moved 89 to the pass as item 4; Backlog short: Needs spec run: Backlog empty)
+**[READY] count: 3** (90, 91, 92: all new at spec run e60b00a; order for freshness (owner decision 31b): 91 and 92 overlap no open lane line; 90 inserts next to lines item 5 also inserts next to, so it goes last.)
+91. [READY] M1-HUD-04d: training input display toggle and stick box (ROADMAP M1-HUD-04, last part; spec run e60b00a; section 207)
+- Lane: Lucas (independent) | After: none (edit sites: SETTINGS_DEFAULTS and sanitizeSettings in `view/index-08.txt`, the `p-speed` button in `view/index-01.txt`, MENU_ITEMS / startMatch / the bindTap handlers in `view/index-11.txt`, the training panel in render in `view/index-10.txt`; no other item of the pass or Backlog touches them)
+- Why: section 207 at e60b00a: the training panel always draws the text line "In: S:x,y ..." (y 146); no toggle, no setting, no drawn stick (`settings.inputDisplay` undefined, MENU_ITEMS.paused has no p-input). Owner decision 34a: build it from `p.input` now.
+- Change (8 blocks; every SEARCH is one whole line, checked once with `grep -cF` at e60b00a):
+  1. `view/index-08.txt`. SEARCH `const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1, tapJump: true };` -> REPLACE the same line with `, inputDisplay: true` added after `tapJump: true`.
+  2. Same chunk. SEARCH `  if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;` -> REPLACE with the original line followed by `  if (typeof raw.inputDisplay === 'boolean') out.inputDisplay = raw.inputDisplay;   // M1-HUD-04d`
+  3. `view/index-01.txt`. SEARCH `  <button id="p-speed" class="hidden">Speed: x1</button>` -> REPLACE with the original line followed by `  <button id="p-input" class="hidden">Inputs: on</button>`
+  4. `view/index-11.txt`. SEARCH `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-menu'],` -> REPLACE `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-menu'],`
+  5. Same chunk (startMatch). SEARCH `  show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;` -> REPLACE with the original line followed by `  show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d`
+  6. Same chunk. SEARCH `bindTap('p-cpumode', () => {` -> REPLACE with these 5 lines followed by the original line:
+     ```
+     bindTap('p-input', () => {   // M1-HUD-04d: training input display on / off (bindTap saves the settings)
+       settings.inputDisplay = !settings.inputDisplay;
+       const btn = document.getElementById('p-input');
+       if (btn) btn.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off');
+     });
+     ```
+  7. `view/index-10.txt` (render, training panel). SEARCH `    const hum = players.find(p => !isCpu(p)) || players[0];` -> REPLACE with `    if (settings.inputDisplay) {   // M1-HUD-04d` followed by the original line.
+  8. Same chunk. SEARCH ``    ctx.fillText(`In: ${stick} ${btns||'-'}${extra}`, 12, 146);`` -> REPLACE with the original line followed by these 3 lines:
+     ```
+         ctx.strokeStyle = '#fff'; ctx.strokeRect(12, 154, 32, 32);   // M1-HUD-04d: stick box; the dot is the stick position
+         ctx.fillRect(28 + (ii.stickX || 0) * 14 - 2, 170 + (ii.stickY || 0) * 14 - 2, 4, 4);
+         }
+     ```
+- Pitfall: (a) blocks 7 and 8 wrap the existing five lines (`hum`, `ii`, `stick`, `btns`, `extra` and the fillText) in the `if`; do not re-indent or change them; the closing `}` goes before `    ctx.restore();`, which stays outside the `if`; (b) the dot is a fillRect of exactly 4 x 4 (the test finds it by size and position); (c) `bindTap` already calls `saveSettings()`: do not add another; (d) the button is training-only like p-speed (block 5).
+- Done when: section 207's `M1-HUD-04d:` TODO line passes (default on: "In:" text and the dot at (40, 168) with the stick right; p-input turns both off, label "Inputs: off", and on again; sanitizeSettings keeps a boolean, default true; p-input right after p-speed in MENU_ITEMS.paused); the other M1-HUD-04 checks keep passing. G1, G4 (MENU_ITEMS), G8 (the setting persists and is sanitized), G3 (the reviewer re-runs tools/browser-check.js for the pause menu at 844x390 / 667x375 when verifying).
+92. [READY] M1-HIT-04e: fire and darkness hit sparks (ROADMAP M1-HIT-04, part e; spec run e60b00a; section 209)
+- Lane: Lucas or Benjamin (independent) | After: none (edit sites: `function pushStale(p, move) {` and applyHit's `const pal = ...` line in `view/index-05.txt`; item 4 / 5 and [READY] 90 do not touch these lines)
+- Why: section 209 at e60b00a: applyHit's hit-spark `emit('particles', ..., pal)` carries `pal = null` for every non-special hit whatever `opts.effect` says; ROADMAP M1-HIT-04: every effect has a distinct visual. Fire and darkness are visual only (no status).
+- Change (2 blocks, `view/index-05.txt`):
+  1. SEARCH `function pushStale(p, move) {` -> REPLACE with `const FIRE_PAL = ['#ff7a1a', '#ffd23f', '#fff4c2'], DARK_PAL = ['#6a2bb0', '#20103a', '#c9a0ff'];   // M1-HIT-04e: hit-spark colours of fire / darkness hits` followed by the original line.
+  2. SEARCH `  const pal = isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;` -> REPLACE `  const pal = opts.effect === 'fire' ? FIRE_PAL : opts.effect === 'darkness' ? DARK_PAL : isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;   // M1-HIT-04e: effect palettes (presentation only)`
+- Pitfall: (a) presentation only: no damage, knockback or hitlag change (the test compares them with a plain hit); (b) the fire / darkness check comes first, so a special move with a fire hitbox shows fire; (c) if the sleep / stun / freeze / bury block returns before this line, that is fine: those effects have their own poses.
+- Done when: section 209's `M1-HIT-04e:` TODO line passes and its guard (plain hit pal null) keeps passing. G1, G2.
+90. [READY] M1-HIT-04d: bury hits (ROADMAP M1-HIT-04, part d; spec run e60b00a; section 208)
+- Lane: Lucas (chain) | After: M1-HIT-04c (it inserts next to the same unchanged lines as item 5: `respawn:` in ACTIONS, the `sleepFrames` line, applyHit's crouch-cancel comment, actionInput's knockdown line, actionPose's `case 'shieldbreak': {`; plus stepAction's `case 'respawn':` line; all once at e60b00a)
+- Why: section 208 at e60b00a: `applyHit(a, v, 1, 0, 361, 0, { effect: 'bury' })` leaves no state. Golem (M2) down-B buries grounded victims. Melee has no bury (Brawl onward): estimate buryFrames(%) = round(40 + 0.8 x %), stuck in place, mashable, a hit frees (GDD deviations "Bury").
+- Change (6 blocks):
+  1. `view/index-07.txt` (ACTIONS). SEARCH `  respawn:     { dur: 300 },` -> REPLACE with the original line followed by `  buried:      { dur: 40 },                // M1-HIT-04d: stuck in the floor; startAction passes dur = buryFrames(victim %) (estimate, GDD deviations)`
+  2. Same chunk (stepAction). SEARCH `    case 'respawn': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.invincible = RESPAWN_INVINCIBLE; skipPhysics = true; break;   // M1-HIT-08: frozen on the platform; a CPU leaves after 20 frames (estimate)` -> REPLACE with `    case 'buried': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; skipPhysics = true; break;   // M1-HIT-04d: no movement at all` followed by the original line.
+  3. `view/index-05.txt`. SEARCH `function sleepFrames(pct) { return Math.round(SLEEP_BASE + SLEEP_PER_PCT * pct); }` -> REPLACE with the original line followed by `const BURY_BASE = 40, BURY_PER_PCT = 0.8;   // M1-HIT-04d (estimate, GDD deviations); mashing uses SLEEP_MASH` and `function buryFrames(pct) { return Math.round(BURY_BASE + BURY_PER_PCT * pct); }`
+  4. Same chunk (applyHit). SEARCH `  // Crouch cancel: crouching takes 2/3 knockback; weak hits can't lift you off the ground.` -> REPLACE with this block followed by the original line:
+     ```
+       if (opts.effect === 'bury' && victim.onGround && kb <= 80 && !(victim.action && (victim.action.type === 'buried' || victim.action.type === 'grabbed'))) {   // M1-HIT-04d: a buried victim is freed instead (normal hit)
+         startAction(victim, 'buried', { dur: buryFrames(victim.hp) });
+         victim.vx = 0; victim.vy = 0; victim.kbVx = 0; victim.kbVy = 0; victim.hitstun = 0; victim.tumble = false; victim.lastKB = kb;
+         victim.hitstop = hitlagFrames(dmg); attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
+         emit('particles', victim.x, victim.y + 30, 8, 0);
+         return;
+       }
+     ```
+  5. `view/index-08.txt` (actionInput). SEARCH `  } else if (a.type === 'knockdown' && a.t >= 10) {` -> REPLACE with `  } else if (a.type === 'buried') {   // M1-HIT-04d: mashing digs out sooner` and `    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;` followed by the original line.
+  6. `view/index-04.txt` (actionPose). SEARCH `    case 'shieldbreak': {` -> REPLACE with `    case 'buried': return { arms: A(150, 30, 130, 40), stance: { near: 4, far: -4 }, drop: 28, tilt: Math.sin(t * 0.5) * 5 };   // M1-HIT-04d: sunk to the waist, arms up, wriggling` followed by the original line.
+- Pitfall: (a) the bury check comes AFTER the sleep block and BEFORE crouch cancel (block 4 puts it there); (b) a second bury hit is a normal hit: the `buried` test in the condition does that, no extra code; (c) do not add 'buried' to GROUND_ONLY_ACTIONS; (d) the hitlag of the bury hit still runs (the test counts only non-hitlag updates).
+- Done when: section 208's three `M1-HIT-04d:` TODO lines pass (buryFrames 40 / 120; 41 and 120 buried updates without moving even with vx / kbVx set; mashing < 0.6x; a normal or second bury hit frees; own pose) and its guard (airborne / tumble bury = normal hit) keeps passing. G1, G2, G5.
 88. M1-EDGE-05: DONE a1d5b66 (emerged; section 196 check()).
 87. M1-DEF-01c: item 2 of this pass (spec run a1d5b66).
 85. M1-ATK-02: DONE 71c262d (parts a-c; rapid-jab finisher left for M2 fighter kits).
@@ -142,12 +209,12 @@ Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not r
 
 ## Next for Harper to draft (in order)
 Copy each anchor line from the view/ chunk. Skip any ID already assigned above or [READY] in the Backlog. Owner decision 34 (ROADMAP header) says which M1 items are kept; do not draft M1-MOV-05 crawl, M1-MOV-14, M1-HIT-14, M1-ATK-14, M1-ATK-16, M1-ENG-01 or M1-GRAB-05 (moved to M2 / M3).
-1. M1-HIT-04c freeze (Twins): an ice-block state; the frozen player slides with knockback, breaks out on a hit, a timer from % and mashing. Write it AFTER M1-HIT-04a / 04b (it reuses the sleep constants and the actionInput mash branch); Melee numbers or a logged estimate.
-2. M1-HIT-04d bury (Golem down-B): grounded victims only, stuck in the floor, a timer from %, mashing; airborne victims take a normal hit.
-3. M1-MOV-13 air jumps with falling heights: per-fighter `airJumpHeights`, tested with a stand-in fighter given 5 air jumps.
-4. M1-HUD-04 input display (training): a toggle that draws the stick position and pressed buttons from `p.input` (owner decision 34a: no M3-REP-05 needed).
-5. M1-CPU-08 CPU shield punishes (level 5+): after shieldstun, punish with the fastest out-of-shield option that beats the attacker's remaining frames.
-(Not for Harper: M1-EDGE-12 and M1-HIT-04a are this pass's items 1-2; M1-HIT-04b is [READY] 89; M1-DEF-04 part b and M1-EDGE-06..09 are reviewer-side tests.)
+1. M1-CPU-08 CPU shield punishes (level 5+): after shieldstun ends, punish with the fastest out-of-shield option that beats the attacker's remaining frames (name the cpuThink branch and the CPU_LEVELS field).
+2. M1-MOV-09 moonwalk: decide how a down-back stick rotation during an initial dash avoids starting `slide` (Backlog note 75: the check 'Down while dashing = slide' must keep passing); give a measurable backward distance.
+3. M1-CPU-04 (read its ROADMAP entry): one part, small enough for 8 SEARCH/REPLACE blocks.
+4. M1-INP-02 rest: pad bindings for light shield / modifier / taunt (one part per draft).
+5. M1-ENG-02 part 2: one state family per draft.
+(Not for Harper: M1-HIT-04c / M1-MOV-13 are items 5-6; M1-HIT-04d, M1-HUD-04d and M1-HIT-04e are [READY] 90-92; M1-DEF-04 part b and M1-EDGE-06..09 are reviewer-side tests.)
 
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.

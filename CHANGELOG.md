@@ -1,3 +1,11 @@
+## 2026-12-11T17:50:00-06:00 [REVIEW] spec run, reviewed e60b00a
+- Health OK: `REVIEWER=1 bash tools/check.sh` passes; index.html 3213 lines, unchanged since a3481a8. Tests 749/749 (3 new guard checks), todo 0/15.
+- DEV_RULES violations: none (no implementer submissions or other commits since a3481a8).
+- Lane items: M1-EDGE-12, M1-ART-03, M1-HIT-04b not attempted yet (TODO-FAIL, anchors still unique). No new rejected edit files.
+- Draft proposals/M1-HIT-04c.md (freeze) reviewed -> item 5 (Lucas, after M1-HIT-04b), rewritten: block launched as usual and sliding, no hitstun / DI, any hit breaks it, freezeFrames = round(60 + 0.5 x %) (estimate), section 205; moved to proposals/done/.
+- Seams: no new finding (frozen / stunned airborne victims keep their action through onLand; an action blocks ledge grabs; effects replace a sleep).
+- Assigned: Benjamin + M1-MOV-13 (item 6, after M1-EDGE-12; airJumpHeights / airJumpVel, stand-in fighter test, section 206); Lucas + M1-HIT-04c (item 5). ROADMAP: M1-HIT-04 and M1-MOV-13 ASSIGNED e60b00a.
+- [READY] 3/6, all new: 91 M1-HUD-04d input display toggle + stick box (section 207), 92 M1-HIT-04e fire / darkness hit-spark palettes (section 209), 90 M1-HIT-04d bury (section 208). GDD deviations: Freeze, Bury, Air jump heights (estimates).
 ## 2026-12-11T17:42:00-06:00 [MANUAL] Owner decision 31a: fill the [READY] Backlog to 6 every spec run
 - ROADMAP.md decision 31a: the per-run cap of 3 new [READY] specs is removed; each spec run fills the Backlog up to 6 (still never more than 6).
 

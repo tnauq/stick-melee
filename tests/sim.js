@@ -6110,5 +6110,115 @@ function acLandAt(fighter, move, L, heavy = false) {
   todo('M1-HIT-04b: actionPose gives "stunned" its own pose (not null, differs from asleep / shieldbreak / knockdown)', !!pose && pose.stunned !== 'null' && pose.stunned !== undefined && ['asleep', 'shieldbreak', 'knockdown'].every(t => pose[t] !== pose.stunned), JSON.stringify(pose));
 }
 
+// ---------- 205. ROADMAP M1-HIT-04c: freeze hits (Harper draft, spec run e60b00a; estimate, GDD deviations "Freeze") ----------
+// Measured at e60b00a: applyHit ignores opts.effect 'freeze' (no 'frozen' action). Spec: a non-tumble (kb <= 80) freeze hit, grounded or
+// airborne, launches as usual but puts the victim in ACTIONS.frozen for freezeFrames(% after the hit) = round(60 + 0.5 x %) with no
+// hitstun: the ice block slides / falls with the knockback, mashing removes SLEEP_MASH per input, any hit on a frozen victim (freeze or
+// not) breaks it out as a normal hit, tumble freeze hits are normal hits.
+{
+  const fz = (pct, o = {}) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const v = p(g, 0), a = p(g, 1); v.hp = pct; v.x = g.platforms()[0].x + g.platforms()[0].w / 2; a.x = v.x + 30; a.y = v.y; a.facing = -1; if (o.air) { v.y -= 40; v.onGround = false; v.vy = 0; }
+    const hit = (eff, d = 1, b = 0, k = 0, ang = 361) => tryVal(() => g.opt('applyHit')(a, v, d, b, ang, k, eff ? { effect: eff } : {}));
+    hit('freeze', 1, o.bkb || 0, 0, o.ang == null ? 361 : o.ang); const type0 = v.action ? v.action.type : null, hs0 = v.hitstun, x0 = v.x; let n = 0, dx20 = null, at20 = null, brk = null;
+    for (let f = 0; f < 300 && v.action && v.action.type === 'frozen'; f++) {
+      if (o.mash) g.keys.KeyJ = f % 2 === 0;
+      if (o.breakAt === f) { hit(o.breakEff, 10, 40, 100); brk = { act: v.action ? v.action.type : null, hitstun: v.hitstun }; break; }
+      const hs = v.hitstop; g.update(); if (!hs) n++; if (n === 20 && dx20 === null) { dx20 = +(v.x - x0).toFixed(1); at20 = v.action ? v.action.type : null; } }
+    g.keys.KeyJ = false; return { type0, hs0, n, dx20, at20, brk, act: v.action ? v.action.type : null, onGround: v.onGround, tumble: !!v.tumble }; };
+  const FF = tryVal(() => { const g = boot(); return [g.opt('freezeFrames')(0), g.opt('freezeFrames')(100)]; });
+  const z = fz(0), h = fz(99), air = fz(0, { air: true });
+  todo('M1-HIT-04c: a freeze hit (opts.effect "freeze", 1 dmg, 0 KB) puts a Stick in the "frozen" action (hitstun 0) for freezeFrames(%) = round(60 + 0.5 x %) non-hitlag updates: freezeFrames(0) 60, (100) 110; 61 updates at 1%, 110 at 100% (+-1), then no action; an airborne Stick is frozen too and has landed when it ends',
+    !!FF && FF[0] === 60 && FF[1] === 110 && z.type0 === 'frozen' && z.hs0 === 0 && Math.abs(z.n - 61) <= 1 && Math.abs(h.n - 110) <= 1 && z.act === null && air.type0 === 'frozen' && air.onGround, JSON.stringify({ FF, z, h, air }));
+  const sl = fz(0, { bkb: 40, ang: 0 }), m = fz(99, { mash: true });
+  todo('M1-HIT-04c: the ice block slides with the knockback (bkb 40, angle 0, attacker on the right: still frozen 20 updates later and moved > 10 to the left); mashing A every other update ends the 100% freeze in under 0.6x the time',
+    sl.type0 === 'frozen' && sl.at20 === 'frozen' && sl.dx20 !== null && sl.dx20 < -10 && m.n > 0 && m.n < 0.6 * h.n, JSON.stringify({ slide: sl, mashed: m.n, still: h.n }));
+  const B1 = fz(0, { breakAt: 20 }), B2 = fz(0, { breakAt: 20, breakEff: 'freeze' }), T = fz(0, { bkb: 100 });
+  todo('M1-HIT-04c: a normal hit (10 dmg, bkb 40, kbg 100) or a second freeze hit 20 updates into a freeze breaks the ice: no action, hitstun > 0; a tumble freeze hit (bkb 100) is a normal hit (no "frozen", tumble)',
+    !!B1.brk && B1.brk.act === null && B1.brk.hitstun > 0 && !!B2.brk && B2.brk.act === null && B2.brk.hitstun > 0 && T.type0 !== 'frozen' && T.tumble, JSON.stringify({ B1: B1.brk, B2: B2.brk, T: { type0: T.type0, tumble: T.tumble } }));
+  const pose = tryVal(() => { const g = boot(); ground(g); const v = p(g, 0), ap = g.opt('actionPose'); const out = {}; for (const t of ['frozen', 'asleep', 'shieldbreak', 'knockdown']) { v.action = { type: t, t: 5, dur: 100 }; out[t] = JSON.stringify(ap(v)); } return out; });
+  todo('M1-HIT-04c: actionPose gives "frozen" its own pose (not null, differs from asleep / shieldbreak / knockdown)', !!pose && pose.frozen !== 'null' && pose.frozen !== undefined && ['asleep', 'shieldbreak', 'knockdown'].every(t => pose[t] !== pose.frozen), JSON.stringify(pose));
+}
+
+// ---------- 206. ROADMAP M1-MOV-13: air jumps with falling heights (spec run e60b00a; owner decision 34a: a stand-in fighter) ----------
+// Measured at e60b00a: every air jump sets vy = s.dj; FIGHTERS have no airJumpHeights. Spec: s.airJumpHeights[i] (units of rise) for the
+// i-th air jump (i = s.airJumps - p.jumps, clamped), via airJumpVel(p) = -(g / 2 + sqrt(g^2 / 4 + 2 g h)), which gives an exact rise
+// of h (+-1) under the sim's "vy += g, then y += vy" order. Fighters without the field keep s.dj.
+{
+  const djRises = (extra, presses) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const v = p(g, 0), pl = g.platforms()[0]; if (extra) v.s = Object.assign({}, g.FIGHTERS.stick, extra); const Y0 = pl.y - 320; v.jumps = v.s.airJumps; const out = [];
+    for (let k = 0; k < presses; k++) {
+      v.x = pl.x + pl.w / 2; v.y = Y0; v.vy = 0; v.vx = 0; v.kbVx = 0; v.kbVy = 0; v.onGround = false; v.fastFalling = false; g.keys.KeyI = false; g.update();
+      v.y = Y0; v.vy = 0; let minY = Y0; g.keys.KeyI = true; g.update(); g.keys.KeyI = false; minY = Math.min(minY, v.y);
+      for (let f = 0; f < 80 && v.vy < 0; f++) { g.update(); minY = Math.min(minY, v.y); }
+      out.push(+(Y0 - minY).toFixed(1)); }
+    return { rises: out, jumps: v.jumps }; };
+  const H = [100, 85, 70, 55, 40], S = djRises({ airJumps: 5, airJumpHeights: H }, 6), base = djRises(null, 1);
+  const VEL = tryVal(() => { const g = boot(); const v = p(g, 0); v.s = Object.assign({}, g.FIGHTERS.stick, { airJumps: 5, airJumpHeights: H }); v.jumps = 5; return +g.opt('airJumpVel')(v).toFixed(3); });
+  todo('M1-MOV-13: a stand-in Stick with airJumps 5 and airJumpHeights [100, 85, 70, 55, 40] rises 100, 85, 70, 55, 40 (+-2) on its 5 air jumps (airJumpVel(p) = -(g/2 + sqrt(g^2/4 + 2 g h)): -12.365 for the first at gravity 0.72) and the 6th press does nothing (rise < 2)',
+    S.rises.length === 6 && H.every((h, i) => Math.abs(S.rises[i] - h) <= 2) && S.rises[5] < 2 && VEL !== undefined && Math.abs(VEL + 12.365) < 0.01, JSON.stringify({ S, VEL }));
+  check('M1-MOV-13 (guard): a fighter without airJumpHeights keeps its s.dj air jump (Stick dj -15.0: rise 148.8 +-1, measured at e60b00a)', Math.abs(base.rises[0] - 148.8) <= 1, JSON.stringify(base));
+}
+
+// ---------- 207. ROADMAP M1-HUD-04d (last part of M1-HUD-04): training input display toggle and stick box (spec run e60b00a; owner decision 34a) ----------
+// Measured at e60b00a: the training panel always draws the text line "In: S:x,y <buttons> ..." (y 146); there is no toggle, no setting and
+// no drawn stick. Spec: settings.inputDisplay (default true, sanitized, persisted), pause button 'p-input' ("Inputs: on" / "Inputs: off",
+// training only, in MENU_ITEMS.paused after 'p-speed'), and under the text a 32x32 stick box at (12, 154) whose 4x4 dot is
+// fillRect(28 + stickX x 14 - 2, 170 + stickY x 14 - 2, 4, 4). Off = neither the text line nor the dot is drawn.
+{
+  const texts = [], rects = []; const g = boot(1280, 720, { texts, rects }); g.setCpu(true);
+  tryVal(() => g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } })); ground(g);
+  const hum = p(g, 0); g.keys.KeyD = true; g.update(); const sx = (hum.input && hum.input.stickX) || 0, sy = (hum.input && hum.input.stickY) || 0;
+  const look = () => { texts.length = 0; rects.length = 0; g.render(); return { inText: texts.some(t => t[0].startsWith('In: ')), dot: rects.some(r => Math.abs(r[0] - (28 + sx * 14 - 2)) < 0.01 && Math.abs(r[1] - (170 + sy * 14 - 2)) < 0.01 && r[2] === 4 && r[3] === 4) }; };
+  const on = look(); const def = g.settings.inputDisplay;
+  tryVal(() => g.tapBtn('p-input')); const off = look(); const after = g.settings.inputDisplay, label = g.el('p-input').textContent;
+  tryVal(() => g.tapBtn('p-input')); const back = look(); g.keys.KeyD = false;
+  const san = tryVal(() => { const f = g.opt('sanitizeSettings'); return [f({}).inputDisplay, f({ inputDisplay: false }).inputDisplay, f({ inputDisplay: 'x' }).inputDisplay]; });
+  const MI = tryVal(() => g.opt('MENU_ITEMS').paused) || [];
+  todo('M1-HUD-04d: training input display: settings.inputDisplay defaults to true and draws the "In:" text and the stick dot (stick right: fillRect(40, 168, 4, 4)); tapping p-input turns it off ("Inputs: off", neither drawn) and on again; sanitizeSettings keeps a boolean (default true); MENU_ITEMS.paused lists p-input right after p-speed',
+    sx === 1 && def === true && on.inText && on.dot && after === false && label === 'Inputs: off' && !off.inText && !off.dot && back.inText && back.dot && !!san && san[0] === true && san[1] === false && san[2] === true && MI.indexOf('p-input') === MI.indexOf('p-speed') + 1 && MI.indexOf('p-speed') >= 0,
+    JSON.stringify({ sx, sy, def, on, off, back, after, label, san, MI }));
+}
+
+// ---------- 208. ROADMAP M1-HIT-04d: bury hits (spec run e60b00a; estimate, GDD deviations "Bury") ----------
+// Measured at e60b00a: applyHit ignores opts.effect 'bury'. Melee has no bury (Brawl: Golem-style down-B); estimate: a grounded,
+// non-tumble bury hit puts the victim in ACTIONS.buried for buryFrames(% after the hit) = round(40 + 0.8 x %), stuck in place (no
+// movement at all), mashable (SLEEP_MASH); any hit on a buried victim (a second bury hit too) frees it as a normal hit; airborne or
+// tumble bury hits are normal hits.
+{
+  const bu = (pct, o = {}) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const v = p(g, 0), a = p(g, 1); v.hp = pct; v.x = g.platforms()[0].x + g.platforms()[0].w / 2; a.x = v.x + 30; a.y = v.y; a.facing = -1; if (o.air) { v.y -= 200; v.onGround = false; v.vy = 0; }
+    const hit = (eff, d = 1, b = 0, k = 0) => tryVal(() => g.opt('applyHit')(a, v, d, b, 361, k, eff ? { effect: eff } : {}));
+    hit('bury', 1, o.bkb || 0, 0); const type0 = v.action ? v.action.type : null, x0 = v.x, y0 = v.y; let n = 0, moved = 0, brk = null;
+    if (o.push) { v.vx = 5; v.kbVx = 5; }
+    for (let f = 0; f < 300 && v.action && v.action.type === 'buried'; f++) {
+      if (o.mash) g.keys.KeyJ = f % 2 === 0;
+      if (o.breakAt === f) { hit(o.breakEff, 10, 40, 100); brk = { act: v.action ? v.action.type : null, hitstun: v.hitstun }; break; }
+      const hs = v.hitstop; g.update(); if (!hs) n++; moved = Math.max(moved, Math.abs(v.x - x0) + Math.abs(v.y - y0)); }
+    g.keys.KeyJ = false; return { type0, n, moved: +moved.toFixed(2), brk, act: v.action ? v.action.type : null, onGround: v.onGround, hitstun: v.hitstun, tumble: !!v.tumble }; };
+  const BF = tryVal(() => { const g = boot(); return [g.opt('buryFrames')(0), g.opt('buryFrames')(100)]; });
+  const z = bu(0, { push: true }), h = bu(99), m = bu(99, { mash: true });
+  todo('M1-HIT-04d: a bury hit (opts.effect "bury", 1 dmg, 0 KB) on a grounded Stick starts "buried" for buryFrames(%) = round(40 + 0.8 x %) non-hitlag updates: buryFrames(0) 40, (100) 120; 41 updates at 1%, 120 at 100% (+-1); it does not move at all (even with vx / kbVx 5 set), then no action on the ground; mashing A every other update ends the 100% bury in under 0.6x the time',
+    !!BF && BF[0] === 40 && BF[1] === 120 && z.type0 === 'buried' && Math.abs(z.n - 41) <= 1 && Math.abs(h.n - 120) <= 1 && z.moved < 0.01 && z.act === null && z.onGround && m.n > 0 && m.n < 0.6 * h.n, JSON.stringify({ BF, z, h, mashed: m.n }));
+  const B1 = bu(0, { breakAt: 20 }), B2 = bu(0, { breakAt: 20, breakEff: 'bury' }), AIR = bu(0, { air: true, bkb: 30 }), TUM = bu(0, { bkb: 100 });
+  todo('M1-HIT-04d: a normal hit or a second bury hit 20 updates into a bury frees the victim as a normal hit (no action, hitstun > 0)', !!B1.brk && B1.brk.act === null && B1.brk.hitstun > 0 && !!B2.brk && B2.brk.act === null && B2.brk.hitstun > 0, JSON.stringify({ B1: B1.brk, B2: B2.brk }));
+  check('M1-HIT-04d (guard): a bury hit on an airborne Stick (bkb 30) or with tumble KB (bkb 100) is a normal hit (no "buried" action; hitstun / tumble)', AIR.type0 !== 'buried' && AIR.hitstun > 0 && TUM.type0 !== 'buried' && TUM.tumble, JSON.stringify({ AIR, TUM }));
+  const pose = tryVal(() => { const g = boot(); ground(g); const v = p(g, 0), ap = g.opt('actionPose'); const out = {}; for (const t of ['buried', 'asleep', 'shieldbreak', 'knockdown']) { v.action = { type: t, t: 5, dur: 100 }; out[t] = JSON.stringify(ap(v)); } return out; });
+  todo('M1-HIT-04d: actionPose gives "buried" its own pose (not null, differs from asleep / shieldbreak / knockdown)', !!pose && pose.buried !== 'null' && pose.buried !== undefined && ['asleep', 'shieldbreak', 'knockdown'].every(t => pose[t] !== pose.buried), JSON.stringify(pose));
+}
+
+// ---------- 209. ROADMAP M1-HIT-04e: fire and darkness hit visuals (spec run e60b00a) ----------
+// Measured at e60b00a: applyHit's hit-spark 'particles' event carries pal = null for every non-special hit, whatever opts.effect says.
+// Spec: FIRE_PAL = ['#ff7a1a', '#ffd23f', '#fff4c2'] for opts.effect 'fire', DARK_PAL = ['#6a2bb0', '#20103a', '#c9a0ff'] for 'darkness';
+// presentation only (the effect changes no damage / KB / hitlag).
+{
+  const spark = eff => tryVal(() => { const g = boot(); ground(g); const a = p(g, 1), v = p(g, 0); a.x = v.x + 30; g.opt('simEvents').length = 0;
+    g.opt('applyHit')(a, v, 8, 30, 361, 50, eff ? { effect: eff } : {}); const ev = g.opt('simEvents').filter(e => e[0] === 'particles' && e[1].length >= 5).pop();
+    return { pal: ev ? ev[1][4] : 'none', hp: v.hp, kb: +v.lastKB.toFixed(3), hs: v.hitstop }; });
+  const N = spark(), F = spark('fire'), D = spark('darkness');
+  todo('M1-HIT-04e: a fire hit\'s hit-spark particles use FIRE_PAL [#ff7a1a, #ffd23f, #fff4c2], a darkness hit\'s DARK_PAL [#6a2bb0, #20103a, #c9a0ff]; damage, KB and hitlag equal a plain hit\'s',
+    !!F && !!D && !!N && JSON.stringify(F.pal) === JSON.stringify(['#ff7a1a', '#ffd23f', '#fff4c2']) && JSON.stringify(D.pal) === JSON.stringify(['#6a2bb0', '#20103a', '#c9a0ff']) && [F, D].every(x => x.hp === N.hp && x.kb === N.kb && x.hs === N.hs), JSON.stringify({ N, F, D }));
+  check('M1-HIT-04e (guard): a plain non-special hit keeps pal null', !!N && N.pal === null, JSON.stringify(N));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;
