@@ -1,3 +1,9 @@
+## 2026-12-10T18:17:44-06:00 [IMPLEMENT] M1-DEF-06c
+- Extended knockdown duration to 180 frames (lie until input or auto-getup)
+- CPU now chooses getup/roll/getupattack after frame 10 with 6% chance per frame
+- TODO: M1-DEF-06c: no input -> 179 +-1 updates lying then getup; A on 150 -> getupattack; 200 CPU: <=2 auto, mean wait 12-60, balanced choices
+- Deviation: none
+
 ## 2026-12-10T17:32:09-06:00 [REVIEW] verify run, reviewed 17be435
 - Health OK: index.html 3119 lines, check.sh OK, no DEV_RULES violations.
 - Tests 682/682; TODO 0/2 (M1-DEF-06c).
