@@ -1,3 +1,14 @@
+## 2026-12-11T13:05:00-06:00 [REVIEW] spec run, reviewed d7a0cbf
+- Health OK: `REVIEWER=1 bash tools/check.sh` passes, index.html 3182 lines (unchanged since c4378c6). Tests 732/732, TODO 0/6.
+- DEV_RULES violations: none (96a738e, 510e493 only add proposals/ files; c9bf2b6 is [MANUAL]).
+- Verified items: none new (verify run c4378c6 verified the last pass); no rejected edit files since.
+- Drafts: M1-ATK-10-2 -> done (item 1, queueHit design), M1-DEF-02-3 -> done (items 2-3, split poke / tilt); M1-HIT-05 -> rejected (Melee rule unsourced, done-when already holds today), M1-CPU-03 -> rejected (no concrete change; measured damage/min over 8 seeds: only L4->L5 breaks 5%).
+- Seams a1d5b66..d7a0cbf: CPU survival DI can amsah-tech a grounded low-angle hit (allowed); CPU input has no shieldPress so CPUs keep hard-shield numbers; no drift from the GDD architecture. Fuzz, RDAD-2, R634-3 pass.
+- Tests: section 197 (M1-ATK-10: symmetric fairs, P0 always wins today) and 198 (M1-DEF-02a/b: 12-HP shield poke, analog tilt, shieldCentre); 2 new guards (check()). GDD deviations: shield poke, shield tilt, trades rows.
+- Roadmap: M1-ATK-10, M1-DEF-02 ASSIGNED d7a0cbf; M1-HIT-05, M1-CPU-03 status notes (draft rejections, CPU-03 measurement).
+- Assigned: Benjamin = M1-ATK-10; Lucas = M1-DEF-02a, M1-DEF-02b (after 02a); Harper = drafting (Next: M1-EDGE-12, M1-HIT-05, M1-HIT-04, M1-TECH-07, M1-ENG-02 part 2).
+- [READY] 0/6, 0 new: Backlog short (header line: the remaining unblocked candidates need design decisions first).
+
 ## 2026-12-11T11:58:00-06:00 [MANUAL] owner decision 31: [READY] Backlog depth 6
 - Owner (live, in the spec-reviewer session): keep a deeper Backlog the spec run tops off, so the lanes never run dry; "we can always raise again".
 - ROADMAP.md: new owner decision 31 replaces 29d's cap of 3 with 6: the spec run tops off toward 6 (at most 3 new [READY] specs per run), orders the Backlog so items that overlap no open lane item come first, and the verify run re-checks anchors and TODO lines before handing an item out.

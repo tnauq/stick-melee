@@ -5925,5 +5925,60 @@ function acLandAt(fighter, move, L, heavy = false) {
   check('M1-EDGE-05: A released during the pause still fires the fsmash on the first update after resume', R.fired === 0 && R.type === 'fsmash', JSON.stringify(R));
 }
 
+// ---------- 197. ROADMAP M1-ATK-10: trades (spec run d7a0cbf) ----------
+// Measured at d7a0cbf: two airborne Sticks 50 apart facing each other start a fair on the same update (aerials never clank): P1 takes
+// 12% on update 6, P0 takes nothing, whichever side P0 stands on (P0's hit is applied inside the per-player loop, so P1 is in hitlag
+// before its own hitbox is tested). Melee: both hitboxes connect, both players are hit ("trade").
+{
+  const trade = swap => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const pl = g.platforms()[0], a = p(g, 0), b = p(g, 1), cx = pl.x + pl.w / 2, y = pl.y - 300;
+    const L = swap ? b : a, R = swap ? a : b;
+    for (const [q, x, f] of [[L, cx - 25, 1], [R, cx + 25, -1]]) Object.assign(q, { x, y, vx: 0, vy: 0, onGround: false, facing: f, hp: 0, jumps: 1 });
+    g.startAttack(a, 'fair'); g.startAttack(b, 'fair');
+    const hit = [-1, -1];
+    for (let f = 1; f <= 25; f++) {
+      for (const [q, x] of [[L, cx - 25], [R, cx + 25]]) if (!q.hitstop && !q.hitstun) { q.x = x; q.y = y; q.vy = 0; }
+      g.update();
+      [a, b].forEach((q, i) => { if (hit[i] < 0 && q.hp > 0) hit[i] = f; });
+    }
+    return { hit, hp: [a.hp, b.hp].map(v => Math.round(v * 10) / 10) };
+  };
+  const N = trade(false), S = trade(true);
+  todo('M1-ATK-10: symmetric fairs on the same update trade: both players take the fair (hp > 0) on the same update, P0 on the left', N.hit[0] > 0 && N.hit[0] === N.hit[1] && N.hp[0] === N.hp[1], JSON.stringify(N));
+  todo('M1-ATK-10: the same trade with the sides swapped (P0 on the right) gives the identical result', S.hit[0] > 0 && JSON.stringify(S) === JSON.stringify(N), JSON.stringify(S));
+  check('M1-ATK-10 (guard): the fair still connects on update 6 (P1 victim)', N.hit[1] === 6, JSON.stringify(N));
+}
+
+// ---------- 198. ROADMAP M1-DEF-02: shield pokes (a) and shield tilting (b) (spec run d7a0cbf) ----------
+// Measured at d7a0cbf: a shielding Stick at 12 shield HP (bubble radius ~21 around (x, y - 18 + leg.drop) = y - 14) blocks a fair whose
+// first circle (r 16) is centred 55 above the victim's x / y, although that circle only touches the head (hurt capsule head at y - 46, r 14)
+// and misses the bubble by ~4: applyHit blocks every hit on a shielding victim. Melee: a hitbox that misses the shrunken bubble hits
+// the body (shield poke); tilting the shield toward it covers it.
+{
+  const poke = (hp, inp) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const pl = g.platforms()[0], a = p(g, 0), v = p(g, 1);
+    v.x = pl.x + pl.w / 2; v.facing = -1; v.hp = 0; v.shielding = true; v.shieldHP = hp; v.input = Object.assign({ stickX: 0, stickY: 0, analog: false, shieldPress: 1 }, inp || {});
+    steps(g, 2); v.shielding = true; v.shieldHP = hp;
+    const vx = v.x, vy = v.y; a.facing = 1;
+    Object.assign(a, { x: vx - 30, y: vy - 7, vx: 0, vy: 0, onGround: false, jumps: 1 });
+    g.startAttack(a, 'fair');
+    let sh0 = v.shieldHP, blocked = false;
+    for (let f = 0; f < 14; f++) { if (!a.hitstop) { a.x = vx - 30; a.y = vy - 7; a.vy = 0; } v.x = vx; g.update(); if (v.shieldHP < sh0 - 1e-9 && v.hp === 0) blocked = true; sh0 = v.shieldHP; }
+    return { hp: v.hp, blocked, shielding: v.shielding, shieldHP: +v.shieldHP.toFixed(2) };
+  };
+  const P10 = poke(12), FULL = poke(60), UP = poke(12, { analog: true, stickY: -0.6 }), KBUP = poke(12, { analog: false, stickY: -1 });
+  todo('M1-DEF-02a: shield poke: a fair circle centred 55 above a 12-HP shielding victim (touches the head, misses the bubble by ~4) hits it: hp > 0, not blocked', P10.hp > 0 && !P10.blocked, JSON.stringify(P10));
+  check('M1-DEF-02 (guard): the same fair against a full (60 HP) hard shield is blocked: hp 0, shield damaged', FULL.hp === 0 && FULL.blocked, JSON.stringify(FULL));
+  todo('M1-DEF-02b: shield tilt: the analog stick held up at 0.6 (full tilt) moves the 12-HP bubble up ~0.4 x (42 - 21) = 8.4 and the same fair is blocked (hp 0, shield damaged), while untilted it pokes', UP.hp === 0 && UP.blocked && P10.hp > 0, JSON.stringify({ UP, untilted: P10 }));
+  const g = boot(); const sc = g.opt('shieldCentre'), v = p(g, 1);
+  const c0 = tryVal(() => { v.shieldHP = 10; v.input = { analog: true, stickX: 0.3, stickY: 0, shieldPress: 1 }; const c = sc(v); return [+(c.x - v.x).toFixed(2), +(c.y - v.y).toFixed(2)]; });
+  const ck = tryVal(() => { v.input = { analog: false, stickX: 1, stickY: 0, shieldPress: 1 }; const c = sc(v); return [+(c.x - v.x).toFixed(2), +(c.y - v.y).toFixed(2)]; });
+  const drop = (v.leg ? v.leg.drop : 0);
+  todo('M1-DEF-02b: shieldCentre(p): analog stickX 0.3 at 10 shield HP = half tilt: x offset 0.5 x 0.4 x (42 - 20.33) = 4.33, y = -18 + leg.drop; keyboard (analog false) never tilts', !!c0 && Math.abs(c0[0] - 4.33) < 0.02 && Math.abs(c0[1] - (-18 + drop)) < 0.01 && !!ck && ck[0] === 0, JSON.stringify({ c0, ck, drop }));
+  todo('M1-DEF-02b: a keyboard up (analog false, stickY -1) does not tilt: the 12-HP shield is still poked', KBUP.hp > 0 && !KBUP.blocked, JSON.stringify(KBUP));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

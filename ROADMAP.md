@@ -627,7 +627,7 @@ spec: Hitbox-vs-hitbox test each frame between grounded attackers. Clank = both 
 done when: tests: two jabs at point-blank clank (both rebound). A jab vs fsmash: jab rebounds, fsmash hits. A grounded fsmash vs an aerial: no clank, both can hit (trade).
 
 ### M1-ATK-10 Trades
-status: TODO (design ready, see M1-EDGE-12 finding: one hit pass after every player stepped; shifts hit timing everywhere, so it gets its own frame-data re-baseline)
+status: ASSIGNED d7a0cbf (Benjamin, REVIEW item 1: hits queued in the per-player loop and applied after it; section 197. Hit testing still inside the loop: M1-EDGE-12 follows)
 area: hit   deps: M1-ATK-09   size: S
 why: When two hitboxes hit two hurtboxes on the same frame (no clank), both players take hits ("trade"). Check that the order of `applyHit` calls doesn't let player 0 win ties.
 spec: Collect all hits for a frame first, then apply them all. With 4 players this needs a "hit events" list per frame.
@@ -672,7 +672,7 @@ done when: tests at press 0.3 and 1.0: radius, drain per frame and pushback diff
 phone: the S button is hard. Long-press-and-slide-down on S (a vertical slider) gives light shield. This needs M1-TOUCH-05 for space.
 
 ### M1-DEF-02 Shield tilting and shield pokes
-status: TODO (next for Harper. Open design point the draft must settle: on keyboard a held direction in shield rolls / spot-dodges / jumps, so tilting needs an analog stick below the roll threshold or a modifier; the sim needs a bubble centre (drawStick draws it at p.y - 18 + leg.drop, presentation-only) and a hitbox-vs-bubble test in simStep's hit loop before applyHit, which blocks every hit on a shielding victim today. Draft 20261211 CI-rejected for indentation. (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED d7a0cbf (Lucas, REVIEW items 2 = M1-DEF-02a shield poke, 3 = M1-DEF-02b analog tilt; section 198; tilt 0.4 x (42 - radius), analog only, GDD deviations)
 area: def   deps: M1-DEF-01   size: S
 why: In Melee, moving the stick while shielding moves the bubble in that direction, covering a poke. A shrunken shield exposes parts of the hurtbox (shield poke). The shield bubble already shrinks; check that a hitbox can hit a hurtbox outside the bubble.
 spec: The shield bubble centre is offset by the stick direction × 0.4 × (max radius − current radius) [verify]. A hit is blocked only if its hitbox circle overlaps the bubble. Otherwise it hits the hurtbox (shield poke).
@@ -746,7 +746,7 @@ spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'fre
 done when: tests per effect: the status lasts the formula's frames at 0% and 100%, mashing reduces it, and the victim is actionable after.
 
 ### M1-HIT-05 Hitbox angle flipping (reverse hit)
-status: TODO (after [READY] item 8: per-circle hit data; also needs the Melee reverse-hit rule)
+status: TODO (draft M1-HIT-05 rejected at spec run d7a0cbf: no source for the Melee direction rule. Today every hit goes away from the attacker centre, so "dsmash back circle sends backward" already holds; a redraft must cite the Melee rule (SmashWiki "Reverse hit" / "Angle") and list each move whose direction would change, with a test that measures one such change; its edit site (the hit-loop opts `setKB: ah.setKB }`) is changed by M1-DEF-02a: draft after it lands)
 area: hit   deps: -   size: S
 why: Melee hitboxes send toward the attacker's facing by default, but some hit in the direction from the hitbox centre to the victim ("auto-link" or "reverse hit" rules). Our angles are "relative to away from attacker".
 spec: Per hitbox `flip`: 'facing' (default), 'away' (direction from the attacker's centre), 'reverse' (toward the attacker). The dsmash back circle uses 'away' so both sides hit outward.
@@ -879,7 +879,7 @@ spec: The CPU sees a delayed copy of the world (`world snapshot` from `reactFram
 done when: test: the CPU's shield response to a fsmash comes ≥ `reactFrames` after the smash starts, measured per level.
 
 ### M1-CPU-03 CPU levels 1-9 + 10 (Pro) with Easy/Normal/Hard mapping
-status: TODO (table, mapping 0/1/2 -> 2/5/8, menu and sanitize done in ce29a14, verified review 634a977, section 124 promoted; the done-when behaviour test is not met: damage dealt to an idle Stick per 2 x 3600 frames at L1..L10 = 346 332 392 530 414 463 513 509 538 530, not monotonic; revisit with M1-CPU-02 reactFrames)
+status: TODO (table, mapping and menu verified 634a977, section 124. Draft M1-CPU-03 rejected at spec run d7a0cbf (no concrete change). Measured at d7a0cbf, damage to an idle Stick over 8 seeds x 3600 frames, L1..L10: 1570 1585 1726 1985 1871 2046 2248 2254 2179 2223: only L4->L5 (-5.7%) breaks the 5% tolerance; the dice test is seed-sensitive, so the reviewer decides the measurement (seeds, length) before any code change; tech / recovery rates not yet measured)
 area: cpu   deps: M1-CPU-02   size: M
 why: Owner decision 9.
 spec: `CPU_LEVELS` becomes 10 entries with tuned fields (aggro, tech, grab, shield, recoverFail, di, sdi, reactFrames, techSkill, edgeguard, comboDepth). Settings migrate: Easy → 2, Normal → 5, Hard → 8. The title shows "CPU Lv 1-10". Existing tests that use Easy/Normal/Hard use levels 2/5/8.
