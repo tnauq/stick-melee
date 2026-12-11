@@ -1,3 +1,8 @@
+## 2026-12-11T06:19:48-06:00 [IMPLEMENT] M1-ATK-09b
+- added clankCheck() before player step loop for grounded hitbox clanks (damage diff <=9 both rebound, else weaker; hitlag then rebound dur=ceil(0.559*(dmg+10)))
+- TODO: M1-ATK-09b: P1 jab vs P2 jab ... both rebound; M1-ATK-09b: P1 jab (5%) vs P2 fsmash (18%) ... only P1 rebounds
+- Deviation: none
+
 ## 2026-12-11T05:32:00-06:00 [REVIEW] verify run, reviewed e17c8ae
 - Health OK: index.html 3123 lines, check.sh OK, no DEV_RULES violations.
 - Tests 709/709 (TODO 0/13 open items).
