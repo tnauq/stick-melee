@@ -1068,7 +1068,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   if (gameMode === 'training' && !isCpu(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
   victim.diPending = false; victim.dashT = 0; victim.running = false;
   victim.asdiPending = false;
-  if (victim.shielding || victim.shieldStun > 0) {
+  if ((victim.shielding || victim.shieldStun > 0) && !opts.poke) {   // M1-DEF-02a: a shield poke skips the block and hits normally
     const powershield = shieldLight(victim) === 0 && victim.shieldAge >= 1 && victim.shieldAge <= POWERSHIELD_FRAMES;   // M1-DEF-01b: only a hard (digital) press powershields
     if (powershield) { victim.powershieldT = 12; victim.flash = 6; emit('powershield', victim.id); }
     else victim.shieldHP -= dmg * (SHIELD_DMG_MULT + 0.2 * shieldLight(victim));   // Melee: blocked hits damage the shield, not your %
@@ -1638,6 +1638,12 @@ const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28, SHIELD_REGEN = 0.07, SHIELD_DMG_MULT
 const SHIELD_LIGHT_PRESS = 0.3;   // M1-DEF-01: lightest analog shield press (Melee 0.3 .. 1.0)
 function shieldLight(p) { const s = (p.input && p.input.shieldPress) || 1; return Math.max(0, Math.min(1, (1 - s) / 0.7)); }   // 0 = hard, 1 = lightest
 function shieldRadius(p) { return 16 + 26 * Math.max(0, p.shieldHP / SHIELD_MAX) * (1 + shieldLight(p)); }   // M1-DEF-01a: light shield up to 2x the HP part (estimate, GDD deviations)
+function shieldCentre(p) { return { x: p.x, y: p.y - 18 + (p.leg ? p.leg.drop : 0) }; }   // M1-DEF-02a: sim bubble centre (where drawStick draws it)
+function shieldPoked(v, h) {   // M1-DEF-02a: the connecting hitbox circle misses the bubble = shield poke
+  if (!(v.shielding || v.shieldStun > 0) || !h) return false;
+  const c = shieldCentre(v);
+  return Math.hypot(h.x - c.x, h.y - c.y) > h.r + shieldRadius(v);
+}
 const AIR_RELEASE_VX = 3, AIR_RELEASE_VY = -8;   // M1-GRAB-01b: air release velocity (estimate; SmashWiki "Grab release" gives no numbers)
 const LCANCEL_WINDOW = 7, TECH_WINDOW = 20;
 const CHARGE_MAX = 60, CHARGE_HOLD = 0, CHARGE_BONUS = 0.367; // Melee: full charge = 1.367x damage, up to 60 frames
@@ -2476,7 +2482,7 @@ function simStep() {
             if (!targetOK(hb.targets ? { targets: hb.targets } : ah, op)) return;
             if (ah.grab) { if (!(op.invincible > 0) && !op.ledge) commandGrab(p, op); p.hitThisMove = true; return; }
             const ang = (p.attackType === 'dspecial' && p.onGround) ? (ah.groundAngle != null ? ah.groundAngle : ah.angle) : ah.angle;
-            applyHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, move: p.attackType, setKB: ah.setKB });
+            applyHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, move: p.attackType, setKB: ah.setKB, poke: shieldPoked(op, activeHitboxes(p)[ci]) });
             if (!p.hitLog) p.hitLog = {};
             p.hitLog[key] = true;
             p.hitThisMove = true;

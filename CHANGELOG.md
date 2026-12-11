@@ -1,3 +1,8 @@
+## 2026-12-11T13:14:56-06:00 [IMPLEMENT] M1-DEF-02a
+- added shieldPoked so a hitbox that misses the bubble hits the body (shield poke); full shield still blocks
+- TODO: M1-DEF-02a: shield poke ... ; M1-DEF-02 (guard) full shield blocks
+- Deviation: none
+
 ## 2026-12-11T13:05:00-06:00 [REVIEW] spec run, reviewed d7a0cbf
 - Health OK: `REVIEWER=1 bash tools/check.sh` passes, index.html 3182 lines (unchanged since c4378c6). Tests 732/732, TODO 0/6.
 - DEV_RULES violations: none (96a738e, 510e493 only add proposals/ files; c9bf2b6 is [MANUAL]).
