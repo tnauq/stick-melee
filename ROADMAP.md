@@ -945,7 +945,7 @@ spec: Level ≥ 7: avoid options that the opponent covers (if the opponent stand
 done when: a test with an opponent "covering" the getup: a level 10 CPU chooses getup < 20%.
 
 ### M1-CPU-10 CPU training modes extension
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: TODO ([READY] 95 = M1-CPU-10a training Tech option none / place / left / right, section 211, spec run e60b00a; left: DI in / out, shield + OoS option, fox-trot, run away, recover high / low) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-01   size: S
 why: The training CPU modes are stand, shield, jump, attack, cpu. Melee practice needs more: "DI in, DI out, random tech, tech in place, tech left, tech right, shield + OoS option, fox-trot, run away, recover high/low".
 spec: Pause-menu training options split into CPU behaviour, DI behaviour, tech behaviour, and shield options. Each is a separate cycle button.
@@ -1265,7 +1265,7 @@ spec: Distinct poses for: initial dash (leaning, one leg up), run (cycle), run b
 done when: the pose distinctness test (M0-TEST-02) covers each new state with no new collisions.
 
 ### M1-ART-02 Status effect visuals
-status: TODO (owner 2026-12-08: reference Melee data could not be found; use simple colourblind-safe shapes: Z's for sleep, ice outline for freeze, half-buried for bury, orbiting sparks for stun, skeleton flash for electric; not yet specified or verified by the reviewer) Owner decision 34a: each visual ships right after its M1-HIT-04 part.
+status: TODO ([READY] 93 = M1-ART-02a sleep Z's / freeze ice block / stun sparks / bury mound, section 210; [READY] 94 = M1-ART-02b electric skeleton flicker during hitlag, section 212; spec run e60b00a. owner 2026-12-08: reference Melee data could not be found; use simple colourblind-safe shapes: Z's for sleep, ice outline for freeze, half-buried for bury, orbiting sparks for stun, skeleton flash for electric; not yet specified or verified by the reviewer) Owner decision 34a: each visual ships right after its M1-HIT-04 part.
 area: art   deps: M1-HIT-04   size: S
 spec: Sleep (floating Z's, eyes closed if the head has eyes: a closed-line), freeze (an ice block outline around the body, light blue), bury (body drawn half below the ground line with dirt marks), stun (sparks orbiting the head), electric hit (body flashes with a skeleton-style outline for 4 frames, a Melee reference). All with colourblind-safe shapes, not colour only.
 done when: render tests per status.

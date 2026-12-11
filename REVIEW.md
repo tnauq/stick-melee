@@ -2,10 +2,10 @@
 Reviewed commit: e60b00a   Review time: 2026-12-11T17:50:00-06:00   Run: spec
 Last spec run: e60b00a
 Health: OK (index.html 3213 lines, unchanged since a3481a8; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 749/749 (node tests/sim.js; 3 new guard check()s; todo 0/15: 5 open lane lines + 10 new TODO lines for items 5-6 and [READY] 90-92)
+Tests: 749/749 (node tests/sim.js; 3 new guard check()s; todo 0/18: 5 open lane lines + 13 new TODO lines for items 5-6 and [READY] 90-95)
 Roadmap: M0 48/49, M1 104/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10
 DEV_RULES violations since a3481a8: none (STATE.md: no implementer submissions, no other commits).
-Backlog: 3 [READY] (90-92, all new this run; owner decision 31a caps new [READY] specs at 3 per run, the next spec run adds up to 3 more).
+Backlog: 6 [READY] (90-95, all new this run; owner decision 31a as amended by the owner at 17:42 today: fill to 6 every spec run).
 
 ## Previous items
 | Item | Status | Evidence |
@@ -144,7 +144,7 @@ Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not r
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 3** (90, 91, 92: all new at spec run e60b00a; order for freshness (owner decision 31b): 91 and 92 overlap no open lane line; 90 inserts next to lines item 5 also inserts next to, so it goes last.)
+**[READY] count: 6** (90-95, all new at spec run e60b00a; owner decision 31a as amended 2026-12-11 evening: fill to 6 every run. Order for freshness (31b): 91, 92, 93, 94 overlap no open lane line; 95 needs 91's MENU_ITEMS line; 90 inserts next to lines item 5 also inserts next to, so it goes last.)
 91. [READY] M1-HUD-04d: training input display toggle and stick box (ROADMAP M1-HUD-04, last part; spec run e60b00a; section 207)
 - Lane: Lucas (independent) | After: none (edit sites: SETTINGS_DEFAULTS and sanitizeSettings in `view/index-08.txt`, the `p-speed` button in `view/index-01.txt`, MENU_ITEMS / startMatch / the bindTap handlers in `view/index-11.txt`, the training panel in render in `view/index-10.txt`; no other item of the pass or Backlog touches them)
 - Why: section 207 at e60b00a: the training panel always draws the text line "In: S:x,y ..." (y 146); no toggle, no setting, no drawn stick (`settings.inputDisplay` undefined, MENU_ITEMS.paused has no p-input). Owner decision 34a: build it from `p.input` now.
@@ -179,6 +179,68 @@ Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not r
   2. SEARCH `  const pal = isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;` -> REPLACE `  const pal = opts.effect === 'fire' ? FIRE_PAL : opts.effect === 'darkness' ? DARK_PAL : isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;   // M1-HIT-04e: effect palettes (presentation only)`
 - Pitfall: (a) presentation only: no damage, knockback or hitlag change (the test compares them with a plain hit); (b) the fire / darkness check comes first, so a special move with a fire hitbox shows fire; (c) if the sleep / stun / freeze / bury block returns before this line, that is fine: those effects have their own poses.
 - Done when: section 209's `M1-HIT-04e:` TODO line passes and its guard (plain hit pal null) keeps passing. G1, G2.
+93. [READY] M1-ART-02a: status effect visuals for sleep / freeze / stun / bury (ROADMAP M1-ART-02, part a; spec run e60b00a; section 210)
+- Lane: Lucas or Benjamin (independent) | After: none (edit site: drawStick's `  // Dizzy stars after a shield break` line in `view/index-04.txt`; item 3 edits other drawStick lines, [READY] 94 another one)
+- Why: section 210 at e60b00a: drawStick draws nothing for the actions 'asleep' (landed), 'stunned', 'frozen', 'buried' (items 4, 5, [READY] 90). Owner 2026-12-08 / decision 34a: simple colourblind-safe shapes, each shipping with its effect. The test forces `p.action`, so this item does not wait for items 4 / 5 / [READY] 90.
+- Change (1 block, `view/index-04.txt`): SEARCH `  // Dizzy stars after a shield break` -> REPLACE with these 6 lines (2 spaces of indent) followed by the original line:
+  ```
+    // M1-ART-02a: status effect visuals (shapes, not colour only)
+    const st = p.action ? p.action.type : null;
+    if (st === 'asleep') { ctx.save(); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px monospace'; for (let i = 0; i < 3; i++) { const k = (t * 0.02 + i / 3) % 1; ctx.globalAlpha = 1 - k; ctx.fillText('Z', p.x + 14 + k * 16, p.y - 70 + leg.drop - k * 30); } ctx.restore(); }
+    if (st === 'frozen') { ctx.save(); ctx.fillStyle = 'rgba(191, 239, 255, 0.35)'; ctx.strokeStyle = '#bfefff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(p.x - 24, p.y - 80 + leg.drop, 48, 120); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if (st === 'stunned') { ctx.save(); ctx.fillStyle = '#fff7a0'; for (let i = 0; i < 4; i++) { const a = t * 0.3 + i * Math.PI / 2; ctx.fillRect(p.x + Math.cos(a) * 16 - 1.5, p.y - 72 + leg.drop + Math.sin(a) * 5 - 1.5, 3, 3); } ctx.restore(); }
+    if (st === 'buried') { ctx.save(); ctx.fillStyle = '#6b4a2b'; ctx.fillRect(p.x - 28, p.y + 34, 56, 8); ctx.restore(); }
+  ```
+- Pitfall: (a) world space, after the body's `ctx.restore()` (the anchor is there), so no facing flip; (b) exactly three 'Z' fillText calls, four 3 x 3 sparks, one 56 x 8 mound (the test counts them); (c) presentation only: no sim field.
+- Done when: section 210's `M1-ART-02a:` TODO line passes. G1, G2.
+94. [READY] M1-ART-02b: electric hits flash a skeleton during hitlag (ROADMAP M1-ART-02, part b; spec run e60b00a; section 212)
+- Lane: Lucas or Benjamin (independent) | After: none (edit sites: applyHit's `  victim.ledge = false;` in `view/index-05.txt`, drawStick's near-arm `drawArm(` line in `view/index-04.txt`; no other open or [READY] item touches them)
+- Why: section 212 at e60b00a: an electric hit only lengthens hitlag x1.5; nothing is drawn. Melee: the victim's skeleton flickers during an electric hit's hitlag.
+- Change (2 blocks):
+  1. `view/index-05.txt` (applyHit). SEARCH `  victim.ledge = false;` -> REPLACE with the original line followed by `  victim.zap = !!opts.electric;   // M1-ART-02b: drawStick flashes the skeleton during this hit's hitlag`
+  2. `view/index-04.txt` (drawStick). SEARCH `  drawArm(shoulderY, arm.nS, arm.nE, col, joints);` -> REPLACE with the original line followed by:
+     ```
+       if (p.zap && p.hitstop > 0 && p.hitstun > 0 && Math.floor(p.hitstop / 2) % 2 === 0) {   // M1-ART-02b: electric skeleton flicker (Melee)
+         ctx.strokeStyle = '#fffde0'; ctx.lineWidth = 1.5;
+         ctx.beginPath(); ctx.moveTo(0, headY + 15); ctx.lineTo(0, 0); for (let r = 0; r < 3; r++) { ctx.moveTo(-6, headY + 20 + r * 6); ctx.lineTo(6, headY + 20 + r * 6); } ctx.stroke();
+         ctx.beginPath(); ctx.arc(0, headY, HR * 0.6, 0, Math.PI * 2); ctx.stroke();
+         ctx.lineWidth = LW;
+       }
+     ```
+- Pitfall: (a) block 1 is on the normal hit path only (shielded, sleep and jab-reset hits return before it), and `p.hitstun > 0` keeps an old `zap` from showing during a later shield hit's hitlag; (b) the block stays inside the body transform (before `  ctx.restore();`) so the skeleton follows the body; (c) do not touch hitlag itself.
+- Done when: section 212's `M1-ART-02b:` TODO line passes (10-dmg electric hit: H 9, drawn on some but not all hitlag frames, none after; a plain hit never). G1, G2.
+95. [READY] M1-CPU-10a: training "Tech" option (ROADMAP M1-CPU-10, part a; spec run e60b00a; section 211)
+- Lane: Lucas (chain) | After: M1-HUD-04d (block 4 quotes MENU_ITEMS.paused as [READY] 91 leaves it; every other SEARCH is unchanged by 91)
+- Why: section 211 at e60b00a: a training CPU's tech on a tumble landing is its level's random roll (20 landings: knockdown 11, techroll -1 x6, tech 3 for one seed); ROADMAP M1-CPU-10 asks for tech in place / left / right / none as practice options.
+- Change (7 blocks):
+  1. `view/index-01.txt`. SEARCH `const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null };` -> REPLACE the same line with `, tech: 'cpu'` added after `adv: null`.
+  2. Same chunk. SEARCH `const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];` -> REPLACE with the original line followed by `const TRAINING_TECH = ['cpu', 'none', 'place', 'left', 'right'];   // M1-CPU-10a: the training CPU's tech on tumble landings ('cpu' = its level's roll)`
+  3. Same chunk (HTML). SEARCH `  <button id="p-cpumode" class="hidden">CPU: cpu</button>` -> REPLACE with the original line followed by `  <button id="p-tech" class="hidden">Tech: cpu</button>`
+  4. `view/index-11.txt`. SEARCH `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-menu'],` -> REPLACE `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-menu'],`
+  5. Same chunk (startMatch). SEARCH `  show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;` -> REPLACE with the original line followed by `  show('p-tech', gameMode === 'training'); training.tech = 'cpu'; { const b = document.getElementById('p-tech'); if (b) b.textContent = 'Tech: cpu'; }   // M1-CPU-10a`
+  6. Same chunk. SEARCH `bindTap('p-cpumode', () => {` -> REPLACE with these 6 lines followed by the original line:
+     ```
+     bindTap('p-tech', () => {   // M1-CPU-10a
+       if (gameMode !== 'training') return;
+       training.tech = TRAINING_TECH[(TRAINING_TECH.indexOf(training.tech) + 1) % TRAINING_TECH.length];
+       const btn = document.getElementById('p-tech');
+       if (btn) btn.textContent = 'Tech: ' + training.tech;
+     });
+     ```
+  7. `view/index-07.txt` (onLand, tumble branch). SEARCH `    const cpuTech = isCpu(p) && Math.random() < cpuLv().tech * (p.cpu && p.cpu.frames > (cpuLv().reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);` -> REPLACE with the original line followed by (4 spaces of indent):
+     ```
+         const tt = gameMode === 'training' && isCpu(p) ? training.tech : 'cpu';   // M1-CPU-10a: the training Tech option replaces the roll
+         if (tt !== 'cpu') {
+           p.hitstun = 0; p.techT = 0;
+           if (tt === 'none') { p.vx *= 0.3; startAction(p, 'knockdown'); shake = Math.max(shake, 3); return; }
+           const d = tt === 'left' ? -1 : tt === 'right' ? 1 : 0;
+           if (d) startAction(p, 'techroll', { dir: d }); else startAction(p, 'tech');
+           emit('sfx', 'tech'); effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
+           return;
+         }
+     ```
+- Pitfall: (a) keep the `cpuTech` line (it still draws its Math.random, so CPU matches outside training are unchanged); (b) only the training CPU (`isCpu(p)`) obeys the option, never the human; (c) 'left' / 'right' are screen directions (-1 / +1), not toward / away; (d) block 4 needs [READY] 91 landed; if 91 is not in yet, this item waits.
+- Done when: section 211's `M1-CPU-10a:` TODO line passes (20 / 20 for each of left, right, place, none; default 'cpu', p-tech steps to 'none' with label "Tech: none", startMatch resets, TRAINING_TECH, MENU_ITEMS.paused). G1, G2, G4 (MENU_ITEMS), G3 (pause menu fits 844x390 / 667x375: reviewer re-runs tools/browser-check.js).
 90. [READY] M1-HIT-04d: bury hits (ROADMAP M1-HIT-04, part d; spec run e60b00a; section 208)
 - Lane: Lucas (chain) | After: M1-HIT-04c (it inserts next to the same unchanged lines as item 5: `respawn:` in ACTIONS, the `sleepFrames` line, applyHit's crouch-cancel comment, actionInput's knockdown line, actionPose's `case 'shieldbreak': {`; plus stepAction's `case 'respawn':` line; all once at e60b00a)
 - Why: section 208 at e60b00a: `applyHit(a, v, 1, 0, 361, 0, { effect: 'bury' })` leaves no state. Golem (M2) down-B buries grounded victims. Melee has no bury (Brawl onward): estimate buryFrames(%) = round(40 + 0.8 x %), stuck in place, mashable, a hit frees (GDD deviations "Bury").
@@ -214,7 +276,7 @@ Copy each anchor line from the view/ chunk. Skip any ID already assigned above o
 3. M1-CPU-04 (read its ROADMAP entry): one part, small enough for 8 SEARCH/REPLACE blocks.
 4. M1-INP-02 rest: pad bindings for light shield / modifier / taunt (one part per draft).
 5. M1-ENG-02 part 2: one state family per draft.
-(Not for Harper: M1-HIT-04c / M1-MOV-13 are items 5-6; M1-HIT-04d, M1-HUD-04d and M1-HIT-04e are [READY] 90-92; M1-DEF-04 part b and M1-EDGE-06..09 are reviewer-side tests.)
+(Not for Harper: M1-HIT-04c / M1-MOV-13 are items 5-6; M1-HIT-04d, M1-HUD-04d, M1-HIT-04e, M1-ART-02a / 02b and M1-CPU-10a are [READY] 90-95; M1-CPU-10 has more parts (DI in / out, shield + OoS option, recover high / low) that Harper may draft; M1-DEF-04 part b and M1-EDGE-06..09 are reviewer-side tests.)
 
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.

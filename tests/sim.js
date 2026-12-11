@@ -6220,5 +6220,55 @@ function acLandAt(fighter, move, L, heavy = false) {
   check('M1-HIT-04e (guard): a plain non-special hit keeps pal null', !!N && N.pal === null, JSON.stringify(N));
 }
 
+// ---------- 210. ROADMAP M1-ART-02a: status effect visuals for sleep / freeze / stun / bury (spec run e60b00a) ----------
+// Measured at e60b00a: drawStick draws nothing extra for the actions 'asleep', 'frozen', 'stunned', 'buried' (only shield-break stars).
+// Spec (shapes, not colour only; owner 2026-12-08): asleep = three fillText('Z'); frozen = an ice block, a path stroked '#bfefff' (rect
+// p.x - 24, p.y - 80 + leg.drop, 48 x 120); stunned = four 3 x 3 fillRect sparks orbiting the head; buried = a dirt mound
+// fillRect(p.x - 28, p.y + 34, 56, 8). The test forces the action, so it does not need M1-HIT-04b / c / d to have landed.
+{
+  const look = type => tryVal(() => { const texts = [], strokes = [], rects = []; const g = boot(1280, 720, { texts, strokes, rects }); ground(g);
+    const v = p(g, 0); if (type) v.action = { type, t: 5, dur: 100 }; texts.length = 0; strokes.length = 0; rects.length = 0; g.render();
+    return { z: texts.filter(t => t[0] === 'Z').length, ice: strokes.filter(c => c === '#bfefff').length, sparks: rects.filter(r => r[2] === 3 && r[3] === 3).length,
+      mound: rects.filter(r => Math.abs(r[0] - (v.x - 28)) < 0.01 && Math.abs(r[1] - (v.y + 34)) < 0.01 && r[2] === 56 && r[3] === 8).length }; });
+  const N = look(null), A = look('asleep'), F = look('frozen'), S = look('stunned'), B = look('buried');
+  todo('M1-ART-02a: status visuals: asleep draws 3 "Z" texts, frozen strokes an ice block in #bfefff, stunned draws 4 orbiting 3x3 sparks, buried draws the 56x8 dirt mound at (x - 28, y + 34); a player in no action draws none of them',
+    !!N && !!A && !!F && !!S && !!B && N.z === 0 && N.ice === 0 && N.sparks === 0 && N.mound === 0 && A.z === 3 && F.ice >= 1 && S.sparks === 4 && B.mound === 1 && A.ice + A.sparks + A.mound === 0, JSON.stringify({ N, A, F, S, B }));
+}
+
+// ---------- 211. ROADMAP M1-CPU-10a: training "Tech" option (spec run e60b00a) ----------
+// Measured at e60b00a: a training CPU's tech on a tumble landing is the level's random roll (onLand `cpuTech`); there is no option.
+// Spec: training.tech in TRAINING_TECH = ['cpu', 'none', 'place', 'left', 'right'] (default 'cpu' = unchanged), pause button 'p-tech'
+// ("Tech: <mode>", training only, reset to 'cpu' by startMatch, in MENU_ITEMS.paused after 'p-input'); for the training CPU:
+// none = knockdown, place = tech, left / right = techroll dir -1 / +1, every time.
+{
+  const land = mode => { const g = bootTraining('stand'); const tr = g.opt('training'); if (tr && mode) tr.tech = mode; const v = p(g, 1), pl = g.platforms()[0]; const out = [];
+    for (let k = 0; k < 20; k++) {
+      v.action = null; v.x = pl.x + pl.w / 2 + 80; v.y = pl.y - 40 - 20; v.vx = 0; v.vy = 4; v.kbVx = 0; v.kbVy = 0; v.onGround = false; v.tumble = true; v.hitstun = 10; v.techT = 0; v.hitstop = 0;
+      let r = 'air'; for (let f = 0; f < 30; f++) { g.update(); if (v.onGround) { r = v.action ? v.action.type + (v.action.dir ? ':' + v.action.dir : '') : 'none'; break; } }
+      out.push(r); }
+    const c = {}; out.forEach(r => { c[r] = (c[r] || 0) + 1; }); return c; };
+  const L = land('left'), R = land('right'), P = land('place'), K = land('none');
+  const ui = tryVal(() => { const g = bootTraining('stand'); const tr = g.opt('training'); const def = tr.tech; g.tapBtn('p-tech'); const one = tr.tech, label = g.el('p-tech').textContent;
+    g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); return { def, one, label, reset: tr.tech, list: g.opt('TRAINING_TECH'), MI: g.opt('MENU_ITEMS').paused }; });
+  todo('M1-CPU-10a: training Tech option: 20 tumble landings of the training CPU give techroll:-1 x20 for "left", techroll:1 x20 for "right", tech x20 for "place", knockdown x20 for "none"; training.tech defaults to "cpu", p-tech steps it to "none" ("Tech: none"), startMatch resets it, TRAINING_TECH lists the 5 modes, MENU_ITEMS.paused has p-tech',
+    L['techroll:-1'] === 20 && R['techroll:1'] === 20 && P.tech === 20 && K.knockdown === 20 && !!ui && ui.def === 'cpu' && ui.one === 'none' && ui.label === 'Tech: none' && ui.reset === 'cpu' && JSON.stringify(ui.list) === JSON.stringify(['cpu', 'none', 'place', 'left', 'right']) && ui.MI.includes('p-tech'),
+    JSON.stringify({ L, R, P, K, ui }));
+}
+
+// ---------- 212. ROADMAP M1-ART-02b: electric hits flash a skeleton during hitlag (spec run e60b00a) ----------
+// Measured at e60b00a: an electric hit (opts.electric) only lengthens hitlag x1.5; nothing is drawn differently. Melee: the victim's
+// skeleton flickers during the hitlag of an electric hit. Spec: applyHit sets victim.zap = !!opts.electric on the normal hit path;
+// drawStick strokes skeleton lines in '#fffde0' while p.zap && p.hitstop > 0 && p.hitstun > 0, on frames where floor(hitstop / 2) is even.
+{
+  const zap = electric => tryVal(() => { const strokes = []; const g = boot(1280, 720, { strokes }); ground(g); const a = p(g, 1), v = p(g, 0); a.x = v.x + 30;
+    g.opt('applyHit')(a, v, 10, 30, 361, 60, electric ? { electric: true } : {}); const H = v.hitstop; let on = 0, after = 0;
+    for (let f = 0; f < 40 && v.hitstop > 0; f++) { strokes.length = 0; g.render(); if (strokes.includes('#fffde0')) on++; g.update(); }
+    for (let f = 0; f < 3; f++) { strokes.length = 0; g.render(); if (strokes.includes('#fffde0')) after++; g.update(); }
+    return { H, on, after }; });
+  const E = zap(true), N = zap(false);
+  todo('M1-ART-02b: an electric hit (10 dmg) draws the #fffde0 skeleton on some but not all of its hitlag frames (flicker) and on none after; a plain hit never draws it',
+    !!E && !!N && E.on > 0 && E.on < E.H && E.after === 0 && N.on === 0 && N.after === 0, JSON.stringify({ E, N }));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;
