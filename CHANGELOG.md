@@ -1,3 +1,9 @@
+## 2026-12-11T11:18:17-06:00 [IMPLEMENT] M1-CPU-05
+- CPU_LEVELS10 di is now a chance 0 at levels 1-3 to 1 at 10; COMBO_DI_KB = 100 added
+- cpuThink rolls M.diMode once per hit and applies survival or combo DI stick based on level and KB
+- TODO: M1-CPU-05: level 10 ... survival DI every time (58 deg); level 6 ... survival DI in 25-65%; level 10 ... at 20% (KB 93 < 100): combo DI (28.4 deg); fsmash ... KOs a level-10 CPU that DIs at >= 10 points more than the no-DI KO %
+- Deviation: none
+
 ## 2026-12-11T10:32:07-06:00 [REVIEW] verify run, reviewed 85aac0c
 - Health OK: index.html 3166 lines, check.sh OK, no DEV_RULES violations.
 - Tests 723/723: M1-DEF-01c VERIFIED 73a265f (section 194 TODO -> check()); ROADMAP M1-DEF-01 DONE 73a265f.

@@ -2035,7 +2035,7 @@ for (let n = 1; n <= 10; n++) {
   CPU_LEVELS10.push({
     name, aggro: lerp(aLo.aggro, aHi.aggro), tech: lerp(aLo.tech, aHi.tech),
     grab: lerp(aLo.grab, aHi.grab), shield: lerp(aLo.shield, aHi.shield),
-    recoverFail: lerp(aLo.recoverFail, aHi.recoverFail), di: n >= 7, reactFrames
+    recoverFail: lerp(aLo.recoverFail, aHi.recoverFail), di: Math.round(Math.max(0, (n - 3) / 7) * 1000) / 1000, reactFrames   // M1-CPU-05: di = DI chance per hit (0 at 1-3, 1 at 10)
   });
 }
 function cpuLevelNum() {
@@ -2043,6 +2043,7 @@ function cpuLevelNum() {
   return [2, 5, 8][settings.level] || 5;
 }
 function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }
+const COMBO_DI_KB = 100;   // M1-CPU-05: level >= 8 CPUs combo-DI hits weaker than this KB (estimate)
 
 // Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
 // Background music: one synthesized 16-step loop per stage on its own AudioContext + gain, so settings.music
@@ -2247,9 +2248,16 @@ function cpuThink(c, t) {
   const delayed = M.delay.length >= rf ? M.delay.shift() : null;
   M.delay.push({ x: t.x, y: t.y, attackFrame: t.attackFrame, attackType: t.attackType, onGround: t.onGround, vy: t.vy, shielding: t.shielding });
   const view = delayed;   // M1-CPU-02: reactive reads see the target as it was reactFrames ago, null until that much history exists; own body, spacing (dist / ad from t) and recovery stay live
-  if (!dummy && cpuEnabled && cpuLv().di && c.hitstun > 0) {
-    const away = (view && view.x) ? (c.x < view.x ? -1 : 1) : (c.x < stage.x + stage.w / 2 ? 1 : -1);
-    cpuStick(inp, away, -0.7);
+  if (!c.diPending) M.diMode = null; else if (!dummy && cpuEnabled && M.diMode == null) M.diMode = Math.random() < cpuLv().di ? (cpuLevelNum() >= 8 && c.lastKB < COMBO_DI_KB ? 'combo' : 'survival') : 'none';   // M1-CPU-05: one decision per hit
+  if (!dummy && cpuEnabled && (M.diMode === 'survival' || M.diMode === 'combo')) {
+    const sp = Math.hypot(c.kbVx, c.kbVy) || 1, ux = c.kbVx / sp, uy = c.kbVy / sp;
+    if (M.diMode === 'combo') cpuStick(inp, Math.sign(c.kbVx) || 1, 0);
+    else {
+      const toC = stage.x + stage.w / 2 > c.x ? 1 : -1;
+      let px = -uy, py = ux;
+      if (Math.sign(px) !== toC) { px = uy; py = -ux; }
+      cpuStick(inp, px, py);
+    }
   }
   if (c.onGround) M.giveUp = false;
   if (c.action && c.action.type === 'respawn' && c.action.t >= 20) cpuStick(inp, 0, 0.5);   // M1-HIT-08: leave the respawn platform after 20 frames (stick down: drop, no drift)
