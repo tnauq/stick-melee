@@ -1,3 +1,8 @@
+## 2026-12-11T16:15:59-06:00 [IMPLEMENT] M1-ATK-10
+- Queued the per-update hits so both sides of a trade connect (queueHit / hitEvents applied after the player loop)
+- TODO: M1-ATK-10: both take 12% on update 6; identical result with the sides swapped
+- Deviation: none
+
 ## 2026-12-11T15:35:00-06:00 [REVIEW] verify run, reviewed 5e80c1b
 - Health OK (index.html 3189 lines, no violations); tests 737/737 after promotion.
 - VERIFIED M1-EDGE-21 (e9ef191): diff matches the spec, no test-only code; section 199 TODO lines promoted to check(), pass-order line dropped, ROADMAP DONE e9ef191.
