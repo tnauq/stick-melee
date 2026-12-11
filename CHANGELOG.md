@@ -1,3 +1,12 @@
+## 2026-12-11T04:45:00-06:00 [REVIEW] spec run, reviewed 9c7ab8b
+- Health OK: index.html 3122 lines (+2, M1-ATK-09a via apply-edits), check.sh OK; no DEV_RULES violations (no "Other commits").
+- Tests 707/707 (was 701: +2 section 191, +1 promoted 09a, +3 guards in 192/193); TODO 0/15.
+- Verified: M1-ATK-09a 18d6dbc (diff = the 2 spec lines; pose line promoted to check(); pass-order line dropped; 09b now After none). Not attempted: M1-ATK-07 (resubmit unchanged after last run's test fix), M1-ATK-06, M1-CPU-05. No rejected edit files.
+- Draft M1-MOV-11 (Harper) -> proposals/rejected/ (patched non-existent `turn` / `dash` actions). Measured: every remaining row already jumps; ROADMAP M1-MOV-11 DONE 786902d with new check() section 191 (squat, crouch, stand-up, tilt turn, initial dash, dash-back, pivot; rebound no jump).
+- M1-DEF-01 analog shield: Melee formulas found (SmashWiki "Shield", ssbm_utils on_hit.rs); GDD deviations row; split into 01a (key + drain + radius, section 192), 01b (shield damage / shieldstun / pushback / no light powershield, section 193), 01c (remappable key, section 194, Backlog [READY]). ROADMAP M1-DEF-01 ASSIGNED 9c7ab8b.
+- Seams: item 1 (clankCheck) vs items 2-3 (shield drain / applyHit shield block): no shared lines or state.
+- Lanes: Benjamin = M1-ATK-07, M1-ATK-06, M1-CPU-05; Lucas = M1-ATK-09b, M1-DEF-01a, M1-DEF-01b; Harper drafting (TECH-06, DEF-02, ATK-10, HIT-05, CPU-03). [READY] 1.
+
 ## 2026-12-11T04:12:51-06:00 [IMPLEMENT] M1-ATK-09a
 - Added rebound action (dur 12) to ACTIONS for clank recoil.
 - Added rebound pose case in actionPose (knocked back arms/stance).

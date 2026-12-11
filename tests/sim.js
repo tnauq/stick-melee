@@ -5682,7 +5682,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   g.startAction(q, 'rebound'); steps(g, 4); const rb = (q.action && q.action.type === 'rebound') ? poseOf(g, q) : null;
   const g2 = boot(); ground(g2); const q2 = p(g2, 0); g2.keys.KeyL = true; steps(g2, 12); const sh = poseOf(g2, q2);
   const differs = (P, Q) => P && Q && P.some((j, i) => Math.hypot(j[0] - Q[i][0], j[1] - Q[i][1]) > 3);
-  todo('M1-ATK-09a: the rebound action has its own pose (some joint > 3 units from the idle and the shield pose; G5)', differs(rb, base) && differs(rb, sh), JSON.stringify({ rebound: !!rb }));
+  check('M1-ATK-09a: the rebound action has its own pose (some joint > 3 units from the idle and the shield pose; G5)', differs(rb, base) && differs(rb, sh), JSON.stringify({ rebound: !!rb }));
 }
 
 // ---------- 187. ROADMAP M1-ATK-07: smash charge frame (spec run 14ea395) ----------
@@ -5792,6 +5792,95 @@ function acLandAt(fighter, move, L, heavy = false) {
   const T = regrab('throw'), R = regrab('release');
   check('M1-GRAB-03: no regrab immunity (Melee; SmashWiki "Chain grab": regrab protection began in Smash 4): a grab started the update the thrower is free after a dthrow grabs the victim again', T.again === true, JSON.stringify(T));
   check('M1-GRAB-03: no regrab immunity after a grab release: a grab started the update the grabber is free grabs the released victim again', R.again === true, JSON.stringify(R));
+}
+
+// ---------- 191. ROADMAP M1-MOV-11 (part b): per-row jump-cancel table (spec run 9c7ab8b) ----------
+// The rows added by M1-MOV-02 / 04 / 05 (non-action states: squat, crouch, stand-up, tilt turn, initial dash, dash-back, pivot) measured at 9c7ab8b:
+// a jump button press (KeyI) in each leaves the ground on the same update as a standing jump (Stick 4 / Brick 6 / Zip 3). Rows run / run brake /
+// run turnaround / slide / shield / shield release: sections 114 and 162; landing lag and spot dodge: section 114. Rebound (M1-ATK-09) takes no
+// jump (Melee: rebound is not interruptible). The draft proposals/rejected/*M1-MOV-11.md (jump lines for 'turn' / 'dash' actions) is rejected:
+// those states are not actions and already jump. Precondition fields are read before the press so each row really is in its state.
+{
+  const jumpRow = (f, setup) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const q = p(g, 0);
+    const pre = setup(g, q); g.keys.KeyI = true; let air = -1;
+    for (let i = 0; i < 20; i++) { g.update(); if (!q.onGround) { air = i; break; } }
+    g.keys.KeyI = false; g.setJoy(0, 0); return { pre, air };
+  };
+  const rows = {
+    stand: (g, q) => true,
+    squat: (g, q) => { g.setJoy(0, 1); g.update(); return q.crouchT === 1; },
+    crouch: (g, q) => { g.setJoy(0, 1); steps(g, 8); return q.crouchT === 8; },
+    standup: (g, q) => { g.setJoy(0, 1); steps(g, 8); g.setJoy(0, 0); g.update(); return q.standT > 0; },
+    tiltturn: (g, q) => { g.setJoy(-0.5, 0); g.update(); return q.turnT > 0 && q.facing === -1; },
+    initialdash: (g, q) => { g.setJoy(1, 0); steps(g, 2); return q.dashT > 0 && !q.running; },
+    dashback: (g, q) => { g.setJoy(1, 0); steps(g, 6); g.setJoy(-1, 0); g.update(); return q.facing === -1 && q.dashT > 0; },
+    pivot: (g, q) => { g.setJoy(1, 0); steps(g, 6); g.setJoy(-1, 0); g.update(); g.setJoy(0, 0); g.update(); return q.pivotT > 0; },
+  };
+  const R = {}, bad = [];
+  for (const f of ['stick', 'brick', 'zip']) {
+    const r = R[f] = {};
+    for (const k in rows) r[k] = jumpRow(f, rows[k]);
+    for (const k in rows) if (!r[k].pre || r[k].air < 0 || r[k].air !== r.stand.air) bad.push(f + '.' + k);
+  }
+  check('M1-MOV-11b: a jump-button press in squat, crouch, stand-up, tilt turn, initial dash, dash-back and pivot leaves the ground on the same update as a standing jump (Stick 4 / Brick 6 / Zip 3), for Stick / Brick / Zip', bad.length === 0, JSON.stringify({ bad, R }));
+  const rb = jumpRow('stick', (g, q) => { g.startAction(q, 'rebound', { dur: 9 }); g.update(); return q.action && q.action.type === 'rebound'; });
+  const rbJump = (() => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const q = p(g, 0);
+    g.startAction(q, 'rebound', { dur: 9 }); g.keys.KeyI = true; let js = -1; for (let i = 0; i < 8; i++) { g.update(); if (q.jumpsquat > 0 || !q.onGround) { js = i; break; } } g.keys.KeyI = false;
+    return { js, act: q.action && q.action.type }; })();
+  check('M1-MOV-11b: rebound takes no jump while it lasts (dur 9: no jumpsquat in the first 8 updates)', rb.pre && rbJump.js < 0, JSON.stringify({ rb, rbJump }));
+}
+
+// ---------- 192. ROADMAP M1-DEF-01a: light shield key, drain and size (spec run 9c7ab8b) ----------
+// Melee (SmashWiki "Shield", Melee section; ssbm_utils on_hit.rs): analog press s from 0.3 (lightest) to 1.0 (hard). Light fraction
+// L = (1 - s) / 0.7 (0 = hard, 1 = lightest). Full press drains 0.28 / frame, the lightest 0.0167 / frame (factor 0.06). Size
+// (HP x (1 - 0.5 x (s - 0.3) / 0.7) / 60) x 0.85 + 0.15: at full HP the lightest bubble is 1.74x the hard one; ours 16 + 26 x hpF x (1 + L)
+// (42 -> 68 at full HP, 1.62x; estimate, GDD deviations). Keyboard: the shield keys = hard (s 1.0), Semicolon = lightest (s 0.3), 1P keymap only.
+// Measured at 9c7ab8b: Semicolon does not shield (it is not a 1P key), there is no shieldLight / shieldRadius and the drain is 0.28 for every shield.
+{
+  const lightRun = (keys, n = 50) => { const g = boot(); ground(g); const v = p(g, 0); for (const k of keys) g.keys[k] = true; steps(g, 2);
+    const s0 = v.shieldHP, sh = v.shielding; steps(g, n); const r = { sh, drain: +((s0 - v.shieldHP) / n).toFixed(4), press: v.input && v.input.shieldPress };
+    const R = g.opt('shieldRadius'); r.radius = typeof R === 'function' ? (v.shieldHP = 60, +R(v).toFixed(2)) : null; return r; };
+  const L = lightRun(['Semicolon']), H = lightRun(['KeyL']), B = lightRun(['KeyL', 'Semicolon']);
+  todo('M1-DEF-01a: holding Semicolon (1P) raises a light shield: shielding, input.shieldPress 0.3, drain 0.28 x 0.06 = 0.0168 / frame (+- 0.001)', L.sh === true && L.press === 0.3 && Math.abs(L.drain - 0.0168) < 0.001, JSON.stringify(L));
+  todo('M1-DEF-01a: shieldRadius(p) at 60 shield HP = 68 for the light shield (Semicolon) and 42 for the hard shield (KeyL), +- 0.01', L.radius !== null && Math.abs(L.radius - 68) < 0.01 && Math.abs(H.radius - 42) < 0.01, JSON.stringify({ L: L.radius, H: H.radius }));
+  check('M1-DEF-01a (guard): hard shield (KeyL, or KeyL with Semicolon) drains 0.28 / frame', Math.abs(H.drain - 0.28) < 0.001 && Math.abs(B.drain - 0.28) < 0.001, JSON.stringify({ H, B }));
+}
+
+// ---------- 193. ROADMAP M1-DEF-01b: light shield on hit: shield damage, shieldstun, pushback (spec run 9c7ab8b) ----------
+// Melee (SmashWiki "Shield"; ssbm_utils on_hit.rs), L = light fraction as in section 192: shield damage x (0.7 + 0.2 L) (lightest 0.9);
+// shieldstun (dmg x (0.45 + 0.975 L) + 2) x 200 / 201 -> ours floor((dmg x (1 + 2.18 L) + 4.45) / 2.235), identical to today's hard formula at L = 0;
+// defender pushback dmg x (0.09 + 0.195 L) + 0.4 -> ours min(10.5, (0.284 + 0.607 L) x dmg + 1.26); attacker pushback dmg x (0.07 (1 - L)) + 0.02
+// -> ours 0.368 x (1 - L) x dmg + 0.105. A blocked 10% hit, hard / light: shield HP -7 / -9, shieldStun 6 / 16, victim vx 4.10 / 10.17, attacker vx -3.785 / -0.105.
+// Measured at 9c7ab8b: every block uses the hard numbers (7, 6, 4.10, 3.785).
+{
+  const blockHit = key => { const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1);
+    g.keys[key] = true; steps(g, 10); a.x = v.x + 40; a.y = v.y; a.facing = -1; v.vx = 0; a.vx = 0;
+    const h0 = v.shieldHP; g.opt('applyHit')(a, v, 10, 20, 45, 100);
+    const r = { lost: +(h0 - v.shieldHP).toFixed(3), stun: v.shieldStun, vvx: +v.vx.toFixed(3), avx: +a.vx.toFixed(3), press: v.input && v.input.shieldPress }; g.keys[key] = false; return r; };
+  const H = blockHit('KeyL'), L = blockHit('Semicolon');
+  todo('M1-DEF-01b: a blocked 10% hit on the light shield (Semicolon) costs 9 shield HP (0.9 x) and 16 frames of shieldstun', Math.abs(L.lost - 9) < 0.01 && L.stun === 16, JSON.stringify(L));
+  todo('M1-DEF-01b: the light shield pushes the defender back 10.17 (+- 0.01, away from the attacker) and the grounded attacker only 0.105', Math.abs(L.vvx + 10.17) < 0.01 && Math.abs(L.avx - 0.105) < 0.01, JSON.stringify(L));
+  const psHit = key => { const g = boot(); ground(g); const v = p(g, 0), a = p(g, 1); g.keys[key] = true; steps(g, 2);
+    a.x = v.x + 40; a.y = v.y; a.facing = -1; const h0 = v.shieldHP, age = v.shieldAge; g.opt('applyHit')(a, v, 10, 20, 45, 100); g.keys[key] = false;
+    return { age, lost: +(h0 - v.shieldHP).toFixed(3), ps: v.powershieldT > 0 }; };
+  const PSH = psHit('KeyL'), PSL = psHit('Semicolon');
+  todo('M1-DEF-01b: a light shield (Semicolon) hit on shield frame 2 is no powershield (Melee: only a digital press powershields): 9 shield HP lost, powershieldT 0', PSL.age === 2 && !PSL.ps && Math.abs(PSL.lost - 9) < 0.01, JSON.stringify(PSL));
+  check('M1-DEF-01b (guard): a hard shield (KeyL) hit on shield frame 2 still powershields (0 shield HP lost)', PSH.age === 2 && PSH.ps && PSH.lost === 0, JSON.stringify(PSH));
+  check('M1-DEF-01b (guard): the hard shield (KeyL) keeps 7 HP, 6 frames, defender 4.10, attacker 3.785', Math.abs(H.lost - 7) < 0.01 && H.stun === 6 && Math.abs(H.vvx + 4.1) < 0.01 && Math.abs(H.avx - 3.785) < 0.01, JSON.stringify(H));
+}
+
+// ---------- 194. ROADMAP M1-DEF-01c: the light shield key is remappable (spec run 9c7ab8b) ----------
+// ROADMAP M1-DEF-01: "a second shield key (`;` by default, remappable)". After M1-DEF-01a the key exists in KEYMAP_1P only; the Controls
+// screen binds the actions in BIND_ACTIONS through one <button id="c-<action>"> each. Measured at 9c7ab8b: no 'lightShield' action, no button.
+{
+  const g = boot(); ground(g); const v = p(g, 0);
+  g.settings.bindings = { '1p': { lightShield: ['KeyO'] } };
+  g.keys.KeyO = true; steps(g, 3); const remap = { sh: v.shielding, press: v.input && v.input.shieldPress }; g.keys.KeyO = false; steps(g, 20);
+  g.keys.Semicolon = true; steps(g, 3); remap.oldKey = v.shielding; g.keys.Semicolon = false;
+  const RC = g.opt('refreshControls'); if (typeof RC === 'function') { try { RC(); } catch (e) {} }
+  remap.label = g.el('c-lightShield').textContent; remap.button = html.includes('<button id="c-lightShield"></button>');
+  todo('M1-DEF-01c: with the 1P binding lightShield = KeyO, KeyO raises a light shield (shieldPress 0.3), Semicolon no longer shields, the Controls screen has <button id="c-lightShield"> labelled "lightShield: KeyO"', remap.sh === true && remap.press === 0.3 && remap.oldKey === false && remap.button && remap.label === 'lightShield: KeyO', JSON.stringify(remap));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

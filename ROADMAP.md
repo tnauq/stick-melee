@@ -541,7 +541,7 @@ done when: a scripted ledge-dash (drop, jump on frame 1, air dodge diagonally to
 phone: a down flick, then jump, then S toward the stage within 3 frames. This is hard on touch, and there is no macro (the owner wants real Melee techniques). The jump button (M1-TOUCH-04) and the layout editor (M1-TOUCH-05) make it practical.
 
 ### M1-MOV-11 Jumps out of states
-status: TODO (follow-up R3F4-1 DONE affc9e2, verified review 9c6b095: the runturn jump line in actionInput needs p.onGround, section 171; part a DONE 786902d, verified review 4d5235b, section 162: jumps out of run brake / run turnaround / slide / shield release take the full jumpsquat (Stick 4 / Brick 6 / Zip 3 updates). Rows verified by section 114: walk, dash, run, crouch, shield jump; landing lag and spot dodge don't. Part b (per-row table incl. crouch and turnaround rows) waits for M1-MOV-02 / M1-MOV-04)
+status: DONE 786902d (part a 786902d, sections 114 / 162 / 171; part b closed without code at spec run 9c7ab8b: section 191 measures squat, crouch, stand-up, tilt turn, initial dash, dash-back and pivot = full jumpsquat for Stick / Brick / Zip, rebound takes no jump; draft proposals/rejected/*M1-MOV-11.md: the "turn" / "dash" actions it patched do not exist)
 area: move   deps: M1-MOV-02   size: S
 why: Melee allows jump-cancelling from: run, run brake, shield (jump out of shield), dash (jump from initial dash), crouch (whether directly or only after standing up [verify]), turnaround. Landing lag cannot be jump-cancelled.
 spec: A table of states and whether jump cancels them. The implementer checks each state with the table. Shield jump takes jumpsquat normally.
@@ -614,7 +614,7 @@ spec: `atkRoute(p)` function that decides between move, item use and item throw.
 done when: the route function exists and all attack tests pass through it.
 
 ### M1-ATK-09 Clank and rebound
-status: ASSIGNED df5712c (item 4 of spec run df5712c, section 186: SmashWiki "Rebound": ceil(0.559 x (dmg + 10)) frames after the stronger hit's hitlag; split at spec run 14ea395 into M1-ATK-09a (rebound action + pose) and M1-ATK-09b (clankCheck, After 09a): no edit file in 4 implementer runs)
+status: ASSIGNED df5712c (part a DONE 18d6dbc, verified spec run 9c7ab8b; item 4 of spec run df5712c, section 186: SmashWiki "Rebound": ceil(0.559 x (dmg + 10)) frames after the stronger hit's hitlag; split at spec run 14ea395 into M1-ATK-09a (rebound action + pose) and M1-ATK-09b (clankCheck, After 09a): no edit file in 4 implementer runs)
 area: hit   deps: M0-ATK-04   size: M
 why: Melee: grounded hitboxes that overlap each other on the same frame with a damage difference ≤ 9 both "clank": both attacks end, and both players go into a rebound animation (character-specific lag). If the difference is > 9, the stronger one continues and the weaker one stops. Aerial hitboxes pass through other attacks (no clank).
 spec: Hitbox-vs-hitbox test each frame between grounded attackers. Clank = both get `rebound` action (frames by damage [verify]), plus a spark VFX and a clank SFX. > 9 = the weaker one rebounds, the stronger one continues and can hit. Air hitboxes never clank.
@@ -658,7 +658,7 @@ done when: test: a DJC fighter's fair 1 frame after a double jump stays within 1
 ## M1 defense
 
 ### M1-DEF-01 Analog shield (light vs hard)
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED 9c7ab8b (spec run 9c7ab8b, data: SmashWiki "Shield" Melee section + ssbm_utils on_hit.rs, GDD deviations row; split: M1-DEF-01a light key + drain + radius (Lucas, section 192), M1-DEF-01b shield damage / shieldstun / pushback / no light powershield (Lucas, After 01a, section 193), M1-DEF-01c remappable key (Backlog [READY], section 194); Harper drafts M1-DEF-01 / -2 CI-rejected for anchors)
 area: def   deps: M0-DEF-01   size: M
 why: Melee shields scale with trigger pressure: a light shield is bigger (covers more), drains slower, takes more pushback, and the shield takes more damage per hit [verify]. Keyboard and digital triggers produce a hard shield.
 spec: `p.shieldPress` 0.3-1.0 from analog triggers. Shield radius, drain and pushback lerp between the light and hard ends. Keyboard: Shift = hard shield. A second shield key (`;` by default, remappable) = light shield.
