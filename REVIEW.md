@@ -1,14 +1,17 @@
 # Stick Melee Review
-Reviewed commit: 32315b9   Review time: 2026-12-10T21:35:00-06:00   Run: verify
+Reviewed commit: 32e89e8   Review time: 2026-12-10T22:31:37-06:00   Run: verify
 Last spec run: df5712c
-Health: OK (index.html 3119 lines, -4 by M1-MOV-04 06125c2 (dead pivot branch removed); script parses; `REVIEWER=1 bash tools/check.sh` OK at 32315b9)
-Tests: 689/689 (node tests/sim.js; +3 M1-MOV-04 lines promoted, section 183); TODO 4/10 (sections 184-186, this pass)
-Roadmap: M0 48/49, M1 81/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 as in STATE.md (M1-MOV-04 now DONE, counted on the next STATE run -> M1 82/128)
-DEV_RULES violations since last review (df5712c): none. Commits: 77bf270 (edits/M1-MOV-04.md), da9dcfb (proposals/M1-ATK-06-2.md), apply-edits 06125c2, state commits; no "Other commits".
+Health: OK (index.html 3119 lines, +0 net by M1-MOV-07b fc23992 (+1 const, 5 lines -> 4); script parses; `REVIEWER=1 bash tools/check.sh` OK at 5f49446)
+Needs spec run: Benjamin empty ([READY] Backlog is 0); drafts proposals/M1-ATK-06-2.md, proposals/M1-ATK-07-2.md wait for review
+Tests: 692/692 (node tests/sim.js; +3 M1-MOV-07b lines promoted, section 184); TODO 2/7 (sections 185-186, this pass)
+Roadmap: M0 48/49, M1 82/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 as in STATE.md (M1-MOV-07 now DONE, counted on the next STATE run -> M1 83/128)
+DEV_RULES violations since last review (32315b9): none. Commits: 6b5d32d (edits/M1-MOV-07b.md), 4aa04b5 (proposals/M1-ATK-07-2.md), apply-edits fc23992, state commits; no "Other commits".
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M1-MOV-07b (item 2, Benjamin) | VERIFIED fc23992 (verify run 32e89e8) | Diff = the 2 spec blocks verbatim (SHIELD_DROP_Y [0.65, 0.75] after `const STICK`; controlPlayer shield branch: sdBand = analog && stickY in [0.65, 0.75), drop when onSoft && (sdBand or keyboard downEdge), else downEdge = spotdodge); no test-only code. Section 184's 3 lines pass (flick (0, 1) on a platform = spotdodge, slow / notch = drop, main stage = spotdodge); promoted to check(). |
+| Lanes in the last implementer run (22:13) | Lucas idle | STATE.md: idle Lucas (M1-CPU-02 TODO 1/3, M1-ATK-09 TODO 1/4, nothing submitted). Draft proposals/M1-ATK-07-2.md (Harper) passed CI: for the spec run. |
 | M1-MOV-04 (item 1, Benjamin) | VERIFIED 06125c2 (verify run 32315b9) | Diff = the 5 spec blocks verbatim (pivotReady set only in the dash-restart branch, cleared elsewhere; startAttack flip and drawStick alpha deleted; PIVOT_FRAMES 10); no test-only code. Section 183: pivotT 9 at the C-stick, fsmash facing left the whole move, slides right 24.3 / 20.2 / 28.7 units (Stick / Brick / Zip); dash-back vx -6.86 / -5.69 / -8.11; standstill smash turn pivotT 0. 3 lines promoted to check(). |
 | Lanes in the last implementer run (21:14) | Lucas idle | STATE.md: idle Lucas (M1-CPU-02, M1-ATK-09 still open, nothing submitted). Draft proposals/M1-ATK-06-2.md (Harper) passed CI: for the spec run. |
 | Last pass (M1-MOV-05a, M1-DEF-06c, M1-MOV-02b, M1-ATK-02c, M1-MOV-02) | all VERIFIED earlier | see CHANGELOG reviews 17be435 / efc2eb4; specs removed from this file. |
@@ -22,7 +25,7 @@ DEV_RULES violations since last review (df5712c): none. Commits: 77bf270 (edits/
 | Seams / play-test | no new finding | Diff ec8cd9a..df5712c read as one change (squat / standup timers, knockdown 180 + CPU choice, usmash out of run brake): the CPU's knockdown "getup" (stick up) reaches actionInput's `inp.up` branch; jab reset on a lying player still forces `jabreset` during the longer lying time (Melee-like). Fuzz, RDAD-2, R634-3 pass. Seam inside this pass: after item 2 the CPU's shield "down" option (cpuStick 0, 1 + downEdge) spot-dodges on platforms instead of dropping (intended). |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-MOV-07b (M1-MOV-04 VERIFIED 06125c2); Lucas = M1-CPU-02, M1-ATK-09; Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
+Lanes: Benjamin = empty, Needs spec run (M1-MOV-07b VERIFIED fc23992, Backlog 0 [READY]); Lucas = M1-CPU-02, M1-ATK-09; Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
 Base: df5712c. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at df5712c and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = controlPlayer's dash and neutral branches, startAttack's first pivot line, drawStick's first line, `const TURN_FRAMES`; item 2 = controlPlayer's shield branch, `const STICK`; item 3 = cpuThink; item 4 = ACTIONS.knockdown line, actionPose's runbrake case, `function simStep() {`, simStep's shieldAge line. No two items share a line.
 If a check fails on something your item does not touch, submit `ITEM: SKIPPED <ID>` with the check's JSON instead of adding unrelated fixes: the reviewer traces it.

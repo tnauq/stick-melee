@@ -5609,9 +5609,9 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { sh, act, drop: a.y > y0 + 10 };
   };
   const flick = sd([[0, 1]]), slow = sd([[0, 0.5], [0, 0.7]]), notch = sd([[0.4, 0.55], [0.5, 0.7]]), hard = sd([[0, 1]], false);
-  todo('M1-MOV-07b: shield on a soft platform + stick flicked straight down to (0, 1) in one update = spot dodge, no drop', flick.sh && flick.act === 'spotdodge' && !flick.drop, JSON.stringify(flick));
-  todo('M1-MOV-07b (guard): shield on a soft platform + stick moved slowly into the band ((0, 0.5) then (0, 0.7)) or along the gate toward the down-diagonal notch ((0.4, 0.55) then (0.5, 0.7)) = shield drop, no spot dodge', slow.drop && slow.act !== 'spotdodge' && notch.drop && notch.act !== 'spotdodge', JSON.stringify({ slow, notch }));
-  todo('M1-MOV-07b (guard): on the main stage the straight-down flick is still a spot dodge', hard.act === 'spotdodge' && !hard.drop, JSON.stringify(hard));
+  check('M1-MOV-07b: shield on a soft platform + stick flicked straight down to (0, 1) in one update = spot dodge, no drop', flick.sh && flick.act === 'spotdodge' && !flick.drop, JSON.stringify(flick));
+  check('M1-MOV-07b (guard): shield on a soft platform + stick moved slowly into the band ((0, 0.5) then (0, 0.7)) or along the gate toward the down-diagonal notch ((0.4, 0.55) then (0.5, 0.7)) = shield drop, no spot dodge', slow.drop && slow.act !== 'spotdodge' && notch.drop && notch.act !== 'spotdodge', JSON.stringify({ slow, notch }));
+  check('M1-MOV-07b (guard): on the main stage the straight-down flick is still a spot dodge', hard.act === 'spotdodge' && !hard.drop, JSON.stringify(hard));
 }
 
 // ---------- 185. ROADMAP M1-CPU-02: reaction time (spec run df5712c) ----------

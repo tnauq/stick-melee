@@ -1,3 +1,10 @@
+## 2026-12-10T22:31:37-06:00 [REVIEW] verify run, reviewed 32e89e8
+- Health OK: index.html 3119 lines, check.sh OK; no DEV_RULES violations (6b5d32d edits/, 4aa04b5 proposals/, apply-edits fc23992).
+- Tests 692/692; TODO 2/7 (M1-CPU-02, M1-ATK-09 open).
+- VERIFIED M1-MOV-07b fc23992: diff = spec verbatim; section 184's 3 lines promoted to check(); ROADMAP M1-MOV-07 DONE fc23992; pass-order line dropped.
+- No rejected edit files. Backlog has 0 [READY] items: Benjamin lane empty, Needs spec run.
+- For the spec run: drafts proposals/M1-ATK-06-2.md and M1-ATK-07-2.md (CI OK); Lucas idle last run.
+
 ## 2026-12-10T22:14:04-06:00 [IMPLEMENT] M1-MOV-07b
 - Added SHIELD_DROP_Y band [0.65, 0.75] for analog shield drops (estimate, GDD deviations)
 - Shield drop only when analog in band or keyboard downEdge; full analog flick = spotdodge
