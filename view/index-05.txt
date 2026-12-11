@@ -30,6 +30,8 @@ function staledDamage(p, move, dmg) {
 function pushStale(p, move) {
   p.staleQueue = [move].concat(p.staleQueue || []).slice(0, 9);
 }
+const hitEvents = [];   // M1-ATK-10: the hits of this update, applied after every player has stepped (trades)
+function queueHit(attacker, victim, ...rest) { hitEvents.push({ attacker, victim, rest }); }
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   if (victim.invincible > 0) { attacker.hitstop = Math.max(attacker.hitstop || 0, hitlagFrames(dmg)); emit('particles', victim.x, victim.y - 20, 4, 0); return; }
   if (gameMode === 'training' && !isCpu(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
