@@ -15,3 +15,5 @@ function pushStale(p, move) {
 <<<<<<< ANCHOR view/index-04.txt
     case 'shieldbreak': {
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-11T17:16:34-06:00 OK (3 anchors unique, M1-HIT-04c is TODO)
