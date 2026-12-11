@@ -163,21 +163,22 @@ function drawStick(p) {
   if (p.shielding || p.shieldStun > 0) {
     const hpF = Math.max(0, p.shieldHP / SHIELD_MAX);
     const size = shieldRadius(p) + Math.sin(t * 0.2) * 1.5;   // M1-DEF-01a
+    const sc = shieldCentre(p);   // M1-DEF-02b: draw the bubble where the sim puts it
     const r = Math.round(255 * (1 - hpF)), gC = Math.round(200 + 55 * hpF);
     ctx.save();
     ctx.fillStyle = `rgba(${r}, ${gC}, 255, 0.22)`;
     ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 120, 120, 0.9)' : `rgba(${r}, ${gC}, 255, 0.75)`;
     ctx.lineWidth = 3;
-    ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(sc.x, sc.y, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     if (p.powershieldT > 0) {
       const f = p.powershieldT / 12;
       ctx.fillStyle = 'rgba(255,255,255,' + (0.5 * f) + ')';
-      ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, size, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sc.x, sc.y, size, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#e8fbff';
       ctx.globalAlpha = f;
       ctx.lineWidth = 2;
       const ringR = size + (12 - p.powershieldT) * 3;
-      ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, ringR, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(sc.x, sc.y, ringR, 0, Math.PI * 2); ctx.stroke();
     }
     ctx.restore();
   }
