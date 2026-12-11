@@ -12,3 +12,5 @@ function actionInput(p, inp) {
   if (a.type === 'runturn' && inp.jumpPressed && p.onGround) { p.facing = a.dir; p.action = null; p.jumpsquat = 2; return; }   // M1-MOV-11a: 2 = what a standing jump reaches on its press update
   if (a.type === 'shieldrelease' && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 2; return; }
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-11T01:20:10-06:00 OK (1 anchors unique, M1-MOV-11 is TODO)
