@@ -5671,18 +5671,127 @@ function acLandAt(fighter, move, L, heavy = false) {
   };
   const atk = boot().attacks, R = n => Math.ceil(0.559 * (n + 10)), lag = boot().opt('hitlagFrames');
   const jj = duel('jab', 'jab', 0);
-  todo('M1-ATK-09: P1 jab vs P2 jab started the same update 50 apart: both rebound (dur ceil(0.559 x (5 + 10)) = 9, hitstop set to hitlagFrames(5), read after that update counted it down once), neither takes damage',
+  todo('M1-ATK-09b: P1 jab vs P2 jab started the same update 50 apart: both rebound (dur ceil(0.559 x (5 + 10)) = 9, hitstop set to hitlagFrames(5), read after that update counted it down once), neither takes damage',
     jj.a !== null && jj.b !== null && jj.hpA === 0 && jj.hpB === 0 && jj.aDur === R(atk.jab.dmg) && jj.bDur === R(atk.jab.dmg) && jj.aLag === lag(atk.jab.dmg) - 1 && jj.bLag === lag(atk.jab.dmg) - 1, JSON.stringify(jj));
   const jf = duel('jab', 'fsmash', atk.fsmash.startup - atk.jab.startup);
-  todo('M1-ATK-09: P1 jab (5%) vs P2 fsmash (18%) with first active frames on the same update: only P1 rebounds (dur 9), P2\'s fsmash goes on and hits P1 for 18%',
+  todo('M1-ATK-09b: P1 jab (5%) vs P2 fsmash (18%) with first active frames on the same update: only P1 rebounds (dur 9), P2\'s fsmash goes on and hits P1 for 18%',
     jf.a !== null && jf.b === null && jf.aDur === R(atk.jab.dmg) && jf.hpA === atk.fsmash.dmg && jf.hpB === 0, JSON.stringify(jf));
   const fa = duel('fsmash', 'nair', atk.nair.startup - atk.fsmash.startup, { air: true });
-  todo('M1-ATK-09 (guard): grounded P1 fsmash vs an airborne P2 nair (30 above, active frames overlapping): nobody rebounds', fa.a === null && fa.b === null, JSON.stringify(fa));
+  check('M1-ATK-09b (guard): grounded P1 fsmash vs an airborne P2 nair (30 above, active frames overlapping): nobody rebounds', fa.a === null && fa.b === null, JSON.stringify(fa));
   const g = boot(); ground(g); const q = p(g, 0); const base = poseOf(g, q);
   g.startAction(q, 'rebound'); steps(g, 4); const rb = (q.action && q.action.type === 'rebound') ? poseOf(g, q) : null;
   const g2 = boot(); ground(g2); const q2 = p(g2, 0); g2.keys.KeyL = true; steps(g2, 12); const sh = poseOf(g2, q2);
   const differs = (P, Q) => P && Q && P.some((j, i) => Math.hypot(j[0] - Q[i][0], j[1] - Q[i][1]) > 3);
-  todo('M1-ATK-09: the rebound action has its own pose (some joint > 3 units from the idle and the shield pose; G5)', differs(rb, base) && differs(rb, sh), JSON.stringify({ rebound: !!rb }));
+  todo('M1-ATK-09a: the rebound action has its own pose (some joint > 3 units from the idle and the shield pose; G5)', differs(rb, base) && differs(rb, sh), JSON.stringify({ rebound: !!rb }));
+}
+
+// ---------- 187. ROADMAP M1-ATK-07: smash charge frame (spec run 14ea395) ----------
+// Measured at 14ea395: a charged smash (A held past HEAVY_HOLD, released after c charge updates) starts at attackFrame 1, so its first hit
+// comes exactly as long after the release as an uncharged flick smash after its release: the HEAVY_HOLD wait + the charge come on top of
+// the full startup. Melee freezes the smash on its charge frame and plays only the rest of the startup after the release. Here the
+// HEAVY_HOLD wait stands in for the startup before the charge frame, so a released charge continues from attackFrame = chargeFrame.
+{
+  const firstHit = (keys, holdA, type) => {   // returns updates from the release update (attack started) to the first damage
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0;
+    const pin = () => { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.shielding = false; v.action = null; v.attackFrame = 0; };
+    keys.forEach(k => g.keys[k] = true); g.keys.KeyJ = true;
+    for (let i = 0; i < holdA; i++) { pin(); g.update(); }
+    g.keys.KeyJ = false; let start = -1, hit = -1;
+    for (let i = 0; i < 40 && hit < 0; i++) { if (v.hp === 0) pin(); g.update(); if (i === 0) keys.forEach(k => g.keys[k] = false); if (start < 0 && a.attackType) start = i; if (v.hp > 0) hit = i; }
+    return { type: a.attackType, start, hit, d: hit - start };
+  };
+  const atk = boot().attacks;
+  const U = firstHit(['ArrowRight'], 3, 'fsmash'), C = firstHit([], 8 + 20, 'fsmash');
+  const cf = atk.fsmash.chargeFrame;
+  const cfOk = ['fsmash', 'usmash', 'dsmash'].every(k => Number.isInteger(atk[k].chargeFrame) && atk[k].chargeFrame >= 2 && atk[k].chargeFrame <= atk[k].startup);
+  todo('M1-ATK-07: fsmash / usmash / dsmash have an integer chargeFrame in [2, startup] (`attacks`)', cfOk, JSON.stringify(['fsmash', 'usmash', 'dsmash'].map(k => [k, atk[k].startup, atk[k].chargeFrame])));
+  todo('M1-ATK-07: fsmash charged 20 updates hits (chargeFrame - 1) updates sooner after the release than a flick fsmash tapped 3 updates after its release',
+    U.type === 'fsmash' && C.type === 'fsmash' && cfOk && U.d > 0 && C.d === U.d - (cf - 1), JSON.stringify({ flick: U, charged: C, chargeFrame: cf }));
+  const U2 = firstHit(['ArrowRight'], 3, 'fsmash');
+  check('M1-ATK-07 (guard): an uncharged flick fsmash keeps its timing (first hit startup +- 1 updates after the release update)', U2.type === 'fsmash' && U2.d === U.d && U.d >= atk.fsmash.startup - 1 && U.d <= atk.fsmash.startup + 1, JSON.stringify({ U, startup: atk.fsmash.startup }));
+}
+
+// ---------- 188. ROADMAP M1-ATK-06: bthrow turns the thrower (spec run 14ea395) ----------
+// Measured at 14ea395: after a bthrow the thrower still faces its original direction (the throw sends the victim behind it).
+// ROADMAP M1-ATK-06: "bthrow turns the thrower after the throw" (estimate, GDD deviations: SmashWiki "Back throw" gives no general rule).
+{
+  const throwFace = kind => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1; b.x = a.x + 40; b.facing = -1;
+    g.startAction(a, 'grab'); steps(g, 12);
+    if (!(b.action && b.action.type === 'grabbed')) return { grabbed: false };
+    g.startAction(a, 'throw', { kind }); const face = []; let kbVx = null;
+    for (let t = 1; t <= 30; t++) { g.update(); face.push(a.facing); if (kbVx === null && (b.kbVx || b.kbVy)) kbVx = Math.round(b.kbVx * 10) / 10; }
+    return { end: a.facing, during: face.slice(0, 20).every(f => f === 1), kbVx, action: a.action && a.action.type };
+  };
+  const B = throwFace('bthrow'), F = throwFace('fthrow');
+  todo('M1-ATK-06: a bthrow (thrower facing right) sends the victim left and the thrower faces left once the throw action ends (and right during frames 1-20)', B.end === -1 && B.during && B.kbVx < 0, JSON.stringify(B));
+  check('M1-ATK-06 (guard): an fthrow leaves the thrower facing right', F.end === 1 && F.kbVx > 0, JSON.stringify(F));
+}
+
+// ---------- 189. ROADMAP M1-CPU-05: CPU DI by level (spec run 14ea395) ----------
+// Measured at 14ea395: cpuThink's DI is `cpuLv().di` (true at level >= 7 only) with the stick toward (away from the target, -0.7), which is
+// almost parallel to a 40-degree launch: fsmash at 100% on a level-9 / 10 CPU leaves at ~38 degrees (applyDI rotates by 18 x cross(launch, stick)).
+// Spec: survival DI (stick perpendicular to the launch, toward the stage centre) with probability max(0, (level - 3) / 7); at level >= 8 a
+// hit with lastKB < 100 gets combo DI instead (stick straight away along the launch's horizontal direction).
+{
+  const seedSave = seed; seed = 4242;
+  const angleAfter = (L, pct) => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(true); ground(g);
+    const h = p(g, 0), c = p(g, 1), pl = g.platforms()[0]; h.x = pl.x + pl.w / 2; h.facing = 1; c.hp = pct; const y0 = h.y;
+    const pin = () => { c.x = h.x + 40; c.y = y0; c.vx = 0; c.vy = 0; c.onGround = true; c.shielding = false; c.action = null; c.attackFrame = 0; c.attackType = null; c.pending = null; c.jumpsquat = 0; if (c.cpu) c.cpu.shield = false; };
+    pin(); g.startAttack(h, 'fsmash'); let hit = false;
+    for (let i = 0; i < 60; i++) { if (!hit) pin(); g.update(); if (!hit && c.hp > pct) hit = true; if (hit && c.hitstop === 0) break; }
+    if (!hit) return null;
+    return Math.round(Math.atan2(-c.kbVy, c.kbVx) * 1800 / Math.PI) / 10;
+  };
+  const base = boot().attacks.fsmash.angle, runs = (L, n, pct) => Array.from({ length: n }, () => angleAfter(L, pct));
+  const A10 = runs(10, 10, 100), A1 = runs(1, 10, 100), A6 = runs(6, 40, 100), A10c = runs(10, 10, 20);
+  const near = (x, y) => x !== null && Math.abs(x - y) <= 1;
+  todo(`M1-CPU-05: level 10 CPU hit by fsmash at 100% from the stage centre (launched right, KB >= 100): survival DI every time (launch ${base} + 18 = ${base + 18} deg +- 1; 10 trials)`, A10.every(x => near(x, base + 18)), JSON.stringify(A10));
+  check(`M1-CPU-05 (guard): level 1 CPU: no DI (launch stays ${base} deg +- 1; 10 trials)`, A1.every(x => near(x, base)), JSON.stringify(A1));
+  const f6 = A6.filter(x => near(x, base + 18)).length / A6.filter(x => x !== null).length;
+  todo('M1-CPU-05: level 6 CPU at 100%: survival DI in 25-65% of 40 hits (chance (6 - 3) / 7 = 0.43; fixed RNG stream), every other hit undeflected', f6 >= 0.25 && f6 <= 0.65 && A6.filter(x => x !== null).length >= 36 && A6.every(x => x === null || near(x, base + 18) || near(x, base)), JSON.stringify({ f6, A6 }));
+  const comboA = Math.round((base - 18 * Math.sin(base * Math.PI / 180)) * 10) / 10;
+  todo(`M1-CPU-05: level 10 CPU hit by fsmash at 20% (KB 93 < 100): combo DI every time (stick straight away: ${base} - 18 x sin(${base}) = ${comboA} deg +- 1; 10 trials)`, A10c.every(x => near(x, comboA)), JSON.stringify(A10c));
+  const koDI = L => {   // section 19's koPercent, but the victim is a level-L CPU from before the hit (so it DIs); recovers afterwards
+    for (let pct = 60; pct <= 300; pct += 5) {
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 2, blood: false, stage: 'battlefield', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); steps(g, 30);
+      const a = p(g, 0), v = p(g, 1), main = g.platforms()[0]; a.x = main.x + main.w / 2; a.facing = 1; v.hp = pct; g.setCpu(true); g.startAttack(a, 'fsmash'); let hit = false;
+      for (let i = 0; i < 20; i++) { if (!hit) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; v.action = null; v.shielding = false; v.attackFrame = 0; v.attackType = null; v.pending = null; v.jumpsquat = 0; if (v.cpu) v.cpu.shield = false; } const h = v.hp; g.update(); if (v.hp > h) hit = true; }
+      const s0 = v.stocks;
+      for (let i = 0; i < 600 && v.stocks === s0; i++) { a.x = main.x + 60; a.y = main.y - 1; a.vx = 0; a.vy = 0; a.hp = 0; a.attackFrame = 0; a.action = null; g.update(); }
+      if (v.stocks < s0) return pct;
+    }
+    return Infinity;
+  };
+  const ko0 = koPercent('fsmash'), ko10 = koDI(10);
+  todo('M1-CPU-05: fsmash from the centre KOs a level-10 CPU that DIs at >= 10 points more than the no-DI KO % of section 19 (ROADMAP done-when; measured with an emulated +18 deg survival DI: 145 vs 100)', ko10 >= ko0 + 10, JSON.stringify({ noDI: ko0, L10: ko10 }));
+  seed = seedSave;
+}
+
+// ---------- 190. ROADMAP M1-GRAB-03: no regrab immunity (spec run 14ea395) ----------
+// SmashWiki "Chain grab": regrab protection (70 frames) was introduced in Smash 4; Melee has none, so chain grabs work (owner decision 1:
+// mechanics from later games are out). The draft proposals/rejected/*M1-GRAB-03-2.md (20-frame immunity) is rejected for that reason.
+{
+  const regrab = mode => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1; b.x = a.x + 40; b.facing = -1;
+    g.startAction(a, 'grab'); steps(g, 12);
+    if (!(b.action && b.action.type === 'grabbed')) return { first: false };
+    if (mode === 'throw') { b.hp = 0; g.startAction(a, 'throw', { kind: 'dthrow' }); }
+    else { a.grabInfo.timer = 1; }
+    let free = -1;
+    for (let t = 1; t <= 60 && free < 0; t++) { g.update(); if (!(b.action && b.action.type === 'grabbed') && !a.grabInfo && !(a.action && /throw|release/.test(a.action.type))) free = t; }
+    a.action = null; a.attackFrame = 0; a.facing = Math.sign(b.x - a.x) || 1; const bx = b.x, by = b.y;
+    g.startAction(a, 'grab'); let again = false;
+    for (let t = 0; t < 12 && !again; t++) { b.x = a.x + 40 * a.facing; b.y = a.y; b.vx = 0; b.vy = 0; b.kbVx = 0; b.kbVy = 0; g.update(); again = !!(b.action && b.action.type === 'grabbed'); }
+    return { free, again };
+  };
+  const T = regrab('throw'), R = regrab('release');
+  check('M1-GRAB-03: no regrab immunity (Melee; SmashWiki "Chain grab": regrab protection began in Smash 4): a grab started the update the thrower is free after a dthrow grabs the victim again', T.again === true, JSON.stringify(T));
+  check('M1-GRAB-03: no regrab immunity after a grab release: a grab started the update the grabber is free grabs the released victim again', R.again === true, JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -1,3 +1,12 @@
+## 2026-12-11T00:44:16-06:00 [REVIEW] spec run, reviewed 14ea395
+- Health OK (index.html 3119 lines, unchanged); tests 698/698 (+6 check()); TODO 1/13. Violations: none (3 implementer commits, new proposals/ files only).
+- Verified / failed: nothing landed since 32e89e8. Rejected edit files: none. Lucas idle 4 runs on M1-CPU-02 / M1-ATK-09: M1-ATK-09 split into M1-ATK-09a (rebound action + pose) and M1-ATK-09b (clankCheck, After 09a).
+- Drafts: M1-ATK-07-2 -> item 4 (release line, not startAttack), M1-ATK-06-2 -> item 5 (flip at the throw's end; grab-reversal dropped), M1-CPU-05 -> item 6 (perpendicular survival DI rolled once per hit; SDI dropped, no multi-hits) all to proposals/done/; M1-GRAB-03-2 -> proposals/rejected/ (Melee has no regrab immunity, SmashWiki "Chain grab").
+- New tests: sections 187 (ATK-07), 188 (ATK-06), 189 (CPU-05, incl. KO-% line), 190 (GRAB-03 regrab, check()). Measured: emulated +18 deg survival DI moves the fsmash KO 100 -> 145%.
+- Seams: items 1 and 6 share cpuThink on different lines (6 reads no `view`); section 19's KO table is DI-free (CPU off during hitlag). Guard lines of chained items moved to check() (check.sh pass-order would refuse them).
+- Roadmap: M1-GRAB-03 DONE 3789185; M1-ATK-06 / M1-ATK-07 / M1-CPU-05 ASSIGNED 14ea395; M1-ATK-09 note (split). GDD deviations +4 rows.
+- Lanes: Lucas = M1-CPU-02, M1-ATK-09a, M1-ATK-09b; Benjamin = M1-ATK-07, M1-ATK-06, M1-CPU-05; Harper drafting (M1-MOV-11, M1-DEF-01, M1-DEF-04, M1-TECH-06, M1-ATK-10). [READY] 0.
+
 ## 2026-12-10T22:31:37-06:00 [REVIEW] verify run, reviewed 32e89e8
 - Health OK: index.html 3119 lines, check.sh OK; no DEV_RULES violations (6b5d32d edits/, 4aa04b5 proposals/, apply-edits fc23992).
 - Tests 692/692; TODO 2/7 (M1-CPU-02, M1-ATK-09 open).

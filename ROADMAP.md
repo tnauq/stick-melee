@@ -593,14 +593,14 @@ spec: `iasa` field per move. After that frame, any jump, dodge or attack input e
 done when: the golden table includes IASA. A test interrupts fair at its IASA frame with a double jump.
 
 ### M1-ATK-06 Throw directions, throw facing and grab-reversal
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED 14ea395 (Benjamin item 5, section 188: bthrow turns the thrower at the end of the throw action, estimate. Grab-reversal DROPPED: no Melee rule found (SmashWiki "Back throw" / "Grab"); in Melee it depends on each fighter's grab box, which comes with the M2 fighter kits)
 area: grab   deps: M0-GRAB-03   size: S
 why: Melee bthrow turns the thrower. Throw directions are relative to facing. A grab reversal (opponent behind you) is possible with certain timing [verify].
 spec: bthrow turns the thrower after the throw. Throw angle tables match Melee conventions.
 done when: tests for throw angles after a bthrow and the thrower's facing.
 
 ### M1-ATK-07 Smash attack charge and release from any frame
-status: TODO (after [READY] item 18: 60-frame charge)
+status: ASSIGNED 14ea395 (Benjamin item 4 of spec run 14ea395, section 187: chargeFrame 4 estimate; the HEAVY_HOLD wait stands in for the startup before the charge frame, a released charge continues from attackFrame = chargeFrame)
 area: atk   deps: M0-ATK-02   size: S
 why: In Melee the charge freezes on a specific frame of the smash (hold frame). Release happens on the frame A is released (or the max). Our charge starts before startup. Check whether the startup frames count during the charge.
 spec: `chargeFrame` per smash = the frame the animation freezes on during charge. Startup before `chargeFrame` plays normally. After release, the remaining startup plays.
@@ -614,7 +614,7 @@ spec: `atkRoute(p)` function that decides between move, item use and item throw.
 done when: the route function exists and all attack tests pass through it.
 
 ### M1-ATK-09 Clank and rebound
-status: ASSIGNED df5712c (item 4 of spec run df5712c, section 186: SmashWiki "Rebound": ceil(0.559 x (dmg + 10)) frames after the stronger hit's hitlag)
+status: ASSIGNED df5712c (item 4 of spec run df5712c, section 186: SmashWiki "Rebound": ceil(0.559 x (dmg + 10)) frames after the stronger hit's hitlag; split at spec run 14ea395 into M1-ATK-09a (rebound action + pose) and M1-ATK-09b (clankCheck, After 09a): no edit file in 4 implementer runs)
 area: hit   deps: M0-ATK-04   size: M
 why: Melee: grounded hitboxes that overlap each other on the same frame with a damage difference ≤ 9 both "clank": both attacks end, and both players go into a rebound animation (character-specific lag). If the difference is > 9, the stronger one continues and the weaker one stops. Aerial hitboxes pass through other attacks (no clank).
 spec: Hitbox-vs-hitbox test each frame between grounded attackers. Clank = both get `rebound` action (frames by damage [verify]), plus a spark VFX and a clank SFX. > 9 = the weaker one rebounds, the stronger one continues and can hit. Air hitboxes never clank.
@@ -784,7 +784,7 @@ spec: Grab input during jumpsquat cancels the jump into `grab`. Shield + A alrea
 done when: test: run, jump, Z on jumpsquat frame 1 = standing grab (not a dash grab).
 
 ### M1-GRAB-03 Grab vs grab, grab immunity, regrab
-status: TODO (same-frame grabs = lower port DONE 3789185, verified review 85452f3; regrab immunity still unspecified [verify])
+status: DONE 3789185 (same-frame grabs = lower port, verified review 85452f3. Regrab: Melee has NO regrab immunity (SmashWiki "Chain grab": the 70-frame protection began in Smash 4; owner decision 1), measured by section 190 check() at spec run 14ea395: regrab right after a dthrow and after a grab release works. Draft M1-GRAB-03-2 (20-frame immunity) rejected)
 area: grab   deps: -   size: S
 why: Melee: two simultaneous grabs = both grab, and the result is a grab clank (both pushed back). A player who escaped a grab can't be regrabbed for a few frames? [verify]
 spec (corrected 2026-12-05, SmashWiki "Port"): Melee has no grab clank: same-frame mutual grabs go to the lower port. After a grab release, grab immunity [verify].
@@ -887,7 +887,7 @@ spec: Level ≥ 7: L-cancel rate 50/75/95/99% for levels 7/8/9/10. Dash-dance at
 done when: tests: the L-cancel rate over 100 aerials by level. Dash-dance frames in neutral > 20% of frames at level 10.
 
 ### M1-CPU-05 CPU DI and SDI by level
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 14ea395 (Benjamin item 6, section 189: survival DI chance max(0, (level - 3) / 7), combo DI at level >= 8 for KB < 100. SDI out of multi-hits split off: no multi-hit move exists yet, it comes with M1-TECH-07 / the M2 kits)
 area: cpu   deps: M0-HIT-05, M0-HIT-06   size: S
 why: Only Hard DIs today.
 spec: Survival DI (perpendicular, toward the stage centre/up) with probability by level (0 for 1-3, rising to 1.0 at 10). Combo DI (away from the follow-up) at level ≥ 8. SDI out of multi-hits at level ≥ 6.

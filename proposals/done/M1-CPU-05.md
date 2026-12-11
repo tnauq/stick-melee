@@ -14,3 +14,4 @@ Edit sites: cpuThink in view/index-09.txt (the DI block only). No shared lines w
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-10T23:15:03-06:00 OK (1 anchors unique, M1-CPU-05 is TODO)
+# REVIEWED 2026-12-11T00:45-06:00 -> item 6 (Benjamin) (survival DI = perpendicular to the launch toward the stage centre, rolled once per hit, not from view.x; combo DI rule KB < 100; SDI dropped: no multi-hit moves exist; tests section 189 incl. the ROADMAP KO-% line)
