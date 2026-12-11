@@ -1,3 +1,10 @@
+## 2026-12-11T17:17:13-06:00 [IMPLEMENT] M1-HIT-04a
+- Added asleep action with %-based duration and mash wake
+- Sleep effect in applyHit for grounded non-tumble hits
+- Asleep pose and input mash
+- TODO: M1-HIT-04a sleepFrames 91/190, asleep updates, mash, no re-sleep, wake on hit, pose
+- Deviation: none
+
 ## 2026-12-11T17:20:00-06:00 [REVIEW] owner decision 34 recorded (spec-reviewer session)
 - The owner went through every open M1 item. Recorded as decision 34 in the ROADMAP.md header.
 - Complete in M1: MOV-09, MOV-13, DEF-04b, HIT-04 (all parts), TECH-07, CPU-01 / 03 rest / 04 / 06-10, INP-02 rest, ENG-02 part 2, EDGE-06..09 (unblocked: headless Chromium), EDGE-12, EDGE-16, HUD-04 input display (no longer waits for M3-REP-05), ART-01 / 02 / 03.
