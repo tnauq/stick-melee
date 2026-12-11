@@ -1,11 +1,12 @@
 # Stick Melee Review
-Reviewed commit: d7a0cbf   Review time: 2026-12-11T13:05:00-06:00   Run: spec
+Reviewed commit: 8991d7b   Review time: 2026-12-11T13:40:00-06:00   Run: verify
 Last spec run: d7a0cbf
 Health: OK (index.html 3182 lines, unchanged since c4378c6; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 732/732 (node tests/sim.js; +2 guards); TODO 0/6 (items 1-3, sections 197-198, all measure the gap at d7a0cbf)
+Tests: 732/732 (node tests/sim.js); TODO 0/6 (items 1-3, sections 197-198, all measure the gap at d7a0cbf)
 Roadmap: M0 48/49, M1 93/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md)
 DEV_RULES violations since last review (c4378c6): none. Commits since: 96a738e, 510e493 (implementer: new proposals/ files only), c9bf2b6 ([MANUAL] owner decision 31), state commits; no "Other commits".
 Backlog short: 0 [READY] (this run's spec budget went to 4 drafts (2 reviewed into items 1-3, 2 rejected) and items 1-3; every remaining unblocked M1 candidate needs a design decision first: M1-EDGE-12 (hit testing after every player stepped) waits for item 1, M1-HIT-05 needs the Melee direction rule, M1-CPU-03 needs a seed-robust measurement; next spec run writes [READY] specs for them)
+Needs spec run (verify 8991d7b): (a) M1-DEF-02a LANDED (6ec5efa) but its TODO still fails (hp 0, blocked, shieldHP 12 -> 1.64). Measured: the fair hitbox is SWEPT: the hit connects on the update that moves circle 0 from (800,516) to (821,544) (px,py -> x,y), and `shieldPoked` tests only the end point (821,544) vs the bubble (800,558, r 16.95): dist 25 < 16 + 16.95, so no poke. The spec's "circle centred 55 above" geometry is the frame-6 position, which never connects. Needs a design decision (poke test on the swept start point, or a test geometry whose end point misses the bubble). M1-DEF-02b waits for it. (b) M1-ATK-10 rejected twice (edits/rejected/20261211-191348, -191454), same cause both times: the queued-hit patch makes the existing check `Brick fsmash KOs a recovering Stick at 50-70%` fail (brick fsmash 20%, zip usmash 100%): deferring applyHit past the per-player loop changes what that KO probe sees. Needs a redesign of where the queue flushes.
 
 ## Previous items
 | Item | Status | Evidence |

@@ -1,3 +1,8 @@
+## 2026-12-11T13:40:00-06:00 [REVIEW] verify run, reviewed 8991d7b
+- Health OK (index.html 3188 lines), tests 732/732, TODO 0/6; no DEV_RULES violations.
+- 0 verified. M1-DEF-02a landed (6ec5efa) but TODO fails: swept hitbox connects at the end point, which overlaps the bubble (measured dist 25 < 32.95); left for the spec run.
+- M1-ATK-10 rejected twice (Brick fsmash KO check fails, 20%); left for the spec run. No refill possible: [READY] Backlog 0.
+
 ## 2026-12-11T13:14:56-06:00 [IMPLEMENT] M1-DEF-02a
 - added shieldPoked so a hitbox that misses the bubble hits the body (shield poke); full shield still blocks
 - TODO: M1-DEF-02a: shield poke ... ; M1-DEF-02 (guard) full shield blocks
