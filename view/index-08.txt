@@ -138,7 +138,7 @@ for (let n = 1; n <= 10; n++) {
   CPU_LEVELS10.push({
     name, aggro: lerp(aLo.aggro, aHi.aggro), tech: lerp(aLo.tech, aHi.tech),
     grab: lerp(aLo.grab, aHi.grab), shield: lerp(aLo.shield, aHi.shield),
-    recoverFail: lerp(aLo.recoverFail, aHi.recoverFail), di: n >= 7, reactFrames
+    recoverFail: lerp(aLo.recoverFail, aHi.recoverFail), di: Math.round(Math.max(0, (n - 3) / 7) * 1000) / 1000, reactFrames   // M1-CPU-05: di = DI chance per hit (0 at 1-3, 1 at 10)
   });
 }
 function cpuLevelNum() {
@@ -146,6 +146,7 @@ function cpuLevelNum() {
   return [2, 5, 8][settings.level] || 5;
 }
 function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }
+const COMBO_DI_KB = 100;   // M1-CPU-05: level >= 8 CPUs combo-DI hits weaker than this KB (estimate)
 
 // Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
 // Background music: one synthesized 16-step loop per stage on its own AudioContext + gain, so settings.music
@@ -247,4 +248,3 @@ const SFX = (() => {
 })();
 
 // Blood: droplets fly with the hit, splat onto platform tops and stay there until the match resets.
-let blood = [], decals = [];
