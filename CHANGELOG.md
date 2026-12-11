@@ -1,3 +1,13 @@
+## 2026-12-11T16:50:00-06:00 [REVIEW] spec run, reviewed fca5066
+- Health OK (REVIEWER=1 tools/check.sh OK, index.html 3200 lines); tests 742/742, TODO 0/9; DEV_RULES violations: none (implementer commits 66afd40, 3bc5a33 only create edits/ and proposals/ files).
+- VERIFIED: M1-ATK-10 dd59664 (section 197 promoted), M1-DEF-02b b10c795 (section 198 promoted). The DEF-02b tilt test was wrong (it set P2's `input`, which readInput overwrites): rewritten with a stubbed pad on P1; passes at b10c795, fails at b10c795^. ROADMAP M1-ATK-10, M1-DEF-02 -> DONE.
+- Rejected edit files: none.
+- Drafts: proposals/M1-EDGE-12-2.md -> done, item 1 (rewritten: hitbox snapshot in the loop, one hit pass after it, stepAction hits queued); proposals/M1-HIT-04.md -> done, item 2 as M1-HIT-04a (sleep as an `asleep` action, %-based length, mashing, wake on hit, own pose).
+- Seams: ATK-10 left getup attack / slide / ledge attack hits immediate (slot order still matters for them): folded into item 1. Measured slot asymmetry of roll / spot-dodge windows (section 201).
+- New tests: sections 201 (M1-EDGE-12), 202 (M1-HIT-04a, + guard), 203 (M1-ART-03 light shield), 204 (M1-HIT-04b, Backlog). GDD deviations: Sleep, Stun, Light shield look, Hit order.
+- Assigned: Benjamin = M1-EDGE-12; Lucas = M1-HIT-04a, M1-ART-03; Harper = drafting (next: M1-HIT-04c, 04d, M1-TECH-07, M1-CPU-03 rest, M1-ENG-02 part 2). ROADMAP M1-EDGE-12, M1-HIT-04, M1-ART-03 -> ASSIGNED fca5066.
+- [READY] 1/6 (+1 new: 89 M1-HIT-04b); Backlog short (reason in REVIEW.md header).
+
 ## 2026-12-11T16:19:13-06:00 [IMPLEMENT] M1-DEF-02b
 - Shield bubble now tilts with the analog stick (SHIELD_TILT 0.4 * remaining radius)
 - Drawing uses shieldCentre so the visual matches the sim

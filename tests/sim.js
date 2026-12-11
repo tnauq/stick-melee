@@ -5945,8 +5945,8 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { hit, hp: [a.hp, b.hp].map(v => Math.round(v * 10) / 10) };
   };
   const N = trade(false), S = trade(true);
-  todo('M1-ATK-10: symmetric fairs on the same update trade: both players take the fair (hp > 0) on the same update, P0 on the left', N.hit[0] > 0 && N.hit[0] === N.hit[1] && N.hp[0] === N.hp[1], JSON.stringify(N));
-  todo('M1-ATK-10: the same trade with the sides swapped (P0 on the right) gives the identical result', S.hit[0] > 0 && JSON.stringify(S) === JSON.stringify(N), JSON.stringify(S));
+  check('M1-ATK-10: symmetric fairs on the same update trade: both players take the fair (hp > 0) on the same update, P0 on the left', N.hit[0] > 0 && N.hit[0] === N.hit[1] && N.hp[0] === N.hp[1], JSON.stringify(N));
+  check('M1-ATK-10: the same trade with the sides swapped (P0 on the right) gives the identical result', S.hit[0] > 0 && JSON.stringify(S) === JSON.stringify(N), JSON.stringify(S));
   check('M1-ATK-10 (guard): the fair still connects on update 6 (P1 victim)', N.hit[1] === 6, JSON.stringify(N));
 }
 
@@ -5972,12 +5972,29 @@ function acLandAt(fighter, move, L, heavy = false) {
   const P10 = poke(12), FULL = poke(60), UP = poke(12, { analog: true, stickY: -0.6 }), KBUP = poke(12, { analog: false, stickY: -1 });
   check('M1-DEF-02a: shield poke: a fair from 30 behind / 25 above a 12-HP shielding victim (its connecting circle misses the bubble) hits it: hp > 0, not blocked', P10.hp > 0 && !P10.blocked, JSON.stringify(P10));
   check('M1-DEF-02 (guard): the same fair against a full (60 HP) hard shield is blocked: hp 0, shield damaged', FULL.hp === 0 && FULL.blocked, JSON.stringify(FULL));
-  todo('M1-DEF-02b: shield tilt: the analog stick held up at 0.6 (full tilt) moves the 12-HP bubble up ~0.4 x (42 - 21) = 8.4 and the same fair (25 above) is blocked (hp 0, shield damaged), while untilted it pokes', UP.hp === 0 && UP.blocked && P10.hp > 0, JSON.stringify({ UP, untilted: P10 }));
+  // Corrected at spec run 707a773: readInput rewrites p.input every update, so the tilt is driven by a stubbed pad on P1 (slot 0):
+  // R trigger held (shield), left stick y = -0.6 (up, not past the tap-jump threshold) or 0; the attacker is P2 (no input).
+  const padPoke = (sy) => {
+    const pd = { axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), connected: true, id: 'stub' };
+    const g = boot(1280, 720, { navigator: { getGamepads: () => [pd, null, null, null], maxTouchPoints: 0 } });
+    g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const pl = g.platforms()[0], v = p(g, 0), a = p(g, 1);
+    v.x = pl.x + pl.w / 2; v.facing = -1; v.hp = 0; pd.buttons[7] = { pressed: true, value: 1 };
+    steps(g, 3); pd.axes[1] = sy; steps(g, 2); v.shieldHP = 12;
+    const vx = v.x, vy = v.y; a.facing = 1; a.hp = 0;
+    Object.assign(a, { x: vx - 30, y: vy - 25, vx: 0, vy: 0, onGround: false, jumps: 1 });
+    g.startAttack(a, 'fair');
+    let sh0 = v.shieldHP, blocked = false;
+    for (let f = 0; f < 14; f++) { if (!a.hitstop) { a.x = vx - 30; a.y = vy - 25; a.vy = 0; } v.x = vx; g.update(); if (v.shieldHP < sh0 - 1 && v.hp === 0) blocked = true; sh0 = v.shieldHP; }
+    return { hp: v.hp, blocked, shielding: v.shielding, shieldHP: +v.shieldHP.toFixed(2), vy: Math.round(v.y - vy) };
+  };
+  const PUP = padPoke(-0.6), P0 = padPoke(0);
+  check('M1-DEF-02b: shield tilt (pad, R held): the stick held up at 0.6 (full tilt) moves the 12-HP bubble up ~0.4 x (42 - 21) = 8.4 and the same fair (25 above) is blocked (hp 0, shield damaged, still shielding on the ground), while the untilted pad shield is poked', PUP.hp === 0 && PUP.blocked && PUP.vy === 0 && P0.hp > 0 && !P0.blocked, JSON.stringify({ UP: PUP, untilted: P0 }));
   const g = boot(); const sc = g.opt('shieldCentre'), v = p(g, 1);
   const c0 = tryVal(() => { v.shieldHP = 10; v.input = { analog: true, stickX: 0.3, stickY: 0, shieldPress: 1 }; const c = sc(v); return [+(c.x - v.x).toFixed(2), +(c.y - v.y).toFixed(2)]; });
   const ck = tryVal(() => { v.input = { analog: false, stickX: 1, stickY: 0, shieldPress: 1 }; const c = sc(v); return [+(c.x - v.x).toFixed(2), +(c.y - v.y).toFixed(2)]; });
   const drop = (v.leg ? v.leg.drop : 0);
-  todo('M1-DEF-02b: shieldCentre(p): analog stickX 0.3 at 10 shield HP = half tilt: x offset 0.5 x 0.4 x (42 - 20.33) = 4.33, y = -18 + leg.drop; keyboard (analog false) never tilts', !!c0 && Math.abs(c0[0] - 4.33) < 0.02 && Math.abs(c0[1] - (-18 + drop)) < 0.01 && !!ck && ck[0] === 0, JSON.stringify({ c0, ck, drop }));
+  check('M1-DEF-02b: shieldCentre(p): analog stickX 0.3 at 10 shield HP = half tilt: x offset 0.5 x 0.4 x (42 - 20.33) = 4.33, y = -18 + leg.drop; keyboard (analog false) never tilts', !!c0 && Math.abs(c0[0] - 4.33) < 0.02 && Math.abs(c0[1] - (-18 + drop)) < 0.01 && !!ck && ck[0] === 0, JSON.stringify({ c0, ck, drop }));
   check('M1-DEF-02b (guard): a keyboard up (analog false, stickY -1) does not tilt: the 12-HP shield is still poked', KBUP.hp > 0 && !KBUP.blocked, JSON.stringify(KBUP));
 }
 
@@ -6015,6 +6032,82 @@ function acLandAt(fighter, move, L, heavy = false) {
   seed = saved;
   const dips = dmg.filter((d, i) => i > 0 && d < dmg[i - 1] * 0.9).length;
   check('M1-CPU-03: damage dealt to an idle Stick (16 seeds x 3600 updates) never drops more than 10% from one level to the next, and level 10 deals >= 1.3x level 1', dips === 0 && dmg[9] >= 1.3 * dmg[0], dmg.join(' '));
+}
+
+// ---------- 201. ROADMAP M1-EDGE-12: one hit pass after every player has stepped (owner decision 32a, spec run 707a773) ----------
+// Measured at 707a773: a Stick starts a roll (or spot dodge) on update 0; the other Stick, pinned 24 behind it, starts a jab on update k
+// (k = 0..30); 1 = the jab hit. Victim P1 (slot 0): roll 1000000000000000111111111111111, spot dodge 0000000000000001111111111111111;
+// victim P2 (slot 1): roll 1100000000000000011111111111111, spot dodge 0000000000000000111111111111111. Hits are tested inside the
+// per-player loop, so P2's action timer has not advanced yet when P1's hitbox is tested. After the hit pass every victim has stepped
+// when it is tested, so both slots must give the slot-0 pattern.
+{
+  const run = (vs, act) => { const out = [];
+    for (let k = 0; k <= 30; k++) { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+      const pl = g.platforms()[0], v = p(g, vs), a = p(g, 1 - vs); v.x = pl.x + pl.w / 2 - 60; v.facing = 1; v.hp = 0; a.hp = 0; a.facing = 1; a.x = v.x - 24; a.y = v.y; a.vx = 0;
+      g.startAction(v, act, { dir: 1 }); let hit = -1;
+      for (let f = 0; f < k + 12; f++) { if (f === k) g.startAttack(a, 'jab'); if (!a.hitstop) { a.x = v.x - 24; a.vx = 0; } g.update(); if (hit < 0 && v.hp > 0) hit = f; }
+      out.push(hit >= 0 ? 1 : 0); }
+    return out.join(''); };
+  const R = [run(0, 'roll'), run(1, 'roll')], S = [run(0, 'spotdodge'), run(1, 'spotdodge')];
+  todo('M1-EDGE-12: a jab started on update k (0..30) against a roll started on update 0 hits on the same k for a P1 and a P2 victim (1000000000000000111111111111111: the victim has stepped when it is tested)', R[0] === R[1] && R[1] === '1000000000000000111111111111111', JSON.stringify(R));
+  todo('M1-EDGE-12: the same for a spot dodge (0000000000000001111111111111111 for both slots)', S[0] === S[1] && S[1] === '0000000000000001111111111111111', JSON.stringify(S));
+}
+
+// ---------- 202. ROADMAP M1-HIT-04a: sleep hits (spec run 707a773; estimate, GDD deviations "Sleep") ----------
+// Measured at 707a773: applyHit ignores opts.effect; a 1% / 0-KB hit on a grounded Stick gives no lasting state (no 'asleep' action).
+// Spec: a grounded, non-tumble hit with opts.effect 'sleep' starts ACTIONS.asleep for sleepFrames(% after the hit) = round(90 + 1.0 x %)
+// frames; each mash input removes 3 more (SLEEP_MASH); a normal hit wakes; a second sleep hit neither resets nor extends; airborne or
+// tumble (kb > 80) sleep hits are normal hits.
+{
+  const setup = (pct, air) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const v = p(g, 0), a = p(g, 1); v.hp = pct; a.x = v.x + 30; a.facing = -1; if (air) { v.y -= 200; v.onGround = false; v.vy = 0; } return { g, v, a, hit: (o, d = 1, b = 0, k = 0) => tryVal(() => g.opt('applyHit')(a, v, d, b, 361, k, o)) }; };
+  const asleepFor = (pct, mash, second) => { const { g, v, hit } = setup(pct); hit({ effect: 'sleep' });
+    const type0 = v.action ? v.action.type : null; let n = 0;
+    for (let f = 0; f < 400 && v.action && v.action.type === 'asleep'; f++) {
+      if (second && f === 30) hit({ effect: 'sleep' });
+      if (mash) g.keys.KeyJ = f % 2 === 0;
+      const hs = v.hitstop; g.update(); if (!hs) n++; }
+    g.keys.KeyJ = false; return { type0, n, hp: v.hp, act: v.action ? v.action.type : null }; };
+  const z = asleepFor(0), h = asleepFor(99), m = asleepFor(99, true), s2 = asleepFor(0, false, true);
+  const sf = g0 => tryVal(() => [g0.opt('sleepFrames')(1), g0.opt('sleepFrames')(100)]); const SF = sf(boot());
+  todo('M1-HIT-04a: a sleep hit (applyHit opts.effect "sleep", 1 dmg, 0 KB) puts a grounded Stick in the "asleep" action for sleepFrames(%) = round(90 + %) non-hitlag updates: 91 at 1%, 190 at 100% (+-1); then it is actionable (no action)',
+    !!SF && SF[0] === 91 && SF[1] === 190 && z.type0 === 'asleep' && Math.abs(z.n - 91) <= 1 && Math.abs(h.n - 190) <= 1 && z.act === null && h.act === null, JSON.stringify({ SF, z, h }));
+  todo('M1-HIT-04a: mashing A (pressed every other update) wakes the 100% sleeper in under 0.6x the time (each press removes SLEEP_MASH 3 frames); a second sleep hit 30 updates in neither resets nor extends it (91 +-1)',
+    h.n > 0 && m.n < 0.6 * h.n && Math.abs(s2.n - 91) <= 1, JSON.stringify({ still: h.n, mashed: m.n, second: s2.n }));
+  const W = (() => { const { g, v, hit } = setup(0); hit({ effect: 'sleep' }); for (let i = 0; i < 20; i++) g.update(); const before = v.action ? v.action.type : null; hit(undefined, 10, 40, 100); return { before, act: v.action ? v.action.type : null, hitstun: v.hitstun }; })();
+  const AIR = (() => { const { v, hit } = setup(0, true); hit({ effect: 'sleep' }, 1, 30, 0); return { act: v.action ? v.action.type : null, hitstun: v.hitstun }; })();
+  const TUM = (() => { const { v, hit } = setup(0); hit({ effect: 'sleep' }, 10, 100, 0); return { act: v.action ? v.action.type : null, tumble: !!v.tumble }; })();
+  todo('M1-HIT-04a: a normal hit (10 dmg, bkb 40, kbg 100) 20 updates into a sleep wakes the sleeper (asleep before, no action after, hitstun > 0)', W.before === 'asleep' && W.act === null && W.hitstun > 0, JSON.stringify(W));
+  check('M1-HIT-04a (guard): a sleep hit on an airborne Stick (bkb 30) or with tumble KB (bkb 100) is a normal hit (no "asleep" action, hitstun / tumble)', AIR.act !== 'asleep' && AIR.hitstun > 0 && TUM.act !== 'asleep' && TUM.tumble, JSON.stringify({ AIR, TUM }));
+  const pose = tryVal(() => { const { g, v, hit } = setup(0); hit({ effect: 'sleep' }); for (let i = 0; i < 10; i++) g.update(); const ap = g.opt('actionPose'); const asl = JSON.stringify(ap(v)); v.action = { type: 'knockdown', t: 5, dur: 180 }; const kd = JSON.stringify(ap(v)); v.action = { type: 'shieldbreak', t: 5, dur: 180 }; return { asl, same: asl === kd || asl === JSON.stringify(ap(v)) }; });
+  todo('M1-HIT-04a: actionPose gives "asleep" its own pose (not null, not the knockdown or shield-break dizzy pose)', !!pose && pose.asl !== 'null' && pose.asl !== undefined && !pose.same, JSON.stringify(pose));
+}
+
+// ---------- 203. ROADMAP M1-ART-03 (light shield part): a light shield is drawn more transparent (spec run 707a773) ----------
+// Measured at 707a773: the bubble outline is rgba(r, g, 255, 0.75) for a hard and a light shield alike (the light one is only larger).
+// Spec: fill and outline alpha x (1 - 0.5 x shieldLight(p)): hard 0.75, lightest (Semicolon, press 0.3) 0.375.
+{
+  const alpha = key => { const strokes = []; const g = boot(1280, 720, { strokes }); ground(g); g.keys[key] = true; steps(g, 6); strokes.length = 0; g.render(); g.keys[key] = false;
+    const al = strokes.map(c => /^rgba\(\d+, \d+, 255, ([\d.]+)\)$/.exec(c)).filter(Boolean).map(x => +x[1]); return { shielding: p(g, 0).shielding, al }; };
+  const H = alpha('KeyL'), L = alpha('Semicolon');
+  todo('M1-ART-03: the lightest shield (Semicolon) draws its bubble outline at alpha 0.375 (0.75 x (1 - 0.5)); the hard shield (L) stays 0.75', H.shielding && L.shielding && H.al.length > 0 && H.al.every(a => Math.abs(a - 0.75) < 0.005) && L.al.length > 0 && L.al.every(a => Math.abs(a - 0.375) < 0.005), JSON.stringify({ H, L }));
+}
+
+// ---------- 204. ROADMAP M1-HIT-04b: stun hits (Backlog [READY] 89, spec run 707a773; estimate, GDD deviations "Stun") ----------
+// Measured at 707a773: applyHit ignores opts.effect 'stun' (no 'stunned' action). Spec: like sleep (M1-HIT-04a) with
+// stunFrames(%) = round(40 + 0.6 x %), mashable (SLEEP_MASH), but airborne victims are stunned too (they fall, frozen pose).
+{
+  const st = (pct, air) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const v = p(g, 0), a = p(g, 1); v.hp = pct; a.x = v.x + 30; a.facing = -1; if (air) { v.y -= 40; v.onGround = false; v.vy = 0; }
+    tryVal(() => g.opt('applyHit')(a, v, 1, 0, 361, 0, { effect: 'stun' })); const type0 = v.action ? v.action.type : null; let n = 0;
+    for (let f = 0; f < 300 && v.action && v.action.type === 'stunned'; f++) { const hs = v.hitstop; g.update(); if (!hs) n++; }
+    return { type0, n, act: v.action ? v.action.type : null, onGround: v.onGround }; };
+  const SF = tryVal(() => { const g = boot(); return [g.opt('stunFrames')(0), g.opt('stunFrames')(100)]; });
+  const z = st(0), h = st(99), air = st(0, true);
+  todo('M1-HIT-04b: a stun hit (opts.effect "stun", 1 dmg, 0 KB) puts a Stick in the "stunned" action for stunFrames(%) = round(40 + 0.6 x %) non-hitlag updates (41 at 1%, 100 at 100%, +-1); an airborne Stick is stunned too and has landed when it ends',
+    !!SF && SF[0] === 40 && SF[1] === 100 && z.type0 === 'stunned' && Math.abs(z.n - 41) <= 1 && Math.abs(h.n - 100) <= 1 && z.act === null && air.type0 === 'stunned' && air.onGround, JSON.stringify({ SF, z, h, air }));
+  const pose = tryVal(() => { const g = boot(); ground(g); const v = p(g, 0), ap = g.opt('actionPose'); const out = {}; for (const t of ['stunned', 'asleep', 'shieldbreak', 'knockdown']) { v.action = { type: t, t: 5, dur: 100 }; out[t] = JSON.stringify(ap(v)); } return out; });
+  todo('M1-HIT-04b: actionPose gives "stunned" its own pose (not null, differs from asleep / shieldbreak / knockdown)', !!pose && pose.stunned !== 'null' && pose.stunned !== undefined && ['asleep', 'shieldbreak', 'knockdown'].every(t => pose[t] !== pose.stunned), JSON.stringify(pose));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

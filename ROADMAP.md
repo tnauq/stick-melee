@@ -637,7 +637,7 @@ spec: Hitbox-vs-hitbox test each frame between grounded attackers. Clank = both 
 done when: tests: two jabs at point-blank clank (both rebound). A jab vs fsmash: jab rebounds, fsmash hits. A grounded fsmash vs an aerial: no clank, both can hit (trade).
 
 ### M1-ATK-10 Trades
-status: ASSIGNED d7a0cbf (Benjamin, REVIEW item 1: hits queued in the per-player loop and applied after it; section 197. Hit testing still inside the loop: M1-EDGE-12 follows)
+status: DONE dd59664 (verified spec run 707a773: hits queued (queueHit / hitEvents) in the per-player loop and applied after it; section 197 check(). Hit testing still inside the loop: M1-EDGE-12 follows)
 area: hit   deps: M1-ATK-09   size: S
 why: When two hitboxes hit two hurtboxes on the same frame (no clank), both players take hits ("trade"). Check that the order of `applyHit` calls doesn't let player 0 win ties.
 spec: Collect all hits for a frame first, then apply them all. With 4 players this needs a "hit events" list per frame.
@@ -682,7 +682,7 @@ done when: tests at press 0.3 and 1.0: radius, drain per frame and pushback diff
 phone: the S button is hard. Long-press-and-slide-down on S (a vertical slider) gives light shield. This needs M1-TOUCH-05 for space.
 
 ### M1-DEF-02 Shield tilting and shield pokes
-status: ASSIGNED d7a0cbf (part a DONE 6ec5efa, verified spec run 2441fca: shieldCentre / shieldPoked, poke flag skips the block, section 198 check(); part b = M1-DEF-02b analog tilt, Lucas; tilt 0.4 x (42 - radius), analog only, GDD deviations)
+status: DONE b10c795 (part a 6ec5efa: shieldCentre / shieldPoked; part b b10c795: analog tilt SHIELD_TILT 0.4 x (42 - radius), keyboard never tilts; verified spec run 707a773, section 198 check(); its tilt test re-driven by a stubbed pad)
 area: def   deps: M1-DEF-01   size: S
 why: In Melee, moving the stick while shielding moves the bubble in that direction, covering a poke. A shrunken shield exposes parts of the hurtbox (shield poke). The shield bubble already shrinks; check that a hitbox can hit a hurtbox outside the bubble.
 spec: The shield bubble centre is offset by the stick direction × 0.4 × (max radius − current radius) [verify]. A hit is blocked only if its hitbox circle overlaps the bubble. Otherwise it hits the hurtbox (shield poke).
@@ -749,7 +749,7 @@ spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B
 done when: tests: a jump 8 frames after hitlag = cancel. A jump on frame 3 then again on frame 10 = no cancel.
 
 ### M1-HIT-04 Hitbox types: electric, fire, sleep, freeze, bury, stun
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED fca5066 (split: electric exists; part a = M1-HIT-04a sleep, Lucas, REVIEW item 2, section 202, from Harper's draft; part b = M1-HIT-04b stun, Backlog [READY] 89, section 204; freeze, bury, darkness/fire visuals left. SmashWiki 'Sleep (effect)' gives no formula: logged estimates, GDD deviations; owner decision 33)
 area: hit   deps: M0-HIT-02   size: M
 why: The new fighters need effects: electric (Volt, ×1.5 hitlag), fire (visual only), sleep (Puff's rest: knocks out to sleep if the victim doesn't get KO'd? [verify: that's sing]; we use sleep as a status from a dedicated move), freeze (ice block, Twins), bury (Golem down-B), stun (paralysis, Shade?).
 spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'freeze' | 'bury' | 'stun' | 'darkness'. Each has a status timer formula and a pose. Mashing reduces sleep, freeze, bury and stun. Each status has a distinct visual effect.
@@ -1188,7 +1188,7 @@ spec: Changing fighter, stage or rules must be impossible mid-match (only from t
 done when: tests: a sim hash is unaffected by changing audio/video settings mid-pause.
 
 ### M1-EDGE-12 Hit on the frame a move ends or an action starts
-status: TODO (design: owner decision 32a, test all hits after every player stepped; after M1-ATK-10; next for Harper)
+status: ASSIGNED fca5066 (Benjamin, REVIEW item 1, from Harper's draft M1-EDGE-12-2: hitbox snapshot in the loop, one hit pass after it, stepAction hits queued; section 201 (roll / spot-dodge windows identical for both slots). Ledge-grab and landing rows: re-measure after it lands)
 area: hit   deps: -   size: S
 spec: Order-of-operations bugs: a hit arriving on the same frame the victim starts a roll (intangible from frame 4: the hit should land), the same frame a ledge grab happens (the grab gives intangibility next frame? or this frame? [verify]), the same frame a player lands (landing lag vs hitstun).
 done when: a table of each case with the expected Melee outcome and a test per row.
@@ -1264,7 +1264,7 @@ spec: Sleep (floating Z's, eyes closed if the head has eyes: a closed-line), fre
 done when: render tests per status.
 
 ### M1-ART-03 Shield visual: tilt, light shield, powershield
-status: TODO (powershield part DONE 89b40b1: white flash + expanding #e8fbff ring for powershieldT, verified review 89b40b1, section 139; tilt / light shield wait for M1-DEF-01 / 02)
+status: ASSIGNED fca5066 (powershield part DONE 89b40b1, section 139; tilt drawn by M1-DEF-02b b10c795; light-shield part = Lucas, REVIEW item 3, section 203: alpha x (1 - 0.5 x shieldLight))
 area: art   deps: M1-DEF-01..03   size: S
 spec: The bubble moves with the tilt, is larger and more transparent for a light shield, flashes white with a ring on a powershield.
 done when: render tests.

@@ -16,3 +16,4 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-11T16:19:50-06:00 OK (2 anchors unique, M1-HIT-04 is TODO)
+# REVIEWED 2026-12-11T16:45-06:00 -> item 2 as M1-HIT-04a (sleep via a new 'asleep' action instead of a sleepT field; length from % (estimate), mashing, wake on hit, no re-sleep, grounded non-tumble only, own pose; stun split off as Backlog [READY] 89)

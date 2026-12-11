@@ -16,3 +16,4 @@ Edit sites: simStep in view/index-09.txt only; does not overlap M1-EDGE-21 or M1
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-11T15:15:36-06:00 OK (2 anchors unique, M1-EDGE-12 is TODO)
+# REVIEWED 2026-12-11T16:45-06:00 -> item 1 (rewritten: the hitbox list is snapshot in the loop because attackFrame / attackType change after the test point; hbPrev stays where it is; stepAction hits (getup attack, slide, ledge attack) queued too; section 201 tests)
