@@ -35,7 +35,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   if (gameMode === 'training' && !isCpu(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
   victim.diPending = false; victim.dashT = 0; victim.running = false;
   victim.asdiPending = false;
-  if (victim.shielding || victim.shieldStun > 0) {
+  if ((victim.shielding || victim.shieldStun > 0) && !opts.poke) {   // M1-DEF-02a: a shield poke skips the block and hits normally
     const powershield = shieldLight(victim) === 0 && victim.shieldAge >= 1 && victim.shieldAge <= POWERSHIELD_FRAMES;   // M1-DEF-01b: only a hard (digital) press powershields
     if (powershield) { victim.powershieldT = 12; victim.flash = 6; emit('powershield', victim.id); }
     else victim.shieldHP -= dmg * (SHIELD_DMG_MULT + 0.2 * shieldLight(victim));   // Melee: blocked hits damage the shield, not your %
