@@ -658,7 +658,7 @@ done when: test: a DJC fighter's fair 1 frame after a double jump stays within 1
 ## M1 defense
 
 ### M1-DEF-01 Analog shield (light vs hard)
-status: ASSIGNED 9c7ab8b (spec run 9c7ab8b, data: SmashWiki "Shield" Melee section + ssbm_utils on_hit.rs, GDD deviations row; split: M1-DEF-01a light key + drain + radius (Lucas, section 192), M1-DEF-01b shield damage / shieldstun / pushback / no light powershield (Lucas, After 01a, section 193), M1-DEF-01c remappable key (Backlog [READY], section 194); Harper drafts M1-DEF-01 / -2 CI-rejected for anchors)
+status: ASSIGNED 9c7ab8b (M1-DEF-01a DONE c30ebe9, verified spec run a1d5b66, section 192 promoted; 01b and 01c (Lucas, After none) open; spec run 9c7ab8b, data: SmashWiki "Shield" Melee section + ssbm_utils on_hit.rs, GDD deviations row; split: M1-DEF-01a light key + drain + radius (Lucas, section 192), M1-DEF-01b shield damage / shieldstun / pushback / no light powershield (Lucas, After 01a, section 193), M1-DEF-01c remappable key (Backlog [READY], section 194); Harper drafts M1-DEF-01 / -2 CI-rejected for anchors)
 area: def   deps: M0-DEF-01   size: M
 why: Melee shields scale with trigger pressure: a light shield is bigger (covers more), drains slower, takes more pushback, and the shield takes more damage per hit [verify]. Keyboard and digital triggers produce a hard shield.
 spec: `p.shieldPress` 0.3-1.0 from analog triggers. Shield radius, drain and pushback lerp between the light and hard ends. Keyboard: Shift = hard shield. A second shield key (`;` by default, remappable) = light shield.
@@ -666,7 +666,7 @@ done when: tests at press 0.3 and 1.0: radius, drain per frame and pushback diff
 phone: the S button is hard. Long-press-and-slide-down on S (a vertical slider) gives light shield. This needs M1-TOUCH-05 for space.
 
 ### M1-DEF-02 Shield tilting and shield pokes
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: TODO (next for Harper. Open design point the draft must settle: on keyboard a held direction in shield rolls / spot-dodges / jumps, so tilting needs an analog stick below the roll threshold or a modifier; the sim needs a bubble centre (drawStick draws it at p.y - 18 + leg.drop, presentation-only) and a hitbox-vs-bubble test in simStep's hit loop before applyHit, which blocks every hit on a shielding victim today. Draft 20261211 CI-rejected for indentation. (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
 area: def   deps: M1-DEF-01   size: S
 why: In Melee, moving the stick while shielding moves the bubble in that direction, covering a poke. A shrunken shield exposes parts of the hurtbox (shield poke). The shield bubble already shrinks; check that a hitbox can hit a hurtbox outside the bubble.
 spec: The shield bubble centre is offset by the stick direction × 0.4 × (max radius − current radius) [verify]. A hit is blocked only if its hitbox circle overlaps the bubble. Otherwise it hits the hurtbox (shield poke).
@@ -843,7 +843,7 @@ spec: Count ledge grabs per player per match (`p.ledgeGrabs`). The rule set's LG
 done when: the counter is right in a scripted ledge-stall test.
 
 ### M1-TECH-06 Crouch-cancel, ASDI down, amsah tech
-status: TODO (data not found in the 2026-12-05 research; owner decision 27 (2026-12-09): research again per item, else use a logged estimate; no longer blocked)
+status: ASSIGNED a1d5b66 (Lucas, section 195; draft proposals/done/M1-TECH-06-2.md corrected: measured at a1d5b66 KB 100 / 30 deg with C-stick down + shield flies ~180 units; fix = in-place tech in applyASDI when the DI'd launch angle < AMSAH_MAX_ANGLE 45 (estimate, GDD deviations); crouch cancel and ASDI down below KB 80 already exist (M1-HIT-01))
 area: tech   deps: M0-HIT-06, M1-HIT-01   size: S
 why: Melee "amsah tech": ASDI down on a hit plus a tech input = a grounded tech that cancels the launch at low KB. It exists as a consequence of ASDI and teching. Verify it emerges.
 spec: No new code if the earlier items are right. Write a test: a 100-KB hit at a 30° angle on a grounded player who holds down (ASDI) and presses shield before the hit: the player techs in place on the ground.
@@ -1130,7 +1130,7 @@ spec: A shield break launches the player upward. Offstage (a shield break from a
 done when: test: a shield break on a platform edge with the player displaced off it: the player falls and the dizzy continues on landing.
 
 ### M1-EDGE-05 Pause during hitlag, charge and grab
-status: TODO (pause during hitlag verified by section 111; the charge-held-through-pause part waits for [READY] item 18 (60-frame charge))
+status: DONE a1d5b66 (emerged; measured spec run a1d5b66: charge held through a 30-update pause keeps its counter and fires on the release update, a release during the pause fires on the first update after resume, section 196; pause during hitlag section 111)
 area: menu   deps: -   size: S
 spec: Pausing during hitlag, smash charge, a grab hold, a ledge hang, or the countdown must resume exactly where it left off. Pausing must not let the player release a charge input without it counting (input edges across pause).
 done when: tests: the state hash before pause = the state hash after resume (with no frames advanced); a charge held through the pause and released after resume fires on the release frame.

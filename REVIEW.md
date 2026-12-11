@@ -1,61 +1,30 @@
 # Stick Melee Review
-Reviewed commit: 618e0c4   Review time: 2026-12-11T06:32:35-06:00   Run: verify
-Last spec run: 9c7ab8b
-Health: OK (index.html 3162 lines, +39 from M1-ATK-09b via apply-edits a279fff; script parses; `REVIEWER=1 bash tools/check.sh` OK at 618e0c4)
-Tests: 711/711 (node tests/sim.js; M1-ATK-09b 2 TODO promoted to check() in section 186, one reworded, see Previous items); TODO 0/11 (open items)
-Roadmap: M0 48/49, M1 88/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md + M1-ATK-09 closed this run)
-DEV_RULES violations since last review (e17c8ae): none. Commits: 94e5e47 (edits/M1-ATK-09b.md), 2607af9 (proposals/M1-TECH-06-2.md), a279fff + 93c2919 (apply-edits), state commits; no "Other commits".
+Reviewed commit: a1d5b66   Review time: 2026-12-11T08:55:00-06:00   Run: spec
+Last spec run: a1d5b66
+Health: OK (index.html 3166 lines, +4 from M1-DEF-01a via apply-edits c30ebe9; script parses; `REVIEWER=1 bash tools/check.sh` OK at a1d5b66)
+Tests: 718/718 (node tests/sim.js; M1-DEF-01a 2 TODO promoted in section 192; new sections 195 M1-TECH-06 (3 TODO + 3 guards), 196 M1-EDGE-05 (2 checks)); TODO 0/12 (open items)
+Roadmap: M0 48/49, M1 90/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md + M1-EDGE-05 closed this run; M1-DEF-01 stays ASSIGNED until 01b / 01c)
+DEV_RULES violations since last review (618e0c4): none. Commits: 6439d58 (proposals/M1-DEF-02.md, CI-rejected), d3ed2bf (proposals/M1-ATK-10.md, CI-rejected), 4f94031 (edits/M1-DEF-01a.md), c30ebe9 + 5554cb1 (apply-edits), state commits; no "Other commits".
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| M1-ATK-09a | VERIFIED 18d6dbc | Diff = the 2 spec lines exactly (ACTIONS `rebound: { dur: 12 }` after knockdown, actionPose `case 'rebound'` after runbrake); no test-only code. Section 186 pose line TODO-PASS -> check(); pass-order line dropped; M1-ATK-09b now `After: none`. ROADMAP M1-ATK-09 stays ASSIGNED until 09b. |
-| M1-ATK-07 | VERIFIED a3b4da0 | Diff = the 4 spec blocks (chargeFrame: 4 on fsmash / usmash / dsmash; release line in controlPlayer sets attackFrame = chargeFrame when attackFrame === 1); no test-only code. Measured: flick fsmash hits 7 updates after release, charged 20 updates hits 4 (= 7 - (4-1)); guard and section 17 pass. New line is indented 6 spaces not 8 (cosmetic). Section 187 TODO -> check(); pass-order line dropped; ROADMAP DONE a3b4da0. |
-| M1-ATK-09b | VERIFIED a279fff | Diff = the 2 spec blocks (CLANK_RANGE + clankCheck() before simStep; call after the shieldAge line, before the step loop); no test-only code. Jab vs jab: both rebound, dur 9, hitstop 3, 0% each. Jab vs fsmash: clank fires (P1 rebound, hitstop 9 = hitlagFrames(18)) but P2's fsmash hits P1 in the same update (spec pitfall b), which clears P1's rebound action before the test reads it, so the TODO measured a:null. That's a test-side bug: reworded to the outcome (P2 never rebounds, P2 0%, P1 18%; pre-09b build gives P2 5%, P1 0% -> FAIL). Both TODOs -> check(); pass-order line dropped; ROADMAP M1-ATK-09 DONE a279fff. |
-| M1-ATK-06, M1-CPU-05 | NOT ATTEMPTED (Benjamin idle in run 94e5e47) | 0/1, 0/4 TODO at 618e0c4. Benjamin: deliver M1-ATK-06 this run (M1-ATK-07 is DONE, so it is unblocked). |
-| M1-DEF-01a, M1-DEF-01b | NOT ATTEMPTED | 0/2, 0/3 TODO at 618e0c4. Lucas: deliver M1-DEF-01a this run (After: none). |
-| Draft `M1-MOV-11` (Harper) | -> proposals/rejected/ ; ROADMAP M1-MOV-11 DONE 786902d | It patched `turn` / `dash` actions that do not exist. Measured at 9c7ab8b (jump button): squat, crouch, stand-up, tilt turn, initial dash, dash-back, pivot all leave the ground on the standing-jump update (Stick 4 / Brick 6 / Zip 3); rebound takes no jump. New check() section 191 is the per-row table; rows run / brake / turnaround / slide / shield / release / landing lag / spot dodge were already sections 114 and 162. |
-| Harper drafts M1-DEF-01 / M1-DEF-01-2 | CI-rejected (anchors with lost indentation), spec written by the reviewer | Data found this run: SmashWiki "Shield" (Melee) and ssbm_utils on_hit.rs give every light-shield formula; split into items 2-3 (Lucas) and Backlog [READY] M1-DEF-01c. GDD deviations row added. |
-| Seams / play-test | OK | Diff 14ea395..9c7ab8b = the 2 rebound lines. Pass-level: item 1 (clankCheck before the step loop, shieldAge line) vs item 2 (simStep drain line): different lines, clankCheck reads no shield state; item 3 (applyHit shield block) vs item 1: a clank never calls applyHit. CPUs and the 2P keymaps stay hard (no `shieldPress`): intended. Fuzz, RDAD-2, R634-3 pass. |
+| M1-DEF-01a | VERIFIED c30ebe9 | Diff = the 5 spec blocks exactly (KEYMAP_1P `lightShield: ['Semicolon']`, sampleP1Input `shield` / `shieldPress`, SHIELD_LIGHT_PRESS + shieldLight + shieldRadius, simStep drain x (1 - 0.94 L), drawStick size); no test-only code. Measured: Semicolon shields at press 0.3, drain 0.0168, radius 68 vs hard 42; hard / both keys 0.28. Section 192 TODOs -> check(); pass-order line dropped; ROADMAP M1-DEF-01 stays ASSIGNED (01b, 01c open). |
+| M1-DEF-01b | NOT ATTEMPTED | 0/3 TODO at a1d5b66; now `After: none` (01a done). |
+| M1-ATK-06, M1-CPU-05 | NOT ATTEMPTED (Benjamin idle 3 implementer runs) | 0/1, 0/4 TODO. ATK-06 is a 1-line item; its `After: M1-ATK-07` and a stale "resubmit item 4" line in the last REVIEW.md may have read as blocked: both removed, ATK-06 now `After: none`. |
+| Draft `M1-TECH-06-2` (Harper) | -> item 3, proposals/done/ | Gap measured first (section 195): C-stick down + shield on KB 100 / 30 deg flies ~180 units. Draft's onLand change replaced by one applyASDI branch (in-place tech, angle < 45 estimate, no KB cap); GDD deviations row added. |
+| Drafts `M1-ATK-10`, `M1-DEF-02` | CI-rejected (anchor 0 hits: lost indentation / non-existent line) | Re-listed for Harper with the open design points (Next for Harper 1-2). |
+| M1-EDGE-05 | DONE a1d5b66 (emerged) | Charge held through a 30-update pause keeps its counter and fires on release; a release during the pause fires on the first update after resume (section 196 check()). |
+| Seams / play-test | OK | Diff 9c7ab8b..a1d5b66 = DEF-01a only. `shieldLight` reads `p.input.shieldPress`: CPU input (`cpuBlankInput`) and 2P keymaps have none -> treated as hard (1), measured via the hard guard. Pass-level: item 1 (applyHit shield block) vs item 3 (applyASDI): a shielding victim takes no knockback, so the amsah branch never sees a blocked hit; item 3's `effects.push` / `emit` follow onLand's existing tech pattern (sim-side effects list, unchanged architecture). Item 5 (cpuThink DI stick) vs item 3: a survival-DI stick with stickY >= 0.6 on a grounded CPU is also ASDI down, so a CPU whose techT > 0 can amsah-tech: acceptable (Melee allows it), no shared line. Fuzz, RDAD-2, R634-3 pass. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-ATK-06, M1-CPU-05 (M1-ATK-07 DONE a3b4da0); Lucas = M1-DEF-01a, M1-DEF-01b (M1-ATK-09b DONE a279fff); Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
-Base: 9c7ab8b (index.html = 14ea395 plus the 2 rebound lines). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
-How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at 9c7ab8b and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = `function simStep() {`, simStep's shieldAge line; item 2 = KEYMAP_1P, sampleP1Input's `shield:` line, the SHIELD_MAX line, simStep's drain line, drawStick's size line; item 3 = applyHit's shield block; item 4 = `attacks` fsmash / usmash / dsmash lines, controlPlayer's charge release; item 5 = stepAction's `if (!g)` line; item 6 = CPU_LEVELS10 push, `function cpuLv`, cpuThink's DI block. No two items share a line.
-Benjamin: item 4 failed only because of a test the reviewer has fixed; resubmit the same edit file this run.
+Lanes: Benjamin = M1-ATK-06, M1-CPU-05; Lucas = M1-DEF-01b, M1-DEF-01c, M1-TECH-06 (all three `After: none`); Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
+Base: a1d5b66 (index.html = 9c7ab8b plus M1-DEF-01a c30ebe9). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
+How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at a1d5b66 and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = applyHit's shield block; item 2 = BIND_ACTIONS, the controls-screen buttons; item 3 = `function applyASDI(p) {` and applyASDI's last line; item 4 = stepAction's `if (!g)` line; item 5 = CPU_LEVELS10 push, `function cpuLv`, cpuThink's DI block. No two items share a line.
+Items M1-ATK-09b, M1-DEF-01a and M1-ATK-07 are DONE (verified): do not resubmit them.
 
-### 1. M1-ATK-09b: clank check (ROADMAP M1-ATK-09, part b) -- DONE a279fff, verified 618e0c4 (kept for reference)
-- Lane: Lucas | After: none (M1-ATK-09a DONE 18d6dbc: the `rebound` action and pose exist; edit sites `function simStep() {` and simStep's shieldAge line, no other item of this pass touches them)
-- Why: section 186 at df5712c: there is no hitbox-vs-hitbox test. The lower player index steps first and wins every same-update exchange: P1 jab vs P2 jab point-blank = P2 takes 5%, P1 0%; P1 jab vs P2 fsmash (same first active update) = P2 takes 5% and its fsmash is cancelled. Melee (SmashWiki "Rebound"; ROADMAP reference values): grounded hitboxes that overlap clank; damage difference <= 9 = both rebound, > 9 = only the weaker one rebounds and the stronger attack goes on; the rebounding player first freezes for the stronger attack's hitlag, then rebounds for `ceil(0.559 x (own damage + 10))` frames. Aerials never clank; a grab box wins over a hitbox (no clank).
-- Change (2 blocks, both `view/index-09.txt`):
-  1. `view/index-09.txt`. SEARCH `function simStep() {` -> REPLACE with a new constant and a new function `clankCheck()` (no arguments), then the original `function simStep() {` line. `const CLANK_RANGE = 9;   // M1-ATK-09: Melee priority range (damage difference)`. `clankCheck()` does, for every pair of players i < j:
-     - "clank boxes" of a player q: none unless `q.stocks > 0 && q.hitstop === 0 && q.onGround && !q.attackAir && q.attackType`; else the list `activeHitboxes(q)` (empty outside the active frames), where entry k belongs to `attacks[q.attackType].hitboxes[k]` and its data is `atkData(q, attacks[q.attackType].hitboxes[k])`; drop entries whose data has `grab`.
-     - two boxes overlap when `Math.hypot(b1.x - b2.x, b1.y - b2.y) < b1.r + b2.r`. `da` = the highest `dmg` among player i's boxes that overlap any box of j, `db` the same for j. No overlap: nothing happens.
-     - else `const lag = hitlagFrames(Math.max(da, db));` player i rebounds if `da <= db + CLANK_RANGE`, player j if `db <= da + CLANK_RANGE` (difference <= 9: both; else only the weaker one). Rebound of q with its own damage d: `startAction(q, 'rebound', { dur: Math.ceil(0.559 * (d + 10)) }); q.hitstop = lag; q.vx = 0;`
-     - once per clanking pair: `emit('sfx', 'block');` and `emit('particles', (x of i + x of j) / 2, (y of i + y of j) / 2 - 20, 6, 0, ['#fff', '#ffe066']);`
-  2. `view/index-09.txt` (simStep). SEARCH `  players.forEach(q => { q.shieldAge = q.shielding ? (q.shieldAge || 0) + 1 : 0; if (q.pivotT > 0) q.pivotT--; });` -> REPLACE that line unchanged plus a new line `  clankCheck();   // M1-ATK-09: all hitbox-vs-hitbox clanks of this update, before any player's hits`
-- Pitfall: (a) the check must run once, before the `players.forEach(p => {` step loop, not inside it (inside, P1's hit cancels P2's move before P2's boxes are seen); (b) `startAction` already ends the attack (attackFrame 0, attackType null); do not call it for the winner of a > 9 clank: its attack continues and may hit the rebounding player in the same update; (c) aerials: `p.attackAir` is true for an attack started in the air, skip those even if they land; (d) the test reads `hitstop` after the update, which the step loop has counted down once: set `q.hitstop = lag`, not `lag - 1`.
-- Done when: section 186: `M1-ATK-09b: P1 jab vs P2 jab ... both rebound` and `M1-ATK-09b: P1 jab (5%) vs P2 fsmash (18%) ... only P1 rebounds` pass; the check() `M1-ATK-09b (guard): ... nobody rebounds` keeps passing. G1, G2.
-
-### 2. M1-DEF-01a: light shield key, drain and size (ROADMAP M1-DEF-01, part a)
-- Lane: Lucas | After: none (KEYMAP_1P line, sampleP1Input's `shield:` line, the SHIELD_MAX line, simStep's drain line, drawStick's size line; checked with grep: no other item of this pass touches them; item 1 edits other simStep lines)
-- Why: section 192 at 9c7ab8b: Semicolon does not shield; every shield drains 0.28 / frame and draws `16 + 26 * hpF` wide. Melee (SmashWiki "Shield", Melee section; ssbm_utils on_hit.rs): the analog press s runs from 0.3 (lightest) to 1.0 (hard); with the light fraction L = (1 - s) / 0.7 the drain is 0.28 x (1 - 0.94 L) (lightest 0.0167 / frame) and the lightest bubble is 1.74x the hard one at full HP. Keyboard: the shield keys stay hard (s 1.0); a new 1P key Semicolon = the lightest shield (s 0.3).
-- Change (5 blocks):
-  1. `view/index-05.txt` (KEYMAP_1P). SEARCH `  attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft', 'ShiftRight'], grab: ['KeyZ'],` -> the same line with ` lightShield: ['Semicolon'],` added at its end (after `grab: ['KeyZ'],`). Only KEYMAP_1P: the 2P keymaps use Semicolon for P2's grab.
-  2. `view/index-05.txt` (sampleP1Input, the `p.input = {` object). SEARCH `    shield: any(KM.shield) || T.shield || gpShield,` -> REPLACE with two lines:
-     `    shield: any(KM.shield) || any(KM.lightShield || []) || T.shield || gpShield,`
-     `    shieldPress: any(KM.lightShield || []) && !(any(KM.shield) || T.shield || gpShield) ? SHIELD_LIGHT_PRESS : 1,   // M1-DEF-01a: 1 = hard; the light key alone = Melee's lightest press`
-  3. `view/index-07.txt`. SEARCH the whole line starting `const SHIELD_MAX = 60, SHIELD_DRAIN = 0.28,` (it ends `PUMMEL_DMG = 3;`) -> REPLACE that line unchanged plus three new lines:
-     `const SHIELD_LIGHT_PRESS = 0.3;   // M1-DEF-01: lightest analog shield press (Melee 0.3 .. 1.0)`
-     `function shieldLight(p) { const s = (p.input && p.input.shieldPress) || 1; return Math.max(0, Math.min(1, (1 - s) / 0.7)); }   // 0 = hard, 1 = lightest`
-     `function shieldRadius(p) { return 16 + 26 * Math.max(0, p.shieldHP / SHIELD_MAX) * (1 + shieldLight(p)); }   // M1-DEF-01a: light shield up to 2x the HP part (estimate, GDD deviations)`
-  4. `view/index-09.txt` (simStep). SEARCH `    if (p.shielding) { p.shieldHP -= SHIELD_DRAIN; if (p.shieldHP <= 0) shieldBreak(p); }` -> the same line with `SHIELD_DRAIN` replaced by `SHIELD_DRAIN * (1 - 0.94 * shieldLight(p))`.
-  5. `view/index-04.txt` (drawStick, shield bubble). SEARCH `    const size = 16 + 26 * hpF + Math.sin(t * 0.2) * 1.5;` -> REPLACE `    const size = shieldRadius(p) + Math.sin(t * 0.2) * 1.5;   // M1-DEF-01a` (keep the `hpF` line above it: the colour still uses it).
-- Pitfall: (a) the light key must also make `shield` true (block 2's first line), else nothing shields; (b) the CPU's input (`cpuBlankInput`) and the 2P keymaps have no `shieldPress` / `lightShield`: `shieldLight` must treat a missing value as 1 (hard), as written; (c) do not touch applyHit (item 3) or the powershield line.
-- Done when: section 192 `M1-DEF-01a: holding Semicolon ... drain 0.0168` and `M1-DEF-01a: shieldRadius(p) at 60 shield HP = 68 ... 42` pass; the check() `M1-DEF-01a (guard)` and section 66 (`M0-DEF-01a`) keep passing. G1, G2.
-
-### 3. M1-DEF-01b: light shield on hit (ROADMAP M1-DEF-01, part b)
-- Lane: Lucas | After: M1-DEF-01a (uses `shieldLight`)
+### 1. M1-DEF-01b: light shield on hit (ROADMAP M1-DEF-01, part b)
+- Lane: Lucas | After: none (M1-DEF-01a DONE c30ebe9: `shieldLight` exists; edit sites = applyHit's shield block only, no other item of this pass touches it)
 - Why: section 193 at 9c7ab8b: a blocked 10% hit costs 7 shield HP, 6 frames of shieldstun, pushes the defender 4.10 and the attacker 3.785 whatever the press, and a light shield powershields. Melee (same sources, L as in item 2): shield damage x (0.7 + 0.2 L); shieldstun (dmg x (0.45 + 0.975 L) + 2) x 200 / 201; defender pushback dmg x (0.09 + 0.195 L) + 0.4; attacker dmg x 0.07 (1 - L) + 0.02; only a digital press powershields. In our units (today's hard formulas times the same factors) a blocked 10% hit on the lightest shield: 9 HP, 16 frames, defender 10.17, attacker 0.105.
 - Change (5 blocks, all `view/index-05.txt`, applyHit's shield block):
   1. SEARCH `    const powershield = victim.shieldAge >= 1 && victim.shieldAge <= POWERSHIELD_FRAMES;` -> `    const powershield = shieldLight(victim) === 0 && victim.shieldAge >= 1 && victim.shieldAge <= POWERSHIELD_FRAMES;   // M1-DEF-01b: only a hard (digital) press powershields`
@@ -66,26 +35,39 @@ Benjamin: item 4 failed only because of a test the reviewer has fixed; resubmit 
 - Pitfall: (a) at L = 0 every formula must give exactly today's numbers (the guard checks 7 / 6 / 4.10 / 3.785 and the hard powershield); (b) read the press from the VICTIM (`shieldLight(victim)`), never the attacker; (c) keep `Math.floor` and the 10.5 cap where they are.
 - Done when: section 193's three `M1-DEF-01b:` TODO lines pass (9 HP + 16 frames; 10.17 / 0.105; no light powershield); both `M1-DEF-01b (guard)` checks and section 66 keep passing; the shieldstun tables of earlier sections unchanged. G1, G2.
 
-### 4. M1-ATK-07: smash charge frame (ROADMAP M1-ATK-07) — DONE a3b4da0, do not resubmit
-- Lane: Benjamin | After: none (attacks lines 275 / 281 / 282 and controlPlayer's charge release; no other item of this pass touches them: checked with grep)
-- Why: section 187 at 14ea395: a charged smash starts at `attackFrame = 1` when A is released, so it hits exactly as long after the release as an uncharged flick smash (both 7 updates for fsmash): the 8-update `HEAVY_HOLD` wait and the charge come on top of the full startup. Melee freezes a smash on its charge (hold) frame and plays only the rest of the startup after the release. Our `HEAVY_HOLD` wait stands in for the startup before that frame, so a released charge must continue from `attackFrame = chargeFrame`.
-- Change (4 blocks):
-  1. `view/index-02.txt` (`attacks`). SEARCH `  fsmash: { startup: 7, active: 4, recovery: 16, dmg: 18, bkb: 25, kbg: 95, angle: 40 },` -> REPLACE the same line with `, chargeFrame: 4` added after `angle: 40` (inside the braces) and the comment `   // M1-ATK-07: chargeFrame = the frame a charged smash continues from (estimate, GDD deviations)` after the closing `},`.
-  2. Same chunk. SEARCH `  usmash: { startup: 6, active: 4, recovery: 14, dmg: 15, bkb: 32, kbg: 97, angle: 85 },` -> the same line with `, chargeFrame: 4` added after `angle: 85`.
-  3. Same chunk. SEARCH `  dsmash: { startup: 6, active: 4, recovery: 16, dmg: 14, bkb: 30, kbg: 95, angle: 20 },` -> the same line with `, chargeFrame: 4` added after `angle: 20`.
-  4. `view/index-06.txt` (controlPlayer, the `if (P.charging)` release). SEARCH `        startAttack(p, P.type, P.heavy, mult);` -> REPLACE that line unchanged plus a new line after it: `        if (p.attackType === P.type && p.attackFrame === 1 && atkData(p).chargeFrame) p.attackFrame = atkData(p).chargeFrame;   // M1-ATK-07: the HEAVY_HOLD wait was the startup before the charge frame`
-- Pitfall: (a) do NOT put this in `startAttack`: the C-stick smash, the frame-data golden table (section 75) and many tests call `startAttack` directly and must keep the full startup; only a released (or auto-fired) charge skips ahead; (b) the tap-flick smash (A released before `HEAVY_HOLD`) goes through the other `startAttack` call in the `!P.charging` branch and must not change; (c) read `chargeFrame` through `atkData(p)` (fighter overrides), not `attacks[...]`.
-- Done when: section 187 `M1-ATK-07: fsmash / usmash / dsmash have an integer chargeFrame` and `M1-ATK-07: fsmash charged 20 updates hits (chargeFrame - 1) updates sooner ...` pass (charged 4 updates after the release, flick 7); the check() `M1-ATK-07 (guard)` keeps passing; section 17's charge checks (base / half / full damage, twinkle, auto-fire) and the frame-data golden file unchanged. G1, G2.
-- Rejected once (verify run 7aed9a8): reviewer-side, section 18's `chargeAndHit` did not place the victim during the hold, so the auto-fired full charge (now hitting before release) missed. Test fixed; resubmit the same 4 blocks unchanged.
+### 2. M1-DEF-01c: the light shield key is remappable (ROADMAP M1-DEF-01, part c)
+- Lane: Lucas | After: none (M1-DEF-01a DONE; edit sites BIND_ACTIONS (`view/index-05.txt`) and the controls-screen HTML (`view/index-01.txt`), no other item of this pass touches them)
+- Why: section 194 at 9c7ab8b: the Controls screen binds only the actions in `BIND_ACTIONS`, one `<button id="c-<action>">` each; since M1-DEF-01a the light key exists only as KEYMAP_1P's default (measured at a1d5b66: label "", no button, KeyO does not shield).
+- Change (2 blocks): (1) `view/index-05.txt`. SEARCH `const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown', 'mod'];` -> the same line with `'lightShield', ` inserted right after `'shield', `. (2) HTML (`view/index-01.txt`, the controls screen). SEARCH `    <button id="c-special"></button><button id="c-shield"></button><button id="c-grab"></button>` -> the same line with `<button id="c-lightShield"></button>` inserted right after `<button id="c-shield"></button>`.
+- Pitfall: nothing else: activeKeymap, bindingConflicts, refreshControls, sanitizeSettings and the tap handlers all loop over `BIND_ACTIONS` already; the 2P sets simply show `lightShield: -`.
+- Done when: section 194 `M1-DEF-01c: with the 1P binding lightShield = KeyO ...` passes. G1, G2.
 
-### 5. M1-ATK-06: back throw turns the thrower (ROADMAP M1-ATK-06)
-- Lane: Benjamin | After: M1-ATK-07 (chain order only; the edit site is in stepAction, no overlap)
+### 3. M1-TECH-06: amsah tech (ROADMAP M1-TECH-06)
+- Lane: Lucas | After: none (edit sites: the line `function applyASDI(p) {` and applyASDI's last line, `view/index-05.txt`; checked with grep: no other item of this pass touches applyASDI)
+- Why: section 195 at a1d5b66: a standing victim hit with KB 100 at 30 deg (12%, hitlag 7) who holds C-stick down (ASDI down) and presses shield during hitlag flies ~180 units (kbVx -10.75, kbVy -7.76) and only techs when it lands; applyASDI grounds a hit only when `p.lastKB < 80`. Melee "amsah tech" (SmashWiki "Tech" / "ASDI"; dignitas.gg "The Amsah Tech"): ASDI down + a tech input on a low-angle hit techs on the spot, at any knockback; it does not work on upward hits. Threshold 45 deg of the DI'd launch (estimate, GDD deviations row "Amsah tech").
+- Change (2 blocks, both `view/index-05.txt`):
+  1. SEARCH `function applyASDI(p) {` -> REPLACE with the new line `const AMSAH_MAX_ANGLE = 45;   // M1-TECH-06: amsah tech works below this launch angle (deg, estimate)` followed by the original line `function applyASDI(p) {`.
+  2. SEARCH `  if (p.onGround && uy >= 0.6 && p.lastKB < 80 && p.kbVy < 0) p.kbVy = 0;` -> REPLACE with that line unchanged, then these lines:
+     ```
+       if (p.onGround && uy >= 0.6 && p.tumble && p.techT > 0 && Math.atan2(-p.kbVy, Math.abs(p.kbVx)) * 180 / Math.PI < AMSAH_MAX_ANGLE) {   // M1-TECH-06: amsah tech
+         p.kbVx = 0; p.kbVy = 0; p.vx = 0; p.vy = 0; p.tumble = false; p.hitstun = 0; p.techT = 0;
+         const dir = Math.sign((p.input && p.input.move) || 0);
+         if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
+         emit('sfx', 'tech');
+         effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
+       }
+     ```
+- Pitfall: (a) put it in applyASDI, NOT in onLand: the victim must never leave the ground (onLand only runs after a flight); applyASDI runs on the last hitlag update, after applyDI, so `kbVx` / `kbVy` are already the DI'd launch; (b) screen y points down: an upward launch has `kbVy < 0`, so the angle is `atan2(-kbVy, |kbVx|)` (30 deg launch = +30); (c) keep the existing `lastKB < 80` line unchanged above the new block (non-tumble hits); (d) `p.techT` is set by the shield press in controlPlayer, which already runs during hitlag: do not add a new input.
+- Done when: section 195's three `M1-TECH-06:` TODO lines pass (C-stick down + shield, stick down + shield, KB 140: tech the update after hitlag, grounded, within 10 units); its three `M1-TECH-06 (guard)` checks (no ASDI, no tech input, 60-deg launch: still launched) and section 182 (crouch cancel) keep passing. G1, G2; G4/G3: no new input (tech = shield, ASDI = stick / C-stick, both have pad and touch paths).
+
+### 4. M1-ATK-06: back throw turns the thrower (ROADMAP M1-ATK-06)
+- Lane: Benjamin | After: none (M1-ATK-07 is DONE a3b4da0; edit site = one line in stepAction, no other item of this pass touches it). Benjamin: this 1-block item has waited 3 implementer runs with no edit file: submit it first this run.
 - Why: section 188 at 14ea395: after a bthrow (thrower facing right) the victim flies left (kbVx -8) but the thrower still faces right when the throw ends. ROADMAP M1-ATK-06: bthrow turns the thrower (estimate, GDD deviations). Grab-reversal is dropped from this item (no Melee rule found; it depends on each fighter's grab box, M2 kits).
 - Change (1 block): `view/index-07.txt` (stepAction, case `'hold': case 'pummel': case 'throw'`). SEARCH `      if (!g) { if (a.type !== 'throw') p.action = null; break; }` -> REPLACE `      if (!g) { if (a.type !== 'throw') p.action = null; else if (a.kind === 'bthrow' && a.t >= a.dur) p.facing = -p.facing; break; }   // M1-ATK-06: a bthrow turns the thrower when the throw action ends (estimate)`
 - Pitfall: (a) flip once, on the throw action's last update (`a.t >= a.dur`; after release `grabInfo` is null, so the throw's remaining updates run through this `if (!g)` line), NOT at the release line: the rest of the bthrow would be drawn mirrored and `applyHit` must still see the old facing; (b) fthrow / uthrow / dthrow keep their facing.
 - Done when: section 188 `M1-ATK-06: a bthrow ... the thrower faces left once the throw action ends (and right during frames 1-20)` passes; the check() fthrow guard keeps passing; throw frame data (section 75 golden) unchanged. G1, G2.
 
-### 6. M1-CPU-05: CPU DI by level (ROADMAP M1-CPU-05)
+### 5. M1-CPU-05: CPU DI by level (ROADMAP M1-CPU-05)
 - Lane: Benjamin | After: M1-ATK-06 (chain order only). M1-CPU-02 (DONE 27d0454) changed the `const delayed` / `const view` lines just above the DI block; the new DI block reads no `view`, and no Lucas item touches cpuThink.
 - Why: section 189 at 14ea395: `cpuLv().di` is true only at level >= 7 and the stick goes to (away from the target, -0.7), almost parallel to a 40-degree launch: fsmash at 100% leaves a level-10 CPU at 38.4 deg (applyDI rotates by 18 x cross(launch, stick)), so the "DI" lowers the KO % (95 vs 100 without DI). Level 6 never DIs. Measured with the launch turned +18 deg at the end of hitlag (what survival DI does): the fsmash KO % of section 19 goes from 100 to 145.
 - Change (3 blocks):
@@ -113,23 +95,21 @@ Benjamin: item 4 failed only because of a test the reviewer has fixed; resubmit 
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 1** (spec run 9c7ab8b)
-87. [READY] M1-DEF-01c: the light shield key is remappable (ROADMAP M1-DEF-01, part c). Lane: Lucas | After: M1-DEF-01a.
-   - Why: section 194 at 9c7ab8b: the Controls screen binds only the actions in `BIND_ACTIONS`, one `<button id="c-<action>">` each; after item 2 the light key exists only as KEYMAP_1P's default.
-   - Change (2 blocks): (1) `view/index-05.txt`. SEARCH `const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown', 'mod'];` -> the same line with `'lightShield', ` inserted right after `'shield', `. (2) HTML (`view/index-01.txt`, the controls screen). SEARCH `    <button id="c-special"></button><button id="c-shield"></button><button id="c-grab"></button>` -> the same line with `<button id="c-lightShield"></button>` inserted right after `<button id="c-shield"></button>`.
-   - Pitfall: nothing else: activeKeymap, bindingConflicts, refreshControls, sanitizeSettings and the tap handlers all loop over `BIND_ACTIONS` already; the 2P sets simply show `lightShield: -`.
-   - Done when: section 194 `M1-DEF-01c: with the 1P binding lightShield = KeyO ...` passes. G1, G2.
+**[READY] count: 0** (spec run a1d5b66: the [READY] item went into Lucas's lane; Lucas 3 + Benjamin 2 open items are this pass's ~4 hours)
+88. M1-EDGE-05: DONE a1d5b66 (emerged; section 196 check()).
+87. M1-DEF-01c: item 2 of this pass (spec run a1d5b66).
 85. M1-ATK-02: DONE 71c262d (parts a-c; rapid-jab finisher left for M2 fighter kits).
 86. M1-DEF-06 part c: item 2 of this pass (spec run ec8cd9a). Was: Melee lying time (lie until an input; auto getup after a maximum) together with a CPU knockdown choice in cpuThink's action branch (today the CPU gives no input in knockdown, so a longer lying time would leave it down: both must land in one item).
 84. CPU platform play (after item 1): the CPU never jumps UP to a platform target either (its jump dice need `ad > 70` and aim at nothing); candidate for M1-CPU-07 / the reaction-time draft.
 81. Golden frame data (section 75): regenerated at spec run 523e338, FRAMEDATA_EXPECTED emptied.
 
 ## Next for Harper to draft (in order)
-1. M1-TECH-06 crouch-cancel, ASDI down, amsah tech (read M1-HIT-01's closing note in ROADMAP: CC and ASDI down already exist; draft only what is missing, and measure the gap first).
-2. M1-DEF-02 shield tilting and shield pokes (after M1-DEF-01a/b land; use `shieldRadius(p)` for the bubble; data: SmashWiki "Shield" Melee section).
-3. M1-ATK-10 trades (only after M1-ATK-09b lands; it shares simStep's hit order; read the M1-EDGE-12 finding in ROADMAP).
-4. M1-HIT-05 hitbox angle flipping (Backlog 73 lists what applyHit does today).
-5. M1-CPU-03 CPU levels menu mapping (read its ROADMAP status for what is done).
+Harper's last two drafts were CI-rejected for anchors: M1-DEF-02 lost leading spaces (since [MANUAL] 0d709f9 CI repairs that), M1-ATK-10 quoted a line that does not exist: copy each anchor line from the view/ chunk.
+1. M1-DEF-02 shield tilting and shield pokes (re-draft; M1-DEF-01a landed, 01b is item 1). Settle in the draft: (a) the sim bubble centre (drawStick draws it at `p.y - 18 + leg.drop`, but `leg.drop` is presentation: use a sim-only centre) and its tilt offset (ROADMAP: stick x 0.4 x (max radius - current radius), estimate); (b) keyboard: a held direction in shield rolls / spot-dodges / jumps today, so say which input tilts (analog stick below the roll threshold; keyboard maybe none); (c) where the hitbox-vs-bubble test goes: simStep's hit loop (`const ci = hitCircle(p, op, p.attackType);`, view/index-09.txt) before applyHit, which today blocks every hit on a shielding victim (`if (victim.shielding || victim.shieldStun > 0) {`).
+2. M1-ATK-10 trades (re-draft; M1-ATK-09b is DONE). Read the M1-EDGE-12 finding in ROADMAP; say how the frame-data golden (section 75) and the KO table (section 19) stay unchanged or which values move.
+3. M1-HIT-05 hitbox angle flipping (Backlog 73 lists what applyHit does today).
+4. M1-CPU-03 CPU levels: the monotone damage-per-minute done-when (read its ROADMAP status for what is done).
+5. M1-ENG-02 part 2: one state family (movement) authoritative in `p.state` (read its ROADMAP status).
 (Reviewer-side, not for Harper: M1-DEF-04 part b, the out-of-shield table as tests, Backlog 82.)
 
 ## Rules for the implementer

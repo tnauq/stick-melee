@@ -5833,7 +5833,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   check('M1-MOV-11b: rebound takes no jump while it lasts (dur 9: no jumpsquat in the first 8 updates)', rb.pre && rbJump.js < 0, JSON.stringify({ rb, rbJump }));
 }
 
-// ---------- 192. ROADMAP M1-DEF-01a: light shield key, drain and size (spec run 9c7ab8b) ----------
+// ---------- 192. ROADMAP M1-DEF-01a: light shield key, drain and size (spec run 9c7ab8b; VERIFIED c30ebe9 at spec run a1d5b66, TODO -> check) ----------
 // Melee (SmashWiki "Shield", Melee section; ssbm_utils on_hit.rs): analog press s from 0.3 (lightest) to 1.0 (hard). Light fraction
 // L = (1 - s) / 0.7 (0 = hard, 1 = lightest). Full press drains 0.28 / frame, the lightest 0.0167 / frame (factor 0.06). Size
 // (HP x (1 - 0.5 x (s - 0.3) / 0.7) / 60) x 0.85 + 0.15: at full HP the lightest bubble is 1.74x the hard one; ours 16 + 26 x hpF x (1 + L)
@@ -5844,8 +5844,8 @@ function acLandAt(fighter, move, L, heavy = false) {
     const s0 = v.shieldHP, sh = v.shielding; steps(g, n); const r = { sh, drain: +((s0 - v.shieldHP) / n).toFixed(4), press: v.input && v.input.shieldPress };
     const R = g.opt('shieldRadius'); r.radius = typeof R === 'function' ? (v.shieldHP = 60, +R(v).toFixed(2)) : null; return r; };
   const L = lightRun(['Semicolon']), H = lightRun(['KeyL']), B = lightRun(['KeyL', 'Semicolon']);
-  todo('M1-DEF-01a: holding Semicolon (1P) raises a light shield: shielding, input.shieldPress 0.3, drain 0.28 x 0.06 = 0.0168 / frame (+- 0.001)', L.sh === true && L.press === 0.3 && Math.abs(L.drain - 0.0168) < 0.001, JSON.stringify(L));
-  todo('M1-DEF-01a: shieldRadius(p) at 60 shield HP = 68 for the light shield (Semicolon) and 42 for the hard shield (KeyL), +- 0.01', L.radius !== null && Math.abs(L.radius - 68) < 0.01 && Math.abs(H.radius - 42) < 0.01, JSON.stringify({ L: L.radius, H: H.radius }));
+  check('M1-DEF-01a: holding Semicolon (1P) raises a light shield: shielding, input.shieldPress 0.3, drain 0.28 x 0.06 = 0.0168 / frame (+- 0.001)', L.sh === true && L.press === 0.3 && Math.abs(L.drain - 0.0168) < 0.001, JSON.stringify(L));
+  check('M1-DEF-01a: shieldRadius(p) at 60 shield HP = 68 for the light shield (Semicolon) and 42 for the hard shield (KeyL), +- 0.01', L.radius !== null && Math.abs(L.radius - 68) < 0.01 && Math.abs(H.radius - 42) < 0.01, JSON.stringify({ L: L.radius, H: H.radius }));
   check('M1-DEF-01a (guard): hard shield (KeyL, or KeyL with Semicolon) drains 0.28 / frame', Math.abs(H.drain - 0.28) < 0.001 && Math.abs(B.drain - 0.28) < 0.001, JSON.stringify({ H, B }));
 }
 
@@ -5883,6 +5883,46 @@ function acLandAt(fighter, move, L, heavy = false) {
   const RC = g.opt('refreshControls'); if (typeof RC === 'function') { try { RC(); } catch (e) {} }
   remap.label = g.el('c-lightShield').textContent; remap.button = html.includes('<button id="c-lightShield"></button>');
   todo('M1-DEF-01c: with the 1P binding lightShield = KeyO, KeyO raises a light shield (shieldPress 0.3), Semicolon no longer shields, the Controls screen has <button id="c-lightShield"> labelled "lightShield: KeyO"', remap.sh === true && remap.press === 0.3 && remap.oldKey === false && remap.button && remap.label === 'lightShield: KeyO', JSON.stringify(remap));
+}
+
+// ---------- 195. ROADMAP M1-TECH-06: amsah tech (spec run a1d5b66) ----------
+// Melee "amsah tech": a grounded victim of a low-angle tumble hit who ASDIs down (C-stick or stick down on the last hitlag frame) and has a
+// tech input in its window techs on the spot instead of flying (SmashWiki "Tech" / "ASDI"; dignitas.gg "The Amsah Tech": works on low angles at
+// any velocity, not on upward hits). Threshold AMSAH_MAX_ANGLE = 45 deg of the (DI'd) launch (estimate, GDD deviations).
+// Measured at a1d5b66 (KB 100, 30 deg, 12% -> hitlag 7): with C-stick down + shield the victim flies ~220 units and techs on landing
+// 20 updates later (only because the press was still in the 20-frame window); applyASDI only grounds hits with lastKB < 80.
+{
+  const amsah = (raw, ang, o) => { const g = boot(); ground(g); g.setCpu(false); const v = p(g, 0), a = p(g, 1);
+    a.x = v.x + 30; a.facing = -1; v.facing = 1; steps(g, 5); const x0 = v.x;
+    g.opt('applyHit')(a, v, 12, raw, ang, 0); const hs = v.hitstop, r = { hs, tumble: v.tumble };
+    if (o.asdi) g.keys[o.asdi] = true;
+    for (let i = 0; i < hs + 1; i++) { if (o.tech && i === 2) g.keys.KeyL = true; if (i === 3) g.keys.KeyL = false; steps(g, 1); }
+    r.act = v.action && v.action.type; r.ground = v.onGround; r.kb = [+v.kbVx.toFixed(2), +v.kbVy.toFixed(2)];
+    if (o.asdi) g.keys[o.asdi] = false; steps(g, 20); r.dx = Math.round(Math.abs(v.x - x0)); return r; };
+  const CS = amsah(100, 30, { asdi: 'Numpad2', tech: true }), ST = amsah(100, 30, { asdi: 'KeyS', tech: true }), BIG = amsah(140, 30, { asdi: 'Numpad2', tech: true });
+  const NOASDI = amsah(100, 30, { tech: true }), NOTECH = amsah(100, 30, { asdi: 'Numpad2' }), HIGH = amsah(100, 60, { asdi: 'Numpad2', tech: true });
+  todo('M1-TECH-06: amsah tech: KB 100 at 30 deg on a standing victim, C-stick down + shield pressed in hitlag: the update after hitlag the victim is in action tech, grounded, kbVx = kbVy = 0, and stays within 10 units', CS.tumble && CS.act === 'tech' && CS.ground && CS.kb[0] === 0 && CS.kb[1] === 0 && CS.dx <= 10, JSON.stringify(CS));
+  todo('M1-TECH-06: amsah tech with the stick (down pressed only after the hit, so no crouch cancel) + shield: tech, grounded, within 10 units', ST.tumble && ST.act === 'tech' && ST.ground && ST.dx <= 10, JSON.stringify(ST));
+  todo('M1-TECH-06: amsah tech has no KB cap: KB 140 at 30 deg, C-stick down + shield: tech, grounded, within 10 units', BIG.act === 'tech' && BIG.ground && BIG.dx <= 10, JSON.stringify(BIG));
+  check('M1-TECH-06 (guard): no ASDI (shield only): the victim is launched (not in tech the update after hitlag, > 100 units away)', NOASDI.act !== 'tech' && NOASDI.dx > 100, JSON.stringify(NOASDI));
+  check('M1-TECH-06 (guard): ASDI down without a tech input: the victim is launched (not tech, > 100 units away)', NOTECH.act !== 'tech' && NOTECH.dx > 100, JSON.stringify(NOTECH));
+  check('M1-TECH-06 (guard): a 60-deg launch is not amsah-teched (not tech the update after hitlag, > 50 units away)', HIGH.act !== 'tech' && HIGH.dx > 50, JSON.stringify(HIGH));
+}
+
+// ---------- 196. ROADMAP M1-EDGE-05: smash charge held through pause (spec run a1d5b66) ----------
+// ROADMAP done-when: "a charge held through the pause and released after resume fires on the release frame". Measured at a1d5b66: it already
+// holds (charge counter frozen while paused, the release update starts the fsmash), and a release during the pause fires on the first update
+// after resume. Pause during hitlag: section 111. Closed DONE (emerged, check() only).
+{
+  const run = (pause, releaseInPause) => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0);
+    g.keys.KeyJ = true; steps(g, 20); const c0 = a.pending && a.pending.c;
+    if (pause) { g.togglePause(); steps(g, 30); if (releaseInPause) g.keys.KeyJ = false; g.togglePause(); }
+    const c1 = a.pending && a.pending.c; if (!releaseInPause) { steps(g, 3); g.keys.KeyJ = false; }
+    let fired = -1; for (let i = 0; i < 10; i++) { steps(g, 1); if (a.attackType && fired < 0) fired = i; }
+    return { c0, c1, fired, type: a.attackType, mult: +(a.chargeMult || 0).toFixed(3) }; };
+  const N = run(false), P = run(true), R = run(true, true);
+  check('M1-EDGE-05: an fsmash charge held through a 30-update pause keeps its charge counter and fires on the release update with the same charge as without the pause', P.c0 === P.c1 && P.fired === 0 && P.type === 'fsmash' && P.mult === N.mult && N.fired === 0, JSON.stringify({ N, P }));
+  check('M1-EDGE-05: A released during the pause still fires the fsmash on the first update after resume', R.fired === 0 && R.type === 'fsmash', JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

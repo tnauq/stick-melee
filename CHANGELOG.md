@@ -1,3 +1,11 @@
+## 2026-12-11T08:55:00-06:00 [REVIEW] spec run, reviewed a1d5b66
+- Health OK: index.html 3166 lines (+4, M1-DEF-01a via apply-edits c30ebe9); check.sh OK; no DEV_RULES violations (no "Other commits").
+- Tests 718/718; TODO 0/12 open.
+- Verified: M1-DEF-01a c30ebe9 (diff = the 5 spec blocks; section 192 TODOs -> check(); pass-order line dropped). Not attempted: M1-DEF-01b, M1-ATK-06, M1-CPU-05 (Benjamin idle 3 runs).
+- No rejected edit files. Harper drafts: M1-TECH-06-2 -> item 3 (proposals/done/; onLand change replaced by an applyASDI in-place tech, angle < 45 estimate); M1-ATK-10, M1-DEF-02 CI-rejected (indentation), re-listed for Harper with design points ([MANUAL] 0d709f9 now lets CI accept indentation-only anchor differences: owner commit, not a violation).
+- Seams: DEF-01a's shieldLight treats missing shieldPress (CPU, 2P) as hard: OK; pass items share no line. Fuzz OK.
+- Roadmap: M1-EDGE-05 DONE a1d5b66 (emerged, section 196); M1-TECH-06 ASSIGNED a1d5b66 (section 195); M1-DEF-01 / M1-DEF-02 notes. GDD deviations +1 row (amsah tech).
+- Lanes: Lucas = M1-DEF-01b, M1-DEF-01c, M1-TECH-06 (all After none); Benjamin = M1-ATK-06 (now After none; stale "resubmit item 4" line removed), M1-CPU-05; Harper drafting (DEF-02, ATK-10, HIT-05, CPU-03, ENG-02). [READY] 0.
 ## 2026-12-11T08:40:00-06:00 [MANUAL] owner: draft anchors tolerate indentation differences
 - Why: in the last 12 h, 4 of 11 Harper drafts were rejected by CI, mostly for anchors whose text was right but whose indentation differed ("a line with that text exists but whitespace differs").
 - tools/check_proposals.py: if an anchor is found 0 times exactly but exactly once when each line's leading/trailing whitespace is ignored, the draft passes and the anchor is rewritten to the exact index.html text (CI CHECK line says so). Drafts only; edits/ SEARCH blocks stay exact.

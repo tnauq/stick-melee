@@ -18,3 +18,4 @@ function onLand(p, was) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-11T06:19:01-06:00 OK (2 anchors unique, M1-TECH-06 is TODO)
+# REVIEWED 2026-12-11T08:55-06:00 -> item 3 (Lucas) (measured the gap first; rewrote: one new branch in applyASDI, not onLand; threshold = DI'd launch angle < 45, no KB limit; tests section 195)
