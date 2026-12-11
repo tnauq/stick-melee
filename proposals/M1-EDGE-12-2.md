@@ -14,3 +14,5 @@ Edit sites: simStep in view/index-09.txt only; does not overlap M1-EDGE-21 or M1
 <<<<<<< ANCHOR view/index-09.txt
   if (gameMode !== 'training' && matchState === 'playing') {
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-11T15:15:36-06:00 OK (2 anchors unique, M1-EDGE-12 is TODO)
