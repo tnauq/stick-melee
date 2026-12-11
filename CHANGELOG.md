@@ -1,3 +1,9 @@
+## 2026-12-11T08:40:00-06:00 [MANUAL] owner: draft anchors tolerate indentation differences
+- Why: in the last 12 h, 4 of 11 Harper drafts were rejected by CI, mostly for anchors whose text was right but whose indentation differed ("a line with that text exists but whitespace differs").
+- tools/check_proposals.py: if an anchor is found 0 times exactly but exactly once when each line's leading/trailing whitespace is ignored, the draft passes and the anchor is rewritten to the exact index.html text (CI CHECK line says so). Drafts only; edits/ SEARCH blocks stay exact.
+- Replayed against the code of the time: M1-ATK-06 (20:13) and M1-DEF-01-2 (03:15) would have passed; M1-TECH-06 and M1-GRAB-03 still fail (wrong text, not just spacing).
+- proposals/README.md updated to match.
+
 ## 2026-12-11T08:29:31-06:00 [IMPLEMENT] M1-DEF-01a
 - Added 1P lightShield key Semicolon; shield and shieldPress in sampleP1Input; SHIELD_LIGHT_PRESS, shieldLight, shieldRadius; drain scaled by light; bubble size from shieldRadius.
 - TODO: M1-DEF-01a: holding Semicolon ... drain 0.0168 ; M1-DEF-01a: shieldRadius(p) at 60 shield HP = 68 ... 42

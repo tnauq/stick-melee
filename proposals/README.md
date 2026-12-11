@@ -9,7 +9,7 @@ To save the reviewer's budget, the implementer's **Harper** lane drafts the spec
 - At most **6** drafts may wait here at once (CI rejects the newest beyond that). If 6 are waiting, don't draft.
 - Size: one edit file's worth, at most ~8 SEARCH/REPLACE blocks. Split bigger items into parts `<ID>a`, `<ID>b`.
 - Melee values: give the source (SmashWiki page, frame-data sheet). If you found none, write `estimate` and how you derived it (owner decision 27).
-- Within ~3 minutes the `state` workflow checks the file: every ANCHOR must occur exactly once in index.html and inside the chunk you name. It adds a `# CI CHECK ... OK` line at the bottom, or moves the file to `proposals/rejected/` with the reason.
+- Within ~3 minutes the `state` workflow checks the file: every ANCHOR must occur exactly once in index.html and inside the chunk you name. An anchor that differs only in the spaces at the start or end of its lines is accepted and corrected to the exact text, if it then matches exactly once. It adds a `# CI CHECK ... OK` line at the bottom, or moves the file to `proposals/rejected/` with the reason.
 
 ## Format (exactly)
 ```
