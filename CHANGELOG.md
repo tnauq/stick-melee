@@ -1,3 +1,9 @@
+## 2026-12-11T16:19:13-06:00 [IMPLEMENT] M1-DEF-02b
+- Shield bubble now tilts with the analog stick (SHIELD_TILT 0.4 * remaining radius)
+- Drawing uses shieldCentre so the visual matches the sim
+- TODO: M1-DEF-02b: stick up 0.6 blocks the fair from 25 above; offset 4.33 for stickX 0.3 at 10 HP; none on keyboard
+- Deviation: none
+
 ## 2026-12-11T16:15:59-06:00 [IMPLEMENT] M1-ATK-10
 - Queued the per-update hits so both sides of a trade connect (queueHit / hitEvents applied after the player loop)
 - TODO: M1-ATK-10: both take 12% on update 6; identical result with the sides swapped
