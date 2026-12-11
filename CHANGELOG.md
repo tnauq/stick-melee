@@ -1,3 +1,9 @@
+## 2026-12-11T17:20:00-06:00 [REVIEW] owner decision 34 recorded (spec-reviewer session)
+- The owner went through every open M1 item. Recorded as decision 34 in the ROADMAP.md header.
+- Complete in M1: MOV-09, MOV-13, DEF-04b, HIT-04 (all parts), TECH-07, CPU-01 / 03 rest / 04 / 06-10, INP-02 rest, ENG-02 part 2, EDGE-06..09 (unblocked: headless Chromium), EDGE-12, EDGE-16, HUD-04 input display (no longer waits for M3-REP-05), ART-01 / 02 / 03.
+- Moved out (status DROPPED for M1, new entries): MOV-05 crawl + MOV-14 -> M2-MECH-01; HIT-14 -> M2-MECH-02; ATK-14 -> M2-MECH-03; ATK-16 -> M2-MECH-04; ENG-01 CONST grouping -> folded into M2-ENG-01; GRAB-05 -> M3-ENG-07.
+- Roadmap: M1 104/129, M2 0/70, M3 0/64. REVIEW.md header and "Next for Harper" updated.
+
 ## 2026-12-11T16:50:00-06:00 [REVIEW] spec run, reviewed fca5066
 - Health OK (REVIEWER=1 tools/check.sh OK, index.html 3200 lines); tests 742/742, TODO 0/9; DEV_RULES violations: none (implementer commits 66afd40, 3bc5a33 only create edits/ and proposals/ files).
 - VERIFIED: M1-ATK-10 dd59664 (section 197 promoted), M1-DEF-02b b10c795 (section 198 promoted). The DEF-02b tilt test was wrong (it set P2's `input`, which readInput overwrites): rewritten with a stubbed pad on P1; passes at b10c795, fails at b10c795^. ROADMAP M1-ATK-10, M1-DEF-02 -> DONE.

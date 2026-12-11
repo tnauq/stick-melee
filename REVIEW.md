@@ -3,9 +3,9 @@ Reviewed commit: fca5066   Review time: 2026-12-11T16:50:00-06:00   Run: spec
 Last spec run: fca5066
 Health: OK (index.html 3200 lines: M1-ATK-10 dd59664 and M1-DEF-02b b10c795 via apply-edits; script parses; `REVIEWER=1 bash tools/check.sh` OK)
 Tests: 742/742 (node tests/sim.js; M1-ATK-10's 2 and M1-DEF-02b's 2 lines promoted, 2 guards added); TODO 0/9 (items 1-3 and Backlog 89)
-Roadmap: M0 48/49, M1 97/129, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10
+Roadmap: M0 48/49, M1 104/129 (owner decision 34: 7 M1 items moved out, marked DROPPED for M1), M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10
 DEV_RULES violations since 5e80c1b: none (implementer commits 66afd40, 3bc5a33 create edits/ and proposals/ files only; apply / state commits; no other commits).
-Backlog short: 1 [READY] (+1 this run). The remaining unblocked M1 items are large refactors (M1-ENG-02 part 2, M1-ENG-01), reviewer-side tests (M1-DEF-04b, M0-INPUT-01), browser-blocked (M1-EDGE-06..09) or need M2 content (M1-MOV-14, M1-HIT-14, M1-ATK-14/16); M1-HIT-04 c/d (freeze, bury), M1-TECH-07 and the M1-CPU-03 rest wait for Harper's drafts. The next spec run tops up from those drafts.
+Backlog short: 1 [READY] (+1 this run). Owner decision 34 (2026-12-11 night): every remaining M1 item is completed in M1 except 7 moved to M2 / M3 (ROADMAP header). Unblocked now: M1-EDGE-06..09 (headless Chromium), M1-HUD-04 input display, M1-MOV-09 moonwalk, M1-MOV-13, the CPU items 03 rest / 04 / 06-10, M1-INP-02 rest, M1-ENG-02 part 2, M1-ART-01 / 02. The next spec run tops up to 6 from these and Harper's drafts.
 
 ## Previous items
 | Item | Status | Evidence |
@@ -138,13 +138,13 @@ Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not r
 81. Golden frame data (section 75): regenerated at spec run 523e338, FRAMEDATA_EXPECTED emptied.
 
 ## Next for Harper to draft (in order)
-Copy each anchor line from the view/ chunk. Skip any ID already assigned above or [READY] in the Backlog.
-1. M1-HIT-04c freeze (Twins): an ice-block state; the frozen player slides with knockback, breaks out on a hit, a timer from % and mashing. Write it AFTER M1-HIT-04a / 04b (it reuses `sleepFrames`-style constants and the actionInput mash branch); Melee numbers or a logged estimate.
+Copy each anchor line from the view/ chunk. Skip any ID already assigned above or [READY] in the Backlog. Owner decision 34 (ROADMAP header) says which M1 items are kept; do not draft M1-MOV-05 crawl, M1-MOV-14, M1-HIT-14, M1-ATK-14, M1-ATK-16, M1-ENG-01 or M1-GRAB-05 (moved to M2 / M3).
+1. M1-HIT-04c freeze (Twins): an ice-block state; the frozen player slides with knockback, breaks out on a hit, a timer from % and mashing. Write it AFTER M1-HIT-04a / 04b (it reuses the sleep constants and the actionInput mash branch); Melee numbers or a logged estimate.
 2. M1-HIT-04d bury (Golem down-B): grounded victims only, stuck in the floor, a timer from %, mashing; airborne victims take a normal hit.
-3. M1-TECH-07 SDI out of multi-hits / SDI through: measure with the existing SDI code (`hitlagNudge`) and say what is missing.
-4. M1-CPU-03 rest: tech rate and recovery rate rising with the level (say how to measure them; the damage part is a check() now, section 200).
-5. M1-ENG-02 part 2: one state family (movement) authoritative in `p.state` (read its ROADMAP status; split it into items of at most ~8 blocks).
-(Not for Harper: M1-EDGE-12 and M1-HIT-04a are this pass's items 1-2; M1-HIT-04b is [READY] 89; reviewer-side M1-DEF-04 part b, Backlog 82.)
+3. M1-MOV-13 air jumps with falling heights: per-fighter `airJumpHeights`, tested with a stand-in fighter given 5 air jumps.
+4. M1-HUD-04 input display (training): a toggle that draws the stick position and pressed buttons from `p.input` (owner decision 34a: no M3-REP-05 needed).
+5. M1-CPU-08 CPU shield punishes (level 5+): after shieldstun, punish with the fastest out-of-shield option that beats the attacker's remaining frames.
+(Not for Harper: M1-EDGE-12 and M1-HIT-04a are this pass's items 1-2; M1-HIT-04b is [READY] 89; M1-DEF-04 part b and M1-EDGE-06..09 are reviewer-side tests.)
 
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.
