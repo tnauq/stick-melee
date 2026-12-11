@@ -1,3 +1,9 @@
+## 2026-12-11T15:16:16-06:00 [IMPLEMENT] M1-EDGE-21
+- Added GROUND_ONLY_ACTIONS set for actions that end when leaving the ground
+- Updated simStep leave-ground check to clear any GROUND_ONLY_ACTIONS
+- TODO: section 199's two M1-EDGE-21 TODO lines pass (no action 3 updates after leaving ground, not helpless, air jump kept; level-2 CPU too)
+- Deviation: none
+
 ## 2026-12-11T15:00:00-06:00 [MANUAL] Owner decision 33 (recorded by the reviewer session)
 - The reviewer decides small mechanic-level design points itself (its recommended option, logged in the item status and GDD deviations); only big-picture questions go to the owner.
 
