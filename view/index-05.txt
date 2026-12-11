@@ -156,7 +156,7 @@ const mkInState = () => ({ lastTapDir: 0, lastTapAge: 99, prevKx: 0, kbDash: fal
 const inState = [mkInState(), mkInState()];
 // Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
 const KEYMAP_1P = { left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], jump: ['KeyI'],
-  attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft', 'ShiftRight'], grab: ['KeyZ'],
+  attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft', 'ShiftRight'], grab: ['KeyZ'], lightShield: ['Semicolon'],
   cUp: ['Numpad8'], cLeft: ['Numpad4'], cRight: ['Numpad6'], cDown: ['Numpad2'], mod: ['AltLeft'] };
 const KEYMAPS_2P = [ // P1 has jump
   { left: ['KeyA'], right: ['KeyD'], up: ['KeyW'], down: ['KeyS'], jump: ['KeyI'], attack: ['KeyJ'], special: ['KeyK', 'KeyX'], shield: ['KeyL', 'ShiftLeft'], grab: ['KeyZ'], mod: ['AltLeft'] },
@@ -294,7 +294,8 @@ function sampleP1Input(p, slot = 0) {
     attackPressed: (attackHeld && !S.prevKeyAttack) || !!T.attackQueued,
     specialPressed: (specialHeld && !S.prevKeySpecial) || !!T.specialQueued,
     smashFlick,
-    shield: any(KM.shield) || T.shield || gpShield,
+    shield: any(KM.shield) || any(KM.lightShield || []) || T.shield || gpShield,
+    shieldPress: any(KM.lightShield || []) && !(any(KM.shield) || T.shield || gpShield) ? SHIELD_LIGHT_PRESS : 1,   // M1-DEF-01a: 1 = hard; the light key alone = Melee's lightest press
     grabPressed: grabHeld && !S.prevGrab,
     cstick, cstickHeld,
   };

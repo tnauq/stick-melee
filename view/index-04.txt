@@ -162,7 +162,7 @@ function drawStick(p) {
   // Shield bubble (world space, not rotated): shrinks and reddens as shield HP drops
   if (p.shielding || p.shieldStun > 0) {
     const hpF = Math.max(0, p.shieldHP / SHIELD_MAX);
-    const size = 16 + 26 * hpF + Math.sin(t * 0.2) * 1.5;
+    const size = shieldRadius(p) + Math.sin(t * 0.2) * 1.5;   // M1-DEF-01a
     const r = Math.round(255 * (1 - hpF)), gC = Math.round(200 + 55 * hpF);
     ctx.save();
     ctx.fillStyle = `rgba(${r}, ${gC}, 255, 0.22)`;
