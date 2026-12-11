@@ -1,3 +1,9 @@
+## 2026-12-11T18:30:00-06:00 [REVIEW] verify run, reviewed a3481a8
+- Health OK (index.html 3213 lines, no DEV_RULES violations); tests 746/746 (M1-HIT-04a's 4 TODO lines promoted to check(), pass-order line dropped).
+- VERIFIED M1-HIT-04a 4cf90ce (diff matches spec; cosmetic: old respawn comment text ended up on the asleep ACTIONS line).
+- Rejected edits/rejected/20261211-231547-M1-EDGE-12.md: reviewer-side cause, tests M1-HIT-10 fixture put the 'airborne' victim at the ground line; fixed (y - 14, vy -2), verified in a scratch copy with the edit applied (742/742, EDGE-12 TODO-PASS x2). Benjamin resubmits the same edit file.
+- Moved M1-HIT-04b (Backlog 89) to Lucas as item 4 (6 anchors fresh, TODO lines TODO-FAIL, guard passing). [READY] left: 0 -> Needs spec run: Backlog empty.
+
 ## 2026-12-11T17:17:13-06:00 [IMPLEMENT] M1-HIT-04a
 - Added asleep action with %-based duration and mash wake
 - Sleep effect in applyHit for grounded non-tumble hits

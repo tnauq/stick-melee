@@ -3842,7 +3842,7 @@ function poseOf(g, q) {
   const base = { startup: 2, active: 4, recovery: 6, dmg: 5, bkb: 20, kbg: 50, angle: 45, hitboxes: [{ joint: 'body', dx: 25, dy: 0, r: 20 }] };
   const hitsWith = (name, extra, setup) => { const g = boot(); ground(g); g.attacks[name] = Object.assign({}, base, extra); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0;
     if (setup) setup(g, a, v); g.startAttack(a, name); let hit = false;
-    for (let i = 0; i < 14; i++) { const h0 = v.hp; if (!v.air) Object.assign(v, { x: a.x + 30, y: a.y }); else Object.assign(v, { x: a.x + 30, y: a.y, onGround: false, vy: 0 }); g.update(); if (v.hp > h0) hit = true; }
+    for (let i = 0; i < 14; i++) { const h0 = v.hp; if (!v.air) Object.assign(v, { x: a.x + 30, y: a.y }); else Object.assign(v, { x: a.x + 30, y: a.y - 14, onGround: false, vy: -2 }); g.update(); if (v.hp > h0) hit = true; }
     return { hit, g, a, v }; };
   // M1-HIT-10
   const gGround = hitsWith('slam', { targets: 'ground' }).hit, gAir = hitsWith('slam', { targets: 'ground' }, (g, a, v) => { v.air = true; }).hit;
@@ -6070,17 +6070,17 @@ function acLandAt(fighter, move, L, heavy = false) {
     g.keys.KeyJ = false; return { type0, n, hp: v.hp, act: v.action ? v.action.type : null }; };
   const z = asleepFor(0), h = asleepFor(99), m = asleepFor(99, true), s2 = asleepFor(0, false, true);
   const sf = g0 => tryVal(() => [g0.opt('sleepFrames')(1), g0.opt('sleepFrames')(100)]); const SF = sf(boot());
-  todo('M1-HIT-04a: a sleep hit (applyHit opts.effect "sleep", 1 dmg, 0 KB) puts a grounded Stick in the "asleep" action for sleepFrames(%) = round(90 + %) non-hitlag updates: 91 at 1%, 190 at 100% (+-1); then it is actionable (no action)',
+  check('M1-HIT-04a: a sleep hit (applyHit opts.effect "sleep", 1 dmg, 0 KB) puts a grounded Stick in the "asleep" action for sleepFrames(%) = round(90 + %) non-hitlag updates: 91 at 1%, 190 at 100% (+-1); then it is actionable (no action)',
     !!SF && SF[0] === 91 && SF[1] === 190 && z.type0 === 'asleep' && Math.abs(z.n - 91) <= 1 && Math.abs(h.n - 190) <= 1 && z.act === null && h.act === null, JSON.stringify({ SF, z, h }));
-  todo('M1-HIT-04a: mashing A (pressed every other update) wakes the 100% sleeper in under 0.6x the time (each press removes SLEEP_MASH 3 frames); a second sleep hit 30 updates in neither resets nor extends it (91 +-1)',
+  check('M1-HIT-04a: mashing A (pressed every other update) wakes the 100% sleeper in under 0.6x the time (each press removes SLEEP_MASH 3 frames); a second sleep hit 30 updates in neither resets nor extends it (91 +-1)',
     h.n > 0 && m.n < 0.6 * h.n && Math.abs(s2.n - 91) <= 1, JSON.stringify({ still: h.n, mashed: m.n, second: s2.n }));
   const W = (() => { const { g, v, hit } = setup(0); hit({ effect: 'sleep' }); for (let i = 0; i < 20; i++) g.update(); const before = v.action ? v.action.type : null; hit(undefined, 10, 40, 100); return { before, act: v.action ? v.action.type : null, hitstun: v.hitstun }; })();
   const AIR = (() => { const { v, hit } = setup(0, true); hit({ effect: 'sleep' }, 1, 30, 0); return { act: v.action ? v.action.type : null, hitstun: v.hitstun }; })();
   const TUM = (() => { const { v, hit } = setup(0); hit({ effect: 'sleep' }, 10, 100, 0); return { act: v.action ? v.action.type : null, tumble: !!v.tumble }; })();
-  todo('M1-HIT-04a: a normal hit (10 dmg, bkb 40, kbg 100) 20 updates into a sleep wakes the sleeper (asleep before, no action after, hitstun > 0)', W.before === 'asleep' && W.act === null && W.hitstun > 0, JSON.stringify(W));
+  check('M1-HIT-04a: a normal hit (10 dmg, bkb 40, kbg 100) 20 updates into a sleep wakes the sleeper (asleep before, no action after, hitstun > 0)', W.before === 'asleep' && W.act === null && W.hitstun > 0, JSON.stringify(W));
   check('M1-HIT-04a (guard): a sleep hit on an airborne Stick (bkb 30) or with tumble KB (bkb 100) is a normal hit (no "asleep" action, hitstun / tumble)', AIR.act !== 'asleep' && AIR.hitstun > 0 && TUM.act !== 'asleep' && TUM.tumble, JSON.stringify({ AIR, TUM }));
   const pose = tryVal(() => { const { g, v, hit } = setup(0); hit({ effect: 'sleep' }); for (let i = 0; i < 10; i++) g.update(); const ap = g.opt('actionPose'); const asl = JSON.stringify(ap(v)); v.action = { type: 'knockdown', t: 5, dur: 180 }; const kd = JSON.stringify(ap(v)); v.action = { type: 'shieldbreak', t: 5, dur: 180 }; return { asl, same: asl === kd || asl === JSON.stringify(ap(v)) }; });
-  todo('M1-HIT-04a: actionPose gives "asleep" its own pose (not null, not the knockdown or shield-break dizzy pose)', !!pose && pose.asl !== 'null' && pose.asl !== undefined && !pose.same, JSON.stringify(pose));
+  check('M1-HIT-04a: actionPose gives "asleep" its own pose (not null, not the knockdown or shield-break dizzy pose)', !!pose && pose.asl !== 'null' && pose.asl !== undefined && !pose.same, JSON.stringify(pose));
 }
 
 // ---------- 203. ROADMAP M1-ART-03 (light shield part): a light shield is drawn more transparent (spec run 707a773) ----------

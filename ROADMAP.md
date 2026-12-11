@@ -756,7 +756,7 @@ spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B
 done when: tests: a jump 8 frames after hitlag = cancel. A jump on frame 3 then again on frame 10 = no cancel.
 
 ### M1-HIT-04 Hitbox types: electric, fire, sleep, freeze, bury, stun
-status: ASSIGNED fca5066 (split: electric exists; part a = M1-HIT-04a sleep, Lucas, REVIEW item 2, section 202, from Harper's draft; part b = M1-HIT-04b stun, Backlog [READY] 89, section 204; freeze, bury, darkness/fire visuals left. SmashWiki 'Sleep (effect)' gives no formula: logged estimates, GDD deviations; owner decision 33) Owner decision 34a: freeze and bury also in M1 as generic effects.
+status: ASSIGNED a3481a8 (part a M1-HIT-04a DONE 4cf90ce verified; part b M1-HIT-04b moved to Lucas, REVIEW item 4) (earlier: split: electric exists; part a = M1-HIT-04a sleep, Lucas, REVIEW item 2, section 202, from Harper's draft; part b = M1-HIT-04b stun, Backlog [READY] 89, section 204; freeze, bury, darkness/fire visuals left. SmashWiki 'Sleep (effect)' gives no formula: logged estimates, GDD deviations; owner decision 33) Owner decision 34a: freeze and bury also in M1 as generic effects.
 area: hit   deps: M0-HIT-02   size: M
 why: The new fighters need effects: electric (Volt, ×1.5 hitlag), fire (visual only), sleep (Puff's rest: knocks out to sleep if the victim doesn't get KO'd? [verify: that's sing]; we use sleep as a status from a dedicated move), freeze (ice block, Twins), bury (Golem down-B), stun (paralysis, Shade?).
 spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'freeze' | 'bury' | 'stun' | 'darkness'. Each has a status timer formula and a pose. Mashing reduces sleep, freeze, bury and stun. Each status has a distinct visual effect.
