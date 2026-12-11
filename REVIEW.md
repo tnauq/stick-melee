@@ -1,8 +1,9 @@
 # Stick Melee Review
-Reviewed commit: 2441fca   Review time: 2026-12-11T14:45:00-06:00   Run: spec (owner session follow-up: owner decision 32)
+Reviewed commit: 5e80c1b   Review time: 2026-12-11T15:35:00-06:00   Run: verify
 Last spec run: 2441fca
+Needs spec run: Benjamin/Lucas/Harper Backlog empty (0 [READY]); proposals/M1-EDGE-12-2.md waits for review
 Health: OK (index.html 3188 lines: M1-DEF-02a 6ec5efa via apply-edits; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 735/735 (node tests/sim.js; +M1-DEF-02a promoted, +M1-CPU-03 damage check, +2 guards); TODO 0/6 (items 1, 2, 4; sections 197-199)
+Tests: 737/737 (node tests/sim.js; M1-EDGE-21's 2 lines promoted); TODO 0/4 (M1-ATK-10, M1-DEF-02b)
 Roadmap: M0 48/49, M1 93/128 + M1-EDGE-21 added (TODO) and M1-HIT-05 DROPPED for M1, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10
 DEV_RULES violations since c00f838: none (implementer commits create edits/ files only; apply / state commits).
 Backlog short: 0 [READY] (owner decision 32 settled the open design points this afternoon; M1-EDGE-12 waits for item 2 (it rewrites the same loop) and is Harper's next draft; the next spec run writes [READY] specs)
@@ -10,6 +11,8 @@ Backlog short: 0 [READY] (owner decision 32 settled the open design points this 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M1-EDGE-21 | VERIFIED e9ef191 | Diff = the 2 spec blocks exactly (GROUND_ONLY_ACTIONS set + the 1-line condition); no test-only code. Section 199 lines promoted to check(): knockdown/getup/tech/spotdodge and the level-2 CPU have no action 3 updates after leaving the ground, jumps kept. Tests 737/737. |
+| M1-DEF-02b | REJECTED 2x (edit files 211356, 211643) | Both applied 5 blocks, then tools/check.sh rule 8 failed: its regex `//.*\b(tests?|measurements?)\b` hit the SPEC's own new comment `// M1-DEF-02b: draw the bubble where the sim tests it` (the implementer copied it correctly). Fixed the spec comment to `where the sim puts it`; resubmit unchanged otherwise. |
 | M1-ATK-10 | FAILED 3x (edit files 191348, 201440, 201614): blocker found | The edits matched the spec; trades pass (both 12% on update 6). Each failed only `Brick fsmash KOs a recovering Stick at 50-70%` (KO at 20%). Cause (reproduced at 2441fca WITHOUT the edit): a player lying in knockdown at the edge with leftover kbVx slides off and falls the whole way in 'knockdown' (a CPU starts a techroll in mid-air) and dies; item 2's one-update shift put the victim there in 2 of 8 seeds. Owner decision 32d: new blocker item 1 (M1-EDGE-21); item 2 waits for it. |
 | M1-DEF-02a | VERIFIED 6ec5efa | Diff = the 3 spec blocks exactly; no test-only code. The section 198 test was wrong (it took circle positions before updateArms and counted the 0.28 shield drain as a block): fixed (attacker 25 above; 20 above is blocked), passes, promoted to check(). |
 | Owner decision 32 | recorded | a: M1-EDGE-12 tests hits after every player stepped; b: M1-HIT-05 keeps "away", DROPPED for M1; c: M1-CPU-03 damage rule = 16 seeds, <= 10% dips, L10 >= 1.3x L1 (section 200 check() passes: 3163 3074 3499 3848 4101 4050 4200 4529 4377 4570); d: sliding off the edge ends a grounded-only action (item 1). |
@@ -21,7 +24,7 @@ Backlog short: 0 [READY] (owner decision 32 settled the open design points this 
 | Seams / play-test | OK | Diff a1d5b66..d7a0cbf = DEF-01b/c, TECH-06, ATK-06, CPU-05. CPU survival DI (cpuThink) can hold the stick down-in on a launch toward the stage centre; on a grounded tumble hit with techT > 0 that is an amsah tech (applyASDI): allowed (Melee). Light shield (`shieldLight` reads `p.input.shieldPress`) is 0 for CPU input (no field), so CPUs keep hard-shield numbers. Fuzz, RDAD-2, R634-3 pass. Pass-level: item 1 changes when hits land (after the per-player loop) but not where they are tested; item 2's poke flag is computed at collection (geometry of that moment) and read by applyHit at apply time, so items 1 and 2 compose in either order. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-EDGE-21, M1-ATK-10; Lucas = M1-DEF-02b; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = M1-ATK-10 (M1-EDGE-21 VERIFIED); Lucas = M1-DEF-02b; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: 2441fca. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at 2441fca and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = before `const ROLL_DIST = 74;` and the leave-the-ground line in simStep; item 2 = the line `function applyHit(...) {`, the start of the hit-loop `applyHit(p, op, ...` call, the line after the per-player loop; item 4 = `shieldCentre` and drawStick's shield bubble. No two items share a line.
 Items M1-DEF-01a/b/c, M1-ATK-06, M1-CPU-05, M1-TECH-06 and M1-DEF-02a (6ec5efa) are DONE (verified): do not resubmit them.
@@ -36,7 +39,7 @@ Items M1-DEF-01a/b/c, M1-ATK-06, M1-CPU-05, M1-TECH-06 and M1-DEF-02a (6ec5efa) 
 - Done when: section 199's two `M1-EDGE-21:` TODO lines pass (no action 3 updates after leaving the ground, not helpless, air jump kept; the level-2 CPU too). G1, G2.
 
 ### 2. M1-ATK-10: trades (ROADMAP M1-ATK-10)
-- Lane: Benjamin | After: M1-EDGE-21 (resubmit unchanged once item 1 has landed: the 3 rejected edit files were right and failed only on the edge-slide bug that item 1 addresses (not yet measured with both applied: if the Brick fsmash KO check still fails, write a SKIPPED M1-ATK-10 note with its numbers instead of resubmitting). Edit sites: the line `function applyHit(...)` (`view/index-05.txt`), the first half of the hit-loop `applyHit(p, op, ...` call and the line after the per-player loop (`view/index-09.txt`); no other item touches these)
+- Lane: Benjamin | After: none (M1-EDGE-21 landed e9ef191; resubmit unchanged: the 3 rejected edit files were right and failed only on the edge-slide bug that item 1 addresses (not yet measured with both applied: if the Brick fsmash KO check still fails, write a SKIPPED M1-ATK-10 note with its numbers instead of resubmitting). Edit sites: the line `function applyHit(...)` (`view/index-05.txt`), the first half of the hit-loop `applyHit(p, op, ...` call and the line after the per-player loop (`view/index-09.txt`); no other item touches these)
 - Why: section 197 at d7a0cbf: two airborne Sticks 50 apart start a fair on the same update (aerials never clank): P1 takes 12% on update 6, P0 takes nothing, and the same when P0 stands on the right. simStep applies a hit inside the `players.forEach(p => {` loop, so P1 is already in hitlag (`if (p.hitstop > 0) { ... return; }`) before its own hitbox is tested. Melee (SmashWiki "Trading"): both hitboxes connect, both players are hit.
 - Change (3 blocks):
   1. `view/index-05.txt`. SEARCH `function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {` -> REPLACE with these two new lines followed by the original line unchanged:
@@ -66,7 +69,7 @@ Items M1-DEF-01a/b/c, M1-ATK-06, M1-CPU-05, M1-TECH-06 and M1-DEF-02a (6ec5efa) 
        return { x: p.x + tx * off, y: p.y - 18 + (p.leg ? p.leg.drop : 0) + ty * off };
      }
      ```
-  2. `view/index-04.txt` (drawStick, shield bubble). SEARCH `    const size = shieldRadius(p) + Math.sin(t * 0.2) * 1.5;   // M1-DEF-01a` -> REPLACE that line unchanged + new line `    const sc = shieldCentre(p);   // M1-DEF-02b: draw the bubble where the sim tests it`
+  2. `view/index-04.txt` (drawStick, shield bubble). SEARCH `    const size = shieldRadius(p) + Math.sin(t * 0.2) * 1.5;   // M1-DEF-01a` -> REPLACE that line unchanged + new line `    const sc = shieldCentre(p);   // M1-DEF-02b: draw the bubble where the sim puts it`
   3. Same chunk. SEARCH `    ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();` (4 spaces) -> REPLACE `    ctx.beginPath(); ctx.arc(sc.x, sc.y, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();`
   4. Same chunk. SEARCH `      ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, size, 0, Math.PI * 2); ctx.fill();` (6 spaces) -> REPLACE `      ctx.beginPath(); ctx.arc(sc.x, sc.y, size, 0, Math.PI * 2); ctx.fill();`
   5. Same chunk. SEARCH `      ctx.beginPath(); ctx.arc(p.x, p.y - 18 + leg.drop, ringR, 0, Math.PI * 2); ctx.stroke();` -> REPLACE `      ctx.beginPath(); ctx.arc(sc.x, sc.y, ringR, 0, Math.PI * 2); ctx.stroke();`

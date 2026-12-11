@@ -5996,9 +5996,9 @@ function acLandAt(fighter, move, L, heavy = false) {
   };
   const rows = ['knockdown', 'getup', 'tech', 'spotdodge'].map(t => [t, slide(t)]);
   const bad = rows.filter(([t, r]) => !(r.off >= 0 && r.act === null && !r.helpless && r.jumps >= 1));
-  todo('M1-EDGE-21: knockdown / getup / tech / spot dodge pushed off the right edge by kbVx 6: 3 updates after leaving the ground the player has no action (normal fall), is not helpless and keeps its air jump', bad.length === 0, JSON.stringify(Object.fromEntries(rows)));
+  check('M1-EDGE-21: knockdown / getup / tech / spot dodge pushed off the right edge by kbVx 6: 3 updates after leaving the ground the player has no action (normal fall), is not helpless and keeps its air jump', bad.length === 0, JSON.stringify(Object.fromEntries(rows)));
   const C = slide('knockdown', true);
-  todo('M1-EDGE-21: a level-2 CPU lying at the edge and pushed off is in no action 3 updates after leaving the ground (no mid-air techroll)', C.off >= 0 && C.act === null, JSON.stringify(C));
+  check('M1-EDGE-21: a level-2 CPU lying at the edge and pushed off is in no action 3 updates after leaving the ground (no mid-air techroll)', C.off >= 0 && C.act === null, JSON.stringify(C));
 }
 
 // ---------- 200. ROADMAP M1-CPU-03: damage per minute rises with the CPU level (owner decision 32c, spec run d7a0cbf) ----------

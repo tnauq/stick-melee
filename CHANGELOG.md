@@ -1,3 +1,9 @@
+## 2026-12-11T15:35:00-06:00 [REVIEW] verify run, reviewed 5e80c1b
+- Health OK (index.html 3189 lines, no violations); tests 737/737 after promotion.
+- VERIFIED M1-EDGE-21 (e9ef191): diff matches the spec, no test-only code; section 199 TODO lines promoted to check(), pass-order line dropped, ROADMAP DONE e9ef191.
+- Rejected M1-DEF-02b x2: cause on the spec side, the spec's own comment "where the sim tests it" trips the rule 8 regex; reworded to "puts it" in REVIEW.md, resubmit.
+- M1-ATK-10 now has After: none (its blocker landed); pass-order updated. Backlog 0 [READY]: nothing to refill; spec run must top it off. Draft proposals/M1-EDGE-12-2.md waits for the spec run.
+
 ## 2026-12-11T15:16:16-06:00 [IMPLEMENT] M1-EDGE-21
 - Added GROUND_ONLY_ACTIONS set for actions that end when leaving the ground
 - Updated simStep leave-ground check to clear any GROUND_ONLY_ACTIONS

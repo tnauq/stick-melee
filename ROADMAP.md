@@ -1246,7 +1246,7 @@ done when: a test stubbing an AudioContext `suspended` → `running` transition 
 
 
 ### M1-EDGE-21 Sliding off the edge ends a grounded-only action
-status: ASSIGNED 2441fca (Benjamin, before M1-ATK-10; section 199)
+status: DONE e9ef191
 area: hit   deps: -   size: S
 why: found at spec run d7a0cbf while checking M1-ATK-10's rejections: a player lying in knockdown at the edge with leftover knockback slides off and falls the whole way in 'knockdown' (a CPU starts a techroll in mid-air), unable to act, and loses a stock. Only 'landing' and 'shieldrelease' end when the player leaves the ground today.
 spec: owner decision 32d: leaving the ground ends knockdown, getup, getupattack, jabreset, tech, techroll, roll, spotdodge, landing, shieldrelease; the player falls normally (jumps kept, not helpless).
