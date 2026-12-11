@@ -14,3 +14,5 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     if (p.hitstop > 0) { if (p.hitstop === 1) { if (p.diPending) { applyDI(p); p.diPending = false; } if (p.asdiPending) { applyASDI(p); p.asdiPending = false; } } p.hitstop--; return; }
     updateArms(p);
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-11T16:19:50-06:00 OK (2 anchors unique, M1-HIT-04 is TODO)
