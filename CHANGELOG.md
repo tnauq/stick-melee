@@ -1,3 +1,8 @@
+## 2026-12-11T01:19:41-06:00 [IMPLEMENT] M1-CPU-02
+- M1-CPU-02: reactive CPU reads use delayed view only (null until reactFrames history); queue shortens for lower levels; shield-grab no longer sees live t.shielding
+- TODO: M1-CPU-02: CPU only 5 updates old ... and human raises shield 60 away ... pass; guard parked 60 updates keeps passing
+- Deviation: none
+
 ## 2026-12-11T00:44:16-06:00 [REVIEW] spec run, reviewed 14ea395
 - Health OK (index.html 3119 lines, unchanged); tests 698/698 (+6 check()); TODO 1/13. Violations: none (3 implementer commits, new proposals/ files only).
 - Verified / failed: nothing landed since 32e89e8. Rejected edit files: none. Lucas idle 4 runs on M1-CPU-02 / M1-ATK-09: M1-ATK-09 split into M1-ATK-09a (rebound action + pose) and M1-ATK-09b (clankCheck, After 09a).
