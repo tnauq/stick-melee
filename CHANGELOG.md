@@ -5,7 +5,7 @@
 - Drafts: M1-MOV-04 -> item 1 (core rewritten: old pivot branch is dead code), M1-MOV-07b -> item 2 (band after SmashWiki "Shield drop"), M1-CPU-02-2 -> item 3 (its test already passed; new gap measured: live fallback before reactFrames, live t.shielding grab), M1-ATK-09 -> item 4 (SmashWiki "Rebound" lengths, single pre-step clankCheck); M1-HIT-01 -> proposals/rejected/ (done-when already met at HEAD).
 - Roadmap: M1-HIT-01 DONE 90e4695 (section 182); M1-MOV-04, M1-MOV-07, M1-CPU-02, M1-ATK-09 ASSIGNED df5712c. GDD deviations: 4 rows (pivot, shield-drop band, CPU reaction, clank).
 - Seams: diff ec8cd9a..df5712c read as one change, no finding; in-pass seam noted: after item 2 the CPU's shield "down" option spot-dodges on platforms.
-- Lanes: Benjamin = M1-MOV-04, M1-MOV-07b (After M1-MOV-04); Lucas = M1-CPU-02, M1-ATK-09; Harper = drafting (ATK-06 / ATK-07 redrafts first). [READY] 0.
+- Lanes: Benjamin = M1-MOV-04, M1-MOV-07b (independent: its guard lines pass at HEAD, so an After: link would make tools/check.sh refuse every implementer commit); Lucas = M1-CPU-02, M1-ATK-09; Harper = drafting (ATK-06 / ATK-07 redrafts first). [READY] 0.
 - Test harness: section 185 runs on a fixed RNG stream (seed saved / restored) so its dice do not depend on earlier sections.
 
 ## 2026-12-10T18:31:46-06:00 [REVIEW] verify run, reviewed efc2eb4
