@@ -1,3 +1,8 @@
+## 2026-12-11T08:29:31-06:00 [IMPLEMENT] M1-DEF-01a
+- Added 1P lightShield key Semicolon; shield and shieldPress in sampleP1Input; SHIELD_LIGHT_PRESS, shieldLight, shieldRadius; drain scaled by light; bubble size from shieldRadius.
+- TODO: M1-DEF-01a: holding Semicolon ... drain 0.0168 ; M1-DEF-01a: shieldRadius(p) at 60 shield HP = 68 ... 42
+- Deviation: none
+
 ## 2026-12-11T06:32:35-06:00 [REVIEW] verify run, reviewed 618e0c4
 - Health OK: index.html 3162 lines (+39, M1-ATK-09b via apply-edits a279fff); check.sh OK; no DEV_RULES violations.
 - Tests 711/711; TODO 0/11 open.
