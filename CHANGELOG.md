@@ -1,3 +1,8 @@
+## 2026-12-11T09:20:28-06:00 [IMPLEMENT] M1-ATK-06
+- a bthrow turns the thrower when the throw action ends (estimate)
+- TODO: M1-ATK-06: a bthrow ... the thrower faces left once the throw action ends (and right during frames 1-20)
+- Deviation: none
+
 ## 2026-12-11T08:55:00-06:00 [REVIEW] spec run, reviewed a1d5b66
 - Health OK: index.html 3166 lines (+4, M1-DEF-01a via apply-edits c30ebe9); check.sh OK; no DEV_RULES violations (no "Other commits").
 - Tests 718/718; TODO 0/12 open.
