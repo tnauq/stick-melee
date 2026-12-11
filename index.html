@@ -857,7 +857,7 @@ function hitlagShake(p) {
   return (p.hitstop % 2 ? 1 : -1) * amp;
 }
 function drawStick(p) {
-  if ((p.pivotT || 0) > 3) ctx.globalAlpha = 0.6;
+
   const t = p.animT;
   const hurt = p.hitstun > 0;
   const bp = bodyPose(p);
@@ -1165,7 +1165,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
 
 function startAttack(p, type, heavy = false, chargeMult = 1) {
   if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
-  if ((p.pivotT || 0) > 0 && (type === 'ftilt' || type === 'jab' || type === 'fsmash')) p.facing = -p.facing;
+
   p.attackType = type;
   p.heavy = !!heavy;
   p.chargeMult = chargeMult;
@@ -1505,16 +1505,10 @@ function controlPlayer(p, inp) {
       p.turnT = 0;
       if (p.dashT > 0 && dir === p.facing) {
         if (++p.dashT > p.s.initialDash) { p.running = true; p.dashT = 0; }
-      } else if (!p.running || dir !== p.facing) p.dashT = 1;
-      // Basic pivot: dash flick reversed immediately gives short slide facing new dir
-      if (p.dashT === 1 && inp.sideEdge && Math.sign(inp.sideEdge) === -dir) {
-        p.facing = -dir;
-        p.vx = dir * p.s.dash * 0.52;   // residual momentum for pivot attacks
-        p.dashT = 0;
-        p.pivotT = 10;   // usable window for pivot attacks
-      } else {
-        p.vx = dir * p.s.dash; p.facing = dir;
-      }
+      } else if (!p.running || dir !== p.facing) { p.pivotReady = p.dashT > 0 && dir !== p.facing; p.dashT = 1; }   // M1-MOV-04: true = this dash reverses a dash
+      // M1-MOV-04 pivot: on frame 1 of a reversed dash the old dash speed is kept (the new speed starts on frame 2); neutral on the next update = pivot
+      if (p.pivotReady && p.dashT === 1) { p.vx = -dir * p.s.dash; p.facing = dir; }
+      else { p.pivotReady = false; p.vx = dir * p.s.dash; p.facing = dir; }
       // Moonwalk (M1-MOV-09): during initial dash, stick through down to opposite applies backward accel, keeps facing
       if (p.dashT > 1 && inp.stickY > 0.35 && Math.sign(inp.stickX || 0) === -p.facing && Math.abs(inp.stickX || 0) > 0.25) {
         const backDir = -p.facing;
@@ -1541,7 +1535,8 @@ function controlPlayer(p, inp) {
         }
       }
     } else {
-      p.dashT = 0; p.running = false;
+      if (p.pivotReady && p.dashT === 1 && free && !mx) p.pivotT = PIVOT_FRAMES;   // M1-MOV-04: neutral right after a dash reversal = pivot (stands facing the new way; the old momentum slides)
+      p.pivotReady = false; p.dashT = 0; p.running = false;
     }
     if (p.turnT && ++p.turnT > TURN_FRAMES) p.turnT = 0;
   } else if (mx) {
@@ -1642,6 +1637,7 @@ const THROWS = {
 };
 const RUNTURN_FRAMES = 20; // unverified for our cast; GDD deviation
 const TURN_FRAMES = 11;
+const PIVOT_FRAMES = 10;   // M1-MOV-04: pivotT after a pivot (marks pivot attacks; estimate, GDD deviations)
 const ACTIONS = {
   roll:        { dur: 31, inv: [4, 19] },
   spotdodge:   { dur: 22, inv: [2, 15] },

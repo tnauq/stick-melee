@@ -1,3 +1,8 @@
+## 2026-12-10T21:13:56-06:00 [IMPLEMENT] M1-MOV-04
+- M1-MOV-04: pivot - reverse dash keeps old speed on frame 1, neutral next = pivotT; removed dead facing flip and translucency
+- TODO: M1-MOV-04: pivot ... (fsmash facing left the whole move, slides >= 15 units right, Stick / Brick / Zip)
+- Deviation: none
+
 ## 2026-12-10T20:50:14-06:00 [REVIEW] spec run, reviewed df5712c
 - Health OK (index.html 3123 lines, unchanged since efc2eb4); tests 686/686 (+2 checks, section 182); TODO 6/13 (sections 183-186; passing lines are guards).
 - DEV_RULES violations: none (only proposals/*.md submissions and state commits since efc2eb4).
