@@ -11,3 +11,5 @@ Edit sites: applyHit dir lines (index-05.txt) and the applyHit call in simStep (
   // Compute launch vector from rad and dir directly for exact zero at 0 deg
   victim.kbVx = Math.cos(rad) * dir * kb * KB_SPEED;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-11T12:16:27-06:00 OK (1 anchors unique, M1-HIT-05 is TODO)

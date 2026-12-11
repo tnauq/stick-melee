@@ -11,3 +11,5 @@ Edit sites: the random attack and tech lines in cpuThink (index-09.txt).
       const full = Math.random() >= 0.55; inp.jump = inp.jumpPressed = true; M.jumpHold = full ? c.s.jumpsquat + 2 : 0;
     }
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-11T12:16:27-06:00 OK (1 anchors unique, M1-CPU-03 is TODO)
