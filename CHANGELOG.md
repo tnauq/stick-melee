@@ -1,3 +1,9 @@
+## 2026-12-10T22:14:04-06:00 [IMPLEMENT] M1-MOV-07b
+- Added SHIELD_DROP_Y band [0.65, 0.75] for analog shield drops (estimate, GDD deviations)
+- Shield drop only when analog in band or keyboard downEdge; full analog flick = spotdodge
+- TODO: section 184 M1-MOV-07b flicked straight down to (0, 1) in one update = spot dodge, no drop
+- Deviation: none
+
 ## 2026-12-10T21:35:00-06:00 [REVIEW] verify run, reviewed 32315b9
 - Health OK: index.html 3119 lines (-4, M1-MOV-04 removed the dead pivot branch), check.sh OK, no DEV_RULES violations.
 - Tests 689/689; TODO 4/10.
