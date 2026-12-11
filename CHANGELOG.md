@@ -1,3 +1,9 @@
+## 2026-12-11T04:12:51-06:00 [IMPLEMENT] M1-ATK-09a
+- Added rebound action (dur 12) to ACTIONS for clank recoil.
+- Added rebound pose case in actionPose (knocked back arms/stance).
+- TODO: M1-ATK-09a: the rebound action has its own pose
+- Deviation: none
+
 ## 2026-12-11T03:32:13-06:00 [REVIEW] verify run, reviewed 7aed9a8
 - Health OK: index.html 3120 lines (unchanged), script parses, check.sh OK; no DEV_RULES violations.
 - Tests 701/701, TODO 0/10; nothing landed to verify.

@@ -789,6 +789,7 @@ function actionPose(p) {
   const tuck = { arms: A(110, 140, 90, 140), fk: [100, 140, 80, 140] };
   switch (a.type) {
     case 'runbrake': return { arms: A(55, 85, 40, 95), stance: { near: 26, far: -12 }, drop: 14, tilt: 28 * p.facing };
+    case 'rebound': return { arms: A(150, 170, 135, 175), stance: { near: -6, far: -26 }, drop: 4, tilt: -16 * p.facing };   // M1-ATK-09: knocked back by the clank
     case 'roll':
       case 'techroll': case 'ledgeroll': {
       const dir = a.type === 'ledgeroll' ? -a.side : a.dir;
@@ -1657,6 +1658,7 @@ const ACTIONS = {
   techroll:    { dur: 30, inv: [0, 22] },
   walltech:    { dur: 18, inv: [0, 14] },
   knockdown:   { dur: 180 },   // M1-DEF-06c: lie until an input, auto getup after 180 (estimate, GDD deviations)
+  rebound:     { dur: 12 },                // M1-ATK-09: clank recoil; startAction passes dur = ceil(0.559 x (own damage + 10)) (SmashWiki "Rebound")
   shieldrelease: { dur: 15 },
   getup:       { dur: 22, inv: [1, 20] },
   getupattack: { dur: 49, inv: [1, 23], hitWin: [18, 25] },   // M1-DEF-06b: A / B from knockdown, hits both sides (estimate, GDD deviations)
