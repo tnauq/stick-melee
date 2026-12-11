@@ -16,3 +16,5 @@ function onLand(p, was) {
   p.djRise = false;
   p.ledgeInvUsed = false;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-11T06:19:01-06:00 OK (2 anchors unique, M1-TECH-06 is TODO)
