@@ -12,3 +12,5 @@ Edit sites: cpuThink in view/index-09.txt (the DI block only). No shared lines w
     cpuStick(inp, away, -0.7);
   }
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-10T23:15:03-06:00 OK (1 anchors unique, M1-CPU-05 is TODO)
