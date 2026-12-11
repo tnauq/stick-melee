@@ -1,3 +1,10 @@
+## 2026-12-10T21:35:00-06:00 [REVIEW] verify run, reviewed 32315b9
+- Health OK: index.html 3119 lines (-4, M1-MOV-04 removed the dead pivot branch), check.sh OK, no DEV_RULES violations.
+- Tests 689/689; TODO 4/10.
+- M1-MOV-04 (pivot) VERIFIED 06125c2: fsmash after a pivot faces left and slides right 24.3 / 20.2 / 28.7 units (Stick / Brick / Zip); 3 section-183 lines promoted to check(), pass-order line dropped, ROADMAP DONE.
+- No rejected edit files. Lucas idle with M1-CPU-02 and M1-ATK-09 still open; Backlog empty, no refill needed.
+- For the spec run: draft proposals/M1-ATK-06-2.md (CI OK).
+
 ## 2026-12-10T21:13:56-06:00 [IMPLEMENT] M1-MOV-04
 - M1-MOV-04: pivot - reverse dash keeps old speed on frame 1, neutral next = pivotT; removed dead facing flip and translucency
 - TODO: M1-MOV-04: pivot ... (fsmash facing left the whole move, slides >= 15 units right, Stick / Brick / Zip)

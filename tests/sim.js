@@ -5584,14 +5584,14 @@ function acLandAt(fighter, move, L, heavy = false) {
   };
   const R = {}, bad = [];
   for (const f of ['stick', 'brick', 'zip']) { const r = piv(f); R[f] = r; if (!r.fs || r.faceBad || r.dx < 15) bad.push(f); }
-  todo('M1-MOV-04: pivot (dash right 6 updates, stick left 1 update, neutral 1 update, then C-stick left) = an fsmash facing left the whole move that slides >= 15 units RIGHT (Stick / Brick / Zip)', bad.length === 0, JSON.stringify({ bad, R }));
+  check('M1-MOV-04: pivot (dash right 6 updates, stick left 1 update, neutral 1 update, then C-stick left) = an fsmash facing left the whole move that slides >= 15 units RIGHT (Stick / Brick / Zip)', bad.length === 0, JSON.stringify({ bad, R }));
   const dashBack = (f) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
     const a = p(g, 0); g.setJoy(1, 0); steps(g, 6); g.setJoy(-1, 0); steps(g, 3); const r = { vx: +a.vx.toFixed(2), facing: a.facing, dash: a.s.dash }; g.setJoy(0, 0); return r; };
   const D = ['stick', 'brick', 'zip'].map(dashBack);
-  todo('M1-MOV-04 (guard): holding the reversed stick 3 updates is a normal dash-back (facing left, vx <= -0.7 x dash)', D.every(d => d.facing === -1 && d.vx <= -0.7 * d.dash), JSON.stringify(D));
+  check('M1-MOV-04 (guard): holding the reversed stick 3 updates is a normal dash-back (facing left, vx <= -0.7 x dash)', D.every(d => d.facing === -1 && d.vx <= -0.7 * d.dash), JSON.stringify(D));
   const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0);
   steps(g, 5); g.setJoy(-1, 0); g.update(); g.setJoy(0, 0); g.update();
-  todo('M1-MOV-04 (guard): a 1-update smash turn from a standstill (no dash before it) is no pivot (pivotT stays 0)', !(a.pivotT > 0), JSON.stringify({ pivotT: a.pivotT, facing: a.facing }));
+  check('M1-MOV-04 (guard): a 1-update smash turn from a standstill (no dash before it) is no pivot (pivotT stays 0)', !(a.pivotT > 0), JSON.stringify({ pivotT: a.pivotT, facing: a.facing }));
 }
 
 // ---------- 184. ROADMAP M1-MOV-07b: shield drop window (spec run df5712c) ----------
