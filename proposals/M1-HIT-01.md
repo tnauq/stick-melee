@@ -17,3 +17,5 @@ Edit sites: only the CC block in applyHit, view/index-05.txt. No overlap with RE
   if (cc) kb *= 2 / 3;
   victim.lastKB = kb; victim.lastCC = cc;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-10T19:19:33-06:00 OK (1 anchors unique, M1-HIT-01 is TODO)

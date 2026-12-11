@@ -13,3 +13,5 @@ Edit sites: controlPlayer shield branch (view/index-06.txt). No overlap with ope
       startAction(p, 'spotdodge'); return;
     }
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-10T19:19:33-06:00 OK (1 anchors unique, M1-MOV-07b is TODO)
