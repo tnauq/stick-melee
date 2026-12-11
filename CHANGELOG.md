@@ -1,3 +1,9 @@
+## 2026-12-11T06:32:35-06:00 [REVIEW] verify run, reviewed 618e0c4
+- Health OK: index.html 3162 lines (+39, M1-ATK-09b via apply-edits a279fff); check.sh OK; no DEV_RULES violations.
+- Tests 711/711; TODO 0/11 open.
+- M1-ATK-09b VERIFIED a279fff: clankCheck() matches the spec. The jab-vs-fsmash TODO failed because the fsmash hits P1 in the same update and clears its rebound action (spec pitfall b). Reworded it to check the outcome (P2 0%, P1 18%, P2 no rebound); it fails on the pre-09b build. Both TODOs promoted, pass-order line dropped, ROADMAP M1-ATK-09 DONE a279fff.
+- No rejected edit files. No refill needed: Benjamin has M1-ATK-06 (unblocked) and Lucas has M1-DEF-01a/b. Draft proposals/M1-TECH-06-2.md is left for the spec run.
+
 ## 2026-12-11T06:19:48-06:00 [IMPLEMENT] M1-ATK-09b
 - added clankCheck() before player step loop for grounded hitbox clanks (damage diff <=9 both rebound, else weaker; hitlag then rebound dur=ceil(0.559*(dmg+10)))
 - TODO: M1-ATK-09b: P1 jab vs P2 jab ... both rebound; M1-ATK-09b: P1 jab (5%) vs P2 fsmash (18%) ... only P1 rebounds

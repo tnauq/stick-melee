@@ -1,29 +1,30 @@
 # Stick Melee Review
-Reviewed commit: e17c8ae   Review time: 2026-12-11T05:32:00-06:00   Run: verify
+Reviewed commit: 618e0c4   Review time: 2026-12-11T06:32:35-06:00   Run: verify
 Last spec run: 9c7ab8b
-Health: OK (index.html 3123 lines, +1 from M1-ATK-07 via apply-edits a3b4da0; script parses; `REVIEWER=1 bash tools/check.sh` OK at e17c8ae)
-Tests: 709/709 (node tests/sim.js; M1-ATK-07 2 TODO promoted to check() in section 187); TODO 0/13 (open items)
-Roadmap: M0 48/49, M1 86/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md + M1-MOV-11 closed this run)
-DEV_RULES violations since last review (9c7ab8b): none. Commits: 4302dbf (edits/M1-ATK-07.md), 3e9cd67 (proposals/M1-TECH-06.md), a3b4da0 + 04bf96f (apply-edits), state commits; no "Other commits".
+Health: OK (index.html 3162 lines, +39 from M1-ATK-09b via apply-edits a279fff; script parses; `REVIEWER=1 bash tools/check.sh` OK at 618e0c4)
+Tests: 711/711 (node tests/sim.js; M1-ATK-09b 2 TODO promoted to check() in section 186, one reworded, see Previous items); TODO 0/11 (open items)
+Roadmap: M0 48/49, M1 88/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md + M1-ATK-09 closed this run)
+DEV_RULES violations since last review (e17c8ae): none. Commits: 94e5e47 (edits/M1-ATK-09b.md), 2607af9 (proposals/M1-TECH-06-2.md), a279fff + 93c2919 (apply-edits), state commits; no "Other commits".
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
 | M1-ATK-09a | VERIFIED 18d6dbc | Diff = the 2 spec lines exactly (ACTIONS `rebound: { dur: 12 }` after knockdown, actionPose `case 'rebound'` after runbrake); no test-only code. Section 186 pose line TODO-PASS -> check(); pass-order line dropped; M1-ATK-09b now `After: none`. ROADMAP M1-ATK-09 stays ASSIGNED until 09b. |
 | M1-ATK-07 | VERIFIED a3b4da0 | Diff = the 4 spec blocks (chargeFrame: 4 on fsmash / usmash / dsmash; release line in controlPlayer sets attackFrame = chargeFrame when attackFrame === 1); no test-only code. Measured: flick fsmash hits 7 updates after release, charged 20 updates hits 4 (= 7 - (4-1)); guard and section 17 pass. New line is indented 6 spaces not 8 (cosmetic). Section 187 TODO -> check(); pass-order line dropped; ROADMAP DONE a3b4da0. |
-| M1-ATK-06, M1-CPU-05 | NOT ATTEMPTED (M1-ATK-06 now next for Benjamin) | 0/1, 0/4 TODO at e17c8ae. |
-| M1-ATK-09b, M1-DEF-01a, M1-DEF-01b | NOT ATTEMPTED (Lucas idle in run 4302dbf) | 0/2, 0/2, 0/3 TODO at e17c8ae. Lucas: deliver M1-ATK-09b and M1-DEF-01a this run (both After: none). |
+| M1-ATK-09b | VERIFIED a279fff | Diff = the 2 spec blocks (CLANK_RANGE + clankCheck() before simStep; call after the shieldAge line, before the step loop); no test-only code. Jab vs jab: both rebound, dur 9, hitstop 3, 0% each. Jab vs fsmash: clank fires (P1 rebound, hitstop 9 = hitlagFrames(18)) but P2's fsmash hits P1 in the same update (spec pitfall b), which clears P1's rebound action before the test reads it, so the TODO measured a:null. That's a test-side bug: reworded to the outcome (P2 never rebounds, P2 0%, P1 18%; pre-09b build gives P2 5%, P1 0% -> FAIL). Both TODOs -> check(); pass-order line dropped; ROADMAP M1-ATK-09 DONE a279fff. |
+| M1-ATK-06, M1-CPU-05 | NOT ATTEMPTED (Benjamin idle in run 94e5e47) | 0/1, 0/4 TODO at 618e0c4. Benjamin: deliver M1-ATK-06 this run (M1-ATK-07 is DONE, so it is unblocked). |
+| M1-DEF-01a, M1-DEF-01b | NOT ATTEMPTED | 0/2, 0/3 TODO at 618e0c4. Lucas: deliver M1-DEF-01a this run (After: none). |
 | Draft `M1-MOV-11` (Harper) | -> proposals/rejected/ ; ROADMAP M1-MOV-11 DONE 786902d | It patched `turn` / `dash` actions that do not exist. Measured at 9c7ab8b (jump button): squat, crouch, stand-up, tilt turn, initial dash, dash-back, pivot all leave the ground on the standing-jump update (Stick 4 / Brick 6 / Zip 3); rebound takes no jump. New check() section 191 is the per-row table; rows run / brake / turnaround / slide / shield / release / landing lag / spot dodge were already sections 114 and 162. |
 | Harper drafts M1-DEF-01 / M1-DEF-01-2 | CI-rejected (anchors with lost indentation), spec written by the reviewer | Data found this run: SmashWiki "Shield" (Melee) and ssbm_utils on_hit.rs give every light-shield formula; split into items 2-3 (Lucas) and Backlog [READY] M1-DEF-01c. GDD deviations row added. |
 | Seams / play-test | OK | Diff 14ea395..9c7ab8b = the 2 rebound lines. Pass-level: item 1 (clankCheck before the step loop, shieldAge line) vs item 2 (simStep drain line): different lines, clankCheck reads no shield state; item 3 (applyHit shield block) vs item 1: a clank never calls applyHit. CPUs and the 2P keymaps stay hard (no `shieldPress`): intended. Fuzz, RDAD-2, R634-3 pass. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-ATK-06, M1-CPU-05 (M1-ATK-07 DONE a3b4da0); Lucas = M1-ATK-09b, M1-DEF-01a, M1-DEF-01b; Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
+Lanes: Benjamin = M1-ATK-06, M1-CPU-05 (M1-ATK-07 DONE a3b4da0); Lucas = M1-DEF-01a, M1-DEF-01b (M1-ATK-09b DONE a279fff); Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
 Base: 9c7ab8b (index.html = 14ea395 plus the 2 rebound lines). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at 9c7ab8b and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = `function simStep() {`, simStep's shieldAge line; item 2 = KEYMAP_1P, sampleP1Input's `shield:` line, the SHIELD_MAX line, simStep's drain line, drawStick's size line; item 3 = applyHit's shield block; item 4 = `attacks` fsmash / usmash / dsmash lines, controlPlayer's charge release; item 5 = stepAction's `if (!g)` line; item 6 = CPU_LEVELS10 push, `function cpuLv`, cpuThink's DI block. No two items share a line.
 Benjamin: item 4 failed only because of a test the reviewer has fixed; resubmit the same edit file this run.
 
-### 1. M1-ATK-09b: clank check (ROADMAP M1-ATK-09, part b)
+### 1. M1-ATK-09b: clank check (ROADMAP M1-ATK-09, part b) -- DONE a279fff, verified 618e0c4 (kept for reference)
 - Lane: Lucas | After: none (M1-ATK-09a DONE 18d6dbc: the `rebound` action and pose exist; edit sites `function simStep() {` and simStep's shieldAge line, no other item of this pass touches them)
 - Why: section 186 at df5712c: there is no hitbox-vs-hitbox test. The lower player index steps first and wins every same-update exchange: P1 jab vs P2 jab point-blank = P2 takes 5%, P1 0%; P1 jab vs P2 fsmash (same first active update) = P2 takes 5% and its fsmash is cancelled. Melee (SmashWiki "Rebound"; ROADMAP reference values): grounded hitboxes that overlap clank; damage difference <= 9 = both rebound, > 9 = only the weaker one rebounds and the stronger attack goes on; the rebounding player first freezes for the stronger attack's hitlag, then rebounds for `ceil(0.559 x (own damage + 10))` frames. Aerials never clank; a grab box wins over a hitbox (no clank).
 - Change (2 blocks, both `view/index-09.txt`):

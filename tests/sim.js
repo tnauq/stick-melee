@@ -5671,11 +5671,13 @@ function acLandAt(fighter, move, L, heavy = false) {
   };
   const atk = boot().attacks, R = n => Math.ceil(0.559 * (n + 10)), lag = boot().opt('hitlagFrames');
   const jj = duel('jab', 'jab', 0);
-  todo('M1-ATK-09b: P1 jab vs P2 jab started the same update 50 apart: both rebound (dur ceil(0.559 x (5 + 10)) = 9, hitstop set to hitlagFrames(5), read after that update counted it down once), neither takes damage',
+  check('M1-ATK-09b: P1 jab vs P2 jab started the same update 50 apart: both rebound (dur ceil(0.559 x (5 + 10)) = 9, hitstop set to hitlagFrames(5), read after that update counted it down once), neither takes damage',
     jj.a !== null && jj.b !== null && jj.hpA === 0 && jj.hpB === 0 && jj.aDur === R(atk.jab.dmg) && jj.bDur === R(atk.jab.dmg) && jj.aLag === lag(atk.jab.dmg) - 1 && jj.bLag === lag(atk.jab.dmg) - 1, JSON.stringify(jj));
   const jf = duel('jab', 'fsmash', atk.fsmash.startup - atk.jab.startup);
-  todo('M1-ATK-09b: P1 jab (5%) vs P2 fsmash (18%) with first active frames on the same update: only P1 rebounds (dur 9), P2\'s fsmash goes on and hits P1 for 18%',
-    jf.a !== null && jf.b === null && jf.aDur === R(atk.jab.dmg) && jf.hpA === atk.fsmash.dmg && jf.hpB === 0, JSON.stringify(jf));
+  // verify run 618e0c4: P1's rebound starts in clankCheck and P2's fsmash hits P1 in the same update (pitfall b), which replaces the rebound
+  // action before the test can read it; the clank is measured by its outcome (without it P1's jab hits first: P2 5%, fsmash cancelled, P1 0%).
+  check('M1-ATK-09b: P1 jab (5%) vs P2 fsmash (18%) with first active frames on the same update: P2 never rebounds and takes 0%, P2\'s fsmash goes on and hits P1 for 18%',
+    jf.b === null && jf.hpA === atk.fsmash.dmg && jf.hpB === 0, JSON.stringify(jf));
   const fa = duel('fsmash', 'nair', atk.nair.startup - atk.fsmash.startup, { air: true });
   check('M1-ATK-09b (guard): grounded P1 fsmash vs an airborne P2 nair (30 above, active frames overlapping): nobody rebounds', fa.a === null && fa.b === null, JSON.stringify(fa));
   const g = boot(); ground(g); const q = p(g, 0); const base = poseOf(g, q);

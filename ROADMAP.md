@@ -614,7 +614,7 @@ spec: `atkRoute(p)` function that decides between move, item use and item throw.
 done when: the route function exists and all attack tests pass through it.
 
 ### M1-ATK-09 Clank and rebound
-status: ASSIGNED df5712c (part a DONE 18d6dbc, verified spec run 9c7ab8b; item 4 of spec run df5712c, section 186: SmashWiki "Rebound": ceil(0.559 x (dmg + 10)) frames after the stronger hit's hitlag; split at spec run 14ea395 into M1-ATK-09a (rebound action + pose) and M1-ATK-09b (clankCheck, After 09a): no edit file in 4 implementer runs)
+status: DONE a279fff (part b verified verify run 618e0c4; part a DONE 18d6dbc, verified spec run 9c7ab8b; item 4 of spec run df5712c, section 186: SmashWiki "Rebound": ceil(0.559 x (dmg + 10)) frames after the stronger hit's hitlag; split at spec run 14ea395 into M1-ATK-09a (rebound action + pose) and M1-ATK-09b (clankCheck, After 09a): no edit file in 4 implementer runs)
 area: hit   deps: M0-ATK-04   size: M
 why: Melee: grounded hitboxes that overlap each other on the same frame with a damage difference ≤ 9 both "clank": both attacks end, and both players go into a rebound animation (character-specific lag). If the difference is > 9, the stronger one continues and the weaker one stops. Aerial hitboxes pass through other attacks (no clank).
 spec: Hitbox-vs-hitbox test each frame between grounded attackers. Clank = both get `rebound` action (frames by damage [verify]), plus a spark VFX and a clank SFX. > 9 = the weaker one rebounds, the stronger one continues and can hit. Air hitboxes never clank.
