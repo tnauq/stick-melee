@@ -1,3 +1,9 @@
+## 2026-12-10T18:31:46-06:00 [REVIEW] verify run, reviewed efc2eb4
+- Health OK: index.html 3119 -> 3123 lines, check.sh OK, no DEV_RULES violations.
+- Tests 684/684; M1-DEF-06c VERIFIED (50067ba): knockdown dur 180 + CPU knockdown choice, 2 TODO lines promoted, ROADMAP M1-DEF-06 DONE 50067ba.
+- No rejected edit files.
+- Backlog has 0 [READY] items: Benjamin and Lucas lanes empty, left for the spec run, which also reviews proposals/M1-MOV-04.md and proposals/M1-CPU-02-2.md.
+
 ## 2026-12-10T18:17:44-06:00 [IMPLEMENT] M1-DEF-06c
 - Extended knockdown duration to 180 frames (lie until input or auto-getup)
 - CPU now chooses getup/roll/getupattack after frame 10 with 6% chance per frame

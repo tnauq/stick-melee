@@ -5472,7 +5472,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const L = {}, bad = [];
   for (const f of ['stick', 'brick', 'zip']) { L[f] = lie(f); if (Math.abs(L[f].n - 179) > 1 || L[f].next !== 'getup') bad.push(f); }
   const late = lie('stick', 'KeyJ', 150);
-  todo('M1-DEF-06c: with no input a knockdown lasts ACTIONS.knockdown dur 180 (179 +-1 updates in it, as every action counts dur - 1), then the in-place getup (Stick / Brick / Zip); A pressed on update 150 of the lying still gives getupattack',
+  check('M1-DEF-06c: with no input a knockdown lasts ACTIONS.knockdown dur 180 (179 +-1 updates in it, as every action counts dur - 1), then the in-place getup (Stick / Brick / Zip); A pressed on update 150 of the lying still gives getupattack',
     bad.length === 0 && late.next === 'getupattack' && late.n >= 149 && late.n <= 151, JSON.stringify({ bad, L, late }));
   // CPU: 200 knockdowns of the CPU (P2), P1 far away; record the first action after the knockdown, its dir and the update it left.
   const g = scenario({ fighters: ['stick', 'stick'], cpu: true, stage: 'fd' }).g, c = p(g, 1), h = p(g, 0), pl = g.platforms()[0];
@@ -5488,7 +5488,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     R.waits.push(n);
   }
   const mean = R.waits.reduce((x, y) => x + y, 0) / R.waits.length, minW = Math.min(...R.waits); delete R.waits; R.mean = Math.round(mean); R.min = minW;
-  todo('M1-DEF-06c: in 200 CPU knockdowns the CPU acts by itself (at most 2 reach the 180-frame auto getup), never before lying update 10, mean wait 12-60 updates; it picks getup in place 15-40%, getup attack 15-40%, a roll each way 10%+ (rolls 35-65% together)',
+  check('M1-DEF-06c: in 200 CPU knockdowns the CPU acts by itself (at most 2 reach the 180-frame auto getup), never before lying update 10, mean wait 12-60 updates; it picks getup in place 15-40%, getup attack 15-40%, a roll each way 10%+ (rolls 35-65% together)',
     R.auto <= 2 && R.other === 0 && minW >= 9 && mean >= 12 && mean <= 60 && R.getup >= 30 && R.getup <= 80 && R.getupattack >= 30 && R.getupattack <= 80 && R.rollL >= 20 && R.rollR >= 20 && R.rollL + R.rollR >= 70 && R.rollL + R.rollR <= 130, JSON.stringify(R));
 }
 
