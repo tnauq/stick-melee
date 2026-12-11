@@ -32,6 +32,7 @@ const ACTIONS = {
   techroll:    { dur: 30, inv: [0, 22] },
   walltech:    { dur: 18, inv: [0, 14] },
   knockdown:   { dur: 180 },   // M1-DEF-06c: lie until an input, auto getup after 180 (estimate, GDD deviations)
+  rebound:     { dur: 12 },                // M1-ATK-09: clank recoil; startAction passes dur = ceil(0.559 x (own damage + 10)) (SmashWiki "Rebound")
   shieldrelease: { dur: 15 },
   getup:       { dur: 22, inv: [1, 20] },
   getupattack: { dur: 49, inv: [1, 23], hitWin: [18, 25] },   // M1-DEF-06b: A / B from knockdown, hits both sides (estimate, GDD deviations)
