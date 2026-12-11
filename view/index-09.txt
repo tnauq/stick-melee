@@ -412,7 +412,7 @@ function simStep() {
     });
     if (p.onGround && !was.ground) onLand(p, was);
     if (!p.onGround && was.ground) {
-      if (p.action && (p.action.type === 'landing' || p.action.type === 'shieldrelease')) p.action = null;
+      if (p.action && GROUND_ONLY_ACTIONS.has(p.action.type)) p.action = null;   // M1-EDGE-21: sliding off the edge = normal fall (Melee edge cancel)
       p.shielding = false; p.shieldStun = 0; p.jumpsquat = 0;
     }
 

@@ -55,6 +55,7 @@ const ACTIONS = {
   ledgejump:   { dur: 15, inv: [1, 19] },             // ledge jump climb (Melee: intangible 1-14, airborne frame 15; 100%+: dur 20)
   respawn:     { dur: 300 },              // M1-HIT-08: respawn platform, max 300 frames (estimate); invincible, not intangible
 };
+const GROUND_ONLY_ACTIONS = new Set(['landing', 'shieldrelease', 'knockdown', 'getup', 'getupattack', 'jabreset', 'tech', 'techroll', 'roll', 'spotdodge']);   // M1-EDGE-21: these end when the player leaves the ground (owner decision 32d)
 const ROLL_DIST = 74;
 const SPECIAL_COLOR = '#ff4fd8';
 const SLIDE_HIT = { dmg: 7, bkb: 50, kbg: 55, angle: 85 };   // slide pops the opponent up for a follow-up
