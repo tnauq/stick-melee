@@ -1,3 +1,9 @@
+## 2026-12-11T10:19:57-06:00 [IMPLEMENT] M1-DEF-01c
+- BIND_ACTIONS includes lightShield so the Controls screen can rebind it
+- controls HTML adds the c-lightShield button
+- TODO: M1-DEF-01c: with the 1P binding lightShield = KeyO ...
+- Deviation: none
+
 ## 2026-12-11T09:35:00-06:00 [REVIEW] verify run, reviewed f9f09b9
 - Health OK: index.html 3166 lines; REVIEWER=1 tools/check.sh OK; no DEV_RULES violations.
 - Tests 722/722; TODO 0/8 for open items.

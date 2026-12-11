@@ -81,7 +81,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <div id="c-list">
     <button id="c-left"></button><button id="c-right"></button><button id="c-up"></button>
     <button id="c-down"></button><button id="c-jump"></button><button id="c-attack"></button>
-    <button id="c-special"></button><button id="c-shield"></button><button id="c-grab"></button>
+    <button id="c-special"></button><button id="c-shield"></button><button id="c-lightShield"></button><button id="c-grab"></button>
     <button id="c-cUp"></button><button id="c-cLeft"></button><button id="c-cRight"></button><button id="c-cDown"></button><button id="c-mod"></button>
   </div>
   <div class="desc" id="c-warn"></div>
@@ -1197,7 +1197,7 @@ const KEYMAPS_2P = [ // P1 has jump
     shield: ['Numpad3', 'Slash', 'ShiftRight'], grab: ['Numpad0', 'Semicolon'], mod: ['AltRight'] }
 ];
 function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
-const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown', 'mod'];
+const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'lightShield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown', 'mod'];
 function activeKeymap(set) {
   const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
   const out = Object.assign({}, base);
