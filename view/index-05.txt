@@ -1,3 +1,11 @@
+function hitlagNudge(p, dx, dy) {   // SDI / ASDI: move in <= 4-unit steps, stop before entering the main stage body
+  const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / 4));
+  for (let i = 0; i < n; i++) {
+    const nx = p.x + dx / n, ny = p.y + dy / n;
+    if (platforms.some(q => q.main && nx > q.x - BODY_HALF_W && nx < q.x + q.w + BODY_HALF_W && ny + 40 > q.y && ny - 30 < q.y + (q.depth || q.h))) break;
+    p.x = nx; p.y = ny;
+  }
+}
 const AMSAH_MAX_ANGLE = 45;   // M1-TECH-06: amsah tech works below this launch angle (deg, estimate)
 function applyASDI(p) {
   const inp = p.input || {};
@@ -27,6 +35,8 @@ function staledDamage(p, move, dmg) {
   for (let i = 0; i < q.length; i++) if (q[i] === move) sum += 0.09 - 0.01 * i;
   return dmg * (1 - sum);
 }
+const SLEEP_BASE = 90, SLEEP_PER_PCT = 1.0, SLEEP_MASH = 3;   // M1-HIT-04a: sleep length and mash (estimate, GDD deviations)
+function sleepFrames(pct) { return Math.round(SLEEP_BASE + SLEEP_PER_PCT * pct); }
 function pushStale(p, move) {
   p.staleQueue = [move].concat(p.staleQueue || []).slice(0, 9);
 }
@@ -91,6 +101,13 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     startAction(victim, 'jabreset');
     victim.hitstop = hitlagFrames(dmg, !!opts.electric); attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
     emit('particles', victim.x, victim.y + 20, 6, 0);
+    return;
+  }
+  if (opts.effect === 'sleep' && victim.onGround && kb <= 80) {   // M1-HIT-04a: a grounded, non-tumble sleep hit: no launch
+    if (!(victim.action && victim.action.type === 'asleep')) startAction(victim, 'asleep', { dur: sleepFrames(victim.hp) });   // never re-slept
+    victim.vx = 0; victim.vy = 0; victim.kbVx = 0; victim.kbVy = 0; victim.hitstun = 0; victim.tumble = false; victim.lastKB = kb;
+    victim.hitstop = hitlagFrames(dmg); attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
+    emit('particles', victim.x, victim.y - 30, 6, 0);
     return;
   }
   // Crouch cancel: crouching takes 2/3 knockback; weak hits can't lift you off the ground.
