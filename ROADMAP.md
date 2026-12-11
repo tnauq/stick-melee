@@ -843,7 +843,7 @@ spec: Count ledge grabs per player per match (`p.ledgeGrabs`). The rule set's LG
 done when: the counter is right in a scripted ledge-stall test.
 
 ### M1-TECH-06 Crouch-cancel, ASDI down, amsah tech
-status: ASSIGNED a1d5b66 (Lucas, section 195; draft proposals/done/M1-TECH-06-2.md corrected: measured at a1d5b66 KB 100 / 30 deg with C-stick down + shield flies ~180 units; fix = in-place tech in applyASDI when the DI'd launch angle < AMSAH_MAX_ANGLE 45 (estimate, GDD deviations); crouch cancel and ASDI down below KB 80 already exist (M1-HIT-01))
+status: DONE 6cc7ab9 (verified verify run c4378c6, tests promoted; was: ASSIGNED a1d5b66 (Lucas, section 195; draft proposals/done/M1-TECH-06-2.md corrected: measured at a1d5b66 KB 100 / 30 deg with C-stick down + shield flies ~180 units; fix = in-place tech in applyASDI when the DI'd launch angle < AMSAH_MAX_ANGLE 45 (estimate, GDD deviations); crouch cancel and ASDI down below KB 80 already exist (M1-HIT-01)))
 area: tech   deps: M0-HIT-06, M1-HIT-01   size: S
 why: Melee "amsah tech": ASDI down on a hit plus a tech input = a grounded tech that cancels the launch at low KB. It exists as a consequence of ASDI and teching. Verify it emerges.
 spec: No new code if the earlier items are right. Write a test: a 100-KB hit at a 30° angle on a grounded player who holds down (ASDI) and presses shield before the hit: the player techs in place on the ground.
@@ -887,7 +887,7 @@ spec: Level ≥ 7: L-cancel rate 50/75/95/99% for levels 7/8/9/10. Dash-dance at
 done when: tests: the L-cancel rate over 100 aerials by level. Dash-dance frames in neutral > 20% of frames at level 10.
 
 ### M1-CPU-05 CPU DI and SDI by level
-status: ASSIGNED 14ea395 (Benjamin item 6, section 189: survival DI chance max(0, (level - 3) / 7), combo DI at level >= 8 for KB < 100. SDI out of multi-hits split off: no multi-hit move exists yet, it comes with M1-TECH-07 / the M2 kits)
+status: DONE 3aee9bf (verified verify run c4378c6, tests promoted; was: ASSIGNED 14ea395 (Benjamin item 6, section 189: survival DI chance max(0, (level - 3) / 7), combo DI at level >= 8 for KB < 100. SDI out of multi-hits split off: no multi-hit move exists yet, it comes with M1-TECH-07 / the M2 kits))
 area: cpu   deps: M0-HIT-05, M0-HIT-06   size: S
 why: Only Hard DIs today.
 spec: Survival DI (perpendicular, toward the stage centre/up) with probability by level (0 for 1-3, rising to 1.0 at 10). Combo DI (away from the follow-up) at level ≥ 8. SDI out of multi-hits at level ≥ 6.

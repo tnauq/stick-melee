@@ -5751,12 +5751,12 @@ function acLandAt(fighter, move, L, heavy = false) {
   const base = boot().attacks.fsmash.angle, runs = (L, n, pct) => Array.from({ length: n }, () => angleAfter(L, pct));
   const A10 = runs(10, 10, 100), A1 = runs(1, 10, 100), A6 = runs(6, 40, 100), A10c = runs(10, 10, 20);
   const near = (x, y) => x !== null && Math.abs(x - y) <= 1;
-  todo(`M1-CPU-05: level 10 CPU hit by fsmash at 100% from the stage centre (launched right, KB >= 100): survival DI every time (launch ${base} + 18 = ${base + 18} deg +- 1; 10 trials)`, A10.every(x => near(x, base + 18)), JSON.stringify(A10));
+  check(`M1-CPU-05: level 10 CPU hit by fsmash at 100% from the stage centre (launched right, KB >= 100): survival DI every time (launch ${base} + 18 = ${base + 18} deg +- 1; 10 trials)`, A10.every(x => near(x, base + 18)), JSON.stringify(A10));
   check(`M1-CPU-05 (guard): level 1 CPU: no DI (launch stays ${base} deg +- 1; 10 trials)`, A1.every(x => near(x, base)), JSON.stringify(A1));
   const f6 = A6.filter(x => near(x, base + 18)).length / A6.filter(x => x !== null).length;
-  todo('M1-CPU-05: level 6 CPU at 100%: survival DI in 25-65% of 40 hits (chance (6 - 3) / 7 = 0.43; fixed RNG stream), every other hit undeflected', f6 >= 0.25 && f6 <= 0.65 && A6.filter(x => x !== null).length >= 36 && A6.every(x => x === null || near(x, base + 18) || near(x, base)), JSON.stringify({ f6, A6 }));
+  check('M1-CPU-05: level 6 CPU at 100%: survival DI in 25-65% of 40 hits (chance (6 - 3) / 7 = 0.43; fixed RNG stream), every other hit undeflected', f6 >= 0.25 && f6 <= 0.65 && A6.filter(x => x !== null).length >= 36 && A6.every(x => x === null || near(x, base + 18) || near(x, base)), JSON.stringify({ f6, A6 }));
   const comboA = Math.round((base - 18 * Math.sin(base * Math.PI / 180)) * 10) / 10;
-  todo(`M1-CPU-05: level 10 CPU hit by fsmash at 20% (KB 93 < 100): combo DI every time (stick straight away: ${base} - 18 x sin(${base}) = ${comboA} deg +- 1; 10 trials)`, A10c.every(x => near(x, comboA)), JSON.stringify(A10c));
+  check(`M1-CPU-05: level 10 CPU hit by fsmash at 20% (KB 93 < 100): combo DI every time (stick straight away: ${base} - 18 x sin(${base}) = ${comboA} deg +- 1; 10 trials)`, A10c.every(x => near(x, comboA)), JSON.stringify(A10c));
   const koDI = L => {   // section 19's koPercent, but the victim is a level-L CPU from before the hit (so it DIs); recovers afterwards
     for (let pct = 60; pct <= 300; pct += 5) {
       const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 2, blood: false, stage: 'battlefield', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); steps(g, 30);
@@ -5769,7 +5769,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return Infinity;
   };
   const ko0 = koPercent('fsmash'), ko10 = koDI(10);
-  todo('M1-CPU-05: fsmash from the centre KOs a level-10 CPU that DIs at >= 10 points more than the no-DI KO % of section 19 (ROADMAP done-when; measured with an emulated +18 deg survival DI: 145 vs 100)', ko10 >= ko0 + 10, JSON.stringify({ noDI: ko0, L10: ko10 }));
+  check('M1-CPU-05: fsmash from the centre KOs a level-10 CPU that DIs at >= 10 points more than the no-DI KO % of section 19 (ROADMAP done-when; measured with an emulated +18 deg survival DI: 145 vs 100)', ko10 >= ko0 + 10, JSON.stringify({ noDI: ko0, L10: ko10 }));
   seed = seedSave;
 }
 
@@ -5901,9 +5901,9 @@ function acLandAt(fighter, move, L, heavy = false) {
     if (o.asdi) g.keys[o.asdi] = false; steps(g, 20); r.dx = Math.round(Math.abs(v.x - x0)); return r; };
   const CS = amsah(100, 30, { asdi: 'Numpad2', tech: true }), ST = amsah(100, 30, { asdi: 'KeyS', tech: true }), BIG = amsah(140, 30, { asdi: 'Numpad2', tech: true });
   const NOASDI = amsah(100, 30, { tech: true }), NOTECH = amsah(100, 30, { asdi: 'Numpad2' }), HIGH = amsah(100, 60, { asdi: 'Numpad2', tech: true });
-  todo('M1-TECH-06: amsah tech: KB 100 at 30 deg on a standing victim, C-stick down + shield pressed in hitlag: the update after hitlag the victim is in action tech, grounded, kbVx = kbVy = 0, and stays within 10 units', CS.tumble && CS.act === 'tech' && CS.ground && CS.kb[0] === 0 && CS.kb[1] === 0 && CS.dx <= 10, JSON.stringify(CS));
-  todo('M1-TECH-06: amsah tech with the stick (down pressed only after the hit, so no crouch cancel) + shield: tech, grounded, within 10 units', ST.tumble && ST.act === 'tech' && ST.ground && ST.dx <= 10, JSON.stringify(ST));
-  todo('M1-TECH-06: amsah tech has no KB cap: KB 140 at 30 deg, C-stick down + shield: tech, grounded, within 10 units', BIG.act === 'tech' && BIG.ground && BIG.dx <= 10, JSON.stringify(BIG));
+  check('M1-TECH-06: amsah tech: KB 100 at 30 deg on a standing victim, C-stick down + shield pressed in hitlag: the update after hitlag the victim is in action tech, grounded, kbVx = kbVy = 0, and stays within 10 units', CS.tumble && CS.act === 'tech' && CS.ground && CS.kb[0] === 0 && CS.kb[1] === 0 && CS.dx <= 10, JSON.stringify(CS));
+  check('M1-TECH-06: amsah tech with the stick (down pressed only after the hit, so no crouch cancel) + shield: tech, grounded, within 10 units', ST.tumble && ST.act === 'tech' && ST.ground && ST.dx <= 10, JSON.stringify(ST));
+  check('M1-TECH-06: amsah tech has no KB cap: KB 140 at 30 deg, C-stick down + shield: tech, grounded, within 10 units', BIG.act === 'tech' && BIG.ground && BIG.dx <= 10, JSON.stringify(BIG));
   check('M1-TECH-06 (guard): no ASDI (shield only): the victim is launched (not in tech the update after hitlag, > 100 units away)', NOASDI.act !== 'tech' && NOASDI.dx > 100, JSON.stringify(NOASDI));
   check('M1-TECH-06 (guard): ASDI down without a tech input: the victim is launched (not tech, > 100 units away)', NOTECH.act !== 'tech' && NOTECH.dx > 100, JSON.stringify(NOTECH));
   check('M1-TECH-06 (guard): a 60-deg launch is not amsah-teched (not tech the update after hitlag, > 50 units away)', HIGH.act !== 'tech' && HIGH.dx > 50, JSON.stringify(HIGH));
