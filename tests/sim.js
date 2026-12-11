@@ -5644,9 +5644,9 @@ function acLandAt(fighter, move, L, heavy = false) {
   };
   const RF = { 1: 40, 5: 22, 9: 12 }, A = {}, B = {}, C = {};
   for (const L of [1, 5, 9]) { A[L] = run(L, 30, 120, 5, 'fsmash'); B[L] = run(L, 15, 60, 60, 'shield'); C[L] = run(L, 8, 120, 60, 'fsmash'); }
-  todo('M1-CPU-02: CPU only 5 updates old, human fsmash from 120 away: the earliest CPU shield / dodge / attack is >= reactFrames after the smash starts (L1 40, L5 22, L9 12; 30 trials)', [1, 5, 9].every(L => A[L] >= RF[L]), JSON.stringify({ earliest: A, RF }));
-  todo('M1-CPU-02: human raises shield 60 away (parked 60 updates): the earliest CPU grab is >= reactFrames after the shield went up (L1 / L5 / L9; 15 trials)', [1, 5, 9].every(L => B[L] >= RF[L]), JSON.stringify({ earliest: B, RF }));
-  todo('M1-CPU-02 (guard): parked 60 updates at 120 apart, human fsmash: earliest CPU response >= reactFrames (L1 / L5 / L9)', [1, 5, 9].every(L => C[L] >= RF[L]), JSON.stringify({ earliest: C, RF }));
+  check('M1-CPU-02: CPU only 5 updates old, human fsmash from 120 away: the earliest CPU shield / dodge / attack is >= reactFrames after the smash starts (L1 40, L5 22, L9 12; 30 trials)', [1, 5, 9].every(L => A[L] >= RF[L]), JSON.stringify({ earliest: A, RF }));
+  check('M1-CPU-02: human raises shield 60 away (parked 60 updates): the earliest CPU grab is >= reactFrames after the shield went up (L1 / L5 / L9; 15 trials)', [1, 5, 9].every(L => B[L] >= RF[L]), JSON.stringify({ earliest: B, RF }));
+  check('M1-CPU-02 (guard): parked 60 updates at 120 apart, human fsmash: earliest CPU response >= reactFrames (L1 / L5 / L9)', [1, 5, 9].every(L => C[L] >= RF[L]), JSON.stringify({ earliest: C, RF }));
   seed = seedSave;
 }
 

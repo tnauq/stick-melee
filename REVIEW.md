@@ -1,14 +1,15 @@
 # Stick Melee Review
-Reviewed commit: 14ea395   Review time: 2026-12-11T00:44:16-06:00   Run: spec
+Reviewed commit: bcc3bdd   Review time: 2026-12-11T01:32:03-06:00   Run: verify
 Last spec run: 14ea395
-Health: OK (index.html 3119 lines, unchanged since 32e89e8; script parses; `REVIEWER=1 bash tools/check.sh` OK at 14ea395)
-Tests: 698/698 (node tests/sim.js; +6 check(): section 190 M1-GRAB-03 regrab x2, and the guard lines of sections 186-189 as check() so pass-order never refuses a chained item for a passing guard); TODO 1/13 (sections 185-189, this pass)
-Roadmap: M0 48/49, M1 83/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 as in STATE.md (M1-GRAB-03 now DONE, counted on the next STATE run -> M1 84/128)
-DEV_RULES violations since last review (32e89e8): none. Commits: bfcc2a7, 618a811, 613e320 (new proposals/ files only), state commits; no "Other commits", no edit files.
+Health: OK (index.html 3120 lines, was 3119; script parses; `REVIEWER=1 bash tools/check.sh` OK at a6ae2ff)
+Tests: 701/701 (node tests/sim.js; +3 check(): section 185 M1-CPU-02 promoted); TODO 0/10 (sections 186-189, this pass)
+Roadmap: M0 48/49, M1 84/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 as in STATE.md (M1-CPU-02 now DONE, counted on the next STATE run -> M1 85/128)
+DEV_RULES violations since last review (14ea395): none. Commits: 27d0454 (apply-edits M1-CPU-02, index.html 3119 -> 3120), 3735e60 / b90c32c (edits/ and proposals/ files only), edits/state commits; no "Other commits".
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M1-CPU-02 | VERIFIED 27d0454 (verify run bcc3bdd) | Diff = the 3 spec blocks exactly (queue trim, `view = delayed`, `t.shielding ||` removed from the shield-grab line); no test-only code. Section 185 at HEAD: earliest response L1/L5/L9 = 43/23/13 (fresh CPU), grab after shield 42/23/13, parked 41/23/15 vs reactFrames 40/22/12. Promoted to check(); pass-order line dropped. Lucas next: M1-ATK-09a. |
 | Lanes in the implementer runs since 32e89e8 (23:15, 00:14) | Lucas idle (4 runs on M1-CPU-02 / M1-ATK-09) | STATE.md: no edit file for either item since spec run df5712c. M1-ATK-09 split into 09a (2 blocks) / 09b (2 blocks); M1-CPU-02 unchanged (3 one-line blocks), now item 1. Benjamin (empty) drafted M1-CPU-05, Harper drafted M1-GRAB-03 twice (first CI-rejected: anchor). |
 | Draft `M1-ATK-07-2` (Harper) | -> item 4 (proposals/done/) | Its startAttack parameter would also skip startup for the C-stick smash, the frame-data golden and every test calling `startAttack`: moved to one line after the charge-release `startAttack`, guarded by `p.attackType === P.type`. Measured (section 187): charged and flick fsmash both hit 7 updates after the release today. chargeFrame 4 kept (estimate, GDD deviations). |
 | Draft `M1-ATK-06-2` (Harper) | -> item 5 (proposals/done/) | Facing flip moved from the release line to the throw action's last update (the release line runs `applyHit` and the remaining bthrow pose would be mirrored). Grab-reversal dropped: a 54-unit grab behind you is not Melee (no rule found; grab boxes per fighter, M2). |
@@ -18,12 +19,12 @@ DEV_RULES violations since last review (32e89e8): none. Commits: bfcc2a7, 618a81
 | M1-MOV-07b, M1-MOV-04 | VERIFIED fc23992 / 06125c2 (verify runs 32e89e8 / 32315b9) | see CHANGELOG; specs removed from this file. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-ATK-07, M1-ATK-06, M1-CPU-05; Lucas = M1-CPU-02, M1-ATK-09a, M1-ATK-09b; Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
+Lanes: Benjamin = M1-ATK-07, M1-ATK-06, M1-CPU-05; Lucas = M1-ATK-09a, M1-ATK-09b (M1-CPU-02 DONE 27d0454); Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
 Base: 14ea395 (index.html unchanged since df5712c). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (pose distinctness, section 76) for item 2. The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at 14ea395 and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = cpuThink's `delayed` / `view` / shield-grab lines; item 2 = ACTIONS knockdown line, actionPose runbrake case; item 3 = `function simStep() {`, simStep's shieldAge line; item 4 = `attacks` fsmash / usmash / dsmash lines, controlPlayer's charge release; item 5 = stepAction's `if (!g)` line; item 6 = CPU_LEVELS10 push, `function cpuLv`, cpuThink's DI block. No two items share a line.
 Lucas: item 1 is 3 one-line replacements and has waited 4 runs; deliver it (or a SKIPPED note with the reason) this run.
 
-### 1. M1-CPU-02: reaction time, no live fallback (ROADMAP M1-CPU-02)
+### 1. M1-CPU-02: reaction time, no live fallback (ROADMAP M1-CPU-02) — VERIFIED 27d0454 (verify run bcc3bdd)
 - Lane: Lucas | After: none (3 one-line replacements in cpuThink; no other item of this pass touches those lines: item 6 replaces the DI block below them)
 - Why: section 185 at df5712c (fixed RNG stream): cpuThink sets `const view = delayed || t;`, so until `reactFrames` updates of history exist (a fresh match, a just-started CPU) every reactive read sees the LIVE target: CPU 5 updates old, human fsmash from 120 away: L1 answers on update 4 (reactFrames 40). The shield-grab line also reads live `t.shielding`: the human raises shield 60 away -> the CPU grabs on update 3 (L1), 1 (L5), 1 (L9). Parked 60 updates (queue full) the fsmash response is already >= reactFrames (guard line).
 - Change (3 blocks, all `view/index-09.txt`, cpuThink):
