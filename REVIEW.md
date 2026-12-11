@@ -1,23 +1,24 @@
 # Stick Melee Review
-Reviewed commit: 9c7ab8b   Review time: 2026-12-11T04:45:00-06:00   Run: spec
+Reviewed commit: e17c8ae   Review time: 2026-12-11T05:32:00-06:00   Run: verify
 Last spec run: 9c7ab8b
-Health: OK (index.html 3122 lines, +2 from M1-ATK-09a via apply-edits; script parses; `REVIEWER=1 bash tools/check.sh` OK at 9c7ab8b)
-Tests: 707/707 (node tests/sim.js; new check sections 191 and guards in 192 / 193); TODO 0/15 (sections 186-189, 192-194)
+Health: OK (index.html 3123 lines, +1 from M1-ATK-07 via apply-edits a3b4da0; script parses; `REVIEWER=1 bash tools/check.sh` OK at e17c8ae)
+Tests: 709/709 (node tests/sim.js; M1-ATK-07 2 TODO promoted to check() in section 187); TODO 0/13 (open items)
 Roadmap: M0 48/49, M1 86/128, M2 0/66, M3 0/63, M4 0/34, M5 1/17, P 0/10 (STATE.md + M1-MOV-11 closed this run)
-DEV_RULES violations since last review (7aed9a8): none. Commits: f1392d5 (edits/M1-ATK-09a.md), 18d6dbc + a13cf7b (apply-edits), state commits; no "Other commits".
+DEV_RULES violations since last review (9c7ab8b): none. Commits: 4302dbf (edits/M1-ATK-07.md), 3e9cd67 (proposals/M1-TECH-06.md), a3b4da0 + 04bf96f (apply-edits), state commits; no "Other commits".
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
 | M1-ATK-09a | VERIFIED 18d6dbc | Diff = the 2 spec lines exactly (ACTIONS `rebound: { dur: 12 }` after knockdown, actionPose `case 'rebound'` after runbrake); no test-only code. Section 186 pose line TODO-PASS -> check(); pass-order line dropped; M1-ATK-09b now `After: none`. ROADMAP M1-ATK-09 stays ASSIGNED until 09b. |
-| M1-ATK-07 | NOT ATTEMPTED since the reviewer-side test fix (Benjamin idle in run f1392d5) | Still TODO-FAIL 0/2 at 9c7ab8b (chargeFrame null; charged and flick both hit 7). The 4 blocks of item 4 apply unchanged (anchors re-checked with `grep -cF`). Resubmit. |
-| M1-ATK-06, M1-CPU-05 | NOT ATTEMPTED (chained after M1-ATK-07) | 0/1, 0/4 TODO at 9c7ab8b; anchors re-checked, unchanged. |
+| M1-ATK-07 | VERIFIED a3b4da0 | Diff = the 4 spec blocks (chargeFrame: 4 on fsmash / usmash / dsmash; release line in controlPlayer sets attackFrame = chargeFrame when attackFrame === 1); no test-only code. Measured: flick fsmash hits 7 updates after release, charged 20 updates hits 4 (= 7 - (4-1)); guard and section 17 pass. New line is indented 6 spaces not 8 (cosmetic). Section 187 TODO -> check(); pass-order line dropped; ROADMAP DONE a3b4da0. |
+| M1-ATK-06, M1-CPU-05 | NOT ATTEMPTED (M1-ATK-06 now next for Benjamin) | 0/1, 0/4 TODO at e17c8ae. |
+| M1-ATK-09b, M1-DEF-01a, M1-DEF-01b | NOT ATTEMPTED (Lucas idle in run 4302dbf) | 0/2, 0/2, 0/3 TODO at e17c8ae. Lucas: deliver M1-ATK-09b and M1-DEF-01a this run (both After: none). |
 | Draft `M1-MOV-11` (Harper) | -> proposals/rejected/ ; ROADMAP M1-MOV-11 DONE 786902d | It patched `turn` / `dash` actions that do not exist. Measured at 9c7ab8b (jump button): squat, crouch, stand-up, tilt turn, initial dash, dash-back, pivot all leave the ground on the standing-jump update (Stick 4 / Brick 6 / Zip 3); rebound takes no jump. New check() section 191 is the per-row table; rows run / brake / turnaround / slide / shield / release / landing lag / spot dodge were already sections 114 and 162. |
 | Harper drafts M1-DEF-01 / M1-DEF-01-2 | CI-rejected (anchors with lost indentation), spec written by the reviewer | Data found this run: SmashWiki "Shield" (Melee) and ssbm_utils on_hit.rs give every light-shield formula; split into items 2-3 (Lucas) and Backlog [READY] M1-DEF-01c. GDD deviations row added. |
 | Seams / play-test | OK | Diff 14ea395..9c7ab8b = the 2 rebound lines. Pass-level: item 1 (clankCheck before the step loop, shieldAge line) vs item 2 (simStep drain line): different lines, clankCheck reads no shield state; item 3 (applyHit shield block) vs item 1: a clank never calls applyHit. CPUs and the 2P keymaps stay hard (no `shieldPress`): intended. Fuzz, RDAD-2, R634-3 pass. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-ATK-07, M1-ATK-06, M1-CPU-05; Lucas = M1-ATK-09b, M1-DEF-01a, M1-DEF-01b; Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
+Lanes: Benjamin = M1-ATK-06, M1-CPU-05 (M1-ATK-07 DONE a3b4da0); Lucas = M1-ATK-09b, M1-DEF-01a, M1-DEF-01b; Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time, Harper's draft first (owner decision 30a).
 Base: 9c7ab8b (index.html = 14ea395 plus the 2 rebound lines). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19 and section 51, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at 9c7ab8b and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = `function simStep() {`, simStep's shieldAge line; item 2 = KEYMAP_1P, sampleP1Input's `shield:` line, the SHIELD_MAX line, simStep's drain line, drawStick's size line; item 3 = applyHit's shield block; item 4 = `attacks` fsmash / usmash / dsmash lines, controlPlayer's charge release; item 5 = stepAction's `if (!g)` line; item 6 = CPU_LEVELS10 push, `function cpuLv`, cpuThink's DI block. No two items share a line.
 Benjamin: item 4 failed only because of a test the reviewer has fixed; resubmit the same edit file this run.
@@ -64,7 +65,7 @@ Benjamin: item 4 failed only because of a test the reviewer has fixed; resubmit 
 - Pitfall: (a) at L = 0 every formula must give exactly today's numbers (the guard checks 7 / 6 / 4.10 / 3.785 and the hard powershield); (b) read the press from the VICTIM (`shieldLight(victim)`), never the attacker; (c) keep `Math.floor` and the 10.5 cap where they are.
 - Done when: section 193's three `M1-DEF-01b:` TODO lines pass (9 HP + 16 frames; 10.17 / 0.105; no light powershield); both `M1-DEF-01b (guard)` checks and section 66 keep passing; the shieldstun tables of earlier sections unchanged. G1, G2.
 
-### 4. M1-ATK-07: smash charge frame (ROADMAP M1-ATK-07)
+### 4. M1-ATK-07: smash charge frame (ROADMAP M1-ATK-07) — DONE a3b4da0, do not resubmit
 - Lane: Benjamin | After: none (attacks lines 275 / 281 / 282 and controlPlayer's charge release; no other item of this pass touches them: checked with grep)
 - Why: section 187 at 14ea395: a charged smash starts at `attackFrame = 1` when A is released, so it hits exactly as long after the release as an uncharged flick smash (both 7 updates for fsmash): the 8-update `HEAVY_HOLD` wait and the charge come on top of the full startup. Melee freezes a smash on its charge (hold) frame and plays only the rest of the startup after the release. Our `HEAVY_HOLD` wait stands in for the startup before that frame, so a released charge must continue from `attackFrame = chargeFrame`.
 - Change (4 blocks):

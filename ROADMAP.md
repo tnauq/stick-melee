@@ -600,7 +600,7 @@ spec: bthrow turns the thrower after the throw. Throw angle tables match Melee c
 done when: tests for throw angles after a bthrow and the thrower's facing.
 
 ### M1-ATK-07 Smash attack charge and release from any frame
-status: ASSIGNED 14ea395 (Benjamin item 4 of spec run 14ea395, section 187: chargeFrame 4 estimate; the HEAVY_HOLD wait stands in for the startup before the charge frame, a released charge continues from attackFrame = chargeFrame)
+status: DONE a3b4da0
 area: atk   deps: M0-ATK-02   size: S
 why: In Melee the charge freezes on a specific frame of the smash (hold frame). Release happens on the frame A is released (or the max). Our charge starts before startup. Check whether the startup frames count during the charge.
 spec: `chargeFrame` per smash = the frame the animation freezes on during charge. Startup before `chargeFrame` plays normally. After release, the remaining startup plays.

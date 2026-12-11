@@ -7,6 +7,5 @@
 M1-ATK-09b	M1-ATK-09b	-	Lucas
 M1-DEF-01a	M1-DEF-01a	-	Lucas
 M1-DEF-01b	M1-DEF-01b	M1-DEF-01a	Lucas
-M1-ATK-07	M1-ATK-07	-	Benjamin
 M1-ATK-06	M1-ATK-06	M1-ATK-07	Benjamin
 M1-CPU-05	M1-CPU-05	M1-ATK-06	Benjamin

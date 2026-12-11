@@ -5705,8 +5705,8 @@ function acLandAt(fighter, move, L, heavy = false) {
   const U = firstHit(['ArrowRight'], 3, 'fsmash'), C = firstHit([], 8 + 20, 'fsmash');
   const cf = atk.fsmash.chargeFrame;
   const cfOk = ['fsmash', 'usmash', 'dsmash'].every(k => Number.isInteger(atk[k].chargeFrame) && atk[k].chargeFrame >= 2 && atk[k].chargeFrame <= atk[k].startup);
-  todo('M1-ATK-07: fsmash / usmash / dsmash have an integer chargeFrame in [2, startup] (`attacks`)', cfOk, JSON.stringify(['fsmash', 'usmash', 'dsmash'].map(k => [k, atk[k].startup, atk[k].chargeFrame])));
-  todo('M1-ATK-07: fsmash charged 20 updates hits (chargeFrame - 1) updates sooner after the release than a flick fsmash tapped 3 updates after its release',
+  check('M1-ATK-07: fsmash / usmash / dsmash have an integer chargeFrame in [2, startup] (`attacks`)', cfOk, JSON.stringify(['fsmash', 'usmash', 'dsmash'].map(k => [k, atk[k].startup, atk[k].chargeFrame])));
+  check('M1-ATK-07: fsmash charged 20 updates hits (chargeFrame - 1) updates sooner after the release than a flick fsmash tapped 3 updates after its release',
     U.type === 'fsmash' && C.type === 'fsmash' && cfOk && U.d > 0 && C.d === U.d - (cf - 1), JSON.stringify({ flick: U, charged: C, chargeFrame: cf }));
   const U2 = firstHit(['ArrowRight'], 3, 'fsmash');
   check('M1-ATK-07 (guard): an uncharged flick fsmash keeps its timing (first hit startup +- 1 updates after the release update)', U2.type === 'fsmash' && U2.d === U.d && U.d >= atk.fsmash.startup - 1 && U.d <= atk.fsmash.startup + 1, JSON.stringify({ U, startup: atk.fsmash.startup }));

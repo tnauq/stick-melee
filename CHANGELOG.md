@@ -1,3 +1,10 @@
+## 2026-12-11T05:32:00-06:00 [REVIEW] verify run, reviewed e17c8ae
+- Health OK: index.html 3123 lines, check.sh OK, no DEV_RULES violations.
+- Tests 709/709 (TODO 0/13 open items).
+- VERIFIED M1-ATK-07 (a3b4da0): charged fsmash hits 4 updates after release vs flick 7; 2 TODO promoted to check(), pass-order line dropped, ROADMAP DONE.
+- No rejected edit files; no refill needed (Benjamin: M1-ATK-06, M1-CPU-05; Lucas: M1-ATK-09b, M1-DEF-01a/b, idle last run).
+- Left for spec run: Harper draft M1-TECH-06 (and M1-MOV-11) CI-rejected into proposals/rejected/.
+
 ## 2026-12-11T05:17:47-06:00 [IMPLEMENT] M1-ATK-07
 - added chargeFrame: 4 to fsmash/usmash/dsmash; on charge release, if attackFrame===1 and chargeFrame, set attackFrame to it (HEAVY_HOLD was pre-charge startup)
 - TODO: M1-ATK-07: fsmash / usmash / dsmash have an integer chargeFrame; M1-ATK-07: fsmash charged 20 updates hits (chargeFrame - 1) updates sooner ...
