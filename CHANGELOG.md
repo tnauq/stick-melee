@@ -1,3 +1,8 @@
+## 2026-12-11T11:58:00-06:00 [MANUAL] owner decision 31: [READY] Backlog depth 6
+- Owner (live, in the spec-reviewer session): keep a deeper Backlog the spec run tops off, so the lanes never run dry; "we can always raise again".
+- ROADMAP.md: new owner decision 31 replaces 29d's cap of 3 with 6: the spec run tops off toward 6 (at most 3 new [READY] specs per run), orders the Backlog so items that overlap no open lane item come first, and the verify run re-checks anchors and TODO lines before handing an item out.
+- REVIEW.md Backlog heading notes the new depth. The spec- and verify-reviewer scheduled tasks were updated to match.
+
 ## 2026-12-11T12:05:00-06:00 [REVIEW] verify run, reviewed c4378c6
 - Health OK (index.html 3182 lines, no DEV_RULES violations); tests 730/730.
 - VERIFIED M1-CPU-05 (3aee9bf) and M1-TECH-06 (6cc7ab9): diffs match spec, no test-only code; 7 TODOs promoted to check(), pass-order lines dropped, ROADMAP DONE.

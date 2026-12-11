@@ -84,7 +84,7 @@ Items M1-ATK-09b, M1-DEF-01a, M1-ATK-07, M1-DEF-01b (item 1) and M1-ATK-06 (item
 - Done when: section 189: `level 10 ... survival DI every time (58 deg)`, `level 6 ... survival DI in 25-65%`, `level 10 ... at 20% (KB 93 < 100): combo DI (28.4 deg)` and `fsmash ... KOs a level-10 CPU that DIs at >= 10 points more than the no-DI KO %` pass; the check() level-1 guard keeps passing; section 19 KO table unchanged; section 124 CPU-level checks (monotone rows: `di` is now a number) and the CPU fuzz pass. G1, G2.
 - Verify run 85aac0c: rejected twice (161911, 162027) only because section 124 compared the boolean `di`; test fixed, the edit as written passes. Resubmit unchanged.
 
-## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist)
+## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 6, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
 71. M1-CPU-01b3: DONE 7bdaa5f (verified spec run 6a14c3b).
 72. M1-ATK-03: DONE 14aeda8 (verified spec run 3f4c89c).
