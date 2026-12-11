@@ -102,11 +102,10 @@ function controlPlayer(p, inp) {
   if (p.shielding && p.onGround && !attacking) {
     if (inp.attackPressed) { startAction(p, 'grab'); return; }
     if (inp.sideEdge) { startAction(p, 'roll', { dir: inp.sideEdge }); return; }
-    if (inp.downEdge) {
-      // Shield drop: on a soft platform, down out of shield drops through instead of spot dodging.
-      if (p.onSoft) { p.shielding = false; p.dropT = 8; p.onGround = false; p.y += 2; p.vy = 1; return; }
-      startAction(p, 'spotdodge'); return;
-    }
+    // M1-MOV-07b: shield drop = analog stick inside the SHIELD_DROP_Y band (slow press / notch) or a keyboard down press; a flick past the band = spot dodge
+    const sdBand = inp.analog && inp.stickY >= SHIELD_DROP_Y[0] && inp.stickY < SHIELD_DROP_Y[1];
+    if (p.onSoft && (sdBand || (inp.downEdge && !inp.analog))) { p.shielding = false; p.dropT = 8; p.onGround = false; p.y += 2; p.vy = 1; return; }
+    if (inp.downEdge) { startAction(p, 'spotdodge'); return; }
   }
   // Dedicated grab (Z). In the air Z is a light neutral-air.
   let jcGrab = false; if (inp.grabPressed && p.onGround && p.jumpsquat > 0 && !attacking && !p.pending) { p.jumpsquat = 0; jcGrab = true; }
