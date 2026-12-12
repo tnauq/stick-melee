@@ -35,6 +35,12 @@ function chooseAttack(p, inp, kind, heavy) {
   return ['jab', false];
 }
 
+function airJumpVel(p) {   // M1-MOV-13: s.airJumpHeights[i] = rise (units) of the i-th air jump; fighters without it keep s.dj
+  const h = p.s.airJumpHeights;
+  if (!h || !h.length) return p.s.dj;
+  const i = Math.max(0, Math.min(h.length - 1, p.s.airJumps - p.jumps)), g = p.s.gravity;
+  return -(g / 2 + Math.sqrt(g * g / 4 + 2 * g * h[i]));   // rise exactly h under the sim's "vy += g, then y += vy"
+}
 function wallJump(p) {
   emit('sfx', 'jump'); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
   p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
@@ -225,7 +231,7 @@ function controlPlayer(p, inp) {
   } else if (inp.jumpPressed && !p.onGround && p.jumps > 0 && !attacking && !p.pending) {
     p.djCancel = { t: DJ_CANCEL, vy: p.vy }; p.djRise = true;
     emit('sfx', 'jump');
-    p.vy = p.s.dj;
+    p.vy = airJumpVel(p);
     p.jumps--;
     p.fastFalling = false;
   }
