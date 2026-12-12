@@ -6259,7 +6259,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const L = land('left'), R = land('right'), P = land('place'), K = land('none');
   const ui = tryVal(() => { const g = bootTraining('stand'); const tr = g.opt('training'); const def = tr.tech; g.tapBtn('p-tech'); const one = tr.tech, label = g.el('p-tech').textContent;
     g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); return { def, one, label, reset: tr.tech, list: g.opt('TRAINING_TECH'), MI: g.opt('MENU_ITEMS').paused }; });
-  todo('M1-CPU-10a: training Tech option: 20 tumble landings of the training CPU give techroll:-1 x20 for "left", techroll:1 x20 for "right", tech x20 for "place", knockdown x20 for "none"; training.tech defaults to "cpu", p-tech steps it to "none" ("Tech: none"), startMatch resets it, TRAINING_TECH lists the 5 modes, MENU_ITEMS.paused has p-tech',
+  check('M1-CPU-10a: training Tech option: 20 tumble landings of the training CPU give techroll:-1 x20 for "left", techroll:1 x20 for "right", tech x20 for "place", knockdown x20 for "none"; training.tech defaults to "cpu", p-tech steps it to "none" ("Tech: none"), startMatch resets it, TRAINING_TECH lists the 5 modes, MENU_ITEMS.paused has p-tech',
     L['techroll:-1'] === 20 && R['techroll:1'] === 20 && P.tech === 20 && K.knockdown === 20 && !!ui && ui.def === 'cpu' && ui.one === 'none' && ui.label === 'Tech: none' && ui.reset === 'cpu' && JSON.stringify(ui.list) === JSON.stringify(['cpu', 'none', 'place', 'left', 'right']) && ui.MI.includes('p-tech'),
     JSON.stringify({ L, R, P, K, ui }));
 }

@@ -1,3 +1,10 @@
+## 2026-12-11T23:32:58-06:00 [REVIEW] verify run, reviewed bb636ac
+- Health OK (index.html 3278 lines, no DEV_RULES violations); tests 764/764 (1 TODO line promoted), todo 0/8.
+- Verified: M1-CPU-10a (45c959c); tools/browser-check.js OK, training pause menu fits 844x390 / 667x375.
+- Rejected edit files: none. Lucas delivered nothing last implementer run (items 10, 11 open); no Harper draft.
+- Moved M1-CPU-10b from the Backlog to Benjamin (item 12; 7 anchors unique, TODO line still failing).
+- [READY] left: 3 (M1-HIT-04d, M1-MOV-09, M1-CPU-09a); top-off is for the spec run.
+
 ## 2026-12-11T23:12:48-06:00 [IMPLEMENT] M1-CPU-10a
 - Added training.tech option (cpu/none/place/left/right) for CPU tumble tech practice
 - Added TRAINING_TECH constant, p-tech button, menu entry, startMatch reset, bindTap cycle

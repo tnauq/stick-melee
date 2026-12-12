@@ -1,15 +1,17 @@
 # Stick Melee Review
-Reviewed commit: 1014e4b   Review time: 2026-12-11T22:30:00-06:00   Run: verify
+Reviewed commit: bb636ac   Review time: 2026-12-11T23:32:30-06:00   Run: verify
 Last spec run: 8c9e894
-Health: OK (index.html 3260 lines, was 3240; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 763/763 (todo 0/9 open lines)
-Roadmap: M0 48/49, M1 108/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-HUD-04 DONE; M1-HIT-04: parts b, c, e DONE, d open)
+Health: OK (index.html 3278 lines, was 3260; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 764/764 (todo 0/8 open lines)
+Roadmap: M0 48/49, M1 108/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-CPU-10: part a DONE, b assigned; M1-HIT-04: parts b, c, e DONE, d open)
 DEV_RULES violations since 8c9e894: none (implementer commits since then only create edits/ and proposals/ files).
-Backlog: 4 [READY] (90, 96-98). Backlog short: the 4 [READY] items left after moving 91 / 93-95 into the lanes plus 3 new ones (96-98); the other unblocked M1 TODO items are CPU behaviours that each need their own measurement first (M1-CPU-04 movement tech, -06 edgeguards, -07 combos, -08b shield drop, -09b ledge-dash; M1-CPU-08's fsmash punish is not reachable at HEAD, see ROADMAP); next spec run.
+Backlog: 3 [READY] (90, 96, 98). Backlog short; the other unblocked M1 TODO items are CPU behaviours that each need their own measurement first (M1-CPU-04 movement tech, -06 edgeguards, -07 combos, -08b shield drop, -09b ledge-dash; M1-CPU-08's fsmash punish is not reachable at HEAD, see ROADMAP); next spec run.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M1-CPU-10a | VERIFIED 45c959c | Diff matches item 9 (7 blocks, cpuTech line kept, no test-only code). Section 211: 20 / 20 for left, right, place, none; promoted to check(). Headless Chromium training pause: p-tech visible, p-menu bottom 344 of 390 and 339 of 375; tools/browser-check.js OK. |
+| STATE.md "Last implementer run" 39472e5 | Lucas idle | Benjamin delivered; nothing from Lucas (items 10, 11 still open) and no Harper draft (owner decision 30). |
 | M1-HUD-04d | VERIFIED 7c751e5 | Diff matches item 8 (8 blocks, no test-only code). Section 207 TODO-PASS, promoted to check(). Headless Chromium training pause: p-input fits, p-menu bottom 313 of 390 and 308 of 375; tools/browser-check.js OK. |
 | M1-HIT-04c | VERIFIED c9d5dd4 | Diff matches item 5 (6 blocks, no test-only code). Section 205: frozen 61 / 110 updates at 1% / 100%, slides 22.3 in 20 updates, mashing 42 vs 110, normal / second freeze hit breaks it; 4 lines promoted to check(). |
 | M1-HIT-04b | VERIFIED 6b96b78 | Diff matches item 4 (ACTIONS stunned, stunFrames 40 + 0.6 x %, applyHit stun block before the sleep block keeps vy, stepAction / actionInput / actionPose; no test-only code). Section 204: stunned 41 / 100 updates, airborne victim lands; promoted to check(). New guard (204): mashing ends a 100% stun in 38 vs 100 updates; a 10-dmg hit 20 updates in ends it (hitstun 60). |
@@ -19,10 +21,10 @@ Backlog: 4 [READY] (90, 96-98). Backlog short: the 4 [READY] items left after mo
 | Seams / play-test | no new finding | index.html diff e60b00a..8c9e894 = M1-MOV-13, M1-HIT-04b, M1-HIT-04e (all verified). Stun block returns before applyHit's launch, so item 11's `victim.zap` (set later, on the normal path) never marks a stun hit; a hit on a stunned victim takes the normal path and clears the action (new guard). Items 8 / 9 and [READY] 97 insert after the same startMatch / bindTap lines without changing them, so their SEARCH texts stay unique in any order. Fuzz, 2P / pad fuzz, KO table pass. |
 | STATE.md "Last implementer run": f70015d, 40cf432; drafts 1/1; idle none | OK | Both lanes delivered; Harper's draft failed CI on its marker format (`=======` instead of `>>>>>>> ANCHOR`). |
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-10a (item 9); Lucas = M1-ART-02a (item 10), M1-ART-02b (item 11); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = M1-CPU-10b (item 12); Lucas = M1-ART-02a (item 10), M1-ART-02b (item 11); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: e60b00a (item 5); 8c9e894 (items 8-11, specs from spec run e60b00a, every anchor re-checked once at 8c9e894). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (the poses of items 4 and 5). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html (items 5, 8-11: re-checked at 8c9e894) and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = `hitTest` (index-04), the hit loop and the line after the per-player loop in simStep (index-09), three `applyHit(` calls in stepAction (index-07); item 2 = `pushStale` and applyHit's crouch-cancel comment (index-05), ACTIONS / stepAction (index-07), actionPose (index-04), actionInput (index-08); item 3 = drawStick's two shield colour lines (index-04); item 4 = see its Lane line; item 5 = the `respawn:` ACTIONS line (index-07), the `sleepFrames` line, applyHit's crouch-cancel comment and its `  victim.fastFalling = false;` line (index-05), actionInput's knockdown line (index-08), actionPose's `case 'shieldbreak': {` (index-04); item 6 = `function wallJump(p) {` and `    p.vy = p.s.dj;` (index-06). No two items replace the same line: items 4 and 5 only insert next to lines the other leaves unchanged, so every SEARCH text stays unique whichever lands first.
-Items M1-ATK-10 (dd59664), M1-DEF-02b (b10c795), M1-HIT-04b (6b96b78) and M1-HIT-04e (6478b03) are DONE (verified): do not resubmit them. M1-HIT-04c (c9d5dd4) and M1-HUD-04d (7c751e5) are DONE too. Open this pass: items 9, 10, 11.
+Items M1-ATK-10 (dd59664), M1-DEF-02b (b10c795), M1-HIT-04b (6b96b78) and M1-HIT-04e (6478b03) are DONE (verified): do not resubmit them. M1-HIT-04c (c9d5dd4) and M1-HUD-04d (7c751e5) are DONE too, as is M1-CPU-10a (45c959c). Open this pass: items 10, 11, 12.
 
 ### 1. M1-EDGE-12: test all hits after every player has stepped (ROADMAP M1-EDGE-12; owner decision 32a)
 - Lane: Benjamin | After: none (edit sites: `hitTest` in `view/index-04.txt`, simStep's hit loop and the line after the per-player loop in `view/index-09.txt`, three `applyHit(` lines in stepAction in `view/index-07.txt`; items 2 and 3 touch none of these lines)
@@ -151,6 +153,31 @@ Items M1-ATK-10 (dd59664), M1-DEF-02b (b10c795), M1-HIT-04b (6b96b78) and M1-HIT
      ```
 - Pitfall: (a) block 1 is on the normal hit path only (shielded, sleep and jab-reset hits return before it), and `p.hitstun > 0` keeps an old `zap` from showing during a later shield hit's hitlag; (b) the block stays inside the body transform (before `  ctx.restore();`) so the skeleton follows the body; (c) do not touch hitlag itself.
 - Done when: section 212's `M1-ART-02b:` TODO line passes (10-dmg electric hit: H 9, drawn on some but not all hitlag frames, none after; a plain hit never). G1, G2.
+### 12. M1-CPU-10b: training "DI" option (ROADMAP M1-CPU-10, part b; spec run 8c9e894; section 214; moved from Backlog 97 at verify run bb636ac)
+- Lane: Benjamin | After: M1-CPU-10a (landed 45c959c; all 7 anchors occur once at bb636ac)
+- Why: section 214 at 8c9e894: a training dummy (cpuMode 'stand') never DIs (the DI dice in cpuThink skip `dummy`): a 45-degree hit launches it at 45.0 whatever the player wants to practise. Measured with a scripted stick: full stick toward the attacker gives 57.7, away 32.3.
+- Change (7 blocks):
+  1. `view/index-01.txt`. SEARCH the training line as item 9 leaves it: `const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null, tech: 'cpu' };` -> REPLACE the same line with `, di: 'cpu'` added after `tech: 'cpu'`.
+  2. Same chunk. SEARCH `const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];` -> REPLACE with the original line followed by `const TRAINING_DI = ['cpu', 'none', 'in', 'out'];   // M1-CPU-10b: the training CPU's DI ('cpu' = its level's dice; in / out = full stick toward / away from the opponent)`
+  3. Same chunk (HTML). SEARCH `  <button id="p-tech" class="hidden">Tech: cpu</button>` -> REPLACE with the original line followed by `  <button id="p-di" class="hidden">DI: cpu</button>`
+  4. `view/index-11.txt`. SEARCH `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-menu'],` -> REPLACE `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-menu'],`
+  5. Same chunk (startMatch). SEARCH `  show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;` -> REPLACE with the original line followed by `  show('p-di', gameMode === 'training'); training.di = 'cpu'; { const b = document.getElementById('p-di'); if (b) b.textContent = 'DI: cpu'; }   // M1-CPU-10b`
+  6. Same chunk. SEARCH `bindTap('p-cpumode', () => {` -> REPLACE with these 6 lines followed by the original line:
+     ```
+     bindTap('p-di', () => {   // M1-CPU-10b
+       if (gameMode !== 'training') return;
+       training.di = TRAINING_DI[(TRAINING_DI.indexOf(training.di) + 1) % TRAINING_DI.length];
+       const btn = document.getElementById('p-di');
+       if (btn) btn.textContent = 'DI: ' + training.di;
+     });
+     ```
+  7. `view/index-09.txt` (cpuThink). SEARCH `  if (c.onGround) M.giveUp = false;` -> REPLACE with these 2 lines (2 spaces of indent) followed by the original line:
+     ```
+       const tdi = gameMode === 'training' ? training.di : 'cpu';   // M1-CPU-10b: the training DI option replaces the level's DI (any cpuMode)
+       if (tdi !== 'cpu' && c.diPending) { const td = Math.sign(t.x - c.x) || -c.facing; cpuStick(inp, tdi === 'in' ? td : tdi === 'out' ? -td : 0, 0); }
+     ```
+- Pitfall: (a) block 7 goes AFTER the existing DI block (its anchor is the line after it), so it overrides the level's DI stick; (b) `applyDI` reads `c.input` on the last hitlag update; cpuThink runs before the player loop, so nothing else is needed; (c) 'in' / 'out' are horizontal toward / away from the opponent `t`, not screen left / right.
+- Done when: section 214's `M1-CPU-10b:` TODO line passes (cpuMode stand and cpu: in > none + 5 degrees, out < none - 5, none = 45.0; default 'cpu', p-di steps to 'none' with "DI: none", startMatch resets, TRAINING_DI, p-di right after p-tech). G1, G2, G4 (MENU_ITEMS), G3 (pause menu at 844x390 / 667x375: reviewer re-runs tools/browser-check.js).
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 6, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
@@ -196,31 +223,7 @@ Items M1-ATK-10 (dd59664), M1-DEF-02b (b10c795), M1-HIT-04b (6b96b78) and M1-HIT
      ```
 - Pitfall: (a) the moonwalk branch must come FIRST in the ground chain (block 4 puts it there): at (0, 1) mx is 0 and the old chain would end the dash; (b) do not touch `p.facing` or `p.dashT` (except at MOONWALK_MAX) inside it; (c) keyboard input (`inp.analog` false) keeps sliding: section 32 'Down while dashing = slide' must keep passing; analog down while RUNNING still slides (section 213 guard); (d) the CPU's input has `analog: true`, so a CPU never slides out of an initial dash either; that is intended.
 - Done when: section 213's `M1-MOV-09:` TODO line passes (facing 1 throughout, no action, >= 20 units back from the furthest point; the formula gives about 60) and its guard plus section 32 keep passing. G1, G2. Phone: a curved swipe through the bottom of the touch stick does it (the test uses the touch stick).
-97. [READY] M1-CPU-10b: training "DI" option (ROADMAP M1-CPU-10, part b; spec run 8c9e894; section 214)
-- Lane: Benjamin (chain) | After: M1-CPU-10a (blocks 1, 3, 4 quote lines as item 9 leaves them; blocks 2, 5, 6 search lines items 8 / 9 only insert after, so they stay unique)
-- Why: section 214 at 8c9e894: a training dummy (cpuMode 'stand') never DIs (the DI dice in cpuThink skip `dummy`): a 45-degree hit launches it at 45.0 whatever the player wants to practise. Measured with a scripted stick: full stick toward the attacker gives 57.7, away 32.3.
-- Change (7 blocks):
-  1. `view/index-01.txt`. SEARCH the training line as item 9 leaves it: `const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null, tech: 'cpu' };` -> REPLACE the same line with `, di: 'cpu'` added after `tech: 'cpu'`.
-  2. Same chunk. SEARCH `const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];` -> REPLACE with the original line followed by `const TRAINING_DI = ['cpu', 'none', 'in', 'out'];   // M1-CPU-10b: the training CPU's DI ('cpu' = its level's dice; in / out = full stick toward / away from the opponent)`
-  3. Same chunk (HTML). SEARCH `  <button id="p-tech" class="hidden">Tech: cpu</button>` -> REPLACE with the original line followed by `  <button id="p-di" class="hidden">DI: cpu</button>`
-  4. `view/index-11.txt`. SEARCH `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-menu'],` -> REPLACE `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-menu'],`
-  5. Same chunk (startMatch). SEARCH `  show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;` -> REPLACE with the original line followed by `  show('p-di', gameMode === 'training'); training.di = 'cpu'; { const b = document.getElementById('p-di'); if (b) b.textContent = 'DI: cpu'; }   // M1-CPU-10b`
-  6. Same chunk. SEARCH `bindTap('p-cpumode', () => {` -> REPLACE with these 6 lines followed by the original line:
-     ```
-     bindTap('p-di', () => {   // M1-CPU-10b
-       if (gameMode !== 'training') return;
-       training.di = TRAINING_DI[(TRAINING_DI.indexOf(training.di) + 1) % TRAINING_DI.length];
-       const btn = document.getElementById('p-di');
-       if (btn) btn.textContent = 'DI: ' + training.di;
-     });
-     ```
-  7. `view/index-09.txt` (cpuThink). SEARCH `  if (c.onGround) M.giveUp = false;` -> REPLACE with these 2 lines (2 spaces of indent) followed by the original line:
-     ```
-       const tdi = gameMode === 'training' ? training.di : 'cpu';   // M1-CPU-10b: the training DI option replaces the level's DI (any cpuMode)
-       if (tdi !== 'cpu' && c.diPending) { const td = Math.sign(t.x - c.x) || -c.facing; cpuStick(inp, tdi === 'in' ? td : tdi === 'out' ? -td : 0, 0); }
-     ```
-- Pitfall: (a) block 7 goes AFTER the existing DI block (its anchor is the line after it), so it overrides the level's DI stick; (b) `applyDI` reads `c.input` on the last hitlag update; cpuThink runs before the player loop, so nothing else is needed; (c) 'in' / 'out' are horizontal toward / away from the opponent `t`, not screen left / right.
-- Done when: section 214's `M1-CPU-10b:` TODO line passes (cpuMode stand and cpu: in > none + 5 degrees, out < none - 5, none = 45.0; default 'cpu', p-di steps to 'none' with "DI: none", startMatch resets, TRAINING_DI, p-di right after p-tech). G1, G2, G4 (MENU_ITEMS), G3 (pause menu at 844x390 / 667x375: reviewer re-runs tools/browser-check.js).
+97. M1-CPU-10b: moved to the pass as item 12 (verify run bb636ac).
 98. [READY] M1-CPU-09a: the CPU avoids a covered ledge getup at level >= 7 (ROADMAP M1-CPU-09, part a; spec run 8c9e894; section 215)
 - Lane: Lucas (independent) | After: none (edit sites: the `const COMBO_DI_KB` line in `view/index-08.txt` and the ledge branch of cpuThink in `view/index-09.txt`; no open or [READY] item touches them; [READY] 97 edits another cpuThink line)
 - Why: section 215 at 8c9e894: cpuThink's ledge branch picks getup / roll / attack / jump uniformly at every level: with the opponent standing ready 45 units in from the ledge a level 10 CPU still got up 7 / 40 and ledge-attacked 10 / 40. ROADMAP M1-CPU-09: level >= 7 avoids covered options (roll or ledge jump when covered).
