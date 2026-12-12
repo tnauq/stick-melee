@@ -99,7 +99,9 @@ function cpuThink(c, t) {
   // Store a delayed view of the target for reactive choices
   while (M.delay.length > rf) M.delay.shift();   // M1-CPU-02: a lower level (smaller reactFrames) shortens the queue
   const delayed = M.delay.length >= rf ? M.delay.shift() : null;
-  M.delay.push({ x: t.x, y: t.y, attackFrame: t.attackFrame, attackType: t.attackType, onGround: t.onGround, vy: t.vy, shielding: t.shielding });
+  M.delay.push({ x: t.x, y: t.y, attackFrame: t.attackFrame, attackType: t.attackType, onGround: t.onGround, vy: t.vy, shielding: t.shielding, act: t.action ? t.action.type : null });   // M1-CPU-06c: act = the target's action type, seen reactFrames late through `view`
+  const tLedgeOpt = t.ledge || !!(t.action && (t.action.type === 'ledgegetup' || t.action.type === 'ledgeroll'));   // M1-CPU-06c: hanging, or getting up / rolling in from the ledge
+  if (!tLedgeOpt || !cpuEnabled) M.lpGo = null; else if (M.lpGo == null) M.lpGo = !dummy && cpuLevelNum() >= 7 && Math.random() < CPU_LPUNISH[cpuLevelNum() - 1];   // one dice per hang
   const view = delayed;   // M1-CPU-02: reactive reads see the target as it was reactFrames ago, null until that much history exists; own body, spacing (dist / ad from t) and recovery stay live
   if (!c.diPending) M.diMode = null; else if (!dummy && cpuEnabled && M.diMode == null) M.diMode = Math.random() < cpuLv().di ? (cpuLevelNum() >= 8 && c.lastKB < COMBO_DI_KB ? 'combo' : 'survival') : 'none';   // M1-CPU-05: one decision per hit
   if (!dummy && cpuEnabled && (M.diMode === 'survival' || M.diMode === 'combo')) {
@@ -209,6 +211,11 @@ function cpuThink(c, t) {
     if (++M.wdT > 15) M.wdo = 0;
     else if (c.onGround && c.jumpsquat === 0 && !M.wdJ) { inp.jump = inp.jumpPressed = true; M.wdJ = true; }
     else if (!c.onGround) { cpuStick(inp, -M.wdo * 0.9, 0.45); inp.shield = true; M.wdo = 0; }
+  } else if (cpuEnabled && M.lpGo && tLedgeOpt && (!t.ledge || t.ledgeT <= LEDGE_INV + 8) && c.onGround && actionable(c) && c.stocks > 0 && t.stocks > 0) {   // M1-CPU-06c: wait LEDGE_PUNISH_X in from the target's ledge (only while its ledge intangibility lasts, + 8); down-smash as its getup / roll intangibility runs out
+    const side = ledgeSide(t), spot = (side < 0 ? stage.x : stage.x + stage.w) - side * LEDGE_PUNISH_X, off = spot - c.x;
+    if (Math.abs(off) > 10) cpuStick(inp, Math.sign(off) * (Math.abs(off) > 40 ? 1 : 0.5), 0);
+    const a = t.action;
+    if (view && (view.act === 'ledgegetup' || view.act === 'ledgeroll') && a && a.inv && a.t >= a.inv[1] - 8 && !c.shielding) { cpuStick(inp, 0, 0); inp.cstick = { x: 0, y: 1 }; }   // C-stick down = down-smash; its circles at +-40 cover the getup (34 in) and the roll (90 in) end spots
   } else if (cpuEnabled && !c.ledge && c.stocks > 0 && t.stocks > 0 && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless) {
     const dist = t.x - c.x;
     const ad = Math.abs(dist);
