@@ -1,3 +1,12 @@
+## 2026-12-11T20:50:00-06:00 [REVIEW] spec run, reviewed 8c9e894
+- Health OK (REVIEWER=1 tools/check.sh OK, index.html 3240 lines); tests 758/758, todo 0/14; DEV_RULES violations: none.
+- Verified: M1-HIT-04b (6b96b78, section 204) and M1-HIT-04e (6478b03, section 209): diffs match the specs; TODO lines promoted, pass-order lines dropped. New guard in 204: stun mashing (38 vs 100 updates) and a hit ends the stun.
+- Rejected edit files: none. Drafts: M1-CPU-08 REJECTED (vague; measured no Stick move is OoS-punishable at HEAD: grab frame 7 vs 0-5 frames left after jab / tilts, 61-95 units apart after blocked smashes); Harper's M1-MOV-09 draft was CI-rejected (marker format), its analysis used for [READY] 96.
+- Seams: none new (stun returns before the `zap` line of item 11; items 8 / 9 / [READY] 97 only insert after shared startMatch / bindTap lines).
+- Roadmap: M1-HIT-04 parts b, e DONE; M1-HUD-04d, M1-CPU-10a, M1-ART-02a/b ASSIGNED 8c9e894; M1-MOV-09, M1-CPU-09a, M1-CPU-10b [READY]; M1-CPU-08 note (done-when not reachable yet). GDD deviations: Moonwalk, training CPU options.
+- Lanes: Benjamin = M1-HUD-04d -> M1-CPU-10a; Lucas = M1-HIT-04c, M1-ART-02a, M1-ART-02b; Harper = drafting (M1-CPU-08b, M1-CPU-09b, M1-CPU-04, M1-CPU-10c, M1-CPU-06).
+- [READY] 4/6 (3 new: 96 M1-MOV-09 section 213, 97 M1-CPU-10b section 214, 98 M1-CPU-09a section 215; plus 90). Backlog short: the remaining unblocked M1 items are CPU behaviours needing their own measurement.
+
 ## 2026-12-11T20:15:54-06:00 [IMPLEMENT] M1-HIT-04e
 - Added FIRE_PAL / DARK_PAL and effect-based pal selection in applyHit (presentation only)
 - TODO: section 209's M1-HIT-04e: TODO line (fire/darkness sparks use distinct palettes; plain hit pal null)

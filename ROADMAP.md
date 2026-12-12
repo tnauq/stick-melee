@@ -548,7 +548,7 @@ spec: Air dodge collision with soft platforms: an air dodge moving downward or a
 done when: tests on all 3 battlefield platforms: a diagonal-down air dodge from 30 above lands and slides ≥ 20 units.
 
 ### M1-MOV-09 Moonwalk
-status: TODO (review f99fd1b: the 12-06 batch moonwalk code in controlPlayer's dash branch is unreachable: rotating the stick forward -> down -> back during a dash fires the slide on the down edge (measured: 'slide' action, 0 units backward, facing 1). Needs a spec that resolves the slide-vs-moonwalk conflict before assigning) Owner decision 34a: complete in M1; the reviewer settles the slide conflict (decision 33).
+status: TODO ([READY] Backlog 96 = M1-MOV-09 moonwalk, spec run 8c9e894, section 213. Reviewer decision (owner decision 33) on the slide conflict: an ANALOG stick in the lower zone (stickY > STICK.tilt) during an initial dash is the moonwalk zone: no slide, the dash does not end, facing kept; keyboard down while dashing and analog down while RUNNING still slide (section 32 / 213 guards). Harper's draft proposals/rejected/20261212-021633-M1-MOV-09.md failed CI (ANCHOR markers).) Owner decision 34a: complete in M1.
 area: move   deps: M1-MOV-01   size: S
 why: A Melee technique: during an initial dash, rotating the stick through the bottom to the other side keeps backward momentum while facing forward. It is owner-approved (competitive tech), low priority.
 spec: During `dash`, if the stick moves from the dash direction through down to the opposite side without crossing neutral, apply backward acceleration while keeping the dash pose and facing. The speed is capped by the fighter's dash speed × 0.5.
@@ -756,7 +756,7 @@ spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B
 done when: tests: a jump 8 frames after hitlag = cancel. A jump on frame 3 then again on frame 10 = no cancel.
 
 ### M1-HIT-04 Hitbox types: electric, fire, sleep, freeze, bury, stun
-status: ASSIGNED e60b00a (part a M1-HIT-04a DONE 4cf90ce; part b M1-HIT-04b Lucas, REVIEW item 4; part c M1-HIT-04c freeze Lucas, REVIEW item 5, from Harper's draft, section 205; part d M1-HIT-04d bury Backlog [READY] 90, section 208; part e M1-HIT-04e fire / darkness hit-spark palettes, Benjamin, REVIEW item 7, assigned dc66499, section 209; darkness/fire are visual only. All timers logged estimates, GDD deviations; owner decisions 27, 33, 34a)
+status: ASSIGNED e60b00a (part a M1-HIT-04a DONE 4cf90ce; part b M1-HIT-04b DONE 6b96b78 (verified spec run 8c9e894, section 204); part c M1-HIT-04c freeze Lucas, REVIEW item 5, from Harper's draft, section 205; part d M1-HIT-04d bury Backlog [READY] 90, section 208; part e M1-HIT-04e DONE 6478b03 (verified spec run 8c9e894, section 209); darkness/fire are visual only. All timers logged estimates, GDD deviations; owner decisions 27, 33, 34a)
 area: hit   deps: M0-HIT-02   size: M
 why: The new fighters need effects: electric (Volt, ×1.5 hitlag), fire (visual only), sleep (Puff's rest: knocks out to sleep if the victim doesn't get KO'd? [verify: that's sing]; we use sleep as a status from a dedicated move), freeze (ice block, Twins), bury (Golem down-B), stun (paralysis, Shade?).
 spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'freeze' | 'bury' | 'stun' | 'darkness'. Each has a status timer formula and a pose. Mashing reduces sleep, freeze, bury and stun. Each status has a distinct visual effect.
@@ -931,21 +931,21 @@ spec: A combo table per fighter: (starter, % range, follow-up). Tech chase: on a
 done when: tests: a level-10 Stick CPU lands a 2+ hit true combo after a dthrow at 30-60% in ≥ 30% of attempts. Tech chase success ≥ 40% at level 10.
 
 ### M1-CPU-08 CPU shield behaviour and OoS punishes
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: TODO (spec run 8c9e894 measured: no Stick move is punishable out of shield today: after a blocked jab / ftilt / utilt the attacker has 0 / 3 / 5 frames left (grab hits on frame 7), and after a blocked fsmash / usmash / dsmash (8-10 frames left) shield pushback leaves the two 61-95 units apart (grab reach 54; a jump-OoS aerial does not reach). The fsmash target in 'done when' needs longer Melee-like smash recovery or another OoS option first: revisit with the frame-data audit / M2 kits. The level >= 8 shield drop on platforms may be drafted alone as M1-CPU-08b. Draft proposals/rejected/M1-CPU-08.md.) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-DEF-04   size: S
 why: The CPU shields by chance. It doesn't punish a shielded unsafe move.
 spec: After shieldstun, if the opponent's move has more remaining frames than the CPU's fastest OoS option, punish with it (level ≥ 5). Shield drop on platforms at level ≥ 8.
 done when: test: blocking a Stick fsmash, a level-8 CPU punishes it with an OoS option ≥ 70% of the time.
 
 ### M1-CPU-09 CPU ledge options by level
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: TODO ([READY] Backlog 98 = M1-CPU-09a covered-getup avoidance at level >= 7, spec run 8c9e894, section 215; left: level 10 ledge-dash) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-MOV-10   size: S
 why: CPU ledge options are uniform random after a random wait.
 spec: Level ≥ 7: avoid options that the opponent covers (if the opponent stands at the ledge with a ready attack, choose roll or ledge jump). Level 10 uses ledge-dash.
 done when: a test with an opponent "covering" the getup: a level 10 CPU chooses getup < 20%.
 
 ### M1-CPU-10 CPU training modes extension
-status: TODO ([READY] 95 = M1-CPU-10a training Tech option none / place / left / right, section 211, spec run e60b00a; left: DI in / out, shield + OoS option, fox-trot, run away, recover high / low) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 8c9e894 (part a M1-CPU-10a training Tech option, Benjamin, REVIEW item 9, section 211; part b M1-CPU-10b training DI option [READY] Backlog 97, section 214; left: shield + OoS option, fox-trot, run away, recover high / low) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-01   size: S
 why: The training CPU modes are stand, shield, jump, attack, cpu. Melee practice needs more: "DI in, DI out, random tech, tech in place, tech left, tech right, shield + OoS option, fox-trot, run away, recover high/low".
 spec: Pause-menu training options split into CPU behaviour, DI behaviour, tech behaviour, and shield options. Each is a separate cycle button.
@@ -1265,7 +1265,7 @@ spec: Distinct poses for: initial dash (leaning, one leg up), run (cycle), run b
 done when: the pose distinctness test (M0-TEST-02) covers each new state with no new collisions.
 
 ### M1-ART-02 Status effect visuals
-status: TODO ([READY] 93 = M1-ART-02a sleep Z's / freeze ice block / stun sparks / bury mound, section 210; [READY] 94 = M1-ART-02b electric skeleton flicker during hitlag, section 212; spec run e60b00a. owner 2026-12-08: reference Melee data could not be found; use simple colourblind-safe shapes: Z's for sleep, ice outline for freeze, half-buried for bury, orbiting sparks for stun, skeleton flash for electric; not yet specified or verified by the reviewer) Owner decision 34a: each visual ships right after its M1-HIT-04 part.
+status: ASSIGNED 8c9e894 (M1-ART-02a Lucas, REVIEW item 10, was [READY] 93 = sleep Z's / freeze ice block / stun sparks / bury mound, section 210; M1-ART-02b Lucas, REVIEW item 11, was [READY] 94 = electric skeleton flicker during hitlag, section 212; spec run e60b00a. owner 2026-12-08: reference Melee data could not be found; use simple colourblind-safe shapes: Z's for sleep, ice outline for freeze, half-buried for bury, orbiting sparks for stun, skeleton flash for electric; not yet specified or verified by the reviewer) Owner decision 34a: each visual ships right after its M1-HIT-04 part.
 area: art   deps: M1-HIT-04   size: S
 spec: Sleep (floating Z's, eyes closed if the head has eyes: a closed-line), freeze (an ice block outline around the body, light blue), bury (body drawn half below the ground line with dirt marks), stun (sparks orbiting the head), electric hit (body flashes with a skeleton-style outline for 4 frames, a Melee reference). All with colourblind-safe shapes, not colour only.
 done when: render tests per status.
@@ -1309,7 +1309,7 @@ spec: A timer at the top centre (mm:ss.cc as in Melee), red and pulsing in the l
 done when: render test.
 
 ### M1-HUD-04 Training panel expansion
-status: TODO ([READY] 91 = M1-HUD-04d input display toggle + stick box, section 207; part 1 DONE 902b2e4: percent setter + speed, section 133; part 2 DONE 8b8265c: combo damage, section 151; part 3 DONE 7b351fb: frame advantage `Adv: +N`, section 153; left: the input display) Owner decision 34a: the input display is built from `p.input` now, without M3-REP-05.
+status: ASSIGNED 8c9e894 (M1-HUD-04d Benjamin, REVIEW item 8, was [READY] 91 = input display toggle + stick box, section 207; part 1 DONE 902b2e4: percent setter + speed, section 133; part 2 DONE 8b8265c: combo damage, section 151; part 3 DONE 7b351fb: frame advantage `Adv: +N`, section 153; left: the input display) Owner decision 34a: the input display is built from `p.input` now, without M3-REP-05.
 area: hud   deps: -   size: S
 spec: Training panel adds: damage of the last combo, frame advantage, the CPU's percent setter (set to any percent from the pause menu), the speed setting (×0.25, ×0.5, ×1: presentation slow-down of the whole sim, local only), and the input display toggle.
 done when: tests for the percent setter and the speed setting.

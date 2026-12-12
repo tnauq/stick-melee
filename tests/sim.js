@@ -6104,10 +6104,18 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { type0, n, act: v.action ? v.action.type : null, onGround: v.onGround }; };
   const SF = tryVal(() => { const g = boot(); return [g.opt('stunFrames')(0), g.opt('stunFrames')(100)]; });
   const z = st(0), h = st(99), air = st(0, true);
-  todo('M1-HIT-04b: a stun hit (opts.effect "stun", 1 dmg, 0 KB) puts a Stick in the "stunned" action for stunFrames(%) = round(40 + 0.6 x %) non-hitlag updates (41 at 1%, 100 at 100%, +-1); an airborne Stick is stunned too and has landed when it ends',
+  check('M1-HIT-04b: a stun hit (opts.effect "stun", 1 dmg, 0 KB) puts a Stick in the "stunned" action for stunFrames(%) = round(40 + 0.6 x %) non-hitlag updates (41 at 1%, 100 at 100%, +-1); an airborne Stick is stunned too and has landed when it ends',
     !!SF && SF[0] === 40 && SF[1] === 100 && z.type0 === 'stunned' && Math.abs(z.n - 41) <= 1 && Math.abs(h.n - 100) <= 1 && z.act === null && air.type0 === 'stunned' && air.onGround, JSON.stringify({ SF, z, h, air }));
   const pose = tryVal(() => { const g = boot(); ground(g); const v = p(g, 0), ap = g.opt('actionPose'); const out = {}; for (const t of ['stunned', 'asleep', 'shieldbreak', 'knockdown']) { v.action = { type: t, t: 5, dur: 100 }; out[t] = JSON.stringify(ap(v)); } return out; });
-  todo('M1-HIT-04b: actionPose gives "stunned" its own pose (not null, differs from asleep / shieldbreak / knockdown)', !!pose && pose.stunned !== 'null' && pose.stunned !== undefined && ['asleep', 'shieldbreak', 'knockdown'].every(t => pose[t] !== pose.stunned), JSON.stringify(pose));
+  const stm = (mash, brk) => tryVal(() => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const v = p(g, 0), a = p(g, 1); v.hp = 99; a.x = v.x + 30; a.facing = -1; g.opt('applyHit')(a, v, 1, 0, 361, 0, { effect: 'stun' }); let n = 0, B = null;
+    for (let f = 0; f < 300 && v.action && v.action.type === 'stunned'; f++) { if (brk && f === 20) { g.opt('applyHit')(a, v, 10, 40, 361, 100, {}); B = { act: v.action ? v.action.type : null, hitstun: v.hitstun }; break; }
+      if (mash) g.keys.KeyJ = f % 2 === 0; const hs = v.hitstop; g.update(); if (!hs) n++; }
+    g.keys.KeyJ = false; return { n, B }; });
+  const SM = { still: stm(false), mashed: stm(true), brk: stm(false, true) };
+  check('M1-HIT-04b (guard, review 8c9e894): mashing A every other update ends a 100% stun in under 0.6x the time; a normal hit (10 dmg, bkb 40) 20 updates in ends the stun (no action, hitstun > 0)',
+    !!SM.still && !!SM.mashed && !!SM.brk && SM.mashed.n > 0 && SM.mashed.n < 0.6 * SM.still.n && !!SM.brk.B && SM.brk.B.act === null && SM.brk.B.hitstun > 0, JSON.stringify(SM));
+  check('M1-HIT-04b: actionPose gives "stunned" its own pose (not null, differs from asleep / shieldbreak / knockdown)', !!pose && pose.stunned !== 'null' && pose.stunned !== undefined && ['asleep', 'shieldbreak', 'knockdown'].every(t => pose[t] !== pose.stunned), JSON.stringify(pose));
 }
 
 // ---------- 205. ROADMAP M1-HIT-04c: freeze hits (Harper draft, spec run e60b00a; estimate, GDD deviations "Freeze") ----------
@@ -6215,7 +6223,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     g.opt('applyHit')(a, v, 8, 30, 361, 50, eff ? { effect: eff } : {}); const ev = g.opt('simEvents').filter(e => e[0] === 'particles' && e[1].length >= 5).pop();
     return { pal: ev ? ev[1][4] : 'none', hp: v.hp, kb: +v.lastKB.toFixed(3), hs: v.hitstop }; });
   const N = spark(), F = spark('fire'), D = spark('darkness');
-  todo('M1-HIT-04e: a fire hit\'s hit-spark particles use FIRE_PAL [#ff7a1a, #ffd23f, #fff4c2], a darkness hit\'s DARK_PAL [#6a2bb0, #20103a, #c9a0ff]; damage, KB and hitlag equal a plain hit\'s',
+  check('M1-HIT-04e: a fire hit\'s hit-spark particles use FIRE_PAL [#ff7a1a, #ffd23f, #fff4c2], a darkness hit\'s DARK_PAL [#6a2bb0, #20103a, #c9a0ff]; damage, KB and hitlag equal a plain hit\'s',
     !!F && !!D && !!N && JSON.stringify(F.pal) === JSON.stringify(['#ff7a1a', '#ffd23f', '#fff4c2']) && JSON.stringify(D.pal) === JSON.stringify(['#6a2bb0', '#20103a', '#c9a0ff']) && [F, D].every(x => x.hp === N.hp && x.kb === N.kb && x.hs === N.hs), JSON.stringify({ N, F, D }));
   check('M1-HIT-04e (guard): a plain non-special hit keeps pal null', !!N && N.pal === null, JSON.stringify(N));
 }
@@ -6268,6 +6276,66 @@ function acLandAt(fighter, move, L, heavy = false) {
   const E = zap(true), N = zap(false);
   todo('M1-ART-02b: an electric hit (10 dmg) draws the #fffde0 skeleton on some but not all of its hitlag frames (flicker) and on none after; a plain hit never draws it',
     !!E && !!N && E.on > 0 && E.on < E.H && E.after === 0 && N.on === 0 && N.after === 0, JSON.stringify({ E, N }));
+}
+
+// ---------- 213. ROADMAP M1-MOV-09: moonwalk (spec run 8c9e894; reviewer decision on the slide conflict, owner decision 33) ----------
+// Measured at 8c9e894: a touch-stick rotation forward -> down-forward -> down -> down-back during Stick's initial dash starts 'slide' on the
+// down-forward frame (downEdge with |vx| >= 0.7 x dash); without the slide the stick at (0, 1) ends the dash (mx 0) and the down-back
+// frame starts a dash-back that turns the player around. The moonwalk code in the dash branch can never run (facing is flipped first).
+// Spec: an ANALOG stick below STICK.tilt during an initial dash (dashT > 0, not running) is the moonwalk zone: no slide, no dash end,
+// facing kept; stick on the back side (|x| > 0.25) accelerates backward MOONWALK_ACCEL 1.5 / update up to dash x 0.5; at most MOONWALK_MAX 20 updates.
+{
+  const rot = (backFrames, pre = 2) => tryVal(() => { const g = boot(); ground(g); const a = p(g, 0), main = g.platforms()[0]; a.x = main.x + main.w / 2; a.facing = 1; a.vx = 0;
+    g.setJoy(0, 0); steps(g, 3); const seq = [];
+    for (let i = 0; i < pre; i++) seq.push([1, 0]); seq.push([0.7, 0.7], [0, 1]); for (let i = 0; i < backFrames; i++) seq.push([-0.7, 0.7]);
+    let maxX = -1e9, faced = true, acts = new Set(); const x0 = a.x;
+    for (const [x, y] of seq) { g.setJoy(x, y); g.update(); maxX = Math.max(maxX, a.x); if (a.facing !== 1) faced = false; if (a.action) acts.add(a.action.type); }
+    g.setJoy(0, 0); return { fwd: Math.round(maxX - x0), back: Math.round(maxX - a.x), faced, acts: [...acts], vx: +a.vx.toFixed(2) }; });
+  const M = rot(16);
+  todo('M1-MOV-09: a touch-stick rotation during Stick\'s initial dash (2 updates at (1, 0), then (0.7, 0.7), (0, 1), 16 updates at (-0.7, 0.7)) moonwalks: facing stays 1 every update, no action starts (no slide), and the player ends >= 20 units behind the furthest point it reached',
+    !!M && M.faced && M.acts.length === 0 && M.back >= 20, JSON.stringify(M));
+  const run = tryVal(() => { const g = boot(); ground(g); const a = p(g, 0), main = g.platforms()[0]; a.x = main.x + 100; a.facing = 1; g.setJoy(0, 0); steps(g, 3);
+    g.setJoy(1, 0); steps(g, 16); const running = !!a.running; g.setJoy(0.7, 0.7); g.update(); const act = a.action ? a.action.type : null; g.setJoy(0, 0); return { running, act }; });
+  check('M1-MOV-09 (guard): an analog down-forward while RUNNING (16 updates at (1, 0)) still starts the slide', !!run && run.running && run.act === 'slide', JSON.stringify(run));
+}
+
+// ---------- 214. ROADMAP M1-CPU-10b: training "DI" option (spec run 8c9e894) ----------
+// Measured at 8c9e894: a training dummy (cpuMode 'stand') never DIs (cpuThink's DI dice skip `dummy`); there is no DI option.
+// Spec: training.di in TRAINING_DI = ['cpu', 'none', 'in', 'out'] (default 'cpu' = unchanged), pause button 'p-di' ("DI: <mode>",
+// training only, reset to 'cpu' by startMatch, in MENU_ITEMS.paused after 'p-tech'); while the training CPU has diPending:
+// in = full stick toward the opponent (horizontal), out = away, none = neutral; any cpuMode.
+{
+  const launch = (mode, cpuMode) => tryVal(() => { const g = bootTraining(cpuMode); const tr = g.opt('training'); if (mode) tr.di = mode; const a = p(g, 0), v = p(g, 1);
+    a.x = v.x - 30; a.facing = 1; v.hp = 60; g.opt('applyHit')(a, v, 10, 60, 45, 100); for (let f = 0; f < 30 && v.hitstop > 0; f++) g.update();
+    return Math.round(Math.atan2(-v.kbVy, v.kbVx) * 180 / Math.PI * 10) / 10; });
+  const A = {}; for (const cm of ['stand', 'cpu']) A[cm] = { none: launch('none', cm), in: launch('in', cm), out: launch('out', cm) };
+  const base = launch(null, 'stand');
+  const ui = tryVal(() => { const g = bootTraining('stand'); const tr = g.opt('training'); const def = tr.di; g.tapBtn('p-di'); const one = tr.di, label = g.el('p-di').textContent;
+    g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); return { def, one, label, reset: tr.di, list: g.opt('TRAINING_DI'), MI: g.opt('MENU_ITEMS').paused }; });
+  const ok = cm => { const r = A[cm]; return !!r && r.none !== undefined && Math.abs(r.none - base) < 0.05 && r.in > r.none + 5 && r.out < r.none - 5; };
+  todo('M1-CPU-10b: training DI option: a 45-degree hit (10 dmg, bkb 60) launches the training CPU (cpuMode stand and cpu) > 5 degrees higher with "in" (stick toward the attacker) and > 5 degrees lower with "out" than with "none" (= the dummy\'s launch today); training.di defaults to "cpu", p-di steps it to "none" ("DI: none"), startMatch resets it, TRAINING_DI lists the 4 modes, MENU_ITEMS.paused has p-di right after p-tech',
+    ok('stand') && ok('cpu') && !!ui && ui.def === 'cpu' && ui.one === 'none' && ui.label === 'DI: none' && ui.reset === 'cpu' && JSON.stringify(ui.list) === JSON.stringify(['cpu', 'none', 'in', 'out']) && ui.MI.indexOf('p-di') === ui.MI.indexOf('p-tech') + 1 && ui.MI.indexOf('p-tech') > 0,
+    JSON.stringify({ base, A, ui }));
+}
+
+// ---------- 215. ROADMAP M1-CPU-09a: the CPU avoids a covered ledge getup at level >= 7 (spec run 8c9e894) ----------
+// Measured at 8c9e894: cpuThink's ledge branch picks getup / roll / attack / jump uniformly at every level, whether or not the
+// opponent stands ready at the ledge (level 10, covered: getup + attack about half of 40 trials).
+// Spec: "covered" = the opponent is on the ground, actionable (actionable(t)) and within LEDGE_COVER_X 90 units of the ledge corner
+// on the stage side; a covered level >= 7 CPU picks only roll or jump. Level <= 6 and uncovered ledges keep the 4-way pick.
+{
+  const pick = (L, covered) => { const out = {}; for (let k = 0; k < 40; k++) { const r = tryVal(() => {
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); ground(g);
+      const h = p(g, 0), c = p(g, 1), main = g.platforms()[0];
+      c.x = main.x - 10; c.y = main.y - 10; c.vy = 2; c.vx = 0; c.onGround = false; c.action = null; c.hp = 50; g.update();
+      h.x = covered ? main.x + 45 : main.x + main.w - 60; h.facing = -1; h.vx = 0; g.setCpu(true);
+      for (let f = 0; f < 120; f++) { g.update(); h.x = covered ? main.x + 45 : main.x + main.w - 60; h.vx = 0; if (!c.ledge) return c.action ? c.action.type : 'drop'; }
+      return 'stay'; }); out[r] = (out[r] || 0) + 1; } return out; };
+  const C10 = pick(10, true), C3 = pick(3, true), U10 = pick(10, false);
+  const n = (o, k) => o[k] || 0;
+  todo('M1-CPU-09a: with the opponent standing ready 45 units in from the ledge, a level 10 CPU leaves the ledge by ledgeroll or ledgejump in 40 / 40 trials (no ledgegetup, no ledgeattack); a level 3 CPU still uses ledgegetup or ledgeattack; with the opponent across the stage a level 10 CPU uses all four options',
+    !!C10 && n(C10, 'ledgeroll') + n(C10, 'ledgejump') === 40 && n(C3, 'ledgegetup') + n(C3, 'ledgeattack') > 0 && ['ledgegetup', 'ledgeroll', 'ledgeattack', 'ledgejump'].every(k => n(U10, k) > 0),
+    JSON.stringify({ C10, C3, U10 }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
