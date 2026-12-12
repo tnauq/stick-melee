@@ -61,6 +61,7 @@ const ACTIONS = {
   ceiltech:    { dur: 18, inv: [0, 14] },
   ledgejump:   { dur: 15, inv: [1, 19] },             // ledge jump climb (Melee: intangible 1-14, airborne frame 15; 100%+: dur 20)
   respawn:     { dur: 300 },
+  buried:      { dur: 40 },                // M1-HIT-04d: stuck in the floor; startAction passes dur = buryFrames(victim %) (estimate, GDD deviations)
   frozen:      { dur: 60 },                // M1-HIT-04c: ice block; startAction passes dur = freezeFrames(victim %) (estimate, GDD deviations)
   asleep:      { dur: 90 },                // M1-HIT-04a: sleep; startAction passes dur = sleepFrames(victim %) (estimate, GDD deviations)              // M1-HIT-08: respawn platform, max 300 frames (estimate); invincible, not intangible
   stunned:     { dur: 40 },                // M1-HIT-04b: paralysis; startAction passes dur = stunFrames(victim %) (estimate, GDD deviations)
@@ -117,6 +118,7 @@ function stepAction(p) {
       break;
     }
     case 'walltech': case 'ceiltech': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; break;
+    case 'buried': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; skipPhysics = true; break;   // M1-HIT-04d: no movement at all
     case 'respawn': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.invincible = RESPAWN_INVINCIBLE; skipPhysics = true; break;   // M1-HIT-08: frozen on the platform; a CPU leaves after 20 frames (estimate)
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': case 'asleep': case 'stunned': p.vx *= 0.5; break;
     case 'getupattack': {   // M1-DEF-06b: one hit on an opponent within 60 units on either side during hitWin

@@ -1,3 +1,14 @@
+const BIND_SETS = ['1p', '2p0', '2p1'], BIND_SET_NAMES = { '1p': '1P keyboard', '2p0': 'P1 (2P)', '2p1': 'P2 (2P)' }; let bindSet = '1p', bindCapture = null, controlsOpen = false;
+function refreshControls() {
+  $('c-set').textContent = 'Set: ' + BIND_SET_NAMES[bindSet];
+  for (const a of BIND_ACTIONS) {
+    const el = $('c-' + a);
+    if (el) el.textContent = bindCapture === a ? a + ': press a key (Esc cancels)' : a + ': ' + ((activeKeymap(bindSet)[a] || []).join(' ') || '-');
+  }
+  $('c-warn').textContent = bindingConflicts(bindSet).length ? 'Conflict: ' + bindingConflicts(bindSet).join(', ') : '';
+}
+
+// slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
 const STICK = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5, kbHalf: 0.5 };
 const SHIELD_DROP_Y = [0.65, 0.75];   // M1-MOV-07b: analog shield-drop band (stickY, down = +); a flick past it = spot dodge (estimate, GDD deviations)
 function sampleP1Input(p, slot = 0) {
