@@ -1,3 +1,9 @@
+## 2026-12-12T10:16:43-06:00 [IMPLEMENT] M1-CPU-06a
+- Added CPU_HOG dice by level and HOG_DRIFT for ledge hogging against low recoveries
+- In cpuThink: detect tLow recovery, one dice per recovery, dash off edge to catch ledge, drift back, hold ledge while target recovering
+- TODO: M1-CPU-06a: level 9 >=20/40, level 10 >=28/40 hogs; no stock lost in 240 updates; level 5 never hogs
+- Deviation: none
+
 ## 2026-12-12T09:40:00-06:00 [REVIEW] verify run, reviewed eb255f1
 - Health OK (index.html 3364 lines, no DEV_RULES violations); tests 792/792, todo 0/8.
 - M1-CPU-10f VERIFIED (7ba7e2d): section 226 promoted to check(); ROADMAP M1-CPU-10 (parts a-f) DONE.
