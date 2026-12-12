@@ -756,7 +756,7 @@ spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B
 done when: tests: a jump 8 frames after hitlag = cancel. A jump on frame 3 then again on frame 10 = no cancel.
 
 ### M1-HIT-04 Hitbox types: electric, fire, sleep, freeze, bury, stun
-status: ASSIGNED e60b00a (part a M1-HIT-04a DONE 4cf90ce; part b M1-HIT-04b DONE 6b96b78 (verified spec run 8c9e894, section 204); part c M1-HIT-04c freeze DONE c9d5dd4 (verified at 1014e4b, section 205); part d M1-HIT-04d bury Backlog [READY] 90, section 208; part e M1-HIT-04e DONE 6478b03 (verified spec run 8c9e894, section 209); darkness/fire are visual only. All timers logged estimates, GDD deviations; owner decisions 27, 33, 34a)
+status: ASSIGNED e60b00a (part a M1-HIT-04a DONE 4cf90ce; part b M1-HIT-04b DONE 6b96b78 (verified spec run 8c9e894, section 204); part c M1-HIT-04c freeze DONE c9d5dd4 (verified at 1014e4b, section 205); part d M1-HIT-04d bury = Lucas, REVIEW item 20 (was [READY] 90), ASSIGNED dff0eeb, section 208; part e M1-HIT-04e DONE 6478b03 (verified spec run 8c9e894, section 209); darkness/fire are visual only. All timers logged estimates, GDD deviations; owner decisions 27, 33, 34a)
 area: hit   deps: M0-HIT-02   size: M
 why: The new fighters need effects: electric (Volt, ×1.5 hitlag), fire (visual only), sleep (Puff's rest: knocks out to sleep if the victim doesn't get KO'd? [verify: that's sing]; we use sleep as a status from a dedicated move), freeze (ice block, Twins), bury (Golem down-B), stun (paralysis, Shade?).
 spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'freeze' | 'bury' | 'stun' | 'darkness'. Each has a status timer formula and a pose. Mashing reduces sleep, freeze, bury and stun. Each status has a distinct visual effect.
@@ -931,14 +931,14 @@ spec: A combo table per fighter: (starter, % range, follow-up). Tech chase: on a
 done when: tests: a level-10 Stick CPU lands a 2+ hit true combo after a dthrow at 30-60% in ≥ 30% of attempts. Tech chase success ≥ 40% at level 10.
 
 ### M1-CPU-08 CPU shield behaviour and OoS punishes
-status: ASSIGNED 7bcc32a (part b M1-CPU-08b level >= 8 shield drop on soft platforms = Benjamin, REVIEW item 18 (was [READY] Backlog 99), section 217. Spec run 8c9e894 measured: no Stick move is punishable out of shield today: after a blocked jab / ftilt / utilt the attacker has 0 / 3 / 5 frames left (grab hits on frame 7), and after a blocked fsmash / usmash / dsmash (8-10 frames left) shield pushback leaves the two 61-95 units apart (grab reach 54; a jump-OoS aerial does not reach). The fsmash target in 'done when' needs longer Melee-like smash recovery or another OoS option first: revisit with the frame-data audit / M2 kits. The level >= 8 shield drop on platforms may be drafted alone as M1-CPU-08b. Draft proposals/rejected/M1-CPU-08.md.) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 7bcc32a (part b M1-CPU-08b level >= 8 shield drop on soft platforms DONE 286a549 (verified at verify run dff0eeb, section 217). Spec run 8c9e894 measured: no Stick move is punishable out of shield today: after a blocked jab / ftilt / utilt the attacker has 0 / 3 / 5 frames left (grab hits on frame 7), and after a blocked fsmash / usmash / dsmash (8-10 frames left) shield pushback leaves the two 61-95 units apart (grab reach 54; a jump-OoS aerial does not reach). The fsmash target in 'done when' needs longer Melee-like smash recovery or another OoS option first: revisit with the frame-data audit / M2 kits. The level >= 8 shield drop on platforms may be drafted alone as M1-CPU-08b. Draft proposals/rejected/M1-CPU-08.md.) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-DEF-04   size: S
 why: The CPU shields by chance. It doesn't punish a shielded unsafe move.
 spec: After shieldstun, if the opponent's move has more remaining frames than the CPU's fastest OoS option, punish with it (level ≥ 5). Shield drop on platforms at level ≥ 8.
 done when: test: blocking a Stick fsmash, a level-8 CPU punishes it with an OoS option ≥ 70% of the time.
 
 ### M1-CPU-09 CPU ledge options by level
-status: ASSIGNED e17af88 (M1-CPU-09a covered-getup avoidance at level >= 7 = Lucas, REVIEW item 14 (was [READY] 98, spec run 8c9e894; its covered test moved to level 9 at spec run e17af88), section 215; M1-CPU-09b level 10 ledge-dash when covered = [READY] Backlog 101, spec run e17af88, section 219) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED e17af88 (M1-CPU-09a covered-getup avoidance at level >= 7 DONE c9478a3 (verified at verify run dff0eeb, section 215); M1-CPU-09b level 10 ledge-dash when covered = [READY] Backlog 101, spec run e17af88, section 219) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-MOV-10   size: S
 why: CPU ledge options are uniform random after a random wait.
 spec: Level ≥ 7: avoid options that the opponent covers (if the opponent stands at the ledge with a ready attack, choose roll or ledge jump). Level 10 uses ledge-dash.

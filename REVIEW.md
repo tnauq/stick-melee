@@ -1,11 +1,11 @@
 # Stick Melee Review
-Reviewed commit: 377f606   Review time: 2026-12-12T05:31:53-06:00   Run: verify
+Reviewed commit: dff0eeb   Review time: 2026-12-12T06:32:56-06:00   Run: verify
 Last spec run: 7bcc32a
-Health: OK (index.html 3341 lines, was 3331 at 7bcc32a; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 779/779 (node tests/sim.js; todo 0/11 open lines, all TODO-FAIL as expected)
-Roadmap: M0 48/49, M1 111/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-MOV-09 DONE; M1-CPU-04 part a DONE)
-DEV_RULES violations since 7bcc32a: none (3624950 and 1c02335 came through apply-edits; no other commits besides state / review).
-Backlog: 6 [READY] (90, 107, 104, 105, 101, 106).
+Health: OK (index.html 3348 lines, was 3331 at 7bcc32a; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 781/781 (node tests/sim.js; todo 0/9 open lines, all TODO-FAIL as expected)
+Roadmap: M0 48/49, M1 111/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-CPU-08 part b DONE; M1-CPU-09 part a DONE)
+DEV_RULES violations since 7bcc32a: none (c9478a3 and 286a549 came through apply-edits; no other commits besides implementer submissions, state / review).
+Backlog: 5 [READY] (107, 104, 105, 101, 106).
 
 ## Previous items
 | Item | Status | Evidence |
@@ -13,14 +13,15 @@ Backlog: 6 [READY] (90, 107, 104, 105, 101, 106).
 | M1-CPU-10e (item 16) | VERIFIED dd8c6db | Diff = item 16's 8 blocks exactly, no test-only code. Section 223 TODO-PASS (stand / cpu, 100 / 160 off: high lands on the stage, lowest feet 11 below, peak 138 above; low dips to 108 below, then the stage), promoted to check(); the guard (default dummy falls) passes. The identical numbers for 100 and 160 are real (re-traced: x paths differ, the vertical arcs are the same). Seam: a dummy with Recover set that catches the ledge goes back to its cpuMode there (a stand dummy hangs until the ledge timer): acceptable for training. |
 | M1-MOV-09 (item 13) | VERIFIED 1c02335 | Diff = item 13's 4 blocks, no test-only code. Section 213 passes (22 forward, 62 back, facing 1, no action) and is now check(); guard and section 32 pass. |
 | M1-CPU-04a (item 17) | VERIFIED 3624950 | Diff = item 17's 2 blocks, no test-only code. Section 218 passes (L-cancels of 100: level 5 0, 7 50, 8 77, 9 98, 10 99; 0 air dodges, 0 cut aerials) and is now check(). |
-| M1-CPU-09a (item 14) | open | Section 215 TODO-FAIL at 7bcc32a (covered level 9: getup 7, attack 8 of 40); no edit file in the last 2 implementer runs (Lucas idle). The spec is 2 small blocks: unchanged, both SEARCH texts once at 7bcc32a. |
+| M1-CPU-08b (item 18) | VERIFIED 286a549 | Diff = item 18's 1 block, no test-only code. Section 217: levels 8 and 10 shield-drop within 2 updates 40/40; level 5 guard 6/40. Promoted to check(). |
+| M1-CPU-09a (item 14) | VERIFIED c9478a3 | Diff = item 14's 2 blocks, no test-only code. Section 215: covered level 9 ledgejump 24 + ledgeroll 16 = 40/40; level 3 uses all four (getup 8, attack 10); uncovered level 10 uses all four. Promoted to check(). |
 | Draft M1-CPU-06a (Harper) | reviewed -> Backlog 104 [READY] | Core right (cpuThink, ledge hog from the stage). Rewritten: a walk teeters at the edge (probe), so the CPU dashes off and the recovery branch drifts it back for HOG_DRIFT updates (else it double-jumps away at once); a dice per recovery (CPU_HOG); the ledge branch holds the ledge while the target is below; the draft's index-08 anchor (COMBO_DI_KB) is item 14's line, moved to `const CPU_LEVELS10 = [];`. Test section 224. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-08b (item 18) -> M1-CPU-10d (item 19); Lucas = M1-CPU-09a (item 14); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = M1-CPU-10d (item 19); Lucas = M1-HIT-04d (item 20); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: 7bcc32a (items 13, 14, 17-19; every SEARCH text re-checked once with `grep -cF` at 7bcc32a). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3, the CPU damage check section 200), G2 (all fuzzes), G3 / G4 for item 19's p-cpumode button. The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 13 = `const groundFriction` (index-01), the slide condition and the ground-movement chain of controlPlayer (index-06); item 14 = the COMBO_DI_KB line (index-08), the ledge branch's `if (c.ledgeT >= M.ledgeWait)` line (index-09); item 17 = `function cpuLv()` (index-08) and cpuThink's last line (index-09); item 18 = the neutral branch's `if (M.shield && c.onGround)` line (index-09); item 19 = the dummy branch's `mode === 'attack'` line (index-09) and the p-cpumode `modes` line (index-11). No two items replace the same line.
-Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-10b (f4edc2d) and the older DONE items above are verified: do not resubmit them. Open this pass: items 13, 14, 17, 18, 19.
+Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-10b (f4edc2d) and the older DONE items above are verified: do not resubmit them. M1-CPU-08b (286a549) and M1-CPU-09a (c9478a3) are verified. Open this pass: items 19, 20.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -42,34 +43,11 @@ Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-1
 ### 12. M1-CPU-10b: DONE f4edc2d (verified at verify run 8dc2514; do not resubmit) - training DI option
 
 ### 13. M1-MOV-09: DONE 1c02335 (verified at verify run 377f606; do not resubmit) - moonwalk
-### 14. M1-CPU-09a: the CPU avoids a covered ledge getup at level >= 7 (ROADMAP M1-CPU-09, part a; spec run 8c9e894; section 215; moved from Backlog 98 at spec run e17af88)
-- Lane: Lucas | After: none (both SEARCH texts occur once at e17af88; edit sites: the `const COMBO_DI_KB` line in `view/index-08.txt` and the ledge branch of cpuThink in `view/index-09.txt`; no open or [READY] item touches them; [READY] 97 edits another cpuThink line)
-- Why: section 215 at 8c9e894: cpuThink's ledge branch picks getup / roll / attack / jump uniformly at every level: with the opponent standing ready 45 units in from the ledge a level 10 CPU still got up 7 / 40 and ledge-attacked 10 / 40. ROADMAP M1-CPU-09: level >= 7 avoids covered options (roll or ledge jump when covered).
-- Change (2 blocks):
-  1. `view/index-08.txt`. SEARCH `const COMBO_DI_KB = 100;   // M1-CPU-05: level >= 8 CPUs combo-DI hits weaker than this KB (estimate)` -> REPLACE with the original line followed by `const LEDGE_COVER_X = 90;   // M1-CPU-09a: an actionable grounded opponent this close to the ledge corner (stage side) covers the getup (estimate)`
-  2. `view/index-09.txt` (cpuThink, ledge branch, 4 spaces of indent). SEARCH `    if (c.ledgeT >= M.ledgeWait) { const opt = ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];` -> REPLACE with:
-     ```
-         const corner = ledgeSide(c) < 0 ? stage.x : stage.x + stage.w;   // M1-CPU-09a: the ledge corner; the stage is on the -ledgeSide(c) side
-         const covered = cpuLevelNum() >= 7 && t.onGround && actionable(t) && (t.x - corner) * -ledgeSide(c) >= 0 && Math.abs(t.x - corner) < LEDGE_COVER_X;
-         if (c.ledgeT >= M.ledgeWait) { const opt = covered ? ['roll', 'jump'][Math.floor(Math.random() * 2)] : ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];
-     ```
-- Pitfall: (a) keep the rest of that line's statement (the `if (opt === 'getup') ...` lines after it) unchanged; (b) `stage` and `t` are already defined at the top of cpuThink; `actionable(t)` is the existing helper (index-01); (c) level <= 6 and uncovered ledges keep the 4-way pick (the test checks both).
-- Done when: section 215's `M1-CPU-09a:` TODO line passes (covered, level 9: ledgeroll + ledgejump 40 / 40; level 3 still getup / attack; uncovered level 10 uses all four; the test now uses level 9 for the covered case because [READY] 101 will make a covered level 10 CPU ledge-dash). G1, G2.
+### 14. M1-CPU-09a: DONE c9478a3 (verified at verify run dff0eeb; do not resubmit) - covered ledge getup avoidance
 ### 15. M1-CPU-10c: DONE d292777 (verified at verify run 40f88d5; do not resubmit) - training OoS option
 ### 16. M1-CPU-10e: DONE dd8c6db (verified at spec run 7bcc32a; do not resubmit) - training Recover option
 ### 17. M1-CPU-04a: DONE 3624950 (verified at verify run 377f606; do not resubmit) - CPU L-cancel rate by level
-### 18. M1-CPU-08b: a level >= 8 CPU shield-drops through a soft platform onto a target below (ROADMAP M1-CPU-08, part b; spec run e17af88; section 217; moved from Backlog 99 at spec run 7bcc32a)
-- Lane: Benjamin (chain, 2 of 3) | After: M1-CPU-04a (no shared line: the edit site is the neutral branch's `    if (M.shield && c.onGround) inp.shield = true;` line in `view/index-09.txt`, once at 7bcc32a)
-- Why: section 217 at e17af88: a CPU shielding on the Battlefield left platform with the opponent 40-79 units across on the stage below leaves the platform straight out of its shield within 2 updates in only 3-4 / 40 trials at levels 5, 8 and 10 (the random 10% drop flick). ROADMAP M1-CPU-08: shield drop on platforms at level >= 8 (Melee: a soft down press in shield on a platform drops through).
-- Change (1 block, `view/index-09.txt`, cpuThink neutral branch, 4 spaces of indent). SEARCH `    if (M.shield && c.onGround) inp.shield = true;` -> REPLACE with the original line followed by:
-  ```
-      if (cpuLevelNum() >= 8 && c.shielding && c.onSoft && t.y > c.y + 30 && ad < 160) {   // M1-CPU-08b: shield drop onto a target below (analog band SHIELD_DROP_Y)
-        inp.shield = true; cpuStick(inp, 0, (SHIELD_DROP_Y[0] + SHIELD_DROP_Y[1]) / 2);
-        inp.attackPressed = inp.grabPressed = inp.jump = inp.jumpPressed = inp.dropFlick = inp.downEdge = false; inp.sideEdge = 0; inp.cstick = null;
-      }
-  ```
-- Pitfall: (a) the stick must stay inside SHIELD_DROP_Y (0.65-0.75): 0.7; a stick of 1 is a spot dodge; (b) clear every other press of this update (the grab / roll / attack dice above may have set one) or controlPlayer takes that option first; (c) `ad` and `t` are the branch's existing variables; the branch already requires shieldStun 0.
-- Done when: section 217's `M1-CPU-08b:` TODO line passes (levels 8 and 10: 40 / 40 drops straight out of shield within 2 updates) and its guard (level 5 <= 10 / 40) keeps passing. G1, G2.
+### 18. M1-CPU-08b: DONE 286a549 (verified at verify run dff0eeb; do not resubmit) - CPU shield drop
 ### 19. M1-CPU-10d: training CPU mode "dashdance" (ROADMAP M1-CPU-10, part d "fox-trot"; spec run e17af88; section 220; moved from Backlog 102 at spec run 7bcc32a)
 - Lane: Benjamin (chain, 3 of 3) | After: M1-CPU-08b (no shared line: the dummy branch's `else if (mode === 'attack')` line in `view/index-09.txt` and the `const modes = [...]` line of `bindTap('p-cpumode'` in `view/index-11.txt`, both once at 7bcc32a; item 16's lines are other lines)
 - Why: section 220 at e17af88: the training CPU modes are stand / shield / jump / attack / cpu; none dash-dances, so a player cannot practise punishing a dash dance (ROADMAP M1-CPU-10: "fox-trot").
@@ -78,35 +56,8 @@ Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-1
   2. `view/index-11.txt`. SEARCH `    const modes = ['stand', 'shield', 'jump', 'attack', 'cpu'];` -> REPLACE `    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu'];`
 - Pitfall: (a) full stick (+-1), not 0.5: below STICK.smash it walks; (b) `M.frames` is the CPU's update counter (already incremented at the top of cpuThink): do not add a new counter; (c) 'dashdance' is a dummy mode (`dummy` is true for every cpuMode except 'cpu'), so it never DIs or recovers: intended.
 - Done when: section 220's `M1-CPU-10d:` TODO line passes (>= 8 turns in 120 updates, initial dash on >= 70% of them, never running, within 80 units of the start; p-cpumode attack -> dashdance "CPU: dashdance" -> cpu). G1, G2.
-
-## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 6, owner decision 31)
-1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
-71. M1-CPU-01b3: DONE 7bdaa5f (verified spec run 6a14c3b).
-72. M1-ATK-03: DONE 14aeda8 (verified spec run 3f4c89c).
-73. M1-HIT-05 (draft rejected at spec run d7a0cbf, see ROADMAP status) note for the drafter: `applyHit` already sends every hit away from the attacker's centre (`dir = Math.sign(victim.x - attacker.x) || attacker.facing`), so "dsmash back circle sends backward" already holds; the open part is Melee's default (send along the attacker's facing, e.g. a cross-up fair) with a per-circle `flip`, which changes many hits: the draft must list which moves keep 'away'.
-74. Next (not yet specified): M1-MOV-11b (per-row table: crouch-to-jump, turnaround rows after M1-MOV-02 / 04), M1-CPU-01 part 2c (CPU tech / wall tech by input, 4-player target choice), M1-CPU-02 reaction time (draft rejected at spec run 523e338: redraft with lines). M1-MOV-02: item 4 of this pass.
-75. M1-MOV-09 moonwalk: NOT ready. Measured at f99fd1b: rotating the stick forward -> down -> back during an initial dash starts `slide` on the down edge, 0 units backward; the check 'Down while dashing = slide' must keep passing, so the spec must decide how a down-back rotation bypasses the slide.
-76. Analog dash threshold: a touch / pad stick ramped slowly past 0.6 starts a run (section 161 probe at e1474ae). In Melee a dash needs a fast flick; a slow tilt to full is a walk. Candidate finding for M0-INPUT-02; not yet specified.
-77. M0-INPUT-01 input latency audit (reviewer-side measurement in tools/browser-check.js; Chromium + Playwright available). Not an implementer item.
-78. Audit of the 12-06 unassigned "Batch" commits (`dca55fc`..`0a0066b`, `36dbe7f`, `d62bbc7`, `63bafa2`) against ROADMAP specs before any is marked DONE.
-79. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
-80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
-82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
-83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 6** (104, 105, 106, 107 new at spec run 7bcc32a; 101 from spec run e17af88; 90 from spec run e60b00a; 99 / 100 / 102 moved into Benjamin's lane this run. Order for freshness (31b): 90 and 107 overlap no open lane line, then 104 and 105 (they share two insertion lines with each other only), then 101 (needs item 14's line) and 106 (needs item 19's line) last.)
-99. M1-CPU-08b: moved to the pass as item 18 (spec run 7bcc32a).
-100. M1-CPU-04a: moved to the pass as item 17 (spec run 7bcc32a).
-102. M1-CPU-10d: moved to the pass as item 19 (spec run 7bcc32a).
-96. M1-MOV-09: moved to the pass as item 13 (spec run e17af88).
-97. M1-CPU-10b: moved to the pass as item 12 (verify run bb636ac).
-98. M1-CPU-09a: moved to the pass as item 14 (spec run e17af88).
-91. M1-HUD-04d: moved to the pass as item 8 (spec run 8c9e894).
-92. M1-HIT-04e: item 7 of this pass (verify run dc66499).
-93. M1-ART-02a: moved to the pass as item 10 (spec run 8c9e894).
-94. M1-ART-02b: moved to the pass as item 11 (spec run 8c9e894).
-95. M1-CPU-10a: moved to the pass as item 9 (spec run 8c9e894).
-90. [READY] M1-HIT-04d: bury hits (ROADMAP M1-HIT-04, part d; spec run e60b00a; section 208)
-- Lane: Lucas or Benjamin | After: none (M1-HIT-04c landed; every SEARCH text re-checked once at e17af88; it inserts next to the same unchanged lines as M1-HIT-04c did: `respawn:` in ACTIONS, the `sleepFrames` line, applyHit's crouch-cancel comment, actionInput's knockdown line, actionPose's `case 'shieldbreak': {`; plus stepAction's `case 'respawn':` line; all once at e60b00a)
+### 20. M1-HIT-04d: bury hits (ROADMAP M1-HIT-04, part d; spec run e60b00a; section 208; moved from Backlog 90 at verify run dff0eeb)
+- Lane: Lucas | After: none (every SEARCH text re-checked once at dff0eeb; no line shared with item 19; section 208's three TODO lines still TODO-FAIL, guard passes)
 - Why: section 208 at e60b00a: `applyHit(a, v, 1, 0, 361, 0, { effect: 'bury' })` leaves no state. Golem (M2) down-B buries grounded victims. Melee has no bury (Brawl onward): estimate buryFrames(%) = round(40 + 0.8 x %), stuck in place, mashable, a hit frees (GDD deviations "Bury").
 - Change (6 blocks):
   1. `view/index-07.txt` (ACTIONS). SEARCH `  respawn:     { dur: 300 },` -> REPLACE with the original line followed by `  buried:      { dur: 40 },                // M1-HIT-04d: stuck in the floor; startAction passes dur = buryFrames(victim %) (estimate, GDD deviations)`
@@ -126,6 +77,34 @@ Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-1
   6. `view/index-04.txt` (actionPose). SEARCH `    case 'shieldbreak': {` -> REPLACE with `    case 'buried': return { arms: A(150, 30, 130, 40), stance: { near: 4, far: -4 }, drop: 28, tilt: Math.sin(t * 0.5) * 5 };   // M1-HIT-04d: sunk to the waist, arms up, wriggling` followed by the original line.
 - Pitfall: (a) the bury check comes AFTER the sleep block and BEFORE crouch cancel (block 4 puts it there); (b) a second bury hit is a normal hit: the `buried` test in the condition does that, no extra code; (c) do not add 'buried' to GROUND_ONLY_ACTIONS; (d) the hitlag of the bury hit still runs (the test counts only non-hitlag updates).
 - Done when: section 208's three `M1-HIT-04d:` TODO lines pass (buryFrames 40 / 120; 41 and 120 buried updates without moving even with vx / kbVx set; mashing < 0.6x; a normal or second bury hit frees; own pose) and its guard (airborne / tumble bury = normal hit) keeps passing. G1, G2, G5.
+
+## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 6, owner decision 31)
+1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
+71. M1-CPU-01b3: DONE 7bdaa5f (verified spec run 6a14c3b).
+72. M1-ATK-03: DONE 14aeda8 (verified spec run 3f4c89c).
+73. M1-HIT-05 (draft rejected at spec run d7a0cbf, see ROADMAP status) note for the drafter: `applyHit` already sends every hit away from the attacker's centre (`dir = Math.sign(victim.x - attacker.x) || attacker.facing`), so "dsmash back circle sends backward" already holds; the open part is Melee's default (send along the attacker's facing, e.g. a cross-up fair) with a per-circle `flip`, which changes many hits: the draft must list which moves keep 'away'.
+74. Next (not yet specified): M1-MOV-11b (per-row table: crouch-to-jump, turnaround rows after M1-MOV-02 / 04), M1-CPU-01 part 2c (CPU tech / wall tech by input, 4-player target choice), M1-CPU-02 reaction time (draft rejected at spec run 523e338: redraft with lines). M1-MOV-02: item 4 of this pass.
+75. M1-MOV-09 moonwalk: NOT ready. Measured at f99fd1b: rotating the stick forward -> down -> back during an initial dash starts `slide` on the down edge, 0 units backward; the check 'Down while dashing = slide' must keep passing, so the spec must decide how a down-back rotation bypasses the slide.
+76. Analog dash threshold: a touch / pad stick ramped slowly past 0.6 starts a run (section 161 probe at e1474ae). In Melee a dash needs a fast flick; a slow tilt to full is a walk. Candidate finding for M0-INPUT-02; not yet specified.
+77. M0-INPUT-01 input latency audit (reviewer-side measurement in tools/browser-check.js; Chromium + Playwright available). Not an implementer item.
+78. Audit of the 12-06 unassigned "Batch" commits (`dca55fc`..`0a0066b`, `36dbe7f`, `d62bbc7`, `63bafa2`) against ROADMAP specs before any is marked DONE.
+79. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
+80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
+82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
+83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
+**[READY] count: 5** (104, 105, 106, 107 from spec run 7bcc32a; 101 from spec run e17af88; 90 moved into Lucas's lane at verify run dff0eeb. Order for freshness (31b): 107 overlaps no open lane line, then 104 and 105 (they share two insertion lines with each other only), then 101 (item 14 landed) and 106 (needs item 19's line) last.)
+90. M1-HIT-04d: moved to the pass as item 20 (verify run dff0eeb).
+99. M1-CPU-08b: moved to the pass as item 18 (spec run 7bcc32a).
+100. M1-CPU-04a: moved to the pass as item 17 (spec run 7bcc32a).
+102. M1-CPU-10d: moved to the pass as item 19 (spec run 7bcc32a).
+96. M1-MOV-09: moved to the pass as item 13 (spec run e17af88).
+97. M1-CPU-10b: moved to the pass as item 12 (verify run bb636ac).
+98. M1-CPU-09a: moved to the pass as item 14 (spec run e17af88).
+91. M1-HUD-04d: moved to the pass as item 8 (spec run 8c9e894).
+92. M1-HIT-04e: item 7 of this pass (verify run dc66499).
+93. M1-ART-02a: moved to the pass as item 10 (spec run 8c9e894).
+94. M1-ART-02b: moved to the pass as item 11 (spec run 8c9e894).
+95. M1-CPU-10a: moved to the pass as item 9 (spec run 8c9e894).
 101. [READY] M1-CPU-09b: a level 10 CPU ledge-dashes when the getup is covered (ROADMAP M1-CPU-09, part b; spec run e17af88; section 219)
 - Lane: Lucas (chain) | After: M1-CPU-09a (block 1 quotes the line item 14 writes; block 2's SEARCH occurs once at e17af88; no other item touches either)
 - Why: section 219 at e17af88: with the opponent standing ready 45 units in from the ledge, a level 10 CPU always leaves by a ledge action (getup 10, attack 10, jump 12, roll 8 of 40); ROADMAP M1-CPU-09: level 10 uses ledge-dash. Measured with a scripted input: drop (stick down), double jump once `wallT` is 0 (Stick's wall jump would fire first while it is > 0 and kick it away), air dodge at (0.9 x toward, 0.45) once the feet are above the stage top: it wavelands onto the stage in 40 / 40.
@@ -222,7 +201,7 @@ Copy each anchor line from the view/ chunk, and end every ANCHOR block with a li
 2. M1-CPU-06c: stand and punish the ledge getup (level >= 7): when the opponent hangs on the ledge, the CPU waits 40-80 units in and attacks the getup / roll end position. Name the cpuThink lines; test with a training dummy on the ledge.
 3. M1-CPU-07a: one tech-chase rule (level 10): after the opponent's knockdown / tech, wait reactFrames and move to where it ends up, then grab or jab. Say how 'where it ends up' is read (the action type and its roll distance).
 4. M1-INP-02c: pad bindings in `settings.bindings` (one action set per pad layout, like the keyboard sets of part 1); `m-controls` is already in MENU_ITEMS.menu.
-(Not for Harper: items 13, 14, 17-19 are assigned; M1-HIT-04d, M1-CPU-09b, -06a, -04c, -10f, -04b are [READY] 90 / 101 / 104-107; M1-TECH-07 and the M1-CPU-03 tech rate are reviewer tests (done); M1-DEF-04 part b and M1-EDGE-06..09 are reviewer-side tests.)
+(Not for Harper: items 19 and 20 (M1-HIT-04d) are assigned; M1-CPU-09b, -06a, -04c, -10f, -04b are [READY] 101 / 104-107; M1-TECH-07 and the M1-CPU-03 tech rate are reviewer tests (done); M1-DEF-04 part b and M1-EDGE-06..09 are reviewer-side tests.)
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.
 - Every lane delivers every run (owner decision 30): first one new Harper draft in proposals/, then Benjamin's and Lucas's open items (edit file or SKIPPED note); a lane with no open item drafts a different spec in proposals/ instead.

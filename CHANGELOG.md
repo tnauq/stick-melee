@@ -1,3 +1,9 @@
+## 2026-12-12T06:32:56-06:00 [REVIEW] verify run, reviewed dff0eeb
+- Health OK (index.html 3348 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 781/781, todo 0/9. No rejected edit files.
+- VERIFIED M1-CPU-08b (286a549): level 8 / 10 shield drop 40 / 40, level 5 6 / 40. VERIFIED M1-CPU-09a (c9478a3): covered level 9 rolls or jumps 40 / 40. Both tests promoted to check() and dropped from tools/pass-order.txt.
+- Moved [READY] 90 M1-HIT-04d (bury hits) into Lucas's lane as item 20 (6 anchors unique, TODO lines still fail, guard passes); none found stale.
+- [READY] count: 5. Left for the spec run: proposals/M1-CPU-06b.md.
+
 ## 2026-12-12T06:17:51-06:00 [IMPLEMENT] M1-CPU-09a
 - M1-CPU-09a: level >= 7 CPU prefers roll/jump on covered ledge (LEDGE_COVER_X = 90)
 - TODO: M1-CPU-09a: covered level 9: ledgeroll + ledgejump 40 / 40; level 3 still getup / attack; uncovered level 10 uses all four

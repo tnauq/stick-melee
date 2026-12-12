@@ -6334,7 +6334,7 @@ function acLandAt(fighter, move, L, heavy = false) {
       return 'stay'; }); out[r] = (out[r] || 0) + 1; } return out; };
   const C9 = pick(9, true), C3 = pick(3, true), U10 = pick(10, false);   // spec run e17af88: level 9 for the covered case (level 10 ledge-dashes when covered, M1-CPU-09b section 219)
   const n = (o, k) => o[k] || 0;
-  todo('M1-CPU-09a: with the opponent standing ready 45 units in from the ledge, a level 9 CPU leaves the ledge by ledgeroll or ledgejump in 40 / 40 trials (no ledgegetup, no ledgeattack); a level 3 CPU still uses ledgegetup or ledgeattack; with the opponent across the stage a level 10 CPU uses all four options',
+  check('M1-CPU-09a: with the opponent standing ready 45 units in from the ledge, a level 9 CPU leaves the ledge by ledgeroll or ledgejump in 40 / 40 trials (no ledgegetup, no ledgeattack); a level 3 CPU still uses ledgegetup or ledgeattack; with the opponent across the stage a level 10 CPU uses all four options',
     !!C9 && n(C9, 'ledgeroll') + n(C9, 'ledgejump') === 40 && n(C3, 'ledgegetup') + n(C3, 'ledgeattack') > 0 && ['ledgegetup', 'ledgeroll', 'ledgeattack', 'ledgejump'].every(k => n(U10, k) > 0),
     JSON.stringify({ C9, C3, U10 }));
 }
@@ -6382,7 +6382,7 @@ function acLandAt(fighter, move, L, heavy = false) {
         if (!c.onGround) return (was && c.jumpsquat === 0 && !c.action && c.y >= gy) ? (f <= 2 ? 'fast' : 'later') : 'other'; }
       return 'none'; }); out[r] = (out[r] || 0) + 1; } return out; };
   const L8 = sd(8), L10 = sd(10), L5 = sd(5);
-  todo('M1-CPU-08b: a level 8 and a level 10 CPU shielding on a Battlefield side platform with the opponent on the stage below (40-79 units across) drop straight out of the shield (no jumpsquat, no action, moving down) within 2 updates in 40 / 40 trials',
+  check('M1-CPU-08b: a level 8 and a level 10 CPU shielding on a Battlefield side platform with the opponent on the stage below (40-79 units across) drop straight out of the shield (no jumpsquat, no action, moving down) within 2 updates in 40 / 40 trials',
     (L8.fast || 0) === 40 && (L10.fast || 0) === 40, JSON.stringify({ L8, L10 }));
   check('M1-CPU-08b (guard): a level 5 CPU in the same setup drops straight out of the shield within 2 updates in at most 10 / 40 trials (no shield drop below level 8)', (L5.fast || 0) <= 10 && !L5.setup, JSON.stringify(L5));
 }
