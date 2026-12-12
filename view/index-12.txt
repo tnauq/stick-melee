@@ -185,7 +185,7 @@ bindTap('p-rec', () => {   // M1-CPU-10e
 });
 bindTap('p-cpumode', () => {
   if (gameMode === 'training') {
-    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu'];
+    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu', 'runaway'];
     training.cpuMode = modes[(modes.indexOf(training.cpuMode) + 1) % modes.length];
     $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
   }
