@@ -1,3 +1,10 @@
+## 2026-12-12T17:16:45-06:00 [IMPLEMENT] M1-INP-02c
+- Added PAD_BIND_ACTIONS and activePadMap for pad rebinding
+- Sanitize settings.bindings.pad with button list validation
+- sampleP1Input uses activePadMap()
+- TODO: M1-INP-02c: bound button 0 jumps, button 3 jabs, button 2 still neutral B; sanitize keeps / drops as listed; activePadMap() merges
+- Deviation: none
+
 ## 2026-12-12T17:16:10-06:00 [IMPLEMENT] M1-CPU-06c
 - Added CPU_LPUNISH and LEDGE_PUNISH_X constants; CPU dice for ledge punish, waits 62 in from corner while target ledge intangible +8, then down-smash.
 - Extended delay.push with act field; lpGo dice on hang.
