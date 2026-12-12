@@ -217,6 +217,7 @@ let lastTime = 0;
 let goShown = true;
 let accumulator = 0;
 const MAX_STEPS_PER_FRAME = 4;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(); lastTime = 0; } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
 const step = 1000 / 60;
 let prevStart = false;
 function pollPadButtons() {
