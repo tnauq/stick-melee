@@ -1,3 +1,9 @@
+## 2026-12-12T05:19:32-06:00 [IMPLEMENT] M1-CPU-04a
+- CPU L-cancel chance by level (CPU_LCANCEL array, 50/75/95/99% at 7-10)
+- In cpuThink, one dice per aerial, shield press when feet will hit platform within ~4 updates
+- TODO: M1-CPU-04a: 100 dairs level 5 0, 7 35-65, 8 60-90, 9 >=85, 10 >=95; no airdodge
+- Deviation: none
+
 ## 2026-12-12T05:16:08-06:00 [IMPLEMENT] M1-MOV-09
 - M1-MOV-09: moonwalk zone for analog stick below tilt during initial dash; constants MOONWALK_ACCEL/CAP/MAX; slide skipped for analog initial-dash down; dead moonwalk block removed; moonwalk branch first in ground chain
 - TODO: M1-MOV-09: facing 1 throughout, no action, >= 20 units back from the furthest point

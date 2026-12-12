@@ -2149,6 +2149,7 @@ function cpuLevelNum() {
   return [2, 5, 8][settings.level] || 5;
 }
 function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }
+const CPU_LCANCEL = [0, 0, 0, 0, 0, 0, 0.5, 0.75, 0.95, 0.99];   // M1-CPU-04a: L-cancel chance per aerial by level (ROADMAP M1-CPU-04)
 const COMBO_DI_KB = 100;   // M1-CPU-05: level >= 8 CPUs combo-DI hits weaker than this KB (estimate)
 
 // Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
@@ -2452,6 +2453,11 @@ function cpuThink(c, t) {
     else if (Math.random() < 0.3) M.shield = false;
     if (M.shield && c.onGround) inp.shield = true;
   }
+  if (cpuEnabled && !dummy && c.attackFrame > 0 && c.attackAir && !c.onGround) {   // M1-CPU-04a: one L-cancel dice per aerial; one shield press when the feet will reach a platform top within about 4 updates
+    if (M.lcFor !== c.attackType) { M.lcFor = c.attackType; M.lcGo = cpuLevelNum() >= 7 && Math.random() < CPU_LCANCEL[cpuLevelNum() - 1]; }
+    const fall = c.vy + c.kbVy, feet = c.y + 40;
+    if (M.lcGo && fall > 0 && platforms.some(pl => c.x > pl.x - 4 && c.x < pl.x + pl.w + 4 && pl.y >= feet && pl.y - feet <= fall * 4)) { inp.shield = true; M.lcGo = false; }
+  } else M.lcFor = null;
   inp.shieldPressed = inp.shieldPressed || (inp.shield && !M.prevShield); M.prevShield = inp.shield;
 }
 
