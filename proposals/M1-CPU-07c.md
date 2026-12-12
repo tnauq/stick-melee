@@ -15,3 +15,5 @@ Edit sites: cpuThink hold line and post-throw aerial press in view/index-09.txt;
   brick: { name: 'Brick', desc: 'Heavy: hard to launch, hits hard, slow', weight: 125, power: 1.12, walk: 4.3, dash: 7.3, initialDash: 13, full: -16.4, short: -11.2, dj: -14.2, jumpsquat: 6, airJumps: 1, wallJump: false, actions: { roll: { dur: 34, inv: [4, 19] }, spotdodge: { dur: 32, inv: [3, 20] }, runbrake: { dur: 22 }, runturn: { dur: 24 } },
            gravity: 0.8, maxFall: 15.5, fastFall: 19.5, airMax: 4.2, airAccel: 0.48, line: 4.6, head: 17, look: 'square', slideFriction: 0.86,
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-12T15:12:55-06:00 OK (2 anchors unique, M1-CPU-07c is TODO)
