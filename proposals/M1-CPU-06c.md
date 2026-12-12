@@ -17,3 +17,5 @@ Edit sites: cpuThink in view/index-09.txt (neutral branch after dist computation
     if (M.ledgeWait < 0) M.ledgeWait = 10 + Math.floor(Math.random() * 30);
     const corner = ledgeSide(c) < 0 ? stage.x : stage.x + stage.w;   // M1-CPU-09a: the ledge corner; the stage is on the -ledgeSide(c) side
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-12T08:20:24-06:00 OK (2 anchors unique, M1-CPU-06c is TODO)
