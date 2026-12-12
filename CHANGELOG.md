@@ -1,3 +1,8 @@
+## 2026-12-12T01:16:35-06:00 [IMPLEMENT] M1-CPU-10b
+- Added training.di option ('cpu'/'none'/'in'/'out') for practising DI angles on the training CPU
+- TODO: section 214 M1-CPU-10b: training DI option (in > none+5, out < none-5, none=45.0; p-di cycles, resets)
+- Deviation: none
+
 ## 2026-12-12T00:58:00-06:00 [REVIEW] spec run, reviewed e17af88
 - Health OK (index.html 3284 lines; `REVIEWER=1 bash tools/check.sh` OK). Tests 770/770 (todo 0/13). No DEV_RULES violations since bb636ac (implementer commits only created edits/M1-ART-02a.md; 4881f34 came through apply-edits).
 - Verified M1-ART-02a (4881f34): diff = item 10's block, no test-only code; section 210 promoted to check(). No rejected edit files, no drafts waiting. Last implementer run: Benjamin (item 12) and Harper idle.
