@@ -1,3 +1,10 @@
+## 2026-12-12T03:33:43-06:00 [REVIEW] verify run, reviewed 40f88d5
+- Health OK: index.html 3321 lines, `REVIEWER=1 bash tools/check.sh` and `tools/browser-check.js` OK, no DEV_RULES violations. Tests 773/773.
+- VERIFIED M1-CPU-10c (d292777), promoted to check().
+- edits/rejected/20261212-091741-M1-MOV-09.md: reviewer-side cause (item 13 block 4 read STICK.tilt in controlPlayer, failing M0-INPUT-02b). Spec now says `inp.down`; checked on a scratch copy (check.sh OK, section 213 passes). Lucas can resubmit.
+- M1-CPU-10e moved from Backlog 103 to the pass as item 16 (Benjamin); anchors and TODO re-checked, none stale.
+- [READY] left: 5. Nothing new for the spec run beyond the waiting draft proposals/M1-CPU-06a.md.
+
 ## 2026-12-12T03:16:33-06:00 [IMPLEMENT] M1-CPU-10c
 - Added training.oos option ('none'/'grab'/'roll'/'spotdodge'/'jump') for practising OoS on the training shield dummy
 - TODO: M1-CPU-10c: pass (grab / roll > 30 away / spotdodge / jump within 3 updates of the shieldstun's end; 'none' still shields 20 updates later; default 'none', p-oos -> 'grab' "OoS: grab", startMatch resets, TRAINING_OOS, p-oos right after p-di)

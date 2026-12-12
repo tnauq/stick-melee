@@ -1,29 +1,24 @@
 # Stick Melee Review
-Reviewed commit: dcdab20   Review time: 2026-12-12T02:31:55-06:00   Run: verify
+Reviewed commit: 40f88d5   Review time: 2026-12-12T03:33:43-06:00   Run: verify
 Last spec run: e17af88
-Health: OK (index.html 3302 lines, was 3295; script parses; `REVIEWER=1 bash tools/check.sh` OK; `node tools/browser-check.js` OK)
-Tests: 772/772 (todo 0/11 open lines)
-Roadmap: M0 48/49, M1 110/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-ART-02 DONE: parts a and b verified; M1-CPU-10: a / b DONE, c assigned, d / e [READY])
-DEV_RULES violations since e17af88: none (90c0da7 came through apply-edits).
-Backlog: 6 [READY] (99, 100, 102, 90, 101, 103).
+Health: OK (index.html 3321 lines, was 3302; script parses; `REVIEWER=1 bash tools/check.sh` OK; `node tools/browser-check.js` OK)
+Tests: 773/773 (todo 0/10 open lines)
+Roadmap: M0 48/49, M1 110/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-CPU-10: a / b / c DONE, e assigned, d [READY])
+DEV_RULES violations since dcdab20: none (d292777 came through apply-edits).
+Backlog: 5 [READY] (99, 100, 102, 90, 101).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| M1-ART-02b (item 11) | VERIFIED 90c0da7 | Diff = item 11's 2 blocks, no test-only code. Section 212 TODO-PASS (10-dmg electric hit: H 9, drawn 5 frames, 0 after; plain hit H 6, never), promoted to check(). |
-| M1-CPU-10b (item 12) | VERIFIED f4edc2d | Diff = item 12's 7 blocks, no test-only code. Section 214 TODO-PASS (45.0 none, 57.7 in, 32.3 out, cpuMode stand and cpu), promoted to check(). Training pause (10 buttons) at 844x390 bottom 375, at 667x375 bottom 370 (scrollHeight 382, overflow auto). |
-| M1-ART-02a (item 10) | VERIFIED 4881f34 | Diff = item 10's one block (6 lines after drawStick's body `ctx.restore()`, 4 spaces of indent instead of 2: cosmetic), presentation only, no test-only code. Section 210 TODO-PASS, promoted to check(). |
-| STATE.md "Last implementer run" 6ffeabc | Benjamin and Harper idle | Lucas delivered M1-ART-02b; no edit file for item 15 (M1-CPU-10c) and no Harper draft (owner decision 30). |
-| M1-TECH-07 | DONE e17af88 (reviewer test) | New section 221 check(): Stick's held-A jab / jab2 / rapidjab lands 9 hits on a standing training CPU, 1 with SDI away on every hitlag update. No code change needed. |
-| M1-CPU-03 tech-rate part | DONE e17af88 (reviewer test) | New section 222 check(): tech rate over 120 tumble landings per level 5 17 28 30 49 59 83 91 93 100 %. Left: recovery rate. |
-| M1-CPU-09a test (section 215) | changed | Its covered case now uses level 9 (was 10): [READY] 101 (M1-CPU-09b) makes a covered level 10 CPU ledge-dash instead. Still TODO-FAIL at e17af88. |
-| Seams / play-test | no new finding | index.html diff 8c9e894..e17af88 = M1-HUD-04d, M1-CPU-10a, M1-HIT-04c, M1-ART-02a (all verified). ART-02a's `buried` mound draws at the feet (`p.y + 34`) while [READY] 90's `buried` pose drops the body 28: they agree (sunk to the waist). The training options (10a tech in onLand, 10b DI in cpuThink, 10c OoS in the dummy branch, 10e recovery thresholds) each read one `training` field and touch different lines. Fuzz, 2P / pad fuzz, KO table pass. |
+| M1-CPU-10c (item 15) | VERIFIED d292777 | Diff = item 15's 7 blocks, no test-only code (dummy branch indented 8 spaces instead of 4: cosmetic). Section 216 TODO-PASS (grab / roll 82 away / spotdodge / jump within 3 updates, none still shields, p-oos label and reset), promoted to check(). Training pause (11 buttons): p-oos and p-menu reachable by scrolling at 844x390 (418/390), 667x375 (413/375), 932x430; overflow auto. |
+| M1-MOV-09 (item 13) | edit rejected, spec fixed | edits/rejected/20261212-091741: 771/1, M0-INPUT-02b failed because item 13 block 4 read `STICK.tilt` in controlPlayer (reviewer error; the implementer copied it correctly). Block 4 now uses `inp.down` (same value). Fixed blocks applied to a scratch copy: check.sh OK, both section 213 lines pass. |
+| M1-CPU-09a (item 14) | open | Section 215 still TODO-FAIL at 40f88d5; no edit file yet. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-10c (item 15); Lucas = M1-MOV-09 (item 13), M1-CPU-09a (item 14); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = M1-CPU-10e (item 16); Lucas = M1-MOV-09 (item 13), M1-CPU-09a (item 14); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: e17af88 (items 11-15; every SEARCH text re-checked once with `grep -cF` at e17af88, except those quoted "as item N leaves it"). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G4 / G3 for the pause-menu buttons of items 12 and 15. The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html (or from the line an earlier item of the same lane writes, said so) and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 11 = applyHit's `  victim.ledge = false;` (index-05), drawStick's near-arm `drawArm(` line (index-04); item 12 = the training / TRAINING_PCTS / p-tech button lines (index-01), MENU_ITEMS / startMatch / `bindTap('p-cpumode'` (index-11), `  if (c.onGround) M.giveUp = false;` (index-09); item 13 = `const groundFriction` (index-01), the slide condition and the ground-movement chain of controlPlayer (index-06); item 14 = the COMBO_DI_KB line (index-08), the ledge branch of cpuThink (index-09); item 15 = the lines item 12 writes plus the dummy branch's `if (mode === 'shield')` line (index-09). No two items of different lanes replace the same line.
-Items M1-HIT-04b (6b96b78), M1-HIT-04c (c9d5dd4), M1-HIT-04e (6478b03), M1-HUD-04d (7c751e5), M1-CPU-10a (45c959c) and M1-ART-02a (4881f34) are DONE (verified): do not resubmit them. Open this pass: items 13, 14, 15 (item 11 M1-ART-02b DONE 90c0da7, item 12 M1-CPU-10b DONE f4edc2d).
+Items M1-HIT-04b (6b96b78), M1-HIT-04c (c9d5dd4), M1-HIT-04e (6478b03), M1-HUD-04d (7c751e5), M1-CPU-10a (45c959c) and M1-ART-02a (4881f34) are DONE (verified): do not resubmit them. Open this pass: items 13, 14, 16 (item 15 M1-CPU-10c DONE d292777, item 11 M1-ART-02b DONE 90c0da7, item 12 M1-CPU-10b DONE f4edc2d).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -61,7 +56,7 @@ Items M1-HIT-04b (6b96b78), M1-HIT-04c (c9d5dd4), M1-HIT-04e (6478b03), M1-HUD-0
      ```
   4. Same chunk. SEARCH `    if (free && mx && p.running && dir !== p.facing) {` -> REPLACE with these lines (4 spaces of indent; the last one is the original condition turned into `} else if`):
      ```
-         const mw = free && inp.analog && inp.stickY > STICK.tilt && p.dashT > 0 && !p.running;   // M1-MOV-09: moonwalk zone (analog stick in the lower half during an initial dash)
+         const mw = free && inp.analog && inp.down && p.dashT > 0 && !p.running;   // M1-MOV-09: moonwalk zone (analog stick in the lower half during an initial dash)
          if (!mw) p.moonT = 0;
          if (mw) {
            p.turnT = 0; p.pivotReady = false;
@@ -71,6 +66,7 @@ Items M1-HIT-04b (6b96b78), M1-HIT-04c (c9d5dd4), M1-HIT-04e (6478b03), M1-HUD-0
            else p.vx *= 0.5;
          } else if (free && mx && p.running && dir !== p.facing) {
      ```
+- Resubmit (verify run 40f88d5): the first edit file was rejected only for `STICK.tilt` in block 4 (test M0-INPUT-02b: controlPlayer must not read STICK). Block 4 now reads `inp.down` (= stickY > STICK.tilt); blocks 1-3 are unchanged.
 - Pitfall: (a) the moonwalk branch must come FIRST in the ground chain (block 4 puts it there): at (0, 1) mx is 0 and the old chain would end the dash; (b) do not touch `p.facing` or `p.dashT` (except at MOONWALK_MAX) inside it; (c) keyboard input (`inp.analog` false) keeps sliding: section 32 'Down while dashing = slide' must keep passing; analog down while RUNNING still slides (section 213 guard); (d) the CPU's input has `analog: true`, so a CPU never slides out of an initial dash either; that is intended.
 - Done when: section 213's `M1-MOV-09:` TODO line passes (facing 1 throughout, no action, >= 20 units back from the furthest point; the formula gives about 60) and its guard plus section 32 keep passing. G1, G2. Phone: a curved swipe through the bottom of the touch stick does it (the test uses the touch stick).
 ### 14. M1-CPU-09a: the CPU avoids a covered ledge getup at level >= 7 (ROADMAP M1-CPU-09, part a; spec run 8c9e894; section 215; moved from Backlog 98 at spec run e17af88)
@@ -86,40 +82,39 @@ Items M1-HIT-04b (6b96b78), M1-HIT-04c (c9d5dd4), M1-HIT-04e (6478b03), M1-HUD-0
      ```
 - Pitfall: (a) keep the rest of that line's statement (the `if (opt === 'getup') ...` lines after it) unchanged; (b) `stage` and `t` are already defined at the top of cpuThink; `actionable(t)` is the existing helper (index-01); (c) level <= 6 and uncovered ledges keep the 4-way pick (the test checks both).
 - Done when: section 215's `M1-CPU-09a:` TODO line passes (covered, level 9: ledgeroll + ledgejump 40 / 40; level 3 still getup / attack; uncovered level 10 uses all four; the test now uses level 9 for the covered case because [READY] 101 will make a covered level 10 CPU ledge-dash). G1, G2.
-### 15. M1-CPU-10c: training "OoS" option (ROADMAP M1-CPU-10, part c; spec run e17af88; section 216)
-- Lane: Benjamin | After: M1-CPU-10b (landed f4edc2d; the anchors of all 7 blocks occur once at 8dc2514)
-- Why: section 216 at e17af88: a training dummy in cpuMode 'shield' holds shield forever: after a blocked jab it still shields 20 updates after its shieldstun ends; nothing practises punishing an out-of-shield option (ROADMAP M1-CPU-10: "shield + OoS option").
-- Change (7 blocks):
-  1. `view/index-01.txt`. SEARCH the training line as item 12 leaves it: `const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null, tech: 'cpu', di: 'cpu' };` -> REPLACE the same line with `, oos: 'none'` added after `di: 'cpu'`.
-  2. Same chunk. SEARCH `const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];` -> REPLACE with the original line followed by `const TRAINING_OOS = ['none', 'grab', 'roll', 'spotdodge', 'jump'];   // M1-CPU-10c: what a shield dummy does on the first update after a shieldstun ('none' = keep shielding)`
-  3. Same chunk (HTML). SEARCH the line item 12 adds: `  <button id="p-di" class="hidden">DI: cpu</button>` -> REPLACE with the original line followed by `  <button id="p-oos" class="hidden">OoS: none</button>`
-  4. `view/index-11.txt`. SEARCH the MENU_ITEMS line as item 12 leaves it: `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-menu'],` -> REPLACE `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-menu'],`
-  5. Same chunk (startMatch). SEARCH the line item 12 adds: `  show('p-di', gameMode === 'training'); training.di = 'cpu'; { const b = document.getElementById('p-di'); if (b) b.textContent = 'DI: cpu'; }   // M1-CPU-10b` -> REPLACE with the original line followed by `  show('p-oos', gameMode === 'training'); training.oos = 'none'; { const b = document.getElementById('p-oos'); if (b) b.textContent = 'OoS: none'; }   // M1-CPU-10c`
-  6. Same chunk. SEARCH `bindTap('p-cpumode', () => {` -> REPLACE with these 6 lines followed by the original line:
+### 15. M1-CPU-10c: DONE d292777 (verified at verify run 40f88d5; do not resubmit) - training OoS option
+### 16. M1-CPU-10e: training "Recover" option, high / low (ROADMAP M1-CPU-10, part e; spec run e17af88; section 223; moved from Backlog 103 at verify run 40f88d5)
+- Lane: Benjamin (chain) | After: M1-CPU-10c (landed d292777; every SEARCH text of the 8 blocks occurs once at 40f88d5)
+- Why: section 223 at e17af88: a standing training dummy 100 units off the ledge never recovers (falls 600 below the stage); a cpuMode 'cpu' training CPU always recovers the same way (double jump at once, peak 138 above the stage top). ROADMAP M1-CPU-10: "recover high / low".
+- Change (8 blocks):
+  1. `view/index-01.txt`. SEARCH these 2 lines (the training line as items 12 and 15 leave it, and the unchanged line after it):
      ```
-     bindTap('p-oos', () => {   // M1-CPU-10c
-       if (gameMode !== 'training') return;
-       training.oos = TRAINING_OOS[(TRAINING_OOS.indexOf(training.oos) + 1) % TRAINING_OOS.length];
-       const btn = document.getElementById('p-oos');
-       if (btn) btn.textContent = 'OoS: ' + training.oos;
-     });
+     const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null, tech: 'cpu', di: 'cpu', oos: 'none' };
+     const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];
      ```
-  7. `view/index-09.txt` (cpuThink, dummy branch, 4 spaces of indent). SEARCH `    if (mode === 'shield') inp.shield = true;` -> REPLACE with:
+     -> REPLACE with the same 2 lines, `, recover: 'none'` added after `oos: 'none'` in the first, followed by `const TRAINING_RECOVER = ['none', 'high', 'low'];   // M1-CPU-10e: how a training CPU recovers ('none' = unchanged: a dummy does not recover)`
+  2. Same chunk (HTML). SEARCH `  <button id="p-oos" class="hidden">OoS: none</button>` (item 15) -> REPLACE with the original line followed by `  <button id="p-rec" class="hidden">Recover: none</button>`
+  3. `view/index-11.txt`. SEARCH the MENU_ITEMS line as item 15 leaves it: `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-menu'],` -> REPLACE with `'p-rec'` added right after `'p-oos'`.
+  4. Same chunk. SEARCH item 15's startMatch line `  show('p-oos', gameMode === 'training'); training.oos = 'none'; { const b = document.getElementById('p-oos'); if (b) b.textContent = 'OoS: none'; }   // M1-CPU-10c` -> REPLACE with the original line followed by `  show('p-rec', gameMode === 'training'); training.recover = 'none'; { const b = document.getElementById('p-rec'); if (b) b.textContent = 'Recover: none'; }   // M1-CPU-10e`
+  5. Same chunk. SEARCH `bindTap('p-cpumode', () => {` -> REPLACE with a `bindTap('p-rec', ...)` block of 6 lines exactly like item 15's `p-oos` one (TRAINING_RECOVER, training.recover, text 'Recover: ' + training.recover, comment `// M1-CPU-10e`) followed by the original line.
+  6. `view/index-09.txt` (cpuThink). SEARCH `  if (dummy) {` -> REPLACE `  if (dummy && !(cpuOffstage && training.recover !== 'none')) {   // M1-CPU-10e: a training dummy offstage recovers when the Recover option is set`
+  7. Same chunk (recovery branch, 6 spaces of indent). SEARCH `      if (c.vy > 0 && c.jumps > 0 && c.y > stage.y - 140) { inp.jump = inp.jumpPressed = true; }   // controlPlayer double-jumps (vy = s.dj, jumps--)` -> REPLACE with these 2 lines:
      ```
-         if (mode === 'shield') {   // M1-CPU-10c: hold shield; the first update after a shieldstun does the OoS option once
-           inp.shield = true;
-           if (c.shieldStun > 0) M.oosArm = true;
-           else if (M.oosArm) {
-             M.oosArm = false; const d = Math.sign(t.x - c.x) || -c.facing, o = training.oos;
-             if (o === 'grab') inp.grabPressed = true;
-             else if (o === 'roll') { cpuStick(inp, -d, 0); inp.sideEdge = -d; }
-             else if (o === 'spotdodge') { cpuStick(inp, 0, 1); inp.downEdge = true; }
-             else if (o === 'jump') inp.jump = inp.jumpPressed = true;
-           }
-         }
+           const rh = gameMode === 'training' ? training.recover : 'none', djY = rh === 'low' ? stage.y + 60 : rh === 'high' ? -Infinity : stage.y - 140, upY = rh === 'low' ? stage.y + 60 : stage.y - 60;   // M1-CPU-10e: high = double jump at once; low = wait 60 below the stage top
+           if (c.vy > 0 && c.jumps > 0 && c.y > djY) { inp.jump = inp.jumpPressed = true; }   // controlPlayer double-jumps (vy = s.dj, jumps--)
      ```
-- Pitfall: (a) block 7's last line `    }` is followed by the unchanged `    else if (mode === 'jump') ...` line: that is valid (`} else if`), do not add or drop a brace; (b) the roll goes AWAY from the opponent (`-d`); (c) cpuThink runs before the shieldstun countdown of the same update, so `c.shieldStun > 0` arms it and the first update that reads 0 fires it; nothing else is needed; (d) only cpuMode 'shield' uses it (the section 216 guard checks a 'stand' dummy).
-- Done when: section 216's `M1-CPU-10c:` TODO line passes (grab / roll > 30 away / spotdodge / jump within 3 updates of the shieldstun's end; 'none' still shields 20 updates later; default 'none', p-oos -> 'grab' "OoS: grab", startMatch resets, TRAINING_OOS, p-oos right after p-di) and its guard keeps passing. G1, G2, G3 / G4 (pause menu: reviewer re-runs tools/browser-check.js).
+  8. Same chunk. SEARCH these 2 lines:
+     ```
+           else if (c.vy > 1 && c.jumps === 0 && c.y > stage.y - 60 && !M.giveUp) {
+             if (Math.random() < cpuLv().recoverFail) M.giveUp = true;   // Easy CPU sometimes misses its recovery
+     ```
+     -> REPLACE with:
+     ```
+           else if (c.vy > 1 && c.jumps === 0 && c.y > upY && !M.giveUp) {
+             if (rh === 'none' && Math.random() < cpuLv().recoverFail) M.giveUp = true;   // Easy CPU sometimes misses its recovery (M1-CPU-10e: never with a Recover option)
+     ```
+- Pitfall: (a) block 7's `const` line is the first statement of the `if (!c.helpless ...) {` block, so `upY` is in scope for block 8; (b) with 'none' (and outside training) every threshold is the old one and the dice runs as before; (c) block 6 must keep `cpuOffstage` (defined two lines above it), so a dummy on the stage still does its cpuMode.
+- Done when: section 223's `M1-CPU-10e:` TODO line passes (cpuMode stand and cpu, 100 / 160 off: high lands on the stage, never > 20 below, peak >= 100 above; low >= 60 below first, then the stage or the ledge; default 'none', p-rec -> 'high' "Recover: high", startMatch resets, TRAINING_RECOVER, p-rec right after p-oos) and its guard (default: the dummy falls). G1, G2, G3 / G4 (pause menu).
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 6, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
 71. M1-CPU-01b3: DONE 7bdaa5f (verified spec run 6a14c3b).
@@ -219,38 +214,7 @@ Items M1-HIT-04b (6b96b78), M1-HIT-04c (c9d5dd4), M1-HIT-04e (6478b03), M1-HUD-0
      ```
 - Pitfall: (a) block 2 goes BEFORE the recovery branch (that is its anchor) so the recovery code never runs during a ledge-dash; (b) the drop is the stick DOWN (`inp.down`), not away: away drifts off the stage; (c) the rest of the ledge statement (`if (opt === 'getup') ...` lines) stays unchanged; (d) `covered` and `stage` are the existing variables (item 14 defines `covered` inside the ledge branch); (e) level 9 keeps item 14's roll / jump (the section 215 test now uses level 9).
 - Done when: section 219's `M1-CPU-09b:` TODO line passes (covered level 10: 40 / 40 ledge-dashes, a waveland `landing` on the stage within 60 updates of leaving the ledge; level 9 never) and section 215 keeps passing. G1, G2.
-103. [READY] M1-CPU-10e: training "Recover" option, high / low (ROADMAP M1-CPU-10, part e; spec run e17af88; section 223)
-- Lane: Benjamin (chain) | After: M1-CPU-10c (blocks 1-4 quote lines exactly as items 12 and 15 write them; blocks 5-8 occur once at e17af88)
-- Why: section 223 at e17af88: a standing training dummy 100 units off the ledge never recovers (falls 600 below the stage); a cpuMode 'cpu' training CPU always recovers the same way (double jump at once, peak 138 above the stage top). ROADMAP M1-CPU-10: "recover high / low".
-- Change (8 blocks):
-  1. `view/index-01.txt`. SEARCH these 2 lines (the training line as items 12 and 15 leave it, and the unchanged line after it):
-     ```
-     const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null, tech: 'cpu', di: 'cpu', oos: 'none' };
-     const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];
-     ```
-     -> REPLACE with the same 2 lines, `, recover: 'none'` added after `oos: 'none'` in the first, followed by `const TRAINING_RECOVER = ['none', 'high', 'low'];   // M1-CPU-10e: how a training CPU recovers ('none' = unchanged: a dummy does not recover)`
-  2. Same chunk (HTML). SEARCH `  <button id="p-oos" class="hidden">OoS: none</button>` (item 15) -> REPLACE with the original line followed by `  <button id="p-rec" class="hidden">Recover: none</button>`
-  3. `view/index-11.txt`. SEARCH the MENU_ITEMS line as item 15 leaves it: `  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-menu'],` -> REPLACE with `'p-rec'` added right after `'p-oos'`.
-  4. Same chunk. SEARCH item 15's startMatch line `  show('p-oos', gameMode === 'training'); training.oos = 'none'; { const b = document.getElementById('p-oos'); if (b) b.textContent = 'OoS: none'; }   // M1-CPU-10c` -> REPLACE with the original line followed by `  show('p-rec', gameMode === 'training'); training.recover = 'none'; { const b = document.getElementById('p-rec'); if (b) b.textContent = 'Recover: none'; }   // M1-CPU-10e`
-  5. Same chunk. SEARCH `bindTap('p-cpumode', () => {` -> REPLACE with a `bindTap('p-rec', ...)` block of 6 lines exactly like item 15's `p-oos` one (TRAINING_RECOVER, training.recover, text 'Recover: ' + training.recover, comment `// M1-CPU-10e`) followed by the original line.
-  6. `view/index-09.txt` (cpuThink). SEARCH `  if (dummy) {` -> REPLACE `  if (dummy && !(cpuOffstage && training.recover !== 'none')) {   // M1-CPU-10e: a training dummy offstage recovers when the Recover option is set`
-  7. Same chunk (recovery branch, 6 spaces of indent). SEARCH `      if (c.vy > 0 && c.jumps > 0 && c.y > stage.y - 140) { inp.jump = inp.jumpPressed = true; }   // controlPlayer double-jumps (vy = s.dj, jumps--)` -> REPLACE with these 2 lines:
-     ```
-           const rh = gameMode === 'training' ? training.recover : 'none', djY = rh === 'low' ? stage.y + 60 : rh === 'high' ? -Infinity : stage.y - 140, upY = rh === 'low' ? stage.y + 60 : stage.y - 60;   // M1-CPU-10e: high = double jump at once; low = wait 60 below the stage top
-           if (c.vy > 0 && c.jumps > 0 && c.y > djY) { inp.jump = inp.jumpPressed = true; }   // controlPlayer double-jumps (vy = s.dj, jumps--)
-     ```
-  8. Same chunk. SEARCH these 2 lines:
-     ```
-           else if (c.vy > 1 && c.jumps === 0 && c.y > stage.y - 60 && !M.giveUp) {
-             if (Math.random() < cpuLv().recoverFail) M.giveUp = true;   // Easy CPU sometimes misses its recovery
-     ```
-     -> REPLACE with:
-     ```
-           else if (c.vy > 1 && c.jumps === 0 && c.y > upY && !M.giveUp) {
-             if (rh === 'none' && Math.random() < cpuLv().recoverFail) M.giveUp = true;   // Easy CPU sometimes misses its recovery (M1-CPU-10e: never with a Recover option)
-     ```
-- Pitfall: (a) block 7's `const` line is the first statement of the `if (!c.helpless ...) {` block, so `upY` is in scope for block 8; (b) with 'none' (and outside training) every threshold is the old one and the dice runs as before; (c) block 6 must keep `cpuOffstage` (defined two lines above it), so a dummy on the stage still does its cpuMode.
-- Done when: section 223's `M1-CPU-10e:` TODO line passes (cpuMode stand and cpu, 100 / 160 off: high lands on the stage, never > 20 below, peak >= 100 above; low >= 60 below first, then the stage or the ledge; default 'none', p-rec -> 'high' "Recover: high", startMatch resets, TRAINING_RECOVER, p-rec right after p-oos) and its guard (default: the dummy falls). G1, G2, G3 / G4 (pause menu).
+103. M1-CPU-10e: moved to the pass as item 16 (verify run 40f88d5).
 88. M1-EDGE-05: DONE a1d5b66 (emerged; section 196 check()).
 87. M1-DEF-01c: item 2 of this pass (spec run a1d5b66).
 85. M1-ATK-02: DONE 71c262d (parts a-c; rapid-jab finisher left for M2 fighter kits).
@@ -265,7 +229,7 @@ Copy each anchor line from the view/ chunk, and end every ANCHOR block with a li
 3. M1-CPU-04c: wavedash out of shield when the shield is pressured (level >= 8): jump out of shield, then air dodge down-sideways.
 4. M1-CPU-07a: one tech-chase rule (level 10): after the opponent's knockdown / tech, wait reactFrames and move to where it ends up.
 5. M1-INP-02 part 3: pad bindings in `settings.bindings` (one action set per pad layout) and `m-controls` in MENU_ITEMS.menu.
-(Not for Harper: items 11-15 are assigned; M1-HIT-04d, M1-CPU-08b, -04a, -10d, -09b, -10e are [READY] 90 / 99-103; M1-TECH-07 and the M1-CPU-03 tech rate are reviewer tests (done); M1-DEF-04 part b and M1-EDGE-06..09 are reviewer-side tests.)
+(Not for Harper: items 11-16 are assigned; M1-HIT-04d, M1-CPU-08b, -04a, -10d, -09b are [READY] 90 / 99-102; M1-TECH-07 and the M1-CPU-03 tech rate are reviewer tests (done); M1-DEF-04 part b and M1-EDGE-06..09 are reviewer-side tests.)
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.
 - Every lane delivers every run (owner decision 30): first one new Harper draft in proposals/, then Benjamin's and Lucas's open items (edit file or SKIPPED note); a lane with no open item drafts a different spec in proposals/ instead.
