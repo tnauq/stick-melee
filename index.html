@@ -2409,6 +2409,12 @@ function cpuThink(c, t) {
     else if (mode === 'runaway') { if (c.onGround) { const away = Math.sign(c.x - t.x) || 1, room = away > 0 ? stage.x + stage.w - c.x : c.x - stage.x; cpuStick(inp, room > 60 ? away : 0, 0); } }   // M1-CPU-10f: dash away from the player; stop 60 short of the stage edge
     else if (mode === 'attack') { if (c.attackFrame === 0 && c.onGround && c.animT % 40 === 0) inp.attackPressed = true; }
     else if (mode === 'dashdance') { if (c.onGround) cpuStick(inp, Math.floor(M.frames / 10) % 2 ? -1 : 1, 0); }   // M1-CPU-10d: full stick right 10 updates, left 10 (fox-trot / dash-dance practice)
+      } else if (cpuEnabled && M.ldash && !c.ledge) {   // M1-CPU-09b: after the drop: double jump once the wall-jump window is closed, then air-dodge onto the stage
+        const tw = M.ldash;   // +1 / -1 = toward the stage
+        if (c.onGround || c.hitstun > 0 || ++M.ldT > 60) M.ldash = 0;
+        else if (!M.ldJ) { cpuStick(inp, tw, 0); if (c.wallT === 0 && c.jumps > 0) { inp.jump = inp.jumpPressed = true; M.ldJ = true; } }
+        else if (c.y + 40 < stage.y - 1 && !c.action) { cpuStick(inp, tw * 0.9, 0.45); inp.shield = true; }
+        else cpuStick(inp, tw, 0);
   } else if (cpuEnabled && cpuOffstage && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {
     // Recovery: drift toward the stage, double jump when falling, then up-B (heavy if deep).
     const toStage = c.x < stage.x + stage.w / 2 ? 1 : -1;
@@ -2432,7 +2438,8 @@ function cpuThink(c, t) {
     if (M.hogGo && tLow) M.ledgeWait = Math.max(M.ledgeWait, c.ledgeT + 1);   // M1-CPU-06a: hold the ledge while the target is still recovering below
     const corner = ledgeSide(c) < 0 ? stage.x : stage.x + stage.w;   // M1-CPU-09a: the ledge corner; the stage is on the -ledgeSide(c) side
     const covered = cpuLevelNum() >= 7 && t.onGround && actionable(t) && (t.x - corner) * -ledgeSide(c) >= 0 && Math.abs(t.x - corner) < LEDGE_COVER_X;
-    if (c.ledgeT >= M.ledgeWait) { const opt = covered ? ['roll', 'jump'][Math.floor(Math.random() * 2)] : ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];
+        if (covered && cpuLevelNum() >= 10 && c.ledgeT >= 6) { cpuStick(inp, 0, 1); M.ldash = -ledgeSide(c); M.ldJ = false; M.ldT = 0; }   // M1-CPU-09b: ledge-dash: drop (stick down); the M.ldash branch below finishes it
+        else if (c.ledgeT >= M.ledgeWait) { const opt = covered ? ['roll', 'jump'][Math.floor(Math.random() * 2)] : ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];
       if (opt === 'getup') cpuStick(inp, -ledgeSide(c), 0); else if (opt === 'roll') { inp.shield = true; inp.shieldPressed = true; }
       else if (opt === 'attack') inp.attackPressed = true; else inp.jump = inp.jumpPressed = true; }
   } else if (cpuEnabled && c.action) {

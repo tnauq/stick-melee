@@ -1,3 +1,8 @@
+## 2026-12-12T12:14:34-06:00 [IMPLEMENT] M1-CPU-09b
+- Level 10 CPU ledge-dashes when getup is covered: drops with stick down, then double jumps and air-dodges onto stage for waveland
+- TODO: M1-CPU-09b: covered level 10 does 40/40 ledge-dashes with waveland landing; level 9 never
+- Deviation: none
+
 ## 2026-12-12T12:13:19-06:00 [IMPLEMENT] M1-EDGE-06
 - Added visibilitychange listener to pause local matches when tab is hidden and reset lastTime to prevent catch-up burst
 - TODO: M1-EDGE-06: hidden tab pauses a local match, no catch-up
