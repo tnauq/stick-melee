@@ -37,6 +37,8 @@ function staledDamage(p, move, dmg) {
 }
 const SLEEP_BASE = 90, SLEEP_PER_PCT = 1.0, SLEEP_MASH = 3;   // M1-HIT-04a: sleep length and mash (estimate, GDD deviations)
 function sleepFrames(pct) { return Math.round(SLEEP_BASE + SLEEP_PER_PCT * pct); }
+const FREEZE_BASE = 60, FREEZE_PER_PCT = 0.5;   // M1-HIT-04c: freeze length (estimate, GDD deviations); mashing uses SLEEP_MASH
+function freezeFrames(pct) { return Math.round(FREEZE_BASE + FREEZE_PER_PCT * pct); }
 const STUN_BASE = 40, STUN_PER_PCT = 0.6;   // M1-HIT-04b (estimate, GDD deviations)
 function stunFrames(pct) { return Math.round(STUN_BASE + STUN_PER_PCT * pct); }
 const FIRE_PAL = ['#ff7a1a', '#ffd23f', '#fff4c2'], DARK_PAL = ['#6a2bb0', '#20103a', '#c9a0ff'];   // M1-HIT-04e: hit-spark colours of fire / darkness hits
@@ -120,6 +122,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     emit('particles', victim.x, victim.y - 30, 6, 0);
     return;
   }
+  const freezeIt = opts.effect === 'freeze' && kb <= 80 && !(victim.action && (victim.action.type === 'frozen' || victim.action.type === 'grabbed'));   // M1-HIT-04c: a frozen victim is broken out (normal hit), never re-frozen
   // Crouch cancel: crouching takes 2/3 knockback; weak hits can't lift you off the ground.
   const cc = victim.crouching && victim.onGround;
   if (cc) kb *= 2 / 3;
@@ -157,6 +160,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.shielding = false;
   victim.shieldStun = 0;
   victim.fastFalling = false;
+  if (freezeIt) { startAction(victim, 'frozen', { dur: freezeFrames(victim.hp) }); victim.hitstun = 0; victim.tumble = false; victim.diPending = false; victim.asdiPending = false; }   // M1-HIT-04c: launched as usual, the block keeps kbVx / kbVy and slides
   let hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
   if (attacker.attackType === "bair") hitDir = -attacker.facing;
   const isSp = !!(attacker.attackType && SPECIAL_MOVES.has(attacker.attackType));
