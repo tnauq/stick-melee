@@ -62,6 +62,7 @@ const ACTIONS = {
   ledgejump:   { dur: 15, inv: [1, 19] },             // ledge jump climb (Melee: intangible 1-14, airborne frame 15; 100%+: dur 20)
   respawn:     { dur: 300 },
   asleep:      { dur: 90 },                // M1-HIT-04a: sleep; startAction passes dur = sleepFrames(victim %) (estimate, GDD deviations)              // M1-HIT-08: respawn platform, max 300 frames (estimate); invincible, not intangible
+  stunned:     { dur: 40 },                // M1-HIT-04b: paralysis; startAction passes dur = stunFrames(victim %) (estimate, GDD deviations)
 };
 const GROUND_ONLY_ACTIONS = new Set(['landing', 'shieldrelease', 'knockdown', 'getup', 'getupattack', 'jabreset', 'tech', 'techroll', 'roll', 'spotdodge']);   // M1-EDGE-21: these end when the player leaves the ground (owner decision 32d)
 const ROLL_DIST = 74;
@@ -116,7 +117,7 @@ function stepAction(p) {
     }
     case 'walltech': case 'ceiltech': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; break;
     case 'respawn': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.invincible = RESPAWN_INVINCIBLE; skipPhysics = true; break;   // M1-HIT-08: frozen on the platform; a CPU leaves after 20 frames (estimate)
-    case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': case 'asleep': p.vx *= 0.5; break;
+    case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': case 'asleep': case 'stunned': p.vx *= 0.5; break;
     case 'getupattack': {   // M1-DEF-06b: one hit on an opponent within 60 units on either side during hitWin
       p.vx *= 0.5;
       const hw = actionData(p, 'getupattack').hitWin, op = otherPlayer(p);

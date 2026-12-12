@@ -47,7 +47,7 @@ function actionInput(p, inp) {
       else if (Math.abs(inp.stickX) > 0.5) kind = Math.sign(inp.stickX) === p.facing ? 'fthrow' : 'bthrow';
       if (kind) startAction(p, 'throw', { kind });
     }
-  } else if (a.type === 'asleep') {   // M1-HIT-04a: mashing wakes sooner (the same inputs as a grab struggle)
+  } else if (a.type === 'asleep' || a.type === 'stunned') {   // M1-HIT-04a/b: mashing wakes sooner (the same inputs as a grab struggle)
     if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
   } else if (a.type === 'knockdown' && a.t >= 10) {
     if (Math.abs(inp.stickX || 0) >= 0.6) startAction(p, 'techroll', { dir: Math.sign(inp.stickX) });   // M1-DEF-06a: getup roll toward the held stick (estimate: tech-roll data, GDD deviations)
