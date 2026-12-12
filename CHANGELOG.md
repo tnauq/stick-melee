@@ -1,3 +1,8 @@
+## 2026-12-12T00:16:10-06:00 [IMPLEMENT] M1-ART-02a
+- Added status effect visuals in drawStick for asleep (Zzz), frozen (ice box), stunned (sparks), buried (mound)
+- TODO: section 210 M1-ART-02a passes
+- Deviation: none
+
 ## 2026-12-11T23:32:58-06:00 [REVIEW] verify run, reviewed bb636ac
 - Health OK (index.html 3278 lines, no DEV_RULES violations); tests 764/764 (1 TODO line promoted), todo 0/8.
 - Verified: M1-CPU-10a (45c959c); tools/browser-check.js OK, training pause menu fits 844x390 / 667x375.
