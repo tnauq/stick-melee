@@ -944,8 +944,9 @@ function drawStick(p) {
     const sc = shieldCentre(p);   // M1-DEF-02b: draw the bubble where the sim puts it
     const r = Math.round(255 * (1 - hpF)), gC = Math.round(200 + 55 * hpF);
     ctx.save();
-    ctx.fillStyle = `rgba(${r}, ${gC}, 255, 0.22)`;
-    ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 120, 120, 0.9)' : `rgba(${r}, ${gC}, 255, 0.75)`;
+    const la = 1 - 0.5 * shieldLight(p);   // M1-ART-03: a light shield is paler
+    ctx.fillStyle = `rgba(${r}, ${gC}, 255, ${0.22 * la})`;
+    ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 120, 120, 0.9)' : `rgba(${r}, ${gC}, 255, ${0.75 * la})`;
     ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(sc.x, sc.y, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     if (p.powershieldT > 0) {

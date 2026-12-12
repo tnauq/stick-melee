@@ -1,3 +1,8 @@
+## 2026-12-11T18:21:09-06:00 [IMPLEMENT] M1-ART-03
+- Light shield drawn paler (alpha scaled by 1 - 0.5 * shieldLight)
+- TODO: M1-ART-03 lightest 0.375 hard 0.75
+- Deviation: none
+
 ## 2026-12-11T18:19:44-06:00 [IMPLEMENT] M1-EDGE-12
 - Added hitCircleList for snapshot hit tests
 - Snapshot hitboxes in simStep before attackFrame advance
