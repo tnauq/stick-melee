@@ -6206,13 +6206,13 @@ function acLandAt(fighter, move, L, heavy = false) {
     g.keys.KeyJ = false; return { type0, n, moved: +moved.toFixed(2), brk, act: v.action ? v.action.type : null, onGround: v.onGround, hitstun: v.hitstun, tumble: !!v.tumble }; };
   const BF = tryVal(() => { const g = boot(); return [g.opt('buryFrames')(0), g.opt('buryFrames')(100)]; });
   const z = bu(0, { push: true }), h = bu(99), m = bu(99, { mash: true });
-  todo('M1-HIT-04d: a bury hit (opts.effect "bury", 1 dmg, 0 KB) on a grounded Stick starts "buried" for buryFrames(%) = round(40 + 0.8 x %) non-hitlag updates: buryFrames(0) 40, (100) 120; 41 updates at 1%, 120 at 100% (+-1); it does not move at all (even with vx / kbVx 5 set), then no action on the ground; mashing A every other update ends the 100% bury in under 0.6x the time',
+  check('M1-HIT-04d: a bury hit (opts.effect "bury", 1 dmg, 0 KB) on a grounded Stick starts "buried" for buryFrames(%) = round(40 + 0.8 x %) non-hitlag updates: buryFrames(0) 40, (100) 120; 41 updates at 1%, 120 at 100% (+-1); it does not move at all (even with vx / kbVx 5 set), then no action on the ground; mashing A every other update ends the 100% bury in under 0.6x the time',
     !!BF && BF[0] === 40 && BF[1] === 120 && z.type0 === 'buried' && Math.abs(z.n - 41) <= 1 && Math.abs(h.n - 120) <= 1 && z.moved < 0.01 && z.act === null && z.onGround && m.n > 0 && m.n < 0.6 * h.n, JSON.stringify({ BF, z, h, mashed: m.n }));
   const B1 = bu(0, { breakAt: 20 }), B2 = bu(0, { breakAt: 20, breakEff: 'bury' }), AIR = bu(0, { air: true, bkb: 30 }), TUM = bu(0, { bkb: 100 });
-  todo('M1-HIT-04d: a normal hit or a second bury hit 20 updates into a bury frees the victim as a normal hit (no action, hitstun > 0)', !!B1.brk && B1.brk.act === null && B1.brk.hitstun > 0 && !!B2.brk && B2.brk.act === null && B2.brk.hitstun > 0, JSON.stringify({ B1: B1.brk, B2: B2.brk }));
+  check('M1-HIT-04d: a normal hit or a second bury hit 20 updates into a bury frees the victim as a normal hit (no action, hitstun > 0)', !!B1.brk && B1.brk.act === null && B1.brk.hitstun > 0 && !!B2.brk && B2.brk.act === null && B2.brk.hitstun > 0, JSON.stringify({ B1: B1.brk, B2: B2.brk }));
   check('M1-HIT-04d (guard): a bury hit on an airborne Stick (bkb 30) or with tumble KB (bkb 100) is a normal hit (no "buried" action; hitstun / tumble)', AIR.type0 !== 'buried' && AIR.hitstun > 0 && TUM.type0 !== 'buried' && TUM.tumble, JSON.stringify({ AIR, TUM }));
   const pose = tryVal(() => { const g = boot(); ground(g); const v = p(g, 0), ap = g.opt('actionPose'); const out = {}; for (const t of ['buried', 'asleep', 'shieldbreak', 'knockdown']) { v.action = { type: t, t: 5, dur: 100 }; out[t] = JSON.stringify(ap(v)); } return out; });
-  todo('M1-HIT-04d: actionPose gives "buried" its own pose (not null, differs from asleep / shieldbreak / knockdown)', !!pose && pose.buried !== 'null' && pose.buried !== undefined && ['asleep', 'shieldbreak', 'knockdown'].every(t => pose[t] !== pose.buried), JSON.stringify(pose));
+  check('M1-HIT-04d: actionPose gives "buried" its own pose (not null, differs from asleep / shieldbreak / knockdown)', !!pose && pose.buried !== 'null' && pose.buried !== undefined && ['asleep', 'shieldbreak', 'knockdown'].every(t => pose[t] !== pose.buried), JSON.stringify(pose));
 }
 
 // ---------- 209. ROADMAP M1-HIT-04e: fire and darkness hit visuals (spec run e60b00a) ----------
@@ -6446,7 +6446,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     for (let f = 0; f < 120; f++) { g.update(); if (c.facing !== f0) { flips++; f0 = c.facing; } if (c.dashT > 0 && !c.running) dash++; if (c.running) run++; maxD = Math.max(maxD, Math.abs(c.x - x0)); }
     return { flips, dash, run, maxD: Math.round(maxD), ground: c.onGround }; });
   const ui = tryVal(() => { const g = bootTraining('attack'); const tr = g.opt('training'); g.tapBtn('p-cpumode'); const one = tr.cpuMode, label = g.el('p-cpumode').textContent; g.tapBtn('p-cpumode'); return { one, label, two: tr.cpuMode }; });
-  todo('M1-CPU-10d: a training CPU in cpuMode "dashdance" turns >= 8 times in 120 updates, is in an initial dash (dashT > 0, not running) on >= 70% of them, never runs and stays within 80 units of its start; p-cpumode steps "attack" -> "dashdance" ("CPU: dashdance") -> "cpu"',
+  check('M1-CPU-10d: a training CPU in cpuMode "dashdance" turns >= 8 times in 120 updates, is in an initial dash (dashT > 0, not running) on >= 70% of them, never runs and stays within 80 units of its start; p-cpumode steps "attack" -> "dashdance" ("CPU: dashdance") -> "cpu"',
     !!dd && dd.flips >= 8 && dd.dash >= 84 && dd.run === 0 && dd.maxD <= 80 && dd.ground && !!ui && ui.one === 'dashdance' && ui.label === 'CPU: dashdance' && ui.two === 'cpu', JSON.stringify({ dd, ui }));
 }
 

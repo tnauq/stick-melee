@@ -1,15 +1,17 @@
 # Stick Melee Review
-Reviewed commit: dff0eeb   Review time: 2026-12-12T06:32:56-06:00   Run: verify
+Reviewed commit: 3766ab6   Review time: 2026-12-12T07:32:45-06:00   Run: verify
 Last spec run: 7bcc32a
-Health: OK (index.html 3348 lines, was 3331 at 7bcc32a; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 781/781 (node tests/sim.js; todo 0/9 open lines, all TODO-FAIL as expected)
-Roadmap: M0 48/49, M1 111/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-CPU-08 part b DONE; M1-CPU-09 part a DONE)
-DEV_RULES violations since 7bcc32a: none (c9478a3 and 286a549 came through apply-edits; no other commits besides implementer submissions, state / review).
-Backlog: 5 [READY] (107, 104, 105, 101, 106).
+Health: OK (index.html 3363 lines, was 3348 at dff0eeb; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 785/785 (node tests/sim.js; todo 0/5 open lines: M1-CPU-10f and M1-CPU-04b assigned, 3 [READY], all TODO-FAIL as expected)
+Roadmap: M0 48/49, M1 112/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-HIT-04 DONE; M1-CPU-10 part d DONE)
+DEV_RULES violations since 7bcc32a: none (a80ef9a and debb53a came through apply-edits; no other commits besides implementer submissions, state / review).
+Backlog: 3 [READY] (104, 105, 101).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M1-CPU-10d (item 19) | VERIFIED a80ef9a | Diff = item 19's 2 blocks exactly, no test-only code. Section 220: 12 turns, initial dash 120/120 updates, 0 running, max 70 from the start; p-cpumode attack -> dashdance -> cpu. Promoted to check(). |
+| M1-HIT-04d (item 20) | VERIFIED debb53a | Diff = item 20's 6 blocks, no test-only code. Section 208: buryFrames 40 / 120; 41 and 120 buried updates, 0 movement, mashed 46; a normal or second bury hit frees (hitstun 26); own pose; guard passes. 3 lines promoted to check(). |
 | M1-CPU-10e (item 16) | VERIFIED dd8c6db | Diff = item 16's 8 blocks exactly, no test-only code. Section 223 TODO-PASS (stand / cpu, 100 / 160 off: high lands on the stage, lowest feet 11 below, peak 138 above; low dips to 108 below, then the stage), promoted to check(); the guard (default dummy falls) passes. The identical numbers for 100 and 160 are real (re-traced: x paths differ, the vertical arcs are the same). Seam: a dummy with Recover set that catches the ledge goes back to its cpuMode there (a stand dummy hangs until the ledge timer): acceptable for training. |
 | M1-MOV-09 (item 13) | VERIFIED 1c02335 | Diff = item 13's 4 blocks, no test-only code. Section 213 passes (22 forward, 62 back, facing 1, no action) and is now check(); guard and section 32 pass. |
 | M1-CPU-04a (item 17) | VERIFIED 3624950 | Diff = item 17's 2 blocks, no test-only code. Section 218 passes (L-cancels of 100: level 5 0, 7 50, 8 77, 9 98, 10 99; 0 air dodges, 0 cut aerials) and is now check(). |
@@ -18,10 +20,10 @@ Backlog: 5 [READY] (107, 104, 105, 101, 106).
 | Draft M1-CPU-06a (Harper) | reviewed -> Backlog 104 [READY] | Core right (cpuThink, ledge hog from the stage). Rewritten: a walk teeters at the edge (probe), so the CPU dashes off and the recovery branch drifts it back for HOG_DRIFT updates (else it double-jumps away at once); a dice per recovery (CPU_HOG); the ledge branch holds the ledge while the target is below; the draft's index-08 anchor (COMBO_DI_KB) is item 14's line, moved to `const CPU_LEVELS10 = [];`. Test section 224. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-10d (item 19); Lucas = M1-HIT-04d (item 20); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = M1-CPU-10f (item 21); Lucas = M1-CPU-04b (item 22); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: 7bcc32a (items 13, 14, 17-19; every SEARCH text re-checked once with `grep -cF` at 7bcc32a). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3, the CPU damage check section 200), G2 (all fuzzes), G3 / G4 for item 19's p-cpumode button. The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 13 = `const groundFriction` (index-01), the slide condition and the ground-movement chain of controlPlayer (index-06); item 14 = the COMBO_DI_KB line (index-08), the ledge branch's `if (c.ledgeT >= M.ledgeWait)` line (index-09); item 17 = `function cpuLv()` (index-08) and cpuThink's last line (index-09); item 18 = the neutral branch's `if (M.shield && c.onGround)` line (index-09); item 19 = the dummy branch's `mode === 'attack'` line (index-09) and the p-cpumode `modes` line (index-11). No two items replace the same line.
-Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-10b (f4edc2d) and the older DONE items above are verified: do not resubmit them. M1-CPU-08b (286a549) and M1-CPU-09a (c9478a3) are verified. Open this pass: items 19, 20.
+Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-10b (f4edc2d) and the older DONE items above are verified: do not resubmit them. M1-CPU-08b (286a549) and M1-CPU-09a (c9478a3) are verified. Open this pass: items 21, 22.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -48,35 +50,30 @@ Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-1
 ### 16. M1-CPU-10e: DONE dd8c6db (verified at spec run 7bcc32a; do not resubmit) - training Recover option
 ### 17. M1-CPU-04a: DONE 3624950 (verified at verify run 377f606; do not resubmit) - CPU L-cancel rate by level
 ### 18. M1-CPU-08b: DONE 286a549 (verified at verify run dff0eeb; do not resubmit) - CPU shield drop
-### 19. M1-CPU-10d: training CPU mode "dashdance" (ROADMAP M1-CPU-10, part d "fox-trot"; spec run e17af88; section 220; moved from Backlog 102 at spec run 7bcc32a)
-- Lane: Benjamin (chain, 3 of 3) | After: M1-CPU-08b (no shared line: the dummy branch's `else if (mode === 'attack')` line in `view/index-09.txt` and the `const modes = [...]` line of `bindTap('p-cpumode'` in `view/index-11.txt`, both once at 7bcc32a; item 16's lines are other lines)
-- Why: section 220 at e17af88: the training CPU modes are stand / shield / jump / attack / cpu; none dash-dances, so a player cannot practise punishing a dash dance (ROADMAP M1-CPU-10: "fox-trot").
+### 19. M1-CPU-10d: DONE a80ef9a (verified at verify run 3766ab6; do not resubmit) - training CPU "dashdance"
+### 20. M1-HIT-04d: DONE debb53a (verified at verify run 3766ab6; do not resubmit) - bury hits
+### 21. M1-CPU-10f: training CPU mode "runaway" (ROADMAP M1-CPU-10, part f "run away"; spec run 7bcc32a; section 226; moved from Backlog 106 at verify run 3766ab6)
+- Lane: Benjamin (chain) | After: none (M1-CPU-10d is DONE; every SEARCH text re-checked once at 3766ab6; block 2 quotes the `modes` line as item 19 left it; block 1's SEARCH occurs once at 7bcc32a and no other item touches it)
+- Why: section 226 at 7bcc32a: no training cpuMode runs away (ROADMAP M1-CPU-10 "run away", the last open part). Reviewer decision on the stage edge (owner decision 33): stop 60 short of the edge. Probe (scripted input at 7bcc32a, Battlefield): full stick away while more than 60 from the edge on that side, else 0: runs, stops 41 from the edge, never leaves the ground.
 - Change (2 blocks):
-  1. `view/index-09.txt` (cpuThink, dummy branch, 4 spaces of indent). SEARCH `    else if (mode === 'attack') { if (c.attackFrame === 0 && c.onGround && c.animT % 40 === 0) inp.attackPressed = true; }` -> REPLACE with the original line followed by `    else if (mode === 'dashdance') { if (c.onGround) cpuStick(inp, Math.floor(M.frames / 10) % 2 ? -1 : 1, 0); }   // M1-CPU-10d: full stick right 10 updates, left 10 (fox-trot / dash-dance practice)`
-  2. `view/index-11.txt`. SEARCH `    const modes = ['stand', 'shield', 'jump', 'attack', 'cpu'];` -> REPLACE `    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu'];`
-- Pitfall: (a) full stick (+-1), not 0.5: below STICK.smash it walks; (b) `M.frames` is the CPU's update counter (already incremented at the top of cpuThink): do not add a new counter; (c) 'dashdance' is a dummy mode (`dummy` is true for every cpuMode except 'cpu'), so it never DIs or recovers: intended.
-- Done when: section 220's `M1-CPU-10d:` TODO line passes (>= 8 turns in 120 updates, initial dash on >= 70% of them, never running, within 80 units of the start; p-cpumode attack -> dashdance "CPU: dashdance" -> cpu). G1, G2.
-### 20. M1-HIT-04d: bury hits (ROADMAP M1-HIT-04, part d; spec run e60b00a; section 208; moved from Backlog 90 at verify run dff0eeb)
-- Lane: Lucas | After: none (every SEARCH text re-checked once at dff0eeb; no line shared with item 19; section 208's three TODO lines still TODO-FAIL, guard passes)
-- Why: section 208 at e60b00a: `applyHit(a, v, 1, 0, 361, 0, { effect: 'bury' })` leaves no state. Golem (M2) down-B buries grounded victims. Melee has no bury (Brawl onward): estimate buryFrames(%) = round(40 + 0.8 x %), stuck in place, mashable, a hit frees (GDD deviations "Bury").
-- Change (6 blocks):
-  1. `view/index-07.txt` (ACTIONS). SEARCH `  respawn:     { dur: 300 },` -> REPLACE with the original line followed by `  buried:      { dur: 40 },                // M1-HIT-04d: stuck in the floor; startAction passes dur = buryFrames(victim %) (estimate, GDD deviations)`
-  2. Same chunk (stepAction). SEARCH `    case 'respawn': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.invincible = RESPAWN_INVINCIBLE; skipPhysics = true; break;   // M1-HIT-08: frozen on the platform; a CPU leaves after 20 frames (estimate)` -> REPLACE with `    case 'buried': p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; skipPhysics = true; break;   // M1-HIT-04d: no movement at all` followed by the original line.
-  3. `view/index-05.txt`. SEARCH `function sleepFrames(pct) { return Math.round(SLEEP_BASE + SLEEP_PER_PCT * pct); }` -> REPLACE with the original line followed by `const BURY_BASE = 40, BURY_PER_PCT = 0.8;   // M1-HIT-04d (estimate, GDD deviations); mashing uses SLEEP_MASH` and `function buryFrames(pct) { return Math.round(BURY_BASE + BURY_PER_PCT * pct); }`
-  4. Same chunk (applyHit). SEARCH `  // Crouch cancel: crouching takes 2/3 knockback; weak hits can't lift you off the ground.` -> REPLACE with this block followed by the original line:
+  1. `view/index-09.txt` (cpuThink, dummy branch, 4 spaces of indent). SEARCH `    else if (mode === 'jump') { if (c.onGround) inp.jump = inp.jumpPressed = true; }` -> REPLACE with the original line followed by `    else if (mode === 'runaway') { if (c.onGround) { const away = Math.sign(c.x - t.x) || 1, room = away > 0 ? stage.x + stage.w - c.x : c.x - stage.x; cpuStick(inp, room > 60 ? away : 0, 0); } }   // M1-CPU-10f: dash away from the player; stop 60 short of the stage edge`
+  2. `view/index-11.txt`. SEARCH the line as item 19 leaves it: `    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu'];` -> REPLACE `    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu', 'runaway'];`
+- Pitfall: (a) 'runaway' goes AFTER 'cpu' (section 220 checks attack -> dashdance -> cpu); (b) full stick (+-1) so it runs; (c) `stage` and `t` are cpuThink's existing variables.
+- Done when: section 226's `M1-CPU-10f:` TODO line passes (both sides: runs, >= 200 away within 150 updates, >= 30 short of the edge, never airborne; p-cpumode cpu -> runaway "CPU: runaway" -> stand). G1, G2, G3 / G4 (the existing p-cpumode button).
+### 22. M1-CPU-04b: a level >= 7 CPU dash-dances at the edge of range (ROADMAP M1-CPU-04, part b; spec run 7bcc32a; section 227; moved from Backlog 107 at verify run 3766ab6)
+- Lane: Lucas (independent) | After: none (edit sites: `const CPU_ANCHORS = [` in `view/index-08.txt` and the neutral branch's `    // M1-CPU-01b2b: target below ...` comment line in `view/index-09.txt`, both once at 3766ab6; no open item or other [READY] item touches them; item 18 inserts at a later line of the same branch)
+- Why: section 227 at 7bcc32a: a CPU placed 185 units from a passive opponent on FD walks straight in: 0% of its first 120 updates are an initial dash 80-220 units away, at levels 5, 7 and 10. ROADMAP M1-CPU-04: "dash-dance at the edge of the opponent's range" at level >= 7 (> 20% of frames at level 10). Reviewer decision (owner decision 33): a dash-dance window per dice, then a cooldown in which the CPU approaches as before, so it still attacks a passive opponent.
+- Change (2 blocks):
+  1. `view/index-08.txt`. SEARCH `const CPU_ANCHORS = [` -> REPLACE with `const CPU_DD = [0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85], DD_MIN = 40, DD_COOL = 60;   // M1-CPU-04b: dash-dance dice by level, shortest window, cooldown in updates (estimates, GDD deviations)` followed by the original line.
+  2. `view/index-09.txt` (cpuThink neutral branch, 4 spaces of indent). SEARCH `    // M1-CPU-01b2b: target below while standing on a soft platform: flick the stick down to drop through (no jump, no attack this update)` -> REPLACE with these 4 lines followed by the original line:
      ```
-       if (opts.effect === 'bury' && victim.onGround && kb <= 80 && !(victim.action && (victim.action.type === 'buried' || victim.action.type === 'grabbed'))) {   // M1-HIT-04d: a buried victim is freed instead (normal hit)
-         startAction(victim, 'buried', { dur: buryFrames(victim.hp) });
-         victim.vx = 0; victim.vy = 0; victim.kbVx = 0; victim.kbVy = 0; victim.hitstun = 0; victim.tumble = false; victim.lastKB = kb;
-         victim.hitstop = hitlagFrames(dmg); attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
-         emit('particles', victim.x, victim.y + 30, 8, 0);
-         return;
-       }
+         if (M.ddT > 0 && (ad < 80 || !c.onGround)) { M.ddT = 0; M.ddCool = DD_COOL; }   // M1-CPU-04b: the opponent came close or the CPU left the ground: end the dash-dance
+         if (M.ddT > 0) { if (--M.ddT === 0) M.ddCool = DD_COOL; cpuStick(inp, Math.floor(M.ddT / 8) % 2 ? -dir : dir, 0); inp.jump = inp.jumpPressed = false; M.jumpHold = 0; }   // full stick toward the opponent 8 updates, away 8; no jumps
+         else if (M.ddCool > 0) M.ddCool--;   // cooldown: the CPU approaches as before
+         else if (cpuLevelNum() >= 7 && c.onGround && t.onGround && ad > 90 && ad < 200) { M.ddCool = DD_COOL; if (Math.random() < CPU_DD[cpuLevelNum() - 1]) M.ddT = DD_MIN + Math.floor(Math.random() * 50); }   // one dice, then DD_COOL updates before the next
      ```
-  5. `view/index-08.txt` (actionInput). SEARCH `  } else if (a.type === 'knockdown' && a.t >= 10) {` -> REPLACE with `  } else if (a.type === 'buried') {   // M1-HIT-04d: mashing digs out sooner` and `    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;` followed by the original line.
-  6. `view/index-04.txt` (actionPose). SEARCH `    case 'shieldbreak': {` -> REPLACE with `    case 'buried': return { arms: A(150, 30, 130, 40), stance: { near: 4, far: -4 }, drop: 28, tilt: Math.sin(t * 0.5) * 5 };   // M1-HIT-04d: sunk to the waist, arms up, wriggling` followed by the original line.
-- Pitfall: (a) the bury check comes AFTER the sleep block and BEFORE crouch cancel (block 4 puts it there); (b) a second bury hit is a normal hit: the `buried` test in the condition does that, no extra code; (c) do not add 'buried' to GROUND_ONLY_ACTIONS; (d) the hitlag of the bury hit still runs (the test counts only non-hitlag updates).
-- Done when: section 208's three `M1-HIT-04d:` TODO lines pass (buryFrames 40 / 120; 41 and 120 buried updates without moving even with vx / kbVx set; mashing < 0.6x; a normal or second bury hit frees; own pose) and its guard (airborne / tumble bury = normal hit) keeps passing. G1, G2, G5.
+- Pitfall: (a) the 4 lines go AFTER the movement and jump-dice lines (block 2's anchor is the comment line right after them), so they override that update's stick and jump; (b) `cpuLevelNum() >= 7 &&` comes before `Math.random()` so levels 1-6 draw no extra random numbers (their seeded tests stay identical); (c) full stick (+-1): below STICK.smash it walks; 8 updates per side stay inside Stick's 10-update initial dash, so it never starts a run; (d) `dir`, `ad`, `t` are the branch's existing variables; `M.ddT` / `M.ddCool` start undefined, which every comparison above treats as 0.
+- Done when: section 227's `M1-CPU-04b:` TODO line passes (20 trials from 185 away: level 10 >= 25%, level 7 >= 10% of the first 120 updates in an initial dash 80-220 away; every trial gets within 90 within 200 updates; CPU_DD) and its guard (level 5 < 5%). G1 (incl. the CPU damage check, section 200), G2.
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 6, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
@@ -92,7 +89,7 @@ Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-1
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 5** (104, 105, 106, 107 from spec run 7bcc32a; 101 from spec run e17af88; 90 moved into Lucas's lane at verify run dff0eeb. Order for freshness (31b): 107 overlaps no open lane line, then 104 and 105 (they share two insertion lines with each other only), then 101 (item 14 landed) and 106 (needs item 19's line) last.)
+**[READY] count: 3** (104, 105 from spec run 7bcc32a; 101 from spec run e17af88; 106 and 107 moved into the lanes at verify run 3766ab6. Order for freshness (31b): 104 and 105 (they share two insertion lines with each other only), then 101.)
 90. M1-HIT-04d: moved to the pass as item 20 (verify run dff0eeb).
 99. M1-CPU-08b: moved to the pass as item 18 (spec run 7bcc32a).
 100. M1-CPU-04a: moved to the pass as item 17 (spec run 7bcc32a).
@@ -126,20 +123,7 @@ Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-1
 - Pitfall: (a) block 2 goes BEFORE the recovery branch (that is its anchor) so the recovery code never runs during a ledge-dash; (b) the drop is the stick DOWN (`inp.down`), not away: away drifts off the stage; (c) the rest of the ledge statement (`if (opt === 'getup') ...` lines) stays unchanged; (d) `covered` and `stage` are the existing variables (item 14 defines `covered` inside the ledge branch); (e) level 9 keeps item 14's roll / jump (the section 215 test now uses level 9).
 - Done when: section 219's `M1-CPU-09b:` TODO line passes (covered level 10: 40 / 40 ledge-dashes, a waveland `landing` on the stage within 60 updates of leaving the ledge; level 9 never) and section 215 keeps passing. G1, G2.
 103. M1-CPU-10e: moved to the pass as item 16 (verify run 40f88d5).
-107. [READY] M1-CPU-04b: a level >= 7 CPU dash-dances at the edge of range (ROADMAP M1-CPU-04, part b; spec run 7bcc32a; section 227)
-- Lane: Lucas (independent) | After: none (edit sites: `const CPU_ANCHORS = [` in `view/index-08.txt` and the neutral branch's `    // M1-CPU-01b2b: target below ...` comment line in `view/index-09.txt`, both once at 7bcc32a; no open item or other [READY] item touches them; item 18 inserts at a later line of the same branch)
-- Why: section 227 at 7bcc32a: a CPU placed 185 units from a passive opponent on FD walks straight in: 0% of its first 120 updates are an initial dash 80-220 units away, at levels 5, 7 and 10. ROADMAP M1-CPU-04: "dash-dance at the edge of the opponent's range" at level >= 7 (> 20% of frames at level 10). Reviewer decision (owner decision 33): a dash-dance window per dice, then a cooldown in which the CPU approaches as before, so it still attacks a passive opponent.
-- Change (2 blocks):
-  1. `view/index-08.txt`. SEARCH `const CPU_ANCHORS = [` -> REPLACE with `const CPU_DD = [0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85], DD_MIN = 40, DD_COOL = 60;   // M1-CPU-04b: dash-dance dice by level, shortest window, cooldown in updates (estimates, GDD deviations)` followed by the original line.
-  2. `view/index-09.txt` (cpuThink neutral branch, 4 spaces of indent). SEARCH `    // M1-CPU-01b2b: target below while standing on a soft platform: flick the stick down to drop through (no jump, no attack this update)` -> REPLACE with these 4 lines followed by the original line:
-     ```
-         if (M.ddT > 0 && (ad < 80 || !c.onGround)) { M.ddT = 0; M.ddCool = DD_COOL; }   // M1-CPU-04b: the opponent came close or the CPU left the ground: end the dash-dance
-         if (M.ddT > 0) { if (--M.ddT === 0) M.ddCool = DD_COOL; cpuStick(inp, Math.floor(M.ddT / 8) % 2 ? -dir : dir, 0); inp.jump = inp.jumpPressed = false; M.jumpHold = 0; }   // full stick toward the opponent 8 updates, away 8; no jumps
-         else if (M.ddCool > 0) M.ddCool--;   // cooldown: the CPU approaches as before
-         else if (cpuLevelNum() >= 7 && c.onGround && t.onGround && ad > 90 && ad < 200) { M.ddCool = DD_COOL; if (Math.random() < CPU_DD[cpuLevelNum() - 1]) M.ddT = DD_MIN + Math.floor(Math.random() * 50); }   // one dice, then DD_COOL updates before the next
-     ```
-- Pitfall: (a) the 4 lines go AFTER the movement and jump-dice lines (block 2's anchor is the comment line right after them), so they override that update's stick and jump; (b) `cpuLevelNum() >= 7 &&` comes before `Math.random()` so levels 1-6 draw no extra random numbers (their seeded tests stay identical); (c) full stick (+-1): below STICK.smash it walks; 8 updates per side stay inside Stick's 10-update initial dash, so it never starts a run; (d) `dir`, `ad`, `t` are the branch's existing variables; `M.ddT` / `M.ddCool` start undefined, which every comparison above treats as 0.
-- Done when: section 227's `M1-CPU-04b:` TODO line passes (20 trials from 185 away: level 10 >= 25%, level 7 >= 10% of the first 120 updates in an initial dash 80-220 away; every trial gets within 90 within 200 updates; CPU_DD) and its guard (level 5 < 5%). G1 (incl. the CPU damage check, section 200), G2.
+107. M1-CPU-04b: moved to the pass as item 22 (verify run 3766ab6).
 104. [READY] M1-CPU-06a: a level >= 6 CPU hogs the ledge against a low recovery (ROADMAP M1-CPU-06, part a; Harper's draft proposals/done/M1-CPU-06a.md, rewritten at spec run 7bcc32a; section 224)
 - Lane: Lucas or Benjamin | After: none (edit sites, all once at 7bcc32a: `const CPU_LEVELS10 = [];` in `view/index-08.txt`; in cpuThink (`view/index-09.txt`) the `  if (c.shieldStun > 0 && c.onGround) inp.shield = M.shield;` line, the recovery branch's `    if (!c.helpless && c.attackFrame === 0 && !c.pending) {`, the ledge branch's `    if (M.ledgeWait < 0) ...` line and the neutral branch's first line. Item 14 replaces the line right AFTER the ledgeWait line, a different line; [READY] 105 inserts next to the same shieldStun line and neutral-branch line but keeps both, so the two apply in either order; [READY] 101 inserts before the recovery branch's head, not inside it)
 - Why: section 224 at 7bcc32a: on FD with the opponent held helpless 70 off the left ledge and 100 below the stage top, a CPU 60-294 in from that ledge hogs it (on the ledge within 60 updates, still there at 90) in 0 / 40 trials at level 9 and 2 / 40 at level 10: the neutral branch runs it to the edge, where it stops or runs off and the recovery branch double-jumps it straight back up. Probe (scripted input at 7bcc32a): a dash off the edge with the stick held back toward the stage in the air catches the ledge 4-35 updates after the start; a walk (stick 0.4) teeters at the edge and never falls. ROADMAP M1-CPU-06: a level 9 CPU hogs the ledge against an up-B recovery >= 50%, no self-destructs.
@@ -180,14 +164,7 @@ Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-1
      ```
 - Pitfall: (a) the air dodge is pressed on the first update with `!c.onGround`, never during jumpsquat (eaten there); (b) `M.wdo` points TOWARD the target, so the stick is `-M.wdo` (away); (c) `cpuLevelNum() >= 8 &&` before `Math.random()` keeps levels 1-7 free of extra random numbers; (d) leave cpuThink's last line (`inp.shieldPressed = ...`) as it is: it turns the `inp.shield` of block 3 into the air-dodge press.
 - Done when: section 225's `M1-CPU-04c:` TODO line passes (level 10 >= 24 / 40, level 8 6-26 / 40 wavedashes; CPU_WDOOS) and its guard (level 5 never). G1, G2.
-106. [READY] M1-CPU-10f: training CPU mode "runaway" (ROADMAP M1-CPU-10, part f "run away"; spec run 7bcc32a; section 226)
-- Lane: Benjamin (chain) | After: M1-CPU-10d (block 2 quotes the `modes` line as item 19 leaves it; block 1's SEARCH occurs once at 7bcc32a and no other item touches it)
-- Why: section 226 at 7bcc32a: no training cpuMode runs away (ROADMAP M1-CPU-10 "run away", the last open part). Reviewer decision on the stage edge (owner decision 33): stop 60 short of the edge. Probe (scripted input at 7bcc32a, Battlefield): full stick away while more than 60 from the edge on that side, else 0: runs, stops 41 from the edge, never leaves the ground.
-- Change (2 blocks):
-  1. `view/index-09.txt` (cpuThink, dummy branch, 4 spaces of indent). SEARCH `    else if (mode === 'jump') { if (c.onGround) inp.jump = inp.jumpPressed = true; }` -> REPLACE with the original line followed by `    else if (mode === 'runaway') { if (c.onGround) { const away = Math.sign(c.x - t.x) || 1, room = away > 0 ? stage.x + stage.w - c.x : c.x - stage.x; cpuStick(inp, room > 60 ? away : 0, 0); } }   // M1-CPU-10f: dash away from the player; stop 60 short of the stage edge`
-  2. `view/index-11.txt`. SEARCH the line as item 19 leaves it: `    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu'];` -> REPLACE `    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu', 'runaway'];`
-- Pitfall: (a) 'runaway' goes AFTER 'cpu' (section 220 checks attack -> dashdance -> cpu); (b) full stick (+-1) so it runs; (c) `stage` and `t` are cpuThink's existing variables.
-- Done when: section 226's `M1-CPU-10f:` TODO line passes (both sides: runs, >= 200 away within 150 updates, >= 30 short of the edge, never airborne; p-cpumode cpu -> runaway "CPU: runaway" -> stand). G1, G2, G3 / G4 (the existing p-cpumode button).
+106. M1-CPU-10f: moved to the pass as item 21 (verify run 3766ab6).
 88. M1-EDGE-05: DONE a1d5b66 (emerged; section 196 check()).
 87. M1-DEF-01c: item 2 of this pass (spec run a1d5b66).
 85. M1-ATK-02: DONE 71c262d (parts a-c; rapid-jab finisher left for M2 fighter kits).
@@ -201,7 +178,7 @@ Copy each anchor line from the view/ chunk, and end every ANCHOR block with a li
 2. M1-CPU-06c: stand and punish the ledge getup (level >= 7): when the opponent hangs on the ledge, the CPU waits 40-80 units in and attacks the getup / roll end position. Name the cpuThink lines; test with a training dummy on the ledge.
 3. M1-CPU-07a: one tech-chase rule (level 10): after the opponent's knockdown / tech, wait reactFrames and move to where it ends up, then grab or jab. Say how 'where it ends up' is read (the action type and its roll distance).
 4. M1-INP-02c: pad bindings in `settings.bindings` (one action set per pad layout, like the keyboard sets of part 1); `m-controls` is already in MENU_ITEMS.menu.
-(Not for Harper: items 19 and 20 (M1-HIT-04d) are assigned; M1-CPU-09b, -06a, -04c, -10f, -04b are [READY] 101 / 104-107; M1-TECH-07 and the M1-CPU-03 tech rate are reviewer tests (done); M1-DEF-04 part b and M1-EDGE-06..09 are reviewer-side tests.)
+(Not for Harper: items 21 (M1-CPU-10f) and 22 (M1-CPU-04b) are assigned; M1-CPU-09b, -06a, -04c are [READY] 101 / 104-105; M1-TECH-07 and the M1-CPU-03 tech rate are reviewer tests (done); M1-DEF-04 part b and M1-EDGE-06..09 are reviewer-side tests.)
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.
 - Every lane delivers every run (owner decision 30): first one new Harper draft in proposals/, then Benjamin's and Lucas's open items (edit file or SKIPPED note); a lane with no open item drafts a different spec in proposals/ instead.

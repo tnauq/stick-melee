@@ -1,3 +1,9 @@
+## 2026-12-12T07:32:45-06:00 [REVIEW] verify run, reviewed 3766ab6
+- Health OK (index.html 3363 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 785/785, todo 0/5. No rejected edit files, no DEV_RULES violations.
+- Verified M1-CPU-10d (a80ef9a, section 220: 12 turns, dash 120/120) and M1-HIT-04d (debb53a, section 208: buryFrames 40/120, mashed 46); 4 TODO lines promoted to check(). M1-HIT-04 is DONE.
+- Moved from the Backlog (anchors once, TODO-FAIL, guard passes): M1-CPU-10f to Benjamin (item 21), M1-CPU-04b to Lucas (item 22). None stale.
+- [READY] left: 3 (M1-CPU-06a, -04c, -09b). Spec run: top the Backlog back up; proposals/M1-CPU-06b.md waits for review.
+
 ## 2026-12-12T07:22:26-06:00 [IMPLEMENT] M1-HIT-04d
 - Added bury hit effect: stuck in floor, mashable, hit frees (estimate buryFrames = 40 + 0.8*% )
 - TODO: section 208 M1-HIT-04d: buryFrames 40/120; 41 and 120 buried updates without moving even with vx/kbVx set; mashing <0.6x; normal or second bury hit frees; own pose; guard airborne/tumble = normal hit
