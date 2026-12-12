@@ -1,3 +1,8 @@
+## 2026-12-12T07:22:26-06:00 [IMPLEMENT] M1-HIT-04d
+- Added bury hit effect: stuck in floor, mashable, hit frees (estimate buryFrames = 40 + 0.8*% )
+- TODO: section 208 M1-HIT-04d: buryFrames 40/120; 41 and 120 buried updates without moving even with vx/kbVx set; mashing <0.6x; normal or second bury hit frees; own pose; guard airborne/tumble = normal hit
+- Deviation: none
+
 ## 2026-12-12T07:20:55-06:00 [IMPLEMENT] M1-CPU-10d
 - Added training CPU mode "dashdance" for fox-trot / dash-dance practice
 - TODO: section 220 M1-CPU-10d: >= 8 turns in 120 updates, initial dash on >= 70% of them, never running, within 80 units of the start; p-cpumode attack -> dashdance "CPU: dashdance" -> cpu
