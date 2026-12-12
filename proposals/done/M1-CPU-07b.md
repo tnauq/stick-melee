@@ -13,3 +13,4 @@ Edit sites: cpuThink hold line (view/index-09.txt) and neutral attack choice; in
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-12T09:20:56-06:00 OK (1 anchors unique, M1-CPU-07b is TODO)
+# REVIEWED 2026-12-12T12:50-06:00 -> Backlog [READY] 112 (core wrong: dash + ftilt never combos at HEAD, the victim lands 85-93 away; a short-hop aerial does at 20-50 %, none from 55 % (knockdown). Rewritten: one dice per grab CPU_DTCOMBO by level 9-10, target 25-50 %, down-throw, short hop toward, nair on the first airborne update; test section 235)

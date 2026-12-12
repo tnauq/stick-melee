@@ -903,7 +903,7 @@ spec: `CPU_LEVELS` becomes 10 entries with tuned fields (aggro, tech, grab, shie
 done when: monotonic tests: for each of tech rate, recovery rate and damage dealt per minute vs an idle player, level n+1 ≥ level n (with a tolerance of 5%).
 
 ### M1-CPU-04 CPU uses movement tech (level ≥ 7)
-status: ASSIGNED 3766ab6 (part a DONE 3624950: M1-CPU-04a L-cancel rate by level, Benjamin, REVIEW item 17 (was [READY] Backlog 100), section 218. Part b M1-CPU-04b dash-dance at the edge of range DONE 0d15853 (verified at verify run e5a1eb8), was REVIEW item 22 (was [READY] Backlog 107), section 227 (reviewer decision, owner decision 33: a dice per DD_COOL updates at 90-200 apart starts a 40-89-update window, then the CPU approaches as before). Part c M1-CPU-04c wavedash out of shield = [READY] Backlog 105, spec run 7bcc32a, section 225.) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 9a7e996 (part a DONE 3624950 (L-cancel rate by level, section 218); part b DONE 0d15853 (dash-dance at the edge of range, section 227, reviewer decision under owner decision 33); part c M1-CPU-04c wavedash out of shield = Lucas, REVIEW item 29 (was [READY] Backlog 105, spec run 7bcc32a), section 225) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-MOV-01, M1-TECH-01   size: M
 why: A Pro-level CPU must dash-dance in neutral, wavedash out of shield, and L-cancel.
 spec: Level ≥ 7: L-cancel rate 50/75/95/99% for levels 7/8/9/10. Dash-dance at the edge of the opponent's range. Wavedash OoS when shield is pressured at level ≥ 8.
@@ -917,14 +917,14 @@ spec: Survival DI (perpendicular, toward the stage centre/up) with probability b
 done when: test: the KO % vs a level-10 CPU is ≥ 10 points higher than vs level 1 for fsmash.
 
 ### M1-CPU-06 CPU edgeguarding
-status: ASSIGNED 74448ec (part a M1-CPU-06a ledge hog DONE b416ba3 (verified at verify run 5d42274, section 224), was REVIEW item 23 (was [READY] Backlog 104, Harper's draft proposals/done/M1-CPU-06a.md), section 224 (also measures the SD rate: no stock lost in 240 updates); part b M1-CPU-06b offstage fair / bair = [READY] Backlog 108 (Harper's draft rewritten at spec run 74448ec), section 228; part c M1-CPU-06c stand and punish the getup / roll = [READY] Backlog 109 (Harper's draft rewritten at spec run 74448ec), section 229) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 9a7e996 (part a M1-CPU-06a ledge hog DONE b416ba3 (section 224, also measures the SD rate); part b M1-CPU-06b offstage fair / bair = Benjamin, REVIEW item 26 (was [READY] Backlog 108), section 228; part c M1-CPU-06c stand and punish the getup / roll = Benjamin, REVIEW item 27, After M1-CPU-06b (was [READY] Backlog 109), section 229) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-01   size: M
 why: The CPU only recovers. It doesn't edgeguard. At level ≥ 6 it should: hog the ledge (grab the ledge when the opponent is recovering low), jump out with an aerial, or wait for a ledge getup punish.
 spec: Edgeguard options with weights by level: ledge hog, offstage fair/bair, stand and punish the getup. Never goes offstage below the stage depth without a double jump left (no self-destructs: SD rate < 2% at level ≥ 5).
 done when: tests: a level 9 CPU hogs the ledge against an up-B recovery 50% of the time or more. SD rate measured over 50 edgeguard attempts.
 
 ### M1-CPU-07 CPU combos and tech chases
-status: TODO (part a M1-CPU-07a tech chase = [READY] Backlog 111, spec run 74448ec, section 233; part b M1-CPU-07b dthrow follow-up = Next for Harper (measured at 74448ec: at 45% a Stick dthrow leaves the victim landing 75-90 units away with 8 frames of hitstun; no jump-out aerial combos)) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 9a7e996 (part a M1-CPU-07a tech chase = Lucas, REVIEW item 28 (was [READY] Backlog 111), section 233; part b M1-CPU-07b Stick dthrow -> short-hop nair = [READY] Backlog 112 (Harper's draft rewritten at spec run 9a7e996), section 235. Reviewer decision (owner decision 33): the done-when range is 25-50 % instead of 30-60 %: measured at 9a7e996, from 55 % a Stick dthrow victim lands in knockdown with its hitstun cleared, so no true combo exists there (the tech chase covers it). Part c M1-CPU-07c Brick / Zip throw tables = Next for Harper) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-02   size: M
 why: The CPU doesn't follow up after a hit. A level 10 CPU should do simple combos (dthrow → aerial), and tech chase (wait, react to the tech option, punish).
 spec: A combo table per fighter: (starter, % range, follow-up). Tech chase: on a knockdown, wait at the predicted position and react to the option with reactFrames.
@@ -938,7 +938,7 @@ spec: After shieldstun, if the opponent's move has more remaining frames than th
 done when: test: blocking a Stick fsmash, a level-8 CPU punishes it with an OoS option ≥ 70% of the time.
 
 ### M1-CPU-09 CPU ledge options by level
-status: ASSIGNED 74448ec (M1-CPU-09a covered-getup avoidance at level >= 7 DONE c9478a3 (verified at verify run dff0eeb, section 215); M1-CPU-09b level 10 ledge-dash when covered = Lucas, REVIEW item 24 (was [READY] Backlog 101, spec run e17af88), section 219) (after M1-CPU-01: CPU controller in any slot)
+status: DONE 6af14c5 (parts verified: a c9478a3 section 215; b 6af14c5 level 10 ledge-dash when covered 40/40, verified at spec run 9a7e996, section 219) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-MOV-10   size: S
 why: CPU ledge options are uniform random after a random wait.
 spec: Level ≥ 7: avoid options that the opponent covers (if the opponent stands at the ledge with a ready attack, choose roll or ledge jump). Level 10 uses ledge-dash.
@@ -961,7 +961,7 @@ spec: Write down every buffer we have (touch `attackQueued`, `pending`, etc.). K
 done when: a test: on keyboard, A pressed during the last 3 frames of landing lag does nothing. On touch it comes out on the first actionable frame.
 
 ### M1-INP-02 Full button remapping
-status: TODO (part 1 DONE 0d1d63c: activeKeymap / bindingConflicts / settings.bindings, section 136; part 2 DONE 2cebb50: keyboard Controls screen `#controls` / `m-controls`, section 154 (not yet in MENU_ITEMS.menu); left: pad bindings, light shield / modifier / taunt actions, pad navigation inside the Controls screen + m-controls in MENU_ITEMS)
+status: TODO (part 1 DONE 0d1d63c: activeKeymap / bindingConflicts / settings.bindings, section 136; part 2 DONE 2cebb50: keyboard Controls screen `#controls` / `m-controls`, section 154 (not yet in MENU_ITEMS.menu); left: pad bindings, light shield / modifier / taunt actions, pad navigation inside the Controls screen + m-controls in MENU_ITEMS. Spec run 9a7e996: M1-INP-02c pad button bindings (settings.bindings.pad, activePadMap) = [READY] Backlog 113, section 236; M1-INP-02d analog pad trigger light shield = [READY] Backlog 114, section 237; M1-INP-02e Controls-screen pad capture = Next for Harper; the pad navigation of the Controls screen (MENU_ITEMS.controls) and m-controls in MENU_ITEMS.menu exist at 9a7e996; taunt waits for a taunt action (none exists))
 area: input   deps: -   size: M
 why: Backlog item 1 and owner decision 14.
 spec: A "Controls" screen per input type (keyboard per player, pad per slot). "Press a button" capture for each action (jump, A, B, shield, grab, light shield, modifier, start, C-stick up/down/left/right on keyboard, taunt). Conflicts are flagged. Reset to defaults. Stored in `settings.bindings`.
@@ -1159,7 +1159,7 @@ spec: Pausing during hitlag, smash charge, a grab hold, a ledge hang, or the cou
 done when: tests: the state hash before pause = the state hash after resume (with no frames advanced); a charge held through the pause and released after resume fires on the release frame.
 
 ### M1-EDGE-06 Tab hidden and rAF throttling
-status: ASSIGNED 5d42274 (Benjamin, REVIEW item 25, was [READY] Backlog 110, spec run 74448ec, section 232: visibilitychange pauses a playing match and resets lastTime; the 4-update cap on return already holds (MAX_STEPS_PER_FRAME 4). Tested in the harness with the real document listener (owner decision 34a allowed browser-check; not needed))
+status: DONE e44fc76 (local part, verified at spec run 9a7e996, section 232: visibilitychange pauses a playing match, lastTime reset, 0 updates on the first frame back; the online part belongs to M4 netplay items)
 area: eng   deps: M0-SIM-03   size: S
 spec: When the tab is hidden, rAF stops. On return, the accumulator could hold seconds of time. Expected: auto-pause when hidden (local matches), no catch-up burst. Online (M4): hiding the tab must not stall the remote player; show a warning and keep sending inputs from a timer at reduced fidelity, or disconnect after 10 s.
 done when: browser-check: hide the page for 5 s, show it again: the game is paused and no more than 4 updates ran on return.

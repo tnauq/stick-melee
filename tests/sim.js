@@ -6433,7 +6433,7 @@ function acLandAt(fighter, move, L, heavy = false) {
         if (left >= 0 && f - left > 60) return 'air'; }
       return 'stay'; }); out[r] = (out[r] || 0) + 1; } return out; };
   const C10 = ld(10, true), C9 = ld(9, true);
-  todo('M1-CPU-09b: with the opponent standing ready 45 units in from the ledge, a level 10 CPU ledge-dashes (drops with no ledge action, then lands on the stage in a waveland "landing" within 60 updates) in 40 / 40 trials; a level 9 CPU never does',
+  check('M1-CPU-09b: with the opponent standing ready 45 units in from the ledge, a level 10 CPU ledge-dashes (drops with no ledge action, then lands on the stage in a waveland "landing" within 60 updates) in 40 / 40 trials; a level 9 CPU never does',
     (C10.ledgedash || 0) === 40 && !C9.ledgedash, JSON.stringify({ C10, C9 }));
 }
 
@@ -6699,7 +6699,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     t += 5000; g.doc.hidden = false; g.fireDoc('visibilitychange'); loop(t); const ran = g.opt('matchFrames') - m0;
     const menu = boot(1280, 720, { noStart: true }); const s0 = menu.state(); menu.doc.hidden = true; menu.fireDoc('visibilitychange'); menu.doc.hidden = false; menu.fireDoc('visibilitychange');
     return { hiddenState, after: g.state(), ran, menu: [s0, menu.state()] }; });
-  todo('M1-EDGE-06: hiding the page (visibilitychange, document.hidden) during a match pauses it (matchState "paused", still paused when shown again) and the first frame 5 s later runs no match update; on the title screen it changes nothing',
+  check('M1-EDGE-06: hiding the page (visibilitychange, document.hidden) during a match pauses it (matchState "paused", still paused when shown again) and the first frame 5 s later runs no match update; on the title screen it changes nothing',
     !!vis && vis.hiddenState === 'paused' && vis.after === 'paused' && vis.ran === 0 && vis.menu[0] === vis.menu[1], JSON.stringify(vis));
 }
 
@@ -6754,6 +6754,75 @@ function acLandAt(fighter, move, L, heavy = false) {
   const allOff = o => !!o && Object.values(o).every(v => !v);
   check('M1-EDGE-09: after a multi-touch sequence (stick + A + B together, A-to-B slide, six fingers, touchcancel on the stick, B and the C-stick) every touch input and P1\'s input are released once all fingers are up',
     !!r && r.held.move > 0 && r.held.attack && r.held.shield && allOff(r.touch) && allOff(r.input), JSON.stringify(r));
+}
+
+// ---------- 235. ROADMAP M1-CPU-07b: a level >= 9 CPU follows its down-throw with a short-hop aerial (spec run 9a7e996) ----------
+// Harper's draft proposals/done/M1-CPU-07b.md (dash + ftilt) rewritten. Probe (scripted P1 input at 9a7e996, Stick on Stick, FD, no DI):
+// after a dthrow at 20-50% the thrower is actionable on update 28 with the victim 74-76 units away, still airborne with 14 updates of
+// hitstun; a short hop toward it with any aerial (nair / fair / uair) pressed 2-9 updates after the jump press hits it while it is still
+// in hitstun in every case; a grounded dash + ftilt / dash attack / up-smash never does (the victim lands 85-93 away). From 55% the victim
+// lands with its hitstun cleared (knockdown: the tech chase, M1-CPU-07a, covers it). Spec: one dice per grab (CPU_DTCOMBO by level,
+// target percent DTC_LO..DTC_HI = 25..50) -> down-throw, then short hop toward the target and nair on the first airborne update.
+// Outcome per trial: the CPU's throw was a dthrow AND the victim's 2nd hit landed while its hitstun was > 0 ('combo').
+{
+  const dtRun = (L, k) => tryVal(() => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); ground(g);
+    const h = p(g, 0), c = p(g, 1), main = g.platforms()[0];
+    c.x = main.x + main.w * (k % 2 ? 0.35 : 0.65); c.facing = k % 2 ? 1 : -1; h.x = c.x + 30 * c.facing; h.facing = -c.facing; h.hp = 25 + 5 * (k % 6);
+    c.grabInfo = { victim: 0, timer: 200 }; g.startAction(c, 'hold'); g.startAction(h, 'grabbed', { by: 1 }); g.setCpu(true);
+    const hits = []; let kind = null;
+    for (let f = 0; f < 120; f++) { const hs = h.hitstun, hp = h.hp; g.update(); if (!kind && c.action && c.action.type === 'throw') kind = c.action.kind; if (h.hp > hp) hits.push(hs); }
+    return kind !== 'dthrow' ? 'other' : hits.length >= 2 && hits[1] > 0 ? 'combo' : 'none';
+  });
+  const dtN = L => { const o = {}; for (let k = 0; k < 24; k++) { const r = dtRun(L, k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
+  const D8 = dtN(8), D9 = dtN(9), D10 = dtN(10);
+  todo('M1-CPU-07b: holding a grabbed Stick at 25-50%, a level 10 CPU down-throws and lands a 2nd hit while the victim is still in hitstun in >= 15 / 24 trials and a level 9 CPU in 8-22 / 24; CPU_DTCOMBO is [0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0.9], DTC_LO 25, DTC_HI 50',
+    (D10.combo || 0) >= 15 && (D9.combo || 0) >= 8 && (D9.combo || 0) <= 22 && !D10.err && !D9.err && JSON.stringify(tryVal(() => boot().opt('CPU_DTCOMBO'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0.9]) && tryVal(() => boot().opt('DTC_LO')) === 25 && tryVal(() => boot().opt('DTC_HI')) === 50, JSON.stringify({ D9, D10 }));
+  check('M1-CPU-07b (guard): a level 8 CPU in the same setup lands a dthrow follow-up in hitstun in <= 8 / 24 trials (random throws and neutral attacks only)', (D8.combo || 0) <= 8 && !D8.err, JSON.stringify(D8));
+}
+
+// ---------- 236. ROADMAP M1-INP-02c: pad button bindings (settings.bindings.pad) (spec run 9a7e996) ----------
+// Measured at 9a7e996: the pad buttons come only from PAD_LAYOUTS (padLayout(): GameCube or A/B swap); settings.bindings has keyboard sets
+// only ('1p', '2p0', '2p1') and sanitizeSettings drops any other set. Spec: settings.bindings.pad = { attack | special | jump | grab: [button
+// indices] } overrides the layout's list for that action (activePadMap()); sanitizeSettings keeps lists of 1-4 integers 0-15 other than
+// 6, 7 (the analog shield triggers) and 9 (Start).
+{
+  const r = tryVal(() => {
+    const out = {};
+    let g = bootPad(); g.settings.bindings = { pad: { jump: [0], attack: [3] } }; ground(g); let a = p(g, 0); a.facing = 1;
+    g.btn(0, true); g.update(); out.b0 = { jumpsquat: a.jumpsquat, air: !a.onGround, atk: a.attackType }; g.btn(0, false); steps(g, 40);
+    g.btn(3, true); g.update(); g.btn(3, false); g.update(); out.b3 = a.attackType || null;
+    g = bootPad(); g.settings.bindings = { pad: { jump: [0], attack: [3] } }; ground(g); a = p(g, 0);
+    g.btn(2, true); g.update(); g.btn(2, false); g.update(); out.b2 = a.attackType || null;   // special keeps the layout's button 2
+    const san = g.opt('sanitizeSettings'), srt = o => o ? JSON.stringify(Object.keys(o).sort().reduce((m, k) => (m[k] = o[k], m), {})) : 'null';   // key order does not matter
+    out.keep = srt(san({ bindings: { pad: { jump: [0], attack: [3, 4] } } }).bindings.pad);
+    out.drop = srt(san({ bindings: { pad: { jump: [9], attack: ['KeyJ'], grab: [1, 2, 3, 4, 5], special: [7], fly: [1] } } }).bindings.pad);
+    out.round = srt(san(JSON.parse(JSON.stringify({ bindings: { pad: { grab: [4] } } }))).bindings.pad);
+    out.map = JSON.stringify(tryVal(() => { g.settings.bindings = { pad: { grab: [4] } }; const m = g.opt('activePadMap')(); return [m.grab, m.attack, m.jump]; }) || null);
+    return out;
+  });
+  todo('M1-INP-02c: settings.bindings.pad = { jump: [0], attack: [3] } makes pad button 0 jump (no attack) and button 3 jab, button 2 still neutral B; sanitizeSettings keeps pad lists of 1-4 integer buttons 0-15 except 6, 7, 9 and drops the rest; activePadMap() = the layout with the pad bindings applied',
+    !!r && r.b0.jumpsquat > 0 && !r.b0.atk && r.b3 === 'jab' && r.b2 === 'nspecial' && r.keep === '{"attack":[3,4],"jump":[0]}' && r.drop === '{}' && r.round === '{"grab":[4]}' && r.map === '[[4],[0],[1,3]]', JSON.stringify(r));
+}
+
+// ---------- 237. ROADMAP M1-INP-02d: analog pad triggers give a light shield (spec run 9a7e996) ----------
+// ROADMAP M1-DEF-01 spec: "p.shieldPress 0.3-1.0 from analog triggers"; only the keyboard light key was built. Measured at 9a7e996: pad
+// trigger 6 at value 0.45 (not pressed) raises a shield with input.shieldPress 1 (hard), radius 42 at 60 HP, same as a full press. Melee:
+// the shield size, drain, damage and shieldstun follow the analog trigger depth (SmashWiki "Shield"). Spec: shieldPress = the deeper
+// trigger value clamped to SHIELD_LIGHT_PRESS .. 1 when only a pad trigger holds the shield; a hard shield key or touch S stays 1.
+{
+  const run = (v, key) => tryVal(() => {
+    const g = bootPad(); ground(g); const a = p(g, 0); a.shieldHP = 60;
+    if (v) { g.pad.buttons[6].value = v; g.pad.buttons[6].pressed = false; }
+    if (key) g.keys[key] = true;
+    steps(g, 3); const press = a.input.shieldPress, radius = tryVal(() => g.opt('shieldRadius')(Object.assign({}, a, { shieldHP: 60 })));
+    const hp0 = a.shieldHP; g.update(); const drain = +(hp0 - a.shieldHP).toFixed(4);
+    return { sh: a.shielding, press: press === undefined ? null : +(+press).toFixed(3), radius: radius === undefined ? null : +radius.toFixed(2), drain };
+  });
+  const A45 = run(0.45), A100 = run(1), K = run(0.45, 'KeyL'), A20 = run(0.2);
+  todo('M1-INP-02d: pad trigger 6 at value 0.45 gives a light shield: shielding, input.shieldPress 0.45, radius > 50 at 60 HP and less drain than a full press; at value 1.0 shieldPress 1 (radius 42); the hard key KeyL with the trigger at 0.45 stays 1',
+    !!A45 && !!A100 && !!K && A45.sh && A45.press === 0.45 && A45.radius > 50 && A45.drain < A100.drain && A100.press === 1 && A100.radius === 42 && K.press === 1, JSON.stringify({ A45, A100, K }));
+  check('M1-INP-02d (guard): pad trigger 6 at value 0.2 (below STICK.trigger 0.3) raises no shield', !!A20 && A20.sh === false, JSON.stringify(A20));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -1,3 +1,11 @@
+## 2026-12-12T12:50:00-06:00 [REVIEW] spec run, reviewed 9a7e996
+- Health OK (`REVIEWER=1 bash tools/check.sh`, index.html 3386 lines); tests 798/798 (todo 0/7); no DEV_RULES violations since e5a1eb8 (two edit submissions + apply commits, state commits only).
+- VERIFIED: M1-CPU-09b 6af14c5 (section 219: 40/40 ledge-dashes at level 10, none at 9; spec indent 4 applied as 8/6, cosmetic) and M1-EDGE-06 e44fc76 (section 232); both TODO lines promoted to check(), pass-order lines dropped. ROADMAP M1-CPU-09 and M1-EDGE-06 (local part) DONE.
+- No rejected edit files. Draft M1-CPU-07b reviewed -> [READY] 112, core fixed: dash + ftilt never combos after a Stick dthrow (victim lands 85-93 away); a short-hop aerial does at 20-50 %, nothing from 55 % (knockdown). ROADMAP M1-CPU-07 done-when range 25-50 % (reviewer decision, owner decision 33); GDD deviation row added.
+- Seams 74448ec..9a7e996: only items 22, 24, 25 changed index.html; ledge-dash and ledge hog are exclusive; headless level 7/10 CPU 7200-update runs on both stages: no NaN, no stuck state.
+- Assigned: Benjamin = M1-CPU-06b -> M1-CPU-06c (items 26, 27); Lucas = M1-CPU-07a, M1-CPU-04c (items 28, 29); all anchors re-checked once at 9a7e996.
+- New [READY]: 112 M1-CPU-07b (section 235), 113 M1-INP-02c pad bindings (section 236), 114 M1-INP-02d analog trigger light shield (section 237, M1-DEF-01's analog-trigger spec was never built for pads). [READY] 3/6 (3 new); Backlog short: the rest of M1 needs a design draft first (listed for Harper: M1-INP-02e, M1-CPU-07c, M1-ART-01a, M1-ENG-02b) or is reviewer-side.
+
 ## 2026-12-12T12:14:34-06:00 [IMPLEMENT] M1-CPU-09b
 - Level 10 CPU ledge-dashes when getup is covered: drops with stick down, then double jumps and air-dodges onto stage for waveland
 - TODO: M1-CPU-09b: covered level 10 does 40/40 ledge-dashes with waveland landing; level 9 never
