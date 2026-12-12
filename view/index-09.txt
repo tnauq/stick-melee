@@ -123,6 +123,7 @@ function cpuThink(c, t) {
   if (!tHigh || !cpuEnabled) M.egGo = null; else if (M.egGo == null) M.egGo = !dummy && cpuLevelNum() >= 8 && Math.random() < CPU_EDGEAIR[cpuLevelNum() - 1];   // one dice per time the target is out there
   if (c.onGround || c.ledge || c.hitstun > 0) M.egT = 0;
   if (c.shieldStun > 0 && c.onGround) inp.shield = M.shield;   // keep holding shield through shieldstun
+  if (c.shieldStun > 0 && c.onGround && c.shielding) M.wdArm = true; else if (M.wdArm && c.shieldStun === 0) { M.wdArm = false; if (!dummy && cpuEnabled && c.onGround && cpuLevelNum() >= 8 && Math.random() < CPU_WDOOS[cpuLevelNum() - 1]) { M.wdo = Math.sign(t.x - c.x) || -c.facing; M.wdJ = false; M.wdT = 0; } }   // M1-CPU-04c: one dice per blocked hit, on the first update after the shieldstun
   const tLow = t.stocks > 0 && !t.onGround && !t.ledge && t.y > stage.y && (t.x < stage.x || t.x > stage.x + stage.w);   // M1-CPU-06a: the target is recovering below the stage top, beside the stage
   if (!tLow) M.hogGo = null; else if (M.hogGo == null) M.hogGo = !dummy && cpuEnabled && cpuLevelNum() >= 6 && Math.random() < CPU_HOG[cpuLevelNum() - 1];   // one hog dice per recovery
   if (c.ledge || c.onGround) M.hogT = 0;
@@ -204,6 +205,10 @@ function cpuThink(c, t) {
     if (Math.abs(off) > 8) cpuStick(inp, Math.sign(off) * (Math.abs(off) > 40 ? 1 : 0.5), 0);
     else if (c.facing !== side) cpuStick(inp, side * 0.5, 0);   // in place: turn to face the spot
     if (M.tcT >= rf && a.t >= inv - 3 && c.facing === side && Math.abs(goal - c.x) < 50) inp.grabPressed = true;
+  } else if (cpuEnabled && M.wdo && !c.ledge && c.hitstop === 0 && c.hitstun === 0) {   // M1-CPU-04c: wavedash out of shield: jump at once, then air-dodge down and away on the first airborne update
+    if (++M.wdT > 15) M.wdo = 0;
+    else if (c.onGround && c.jumpsquat === 0 && !M.wdJ) { inp.jump = inp.jumpPressed = true; M.wdJ = true; }
+    else if (!c.onGround) { cpuStick(inp, -M.wdo * 0.9, 0.45); inp.shield = true; M.wdo = 0; }
   } else if (cpuEnabled && !c.ledge && c.stocks > 0 && t.stocks > 0 && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless) {
     const dist = t.x - c.x;
     const ad = Math.abs(dist);
