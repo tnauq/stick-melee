@@ -1,15 +1,16 @@
 # Stick Melee Review
-Reviewed commit: 130f1f9   Review time: 2026-12-11T18:35:00-06:00   Run: verify
+Reviewed commit: dc66499   Review time: 2026-12-11T19:31:46-06:00   Run: verify
 Last spec run: e60b00a
-Health: OK (index.html 3213 lines, unchanged since a3481a8; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 752/752 (todo 0/15 open lane lines)
-Roadmap: M0 48/49, M1 104/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since a3481a8: none (STATE.md: no implementer submissions, no other commits).
-Backlog: 6 [READY] (90-95, all new this run; owner decision 31a as amended by the owner at 17:42 today: fill to 6 every spec run).
+Health: OK (index.html 3228 lines, was 3213; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 753/753 after promoting M1-MOV-13 (todo 0/14 open lines)
+Roadmap: M0 48/49, M1 106/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10
+DEV_RULES violations since 130f1f9: none (STATE.md: one implementer submission, edits/M1-MOV-13.md, applied; no other commits).
+Backlog: 5 [READY] (90, 91, 93-95; 92 moved to the pass as item 7 by this run).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M1-MOV-13 | VERIFIED 0af98af | Diff matches spec (airJumpVel before wallJump, double-jump branch only; no test-only code). Section 206: rises 100.1 / 85 / 70.1 / 55 / 40, 6th press 0, airJumpVel -12.365; Stick keeps 148.8. Promoted to check(). |
 | M1-EDGE-12 | VERIFIED 7e7797a | Diff matches spec (hitCircleList, hitSnap taken before hbPrev, one pass before hitEvents, stepAction hits queued). Section 201 TODOs promoted to check(); roll 1000000000000000111111111111111, spot dodge 0000000000000001111111111111111 for both slots. Tests 752/752. |
 | M1-ART-03 | VERIFIED a84e799 | Alpha 0.75 x (1 - 0.5 x shieldLight): Semicolon 0.375, L 0.75 (section 203, promoted to check()). |
 | M1-HIT-04b | NOT ATTEMPTED | Section 204 TODO-FAIL (`stunFrames` undefined, no 'stunned' action). Anchors re-checked at e60b00a: each once. |
@@ -18,7 +19,7 @@ Backlog: 6 [READY] (90-95, all new this run; owner decision 31a as amended by th
 | STATE.md "Last implementer run": 3e1c88e, 128f3bb, drafts 1/1, idle none | OK | Harper's one draft reviewed above. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-MOV-13 (item 6; M1-EDGE-12 verified); Lucas = M1-HIT-04b (item 4), then M1-HIT-04c (item 5); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = M1-HIT-04e (item 7; M1-MOV-13 verified); Lucas = M1-HIT-04b (item 4), then M1-HIT-04c (item 5); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: fca5066 (items 1, 3, 4); e60b00a (items 5, 6). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (the poses of items 4 and 5). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at fca5066 and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = `hitTest` (index-04), the hit loop and the line after the per-player loop in simStep (index-09), three `applyHit(` calls in stepAction (index-07); item 2 = `pushStale` and applyHit's crouch-cancel comment (index-05), ACTIONS / stepAction (index-07), actionPose (index-04), actionInput (index-08); item 3 = drawStick's two shield colour lines (index-04); item 4 = see its Lane line; item 5 = the `respawn:` ACTIONS line (index-07), the `sleepFrames` line, applyHit's crouch-cancel comment and its `  victim.fastFalling = false;` line (index-05), actionInput's knockdown line (index-08), actionPose's `case 'shieldbreak': {` (index-04); item 6 = `function wallJump(p) {` and `    p.vy = p.s.dj;` (index-06). No two items replace the same line: items 4 and 5 only insert next to lines the other leaves unchanged, so every SEARCH text stays unique whichever lands first.
 Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not resubmit them.
@@ -113,22 +114,16 @@ Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not r
 - Pitfall: (a) block 3 only DECIDES (before crouch cancel cuts kb); the action starts in block 4, AFTER applyHit has set the launch and run `victim.action = null`; putting `startAction` in block 3 would be wiped by that line; (b) do NOT zero `kbVx` / `kbVy` / `vx` and add no stepAction case: the normal physics slides and drops the block; (c) do not add 'frozen' to GROUND_ONLY_ACTIONS (the block keeps falling off an edge); (d) a hit on a frozen victim needs no code: `freezeIt` is false and the normal path ends the action; (e) do not touch the simStep hit loop (item 1 moves it; no hitbox has `effect` yet).
 - Done when: section 205's four `M1-HIT-04c:` TODO lines pass (freezeFrames 60 / 110; 61 and 110 frozen updates, hitstun 0, airborne victims frozen and landed at the end; slides > 10 in 20 updates with bkb 40 at angle 0; mashing < 0.6x; a normal or a second freeze hit breaks it; tumble freeze = normal; own pose); sections 202 and 204 keep passing. G1, G2, G5. Phone / pad: no new input (mashing uses existing buttons).
 
-### 6. M1-MOV-13: air jumps with falling heights (ROADMAP M1-MOV-13; owner decision 34a)
-- Lane: Benjamin | After: M1-EDGE-12 (no shared line with any item of this pass; edit sites `function wallJump(p) {` and the double-jump branch of controlPlayer in `view/index-06.txt`)
-- Why: section 206 at e60b00a: every air jump sets `p.vy = p.s.dj` (Stick rises 148.8); a fighter cannot give its air jumps different heights. Puff and Mimic (M2) have 5 air jumps, each lower than the last.
-- Change (2 blocks, `view/index-06.txt`):
-  1. SEARCH `function wallJump(p) {` -> REPLACE with this new function followed by the original line unchanged:
-     ```
-     function airJumpVel(p) {   // M1-MOV-13: s.airJumpHeights[i] = rise (units) of the i-th air jump; fighters without it keep s.dj
-       const h = p.s.airJumpHeights;
-       if (!h || !h.length) return p.s.dj;
-       const i = Math.max(0, Math.min(h.length - 1, p.s.airJumps - p.jumps)), g = p.s.gravity;
-       return -(g / 2 + Math.sqrt(g * g / 4 + 2 * g * h[i]));   // rise exactly h under the sim's "vy += g, then y += vy"
-     }
-     ```
-  2. SEARCH `    p.vy = p.s.dj;` (4 spaces; the double-jump branch, right after `emit('sfx', 'jump');` and before `    p.jumps--;`) -> REPLACE `    p.vy = airJumpVel(p);`
-- Pitfall: (a) `airJumpVel(p)` must run BEFORE `p.jumps--` (block 2 keeps the order), else every jump reads the next height; (b) leave `wallJump`'s own `p.vy = p.s.dj` alone (one line in `wallJump`, not 4 spaces of indent); (c) add no `airJumpHeights` to Stick / Brick / Zip (the M2 kits add it; the test uses a stand-in copy of Stick); (d) if item 1 is still rejected when this one is ready, submit this edit file anyway with `SKIPPED M1-EDGE-12` in its CHANGELOG bullet (DEV_RULES 4a).
-- Done when: section 206's `M1-MOV-13:` TODO line passes (a stand-in Stick with airJumps 5 and heights [100, 85, 70, 55, 40] rises those +-2; the 6th press does nothing; airJumpVel -12.365 for the first) and its guard (Stick keeps 148.8) keeps passing. G1, G2. Phone / pad: no new input.
+### 6. M1-MOV-13: DONE 0af98af (verified at dc66499; do not resubmit) - air jumps with falling heights
+
+### 7. M1-HIT-04e: fire and darkness hit sparks (ROADMAP M1-HIT-04, part e; spec run e60b00a; section 209; moved to the pass by verify run dc66499, was Backlog 92)
+- Lane: Benjamin | After: none (edit sites: `function pushStale(p, move) {` and applyHit's `const pal = ...` line in `view/index-05.txt`; item 4 / 5 and [READY] 90 do not touch these lines)
+- Why: section 209 at e60b00a: applyHit's hit-spark `emit('particles', ..., pal)` carries `pal = null` for every non-special hit whatever `opts.effect` says; ROADMAP M1-HIT-04: every effect has a distinct visual. Fire and darkness are visual only (no status).
+- Change (2 blocks, `view/index-05.txt`; both SEARCH texts occur once at dc66499):
+  1. SEARCH `function pushStale(p, move) {` -> REPLACE with `const FIRE_PAL = ['#ff7a1a', '#ffd23f', '#fff4c2'], DARK_PAL = ['#6a2bb0', '#20103a', '#c9a0ff'];   // M1-HIT-04e: hit-spark colours of fire / darkness hits` followed by the original line.
+  2. SEARCH `  const pal = isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;` -> REPLACE `  const pal = opts.effect === 'fire' ? FIRE_PAL : opts.effect === 'darkness' ? DARK_PAL : isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;   // M1-HIT-04e: effect palettes (presentation only)`
+- Pitfall: (a) presentation only: no damage, knockback or hitlag change (the test compares them with a plain hit); (b) the fire / darkness check comes first, so a special move with a fire hitbox shows fire; (c) if the sleep / stun / freeze / bury block returns before this line, that is fine: those effects have their own poses.
+- Done when: section 209's `M1-HIT-04e:` TODO line passes and its guard (plain hit pal null) keeps passing. G1, G2.
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 6, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
@@ -144,7 +139,7 @@ Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not r
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 6** (90-95, all new at spec run e60b00a; owner decision 31a as amended 2026-12-11 evening: fill to 6 every run. Order for freshness (31b): 91, 92, 93, 94 overlap no open lane line; 95 needs 91's MENU_ITEMS line; 90 inserts next to lines item 5 also inserts next to, so it goes last.)
+**[READY] count: 5** (90, 91, 93-95, from spec run e60b00a; owner decision 31a as amended 2026-12-11 evening: fill to 6 every run. Order for freshness (31b): 91, 92, 93, 94 overlap no open lane line; 95 needs 91's MENU_ITEMS line; 90 inserts next to lines item 5 also inserts next to, so it goes last.)
 91. [READY] M1-HUD-04d: training input display toggle and stick box (ROADMAP M1-HUD-04, last part; spec run e60b00a; section 207)
 - Lane: Lucas (independent) | After: none (edit sites: SETTINGS_DEFAULTS and sanitizeSettings in `view/index-08.txt`, the `p-speed` button in `view/index-01.txt`, MENU_ITEMS / startMatch / the bindTap handlers in `view/index-11.txt`, the training panel in render in `view/index-10.txt`; no other item of the pass or Backlog touches them)
 - Why: section 207 at e60b00a: the training panel always draws the text line "In: S:x,y ..." (y 146); no toggle, no setting, no drawn stick (`settings.inputDisplay` undefined, MENU_ITEMS.paused has no p-input). Owner decision 34a: build it from `p.input` now.
@@ -171,14 +166,7 @@ Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not r
      ```
 - Pitfall: (a) blocks 7 and 8 wrap the existing five lines (`hum`, `ii`, `stick`, `btns`, `extra` and the fillText) in the `if`; do not re-indent or change them; the closing `}` goes before `    ctx.restore();`, which stays outside the `if`; (b) the dot is a fillRect of exactly 4 x 4 (the test finds it by size and position); (c) `bindTap` already calls `saveSettings()`: do not add another; (d) the button is training-only like p-speed (block 5).
 - Done when: section 207's `M1-HUD-04d:` TODO line passes (default on: "In:" text and the dot at (40, 168) with the stick right; p-input turns both off, label "Inputs: off", and on again; sanitizeSettings keeps a boolean, default true; p-input right after p-speed in MENU_ITEMS.paused); the other M1-HUD-04 checks keep passing. G1, G4 (MENU_ITEMS), G8 (the setting persists and is sanitized), G3 (the reviewer re-runs tools/browser-check.js for the pause menu at 844x390 / 667x375 when verifying).
-92. [READY] M1-HIT-04e: fire and darkness hit sparks (ROADMAP M1-HIT-04, part e; spec run e60b00a; section 209)
-- Lane: Lucas or Benjamin (independent) | After: none (edit sites: `function pushStale(p, move) {` and applyHit's `const pal = ...` line in `view/index-05.txt`; item 4 / 5 and [READY] 90 do not touch these lines)
-- Why: section 209 at e60b00a: applyHit's hit-spark `emit('particles', ..., pal)` carries `pal = null` for every non-special hit whatever `opts.effect` says; ROADMAP M1-HIT-04: every effect has a distinct visual. Fire and darkness are visual only (no status).
-- Change (2 blocks, `view/index-05.txt`):
-  1. SEARCH `function pushStale(p, move) {` -> REPLACE with `const FIRE_PAL = ['#ff7a1a', '#ffd23f', '#fff4c2'], DARK_PAL = ['#6a2bb0', '#20103a', '#c9a0ff'];   // M1-HIT-04e: hit-spark colours of fire / darkness hits` followed by the original line.
-  2. SEARCH `  const pal = isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;` -> REPLACE `  const pal = opts.effect === 'fire' ? FIRE_PAL : opts.effect === 'darkness' ? DARK_PAL : isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;   // M1-HIT-04e: effect palettes (presentation only)`
-- Pitfall: (a) presentation only: no damage, knockback or hitlag change (the test compares them with a plain hit); (b) the fire / darkness check comes first, so a special move with a fire hitbox shows fire; (c) if the sleep / stun / freeze / bury block returns before this line, that is fine: those effects have their own poses.
-- Done when: section 209's `M1-HIT-04e:` TODO line passes and its guard (plain hit pal null) keeps passing. G1, G2.
+92. M1-HIT-04e: item 7 of this pass (verify run dc66499).
 93. [READY] M1-ART-02a: status effect visuals for sleep / freeze / stun / bury (ROADMAP M1-ART-02, part a; spec run e60b00a; section 210)
 - Lane: Lucas or Benjamin (independent) | After: none (edit site: drawStick's `  // Dizzy stars after a shield break` line in `view/index-04.txt`; item 3 edits other drawStick lines, [READY] 94 another one)
 - Why: section 210 at e60b00a: drawStick draws nothing for the actions 'asleep' (landed), 'stunned', 'frozen', 'buried' (items 4, 5, [READY] 90). Owner 2026-12-08 / decision 34a: simple colourblind-safe shapes, each shipping with its effect. The test forces `p.action`, so this item does not wait for items 4 / 5 / [READY] 90.

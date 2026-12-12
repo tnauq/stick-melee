@@ -6154,7 +6154,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { rises: out, jumps: v.jumps }; };
   const H = [100, 85, 70, 55, 40], S = djRises({ airJumps: 5, airJumpHeights: H }, 6), base = djRises(null, 1);
   const VEL = tryVal(() => { const g = boot(); const v = p(g, 0); v.s = Object.assign({}, g.FIGHTERS.stick, { airJumps: 5, airJumpHeights: H }); v.jumps = 5; return +g.opt('airJumpVel')(v).toFixed(3); });
-  todo('M1-MOV-13: a stand-in Stick with airJumps 5 and airJumpHeights [100, 85, 70, 55, 40] rises 100, 85, 70, 55, 40 (+-2) on its 5 air jumps (airJumpVel(p) = -(g/2 + sqrt(g^2/4 + 2 g h)): -12.365 for the first at gravity 0.72) and the 6th press does nothing (rise < 2)',
+  check('M1-MOV-13: a stand-in Stick with airJumps 5 and airJumpHeights [100, 85, 70, 55, 40] rises 100, 85, 70, 55, 40 (+-2) on its 5 air jumps (airJumpVel(p) = -(g/2 + sqrt(g^2/4 + 2 g h)): -12.365 for the first at gravity 0.72) and the 6th press does nothing (rise < 2)',
     S.rises.length === 6 && H.every((h, i) => Math.abs(S.rises[i] - h) <= 2) && S.rises[5] < 2 && VEL !== undefined && Math.abs(VEL + 12.365) < 0.01, JSON.stringify({ S, VEL }));
   check('M1-MOV-13 (guard): a fighter without airJumpHeights keeps its s.dj air jump (Stick dj -15.0: rise 148.8 +-1, measured at e60b00a)', Math.abs(base.rises[0] - 148.8) <= 1, JSON.stringify(base));
 }

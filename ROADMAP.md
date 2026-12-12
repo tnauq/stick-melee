@@ -756,7 +756,7 @@ spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B
 done when: tests: a jump 8 frames after hitlag = cancel. A jump on frame 3 then again on frame 10 = no cancel.
 
 ### M1-HIT-04 Hitbox types: electric, fire, sleep, freeze, bury, stun
-status: ASSIGNED e60b00a (part a M1-HIT-04a DONE 4cf90ce; part b M1-HIT-04b Lucas, REVIEW item 4; part c M1-HIT-04c freeze Lucas, REVIEW item 5, from Harper's draft, section 205; part d M1-HIT-04d bury Backlog [READY] 90, section 208; part e M1-HIT-04e fire / darkness hit-spark palettes Backlog [READY] 92, section 209; darkness/fire are visual only. All timers logged estimates, GDD deviations; owner decisions 27, 33, 34a)
+status: ASSIGNED e60b00a (part a M1-HIT-04a DONE 4cf90ce; part b M1-HIT-04b Lucas, REVIEW item 4; part c M1-HIT-04c freeze Lucas, REVIEW item 5, from Harper's draft, section 205; part d M1-HIT-04d bury Backlog [READY] 90, section 208; part e M1-HIT-04e fire / darkness hit-spark palettes, Benjamin, REVIEW item 7, assigned dc66499, section 209; darkness/fire are visual only. All timers logged estimates, GDD deviations; owner decisions 27, 33, 34a)
 area: hit   deps: M0-HIT-02   size: M
 why: The new fighters need effects: electric (Volt, ×1.5 hitlag), fire (visual only), sleep (Puff's rest: knocks out to sleep if the victim doesn't get KO'd? [verify: that's sing]; we use sleep as a status from a dedicated move), freeze (ice block, Twins), bury (Golem down-B), stun (paralysis, Shade?).
 spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'freeze' | 'bury' | 'stun' | 'darkness'. Each has a status timer formula and a pose. Mashing reduces sleep, freeze, bury and stun. Each status has a distinct visual effect.
@@ -1381,7 +1381,7 @@ spec: Per special `charge: { max, store: true, cancel: ['shield', 'jump', 'roll'
 done when: test: charge to 50%, cancel with shield, later release fires at 50%.
 
 ### M1-MOV-13 Multiple air jumps with decreasing heights
-status: ASSIGNED e60b00a (Benjamin, REVIEW item 6, section 206: `airJumpHeights` + `airJumpVel(p)`, stand-in fighter; owner decision 34a)
+status: DONE 0af98af (section 206: `airJumpHeights` + `airJumpVel(p)`, stand-in fighter; owner decision 34a)
 area: move   deps: M0-MOV-02   size: S
 why: Puff and Mimic have 5 air jumps, each lower than the previous.
 spec: Per fighter `airJumpHeights: [h1, h2, ...]`.

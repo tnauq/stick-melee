@@ -1,3 +1,10 @@
+## 2026-12-11T19:31:46-06:00 [REVIEW] verify run, reviewed dc66499
+- Health OK (index.html 3228 lines; `REVIEWER=1 bash tools/check.sh` OK); tests 753/753, todo 0/14.
+- M1-MOV-13 VERIFIED (0af98af): diff matches spec; section 206 rises 100.1/85/70.1/55/40, airJumpVel -12.365, Stick keeps 148.8. Promoted to check(), ROADMAP DONE.
+- No rejected edit files. M1-HIT-04b / 04c still open (Lucas).
+- Benjamin's lane was empty: moved M1-HIT-04e from the Backlog (both anchors once, TODO-FAIL, guard PASS).
+- [READY] left: 5 (M1-HIT-04d, M1-HUD-04d, M1-ART-02a, M1-ART-02b, M1-CPU-10a). Spec run: top up to 6 and review proposals/M1-CPU-08.md.
+
 ## 2026-12-11T19:15:36-06:00 [IMPLEMENT] M1-MOV-13
 - Added airJumpVel(p) to compute per-air-jump rise velocity from s.airJumpHeights or fallback to s.dj (M1-MOV-13)
 - Double-jump branch now sets p.vy = airJumpVel(p) instead of p.s.dj
