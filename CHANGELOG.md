@@ -1,3 +1,9 @@
+## 2026-12-12T17:16:10-06:00 [IMPLEMENT] M1-CPU-06c
+- Added CPU_LPUNISH and LEDGE_PUNISH_X constants; CPU dice for ledge punish, waits 62 in from corner while target ledge intangible +8, then down-smash.
+- Extended delay.push with act field; lpGo dice on hang.
+- TODO: M1-CPU-06c: level 10 >=15/20, level 7 6-17/20 punishes within 8 of intangibility end; level 5 <=4/20; level 10 hits idle hang before LEDGE_HANG_MAX >=16/20
+- Deviation: none
+
 ## 2026-12-12T16:34:00-06:00 [REVIEW] spec run, reviewed 048518d
 - Health OK (index.html 3415 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 802/802 (todo 0/8 open lines).
 - Violations: none. The two rejected edit files `edits/rejected/20261212-2214*-M1-CPU-06c.md` were correct SKIPPED notes, refused only for lacking a `CHANGELOG:` heading: tools/apply_edits.py now accepts bullets right after `ITEM: SKIPPED <ID>` (as edits/README.md says).
