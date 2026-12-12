@@ -1,3 +1,11 @@
+## 2026-12-11T18:19:44-06:00 [IMPLEMENT] M1-EDGE-12
+- Added hitCircleList for snapshot hit tests
+- Snapshot hitboxes in simStep before attackFrame advance
+- New hit pass after all players stepped, using snapshots and queueHit
+- Queued getupattack, slide, and ledgeattack hits
+- TODO: M1-EDGE-12 roll and spotdodge patterns identical for both slots
+- Deviation: none
+
 ## 2026-12-11T17:50:00-06:00 [REVIEW] spec run, reviewed e60b00a
 - Health OK: `REVIEWER=1 bash tools/check.sh` passes; index.html 3213 lines, unchanged since a3481a8. Tests 749/749 (3 new guard checks), todo 0/15.
 - DEV_RULES violations: none (no implementer submissions or other commits since a3481a8).
