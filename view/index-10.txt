@@ -169,12 +169,16 @@ function render() {
     ctx.fillText(`Combo: ${training.combo} (${Math.round(training.comboDmg)}%)  L-cancel: ${training.lc.ok}/${training.lc.total}`, 12, 90);
     ctx.fillText(txt, 12, 106);
     ctx.fillText(training.adv && training.adv.val !== null ? 'Adv: ' + (training.adv.val > 0 ? '+' : '') + training.adv.val : 'Adv: --', 12, 122);
+    if (settings.inputDisplay) {   // M1-HUD-04d
     const hum = players.find(p => !isCpu(p)) || players[0];
     const ii = hum.input || {};
     const stick = `S:${(ii.stickX||0).toFixed(1)},${(ii.stickY||0).toFixed(1)}`;
     const btns = [ii.jump?'J':'', ii.attackPressed||ii.attackHeld?'A':'', ii.specialPressed||ii.specialHeld?'B':'', ii.shield?'S':'', ii.grabPressed?'Z':''].filter(Boolean).join(' ');
     const extra = ` G:${hum.onGround?1:0} C:${hum.crouching?1:0} F:${hum.facing}`;
     ctx.fillText(`In: ${stick} ${btns||'-'}${extra}`, 12, 146);
+        ctx.strokeStyle = '#fff'; ctx.strokeRect(12, 154, 32, 32);   // M1-HUD-04d: stick box; the dot is the stick position
+        ctx.fillRect(28 + (ii.stickX || 0) * 14 - 2, 170 + (ii.stickY || 0) * 14 - 2, 4, 4);
+        }
     ctx.restore();
   }
   if (countdown > 0 && matchState === 'playing') {

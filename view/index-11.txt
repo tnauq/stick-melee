@@ -1,6 +1,6 @@
 const MENU_ITEMS = {
   menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-controls', 'm-start', 'm-training'],
-  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-menu'],
+  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
   controls: ['c-set', 'c-reset', 'c-back'],
 };
@@ -71,6 +71,7 @@ function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
 function startMatch(opts = {}) {
   gameMode = opts.mode || 'versus';
   show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;
+  show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d
   Object.assign(settings, opts.settings || {});
   setFighter(players[0], settings.p1); setFighter(players[1], settings.p2);
   currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield';
@@ -148,6 +149,11 @@ bindTap('p-speed', () => {
   training.speedAcc = 0;
   const btn = document.getElementById('p-speed');
   if (btn) btn.textContent = 'Speed: x' + training.speed;
+});
+bindTap('p-input', () => {   // M1-HUD-04d: training input display on / off (bindTap saves the settings)
+  settings.inputDisplay = !settings.inputDisplay;
+  const btn = document.getElementById('p-input');
+  if (btn) btn.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off');
 });
 bindTap('p-cpumode', () => {
   if (gameMode === 'training') {
@@ -245,19 +251,3 @@ czone.addEventListener('touchend', endCz, { passive: false });
 czone.addEventListener('touchcancel', endCz, { passive: false });
 
 // Buttons only record state; update() samples it once per frame.
-function bindButton(id, onDown, onUp) {
-  const el = document.getElementById(id);
-  el.addEventListener('touchstart', e => { e.preventDefault(); onDown(); }, { passive: false });
-  if (onUp) {
-    el.addEventListener('touchend', e => { e.preventDefault(); onUp(); }, { passive: false });
-    el.addEventListener('touchcancel', () => onUp());
-  }
-}
-bindButton('attack', () => { touch.attackQueued = TOUCH_BUFFER + 1; touch.attack = true; }, () => { touch.attack = false; });
-bindButton('special', () => { touch.specialQueued = TOUCH_BUFFER + 1; touch.special = true; }, () => { touch.special = false; });
-bindButton('shield', () => { touch.shield = true; }, () => { touch.shield = false; });
-bindButton('zbtn', () => { touch.grab = true; }, () => { touch.grab = false; });
-bindButton('jbtn', () => { touch.jump = true; }, () => { touch.jump = false; });
-
-canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });
-

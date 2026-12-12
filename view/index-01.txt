@@ -67,6 +67,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <button id="p-reset" class="hidden">Reset positions</button>
   <button id="p-pct" class="hidden">CPU %: 0</button>
   <button id="p-speed" class="hidden">Speed: x1</button>
+  <button id="p-input" class="hidden">Inputs: on</button>
   <button id="p-menu">Quit to menu</button>
 </div>
 <div id="over" class="overlay hidden">

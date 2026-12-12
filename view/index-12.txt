@@ -1,3 +1,19 @@
+function bindButton(id, onDown, onUp) {
+  const el = document.getElementById(id);
+  el.addEventListener('touchstart', e => { e.preventDefault(); onDown(); }, { passive: false });
+  if (onUp) {
+    el.addEventListener('touchend', e => { e.preventDefault(); onUp(); }, { passive: false });
+    el.addEventListener('touchcancel', () => onUp());
+  }
+}
+bindButton('attack', () => { touch.attackQueued = TOUCH_BUFFER + 1; touch.attack = true; }, () => { touch.attack = false; });
+bindButton('special', () => { touch.specialQueued = TOUCH_BUFFER + 1; touch.special = true; }, () => { touch.special = false; });
+bindButton('shield', () => { touch.shield = true; }, () => { touch.shield = false; });
+bindButton('zbtn', () => { touch.grab = true; }, () => { touch.grab = false; });
+bindButton('jbtn', () => { touch.jump = true; }, () => { touch.jump = false; });
+
+canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });
+
 const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight','Numpad0','Numpad1','Numpad2','Numpad3','Comma','Period','Slash','Semicolon','AltLeft','AltRight']);
 document.addEventListener('keydown', e => {
   SFX.unlock(); MUSIC.unlock();
