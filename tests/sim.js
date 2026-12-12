@@ -6602,7 +6602,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   });
   const ddL = L => { let dd = 0, n = 0, far = 0; for (let k = 0; k < 20; k++) { const r = ddRun(L, k); if (r) { dd += r.dd; n += 120; if (r.near < 0) far++; } else far++; } return { pct: n ? Math.round(1000 * dd / n) / 10 : -1, far }; };
   const D5 = ddL(5), D7 = ddL(7), D10 = ddL(10);
-  todo('M1-CPU-04b: a CPU placed 185 units from a passive opponent on FD (20 trials) spends >= 25% of its first 120 updates grounded in an initial dash 80-220 units away at level 10 and >= 10% at level 7, and still gets within 90 units within 200 updates in every trial; CPU_DD is [0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85]',
+  check('M1-CPU-04b: a CPU placed 185 units from a passive opponent on FD (20 trials) spends >= 25% of its first 120 updates grounded in an initial dash 80-220 units away at level 10 and >= 10% at level 7, and still gets within 90 units within 200 updates in every trial; CPU_DD is [0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85]',
     D10.pct >= 25 && D7.pct >= 10 && D10.far === 0 && D7.far === 0 && JSON.stringify(tryVal(() => boot().opt('CPU_DD'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85]), JSON.stringify({ D7, D10 }));
   check('M1-CPU-04b (guard): a level 5 CPU in the same setup dash-dances at the edge of range on < 5% of updates and gets within 90 units in every trial', D5.pct >= 0 && D5.pct < 5 && D5.far === 0, JSON.stringify(D5));
 }

@@ -903,7 +903,7 @@ spec: `CPU_LEVELS` becomes 10 entries with tuned fields (aggro, tech, grab, shie
 done when: monotonic tests: for each of tech rate, recovery rate and damage dealt per minute vs an idle player, level n+1 ≥ level n (with a tolerance of 5%).
 
 ### M1-CPU-04 CPU uses movement tech (level ≥ 7)
-status: ASSIGNED 3766ab6 (part a DONE 3624950: M1-CPU-04a L-cancel rate by level, Benjamin, REVIEW item 17 (was [READY] Backlog 100), section 218. Part b M1-CPU-04b dash-dance at the edge of range = Lucas, REVIEW item 22 (was [READY] Backlog 107), section 227 (reviewer decision, owner decision 33: a dice per DD_COOL updates at 90-200 apart starts a 40-89-update window, then the CPU approaches as before). Part c M1-CPU-04c wavedash out of shield = [READY] Backlog 105, spec run 7bcc32a, section 225.) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 3766ab6 (part a DONE 3624950: M1-CPU-04a L-cancel rate by level, Benjamin, REVIEW item 17 (was [READY] Backlog 100), section 218. Part b M1-CPU-04b dash-dance at the edge of range DONE 0d15853 (verified at verify run e5a1eb8), was REVIEW item 22 (was [READY] Backlog 107), section 227 (reviewer decision, owner decision 33: a dice per DD_COOL updates at 90-200 apart starts a 40-89-update window, then the CPU approaches as before). Part c M1-CPU-04c wavedash out of shield = [READY] Backlog 105, spec run 7bcc32a, section 225.) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-MOV-01, M1-TECH-01   size: M
 why: A Pro-level CPU must dash-dance in neutral, wavedash out of shield, and L-cancel.
 spec: Level ≥ 7: L-cancel rate 50/75/95/99% for levels 7/8/9/10. Dash-dance at the edge of the opponent's range. Wavedash OoS when shield is pressured at level ≥ 8.

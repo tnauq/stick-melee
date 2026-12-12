@@ -1,3 +1,9 @@
+## 2026-12-12T11:31:59-06:00 [REVIEW] verify run, reviewed e5a1eb8
+- Health OK (`REVIEWER=1 bash tools/check.sh`, index.html 3378 lines); tests 794/794; no DEV_RULES violations.
+- M1-CPU-04b VERIFIED 0d15853 (level 10 28.5%, level 7 12.9%, level 5 0% dash-dance); TODO line promoted to check(). No rejected edit files.
+- No refill: Benjamin has M1-EDGE-06 and Lucas has M1-CPU-09b open (the last implementer run delivered neither).
+- 4 [READY] left (111, 109, 108, 105). For the spec run: top up toward 6; proposals/M1-CPU-07b.md waits for review.
+
 ## 2026-12-12T11:16:01-06:00 [IMPLEMENT] M1-CPU-04b
 - Add CPU_DD dice, DD_MIN=40, DD_COOL=90 constants for level >=7 dash-dance at edge of range
 - Insert dash-dance window logic in cpuThink neutral branch (end on close/air, stick flip every 8, cooldown, dice)
