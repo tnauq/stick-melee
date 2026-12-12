@@ -250,7 +250,7 @@ function controlPlayer(p, inp) {
   }
 
   // Slide: press down while running at full speed on the ground.
-  if (inp.downEdge && p.onGround && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && Math.abs(p.vx) >= p.s.dash * 0.7) {
+  if (inp.downEdge && p.onGround && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && Math.abs(p.vx) >= p.s.dash * 0.7 && !(inp.analog && p.dashT > 0 && !p.running)) {   // M1-MOV-09: an analog down during an initial dash is a moonwalk, not a slide
     const dir = Math.sign(p.vx);
     startAction(p, 'slide', { slide: true });
     p.vx = dir * p.s.dash * 1.1; p.facing = dir;
@@ -275,7 +275,15 @@ function controlPlayer(p, inp) {
   if (p.onGround) {
     const free = !attacking && !p.pending && !p.shielding && p.jumpsquat === 0;
     const dir = Math.sign(mx);
-    if (free && mx && p.running && dir !== p.facing) {
+    const mw = free && inp.analog && inp.down && p.dashT > 0 && !p.running;   // M1-MOV-09: moonwalk zone (analog stick in the lower half during an initial dash)
+    if (!mw) p.moonT = 0;
+    if (mw) {
+      p.turnT = 0; p.pivotReady = false;
+      if (++p.moonT >= MOONWALK_MAX) p.dashT = 0;   // the moonwalk ends with the dash
+      const back = Math.sign(inp.stickX || 0) === -p.facing && Math.abs(inp.stickX || 0) > 0.25;
+      if (back) p.vx = Math.max(-p.s.dash * MOONWALK_CAP, Math.min(p.s.dash * MOONWALK_CAP, p.vx - p.facing * MOONWALK_ACCEL));
+      else p.vx *= 0.5;
+    } else if (free && mx && p.running && dir !== p.facing) {
       p.running = false; p.dashT = 0; startAction(p, 'runturn', { dir });
     } else if (free && !mx && p.running && p.onGround && !(inp.jump || inp.jumpPressed)) {
       // Run brake on stick release (not if jumping)
@@ -288,12 +296,7 @@ function controlPlayer(p, inp) {
       // M1-MOV-04 pivot: on frame 1 of a reversed dash the old dash speed is kept (the new speed starts on frame 2); neutral on the next update = pivot
       if (p.pivotReady && p.dashT === 1) { p.vx = -dir * p.s.dash; p.facing = dir; }
       else { p.pivotReady = false; p.vx = dir * p.s.dash; p.facing = dir; }
-      // Moonwalk (M1-MOV-09): during initial dash, stick through down to opposite applies backward accel, keeps facing
-      if (p.dashT > 1 && inp.stickY > 0.35 && Math.sign(inp.stickX || 0) === -p.facing && Math.abs(inp.stickX || 0) > 0.25) {
-        const backDir = -p.facing;
-        p.vx += backDir * 1.35;   // stronger moonwalk accel
-        if (Math.abs(p.vx) > p.s.dash * 0.55) p.vx = Math.sign(p.vx) * p.s.dash * 0.55;
-      }
+
     } else if (free && mx) {
       if (dir !== p.facing && !p.turnT && Math.abs(p.vx) < 1) p.turnT = 1;   // tilt turn from a standstill
       p.facing = dir; p.dashT = 0; p.running = false;

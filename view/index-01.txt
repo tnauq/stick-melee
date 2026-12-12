@@ -158,6 +158,7 @@ const gravity = 0.72;
 const maxFall = 14.5;
 const fastFall = 18.0;
 const groundFriction = 0.78;
+const MOONWALK_ACCEL = 1.5, MOONWALK_CAP = 0.5, MOONWALK_MAX = 20;   // M1-MOV-09: backward accel per update, top speed x dash, longest moonwalk in updates (estimate, GDD deviations "Moonwalk")
 const airFriction = 0.98;
 const walkSpeed = 5.2;
 const dashSpeed = 8.8;
