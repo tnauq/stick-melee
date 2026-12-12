@@ -17,3 +17,4 @@ Edit sites: cpuThink in view/index-09.txt (the offstage or neutral branch; no ov
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-12T06:18:32-06:00 OK (2 anchors unique, M1-CPU-06b is TODO)
+# REVIEWED 2026-12-12T08:55:00-06:00 -> Backlog [READY] 108 (rewritten: ground branch runs to the edge and short-hops (a full hop flies over), air branch before the recovery branch with EDGEAIR_T 24 / EDGEAIR_X 140; the draft's airborne jump test (c.jumps >= 2 after a ground jump) never held and it read view.onGround; dice CPU_EDGEAIR; test section 228)

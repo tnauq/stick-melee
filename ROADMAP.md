@@ -917,14 +917,14 @@ spec: Survival DI (perpendicular, toward the stage centre/up) with probability b
 done when: test: the KO % vs a level-10 CPU is ≥ 10 points higher than vs level 1 for fsmash.
 
 ### M1-CPU-06 CPU edgeguarding
-status: TODO (part a M1-CPU-06a ledge hog = [READY] Backlog 104, spec run 7bcc32a from Harper's draft (proposals/done/M1-CPU-06a.md), section 224 (also measures the SD rate: no stock lost in 240 updates). Left: part b offstage fair / bair, part c stand and punish the getup (Next for Harper).) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 74448ec (part a M1-CPU-06a ledge hog = Benjamin, REVIEW item 23 (was [READY] Backlog 104, Harper's draft proposals/done/M1-CPU-06a.md), section 224 (also measures the SD rate: no stock lost in 240 updates); part b M1-CPU-06b offstage fair / bair = [READY] Backlog 108 (Harper's draft rewritten at spec run 74448ec), section 228; part c M1-CPU-06c stand and punish the getup / roll = [READY] Backlog 109 (Harper's draft rewritten at spec run 74448ec), section 229) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-01   size: M
 why: The CPU only recovers. It doesn't edgeguard. At level ≥ 6 it should: hog the ledge (grab the ledge when the opponent is recovering low), jump out with an aerial, or wait for a ledge getup punish.
 spec: Edgeguard options with weights by level: ledge hog, offstage fair/bair, stand and punish the getup. Never goes offstage below the stage depth without a double jump left (no self-destructs: SD rate < 2% at level ≥ 5).
 done when: tests: a level 9 CPU hogs the ledge against an up-B recovery 50% of the time or more. SD rate measured over 50 edgeguard attempts.
 
 ### M1-CPU-07 CPU combos and tech chases
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: TODO (part a M1-CPU-07a tech chase = [READY] Backlog 111, spec run 74448ec, section 233; part b M1-CPU-07b dthrow follow-up = Next for Harper (measured at 74448ec: at 45% a Stick dthrow leaves the victim landing 75-90 units away with 8 frames of hitstun; no jump-out aerial combos)) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-02   size: M
 why: The CPU doesn't follow up after a hit. A level 10 CPU should do simple combos (dthrow → aerial), and tech chase (wait, react to the tech option, punish).
 spec: A combo table per fighter: (starter, % range, follow-up). Tech chase: on a knockdown, wait at the predicted position and react to the option with reactFrames.
@@ -938,7 +938,7 @@ spec: After shieldstun, if the opponent's move has more remaining frames than th
 done when: test: blocking a Stick fsmash, a level-8 CPU punishes it with an OoS option ≥ 70% of the time.
 
 ### M1-CPU-09 CPU ledge options by level
-status: ASSIGNED e17af88 (M1-CPU-09a covered-getup avoidance at level >= 7 DONE c9478a3 (verified at verify run dff0eeb, section 215); M1-CPU-09b level 10 ledge-dash when covered = [READY] Backlog 101, spec run e17af88, section 219) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 74448ec (M1-CPU-09a covered-getup avoidance at level >= 7 DONE c9478a3 (verified at verify run dff0eeb, section 215); M1-CPU-09b level 10 ledge-dash when covered = Lucas, REVIEW item 24 (was [READY] Backlog 101, spec run e17af88), section 219) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-MOV-10   size: S
 why: CPU ledge options are uniform random after a random wait.
 spec: Level ≥ 7: avoid options that the opponent covers (if the opponent stands at the ledge with a ready attack, choose roll or ledge jump). Level 10 uses ledge-dash.
@@ -1159,25 +1159,25 @@ spec: Pausing during hitlag, smash charge, a grab hold, a ledge hang, or the cou
 done when: tests: the state hash before pause = the state hash after resume (with no frames advanced); a charge held through the pause and released after resume fires on the release frame.
 
 ### M1-EDGE-06 Tab hidden and rAF throttling
-status: TODO (owner decision 34a: unblocked; test in the pre-installed headless Chromium (tools/browser-check.js) with fake pad / touch events)
+status: TODO ([READY] Backlog 110, spec run 74448ec, section 232: visibilitychange pauses a playing match and resets lastTime; the 4-update cap on return already holds (MAX_STEPS_PER_FRAME 4). Tested in the harness with the real document listener (owner decision 34a allowed browser-check; not needed))
 area: eng   deps: M0-SIM-03   size: S
 spec: When the tab is hidden, rAF stops. On return, the accumulator could hold seconds of time. Expected: auto-pause when hidden (local matches), no catch-up burst. Online (M4): hiding the tab must not stall the remote player; show a warning and keep sending inputs from a timer at reduced fidelity, or disconnect after 10 s.
 done when: browser-check: hide the page for 5 s, show it again: the game is paused and no more than 4 updates ran on return.
 
 ### M1-EDGE-07 Window resize and orientation change mid-match
-status: TODO (owner decision 34a: unblocked; test in the pre-installed headless Chromium (tools/browser-check.js) with fake pad / touch events)
+status: DONE 74448ec (reviewer test, spec run 74448ec, section 230: the state after 600 updates of a CPU match is identical with and without 10 resize events on both stages; the world is WORLD_W x WORLD_H constants, so no code change. Re-check when M2-STG-00 adds moving platforms: the resize handler rebuilds `platforms`)
 area: ui   deps: -   size: S
 spec: `resize` calls `getPlatforms()` on every resize (`window.addEventListener('resize', () => { platforms = getPlatforms(); })`). If platforms ever depend on time or motion (M2 stages), recalculating on resize would teleport them. Also: the sim must not depend on the window size at all.
 done when: test: the state hash after 600 frames is identical with and without 10 resize events in between.
 
 ### M1-EDGE-08 Gamepad disconnect mid-input
-status: TODO (owner decision 34a: unblocked; test in the pre-installed headless Chromium (tools/browser-check.js) with fake pad / touch events)
+status: DONE 74448ec (reviewer test, spec run 74448ec, section 231: a stub pad removed mid-hold (stick + shoulder buttons, shielding) releases every input on the next update; no code change. The match-pause part depended on M1-INP-05, DROPPED)
 area: pad   deps: -   size: S
 spec: A pad disconnected while holding shield, charge or a direction: inputs must release (not stay stuck down). With M1-INP-05, the match pauses.
 done when: test with a stub pad removed mid-hold: on the next frame the player's inputs are all released.
 
 ### M1-EDGE-09 Multi-touch conflicts
-status: TODO (owner decision 34a: unblocked; test in the pre-installed headless Chromium (tools/browser-check.js) with fake pad / touch events)
+status: DONE 74448ec (reviewer test, spec run 74448ec, section 234: a synthetic multi-touch sequence on the real touch elements (stick + A + B, A-to-B slide, six fingers, touchcancel on the stick, B and the C-stick) leaves every touch input and P1's input released; no code change)
 area: touch   deps: -   size: S
 spec: Holding the stick while tapping A and B at once, sliding a finger from A to B, a third finger, a touch starting on a button and ending on the stick area, `touchcancel` (e.g. a notification arriving). No stuck button, no ghost input.
 done when: browser-check with synthetic multi-touch sequences: after all fingers are lifted, every touch input is false.

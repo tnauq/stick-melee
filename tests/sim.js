@@ -57,6 +57,7 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
   g.tapBtn = id => (el(id)._L.click || []).forEach(f => f({ preventDefault: noop }));
   g.fire = (type, ev = {}) => (winL[type] || []).forEach(f => f(ev));
   g.key = (code, down = true) => (docL[down ? 'keydown' : 'keyup'] || []).forEach(f => f({ code, preventDefault: noop, repeat: false }));
+  g.doc = doc; g.fireDoc = (type, ev = {}) => (docL[type] || []).forEach(f => f(ev));   // spec run 74448ec: document events (visibilitychange, M1-EDGE-06)
   if (!opts.noStart) {   // opts.noStart: leave the game as the page load left it (title screen)
     g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: true } });
     g.setCpu(false);
@@ -6604,6 +6605,155 @@ function acLandAt(fighter, move, L, heavy = false) {
   todo('M1-CPU-04b: a CPU placed 185 units from a passive opponent on FD (20 trials) spends >= 25% of its first 120 updates grounded in an initial dash 80-220 units away at level 10 and >= 10% at level 7, and still gets within 90 units within 200 updates in every trial; CPU_DD is [0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85]',
     D10.pct >= 25 && D7.pct >= 10 && D10.far === 0 && D7.far === 0 && JSON.stringify(tryVal(() => boot().opt('CPU_DD'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85]), JSON.stringify({ D7, D10 }));
   check('M1-CPU-04b (guard): a level 5 CPU in the same setup dash-dances at the edge of range on < 5% of updates and gets within 90 units in every trial', D5.pct >= 0 && D5.pct < 5 && D5.far === 0, JSON.stringify(D5));
+}
+
+// ---------- 228. ROADMAP M1-CPU-06b: a level >= 8 CPU jumps out and hits a high recovery with fair / bair (spec run 74448ec; draft by Harper) ----------
+// Measured at 74448ec: on FD with the opponent held 100 units off the left ledge, feet 40 above the stage top (drifting back high, not
+// helpless), a CPU standing 80-194 in from that ledge never hits it in 90 updates at levels 5, 8, 9 and 10 (it runs to the edge and the
+// recovery branch brings it straight back). Probe (scripted input at 74448ec): run at the edge, short hop 45-60 units before it with the
+// stick toward the target, press A with the stick toward it once |dx| < 45 and |dy| < 50: a fair hits targets 40-160 units out at that
+// height. Spec: one dice per time the target is out there high (CPU_EDGEAIR by level); a ground branch runs to the near edge and short-hops
+// out; an air branch (EDGEAIR_T updates) drifts at the target and presses A with the stick toward it, then the recovery branch returns.
+// Outcome 'hit' = the target takes damage within 90 updates; '+sd' = the CPU lost a stock within 300 updates.
+{
+  const egRun = (L, k) => tryVal(() => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); ground(g);
+    const h = p(g, 0), c = p(g, 1), main = g.platforms()[0];
+    c.x = main.x + 80 + 6 * k; c.y = main.y - 40; c.vx = 0; c.vy = 0; c.onGround = true; c.action = null; c.facing = -1; c.shielding = false;
+    const pin = () => { h.x = main.x - 100; h.y = main.y - 80; h.vx = 0; h.vy = 0; h.kbVx = 0; h.kbVy = 0; h.onGround = false; h.ledge = false; h.helpless = false; h.jumps = 0; h.attackFrame = 0; h.action = null; h.hitstun = 0; };
+    pin(); g.setCpu(true); const st = c.stocks, hp0 = h.hp; let hit = -1;
+    for (let f = 0; f < 300; f++) { if (hit < 0 && f < 90) pin(); g.update(); if (hit < 0 && h.hp > hp0) hit = f; }
+    return (hit >= 0 && hit < 90 ? 'hit' : 'none') + (c.stocks < st ? '+sd' : '');
+  });
+  const egN = L => { const o = {}; for (let k = 0; k < 20; k++) { const r = egRun(L, k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
+  const E5 = egN(5), E8 = egN(8), E10 = egN(10);
+  const bad = o => Object.keys(o).filter(k => k.includes('sd') || k === 'err').reduce((s, k) => s + o[k], 0);
+  todo('M1-CPU-06b: on FD with the opponent 100 units off the ledge and its feet 40 above the stage top, a level 10 CPU standing 80-194 in jumps out and hits it within 90 updates in >= 14 / 20 trials, a level 8 CPU in 4-16 / 20, and neither loses a stock in 300 updates; CPU_EDGEAIR is [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9]',
+    (E10.hit || 0) >= 14 && (E8.hit || 0) >= 4 && (E8.hit || 0) <= 16 && bad(E10) === 0 && bad(E8) === 0 && JSON.stringify(tryVal(() => boot().opt('CPU_EDGEAIR'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9]), JSON.stringify({ E8, E10 }));
+  check('M1-CPU-06b (guard): a level 5 CPU in the same setup never hits the high target and never loses a stock', !E5.hit && bad(E5) === 0, JSON.stringify(E5));
+}
+
+// ---------- 229. ROADMAP M1-CPU-06c: a level >= 7 CPU waits in from the ledge and punishes the getup / roll (spec run 74448ec; draft by Harper) ----------
+// Measured at 74448ec: with the opponent hanging on the left ledge of FD for 30 updates (its ledge intangibility lasts LEDGE_INV 37) and then getting up (even trials) or rolling in
+// (odd trials), a CPU that started 150-245 in stands anywhere from 45 units past the corner (offstage) to 32 in, and its first hit lands
+// 30-130 updates after the option starts: within 8 updates of the end of the option's intangibility in about 1 / 20 trials at levels 5, 7
+// and 10. Probe (scripted at 74448ec): a down-smash started when 8 or fewer intangible frames are left, from 50-74 units in, hits both the
+// getup (ends 34 in) and the roll (ends 90 in) on their first vulnerable frame. Spec: one dice per hang (CPU_LPUNISH by level); the CPU
+// walks to LEDGE_PUNISH_X (62) in from the corner and, once it has seen the option (the reactFrames-delayed view), C-stick down-smashes.
+// Outcome 'punish' = the opponent takes damage no later than 8 updates after its intangibility ends; '+sd' = the CPU lost a stock.
+{
+  const lpRun = (L, k) => tryVal(() => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); ground(g);
+    const h = p(g, 0), c = p(g, 1), main = g.platforms()[0];
+    h.x = main.x - 10; h.y = main.y - 10; h.vy = 2; h.vx = 0; h.onGround = false; h.action = null; h.hp = 50; g.update();
+    if (!h.ledge) return 'noledge';
+    c.x = main.x + 150 + 5 * k; c.vx = 0; c.facing = -1; c.action = null; c.shielding = false; g.setCpu(true);
+    const st = c.stocks; let hp0 = h.hp, hit = -1, inv = 99;
+    for (let f = 0; f < 200; f++) {
+      if (f === 30) { h.input = { move: k % 2 ? 0 : 1, stickX: k % 2 ? 0 : 1, stickY: 0, jumpPressed: false, attackPressed: false, shieldPressed: k % 2 === 1, specialPressed: false, down: false };
+        if (!h.ledge || !g.opt('ledgeOptions')(h)) return 'nooption'; inv = h.action && h.action.inv ? h.action.inv[1] : 99; hp0 = h.hp; }
+      g.update();
+      if (f >= 30 && hit < 0 && h.hp > hp0) hit = f - 30;
+    }
+    return (hit >= 0 && hit <= inv + 8 ? 'punish' : 'none') + (c.stocks < st ? '+sd' : '');
+  });
+  const lpN = L => { const o = {}; for (let k = 0; k < 20; k++) { const r = lpRun(L, k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
+  const P5 = lpN(5), P7 = lpN(7), P10 = lpN(10);
+  const bad = o => Object.keys(o).filter(k => k.includes('sd') || k === 'err' || k.startsWith('no')).reduce((s, k) => s + (k === 'none' ? 0 : o[k]), 0);
+  todo('M1-CPU-06c: with the opponent hanging on the ledge for 30 updates and then getting up or rolling in, a level 10 CPU hits it no later than 8 updates after the option\'s intangibility ends in >= 15 / 20 trials and a level 7 CPU in 6-17 / 20, never losing a stock; CPU_LPUNISH is [0, 0, 0, 0, 0, 0, 0.5, 0.65, 0.8, 0.95] and LEDGE_PUNISH_X is 62',
+    (P10.punish || 0) >= 15 && (P7.punish || 0) >= 6 && (P7.punish || 0) <= 17 && bad(P10) === 0 && bad(P7) === 0 && JSON.stringify(tryVal(() => boot().opt('CPU_LPUNISH'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0.5, 0.65, 0.8, 0.95]) && tryVal(() => boot().opt('LEDGE_PUNISH_X')) === 62, JSON.stringify({ P7, P10 }));
+  check('M1-CPU-06c (guard): a level 5 CPU in the same setup punishes the getup / roll in <= 4 / 20 trials and never loses a stock (setup: the opponent hangs and its option starts in every trial)', (P5.punish || 0) <= 4 && bad(P5) === 0, JSON.stringify(P5));
+}
+
+// ---------- 230. ROADMAP M1-EDGE-07: window resize mid-match does not change the sim (reviewer test, spec run 74448ec) ----------
+// The sim's world is WORLD_W x WORLD_H (constants); the resize handler only rebuilds `platforms` from them. A CPU-vs-CPU-like match
+// (P2 CPU level 9, P1 idle) on each stage: the state after 600 updates is identical with and without 10 resize events in between.
+{
+  const hashRun = (stage, resizes) => tryVal(() => { seed = 777; const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage, cpuLevel: 9 } }); g.settings.cpuLevel = 9; g.setCpu(true);
+    for (let f = 0; f < 600; f++) { if (resizes && f % 60 === 30) g.fire('resize', {}); g.update(); }
+    return JSON.stringify(g.players.map(q => [q.x, q.y, q.vx, q.vy, q.hp, q.stocks, q.action ? q.action.type : null, q.attackType || null])) + JSON.stringify(g.platforms()); });
+  const same = ['battlefield', 'fd'].map(st => { const a = hashRun(st, false), b = hashRun(st, true); return !!a && a === b; });
+  check('M1-EDGE-07: on Battlefield and FD the state after 600 updates of a CPU match is identical with and without 10 window resize events in between', same.every(Boolean), JSON.stringify(same));
+}
+
+// ---------- 231. ROADMAP M1-EDGE-08: a pad unplugged mid-hold releases every input on the next update (reviewer test, spec run 74448ec) ----------
+{
+  const r = tryVal(() => { const pad = mkPad(), pads = [pad, null, null, null];
+    const g = boot(1280, 720, { navigator: { maxTouchPoints: 0, getGamepads: () => pads } }); ground(g); const a = p(g, 0);
+    pad.axes[0] = 0.5; [4, 5, 6, 7].forEach(i => { pad.buttons[i].pressed = true; pad.buttons[i].value = 1; }); steps(g, 10);
+    const before = { shield: !!a.input.shield, move: a.input.move };
+    pads[0] = null; pad.connected = false; g.fire('gamepaddisconnected', { gamepad: pad }); g.update();
+    const i = a.input; return { before, after: { shield: !!i.shield, move: i.move, stickX: i.stickX, attackHeld: !!i.attackHeld, specialHeld: !!i.specialHeld, jump: !!i.jump, grab: !!i.grabPressed } }; });
+  check('M1-EDGE-08: with the pad stick held right and the shoulder buttons held (shielding), unplugging the pad releases every input on the next update (no shield, stick 0, no held button)',
+    !!r && r.before.shield && !r.after.shield && r.after.move === 0 && !r.after.stickX && !r.after.attackHeld && !r.after.specialHeld && !r.after.jump && !r.after.grab, JSON.stringify(r));
+}
+
+// ---------- 232. ROADMAP M1-EDGE-06: a hidden tab pauses a local match; no catch-up burst on return (spec run 74448ec) ----------
+// Measured at 74448ec: nothing listens to `visibilitychange`; hiding the page for 5 s leaves the match 'playing' and the first frame back
+// runs MAX_STEPS_PER_FRAME (4) updates (delta capped at 100 ms). Spec: document 'visibilitychange' with document.hidden pauses a
+// 'playing' match (togglePause()) and resets lastTime, so the first frame back runs no update.
+{
+  const vis = tryVal(() => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); const loop = g.opt('loop');
+    let t = 1000; for (let i = 0; i < 10; i++) { loop(t); t += 1000 / 60; }
+    const m0 = g.opt('matchFrames'); g.doc.hidden = true; g.fireDoc('visibilitychange'); const hiddenState = g.state();
+    t += 5000; g.doc.hidden = false; g.fireDoc('visibilitychange'); loop(t); const ran = g.opt('matchFrames') - m0;
+    const menu = boot(1280, 720, { noStart: true }); const s0 = menu.state(); menu.doc.hidden = true; menu.fireDoc('visibilitychange'); menu.doc.hidden = false; menu.fireDoc('visibilitychange');
+    return { hiddenState, after: g.state(), ran, menu: [s0, menu.state()] }; });
+  todo('M1-EDGE-06: hiding the page (visibilitychange, document.hidden) during a match pauses it (matchState "paused", still paused when shown again) and the first frame 5 s later runs no match update; on the title screen it changes nothing',
+    !!vis && vis.hiddenState === 'paused' && vis.after === 'paused' && vis.ran === 0 && vis.menu[0] === vis.menu[1], JSON.stringify(vis));
+}
+
+// ---------- 233. ROADMAP M1-CPU-07a: a level >= 8 CPU tech-chases with a grab (spec run 74448ec) ----------
+// Measured at 74448ec: when the opponent (80-175 units away on FD) techs in place or tech-rolls toward / away from the CPU, a CPU grabs
+// or hits it within 8 updates of the end of its intangibility in 3-4 / 20 trials at levels 5, 8 and 10 (random neutral attacks). Probe (scripted at 74448ec):
+// standing 25-45 units from where the tech ends (in place: its x; a tech roll: x + dir x 3.2 per moving frame left), facing it, a grab
+// pressed when 3 frames of intangibility are left catches it in every case (7 or more frames early: whiffs). Spec: one dice per tech
+// (CPU_TECHCHASE by level); while the opponent is in 'tech' / 'techroll' the CPU closes to TC_GAP (30) from its x, and once it has
+// watched the tech for reactFrames updates, from the predicted end spot; it grabs when 3 intangible frames are left.
+// Outcome 'chase' = the opponent is 'grabbed' or takes damage no later than 8 updates after its intangibility ends.
+{
+  const tcRun = (L, k) => tryVal(() => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); ground(g);
+    const h = p(g, 0), c = p(g, 1), main = g.platforms()[0];
+    h.x = main.x + 450; h.vx = 0; h.facing = 1; c.x = h.x + 80 + 5 * k; c.vx = 0; c.facing = -1; c.action = null; c.shielding = false; g.setCpu(true);
+    const kind = k % 3; g.startAction(h, kind === 0 ? 'tech' : 'techroll', kind === 0 ? {} : { dir: kind === 1 ? 1 : -1 });
+    const inv = (g.opt('ACTIONS')[h.action.type].inv || [0, 0])[1], hp0 = h.hp; let got = -1;
+    for (let f = 0; f < 60; f++) { g.update(); if (got < 0 && ((h.action && h.action.type === 'grabbed') || h.hp > hp0)) got = f; }
+    return got >= 0 && got <= inv + 8 ? 'chase' : 'none';
+  });
+  const tcN = L => { const o = {}; for (let k = 0; k < 20; k++) { const r = tcRun(L, k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
+  const T5 = tcN(5), T8 = tcN(8), T10 = tcN(10);
+  todo('M1-CPU-07a: when the opponent 80-175 units away techs in place or tech-rolls toward / away, a level 10 CPU grabs or hits it within 8 updates of the end of its intangibility in >= 13 / 20 trials and a level 8 CPU in 6-17 / 20; CPU_TECHCHASE is [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9] and TC_GAP is 30',
+    (T10.chase || 0) >= 13 && (T8.chase || 0) >= 6 && (T8.chase || 0) <= 17 && !T10.err && !T8.err && JSON.stringify(tryVal(() => boot().opt('CPU_TECHCHASE'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9]) && tryVal(() => boot().opt('TC_GAP')) === 30, JSON.stringify({ T8, T10 }));
+  check('M1-CPU-07a (guard): a level 5 CPU in the same setup catches the tech in <= 5 / 20 trials', (T5.chase || 0) <= 5 && !T5.err, JSON.stringify(T5));
+}
+
+// ---------- 234. ROADMAP M1-EDGE-09: multi-touch conflicts leave no stuck input (reviewer test, spec run 74448ec) ----------
+// Synthetic touch sequences on the real touch elements (#joystick, #czone, #attack, #special, #shield, #zbtn, #jbtn): stick held while
+// A and B are tapped together, a finger sliding from A onto B (its events stay on A), a third and fourth finger, a touchcancel on the
+// stick and on B, a C-stick flick cancelled mid-move. After every finger is lifted, every touch input is released and P1's input
+// two updates later holds nothing.
+{
+  const r = tryVal(() => {
+    const g = boot(1280, 720, { touch: true }); ground(g); const a = p(g, 0);
+    g.el('joystick').getBoundingClientRect = () => ({ left: 0, top: 500, width: 120, height: 120 });
+    const T = (id, x = 0, y = 0) => ({ identifier: id, clientX: x, clientY: y });
+    const ev = (el, type, ch, all) => (g.el(el)._L[type] || []).forEach(f => f({ preventDefault() {}, changedTouches: ch, touches: all || ch }));
+    ev('joystick', 'touchstart', [T(1, 60, 560)]); ev('joystick', 'touchmove', [T(1, 100, 560)]);
+    ev('attack', 'touchstart', [T(2)]); ev('special', 'touchstart', [T(3)]);   // A and B at once while the stick is held
+    ev('shield', 'touchstart', [T(4)]); ev('zbtn', 'touchstart', [T(5)]); ev('jbtn', 'touchstart', [T(6)]);
+    ev('czone', 'touchstart', [T(7, 900, 400)]); ev('czone', 'touchmove', [T(7, 940, 400)]);
+    steps(g, 2); const held = { move: a.input.move, attack: !!g.touch.attack, shield: !!g.touch.shield, cs: !!g.touch.cstickHold };
+    ev('attack', 'touchend', [T(2)]);   // slide from A to B: the finger's events stay on A, ends there
+    ev('special', 'touchcancel', [T(3)]); ev('joystick', 'touchcancel', [T(1, 100, 560)]); ev('czone', 'touchcancel', [T(7, 940, 400)]);
+    ev('shield', 'touchend', [T(4)]); ev('zbtn', 'touchend', [T(5)]); ev('jbtn', 'touchend', [T(6)]);
+    steps(g, 2); const t = g.touch, i = a.input;
+    return { held, touch: { attack: !!t.attack, special: !!t.special, shield: !!t.shield, grab: !!t.grab, jump: !!t.jump, cs: !!t.cstickHold, joy: !!g.opt('joyActive'), dx: g.opt('joyDx'), dy: g.opt('joyDy') },
+      input: { move: i.move, shield: !!i.shield, attackHeld: !!i.attackHeld, specialHeld: !!i.specialHeld, jump: !!i.jump, cstickHeld: !!i.cstickHeld } };
+  });
+  const allOff = o => !!o && Object.values(o).every(v => !v);
+  check('M1-EDGE-09: after a multi-touch sequence (stick + A + B together, A-to-B slide, six fingers, touchcancel on the stick, B and the C-stick) every touch input and P1\'s input are released once all fingers are up',
+    !!r && r.held.move > 0 && r.held.attack && r.held.shield && allOff(r.touch) && allOff(r.input), JSON.stringify(r));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

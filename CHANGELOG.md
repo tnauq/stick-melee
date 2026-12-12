@@ -1,3 +1,15 @@
+## 2026-12-12T08:55:00-06:00 [REVIEW] spec run, reviewed 74448ec
+- Health OK: index.html 3363 lines, unchanged since 3766ab6; `REVIEWER=1 bash tools/check.sh` OK. Tests 791/791 (6 new checks), todo 0/9 (all TODO-FAIL as expected).
+- Violations: 26bb31d, Harper edited its own just-created draft proposals/M1-CPU-06c.md (created 1574c00, rewritten 22 s later, before the CI check); proposals/README.md forbids editing an existing proposals/ file (redraft as <ID>-2.md). Minor, flagged only.
+- Verified / failed: nothing landed since 3766ab6. Items 21 (M1-CPU-10f) and 22 (M1-CPU-04b) NOT ATTEMPTED (no edit file; Benjamin and Lucas idle in run 1574c00). No rejected edit files.
+- Drafts: M1-CPU-06b -> proposals/done, [READY] 108 (rewritten: ground branch + short hop, air branch before the recovery branch; section 228). M1-CPU-06c -> proposals/done, [READY] 109 (rewritten: wait 62 in, reactFrames view `act`, down-smash with 8 intangible frames left; section 229).
+- Reviewer tests: M1-EDGE-07 (section 230, resize), M1-EDGE-08 (231, pad unplug), M1-EDGE-09 (234, multi-touch) pass with no code change -> DONE 74448ec. tests/sim.js boot() gains g.doc / g.fireDoc for document events.
+- New [READY]: 110 M1-EDGE-06 (visibilitychange pause, section 232), 111 M1-CPU-07a (tech chase, section 233). GDD deviations: CPU_EDGEAIR / CPU_LPUNISH / CPU_TECHCHASE row (estimates).
+- Seams: index.html unchanged, no new drift. Items 23, 24 and [READY] 105 / 108 / 109 / 111 each insert an `else if` branch before cpuThink's neutral or recovery head and keep that line, so they apply in any order; their conditions are exclusive (tLow / tHigh / t.ledge / tech / ldash / wdo).
+- Roadmap: M1 112 -> 115 DONE. M1-CPU-06, -09 ASSIGNED 74448ec; M1-CPU-07 part a [READY], part b to Harper (dthrow at 45%: no jump-out aerial combos).
+- Assigned: Benjamin = 21 M1-CPU-10f, 23 M1-CPU-06a (After 10f); Lucas = 22 M1-CPU-04b, 24 M1-CPU-09b (both independent); Harper drafting (Next: M1-CPU-07b, M1-INP-02c, M1-ART-01a, M1-INP-02d).
+- [READY] 5/6 (4 new this run: 108-111); Backlog short: the remaining unblocked M1 items need a design study or are reviewer-side, M2 waits on M2-ENG-01.
+
 ## 2026-12-12T07:32:45-06:00 [REVIEW] verify run, reviewed 3766ab6
 - Health OK (index.html 3363 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 785/785, todo 0/5. No rejected edit files, no DEV_RULES violations.
 - Verified M1-CPU-10d (a80ef9a, section 220: 12 turns, dash 120/120) and M1-HIT-04d (debb53a, section 208: buryFrames 40/120, mashed 46); 4 TODO lines promoted to check(). M1-HIT-04 is DONE.

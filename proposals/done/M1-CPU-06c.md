@@ -19,3 +19,4 @@ Edit sites: cpuThink in view/index-09.txt (neutral branch after dist computation
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-12T08:20:24-06:00 OK (2 anchors unique, M1-CPU-06c is TODO)
+# REVIEWED 2026-12-12T08:55:00-06:00 -> Backlog [READY] 109 (rewritten: wait LEDGE_PUNISH_X 62 in, read the option through the reactFrames view (new act field), down-smash with 8 intangible frames left; the draft's ftilt on ledgeT > 40 would hit the intangibility; dice CPU_LPUNISH; test section 229. Note: this file was edited after creation (26bb31d): redraft as <ID>-2.md instead)
