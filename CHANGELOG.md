@@ -1,3 +1,8 @@
+## 2026-12-12T09:19:39-06:00 [IMPLEMENT] M1-CPU-10f
+- Added training CPU mode "runaway" that dashes away from the player and stops 60 short of the stage edge
+- TODO: M1-CPU-10f: training CPU mode "runaway" (section 226)
+- Deviation: none
+
 ## 2026-12-12T08:55:00-06:00 [REVIEW] spec run, reviewed 74448ec
 - Health OK: index.html 3363 lines, unchanged since 3766ab6; `REVIEWER=1 bash tools/check.sh` OK. Tests 791/791 (6 new checks), todo 0/9 (all TODO-FAIL as expected).
 - Violations: 26bb31d, Harper edited its own just-created draft proposals/M1-CPU-06c.md (created 1574c00, rewritten 22 s later, before the CI check); proposals/README.md forbids editing an existing proposals/ file (redraft as <ID>-2.md). Minor, flagged only.

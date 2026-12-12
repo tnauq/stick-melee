@@ -2401,6 +2401,7 @@ function cpuThink(c, t) {
           }
         }
     else if (mode === 'jump') { if (c.onGround) inp.jump = inp.jumpPressed = true; }
+    else if (mode === 'runaway') { if (c.onGround) { const away = Math.sign(c.x - t.x) || 1, room = away > 0 ? stage.x + stage.w - c.x : c.x - stage.x; cpuStick(inp, room > 60 ? away : 0, 0); } }   // M1-CPU-10f: dash away from the player; stop 60 short of the stage edge
     else if (mode === 'attack') { if (c.attackFrame === 0 && c.onGround && c.animT % 40 === 0) inp.attackPressed = true; }
     else if (mode === 'dashdance') { if (c.onGround) cpuStick(inp, Math.floor(M.frames / 10) % 2 ? -1 : 1, 0); }   // M1-CPU-10d: full stick right 10 updates, left 10 (fox-trot / dash-dance practice)
   } else if (cpuEnabled && cpuOffstage && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {
@@ -3224,7 +3225,7 @@ bindTap('p-rec', () => {   // M1-CPU-10e
 });
 bindTap('p-cpumode', () => {
   if (gameMode === 'training') {
-    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu'];
+    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu', 'runaway'];
     training.cpuMode = modes[(modes.indexOf(training.cpuMode) + 1) % modes.length];
     $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
   }
