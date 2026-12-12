@@ -251,6 +251,15 @@ function onLand(p, was) {
   if (was.tumble) {
     const fastApproach = p.cpu && p.cpu.delay && p.cpu.delay.length && Math.abs((p.cpu.delay[0].x || 0) - p.x) < 80;
     const cpuTech = isCpu(p) && Math.random() < cpuLv().tech * (p.cpu && p.cpu.frames > (cpuLv().reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);
+        const tt = gameMode === 'training' && isCpu(p) ? training.tech : 'cpu';   // M1-CPU-10a: the training Tech option replaces the roll
+        if (tt !== 'cpu') {
+          p.hitstun = 0; p.techT = 0;
+          if (tt === 'none') { p.vx *= 0.3; startAction(p, 'knockdown'); shake = Math.max(shake, 3); return; }
+          const d = tt === 'left' ? -1 : tt === 'right' ? 1 : 0;
+          if (d) startAction(p, 'techroll', { dir: d }); else startAction(p, 'tech');
+          emit('sfx', 'tech'); effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
+          return;
+        }
     if (p.techT > 0 || cpuTech) {
       const human = !isCpu(p);   // in 2-player versus P2 tech-rolls with its own stick
       const dir = human ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(Math.random() * 3)] : 0);

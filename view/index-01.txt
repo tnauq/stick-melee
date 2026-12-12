@@ -64,6 +64,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <button id="p-resume">Resume</button>
   <button id="p-restart">Restart</button>
   <button id="p-cpumode" class="hidden">CPU: cpu</button>
+  <button id="p-tech" class="hidden">Tech: cpu</button>
   <button id="p-reset" class="hidden">Reset positions</button>
   <button id="p-pct" class="hidden">CPU %: 0</button>
   <button id="p-speed" class="hidden">Speed: x1</button>
@@ -121,8 +122,9 @@ let cpuSlot = 1;
 function isCpu(p) { return cpuEnabled && !isTwoP() && p.id === cpuSlot; }
 function actionable(q) { return q.hitstop === 0 && q.hitstun === 0 && q.shieldStun === 0 && !q.action && q.attackFrame === 0 && !q.pending && q.jumpsquat === 0 && !q.ledge && !q.helpless; }
 let gameMode = 'versus';
-const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null };
+const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null, tech: 'cpu' };
 const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];
+const TRAINING_TECH = ['cpu', 'none', 'place', 'left', 'right'];   // M1-CPU-10a: the training CPU's tech on tumble landings ('cpu' = its level's roll)
 let frame = 0;
 // Touch button state (written by touch handlers, read once per frame by sampleP1Input)
 const touch = { shield: false, attack: false, special: false, grab: false, jump: false, attackQueued: false, specialQueued: false, cstickQ: null, cstickHold: null };
