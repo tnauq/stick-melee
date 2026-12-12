@@ -1,3 +1,9 @@
+## 2026-12-11T20:14:43-06:00 [IMPLEMENT] M1-HIT-04b
+- Added 'stunned' action (dur 40 base), stunFrames(round(40 + 0.6*%)), applyHit stun block (works airborne, zeros vx/kbVx/kbVy but not vy so falls, no re-stun, shared mash with sleep, particles + return)
+- stepAction halves vx for stunned like asleep; actionInput shares mash branch; actionPose adds arms-up twitch pose distinct from asleep
+- TODO: section 204's two M1-HIT-04b: TODO lines (stunFrames 40/100; 41 and 100 stunned updates; airborne lands by end; own pose)
+- Deviation: none
+
 ## 2026-12-11T19:31:46-06:00 [REVIEW] verify run, reviewed dc66499
 - Health OK (index.html 3228 lines; `REVIEWER=1 bash tools/check.sh` OK); tests 753/753, todo 0/14.
 - M1-MOV-13 VERIFIED (0af98af): diff matches spec; section 206 rises 100.1/85/70.1/55/40, airJumpVel -12.365, Stick keeps 148.8. Promoted to check(), ROADMAP DONE.
