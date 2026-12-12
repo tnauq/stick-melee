@@ -1,3 +1,8 @@
+## 2026-12-12T15:15:23-06:00 [IMPLEMENT] M1-CPU-07a
+- M1-CPU-07a: level >= 8 CPU tech-chases with grab at predicted end spot after reactFrames, as intangibility ends
+- TODO: M1-CPU-07a: level 10 >= 13/20, level 8 6-17/20 caught within 8 updates of intangibility end; level 5 <= 5/20
+- Deviation: none (resubmit of rejected file; test fixed)
+
 ## 2026-12-12T14:32:56-06:00 [REVIEW] verify run, reviewed df7710a
 - Health OK (index.html 3399 lines); no DEV_RULES violations; tests 799/799, todo 0/6.
 - VERIFIED M1-CPU-06b (c71d5f4): diff matches the spec; TODO promoted to check(), pass-order line dropped.
