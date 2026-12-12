@@ -67,6 +67,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <button id="p-tech" class="hidden">Tech: cpu</button>
   <button id="p-di" class="hidden">DI: cpu</button>
   <button id="p-oos" class="hidden">OoS: none</button>
+  <button id="p-rec" class="hidden">Recover: none</button>
   <button id="p-reset" class="hidden">Reset positions</button>
   <button id="p-pct" class="hidden">CPU %: 0</button>
   <button id="p-speed" class="hidden">Speed: x1</button>
@@ -124,8 +125,9 @@ let cpuSlot = 1;
 function isCpu(p) { return cpuEnabled && !isTwoP() && p.id === cpuSlot; }
 function actionable(q) { return q.hitstop === 0 && q.hitstun === 0 && q.shieldStun === 0 && !q.action && q.attackFrame === 0 && !q.pending && q.jumpsquat === 0 && !q.ledge && !q.helpless; }
 let gameMode = 'versus';
-const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null, tech: 'cpu', di: 'cpu', oos: 'none' };
+const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null, tech: 'cpu', di: 'cpu', oos: 'none', recover: 'none' };
 const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];
+const TRAINING_RECOVER = ['none', 'high', 'low'];   // M1-CPU-10e: how a training CPU recovers ('none' = unchanged: a dummy does not recover)
 const TRAINING_OOS = ['none', 'grab', 'roll', 'spotdodge', 'jump'];   // M1-CPU-10c: what a shield dummy does on the first update after a shieldstun ('none' = keep shielding)
 const TRAINING_DI = ['cpu', 'none', 'in', 'out'];   // M1-CPU-10b: the training CPU's DI ('cpu' = its level's dice; in / out = full stick toward / away from the opponent)
 const TRAINING_TECH = ['cpu', 'none', 'place', 'left', 'right'];   // M1-CPU-10a: the training CPU's tech on tumble landings ('cpu' = its level's roll)
@@ -2365,7 +2367,7 @@ function cpuThink(c, t) {
   if (c.action && c.action.type === 'respawn' && c.action.t >= 20) cpuStick(inp, 0, 0.5);   // M1-HIT-08: leave the respawn platform after 20 frames (stick down: drop, no drift)
   const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10);
   if (c.shieldStun > 0 && c.onGround) inp.shield = M.shield;   // keep holding shield through shieldstun
-  if (dummy) {
+  if (dummy && !(cpuOffstage && training.recover !== 'none')) {   // M1-CPU-10e: a training dummy offstage recovers when the Recover option is set
     const mode = training.cpuMode;   // 'stand' = blank input
         if (mode === 'shield') {   // M1-CPU-10c: hold shield; the first update after a shieldstun does the OoS option once
           inp.shield = true;
@@ -2387,12 +2389,13 @@ function cpuThink(c, t) {
     const under = c.y - 30 > stage.y + (stage.depth || stage.h);   // head below the stage body's bottom
     cpuStick(inp, under && gap < 25 ? (gap < 0 ? -toStage : 0) : toStage, 0);   // next to the wall below the body: rise straight up, never drift under it
     if (!c.helpless && c.attackFrame === 0 && !c.pending) {
-      if (c.vy > 0 && c.jumps > 0 && c.y > stage.y - 140) { inp.jump = inp.jumpPressed = true; }   // controlPlayer double-jumps (vy = s.dj, jumps--)
+      const rh = gameMode === 'training' ? training.recover : 'none', djY = rh === 'low' ? stage.y + 60 : rh === 'high' ? -Infinity : stage.y - 140, upY = rh === 'low' ? stage.y + 60 : stage.y - 60;   // M1-CPU-10e: high = double jump at once; low = wait 60 below the stage top
+      if (c.vy > 0 && c.jumps > 0 && c.y > djY) { inp.jump = inp.jumpPressed = true; }   // controlPlayer double-jumps (vy = s.dj, jumps--)
       else if (c.s.wallJump && c.jumps === 0 && c.wallT > 0 && !c.wallJumped && c.y > stage.y + 20 && !M.giveUp) {
         inp.jump = inp.jumpPressed = true;   // controlPlayer kicks off the wall (wallT > 0)
       }
-      else if (c.vy > 1 && c.jumps === 0 && c.y > stage.y - 60 && !M.giveUp) {
-        if (Math.random() < cpuLv().recoverFail) M.giveUp = true;   // Easy CPU sometimes misses its recovery
+      else if (c.vy > 1 && c.jumps === 0 && c.y > upY && !M.giveUp) {
+        if (rh === 'none' && Math.random() < cpuLv().recoverFail) M.giveUp = true;   // Easy CPU sometimes misses its recovery (M1-CPU-10e: never with a Recover option)
         else { cpuStick(inp, toStage * 0.6, -0.8); inp.specialPressed = true; M.holdB = c.y > stage.y + 60 ? HEAVY_HOLD : 0; inp.specialHeld = M.holdB > 0; }   // up + B toward the stage (B-reverse turns it on the press); held HEAVY_HOLD updates = heavy
       }
     }
@@ -3004,7 +3007,7 @@ function pollPadButtons() {
 // Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.
 const MENU_ITEMS = {
   menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-controls', 'm-start', 'm-training'],
-  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-menu'],
+  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
   controls: ['c-set', 'c-reset', 'c-back'],
 };
@@ -3077,6 +3080,7 @@ function startMatch(opts = {}) {
   show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;
   show('p-di', gameMode === 'training'); training.di = 'cpu'; { const b = document.getElementById('p-di'); if (b) b.textContent = 'DI: cpu'; }   // M1-CPU-10b
   show('p-oos', gameMode === 'training'); training.oos = 'none'; { const b = document.getElementById('p-oos'); if (b) b.textContent = 'OoS: none'; }   // M1-CPU-10c
+  show('p-rec', gameMode === 'training'); training.recover = 'none'; { const b = document.getElementById('p-rec'); if (b) b.textContent = 'Recover: none'; }   // M1-CPU-10e
   show('p-tech', gameMode === 'training'); training.tech = 'cpu'; { const b = document.getElementById('p-tech'); if (b) b.textContent = 'Tech: cpu'; }   // M1-CPU-10a
   show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d
   Object.assign(settings, opts.settings || {});
@@ -3179,6 +3183,12 @@ bindTap('p-oos', () => {   // M1-CPU-10c
   training.oos = TRAINING_OOS[(TRAINING_OOS.indexOf(training.oos) + 1) % TRAINING_OOS.length];
   const btn = document.getElementById('p-oos');
   if (btn) btn.textContent = 'OoS: ' + training.oos;
+});
+bindTap('p-rec', () => {   // M1-CPU-10e
+  if (gameMode !== 'training') return;
+  training.recover = TRAINING_RECOVER[(TRAINING_RECOVER.indexOf(training.recover) + 1) % TRAINING_RECOVER.length];
+  const btn = document.getElementById('p-rec');
+  if (btn) btn.textContent = 'Recover: ' + training.recover;
 });
 bindTap('p-cpumode', () => {
   if (gameMode === 'training') {

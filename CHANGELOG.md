@@ -1,3 +1,9 @@
+## 2026-12-12T04:11:46-06:00 [IMPLEMENT] M1-CPU-10e
+- Added training.recover option ('none'/'high'/'low') for practising high/low recoveries on the training CPU
+- Dummy offstage recovers when option set; high double-jumps immediately, low waits until 60 below stage top
+- TODO: section 223 M1-CPU-10e: training Recover option (high lands never >20 below peak >=100 above; low >=60 below first; default none, p-rec cycles, resets)
+- Deviation: none
+
 ## 2026-12-12T03:33:43-06:00 [REVIEW] verify run, reviewed 40f88d5
 - Health OK: index.html 3321 lines, `REVIEWER=1 bash tools/check.sh` and `tools/browser-check.js` OK, no DEV_RULES violations. Tests 773/773.
 - VERIFIED M1-CPU-10c (d292777), promoted to check().
