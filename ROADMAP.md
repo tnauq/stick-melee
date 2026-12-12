@@ -756,7 +756,7 @@ spec: `meteor: true` hitbox flag set by angle. After the lockout, a jump or up-B
 done when: tests: a jump 8 frames after hitlag = cancel. A jump on frame 3 then again on frame 10 = no cancel.
 
 ### M1-HIT-04 Hitbox types: electric, fire, sleep, freeze, bury, stun
-status: ASSIGNED e60b00a (part a M1-HIT-04a DONE 4cf90ce; part b M1-HIT-04b DONE 6b96b78 (verified spec run 8c9e894, section 204); part c M1-HIT-04c freeze Lucas, REVIEW item 5, from Harper's draft, section 205; part d M1-HIT-04d bury Backlog [READY] 90, section 208; part e M1-HIT-04e DONE 6478b03 (verified spec run 8c9e894, section 209); darkness/fire are visual only. All timers logged estimates, GDD deviations; owner decisions 27, 33, 34a)
+status: ASSIGNED e60b00a (part a M1-HIT-04a DONE 4cf90ce; part b M1-HIT-04b DONE 6b96b78 (verified spec run 8c9e894, section 204); part c M1-HIT-04c freeze DONE c9d5dd4 (verified at 1014e4b, section 205); part d M1-HIT-04d bury Backlog [READY] 90, section 208; part e M1-HIT-04e DONE 6478b03 (verified spec run 8c9e894, section 209); darkness/fire are visual only. All timers logged estimates, GDD deviations; owner decisions 27, 33, 34a)
 area: hit   deps: M0-HIT-02   size: M
 why: The new fighters need effects: electric (Volt, ×1.5 hitlag), fire (visual only), sleep (Puff's rest: knocks out to sleep if the victim doesn't get KO'd? [verify: that's sing]; we use sleep as a status from a dedicated move), freeze (ice block, Twins), bury (Golem down-B), stun (paralysis, Shade?).
 spec: `effect` field per hitbox: 'normal' | 'electric' | 'fire' | 'sleep' | 'freeze' | 'bury' | 'stun' | 'darkness'. Each has a status timer formula and a pose. Mashing reduces sleep, freeze, bury and stun. Each status has a distinct visual effect.
@@ -1309,7 +1309,7 @@ spec: A timer at the top centre (mm:ss.cc as in Melee), red and pulsing in the l
 done when: render test.
 
 ### M1-HUD-04 Training panel expansion
-status: ASSIGNED 8c9e894 (M1-HUD-04d Benjamin, REVIEW item 8, was [READY] 91 = input display toggle + stick box, section 207; part 1 DONE 902b2e4: percent setter + speed, section 133; part 2 DONE 8b8265c: combo damage, section 151; part 3 DONE 7b351fb: frame advantage `Adv: +N`, section 153; left: the input display) Owner decision 34a: the input display is built from `p.input` now, without M3-REP-05.
+status: DONE 7c751e5 (part 4 M1-HUD-04d input display toggle + stick box verified at 1014e4b, section 207; part 1 DONE 902b2e4: percent setter + speed, section 133; part 2 DONE 8b8265c: combo damage, section 151; part 3 DONE 7b351fb: frame advantage `Adv: +N`, section 153; all parts done) Owner decision 34a: the input display is built from `p.input` now, without M3-REP-05.
 area: hud   deps: -   size: S
 spec: Training panel adds: damage of the last combo, frame advantage, the CPU's percent setter (set to any percent from the pause menu), the speed setting (×0.25, ×0.5, ×1: presentation slow-down of the whole sim, local only), and the input display toggle.
 done when: tests for the percent setter and the speed setting.

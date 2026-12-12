@@ -1,3 +1,9 @@
+## 2026-12-11T22:30:00-06:00 [REVIEW] verify run, reviewed 1014e4b
+- Health OK (index.html 3260 lines, no DEV_RULES violations); tests 763/763 (5 TODO lines promoted), todo 0/9.
+- Verified: M1-HIT-04c (c9d5dd4), M1-HUD-04d (7c751e5); tools/browser-check.js OK, training pause menu fits 844x390 / 667x375. M1-HUD-04 is DONE.
+- Rejected edit files: none. No Backlog moves: Benjamin has M1-CPU-10a, Lucas has M1-ART-02a / 02b.
+- [READY] left: 4 (M1-HIT-04d, M1-MOV-09, M1-CPU-10b, M1-CPU-09a); top-off is for the spec run.
+
 ## 2026-12-11T22:13:46-06:00 [IMPLEMENT] M1-HUD-04d
 - Added inputDisplay setting (default true) and sanitize support.
 - Added p-input pause menu button, MENU_ITEMS, startMatch show and bindTap toggle for training input display.

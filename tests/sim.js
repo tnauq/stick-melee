@@ -6136,16 +6136,16 @@ function acLandAt(fighter, move, L, heavy = false) {
     g.keys.KeyJ = false; return { type0, hs0, n, dx20, at20, brk, act: v.action ? v.action.type : null, onGround: v.onGround, tumble: !!v.tumble }; };
   const FF = tryVal(() => { const g = boot(); return [g.opt('freezeFrames')(0), g.opt('freezeFrames')(100)]; });
   const z = fz(0), h = fz(99), air = fz(0, { air: true });
-  todo('M1-HIT-04c: a freeze hit (opts.effect "freeze", 1 dmg, 0 KB) puts a Stick in the "frozen" action (hitstun 0) for freezeFrames(%) = round(60 + 0.5 x %) non-hitlag updates: freezeFrames(0) 60, (100) 110; 61 updates at 1%, 110 at 100% (+-1), then no action; an airborne Stick is frozen too and has landed when it ends',
+  check('M1-HIT-04c: a freeze hit (opts.effect "freeze", 1 dmg, 0 KB) puts a Stick in the "frozen" action (hitstun 0) for freezeFrames(%) = round(60 + 0.5 x %) non-hitlag updates: freezeFrames(0) 60, (100) 110; 61 updates at 1%, 110 at 100% (+-1), then no action; an airborne Stick is frozen too and has landed when it ends',
     !!FF && FF[0] === 60 && FF[1] === 110 && z.type0 === 'frozen' && z.hs0 === 0 && Math.abs(z.n - 61) <= 1 && Math.abs(h.n - 110) <= 1 && z.act === null && air.type0 === 'frozen' && air.onGround, JSON.stringify({ FF, z, h, air }));
   const sl = fz(0, { bkb: 40, ang: 0 }), m = fz(99, { mash: true });
-  todo('M1-HIT-04c: the ice block slides with the knockback (bkb 40, angle 0, attacker on the right: still frozen 20 updates later and moved > 10 to the left); mashing A every other update ends the 100% freeze in under 0.6x the time',
+  check('M1-HIT-04c: the ice block slides with the knockback (bkb 40, angle 0, attacker on the right: still frozen 20 updates later and moved > 10 to the left); mashing A every other update ends the 100% freeze in under 0.6x the time',
     sl.type0 === 'frozen' && sl.at20 === 'frozen' && sl.dx20 !== null && sl.dx20 < -10 && m.n > 0 && m.n < 0.6 * h.n, JSON.stringify({ slide: sl, mashed: m.n, still: h.n }));
   const B1 = fz(0, { breakAt: 20 }), B2 = fz(0, { breakAt: 20, breakEff: 'freeze' }), T = fz(0, { bkb: 100 });
-  todo('M1-HIT-04c: a normal hit (10 dmg, bkb 40, kbg 100) or a second freeze hit 20 updates into a freeze breaks the ice: no action, hitstun > 0; a tumble freeze hit (bkb 100) is a normal hit (no "frozen", tumble)',
+  check('M1-HIT-04c: a normal hit (10 dmg, bkb 40, kbg 100) or a second freeze hit 20 updates into a freeze breaks the ice: no action, hitstun > 0; a tumble freeze hit (bkb 100) is a normal hit (no "frozen", tumble)',
     !!B1.brk && B1.brk.act === null && B1.brk.hitstun > 0 && !!B2.brk && B2.brk.act === null && B2.brk.hitstun > 0 && T.type0 !== 'frozen' && T.tumble, JSON.stringify({ B1: B1.brk, B2: B2.brk, T: { type0: T.type0, tumble: T.tumble } }));
   const pose = tryVal(() => { const g = boot(); ground(g); const v = p(g, 0), ap = g.opt('actionPose'); const out = {}; for (const t of ['frozen', 'asleep', 'shieldbreak', 'knockdown']) { v.action = { type: t, t: 5, dur: 100 }; out[t] = JSON.stringify(ap(v)); } return out; });
-  todo('M1-HIT-04c: actionPose gives "frozen" its own pose (not null, differs from asleep / shieldbreak / knockdown)', !!pose && pose.frozen !== 'null' && pose.frozen !== undefined && ['asleep', 'shieldbreak', 'knockdown'].every(t => pose[t] !== pose.frozen), JSON.stringify(pose));
+  check('M1-HIT-04c: actionPose gives "frozen" its own pose (not null, differs from asleep / shieldbreak / knockdown)', !!pose && pose.frozen !== 'null' && pose.frozen !== undefined && ['asleep', 'shieldbreak', 'knockdown'].every(t => pose[t] !== pose.frozen), JSON.stringify(pose));
 }
 
 // ---------- 206. ROADMAP M1-MOV-13: air jumps with falling heights (spec run e60b00a; owner decision 34a: a stand-in fighter) ----------
@@ -6183,7 +6183,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   tryVal(() => g.tapBtn('p-input')); const back = look(); g.keys.KeyD = false;
   const san = tryVal(() => { const f = g.opt('sanitizeSettings'); return [f({}).inputDisplay, f({ inputDisplay: false }).inputDisplay, f({ inputDisplay: 'x' }).inputDisplay]; });
   const MI = tryVal(() => g.opt('MENU_ITEMS').paused) || [];
-  todo('M1-HUD-04d: training input display: settings.inputDisplay defaults to true and draws the "In:" text and the stick dot (stick right: fillRect(40, 168, 4, 4)); tapping p-input turns it off ("Inputs: off", neither drawn) and on again; sanitizeSettings keeps a boolean (default true); MENU_ITEMS.paused lists p-input right after p-speed',
+  check('M1-HUD-04d: training input display: settings.inputDisplay defaults to true and draws the "In:" text and the stick dot (stick right: fillRect(40, 168, 4, 4)); tapping p-input turns it off ("Inputs: off", neither drawn) and on again; sanitizeSettings keeps a boolean (default true); MENU_ITEMS.paused lists p-input right after p-speed',
     sx === 1 && def === true && on.inText && on.dot && after === false && label === 'Inputs: off' && !off.inText && !off.dot && back.inText && back.dot && !!san && san[0] === true && san[1] === false && san[2] === true && MI.indexOf('p-input') === MI.indexOf('p-speed') + 1 && MI.indexOf('p-speed') >= 0,
     JSON.stringify({ sx, sy, def, on, off, back, after, label, san, MI }));
 }
