@@ -17,3 +17,4 @@ Edit sites: cpuThink hold line and post-throw aerial press in view/index-09.txt;
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-12T15:12:55-06:00 OK (2 anchors unique, M1-CPU-07c is TODO)
+# REVIEWED 2026-12-12T16:34-06:00 -> item 31 (Benjamin, After M1-CPU-07b) (changed: measured every thrower x victim pair on a copy with M1-CPU-07b applied: the follow-up stays the short-hop nair for all three; only the top percent differs, by thrower AND victim -> DTC_RANGE[thrower][victim] replaces DTC_HI in the dice, 2 small blocks; no fair / uair (a uair by C-stick never combos); test section 239)

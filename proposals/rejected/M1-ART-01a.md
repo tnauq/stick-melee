@@ -19,3 +19,5 @@ const ATTACK_ARMS = {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-12T16:16:58-06:00 OK (2 anchors unique, M1-ART-01a is TODO)
+# REJECTED 2026-12-12T16:34-06:00 by reviewer
+Wrong at its core: runbrake, runturn and slide are ACTIONS keys, and section 76 (M0-TEST-02 / M0-ART-01) already samples them with 75 states and 0 shared poses at 048518d, so the "missing" poses exist. Teeter has its own pose too (section M1-MOV-06). A redraft must start from measurement: list the states section 76 does NOT sample (turn `p.turnT`, pivot `p.pivotT`, moonwalk `p.moonT`, initial dash vs run, waveland landing slide), say how the test reaches each one (keys / fields), and only then give poses (joint angles) to the ones whose 11 joints are within 3 units of another state's.

@@ -20,3 +20,4 @@ function pollPadButtons() {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-12T13:13:17-06:00 OK (2 anchors unique, M1-INP-02e is TODO)
+# REVIEWED 2026-12-12T16:34-06:00 -> item 34 (Lucas, After M1-INP-02c) (changed: the 4 pad rows also join MENU_ITEMS.controls so a pad can reach them; capture lives at the top of pollPadButtons and returns early; Start cancels a capture and no longer starts a match from the Controls screen; keys other than Escape are ignored on a pad row; conflicts use activePadMap; test section 238)

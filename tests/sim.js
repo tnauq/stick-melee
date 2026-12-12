@@ -30,7 +30,7 @@ function tryVal(f) { try { return f(); } catch (e) { return undefined; } }
 function boot(viewW = 1280, viewH = 720, opts = {}) {
   const noop = () => {};
   const ctxSet = {};
-  const ctx = new Proxy({}, { get: (t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop: noop }) : (opts.rects && k === 'fillRect') ? (x, y, w, h) => opts.rects.push([x, y, w, h]) : (opts.texts && k === 'fillText') ? (t, x, y) => opts.texts.push([String(t), x, y]) : (opts.strokes && k === 'stroke') ? () => opts.strokes.push(String(ctxSet.strokeStyle)) : (opts.translates && k === 'translate') ? (x, y) => opts.translates.push([x, y]) : noop), set: (t, k, v) => { ctxSet[k] = v; return true; } });   // opts.rects: record fillRect calls; opts.texts: fillText calls; opts.strokes: the strokeStyle of every stroke(); opts.translates: [x, y] of every translate()
+  const ctx = new Proxy({}, { get: (t, k) => (k === 'createLinearGradient' ? () => ({ addColorStop: noop }) : (opts.rects && k === 'fillRect') ? (x, y, w, h) => opts.rects.push([x, y, w, h]) : (opts.texts && k === 'fillText') ? (t, x, y) => opts.texts.push([String(t), x, y]) : (opts.strokes && k === 'stroke') ? () => opts.strokes.push(String(ctxSet.strokeStyle)) : (opts.translates && k === 'translate') ? (x, y) => opts.translates.push([x, y]) : (opts.fills && k === 'fillRect') ? (x, y, w, h) => opts.fills.push([w, h, String(ctxSet.fillStyle)]) : (opts.transforms && k === 'setTransform') ? (...a) => opts.transforms.push(a) : noop), set: (t, k, v) => { ctxSet[k] = v; return true; } });   // opts.rects: record fillRect calls; opts.texts: fillText calls; opts.strokes: the strokeStyle of every stroke(); opts.translates: [x, y] of every translate(); opts.fills: [w, h, fillStyle] of every fillRect(); opts.transforms: every setTransform() argument list (spec run 048518d)
   const elems = {};
   const mkClassList = () => { const c = new Set(); return { add: x => c.add(x), remove: x => c.delete(x), contains: x => c.has(x), toggle: (x, on) => ((on === undefined ? !c.has(x) : on) ? c.add(x) : c.delete(x)) }; };
   const el = id => elems[id] || (elems[id] = { id, style: {}, _L: {}, addEventListener(type, fn) { (this._L[type] = this._L[type] || []).push(fn); }, textContent: '', classList: mkClassList() });
@@ -1699,7 +1699,7 @@ function movePoseTrace(fighter, type, frames = 30) {
 // ---------- 42. Gamepad menu navigation (VERIFIED at ca00040, c93fdb8) ----------
 // Stick / D-pad up-down moves a highlight (class 'sel') over the visible buttons of the title, pause and game-over screens;
 // A (button 0) presses it, B (button 1) resumes from pause. pollPadButtons() runs once per animation frame in the game.
-const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-controls', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu', 'o-rematch', 'o-menu', 'c-set', 'c-reset', 'c-back'];
+const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-flash', 'm-shake', 'm-pad', 'm-controls', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu', 'o-rematch', 'o-menu', 'c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'];   // spec run 048518d: + the pad-bindable Controls rows (M1-INP-02e)
 {
   const g = bootPad(); const poll = () => tryVal(() => g.opt('pollPadButtons')()) , sel = () => MENU_IDS.filter(id => g.el(id).classList.contains('sel'));
   const press = (i, n = 1) => { for (let k = 0; k < n; k++) { g.btn(i, true); poll(); g.btn(i, false); poll(); } };
@@ -2446,6 +2446,7 @@ function gestureAudio() {
   const DEF = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1 };
   if ('tapJump' in (tryVal(() => boot(1280, 720, { noStart: true }).opt('SETTINGS_DEFAULTS')) || {})) DEF.tapJump = true;   // M1-INP-03 adds tap jump (default on)
   if ('inputDisplay' in (tryVal(() => boot(1280, 720, { noStart: true }).opt('SETTINGS_DEFAULTS')) || {})) DEF.inputDisplay = true;   // M1-HUD-04d adds the input display (default on)
+  if ('flashes' in (tryVal(() => boot(1280, 720, { noStart: true }).opt('SETTINGS_DEFAULTS')) || {})) { DEF.flashes = 'normal'; DEF.shake = 100; }   // M3-A11Y-02a adds flashes / shake (spec run 048518d)
   const withSave = raw => {
     const had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
     globalThis.localStorage = { getItem: () => raw, setItem: () => {} };
@@ -6562,7 +6563,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   });
   const wdN = L => { const o = {}; for (let k = 0; k < 40; k++) { const r = wdRun(L) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
   const W5 = wdN(5), W8 = wdN(8), W10 = wdN(10);
-  todo('M1-CPU-04c: after blocking a jab, a level 10 CPU wavedashes out of shield (air dodge, then a landing slide >= 30 units away from the attacker, feet never > 25 above the stage, within 20 updates of the shieldstun ending) in >= 24 / 40 trials and a level 8 CPU in 6-26 / 40; CPU_WDOOS is [0, 0, 0, 0, 0, 0, 0, 0.4, 0.6, 0.8]',
+  check('M1-CPU-04c: after blocking a jab, a level 10 CPU wavedashes out of shield (air dodge, then a landing slide >= 30 units away from the attacker, feet never > 25 above the stage, within 20 updates of the shieldstun ending) in >= 24 / 40 trials and a level 8 CPU in 6-26 / 40; CPU_WDOOS is [0, 0, 0, 0, 0, 0, 0, 0.4, 0.6, 0.8]',
     (W10.wd || 0) >= 24 && (W8.wd || 0) >= 6 && (W8.wd || 0) <= 26 && JSON.stringify(tryVal(() => boot().opt('CPU_WDOOS'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0.4, 0.6, 0.8]), JSON.stringify({ W8, W10 }));
   check('M1-CPU-04c (guard): a level 5 CPU in the same setup never wavedashes out of shield (and the setup blocks the jab in >= 35 / 40 trials)', !W5.wd && (W5.noshield || 0) + (W5.nostun || 0) + (W5.err || 0) <= 5, JSON.stringify(W5));
 }
@@ -6668,6 +6669,22 @@ function acLandAt(fighter, move, L, heavy = false) {
   todo('M1-CPU-06c: with the opponent hanging on the ledge for 30 updates and then getting up or rolling in, a level 10 CPU hits it no later than 8 updates after the option\'s intangibility ends in >= 15 / 20 trials and a level 7 CPU in 6-17 / 20, never losing a stock; CPU_LPUNISH is [0, 0, 0, 0, 0, 0, 0.5, 0.65, 0.8, 0.95] and LEDGE_PUNISH_X is 62',
     (P10.punish || 0) >= 15 && (P7.punish || 0) >= 6 && (P7.punish || 0) <= 17 && bad(P10) === 0 && bad(P7) === 0 && JSON.stringify(tryVal(() => boot().opt('CPU_LPUNISH'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0.5, 0.65, 0.8, 0.95]) && tryVal(() => boot().opt('LEDGE_PUNISH_X')) === 62, JSON.stringify({ P7, P10 }));
   check('M1-CPU-06c (guard): a level 5 CPU in the same setup punishes the getup / roll in <= 4 / 20 trials and never loses a stock (setup: the opponent hangs and its option starts in every trial)', (P5.punish || 0) <= 4 && bad(P5) === 0, JSON.stringify(P5));
+  // Spec run 048518d: the first edit (applied to a copy) waited for the whole hang, and an idle hanging target hangs LEDGE_HANG_MAX (300) updates,
+  // so section 200 fell to 1.26x. The wait now ends once the target has hung LEDGE_INV + 8 updates; after that the CPU goes back to its old
+  // behaviour and hits the hanging target (its ledge intangibility is over). Guard: an idle opponent that grabs the ledge and never acts is
+  // hit before it auto-drops in >= 16 / 20 trials at level 10 (measured at 048518d without the item: see the detail).
+  const hangRun = k => tryVal(() => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: 10 } }); g.settings.cpuLevel = 10; g.setCpu(false); ground(g);
+    const h = p(g, 0), c = p(g, 1), main = g.platforms()[0];
+    h.x = main.x - 10; h.y = main.y - 10; h.vy = 2; h.vx = 0; h.onGround = false; h.action = null; h.hp = 50; g.update();
+    if (!h.ledge) return 'noledge';
+    c.x = main.x + 150 + 5 * k; c.vx = 0; c.facing = -1; c.action = null; c.shielding = false; g.setCpu(true);
+    const hp0 = h.hp;
+    for (let f = 0; f < 290; f++) { g.update(); if (h.hp > hp0) return 'hit'; if (!h.ledge) return 'left'; }
+    return 'none';
+  });
+  const H10 = {}; for (let k = 0; k < 20; k++) { const r = hangRun(k) || 'err'; H10[r] = (H10[r] || 0) + 1; }
+  check('M1-CPU-06c (guard): a level 10 CPU hits an idle opponent hanging on the FD ledge (it never acts) before LEDGE_HANG_MAX ends the hang in >= 16 / 20 trials (the getup wait ends after LEDGE_INV + 8 updates of hang)', (H10.hit || 0) >= 16, JSON.stringify(H10));
 }
 
 // ---------- 230. ROADMAP M1-EDGE-07: window resize mid-match does not change the sim (reviewer test, spec run 74448ec) ----------
@@ -6828,6 +6845,125 @@ function acLandAt(fighter, move, L, heavy = false) {
   todo('M1-INP-02d: pad trigger 6 at value 0.45 gives a light shield: shielding, input.shieldPress 0.45, radius > 50 at 60 HP and less drain than a full press; at value 1.0 shieldPress 1 (radius 42); the hard key KeyL with the trigger at 0.45 stays 1',
     !!A45 && !!A100 && !!K && A45.sh && A45.press === 0.45 && A45.radius > 50 && A45.drain < A100.drain && A100.press === 1 && A100.radius === 42 && K.press === 1, JSON.stringify({ A45, A100, K }));
   check('M1-INP-02d (guard): pad trigger 6 at value 0.2 (below STICK.trigger 0.3) raises no shield', !!A20 && A20.sh === false, JSON.stringify(A20));
+}
+
+// ---------- 238. ROADMAP M1-INP-02e: the Controls screen's Pad set captures pad buttons (spec run 048518d; Harper's draft) ----------
+// Measured at 048518d: BIND_SETS is ['1p', '2p0', '2p1'] (keyboard only), MENU_ITEMS.controls is ['c-set', 'c-reset', 'c-back'] (a pad
+// cannot even reach a row), pollPadButtons ignores bindCapture, and Start on the Controls screen (matchState 'menu') starts a match.
+// Spec: a 'Pad' set (needs M1-INP-02c's PAD_BIND_ACTIONS / activePadMap) shows only the 4 pad rows; while a pad row captures, the first
+// button pressed after every button was released (never 6 / 7 triggers, never 9 Start) is stored in settings.bindings.pad; Start cancels.
+{
+  const store = {}; const prevLS = globalThis.localStorage;
+  globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+  const R = {};
+  try {
+    const g = bootPad({ noStart: true }), poll = () => g.opt('pollPadButtons')(), pb = () => JSON.stringify((g.settings.bindings && g.settings.bindings.pad) || null);
+    g.tapBtn('m-controls');
+    for (let k = 0; k < 4 && !/pad/i.test(g.el('c-set').textContent); k++) g.tapBtn('c-set');
+    R.set = g.el('c-set').textContent; R.hideLeft = g.hidden('c-left'); R.showAtk = !g.hidden('c-attack') && !g.hidden('c-grab');
+    R.nav = JSON.stringify((g.opt('MENU_ITEMS') || {}).controls || null);
+    g.btn(0, true); poll(); g.tapBtn('c-attack'); poll(); poll(); R.heldA = pb();               // the A that opened the capture is still held: no bind
+    g.btn(0, false); poll(); g.btn(3, true); poll(); R.atk = pb(); R.label = g.el('c-attack').textContent; R.cap1 = g.opt('bindCapture');
+    g.btn(3, false); poll();
+    g.tapBtn('c-jump'); poll(); g.btn(9, true); poll(); g.btn(9, false); poll(); R.startCancel = { cap: g.opt('bindCapture'), state: g.state(), open: !g.hidden('controls'), pad: pb() };
+    g.tapBtn('c-grab'); poll(); g.btn(6, true); poll(); R.trig = pb(); g.btn(6, false); poll(); g.btn(4, true); poll(); g.btn(4, false); poll(); R.grab = pb();
+    g.tapBtn('c-jump'); g.key('KeyO'); g.key('KeyO', false); R.keyIgnored = pb(); g.key('Escape'); R.escCap = g.opt('bindCapture');
+    g.tapBtn('c-special'); poll(); g.btn(3, true); poll(); g.btn(3, false); poll(); R.warn = g.el('c-warn').textContent;
+    const h = bootPad({ noStart: true }); R.saved = JSON.stringify(h.settings.bindings && h.settings.bindings.pad && h.settings.bindings.pad.attack);
+    for (let k = 0; k < 4 && !/1P/i.test(g.el('c-set').textContent); k++) g.tapBtn('c-set');
+    R.kbLeft = !g.hidden('c-left'); R.kbLabel = g.el('c-left').textContent;
+  } catch (e) { R.err = e.message; }
+  if (prevLS === undefined) delete globalThis.localStorage; else globalThis.localStorage = prevLS;
+  const nav = tryVal(() => JSON.parse(R.nav)) || [];
+  todo('M1-INP-02e: the Controls screen has a "Pad" set showing only attack / special / jump / grab (c-left hidden) and MENU_ITEMS.controls reaches those 4 rows; a pad row stores the first button pressed after all were released (the held A that opened it does not bind; button 3 -> attack [3], label "attack: 3"); Start cancels a capture without starting a match; triggers 6 / 7 are ignored (grab -> [4]); keys other than Escape do not bind a pad row; attack and special on 3 show a conflict; the binding survives a reload; the 1P keyboard set shows every row again',
+    !R.err && /pad/i.test(R.set || '') && R.hideLeft && R.showAtk && ['c-attack', 'c-special', 'c-jump', 'c-grab'].every(id => nav.includes(id)) && nav.includes('c-set') && nav.includes('c-back')
+      && R.heldA === 'null' && R.atk === '{"attack":[3]}' && /attack: 3/.test(R.label || '') && R.cap1 === null
+      && R.startCancel.cap === null && R.startCancel.state === 'menu' && R.startCancel.open && R.startCancel.pad === '{"attack":[3]}'
+      && R.trig === '{"attack":[3]}' && R.grab === '{"attack":[3],"grab":[4]}' && R.keyIgnored === '{"attack":[3],"grab":[4]}' && R.escCap === null
+      && /attack/.test(R.warn || '') && /special/.test(R.warn || '') && R.saved === '[3]' && R.kbLeft && /left: /.test(R.kbLabel || ''),
+    JSON.stringify(R));
+}
+
+// ---------- 239. ROADMAP M1-CPU-07c: down-throw follow-up tables for Stick, Brick and Zip (spec run 048518d; Harper's draft, data measured) ----------
+// Measured at 048518d on a copy with M1-CPU-07b's spec applied and its range opened to 0-200 % (level 10 CPU, FD, no DI, 4 trials per 5 %
+// step; '2nd hit in hitstun' per thrower x victim): stick x stick, brick x stick, zip x stick 0-50 %; stick x brick, brick x brick,
+// zip x brick 0-55; stick x zip and zip x zip 0-80 (3-4 / 4 up to 75); brick x zip 0-40 (2 / 4 at 45-50). The light, floaty Zip stays
+// in hitstun longer; a Brick down-throw sends it farther. Spec (after M1-CPU-07b): a per-thrower table DTC_RANGE[thrower][victim] = the
+// highest percent, replacing DTC_HI in the dice (DTC_LO 25 stays). Outcome per trial as section 235: 'combo' = dthrow and 2nd hit in hitstun.
+{
+  const dcRun = (L, F, V, hp, k) => tryVal(() => {
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: V, p2: F, level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); ground(g);
+    const h = p(g, 0), c = p(g, 1), main = g.platforms()[0];
+    c.x = main.x + main.w * (k % 2 ? 0.35 : 0.65); c.facing = k % 2 ? 1 : -1; h.x = c.x + 30 * c.facing; h.facing = -c.facing; h.hp = hp;
+    c.grabInfo = { victim: 0, timer: 200 }; g.startAction(c, 'hold'); g.startAction(h, 'grabbed', { by: 1 }); g.setCpu(true);
+    const hits = []; let kind = null;
+    for (let f = 0; f < 120; f++) { const hs = h.hitstun, hp0 = h.hp; g.update(); if (!kind && c.action && c.action.type === 'throw') kind = c.action.kind; if (h.hp > hp0) hits.push(hs); }
+    return kind !== 'dthrow' ? 'other' : hits.length >= 2 && hits[1] > 0 ? 'combo' : 'none';
+  });
+  const dcN = (F, V, hps) => { const o = {}; for (let k = 0; k < 12; k++) { const r = dcRun(10, F, V, hps[k % hps.length], k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
+  const BS = dcN('brick', 'stick', [25, 30, 35, 40, 45, 50]), SB = dcN('stick', 'brick', [51, 53, 55]), SZ = dcN('stick', 'zip', [55, 60, 65, 70, 75]), BZ = dcN('brick', 'zip', [44, 47, 50]);
+  const RANGE = { stick: { stick: 50, brick: 55, zip: 75 }, brick: { stick: 50, brick: 55, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };
+  todo('M1-CPU-07c: a level 10 CPU\'s down-throw follow-up uses DTC_RANGE[thrower][victim] (stick / zip: stick 50, brick 55, zip 75; brick: stick 50, brick 55, zip 40): a Brick CPU combos a Stick at 25-50 % in >= 8 / 12 trials, a Stick CPU combos a Brick at 51-55 % and a Zip at 55-75 % in >= 8 / 12 each, and a Brick CPU down-throws a Zip at 44-50 % in <= 6 / 12 (no dice there: random throws)',
+    (BS.combo || 0) >= 8 && (SB.combo || 0) >= 8 && (SZ.combo || 0) >= 8 && ((BZ.combo || 0) + (BZ.none || 0)) <= 6 && ![BS, SB, SZ, BZ].some(o => o.err)
+      && JSON.stringify(tryVal(() => boot().opt('DTC_RANGE'))) === JSON.stringify(RANGE), JSON.stringify({ BS, SB, SZ, BZ }));
+}
+
+// ---------- 240. ROADMAP M3-A11Y-02a: reduced flashing and screen-shake settings (spec run 048518d) ----------
+// Measured at 048518d: the only switch is settings.reduceFlash (boolean, no menu button): it removes the KO flash and the impact frame;
+// nothing limits how often full-screen flashes come, their brightness (KO flash alpha 0.55 at its peak) or the camera shake (KO shake 24).
+// Spec: settings.flashes 'normal' | 'reduced' | 'off' (default 'normal'; an old reduceFlash: true = 'off', via flashMode()) and
+// settings.shake 0-100 (%, default 100). Reduced: a full-screen flash (KO flash or impact frame) starts at most once per 20 updates and the
+// KO flash is drawn at 30 % brightness; off: none. The camera shake offset is scaled by settings.shake / 100.
+{
+  const R = tryVal(() => {
+    const out = {};
+    const san = boot().opt('sanitizeSettings');
+    out.def = [san({}).flashes, san({}).shake];
+    out.san = [san({ flashes: 'reduced' }).flashes, san({ flashes: 'blink' }).flashes, san({ reduceFlash: true }).flashes, san({ shake: 150 }).shake, san({ shake: -5 }).shake, san({ shake: 40 }).shake];
+    const starts = mode => { const g = boot(); g.settings.flashes = mode; ground(g); const ko = g.opt('koEffects'); let n = 0;
+      for (let f = 0; f < 60; f++) { if (f % 10 === 0) { ko(p(g, 1)); if (g.misc().screenFlash === 12) n++; } g.update(); } return n; };
+    out.starts = { normal: starts('normal'), reduced: starts('reduced'), off: starts('off') };
+    const peak = mode => { const fills = []; const g = boot(1280, 720, { fills }); g.settings.flashes = mode; ground(g); g.opt('koEffects')(p(g, 1)); fills.length = 0; g.render();
+      const a = fills.filter(r => r[0] >= 1280 && r[1] >= 720).map(r => (/rgba\(255,\s*255,\s*255,\s*([\d.]+)\)/.exec(r[2]) || [])[1]).filter(Boolean).map(Number); return a.length ? Math.max(...a) : 0; };
+    out.alpha = { normal: +peak('normal').toFixed(3), reduced: +peak('reduced').toFixed(3) };
+    const imp = mode => { const rects = []; const g = boot(1280, 720, { rects }); g.settings.flashes = mode; ground(g); const a = p(g, 0), v = p(g, 1); v.x = a.x + 30;
+      g.opt('applyHit')(a, v, 10, 160, 45, 0); return g.opt('impactT'); };
+    out.impact = { normal: imp('normal'), off: imp('off') };
+    const camOff = pct => { const tf = []; const g = boot(1280, 720, { transforms: tf }); g.settings.shake = pct; ground(g); g.render(); const t0 = tf.slice(); tf.length = 0;
+      g.opt('koEffects')(p(g, 1)); g.render();   // same camera, same state except the KO shake: the largest change of any setTransform offset
+      return tf.length === t0.length ? +Math.max(...tf.map((a, i) => Math.hypot(a[4] - t0[i][4], a[5] - t0[i][5]))).toFixed(3) : null; };
+    out.cam = { s100: camOff(100), s0: camOff(0) };
+    return out;
+  });
+  todo('M3-A11Y-02a: settings.flashes (normal / reduced / off, default normal, an old reduceFlash: true = off) and settings.shake (0-100, default 100) are sanitized; 6 KO flashes in 60 updates start 6 / <= 3 / 0 full-screen flashes in normal / reduced / off; the reduced KO flash peaks at <= 0.17 alpha (normal 0.55); off drops the impact frame; shake 0 draws the world with zero camera offset while 100 shakes it',
+    !!R && JSON.stringify(R.def) === '["normal",100]' && JSON.stringify(R.san) === '["reduced","normal","off",100,0,40]' && R.starts.normal === 6 && R.starts.reduced >= 1 && R.starts.reduced <= 3 && R.starts.off === 0
+      && R.alpha.normal >= 0.5 && R.alpha.reduced > 0 && R.alpha.reduced <= 0.17 && R.impact.normal === 2 && R.impact.off === 0 && R.cam.s0 === 0 && R.cam.s100 > 0, JSON.stringify(R));
+}
+
+// ---------- 241. ROADMAP M3-A11Y-02b: title-screen buttons for flashes and shake; the L-cancel flash without a white body (spec run 048518d) ----------
+// Spec: a "Screen" row on the title (after Sound) with m-flash (cycles normal -> reduced -> off, label "Flashes: Normal" etc.) and m-shake
+// (cycles 100 -> 50 -> 0, label "Shake: 100%"), both in MENU_ITEMS.menu after m-music; choosing a flash mode clears the old reduceFlash
+// flag; with flashes 'off' a flashing player (p.flash > 0, L-cancel / powershield) keeps its colour (strokes) and gets a white ring.
+{
+  const R = tryVal(() => {
+    const out = {};
+    const g = boot(1280, 720, { noStart: true }); g.settings.reduceFlash = true; tryVal(() => g.opt('openMenu')());
+    tryVal(() => g.opt('refreshMenu')()); out.f0 = g.el('m-flash').textContent;   // the old flag reads as Off
+    g.tapBtn('m-flash'); tryVal(() => g.opt('refreshMenu')()); out.f1 = [g.settings.flashes, g.settings.reduceFlash, g.el('m-flash').textContent];
+    g.tapBtn('m-flash'); tryVal(() => g.opt('refreshMenu')()); out.f2 = [g.settings.flashes, g.el('m-flash').textContent];
+    g.tapBtn('m-flash'); out.f3 = g.settings.flashes;
+    g.tapBtn('m-shake'); tryVal(() => g.opt('refreshMenu')()); out.s1 = [g.settings.shake, g.el('m-shake').textContent];
+    g.tapBtn('m-shake'); g.tapBtn('m-shake'); out.s3 = g.settings.shake;
+    const MI = tryVal(() => g.opt('MENU_ITEMS').menu) || []; out.order = [MI.indexOf('m-music'), MI.indexOf('m-flash'), MI.indexOf('m-shake'), MI.indexOf('m-pad')];
+    const ring = mode => { const strokes = []; const h = boot(1280, 720, { strokes }); h.settings.flashes = mode; ground(h); const a = p(h, 0); a.flash = 6; strokes.length = 0; h.render();
+      return { white: strokes.filter(s => /^#fff(fff)?$/i.test(s)).length, own: strokes.filter(s => s === a.color).length }; };
+    out.ring = { normal: ring('normal'), off: ring('off') };
+    return out;
+  });
+  todo('M3-A11Y-02b: the title m-flash button cycles normal -> reduced -> off -> normal (label "Flashes: Reduced"; an old reduceFlash flag reads "Flashes: Off" and the first tap gives normal and clears it), m-shake cycles 100 -> 50 -> 0 -> 100 (label "Shake: 50%"), both sit in MENU_ITEMS.menu between m-music and m-pad; with flashes off a flashing player keeps its own colour and gets a white ring',
+    !!R && /off/i.test(R.f0 || '') && R.f1[0] === 'normal' && R.f1[1] === false && /normal/i.test(R.f1[2]) && R.f2[0] === 'reduced' && /reduced/i.test(R.f2[1]) && R.f3 === 'off'
+      && R.s1[0] === 50 && /50%/.test(R.s1[1]) && R.s3 === 100 && R.order[0] >= 0 && R.order[1] === R.order[0] + 1 && R.order[2] === R.order[0] + 2 && R.order[3] === R.order[0] + 3
+      && R.ring.off.own > 0 && R.ring.off.white >= 1 && R.ring.normal.white > R.ring.off.white, JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

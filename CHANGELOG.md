@@ -1,3 +1,15 @@
+## 2026-12-12T16:34:00-06:00 [REVIEW] spec run, reviewed 048518d
+- Health OK (index.html 3415 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 802/802 (todo 0/8 open lines).
+- Violations: none. The two rejected edit files `edits/rejected/20261212-2214*-M1-CPU-06c.md` were correct SKIPPED notes, refused only for lacking a `CHANGELOG:` heading: tools/apply_edits.py now accepts bullets right after `ITEM: SKIPPED <ID>` (as edits/README.md says).
+- Verified: M1-CPU-04c (item 29) 52a6cfd: diff = the 3 spec blocks, section 225 promoted to check(); ROADMAP M1-CPU-04 DONE.
+- M1-CPU-06c (item 27) spec fixed (owner decision 33): wait only while the hanging target is intangible + 8 (`t.ledgeT <= LEDGE_INV + 8`); measured on a copy: section 200 L10 1.39x, section 229 passes; new guard in section 229 (an idle hanging target is hit before LEDGE_HANG_MAX).
+- Drafts: M1-INP-02e -> item 34 (completed: pad-reachable rows, Start no longer starts a match from Controls, test 238); M1-CPU-07c -> item 31 (data measured per thrower x victim, DTC_RANGE, test 239); M1-ART-01a rejected (its states already have distinct poses).
+- Seams 9a7e996..048518d: only items 28 / 29; `M.wdo` can fire late after an earlier branch (harmless note). Items 27 + 30 + 31, 32 + 34 and [READY] 115 + 116 checked together on scratch copies: all checks pass, their TODOs pass (browser-check OK at 667x375 for 116).
+- Tests: sections 238-241 new (TODO), section 229 guard, section 69 knows the new settings keys, MENU_IDS + the 4 Controls rows and m-flash / m-shake, harness opts.fills / opts.transforms.
+- Roadmap: M1-CPU-04 DONE; M1-CPU-06 / -07 / M1-INP-02 ASSIGNED 048518d; M3-A11Y-02 [READY] (parts a, b).
+- Lanes: Benjamin = M1-CPU-06c, M1-CPU-07b, M1-CPU-07c (chain); Lucas = M1-INP-02c, M1-INP-02d, M1-INP-02e (after 02c); Harper drafting.
+- [READY] 2/6 (115 M3-A11Y-02a, 116 M3-A11Y-02b, both new). Backlog short: every [READY] item and both usable drafts went into the lanes; the rest needs a design study or a harness change (see REVIEW.md header).
+
 ## 2026-12-12T16:15:59-06:00 [IMPLEMENT] M1-CPU-04c
 - M1-CPU-04c: level >= 8 CPU wavedashes out of shield after a blocked hit (CPU_WDOOS dice, jump then airdodge away on first airborne)
 - TODO: M1-CPU-04c: level 10 >= 24/40, level 8 6-26/40 wavedashes; level 5 never

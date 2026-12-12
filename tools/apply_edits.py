@@ -37,6 +37,8 @@ def main(path):
     skipped, item = bool(m.group(1)), m.group(2)
     rest = raw[m.end():]
     cm = re.match(r"\s*CHANGELOG:\s*\n((?:[ \t]*[-*\u2022].*\n?)+)", rest)
+    if not cm and skipped:   # spec run 048518d: edits/README allows a SKIPPED note with bullets right after the ITEM line
+        cm = re.match(r"\s*((?:[ \t]*[-*\u2022].*\n?)+)", rest)
     if not cm:
         reject("second section must be 'CHANGELOG:' followed by '- ' bullet lines.")
     bullets = ["- " + re.sub(r"^\s*[-*\u2022]\s*", "", l).rstrip() for l in cm.group(1).splitlines() if l.strip()]
