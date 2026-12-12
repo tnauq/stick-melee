@@ -1,3 +1,8 @@
+## 2026-12-12T03:16:33-06:00 [IMPLEMENT] M1-CPU-10c
+- Added training.oos option ('none'/'grab'/'roll'/'spotdodge'/'jump') for practising OoS on the training shield dummy
+- TODO: M1-CPU-10c: pass (grab / roll > 30 away / spotdodge / jump within 3 updates of the shieldstun's end; 'none' still shields 20 updates later; default 'none', p-oos -> 'grab' "OoS: grab", startMatch resets, TRAINING_OOS, p-oos right after p-di)
+- Deviation: none
+
 ## 2026-12-12T02:31:55-06:00 [REVIEW] verify run, reviewed dcdab20
 - Health OK; tests 772/772 (todo 0/11); browser check OK; no DEV_RULES violations; no rejected edit files.
 - M1-ART-02b VERIFIED 90c0da7 (section 212: H 9, skeleton drawn 5 hitlag frames, 0 after, never on a plain hit), promoted to check(); M1-ART-02 (parts a, b) marked DONE.
