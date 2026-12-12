@@ -310,23 +310,7 @@ function simStep() {
         if (p.attackType === 'ftilt' && p.onGround) p.vx = p.facing * STEP_IN;           // directional attack steps in for reach
         if (p.attackType === 'fsmash' && p.onGround && p.stepIn) p.vx = p.facing * STEP_IN * 0.7;
         const grp = (atk.rehit || []).filter(f => frame >= f).length;
-        players.forEach(op => {
-          if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
-            const ci = hitCircle(p, op, p.attackType);
-            if (ci < 0) return;
-            const key = grp + ':' + op.id;
-            if (p.hitLog && p.hitLog[key]) return;
-            const hb = attacks[p.attackType].hitboxes[ci];
-            const ah = atkData(p, hb);
-            if (!targetOK(hb.targets ? { targets: hb.targets } : ah, op)) return;
-            if (ah.grab) { if (!(op.invincible > 0) && !op.ledge) commandGrab(p, op); p.hitThisMove = true; return; }
-            const ang = (p.attackType === 'dspecial' && p.onGround) ? (ah.groundAngle != null ? ah.groundAngle : ah.angle) : ah.angle;
-            queueHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, move: p.attackType, setKB: ah.setKB, poke: shieldPoked(op, activeHitboxes(p)[ci]) });
-            if (!p.hitLog) p.hitLog = {};
-            p.hitLog[key] = true;
-            p.hitThisMove = true;
-          }
-        });
+        const hbs = attacks[p.attackType].hitboxes || []; p.hitSnap = { type: p.attackType, grp, list: activeHitboxes(p), hbs, ahs: hbs.map(hb => atkData(p, hb)), dsGround: p.attackType === 'dspecial' && p.onGround };   // M1-EDGE-12: this frame's circles, tested after every player has stepped
       }
       p.hbPrev = { type: p.attackType, frame: frame, list: activeHitboxes(p).map(h => ({ x: h.x, y: h.y })) };
       if (atk.turnOn && frame === atk.turnOn) p.facing = -p.facing;
@@ -448,6 +432,25 @@ function simStep() {
     updateLegs(p);
   });
 
+  players.forEach(p => {   // M1-EDGE-12: one hit pass after every player has stepped (owner decision 32a)
+    const s = p.hitSnap; p.hitSnap = null; if (!s || (p.action && p.action.type === 'grabbed')) return;
+    players.forEach(op => {
+      if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
+        const ci = hitCircleList(s.list, op, s.type);
+        if (ci < 0) return;
+        const key = s.grp + ':' + op.id;
+        if (p.hitLog && p.hitLog[key]) return;
+        const hb = s.hbs[ci], ah = s.ahs[ci];
+        if (!targetOK(hb.targets ? { targets: hb.targets } : ah, op)) return;
+        if (ah.grab) { if (!(op.invincible > 0) && !op.ledge) commandGrab(p, op); p.hitThisMove = true; return; }
+        const ang = s.dsGround ? (ah.groundAngle != null ? ah.groundAngle : ah.angle) : ah.angle;
+        queueHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, move: s.type, setKB: ah.setKB, poke: shieldPoked(op, s.list[ci]) });
+        if (!p.hitLog) p.hitLog = {};
+        p.hitLog[key] = true;
+        p.hitThisMove = true;
+      }
+    });
+  });
   for (const e of hitEvents.splice(0)) applyHit(e.attacker, e.victim, ...e.rest);   // M1-ATK-10: every hit of this update lands, whatever the slot order
   if (gameMode !== 'training' && matchState === 'playing') {
     const out = players.filter(q => q.stocks <= 0).length;

@@ -120,7 +120,7 @@ function stepAction(p) {
     case 'getupattack': {   // M1-DEF-06b: one hit on an opponent within 60 units on either side during hitWin
       p.vx *= 0.5;
       const hw = actionData(p, 'getupattack').hitWin, op = otherPlayer(p);
-      if (a.t >= hw[0] && a.t <= hw[1] && !a.hit && op.stocks > 0 && !isIntangible(op) && Math.abs(op.x - p.x) < 60 && Math.abs(op.y - p.y) < 45) { applyHit(p, op, 6, 80, 361, 50); a.hit = true; }
+      if (a.t >= hw[0] && a.t <= hw[1] && !a.hit && op.stocks > 0 && !isIntangible(op) && Math.abs(op.x - p.x) < 60 && Math.abs(op.y - p.y) < 45) { queueHit(p, op, 6, 80, 361, 50); a.hit = true; }
       break;
     }
     case 'runturn':
@@ -140,7 +140,7 @@ function stepAction(p) {
         const op = otherPlayer(p), fwd = (op.x - p.x) * p.facing;
         if (op.stocks > 0 && !isIntangible(op) && !op.ledge && !(op.action && op.action.type === 'grabbed') &&
             fwd > -10 && fwd < 58 && Math.abs(op.y - p.y) < 40) {
-          applyHit(p, op, SLIDE_HIT.dmg, SLIDE_HIT.bkb, SLIDE_HIT.angle, SLIDE_HIT.kbg);
+          queueHit(p, op, SLIDE_HIT.dmg, SLIDE_HIT.bkb, SLIDE_HIT.angle, SLIDE_HIT.kbg);
           a.hit = true;
           p.vx *= 0.4;   // the slide stops short on contact
         }
@@ -225,7 +225,7 @@ function stepAction(p) {
           if (a.type === 'ledgeattack' && a.t >= hw[0] && a.t <= hw[1] && !a.hit) {
             const op = otherPlayer(p), dx = op.x - p.x;
             if (op.stocks > 0 && !isIntangible(op) && Math.sign(dx) === inward && Math.abs(dx) < 70 && Math.abs(op.y - p.y) < 45) {
-              applyHit(p, op, 8, 0, 361, 100, { setKB: 90 }); a.hit = true;
+              queueHit(p, op, 8, 0, 361, 100, { setKB: 90 }); a.hit = true;
         }
       }
       if (a.t >= a.dur) { p.x = xt; p.y = yt; p.onGround = true; p.jumps = 1 + p.s.airJumps; p.facing = inward; }
