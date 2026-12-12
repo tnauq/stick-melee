@@ -917,7 +917,7 @@ spec: Survival DI (perpendicular, toward the stage centre/up) with probability b
 done when: test: the KO % vs a level-10 CPU is ≥ 10 points higher than vs level 1 for fsmash.
 
 ### M1-CPU-06 CPU edgeguarding
-status: ASSIGNED 9a7e996 (part a M1-CPU-06a ledge hog DONE b416ba3 (section 224, also measures the SD rate); part b M1-CPU-06b offstage fair / bair = Benjamin, REVIEW item 26 (was [READY] Backlog 108), section 228; part c M1-CPU-06c stand and punish the getup / roll = Benjamin, REVIEW item 27, After M1-CPU-06b (was [READY] Backlog 109), section 229) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 9a7e996 (part a M1-CPU-06a ledge hog DONE b416ba3 (section 224, also measures the SD rate); part b M1-CPU-06b offstage fair / bair DONE c71d5f4 (section 228); part c M1-CPU-06c stand and punish the getup / roll = Benjamin, REVIEW item 27, After M1-CPU-06b (was [READY] Backlog 109), section 229) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-01   size: M
 why: The CPU only recovers. It doesn't edgeguard. At level ≥ 6 it should: hog the ledge (grab the ledge when the opponent is recovering low), jump out with an aerial, or wait for a ledge getup punish.
 spec: Edgeguard options with weights by level: ledge hog, offstage fair/bair, stand and punish the getup. Never goes offstage below the stage depth without a double jump left (no self-destructs: SD rate < 2% at level ≥ 5).

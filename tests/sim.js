@@ -4586,7 +4586,8 @@ function poseOf(g, q) {
   // ---- b3 ----
   check('M1-CPU-01b3: cpuThink(c, t) changes nothing but c.input and c.cpu in any call (6 runs: 3 x 3000 versus frames at levels 7 / 2 / 9, the CPU in slot 1 and slot 0, + training shield / jump / attack; offstage recovery included)',
     calls >= 0.95 * frames && ctxCalls.rec > 20 && Object.keys(changed.rec).length + Object.keys(changed.neu).length + Object.keys(changed.s1).length === 0, JSON.stringify({ calls, frames, ctxCalls, changedRec: changed.rec }));
-  const banned = ['startAttack(', 'startAction(', 'wallJump(', '.vx =', '.vy =', '.vx +=', '.facing =', '.shielding =', 'grabInfo', '.jumps--', 'players[1]', 'p2'].filter(s => s === 'p2' ? /\bp2\b/.test(think) : think.includes(s));
+  const banned = ['startAttack(', 'startAction(', 'wallJump(', '.vx =', '.vy =', '.vx +=', '.facing =', '.shielding =', 'grabInfo', '.jumps--', 'players[1]', 'p2'].filter(s => s === 'p2' ? /\bp2\b/.test(think)
+    : s.endsWith(' =') ? new RegExp(s.replace('.', '\\.') + '(?!=)').test(think) : think.includes(s));   // a write, not a comparison (M1-CPU-07a reads c.facing === side)
   check('M1-CPU-01b3: cpuThink has no startAttack / startAction / wallJump / vx / vy / facing / shielding / jumps / grabInfo writes and no p2 / players[1]',
     think.length > 200 && banned.length === 0, JSON.stringify({ len: think.length, banned }));
 }
@@ -6632,7 +6633,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const egN = L => { const o = {}; for (let k = 0; k < 20; k++) { const r = egRun(L, k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
   const E5 = egN(5), E8 = egN(8), E10 = egN(10);
   const bad = o => Object.keys(o).filter(k => k.includes('sd') || k === 'err').reduce((s, k) => s + o[k], 0);
-  todo('M1-CPU-06b: on FD with the opponent 100 units off the ledge and its feet 40 above the stage top, a level 10 CPU standing 80-194 in jumps out and hits it within 90 updates in >= 14 / 20 trials, a level 8 CPU in 4-16 / 20, and neither loses a stock in 300 updates; CPU_EDGEAIR is [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9]',
+  check('M1-CPU-06b: on FD with the opponent 100 units off the ledge and its feet 40 above the stage top, a level 10 CPU standing 80-194 in jumps out and hits it within 90 updates in >= 14 / 20 trials, a level 8 CPU in 4-16 / 20, and neither loses a stock in 300 updates; CPU_EDGEAIR is [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9]',
     (E10.hit || 0) >= 14 && (E8.hit || 0) >= 4 && (E8.hit || 0) <= 16 && bad(E10) === 0 && bad(E8) === 0 && JSON.stringify(tryVal(() => boot().opt('CPU_EDGEAIR'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9]), JSON.stringify({ E8, E10 }));
   check('M1-CPU-06b (guard): a level 5 CPU in the same setup never hits the high target and never loses a stock', !E5.hit && bad(E5) === 0, JSON.stringify(E5));
 }

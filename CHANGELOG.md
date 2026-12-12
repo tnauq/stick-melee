@@ -1,3 +1,9 @@
+## 2026-12-12T14:32:56-06:00 [REVIEW] verify run, reviewed df7710a
+- Health OK (index.html 3399 lines); no DEV_RULES violations; tests 799/799, todo 0/6.
+- VERIFIED M1-CPU-06b (c71d5f4): diff matches the spec; TODO promoted to check(), pass-order line dropped.
+- edits/rejected/20261212-201525-M1-CPU-07a.md was reviewer-side: M1-CPU-01b3's `.facing =` ban matched `c.facing ===`. Test fixed; the same blocks pass on a copy. Resubmit unchanged.
+- No Backlog moves (Benjamin has M1-CPU-06c; Lucas has M1-CPU-07a, M1-CPU-04c); 3 [READY] left (short of 6, for the spec run).
+
 ## 2026-12-12T14:15:33-06:00 [IMPLEMENT] M1-CPU-06b
 - Added CPU_EDGEAIR dice, EDGEAIR_T/X for offstage aerial edgeguards (M1-CPU-06b)
 - In cpuThink: detect high recovery, dice once, short-hop from edge, fair/bair toward target while airborne near
