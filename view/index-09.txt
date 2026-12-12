@@ -133,6 +133,7 @@ function cpuThink(c, t) {
         }
     else if (mode === 'jump') { if (c.onGround) inp.jump = inp.jumpPressed = true; }
     else if (mode === 'attack') { if (c.attackFrame === 0 && c.onGround && c.animT % 40 === 0) inp.attackPressed = true; }
+    else if (mode === 'dashdance') { if (c.onGround) cpuStick(inp, Math.floor(M.frames / 10) % 2 ? -1 : 1, 0); }   // M1-CPU-10d: full stick right 10 updates, left 10 (fox-trot / dash-dance practice)
   } else if (cpuEnabled && cpuOffstage && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {
     // Recovery: drift toward the stage, double jump when falling, then up-B (heavy if deep).
     const toStage = c.x < stage.x + stage.w / 2 ? 1 : -1;
