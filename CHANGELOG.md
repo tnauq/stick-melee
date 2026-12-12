@@ -1,3 +1,9 @@
+## 2026-12-12T13:35:00-06:00 [REVIEW] verify run, reviewed 8f134a6
+- Health OK (`REVIEWER=1 bash tools/check.sh`); tests 798/798 (todo 0/7); no DEV_RULES violations since 9a7e996; nothing landed, so no item verified or failed.
+- Rejected edits/rejected/20261212-191522-M1-CPU-06b.md: reviewer-side cause. The edit passes its TODO line; only M1-CPU-04b failed (level 7 dash-dance 9.4 % < 10 %). Over 30 seeds that figure ran 4.6-24.1 % (mean 14), so any change in random draws could flip it.
+- Fixed tests/sim.js section 227: each level pools 8 fixed seeds (8 x 20 trials) and restores the seed; thresholds unchanged (D7 13 %, D10 29.9 %, D5 0 %). The rejected file applied on a copy: 798/798, todo 1/7. Item 26: resubmit unchanged.
+- No refill: Benjamin and Lucas each have 2 open items. [READY] 3 left (112, 113, 114). Draft M1-INP-02e waits for the spec run.
+
 ## 2026-12-12T12:50:00-06:00 [REVIEW] spec run, reviewed 9a7e996
 - Health OK (`REVIEWER=1 bash tools/check.sh`, index.html 3386 lines); tests 798/798 (todo 0/7); no DEV_RULES violations since e5a1eb8 (two edit submissions + apply commits, state commits only).
 - VERIFIED: M1-CPU-09b 6af14c5 (section 219: 40/40 ledge-dashes at level 10, none at 9; spec indent 4 applied as 8/6, cosmetic) and M1-EDGE-06 e44fc76 (section 232); both TODO lines promoted to check(), pass-order lines dropped. ROADMAP M1-CPU-09 and M1-EDGE-06 (local part) DONE.

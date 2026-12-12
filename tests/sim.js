@@ -6601,8 +6601,12 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { dd, near };
   });
   const ddL = L => { let dd = 0, n = 0, far = 0; for (let k = 0; k < 20; k++) { const r = ddRun(L, k); if (r) { dd += r.dd; n += 120; if (r.near < 0) far++; } else far++; } return { pct: n ? Math.round(1000 * dd / n) / 10 : -1, far }; };
-  const D5 = ddL(5), D7 = ddL(7), D10 = ddL(10);
-  check('M1-CPU-04b: a CPU placed 185 units from a passive opponent on FD (20 trials) spends >= 25% of its first 120 updates grounded in an initial dash 80-220 units away at level 10 and >= 10% at level 7, and still gets within 90 units within 200 updates in every trial; CPU_DD is [0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85]',
+  // Verify run at 8f134a6: one pass over the shared random sequence was fragile: over 30 seeds D7 ran 4.6-24.1% (mean 14), so a correct
+  // edit elsewhere that only drew more numbers earlier (M1-CPU-06b) read 9.4%. Each level now pools 8 fixed seeds (8 x 20 trials), and
+  // the seed is restored so later sections do not depend on this one.
+  const ddP = L => { const saved = seed; let pct = 0, far = 0; for (let z = 0; z < 8; z++) { seed = 1000 + z * 7919; const r = ddL(L); pct += r.pct; far += r.far; } seed = saved; return { pct: Math.round(10 * pct / 8) / 10, far }; };
+  const D5 = ddP(5), D7 = ddP(7), D10 = ddP(10);
+  check('M1-CPU-04b: a CPU placed 185 units from a passive opponent on FD (8 seeds x 20 trials, pooled) spends >= 25% of its first 120 updates grounded in an initial dash 80-220 units away at level 10 and >= 10% at level 7, and still gets within 90 units within 200 updates in every trial; CPU_DD is [0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85]',
     D10.pct >= 25 && D7.pct >= 10 && D10.far === 0 && D7.far === 0 && JSON.stringify(tryVal(() => boot().opt('CPU_DD'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85]), JSON.stringify({ D7, D10 }));
   check('M1-CPU-04b (guard): a level 5 CPU in the same setup dash-dances at the edge of range on < 5% of updates and gets within 90 units in every trial', D5.pct >= 0 && D5.pct < 5 && D5.far === 0, JSON.stringify(D5));
 }

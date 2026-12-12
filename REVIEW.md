@@ -1,15 +1,16 @@
 # Stick Melee Review
-Reviewed commit: 9a7e996   Review time: 2026-12-12T12:50:00-06:00   Run: spec
+Reviewed commit: 8f134a6   Review time: 2026-12-12T13:35:00-06:00   Run: verify
 Last spec run: 9a7e996
 Health: OK (index.html 3386 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
 Tests: 798/798 (node tests/sim.js; todo 0/7 open lines: items 26-29 assigned, [READY] 112-114, all TODO-FAIL as expected)
 Roadmap: M0 48/49, M1 118/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 74448ec: none (commits since e5a1eb8: two edit-file submissions and their apply commits, state commits; no other commits).
+DEV_RULES violations since 9a7e996: none (one edit submission, rejected by apply-edits, one draft, state commits).
 Backlog: 3 [READY] (112, 113, 114). Backlog short: 3, not 6: every unblocked M1 CPU item is now assigned or [READY]; what is left in M1 needs a design study first (M1-INP-02e Controls-screen pad capture, M1-CPU-07c Brick / Zip throw follow-ups, M1-ART-01a pose audit, M1-ENG-02 part 2 movement family: listed for Harper below) or is reviewer-side (M1-DEF-04b OoS table, M1-CPU-03 recovery rate, M1-EDGE-16 at 100 matches, M1-CPU-01 slot-0 check); M2 items wait on M2-ENG-01 / M2-ENG-02.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M1-CPU-06b (item 26) | REJECTED, reviewer-side: resubmit unchanged | The edit is correct (its TODO line passed). The only failure was M1-CPU-04b's level 7 figure (9.4 % < 10 %), a fragile measurement, fixed in tests/sim.js this run. The rejected file applied on a copy now gives 798/798, todo 1/7. |
 | M1-CPU-09b (item 24) | VERIFIED 6af14c5 | Diff is the 2 spec blocks (indented 8 / 6 spaces instead of 4: cosmetic), no test-only code; section 219 passes (covered level 10: 40 / 40 ledge-dashes with a waveland landing within 60 updates; level 9 never), promoted to check(). ROADMAP M1-CPU-09 DONE (parts a, b). |
 | M1-EDGE-06 (item 25) | VERIFIED e44fc76 | Diff is the 1 spec line, no test-only code; section 232 passes (hidden -> "paused", still paused when shown, 0 updates on the first frame back, title screen unchanged), promoted to check(). ROADMAP M1-EDGE-06 DONE (local part; the online part belongs to M4). |
 | Draft M1-CPU-07b (Harper) | reviewed -> Backlog 112 [READY] | Core wrong, fixed in place: the draft's dash + ftilt never combos (probe at 9a7e996: the victim lands 85-93 away); a short-hop aerial 2-9 updates after the jump press hits in hitstun at 20-50 %, nothing from 55 % (knockdown). Rewritten: one dice per grab (CPU_DTCOMBO, level 9-10, target 25-50 %), down-throw, short hop toward, nair on the first airborne update. Test section 235. |
@@ -54,7 +55,7 @@ Items 1-25 are DONE and verified: do not resubmit them. Open this pass: items 26
 ### 24. M1-CPU-09b: DONE 6af14c5 (verified at spec run 9a7e996; do not resubmit) - a level 10 CPU ledge-dashes when the getup is covered
 ### 25. M1-EDGE-06: DONE e44fc76 (verified at spec run 9a7e996; do not resubmit) - a hidden tab pauses a local match
 ### 26. M1-CPU-06b: a level >= 8 CPU jumps out and hits a high recovery with fair / bair (ROADMAP M1-CPU-06, part b; Harper's draft proposals/done/M1-CPU-06b.md, rewritten at spec run 74448ec; section 228; moved from Backlog 108 at spec run 9a7e996)
-- Lane: Benjamin (chain, 1 of 2) | After: none (edit sites, all once at 74448ec: the `const COMBO_DI_KB = 100;` line in `view/index-08.txt`; in cpuThink (`view/index-09.txt`) the `  const cpuOffstage = ...` line, the recovery branch's first line and the neutral branch's first line. Item 24 (M1-CPU-09b) also inserts before the recovery line and item 23 / [READY] 105 / 109 / 111 before the neutral line; each keeps the line: copy the SEARCH text from index.html as it is when you write the file)
+- Lane: Benjamin (chain, 1 of 2) | After: none (RESUBMIT: `edits/rejected/20261212-191522-M1-CPU-06b.md` is correct; create `edits/M1-CPU-06b.md` again with the same blocks. It was rejected only by a fragile M1-CPU-04b test, fixed at verify run 8f134a6. Edit sites, all once at 74448ec: the `const COMBO_DI_KB = 100;` line in `view/index-08.txt`; in cpuThink (`view/index-09.txt`) the `  const cpuOffstage = ...` line, the recovery branch's first line and the neutral branch's first line. Item 24 (M1-CPU-09b) also inserts before the recovery line and item 23 / [READY] 105 / 109 / 111 before the neutral line; each keeps the line: copy the SEARCH text from index.html as it is when you write the file)
 - Why: section 228 at 74448ec: on FD with the opponent held 100 units off the left ledge, feet 40 above the stage top (not helpless), a CPU standing 80-194 in never hits it in 90 updates at levels 5, 8, 9, 10 (it runs to the edge; the recovery branch brings it straight back). Probe (scripted at 74448ec): running at the edge, a short hop pressed 45-60 units before it with the stick toward the target, then A with the stick toward it once |dx| < 45 and |dy| < 50: a fair hits targets 40-160 units out at that height; a full hop flies over them. ROADMAP M1-CPU-06: offstage fair / bair, never offstage below the stage without a double jump.
 - Change (4 blocks):
   1. `view/index-08.txt`. SEARCH the whole line `const COMBO_DI_KB = 100;   // M1-CPU-05: level >= 8 CPUs combo-DI hits weaker than this KB (estimate)` -> REPLACE with that line followed by `const CPU_EDGEAIR = [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9], EDGEAIR_T = 24, EDGEAIR_X = 140;   // M1-CPU-06b: offstage-aerial dice by level, longest chase in updates, farthest out from the corner (estimates, GDD deviations)`.
