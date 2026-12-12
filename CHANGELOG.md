@@ -1,3 +1,9 @@
+## 2026-12-12T14:15:33-06:00 [IMPLEMENT] M1-CPU-06b
+- Added CPU_EDGEAIR dice, EDGEAIR_T/X for offstage aerial edgeguards (M1-CPU-06b)
+- In cpuThink: detect high recovery, dice once, short-hop from edge, fair/bair toward target while airborne near
+- TODO: M1-CPU-06b: level 10 >=14/20, level 8 4-16/20 hits within 90 updates, no stock lost in 300; level 5 never
+- Deviation: none
+
 ## 2026-12-12T13:35:00-06:00 [REVIEW] verify run, reviewed 8f134a6
 - Health OK (`REVIEWER=1 bash tools/check.sh`); tests 798/798 (todo 0/7); no DEV_RULES violations since 9a7e996; nothing landed, so no item verified or failed.
 - Rejected edits/rejected/20261212-191522-M1-CPU-06b.md: reviewer-side cause. The edit passes its TODO line; only M1-CPU-04b failed (level 7 dash-dance 9.4 % < 10 %). Over 30 seeds that figure ran 4.6-24.1 % (mean 14), so any change in random draws could flip it.
