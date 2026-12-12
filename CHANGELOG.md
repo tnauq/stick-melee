@@ -1,3 +1,8 @@
+## 2026-12-12T12:13:19-06:00 [IMPLEMENT] M1-EDGE-06
+- Added visibilitychange listener to pause local matches when tab is hidden and reset lastTime to prevent catch-up burst
+- TODO: M1-EDGE-06: hidden tab pauses a local match, no catch-up
+- Deviation: none
+
 ## 2026-12-12T11:31:59-06:00 [REVIEW] verify run, reviewed e5a1eb8
 - Health OK (`REVIEWER=1 bash tools/check.sh`, index.html 3378 lines); tests 794/794; no DEV_RULES violations.
 - M1-CPU-04b VERIFIED 0d15853 (level 10 28.5%, level 7 12.9%, level 5 0% dash-dance); TODO line promoted to check(). No rejected edit files.
