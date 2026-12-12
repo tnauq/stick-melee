@@ -15,3 +15,5 @@ Edit sites: cpuThink in view/index-09.txt (the offstage or neutral branch; no ov
     const deepOff = view && !view.onGround && (view.x < stage.x - 5 || view.x > stage.x + stage.w + 5);
     const offstageThreat = view && !view.onGround && (view.x < stage.x + 25 || view.x > stage.x + stage.w - 25);
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-12T06:18:32-06:00 OK (2 anchors unique, M1-CPU-06b is TODO)
