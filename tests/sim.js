@@ -6240,7 +6240,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { z: texts.filter(t => t[0] === 'Z').length, ice: strokes.filter(c => c === '#bfefff').length, sparks: rects.filter(r => r[2] === 3 && r[3] === 3).length,
       mound: rects.filter(r => Math.abs(r[0] - (v.x - 28)) < 0.01 && Math.abs(r[1] - (v.y + 34)) < 0.01 && r[2] === 56 && r[3] === 8).length }; });
   const N = look(null), A = look('asleep'), F = look('frozen'), S = look('stunned'), B = look('buried');
-  todo('M1-ART-02a: status visuals: asleep draws 3 "Z" texts, frozen strokes an ice block in #bfefff, stunned draws 4 orbiting 3x3 sparks, buried draws the 56x8 dirt mound at (x - 28, y + 34); a player in no action draws none of them',
+  check('M1-ART-02a: status visuals: asleep draws 3 "Z" texts, frozen strokes an ice block in #bfefff, stunned draws 4 orbiting 3x3 sparks, buried draws the 56x8 dirt mound at (x - 28, y + 34); a player in no action draws none of them',
     !!N && !!A && !!F && !!S && !!B && N.z === 0 && N.ice === 0 && N.sparks === 0 && N.mound === 0 && A.z === 3 && F.ice >= 1 && S.sparks === 4 && B.mound === 1 && A.ice + A.sparks + A.mound === 0, JSON.stringify({ N, A, F, S, B }));
 }
 
@@ -6332,11 +6332,179 @@ function acLandAt(fighter, move, L, heavy = false) {
       h.x = covered ? main.x + 45 : main.x + main.w - 60; h.facing = -1; h.vx = 0; g.setCpu(true);
       for (let f = 0; f < 120; f++) { g.update(); h.x = covered ? main.x + 45 : main.x + main.w - 60; h.vx = 0; if (!c.ledge) return c.action ? c.action.type : 'drop'; }
       return 'stay'; }); out[r] = (out[r] || 0) + 1; } return out; };
-  const C10 = pick(10, true), C3 = pick(3, true), U10 = pick(10, false);
+  const C9 = pick(9, true), C3 = pick(3, true), U10 = pick(10, false);   // spec run e17af88: level 9 for the covered case (level 10 ledge-dashes when covered, M1-CPU-09b section 219)
   const n = (o, k) => o[k] || 0;
-  todo('M1-CPU-09a: with the opponent standing ready 45 units in from the ledge, a level 10 CPU leaves the ledge by ledgeroll or ledgejump in 40 / 40 trials (no ledgegetup, no ledgeattack); a level 3 CPU still uses ledgegetup or ledgeattack; with the opponent across the stage a level 10 CPU uses all four options',
-    !!C10 && n(C10, 'ledgeroll') + n(C10, 'ledgejump') === 40 && n(C3, 'ledgegetup') + n(C3, 'ledgeattack') > 0 && ['ledgegetup', 'ledgeroll', 'ledgeattack', 'ledgejump'].every(k => n(U10, k) > 0),
-    JSON.stringify({ C10, C3, U10 }));
+  todo('M1-CPU-09a: with the opponent standing ready 45 units in from the ledge, a level 9 CPU leaves the ledge by ledgeroll or ledgejump in 40 / 40 trials (no ledgegetup, no ledgeattack); a level 3 CPU still uses ledgegetup or ledgeattack; with the opponent across the stage a level 10 CPU uses all four options',
+    !!C9 && n(C9, 'ledgeroll') + n(C9, 'ledgejump') === 40 && n(C3, 'ledgegetup') + n(C3, 'ledgeattack') > 0 && ['ledgegetup', 'ledgeroll', 'ledgeattack', 'ledgejump'].every(k => n(U10, k) > 0),
+    JSON.stringify({ C9, C3, U10 }));
+}
+
+// ---------- 216. ROADMAP M1-CPU-10c: training "OoS" option (spec run e17af88) ----------
+// Measured at e17af88: a training dummy in cpuMode 'shield' holds shield forever: after a blocked jab it is still shielding
+// 20 updates after its shieldstun ends; there is no out-of-shield option. Spec: training.oos in TRAINING_OOS =
+// ['none', 'grab', 'roll', 'spotdodge', 'jump'] (default 'none' = unchanged), pause button 'p-oos' ("OoS: <mode>", training only,
+// reset to 'none' by startMatch, in MENU_ITEMS.paused right after 'p-di'); with cpuMode 'shield', on the first update after a
+// shieldstun ends the dummy does the option once: grab (Z), roll AWAY from the opponent, spot dodge, jump (jumpsquat).
+{
+  const oos = (mode, cpuMode = 'shield') => tryVal(() => { const g = bootTraining(cpuMode); const tr = g.opt('training'); if (mode) tr.oos = mode; const a = p(g, 0), c = p(g, 1);
+    a.x = c.x - 40; a.facing = 1; c.facing = -1; steps(g, 5); const sh = c.shielding; g.startAttack(a, 'jab'); const x0 = c.x;
+    let stun = false, end = -1, first = null; const acts = [];
+    for (let f = 0; f < 45; f++) { g.update(); if (c.shieldStun > 0) stun = true; if (stun && end < 0 && c.shieldStun === 0) end = f;
+      const s = c.action ? c.action.type : c.jumpsquat > 0 || !c.onGround ? 'jump' : c.shielding ? 'shield' : 'idle';
+      if (end >= 0 && f > end && f <= end + 3 && s !== 'shield' && !first) first = s; if (end >= 0 && f === end + 20) acts.push(s); }
+    return { sh, stun, first, late: acts[0] || null, dx: Math.round(c.x - x0) }; });
+  const R = {}; for (const m of ['none', 'grab', 'roll', 'spotdodge', 'jump']) R[m] = oos(m);
+  const st = oos('grab', 'stand');
+  const ui = tryVal(() => { const g = bootTraining('stand'); const tr = g.opt('training'); const def = tr.oos; g.tapBtn('p-oos'); const one = tr.oos, label = g.el('p-oos').textContent;
+    g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); return { def, one, label, reset: tr.oos, list: g.opt('TRAINING_OOS'), MI: g.opt('MENU_ITEMS').paused }; });
+  const ok = (r, k) => !!r && r.sh && r.stun && r.first === k;
+  todo('M1-CPU-10c: training OoS option: a shield dummy (cpuMode shield) that blocks a jab answers within 3 updates of its shieldstun ending with grab / roll (moving > 30 away from the attacker) / spotdodge / jump for "grab" / "roll" / "spotdodge" / "jump", and still shields 20 updates later for "none"; training.oos defaults to "none", p-oos steps it to "grab" ("OoS: grab"), startMatch resets it, TRAINING_OOS lists the 5 modes, MENU_ITEMS.paused has p-oos right after p-di',
+    ok(R.grab, 'grab') && ok(R.roll, 'roll') && R.roll.dx > 30 && ok(R.spotdodge, 'spotdodge') && ok(R.jump, 'jump') && !!R.none && R.none.stun && R.none.first === null && R.none.late === 'shield'
+    && !!ui && ui.def === 'none' && ui.one === 'grab' && ui.label === 'OoS: grab' && ui.reset === 'none' && JSON.stringify(ui.list) === JSON.stringify(['none', 'grab', 'roll', 'spotdodge', 'jump']) && ui.MI.indexOf('p-oos') === ui.MI.indexOf('p-di') + 1 && ui.MI.indexOf('p-di') > 0,
+    JSON.stringify({ R, ui }));
+  check('M1-CPU-10c (guard): a standing training dummy (cpuMode stand) never shields or acts after a jab hit, whatever the OoS option', !!st && !st.sh && st.first === null, JSON.stringify(st));
+}
+
+// ---------- 217. ROADMAP M1-CPU-08b: a level >= 8 CPU shield-drops through a soft platform (spec run e17af88) ----------
+// Measured at e17af88: a CPU shielding (c.shielding set, c.cpu.shield forced every update) on the Battlefield left platform with the opponent
+// 40-79 units away on the stage below leaves the platform straight out of its shield within 2 updates in only 3-4 / 40 trials at levels 5, 8 and 10
+// (the random 10% drop flick). Melee: a good player shield-drops (a soft down press in shield) onto an
+// opponent below. Spec: a level >= 8 CPU that is shielding on a soft platform, out of shieldstun, with the target > 30 below and
+// < 160 away horizontally holds shield and the analog stick at (0, 0.7), inside SHIELD_DROP_Y, and presses nothing else.
+{
+  const sd = (L) => { const out = {}; for (let k = 0; k < 40; k++) { const r = tryVal(() => {
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'battlefield', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); ground(g);
+      const h = p(g, 0), c = p(g, 1), side = g.platforms()[1];
+      c.x = side.x + side.w / 2; c.y = side.y - 40; c.vx = 0; c.vy = 0; c.onGround = false; steps(g, 10);
+      if (!c.onGround || !c.onSoft) return 'setup';
+      h.x = c.x + 40 + k; h.facing = -1; c.facing = 1; c.shielding = true; g.setCpu(true);
+      for (let f = 0; f < 40; f++) { if (c.cpu) c.cpu.shield = true; const was = c.shielding, gy = c.y; g.update(); h.x = c.x + 40 + k; h.vx = 0;
+        if (!c.onGround) return (was && c.jumpsquat === 0 && !c.action && c.y >= gy) ? (f <= 2 ? 'fast' : 'later') : 'other'; }
+      return 'none'; }); out[r] = (out[r] || 0) + 1; } return out; };
+  const L8 = sd(8), L10 = sd(10), L5 = sd(5);
+  todo('M1-CPU-08b: a level 8 and a level 10 CPU shielding on a Battlefield side platform with the opponent on the stage below (40-79 units across) drop straight out of the shield (no jumpsquat, no action, moving down) within 2 updates in 40 / 40 trials',
+    (L8.fast || 0) === 40 && (L10.fast || 0) === 40, JSON.stringify({ L8, L10 }));
+  check('M1-CPU-08b (guard): a level 5 CPU in the same setup drops straight out of the shield within 2 updates in at most 10 / 40 trials (no shield drop below level 8)', (L5.fast || 0) <= 10 && !L5.setup, JSON.stringify(L5));
+}
+
+// ---------- 218. ROADMAP M1-CPU-04a: the CPU L-cancels by level (spec run e17af88) ----------
+// Measured at e17af88: a CPU never presses shield during an aerial (cpuThink's neutral branch needs attackFrame 0), so it never
+// L-cancels: 0 / 100 dairs landed at frame 8 at every level. ROADMAP M1-CPU-04: L-cancel rate 50 / 75 / 95 / 99% at levels 7 / 8 / 9 / 10.
+// Spec: CPU_LCANCEL (exact name) = [0, 0, 0, 0, 0, 0, 0.5, 0.75, 0.95, 0.99] by level; one dice roll per aerial; the press (inp.shield
+// for one update) comes when the feet are falling onto a platform top at most 4 x the fall speed below.
+{
+  const lc = (L) => tryVal(() => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); ground(g);
+    const h = p(g, 0), c = p(g, 1), main = g.platforms()[0]; g.setCpu(true); let ok = 0, n = 0, cut = 0, dodge = 0;
+    for (let k = 0; k < 100; k++) {
+      h.x = main.x + 40; h.vx = 0; c.action = null; c.attackFrame = 0; c.attackType = null; c.hitstun = 0; c.hitstop = 0; c.shielding = false; c.lcancelT = 0;
+      c.x = main.x + main.w / 2 + (k % 7) * 3; c.y = main.y - 40 - 24 - (k % 5); c.vx = 0; c.vy = 3; c.kbVx = 0; c.kbVy = 0; c.onGround = false; c.fastFalling = false; c.jumps = 1;
+      g.startAttack(c, 'dair'); const l0 = c.lcancels || 0;
+      for (let f = 0; f < 25 && !c.onGround; f++) { g.update(); h.x = main.x + 40; if (c.action && c.action.type === 'airdodge') dodge++; if (!c.onGround && !c.attackType) cut++; }
+      if (c.onGround && c.action && c.action.type === 'landing') { n++; if ((c.lcancels || 0) > l0) ok++; }
+      for (let f = 0; f < 30 && c.action; f++) { g.update(); h.x = main.x + 40; }   // let the landing lag run out (the CPU sees attackFrame 0 again)
+    }
+    return { ok, n, cut, dodge, rates: g.opt('CPU_LCANCEL') }; });
+  const R = {}; for (const L of [5, 7, 8, 9, 10]) R[L] = lc(L);
+  const okR = (r, lo, hi) => !!r && r.n === 100 && r.ok >= lo && r.ok <= hi && r.cut === 0 && r.dodge === 0;
+  todo('M1-CPU-04a: over 100 dairs landing with lag, a CPU L-cancels 35-65 at level 7, 60-90 at level 8, >= 85 at level 9, >= 95 at level 10 and 0 at level 5, never air-dodging or ending the aerial early; CPU_LCANCEL is [0, 0, 0, 0, 0, 0, 0.5, 0.75, 0.95, 0.99]',
+    okR(R[5], 0, 0) && okR(R[7], 35, 65) && okR(R[8], 60, 90) && okR(R[9], 85, 100) && okR(R[10], 95, 100) && JSON.stringify(R[10].rates) === JSON.stringify([0, 0, 0, 0, 0, 0, 0.5, 0.75, 0.95, 0.99]),
+    JSON.stringify(R));
+}
+
+// ---------- 219. ROADMAP M1-CPU-09b: a level 10 CPU ledge-dashes when the getup is covered (spec run e17af88) ----------
+// Measured at e17af88: with the opponent standing ready 45 units in from the ledge (section 215's setup) a level 10 CPU never
+// ledge-dashes: every trial ends in a ledge action (getup / roll / attack / jump). ROADMAP M1-CPU-09: level 10 uses ledge-dash.
+// Spec (after M1-CPU-09a's `covered`): a covered level 10 CPU drops (stick down) at ledgeT 6, double-jumps toward the stage once
+// its wall-jump window is closed (wallT 0), then air-dodges toward the stage at stick (0.9 x toward, 0.45) as soon as its feet are
+// above the stage top: it wavelands onto the stage. Outcome 'ledgedash' = left the ledge with no ledge action and landed on the main
+// stage in a 'landing' action within 60 updates.
+{
+  const ld = (L, covered) => { const out = {}; for (let k = 0; k < 40; k++) { const r = tryVal(() => {
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); ground(g);
+      const h = p(g, 0), c = p(g, 1), main = g.platforms()[0];
+      c.x = main.x - 10; c.y = main.y - 10; c.vy = 2; c.vx = 0; c.onGround = false; c.action = null; c.hp = 50; g.update();
+      const hx = covered ? main.x + 45 : main.x + main.w - 60; h.x = hx; h.facing = -1; h.vx = 0; g.setCpu(true);
+      let left = -1;
+      for (let f = 0; f < 150; f++) { g.update(); h.x = hx; h.vx = 0;
+        if (left < 0 && !c.ledge) { if (c.action) return c.action.type; left = f; }
+        if (left >= 0 && c.onGround) return (c.x > main.x - 5 && c.x < main.x + main.w && c.action && c.action.type === 'landing' && f - left <= 60) ? 'ledgedash' : 'ground:' + (c.action ? c.action.type : 'none');
+        if (left >= 0 && c.ledge) return 'regrab';
+        if (left >= 0 && f - left > 60) return 'air'; }
+      return 'stay'; }); out[r] = (out[r] || 0) + 1; } return out; };
+  const C10 = ld(10, true), C9 = ld(9, true);
+  todo('M1-CPU-09b: with the opponent standing ready 45 units in from the ledge, a level 10 CPU ledge-dashes (drops with no ledge action, then lands on the stage in a waveland "landing" within 60 updates) in 40 / 40 trials; a level 9 CPU never does',
+    (C10.ledgedash || 0) === 40 && !C9.ledgedash, JSON.stringify({ C10, C9 }));
+}
+
+// ---------- 220. ROADMAP M1-CPU-10d: training CPU mode "dashdance" (fox-trot practice) (spec run e17af88) ----------
+// Measured at e17af88: the training CPU modes are stand / shield / jump / attack / cpu; none dash-dances, so a player cannot practise
+// whiff-punishing a dash dance. Spec: cpuMode 'dashdance' (exact) between 'attack' and 'cpu' in the p-cpumode cycle; on the ground the
+// dummy holds the stick fully right for 10 updates, then fully left for 10, and so on (M.frames, the CPU's update counter), never running.
+{
+  const dd = tryVal(() => { const g = bootTraining('dashdance'); const c = p(g, 1), main = g.platforms()[0]; c.x = main.x + main.w / 2; c.vx = 0; steps(g, 2);
+    const x0 = c.x; let flips = 0, dash = 0, run = 0, maxD = 0, f0 = c.facing;
+    for (let f = 0; f < 120; f++) { g.update(); if (c.facing !== f0) { flips++; f0 = c.facing; } if (c.dashT > 0 && !c.running) dash++; if (c.running) run++; maxD = Math.max(maxD, Math.abs(c.x - x0)); }
+    return { flips, dash, run, maxD: Math.round(maxD), ground: c.onGround }; });
+  const ui = tryVal(() => { const g = bootTraining('attack'); const tr = g.opt('training'); g.tapBtn('p-cpumode'); const one = tr.cpuMode, label = g.el('p-cpumode').textContent; g.tapBtn('p-cpumode'); return { one, label, two: tr.cpuMode }; });
+  todo('M1-CPU-10d: a training CPU in cpuMode "dashdance" turns >= 8 times in 120 updates, is in an initial dash (dashT > 0, not running) on >= 70% of them, never runs and stays within 80 units of its start; p-cpumode steps "attack" -> "dashdance" ("CPU: dashdance") -> "cpu"',
+    !!dd && dd.flips >= 8 && dd.dash >= 84 && dd.run === 0 && dd.maxD <= 80 && dd.ground && !!ui && ui.one === 'dashdance' && ui.label === 'CPU: dashdance' && ui.two === 'cpu', JSON.stringify({ dd, ui }));
+}
+
+// ---------- 221. ROADMAP M1-TECH-07: SDI out of a multi-hit move (reviewer test, spec run e17af88) ----------
+// Melee: every hit of a multi-hit move (rapid jab, drill dair) gives its own hitlag and so its own SDI inputs; SDI away on every hitlag
+// frame lets the victim escape before the last hit. The multi-hit move here is Stick's held-A jab -> jab2 -> rapidjab loop (M1-ATK-02c).
+// The victim is the training CPU (cpuMode stand); a test-only wrapper around cpuThink gives it an SDI input away from the attacker on
+// every hitlag update (as a human flicking the stick would), the rest of its input unchanged.
+{
+  const rj = (sdi) => tryVal(() => { const g = bootTraining('stand'); const a = p(g, 0), v = p(g, 1), main = g.platforms()[0];
+    a.x = main.x + main.w / 2; a.facing = 1; v.x = a.x + 34; v.facing = -1; v.hp = 0; v.vx = 0;
+    if (sdi) g.opt("(function(){ const orig = cpuThink; cpuThink = function(c, t) { orig(c, t); if (c.hitstop > 0 && c.hitstun > 0) c.input.sdi = { x: Math.sign(c.x - t.x) || 1, y: 0 }; }; })()");
+    let hits = 0, prevHp = 0; const types = new Set();
+    for (let f = 0; f < 90; f++) { g.keys.KeyJ = (f % 2 === 0) || f > 12; g.update(); if (a.attackType) types.add(a.attackType); if (v.hp > prevHp) hits++; prevHp = v.hp; }
+    g.keys.KeyJ = false; return { hits, hp: v.hp, sdi: v.sdiCount || 0, types: [...types] }; });
+  const N = rj(false), Y = rj(true);
+  check('M1-TECH-07: SDI on every hitlag frame escapes a multi-hit move: Stick\'s held-A jab / jab2 / rapidjab lands >= 5 hits on a standing training CPU without SDI and fewer than half as many with SDI away on each hitlag update (>= 1 SDI step taken)',
+    !!N && !!Y && N.types.includes('rapidjab') && N.hits >= 5 && Y.sdi >= 1 && Y.hits * 2 < N.hits, JSON.stringify({ N, Y }));
+}
+
+// ---------- 222. ROADMAP M1-CPU-03 (rest): the CPU's tech rate rises with its level (reviewer test, spec run e17af88) ----------
+// ROADMAP M1-CPU-03 done when: tech rate level n+1 >= level n (5% tolerance). Measured at e17af88 over 120 tumble landings per level
+// (FD, versus, CPU enabled): 5 17 28 30 49 59 83 91 93 100 %.
+{
+  const techRate = L => tryVal(() => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(false); ground(g);
+    const h = p(g, 0), c = p(g, 1), pl = g.platforms()[0]; g.setCpu(true); let tech = 0, n = 0;
+    for (let k = 0; k < 120; k++) {
+      h.x = pl.x + 40; c.action = null; c.x = pl.x + pl.w / 2 + (k % 9) * 4; c.y = pl.y - 40 - 20; c.vx = 0; c.vy = 4; c.kbVx = 0; c.kbVy = 0; c.onGround = false; c.tumble = true; c.hitstun = 10; c.techT = 0; c.hitstop = 0; c.attackFrame = 0; c.attackType = null;
+      for (let f = 0; f < 30; f++) { g.update(); h.x = pl.x + 40; if (c.onGround) { n++; if (c.action && /tech/.test(c.action.type)) tech++; break; } } }
+    return n ? Math.round(tech / n * 100) : -1; });
+  const R = []; for (let L = 1; L <= 10; L++) R.push(techRate(L));
+  check('M1-CPU-03: over 120 tumble landings per level the CPU techs at a rate that never drops more than 5 points from one level to the next, level 1 <= 20%, level 10 >= 90%',
+    R.every(r => r >= 0) && R.every((r, i) => i === 0 || r >= R[i - 1] - 5) && R[0] <= 20 && R[9] >= 90, R.join(' '));
+}
+
+// ---------- 223. ROADMAP M1-CPU-10e: training "Recover" option (high / low) (spec run e17af88) ----------
+// Measured at e17af88: a standing training dummy put 100 units off the left ledge, 30 above the stage top, never recovers (falls
+// 600+ below the stage); a training CPU in cpuMode 'cpu' always recovers the same way (double jump at once, peak about 138 above the
+// stage top, lands on the stage). Spec: training.recover in TRAINING_RECOVER = ['none', 'high', 'low'] (default 'none' = unchanged),
+// pause button 'p-rec' ("Recover: <mode>", training only, reset by startMatch, in MENU_ITEMS.paused right after 'p-oos'). With 'high' or
+// 'low' any training CPU offstage (also a dummy) runs the CPU recovery: 'high' double-jumps as soon as it falls (no height limit),
+// 'low' waits until it is 60 below the stage top before the double jump and the up-B; neither gives up (no recoverFail dice).
+{
+  const rec = (mode, cpuMode = 'stand', dx = 100) => tryVal(() => { const g = bootTraining(cpuMode); const tr = g.opt('training'); if (mode) tr.recover = mode; const h = p(g, 0), c = p(g, 1), main = g.platforms()[0];
+    h.x = main.x + main.w - 60; c.x = main.x - dx; c.y = main.y - 30; c.vx = 0; c.vy = 0; c.kbVx = 0; c.kbVy = 0; c.onGround = false; c.jumps = c.s.airJumps; c.helpless = false; c.action = null; c.hitstun = 0; c.ledge = false;
+    let ledge = false, low = -1e9, high = 1e9;
+    for (let f = 0; f < 240; f++) { g.update(); h.x = main.x + main.w - 60; const feet = c.y + 40; low = Math.max(low, feet); high = Math.min(high, feet); if (c.ledge) ledge = true;
+      if (low - main.y > 300) return { out: 'fell', low: Math.round(low - main.y) };
+      if ((c.onGround && c.x > main.x && c.x < main.x + main.w && f > 5) || ledge) return { out: ledge ? 'ledge' : 'stage', low: Math.round(low - main.y), high: Math.round(high - main.y) }; }
+    return { out: 'air', low: Math.round(low - main.y), high: Math.round(high - main.y) }; });
+  const N = rec('none'), R = {}; for (const cm of ['stand', 'cpu']) for (const dx of [100, 160]) R[cm + dx] = { high: rec('high', cm, dx), low: rec('low', cm, dx) };
+  const ui = tryVal(() => { const g = bootTraining('stand'); const tr = g.opt('training'); const def = tr.recover; g.tapBtn('p-rec'); const one = tr.recover, label = g.el('p-rec').textContent;
+    g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); return { def, one, label, reset: tr.recover, list: g.opt('TRAINING_RECOVER'), MI: g.opt('MENU_ITEMS').paused }; });
+  const ok = r => !!r && !!r.high && !!r.low && r.high.out === 'stage' && r.high.low <= 20 && r.high.high <= -100 && (r.low.out === 'stage' || r.low.out === 'ledge') && r.low.low >= 60;
+  todo('M1-CPU-10e: training Recover option: a training CPU (cpuMode stand and cpu) 100 or 160 units off the ledge gets back with "high" (lands on the stage, feet never > 20 below the stage top, peak >= 100 above it) and with "low" (feet >= 60 below the stage top first, then the stage or the ledge); training.recover defaults to "none", p-rec steps it to "high" ("Recover: high"), startMatch resets it, TRAINING_RECOVER lists the 3 modes, MENU_ITEMS.paused has p-rec right after p-oos',
+    Object.values(R).every(ok) && !!ui && ui.def === 'none' && ui.one === 'high' && ui.label === 'Recover: high' && ui.reset === 'none' && JSON.stringify(ui.list) === JSON.stringify(['none', 'high', 'low']) && ui.MI.indexOf('p-rec') === ui.MI.indexOf('p-oos') + 1 && ui.MI.indexOf('p-oos') > 0,
+    JSON.stringify({ R, ui }));
+  check('M1-CPU-10e (guard): a standing training dummy with the default Recover option does not recover (falls > 300 below the stage top)', !!N && N.out === 'fell', JSON.stringify(N));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

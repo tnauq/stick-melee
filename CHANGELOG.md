@@ -1,3 +1,12 @@
+## 2026-12-12T00:58:00-06:00 [REVIEW] spec run, reviewed e17af88
+- Health OK (index.html 3284 lines; `REVIEWER=1 bash tools/check.sh` OK). Tests 770/770 (todo 0/13). No DEV_RULES violations since bb636ac (implementer commits only created edits/M1-ART-02a.md; 4881f34 came through apply-edits).
+- Verified M1-ART-02a (4881f34): diff = item 10's block, no test-only code; section 210 promoted to check(). No rejected edit files, no drafts waiting. Last implementer run: Benjamin (item 12) and Harper idle.
+- Reviewer tests: M1-TECH-07 DONE by test (section 221: rapid jab 9 hits without SDI, 1 with SDI away each hitlag update); M1-CPU-03 tech-rate part DONE by test (section 222: 5..100 % monotonic). Section 215 (M1-CPU-09a) covered case moved to level 9 because M1-CPU-09b makes level 10 ledge-dash.
+- Seams: none new (training options each read their own `training` field on different lines; ART-02a mound agrees with [READY] 90's buried pose). Fuzzes and KO table pass.
+- Assigned: Lucas = M1-ART-02b (11), M1-MOV-09 (13, was [READY] 96), M1-CPU-09a (14, was [READY] 98); Benjamin = M1-CPU-10b (12), M1-CPU-10c (15, new, section 216, after 12).
+- New [READY]: 99 M1-CPU-08b shield drop (217), 100 M1-CPU-04a L-cancel by level (218), 102 M1-CPU-10d dashdance dummy (220), 101 M1-CPU-09b ledge-dash (219), 103 M1-CPU-10e Recover high / low (223); with 90 = 6/6. Every new TODO line fails at HEAD and was checked to pass against a scripted-input prototype in the harness (scratch only, not committed).
+- ROADMAP: M1-TECH-07 DONE; M1-MOV-09 / M1-CPU-09 ASSIGNED e17af88; M1-CPU-10 c assigned, d / e [READY]; M1-CPU-08b, M1-CPU-04a [READY]; M1-CPU-04 dash-dance needs a spacing rule first (measured 14 / 1200 updates in range). GDD deviations: 2 estimate rows (training OoS / dashdance / recover; CPU L-cancel / shield drop / ledge-dash).
+
 ## 2026-12-12T00:16:10-06:00 [IMPLEMENT] M1-ART-02a
 - Added status effect visuals in drawStick for asleep (Zzz), frozen (ice box), stunned (sparks), buried (mound)
 - TODO: section 210 M1-ART-02a passes
