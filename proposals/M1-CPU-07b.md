@@ -11,3 +11,5 @@ Edit sites: cpuThink hold line (view/index-09.txt) and neutral attack choice; in
     const a = c.action;
     if (a.type === 'hold' && a.t > 15 + Math.floor(Math.random() * 25)) { const k = Math.floor(Math.random() * 4); if (k === 0) cpuStick(inp, c.facing, 0); else if (k === 1) cpuStick(inp, -c.facing, 0); else if (k === 2) cpuStick(inp, 0, -1); else cpuStick(inp, 0, 1); }
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-12T09:20:56-06:00 OK (1 anchors unique, M1-CPU-07b is TODO)
