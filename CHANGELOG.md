@@ -1,3 +1,8 @@
+## 2026-12-12T07:20:55-06:00 [IMPLEMENT] M1-CPU-10d
+- Added training CPU mode "dashdance" for fox-trot / dash-dance practice
+- TODO: section 220 M1-CPU-10d: >= 8 turns in 120 updates, initial dash on >= 70% of them, never running, within 80 units of the start; p-cpumode attack -> dashdance "CPU: dashdance" -> cpu
+- Deviation: none
+
 ## 2026-12-12T06:32:56-06:00 [REVIEW] verify run, reviewed dff0eeb
 - Health OK (index.html 3348 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 781/781, todo 0/9. No rejected edit files.
 - VERIFIED M1-CPU-08b (286a549): level 8 / 10 shield drop 40 / 40, level 5 6 / 40. VERIFIED M1-CPU-09a (c9478a3): covered level 9 rolls or jumps 40 / 40. Both tests promoted to check() and dropped from tools/pass-order.txt.
