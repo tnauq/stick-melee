@@ -13,3 +13,5 @@ Edit sites: cpuThink in view/index-09.txt (the main else if branch after recover
 <<<<<<< ANCHOR view/index-08.txt
 const COMBO_DI_KB = 100;   // M1-CPU-05: level >= 8 CPUs combo-DI hits weaker than this KB (estimate)
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-12T03:16:05-06:00 OK (2 anchors unique, M1-CPU-06a is TODO)
