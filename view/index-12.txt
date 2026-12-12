@@ -1,3 +1,14 @@
+function endCz(e) {
+  e.preventDefault();
+  if (czId === null) return;
+  for (let i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === czId) {
+    czId = null; czOrigin = null; czFired = false; touch.cstickHold = null;
+  }
+}
+czone.addEventListener('touchend', endCz, { passive: false });
+czone.addEventListener('touchcancel', endCz, { passive: false });
+
+// Buttons only record state; update() samples it once per frame.
 function bindButton(id, onDown, onUp) {
   const el = document.getElementById(id);
   el.addEventListener('touchstart', e => { e.preventDefault(); onDown(); }, { passive: false });

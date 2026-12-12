@@ -1,6 +1,6 @@
 const MENU_ITEMS = {
   menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-controls', 'm-start', 'm-training'],
-  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-menu'],
+  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
   controls: ['c-set', 'c-reset', 'c-back'],
 };
@@ -71,6 +71,7 @@ function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
 function startMatch(opts = {}) {
   gameMode = opts.mode || 'versus';
   show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;
+  show('p-di', gameMode === 'training'); training.di = 'cpu'; { const b = document.getElementById('p-di'); if (b) b.textContent = 'DI: cpu'; }   // M1-CPU-10b
   show('p-tech', gameMode === 'training'); training.tech = 'cpu'; { const b = document.getElementById('p-tech'); if (b) b.textContent = 'Tech: cpu'; }   // M1-CPU-10a
   show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d
   Object.assign(settings, opts.settings || {});
@@ -162,6 +163,12 @@ bindTap('p-tech', () => {   // M1-CPU-10a
   const btn = document.getElementById('p-tech');
   if (btn) btn.textContent = 'Tech: ' + training.tech;
 });
+bindTap('p-di', () => {   // M1-CPU-10b
+  if (gameMode !== 'training') return;
+  training.di = TRAINING_DI[(TRAINING_DI.indexOf(training.di) + 1) % TRAINING_DI.length];
+  const btn = document.getElementById('p-di');
+  if (btn) btn.textContent = 'DI: ' + training.di;
+});
 bindTap('p-cpumode', () => {
   if (gameMode === 'training') {
     const modes = ['stand', 'shield', 'jump', 'attack', 'cpu'];
@@ -247,14 +254,3 @@ czone.addEventListener('touchmove', e => {
     touch.cstickHold = null;
   }
 }, { passive: false });
-function endCz(e) {
-  e.preventDefault();
-  if (czId === null) return;
-  for (let i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === czId) {
-    czId = null; czOrigin = null; czFired = false; touch.cstickHold = null;
-  }
-}
-czone.addEventListener('touchend', endCz, { passive: false });
-czone.addEventListener('touchcancel', endCz, { passive: false });
-
-// Buttons only record state; update() samples it once per frame.
