@@ -118,7 +118,7 @@ function cpuThink(c, t) {
   if (c.action && c.action.type === 'respawn' && c.action.t >= 20) cpuStick(inp, 0, 0.5);   // M1-HIT-08: leave the respawn platform after 20 frames (stick down: drop, no drift)
   const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10);
   if (c.shieldStun > 0 && c.onGround) inp.shield = M.shield;   // keep holding shield through shieldstun
-  if (dummy) {
+  if (dummy && !(cpuOffstage && training.recover !== 'none')) {   // M1-CPU-10e: a training dummy offstage recovers when the Recover option is set
     const mode = training.cpuMode;   // 'stand' = blank input
         if (mode === 'shield') {   // M1-CPU-10c: hold shield; the first update after a shieldstun does the OoS option once
           inp.shield = true;
@@ -140,12 +140,13 @@ function cpuThink(c, t) {
     const under = c.y - 30 > stage.y + (stage.depth || stage.h);   // head below the stage body's bottom
     cpuStick(inp, under && gap < 25 ? (gap < 0 ? -toStage : 0) : toStage, 0);   // next to the wall below the body: rise straight up, never drift under it
     if (!c.helpless && c.attackFrame === 0 && !c.pending) {
-      if (c.vy > 0 && c.jumps > 0 && c.y > stage.y - 140) { inp.jump = inp.jumpPressed = true; }   // controlPlayer double-jumps (vy = s.dj, jumps--)
+      const rh = gameMode === 'training' ? training.recover : 'none', djY = rh === 'low' ? stage.y + 60 : rh === 'high' ? -Infinity : stage.y - 140, upY = rh === 'low' ? stage.y + 60 : stage.y - 60;   // M1-CPU-10e: high = double jump at once; low = wait 60 below the stage top
+      if (c.vy > 0 && c.jumps > 0 && c.y > djY) { inp.jump = inp.jumpPressed = true; }   // controlPlayer double-jumps (vy = s.dj, jumps--)
       else if (c.s.wallJump && c.jumps === 0 && c.wallT > 0 && !c.wallJumped && c.y > stage.y + 20 && !M.giveUp) {
         inp.jump = inp.jumpPressed = true;   // controlPlayer kicks off the wall (wallT > 0)
       }
-      else if (c.vy > 1 && c.jumps === 0 && c.y > stage.y - 60 && !M.giveUp) {
-        if (Math.random() < cpuLv().recoverFail) M.giveUp = true;   // Easy CPU sometimes misses its recovery
+      else if (c.vy > 1 && c.jumps === 0 && c.y > upY && !M.giveUp) {
+        if (rh === 'none' && Math.random() < cpuLv().recoverFail) M.giveUp = true;   // Easy CPU sometimes misses its recovery (M1-CPU-10e: never with a Recover option)
         else { cpuStick(inp, toStage * 0.6, -0.8); inp.specialPressed = true; M.holdB = c.y > stage.y + 60 ? HEAVY_HOLD : 0; inp.specialHeld = M.holdB > 0; }   // up + B toward the stage (B-reverse turns it on the press); held HEAVY_HOLD updates = heavy
       }
     }
