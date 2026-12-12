@@ -113,6 +113,8 @@ function cpuThink(c, t) {
     }
   }
   if (c.onGround) M.giveUp = false;
+  const tTech = !!(t.action && (t.action.type === 'tech' || t.action.type === 'techroll'));   // M1-CPU-07a: the target is teching (in place or rolling)
+  if (!tTech || !cpuEnabled) { M.tcGo = null; M.tcT = 0; } else { M.tcT = (M.tcT || 0) + 1; if (M.tcGo == null) M.tcGo = !dummy && cpuLevelNum() >= 8 && Math.random() < CPU_TECHCHASE[cpuLevelNum() - 1]; }   // one dice per tech; tcT = updates the CPU has watched it
   const tdi = gameMode === 'training' ? training.di : 'cpu';   // M1-CPU-10b: the training DI option replaces the level's DI (any cpuMode)
   if (tdi !== 'cpu' && c.diPending) { const td = Math.sign(t.x - c.x) || -c.facing; cpuStick(inp, tdi === 'in' ? td : tdi === 'out' ? -td : 0, 0); }
   if (c.action && c.action.type === 'respawn' && c.action.t >= 20) cpuStick(inp, 0, 0.5);   // M1-HIT-08: leave the respawn platform after 20 frames (stick down: drop, no drift)
@@ -195,6 +197,13 @@ function cpuThink(c, t) {
     const toT = t.x < stage.x ? -1 : 1, edge = toT < 0 ? stage.x : stage.x + stage.w;
     cpuStick(inp, toT, 0);
     if (c.jumpsquat > 0) M.egT = EDGEAIR_T; else if ((edge - c.x) * toT < 50) { inp.jump = inp.jumpPressed = true; M.egT = EDGEAIR_T; }   // jump released at once = short hop
+  } else if (cpuEnabled && M.tcGo && tTech && c.onGround && actionable(c) && c.stocks > 0 && t.stocks > 0) {   // M1-CPU-07a: tech chase: close in, read the tech after reactFrames, grab as its intangibility ends
+    const a = t.action, inv = (a.inv || actionData(t, a.type).inv || [0, 0])[1];
+    const goal = M.tcT >= rf && a.type === 'techroll' ? t.x + a.dir * 3.2 * Math.max(0, a.dur - 4 - Math.max(a.t, 3)) : t.x;   // before the read: where it is; after: where the tech roll ends (3.2 per moving frame, frames 3 .. dur-4)
+    const side = Math.sign(goal - c.x) || c.facing, off = goal - side * TC_GAP - c.x;
+    if (Math.abs(off) > 8) cpuStick(inp, Math.sign(off) * (Math.abs(off) > 40 ? 1 : 0.5), 0);
+    else if (c.facing !== side) cpuStick(inp, side * 0.5, 0);   // in place: turn to face the spot
+    if (M.tcT >= rf && a.t >= inv - 3 && c.facing === side && Math.abs(goal - c.x) < 50) inp.grabPressed = true;
   } else if (cpuEnabled && !c.ledge && c.stocks > 0 && t.stocks > 0 && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless) {
     const dist = t.x - c.x;
     const ad = Math.abs(dist);
@@ -246,41 +255,3 @@ function cpuThink(c, t) {
   inp.shieldPressed = inp.shieldPressed || (inp.shield && !M.prevShield); M.prevShield = inp.shield;
 }
 
-const CLANK_RANGE = 9;   // M1-ATK-09: Melee priority range (damage difference)
-function clankCheck() {
-  for (let i = 0; i < players.length; i++) {
-    for (let j = i + 1; j < players.length; j++) {
-      const a = players[i], b = players[j];
-      const getBoxes = (q) => {
-        if (!(q.stocks > 0 && q.hitstop === 0 && q.onGround && !q.attackAir && q.attackType)) return [];
-        const hbs = activeHitboxes(q);
-        return hbs.map((box, k) => {
-          const data = atkData(q, attacks[q.attackType].hitboxes[k]);
-          if (data.grab) return null;
-          return Object.assign({}, box, { dmg: data.dmg || 0 });
-        }).filter(Boolean);
-      };
-      const boxesA = getBoxes(a), boxesB = getBoxes(b);
-      let da = -1, db = -1, overlapped = false;
-      for (const b1 of boxesA) for (const b2 of boxesB) {
-        if (Math.hypot(b1.x - b2.x, b1.y - b2.y) < b1.r + b2.r) {
-          overlapped = true;
-          da = Math.max(da, b1.dmg);
-          db = Math.max(db, b2.dmg);
-        }
-      }
-      if (!overlapped) continue;
-      const lag = hitlagFrames(Math.max(da, db));
-      if (da <= db + CLANK_RANGE) {
-        startAction(a, 'rebound', { dur: Math.ceil(0.559 * (da + 10)) });
-        a.hitstop = lag; a.vx = 0;
-      }
-      if (db <= da + CLANK_RANGE) {
-        startAction(b, 'rebound', { dur: Math.ceil(0.559 * (db + 10)) });
-        b.hitstop = lag; b.vx = 0;
-      }
-      emit('sfx', 'block');
-      emit('particles', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20, 6, 0, ['#fff', '#ffe066']);
-    }
-  }
-}
