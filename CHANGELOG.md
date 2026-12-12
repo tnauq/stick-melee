@@ -1,3 +1,9 @@
+## 2026-12-11T19:15:36-06:00 [IMPLEMENT] M1-MOV-13
+- Added airJumpVel(p) to compute per-air-jump rise velocity from s.airJumpHeights or fallback to s.dj (M1-MOV-13)
+- Double-jump branch now sets p.vy = airJumpVel(p) instead of p.s.dj
+- TODO: M1-MOV-13: airJumpVel -12.365 for first of [100,85,70,55,40]; rises match +-2; 6th does nothing; Stick keeps 148.8
+- Deviation: none
+
 ## 2026-12-11T18:35:00-06:00 [REVIEW] verify run, reviewed 130f1f9
 - Health OK (index.html 3222 lines), tests 752/752, todo 0/15.
 - VERIFIED M1-EDGE-12 (7e7797a) and M1-ART-03 (a84e799): diffs match spec, no test-only code; TODO lines promoted to check(), pass-order lines dropped, ROADMAP DONE.
