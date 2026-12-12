@@ -1,3 +1,8 @@
+## 2026-12-11T20:15:54-06:00 [IMPLEMENT] M1-HIT-04e
+- Added FIRE_PAL / DARK_PAL and effect-based pal selection in applyHit (presentation only)
+- TODO: section 209's M1-HIT-04e: TODO line (fire/darkness sparks use distinct palettes; plain hit pal null)
+- Deviation: none
+
 ## 2026-12-11T20:14:43-06:00 [IMPLEMENT] M1-HIT-04b
 - Added 'stunned' action (dur 40 base), stunFrames(round(40 + 0.6*%)), applyHit stun block (works airborne, zeros vx/kbVx/kbVy but not vy so falls, no re-stun, shared mash with sleep, particles + return)
 - stepAction halves vx for stunned like asleep; actionInput shares mash branch; actionPose adds arms-up twitch pose distinct from asleep
