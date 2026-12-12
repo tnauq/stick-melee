@@ -48,7 +48,7 @@ function sampleP1Input(p, slot = 0) {
       }
       const b = idx => gp.buttons[idx] && (gp.buttons[idx].pressed || (gp.buttons[idx].value || 0) > STICK.button);
       const bv = idx => gp.buttons[idx] && (gp.buttons[idx].value || 0);
-      const lay = padLayout(), any = list => list.some(b);
+      const lay = activePadMap(), any = list => list.some(b);   // M1-INP-02c: pad bindings over the layout
       if (!padMenuLock) {   // A/B that just pressed a menu button stay ignored until released
         gpAttack = gpAttack || any(lay.attack);
         gpSpecial = gpSpecial || any(lay.special);
