@@ -1195,7 +1195,7 @@ spec: Changing fighter, stage or rules must be impossible mid-match (only from t
 done when: tests: a sim hash is unaffected by changing audio/video settings mid-pause.
 
 ### M1-EDGE-12 Hit on the frame a move ends or an action starts
-status: ASSIGNED fca5066 (Benjamin, REVIEW item 1, from Harper's draft M1-EDGE-12-2: hitbox snapshot in the loop, one hit pass after it, stepAction hits queued; section 201 (roll / spot-dodge windows identical for both slots). Ledge-grab and landing rows: re-measure after it lands)
+status: DONE 7e7797a (verified verify run 130f1f9: hitCircleList + hitSnap, one hit pass after all players step; section 201 passing; was ASSIGNED Benjamin, REVIEW item 1, from Harper's draft M1-EDGE-12-2: hitbox snapshot in the loop, one hit pass after it, stepAction hits queued; section 201 (roll / spot-dodge windows identical for both slots). Ledge-grab and landing rows: re-measure after it lands)
 area: hit   deps: -   size: S
 spec: Order-of-operations bugs: a hit arriving on the same frame the victim starts a roll (intangible from frame 4: the hit should land), the same frame a ledge grab happens (the grab gives intangibility next frame? or this frame? [verify]), the same frame a player lands (landing lag vs hitstun).
 done when: a table of each case with the expected Melee outcome and a test per row.
@@ -1271,7 +1271,7 @@ spec: Sleep (floating Z's, eyes closed if the head has eyes: a closed-line), fre
 done when: render tests per status.
 
 ### M1-ART-03 Shield visual: tilt, light shield, powershield
-status: ASSIGNED fca5066 (powershield part DONE 89b40b1, section 139; tilt drawn by M1-DEF-02b b10c795; light-shield part = Lucas, REVIEW item 3, section 203: alpha x (1 - 0.5 x shieldLight))
+status: DONE a84e799 (verified verify run 130f1f9: alpha x (1 - 0.5 x shieldLight), section 203 passing; powershield part DONE 89b40b1, section 139; tilt drawn by M1-DEF-02b b10c795; light-shield part = Lucas, REVIEW item 3, section 203: alpha x (1 - 0.5 x shieldLight))
 area: art   deps: M1-DEF-01..03   size: S
 spec: The bubble moves with the tilt, is larger and more transparent for a light shield, flashes white with a ring on a powershield.
 done when: render tests.

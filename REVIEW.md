@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: e60b00a   Review time: 2026-12-11T17:50:00-06:00   Run: spec
+Reviewed commit: 130f1f9   Review time: 2026-12-11T18:35:00-06:00   Run: verify
 Last spec run: e60b00a
 Health: OK (index.html 3213 lines, unchanged since a3481a8; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 749/749 (node tests/sim.js; 3 new guard check()s; todo 0/18: 5 open lane lines + 13 new TODO lines for items 5-6 and [READY] 90-95)
+Tests: 752/752 (todo 0/15 open lane lines)
 Roadmap: M0 48/49, M1 104/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10
 DEV_RULES violations since a3481a8: none (STATE.md: no implementer submissions, no other commits).
 Backlog: 6 [READY] (90-95, all new this run; owner decision 31a as amended by the owner at 17:42 today: fill to 6 every spec run).
@@ -10,15 +10,15 @@ Backlog: 6 [READY] (90-95, all new this run; owner decision 31a as amended by th
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| M1-EDGE-12 | NOT ATTEMPTED since the fixture fix | No edit file since edits/rejected/20261211-231547 (the rejection was the M1-HIT-10 test fixture, fixed at a3481a8). Section 201 still TODO-FAIL (R ["1000000000000000111111111111111","1100000000000000011111111111111"]). Resubmit the same edit file. |
-| M1-ART-03 | NOT ATTEMPTED | Section 203 TODO-FAIL (light and hard outline both alpha 0.75). |
+| M1-EDGE-12 | VERIFIED 7e7797a | Diff matches spec (hitCircleList, hitSnap taken before hbPrev, one pass before hitEvents, stepAction hits queued). Section 201 TODOs promoted to check(); roll 1000000000000000111111111111111, spot dodge 0000000000000001111111111111111 for both slots. Tests 752/752. |
+| M1-ART-03 | VERIFIED a84e799 | Alpha 0.75 x (1 - 0.5 x shieldLight): Semicolon 0.375, L 0.75 (section 203, promoted to check()). |
 | M1-HIT-04b | NOT ATTEMPTED | Section 204 TODO-FAIL (`stunFrames` undefined, no 'stunned' action). Anchors re-checked at e60b00a: each once. |
 | Draft proposals/M1-HIT-04c.md | REVIEWED -> item 5 | Right item, too thin to implement (no blocks, no slide rule). Rewritten: freeze is decided before crouch cancel and applied AFTER the normal launch (the block keeps kbVx / kbVy and slides, no hitstun / DI / ASDI); any hit on a frozen victim breaks it; timer 60 + 0.5 x % (draft 120 + 0.8 x %: 2 s of ice from a 0-KB hit is too long; estimate, GDD deviations "Freeze"), mash = SLEEP_MASH; anchors chosen so items 4 and 5 never edit the same line. Section 205. |
 | Seams / play-test | no new finding | index.html diff fca5066..e60b00a = M1-HIT-04a only (verified at a3481a8). Checked for items 4-6 and [READY] 90-92: `onLand` starts no landing lag while an action runs, so a frozen / stunned airborne victim stays in its action through landing; `canGrab` refuses any action but airdodge, so an ice block cannot grab the ledge (it can be gimped, as in Melee); effects are decided in applyHit after `victim.action = null` would have woken a sleeper, so freeze / bury on a sleeping victim replace the sleep. Fuzz, 2P / pad fuzz, KO table pass. |
 | STATE.md "Last implementer run": 3e1c88e, 128f3bb, drafts 1/1, idle none | OK | Harper's one draft reviewed above. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-EDGE-12 (item 1: resubmit, same edit file: the rejection was a test fixture, now fixed), then M1-MOV-13 (item 6); Lucas = M1-ART-03 (item 3), M1-HIT-04b (item 4), then M1-HIT-04c (item 5); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = M1-MOV-13 (item 6; M1-EDGE-12 verified); Lucas = M1-HIT-04b (item 4), then M1-HIT-04c (item 5); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: fca5066 (items 1, 3, 4); e60b00a (items 5, 6). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G5 (the poses of items 4 and 5). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html at fca5066 and occurs there once (checked with `grep -cF`). Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 1 = `hitTest` (index-04), the hit loop and the line after the per-player loop in simStep (index-09), three `applyHit(` calls in stepAction (index-07); item 2 = `pushStale` and applyHit's crouch-cancel comment (index-05), ACTIONS / stepAction (index-07), actionPose (index-04), actionInput (index-08); item 3 = drawStick's two shield colour lines (index-04); item 4 = see its Lane line; item 5 = the `respawn:` ACTIONS line (index-07), the `sleepFrames` line, applyHit's crouch-cancel comment and its `  victim.fastFalling = false;` line (index-05), actionInput's knockdown line (index-08), actionPose's `case 'shieldbreak': {` (index-04); item 6 = `function wallJump(p) {` and `    p.vy = p.s.dj;` (index-06). No two items replace the same line: items 4 and 5 only insert next to lines the other leaves unchanged, so every SEARCH text stays unique whichever lands first.
 Items M1-ATK-10 (dd59664) and M1-DEF-02b (b10c795) are DONE (verified): do not resubmit them.

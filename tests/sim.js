@@ -6049,8 +6049,8 @@ function acLandAt(fighter, move, L, heavy = false) {
       out.push(hit >= 0 ? 1 : 0); }
     return out.join(''); };
   const R = [run(0, 'roll'), run(1, 'roll')], S = [run(0, 'spotdodge'), run(1, 'spotdodge')];
-  todo('M1-EDGE-12: a jab started on update k (0..30) against a roll started on update 0 hits on the same k for a P1 and a P2 victim (1000000000000000111111111111111: the victim has stepped when it is tested)', R[0] === R[1] && R[1] === '1000000000000000111111111111111', JSON.stringify(R));
-  todo('M1-EDGE-12: the same for a spot dodge (0000000000000001111111111111111 for both slots)', S[0] === S[1] && S[1] === '0000000000000001111111111111111', JSON.stringify(S));
+  check('M1-EDGE-12: a jab started on update k (0..30) against a roll started on update 0 hits on the same k for a P1 and a P2 victim (1000000000000000111111111111111: the victim has stepped when it is tested)', R[0] === R[1] && R[1] === '1000000000000000111111111111111', JSON.stringify(R));
+  check('M1-EDGE-12: the same for a spot dodge (0000000000000001111111111111111 for both slots)', S[0] === S[1] && S[1] === '0000000000000001111111111111111', JSON.stringify(S));
 }
 
 // ---------- 202. ROADMAP M1-HIT-04a: sleep hits (spec run 707a773; estimate, GDD deviations "Sleep") ----------
@@ -6090,7 +6090,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const alpha = key => { const strokes = []; const g = boot(1280, 720, { strokes }); ground(g); g.keys[key] = true; steps(g, 6); strokes.length = 0; g.render(); g.keys[key] = false;
     const al = strokes.map(c => /^rgba\(\d+, \d+, 255, ([\d.]+)\)$/.exec(c)).filter(Boolean).map(x => +x[1]); return { shielding: p(g, 0).shielding, al }; };
   const H = alpha('KeyL'), L = alpha('Semicolon');
-  todo('M1-ART-03: the lightest shield (Semicolon) draws its bubble outline at alpha 0.375 (0.75 x (1 - 0.5)); the hard shield (L) stays 0.75', H.shielding && L.shielding && H.al.length > 0 && H.al.every(a => Math.abs(a - 0.75) < 0.005) && L.al.length > 0 && L.al.every(a => Math.abs(a - 0.375) < 0.005), JSON.stringify({ H, L }));
+  check('M1-ART-03: the lightest shield (Semicolon) draws its bubble outline at alpha 0.375 (0.75 x (1 - 0.5)); the hard shield (L) stays 0.75', H.shielding && L.shielding && H.al.length > 0 && H.al.every(a => Math.abs(a - 0.75) < 0.005) && L.al.length > 0 && L.al.every(a => Math.abs(a - 0.375) < 0.005), JSON.stringify({ H, L }));
 }
 
 // ---------- 204. ROADMAP M1-HIT-04b: stun hits (Backlog [READY] 89, spec run 707a773; estimate, GDD deviations "Stun") ----------
