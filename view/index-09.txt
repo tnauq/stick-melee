@@ -120,7 +120,17 @@ function cpuThink(c, t) {
   if (c.shieldStun > 0 && c.onGround) inp.shield = M.shield;   // keep holding shield through shieldstun
   if (dummy) {
     const mode = training.cpuMode;   // 'stand' = blank input
-    if (mode === 'shield') inp.shield = true;
+        if (mode === 'shield') {   // M1-CPU-10c: hold shield; the first update after a shieldstun does the OoS option once
+          inp.shield = true;
+          if (c.shieldStun > 0) M.oosArm = true;
+          else if (M.oosArm) {
+            M.oosArm = false; const d = Math.sign(t.x - c.x) || -c.facing, o = training.oos;
+            if (o === 'grab') inp.grabPressed = true;
+            else if (o === 'roll') { cpuStick(inp, -d, 0); inp.sideEdge = -d; }
+            else if (o === 'spotdodge') { cpuStick(inp, 0, 1); inp.downEdge = true; }
+            else if (o === 'jump') inp.jump = inp.jumpPressed = true;
+          }
+        }
     else if (mode === 'jump') { if (c.onGround) inp.jump = inp.jumpPressed = true; }
     else if (mode === 'attack') { if (c.attackFrame === 0 && c.onGround && c.animT % 40 === 0) inp.attackPressed = true; }
   } else if (cpuEnabled && cpuOffstage && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {
