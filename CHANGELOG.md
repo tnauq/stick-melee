@@ -1,3 +1,10 @@
+## 2026-12-11T22:13:46-06:00 [IMPLEMENT] M1-HUD-04d
+- Added inputDisplay setting (default true) and sanitize support.
+- Added p-input pause menu button, MENU_ITEMS, startMatch show and bindTap toggle for training input display.
+- Wrapped training HUD input line in if (settings.inputDisplay) and added stick position box (4x4 dot).
+- TODO: section 207's M1-HUD-04d: TODO line passes (default on: "In:" text and the dot at (40, 168) with the stick right; p-input turns both off, label "Inputs: off", and on again; sanitizeSettings keeps a boolean, default true; p-input right after p-speed in MENU_ITEMS.paused); the other M1-HUD-04 checks keep passing.
+- Deviation: none
+
 ## 2026-12-11T22:13:06-06:00 [IMPLEMENT] M1-HIT-04c
 - Added frozen action, freezeFrames formula, applyHit freeze path (launches then freezes), mashing in actionInput, frozen pose.
 - TODO: section 205's four M1-HIT-04c: TODO lines pass (freezeFrames 60 / 110; 61 and 110 frozen updates, hitstun 0, airborne victims frozen and landed at the end; slides > 10 in 20 updates with bkb 40 at angle 0; mashing < 0.6x; a normal or a second freeze hit breaks it; tumble freeze = normal; own pose); sections 202 and 204 keep passing.

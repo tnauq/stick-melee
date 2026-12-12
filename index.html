@@ -67,6 +67,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <button id="p-reset" class="hidden">Reset positions</button>
   <button id="p-pct" class="hidden">CPU %: 0</button>
   <button id="p-speed" class="hidden">Speed: x1</button>
+  <button id="p-input" class="hidden">Inputs: on</button>
   <button id="p-menu">Quit to menu</button>
 </div>
 <div id="over" class="overlay hidden">
@@ -2024,7 +2025,7 @@ function actionInput(p, inp) {
 
 // ======================= Feel: sound, blood, KO effects, settings =======================
 // Settings persist per browser (wrapped: storage can be unavailable).
-const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1, tapJump: true };
+const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1, tapJump: true, inputDisplay: true };
 const settings = Object.assign({}, SETTINGS_DEFAULTS);
 // Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
 const PAD_LAYOUTS = {
@@ -2046,6 +2047,7 @@ function sanitizeSettings(raw) {
   if (typeof raw.blood === 'boolean') out.blood = raw.blood;
   if (typeof raw.sound === 'boolean') out.sound = raw.sound;
   if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
+  if (typeof raw.inputDisplay === 'boolean') out.inputDisplay = raw.inputDisplay;   // M1-HUD-04d
   if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
   if (raw.bindings && typeof raw.bindings === 'object') {
     out.bindings = {};
@@ -2865,12 +2867,16 @@ function render() {
     ctx.fillText(`Combo: ${training.combo} (${Math.round(training.comboDmg)}%)  L-cancel: ${training.lc.ok}/${training.lc.total}`, 12, 90);
     ctx.fillText(txt, 12, 106);
     ctx.fillText(training.adv && training.adv.val !== null ? 'Adv: ' + (training.adv.val > 0 ? '+' : '') + training.adv.val : 'Adv: --', 12, 122);
+    if (settings.inputDisplay) {   // M1-HUD-04d
     const hum = players.find(p => !isCpu(p)) || players[0];
     const ii = hum.input || {};
     const stick = `S:${(ii.stickX||0).toFixed(1)},${(ii.stickY||0).toFixed(1)}`;
     const btns = [ii.jump?'J':'', ii.attackPressed||ii.attackHeld?'A':'', ii.specialPressed||ii.specialHeld?'B':'', ii.shield?'S':'', ii.grabPressed?'Z':''].filter(Boolean).join(' ');
     const extra = ` G:${hum.onGround?1:0} C:${hum.crouching?1:0} F:${hum.facing}`;
     ctx.fillText(`In: ${stick} ${btns||'-'}${extra}`, 12, 146);
+        ctx.strokeStyle = '#fff'; ctx.strokeRect(12, 154, 32, 32);   // M1-HUD-04d: stick box; the dot is the stick position
+        ctx.fillRect(28 + (ii.stickX || 0) * 14 - 2, 170 + (ii.stickY || 0) * 14 - 2, 4, 4);
+        }
     ctx.restore();
   }
   if (countdown > 0 && matchState === 'playing') {
@@ -2958,7 +2964,7 @@ function pollPadButtons() {
 // Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.
 const MENU_ITEMS = {
   menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-controls', 'm-start', 'm-training'],
-  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-menu'],
+  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
   controls: ['c-set', 'c-reset', 'c-back'],
 };
@@ -3029,6 +3035,7 @@ function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
 function startMatch(opts = {}) {
   gameMode = opts.mode || 'versus';
   show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;
+  show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d
   Object.assign(settings, opts.settings || {});
   setFighter(players[0], settings.p1); setFighter(players[1], settings.p2);
   currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield';
@@ -3106,6 +3113,11 @@ bindTap('p-speed', () => {
   training.speedAcc = 0;
   const btn = document.getElementById('p-speed');
   if (btn) btn.textContent = 'Speed: x' + training.speed;
+});
+bindTap('p-input', () => {   // M1-HUD-04d: training input display on / off (bindTap saves the settings)
+  settings.inputDisplay = !settings.inputDisplay;
+  const btn = document.getElementById('p-input');
+  if (btn) btn.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off');
 });
 bindTap('p-cpumode', () => {
   if (gameMode === 'training') {
