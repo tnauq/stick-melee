@@ -1,3 +1,9 @@
+## 2026-12-12T10:32:09-06:00 [REVIEW] verify run, reviewed 5d42274
+- Health OK (`REVIEWER=1 bash tools/check.sh`, index.html 3373 lines); tests 793/793; no DEV_RULES violations.
+- M1-CPU-06a VERIFIED b416ba3 (level 9 31/40, level 10 39/40 ledge hogs, no stock lost); TODO line promoted to check(). No rejected edit files.
+- Benjamin lane: M1-EDGE-06 moved from [READY] Backlog 110 to item 25 (anchor occurs once, TODO still failing). Lucas keeps M1-CPU-04b and M1-CPU-09b.
+- 4 [READY] left (111, 109, 108, 105): spec run to top up toward 6.
+
 ## 2026-12-12T10:16:43-06:00 [IMPLEMENT] M1-CPU-06a
 - Added CPU_HOG dice by level and HOG_DRIFT for ledge hogging against low recoveries
 - In cpuThink: detect tLow recovery, one dice per recovery, dash off edge to catch ledge, drift back, hold ledge while target recovering

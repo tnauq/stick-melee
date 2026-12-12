@@ -917,7 +917,7 @@ spec: Survival DI (perpendicular, toward the stage centre/up) with probability b
 done when: test: the KO % vs a level-10 CPU is ≥ 10 points higher than vs level 1 for fsmash.
 
 ### M1-CPU-06 CPU edgeguarding
-status: ASSIGNED 74448ec (part a M1-CPU-06a ledge hog = Benjamin, REVIEW item 23 (was [READY] Backlog 104, Harper's draft proposals/done/M1-CPU-06a.md), section 224 (also measures the SD rate: no stock lost in 240 updates); part b M1-CPU-06b offstage fair / bair = [READY] Backlog 108 (Harper's draft rewritten at spec run 74448ec), section 228; part c M1-CPU-06c stand and punish the getup / roll = [READY] Backlog 109 (Harper's draft rewritten at spec run 74448ec), section 229) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 74448ec (part a M1-CPU-06a ledge hog DONE b416ba3 (verified at verify run 5d42274, section 224), was REVIEW item 23 (was [READY] Backlog 104, Harper's draft proposals/done/M1-CPU-06a.md), section 224 (also measures the SD rate: no stock lost in 240 updates); part b M1-CPU-06b offstage fair / bair = [READY] Backlog 108 (Harper's draft rewritten at spec run 74448ec), section 228; part c M1-CPU-06c stand and punish the getup / roll = [READY] Backlog 109 (Harper's draft rewritten at spec run 74448ec), section 229) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-01   size: M
 why: The CPU only recovers. It doesn't edgeguard. At level ≥ 6 it should: hog the ledge (grab the ledge when the opponent is recovering low), jump out with an aerial, or wait for a ledge getup punish.
 spec: Edgeguard options with weights by level: ledge hog, offstage fair/bair, stand and punish the getup. Never goes offstage below the stage depth without a double jump left (no self-destructs: SD rate < 2% at level ≥ 5).
@@ -1159,7 +1159,7 @@ spec: Pausing during hitlag, smash charge, a grab hold, a ledge hang, or the cou
 done when: tests: the state hash before pause = the state hash after resume (with no frames advanced); a charge held through the pause and released after resume fires on the release frame.
 
 ### M1-EDGE-06 Tab hidden and rAF throttling
-status: TODO ([READY] Backlog 110, spec run 74448ec, section 232: visibilitychange pauses a playing match and resets lastTime; the 4-update cap on return already holds (MAX_STEPS_PER_FRAME 4). Tested in the harness with the real document listener (owner decision 34a allowed browser-check; not needed))
+status: ASSIGNED 5d42274 (Benjamin, REVIEW item 25, was [READY] Backlog 110, spec run 74448ec, section 232: visibilitychange pauses a playing match and resets lastTime; the 4-update cap on return already holds (MAX_STEPS_PER_FRAME 4). Tested in the harness with the real document listener (owner decision 34a allowed browser-check; not needed))
 area: eng   deps: M0-SIM-03   size: S
 spec: When the tab is hidden, rAF stops. On return, the accumulator could hold seconds of time. Expected: auto-pause when hidden (local matches), no catch-up burst. Online (M4): hiding the tab must not stall the remote player; show a warning and keep sending inputs from a timer at reduced fidelity, or disconnect after 10 s.
 done when: browser-check: hide the page for 5 s, show it again: the game is paused and no more than 4 updates ran on return.

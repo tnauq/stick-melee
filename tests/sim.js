@@ -6530,7 +6530,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const hogN = L => { const o = {}; for (let k = 0; k < 40; k++) { const r = hogRun(L, k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
   const H5 = hogN(5), H9 = hogN(9), H10 = hogN(10);
   const sdN = o => Object.keys(o).filter(k => k.includes('sd') || k === 'err').reduce((s, k) => s + o[k], 0);
-  todo('M1-CPU-06a: on FD with the opponent recovering helpless 70 off the ledge and 100 below the stage top, a level 9 CPU standing 60-294 in from that ledge grabs it within 60 updates and still holds it at update 90 in >= 20 / 40 trials, a level 10 CPU in >= 28 / 40, and neither self-destructs (no stock lost in 240 updates)',
+  check('M1-CPU-06a: on FD with the opponent recovering helpless 70 off the ledge and 100 below the stage top, a level 9 CPU standing 60-294 in from that ledge grabs it within 60 updates and still holds it at update 90 in >= 20 / 40 trials, a level 10 CPU in >= 28 / 40, and neither self-destructs (no stock lost in 240 updates)',
     (H9.hog || 0) >= 20 && (H10.hog || 0) >= 28 && sdN(H9) === 0 && sdN(H10) === 0, JSON.stringify({ H9, H10 }));
   check('M1-CPU-06a (guard): a level 5 CPU in the same setup never hogs the ledge and never self-destructs', !H5.hog && sdN(H5) === 0, JSON.stringify(H5));
 }
