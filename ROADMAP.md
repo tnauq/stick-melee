@@ -903,7 +903,7 @@ spec: `CPU_LEVELS` becomes 10 entries with tuned fields (aggro, tech, grab, shie
 done when: monotonic tests: for each of tech rate, recovery rate and damage dealt per minute vs an idle player, level n+1 ≥ level n (with a tolerance of 5%).
 
 ### M1-CPU-04 CPU uses movement tech (level ≥ 7)
-status: TODO (part a M1-CPU-04a L-cancel rate by level = [READY] Backlog 100, spec run e17af88, section 218. Part b dash-dance: measured at e17af88: a CPU (FD, level 5 or 10) facing a passive opponent spends only 14 of 1200 updates 100-200 units away (it closes in and stays close), so "dash-dance at the edge of range > 20% of frames" first needs a spacing rule (when the CPU holds range instead of approaching); draft that first. Wavedash OoS: part c.) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 7bcc32a (part a M1-CPU-04a L-cancel rate by level = Benjamin, REVIEW item 17 (was [READY] Backlog 100), section 218. Part b M1-CPU-04b dash-dance at the edge of range = [READY] Backlog 107, spec run 7bcc32a, section 227 (reviewer decision, owner decision 33: a dice per DD_COOL updates at 90-200 apart starts a 40-89-update window, then the CPU approaches as before). Part c M1-CPU-04c wavedash out of shield = [READY] Backlog 105, spec run 7bcc32a, section 225.) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-MOV-01, M1-TECH-01   size: M
 why: A Pro-level CPU must dash-dance in neutral, wavedash out of shield, and L-cancel.
 spec: Level ≥ 7: L-cancel rate 50/75/95/99% for levels 7/8/9/10. Dash-dance at the edge of the opponent's range. Wavedash OoS when shield is pressured at level ≥ 8.
@@ -917,7 +917,7 @@ spec: Survival DI (perpendicular, toward the stage centre/up) with probability b
 done when: test: the KO % vs a level-10 CPU is ≥ 10 points higher than vs level 1 for fsmash.
 
 ### M1-CPU-06 CPU edgeguarding
-status: TODO (after M1-CPU-01: CPU controller in any slot)
+status: TODO (part a M1-CPU-06a ledge hog = [READY] Backlog 104, spec run 7bcc32a from Harper's draft (proposals/done/M1-CPU-06a.md), section 224 (also measures the SD rate: no stock lost in 240 updates). Left: part b offstage fair / bair, part c stand and punish the getup (Next for Harper).) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-01   size: M
 why: The CPU only recovers. It doesn't edgeguard. At level ≥ 6 it should: hog the ledge (grab the ledge when the opponent is recovering low), jump out with an aerial, or wait for a ledge getup punish.
 spec: Edgeguard options with weights by level: ledge hog, offstage fair/bair, stand and punish the getup. Never goes offstage below the stage depth without a double jump left (no self-destructs: SD rate < 2% at level ≥ 5).
@@ -931,7 +931,7 @@ spec: A combo table per fighter: (starter, % range, follow-up). Tech chase: on a
 done when: tests: a level-10 Stick CPU lands a 2+ hit true combo after a dthrow at 30-60% in ≥ 30% of attempts. Tech chase success ≥ 40% at level 10.
 
 ### M1-CPU-08 CPU shield behaviour and OoS punishes
-status: TODO (part b M1-CPU-08b level >= 8 shield drop on soft platforms = [READY] Backlog 99, spec run e17af88, section 217. Spec run 8c9e894 measured: no Stick move is punishable out of shield today: after a blocked jab / ftilt / utilt the attacker has 0 / 3 / 5 frames left (grab hits on frame 7), and after a blocked fsmash / usmash / dsmash (8-10 frames left) shield pushback leaves the two 61-95 units apart (grab reach 54; a jump-OoS aerial does not reach). The fsmash target in 'done when' needs longer Melee-like smash recovery or another OoS option first: revisit with the frame-data audit / M2 kits. The level >= 8 shield drop on platforms may be drafted alone as M1-CPU-08b. Draft proposals/rejected/M1-CPU-08.md.) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 7bcc32a (part b M1-CPU-08b level >= 8 shield drop on soft platforms = Benjamin, REVIEW item 18 (was [READY] Backlog 99), section 217. Spec run 8c9e894 measured: no Stick move is punishable out of shield today: after a blocked jab / ftilt / utilt the attacker has 0 / 3 / 5 frames left (grab hits on frame 7), and after a blocked fsmash / usmash / dsmash (8-10 frames left) shield pushback leaves the two 61-95 units apart (grab reach 54; a jump-OoS aerial does not reach). The fsmash target in 'done when' needs longer Melee-like smash recovery or another OoS option first: revisit with the frame-data audit / M2 kits. The level >= 8 shield drop on platforms may be drafted alone as M1-CPU-08b. Draft proposals/rejected/M1-CPU-08.md.) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-DEF-04   size: S
 why: The CPU shields by chance. It doesn't punish a shielded unsafe move.
 spec: After shieldstun, if the opponent's move has more remaining frames than the CPU's fastest OoS option, punish with it (level ≥ 5). Shield drop on platforms at level ≥ 8.
@@ -945,7 +945,7 @@ spec: Level ≥ 7: avoid options that the opponent covers (if the opponent stand
 done when: a test with an opponent "covering" the getup: a level 10 CPU chooses getup < 20%.
 
 ### M1-CPU-10 CPU training modes extension
-status: ASSIGNED 40f88d5 (part a M1-CPU-10a training Tech option DONE 45c959c, section 211; part b M1-CPU-10b training DI option DONE f4edc2d, section 214; part c M1-CPU-10c training OoS option DONE d292777, was Benjamin, REVIEW item 15, spec run e17af88, section 216; part d M1-CPU-10d cpuMode "dashdance" (fox-trot) = [READY] 102, section 220; part e M1-CPU-10e Recover high / low = ASSIGNED 40f88d5, REVIEW item 16, section 223; left: run away (needs a rule for the stage edge: next spec run)) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 7bcc32a (part a M1-CPU-10a training Tech option DONE 45c959c, section 211; part b M1-CPU-10b training DI option DONE f4edc2d, section 214; part c M1-CPU-10c training OoS option DONE d292777, section 216; part d M1-CPU-10d cpuMode "dashdance" (fox-trot) = Benjamin, REVIEW item 19 (was [READY] 102), section 220; part e M1-CPU-10e Recover high / low DONE dd8c6db (verified at spec run 7bcc32a), section 223; part f M1-CPU-10f cpuMode "runaway" = [READY] 106, spec run 7bcc32a, section 226 (reviewer decision: stop 60 short of the stage edge)) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-CPU-01   size: S
 why: The training CPU modes are stand, shield, jump, attack, cpu. Melee practice needs more: "DI in, DI out, random tech, tech in place, tech left, tech right, shield + OoS option, fox-trot, run away, recover high/low".
 spec: Pause-menu training options split into CPU behaviour, DI behaviour, tech behaviour, and shield options. Each is a separate cycle button.

@@ -15,3 +15,4 @@ const COMBO_DI_KB = 100;   // M1-CPU-05: level >= 8 CPUs combo-DI hits weaker th
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-12T03:16:05-06:00 OK (2 anchors unique, M1-CPU-06a is TODO)
+# REVIEWED 2026-12-12T04:45:00-06:00 -> Backlog [READY] 104 (rewritten: a walk teeters, so dash off the edge and drift back HOG_DRIFT updates with no jump / up-B; CPU_HOG dice per recovery; the ledge branch holds the ledge while the target is below; index-08 anchor moved off item 14's COMBO_DI_KB line; 5 blocks; test section 224)

@@ -1,3 +1,13 @@
+## 2026-12-12T04:45:00-06:00 [REVIEW] spec run, reviewed 7bcc32a
+- Health OK: index.html 3331 lines (3321 at 40f88d5), `REVIEWER=1 bash tools/check.sh` OK. Tests 777/777 (todo 0/13). Violations: none (dd8c6db came through apply-edits).
+- VERIFIED M1-CPU-10e (dd8c6db): diff = item 16's 8 blocks, no test-only code; section 223 promoted to check(); ROADMAP part e DONE.
+- Rejected edit files since 40f88d5: none. Open: M1-MOV-09 (item 13, corrected spec, no new edit file), M1-CPU-09a (item 14, no edit file for 2 runs; spec is 2 small blocks, kept).
+- Draft M1-CPU-06a (Harper) reviewed -> [READY] 104, rewritten (probe: a walk teeters at the edge, so dash off and drift back; dice per recovery; hold the ledge; anchor moved off item 14's line). New test section 224 (level 9 hogs 0 / 40 at HEAD).
+- New [READY] specs + tests: 105 M1-CPU-04c wavedash OoS (section 225), 106 M1-CPU-10f training "runaway" (section 226), 107 M1-CPU-04b dash-dance at the edge of range (section 227). GDD deviations row for their estimates (CPU_HOG, CPU_WDOOS, CPU_DD, runaway edge).
+- Seams: M1-CPU-10e's dummy-offstage condition and recovery thresholds read training.recover only in training; a Recover dummy that catches the ledge returns to its cpuMode there (acceptable). 104 and 105 insert next to the same two cpuThink lines and keep them (order-independent).
+- Lanes: Benjamin = M1-CPU-04a -> M1-CPU-08b -> M1-CPU-10d (items 17-19, from [READY] 100 / 99 / 102); Lucas = M1-MOV-09, M1-CPU-09a; Harper = drafting (M1-CPU-06b, -06c, -07a, M1-INP-02c).
+- Roadmap: M1-CPU-04, -08, -10 ASSIGNED 7bcc32a; M1-CPU-06 part a [READY]. [READY] 6/6 (4 new this run).
+
 ## 2026-12-12T04:11:46-06:00 [IMPLEMENT] M1-CPU-10e
 - Added training.recover option ('none'/'high'/'low') for practising high/low recoveries on the training CPU
 - Dummy offstage recovers when option set; high double-jumps immediately, low waits until 60 below stage top
