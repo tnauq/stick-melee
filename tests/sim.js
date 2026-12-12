@@ -6275,7 +6275,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     for (let f = 0; f < 3; f++) { strokes.length = 0; g.render(); if (strokes.includes('#fffde0')) after++; g.update(); }
     return { H, on, after }; });
   const E = zap(true), N = zap(false);
-  todo('M1-ART-02b: an electric hit (10 dmg) draws the #fffde0 skeleton on some but not all of its hitlag frames (flicker) and on none after; a plain hit never draws it',
+  check('M1-ART-02b: an electric hit (10 dmg) draws the #fffde0 skeleton on some but not all of its hitlag frames (flicker) and on none after; a plain hit never draws it',
     !!E && !!N && E.on > 0 && E.on < E.H && E.after === 0 && N.on === 0 && N.after === 0, JSON.stringify({ E, N }));
 }
 

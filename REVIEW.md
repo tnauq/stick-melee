@@ -1,28 +1,29 @@
 # Stick Melee Review
-Reviewed commit: 8dc2514   Review time: 2026-12-12T01:32:02-06:00   Run: verify
+Reviewed commit: dcdab20   Review time: 2026-12-12T02:31:55-06:00   Run: verify
 Last spec run: e17af88
-Health: OK (index.html 3295 lines, was 3284; script parses; `REVIEWER=1 bash tools/check.sh` OK; `node tools/browser-check.js` OK)
-Tests: 771/771 (todo 0/12 open lines)
-Roadmap: M0 48/49, M1 109/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-TECH-07 DONE by reviewer test; M1-ART-02: part a DONE, b assigned; M1-CPU-10: a / b DONE, c assigned, d / e [READY])
-DEV_RULES violations since e17af88: none (7631f6a only creates edits/M1-CPU-10b.md; f4edc2d came through apply-edits).
+Health: OK (index.html 3302 lines, was 3295; script parses; `REVIEWER=1 bash tools/check.sh` OK; `node tools/browser-check.js` OK)
+Tests: 772/772 (todo 0/11 open lines)
+Roadmap: M0 48/49, M1 110/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-ART-02 DONE: parts a and b verified; M1-CPU-10: a / b DONE, c assigned, d / e [READY])
+DEV_RULES violations since e17af88: none (90c0da7 came through apply-edits).
 Backlog: 6 [READY] (99, 100, 102, 90, 101, 103).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M1-ART-02b (item 11) | VERIFIED 90c0da7 | Diff = item 11's 2 blocks, no test-only code. Section 212 TODO-PASS (10-dmg electric hit: H 9, drawn 5 frames, 0 after; plain hit H 6, never), promoted to check(). |
 | M1-CPU-10b (item 12) | VERIFIED f4edc2d | Diff = item 12's 7 blocks, no test-only code. Section 214 TODO-PASS (45.0 none, 57.7 in, 32.3 out, cpuMode stand and cpu), promoted to check(). Training pause (10 buttons) at 844x390 bottom 375, at 667x375 bottom 370 (scrollHeight 382, overflow auto). |
 | M1-ART-02a (item 10) | VERIFIED 4881f34 | Diff = item 10's one block (6 lines after drawStick's body `ctx.restore()`, 4 spaces of indent instead of 2: cosmetic), presentation only, no test-only code. Section 210 TODO-PASS, promoted to check(). |
-| STATE.md "Last implementer run" 7853756 | Benjamin and Harper idle | Lucas delivered M1-ART-02a (twice: a1e6e1c re-sent the same file); no edit file for item 12 (M1-CPU-10b) and no Harper draft (owner decision 30). Item 12's 7 anchors still occur once at e17af88; nothing in it changed. |
+| STATE.md "Last implementer run" 6ffeabc | Benjamin and Harper idle | Lucas delivered M1-ART-02b; no edit file for item 15 (M1-CPU-10c) and no Harper draft (owner decision 30). |
 | M1-TECH-07 | DONE e17af88 (reviewer test) | New section 221 check(): Stick's held-A jab / jab2 / rapidjab lands 9 hits on a standing training CPU, 1 with SDI away on every hitlag update. No code change needed. |
 | M1-CPU-03 tech-rate part | DONE e17af88 (reviewer test) | New section 222 check(): tech rate over 120 tumble landings per level 5 17 28 30 49 59 83 91 93 100 %. Left: recovery rate. |
 | M1-CPU-09a test (section 215) | changed | Its covered case now uses level 9 (was 10): [READY] 101 (M1-CPU-09b) makes a covered level 10 CPU ledge-dash instead. Still TODO-FAIL at e17af88. |
 | Seams / play-test | no new finding | index.html diff 8c9e894..e17af88 = M1-HUD-04d, M1-CPU-10a, M1-HIT-04c, M1-ART-02a (all verified). ART-02a's `buried` mound draws at the feet (`p.y + 34`) while [READY] 90's `buried` pose drops the body 28: they agree (sunk to the waist). The training options (10a tech in onLand, 10b DI in cpuThink, 10c OoS in the dummy branch, 10e recovery thresholds) each read one `training` field and touch different lines. Fuzz, 2P / pad fuzz, KO table pass. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-10c (item 15); Lucas = M1-ART-02b (item 11), M1-MOV-09 (item 13), M1-CPU-09a (item 14); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = M1-CPU-10c (item 15); Lucas = M1-MOV-09 (item 13), M1-CPU-09a (item 14); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: e17af88 (items 11-15; every SEARCH text re-checked once with `grep -cF` at e17af88, except those quoted "as item N leaves it"). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3), G2 (all fuzzes), G4 / G3 for the pause-menu buttons of items 12 and 15. The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html (or from the line an earlier item of the same lane writes, said so) and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 11 = applyHit's `  victim.ledge = false;` (index-05), drawStick's near-arm `drawArm(` line (index-04); item 12 = the training / TRAINING_PCTS / p-tech button lines (index-01), MENU_ITEMS / startMatch / `bindTap('p-cpumode'` (index-11), `  if (c.onGround) M.giveUp = false;` (index-09); item 13 = `const groundFriction` (index-01), the slide condition and the ground-movement chain of controlPlayer (index-06); item 14 = the COMBO_DI_KB line (index-08), the ledge branch of cpuThink (index-09); item 15 = the lines item 12 writes plus the dummy branch's `if (mode === 'shield')` line (index-09). No two items of different lanes replace the same line.
-Items M1-HIT-04b (6b96b78), M1-HIT-04c (c9d5dd4), M1-HIT-04e (6478b03), M1-HUD-04d (7c751e5), M1-CPU-10a (45c959c) and M1-ART-02a (4881f34) are DONE (verified): do not resubmit them. Open this pass: items 11, 13, 14, 15 (item 12 M1-CPU-10b DONE f4edc2d).
+Items M1-HIT-04b (6b96b78), M1-HIT-04c (c9d5dd4), M1-HIT-04e (6478b03), M1-HUD-04d (7c751e5), M1-CPU-10a (45c959c) and M1-ART-02a (4881f34) are DONE (verified): do not resubmit them. Open this pass: items 13, 14, 15 (item 11 M1-ART-02b DONE 90c0da7, item 12 M1-CPU-10b DONE f4edc2d).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -40,22 +41,7 @@ Items M1-HIT-04b (6b96b78), M1-HIT-04c (c9d5dd4), M1-HIT-04e (6478b03), M1-HUD-0
 
 ### 9. M1-CPU-10a: DONE 45c959c (verified at verify run bb636ac; do not resubmit) - training Tech option
 ### 10. M1-ART-02a: DONE 4881f34 (verified at spec run e17af88; do not resubmit) - status effect visuals
-### 11. M1-ART-02b: electric hits flash a skeleton during hitlag (ROADMAP M1-ART-02, part b; spec run e60b00a; section 212; moved from Backlog 94 at spec run 8c9e894)
-- Lane: Lucas | After: none (edit sites: applyHit's `  victim.ledge = false;` in `view/index-05.txt`, drawStick's near-arm `drawArm(` line in `view/index-04.txt`; item 5 edits other applyHit lines (`  victim.fastFalling = false;`, the crouch-cancel comment), item 10 another drawStick line; checked once at 8c9e894)
-- Why: section 212 at e60b00a: an electric hit only lengthens hitlag x1.5; nothing is drawn. Melee: the victim's skeleton flickers during an electric hit's hitlag.
-- Change (2 blocks):
-  1. `view/index-05.txt` (applyHit). SEARCH `  victim.ledge = false;` -> REPLACE with the original line followed by `  victim.zap = !!opts.electric;   // M1-ART-02b: drawStick flashes the skeleton during this hit's hitlag`
-  2. `view/index-04.txt` (drawStick). SEARCH `  drawArm(shoulderY, arm.nS, arm.nE, col, joints);` -> REPLACE with the original line followed by:
-     ```
-       if (p.zap && p.hitstop > 0 && p.hitstun > 0 && Math.floor(p.hitstop / 2) % 2 === 0) {   // M1-ART-02b: electric skeleton flicker (Melee)
-         ctx.strokeStyle = '#fffde0'; ctx.lineWidth = 1.5;
-         ctx.beginPath(); ctx.moveTo(0, headY + 15); ctx.lineTo(0, 0); for (let r = 0; r < 3; r++) { ctx.moveTo(-6, headY + 20 + r * 6); ctx.lineTo(6, headY + 20 + r * 6); } ctx.stroke();
-         ctx.beginPath(); ctx.arc(0, headY, HR * 0.6, 0, Math.PI * 2); ctx.stroke();
-         ctx.lineWidth = LW;
-       }
-     ```
-- Pitfall: (a) block 1 is on the normal hit path only (shielded, sleep and jab-reset hits return before it), and `p.hitstun > 0` keeps an old `zap` from showing during a later shield hit's hitlag; (b) the block stays inside the body transform (before `  ctx.restore();`) so the skeleton follows the body; (c) do not touch hitlag itself.
-- Done when: section 212's `M1-ART-02b:` TODO line passes (10-dmg electric hit: H 9, drawn on some but not all hitlag frames, none after; a plain hit never). G1, G2.
+### 11. M1-ART-02b: DONE 90c0da7 (verified at verify run dcdab20; do not resubmit) - electric skeleton flicker
 ### 12. M1-CPU-10b: DONE f4edc2d (verified at verify run 8dc2514; do not resubmit) - training DI option
 
 ### 13. M1-MOV-09: moonwalk (ROADMAP M1-MOV-09; spec run 8c9e894; section 213; reviewer decision on the slide conflict; moved from Backlog 96 at spec run e17af88)

@@ -1,3 +1,9 @@
+## 2026-12-12T02:31:55-06:00 [REVIEW] verify run, reviewed dcdab20
+- Health OK; tests 772/772 (todo 0/11); browser check OK; no DEV_RULES violations; no rejected edit files.
+- M1-ART-02b VERIFIED 90c0da7 (section 212: H 9, skeleton drawn 5 hitlag frames, 0 after, never on a plain hit), promoted to check(); M1-ART-02 (parts a, b) marked DONE.
+- No Backlog moves: Benjamin (M1-CPU-10c) and Lucas (M1-MOV-09, M1-CPU-09a) still have open items. Last implementer run: Benjamin and Harper delivered nothing.
+- 6 [READY] left; nothing new for the spec run.
+
 ## 2026-12-12T02:17:03-06:00 [IMPLEMENT] M1-ART-02b
 - Set victim.zap on electric hits in applyHit so drawStick can flash the skeleton during hitlag
 - Draw a white skeleton flicker (body line, ribs, small head circle) on even hitstop frames during electric hitstun

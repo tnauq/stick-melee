@@ -1265,7 +1265,7 @@ spec: Distinct poses for: initial dash (leaning, one leg up), run (cycle), run b
 done when: the pose distinctness test (M0-TEST-02) covers each new state with no new collisions.
 
 ### M1-ART-02 Status effect visuals
-status: ASSIGNED 8c9e894 (M1-ART-02a DONE 4881f34 (verified spec run e17af88, section 210 promoted); M1-ART-02a was REVIEW item 10, was [READY] 93 = sleep Z's / freeze ice block / stun sparks / bury mound, section 210; M1-ART-02b Lucas, REVIEW item 11, was [READY] 94 = electric skeleton flicker during hitlag, section 212; spec run e60b00a. owner 2026-12-08: reference Melee data could not be found; use simple colourblind-safe shapes: Z's for sleep, ice outline for freeze, half-buried for bury, orbiting sparks for stun, skeleton flash for electric; not yet specified or verified by the reviewer) Owner decision 34a: each visual ships right after its M1-HIT-04 part.
+status: DONE 90c0da7 (part a 4881f34, verified at spec run e17af88, section 210; part b 90c0da7, verified at verify run dcdab20, section 212; shapes per owner 2026-12-08, no Melee reference data)
 area: art   deps: M1-HIT-04   size: S
 spec: Sleep (floating Z's, eyes closed if the head has eyes: a closed-line), freeze (an ice block outline around the body, light blue), bury (body drawn half below the ground line with dirt marks), stun (sparks orbiting the head), electric hit (body flashes with a skeleton-style outline for 4 frames, a Melee reference). All with colourblind-safe shapes, not colour only.
 done when: render tests per status.
