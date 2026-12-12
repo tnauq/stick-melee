@@ -1,3 +1,9 @@
+## 2026-12-12T02:17:03-06:00 [IMPLEMENT] M1-ART-02b
+- Set victim.zap on electric hits in applyHit so drawStick can flash the skeleton during hitlag
+- Draw a white skeleton flicker (body line, ribs, small head circle) on even hitstop frames during electric hitstun
+- TODO: M1-ART-02b: 10-dmg electric hit: H 9, drawn on some but not all hitlag frames, none after; a plain hit never
+- Deviation: none
+
 ## 2026-12-12T01:32:02-06:00 [REVIEW] verify run, reviewed 8dc2514
 - Health OK; tests 771/771 (todo 0/12); browser check OK; no DEV_RULES violations since e17af88; no rejected edit files.
 - VERIFIED M1-CPU-10b (f4edc2d): 45.0 none / 57.7 in / 32.3 out in cpuMode stand and cpu; section 214 promoted to check().
