@@ -2444,6 +2444,7 @@ function gestureAudio() {
 {
   const DEF = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1 };
   if ('tapJump' in (tryVal(() => boot(1280, 720, { noStart: true }).opt('SETTINGS_DEFAULTS')) || {})) DEF.tapJump = true;   // M1-INP-03 adds tap jump (default on)
+  if ('inputDisplay' in (tryVal(() => boot(1280, 720, { noStart: true }).opt('SETTINGS_DEFAULTS')) || {})) DEF.inputDisplay = true;   // M1-HUD-04d adds the input display (default on)
   const withSave = raw => {
     const had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
     globalThis.localStorage = { getItem: () => raw, setItem: () => {} };

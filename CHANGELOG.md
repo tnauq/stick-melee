@@ -1,3 +1,10 @@
+## 2026-12-11T21:32:37-06:00 [REVIEW] verify run, reviewed db5127e
+- Health OK (REVIEWER=1 tools/check.sh OK, index.html 3240 lines); tests 758/758, todo 0/14; DEV_RULES violations: none.
+- Verified / failed items: none (no index.html change since 8c9e894).
+- Rejected edit files: both M1-HUD-04d submissions failed only M0-SAVE-01, whose expected defaults lacked `inputDisplay` (reviewer test bug). Fixed tests/sim.js section 69; in a scratch copy the second file now applies, 758/758, its TODO line passes. Not marked "Needs spec run" despite two rejections: no spec or design change needed; resubmit unchanged.
+- Backlog: nothing moved (both lanes have open items); [READY] 4/6.
+- Left for the spec run: nothing new.
+
 ## 2026-12-11T20:50:00-06:00 [REVIEW] spec run, reviewed 8c9e894
 - Health OK (REVIEWER=1 tools/check.sh OK, index.html 3240 lines); tests 758/758, todo 0/14; DEV_RULES violations: none.
 - Verified: M1-HIT-04b (6b96b78, section 204) and M1-HIT-04e (6478b03, section 209): diffs match the specs; TODO lines promoted, pass-order lines dropped. New guard in 204: stun mashing (38 vs 100 updates) and a hit ends the stun.

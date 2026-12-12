@@ -1,15 +1,16 @@
 # Stick Melee Review
-Reviewed commit: 8c9e894   Review time: 2026-12-11T20:50:00-06:00   Run: spec
+Reviewed commit: db5127e   Review time: 2026-12-11T21:32:37-06:00   Run: verify
 Last spec run: 8c9e894
-Health: OK (index.html 3240 lines, was 3228; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 758/758 after promoting M1-HIT-04b / 04e (3 lines) and adding 2 guards (todo 0/14 open lines; sections 213-215 new)
+Health: OK (index.html 3240 lines, unchanged; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 758/758 (todo 0/14 open lines); section 69 (M0-SAVE-01) now allows the inputDisplay default item 8 adds
 Roadmap: M0 48/49, M1 107/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-HIT-04 counts as one item: parts b and e DONE, c / d open)
-DEV_RULES violations since dc66499: none (STATE.md: implementer submissions 40cf432 (edits/M1-HIT-04e.md, proposals/M1-MOV-09.md) and f70015d (edits/M1-HIT-04b.md), both edit files applied; no other commits).
+DEV_RULES violations since 8c9e894: none (implementer commits 307aaca, a837d3b only create edits/M1-HUD-04d.md).
 Backlog: 4 [READY] (90, 96-98). Backlog short: the 4 [READY] items left after moving 91 / 93-95 into the lanes plus 3 new ones (96-98); the other unblocked M1 TODO items are CPU behaviours that each need their own measurement first (M1-CPU-04 movement tech, -06 edgeguards, -07 combos, -08b shield drop, -09b ledge-dash; M1-CPU-08's fsmash punish is not reachable at HEAD, see ROADMAP); next spec run.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M1-HUD-04d | REJECTED twice by CI, reviewer's fault; test fixed | edits/rejected/20261212-031154 and -031311: 757/758, only M0-SAVE-01 failed (its expected defaults lacked `inputDisplay`). With tests/sim.js section 69 fixed, the second file's 8 blocks apply at db5127e: 758/758, M1-HUD-04d TODO-PASS. |
 | M1-HIT-04b | VERIFIED 6b96b78 | Diff matches item 4 (ACTIONS stunned, stunFrames 40 + 0.6 x %, applyHit stun block before the sleep block keeps vy, stepAction / actionInput / actionPose; no test-only code). Section 204: stunned 41 / 100 updates, airborne victim lands; promoted to check(). New guard (204): mashing ends a 100% stun in 38 vs 100 updates; a 10-dmg hit 20 updates in ends it (hitstun 60). |
 | M1-HIT-04e | VERIFIED 6478b03 | Diff matches item 7 (FIRE_PAL / DARK_PAL before pushStale, effect check first in `const pal`). Section 209: pal FIRE / DARK, dmg 8 / KB 41.8 / hitlag 5 equal a plain hit; promoted to check(). |
 | Draft proposals/M1-CPU-08.md | REJECTED | No blocks, vague Change; measured: no Stick move is OoS-punishable at HEAD (jab / ftilt / utilt leave 0 / 3 / 5 frames, grab hits on frame 7; smashes leave 8-10 frames but pushback puts the players 61-95 apart, grab reach 54). ROADMAP M1-CPU-08 status updated; Harper may draft M1-CPU-08b instead. |
@@ -107,6 +108,7 @@ Items M1-ATK-10 (dd59664), M1-DEF-02b (b10c795), M1-HIT-04b (6b96b78) and M1-HIT
 ### 7. M1-HIT-04e: DONE 6478b03 (verified at spec run 8c9e894; do not resubmit) - fire and darkness hit sparks
 
 ### 8. M1-HUD-04d: training input display toggle and stick box (ROADMAP M1-HUD-04, last part; spec run e60b00a; section 207; moved from Backlog 91 at spec run 8c9e894)
+- **Resubmit (verify run db5127e):** both rejections were a reviewer test bug (M0-SAVE-01), now fixed; your 8 blocks were right. Commit the same edits/M1-HUD-04d.md content again, unchanged.
 - Lane: Benjamin | After: none (edit sites: SETTINGS_DEFAULTS and sanitizeSettings in `view/index-08.txt`, the `p-speed` button in `view/index-01.txt`, MENU_ITEMS / startMatch / the bindTap handlers in `view/index-11.txt`, the training panel in render in `view/index-10.txt`; anchors re-checked at 8c9e894, each once, chunks unchanged)
 - Why: section 207 at e60b00a: the training panel always draws the text line "In: S:x,y ..." (y 146); no toggle, no setting, no drawn stick (`settings.inputDisplay` undefined, MENU_ITEMS.paused has no p-input). Owner decision 34a: build it from `p.input` now.
 - Change (8 blocks; every SEARCH is one whole line, checked once with `grep -cF` at e60b00a):
