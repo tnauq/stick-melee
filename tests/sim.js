@@ -6579,7 +6579,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const R = { right: ra(1), left: ra(-1) };
   const ui = tryVal(() => { const g = bootTraining('cpu'); const tr = g.opt('training'); g.tapBtn('p-cpumode'); const one = tr.cpuMode, label = g.el('p-cpumode').textContent; g.tapBtn('p-cpumode'); return { one, label, two: tr.cpuMode }; });
   const ok = r => !!r && r.run > 0 && r.maxD >= 200 && r.minEdge >= 30 && r.air === 0;
-  todo('M1-CPU-10f: a training CPU in cpuMode "runaway" with the player 100 units to one side runs (running seen) >= 200 units away from it within 150 updates, stops >= 30 units short of the stage edge and never leaves the ground, for both sides; p-cpumode steps "cpu" -> "runaway" ("CPU: runaway") -> "stand"',
+  check('M1-CPU-10f: a training CPU in cpuMode "runaway" with the player 100 units to one side runs (running seen) >= 200 units away from it within 150 updates, stops >= 30 units short of the stage edge and never leaves the ground, for both sides; p-cpumode steps "cpu" -> "runaway" ("CPU: runaway") -> "stand"',
     ok(R.right) && ok(R.left) && !!ui && ui.one === 'runaway' && ui.label === 'CPU: runaway' && ui.two === 'stand', JSON.stringify({ R, ui }));
 }
 
@@ -6589,7 +6589,7 @@ function acLandAt(fighter, move, L, heavy = false) {
 // "dash-dance at the edge of the opponent's range > 20% of frames at level 10". Spec: at level >= 7, when both are grounded 90-200
 // apart and no cooldown runs, a dice (CPU_DD by level) starts a dash-dance window of DD_MIN + 0..49 updates (dash toward the opponent
 // 8 updates, away 8, no jumps); the window ends early if the opponent comes within 80 or the CPU leaves the ground; every dice and
-// every window end starts a DD_COOL (60) cooldown in which the CPU approaches as before, so it still reaches a passive opponent.
+// every window end starts a DD_COOL (90; 60 broke section 200) cooldown in which the CPU approaches as before, so it still reaches a passive opponent.
 {
   const ddRun = (L, k) => tryVal(() => {
     const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(true); ground(g);

@@ -1,3 +1,10 @@
+## 2026-12-12T09:40:00-06:00 [REVIEW] verify run, reviewed eb255f1
+- Health OK (index.html 3364 lines, no DEV_RULES violations); tests 792/792, todo 0/8.
+- M1-CPU-10f VERIFIED (7ba7e2d): section 226 promoted to check(); ROADMAP M1-CPU-10 (parts a-f) DONE.
+- edits/rejected/20261212-152042-M1-CPU-04b.md: spec fault. With DD_COOL 60, level 10 damage was 4039 < 1.3 x 3153 (section 200). Item 22 now says DD_COOL 90 (scratch run: 791/791, TODO passes, level 10 31.8%, level 7 11.2%); resubmit as edits/M1-CPU-04b-2.md.
+- Nothing moved from the Backlog (Benjamin has 06a, Lucas 04b and 09b); [READY] 5 left.
+- Left for the spec run: draft proposals/M1-CPU-07b.md.
+
 ## 2026-12-12T09:19:39-06:00 [IMPLEMENT] M1-CPU-10f
 - Added training CPU mode "runaway" that dashes away from the player and stops 60 short of the stage edge
 - TODO: M1-CPU-10f: training CPU mode "runaway" (section 226)

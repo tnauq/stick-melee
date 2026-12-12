@@ -945,7 +945,7 @@ spec: Level ≥ 7: avoid options that the opponent covers (if the opponent stand
 done when: a test with an opponent "covering" the getup: a level 10 CPU chooses getup < 20%.
 
 ### M1-CPU-10 CPU training modes extension
-status: ASSIGNED 3766ab6 (part a M1-CPU-10a training Tech option DONE 45c959c, section 211; part b M1-CPU-10b training DI option DONE f4edc2d, section 214; part c M1-CPU-10c training OoS option DONE d292777, section 216; part d M1-CPU-10d cpuMode "dashdance" (fox-trot) DONE a80ef9a (verified at verify run 3766ab6, section 220); part e M1-CPU-10e Recover high / low DONE dd8c6db (verified at spec run 7bcc32a), section 223; part f M1-CPU-10f cpuMode "runaway" = Benjamin, REVIEW item 21 (was [READY] 106), section 226 (reviewer decision: stop 60 short of the stage edge)) (after M1-CPU-01: CPU controller in any slot)
+status: DONE 7ba7e2d (parts a-f all verified: a 45c959c, b f4edc2d, c d292777, d a80ef9a, e dd8c6db, f 7ba7e2d; sections 211, 214, 216, 220, 223, 226)
 area: cpu   deps: M1-CPU-01   size: S
 why: The training CPU modes are stand, shield, jump, attack, cpu. Melee practice needs more: "DI in, DI out, random tech, tech in place, tech left, tech right, shield + OoS option, fox-trot, run away, recover high/low".
 spec: Pause-menu training options split into CPU behaviour, DI behaviour, tech behaviour, and shield options. Each is a separate cycle button.
