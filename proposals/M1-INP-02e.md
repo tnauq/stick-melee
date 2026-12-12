@@ -18,3 +18,5 @@ function pollPadButtons() {
   const pads = navigator.getGamepads();
   let start = false;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-12T13:13:17-06:00 OK (2 anchors unique, M1-INP-02e is TODO)
