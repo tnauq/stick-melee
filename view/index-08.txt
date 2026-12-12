@@ -129,6 +129,7 @@ const CPU_ANCHORS = [
   { aggro: 2.2, tech: 1.0,  grab: 0.4,  shield: 1.6, recoverFail: 0 },
 ];
 const CPU_LEVELS10 = [];
+const CPU_HOG = [0, 0, 0, 0, 0, 0.3, 0.45, 0.6, 0.75, 0.9], HOG_DRIFT = 12;   // M1-CPU-06a: hog dice per opponent recovery by level; updates of drift back after running off (estimates, GDD deviations)
 for (let n = 1; n <= 10; n++) {
   const anchors = [1,2,5,8,10];
   let lo = 1, hi = 10, aLo = CPU_ANCHORS[0], aHi = CPU_ANCHORS[4];
