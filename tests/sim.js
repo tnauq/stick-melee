@@ -6666,7 +6666,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const lpN = L => { const o = {}; for (let k = 0; k < 20; k++) { const r = lpRun(L, k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
   const P5 = lpN(5), P7 = lpN(7), P10 = lpN(10);
   const bad = o => Object.keys(o).filter(k => k.includes('sd') || k === 'err' || k.startsWith('no')).reduce((s, k) => s + (k === 'none' ? 0 : o[k]), 0);
-  todo('M1-CPU-06c: with the opponent hanging on the ledge for 30 updates and then getting up or rolling in, a level 10 CPU hits it no later than 8 updates after the option\'s intangibility ends in >= 15 / 20 trials and a level 7 CPU in 6-17 / 20, never losing a stock; CPU_LPUNISH is [0, 0, 0, 0, 0, 0, 0.5, 0.65, 0.8, 0.95] and LEDGE_PUNISH_X is 62',
+  check('M1-CPU-06c: with the opponent hanging on the ledge for 30 updates and then getting up or rolling in, a level 10 CPU hits it no later than 8 updates after the option\'s intangibility ends in >= 15 / 20 trials and a level 7 CPU in 6-17 / 20, never losing a stock; CPU_LPUNISH is [0, 0, 0, 0, 0, 0, 0.5, 0.65, 0.8, 0.95] and LEDGE_PUNISH_X is 62',
     (P10.punish || 0) >= 15 && (P7.punish || 0) >= 6 && (P7.punish || 0) <= 17 && bad(P10) === 0 && bad(P7) === 0 && JSON.stringify(tryVal(() => boot().opt('CPU_LPUNISH'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0.5, 0.65, 0.8, 0.95]) && tryVal(() => boot().opt('LEDGE_PUNISH_X')) === 62, JSON.stringify({ P7, P10 }));
   check('M1-CPU-06c (guard): a level 5 CPU in the same setup punishes the getup / roll in <= 4 / 20 trials and never loses a stock (setup: the opponent hangs and its option starts in every trial)', (P5.punish || 0) <= 4 && bad(P5) === 0, JSON.stringify(P5));
   // Spec run 048518d: the first edit (applied to a copy) waited for the whole hang, and an idle hanging target hangs LEDGE_HANG_MAX (300) updates,
@@ -6823,7 +6823,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     out.map = JSON.stringify(tryVal(() => { g.settings.bindings = { pad: { grab: [4] } }; const m = g.opt('activePadMap')(); return [m.grab, m.attack, m.jump]; }) || null);
     return out;
   });
-  todo('M1-INP-02c: settings.bindings.pad = { jump: [0], attack: [3] } makes pad button 0 jump (no attack) and button 3 jab, button 2 still neutral B; sanitizeSettings keeps pad lists of 1-4 integer buttons 0-15 except 6, 7, 9 and drops the rest; activePadMap() = the layout with the pad bindings applied',
+  check('M1-INP-02c: settings.bindings.pad = { jump: [0], attack: [3] } makes pad button 0 jump (no attack) and button 3 jab, button 2 still neutral B; sanitizeSettings keeps pad lists of 1-4 integer buttons 0-15 except 6, 7, 9 and drops the rest; activePadMap() = the layout with the pad bindings applied',
     !!r && r.b0.jumpsquat > 0 && !r.b0.atk && r.b3 === 'jab' && r.b2 === 'nspecial' && r.keep === '{"attack":[3,4],"jump":[0]}' && r.drop === '{}' && r.round === '{"grab":[4]}' && r.map === '[[4],[0],[1,3]]', JSON.stringify(r));
 }
 

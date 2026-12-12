@@ -1,3 +1,9 @@
+## 2026-12-12T17:32:26-06:00 [REVIEW] verify run, reviewed 0df3eb2
+- Health OK (index.html 3426 lines, `REVIEWER=1 bash tools/check.sh` OK), no DEV_RULES violations; tests 804/804, 6 open TODO lines.
+- Verified M1-CPU-06c (a196380; section 229: level 10 19/20, level 7 10/20, section 200 holds) and M1-INP-02c (d181910; section 236); both promoted to check() and removed from tools/pass-order.txt; ROADMAP M1-CPU-06 DONE.
+- No rejected edit files. Both lanes still have open items (Benjamin M1-CPU-07b, 07c; Lucas M1-INP-02d, 02e), so nothing moved from the Backlog; 2 [READY] left (115, 116).
+- For the spec run: the Backlog is at 2 of 6; proposals/rejected/M1-ART-01a.md was rejected by CI.
+
 ## 2026-12-12T17:16:45-06:00 [IMPLEMENT] M1-INP-02c
 - Added PAD_BIND_ACTIONS and activePadMap for pad rebinding
 - Sanitize settings.bindings.pad with button list validation
