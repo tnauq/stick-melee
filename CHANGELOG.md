@@ -1,3 +1,9 @@
+## 2026-12-12T11:16:01-06:00 [IMPLEMENT] M1-CPU-04b
+- Add CPU_DD dice, DD_MIN=40, DD_COOL=90 constants for level >=7 dash-dance at edge of range
+- Insert dash-dance window logic in cpuThink neutral branch (end on close/air, stick flip every 8, cooldown, dice)
+- TODO: M1-CPU-04b: level 10 >=25%, level 7 >=10% initial dash 80-220 away in first 120 updates from 185; every trial within 90 in 200; level 5 <5%
+- Deviation: none
+
 ## 2026-12-12T10:32:09-06:00 [REVIEW] verify run, reviewed 5d42274
 - Health OK (`REVIEWER=1 bash tools/check.sh`, index.html 3373 lines); tests 793/793; no DEV_RULES violations.
 - M1-CPU-06a VERIFIED b416ba3 (level 9 31/40, level 10 39/40 ledge hogs, no stock lost); TODO line promoted to check(). No rejected edit files.
