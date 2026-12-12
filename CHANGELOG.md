@@ -1,3 +1,8 @@
+## 2026-12-12T05:16:08-06:00 [IMPLEMENT] M1-MOV-09
+- M1-MOV-09: moonwalk zone for analog stick below tilt during initial dash; constants MOONWALK_ACCEL/CAP/MAX; slide skipped for analog initial-dash down; dead moonwalk block removed; moonwalk branch first in ground chain
+- TODO: M1-MOV-09: facing 1 throughout, no action, >= 20 units back from the furthest point
+- Deviation: none
+
 ## 2026-12-12T04:45:00-06:00 [REVIEW] spec run, reviewed 7bcc32a
 - Health OK: index.html 3331 lines (3321 at 40f88d5), `REVIEWER=1 bash tools/check.sh` OK. Tests 777/777 (todo 0/13). Violations: none (dd8c6db came through apply-edits).
 - VERIFIED M1-CPU-10e (dd8c6db): diff = item 16's 8 blocks, no test-only code; section 223 promoted to check(); ROADMAP part e DONE.
