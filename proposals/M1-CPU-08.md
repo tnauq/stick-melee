@@ -16,4 +16,4 @@ Edit sites: cpuThink in view/index-09.txt, CPU_LEVELS10 in view/index-08.txt.
     name, aggro: lerp(aLo.aggro, aHi.aggro), tech: lerp(aLo.tech, aHi.tech),
 >>>>>>> ANCHOR
 
-# CI CHECK 2026-12-11T18:18:54-06:00 OK (2 anchors unique, M1-CPU-08 is TODO; whitespace of 1 anchor(s) corrected to index.html)
+# CI CHECK 2026-12-11T18:20:30-06:00 OK (2 anchors unique, M1-CPU-08 is TODO)
