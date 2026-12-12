@@ -1,3 +1,8 @@
+## 2026-12-12T06:17:51-06:00 [IMPLEMENT] M1-CPU-09a
+- M1-CPU-09a: level >= 7 CPU prefers roll/jump on covered ledge (LEDGE_COVER_X = 90)
+- TODO: M1-CPU-09a: covered level 9: ledgeroll + ledgejump 40 / 40; level 3 still getup / attack; uncovered level 10 uses all four
+- Deviation: none
+
 ## 2026-12-12T06:16:06-06:00 [IMPLEMENT] M1-CPU-08b
 - Level >= 8 CPU shield-drops through a soft platform onto a target below (stick in SHIELD_DROP_Y band ~0.7)
 - TODO: M1-CPU-08b: levels 8 and 10: 40 / 40 drops straight out of shield within 2 updates; level 5 <= 10 / 40
