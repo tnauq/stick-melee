@@ -1,3 +1,8 @@
+## 2026-12-12T16:15:59-06:00 [IMPLEMENT] M1-CPU-04c
+- M1-CPU-04c: level >= 8 CPU wavedashes out of shield after a blocked hit (CPU_WDOOS dice, jump then airdodge away on first airborne)
+- TODO: M1-CPU-04c: level 10 >= 24/40, level 8 6-26/40 wavedashes; level 5 never
+- Deviation: none
+
 ## 2026-12-12T15:35:39-06:00 [REVIEW] verify run, reviewed 20bc071
 - Health OK: index.html 3409 lines, `REVIEWER=1 bash tools/check.sh` OK, no DEV_RULES violations. Tests 800/800.
 - M1-CPU-07a VERIFIED 9a66903 (level 10 19/20, level 8 11/20, level 5 3/20), promoted to check(), pass-order line dropped.
