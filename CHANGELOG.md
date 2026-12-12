@@ -1,3 +1,9 @@
+## 2026-12-12T01:32:02-06:00 [REVIEW] verify run, reviewed 8dc2514
+- Health OK; tests 771/771 (todo 0/12); browser check OK; no DEV_RULES violations since e17af88; no rejected edit files.
+- VERIFIED M1-CPU-10b (f4edc2d): 45.0 none / 57.7 in / 32.3 out in cpuMode stand and cpu; section 214 promoted to check().
+- Open: Benjamin M1-CPU-10c (anchors occur once); Lucas M1-ART-02b, M1-MOV-09, M1-CPU-09a (idle in the last implementer run 7631f6a). Nothing moved from the Backlog; 6 [READY].
+- For the spec run: the training pause menu already scrolls by 7 px at 667x375 (10 buttons, scrollHeight 382); M1-CPU-10c and -10e add one button each (p-oos, p-rec), so check the menu still works by touch there.
+
 ## 2026-12-12T01:16:35-06:00 [IMPLEMENT] M1-CPU-10b
 - Added training.di option ('cpu'/'none'/'in'/'out') for practising DI angles on the training CPU
 - TODO: section 214 M1-CPU-10b: training DI option (in > none+5, out < none-5, none=45.0; p-di cycles, resets)
