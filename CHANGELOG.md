@@ -1,3 +1,8 @@
+## 2026-12-12T06:16:06-06:00 [IMPLEMENT] M1-CPU-08b
+- Level >= 8 CPU shield-drops through a soft platform onto a target below (stick in SHIELD_DROP_Y band ~0.7)
+- TODO: M1-CPU-08b: levels 8 and 10: 40 / 40 drops straight out of shield within 2 updates; level 5 <= 10 / 40
+- Deviation: none
+
 ## 2026-12-12T05:31:53-06:00 [REVIEW] verify run, reviewed 377f606
 - Health OK (index.html 3341 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 779/779, todo 0/11.
 - VERIFIED M1-MOV-09 (1c02335): 62 units back, facing kept, no slide. VERIFIED M1-CPU-04a (3624950): L-cancels of 100 dairs 0 / 50 / 77 / 98 / 99 at levels 5 / 7 / 8 / 9 / 10. Both tests promoted to check() and dropped from tools/pass-order.txt (M1-CPU-08b now has no open dependency).
