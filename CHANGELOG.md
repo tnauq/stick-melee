@@ -1,3 +1,10 @@
+## 2026-12-11T23:12:48-06:00 [IMPLEMENT] M1-CPU-10a
+- Added training.tech option (cpu/none/place/left/right) for CPU tumble tech practice
+- Added TRAINING_TECH constant, p-tech button, menu entry, startMatch reset, bindTap cycle
+- In onLand tumble branch, training CPU uses the option instead of random roll (cpuTech line kept for non-training)
+- TODO: M1-CPU-10a: 20/20 for each of left/right/place/none; default cpu, p-tech steps to none with label, startMatch resets, TRAINING_TECH, MENU_ITEMS.paused
+- Deviation: none
+
 ## 2026-12-11T22:30:00-06:00 [REVIEW] verify run, reviewed 1014e4b
 - Health OK (index.html 3260 lines, no DEV_RULES violations); tests 763/763 (5 TODO lines promoted), todo 0/9.
 - Verified: M1-HIT-04c (c9d5dd4), M1-HUD-04d (7c751e5); tools/browser-check.js OK, training pause menu fits 844x390 / 667x375. M1-HUD-04 is DONE.
