@@ -1,22 +1,23 @@
 # Stick Melee Review
-Reviewed commit: 7bcc32a   Review time: 2026-12-12T04:45:00-06:00   Run: spec
+Reviewed commit: 377f606   Review time: 2026-12-12T05:31:53-06:00   Run: verify
 Last spec run: 7bcc32a
-Health: OK (index.html 3331 lines, was 3321 at 40f88d5; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 777/777 (node tests/sim.js; todo 0/13 open lines: sections 213, 215, 217-220, 224-227 TODO-FAIL as expected)
-Roadmap: M0 48/49, M1 110/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-CPU-10 part e DONE; parts a-e done, f [READY])
-DEV_RULES violations since 40f88d5: none (dd8c6db came through apply-edits; no other commits besides state / review).
+Health: OK (index.html 3341 lines, was 3331 at 7bcc32a; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 779/779 (node tests/sim.js; todo 0/11 open lines, all TODO-FAIL as expected)
+Roadmap: M0 48/49, M1 111/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10 (M1-MOV-09 DONE; M1-CPU-04 part a DONE)
+DEV_RULES violations since 7bcc32a: none (3624950 and 1c02335 came through apply-edits; no other commits besides state / review).
 Backlog: 6 [READY] (90, 107, 104, 105, 101, 106).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
 | M1-CPU-10e (item 16) | VERIFIED dd8c6db | Diff = item 16's 8 blocks exactly, no test-only code. Section 223 TODO-PASS (stand / cpu, 100 / 160 off: high lands on the stage, lowest feet 11 below, peak 138 above; low dips to 108 below, then the stage), promoted to check(); the guard (default dummy falls) passes. The identical numbers for 100 and 160 are real (re-traced: x paths differ, the vertical arcs are the same). Seam: a dummy with Recover set that catches the ledge goes back to its cpuMode there (a stand dummy hangs until the ledge timer): acceptable for training. |
-| M1-MOV-09 (item 13) | open | Section 213 TODO-FAIL at 7bcc32a; the corrected spec (verify run 40f88d5) has had no new edit file yet. |
+| M1-MOV-09 (item 13) | VERIFIED 1c02335 | Diff = item 13's 4 blocks, no test-only code. Section 213 passes (22 forward, 62 back, facing 1, no action) and is now check(); guard and section 32 pass. |
+| M1-CPU-04a (item 17) | VERIFIED 3624950 | Diff = item 17's 2 blocks, no test-only code. Section 218 passes (L-cancels of 100: level 5 0, 7 50, 8 77, 9 98, 10 99; 0 air dodges, 0 cut aerials) and is now check(). |
 | M1-CPU-09a (item 14) | open | Section 215 TODO-FAIL at 7bcc32a (covered level 9: getup 7, attack 8 of 40); no edit file in the last 2 implementer runs (Lucas idle). The spec is 2 small blocks: unchanged, both SEARCH texts once at 7bcc32a. |
 | Draft M1-CPU-06a (Harper) | reviewed -> Backlog 104 [READY] | Core right (cpuThink, ledge hog from the stage). Rewritten: a walk teeters at the edge (probe), so the CPU dashes off and the recovery branch drifts it back for HOG_DRIFT updates (else it double-jumps away at once); a dice per recovery (CPU_HOG); the ledge branch holds the ledge while the target is below; the draft's index-08 anchor (COMBO_DI_KB) is item 14's line, moved to `const CPU_LEVELS10 = [];`. Test section 224. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M1-CPU-04a (item 17) -> M1-CPU-08b (item 18) -> M1-CPU-10d (item 19); Lucas = M1-MOV-09 (item 13), M1-CPU-09a (item 14); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = M1-CPU-08b (item 18) -> M1-CPU-10d (item 19); Lucas = M1-CPU-09a (item 14); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: 7bcc32a (items 13, 14, 17-19; every SEARCH text re-checked once with `grep -cF` at 7bcc32a). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3, the CPU damage check section 200), G2 (all fuzzes), G3 / G4 for item 19's p-cpumode button. The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. Edit sites: item 13 = `const groundFriction` (index-01), the slide condition and the ground-movement chain of controlPlayer (index-06); item 14 = the COMBO_DI_KB line (index-08), the ledge branch's `if (c.ledgeT >= M.ledgeWait)` line (index-09); item 17 = `function cpuLv()` (index-08) and cpuThink's last line (index-09); item 18 = the neutral branch's `if (M.shield && c.onGround)` line (index-09); item 19 = the dummy branch's `mode === 'attack'` line (index-09) and the p-cpumode `modes` line (index-11). No two items replace the same line.
 Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-10b (f4edc2d) and the older DONE items above are verified: do not resubmit them. Open this pass: items 13, 14, 17, 18, 19.
@@ -40,36 +41,7 @@ Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-1
 ### 11. M1-ART-02b: DONE 90c0da7 (verified at verify run dcdab20; do not resubmit) - electric skeleton flicker
 ### 12. M1-CPU-10b: DONE f4edc2d (verified at verify run 8dc2514; do not resubmit) - training DI option
 
-### 13. M1-MOV-09: moonwalk (ROADMAP M1-MOV-09; spec run 8c9e894; section 213; reviewer decision on the slide conflict; moved from Backlog 96 at spec run e17af88)
-- Lane: Lucas | After: none (all 4 SEARCH texts occur once at e17af88; edit sites: `const groundFriction = 0.78;` in `view/index-01.txt`; the slide condition and the ground-movement branch of controlPlayer in `view/index-06.txt`; no open item or other [READY] item touches these lines; all SEARCH texts once at 8c9e894)
-- Why: section 213 at 8c9e894: a touch-stick rotation (1, 0) x2, (0.7, 0.7), (0, 1), (-0.7, 0.7) x16 during Stick's initial dash starts `slide` on the (0.7, 0.7) update (downEdge with |vx| >= 0.7 x dash); without the slide, (0, 1) ends the dash (mx 0) and (-0.7, 0.7) starts a dash-back that turns the player around. The existing moonwalk block inside the dash branch can never run (facing is flipped to `dir` just before it). Decision: an analog stick below STICK.tilt during an initial dash is the moonwalk zone.
-- Change (4 blocks):
-  1. `view/index-01.txt`. SEARCH `const groundFriction = 0.78;` -> REPLACE with the original line followed by `const MOONWALK_ACCEL = 1.5, MOONWALK_CAP = 0.5, MOONWALK_MAX = 20;   // M1-MOV-09: backward accel per update, top speed x dash, longest moonwalk in updates (estimate, GDD deviations "Moonwalk")`
-  2. `view/index-06.txt`. SEARCH `  if (inp.downEdge && p.onGround && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && Math.abs(p.vx) >= p.s.dash * 0.7) {` -> REPLACE `  if (inp.downEdge && p.onGround && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && Math.abs(p.vx) >= p.s.dash * 0.7 && !(inp.analog && p.dashT > 0 && !p.running)) {   // M1-MOV-09: an analog down during an initial dash is a moonwalk, not a slide`
-  3. Same chunk: delete the dead block. SEARCH these 6 lines exactly (6 / 8 / 8 / 8 / 6 spaces of indent) and REPLACE with nothing:
-     ```
-           // Moonwalk (M1-MOV-09): during initial dash, stick through down to opposite applies backward accel, keeps facing
-           if (p.dashT > 1 && inp.stickY > 0.35 && Math.sign(inp.stickX || 0) === -p.facing && Math.abs(inp.stickX || 0) > 0.25) {
-             const backDir = -p.facing;
-             p.vx += backDir * 1.35;   // stronger moonwalk accel
-             if (Math.abs(p.vx) > p.s.dash * 0.55) p.vx = Math.sign(p.vx) * p.s.dash * 0.55;
-           }
-     ```
-  4. Same chunk. SEARCH `    if (free && mx && p.running && dir !== p.facing) {` -> REPLACE with these lines (4 spaces of indent; the last one is the original condition turned into `} else if`):
-     ```
-         const mw = free && inp.analog && inp.down && p.dashT > 0 && !p.running;   // M1-MOV-09: moonwalk zone (analog stick in the lower half during an initial dash)
-         if (!mw) p.moonT = 0;
-         if (mw) {
-           p.turnT = 0; p.pivotReady = false;
-           if (++p.moonT >= MOONWALK_MAX) p.dashT = 0;   // the moonwalk ends with the dash
-           const back = Math.sign(inp.stickX || 0) === -p.facing && Math.abs(inp.stickX || 0) > 0.25;
-           if (back) p.vx = Math.max(-p.s.dash * MOONWALK_CAP, Math.min(p.s.dash * MOONWALK_CAP, p.vx - p.facing * MOONWALK_ACCEL));
-           else p.vx *= 0.5;
-         } else if (free && mx && p.running && dir !== p.facing) {
-     ```
-- Resubmit (verify run 40f88d5): the first edit file was rejected only for `STICK.tilt` in block 4 (test M0-INPUT-02b: controlPlayer must not read STICK). Block 4 now reads `inp.down` (= stickY > STICK.tilt); blocks 1-3 are unchanged.
-- Pitfall: (a) the moonwalk branch must come FIRST in the ground chain (block 4 puts it there): at (0, 1) mx is 0 and the old chain would end the dash; (b) do not touch `p.facing` or `p.dashT` (except at MOONWALK_MAX) inside it; (c) keyboard input (`inp.analog` false) keeps sliding: section 32 'Down while dashing = slide' must keep passing; analog down while RUNNING still slides (section 213 guard); (d) the CPU's input has `analog: true`, so a CPU never slides out of an initial dash either; that is intended.
-- Done when: section 213's `M1-MOV-09:` TODO line passes (facing 1 throughout, no action, >= 20 units back from the furthest point; the formula gives about 60) and its guard plus section 32 keep passing. G1, G2. Phone: a curved swipe through the bottom of the touch stick does it (the test uses the touch stick).
+### 13. M1-MOV-09: DONE 1c02335 (verified at verify run 377f606; do not resubmit) - moonwalk
 ### 14. M1-CPU-09a: the CPU avoids a covered ledge getup at level >= 7 (ROADMAP M1-CPU-09, part a; spec run 8c9e894; section 215; moved from Backlog 98 at spec run e17af88)
 - Lane: Lucas | After: none (both SEARCH texts occur once at e17af88; edit sites: the `const COMBO_DI_KB` line in `view/index-08.txt` and the ledge branch of cpuThink in `view/index-09.txt`; no open or [READY] item touches them; [READY] 97 edits another cpuThink line)
 - Why: section 215 at 8c9e894: cpuThink's ledge branch picks getup / roll / attack / jump uniformly at every level: with the opponent standing ready 45 units in from the ledge a level 10 CPU still got up 7 / 40 and ledge-attacked 10 / 40. ROADMAP M1-CPU-09: level >= 7 avoids covered options (roll or ledge jump when covered).
@@ -85,21 +57,7 @@ Items M1-CPU-10e (dd8c6db), M1-CPU-10c (d292777), M1-ART-02b (90c0da7), M1-CPU-1
 - Done when: section 215's `M1-CPU-09a:` TODO line passes (covered, level 9: ledgeroll + ledgejump 40 / 40; level 3 still getup / attack; uncovered level 10 uses all four; the test now uses level 9 for the covered case because [READY] 101 will make a covered level 10 CPU ledge-dash). G1, G2.
 ### 15. M1-CPU-10c: DONE d292777 (verified at verify run 40f88d5; do not resubmit) - training OoS option
 ### 16. M1-CPU-10e: DONE dd8c6db (verified at spec run 7bcc32a; do not resubmit) - training Recover option
-### 17. M1-CPU-04a: the CPU L-cancels by level (ROADMAP M1-CPU-04, part a; spec run e17af88; section 218; moved from Backlog 100 at spec run 7bcc32a)
-- Lane: Benjamin (chain, 1 of 3) | After: none (edit sites: `function cpuLv()` in `view/index-08.txt` and cpuThink's last line `  inp.shieldPressed = ...` in `view/index-09.txt`, both once at 7bcc32a; no other open item touches them)
-- Why: section 218 at e17af88: a CPU never presses shield during an aerial (the neutral branch needs attackFrame 0), so it never L-cancels: 0 / 100 dairs landing with lag at every level. ROADMAP M1-CPU-04: L-cancel rate 50 / 75 / 95 / 99% at levels 7 / 8 / 9 / 10.
-- Change (2 blocks):
-  1. `view/index-08.txt`. SEARCH `function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }` -> REPLACE with the original line followed by `const CPU_LCANCEL = [0, 0, 0, 0, 0, 0, 0.5, 0.75, 0.95, 0.99];   // M1-CPU-04a: L-cancel chance per aerial by level (ROADMAP M1-CPU-04)`
-  2. `view/index-09.txt` (the last line of cpuThink, 2 spaces of indent). SEARCH `  inp.shieldPressed = inp.shieldPressed || (inp.shield && !M.prevShield); M.prevShield = inp.shield;` -> REPLACE with these 5 lines followed by the original line:
-     ```
-       if (cpuEnabled && !dummy && c.attackFrame > 0 && c.attackAir && !c.onGround) {   // M1-CPU-04a: one L-cancel dice per aerial; one shield press when the feet will reach a platform top within about 4 updates
-         if (M.lcFor !== c.attackType) { M.lcFor = c.attackType; M.lcGo = cpuLevelNum() >= 7 && Math.random() < CPU_LCANCEL[cpuLevelNum() - 1]; }
-         const fall = c.vy + c.kbVy, feet = c.y + 40;
-         if (M.lcGo && fall > 0 && platforms.some(pl => c.x > pl.x - 4 && c.x < pl.x + pl.w + 4 && pl.y >= feet && pl.y - feet <= fall * 4)) { inp.shield = true; M.lcGo = false; }
-       } else M.lcFor = null;
-     ```
-- Pitfall: (a) `cpuLevelNum() >= 7 &&` before `Math.random()` keeps levels 1-6 from drawing a random number (their seeded tests stay identical); (b) press once (`M.lcGo = false`): a second press after the aerial ends would be an air dodge; (c) the original last line must stay last: it turns `inp.shield` into `shieldPressed`, which sets `lcancelT` in controlPlayer.
-- Done when: section 218's `M1-CPU-04a:` TODO line passes (100 dairs: level 5 0, level 7 35-65, level 8 60-90, level 9 >= 85, level 10 >= 95; no air dodge, no aerial cut short; CPU_LCANCEL). G1, G2, and the CPU damage check (section 200) keeps passing.
+### 17. M1-CPU-04a: DONE 3624950 (verified at verify run 377f606; do not resubmit) - CPU L-cancel rate by level
 ### 18. M1-CPU-08b: a level >= 8 CPU shield-drops through a soft platform onto a target below (ROADMAP M1-CPU-08, part b; spec run e17af88; section 217; moved from Backlog 99 at spec run 7bcc32a)
 - Lane: Benjamin (chain, 2 of 3) | After: M1-CPU-04a (no shared line: the edit site is the neutral branch's `    if (M.shield && c.onGround) inp.shield = true;` line in `view/index-09.txt`, once at 7bcc32a)
 - Why: section 217 at e17af88: a CPU shielding on the Battlefield left platform with the opponent 40-79 units across on the stage below leaves the platform straight out of its shield within 2 updates in only 3-4 / 40 trials at levels 5, 8 and 10 (the random 10% drop flick). ROADMAP M1-CPU-08: shield drop on platforms at level >= 8 (Melee: a soft down press in shield on a platform drops through).

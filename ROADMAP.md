@@ -548,7 +548,7 @@ spec: Air dodge collision with soft platforms: an air dodge moving downward or a
 done when: tests on all 3 battlefield platforms: a diagonal-down air dodge from 30 above lands and slides ≥ 20 units.
 
 ### M1-MOV-09 Moonwalk
-status: ASSIGNED e17af88 (Lucas, REVIEW item 13, was [READY] Backlog 96, spec run 8c9e894, section 213. Reviewer decision (owner decision 33) on the slide conflict: an ANALOG stick in the lower zone (stickY > STICK.tilt) during an initial dash is the moonwalk zone: no slide, the dash does not end, facing kept; keyboard down while dashing and analog down while RUNNING still slide (section 32 / 213 guards). Harper's draft proposals/rejected/20261212-021633-M1-MOV-09.md failed CI (ANCHOR markers).) Owner decision 34a: complete in M1.
+status: DONE 1c02335 (Lucas, REVIEW item 13, was [READY] Backlog 96, spec run 8c9e894, section 213. Reviewer decision (owner decision 33) on the slide conflict: an ANALOG stick in the lower zone (stickY > STICK.tilt) during an initial dash is the moonwalk zone: no slide, the dash does not end, facing kept; keyboard down while dashing and analog down while RUNNING still slide (section 32 / 213 guards). Harper's draft proposals/rejected/20261212-021633-M1-MOV-09.md failed CI (ANCHOR markers).) Owner decision 34a: complete in M1.
 area: move   deps: M1-MOV-01   size: S
 why: A Melee technique: during an initial dash, rotating the stick through the bottom to the other side keeps backward momentum while facing forward. It is owner-approved (competitive tech), low priority.
 spec: During `dash`, if the stick moves from the dash direction through down to the opposite side without crossing neutral, apply backward acceleration while keeping the dash pose and facing. The speed is capped by the fighter's dash speed × 0.5.
@@ -903,7 +903,7 @@ spec: `CPU_LEVELS` becomes 10 entries with tuned fields (aggro, tech, grab, shie
 done when: monotonic tests: for each of tech rate, recovery rate and damage dealt per minute vs an idle player, level n+1 ≥ level n (with a tolerance of 5%).
 
 ### M1-CPU-04 CPU uses movement tech (level ≥ 7)
-status: ASSIGNED 7bcc32a (part a M1-CPU-04a L-cancel rate by level = Benjamin, REVIEW item 17 (was [READY] Backlog 100), section 218. Part b M1-CPU-04b dash-dance at the edge of range = [READY] Backlog 107, spec run 7bcc32a, section 227 (reviewer decision, owner decision 33: a dice per DD_COOL updates at 90-200 apart starts a 40-89-update window, then the CPU approaches as before). Part c M1-CPU-04c wavedash out of shield = [READY] Backlog 105, spec run 7bcc32a, section 225.) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 7bcc32a (part a DONE 3624950: M1-CPU-04a L-cancel rate by level, Benjamin, REVIEW item 17 (was [READY] Backlog 100), section 218. Part b M1-CPU-04b dash-dance at the edge of range = [READY] Backlog 107, spec run 7bcc32a, section 227 (reviewer decision, owner decision 33: a dice per DD_COOL updates at 90-200 apart starts a 40-89-update window, then the CPU approaches as before). Part c M1-CPU-04c wavedash out of shield = [READY] Backlog 105, spec run 7bcc32a, section 225.) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-MOV-01, M1-TECH-01   size: M
 why: A Pro-level CPU must dash-dance in neutral, wavedash out of shield, and L-cancel.
 spec: Level ≥ 7: L-cancel rate 50/75/95/99% for levels 7/8/9/10. Dash-dance at the edge of the opponent's range. Wavedash OoS when shield is pressured at level ≥ 8.

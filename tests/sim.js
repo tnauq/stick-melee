@@ -6293,7 +6293,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     for (const [x, y] of seq) { g.setJoy(x, y); g.update(); maxX = Math.max(maxX, a.x); if (a.facing !== 1) faced = false; if (a.action) acts.add(a.action.type); }
     g.setJoy(0, 0); return { fwd: Math.round(maxX - x0), back: Math.round(maxX - a.x), faced, acts: [...acts], vx: +a.vx.toFixed(2) }; });
   const M = rot(16);
-  todo('M1-MOV-09: a touch-stick rotation during Stick\'s initial dash (2 updates at (1, 0), then (0.7, 0.7), (0, 1), 16 updates at (-0.7, 0.7)) moonwalks: facing stays 1 every update, no action starts (no slide), and the player ends >= 20 units behind the furthest point it reached',
+  check('M1-MOV-09: a touch-stick rotation during Stick\'s initial dash (2 updates at (1, 0), then (0.7, 0.7), (0, 1), 16 updates at (-0.7, 0.7)) moonwalks: facing stays 1 every update, no action starts (no slide), and the player ends >= 20 units behind the furthest point it reached',
     !!M && M.faced && M.acts.length === 0 && M.back >= 20, JSON.stringify(M));
   const run = tryVal(() => { const g = boot(); ground(g); const a = p(g, 0), main = g.platforms()[0]; a.x = main.x + 100; a.facing = 1; g.setJoy(0, 0); steps(g, 3);
     g.setJoy(1, 0); steps(g, 16); const running = !!a.running; g.setJoy(0.7, 0.7); g.update(); const act = a.action ? a.action.type : null; g.setJoy(0, 0); return { running, act }; });
@@ -6406,7 +6406,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { ok, n, cut, dodge, rates: g.opt('CPU_LCANCEL') }; });
   const R = {}; for (const L of [5, 7, 8, 9, 10]) R[L] = lc(L);
   const okR = (r, lo, hi) => !!r && r.n === 100 && r.ok >= lo && r.ok <= hi && r.cut === 0 && r.dodge === 0;
-  todo('M1-CPU-04a: over 100 dairs landing with lag, a CPU L-cancels 35-65 at level 7, 60-90 at level 8, >= 85 at level 9, >= 95 at level 10 and 0 at level 5, never air-dodging or ending the aerial early; CPU_LCANCEL is [0, 0, 0, 0, 0, 0, 0.5, 0.75, 0.95, 0.99]',
+  check('M1-CPU-04a: over 100 dairs landing with lag, a CPU L-cancels 35-65 at level 7, 60-90 at level 8, >= 85 at level 9, >= 95 at level 10 and 0 at level 5, never air-dodging or ending the aerial early; CPU_LCANCEL is [0, 0, 0, 0, 0, 0, 0.5, 0.75, 0.95, 0.99]',
     okR(R[5], 0, 0) && okR(R[7], 35, 65) && okR(R[8], 60, 90) && okR(R[9], 85, 100) && okR(R[10], 95, 100) && JSON.stringify(R[10].rates) === JSON.stringify([0, 0, 0, 0, 0, 0, 0.5, 0.75, 0.95, 0.99]),
     JSON.stringify(R));
 }

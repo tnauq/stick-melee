@@ -1,3 +1,9 @@
+## 2026-12-12T05:31:53-06:00 [REVIEW] verify run, reviewed 377f606
+- Health OK (index.html 3341 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 779/779, todo 0/11.
+- VERIFIED M1-MOV-09 (1c02335): 62 units back, facing kept, no slide. VERIFIED M1-CPU-04a (3624950): L-cancels of 100 dairs 0 / 50 / 77 / 98 / 99 at levels 5 / 7 / 8 / 9 / 10. Both tests promoted to check() and dropped from tools/pass-order.txt (M1-CPU-08b now has no open dependency).
+- No rejected edit files. No Backlog moves (both lanes still have open items); 6 [READY] left.
+- For the spec run: the rejected draft proposals/rejected/20261212-111853-M1-CPU-06b.md.
+
 ## 2026-12-12T05:19:32-06:00 [IMPLEMENT] M1-CPU-04a
 - CPU L-cancel chance by level (CPU_LCANCEL array, 50/75/95/99% at 7-10)
 - In cpuThink, one dice per aerial, shield press when feet will hit platform within ~4 updates
