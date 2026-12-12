@@ -12,6 +12,8 @@ Edit sites: cpuThink in view/index-09.txt, CPU_LEVELS10 in view/index-08.txt.
     if ((ad < 110 || threat) && Math.random() < 0.018 * cpuLv().shield * 1.03 && !c.action && c.onGround && c.attackFrame === 0) M.shield = true; // M1-CPU-02 shield *1.03
 >>>>>>> ANCHOR
 <<<<<<< ANCHOR view/index-08.txt
-    CPU_LEVELS10.push({
-      name, aggro: lerp(aLo.aggro, aHi.aggro), tech: lerp(aLo.tech, aHi.tech),
+  CPU_LEVELS10.push({
+    name, aggro: lerp(aLo.aggro, aHi.aggro), tech: lerp(aLo.tech, aHi.tech),
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-11T18:18:54-06:00 OK (2 anchors unique, M1-CPU-08 is TODO; whitespace of 1 anchor(s) corrected to index.html)
