@@ -17,3 +17,5 @@ const ATTACK_ARMS = {
   if (!p.onGround) {
     if (p.helpless) return pose(ARM_POSES.helpless);
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-12T16:16:58-06:00 OK (2 anchors unique, M1-ART-01a is TODO)
