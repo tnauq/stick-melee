@@ -1,3 +1,10 @@
+## 2026-12-12T15:35:39-06:00 [REVIEW] verify run, reviewed 20bc071
+- Health OK: index.html 3409 lines, `REVIEWER=1 bash tools/check.sh` OK, no DEV_RULES violations. Tests 800/800.
+- M1-CPU-07a VERIFIED 9a66903 (level 10 19/20, level 8 11/20, level 5 3/20), promoted to check(), pass-order line dropped.
+- M1-CPU-06c rejected: its TODO passes on a copy (20/20, 11/20), but CPU damage (section 200) falls to level 10 = 1.26x level 1 (needs 1.3x) because the CPU waits while the target hangs. Marked Needs spec run (REVIEW item 27).
+- Fixed a stale MENU_IDS list in tests/sim.js (training and Controls buttons missing), the edit's other failure (pad menu fuzz bad=6 -> 0).
+- [READY] 3 left (112-114); nothing moved (Benjamin still holds 06c, Lucas holds 04c).
+
 ## 2026-12-12T15:15:23-06:00 [IMPLEMENT] M1-CPU-07a
 - M1-CPU-07a: level >= 8 CPU tech-chases with grab at predicted end spot after reactFrames, as intangibility ends
 - TODO: M1-CPU-07a: level 10 >= 13/20, level 8 6-17/20 caught within 8 updates of intangibility end; level 5 <= 5/20

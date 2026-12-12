@@ -1699,7 +1699,7 @@ function movePoseTrace(fighter, type, frames = 30) {
 // ---------- 42. Gamepad menu navigation (VERIFIED at ca00040, c93fdb8) ----------
 // Stick / D-pad up-down moves a highlight (class 'sel') over the visible buttons of the title, pause and game-over screens;
 // A (button 0) presses it, B (button 1) resumes from pause. pollPadButtons() runs once per animation frame in the game.
-const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-menu', 'o-rematch', 'o-menu'];
+const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-controls', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu', 'o-rematch', 'o-menu', 'c-set', 'c-reset', 'c-back'];
 {
   const g = bootPad(); const poll = () => tryVal(() => g.opt('pollPadButtons')()) , sel = () => MENU_IDS.filter(id => g.el(id).classList.contains('sel'));
   const press = (i, n = 1) => { for (let k = 0; k < n; k++) { g.btn(i, true); poll(); g.btn(i, false); poll(); } };
@@ -6728,7 +6728,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   });
   const tcN = L => { const o = {}; for (let k = 0; k < 20; k++) { const r = tcRun(L, k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
   const T5 = tcN(5), T8 = tcN(8), T10 = tcN(10);
-  todo('M1-CPU-07a: when the opponent 80-175 units away techs in place or tech-rolls toward / away, a level 10 CPU grabs or hits it within 8 updates of the end of its intangibility in >= 13 / 20 trials and a level 8 CPU in 6-17 / 20; CPU_TECHCHASE is [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9] and TC_GAP is 30',
+  check('M1-CPU-07a: when the opponent 80-175 units away techs in place or tech-rolls toward / away, a level 10 CPU grabs or hits it within 8 updates of the end of its intangibility in >= 13 / 20 trials and a level 8 CPU in 6-17 / 20; CPU_TECHCHASE is [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9] and TC_GAP is 30',
     (T10.chase || 0) >= 13 && (T8.chase || 0) >= 6 && (T8.chase || 0) <= 17 && !T10.err && !T8.err && JSON.stringify(tryVal(() => boot().opt('CPU_TECHCHASE'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9]) && tryVal(() => boot().opt('TC_GAP')) === 30, JSON.stringify({ T8, T10 }));
   check('M1-CPU-07a (guard): a level 5 CPU in the same setup catches the tech in <= 5 / 20 trials', (T5.chase || 0) <= 5 && !T5.err, JSON.stringify(T5));
 }
