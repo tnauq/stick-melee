@@ -1,18 +1,19 @@
 PROPOSAL: M1-CPU-06c
 Lane: Lucas | After: none
-Why: section (new): a level >= 7 CPU does not punish an opponent hanging on the ledge. In cpuThink neutral branch (view/index-09.txt), when t.ledge is true the CPU still approaches as normal or reacts to offstageThreat, never waiting 40-80 units in to attack the getup/roll end position (ROADMAP M1-CPU-06 "stand and punish the ledge getup").
-Change: in the neutral branch of cpuThink, after the movement/jump dice and before the soft-platform drop, add a check: if (cpuLevelNum() >= 7 && t.ledge && c.onGround) { const corner = ledgeSide(t) < 0 ? stage.x : stage.x + stage.w; const ideal = corner + -ledgeSide(t) * 60; cpuStick(inp, Math.sign(ideal - c.x) || 1, 0); if (Math.abs(c.x - ideal) < 25 && Math.random() < 0.15) { cpuStick(inp, Math.sign(t.x - c.x) || 1, 0); inp.attackPressed = true; } } // M1-CPU-06c: wait ~60 in, attack getup/roll
-Data: 40-80 units estimate (GDD deviations; closest to LEDGE_COVER_X=90); 0.15 attack chance estimate from existing aggro dice.
-Pitfall: do not override the recovery or ledge (own) branches; only in the final neutral else-if; use existing stage / ledgeSide / t.ledge.
-Done when: a test with training dummy on the ledge (cpuMode stand, human hangs): level 7+ CPU stays 40-80 from the corner for >= 30 updates and lands an attack (jab/ftilt) within 80 updates of the dummy leaving by getup or roll; level 5 never.
-Edit sites: only the neutral branch of cpuThink (view/index-09.txt); no overlap with open items 21/22 (their anchors are dummy branch and later comment).
+Why: In cpuThink (view/index-09.txt), when the opponent is on the ledge (t.ledge), the CPU treats it like a grounded target and approaches or attacks from the neutral branch without specific positioning to punish the getup/roll. No dedicated logic for standing 40-80 units in and attacking the end position of getup/roll.
+Change: In the main neutral branch of cpuThink, after computing dist/ad/dir, if cpuLevelNum() >= 7 && t.ledge && !c.ledge && c.onGround, compute the ledge corner, set desired position 40-80 units toward stage center from the corner, stick toward that position if not there, and if close enough and opponent ledgeT high, attack (ftilt or grab) toward the expected getup spot. Use estimate distances from ROADMAP.
+Data: 40-80 units estimate from typical Melee ledge trap spacing (SmashWiki ledge trapping, no exact numbers found). Attack on ledgeT > 40 estimate for getup timing.
+Pitfall: Overriding the recovery or self-ledge branch; must check !c.ledge and only in neutral. Don't jump offstage.
+Done when: With a training dummy on the ledge (section to be added), level >=7 CPU positions 40-80 in and attacks within 60 updates of dummy starting getup; level 6 does not specially position. No self-destruct.
+Edit sites: cpuThink in view/index-09.txt (neutral branch after dist computation). Does not overlap M1-CPU-10f (dummy modes) or M1-CPU-04b (dash-dance in same branch but different condition).
 <<<<<<< ANCHOR view/index-09.txt
-    if (ad > 190 || offstageThreat || recovering || deepOff) cpuStick(inp, dir, 0);
-    else if (ad > 70) cpuStick(inp, dir * 0.5, 0);   // walk (below STICK.smash: no dash; below 0.8: teeters at edges)
-    else if (c.onGround && c.facing !== dir) cpuStick(inp, dir * 0.5, 0);   // turn toward the target
-    if (Math.random() < 0.018 && c.onGround && ad > 70 && ad < 220) {
+    const dist = t.x - c.x;
+    const ad = Math.abs(dist);
+    const dir = Math.sign(dist) || 1;
+    if (M.jumpHold > 0) { M.jumpHold--; inp.jump = true; }
 >>>>>>> ANCHOR
 <<<<<<< ANCHOR view/index-09.txt
-    // M1-CPU-01b2b: target below while standing on a soft platform: flick the stick down to drop through (no jump, no attack this update)
-    if (c.onGround && c.onSoft && t.y > c.y + 30 && ad < 160 && !inp.jumpPressed && Math.random() < 0.1) { cpuStick(inp, 0, 1); inp.dropFlick = true; }
+  } else if (cpuEnabled && c.ledge && !c.action) {
+    if (M.ledgeWait < 0) M.ledgeWait = 10 + Math.floor(Math.random() * 30);
+    const corner = ledgeSide(c) < 0 ? stage.x : stage.x + stage.w;   // M1-CPU-09a: the ledge corner; the stage is on the -ledgeSide(c) side
 >>>>>>> ANCHOR
