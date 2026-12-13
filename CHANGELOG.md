@@ -1,3 +1,10 @@
+## 2026-12-13T11:19:35-06:00 [IMPLEMENT] M1-CPU-08c
+- Added CPU_OOS dice and cpuOosGrab for level >=5 OoS grab after blocking unsafe move (left frames >=8, in range, facing)
+- In cpuThink, on first update after shieldstun, prefer oosGo grab over wavedash if conditions met
+- On oosGo, press shield + grab once
+- TODO: M1-CPU-08c: level 10 >=36/40 grabs, level 8 >=26, level 5 10-30, level 4 0; CPU_OOS exact
+- Deviation: none
+
 ## 2026-12-13T11:13:38-06:00 [REVIEW] input latency audit (owner-requested), reviewed f24cd33
 - M0-INPUT-01 DONE: all 15 input paths are sampled by the next update and render (375 / 375). Numbers in GDD.md; tool tools/latency-check.js.
 - Over budget: attack / special buttons draw nothing until release (tap: update 3) or HEAVY_HOLD (held: update 8). Filed as M0-INPUT-03, needs an owner decision.
