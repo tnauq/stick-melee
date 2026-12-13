@@ -1,3 +1,9 @@
+## 2026-12-13T03:16:44-06:00 [IMPLEMENT] M3-A11Y-04c
+- sanitizeSettings accepts chargeToggle (default absent = off)
+- charge release uses toggle: next press fires instead of release, for human only
+- TODO: M3-A11Y-04c: chargeToggle keeps charging after release; next press fires with chargeMult > 1; auto-release still works
+- Deviation: none
+
 ## 2026-12-13T03:15:11-06:00 [IMPLEMENT] M3-SAVE-01a
 - Added SAVE_KEYS constants for sm.settings / sm.save / sm.profiles
 - Load falls back to old stickMeleeSettings key and migrates on save
