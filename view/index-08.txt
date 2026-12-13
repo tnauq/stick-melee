@@ -184,6 +184,17 @@ for (let n = 1; n <= 10; n++) {
     recoverFail: lerp(aLo.recoverFail, aHi.recoverFail), di: Math.round(Math.max(0, (n - 3) / 7) * 1000) / 1000, reactFrames   // M1-CPU-05: di = DI chance per hit (0 at 1-3, 1 at 10)
   });
 }
+const CPU_OOS = [0, 0, 0, 0, 0.5, 0.6, 0.7, 0.8, 0.9, 1], OOS_GRAB_LEFT = 8, OOS_GRAB_X = 50;   // M1-CPU-08c: out-of-shield grab dice by level (exact name; estimate, GDD deviations)
+function cpuOosGrab(c, t) {
+  let left = 0;
+  if (t.attackType) {
+    const d = atkData(t);
+    left = (d.startup || 0) + (d.active || 0) + (d.recovery || 0) - (t.attackFrame || 0);
+  } else if (t.action && t.action.type === 'landing') {
+    left = t.action.dur - t.action.t;
+  }
+  return left >= OOS_GRAB_LEFT && Math.abs(t.x - c.x) < OOS_GRAB_X && Math.abs(t.y - c.y) < 30 && c.facing === Math.sign(t.x - c.x) && Math.random() < CPU_OOS[cpuLevelNum() - 1];
+}
 const CPU_WDOOS = [0, 0, 0, 0, 0, 0, 0, 0.4, 0.6, 0.8];   // M1-CPU-04c: chance to wavedash out of shield after a blocked hit, by level (estimate, GDD deviations)
 function cpuLevelNum() {
   if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
