@@ -7133,7 +7133,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     else { let t = 0; while (a.pending && t < 120) { g.update(); t++; } out.autoAt = t; }
     return out; };
   const R = tryVal(() => ({ on: run(true, true), auto: run(true, false), off: run(false, false) }));
-  todo('M3-A11Y-04c: with settings.chargeToggle a charging smash keeps charging 10 updates after A is let go (state "charge") and the next A press fires it with chargeMult > 1; untouched it still fires by itself within 70 updates; without the toggle letting go fires it at once',
+  check('M3-A11Y-04c: with settings.chargeToggle a charging smash keeps charging 10 updates after A is let go (state "charge") and the next A press fires it with chargeMult > 1; untouched it still fires by itself within 70 updates; without the toggle letting go fires it at once',
     !!R && R.on.charging && R.on.after10 === 'charge' && !R.on.fired && R.on.fired2 && R.on.mult > 1 && R.auto.after10 === 'charge' && R.auto.autoAt <= 70 && R.off.charging && R.off.fired, JSON.stringify(R));
 }
 
@@ -7150,7 +7150,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     corrupt: withStore({ 'sm.settings': '{oops', 'sm.save': 'SAVE', 'sm.profiles': 'PROF' }, st => { const g = boot(1280, 720, { noStart: true }); g.opt('saveSettings')();
       return { lv: g.settings.cpuLevel === undefined || g.settings.cpuLevel === g.opt('SETTINGS_DEFAULTS').cpuLevel, ok: !!tryVal(() => JSON.parse(st['sm.settings'])), save: st['sm.save'], prof: st['sm.profiles'] }; }),
   }));
-  todo('M3-SAVE-01a: SAVE_KEYS = { settings: "sm.settings", save: "sm.save", profiles: "sm.profiles" }; an old stickMeleeSettings save loads (blood off, CPU level 7) and the next save writes sm.settings and removes the old key; sm.settings wins over the old key; a corrupted sm.settings boots with defaults, the next save rewrites it as valid JSON and sm.save / sm.profiles are untouched',
+  check('M3-SAVE-01a: SAVE_KEYS = { settings: "sm.settings", save: "sm.save", profiles: "sm.profiles" }; an old stickMeleeSettings save loads (blood off, CPU level 7) and the next save writes sm.settings and removes the old key; sm.settings wins over the old key; a corrupted sm.settings boots with defaults, the next save rewrites it as valid JSON and sm.save / sm.profiles are untouched',
     !!R && R.keys === '{"settings":"sm.settings","save":"sm.save","profiles":"sm.profiles"}' && R.migrate.blood === false && R.migrate.lv === 7 && R.migrate.newKey === 7 && R.migrate.oldGone
       && R.newWins === 3 && R.corrupt.ok && R.corrupt.save === 'SAVE' && R.corrupt.prof === 'PROF', JSON.stringify(R));
 }

@@ -1,3 +1,10 @@
+## 2026-12-13T03:35:00-06:00 [REVIEW] verify run, reviewed c9c7c36
+- Health OK (index.html 3480 lines; no DEV_RULES violations). Tests 822/822.
+- Verified: M3-SAVE-01a (09f3375), M3-A11Y-04c (c19f178); promoted to check(), removed from tools/pass-order.txt. No rejected edit files.
+- Reviewer fix: the ROADMAP status lines of M1-ENG-02, M3-SAVE-01 and M3-A11Y-04 had lost their `status:` prefix (run at 5200829). This made CI reject Harper's M1-ENG-02d draft as "not a ROADMAP.md item" and dropped 3 items from the roadmap counts. Restored; M1-ENG-02d can be redrafted.
+- [READY] count: 0, nothing moved. Needs spec run: Benjamin empty, Lucas empty; proposals/M1-CPU-08c.md waits for review.
+- For the spec run: no menu row sets shieldToggle / chargeToggle / autoLCancel, so M3-A11Y-04 stays TODO.
+
 ## 2026-12-13T03:16:44-06:00 [IMPLEMENT] M3-A11Y-04c
 - sanitizeSettings accepts chargeToggle (default absent = off)
 - charge release uses toggle: next press fires instead of release, for human only

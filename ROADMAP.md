@@ -1098,7 +1098,7 @@ spec: Group the global constants in one `CONST` object. Each fighter's stats in 
 done when: grep finds no inline physics literal in `update()` except 0, 1 and −1.
 
 ### M1-ENG-02 State machine table
-TODO (M1-ENG-02c DONE 31375db, verify run at 5200829: endAttack(p), section 251; Harper drafts M1-ENG-02d, the defense family, next) Earlier: ASSIGNED 1887e79 (open: 42 = M1-ENG-02c, Lucas, section 251. M1-ENG-02b DONE c6af681; part 2 by family, reviewer plan: each family gets an exit function and its invariants in the fuzz; the guard invariants (state in STATES, no ledge on the ground, no shield with an attack / action / in the air, no jumpsquat in the air, ...) all hold at 0ee7808, section 242 check. M1-ENG-02b movement family exit at the end of simStep = Lucas, REVIEW item 37, section 242 TODO; M1-ENG-02c attack family endAttack(p) = REVIEW item 42, section 251; then defense / hit / ledge / grab families, one per pass (Harper drafts M1-ENG-02d next).) Earlier: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement) Owner decision 34a: complete in M1.
+status: TODO (M1-ENG-02c DONE 31375db, verify run at 5200829: endAttack(p), section 251; Harper drafts M1-ENG-02d, the defense family, next) Earlier: ASSIGNED 1887e79 (open: 42 = M1-ENG-02c, Lucas, section 251. M1-ENG-02b DONE c6af681; part 2 by family, reviewer plan: each family gets an exit function and its invariants in the fuzz; the guard invariants (state in STATES, no ledge on the ground, no shield with an attack / action / in the air, no jumpsquat in the air, ...) all hold at 0ee7808, section 242 check. M1-ENG-02b movement family exit at the end of simStep = Lucas, REVIEW item 37, section 242 TODO; M1-ENG-02c attack family endAttack(p) = REVIEW item 42, section 251; then defense / hit / ledge / grab families, one per pass (Harper drafts M1-ENG-02d next).) Earlier: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement) Owner decision 34a: complete in M1.
 area: eng   deps: -   size: L
 why: Player states are spread across flags (`action`, `attackType`, `ledge`, `helpless`, `hitstun`, `tumble`, `jumpsquat`, `pending`, `shielding`...). Adding 13 fighters on top of flags will produce impossible combinations.
 spec: A single `p.state` (exact) string from a documented list, with entry/exit functions and a transition table that lists which inputs each state accepts. Flags that remain must be derived or orthogonal (timers, counters). Migrate incrementally: one family of states per pass (movement, attacks, defense, hit, ledge, grab).
@@ -2384,7 +2384,7 @@ Echo: 20 versus matches with Stick, or a Classic clear with Stick. Glitch: Targe
 done when: tests: each condition triggers its unlock at the threshold and not one below; the new-challenger fight works; Unlock all unlocks every row.
 
 ### M3-SAVE-01 Save file and profiles
-ASSIGNED 5200829 (open: 44 = M3-SAVE-01a, Benjamin, section 250; left after it: sm.save contents, profiles, debounced writes, storage-full warning)
+status: TODO (part a M3-SAVE-01a DONE 09f3375, verify run at c9c7c36, section 250; left: sm.save contents, profiles, debounced writes, storage-full warning)
 area: save   deps: M0-SAVE-01   size: M
 why: Only `stickMeleeSettings` exists. Unlocks, records, stats, replays and named player profiles need a save format.
 spec: `localStorage` keys: `sm.settings`, `sm.save` (unlocks, records, counters), `sm.profiles` (named tags: up to 10, each with bindings, touch layout, preferred fighter). Replays in IndexedDB (M3-REP-01). Versioned with migrations. Writes are debounced and wrapped in try/catch (Safari private mode). A "storage full" warning if a write fails.
@@ -2467,7 +2467,7 @@ spec: UI scale 80%-150% for menus and HUD. Every screen must still fit at 667x37
 done when: browser-check at 150% at all sizes: no overlap, menus scroll.
 
 ### M3-A11Y-04 Hold-to-toggle and simplified inputs
-ASSIGNED 5200829 (part a DONE 6433e72, part b DONE 6d590c9; open: 43 = M3-A11Y-04c, Lucas, section 249)
+status: TODO (parts a DONE 6433e72, b DONE 6d590c9, c DONE c19f178 verify run at c9c7c36; left: no menu row sets shieldToggle / chargeToggle / autoLCancel, so a player cannot turn them on; needs a spec)
 area: a11y   deps: M1-INP-02   size: S
 spec: Options: shield toggle (tap to shield, tap again to release) instead of hold; charge-hold replaced by a toggle; "auto L-cancel" (marked as non-competitive; disabled in Competitive and online ranked). These help players with motor impairments.
 done when: tests: with toggle shield, one tap holds the shield for 120 frames.
