@@ -92,6 +92,7 @@ function sanitizeSettings(raw) {
   if (typeof raw.chargeToggle === 'boolean') out.chargeToggle = raw.chargeToggle;   // M3-A11Y-04c (default absent = off)
   if (typeof raw.autoLCancel === 'boolean') out.autoLCancel = raw.autoLCancel;   // M3-A11Y-04b (default absent = off)
   if (typeof raw.shieldToggle === 'boolean') out.shieldToggle = raw.shieldToggle;   // M3-A11Y-04a (default absent = off)
+  out.vol = {}; for (const k of ['master', 'music', 'sfx', 'voice']) { const v = raw.vol && raw.vol[k]; out.vol[k] = typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 100; }   // M3-AUD-04a: percent per bus
   if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
   out.flashes = ['normal', 'reduced', 'off'].includes(raw.flashes) ? raw.flashes : raw.reduceFlash === true ? 'off' : 'normal';   // M3-A11Y-02a
   if (Number.isFinite(raw.shake)) out.shake = Math.max(0, Math.min(100, Math.round(raw.shake)));   // percent
@@ -227,17 +228,35 @@ const SONGS = {   // MIDI note per 16th step, 0 = rest
   fd:          { bpm: 104, bass: [38, 0, 38, 45, 36, 0, 36, 43, 34, 0, 34, 41, 33, 0, 40, 45], lead: [62, 0, 0, 65, 64, 0, 0, 60, 62, 0, 65, 0, 69, 0, 67, 0] },
   title:       { bpm: 96,  bass: [40, 0, 47, 45, 43, 0, 41, 48, 40, 0, 45, 43, 47, 0, 41, 40], lead: [64, 0, 67, 0, 71, 69, 65, 0, 72, 0, 67, 64, 69, 0, 65, 67] },
 };
+const AUDIO = (() => {
+  let ac = null, buses = {};
+  function ctx() {
+    if (!ac) {
+      const C = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (!C) return null;
+      try {
+        ac = new C();
+        buses.master = ac.createGain(); buses.master.connect(ac.destination);
+        for (const k of ['music', 'sfx', 'voice']) { buses[k] = ac.createGain(); buses[k].connect(buses.master); }
+      } catch (e) { ac = null; return null; }
+    }
+    if (ac.state === 'suspended' && ac.resume) ac.resume();
+    const vol = settings.vol || {};
+    for (const k of ['master', 'music', 'sfx', 'voice']) if (buses[k]) buses[k].gain.value = (vol[k] == null ? 100 : vol[k]) / 100;
+    return ac;
+  }
+  return { ctx, buses };
+})();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
 const MUSIC = (() => {
   let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0;
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
   function ensure() {
     if (!MUSIC_VOLS[settings.music]) return null;
     if (!ac) {
-      const C = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
-      if (!C) return null;
-      try { ac = new C(); out = ac.createGain(); out.connect(ac.destination); } catch (e) { ac = null; return null; }
+      ac = AUDIO.ctx(); if (!ac) return null;
+      out = ac.createGain(); out.connect(AUDIO.buses.music);
     }
-    if (ac.state === 'suspended' && ac.resume) ac.resume();
+    AUDIO.ctx();   // resumes the context and applies settings.vol
     out.gain.value = MUSIC_VOLS[settings.music] * 0.25 * (duckT > 0 ? 0.4 : 1);
     return ac;
   }
