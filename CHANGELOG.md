@@ -1,3 +1,9 @@
+## 2026-12-12T22:34:10-06:00 [REVIEW] verify run, reviewed 40ad58b
+- Health OK (index.html 3456 lines, check.sh and browser-check.js OK); tests 815/815 after promotion; no DEV_RULES violations, no rejected edit files.
+- VERIFIED M3-A11Y-02b (9341b1e); promoted to check(), removed from tools/pass-order.txt; ROADMAP M3-A11Y-02 DONE.
+- Benjamin refilled: Backlog 118 -> item 39 (M3-A11Y-04a, anchors unique, TODO still failing). Lucas still has M1-ART-01b.
+- 5 [READY] left in the Backlog. Left for the spec run: draft proposals/M1-ENG-02d.md.
+
 ## 2026-12-12T22:13:33-06:00 [IMPLEMENT] M3-A11Y-02b
 - Added title menu buttons for flashes (Normal/Reduced/Off) and shake (100/50/0), with FIGHT! and Training on one row to fit layout
 - L-cancel/powershield flash drawn as white ring when flashes are off, instead of white body

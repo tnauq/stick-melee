@@ -2455,7 +2455,7 @@ spec: Player colours from a colourblind-safe 4-colour palette (e.g. Okabe-Ito ba
 done when: a colour-difference test under 3 simulated colour-vision types gives ΔE > 20 between every pair of player colours.
 
 ### M3-A11Y-02 Reduced flashing and screen shake
-status: ASSIGNED 0ee7808 (M3-A11Y-02a DONE 2bdb868; open: 36 = M3-A11Y-02b. Benjamin: items 35 = M3-A11Y-02a, 36 = M3-A11Y-02b, sections 240 / 241, specs from Backlog 115 / 116, anchors re-checked at 0ee7808). Earlier: TODO (spec run 048518d: [READY] Backlog 115 M3-A11Y-02a settings.flashes / settings.shake + flash limiter + shake scale, section 240; [READY] 116 M3-A11Y-02b title "Screen" row m-flash / m-shake + FIGHT / Training on one row + the L-cancel flash as a ring when off, section 241. The old settings.reduceFlash flag (M1-ART-04) reads as flashes "off")
+status: DONE 9341b1e (M3-A11Y-02a 2bdb868, M3-A11Y-02b 9341b1e, both verified; sections 240 / 241)
 area: a11y   deps: M1-ENG-03   size: S
 spec: `settings.flashes` (normal / reduced / off): reduced limits full-screen flashes to 3 per second and their brightness to 30%; off disables KO flashes and the white L-cancel flash (replaced by an outline). `settings.shake` 0-100%.
 done when: tests: in reduced mode no more than 3 flash events per 60 frames reach the renderer; shake 0 = zero camera offset.
@@ -2467,7 +2467,7 @@ spec: UI scale 80%-150% for menus and HUD. Every screen must still fit at 667x37
 done when: browser-check at 150% at all sizes: no overlap, menus scroll.
 
 ### M3-A11Y-04 Hold-to-toggle and simplified inputs
-status: TODO (spec run 0ee7808: [READY] Backlog 118 M3-A11Y-04a settings.shieldToggle (section 247), 119 M3-A11Y-04b settings.autoLCancel, humans only (section 248), 120 M3-A11Y-04c settings.chargeToggle (section 249); no menu buttons yet: they go to the settings screen M3-UI-02. Competitive turning off auto L-cancel comes with M3-RULE-01.) Earlier: TODO
+status: ASSIGNED 40ad58b (open: 39 = M3-A11Y-04a, Benjamin, section 247. [READY] Backlog 119 M3-A11Y-04b (section 248), 120 M3-A11Y-04c (section 249))
 area: a11y   deps: M1-INP-02   size: S
 spec: Options: shield toggle (tap to shield, tap again to release) instead of hold; charge-hold replaced by a toggle; "auto L-cancel" (marked as non-competitive; disabled in Competitive and online ranked). These help players with motor impairments.
 done when: tests: with toggle shield, one tap holds the shield for 120 frames.

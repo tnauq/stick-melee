@@ -6983,7 +6983,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     out.ring = { normal: ring('normal'), off: ring('off') };
     return out;
   });
-  todo('M3-A11Y-02b: the title m-flash button cycles normal -> reduced -> off -> normal (label "Flashes: Reduced"; an old reduceFlash flag reads "Flashes: Off" and the first tap gives normal and clears it), m-shake cycles 100 -> 50 -> 0 -> 100 (label "Shake: 50%"), both sit in MENU_ITEMS.menu between m-music and m-pad; with flashes off a flashing player keeps its own colour and gets a white ring',
+  check('M3-A11Y-02b: the title m-flash button cycles normal -> reduced -> off -> normal (label "Flashes: Reduced"; an old reduceFlash flag reads "Flashes: Off" and the first tap gives normal and clears it), m-shake cycles 100 -> 50 -> 0 -> 100 (label "Shake: 50%"), both sit in MENU_ITEMS.menu between m-music and m-pad; with flashes off a flashing player keeps its own colour and gets a white ring',
     !!R && /off/i.test(R.f0 || '') && R.f1[0] === 'normal' && R.f1[1] === false && /normal/i.test(R.f1[2]) && R.f2[0] === 'reduced' && /reduced/i.test(R.f2[1]) && R.f3 === 'off'
       && R.s1[0] === 50 && /50%/.test(R.s1[1]) && R.s3 === 100 && R.order[0] >= 0 && R.order[1] === R.order[0] + 1 && R.order[2] === R.order[0] + 2 && R.order[3] === R.order[0] + 3
       && R.ring.off.own > 0 && R.ring.off.white >= 1 && R.ring.normal.white > R.ring.off.white, JSON.stringify(R));
