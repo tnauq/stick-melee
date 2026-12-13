@@ -7231,7 +7231,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     } finally { A.recovery = old; } } catch (e) { return 'err'; } };
   const oosN = L => { const o = {}; for (let k = 0; k < 40; k++) { const r = oosRun(L); o[r] = (o[r] || 0) + 1; } return o; };
   seed = 25300; const O4 = oosN(4), O5 = oosN(5), O8 = oosN(8), O10 = oosN(10);
-  todo('M1-CPU-08c: after blocking an unsafe move (stand-in: ftilt with recovery 30), a level 10 CPU grabs the attacker out of shield within 15 updates of the shieldstun ending in >= 36 / 40 trials, level 8 in >= 26 / 40, level 5 in 10-30 / 40, level 4 in 0 / 40; CPU_OOS is [0, 0, 0, 0, 0.5, 0.6, 0.7, 0.8, 0.9, 1]',
+  check('M1-CPU-08c: after blocking an unsafe move (stand-in: ftilt with recovery 30), a level 10 CPU grabs the attacker out of shield within 15 updates of the shieldstun ending in >= 36 / 40 trials, level 8 in >= 26 / 40, level 5 in 10-30 / 40, level 4 in 0 / 40; CPU_OOS is [0, 0, 0, 0, 0.5, 0.6, 0.7, 0.8, 0.9, 1]',
     (O10.grab || 0) >= 36 && (O8.grab || 0) >= 26 && (O5.grab || 0) >= 10 && (O5.grab || 0) <= 30 && !O4.grab && (O4.noshield || 0) + (O4.nostun || 0) + (O4.err || 0) <= 4 &&
     JSON.stringify(tryVal(() => boot().opt('CPU_OOS'))) === JSON.stringify([0, 0, 0, 0, 0.5, 0.6, 0.7, 0.8, 0.9, 1]), JSON.stringify({ O4, O5, O8, O10 }));
 }

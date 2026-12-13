@@ -1,23 +1,24 @@
 # Stick Melee Review
-Reviewed commit: 1b01fbb   Review time: 2026-12-13T10:33:16-06:00   Run: verify
+Reviewed commit: 650f8d9   Review time: 2026-12-13T11:33:06-06:00   Run: verify
 Last spec run: 6cf8881
-Health: OK (index.html 3507 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 826/826 (node tests/sim.js; todo 0/3: items 46, 49 and [READY] 124)
-Roadmap: M0 48/49, M1 127/129, M2 0/70, M3 2/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 1802bd2: none (index.html changed only by apply-edits 391345c, cd3e404).
-Backlog short: 1 [READY] (was 2; 123 moved to item 49). Unblocked items exist, but this run's reviewer budget (owner decision 29) went to the 6 waiting drafts (4 rewritten into items 45-48, 1 into [READY] 123, 1 rejected), the M1-DEF-04b table and harness updates; the next five (M1-ENG-02e, M3-SAVE-02b, M3-AUD-04b, M3-STAT-01a, M3-ART-02a) are listed for Harper with the measurements and decisions each draft needs.
+Health: OK (index.html 3520 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 827/827 (node tests/sim.js; todo 0/2: items 49 and 50)
+Roadmap: M0 49/50, M1 128/129, M2 0/70, M3 2/64, M4 0/34, M5 1/17, P 0/10
+DEV_RULES violations since 1b01fbb: none (index.html changed only by apply-edits 6a56274).
+Needs spec run: Backlog empty (0 [READY]; Lucas has no next item after 49, Benjamin none after 50). Draft proposals/M1-ENG-02e.md (CI OK) waits for review.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 46 M1-CPU-08c | VERIFIED 6a56274 | Diff = the spec's 3 blocks, no test-only code. Section 253 passes (now a check()): grabs / 40 at levels 4, 5, 8, 10 = 0, 20, 35, 40. |
 | 45 M1-ENG-02d | VERIFIED 391345c | Diff = the spec's 8 blocks, no test-only code. Section 252 passes (now a check()): drained shield enters "shieldbreak" with shieldStun 0, shielding false; fuzz {}. |
 | 48 M3-SAVE-02a | VERIFIED cd3e404 | Diff = the spec's 2 functions. Section 255 was failing on a test bug (reviewer side): it read `g.settings` and sm.save after the later junk import had replaced them. Now snapshots first; passes (now a check()). |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 46 M1-CPU-08c; Lucas = 49 M3-AUD-04a; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = 50 M3-SAVE-01b; Lucas = 49 M3-AUD-04a; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: 6cf8881 (every SEARCH text of items 45-48 and of [READY] 123-124; item 49 rechecked at 1b01fbb checked with `grep -cF` (multi-line ones with a script) at 6cf8881: each occurs once; chunk names checked against view/MAP.md). Edit sites: item 45 = startAction, applyHit's 2 shield lines, commandGrab, the soft-platform drop, the 2 jump lines in controlPlayer, simStep's attack and leave-ground lines; item 46 = the CPU_WDOOS line and 2 places in cpuThink; item 47 = the #controls HTML, refreshControls, MENU_ITEMS.controls, the c-reset bindTap; item 48 = after saveSettings. No two items touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3 and sections 242 / 251, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-44 are DONE and verified: do not resubmit them. Open this pass: 46, 49.
+Items 1-44 are DONE and verified: do not resubmit them. Open this pass: 49, 50.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -192,7 +193,7 @@ Items 1-44 are DONE and verified: do not resubmit them. Open this pass: 46, 49.
 - Pitfall: (a) SAVE_KEYS must be defined above the load (block 1 puts it before SETTINGS_DEFAULTS); defining it next to saveSettings would leave it undefined when the load runs and every save would silently fall back to defaults; (b) never touch the `sm.save` / `sm.profiles` keys here; (c) keep the try / catch around every localStorage call (Safari private mode throws).
 - Done when: section 250's `M3-SAVE-01a:` TODO line passes. Sections 69 (settings sanitize) and 238 (bindings survive a reload) keep passing. G1, G8.
 
-### 46. M1-CPU-08c: a level >= 5 CPU grabs out of shield after blocking an unsafe move (ROADMAP M1-CPU-08, part c; Harper's draft proposals/done/M1-CPU-08c.md, rewritten at spec run 6cf8881; section 253)
+### 46. M1-CPU-08c: DONE 6a56274 (verified at verify run 650f8d9; do not resubmit) - a level >= 5 CPU grabs out of shield after blocking an unsafe move (ROADMAP M1-CPU-08, part c; Harper's draft proposals/done/M1-CPU-08c.md, rewritten at spec run 6cf8881; section 253)
 - Lane: Benjamin | After: none (M1-ENG-02d DONE 391345c)
 - Why: section 253 at 6cf8881: after blocking a move that leaves the attacker 25 frames of recovery 12 units away (stand-in: Stick's ftilt with recovery 30, set by the test), a level 4 / 5 / 8 / 10 CPU grabs it within 15 updates in 0 / 40 trials each. cpuThink's first update after a shieldstun only rolls the wavedash dice (M1-CPU-04c). ROADMAP M1-CPU-08: "if the opponent's move has more remaining frames than the CPU's fastest OoS option, punish with it (level >= 5)". The fastest option here is the shield grab: it connects on the 7th update after the shieldstun (section 257). Reviewer decision (owner decision 33, GDD deviations): the punish is a grab only, from live frame data the CPU knows (the blocked move), not from `view`.
 - Change (3 blocks):
@@ -235,6 +236,14 @@ Items 1-44 are DONE and verified: do not resubmit them. Open this pass: 46, 49.
 - Pitfall: (a) do not add `vol` to SETTINGS_DEFAULTS (Object.assign would share one nested object); sanitizeSettings builds a fresh one; (b) MUSIC's own `out` gain keeps its value (`MUSIC_VOLS[settings.music] * 0.25 * duck`): the bus multiplies it; `settings.music` / `settings.sound` stay as they are; (c) SFX keeps creating `noiseBuf` once, right after its first `AUDIO.ctx()`; (d) the unlock calls in tap / key handlers stay, so the one context still starts inside a gesture (section 50).
 - Done when: section 256's `M3-AUD-04a:` TODO line passes. Sections 49-54 (music, title tune, KO sting / duck, gesture start: 1 context once AUDIO exists) and 69 keep passing. G1, G8.
 
+### 50. M3-SAVE-01b: saveData in sm.save, matches played / won per fighter (ROADMAP M3-SAVE-01, part b; Backlog 124 of spec run 6cf8881; section 258)
+- Lane: Benjamin | After: none (edit sites: the `// CPU levels` line in index-08 and showOver in index-12; anchors re-checked at 650f8d9)
+- Why: section 258 at 6cf8881: `sm.save` is never read or written (M3-SAVE-01a only named the key); no record survives a match. ROADMAP M3-SAVE-01: `sm.save` holds counters, corrupted keys recover without losing others, writes in try / catch with a "storage full" warning. Part b = the save object, its sanitizer and the first counters (the base M3-STAT-01 and M3-UNL-01 build on).
+- Change (2 blocks):
+  1. `view/index-08.txt`. SEARCH `// CPU levels` -> REPLACE with these lines followed by `// CPU levels`: a function `sanitizeSave(raw)` (exact) returning `{ v: 1, played: {...}, wins: {...} }` with one key per `FIGHTER_KEYS` entry in both, each `Math.floor` of the raw number when it is a finite number >= 0, else 0 (unknown keys dropped, any non-object raw = all zeros); then `let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)`; then `try { saveData = sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEYS.save) || 'null')); } catch (e) {}`; then `function writeSave() { try { localStorage.setItem(SAVE_KEYS.save, JSON.stringify(saveData)); storageFull = false; } catch (e) { storageFull = true; } }`.
+  2. `view/index-12.txt`, showOver (2 spaces). SEARCH `  show('over', true); show('pausebtn', false);` -> REPLACE with `  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++; }); writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-SAVE-01b` + newline + the original line.
+- Pitfall: (a) never write sm.save at load (section 250: a corrupt sm.save stays untouched until the next game over); (b) count only humans (`isCpu(q)` false), both players in 2-player versus; (c) the over-sub text is set above this line, so append to it after; (d) the "storage full" words are tested case-insensitively.
+- Done when: section 258's `M3-SAVE-01b:` TODO line passes. Sections 250, 255 keep passing. G1, G8.
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 10, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
 71. M1-CPU-01b3: DONE 7bdaa5f (verified spec run 6a14c3b).
@@ -249,15 +258,9 @@ Items 1-44 are DONE and verified: do not resubmit them. Open this pass: 46, 49.
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 1** (124; written at spec run 6cf8881). 124 goes to Benjamin after item 46 (different anchors from items 46 and 49).
+**[READY] count: 0** (124 moved to item 50 at verify run 650f8d9). Needs spec run: Backlog empty.
 123. M3-AUD-04a: moved to the pass as item 49 (verify run at 1b01fbb).
-124. [READY] M3-SAVE-01b: saveData in sm.save, matches played / won per fighter (ROADMAP M3-SAVE-01, part b; spec run 6cf8881; section 258). Fits Benjamin after his items (`After: none`; edit sites: the `// CPU levels` line in index-08 and showOver in index-12).
-   - Why: section 258 at 6cf8881: `sm.save` is never read or written (M3-SAVE-01a only named the key); no record survives a match. ROADMAP M3-SAVE-01: `sm.save` holds counters, corrupted keys recover without losing others, writes in try / catch with a "storage full" warning. Part b = the save object, its sanitizer and the first counters (the base M3-STAT-01 and M3-UNL-01 build on).
-   - Change (2 blocks):
-     1. `view/index-08.txt`. SEARCH `// CPU levels` -> REPLACE with these lines followed by `// CPU levels`: a function `sanitizeSave(raw)` (exact) returning `{ v: 1, played: {...}, wins: {...} }` with one key per `FIGHTER_KEYS` entry in both, each `Math.floor` of the raw number when it is a finite number >= 0, else 0 (unknown keys dropped, any non-object raw = all zeros); then `let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)`; then `try { saveData = sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEYS.save) || 'null')); } catch (e) {}`; then `function writeSave() { try { localStorage.setItem(SAVE_KEYS.save, JSON.stringify(saveData)); storageFull = false; } catch (e) { storageFull = true; } }`.
-     2. `view/index-12.txt`, showOver (2 spaces). SEARCH `  show('over', true); show('pausebtn', false);` -> REPLACE with `  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++; }); writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-SAVE-01b` + newline + the original line.
-   - Pitfall: (a) never write sm.save at load (section 250: a corrupt sm.save stays untouched until the next game over); (b) count only humans (`isCpu(q)` false), both players in 2-player versus; (c) the over-sub text is set above this line, so append to it after; (d) the "storage full" words are tested case-insensitively.
-   - Done when: section 258's `M3-SAVE-01b:` TODO line passes. Sections 250, 255 (once item 48 lands) keep passing. G1, G8.
+124. M3-SAVE-01b: moved to the pass as item 50 (verify run at 650f8d9).
 117. M4-REL-05a: moved to the pass as item 40 (verify run at cc13fc6).
 118. M3-A11Y-04a: moved to the pass as item 39 (verify run at 40ad58b).
 119. M3-A11Y-04b: moved to the pass as item 41 (verify run at f7e20e0).
