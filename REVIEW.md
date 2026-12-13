@@ -1,15 +1,16 @@
 # Stick Melee Review
-Reviewed commit: b7c4105   Review time: 2026-12-13T06:31:55-06:00   Run: verify
+Reviewed commit: 9c90030   Review time: 2026-12-13T07:31:39-06:00   Run: verify
 Last spec run: 0ee7808
 Health: OK (index.html 3480 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
 Tests: 822/822 (node tests/sim.js; no open todo lines)
 Roadmap: M0 48/49, M1 126/129, M2 0/70, M3 1/64, M4 0/34, M5 1/17, P 0/10
 DEV_RULES violations since c9c7c36: none (index.html unchanged; implementer commits only create edits/ and proposals/ files).
-Backlog: 0 [READY]. Needs spec run: Benjamin empty, Lucas empty (top up the Backlog); 6 drafts wait (the CI cap), so Harper is blocked until the spec run takes some.
+Backlog: 0 [READY]. Needs spec run: Benjamin empty, Lucas empty (top up the Backlog); 6 drafts wait (the CI cap), so Harper is blocked until the spec run takes some. No spec run has committed since 2026-12-12 20:55 (the 00:30 and 04:30 slots left none), so all three lanes are stalled.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 1 edit file `ITEM: SKIPPED none` (Harper, 13:19Z) | rejected, harmless | The implementer ignored the rule "create no file at all" under "Rules for the implementer"; nothing to deliver (6 drafts wait). No change needed. |
 | 4 edit files `ITEM: SKIPPED none` (12:17-12:18Z) | rejected, harmless | `tools/apply_edits.py` needs a real item ID after SKIPPED. No lane had an item and 6 drafts waited, so there was nothing to deliver; rule added under "Rules for the implementer". |
 | M3-SAVE-01a (item 44) | VERIFIED 09f3375 | Diff is the 3 spec blocks, no test-only code; section 250 passes (SAVE_KEYS exact, old key migrates, sm.settings wins, corrupted key recovers, sm.save / sm.profiles untouched); promoted to check(), removed from tools/pass-order.txt. |
 | M3-A11Y-04c (item 43) | VERIFIED c19f178 | Diff is the 2 spec blocks, no test-only code; section 249 passes (still charging 10 updates after release, next press fires with chargeMult > 1, auto-release within 70, unchanged without the toggle); promoted to check(), removed from tools/pass-order.txt. No menu row sets the three A11Y toggles (ROADMAP M3-A11Y-04 back to TODO). |
