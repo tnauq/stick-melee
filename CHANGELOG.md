@@ -1,3 +1,8 @@
+## 2026-12-13T09:10:00-06:00 [MANUAL] owner: [READY] Backlog cap 10, new schedule
+- Owner decision 31 raised: the spec run tops the [READY] Backlog up to 10 every run (was 6). REVIEW.md Backlog heading updated to match.
+- New schedule: spec runs every 6 hours (02:30, 08:30, 14:30, 20:30 Central); verify runs hourly at :30 in the other hours; the Grok implementer every 2 hours.
+- Goal: use the full weekly budget of both Claude and Grok without the lanes running dry between spec runs.
+
 ## 2026-12-13T08:55:00-06:00 [REVIEW] spec run, reviewed 6cf8881
 - Health OK (index.html 3480 lines, check.sh OK, browser-check OK); tests 823/823, todo 0/6; DEV_RULES violations: none (no implementer commit since ec92a2c).
 - Verified: none landed. Reviewer-side: M1-DEF-04 part b DONE (section 257: 10 out-of-shield options measured, table in GDD "Systems").

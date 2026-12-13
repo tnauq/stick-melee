@@ -252,7 +252,7 @@ Items 1-44 are DONE and verified: do not resubmit them. Open this pass: 45-48.
 - Pitfall: (a) `settings` is a `const` object: replace its keys in place, never reassign it; (b) delete the old keys first, so a setting absent from the file (e.g. `shieldToggle`) does not survive the import; (c) every value goes through `sanitizeSettings` (the file is untrusted: an imported `"shake": "x"` becomes 100); (d) no `location.reload()` and no download here (part b).
 - Done when: section 255's `M3-SAVE-02a:` TODO line passes. Sections 69 (sanitize), 250 (save keys) keep passing. G1, G8.
 
-## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 6, owner decision 31)
+## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 10, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
 71. M1-CPU-01b3: DONE 7bdaa5f (verified spec run 6a14c3b).
 72. M1-ATK-03: DONE 14aeda8 (verified spec run 3f4c89c).
