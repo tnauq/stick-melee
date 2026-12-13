@@ -7103,7 +7103,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return out; };
   const R = tryVal(() => ({ on: run(true, 'tapOff'), jump: run(true, 'jump'), off: run(false),
     san: [tryVal(() => boot(1280, 720, { noStart: true }).opt('sanitizeSettings')({ shieldToggle: true }).shieldToggle), tryVal(() => boot(1280, 720, { noStart: true }).opt('sanitizeSettings')({ shieldToggle: 'yes' }).shieldToggle)] }));
-  todo('M3-A11Y-04a: with settings.shieldToggle one 1-update tap of the shield key keeps the shield up for all of the next 120 updates, a second tap drops it (not shielding 20 updates later), a jump out of the toggled shield jumps and ends it (not shielding after landing); without the toggle the same tap shields < 5 updates; sanitizeSettings keeps a boolean shieldToggle and drops a non-boolean',
+  check('M3-A11Y-04a: with settings.shieldToggle one 1-update tap of the shield key keeps the shield up for all of the next 120 updates, a second tap drops it (not shielding 20 updates later), a jump out of the toggled shield jumps and ends it (not shielding after landing); without the toggle the same tap shields < 5 updates; sanitizeSettings keeps a boolean shieldToggle and drops a non-boolean',
     !!R && R.on.held === 120 && R.on.after === false && R.jump.jumped && R.jump.after === false && R.off.held < 5 && R.san[0] === true && R.san[1] === undefined, JSON.stringify(R));
 }
 

@@ -2467,7 +2467,7 @@ spec: UI scale 80%-150% for menus and HUD. Every screen must still fit at 667x37
 done when: browser-check at 150% at all sizes: no overlap, menus scroll.
 
 ### M3-A11Y-04 Hold-to-toggle and simplified inputs
-status: ASSIGNED 40ad58b (open: 39 = M3-A11Y-04a, Benjamin, section 247. [READY] Backlog 119 M3-A11Y-04b (section 248), 120 M3-A11Y-04c (section 249))
+status: ASSIGNED f7e20e0 (part a DONE 6433e72; open: 41 = M3-A11Y-04b, Benjamin, section 248. [READY] Backlog 120 M3-A11Y-04c (section 249))
 area: a11y   deps: M1-INP-02   size: S
 spec: Options: shield toggle (tap to shield, tap again to release) instead of hold; charge-hold replaced by a toggle; "auto L-cancel" (marked as non-competitive; disabled in Competitive and online ranked). These help players with motor impairments.
 done when: tests: with toggle shield, one tap holds the shield for 120 frames.
