@@ -1,3 +1,8 @@
+## 2026-12-13T16:33:13-06:00 [REVIEW] verify run, reviewed eca8ae9
+- Health OK, tests 830/830; no DEV_RULES violations. Nothing newly verified.
+- Rejected edits/rejected/20261213-221727-M1-ENG-02e.md: re-applied on a scratch copy, 828/830 (M1-CPU-07b and 07c: a landing now ends the victim's hitstun before the CPU's follow-up nair hits). Spec fault needing design: item 51 marked "Needs spec run" and removed from tools/pass-order.txt.
+- Lanes: Benjamin M3-STAT-01b / 01c and Lucas M3-SAVE-02b / M3-AUD-04b still open; nothing moved from the Backlog. 2 [READY] left.
+
 ## 2026-12-13T15:35:00-06:00 [REVIEW] verify run, reviewed 2adb559
 - Health OK: index.html 3552 lines, tools/check.sh OK, no DEV_RULES violations. Tests 830/830 (todo 0/7).
 - M3-STAT-01a (c701103) VERIFIED. Its section 262 failed only because the test placed its KO during hitlag; fixed (`hitstop: 0` in the KO setup, also in sections 263 / 265), promoted to check(), dropped from pass-order.

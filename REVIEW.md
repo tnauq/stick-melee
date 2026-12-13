@@ -1,22 +1,24 @@
 # Stick Melee Review
-Reviewed commit: 2adb559   Review time: 2026-12-13T15:35:00-06:00   Run: verify
+Reviewed commit: eca8ae9   Review time: 2026-12-13T16:33:13-06:00   Run: verify
 Last spec run: 98b8490
 Health: OK (index.html 3552 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
 Tests: 830/830 (node tests/sim.js; todo 0/7)
 Roadmap: M0 49/50, M1 128/129, M2 0/70, M3 2/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 98b8490: none (index.html changed only by apply-edits commit c701103, 3547 -> 3552 lines).
+DEV_RULES violations since 98b8490: none (no index.html change since the 2adb559 review).
+Needs spec run: item 51 (M1-ENG-02e) conflicts with the M1-CPU-07b / 07c checks; do not resubmit it until respecified.
 Backlog short: 2 [READY] of 10. Every other open item is blocked: M2 needs M2-ENG-01 (module split, deps M1-ENG-02, whose ledge and grab families are left), and most of M3 needs M3-ENG-01 (N players, deps M2-ENG-01). Unblocked work outside this pass: M0-INPUT-03 (reviewer plan in its ROADMAP status, Harper drafts part a first) and the M1-ENG-02 ledge / grab families (Harper drafts). Those are "Next for Harper"; the next spec run turns them into [READY] items.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 51 M1-ENG-02e | FAILED (rejected 16:17, nothing applied): needs spec run | Re-applied on a scratch copy: 828/830; M1-CPU-07b D9 0 and D10 0 combos of 24 (need 8-22 and >= 15), M1-CPU-07c BS 0 and SB 0 of 12 (need >= 8). The edit follows the 4 spec blocks. |
 | 54 M3-STAT-01a | VERIFIED (c701103) | Diff matches the 7 spec blocks, no test-only code. Section 262 first printed TODO-FAIL (stocks 4, falls 0): test bug, its KO was placed during the jab's hitlag, which skips the blast-zone check. With `hitstop: 0` in the KO helper it passes (jab 5 dealt/taken, KO 1 / fall 1, credit cleared at update 70, pummel 3). Promoted to check(). Same guard added to the KO setups of sections 263 / 265. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M3-STAT-01b, M3-STAT-01c (items 55-56, a chain; item 54 is done); Lucas = M1-ENG-02e, M3-SAVE-02b, M3-AUD-04b (items 51-53, independent, all still open); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. The daily cap (16, owner decision 35) has 3 items left for 2026-12-13: take items 51, 55, 52 first.
+Lanes: Benjamin = M3-STAT-01b, M3-STAT-01c (items 55-56, a chain; item 54 is done); Lucas = M3-SAVE-02b, M3-AUD-04b (items 52-53, independent; item 51 is held for the spec run); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. The daily cap (16, owner decision 35) has 3 items left for 2026-12-13: take items 55, 52, 53 first.
 Base: 98b8490 (every SEARCH text of items 51-56 and of [READY] 125-126 that quotes today's index.html was checked with `grep -cF` (multi-line ones with a script) at 98b8490: each occurs once; texts that quote an earlier item's new line (items 55, 56, 126) are marked as such; chunk names checked against view/MAP.md). Edit sites: item 51 = onLand (first line, the aerial-landing `if`, the plain-landing line) + simStep's `const was` line; item 52 = #controls Reset / Back row, MENU_ITEMS.controls, after the c-autoLC bindTap; item 53 = refreshMenu's m-sound line, the m-sound bindTap; items 54-56 = applyHit's head and `victim.hp` line, the pummel, simStep's hitstun countdown and stock loss, respawn, restartMatch, sanitizeSave, showOver, 2 other onLand lines. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-50 and 54 are DONE and verified: do not resubmit them. Open this pass: 51-53, 55, 56.
+Items 1-50 and 54 are DONE and verified: do not resubmit them. Open this pass: 52, 53, 55, 56 (51 is held).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -224,6 +226,7 @@ Items 1-50 and 54 are DONE and verified: do not resubmit them. Open this pass: 5
 ### 50. M3-SAVE-01b: DONE 7d57b97 (verified at verify run 51ca586; do not resubmit) - saveData in sm.save
 
 ### 51. M1-ENG-02e: the hit family's exit endHitstun(p); landing ends a non-tumble hitstun (ROADMAP M1-ENG-02 part 2, hit family; Harper's draft proposals/done/M1-ENG-02e.md, rewritten at spec run 98b8490; section 259)
+**HELD, needs spec run (verify run, eca8ae9): do not resubmit.** Spec fault, not the implementer's: in the M1-CPU-07b setup (level 10 CPU, Stick on Stick, down-throw) the victim lands on update 41 with about 8 hitstun left and launch speed about 6 (> 2.63), so the new rule ends the hitstun and the CPU's nair lands on update 43 on a victim with hitstun 0. The rule and the CPU_DTCOMBO / DTC_RANGE follow-up checks (sections 235, 239) cannot both hold as written; the spec run decides (retime the CPU follow-up in this item, or change those checks).
 - Lane: Lucas | After: none (edit sites: onLand's first line and 2 of its non-tumble lines, simStep's `const was = ...` line; no line shared with items 52-56: item 56 changes 2 other onLand lines)
 - Why: section 259 at 98b8490: P2 falling onto the stage in non-tumble hitstun 20 gets a 4-frame `landing` action while its hitstun keeps counting (16 on the landing update; actionable only 18 updates later, launched at speed 4 or 0 alike); fuzz (2 stages x 4 seeds x 3000 updates vs a level 9 CPU): hitstun under a `landing` action on 401 player-updates. Melee (SmashWiki "Hitstun"): a character that touches the ground in non-tumble hitstun with launch speed above 0.5 (= 2.63 ours, x 5.26) enters its normal landing (about 4 frames) and the hitstun is overridden; at 0.5 or less the hitstun carries over to the ground (Falco's pillar combos rely on it). Tumble landings already end in tech / knockdown (unchanged).
 - Change (4 blocks):
