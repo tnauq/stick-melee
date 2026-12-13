@@ -1,3 +1,10 @@
+## 2026-12-12T23:35:00-06:00 [REVIEW] verify run, reviewed cc13fc6
+- Health OK: `REVIEWER=1 bash tools/check.sh` and tools/browser-check.js pass; index.html 3456 -> 3464 lines via apply-edits (603d480); no DEV_RULES violation; no rejected edit files.
+- Tests 816/816, todo 0/6. M1-ART-01b VERIFIED 603d480 (section 76: turn 12.5, moonwalk 16.2 units from the nearest other state; 0 shared pairs), promoted; ROADMAP M1-ART-01 DONE.
+- Lucas: [READY] 117 M4-REL-05a moved in as item 40 (3 anchors occur once, TODO-FAIL at cc13fc6).
+- Benjamin: item 39 (M3-A11Y-04a) still open, not delivered in the last implementer run (fb16e34).
+- [READY] left: 4 (119-122). For the spec run: review proposals/M1-ENG-02d.md and top the Backlog up toward 6.
+
 ## 2026-12-12T23:13:07-06:00 [IMPLEMENT] M1-ART-01b
 - Added turn and moonwalk poses to ARM_POSES and GROUND_STANCE; armTarget and legTarget now use them for standing turn and moonwalk (presentation only).
 - TODO: M1-ART-01b: turn and moonwalk each >= 8 units from every sampled state on some joint and different from each other; section 76's M0-ART-01 check stays at 0 shared pairs.

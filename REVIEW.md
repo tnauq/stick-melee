@@ -1,15 +1,16 @@
 # Stick Melee Review
-Reviewed commit: 40ad58b   Review time: 2026-12-12T22:34:10-06:00   Run: verify
+Reviewed commit: cc13fc6   Review time: 2026-12-12T23:35:00-06:00   Run: verify
 Last spec run: 0ee7808
-Health: OK (index.html 3456 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK; tools/browser-check.js OK)
-Tests: 815/815 (node tests/sim.js; todo 0/7 open lines: items 38, 39 assigned, [READY] 119-122 and 117)
-Roadmap: M0 48/49, M1 125/129, M2 0/70, M3 0/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 0ee7808: none (M3-A11Y-02b applied by apply-edits (9341b1e: the only index.html change since 5bc49ae, 3451 -> 3456 lines); implementer commit 86de3a8 only creates edits/M3-A11Y-02b.md).
-Backlog: 5 [READY] (117, 119-122).
+Health: OK (index.html 3464 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK; tools/browser-check.js OK)
+Tests: 816/816 (node tests/sim.js; todo 0/6 open lines: items 39, 40 assigned, [READY] 119-122)
+Roadmap: M0 48/49, M1 126/129, M2 0/70, M3 1/64, M4 0/34, M5 1/17, P 0/10
+DEV_RULES violations since 40ad58b: none (M1-ART-01b applied by apply-edits (603d480: the only index.html change, 3456 -> 3464 lines); implementer commits 809dd4f, fb16e34 only create edits/M1-ART-01b.md).
+Backlog: 4 [READY] (119-122).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M1-ART-01b (item 38) | VERIFIED 603d480 | Diff is the 5 spec blocks, no test-only code; section 76 passes (turn nearest other state 12.5 units, moonwalk 16.2; M0-ART-01 0 shared pairs); promoted to check(), removed from tools/pass-order.txt. ROADMAP M1-ART-01 DONE. |
 | M3-A11Y-02b (item 36) | VERIFIED 9341b1e | Diff is the spec's 7 edits, no test-only code; section 241 passes (labels Off -> Normal -> Reduced -> Off; shake 50 -> 0 -> 100; MENU_ITEMS positions 7-10; flashes off: 3 own-colour strokes, 1 white ring); title bottoms 354 px at 844x390 and 667x375; promoted to check(), removed from tools/pass-order.txt. ROADMAP M3-A11Y-02 DONE. |
 | M3-A11Y-02a (item 35) | VERIFIED 2bdb868 | Diff is the 7 spec blocks, no test-only code; section 240 passes (defaults normal / 100; 6 / 3 / 0 flash starts for normal / reduced / off; peak alpha 0.55 normal, 0.165 reduced; impact 2 / 0; camera offset 45.62 at shake 100, 0 at 0); promoted to check(), removed from tools/pass-order.txt. Sections 69, 134 pass. |
 | M1-ENG-02b (item 37) | VERIFIED c6af681 | Diff is the 1 spec line at the end of simStep, no test-only code; section 242 passes (edge run-off: running false, dashT 0, turnT 0, state "air"; fuzz shows no airborne movement flags); promoted to check(), removed from tools/pass-order.txt. |
@@ -21,10 +22,10 @@ Backlog: 5 [READY] (117, 119-122).
 | Seams 048518d..0ee7808 | OK, 1 note | Diff = items 30-34 (46 added, 14 removed lines). Note: MENU_ITEMS.controls now reaches c-attack .. c-grab in the keyboard sets too; a pad press of A there opens a keyboard capture that only a key (or Escape) ends: harmless for the owner (no pad), not an item. Headless play: an invariant fuzz (4 stages x 3 seeds x 5000 random updates vs a level 9 CPU) finds only the movement-flag leak of item 37; the harness fuzzes (crash / NaN), the KO table (section 19) and the stuck detector (section 245) pass. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M3-A11Y-04a (item 39; item 36 is done); Lucas = M1-ART-01b (item 38); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = M3-A11Y-04a (item 39); Lucas = M4-REL-05a (item 40); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: 0ee7808 (every SEARCH text of items 35-38 and of [READY] 117-122 checked with `grep -cF` at 0ee7808: each occurs once; chunk names checked against view/MAP.md). Edit sites: item 35 = SETTINGS_DEFAULTS tail, padLayout, sanitizeSettings' reduceFlash line, applyHit's impact line, the screenFlash `let` line, koEffects, render's shake and KO-flash lines; item 36 = the title HTML, refreshMenu's m-pad line, the m-music bindTap, MENU_ITEMS.menu, drawStick's colour and translate lines; item 37 = the `p.state` line at the end of simStep; item 38 = ARM_POSES, armTarget, GROUND_STANCE, legTarget. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3 and section 242's guard, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-37 are DONE and verified: do not resubmit them. Open this pass: item 38 (Lucas) and item 39 (Benjamin).
+Items 1-38 are DONE and verified: do not resubmit them. Open this pass: item 39 (Benjamin) and item 40 (Lucas).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -112,7 +113,7 @@ Items 1-37 are DONE and verified: do not resubmit them. Open this pass: item 38 
 - Change (1 block): `view/index-10.txt`, the last line of simStep that sets every player's state (2 spaces). SEARCH `  for (const q of players) q.state = deriveState(q);` -> REPLACE with `  for (const q of players) { if (!q.onGround) { q.dashT = 0; q.running = false; q.turnT = 0; } q.state = deriveState(q); }   // M1-ENG-02b: the movement family's exit: no dash / run / turn timer survives an airborne update`
 - Pitfall: (a) do not touch `p.jumpsquat` here (jumpsquat counts while still on the ground; the existing edge-leave and controlPlayer lines handle it); (b) do not move the existing clear in controlPlayer: keep it; (c) the clear must sit on this line (after physics, before deriveState), not inside the per-player physics loop, which some players skip (hitlag, grabbed, respawn).
 - Done when: section 242's `M1-ENG-02b:` TODO line passes (edge run-off: running false, dashT 0, turnT 0, state "air" on the first airborne update; the fuzz shows 0 player-updates with running / dashT / turnT in the air). Section 242's guard and section 148 (M1-ENG-02 part 1) keep passing. G1, G2.
-### 38. M1-ART-01b: poses for the standing turn and the moonwalk (ROADMAP M1-ART-01; audit at spec run 0ee7808; section 76)
+### 38. M1-ART-01b: DONE 603d480 (verified; do not resubmit) - poses for the standing turn and the moonwalk (ROADMAP M1-ART-01; audit at spec run 0ee7808; section 76)
 - Lane: Lucas | After: none (edits ARM_POSES, armTarget, GROUND_STANCE and legTarget; no other open item touches them; item 36 edits drawStick, a different function)
 - Why: section 76 at 0ee7808 now samples the timer states too (80 states, 0 shared). Two are still drawn as another state: the standing tilt turn (`p.turnT > 0`, TURN_FRAMES 11) is drawn exactly as idle (max joint difference 0.9 units) and the moonwalk (`p.moonT > 0`) exactly as the squat (0.9 units). ROADMAP M1-ART-01 lists both ("turn", "moonwalk (feet sliding backward)"); G5.
 - Change (5 blocks; numbers are estimates, GDD "Deviations from Melee"):
@@ -144,6 +145,15 @@ Items 1-37 are DONE and verified: do not resubmit them. Open this pass: item 38 
      ```
 - Pitfall: (a) `S` is sampleP1Input's per-slot state (`const S = inState[slot]`), so P1 and P2 latch separately; (b) the block must sit before `const shield = p.input.shield;` so shieldPressed, the roll / spot-dodge edges and L-cancel / tech presses see the latched value; (c) leave `shieldPress` alone (a latched shield with no key held falls through to its final `: 1`, a full shield); (d) the CPU never goes through sampleP1Input: nothing to do for it.
 - Done when: section 247's `M3-A11Y-04a:` TODO line passes (120 / 120 updates held after a tap, second tap drops it, an OoS jump ends it, 0 updates held without the toggle, sanitize keeps a boolean). G1, G2, G8.
+### 40. M4-REL-05a: VERSION shown on the title (ROADMAP M4-REL-05, part a; Backlog 117 of spec run 0ee7808, anchors re-checked at cc13fc6; section 246)
+- Lane: Lucas | After: none (edit sites once at cc13fc6, TODO-FAIL at cc13fc6; item 39 does not touch them)
+- Why: section 246 at 0ee7808: no `VERSION` exists and the title shows no version (`m-ver` missing). ROADMAP M4-REL-05: "Semantic version in a constant (`VERSION`), shown on the title."
+- Change (3 blocks):
+  1. `view/index-01.txt`, the title HTML (2 spaces). SEARCH `  <h1>STICK MELEE</h1>` -> REPLACE with `  <h1>STICK MELEE <small id="m-ver" style="font-size: 12px; letter-spacing: 0; text-shadow: none;"></small></h1>`
+  2. Same chunk. SEARCH `const START_STOCKS = 4;` -> REPLACE with that line followed by `const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)`
+  3. `view/index-12.txt`, refreshMenu (2 spaces). SEARCH `  $('m-lvl').textContent = cpuLv().name;` -> REPLACE with that line followed by `  $('m-ver').textContent = 'v' + VERSION;   // M4-REL-05a`
+- Pitfall: (a) the `<small>` goes inside the h1, right after "STICK MELEE " (one space), so no new title row is needed and the title still fits 667x375 (G3); (b) the value is the string '0.1.0' (quotes); (c) nothing else: PATCHNOTES.md and the release tag are not part of this item.
+- Done when: section 246's `M4-REL-05a:` TODO line passes. The title tests (sections 49, 241 once item 36 lands) keep passing. G1, G3.
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 6, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
@@ -159,16 +169,8 @@ Items 1-37 are DONE and verified: do not resubmit them. Open this pass: item 38 
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 5** (117, 119-122; 118 moved to the pass as item 39 at verify run 40ad58b; specs from spec run 0ee7808; 115, 116 moved into the lanes as items 35, 36). Order for freshness (31b): 117-121 touch no line an open lane item changes (117: the title h1, the START_STOCKS line, refreshMenu's m-lvl line; 118-120: sanitizeSettings' inputDisplay line (each inserts after it and keeps it), sampleP1Input's `const shield` line, the landing L-cancel line, the charge release line; 121: the 10 places that end an attack); 122 last: it inserts a line before SETTINGS_DEFAULTS, whose tail item 35 changes (so `After: M3-A11Y-02a`). Fits Lucas: 117-121 (independent). Fits Benjamin: 122 after item 35, or 118 -> 119 -> 120 as a chain.
-117. [READY] M4-REL-05a: VERSION shown on the title (ROADMAP M4-REL-05, part a; spec run 0ee7808; section 246)
-- Lane: Lucas or Benjamin | After: none (edit sites once at 0ee7808; no open item touches them)
-- Why: section 246 at 0ee7808: no `VERSION` exists and the title shows no version (`m-ver` missing). ROADMAP M4-REL-05: "Semantic version in a constant (`VERSION`), shown on the title."
-- Change (3 blocks):
-  1. `view/index-01.txt`, the title HTML (2 spaces). SEARCH `  <h1>STICK MELEE</h1>` -> REPLACE with `  <h1>STICK MELEE <small id="m-ver" style="font-size: 12px; letter-spacing: 0; text-shadow: none;"></small></h1>`
-  2. Same chunk. SEARCH `const START_STOCKS = 4;` -> REPLACE with that line followed by `const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)`
-  3. `view/index-12.txt`, refreshMenu (2 spaces). SEARCH `  $('m-lvl').textContent = cpuLv().name;` -> REPLACE with that line followed by `  $('m-ver').textContent = 'v' + VERSION;   // M4-REL-05a`
-- Pitfall: (a) the `<small>` goes inside the h1, right after "STICK MELEE " (one space), so no new title row is needed and the title still fits 667x375 (G3); (b) the value is the string '0.1.0' (quotes); (c) nothing else: PATCHNOTES.md and the release tag are not part of this item.
-- Done when: section 246's `M4-REL-05a:` TODO line passes. The title tests (sections 49, 241 once item 36 lands) keep passing. G1, G3.
+**[READY] count: 4** (119-122; 117 moved to the pass as item 40 at verify run cc13fc6; 118 moved to the pass as item 39 at verify run 40ad58b; specs from spec run 0ee7808; 115, 116 moved into the lanes as items 35, 36). Order for freshness (31b): 117-121 touch no line an open lane item changes (117: the title h1, the START_STOCKS line, refreshMenu's m-lvl line; 118-120: sanitizeSettings' inputDisplay line (each inserts after it and keeps it), sampleP1Input's `const shield` line, the landing L-cancel line, the charge release line; 121: the 10 places that end an attack); 122 last: it inserts a line before SETTINGS_DEFAULTS, whose tail item 35 changes (so `After: M3-A11Y-02a`). Fits Lucas: 117-121 (independent). Fits Benjamin: 122 after item 35, or 118 -> 119 -> 120 as a chain.
+117. M4-REL-05a: moved to the pass as item 40 (verify run at cc13fc6).
 118. M3-A11Y-04a: moved to the pass as item 39 (verify run at 40ad58b).
 119. [READY] M3-A11Y-04b: auto L-cancel, humans only (ROADMAP M3-A11Y-04, part b; spec run 0ee7808; section 248)
 - Lane: Lucas or Benjamin | After: none (see 118)
@@ -259,7 +261,7 @@ Copy each anchor line from the view/ chunk, and end every ANCHOR block with a li
 3. M4-DET-01a: a seeded sim RNG (`simRandom()`, its state reset by startMatch) for the non-CPU sim draws only. Count every `Math.random` in the sim path first; say how a test varies trials once the sim no longer reads Math.random (tests/sim.js seeds Math.random today; suggest a `settings`-free seed hook such as `startMatch({ seed })`).
 4. M3-AUD-04: one AudioContext for SFX and music with master / music / sfx gain buses and `settings.vol` 0-100 per bus (no menu yet). Say how tests/sim.js `fakeAudio()` (its `musicOut` finds the gain connected straight to the destination) should find the music bus once buses exist.
 5. M3-SAVE-02: export / import of the save as a file (after [READY] 122 lands: it uses SAVE_KEYS).
-(Not for Harper: items 35-38 are assigned; M4-REL-05a, M3-A11Y-04a-c, M1-ENG-02c, M3-SAVE-01a are [READY] 117-122; M1-DEF-04b and M0-INPUT-01 are reviewer-side.)
+(Not for Harper: items 35-40 are assigned; M3-A11Y-04b-c, M1-ENG-02c, M3-SAVE-01a are [READY] 119-122; M1-DEF-04b and M0-INPUT-01 are reviewer-side.)
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.
 - A SKIPPED note is an edit file `ITEM: SKIPPED <ID>` followed by `CHANGELOG:` and bullets (bullets straight after the ITEM line are accepted too since spec run 048518d), and no blocks.

@@ -2816,8 +2816,8 @@ function poseOf(g, q) {
   take('pivot', () => { const { g, a } = freshPad(); pad76.axes[0] = 1; steps(g, 4); pad76.axes[0] = -1; g.update(); pad76.axes[0] = 0; steps(g, 3); return a.pivotT > 0 && !a.action ? poseOf(g, a) : null; });
   take('squat', () => { const { g, a } = freshPad(); pad76.axes[1] = 1; steps(g, 2); return a.state === 'squat' ? poseOf(g, a) : null; });
   take('standup', () => { const { g, a } = freshPad(); pad76.axes[1] = 1; steps(g, 12); pad76.axes[1] = 0; steps(g, 3); return a.state === 'standup' ? poseOf(g, a) : null; });
-  // M1-ART-01b (TODO): the standing tilt turn (p.turnT > 0, TURN_FRAMES 11) is drawn as idle and the moonwalk (p.moonT > 0) as the
-  // squat today (measured at spec run 0ee7808: max joint difference 0.9 and < 3). Kept out of S until they land.
+  // M1-ART-01b (verified, 603d480): the standing tilt turn (p.turnT > 0, TURN_FRAMES 11) is drawn as idle and the moonwalk (p.moonT > 0) as the
+  // squat before it landed (measured at spec run 0ee7808: max joint difference 0.9 and < 3). Compared against S separately.
   const NEW76 = {};
   try { const { g, a } = freshPad(); a.facing = -1; pad76.axes[0] = 0.5; steps(g, 3); NEW76.turn = a.turnT > 0 && a.onGround ? poseOf(g, a) : null; } catch (e) { NEW76.turn = null; }
   try { const { g, a } = freshPad(); pad76.axes[0] = 1; g.update(); pad76.axes = [-0.7, 0.7, 0, 0]; steps(g, 4); NEW76.moonwalk = a.moonT > 0 && a.onGround ? poseOf(g, a) : null; } catch (e) { NEW76.moonwalk = null; }
@@ -2826,7 +2826,7 @@ function poseOf(g, q) {
     const res = {};
     for (const n in NEW76) { const P = NEW76[n]; res[n] = P ? { sameAs: Object.keys(S).filter(m => S[m] && maxD(S[m], P) <= 3), nearest: +Math.min(...Object.keys(S).filter(m => S[m]).map(m => maxD(S[m], P))).toFixed(1) } : 'not reached'; }
     const ok = NEW76.turn && NEW76.moonwalk && maxD(NEW76.turn, NEW76.moonwalk) > 3 && Object.values(res).every(r => r !== 'not reached' && r.sameAs.length === 0 && r.nearest >= 8);
-    todo('M1-ART-01b: the standing tilt turn (stick 0.5 against facing from a standstill, p.turnT > 0, 3 updates in) and the moonwalk (analog down-back after a dash, p.moonT > 0, 4 updates in) each have their own pose: every other sampled state differs by >= 8 units on some joint (and they differ from each other)',
+    check('M1-ART-01b: the standing tilt turn (stick 0.5 against facing from a standstill, p.turnT > 0, 3 updates in) and the moonwalk (analog down-back after a dash, p.moonT > 0, 4 updates in) each have their own pose: every other sampled state differs by >= 8 units on some joint (and they differ from each other)',
       ok, JSON.stringify(res));
   }
   const names = Object.keys(S), bad = names.filter(n => !S[n]);
