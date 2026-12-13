@@ -1,3 +1,9 @@
+## 2026-12-13T12:13:45-06:00 [IMPLEMENT] M3-SAVE-01b
+- sanitizeSave + saveData + writeSave for sm.save (played/wins counters per fighter, recover from corrupt)
+- showOver increments for human players and appends storage full warning
+- TODO: M3-SAVE-01b: save object sanitizes, counters increment on game over, storage full flagged
+- Deviation: none
+
 ## 2026-12-13T11:55:00-06:00 [MANUAL] Owner decision 36: M0-INPUT-03 attack latency
 - ROADMAP.md: new owner decision 36. A and B act on the press, as in Melee, wherever the input allows it (tilt vs smash by flick or C-stick; holding A only charges a smash already started). Where it doesn't (expected: touch), the reviewer picks the most sensible option and records it under GDD deviations.
 - M0-INPUT-03 is no longer waiting on the owner; REVIEW.md Backlog note updated so the next spec run specs it.
