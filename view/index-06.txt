@@ -412,7 +412,8 @@ function controlPlayer(p, inp) {
     } else {
       P.c++;
       if (P.c === CHARGE_MAX) { p.twinkle = 30; emit('sfx', 'twinkle'); }
-      if (!held || P.c >= CHARGE_MAX + CHARGE_HOLD || !p.onGround) {
+      const release = settings.chargeToggle && !isCpu(p) ? (P.kind === 'A' ? inp.attackPressed : inp.specialPressed) : !held;   // M3-A11Y-04c: with the toggle, letting go keeps charging; the next press fires
+      if (release || P.c >= CHARGE_MAX + CHARGE_HOLD || !p.onGround) {
         const mult = 1 + CHARGE_BONUS * Math.min(P.c, CHARGE_MAX) / CHARGE_MAX;
         p.pending = null;
         startAttack(p, P.type, P.heavy, mult);
