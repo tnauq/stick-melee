@@ -1,15 +1,16 @@
 # Stick Melee Review
-Reviewed commit: c9c7c36   Review time: 2026-12-13T03:35:00-06:00   Run: verify
+Reviewed commit: b7c4105   Review time: 2026-12-13T06:31:55-06:00   Run: verify
 Last spec run: 0ee7808
 Health: OK (index.html 3480 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
 Tests: 822/822 (node tests/sim.js; no open todo lines)
 Roadmap: M0 48/49, M1 126/129, M2 0/70, M3 1/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 5200829: none (09f3375 and c19f178 applied by apply-edits: index.html 3477 -> 3478 -> 3480 lines, each with its CHANGELOG entry; implementer commits 7933f85 and 8651265 only create edits/ and proposals/ files).
-Backlog: 0 [READY]. Needs spec run: Benjamin empty, Lucas empty (top up the Backlog); draft proposals/M1-CPU-08c.md waits for review.
+DEV_RULES violations since c9c7c36: none (index.html unchanged; implementer commits only create edits/ and proposals/ files).
+Backlog: 0 [READY]. Needs spec run: Benjamin empty, Lucas empty (top up the Backlog); 6 drafts wait (the CI cap), so Harper is blocked until the spec run takes some.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 4 edit files `ITEM: SKIPPED none` (12:17-12:18Z) | rejected, harmless | `tools/apply_edits.py` needs a real item ID after SKIPPED. No lane had an item and 6 drafts waited, so there was nothing to deliver; rule added under "Rules for the implementer". |
 | M3-SAVE-01a (item 44) | VERIFIED 09f3375 | Diff is the 3 spec blocks, no test-only code; section 250 passes (SAVE_KEYS exact, old key migrates, sm.settings wins, corrupted key recovers, sm.save / sm.profiles untouched); promoted to check(), removed from tools/pass-order.txt. |
 | M3-A11Y-04c (item 43) | VERIFIED c19f178 | Diff is the 2 spec blocks, no test-only code; section 249 passes (still charging 10 updates after release, next press fires with chargeMult > 1, auto-release within 70, unchanged without the toggle); promoted to check(), removed from tools/pass-order.txt. No menu row sets the three A11Y toggles (ROADMAP M3-A11Y-04 back to TODO). |
 | Draft M1-ENG-02d (Harper), rejected by CI at 03:17 | reviewer-side cause, fixed | The M1-ENG-02 status line had lost its `status:` prefix (run at 5200829; also M3-SAVE-01, M3-A11Y-04), so CI reported "not a ROADMAP.md item". Restored. Its second anchor also differed from index.html: copy lines from the chunk. |
@@ -275,6 +276,7 @@ Copy each anchor line from the view/ chunk, and end every ANCHOR block with a li
 (Not for Harper: items 35-44 are assigned or done; M1-DEF-04b and M0-INPUT-01 are reviewer-side.)
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.
+- If your lane has no open item AND 6 drafts already wait, create no file at all. Never write `ITEM: SKIPPED none`: CI rejects it (SKIPPED needs a real item ID).
 - A SKIPPED note is an edit file `ITEM: SKIPPED <ID>` followed by `CHANGELOG:` and bullets (bullets straight after the ITEM line are accepted too since spec run 048518d), and no blocks.
 - Every lane delivers every run (owner decision 30): first one new Harper draft in proposals/, then Benjamin's and Lucas's open items (edit file or SKIPPED note); a lane with no open item drafts a different spec in proposals/ instead.
 - One edit file per item, dependent items only after the item they depend on; Grok creates the files one at a time. Never implement a draft from proposals/: only items assigned above.
