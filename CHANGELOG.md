@@ -1,3 +1,8 @@
+## 2026-12-12T21:15:09-06:00 [IMPLEMENT] M1-ENG-02b
+- Clear grounded movement flags (dashT, running, turnT) on any airborne update at end of simStep before deriveState
+- TODO: M1-ENG-02b: edge run-off: running false, dashT 0, turnT 0, state "air" on the first airborne update; the fuzz shows 0 player-updates with running / dashT / turnT in the air
+- Deviation: none
+
 ## 2026-12-12T21:14:11-06:00 [IMPLEMENT] M3-A11Y-02a
 - Added flashes ('normal'/'reduced'/'off') and shake (0-100) settings with flashMode() helper
 - Reduced flash rate to <=3/s and 30% brightness; shake scales camera offset
