@@ -1,3 +1,9 @@
+## 2026-12-12T20:13:34-06:00 [IMPLEMENT] M1-CPU-07c
+- Added DTC_RANGE table per thrower/victim for down-throw follow-up percent limits
+- Updated cpuThink hold dice to use DTC_RANGE[c.fighter][t.fighter] || DTC_HI
+- TODO: M1-CPU-07c: level 10: Brick CPU combos a Stick at 25-50 % >= 8 / 12; Stick CPU combos a Brick at 51-55 % and a Zip at 55-75 % >= 8 / 12 each; a Brick CPU down-throws a Zip at 44-50 % <= 6 / 12; DTC_RANGE as specified
+- Deviation: none
+
 ## 2026-12-12T19:32:00-06:00 [REVIEW] verify run, reviewed 9cb8e40
 - Health OK; tests 806/806 (805 + 1 promoted). No DEV_RULES violations (47ec24b is an empty implementer commit).
 - M1-INP-02d VERIFIED f67a829: trigger 0.45 gives shieldPress 0.45, radius 62.43, drain 0.0732 (0.28 at 1.0); promoted to check().
