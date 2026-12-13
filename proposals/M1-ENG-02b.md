@@ -17,3 +17,5 @@ function deriveState(p) {
   if (!p.onGround) return p.helpless ? 'helpless' : 'air';
   if (p.shielding) return 'shield';
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-12T18:17:41-06:00 OK (2 anchors unique, M1-ENG-02b is TODO)
