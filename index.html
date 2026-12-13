@@ -1419,6 +1419,13 @@ function sampleP1Input(p, slot = 0) {
     grabPressed: grabHeld && !S.prevGrab,
     cstick, cstickHeld,
   };
+  if (settings.shieldToggle) {   // M3-A11Y-04a: a press toggles a latch; the latch ends when the shield ends any other way (OoS jump, hit, break, air)
+    const raw = p.input.shield;
+    if (raw && !S.prevRawShield) S.shieldOn = !S.shieldOn;
+    else if (S.shieldOn && S.shieldLatchT > 1 && !p.shielding) S.shieldOn = false;
+    S.shieldLatchT = S.shieldOn ? (S.shieldLatchT || 0) + 1 : 0;
+    S.prevRawShield = raw; p.input.shield = !!S.shieldOn;
+  }
   const shield = p.input.shield;
   const side = Math.abs(stickX) > STICK.smash ? Math.sign(stickX) : 0;
   const downNow = stickY > STICK.smash;
@@ -2109,6 +2116,7 @@ function sanitizeSettings(raw) {
   if (typeof raw.sound === 'boolean') out.sound = raw.sound;
   if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
   if (typeof raw.inputDisplay === 'boolean') out.inputDisplay = raw.inputDisplay;   // M1-HUD-04d
+  if (typeof raw.shieldToggle === 'boolean') out.shieldToggle = raw.shieldToggle;   // M3-A11Y-04a (default absent = off)
   if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
   out.flashes = ['normal', 'reduced', 'off'].includes(raw.flashes) ? raw.flashes : raw.reduceFlash === true ? 'off' : 'normal';   // M3-A11Y-02a
   if (Number.isFinite(raw.shake)) out.shake = Math.max(0, Math.min(100, Math.round(raw.shake)));   // percent

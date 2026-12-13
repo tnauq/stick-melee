@@ -1,3 +1,9 @@
+## 2026-12-13T00:15:21-06:00 [IMPLEMENT] M3-A11Y-04a
+- Added shieldToggle boolean to sanitizeSettings (default off)
+- Added latch logic in sampleP1Input so a shield press toggles and holds the shield until released or ended other ways
+- TODO: M3-A11Y-04a: 120 / 120 updates held after a tap, second tap drops it, an OoS jump ends it, 0 updates held without the toggle, sanitize keeps a boolean
+- Deviation: none
+
 ## 2026-12-12T23:35:00-06:00 [REVIEW] verify run, reviewed cc13fc6
 - Health OK: `REVIEWER=1 bash tools/check.sh` and tools/browser-check.js pass; index.html 3456 -> 3464 lines via apply-edits (603d480); no DEV_RULES violation; no rejected edit files.
 - Tests 816/816, todo 0/6. M1-ART-01b VERIFIED 603d480 (section 76: turn 12.5, moonwalk 16.2 units from the nearest other state; 0 shared pairs), promoted; ROADMAP M1-ART-01 DONE.
