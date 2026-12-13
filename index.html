@@ -54,9 +54,9 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <div class="row"><span class="lbl">Stage</span><button id="m-stage"></button></div>
   <div class="row"><span class="lbl">Blood</span><button id="m-blood"></button></div>
   <div class="row"><span class="lbl">Sound</span><button id="m-sound"></button><button id="m-music"></button></div>
+  <div class="row"><span class="lbl">Screen</span><button id="m-flash"></button><button id="m-shake"></button></div>
   <div class="row"><span class="lbl">Pad</span><button id="m-pad"></button><button id="m-controls">Keys</button></div>
-  <button id="m-start" class="big">FIGHT!</button>
-  <button id="m-training">Training</button>
+  <div class="row"><button id="m-start" class="big">FIGHT!</button><button id="m-training">Training</button></div>
   <div class="hint">Keys: move A/D, jump W, attack J, special K, shield L/Shift, grab Z, pause Esc. Tap = light, hold = heavy (charges on the ground).<br>Phone: stick (flick up to jump), A, B, S (shield; S + A = grab).</div>
 </div>
 <div id="pause" class="overlay hidden">
@@ -884,11 +884,12 @@ function drawStick(p) {
   const joints = poseViewer >= 0;
 
   if (p.action && p.action.type === 'respawn') { ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = p.color; ctx.fillRect(p.x - 30, p.y + 40, 60, 6); ctx.restore(); }   // M1-HIT-08: the respawn platform under the feet
-  const col = p.flash > 0 ? '#ffffff' : p.color;
+  const col = p.flash > 0 && flashMode() !== 'off' ? '#ffffff' : p.color;   // M3-A11Y-02b: no white body with flashes off
   const shakeX = (p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0) + (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0) + hitlagShake(p);
   ctx.save();
   if (isIntangible(p) || p.invincible > 0) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
   ctx.translate(p.x + shakeX, p.y + leg.drop);
+  if (p.flash > 0 && flashMode() === 'off') { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -20, 36, 0, Math.PI * 2); ctx.stroke(); }   // the flash as a ring around the body
   // Rolls spin around the torso (pivot), everything else around the hips.
   if (bp.pivot) ctx.translate(0, bp.pivot);
   ctx.rotate(bodyTilt * Math.PI / 180);
@@ -3125,7 +3126,7 @@ function pollPadButtons() {
 }
 // Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.
 const MENU_ITEMS = {
-  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-controls', 'm-start', 'm-training'],
+  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-flash', 'm-shake', 'm-pad', 'm-controls', 'm-start', 'm-training'],
   paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
   controls: ['c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'],   // M1-INP-02e: the pad-bindable rows (any set)
@@ -3190,6 +3191,8 @@ function refreshMenu() {
   $('m-blood').textContent = settings.blood ? 'On' : 'Off';
   $('m-sound').textContent = settings.sound ? 'On' : 'Off';
   $('m-music').textContent = 'Music: ' + (MUSIC_NAMES[settings.music] || 'Off');
+  $('m-flash').textContent = 'Flashes: ' + ({ normal: 'Normal', reduced: 'Reduced', off: 'Off' })[flashMode()];   // M3-A11Y-02b
+  $('m-shake').textContent = 'Shake: ' + (settings.shake == null ? 100 : settings.shake) + '%';
   $('m-pad').textContent = padLayout().name;
 }
 function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
@@ -3251,6 +3254,8 @@ bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
 bindTap('m-blood', () => { settings.blood = !settings.blood; });
 bindTap('m-sound', () => { settings.sound = !settings.sound; });
 bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
+bindTap('m-flash', () => { settings.flashes = cycle(['normal', 'reduced', 'off'], flashMode()); settings.reduceFlash = false; });   // M3-A11Y-02b: the old flag is replaced by the choice
+bindTap('m-shake', () => { settings.shake = cycle([100, 50, 0], settings.shake == null ? 100 : settings.shake); });
 bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
 bindTap('m-controls', () => { controlsOpen = true; bindCapture = null; show('menu', false); show('controls', true); refreshControls(); });
 BIND_ACTIONS.forEach(a => bindTap('c-' + a, () => { bindCapture = a; refreshControls(); }));

@@ -1,3 +1,9 @@
+## 2026-12-12T22:13:33-06:00 [IMPLEMENT] M3-A11Y-02b
+- Added title menu buttons for flashes (Normal/Reduced/Off) and shake (100/50/0), with FIGHT! and Training on one row to fit layout
+- L-cancel/powershield flash drawn as white ring when flashes are off, instead of white body
+- TODO: section 241 M3-A11Y-02b passes (cycle, labels, MENU_ITEMS order, ring vs white strokes)
+- Deviation: none
+
 ## 2026-12-12T21:32:05-06:00 [REVIEW] verify run, reviewed 5bc49ae
 - Health OK (index.html 3451 lines, check.sh OK); tests 814/814 after promotion; no DEV_RULES violations, no rejected edit files.
 - VERIFIED M3-A11Y-02a (2bdb868) and M1-ENG-02b (c6af681); both promoted to check() and removed from tools/pass-order.txt.
