@@ -16,3 +16,4 @@ const SFX = (() => {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T04:14:58-06:00 OK (2 anchors unique, M3-AUD-04 is TODO)
+# REVIEWED 2026-12-13T08:55-06:00 -> Backlog [READY] 123 (4 buses incl. voice, AUDIO.ctx applies settings.vol every call, vol sanitized 0-100 and kept out of SETTINGS_DEFAULTS, harness musicOut via AUDIO.buses.music, section 256)

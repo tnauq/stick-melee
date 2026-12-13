@@ -1,3 +1,14 @@
+## 2026-12-13T08:55:00-06:00 [REVIEW] spec run, reviewed 6cf8881
+- Health OK (index.html 3480 lines, check.sh OK, browser-check OK); tests 823/823, todo 0/6; DEV_RULES violations: none (no implementer commit since ec92a2c).
+- Verified: none landed. Reviewer-side: M1-DEF-04 part b DONE (section 257: 10 out-of-shield options measured, table in GDD "Systems").
+- Rejected edit files: none new.
+- Drafts (6, oldest first): M1-CPU-08c -> item 46; M4-DET-01a -> proposals/rejected (all 30 sim Math.random calls are CPU dice); M3-AUD-04 -> [READY] 123; M1-ENG-02d-3 -> item 45; M3-SAVE-02 -> item 48 (part a); M3-A11Y-04 -> item 47 (moved to the KEYS screen: no room on the title at 667x375).
+- Seams 0ee7808..6cf8881: OK (items 35-44); hit-family measurement for Harper (hitstun under a landing action, 471 player-updates).
+- Harness: fakeAudio finds the music bus via AUDIO.buses.music; section 50 expects 1 context once AUDIO exists; section 69 ignores `vol`; browser-check checks the KEYS screen; new TODO sections 252-256, 258; check section 257.
+- Roadmap: M1-ENG-02, M1-CPU-08, M3-A11Y-04, M3-SAVE-02 ASSIGNED 6cf8881; M1-DEF-04 DONE; M3-AUD-04, M3-SAVE-01 [READY] parts; M4-DET-01 note.
+- Assigned: Benjamin = 45 M1-ENG-02d, 46 M1-CPU-08c; Lucas = 47 M3-A11Y-04d, 48 M3-SAVE-02a; Harper = drafting (M1-ENG-02e, M3-SAVE-02b, M3-AUD-04b, M3-STAT-01a, M3-ART-02a).
+- [READY] 2/6 (new: 123 M3-AUD-04a, 124 M3-SAVE-01b); Backlog short (reviewer budget went to the 6 drafts).
+
 ## 2026-12-13T07:31:39-06:00 [REVIEW] verify run, reviewed 9c90030
 - Health OK (index.html 3480 lines, unchanged; no DEV_RULES violations). Tests 822/822.
 - Nothing landed, nothing to verify.

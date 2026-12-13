@@ -19,6 +19,13 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
     if (tsel.length) fails.push(`${w}x${h}: pad highlight shown with no pad connected: ${tsel.join(',')}`);
     const wide = await pg.evaluate(W => [...document.querySelectorAll('#menu button')].filter(e => e.getBoundingClientRect().right > W || e.getBoundingClientRect().left < 0).map(e => e.id), w);
     if (wide.length) fails.push(`${w}x${h}: title buttons off screen horizontally: ${wide.join(',')}`);
+    // KEYS screen (spec run 6cf8881, M3-A11Y-04d adds a row): every shown #controls button is fully inside the viewport.
+    await pg.evaluate(() => document.getElementById('m-controls').click()); await pg.waitForTimeout(50);
+    const cOut = await pg.evaluate(([W, H]) => [...document.querySelectorAll('#controls button')].filter(e => getComputedStyle(e).display !== 'none')
+      .filter(e => { const q = e.getBoundingClientRect(); return q.bottom > H || q.right > W || q.left < 0 || q.top < 0; }).map(e => e.id), [w, h]);
+    out.push(`${w}x${h} keys screen buttons outside: [${cOut.join(',')}]`);
+    if (cOut.length) fails.push(`${w}x${h}: KEYS screen buttons outside the viewport: ${cOut.join(',')}`);
+    await pg.evaluate(() => document.getElementById('c-back').click()); await pg.waitForTimeout(50);
     // Versus pause: no element with class 'hidden' may be visible.
     await pg.evaluate(() => { startMatch({ countdown: 0 }); togglePause(); });
     const vis = await pg.evaluate(() => [...document.querySelectorAll('.hidden')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id));

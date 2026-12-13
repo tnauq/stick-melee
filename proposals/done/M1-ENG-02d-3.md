@@ -20,3 +20,4 @@ function startAction(p, type, opts = {}) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T05:15:24-06:00 OK (2 anchors unique, M1-ENG-02d is TODO)
+# REVIEWED 2026-12-13T08:55-06:00 -> item 45 (measured: the draft's invariant already held; the gap is a shield drained during shieldstun keeping shieldStun into 'shieldbreak'; endShield clears shielding + shieldStun only, powershieldT is a presentation fade timer; 8 call sites, section 252)

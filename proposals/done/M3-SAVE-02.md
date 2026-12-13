@@ -14,3 +14,4 @@ const SAVE_KEYS = { settings: 'sm.settings', save: 'sm.save', profiles: 'sm.prof
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T05:15:24-06:00 OK (2 anchors unique, M3-SAVE-02 is TODO)
+# REVIEWED 2026-12-13T08:55-06:00 -> item 48 (part a only: exportSave / importSave with app tag, sanitizeSettings, in-place settings replacement, no reload; the buttons are part b; section 255)

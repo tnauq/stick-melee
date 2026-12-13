@@ -53,6 +53,7 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
   opt: name => { try { return eval(name); } catch (e) { return undefined; } } };`;
   const fn = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', 'navigator', src);
   const g = fn(doc, win, noop, noop, nav);
+  if (win.AudioContext && win.AudioContext.rec) win.AudioContext.rec.game = g;   // fakeAudio(): lets musicOut find the music bus (M3-AUD-04a)
   g.el = el; g.hidden = id => el(id).classList.contains('hidden');
   g.tapBtn = id => (el(id)._L.click || []).forEach(f => f({ preventDefault: noop }));
   g.fire = (type, ev = {}) => (winL[type] || []).forEach(f => f(ev));
@@ -1892,9 +1893,11 @@ function fakeAudio() {
     createBufferSource() { return Object.assign(node('src'), { start() {}, stop() {} }); }
     createBiquadFilter() { return Object.assign(node('filter'), { frequency: param(), Q: param() }); }
   }
-  rec.AC = AC; rec.dest = dest;
+  rec.AC = AC; rec.dest = dest; AC.rec = rec;   // boot() sets rec.game, so musicOut can ask the game for its music bus (M3-AUD-04a)
   // Music notes: oscillator -> gain -> (gain that goes to the destination). SFX oscillators go osc -> gain -> destination.
-  rec.musicOut = () => rec.gains.find(gn => gn.outs.includes(dest) && rec.gains.some(x => x.outs.includes(gn)));
+  // Once one AudioContext with buses exists (M3-AUD-04a, AUDIO.buses.music exact), the music gain is the one connected to that bus.
+  rec.musicOut = () => { const bus = rec.game && tryVal(() => rec.game.opt('AUDIO').buses.music);
+    return bus ? rec.gains.find(gn => gn.outs.includes(bus)) : rec.gains.find(gn => gn.outs.includes(dest) && rec.gains.some(x => x.outs.includes(gn))); };
   rec.musicNotes = () => { const out = rec.musicOut(); return out ? rec.oscs.filter(o => o.outs.some(x => x.outs && x.outs.includes(out))) : []; };
   return rec;
 }
@@ -1956,8 +1959,9 @@ function gestureAudio() {
   const A = gestureAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC } }); tryVal(() => g.opt('openMenu')()); g.settings.music = 1;
   const before = A.list.length; inG(A, () => g.tapBtn('m-start')); const tapCtx = A.list.length - before, tapUn = A.unlocked();
   for (let i = 0; i < 600; i++) { A.now += 1 / 60; g.update(); }
-  check('Item 1: tapping FIGHT! with Music Low creates (or resumes) the music AudioContext inside the tap: 2 contexts started in the gesture (SFX + music), no third context after 10 s of play',
-    tapUn === 2 && A.list.length === 2 && A.musicNotes().length >= 60, `contexts in tap ${tapCtx}, started in gesture ${tapUn}, total ${A.list.length}, notes ${A.musicNotes().length}`);
+  const nCtx = tryVal(() => g.opt('AUDIO')) ? 1 : 2;   // M3-AUD-04a: one shared AudioContext for SFX and music
+  check('Item 1: tapping FIGHT! with Music Low creates (or resumes) the music AudioContext inside the tap: every context (2 before M3-AUD-04a, 1 after: SFX + music share it) started in the gesture, no extra context after 10 s of play',
+    tapUn === nCtx && A.list.length === nCtx && A.musicNotes().length >= 60, `contexts in tap ${tapCtx}, started in gesture ${tapUn}, total ${A.list.length}, notes ${A.musicNotes().length}`);
   const B = gestureAudio(); const k = boot(1280, 720, { window: { AudioContext: B.AC } }); tryVal(() => k.opt('openMenu')()); k.settings.music = 2;
   inG(B, () => k.key('Enter')); inG(B, () => k.key('Enter', false));
   check('Item 1: pressing Enter on the title with Music High starts both contexts inside the keydown', B.unlocked() === 2 && k.state() === 'playing', `started in gesture ${B.unlocked()} of ${B.list.length}, state ${k.state()}`);
@@ -2460,7 +2464,7 @@ function gestureAudio() {
   const junk = withSave('{"level":7,"stage":"old","p1":"mario","p2":null,"music":"loud","blood":"yes","sound":0,"players":3,"padLayout":5,"evil":{"x":1}}');
   const junkOk = junk.s && Object.keys(DEF).every(k => junk.s[k] === DEF[k]) && !('evil' in junk.s) && junk.s.settingsVersion === 1 && junk.ran === true;
   const bad = ['not json', '[1,2]', 'null', '"str"'].map(withSave);
-  const badOk = bad.every(r => r.s && Object.keys(DEF).every(k => r.s[k] === DEF[k]) && Object.keys(r.s).length === Object.keys(DEF).length + 1 && r.s.settingsVersion === 1 && r.ran === true);
+  const badOk = bad.every(r => r.s && Object.keys(DEF).every(k => r.s[k] === DEF[k]) && Object.keys(r.s).filter(k => k !== 'vol').length === Object.keys(DEF).length + 1 && r.s.settingsVersion === 1 && r.ran === true);
   const good = withSave('{"level":2,"stage":"fd","p1":"zip","p2":"brick","music":0,"blood":false,"sound":false,"players":2,"padLayout":"modern"}');
   const goodOk = good.s && good.s.level === 2 && good.s.stage === 'fd' && good.s.p1 === 'zip' && good.s.p2 === 'brick' && good.s.music === 0 && good.s.blood === false && good.s.sound === false && good.s.players === 2 && good.s.padLayout === 'modern' && good.s.settingsVersion === 1 && good.ran === true;
   check('M0-SAVE-01: a corrupted save (wrong types, out-of-range values, unknown fighter/stage/layout, extra keys) loads as defaults key by key, drops unknown keys, sets settingsVersion 1, and 300 frames run',
@@ -7172,6 +7176,214 @@ function acLandAt(fighter, move, L, heavy = false) {
   const fn = tryVal(() => boot().opt('endAttack'));
   check('M1-ENG-02c: endAttack(p) exists and, over 2 stages x 4 seeds x 3000 random updates vs a level 9 CPU, a player with no attack and no pending press always has attackFrame 0, heavy false, chargeMult 1 and attackAir false',
     typeof fn === 'function' && !err && Object.keys(bad).length === 0, JSON.stringify({ endAttack: typeof fn, err, bad }));
+}
+
+// ---------- 252. ROADMAP M1-ENG-02d: the defense family's exit function endShield(p) (spec run 6cf8881) ----------
+// Measured at 6cf8881: the shield ends in 8 places that each clear a different subset of shielding / shieldStun. The defense invariants
+// below hold in the fuzz (2 stages x 4 seeds x 3000 updates), but a shield that drains to 0 during shieldstun (simStep's drain ->
+// shieldBreak -> startAction) enters the "shieldbreak" action with shieldStun still 4 (so render still draws the red shield bubble).
+{
+  const DEF = { 'shieldStun without shielding': q => !(q.shieldStun > 0 && !q.shielding), 'shieldStun in the air': q => !(q.shieldStun > 0 && !q.onGround),
+    'shieldStun with an action': q => !(q.shieldStun > 0 && q.action) };
+  const bad = {}; let err = null;
+  try {
+    for (const stage of ['battlefield', 'fd']) for (let s = 0; s < 4; s++) { seed = 7300 + s * 13;
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: ['stick', 'zip', 'brick', 'stick'][s], p2: 'brick', level: 1, cpuLevel: 9, stage } }); g.setCpu(true);
+      const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ', 'Semicolon'];
+      for (let i = 0; i < 3000; i++) { if (i % 3 === 0) for (const k of K) g.keys[k] = Math.random() < 0.2; g.update(); if (g.state() === 'gameOver') g.restartMatch();
+        for (const q of g.players) for (const n in DEF) if (!DEF[n](q)) bad[n] = (bad[n] || 0) + 1; } }
+  } catch (e) { err = e.message; }
+  // Deterministic case: P1 holds shield, P2 jabs it; on the first shieldstun update after hitlag the test leaves P1 0.1 shield HP, so the next drain breaks it.
+  const R = tryVal(() => {
+    const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1);
+    b.x = a.x + 30; b.facing = -1; a.facing = 1; g.keys.KeyL = true; steps(g, 4);
+    if (!a.shielding) return { err: 'no shield' };
+    g.startAttack(b, 'jab'); let hitAt = -1;
+    for (let i = 0; i < 40 && hitAt < 0; i++) { g.update(); if (a.shieldStun > 1 && a.hitstop === 0) hitAt = i; }
+    if (hitAt < 0) return { err: 'jab never hit the shield' };
+    const stunBefore = a.shieldStun; a.shieldHP = 0.1; g.update();
+    return { stunBefore, act: a.action && a.action.type, shieldStun: a.shieldStun, shielding: a.shielding };
+  });
+  const fn = tryVal(() => boot().opt('endShield'));
+  todo('M1-ENG-02d: endShield(p) exists; a shield that drains to 0 during shieldstun enters "shieldbreak" with shieldStun 0 and shielding false; and over 2 stages x 4 seeds x 3000 random updates vs a level 9 CPU there is no shieldStun without shielding, in the air or with an action',
+    typeof fn === 'function' && !err && !!R && !R.err && R.stunBefore > 1 && R.act === 'shieldbreak' && R.shieldStun === 0 && R.shielding === false && Object.keys(bad).length === 0,
+    JSON.stringify({ endShield: typeof fn, err, edge: R, fuzz: bad }));
+}
+
+// ---------- 253. ROADMAP M1-CPU-08c: a level >= 5 CPU punishes an unsafe blocked move with an out-of-shield grab (spec run 6cf8881) ----------
+// Reviewer decision (ROADMAP M1-CPU-08 status, owner decision 33): no Stick move is unsafe on shield today, so the stand-in is Stick's
+// ftilt with its recovery raised to 30 for the test (the attacker has 25 frames left, 12 units away, when the shieldstun ends).
+// Setup as section 225: a training shield dummy blocks it and becomes a normal CPU of level L as its shieldstun starts.
+// Measured at 6cf8881: 0 / 40 grabs within 15 updates of the shieldstun ending at levels 4, 5, 8 and 10.
+{
+  const oosRun = L => { try {
+    const g = bootTraining('shield'); g.settings.cpuLevel = L; const tr = g.opt('training'); const a = p(g, 0), c = p(g, 1);
+    const A = g.attacks.ftilt, old = A.recovery; A.recovery = 30;
+    try {
+      a.x = c.x - 40; a.vx = 0; a.facing = 1; c.facing = -1; steps(g, 5);
+      if (!c.shielding) return 'noshield';
+      g.startAttack(a, 'ftilt'); let stun = false, end = -1;
+      for (let f = 0; f < 80; f++) { g.update();
+        if (c.shieldStun > 0 && !stun) { stun = true; tr.cpuMode = 'cpu'; if (c.cpu) c.cpu.shield = true; }
+        if (stun && end < 0 && c.shieldStun === 0) end = f;
+        if (end >= 0) { if (a.action && a.action.type === 'grabbed') return f - end <= 15 ? 'grab' : 'late'; if (f > end + 15) return 'none'; } }
+      return stun ? 'none' : 'nostun';
+    } finally { A.recovery = old; } } catch (e) { return 'err'; } };
+  const oosN = L => { const o = {}; for (let k = 0; k < 40; k++) { const r = oosRun(L); o[r] = (o[r] || 0) + 1; } return o; };
+  seed = 25300; const O4 = oosN(4), O5 = oosN(5), O8 = oosN(8), O10 = oosN(10);
+  todo('M1-CPU-08c: after blocking an unsafe move (stand-in: ftilt with recovery 30), a level 10 CPU grabs the attacker out of shield within 15 updates of the shieldstun ending in >= 36 / 40 trials, level 8 in >= 26 / 40, level 5 in 10-30 / 40, level 4 in 0 / 40; CPU_OOS is [0, 0, 0, 0, 0.5, 0.6, 0.7, 0.8, 0.9, 1]',
+    (O10.grab || 0) >= 36 && (O8.grab || 0) >= 26 && (O5.grab || 0) >= 10 && (O5.grab || 0) <= 30 && !O4.grab && (O4.noshield || 0) + (O4.nostun || 0) + (O4.err || 0) <= 4 &&
+    JSON.stringify(tryVal(() => boot().opt('CPU_OOS'))) === JSON.stringify([0, 0, 0, 0, 0.5, 0.6, 0.7, 0.8, 0.9, 1]), JSON.stringify({ O4, O5, O8, O10 }));
+}
+
+// ---------- 254. ROADMAP M3-A11Y-04d: the Controls screen sets the shield toggle, the charge toggle and auto L-cancel (spec run 6cf8881) ----------
+// Measured at 6cf8881: index.html has no button for settings.shieldToggle / chargeToggle / autoLCancel (parts a-c added the settings).
+{
+  const R = tryVal(() => {
+    const store = {}, had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
+    globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+    try {
+      const ctl = (html.match(/<div id="controls"[\s\S]*?<\/div>\s*<div id="ui"/) || [''])[0];
+      const inHtml = ['c-shieldT', 'c-chargeT', 'c-autoLC'].every(id => ctl.includes('id="' + id + '"'));
+      const g = boot(1280, 720, { noStart: true }); g.tapBtn('m-controls');
+      const txt = () => ['c-shieldT', 'c-chargeT', 'c-autoLC'].map(id => g.el(id).textContent);
+      const t0 = txt(); g.tapBtn('c-shieldT'); g.tapBtn('c-chargeT'); g.tapBtn('c-autoLC'); const t1 = txt();
+      const on = [g.settings.shieldToggle, g.settings.chargeToggle, g.settings.autoLCancel];
+      const g2 = boot(1280, 720, { noStart: true }); const kept = [g2.settings.shieldToggle, g2.settings.chargeToggle, g2.settings.autoLCancel];
+      g.tapBtn('c-shieldT'); const off = g.settings.shieldToggle, t2 = g.el('c-shieldT').textContent;
+      const items = g.opt('MENU_ITEMS').controls; const ri = items.indexOf('c-reset');
+      const order = ['c-shieldT', 'c-chargeT', 'c-autoLC'].every(id => items.indexOf(id) >= 0 && items.indexOf(id) < ri);
+      return { inHtml, t0, t1, on, kept, off, t2, order };
+    } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; }
+  });
+  todo('M3-A11Y-04d: the KEYS screen has buttons c-shieldT / c-chargeT / c-autoLC (in MENU_ITEMS.controls before c-reset) reading "Shield: Hold" / "Charge: Hold" / "Auto L-cancel: Off"; a tap turns the setting on ("Shield: Toggle", "Charge: Toggle", "Auto L-cancel: On"), a reload keeps it, a second tap turns it off',
+    !!R && R.inHtml && JSON.stringify(R.t0) === JSON.stringify(['Shield: Hold', 'Charge: Hold', 'Auto L-cancel: Off']) && JSON.stringify(R.t1) === JSON.stringify(['Shield: Toggle', 'Charge: Toggle', 'Auto L-cancel: On']) &&
+    R.on.every(v => v === true) && R.kept.every(v => v === true) && R.off === false && R.t2 === 'Shield: Hold' && R.order, JSON.stringify(R));
+}
+
+// ---------- 255. ROADMAP M3-SAVE-02a: exportSave() / importSave(text) (spec run 6cf8881) ----------
+// Measured at 6cf8881: neither function exists. The file download / file picker buttons are part b.
+{
+  const withStore = (init, fn) => { const store = Object.assign({}, init), had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
+    globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+    try { return fn(store); } catch (e) { return { err: e.message }; } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; } };
+  const R = withStore({ 'sm.save': '{"coins":3}' }, st => {
+    const g = boot(1280, 720, { noStart: true }); g.settings.shake = 50; g.settings.blood = false; g.settings.shieldToggle = true;
+    const text = g.opt('exportSave')(); const obj = JSON.parse(text);
+    return { text, app: obj.app, ver: obj.version === g.opt('VERSION'), shake: obj.settings && obj.settings.shake, save: obj.save, profiles: obj.profiles };
+  });
+  const I = R && R.text ? withStore({}, st => {
+    const g = boot(1280, 720, { noStart: true }); const imp = g.opt('importSave');
+    const bad = [imp('not json'), imp('{"app":"other","settings":{}}'), imp('[1]'), imp('{"app":"stick-melee"}')];
+    const badClean = g.settings.shake === 100 && !('sm.save' in st);
+    const ok = imp(R.text);
+    const s = g.settings, saved = tryVal(() => JSON.parse(st['sm.settings']));
+    const junk = imp('{"app":"stick-melee","settings":{"shake":"x","p1":"nobody","stage":"fd"}}');
+    return { bad, badClean, ok, shake: s.shake, blood: s.blood, tog: s.shieldToggle, savedShake: saved && saved.shake, save: st['sm.save'], profiles: 'sm.profiles' in st,
+      junk, junkS: [g.settings.shake, g.settings.p1, g.settings.stage, g.settings.shieldToggle] };
+  }) : null;
+  todo('M3-SAVE-02a: exportSave() returns JSON { app: "stick-melee", version: VERSION, settings, save, profiles } (save / profiles parsed from sm.save / sm.profiles, null if missing); importSave(text) rejects bad text (returns false, changes nothing), else replaces settings through sanitizeSettings, saves them and writes sm.save, and returns true',
+    !!R && R.app === 'stick-melee' && R.ver && R.shake === 50 && JSON.stringify(R.save) === '{"coins":3}' && R.profiles === null &&
+    !!I && I.bad.every(v => v === false) && I.badClean && I.ok === true && I.shake === 50 && I.blood === false && I.tog === true && I.savedShake === 50 && I.save === '{"coins":3}' && I.profiles === false &&
+    I.junk === true && JSON.stringify(I.junkS) === JSON.stringify([100, 'stick', 'fd', undefined]), JSON.stringify({ R, I }));
+}
+
+// ---------- 256. ROADMAP M3-AUD-04a: one AudioContext with master / music / sfx / voice gain buses and settings.vol (spec run 6cf8881) ----------
+// Measured at 6cf8881: MUSIC and SFX each construct their own AudioContext (2 per session) and connect straight to the destination;
+// settings.vol does not exist. The volume buttons / sliders are part b.
+{
+  const R = tryVal(() => {
+    const A = fakeAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC }, noStart: true }); g.settings.music = 1; g.settings.sound = true;
+    g.tapBtn('m-blood'); g.tapBtn('m-blood');   // two taps = SFX.menu() inside a gesture
+    for (let i = 0; i < 120; i++) { A.now += 1 / 60; g.update(); }
+    g.tapBtn('m-start'); g.setCpu(true);
+    for (let i = 0; i < 900; i++) { A.now += 1 / 60; if (i % 4 === 0) ['KeyA', 'KeyD', 'KeyJ', 'KeyL'].forEach(k => { g.keys[k] = Math.random() < 0.3; }); g.update(); }
+    const AU = g.opt('AUDIO'), B = AU && AU.buses;
+    if (!B) return { ctxs: A.ctxs, AUDIO: typeof AU };
+    const vol0 = JSON.stringify(g.settings.vol);
+    const toMaster = ['music', 'sfx', 'voice'].every(k => B[k].outs.includes(B.master)), masterOut = B.master.outs.includes(A.dest);
+    const musicIn = A.gains.filter(gn => gn !== B.music && gn.outs.includes(B.music)).length;
+    const sfxIn = A.gains.filter(gn => gn.outs.includes(B.sfx)).length;
+    const direct = A.gains.filter(gn => gn !== B.master && gn.outs.includes(A.dest)).length;
+    g.settings.vol.music = 0; g.settings.vol.sfx = 40; A.now += 1 / 60; g.update(); g.tapBtn('m-blood');
+    const gv = ['master', 'music', 'sfx', 'voice'].map(k => B[k].gain.value);
+    const notes = A.musicNotes().length;
+    const S = g.opt('sanitizeSettings'); const sv = S && S({ vol: { master: 250, music: -5, sfx: 37.6, voice: 'x' } }).vol, sd = S && S({}).vol;
+    return { ctxs: A.ctxs, vol0, toMaster, masterOut, musicIn, sfxIn, direct, gv, notes, sv, sd };
+  });
+  todo('M3-AUD-04a: a session (title tune, menu taps, 15 s of play with music and SFX) creates exactly 1 AudioContext; AUDIO.buses music / sfx / voice feed master, master feeds the destination, nothing else does; the music gain feeds buses.music, SFX gains feed buses.sfx; settings.vol defaults to 100 each, sanitizeSettings clamps to integers 0-100; each bus gain = vol / 100 after the next update / sound',
+    !!R && R.ctxs === 1 && R.vol0 === JSON.stringify({ master: 100, music: 100, sfx: 100, voice: 100 }) && R.toMaster && R.masterOut && R.musicIn === 1 && R.sfxIn >= 5 && R.direct === 0 &&
+    JSON.stringify(R.gv) === JSON.stringify([1, 0, 0.4, 1]) && R.notes >= 60 && JSON.stringify(R.sv) === JSON.stringify({ master: 100, music: 0, sfx: 38, voice: 100 }) &&
+    JSON.stringify(R.sd) === JSON.stringify({ master: 100, music: 100, sfx: 100, voice: 100 }), JSON.stringify(R));
+}
+
+// ---------- 257. ROADMAP M1-DEF-04 part b: the out-of-shield table (reviewer tests, spec run 6cf8881) ----------
+// P1 (Stick) holds shield, P2 jabs it; on the first update with shieldStun 0 and hitstop 0 the option's keys go down (A / B / C-stick
+// are tapped for one update). Numbers = updates from that first free update (update 1) to the event; the table is in GDD.md
+// "Out-of-shield table". Melee: shield grab hits on frame 7, jump OoS = jumpsquat (Stick 4), up-smash / up-B OoS cancel the jumpsquat,
+// shield release 15 frames, roll / spot dodge intangible from frame 4 / 2.
+{
+  const OPTS = {
+    grabA: { KeyL: true, KeyJ: true }, grabZ: { KeyL: true, KeyZ: true }, roll: { KeyL: true, KeyD: true }, spotdodge: { KeyL: true, KeyS: true },
+    jump: { KeyL: true, KeyI: true }, nair: [{ KeyL: true, KeyI: true }, 'air', { KeyJ: true }], usmashUpA: [{ KeyL: true, KeyI: true }, 1, { KeyW: true, KeyJ: true }],
+    usmashC: [{ KeyL: true, KeyI: true }, 1, { Numpad8: true }], upB: [{ KeyL: true, KeyI: true }, 1, { KeyW: true, KeyK: true }], release: {},
+  };
+  const T = {};
+  for (const name in OPTS) T[name] = tryVal(() => {
+    const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1); const AH = g.opt('activeHitboxes'), INT = g.opt('isIntangible'), ACT = g.opt('actionable');
+    b.x = a.x + 30; b.facing = -1; a.facing = 1; g.keys.KeyL = true; steps(g, 4);
+    g.startAttack(b, 'jab'); let stun = false;
+    for (let i = 0; i < 40; i++) { g.update(); if (a.shieldStun > 0) stun = true; if (stun && a.shieldStun === 0 && a.hitstop === 0) break; }
+    if (!stun) return 'no shieldstun';
+    const o = OPTS[name], arr = Array.isArray(o); g.keys.KeyL = false; Object.assign(g.keys, arr ? o[0] : o);
+    const ev = {}; let phase = 0;
+    for (let f = 1; f <= 40; f++) {
+      if (arr && phase === 0 && ((o[1] === 'air' && !a.onGround) || (o[1] === 1 && f === 2))) { for (const k in g.keys) g.keys[k] = false; Object.assign(g.keys, o[2]); phase = 1; }
+      g.update();
+      if (phase === 1) { phase = 2; g.keys.KeyJ = g.keys.KeyK = g.keys.Numpad8 = false; }
+      if (f === 1 && !arr) g.keys.KeyJ = g.keys.KeyZ = false;
+      const act = a.action ? a.action.type : null;
+      if (act && !(act in ev)) ev[act] = f;
+      if (!a.onGround && ev.air == null) ev.air = f;
+      if (a.attackType && ev[a.attackType] == null) ev[a.attackType] = f;
+      if (a.attackType && (AH(a) || []).length && ev.active == null) ev.active = f;
+      if (INT(a) && ev.inv == null) ev.inv = f;
+      if (f > 1 && ACT(a) && ev.free == null) ev.free = f;
+    }
+    for (const k in g.keys) g.keys[k] = false;
+    return ev;
+  });
+  const want = { grabA: { grab: 1, hold: 7 }, grabZ: { grab: 1, hold: 7 }, roll: { roll: 1, inv: 4, free: 31 }, spotdodge: { spotdodge: 1, inv: 2, free: 27 }, jump: { air: 5, free: 5 },
+    nair: { air: 5, free: 5, nair: 7, active: 9 }, usmashUpA: { usmash: 3, active: 8, free: 26 }, usmashC: { usmash: 2, active: 7, free: 25 }, upB: { uspecial: 3, active: 6, air: 7 }, release: { shieldrelease: 1, free: 15 } };
+  const off = Object.keys(want).filter(k => JSON.stringify(T[k]) !== JSON.stringify(want[k]));
+  check('M1-DEF-04b: out-of-shield table (Stick, after a blocked jab; updates from the first free update): grab (A or Z) connects on 7; roll intangible 4, free 31; spot dodge intangible 2, free 27; jump airborne 5; jump + A nair active 9; up + A in jumpsquat up-smash active 8; C-stick up up-smash active 7; up + B in jumpsquat up-B active 6; shield release free on 15',
+    off.length === 0, off.length ? JSON.stringify(off.map(k => [k, T[k]])) : 'all 10 options match');
+}
+
+// ---------- 258. ROADMAP M3-SAVE-01b: saveData in sm.save (matches played / won per fighter), written at match end (spec run 6cf8881) ----------
+// Measured at 6cf8881: nothing reads or writes sm.save; saveData / sanitizeSave / writeSave do not exist.
+{
+  const withStore = (init, fn, failSet) => { const store = Object.assign({}, init), had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
+    globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { if (failSet && k === 'sm.save') throw new Error('QuotaExceededError'); store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+    try { return fn(store); } catch (e) { return { err: e.message }; } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; } };
+  const koCpu = g => { const c = p(g, 1); c.stocks = 1; Object.assign(c, { x: -2000, y: 2000, vx: 0, vy: 0 }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update(); return g.state(); };
+  const R = tryVal(() => ({
+    fresh: withStore({ 'sm.save': '{oops' }, st => { const g = boot(1280, 720, { noStart: true }); const sd = JSON.stringify(g.opt('saveData')); const before = st['sm.save'];
+      g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(true); const s1 = koCpu(g);
+      const a = tryVal(() => JSON.parse(st['sm.save']));
+      g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(true); p(g, 0).stocks = 1; Object.assign(p(g, 0), { x: -2000, y: 2000 }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update();
+      const b = tryVal(() => JSON.parse(st['sm.save']));
+      return { sd, before, s1, a, b }; }),
+    reload: withStore({ 'sm.save': '{"v":1,"played":{"stick":4,"zip":-3,"nobody":9},"wins":{"stick":2.7}}' }, () => JSON.stringify(boot(1280, 720, { noStart: true }).opt('saveData'))),
+    full: withStore({}, st => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0 }); g.setCpu(true); koCpu(g);
+      return { full: g.opt('storageFull'), sub: g.el('over-sub').textContent, kept: 'sm.save' in st }; }, true),
+  }));
+  const z = (o => JSON.stringify(o))({ v: 1, played: { stick: 0, brick: 0, zip: 0 }, wins: { stick: 0, brick: 0, zip: 0 } });
+  todo('M3-SAVE-01b: saveData (sanitizeSave of sm.save; a corrupt key loads as zeros and is not rewritten at boot) counts matches played / won per human fighter at each game over and writeSave() stores it in sm.save (CPU fighters and training not counted); a failed write sets storageFull and the game-over subtitle says "storage full"',
+    !!R && R.fresh.sd === z && R.fresh.before === '{oops' && R.fresh.s1 === 'gameOver' && !!R.fresh.a && R.fresh.a.played.zip === 1 && R.fresh.a.wins.zip === 1 && R.fresh.a.played.brick === 0 &&
+    !!R.fresh.b && R.fresh.b.played.zip === 2 && R.fresh.b.wins.zip === 1 &&
+    R.reload === JSON.stringify({ v: 1, played: { stick: 4, brick: 0, zip: 0 }, wins: { stick: 2, brick: 0, zip: 0 } }) &&
+    R.full.full === true && /storage full/i.test(R.full.sub) && R.full.kept === false, JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

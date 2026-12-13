@@ -705,7 +705,7 @@ done when: tests: a hit on frame 2 of shield = powershield. A hit on frame 6 = n
 phone: S tap timing.
 
 ### M1-DEF-04 Out-of-shield options complete
-status: TODO (part a DONE a4eabb1, verified review 9c6b095: only up + A / up + B / Z / C-stick up interrupt jumpsquat, section 170 (dep M1-MOV-11 part a DONE 786902d covers the shield-release jump); part b = the OoS table as reviewer tests after M1-ATK-03, measured in REVIEW.md Backlog 82)
+status: DONE 6cf8881 (part b = reviewer tests: section 257 measures the 10 out-of-shield options against the GDD table at spec run 6cf8881) Earlier: TODO (part a DONE a4eabb1, verified review 9c6b095: only up + A / up + B / Z / C-stick up interrupt jumpsquat, section 170 (dep M1-MOV-11 part a DONE 786902d covers the shield-release jump); part b = the OoS table as reviewer tests after M1-ATK-03, measured in REVIEW.md Backlog 82)
 area: def   deps: M1-MOV-11   size: S
 why: Melee shield can be cancelled into: jump (then any aerial, upsmash or up-B via jump-cancel), grab, roll, spot dodge, shield drop. Shield can't be cancelled into normal attacks directly.
 spec: Write a table of shield exits and frame costs (shield release 15 frames [verify]). Up-B and upsmash out of shield both come through jumpsquat cancels.
@@ -931,7 +931,7 @@ spec: A combo table per fighter: (starter, % range, follow-up). Tech chase: on a
 done when: tests: a level-10 Stick CPU lands a 2+ hit true combo after a dthrow at 30-60% in ≥ 30% of attempts. Tech chase success ≥ 40% at level 10.
 
 ### M1-CPU-08 CPU shield behaviour and OoS punishes
-status: ASSIGNED 7bcc32a (spec run 0ee7808, reviewer decision under owner decision 33 (test method): no Stick move is unsafe on shield today, so the punish logic is tested with a stand-in: a level 8 CPU blocks a move made unsafe for the test (its recovery raised so the attacker has >= 15 frames left after shieldstun at grab range) and punishes it out of shield >= 70 % of 20 trials; the real fsmash target returns with the M2 frame-data kits. Next for Harper: M1-CPU-08c.) Earlier: ASSIGNED 7bcc32a (part b M1-CPU-08b level >= 8 shield drop on soft platforms DONE 286a549 (verified at verify run dff0eeb, section 217). Spec run 8c9e894 measured: no Stick move is punishable out of shield today: after a blocked jab / ftilt / utilt the attacker has 0 / 3 / 5 frames left (grab hits on frame 7), and after a blocked fsmash / usmash / dsmash (8-10 frames left) shield pushback leaves the two 61-95 units apart (grab reach 54; a jump-OoS aerial does not reach). The fsmash target in 'done when' needs longer Melee-like smash recovery or another OoS option first: revisit with the frame-data audit / M2 kits. The level >= 8 shield drop on platforms may be drafted alone as M1-CPU-08b. Draft proposals/rejected/M1-CPU-08.md.) (after M1-CPU-01: CPU controller in any slot)
+status: ASSIGNED 6cf8881 (open: 46 = M1-CPU-08c out-of-shield grab from level 5, CPU_OOS, Benjamin after 45, section 253; stand-in ftilt with recovery 30) Earlier: ASSIGNED 7bcc32a (spec run 0ee7808, reviewer decision under owner decision 33 (test method): no Stick move is unsafe on shield today, so the punish logic is tested with a stand-in: a level 8 CPU blocks a move made unsafe for the test (its recovery raised so the attacker has >= 15 frames left after shieldstun at grab range) and punishes it out of shield >= 70 % of 20 trials; the real fsmash target returns with the M2 frame-data kits. Next for Harper: M1-CPU-08c.) Earlier: ASSIGNED 7bcc32a (part b M1-CPU-08b level >= 8 shield drop on soft platforms DONE 286a549 (verified at verify run dff0eeb, section 217). Spec run 8c9e894 measured: no Stick move is punishable out of shield today: after a blocked jab / ftilt / utilt the attacker has 0 / 3 / 5 frames left (grab hits on frame 7), and after a blocked fsmash / usmash / dsmash (8-10 frames left) shield pushback leaves the two 61-95 units apart (grab reach 54; a jump-OoS aerial does not reach). The fsmash target in 'done when' needs longer Melee-like smash recovery or another OoS option first: revisit with the frame-data audit / M2 kits. The level >= 8 shield drop on platforms may be drafted alone as M1-CPU-08b. Draft proposals/rejected/M1-CPU-08.md.) (after M1-CPU-01: CPU controller in any slot)
 area: cpu   deps: M1-DEF-04   size: S
 why: The CPU shields by chance. It doesn't punish a shielded unsafe move.
 spec: After shieldstun, if the opponent's move has more remaining frames than the CPU's fastest OoS option, punish with it (level ≥ 5). Shield drop on platforms at level ≥ 8.
@@ -1098,7 +1098,7 @@ spec: Group the global constants in one `CONST` object. Each fighter's stats in 
 done when: grep finds no inline physics literal in `update()` except 0, 1 and −1.
 
 ### M1-ENG-02 State machine table
-status: TODO (M1-ENG-02c DONE 31375db, verify run at 5200829: endAttack(p), section 251; Harper drafts M1-ENG-02d, the defense family, next) Earlier: ASSIGNED 1887e79 (open: 42 = M1-ENG-02c, Lucas, section 251. M1-ENG-02b DONE c6af681; part 2 by family, reviewer plan: each family gets an exit function and its invariants in the fuzz; the guard invariants (state in STATES, no ledge on the ground, no shield with an attack / action / in the air, no jumpsquat in the air, ...) all hold at 0ee7808, section 242 check. M1-ENG-02b movement family exit at the end of simStep = Lucas, REVIEW item 37, section 242 TODO; M1-ENG-02c attack family endAttack(p) = REVIEW item 42, section 251; then defense / hit / ledge / grab families, one per pass (Harper drafts M1-ENG-02d next).) Earlier: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement) Owner decision 34a: complete in M1.
+status: ASSIGNED 6cf8881 (open: 45 = M1-ENG-02d endShield(p), Benjamin, section 252; Harper drafts M1-ENG-02e, the hit family, next) Earlier: TODO (M1-ENG-02c DONE 31375db, verify run at 5200829: endAttack(p), section 251; Harper drafts M1-ENG-02d, the defense family, next) Earlier: ASSIGNED 1887e79 (open: 42 = M1-ENG-02c, Lucas, section 251. M1-ENG-02b DONE c6af681; part 2 by family, reviewer plan: each family gets an exit function and its invariants in the fuzz; the guard invariants (state in STATES, no ledge on the ground, no shield with an attack / action / in the air, no jumpsquat in the air, ...) all hold at 0ee7808, section 242 check. M1-ENG-02b movement family exit at the end of simStep = Lucas, REVIEW item 37, section 242 TODO; M1-ENG-02c attack family endAttack(p) = REVIEW item 42, section 251; then defense / hit / ledge / grab families, one per pass (Harper drafts M1-ENG-02d next).) Earlier: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement) Owner decision 34a: complete in M1.
 area: eng   deps: -   size: L
 why: Player states are spread across flags (`action`, `attackType`, `ledge`, `helpless`, `hitstun`, `tumble`, `jumpsquat`, `pending`, `shielding`...). Adding 13 fighters on top of flags will produce impossible combinations.
 spec: A single `p.state` (exact) string from a documented list, with entry/exit functions and a transition table that lists which inputs each state accepts. Flags that remain must be derived or orthogonal (timers, counters). Migrate incrementally: one family of states per pass (movement, attacks, defense, hit, ledge, grab).
@@ -2384,14 +2384,14 @@ Echo: 20 versus matches with Stick, or a Classic clear with Stick. Glitch: Targe
 done when: tests: each condition triggers its unlock at the threshold and not one below; the new-challenger fight works; Unlock all unlocks every row.
 
 ### M3-SAVE-01 Save file and profiles
-status: TODO (part a M3-SAVE-01a DONE 09f3375, verify run at c9c7c36, section 250; left: sm.save contents, profiles, debounced writes, storage-full warning)
+status: TODO (part b [READY] Backlog 124 at spec run 6cf8881: saveData / sanitizeSave / writeSave, played / won per fighter, section 258) Earlier: TODO (part a M3-SAVE-01a DONE 09f3375, verify run at c9c7c36, section 250; left: sm.save contents, profiles, debounced writes, storage-full warning)
 area: save   deps: M0-SAVE-01   size: M
 why: Only `stickMeleeSettings` exists. Unlocks, records, stats, replays and named player profiles need a save format.
 spec: `localStorage` keys: `sm.settings`, `sm.save` (unlocks, records, counters), `sm.profiles` (named tags: up to 10, each with bindings, touch layout, preferred fighter). Replays in IndexedDB (M3-REP-01). Versioned with migrations. Writes are debounced and wrapped in try/catch (Safari private mode). A "storage full" warning if a write fails.
 done when: tests: migrate a v1 save; recover from a corrupted key without losing other keys; a profile's bindings are applied when it's selected on the character select screen.
 
 ### M3-SAVE-02 Export / import save
-status: TODO
+status: ASSIGNED 6cf8881 (open: 48 = M3-SAVE-02a exportSave() / importSave(text), Lucas, section 255; part b = the file buttons, Next for Harper)
 area: save   deps: M3-SAVE-01   size: S
 why: Owner decision 15: export/import to a file (local storage is per browser, and PWA vs browser are separate storage on iOS [verify]).
 spec: Export a JSON file (settings, save, profiles; replays optional as a separate file). Import validates the file and asks before overwriting.
@@ -2467,7 +2467,7 @@ spec: UI scale 80%-150% for menus and HUD. Every screen must still fit at 667x37
 done when: browser-check at 150% at all sizes: no overlap, menus scroll.
 
 ### M3-A11Y-04 Hold-to-toggle and simplified inputs
-status: TODO (parts a DONE 6433e72, b DONE 6d590c9, c DONE c19f178 verify run at c9c7c36; left: no menu row sets shieldToggle / chargeToggle / autoLCancel, so a player cannot turn them on; needs a spec)
+status: ASSIGNED 6cf8881 (open: 47 = M3-A11Y-04d, the three toggles as buttons on the KEYS screen, Lucas, section 254; the title has no room at 667x375) Earlier: TODO (parts a DONE 6433e72, b DONE 6d590c9, c DONE c19f178 verify run at c9c7c36; left: no menu row sets shieldToggle / chargeToggle / autoLCancel, so a player cannot turn them on; needs a spec)
 area: a11y   deps: M1-INP-02   size: S
 spec: Options: shield toggle (tap to shield, tap again to release) instead of hold; charge-hold replaced by a toggle; "auto L-cancel" (marked as non-competitive; disabled in Competitive and online ranked). These help players with motor impairments.
 done when: tests: with toggle shield, one tap holds the shield for 120 frames.
@@ -2502,7 +2502,7 @@ spec: Countdown, GO, GAME, fighter name on select, the winner's name, "New recor
 done when: a stubbed `speechSynthesis` receives the expected phrases in a scripted match.
 
 ### M3-AUD-04 Single AudioContext and mixer
-status: TODO
+status: TODO (part a [READY] Backlog 123 at spec run 6cf8881: AUDIO with buses master / music / sfx / voice, settings.vol, section 256; part b = volume buttons, Next for Harper)
 area: audio   deps: M0-AUDIO-01   size: S
 why: 2 AudioContexts (SFX + music) can fail on iOS. A mixer with master/music/SFX/announcer buses is cleaner.
 spec: One AudioContext with 4 gain buses. Unlock inside a user gesture (as now). Volume sliders 0-100 per bus.
@@ -2672,7 +2672,7 @@ Short definitions of Melee terms used in this file. Values are Melee NTSC 1.02 u
 ## M4 determinism (prerequisite for rollback, replays and savestates)
 
 ### M4-DET-01 Seeded RNG in the sim
-status: TODO
+status: TODO (draft proposals/rejected/M4-DET-01a.md rejected at spec run 6cf8881: all 30 `Math.random` calls in the sim are CPU dice, so a stream for 'non-CPU draws' changes nothing; the item needs per-slot CPU streams, split by cpuThink region, and starts after the M1 CPU items)
 area: eng   deps: M0-SIM-01, M1-ENG-03   size: M
 why: The sim uses `Math.random()` for CPU decisions, tech direction, ledge waits, throw choices, Slick's misfire, Glitch's hammer, item spawns. Two machines would diverge immediately.
 spec: A small fast PRNG (e.g. xoshiro128** or a 32-bit splitmix/mulberry32) with its state in the sim state (`world.rng`). Every sim random draw uses it, in a fixed order. CPUs get their own stream per slot (`world.cpuRng[slot]`) so adding a CPU doesn't change human-relevant draws. Presentation (particles, blood, shake) uses a separate unseeded RNG and is never read by the sim.

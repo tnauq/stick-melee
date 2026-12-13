@@ -14,3 +14,4 @@ const cpuWallTech = isCpu(p) && Math.random() < cpuLv().tech;
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T04:14:58-06:00 OK (2 anchors unique, M4-DET-01a is TODO)
+# REJECTED 2026-12-13T08:55-06:00 by reviewer: wrong premise. All 30 Math.random calls in the sim (onLand tech, wall / ceiling tech, cpuThink) are CPU dice, so 'replace the non-CPU draws, keep CPU dice on Math.random' changes nothing measurable. ROADMAP M4-DET-01 wants per-slot CPU streams; that rewrite touches every cpuThink dice and the statistical CPU tests, so it waits until the M1 CPU items land. Count and quote the code you change before drafting.
