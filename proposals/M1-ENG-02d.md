@@ -14,3 +14,5 @@ function startAction(p, type, opts = {}) {
 <<<<<<< ANCHOR view/index-06.txt
     if (p.onSoft && (sdBand || (inp.downEdge && !inp.analog))) { p.shielding = false; p.dropT = 8; p.onGround = false; p.y += 2; p.vy = 1; return; }
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-12T21:13:27-06:00 OK (2 anchors unique, M1-ENG-02d is TODO)
