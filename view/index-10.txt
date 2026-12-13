@@ -126,7 +126,7 @@ function simStep() {
       p.attackFrame++;
       if (p.attackFrame > total) {
         if (p.attackType === 'uspecial' && !p.onGround) p.helpless = true;
-        p.attackFrame = 0; p.attackType = null; p.heavy = false;
+        endAttack(p);
       }
     }
 
@@ -220,7 +220,7 @@ function simStep() {
       if (canGrab) {
         p.ledge = true; p.x = edgeX + side * 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.jumps = p.s.airJumps;
         p.wallJumped = false; p.ledgeGrabs = (p.ledgeGrabs || 0) + 1;
-        p.fastFalling = false; p.hitstun = 0; p.tumble = false; p.helpless = false; p.attackFrame = 0; p.attackType = null;
+        p.fastFalling = false; p.hitstun = 0; p.tumble = false; p.helpless = false; endAttack(p);
         p.action = null; p.pending = null; p.ledgeT = 0; p.facing = -side;
         p.intangible = LEDGE_INV;   // Melee: 7-frame catch + 30 frames on every grab
       }

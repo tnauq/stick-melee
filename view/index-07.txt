@@ -76,7 +76,7 @@ function actionData(p, type) { return Object.assign({}, ACTIONS[type], p.s && p.
 
 function startAction(p, type, opts = {}) {
   p.action = Object.assign({ type, t: 0, dur: actionData(p, type).dur }, opts);
-  p.pending = null; p.shielding = false; p.attackFrame = 0; p.jumpsquat = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.dashT = 0; p.running = false;
+  p.pending = null; p.shielding = false; endAttack(p); p.jumpsquat = 0; p.dashT = 0; p.running = false;
 }
 function isIntangible(p) {
   if (p.intangible > 0) return true;

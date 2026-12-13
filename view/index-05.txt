@@ -178,7 +178,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.asdiPending = true;
   victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
   attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
-  victim.attackFrame = 0; victim.attackType = null; victim.heavy = false; victim.chargeMult = 1; victim.jumpsquat = 0;   // a hit cancels the victim's move completely
+  endAttack(victim); victim.jumpsquat = 0;   // a hit cancels the victim's move completely
   victim.ledge = false;
   victim.zap = !!opts.electric;   // M1-ART-02b: drawStick flashes the skeleton during this hit's hitlag
   victim.helpless = false;
