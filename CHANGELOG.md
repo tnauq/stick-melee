@@ -1,3 +1,13 @@
+## 2026-12-12T20:14:59-06:00 [IMPLEMENT] M1-INP-02e
+- added 'pad' to BIND_SETS so Controls screen has a Pad set
+- bindingConflicts uses activePadMap and PAD_BIND_ACTIONS for the Pad set
+- refreshControls hides non-pad actions and shows pad-specific capture text
+- pollPadButtons captures pad buttons during bindCapture on Pad set (ignores 6/7/9, requires release first, Start cancels)
+- MENU_ITEMS.controls includes the 4 pad-bindable rows
+- keydown ignores keyboard binds for Pad set except Escape
+- TODO: M1-INP-02e: "Pad" set with only the 4 rows, MENU_ITEMS.controls has them; held A does not bind, button 3 -> attack [3], label "attack: 3"; Start cancels without a match; 6 / 7 ignored, 4 -> grab; keys do not bind a pad row, Escape cancels; attack + special on 3 = conflict; survives a reload; 1P set shows every row
+- Deviation: none
+
 ## 2026-12-12T20:13:34-06:00 [IMPLEMENT] M1-CPU-07c
 - Added DTC_RANGE table per thrower/victim for down-throw follow-up percent limits
 - Updated cpuThink hold dice to use DTC_RANGE[c.fighter][t.fighter] || DTC_HI
