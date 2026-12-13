@@ -1,8 +1,7 @@
 ITEM: M1-ART-01b
 CHANGELOG:
-- Added turn and moonwalk poses to ARM_POSES and GROUND_STANCE; armTarget and legTarget now use them for tilt turn (turnT) and moonwalk (moonT)
-- Moonwalk stance preserved during fast backward slide (no run cycle override)
-- TODO: M1-ART-01b: turn and moonwalk each >= 8 units from every sampled state on some joint and different from each other
+- Added turn and moonwalk poses to ARM_POSES and GROUND_STANCE; armTarget and legTarget now use them for standing turn and moonwalk (presentation only).
+- TODO: M1-ART-01b: turn and moonwalk each >= 8 units from every sampled state on some joint and different from each other; section 76's M0-ART-01 check stays at 0 shared pairs.
 - Deviation: none
 <<<<<<< SEARCH
   teeter:  { near: [150, 40],                far: [-130, 40] },
