@@ -12,3 +12,5 @@ Edit sites: effects.push sites in index-07.txt (onLand, shieldBreak), applyHit i
 <<<<<<< ANCHOR view/index-07.txt
       effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T14:15:50-06:00 OK (2 anchors unique, M3-ART-02a is TODO)

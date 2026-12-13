@@ -13,3 +13,5 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
 <<<<<<< ANCHOR view/index-12.txt
   if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++; }); writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-SAVE-01b
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T14:15:50-06:00 OK (2 anchors unique, M3-STAT-01a is TODO)
