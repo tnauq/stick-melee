@@ -6958,7 +6958,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     out.cam = { s100: camOff(100), s0: camOff(0) };
     return out;
   });
-  todo('M3-A11Y-02a: settings.flashes (normal / reduced / off, default normal, an old reduceFlash: true = off) and settings.shake (0-100, default 100) are sanitized; 6 KO flashes in 60 updates start 6 / <= 3 / 0 full-screen flashes in normal / reduced / off; the reduced KO flash peaks at <= 0.17 alpha (normal 0.55); off drops the impact frame; shake 0 draws the world with zero camera offset while 100 shakes it',
+  check('M3-A11Y-02a: settings.flashes (normal / reduced / off, default normal, an old reduceFlash: true = off) and settings.shake (0-100, default 100) are sanitized; 6 KO flashes in 60 updates start 6 / <= 3 / 0 full-screen flashes in normal / reduced / off; the reduced KO flash peaks at <= 0.17 alpha (normal 0.55); off drops the impact frame; shake 0 draws the world with zero camera offset while 100 shakes it',
     !!R && JSON.stringify(R.def) === '["normal",100]' && JSON.stringify(R.san) === '["reduced","normal","off",100,0,40]' && R.starts.normal === 6 && R.starts.reduced >= 1 && R.starts.reduced <= 3 && R.starts.off === 0
       && R.alpha.normal >= 0.5 && R.alpha.reduced > 0 && R.alpha.reduced <= 0.17 && R.impact.normal === 2 && R.impact.off === 0 && R.cam.s0 === 0 && R.cam.s100 > 0, JSON.stringify(R));
 }
@@ -7024,7 +7024,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     for (let i = 0; i < 400; i++) { g.update(); if (a.running && ranAt < 0) ranAt = i; if (!a.onGround) return { ranAt, i, running: a.running, dashT: a.dashT, turnT: a.turnT, state: a.state }; }
     return { ranAt, i: 'never left' };
   });
-  todo('M1-ENG-02b: running off an edge ends the grounded movement flags on the update the player leaves the ground (p.running false, p.dashT 0, p.turnT 0, p.state "air"), and the fuzz above shows 0 updates with running / dashT / turnT set in the air',
+  check('M1-ENG-02b: running off an edge ends the grounded movement flags on the update the player leaves the ground (p.running false, p.dashT 0, p.turnT 0, p.state "air"), and the fuzz above shows 0 updates with running / dashT / turnT set in the air',
     !!R && R.ranAt >= 0 && typeof R.i === 'number' && R.running === false && R.dashT === 0 && R.turnT === 0 && R.state === 'air' && Object.keys(badMove).length === 0, JSON.stringify({ edge: R, fuzz: badMove }));
 }
 

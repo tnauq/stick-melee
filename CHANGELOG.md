@@ -1,3 +1,9 @@
+## 2026-12-12T21:32:05-06:00 [REVIEW] verify run, reviewed 5bc49ae
+- Health OK (index.html 3451 lines, check.sh OK); tests 814/814 after promotion; no DEV_RULES violations, no rejected edit files.
+- VERIFIED M3-A11Y-02a (2bdb868) and M1-ENG-02b (c6af681); both promoted to check() and removed from tools/pass-order.txt.
+- No refill: Benjamin still has M3-A11Y-02b, Lucas M1-ART-01b.
+- 6 [READY] in the Backlog. Left for the spec run: draft proposals/M1-ENG-02d.md.
+
 ## 2026-12-12T21:15:09-06:00 [IMPLEMENT] M1-ENG-02b
 - Clear grounded movement flags (dashT, running, turnT) on any airborne update at end of simStep before deriveState
 - TODO: M1-ENG-02b: edge run-off: running false, dashT 0, turnT 0, state "air" on the first airborne update; the fuzz shows 0 player-updates with running / dashT / turnT in the air
