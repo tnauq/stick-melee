@@ -294,6 +294,25 @@ Baseline for M1-PERF-01. Harness: 2 players (Stick vs Hard CPU Brick, Battlefiel
 | Weight | Melee weight | 100 = Mario (Stick), 125 (Brick), 80 (Zip); knockback x 200 / (weight + 100). |
 | Stick | -1..1 per axis | screen convention (stickY > 0 = down); thresholds in `STICK` (`4db19d1`): activeTouch 0.12, deadzone 0.15, move 0.12, tilt 0.35, smash 0.6 (dash / tap jump / SDI), cstick 0.7, trigger 0.3, button 0.5; only `sampleP1Input` and `pollPadButtons` may read it (M0-INPUT-02b). |
 
+## Input latency audit (ROADMAP M0-INPUT-01, measured at `f24cd33`)
+
+Tool: `node tools/latency-check.js` (headless Chromium, 60 Hz, 844x390 touch viewport; keyboard and touch are synthetic browser events, the pad is a stubbed `navigator.getGamepads()`). Budget: at most 1 sim frame plus 1 render frame.
+
+Sampling (real frame loop, 25 events per path at random points between frames): **all 15 paths acted on the input in the 1st update and 1st render after it (375 / 375 events)**, at most 17.9 ms from the event handler to the end of that draw. 21,336 of 21,336 renders had exactly 1 update.
+
+First update whose picture differs from a run without the input (tap = released after 2 updates):
+
+| Path | Tap | Held | Budget |
+|---|---|---|---|
+| Keyboard walk, jump, shield | 1 | 1 | within |
+| Touch jump, shield, joystick drag, C-stick drag | 1 | 1 | within |
+| Pad jump (X / Y), stick, trigger | 1 | 1 | within |
+| Keyboard attack (J) and special (K), touch attack button, pad A | 3 | 8 | **over** |
+
+Cause of the over-budget row: a button attack or special waits to tell light from heavy. It starts on release (light) or after `HEAVY_HOLD` = 8 updates (~133 ms, heavy), and nothing is drawn while it waits. A tap held longer than in the test shows later, up to update 8. Follow-up: M0-INPUT-03. The C-stick is not affected.
+
+Not measured: OS, touchscreen, controller, Bluetooth and display delay, how often a real browser refreshes pad state, real phone hardware, and 120 Hz screens. Aerial attacks and the pad special button were not measured separately (the code uses the same release / `HEAVY_HOLD` wait).
+
 ## Process rules (both agents)
 **The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**
 

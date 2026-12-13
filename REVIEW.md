@@ -243,7 +243,7 @@ Items 1-44 are DONE and verified: do not resubmit them. Open this pass: 46, 49.
 74. Next (not yet specified): M1-MOV-11b (per-row table: crouch-to-jump, turnaround rows after M1-MOV-02 / 04), M1-CPU-01 part 2c (CPU tech / wall tech by input, 4-player target choice), M1-CPU-02 reaction time (draft rejected at spec run 523e338: redraft with lines). M1-MOV-02: item 4 of this pass.
 75. M1-MOV-09 moonwalk: NOT ready. Measured at f99fd1b: rotating the stick forward -> down -> back during an initial dash starts `slide` on the down edge, 0 units backward; the check 'Down while dashing = slide' must keep passing, so the spec must decide how a down-back rotation bypasses the slide.
 76. Analog dash threshold: a touch / pad stick ramped slowly past 0.6 starts a run (section 161 probe at e1474ae). In Melee a dash needs a fast flick; a slow tilt to full is a walk. Candidate finding for M0-INPUT-02; not yet specified.
-77. M0-INPUT-01 input latency audit (reviewer-side measurement in tools/browser-check.js; Chromium + Playwright available). Not an implementer item.
+77. M0-INPUT-01: DONE (reviewer audit at f24cd33, `node tools/latency-check.js`). Follow-up M0-INPUT-03 waits for an owner decision; do not draft it.
 78. Audit of the 12-06 unassigned "Batch" commits (`dca55fc`..`0a0066b`, `36dbe7f`, `d62bbc7`, `63bafa2`) against ROADMAP specs before any is marked DONE.
 79. Split `index.html` into modules **only** together with a harness update by the reviewer in the same cycle (M2-ENG-01).
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).

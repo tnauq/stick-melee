@@ -408,7 +408,7 @@ spec: Write an audit report (in REVIEW.md findings) covering reaction time (fram
 done when: the report exists with measured reaction times at each level.
 
 ### M0-INPUT-01 Input latency audit
-status: TODO
+status: DONE (reviewer audit at f24cd33, owner approved 2026-12-13: numbers in GDD "Input latency audit", tool tools/latency-check.js; follow-up M0-INPUT-03)
 area: input   deps: -   size: S
 why: Input is sampled once per frame in `sampleP1Input`, but key events, touch events and gamepad polling happen at different times. Gamepad polling in rAF and a separate fixed-step loop can add a frame.
 spec: Measure, in browser-check with synthetic events, the frames from input to first visible change for keyboard, touch and pad. The target is ≤ 1 sim frame plus 1 render frame.
@@ -420,6 +420,13 @@ area: input   deps: -   size: S
 why: Melee uses an 80-unit stick range with specific thresholds: walk ranges, dash at 0.8 (0.8125 [verify]), tilt vs smash, the crouch threshold, the platform drop threshold, and the "hard press" for shield drop. Ours: deadzone 0.15 and dash at 0.6 on touch.
 spec: Write a single `STICK` constant table (deadzone, walkSlow, walkMid, walkFast, dash, crouch, platformDrop, tiltMax, smashFlick) used by every stick read. Keyboard maps to full values. Touch maps its radius to the same table.
 done when: grep finds no literal stick threshold outside `STICK`. Tests read the thresholds by name.
+
+### M0-INPUT-03 Nothing is drawn while a button attack waits for light / heavy
+status: TODO (needs an owner decision on the approach; do not draft or assign before it)
+area: input   deps: M0-INPUT-01   size: S
+why: M0-INPUT-01 measured the first visible change of an attack or special button at update 3 for a 2-update tap and update 8 when held (budget 1): the move is chosen on release or at HEAVY_HOLD = 8, and nothing is drawn while it waits.
+spec: Choose one: (a) draw a wind-up pose from the first update of the wait, keeping frame data as it is; (b) start the light attack on the press and turn it into the heavy one if still held (changes combat timing); (c) accept the delay and record it under GDD deviations.
+done when: the owner's choice is applied; for (a) or (b), tools/latency-check.js shows update 1 for the attack and special paths.
 
 ### M0-UI-01 Title screen audit at phone sizes
 status: DONE 51fb0a2 (reviewer audit in Chromium: the title holds 10 rows at a 31 px pitch, last row bottom 354 of 375 px at 667x375 and of 390 at 844x390: 0 more rows fit at 667x375. Any new title row is blocked until M3-UI-01 (character select) or a two-column title layout)

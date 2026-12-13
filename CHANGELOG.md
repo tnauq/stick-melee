@@ -1,3 +1,8 @@
+## 2026-12-13T11:13:38-06:00 [REVIEW] input latency audit (owner-requested), reviewed f24cd33
+- M0-INPUT-01 DONE: all 15 input paths are sampled by the next update and render (375 / 375). Numbers in GDD.md; tool tools/latency-check.js.
+- Over budget: attack / special buttons draw nothing until release (tap: update 3) or HEAVY_HOLD (held: update 8). Filed as M0-INPUT-03, needs an owner decision.
+- No game code changed.
+
 ## 2026-12-13T10:33:16-06:00 [REVIEW] verify run, reviewed 1b01fbb
 - Health OK (index.html 3507 lines); tests 826/826, todo 0/3.
 - VERIFIED M1-ENG-02d (391345c) and M3-SAVE-02a (cd3e404); both promoted to check(). No rejected edit files.
