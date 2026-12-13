@@ -108,12 +108,14 @@ function legTarget(p) {
     }
   } else if (p.hitstun > 0) { st = GROUND_STANCE.hitstun; drop = st.drop; }
   else if (p.jumpsquat > 0) { st = GROUND_STANCE.jumpsquat; drop = st.drop; }
+  else if (p.moonT > 0) { st = GROUND_STANCE.moonwalk; drop = st.drop; }   // M1-ART-01b
+  else if (p.turnT > 0) { st = GROUND_STANCE.turn; drop = st.drop; }
   else if (p.landT > 0) { st = GROUND_STANCE.land; drop = st.drop * p.landT / 4; }
   else if (p.shielding) { st = GROUND_STANCE.shield; drop = st.drop; }
   else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop * Math.min(1, (p.crouchT || SQUAT_FRAMES) / SQUAT_FRAMES); }   // M1-MOV-05a: squat lowers over 3 frames
   else if (p.standT > 0 && Math.abs(p.vx) <= 0.5) { st = GROUND_STANCE.crouch; drop = st.drop * p.standT / (STANDUP_FRAMES + 1); }   // M1-MOV-05a: stand-up rises over 6 frames
   nearX = st.near; farX = st.far;
-  if (!p.attackFrame && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0) {
+  if (!p.attackFrame && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0 && !(p.moonT > 0)) {   // M1-ART-01b: the moonwalk keeps its stance (it slides backward faster than 1.5)
     // Run cycle: feet stride +/-22, the swinging foot lifts up to 12.
     const ph = t * 0.185;
     nearX = Math.sin(ph) * 22; farX = Math.sin(ph + Math.PI) * 22;
