@@ -1,3 +1,8 @@
+## 2026-12-13T01:16:42-06:00 [IMPLEMENT] M4-REL-05a
+- Add VERSION constant '0.1.0' and show 'v0.1.0' on the title via m-ver small tag
+- TODO: section 246's M4-REL-05a: TODO line passes
+- Deviation: none
+
 ## 2026-12-13T00:32:10-06:00 [REVIEW] verify run, reviewed f7e20e0
 - Health OK: `REVIEWER=1 bash tools/check.sh` passes; index.html 3464 -> 3472 lines via apply-edits (6433e72); no DEV_RULES violation; no rejected edit files.
 - Tests 817/817, todo 0/5. M3-A11Y-04a VERIFIED 6433e72 (section 247: 120 / 120 updates held after one tap, 0 without the toggle), promoted.

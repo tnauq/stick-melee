@@ -44,7 +44,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
 <div id="msg"></div>
 <div id="pausebtn" class="hidden">II</div>
 <div id="menu" class="overlay">
-  <h1>STICK MELEE</h1>
+  <h1>STICK MELEE <small id="m-ver" style="font-size: 12px; letter-spacing: 0; text-shadow: none;"></small></h1>
   <div class="row"><span class="lbl">You</span><button id="m-p1"></button></div>
   <div class="desc" id="m-p1d"></div>
   <div class="row"><span class="lbl">Players</span><button id="m-players"></button></div>
@@ -202,6 +202,7 @@ function getCamera() {
 // Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
 const MELEE_SCALE = 5.26;   // world units per Melee unit
 const START_STOCKS = 4;
+const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
 const STAGES = { battlefield: { name: 'Battlefield', blast: [-224, 224, 200, -108.8] }, fd: { name: 'Final Dest.', blast: [-246, 246, 188, -140] } };
 const STAGE_KEYS = Object.keys(STAGES);
 let currentStage = 'battlefield';
@@ -3202,6 +3203,7 @@ function refreshMenu() {
   $('m-p1').textContent = '< ' + F1.name + ' >'; $('m-p1d').textContent = F1.desc;
   $('m-p2').textContent = '< ' + F2.name + ' >'; $('m-p2d').textContent = F2.desc;
   $('m-lvl').textContent = cpuLv().name;
+  $('m-ver').textContent = 'v' + VERSION;   // M4-REL-05a
   $('m-stage').textContent = (STAGES[settings.stage] || STAGES.battlefield).name;
   $('m-players').textContent = settings.players === 2 ? '2 Players' : '1 vs CPU';
   $('m-blood').textContent = settings.blood ? 'On' : 'Off';
