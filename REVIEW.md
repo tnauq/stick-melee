@@ -1,15 +1,16 @@
 # Stick Melee Review
-Reviewed commit: 6cf8881   Review time: 2026-12-13T08:55:00-06:00   Run: spec
+Reviewed commit: 1802bd2   Review time: 2026-12-13T09:31:54-06:00   Run: verify
 Last spec run: 6cf8881
-Health: OK (index.html 3480 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK; `node tools/browser-check.js` OK)
-Tests: 823/823 (node tests/sim.js; todo 0/6: items 45-48 and [READY] 123-124)
-Roadmap: M0 48/49, M1 127/129, M2 0/70, M3 1/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 9c90030: none (index.html unchanged since 0ee7808 except items 35-44; no implementer commit since ec92a2c).
+Health: OK (index.html 3484 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK; `node tools/browser-check.js` OK)
+Tests: 824/824 (node tests/sim.js; todo 0/5: items 45, 46, 48 and [READY] 123-124)
+Roadmap: M0 48/49, M1 127/129, M2 0/70, M3 2/64, M4 0/34, M5 1/17, P 0/10
+DEV_RULES violations since 6cf8881: none (index.html changed only by apply-edits 8bda2e4; owner [MANUAL] commits aside).
 Backlog short: 2/6 [READY]. Unblocked items exist, but this run's reviewer budget (owner decision 29) went to the 6 waiting drafts (4 rewritten into items 45-48, 1 into [READY] 123, 1 rejected), the M1-DEF-04b table and harness updates; the next five (M1-ENG-02e, M3-SAVE-02b, M3-AUD-04b, M3-STAT-01a, M3-ART-02a) are listed for Harper with the measurements and decisions each draft needs.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 47 M3-A11Y-04d | VERIFIED 8bda2e4 | Diff = the spec's 4 blocks, no test-only code. Section 254 passes (now a check()); tools/browser-check.js: keys screen buttons outside [] at 667x375 and 1280x720. |
 | Drafts waiting (6, the cap) | all reviewed | Oldest first: M1-CPU-08c -> item 46 (rewritten: grab only, live frame data, CPU_OOS from level 5, stand-in test); M4-DET-01a -> rejected (all 30 `Math.random` calls in the sim are CPU dice: the "non-CPU draws" it would move do not exist); M3-AUD-04 -> [READY] 123 (4 buses incl. voice, settings.vol sanitized, harness finds the music bus); M1-ENG-02d-3 -> item 45 (the measured gap is the shield that drains during shieldstun; powershieldT left alone); M3-SAVE-02 -> item 48 (functions only; buttons = part b); M3-A11Y-04 -> item 47 (moved from the title to the KEYS screen: the title row would push FIGHT! below 375 px). |
 | M1-DEF-04 part b (reviewer) | DONE (check added) | Section 257 measures 10 out-of-shield options after a blocked jab (grab connects on update 7, roll / spot dodge intangible 4 / 2, jump airborne 5, up-smash OoS active 7-8, up-B OoS 6, shield release free on 15); table in GDD.md "Systems". ROADMAP M1-DEF-04 DONE. |
 | Seams 0ee7808..6cf8881 | OK | Diff = items 35-44 (58 added, 25 removed lines). The shield toggle latch (item 39) ends on `!p.shielding`, which item 45's endShield keeps. Headless: fuzz (sections 242, 251, 252's defense invariants), KO table (19), stuck detector (245) pass. Hit family measured for Harper (see Next): `hitstun > 0` under a `landing` action on 471 player-updates. |
@@ -17,10 +18,10 @@ Backlog short: 2/6 [READY]. Unblocked items exist, but this run's reviewer budge
 | Harness (reviewer) | updated | fakeAudio's musicOut finds the music gain through `AUDIO.buses.music` once it exists; section 50 expects 1 AudioContext once AUDIO exists; section 69 ignores the `vol` key in its key count; tools/browser-check.js checks the KEYS screen fits. All pass at 6cf8881. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 45 M1-ENG-02d, then 46 M1-CPU-08c; Lucas = 47 M3-A11Y-04d, 48 M3-SAVE-02a; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = 45 M1-ENG-02d, then 46 M1-CPU-08c; Lucas = 48 M3-SAVE-02a; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: 6cf8881 (every SEARCH text of items 45-48 and of [READY] 123-124 checked with `grep -cF` (multi-line ones with a script) at 6cf8881: each occurs once; chunk names checked against view/MAP.md). Edit sites: item 45 = startAction, applyHit's 2 shield lines, commandGrab, the soft-platform drop, the 2 jump lines in controlPlayer, simStep's attack and leave-ground lines; item 46 = the CPU_WDOOS line and 2 places in cpuThink; item 47 = the #controls HTML, refreshControls, MENU_ITEMS.controls, the c-reset bindTap; item 48 = after saveSettings. No two items touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3 and sections 242 / 251, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-44 are DONE and verified: do not resubmit them. Open this pass: 45-48.
+Items 1-44 are DONE and verified: do not resubmit them. Open this pass: 45, 46, 48.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -229,7 +230,7 @@ Items 1-44 are DONE and verified: do not resubmit them. Open this pass: 45-48.
      ```
 - Pitfall: (a) the order inside cpuOosGrab matters: `Math.random()` must be the last test, so a safe blocked move (the jab of section 225 leaves 0 frames) draws no extra random number and the wavedash rates of section 225 do not move; (b) the grab press is `inp.grabPressed` with `inp.shield` held (the training dummy's 'grab' OoS option does the same); (c) `left` uses the target's live `attackType` / `attackFrame` on the first update after the shieldstun, not the delayed `view`; (d) the punish takes priority over the wavedash only when it fires (`else if`); (e) block 2 sets `M.oosGo` and block 3 presses the grab in the same update (the branch sits after the dummy / recovery / edgeguard / tech-chase branches, which do not run for a grounded shielding CPU).
 - Done when: section 253's `M1-CPU-08c:` TODO line passes (level 10 >= 36 / 40 grabs, level 8 >= 26, level 5 10-30, level 4 0; CPU_OOS exact). Sections 225 (wavedash OoS), 217 (shield drop), 243 (either slot) and 200 (CPU damage by level) keep passing. G1, G2.
-### 47. M3-A11Y-04d: buttons for the shield toggle, charge toggle and auto L-cancel on the KEYS screen (ROADMAP M3-A11Y-04, part d; Harper's draft proposals/done/M3-A11Y-04.md, moved from the title to the KEYS screen at spec run 6cf8881; section 254)
+### 47. M3-A11Y-04d: DONE 8bda2e4 (verified at verify run 1802bd2; do not resubmit) - KEYS screen toggle buttons
 - Lane: Lucas | After: none (edit sites: the #controls HTML, refreshControls' c-warn line, MENU_ITEMS.controls, the c-reset bindTap; no line shared with items 45, 46, 48)
 - Why: section 254 at 6cf8881: `settings.shieldToggle`, `chargeToggle` and `autoLCancel` work (parts a-c) but no button sets them. The draft put a new row on the title; measured with Chromium (tools/browser-check.js): the title's FIGHT! button already ends at 354 px of 375 at 667x375, so a row of ~31 px pushes it off screen (G3). The KEYS screen (button "Keys") has room when Reset and Back share one row: its Back button ends at 356 px at 667x375 today.
 - Change (4 blocks):

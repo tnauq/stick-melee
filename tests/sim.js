@@ -7256,7 +7256,7 @@ function acLandAt(fighter, move, L, heavy = false) {
       return { inHtml, t0, t1, on, kept, off, t2, order };
     } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; }
   });
-  todo('M3-A11Y-04d: the KEYS screen has buttons c-shieldT / c-chargeT / c-autoLC (in MENU_ITEMS.controls before c-reset) reading "Shield: Hold" / "Charge: Hold" / "Auto L-cancel: Off"; a tap turns the setting on ("Shield: Toggle", "Charge: Toggle", "Auto L-cancel: On"), a reload keeps it, a second tap turns it off',
+  check('M3-A11Y-04d: the KEYS screen has buttons c-shieldT / c-chargeT / c-autoLC (in MENU_ITEMS.controls before c-reset) reading "Shield: Hold" / "Charge: Hold" / "Auto L-cancel: Off"; a tap turns the setting on ("Shield: Toggle", "Charge: Toggle", "Auto L-cancel: On"), a reload keeps it, a second tap turns it off',
     !!R && R.inHtml && JSON.stringify(R.t0) === JSON.stringify(['Shield: Hold', 'Charge: Hold', 'Auto L-cancel: Off']) && JSON.stringify(R.t1) === JSON.stringify(['Shield: Toggle', 'Charge: Toggle', 'Auto L-cancel: On']) &&
     R.on.every(v => v === true) && R.kept.every(v => v === true) && R.off === false && R.t2 === 'Shield: Hold' && R.order, JSON.stringify(R));
 }

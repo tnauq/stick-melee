@@ -2470,7 +2470,7 @@ spec: UI scale 80%-150% for menus and HUD. Every screen must still fit at 667x37
 done when: browser-check at 150% at all sizes: no overlap, menus scroll.
 
 ### M3-A11Y-04 Hold-to-toggle and simplified inputs
-status: ASSIGNED 6cf8881 (open: 47 = M3-A11Y-04d, the three toggles as buttons on the KEYS screen, Lucas, section 254; the title has no room at 667x375) Earlier: TODO (parts a DONE 6433e72, b DONE 6d590c9, c DONE c19f178 verify run at c9c7c36; left: no menu row sets shieldToggle / chargeToggle / autoLCancel, so a player cannot turn them on; needs a spec)
+status: DONE 8bda2e4 (part d, KEYS screen buttons, verified at verify run 1802bd2, section 254) Earlier: TODO (parts a DONE 6433e72, b DONE 6d590c9, c DONE c19f178 verify run at c9c7c36; left: no menu row sets shieldToggle / chargeToggle / autoLCancel, so a player cannot turn them on; needs a spec)
 area: a11y   deps: M1-INP-02   size: S
 spec: Options: shield toggle (tap to shield, tap again to release) instead of hold; charge-hold replaced by a toggle; "auto L-cancel" (marked as non-competitive; disabled in Competitive and online ranked). These help players with motor impairments.
 done when: tests: with toggle shield, one tap holds the shield for 120 frames.

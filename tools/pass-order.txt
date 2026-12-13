@@ -6,5 +6,4 @@
 # line, unless the CHANGELOG.md text above the newest [REVIEW] entry contains "SKIPPED <ID>" for that item (DEV_RULES 4a).
 M1-ENG-02d	M1-ENG-02d	-	Benjamin
 M1-CPU-08c	M1-CPU-08c	M1-ENG-02d	Benjamin
-M3-A11Y-04d	M3-A11Y-04d	-	Lucas
 M3-SAVE-02a	M3-SAVE-02a	-	Lucas
