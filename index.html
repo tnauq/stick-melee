@@ -2184,11 +2184,12 @@ function importSave(text) {   // M3-SAVE-02a
   return true;
 }
 
+const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken'];   // M3-STAT-01b (exact; the save file's key order)
 function sanitizeSave(raw) {   // M3-SAVE-01b
   const zero = () => { const o = {}; for (const k of FIGHTER_KEYS) o[k] = 0; return o; };
   const clean = (src) => { const o = zero(); if (src && typeof src === 'object') for (const k of FIGHTER_KEYS) { const v = src[k]; o[k] = typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0; } return o; };
-  if (!raw || typeof raw !== 'object') return { v: 1, played: zero(), wins: zero() };
-  return { v: 1, played: clean(raw.played), wins: clean(raw.wins) };
+  const out = { v: 1 }; for (const k of SAVE_STATS) out[k] = clean(raw && typeof raw === 'object' ? raw[k] : null);   // M3-STAT-01b
+  return out;
 }
 let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)
 try { saveData = sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEYS.save) || 'null')); } catch (e) {}
@@ -3329,7 +3330,7 @@ function showOver() {
   const humanP = players[1 - cpuSlot]; const win = two ? (players[0].stocks > 0 ? 'P1 WINS!' : 'P2 WINS!') : (humanP.stocks > 0 ? 'YOU WIN!' : 'CPU WINS');
   $('over-title').textContent = win;
   $('over-sub').textContent = `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
-  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++; }); writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-SAVE-01b
+  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++; if (q.stats) for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken']) saveData[k][q.fighter] += Math.round(q.stats[k]); }); writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-SAVE-01b   // M3-STAT-01b
   show('over', true); show('pausebtn', false);
 }
 const TAP = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button

@@ -1,3 +1,9 @@
+## 2026-12-13T17:17:43-06:00 [IMPLEMENT] M3-STAT-01b
+- Added SAVE_STATS constant and updated sanitizeSave to persist kos, falls, sds, dealt, taken from q.stats
+- showOver now accumulates match stats into saveData for human players
+- TODO: M3-STAT-01b: sanitizeSave loads old saves with zeros for new keys; showOver adds rounded stats after match
+- Deviation: none
+
 ## 2026-12-13T16:33:13-06:00 [REVIEW] verify run, reviewed eca8ae9
 - Health OK, tests 830/830; no DEV_RULES violations. Nothing newly verified.
 - Rejected edits/rejected/20261213-221727-M1-ENG-02e.md: re-applied on a scratch copy, 828/830 (M1-CPU-07b and 07c: a landing now ends the victim's hitstun before the CPU's follow-up nair hits). Spec fault needing design: item 51 marked "Needs spec run" and removed from tools/pass-order.txt.
