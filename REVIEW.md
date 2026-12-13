@@ -1,22 +1,22 @@
 # Stick Melee Review
-Reviewed commit: 98b8490   Review time: 2026-12-13T14:34:00-06:00   Run: spec
+Reviewed commit: 2adb559   Review time: 2026-12-13T15:35:00-06:00   Run: verify
 Last spec run: 98b8490
-Health: OK (index.html 3547 lines, unchanged since 51ca586; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 829/829 (node tests/sim.js; todo 0/8: sections 259-266 measure the gaps of items 51-56 and [READY] 125-126)
+Health: OK (index.html 3552 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 830/830 (node tests/sim.js; todo 0/7)
 Roadmap: M0 49/50, M1 128/129, M2 0/70, M3 2/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 51ca586: none (no index.html change; the only implementer commits 0b7e819 / 98b8490 create proposals/*.md files).
+DEV_RULES violations since 98b8490: none (index.html changed only by apply-edits commit c701103, 3547 -> 3552 lines).
 Backlog short: 2 [READY] of 10. Every other open item is blocked: M2 needs M2-ENG-01 (module split, deps M1-ENG-02, whose ledge and grab families are left), and most of M3 needs M3-ENG-01 (N players, deps M2-ENG-01). Unblocked work outside this pass: M0-INPUT-03 (reviewer plan in its ROADMAP status, Harper drafts part a first) and the M1-ENG-02 ledge / grab families (Harper drafts). Those are "Next for Harper"; the next spec run turns them into [READY] items.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| - | none landed since 51ca586 | STATE.md: no applied or rejected edit files, index.html unchanged. Items 49 / 50 were verified at verify run 51ca586. |
+| 54 M3-STAT-01a | VERIFIED (c701103) | Diff matches the 7 spec blocks, no test-only code. Section 262 first printed TODO-FAIL (stocks 4, falls 0): test bug, its KO was placed during the jab's hitlag, which skips the blast-zone check. With `hitstop: 0` in the KO helper it passes (jab 5 dealt/taken, KO 1 / fall 1, credit cleared at update 70, pummel 3). Promoted to check(). Same guard added to the KO setups of sections 263 / 265. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M3-STAT-01a, M3-STAT-01b, M3-STAT-01c (items 54-56, a chain); Lucas = M1-ENG-02e, M3-SAVE-02b, M3-AUD-04b (items 51-53, independent); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. The daily cap (16, owner decision 35) leaves 4 items for 2026-12-13: take items 51, 54, 52, 53 first.
+Lanes: Benjamin = M3-STAT-01b, M3-STAT-01c (items 55-56, a chain; item 54 is done); Lucas = M1-ENG-02e, M3-SAVE-02b, M3-AUD-04b (items 51-53, independent, all still open); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. The daily cap (16, owner decision 35) has 3 items left for 2026-12-13: take items 51, 55, 52 first.
 Base: 98b8490 (every SEARCH text of items 51-56 and of [READY] 125-126 that quotes today's index.html was checked with `grep -cF` (multi-line ones with a script) at 98b8490: each occurs once; texts that quote an earlier item's new line (items 55, 56, 126) are marked as such; chunk names checked against view/MAP.md). Edit sites: item 51 = onLand (first line, the aerial-landing `if`, the plain-landing line) + simStep's `const was` line; item 52 = #controls Reset / Back row, MENU_ITEMS.controls, after the c-autoLC bindTap; item 53 = refreshMenu's m-sound line, the m-sound bindTap; items 54-56 = applyHit's head and `victim.hp` line, the pummel, simStep's hitstun countdown and stock loss, respawn, restartMatch, sanitizeSave, showOver, 2 other onLand lines. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-50 are DONE and verified: do not resubmit them. Open this pass: 51-56.
+Items 1-50 and 54 are DONE and verified: do not resubmit them. Open this pass: 51-53, 55, 56.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -266,22 +266,11 @@ Items 1-50 are DONE and verified: do not resubmit them. Open this pass: 51-56.
 - Pitfall: (a) `cycle(arr, cur)` returns the element after `cur`, and the first one (100) when `cur` is not in the list (e.g. 37 from a file); (b) keep `settings.sound` in step (SFX's `A()` still reads it); (c) the bus gain follows by itself (AUDIO.ctx() applies `settings.vol` on every call): add no gain code; (d) labels exactly `SFX: 100%`, `SFX: 75%`, ...; (e) do not touch m-music, the HTML or MENU_ITEMS.
 - Done when: section 261's `M3-AUD-04b:` TODO line passes. Sections 49, 50 and 256 keep passing; the title still fits 667x375 (browser-check). G1, G3, G8.
 
-### 54. M3-STAT-01a: per-player match stats and KO credit in the sim (ROADMAP M3-STAT-01, part a, with M3-RULE-08's credit rule; Harper's draft proposals/done/M3-STAT-01a.md, rewritten at spec run 98b8490; section 262)
-- Lane: Benjamin | After: none (edit sites: before applyHit and its `victim.hp = ...` line, the pummel line in stepAction, simStep's hitstun countdown and stock loss, respawn, restartMatch; no line shared with items 51-53)
-- Why: section 262 at 98b8490: no player field records who hit it last, KOs, falls, SDs or damage dealt / taken; `showOver` can only count played / won. The draft counted at game over from a last-hitter guess; the credit must be kept in the sim when the stock is lost. Rule (ROADMAP M3-RULE-08): credit = the last player whose hit landed, valid 480 updates (8 s) and cleared after 60 updates grounded and actionable. Reviewer decision (estimate, GDD deviations): credited KO = a KO for the hitter and a fall for the victim; uncredited = an SD (not a fall). The pummel adds damage without applyHit, so it credits too.
-- Change (7 blocks):
-  1. `view/index-05.txt`. SEARCH `function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {` -> REPLACE with `const KO_CREDIT_FRAMES = 480, KO_CREDIT_GROUND = 60;   // M3-STAT-01a (exact): credit lasts 8 s, or until 60 updates grounded and actionable (ROADMAP M3-RULE-08)` + newline + `function creditHit(a, v, d) { if (a === v || !a.stats || !v.stats) return; a.stats.dealt += d; v.stats.taken += d; v.lastHitBy = a.id; v.creditT = KO_CREDIT_FRAMES; }   // M3-STAT-01a` + newline + the SEARCH line unchanged.
-  2. `view/index-05.txt`, applyHit (2 spaces). SEARCH `  victim.hp = Math.min(999, victim.hp + dealt);` -> REPLACE with `  const hp0 = victim.hp; victim.hp = Math.min(999, victim.hp + dealt); creditHit(attacker, victim, victim.hp - hp0);   // M3-STAT-01a`
-  3. `view/index-07.txt`, stepAction's pummel (a piece of one line). SEARCH `v.hp = Math.min(999, v.hp + PUMMEL_DMG);` -> REPLACE with `const hp0 = v.hp; v.hp = Math.min(999, v.hp + PUMMEL_DMG); creditHit(p, v, v.hp - hp0);`
-  4. `view/index-10.txt`, simStep (4 spaces). SEARCH `    if (p.hitstun > 0) p.hitstun--;` -> REPLACE with that line + newline + `    if (p.creditT > 0 && --p.creditT === 0) p.lastHitBy = -1; p.groundT = p.onGround && actionable(p) ? (p.groundT || 0) + 1 : 0; if (p.groundT >= KO_CREDIT_GROUND) { p.lastHitBy = -1; p.creditT = 0; }   // M3-STAT-01a`
-  5. `view/index-10.txt`, simStep's blast-zone KO (8 spaces). SEARCH `        p.stocks--;` -> REPLACE with `        p.stocks--; const koBy = players[p.lastHitBy]; if (p.stats) { if (koBy && koBy !== p && koBy.stats) { koBy.stats.kos++; p.stats.falls++; } else p.stats.sds++; }   // M3-STAT-01a`
-  6. `view/index-09.txt`, respawn (2 spaces). SEARCH `  p.y = main.y - 160;   // M1-HIT-08: on the respawn platform, feet 120 above the stage` -> REPLACE with that line + newline + `  p.lastHitBy = -1; p.creditT = 0; p.groundT = 0;   // M3-STAT-01a`
-  7. `view/index-11.txt`, restartMatch (2 spaces). SEARCH `  players.forEach(p => { p.action = null; p.ledge = false; p.grabInfo = null; p.shieldHP = SHIELD_MAX; p.trail = []; p.intangible = 0; p.twinkle = 0; });` -> REPLACE with that line + newline + `  players.forEach(p => { p.stats = { kos: 0, falls: 0, sds: 0, dealt: 0, taken: 0 }; p.lastHitBy = -1; p.creditT = 0; p.groundT = 0; });   // M3-STAT-01a (exact names)`
-- Pitfall: (a) the stock-loss line sits inside `if (gameMode !== 'training')`, so training counts nothing: keep it there; (b) `players[-1]` is undefined, which block 5 relies on (no credit = SD); (c) `dealt` / `taken` add the damage actually added (`victim.hp - hp0`, capped at 999), not `dmg`; (d) restartMatch rebuilds every player from PLAYER_INIT (all fields deleted), so the stats must be created there, not in PLAYER_INIT; (e) shielded and invincible hits return before block 2 and credit nothing (Melee).
-- Done when: section 262's `M3-STAT-01a:` TODO line passes. Sections 19 (KO table), 200 (CPU damage), 258 and the fuzzes keep passing. G1, G2.
+### 54. M3-STAT-01a: DONE c701103 (verified at verify run 2adb559; do not resubmit) - per-player match stats and KO credit in the sim
+- Lane: Benjamin | DONE. Its `p.stats`, `creditHit`, `lastHitBy` are what items 55 and 56 build on.
 
 ### 55. M3-STAT-01b: lifetime KOs / falls / SDs / damage per fighter in saveData (ROADMAP M3-STAT-01, part b; spec run 98b8490; section 263)
-- Lane: Benjamin | After: M3-STAT-01a
+- Lane: Benjamin | After: none (M3-STAT-01a is done)
 - Why: section 263 at 98b8490: `sanitizeSave` keeps only v / played / wins; `showOver` adds nothing from the match. After item 54 every player has `p.stats`.
 - Change (3 blocks):
   1. `view/index-08.txt`. SEARCH `function sanitizeSave(raw) {   // M3-SAVE-01b` -> REPLACE with `const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken'];   // M3-STAT-01b (exact; the save file's key order)` + newline + the SEARCH line unchanged.

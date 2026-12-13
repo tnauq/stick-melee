@@ -7,6 +7,5 @@
 M1-ENG-02e	M1-ENG-02e:	-	Lucas
 M3-SAVE-02b	M3-SAVE-02b:	-	Lucas
 M3-AUD-04b	M3-AUD-04b:	-	Lucas
-M3-STAT-01a	M3-STAT-01a:	-	Benjamin
-M3-STAT-01b	M3-STAT-01b:	M3-STAT-01a	Benjamin
+M3-STAT-01b	M3-STAT-01b:	-	Benjamin
 M3-STAT-01c	M3-STAT-01c:	M3-STAT-01b	Benjamin

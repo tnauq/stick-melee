@@ -7480,7 +7480,7 @@ function acLandAt(fighter, move, L, heavy = false) {
 {
   const zero = JSON.stringify({ kos: 0, falls: 0, sds: 0, dealt: 0, taken: 0 }), pick = o => o && JSON.stringify({ kos: o.kos, falls: o.falls, sds: o.sds, dealt: o.dealt, taken: o.taken });   // M3-STAT-01c adds keys
   const hitP2 = g => { const a = p(g, 0), b = p(g, 1); a.facing = 1; b.x = a.x + 30; b.facing = -1; const hp = b.hp; g.startAttack(a, 'jab'); for (let i = 0; i < 20 && b.hp === hp; i++) g.update(); return b.hp - hp; };
-  const kill = (g, q) => { Object.assign(q, { x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); g.update(); };
+  const kill = (g, q) => { Object.assign(q, { hitstop: 0, x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); g.update(); };
   const R = tryVal(() => {
     const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1);
     const init = [pick(a.stats), pick(b.stats), b.lastHitBy, b.creditT];
@@ -7494,7 +7494,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     g.restartMatch(); const reset = [pick(a.stats), pick(b.stats), b.lastHitBy];
     return { init, afterHit, ko, sd, late, pum, reset, K: [g.opt('KO_CREDIT_FRAMES'), g.opt('KO_CREDIT_GROUND')] };
   });
-  todo('M3-STAT-01a: every player starts a match with stats {kos 0, falls 0, sds 0, dealt 0, taken 0}, lastHitBy -1, creditT 0; a P1 jab adds its damage to P1 dealt and P2 taken and sets P2 lastHitBy 0, creditT 480 (KO_CREDIT_FRAMES; KO_CREDIT_GROUND 60); P2 then KO\'d = P1 kos 1, P2 falls 1; an unhit P2 KO\'d = P2 sds 1, nobody kos; credit clears after 60-80 updates grounded and actionable, and a later KO is an SD; a pummel (it bypasses applyHit) counts the same way; restartMatch zeroes it all',
+  check('M3-STAT-01a: every player starts a match with stats {kos 0, falls 0, sds 0, dealt 0, taken 0}, lastHitBy -1, creditT 0; a P1 jab adds its damage to P1 dealt and P2 taken and sets P2 lastHitBy 0, creditT 480 (KO_CREDIT_FRAMES; KO_CREDIT_GROUND 60); P2 then KO\'d = P1 kos 1, P2 falls 1; an unhit P2 KO\'d = P2 sds 1, nobody kos; credit clears after 60-80 updates grounded and actionable, and a later KO is an SD; a pummel (it bypasses applyHit) counts the same way; restartMatch zeroes it all',
     !!R && R.init[0] === zero && R.init[1] === zero && R.init[2] === -1 && R.init[3] === 0 && R.afterHit.d > 0 && R.afterHit.dealt === R.afterHit.d && R.afterHit.taken === R.afterHit.d && R.afterHit.by === 0 && R.afterHit.credit >= 470 && R.afterHit.credit <= 480 &&
     JSON.parse(R.ko.a).kos === 1 && JSON.parse(R.ko.b).falls === 1 && JSON.parse(R.ko.b).sds === 0 && R.ko.by === -1 &&
     JSON.parse(R.sd.b).sds === 1 && JSON.parse(R.sd.b).falls === 0 && JSON.parse(R.sd.a).kos === 0 &&
@@ -7513,7 +7513,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     old: withStore({ 'sm.save': '{"v":1,"played":{"zip":3},"wins":{"zip":1},"kos":{"zip":-2,"stick":4.9},"dealt":{"brick":"x"}}' }, () => (o => JSON.stringify({ v: o.v, played: o.played, wins: o.wins, kos: o.kos, falls: o.falls, sds: o.sds, dealt: o.dealt, taken: o.taken }))(boot(1280, 720, { noStart: true }).opt('saveData'))),   // these keys only (M3-STAT-01c adds more)
     game: withStore({}, st => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(true);
       p(g, 0).stats = { kos: 2, falls: 1, sds: 1, dealt: 37.6, taken: 12.2 }; const c = p(g, 1); c.stocks = 1; c.stats = { kos: 5, falls: 5, sds: 5, dealt: 5, taken: 5 };
-      Object.assign(c, { x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update();
+      Object.assign(c, { hitstop: 0, x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update();
       return { state: g.state(), save: tryVal(() => JSON.parse(st['sm.save'])) }; }),
   }));
   const want = { v: 1, played: Object.assign({}, Z, { zip: 3 }), wins: Object.assign({}, Z, { zip: 1 }), kos: Object.assign({}, Z, { stick: 4 }), falls: Z, sds: Z, dealt: Z, taken: Z };
@@ -7569,7 +7569,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     const save = withStore(st => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(true);
       for (let i = 0; i < 600; i++) { g.update(); }
       const a = p(g, 0); if (a.stats) { a.stats.lcTry = 7; a.stats.lcOk = 3; }
-      const c = p(g, 1); c.stocks = 1; Object.assign(c, { x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update();
+      const c = p(g, 1); c.stocks = 1; Object.assign(c, { hitstop: 0, x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update();
       const mf = g.opt('matchFrames'); return { mf, s: tryVal(() => JSON.parse(st['sm.save'])) }; });
     return { h, off, on, save };
   });

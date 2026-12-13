@@ -1,3 +1,9 @@
+## 2026-12-13T15:35:00-06:00 [REVIEW] verify run, reviewed 2adb559
+- Health OK: index.html 3552 lines, tools/check.sh OK, no DEV_RULES violations. Tests 830/830 (todo 0/7).
+- M3-STAT-01a (c701103) VERIFIED. Its section 262 failed only because the test placed its KO during hitlag; fixed (`hitstop: 0` in the KO setup, also in sections 263 / 265), promoted to check(), dropped from pass-order.
+- No rejected edit files. Lucas (M1-ENG-02e, M3-SAVE-02b, M3-AUD-04b) and Benjamin (M3-STAT-01b, 01c) still have open items, so nothing moved from the Backlog.
+- [READY] left: 2 (M3-ART-02a, M3-ART-02b).
+
 ## 2026-12-13T15:14:30-06:00 [IMPLEMENT] M3-STAT-01a
 - Added KO credit system: last hitter tracked for 480 frames or 60 grounded actionable updates; stats for kos/falls/sds/dealt/taken
 - creditHit called from applyHit and pummel; stock loss credits KO/fall or SD
