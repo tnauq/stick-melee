@@ -1,3 +1,8 @@
+## 2026-12-13T09:20:00-06:00 [MANUAL] owner: implementer daily cap 16
+- Owner decision 35: the Grok implementer stays hourly but builds at most 16 items per Chicago day, at most one edit file per lane per run.
+- tools/state.py adds the STATE.md line "Implementer items today: n of 16" (counts today's [IMPLEMENT] entries; DAILY_CAP constant).
+- Supersedes the "implementer every 2 hours" note in the previous [MANUAL] entry.
+
 ## 2026-12-13T09:10:00-06:00 [MANUAL] owner: [READY] Backlog cap 10, new schedule
 - Owner decision 31 raised: the spec run tops the [READY] Backlog up to 10 every run (was 6). REVIEW.md Backlog heading updated to match.
 - New schedule: spec runs every 6 hours (02:30, 08:30, 14:30, 20:30 Central); verify runs hourly at :30 in the other hours; the Grok implementer every 2 hours.

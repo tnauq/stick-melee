@@ -82,6 +82,9 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
     c. **Moved to M3:** M1-GRAB-05 thrown players hit bystanders (with 4-player matches).
     The moved M1 entries are marked `DROPPED for M1 (owner decision 34: moved to <ID>)`; their work lives in the new entries.
 
+## Owner decisions (2026-12-13, binding; given by the owner in an owner session)
+35. **Implementer daily cap: 16 items** (Chicago calendar day), to spread Grok's weekly budget evenly. The Grok implementer runs hourly, makes at most one edit file per lane per run, and creates no files once STATE.md's "Implementer items today" line reaches the cap. `tools/state.py` (`DAILY_CAP`) counts today's `[IMPLEMENT]` CHANGELOG entries. Only the owner changes the cap. Reviewers keep the lanes and the [READY] Backlog full regardless (decision 31); a capped implementer is not an idle lane.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
