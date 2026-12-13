@@ -219,7 +219,7 @@ let accumulator = 0;
 const MAX_STEPS_PER_FRAME = 4;
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(); lastTime = 0; } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
 const step = 1000 / 60;
-let prevStart = false;
+let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
 function pollPadButtons() {
   if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
   const pads = navigator.getGamepads();
@@ -230,7 +230,17 @@ function pollPadButtons() {
     const b = gp.buttons && gp.buttons[9];
     if (b && (b.pressed || (b.value || 0) > STICK.button)) start = true;   // Start on any connected pad (P2's pad too)
   }
-  if (start && !prevStart) {
+  if (controlsOpen && bindCapture && bindSet === 'pad') {   // M1-INP-02e: pad button capture; the menu does not move meanwhile
+    let hit = -1, any = false;
+    for (let i = 0; i < (pads ? pads.length : 0); i++) { const gp = pads[i]; if (!gp || !gp.buttons) continue;
+      for (let j = 0; j < Math.min(16, gp.buttons.length); j++) { const bj = gp.buttons[j]; if (bj && (bj.pressed || (bj.value || 0) > STICK.button)) { any = true; if (hit < 0 && j !== 6 && j !== 7 && j !== 9) hit = j; } } }
+    if (!padCapArmed) padCapArmed = !any;   // the A press that opened the capture must be released first
+    else if (start && !prevStart) { bindCapture = null; refreshControls(); }   // Start cancels
+    else if (hit >= 0) { settings.bindings = settings.bindings || {}; settings.bindings.pad = Object.assign({}, settings.bindings.pad, { [bindCapture]: [hit] }); saveSettings(); bindCapture = null; refreshControls(); }
+    prevStart = start; prevNav = { up: true, down: true, a: true, b: true }; return;   // a button still held after the capture is not a new menu press
+  }
+  padCapArmed = false;
+  if (start && !prevStart && !controlsOpen) {
     if (matchState === 'menu' || matchState === 'gameOver') startMatch();
     else if (matchState === 'playing' || matchState === 'paused') togglePause();
   }

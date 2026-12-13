@@ -1,9 +1,11 @@
-const BIND_SETS = ['1p', '2p0', '2p1'], BIND_SET_NAMES = { '1p': '1P keyboard', '2p0': 'P1 (2P)', '2p1': 'P2 (2P)' }; let bindSet = '1p', bindCapture = null, controlsOpen = false;
+const BIND_SETS = ['1p', '2p0', '2p1', 'pad'], BIND_SET_NAMES = { '1p': '1P keyboard', '2p0': 'P1 (2P)', '2p1': 'P2 (2P)', pad: 'Pad' }; let bindSet = '1p', bindCapture = null, controlsOpen = false;
 function refreshControls() {
   $('c-set').textContent = 'Set: ' + BIND_SET_NAMES[bindSet];
   for (const a of BIND_ACTIONS) {
     const el = $('c-' + a);
-    if (el) el.textContent = bindCapture === a ? a + ': press a key (Esc cancels)' : a + ': ' + ((activeKeymap(bindSet)[a] || []).join(' ') || '-');
+    const pad = bindSet === 'pad', use = !pad || PAD_BIND_ACTIONS.includes(a);   // M1-INP-02e: the Pad set shows only the pad-bindable rows
+    if (el && el.classList) el.classList.toggle('hidden', !use);
+    if (el && use) el.textContent = bindCapture === a ? a + (pad ? ': press a pad button (Start cancels)' : ': press a key (Esc cancels)') : a + ': ' + (((pad ? activePadMap() : activeKeymap(bindSet))[a] || []).join(' ') || '-');
   }
   $('c-warn').textContent = bindingConflicts(bindSet).length ? 'Conflict: ' + bindingConflicts(bindSet).join(', ') : '';
 }

@@ -242,9 +242,9 @@ function activeKeymap(set) {
   return out;
 }
 function bindingConflicts(set) {
-  const km = activeKeymap(set);
+  const km = set === 'pad' ? activePadMap() : activeKeymap(set);   // M1-INP-02e: the Pad set checks pad buttons
   const byKey = {};
-  for (const a of BIND_ACTIONS) for (const k of (km[a] || [])) {
+  for (const a of (set === 'pad' ? PAD_BIND_ACTIONS : BIND_ACTIONS)) for (const k of (km[a] || [])) {
     if (!byKey[k]) byKey[k] = [];
     byKey[k].push(a);
   }

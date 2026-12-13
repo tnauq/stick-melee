@@ -2,7 +2,7 @@ const MENU_ITEMS = {
   menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-controls', 'm-start', 'm-training'],
   paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
-  controls: ['c-set', 'c-reset', 'c-back'],
+  controls: ['c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'],   // M1-INP-02e: the pad-bindable rows (any set)
 };
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
