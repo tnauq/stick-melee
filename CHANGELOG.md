@@ -1,3 +1,10 @@
+## 2026-12-13T13:13:59-06:00 [IMPLEMENT] M3-AUD-04a
+- Added AUDIO module: one AudioContext with master/music/sfx/voice buses (M3-AUD-04a)
+- MUSIC and SFX connect to their buses and call AUDIO.ctx() for resume + vol
+- sanitizeSettings builds fresh settings.vol {master,music,sfx,voice} percent 0-100
+- TODO: M3-AUD-04a: one AudioContext, buses master <- music/sfx/voice, volume 0-100 per bus
+- Deviation: none
+
 ## 2026-12-13T12:34:27-06:00 [REVIEW] verify run, reviewed fd4b565
 - Health OK: index.html 3530 lines, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations.
 - Tests 828/828 (todo 0/1: item 49). VERIFIED item 50 M3-SAVE-01b (7d57b97): section 258 now a check().
