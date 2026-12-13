@@ -88,6 +88,7 @@ function sanitizeSettings(raw) {
   if (typeof raw.sound === 'boolean') out.sound = raw.sound;
   if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
   if (typeof raw.inputDisplay === 'boolean') out.inputDisplay = raw.inputDisplay;   // M1-HUD-04d
+  if (typeof raw.autoLCancel === 'boolean') out.autoLCancel = raw.autoLCancel;   // M3-A11Y-04b (default absent = off)
   if (typeof raw.shieldToggle === 'boolean') out.shieldToggle = raw.shieldToggle;   // M3-A11Y-04a (default absent = off)
   if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
   out.flashes = ['normal', 'reduced', 'off'].includes(raw.flashes) ? raw.flashes : raw.reduceFlash === true ? 'off' : 'normal';   // M3-A11Y-02a
