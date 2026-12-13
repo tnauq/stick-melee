@@ -1,3 +1,4 @@
+const czone = document.getElementById('czone');
 let czId = null, czOrigin = null, czFired = false;
 czone.addEventListener('touchstart', e => {
   e.preventDefault();

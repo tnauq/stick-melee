@@ -59,6 +59,7 @@ function refreshMenu() {
   $('m-p1').textContent = '< ' + F1.name + ' >'; $('m-p1d').textContent = F1.desc;
   $('m-p2').textContent = '< ' + F2.name + ' >'; $('m-p2d').textContent = F2.desc;
   $('m-lvl').textContent = cpuLv().name;
+  $('m-ver').textContent = 'v' + VERSION;   // M4-REL-05a
   $('m-stage').textContent = (STAGES[settings.stage] || STAGES.battlefield).name;
   $('m-players').textContent = settings.players === 2 ? '2 Players' : '1 vs CPU';
   $('m-blood').textContent = settings.blood ? 'On' : 'Off';
@@ -247,4 +248,3 @@ function endJoy(e) {
 joy.addEventListener('touchend', endJoy, { passive: false });
 joy.addEventListener('touchcancel', endJoy, { passive: false });
 // C-stick zone
-const czone = document.getElementById('czone');
