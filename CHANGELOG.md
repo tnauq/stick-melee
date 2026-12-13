@@ -1,3 +1,11 @@
+## 2026-12-13T09:19:34-06:00 [IMPLEMENT] M3-A11Y-04d
+- KEYS screen: row of Shield/Charge/Auto L-cancel buttons, Reset+Back share a row
+- refreshControls sets the three labels from settings
+- MENU_ITEMS.controls includes the three ids
+- bindTap for the three toggles that call refreshControls
+- TODO: M3-A11Y-04d: section 254 passes; browser-check keys screen buttons outside: [] at both sizes
+- Deviation: none
+
 ## 2026-12-13T09:20:00-06:00 [MANUAL] owner: implementer daily cap 16
 - Owner decision 35: the Grok implementer stays hourly but builds at most 16 items per Chicago day, at most one edit file per lane per run.
 - tools/state.py adds the STATE.md line "Implementer items today: n of 16" (counts today's [IMPLEMENT] entries; DAILY_CAP constant).
