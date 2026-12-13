@@ -1,3 +1,9 @@
+## 2026-12-13T15:14:30-06:00 [IMPLEMENT] M3-STAT-01a
+- Added KO credit system: last hitter tracked for 480 frames or 60 grounded actionable updates; stats for kos/falls/sds/dealt/taken
+- creditHit called from applyHit and pummel; stock loss credits KO/fall or SD
+- TODO: M3-STAT-01a: per-player match stats and KO credit in the sim
+- Deviation: none
+
 ## 2026-12-13T14:34:00-06:00 [REVIEW] spec run, reviewed 98b8490
 - Health OK (index.html 3547 lines, unchanged since 51ca586); tests 829/829, todo 0/8 (new sections 259-266).
 - Violations: none (implementer commits 0b7e819 / 98b8490 only create proposals/*.md). No edit files applied or rejected since 51ca586; nothing to verify.
