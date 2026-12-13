@@ -97,11 +97,12 @@ function drawStick(p) {
   const joints = poseViewer >= 0;
 
   if (p.action && p.action.type === 'respawn') { ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = p.color; ctx.fillRect(p.x - 30, p.y + 40, 60, 6); ctx.restore(); }   // M1-HIT-08: the respawn platform under the feet
-  const col = p.flash > 0 ? '#ffffff' : p.color;
+  const col = p.flash > 0 && flashMode() !== 'off' ? '#ffffff' : p.color;   // M3-A11Y-02b: no white body with flashes off
   const shakeX = (p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0) + (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0) + hitlagShake(p);
   ctx.save();
   if (isIntangible(p) || p.invincible > 0) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
   ctx.translate(p.x + shakeX, p.y + leg.drop);
+  if (p.flash > 0 && flashMode() === 'off') { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -20, 36, 0, Math.PI * 2); ctx.stroke(); }   // the flash as a ring around the body
   // Rolls spin around the torso (pivot), everything else around the hips.
   if (bp.pivot) ctx.translate(0, bp.pivot);
   ctx.rotate(bodyTilt * Math.PI / 180);

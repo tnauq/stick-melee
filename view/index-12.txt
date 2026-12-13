@@ -1,5 +1,5 @@
 const MENU_ITEMS = {
-  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-pad', 'm-controls', 'm-start', 'm-training'],
+  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-flash', 'm-shake', 'm-pad', 'm-controls', 'm-start', 'm-training'],
   paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
   controls: ['c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'],   // M1-INP-02e: the pad-bindable rows (any set)
@@ -64,6 +64,8 @@ function refreshMenu() {
   $('m-blood').textContent = settings.blood ? 'On' : 'Off';
   $('m-sound').textContent = settings.sound ? 'On' : 'Off';
   $('m-music').textContent = 'Music: ' + (MUSIC_NAMES[settings.music] || 'Off');
+  $('m-flash').textContent = 'Flashes: ' + ({ normal: 'Normal', reduced: 'Reduced', off: 'Off' })[flashMode()];   // M3-A11Y-02b
+  $('m-shake').textContent = 'Shake: ' + (settings.shake == null ? 100 : settings.shake) + '%';
   $('m-pad').textContent = padLayout().name;
 }
 function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
@@ -125,6 +127,8 @@ bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
 bindTap('m-blood', () => { settings.blood = !settings.blood; });
 bindTap('m-sound', () => { settings.sound = !settings.sound; });
 bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
+bindTap('m-flash', () => { settings.flashes = cycle(['normal', 'reduced', 'off'], flashMode()); settings.reduceFlash = false; });   // M3-A11Y-02b: the old flag is replaced by the choice
+bindTap('m-shake', () => { settings.shake = cycle([100, 50, 0], settings.shake == null ? 100 : settings.shake); });
 bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
 bindTap('m-controls', () => { controlsOpen = true; bindCapture = null; show('menu', false); show('controls', true); refreshControls(); });
 BIND_ACTIONS.forEach(a => bindTap('c-' + a, () => { bindCapture = a; refreshControls(); }));
@@ -244,27 +248,3 @@ joy.addEventListener('touchend', endJoy, { passive: false });
 joy.addEventListener('touchcancel', endJoy, { passive: false });
 // C-stick zone
 const czone = document.getElementById('czone');
-let czId = null, czOrigin = null, czFired = false;
-czone.addEventListener('touchstart', e => {
-  e.preventDefault();
-  if (czId !== null) return;
-  const t = e.changedTouches[0];
-  czId = t.identifier;
-  czOrigin = { x: t.clientX, y: t.clientY };
-  czFired = false;
-}, { passive: false });
-czone.addEventListener('touchmove', e => {
-  e.preventDefault();
-  if (czId === null) return;
-  let t = null;
-  for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === czId) t = e.touches[i];
-  if (!t) return;
-  const dx = t.clientX - czOrigin.x, dy = t.clientY - czOrigin.y;
-  const d = Math.hypot(dx, dy);
-  if (d >= 24) {
-    touch.cstickHold = { x: dx / d, y: dy / d };
-    if (!czFired) { touch.cstickQ = { x: dx / d, y: dy / d }; czFired = true; }
-  } else {
-    touch.cstickHold = null;
-  }
-}, { passive: false });

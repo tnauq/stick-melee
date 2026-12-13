@@ -54,9 +54,9 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <div class="row"><span class="lbl">Stage</span><button id="m-stage"></button></div>
   <div class="row"><span class="lbl">Blood</span><button id="m-blood"></button></div>
   <div class="row"><span class="lbl">Sound</span><button id="m-sound"></button><button id="m-music"></button></div>
+  <div class="row"><span class="lbl">Screen</span><button id="m-flash"></button><button id="m-shake"></button></div>
   <div class="row"><span class="lbl">Pad</span><button id="m-pad"></button><button id="m-controls">Keys</button></div>
-  <button id="m-start" class="big">FIGHT!</button>
-  <button id="m-training">Training</button>
+  <div class="row"><button id="m-start" class="big">FIGHT!</button><button id="m-training">Training</button></div>
   <div class="hint">Keys: move A/D, jump W, attack J, special K, shield L/Shift, grab Z, pause Esc. Tap = light, hold = heavy (charges on the ground).<br>Phone: stick (flick up to jump), A, B, S (shield; S + A = grab).</div>
 </div>
 <div id="pause" class="overlay hidden">

@@ -1,3 +1,27 @@
+let czId = null, czOrigin = null, czFired = false;
+czone.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (czId !== null) return;
+  const t = e.changedTouches[0];
+  czId = t.identifier;
+  czOrigin = { x: t.clientX, y: t.clientY };
+  czFired = false;
+}, { passive: false });
+czone.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (czId === null) return;
+  let t = null;
+  for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === czId) t = e.touches[i];
+  if (!t) return;
+  const dx = t.clientX - czOrigin.x, dy = t.clientY - czOrigin.y;
+  const d = Math.hypot(dx, dy);
+  if (d >= 24) {
+    touch.cstickHold = { x: dx / d, y: dy / d };
+    if (!czFired) { touch.cstickQ = { x: dx / d, y: dy / d }; czFired = true; }
+  } else {
+    touch.cstickHold = null;
+  }
+}, { passive: false });
 function endCz(e) {
   e.preventDefault();
   if (czId === null) return;
