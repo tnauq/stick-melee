@@ -9,3 +9,5 @@ Edit sites: cpuThink shield branch in view/index-09.txt (after the wdArm line). 
 <<<<<<< ANCHOR view/index-09.txt
 if (c.shieldStun > 0 && c.onGround && c.shielding) M.wdArm = true; else if (M.wdArm && c.shieldStun === 0) { M.wdArm = false; if (!dummy && cpuEnabled && c.onGround && cpuLevelNum() >= 8 && Math.random() < CPU_WDOOS[cpuLevelNum() - 1]) { M.wdo = Math.sign(t.x - c.x) || -c.facing; M.wdJ = false; M.wdT = 0; } }   // M1-CPU-04c: one dice per blocked hit, on the first update after the shieldstun
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T02:19:26-06:00 OK (1 anchors unique, M1-CPU-08c is TODO)
