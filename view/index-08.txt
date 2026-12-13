@@ -148,6 +148,15 @@ function importSave(text) {   // M3-SAVE-02a
   return true;
 }
 
+function sanitizeSave(raw) {   // M3-SAVE-01b
+  const zero = () => { const o = {}; for (const k of FIGHTER_KEYS) o[k] = 0; return o; };
+  const clean = (src) => { const o = zero(); if (src && typeof src === 'object') for (const k of FIGHTER_KEYS) { const v = src[k]; o[k] = typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0; } return o; };
+  if (!raw || typeof raw !== 'object') return { v: 1, played: zero(), wins: zero() };
+  return { v: 1, played: clean(raw.played), wins: clean(raw.wins) };
+}
+let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)
+try { saveData = sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEYS.save) || 'null')); } catch (e) {}
+function writeSave() { try { localStorage.setItem(SAVE_KEYS.save, JSON.stringify(saveData)); storageFull = false; } catch (e) { storageFull = true; } }
 // CPU levels
 const CPU_LEVELS = [
   { name: 'Easy',   aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35, di: false },
