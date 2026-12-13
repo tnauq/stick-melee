@@ -1,3 +1,10 @@
+## 2026-12-13T03:15:11-06:00 [IMPLEMENT] M3-SAVE-01a
+- Added SAVE_KEYS constants for sm.settings / sm.save / sm.profiles
+- Load falls back to old stickMeleeSettings key and migrates on save
+- saveSettings writes to new key and removes the old one
+- TODO: M3-SAVE-01a: settings under sm.settings, old key migrated, sm.save/sm.profiles untouched
+- Deviation: none
+
 ## 2026-12-13T02:34:00-06:00 [REVIEW] verify run, reviewed 5200829
 - Health OK (`REVIEWER=1 bash tools/check.sh`; index.html 3477 lines); tests 820/820, todo 0/2; no DEV_RULES violations; no rejected edit files
 - VERIFIED M3-A11Y-04b (6d590c9) and M1-ENG-02c (31375db): promoted to check(), removed from tools/pass-order.txt
