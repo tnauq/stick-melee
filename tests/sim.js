@@ -7205,7 +7205,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { stunBefore, act: a.action && a.action.type, shieldStun: a.shieldStun, shielding: a.shielding };
   });
   const fn = tryVal(() => boot().opt('endShield'));
-  todo('M1-ENG-02d: endShield(p) exists; a shield that drains to 0 during shieldstun enters "shieldbreak" with shieldStun 0 and shielding false; and over 2 stages x 4 seeds x 3000 random updates vs a level 9 CPU there is no shieldStun without shielding, in the air or with an action',
+  check('M1-ENG-02d: endShield(p) exists; a shield that drains to 0 during shieldstun enters "shieldbreak" with shieldStun 0 and shielding false; and over 2 stages x 4 seeds x 3000 random updates vs a level 9 CPU there is no shieldStun without shielding, in the air or with an action',
     typeof fn === 'function' && !err && !!R && !R.err && R.stunBefore > 1 && R.act === 'shieldbreak' && R.shieldStun === 0 && R.shielding === false && Object.keys(bad).length === 0,
     JSON.stringify({ endShield: typeof fn, err, edge: R, fuzz: bad }));
 }
@@ -7277,12 +7277,12 @@ function acLandAt(fighter, move, L, heavy = false) {
     const bad = [imp('not json'), imp('{"app":"other","settings":{}}'), imp('[1]'), imp('{"app":"stick-melee"}')];
     const badClean = g.settings.shake === 100 && !('sm.save' in st);
     const ok = imp(R.text);
-    const s = g.settings, saved = tryVal(() => JSON.parse(st['sm.settings']));
+    const s = Object.assign({}, g.settings), saved = tryVal(() => JSON.parse(st['sm.settings'])), save = st['sm.save'], profiles = 'sm.profiles' in st;   // read before the junk import below
     const junk = imp('{"app":"stick-melee","settings":{"shake":"x","p1":"nobody","stage":"fd"}}');
-    return { bad, badClean, ok, shake: s.shake, blood: s.blood, tog: s.shieldToggle, savedShake: saved && saved.shake, save: st['sm.save'], profiles: 'sm.profiles' in st,
+    return { bad, badClean, ok, shake: s.shake, blood: s.blood, tog: s.shieldToggle, savedShake: saved && saved.shake, save, profiles,
       junk, junkS: [g.settings.shake, g.settings.p1, g.settings.stage, g.settings.shieldToggle] };
   }) : null;
-  todo('M3-SAVE-02a: exportSave() returns JSON { app: "stick-melee", version: VERSION, settings, save, profiles } (save / profiles parsed from sm.save / sm.profiles, null if missing); importSave(text) rejects bad text (returns false, changes nothing), else replaces settings through sanitizeSettings, saves them and writes sm.save, and returns true',
+  check('M3-SAVE-02a: exportSave() returns JSON { app: "stick-melee", version: VERSION, settings, save, profiles } (save / profiles parsed from sm.save / sm.profiles, null if missing); importSave(text) rejects bad text (returns false, changes nothing), else replaces settings through sanitizeSettings, saves them and writes sm.save, and returns true',
     !!R && R.app === 'stick-melee' && R.ver && R.shake === 50 && JSON.stringify(R.save) === '{"coins":3}' && R.profiles === null &&
     !!I && I.bad.every(v => v === false) && I.badClean && I.ok === true && I.shake === 50 && I.blood === false && I.tog === true && I.savedShake === 50 && I.save === '{"coins":3}' && I.profiles === false &&
     I.junk === true && JSON.stringify(I.junkS) === JSON.stringify([100, 'stick', 'fd', undefined]), JSON.stringify({ R, I }));

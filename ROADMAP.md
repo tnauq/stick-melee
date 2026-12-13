@@ -1101,7 +1101,7 @@ spec: Group the global constants in one `CONST` object. Each fighter's stats in 
 done when: grep finds no inline physics literal in `update()` except 0, 1 and −1.
 
 ### M1-ENG-02 State machine table
-status: ASSIGNED 6cf8881 (open: 45 = M1-ENG-02d endShield(p), Benjamin, section 252; Harper drafts M1-ENG-02e, the hit family, next) Earlier: TODO (M1-ENG-02c DONE 31375db, verify run at 5200829: endAttack(p), section 251; Harper drafts M1-ENG-02d, the defense family, next) Earlier: ASSIGNED 1887e79 (open: 42 = M1-ENG-02c, Lucas, section 251. M1-ENG-02b DONE c6af681; part 2 by family, reviewer plan: each family gets an exit function and its invariants in the fuzz; the guard invariants (state in STATES, no ledge on the ground, no shield with an attack / action / in the air, no jumpsquat in the air, ...) all hold at 0ee7808, section 242 check. M1-ENG-02b movement family exit at the end of simStep = Lucas, REVIEW item 37, section 242 TODO; M1-ENG-02c attack family endAttack(p) = REVIEW item 42, section 251; then defense / hit / ledge / grab families, one per pass (Harper drafts M1-ENG-02d next).) Earlier: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement) Owner decision 34a: complete in M1.
+status: TODO (M1-ENG-02d DONE 391345c, verify run at 1b01fbb, section 252; Harper drafts M1-ENG-02e, the hit family, next) Earlier: TODO (M1-ENG-02c DONE 31375db, verify run at 5200829: endAttack(p), section 251; Harper drafts M1-ENG-02d, the defense family, next) Earlier: ASSIGNED 1887e79 (open: 42 = M1-ENG-02c, Lucas, section 251. M1-ENG-02b DONE c6af681; part 2 by family, reviewer plan: each family gets an exit function and its invariants in the fuzz; the guard invariants (state in STATES, no ledge on the ground, no shield with an attack / action / in the air, no jumpsquat in the air, ...) all hold at 0ee7808, section 242 check. M1-ENG-02b movement family exit at the end of simStep = Lucas, REVIEW item 37, section 242 TODO; M1-ENG-02c attack family endAttack(p) = REVIEW item 42, section 251; then defense / hit / ledge / grab families, one per pass (Harper drafts M1-ENG-02d next).) Earlier: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement) Owner decision 34a: complete in M1.
 area: eng   deps: -   size: L
 why: Player states are spread across flags (`action`, `attackType`, `ledge`, `helpless`, `hitstun`, `tumble`, `jumpsquat`, `pending`, `shielding`...). Adding 13 fighters on top of flags will produce impossible combinations.
 spec: A single `p.state` (exact) string from a documented list, with entry/exit functions and a transition table that lists which inputs each state accepts. Flags that remain must be derived or orthogonal (timers, counters). Migrate incrementally: one family of states per pass (movement, attacks, defense, hit, ledge, grab).
@@ -2394,7 +2394,7 @@ spec: `localStorage` keys: `sm.settings`, `sm.save` (unlocks, records, counters)
 done when: tests: migrate a v1 save; recover from a corrupted key without losing other keys; a profile's bindings are applied when it's selected on the character select screen.
 
 ### M3-SAVE-02 Export / import save
-status: ASSIGNED 6cf8881 (open: 48 = M3-SAVE-02a exportSave() / importSave(text), Lucas, section 255; part b = the file buttons, Next for Harper)
+status: TODO (M3-SAVE-02a DONE cd3e404, verify run at 1b01fbb, section 255; part b = the file buttons, Next for Harper)
 area: save   deps: M3-SAVE-01   size: S
 why: Owner decision 15: export/import to a file (local storage is per browser, and PWA vs browser are separate storage on iOS [verify]).
 spec: Export a JSON file (settings, save, profiles; replays optional as a separate file). Import validates the file and asks before overwriting.
@@ -2505,7 +2505,7 @@ spec: Countdown, GO, GAME, fighter name on select, the winner's name, "New recor
 done when: a stubbed `speechSynthesis` receives the expected phrases in a scripted match.
 
 ### M3-AUD-04 Single AudioContext and mixer
-status: TODO (part a [READY] Backlog 123 at spec run 6cf8881: AUDIO with buses master / music / sfx / voice, settings.vol, section 256; part b = volume buttons, Next for Harper)
+status: ASSIGNED 1b01fbb (open: 49 = M3-AUD-04a AUDIO with buses master / music / sfx / voice, settings.vol, Lucas, section 256; part b = volume buttons, Next for Harper)
 area: audio   deps: M0-AUDIO-01   size: S
 why: 2 AudioContexts (SFX + music) can fail on iOS. A mixer with master/music/SFX/announcer buses is cleaner.
 spec: One AudioContext with 4 gain buses. Unlock inside a user gesture (as now). Volume sliders 0-100 per bus.
