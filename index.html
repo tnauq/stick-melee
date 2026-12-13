@@ -1326,7 +1326,7 @@ function sampleP1Input(p, slot = 0) {
   const halfTilt = !analog && any(KM.mod || []);   // M1-MOV-03b: keyboard modifier = half tilt (middle walk, no dash, no tap-jump)
   if (halfTilt) { stickX *= STICK.kbHalf; stickY *= STICK.kbHalf; }
   // Gamepad (standard mapping, first connected). ORs with keyboard/touch.
-  let gpAttack = false, gpSpecial = false, gpJump = false, gpGrab = false, gpShield = false, cstick = null, cstickHeld = null;
+  let gpAttack = false, gpSpecial = false, gpJump = false, gpGrab = false, gpShield = false, cstick = null, cstickHeld = null, gpPress = 0;
   if (typeof navigator !== 'undefined' && navigator.getGamepads) {
     const pads = navigator.getGamepads();
     const padList = pads ? Array.from(pads).filter(Boolean) : [];
@@ -1349,7 +1349,7 @@ function sampleP1Input(p, slot = 0) {
         gpJump = gpJump || any(lay.jump);
       }
       gpGrab = gpGrab || any(lay.grab);
-      gpShield = gpShield || bv(6) > STICK.trigger || bv(7) > STICK.trigger;
+      gpShield = gpShield || bv(6) > STICK.trigger || bv(7) > STICK.trigger; gpPress = Math.max(gpPress, bv(6) || 0, bv(7) || 0);   // M1-INP-02d: analog trigger depth
       const rsx = gp.axes[2] || 0, rsy = gp.axes[3] || 0;
       let dir = -1;
       if (Math.hypot(rsx, rsy) > STICK.cstick) {
@@ -1404,7 +1404,7 @@ function sampleP1Input(p, slot = 0) {
     specialPressed: (specialHeld && !S.prevKeySpecial) || !!T.specialQueued,
     smashFlick,
     shield: any(KM.shield) || any(KM.lightShield || []) || T.shield || gpShield,
-    shieldPress: any(KM.lightShield || []) && !(any(KM.shield) || T.shield || gpShield) ? SHIELD_LIGHT_PRESS : 1,   // M1-DEF-01a: 1 = hard; the light key alone = Melee's lightest press
+    shieldPress: any(KM.shield) || T.shield ? 1 : gpShield ? Math.min(1, Math.max(SHIELD_LIGHT_PRESS, gpPress)) : any(KM.lightShield || []) ? SHIELD_LIGHT_PRESS : 1,   // M1-DEF-01a / M1-INP-02d: hard key or touch S = 1; else the pad trigger depth (0.3-1); else the light key = Melee's lightest press
     grabPressed: grabHeld && !S.prevGrab,
     cstick, cstickHeld,
   };

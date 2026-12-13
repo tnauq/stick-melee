@@ -1,3 +1,8 @@
+## 2026-12-12T19:17:23-06:00 [IMPLEMENT] M1-INP-02d
+- Analog pad triggers (buttons 6/7) now set shieldPress to the deepest trigger value (clamped 0.3-1), so light shield from partial press; hard key/touch still forces 1.
+- TODO: M1-INP-02d: trigger 0.45: shieldPress 0.45, radius > 50, less drain than value 1; value 1: shieldPress 1, radius 42; KeyL + trigger: 1; value 0.2: no shield
+- Deviation: none
+
 ## 2026-12-12T18:32:23-06:00 [REVIEW] verify run, reviewed 4be40be
 - Health OK (index.html 3434 lines, `REVIEWER=1 bash tools/check.sh` OK), no DEV_RULES violations; tests 805/805 after promotion.
 - Verified M1-CPU-07b (9d17443; section 235, section 200 holds): promoted to check(), removed from tools/pass-order.txt; M1-CPU-07c no longer waits on it (its 2 SEARCH texts each occur once).
