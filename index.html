@@ -1210,7 +1210,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.launch = launch;
   // diPending set later; no immediate applyDI
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
-  if (kb > IMPACT_KB && !settings.reduceFlash) impactT = 2;
+  if (kb > IMPACT_KB && flashMode() !== 'off' && !(flashMode() === 'reduced' && frame - lastFlashF < 20)) { impactT = 2; lastFlashF = frame; }   // M3-A11Y-02a: reduced = one full-screen flash per 20 updates at most
   victim.tumble = kb > 80;                  // Melee tumble threshold
   victim.meteorT = (angle >= 260 && angle <= 280 && !victim.onGround) ? 7 : -1;
   victim.diPending = !(victim.onGround && victim.kbVy >= 0);
@@ -2075,7 +2075,7 @@ function actionInput(p, inp) {
 
 // ======================= Feel: sound, blood, KO effects, settings =======================
 // Settings persist per browser (wrapped: storage can be unavailable).
-const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1, tapJump: true, inputDisplay: true };
+const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1, tapJump: true, inputDisplay: true, flashes: 'normal', shake: 100 };
 const settings = Object.assign({}, SETTINGS_DEFAULTS);
 // Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
 const PAD_LAYOUTS = {
@@ -2101,6 +2101,8 @@ function sanitizeSettings(raw) {
   if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
   if (typeof raw.inputDisplay === 'boolean') out.inputDisplay = raw.inputDisplay;   // M1-HUD-04d
   if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
+  out.flashes = ['normal', 'reduced', 'off'].includes(raw.flashes) ? raw.flashes : raw.reduceFlash === true ? 'off' : 'normal';   // M3-A11Y-02a
+  if (Number.isFinite(raw.shake)) out.shake = Math.max(0, Math.min(100, Math.round(raw.shake)));   // percent
   if (raw.bindings && typeof raw.bindings === 'object') {
     out.bindings = {};
     for (const set of ['1p', '2p0', '2p1']) {
@@ -2128,6 +2130,7 @@ try {
   Object.assign(settings, sanitizeSettings({}));
 }
 function padLayout() { return PAD_LAYOUTS[settings.padLayout] || PAD_LAYOUTS.gc; }
+function flashMode() { return settings.reduceFlash ? 'off' : (settings.flashes || 'normal'); }   // M3-A11Y-02: 'normal' | 'reduced' | 'off'; the old reduceFlash flag (M1-ART-04) = off
 function saveSettings() { try { localStorage.setItem('stickMeleeSettings', JSON.stringify(settings)); } catch (e) {} }
 
 // CPU levels
@@ -2312,14 +2315,14 @@ function drawBlood() {
 }
 
 // KO: blast from the point where the player left the screen, white flash, big shake, brief slow motion.
-let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0;
+let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0, lastFlashF = -999;   // lastFlashF: the frame of the last full-screen flash (M3-A11Y-02a)
 const IMPACT_KB = 120;
 function koEffects(p) {
   const x = Math.max(VIEW.x + 30, Math.min(VIEW.x + VIEW.w - 30, p.x));
   const y = Math.max(VIEW.y + 30, Math.min(VIEW.y + VIEW.h - 30, p.y));
   const ang = Math.atan2((VIEW.y + VIEW.h / 2) - y, (VIEW.x + VIEW.w / 2) - x);
   effects.push({ kind: 'koblast', x, y, t: 0, dur: 40, color: p.color, ang });
-  screenFlash = settings.reduceFlash ? 0 : 12; shake = 24; slowmo = 40;
+  const fm = flashMode(); screenFlash = fm === 'off' || (fm === 'reduced' && frame - lastFlashF < 20) ? 0 : 12; if (screenFlash) lastFlashF = frame; shake = 24; slowmo = 40;   // M3-A11Y-02a
   emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
   emit('sfx', 'ko');
   emit('music', 'sting');
@@ -2960,7 +2963,8 @@ function render() {
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   const cam = getCamera();
   let sxh = 0, syh = 0;
-  if (shake > 0) { sxh = (fxRandom() - 0.5) * shake * 2; syh = (fxRandom() - 0.5) * shake * 2; }
+  const shk = shake * (settings.shake == null ? 100 : settings.shake) / 100;   // M3-A11Y-02a: settings.shake (%)
+  if (shk > 0) { sxh = (fxRandom() - 0.5) * shk * 2; syh = (fxRandom() - 0.5) * shk * 2; }
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (cam.ox + sxh), dpr * (cam.oy + syh));
   platforms.forEach(plat => {
     if (plat.depth) { ctx.fillStyle = '#26262f'; ctx.fillRect(plat.x, plat.y + plat.h, plat.w, plat.depth - plat.h); }
@@ -3004,7 +3008,7 @@ function render() {
 
   // HUD in screen space (Smash-style: big % per player that reddens with damage, stock icons)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55})`; ctx.fillRect(0, 0, cssW, cssH); }
+  if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55 * (flashMode() === 'reduced' ? 0.3 : 1)})`; ctx.fillRect(0, 0, cssW, cssH); }
   if (matchState !== 'menu') players.forEach((p, i) => drawHudPanel(p, cssW * (i === 0 ? 0.3 : 0.7), 12));
   if (matchState !== 'menu' && gameMode !== 'training') drawClock();
   if (gameMode === 'training' && matchState === 'playing') {

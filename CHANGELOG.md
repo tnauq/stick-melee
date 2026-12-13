@@ -1,3 +1,10 @@
+## 2026-12-12T21:14:11-06:00 [IMPLEMENT] M3-A11Y-02a
+- Added flashes ('normal'/'reduced'/'off') and shake (0-100) settings with flashMode() helper
+- Reduced flash rate to <=3/s and 30% brightness; shake scales camera offset
+- Migrated old reduceFlash to 'off'
+- TODO: M3-A11Y-02a: defaults normal / 100 and the sanitize cases; 6 / <= 3 / 0 flash starts for normal / reduced / off; reduced peak alpha <= 0.17, normal 0.55; off: no impact frame; shake 0: zero camera offset, 100: non-zero
+- Deviation: none
+
 ## 2026-12-12T20:58:00-06:00 [REVIEW] spec run, reviewed 0ee7808
 - Health OK (3447 lines, `REVIEWER=1 bash tools/check.sh` OK). Tests 812/812, todo 0/10 (items 35-38, [READY] 117-122).
 - Violations: none (8c5bfe6, 4e333e4 via apply-edits; e4cc55f, b526e96 only edits/ + proposals/ files).
