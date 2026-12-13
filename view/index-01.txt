@@ -90,8 +90,8 @@ canvas { display: block; width: 100vw; height: 100vh; }
     <button id="c-cUp"></button><button id="c-cLeft"></button><button id="c-cRight"></button><button id="c-cDown"></button><button id="c-mod"></button>
   </div>
   <div class="desc" id="c-warn"></div>
-  <button id="c-reset">Reset</button>
-  <button id="c-back">Back</button>
+  <div class="row"><button id="c-shieldT"></button><button id="c-chargeT"></button><button id="c-autoLC"></button></div>
+  <div class="row"><button id="c-reset">Reset</button><button id="c-back">Back</button></div>
 </div>
 <div id="ui" class="hidden">
   <div id="joystick"><div id="stick"></div></div>
