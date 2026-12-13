@@ -1,3 +1,8 @@
+## 2026-12-12T23:13:07-06:00 [IMPLEMENT] M1-ART-01b
+- Added turn and moonwalk poses to ARM_POSES and GROUND_STANCE; armTarget and legTarget now use them for standing turn and moonwalk (presentation only).
+- TODO: M1-ART-01b: turn and moonwalk each >= 8 units from every sampled state on some joint and different from each other; section 76's M0-ART-01 check stays at 0 shared pairs.
+- Deviation: none
+
 ## 2026-12-12T22:34:10-06:00 [REVIEW] verify run, reviewed 40ad58b
 - Health OK (index.html 3456 lines, check.sh and browser-check.js OK); tests 815/815 after promotion; no DEV_RULES violations, no rejected edit files.
 - VERIFIED M3-A11Y-02b (9341b1e); promoted to check(), removed from tools/pass-order.txt; ROADMAP M3-A11Y-02 DONE.

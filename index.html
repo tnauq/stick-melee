@@ -391,6 +391,8 @@ const ARM_POSES = {
   hitstun: { near: [-40, 20],                far: [-60, 30] },
   ledge:   { near: [130, 15],                far: [120, 20] },
   teeter:  { near: [150, 40],                far: [-130, 40] },
+  turn:    { near: [100, 70],                far: [-70, 50] },   // M1-ART-01b: tilt turn, arms swinging across the body
+  moonwalk: { near: [60, 90],                far: [-30, 60] },   // M1-ART-01b: moonwalk, near fist low in front, far arm back
 };
 // Attacks: wind-up held through startup, strike on active frames, then ease back.
 const ATTACK_ARMS = {
@@ -444,6 +446,8 @@ function armTarget(p) {
   if (p.hitstun > 0) return pose(ARM_POSES.hitstun);
   if (p.shielding) return pose(ARM_POSES.shield);
   if (p.teeter && p.onGround) return pose(ARM_POSES.teeter);
+  if (p.onGround && p.moonT > 0) return pose(ARM_POSES.moonwalk);   // M1-ART-01b
+  if (p.onGround && p.turnT > 0) return pose(ARM_POSES.turn);
   if (!p.onGround) {
     if (p.helpless) return pose(ARM_POSES.helpless);
     if (p.fastFalling) return pose(ARM_POSES.fastfall);
@@ -507,6 +511,8 @@ const GROUND_STANCE = {
   shield:  { near: 13, far: -12, drop: 4 },
   hitstun: { near: 6,  far: -16, drop: 4 },
   jumpsquat: { near: 12, far: -10, drop: 9 },
+  turn:    { near: 3, far: -5, drop: 2 },     // M1-ART-01b: feet together mid-turn
+  moonwalk: { near: -8, far: 16, drop: 3 },   // M1-ART-01b: near foot sliding back, far foot ahead
   land:    { near: 13, far: -13, drop: 8 },
   jab:     { near: 13, far: -11, drop: 2 },
   ftilt:   { near: 24, far: -18, drop: 5 },                       // long lunge stance
@@ -632,12 +638,14 @@ function legTarget(p) {
     }
   } else if (p.hitstun > 0) { st = GROUND_STANCE.hitstun; drop = st.drop; }
   else if (p.jumpsquat > 0) { st = GROUND_STANCE.jumpsquat; drop = st.drop; }
+  else if (p.moonT > 0) { st = GROUND_STANCE.moonwalk; drop = st.drop; }   // M1-ART-01b
+  else if (p.turnT > 0) { st = GROUND_STANCE.turn; drop = st.drop; }
   else if (p.landT > 0) { st = GROUND_STANCE.land; drop = st.drop * p.landT / 4; }
   else if (p.shielding) { st = GROUND_STANCE.shield; drop = st.drop; }
   else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop * Math.min(1, (p.crouchT || SQUAT_FRAMES) / SQUAT_FRAMES); }   // M1-MOV-05a: squat lowers over 3 frames
   else if (p.standT > 0 && Math.abs(p.vx) <= 0.5) { st = GROUND_STANCE.crouch; drop = st.drop * p.standT / (STANDUP_FRAMES + 1); }   // M1-MOV-05a: stand-up rises over 6 frames
   nearX = st.near; farX = st.far;
-  if (!p.attackFrame && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0) {
+  if (!p.attackFrame && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0 && !(p.moonT > 0)) {   // M1-ART-01b: the moonwalk keeps its stance (it slides backward faster than 1.5)
     // Run cycle: feet stride +/-22, the swinging foot lifts up to 12.
     const ph = t * 0.185;
     nearX = Math.sin(ph) * 22; farX = Math.sin(ph + Math.PI) * 22;
