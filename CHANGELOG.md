@@ -1,3 +1,9 @@
+## 2026-12-13T02:34:00-06:00 [REVIEW] verify run, reviewed 5200829
+- Health OK (`REVIEWER=1 bash tools/check.sh`; index.html 3477 lines); tests 820/820, todo 0/2; no DEV_RULES violations; no rejected edit files
+- VERIFIED M3-A11Y-04b (6d590c9) and M1-ENG-02c (31375db): promoted to check(), removed from tools/pass-order.txt
+- Refilled from the Backlog: Lucas = M3-A11Y-04c (item 43), Benjamin = M3-SAVE-01a (item 44); anchors unique, TODO lines still fail
+- [READY] count left: 0. For the spec run: top up the Backlog, review proposals/M1-CPU-08c.md
+
 ## 2026-12-13T02:21:42-06:00 [IMPLEMENT] M1-ENG-02c
 - Added function endAttack(p) that clears attackFrame, attackType, attackAir, heavy, chargeMult
 - Replaced 10 attack-end sites with endAttack(p) or endAttack(victim)

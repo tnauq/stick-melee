@@ -7118,7 +7118,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return a.action && a.action.type === 'landing' ? { dur: a.action.dur, flash: a.flash, lc: a.lcancels || 0 } : { none: a.action && a.action.type }; };
   const R = tryVal(() => { let h = 5; while (h < 200 && !(land(false, 0, h).dur > 4)) h += 5;   // the first drop height that lands outside fair's autocancel windows
     return { h, off: land(false, 0, h), on: land(true, 0, h), cpu: land(true, 1, h) }; });
-  todo('M3-A11Y-04b: with settings.autoLCancel a human Stick\'s fair landing (no shield press) lasts ceil(lag / 2) of the normal landing (normal > 4), with no flash and no L-cancel counted; a CPU\'s landing keeps the full lag',
+  check('M3-A11Y-04b: with settings.autoLCancel a human Stick\'s fair landing (no shield press) lasts ceil(lag / 2) of the normal landing (normal > 4), with no flash and no L-cancel counted; a CPU\'s landing keeps the full lag',
     !!R && R.off.dur > 4 && R.on.dur === Math.ceil(R.off.dur / 2) && !R.on.flash && R.on.lc === 0 && R.cpu.dur === R.off.dur, JSON.stringify(R));
 }
 
@@ -7170,7 +7170,7 @@ function acLandAt(fighter, move, L, heavy = false) {
           if (q.chargeMult !== undefined && q.chargeMult !== 1) bad.mult = (bad.mult || 0) + 1; if (q.attackAir) bad.air = (bad.air || 0) + 1; } } }
   } catch (e) { err = e.message; }
   const fn = tryVal(() => boot().opt('endAttack'));
-  todo('M1-ENG-02c: endAttack(p) exists and, over 2 stages x 4 seeds x 3000 random updates vs a level 9 CPU, a player with no attack and no pending press always has attackFrame 0, heavy false, chargeMult 1 and attackAir false',
+  check('M1-ENG-02c: endAttack(p) exists and, over 2 stages x 4 seeds x 3000 random updates vs a level 9 CPU, a player with no attack and no pending press always has attackFrame 0, heavy false, chargeMult 1 and attackAir false',
     typeof fn === 'function' && !err && Object.keys(bad).length === 0, JSON.stringify({ endAttack: typeof fn, err, bad }));
 }
 

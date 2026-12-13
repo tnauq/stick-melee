@@ -1,15 +1,17 @@
 # Stick Melee Review
-Reviewed commit: 1887e79   Review time: 2026-12-13T01:32:22-06:00   Run: verify
+Reviewed commit: 5200829   Review time: 2026-12-13T02:34:00-06:00   Run: verify
 Last spec run: 0ee7808
-Health: OK (index.html 3474 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 818/818 (node tests/sim.js; todo 0/4 open lines: items 41, 42 assigned, [READY] 120, 122)
+Health: OK (index.html 3477 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 820/820 (node tests/sim.js; todo 0/2 open lines: items 43, 44)
 Roadmap: M0 48/49, M1 126/129, M2 0/70, M3 1/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since f7e20e0: none (M4-REL-05a applied by apply-edits (ab83ce5: index.html 3472 -> 3474 lines, plus its CHANGELOG entry); implementer commit e28356b only creates edits/M4-REL-05a.md).
-Backlog: 2 [READY] (120, 122).
+DEV_RULES violations since 1887e79: none (6d590c9 and 31375db applied by apply-edits: index.html 3474 -> 3476 -> 3477 lines, each with its CHANGELOG entry; implementer commits 5748145 and d2392a9 only create edits/ and proposals/ files).
+Backlog: 0 [READY]. Needs spec run: top up the Backlog (both lanes have one item each, nothing behind it); draft proposals/M1-CPU-08c.md waits for review.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| M3-A11Y-04b (item 41) | VERIFIED 6d590c9 | Diff is the 2 spec blocks, no test-only code; section 248 passes (human 22 -> 11 updates, flash 0, lcancels 0; CPU 22); promoted to check(), removed from tools/pass-order.txt. |
+| M1-ENG-02c (item 42) | VERIFIED 31375db | Diff is the 10 spec blocks, no test-only code; section 251 passes (endAttack is a function, 0 bad player-updates for frame / heavy / chargeMult / attackAir); golden frame data passes; promoted to check(), removed from tools/pass-order.txt. |
 | M4-REL-05a (item 40) | VERIFIED ab83ce5 | Diff is the 3 spec blocks, no test-only code; section 246 passes (VERSION "0.1.0", title text "v0.1.0" inside the h1); promoted to check(), removed from tools/pass-order.txt. ROADMAP M4-REL-05 back to TODO (PATCHNOTES.md and the tag left). |
 | M3-A11Y-04a (item 39) | VERIFIED 6433e72 | Diff is the 2 spec blocks, no test-only code; section 247 passes (120 / 120 updates held, second tap drops it, OoS jump ends it, 0 held without the toggle, sanitize keeps a boolean); promoted to check(), removed from tools/pass-order.txt. |
 | M1-ART-01b (item 38) | VERIFIED 603d480 | Diff is the 5 spec blocks, no test-only code; section 76 passes (turn nearest other state 12.5 units, moonwalk 16.2; M0-ART-01 0 shared pairs); promoted to check(), removed from tools/pass-order.txt. ROADMAP M1-ART-01 DONE. |
@@ -24,10 +26,10 @@ Backlog: 2 [READY] (120, 122).
 | Seams 048518d..0ee7808 | OK, 1 note | Diff = items 30-34 (46 added, 14 removed lines). Note: MENU_ITEMS.controls now reaches c-attack .. c-grab in the keyboard sets too; a pad press of A there opens a keyboard capture that only a key (or Escape) ends: harmless for the owner (no pad), not an item. Headless play: an invariant fuzz (4 stages x 3 seeds x 5000 random updates vs a level 9 CPU) finds only the movement-flag leak of item 37; the harness fuzzes (crash / NaN), the KO table (section 19) and the stuck detector (section 245) pass. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M3-A11Y-04b (item 41); Lucas = M1-ENG-02c (item 42); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = M3-SAVE-01a (item 44); Lucas = M3-A11Y-04c (item 43); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: 0ee7808 (every SEARCH text of items 35-38 and of [READY] 117-122 checked with `grep -cF` at 0ee7808: each occurs once; chunk names checked against view/MAP.md). Edit sites: item 35 = SETTINGS_DEFAULTS tail, padLayout, sanitizeSettings' reduceFlash line, applyHit's impact line, the screenFlash `let` line, koEffects, render's shake and KO-flash lines; item 36 = the title HTML, refreshMenu's m-pad line, the m-music bindTap, MENU_ITEMS.menu, drawStick's colour and translate lines; item 37 = the `p.state` line at the end of simStep; item 38 = ARM_POSES, armTarget, GROUND_STANCE, legTarget. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3 and section 242's guard, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-40 are DONE and verified: do not resubmit them. Open this pass: item 41 (Benjamin) and item 42 (Lucas).
+Items 1-42 are DONE and verified: do not resubmit them. Open this pass: item 43 (Lucas) and item 44 (Benjamin). Their SEARCH texts each occur once at 5200829; no line shared.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -180,6 +182,27 @@ Items 1-40 are DONE and verified: do not resubmit them. Open this pass: item 41 
   10. `view/index-02.txt`, resetPositions (used by restartMatch and the training reset). SEARCH `p.hp = 0; p.attackFrame = 0; p.jumps = 1 + p.s.airJumps;` -> REPLACE with `p.hp = 0; endAttack(p); p.jumps = 1 + p.s.airJumps;`
 - Pitfall: (a) blocks 2 and 8 are 2-line SEARCH texts: the attack lines alone also occur inside longer lines elsewhere; (b) do not change the jab chain (`startAttack(p, next)` right after its clear) or updateLegs' autocancel line: they start or end an attack in place and set attackAir themselves; (c) applyHit keeps `victim.jumpsquat = 0;` after the call; (d) endAttack never touches `pending`, `jumpsquat`, `action` or `shielding`; (e) endAttack is a function declaration, so resetPositions (which also runs once at load, above it in the file) can call it.
 - Done when: section 251's `M1-ENG-02c:` TODO line passes (endAttack is a function; 0 player-updates with attackFrame / heavy / chargeMult != 1 / attackAir and no attack, no pending press). Sections 242, 148 and the golden frame data (section 75) keep passing. G1, G2.
+### 43. M3-A11Y-04c: charge toggle (ROADMAP M3-A11Y-04, part c; spec run 0ee7808; section 249)
+- Lane: Lucas | After: none (SEARCH texts re-checked at 5200829: each occurs once; the TODO line still fails)
+- Why: section 249 at 0ee7808: a smash charged by holding J fires on the update J is let go (state "attack" 10 updates later); `settings.chargeToggle` does not exist. ROADMAP M3-A11Y-04: "charge-hold replaced by a toggle".
+- Change (2 blocks):
+  1. `view/index-08.txt`, sanitizeSettings (2 spaces). SEARCH `  if (typeof raw.inputDisplay === 'boolean') out.inputDisplay = raw.inputDisplay;   // M1-HUD-04d` -> REPLACE with that line followed by `  if (typeof raw.chargeToggle === 'boolean') out.chargeToggle = raw.chargeToggle;   // M3-A11Y-04c (default absent = off)`
+  2. `view/index-06.txt`, controlPlayer's charge branch (6 spaces). SEARCH `      if (!held || P.c >= CHARGE_MAX + CHARGE_HOLD || !p.onGround) {` -> REPLACE with these 2 lines:
+     ```
+           const release = settings.chargeToggle && !isCpu(p) ? (P.kind === 'A' ? inp.attackPressed : inp.specialPressed) : !held;   // M3-A11Y-04c: with the toggle, letting go keeps charging; the next press fires
+           if (release || P.c >= CHARGE_MAX + CHARGE_HOLD || !p.onGround) {
+     ```
+- Pitfall: (a) only the release test changes: the HEAVY_HOLD hold that starts a charge, the full-charge twinkle and the auto-release at CHARGE_MAX + CHARGE_HOLD stay; (b) `inp.attackPressed` is the press edge, so the held button that started the charge does not fire it; (c) the pending press blocks a new attack, so the firing press starts nothing else.
+- Done when: section 249's `M3-A11Y-04c:` TODO line passes (still "charge" 10 updates after letting go, the next press fires with chargeMult > 1, auto-release within 70 updates, unchanged without the toggle). Sections 18, 98 and 187 (charged heavies, 60-frame charge, charge frame) keep passing. G1, G2, G8.
+### 44. M3-SAVE-01a: versioned save keys and the migration from stickMeleeSettings (ROADMAP M3-SAVE-01, part a; spec run 0ee7808; section 250)
+- Lane: Benjamin | After: none (SEARCH texts re-checked at 5200829: each occurs once; the TODO line still fails)
+- Why: section 250 at 0ee7808: settings live under the single key `stickMeleeSettings`; `SAVE_KEYS` does not exist; an `sm.settings` key is never read. ROADMAP M3-SAVE-01: keys `sm.settings`, `sm.save`, `sm.profiles`, versioned with migrations, a corrupted key recovered without losing other keys.
+- Change (3 blocks, all in `view/index-08.txt`):
+  1. SEARCH `const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1,` (the start of that line) -> REPLACE with `const SAVE_KEYS = { settings: 'sm.settings', save: 'sm.save', profiles: 'sm.profiles' };   // M3-SAVE-01a (exact); sm.save / sm.profiles are filled by later parts` + newline + `const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1,`
+  2. The load (2 spaces). SEARCH `  const parsed = JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}');` -> REPLACE with `  const parsed = JSON.parse(localStorage.getItem(SAVE_KEYS.settings) || localStorage.getItem('stickMeleeSettings') || '{}');   // M3-SAVE-01a: the old key is read when the new one is missing; the next save migrates it`
+  3. SEARCH `function saveSettings() { try { localStorage.setItem('stickMeleeSettings', JSON.stringify(settings)); } catch (e) {} }` -> REPLACE with `function saveSettings() { try { localStorage.setItem(SAVE_KEYS.settings, JSON.stringify(settings)); if (localStorage.removeItem) localStorage.removeItem('stickMeleeSettings'); } catch (e) {} }   // M3-SAVE-01a`
+- Pitfall: (a) SAVE_KEYS must be defined above the load (block 1 puts it before SETTINGS_DEFAULTS); defining it next to saveSettings would leave it undefined when the load runs and every save would silently fall back to defaults; (b) never touch the `sm.save` / `sm.profiles` keys here; (c) keep the try / catch around every localStorage call (Safari private mode throws).
+- Done when: section 250's `M3-SAVE-01a:` TODO line passes. Sections 69 (settings sanitize) and 238 (bindings survive a reload) keep passing. G1, G8.
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 6, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
@@ -195,32 +218,13 @@ Items 1-40 are DONE and verified: do not resubmit them. Open this pass: item 41 
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 2** (120, 122; 121 moved to the pass as item 42 at verify run 1887e79; 119 moved to the pass as item 41 at verify run f7e20e0; 117 moved to the pass as item 40 at verify run cc13fc6; 118 moved to the pass as item 39 at verify run 40ad58b; specs from spec run 0ee7808; 115, 116 moved into the lanes as items 35, 36). Order for freshness (31b): 117-121 touch no line an open lane item changes (117: the title h1, the START_STOCKS line, refreshMenu's m-lvl line; 118-120: sanitizeSettings' inputDisplay line (each inserts after it and keeps it), sampleP1Input's `const shield` line, the landing L-cancel line, the charge release line; 121: the 10 places that end an attack); 122 last: it inserts a line before SETTINGS_DEFAULTS, whose tail item 35 changes (so `After: M3-A11Y-02a`). Fits Lucas: 117-121 (independent). Fits Benjamin: 122 after item 35, or 118 -> 119 -> 120 as a chain.
+**[READY] count: 0** (120, 122 moved to the pass as items 43, 44 at verify run 5200829). Needs spec run: top up toward 6.
 117. M4-REL-05a: moved to the pass as item 40 (verify run at cc13fc6).
 118. M3-A11Y-04a: moved to the pass as item 39 (verify run at 40ad58b).
 119. M3-A11Y-04b: moved to the pass as item 41 (verify run at f7e20e0).
-120. [READY] M3-A11Y-04c: charge toggle (ROADMAP M3-A11Y-04, part c; spec run 0ee7808; section 249)
-- Lane: Lucas or Benjamin | After: none (see 118)
-- Why: section 249 at 0ee7808: a smash charged by holding J fires on the update J is let go (state "attack" 10 updates later); `settings.chargeToggle` does not exist. ROADMAP M3-A11Y-04: "charge-hold replaced by a toggle".
-- Change (2 blocks):
-  1. `view/index-08.txt`, sanitizeSettings (2 spaces). SEARCH `  if (typeof raw.inputDisplay === 'boolean') out.inputDisplay = raw.inputDisplay;   // M1-HUD-04d` -> REPLACE with that line followed by `  if (typeof raw.chargeToggle === 'boolean') out.chargeToggle = raw.chargeToggle;   // M3-A11Y-04c (default absent = off)`
-  2. `view/index-06.txt`, controlPlayer's charge branch (6 spaces). SEARCH `      if (!held || P.c >= CHARGE_MAX + CHARGE_HOLD || !p.onGround) {` -> REPLACE with these 2 lines:
-     ```
-           const release = settings.chargeToggle && !isCpu(p) ? (P.kind === 'A' ? inp.attackPressed : inp.specialPressed) : !held;   // M3-A11Y-04c: with the toggle, letting go keeps charging; the next press fires
-           if (release || P.c >= CHARGE_MAX + CHARGE_HOLD || !p.onGround) {
-     ```
-- Pitfall: (a) only the release test changes: the HEAVY_HOLD hold that starts a charge, the full-charge twinkle and the auto-release at CHARGE_MAX + CHARGE_HOLD stay; (b) `inp.attackPressed` is the press edge, so the held button that started the charge does not fire it; (c) the pending press blocks a new attack, so the firing press starts nothing else.
-- Done when: section 249's `M3-A11Y-04c:` TODO line passes (still "charge" 10 updates after letting go, the next press fires with chargeMult > 1, auto-release within 70 updates, unchanged without the toggle). Sections 18, 98 and 187 (charged heavies, 60-frame charge, charge frame) keep passing. G1, G2, G8.
+120. M3-A11Y-04c: moved to the pass as item 43 (verify run at 5200829).
 121. M1-ENG-02c: moved to the pass as item 42 (verify run at 1887e79).
-122. [READY] M3-SAVE-01a: versioned save keys and the migration from stickMeleeSettings (ROADMAP M3-SAVE-01, part a; spec run 0ee7808; section 250)
-- Lane: Benjamin (after item 35) or Lucas | After: M3-A11Y-02a (block 1 inserts a line before SETTINGS_DEFAULTS, whose tail item 35 changes; write block 1's SEARCH as quoted below, which item 35 leaves intact)
-- Why: section 250 at 0ee7808: settings live under the single key `stickMeleeSettings`; `SAVE_KEYS` does not exist; an `sm.settings` key is never read. ROADMAP M3-SAVE-01: keys `sm.settings`, `sm.save`, `sm.profiles`, versioned with migrations, a corrupted key recovered without losing other keys.
-- Change (3 blocks, all in `view/index-08.txt`):
-  1. SEARCH `const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1,` (the start of that line) -> REPLACE with `const SAVE_KEYS = { settings: 'sm.settings', save: 'sm.save', profiles: 'sm.profiles' };   // M3-SAVE-01a (exact); sm.save / sm.profiles are filled by later parts` + newline + `const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1,`
-  2. The load (2 spaces). SEARCH `  const parsed = JSON.parse(localStorage.getItem('stickMeleeSettings') || '{}');` -> REPLACE with `  const parsed = JSON.parse(localStorage.getItem(SAVE_KEYS.settings) || localStorage.getItem('stickMeleeSettings') || '{}');   // M3-SAVE-01a: the old key is read when the new one is missing; the next save migrates it`
-  3. SEARCH `function saveSettings() { try { localStorage.setItem('stickMeleeSettings', JSON.stringify(settings)); } catch (e) {} }` -> REPLACE with `function saveSettings() { try { localStorage.setItem(SAVE_KEYS.settings, JSON.stringify(settings)); if (localStorage.removeItem) localStorage.removeItem('stickMeleeSettings'); } catch (e) {} }   // M3-SAVE-01a`
-- Pitfall: (a) SAVE_KEYS must be defined above the load (block 1 puts it before SETTINGS_DEFAULTS); defining it next to saveSettings would leave it undefined when the load runs and every save would silently fall back to defaults; (b) never touch the `sm.save` / `sm.profiles` keys here; (c) keep the try / catch around every localStorage call (Safari private mode throws).
-- Done when: section 250's `M3-SAVE-01a:` TODO line passes. Sections 69 (settings sanitize) and 238 (bindings survive a reload) keep passing. G1, G8.
+122. M3-SAVE-01a: moved to the pass as item 44 (verify run at 5200829).
 115. M3-A11Y-02a: moved to the pass as item 35 (spec run 0ee7808).
 116. M3-A11Y-02b: moved to the pass as item 36 (spec run 0ee7808).
 112. M1-CPU-07b: moved to the pass as item 30 (spec run 048518d).
@@ -264,8 +268,8 @@ Copy each anchor line from the view/ chunk, and end every ANCHOR block with a li
 2. M1-CPU-08c: a level >= 8 CPU punishes a blocked unsafe move out of shield (ROADMAP M1-CPU-08; read its status: reviewer decision on the test method). Say which OoS option the CPU picks from `view` data (attacker's frames left vs its grab / jump-OoS aerial / up-B startup) and where in cpuThink's shield branch it goes.
 3. M4-DET-01a: a seeded sim RNG (`simRandom()`, its state reset by startMatch) for the non-CPU sim draws only. Count every `Math.random` in the sim path first; say how a test varies trials once the sim no longer reads Math.random (tests/sim.js seeds Math.random today; suggest a `settings`-free seed hook such as `startMatch({ seed })`).
 4. M3-AUD-04: one AudioContext for SFX and music with master / music / sfx gain buses and `settings.vol` 0-100 per bus (no menu yet). Say how tests/sim.js `fakeAudio()` (its `musicOut` finds the gain connected straight to the destination) should find the music bus once buses exist.
-5. M3-SAVE-02: export / import of the save as a file (after [READY] 122 lands: it uses SAVE_KEYS).
-(Not for Harper: items 35-42 are assigned or done; M3-A11Y-04c and M3-SAVE-01a are [READY] 120, 122; M1-DEF-04b and M0-INPUT-01 are reviewer-side.)
+5. M3-SAVE-02: export / import of the save as a file (after item 44 lands: it uses SAVE_KEYS).
+(Not for Harper: items 35-44 are assigned or done; M1-DEF-04b and M0-INPUT-01 are reviewer-side.)
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.
 - A SKIPPED note is an edit file `ITEM: SKIPPED <ID>` followed by `CHANGELOG:` and bullets (bullets straight after the ITEM line are accepted too since spec run 048518d), and no blocks.
