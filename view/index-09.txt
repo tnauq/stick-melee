@@ -31,14 +31,14 @@ function drawBlood() {
 }
 
 // KO: blast from the point where the player left the screen, white flash, big shake, brief slow motion.
-let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0;
+let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0, lastFlashF = -999;   // lastFlashF: the frame of the last full-screen flash (M3-A11Y-02a)
 const IMPACT_KB = 120;
 function koEffects(p) {
   const x = Math.max(VIEW.x + 30, Math.min(VIEW.x + VIEW.w - 30, p.x));
   const y = Math.max(VIEW.y + 30, Math.min(VIEW.y + VIEW.h - 30, p.y));
   const ang = Math.atan2((VIEW.y + VIEW.h / 2) - y, (VIEW.x + VIEW.w / 2) - x);
   effects.push({ kind: 'koblast', x, y, t: 0, dur: 40, color: p.color, ang });
-  screenFlash = settings.reduceFlash ? 0 : 12; shake = 24; slowmo = 40;
+  const fm = flashMode(); screenFlash = fm === 'off' || (fm === 'reduced' && frame - lastFlashF < 20) ? 0 : 12; if (screenFlash) lastFlashF = frame; shake = 24; slowmo = 40;   // M3-A11Y-02a
   emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
   emit('sfx', 'ko');
   emit('music', 'sting');
