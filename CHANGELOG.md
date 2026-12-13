@@ -1,3 +1,10 @@
+## 2026-12-12T18:20:40-06:00 [IMPLEMENT] M1-CPU-07b
+- Added CPU_DTCOMBO table and DTC_LO/DTC_HI constants for down-throw combo dice
+- CPU at level >=9 dices once per grab to force down-throw then short-hop nair while target in hitstun (25-50%)
+- Follow-up branch inserted before ledge-hog branch
+- TODO: M1-CPU-07b: level 10 >=15/24, level 9 8-22/24 combos; guard level 8 <=8/24
+- Deviation: none
+
 ## 2026-12-12T17:32:26-06:00 [REVIEW] verify run, reviewed 0df3eb2
 - Health OK (index.html 3426 lines, `REVIEWER=1 bash tools/check.sh` OK), no DEV_RULES violations; tests 804/804, 6 open TODO lines.
 - Verified M1-CPU-06c (a196380; section 229: level 10 19/20, level 7 10/20, section 200 holds) and M1-INP-02c (d181910; section 236); both promoted to check() and removed from tools/pass-order.txt; ROADMAP M1-CPU-06 DONE.
