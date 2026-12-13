@@ -253,7 +253,7 @@ function controlPlayer(p, inp) {
     if (inp.sideEdge) { startAction(p, 'roll', { dir: inp.sideEdge }); return; }
     // M1-MOV-07b: shield drop = analog stick inside the SHIELD_DROP_Y band (slow press / notch) or a keyboard down press; a flick past the band = spot dodge
     const sdBand = inp.analog && inp.stickY >= SHIELD_DROP_Y[0] && inp.stickY < SHIELD_DROP_Y[1];
-    if (p.onSoft && (sdBand || (inp.downEdge && !inp.analog))) { p.shielding = false; p.dropT = 8; p.onGround = false; p.y += 2; p.vy = 1; return; }
+    if (p.onSoft && (sdBand || (inp.downEdge && !inp.analog))) { endShield(p); p.dropT = 8; p.onGround = false; p.y += 2; p.vy = 1; return; }
     if (inp.downEdge) { startAction(p, 'spotdodge'); return; }
   }
   // Dedicated grab (Z). In the air Z is a light neutral-air.
@@ -353,12 +353,12 @@ function controlPlayer(p, inp) {
   if (inp.jumpPressed && p.onGround && attacking && p.attackType) {
     const jc = atkData(p).jumpCancel;
     if (jc && p.attackFrame >= jc[0] && p.attackFrame <= jc[1]) {
-      endAttack(p); p.jumpsquat = 1; p.shielding = false;
+      endAttack(p); p.jumpsquat = 1; endShield(p);
     }
   }
   if (inp.jumpPressed && p.onGround && p.jumpsquat === 0 && !attacking && !p.pending) {
     p.jumpsquat = 1;
-    p.shielding = false;
+    endShield(p);
   }
   if (p.jumpsquat > 0) {
     if (p.jumpsquat <= p.s.jumpsquat) p.squatHeld = !!inp.jump;

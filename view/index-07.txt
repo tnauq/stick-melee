@@ -74,9 +74,10 @@ let effects = [];
 
 function actionData(p, type) { return Object.assign({}, ACTIONS[type], p.s && p.s.actions && p.s.actions[type]); }
 
+function endShield(p) { p.shielding = false; p.shieldStun = 0; }   // M1-ENG-02d: the defense family's exit (exact name); powershieldT is the ring's fade timer and runs out by itself
 function startAction(p, type, opts = {}) {
   p.action = Object.assign({ type, t: 0, dur: actionData(p, type).dur }, opts);
-  p.pending = null; p.shielding = false; endAttack(p); p.jumpsquat = 0; p.dashT = 0; p.running = false;
+  p.pending = null; endShield(p); endAttack(p); p.jumpsquat = 0; p.dashT = 0; p.running = false;
 }
 function isIntangible(p) {
   if (p.intangible > 0) return true;

@@ -185,8 +185,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.pending = null;
   if (victim.grabInfo) releaseGrab(victim, false);
   if (victim.action && victim.action.type !== 'grabbed') victim.action = null;
-  victim.shielding = false;
-  victim.shieldStun = 0;
+  endShield(victim);
   victim.fastFalling = false;
   if (freezeIt) { startAction(victim, 'frozen', { dur: freezeFrames(victim.hp) }); victim.hitstun = 0; victim.tumble = false; victim.diPending = false; victim.asdiPending = false; }   // M1-HIT-04c: launched as usual, the block keeps kbVx / kbVy and slides
   let hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
