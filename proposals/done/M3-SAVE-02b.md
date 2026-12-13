@@ -16,3 +16,4 @@ function bindTap(id, fn) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T13:15:07-06:00 OK (2 anchors unique, M3-SAVE-02b is TODO)
+# REVIEWED 2026-12-13T14:34-06:00 -> item 52 (buttons joined the Reset / Back row with min-width:0 instead of a new row (no room at 667x375); exact loadSaveText, confirm before importSave, warning text, input value cleared; section 260)

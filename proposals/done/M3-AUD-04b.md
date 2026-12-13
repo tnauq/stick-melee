@@ -16,3 +16,4 @@ bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_V
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T14:14:41-06:00 OK (2 anchors unique, M3-AUD-04b is TODO)
+# REVIEWED 2026-12-13T14:34-06:00 -> item 53 (narrowed: m-sound cycles the SFX bus VOL_STEPS 100/75/50/25/0 with settings.sound kept in step; m-music left as is (its tests and Off/Low/High stay); section 261)

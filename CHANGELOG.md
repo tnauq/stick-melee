@@ -1,3 +1,12 @@
+## 2026-12-13T14:34:00-06:00 [REVIEW] spec run, reviewed 98b8490
+- Health OK (index.html 3547 lines, unchanged since 51ca586); tests 829/829, todo 0/8 (new sections 259-266).
+- Violations: none (implementer commits 0b7e819 / 98b8490 only create proposals/*.md). No edit files applied or rejected since 51ca586; nothing to verify.
+- Drafts reviewed (5, all to proposals/done/): M1-ENG-02e -> item 51 (rewritten to Melee's rule: landing ends non-tumble hitstun only above launch speed 0.5 = 2.63 ours, measured 401 fuzz updates with hitstun under 'landing'); M3-SAVE-02b -> item 52 (buttons join the Reset / Back row: no room for a row at 667x375); M3-AUD-04b -> item 53 (SFX bus only, m-music untouched); M3-STAT-01a -> items 54-56 (credit kept in the sim, split in 3); M3-ART-02a -> [READY] 125 + 126 (presentation event emit('fx'), not effects.push from the sim). None rejected.
+- Seams: the pummel adds damage outside applyHit (credited in item 54); importSave leaves the in-memory saveData stale (item 52 reloads the page after import). Tests: section 258 now compares only v / played / wins (items 55-56 add save keys); boot() takes opts.document (section 260).
+- Roadmap: M1-ENG-02, M3-SAVE-02, M3-AUD-04, M3-STAT-01 ASSIGNED 98b8490; M3-ART-02 parts a / b [READY]; M0-INPUT-03 reviewer plan (parts a-d) recorded in its status. GDD deviations: 4 rows (landing in hitstun, KO credit / stats estimate, volume controls, hit effects).
+- Assigned: Benjamin = M3-STAT-01a -> 01b -> 01c (items 54-56); Lucas = M1-ENG-02e, M3-SAVE-02b, M3-AUD-04b (items 51-53, independent). Harper: drafting M0-INPUT-03a, M1-ENG-02f / 02g (ledge / grab exits), M0-INPUT-03b.
+- [READY] 2/10 (2 new). Backlog short: the rest of M2 waits for M2-ENG-01 (needs M1-ENG-02's last families) and most of M3 for M3-ENG-01.
+
 ## 2026-12-13T13:32:27-06:00 [REVIEW] verify run, reviewed 51ca586
 - Health OK: index.html 3547 lines, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations.
 - Tests 829/829. VERIFIED item 49 M3-AUD-04a (7739219): section 256 now a check(); ROADMAP M3-AUD-04 stays TODO for part b (volume buttons).

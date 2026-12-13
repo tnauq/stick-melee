@@ -14,3 +14,4 @@ Edit sites: effects.push sites in index-07.txt (onLand, shieldBreak), applyHit i
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T14:15:50-06:00 OK (2 anchors unique, M3-ART-02a is TODO)
+# REVIEWED 2026-12-13T14:34-06:00 -> Backlog [READY] 125 (rewritten: presentation event emit('fx', ...) instead of effects.push from the sim; exact anchors, FX_KINDS, shapes; the star split off as [READY] 126; sections 264 / 266)

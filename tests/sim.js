@@ -41,6 +41,7 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
   const win = { innerWidth: viewW, innerHeight: viewH, devicePixelRatio: 2, addEventListener: listen(winL) };
   if (opts.touch) win.ontouchstart = null;
   Object.assign(win, opts.window || {});   // e.g. { AudioContext: FakeAudioContext }
+  Object.assign(doc, opts.document || {});   // e.g. { createElement } (spec run 98b8490, M3-SAVE-02b)
   const nav = opts.navigator || { maxTouchPoints: 0 };
   const src = m[1] + `
 ;return { players, keys, touch, update, render, startAttack, attacks, getCamera, restartMatch,
@@ -7371,13 +7372,14 @@ function acLandAt(fighter, move, L, heavy = false) {
     try { return fn(store); } catch (e) { return { err: e.message }; } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; } };
   const koCpu = g => { const c = p(g, 1); c.stocks = 1; Object.assign(c, { x: -2000, y: 2000, vx: 0, vy: 0 }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update(); return g.state(); };
   const R = tryVal(() => ({
-    fresh: withStore({ 'sm.save': '{oops' }, st => { const g = boot(1280, 720, { noStart: true }); const sd = JSON.stringify(g.opt('saveData')); const before = st['sm.save'];
+    fresh: withStore({ 'sm.save': '{oops' }, st => { const g = boot(1280, 720, { noStart: true }); const sd = (o => JSON.stringify({ v: o.v, played: o.played, wins: o.wins }))(g.opt('saveData'));   // spec run 98b8490: only these keys (M3-STAT-01b adds more)
+      const before = st['sm.save'];
       g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(true); const s1 = koCpu(g);
       const a = tryVal(() => JSON.parse(st['sm.save']));
       g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(true); p(g, 0).stocks = 1; Object.assign(p(g, 0), { x: -2000, y: 2000 }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update();
       const b = tryVal(() => JSON.parse(st['sm.save']));
       return { sd, before, s1, a, b }; }),
-    reload: withStore({ 'sm.save': '{"v":1,"played":{"stick":4,"zip":-3,"nobody":9},"wins":{"stick":2.7}}' }, () => JSON.stringify(boot(1280, 720, { noStart: true }).opt('saveData'))),
+    reload: withStore({ 'sm.save': '{"v":1,"played":{"stick":4,"zip":-3,"nobody":9},"wins":{"stick":2.7}}' }, () => (o => JSON.stringify({ v: o.v, played: o.played, wins: o.wins }))(boot(1280, 720, { noStart: true }).opt('saveData'))),
     full: withStore({}, st => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0 }); g.setCpu(true); koCpu(g);
       return { full: g.opt('storageFull'), sub: g.el('over-sub').textContent, kept: 'sm.save' in st }; }, true),
   }));
@@ -7387,6 +7389,209 @@ function acLandAt(fighter, move, L, heavy = false) {
     !!R.fresh.b && R.fresh.b.played.zip === 2 && R.fresh.b.wins.zip === 1 &&
     R.reload === JSON.stringify({ v: 1, played: { stick: 4, brick: 0, zip: 0 }, wins: { stick: 2, brick: 0, zip: 0 } }) &&
     R.full.full === true && /storage full/i.test(R.full.sub) && R.full.kept === false, JSON.stringify(R));
+}
+
+// ---------- 259. ROADMAP M1-ENG-02e: the hit family's exit endHitstun(p); landing ends a non-tumble hitstun (spec run 98b8490) ----------
+// Melee (SmashWiki "Hitstun"): a character that touches the ground in non-tumble hitstun with launch speed above 0.5 (2.63 ours, x5.26)
+// enters its normal landing (about 4 frames) and the hitstun is overridden; at 0.5 or less the hitstun carries over to the ground.
+// Measured at 98b8490: P2 falling onto the stage with hitstun 20 and no launch speed gets a 4-frame 'landing' action while its hitstun
+// keeps counting (16 at the landing update); fuzz: hitstun > 0 under a 'landing' action on 471 player-updates (spec run 6cf8881).
+{
+  const land = (kbVy) => tryVal(() => {
+    const g = boot(); ground(g); const b = p(g, 1), ACT = g.opt('actionable');
+    Object.assign(b, { y: b.y - 12, onGround: false, vy: 2, vx: 0, kbVx: 0, kbVy, hitstun: 20, tumble: false });
+    let landAt = -1, free = -1, h = null, act = null, dur = null;
+    for (let i = 0; i < 30; i++) { g.update();
+      if (landAt < 0 && b.onGround) { landAt = i; h = b.hitstun; act = b.action && b.action.type; dur = b.action && b.action.dur; }
+      if (landAt >= 0 && free < 0 && ACT(b)) free = i - landAt; }
+    return { landAt, h, act, dur, free };
+  });
+  const fast = land(4), slow = land(0);
+  const bad = {}; let err = null;
+  try {
+    for (const stage of ['battlefield', 'fd']) for (let s = 0; s < 4; s++) { seed = 25900 + s * 17;
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: ['stick', 'zip', 'brick', 'stick'][s], p2: 'brick', level: 1, cpuLevel: 9, stage } }); g.setCpu(true);
+      const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ', 'Semicolon'];
+      for (let i = 0; i < 3000; i++) { if (i % 3 === 0) for (const k of K) g.keys[k] = Math.random() < 0.2; g.update(); if (g.state() === 'gameOver') g.restartMatch();
+        for (const q of g.players) if (q.hitstun > 0 && q.action && q.action.type === 'landing') bad.landing = (bad.landing || 0) + 1; } }
+  } catch (e) { err = e.message; }
+  const fn = tryVal(() => boot().opt('endHitstun')), spd = tryVal(() => boot().opt('LAND_CANCEL_SPEED'));
+  todo('M1-ENG-02e: endHitstun(p) exists and LAND_CANCEL_SPEED is 2.63; P2 landing in non-tumble hitstun 20 with launch speed 4 has hitstun 0 and a 4-frame "landing" on the landing update and is actionable within 6 updates; with launch speed 0 its hitstun carries over (> 0 on the landing update, no "landing" action); over 2 stages x 4 seeds x 3000 random updates vs a level 9 CPU no player has hitstun under a "landing" action',
+    typeof fn === 'function' && spd === 2.63 && !err && !!fast && fast.landAt >= 0 && fast.h === 0 && fast.act === 'landing' && fast.dur === 4 && fast.free >= 1 && fast.free <= 6 &&
+    !!slow && slow.landAt >= 0 && slow.h > 0 && slow.act !== 'landing' && !bad.landing, JSON.stringify({ endHitstun: typeof fn, spd, err, fast, slow, fuzz: bad }));
+}
+
+// ---------- 260. ROADMAP M3-SAVE-02b: "Save file" / "Load file" on the KEYS screen (Harper's draft proposals/done/M3-SAVE-02b.md, spec run 98b8490) ----------
+// Measured at 98b8490: exportSave / importSave (M3-SAVE-02a) have no caller; there is no c-save / c-load button and no file input.
+// The test stubs document.createElement (an <a> that records href / download / click), URL.createObjectURL (records the Blob), and the
+// globals confirm / location; the file input's change event gets a fake File whose text() is a synchronous thenable.
+{
+  const R = tryVal(() => {
+    const made = []; const blobs = []; const oldURL = URL.createObjectURL, oldRev = URL.revokeObjectURL, hadC = 'confirm' in globalThis, hadL = 'location' in globalThis, oC = globalThis.confirm, oL = globalThis.location;
+    let reloads = 0, answer = true, asked = 0;
+    URL.createObjectURL = b => { blobs.push(b); return 'blob:test/' + blobs.length; }; URL.revokeObjectURL = () => {};
+    globalThis.confirm = () => { asked++; return answer; }; globalThis.location = { reload: () => { reloads++; } };
+    try {
+      const g = boot(1280, 720, { noStart: true, document: { createElement: tag => { const e = { tag, href: '', download: '', clicks: 0, style: {}, click() { this.clicks++; }, setAttribute(k, v) { this[k] = v; } }; made.push(e); return e; }, body: { appendChild: () => {}, removeChild: () => {} } } });
+      const ids = (g.opt('MENU_ITEMS') || {}).controls || [];
+      const exp = g.opt('exportSave')();
+      g.tapBtn('c-save');
+      const a = made.find(e => e.tag === 'a'), blob = blobs[0];
+      let fileClicks = 0; g.el('c-file').click = () => { fileClicks++; };
+      g.tapBtn('c-load');
+      const fire = (text) => { const tgt = { files: [{ text: () => ({ then: f => f(text) }) }], value: 'C:\\fakepath\\x.json' }; (g.el('c-file')._L.change || []).forEach(f => f({ target: tgt, preventDefault: () => {} })); return tgt.value; };
+      const good = JSON.stringify({ app: 'stick-melee', version: 'x', settings: { blood: false, cpuLevel: 7 }, save: null, profiles: null });
+      g.settings.blood = true; g.settings.cpuLevel = 3;
+      answer = false; const v0 = fire(good); const no = { blood: g.settings.blood, lvl: g.settings.cpuLevel, reloads, asked };
+      answer = true; const v1 = fire(good); const yes = { blood: g.settings.blood, lvl: g.settings.cpuLevel, reloads, asked };
+      g.settings.cpuLevel = 3; const v2 = fire('{not json'); const junk = { lvl: g.settings.cpuLevel, reloads, warn: g.el('c-warn').textContent };
+      return { ids: ids.filter(i => i === 'c-save' || i === 'c-load'), dl: a && a.download, aClicks: a && a.clicks, href: a && a.href, blobSize: blob && blob.size, expSize: Buffer.byteLength(exp), blobType: blob && blob.type,
+        fileClicks, v0, v1, v2, no, yes, junk, loadFn: typeof g.opt('loadSaveText') };
+    } finally { URL.createObjectURL = oldURL; URL.revokeObjectURL = oldRev; if (hadC) globalThis.confirm = oC; else delete globalThis.confirm; if (hadL) globalThis.location = oL; else delete globalThis.location; }
+  });
+  const htmlOk = /<button id="c-save" style="min-width:0">Save file<\/button><button id="c-load" style="min-width:0">Load file<\/button><button id="c-reset">Reset<\/button><button id="c-back">Back<\/button>/.test(html) && /<input type="file" id="c-file" accept="\.json,application\/json" style="display:none">/.test(html);
+  todo('M3-SAVE-02b: the KEYS screen\'s last row is Save file / Load file / Reset / Back plus a hidden file input c-file (both new ids in MENU_ITEMS.controls); Save file downloads exportSave() as an application/json Blob named stick-melee-save.json; Load file clicks c-file; a chosen file asks confirm() (declined: nothing changes) then importSave + location.reload(); a bad file shows "Not a Stick Melee save file" in c-warn and does not reload; the input value is cleared each time',
+    htmlOk && !!R && R.loadFn === 'function' && R.ids.length === 2 && R.dl === 'stick-melee-save.json' && R.aClicks === 1 && /^blob:test\//.test(R.href) && R.blobSize === R.expSize && R.blobType === 'application/json' &&
+    R.fileClicks === 1 && R.no.blood === true && R.no.lvl === 3 && R.no.reloads === 0 && R.no.asked === 1 && R.yes.blood === false && R.yes.lvl === 7 && R.yes.reloads === 1 &&
+    R.junk.lvl === 3 && R.junk.reloads === 1 && R.junk.warn === 'Not a Stick Melee save file' && R.v0 === '' && R.v1 === '' && R.v2 === '', JSON.stringify({ htmlOk, R }));
+}
+
+// ---------- 261. ROADMAP M3-AUD-04b: the title's sound button sets the SFX bus volume (Harper's draft proposals/done/M3-AUD-04b.md, spec run 98b8490) ----------
+// Measured at 98b8490: m-sound toggles settings.sound (label "On" / "Off"); settings.vol.sfx (M3-AUD-04a) has no control and stays 100.
+// Reviewer decision (owner decision 33): the title has no room for a row (FIGHT! ends at 354 of 375 px), so m-sound cycles the SFX bus
+// through VOL_STEPS = [100, 75, 50, 25, 0]; m-music keeps its Off / Low / High (already a music volume); master / voice sliders wait for M3-UI-02.
+{
+  const R = tryVal(() => {
+    const A = fakeAudio(); const g = boot(1280, 720, { noStart: true, window: { AudioContext: A.AC } });
+    const out = [];
+    for (let i = 0; i < 5; i++) { g.tapBtn('m-sound'); const au = g.opt('AUDIO'); au.ctx();
+      out.push([g.el('m-sound').textContent, g.settings.vol.sfx, g.settings.sound, +au.buses.sfx.gain.value.toFixed(2)]); }
+    return { out, steps: g.opt('VOL_STEPS'), music: g.el('m-music').textContent };
+  });
+  const want = [['SFX: 75%', 75, true, 0.75], ['SFX: 50%', 50, true, 0.5], ['SFX: 25%', 25, true, 0.25], ['SFX: 0%', 0, false, 0], ['SFX: 100%', 100, true, 1]];
+  todo('M3-AUD-04b: VOL_STEPS is [100, 75, 50, 25, 0]; each tap of the title\'s m-sound button sets settings.vol.sfx to the next step (from 100: 75, 50, 25, 0, 100), settings.sound = (vol.sfx > 0), the label "SFX: <n>%", and the sfx bus gain n / 100; m-music still reads "Music: ..."',
+    !!R && JSON.stringify(R.steps) === '[100,75,50,25,0]' && JSON.stringify(R.out) === JSON.stringify(want) && /^Music: /.test(R.music), JSON.stringify(R));
+}
+
+// ---------- 262. ROADMAP M3-STAT-01a: per-player match stats and KO credit in the sim (Harper's draft proposals/done/M3-STAT-01a.md, rewritten at spec run 98b8490) ----------
+// Measured at 98b8490: no player field records who hit it last, KOs, falls, self-destructs or damage dealt / taken.
+// KO credit as ROADMAP M3-RULE-08: the last player whose hit landed, valid for 480 updates (8 s) and cleared after 60 updates on the ground and actionable.
+// Reviewer decision (estimate, GDD deviations): a KO with credit = a KO for the hitter and a fall for the victim; without credit = an SD (not a fall).
+{
+  const zero = JSON.stringify({ kos: 0, falls: 0, sds: 0, dealt: 0, taken: 0 }), pick = o => o && JSON.stringify({ kos: o.kos, falls: o.falls, sds: o.sds, dealt: o.dealt, taken: o.taken });   // M3-STAT-01c adds keys
+  const hitP2 = g => { const a = p(g, 0), b = p(g, 1); a.facing = 1; b.x = a.x + 30; b.facing = -1; const hp = b.hp; g.startAttack(a, 'jab'); for (let i = 0; i < 20 && b.hp === hp; i++) g.update(); return b.hp - hp; };
+  const kill = (g, q) => { Object.assign(q, { x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); g.update(); };
+  const R = tryVal(() => {
+    const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1);
+    const init = [pick(a.stats), pick(b.stats), b.lastHitBy, b.creditT];
+    const d = hitP2(g); const afterHit = { dealt: +(a.stats.dealt).toFixed(3), taken: +(b.stats.taken).toFixed(3), d: +d.toFixed(3), by: b.lastHitBy, credit: b.creditT };
+    kill(g, b); const ko = { a: JSON.stringify(a.stats), b: JSON.stringify(b.stats), stocks: b.stocks, by: b.lastHitBy };
+    const g2 = boot(); ground(g2); kill(g2, p(g2, 1)); const sd = { a: JSON.stringify(p(g2, 0).stats), b: JSON.stringify(p(g2, 1).stats) };
+    const g3 = boot(); ground(g3); hitP2(g3); const b3 = p(g3, 1); let clearedAt = -1; for (let i = 0; i < 200 && clearedAt < 0; i++) { g3.update(); if (b3.lastHitBy === -1) clearedAt = i; }
+    kill(g3, b3); const late = { clearedAt, b: JSON.stringify(b3.stats), a: p(g3, 0).stats.kos };
+    const g4 = boot(); ground(g4); const a4 = p(g4, 0), b4 = p(g4, 1); a4.facing = 1; b4.x = a4.x + 40; b4.facing = -1; g4.startAction(a4, 'grab'); steps(g4, 12);
+    const hp4 = b4.hp; g4.startAction(a4, 'pummel'); steps(g4, 8); const pum = { d: b4.hp - hp4, taken: b4.stats && b4.stats.taken, dealt: a4.stats && a4.stats.dealt, by: b4.lastHitBy, held: !!(b4.action && b4.action.type === 'grabbed') };
+    g.restartMatch(); const reset = [pick(a.stats), pick(b.stats), b.lastHitBy];
+    return { init, afterHit, ko, sd, late, pum, reset, K: [g.opt('KO_CREDIT_FRAMES'), g.opt('KO_CREDIT_GROUND')] };
+  });
+  todo('M3-STAT-01a: every player starts a match with stats {kos 0, falls 0, sds 0, dealt 0, taken 0}, lastHitBy -1, creditT 0; a P1 jab adds its damage to P1 dealt and P2 taken and sets P2 lastHitBy 0, creditT 480 (KO_CREDIT_FRAMES; KO_CREDIT_GROUND 60); P2 then KO\'d = P1 kos 1, P2 falls 1; an unhit P2 KO\'d = P2 sds 1, nobody kos; credit clears after 60-80 updates grounded and actionable, and a later KO is an SD; a pummel (it bypasses applyHit) counts the same way; restartMatch zeroes it all',
+    !!R && R.init[0] === zero && R.init[1] === zero && R.init[2] === -1 && R.init[3] === 0 && R.afterHit.d > 0 && R.afterHit.dealt === R.afterHit.d && R.afterHit.taken === R.afterHit.d && R.afterHit.by === 0 && R.afterHit.credit >= 470 && R.afterHit.credit <= 480 &&
+    JSON.parse(R.ko.a).kos === 1 && JSON.parse(R.ko.b).falls === 1 && JSON.parse(R.ko.b).sds === 0 && R.ko.by === -1 &&
+    JSON.parse(R.sd.b).sds === 1 && JSON.parse(R.sd.b).falls === 0 && JSON.parse(R.sd.a).kos === 0 &&
+    R.pum.d > 0 && R.pum.taken === R.pum.d && R.pum.dealt === R.pum.d && R.pum.by === 0 && R.late.clearedAt >= 55 && R.late.clearedAt <= 100 && JSON.parse(R.late.b).sds === 1 && R.late.a === 0 && R.reset[0] === zero && R.reset[1] === zero && R.reset[2] === -1 &&
+    R.K[0] === 480 && R.K[1] === 60, JSON.stringify(R));
+}
+
+// ---------- 263. ROADMAP M3-STAT-01b: lifetime KOs / falls / SDs / damage per fighter in saveData (spec run 98b8490; after M3-STAT-01a) ----------
+// Measured at 98b8490: sanitizeSave keeps only v / played / wins; showOver adds nothing else.
+{
+  const withStore = (init, fn) => { const store = Object.assign({}, init), had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
+    globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+    try { return fn(store); } catch (e) { return { err: e.message }; } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; } };
+  const Z = { stick: 0, brick: 0, zip: 0 };
+  const R = tryVal(() => ({
+    old: withStore({ 'sm.save': '{"v":1,"played":{"zip":3},"wins":{"zip":1},"kos":{"zip":-2,"stick":4.9},"dealt":{"brick":"x"}}' }, () => (o => JSON.stringify({ v: o.v, played: o.played, wins: o.wins, kos: o.kos, falls: o.falls, sds: o.sds, dealt: o.dealt, taken: o.taken }))(boot(1280, 720, { noStart: true }).opt('saveData'))),   // these keys only (M3-STAT-01c adds more)
+    game: withStore({}, st => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(true);
+      p(g, 0).stats = { kos: 2, falls: 1, sds: 1, dealt: 37.6, taken: 12.2 }; const c = p(g, 1); c.stocks = 1; c.stats = { kos: 5, falls: 5, sds: 5, dealt: 5, taken: 5 };
+      Object.assign(c, { x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update();
+      return { state: g.state(), save: tryVal(() => JSON.parse(st['sm.save'])) }; }),
+  }));
+  const want = { v: 1, played: Object.assign({}, Z, { zip: 3 }), wins: Object.assign({}, Z, { zip: 1 }), kos: Object.assign({}, Z, { stick: 4 }), falls: Z, sds: Z, dealt: Z, taken: Z };
+  const s = R && R.game && R.game.save;
+  todo('M3-STAT-01b: sanitizeSave adds kos / falls / sds / dealt / taken per fighter (non-negative integers, else 0; an old sm.save loads with zeros); at game over each human fighter\'s p.stats are added (dealt / taken rounded) and stored: zip with stats {kos 2, falls 1, sds 1, dealt 37.6, taken 12.2} beating a CPU brick saves zip kos 2, falls 1, sds 1, dealt 38, taken 12 and nothing for brick',
+    !!R && R.old === JSON.stringify(want) && R.game.state === 'gameOver' && !!s && s.played.zip === 1 && s.kos && s.kos.zip === 2 && s.falls.zip === 1 && s.sds.zip === 1 && s.dealt.zip === 38 && s.taken.zip === 12 &&
+    s.kos.brick === 0 && s.dealt.brick === 0, JSON.stringify(R));
+}
+
+// ---------- 264. ROADMAP M3-ART-02a: clank spark, shield ripple and strong-hit rays (Harper's draft proposals/done/M3-ART-02a.md, rewritten at spec run 98b8490) ----------
+// Measured at 98b8490: effects kinds are ring / shock / streak / koblast / vstreak only; a clank, a blocked hit and a tumble hit add none of
+// 'clank' / 'ripple' / 'rays'. The new kinds come from a presentation event emit('fx', ...) (GDD Architecture: the sim emits, presentation draws).
+{
+  const kinds = (g, n, each) => { const seen = new Set(); for (let i = 0; i < n; i++) { if (each) each(); g.update(); for (const e of g.effects()) seen.add(e.kind); } return seen; };
+  const R = tryVal(() => {
+    // clank: P1 jab vs P2 jab started the same update 50 apart (section 186)
+    const g1 = boot(); g1.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g1.setCpu(false); ground(g1);
+    const a1 = p(g1, 0), b1 = p(g1, 1); b1.x = a1.x + 50; a1.facing = 1; b1.facing = -1; g1.startAttack(a1, 'jab'); g1.startAttack(b1, 'jab');
+    const k1 = kinds(g1, 15); const reb = a1.hp === 0 && b1.hp === 0;
+    // shield: P1 holds shield, P2 jabs it
+    const g2 = boot(); ground(g2); const a2 = p(g2, 0), b2 = p(g2, 1); b2.x = a2.x + 30; b2.facing = -1; a2.facing = 1; g2.keys.KeyL = true; steps(g2, 4);
+    g2.startAttack(b2, 'jab'); const k2 = kinds(g2, 15); g2.keys.KeyL = false;
+    // strong hit: P2 at 150%, P1 fsmash; weak hit: P2 at 0%, P1 jab
+    const strong = (atkName, pct) => { const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1); b.x = a.x + 35; b.hp = pct; a.facing = 1; g.startAttack(a, atkName);
+      let tumble = false; const k = kinds(g, 30, () => {}); tumble = b.lastKB > 80; return { k: [...k], tumble }; };
+    const S1 = strong('fsmash', 150), W1 = strong('jab', 0);
+    // drawEffects draws each new kind without throwing and with strokes
+    const strokes = []; const g5 = boot(1280, 720, { strokes }); ground(g5);
+    let drawn = true; const per = {};
+    for (const kind of ['clank', 'ripple', 'rays']) { g5.effects().length = 0; g5.effects().push({ kind, x: 600, y: 300, t: 2, dur: 14, color: '#fff', r: 30, ang: 0 }); strokes.length = 0;
+      try { g5.render(); } catch (e) { drawn = false; } per[kind] = strokes.length; }
+    g5.effects().length = 0; strokes.length = 0; g5.render(); const base = strokes.length;
+    return { clank: k1.has('clank'), reb, ripple: k2.has('ripple'), strong: S1, weak: W1, drawn, per, base };
+  });
+  todo('M3-ART-02a: a jab-vs-jab clank adds a "clank" effect, a jab on a held shield a "ripple" effect, a tumble hit (fsmash on P2 at 150%) a "rays" effect and a 0% jab none; drawEffects draws each of the 3 kinds with more strokes than an empty frame',
+    !!R && R.clank && R.reb && R.ripple && R.strong.tumble && R.strong.k.includes('rays') && !R.weak.tumble && !R.weak.k.includes('rays') && R.drawn &&
+    R.per.clank > R.base && R.per.ripple > R.base && R.per.rays > R.base, JSON.stringify(R));
+}
+
+// ---------- 265. ROADMAP M3-STAT-01c: play time and L-cancel rate per fighter (spec run 98b8490; after M3-STAT-01b) ----------
+// Measured at 98b8490: p.lcancels counts L-cancels, but no counter of aerial landings with lag outside training, and no play time is saved.
+{
+  const land = (h, lc) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), pl = g.platforms()[0]; p(g, 1).x = pl.x + 40; a.x = pl.x + pl.w / 2;
+    Object.assign(a, { y: pl.y - 40 - h, vy: 0, vx: 0, onGround: false }); g.startAttack(a, 'fair');
+    for (let i = 0; i < 80 && !a.onGround; i++) { if (lc) a.lcancelT = 5; g.update(); }
+    return { dur: a.action && a.action.dur, s: a.stats && [a.stats.lcTry, a.stats.lcOk] }; };
+  const withStore = (fn) => { const store = {}, had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
+    globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+    try { return fn(store); } catch (e) { return { err: e.message }; } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; } };
+  const R = tryVal(() => { let h = 5; while (h < 200 && !(land(h, false).dur > 4)) h += 5;
+    const off = land(h, false), on = land(h, true);
+    const save = withStore(st => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(true);
+      for (let i = 0; i < 600; i++) { g.update(); }
+      const a = p(g, 0); if (a.stats) { a.stats.lcTry = 7; a.stats.lcOk = 3; }
+      const c = p(g, 1); c.stocks = 1; Object.assign(c, { x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update();
+      const mf = g.opt('matchFrames'); return { mf, s: tryVal(() => JSON.parse(st['sm.save'])) }; });
+    return { h, off, on, save };
+  });
+  const s = R && R.save && R.save.s;
+  todo('M3-STAT-01c: p.stats also counts lcTry (aerial landings that take landing lag, any mode) and lcOk (of those, L-cancelled); saveData adds secs / lcTry / lcOk per fighter: a 10 s match as zip with lcTry 7, lcOk 3 saves secs 10 (Math.round(matchFrames / 60)), lcTry 7, lcOk 3',
+    !!R && R.off.dur > 4 && JSON.stringify(R.off.s) === '[1,0]' && JSON.stringify(R.on.s) === '[1,1]' && !!s && !!s.secs && s.secs.zip === Math.round(R.save.mf / 60) && s.secs.zip >= 9 && s.secs.zip <= 11 &&
+    s.lcTry.zip === 7 && s.lcOk.zip === 3 && s.secs.brick === 0, JSON.stringify(R));
+}
+
+// ---------- 266. ROADMAP M3-ART-02b: the normal hit spark (white star) (spec run 98b8490; after M3-ART-02a) ----------
+// Measured at 98b8490: a hit only emits 'particles' (dots); no 'star' effect exists. ROADMAP M3-ART-02: normal hit = a white star.
+{
+  const run = (shield) => tryVal(() => { const g = boot(); ground(g); const a = p(g, 0), b = p(g, 1); b.x = a.x + 30; b.facing = -1; a.facing = 1;
+    if (shield) { g.keys.KeyL = true; steps(g, 4); } g.startAttack(b, 'jab'); const seen = []; let at = null;
+    for (let i = 0; i < 15; i++) { g.update(); for (const e of g.effects()) if (e.kind === 'star' && !seen.includes(e)) { seen.push(e); at = { x: Math.round(e.x - a.x), dur: e.dur, r: e.r }; } }
+    g.keys.KeyL = false; return { n: seen.length, at, hp: a.hp }; });
+  const R = tryVal(() => { const hit = run(false), blk = run(true);
+    const strokes = []; const g5 = boot(1280, 720, { strokes }); ground(g5); g5.effects().length = 0; g5.render(); const base = strokes.length;
+    g5.effects().push({ kind: 'star', x: 600, y: 300, t: 2, dur: 10, color: '#fff', r: 16 }); strokes.length = 0; let ok = true; try { g5.render(); } catch (e) { ok = false; }
+    return { hit, blk, drawn: ok, strokes: strokes.length, base }; });
+  todo('M3-ART-02b: a jab that hits P1 adds exactly one "star" effect (dur 10, r between 12 and 30) within 15 units of P1; a jab on P1\'s shield adds none; drawEffects draws a star with more strokes than an empty frame',
+    !!R && R.hit.n === 1 && R.hit.hp > 0 && R.hit.at.dur === 10 && R.hit.at.r >= 12 && R.hit.at.r <= 30 && Math.abs(R.hit.at.x) <= 15 && R.blk.n === 0 && R.drawn && R.strokes > R.base, JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

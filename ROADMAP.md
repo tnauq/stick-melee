@@ -425,7 +425,7 @@ spec: Write a single `STICK` constant table (deadzone, walkSlow, walkMid, walkFa
 done when: grep finds no literal stick threshold outside `STICK`. Tests read the thresholds by name.
 
 ### M0-INPUT-03 Nothing is drawn while a button attack waits for light / heavy
-status: TODO (owner decision 36, 2026-12-13: Melee behaviour wherever the input allows it, reviewer's choice where it doesn't; ready to spec)
+status: TODO (reviewer plan at spec run 98b8490, owner decision 36: part a = keyboard / pad ground A starts on the press update: a smash flick (pending.flick) or the C-stick starts the smash at once and holding A charges it, else the tilt / jab / dash attack starts at once (no HEAVY_HOLD wait); part b = keyboard / pad aerials and specials start on the press (heavy aerials / heavy specials stay touch-only); part c = touch keeps tap = light / hold = heavy and draws a wind-up pose from the first update of the wait; part d = tools/latency-check.js and the GDD latency table re-measured. Next for Harper: draft part a with the list of tests that hold A to get a heavy (grep `holdFrames` / `groundA(`) Earlier: TODO (owner decision 36, 2026-12-13: Melee behaviour wherever the input allows it, reviewer's choice where it doesn't; ready to spec)
 area: input   deps: M0-INPUT-01   size: S
 why: M0-INPUT-01 measured the first visible change of an attack or special button at update 3 for a 2-update tap and update 8 when held (budget 1): the move is chosen on release or at HEAVY_HOLD = 8, and nothing is drawn while it waits.
 spec: Choose one: (a) draw a wind-up pose from the first update of the wait, keeping frame data as it is; (b) start the light attack on the press and turn it into the heavy one if still held (changes combat timing); (c) accept the delay and record it under GDD deviations.
@@ -1111,7 +1111,7 @@ spec: Group the global constants in one `CONST` object. Each fighter's stats in 
 done when: grep finds no inline physics literal in `update()` except 0, 1 and −1.
 
 ### M1-ENG-02 State machine table
-status: TODO (M1-ENG-02d DONE 391345c, verify run at 1b01fbb, section 252; Harper drafts M1-ENG-02e, the hit family, next) Earlier: TODO (M1-ENG-02c DONE 31375db, verify run at 5200829: endAttack(p), section 251; Harper drafts M1-ENG-02d, the defense family, next) Earlier: ASSIGNED 1887e79 (open: 42 = M1-ENG-02c, Lucas, section 251. M1-ENG-02b DONE c6af681; part 2 by family, reviewer plan: each family gets an exit function and its invariants in the fuzz; the guard invariants (state in STATES, no ledge on the ground, no shield with an attack / action / in the air, no jumpsquat in the air, ...) all hold at 0ee7808, section 242 check. M1-ENG-02b movement family exit at the end of simStep = Lucas, REVIEW item 37, section 242 TODO; M1-ENG-02c attack family endAttack(p) = REVIEW item 42, section 251; then defense / hit / ledge / grab families, one per pass (Harper drafts M1-ENG-02d next).) Earlier: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement) Owner decision 34a: complete in M1.
+status: ASSIGNED 98b8490 (M1-ENG-02e = REVIEW item 51, Lucas, section 259: endHitstun(p), landing in non-tumble hitstun above LAND_CANCEL_SPEED 2.63 ends it (SmashWiki Hitstun); after it: ledge / grab families, one per pass) Earlier: TODO (M1-ENG-02d DONE 391345c, verify run at 1b01fbb, section 252; Harper drafts M1-ENG-02e, the hit family, next) Earlier: TODO (M1-ENG-02c DONE 31375db, verify run at 5200829: endAttack(p), section 251; Harper drafts M1-ENG-02d, the defense family, next) Earlier: ASSIGNED 1887e79 (open: 42 = M1-ENG-02c, Lucas, section 251. M1-ENG-02b DONE c6af681; part 2 by family, reviewer plan: each family gets an exit function and its invariants in the fuzz; the guard invariants (state in STATES, no ledge on the ground, no shield with an attack / action / in the air, no jumpsquat in the air, ...) all hold at 0ee7808, section 242 check. M1-ENG-02b movement family exit at the end of simStep = Lucas, REVIEW item 37, section 242 TODO; M1-ENG-02c attack family endAttack(p) = REVIEW item 42, section 251; then defense / hit / ledge / grab families, one per pass (Harper drafts M1-ENG-02d next).) Earlier: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement) Owner decision 34a: complete in M1.
 area: eng   deps: -   size: L
 why: Player states are spread across flags (`action`, `attackType`, `ledge`, `helpless`, `hitstun`, `tumble`, `jumpsquat`, `pending`, `shielding`...). Adding 13 fighters on top of flags will produce impossible combinations.
 spec: A single `p.state` (exact) string from a documented list, with entry/exit functions and a transition table that lists which inputs each state accepts. Flags that remain must be derived or orthogonal (timers, counters). Migrate incrementally: one family of states per pass (movement, attacks, defense, hit, ledge, grab).
@@ -2404,14 +2404,14 @@ spec: `localStorage` keys: `sm.settings`, `sm.save` (unlocks, records, counters)
 done when: tests: migrate a v1 save; recover from a corrupted key without losing other keys; a profile's bindings are applied when it's selected on the character select screen.
 
 ### M3-SAVE-02 Export / import save
-status: TODO (M3-SAVE-02a DONE cd3e404, verify run at 1b01fbb, section 255; part b = the file buttons, Next for Harper)
+status: ASSIGNED 98b8490 (M3-SAVE-02b = REVIEW item 52, Lucas, section 260: Save file / Load file on the KEYS screen; Harper's draft reviewed) Earlier: TODO (M3-SAVE-02a DONE cd3e404, verify run at 1b01fbb, section 255; part b = the file buttons, Next for Harper)
 area: save   deps: M3-SAVE-01   size: S
 why: Owner decision 15: export/import to a file (local storage is per browser, and PWA vs browser are separate storage on iOS [verify]).
 spec: Export a JSON file (settings, save, profiles; replays optional as a separate file). Import validates the file and asks before overwriting.
 done when: browser-check: export, clear storage, import, all data back.
 
 ### M3-STAT-01 Records and stats
-status: TODO
+status: ASSIGNED 98b8490 (parts a-c = REVIEW items 54-56, Benjamin chain, sections 262 / 263 / 265: p.stats + KO credit, lifetime kos / falls / sds / damage in saveData, play time + L-cancel rate; left: tech rate, most-used move, records per mode, the Records screen (after M3-UI-02)) Earlier: TODO
 area: stats   deps: M3-SAVE-01   size: M
 why: Melee's Data screen: per-fighter usage, KOs, falls, etc.
 spec: Lifetime stats per fighter and per profile: matches, wins, KOs, falls, SDs, damage dealt/taken, play time, L-cancel rate, tech rate, most-used move. Records per mode. A Records screen.
@@ -2515,7 +2515,7 @@ spec: Countdown, GO, GAME, fighter name on select, the winner's name, "New recor
 done when: a stubbed `speechSynthesis` receives the expected phrases in a scripted match.
 
 ### M3-AUD-04 Single AudioContext and mixer
-status: TODO (part a M3-AUD-04a DONE 7739219, verified verify run at 51ca586, section 256: one AudioContext, master / music / sfx / voice buses, settings.vol; part b = volume buttons, Next for Harper)
+status: ASSIGNED 98b8490 (M3-AUD-04b = REVIEW item 53, Lucas, section 261: title m-sound cycles the SFX bus VOL_STEPS; part c = master / voice / music sliders on the settings screen, after M3-UI-02) Earlier: TODO (part a M3-AUD-04a DONE 7739219, verified verify run at 51ca586, section 256: one AudioContext, master / music / sfx / voice buses, settings.vol; part b = volume buttons, Next for Harper)
 area: audio   deps: M0-AUDIO-01   size: S
 why: 2 AudioContexts (SFX + music) can fail on iOS. A mixer with master/music/SFX/announcer buses is cleaner.
 spec: One AudioContext with 4 gain buses. Unlock inside a user gesture (as now). Volume sliders 0-100 per bus.
@@ -2531,7 +2531,7 @@ spec: 2-3 parallax layers per stage (sky gradient, far shapes, near shapes), ani
 done when: perf budget holds on every stage (G7); low quality shows no parallax.
 
 ### M3-ART-02 Hit sparks and effect library
-status: TODO
+status: TODO (parts a / b [READY] in the REVIEW.md Backlog at spec run 98b8490, sections 264 / 266: clank / ripple / rays, then the normal star; left: tipper and counter effects with the M2 fighters that have them; electric / fire / sleep / freeze / bury visuals are M1-ART-02 / M1-HIT-04e) Earlier: TODO
 area: vfx   deps: M1-ENG-03   size: M
 why: Particles exist but there are no move-specific effects.
 spec: Effects by hit type: normal (white star), strong (bigger with rays), electric (zigzags), fire (orange flicker), sleep (Z's), freeze (an ice block outline), bury, shield hit (bubble ripple), clank (a crossed spark), powershield (a bright ring), tipper (a blue spark), counter (a flash). Each is short (≤ 20 frames) and drawn with lines.

@@ -20,3 +20,4 @@ function respawn(p) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T11:17:09-06:00 OK (3 anchors unique, M1-ENG-02e is TODO)
+# REVIEWED 2026-12-13T14:34-06:00 -> item 51 (rewritten: Melee rule from SmashWiki Hitstun = landing ends a non-tumble hitstun only above launch speed 0.5 / 2.63 ours, else it carries over; LAND_CANCEL_SPEED, was.kbSpeed, no landing action under a carried-over hitstun; the call-site refactor dropped; section 259)

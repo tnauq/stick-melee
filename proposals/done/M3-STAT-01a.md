@@ -15,3 +15,4 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T14:15:50-06:00 OK (2 anchors unique, M3-STAT-01a is TODO)
+# REVIEWED 2026-12-13T14:34-06:00 -> items 54-56 (rewritten: credit kept in the sim (lastHitBy / creditT, ROADMAP M3-RULE-08 rule), counted at the stock loss, pummel credited; split into a = p.stats, b = saveData, c = play time + L-cancel rate; sections 262 / 263 / 265)
