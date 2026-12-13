@@ -13,8 +13,10 @@ function startAction(p, type, opts = {}) {
 }
 >>>>>>> ANCHOR
 <<<<<<< ANCHOR view/index-10.txt
-if (!p.onGround && was.ground) {
-  if (p.action && GROUND_ONLY_ACTIONS.has(p.action.type)) p.action = null;   // M1-EDGE-21: sliding off the edge = normal fall (Melee edge cancel)
-  p.shielding = false; p.shieldStun = 0; p.jumpsquat = 0;
-}
+    if (!p.onGround && was.ground) {
+      if (p.action && GROUND_ONLY_ACTIONS.has(p.action.type)) p.action = null;   // M1-EDGE-21: sliding off the edge = normal fall (Melee edge cancel)
+      p.shielding = false; p.shieldStun = 0; p.jumpsquat = 0;
+    }
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T04:14:58-06:00 OK (2 anchors unique, M1-ENG-02d is TODO; whitespace of 1 anchor(s) corrected to index.html)

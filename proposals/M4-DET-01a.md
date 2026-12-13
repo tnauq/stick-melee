@@ -12,3 +12,5 @@ function startMatch(opts = {}) {
 <<<<<<< ANCHOR view/index-10.txt
 const cpuWallTech = isCpu(p) && Math.random() < cpuLv().tech;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T04:14:58-06:00 OK (2 anchors unique, M4-DET-01a is TODO)

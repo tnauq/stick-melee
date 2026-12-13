@@ -14,3 +14,5 @@ const MUSIC = (() => {
 const SFX = (() => {
   let ac = null, noiseBuf = null;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T04:14:58-06:00 OK (2 anchors unique, M3-AUD-04 is TODO)
