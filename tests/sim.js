@@ -2806,6 +2806,29 @@ function poseOf(g, q) {
       });
     }
   }
+  // Spec run 0ee7808 (M1-ART-01 audit): movement states that are timers, not ACTIONS, reached with a stubbed analog pad.
+  const pad76 = { connected: true, mapping: 'standard', id: 'pose', index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+  const freshPad = () => { const g = boot(1280, 720, { navigator: { maxTouchPoints: 0, getGamepads: () => [pad76, null, null, null] } });
+    g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); pad76.axes = [0, 0, 0, 0]; ground(g);
+    const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1; b.x = pl.x + 20; b.facing = 1; return { g, a }; };
+  take('initialdash', () => { const { g, a } = freshPad(); pad76.axes[0] = 1; steps(g, 4); return a.dashT > 0 && !a.running ? poseOf(g, a) : null; });
+  take('run', () => { const { g, a } = freshPad(); pad76.axes[0] = 1; steps(g, 25); return a.running ? poseOf(g, a) : null; });
+  take('pivot', () => { const { g, a } = freshPad(); pad76.axes[0] = 1; steps(g, 4); pad76.axes[0] = -1; g.update(); pad76.axes[0] = 0; steps(g, 3); return a.pivotT > 0 && !a.action ? poseOf(g, a) : null; });
+  take('squat', () => { const { g, a } = freshPad(); pad76.axes[1] = 1; steps(g, 2); return a.state === 'squat' ? poseOf(g, a) : null; });
+  take('standup', () => { const { g, a } = freshPad(); pad76.axes[1] = 1; steps(g, 12); pad76.axes[1] = 0; steps(g, 3); return a.state === 'standup' ? poseOf(g, a) : null; });
+  // M1-ART-01b (TODO): the standing tilt turn (p.turnT > 0, TURN_FRAMES 11) is drawn as idle and the moonwalk (p.moonT > 0) as the
+  // squat today (measured at spec run 0ee7808: max joint difference 0.9 and < 3). Kept out of S until they land.
+  const NEW76 = {};
+  try { const { g, a } = freshPad(); a.facing = -1; pad76.axes[0] = 0.5; steps(g, 3); NEW76.turn = a.turnT > 0 && a.onGround ? poseOf(g, a) : null; } catch (e) { NEW76.turn = null; }
+  try { const { g, a } = freshPad(); pad76.axes[0] = 1; g.update(); pad76.axes = [-0.7, 0.7, 0, 0]; steps(g, 4); NEW76.moonwalk = a.moonT > 0 && a.onGround ? poseOf(g, a) : null; } catch (e) { NEW76.moonwalk = null; }
+  {
+    const maxD = (A, B) => Math.max(...A.map((pt, k) => Math.hypot(pt[0] - B[k][0], pt[1] - B[k][1])));
+    const res = {};
+    for (const n in NEW76) { const P = NEW76[n]; res[n] = P ? { sameAs: Object.keys(S).filter(m => S[m] && maxD(S[m], P) <= 3), nearest: +Math.min(...Object.keys(S).filter(m => S[m]).map(m => maxD(S[m], P))).toFixed(1) } : 'not reached'; }
+    const ok = NEW76.turn && NEW76.moonwalk && maxD(NEW76.turn, NEW76.moonwalk) > 3 && Object.values(res).every(r => r !== 'not reached' && r.sameAs.length === 0 && r.nearest >= 8);
+    todo('M1-ART-01b: the standing tilt turn (stick 0.5 against facing from a standstill, p.turnT > 0, 3 updates in) and the moonwalk (analog down-back after a dash, p.moonT > 0, 4 updates in) each have their own pose: every other sampled state differs by >= 8 units on some joint (and they differ from each other)',
+      ok, JSON.stringify(res));
+  }
   const names = Object.keys(S), bad = names.filter(n => !S[n]);
   const same = [];
   const okPair = (x, y) => POSE_SAME_OK.some(([u, v]) => (u === x && v === y) || (u === y && v === x));
@@ -6875,7 +6898,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   } catch (e) { R.err = e.message; }
   if (prevLS === undefined) delete globalThis.localStorage; else globalThis.localStorage = prevLS;
   const nav = tryVal(() => JSON.parse(R.nav)) || [];
-  todo('M1-INP-02e: the Controls screen has a "Pad" set showing only attack / special / jump / grab (c-left hidden) and MENU_ITEMS.controls reaches those 4 rows; a pad row stores the first button pressed after all were released (the held A that opened it does not bind; button 3 -> attack [3], label "attack: 3"); Start cancels a capture without starting a match; triggers 6 / 7 are ignored (grab -> [4]); keys other than Escape do not bind a pad row; attack and special on 3 show a conflict; the binding survives a reload; the 1P keyboard set shows every row again',
+  check('M1-INP-02e: the Controls screen has a "Pad" set showing only attack / special / jump / grab (c-left hidden) and MENU_ITEMS.controls reaches those 4 rows; a pad row stores the first button pressed after all were released (the held A that opened it does not bind; button 3 -> attack [3], label "attack: 3"); Start cancels a capture without starting a match; triggers 6 / 7 are ignored (grab -> [4]); keys other than Escape do not bind a pad row; attack and special on 3 show a conflict; the binding survives a reload; the 1P keyboard set shows every row again',
     !R.err && /pad/i.test(R.set || '') && R.hideLeft && R.showAtk && ['c-attack', 'c-special', 'c-jump', 'c-grab'].every(id => nav.includes(id)) && nav.includes('c-set') && nav.includes('c-back')
       && R.heldA === 'null' && R.atk === '{"attack":[3]}' && /attack: 3/.test(R.label || '') && R.cap1 === null
       && R.startCancel.cap === null && R.startCancel.state === 'menu' && R.startCancel.open && R.startCancel.pad === '{"attack":[3]}'
@@ -6903,7 +6926,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const dcN = (F, V, hps) => { const o = {}; for (let k = 0; k < 12; k++) { const r = dcRun(10, F, V, hps[k % hps.length], k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
   const BS = dcN('brick', 'stick', [25, 30, 35, 40, 45, 50]), SB = dcN('stick', 'brick', [51, 53, 55]), SZ = dcN('stick', 'zip', [55, 60, 65, 70, 75]), BZ = dcN('brick', 'zip', [44, 47, 50]);
   const RANGE = { stick: { stick: 50, brick: 55, zip: 75 }, brick: { stick: 50, brick: 55, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };
-  todo('M1-CPU-07c: a level 10 CPU\'s down-throw follow-up uses DTC_RANGE[thrower][victim] (stick / zip: stick 50, brick 55, zip 75; brick: stick 50, brick 55, zip 40): a Brick CPU combos a Stick at 25-50 % in >= 8 / 12 trials, a Stick CPU combos a Brick at 51-55 % and a Zip at 55-75 % in >= 8 / 12 each, and a Brick CPU down-throws a Zip at 44-50 % in <= 6 / 12 (no dice there: random throws)',
+  check('M1-CPU-07c: a level 10 CPU\'s down-throw follow-up uses DTC_RANGE[thrower][victim] (stick / zip: stick 50, brick 55, zip 75; brick: stick 50, brick 55, zip 40): a Brick CPU combos a Stick at 25-50 % in >= 8 / 12 trials, a Stick CPU combos a Brick at 51-55 % and a Zip at 55-75 % in >= 8 / 12 each, and a Brick CPU down-throws a Zip at 44-50 % in <= 6 / 12 (no dice there: random throws)',
     (BS.combo || 0) >= 8 && (SB.combo || 0) >= 8 && (SZ.combo || 0) >= 8 && ((BZ.combo || 0) + (BZ.none || 0)) <= 6 && ![BS, SB, SZ, BZ].some(o => o.err)
       && JSON.stringify(tryVal(() => boot().opt('DTC_RANGE'))) === JSON.stringify(RANGE), JSON.stringify({ BS, SB, SZ, BZ }));
 }
@@ -6964,6 +6987,191 @@ function acLandAt(fighter, move, L, heavy = false) {
     !!R && /off/i.test(R.f0 || '') && R.f1[0] === 'normal' && R.f1[1] === false && /normal/i.test(R.f1[2]) && R.f2[0] === 'reduced' && /reduced/i.test(R.f2[1]) && R.f3 === 'off'
       && R.s1[0] === 50 && /50%/.test(R.s1[1]) && R.s3 === 100 && R.order[0] >= 0 && R.order[1] === R.order[0] + 1 && R.order[2] === R.order[0] + 2 && R.order[3] === R.order[0] + 3
       && R.ring.off.own > 0 && R.ring.off.white >= 1 && R.ring.normal.white > R.ring.off.white, JSON.stringify(R));
+}
+
+// ---------- 242. ROADMAP M1-ENG-02b: the grounded movement flags end on the update the player leaves the ground; impossible-flag invariants in a fuzz (spec run 0ee7808) ----------
+// ROADMAP M1-ENG-02 done-when: p.state is in STATES every update, and a "no impossible flag combinations" invariant runs in the fuzz.
+// Measured at 0ee7808: 4 stages x 3 seeds x 5000 updates of random keys vs a level 9 CPU: every invariant below holds except
+// `running && !onGround` (4 updates: running off an edge keeps p.running / p.dashT for the update it leaves the ground; controlPlayer
+// clears them one update later).
+{
+  const INV = {
+    'state in STATES': (q, S) => S.includes(q.state), 'ledge+onGround': q => !(q.ledge && q.onGround), 'shielding+attackType': q => !(q.shielding && q.attackType),
+    'shielding in air': q => !(q.shielding && !q.onGround), 'shielding+action': q => !(q.shielding && q.action), 'jumpsquat in air': q => !(q.jumpsquat > 0 && !q.onGround),
+    'helpless+onGround': q => !(q.helpless && q.onGround), 'ledge+attackType': q => !(q.ledge && q.attackType), 'pending+attackType': q => !(q.pending && q.attackType),
+    'jumpsquat+shielding': q => !(q.jumpsquat > 0 && q.shielding),
+  };
+  const MOVE = { 'running in air': q => !(q.running && !q.onGround), 'dashT in air': q => !(q.dashT > 0 && !q.onGround), 'turnT in air': q => !(q.turnT > 0 && !q.onGround) };
+  const bad = {}, badMove = {}; let err = null;
+  try {
+    for (const stage of ['battlefield', 'fd', 'yoshis', 'dreamland']) for (let s = 0; s < 2; s++) {
+      seed = 7100 + s * 13;
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: ['stick', 'zip'][s], p2: ['brick', 'zip'][s], level: 9, stage } }); g.setCpu(true);
+      const S = g.opt('STATES'), K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ', 'Semicolon'];
+      for (let i = 0; i < 3000; i++) { if (i % 3 === 0) for (const k of K) g.keys[k] = Math.random() < 0.18; g.update(); if (g.state() === 'gameOver') g.restartMatch();
+        for (const q of g.players) { for (const n in INV) if (!INV[n](q, S)) bad[n] = (bad[n] || 0) + 1; for (const n in MOVE) if (!MOVE[n](q)) badMove[n] = (badMove[n] || 0) + 1; } }
+    }
+  } catch (e) { err = e.message; }
+  check('M1-ENG-02 (guard): 4 stages x 2 seeds x 3000 random updates vs a level 9 CPU: p.state is always in STATES and no impossible flag combination (ledge on the ground, shield with an attack / action / in the air, jumpsquat in the air or shielding, helpless on the ground, ledge with an attack, pending with an attack)',
+    !err && Object.keys(bad).length === 0, err || JSON.stringify(bad));
+  // Deterministic case: Stick runs off the right edge of FD with a full analog stick; read the flags on the first airborne update.
+  const R = tryVal(() => {
+    const pad = { connected: true, mapping: 'standard', id: 'eng', index: 0, axes: [1, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    const g = boot(1280, 720, { navigator: { maxTouchPoints: 0, getGamepads: () => [pad, null, null, null] } });
+    g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); pad.axes[0] = 0; ground(g);
+    const a = p(g, 0), b = p(g, 1); b.x = g.platforms()[0].x + 40; pad.axes[0] = 1;
+    let ranAt = -1;
+    for (let i = 0; i < 400; i++) { g.update(); if (a.running && ranAt < 0) ranAt = i; if (!a.onGround) return { ranAt, i, running: a.running, dashT: a.dashT, turnT: a.turnT, state: a.state }; }
+    return { ranAt, i: 'never left' };
+  });
+  todo('M1-ENG-02b: running off an edge ends the grounded movement flags on the update the player leaves the ground (p.running false, p.dashT 0, p.turnT 0, p.state "air"), and the fuzz above shows 0 updates with running / dashT / turnT set in the air',
+    !!R && R.ranAt >= 0 && typeof R.i === 'number' && R.running === false && R.dashT === 0 && R.turnT === 0 && R.state === 'air' && Object.keys(badMove).length === 0, JSON.stringify({ edge: R, fuzz: badMove }));
+}
+
+// ---------- 243. ROADMAP M1-CPU-01 done-when part 3: the CPU plays the same from either slot (spec run 0ee7808, reviewer check, owner decision 33) ----------
+// Reviewer decision: "all existing CPU tests pass with the CPU in either slot" is checked as a mirror: a level 9 CPU vs an idle Stick,
+// 4 seeds x 2 stages x 1800 updates from slot 1 and from slot 0. Measured at 0ee7808: damage 1158 (slot 1) vs 1170 (slot 0), KOs 14 vs 12.
+{
+  const R = tryVal(() => { const out = {};
+    for (const slot of [1, 0]) { let dmg = 0, ko = 0;
+      for (const stage of ['fd', 'battlefield']) for (let s = 0; s < 4; s++) { seed = 900 + s;
+        const g = boot(); g.opt('cpuSlot = ' + slot); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, cpuLevel: 9, stage } }); g.setCpu(true);
+        const h = p(g, 1 - slot), st = h.stocks; let last = 0;
+        for (let i = 0; i < 1800 && g.state() !== 'gameOver'; i++) { g.update(); if (h.hp > last) dmg += h.hp - last; last = h.hp; }
+        ko += st - h.stocks; }
+      out['slot' + slot] = { dmg: Math.round(dmg), ko }; }
+    return out; });
+  check('M1-CPU-01: a level 9 CPU in slot 0 deals >= 0.8x the damage and >= 0.7x the KOs of the same CPU in slot 1 (idle Stick, 4 seeds x FD + Battlefield x 1800 updates), and >= 8 KOs each',
+    !!R && R.slot0.dmg >= 0.8 * R.slot1.dmg && R.slot0.ko >= 0.7 * R.slot1.ko && R.slot0.ko >= 8 && R.slot1.ko >= 8, JSON.stringify(R));
+}
+
+// ---------- 244. ROADMAP M1-CPU-03 done-when: recovery rate is monotonic in the level (spec run 0ee7808, reviewer check) ----------
+// 40 recoveries per level on FD: the CPU starts 140-200 units out from a ledge, 40-100 below the stage top, no jumps left, falling;
+// success = back on the stage or on the ledge without losing a stock in 400 updates. Measured at 0ee7808: 57 60 78 88 100 100 100 100 100 100 %.
+{
+  const rate = tryVal(() => { const out = [];
+    for (let lv = 1; lv <= 10; lv++) { let ok = 0;
+      for (let t = 0; t < 40; t++) { seed = 3000 + t * 7 + lv;
+        const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, cpuLevel: lv, stage: 'fd' } }); g.setCpu(true); ground(g);
+        const c = p(g, 1), pl = g.platforms()[0], side = t % 2 ? 1 : -1; p(g, 0).x = pl.x + pl.w / 2;
+        Object.assign(c, { x: side > 0 ? pl.x + pl.w + 140 + (t % 5) * 15 : pl.x - 140 - (t % 5) * 15, y: pl.y + 40 + (t % 4) * 20, vx: side * 3, vy: 0, onGround: false, jumps: 0, hitstun: 0, tumble: false, helpless: false, ledge: null, action: null, hp: 60 });
+        const st = c.stocks;
+        for (let i = 0; i < 400; i++) { g.update(); if (c.stocks < st) break; if (c.onGround || c.ledge) { ok++; break; } } }
+      out.push(Math.round(ok / 40 * 100)); }
+    return out; });
+  check('M1-CPU-03: CPU recovery rate (40 recoveries per level, FD, no jumps left) never drops more than 5 points from one level to the next, level 1 <= 70 % and level 10 >= 95 %',
+    !!rate && rate.every((r, i) => i === 0 || r >= rate[i - 1] - 5) && rate[0] <= 70 && rate[9] >= 95, rate ? rate.join(' ') : 'error');
+}
+
+// ---------- 245. ROADMAP M1-EDGE-16 done-when: 0 stuck CPUs in 100 CPU-vs-CPU matches on every stage (spec run 0ee7808, reviewer check) ----------
+// Like section 137 (P1 driven by cpuThink too) but 100 matches: every stage in STAGE_KEYS in turn, the 9 fighter pairings, levels 1-10
+// (cpuLevel 1 + 7m mod 10), up to 4000 updates each. Stuck = 600 updates with the same position / attack / action / shield while not in
+// hitstun or hitlag and with stocks left. Measured at 0ee7808: 0 / 100 (STAGE_KEYS = battlefield, fd).
+{
+  const stuck = []; let ran = 0, err = null;
+  try {
+    const stages = boot().opt('STAGE_KEYS'), F = ['stick', 'brick', 'zip'];
+    for (let m = 0; m < 100; m++) { const stage = stages[m % stages.length], f1 = F[m % 3], f2 = F[Math.floor(m / 3) % 3], lv = 1 + (m * 7) % 10; seed = 500 + m;
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f1, p2: f2, level: 1, cpuLevel: lv, stage } }); g.setCpu(true); ran++;
+      g.opt('(() => { const o = sampleP1Input; sampleP1Input = (q, slot = 0) => { if (slot === 0 && !isTwoP()) { cpuThink(q, players[1]); return; } return o(q, slot); }; })()');
+      const idle = [0, 0], last = ['', ''], mx = [0, 0];
+      for (let i = 0; i < 4000 && g.state() === 'playing'; i++) { g.update();
+        g.players.forEach((c, k) => { const sig = [Math.round(c.x), Math.round(c.y), c.attackType, c.action && c.action.type, c.shielding].join();
+          if (c.hitstun === 0 && c.hitstop === 0 && c.stocks > 0 && sig === last[k]) idle[k]++; else idle[k] = 0; mx[k] = Math.max(mx[k], idle[k]); last[k] = sig; }); }
+      if (Math.max(...mx) >= 600) stuck.push(`${stage} ${f1}-${f2} L${lv}: ${mx}`); }
+  } catch (e) { err = e.message; }
+  check('M1-EDGE-16: 100 CPU-vs-CPU matches (every stage in turn, 9 pairings, levels 1-10, up to 4000 updates): no CPU frozen for 600 updates', !err && ran === 100 && stuck.length === 0, err || stuck.join(', ') || `0/${ran} stuck`);
+}
+
+// ---------- 246. ROADMAP M4-REL-05a: VERSION shown on the title (spec run 0ee7808) ----------
+// Spec: `const VERSION = '0.1.0'` (semantic version, exact name); the title h1 holds `<small id="m-ver">`, which refreshMenu fills with 'v' + VERSION.
+{
+  const R = tryVal(() => { const g = boot(1280, 720, { noStart: true }); tryVal(() => g.opt('refreshMenu')()); return { ver: g.opt('VERSION'), text: g.el('m-ver').textContent, inH1: /<h1>STICK MELEE <small id="m-ver"[^>]*><\/small><\/h1>/.test(html) }; });
+  todo('M4-REL-05a: VERSION is a semantic version string (x.y.z), the title h1 holds <small id="m-ver"> and refreshMenu writes "v" + VERSION into it',
+    !!R && typeof R.ver === 'string' && /^\d+\.\d+\.\d+$/.test(R.ver) && R.text === 'v' + R.ver && R.inH1, JSON.stringify(R));
+}
+
+// ---------- 247. ROADMAP M3-A11Y-04a: shield toggle (spec run 0ee7808) ----------
+// ROADMAP done-when: "with toggle shield, one tap holds the shield for 120 frames". Spec: settings.shieldToggle (boolean, default absent = off);
+// a shield press toggles a per-slot latch in sampleP1Input; the latch ends when the shield ends for any other reason (OoS jump, hit, break).
+{
+  const run = (toggle, extra) => { const g = boot(); ground(g); g.settings.shieldToggle = toggle; const a = p(g, 0); const y0 = a.y;
+    g.keys.KeyL = true; g.update(); g.keys.KeyL = false; let held = 0; for (let i = 0; i < 120; i++) { g.update(); if (a.shielding) held++; }
+    const out = { held, hpAfter: +a.shieldHP.toFixed(1) };
+    if (extra === 'tapOff') { g.keys.KeyL = true; g.update(); g.keys.KeyL = false; steps(g, 20); out.after = a.shielding; }
+    if (extra === 'jump') { g.keys.KeyW = true; g.update(); g.keys.KeyW = false; let minY = a.y; for (let i = 0; i < 90; i++) { g.update(); minY = Math.min(minY, a.y); } out.jumped = y0 - minY > 20; out.after = a.shielding; }
+    return out; };
+  const R = tryVal(() => ({ on: run(true, 'tapOff'), jump: run(true, 'jump'), off: run(false),
+    san: [tryVal(() => boot(1280, 720, { noStart: true }).opt('sanitizeSettings')({ shieldToggle: true }).shieldToggle), tryVal(() => boot(1280, 720, { noStart: true }).opt('sanitizeSettings')({ shieldToggle: 'yes' }).shieldToggle)] }));
+  todo('M3-A11Y-04a: with settings.shieldToggle one 1-update tap of the shield key keeps the shield up for all of the next 120 updates, a second tap drops it (not shielding 20 updates later), a jump out of the toggled shield jumps and ends it (not shielding after landing); without the toggle the same tap shields < 5 updates; sanitizeSettings keeps a boolean shieldToggle and drops a non-boolean',
+    !!R && R.on.held === 120 && R.on.after === false && R.jump.jumped && R.jump.after === false && R.off.held < 5 && R.san[0] === true && R.san[1] === undefined, JSON.stringify(R));
+}
+
+// ---------- 248. ROADMAP M3-A11Y-04b: auto L-cancel (assisted, humans only) (spec run 0ee7808) ----------
+// Spec: settings.autoLCancel (boolean, default off): a human player's aerial landing gets the L-cancelled lag (ceil(lag / 2)) without a press,
+// with no white flash and no L-cancel count; CPUs are unaffected. Competitive turns it off with M3-RULE-01.
+{
+  const land = (auto, who, h) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, cpuLevel: 1, stage: 'fd' } }); g.setCpu(who === 1); ground(g);
+    g.settings.autoLCancel = auto; const a = p(g, who), pl = g.platforms()[0]; p(g, 1 - who).x = pl.x + 40; a.x = pl.x + pl.w / 2;
+    Object.assign(a, { y: pl.y - 40 - h, vy: 0, vx: 0, onGround: false }); g.startAttack(a, 'fair');
+    for (let i = 0; i < 80 && !a.onGround; i++) g.update();
+    return a.action && a.action.type === 'landing' ? { dur: a.action.dur, flash: a.flash, lc: a.lcancels || 0 } : { none: a.action && a.action.type }; };
+  const R = tryVal(() => { let h = 5; while (h < 200 && !(land(false, 0, h).dur > 4)) h += 5;   // the first drop height that lands outside fair's autocancel windows
+    return { h, off: land(false, 0, h), on: land(true, 0, h), cpu: land(true, 1, h) }; });
+  todo('M3-A11Y-04b: with settings.autoLCancel a human Stick\'s fair landing (no shield press) lasts ceil(lag / 2) of the normal landing (normal > 4), with no flash and no L-cancel counted; a CPU\'s landing keeps the full lag',
+    !!R && R.off.dur > 4 && R.on.dur === Math.ceil(R.off.dur / 2) && !R.on.flash && R.on.lc === 0 && R.cpu.dur === R.off.dur, JSON.stringify(R));
+}
+
+// ---------- 249. ROADMAP M3-A11Y-04c: charge toggle (spec run 0ee7808) ----------
+// Spec: settings.chargeToggle (boolean, default off): once a ground smash is charging, letting go of A keeps it charging; the next A press fires it
+// (the CHARGE_MAX + CHARGE_HOLD auto-release stays). Humans only.
+{
+  const run = (toggle, second) => { const g = boot(); ground(g); g.settings.chargeToggle = toggle; const a = p(g, 0), HH = g.opt('HEAVY_HOLD') || 8;
+    g.keys.KeyJ = true; steps(g, HH + 3); const charging = !!(a.pending && a.pending.charging); g.keys.KeyJ = false; steps(g, 10);
+    const out = { charging, after10: a.state, fired: a.attackFrame > 0 || !!a.attackType };
+    if (second) { g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; g.update(); out.fired2 = a.attackFrame > 0 && !!a.attackType; out.mult = +(a.chargeMult || 1).toFixed(3); }
+    else { let t = 0; while (a.pending && t < 120) { g.update(); t++; } out.autoAt = t; }
+    return out; };
+  const R = tryVal(() => ({ on: run(true, true), auto: run(true, false), off: run(false, false) }));
+  todo('M3-A11Y-04c: with settings.chargeToggle a charging smash keeps charging 10 updates after A is let go (state "charge") and the next A press fires it with chargeMult > 1; untouched it still fires by itself within 70 updates; without the toggle letting go fires it at once',
+    !!R && R.on.charging && R.on.after10 === 'charge' && !R.on.fired && R.on.fired2 && R.on.mult > 1 && R.auto.after10 === 'charge' && R.auto.autoAt <= 70 && R.off.charging && R.off.fired, JSON.stringify(R));
+}
+
+// ---------- 250. ROADMAP M3-SAVE-01a: versioned save keys sm.settings / sm.save / sm.profiles with a migration from stickMeleeSettings (spec run 0ee7808) ----------
+{
+  const withStore = (init, fn) => { const store = Object.assign({}, init), had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
+    globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+    try { return fn(store); } catch (e) { return 'error: ' + e.message; } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; } };
+  const R = tryVal(() => ({
+    keys: JSON.stringify(boot(1280, 720, { noStart: true }).opt('SAVE_KEYS')),
+    migrate: withStore({ stickMeleeSettings: '{"blood":false,"cpuLevel":7}' }, st => { const g = boot(1280, 720, { noStart: true }); const r = { blood: g.settings.blood, lv: g.settings.cpuLevel };
+      g.settings.sound = false; g.opt('saveSettings')(); r.newKey = tryVal(() => JSON.parse(st['sm.settings']).cpuLevel); r.oldGone = !('stickMeleeSettings' in st); return r; }),
+    newWins: withStore({ 'sm.settings': '{"cpuLevel":3}', stickMeleeSettings: '{"cpuLevel":9}' }, () => boot(1280, 720, { noStart: true }).settings.cpuLevel),
+    corrupt: withStore({ 'sm.settings': '{oops', 'sm.save': 'SAVE', 'sm.profiles': 'PROF' }, st => { const g = boot(1280, 720, { noStart: true }); g.opt('saveSettings')();
+      return { lv: g.settings.cpuLevel === undefined || g.settings.cpuLevel === g.opt('SETTINGS_DEFAULTS').cpuLevel, ok: !!tryVal(() => JSON.parse(st['sm.settings'])), save: st['sm.save'], prof: st['sm.profiles'] }; }),
+  }));
+  todo('M3-SAVE-01a: SAVE_KEYS = { settings: "sm.settings", save: "sm.save", profiles: "sm.profiles" }; an old stickMeleeSettings save loads (blood off, CPU level 7) and the next save writes sm.settings and removes the old key; sm.settings wins over the old key; a corrupted sm.settings boots with defaults, the next save rewrites it as valid JSON and sm.save / sm.profiles are untouched',
+    !!R && R.keys === '{"settings":"sm.settings","save":"sm.save","profiles":"sm.profiles"}' && R.migrate.blood === false && R.migrate.lv === 7 && R.migrate.newKey === 7 && R.migrate.oldGone
+      && R.newWins === 3 && R.corrupt.ok && R.corrupt.save === 'SAVE' && R.corrupt.prof === 'PROF', JSON.stringify(R));
+}
+
+// ---------- 251. ROADMAP M1-ENG-02c: the attack family's exit function endAttack(p) (spec run 0ee7808) ----------
+// Measured at 0ee7808 (2 stages x 4 seeds x 3000 random updates vs a level 9 CPU): with no attack and no pending press, p.attackAir is
+// left true on 9672 player-updates and p.chargeMult != 1 on 20, because each of the 10 places that end an attack clears a different subset.
+{
+  const bad = {}; let err = null;
+  try {
+    for (const stage of ['battlefield', 'fd']) for (let s = 0; s < 4; s++) { seed = 7100 + s * 13;
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: ['stick', 'zip', 'brick', 'stick'][s], p2: 'brick', level: 1, cpuLevel: 9, stage } }); g.setCpu(true);
+      const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ'];
+      for (let i = 0; i < 3000; i++) { if (i % 3 === 0) for (const k of K) g.keys[k] = Math.random() < 0.2; g.update(); if (g.state() === 'gameOver') g.restartMatch();
+        for (const q of g.players) if (!q.attackType && !q.pending) {
+          if (q.attackFrame) bad.frame = (bad.frame || 0) + 1; if (q.heavy) bad.heavy = (bad.heavy || 0) + 1;
+          if (q.chargeMult !== undefined && q.chargeMult !== 1) bad.mult = (bad.mult || 0) + 1; if (q.attackAir) bad.air = (bad.air || 0) + 1; } } }
+  } catch (e) { err = e.message; }
+  const fn = tryVal(() => boot().opt('endAttack'));
+  todo('M1-ENG-02c: endAttack(p) exists and, over 2 stages x 4 seeds x 3000 random updates vs a level 9 CPU, a player with no attack and no pending press always has attackFrame 0, heavy false, chargeMult 1 and attackAir false',
+    typeof fn === 'function' && !err && Object.keys(bad).length === 0, JSON.stringify({ endAttack: typeof fn, err, bad }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

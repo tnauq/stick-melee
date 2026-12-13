@@ -19,3 +19,4 @@ function deriveState(p) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-12T18:17:41-06:00 OK (2 anchors unique, M1-ENG-02b is TODO)
+# REVIEWED 2026-12-12T20:55-06:00 -> item 37 (rewritten: jumpsquat is already a timer and p.state already reads it, so 'make jumpsquat authoritative' changes nothing measurable; measured instead with an impossible-flag fuzz: the only movement-family leak is p.running / p.dashT / p.turnT surviving into the air (on edge run-off, launches and jumps). Item 37 clears them at the single p.state assignment at the end of simStep; section 242. Next family: M1-ENG-02c endAttack(p), [READY] 121)

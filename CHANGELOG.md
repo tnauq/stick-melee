@@ -1,3 +1,14 @@
+## 2026-12-12T20:58:00-06:00 [REVIEW] spec run, reviewed 0ee7808
+- Health OK (3447 lines, `REVIEWER=1 bash tools/check.sh` OK). Tests 812/812, todo 0/10 (items 35-38, [READY] 117-122).
+- Violations: none (8c5bfe6, 4e333e4 via apply-edits; e4cc55f, b526e96 only edits/ + proposals/ files).
+- Verified: M1-CPU-07c (8c5bfe6, section 239) and M1-INP-02e (4e333e4, section 238), promoted to check(). ROADMAP M1-CPU-07 and M1-INP-02 DONE (taunt binding moves to M3-ART-06).
+- Reviewer-side checks added and passing: section 243 CPU slot mirror (M1-CPU-01 DONE), 244 CPU recovery rate by level 57..100 % (M1-CPU-03 DONE), 245 100 CPU-vs-CPU matches 0 stuck (M1-EDGE-16 DONE), 242 guard: 10 impossible-flag invariants hold in a fuzz. Section 76 now samples initialdash / run / pivot / squat / standup (80 states, 0 shared).
+- Rejected edit files: none. Drafts: M1-ENG-02b -> done (rewritten as item 37: the measurable gap is running / dashT / turnT surviving into the air); M1-ART-01a-2 rejected by CI (anchor whitespace), its audit done in section 76.
+- Seams 048518d..0ee7808: OK; note: a pad A on a keyboard-set Controls row opens a key capture only a key ends (owner has no pad, not an item).
+- Roadmap: M1 120 -> 125/129. M1-ENG-02, M1-ART-01, M3-A11Y-02 ASSIGNED 0ee7808; M1-CPU-08 test method decided (stand-in unsafe move, owner decision 33).
+- Assigned: Benjamin = M3-A11Y-02a, M3-A11Y-02b (items 35, 36); Lucas = M1-ENG-02b, M1-ART-01b (items 37, 38).
+- [READY] 6/6, all new: 117 M4-REL-05a, 118-120 M3-A11Y-04a-c, 121 M1-ENG-02c, 122 M3-SAVE-01a (sections 246-251).
+
 ## 2026-12-12T20:14:59-06:00 [IMPLEMENT] M1-INP-02e
 - added 'pad' to BIND_SETS so Controls screen has a Pad set
 - bindingConflicts uses activePadMap and PAD_BIND_ACTIONS for the Pad set
