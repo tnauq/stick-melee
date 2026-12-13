@@ -1,3 +1,9 @@
+## 2026-12-13T02:21:02-06:00 [IMPLEMENT] M3-A11Y-04b
+- Added autoLCancel boolean to sanitizeSettings (default absent = off)
+- In onLand aerial landing, else if settings.autoLCancel && !isCpu(p) halves lag without flash/sound/count
+- TODO: M3-A11Y-04b: human 22 -> 11 updates, no flash, lcancels 0; CPU 22
+- Deviation: none
+
 ## 2026-12-13T01:32:22-06:00 [REVIEW] verify run, reviewed 1887e79
 - Health: OK (index.html 3474 lines, check.sh OK). Tests 818/818. No DEV_RULES violations.
 - Verified M4-REL-05a (ab83ce5, section 246): promoted to check(), removed from pass-order; ROADMAP M4-REL-05 left TODO for PATCHNOTES.md and the tag.
