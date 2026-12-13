@@ -85,6 +85,9 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 ## Owner decisions (2026-12-13, binding; given by the owner in an owner session)
 35. **Implementer daily cap: 16 items** (Chicago calendar day), to spread Grok's weekly budget evenly. The Grok implementer runs hourly, makes at most one edit file per lane per run, and creates no files once STATE.md's "Implementer items today" line reaches the cap. `tools/state.py` (`DAILY_CAP`) counts today's `[IMPLEMENT]` CHANGELOG entries. Only the owner changes the cap. Reviewers keep the lanes and the [READY] Backlog full regardless (decision 31); a capped implementer is not an idle lane.
 
+## Owner decisions (2026-12-13 late morning, binding; given by the owner in an owner session)
+36. **Attack-button latency (M0-INPUT-03): Melee where the input allows it.** Wherever the controls can express it, A and B behave as in Melee: the move starts on the update of the press, tilt vs smash is picked by stick speed (flick) or the C-stick at that moment, and holding A only charges a smash that has already started (no light-to-heavy conversion, no wait). Where Melee's input cannot be reproduced (expected: touch, where flicking a virtual stick is unreliable), the reviewer picks the most sensible option (for touch, keeping tap = light / hold = heavy with a wind-up pose drawn from the first update of the wait is the suggested default) and records it in the GDD "Deviations from Melee" table. This replaces the M0-INPUT-03 owner question; the reviewer may split the work into parts.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -422,7 +425,7 @@ spec: Write a single `STICK` constant table (deadzone, walkSlow, walkMid, walkFa
 done when: grep finds no literal stick threshold outside `STICK`. Tests read the thresholds by name.
 
 ### M0-INPUT-03 Nothing is drawn while a button attack waits for light / heavy
-status: TODO (needs an owner decision on the approach; do not draft or assign before it)
+status: TODO (owner decision 36, 2026-12-13: Melee behaviour wherever the input allows it, reviewer's choice where it doesn't; ready to spec)
 area: input   deps: M0-INPUT-01   size: S
 why: M0-INPUT-01 measured the first visible change of an attack or special button at update 3 for a 2-update tap and update 8 when held (budget 1): the move is chosen on release or at HEAVY_HOLD = 8, and nothing is drawn while it waits.
 spec: Choose one: (a) draw a wind-up pose from the first update of the wait, keeping frame data as it is; (b) start the light attack on the press and turn it into the heavy one if still held (changes combat timing); (c) accept the delay and record it under GDD deviations.

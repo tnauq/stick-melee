@@ -1,3 +1,7 @@
+## 2026-12-13T11:55:00-06:00 [MANUAL] Owner decision 36: M0-INPUT-03 attack latency
+- ROADMAP.md: new owner decision 36. A and B act on the press, as in Melee, wherever the input allows it (tilt vs smash by flick or C-stick; holding A only charges a smash already started). Where it doesn't (expected: touch), the reviewer picks the most sensible option and records it under GDD deviations.
+- M0-INPUT-03 is no longer waiting on the owner; REVIEW.md Backlog note updated so the next spec run specs it.
+
 ## 2026-12-13T11:33:06-06:00 [REVIEW] verify run, reviewed 650f8d9
 - Health OK: index.html 3520 lines, script parses, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations.
 - Tests 827/827 (todo 0/2: items 49, 50). VERIFIED item 46 M1-CPU-08c (6a56274): section 253 now a check(); ROADMAP M1-CPU-08 DONE.
