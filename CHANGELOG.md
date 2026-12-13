@@ -1,3 +1,9 @@
+## 2026-12-12T19:32:00-06:00 [REVIEW] verify run, reviewed 9cb8e40
+- Health OK; tests 806/806 (805 + 1 promoted). No DEV_RULES violations (47ec24b is an empty implementer commit).
+- M1-INP-02d VERIFIED f67a829: trigger 0.45 gives shieldPress 0.45, radius 62.43, drain 0.0732 (0.28 at 1.0); promoted to check().
+- No rejected edit files. Nothing moved from the Backlog: both lanes still have an open item (Benjamin M1-CPU-07c, Lucas M1-INP-02e). [READY] 2 (115, 116).
+- Left for the spec run: draft proposals/M1-ENG-02b.md; Backlog short of 6.
+
 ## 2026-12-12T19:17:23-06:00 [IMPLEMENT] M1-INP-02d
 - Analog pad triggers (buttons 6/7) now set shieldPress to the deepest trigger value (clamped 0.3-1), so light shield from partial press; hard key/touch still forces 1.
 - TODO: M1-INP-02d: trigger 0.45: shieldPress 0.45, radius > 50, less drain than value 1; value 1: shieldPress 1, radius 42; KeyL + trigger: 1; value 0.2: no shield

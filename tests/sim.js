@@ -6842,7 +6842,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { sh: a.shielding, press: press === undefined ? null : +(+press).toFixed(3), radius: radius === undefined ? null : +radius.toFixed(2), drain };
   });
   const A45 = run(0.45), A100 = run(1), K = run(0.45, 'KeyL'), A20 = run(0.2);
-  todo('M1-INP-02d: pad trigger 6 at value 0.45 gives a light shield: shielding, input.shieldPress 0.45, radius > 50 at 60 HP and less drain than a full press; at value 1.0 shieldPress 1 (radius 42); the hard key KeyL with the trigger at 0.45 stays 1',
+  check('M1-INP-02d: pad trigger 6 at value 0.45 gives a light shield: shielding, input.shieldPress 0.45, radius > 50 at 60 HP and less drain than a full press; at value 1.0 shieldPress 1 (radius 42); the hard key KeyL with the trigger at 0.45 stays 1',
     !!A45 && !!A100 && !!K && A45.sh && A45.press === 0.45 && A45.radius > 50 && A45.drain < A100.drain && A100.press === 1 && A100.radius === 42 && K.press === 1, JSON.stringify({ A45, A100, K }));
   check('M1-INP-02d (guard): pad trigger 6 at value 0.2 (below STICK.trigger 0.3) raises no shield', !!A20 && A20.sh === false, JSON.stringify(A20));
 }
