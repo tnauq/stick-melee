@@ -1964,14 +1964,17 @@ function gestureAudio() {
     tapUn === nCtx && A.list.length === nCtx && A.musicNotes().length >= 60, `contexts in tap ${tapCtx}, started in gesture ${tapUn}, total ${A.list.length}, notes ${A.musicNotes().length}`);
   const B = gestureAudio(); const k = boot(1280, 720, { window: { AudioContext: B.AC } }); tryVal(() => k.opt('openMenu')()); k.settings.music = 2;
   inG(B, () => k.key('Enter')); inG(B, () => k.key('Enter', false));
-  check('Item 1: pressing Enter on the title with Music High starts both contexts inside the keydown', B.unlocked() === 2 && k.state() === 'playing', `started in gesture ${B.unlocked()} of ${B.list.length}, state ${k.state()}`);
+  const nB = tryVal(() => k.opt('AUDIO')) ? 1 : 2;
+  check('Item 1: pressing Enter on the title with Music High starts every context (2 before M3-AUD-04a, 1 after) inside the keydown', B.unlocked() === nB && B.list.length === nB && k.state() === 'playing', `started in gesture ${B.unlocked()} of ${B.list.length}, state ${k.state()}`);
   const C = gestureAudio(); const o = boot(1280, 720, { window: { AudioContext: C.AC } }); tryVal(() => o.opt('openMenu')()); o.settings.music = 0;
   inG(C, () => o.tapBtn('m-sound')); inG(C, () => o.tapBtn('m-sound')); const off = C.list.length - C.unlocked(); const n0 = C.list.length;
   inG(C, () => o.tapBtn('m-music'));
-  check('Item 1: turning Music Off -> Low on the title creates the music context inside that tap', o.settings.music === 1 && C.list.length === n0 + 1 && C.unlocked() === C.list.length, `music ${o.settings.music}, contexts ${n0} -> ${C.list.length}, started in gesture ${C.unlocked()}`);
+  const nC = tryVal(() => o.opt('AUDIO')) ? n0 : n0 + 1;   // M3-AUD-04a: the shared context already exists (m-sound taps)
+  check('Item 1: turning Music Off -> Low on the title leaves the music context (new before M3-AUD-04a, shared after) started inside a tap', o.settings.music === 1 && C.list.length === nC && C.list.length > 0 && C.unlocked() === C.list.length, `music ${o.settings.music}, contexts ${n0} -> ${C.list.length}, started in gesture ${C.unlocked()}`);
   const T = gestureAudio(); const t = boot(844, 390, { touch: true, window: { AudioContext: T.AC } }); t.settings.music = 1;
   inG(T, () => (t.canvas._L.touchstart || []).forEach(f => f({ preventDefault: () => {} })));
-  check('Item 1: a touch on the game canvas starts the music context too (like SFX.unlock)', T.unlocked() === 2, `started in gesture ${T.unlocked()} of ${T.list.length}`);
+  const nT = tryVal(() => t.opt('AUDIO')) ? 1 : 2;
+  check('Item 1: a touch on the game canvas starts the music context too (like SFX.unlock)', T.unlocked() === nT && T.list.length === nT, `started in gesture ${T.unlocked()} of ${T.list.length}`);
 }
 
 // ---------- 51. Stage body: walls and underside (VERIFIED at 2b3e990) ----------
@@ -7379,7 +7382,7 @@ function acLandAt(fighter, move, L, heavy = false) {
       return { full: g.opt('storageFull'), sub: g.el('over-sub').textContent, kept: 'sm.save' in st }; }, true),
   }));
   const z = (o => JSON.stringify(o))({ v: 1, played: { stick: 0, brick: 0, zip: 0 }, wins: { stick: 0, brick: 0, zip: 0 } });
-  todo('M3-SAVE-01b: saveData (sanitizeSave of sm.save; a corrupt key loads as zeros and is not rewritten at boot) counts matches played / won per human fighter at each game over and writeSave() stores it in sm.save (CPU fighters and training not counted); a failed write sets storageFull and the game-over subtitle says "storage full"',
+  check('M3-SAVE-01b: saveData (sanitizeSave of sm.save; a corrupt key loads as zeros and is not rewritten at boot) counts matches played / won per human fighter at each game over and writeSave() stores it in sm.save (CPU fighters and training not counted); a failed write sets storageFull and the game-over subtitle says "storage full"',
     !!R && R.fresh.sd === z && R.fresh.before === '{oops' && R.fresh.s1 === 'gameOver' && !!R.fresh.a && R.fresh.a.played.zip === 1 && R.fresh.a.wins.zip === 1 && R.fresh.a.played.brick === 0 &&
     !!R.fresh.b && R.fresh.b.played.zip === 2 && R.fresh.b.wins.zip === 1 &&
     R.reload === JSON.stringify({ v: 1, played: { stick: 4, brick: 0, zip: 0 }, wins: { stick: 2, brick: 0, zip: 0 } }) &&

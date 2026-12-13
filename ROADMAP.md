@@ -2397,7 +2397,7 @@ Echo: 20 versus matches with Stick, or a Classic clear with Stick. Glitch: Targe
 done when: tests: each condition triggers its unlock at the threshold and not one below; the new-challenger fight works; Unlock all unlocks every row.
 
 ### M3-SAVE-01 Save file and profiles
-status: ASSIGNED 650f8d9 (open: 50 = M3-SAVE-01b saveData / sanitizeSave / writeSave, played / won per fighter, Benjamin, section 258) Earlier: TODO (part a M3-SAVE-01a DONE 09f3375, verify run at c9c7c36, section 250; left: sm.save contents, profiles, debounced writes, storage-full warning)
+status: TODO (part a M3-SAVE-01a DONE 09f3375, section 250; part b M3-SAVE-01b DONE 7d57b97, section 258: saveData, played / won per fighter, storage-full warning; left: profiles, debounced writes, further sm.save contents)
 area: save   deps: M0-SAVE-01   size: M
 why: Only `stickMeleeSettings` exists. Unlocks, records, stats, replays and named player profiles need a save format.
 spec: `localStorage` keys: `sm.settings`, `sm.save` (unlocks, records, counters), `sm.profiles` (named tags: up to 10, each with bindings, touch layout, preferred fighter). Replays in IndexedDB (M3-REP-01). Versioned with migrations. Writes are debounced and wrapped in try/catch (Safari private mode). A "storage full" warning if a write fails.

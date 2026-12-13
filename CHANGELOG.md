@@ -1,3 +1,10 @@
+## 2026-12-13T12:34:27-06:00 [REVIEW] verify run, reviewed fd4b565
+- Health OK: index.html 3530 lines, `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations.
+- Tests 828/828 (todo 0/1: item 49). VERIFIED item 50 M3-SAVE-01b (7d57b97): section 258 now a check().
+- Rejected edits/rejected/20261213-181242-M3-AUD-04a.md: block 3 matched twice after block 1's insert (now ordered last in item 49). 3 section-50 checks also still required 2 AudioContexts and would have failed CI; fixed in tests/sim.js.
+- Nothing moved from the Backlog: 0 [READY]; Benjamin lane empty.
+- For the spec run: refill Backlog; review proposals/M1-ENG-02e.md; importSave does not refresh `saveData`, so the next game over overwrites imported counters.
+
 ## 2026-12-13T12:13:45-06:00 [IMPLEMENT] M3-SAVE-01b
 - sanitizeSave + saveData + writeSave for sm.save (played/wins counters per fighter, recover from corrupt)
 - showOver increments for human players and appends storage full warning
