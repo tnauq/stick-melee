@@ -1024,7 +1024,7 @@ function hitTest(a, b, type) {
 }
 function targetOK(atk, op) { return !atk.targets || atk.targets === 'all' || (atk.targets === 'ground') === !!op.onGround; }
 function commandGrab(p, op) {
-  op.shielding = false; op.shieldStun = 0; op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.helpless = false; op.fastFalling = false;
+  endShield(op); op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.helpless = false; op.fastFalling = false;
   p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
   endAttack(p);
   startAction(p, 'hold'); startAction(op, 'grabbed', { by: p.id }); op.facing = -p.facing;
@@ -1235,8 +1235,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.pending = null;
   if (victim.grabInfo) releaseGrab(victim, false);
   if (victim.action && victim.action.type !== 'grabbed') victim.action = null;
-  victim.shielding = false;
-  victim.shieldStun = 0;
+  endShield(victim);
   victim.fastFalling = false;
   if (freezeIt) { startAction(victim, 'frozen', { dur: freezeFrames(victim.hp) }); victim.hitstun = 0; victim.tumble = false; victim.diPending = false; victim.asdiPending = false; }   // M1-HIT-04c: launched as usual, the block keeps kbVx / kbVy and slides
   let hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
@@ -1557,7 +1556,7 @@ function controlPlayer(p, inp) {
     if (inp.sideEdge) { startAction(p, 'roll', { dir: inp.sideEdge }); return; }
     // M1-MOV-07b: shield drop = analog stick inside the SHIELD_DROP_Y band (slow press / notch) or a keyboard down press; a flick past the band = spot dodge
     const sdBand = inp.analog && inp.stickY >= SHIELD_DROP_Y[0] && inp.stickY < SHIELD_DROP_Y[1];
-    if (p.onSoft && (sdBand || (inp.downEdge && !inp.analog))) { p.shielding = false; p.dropT = 8; p.onGround = false; p.y += 2; p.vy = 1; return; }
+    if (p.onSoft && (sdBand || (inp.downEdge && !inp.analog))) { endShield(p); p.dropT = 8; p.onGround = false; p.y += 2; p.vy = 1; return; }
     if (inp.downEdge) { startAction(p, 'spotdodge'); return; }
   }
   // Dedicated grab (Z). In the air Z is a light neutral-air.
@@ -1657,12 +1656,12 @@ function controlPlayer(p, inp) {
   if (inp.jumpPressed && p.onGround && attacking && p.attackType) {
     const jc = atkData(p).jumpCancel;
     if (jc && p.attackFrame >= jc[0] && p.attackFrame <= jc[1]) {
-      endAttack(p); p.jumpsquat = 1; p.shielding = false;
+      endAttack(p); p.jumpsquat = 1; endShield(p);
     }
   }
   if (inp.jumpPressed && p.onGround && p.jumpsquat === 0 && !attacking && !p.pending) {
     p.jumpsquat = 1;
-    p.shielding = false;
+    endShield(p);
   }
   if (p.jumpsquat > 0) {
     if (p.jumpsquat <= p.s.jumpsquat) p.squatHeld = !!inp.jump;
@@ -1809,9 +1808,10 @@ let effects = [];
 
 function actionData(p, type) { return Object.assign({}, ACTIONS[type], p.s && p.s.actions && p.s.actions[type]); }
 
+function endShield(p) { p.shielding = false; p.shieldStun = 0; }   // M1-ENG-02d: the defense family's exit (exact name); powershieldT is the ring's fade timer and runs out by itself
 function startAction(p, type, opts = {}) {
   p.action = Object.assign({ type, t: 0, dur: actionData(p, type).dur }, opts);
-  p.pending = null; p.shielding = false; endAttack(p); p.jumpsquat = 0; p.dashT = 0; p.running = false;
+  p.pending = null; endShield(p); endAttack(p); p.jumpsquat = 0; p.dashT = 0; p.running = false;
 }
 function isIntangible(p) {
   if (p.intangible > 0) return true;
@@ -2716,7 +2716,7 @@ function simStep() {
     }
 
     // Facing is only changed by controlPlayer / the CPU on the ground, never by velocity.
-    if (p.attackFrame > 0) p.shielding = false;
+    if (p.attackFrame > 0) endShield(p);
     if (!p.noGrav) {
       p.vy += p.s.gravity; if (p.vy > 0) p.djRise = false;
       p.vy = Math.min(p.vy, p.s.maxFall);
@@ -2791,7 +2791,7 @@ function simStep() {
     if (p.onGround && !was.ground) onLand(p, was);
     if (!p.onGround && was.ground) {
       if (p.action && GROUND_ONLY_ACTIONS.has(p.action.type)) p.action = null;   // M1-EDGE-21: sliding off the edge = normal fall (Melee edge cancel)
-      p.shielding = false; p.shieldStun = 0; p.jumpsquat = 0;
+      endShield(p); p.jumpsquat = 0;
     }
 
     const main = platforms[0];

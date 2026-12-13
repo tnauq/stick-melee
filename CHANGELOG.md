@@ -1,3 +1,9 @@
+## 2026-12-13T10:18:53-06:00 [IMPLEMENT] M1-ENG-02d
+- Added endShield(p) that clears shielding and shieldStun as the defense family's exit
+- Replaced all shield-ending clears with endShield calls in startAction, applyHit, commandGrab, platform drop, jump cancels, simStep attack and leave-ground
+- TODO: M1-ENG-02d: endShield is a function; the drained shield enters "shieldbreak" with shieldStun 0 and shielding false; 0 fuzz updates with shieldStun and no shield, in the air or with an action
+- Deviation: none
+
 ## 2026-12-13T09:31:54-06:00 [REVIEW] verify run, reviewed 1802bd2
 - Health OK (index.html 3484 lines, check.sh OK, browser-check OK); tests 824/824, todo 0/5; DEV_RULES violations: none.
 - Verified: M3-A11Y-04d (8bda2e4): section 254 promoted to check(), pass-order line dropped, ROADMAP M3-A11Y-04 DONE. Failed: none.
