@@ -67,6 +67,7 @@ function simStep() {
     if (p.hitstop > 0) { if (p.hitstop === 1) { if (p.diPending) { applyDI(p); p.diPending = false; } if (p.asdiPending) { applyASDI(p); p.asdiPending = false; } } p.hitstop--; return; }
     updateArms(p);
     if (p.hitstun > 0) p.hitstun--;
+    if (p.creditT > 0 && --p.creditT === 0) p.lastHitBy = -1; p.groundT = p.onGround && actionable(p) ? (p.groundT || 0) + 1 : 0; if (p.groundT >= KO_CREDIT_GROUND) { p.lastHitBy = -1; p.creditT = 0; }   // M3-STAT-01a
     if (p.shieldStun > 0) p.shieldStun--;
     if (p.intangible > 0) p.intangible--;
     if (p.invincible > 0) p.invincible--;
@@ -230,7 +231,7 @@ function simStep() {
     if (p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right) {
       koEffects(p);
       if (gameMode !== 'training') {
-        p.stocks--;
+        p.stocks--; const koBy = players[p.lastHitBy]; if (p.stats) { if (koBy && koBy !== p && koBy.stats) { koBy.stats.kos++; p.stats.falls++; } else p.stats.sds++; }   // M3-STAT-01a
         p.staleQueue = [];
       }
       p.hp = 0;
