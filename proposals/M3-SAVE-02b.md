@@ -14,3 +14,5 @@ Edit sites: HTML structure in view/index-01.txt (#controls close), bindTap calls
 <<<<<<< ANCHOR view/index-12.txt
 function bindTap(id, fn) {
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T13:15:07-06:00 OK (2 anchors unique, M3-SAVE-02b is TODO)
