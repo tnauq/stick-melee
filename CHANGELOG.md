@@ -1,3 +1,9 @@
+## 2026-12-13T02:21:42-06:00 [IMPLEMENT] M1-ENG-02c
+- Added function endAttack(p) that clears attackFrame, attackType, attackAir, heavy, chargeMult
+- Replaced 10 attack-end sites with endAttack(p) or endAttack(victim)
+- TODO: M1-ENG-02c: 0 player-updates with attackAir or chargeMult != 1 and no attack/pending
+- Deviation: none
+
 ## 2026-12-13T02:21:02-06:00 [IMPLEMENT] M3-A11Y-04b
 - Added autoLCancel boolean to sanitizeSettings (default absent = off)
 - In onLand aerial landing, else if settings.autoLCancel && !isCpu(p) halves lag without flash/sound/count

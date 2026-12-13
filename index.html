@@ -267,7 +267,7 @@ function resetPositions() {
   players[0].y = main.y - 40;
   players[1].x = main.x + main.w * 0.7;
   players[1].y = main.y - 40;
-  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; p.attackFrame = 0; p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; /* isolation: single-hit early-out strengthened */ p.wallJumped = false; p.wallT = 0; });
+  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; endAttack(p); p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; /* isolation: single-hit early-out strengthened */ p.wallJumped = false; p.wallT = 0; });
 }
 resetPositions();
 
@@ -1026,7 +1026,7 @@ function targetOK(atk, op) { return !atk.targets || atk.targets === 'all' || (at
 function commandGrab(p, op) {
   op.shielding = false; op.shieldStun = 0; op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.helpless = false; op.fastFalling = false;
   p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
-  p.attackFrame = 0; p.attackType = null;
+  endAttack(p);
   startAction(p, 'hold'); startAction(op, 'grabbed', { by: p.id }); op.facing = -p.facing;
   emit('sfx', 'grab');
 }
@@ -1228,7 +1228,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.asdiPending = true;
   victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
   attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
-  victim.attackFrame = 0; victim.attackType = null; victim.heavy = false; victim.chargeMult = 1; victim.jumpsquat = 0;   // a hit cancels the victim's move completely
+  endAttack(victim); victim.jumpsquat = 0;   // a hit cancels the victim's move completely
   victim.ledge = false;
   victim.zap = !!opts.electric;   // M1-ART-02b: drawStick flashes the skeleton during this hit's hitlag
   victim.helpless = false;
@@ -1443,6 +1443,7 @@ function sampleP1Input(p, slot = 0) {
 }
 
 // Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].
+function endAttack(p) { p.attackFrame = 0; p.attackType = null; p.attackAir = false; p.heavy = false; p.chargeMult = 1; }   // M1-ENG-02c: the attack family's exit (exact name)
 const DASH_ATK_SPEED = 6.5;
 function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); }
 function chooseAttack(p, inp, kind, heavy) {
@@ -1537,7 +1538,7 @@ function controlPlayer(p, inp) {
         if (p.jabNext && p.attackFrame > J.startup + J.active) { const next = p.attackType === 'jab' ? 'jab2' : JAB_END[p.fighter]; p.attackFrame = 0; p.attackType = null; p.heavy = false; startAttack(p, next); }   // out on the previous jab's first recovery frame
       }
     if (p.attackType === 'rapidjab' && inp.attackHeld && p.onGround) { const R = atkData(p); if (p.attackFrame > R.startup + R.active) { p.attackFrame = R.startup + R.active + 1 - R.cycle; p.hitLog = {}; } }   // M1-ATK-02c: loop while A is held; each loop may hit again
-    if (p.attackFrame > 0 && p.attackType) { const ia = atkData(p).iasa; if (ia && p.attackFrame >= ia && (inp.jumpPressed || inp.attackPressed || inp.specialPressed || inp.shieldPressed)) { p.attackFrame = 0; p.attackType = null; p.heavy = false; } }
+    if (p.attackFrame > 0 && p.attackType) { const ia = atkData(p).iasa; if (ia && p.attackFrame >= ia && (inp.jumpPressed || inp.attackPressed || inp.specialPressed || inp.shieldPressed)) endAttack(p); }
   const attacking = p.attackFrame > 0;
   const mx = inp.move;
 
@@ -1655,7 +1656,7 @@ function controlPlayer(p, inp) {
   if (inp.jumpPressed && p.onGround && attacking && p.attackType) {
     const jc = atkData(p).jumpCancel;
     if (jc && p.attackFrame >= jc[0] && p.attackFrame <= jc[1]) {
-      p.attackFrame = 0; p.attackType = null; p.heavy = false; p.jumpsquat = 1; p.shielding = false;
+      endAttack(p); p.jumpsquat = 1; p.shielding = false;
     }
   }
   if (inp.jumpPressed && p.onGround && p.jumpsquat === 0 && !attacking && !p.pending) {
@@ -1808,7 +1809,7 @@ function actionData(p, type) { return Object.assign({}, ACTIONS[type], p.s && p.
 
 function startAction(p, type, opts = {}) {
   p.action = Object.assign({ type, t: 0, dur: actionData(p, type).dur }, opts);
-  p.pending = null; p.shielding = false; p.attackFrame = 0; p.jumpsquat = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.dashT = 0; p.running = false;
+  p.pending = null; p.shielding = false; endAttack(p); p.jumpsquat = 0; p.dashT = 0; p.running = false;
 }
 function isIntangible(p) {
   if (p.intangible > 0) return true;
@@ -2361,7 +2362,7 @@ function respawn(p) {
   p.hitstun = 0;
   p.tumble = false;
   p.fastFalling = false;
-  p.helpless = false; p.attackFrame = 0; p.attackType = null; p.jumps = 1 + p.s.airJumps; p.pending = null;
+  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null;
   p.action = null; p.ledge = false; p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
   if (p.grabInfo) releaseGrab(p, false);
   startAction(p, 'respawn');
@@ -2706,7 +2707,7 @@ function simStep() {
       p.attackFrame++;
       if (p.attackFrame > total) {
         if (p.attackType === 'uspecial' && !p.onGround) p.helpless = true;
-        p.attackFrame = 0; p.attackType = null; p.heavy = false;
+        endAttack(p);
       }
     }
 
@@ -2800,7 +2801,7 @@ function simStep() {
       if (canGrab) {
         p.ledge = true; p.x = edgeX + side * 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.jumps = p.s.airJumps;
         p.wallJumped = false; p.ledgeGrabs = (p.ledgeGrabs || 0) + 1;
-        p.fastFalling = false; p.hitstun = 0; p.tumble = false; p.helpless = false; p.attackFrame = 0; p.attackType = null;
+        p.fastFalling = false; p.hitstun = 0; p.tumble = false; p.helpless = false; endAttack(p);
         p.action = null; p.pending = null; p.ledgeT = 0; p.facing = -side;
         p.intangible = LEDGE_INV;   // Melee: 7-frame catch + 30 frames on every grab
       }
