@@ -1,3 +1,9 @@
+## 2026-12-13T17:34:20-06:00 [REVIEW] verify run, reviewed 8268c8e
+- Health OK, tests 831/831 (todo 0/6); no DEV_RULES violations.
+- Verified M3-STAT-01b (f8bad15); section 263 promoted to check(), pass-order line removed. No failures.
+- Rejected edits/rejected/20261213-231604-M3-STAT-01b.md: spec fault (a `//` comment in a piece-of-line replacement), already worked around by the applied -2 file; no open spec has the same hazard.
+- Lanes: Benjamin M3-STAT-01c and Lucas M3-SAVE-02b / M3-AUD-04b still open; nothing moved from the Backlog. 2 [READY] left. M1-ENG-02e still needs the spec run.
+
 ## 2026-12-13T17:17:43-06:00 [IMPLEMENT] M3-STAT-01b
 - Added SAVE_STATS constant and updated sanitizeSave to persist kos, falls, sds, dealt, taken from q.stats
 - showOver now accumulates match stats into saveData for human players

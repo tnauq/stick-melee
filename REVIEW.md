@@ -1,10 +1,10 @@
 # Stick Melee Review
-Reviewed commit: eca8ae9   Review time: 2026-12-13T16:33:13-06:00   Run: verify
+Reviewed commit: 8268c8e   Review time: 2026-12-13T17:34:20-06:00   Run: verify
 Last spec run: 98b8490
-Health: OK (index.html 3552 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 830/830 (node tests/sim.js; todo 0/7)
+Health: OK (index.html 3553 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 831/831 (node tests/sim.js; todo 0/6)
 Roadmap: M0 49/50, M1 128/129, M2 0/70, M3 2/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 98b8490: none (no index.html change since the 2adb559 review).
+DEV_RULES violations since 98b8490: none (index.html changed only through apply-edits: f8bad15, M3-STAT-01b).
 Needs spec run: item 51 (M1-ENG-02e) conflicts with the M1-CPU-07b / 07c checks; do not resubmit it until respecified.
 Backlog short: 2 [READY] of 10. Every other open item is blocked: M2 needs M2-ENG-01 (module split, deps M1-ENG-02, whose ledge and grab families are left), and most of M3 needs M3-ENG-01 (N players, deps M2-ENG-01). Unblocked work outside this pass: M0-INPUT-03 (reviewer plan in its ROADMAP status, Harper drafts part a first) and the M1-ENG-02 ledge / grab families (Harper drafts). Those are "Next for Harper"; the next spec run turns them into [READY] items.
 
@@ -12,13 +12,14 @@ Backlog short: 2 [READY] of 10. Every other open item is blocked: M2 needs M2-EN
 | Item | Status | Evidence |
 | --- | --- | --- |
 | 51 M1-ENG-02e | FAILED (rejected 16:17, nothing applied): needs spec run | Re-applied on a scratch copy: 828/830; M1-CPU-07b D9 0 and D10 0 combos of 24 (need 8-22 and >= 15), M1-CPU-07c BS 0 and SB 0 of 12 (need >= 8). The edit follows the 4 spec blocks. |
+| 55 M3-STAT-01b | VERIFIED (f8bad15) | Diff matches the 3 spec blocks, no test-only code. Section 263 passed and is promoted to check(); 831/831. The first submission (231604, not applied, script did not parse) was a spec fault: block 3 replaced a piece of showOver's line with a trailing `//` comment, which commented out the rest of the line. The implementer fixed it by replacing the whole line. No open item has this hazard (56 blocks 2, 4, 5 add no comment). |
 | 54 M3-STAT-01a | VERIFIED (c701103) | Diff matches the 7 spec blocks, no test-only code. Section 262 first printed TODO-FAIL (stocks 4, falls 0): test bug, its KO was placed during the jab's hitlag, which skips the blast-zone check. With `hitstop: 0` in the KO helper it passes (jab 5 dealt/taken, KO 1 / fall 1, credit cleared at update 70, pummel 3). Promoted to check(). Same guard added to the KO setups of sections 263 / 265. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M3-STAT-01b, M3-STAT-01c (items 55-56, a chain; item 54 is done); Lucas = M3-SAVE-02b, M3-AUD-04b (items 52-53, independent; item 51 is held for the spec run); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. The daily cap (16, owner decision 35) has 3 items left for 2026-12-13: take items 55, 52, 53 first.
+Lanes: Benjamin = M3-STAT-01c (item 56; items 54-55 are done); Lucas = M3-SAVE-02b, M3-AUD-04b (items 52-53, independent; item 51 is held for the spec run); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. The daily cap (16, owner decision 35) has 2 items left for 2026-12-13: take items 52, 53 first.
 Base: 98b8490 (every SEARCH text of items 51-56 and of [READY] 125-126 that quotes today's index.html was checked with `grep -cF` (multi-line ones with a script) at 98b8490: each occurs once; texts that quote an earlier item's new line (items 55, 56, 126) are marked as such; chunk names checked against view/MAP.md). Edit sites: item 51 = onLand (first line, the aerial-landing `if`, the plain-landing line) + simStep's `const was` line; item 52 = #controls Reset / Back row, MENU_ITEMS.controls, after the c-autoLC bindTap; item 53 = refreshMenu's m-sound line, the m-sound bindTap; items 54-56 = applyHit's head and `victim.hp` line, the pummel, simStep's hitstun countdown and stock loss, respawn, restartMatch, sanitizeSave, showOver, 2 other onLand lines. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-50 and 54 are DONE and verified: do not resubmit them. Open this pass: 52, 53, 55, 56 (51 is held).
+Items 1-50, 54 and 55 are DONE and verified: do not resubmit them. Open this pass: 52, 53, 56 (51 is held).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -272,18 +273,10 @@ Items 1-50 and 54 are DONE and verified: do not resubmit them. Open this pass: 5
 ### 54. M3-STAT-01a: DONE c701103 (verified at verify run 2adb559; do not resubmit) - per-player match stats and KO credit in the sim
 - Lane: Benjamin | DONE. Its `p.stats`, `creditHit`, `lastHitBy` are what items 55 and 56 build on.
 
-### 55. M3-STAT-01b: lifetime KOs / falls / SDs / damage per fighter in saveData (ROADMAP M3-STAT-01, part b; spec run 98b8490; section 263)
-- Lane: Benjamin | After: none (M3-STAT-01a is done)
-- Why: section 263 at 98b8490: `sanitizeSave` keeps only v / played / wins; `showOver` adds nothing from the match. After item 54 every player has `p.stats`.
-- Change (3 blocks):
-  1. `view/index-08.txt`. SEARCH `function sanitizeSave(raw) {   // M3-SAVE-01b` -> REPLACE with `const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken'];   // M3-STAT-01b (exact; the save file's key order)` + newline + the SEARCH line unchanged.
-  2. `view/index-08.txt`, sanitizeSave (2 whole lines, 2 spaces each). SEARCH `  if (!raw || typeof raw !== 'object') return { v: 1, played: zero(), wins: zero() };` + newline + `  return { v: 1, played: clean(raw.played), wins: clean(raw.wins) };` -> REPLACE with `  const out = { v: 1 }; for (const k of SAVE_STATS) out[k] = clean(raw && typeof raw === 'object' ? raw[k] : null);   // M3-STAT-01b` + newline + `  return out;`
-  3. `view/index-12.txt`, showOver (a piece of one line). SEARCH `saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++;` -> REPLACE with `saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++; if (q.stats) for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken']) saveData[k][q.fighter] += Math.round(q.stats[k]);   // M3-STAT-01b`
-- Pitfall: (a) `clean(null)` already returns all zeros, so an old sm.save loads with zeros for the new keys; (b) round dealt / taken when adding (37.6 -> 38), the save holds integers; (c) CPUs and training stay uncounted (the surrounding code already returns for them); (d) keep `v: 1` first.
-- Done when: section 263's `M3-STAT-01b:` TODO line passes; section 258 keeps passing (it now compares only v / played / wins). G1, G8.
+### 55. M3-STAT-01b: DONE f8bad15 (verified at verify run 8268c8e; do not resubmit) - lifetime KOs / falls / SDs / damage per fighter in saveData
 
 ### 56. M3-STAT-01c: play time and L-cancel rate per fighter (ROADMAP M3-STAT-01, part c; spec run 98b8490; section 265)
-- Lane: Benjamin | After: M3-STAT-01b
+- Lane: Benjamin | After: none (M3-STAT-01b is done)
 - Why: section 265 at 98b8490: `p.lcancels` counts L-cancels but nothing counts the aerial landings that could have been L-cancelled outside training, and no play time is saved. ROADMAP M3-STAT-01 lists play time and L-cancel rate.
 - Change (5 blocks):
   1. `view/index-08.txt` (item 55's line). SEARCH `const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken'];` -> REPLACE with `const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken', 'secs', 'lcTry', 'lcOk'];`

@@ -7518,7 +7518,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   }));
   const want = { v: 1, played: Object.assign({}, Z, { zip: 3 }), wins: Object.assign({}, Z, { zip: 1 }), kos: Object.assign({}, Z, { stick: 4 }), falls: Z, sds: Z, dealt: Z, taken: Z };
   const s = R && R.game && R.game.save;
-  todo('M3-STAT-01b: sanitizeSave adds kos / falls / sds / dealt / taken per fighter (non-negative integers, else 0; an old sm.save loads with zeros); at game over each human fighter\'s p.stats are added (dealt / taken rounded) and stored: zip with stats {kos 2, falls 1, sds 1, dealt 37.6, taken 12.2} beating a CPU brick saves zip kos 2, falls 1, sds 1, dealt 38, taken 12 and nothing for brick',
+  check('M3-STAT-01b: sanitizeSave adds kos / falls / sds / dealt / taken per fighter (non-negative integers, else 0; an old sm.save loads with zeros); at game over each human fighter\'s p.stats are added (dealt / taken rounded) and stored: zip with stats {kos 2, falls 1, sds 1, dealt 37.6, taken 12.2} beating a CPU brick saves zip kos 2, falls 1, sds 1, dealt 38, taken 12 and nothing for brick',
     !!R && R.old === JSON.stringify(want) && R.game.state === 'gameOver' && !!s && s.played.zip === 1 && s.kos && s.kos.zip === 2 && s.falls.zip === 1 && s.sds.zip === 1 && s.dealt.zip === 38 && s.taken.zip === 12 &&
     s.kos.brick === 0 && s.dealt.brick === 0, JSON.stringify(R));
 }

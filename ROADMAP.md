@@ -2411,7 +2411,7 @@ spec: Export a JSON file (settings, save, profiles; replays optional as a separa
 done when: browser-check: export, clear storage, import, all data back.
 
 ### M3-STAT-01 Records and stats
-status: ASSIGNED 98b8490 (part a DONE c701103, verified at verify run 2adb559, section 262; parts a-c = REVIEW items 54-56, Benjamin chain, sections 262 / 263 / 265: p.stats + KO credit, lifetime kos / falls / sds / damage in saveData, play time + L-cancel rate; left: tech rate, most-used move, records per mode, the Records screen (after M3-UI-02)) Earlier: TODO
+status: ASSIGNED 98b8490 (part a DONE c701103, verified at verify run 2adb559, section 262; part b DONE f8bad15, verified at verify run 8268c8e, section 263; parts a-c = REVIEW items 54-56, Benjamin chain, sections 262 / 263 / 265: p.stats + KO credit, lifetime kos / falls / sds / damage in saveData, play time + L-cancel rate; left: tech rate, most-used move, records per mode, the Records screen (after M3-UI-02)) Earlier: TODO
 area: stats   deps: M3-SAVE-01   size: M
 why: Melee's Data screen: per-fighter usage, KOs, falls, etc.
 spec: Lifetime stats per fighter and per profile: matches, wins, KOs, falls, SDs, damage dealt/taken, play time, L-cancel rate, tech rate, most-used move. Records per mode. A Records screen.
