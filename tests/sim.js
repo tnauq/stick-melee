@@ -6798,7 +6798,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   });
   const dtN = L => { const o = {}; for (let k = 0; k < 24; k++) { const r = dtRun(L, k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
   const D8 = dtN(8), D9 = dtN(9), D10 = dtN(10);
-  todo('M1-CPU-07b: holding a grabbed Stick at 25-50%, a level 10 CPU down-throws and lands a 2nd hit while the victim is still in hitstun in >= 15 / 24 trials and a level 9 CPU in 8-22 / 24; CPU_DTCOMBO is [0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0.9], DTC_LO 25, DTC_HI 50',
+  check('M1-CPU-07b: holding a grabbed Stick at 25-50%, a level 10 CPU down-throws and lands a 2nd hit while the victim is still in hitstun in >= 15 / 24 trials and a level 9 CPU in 8-22 / 24; CPU_DTCOMBO is [0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0.9], DTC_LO 25, DTC_HI 50',
     (D10.combo || 0) >= 15 && (D9.combo || 0) >= 8 && (D9.combo || 0) <= 22 && !D10.err && !D9.err && JSON.stringify(tryVal(() => boot().opt('CPU_DTCOMBO'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0.9]) && tryVal(() => boot().opt('DTC_LO')) === 25 && tryVal(() => boot().opt('DTC_HI')) === 50, JSON.stringify({ D9, D10 }));
   check('M1-CPU-07b (guard): a level 8 CPU in the same setup lands a dthrow follow-up in hitstun in <= 8 / 24 trials (random throws and neutral attacks only)', (D8.combo || 0) <= 8 && !D8.err, JSON.stringify(D8));
 }

@@ -1,3 +1,9 @@
+## 2026-12-12T18:32:23-06:00 [REVIEW] verify run, reviewed 4be40be
+- Health OK (index.html 3434 lines, `REVIEWER=1 bash tools/check.sh` OK), no DEV_RULES violations; tests 805/805 after promotion.
+- Verified M1-CPU-07b (9d17443; section 235, section 200 holds): promoted to check(), removed from tools/pass-order.txt; M1-CPU-07c no longer waits on it (its 2 SEARCH texts each occur once).
+- No rejected edit files. Both lanes have open items (Benjamin M1-CPU-07c; Lucas M1-INP-02d, 02e), so nothing moved from the Backlog; Lucas delivered nothing in the last implementer run.
+- 2 [READY] left (115, 116). For the spec run: proposals/M1-ENG-02b.md waits for review; the Backlog is at 2 of 6.
+
 ## 2026-12-12T18:20:40-06:00 [IMPLEMENT] M1-CPU-07b
 - Added CPU_DTCOMBO table and DTC_LO/DTC_HI constants for down-throw combo dice
 - CPU at level >=9 dices once per grab to force down-throw then short-hop nair while target in hitstun (25-50%)
