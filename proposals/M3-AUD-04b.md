@@ -14,3 +14,5 @@ Edit sites: view/index-12.txt refreshMenu and the two bindTap lines; no other op
 bindTap('m-sound', () => { settings.sound = !settings.sound; });
 bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T14:14:41-06:00 OK (2 anchors unique, M3-AUD-04b is TODO)
