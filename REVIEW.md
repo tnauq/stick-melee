@@ -1,23 +1,23 @@
 # Stick Melee Review
-Reviewed commit: fd4b565   Review time: 2026-12-13T12:34:27-06:00   Run: verify
+Reviewed commit: 51ca586   Review time: 2026-12-13T13:32:27-06:00   Run: verify
 Last spec run: 6cf8881
-Health: OK (index.html 3530 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 828/828 (node tests/sim.js; todo 0/1: item 49)
+Health: OK (index.html 3547 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 829/829 (node tests/sim.js; todo 0/0)
 Roadmap: M0 49/50, M1 128/129, M2 0/70, M3 2/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 650f8d9: none (index.html changed only by apply-edits 8aa4a63 / 7d57b97).
-Needs spec run: Benjamin empty (Backlog 0 [READY]; Lucas has no next item after 49). Draft proposals/M1-ENG-02e.md (CI OK) waits for review. Seam from item 50: importSave writes sm.save but leaves `saveData` in memory unchanged, so the next game over overwrites the imported counters (importSave has no UI caller yet).
+DEV_RULES violations since 650f8d9: none (index.html changed only by apply-edits d8be42c / 7739219).
+Needs spec run: Benjamin empty, Lucas empty (Backlog 0 [READY]). Drafts proposals/M1-ENG-02e.md and proposals/M3-SAVE-02b.md (both CI OK) wait for review. Seam from item 50: importSave writes sm.save but leaves `saveData` in memory unchanged, so the next game over overwrites the imported counters (importSave has no UI caller yet; matters for draft M3-SAVE-02b).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
 | 50 M3-SAVE-01b | VERIFIED 7d57b97 | Diff = the spec's 2 blocks, no test-only code. Section 258 passes (now a check()): zip played 2 / won 1, corrupt key loads as zeros, failed write says "storage full". |
-| 49 M3-AUD-04a | REJECTED, fixed (reviewer side) | 20261213-181242: block 3 SEARCH found 2 times because block 1 had already inserted that line. Also 3 old checks (section 50) still required 2 contexts. Spec order and tests fixed; the rejected blocks with block 1 moved last pass 828/828 + section 256 on a scratch copy. |
+| 49 M3-AUD-04a | VERIFIED 7739219 | Diff = the spec's 8 blocks, no test-only code. Section 256 passes (now a check()): 1 context, 0 gains direct to destination, 39 SFX gains on buses.sfx, bus gains [1, 0, 0.4, 1], 202 music notes. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = none (Needs spec run); Lucas = 49 M3-AUD-04a; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = none, Lucas = none (both Needs spec run); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time.
 Base: 6cf8881 (every SEARCH text of items 45-48 and of [READY] 123-124; item 49 rechecked at 1b01fbb checked with `grep -cF` (multi-line ones with a script) at 6cf8881: each occurs once; chunk names checked against view/MAP.md). Edit sites: item 45 = startAction, applyHit's 2 shield lines, commandGrab, the soft-platform drop, the 2 jump lines in controlPlayer, simStep's attack and leave-ground lines; item 46 = the CPU_WDOOS line and 2 places in cpuThink; item 47 = the #controls HTML, refreshControls, MENU_ITEMS.controls, the c-reset bindTap; item 48 = after saveSettings. No two items touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants RDAD-2 / R634-3 and sections 242 / 251, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-48 and 50 are DONE and verified: do not resubmit them. Open this pass: 49.
+Items 1-50 are DONE and verified: do not resubmit them. Open this pass: none.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -220,21 +220,7 @@ Items 1-48 and 50 are DONE and verified: do not resubmit them. Open this pass: 4
   4. `view/index-12.txt`. SEARCH `bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindSet]; bindCapture = null; refreshControls(); });` -> REPLACE with that line followed by 3 lines, one per button: `bindTap('c-shieldT', () => { settings.shieldToggle = !settings.shieldToggle; refreshControls(); });   // M3-A11Y-04d` and the same for `c-chargeT` / `settings.chargeToggle` and `c-autoLC` / `settings.autoLCancel`
 - Pitfall: (a) bindTap's wrapper calls refreshMenu() and saveSettings() but not refreshControls(), so each handler calls refreshControls() itself (else the label stays stale); (b) exact labels: "Shield: Hold" / "Shield: Toggle", "Charge: Hold" / "Charge: Toggle", "Auto L-cancel: Off" / "Auto L-cancel: On"; (c) leave the settings' defaults absent (= off) and sanitizeSettings unchanged; (d) do not touch the title HTML.
 - Done when: section 254's `M3-A11Y-04d:` TODO line passes; `node tools/browser-check.js` (reviewer) shows "keys screen buttons outside: []" at 844x390 and 667x375. Sections 238 (pad capture on the KEYS screen), 247-249 keep passing. G1, G3, G4 (pad: the 3 ids are in MENU_ITEMS.controls), G8.
-### 49. M3-AUD-04a: one AudioContext for music and SFX with gain buses (ROADMAP M3-AUD-04, part a; Harper's draft proposals/done/M3-AUD-04.md, rewritten at spec run 6cf8881; section 256).
-- Lane: Lucas | After: none (MUSIC / SFX / sanitizeSettings' last line; no open item touches them). All 8 SEARCH texts occur once at 1b01fbb.
-- Why: section 256 at 6cf8881: a session constructs 2 AudioContexts (MUSIC and SFX each make one; iOS limits them) and every sound connects straight to `destination`; `settings.vol` and `AUDIO` do not exist. ROADMAP: one context, master / music / SFX / announcer buses, volume 0-100 per bus.
-- RESUBMIT (rejected 20261213-181242): **put block 1 (the AUDIO module) LAST in the edit file**, in the order 2, 3, 4, 5, 6, 7, 8, 1. Blocks apply one after another, and AUDIO contains block 3's SEARCH line, so inserting it first makes block 3 match twice. The block texts in your rejected file were otherwise right: resubmit them unchanged in the new order.
-- Change (8 blocks, all `view/index-08.txt`):
-  1. SEARCH `const MUSIC = (() => {` -> REPLACE with a new module `AUDIO` (exact name) followed by that line. `const AUDIO = (() => { ... return { ctx, buses }; })();` where `buses` is one object (exact keys `master`, `music`, `sfx`, `voice`), filled on the first `ctx()` call, and `ctx()`: if no context yet, find `window.AudioContext || window.webkitAudioContext` (missing -> return null), make the context in a try / catch (failure -> null), `buses.master = ac.createGain()` connected to `ac.destination`, then `music`, `sfx`, `voice` each a gain connected to `buses.master`; every call then resumes a suspended context (`if (ac.state === 'suspended' && ac.resume) ac.resume();`), sets each bus `gain.value = (v == null ? 100 : v) / 100` with `v = (settings.vol || {})[key]`, and returns the context. Comment: `// M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)`.
-  2. MUSIC (3 whole lines, 6 spaces each). SEARCH `      const C = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);` + newline + `      if (!C) return null;` + newline + `      try { ac = new C(); out = ac.createGain(); out.connect(ac.destination); } catch (e) { ac = null; return null; }` -> REPLACE with `      ac = AUDIO.ctx(); if (!ac) return null;` + newline + `      out = ac.createGain(); out.connect(AUDIO.buses.music);`
-  3. MUSIC (4 spaces). SEARCH `    if (ac.state === 'suspended' && ac.resume) ac.resume();` -> REPLACE with `    AUDIO.ctx();   // resumes the context and applies settings.vol`
-  4. SFX (3 whole lines, 6 spaces each). SEARCH the same two `const C` / `if (!C)` lines + newline + `      try { ac = new C(); } catch (e) { return null; }` -> REPLACE with `      ac = AUDIO.ctx(); if (!ac) return null;`
-  5. SFX (4 spaces). SEARCH `    if (ac.state === 'suspended') ac.resume();` -> REPLACE with `    AUDIO.ctx();`
-  6. tone. SEARCH `    o.connect(g).connect(a.destination); o.start(t); o.stop(t + dur + 0.02);` -> REPLACE with `    o.connect(g).connect(AUDIO.buses.sfx); o.start(t); o.stop(t + dur + 0.02);`
-  7. noise. SEARCH `    src.connect(f).connect(g).connect(a.destination); src.start(t); src.stop(t + dur + 0.02);` -> REPLACE with `    src.connect(f).connect(g).connect(AUDIO.buses.sfx); src.start(t); src.stop(t + dur + 0.02);`
-  8. sanitizeSettings (2 spaces). SEARCH `  if (typeof raw.shieldToggle === 'boolean') out.shieldToggle = raw.shieldToggle;   // M3-A11Y-04a (default absent = off)` -> REPLACE with that line followed by `  out.vol = {}; for (const k of ['master', 'music', 'sfx', 'voice']) { const v = raw.vol && raw.vol[k]; out.vol[k] = typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 100; }   // M3-AUD-04a: percent per bus`
-- Pitfall: (a) do not add `vol` to SETTINGS_DEFAULTS (Object.assign would share one nested object); sanitizeSettings builds a fresh one; (b) MUSIC's own `out` gain keeps its value (`MUSIC_VOLS[settings.music] * 0.25 * duck`): the bus multiplies it; `settings.music` / `settings.sound` stay as they are; (c) SFX keeps creating `noiseBuf` once, right after its first `AUDIO.ctx()`; (d) the unlock calls in tap / key handlers stay, so the one context still starts inside a gesture (section 50).
-- Done when: section 256's `M3-AUD-04a:` TODO line passes. Sections 49-54 (music, title tune, KO sting / duck, gesture start: 1 context once AUDIO exists) and 69 keep passing. G1, G8.
+### 49. M3-AUD-04a: DONE 7739219 (verified at this verify run; do not resubmit) - one AudioContext with gain buses
 
 ### 50. M3-SAVE-01b: DONE 7d57b97 (verified at this verify run; do not resubmit) - saveData in sm.save
 
@@ -252,7 +238,7 @@ Items 1-48 and 50 are DONE and verified: do not resubmit them. Open this pass: 4
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 0**. Needs spec run: Backlog empty, Benjamin lane empty.
+**[READY] count: 0**. Needs spec run: Backlog empty, Benjamin and Lucas lanes empty.
 123. M3-AUD-04a: moved to the pass as item 49 (verify run at 1b01fbb).
 124. M3-SAVE-01b: moved to the pass as item 50 (verify run at 650f8d9).
 117. M4-REL-05a: moved to the pass as item 40 (verify run at cc13fc6).

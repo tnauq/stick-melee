@@ -7314,7 +7314,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     const S = g.opt('sanitizeSettings'); const sv = S && S({ vol: { master: 250, music: -5, sfx: 37.6, voice: 'x' } }).vol, sd = S && S({}).vol;
     return { ctxs: A.ctxs, vol0, toMaster, masterOut, musicIn, sfxIn, direct, gv, notes, sv, sd };
   });
-  todo('M3-AUD-04a: a session (title tune, menu taps, 15 s of play with music and SFX) creates exactly 1 AudioContext; AUDIO.buses music / sfx / voice feed master, master feeds the destination, nothing else does; the music gain feeds buses.music, SFX gains feed buses.sfx; settings.vol defaults to 100 each, sanitizeSettings clamps to integers 0-100; each bus gain = vol / 100 after the next update / sound',
+  check('M3-AUD-04a: a session (title tune, menu taps, 15 s of play with music and SFX) creates exactly 1 AudioContext; AUDIO.buses music / sfx / voice feed master, master feeds the destination, nothing else does; the music gain feeds buses.music, SFX gains feed buses.sfx; settings.vol defaults to 100 each, sanitizeSettings clamps to integers 0-100; each bus gain = vol / 100 after the next update / sound',
     !!R && R.ctxs === 1 && R.vol0 === JSON.stringify({ master: 100, music: 100, sfx: 100, voice: 100 }) && R.toMaster && R.masterOut && R.musicIn === 1 && R.sfxIn >= 5 && R.direct === 0 &&
     JSON.stringify(R.gv) === JSON.stringify([1, 0, 0.4, 1]) && R.notes >= 60 && JSON.stringify(R.sv) === JSON.stringify({ master: 100, music: 0, sfx: 38, voice: 100 }) &&
     JSON.stringify(R.sd) === JSON.stringify({ master: 100, music: 100, sfx: 100, voice: 100 }), JSON.stringify(R));

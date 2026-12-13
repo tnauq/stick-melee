@@ -2515,7 +2515,7 @@ spec: Countdown, GO, GAME, fighter name on select, the winner's name, "New recor
 done when: a stubbed `speechSynthesis` receives the expected phrases in a scripted match.
 
 ### M3-AUD-04 Single AudioContext and mixer
-status: ASSIGNED 1b01fbb (open: 49 = M3-AUD-04a AUDIO with buses master / music / sfx / voice, settings.vol, Lucas, section 256; part b = volume buttons, Next for Harper)
+status: TODO (part a M3-AUD-04a DONE 7739219, verified verify run at 51ca586, section 256: one AudioContext, master / music / sfx / voice buses, settings.vol; part b = volume buttons, Next for Harper)
 area: audio   deps: M0-AUDIO-01   size: S
 why: 2 AudioContexts (SFX + music) can fail on iOS. A mixer with master/music/SFX/announcer buses is cleaner.
 spec: One AudioContext with 4 gain buses. Unlock inside a user gesture (as now). Volume sliders 0-100 per bus.
