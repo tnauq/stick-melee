@@ -12,3 +12,5 @@ function saveSettings() { try { localStorage.setItem(SAVE_KEYS.settings, JSON.st
 <<<<<<< ANCHOR view/index-08.txt
 const SAVE_KEYS = { settings: 'sm.settings', save: 'sm.save', profiles: 'sm.profiles' };   // M3-SAVE-01a (exact); sm.save / sm.profiles are filled by later parts
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T05:15:24-06:00 OK (2 anchors unique, M3-SAVE-02 is TODO)
