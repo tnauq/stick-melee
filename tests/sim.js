@@ -7087,7 +7087,7 @@ function acLandAt(fighter, move, L, heavy = false) {
 // Spec: `const VERSION = '0.1.0'` (semantic version, exact name); the title h1 holds `<small id="m-ver">`, which refreshMenu fills with 'v' + VERSION.
 {
   const R = tryVal(() => { const g = boot(1280, 720, { noStart: true }); tryVal(() => g.opt('refreshMenu')()); return { ver: g.opt('VERSION'), text: g.el('m-ver').textContent, inH1: /<h1>STICK MELEE <small id="m-ver"[^>]*><\/small><\/h1>/.test(html) }; });
-  todo('M4-REL-05a: VERSION is a semantic version string (x.y.z), the title h1 holds <small id="m-ver"> and refreshMenu writes "v" + VERSION into it',
+  check('M4-REL-05a: VERSION is a semantic version string (x.y.z), the title h1 holds <small id="m-ver"> and refreshMenu writes "v" + VERSION into it',
     !!R && typeof R.ver === 'string' && /^\d+\.\d+\.\d+$/.test(R.ver) && R.text === 'v' + R.ver && R.inH1, JSON.stringify(R));
 }
 

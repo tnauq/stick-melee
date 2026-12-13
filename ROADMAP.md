@@ -1098,7 +1098,7 @@ spec: Group the global constants in one `CONST` object. Each fighter's stats in 
 done when: grep finds no inline physics literal in `update()` except 0, 1 and −1.
 
 ### M1-ENG-02 State machine table
-status: ASSIGNED 0ee7808 (M1-ENG-02b DONE c6af681; part 2 by family, reviewer plan: each family gets an exit function and its invariants in the fuzz; the guard invariants (state in STATES, no ledge on the ground, no shield with an attack / action / in the air, no jumpsquat in the air, ...) all hold at 0ee7808, section 242 check. M1-ENG-02b movement family exit at the end of simStep = Lucas, REVIEW item 37, section 242 TODO; M1-ENG-02c attack family endAttack(p) = [READY] Backlog 121, section 251; then defense / hit / ledge / grab families, one per pass (Harper drafts M1-ENG-02d next).) Earlier: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement) Owner decision 34a: complete in M1.
+status: ASSIGNED 1887e79 (open: 42 = M1-ENG-02c, Lucas, section 251. M1-ENG-02b DONE c6af681; part 2 by family, reviewer plan: each family gets an exit function and its invariants in the fuzz; the guard invariants (state in STATES, no ledge on the ground, no shield with an attack / action / in the air, no jumpsquat in the air, ...) all hold at 0ee7808, section 242 check. M1-ENG-02b movement family exit at the end of simStep = Lucas, REVIEW item 37, section 242 TODO; M1-ENG-02c attack family endAttack(p) = REVIEW item 42, section 251; then defense / hit / ledge / grab families, one per pass (Harper drafts M1-ENG-02d next).) Earlier: TODO (part 1 DONE 08172bd: STATES + deriveState + p.state at the end of simStep, verified review 08172bd, section 148; part 2 next: one state family authoritative per pass, starting with movement) Owner decision 34a: complete in M1.
 area: eng   deps: -   size: L
 why: Player states are spread across flags (`action`, `attackType`, `ledge`, `helpless`, `hitstun`, `tumble`, `jumpsquat`, `pending`, `shielding`...). Adding 13 fighters on top of flags will produce impossible combinations.
 spec: A single `p.state` (exact) string from a documented list, with entry/exit functions and a transition table that lists which inputs each state accepts. Flags that remain must be derived or orthogonal (timers, counters). Migrate incrementally: one family of states per pass (movement, attacks, defense, hit, ledge, grab).
@@ -2850,7 +2850,7 @@ spec: A zip of the static site (the reviewer writes `tools/package.sh` producing
 done when: the zip runs from a local static server with no 404s; `release/itch.md` exists; the owner confirms the upload (CHANGELOG `[MANUAL]`).
 
 ### M4-REL-05 Versioning and changelog for players
-status: ASSIGNED cc13fc6 (open: 40 = M4-REL-05a, Lucas, section 246; PATCHNOTES.md (player-facing) and the v1.0.0 tag are reviewer / owner work at release) Earlier: TODO
+status: TODO (part a DONE ab83ce5; left: PATCHNOTES.md (player-facing) and the v1.0.0 tag are reviewer / owner work at release) Earlier: TODO
 area: release   deps: -   size: S
 spec: Semantic version in a constant (`VERSION`), shown on the title. A player-facing `PATCHNOTES.md` (short, by version) separate from the agent CHANGELOG. The deploy workflow tags releases `v1.0.0` etc.
 done when: the title shows the version; the tag exists for 1.0.
