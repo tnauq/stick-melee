@@ -1,3 +1,9 @@
+## 2026-12-13T10:20:47-06:00 [IMPLEMENT] M3-SAVE-02a
+- Added exportSave() that returns a JSON string of app, version, settings, save and profiles (with safe localStorage reads)
+- Added importSave(text) that validates, sanitizes settings in place, updates save/profiles keys, refreshes menu and returns true on success
+- TODO: M3-SAVE-02a: exportSave and importSave exist; import of valid file replaces settings (sanitized) and save/profiles; bad input returns false and changes nothing
+- Deviation: none
+
 ## 2026-12-13T10:18:53-06:00 [IMPLEMENT] M1-ENG-02d
 - Added endShield(p) that clears shielding and shieldStun as the defense family's exit
 - Replaced all shield-ending clears with endShield calls in startAction, applyHit, commandGrab, platform drop, jump cancels, simStep attack and leave-ground
