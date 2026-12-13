@@ -18,3 +18,5 @@ function onLand(p, was) {
 function respawn(p) {
   const main = platforms[0], cx = main.x + main.w / 2, n = RESPAWN_POINTS.length, i0 = p.id % n;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T11:17:09-06:00 OK (3 anchors unique, M1-ENG-02e is TODO)
