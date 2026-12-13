@@ -116,6 +116,13 @@ function sampleP1Input(p, slot = 0) {
     grabPressed: grabHeld && !S.prevGrab,
     cstick, cstickHeld,
   };
+  if (settings.shieldToggle) {   // M3-A11Y-04a: a press toggles a latch; the latch ends when the shield ends any other way (OoS jump, hit, break, air)
+    const raw = p.input.shield;
+    if (raw && !S.prevRawShield) S.shieldOn = !S.shieldOn;
+    else if (S.shieldOn && S.shieldLatchT > 1 && !p.shielding) S.shieldOn = false;
+    S.shieldLatchT = S.shieldOn ? (S.shieldLatchT || 0) + 1 : 0;
+    S.prevRawShield = raw; p.input.shield = !!S.shieldOn;
+  }
   const shield = p.input.shield;
   const side = Math.abs(stickX) > STICK.smash ? Math.sign(stickX) : 0;
   const downNow = stickY > STICK.smash;
