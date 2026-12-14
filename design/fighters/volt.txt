@@ -1,0 +1,85 @@
+# Volt Kit Sheet
+
+Archetype: Spacie fast-faller / reflector (Fox/Falco-like). Weight 75. Wall-jump: yes. Air jumps: 1. Jumpsquat: 3. Power: 0.92. Gravity 1.4× Stick, fast-fall 1.5×, low traction, initial dash 11. Electric look: lightning-bolt zigzag lines, spiky hair.
+
+## Attributes (FIGHTERS fields)
+- name: Volt, desc: Fast-faller electric, quick pokes, reflector
+- weight: 75, power: 0.92
+- walk: 5.5, dash: 9.2, initialDash: 11
+- full: -16.5, short: -11.5, dj: -14.5
+- jumpsquat: 3, airJumps: 1, wallJump: true
+- gravity: 0.95, maxFall: 16.5, fastFall: 21.0, airMax: 5.4, airAccel: 0.70
+- line: 2.7, head: 14, look: electric, slideFriction: 0.90
+- actions: runbrake 14, runturn 17 (estimate low traction)
+
+## Ground Normals
+### Jab1
+Startup 2 / Active 2 / Recovery 8 / Total 12. Dmg 3, BKB 8, KBG 45, Angle 361. Pose: quick electric jab, zigzag spark. Hitboxes: hand dx12 dy0 r12, body dx34 dy22 r12, body dx18 dy-20 r10.
+### Jab2
+Startup 2 / Active 2 / Recovery 8 / Total 12. Dmg 3, BKB 10, KBG 50, Angle 361. Pose: follow-up cross. Hitboxes: hand dx18 dy4 r14, body dx30 dy10 r12.
+### Rapidjab
+Startup 2 / Active 1 / Recovery 4 / Total loop cycle 2. Dmg 1, BKB 4, KBG 20, Angle 361. Pose: rapid electric punches. Hitboxes: hand dx14 dy0 r13, body dx30 dy0 r12. Estimate from Zip.
+### Ftilt
+Startup 3 / Active 3 / Recovery 10 / Total 16. Dmg 7, BKB 6, KBG 95, Angle 361. Pose: stepping electric punch. Hitboxes: hand dx22 dy0 r14.
+### Utilt
+Startup 3 / Active 3 / Recovery 10 / Total 16. Dmg 6, BKB 24, KBG 115, Angle 85. Pose: upward electric elbow. Hitboxes: hand dx14 dy-4 r16.
+### Dtilt
+Startup 2 / Active 2 / Recovery 8 / Total 12. Dmg 6, BKB 18, KBG 65, Angle 20. Pose: low electric sweep. Hitboxes: foot dx0 dy-2 r10.
+### Dash Attack
+Startup 4 / Active 3 / Recovery 10 / Total 17. Dmg 7, BKB 28, KBG 55, Angle 45. Pose: spinning electric kick. Hitboxes: foot-ish.
+
+## Smashes
+### Fsmash
+Startup 6 / Active 4 / Recovery 14 / Total 24. Dmg 15, BKB 22, KBG 90, Angle 40. ChargeFrame 4. Pose: sweeping electric hook. Hitboxes: hand/body.
+### Usmash
+Startup 5 / Active 4 / Recovery 12 / Total 21. Dmg 13, BKB 30, KBG 95, Angle 85. Pose: rising electric headbutt. Hitboxes: body upward. Strong usmash target.
+### Dsmash
+Startup 5 / Active 4 / Recovery 14 / Total 23. Dmg 12, BKB 28, KBG 90, Angle 20. Pose: scissor electric kick. Hitboxes: body dx ±40 dy22 r18.
+
+## Aerials
+### Nair
+Startup 2 / Active 3 / Recovery 8 / Total 13. Dmg 9, BKB 18, KBG 95, Angle 361. Autocancel 6. LL ~8. Pose: sex-kick with sparks. Hitboxes: body dx0 dy-5 r34, dx20 dy0 r26.
+### Fair
+Startup 4 / Active 4 / Recovery 10 / Total 18. Dmg 10, BKB 8, KBG 95, Angle 35. Autocancel 8. LL ~10. Pose: multi-hit kicks. Hitboxes: hand dx20 dy0 r16.
+### Bair
+Startup 3 / Active 3 / Recovery 8 / Total 14. Dmg 9, BKB 8, KBG 95, Angle 35. Autocancel 10. LL ~8. Pose: fast kick KO. Hitboxes: hand dx-14 dy0 r16.
+### Uair
+Startup 3 / Active 3 / Recovery 8 / Total 14. Dmg 9, BKB 0, KBG 95, Angle 85. Autocancel 8. LL ~8. Pose: 2-hit flip. Hitboxes: body. KO 120-140 target.
+### Dair
+Startup 5 / Active 3 / Recovery 10 / Total 18. Dmg 8, BKB 12, KBG 85, Angle 270. Autocancel 10. LL ~10. Pose: drill. Hitboxes: body dx0 dy52 r18.
+
+## Specials (unique)
+### Nspecial (Dart Throw)
+Startup 4 / Active 2 / Recovery 10 / Total 16. Dmg 3 (air thin no hitstun / ground stronger flinch). Pose: throw dart projectile. Hitboxes: projectile thin. Rapid when tapped. Source: ROADMAP M2-FTR-VOLT.
+### Sspecial (Bolt Dash)
+Startup 4 / Active 4 / Recovery 10 / Total 18. Dmg 9, BKB 20, KBG 70, Angle 30, selfVel 14. Short-cancel. Pose: low dash with trail. Hitboxes: hand dx10 dy0 r14. Source: ROADMAP.
+### Uspecial (Charge Up)
+Startup 3 / Active 6 / Recovery 12 / Total 21. Dmg 6, rise 20, spin 1, autocancel 10. Angle 80 any direction after charge. Pose: charge then launch. Helpless after. Ledge-grabbable. 40-frame charge. Source: ROADMAP.
+### Dspecial (Shine)
+Startup 1 / Active 1 / Recovery 34 / Total 36. Dmg 5, BKB 80, KBG 0 fixed, Angle 361. Reflector x1.5, jump-cancellable frame 4. Pose: reflector bubble. Hitboxes: body small. Source: ROADMAP + Appendix F4.
+
+## Throws
+Grab reach ~50. Pummel 3%/24f.
+Fthrow: dmg 6, BKB 30, KBG 55, angle 40. Pose: quick toss.
+Bthrow: dmg 7, BKB 40, KBG 65, angle 130. Pose: flip.
+Uthrow: dmg 5, BKB 50, KBG 75, angle 85. Pose: combo starter.
+Dthrow: dmg 4, BKB 20, KBG 35, angle 75. Pose: chaingrab on Stick low %.
+Getup/ledge: standard fast (startup ~16, dmg 5-7). Taunt: electric pose, arms out with sparks.
+
+## Special-move states and edge cases
+- Shine: frame 1 hitbox, reflect x1.5, JC frame 4, fixed KB.
+- Dart: air no hitstun thin, ground flinch.
+- Uspecial charge any direction, high rise.
+- Wall jump yes. Fast-faller high gravity/fall speed, low traction for waveshine.
+- Electric look on body (zigzag lines, spiky hair).
+- Charge smashes standard.
+
+## Poses notes
+Idle: quick twitch, electric particles/zigzag. Crouch: low. Slide: body low with sparks. Thin lines (2.7), head 14, electric effects, distinct angles.
+
+## Done when (5 testable)
+1. Volt weight 75, jumpsquat 3, gravity ~0.95 (1.4x), fastFall 21, initialDash 11, wallJump true match estimates.
+2. Volt nspecial dart (air 3 dmg no hitstun, ground flinch); sspecial short-cancel dash.
+3. Volt dspecial shine frame 1, reflect x1.5, jump-cancellable frame 4, fixed KB; uspecial charge launch any dir.
+4. Volt wall jumps; waveshine possible with low traction; uair KO 120-140 target.
+5. Electric visual (look) on idle/attacks; KO percent lower due to weight 75.
