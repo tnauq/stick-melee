@@ -1,25 +1,26 @@
 # Stick Melee Review
-Reviewed commit: 8268c8e   Review time: 2026-12-13T17:34:20-06:00   Run: verify
+Reviewed commit: d756ae7   Review time: 2026-12-13T18:32:31-06:00   Run: verify
 Last spec run: 98b8490
-Health: OK (index.html 3553 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 831/831 (node tests/sim.js; todo 0/6)
+Health: OK (index.html 3570 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK; `node tools/browser-check.js` OK)
+Tests: 832/832 (node tests/sim.js; todo 0/5)
 Roadmap: M0 49/50, M1 128/129, M2 0/70, M3 2/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 98b8490: none (index.html changed only through apply-edits: f8bad15, M3-STAT-01b).
+DEV_RULES violations since 98b8490: none (index.html changed only through apply-edits: f8bad15, M3-STAT-01b; e838022, M3-SAVE-02b).
 Needs spec run: item 51 (M1-ENG-02e) conflicts with the M1-CPU-07b / 07c checks; do not resubmit it until respecified.
 Backlog short: 2 [READY] of 10. Every other open item is blocked: M2 needs M2-ENG-01 (module split, deps M1-ENG-02, whose ledge and grab families are left), and most of M3 needs M3-ENG-01 (N players, deps M2-ENG-01). Unblocked work outside this pass: M0-INPUT-03 (reviewer plan in its ROADMAP status, Harper drafts part a first) and the M1-ENG-02 ledge / grab families (Harper drafts). Those are "Next for Harper"; the next spec run turns them into [READY] items.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 52 M3-SAVE-02b | VERIFIED (e838022) | Diff matches the 3 spec blocks, no test-only code. Section 260 passed and is promoted to check(); 832/832. browser-check: keys screen buttons outside [] at 844x390, 667x375, 1280x720. |
 | 51 M1-ENG-02e | FAILED (rejected 16:17, nothing applied): needs spec run | Re-applied on a scratch copy: 828/830; M1-CPU-07b D9 0 and D10 0 combos of 24 (need 8-22 and >= 15), M1-CPU-07c BS 0 and SB 0 of 12 (need >= 8). The edit follows the 4 spec blocks. |
 | 55 M3-STAT-01b | VERIFIED (f8bad15) | Diff matches the 3 spec blocks, no test-only code. Section 263 passed and is promoted to check(); 831/831. The first submission (231604, not applied, script did not parse) was a spec fault: block 3 replaced a piece of showOver's line with a trailing `//` comment, which commented out the rest of the line. The implementer fixed it by replacing the whole line. No open item has this hazard (56 blocks 2, 4, 5 add no comment). |
 | 54 M3-STAT-01a | VERIFIED (c701103) | Diff matches the 7 spec blocks, no test-only code. Section 262 first printed TODO-FAIL (stocks 4, falls 0): test bug, its KO was placed during the jab's hitlag, which skips the blast-zone check. With `hitstop: 0` in the KO helper it passes (jab 5 dealt/taken, KO 1 / fall 1, credit cleared at update 70, pummel 3). Promoted to check(). Same guard added to the KO setups of sections 263 / 265. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M3-STAT-01c (item 56; items 54-55 are done); Lucas = M3-SAVE-02b, M3-AUD-04b (items 52-53, independent; item 51 is held for the spec run); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. The daily cap (16, owner decision 35) has 2 items left for 2026-12-13: take items 52, 53 first.
+Lanes: Benjamin = M3-STAT-01c (item 56; items 54-55 are done); Lucas = M3-AUD-04b (item 53; item 52 is done, item 51 is held for the spec run); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. The daily cap (16, owner decision 35) has 1 item left for 2026-12-13: take item 53 first.
 Base: 98b8490 (every SEARCH text of items 51-56 and of [READY] 125-126 that quotes today's index.html was checked with `grep -cF` (multi-line ones with a script) at 98b8490: each occurs once; texts that quote an earlier item's new line (items 55, 56, 126) are marked as such; chunk names checked against view/MAP.md). Edit sites: item 51 = onLand (first line, the aerial-landing `if`, the plain-landing line) + simStep's `const was` line; item 52 = #controls Reset / Back row, MENU_ITEMS.controls, after the c-autoLC bindTap; item 53 = refreshMenu's m-sound line, the m-sound bindTap; items 54-56 = applyHit's head and `victim.hp` line, the pummel, simStep's hitstun countdown and stock loss, respawn, restartMatch, sanitizeSave, showOver, 2 other onLand lines. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-50, 54 and 55 are DONE and verified: do not resubmit them. Open this pass: 52, 53, 56 (51 is held).
+Items 1-50, 54 and 55 are DONE and verified: do not resubmit them. Open this pass: 53, 56 (51 is held).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -243,23 +244,7 @@ Items 1-50, 54 and 55 are DONE and verified: do not resubmit them. Open this pas
 - Pitfall: (a) the landing code zeroes `p.kbVy` before onLand runs, so the speed must come from `was.kbSpeed` (block 4), never from `p.kbVy` inside onLand; (b) do not touch the tumble branch above block 2 (it returns before); (c) endHitstun must not zero kbVx / kbVy (Melee: launch speed keeps decaying) and is not called every update; (d) keep `emit('sfx', 'land')` at the end of onLand as it is.
 - Done when: section 259's `M1-ENG-02e:` TODO line passes (fast landing: hitstun 0 and a 4-frame landing on the landing update, actionable within 6 updates; slow landing: hitstun > 0, no landing action; fuzz 0). Sections 242 / 251 / 252 (family invariants), the combo and tuning-target sections and the KO table (section 19) keep passing. G1, G2.
 
-### 52. M3-SAVE-02b: "Save file" / "Load file" on the KEYS screen (ROADMAP M3-SAVE-02, part b; Harper's draft proposals/done/M3-SAVE-02b.md, corrected at spec run 98b8490; section 260)
-- Lane: Lucas | After: none (edit sites: the #controls Reset / Back HTML row, MENU_ITEMS.controls, after the c-autoLC bindTap; no line shared with items 51, 53-56)
-- Why: section 260 at 98b8490: `exportSave()` / `importSave(text)` (M3-SAVE-02a) have no caller; no c-save / c-load button, no file input. ROADMAP M3-SAVE-02: export a JSON file, import validates it and asks before overwriting. The draft's extra row would not fit at 667x375 (the KEYS screen already ends at 356 of 375 px), so both buttons join the Reset / Back row with `min-width:0` (each ~110 px wide: 110 + 110 + 190 + 190 + 3 gaps of 10 = 630 < 667). Reload after import (`location.reload()`) also fixes the seam from the verify run: importSave leaves the in-memory `saveData` stale.
-- Change (3 blocks):
-  1. `view/index-01.txt`, the #controls HTML (one whole line, 2 spaces). SEARCH `  <div class="row"><button id="c-reset">Reset</button><button id="c-back">Back</button></div>` -> REPLACE with these 2 lines (2 spaces each):
-     ```
-       <div class="row"><button id="c-save" style="min-width:0">Save file</button><button id="c-load" style="min-width:0">Load file</button><button id="c-reset">Reset</button><button id="c-back">Back</button></div>
-       <input type="file" id="c-file" accept=".json,application/json" style="display:none">
-     ```
-  2. `view/index-12.txt`, MENU_ITEMS. SEARCH `'c-autoLC', 'c-reset', 'c-back'],` -> REPLACE with `'c-autoLC', 'c-save', 'c-load', 'c-reset', 'c-back'],`
-  3. `view/index-12.txt`. SEARCH `bindTap('c-autoLC', () => { settings.autoLCancel = !settings.autoLCancel; refreshControls(); });` -> REPLACE with that line unchanged followed by:
-     - a function `loadSaveText(text)` (exact name): if `!confirm('Replace your settings and records with this file?')` return false; if `!importSave(text)`: set `$('c-warn').textContent = 'Not a Stick Melee save file'` and return false; else `location.reload()` and return true;
-     - `bindTap('c-save', ...)`: `const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }))`; `const a = document.createElement('a'); a.href = url; a.download = 'stick-melee-save.json'; a.click();` then `setTimeout(() => URL.revokeObjectURL(url), 1000)`;
-     - `bindTap('c-load', () => { $('c-file').click(); });`
-     - `$('c-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) f.text().then(loadSaveText); e.target.value = ''; });`   (all 4 marked `// M3-SAVE-02b`)
-- Pitfall: (a) exact strings: file name `stick-melee-save.json`, Blob type `application/json`, warning `Not a Stick Melee save file`; (b) clear `e.target.value` every time, so choosing the same file twice fires `change` again; (c) the confirm comes before importSave (importSave overwrites at once); (d) no new row and no title change (G3: tools/browser-check.js must still show "keys screen buttons outside: []" at 844x390 and 667x375); (e) do not call refreshControls after the warning (it rewrites c-warn).
-- Done when: section 260's `M3-SAVE-02b:` TODO line passes. Sections 254 (KEYS toggles), 255 (export / import), 238 keep passing; reviewer's `node tools/browser-check.js` shows nothing outside at both sizes. G1, G3, G4 (both ids in MENU_ITEMS.controls), G8.
+### 52. M3-SAVE-02b: DONE e838022 (verified at verify run d756ae7; do not resubmit) - "Save file" / "Load file" on the KEYS screen
 
 ### 53. M3-AUD-04b: the title's sound button sets the SFX bus volume (ROADMAP M3-AUD-04, part b; Harper's draft proposals/done/M3-AUD-04b.md, narrowed at spec run 98b8490; section 261)
 - Lane: Lucas | After: none (edit sites: refreshMenu's m-sound line and the m-sound bindTap; no line shared with items 51, 52, 54-56)

@@ -2404,7 +2404,7 @@ spec: `localStorage` keys: `sm.settings`, `sm.save` (unlocks, records, counters)
 done when: tests: migrate a v1 save; recover from a corrupted key without losing other keys; a profile's bindings are applied when it's selected on the character select screen.
 
 ### M3-SAVE-02 Export / import save
-status: ASSIGNED 98b8490 (M3-SAVE-02b = REVIEW item 52, Lucas, section 260: Save file / Load file on the KEYS screen; Harper's draft reviewed) Earlier: TODO (M3-SAVE-02a DONE cd3e404, verify run at 1b01fbb, section 255; part b = the file buttons, Next for Harper)
+status: DONE e838022 (verify run at d756ae7) Was: ASSIGNED 98b8490 (M3-SAVE-02b = REVIEW item 52, Lucas, section 260: Save file / Load file on the KEYS screen; Harper's draft reviewed) Earlier: TODO (M3-SAVE-02a DONE cd3e404, verify run at 1b01fbb, section 255; part b = the file buttons, Next for Harper)
 area: save   deps: M3-SAVE-01   size: S
 why: Owner decision 15: export/import to a file (local storage is per browser, and PWA vs browser are separate storage on iOS [verify]).
 spec: Export a JSON file (settings, save, profiles; replays optional as a separate file). Import validates the file and asks before overwriting.
