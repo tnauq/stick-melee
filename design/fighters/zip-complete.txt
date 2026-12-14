@@ -1,0 +1,47 @@
+# Zip — Complete Canonical Kit Sheet
+
+Archetype: Light, fast, floaty (Captain Falcon/Sheik-like)
+Weight: 80. Wall-jump: yes. Air jumps: 1. Jumpsquat: 3. Power: 0.9.
+Look: Scarf trail, thin lines (2.6), head 13.
+Signature: Knee fair with 2-frame sweet spot (frames 14-15) as strong KO move. Rapidjab.
+
+All numbers from prior detailed sheet or estimates marked.
+
+## Attributes
+Walk: 6.1, Dash: 10.4, InitialDash: 11, Gravity: 0.66, MaxFall: 13.5, FastFall: 17.5, AirMax: 6.0, AirAccel: 0.78.
+
+## Ground Moves
+Jab1: Startup 2 | Active 2 | Total 14 | Dmg 2 | Angle 361.
+Jab2: Startup 2 | Active 2 | Total 14 | Dmg 2 | Angle 361.
+Rapidjab: Cycle 2 | Dmg 1.
+Ftilt: Startup 4 | Active 3 | Total 22 | Dmg 8 | Angle 35.
+Utilt: Startup 4 | Active 3 | Total 21 | Dmg 7 | Angle 85.
+Dtilt: Startup 3 | Active 2 | Total 17 | Dmg 7 | Angle 20.
+Dash Attack: Startup 5 | Active 3 | Total 22 | Dmg 8 | Angle 45.
+
+Fsmash: Startup 7 | Active 4 | Total 27 | Dmg 16 | ChargeFrame 4 | Angle 40.
+Usmash: Startup 4 | Active 4 | Total 22 | Dmg 18 | Angle 80.
+Dsmash: Startup 6 | Active 4 | Total 26 | Dmg 13 | Angle 20.
+
+## Aerials
+Nair: Startup 3 | Active 3 | Total 16 | Dmg 10 | Autocancel 8 | Angle 361.
+Fair (knee, signature): Startup 5 | Active 4 | Total 40 | Dmg 12 sour / 22 sweet (frames 14-15) | Autocancel 12 | Angle 35/361.
+Bair: Startup 4 | Active 3 | Total 17 | Dmg 10 | Autocancel 12 | Angle 35.
+Uair: Startup 4 | Active 3 | Total 17 | Dmg 10 | Autocancel 10 | Angle 85.
+Dair: Startup 6 | Active 3 | Total 21 | Dmg 9 | Angle 270.
+
+## Specials
+Nspecial (two-palm push): Startup 5 | Active 3 | Total 18 | Dmg 5 | Angle 40.
+Sspecial (dash-slash): Startup 6 | Active 4 | Total 24 | Dmg 11 | selfVel 11 | Intangible frames 4-8.
+Uspecial (spinning rise): Startup 3 | Active 6 | Total 23 | Dmg 5 | Rise 21 | Spin 2 | Autocancel 15. Helpless after. Ledge-grabbable far.
+Dspecial (flip kick): Startup 5 | Active 8 | Total 29 | Dmg 8 | Angle 270/35.
+
+## Grabs and Throws
+Grab reach ~50. Pummel 3%/24f.
+Throws: moderate, combo potential.
+
+## Other
+Wall jump: yes. Floaty, high air mobility. Scarf visual.
+Taunt: spin with scarf flourish.
+
+Done-when: Fair sweet spot frames 14-15 stronger; rapidjab cycles; wall jump functional; one complete sheet.
