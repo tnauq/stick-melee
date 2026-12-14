@@ -1,0 +1,83 @@
+# Twins Kit Sheet
+
+Archetype: Tag-team / dual-body light pressure (Ice Climbers-like or dual stick figures). Weight 95 (combined or per body estimate). Wall-jump: yes. Air jumps: 1. Jumpsquat: 4. Power: 1.0. Estimate: derived from Stick baseline + dual mechanics, owner decision 27.
+
+## Attributes (FIGHTERS fields)
+- name: Twins, desc: Tag-team dual bodies, pressure with partner
+- weight: 95, power: 1.0
+- walk: 5.2, dash: 8.8, initialDash: 10
+- full: -16.8, short: -11.6, dj: -14.8
+- jumpsquat: 4, airJumps: 1, wallJump: true
+- gravity: 0.72, maxFall: 14.2, fastFall: 18.2, airMax: 5.2, airAccel: 0.62
+- line: 3.2, head: 15, look: dual, slideFriction: 0.92
+- actions: runbrake 18, runturn 20 (estimate)
+
+## Ground Normals (defaults, dual hitboxes where applicable)
+### Jab1
+Startup 2 / Active 2 / Recovery 4 / Total 8. Dmg 5, BKB 10, KBG 50, Angle 361. Pose: both bodies jab in sync, front arms. Hitboxes: hand dx12 dy0 r12 (per body).
+### Jab2
+Startup 3 / Active 2 / Recovery 6 / Total 11. Dmg 6, BKB 12, KBG 60, Angle 361. Pose: cross punch dual. Hitboxes: hand dx18 dy4 r14.
+### Rapidjab
+Startup 3 / Active 1 / Recovery 6 / Total loop. Dmg 1, BKB 5, KBG 30, Angle 361. Pose: rapid dual punches. Hitboxes: hand dx14 dy0 r13.
+### Ftilt
+Startup 4 / Active 3 / Recovery 8 / Total 15. Dmg 9, BKB 6, KBG 100, Angle 361. Pose: stepping dual punch. Hitboxes: hand dx22 dy0 r14.
+### Utilt
+Startup 4 / Active 3 / Recovery 9 / Total 16. Dmg 8, BKB 26, KBG 122, Angle 85. Pose: upward dual elbow. Hitboxes: hand dx14 dy-4 r16.
+### Dtilt
+Startup 3 / Active 2 / Recovery 7 / Total 12. Dmg 8, BKB 20, KBG 70, Angle 20. Pose: low dual sweep. Hitboxes: foot dx0 dy-2 r10.
+### Dash Attack
+Startup 5 / Active 3 / Recovery 12 / Total 20. Dmg 9, BKB 30, KBG 60, Angle 45. Pose: sliding dual shoulder. Hitboxes: body.
+
+## Smashes
+### Fsmash
+Startup 7 / Active 4 / Recovery 16 / Total 27. Dmg 18, BKB 25, KBG 95, Angle 40. ChargeFrame 4. Pose: dual hammer sweep. Hitboxes: body dx40 dy22 r18.
+### Usmash
+Startup 6 / Active 4 / Recovery 14 / Total 24. Dmg 15, BKB 32, KBG 97, Angle 85. Pose: rising dual headbutt. Hitboxes: body upward.
+### Dsmash
+Startup 6 / Active 4 / Recovery 16 / Total 26. Dmg 14, BKB 30, KBG 95, Angle 20. Pose: split dual stomp. Hitboxes: body dx ±40 dy22 r18.
+
+## Aerials
+### Nair
+Startup 3 / Active 3 / Recovery 10 / Total 16. Dmg 12, BKB 20, KBG 100, Angle 361. Autocancel 8. LL ~10. Pose: dual sex-kick. Hitboxes: body r34.
+### Fair
+Startup 5 / Active 4 / Recovery 12 / Total 21. Dmg 12, BKB 10, KBG 100, Angle 35. Autocancel 10. LL ~12. Pose: dual overhead. Hitboxes: hand dx20 dy0 r16.
+### Bair
+Startup 4 / Active 3 / Recovery 10 / Total 17. Dmg 11, BKB 10, KBG 100, Angle 35. Autocancel 12. LL ~10. Pose: dual back kick. Hitboxes: hand dx-14 dy0 r16.
+### Uair
+Startup 4 / Active 3 / Recovery 10 / Total 17. Dmg 11, BKB 0, KBG 100, Angle 85. Autocancel 10. LL ~10. Pose: dual rising knee. Hitboxes: body.
+### Dair
+Startup 6 / Active 3 / Recovery 12 / Total 21. Dmg 10, BKB 15, KBG 90, Angle 270. Autocancel 12. LL ~12. Pose: dual diving stomp. Hitboxes: body dx0 dy52 r18.
+
+## Specials (unique tag mechanics estimates)
+### Nspecial (Partner Call)
+Startup 7 / Active 3 / Recovery 14 / Total 24. Dmg 8, BKB 20, KBG 75, Angle 40. Pose: one body calls partner for delayed hit. Hitboxes: hand dx16 dy0 r16. Estimate: delayed second hitbox.
+### Sspecial (Dual Dash)
+Startup 6 / Active 4 / Recovery 14 / Total 24. Dmg 11, BKB 25, KBG 80, Angle 30, selfVel 10. Pose: both dash low. Hitboxes: hand dx10 dy0 r14.
+### Uspecial (Rising Dual)
+Startup 4 / Active 6 / Recovery 14 / Total 24. Dmg 7, rise 16, spin 1, autocancel 14. Angle 80. Pose: dual spin rise. Helpless after. Ledge-grabbable.
+### Dspecial (Ground Dual Pound)
+Startup 6 / Active 8 / Recovery 16 / Total 30. Dmg 10, BKB 15, KBG 70, Angle 270/35, stomp 16, shockR 110. Pose: dual ground pound. Hitboxes: body dx0 dy30 r48.
+
+## Throws
+Grab reach ~55. Pummel 3%/24f.
+Fthrow: dmg 8, BKB 40, KBG 70, angle 45. Pose: dual forward toss.
+Bthrow: dmg 9, BKB 50, KBG 80, angle 135. Pose: dual spin.
+Uthrow: dmg 7, BKB 60, KBG 90, angle 90. Pose: dual launch.
+Dthrow: dmg 6, BKB 30, KBG 50, angle 80. Pose: dual bounce.
+Getup/ledge: standard. Taunt: dual flex, both heads nod.
+
+## Special-move states and edge cases
+- Dual body visuals (look: dual). Partner call on nspecial for delayed hit.
+- Wall jump yes. Mid weight, balanced speed.
+- Charge smashes standard.
+- Desync possible on specials (estimate).
+
+## Poses notes
+Idle: two stick figures side-by-side, slight offset. Crouch: dual squat. Slide: dual low. Medium lines (3.2), head 15, dual silhouettes, distinct angles.
+
+## Done when (5 testable)
+1. Twins weight 95, walk 5.2, dash 8.8, wallJump true, jumpsquat 4 match estimates.
+2. Twins nspecial has delayed second hitbox; dual pose on all attacks.
+3. Twins uspecial rise 16, autocancel 14; wall jumps.
+4. Twins KO percent similar to Stick on same hit (weight 95).
+5. Dual look visual on idle/poses; no single-body only.
