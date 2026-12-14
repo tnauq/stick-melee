@@ -1131,6 +1131,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     else victim.shieldHP -= dmg * (SHIELD_DMG_MULT + 0.2 * shieldLight(victim));   // Melee: blocked hits damage the shield, not your %
     if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
     emit('sfx', 'block');
+    { const sc = shieldCentre(victim); emit('fx', 'ripple', sc.x, sc.y, { r: shieldRadius(victim) }); }   // M3-ART-02a
     const shieldStun = Math.floor((dmg * (1 + 2.18 * shieldLight(victim)) + 4.45) / 2.235);   // M1-DEF-01b: light shields take more shieldstun
     victim.shieldStun = shieldStun;
     victim.hitstop = hitlagFrames(dmg);
@@ -1225,6 +1226,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
   if (kb > IMPACT_KB && flashMode() !== 'off' && !(flashMode() === 'reduced' && frame - lastFlashF < 20)) { impactT = 2; lastFlashF = frame; }   // M3-A11Y-02a: reduced = one full-screen flash per 20 updates at most
   victim.tumble = kb > 80;                  // Melee tumble threshold
+  if (victim.tumble) emit('fx', 'rays', victim.x, victim.y - 20);   // M3-ART-02a: strong hit
   victim.meteorT = (angle >= 260 && angle <= 280 && !victim.onGround) ? 7 : -1;
   victim.diPending = !(victim.onGround && victim.kbVy >= 0);
   if (gameMode === 'training') victim.diShowT = 60;
@@ -2449,6 +2451,7 @@ function suddenDeath() {
 let simEvents = [];
 const PRESENT = { on: true };
 function emit(type, ...args) { simEvents.push([type, args]); }
+const FX_KINDS = { clank: { dur: 12, color: '#fff', r: 26 }, ripple: { dur: 14, color: '#9cf', r: 36 }, rays: { dur: 16, color: '#fff', r: 60 } };   // M3-ART-02a (exact name; sizes estimate, GDD deviations)
 function presentEvents() {
   const ev = simEvents; simEvents = [];
   if (!PRESENT.on) return;
@@ -2457,6 +2460,7 @@ function presentEvents() {
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
     else if (type === 'particles') spawnParticles(...args);
     else if (type === 'blood') spawnBlood(...args);
+    else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a
   }
 }
 function cpuBlankInput() { return { stickX: 0, stickY: 0, analog: true, move: 0, dash: false, up: false, down: false, dropFlick: false, jump: false, jumpPressed: false, attackHeld: false, specialHeld: false, attackPressed: false, specialPressed: false, smashFlick: false, shield: false, shieldPressed: false, grabPressed: false, cstick: null, cstickHeld: null, sideEdge: 0, downEdge: false, sdi: null }; }
@@ -2686,6 +2690,7 @@ function clankCheck() {
       }
       emit('sfx', 'block');
       emit('particles', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20, 6, 0, ['#fff', '#ffe066']);
+      emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20);   // M3-ART-02a
     }
   }
 }
@@ -2962,6 +2967,9 @@ function drawEffects() {
       }
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(e.x, e.y, 30 * al + 8, 0, Math.PI * 2); ctx.fill();
     }
+    else if (e.kind === 'clank') { ctx.lineWidth = 3; const len = 6 + e.r * f; for (const ang of [Math.PI/4, 3*Math.PI/4]) { ctx.beginPath(); ctx.moveTo(e.x - Math.cos(ang)*len, e.y - Math.sin(ang)*len); ctx.lineTo(e.x + Math.cos(ang)*len, e.y + Math.sin(ang)*len); ctx.stroke(); } }
+    else if (e.kind === 'ripple') { ctx.lineWidth = 2; const r1 = e.r * (0.9 + 0.4 * f); ctx.beginPath(); ctx.arc(e.x, e.y, r1, 0, Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(e.x, e.y, r1*0.8, 0, Math.PI*2); ctx.stroke(); }
+    else if (e.kind === 'rays') { ctx.lineWidth = 3; for (let i = 0; i < 8; i++) { const ang = i * Math.PI/4; const r0 = 20, r1 = 30 + e.r * f; ctx.beginPath(); ctx.moveTo(e.x + Math.cos(ang)*r0, e.y + Math.sin(ang)*r0); ctx.lineTo(e.x + Math.cos(ang)*r1, e.y + Math.sin(ang)*r1); ctx.stroke(); } }
     else if (e.kind === 'vstreak') { ctx.lineWidth = 3; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(e.x + i * 10, e.y - 10); ctx.lineTo(e.x + i * 10, e.y - 40 - 20 * f); ctx.stroke(); } }
     ctx.restore();
   }

@@ -1,3 +1,11 @@
+## 2026-12-13T22:10:12-06:00 [IMPLEMENT] M3-ART-02a
+- Added FX_KINDS for clank, ripple, rays and 'fx' handler in presentEvents
+- Emit clank fx from clankCheck
+- Emit ripple on shield hit (using shieldCentre/shieldRadius) and rays on strong tumble in applyHit
+- Draw clank (crossed lines), ripple (expanding circles), rays (radial) in drawEffects
+- TODO: section 264 M3-ART-02a passes
+- Deviation: none
+
 ## 2026-12-13T19:33:49-06:00 [REVIEW] verify run, reviewed d429d94
 - Health: OK (index.html 3572 lines, `REVIEWER=1 bash tools/check.sh` OK, browser-check OK). Tests 834/834, todo 0/3.
 - Verified: M3-STAT-01c (b6dd103), M3-AUD-04b (b3e0e66). Sections 265 / 261 promoted to check(), pass-order lines replaced, ROADMAP M3-STAT-01 and M3-AUD-04 back to TODO with their remaining parts.
