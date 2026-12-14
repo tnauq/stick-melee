@@ -1,31 +1,26 @@
-# Hook Kit Sheet -3
+# Hook Kit Sheet (deeper -3)
 
-Archetype: Tether grappler. Weight 104. Wall-jump yes (est). Air jumps 1. Jumpsquat 5 (est).
-Gravity 0.095 (est). Walk 1.1, Dash 1.9, Air 1.0, Fall 1.9 (est).
+Archetype: Tether / Chain. Weight 104. Wall-jump: no. Air jumps: 1. Jumpsquat: 5.
 
 ## Attributes
-Tether reach 80 (est). Initial dash 11f.
+- Walk: 1.0 (est), Dash: 1.8, Air: 0.9, Gravity: 0.10, Fall: 1.9, Fast-fall: 3.0, Traction: 0.07 (est)
 
-## Ground Normals hitboxes
-### Jab1 / jab2
-St 3/4 Act 2/2 Tot 18/26. Dmg 3/6 BKB 10/60 Ang 361/40.
-Hitboxes: hook tip dx:25 r:12 active 3-4 / 4-5.
+## Full Hitbox Tables
 ### Ftilt
-St 6 Act 4 Tot 28. Dmg 10 BKB 20 KBG 100 Ang 361.
-Hitbox: hook dx:30 r:14.
-### Utilt
-St 8 Act 10 Tot 40. Dmg 12 BKB 40 KBG 90 Ang 90. Chain overhead.
-Hitboxes: multiple chain arcs r:12.
+Startup 7, Active 4, Total 30. Dmg 11, BKB 25, KBG 90, Angle 40.
+- Chain tip: offset (70, -2), radius 12, active 7-10.
+### Sspecial (Tether)
+Startup 12, range 100+ units. Command grab or ledge grapple.
+- Tip: offset (100, 0), r10, active 12-14.
 
-## Specials state machine
-### Nspecial (Hook toss)
-St 12 chargeable to 60f. Dmg 8-16 by charge. Projectile or tether. Full charge KO 90-110%. Can reverse. Hitbox projectile r:10. Ledge grab if hits ledge. Ends on release.
-### Sspecial
-St 8. Tether grab range 70 or ledge. Can reverse.
-### Uspecial
-St 5. Tether recovery shoots up/dir, pulls to ledge on grab. Rise 60 (est). Helpless after. Auto ledge on contact. Snag from far.
-### Dspecial
-St 7. Ground plant or counter 10f. Reflect or stun.
+## Specials State Machines
+### Nspecial (Charge Shot)
+Charge up to 60f, projectile dmg 3-15. Ground/air. Ledge grab: no. Edge: cancel on hang.
+### Sspecial (Tether Grab)
+Startup 12. Hits ledge: pull to it. Hits opp: command grab. Ledge grab: yes. Edge cases: no if holding, mid-air pull up.
+### Uspecial (Tether Recovery)
+Chain up or angled. Connects ledge: pull self. Ledge grab: yes. No range: short rise then fall.
+### Dspecial (Slam)
+Ground plant stun/armor. Air downward. Ledge grab: no.
 
-## Suggestions
-Appendix F exact. Hitboxes (est).
+Suggestions: Segmented chain lines for Stick Arena visual.

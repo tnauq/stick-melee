@@ -1,0 +1,26 @@
+# Puff Kit Sheet (deeper -3)
+
+Archetype: Floaty multi-jumper. Weight 60. Wall-jump: no. Air jumps: 5. Jumpsquat: 3.
+
+## Attributes
+- Walk: 1.1 (est), Dash: 1.7, Air: 1.4, Gravity: 0.036, Fall: 1.2, Fast-fall: 2.0, Traction: 0.06 (est)
+
+## Full Hitbox Tables
+### Bair
+Startup 4, Active 3, Total 28. Dmg 11, BKB 25, KBG 90, Angle 140.
+- Hand: offset (-35, -5), radius 12, active 4-6.
+### Dspecial (Rest)
+Frame 1 active. Dmg 28, BKB 80, KBG 200, Angle 90. Total 80 endlag. Tiny r8.
+- Circle: offset (0, -5), radius 8, active 1 only.
+
+## Specials State Machines
+### Nspecial (Sing)
+Startup 20, active 10 (sleep), total 60. Ledge grab: no. Interruptible.
+### Sspecial (Rollout)
+Charge then roll, dmg by speed. Ball pose. Ledge grab: no. Stops on hit/edge.
+### Uspecial (Rising)
+Small rise with hit. Ledge grab: yes limited height.
+### Dspecial (Rest)
+Frame-1 extreme KO. High risk. Only very close. Ledge grab: no. Center stage ~35-50% KO (est).
+
+Suggestions: Rounded soft silhouette, extreme air mobility.
