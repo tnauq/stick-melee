@@ -7469,7 +7469,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { out, steps: g.opt('VOL_STEPS'), music: g.el('m-music').textContent };
   });
   const want = [['SFX: 75%', 75, true, 0.75], ['SFX: 50%', 50, true, 0.5], ['SFX: 25%', 25, true, 0.25], ['SFX: 0%', 0, false, 0], ['SFX: 100%', 100, true, 1]];
-  todo('M3-AUD-04b: VOL_STEPS is [100, 75, 50, 25, 0]; each tap of the title\'s m-sound button sets settings.vol.sfx to the next step (from 100: 75, 50, 25, 0, 100), settings.sound = (vol.sfx > 0), the label "SFX: <n>%", and the sfx bus gain n / 100; m-music still reads "Music: ..."',
+  check('M3-AUD-04b: VOL_STEPS is [100, 75, 50, 25, 0]; each tap of the title\'s m-sound button sets settings.vol.sfx to the next step (from 100: 75, 50, 25, 0, 100), settings.sound = (vol.sfx > 0), the label "SFX: <n>%", and the sfx bus gain n / 100; m-music still reads "Music: ..."',
     !!R && JSON.stringify(R.steps) === '[100,75,50,25,0]' && JSON.stringify(R.out) === JSON.stringify(want) && /^Music: /.test(R.music), JSON.stringify(R));
 }
 
@@ -7574,7 +7574,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { h, off, on, save };
   });
   const s = R && R.save && R.save.s;
-  todo('M3-STAT-01c: p.stats also counts lcTry (aerial landings that take landing lag, any mode) and lcOk (of those, L-cancelled); saveData adds secs / lcTry / lcOk per fighter: a 10 s match as zip with lcTry 7, lcOk 3 saves secs 10 (Math.round(matchFrames / 60)), lcTry 7, lcOk 3',
+  check('M3-STAT-01c: p.stats also counts lcTry (aerial landings that take landing lag, any mode) and lcOk (of those, L-cancelled); saveData adds secs / lcTry / lcOk per fighter: a 10 s match as zip with lcTry 7, lcOk 3 saves secs 10 (Math.round(matchFrames / 60)), lcTry 7, lcOk 3',
     !!R && R.off.dur > 4 && JSON.stringify(R.off.s) === '[1,0]' && JSON.stringify(R.on.s) === '[1,1]' && !!s && !!s.secs && s.secs.zip === Math.round(R.save.mf / 60) && s.secs.zip >= 9 && s.secs.zip <= 11 &&
     s.lcTry.zip === 7 && s.lcOk.zip === 3 && s.secs.brick === 0, JSON.stringify(R));
 }

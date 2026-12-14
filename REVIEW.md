@@ -1,26 +1,28 @@
 # Stick Melee Review
-Reviewed commit: d756ae7   Review time: 2026-12-13T18:32:31-06:00   Run: verify
+Reviewed commit: d429d94   Review time: 2026-12-13T19:33:03-06:00   Run: verify
 Last spec run: 98b8490
-Health: OK (index.html 3570 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK; `node tools/browser-check.js` OK)
-Tests: 832/832 (node tests/sim.js; todo 0/5)
-Roadmap: M0 49/50, M1 128/129, M2 0/70, M3 2/64, M4 0/34, M5 1/17, P 0/10
-DEV_RULES violations since 98b8490: none (index.html changed only through apply-edits: f8bad15, M3-STAT-01b; e838022, M3-SAVE-02b).
+Health: OK (index.html 3572 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK; `node tools/browser-check.js` OK)
+Tests: 834/834 (node tests/sim.js; todo 0/3)
+Roadmap: M0 49/50, M1 128/129, M2 0/70, M3 3/64, M4 0/34, M5 1/17, P 0/10
+DEV_RULES violations since d756ae7: none (index.html changed only through apply-edits: b6dd103, M3-STAT-01c; b3e0e66, M3-AUD-04b). Note: 17 implementer items on 2026-12-13 against the cap of 16 (decision 35): STATE.md read 15 when the last run started and it made 2 files.
 Needs spec run: item 51 (M1-ENG-02e) conflicts with the M1-CPU-07b / 07c checks; do not resubmit it until respecified.
-Backlog short: 2 [READY] of 10. Every other open item is blocked: M2 needs M2-ENG-01 (module split, deps M1-ENG-02, whose ledge and grab families are left), and most of M3 needs M3-ENG-01 (N players, deps M2-ENG-01). Unblocked work outside this pass: M0-INPUT-03 (reviewer plan in its ROADMAP status, Harper drafts part a first) and the M1-ENG-02 ledge / grab families (Harper drafts). Those are "Next for Harper"; the next spec run turns them into [READY] items.
+Backlog empty: 0 [READY] of 10 (items 57 / 58 took the last two). Every other open item is blocked: M2 needs M2-ENG-01 (module split, deps M1-ENG-02, whose ledge and grab families are left), and most of M3 needs M3-ENG-01 (N players, deps M2-ENG-01). Unblocked work outside this pass: M0-INPUT-03 and the M1-ENG-02 ledge / grab families (drafts M1-ENG-02f / 02g in proposals/ passed CI and wait for the spec run).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 56 M3-STAT-01c | VERIFIED (b6dd103) | Diff matches the 5 spec blocks, no test-only code. Section 265 passed and is promoted to check(). |
+| 53 M3-AUD-04b | VERIFIED (b3e0e66) | Diff matches the 2 spec blocks, no test-only code. Section 261 passed and is promoted to check(); browser-check OK. |
 | 52 M3-SAVE-02b | VERIFIED (e838022) | Diff matches the 3 spec blocks, no test-only code. Section 260 passed and is promoted to check(); 832/832. browser-check: keys screen buttons outside [] at 844x390, 667x375, 1280x720. |
 | 51 M1-ENG-02e | FAILED (rejected 16:17, nothing applied): needs spec run | Re-applied on a scratch copy: 828/830; M1-CPU-07b D9 0 and D10 0 combos of 24 (need 8-22 and >= 15), M1-CPU-07c BS 0 and SB 0 of 12 (need >= 8). The edit follows the 4 spec blocks. |
 | 55 M3-STAT-01b | VERIFIED (f8bad15) | Diff matches the 3 spec blocks, no test-only code. Section 263 passed and is promoted to check(); 831/831. The first submission (231604, not applied, script did not parse) was a spec fault: block 3 replaced a piece of showOver's line with a trailing `//` comment, which commented out the rest of the line. The implementer fixed it by replacing the whole line. No open item has this hazard (56 blocks 2, 4, 5 add no comment). |
 | 54 M3-STAT-01a | VERIFIED (c701103) | Diff matches the 7 spec blocks, no test-only code. Section 262 first printed TODO-FAIL (stocks 4, falls 0): test bug, its KO was placed during the jab's hitlag, which skips the blast-zone check. With `hitstop: 0` in the KO helper it passes (jab 5 dealt/taken, KO 1 / fall 1, credit cleared at update 70, pummel 3). Promoted to check(). Same guard added to the KO setups of sections 263 / 265. |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = M3-STAT-01c (item 56; items 54-55 are done); Lucas = M3-AUD-04b (item 53; item 52 is done, item 51 is held for the spec run); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. The daily cap (16, owner decision 35) has 1 item left for 2026-12-13: take item 53 first.
+Lanes: Benjamin = M3-ART-02b (item 58, after item 57); Lucas = M3-ART-02a (item 57; item 51 is held for the spec run); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. The daily cap (16, owner decision 35) is used up for 2026-12-13: start item 57 on the next Chicago day.
 Base: 98b8490 (every SEARCH text of items 51-56 and of [READY] 125-126 that quotes today's index.html was checked with `grep -cF` (multi-line ones with a script) at 98b8490: each occurs once; texts that quote an earlier item's new line (items 55, 56, 126) are marked as such; chunk names checked against view/MAP.md). Edit sites: item 51 = onLand (first line, the aerial-landing `if`, the plain-landing line) + simStep's `const was` line; item 52 = #controls Reset / Back row, MENU_ITEMS.controls, after the c-autoLC bindTap; item 53 = refreshMenu's m-sound line, the m-sound bindTap; items 54-56 = applyHit's head and `victim.hp` line, the pummel, simStep's hitstun countdown and stock loss, respawn, restartMatch, sanitizeSave, showOver, 2 other onLand lines. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-50, 54 and 55 are DONE and verified: do not resubmit them. Open this pass: 53, 56 (51 is held).
+Items 1-50 and 52-56 are DONE and verified: do not resubmit them. Open this pass: 57, 58 (51 is held).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -246,31 +248,33 @@ Items 1-50, 54 and 55 are DONE and verified: do not resubmit them. Open this pas
 
 ### 52. M3-SAVE-02b: DONE e838022 (verified at verify run d756ae7; do not resubmit) - "Save file" / "Load file" on the KEYS screen
 
-### 53. M3-AUD-04b: the title's sound button sets the SFX bus volume (ROADMAP M3-AUD-04, part b; Harper's draft proposals/done/M3-AUD-04b.md, narrowed at spec run 98b8490; section 261)
-- Lane: Lucas | After: none (edit sites: refreshMenu's m-sound line and the m-sound bindTap; no line shared with items 51, 52, 54-56)
-- Why: section 261 at 98b8490: m-sound only toggles `settings.sound` ("On" / "Off"); `settings.vol.sfx` (M3-AUD-04a, sanitized 0-100, default 100) has no control. Reviewer decision (owner decision 33, GDD deviations): the title has no room for a row (M0-UI-01), so m-sound cycles the SFX bus volume; m-music keeps its Off / Low / High (already a music volume, and sections 49 / 50 test it); master / voice sliders wait for the settings screen (M3-UI-02, part c). The draft's change to m-music is dropped.
-- Change (2 blocks, both `view/index-12.txt`):
-  1. refreshMenu (2 spaces). SEARCH `  $('m-sound').textContent = settings.sound ? 'On' : 'Off';` -> REPLACE with `  $('m-sound').textContent = 'SFX: ' + (settings.sound ? settings.vol.sfx : 0) + '%';   // M3-AUD-04b`
-  2. SEARCH `bindTap('m-sound', () => { settings.sound = !settings.sound; });` -> REPLACE with `const VOL_STEPS = [100, 75, 50, 25, 0];   // M3-AUD-04b (exact)` + newline + `bindTap('m-sound', () => { const v = cycle(VOL_STEPS, settings.sound ? settings.vol.sfx : 0); settings.vol.sfx = v; settings.sound = v > 0; });   // M3-AUD-04b: SFX bus volume; 0 = sound off`
-- Pitfall: (a) `cycle(arr, cur)` returns the element after `cur`, and the first one (100) when `cur` is not in the list (e.g. 37 from a file); (b) keep `settings.sound` in step (SFX's `A()` still reads it); (c) the bus gain follows by itself (AUDIO.ctx() applies `settings.vol` on every call): add no gain code; (d) labels exactly `SFX: 100%`, `SFX: 75%`, ...; (e) do not touch m-music, the HTML or MENU_ITEMS.
-- Done when: section 261's `M3-AUD-04b:` TODO line passes. Sections 49, 50 and 256 keep passing; the title still fits 667x375 (browser-check). G1, G3, G8.
+### 53. M3-AUD-04b: DONE b3e0e66 (verified at verify run d429d94; do not resubmit) - title sound button sets the SFX bus volume
 
 ### 54. M3-STAT-01a: DONE c701103 (verified at verify run 2adb559; do not resubmit) - per-player match stats and KO credit in the sim
 - Lane: Benjamin | DONE. Its `p.stats`, `creditHit`, `lastHitBy` are what items 55 and 56 build on.
 
 ### 55. M3-STAT-01b: DONE f8bad15 (verified at verify run 8268c8e; do not resubmit) - lifetime KOs / falls / SDs / damage per fighter in saveData
 
-### 56. M3-STAT-01c: play time and L-cancel rate per fighter (ROADMAP M3-STAT-01, part c; spec run 98b8490; section 265)
-- Lane: Benjamin | After: none (M3-STAT-01b is done)
-- Why: section 265 at 98b8490: `p.lcancels` counts L-cancels but nothing counts the aerial landings that could have been L-cancelled outside training, and no play time is saved. ROADMAP M3-STAT-01 lists play time and L-cancel rate.
+### 56. M3-STAT-01c: DONE b6dd103 (verified at verify run d429d94; do not resubmit) - play time and L-cancel rate per fighter
+
+### 57. M3-ART-02a: clank spark, shield ripple and strong-hit rays (ROADMAP M3-ART-02, part a; Harper's draft proposals/done/M3-ART-02a.md, rewritten at spec run 98b8490; section 264)
+- Lane: Lucas | After: none (edit sites: presentEvents, clankCheck's particles line, applyHit's shieldstun and tumble lines, drawEffects' vstreak line; no line shared with another open item)
+- Why: section 264 at 98b8490: `effects` kinds are ring / shock / streak / koblast / vstreak; a clank, a blocked hit and a tumble hit add none of `clank` / `ripple` / `rays`. The draft pushed effects from the sim; GDD Architecture wants the sim to emit and presentation to draw, so the new kinds come from a presentation event `emit('fx', kind, x, y, extra)`.
 - Change (5 blocks):
-  1. `view/index-08.txt` (item 55's line). SEARCH `const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken'];` -> REPLACE with `const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken', 'secs', 'lcTry', 'lcOk'];`
-  2. `view/index-11.txt` (item 54's line). SEARCH `p.stats = { kos: 0, falls: 0, sds: 0, dealt: 0, taken: 0 };` -> REPLACE with `p.stats = { kos: 0, falls: 0, sds: 0, dealt: 0, taken: 0, lcTry: 0, lcOk: 0 };`
-  3. `view/index-07.txt`, onLand (4 spaces). SEARCH `    if (gameMode === 'training' && !isCpu(p)) training.lc.total++;` -> REPLACE with `    if (p.stats) p.stats.lcTry++;   // M3-STAT-01c: an aerial landing with landing lag` + newline + the SEARCH line unchanged.
-  4. `view/index-07.txt`, onLand (a piece of one line). SEARCH `p.lcancels = (p.lcancels || 0) + 1;` -> REPLACE with `p.lcancels = (p.lcancels || 0) + 1; if (p.stats) p.stats.lcOk++;`
-  5. `view/index-12.txt`, showOver (item 55's piece). SEARCH `for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken']) saveData[k][q.fighter] += Math.round(q.stats[k]);` -> REPLACE with `{ for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); saveData.secs[q.fighter] += Math.round(matchFrames / 60); }`
-- Pitfall: (a) autocancelled landings (the `acEarly` line above block 3) and the assisted auto L-cancel (M3-A11Y-04b) are not attempts / successes: count only where blocks 3 and 4 say; (b) play time is `matchFrames / 60` rounded, added once per match per human fighter; (c) the braces in block 5 keep the `if (q.stats)` covering both statements.
-- Done when: section 265's `M3-STAT-01c:` TODO line passes; sections 248 (auto L-cancel), 258, 262, 263 keep passing. G1, G8.
+  1. `view/index-09.txt`. SEARCH `function presentEvents() {` -> REPLACE with `const FX_KINDS = { clank: { dur: 12, color: '#fff', r: 26 }, ripple: { dur: 14, color: '#9cf', r: 36 }, rays: { dur: 16, color: '#fff', r: 60 } };   // M3-ART-02a (exact name; sizes estimate, GDD deviations)` + newline + the SEARCH line.
+  2. `view/index-09.txt`, presentEvents (4 spaces). SEARCH `    else if (type === 'blood') spawnBlood(...args);` -> REPLACE with that line + newline + `    else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a`
+  3. `view/index-10.txt`, clankCheck (6 spaces). SEARCH `      emit('particles', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20, 6, 0, ['#fff', '#ffe066']);` -> REPLACE with that line + newline + `      emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20);   // M3-ART-02a`
+  4. `view/index-05.txt`, applyHit's shield branch (4 spaces). SEARCH `    const shieldStun = Math.floor((dmg * (1 + 2.18 * shieldLight(victim)) + 4.45) / 2.235);   // M1-DEF-01b: light shields take more shieldstun` -> REPLACE with `    { const sc = shieldCentre(victim); emit('fx', 'ripple', sc.x, sc.y, { r: shieldRadius(victim) }); }   // M3-ART-02a` + newline + the SEARCH line unchanged. Also in applyHit (2 spaces): SEARCH `  victim.tumble = kb > 80;                  // Melee tumble threshold` -> REPLACE with that line + newline + `  if (victim.tumble) emit('fx', 'rays', victim.x, victim.y - 20);   // M3-ART-02a: strong hit`
+  5. `view/index-11.txt`, drawEffects (4 spaces). SEARCH `    else if (e.kind === 'vstreak') {` -> REPLACE with 3 new branches, then the SEARCH text: `clank` = 2 crossing line segments through (e.x, e.y) at 45 and 135 degrees, half-length `6 + e.r * f`, lineWidth 3; `ripple` = 2 circle outlines (`ctx.arc` + `ctx.stroke()`) of radius `e.r * (0.9 + 0.4 * f)` and 0.8 of that, lineWidth 2; `rays` = 8 line segments every 45 degrees from radius 20 to `20 + 10 + e.r * f`, lineWidth 3. Each `else if (e.kind === '...') { ... }` like the existing ones (`f` and the alpha are set above them).
+- Pitfall: (a) the sim never pushes into `effects` for these kinds, only `emit('fx', ...)` (presentation may be off in replays / tests); (b) the ripple sits before the shieldstun line, after the shield-break `return`, so a breaking hit makes no ripple; (c) draw with `stroke()` (the test counts strokes); (d) change no hitlag, damage, particle count or `shake`.
+- Done when: section 264's `M3-ART-02a:` TODO line passes; section 186 (clank) and the render / pose sections keep passing. G1, G2, G5.
+
+### 58. M3-ART-02b: the normal hit spark, a white star (ROADMAP M3-ART-02, part b; spec run 98b8490; section 266)
+- Lane: Benjamin | After: M3-ART-02a (it extends FX_KINDS and drawEffects; blocks 1 and 3 quote lines item 57 adds or keeps)
+- Why: section 266 at 98b8490: a hit emits only `particles` (dots); ROADMAP M3-ART-02: normal hit = a white star.
+- Change (3 blocks): 1. `view/index-09.txt`, item 57's `FX_KINDS` line (a piece of one line): SEARCH `rays: { dur: 16, color: '#fff', r: 60 }` -> REPLACE with `rays: { dur: 16, color: '#fff', r: 60 }, star: { dur: 10, color: '#fff', r: 16 }`. 2. `view/index-05.txt`, applyHit (2 spaces). SEARCH `  emit('sfx', 'hit', dmg, isSp);` -> REPLACE with `  emit('fx', 'star', victim.x, victim.y - 20, { r: Math.min(30, 12 + dealt) });   // M3-ART-02b` + newline + the SEARCH line. 3. `view/index-11.txt`, drawEffects (4 spaces): SEARCH `    else if (e.kind === 'vstreak') {` -> REPLACE with a `star` branch, then the SEARCH text: 4 line segments through (e.x, e.y) every 45 degrees, half-length `e.r * (0.6 + 0.4 * f)`, lineWidth 2, `stroke()`.
+- Pitfall: shield hits, invincible hits and armor-absorbed hits return before this line and must show no star; `dealt` (staled damage) is already in scope there.
+- Done when: section 266's `M3-ART-02b:` TODO line passes; G1, G5.
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 10, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.
@@ -286,22 +290,9 @@ Items 1-50, 54 and 55 are DONE and verified: do not resubmit them. Open this pas
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 2** (125, 126; spec run 98b8490). Backlog short: see the header (everything else waits for M2-ENG-01 / M3-ENG-01, or for Harper's drafts of M0-INPUT-03a and the M1-ENG-02 ledge / grab families).
-125. [READY] M3-ART-02a: clank spark, shield ripple and strong-hit rays (ROADMAP M3-ART-02, part a; Harper's draft proposals/done/M3-ART-02a.md, rewritten at spec run 98b8490; section 264). Lane: Lucas | After: none (edit sites: presentEvents, clankCheck's particles line, applyHit's shieldstun and tumble lines, drawEffects' vstreak line; item 54 changes applyHit's `victim.hp` line only; none shared).
-- Why: section 264 at 98b8490: `effects` kinds are ring / shock / streak / koblast / vstreak; a clank, a blocked hit and a tumble hit add none of `clank` / `ripple` / `rays`. The draft pushed effects from the sim; GDD Architecture wants the sim to emit and presentation to draw, so the new kinds come from a presentation event `emit('fx', kind, x, y, extra)`.
-- Change (5 blocks):
-  1. `view/index-09.txt`. SEARCH `function presentEvents() {` -> REPLACE with `const FX_KINDS = { clank: { dur: 12, color: '#fff', r: 26 }, ripple: { dur: 14, color: '#9cf', r: 36 }, rays: { dur: 16, color: '#fff', r: 60 } };   // M3-ART-02a (exact name; sizes estimate, GDD deviations)` + newline + the SEARCH line.
-  2. `view/index-09.txt`, presentEvents (4 spaces). SEARCH `    else if (type === 'blood') spawnBlood(...args);` -> REPLACE with that line + newline + `    else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a`
-  3. `view/index-10.txt`, clankCheck (6 spaces). SEARCH `      emit('particles', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20, 6, 0, ['#fff', '#ffe066']);` -> REPLACE with that line + newline + `      emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20);   // M3-ART-02a`
-  4. `view/index-05.txt`, applyHit's shield branch (4 spaces). SEARCH `    const shieldStun = Math.floor((dmg * (1 + 2.18 * shieldLight(victim)) + 4.45) / 2.235);   // M1-DEF-01b: light shields take more shieldstun` -> REPLACE with `    { const sc = shieldCentre(victim); emit('fx', 'ripple', sc.x, sc.y, { r: shieldRadius(victim) }); }   // M3-ART-02a` + newline + the SEARCH line unchanged. Also in applyHit (2 spaces): SEARCH `  victim.tumble = kb > 80;                  // Melee tumble threshold` -> REPLACE with that line + newline + `  if (victim.tumble) emit('fx', 'rays', victim.x, victim.y - 20);   // M3-ART-02a: strong hit`
-  5. `view/index-11.txt`, drawEffects (4 spaces). SEARCH `    else if (e.kind === 'vstreak') {` -> REPLACE with 3 new branches, then the SEARCH text: `clank` = 2 crossing line segments through (e.x, e.y) at 45 and 135 degrees, half-length `6 + e.r * f`, lineWidth 3; `ripple` = 2 circle outlines (`ctx.arc` + `ctx.stroke()`) of radius `e.r * (0.9 + 0.4 * f)` and 0.8 of that, lineWidth 2; `rays` = 8 line segments every 45 degrees from radius 20 to `20 + 10 + e.r * f`, lineWidth 3. Each `else if (e.kind === '...') { ... }` like the existing ones (`f` and the alpha are set above them).
-- Pitfall: (a) the sim never pushes into `effects` for these kinds, only `emit('fx', ...)` (presentation may be off in replays / tests); (b) the ripple sits before the shieldstun line, after the shield-break `return`, so a breaking hit makes no ripple; (c) draw with `stroke()` (the test counts strokes); (d) change no hitlag, damage, particle count or `shake`.
-- Done when: section 264's `M3-ART-02a:` TODO line passes; section 186 (clank) and the render / pose sections keep passing. G1, G2, G5.
-126. [READY] M3-ART-02b: the normal hit spark, a white star (ROADMAP M3-ART-02, part b; spec run 98b8490; section 266). Lane: Lucas or Benjamin | After: M3-ART-02a (it extends FX_KINDS and drawEffects).
-- Why: section 266 at 98b8490: a hit emits only `particles` (dots); ROADMAP M3-ART-02: normal hit = a white star.
-- Change (3 blocks): 1. `view/index-09.txt`: in item 125's `FX_KINDS` line, add `star: { dur: 10, color: '#fff', r: 16 }` after `rays: {...}`. 2. `view/index-05.txt`, applyHit (2 spaces). SEARCH `  emit('sfx', 'hit', dmg, isSp);` -> REPLACE with `  emit('fx', 'star', victim.x, victim.y - 20, { r: Math.min(30, 12 + dealt) });   // M3-ART-02b` + newline + the SEARCH line. 3. `view/index-11.txt`, drawEffects: a `star` branch before the vstreak one: 4 line segments through (e.x, e.y) every 45 degrees, half-length `e.r * (0.6 + 0.4 * f)`, lineWidth 2, `stroke()`.
-- Pitfall: shield hits, invincible hits and armor-absorbed hits return before this line and must show no star; `dealt` (staled damage) is already in scope there.
-- Done when: section 266's `M3-ART-02b:` TODO line passes; G1, G5.
+**[READY] count: 0** (verify run at d429d94). See the header: everything else waits for M2-ENG-01 / M3-ENG-01, or for the spec run to turn drafts into [READY] items.
+125. M3-ART-02a: moved to the pass as item 57 (verify run at d429d94).
+126. M3-ART-02b: moved to the pass as item 58 (verify run at d429d94).
 123. M3-AUD-04a: moved to the pass as item 49 (verify run at 1b01fbb).
 124. M3-SAVE-01b: moved to the pass as item 50 (verify run at 650f8d9).
 117. M4-REL-05a: moved to the pass as item 40 (verify run at cc13fc6).
@@ -354,7 +345,7 @@ Copy each anchor line from the view/ chunk, and end every ANCHOR block with a li
 3. M1-ENG-02g: the grab family's exit (`releaseGrab` exists): list every place that ends `hold` / `grabbed` / `pummel` / `throw`, and the invariants (a `grabbed` player always has a holder in `hold` / `pummel` / `throw`, and the reverse).
 4. M0-INPUT-03b: keyboard / pad aerials and specials start on the press (heavy aerials / heavy specials stay touch-only); list the tests that use heavy aerials / specials.
 5. M3-ART-02c: tipper and counter effects only once an M2 fighter has them; until then draft nothing for it.
-(Not for Harper: items 51-56 are assigned; 125-126 are [READY]; M2-ENG-01's harness step (1) is reviewer work once M1-ENG-02 is DONE.)
+(Not for Harper: items 51, 57 and 58 are assigned; M2-ENG-01's harness step (1) is reviewer work once M1-ENG-02 is DONE.)
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.
 - If your lane has no open item AND 6 drafts already wait, create no file at all. Never write `ITEM: SKIPPED none`: CI rejects it (SKIPPED needs a real item ID).

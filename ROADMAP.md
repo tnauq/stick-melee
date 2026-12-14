@@ -2411,7 +2411,7 @@ spec: Export a JSON file (settings, save, profiles; replays optional as a separa
 done when: browser-check: export, clear storage, import, all data back.
 
 ### M3-STAT-01 Records and stats
-status: ASSIGNED 98b8490 (part a DONE c701103, verified at verify run 2adb559, section 262; part b DONE f8bad15, verified at verify run 8268c8e, section 263; parts a-c = REVIEW items 54-56, Benjamin chain, sections 262 / 263 / 265: p.stats + KO credit, lifetime kos / falls / sds / damage in saveData, play time + L-cancel rate; left: tech rate, most-used move, records per mode, the Records screen (after M3-UI-02)) Earlier: TODO
+status: TODO (part a DONE c701103, section 262; part b DONE f8bad15, section 263; part c M3-STAT-01c DONE b6dd103, verified verify run at d429d94, section 265; left: tech rate, most-used move, records per mode, the Records screen (after M3-UI-02))
 area: stats   deps: M3-SAVE-01   size: M
 why: Melee's Data screen: per-fighter usage, KOs, falls, etc.
 spec: Lifetime stats per fighter and per profile: matches, wins, KOs, falls, SDs, damage dealt/taken, play time, L-cancel rate, tech rate, most-used move. Records per mode. A Records screen.
@@ -2515,7 +2515,7 @@ spec: Countdown, GO, GAME, fighter name on select, the winner's name, "New recor
 done when: a stubbed `speechSynthesis` receives the expected phrases in a scripted match.
 
 ### M3-AUD-04 Single AudioContext and mixer
-status: ASSIGNED 98b8490 (M3-AUD-04b = REVIEW item 53, Lucas, section 261: title m-sound cycles the SFX bus VOL_STEPS; part c = master / voice / music sliders on the settings screen, after M3-UI-02) Earlier: TODO (part a M3-AUD-04a DONE 7739219, verified verify run at 51ca586, section 256: one AudioContext, master / music / sfx / voice buses, settings.vol; part b = volume buttons, Next for Harper)
+status: TODO (part a M3-AUD-04a DONE 7739219, section 256; part b M3-AUD-04b DONE b3e0e66, verified verify run at d429d94, section 261: title m-sound cycles the SFX bus VOL_STEPS; part c = master / voice / music sliders on the settings screen, after M3-UI-02)
 area: audio   deps: M0-AUDIO-01   size: S
 why: 2 AudioContexts (SFX + music) can fail on iOS. A mixer with master/music/SFX/announcer buses is cleaner.
 spec: One AudioContext with 4 gain buses. Unlock inside a user gesture (as now). Volume sliders 0-100 per bus.
@@ -2531,7 +2531,7 @@ spec: 2-3 parallax layers per stage (sky gradient, far shapes, near shapes), ani
 done when: perf budget holds on every stage (G7); low quality shows no parallax.
 
 ### M3-ART-02 Hit sparks and effect library
-status: TODO (parts a / b [READY] in the REVIEW.md Backlog at spec run 98b8490, sections 264 / 266: clank / ripple / rays, then the normal star; left: tipper and counter effects with the M2 fighters that have them; electric / fire / sleep / freeze / bury visuals are M1-ART-02 / M1-HIT-04e) Earlier: TODO
+status: ASSIGNED d429d94 (M3-ART-02a = REVIEW item 57, Lucas, section 264; M3-ART-02b = item 58, Benjamin, after 57, section 266; left: tipper and counter effects with the M2 fighters that have them; electric / fire / sleep / freeze / bury visuals are M1-ART-02 / M1-HIT-04e) Earlier: TODO
 area: vfx   deps: M1-ENG-03   size: M
 why: Particles exist but there are no move-specific effects.
 spec: Effects by hit type: normal (white star), strong (bigger with rays), electric (zigzags), fire (orange flicker), sleep (Z's), freeze (an ice block outline), bury, shield hit (bubble ripple), clank (a crossed spark), powershield (a bright ring), tipper (a blue spark), counter (a flash). Each is short (≤ 20 frames) and drawn with lines.
