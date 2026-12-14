@@ -1,0 +1,119 @@
+# Volt — Fast-Faller Electric (complete canonical kit)
+
+Archetype: Fox/Falco-style spacie. Weight: 75. Air jumps: 1. Wall jump: yes. Jumpsquat: 3. Power: 0.92.
+Look: Lightning-bolt zigzag lines, spiky hair. Electric effects.
+
+## Attributes
+Walk: 5.5. Dash: 9.2. Initial dash: 11. Gravity: 0.95 (1.4x). Max fall: 16.5. Fast-fall: 21.0. Air max: 5.4. Air accel: 0.70. Traction low. Line: 2.7. Head: 14.
+
+## Ground Moves
+
+### Jab1
+Startup: 2 | Active: 2 | Total: 12 | Dmg: 3 | BKB/KBG: 8/45 | Angle: 361
+Hitboxes: hand dx12 dy0 r12, body dx34 dy22 r12, body dx18 dy-20 r10.
+Pose: quick electric jab, zigzag spark.
+
+### Jab2
+Startup: 2 | Active: 2 | Total: 12 | Dmg: 3 | BKB/KBG: 10/50 | Angle: 361
+Hitboxes: hand dx18 dy4 r14, body dx30 dy10 r12.
+Pose: follow-up cross.
+
+### Rapidjab
+Startup: 2 | Active: 1 | Total loop | Dmg: 1 | BKB/KBG: 4/20 | Angle: 361
+Hitboxes: hand dx14 dy0 r13. (est from Zip)
+Pose: rapid electric punches.
+
+### Forward Tilt
+Startup: 3 | Active: 3 | Total: 16 | Dmg: 7 | BKB/KBG: 6/95 | Angle: 361
+Hitboxes: hand dx22 dy0 r14.
+Pose: stepping electric punch.
+
+### Up Tilt
+Startup: 3 | Active: 3 | Total: 16 | Dmg: 6 | BKB/KBG: 24/115 | Angle: 85
+Hitboxes: hand dx14 dy-4 r16.
+Pose: upward electric elbow.
+
+### Down Tilt
+Startup: 2 | Active: 2 | Total: 12 | Dmg: 6 | BKB/KBG: 18/65 | Angle: 20
+Hitboxes: foot dx0 dy-2 r10.
+Pose: low electric sweep.
+
+### Dash Attack
+Startup: 4 | Active: 3 | Total: 17 | Dmg: 7 | BKB/KBG: 28/55 | Angle: 45
+Hitboxes: foot-ish. (est)
+Pose: spinning electric kick.
+
+### Forward Smash
+Startup: 6 | Active: 4 | Total: 24 | Dmg: 15 | BKB/KBG: 22/90 | Angle: 40
+Pose: sweeping electric hook.
+
+### Up Smash
+Startup: 5 | Active: 4 | Total: 21 | Dmg: 13 | BKB/KBG: 30/95 | Angle: 85
+Pose: rising electric headbutt. Strong usmash.
+
+### Down Smash
+Startup: 5 | Active: 4 | Total: 23 | Dmg: 12 | BKB/KBG: 28/90 | Angle: 20
+Hitboxes: body dx ±40 dy22 r18.
+Pose: scissor electric kick.
+
+## Aerials
+
+### Neutral Air
+Startup: 2 | Active: 3 | Total: 13 | Dmg: 9 | BKB/KBG: 18/95 | Angle: 361
+Hitboxes: body dx0 dy-5 r34, dx20 dy0 r26. Autocancel 6. LL ~8.
+Pose: sex-kick with sparks.
+
+### Forward Air
+Startup: 4 | Active: 4 | Total: 18 | Dmg: 10 | BKB/KBG: 8/95 | Angle: 35
+Hitboxes: hand dx20 dy0 r16. Autocancel 8. LL ~10.
+Pose: multi-hit kicks.
+
+### Back Air
+Startup: 3 | Active: 3 | Total: 14 | Dmg: 9 | BKB/KBG: 8/95 | Angle: 35
+Hitboxes: hand dx-14 dy0 r16. Autocancel 10. LL ~8.
+Pose: fast kick KO.
+
+### Up Air
+Startup: 3 | Active: 3 | Total: 14 | Dmg: 9 | BKB/KBG: 0/95 | Angle: 85
+Autocancel 8. LL ~8. KO 120-140 target.
+Pose: 2-hit flip.
+
+### Down Air
+Startup: 5 | Active: 3 | Total: 18 | Dmg: 8 | BKB/KBG: 12/85 | Angle: 270
+Hitboxes: body dx0 dy52 r18. Autocancel 10. LL ~10.
+Pose: drill.
+
+## Specials
+
+### Neutral B — Dart Throw
+Startup: 4 | Active: 2 | Total: 16 | Dmg: 3 (air thin no hitstun / ground flinch)
+Pose: throw dart projectile. Rapid when tapped.
+
+### Side B — Bolt Dash
+Startup: 4 | Active: 4 | Total: 18 | Dmg: 9 | BKB/KBG: 20/70 | Angle: 30 | selfVel 14
+Short-cancel. Hitboxes: hand dx10 dy0 r14.
+Pose: low dash with trail.
+
+### Up B — Charge Up
+Startup: 3 | Active: 6 | Total: 21 | Dmg: 6 | Rise: 20 | Spin 1 | Autocancel 10 | Angle 80 any direction after charge
+40-frame charge. Helpless after. Ledge-grabbable.
+Pose: charge then launch.
+
+### Down B — Shine
+Startup: 1 | Active: 1 | Total: 36 | Dmg: 5 | BKB/KBG: 80/0 fixed | Angle: 361
+Reflector x1.5, jump-cancellable frame 4. Hitboxes: body small.
+Pose: reflector bubble.
+
+## Grabs & Throws
+Grab reach ~50. Pummel 3%/24f.
+Fthrow: dmg 6, BKB 30, KBG 55, angle 40.
+Bthrow: dmg 7, BKB 40, KBG 65, angle 130.
+Uthrow: dmg 5, BKB 50, KBG 75, angle 85.
+Dthrow: dmg 4, BKB 20, KBG 35, angle 75 (chaingrab low %).
+
+## Other
+Shine: frame 1 hitbox, reflect x1.5, JC frame 4, fixed KB.
+Wall jump yes. Fast-faller high gravity/fall, low traction for waveshine.
+Electric look on body (zigzag, spiky hair).
+Taunt: electric pose, arms out with sparks.
+Done-when: weight 75, shine frame 1 + reflect, dart air/ground difference, wall jump, electric visual, lower KO %.
