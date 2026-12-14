@@ -1,19 +1,19 @@
 PROPOSAL: M0-INPUT-03b
 Lane: Harper | After: M0-INPUT-03a
-Why: Owner decision 36: wherever controls can express Melee, A and B start on the press update. Part a covers ground A. Part b covers aerials and specials for keyboard/pad: start immediately on press (no HEAVY_HOLD wait). Heavy aerials/specials remain touch-only (tap=light / hold=heavy).
-Change: In controlPlayer pending path, for non-touch (keyboard/pad) aerial A or any special: if not already charging, start the move immediately on the press frame (atkRoute with heavy=false for light; for smash/special heavy only if flick/C or held past threshold on touch). Bypass the T >= HEAVY_HOLD wait for !isTouch. Air already fires immediately when T >= HEAVY_HOLD; make it fire on T=1 for keyboard/pad. Touch path unchanged.
-Data: HEAVY_HOLD=8. Melee: aerials and specials start on press frame (estimate: SmashWiki "Aerial attacks" and "Special moves" pages; no exact press-to-active latency sheet found; derived from standard Melee where button press starts the move that frame). List tests using heavy aerials/specials (holdFrames, groundA or air equivalents) for re-baseline.
-Pitfall: Changing touch heavy behavior; missing charge on held smash specials; tests assuming delay for aerials.
-Done when: Keyboard/pad aerial A or special starts the light/selected move on the press update (visible change by update 1). Heavy versions only on touch hold. Existing frame data for non-heavy moves unchanged. Latency-check update 1 for those paths.
-Edit sites: controlPlayer pending/light-vs-heavy (view/index-06.txt). No overlap with open items.
+Why: Owner decision 36 part b: keyboard / pad aerials and specials start on the press update. Currently all attacks/specials go through the pending HEAVY_HOLD wait (or release). Heavy aerials and heavy specials stay touch-only.
+Change: In controlPlayer, on the attack/special press for keyboard/pad (!isTouch && !padConnected or equivalent non-touch detection): if not on ground or kind==='B', immediately start the light version (or smash if flick/C for ground, but ground is 03a) via startAttack with no pending wait. For touch, keep the existing pending path so hold still makes heavy. Aerials and specials on keyboard/pad never wait for HEAVY_HOLD; they fire light on the press frame. Touch aerials/specials still use tap=light / hold=heavy.
+Data: HEAVY_HOLD=8 (view/index-02.txt). Melee: aerials and specials start on the press frame for non-charged moves (estimate: SmashWiki character pages and general input model; no single NTSC sheet for all; derived from standard Melee where only smashes charge, aerials are immediate). Heavy aerials/specials are a Stick Melee addition for touch (GDD deviation). List tests that use heavy aerials or specials (grep heavyOf, uspecial heavy, etc.) for re-baseline.
+Pitfall: Accidentally applying to touch; forgetting that C-stick already bypasses for aerials; breaking B-reverse timing (P.t window).
+Done when: Keyboard/pad aerial or special press starts the light move on the same update (visible change by update 1). Touch still requires hold for heavy aerial/special. Existing light frame data unchanged. Latency-check shows update 1 for keyboard/pad aerial/special paths.
+Edit sites: controlPlayer attack-press block that sets p.pending (view/index-06.txt) and the if (p.pending) light-vs-heavy. No overlap with open REVIEW items.
 <<<<<<< ANCHOR view/index-06.txt
-//  - in the air it fires immediately (with the twinkle).
-if (p.pending) {
-  const P = p.pending;
+  // Attack / special press: start deciding light vs heavy. Cancels jumpsquat (up-tilt/up-smash/up-B
+  // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
+  if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding && (p.pivotT || 0) >= 0 && (p.jumpsquat === 0 || inp.up)) {
 >>>>>>> ANCHOR
 <<<<<<< ANCHOR view/index-06.txt
-    if (!held) {
-      const [type, heavy] = atkRoute(p, inp, P.kind, false);
-      p.pending = null; startAttack(p, type, heavy);
-    } else if (P.t >= HEAVY_HOLD) {
+  if (p.pending) {
+    const P = p.pending;
+    P.t++;
+    // M1-ATK-12 B-reverse: P.t is 1 on the press frame, so 2-3 = the 2 frames after it. Turn only (vx unchanged).
 >>>>>>> ANCHOR
