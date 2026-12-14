@@ -1,0 +1,173 @@
+# Blade - Sword Fighter (Marth archetype)
+# Canonical complete sheet (merged from blade.txt + blade-2.txt). Estimates marked (est).
+
+Weight: 87
+Look: Slim stick figure with a long thin sword (line of length ~80, held in right hand). Head round, body lean for lunges. Sword tip has a distinct marker (small circle or cross).
+Physics: Mid weight, good air speed, jumpsquat 4, airJumps 1, wallJump false. Traction normal.
+Attributes (est): Walk 1.1, Dash 1.9, Air 1.05, Gravity 0.095, Fall 1.85, Fast-fall 2.9, Traction 0.075
+
+Signature: Tipper sweet spots on sword attacks (outer 30% of blade stronger). Disjointed hitboxes.
+
+## Ground Moves
+
+### Jab 1/2/3
+Startup: 3 / 3 / 5
+Active: 2 / 2 / 3
+Total: 18 / 20 / 32
+Dmg: 3 / 3 / 6
+BKB/KBG: 15/70 / 15/70 / 20/85
+Angle: 361 / 361 / 40
+Hitboxes: Small circle at sword tip (r=12) and mid (r=10). Tipper on third.
+Pose: Quick stabs forward, sword extended. Third is a small slash.
+
+### Forward Tilt
+Startup: 6
+Active: 3
+Total: 28
+Dmg: 10 (tipper 12)
+BKB/KBG: 20/95 (tipper 25/110)
+Angle: 45
+Hitboxes: Long sword arc, tipper circle at end (r=14, higher dmg).
+Pose: Side lunge, sword horizontal slash.
+
+### Up Tilt
+Startup: 5
+Active: 4
+Total: 26
+Dmg: 9 (tipper 11)
+BKB/KBG: 30/100
+Angle: 80
+Hitboxes: Sword upward arc.
+Pose: Body leans back, sword swings up.
+
+### Down Tilt
+Startup: 5
+Active: 3
+Total: 24
+Dmg: 8
+BKB/KBG: 15/80
+Angle: 20
+Hitboxes: Low sword sweep.
+Pose: Crouch low, sword along ground.
+
+### Dash Attack
+Startup: 7
+Active: 5
+Total: 36
+Dmg: 11 (tipper 13)
+BKB/KBG: 25/90
+Angle: 50
+Hitboxes: Running slash.
+Pose: Dash pose with sword forward.
+
+### Smashes
+Fsmash: Startup 10, Active 4, Total 48, Dmg 16 (tipper 20), BKB/KBG 30/100 (tipper 40/120), Angle 40. Large sword swing, tipper strong.
+Usmash: Startup 9, Active 5, Total 46, Dmg 15 (tipper 18), BKB/KBG 35/105, Angle 85. Overhead sword arc.
+Dsmash: Startup 8, Active 4 both sides, Total 44, Dmg 13 (tipper 16), BKB/KBG 25/95, Angle 30/150. Low sweeps both directions.
+
+Pose notes: Big windup, two-handed or one-hand lunge with body twist. Split low for dsmash.
+
+## Aerials
+
+### Neutral Air
+Startup: 4
+Active: 8
+Total: 32 (IASA 28)
+Dmg: 9 (tipper 11)
+BKB/KBG: 20/80
+Angle: 361
+Hitboxes: Spinning sword around body.
+Pose: Body spin, sword out.
+Landing lag: 10 / L-cancel 5
+
+### Forward Air (signature tipper)
+Startup: 6
+Active: 3
+Total: 34
+Dmg: 12 sour / 16 tipper
+BKB/KBG: 20/90 sour / 40/130 tipper
+Angle: 45 (meteor possible on late tip?)
+Hitboxes: Sword extended forward, tipper at tip (r=16, high KB).
+Pose: Arm fully extended, sword tip far ahead. Body lean forward.
+KO target: tipper at ledge ~100-120%.
+
+### Back Air
+Startup: 5
+Active: 3
+Total: 30
+Dmg: 11
+BKB/KBG: 25/100
+Angle: 135
+Hitboxes: Backward slash.
+Pose: Turn body, sword behind.
+
+### Up Air
+Startup: 5
+Active: 4
+Total: 28
+Dmg: 10
+BKB/KBG: 30/95
+Angle: 80
+Hitboxes: Upward slash.
+Pose: Body vertical, sword up.
+
+### Down Air
+Startup: 6
+Active: 4
+Total: 36
+Dmg: 12
+BKB/KBG: 25/85
+Angle: 270 (meteor)
+Hitboxes: Downward spike with sword.
+Pose: Body inverted or dive, sword down.
+
+## Specials
+
+### Neutral B - Counter
+Startup: 2 (counter window)
+Active: counter frames 2-18
+Total: 40
+Dmg: reflected +2 or fixed 8
+Notes: Stands in counter pose. If hit, flashes and launches attacker.
+Pose: Sword in front, body braced.
+State: Ledge grab: no. (est)
+
+### Side B - Lunging Slash
+Startup: 8
+Active: 4
+Total: 40
+Dmg: 13 (tipper 16)
+Self velocity: forward 10
+Pose: Dash forward with sword extended.
+State: Ledge grab: yes. (est)
+
+### Up B - Rising Slash
+Startup: 4
+Active: 6
+Total: 50 (helpless after)
+Dmg: 10
+Rise: 18 units
+Pose: Spin upward with sword out.
+State: Ledge grab: yes. (est)
+
+### Down B - Blade Storm (ground)/Dive (air)
+Ground: shockwave low, dmg 9, radius 80.
+Air: downward dive with tipper.
+Pose: Slam down or spin.
+State: Ledge grab: no. (est)
+
+## Grabs and Throws
+Grab: normal range, sword not used.
+Pummel: 2 dmg / 20f
+Fthrow: toss forward, dmg 8, KB medium
+Bthrow: spin toss back
+Uthrow: launch up
+Dthrow: low combo throw
+
+## Other
+Getup attacks: standard low sweeps.
+Ledge attacks: slow but strong tipper.
+Taunt: Sword flourish, 60 frames, pose with sword raised and body bow.
+
+All moves use distinct stick poses: arm angles for sword position, body lean, leg stance. Tipper hitboxes are separate circles with higher dmg/kbg.
+Visual: Tipper hitboxes as separate circles for distinction.
