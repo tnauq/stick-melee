@@ -9,3 +9,5 @@ Edit sites: controlPlayer charge/release path (view/index-06.txt).
 <<<<<<< ANCHOR view/index-06.txt
   // Light vs heavy. Released before HEAVY_HOLD = light. Held to HEAVY_HOLD = heavy:
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-14T10:02:19-06:00 OK (1 anchors unique, M0-INPUT-03c is TODO)
