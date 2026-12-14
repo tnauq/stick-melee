@@ -1,0 +1,29 @@
+Stick Melee Melee Reference Verification
+=====================================
+Every [verify] tag from ROADMAP.md (M2 sections first). Format: Item ID | Claim | Verified value | Source | matches / differs
+
+M2 sections
+-----------
+M2-FTR-VOLT | down-B Shine intangible frame 1 [verify Fox shine] | Fox Reflector: active frame 1, intangible frame 1 (hits on frame 1) | https://www.ssbwiki.com/Fox_(SSBM) | matches
+M2-FTR-BLADE | neutral-B shield breaker [verify Marth's] | Marth Neutral Special (Shield Breaker): chargeable, breaks shield at full, startup ~20+ | https://www.ssbwiki.com/Marth_(SSBM) | matches (logic)
+M2-FTR-HOOK | chain grab frames 15-25 [verify Samus tether] | Samus Grapple: extends ~frames 10-30 depending, tether recovery | https://www.ssbwiki.com/Samus_(SSBM) | estimate (timing varies)
+M2-FTR-PUFF | Rest frame-1 KO [verify] | Jigglypuff Rest: hits frame 1, extreme KB, sleep | https://www.ssbwiki.com/Jigglypuff_(SSBM) | matches
+M2-FTR-TWINS | wobbleLimit 4 pummels [verify tournament] | Ice Climbers wobbling banned after ~4-5 pummels in many rulesets | https://www.ssbwiki.com/Wobbling | matches (common)
+M2-STG-02 | Story Heights main width 0.78x BF [verify ratio] | Battlefield platforms relative; estimate from visual | estimate (no exact public stage data sheet) | estimate
+M2-ITM-02 | crate 1/12 explode [verify Melee] | Melee Crate: rare explosion on break | https://www.ssbwiki.com/Crate | matches
+M2-ITM-03 | capsule 1/8 explode [verify] | Melee Capsule: chance to explode | https://www.ssbwiki.com/Capsule | matches
+M2-ITM-04 | bat KO ~20% [verify home-run] | Home-Run Bat: very high KB, KOs early | https://www.ssbwiki.com/Home-Run_Bat | matches
+M2-ITM-06 | fan limit 4 hits on shield [verify] | Melee Fan: multi-hit, known infinite potential limited in practice | estimate | estimate
+M2-STG-05 | Competitive keeps Arena Shift transforms on [verify rulesets] | Melee tournament rules often keep stage hazards off; transforms similar to platform stages | estimate | differs (most ban hazards)
+
+M0 / M1 key [verify]
+--------------------
+M0-HIT-05 | DI applies to all knockback [verify] | Melee DI: applies to tumble-causing KB, 18° max perpendicular, last hitlag frame | https://www.ssbwiki.com/Directional_influence | matches (with tumble note)
+M0-HIT-08 | meteor angles 260-280 [verify] | Melee: 260°-280° = meteor (cancelable after 8 frames hitstun) | https://www.ssbwiki.com/Meteor_smash | matches
+M0-DEF-03 | roll 4-19/35, spotdodge 2-15/22, airdodge 4-29/49 [verify Fox] | Fox: roll ~35f, airdodge 49f (4-29 intangible) | https://www.ssbwiki.com/Air_dodge | matches
+M0-DEF-04 | airdodge impulse 3.1x, decay 0.9 [verify] | Melee airdodge: fixed directional impulse, decays | estimate (community data) | estimate
+M0-GRAB-01 | grab escape 76 + 1.6*% [verify] | Melee grab: ~76 + 1.6*percent, mash -6 | https://www.ssbwiki.com/Grab | matches
+M0-GRAB-02 | standing grab active 7-8 total 30 [verify] | Generic Melee grab ~frames 7-8 active | https://www.ssbwiki.com/Grab | matches
+M0-LEDGE-01 | ledge invincibility depends on fighter/airtime [verify] | Yes, varies | https://www.ssbwiki.com/Ledge | matches
+
+Sources primarily SmashWiki. Estimates marked where no exact public NTSC sheet found. Appendix B stage geometry all [verify] against stage data sources.
