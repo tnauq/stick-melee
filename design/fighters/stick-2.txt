@@ -1,0 +1,89 @@
+# Stick Kit Sheet -2
+
+Archetype: Balanced all-rounder (Mario-like). Weight 100. Wall-jump: yes. Air jumps: 1. Jumpsquat: 4.
+Gravity: 0.09 (est). Walk: 1.2, Dash: 2.0, Air: 1.0, Fall: 1.8, Fastfall: 2.8, Traction: 0.08 (est from current physics).
+
+## Attributes (game units)
+- Shield HP: 60. Roll: 31f. Spotdodge: 27f. Air dodge: standard.
+- Initial dash: 10f. Run turn: 20f.
+
+## Ground Normals (Appendix F exact)
+### Jab1
+St 2 / Act 2 / Tot 16. Dmg 3, BKB 10, KBG 50, Ang 361.
+Hitbox: hand joint dx:12 dy:0 r:12; body dx:34 dy:22 r:12; body dx:18 dy:-20 r:10 (from current HITBOXES, est match).
+Active frames: 2-3. Pose: straight lead-hand punch, rear arm guard.
+### Jab2
+St 3 / Act 2 / Tot 18. Chains frames 4-14 of jab1. Dmg 3, BKB 10, KBG 50, Ang 361.
+Hitbox: hand dx:18 dy:4 r:14; body dx:30 dy:10 r:12.
+### Rapid jab
+St 3, 1 per 3f. Dmg 1 each, BKB 5, KBG 30, Ang 361. Finisher 3 dmg, 40/90, 45°.
+Hitbox: hand dx:14 dy:0 r:13.
+### Ftilt (up/mid/down)
+St 5 / Act 3 / Tot 26. Dmg 9/9/10, BKB 20, KBG 100, Ang 40/30/20.
+Hitbox: hand dx:22 dy:0 r:14; body dx:16 dy:-20 r:12. Angled by stick. Low-profile on down.
+### Utilt
+St 5 / Act 4 / Tot 28. Dmg 9, BKB 30, KBG 110, Ang 85. Uppercut.
+Hitbox: hand dx:14 dy:-4 r:16; body dx:8 dy:-40 r:14.
+### Dtilt
+St 4 / Act 3 / Tot 22. Dmg 8, BKB 20, KBG 70, Ang 20. Leg sweep, pops up at low %.
+Hitbox: foot dx:0 dy:-2 r:10.
+### Dash attack
+St 6 / Act 6 / Tot 36. Dmg 9 early / 6 late, BKB 30, KBG 60, Ang 45/60. Sliding kick.
+Hitbox: foot r:16 (est).
+
+## Smashes
+### Fsmash
+St 12 / Act 3 / Tot 42. Dmg 16, BKB 30, KBG 120, Ang 40 ±10°. Angled up/down.
+Hitbox: hand dx:30 dy:4 r:16; body dx:16 dy:-20 r:12. Charge max 60f.
+### Usmash
+St 9 / Act 5 / Tot 40. Dmg 14, BKB 35, KBG 140, Ang 85. Headbutt arc.
+Hitbox: hand dx:0 dy:-6 r:20; body dx:0 dy:-50 r:30.
+### Dsmash
+St 6 / Act 3+3 / Tot 46. Dmg 12 front / 10 back, BKB 30, KBG 95, Ang 20/25. Front then back.
+Hitboxes: body dx:40 dy:22 r:18; dx:-40 dy:22 r:18; dx:0 dy:22 r:18.
+
+## Aerials
+### Nair
+St 3 / Act 4 strong +18 weak / Tot 38. Dmg 12/7, BKB 15, KBG 90, Ang 55/40. LL 15/7.
+Hitboxes: body dx:0 dy:-5 r:34; dx:20 dy:0 r:26.
+### Fair
+St 12 / Act 4 / Tot 40. Dmg 14, BKB 20, KBG 105, Ang 35. Meteor 280° frames 12-13. LL 20/10.
+Hitbox: hand dx:20 dy:0 r:16; body dx:16 dy:-20 r:12.
+### Bair
+St 6 / Act 8 / Tot 30. Dmg 12/9, BKB 20, KBG 100, Ang 35. LL 15/7.
+Hitbox: hand dx:-14 dy:0 r:16; body dx:-16 dy:-20 r:12.
+### Uair
+St 5 / Act 6 / Tot 32. Dmg 11, BKB 25, KBG 125, Ang 85. LL 15/7.
+Hitbox: hand dx:0 dy:-6 r:20 (est).
+### Dair
+St 10 / Act 4 hits +1 / Tot 44. Dmg 2×4 +5, then 30/100. Ang 361/270. Drill. LL 22/11.
+Hitbox: body dx:0 dy:52 r:18.
+
+## Specials (full behaviour)
+### Nspecial (Palm Burst)
+Ground and air: St 9 / Act 3 / Tot 36. Dmg 10, BKB 20, KBG 80, Ang 40.
+Hitbox: hand dx:16 dy:0 r:16; body dx:16 dy:-20 r:12.
+Edge cases: No reverse. Cannot ledge grab during active. Ends on hit or total. No projectile.
+### Sspecial (Lunge)
+St 7 / Act 4 / Tot 40. Dmg 12, BKB 25, KBG 80, Ang 30. Can reverse (facing flip if opposite input on start).
+SelfVel: 11 (est). Hitbox: hand dx:10 dy:0 r:14; body dx:16 dy:-20 r:12.
+Edge: Ledge-grabbable if trajectory near ledge. Cancels into helpless if used in air after. Ground version slides.
+### Uspecial (Rising Uppercut)
+St 4 / Act 3 hits +1 / Tot 50 then helpless. Dmg 3×3 +5, sweet spot frame 4: 8 dmg. BKB 40, KBG 60, Ang 80.
+Rise: 17 (est). Hitboxes: multi hand/body. 
+Edge cases: Can ledge grab during rise if within range. Helpless after total. Wall jump possible if wallJump true and not used. No double jump after. Air and ground similar, ground has less rise.
+### Dspecial (Shock / Stomp)
+St 6 / Act 8 / Tot 40. Dmg 9, BKB 15, KBG 70. Ang 35 ground / 270 air. ShockR 115.
+Hitbox: body dx:0 dy:30 r:48.
+Edge: Ground version pounds and can bounce; air is spike. Ledge grab not possible during. Ends into freefall if air.
+
+## Throws
+Grab / dash grab: St 7/11, Act 2/2, Tot 30/40. Reach 54/64 (est).
+Pummel: St 4 / Act 1 / Tot 24. Dmg 3.
+Fthrow: Dmg 8, BKB 60, KBG 70, Ang 45.
+Bthrow: Dmg 10, BKB 60, KBG 80, Ang 135.
+Uthrow: Dmg 7, BKB 70, KBG 60, Ang 90.
+Dthrow: Dmg 6, BKB 50, KBG 50, Ang 70. Combo throw.
+
+## Suggestions
+None. All numbers from Appendix F copied exactly; hitbox offsets/radii from current HITBOXES where matching, otherwise (est).
