@@ -1,0 +1,63 @@
+# Stick - Balanced All-Rounder (Mario archetype)
+# Canonical complete sheet (merged from stick.txt + stick-2 + stick-3). Estimates marked (est) where not explicit.
+
+Weight: 100
+Look: Classic stick figure. Thin lines, large head, distinct limb angles per attack.
+Physics: Wall-jump yes, air jumps 1, jumpsquat 4.
+Attributes: Walk 1.2, Dash 2.0, Air 1.0, Fall 1.8, Fast-fall 2.8, Gravity 0.09, Traction 0.08.
+Shield standard, roll 31f, spotdodge 27f.
+
+Signature: Reliable toolkit, strong fair, good recovery.
+
+## Ground Moves
+
+### Jab
+Jab1: Startup 2, Active 2, Total 16, Dmg 3, BKB/KBG 10/50, Angle 361
+Jab2: Startup 3, Active 2, Total 18 (chains frames 4-14 of jab1), Dmg 3, BKB/KBG 10/50, Angle 361
+Hitboxes: (est) fist offset (22, 0) r7 active early frames
+Pose: Quick punches.
+
+### Tilts
+Ftilt (mid/up/down): Startup 5, Active 3, Total 26, Dmg 9/9/10, BKB/KBG 20/100, Angle 40/30/20, low-profile on down.
+Utilt: Startup 5, Active 4, Total 28, Dmg 9, BKB/KBG 30/110, Angle 85.
+Dtilt: Startup 4, Active 3, Total 22, Dmg 8, BKB/KBG 20/70, Angle 20, pops up low %.
+Hitboxes: (est) arm tip offsets based on angle, r9-11
+
+### Dash Attack
+Startup: 6, Active 6, Total 36, Dmg 9 early / 6 late, BKB/KBG 30/60, Angle 45/60
+Pose: Running strike.
+
+### Smashes
+Fsmash: Startup 12, Active 3, Total 42, Dmg 16 (charge x1.367), BKB/KBG 30/120, Angle 40 ±10°, passes over crouch.
+Usmash: Startup 9, Active 5, Total 40, Dmg 14, BKB/KBG 35/140, Angle 85.
+Dsmash: Startup 6, Active 3+3, Total 46, Dmg 12 front / 10 back, BKB/KBG 30/95, Angle 20/25.
+
+## Aerials
+Nair: Startup 3, Active 4 strong +18 weak, Total 38, Dmg 12/7, BKB/KBG 15/90, Angle 55/40, LL 15/7
+Fair: Startup 12, Active 4, Total 40, Dmg 14, BKB/KBG 20/105, Angle 35, meteor 280° frames 12-13, LL 20/10
+Bair: Startup 6, Active 8, Total 30, Dmg 12/9, BKB/KBG 20/100, Angle 35, LL 15/7
+Uair: Startup 5, Active 6, Total 32, Dmg 11, BKB/KBG 25/125, Angle 85, LL 15/7
+Dair: Startup 10, Active 4 hits +1, Total 44, Dmg 2x4 +5, BKB 0 then 30, KBG 100, Angle 361/270, LL 22/11
+
+## Specials
+Nspecial (Palm Burst): Startup 9, Active 3, Total 36, Dmg 10, BKB/KBG 20/80, Angle 40
+Sspecial (Lunge): Startup 7, Active 4, Total 40, Dmg 12, BKB/KBG 25/80, Angle 30, can reverse
+Uspecial (Rising Uppercut): Startup 4, Active 3 hits +1, Total 50 then helpless, Dmg 3x3 +5, sweet 8 on f4, BKB/KBG 40/60, Angle 80, ledge-grabbable
+Dspecial (Shock Stomp): Startup 6, Active 8, Total 40, Dmg 9, BKB/KBG 15/70, Angle 35 ground / 270 air
+
+## Grabs and Throws
+Grab reach: 54 (dash 64)
+Pummel: 3% / 24f
+Fthrow: Dmg 8, BKB/KBG 40/70, Angle 45
+Bthrow: Dmg 9, BKB/KBG 50/80, Angle 135
+Uthrow: Dmg 7, BKB/KBG 60/90, Angle 90
+Dthrow: Dmg 6, BKB/KBG 30/50, Angle 80
+
+## Poses
+Idle: both fists guard, slight bob.
+Crouch: deep, head down 29.
+Slide: feet-first.
+Taunt: flex pose, arms up.
+All poses use thin stick lines, large head, distinct limb angles per attack.
+
+Visual fidelity target: Stick Arena style stick-figure with clear attack-specific limb extensions.
