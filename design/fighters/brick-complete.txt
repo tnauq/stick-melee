@@ -1,0 +1,47 @@
+# Brick — Complete Canonical Kit Sheet
+
+Archetype: Heavy hitter (Bowser/Ganon-like)
+Weight: 125. Wall-jump: no. Air jumps: 1. Jumpsquat: 6. Power: 1.12.
+Look: Square head, thick lines (4.6), head 17.
+Signature: Strong smashes, shoulder charge, ground pound. Hard to launch.
+
+All numbers from prior detailed sheet or estimates marked.
+
+## Attributes
+Walk: 4.3, Dash: 7.3, InitialDash: 13, Gravity: 0.8, MaxFall: 15.5, FastFall: 19.5, AirMax: 4.2, AirAccel: 0.48.
+
+## Ground Moves
+Jab1: Startup 2 | Active 2 | Total 8 | Dmg 5 | Angle 361.
+Jab2: Startup 3 | Active 2 | Total 11 | Dmg 6 | Angle 361.
+Jab3 (finisher): Startup 6 | Active 3 | Total 34 | Dmg 8 | Angle 40.
+Ftilt: Startup 4 | Active 3 | Total 15 | Dmg 9 | Angle 361.
+Utilt: Startup 4 | Active 3 | Total 16 | Dmg 8 | Angle 85.
+Dtilt: Startup 3 | Active 2 | Total 12 | Dmg 8 | Angle 20.
+Dash Attack: Startup 5 | Active 3 | Total 20 | Dmg 9 | Angle 45.
+
+Fsmash: Startup 10 | Active 4 | Total 30 | Dmg 21 | ChargeFrame 4 | Angle 40.
+Usmash: Startup 6 | Active 4 | Total 24 | Dmg 15 | Angle 85.
+Dsmash: Startup 6 | Active 4 | Total 26 | Dmg 14 | Angle 20.
+
+## Aerials
+Nair: Startup 3 | Active 3 | Total 16 | Dmg 12 | Autocancel 8 | Angle 361.
+Fair: Startup 5 | Active 4 | Total 21 | Dmg 12 | Autocancel 10 | Angle 35.
+Bair: Startup 4 | Active 3 | Total 17 | Dmg 11 | Autocancel 12 | Angle 35.
+Uair: Startup 4 | Active 3 | Total 17 | Dmg 11 | Autocancel 10 | Angle 85.
+Dair: Startup 6 | Active 3 | Total 21 | Dmg 10 | Angle 270.
+
+## Specials
+Nspecial: Startup 8 | Active 3 | Total 27 | Dmg 10 | Angle 40.
+Sspecial (shoulder charge): Startup 10 | Active 5 | Total ~29 | Dmg 15 | selfVel 8 | Autocancel 15.
+Uspecial: Startup 4 | Active 6 | Total 24 | Dmg 8 | Rise 17. Helpless after. Ledge-grabbable.
+Dspecial (ground pound): Startup 8 | Active 8 | Total 32 | Dmg 13 | ShockR 115 | Angle 270/35.
+
+## Grabs and Throws
+Grab reach ~54. Pummel 3%/24f.
+Throws: strong.
+
+## Other
+No wall jump. High weight resists launch. Thick square visual.
+Taunt: flex.
+
+Done-when: Jab3 finisher; strong fsmash; shoulder charge and ground pound distinct; one complete sheet.
