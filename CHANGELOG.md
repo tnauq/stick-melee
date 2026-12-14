@@ -1,3 +1,9 @@
+## 2026-12-13T19:20:25-06:00 [IMPLEMENT] M3-AUD-04b
+- m-sound cycles SFX volume 100/75/50/25/0 and updates label to SFX: N%
+- settings.sound follows (true if vol > 0)
+- TODO: M3-AUD-04b: m-sound cycles SFX bus volume
+- Deviation: none
+
 ## 2026-12-13T19:19:49-06:00 [IMPLEMENT] M3-STAT-01c
 - Added secs, lcTry, lcOk to SAVE_STATS and p.stats init
 - Count aerial landings with lag as lcTry, successful L-cancels as lcOk
