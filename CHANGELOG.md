@@ -1,3 +1,10 @@
+## 2026-12-13T18:20:20-06:00 [IMPLEMENT] M3-SAVE-02b
+- Added Save file / Load file buttons (min-width:0) to the controls Reset/Back row, plus hidden file input
+- Wired c-save to download stick-melee-save.json via exportSave, c-load to file picker + loadSaveText (confirm then importSave + reload)
+- Inserted c-save / c-load into MENU_ITEMS.controls after c-autoLC
+- TODO: M3-SAVE-02b: c-save / c-load buttons export/import JSON; confirm before overwrite; reload on success; warning on bad file
+- Deviation: none
+
 ## 2026-12-13T17:34:20-06:00 [REVIEW] verify run, reviewed 8268c8e
 - Health OK, tests 831/831 (todo 0/6); no DEV_RULES violations.
 - Verified M3-STAT-01b (f8bad15); section 263 promoted to check(), pass-order line removed. No failures.

@@ -91,7 +91,8 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
   <div class="desc" id="c-warn"></div>
   <div class="row"><button id="c-shieldT"></button><button id="c-chargeT"></button><button id="c-autoLC"></button></div>
-  <div class="row"><button id="c-reset">Reset</button><button id="c-back">Back</button></div>
+  <div class="row"><button id="c-save" style="min-width:0">Save file</button><button id="c-load" style="min-width:0">Load file</button><button id="c-reset">Reset</button><button id="c-back">Back</button></div>
+  <input type="file" id="c-file" accept=".json,application/json" style="display:none">
 </div>
 <div id="ui" class="hidden">
   <div id="joystick"><div id="stick"></div></div>
@@ -3221,7 +3222,7 @@ const MENU_ITEMS = {
   menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-flash', 'm-shake', 'm-pad', 'm-controls', 'm-start', 'm-training'],
   paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
-  controls: ['c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-shieldT', 'c-chargeT', 'c-autoLC', 'c-reset', 'c-back'],   // M1-INP-02e: the pad-bindable rows (any set) M3-A11Y-04d
+  controls: ['c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-shieldT', 'c-chargeT', 'c-autoLC', 'c-save', 'c-load', 'c-reset', 'c-back'],   // M1-INP-02e: the pad-bindable rows (any set) M3-A11Y-04d
 };
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
@@ -3358,6 +3359,22 @@ bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindS
 bindTap('c-shieldT', () => { settings.shieldToggle = !settings.shieldToggle; refreshControls(); });   // M3-A11Y-04d
 bindTap('c-chargeT', () => { settings.chargeToggle = !settings.chargeToggle; refreshControls(); });
 bindTap('c-autoLC', () => { settings.autoLCancel = !settings.autoLCancel; refreshControls(); });
+function loadSaveText(text) {   // M3-SAVE-02b
+  if (!confirm('Replace your settings and records with this file?')) return false;
+  if (!importSave(text)) { $('c-warn').textContent = 'Not a Stick Melee save file'; return false; }
+  location.reload();
+  return true;
+}
+bindTap('c-save', () => {   // M3-SAVE-02b
+  const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'stick-melee-save.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+bindTap('c-load', () => { $('c-file').click(); });   // M3-SAVE-02b
+$('c-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) f.text().then(loadSaveText); e.target.value = ''; });   // M3-SAVE-02b
 bindTap('c-back', () => { controlsOpen = false; bindCapture = null; show('controls', false); show('menu', true); });
 bindTap('m-start', () => startMatch());
 bindTap('m-training', () => startMatch({ mode: 'training' }));
