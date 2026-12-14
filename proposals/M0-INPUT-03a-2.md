@@ -16,4 +16,4 @@ Edit sites: controlPlayer pending/light-vs-heavy block (view/index-06.txt). No o
     P.t++;
 >>>>>>> ANCHOR
 
-# CI CHECK 2026-12-13T19:55:45-06:00 OK (2 anchors unique, M0-INPUT-03a is TODO; whitespace of 2 anchor(s) corrected to index.html)
+# CI CHECK 2026-12-13T20:00:14-06:00 OK (2 anchors unique, M0-INPUT-03a is TODO)

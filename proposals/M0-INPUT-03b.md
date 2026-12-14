@@ -17,3 +17,5 @@ Edit sites: controlPlayer attack-press block that sets p.pending (view/index-06.
     P.t++;
     // M1-ATK-12 B-reverse: P.t is 1 on the press frame, so 2-3 = the 2 frames after it. Turn only (vx unchanged).
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T20:00:14-06:00 OK (2 anchors unique, M0-INPUT-03b is TODO)
