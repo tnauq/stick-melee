@@ -2531,7 +2531,7 @@ spec: 2-3 parallax layers per stage (sky gradient, far shapes, near shapes), ani
 done when: perf budget holds on every stage (G7); low quality shows no parallax.
 
 ### M3-ART-02 Hit sparks and effect library
-status: ASSIGNED d429d94 (M3-ART-02a = REVIEW item 57, Lucas, section 264; M3-ART-02b = item 58, Benjamin, after 57, section 266; left: tipper and counter effects with the M2 fighters that have them; electric / fire / sleep / freeze / bury visuals are M1-ART-02 / M1-HIT-04e) Earlier: TODO
+status: DONE e3317ac (verified at the 22:00 verify run c1dfe7c: part a 42a87c5, section 264; part b e3317ac, section 266. Left: tipper and counter effects with the M2 fighters that have them; electric / fire / sleep / freeze / bury visuals are M1-ART-02 / M1-HIT-04e) Earlier: TODO
 area: vfx   deps: M1-ENG-03   size: M
 why: Particles exist but there are no move-specific effects.
 spec: Effects by hit type: normal (white star), strong (bigger with rays), electric (zigzags), fire (orange flicker), sleep (Z's), freeze (an ice block outline), bury, shield hit (bubble ripple), clank (a crossed spark), powershield (a bright ring), tipper (a blue spark), counter (a flash). Each is short (≤ 20 frames) and drawn with lines.

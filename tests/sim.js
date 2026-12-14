@@ -7548,7 +7548,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     g5.effects().length = 0; strokes.length = 0; g5.render(); const base = strokes.length;
     return { clank: k1.has('clank'), reb, ripple: k2.has('ripple'), strong: S1, weak: W1, drawn, per, base };
   });
-  todo('M3-ART-02a: a jab-vs-jab clank adds a "clank" effect, a jab on a held shield a "ripple" effect, a tumble hit (fsmash on P2 at 150%) a "rays" effect and a 0% jab none; drawEffects draws each of the 3 kinds with more strokes than an empty frame',
+  check('M3-ART-02a: a jab-vs-jab clank adds a "clank" effect, a jab on a held shield a "ripple" effect, a tumble hit (fsmash on P2 at 150%) a "rays" effect and a 0% jab none; drawEffects draws each of the 3 kinds with more strokes than an empty frame',
     !!R && R.clank && R.reb && R.ripple && R.strong.tumble && R.strong.k.includes('rays') && !R.weak.tumble && !R.weak.k.includes('rays') && R.drawn &&
     R.per.clank > R.base && R.per.ripple > R.base && R.per.rays > R.base, JSON.stringify(R));
 }
@@ -7590,7 +7590,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     const strokes = []; const g5 = boot(1280, 720, { strokes }); ground(g5); g5.effects().length = 0; g5.render(); const base = strokes.length;
     g5.effects().push({ kind: 'star', x: 600, y: 300, t: 2, dur: 10, color: '#fff', r: 16 }); strokes.length = 0; let ok = true; try { g5.render(); } catch (e) { ok = false; }
     return { hit, blk, drawn: ok, strokes: strokes.length, base }; });
-  todo('M3-ART-02b: a jab that hits P1 adds exactly one "star" effect (dur 10, r between 12 and 30) within 15 units of P1; a jab on P1\'s shield adds none; drawEffects draws a star with more strokes than an empty frame',
+  check('M3-ART-02b: a jab that hits P1 adds exactly one "star" effect (dur 10, r between 12 and 30) within 15 units of P1; a jab on P1\'s shield adds none; drawEffects draws a star with more strokes than an empty frame',
     !!R && R.hit.n === 1 && R.hit.hp > 0 && R.hit.at.dur === 10 && R.hit.at.r >= 12 && R.hit.at.r <= 30 && Math.abs(R.hit.at.x) <= 15 && R.blk.n === 0 && R.drawn && R.strokes > R.base, JSON.stringify(R));
 }
 
