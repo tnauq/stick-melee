@@ -1,3 +1,15 @@
+function endJoy(e) {
+  if (joyId === null) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === joyId) {
+      joyActive = false; joyId = null; joyDx = 0; joyDy = 0;
+      stick.style.left = '36px'; stick.style.top = '36px';
+    }
+  }
+}
+joy.addEventListener('touchend', endJoy, { passive: false });
+joy.addEventListener('touchcancel', endJoy, { passive: false });
+// C-stick zone
 const czone = document.getElementById('czone');
 let czId = null, czOrigin = null, czFired = false;
 czone.addEventListener('touchstart', e => {
