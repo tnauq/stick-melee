@@ -1,0 +1,82 @@
+# Lancer Kit Sheet
+
+Archetype: Staff / counter (Marth-like). Weight 95. Wall-jump: yes. Air jumps: 1. Jumpsquat: 4. Power: 1.05. Tipper sweet spots on staff moves.
+
+## Attributes (FIGHTERS fields)
+- name: Lancer, desc: Staff fighter with tipper sweet spots and counter
+- weight: 95, power: 1.05
+- walk: 5.2, dash: 8.8, initialDash: 10
+- full: -16.8, short: -11.6, dj: -14.8
+- jumpsquat: 4, airJumps: 1, wallJump: true
+- gravity: 0.72, maxFall: 14.2, fastFall: 18.2, airMax: 5.1, airAccel: 0.62
+- line: 3.0, head: 15, look: staff, slideFriction: 0.92
+- actions: runbrake 18, runturn 20 (estimate)
+
+## Ground Normals
+### Jab1
+Startup 2 / Active 2 / Recovery 9 / Total 13. Dmg 4, BKB 10, KBG 50, Angle 361. Pose: staff jab. Hitboxes: tip dx22 dy0 r10 (sweet), base dx10 dy0 r14.
+### Jab2
+Startup 3 / Active 2 / Recovery 10 / Total 15. Dmg 5, BKB 12, KBG 55, Angle 361. Pose: follow-up. Hitboxes: tip dx24 dy2 r10.
+### Ftilt
+Startup 4 / Active 3 / Recovery 12 / Total 19. Dmg 8, BKB 8, KBG 100, Angle 361. Pose: staff sweep. Hitboxes: tip sweet spot higher KB.
+### Utilt
+Startup 4 / Active 3 / Recovery 11 / Total 18. Dmg 7, BKB 26, KBG 120, Angle 85. Pose: upward staff. Hitboxes: tip.
+### Dtilt
+Startup 3 / Active 2 / Recovery 9 / Total 14. Dmg 7, BKB 18, KBG 70, Angle 20. Pose: low staff. Hitboxes: tip.
+### Dash Attack
+Startup 5 / Active 3 / Recovery 13 / Total 21. Dmg 9, BKB 30, KBG 60, Angle 45. Pose: staff dash. Hitboxes: tip.
+
+## Smashes
+### Fsmash
+Startup 7 / Active 4 / Recovery 16 / Total 27. Dmg 16, BKB 25, KBG 100, Angle 40. ChargeFrame 4. Pose: staff smash. Tipper sweet spot. Target 90-110.
+### Usmash
+Startup 6 / Active 4 / Recovery 15 / Total 25. Dmg 14, BKB 30, KBG 100, Angle 85. Pose: rising staff. Tipper.
+### Dsmash
+Startup 6 / Active 4 / Recovery 16 / Total 26. Dmg 13, BKB 28, KBG 95, Angle 20. Pose: split staff. Tipper.
+
+## Aerials
+### Nair
+Startup 3 / Active 3 / Recovery 10 / Total 16. Dmg 10, BKB 18, KBG 95, Angle 361. Autocancel 8. LL ~10. Pose: staff spin. Hitboxes: body + tip.
+### Fair
+Startup 5 / Active 4 / Recovery 12 / Total 21. Dmg 12, BKB 10, KBG 105, Angle 35. Autocancel 10. LL ~12. Pose: staff fair. Tipper sweet.
+### Bair
+Startup 4 / Active 3 / Recovery 11 / Total 18. Dmg 11, BKB 10, KBG 100, Angle 35. Autocancel 12. LL ~11. Pose: staff bair. Tipper.
+### Uair
+Startup 4 / Active 3 / Recovery 10 / Total 17. Dmg 11, BKB 0, KBG 100, Angle 85. Autocancel 10. LL ~10. Pose: rising staff. Tipper.
+### Dair
+Startup 6 / Active 3 / Recovery 12 / Total 21. Dmg 10, BKB 15, KBG 90, Angle 270. Autocancel 12. LL ~12. Pose: staff dair. Tipper spike.
+
+## Specials (unique)
+### Nspecial (Counter)
+Startup 3 / Active 12 / Recovery 20 / Total 35. Counter x1.5 damage/KB. Pose: staff counter stance. Hitboxes: none (counter window). Source: estimate.
+### Sspecial (Staff Dash)
+Startup 5 / Active 4 / Recovery 14 / Total 23. Dmg 10, BKB 22, KBG 75, Angle 30, selfVel 10. Pose: staff dash. Tipper. Hitboxes: tip.
+### Uspecial (Staff Rise)
+Startup 4 / Active 6 / Recovery 14 / Total 24. Dmg 7, rise 17, spin 1, autocancel 12. Angle 80. Pose: staff spin rise. Helpless after. Ledge-grabbable.
+### Dspecial (Staff Plant)
+Startup 5 / Active 5 / Recovery 15 / Total 25. Dmg 8, BKB 15, KBG 60, Angle 45. Pose: staff plant. Hitboxes: tip ground.
+
+## Throws
+Grab reach ~54. Pummel 3%/24f.
+Fthrow: dmg 7, BKB 35, KBG 60, angle 40. Pose: staff toss.
+Bthrow: dmg 8, BKB 45, KBG 70, angle 130. Pose: spin.
+Uthrow: dmg 6, BKB 55, KBG 80, angle 85. Pose: launch.
+Dthrow: dmg 5, BKB 25, KBG 40, angle 75. Pose: bounce.
+Getup/ledge: standard. Taunt: staff flourish.
+
+## Special-move states and edge cases
+- Tipper sweet spots on staff moves (higher KB on tip).
+- Counter reflects x1.5.
+- Wall jump yes. Mid weight.
+- Charge smashes standard.
+- Signature fair tipper KO tool.
+
+## Poses notes
+Idle: staff held. Crouch: low with staff. Slide: staff low. Medium lines (3.0), head 15, staff visual, distinct angles.
+
+## Done when (5 testable)
+1. Lancer weight 95, jumpsquat 4, wallJump true, gravity 0.72 match estimates.
+2. Lancer tipper sweet spots on fsmash/fair/etc. higher KB than base.
+3. Lancer nspecial counter x1.5; uspecial staff rise 17.
+4. Lancer wall jumps; fair tipper KO potential mid percent.
+5. Staff look visual on poses; KO percent mid due to weight 95.

@@ -1,0 +1,82 @@
+# Golem Kit Sheet
+
+Archetype: Super heavy cargo (Bowser-like). Weight 114. Wall-jump: no. Air jumps: 1. Jumpsquat: 6. Power: 1.2. Slow, high damage, cargo throw.
+
+## Attributes (FIGHTERS fields)
+- name: Golem, desc: Super heavy, cargo throw, high damage
+- weight: 114, power: 1.2
+- walk: 3.5, dash: 6.0, initialDash: 13
+- full: -15.0, short: -10.0, dj: -13.0
+- jumpsquat: 6, airJumps: 1, wallJump: false
+- gravity: 0.90, maxFall: 16.5, fastFall: 21.0, airMax: 3.5, airAccel: 0.40
+- line: 4.5, head: 17, look: golem, slideFriction: 0.80
+- actions: runbrake 26, runturn 28 (estimate heavy)
+
+## Ground Normals
+### Jab1
+Startup 4 / Active 2 / Recovery 14 / Total 20. Dmg 7, BKB 14, KBG 60, Angle 361. Pose: heavy punch. Hitboxes: hand dx12 dy0 r16, body dx34 dy22 r16.
+### Jab2
+Startup 5 / Active 2 / Recovery 16 / Total 23. Dmg 8, BKB 16, KBG 65, Angle 361. Pose: follow-up. Hitboxes: hand dx18 dy4 r18.
+### Ftilt
+Startup 7 / Active 4 / Recovery 20 / Total 31. Dmg 14, BKB 22, KBG 105, Angle 35. Pose: stepping heavy. Hitboxes: hand dx22 dy0 r18.
+### Utilt
+Startup 9 / Active 5 / Recovery 22 / Total 36. Dmg 13, BKB 30, KBG 125, Angle 90. Pose: uppercut. Hitboxes: hand dx14 dy-4 r20.
+### Dtilt
+Startup 5 / Active 3 / Recovery 16 / Total 24. Dmg 12, BKB 24, KBG 80, Angle 20. Pose: low. Hitboxes: foot dx0 dy-2 r14.
+### Dash Attack
+Startup 8 / Active 4 / Recovery 20 / Total 32. Dmg 14, BKB 35, KBG 70, Angle 45. Pose: sliding. Hitboxes: body.
+
+## Smashes
+### Fsmash
+Startup 12 / Active 5 / Recovery 24 / Total 41. Dmg 24, BKB 38, KBG 115, Angle 40. ChargeFrame 4. Pose: crushing smash. Target 60-80.
+### Usmash
+Startup 10 / Active 5 / Recovery 22 / Total 37. Dmg 20, BKB 38, KBG 105, Angle 85. Pose: rising. Target 90-110.
+### Dsmash
+Startup 10 / Active 5 / Recovery 24 / Total 39. Dmg 18, BKB 35, KBG 100, Angle 20. Pose: split. Target mid.
+
+## Aerials
+### Nair
+Startup 5 / Active 4 / Recovery 16 / Total 25. Dmg 16, BKB 25, KBG 105, Angle 361. Autocancel 12. LL ~16. Pose: heavy nair. Hitboxes: body r38.
+### Fair
+Startup 7 / Active 5 / Recovery 18 / Total 30. Dmg 16, BKB 15, KBG 105, Angle 35. Autocancel 14. LL ~18. Pose: overhead. KO move.
+### Bair
+Startup 6 / Active 4 / Recovery 16 / Total 26. Dmg 15, BKB 15, KBG 105, Angle 35. Autocancel 16. LL ~16. Pose: back.
+### Uair
+Startup 6 / Active 4 / Recovery 16 / Total 26. Dmg 15, BKB 0, KBG 105, Angle 85. Autocancel 14. LL ~16. Pose: rising. KO move.
+### Dair
+Startup 8 / Active 4 / Recovery 18 / Total 30. Dmg 14, BKB 20, KBG 95, Angle 270. Autocancel 16. LL ~18. Pose: dive. Spike.
+
+## Specials (unique)
+### Nspecial (Cargo Grab)
+Startup 6 / Active 4 / Recovery 20 / Total 30. Cargo throw (can walk with opponent). Dmg on throw 12-16. Pose: grab and carry. Hitboxes: grab. Source: estimate.
+### Sspecial (Heavy Dash)
+Startup 8 / Active 5 / Recovery 18 / Total 31. Dmg 16, BKB 32, KBG 85, Angle 30, selfVel 5. Pose: dash. Hitboxes: body.
+### Uspecial (Heavy Rise)
+Startup 6 / Active 8 / Recovery 18 / Total 32. Dmg 10, rise 14, spin 0.5. Angle 80. Pose: slow rise. Helpless after. Ledge-grabbable.
+### Dspecial (Ground Pound)
+Startup 8 / Active 6 / Recovery 20 / Total 34. Dmg 15, BKB 22, KBG 80, Angle 270. Pose: pound. Hitboxes: body large.
+
+## Throws
+Grab reach ~60. Cargo. Pummel 3%/24f.
+Fthrow: dmg 12, BKB 50, KBG 80, angle 45. Pose: cargo toss.
+Bthrow: dmg 13, BKB 60, KBG 90, angle 135. Pose: spin.
+Uthrow: dmg 11, BKB 70, KBG 100, angle 90. Pose: launch.
+Dthrow: dmg 10, BKB 40, KBG 60, angle 80. Pose: bounce.
+Getup/ledge: standard heavy. Taunt: flex.
+
+## Special-move states and edge cases
+- Cargo throw: can walk while holding.
+- Super heavy, slow, high KO power.
+- No wall jump.
+- Charge smashes standard.
+- Signature fsmash early KO.
+
+## Poses notes
+Idle: heavy stance, thick. Crouch: deep. Slide: low. Thick lines (4.5), head 17, power poses, distinct angles.
+
+## Done when (5 testable)
+1. Golem weight 114, jumpsquat 6, no wallJump, gravity 0.90, short dash match estimates.
+2. Golem nspecial cargo grab (walk while holding); throws high dmg.
+3. Golem fsmash high dmg early KO potential; uspecial slow rise 14.
+4. Golem no wall jump; high KO power due to weight/power 1.2.
+5. Heavy look visual; KO percent higher due to weight 114.
