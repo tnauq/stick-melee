@@ -13,3 +13,5 @@ function ledgeOptions(p) {
 <<<<<<< ANCHOR view/index-01.txt
 const STATES = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'squat', 'crouch', 'run', 'dash', 'walk', 'standup', 'idle'];
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T18:52:22-06:00 OK (2 anchors unique, M1-ENG-02f is TODO)
