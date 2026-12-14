@@ -48,7 +48,7 @@
 - **Frame Data:** I KneeData, FightCore, SmashWiki, libmelee, pfirsich extractors, RodneyMcQuain/Melee-Calculator, Kadano Mechanics videos.
 - **Animation:** Procedural sticks first; OpenBone / Bone-2D / Rigby2D (free Spine-compatible); Spine if budget allows. Study Pivot / Stick Nodes for smear reference.
 - **Validation:** Automated tests against known Melee windows + debug overlays for hitboxes/velocity.
-- **Expanded appendix:** See `05-expanded-references.md`, `06-deeper-attributes.md`, and `07-additional-sources.md`, `08-deeper-wider-sources.md` for formulas, attributes, DI, stages/blast zones, collision, other fighters (NASB), hitbox design, and open-source engines.
+- **Expanded appendix:** See `05-expanded-references.md`, `06-deeper-attributes.md`, and `07-additional-sources.md`, `08-keyword-varied-sources.md` for formulas, attributes, DI, stages/blast zones, collision, other fighters, hitbox design, and open-source engines.
 
 ## File Manifest
 
@@ -62,9 +62,8 @@
 | `05-expanded-references.md` | Appendix | Grok | Expanded further (gravity/traction tables, Sakurai 361, SDI rules, Slap City dash-cancel, Pivot techniques, ECB) |
 | `06-deeper-attributes.md` | Appendix | Harper | New: gravity/traction/air speed tables, wavedash ranks, Slap City dash-cancel, Pivot blood/smear techniques, RoA2 precision |
 | `07-additional-sources.md` | Appendix | Harper | New (varied keywords): DI math, Stick Arena maps, Brawlhalla/MultiVersus, Alan Becker/Xiao Xiao, libmelee, mobile touch |
-| `08-deeper-wider-sources.md` | Appendix | Harper | New: blast zones, ECB notes, NASB mechanics, hitbox design for sticks, open-source engines |
-| `07-varied-keyword-sources.md` | Appendix | Lucas | New: wavedash 17.1° angle + length ranks, Stick Arena .dat map format, L-cancel hitlag extension, Stick Nodes smear/impact/blood, libmelee CSV |
-| `08-deeper-wider-sources.md` | Appendix | Lucas | New: exact blast zones, ECB diamond, full wavedash ranks, Stick Arena blood/spinners, RoA2 stats, Pivot fight principles |
+| `08-keyword-varied-sources.md` | Appendix | Harper | New: blast zones, SDI units, Slap City floorbrake, Stick Arena weapon hitboxes |
+| `09-deeper-wider.md` | Appendix | Harper | New: shield mechanics, tech windows, deeper weapon data |
 
 ## Next Steps for Implementation
 
@@ -74,4 +73,4 @@
 4. Maintain this folder as living reference; update via future batched research passes.
 
 ---
-*Compiled 2026-12-14 by the research team (Lucas, Harper, Benjamin, Grok). Single batched commit. Appendix expanded same day with deeper SmashWiki / Smashboards / FightCore / Kadano / Stick Arena primary sources. Further varied-keyword sources in 07.*
+*Compiled 2026-12-14 by the research team (Lucas, Harper, Benjamin, Grok). Single batched commit. Appendix expanded same day with deeper SmashWiki / Smashboards / FightCore / Kadano / Stick Arena primary sources. Further varied-keyword sources in 07-09.*
