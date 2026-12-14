@@ -1,0 +1,84 @@
+# Brick Kit Sheet
+
+Archetype: Heavy hitter, hard to launch, slow, hits hard (Bowser/Ganon-like). Weight 125. Wall-jump: no. Air jumps: 1. Jumpsquat: 6. Power: 1.12.
+
+## Attributes (FIGHTERS fields)
+- name: Brick, desc: Heavy: hard to launch, hits hard, slow
+- weight: 125, power: 1.12
+- walk: 4.3, dash: 7.3, initialDash: 13
+- full: -16.4, short: -11.2, dj: -14.2
+- jumpsquat: 6, airJumps: 1, wallJump: false
+- gravity: 0.8, maxFall: 15.5, fastFall: 19.5, airMax: 4.2, airAccel: 0.48
+- line: 4.6, head: 17, look: square, slideFriction: 0.86
+- actions: roll dur 34 inv [4,19], spotdodge dur 32 inv [3,20], runbrake 22, runturn 24 (estimate by weight/traction from Stick baseline, owner decision 27)
+
+## Ground Normals (defaults from attacks unless overridden; totals = startup+active+recovery)
+### Jab1
+Startup 2 / Active 2 / Recovery 4 / Total 8. Dmg 5, BKB 10, KBG 50, Angle 361. Pose: straight lead punch, square head stable. Hitboxes: hand dx12 dy0 r12, body dx34 dy22 r12, body dx18 dy-20 r10 (frames 2-3). Source: current attacks.jab.
+### Jab2
+Startup 3 / Active 2 / Recovery 6 / Total 11. Dmg 6, BKB 12, KBG 60, Angle 361. Pose: opposite arm cross, body lean. Hitboxes: hand dx18 dy4 r14, body dx30 dy10 r12. Chains from jab1 active end.
+### Jab3 (Brick finisher, JAB_END.brick)
+Startup 6 / Active 3 / Recovery 25 / Total 34. Dmg 8, BKB 20, KBG 80, Angle 40. Pose: two-handed hammer slam, arms high to low. Hitboxes: hand dx20 dy0 r16, body dx34 dy-4 r14. Source: M1-ATK-02b (Appendix F2 estimate).
+### Ftilt
+Startup 4 / Active 3 / Recovery 8 / Total 15. Dmg 9, BKB 6, KBG 100, Angle 361. Pose: stepping shoulder charge, thick arms. Hitboxes: hand dx22 dy0 r14, body dx16 dy-20 r12.
+### Utilt
+Startup 4 / Active 3 / Recovery 9 / Total 16. Dmg 8, BKB 26, KBG 122, Angle 85. Pose: uppercut, head tilts back. Hitboxes: hand dx14 dy-4 r16, body dx8 dy-40 r14.
+### Dtilt
+Startup 3 / Active 2 / Recovery 7 / Total 12. Dmg 8, BKB 20, KBG 70, Angle 20. Pose: low sweep, foot extends. Hitboxes: foot dx0 dy-2 r10.
+### Dash Attack
+Startup 5 / Active 3 / Recovery 12 / Total 20. Dmg 9, BKB 30, KBG 60, Angle 45. Pose: sliding shoulder, body lean forward. Hitboxes: (from dashatk, estimate similar to ftilt).
+
+## Smashes
+### Fsmash (unique override)
+Startup 10 / Active 4 / Recovery 16 / Total 30. Dmg 21, BKB 30, KBG 100, Angle 40. ChargeFrame 4. Pose: two-handed hammer, wind arms high, strike low. Hitboxes: body dx40 dy22 r18 etc (dsmash-like). Arms: wind [195,40], strike [135,0]. Source: FIGHTERS.brick.moves.fsmash.
+### Usmash
+Startup 6 / Active 4 / Recovery 14 / Total 24. Dmg 15, BKB 32, KBG 97, Angle 85. Pose: rising headbutt, square head lead. Hitboxes: body upward.
+### Dsmash
+Startup 6 / Active 4 / Recovery 16 / Total 26. Dmg 14, BKB 30, KBG 95, Angle 20. Pose: split stomp, both feet. Hitboxes: body dx40/ -40/0 dy22 r18.
+
+## Aerials (LL = landing lag, estimate recovery/2 for light, full for late)
+### Nair
+Startup 3 / Active 3 / Recovery 10 / Total 16. Dmg 12, BKB 20, KBG 100, Angle 361. Autocancel 8. LL ~10. Pose: sex-kick, thick legs. Hitboxes: body dx0 dy-5 r34, dx20 dy0 r26.
+### Fair
+Startup 5 / Active 4 / Recovery 12 / Total 21. Dmg 12, BKB 10, KBG 100, Angle 35. Autocancel 10. LL ~12. Pose: overhead hammer. Hitboxes: hand dx20 dy0 r16.
+### Bair
+Startup 4 / Active 3 / Recovery 10 / Total 17. Dmg 11, BKB 10, KBG 100, Angle 35. Autocancel 12. LL ~10. Pose: back kick. Hitboxes: hand dx-14 dy0 r16.
+### Uair
+Startup 4 / Active 3 / Recovery 10 / Total 17. Dmg 11, BKB 0, KBG 100, Angle 85. Autocancel 10. LL ~10. Pose: rising knee. Hitboxes: body upward.
+### Dair
+Startup 6 / Active 3 / Recovery 12 / Total 21. Dmg 10, BKB 15, KBG 90, Angle 270. Autocancel 12. LL ~12. Pose: diving stomp. Hitboxes: body dx0 dy52 r18.
+
+## Specials (unique where overridden)
+### Nspecial
+Startup 8 / Active 3 / Recovery 16 / Total 27. Dmg 10, BKB 20, KBG 80, Angle 40. Pose: both fists thrust, shock. Hitboxes: hand dx16 dy0 r16.
+### Sspecial (unique: shoulder charge)
+Startup 10 / Active 5 / Recovery ~14 / Total ~29. Dmg 15, BKB 35, KBG 85, Angle 30, selfVel 8, autocancel 15. Pose: lean 30, shoulder first, fists tucked. Arms wind [-25,135] strike [15,140]. Hitboxes: hand dx10 dy0 r14. Source: FIGHTERS.brick.moves.sspecial.
+### Uspecial
+Startup 4 / Active 6 / Recovery 14 / Total 24. Dmg 8, BKB 40, KBG 60, Angle 80, rise 17. Pose: rising uppercut. Helpless after. Ledge-grabbable.
+### Dspecial (unique: ground pound)
+Startup 8 / Active 8 / Recovery 16 / Total 32. Dmg 13, KBG 80, stomp 20, autocancel 14, shockR 115. Angle 270 air / 35 ground. Pose: wide shockwave stomp. Hitboxes: body dx0 dy30 r48. Source: FIGHTERS.brick.moves.dspecial.
+
+## Throws
+Grab reach ~54 (estimate from Stick scale). Pummel 3%/24f (standard).
+Fthrow: dmg 8, BKB 40, KBG 70, angle 45. Pose: forward toss.
+Bthrow: dmg 9, BKB 50, KBG 80, angle 135. Pose: spin.
+Uthrow: dmg 7, BKB 60, KBG 90, angle 90. Pose: launch.
+Dthrow: dmg 6, BKB 30, KBG 50, angle 80. Pose: bounce.
+Getup/ledge attacks: standard, estimate from Melee heavy (startup 25+, dmg 8-10).
+Taunt: flex, arms up, square head nod.
+
+## Special-move states and edge cases
+- Sspecial: shoulder charge, selfVel 8 on ground, lean 30, can reverse on B-reverse window.
+- Dspecial: wider shockR 115, stomp 20, autocancel early.
+- No wall jump. High weight resists launch. Jab3 only for Brick.
+- Charge: smashes charge to 60f max, x1.367 full (M1-ATK-07).
+
+## Poses notes
+Idle: fists clenched, square head bob. Crouch: deep squat, head down. Slide: feet-first low. All thick lines (line 4.6), larger head 17, distinct limb angles per attack (see arms in moves).
+
+## Done when (5 testable)
+1. Brick weight 125, walk 4.3, dash 7.3, no wallJump, jumpsquat 6, gravity 0.8 match FIGHTERS.
+2. Brick jab chains to jab2 then jab3 on neutral A; jab3 total 34, dmg 8, angle 40, hits frames 7-9.
+3. Brick fsmash uses unique startup 10, dmg 21, arms wind/strike as defined; chargeFrame works.
+4. Brick sspecial lean 30 + shoulder arms, selfVel 8, autocancel 15; dspecial shockR 115.
+5. Brick KO percent on Stick fsmash ~ higher than Stick on Brick (weight/power scaling); no wall jump from tumble near wall.
