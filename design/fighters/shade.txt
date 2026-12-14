@@ -1,0 +1,86 @@
+# Shade Kit Sheet
+
+Archetype: Ninja / stealth (Sheik-like). Weight 90. Wall-jump: yes. Air jumps: 1. Jumpsquat: 3. Power: 0.98. Mid-fast. Needles charge, chain tether, vanish recovery.
+
+## Attributes (FIGHTERS fields)
+- name: Shade, desc: Ninja stealth, needles, vanish
+- weight: 90, power: 0.98
+- walk: 5.6, dash: 9.0, initialDash: 10
+- full: -16.8, short: -11.6, dj: -14.8
+- jumpsquat: 3, airJumps: 1, wallJump: true
+- gravity: 0.75, maxFall: 14.5, fastFall: 18.5, airMax: 5.3, airAccel: 0.65
+- line: 2.9, head: 14, look: ninja, slideFriction: 0.93
+- actions: runbrake 16, runturn 18 (estimate)
+
+## Ground Normals
+### Jab1
+Startup 2 / Active 2 / Recovery 8 / Total 12. Dmg 4, BKB 8, KBG 45, Angle 361. Pose: quick chop, scarf/ninja. Hitboxes: hand dx12 dy0 r12, body dx34 dy22 r12, body dx18 dy-20 r10.
+### Jab2
+Startup 2 / Active 2 / Recovery 8 / Total 12. Dmg 4, BKB 10, KBG 50, Angle 361. Pose: follow-up. Hitboxes: hand dx18 dy4 r14, body dx30 dy10 r12.
+### Rapidjab
+Startup 2 / Active 1 / Recovery 4 / Total loop. Dmg 1, BKB 4, KBG 20, Angle 361. Pose: rapid chops. Hitboxes: hand dx14 dy0 r13.
+### Ftilt
+Startup 3 / Active 3 / Recovery 10 / Total 16. Dmg 7, BKB 6, KBG 95, Angle 361. Pose: multi-press kick. Hitboxes: hand dx22 dy0 r14. Source: ROADMAP.
+### Utilt
+Startup 3 / Active 3 / Recovery 10 / Total 16. Dmg 6, BKB 24, KBG 115, Angle 85. Pose: upward. Hitboxes: hand dx14 dy-4 r16.
+### Dtilt
+Startup 2 / Active 2 / Recovery 8 / Total 12. Dmg 6, BKB 18, KBG 65, Angle 20. Pose: low poke. Hitboxes: foot dx0 dy-2 r10.
+### Dash Attack
+Startup 4 / Active 3 / Recovery 10 / Total 17. Dmg 7, BKB 28, KBG 55, Angle 45. Pose: sliding. Hitboxes: body.
+
+## Smashes
+### Fsmash
+Startup 6 / Active 4 / Recovery 14 / Total 24. Dmg 15, BKB 22, KBG 90, Angle 40. ChargeFrame 4. Pose: sweeping. Hitboxes: hand/body. Target 100-120.
+### Usmash
+Startup 5 / Active 4 / Recovery 12 / Total 21. Dmg 13, BKB 30, KBG 95, Angle 85. Pose: rising. Hitboxes: body upward. Target 120-140.
+### Dsmash
+Startup 5 / Active 4 / Recovery 14 / Total 23. Dmg 12, BKB 28, KBG 90, Angle 20. Pose: split. Hitboxes: body dx ±40 dy22 r18.
+
+## Aerials
+### Nair
+Startup 2 / Active 3 / Recovery 8 / Total 13. Dmg 9, BKB 18, KBG 95, Angle 361. Autocancel 6. LL ~8. Pose: sex-kick. Hitboxes: body r34.
+### Fair
+Startup 4 / Active 4 / Recovery 10 / Total 18. Dmg 10, BKB 8, KBG 95, Angle 35. Autocancel 8. LL ~10. Pose: fast chop autosweet. Hitboxes: hand dx20 dy0 r16. Never KOs below 160. Source: ROADMAP.
+### Bair
+Startup 3 / Active 3 / Recovery 8 / Total 14. Dmg 9, BKB 8, KBG 95, Angle 35. Autocancel 10. LL ~8. Pose: back. Hitboxes: hand dx-14 dy0 r16.
+### Uair
+Startup 3 / Active 3 / Recovery 8 / Total 14. Dmg 9, BKB 0, KBG 95, Angle 85. Autocancel 8. LL ~8. Pose: flip. Hitboxes: body.
+### Dair
+Startup 5 / Active 3 / Recovery 10 / Total 18. Dmg 8, BKB 12, KBG 85, Angle 270. Autocancel 10. LL ~10. Pose: diving. Hitboxes: body dx0 dy52 r18.
+
+## Specials (unique)
+### Nspecial (Needles)
+Startup 5 / Active 2 / Recovery 10 / Total 17. Dmg 3 per, charge up to 6, fan throw. Pose: throw needles. Hitboxes: projectiles. Source: ROADMAP.
+### Sspecial (Chain)
+Startup 6 / Active 8 / Recovery 14 / Total 28. Dmg 7, BKB 15, KBG 60, Angle 30. Steerable whip, ledge tether. Pose: chain lash. Hitboxes: chain reach. Source: ROADMAP.
+### Uspecial (Vanish)
+Startup 4 / Active 2 / Recovery 16 / Total 22. Dmg 8, rise 18, intangible 18 frames, reappear 140 units. Angle 80. Pose: explosion vanish. Helpless after. Ledge-grabbable. Source: ROADMAP.
+### Dspecial (Smoke Step)
+Startup 1 / Active 4 / Recovery 25 / Total 30. Dmg 6, BKB 30, KBG 40, Angle 45. Intangible 1-10 backward. Pose: smoke step. Hitboxes: body. Source: ROADMAP + Appendix F9.
+
+## Throws
+Grab reach ~52. Pummel 3%/24f.
+Fthrow: dmg 6, BKB 30, KBG 55, angle 40. Pose: toss.
+Bthrow: dmg 7, BKB 40, KBG 65, angle 130. Pose: spin.
+Uthrow: dmg 5, BKB 50, KBG 75, angle 85. Pose: launch.
+Dthrow: dmg 4, BKB 20, KBG 35, angle 75. Pose: combo lead. Source: ROADMAP.
+Getup/ledge: standard. Taunt: ninja pose.
+
+## Special-move states and edge cases
+- Needles charge to 6, fan.
+- Chain steerable, tether recovery.
+- Vanish intangible 18f, reappear far.
+- Smoke step intangible 1-10 backward.
+- Wall jump yes. Mid weight.
+- Fair never KOs below 160.
+- Charge smashes standard.
+
+## Poses notes
+Idle: quick, ninja scarf. Crouch: low. Slide: body low. Thin lines (2.9), head 14, stealth effects, distinct angles.
+
+## Done when (5 testable)
+1. Shade weight 90, jumpsquat 3, wallJump true, gravity 0.75 match estimates.
+2. Shade nspecial needles charge to 6 fan; sspecial chain steerable tether.
+3. Shade uspecial vanish intangible 18f reappear 140 units; dspecial smoke intangible 1-10.
+4. Shade dthrow combo lead; fair never KO below 160; wall jumps.
+5. Ninja look visual on poses; KO percent mid due to weight 90.

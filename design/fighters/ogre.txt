@@ -1,0 +1,84 @@
+# Ogre Kit Sheet
+
+Archetype: Slow powerhouse (Ganondorf-like). Weight 109. Wall-jump: no. Air jumps: 1. Jumpsquat: 5. Power: 1.15. Fast fall, slow ground, short dash, high traction. High damage KO moves.
+
+## Attributes (FIGHTERS fields)
+- name: Ogre, desc: Slow powerhouse, crushing hits
+- weight: 109, power: 1.15
+- walk: 4.0, dash: 6.8, initialDash: 12
+- full: -15.5, short: -10.5, dj: -13.5
+- jumpsquat: 5, airJumps: 1, wallJump: false
+- gravity: 0.85, maxFall: 16.0, fastFall: 20.5, airMax: 4.0, airAccel: 0.45
+- line: 4.2, head: 16, look: ogre, slideFriction: 0.84
+- actions: runbrake 24, runturn 26 (estimate heavy)
+
+## Ground Normals
+### Jab1
+Startup 3 / Active 2 / Recovery 12 / Total 17. Dmg 6, BKB 12, KBG 55, Angle 361. Pose: slow punch. Hitboxes: hand dx12 dy0 r14, body dx34 dy22 r14, body dx18 dy-20 r12.
+### Jab2
+Startup 4 / Active 2 / Recovery 14 / Total 20. Dmg 7, BKB 14, KBG 60, Angle 361. Pose: follow-up. Hitboxes: hand dx18 dy4 r16, body dx30 dy10 r14.
+### Ftilt
+Startup 6 / Active 4 / Recovery 18 / Total 28. Dmg 12, BKB 20, KBG 100, Angle 35. Pose: stepping. Hitboxes: hand dx22 dy0 r16.
+### Utilt
+Startup 8 / Active 5 / Recovery 20 / Total 33. Dmg 11, BKB 28, KBG 120, Angle 90. Pose: uppercut. Hitboxes: hand dx14 dy-4 r18.
+### Dtilt
+Startup 4 / Active 3 / Recovery 14 / Total 21. Dmg 10, BKB 22, KBG 75, Angle 20. Pose: low sweep. Hitboxes: foot dx0 dy-2 r12.
+### Dash Attack
+Startup 7 / Active 4 / Recovery 18 / Total 29. Dmg 12, BKB 32, KBG 65, Angle 45. Pose: sliding. Hitboxes: body.
+
+## Smashes
+### Fsmash
+Startup 10 / Active 5 / Recovery 22 / Total 37. Dmg 22, BKB 35, KBG 110, Angle 40. ChargeFrame 4. Pose: crushing. Hitboxes: body dx40 dy22 r20. Target 70-90.
+### Usmash
+Startup 8 / Active 5 / Recovery 20 / Total 33. Dmg 18, BKB 35, KBG 100, Angle 85. Pose: rising. Hitboxes: body upward. Target 100-120.
+### Dsmash
+Startup 8 / Active 5 / Recovery 22 / Total 35. Dmg 16, BKB 32, KBG 95, Angle 20. Pose: split. Hitboxes: body dx ±40 dy22 r20.
+
+## Aerials
+### Nair
+Startup 4 / Active 4 / Recovery 14 / Total 22. Dmg 14, BKB 22, KBG 100, Angle 361. Autocancel 10. LL ~14. Pose: sex-kick. Hitboxes: body r36.
+### Fair
+Startup 6 / Active 5 / Recovery 16 / Total 27. Dmg 14, BKB 12, KBG 100, Angle 35. Autocancel 12. LL ~16. Pose: overhead. Hitboxes: hand dx20 dy0 r18. KO move.
+### Bair
+Startup 5 / Active 4 / Recovery 14 / Total 23. Dmg 13, BKB 12, KBG 100, Angle 35. Autocancel 14. LL ~14. Pose: back. Hitboxes: hand dx-14 dy0 r18.
+### Uair
+Startup 5 / Active 4 / Recovery 14 / Total 23. Dmg 13, BKB 0, KBG 100, Angle 85. Autocancel 12. LL ~14. Pose: rising. Hitboxes: body. KO move.
+### Dair
+Startup 7 / Active 4 / Recovery 16 / Total 27. Dmg 12, BKB 18, KBG 90, Angle 270. Autocancel 14. LL ~16. Pose: spike not meteor. Hitboxes: body dx0 dy52 r20. Source: ROADMAP.
+
+## Specials (unique)
+### Nspecial (Crushing Punch)
+Startup 12 / Active 4 / Recovery 44 / Total 60. Dmg 30, BKB 40, KBG 100, Angle 40. Frame 60. Pose: wind-up punch. Hitboxes: hand large. KO ~40% ledge. Source: ROADMAP.
+### Sspecial (Choke Dash)
+Startup 8 / Active 6 / Recovery 18 / Total 32. Dmg 15, BKB 30, KBG 80, Angle 30, selfVel 6. Command grab slam. Pose: dash grab. Hitboxes: grab reach. Source: ROADMAP.
+### Uspecial (Dark Climb)
+Startup 5 / Active 8 / Recovery 18 / Total 31. Dmg 12, rise 15, spin 1. Command grab pummel electric. Angle 80. Pose: climb. Helpless after. Ledge-grabbable. Source: ROADMAP.
+### Dspecial (Stomp Kick)
+Startup 8 / Active 6 / Recovery 18 / Total 32. Dmg 14, BKB 20, KBG 75, Angle 270. Ground dive spike. Pose: stomp. Hitboxes: body dx0 dy30 r50. Source: ROADMAP.
+
+## Throws
+Grab reach ~58. Pummel 3%/24f.
+Fthrow: dmg 10, BKB 45, KBG 75, angle 45. Pose: toss.
+Bthrow: dmg 11, BKB 55, KBG 85, angle 135. Pose: spin.
+Uthrow: dmg 9, BKB 65, KBG 95, angle 90. Pose: launch.
+Dthrow: dmg 8, BKB 35, KBG 55, angle 80. Pose: bounce.
+Getup/ledge: standard heavy. Taunt: flex.
+
+## Special-move states and edge cases
+- Crushing punch long startup 60f, high dmg KO.
+- Sspecial command grab.
+- Uspecial command grab electric.
+- Dspecial ground dive spike.
+- No wall jump. High weight, slow.
+- Charge smashes standard.
+- Signature crushing punch 35-50 at ledge.
+
+## Poses notes
+Idle: heavy stance, thick. Crouch: deep. Slide: low. Thick lines (4.2), head 16, power poses, distinct angles.
+
+## Done when (5 testable)
+1. Ogre weight 109, jumpsquat 5, no wallJump, gravity 0.85, short dash match estimates.
+2. Ogre nspecial crushing punch total 60, dmg 30, KO ~40% ledge.
+3. Ogre sspecial choke dash command grab; uspecial dark climb command grab.
+4. Ogre dspecial stomp spike; dair spike not meteor; high KO power.
+5. Heavy look visual; KO percent higher due to weight 109.

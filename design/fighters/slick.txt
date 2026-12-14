@@ -1,0 +1,86 @@
+# Slick Kit Sheet
+
+Archetype: Slippery low-traction (Luigi-like). Weight 100. Wall-jump: yes. Air jumps: 1. Jumpsquat: 4. Power: 1.0. Lowest traction (wavedash ~2× Stick), slow dash, floaty high jump. Crawl.
+
+## Attributes (FIGHTERS fields)
+- name: Slick, desc: Slippery low traction, wavedash, crawl
+- weight: 100, power: 1.0
+- walk: 4.8, dash: 7.5, initialDash: 9
+- full: -17.2, short: -12.0, dj: -15.0
+- jumpsquat: 4, airJumps: 1, wallJump: true
+- gravity: 0.68, maxFall: 13.8, fastFall: 17.8, airMax: 5.8, airAccel: 0.75
+- line: 3.1, head: 15, look: slick, slideFriction: 0.70
+- actions: runbrake 20, runturn 22 (estimate low traction)
+
+## Ground Normals
+### Jab1
+Startup 2 / Active 2 / Recovery 8 / Total 12. Dmg 4, BKB 8, KBG 45, Angle 361. Pose: quick. Hitboxes: hand dx12 dy0 r12, body dx34 dy22 r12, body dx18 dy-20 r10.
+### Jab2
+Startup 2 / Active 2 / Recovery 8 / Total 12. Dmg 4, BKB 10, KBG 50, Angle 361. Pose: follow-up. Hitboxes: hand dx18 dy4 r14, body dx30 dy10 r12.
+### Rapidjab
+Startup 2 / Active 1 / Recovery 4 / Total loop. Dmg 1, BKB 4, KBG 20, Angle 361. Pose: rapid. Hitboxes: hand dx14 dy0 r13.
+### Ftilt
+Startup 3 / Active 3 / Recovery 10 / Total 16. Dmg 7, BKB 6, KBG 95, Angle 361. Pose: stepping. Hitboxes: hand dx22 dy0 r14.
+### Utilt
+Startup 3 / Active 3 / Recovery 10 / Total 16. Dmg 6, BKB 24, KBG 115, Angle 85. Pose: upward. Hitboxes: hand dx14 dy-4 r16.
+### Dtilt
+Startup 2 / Active 2 / Recovery 8 / Total 12. Dmg 6, BKB 18, KBG 65, Angle 20. Pose: low. Hitboxes: foot dx0 dy-2 r10.
+### Dash Attack
+Startup 4 / Active 3 / Recovery 10 / Total 17. Dmg 7, BKB 28, KBG 55, Angle 45. Pose: sliding. Hitboxes: body.
+
+## Smashes
+### Fsmash
+Startup 6 / Active 4 / Recovery 14 / Total 24. Dmg 15, BKB 22, KBG 90, Angle 40. ChargeFrame 4. Pose: sweeping. Hitboxes: hand/body. Target 105-125.
+### Usmash
+Startup 5 / Active 4 / Recovery 12 / Total 21. Dmg 13, BKB 30, KBG 95, Angle 85. Pose: rising. Hitboxes: body upward. Target 120-140.
+### Dsmash
+Startup 5 / Active 4 / Recovery 14 / Total 23. Dmg 12, BKB 28, KBG 90, Angle 20. Pose: split. Hitboxes: body dx ±40 dy22 r18.
+
+## Aerials
+### Nair
+Startup 2 / Active 3 / Recovery 8 / Total 13. Dmg 9, BKB 18, KBG 95, Angle 361. Autocancel 6. LL ~8. Pose: sex-kick. Hitboxes: body r34.
+### Fair
+Startup 4 / Active 4 / Recovery 10 / Total 18. Dmg 10, BKB 8, KBG 95, Angle 35. Autocancel 8. LL ~10. Pose: overhead. Hitboxes: hand dx20 dy0 r16.
+### Bair
+Startup 3 / Active 3 / Recovery 8 / Total 14. Dmg 9, BKB 8, KBG 95, Angle 35. Autocancel 10. LL ~8. Pose: back. Hitboxes: hand dx-14 dy0 r16.
+### Uair
+Startup 3 / Active 3 / Recovery 8 / Total 14. Dmg 9, BKB 0, KBG 95, Angle 85. Autocancel 8. LL ~8. Pose: flip. Hitboxes: body.
+### Dair
+Startup 5 / Active 3 / Recovery 10 / Total 18. Dmg 8, BKB 12, KBG 85, Angle 270. Autocancel 10. LL ~10. Pose: diving. Hitboxes: body dx0 dy52 r18.
+
+## Specials (unique)
+### Nspecial (Spark Ball)
+Startup 5 / Active 2 / Recovery 10 / Total 17. Dmg 5, BKB 15, KBG 50, Angle 40. Bounce projectile. Pose: throw spark. Hitboxes: projectile. Source: ROADMAP.
+### Sspecial (Missile)
+Startup 8 / Active 4 / Recovery 16 / Total 28 + charge. Dmg 7-17, BKB 20-40, KBG 60, Angle 30. Chargeable launch, 1/8 misfire faster/stronger. Pose: missile. Hitboxes: projectile. Source: ROADMAP.
+### Uspecial (Super Jump Punch)
+Startup 4 / Active 6 / Recovery 14 / Total 24. Dmg 8, rise 18, spin 1. Frame 9 sweet KO ~80%. Angle 80. Pose: punch rise. Helpless after. Ledge-grabbable. Source: ROADMAP.
+### Dspecial (Spin)
+Startup 5 / Active 8 / Recovery 16 / Total 29. Dmg 8, BKB 15, KBG 60, Angle 80. Multi-hit tornado rise. Pose: spin. Hitboxes: body. Source: ROADMAP.
+
+## Throws
+Grab reach ~52. Pummel 3%/24f.
+Fthrow: dmg 6, BKB 30, KBG 55, angle 40. Pose: toss.
+Bthrow: dmg 7, BKB 40, KBG 65, angle 130. Pose: spin.
+Uthrow: dmg 5, BKB 50, KBG 75, angle 85. Pose: launch.
+Dthrow: dmg 4, BKB 20, KBG 35, angle 75. Pose: bounce.
+Getup/ledge: standard. Taunt: stomp meteor 1 dmg. Crawl down-forward.
+
+## Special-move states and edge cases
+- Lowest traction, wavedash ~2x.
+- Missile 1/8 misfire.
+- Uspecial frame 9 sweet.
+- Spin multi-hit rise.
+- Wall jump yes. Floaty high jump.
+- Crawl. Charge smashes standard.
+- Signature up-B sweet 75-95.
+
+## Poses notes
+Idle: slippery stance. Crouch: low crawl. Slide: very low. Medium lines (3.1), head 15, slick effects.
+
+## Done when (5 testable)
+1. Slick weight 100, slideFriction 0.70 (lowest), jumpsquat 4, wallJump true, high jump match estimates.
+2. Slick nspecial spark ball bounce; sspecial missile charge 1/8 misfire.
+3. Slick uspecial frame 9 sweet KO ~80%; dspecial multi-hit spin rise.
+4. Slick wavedash long due to low traction; crawl down-forward; taunt stomp 1 dmg.
+5. Slippery look visual; KO percent mid.
