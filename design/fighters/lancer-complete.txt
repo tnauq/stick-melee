@@ -1,0 +1,41 @@
+# Lancer — Staff / Counter (complete canonical kit)
+
+Archetype: Marth-like staff. Weight: 95. Air jumps: 1. Wall jump: yes. Jumpsquat: 4. Power: 1.05.
+Look: Staff held. Medium lines (3.0), head 15.
+
+**Signature:** Tipper sweet spots on staff moves.
+
+## Attributes
+Walk: 5.2. Dash: 8.8. Initial dash: 10. Gravity: 0.72. Max fall: 14.2. Fast-fall: 18.2. Air max: 5.1. Air accel: 0.62.
+
+## Ground Moves
+Jab1: Startup 2 | Active 2 | Total 13 | Dmg 4 | Tip sweet higher KB.
+Jab2: Startup 3 | Active 2 | Total 15 | Dmg 5.
+Ftilt: Startup 4 | Active 3 | Total 19 | Dmg 8 | Tipper.
+Utilt: Startup 4 | Active 3 | Total 18 | Dmg 7.
+Dtilt: Startup 3 | Active 2 | Total 14 | Dmg 7.
+Dash Attack: Startup 5 | Active 3 | Total 21 | Dmg 9.
+
+Fsmash: Startup 7 | Active 4 | Total 27 | Dmg 16 | Tipper sweet. Target 90-110.
+Usmash: Startup 6 | Active 4 | Total 25 | Dmg 14 | Tipper.
+Dsmash: Startup 6 | Active 4 | Total 26 | Dmg 13 | Tipper.
+
+## Aerials
+Nair: Startup 3 | Active 3 | Total 16 | Dmg 10 | Autocancel 8.
+Fair: Startup 5 | Active 4 | Total 21 | Dmg 12 | Tipper sweet. KO tool.
+Bair: Startup 4 | Active 3 | Total 18 | Dmg 11 | Tipper.
+Uair: Startup 4 | Active 3 | Total 17 | Dmg 11 | Tipper.
+Dair: Startup 6 | Active 3 | Total 21 | Dmg 10 | Tipper spike.
+
+## Specials
+Nspecial (Counter): Startup 3 | Active 12 | Total 35. Counter x1.5 damage/KB.
+Sspecial (Staff Dash): Startup 5 | Active 4 | Total 23 | Dmg 10 | selfVel 10 | Tipper.
+Uspecial (Staff Rise): Startup 4 | Active 6 | Total 24 | Dmg 7 | Rise 17. Helpless after. Ledge-grabbable.
+Dspecial (Staff Plant): Startup 5 | Active 5 | Total 25 | Dmg 8.
+
+## Grabs & Throws
+Grab reach ~54. Pummel 3%/24f.
+
+## Other
+Tipper sweet spots (higher KB on tip). Counter x1.5. Wall jump yes.
+Done-when: weight 95, tipper distinction, counter x1.5, wall jump, staff visual.

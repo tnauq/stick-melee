@@ -1,0 +1,39 @@
+# Golem — Super Heavy Cargo (complete canonical kit)
+
+Archetype: Bowser-like super heavy. Weight: 114. Air jumps: 1. Wall jump: false. Jumpsquat: 6. Power: 1.2.
+Look: Thick lines (4.5), head 17. Heavy stance.
+
+## Attributes
+Walk: 3.5. Dash: 6.0. Initial dash: 13. Gravity: 0.90. Max fall: 16.5. Fast-fall: 21.0. Air max: 3.5. Air accel: 0.40.
+
+## Ground Moves
+Jab1: Startup 4 | Active 2 | Total 20 | Dmg 7 | Angle 361.
+Jab2: Startup 5 | Active 2 | Total 23 | Dmg 8 | Angle 361.
+Ftilt: Startup 7 | Active 4 | Total 31 | Dmg 14 | Angle 35.
+Utilt: Startup 9 | Active 5 | Total 36 | Dmg 13 | Angle 90.
+Dtilt: Startup 5 | Active 3 | Total 24 | Dmg 12 | Angle 20.
+Dash Attack: Startup 8 | Active 4 | Total 32 | Dmg 14 | Angle 45.
+
+Fsmash: Startup 12 | Active 5 | Total 41 | Dmg 24 | Target 60-80.
+Usmash: Startup 10 | Active 5 | Total 37 | Dmg 20 | Target 90-110.
+Dsmash: Startup 10 | Active 5 | Total 39 | Dmg 18.
+
+## Aerials
+Nair: Startup 5 | Active 4 | Total 25 | Dmg 16 | Autocancel 12.
+Fair: Startup 7 | Active 5 | Total 30 | Dmg 16 | KO move.
+Bair: Startup 6 | Active 4 | Total 26 | Dmg 15.
+Uair: Startup 6 | Active 4 | Total 26 | Dmg 15 | KO move.
+Dair: Startup 8 | Active 4 | Total 30 | Dmg 14 | Spike.
+
+## Specials
+Nspecial (Cargo Grab): Startup 6 | Active 4 | Total 30. Can walk while holding. Throw dmg 12-16.
+Sspecial (Heavy Dash): Startup 8 | Active 5 | Total 31 | Dmg 16 | selfVel 5.
+Uspecial (Heavy Rise): Startup 6 | Active 8 | Total 32 | Dmg 10 | Rise 14. Helpless after. Ledge-grabbable.
+Dspecial (Ground Pound): Startup 8 | Active 6 | Total 34 | Dmg 15 | Angle 270.
+
+## Grabs & Throws
+Grab reach ~60. Cargo. Pummel 3%/24f. High dmg throws.
+
+## Other
+Super heavy, slow, high KO power. No wall jump. Signature fsmash early KO.
+Done-when: weight 114, cargo grab walk-while-holding, high KO power, no wall jump, heavy visual.

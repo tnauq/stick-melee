@@ -1,0 +1,39 @@
+# Mimic — Copy (complete canonical kit)
+
+Archetype: Kirby-like copy. Weight: 85. Air jumps: 2. Wall jump: yes. Jumpsquat: 3. Power: 0.95.
+Look: Soft float, thin lines (2.8), head 14. Mimic silhouette.
+
+## Attributes
+Walk: 5.8. Dash: 9.0. Initial dash: 10. Gravity: 0.65. Max fall: 13.0. Fast-fall: 17.0. Air max: 5.6. Air accel: 0.70.
+
+## Ground Moves
+Jab1: Startup 2 | Active 2 | Total 12 | Dmg 3.
+Jab2: Startup 2 | Active 2 | Total 12 | Dmg 3.
+Ftilt: Startup 3 | Active 3 | Total 16 | Dmg 7.
+Utilt: Startup 3 | Active 3 | Total 16 | Dmg 6.
+Dtilt: Startup 2 | Active 2 | Total 12 | Dmg 6.
+Dash Attack: Startup 4 | Active 3 | Total 17 | Dmg 7.
+
+Fsmash: Startup 6 | Active 4 | Total 24 | Dmg 14 | Target 110-130.
+Usmash: Startup 5 | Active 4 | Total 21 | Dmg 12 | Target 130-150.
+Dsmash: Startup 5 | Active 4 | Total 23 | Dmg 11.
+
+## Aerials
+Nair: Startup 2 | Active 3 | Total 13 | Dmg 8 | Autocancel 6.
+Fair: Startup 4 | Active 4 | Total 18 | Dmg 9.
+Bair: Startup 3 | Active 3 | Total 14 | Dmg 8.
+Uair: Startup 3 | Active 3 | Total 14 | Dmg 8.
+Dair: Startup 5 | Active 3 | Total 18 | Dmg 7.
+
+## Specials
+Nspecial (Copy): Startup 5 | Active 2 | Total 19. Copies opponent neutral-B.
+Sspecial (Slide): Startup 4 | Active 4 | Total 18 | Dmg 8 | selfVel 12.
+Uspecial (Float Rise): Startup 3 | Active 6 | Total 21 | Dmg 5 | Rise 19. Helpless after. Ledge-grabbable.
+Dspecial (Puff): Startup 4 | Active 4 | Total 20 | Dmg 6.
+
+## Grabs & Throws
+Grab reach ~50. Pummel 3%/24f.
+
+## Other
+Copies opponent nspecial on grab. 2 air jumps. Floaty. Wall jump yes.
+Done-when: weight 85, airJumps 2, copy nspecial, float rise, wall jump, mimic visual.

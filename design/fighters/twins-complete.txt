@@ -1,0 +1,40 @@
+# Twins — Tag-Team Dual (complete canonical kit)
+
+Archetype: Ice Climbers-like dual. Weight: 95. Air jumps: 1. Wall jump: yes. Jumpsquat: 4. Power: 1.0.
+Look: Two stick figures side-by-side. Medium lines (3.2), head 15. Dual silhouettes.
+
+## Attributes
+Walk: 5.2. Dash: 8.8. Initial dash: 10. Gravity: 0.72. Max fall: 14.2. Fast-fall: 18.2. Air max: 5.2. Air accel: 0.62.
+
+## Ground Moves
+Jab1: Startup 2 | Active 2 | Total 8 | Dmg 5. Dual hitboxes.
+Jab2: Startup 3 | Active 2 | Total 11 | Dmg 6.
+Rapidjab: Startup 3 | Active 1 | Loop | Dmg 1.
+Ftilt: Startup 4 | Active 3 | Total 15 | Dmg 9.
+Utilt: Startup 4 | Active 3 | Total 16 | Dmg 8.
+Dtilt: Startup 3 | Active 2 | Total 12 | Dmg 8.
+Dash Attack: Startup 5 | Active 3 | Total 20 | Dmg 9.
+
+Fsmash: Startup 7 | Active 4 | Total 27 | Dmg 18.
+Usmash: Startup 6 | Active 4 | Total 24 | Dmg 15.
+Dsmash: Startup 6 | Active 4 | Total 26 | Dmg 14.
+
+## Aerials
+Nair: Startup 3 | Active 3 | Total 16 | Dmg 12 | Autocancel 8.
+Fair: Startup 5 | Active 4 | Total 21 | Dmg 12.
+Bair: Startup 4 | Active 3 | Total 17 | Dmg 11.
+Uair: Startup 4 | Active 3 | Total 17 | Dmg 11.
+Dair: Startup 6 | Active 3 | Total 21 | Dmg 10.
+
+## Specials
+Nspecial (Partner Call): Startup 7 | Active 3 | Total 24 | Dmg 8. Delayed second hitbox.
+Sspecial (Dual Dash): Startup 6 | Active 4 | Total 24 | Dmg 11 | selfVel 10.
+Uspecial (Rising Dual): Startup 4 | Active 6 | Total 24 | Dmg 7 | Rise 16. Helpless after. Ledge-grabbable.
+Dspecial (Ground Dual Pound): Startup 6 | Active 8 | Total 30 | Dmg 10 | ShockR 110.
+
+## Grabs & Throws
+Grab reach ~55. Pummel 3%/24f.
+
+## Other
+Dual body visuals. Partner call delayed hit. Wall jump yes. Mid weight.
+Done-when: weight 95, dual poses, partner call delayed hit, wall jump, dual visual.

@@ -1,0 +1,40 @@
+# Slick — Slippery Low-Traction (complete canonical kit)
+
+Archetype: Luigi-like slippery. Weight: 100. Air jumps: 1. Wall jump: yes. Jumpsquat: 4. Power: 1.0.
+Look: Slippery stance, medium lines (3.1), head 15. Lowest traction.
+
+## Attributes
+Walk: 4.8. Dash: 7.5. Initial dash: 9. Gravity: 0.68. Max fall: 13.8. Fast-fall: 17.8. Air max: 5.8. Air accel: 0.75. Slide friction: 0.70 (lowest).
+
+## Ground Moves
+Jab1: Startup 2 | Active 2 | Total 12 | Dmg 4.
+Jab2: Startup 2 | Active 2 | Total 12 | Dmg 4.
+Rapidjab: Startup 2 | Active 1 | Loop | Dmg 1.
+Ftilt: Startup 3 | Active 3 | Total 16 | Dmg 7.
+Utilt: Startup 3 | Active 3 | Total 16 | Dmg 6.
+Dtilt: Startup 2 | Active 2 | Total 12 | Dmg 6.
+Dash Attack: Startup 4 | Active 3 | Total 17 | Dmg 7.
+
+Fsmash: Startup 6 | Active 4 | Total 24 | Dmg 15 | Target 105-125.
+Usmash: Startup 5 | Active 4 | Total 21 | Dmg 13 | Target 120-140.
+Dsmash: Startup 5 | Active 4 | Total 23 | Dmg 12.
+
+## Aerials
+Nair: Startup 2 | Active 3 | Total 13 | Dmg 9 | Autocancel 6.
+Fair: Startup 4 | Active 4 | Total 18 | Dmg 10.
+Bair: Startup 3 | Active 3 | Total 14 | Dmg 9.
+Uair: Startup 3 | Active 3 | Total 14 | Dmg 9.
+Dair: Startup 5 | Active 3 | Total 18 | Dmg 8.
+
+## Specials
+Nspecial (Spark Ball): Startup 5 | Active 2 | Total 17 | Dmg 5. Bounce projectile.
+Sspecial (Missile): Startup 8 | Active 4 | Total 28+charge | Dmg 7-17. Chargeable, 1/8 misfire.
+Uspecial (Super Jump Punch): Startup 4 | Active 6 | Total 24 | Dmg 8 | Rise 18. Frame 9 sweet KO ~80%. Helpless after. Ledge-grabbable.
+Dspecial (Spin): Startup 5 | Active 8 | Total 29 | Dmg 8. Multi-hit tornado rise.
+
+## Grabs & Throws
+Grab reach ~52. Pummel 3%/24f. Taunt: stomp meteor 1 dmg. Crawl down-forward.
+
+## Other
+Lowest traction, wavedash ~2x. Missile misfire. Uspecial sweet. Wall jump yes. Floaty high jump.
+Done-when: weight 100, lowest traction, spark/missile/spin, uspecial sweet, crawl, wavedash long.
