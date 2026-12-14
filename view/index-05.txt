@@ -80,6 +80,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     else victim.shieldHP -= dmg * (SHIELD_DMG_MULT + 0.2 * shieldLight(victim));   // Melee: blocked hits damage the shield, not your %
     if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
     emit('sfx', 'block');
+    { const sc = shieldCentre(victim); emit('fx', 'ripple', sc.x, sc.y, { r: shieldRadius(victim) }); }   // M3-ART-02a
     const shieldStun = Math.floor((dmg * (1 + 2.18 * shieldLight(victim)) + 4.45) / 2.235);   // M1-DEF-01b: light shields take more shieldstun
     victim.shieldStun = shieldStun;
     victim.hitstop = hitlagFrames(dmg);
@@ -174,6 +175,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
   if (kb > IMPACT_KB && flashMode() !== 'off' && !(flashMode() === 'reduced' && frame - lastFlashF < 20)) { impactT = 2; lastFlashF = frame; }   // M3-A11Y-02a: reduced = one full-screen flash per 20 updates at most
   victim.tumble = kb > 80;                  // Melee tumble threshold
+  if (victim.tumble) emit('fx', 'rays', victim.x, victim.y - 20);   // M3-ART-02a: strong hit
   victim.meteorT = (angle >= 260 && angle <= 280 && !victim.onGround) ? 7 : -1;
   victim.diPending = !(victim.onGround && victim.kbVy >= 0);
   if (gameMode === 'training') victim.diShowT = 60;

@@ -33,6 +33,7 @@ function clankCheck() {
       }
       emit('sfx', 'block');
       emit('particles', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20, 6, 0, ['#fff', '#ffe066']);
+      emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20);   // M3-ART-02a
     }
   }
 }
