@@ -1,0 +1,48 @@
+# Ogre - Slow Powerhouse (Ganondorf/Bowser heavy archetype)
+# Canonical complete sheet. Estimates marked (est). Full moves filled.
+
+Weight: 130 (est)
+Look: Large, heavy, thick lines, big head.
+Physics: Wall-jump false, air jumps 1, jumpsquat 6. Slow, high power, hard to launch.
+Attributes (est): Walk 0.9, Dash 1.6, Air 0.8, Gravity 0.12, Fall 2.1, Fast-fall 3.2, Traction 0.05
+
+Signature: Heavy hits, slow but devastating smashes, ground pound.
+
+## Ground Moves
+### Jab
+Startup: 5, Active: 3, Total: 24, Dmg: 7, Angle: 361. Heavy punch. (est)
+### Tilts
+Ftilt: Startup 8, Dmg 12, Angle 40. (est)
+Utilt: Startup 7, Dmg 11, Angle 75. (est)
+Dtilt: Startup 7, Dmg 10, Angle 15. (est)
+### Dash Attack
+Startup: 9, Active: 5, Total: 40, Dmg: 14, Angle: 45. (est)
+### Smashes
+Fsmash: Startup 14, Dmg 22, Angle 40. High KB. (est)
+Usmash: Startup 12, Dmg 18, Angle 85. (est)
+Dsmash: Startup 11, Dmg 16, Angle 20. (est)
+
+## Aerials
+Nair: Startup 6, Active 6, Dmg 10, Angle 361. (est)
+Fair: Startup 8, Dmg 14, Angle 40. (est)
+Bair: Startup 7, Dmg 13, Angle 140. (est)
+Uair: Startup 7, Dmg 12, Angle 80. (est)
+Dair: Startup 8, Dmg 15, Angle 270. Meteor. (est)
+
+## Specials
+### Neutral B - Heavy Punch / Charge
+Chargeable heavy hit. Startup 10, Dmg 12-18. (est)
+### Side B - Charge / Shoulder
+Forward charge. Startup 12, self velocity. (est)
+### Up B - Rising Slam
+Short rise with hit. Startup 6. (est)
+### Down B - Ground Pound
+Wide stomp, shockwave. Startup 10, Dmg 16. (est)
+
+## Grabs / Throws
+Short range. Pummel 4%/24f. Strong throws. (est)
+
+## Other
+No wall jump. High weight. Taunt: roar or flex. (est)
+
+All estimates marked. Full move list covered for canonical use.

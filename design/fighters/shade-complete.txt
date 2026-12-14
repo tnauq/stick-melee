@@ -1,0 +1,48 @@
+# Shade - Ninja / Chain / Teleport (Sheik/Zero Suit archetype)
+# Canonical complete sheet. Estimates marked (est). Full moves filled.
+
+Weight: 85 (est)
+Look: Slim, dark, chain/needle accents. Thin lines.
+Physics: Wall-jump yes, air jumps 1, jumpsquat 3. High mobility, needles, chain, teleport.
+Attributes (est): Walk 1.3, Dash 2.1, Air 1.1, Gravity 0.07, Fall 1.7, Fast-fall 2.6, Traction 0.08
+
+Signature: Needles, chain tether, teleport, high mobility.
+
+## Ground Moves
+### Jab
+Startup: 3, Active: 2, Total: 16, Dmg: 3, Angle: 361. Quick needle poke. (est)
+### Tilts
+Ftilt: Startup 5, Dmg 8, Angle 40. Needle throw or chain flick. (est)
+Utilt: Startup 4, Dmg 7, Angle 80. (est)
+Dtilt: Startup 4, Dmg 6, Angle 15. Low sweep. (est)
+### Dash Attack
+Startup: 6, Active: 4, Total: 28, Dmg: 9, Angle: 45. (est)
+### Smashes
+Fsmash: Startup 11, Dmg 15, Angle 40. (est)
+Usmash: Startup 9, Dmg 13, Angle 85. (est)
+Dsmash: Startup 8, Dmg 12, Angle 20. (est)
+
+## Aerials
+Nair: Startup 3, Active 6, Dmg 7, Angle 361. (est)
+Fair: Startup 5, Dmg 11, Angle 40. Needle or chain. (est)
+Bair: Startup 4, Dmg 10, Angle 140. (est)
+Uair: Startup 4, Dmg 9, Angle 80. (est)
+Dair: Startup 6, Dmg 10, Angle 270. (est)
+
+## Specials
+### Neutral B - Needles
+Fires needles projectile. Startup 8, Dmg 4-6. (est)
+### Side B - Chain
+Tether grab or mobility. Startup 10, range long. (est)
+### Up B - Teleport
+Short teleport upward or angled. Startup 4, rise limited. (est)
+### Down B - Vanish / Counter
+Brief invisibility or counter. (est)
+
+## Grabs / Throws
+Normal + chain grab option. Pummel 2%/20f. Throws medium. (est)
+
+## Other
+High mobility, wall jump. Taunt: chain spin or needle pose. (est)
+
+All estimates marked. Full move list covered for canonical use.
