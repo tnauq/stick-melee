@@ -1,0 +1,85 @@
+# Zip Kit Sheet
+
+Archetype: Light, fast, floaty (Captain Falcon/Sheik-like). Weight 80. Wall-jump: yes. Air jumps: 1. Jumpsquat: 3. Power: 0.9. Fast jab and tilts. Knee fair with 2-frame sweet spot (frames 14-15) as strong KO move.
+
+## Attributes (FIGHTERS fields)
+- name: Zip, desc: Light: fast and floaty, easy to launch
+- weight: 80, power: 0.9
+- walk: 6.1, dash: 10.4, initialDash: 11
+- full: -17.6, short: -12.2, dj: -15.6
+- jumpsquat: 3, airJumps: 1, wallJump: true
+- gravity: 0.66, maxFall: 13.5, fastFall: 17.5, airMax: 6.0, airAccel: 0.78
+- line: 2.6, head: 13, look: scarf, slideFriction: 0.96
+- actions: runbrake 15, runturn 18 (estimate lighter/faster than Stick)
+
+## Ground Normals
+### Jab1
+Startup 2 / Active 2 / Recovery 10 / Total 14. Dmg 2, BKB 5, KBG 40, Angle 361. Pose: quick jab, scarf trail. Hitboxes: hand dx12 dy0 r12, body dx34 dy22 r12, body dx18 dy-20 r10. Source: Appendix F3.
+### Jab2
+Startup 2 / Active 2 / Recovery 10 / Total 14. Dmg 2, BKB 5, KBG 40, Angle 361. Pose: cross, body twist. Hitboxes: hand dx18 dy4 r14, body dx30 dy10 r12.
+### Rapidjab (Zip cycle)
+Startup 3 / Active 1 / Recovery 6 / Total loop. Dmg 1, BKB 5, KBG 25, Angle 361, cycle 2. Pose: rapid punches, arms blur. Hitboxes: hand dx14 dy0 r13, body dx30 dy0 r12. Source: FIGHTERS.zip.moves.rapidjab.
+### Ftilt
+Startup 4 / Active 3 / Recovery 15 / Total 22. Dmg 8, BKB 15, KBG 100, Angle 35. Pose: stepping punch. Hitboxes: hand dx22 dy0 r14.
+### Utilt
+Startup 4 / Active 3 / Recovery 14 / Total 21. Dmg 7, BKB 26, KBG 122, Angle 85. Pose: upward elbow. Hitboxes: hand dx14 dy-4 r16.
+### Dtilt
+Startup 3 / Active 2 / Recovery 12 / Total 17. Dmg 7, BKB 20, KBG 70, Angle 20. Pose: low sweep. Hitboxes: foot dx0 dy-2 r10.
+### Dash Attack
+Startup 5 / Active 3 / Recovery 14 / Total 22. Dmg 8, BKB 30, KBG 60, Angle 45. Pose: spinning kick, scarf. Hitboxes: foot-ish.
+
+## Smashes
+### Fsmash
+Startup 7 / Active 4 / Recovery 16 / Total 27. Dmg 16, BKB 25, KBG 95, Angle 40. ChargeFrame 4. Pose: sweeping hook. Hitboxes: hand/body.
+### Usmash (unique)
+Startup 4 / Active 4 / Recovery 14 / Total 22. Dmg 18, BKB 30, KBG 112, Angle 80. Pose: lean -35, both arms straight up, body arched. Arms wind [20,120] strike [170,0]. Source: FIGHTERS.zip.moves.usmash.
+### Dsmash
+Startup 6 / Active 4 / Recovery 16 / Total 26. Dmg 13, BKB 30, KBG 95, Angle 20. Pose: scissor kick. Hitboxes: body dx ±40 dy22 r18.
+
+## Aerials
+### Nair
+Startup 3 / Active 3 / Recovery 10 / Total 16. Dmg 10, BKB 20, KBG 100, Angle 361. Autocancel 8. LL ~10. Pose: rapid kick. Hitboxes: body r34/26.
+### Fair (knee, unique sweet)
+Startup 5 / Active 4 / Recovery 31 / Total 40. Dmg 12 (sour) / 22 (sweet frames 14-15), BKB 10/20, KBG 100, Angle 35/361. Autocancel 12. LL ~18. Pose: thrusting knee. Hitboxes: hand dx20 dy0 r16 (sweet tip). Source: ROADMAP M2-FTR-ZIP knee fair.
+### Bair
+Startup 4 / Active 3 / Recovery 10 / Total 17. Dmg 10, BKB 10, KBG 100, Angle 35. Autocancel 12. LL ~10. Pose: spinning heel. Hitboxes: hand dx-14 dy0 r16.
+### Uair
+Startup 4 / Active 3 / Recovery 10 / Total 17. Dmg 10, BKB 0, KBG 100, Angle 85. Autocancel 10. LL ~10. Pose: flipping uppercut. Hitboxes: body.
+### Dair
+Startup 6 / Active 3 / Recovery 12 / Total 21. Dmg 9, BKB 15, KBG 90, Angle 270. Autocancel 12. LL ~12. Pose: diving. Hitboxes: body dx0 dy52 r18.
+
+## Specials
+### Nspecial (unique: two-palm push)
+Startup 5 / Active 3 / Recovery 10 / Total 18. Dmg 5, BKB ~20, KBG 60, Angle 40. Pose: lean 14, two-palm push. Arms wind [-50,130] strike [90,0]. Source: FIGHTERS.zip.moves.nspecial.
+### Sspecial (dash-slash)
+Startup 6 / Active 4 / Recovery 14 / Total 24. Dmg 11, BKB 25, KBG 80, Angle 30, selfVel 11. Intangible frames 4-8. Pose: slide low. Hitboxes: hand dx10 dy0 r14. Source: ROADMAP.
+### Uspecial (spinning rise)
+Startup 3 / Active 6 / Recovery 14 / Total 23. Dmg 5, rise 21, spin 2, autocancel 15. Angle 80. Pose: two full body spins while rising. Helpless after. Ledge-grabbable from far. Source: FIGHTERS.zip.moves.uspecial.
+### Dspecial (flip kick)
+Startup 5 / Active 8 / Recovery 16 / Total 29. Dmg 8, BKB 15, KBG 70, Angle 270/35, stomp 16. Pose: flip kick bounce. Hitboxes: body dx0 dy30 r48. Source: ROADMAP.
+
+## Throws
+Grab reach ~50. Pummel 3%/24f.
+Fthrow: dmg 6, BKB 35, KBG 60, angle 40. Pose: quick toss.
+Bthrow: dmg 7, BKB 45, KBG 70, angle 130. Pose: flip.
+Uthrow: dmg 5, BKB 55, KBG 80, angle 85. Pose: upward hurl.
+Dthrow: dmg 4, BKB 25, KBG 40, angle 75. Pose: bounce starter.
+Getup/ledge: standard fast (startup ~18, dmg 5-7). Taunt: spin, scarf flourish.
+
+## Special-move states and edge cases
+- Rapidjab cycle 2 while A held.
+- Fair knee sweet spot frames 14-15, high dmg/KB.
+- Uspecial high rise 21 + spin 2, ledge from far, early autocancel.
+- Sspecial intangible 4-8, pass-through.
+- Wall jump yes. Floaty low gravity 0.66, high airMax 6.0.
+- Charge smashes standard.
+
+## Poses notes
+Idle: quick twitch, scarf. Crouch: low, head tucked. Slide: body low, feet blur. All thin lines (2.6), smaller head 13, scarf trail on moves, distinct angles.
+
+## Done when (5 testable)
+1. Zip weight 80, walk 6.1, dash 10.4, wallJump true, jumpsquat 3, gravity 0.66, airMax 6.0 match FIGHTERS.
+2. Zip rapidjab loops with cycle 2; nspecial startup 5, dmg 5, two-palm arms.
+3. Zip fair has sweet spot frames 14-15 dmg 22 (vs sour 12); uspecial rise 21 spin 2 autocancel 15, ledge-grabbable far.
+4. Zip wall jumps from tumble near wall; floaty air drift high; sspecial intangible frames 4-8.
+5. Zip KO percent lower than Brick on same hit (weight 80 vs 125); scarf visual on pose.
