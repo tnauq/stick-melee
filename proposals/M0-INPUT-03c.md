@@ -1,0 +1,11 @@
+PROPOSAL: M0-INPUT-03c
+Lane: Lucas | After: M0-INPUT-03a, M0-INPUT-03b
+Why: Residual smash charge release timing and hybrid input paths. Confirm charged smash fires on release frame with correct multiplier.
+Change: On smash charge release, fire on the release frame using existing chargeFrame / chargeMult (max 60f ×1.367). Hybrid prefers last device. Non-touch lights still start on press.
+Data: Charge max 60f, ×1.367 (owner decision 18). Melee smash release immediate on button up (estimate).
+Pitfall: Firing charged smash on press. Breaking existing charge tests.
+Done when: Held smash releases on button-up with correct chargeMult. Lights start on press for non-touch. Charge and frame-data tests pass.
+Edit sites: controlPlayer charge/release path (view/index-06.txt).
+<<<<<<< ANCHOR view/index-06.txt
+  // Light vs heavy. Released before HEAVY_HOLD = light. Held to HEAVY_HOLD = heavy:
+>>>>>>> ANCHOR
