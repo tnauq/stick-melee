@@ -1,0 +1,41 @@
+# Stages Design Sheet
+
+All stages use Stick Arena stick-figure aesthetics with Melee-like layouts. Layered backgrounds (sky, far, near, low-contrast) as per design/stages/ folders. Blast zones, platforms, and hazards noted. Estimates where not in existing data.
+
+## Battlefield
+Main platform: wide solid. Three soft platforms (left, center, right) at standard Melee heights. Blast zones: left/right ~-250/250, top ~-200, bottom ~200 (estimate scaled to current world). No hazards. Platforms pass-through from below. Source: existing stage data + Melee Battlefield reference.
+
+## Final Destination (FD)
+Single large solid platform. No soft platforms. Blast zones similar to Battlefield but wider. No hazards. Pure flat for competitive. Source: existing.
+
+## Story Heights
+Multi-level with ascending platforms and ledges. Soft platforms at varying heights. Possible moving elements. Blast zones standard. Hazards: none major. Layered: sky, far hills, near structures. Source: design/stages/story-heights/.
+
+## Dream Fields
+Open field with soft platforms and wind-like soft zones (estimate). Blast zones standard. Hazards: none. Layered: sky, far clouds, near grass. Source: design/stages/dream-fields/.
+
+## Fountain Steps
+Stepped platforms, some soft. Central fountain area. Blast zones standard. Hazards: water splash soft (estimate). Layered: sky, far water, near stone. Source: design/stages/fountain-steps/.
+
+## Arena Shift
+Shifting platforms (moving soft platforms). Blast zones standard. Hazards: platform movement. Layered: sky, far arena, near. Source: design/stages/arena-shift/.
+
+## Crane Yard
+Industrial with crane hazards and platforms. Soft platforms + solid. Blast zones standard. Hazards: moving crane arm (estimate). Layered: sky, far cranes, near yard. Source: design/stages/crane-yard/.
+
+## Train Top
+Moving train with platforms on top. Soft platforms. Blast zones standard. Hazards: train movement, possible edge drops. Layered: sky, far tracks, near train. Source: design/stages/train-top/.
+
+## Lava Temple
+Temple platforms with lava hazards. Soft + solid. Blast zones standard. Hazards: lava rises or geysers (estimate). Layered: sky, far temple, near lava. Source: design/stages/lava-temple/.
+
+## Floating Isles
+Multiple floating islands with soft platforms. Blast zones wider. Hazards: none major, wind optional. Layered: sky, far islands, near. Source: design/stages/floating-isles/.
+
+## Common Notes
+- All stages support ledge grab, platform drop, wall tech where applicable.
+- Camera follows with Melee-like zoom/bounds.
+- Backgrounds: far/near/low-contrast SVGs in design/stages/<name>/{a,b,c}/.
+- Done when: each stage has solid/soft platforms matching description, blast zones prevent infinite, no collision bugs on edges.
+
+All numbers estimate or derived from existing stage data in the game and Melee references. ROADMAP M2-STG takes precedence.
