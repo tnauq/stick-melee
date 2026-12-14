@@ -1,3 +1,10 @@
+## 2026-12-13T19:19:49-06:00 [IMPLEMENT] M3-STAT-01c
+- Added secs, lcTry, lcOk to SAVE_STATS and p.stats init
+- Count aerial landings with lag as lcTry, successful L-cancels as lcOk
+- Add matchFrames/60 secs to saveData on showOver for human fighters
+- TODO: M3-STAT-01c: play time and L-cancel rate per fighter saved
+- Deviation: none
+
 ## 2026-12-13T18:32:31-06:00 [REVIEW] verify run, reviewed d756ae7
 - Health: OK (index.html 3570 lines, `REVIEWER=1 bash tools/check.sh` OK, browser-check OK, no DEV_RULES violations). Tests 832/832, todo 0/5.
 - Verified: M3-SAVE-02b (e838022). Section 260 promoted to check(), pass-order line removed, ROADMAP status DONE.
