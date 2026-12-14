@@ -1,0 +1,29 @@
+# Items — Complete Canonical Design Sheet
+
+Items for Stick Melee. Stick Arena style visuals, Melee-like behaviors. Estimates where not specified in ROADMAP. Spawn rates, effects, and done-when checks.
+
+## Crate
+Weight: heavy. Breaks on hit or after time. Contains random item. Dmg on throw: 10-15. Pose: box. Hitbox: large on throw. Source: estimate from Melee crate.
+
+## Bat
+Melee weapon. Swing on A. Startup 4 | Active 3 | Recovery 10. Dmg 12, BKB 30, KBG 80, Angle 45. Home-run potential. Pose: bat swing. Hitbox: bat tip. Source: Melee bat estimate.
+
+## Bomb
+Throwable explosive. Timer or impact detonate. Dmg 15-25 AoE. Knockback high. Pose: bomb. Hitbox: explosion circle r40. Source: estimate.
+
+## Beam Sword
+Energy sword. Swing on A. Startup 3 | Active 4 | Recovery 12. Dmg 8-14 depending on charge. BKB 20, KBG 90, Angle 40. Pose: sword. Hitbox: blade. Source: Melee beam sword estimate.
+
+## Ray Gun
+Projectile shooter. Fire on A. Startup 5. Dmg 5 per shot, low KB. Ammo 6. Pose: gun. Hitbox: projectile. Source: estimate.
+
+## Food
+Healing item. On contact: heal 10-20%. Instant. Pose: food icon. No hitbox. Source: Melee food estimate.
+
+## Common Notes
+- All items have drop physics, can be thrown or used.
+- Visuals: stick-figure compatible, thin lines.
+- Spawn: random from item frequency settings.
+- Done when: each item has basic use (swing/throw/heal), collision, and despawn rules. No infinite spawns.
+
+All numbers estimate derived from Melee item behaviors (owner decision 27). ROADMAP M2-ITM takes precedence.

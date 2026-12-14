@@ -1,0 +1,76 @@
+# CPU — Complete Canonical Design Sheet
+
+CPU behavior notes for each fighter. Numbers are estimates derived from Stick baseline + ROADMAP M1-CPU notes. Reaction delay, preferred moves, and style.
+
+## Stick (baseline)
+- Reaction delay: 8-12 frames.
+- Prefers spacing with tilts and aerials.
+- Shields on approach. Edgeguards with fair/bair.
+- Source: estimate from current CPU.
+
+## Brick
+- Reaction delay: 12-16 frames (heavier).
+- Prefers power moves (fsmash, uspecial).
+- Less mobile, more punish-focused.
+- Source: estimate.
+
+## Zip
+- Reaction delay: 6-10 frames (faster).
+- Prefers rapidjab and knee fair.
+- Aggressive approach, high mobility.
+- Source: estimate.
+
+## Volt
+- Reaction delay: 6-10 frames.
+- Prefers shine and dart.
+- Waveshine and edgeguard heavy.
+- Source: estimate.
+
+## Twins
+- Reaction delay: 10-14 frames.
+- Prefers dual pressure and desync.
+- Partner follow-up on grab.
+- Source: estimate.
+
+## Shade
+- Reaction delay: 8-12 frames.
+- Prefers needles and vanish recovery.
+- Stealth approach.
+- Source: estimate.
+
+## Ogre
+- Reaction delay: 14-18 frames (slow).
+- Prefers crushing punch and cargo.
+- Punish-focused.
+- Source: estimate.
+
+## Slick
+- Reaction delay: 8-12 frames.
+- Prefers wavedash and missile.
+- Slippery movement.
+- Source: estimate.
+
+## Lancer
+- Reaction delay: 8-12 frames.
+- Prefers tippers and counter.
+- Spacing with staff.
+- Source: estimate.
+
+## Golem
+- Reaction delay: 16-20 frames (heaviest).
+- Prefers armor and cargo.
+- High survivability.
+- Source: estimate.
+
+## Mimic
+- Reaction delay: 8-12 frames.
+- Prefers copy and float.
+- Adaptive based on opponent.
+- Source: estimate.
+
+## Common Notes
+- Heavier fighters have longer delays.
+- Light fighters prefer mobility and rapid options.
+- Done when: each fighter has a reaction delay range; preferred moves listed; CPU uses the listed preferences in training/CPU modes.
+
+All numbers estimate. ROADMAP M1-CPU takes precedence.
