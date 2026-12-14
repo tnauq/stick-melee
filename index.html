@@ -1248,6 +1248,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   const isSp = !!(attacker.attackType && SPECIAL_MOVES.has(attacker.attackType));
   const pal = opts.effect === 'fire' ? FIRE_PAL : opts.effect === 'darkness' ? DARK_PAL : isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;   // M1-HIT-04e: effect palettes (presentation only)
   emit('blood', victim.x, victim.y - 30, Math.min(30, 3 + Math.round(dmg * 1.2)), Math.cos(launch), -Math.sin(launch), 3 + kb * 0.035);
+  emit('fx', 'star', victim.x, victim.y - 20, { r: Math.min(30, 12 + dealt) });   // M3-ART-02b
   emit('sfx', 'hit', dmg, isSp);
   victim.hudShake = 10;
   emit('particles', (attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8 + Math.floor(dmg / 2), hitDir, pal);
@@ -2451,7 +2452,7 @@ function suddenDeath() {
 let simEvents = [];
 const PRESENT = { on: true };
 function emit(type, ...args) { simEvents.push([type, args]); }
-const FX_KINDS = { clank: { dur: 12, color: '#fff', r: 26 }, ripple: { dur: 14, color: '#9cf', r: 36 }, rays: { dur: 16, color: '#fff', r: 60 } };   // M3-ART-02a (exact name; sizes estimate, GDD deviations)
+const FX_KINDS = { clank: { dur: 12, color: '#fff', r: 26 }, ripple: { dur: 14, color: '#9cf', r: 36 }, rays: { dur: 16, color: '#fff', r: 60 }, star: { dur: 10, color: '#fff', r: 16 } };   // M3-ART-02a (exact name; sizes estimate, GDD deviations)
 function presentEvents() {
   const ev = simEvents; simEvents = [];
   if (!PRESENT.on) return;
@@ -2970,6 +2971,7 @@ function drawEffects() {
     else if (e.kind === 'clank') { ctx.lineWidth = 3; const len = 6 + e.r * f; for (const ang of [Math.PI/4, 3*Math.PI/4]) { ctx.beginPath(); ctx.moveTo(e.x - Math.cos(ang)*len, e.y - Math.sin(ang)*len); ctx.lineTo(e.x + Math.cos(ang)*len, e.y + Math.sin(ang)*len); ctx.stroke(); } }
     else if (e.kind === 'ripple') { ctx.lineWidth = 2; const r1 = e.r * (0.9 + 0.4 * f); ctx.beginPath(); ctx.arc(e.x, e.y, r1, 0, Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(e.x, e.y, r1*0.8, 0, Math.PI*2); ctx.stroke(); }
     else if (e.kind === 'rays') { ctx.lineWidth = 3; for (let i = 0; i < 8; i++) { const ang = i * Math.PI/4; const r0 = 20, r1 = 30 + e.r * f; ctx.beginPath(); ctx.moveTo(e.x + Math.cos(ang)*r0, e.y + Math.sin(ang)*r0); ctx.lineTo(e.x + Math.cos(ang)*r1, e.y + Math.sin(ang)*r1); ctx.stroke(); } }
+    else if (e.kind === 'star') { ctx.lineWidth = 2; const len = e.r * (0.6 + 0.4 * f); for (let i = 0; i < 4; i++) { const ang = i * Math.PI/4; ctx.beginPath(); ctx.moveTo(e.x - Math.cos(ang)*len, e.y - Math.sin(ang)*len); ctx.lineTo(e.x + Math.cos(ang)*len, e.y + Math.sin(ang)*len); ctx.stroke(); } }
     else if (e.kind === 'vstreak') { ctx.lineWidth = 3; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(e.x + i * 10, e.y - 10); ctx.lineTo(e.x + i * 10, e.y - 40 - 20 * f); ctx.stroke(); } }
     ctx.restore();
   }

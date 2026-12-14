@@ -1,3 +1,10 @@
+## 2026-12-13T22:10:59-06:00 [IMPLEMENT] M3-ART-02b
+- Extended FX_KINDS with star (white star for normal hits)
+- Emit 'star' fx on normal hits in applyHit (before sfx)
+- Draw 4-line white star in drawEffects
+- TODO: section 266 M3-ART-02b passes
+- Deviation: none
+
 ## 2026-12-13T22:10:12-06:00 [IMPLEMENT] M3-ART-02a
 - Added FX_KINDS for clank, ripple, rays and 'fx' handler in presentEvents
 - Emit clank fx from clankCheck
