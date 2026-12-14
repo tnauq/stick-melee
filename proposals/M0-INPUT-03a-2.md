@@ -7,11 +7,13 @@ Pitfall: Breaking tests that hold A >=8 to get smash; forgetting chargeFrame on 
 Done when: Keyboard/pad ground A (non-flick, non-C) starts light move on press update (first visible change by update 1). Flick/C starts smash on press and charges while held. Light frame data unchanged. Touch still requires hold for heavy. Latency-check shows update 1 for keyboard/pad ground A.
 Edit sites: controlPlayer pending/light-vs-heavy block (view/index-06.txt). No overlap with open REVIEW items.
 <<<<<<< ANCHOR view/index-06.txt
-// Light vs heavy. Released before HEAVY_HOLD = light. Held to HEAVY_HOLD = heavy:
-//  - on the ground the heavy CHARGES while you keep holding (release to fire, full charge twinkles,
+  // Light vs heavy. Released before HEAVY_HOLD = light. Held to HEAVY_HOLD = heavy:
+  //  - on the ground the heavy CHARGES while you keep holding (release to fire, full charge twinkles,
 >>>>>>> ANCHOR
 <<<<<<< ANCHOR view/index-06.txt
-if (p.pending) {
-  const P = p.pending;
-  P.t++;
+  if (p.pending) {
+    const P = p.pending;
+    P.t++;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-13T19:55:45-06:00 OK (2 anchors unique, M0-INPUT-03a is TODO; whitespace of 2 anchor(s) corrected to index.html)
