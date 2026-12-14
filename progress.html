@@ -2,42 +2,45 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Stick Melee — M1 Linear Progression</title>
+<title>Stick Melee — Live Progress</title>
 <style>
-body { font-family: system-ui, sans-serif; background: #0d1117; color: #c9d1d9; margin: 40px; }
+body { font-family: system-ui, sans-serif; background: #0d1117; color: #c9d1d9; margin: 40px; line-height: 1.5; }
 h1 { color: #58a6ff; }
 .piece { border: 1px solid #30363d; padding: 16px; margin: 16px 0; background: #161b22; border-radius: 6px; }
 .status { font-weight: bold; }
 .todo { color: #f85149; }
 .progress { color: #d29922; }
 .done { color: #3fb950; }
+a { color: #58a6ff; }
 </style>
 </head>
 <body>
-<h1>Stick Melee — M1 Melee + Stick Arena Fidelity (Dual Path)</h1>
-<p>HEAD: 2175023 (limb dynamism patch). Live: <a href="https://tnauq.github.io/stick-melee/">https://tnauq.github.io/stick-melee/</a></p>
+<h1>Stick Melee — Research-Driven Iteration</h1>
+<p>HEAD: 6b3080e (research bible landed). Live: <a href="https://tnauq.github.io/stick-melee/">https://tnauq.github.io/stick-melee/</a></p>
+<p>Reference: <a href="https://github.com/tnauq/stick-melee/tree/main/docs/research/melee-stick-arena">docs/research/melee-stick-arena/</a> (Melee physics + Stick Arena visual bible)</p>
 
 <div class="piece">
-<h2>Active Loops</h2>
+<h2>Active Builder / Critic Loops (from research)</h2>
 <ul>
-<li><span class="status progress">Visual poses (Stick Arena)</span> — Harper builder, Lucas critic. Proportions done (head=18 line=2.2). Limb patch landed: jab strike more extended, idle bob stronger. Awaiting re-critic for next gap.</li>
-<li><span class="status progress">Short-hop / fast-fall feel (Melee)</span> — Benjamin builder. Pending confirmation.</li>
-<li><span class="status todo">More attack limb extensions (ftilt/fair)</span> — next visual</li>
-<li><span class="status todo">Moonwalk residual (M1-MOV-09)</span> — queued</li>
+<li><span class="status progress">Visual fidelity (Track 2)</span> — Harper builder / Lucas critic. Enforce uniform line weight (2.5–3.5px), pure black silhouettes, mandatory smear + anticipation, blood/impact on every hit. Compare to authentic Stick Arena frames.</li>
+<li><span class="status progress">Melee feel (Track 1)</span> — Lucas builder / Benjamin critic. Confirm 4f jumpsquat, short-hop release window, hitlag formula, traction-based wavedash. Compare to Melee references / I KneeData.</li>
+<li><span class="status todo">Compromise polish (Track 3)</span> — Benjamin. Light input buffer options, touch short-hop &lt;80ms, readability tweaks (larger effective hurtboxes / color accents).</li>
 </ul>
 </div>
 
 <div class="piece">
-<h2>Latest Gaps Named by Critics</h2>
+<h2>Latest Gaps (to be named by critics after inspection)</h2>
 <ul>
-<li>Visual: previous gap (limb dynamism + idle bob) addressed in this patch. Awaiting Lucas re-inspection of live site for the single biggest remaining gap now.</li>
-<li>Movement: awaiting short-hop inspection.</li>
+<li>Visual: awaiting fresh critic pass on live site against Stick Arena reference.</li>
+<li>Movement: awaiting short-hop / fast-fall / hitstop inspection against Melee.</li>
+<li>Research compromises not yet fully applied in code.</li>
 </ul>
 </div>
 
 <div class="piece">
 <h2>Process</h2>
-<p>Small independent pieces. Builder/critic loops with real output inspection. Large index.html via workflow_dispatch. Dual path testable. No blanking. Updated by Harper after limb patch.</p>
+<p>Small independent pieces. Builder implements, harsh critic inspects real output (live site + code), names the single biggest remaining gap, loops. Progress page updated after each cycle. No blanking of index.html. Research bible is now source of truth for targets.</p>
+<p>Updated: 2026-12-14 after research batch.</p>
 </div>
 </body>
 </html>
