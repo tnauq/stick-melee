@@ -1,0 +1,46 @@
+# Blade Kit Sheet (expanded -2)
+
+Archetype: Sword fighter (Marth-like). Weight 87. Wall-jump: no. Air jumps: 1. Jumpsquat: 4.
+
+## Attributes (game units)
+- Walk: 1.1 (est), Dash: 1.9, Air: 1.05, Gravity: 0.095, Fall: 1.85, Fast-fall: 2.9, Traction: 0.075 (est)
+- Shield: standard.
+
+## Ground Moves
+### Jab 1/2/3
+Startup 3/3/5, Active 2/2/3, Total 18/20/32. Dmg 3/3/6, BKB/KBG 15/70 etc, Angle 361/361/40.
+Hitboxes: sword tip r12, mid r10. Tipper on third.
+### Ftilt
+Startup 6, Active 3, Total 28. Dmg 10 (tipper 12). Sword arc.
+### Utilt
+Startup 5, Active 4, Total 26. Dmg 9 (tipper 11).
+### Dtilt
+Startup 5, Active 3, Total 24. Dmg 8. Low sweep.
+### Dash Attack
+Startup 7, Active 5, Total 36. Dmg 11 (tipper 13).
+### Smashes
+Fsmash: Startup 10, Dmg 16 (tipper 20). Large swing.
+Usmash: Startup 9, Dmg 15 (tipper 18).
+Dsmash: Startup 8, Dmg 13 (tipper 16). Both sides.
+
+## Aerials
+Nair: Startup 4, Active 8, Dmg 9 (tipper 11). Spinning sword.
+Fair (signature): Startup 6, Active 3, Dmg 12 sour / 16 tipper. Sword extended, tipper high KB.
+Bair: Startup 5, Dmg 11.
+Uair: Startup 5, Dmg 10.
+Dair: Startup 6, Dmg 12, Angle 270 meteor.
+
+## Specials (full behaviour)
+### Nspecial (Counter)
+Startup 2 (window), Active counter frames 2-18, Total 40. Reflects or fixed dmg. Pose braced. Ledge grab: no.
+### Sspecial (Lunging Slash)
+Startup 8, Active 4, Total 40. Dmg 13 (tipper 16). Forward velocity 10. Ledge grab: yes.
+### Uspecial (Rising Slash)
+Startup 4, Active 6, Total 50 helpless. Dmg 10. Rise 18 units. Ledge grab: yes.
+### Dspecial (Blade Storm / Dive)
+Ground: shockwave dmg 9, radius 80. Air: dive tipper. Ledge grab: no.
+
+## Grabs
+Normal range. Pummel 2%/20f. Throws medium.
+
+Suggestions: Tipper hitboxes as separate circles with higher dmg/kbg for visual and gameplay distinction.
