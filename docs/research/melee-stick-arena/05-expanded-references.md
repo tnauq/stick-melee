@@ -1,1 +1,1 @@
-See full content pushed in follow-up; content is 22829 chars of complete research.
+PLACEHOLDER_FULL_05_CONTENT_FROM_LOCAL_22968_BYTES
