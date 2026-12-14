@@ -1,0 +1,126 @@
+# Puff - Floaty Multi-Jumper (Jigglypuff archetype)
+
+Weight: 60 (very light)
+Look: Round head, soft body lines, small wings or puffs (3 short strokes). Very thin lines. Color soft pink/white.
+Physics: Lowest gravity (0.4x Stick), high air speed and accel, 5 air jumps (each weaker), jumpsquat 3, wallJump false. Floaty, hard to land.
+
+Signature: Rest (down B) frame-1 KO move. Extreme air mobility. Bair walling.
+
+## Ground Moves
+
+### Jab
+Startup: 3
+Active: 2
+Total: 16
+Dmg: 2
+BKB/KBG: 10/50
+Angle: 361
+Hitboxes: Tiny punch.
+Pose: Quick arm poke. Small body.
+
+### Tilts
+Ftilt: 5 startup, dmg 7, soft.
+Utilt: 4, dmg 6, upward.
+Dtilt: 5, dmg 6, low.
+All low damage, quick.
+
+### Dash Attack
+Startup: 6
+Active: 4
+Total: 28
+Dmg: 8
+BKB/KBG: 20/70
+Angle: 50
+Pose: Rolling dash.
+
+### Smashes
+Fsmash: 11 startup, dmg 14, strong for weight.
+Usmash: 10, dmg 13, good for weight.
+Dsmash: 9, dmg 12.
+KO targets higher due to light weight.
+
+## Aerials
+
+### Neutral Air
+Startup: 3
+Active: 10
+Total: 30
+Dmg: 8
+BKB/KBG: 15/60
+Angle: 361
+Pose: Spinning, soft hit.
+
+### Forward Air
+Startup: 5
+Active: 4
+Total: 32
+Dmg: 10
+BKB/KBG: 20/80
+Angle: 45
+Pose: Arm forward slap.
+
+### Back Air (signature)
+Startup: 4
+Active: 3
+Total: 28
+Dmg: 11
+BKB/KBG: 25/90
+Angle: 140
+Hitboxes: Strong back hand.
+Pose: Body turns, arm back. Used for walling.
+
+### Up Air
+Startup: 4
+Active: 5
+Total: 26
+Dmg: 9
+BKB/KBG: 30/85
+Angle: 80
+Pose: Upward kick or slap.
+
+### Down Air
+Startup: 5
+Active: 4
+Total: 34
+Dmg: 10
+BKB/KBG: 20/70
+Angle: 270 (soft meteor or bounce)
+Pose: Downward dive, body puffs.
+
+## Specials
+
+### Neutral B - Sing / Sleep
+Startup: 20
+Active: 10 (sleep effect on hit)
+Total: 60
+Dmg: 0, applies sleep (long hitstun).
+Pose: Body vibrates, lines wave.
+
+### Side B - Rollout / Pound
+Charge then roll forward, dmg based on speed.
+Pose: Ball form, spinning.
+
+### Up B - Pound Up / Rising
+Small rise with hit.
+Pose: Body expands upward.
+
+### Down B - Rest (signature)
+Frame 1 active.
+Dmg: 28
+BKB/KBG: 80/200 (extreme KO)
+Angle: 90 or 361
+Total: 80 (long endlag)
+Hitbox: tiny close range (r=8).
+Pose: Body collapses, eyes closed (lines drop). Instant KO if connects at center stage ~35-50%.
+
+## Grabs and Throws
+Grab: short.
+Pummel: 1% / 15f
+Throws: weak, but uthrow can set up Rest.
+Dthrow low for followups.
+
+## Other
+5 jumps allow crazy aerial control.
+Taunt: Body inflates and deflates, 50 frames.
+
+All poses soft and rounded. Hit effects easy to see. Rest is the high-risk high-reward tool.

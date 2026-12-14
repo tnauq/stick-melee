@@ -1,0 +1,105 @@
+# Hook - Tether / Chain Fighter (Samus/Link archetype)
+
+Weight: 108
+Look: Stockier stick with a chain (segmented line, length variable up to 120) or hook on arm. Head square-ish, thicker lines. Chain glows faintly when extended.
+Physics: Heavier, slower ground, jumpsquat 5, airJumps 1, wallJump false. Can tether.
+
+Signature: Long-range tether grab and recovery. Chargeable neutral B projectile or beam.
+
+## Ground Moves
+
+### Jab
+Startup: 4
+Active: 3
+Total: 22
+Dmg: 5
+BKB/KBG: 20/75
+Angle: 361
+Hitboxes: Close fist or short chain whip.
+Pose: Quick punch or chain flick.
+
+### Forward Tilt
+Startup: 7
+Active: 4
+Total: 30
+Dmg: 11
+BKB/KBG: 25/90
+Angle: 40
+Hitboxes: Chain whip forward (extended).
+Pose: Arm swings chain out.
+
+### Up Tilt
+Startup: 6
+Active: 4
+Total: 28
+Dmg: 10
+BKB/KBG: 30/95
+Angle: 75
+Hitboxes: Chain upward.
+Pose: Overhead swing.
+
+### Down Tilt
+Startup: 6
+Active: 3
+Total: 26
+Dmg: 9
+BKB/KBG: 15/70
+Angle: 15
+Hitboxes: Low chain sweep.
+Pose: Crouch, chain along ground.
+
+### Dash Attack
+Startup: 8
+Active: 6
+Total: 40
+Dmg: 12
+BKB/KBG: 30/80
+Angle: 45
+Hitboxes: Running chain slam.
+Pose: Dash with chain trailing.
+
+### Smashes
+Fsmash: 12 startup, chargeable, chain smash, dmg 18, high KB.
+Usmash: chain overhead, dmg 16.
+Dsmash: chain both sides low, dmg 14.
+
+Pose notes: Big windups with chain coiling then extending.
+
+## Aerials
+Nair: spinning chain, multi-hit weak.
+Fair: forward chain whip, dmg 13.
+Bair: back.
+Uair: up.
+Dair: down chain, possible meteor.
+
+## Specials
+
+### Neutral B - Charge Shot / Hook Beam
+Charge up to 60f. Releases a projectile (energy hook or bolt), dmg 3-15 based on charge, medium speed.
+Pose: Arm forward, charging orb at hand.
+
+### Side B - Tether Grab / Chain Shot
+Startup: 12 (slow)
+Range: long (100+ units)
+If hits ledge: grapple to it.
+If hits opponent: tether grab (command grab, slower than normal).
+Pose: Arm extends chain far.
+
+### Up B - Tether Recovery
+Shoots chain upward or angled to ledge. If connects to ledge, pulls self up. Active recovery tool.
+Pose: Body spins as chain shoots up.
+
+### Down B - Ground Slam / Chain Anchor
+Ground: plants chain, short stun on hit or armor.
+Air: downward tether or bomb-like.
+
+## Grabs
+Normal grab: short range.
+Tether grab (side B): long range, higher startup, can be used as punish.
+Pummel: 3% / 24f
+Throws: fthrow forward, bthrow back with chain yank, uthrow up, dthrow down for combos.
+
+## Other
+Taunt: Spins chain around body, 70 frames.
+
+Chain is drawn as multiple line segments. Hitboxes on chain tips and segments. Tether is a special recovery and grab tool.
