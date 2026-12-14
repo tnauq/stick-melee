@@ -23,6 +23,7 @@ function drawEffects() {
     else if (e.kind === 'clank') { ctx.lineWidth = 3; const len = 6 + e.r * f; for (const ang of [Math.PI/4, 3*Math.PI/4]) { ctx.beginPath(); ctx.moveTo(e.x - Math.cos(ang)*len, e.y - Math.sin(ang)*len); ctx.lineTo(e.x + Math.cos(ang)*len, e.y + Math.sin(ang)*len); ctx.stroke(); } }
     else if (e.kind === 'ripple') { ctx.lineWidth = 2; const r1 = e.r * (0.9 + 0.4 * f); ctx.beginPath(); ctx.arc(e.x, e.y, r1, 0, Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(e.x, e.y, r1*0.8, 0, Math.PI*2); ctx.stroke(); }
     else if (e.kind === 'rays') { ctx.lineWidth = 3; for (let i = 0; i < 8; i++) { const ang = i * Math.PI/4; const r0 = 20, r1 = 30 + e.r * f; ctx.beginPath(); ctx.moveTo(e.x + Math.cos(ang)*r0, e.y + Math.sin(ang)*r0); ctx.lineTo(e.x + Math.cos(ang)*r1, e.y + Math.sin(ang)*r1); ctx.stroke(); } }
+    else if (e.kind === 'star') { ctx.lineWidth = 2; const len = e.r * (0.6 + 0.4 * f); for (let i = 0; i < 4; i++) { const ang = i * Math.PI/4; ctx.beginPath(); ctx.moveTo(e.x - Math.cos(ang)*len, e.y - Math.sin(ang)*len); ctx.lineTo(e.x + Math.cos(ang)*len, e.y + Math.sin(ang)*len); ctx.stroke(); } }
     else if (e.kind === 'vstreak') { ctx.lineWidth = 3; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(e.x + i * 10, e.y - 10); ctx.lineTo(e.x + i * 10, e.y - 40 - 20 * f); ctx.stroke(); } }
     ctx.restore();
   }
