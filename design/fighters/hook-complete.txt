@@ -1,0 +1,89 @@
+# Hook - Tether / Chain Fighter (Samus/Link archetype) — Canonical Complete Sheet
+
+**Archetype:** Tether / Chain. Weight: 108 (est from earlier). Look: Stockier stick with segmented chain (length variable up to 120) or hook on arm. Head square-ish, thicker lines. Chain glows faintly when extended.
+**Physics:** Heavier, slower ground. Jumpsquat: 5. Air jumps: 1. Wall-jump: false. Can tether.
+**Attributes (estimates):** Walk 1.0, Dash 1.8, Air 0.9, Gravity 0.10, Fall 1.9, Fast-fall 3.0, Traction 0.07.
+
+**Signature:** Long-range tether grab and recovery. Chargeable neutral B projectile.
+
+## Ground Moves
+
+### Jab
+Startup: 4 | Active: 3 | Total: 22
+Dmg: 5 | BKB/KBG: 20/75 | Angle: 361
+Hitboxes: Close fist or short chain whip (estimate: tip r10 at (25,0))
+Pose: Quick punch or chain flick.
+
+### Forward Tilt
+Startup: 7 | Active: 4 | Total: 30
+Dmg: 11 | BKB/KBG: 25/90 | Angle: 40
+Hitboxes: Chain tip offset (70, -2), radius 12, active 7-10
+Pose: Arm swings chain out.
+
+### Up Tilt
+Startup: 6 | Active: 4 | Total: 28
+Dmg: 10 | BKB/KBG: 30/95 | Angle: 75
+Hitboxes: Chain upward (estimate tip r12 at (0,-40))
+Pose: Overhead swing.
+
+### Down Tilt
+Startup: 6 | Active: 3 | Total: 26
+Dmg: 9 | BKB/KBG: 15/70 | Angle: 15
+Hitboxes: Low chain sweep (estimate tip r10 at (50,10))
+Pose: Crouch, chain along ground.
+
+### Dash Attack
+Startup: 8 | Active: 6 | Total: 40
+Dmg: 12 | BKB/KBG: 30/80 | Angle: 45
+Hitboxes: Running chain slam (estimate tip r14 trailing)
+Pose: Dash with chain trailing.
+
+### Smashes (chargeable to 60f)
+Fsmash: Startup 12, dmg 18, high KB (estimate BKB 40/KBG 100, angle 45). Chain smash.
+Usmash: Startup 11, dmg 16 (estimate angle 80). Chain overhead.
+Dsmash: Startup 10, dmg 14 (estimate angle 15 both sides). Chain low sweep.
+Pose: Big windups with chain coiling then extending.
+
+## Aerials
+Nair: Startup 5 (est), Active 8 multi-hit weak, Total 32, Dmg 7, BKB/KBG 15/60, Angle 361. Spinning chain.
+Fair: Startup 6, Active 4, Total 30, Dmg 13, BKB/KBG 25/85, Angle 45. Forward chain whip.
+Bair: Startup 7, Active 3, Total 28, Dmg 12, BKB/KBG 30/90, Angle 140. Back chain.
+Uair: Startup 5, Active 5, Total 28, Dmg 11, BKB/KBG 35/95, Angle 75. Up chain.
+Dair: Startup 6, Active 4, Total 36, Dmg 12, BKB/KBG 20/70, Angle 270 (soft meteor est). Down chain.
+
+## Specials State Machines
+
+### Neutral B - Charge Shot / Hook Beam
+Charge up to 60f. Releases projectile (energy hook/bolt), dmg 3-15 based on charge, medium speed.
+Ground/air. Ledge grab: no. Edge: cancel on hang.
+Pose: Arm forward, charging orb at hand.
+
+### Side B - Tether Grab / Chain Shot
+Startup: 12 (slow). Range: long (100+ units).
+Tip hitbox: offset (100, 0), r10, active 12-14.
+If hits ledge: grapple to it (pull self).
+If hits opponent: tether grab (command grab, slower than normal).
+Ledge grab: yes. Edge cases: no if holding, mid-air pull up.
+Pose: Arm extends chain far.
+
+### Up B - Tether Recovery
+Shoots chain upward or angled to ledge. If connects to ledge, pulls self up.
+Ledge grab: yes. No range: short rise then fall.
+Pose: Body spins as chain shoots up.
+
+### Down B - Ground Slam / Chain Anchor
+Ground: plants chain, short stun on hit or armor.
+Air: downward tether or bomb-like.
+Ledge grab: no.
+
+## Grabs
+Normal grab: short range.
+Tether grab (side B): long range, higher startup, can be used as punish.
+Pummel: 3% / 24f
+Throws: fthrow forward, bthrow back with chain yank, uthrow up, dthrow down for combos.
+
+## Other
+Taunt: Spins chain around body, 70 frames.
+
+Chain drawn as multiple line segments. Hitboxes on chain tips and segments. Tether is special recovery and grab tool.
+All numbers not explicitly sourced from prior sheets are marked estimate.
