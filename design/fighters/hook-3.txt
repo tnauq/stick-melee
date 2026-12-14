@@ -1,0 +1,31 @@
+# Hook Kit Sheet -3
+
+Archetype: Tether grappler. Weight 104. Wall-jump yes (est). Air jumps 1. Jumpsquat 5 (est).
+Gravity 0.095 (est). Walk 1.1, Dash 1.9, Air 1.0, Fall 1.9 (est).
+
+## Attributes
+Tether reach 80 (est). Initial dash 11f.
+
+## Ground Normals hitboxes
+### Jab1 / jab2
+St 3/4 Act 2/2 Tot 18/26. Dmg 3/6 BKB 10/60 Ang 361/40.
+Hitboxes: hook tip dx:25 r:12 active 3-4 / 4-5.
+### Ftilt
+St 6 Act 4 Tot 28. Dmg 10 BKB 20 KBG 100 Ang 361.
+Hitbox: hook dx:30 r:14.
+### Utilt
+St 8 Act 10 Tot 40. Dmg 12 BKB 40 KBG 90 Ang 90. Chain overhead.
+Hitboxes: multiple chain arcs r:12.
+
+## Specials state machine
+### Nspecial (Hook toss)
+St 12 chargeable to 60f. Dmg 8-16 by charge. Projectile or tether. Full charge KO 90-110%. Can reverse. Hitbox projectile r:10. Ledge grab if hits ledge. Ends on release.
+### Sspecial
+St 8. Tether grab range 70 or ledge. Can reverse.
+### Uspecial
+St 5. Tether recovery shoots up/dir, pulls to ledge on grab. Rise 60 (est). Helpless after. Auto ledge on contact. Snag from far.
+### Dspecial
+St 7. Ground plant or counter 10f. Reflect or stun.
+
+## Suggestions
+Appendix F exact. Hitboxes (est).
