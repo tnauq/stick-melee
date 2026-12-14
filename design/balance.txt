@@ -1,0 +1,38 @@
+# Balance Design Stock
+
+Overall balance notes. Numbers are estimates derived from Stick baseline + ROADMAP.
+
+## Weight Tiers
+- Super heavy (110+): Golem 114, Ogre 109. High survivability, slow.
+- Heavy (100-109): Slick 100, Brick 125 (already in game). High power.
+- Mid (85-99): Lancer 95, Twins 88, Shade 90. Balanced.
+- Light (70-84): Mimic 85, Volt 75, Zip 80. Fast, floaty, easy to launch.
+- Source: estimate from kit sheets.
+
+## KO Percent Targets (same hit)
+- Golem / Ogre: 140-160% (high survivability).
+- Slick / Brick: 120-140%.
+- Lancer / Twins / Shade: 100-120%.
+- Mimic / Volt / Zip: 80-100% (low survivability).
+- Source: estimate.
+
+## Mobility Tiers
+- Fast: Zip, Volt, Mimic (high dash, low gravity).
+- Mid: Lancer, Shade, Twins, Slick.
+- Slow: Ogre, Golem (low dash, high jumpsquat).
+- Source: estimate.
+
+## Special Power Notes
+- Zip knee fair sweet spot is a strong KO tool.
+- Volt shine is a fast reflector and waveshine tool.
+- Ogre crushing punch is a high-damage ledge KO.
+- Mimic copy makes it versatile.
+- Golem armor and cargo are unique heavy tools.
+- Source: estimate from kit sheets.
+
+## Done when (5 testable)
+1. Weight tiers match the kit sheet values.
+2. KO percent targets scale with weight.
+3. Mobility tiers match dash/gravity/jumpsquat values.
+4. Unique specials are called out as balance factors.
+5. Balance notes can be used to tune future patches.
