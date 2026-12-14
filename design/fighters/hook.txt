@@ -1,105 +1,115 @@
-# Hook - Tether / Chain Fighter (Samus/Link archetype)
+# Hook — Tether / Chain Fighter (complete canonical kit)
 
-Weight: 108
-Look: Stockier stick with a chain (segmented line, length variable up to 120) or hook on arm. Head square-ish, thicker lines. Chain glows faintly when extended.
-Physics: Heavier, slower ground, jumpsquat 5, airJumps 1, wallJump false. Can tether.
+Archetype: Samus/Link-style tether. Weight: 108 (est from prior; heavy). Air jumps: 1. Wall jump: false. Jumpsquat: 5.
+Look: Stockier stick, square-ish head, thicker lines, segmented chain (up to 120 units) that glows when extended.
 
-Signature: Long-range tether grab and recovery. Chargeable neutral B projectile or beam.
+## Attributes (estimates marked)
+Walk: 0.95 (est). Dash: 1.6 (est). Air speed: 0.85 (est). Gravity: 0.11 (est). Fall speed: 2.0 (est). Fast-fall: 3.2 (est). Traction: 0.08 (est).
 
 ## Ground Moves
 
 ### Jab
-Startup: 4
-Active: 3
-Total: 22
-Dmg: 5
-BKB/KBG: 20/75
-Angle: 361
-Hitboxes: Close fist or short chain whip.
-Pose: Quick punch or chain flick.
+Startup: 4 | Active: 3 | Total: 22 | Dmg: 5 | BKB/KBG: 20/75 | Angle: 361
+Hitboxes: close fist / short chain tip — offset (25, 0) r=10, active 4-6. (est)
+Pose: quick punch or short chain flick.
 
 ### Forward Tilt
-Startup: 7
-Active: 4
-Total: 30
-Dmg: 11
-BKB/KBG: 25/90
-Angle: 40
-Hitboxes: Chain whip forward (extended).
-Pose: Arm swings chain out.
+Startup: 7 | Active: 4 | Total: 30 | Dmg: 11 | BKB/KBG: 25/90 | Angle: 40
+Hitboxes: chain tip offset (70, -2) r=12, active 7-10. (from -3)
+Pose: arm swings chain out forward.
 
 ### Up Tilt
-Startup: 6
-Active: 4
-Total: 28
-Dmg: 10
-BKB/KBG: 30/95
-Angle: 75
-Hitboxes: Chain upward.
-Pose: Overhead swing.
+Startup: 6 | Active: 4 | Total: 28 | Dmg: 10 | BKB/KBG: 30/95 | Angle: 75
+Hitboxes: chain upward tip offset (0, -40) r=11, active 6-9. (est)
+Pose: overhead swing.
 
 ### Down Tilt
-Startup: 6
-Active: 3
-Total: 26
-Dmg: 9
-BKB/KBG: 15/70
-Angle: 15
-Hitboxes: Low chain sweep.
-Pose: Crouch, chain along ground.
+Startup: 6 | Active: 3 | Total: 26 | Dmg: 9 | BKB/KBG: 15/70 | Angle: 15
+Hitboxes: low chain sweep tip offset (45, 15) r=10, active 6-8. (est)
+Pose: crouch, chain along ground.
 
 ### Dash Attack
-Startup: 8
-Active: 6
-Total: 40
-Dmg: 12
-BKB/KBG: 30/80
-Angle: 45
-Hitboxes: Running chain slam.
-Pose: Dash with chain trailing.
+Startup: 8 | Active: 6 | Total: 40 | Dmg: 12 | BKB/KBG: 30/80 | Angle: 45
+Hitboxes: running chain slam tip offset (55, 5) r=13, active 8-13. (est)
+Pose: dash with chain trailing then slam.
 
-### Smashes
-Fsmash: 12 startup, chargeable, chain smash, dmg 18, high KB.
-Usmash: chain overhead, dmg 16.
-Dsmash: chain both sides low, dmg 14.
+### Forward Smash
+Startup: 12 (chargeable to 60f, ×1.367 full) | Active: 5 | Total: 45 | Dmg: 18 base | BKB/KBG: 35/100 | Angle: 45
+Hitboxes: full chain smash tip offset (90, 0) r=14, active 12-16. (est)
+Pose: big windup, chain coils then extends.
 
-Pose notes: Big windups with chain coiling then extending.
+### Up Smash
+Startup: 11 | Active: 4 | Total: 42 | Dmg: 16 | BKB/KBG: 40/95 | Angle: 80
+Hitboxes: chain overhead tip offset (0, -60) r=12, active 11-14. (est)
+Pose: overhead chain smash.
+
+### Down Smash
+Startup: 13 | Active: 5 | Total: 48 | Dmg: 14 | BKB/KBG: 30/85 | Angle: 20 (both sides)
+Hitboxes: low chain both sides tips ±70, r=11, active 13-17. (est)
+Pose: crouch spin with chain sweeping low.
 
 ## Aerials
-Nair: spinning chain, multi-hit weak.
-Fair: forward chain whip, dmg 13.
-Bair: back.
-Uair: up.
-Dair: down chain, possible meteor.
+
+### Neutral Air
+Startup: 5 | Active: 8 (multi-hit) | Total: 32 | Dmg: 7 per hit | BKB/KBG: 15/60 | Angle: 361
+Hitboxes: spinning chain tips r=9, active 5-12. (est)
+Pose: body spins, chain orbits.
+
+### Forward Air
+Startup: 7 | Active: 4 | Total: 34 | Dmg: 13 | BKB/KBG: 25/85 | Angle: 45
+Hitboxes: forward chain whip tip offset (65, -5) r=12, active 7-10. (est)
+Pose: arm extends chain forward.
+
+### Back Air
+Startup: 6 | Active: 3 | Total: 30 | Dmg: 12 | BKB/KBG: 28/90 | Angle: 140
+Hitboxes: back chain tip offset (-55, 0) r=11, active 6-8. (est)
+Pose: turns, chain swings back.
+
+### Up Air
+Startup: 6 | Active: 4 | Total: 28 | Dmg: 11 | BKB/KBG: 32/88 | Angle: 80
+Hitboxes: upward chain tip offset (0, -45) r=10, active 6-9. (est)
+Pose: overhead chain swing.
+
+### Down Air
+Startup: 8 | Active: 5 | Total: 36 | Dmg: 13 | BKB/KBG: 22/75 | Angle: 270 (soft meteor possible)
+Hitboxes: downward chain tip offset (0, 35) r=12, active 8-12. (est)
+Pose: dives with chain extended down.
 
 ## Specials
 
-### Neutral B - Charge Shot / Hook Beam
-Charge up to 60f. Releases a projectile (energy hook or bolt), dmg 3-15 based on charge, medium speed.
-Pose: Arm forward, charging orb at hand.
+### Neutral B — Charge Shot / Hook Beam
+Charge up to 60 frames. Projectile dmg 3-15 by charge. Medium speed. Ground and air.
+State: charging orb at hand. Ledge grab: no. Edge cancel: yes on hang.
+Hitboxes: projectile tip r=8. (est)
+Pose: arm forward, charging.
 
-### Side B - Tether Grab / Chain Shot
-Startup: 12 (slow)
-Range: long (100+ units)
-If hits ledge: grapple to it.
-If hits opponent: tether grab (command grab, slower than normal).
-Pose: Arm extends chain far.
+### Side B — Tether Grab / Chain Shot
+Startup: 12. Range: 100+ units. Command grab if hits opponent (slower than normal grab). Grapple to ledge if hits ledge.
+State: extends chain. Ledge grab: yes. Cannot while holding or mid-action.
+Hitboxes: tip offset (100, 0) r=10, active 12-14. (from -3)
+Pose: arm shoots chain far.
 
-### Up B - Tether Recovery
-Shoots chain upward or angled to ledge. If connects to ledge, pulls self up. Active recovery tool.
-Pose: Body spins as chain shoots up.
+### Up B — Tether Recovery
+Shoots chain upward or angled toward ledge. If connects to ledge, pulls self up. Short rise if no connection then falls.
+State: chain fires, body can spin. Ledge grab: yes.
+Hitboxes: tip r=9 along path. (est)
+Pose: body spins as chain shoots up.
 
-### Down B - Ground Slam / Chain Anchor
-Ground: plants chain, short stun on hit or armor.
-Air: downward tether or bomb-like.
+### Down B — Ground Slam / Chain Anchor
+Ground: plants chain, short stun or armor on hit. Air: downward tether or impact.
+State: plant or dive. Ledge grab: no.
+Hitboxes: impact r=14. (est)
+Pose: crouches and anchors chain.
 
-## Grabs
-Normal grab: short range.
-Tether grab (side B): long range, higher startup, can be used as punish.
-Pummel: 3% / 24f
-Throws: fthrow forward, bthrow back with chain yank, uthrow up, dthrow down for combos.
+## Grabs & Throws
+Normal grab: short range (startup 6, active 2). Tether grab via Side B: long range, higher startup.
+Pummel: 3% / 24 frames.
+Throws: fthrow (forward yank), bthrow (back chain pull), uthrow (up), dthrow (down for combos). All moderate KB. (est frames 10-15 startup)
+Pose: chain wraps on grab.
 
 ## Other
-Taunt: Spins chain around body, 70 frames.
+Taunt: spins chain around body, 70 frames.
+Chain rendered as multiple line segments. Hitboxes primarily on tips and key segments.
+All numbers not taken from prior sheets are estimates (marked). No Melee exact data used where unavailable; proportions kept consistent with weight class.
 
-Chain is drawn as multiple line segments. Hitboxes on chain tips and segments. Tether is a special recovery and grab tool.
+Done-when notes for later specs: tether recovers from blast zones, Side B command-grabs only on hitbox contact, chain length affects tip position, Rest-like risk not present.
