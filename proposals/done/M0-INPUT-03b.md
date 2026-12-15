@@ -19,3 +19,4 @@ Edit sites: controlPlayer attack-press block that sets p.pending (view/index-06.
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T20:00:14-06:00 OK (2 anchors unique, M0-INPUT-03b is TODO)
+# REVIEWED 2026-12-15T16:30-06:00 -> item 60 (rewritten: one condition change after item 59, B-reverse kept through p.bRevT; draft's '!isTouch && !padConnected' device test replaced by per-press instantB; tests section 269)

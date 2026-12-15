@@ -15,3 +15,4 @@ const STATES = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T18:52:22-06:00 OK (2 anchors unique, M1-ENG-02f is TODO)
+# REVIEWED 2026-12-15T16:30-06:00 -> item 61 (rewritten: no new STATES; endLedge(p) exit at all 6 sites, ledgeT reset, drop lock read before the reset; invariants measured, only 'ledgeT off the ledge' fails today; tests section 267)

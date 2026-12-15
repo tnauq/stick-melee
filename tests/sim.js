@@ -50,11 +50,23 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
   ARM_POSES, ATTACK_ARMS, armJoints, UPPER_ARM, FOREARM, legJoints, feetWorld, THIGH, SHIN,
   isIntangible, startAction, effects: () => effects, SPECIAL_COLOR,
   startMatch, togglePause, settings, FIGHTERS, blood: () => blood, decals: () => decals, misc: () => ({ screenFlash, slowmo, countdown }), cpuLv,
-  hitTest, handWorld,
+  hitTest, handWorld, km: () => activeKeymap(isTwoP() ? '2p0' : '1p'),
   opt: name => { try { return eval(name); } catch (e) { return undefined; } } };`;
   const fn = new Function('document', 'window', 'requestAnimationFrame', 'setTimeout', 'navigator', src);
   const g = fn(doc, win, noop, noop, nav);
   if (win.AudioContext && win.AudioContext.rec) win.AudioContext.rec.game = g;   // fakeAudio(): lets musicOut find the music bus (M3-AUD-04a)
+  // Spec run 14baf7e (M0-INPUT-03, owner decision 36): keyboard / pad A and B start on the press, touch keeps tap = light / hold = heavy.
+  // Every test written before M0-INPUT-03 drives A / B with g.keys.KeyJ / KeyK and relies on the old hold-to-heavy timing, so the
+  // harness routes P1's A / B key (whatever key the active keymap gives them) to the touch buttons, which keep the old behaviour.
+  // g.rawKeys is the game's real key table (the M0-INPUT-03 tests press real keys through it); opts.realKeys turns the routing off.
+  g.rawKeys = g.keys;
+  if (!opts.realKeys) {
+    const route = k => { if (k !== 'KeyJ' && k !== 'KeyK') return null; const M = tryVal(() => g.km()) || {}; return k === 'KeyJ' ? ((M.attack || []).includes(k) ? 'attack' : null) : ((M.special || []).includes(k) ? 'special' : null); };
+    g.keys = new Proxy(g.rawKeys, {
+      get: (t, k) => { const r = typeof k === 'string' && route(k); return r ? !!g.touch[r] : t[k]; },
+      set: (t, k, v) => { const r = typeof k === 'string' && route(k); if (r) { g.touch[r] = !!v; t[k] = false; } else t[k] = v; return true; },
+    });
+  }
   g.el = el; g.hidden = id => el(id).classList.contains('hidden');
   g.tapBtn = id => (el(id)._L.click || []).forEach(f => f({ preventDefault: noop }));
   g.fire = (type, ev = {}) => (winL[type] || []).forEach(f => f(ev));
@@ -984,8 +996,8 @@ function bootPad(extra = {}) {
   g.btn(0, true); g.update(); g.btn(0, false); g.update();
   check('Pad: button 0 tap = jab', a.attackType === 'jab', `type=${a.attackType}`);
   g = bootPad(); ground(g); a = p(g, 0); a.facing = 1;
-  g.btn(0, true); steps(g, 12); g.btn(0, false); steps(g, 3);
-  check('Pad: button 0 hold = fsmash', a.attackType === 'fsmash', `type=${a.attackType}`);
+  g.pad.axes[0] = 1; g.btn(0, true); steps(g, 12); g.btn(0, false); g.pad.axes[0] = 0; steps(g, 3);   // spec run 14baf7e: stick flicked to full on the press poll (M0-INPUT-03a: a neutral pad A is a jab, held or not)
+  check('Pad: stick flicked right + button 0 held = fsmash', a.attackType === 'fsmash', `type=${a.attackType}`);
   g = bootPad(); ground(g); a = p(g, 0); a.facing = 1;
   g.btn(2, true); g.update(); g.btn(2, false); g.update();
   check('Pad: button 2 tap = neutral B', a.attackType === 'nspecial', `type=${a.attackType}`);
@@ -6824,7 +6836,8 @@ function acLandAt(fighter, move, L, heavy = false) {
     c.x = main.x + main.w * (k % 2 ? 0.35 : 0.65); c.facing = k % 2 ? 1 : -1; h.x = c.x + 30 * c.facing; h.facing = -c.facing; h.hp = 25 + 5 * (k % 6);
     c.grabInfo = { victim: 0, timer: 200 }; g.startAction(c, 'hold'); g.startAction(h, 'grabbed', { by: 1 }); g.setCpu(true);
     const hits = []; let kind = null;
-    for (let f = 0; f < 120; f++) { const hs = h.hitstun, hp = h.hp; g.update(); if (!kind && c.action && c.action.type === 'throw') kind = c.action.kind; if (h.hp > hp) hits.push(hs); }
+    let stunLand = false;   // spec run 14baf7e (M1-ENG-02e): a hit in the landing lag of a hitstun landing is still a true combo (Melee: the hitstun ends on landing, the victim cannot act during the landing lag)
+    for (let f = 0; f < 120; f++) { const hs = h.hitstun > 0 || (stunLand && !!(h.action && h.action.type === 'landing')) ? 1 : 0, hp = h.hp, air = !h.onGround, hs0 = h.hitstun; g.update(); if (air && h.onGround && hs0 > 0) stunLand = true; else if (!(h.action && h.action.type === 'landing')) stunLand = false; if (!kind && c.action && c.action.type === 'throw') kind = c.action.kind; if (h.hp > hp) hits.push(hs); }
     return kind !== 'dthrow' ? 'other' : hits.length >= 2 && hits[1] > 0 ? 'combo' : 'none';
   });
   const dtN = L => { const o = {}; for (let k = 0; k < 24; k++) { const r = dtRun(L, k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
@@ -6928,7 +6941,8 @@ function acLandAt(fighter, move, L, heavy = false) {
     c.x = main.x + main.w * (k % 2 ? 0.35 : 0.65); c.facing = k % 2 ? 1 : -1; h.x = c.x + 30 * c.facing; h.facing = -c.facing; h.hp = hp;
     c.grabInfo = { victim: 0, timer: 200 }; g.startAction(c, 'hold'); g.startAction(h, 'grabbed', { by: 1 }); g.setCpu(true);
     const hits = []; let kind = null;
-    for (let f = 0; f < 120; f++) { const hs = h.hitstun, hp0 = h.hp; g.update(); if (!kind && c.action && c.action.type === 'throw') kind = c.action.kind; if (h.hp > hp0) hits.push(hs); }
+    let stunLand = false;   // spec run 14baf7e (M1-ENG-02e): a hit in the landing lag of a hitstun landing is still a true combo (Melee: the hitstun ends on landing, the victim cannot act during the landing lag)
+    for (let f = 0; f < 120; f++) { const hs = h.hitstun > 0 || (stunLand && !!(h.action && h.action.type === 'landing')) ? 1 : 0, hp0 = h.hp, air = !h.onGround, hs0 = h.hitstun; g.update(); if (air && h.onGround && hs0 > 0) stunLand = true; else if (!(h.action && h.action.type === 'landing')) stunLand = false; if (!kind && c.action && c.action.type === 'throw') kind = c.action.kind; if (h.hp > hp0) hits.push(hs); }
     return kind !== 'dthrow' ? 'other' : hits.length >= 2 && hits[1] > 0 ? 'combo' : 'none';
   });
   const dcN = (F, V, hps) => { const o = {}; for (let k = 0; k < 12; k++) { const r = dcRun(10, F, V, hps[k % hps.length], k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
@@ -7592,6 +7606,159 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { hit, blk, drawn: ok, strokes: strokes.length, base }; });
   check('M3-ART-02b: a jab that hits P1 adds exactly one "star" effect (dur 10, r between 12 and 30) within 15 units of P1; a jab on P1\'s shield adds none; drawEffects draws a star with more strokes than an empty frame',
     !!R && R.hit.n === 1 && R.hit.hp > 0 && R.hit.at.dur === 10 && R.hit.at.r >= 12 && R.hit.at.r <= 30 && Math.abs(R.hit.at.x) <= 15 && R.blk.n === 0 && R.drawn && R.strokes > R.base, JSON.stringify(R));
+}
+
+// ---------- 267. ROADMAP M1-ENG-02f: the ledge family's exit endLedge(p) (Harper's draft proposals/done/M1-ENG-02f.md, rewritten at spec run 14baf7e) ----------
+// Measured at 14baf7e: p.ledge is cleared in 6 places (resetPositions, applyHit, startAttack, ledgeOptions, respawn, restartMatch) and
+// p.ledgeT is never reset when the hang ends (only on the next grab), so a player off the ledge keeps its old hang time.
+{
+  const ledgeGrab = g => { const a = p(g, 0), main = g.platforms()[0]; Object.assign(a, { x: main.x + main.w + 15, y: main.y + 10, vx: 0, vy: 2, onGround: false, helpless: false, action: null });
+    let n = 0; while (!a.ledge && n++ < 10) g.update(); return a; };
+  const R = tryVal(() => {
+    const out = { fn: typeof tryVal(() => boot().opt('endLedge')) };
+    const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = ledgeGrab(g); out.grab = a.ledge; steps(g, 20); out.hang = a.ledgeT;
+    g.keys.ArrowDown = true; g.update(); g.keys.ArrowDown = false; out.drop = { ledge: a.ledge, ledgeT: a.ledgeT, noLedgeT: a.noLedgeT };
+    const g2 = boot(); g2.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g2.setCpu(false); ground(g2);
+    const b = ledgeGrab(g2); let n = 0; while (b.ledge && n++ < 400) g2.update(); out.auto = { ledgeT: b.ledgeT, noLedgeT: b.noLedgeT, n };
+    return out;
+  });
+  const INV = { 'ledgeT off the ledge': q => q.ledge || !q.ledgeT, 'ledge+action': q => !(q.ledge && q.action), 'ledge+hitstun': q => !(q.ledge && q.hitstun > 0),
+    'ledge+pending': q => !(q.ledge && q.pending), 'ledge+shielding': q => !(q.ledge && q.shielding), 'ledge+helpless': q => !(q.ledge && q.helpless) };
+  const bad = {}; let err = null;
+  try {
+    for (const stage of ['battlefield', 'fd']) for (let s = 0; s < 3; s++) {
+      seed = 26700 + s * 31;
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: ['stick', 'zip', 'brick'][s], p2: ['brick', 'stick', 'zip'][s], level: 9, stage } }); g.setCpu(true);
+      const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ'];
+      for (let i = 0; i < 3000; i++) { if (i % 3 === 0) for (const k of K) g.keys[k] = Math.random() < 0.18; g.update(); if (g.state() === 'gameOver') g.restartMatch();
+        for (const q of g.players) for (const n in INV) if (!INV[n](q)) bad[n] = (bad[n] || 0) + 1; }
+    }
+  } catch (e) { err = e.message; }
+  todo('M1-ENG-02f: endLedge(p) exists and ends the hang (ledge false, ledgeT 0); a drop after 20 updates on the ledge leaves ledgeT 0 and noLedgeT LEDGE_REGRAB_LOCK 29; the 300-update auto-drop leaves ledgeT 0 and noLedgeT 30; over 2 stages x 3 seeds x 3000 random updates vs a level 9 CPU no player has ledgeT > 0 off the ledge, or the ledge together with an action / hitstun / pending / shield / helpless',
+    !!R && R.fn === 'function' && R.grab && R.hang >= 20 && R.drop.ledge === false && R.drop.ledgeT === 0 && R.drop.noLedgeT === 29 && R.auto.ledgeT === 0 && R.auto.noLedgeT === 30 && !err && Object.keys(bad).length === 0,
+    JSON.stringify({ R, err, bad }));
+}
+
+// ---------- 268. ROADMAP M0-INPUT-03a: keyboard / pad ground A starts on the press update (owner decision 36; Harper's draft proposals/done/M0-INPUT-03a-2.md, rewritten at spec run 14baf7e) ----------
+// Measured at 14baf7e: a keyboard J tap starts the jab on update 2 (on the release), a held J starts nothing until HEAVY_HOLD 8 and then
+// charges an fsmash; neutral pad A held = fsmash. Melee (owner decision 36): the move starts on the press update; tilt vs smash is picked at
+// that moment by the stick (flick) or the C-stick; holding A only charges a smash that has already started, frozen at its charge frame
+// (M1-ATK-07 chargeFrame 4) and continuing from there on release. These tests press the game's real keys (boot option realKeys).
+{
+  const kb = (keysDown, holdN, lead = 0, setup) => tryVal(() => {
+    const g = boot(1280, 720, { realKeys: true }); ground(g); const a = p(g, 0); a.facing = 1; if (setup) setup(g, a);
+    keysDown.forEach(k => g.keys[k] = true); steps(g, lead);
+    g.keys.KeyJ = true; g.update(); const r = { t1: a.attackType, f1: a.attackFrame, pend1: !!a.pending };
+    let chargeAt = -1; for (let i = 2; i <= holdN; i++) { g.update(); if (chargeAt < 0 && a.pending && a.pending.charging) chargeAt = i; }
+    r.chargeAt = chargeAt; r.chType = a.pending && a.pending.type; r.tHeld = a.attackType;
+    g.keys.KeyJ = false; g.update(); keysDown.forEach(k => g.keys[k] = false);
+    Object.assign(r, { tRel: a.attackType, fRel: a.attackFrame, mult: +(a.chargeMult || 1).toFixed(3), heavy: a.heavy, pendRel: !!a.pending });
+    return r;
+  });
+  const R = {
+    jab: kb([], 1), jabHeld: kb([], 12), ftilt: kb(['ArrowRight'], 1, 2), dtilt: kb(['ArrowDown'], 1, 2),
+    fsTap: kb(['ArrowRight'], 1), fsHold: kb(['ArrowRight'], 30), usHold: kb(['ArrowUp'], 30),
+  };
+  const P = tryVal(() => {
+    const pad = { connected: true, mapping: 'standard', id: 'p', index: 0, axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) };
+    const mk = () => { const g = boot(1280, 720, { realKeys: true, navigator: { maxTouchPoints: 0, getGamepads: () => [pad, null, null, null] } }); pad.axes[0] = 0; pad.buttons[0] = { pressed: false, value: 0 }; ground(g); const a = p(g, 0); a.facing = 1; return { g, a }; };
+    let { g, a } = mk(); pad.buttons[0] = { pressed: true, value: 1 }; g.update(); const jab = a.attackType; steps(g, 10); const jabHeld = a.attackType || (a.pending && 'pending'); pad.buttons[0] = { pressed: false, value: 0 }; steps(g, 30);
+    ({ g, a } = mk()); pad.axes[0] = 1; pad.buttons[0] = { pressed: true, value: 1 }; g.update(); const fs = a.attackType; pad.axes[0] = 0; pad.buttons[0] = { pressed: false, value: 0 }; steps(g, 30);
+    return { jab, jabHeld, fs };
+  });
+  const T = tryVal(() => {   // guard: the touch A button keeps tap = light / hold = heavy (part c draws its wait)
+    const g = boot(); ground(g); const a = p(g, 0); g.touch.attack = true; steps(g, 4); const at4 = a.attackType; steps(g, 6); const ch = !!(a.pending && a.pending.charging); g.touch.attack = false; g.update();
+    return { at4, ch, rel: a.attackType };
+  });
+  const ok = !!R.jab && R.jab.t1 === 'jab' && R.jab.f1 >= 1 && R.jabHeld.chargeAt < 0 && /^(jab|jab2|rapidjab|null)$/.test(String(R.jabHeld.tHeld)) && R.jabHeld.t1 === 'jab'
+    && R.ftilt.t1 === 'ftilt' && R.dtilt.t1 === 'dtilt'
+    && R.fsTap.t1 === 'fsmash' && R.fsTap.mult === 1 && !R.fsTap.pendRel
+    && R.fsHold.t1 === 'fsmash' && R.fsHold.chargeAt >= 3 && R.fsHold.chargeAt <= 5 && R.fsHold.chType === 'fsmash' && R.fsHold.tRel === 'fsmash' && R.fsHold.mult > 1.1 && R.fsHold.mult <= 1.367 && R.fsHold.fRel <= 5 && !R.fsHold.heavy
+    && R.usHold.t1 === 'usmash' && R.usHold.chType === 'usmash' && R.usHold.tRel === 'usmash'
+    && !!P && P.jab === 'jab' && P.jabHeld !== 'pending' && P.fs === 'fsmash';
+  todo('M0-INPUT-03a: keyboard / pad ground A starts on the press update: J alone = jab on update 1 (held 12: never a charge); right / down held 2 updates first, then J = ftilt / dtilt on update 1; right + J on the same update (keyboard flick) = fsmash on update 1, tapped: no charge (chargeMult 1); held 30: the fsmash runs to its chargeFrame (pending.charging with type fsmash from update 3-5), released: fsmash continues with 1.1 < chargeMult <= 1.367 and attackFrame <= 5, not heavy; up + J held = usmash charged the same way; pad button 0 = jab on the press poll (held: no wait), stick to full + button 0 = fsmash on the press poll',
+    ok, JSON.stringify({ R, P }));
+  check('M0-INPUT-03 (guard): the touch A button keeps tap = light / hold = heavy: held 4 updates nothing has started, held 10 a smash charges, released it fires', !!T && T.at4 === null && T.ch && T.rel === 'fsmash', JSON.stringify(T));
+}
+// ---------- 269. ROADMAP M0-INPUT-03b: keyboard / pad aerials and specials start on the press update (owner decision 36; Harper's draft proposals/done/M0-INPUT-03b.md, rewritten at spec run 14baf7e) ----------
+// Measured at 14baf7e: a keyboard J tap in the air starts the aerial on the release (update 2), held 8 updates it becomes the heavy aerial;
+// K the same for specials. Melee: aerials and specials start on the press; heavy aerials / specials stay touch-only (GDD deviation).
+// B-reverse (M1-ATK-12): back on the stick in the 2 updates after the B press turns the special around (today through the pending wait).
+{
+  const go = (key, dirs, holdN, air, rev) => tryVal(() => {
+    const g = boot(1280, 720, { realKeys: true }); ground(g); const a = p(g, 0); a.facing = 1;
+    if (air) Object.assign(a, { y: a.y - 200, vy: -2, onGround: false, jumps: 1 });
+    dirs.forEach(k => g.keys[k] = true); g.keys[key] = true; g.update(); const t1 = a.attackType;
+    if (rev) { dirs.forEach(k => g.keys[k] = false); g.keys.ArrowLeft = true; }
+    steps(g, holdN - 1); const held = a.attackType; g.keys[key] = false; g.keys.ArrowLeft = false; dirs.forEach(k => g.keys[k] = false); g.update();
+    return { t1, held, type: a.attackType, heavy: a.heavy, facing: a.facing, twinkle: a.twinkle || 0 };
+  });
+  const R = { nair: go('KeyJ', [], 1, true), nairHeld: go('KeyJ', [], 12, true), fair: go('KeyJ', ['ArrowRight'], 1, true), dair: go('KeyJ', ['ArrowDown'], 12, true),
+    nB: go('KeyK', [], 1), nBHeld: go('KeyK', [], 12), sB: go('KeyK', ['ArrowRight'], 1), uBair: go('KeyK', ['ArrowUp'], 12, true), rev: go('KeyK', [], 3, false, true) };
+  const T = tryVal(() => { const g = boot(); ground(g); const a = p(g, 0); Object.assign(a, { y: a.y - 200, vy: -2, onGround: false, jumps: 1 }); g.touch.attack = true; steps(g, 10); g.touch.attack = false; g.update(); return { type: a.attackType, heavy: a.heavy }; });
+  const ok = !!R.nair && R.nair.t1 === 'nair' && !R.nair.heavy && R.nairHeld.t1 === 'nair' && !R.nairHeld.heavy && R.fair.t1 === 'fair' && R.dair.t1 === 'dair' && !R.dair.heavy
+    && R.nB.t1 === 'nspecial' && !R.nB.heavy && R.nBHeld.t1 === 'nspecial' && !R.nBHeld.heavy && R.sB.t1 === 'sspecial' && R.uBair.t1 === 'uspecial' && !R.uBair.heavy
+    && R.rev.t1 === 'nspecial' && R.rev.facing === -1;
+  todo('M0-INPUT-03b: keyboard aerials and specials start on the press update and are never heavy: J in the air = nair / fair / dair on update 1 (held 12: not heavy); K = nspecial / sspecial on update 1 (held 12: not heavy), up + K in the air = uspecial (held 12: not heavy); B-reverse: K then back (left) on the next 2 updates turns the nspecial around (facing -1)',
+    ok, JSON.stringify(R));
+  check('M0-INPUT-03 (guard): the touch A button held 10 updates in the air still gives the heavy nair', !!T && T.type === 'nair' && T.heavy === true, JSON.stringify(T));
+}
+// ---------- 270. ROADMAP M0-INPUT-03c: touch A / B wait drawn as a wind-up from its first update (owner decision 36, reviewer's choice for touch) ----------
+// Measured at 14baf7e: while the touch A button is held and the game waits for light vs heavy (p.pending, not charging, up to HEAVY_HOLD 8
+// updates), P1's joints are those of idle (max joint distance < 1 unit on updates 1-3). Spec: actionPose draws a wind-up toward the
+// smash wind-up pose, scaled by the wait (P.t / HEAVY_HOLD), from the first update; frame data unchanged.
+{
+  const R = tryVal(() => {
+    const mk = () => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1; b.x = pl.x + 20; steps(g, 10); return { g, a }; };
+    const dist = (P, Q) => Math.max(...P.map((j, i) => Math.hypot(j[0] - Q[i][0], j[1] - Q[i][1])));
+    let { g, a } = mk(); steps(g, 3); const idle = poseOf(g, a);
+    ({ g, a } = mk()); g.touch.attack = true; const d = []; for (let i = 0; i < 3; i++) { g.update(); d.push(+dist(poseOf(g, a), idle).toFixed(1)); } const pend = !!a.pending; g.touch.attack = false; g.update(); const rel = a.attackType;
+    return { d, pend, rel };
+  });
+  todo('M0-INPUT-03c: holding the touch A button, P1\'s joints move away from idle from the first update of the light / heavy wait (max joint distance >= 2 units on update 1 and >= 5 by update 3, still pending); released on update 4 it still jabs',
+    !!R && R.d[0] >= 2 && R.d[2] >= 5 && R.pend && R.rel === 'jab', JSON.stringify(R));
+}
+
+// ---------- 271. ROADMAP M1-ENG-02g: the grab family's invariants (guard; Harper's draft proposals/done/M1-ENG-02g.md reviewed at spec run 14baf7e) ----------
+// releaseGrab(holder, launch) is the grab family's exit (it clears holder.grabInfo and the victim's "grabbed" action). Measured at 14baf7e over
+// the fuzz below (2 stages x 3 seeds x 3000 updates vs a level 9 CPU; 492 "grabbed", 278 "hold", 95 "pummel", 480 "throw" player-updates): every
+// invariant holds, so the family needs no code change; this guard keeps it so.
+{
+  const bad = {}, seen = {}; let err = null;
+  try {
+    for (const stage of ['battlefield', 'fd']) for (let s = 0; s < 3; s++) {
+      seed = 27100 + s * 31;
+      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: ['stick', 'zip', 'brick'][s], p2: ['brick', 'stick', 'zip'][s], level: 9, stage } }); g.setCpu(true);
+      const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ'];
+      for (let i = 0; i < 3000; i++) { if (i % 3 === 0) for (const k of K) g.keys[k] = Math.random() < 0.18; g.update(); if (g.state() === 'gameOver') g.restartMatch();
+        for (const q of g.players) { const A = q.action && q.action.type; seen[A] = (seen[A] || 0) + 1;
+          const inv = { 'grabInfo without hold / pummel / throw': !q.grabInfo || /^(hold|pummel|throw)$/.test(A), 'grabInfo victim not grabbed': !q.grabInfo || (g.players[q.grabInfo.victim].action || {}).type === 'grabbed',
+            'grabbed without its holder': A !== 'grabbed' || (g.players[q.action.by].grabInfo || {}).victim === q.id, 'hold / pummel without grabInfo': !/^(hold|pummel)$/.test(A) || !!q.grabInfo };
+          for (const n in inv) if (!inv[n]) bad[n] = (bad[n] || 0) + 1; } }
+    }
+  } catch (e) { err = e.message; }
+  check('M1-ENG-02g (guard): 2 stages x 3 seeds x 3000 random updates vs a level 9 CPU: a player with grabInfo is in hold / pummel / throw and its victim is "grabbed"; a "grabbed" player\'s holder has grabInfo naming it; hold / pummel always have grabInfo (grabs exercised: >= 100 "grabbed" updates)',
+    !err && Object.keys(bad).length === 0 && (seen.grabbed || 0) >= 100, err || JSON.stringify({ bad, grabbed: seen.grabbed, hold: seen.hold, throw: seen.throw }));
+}
+
+// ---------- 272. ROADMAP M3-ART-04a: settings.quality 'high' / 'low' / 'auto'; low = particles x 0.25, no trails, no blood, dpr 1 (spec run 14baf7e) ----------
+// Refined done-when (reviewer, owner decision 33): instead of a raw draw-call ratio (stick figures dominate the calls), measure each effect the
+// low setting removes. 'auto' is stored and sanitized here; its frame-time switching is part b.
+{
+  const run = q => tryVal(() => {
+    const strokes = []; const g = boot(1280, 720, { strokes }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: true, stage: 'fd' } }); g.setCpu(false);
+    g.settings.quality = q; g.settings.blood = true; tryVal(() => g.opt('resize')()); ground(g);
+    const a = p(g, 0), v = p(g, 1); a.facing = 1; v.x = a.x + 40; v.hp = 120; g.startAttack(a, 'fsmash');
+    let maxPart = 0, maxBlood = 0, swing = 0;
+    for (let i = 0; i < 30; i++) { strokes.length = 0; g.update(); g.render(); if (i >= 2 && i <= 8) swing += strokes.length; maxPart = Math.max(maxPart, (g.opt('particles') || []).length); maxBlood = Math.max(maxBlood, g.blood().length); }
+    return { maxPart, maxBlood, swing, hit: v.hp > 120, w: g.canvas.width };
+  });
+  const H = run('high'), L = run('low');
+  const S = tryVal(() => { const g = boot(); const san = g.opt('sanitizeSettings'); return { dflt: g.opt('SETTINGS_DEFAULTS').quality, low: san({ quality: 'low' }).quality, auto: san({ quality: 'auto' }).quality, bad: san({ quality: 'ultra' }).quality }; });
+  todo('M3-ART-04a: settings.quality defaults to "high" and sanitizes to high / low / auto (else high); in the same fsmash hit at 120 % with blood on, "low" spawns <= 40 % of the particles of "high" (Math.ceil(n * 0.25) per burst) (and > 0), no blood (high > 0), draws fewer strokes during the swing (no trail), and resize() gives a canvas at dpr 1 (1280 wide at devicePixelRatio 2; high 2560)',
+    !!H && !!L && !!S && S.dflt === 'high' && S.low === 'low' && S.auto === 'auto' && S.bad === 'high' && H.hit && L.hit && L.maxPart > 0 && L.maxPart <= 0.4 * H.maxPart && H.maxBlood > 0 && L.maxBlood === 0 && L.swing < H.swing && H.w === 2560 && L.w === 1280,
+    JSON.stringify({ H, L, S }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -17,3 +17,4 @@ Edit sites: controlPlayer pending/light-vs-heavy block (view/index-06.txt). No o
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T20:00:14-06:00 OK (2 anchors unique, M0-INPUT-03a is TODO)
+# REVIEWED 2026-12-15T16:30-06:00 -> item 59 (rewritten: instantA / instantB set in sampleP1Input for key / pad presses; the smash starts on the press and a held A freezes it at chargeFrame via the existing charge code; CPU keeps the hold rule; harness routes older tests to the touch buttons; tests section 268)

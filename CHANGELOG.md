@@ -1,3 +1,15 @@
+## 2026-12-15T16:30:00-06:00 [REVIEW] spec run, reviewed 14baf7e
+- Health OK (index.html 3582 lines, unchanged since c1dfe7c; check.sh OK). Tests 839/839 (+3 checks: M0-INPUT-03 touch guards x2, M1-ENG-02g guard), todo 0/6.
+- Violations: none. 23 unmarked owner-account commits touch only docs/research/ and progress.html. No implementer run since c1dfe7c (empty lanes); no edit files rejected.
+- Item 51 (M1-ENG-02e) respecified on the test side: sections 235 / 239 count a 2nd hit in the landing lag of a hitstun landing as a combo (Melee true combo); counts unchanged at HEAD (D9 19, D10 24 / 24). Spec blocks unchanged, back in Lucas's lane.
+- Harness (tests/sim.js boot): g.keys.KeyJ / KeyK (P1's A / B per the active keymap) are routed to the touch buttons, which keep tap = light / hold = heavy after M0-INPUT-03, so no older test depends on the keyboard timing; g.rawKeys / opts.realKeys reach the real keys. Probe at HEAD: the only other raw A / B presses come from pads, 2P keys and binding tests; 'Pad: button 0 hold = fsmash' rewritten as stick flick + held button (passes before and after).
+- Drafts: M0-INPUT-03a-2 -> item 59, M0-INPUT-03b -> item 60, M1-ENG-02f -> item 61 (all rewritten), M1-ENG-02g -> done without an item (invariants hold, guard section 271), M0-INPUT-03c -> rejected (wrong part; reviewer wrote part c as item 62).
+- New TODO sections: 267 (M1-ENG-02f), 268 (M0-INPUT-03a), 269 (M0-INPUT-03b), 270 (M0-INPUT-03c), 272 (Backlog M3-ART-04a); guard 271 (M1-ENG-02g).
+- GDD: 2 deviation rows for attack input on keyboard / pad vs touch / CPU (owner decision 36).
+- Roadmap: M0-INPUT-03 ASSIGNED 14baf7e, M1-ENG-02 ASSIGNED 14baf7e, M3-ART-04 and M4-DET-01 status notes.
+- Lanes: Benjamin = 59 -> 60; Lucas = 51, 61, 62 (independent); Harper drafting (M3-ART-04b, M4-DET-01a next).
+- [READY] 1/10 (new: 127 M3-ART-04a). Backlog short: see REVIEW.md header (M2 waits for M1-ENG-02 -> M2-ENG-01).
+
 ## 2026-12-13T22:20:00-06:00 [REVIEW] verify run, reviewed c1dfe7c
 - Health OK: index.html 3582 lines, `tools/check.sh` and `tools/browser-check.js` pass; tests 836/836 after promotion, todo 0/1 (M1-ENG-02e, held).
 - VERIFIED M3-ART-02a (42a87c5) and M3-ART-02b (e3317ac); sections 264 and 266 promoted to check(), pass-order lines removed, ROADMAP M3-ART-02 DONE.

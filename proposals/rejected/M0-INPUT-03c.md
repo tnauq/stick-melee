@@ -11,3 +11,4 @@ Edit sites: controlPlayer charge/release path (view/index-06.txt).
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-14T10:02:19-06:00 OK (1 anchors unique, M0-INPUT-03c is TODO)
+# REJECTED 2026-12-15T16:30-06:00 by reviewer: wrong part. M0-INPUT-03 part c (ROADMAP status) is the touch wind-up pose drawn from the first update of the wait; this draft re-describes the smash charge release, which part a (item 59) already covers through the existing charge code. 'Hybrid prefers last device' is not in the spec. Reviewer wrote part c as item 62 (section 270).

@@ -16,3 +16,4 @@ function releaseGrab(holder, launchVictim) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-13T18:52:22-06:00 OK (2 anchors unique, M1-ENG-02g is TODO)
+# REVIEWED 2026-12-15T16:30-06:00 -> no item (measured: all 4 grab-family invariants hold over 9000 fuzz updates with 492 'grabbed' updates; releaseGrab is the exit; guard section 271 added; new STATES would add code without a measurable gap)
