@@ -1,3 +1,8 @@
+## 2026-12-15T23:45:29-06:00 [IMPLEMENT] M0-INPUT-03a
+- keyboard / pad ground A starts on the press update; held A charges a smash that has started (instantA/instantB, smashHold)
+- TODO: M0-INPUT-03a: J = jab on update 1, held 12 never charges; direction 2 updates first = ftilt / dtilt on update 1; right + J on the same update = fsmash on update 1, tapped chargeMult 1; held 30: pending.charging fsmash from update 3-5, released fsmash with 1.1 < chargeMult <= 1.367 and attackFrame <= 5; up + J held = usmash charged; pad button 0 = jab on the press poll, stick to full + button 0 = fsmash
+- Deviation: none
+
 ## 2026-12-15T21:20:00-06:00 [MANUAL] owner decision 37: the edit pipeline can target src/*.js
 - Done in a reviewer session at the owner's request ("Do. It."). `.github/workflows/apply-edits.yml` stages / reverts / cleans `src/` with index.html.
 - `tools/apply_edits.py`: `FILE: <path>` lines switch the target (index.html or src/<dirs>/<name>.js, lower-case); an empty SEARCH creates a new src/ file; other paths are rejected. Old edit files behave as before.
