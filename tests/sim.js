@@ -8010,14 +8010,14 @@ function acLandAt(fighter, move, L, heavy = false) {
     if (o.intangible) vic.intangible = 40;
     const ownVx = own.vx, q = sp(own, { x: vic.x - dir * 70, y: vic.y, vx: dir * 10, life: 40, r: 6, dmg: 7, bkb: 30, kbg: 100, angle: 45 });
     let hitAt = -1, maxStop = 0, sh0 = vic.shieldHP; const L = () => g.opt('projectiles');
-    for (let i = 0; i < 20; i++) { const hp = vic.hp, sh = vic.shieldHP; g.update(); maxStop = Math.max(maxStop, own.hitstop || 0); if (hitAt < 0 && (vic.hp !== hp || vic.shieldHP < sh - 1e-9)) { hitAt = i; break; } }
+    for (let i = 0; i < 20; i++) { const hp = vic.hp, sh = vic.shieldHP; g.update(); maxStop = Math.max(maxStop, own.hitstop || 0); if (hitAt < 0 && (vic.hp !== hp || vic.shieldHP < sh - 1)) { hitAt = i; break; } /* a drop > 1 is a block: holding the shield alone drains about 0.28 per update */ }
     return { hitAt, hp: vic.hp, alive: L().includes(q), kbDir: Math.sign((vic.kbVx || 0) + (vic.vx || 0)), stun: vic.hitstun, maxStop, ownVx: +(own.vx - ownVx).toFixed(6), lastHitBy: vic.lastHitBy, dealt: own.stats && own.stats.dealt, shieldLost: +(sh0 - vic.shieldHP).toFixed(3) };
   });
   const self = tryVal(() => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0); const q = g.opt('spawnProjectile')(a, { x: a.x - 30, y: a.y, vx: 3, life: 25, r: 8, dmg: 7 }); steps(g, 15); return { hp: a.hp, alive: g.opt('projectiles').includes(q) }; });
   const H = shot({ owner: 0 }), S = shot({ owner: 1, shield: true }), I = shot({ owner: 0, intangible: true });
-  todo('M2-ENG-03b: a projectile (dmg 7, bkb 30, angle 45, vx 10) from P1 hits idle P2: P2 +7 % exactly (no stale), sent the way it travelled (+x), in hitstun, lastHitBy 0, P1 stats.dealt 7, P1 never in hitlag, the projectile destroyed on that update; from P2 into a shielding P1: P1 0 %, its shield loses HP, the projectile is destroyed, P2 gets no hitlag and no pushback; an intangible target lets it pass (alive, 0 %); a projectile never hits its owner',
+  check('M2-ENG-03b: a projectile (dmg 7, bkb 30, angle 45, vx 10) from P1 hits idle P2: P2 +7 % exactly (no stale), sent the way it travelled (+x), in hitstun, lastHitBy 0, P1 stats.dealt 7, P1 never in hitlag, the projectile destroyed on that update; from P2 into a shielding P1: P1 0 %, its shield loses HP, the projectile is destroyed, P2 gets no hitlag and no pushback; an intangible target lets it pass (alive, 0 %); a projectile never hits its owner',
     !!H && H.hitAt >= 0 && H.hp === 7 && H.kbDir === 1 && H.stun > 0 && H.lastHitBy === 0 && H.dealt === 7 && H.maxStop === 0 && !H.alive
-      && !!S && S.hitAt >= 0 && S.hp === 0 && S.shieldLost > 0 && !S.alive && S.maxStop === 0 && S.ownVx === 0
+      && !!S && S.hitAt >= 0 && S.hp === 0 && S.shieldLost > 4 && !S.alive && S.maxStop === 0 && S.ownVx === 0
       && !!I && I.hitAt < 0 && I.hp === 0 && I.alive && !!self && self.hp === 0 && self.alive, JSON.stringify({ H, S, I, self }));
 }
 
@@ -8055,7 +8055,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     const sv = tryVal(() => JSON.parse(st['sm.save'])), san = tryVal(() => g.opt('sanitizeSave')({ moves: { stick: { jab: 2.6, bogus: 5, fair: -1, nair: 0.5 }, nobody: { jab: 1 } } }));
     return { live, saved: JSON.stringify(sv && sv.moves), san: JSON.stringify(san && san.moves) };
   }));
-  todo('M3-STAT-01e: p.stats.moves counts the attacks startAttack starts (jab, jab, ftilt, jab -> { jab: 3, ftilt: 1 }); at match end saveData.moves[fighter] adds them for human players ({ stick: {}, brick: {}, zip: { jab: 3, ftilt: 1 } }); sanitizeSave keeps only `attacks` names with whole counts >= 1 per known fighter ({ stick: { jab: 2 }, brick: {}, zip: {} })',
+  check('M3-STAT-01e: p.stats.moves counts the attacks startAttack starts (jab, jab, ftilt, jab -> { jab: 3, ftilt: 1 }); at match end saveData.moves[fighter] adds them for human players ({ stick: {}, brick: {}, zip: { jab: 3, ftilt: 1 } }); sanitizeSave keeps only `attacks` names with whole counts >= 1 per known fighter ({ stick: { jab: 2 }, brick: {}, zip: {} })',
     !!R && !R.err && !!R.live && JSON.stringify(JSON.parse(R.live)) === JSON.stringify({ jab: 3, ftilt: 1 }) && R.saved === JSON.stringify({ stick: {}, brick: {}, zip: { jab: 3, ftilt: 1 } }) && R.san === JSON.stringify({ stick: { jab: 2 }, brick: {}, zip: {} }), JSON.stringify(R));
 }
 

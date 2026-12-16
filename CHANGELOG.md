@@ -1,3 +1,10 @@
+## 2026-12-16T15:33:43-06:00 [REVIEW] verify run, reviewed 83dd112
+- Health OK: `REVIEWER=1 bash tools/check.sh` passes, index.html 3637 lines (was 3618), changed only by apply-edits (d26a6e0, 4d143df).
+- Tests 857/857 after promoting 2 lines (855/855 before); todo 0/13.
+- Verified: M2-ENG-03b (d26a6e0), M3-STAT-01e (4d143df). No failed items, no rejected edit files.
+- Test fix, section 283: the shield case counted the shield's own drain (0.28 per update) as the hit and broke on update 1; a hit is now a shieldHP drop > 1, and the block must cost > 4 (measured 6.3).
+- No Backlog moves (Benjamin and Lucas both have open items); 10 [READY] left. Nothing for the spec run.
+
 ## 2026-12-16T15:15:45-06:00 [IMPLEMENT] M3-STAT-01e
 - Increment p.stats.moves[type] on successful startAttack.
 - Init moves: {} in restartMatch stats.

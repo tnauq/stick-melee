@@ -1,15 +1,17 @@
 # Stick Melee Review
-Reviewed commit: 3800224 (index.html as of 46aa4a8)   Review time: 2026-12-16T14:34:00-06:00   Run: spec
+Reviewed commit: 83dd112 (index.html as of 4d143df)   Review time: 2026-12-16T15:33:43-06:00   Run: verify
 Last spec run: 3800224
-Health: OK (index.html 3618 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 855/855 (node tests/sim.js; todo 0/15: lane items 73-77 and [READY] 127, 130, 140, 142-148)
+Health: OK (index.html 3637 lines, was 3618; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 857/857 after promoting 2 lines (855/855 before; node tests/sim.js; todo 0/13: lane items 74, 76, 77 and [READY] 127, 130, 140, 142-148)
 Roadmap: M0 50/50, M1 129/129, M2 2/70, M3 4/64, M4 1/34, M5 1/18, P 0/10 (M0-INPUT-03 closed by the reviewer's latency re-measure, part d)
-DEV_RULES violations since c37f86d: none (2 applied edit files, M2-ENG-03a-2 and M3-STAT-01d, both through apply-edits; 1 draft; no other commits).
+DEV_RULES violations since 3800224: none (index.html changed only through apply-edits: d26a6e0, 4d143df).
 Seam check (diff c188536..46aa4a8 = items 71 / 72 as one change): no interaction. stepProjectiles runs after every player has stepped and before the hit pass and touches no player field; restartMatch empties `projectiles` on the same line as `matchFrames = 0`; techTry / techOk sit on onLand's non-training tumble branch only (the training Tech option returns above), so the training stats are not touched. Finding (test-side): section 248's CPU landing (M3-A11Y-04b) depended on how many Math.random draws earlier sections made: injecting item 77's Dream Fields line (the 100-match fuzz runs every STAGE_KEYS entry) made it fail (CPU landing dur 4); the CPU part now seeds itself (seed 7001), and with items 77 / 140 / 142 / 143 / 148's data injected together (and 77, 77+140, 77+140+142) every check() passes. Every SEARCH text of items 73-77 and [READY] 127, 130, 140, 142-148 checked with `grep -cF` at 3800224 (once each, or it quotes the item it comes after).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 73 M2-ENG-03b | VERIFIED (d26a6e0) | diff = the 2 spec blocks (projHitter / projectileHits; the simStep call); no test-only code. Section 283 had a test error: it took the shield's own drain (0.28 on update 1) as the hit; a hit is now a shieldHP drop > 1. Then: idle P2 +7 % on update 5, hitstun 20; shield loses 6.3, projectile gone, owner hitlag 0; now check() |
+| 75 M3-STAT-01e | VERIFIED (4d143df) | diff = the 4 spec blocks (startAttack count, restartMatch moves: {}, sanitizeSave out.moves, match-end sum); no test-only code; section 285: live and saved { jab: 3, ftilt: 1 }: now check() |
 | 71 M2-ENG-03a | VERIFIED (2dd3705) | diff = the 4 spec blocks exactly (projectiles / PROJ_MAX / spawnProjectile / stepProjectiles after queueHit, `stepProjectiles();` before the hit pass, `projectiles = [];` in restartMatch, the square in render with "temporary art"); no test-only code; section 281 passed (450 / 293.75 / life 20, gone on update 30, 32 cap, restart 0, fuzz 0 bad): now check() |
 | 72 M3-STAT-01d | VERIFIED (3c9ec10) | diff = the 4 spec blocks (SAVE_STATS, restartMatch stats, onLand techTry / techOk, the match-end list); the onLand lines are indented 4 spaces deeper than the code around them (cosmetic); no test-only code; section 280 passed (tech [1, 1], knockdown [1, 0], saved 6 / 4): now check() |
 | draft M2-ENG-03c | REVIEWED -> item 74 (proposals/done/) | the draft had no blocks and no numbers; rewritten: projectileClanks (CLANK_RANGE rule) and the powershield reflect inside item 73's projectileHits (POWERSHIELD_REFLECT 0.5), section 289 |
@@ -17,10 +19,10 @@ Seam check (diff c188536..46aa4a8 = items 71 / 72 as one change): no interaction
 | tests | spec run | 8 new TODO sections 289-296 (each TODO-FAIL at 3800224; 290 / 291 pass with their data injected, 292 / 293 measure the missing phase / wind with the data injected); section 248 CPU part seeded (seam finding above); sections 280 / 281 promoted to check() |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 73 (M2-ENG-03b), 74 (M2-ENG-03c, after 73); Lucas = 75 (M3-STAT-01e), 76 (M3-STAT-03a), 77 (M2-STG-03a), each `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35; 14 used on 2026-12-16).
+Lanes: Benjamin = 74 (M2-ENG-03c; 73 is DONE); Lucas = 76 (M3-STAT-03a), 77 (M2-STG-03a), each `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35; 16 used on 2026-12-16).
 Base: 3800224 (every SEARCH text of items 73-77 and of [READY] 127, 130, 140, 142-148 was checked with `grep -cF` at 3800224: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: item 73 = after stepProjectiles (index-05) and simStep's `hitEvents.splice(0)` line; item 74 = item 73's new text only; item 75 = startAttack's `p.attackType = type;`, restartMatch's stats line, sanitizeSave's `const out` line, a piece of the match-end line; item 76 = sanitizeSave's last 3 lines and another piece of the match-end line; item 77 = a new line above STAGE_KEYS. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes), G6 (no Math.random in new sim code). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-72 are DONE and verified (71, 72 at spec run 3800224): do not resubmit them. Open this pass: 73-77.
+Items 1-73 and 75 are DONE and verified (73, 75 at verify run 83dd112): do not resubmit them. Open this pass: 74, 76, 77.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
