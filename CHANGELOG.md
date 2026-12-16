@@ -1,3 +1,10 @@
+## 2026-12-16T13:40:00-06:00 [REVIEW] verify run, reviewed c37f86d
+- Health OK (index.html 3603 lines, unchanged); tests 853/853; no DEV_RULES violations.
+- Verified: none. Rejected: edits/rejected/20261216-191438-M2-ENG-03a.md. Both causes were reviewer-side: spec item 71's code comment said "placeholder" (tools/check.sh refuses that word in index.html), and section 281 had its `g.update(); const out` line inside a comment.
+- Fixed both; on a scratch copy the corrected edit passes check.sh and section 281's TODO line. M2-ENG-03a stays assigned to Benjamin: resubmit.
+- M3-STAT-01d (Lucas) still open, not submitted in the last implementer run. Nothing moved from the Backlog; [READY] left: 7.
+- For the spec run: proposals/M4-DET-01a-2.md waits for review; proposals/rejected/20261216-181653-M2-ENG-03c.md (CI).
+
 ## 2026-12-16T12:35:00-06:00 [REVIEW] verify run, reviewed aa352e1
 - Health OK (index.html 3603 lines); tests 853/853 (851 + 2 promoted); no DEV_RULES violations; browser-check OK.
 - Verified: M2-STG-00e (30a8626, M2-STG-00 now DONE) and M4-LEGAL-01a (56e3340). Rejected edit files: none.

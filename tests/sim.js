@@ -7959,7 +7959,8 @@ function acLandAt(fighter, move, L, heavy = false) {
     steps(g, 10); const at10 = q ? [+(q.x).toFixed(4), +(q.y).toFixed(4), q.life, q.owner] : null;
     g.render(); const drawn = rects.some(r => Math.abs(r[0] - (q.x - 6)) < 1e-6 && Math.abs(r[1] - (q.y - 6)) < 1e-6 && r[2] === 12 && r[3] === 12);
     steps(g, 19); const alive29 = g.opt('projectiles').includes(q); g.update(); const gone30 = !g.opt('projectiles').includes(q);
-    const fast = sp(a, { x: 800, y: 300, vx: 3000, life: 600 });   // past the right blast line (centre + 224 x 5.26) after 1 update g.update(); const out = !g.opt('projectiles').includes(fast);
+    const fast = sp(a, { x: 800, y: 300, vx: 3000, life: 600 });   // past the right blast line (centre + 224 x 5.26) after 1 update
+    g.update(); const out = !g.opt('projectiles').includes(fast);
     let made = 0; for (let i = 0; i < 40; i++) if (sp(a, { x: 800, y: 300, life: 600 })) made++;
     const live = g.opt('projectiles').length, max = g.opt('PROJ_MAX');
     g.opt('restartMatch')(); const afterRestart = g.opt('projectiles').length;

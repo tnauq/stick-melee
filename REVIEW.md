@@ -1,15 +1,16 @@
 # Stick Melee Review
-Reviewed commit: aa352e1 (index.html as of 56e3340)   Review time: 2026-12-16T12:35:00-06:00   Run: verify
+Reviewed commit: c37f86d (index.html as of 56e3340)   Review time: 2026-12-16T13:40:00-06:00   Run: verify
 Last spec run: c188536
-Health: OK (index.html 3603 lines, was 3602; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 853/853 after promoting 2 lines (851/851 before; node tests/sim.js; todo 0/9: items 71, 72 and [READY] 127, 130, 135, 138-141)
+Health: OK (index.html 3603 lines, unchanged; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 853/853 (node tests/sim.js; todo 0/9: items 71, 72 and [READY] 127, 130, 135, 138-141)
 Roadmap: M0 49/50, M1 129/129, M2 2/70, M3 4/64, M4 1/34, M5 1/18, P 0/10
-DEV_RULES violations since 41fb640: none (index.html changed only through apply-edits: cff77d8, 737da3e, 30a8626, 56e3340).
+DEV_RULES violations since 41fb640: none (no index.html change since 56e3340).
 Seam check (diff 30ee13b..e518753, items 64 / 51 / 65 as one change): no interaction found. Item 65's spawn loop and item 61's endLedge block 7 change different lines of resetPositions (61's SEARCH still occurs once); item 51's carried-over hitstun (slow landing) leaves no `landing` action and the fuzz sections 242 / 251 / 252 / 259 stay at 0; KO table (section 19) unchanged (fsmash 100 % bf). Every SEARCH text of open items and [READY] items re-checked with `grep -cF` at c188536: each occurs once or quotes the item it comes after.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 71 M2-ENG-03a | REJECTED (0e49ca6), spec and test fixed: resubmit | both causes reviewer-side: tools/check.sh refuses the word "placeholder" that the spec's own comment put in index.html; section 281 had `g.update(); const out = ...` inside a comment. With the corrected blocks on a scratch copy: check.sh OK (3616 lines), 281 TODO-PASS |
 | 69 M2-STG-00e | VERIFIED (30a8626) | diff = the 3 spec blocks (stageView, getCamera, koEffects); no test-only code; section 284: battlefield s 1.066667 / ox -213.333 / oy -128, test camera 1.28 / -384 / -256, KO blast x 330 / 230; browser-check OK; now check() |
 | 70 M4-LEGAL-01a | VERIFIED (56e3340) | diff = the 2 spec blocks (title, PAD_LAYOUTS.gc.name "Classic"); section 279: no banned mark; README has no "GameCube"; now check() |
 | 67 M0-INPUT-03e | VERIFIED (737da3e) | diff = the 1 spec block (`p.bRevT = 0` in endAttack); no test-only code; section 278: bair, facing stays +1; now check() |
@@ -426,6 +427,7 @@ Items 1-66 are DONE and verified (61, 62, 66 at verify run 41fb640): do not resu
 
 ### 71. M2-ENG-03a: projectile core: spawn, move, age, cap, remove, draw (ROADMAP M2-ENG-03, part a; spec run 30ee13b; section 281) (moved from Backlog 134 at verify run aa352e1; every SEARCH text re-checked with `grep -cF` at aa352e1: once each; TODO line still TODO-FAIL)
 - Lane: Benjamin | After: none (edit sites: after queueHit's line, view/index-05.txt; before simStep's hit-pass line, view/index-10.txt; restartMatch's `matchFrames = 0;` line, render's `drawEffects();` line, view/index-11.txt; no open item touches them)
+- Resubmit (verify run c37f86d): your edits/M2-ENG-03a.md of 3aea835 was correct to the spec; the spec was wrong. Send the same 4 blocks with block 4's comment reading `temporary art` (changed below). The word `placeholder` must not appear anywhere in index.html.
 - Why: section 281 at 30ee13b: no projectile exists (Volt, Shade, Hook, Mimic, Glitch and items need them; ROADMAP M2-ENG-03, now ahead of the module split). Part a is the container; hits, shields and the owner's no-hitlag rule are part b (Backlog 135); reflect / clank / absorb come with the fighters that need them.
 - Change (4 blocks):
   1. `view/index-05.txt`. SEARCH `function queueHit(attacker, victim, ...rest) { hitEvents.push({ attacker, victim, rest }); }` -> REPLACE with that line unchanged plus:
@@ -444,7 +446,7 @@ Items 1-66 are DONE and verified (61, 62, 66 at verify run 41fb640): do not resu
      ```
   2. `view/index-10.txt`, simStep (2 spaces). SEARCH `  players.forEach(p => {   // M1-EDGE-12: one hit pass after every player has stepped (owner decision 32a)` -> REPLACE `  stepProjectiles();   // M2-ENG-03a: after every player has stepped, before the hit pass` + newline + the SEARCH line unchanged.
   3. `view/index-11.txt`, restartMatch (2 spaces). SEARCH `  matchFrames = 0;` -> REPLACE `  matchFrames = 0; projectiles = [];   // M2-ENG-03a`
-  4. `view/index-11.txt`, render (2 spaces). SEARCH `  drawEffects();` -> REPLACE `  drawEffects();` + newline + `  projectiles.forEach(q => { const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: placeholder art (a square of the owner's colour)`
+  4. `view/index-11.txt`, render (2 spaces). SEARCH `  drawEffects();` -> REPLACE `  drawEffects();` + newline + `  projectiles.forEach(q => { const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)`
 - Pitfall: (a) `owner` stores the player's id (a number), not the player object (plain data for M4 rollback); (b) gravity is added to vy before the move, as for players (section 281's y 293.75 after 10 updates depends on it); (c) stepProjectiles reassigns `projectiles` (a `let`): never keep a copy of the array elsewhere; (d) no Math.random in this code (G6).
 - Done when: section 281's `M2-ENG-03a:` TODO line passes. G1, G2, G6.
 
