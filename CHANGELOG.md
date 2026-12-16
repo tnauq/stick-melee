@@ -1,3 +1,11 @@
+## 2026-12-16T14:15:17-06:00 [IMPLEMENT] M2-ENG-03a
+- added projectiles array, spawnProjectile, stepProjectiles (M2-ENG-03a container)
+- stepProjectiles called in simStep after players, before hit pass
+- cleared on restartMatch
+- temporary square render in owner's color
+- TODO: M2-ENG-03a: projectile container exists
+- Deviation: none
+
 ## 2026-12-16T14:14:03-06:00 [IMPLEMENT] M3-STAT-01d
 - Added techTry / techOk counters for tumble landings (tech / techroll vs knockdown)
 - Incremented in onLand non-training branch
