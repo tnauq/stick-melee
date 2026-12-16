@@ -1,3 +1,10 @@
+## 2026-12-16T08:27:28-06:00 [IMPLEMENT] M1-ENG-02e
+- Added endHitstun(p) as the hit family's exit; fast non-tumble landings (kbSpeed > 2.63) cancel hitstun and start 4f landing, slower ones carry hitstun with no landing action.
+- Added kbSpeed to the was snapshot in simStep so onLand sees launch speed before kbVy is zeroed.
+- Set DTC_RANGE stick>brick, brick>stick, brick>brick to -1 so those down-throw follow-ups no longer dice (CPU throws randomly); other pairs unchanged.
+- TODO: M1-ENG-02e: (two lines in section 259)
+- Deviation: none
+
 ## 2026-12-16T06:33:00-06:00 [REVIEW] verify run, reviewed 063a3a3
 - Health OK: index.html 3590 lines (was 3598); `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations.
 - Tests 842/842, todo 1/17 -> 843/843, todo 0/16 after promotion.

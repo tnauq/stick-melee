@@ -1995,6 +1995,8 @@ function stepAction(p) {
 }
 
 // Called when a player touches down this frame.
+const LAND_CANCEL_SPEED = 2.63;   // M1-ENG-02e (exact): Melee launch speed 0.5 x 5.26 (SmashWiki "Hitstun")
+function endHitstun(p) { p.hitstun = 0; p.tumble = false; }   // M1-ENG-02e: the hit family's exit (exact name)
 function onLand(p, was) {
   p.djRise = false;
   p.ledgeInvUsed = false;
@@ -2025,6 +2027,7 @@ function onLand(p, was) {
     }
     return;
   }
+  if (p.hitstun > 0 && was.kbSpeed > LAND_CANCEL_SPEED) endHitstun(p);   // M1-ENG-02e: a fast landing ends a non-tumble hitstun (Melee); slower, it carries over
   if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {
     const acEarly = AC_EARLY[p.attackType], acLate = atkData(p).autocancel;   // M1-ATK-04: autocancel windows (aerials only)
     if (acEarly && (p.attackFrame <= acEarly || (acLate && p.attackFrame >= acLate))) { startAction(p, 'landing', { dur: 4 }); emit('sfx', 'land'); return; }
@@ -2040,7 +2043,7 @@ function onLand(p, was) {
   }
   if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash
   if (was.helpless) { startAction(p, 'landing', { dur: 10 }); return; }
-  if (!p.action && p.attackFrame === 0) startAction(p, 'landing', { dur: 4 });
+  if (!p.action && p.attackFrame === 0 && p.hitstun === 0) startAction(p, 'landing', { dur: 4 });   // M1-ENG-02e: no landing action under a carried-over hitstun
   emit('sfx', 'land');
 }
 
@@ -2223,7 +2226,7 @@ const CPU_ANCHORS = [
 ];
 const CPU_LEVELS10 = [];
 const CPU_HOG = [0, 0, 0, 0, 0, 0.3, 0.45, 0.6, 0.75, 0.9], HOG_DRIFT = 12;   // M1-CPU-06a: hog dice per opponent recovery by level; updates of drift back after running off (estimates, GDD deviations)
-const CPU_DTCOMBO = [0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0.9], DTC_LO = 25, DTC_HI = 50, DTC_RANGE = { stick: { stick: 50, brick: 55, zip: 75 }, brick: { stick: 50, brick: 55, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };   // M1-CPU-07b: down-throw follow-up dice per grab by level; target percent range (estimates, GDD deviations) M1-CPU-07c: DTC_RANGE[thrower][victim] = highest percent
+const CPU_DTCOMBO = [0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0.9], DTC_LO = 25, DTC_HI = 50, DTC_RANGE = { stick: { stick: 50, brick: -1, zip: 75 }, brick: { stick: -1, brick: -1, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };   // M1-CPU-07b: down-throw follow-up dice per grab by level; target percent range (estimates, GDD deviations) M1-CPU-07c: DTC_RANGE[thrower][victim] = highest percent
 for (let n = 1; n <= 10; n++) {
   const anchors = [1,2,5,8,10];
   let lo = 1, hi = 10, aLo = CPU_ANCHORS[0], aHi = CPU_ANCHORS[4];
@@ -2813,7 +2816,7 @@ function simStep() {
     if (p.onGround) { p.kbVx *= 0.8; if (p.kbVy > 0) p.kbVy = 0; }
     if (p.onGround) p.vx *= (p.action && p.action.slide) ? (p.s.slideFriction || 0.92) : groundFriction;
     else if (!(p.input && p.input.move) || p.hitstun > 0) p.vx *= airFriction;
-    const was = { ground: p.onGround, tumble: p.tumble, helpless: p.helpless, airdodge: !!(p.action && p.action.type === 'airdodge') };
+    const was = { ground: p.onGround, tumble: p.tumble, helpless: p.helpless, airdodge: !!(p.action && p.action.type === 'airdodge'), kbSpeed: Math.hypot(p.kbVx || 0, p.kbVy || 0) };   // M1-ENG-02e: launch speed before the landing zeroes kbVy
     p.onGround = false;
     // do not force ledge=false here; handled above
 
