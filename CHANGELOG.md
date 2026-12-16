@@ -1,3 +1,8 @@
+## 2026-12-16T00:17:42-06:00 [IMPLEMENT] M0-INPUT-03b
+- instant A and B start on the press update (never heavy); B-reverse window on press-started specials
+- TODO: M0-INPUT-03b: nair/fair/dair on update 1 not heavy; nspecial/sspecial on update 1 not heavy; up+K uspecial not heavy; K then left turns nspecial
+- Deviation: none
+
 ## 2026-12-15T23:45:29-06:00 [IMPLEMENT] M0-INPUT-03a
 - keyboard / pad ground A starts on the press update; held A charges a smash that has started (instantA/instantB, smashHold)
 - TODO: M0-INPUT-03a: J = jab on update 1, held 12 never charges; direction 2 updates first = ftilt / dtilt on update 1; right + J on the same update = fsmash on update 1, tapped chargeMult 1; held 30: pending.charging fsmash from update 3-5, released fsmash with 1.1 < chargeMult <= 1.367 and attackFrame <= 5; up + J held = usmash charged; pad button 0 = jab on the press poll, stick to full + button 0 = fsmash
