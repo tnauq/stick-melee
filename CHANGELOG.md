@@ -1,3 +1,8 @@
+## 2026-12-16T01:20:13-06:00 [IMPLEMENT] M2-STG-01
+- Renamed battlefield and fd display names to Proving Grounds and Last Stand (ids unchanged)
+- TODO: M2-STG-01: names are Proving Grounds / Last Stand; Stage button cycles them; saved settings.stage 'fd' still loads
+- Deviation: none
+
 ## 2026-12-16T00:40:09-06:00 [REVIEW] verify run, reviewed d2dc634
 - Health OK (index.html 3598 lines); tests 841/841, todo 0/7. No DEV_RULES violations.
 - VERIFIED M0-INPUT-03a (d086816) and M0-INPUT-03b (c3947e2); tests promoted, pass-order lines dropped.
