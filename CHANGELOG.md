@@ -1,3 +1,10 @@
+## 2026-12-16T15:15:45-06:00 [IMPLEMENT] M3-STAT-01e
+- Increment p.stats.moves[type] on successful startAttack.
+- Init moves: {} in restartMatch stats.
+- Sanitize and accumulate per-fighter move counts in save.
+- TODO: M3-STAT-01e: move use counts stored and saved per fighter.
+- Deviation: none
+
 ## 2026-12-16T15:14:59-06:00 [IMPLEMENT] M2-ENG-03b
 - Added projHitter and projectileHits so projectiles queue hits via stand-in attacker (no hitlag/push on owner)
 - Called projectileHits before applying hitEvents
