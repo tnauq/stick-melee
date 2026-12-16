@@ -193,10 +193,11 @@ const FIGHTER_KEYS = Object.keys(FIGHTERS);
 function setFighter(p, key) { p.fighter = key; p.s = FIGHTERS[key]; }
 // Camera: fixed view of the world, scaled to fit the screen (letterboxed)
 const VIEW = { x: 200, y: 120, w: 1200, h: 675 };
+function stageView() { return (STAGES[currentStage] && STAGES[currentStage].camera) || VIEW; }   // M2-STG-00e (exact name): the stage's camera bounds, default VIEW
 function getCamera() {
-  const s = Math.min(cssW / VIEW.w, cssH / VIEW.h);
-  const ox = (cssW - VIEW.w * s) / 2 - VIEW.x * s;
-  const oy = (cssH - VIEW.h * s) / 2 - VIEW.y * s;
+  const V = stageView(), s = Math.min(cssW / V.w, cssH / V.h);   // M2-STG-00e
+  const ox = (cssW - V.w * s) / 2 - V.x * s;
+  const oy = (cssH - V.h * s) / 2 - V.y * s;
   return { s, ox, oy };
 }
 
