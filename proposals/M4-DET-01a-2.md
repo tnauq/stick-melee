@@ -20,3 +20,5 @@ function restartMatch() {
           const cpuWallTech = isCpu(p) && Math.random() < cpuLv().tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuWallTech) && !p.action) {
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-16T11:20:16-06:00 OK (3 anchors unique, M4-DET-01a is TODO)
