@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>Stick Melee - Low TTK Platform Fighter</title>
+<title>Stick Melee - Platform Fighter</title>
 <style>
 body { margin: 0; background: #000; overflow: hidden; touch-action: none; font-family: monospace; }
 canvas { display: block; width: 100vw; height: 100vh; }
@@ -2119,7 +2119,7 @@ const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sou
 const settings = Object.assign({}, SETTINGS_DEFAULTS);
 // Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
 const PAD_LAYOUTS = {
-  gc:     { name: 'GameCube', attack: [0], special: [2], jump: [1, 3], grab: [5] },   // Melee: A attack, B (left face) special, X/Y jump
+  gc:     { name: 'Classic', attack: [0], special: [2], jump: [1, 3], grab: [5] },   // Melee: A attack, B (left face) special, X/Y jump
   modern: { name: 'A/B swap', attack: [0], special: [1], jump: [2, 3], grab: [5] },   // most modern pads: right face button = special
 };
 const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);

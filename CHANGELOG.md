@@ -1,3 +1,9 @@
+## 2026-12-16T12:15:40-06:00 [IMPLEMENT] M4-LEGAL-01a
+- page <title> changed from "Stick Melee - Low TTK Platform Fighter" to "Stick Melee - Platform Fighter"
+- PAD_LAYOUTS.gc.name changed from 'GameCube' to 'Classic' (key stays gc)
+- TODO: M4-LEGAL-01a: title has no "Low TTK"; pad layout button shows "Classic" not "GameCube"
+- Deviation: none
+
 ## 2026-12-16T12:14:50-06:00 [IMPLEMENT] M2-STG-00e
 - Added stageView() helper returning stage camera or default VIEW
 - getCamera and koEffects now use stageView() for per-stage camera bounds
