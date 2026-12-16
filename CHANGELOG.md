@@ -1,3 +1,9 @@
+## 2026-12-16T15:14:59-06:00 [IMPLEMENT] M2-ENG-03b
+- Added projHitter and projectileHits so projectiles queue hits via stand-in attacker (no hitlag/push on owner)
+- Called projectileHits before applying hitEvents
+- TODO: M2-ENG-03b: projectile hits queued, blocked by shields, no owner hitlag
+- Deviation: none
+
 ## 2026-12-16T14:34:00-06:00 [REVIEW] spec run, reviewed 3800224
 - Health OK (index.html 3618 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 855/855; DEV_RULES violations: none (2 apply-edits commits, 1 draft).
 - VERIFIED: 71 M2-ENG-03a (2dd3705, the 4 spec blocks, section 281 -> check()), 72 M3-STAT-01d (3c9ec10, the 4 spec blocks, section 280 -> check()). Rejected edit files: none.
