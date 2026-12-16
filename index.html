@@ -789,7 +789,7 @@ const SPECIAL_MOVES = new Set(['nspecial', 'sspecial', 'uspecial', 'dspecial']);
 const ease = f => f * f * (3 - 2 * f);
 function actionPose(p) {
   const A = (nS, nE, fS, fE) => ({ nS, nE, fS, fE });
-  if (p.pending && p.pending.charging) {
+  if (p.pending && (p.pending.charging || p.onGround)) {   // M0-INPUT-03c: the grounded light / heavy wait draws the smash wind-up from its first update
     const W = ATTACK_ARMS[p.pending.type] || ATTACK_ARMS.fsmash;
     const st = GROUND_STANCE[p.pending.type] || GROUND_STANCE.fsmash;
     return { arms: A(W.wind[0], W.wind[1], W.far[0], W.far[1]), stance: st, drop: (st.windDrop || st.drop) + 3, tilt: -6 };

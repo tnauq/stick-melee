@@ -1,3 +1,8 @@
+## 2026-12-16T10:19:18-06:00 [IMPLEMENT] M0-INPUT-03c
+- actionPose draws smash wind-up pose during grounded pending wait (touch hold for heavy)
+- TODO: M0-INPUT-03c: joint distance from idle >= 2 on update 1 and >= 5 by update 3 while pending; released on update 4 it jabs
+- Deviation: none
+
 ## 2026-12-16T09:37:18-06:00 [IMPLEMENT] M1-ENG-02f
 - Introduced endLedge(p) helper to clear ledge and ledgeT; replaced all exit sites (ledgeOptions, applyHit, startAttack, respawn, resetPositions, restartMatch) to use it; saved hang time before clear for noLedgeT.
 - TODO: section 267 M1-ENG-02f: endLedge clears ledge/ledgeT but not intangible or ledgeGrabs; auto-drop uses 30 lock, manual 29; etc.
