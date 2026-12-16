@@ -7913,7 +7913,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1];
     return { bad, melee, stickMelee, title, pad: g.el('m-pad').textContent, gc: (g.opt('PAD_LAYOUTS') || {}).gc && g.opt('PAD_LAYOUTS').gc.name };
   });
-  todo('M4-LEGAL-01a: no player-facing text names a Nintendo mark: PAD_LAYOUTS.gc.name is "Classic" (the title\'s pad button shows it), the page <title> is "Stick Melee - Platform Fighter" (no "TTK"), and the page text plus fighter / stage / pad-layout names contain none of Smash, Nintendo, GameCube, Battlefield, Final Dest, Fox, Falco, Marth, Jigglypuff, Pokemon, Sheik, Kirby, Mario; "Melee" only inside "Stick Melee"',
+  check('M4-LEGAL-01a: no player-facing text names a Nintendo mark: PAD_LAYOUTS.gc.name is "Classic" (the title\'s pad button shows it), the page <title> is "Stick Melee - Platform Fighter" (no "TTK"), and the page text plus fighter / stage / pad-layout names contain none of Smash, Nintendo, GameCube, Battlefield, Final Dest, Fox, Falco, Marth, Jigglypuff, Pokemon, Sheik, Kirby, Mario; "Melee" only inside "Stick Melee"',
     !!R && R.bad.length === 0 && R.melee === R.stickMelee && R.title === 'Stick Melee - Platform Fighter' && R.gc === 'Classic' && R.pad === 'Classic', JSON.stringify(R));
 }
 
@@ -8031,7 +8031,7 @@ function acLandAt(fighter, move, L, heavy = false) {
       const ko = (g.opt('effects') || []).filter(e => e.kind === 'koblast').pop(); return { cam: out, ko: ko ? [+ko.x.toFixed(3), +ko.y.toFixed(3)] : null, sv: JSON.stringify(tryVal(() => g.opt('stageView')())) }; };
     return { bf: cam('battlefield'), T: cam('test') };
   });
-  todo('M2-STG-00e: stageView() returns STAGES[currentStage].camera, else VIEW; getCamera() uses it: battlefield at 1280x720 unchanged (s 1.066667, ox -213.333, oy -128), a test stage with camera { x 300, y 200, w 1000, h 562.5 } gives s 1.28, ox -384, oy -256; a KO off its left side puts the KO blast at x 330 (camera x + 30), battlefield at 230',
+  check('M2-STG-00e: stageView() returns STAGES[currentStage].camera, else VIEW; getCamera() uses it: battlefield at 1280x720 unchanged (s 1.066667, ox -213.333, oy -128), a test stage with camera { x 300, y 200, w 1000, h 562.5 } gives s 1.28, ox -384, oy -256; a KO off its left side puts the KO blast at x 330 (camera x + 30), battlefield at 230',
     !!R && JSON.stringify(R.bf.cam) === '[1.066667,-213.333,-128]' && JSON.stringify(R.T.cam) === '[1.28,-384,-256]' && !!R.T.ko && R.T.ko[0] === 330 && !!R.bf.ko && R.bf.ko[0] === 230
       && R.T.sv === JSON.stringify({ x: 300, y: 200, w: 1000, h: 562.5 }) && R.bf.sv === JSON.stringify({ x: 200, y: 120, w: 1200, h: 675 }), JSON.stringify(R));
 }

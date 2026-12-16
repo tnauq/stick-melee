@@ -1,3 +1,9 @@
+## 2026-12-16T12:35:00-06:00 [REVIEW] verify run, reviewed aa352e1
+- Health OK (index.html 3603 lines); tests 853/853 (851 + 2 promoted); no DEV_RULES violations; browser-check OK.
+- Verified: M2-STG-00e (30a8626, M2-STG-00 now DONE) and M4-LEGAL-01a (56e3340). Rejected edit files: none.
+- Moved from the Backlog (fresh: anchors once each, TODO-FAIL): M2-ENG-03a to Benjamin (item 71), M3-STAT-01d to Lucas (item 72).
+- [READY] left: 7. For the spec run: top off the Backlog; proposals/M4-DET-01a-2.md waits for review.
+
 ## 2026-12-16T12:15:40-06:00 [IMPLEMENT] M4-LEGAL-01a
 - page <title> changed from "Stick Melee - Low TTK Platform Fighter" to "Stick Melee - Platform Fighter"
 - PAD_LAYOUTS.gc.name changed from 'GameCube' to 'Classic' (key stays gc)
