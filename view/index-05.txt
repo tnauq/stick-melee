@@ -67,6 +67,17 @@ function pushStale(p, move) {
 }
 const hitEvents = [];   // M1-ATK-10: the hits of this update, applied after every player has stepped (trades)
 function queueHit(attacker, victim, ...rest) { hitEvents.push({ attacker, victim, rest }); }
+let projectiles = [];   // M2-ENG-03a (exact name): live projectiles (sim state)
+const PROJ_MAX = 32;   // M2-ENG-03a (exact): cap on live projectiles (ROADMAP M2-ENG-03)
+function spawnProjectile(owner, o) {   // M2-ENG-03a (exact name): o = { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }; null when PROJ_MAX are live
+  if (projectiles.length >= PROJ_MAX) return null;
+  const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle };
+  projectiles.push(q); return q;
+}
+function stepProjectiles() {   // M2-ENG-03a (exact name): gravity, move, age; removed at life 0 or past a blast line
+  const bz = blastZone();
+  projectiles = projectiles.filter(q => { q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life--; return q.life > 0 && q.x > bz.left && q.x < bz.right && q.y > bz.top && q.y < bz.bottom; });
+}
 const KO_CREDIT_FRAMES = 480, KO_CREDIT_GROUND = 60;   // M3-STAT-01a (exact): credit lasts 8 s, or until 60 updates grounded and actionable (ROADMAP M3-RULE-08)
 function creditHit(a, v, d) { if (a === v || !a.stats || !v.stats) return; a.stats.dealt += d; v.stats.taken += d; v.lastHitBy = a.id; v.creditT = KO_CREDIT_FRAMES; }   // M3-STAT-01a
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
@@ -237,22 +248,3 @@ const KEYMAPS_2P = [ // P1 has jump
     shield: ['Numpad3', 'Slash', 'ShiftRight'], grab: ['Numpad0', 'Semicolon'], mod: ['AltRight'] }
 ];
 function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
-const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'lightShield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown', 'mod'];
-function activeKeymap(set) {
-  const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
-  const out = Object.assign({}, base);
-  const binds = settings.bindings && settings.bindings[set];
-  if (binds) for (const a of BIND_ACTIONS) if (Array.isArray(binds[a])) out[a] = binds[a];
-  return out;
-}
-function bindingConflicts(set) {
-  const km = set === 'pad' ? activePadMap() : activeKeymap(set);   // M1-INP-02e: the Pad set checks pad buttons
-  const byKey = {};
-  for (const a of (set === 'pad' ? PAD_BIND_ACTIONS : BIND_ACTIONS)) for (const k of (km[a] || [])) {
-    if (!byKey[k]) byKey[k] = [];
-    byKey[k].push(a);
-  }
-  const conflicts = [];
-  for (const k in byKey) if (byKey[k].length > 1) conflicts.push(k + ': ' + byKey[k].join(' / '));
-  return conflicts;
-}

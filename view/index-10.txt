@@ -253,6 +253,7 @@ function simStep() {
     updateLegs(p);
   });
 
+  stepProjectiles();   // M2-ENG-03a: after every player has stepped, before the hit pass
   players.forEach(p => {   // M1-EDGE-12: one hit pass after every player has stepped (owner decision 32a)
     const s = p.hitSnap; p.hitSnap = null; if (!s || (p.action && p.action.type === 'grabbed')) return;
     players.forEach(op => {
