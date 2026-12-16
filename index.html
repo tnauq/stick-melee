@@ -214,7 +214,7 @@ function getPlatforms() {
   const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
   const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
   return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH }]
-    .concat((S.plats || []).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true })));
+    .concat((S.plats || []).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, motion: q.motion || null, x0: mainX + q.dx, y0: mainY - q.dy })));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
 }
 let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); });
@@ -2704,6 +2704,14 @@ function clankCheck() {
     }
   }
 }
+function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
+  platforms.forEach((q, i) => {
+    if (!q.motion) return;
+    const s = Math.sin(2 * Math.PI * matchFrames / q.motion.period), nx = q.x0 + q.motion.ax * s, ny = q.y0 + q.motion.ay * s, dx = nx - q.x, dy = ny - q.y;
+    q.x = nx; q.y = ny;
+    players.forEach(p => { if (p.onGround && p.onPlat === i) { p.x += dx; p.y += dy; } });
+  });
+}
 function simStep() {
   frame++;
   if (suddenDeathMsgT > 0) suddenDeathMsgT--;
@@ -2719,6 +2727,7 @@ function simStep() {
   if (gameMode === 'training' && training.speed < 1) { training.speedAcc += training.speed; if (training.speedAcc < 1 - 1e-9) return; training.speedAcc -= 1; }
   if (screenFlash > 0) screenFlash--;
   if (impactT > 0) impactT--;
+  stepPlatforms();   // M2-STG-00c: once per sim update, before the players step
   players.forEach(p => { if (p.diShowT > 0) p.diShowT--; if (p.struggleT > 0) p.struggleT--; });
   updateBlood();
   players.forEach(q => { if (q.hudShake > 0) q.hudShake--; });
@@ -2863,7 +2872,7 @@ function simStep() {
           feet > plat.y && feet < plat.y + plat.h + Math.max(14, tvy + 2) && tvy >= 0) || crossedTop) {
         p.y = plat.y - 40;
         p.vy = 0; p.kbVy = 0;
-        p.onSoft = !!plat.soft;
+        p.onSoft = !!plat.soft; p.onPlat = platforms.indexOf(plat);   // M2-STG-00c: the platform this player stands on (an index: plain data for M4)
         p.onGround = true;
         p.jumps = 1 + p.s.airJumps;
         p.wallJumped = false;

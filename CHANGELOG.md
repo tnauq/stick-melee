@@ -1,3 +1,8 @@
+## 2026-12-16T09:35:15-06:00 [IMPLEMENT] M2-STG-00c
+- moving platforms via stepPlatforms pure function of matchFrames, carry onPlat players
+- TODO: M2-STG-00c: horizontal and vertical platform at x0 / y0 + a * sin(2 PI matchFrames / period); a player standing on it keeps its offset and stays on the ground 240 updates; restartMatch resets it; 3 x 2000 random updates finite
+- Deviation: none
+
 ## 2026-12-16T08:45:00-06:00 [REVIEW] spec run, reviewed c188536
 - Health OK: index.html 3591 lines; `REVIEWER=1 bash tools/check.sh` OK. Tests 846/846 (843 + 3 promoted); todo 0/16.
 - DEV_RULES violations: none (only implementer edit files abf2f73 / 6afc01e, their applies and CI state commits since 063a3a3).
