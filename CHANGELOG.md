@@ -1,3 +1,9 @@
+## 2026-12-16T06:33:00-06:00 [REVIEW] verify run, reviewed 063a3a3
+- Health OK: index.html 3590 lines (was 3598); `REVIEWER=1 bash tools/check.sh` OK; no DEV_RULES violations.
+- Tests 842/842, todo 1/17 -> 843/843, todo 0/16 after promotion.
+- VERIFIED M2-STG-00a (7917709): matches both spec blocks; its test is now a check(), its pass-order line is dropped (00b's `After` is `-`). No rejected edit files.
+- No refill needed (Benjamin: 65, 66; Lucas: 51, 61, 62); 10 [READY] left. Nothing left for the spec run from this pass.
+
 ## 2026-12-16T06:17:28-06:00 [IMPLEMENT] M2-STG-00a
 - Moved stage main width and soft platforms into STAGES data; getPlatforms reads them with no stage-name branches
 - TODO: M2-STG-00a: battlefield / fd golden lists within 1e-6; a test stage built from data; 300 updates finite

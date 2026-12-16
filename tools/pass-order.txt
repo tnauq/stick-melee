@@ -7,6 +7,5 @@
 M1-ENG-02e	M1-ENG-02e:	-	Lucas
 M1-ENG-02f	M1-ENG-02f:	-	Lucas
 M0-INPUT-03c	M0-INPUT-03c:	-	Lucas
-M2-STG-00a	M2-STG-00a:	M2-STG-01	Benjamin
-M2-STG-00b	M2-STG-00b:	M2-STG-00a	Benjamin
+M2-STG-00b	M2-STG-00b:	-	Benjamin
 M2-STG-00c	M2-STG-00c:	M2-STG-00b	Benjamin

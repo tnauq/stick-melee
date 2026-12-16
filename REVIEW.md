@@ -1,10 +1,10 @@
 # Stick Melee Review
-Reviewed commit: 08f05e8   Review time: 2026-12-16T03:31:29-06:00   Run: verify
+Reviewed commit: 063a3a3   Review time: 2026-12-16T06:33:00-06:00   Run: verify
 Last spec run: 30ee13b
-Health: OK (index.html 3598 lines, unchanged since 2b9652d; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 842/842 (node tests/sim.js; todo 0/17)
+Health: OK (index.html 3590 lines, was 3598; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 842/842 before promotion, 843/843 after (node tests/sim.js; todo 0/16)
 Roadmap: M0 49/50, M1 128/129, M2 1/70, M3 4/64, M4 1/34, M5 1/18, P 0/10
-DEV_RULES violations since 30ee13b: none (only 87d0681, the spec-reviewer session recording owner decision 39; CHANGELOG.md, REVIEW.md, ROADMAP.md).
+DEV_RULES violations since 08f05e8: none (only the implementer edit file 8271297 and its apply 7917709).
 Seam finding: item 60's B-reverse window (`p.bRevT`) survives endAttack and turns the next move around (measured, section 278): Backlog 131.
 
 ## Previous items
@@ -13,15 +13,15 @@ Seam finding: item 60's B-reverse window (`p.bRevT`) survives endAttack and turn
 | 51 M1-ENG-02e | RESPECIFIED (spec run 30ee13b), back in Lucas's lane | measured on a copy with its 4 blocks: brick > stick 4 / 12, stick > brick 6 / 12 combos (section 239) because the Melee landing rule ends the victim's hitstun 4-6 updates before the CPU's nair arrives; per-percent map: brick > stick combos only at 45-50 %, stick > brick only at 55 %, brick > brick never, the other 6 pairs unchanged. Block 5 sets those 3 DTC_RANGE entries to -1; section 239 now checks whichever table the code has; with 5 blocks 842 / 842 and both 02e TODO lines pass |
 | 61 M1-ENG-02f | OPEN (rejected once, 2026-12-16 01:21, copy error) | spec anchor good (`grep -cF` 1 at 30ee13b); resubmit as written |
 | 62 M0-INPUT-03c | OPEN | no edit file yet; lane idle in the last implementer run (STATE.md) |
-| 64 M2-STG-00a | OPEN | no edit file yet; lane idle in the last implementer run |
+| 64 M2-STG-00a | VERIFIED (7917709) | diff matches both spec blocks (STAGES main.w / plats; getPlatforms has no stage-name branch); section 274 TODO passed (battlefield / fd golden values, test stage, 300 updates) and is now a check() |
 | 63 M2-STG-01 | VERIFIED (f1b4dfc) | (verify run d2dc634) |
 | draft M2-STG-00b | REVIEWED -> item 65 | proposals/done/M2-STG-00b.md: 4 spawns per stage (the draft had 2), offsets from the main stage's centre; RESPAWN_POINTS kept as the default (section 169 reads it) |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 64 (M2-STG-00a), 65 (M2-STG-00b, after 64), 66 (M2-STG-00c, after 65); Lucas = 61 (M1-ENG-02f), 62 (M0-INPUT-03c), 51 (M1-ENG-02e, respecified: 5 blocks), all `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
+Lanes: Benjamin = 65 (M2-STG-00b), 66 (M2-STG-00c, after 65); Lucas = 61 (M1-ENG-02f), 62 (M0-INPUT-03c), 51 (M1-ENG-02e, respecified: 5 blocks), all `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
 Base: 30ee13b (every SEARCH text of items 51, 61, 62, 64-66 and of [READY] 127, 130-138 was checked with `grep -cF` at 30ee13b: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: item 51 = onLand's first line and 2 non-tumble lines, simStep's `const was` line, the CPU_DTCOMBO line; item 61 = ledgeOptions, applyHit's `victim.ledge` line, startAttack's last lines, respawn's `p.action = null; p.ledge = false;` line, resetPositions' `players.forEach` line, restartMatch; item 62 = actionPose's first `if`; items 64-66 = the STAGES line, getPlatforms, resetPositions' 4 player lines, respawn's RESPAWN_POINTS lines, a new stepPlatforms before simStep, simStep's `impactT` line and landing `onSoft` line. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-50, 52-60 and 63 are DONE and verified: do not resubmit them. Open this pass: 51, 61, 62, 64, 65, 66.
+Items 1-50, 52-60, 63 and 64 are DONE and verified: do not resubmit them. Open this pass: 51, 61, 62, 65, 66.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -338,7 +338,7 @@ Rejected twice with 4 blocks: section 239 (M1-CPU-07c) failed. Measured at 30ee1
 - Pitfall: (a) change only the two `name` strings: the keys `battlefield` / `fd`, SETTINGS_DEFAULTS' `stage: 'battlefield'` and `SONGS` stay; (b) the comment line above (`// Stages: 'battlefield' = ...`) names ids, leave it; (c) README's feature line is M4-LEGAL-01's job, not this item's.
 - Done when: section 273's `M2-STG-01:` TODO line passes (names, the Stage button text when cycling, saved "fd" still loads). G1, G3 ("Proving Grounds" fits the 190 px button at 667x375: measured in browser-check terms, 15 characters at 15 px monospace).
 
-### 64. M2-STG-00a: stage geometry read from STAGES data (ROADMAP M2-STG-00, part a; spec run deca1ce; section 274) (moved from Backlog 129 at verify run d2dc634; anchors re-checked)
+### 64. M2-STG-00a: DONE 7917709 (verified at verify run 063a3a3; do not resubmit) - stage geometry read from STAGES data (ROADMAP M2-STG-00, part a; spec run deca1ce; section 274) (moved from Backlog 129 at verify run d2dc634; anchors re-checked)
 - Lane: Benjamin | After: M2-STG-01 (block 1 quotes item 63's new line; edit sites: the `const STAGES` line and getPlatforms' body)
 - Why: section 274 at deca1ce: getPlatforms() branches on `currentStage === 'fd'` and hard-codes battlefield; a new STAGES entry gets the battlefield layout (main 720 wide + 3 platforms). M2-STG-00 (stage file format) starts by moving the geometry into the stage data, so new stages (M2-STG-02..10) are data only. Battlefield and FD must come out identical (section 274's golden values; every older test uses them).
 - Change (2 blocks; both `view/index-01.txt`):

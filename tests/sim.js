@@ -7814,7 +7814,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const near = (A, B) => !!A && A.length === B.length && A.every((r, i) => r.every((v, j) => typeof v === 'number' ? Math.abs(v - B[i][j]) < 1e-6 : v === B[i][j]));
   const BF = [[440, 612, 720, 18, true, false, 130], [512, 494, 187.2, 12, false, true, 0], [900.8, 494, 187.2, 12, false, true, 0], [706.4, 376, 187.2, 12, false, true, 0]];
   const FD = [[350, 612, 900, 18, true, false, 130]];
-  todo('M2-STG-00a: getPlatforms() builds the stage from STAGES[currentStage].main.w and .plats ({ dx, dy, w }: dx from the main stage\'s left edge, dy above its top): battlefield and fd give exactly today\'s platforms; a new STAGES entry "test" (main w 600, one platform dx 100 dy 150 w 120) gives main x 500 y 612 w 600 and a soft platform x 600 y 462 w 120 h 12, and 300 updates on it stay finite',
+  check('M2-STG-00a: getPlatforms() builds the stage from STAGES[currentStage].main.w and .plats ({ dx, dy, w }: dx from the main stage\'s left edge, dy above its top): battlefield and fd give exactly today\'s platforms; a new STAGES entry "test" (main w 600, one platform dx 100 dy 150 w 120) gives main x 500 y 612 w 600 and a soft platform x 600 y 462 w 120 h 12, and 300 updates on it stay finite',
     !!R && near(R.bf, BF) && near(R.fd, FD) && near(R.T, [[500, 612, 600, 18, true, false], [600, 462, 120, 12, false, true]]) && R.sane, JSON.stringify(R));
 }
 
