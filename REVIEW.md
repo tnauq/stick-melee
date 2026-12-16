@@ -1,10 +1,10 @@
 # Stick Melee Review
-Reviewed commit: c188536 (index.html as of e518753)   Review time: 2026-12-16T08:45:00-06:00   Run: spec
+Reviewed commit: 41fb640 (index.html as of 354b3bc)   Review time: 2026-12-16T10:40:00-06:00   Run: verify
 Last spec run: c188536
-Health: OK (index.html 3591 lines, was 3590; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 846/846 after promoting 3 lines (843/843 before; node tests/sim.js; todo 0/16: items 61, 62, 66-69 and [READY] 127, 130, 132-135, 138-141)
-Roadmap: M0 49/50, M1 128/129, M2 1/70, M3 4/64, M4 1/34, M5 1/18, P 0/10 (M1-ENG-02 and M2-STG-00 stay open: parts f / c-e left)
-DEV_RULES violations since 063a3a3: none (commits since: implementer edit files abf2f73 / 6afc01e, their applies d2225c8 / 65c9671, CI state commits; no other commits).
+Health: OK (index.html 3601 lines, was 3591; script parses; `REVIEWER=1 bash tools/check.sh` OK; `node tools/browser-check.js` OK)
+Tests: 849/849 after promoting 3 lines (846/846 before; node tests/sim.js; todo 0/13: items 67-69 and [READY] 127, 130, 132-135, 138-141)
+Roadmap: M0 49/50, M1 129/129, M2 1/70, M3 4/64, M4 1/34, M5 1/18, P 0/10 (M2-STG-00 stays open: parts d / e left)
+DEV_RULES violations since c188536: none (index.html changed only through apply-edits: 7abf61f, 2331301, 354b3bc; no other commits).
 Seam check (diff 30ee13b..e518753, items 64 / 51 / 65 as one change): no interaction found. Item 65's spawn loop and item 61's endLedge block 7 change different lines of resetPositions (61's SEARCH still occurs once); item 51's carried-over hitstun (slow landing) leaves no `landing` action and the fuzz sections 242 / 251 / 252 / 259 stay at 0; KO table (section 19) unchanged (fsmash 100 % bf). Every SEARCH text of open items and [READY] items re-checked with `grep -cF` at c188536: each occurs once or quotes the item it comes after.
 
 ## Previous items
@@ -12,17 +12,17 @@ Seam check (diff 30ee13b..e518753, items 64 / 51 / 65 as one change): no interac
 | --- | --- | --- |
 | 51 M1-ENG-02e | VERIFIED (d2225c8) | diff = the 5 spec blocks exactly (LAND_CANCEL_SPEED / endHitstun above onLand, the fast-landing line, `p.hitstun === 0` on the landing action, `kbSpeed` in simStep's `was`, DTC_RANGE 3 x -1); no test-only code; section 259's 2 TODO lines passed and are now check(); section 239 (M1-CPU-07c) passes |
 | 65 M2-STG-00b | VERIFIED (65c9671) | diff = the 6 spec blocks (spawns on both stages, resetPositions' forEach by slot from the centre, respawn's RP with RESPAWN_POINTS default); section 276 TODO passed (656 / 944, 620 / 980, test-stage spawns / respawns, fd -70) and is now a check() |
-| 61 M1-ENG-02f | OPEN (rejected once 01:21, copy error) | not resubmitted in the last 2 implementer runs; anchors still occur once at c188536 (block 7's piece is on resetPositions' second forEach line, unchanged by item 65): resubmit as written |
-| 62 M0-INPUT-03c | OPEN | no edit file yet (2 runs); 1 block, anchor (2 lines) occurs once |
-| 66 M2-STG-00c | OPEN | its predecessor 65 is verified: Benjamin's next item |
+| 61 M1-ENG-02f | VERIFIED (2331301) | diff = the 8 spec blocks (endLedge, saved `hang` for noLedgeT, 5 other exits); no test-only code; section 267: drop after 20 updates ledgeT 0 / noLedgeT 29, auto-drop 0 / 30, fuzz 0 bad; now check() |
+| 62 M0-INPUT-03c | VERIFIED (354b3bc) | diff = the 1 spec block (actionPose); section 270: joint distance 19 / 27.4 / 30.9 on updates 1-3, released jabs; now check(); browser-check OK |
+| 66 M2-STG-00c | VERIFIED (7abf61f) | diff = the 4 spec blocks (stepPlatforms, motion / x0 / y0, p.onPlat); section 277: posErr 0, drift 0, 0 of 240 updates airborne, restart 0, fuzz 0 bad of 6000; now check() |
 | draft M4-DET-01a | REJECTED by CI 08:25 (proposals/rejected/) | anchor 2 `function onLand(p) {` is stale (item 51 made it `function onLand(p, was) {`); the draft also had no SEARCH / REPLACE blocks or measured test numbers: redraft (Next for Harper 1) |
 | tests | spec run | 3 new [READY] items with TODO tests (sections 286-288, each TODO-FAIL at c188536; 286 / 287 also pass with their data injected by the harness); section 37's stage-button check now cycles every STAGE_KEYS entry (the new stages add entries) |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 66 (M2-STG-00c), 68 (M2-STG-00d, after 66), 69 (M2-STG-00e, after 68); Lucas = 61 (M1-ENG-02f), 62 (M0-INPUT-03c), 67 (M0-INPUT-03e), all `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
+Lanes: Benjamin = 68 (M2-STG-00d), 69 (M2-STG-00e, after 68); Lucas = 67 (M0-INPUT-03e), `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
 Base: c188536 (every SEARCH text of items 61, 62, 66-69 and of [READY] 127, 130, 132-135, 138-141 was checked with `grep -cF` at c188536: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: item 61 = ledgeOptions, applyHit's `victim.ledge` line, startAttack's last lines, respawn's `p.action = null; p.ledge = false;` line, resetPositions' second `players.forEach` line, restartMatch; item 62 = actionPose's first `if`; item 67 = the endAttack line; items 66 / 68 / 69 = the STAGES line, getPlatforms, a new stepPlatforms before simStep, simStep's `impactT` line, landing `onSoft` line and ledge-grab loop, the VIEW line, getCamera, koEffects. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-60, 63-65 are DONE and verified (51 and 65 at spec run c188536): do not resubmit them. Open this pass: 61, 62, 66, 67, 68, 69.
+Items 1-66 are DONE and verified (61, 62, 66 at verify run 41fb640): do not resubmit them. Open this pass: 67, 68, 69.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -291,7 +291,7 @@ Items 1-60, 63-65 are DONE and verified (51 and 65 at spec run c188536): do not 
 - Pitfall: (a) atkRoute is called with `false` (never heavy) and with `P.kind`, so up + K still routes to uspecial via the press-update `lock`; (b) the tap-jump up-air refund (`p.djCancel`) and jumpsquat cancel stay in the press block: do not move them; (c) the B-reverse turns only (vx unchanged), like the pending path; (d) no twinkle / heavy for instant presses.
 - Done when: section 269's `M0-INPUT-03b:` TODO line passes (nair / fair / dair on update 1, not heavy when held 12; nspecial / sspecial on update 1, not heavy; up + K in the air = uspecial, not heavy; K then left on the next updates turns the nspecial, facing -1); section 268 and the touch guards keep passing; the B-reverse checks (section with `bRev`) keep passing. G1, G2, G4.
 
-### 61. M1-ENG-02f: the ledge family's exit endLedge(p) (ROADMAP M1-ENG-02 part 2, ledge family; Harper's draft proposals/done/M1-ENG-02f.md, rewritten at spec run 14baf7e; section 267)
+### 61. M1-ENG-02f: DONE 2331301 (verified at verify run 41fb640; do not resubmit) - the ledge family's exit endLedge(p) (ROADMAP M1-ENG-02 part 2, ledge family; Harper's draft proposals/done/M1-ENG-02f.md, rewritten at spec run 14baf7e; section 267)
 - Rejected 2026-12-16 01:21: copied wrongly. Block 3's SEARCH must be only the piece quoted below (`p.noLedgeT = p.ledgeT >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }`); the file's line starts `  else if (opt === 'drop')`, not `    if (opt === 'drop')`. Resubmit all 8 blocks.
 - Lane: Lucas | After: none (edit sites: LEDGE_HANG_MAX line, ledgeOptions, applyHit's `victim.ledge` line, startAttack's last lines, respawn, resetPositions, restartMatch; no line shared with items 51, 59, 60, 62)
 - Why: section 267 at 14baf7e: `p.ledge` is cleared in 6 places and `p.ledgeT` is never reset when the hang ends (only on the next grab): over 2 stages x 3 seeds x 3000 random updates, 12732 player-updates off the ledge with ledgeT > 0; a drop after 20 updates leaves ledgeT 21, the 300-update auto-drop leaves 300. Every other ledge invariant (no action / hitstun / pending / shield / helpless on the ledge) already holds. Pattern of items 37 / 42 / 45 / 51: one exit function per state family.
@@ -308,7 +308,7 @@ Items 1-60, 63-65 are DONE and verified (51 and 65 at spec run c188536): do not 
 - Pitfall: (a) block 3 must read the saved `hang`, not `p.ledgeT` (endLedge zeroes it first; else every drop gets the 29 lock and the auto-drop loses its 30); (b) endLedge must not clear `p.intangible` (Melee: the ledge-grab invincibility runs on after letting go) or `p.ledgeGrabs`; (c) the grab site in simStep (`p.ledge = true; ...`, `p.ledgeT = 0;`) is the entry and stays as it is; (d) the `if (p.ledge) { ... p.ledgeT++; ledgeOptions(p); ...` block in simStep stays.
 - Done when: section 267's `M1-ENG-02f:` TODO line passes (endLedge is a function; drop after 20 updates: ledgeT 0, noLedgeT 29; auto-drop: ledgeT 0, noLedgeT 30; fuzz 0 for all 6 invariants). Sections 242 / 251 / 252 / 271 (family invariants), the ledge option, edge-hog and CPU ledge sections keep passing. G1, G2.
 
-### 62. M0-INPUT-03c: the touch light / heavy wait is drawn as a wind-up from its first update (ROADMAP M0-INPUT-03, part c; owner decision 36, reviewer's choice for touch; spec run 14baf7e; section 270)
+### 62. M0-INPUT-03c: DONE 354b3bc (verified at verify run 41fb640; do not resubmit) - the touch light / heavy wait is drawn as a wind-up from its first update (ROADMAP M0-INPUT-03, part c; owner decision 36, reviewer's choice for touch; spec run 14baf7e; section 270)
 - Lane: Lucas | After: none (edit site: actionPose's first `if`, view/index-04.txt; no other item touches it)
 - Why: section 270 at 14baf7e: holding the touch A button, P1's joints stay within 0.3 units of idle for the 7 updates of the HEAVY_HOLD wait, then jump 18.8 units into the smash wind-up when the charge starts. Owner decision 36: on touch keep tap = light / hold = heavy and draw a wind-up pose from the first update of the wait (GDD deviation row "Attack button on touch and for CPUs").
 - Change (1 block): `view/index-04.txt`, actionPose (2 lines). SEARCH `  if (p.pending && p.pending.charging) {` + newline + `    const W = ATTACK_ARMS[p.pending.type] || ATTACK_ARMS.fsmash;` -> REPLACE `  if (p.pending && (p.pending.charging || p.onGround)) {   // M0-INPUT-03c: the grounded light / heavy wait draws the smash wind-up from its first update` + newline + `    const W = ATTACK_ARMS[p.pending.type] || ATTACK_ARMS.fsmash;`
@@ -339,7 +339,7 @@ Items 1-60, 63-65 are DONE and verified (51 and 65 at spec run c188536): do not 
 
 ### 65. M2-STG-00b: DONE 65c9671 (verified at spec run c188536; do not resubmit) - per-stage spawn and respawn points in STAGES
 
-### 66. M2-STG-00c: a moving soft platform, a pure function of matchFrames (ROADMAP M2-STG-00, part c; spec run 30ee13b; section 277)
+### 66. M2-STG-00c: DONE 7abf61f (verified at verify run 41fb640; do not resubmit) - a moving soft platform, a pure function of matchFrames (ROADMAP M2-STG-00, part c; spec run 30ee13b; section 277)
 - Lane: Benjamin | After: M2-STG-00b (block 1 quotes item 64's getPlatforms line; edit sites: that line, the landing line `p.onSoft = !!plat.soft;`, simStep's `impactT` line, a new function before simStep; no other open item touches them)
 - Why: section 277 at 30ee13b: platforms never move and a player standing on one is not tied to it (no field names the platform it stands on). ROADMAP M2-STG-00 done-when: "a dummy stage with a moving platform runs in the fuzz"; spec: motion is a deterministic function of the frame number only (M4 rollback). Needed by M2-STG-05..10 (moving platforms on the hazard / Melee layouts).
 - Change (4 blocks):

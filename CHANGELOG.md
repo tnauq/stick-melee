@@ -1,3 +1,9 @@
+## 2026-12-16T10:40:00-06:00 [REVIEW] verify run, reviewed 41fb640
+- Health OK: index.html 3601 lines, `REVIEWER=1 bash tools/check.sh` and `node tools/browser-check.js` pass; tests 849/849 (846 + 3 promoted), todo 0/13; no DEV_RULES violations.
+- Verified: M2-STG-00c (7abf61f), M1-ENG-02f (2331301, so ROADMAP M1-ENG-02 is DONE and M1 is 129/129), M0-INPUT-03c (354b3bc). Each diff matches its spec blocks.
+- No rejected edit files. Nothing moved from the Backlog (Benjamin has 68 / 69 open, Lucas 67); 10 [READY] left.
+- Left for the spec run: M0-INPUT-03d (re-run tools/latency-check.js and update the GDD latency table, now unblocked), what M1-ENG-02's completion opens (M2-ENG-01), and the rejected M4-DET-01a-2 draft.
+
 ## 2026-12-16T10:19:18-06:00 [IMPLEMENT] M0-INPUT-03c
 - actionPose draws smash wind-up pose during grounded pending wait (touch hold for heavy)
 - TODO: M0-INPUT-03c: joint distance from idle >= 2 on update 1 and >= 5 by update 3 while pending; released on update 4 it jabs

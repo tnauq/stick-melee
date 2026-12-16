@@ -7653,7 +7653,7 @@ function acLandAt(fighter, move, L, heavy = false) {
         for (const q of g.players) for (const n in INV) if (!INV[n](q)) bad[n] = (bad[n] || 0) + 1; }
     }
   } catch (e) { err = e.message; }
-  todo('M1-ENG-02f: endLedge(p) exists and ends the hang (ledge false, ledgeT 0); a drop after 20 updates on the ledge leaves ledgeT 0 and noLedgeT LEDGE_REGRAB_LOCK 29; the 300-update auto-drop leaves ledgeT 0 and noLedgeT 30; over 2 stages x 3 seeds x 3000 random updates vs a level 9 CPU no player has ledgeT > 0 off the ledge, or the ledge together with an action / hitstun / pending / shield / helpless',
+  check('M1-ENG-02f: endLedge(p) exists and ends the hang (ledge false, ledgeT 0); a drop after 20 updates on the ledge leaves ledgeT 0 and noLedgeT LEDGE_REGRAB_LOCK 29; the 300-update auto-drop leaves ledgeT 0 and noLedgeT 30; over 2 stages x 3 seeds x 3000 random updates vs a level 9 CPU no player has ledgeT > 0 off the ledge, or the ledge together with an action / hitstun / pending / shield / helpless',
     !!R && R.fn === 'function' && R.grab && R.hang >= 20 && R.drop.ledge === false && R.drop.ledgeT === 0 && R.drop.noLedgeT === 29 && R.auto.ledgeT === 0 && R.auto.noLedgeT === 30 && !err && Object.keys(bad).length === 0,
     JSON.stringify({ R, err, bad }));
 }
@@ -7734,7 +7734,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     ({ g, a } = mk()); g.touch.attack = true; const d = []; for (let i = 0; i < 3; i++) { g.update(); d.push(+dist(poseOf(g, a), idle).toFixed(1)); } const pend = !!a.pending; g.touch.attack = false; g.update(); const rel = a.attackType;
     return { d, pend, rel };
   });
-  todo('M0-INPUT-03c: holding the touch A button, P1\'s joints move away from idle from the first update of the light / heavy wait (max joint distance >= 2 units on update 1 and >= 5 by update 3, still pending); released on update 4 it still jabs',
+  check('M0-INPUT-03c: holding the touch A button, P1\'s joints move away from idle from the first update of the light / heavy wait (max joint distance >= 2 units on update 1 and >= 5 by update 3, still pending); released on update 4 it still jabs',
     !!R && R.d[0] >= 2 && R.d[2] >= 5 && R.pend && R.rel === 'jab', JSON.stringify(R));
 }
 
@@ -7875,7 +7875,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     }
     return { bad, n };
   });
-  todo('M2-STG-00c: a STAGES "test" platform with motion { ax: 100, ay: 0, period: 240 } sits at x0 + ax * sin(2 PI matchFrames / period) (|err| < 1e-6, the same platform object every update) and a player standing on it keeps its x offset to it (|drift| < 1e-6) and its feet on it, on the ground all 240 updates; the same with { ax: 0, ay: 60, period: 180 } (vertical); restartMatch puts it back at x0; 3 x 2000 random updates vs a level 9 CPU on that stage stay finite',
+  check('M2-STG-00c: a STAGES "test" platform with motion { ax: 100, ay: 0, period: 240 } sits at x0 + ax * sin(2 PI matchFrames / period) (|err| < 1e-6, the same platform object every update) and a player standing on it keeps its x offset to it (|drift| < 1e-6) and its feet on it, on the ground all 240 updates; the same with { ax: 0, ay: 60, period: 180 } (vertical); restartMatch puts it back at x0; 3 x 2000 random updates vs a level 9 CPU on that stage stay finite',
     !!H && !!V && H.moved > 1 && H.posErr < 1e-6 && H.maxDx < 1e-6 && H.maxDy < 1e-6 && H.air === 0 && H.same && V.moved > 1 && V.posErr < 1e-6 && V.maxDx < 1e-6 && V.maxDy < 1e-6 && V.air === 0
       && restart === 0 && !!fz && fz.bad === 0 && fz.n === 6000, JSON.stringify({ H, V, restart, fz }));
 }
