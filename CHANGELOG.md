@@ -1,3 +1,11 @@
+## 2026-12-15T20:45:00-06:00 [REVIEW] spec run, reviewed deca1ce
+- Health OK: index.html 3582 lines (unchanged since c1dfe7c), `REVIEWER=1 bash tools/check.sh` OK, `node tools/browser-check.js` OK. Tests 839/839, todo 0/9.
+- Violations: none (only this pipeline's review / state commits since 14baf7e). No implementer run since c1dfe7c: items 51, 59-62 stay open, specs unchanged (index.html unchanged, anchors still unique). No rejected edit files, no drafts waiting.
+- Seams: no index.html change to read. Pipeline finding: M2-ENG-01 (module split), which gates nearly all of M2-M4, cannot be delivered by the edit pipeline (index.html only) -> BLOCKED owner, REVIEW "Needs owner" 1 with options; M4-LEGAL-02 license -> BLOCKED owner ("Needs owner" 2).
+- Roadmap: M2-STG-00, M2-STG-01 and M2-ENG-03 no longer wait for M2-ENG-01 (done inside index.html first; owner decision 2 needs the split only before roster > 6 and online work). Statuses noted on M2-STG-00 / -01, M3-ART-04.
+- New [READY]: 128 M2-STG-01 (stage names, section 273), 129 M2-STG-00a (geometry from STAGES data, section 274, after 128), 130 M3-ART-04b (KEYS quality button + auto quality, section 275, after 127; layout measured with Playwright). Backlog 127 reformatted so STATE.md counts it. [READY] 4/10 (3 new); "Backlog short" in the REVIEW header.
+- Next for Harper: M2-STG-00b, M2-STG-00c, M2-ENG-03a, M4-DET-01a.
+
 ## 2026-12-15T16:30:00-06:00 [REVIEW] spec run, reviewed 14baf7e
 - Health OK (index.html 3582 lines, unchanged since c1dfe7c; check.sh OK). Tests 839/839 (+3 checks: M0-INPUT-03 touch guards x2, M1-ENG-02g guard), todo 0/6.
 - Violations: none. 23 unmarked owner-account commits touch only docs/research/ and progress.html. No implementer run since c1dfe7c (empty lanes); no edit files rejected.

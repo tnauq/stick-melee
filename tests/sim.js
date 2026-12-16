@@ -7761,5 +7761,70 @@ function acLandAt(fighter, move, L, heavy = false) {
     JSON.stringify({ H, L, S }));
 }
 
+// ---------- 273. ROADMAP M2-STG-01: player-facing stage names without Nintendo marks (owner decision 4; spec run 8237eeb) ----------
+// Measured at 8237eeb: STAGES.battlefield.name = 'Battlefield', STAGES.fd.name = 'Final Dest.' and the title's Stage button shows them.
+// Spec: 'Proving Grounds' / 'Last Stand' (ROADMAP placeholders, checked: not a game-stage trademark); ids stay 'battlefield' / 'fd'
+// so a saved settings.stage still loads.
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); const S = g.opt('STAGES');
+    g.settings.stage = 'battlefield'; g.opt('refreshMenu')(); const bfBtn = g.el('m-stage').textContent;
+    g.tapBtn('m-stage'); const fdBtn = g.el('m-stage').textContent, fdId = g.settings.stage;
+    const g2 = boot(1280, 720, { noStart: true }); g2.startMatch({ countdown: 0, settings: { stage: 'fd' } }); const loaded = g2.opt('currentStage');
+    const names = Object.keys(S).map(k => S[k].name).join('|');
+    return { bf: S.battlefield.name, fd: S.fd.name, bfBtn, fdBtn, fdId, loaded, marks: /battlefield|final dest/i.test(names) };
+  });
+  todo('M2-STG-01: STAGES.battlefield.name is "Proving Grounds" and STAGES.fd.name "Last Stand"; the title Stage button shows them (cycling battlefield -> fd); no stage name contains "Battlefield" or "Final Dest"; the ids stay: settings.stage "fd" still starts on currentStage "fd"',
+    !!R && R.bf === 'Proving Grounds' && R.fd === 'Last Stand' && R.bfBtn === 'Proving Grounds' && R.fdBtn === 'Last Stand' && R.fdId === 'fd' && R.loaded === 'fd' && !R.marks, JSON.stringify(R));
+}
+
+// ---------- 274. ROADMAP M2-STG-00a: stage geometry read from STAGES data (no stage-name branches in getPlatforms) ----------
+// Measured at 8237eeb: getPlatforms() branches on currentStage === 'fd'; any other id (a new STAGES entry) gets the battlefield layout
+// (main 720 wide + 3 platforms). Spec: STAGES[id].main.w and STAGES[id].plats [{ dx, dy, w }] (dx from the main stage's left edge,
+// dy above its top surface) build the list; battlefield and fd come out identical to today (golden values below, tolerance 1e-6).
+{
+  const R = tryVal(() => {
+    const geo = stage => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage } }); return g.platforms().map(q => [q.x, q.y, q.w, q.h, !!q.main, !!q.soft, q.depth || 0]); };
+    const bf = geo('battlefield'), fd = geo('fd');
+    const g = boot(1280, 720, { noStart: true }); const S = g.opt('STAGES');
+    S.test = { name: 'Test', blast: [-200, 200, 180, -120], main: { w: 600 }, plats: [{ dx: 100, dy: 150, w: 120 }] };
+    g.startMatch({ countdown: 0, settings: { stage: 'test' } }); const T = g.platforms().map(q => [q.x, q.y, q.w, q.h, !!q.main, !!q.soft]);
+    for (let i = 0; i < 300; i++) g.update();
+    const sane = g.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y));
+    return { bf, fd, T, sane };
+  });
+  const near = (A, B) => !!A && A.length === B.length && A.every((r, i) => r.every((v, j) => typeof v === 'number' ? Math.abs(v - B[i][j]) < 1e-6 : v === B[i][j]));
+  const BF = [[440, 612, 720, 18, true, false, 130], [512, 494, 187.2, 12, false, true, 0], [900.8, 494, 187.2, 12, false, true, 0], [706.4, 376, 187.2, 12, false, true, 0]];
+  const FD = [[350, 612, 900, 18, true, false, 130]];
+  todo('M2-STG-00a: getPlatforms() builds the stage from STAGES[currentStage].main.w and .plats ({ dx, dy, w }: dx from the main stage\'s left edge, dy above its top): battlefield and fd give exactly today\'s platforms; a new STAGES entry "test" (main w 600, one platform dx 100 dy 150 w 120) gives main x 500 y 612 w 600 and a soft platform x 600 y 462 w 120 h 12, and 300 updates on it stay finite',
+    !!R && near(R.bf, BF) && near(R.fd, FD) && near(R.T, [[500, 612, 600, 18, true, false], [600, 462, 120, 12, false, true]]) && R.sane, JSON.stringify(R));
+}
+
+// ---------- 275. ROADMAP M3-ART-04b: KEYS-screen quality button and settings.quality "auto" (after M3-ART-04a) ----------
+// Measured at 8237eeb: no #c-quality button, no qualityTick(); "auto" does not exist yet (part a adds the setting). Spec: c-quality cycles
+// high -> low -> auto, calls resize(); qualityTick(ms) gets the work time of every rendered frame from loop() (performance.now() around
+// update + render); in "auto" lowQuality() turns true when the 95th percentile of the last 120 frames is > 15 ms and false again after 600
+// frames in a row < 10 ms.
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); g.opt('openMenu')(); g.tapBtn('m-controls');
+    const seq = [g.settings.quality]; for (let i = 0; i < 3; i++) { g.tapBtn('c-quality'); seq.push(g.settings.quality + ':' + g.el('c-quality').textContent + ':' + g.canvas.width); }
+    const inNav = (g.opt('MENU_ITEMS') || {}).controls.includes('c-quality');
+    const tick = g.opt('qualityTick'), low = g.opt('lowQuality');
+    g.settings.quality = 'auto'; g.opt('resize')();
+    for (let i = 0; i < 119; i++) tick(20); const at119 = low(); tick(20); const at120 = low(), w120 = g.canvas.width;
+    for (let i = 0; i < 599; i++) tick(5); const at599 = low(); tick(5); const at600 = low(), w600 = g.canvas.width;
+    const g2 = boot(1280, 720, { noStart: true }); g2.settings.quality = 'high'; for (let i = 0; i < 200; i++) g2.opt('qualityTick')(30); const highStays = !g2.opt('lowQuality')();
+    const g3 = boot(1280, 720, { noStart: true }); g3.settings.quality = 'auto'; let T = 0; const P0 = globalThis.performance;
+    globalThis.performance = { now: () => (T += 20) };
+    try { for (let i = 0; i < 130; i++) g3.opt('loop')(i * 16.7); } finally { globalThis.performance = P0; }
+    const loopLow = g3.opt('lowQuality')();
+    return { seq, inNav, at119, at120, w120, at599, at600, w600, highStays, loopLow };
+  });
+  todo('M3-ART-04b: the KEYS screen\'s c-quality button cycles settings.quality high -> low -> auto -> high, shows "Quality: High / Low / Auto" and resizes (canvas 1280 wide on Low, 2560 on High) and is in MENU_ITEMS.controls; with "auto", qualityTick(ms) x 120 at 20 ms turns lowQuality() true on the 120th (not the 119th) and the canvas to 1280; 600 ticks in a row at 5 ms turn it false (not 599) and the canvas back to 2560; with "high" 200 ticks at 30 ms never turn it low; loop() feeds qualityTick its work time (performance.now() stepping 20 ms: low after 130 loops)',
+    !!R && R.seq[0] === 'high' && R.seq[1] === 'low:Quality: Low:1280' && R.seq[2] === 'auto:Quality: Auto:2560' && R.seq[3] === 'high:Quality: High:2560' && R.inNav
+    && !R.at119 && R.at120 && R.w120 === 1280 && R.at599 && !R.at600 && R.w600 === 2560 && R.highStays && R.loopLow, JSON.stringify(R));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

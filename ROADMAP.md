@@ -1463,7 +1463,7 @@ done when: browser-check shows the overlay with a simulated network.
 ## M2 engineering prerequisites
 
 ### M2-ENG-01 Module split (owner decision 2)
-status: TODO
+status: BLOCKED owner: the edit pipeline changes index.html only, so the implementer cannot create src/ modules (apply-edits.yml is owner-only); options in REVIEW "Needs owner" (spec run deca1ce)
 area: eng   deps: M1-ENG-02, M1-ENG-03   size: XL
 why: At 16 fighters the single file will pass 10,000 lines. Edits by unique-snippet search will collide, and the blanking risk grows with file size. The owner ruled: split before the roster passes 6 and before online work, with a harness update by the reviewer in the same cycle.
 spec: Native ES modules with no build step: `index.html` loads `src/main.js` via `<script type="module">`. Suggested layout: `src/sim/` (physics, states, hit, grab, ledge, cpu), `src/data/` (fighters/*.js, stages/*.js, items/*.js, attacks.js), `src/render/`, `src/audio/`, `src/input/`, `src/ui/`. The sim modules import nothing from render, audio or ui. The harness imports `src/sim/` directly in Node (ESM) instead of evaluating `index.html`. `tools/check.sh` is rewritten for the new layout: each module parses, no module is empty, the total line count doesn't shrink > 10%, and every core export exists. The guard workflow restores the whole `src/` tree, not only `index.html`. The Pages deploy includes `src/`. DEV_RULES rule zero extends to every file under `src/`.
@@ -1480,7 +1480,7 @@ done when: Stick, Brick and Zip are converted with no change to the golden frame
 
 ### M2-ENG-03 Projectile system
 status: TODO
-area: eng   deps: M2-ENG-01, M0-ATK-03   size: L
+area: eng   deps: M0-ATK-03  (M2-ENG-01 dropped at spec run deca1ce: the projectile core goes into index.html first; next for Harper as M2-ENG-03a)   size: L
 why: Volt, Shade, Hook, Mimic, Glitch and several items need projectiles. None exist.
 spec: `projectiles[]` in the sim state with: owner, position, velocity, gravity, lifetime, hitbox circle(s), damage/KB fields, flags (`reflectable`, `absorbable`, `clanks`, `pierce`, `destroyOnHit`, `ground: 'stop'|'bounce'|'destroy'`). Projectiles clank with other projectiles and with hitboxes by Melee rules [verify]. Reflection (by reflector moves or powershield) flips the owner and the velocity and multiplies damage by the reflector's factor. A cap of 32 live projectiles.
 done when: tests: a dummy projectile travels, hits, gets blocked, gets powershield-reflected, clanks with another projectile, and is destroyed at its lifetime end. Fuzz with projectiles stays clean.
@@ -1773,15 +1773,15 @@ done when: a list of chains by pair and percent range in the GDD.
 Owner decision 4: the 6 Melee tournament layouts under original names, plus 4 hazard stages. Each stage item's done when includes: platform geometry within ±2% of the reference proportions (scaled to our world); blast zones in the stage file; a music track (M3-AUD-02); Hard CPU recovers from ≥ 100/108 spots below the lip (as the current stage-body test); browser-check renders at all sizes; the perf budget (G7); a stage-select thumbnail rendered from the geometry. Stage geometry lives in a data file per stage (M2-ENG-01 layout).
 
 ### M2-STG-00 Stage system: per-stage blast zones, camera bounds, spawn points, ledges
-status: TODO
-area: stage   deps: M2-ENG-01   size: L
+status: TODO (spec run deca1ce: done inside index.html ahead of M2-ENG-01, see deps; part a = Backlog 129 [READY], section 274: geometry from STAGES[id].main / .plats; part b = per-stage spawns / respawns, part c = a moving platform + dummy-stage fuzz: next for Harper)
+area: stage   deps: -  (was M2-ENG-01; reviewer, spec run deca1ce: owner decision 2 needs the split only before the roster passes 6 and before online work, and the split waits on the edit pipeline, see REVIEW "Needs owner")   size: L
 why: Blast zones are global constants. The camera is fixed. Every stage needs its own blast zones, camera bounds, 4 spawn points, 4 respawn points, ledge definitions (which edges are grabbable), and moving or changing parts.
 spec: A stage file format: `{ id, name, main: { x, y, w, depth, ledges: [L, R] }, platforms: [{ x, y, w, soft, motion? }], blast: { left, right, top, bottom }, camera: { left, right, top, bottom }, spawns[4], respawns[4], hazards[], music, background }`. `motion` is a deterministic function of frame number only (for M4). Walls of the main body can be sloped or vertical; ledges only at the top corners.
 done when: Battlefield and FD are converted with no test changes. A dummy stage with a moving platform runs in the fuzz.
 
 ### M2-STG-01 Rename Battlefield and Final Destination
-status: TODO
-area: legal   deps: M2-STG-00   size: S
+status: TODO (spec run deca1ce: Backlog 128 [READY], section 273: "Proving Grounds" / "Last Stand", ids unchanged)
+area: legal   deps: -  (was M2-STG-00: the names already live in STAGES[id].name)   size: S
 why: Owner decisions 4 and 13: no Nintendo trademarks in player-facing text.
 spec: Battlefield → "Proving Grounds", Final Destination → "Last Stand" (placeholder names, the reviewer may pick others that aren't trademarks of anyone [check]). Internal ids may stay `battlefield` and `fd`. Settings migration keeps saved choices.
 done when: grep of the rendered DOM and canvas text (browser-check) finds no "Battlefield" or "Final Dest". Saved `settings.stage` still loads.
@@ -2545,7 +2545,7 @@ spec: Top KO: 75% star KO, 25% screen KO (seeded; presentation, but the choice m
 done when: test: the stock loss frame is identical for all 3 KO types.
 
 ### M3-ART-04 Low-quality mode
-status: TODO (spec run 14baf7e: part a = [READY] Backlog 127, section 272: settings.quality, low = particles x 0.25, no trails, no blood, dpr 1; done-when refined (owner decision 33) to per-effect measures instead of a draw-call ratio; part b = KEYS-screen button + auto switching, next for Harper) Earlier: TODO
+status: TODO (spec run deca1ce: part b = Backlog 130 [READY], section 275: KEYS-screen c-quality button, qualityTick / auto p95 > 15 ms -> low, 600 frames < 10 ms -> high) (spec run 14baf7e: part a = [READY] Backlog 127, section 272: settings.quality, low = particles x 0.25, no trails, no blood, dpr 1; done-when refined (owner decision 33) to per-effect measures instead of a draw-call ratio; part b = KEYS-screen button + auto switching, next for Harper) Earlier: TODO
 area: perf   deps: M1-PERF-01   size: S
 why: Owner decision 13.
 spec: `settings.quality` high/low/auto. Low: no blood, no trails, particles ×0.25, no parallax, no decal baking, `dpr` capped at 1. Auto switches to low when the p95 frame time > 15 ms for 2 s, and back to high when < 10 ms for 10 s.
@@ -2830,7 +2830,7 @@ spec: List every player-facing string (title, menus, README, page `<title>`, man
 done when: a grep-based test over the built page text and README finds no "Smash", "Nintendo", "Battlefield", "Final Destination", "Fox", "Falco", "Marth", "Jigglypuff", "Pokémon" or other listed names except in the disclaimer line.
 
 ### M4-LEGAL-02 License and credits
-status: TODO
+status: BLOCKED owner: license choice (MIT / GPL-3.0 / all rights reserved), listed in REVIEW "Needs owner" at spec run deca1ce
 area: legal   deps: -   size: S
 why: The repo has no license file [verify]. Releasing on itch.io without a license leaves rights unclear for contributors and players.
 spec: The owner picks a license (BLOCKED on an owner decision; the reviewer lists options: MIT, GPL-3.0, all rights reserved). Add `LICENSE` and a credits screen entry (M3-UI-07).
