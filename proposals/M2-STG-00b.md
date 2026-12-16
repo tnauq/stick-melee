@@ -17,3 +17,5 @@ const RESPAWN_POINTS = [-70, 70, -25, 25];   // M1-EDGE-18: respawn x offsets fr
 function respawn(p) {
   const main = platforms[0], cx = main.x + main.w / 2, n = RESPAWN_POINTS.length, i0 = p.id % n;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-16T02:18:24-06:00 OK (2 anchors unique, M2-STG-00b is TODO)
