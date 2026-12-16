@@ -1,3 +1,8 @@
+## 2026-12-16T06:17:28-06:00 [IMPLEMENT] M2-STG-00a
+- Moved stage main width and soft platforms into STAGES data; getPlatforms reads them with no stage-name branches
+- TODO: M2-STG-00a: battlefield / fd golden lists within 1e-6; a test stage built from data; 300 updates finite
+- Deviation: none
+
 ## 2026-12-16T03:31:29-06:00 [REVIEW] verify run, reviewed 08f05e8
 - Health OK: index.html 3598 lines, unchanged; `REVIEWER=1 bash tools/check.sh` OK; tests 842/842, todo 0/17. No DEV_RULES violations (87d0681 is the owner decision 39 record).
 - No landed items and no rejected edit files; nothing verified or failed.
