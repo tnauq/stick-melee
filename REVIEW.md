@@ -1,27 +1,28 @@
 # Stick Melee Review
-Reviewed commit: 063a3a3   Review time: 2026-12-16T06:33:00-06:00   Run: verify
-Last spec run: 30ee13b
-Health: OK (index.html 3590 lines, was 3598; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 842/842 before promotion, 843/843 after (node tests/sim.js; todo 0/16)
-Roadmap: M0 49/50, M1 128/129, M2 1/70, M3 4/64, M4 1/34, M5 1/18, P 0/10
-DEV_RULES violations since 08f05e8: none (only the implementer edit file 8271297 and its apply 7917709).
-Seam finding: item 60's B-reverse window (`p.bRevT`) survives endAttack and turns the next move around (measured, section 278): Backlog 131.
+Reviewed commit: c188536 (index.html as of e518753)   Review time: 2026-12-16T08:45:00-06:00   Run: spec
+Last spec run: c188536
+Health: OK (index.html 3591 lines, was 3590; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 846/846 after promoting 3 lines (843/843 before; node tests/sim.js; todo 0/16: items 61, 62, 66-69 and [READY] 127, 130, 132-135, 138-141)
+Roadmap: M0 49/50, M1 128/129, M2 1/70, M3 4/64, M4 1/34, M5 1/18, P 0/10 (M1-ENG-02 and M2-STG-00 stay open: parts f / c-e left)
+DEV_RULES violations since 063a3a3: none (commits since: implementer edit files abf2f73 / 6afc01e, their applies d2225c8 / 65c9671, CI state commits; no other commits).
+Seam check (diff 30ee13b..e518753, items 64 / 51 / 65 as one change): no interaction found. Item 65's spawn loop and item 61's endLedge block 7 change different lines of resetPositions (61's SEARCH still occurs once); item 51's carried-over hitstun (slow landing) leaves no `landing` action and the fuzz sections 242 / 251 / 252 / 259 stay at 0; KO table (section 19) unchanged (fsmash 100 % bf). Every SEARCH text of open items and [READY] items re-checked with `grep -cF` at c188536: each occurs once or quotes the item it comes after.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 51 M1-ENG-02e | RESPECIFIED (spec run 30ee13b), back in Lucas's lane | measured on a copy with its 4 blocks: brick > stick 4 / 12, stick > brick 6 / 12 combos (section 239) because the Melee landing rule ends the victim's hitstun 4-6 updates before the CPU's nair arrives; per-percent map: brick > stick combos only at 45-50 %, stick > brick only at 55 %, brick > brick never, the other 6 pairs unchanged. Block 5 sets those 3 DTC_RANGE entries to -1; section 239 now checks whichever table the code has; with 5 blocks 842 / 842 and both 02e TODO lines pass |
-| 61 M1-ENG-02f | OPEN (rejected once, 2026-12-16 01:21, copy error) | spec anchor good (`grep -cF` 1 at 30ee13b); resubmit as written |
-| 62 M0-INPUT-03c | OPEN | no edit file yet; lane idle in the last implementer run (STATE.md) |
-| 64 M2-STG-00a | VERIFIED (7917709) | diff matches both spec blocks (STAGES main.w / plats; getPlatforms has no stage-name branch); section 274 TODO passed (battlefield / fd golden values, test stage, 300 updates) and is now a check() |
-| 63 M2-STG-01 | VERIFIED (f1b4dfc) | (verify run d2dc634) |
-| draft M2-STG-00b | REVIEWED -> item 65 | proposals/done/M2-STG-00b.md: 4 spawns per stage (the draft had 2), offsets from the main stage's centre; RESPAWN_POINTS kept as the default (section 169 reads it) |
+| 51 M1-ENG-02e | VERIFIED (d2225c8) | diff = the 5 spec blocks exactly (LAND_CANCEL_SPEED / endHitstun above onLand, the fast-landing line, `p.hitstun === 0` on the landing action, `kbSpeed` in simStep's `was`, DTC_RANGE 3 x -1); no test-only code; section 259's 2 TODO lines passed and are now check(); section 239 (M1-CPU-07c) passes |
+| 65 M2-STG-00b | VERIFIED (65c9671) | diff = the 6 spec blocks (spawns on both stages, resetPositions' forEach by slot from the centre, respawn's RP with RESPAWN_POINTS default); section 276 TODO passed (656 / 944, 620 / 980, test-stage spawns / respawns, fd -70) and is now a check() |
+| 61 M1-ENG-02f | OPEN (rejected once 01:21, copy error) | not resubmitted in the last 2 implementer runs; anchors still occur once at c188536 (block 7's piece is on resetPositions' second forEach line, unchanged by item 65): resubmit as written |
+| 62 M0-INPUT-03c | OPEN | no edit file yet (2 runs); 1 block, anchor (2 lines) occurs once |
+| 66 M2-STG-00c | OPEN | its predecessor 65 is verified: Benjamin's next item |
+| draft M4-DET-01a | REJECTED by CI 08:25 (proposals/rejected/) | anchor 2 `function onLand(p) {` is stale (item 51 made it `function onLand(p, was) {`); the draft also had no SEARCH / REPLACE blocks or measured test numbers: redraft (Next for Harper 1) |
+| tests | spec run | 3 new [READY] items with TODO tests (sections 286-288, each TODO-FAIL at c188536; 286 / 287 also pass with their data injected by the harness); section 37's stage-button check now cycles every STAGE_KEYS entry (the new stages add entries) |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 65 (M2-STG-00b), 66 (M2-STG-00c, after 65); Lucas = 61 (M1-ENG-02f), 62 (M0-INPUT-03c), 51 (M1-ENG-02e, respecified: 5 blocks), all `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
-Base: 30ee13b (every SEARCH text of items 51, 61, 62, 64-66 and of [READY] 127, 130-138 was checked with `grep -cF` at 30ee13b: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: item 51 = onLand's first line and 2 non-tumble lines, simStep's `const was` line, the CPU_DTCOMBO line; item 61 = ledgeOptions, applyHit's `victim.ledge` line, startAttack's last lines, respawn's `p.action = null; p.ledge = false;` line, resetPositions' `players.forEach` line, restartMatch; item 62 = actionPose's first `if`; items 64-66 = the STAGES line, getPlatforms, resetPositions' 4 player lines, respawn's RESPAWN_POINTS lines, a new stepPlatforms before simStep, simStep's `impactT` line and landing `onSoft` line. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
+Lanes: Benjamin = 66 (M2-STG-00c), 68 (M2-STG-00d, after 66), 69 (M2-STG-00e, after 68); Lucas = 61 (M1-ENG-02f), 62 (M0-INPUT-03c), 67 (M0-INPUT-03e), all `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
+Base: c188536 (every SEARCH text of items 61, 62, 66-69 and of [READY] 127, 130, 132-135, 138-141 was checked with `grep -cF` at c188536: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: item 61 = ledgeOptions, applyHit's `victim.ledge` line, startAttack's last lines, respawn's `p.action = null; p.ledge = false;` line, resetPositions' second `players.forEach` line, restartMatch; item 62 = actionPose's first `if`; item 67 = the endAttack line; items 66 / 68 / 69 = the STAGES line, getPlatforms, a new stepPlatforms before simStep, simStep's `impactT` line, landing `onSoft` line and ledge-grab loop, the VIEW line, getCamera, koEffects. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-50, 52-60, 63 and 64 are DONE and verified: do not resubmit them. Open this pass: 51, 61, 62, 65, 66.
+Items 1-60, 63-65 are DONE and verified (51 and 65 at spec run c188536): do not resubmit them. Open this pass: 61, 62, 66, 67, 68, 69.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -228,24 +229,7 @@ Items 1-50, 52-60, 63 and 64 are DONE and verified: do not resubmit them. Open t
 
 ### 50. M3-SAVE-01b: DONE 7d57b97 (verified at verify run 51ca586; do not resubmit) - saveData in sm.save
 
-### 51. M1-ENG-02e: the hit family's exit endHitstun(p); landing ends a non-tumble hitstun, and 3 CPU down-throw follow-ups that no longer combo are switched off (ROADMAP M1-ENG-02 part 2, hit family; Harper's draft proposals/done/M1-ENG-02e.md, rewritten at spec run 98b8490; section 259; **respecified at spec run 30ee13b: 5 blocks, submit as written below**)
-Rejected twice with 4 blocks: section 239 (M1-CPU-07c) failed. Measured at 30ee13b on a copy with blocks 1-4: with the Melee landing rule a Brick CPU's down-throw + short-hop nair reaches a Stick 4-6 updates after it lands (actionable), so brick > stick combos only at 45-50 %, stick > brick only at 55 %, brick > brick never (25-55 %); the other 6 pairs are unchanged. Block 5 sets those 3 entries of DTC_RANGE to -1 (no follow-up dice; the CPU throws at random), and section 239 now follows whichever table the code has. With all 5 blocks: 842 / 842, both `M1-ENG-02e:` TODO lines pass.
-- Lane: Lucas | After: none (edit sites: onLand's first line and 2 of its non-tumble lines, simStep's `const was = ...` line, the CPU_DTCOMBO line; no line shared with items 61, 62, 64)
-- Why: section 259 at 98b8490: P2 falling onto the stage in non-tumble hitstun 20 gets a 4-frame `landing` action while its hitstun keeps counting (16 on the landing update; actionable only 18 updates later, launched at speed 4 or 0 alike); fuzz (2 stages x 4 seeds x 3000 updates vs a level 9 CPU): hitstun under a `landing` action on 401 player-updates. Melee (SmashWiki "Hitstun"): a character that touches the ground in non-tumble hitstun with launch speed above 0.5 (= 2.63 ours, x 5.26) enters its normal landing (about 4 frames) and the hitstun is overridden; at 0.5 or less the hitstun carries over to the ground (Falco's pillar combos rely on it). Tumble landings already end in tech / knockdown (unchanged).
-- Change (4 blocks):
-  1. `view/index-07.txt`. SEARCH `function onLand(p, was) {` -> REPLACE with these 3 lines:
-     ```
-     const LAND_CANCEL_SPEED = 2.63;   // M1-ENG-02e (exact): Melee launch speed 0.5 x 5.26 (SmashWiki "Hitstun")
-     function endHitstun(p) { p.hitstun = 0; p.tumble = false; }   // M1-ENG-02e: the hit family's exit (exact name)
-     function onLand(p, was) {
-     ```
-  2. `view/index-07.txt`, onLand (2 spaces). SEARCH `  if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {` -> REPLACE with `  if (p.hitstun > 0 && was.kbSpeed > LAND_CANCEL_SPEED) endHitstun(p);   // M1-ENG-02e: a fast landing ends a non-tumble hitstun (Melee); slower, it carries over` + newline + the SEARCH line unchanged.
-  3. `view/index-07.txt`, onLand (2 spaces). SEARCH `  if (!p.action && p.attackFrame === 0) startAction(p, 'landing', { dur: 4 });` -> REPLACE with `  if (!p.action && p.attackFrame === 0 && p.hitstun === 0) startAction(p, 'landing', { dur: 4 });   // M1-ENG-02e: no landing action under a carried-over hitstun`
-  4. `view/index-10.txt`, simStep (a piece of one line). SEARCH `airdodge: !!(p.action && p.action.type === 'airdodge') };` -> REPLACE with `airdodge: !!(p.action && p.action.type === 'airdodge'), kbSpeed: Math.hypot(p.kbVx || 0, p.kbVy || 0) };   // M1-ENG-02e: launch speed before the landing zeroes kbVy`
-  5. `view/index-08.txt`, the CPU_DTCOMBO line (a piece of one line). SEARCH `DTC_RANGE = { stick: { stick: 50, brick: 55, zip: 75 }, brick: { stick: 50, brick: 55, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };` -> REPLACE with `DTC_RANGE = { stick: { stick: 50, brick: -1, zip: 75 }, brick: { stick: -1, brick: -1, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };` (only the three 55 / 50 / 55 values change to -1; keep the rest of that line, including its comment, as it is)
-- Pitfall: (a) the landing code zeroes `p.kbVy` before onLand runs, so the speed must come from `was.kbSpeed` (block 4), never from `p.kbVy` inside onLand; (b) do not touch the tumble branch above block 2 (it returns before); (c) endHitstun must not zero kbVx / kbVy (Melee: launch speed keeps decaying) and is not called every update; (d) keep `emit('sfx', 'land')` at the end of onLand as it is.
-- Pitfall (block 5): -1, not 0: the CPU code reads `DTC_RANGE[..][..] || DTC_HI`, so a 0 would fall back to 50 and keep the dice.
-- Done when: section 259's two `M1-ENG-02e:` TODO lines pass (the second checks the DTC_RANGE table); section 239 (M1-CPU-07c) passes (fast landing: hitstun 0 and a 4-frame landing on the landing update, actionable within 6 updates; slow landing: hitstun > 0, no landing action; fuzz 0). Sections 242 / 251 / 252 (family invariants), the combo and tuning-target sections and the KO table (section 19) keep passing. G1, G2.
+### 51. M1-ENG-02e: DONE d2225c8 (verified at spec run c188536; do not resubmit) - the hit family's exit endHitstun(p); landing ends a non-tumble hitstun above LAND_CANCEL_SPEED 2.63; 3 DTC_RANGE entries -1
 
 ### 52. M3-SAVE-02b: DONE e838022 (verified at verify run d756ae7; do not resubmit) - "Save file" / "Load file" on the KEYS screen
 
@@ -353,29 +337,7 @@ Rejected twice with 4 blocks: section 239 (M1-CPU-07c) failed. Measured at 30ee1
 - Pitfall: (a) `STAGE_DEPTH` is declared two lines after `STAGES` (a `const`), so it must not be written into STAGES (a load-time ReferenceError): getPlatforms keeps reading it; (b) the platform list order stays main first, then the platforms in the order of `plats` (tests index `platforms()[1..3]`); (c) keep `h: 18` / `h: 12` and `main` / `soft` exactly; (d) the `window.addEventListener('resize', ...)` line after the function stays.
 - Done when: section 274's `M2-STG-00a:` TODO line passes (battlefield / fd golden lists within 1e-6; a test stage built from data; 300 updates finite). Every stage test (blast zones, ledges, platforms, respawn) keeps passing. G1, G2.
 
-### 65. M2-STG-00b: per-stage spawn and respawn points in STAGES (ROADMAP M2-STG-00, part b; Harper's draft proposals/done/M2-STG-00b.md, rewritten at spec run 30ee13b; section 276)
-- Lane: Benjamin | After: M2-STG-00a (blocks 1-2 quote item 64's new STAGES line; edit sites: that line, resetPositions' 4 player lines, respawn's first line and its 2 RESPAWN_POINTS lines; item 61 changes other lines of resetPositions / respawn: no line shared)
-- Why: section 276 at 30ee13b: resetPositions puts P1 / P2 at `main.x + main.w * 0.3` / `0.7` on every stage and respawn uses the global RESPAWN_POINTS [-70, 70, -25, 25]; ROADMAP M2-STG-00: every stage has 4 spawn and 4 respawn points. Battlefield / fd keep today's positions exactly (656 / 944 and 620 / 980): the 4-player spawns 3-4 are estimates (GDD deviations row "Stage data").
-- Change (6 blocks):
-  1. `view/index-01.txt`, item 64's STAGES line (a piece of it). SEARCH `main: { w: 720 }, plats:` -> REPLACE `main: { w: 720 }, spawns: [-144, 144, -72, 72], plats:`
-  2. `view/index-01.txt`, the same line (a piece of it). SEARCH `main: { w: 900 }, plats: [] }` -> REPLACE `main: { w: 900 }, spawns: [-180, 180, -90, 90], plats: [] }`
-  3. `view/index-02.txt`, resetPositions (4 lines, 2 spaces each). SEARCH
-     ```
-       players[0].x = main.x + main.w * 0.3;
-       players[0].y = main.y - 40;
-       players[1].x = main.x + main.w * 0.7;
-       players[1].y = main.y - 40;
-     ```
-     -> REPLACE
-     ```
-       const SP = (STAGES[currentStage] || STAGES.battlefield).spawns || [-0.2 * main.w, 0.2 * main.w], cx = main.x + main.w / 2;   // M2-STG-00b: spawn x offsets from the main stage's centre, by slot
-       players.forEach((p, i) => { p.x = cx + SP[i % SP.length]; p.y = main.y - 40; });
-     ```
-  4. `view/index-09.txt`, respawn's first line. SEARCH `  const main = platforms[0], cx = main.x + main.w / 2, n = RESPAWN_POINTS.length, i0 = p.id % n;` -> REPLACE `  const main = platforms[0], cx = main.x + main.w / 2, RP = (STAGES[currentStage] || {}).respawns || RESPAWN_POINTS, n = RP.length, i0 = p.id % n;   // M2-STG-00b: per-stage respawn points (default RESPAWN_POINTS)`
-  5. `view/index-09.txt`, respawn. SEARCH `  while (k < n && taken.some(x => Math.abs(x - (cx + RESPAWN_POINTS[(i0 + k) % n])) < 40)) k++;` -> REPLACE `  while (k < n && taken.some(x => Math.abs(x - (cx + RP[(i0 + k) % n])) < 40)) k++;`
-  6. `view/index-09.txt`, respawn (a piece of one line). SEARCH `  p.x = cx + RESPAWN_POINTS[(i0 + (k % n)) % n];` -> REPLACE `  p.x = cx + RP[(i0 + (k % n)) % n];`
-- Pitfall: (a) keep `const RESPAWN_POINTS = [-70, 70, -25, 25];` (section 169's M1-EDGE-18 check reads it; it is the default); (b) block 3 replaces all 4 lines; the `players.forEach(p => { p.vx = 0; ...` line below stays as it is; (c) offsets are from the main stage's centre (`main.x + main.w / 2`), not its left edge (plats' dx is from the left edge: different on purpose, as the draft said); (d) do not add `respawns` to battlefield / fd.
-- Done when: section 276's `M2-STG-00b:` TODO line passes (spawns arrays; battlefield 656 / 944, fd 620 / 980 at match start; a test stage's spawns and respawns used; fd respawns at centre - 70). Section 274 (item 64) and the respawn sections (M1-EDGE-18, M1-HIT-08) keep passing. G1, G2.
+### 65. M2-STG-00b: DONE 65c9671 (verified at spec run c188536; do not resubmit) - per-stage spawn and respawn points in STAGES
 
 ### 66. M2-STG-00c: a moving soft platform, a pure function of matchFrames (ROADMAP M2-STG-00, part c; spec run 30ee13b; section 277)
 - Lane: Benjamin | After: M2-STG-00b (block 1 quotes item 64's getPlatforms line; edit sites: that line, the landing line `p.onSoft = !!plat.soft;`, simStep's `impactT` line, a new function before simStep; no other open item touches them)
@@ -399,6 +361,56 @@ Rejected twice with 4 blocks: section 239 (M1-CPU-07c) failed. Measured at 30ee1
 - Pitfall: (a) read `matchFrames` (reset to 0 by restartMatch), never `frame` (it also counts menu updates) or performance.now(); (b) move the platform object in place (q.x / q.y): tests and the CPU keep the `platforms` array, so never rebuild it in stepPlatforms; (c) p.onPlat is an index, not the platform object; (d) carry only players with `p.onGround` (a jumping player leaves it).
 - Done when: section 277's `M2-STG-00c:` TODO line passes (horizontal and vertical platform at x0 / y0 + a * sin(2 PI matchFrames / period); a player standing on it keeps its offset and stays on the ground 240 updates; restartMatch resets it; 3 x 2000 random updates finite). Sections 274 / 276 keep passing. G1, G2, G6 (no Math.random / performance.now in the sim path).
 
+### 67. M0-INPUT-03e: endAttack ends the B-reverse window (ROADMAP M0-INPUT-03, part e; seam finding, spec run 30ee13b; section 278) (moved from Backlog 131 at spec run c188536; SEARCH texts re-checked with `grep -cF` at c188536)
+- Lane: Lucas | After: none (edit site: the endAttack line, view/index-06.txt; no other open item touches it)
+- Why: section 278 at 30ee13b: item 60 (M0-INPUT-03b) sets `p.bRevT = 2` when a keyboard / pad special starts and counts it down only while the player is free; `endAttack` (a hit taken, IASA, landing, a ledge grab) leaves it. A special cut off on its first update keeps bRevT 2, and the next move started with the stick back is turned around one update later: K in the air, the special ended, then left + J = bair, and facing flips to -1 on the next update (the bair becomes a forward hit). Melee: the B-reverse window belongs to the special only.
+- Change (1 block): `view/index-06.txt`, endAttack (a piece of its line). SEARCH `p.chargeMult = 1; p.smashHold = false; }` -> REPLACE `p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }`
+- Pitfall: change only that piece; the comment after the `}` stays. Do not touch the `if (p.bRevT > 0) {` block in controlPlayer.
+- Done when: section 278's `M0-INPUT-03e:` TODO line passes (bair keeps facing +1); section 269 (M0-INPUT-03b B-reverse, facing -1) keeps passing. G1, G2.
+
+### 68. M2-STG-00d: which main-stage ledges can be grabbed, per stage (ROADMAP M2-STG-00, part d; spec run 30ee13b; section 282) (moved from Backlog 136 at spec run c188536; SEARCH texts re-checked with `grep -cF` at c188536)
+- Lane: Benjamin | After: M2-STG-00c (blocks 1-3 quote items 64 / 65's lines as they are now; edit sites: the STAGES line, getPlatforms' `return [{ ... main: true ...` line, simStep's ledge-grab loop; item 66 changes getPlatforms' `.concat(` line below, not this one)
+- Why: section 282 at 30ee13b: simStep's ledge grab tries both top corners of the main stage on every stage; ROADMAP M2-STG-00 asks for "ledge definitions (which edges are grabbable)" (several Melee-style layouts have a wall without a ledge on one side).
+- Change (4 blocks):
+  1. `view/index-01.txt`, the STAGES line (a piece). SEARCH `main: { w: 720 }` -> REPLACE `main: { w: 720, ledges: [true, true] }`
+  2. `view/index-01.txt`, the STAGES line (a piece). SEARCH `main: { w: 900 }` -> REPLACE `main: { w: 900, ledges: [true, true] }`
+  3. `view/index-01.txt`, getPlatforms (item 64's line, a piece). SEARCH `main: true, soft: false, depth: STAGE_DEPTH }]` -> REPLACE `main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }]   // M2-STG-00d: [left, right] grabbable`
+  4. `view/index-10.txt`, simStep's ledge loop (6 spaces). SEARCH `      const occupied = players.some(o => o !== p && o.ledge && ledgeSide(o) === side);` -> REPLACE that line unchanged + newline + `      if (main.ledges && !main.ledges[side < 0 ? 0 : 1]) continue;   // M2-STG-00d: no ledge on this side`
+- Pitfall: (a) block 3's SEARCH ends with `}]` and nothing after it on that line is changed (the `.concat(` line below stays as items 64 / 66 left it); (b) `continue` (not `return`): the loop is a `for (const side of [-1, 1])`; (c) the CPU's recovery still aims at the stage edge; a stage without a ledge gets its CPU tuning with that stage (M2-STG-02..10).
+- Done when: section 282's `M2-STG-00d:` TODO line passes; sections 274 / 276 / 277 and every ledge section keep passing. G1, G2.
+
+### 69. M2-STG-00e: per-stage camera bounds (ROADMAP M2-STG-00, part e; spec run 30ee13b; section 284) (moved from Backlog 137 at spec run c188536; SEARCH texts re-checked with `grep -cF` at c188536)
+- Lane: Benjamin | After: M2-STG-00d (chained for the lane only: its sites (the VIEW line, getCamera's 3 lines, koEffects' 3 lines) are touched by no other open item)
+- Why: section 284 at 30ee13b: getCamera() and koEffects() read the global VIEW { x: 200, y: 120, w: 1200, h: 675 } on every stage; ROADMAP M2-STG-00 asks for camera bounds per stage (the Melee layouts M2-STG-02..10 differ in size; the dynamic camera is M3-ENG-02).
+- Change (3 blocks):
+  1. `view/index-01.txt`. SEARCH `const VIEW = { x: 200, y: 120, w: 1200, h: 675 };` -> REPLACE with that line unchanged plus `function stageView() { return (STAGES[currentStage] && STAGES[currentStage].camera) || VIEW; }   // M2-STG-00e (exact name): the stage's camera bounds, default VIEW`
+  2. `view/index-01.txt`, getCamera (3 lines, 2 spaces each). SEARCH
+     ```
+       const s = Math.min(cssW / VIEW.w, cssH / VIEW.h);
+       const ox = (cssW - VIEW.w * s) / 2 - VIEW.x * s;
+       const oy = (cssH - VIEW.h * s) / 2 - VIEW.y * s;
+     ```
+     -> REPLACE
+     ```
+       const V = stageView(), s = Math.min(cssW / V.w, cssH / V.h);   // M2-STG-00e
+       const ox = (cssW - V.w * s) / 2 - V.x * s;
+       const oy = (cssH - V.h * s) / 2 - V.y * s;
+     ```
+  3. `view/index-09.txt`, koEffects (3 lines, 2 spaces each). SEARCH
+     ```
+       const x = Math.max(VIEW.x + 30, Math.min(VIEW.x + VIEW.w - 30, p.x));
+       const y = Math.max(VIEW.y + 30, Math.min(VIEW.y + VIEW.h - 30, p.y));
+       const ang = Math.atan2((VIEW.y + VIEW.h / 2) - y, (VIEW.x + VIEW.w / 2) - x);
+     ```
+     -> REPLACE
+     ```
+       const V = stageView(), x = Math.max(V.x + 30, Math.min(V.x + V.w - 30, p.x));   // M2-STG-00e
+       const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
+       const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
+     ```
+- Pitfall: (a) `STAGES` and `currentStage` are declared below VIEW, but stageView() only runs later (inside functions), so the order is fine; do not move VIEW; (b) battlefield / fd get no `camera` (they use VIEW): no change to the STAGES line.
+- Done when: section 284's `M2-STG-00e:` TODO line passes; section 12 (camera fits the stage on every screen) keeps passing. G1, G3 (`node tools/browser-check.js`).
+
 ## Needs owner
 1. M2-ENG-01: ANSWERED and DONE on the pipeline side 2026-12-15 (owner decision 37): edit files may target src/*.js (`FILE:` lines, edits/README.md); the harness / check.sh module rules come with the M2-ENG-01 spec.
 2. M4-LEGAL-02: ANSWERED 2026-12-15 (owner decision 38: MIT, LICENSE added; a ~$5 supporter cosmetic on the Steam version only, new item M5-REL-01b).
@@ -418,12 +430,7 @@ Rejected twice with 4 blocks: section 239 (M1-CPU-07c) failed. Measured at 30ee1
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 10** (spec run 30ee13b). Order for freshness: 131, 132, 133, 134, 137 (no open item touches their lines), then 127, 130, then 135, 138, 136 (they quote or follow an item not landed yet).
-131. [READY] M0-INPUT-03e: endAttack ends the B-reverse window (ROADMAP M0-INPUT-03, part e; seam finding, spec run 30ee13b; section 278). Lane when assigned: Lucas | After: none (edit site: the endAttack line, view/index-06.txt; no open item touches it).
-- Why: section 278 at 30ee13b: item 60 (M0-INPUT-03b) sets `p.bRevT = 2` when a keyboard / pad special starts and counts it down only while the player is free; `endAttack` (a hit taken, IASA, landing, a ledge grab) leaves it. A special cut off on its first update keeps bRevT 2, and the next move started with the stick back is turned around one update later: K in the air, the special ended, then left + J = bair, and facing flips to -1 on the next update (the bair becomes a forward hit). Melee: the B-reverse window belongs to the special only.
-- Change (1 block): `view/index-06.txt`, endAttack (a piece of its line). SEARCH `p.chargeMult = 1; p.smashHold = false; }` -> REPLACE `p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }`
-- Pitfall: change only that piece; the comment after the `}` stays. Do not touch the `if (p.bRevT > 0) {` block in controlPlayer.
-- Done when: section 278's `M0-INPUT-03e:` TODO line passes (bair keeps facing +1); section 269 (M0-INPUT-03b B-reverse, facing -1) keeps passing. G1, G2.
+**[READY] count: 10** (spec run c188536: 131 / 136 / 137 moved into the pass as items 67-69; new 139-141). Order for freshness: 132, 133, 134, 127, 139, 140, 141 (no open item touches their lines), then 130, then 135, 138 (they quote an item not landed yet).
 132. [READY] M4-LEGAL-01a: no Nintendo mark in player-facing text; the page title without "Low TTK" (ROADMAP M4-LEGAL-01, part a; spec run 30ee13b; section 279). Lane when assigned: Lucas | After: none (edit sites: the `<title>` line, view/index-01.txt; the `gc:` line of PAD_LAYOUTS, view/index-08.txt; no open item touches them).
 - Why: section 279 at 30ee13b: the title screen's pad-layout button shows "GameCube" (PAD_LAYOUTS.gc.name), a Nintendo mark; the page `<title>` says "Stick Melee - Low TTK Platform Fighter" although owner decision 16 replaced the low time-to-kill pillar. Every other player-facing name is clean (stages renamed by M2-STG-01). The game's own name is the owner's call (REVIEW "Needs owner" 3), so "Stick Melee" stays.
 - Change (2 blocks):
@@ -467,36 +474,6 @@ Rejected twice with 4 blocks: section 239 (M1-CPU-07c) failed. Measured at 30ee1
   4. `view/index-11.txt`, render (2 spaces). SEARCH `  drawEffects();` -> REPLACE `  drawEffects();` + newline + `  projectiles.forEach(q => { const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: placeholder art (a square of the owner's colour)`
 - Pitfall: (a) `owner` stores the player's id (a number), not the player object (plain data for M4 rollback); (b) gravity is added to vy before the move, as for players (section 281's y 293.75 after 10 updates depends on it); (c) stepProjectiles reassigns `projectiles` (a `let`): never keep a copy of the array elsewhere; (d) no Math.random in this code (G6).
 - Done when: section 281's `M2-ENG-03a:` TODO line passes. G1, G2, G6.
-137. [READY] M2-STG-00e: per-stage camera bounds (ROADMAP M2-STG-00, part e; spec run 30ee13b; section 284). Lane when assigned: Lucas | After: none (edit sites: the VIEW line and getCamera's 3 lines, view/index-01.txt; koEffects' 3 lines, view/index-09.txt; no open item touches them; item 64 changes other lines of view/index-01.txt).
-- Why: section 284 at 30ee13b: getCamera() and koEffects() read the global VIEW { x: 200, y: 120, w: 1200, h: 675 } on every stage; ROADMAP M2-STG-00 asks for camera bounds per stage (the Melee layouts M2-STG-02..10 differ in size; the dynamic camera is M3-ENG-02).
-- Change (3 blocks):
-  1. `view/index-01.txt`. SEARCH `const VIEW = { x: 200, y: 120, w: 1200, h: 675 };` -> REPLACE with that line unchanged plus `function stageView() { return (STAGES[currentStage] && STAGES[currentStage].camera) || VIEW; }   // M2-STG-00e (exact name): the stage's camera bounds, default VIEW`
-  2. `view/index-01.txt`, getCamera (3 lines, 2 spaces each). SEARCH
-     ```
-       const s = Math.min(cssW / VIEW.w, cssH / VIEW.h);
-       const ox = (cssW - VIEW.w * s) / 2 - VIEW.x * s;
-       const oy = (cssH - VIEW.h * s) / 2 - VIEW.y * s;
-     ```
-     -> REPLACE
-     ```
-       const V = stageView(), s = Math.min(cssW / V.w, cssH / V.h);   // M2-STG-00e
-       const ox = (cssW - V.w * s) / 2 - V.x * s;
-       const oy = (cssH - V.h * s) / 2 - V.y * s;
-     ```
-  3. `view/index-09.txt`, koEffects (3 lines, 2 spaces each). SEARCH
-     ```
-       const x = Math.max(VIEW.x + 30, Math.min(VIEW.x + VIEW.w - 30, p.x));
-       const y = Math.max(VIEW.y + 30, Math.min(VIEW.y + VIEW.h - 30, p.y));
-       const ang = Math.atan2((VIEW.y + VIEW.h / 2) - y, (VIEW.x + VIEW.w / 2) - x);
-     ```
-     -> REPLACE
-     ```
-       const V = stageView(), x = Math.max(V.x + 30, Math.min(V.x + V.w - 30, p.x));   // M2-STG-00e
-       const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
-       const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
-     ```
-- Pitfall: (a) `STAGES` and `currentStage` are declared below VIEW, but stageView() only runs later (inside functions), so the order is fine; do not move VIEW; (b) battlefield / fd get no `camera` (they use VIEW): no change to the STAGES line.
-- Done when: section 284's `M2-STG-00e:` TODO line passes; section 12 (camera fits the stage on every screen) keeps passing. G1, G3 (`node tools/browser-check.js`).
 127. [READY] M3-ART-04a: settings.quality; "low" = particles x 0.25, no trails, no blood, dpr 1 (ROADMAP M3-ART-04, part a; spec run 14baf7e; section 272). Lane when assigned: Lucas | After: none (edit sites: SETTINGS_DEFAULTS, sanitizeSettings, flashMode's line, spawnParticles, spawnBlood, resize, render's trail line; no open item touches them).
 - Why: section 272 at 14baf7e: there is no `settings.quality`; the same fsmash hit at 120 % spawns 17 particles and 25 blood drops at any setting, and resize() always uses dpr 2 (canvas 2560 wide at 1280 CSS px). ROADMAP M3-ART-04 (owner decision 13): a low-quality mode for slow phones. Its done-when "≥ 40 % fewer draw calls" is refined (owner decision 33) to measuring each effect the setting removes, since the stick figures dominate the draw calls. Auto switching and the KEYS-screen button are part b.
 - Change (7 blocks):
@@ -570,15 +547,48 @@ Rejected twice with 4 blocks: section 239 (M1-CPU-07c) failed. Measured at 30ee1
   4. `view/index-12.txt`, the match-end line (a piece of item 133's text). SEARCH `'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]);` -> REPLACE `'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k];`
 - Pitfall: (a) `moves` is not in SAVE_STATS (it is an object per fighter, not a number): sanitizeSave builds it separately (block 3); (b) block 1 goes after the guard `if (p.attackFrame > 0 || ...) return;`, so a refused start is not counted; (c) the jab -> jab2 chain calls startAttack for jab2: counted as jab2 (intended).
 - Done when: section 285's `M3-STAT-01e:` TODO line passes; sections 258 / 262-265 / 280 keep passing. G1, G8.
-136. [READY] M2-STG-00d: which main-stage ledges can be grabbed, per stage (ROADMAP M2-STG-00, part d; spec run 30ee13b; section 282). Lane when assigned: Benjamin | After: M2-STG-00c (blocks 1-3 quote items 64 / 65's new lines; edit sites: the STAGES line, getPlatforms' `return [{ ... main: true ...` line, simStep's ledge-grab loop).
-- Why: section 282 at 30ee13b: simStep's ledge grab tries both top corners of the main stage on every stage; ROADMAP M2-STG-00 asks for "ledge definitions (which edges are grabbable)" (several Melee-style layouts have a wall without a ledge on one side).
-- Change (4 blocks):
-  1. `view/index-01.txt`, the STAGES line (a piece). SEARCH `main: { w: 720 }` -> REPLACE `main: { w: 720, ledges: [true, true] }`
-  2. `view/index-01.txt`, the STAGES line (a piece). SEARCH `main: { w: 900 }` -> REPLACE `main: { w: 900, ledges: [true, true] }`
-  3. `view/index-01.txt`, getPlatforms (item 64's line, a piece). SEARCH `main: true, soft: false, depth: STAGE_DEPTH }]` -> REPLACE `main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }]   // M2-STG-00d: [left, right] grabbable`
-  4. `view/index-10.txt`, simStep's ledge loop (6 spaces). SEARCH `      const occupied = players.some(o => o !== p && o.ledge && ledgeSide(o) === side);` -> REPLACE that line unchanged + newline + `      if (main.ledges && !main.ledges[side < 0 ? 0 : 1]) continue;   // M2-STG-00d: no ledge on this side`
-- Pitfall: (a) block 3's SEARCH ends with `}]` and nothing after it on that line is changed (the `.concat(` line below stays as items 64 / 66 left it); (b) `continue` (not `return`): the loop is a `for (const side of [-1, 1])`; (c) the CPU's recovery still aims at the stage edge; a stage without a ledge gets its CPU tuning with that stage (M2-STG-02..10).
-- Done when: section 282's `M2-STG-00d:` TODO line passes; sections 274 / 276 / 277 and every ledge section keep passing. G1, G2.
+139. [READY] M2-STG-03a: "Dream Fields", Melee's Dream Land layout as stage data (ROADMAP M2-STG-03, part a; spec run c188536; section 286). Lane when assigned: Benjamin or Lucas | After: none (edit site: a new line above `const STAGE_KEYS = Object.keys(STAGES);`, view/index-01.txt; no open item touches that line; item 140 inserts above the same line: both keep it, so either order works).
+- Why: section 286 at c188536: STAGES has battlefield and fd only. Melee data (SmashWiki "Dream Land N64", community stage-data spreadsheets): main stage edges +-77.27 (154.54 x 5.26 = 812.8 wide), blast zones left -255, right 255, top 250, bottom -123 (STAGES `blast` is in Melee units, like battlefield's), side platforms 30.14 high, top platform 51.43 high and 38.04 wide. Heights use the factor our battlefield platforms already use (118 / 27.2 = 4.338): side dy 131, top dy 223; widths x 5.26, made symmetric: side 160 at dx 84 / 568.8, top 200 at dx 306.4. Measured with this data injected by the harness: usmash KO 140 % on battlefield -> 160 % here, fsmash 100 -> 105 (ROADMAP's ">= 15 %" was an estimate; Melee's zones give +14 %: GDD deviations row added).
+- Change (1 block): `view/index-01.txt`. SEARCH `const STAGE_KEYS = Object.keys(STAGES);` -> REPLACE with these 2 lines:
+  ```
+  STAGES.dreamfields = { name: 'Dream Fields', blast: [-255, 255, 250, -123], main: { w: 812.8 }, spawns: [-162, 162, -81, 81], plats: [{ dx: 84, dy: 131, w: 160 }, { dx: 568.8, dy: 131, w: 160 }, { dx: 306.4, dy: 223, w: 200 }] };   // M2-STG-03a: Melee Dream Land layout (SmashWiki; heights x 4.338 as battlefield, widths x 5.26)
+  const STAGE_KEYS = Object.keys(STAGES);
+  ```
+- Pitfall: (a) a separate line ABOVE STAGE_KEYS (so the title Stage button and sanitizeSettings see it); do not edit the long STAGES line (items 66 / 68 quote it); (b) the key is `dreamfields` and the name "Dream Fields": never "Dream Land" (a Nintendo mark, M4-LEGAL-01); (c) no wind yet (part b, hazards toggle).
+- Done when: section 286's `M2-STG-03a:` TODO line passes; sections 37 / 273 / 274 / 276, section 19 and the 100-match fuzz (it runs every STAGE_KEYS entry) keep passing. G1, G2, G3 (`node tools/browser-check.js`: the stage fits the screen).
+140. [READY] M2-STG-04a: "Fountain Steps", Melee's Fountain of Dreams layout as stage data, side platforms still (ROADMAP M2-STG-04, part a; spec run c188536; section 287). Lane when assigned: Benjamin or Lucas | After: none (edit site: a new line above `const STAGE_KEYS = Object.keys(STAGES);`, view/index-01.txt, as item 139; either order works).
+- Why: section 287 at c188536: no such stage. Melee data (SmashWiki "Fountain of Dreams", stage-data spreadsheets): main edges +-63.35 (126.7 x 5.26 = 666.4), blast [-198.75, 198.75, 202.5, -146.25], top platform 42.75 high, x +-14.25 (w 150, dy 185.5 with the battlefield height factor 4.338), side platforms x 28 .. 49.5 (w 113.1, 13.85 in from each edge: dx 72.9 / 480.4). In Melee the side platforms rise and sink; here they stand still at height 20 (dy 86.8, estimate) until part b gives them `motion` (after item 66).
+- Change (1 block): `view/index-01.txt`. SEARCH `const STAGE_KEYS = Object.keys(STAGES);` -> REPLACE with these 2 lines:
+  ```
+  STAGES.fountain = { name: 'Fountain Steps', blast: [-198.75, 198.75, 202.5, -146.25], main: { w: 666.4 }, spawns: [-133, 133, -67, 67], plats: [{ dx: 72.9, dy: 86.8, w: 113.1 }, { dx: 480.4, dy: 86.8, w: 113.1 }, { dx: 258.2, dy: 185.5, w: 150 }] };   // M2-STG-04a: Melee Fountain of Dreams layout (SmashWiki); side platforms still (motion = part b)
+  const STAGE_KEYS = Object.keys(STAGES);
+  ```
+- Pitfall: as item 139: its own line above STAGE_KEYS; key `fountain`, name "Fountain Steps" (never the Melee name).
+- Done when: section 287's `M2-STG-04a:` TODO line passes; sections 37 / 273 / 274 / 276, section 19 and the 100-match fuzz keep passing. G1, G2, G3.
+141. [READY] M3-STAT-03a: versus records (wins between each pair of fighters) and matches per stage in saveData (ROADMAP M3-STAT-03, part a; spec run c188536; section 288). Lane when assigned: Lucas | After: none (edit sites: sanitizeSave's last 3 lines (`  return out;` + `}` + `let saveData = ...`), view/index-08.txt; showOver's `writeSave(); if (storageFull) ...` piece, view/index-12.txt. Items 133 / 138 change other lines of sanitizeSave and another piece of the match-end line: no SEARCH text shared).
+- Why: section 288 at c188536: saveData counts per fighter only. Melee's "Vs. Records": wins between each pair of fighters and the most-played stages (ROADMAP M3-STAT-03). The Records screen that shows them comes with M3-UI-02.
+- Change (2 blocks):
+  1. `view/index-08.txt`, sanitizeSave's end (3 lines). SEARCH
+     ```
+       return out;
+     }
+     let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)
+     ```
+     -> REPLACE
+     ```
+       const R = raw && typeof raw === 'object' ? raw : {}, num = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+       out.vs = {}; for (const f of FIGHTER_KEYS) out.vs[f] = clean(R.vs && typeof R.vs === 'object' ? R.vs[f] : null);   // M3-STAT-03a: vs[winner][loser] = wins (exact names)
+       out.stages = {}; for (const k of STAGE_KEYS) out.stages[k] = num(R.stages && typeof R.stages === 'object' ? R.stages[k] : 0);   // M3-STAT-03a: matches per stage
+       return out;
+     }
+     let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)
+     ```
+  2. `view/index-12.txt`, showOver (a piece of the match-end line). SEARCH `writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }` -> REPLACE `if (players.some(q => !isCpu(q))) { const w = players.filter(q => q.stocks > 0), l = players.find(q => q.stocks <= 0); if (w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }`
+- Pitfall: (a) block 2 sits inside the existing `if (gameMode !== 'training') {` (training never counts) and must stay before `writeSave()`; (b) count a win only when exactly one player has stocks left (a time-out with both alive counts the stage, no win); (c) `vs` / `stages` are objects, not in SAVE_STATS; (d) use `clean` (it is declared above in sanitizeSave) for each row: it keeps whole counts >= 0 for FIGHTER_KEYS only.
+- Done when: section 288's `M3-STAT-03a:` TODO line passes; sections 250 / 258 / 262-265 (save) keep passing. G1, G8.
+131. M0-INPUT-03e: moved to the pass as item 67 (spec run c188536).
+136. M2-STG-00d: moved to the pass as item 68 (spec run c188536).
+137. M2-STG-00e: moved to the pass as item 69 (spec run c188536).
 125. M3-ART-02a: moved to the pass as item 57 (verify run at d429d94).
 126. M3-ART-02b: moved to the pass as item 58 (verify run at d429d94).
 123. M3-AUD-04a: moved to the pass as item 49 (verify run at 1b01fbb).
@@ -627,11 +637,11 @@ Rejected twice with 4 blocks: section 239 (M1-CPU-07c) failed. Measured at 30ee1
 81. Golden frame data (section 75): regenerated at spec run 523e338, FRAMEDATA_EXPECTED emptied.
 
 ## Next for Harper to draft (in order)
-Copy each anchor line from the view/ chunk, and end every ANCHOR block with a line `>>>>>>> ANCHOR`. Skip any ID already assigned above or [READY] in the Backlog (127-130). Lessons: say exactly how a draft is measured; a family "exit" draft first lists the invariants that fail today.
-1. M4-DET-01a: per-slot CPU streams (`cpuRng[slot]`, mulberry32, seeded at restartMatch from Math.random so the harness stays deterministic) with `cpuRand(c)`; list every `Math.random()` in the sim (31 at 30ee13b: 26 in cpuThink, 2 in onLand, 1 in cpuOosGrab, 2 in simStep's wall / ceiling tech) split into parts of at most 8 blocks, and list the CPU tuning tests (sections 200, 227-239) whose counts can move: the reviewer measures them on the draft.
+Copy each anchor line from the view/ chunk as it is NOW (lines change when items land: `function onLand(p, was) {` since item 51), and end every ANCHOR block with a line `>>>>>>> ANCHOR`. A draft gives its SEARCH / REPLACE blocks and the numbers its test checks, not only anchors. Skip any ID already assigned above or [READY] in the Backlog. Lessons: say exactly how a draft is measured; a family "exit" draft first lists the invariants that fail today.
+1. M4-DET-01a (redraft; CI rejected the 08:25 draft for a stale onLand anchor): per-slot CPU streams (`cpuRng[slot]`, mulberry32, seeded at restartMatch from Math.random so the harness stays deterministic) with `cpuRand(c)`; list every `Math.random()` in the sim (26 in cpuThink, 2 in onLand, 1 in cpuOosGrab, 2 in simStep's wall / ceiling tech at 30ee13b: recount) split into parts of at most 8 blocks, and list the CPU tuning tests (sections 200, 227-239) whose counts can move: the reviewer measures them on the draft.
 2. M2-ENG-03c: projectile vs projectile clank and powershield reflection (ROADMAP M2-ENG-03: "clanks with another projectile", "gets powershield-reflected": owner and vx flip, damage x the reflector's factor). After Backlog 134 / 135: quote their stepProjectiles / projectileHits.
-3. M2-STG-03 "Dream Fields" (Dream Land layout) as data in STAGES (main.w, plats with dx / dy / w, blast, spawns, camera: items 64-66 and Backlog 136 / 137 give the fields); give the Melee numbers (main width, platform heights, blast zones in Melee units x 5.26) with their source.
-4. M2-STG-04 "Fountain Steps" (Fountain of Dreams layout): the same, plus its side platforms moving up and down (item 66's `motion`).
+3. M2-STG-04b: Fountain Steps' side platforms rise and sink (item 66's `motion`, after item 66 and Backlog 140): the two move out of phase, so the motion needs a `phase` (sin(2 PI matchFrames / period + phase)); give the Melee heights / timing with their source or a logged estimate.
+4. M2-STG-03b: Dream Fields wind (ROADMAP M2-STG-03: every 20 s a 4 s wind pushes everyone 1.2 units per frame, alternating sides) behind a `settings.hazards` toggle (default off, competitive), a pure function of matchFrames; after Backlog 139.
 5. M0-INPUT-03d is reviewer work (re-measure tools/latency-check.js after items 59-62): do not draft it.
 
 ## Rules for the implementer

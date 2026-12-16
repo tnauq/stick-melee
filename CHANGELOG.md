@@ -1,3 +1,13 @@
+## 2026-12-16T08:45:00-06:00 [REVIEW] spec run, reviewed c188536
+- Health OK: index.html 3591 lines; `REVIEWER=1 bash tools/check.sh` OK. Tests 846/846 (843 + 3 promoted); todo 0/16.
+- DEV_RULES violations: none (only implementer edit files abf2f73 / 6afc01e, their applies and CI state commits since 063a3a3).
+- VERIFIED: 51 M1-ENG-02e (d2225c8, 5 blocks exactly as specified; section 259 x2 -> check()), 65 M2-STG-00b (65c9671, 6 blocks; section 276 -> check()). ROADMAP M1-ENG-02 / M2-STG-00 statuses updated (parts e / b done).
+- Rejected edit files: none. Rejected draft (by CI): M4-DET-01a, stale `function onLand(p) {` anchor and no SEARCH / REPLACE blocks; back to Harper as Next 1 with the lesson.
+- Seams (30ee13b..e518753): no interaction; every SEARCH text of open and [READY] items re-checked with grep -cF (once, or quotes its predecessor).
+- Assigned: Benjamin = 66 (M2-STG-00c), 68 (M2-STG-00d, from Backlog 136), 69 (M2-STG-00e, from Backlog 137) as a chain; Lucas = 61, 62, 67 (M0-INPUT-03e, from Backlog 131). tools/pass-order.txt rewritten.
+- New [READY]: 139 M2-STG-03a Dream Fields layout (section 286; Melee Dream Land data, KO target refined: usmash >= 1.1 x battlefield, measured 160 vs 140 % with the data injected), 140 M2-STG-04a Fountain Steps layout (section 287), 141 M3-STAT-03a versus records and stage counts in saveData (section 288). [READY] 10/10 (3 new).
+- Tests: section 37's stage-button check cycles every STAGE_KEYS entry (new stages add entries). GDD deviations row for the Melee stage layouts.
+
 ## 2026-12-16T08:28:06-06:00 [IMPLEMENT] M2-STG-00b
 - Added spawns arrays to STAGES for battlefield and fd; resetPositions and respawn use per-stage spawns/respawns (default RESPAWN_POINTS)
 - TODO: M2-STG-00b: spawns arrays; battlefield 656 / 944, fd 620 / 980 at match start; a test stage's spawns and respawns used; fd respawns at centre - 70

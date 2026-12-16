@@ -1551,8 +1551,8 @@ function bootStage(stage, extra = {}) {
 {
   const g0 = boot();
   check('FD: settings.stage defaults to battlefield; STAGES has battlefield and fd', g0.settings.stage === 'battlefield' && !!tryVal(() => g0.opt('STAGES').fd), `stage=${g0.settings.stage}`);
-  const t0 = g0.el('m-stage').textContent; g0.tapBtn('m-stage'); const v1 = g0.settings.stage, t1 = g0.el('m-stage').textContent; g0.tapBtn('m-stage');
-  check('FD: m-stage toggles battlefield -> fd -> battlefield and its label changes', v1 === 'fd' && g0.settings.stage === 'battlefield' && t1.length > 0 && t0 !== t1, `${v1}/${g0.settings.stage} "${t0}" -> "${t1}"`);
+  const t0 = g0.el('m-stage').textContent; g0.tapBtn('m-stage'); const v1 = g0.settings.stage, t1 = g0.el('m-stage').textContent; for (let i = 1; i < g0.opt('STAGE_KEYS').length; i++) g0.tapBtn('m-stage');   // spec run c188536: cycles every STAGE_KEYS entry (M2-STG-03a / 04a add stages)
+  check('FD: m-stage cycles battlefield -> fd -> (every other STAGE_KEYS entry) -> battlefield and its label changes', v1 === 'fd' && g0.settings.stage === 'battlefield' && t1.length > 0 && t0 !== t1, `${v1}/${g0.settings.stage} "${t0}" -> "${t1}"`);
   let g = bootStage('fd'); const pl = g.platforms();
   check('FD: fd = one main platform, 860+ wide, centred', pl.length === 1 && pl[0].main && pl[0].w >= 860 && Math.abs(pl[0].x + pl[0].w / 2 - g.WORLD_W / 2) < 2, pl.map(q => `${q.x.toFixed(0)}+${q.w.toFixed(0)}`).join(' '));
   const ok = p(g, 0).onGround && p(g, 1).onGround && p(g, 0).x < p(g, 1).x;
@@ -7443,13 +7443,13 @@ function acLandAt(fighter, move, L, heavy = false) {
         for (const q of g.players) if (q.hitstun > 0 && q.action && q.action.type === 'landing') bad.landing = (bad.landing || 0) + 1; } }
   } catch (e) { err = e.message; }
   const fn = tryVal(() => boot().opt('endHitstun')), spd = tryVal(() => boot().opt('LAND_CANCEL_SPEED'));
-  todo('M1-ENG-02e: endHitstun(p) exists and LAND_CANCEL_SPEED is 2.63; P2 landing in non-tumble hitstun 20 with launch speed 4 has hitstun 0 and a 4-frame "landing" on the landing update and is actionable within 6 updates; with launch speed 0 its hitstun carries over (> 0 on the landing update, no "landing" action); over 2 stages x 4 seeds x 3000 random updates vs a level 9 CPU no player has hitstun under a "landing" action',
+  check('M1-ENG-02e: endHitstun(p) exists and LAND_CANCEL_SPEED is 2.63; P2 landing in non-tumble hitstun 20 with launch speed 4 has hitstun 0 and a 4-frame "landing" on the landing update and is actionable within 6 updates; with launch speed 0 its hitstun carries over (> 0 on the landing update, no "landing" action); over 2 stages x 4 seeds x 3000 random updates vs a level 9 CPU no player has hitstun under a "landing" action',
     typeof fn === 'function' && spd === 2.63 && !err && !!fast && fast.landAt >= 0 && fast.h === 0 && fast.act === 'landing' && fast.dur === 4 && fast.free >= 1 && fast.free <= 6 &&
     !!slow && slow.landAt >= 0 && slow.h > 0 && slow.act !== 'landing' && !bad.landing, JSON.stringify({ endHitstun: typeof fn, spd, err, fast, slow, fuzz: bad }));
   // Spec run 30ee13b: with the landing rule the CPU's down-throw follow-up no longer combos brick > stick 25-50, stick > brick 51-55 or
   // brick > brick 25-55 (section 239), so item 51 sets those 3 DTC_RANGE entries to -1 (no dice).
   const dtc = tryVal(() => JSON.stringify(boot().opt('DTC_RANGE')));
-  todo('M1-ENG-02e: DTC_RANGE is { stick: { stick: 50, brick: -1, zip: 75 }, brick: { stick: -1, brick: -1, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } } (no down-throw follow-up dice where the landing rule breaks the combo)',
+  check('M1-ENG-02e: DTC_RANGE is { stick: { stick: 50, brick: -1, zip: 75 }, brick: { stick: -1, brick: -1, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } } (no down-throw follow-up dice where the landing rule breaks the combo)',
     dtc === JSON.stringify({ stick: { stick: 50, brick: -1, zip: 75 }, brick: { stick: -1, brick: -1, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } }), dtc);
 }
 
@@ -7839,7 +7839,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { bf, fd, bfSp, fdSp, T, r1, r2, d1, sane: g.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y)) };
   });
   const eq = (A, B) => !!A && A.length === B.length && A.every((v, i) => Math.abs(v - B[i]) < 1e-6);
-  todo('M2-STG-00b: STAGES.battlefield.spawns is [-144, 144, -72, 72] and STAGES.fd.spawns [-180, 180, -90, 90] (x offsets from the main stage\'s centre), and match start still puts P1 / P2 at x 656 / 944 (battlefield) and 620 / 980 (fd), feet 40 above the stage; a STAGES entry "test" with spawns [-200, 250, -60, 60] starts P1 at centre - 200 and P2 at centre + 250, and its respawns [-150, 150, -50, 50] respawn P1 at centre - 150 and P2 at centre + 150; on fd (no respawns) P1 respawns at centre - 70 (RESPAWN_POINTS); 200 updates on the test stage stay finite',
+  check('M2-STG-00b: STAGES.battlefield.spawns is [-144, 144, -72, 72] and STAGES.fd.spawns [-180, 180, -90, 90] (x offsets from the main stage\'s centre), and match start still puts P1 / P2 at x 656 / 944 (battlefield) and 620 / 980 (fd), feet 40 above the stage; a STAGES entry "test" with spawns [-200, 250, -60, 60] starts P1 at centre - 200 and P2 at centre + 250, and its respawns [-150, 150, -50, 50] respawn P1 at centre - 150 and P2 at centre + 150; on fd (no respawns) P1 respawns at centre - 70 (RESPAWN_POINTS); 200 updates on the test stage stay finite',
     !!R && R.bfSp === '[-144,144,-72,72]' && R.fdSp === '[-180,180,-90,90]' && eq(R.bf, [656, 944, R.bf[2], R.bf[2]]) && eq(R.fd, [620, 980, R.fd[2], R.fd[2]]) && Math.abs(612 - 40 - R.bf[2]) < 1e-6
       && eq(R.T, [-200, 250, 40]) && Math.abs(R.r1 + 150) < 1e-6 && Math.abs(R.r2 - 150) < 1e-6 && Math.abs(R.d1 + 70) < 1e-6 && R.sane, JSON.stringify(R));
 }
@@ -8081,6 +8081,84 @@ function acLandAt(fighter, move, L, heavy = false) {
   todo('M3-ART-04b: the KEYS screen\'s c-quality button cycles settings.quality high -> low -> auto -> high, shows "Quality: High / Low / Auto" and resizes (canvas 1280 wide on Low, 2560 on High) and is in MENU_ITEMS.controls; with "auto", qualityTick(ms) x 120 at 20 ms turns lowQuality() true on the 120th (not the 119th) and the canvas to 1280; 600 ticks in a row at 5 ms turn it false (not 599) and the canvas back to 2560; with "high" 200 ticks at 30 ms never turn it low; loop() feeds qualityTick its work time (performance.now() stepping 20 ms: low after 130 loops)',
     !!R && R.seq[0] === 'high' && R.seq[1] === 'low:Quality: Low:1280' && R.seq[2] === 'auto:Quality: Auto:2560' && R.seq[3] === 'high:Quality: High:2560' && R.inNav
     && !R.at119 && R.at120 && R.w120 === 1280 && R.at599 && !R.at600 && R.w600 === 2560 && R.highStays && R.loopLow, JSON.stringify(R));
+}
+
+// ---------- 286. ROADMAP M2-STG-03a: "Dream Fields" (Dream Land layout) as stage data (spec run c188536) ----------
+// Measured at c188536: STAGES has battlefield and fd only. Spec: STAGES.dreamfields from Melee's Dream Land (SmashWiki "Dream Land N64",
+// stage-data spreadsheets): main stage edges +-77.27 (w 154.54 x 5.26 = 812.8), blast zones [-255, 255, 250, -123] (Melee units), side
+// platforms at 30.14 and the top one at 51.43 (heights x 4.338, the factor our battlefield platforms use: 118 / 27.2), platform widths x 5.26
+// (side 30.4 -> 160, top 38.04 -> 200, symmetric), spawns +-0.2 / +-0.1 of the width. Measured on a harness-injected copy of this data at
+// e518753 (koPercent of section 19): usmash 140 % on battlefield -> 160 % here, fsmash 100 -> 105 (ROADMAP said ">= 15 % higher": the Melee
+// blast zones give +14 % up, +14 % sideways; the test asks usmash >= 1.1 x and fsmash >= battlefield's).
+{
+  const R = tryVal(() => {
+    const S = boot(1280, 720, { noStart: true }).opt('STAGES'), D = S.dreamfields; if (!D) return { missing: true };
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'dreamfields' } }); g.setCpu(false);
+    const pl = g.platforms(), m = pl[0], cx = m.x + m.w / 2;
+    const geo = pl.map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w]);
+    const sp = [p(g, 0).x - cx, p(g, 1).x - cx];
+    const keys = JSON.stringify(boot(1280, 720, { noStart: true }).opt('STAGE_KEYS'));
+    const f = boot(); f.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 2, stage: 'dreamfields' } }); f.setCpu(true);
+    let sane = true; seed = 8601; const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'];
+    for (let i = 0; i < 2000; i++) { if (i % 3 === 0) for (const k of K) f.keys[k] = Math.random() < 0.18; f.update(); if (f.state() === 'gameOver') f.restartMatch(); if (!f.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y) && Number.isFinite(q.hp))) sane = false; }
+    const ko = { usBf: koPercent('usmash'), usDf: koPercent('usmash', 1, 'dreamfields'), fsBf: koPercent('fsmash'), fsDf: koPercent('fsmash', 1, 'dreamfields') };
+    return { name: D.name, blast: JSON.stringify(D.blast), w: D.main && D.main.w, spawns: JSON.stringify(D.spawns), plats: JSON.stringify(D.plats), cur: g.opt('currentStage'), geo: JSON.stringify(geo), sp, keys, sane, ko };
+  });
+  todo('M2-STG-03a: STAGES.dreamfields = { name "Dream Fields", blast [-255, 255, 250, -123], main.w 812.8, spawns [-162, 162, -81, 81], plats [{ dx 84, dy 131, w 160 }, { dx 568.8, dy 131, w 160 }, { dx 306.4, dy 223, w 200 }] } and is in STAGE_KEYS (the title Stage button reaches it); a match on it uses that geometry and starts P1 / P2 at centre -162 / +162; 2000 random updates vs a CPU stay finite; usmash KOs a recovering CPU at >= 1.1 x the battlefield percent and fsmash at >= the battlefield percent',
+    !!R && !R.missing && R.name === 'Dream Fields' && R.blast === '[-255,255,250,-123]' && R.w === 812.8 && R.spawns === '[-162,162,-81,81]'
+      && R.plats === '[{"dx":84,"dy":131,"w":160},{"dx":568.8,"dy":131,"w":160},{"dx":306.4,"dy":223,"w":200}]' && R.cur === 'dreamfields'
+      && R.geo === '[[0,0,812.8],[84,131,160],[568.8,131,160],[306.4,223,200]]' && Math.abs(R.sp[0] + 162) < 1e-6 && Math.abs(R.sp[1] - 162) < 1e-6
+      && JSON.parse(R.keys).includes('dreamfields') && R.sane && R.ko.usDf >= 1.1 * R.ko.usBf && R.ko.fsDf >= R.ko.fsBf && Number.isFinite(R.ko.usDf), JSON.stringify(R));
+}
+
+// ---------- 287. ROADMAP M2-STG-04a: "Fountain Steps" (Fountain of Dreams layout) as stage data, side platforms still (spec run c188536) ----------
+// Measured at c188536: no such stage. Spec: STAGES.fountain from Melee's Fountain of Dreams (SmashWiki "Fountain of Dreams", stage-data
+// spreadsheets): main edges +-63.35 (w 126.7 x 5.26 = 666.4), blast [-198.75, 198.75, 202.5, -146.25], top platform 42.75 high, x +-14.25
+// (w 150, dy 185.5 with the battlefield height factor 4.338), side platforms x 28..49.5 (w 113.1, 13.85 in from each edge = dx 72.9 / 480.4)
+// at a still height of 20 (dy 86.8, estimate: in Melee they rise and sink; their motion is part b, after M2-STG-00c). Measured on a
+// harness-injected copy at c188536: KO percents equal battlefield's within the 5 % steps of koPercent (not tested).
+{
+  const R = tryVal(() => {
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES').fountain; if (!D) return { missing: true };
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'fountain' } }); g.setCpu(false);
+    const pl = g.platforms(), m = pl[0], cx = m.x + m.w / 2;
+    const geo = pl.map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w, !!q.soft]);
+    const sp = [p(g, 0).x - cx, p(g, 1).x - cx];
+    const grab = side => { const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'fountain' } }); h.setCpu(false); const n = h.platforms()[0], a = p(h, 0);
+      p(h, 1).x = n.x + n.w / 2; Object.assign(a, { x: side < 0 ? n.x - 15 : n.x + n.w + 15, y: n.y - 30, vx: 0, vy: 1, kbVx: 0, kbVy: 0, onGround: false, action: null, noLedgeT: 0 });
+      let got = false; for (let i = 0; i < 10; i++) { h.update(); if (a.ledge) got = true; } return got; };
+    const f = boot(); f.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'zip', level: 2, stage: 'fountain' } }); f.setCpu(true);
+    let sane = true; seed = 8701; const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'];
+    for (let i = 0; i < 2000; i++) { if (i % 3 === 0) for (const k of K) f.keys[k] = Math.random() < 0.18; f.update(); if (f.state() === 'gameOver') f.restartMatch(); if (!f.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y) && Number.isFinite(q.hp))) sane = false; }
+    return { name: D.name, blast: JSON.stringify(D.blast), w: D.main && D.main.w, spawns: JSON.stringify(D.spawns), cur: g.opt('currentStage'), geo: JSON.stringify(geo), sp, gl: grab(-1), gr: grab(1), sane };
+  });
+  todo('M2-STG-04a: STAGES.fountain = { name "Fountain Steps", blast [-198.75, 198.75, 202.5, -146.25], main.w 666.4, spawns [-133, 133, -67, 67], plats [{ dx 72.9, dy 86.8, w 113.1 }, { dx 480.4, dy 86.8, w 113.1 }, { dx 258.2, dy 185.5, w 150 }] }; a match on it has that geometry (3 soft platforms), starts P1 / P2 at centre -133 / +133, both main-stage ledges can be grabbed, and 2000 random updates vs a CPU stay finite',
+    !!R && !R.missing && R.name === 'Fountain Steps' && R.blast === '[-198.75,198.75,202.5,-146.25]' && R.w === 666.4 && R.spawns === '[-133,133,-67,67]' && R.cur === 'fountain'
+      && R.geo === '[[0,0,666.4,false],[72.9,86.8,113.1,true],[480.4,86.8,113.1,true],[258.2,185.5,150,true]]' && Math.abs(R.sp[0] + 133) < 1e-6 && Math.abs(R.sp[1] - 133) < 1e-6
+      && R.gl === true && R.gr === true && R.sane, JSON.stringify(R));
+}
+
+// ---------- 288. ROADMAP M3-STAT-03a: versus records (wins between fighters) and matches per stage in saveData (spec run c188536) ----------
+// Measured at c188536: saveData has played / wins / ... per fighter only. Melee's "Vs. Records": a matrix of wins between each pair of
+// fighters and the most-played stages. Spec: saveData.vs[winner fighter][loser fighter] and saveData.stages[stage key], counted at match
+// end (showOver) for every non-training match with at least one human player; a win needs exactly one player with stocks left.
+{
+  const withStore = (fn) => { const store = {}, had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
+    globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+    try { return fn(store); } catch (e) { return { err: e.message }; } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; } };
+  const R = tryVal(() => withStore(st => {
+    const g = boot(1280, 720, { noStart: true });
+    const play = (p1, p2, stage, loser, cpu) => { g.startMatch({ countdown: 0, settings: { p1, p2, level: 1, stage, players: 1 } }); g.setCpu(cpu); ground(g);
+      const c = p(g, loser); c.stocks = 1; Object.assign(c, { hitstop: 0, x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false });
+      for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update(); return g.state(); };
+    const ends = [play('zip', 'brick', 'battlefield', 1, false), play('zip', 'brick', 'fd', 1, false), play('zip', 'brick', 'fd', 0, false), play('stick', 'stick', 'battlefield', 0, false), play('stick', 'zip', 'fd', 1, true)];
+    const sv = tryVal(() => JSON.parse(st['sm.save']));
+    const san = tryVal(() => g.opt('sanitizeSave')({ vs: { stick: { brick: 2.7, zip: -1, nobody: 4 }, nobody: { stick: 1 } }, stages: { fd: 4.2, moon: 3, battlefield: 'x' } }));
+    return { ends, vs: JSON.stringify(sv && sv.vs), st: sv && sv.stages && [sv.stages.battlefield, sv.stages.fd], sanVs: JSON.stringify(san && san.vs), sanSt: JSON.stringify(san && san.stages && [san.stages.battlefield, san.stages.fd, 'moon' in san.stages]) };
+  }));
+  todo('M3-STAT-03a: 5 scripted matches (zip > brick on battlefield, zip > brick on fd, brick > zip on fd, P2 stick > P1 stick on battlefield, human stick > CPU zip on fd) give saveData.vs = { stick: { stick: 1, brick: 0, zip: 1 }, brick: { stick: 0, brick: 0, zip: 1 }, zip: { stick: 0, brick: 2, zip: 0 } } (vs[winner][loser]) and saveData.stages battlefield 2 / fd 3; sanitizeSave keeps whole counts >= 0 for known fighters / STAGE_KEYS only (vs.stick = { stick: 0, brick: 2, zip: 0 }, no "nobody"; stages fd 4, battlefield 0, no "moon")',
+    !!R && !R.err && R.ends.every(e => e === 'gameOver') && R.vs === JSON.stringify({ stick: { stick: 1, brick: 0, zip: 1 }, brick: { stick: 0, brick: 0, zip: 1 }, zip: { stick: 0, brick: 2, zip: 0 } })
+      && JSON.stringify(R.st) === '[2,3]' && R.sanVs === JSON.stringify({ stick: { stick: 0, brick: 2, zip: 0 }, brick: { stick: 0, brick: 0, zip: 0 }, zip: { stick: 0, brick: 0, zip: 0 } }) && R.sanSt === '[0,4,false]', JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
