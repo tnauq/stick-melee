@@ -1,3 +1,8 @@
+## 2026-12-16T11:21:44-06:00 [IMPLEMENT] M2-STG-00d
+- Added ledges: [true, true] to main on battlefield and fd STAGES; getPlatforms copies them to the main platform; ledge-grab loop skips sides where !ledges[side]
+- TODO: M2-STG-00d: a stage with ledges [false, true] refuses the left ledge (section 282)
+- Deviation: none
+
 ## 2026-12-16T10:40:00-06:00 [REVIEW] verify run, reviewed 41fb640
 - Health OK: index.html 3601 lines, `REVIEWER=1 bash tools/check.sh` and `node tools/browser-check.js` pass; tests 849/849 (846 + 3 promoted), todo 0/13; no DEV_RULES violations.
 - Verified: M2-STG-00c (7abf61f), M1-ENG-02f (2331301, so ROADMAP M1-ENG-02 is DONE and M1 is 129/129), M0-INPUT-03c (354b3bc). Each diff matches its spec blocks.
