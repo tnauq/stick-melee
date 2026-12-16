@@ -258,7 +258,7 @@ function resetPositions() {
   const main = platforms[0];
   const SP = (STAGES[currentStage] || STAGES.battlefield).spawns || [-0.2 * main.w, 0.2 * main.w], cx = main.x + main.w / 2;   // M2-STG-00b: spawn x offsets from the main stage's centre, by slot
   players.forEach((p, i) => { p.x = cx + SP[i % SP.length]; p.y = main.y - 40; });
-  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; endAttack(p); p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; /* isolation: single-hit early-out strengthened */ p.wallJumped = false; p.wallT = 0; });
+  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; endAttack(p); p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; endLedge(p); p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; /* isolation: single-hit early-out strengthened */ p.wallJumped = false; p.wallT = 0; });
 }
 resetPositions();
 
@@ -1224,7 +1224,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
   attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
   endAttack(victim); victim.jumpsquat = 0;   // a hit cancels the victim's move completely
-  victim.ledge = false;
+  endLedge(victim);
   victim.zap = !!opts.electric;   // M1-ART-02b: drawStick flashes the skeleton during this hit's hitlag
   victim.helpless = false;
   victim.pending = null;
@@ -1260,7 +1260,7 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.jabNext = false;   // M1-ATK-02a: a new move clears a pending jab-2 press
   p.staleHit = false;
   p.hitLog = {};
-  p.ledge = false;
+  endLedge(p);
 }
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
@@ -2048,6 +2048,7 @@ function onLand(p, was) {
 // Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
 // Melee rules: auto-drop after LEDGE_HANG_MAX frames; at 100%+ the getup/roll/attack take LEDGE_SLOW_EXTRA more frames (same intangibility).
 const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
+function endLedge(p) { p.ledge = false; p.ledgeT = 0; }   // M1-ENG-02f: the ledge family's exit (exact name); keeps the ledge intangibility and ledgeGrabs
 function ledgeOptions(p) {
   const inp = p.input || {};
   const side = ledgeSide(p), toward = -side;
@@ -2061,9 +2062,9 @@ function ledgeOptions(p) {
     else if (inp.move * side > 0.3 || inp.down) opt = 'drop';
   }
   if (!opt) return false;
-  p.ledge = false; p.fastFalling = false;
+  const hang = p.ledgeT; endLedge(p); p.fastFalling = false;   // M1-ENG-02f
   if (opt === 'jump') { startAction(p, 'ledgejump', { side, x0: p.x, y0: p.y, dur: p.hp >= 100 ? 20 : 15 }); p.facing = toward; }
-  else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = p.ledgeT >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }
+  else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = hang >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }
   else {
     const type = opt === 'getup' ? 'ledgegetup' : opt === 'roll' ? 'ledgeroll' : 'ledgeattack';
     const d = actionData(p, type), b = p.hp >= 100 && d.slow ? d.slow : d;
@@ -2445,7 +2446,7 @@ function respawn(p) {
   p.tumble = false;
   p.fastFalling = false;
   p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null;
-  p.action = null; p.ledge = false; p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
+  p.action = null; endLedge(p); p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
   if (p.grabInfo) releaseGrab(p, false);
   startAction(p, 'respawn');
 }
@@ -3178,7 +3179,7 @@ function restartMatch() {
   effects = [];
   blood = []; decals = [];
   screenFlash = 0; slowmo = 0;
-  players.forEach(p => { p.action = null; p.ledge = false; p.grabInfo = null; p.shieldHP = SHIELD_MAX; p.trail = []; p.intangible = 0; p.twinkle = 0; });
+  players.forEach(p => { p.action = null; endLedge(p); p.grabInfo = null; p.shieldHP = SHIELD_MAX; p.trail = []; p.intangible = 0; p.twinkle = 0; });
   players.forEach(p => { p.stats = { kos: 0, falls: 0, sds: 0, dealt: 0, taken: 0, lcTry: 0, lcOk: 0 }; p.lastHitBy = -1; p.creditT = 0; p.groundT = 0; });   // M3-STAT-01c
   matchState = "playing";
   suddenDeathOn = false;

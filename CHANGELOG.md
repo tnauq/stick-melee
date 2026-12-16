@@ -1,3 +1,8 @@
+## 2026-12-16T09:37:18-06:00 [IMPLEMENT] M1-ENG-02f
+- Introduced endLedge(p) helper to clear ledge and ledgeT; replaced all exit sites (ledgeOptions, applyHit, startAttack, respawn, resetPositions, restartMatch) to use it; saved hang time before clear for noLedgeT.
+- TODO: section 267 M1-ENG-02f: endLedge clears ledge/ledgeT but not intangible or ledgeGrabs; auto-drop uses 30 lock, manual 29; etc.
+- Deviation: none
+
 ## 2026-12-16T09:35:15-06:00 [IMPLEMENT] M2-STG-00c
 - moving platforms via stepPlatforms pure function of matchFrames, carry onPlat players
 - TODO: M2-STG-00c: horizontal and vertical platform at x0 / y0 + a * sin(2 PI matchFrames / period); a player standing on it keeps its offset and stays on the ground 240 updates; restartMatch resets it; 3 x 2000 random updates finite
