@@ -15,7 +15,9 @@ function onLand(p, was) {
           emit('sfx', 'tech'); effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
           return;
         }
-    if (p.techT > 0 || cpuTech) {
+        if (p.stats) p.stats.techTry++;   // M3-STAT-01d: a tumble landing (the training Tech option returned above)
+        if (p.techT > 0 || cpuTech) {
+          if (p.stats) p.stats.techOk++;   // M3-STAT-01d: teched (tech or tech roll)
       const human = !isCpu(p);   // in 2-player versus P2 tech-rolls with its own stick
       const dir = human ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(Math.random() * 3)] : 0);
       p.hitstun = 0; p.techT = 0;
@@ -203,7 +205,7 @@ function importSave(text) {   // M3-SAVE-02a
   return true;
 }
 
-const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken', 'secs', 'lcTry', 'lcOk'];   // M3-STAT-01c
+const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken', 'secs', 'lcTry', 'lcOk', 'techTry', 'techOk'];   // M3-STAT-01c M3-STAT-01d
 function sanitizeSave(raw) {   // M3-SAVE-01b
   const zero = () => { const o = {}; for (const k of FIGHTER_KEYS) o[k] = 0; return o; };
   const clean = (src) => { const o = zero(); if (src && typeof src === 'object') for (const k of FIGHTER_KEYS) { const v = src[k]; o[k] = typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0; } return o; };
