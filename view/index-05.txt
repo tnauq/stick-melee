@@ -183,7 +183,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
   attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
   endAttack(victim); victim.jumpsquat = 0;   // a hit cancels the victim's move completely
-  victim.ledge = false;
+  endLedge(victim);
   victim.zap = !!opts.electric;   // M1-ART-02b: drawStick flashes the skeleton during this hit's hitlag
   victim.helpless = false;
   victim.pending = null;
@@ -219,7 +219,7 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.jabNext = false;   // M1-ATK-02a: a new move clears a pending jab-2 press
   p.staleHit = false;
   p.hitLog = {};
-  p.ledge = false;
+  endLedge(p);
 }
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
