@@ -1,3 +1,8 @@
+## 2026-12-16T11:22:57-06:00 [IMPLEMENT] M0-INPUT-03e
+- M0-INPUT-03e: endAttack clears bRevT so a special cut off does not reverse the next move
+- TODO: M0-INPUT-03e: bair keeps facing +1 (section 278)
+- Deviation: none
+
 ## 2026-12-16T11:21:44-06:00 [IMPLEMENT] M2-STG-00d
 - Added ledges: [true, true] to main on battlefield and fd STAGES; getPlatforms copies them to the main platform; ledge-grab loop skips sides where !ledges[side]
 - TODO: M2-STG-00d: a stage with ledges [false, true] refuses the left ledge (section 282)
