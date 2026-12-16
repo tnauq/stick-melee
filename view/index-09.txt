@@ -1,3 +1,56 @@
+const CPU_OOS = [0, 0, 0, 0, 0.5, 0.6, 0.7, 0.8, 0.9, 1], OOS_GRAB_LEFT = 8, OOS_GRAB_X = 50;   // M1-CPU-08c: out-of-shield grab dice by level (exact name; estimate, GDD deviations)
+function cpuOosGrab(c, t) {
+  let left = 0;
+  if (t.attackType) {
+    const d = atkData(t);
+    left = (d.startup || 0) + (d.active || 0) + (d.recovery || 0) - (t.attackFrame || 0);
+  } else if (t.action && t.action.type === 'landing') {
+    left = t.action.dur - t.action.t;
+  }
+  return left >= OOS_GRAB_LEFT && Math.abs(t.x - c.x) < OOS_GRAB_X && Math.abs(t.y - c.y) < 30 && c.facing === Math.sign(t.x - c.x) && Math.random() < CPU_OOS[cpuLevelNum() - 1];
+}
+const CPU_WDOOS = [0, 0, 0, 0, 0, 0, 0, 0.4, 0.6, 0.8];   // M1-CPU-04c: chance to wavedash out of shield after a blocked hit, by level (estimate, GDD deviations)
+function cpuLevelNum() {
+  if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
+  return [2, 5, 8][settings.level] || 5;
+}
+function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }
+const CPU_TECHCHASE = [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9], TC_GAP = 30;   // M1-CPU-07a: tech-chase dice by level; grab spacing from the tech's end spot (estimates, GDD deviations)
+const CPU_LCANCEL = [0, 0, 0, 0, 0, 0, 0.5, 0.75, 0.95, 0.99];   // M1-CPU-04a: L-cancel chance per aerial by level (ROADMAP M1-CPU-04)
+const COMBO_DI_KB = 100;   // M1-CPU-05: level >= 8 CPUs combo-DI hits weaker than this KB (estimate)
+const CPU_EDGEAIR = [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9], EDGEAIR_T = 24, EDGEAIR_X = 140;   // M1-CPU-06b: offstage-aerial dice by level, longest chase in updates, farthest out from the corner (estimates, GDD deviations)
+const LEDGE_COVER_X = 90;   // M1-CPU-09a: an actionable grounded opponent this close to the ledge corner (stage side) covers the getup (estimate)
+const CPU_LPUNISH = [0, 0, 0, 0, 0, 0, 0.5, 0.65, 0.8, 0.95], LEDGE_PUNISH_X = 62;   // M1-CPU-06c: getup-punish dice per hang by level; where to wait, units in from the ledge corner (estimates, GDD deviations)
+
+// Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
+// Background music: one synthesized 16-step loop per stage on its own AudioContext + gain, so settings.music
+// (0 Off / 1 Low / 2 High) is separate from settings.sound (SFX). MUSIC.tick() runs from update(), so music only
+// advances while a match is playing: pause, game over and the title stop it within the 0.2 s look-ahead.
+const MUSIC_VOLS = [0, 0.3, 0.6], MUSIC_NAMES = ['Off', 'Low', 'High'];
+const SONGS = {   // MIDI note per 16th step, 0 = rest
+  battlefield: { bpm: 132, bass: [45, 0, 57, 45, 43, 0, 55, 43, 41, 0, 53, 41, 43, 0, 50, 47], lead: [69, 0, 72, 0, 76, 0, 74, 72, 67, 0, 71, 0, 74, 0, 72, 71] },
+  fd:          { bpm: 104, bass: [38, 0, 38, 45, 36, 0, 36, 43, 34, 0, 34, 41, 33, 0, 40, 45], lead: [62, 0, 0, 65, 64, 0, 0, 60, 62, 0, 65, 0, 69, 0, 67, 0] },
+  title:       { bpm: 96,  bass: [40, 0, 47, 45, 43, 0, 41, 48, 40, 0, 45, 43, 47, 0, 41, 40], lead: [64, 0, 67, 0, 71, 69, 65, 0, 72, 0, 67, 64, 69, 0, 65, 67] },
+};
+const AUDIO = (() => {
+  let ac = null, buses = {};
+  function ctx() {
+    if (!ac) {
+      const C = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (!C) return null;
+      try {
+        ac = new C();
+        buses.master = ac.createGain(); buses.master.connect(ac.destination);
+        for (const k of ['music', 'sfx', 'voice']) { buses[k] = ac.createGain(); buses[k].connect(buses.master); }
+      } catch (e) { ac = null; return null; }
+    }
+    if (ac.state === 'suspended' && ac.resume) ac.resume();
+    const vol = settings.vol || {};
+    for (const k of ['master', 'music', 'sfx', 'voice']) if (buses[k]) buses[k].gain.value = (vol[k] == null ? 100 : vol[k]) / 100;
+    return ac;
+  }
+  return { ctx, buses };
+})();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
 const MUSIC = (() => {
   let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0;
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);

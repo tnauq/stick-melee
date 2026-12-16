@@ -147,7 +147,7 @@ function simStep() {
     if (p.onGround) { p.kbVx *= 0.8; if (p.kbVy > 0) p.kbVy = 0; }
     if (p.onGround) p.vx *= (p.action && p.action.slide) ? (p.s.slideFriction || 0.92) : groundFriction;
     else if (!(p.input && p.input.move) || p.hitstun > 0) p.vx *= airFriction;
-    const was = { ground: p.onGround, tumble: p.tumble, helpless: p.helpless, airdodge: !!(p.action && p.action.type === 'airdodge') };
+    const was = { ground: p.onGround, tumble: p.tumble, helpless: p.helpless, airdodge: !!(p.action && p.action.type === 'airdodge'), kbSpeed: Math.hypot(p.kbVx || 0, p.kbVy || 0) };   // M1-ENG-02e: launch speed before the landing zeroes kbVy
     p.onGround = false;
     // do not force ledge=false here; handled above
 
