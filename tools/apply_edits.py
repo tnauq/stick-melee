@@ -17,7 +17,12 @@ Edit file format (plain text):
     (more SEARCH/REPLACE blocks...)
 
 A SKIPPED item has `ITEM: SKIPPED M1-GRAB-06` and no blocks (its CHANGELOG bullets say what failed).
-Every SEARCH text must occur exactly once in index.html at the moment its block is applied.
+Every SEARCH text must occur exactly once in its target file at the moment its block is applied.
+
+Target files (owner decision 37, M2-ENG-01): blocks apply to index.html unless a line `FILE: <path>` comes before
+them; that path is the target of every following block until the next FILE: line. Allowed paths: index.html and
+src/<dirs>/<name>.js (lower-case letters, digits, _ and -). A block with an empty SEARCH creates a new src/ file whose
+whole content is the REPLACE text (only when that file does not exist yet).
 Exit 0 = applied; exit 1 = rejected (reason on stdout). Never writes anything on rejection.
 """
 import re, sys, subprocess
@@ -43,7 +48,14 @@ def main(path):
         reject("second section must be 'CHANGELOG:' followed by '- ' bullet lines.")
     bullets = ["- " + re.sub(r"^\s*[-*\u2022]\s*", "", l).rstrip() for l in cm.group(1).splitlines() if l.strip()]
     body = rest[cm.end():]
-    blocks = re.findall(r"<<<<<<< SEARCH\n(.*?)\n?=======\n(.*?)\n?>>>>>>> REPLACE", body, re.S)
+    blocks, target = [], "index.html"
+    for fm in re.finditer(r"^[ \t]*[*`]*FILE[*`]*:[*`]*[ \t]*(\S+?)[*`]*[ \t]*$|<<<<<<< SEARCH\n(.*?)\n?=======\n(.*?)\n?>>>>>>> REPLACE", body, re.S | re.M):
+        if fm.group(1) is not None:
+            target = fm.group(1)
+            if target != "index.html" and not re.fullmatch(r"src/(?:[a-z0-9_-]+/)*[a-z0-9_-]+\.js", target):
+                reject(f"FILE: {target!r} is not allowed (only index.html or src/<dirs>/<name>.js, lower-case).")
+        else:
+            blocks.append((target, fm.group(2), fm.group(3)))
     leftovers = re.sub(r"<<<<<<< SEARCH\n.*?>>>>>>> REPLACE", "", body, flags=re.S)
     if re.search(r"<<<<<<<|=======|>>>>>>>", leftovers):
         reject("a SEARCH/REPLACE block is malformed (markers must be exactly '<<<<<<< SEARCH', '=======', '>>>>>>> REPLACE' on their own lines).")
@@ -52,10 +64,20 @@ def main(path):
     if not skipped and not blocks:
         reject("no SEARCH/REPLACE blocks (write 'ITEM: SKIPPED <ID>' to skip an item).")
 
-    src = open("index.html", encoding="utf-8").read()
-    for i, (search, repl) in enumerate(blocks, 1):
+    import os
+    files, created = {}, set()
+    for i, (target, search, repl) in enumerate(blocks, 1):
+        if target not in files:
+            files[target] = open(target, encoding="utf-8").read() if os.path.exists(target) else None
+        src = files[target]
         if not search.strip():
-            reject(f"block {i}: empty SEARCH text.")
+            if target == "index.html" or src is not None:
+                reject(f"block {i}: empty SEARCH text (allowed only to create a new src/ file; {target} exists).")
+            files[target] = repl if repl.endswith("\n") else repl + "\n"
+            created.add(target)
+            continue
+        if src is None:
+            reject(f"block {i}: {target} does not exist (create it first with an empty SEARCH block).")
         n = src.count(search)
         if n == 0:
             # Fallback: the same lines with only leading/trailing whitespace differing (a common copy error).
@@ -66,8 +88,8 @@ def main(path):
             if len(hits) == 1:
                 k = hits[0]
                 lines[k:k + len(sl)] = repl.split("\n")
-                src = "\n".join(lines)
-                print(f"block {i}: matched ignoring indentation (line {k + 1})")
+                files[target] = "\n".join(lines)
+                print(f"block {i}: matched ignoring indentation ({target} line {k + 1})")
                 continue
             n = len(hits)
         if n != 1:
@@ -76,22 +98,24 @@ def main(path):
             if n == 0:
                 loose = [ln for ln in src.splitlines() if ln.strip() == first.strip()]
                 hint = (" A line with the same text exists but indentation/whitespace differs; copy it exactly."
-                        if loose else " Its first line does not exist either: re-read the current index.html from main.")
-            reject(f"block {i}: SEARCH text found {n} times (must be exactly 1). First line: {first!r}.{hint}"
+                        if loose else " Its first line does not exist either: re-read the current file from main.")
+            reject(f"block {i}: SEARCH text found {n} times in {target} (must be exactly 1). First line: {first!r}.{hint}"
                    + (" Add more surrounding lines to make it unique." if n > 1 else ""))
-        src = src.replace(search, repl, 1)
+        files[target] = src.replace(search, repl, 1)
 
     now = subprocess.run(["date", "-Iseconds"], capture_output=True, text=True,
                          env={"TZ": "America/Chicago", "PATH": "/usr/bin:/bin"}).stdout.strip()
     title = ("SKIPPED " + item) if skipped else item
     entry = f"## {now} [IMPLEMENT] {title}\n" + "\n".join(b if b.lstrip().startswith("-") else "- " + b for b in bullets) + "\n\n"
-    if blocks:
-        open("index.html", "w", encoding="utf-8").write(src)
+    for target, text in files.items():
+        if os.path.dirname(target):
+            os.makedirs(os.path.dirname(target), exist_ok=True)
+        open(target, "w", encoding="utf-8").write(text)
     log = open("CHANGELOG.md", encoding="utf-8").read()
     open("CHANGELOG.md", "w", encoding="utf-8").write(entry + log)
     first_bullet = bullets[0].lstrip("- ").strip() if bullets else ""
     print(f"APPLIED {title}: {first_bullet}"[:200])
-    print(f"({len(blocks)} block(s) applied)")
+    print(f"({len(blocks)} block(s) applied" + (f"; files: {', '.join(sorted(files))}" if files else "") + (f"; created: {', '.join(sorted(created))}" if created else "") + ")")
 
 if __name__ == "__main__":
     main(sys.argv[1])

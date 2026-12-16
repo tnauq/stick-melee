@@ -1,8 +1,8 @@
 # Mobile implementer path (owner decisions 2026-12-08, DEV_RULES "Mobile path").
 # The implementer (Grok app) has no shell; its GitHub connector truncates large files. So it commits a small
-# edit file edits/<ID>.md and this workflow applies it to index.html, runs tools/check.sh (implementer mode:
+# edit file edits/<ID>.md and this workflow applies it to index.html (and, owner decision 37, to src/*.js files named by FILE: lines), runs tools/check.sh (implementer mode:
 # tests, order, CHANGELOG rules, pre-commit hook) and commits only if everything passes.
-#   accepted -> commit "<ID>: ..." (index.html + CHANGELOG.md), edit file moved to edits/done/
+#   accepted -> commit "<ID>: ..." (index.html / src/*.js + CHANGELOG.md), edit file moved to edits/done/
 #   rejected -> nothing applied, edit file moved to edits/rejected/ with the reason appended at the bottom
 # Every run processes ALL pending edits/*.md in tools/pass-order.txt order, and an hourly sweep picks up
 # anything a failed or cancelled run left behind. It also keeps view/ (read-only chunks of index.html) current.
@@ -39,7 +39,7 @@ jobs:
           set +e -u  # errors are handled explicitly; `git rebase --abort` with no rebase exits 128
           git config user.name "stick-melee-apply-edits"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          fresh() { git rebase --abort 2>/dev/null; git fetch -q origin main && git reset -q --hard origin/main && git clean -qfd edits view; }
+          fresh() { git rebase --abort 2>/dev/null; git fetch -q origin main && git reset -q --hard origin/main && git clean -qfd edits view src 2>/dev/null; }
           order() {
             ls edits/*.md 2>/dev/null | grep -v '/README.md$' | while read -r f; do
               id=$(sed -nE '1,3s/^[[:space:]*`]*ITEM[*`]*:[*`]*[[:space:]]*(SKIPPED[[:space:]]+)?([A-Za-z0-9-]+).*/\2/p' "$f" | head -1)
@@ -58,7 +58,7 @@ jobs:
             cat /tmp/out.txt
             if [ $ok = 1 ]; then
               msg=$(grep -m1 '^APPLIED' /tmp/out.txt | sed 's/^APPLIED //' | cut -c1-120)
-              git add index.html CHANGELOG.md
+              git add index.html CHANGELOG.md; [ -d src ] && git add src   # owner decision 37: edit files may target src/*.js
               git commit -q -m "$msg" || { echo "pre-commit hook refused" >> /tmp/out.txt; ok=0; git reset -q --hard origin/main; }
             fi
             mkdir -p edits/done edits/rejected
@@ -67,7 +67,7 @@ jobs:
               python3 tools/make_view.py && git add -A view
               git -c core.hooksPath=/dev/null commit -q -m "edits: $base applied"
             else
-              git checkout -q -- index.html CHANGELOG.md
+              git checkout -q -- index.html CHANGELOG.md; git checkout -q -- src 2>/dev/null; git clean -qfd src 2>/dev/null
               dest="edits/rejected/$(date +%Y%m%d-%H%M%S)-$base"
               git mv "$f" "$dest"
               { echo; echo "# REJECTED $(TZ=America/Chicago date -Iseconds) (nothing was applied)"; echo '```'; grep -vE '^(PASS|TODO-PASS) ' /tmp/out.txt | tail -40; echo '```'; } >> "$dest"

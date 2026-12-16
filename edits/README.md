@@ -27,3 +27,6 @@ the same lines with your change
 - Skipping an item you can't finish: `ITEM: SKIPPED <ID>`, bullets saying what you tried and why it failed, and no blocks.
 - Never edit files in `edits/done/` or `edits/rejected/`.
 - Independent items (`After: none` in REVIEW.md) may be submitted in any order; an item with `After: <ID>` is rejected while that item is still open, so submit it after, and write its SEARCH text against the code as it will be once that item is applied.
+
+## Files other than index.html (owner decision 37; only when a REVIEW.md item says so)
+From M2-ENG-01 on, an item may change or create a module under `src/`. Put a line `FILE: src/<dirs>/<name>.js` before its blocks: every following block applies to that file until the next `FILE:` line (`FILE: index.html` switches back; with no `FILE:` line everything goes to index.html, as before). To create a new module, use one block with an empty SEARCH (nothing between `<<<<<<< SEARCH` and `=======`); the REPLACE text becomes the whole file. Paths: lower-case letters, digits, `_` and `-` only, ending in `.js`. Read modules through `view/MAP.md` too (chunks `view/src-<path>-NN.txt`).

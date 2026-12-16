@@ -327,7 +327,7 @@ Items 1-50 and 52-58 are DONE and verified: do not resubmit them. Open this pass
 - Done when: section 270's `M0-INPUT-03c:` TODO line passes (joint distance from idle >= 2 on update 1 and >= 5 by update 3 while pending; released on update 4 it jabs). Section 76 (pose distinctness) keeps passing. G1, G3 (no layout change), G5.
 
 ## Needs owner
-1. M2-ENG-01: ANSWERED 2026-12-15 (owner decision 37: option (a)). Waiting on the [MANUAL] change to `.github/workflows/apply-edits.yml` so an edit file may target a `src/` file; the reviewer then extends tools/ and the harness in the same cycle.
+1. M2-ENG-01: ANSWERED and DONE on the pipeline side 2026-12-15 (owner decision 37): edit files may target src/*.js (`FILE:` lines, edits/README.md); the harness / check.sh module rules come with the M2-ENG-01 spec.
 2. M4-LEGAL-02: ANSWERED 2026-12-15 (owner decision 38: MIT, LICENSE added; a ~$5 supporter cosmetic on the Steam version only, new item M5-REL-01b).
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 10, owner decision 31)

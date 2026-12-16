@@ -96,8 +96,8 @@ if [ "${REVIEWER:-0}" != "1" ]; then
   newhdr=$(git diff HEAD -- CHANGELOG.md 2>/dev/null | grep -E '^\+## .*\[IMPLEMENT\]' | sed 's/^+//')
   if [ -n "$newhdr" ]; then
     newtxt=$(git diff HEAD -- CHANGELOG.md 2>/dev/null | grep -E '^\+' | grep -vE '^\+\+\+')
-    if git diff --quiet HEAD -- "$F" 2>/dev/null && ! printf '%s' "$newtxt" | grep -q 'SKIPPED'; then
-      fail "your new CHANGELOG [IMPLEMENT] entry comes with no index.html change. Commit the item's code and its entry together (one commit per item); a CHANGELOG-only entry must say SKIPPED <ID>."
+    if git diff --quiet HEAD -- "$F" src 2>/dev/null && [ -z "$(git status --porcelain --untracked-files=all -- src 2>/dev/null)" ] && ! printf '%s' "$newtxt" | grep -q 'SKIPPED'; then
+      fail "your new CHANGELOG [IMPLEMENT] entry comes with no index.html or src/ change. Commit the item's code and its entry together (one commit per item); a CHANGELOG-only entry must say SKIPPED <ID>."
     fi
     pend=$(git show HEAD:CHANGELOG.md 2>/dev/null | awk '/^## .*\[REVIEW\]/{exit} {print}' | grep -E '^## .*\[IMPLEMENT\]')
     for id in $(printf '%s\n' "$newhdr" | grep -oE '\b(M[0-9P]|R[0-9]+)-[A-Z0-9]+(-[0-9]+[a-z]?)?\b' | sort -u); do
@@ -148,7 +148,9 @@ fi
 # (HEAD + index.html + CHANGELOG.md) and installs a git pre-commit hook that refuses any commit whose staged files or HEAD differ
 # from the last successful check, or that repeats an item entry / has an entry without index.html. Never use --no-verify.
 if [ "${REVIEWER:-0}" != "1" ] && [ -d .git ]; then
-  printf '%s %s %s\n' "$(git rev-parse HEAD)" "$(git hash-object "$F")" "$(git hash-object CHANGELOG.md)" > .git/stick-checked
+  # owner decision 37: src/*.js files (M2-ENG-01) are stamped too, as "path blob" lines after the first line
+  { printf '%s %s %s\n' "$(git rev-parse HEAD)" "$(git hash-object "$F")" "$(git hash-object CHANGELOG.md)"
+    [ -d src ] && find src -type f -name '*.js' | LC_ALL=C sort | while read -r s; do printf '%s %s\n' "$s" "$(git hash-object "$s")"; done; } > .git/stick-checked
   mkdir -p .git/hooks
   cat > .git/hooks/pre-commit <<'HOOK'
 #!/usr/bin/env bash
@@ -156,14 +158,15 @@ if [ "${REVIEWER:-0}" != "1" ] && [ -d .git ]; then
 cd "$(git rev-parse --show-toplevel)" || exit 1
 no() { echo "pre-commit REFUSED: $*"; exit 1; }
 [ -f .git/stick-checked ] || no "run bash tools/check.sh first."
-read -r h fi ch < .git/stick-checked
+read -r h fi ch < <(head -1 .git/stick-checked)
 [ "$h" = "$(git rev-parse HEAD)" ] || no "HEAD moved since your last bash tools/check.sh. Run the check again right before every commit. If the new HEAD commit is not yours, another run is working in this clone: stop and commit nothing."
 [ "$fi" = "$(git rev-parse :index.html)" ] && [ "$ch" = "$(git rev-parse :CHANGELOG.md)" ] || no "the staged index.html / CHANGELOG.md are not what bash tools/check.sh checked. Stage exactly the checked files (git add index.html CHANGELOG.md) or run the check again."
-git diff --cached --name-only | grep -qvE '^(index\.html|CHANGELOG\.md)$' && no "only index.html and CHANGELOG.md may be committed by the implementer: $(git diff --cached --name-only | tr '\n' ' ')"
+[ "$(tail -n +2 .git/stick-checked)" = "$(git ls-files -s -- src | awk '{print $4, $2}' | LC_ALL=C sort)" ] || no "the staged src/ files are not what bash tools/check.sh checked. Stage exactly the checked files (git add index.html CHANGELOG.md src) or run the check again."
+git diff --cached --name-only | grep -qvE '^(index\.html|CHANGELOG\.md|src/.*\.js)$' && no "only index.html, CHANGELOG.md and src/*.js may be committed by the implementer: $(git diff --cached --name-only | tr '\n' ' ')"
 newhdr=$(git diff --cached HEAD -- CHANGELOG.md | grep -E '^\+## .*\[IMPLEMENT\]')
 if [ -n "$newhdr" ]; then
   [ "$(printf '%s\n' "$newhdr" | wc -l)" -eq 1 ] || no "one [IMPLEMENT] entry per commit."
-  if git diff --cached --quiet HEAD -- index.html && ! git diff --cached HEAD -- CHANGELOG.md | grep -q '^+.*SKIPPED'; then no "an [IMPLEMENT] entry without an index.html change (unless it says SKIPPED <ID>)."; fi
+  if git diff --cached --quiet HEAD -- index.html src && ! git diff --cached HEAD -- CHANGELOG.md | grep -q '^+.*SKIPPED'; then no "an [IMPLEMENT] entry without an index.html or src/ change (unless it says SKIPPED <ID>)."; fi
   pend=$(git show HEAD:CHANGELOG.md | awk '/^## .*\[REVIEW\]/{exit} {print}' | grep -E '^## .*\[IMPLEMENT\]')
   for id in $(printf '%s\n' "$newhdr" | grep -oE '\b(M[0-9P]|R[0-9]+)-[A-Z0-9]+(-[0-9]+[a-z]?)?\b' | sort -u); do
     printf '%s\n' "$pend" | grep -qE "(^|[^A-Za-z0-9-])$id([^A-Za-z0-9]|$)" && no "$id already has an [IMPLEMENT] entry in this pass."

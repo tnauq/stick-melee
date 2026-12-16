@@ -1,3 +1,10 @@
+## 2026-12-15T21:20:00-06:00 [MANUAL] owner decision 37: the edit pipeline can target src/*.js
+- Done in a reviewer session at the owner's request ("Do. It."). `.github/workflows/apply-edits.yml` stages / reverts / cleans `src/` with index.html.
+- `tools/apply_edits.py`: `FILE: <path>` lines switch the target (index.html or src/<dirs>/<name>.js, lower-case); an empty SEARCH creates a new src/ file; other paths are rejected. Old edit files behave as before.
+- `tools/check.sh`: an [IMPLEMENT] entry needs an index.html or src/ change; the pre-commit hook stamps src/*.js blobs and allows only index.html, CHANGELOG.md and src/*.js. `tools/make_view.py` chunks src modules into view/src-*.txt with MAP.md tables. edits/README.md documents it.
+- Tested in a scratch clone: create + edit a module + index.html in one file applied and committed; a src file changed after the check was refused by the hook; `../` paths and an empty SEARCH on index.html rejected; index-only and SKIPPED files unchanged. `node tests/sim.js` 839/839.
+- Still open for M2-ENG-01 (reviewer): harness loading modules, check.sh's no-module-script rule, an emptied-module check; guard-and-deploy restores only index.html (M4-REL-06).
+
 ## 2026-12-15T20:45:00-06:00 [REVIEW] spec run, reviewed deca1ce
 - Health OK: index.html 3582 lines (unchanged since c1dfe7c), `REVIEWER=1 bash tools/check.sh` OK, `node tools/browser-check.js` OK. Tests 839/839, todo 0/9.
 - Violations: none (only this pipeline's review / state commits since 14baf7e). No implementer run since c1dfe7c: items 51, 59-62 stay open, specs unchanged (index.html unchanged, anchors still unique). No rejected edit files, no drafts waiting.
