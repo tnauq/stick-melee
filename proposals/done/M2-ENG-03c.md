@@ -17,3 +17,4 @@ function queueHit(attacker, victim, ...rest) { hitEvents.push({ attacker, victim
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-16T14:17:02-06:00 OK (3 anchors unique, M2-ENG-03c is TODO)
+# REVIEWED 2026-12-16T14:34-06:00 -> item 74 (rewritten: the draft had no SEARCH / REPLACE blocks and no numbers; now projectileClanks by CLANK_RANGE and the powershield reflect in item 73's projectileHits, POWERSHIELD_REFLECT 0.5 (SmashWiki "Power shield"), test section 289)

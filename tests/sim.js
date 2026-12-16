@@ -7146,7 +7146,8 @@ function acLandAt(fighter, move, L, heavy = false) {
 // Spec: settings.autoLCancel (boolean, default off): a human player's aerial landing gets the L-cancelled lag (ceil(lag / 2)) without a press,
 // with no white flash and no L-cancel count; CPUs are unaffected. Competitive turns it off with M3-RULE-01.
 {
-  const land = (auto, who, h) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, cpuLevel: 1, stage: 'fd' } }); g.setCpu(who === 1); ground(g);
+  const land = (auto, who, h) => { if (who === 1) seed = 7001;   // spec run 46aa4a8: the CPU's dice no longer depend on how many draws earlier sections made (a new STAGE_KEYS entry made the level 1 CPU act in the air: dur 4)
+    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, cpuLevel: 1, stage: 'fd' } }); g.setCpu(who === 1); ground(g);
     g.settings.autoLCancel = auto; const a = p(g, who), pl = g.platforms()[0]; p(g, 1 - who).x = pl.x + 40; a.x = pl.x + pl.w / 2;
     Object.assign(a, { y: pl.y - 40 - h, vy: 0, vx: 0, onGround: false }); g.startAttack(a, 'fair');
     for (let i = 0; i < 80 && !a.onGround; i++) g.update();
@@ -7941,7 +7942,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { on, off, save: save && { techTry: save.techTry, techOk: save.techOk }, san: san && { techTry: san.techTry, techOk: san.techOk } };
   });
   const sv = R && R.save, sn = R && R.san;
-  todo('M3-STAT-01d: p.stats counts techTry (tumble landings on the ground) and techOk (of those, a tech or tech roll): a tumble landing with techT set = tech, stats [1, 1]; without = knockdown, [1, 0]; saveData keeps techTry / techOk per fighter (SAVE_STATS; sanitizeSave floors, drops negatives / non-numbers): a match as zip with techTry 6, techOk 4 saves 6 / 4 (brick 0)',
+  check('M3-STAT-01d: p.stats counts techTry (tumble landings on the ground) and techOk (of those, a tech or tech roll): a tumble landing with techT set = tech, stats [1, 1]; without = knockdown, [1, 0]; saveData keeps techTry / techOk per fighter (SAVE_STATS; sanitizeSave floors, drops negatives / non-numbers): a match as zip with techTry 6, techOk 4 saves 6 / 4 (brick 0)',
     !!R && R.on.act === 'tech' && JSON.stringify(R.on.s) === '[1,1]' && R.off.act === 'knockdown' && JSON.stringify(R.off.s) === '[1,0]'
       && !!sv && !!sv.techTry && sv.techTry.zip === 6 && sv.techOk.zip === 4 && sv.techTry.brick === 0
       && !!sn && !!sn.techTry && sn.techTry.stick === 3 && sn.techTry.zip === 0 && sn.techOk.stick === 0, JSON.stringify(R));
@@ -7969,7 +7970,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { at10, drawn, alive29, gone30, out, made, live, max, afterRestart, bad, left: g.opt('projectiles').length };
   });
   // 10 updates: x = 400 + 10 * 5 = 450; vy -2 + 0.25 per update (added before the move): y = 300 + sum_{k=1..10} (-2 + 0.25 k) = 300 - 20 + 13.75 = 293.75
-  todo('M2-ENG-03a: spawnProjectile(owner, { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }) adds a projectile to `projectiles` (owner = the player id); stepProjectiles() (once per update, after the players) adds g to vy, moves it and ages it: after 10 updates at x 450, y 293.75, life 20; render draws it as a 2r square centred on it; alive on update 29, gone on update 30 (life 30); one leaving the blast zone is removed at once; PROJ_MAX 32 (40 spawns -> 32 live, the rest null); restartMatch empties the list; 20 falling projectiles for 600 updates keep every player finite and none is left',
+  check('M2-ENG-03a: spawnProjectile(owner, { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }) adds a projectile to `projectiles` (owner = the player id); stepProjectiles() (once per update, after the players) adds g to vy, moves it and ages it: after 10 updates at x 450, y 293.75, life 20; render draws it as a 2r square centred on it; alive on update 29, gone on update 30 (life 30); one leaving the blast zone is removed at once; PROJ_MAX 32 (40 spawns -> 32 live, the rest null); restartMatch empties the list; 20 falling projectiles for 600 updates keep every player finite and none is left',
     !!R && JSON.stringify(R.at10) === '[450,293.75,20,0]' && R.drawn && R.alive29 && R.gone30 && R.out && R.max === 32 && R.made === 32 && R.live === 32 && R.afterRestart === 0 && R.bad === 0 && R.left === 0, JSON.stringify(R));
 }
 
@@ -8160,6 +8161,209 @@ function acLandAt(fighter, move, L, heavy = false) {
   todo('M3-STAT-03a: 5 scripted matches (zip > brick on battlefield, zip > brick on fd, brick > zip on fd, P2 stick > P1 stick on battlefield, human stick > CPU zip on fd) give saveData.vs = { stick: { stick: 1, brick: 0, zip: 1 }, brick: { stick: 0, brick: 0, zip: 1 }, zip: { stick: 0, brick: 2, zip: 0 } } (vs[winner][loser]) and saveData.stages battlefield 2 / fd 3; sanitizeSave keeps whole counts >= 0 for known fighters / STAGE_KEYS only (vs.stick = { stick: 0, brick: 2, zip: 0 }, no "nobody"; stages fd 4, battlefield 0, no "moon")',
     !!R && !R.err && R.ends.every(e => e === 'gameOver') && R.vs === JSON.stringify({ stick: { stick: 1, brick: 0, zip: 1 }, brick: { stick: 0, brick: 0, zip: 1 }, zip: { stick: 0, brick: 2, zip: 0 } })
       && JSON.stringify(R.st) === '[2,3]' && R.sanVs === JSON.stringify({ stick: { stick: 0, brick: 2, zip: 0 }, brick: { stick: 0, brick: 0, zip: 0 }, zip: { stick: 0, brick: 0, zip: 0 } }) && R.sanSt === '[0,4,false]', JSON.stringify(R));
+}
+
+// ---------- 289. ROADMAP M2-ENG-03c: projectile vs projectile clank; a powershield reflects a projectile (spec run 46aa4a8; Harper's draft proposals/done/M2-ENG-03c.md; after M2-ENG-03b) ----------
+// Measured at 46aa4a8: projectiles pass through each other and a shield only blocks them. ROADMAP M2-ENG-03: projectiles clank with other
+// projectiles, and a powershield reflects them (owner and direction flip, damage x the reflector's factor). Melee: projectile clashes follow the
+// same priority rule as hitboxes (CLANK_RANGE 9: each one is cancelled unless it out-damages the other by more than 9); a powershielded projectile
+// is reflected back at half damage (SmashWiki "Power shield"), with no shield damage. Spec: projectileClanks() before projectileHits(); the
+// reflect inside projectileHits when the touched player is shielding with shieldLight 0 and shieldAge 1..POWERSHIELD_FRAMES (as applyHit).
+{
+  const clank = (dA, dB, sameOwner) => tryVal(() => {
+    const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), b = p(g, 1), sp = g.opt('spawnProjectile');
+    if (typeof sp !== 'function') return { sp: typeof sp };
+    const qa = sp(a, { x: 760, y: 300, vx: 5, life: 60, r: 6, dmg: dA }), qb = sp(sameOwner ? a : b, { x: 840, y: 300, vx: -5, life: 60, r: 6, dmg: dB });
+    const L = () => g.opt('projectiles'); steps(g, 6); const alive6 = [L().includes(qa), L().includes(qb)];
+    g.update(); const alive7 = [L().includes(qa), L().includes(qb)]; const fx = (g.opt('effects') || []).some(e => e.kind === 'clank');
+    steps(g, 3); return { alive6, alive7, alive10: [L().includes(qa), L().includes(qb)], fx };
+  });
+  const E = clank(7, 7), W = clank(20, 7), N = clank(15, 7), O = clank(7, 7, true);
+  const reflect = (hold) => tryVal(() => {
+    const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), b = p(g, 1), sp = g.opt('spawnProjectile');
+    if (typeof sp !== 'function') return { sp: typeof sp };
+    b.x = a.x + 150; g.keys.KeyL = true; steps(g, hold);
+    const q = sp(b, { x: a.x + 40, y: a.y, vx: -10, life: 60, r: 6, dmg: 8, bkb: 20, kbg: 50, angle: 45 }), L = () => g.opt('projectiles');
+    let at = -1, ps = 0; for (let i = 0; i < 4; i++) { g.update(); ps = Math.max(ps, a.powershieldT || 0); if (at < 0 && (q.owner === 0 || !L().includes(q))) at = i + 1; }
+    const r = { at, alive: L().includes(q), owner: q.owner, vx: q.vx, dmg: q.dmg, aHp: a.hp, shield: +a.shieldHP.toFixed(3), ps, age: a.shieldAge };
+    g.keys.KeyL = false; let bHit = -1; for (let i = 0; i < 30; i++) { const h = b.hp; g.update(); if (bHit < 0 && b.hp > h) bHit = i; }
+    return Object.assign(r, { bHp: b.hp, bLast: b.lastHitBy, bHit, gone: !L().includes(q) });
+  });
+  const P = reflect(0), B = reflect(10);
+  todo('M2-ENG-03c: two projectiles of different owners (vx +5 / -5, r 6, 80 apart at y 300) clank on update 7: damage 7 vs 7 both destroyed (both alive on update 6) and a "clank" effect; 20 vs 7: the 20 flies on, the 7 is destroyed (20 > 7 + CLANK_RANGE 9); 15 vs 7: both destroyed; two of the same owner pass through each other; a projectile (dmg 8, vx -10) from P2 touching P1 on P1\'s 2nd shield update (KeyL pressed with it, shieldAge 2) is reflected: kept, owner 0, vx +10, dmg 4, P1 0 % and its shield HP only drained by holding (> 58.5 after 4 updates; a block would take 5.6), powershieldT set; it then hits P2 for 4 % with lastHitBy 0 and is destroyed; with the shield held 10 updates first it is only blocked (destroyed, owner 1, P2 0 %)',
+    !!E && JSON.stringify(E.alive6) === '[true,true]' && JSON.stringify(E.alive7) === '[false,false]' && E.fx
+      && !!W && JSON.stringify(W.alive10) === '[true,false]' && !!N && JSON.stringify(N.alive7) === '[false,false]' && !!O && JSON.stringify(O.alive10) === '[true,true]'
+      && !!P && P.alive && P.owner === 0 && P.vx === 10 && P.dmg === 4 && P.aHp === 0 && P.shield > 58.5 && P.ps > 0 && P.bHp === 4 && P.bLast === 0 && P.gone
+      && !!B && !B.alive && B.owner === 1 && B.aHp === 0 && B.bHp === 0, JSON.stringify({ E, W, N, O, P, B }));
+}
+
+// Shared by sections 290 / 291 (spec run 46aa4a8): a stage-data item's measurable facts: the STAGES entry, the built geometry
+// ([dx from the main stage's left edge, dy above its top, w, soft]), the P1 / P2 start offsets from the centre, both ledges, and 2000
+// random updates vs a level 2 CPU staying finite.
+function stageFacts(key, fuzzSeed) {
+  return tryVal(() => {
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES')[key]; if (!D) return { missing: true };
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: key } }); g.setCpu(false);
+    const pl = g.platforms(), m = pl[0], cx = m.x + m.w / 2;
+    const geo = pl.map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w, !!q.soft]);
+    const sp = [+(p(g, 0).x - cx).toFixed(6), +(p(g, 1).x - cx).toFixed(6)];
+    const grab = side => { const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: key } }); h.setCpu(false); const n = h.platforms()[0], a = p(h, 0);
+      p(h, 1).x = n.x + n.w / 2; Object.assign(a, { x: side < 0 ? n.x - 15 : n.x + n.w + 15, y: n.y - 30, vx: 0, vy: 1, kbVx: 0, kbVy: 0, onGround: false, action: null, noLedgeT: 0 });
+      let got = false; for (let i = 0; i < 10; i++) { h.update(); if (a.ledge) got = true; } return got; };
+    const f = boot(); f.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'zip', level: 2, stage: key } }); f.setCpu(true);
+    let sane = true; seed = fuzzSeed; const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'];
+    for (let i = 0; i < 2000; i++) { if (i % 3 === 0) for (const k of K) f.keys[k] = Math.random() < 0.18; f.update(); if (f.state() === 'gameOver') f.restartMatch(); if (!f.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y) && Number.isFinite(q.hp))) sane = false; }
+    return { name: D.name, blast: JSON.stringify(D.blast), w: D.main && D.main.w, spawns: JSON.stringify(D.spawns), cur: g.opt('currentStage'), geo: JSON.stringify(geo), sp, gl: grab(-1), gr: grab(1), sane, inKeys: g.opt('STAGE_KEYS').includes(key) };
+  });
+}
+
+// ---------- 290. ROADMAP M2-STG-02a: "Story Heights" (Yoshi's Story layout) as stage data, flat (spec run 46aa4a8) ----------
+// Measured at 46aa4a8: no such stage. Melee data (SmashWiki "Yoshi's Story", community stage-data spreadsheets; ROADMAP Appendix B): main
+// stage edges +-56 (112 x 5.26 = 589.12 wide), blast zones left -175.7, right 173.6, top 168, bottom -91 (Melee units, as battlefield's), side
+// platforms 23.45 high at x -59.5..-28 and 28..59.5 (they overhang the edges by 3.5), top platform 42 high at x -15.75..15.75. Heights x 4.338
+// (battlefield's factor 118 / 27.2): side dy 101.7, top dy 182.2; widths x 5.26: 165.7, side dx -18.42 / 441.84, top dx 211.71; spawns
+// +-0.4 / +-0.2 of the half width (+-118 / +-59). The sloped ends wait for slope physics (M2-STG-08) and Randall the cloud for part b
+// (GDD deviations). Measured on a harness-injected copy at 46aa4a8 (koPercent, section 19): usmash 140 % on battlefield -> 130 % here, fsmash
+// 100 -> 95 (ROADMAP's ">= 15 % lower" was an estimate: the Melee blast zones give -7 %; the test asks usmash <= 0.95 x and fsmash < battlefield).
+{
+  const R = stageFacts('storyheights', 9001);
+  const ko = R && !R.missing ? tryVal(() => ({ usBf: koPercent('usmash'), usSh: koPercent('usmash', 1, 'storyheights'), fsBf: koPercent('fsmash'), fsSh: koPercent('fsmash', 1, 'storyheights') })) : null;
+  todo('M2-STG-02a: STAGES.storyheights = { name "Story Heights", blast [-175.7, 173.6, 168, -91], main.w 589.12, spawns [-118, 118, -59, 59], plats [{ dx -18.42, dy 101.7, w 165.7 }, { dx 441.84, dy 101.7, w 165.7 }, { dx 211.71, dy 182.2, w 165.7 }] } and in STAGE_KEYS; a match on it has that geometry (3 soft platforms, the side ones overhanging the edges), starts P1 / P2 at centre -118 / +118, both ledges can be grabbed, 2000 random updates vs a CPU stay finite; usmash KOs at <= 0.95 x the battlefield percent and fsmash below it',
+    !!R && !R.missing && R.name === 'Story Heights' && R.blast === '[-175.7,173.6,168,-91]' && R.w === 589.12 && R.spawns === '[-118,118,-59,59]' && R.cur === 'storyheights' && R.inKeys
+      && R.geo === '[[0,0,589.12,false],[-18.42,101.7,165.7,true],[441.84,101.7,165.7,true],[211.71,182.2,165.7,true]]' && JSON.stringify(R.sp) === '[-118,118]'
+      && R.gl === true && R.gr === true && R.sane && !!ko && Number.isFinite(ko.usSh) && ko.usSh <= 0.95 * ko.usBf && ko.fsSh < ko.fsBf, JSON.stringify({ R, ko }));
+}
+
+// ---------- 291. ROADMAP M2-STG-05a: "Arena Shift" (Pokemon Stadium layout), its base form as stage data (spec run 46aa4a8) ----------
+// Measured at 46aa4a8: no such stage. Melee data (SmashWiki "Pokemon Stadium", stage-data spreadsheets; ROADMAP Appendix B): main stage edges
+// +-87.75 (175.5 x 5.26 = 923.13 wide), blast zones -230, 230, 180, -111, two platforms 25 high at x -55..-25 and 25..55 (dy 108.45 with the
+// height factor 4.338; w 157.8, dx 172.27 / 593.07); spawns +-185 / +-92. The 4 transformations are parts b-d (ROADMAP M2-STG-05). Measured on a
+// harness-injected copy at 46aa4a8: usmash 135 %, fsmash 110 % (battlefield 140 / 100): not tested.
+{
+  const R = stageFacts('arena', 9101);
+  todo('M2-STG-05a: STAGES.arena = { name "Arena Shift", blast [-230, 230, 180, -111], main.w 923.13, spawns [-185, 185, -92, 92], plats [{ dx 172.27, dy 108.45, w 157.8 }, { dx 593.07, dy 108.45, w 157.8 }] } and in STAGE_KEYS; a match on it has that geometry (2 soft platforms), starts P1 / P2 at centre -185 / +185, both ledges can be grabbed, 2000 random updates vs a CPU stay finite',
+    !!R && !R.missing && R.name === 'Arena Shift' && R.blast === '[-230,230,180,-111]' && R.w === 923.13 && R.spawns === '[-185,185,-92,92]' && R.cur === 'arena' && R.inKeys
+      && R.geo === '[[0,0,923.13,false],[172.27,108.45,157.8,true],[593.07,108.45,157.8,true]]' && JSON.stringify(R.sp) === '[-185,185]' && R.gl === true && R.gr === true && R.sane, JSON.stringify(R));
+}
+
+// ---------- 292. ROADMAP M2-STG-04b: Fountain Steps' side platforms rise and sink out of phase (spec run 46aa4a8; after M2-STG-04a) ----------
+// Measured at 46aa4a8: no fountain stage yet (item M2-STG-04a puts its side platforms still at dy 86.8); a plats[i].motion has no phase, so two
+// platforms on one stage always move together. Melee: Fountain of Dreams' side platforms rise and sink on their own timers (0..25 high; the timing
+// varies in Melee: here a fixed loop, estimate, GDD deviations). Spec: motion.phase (radians, default 0) added inside the sine of stepPlatforms;
+// the two side platforms get { ax 0, ay 43.4, period 600 } with phase 0 and Math.PI: dy 86.8 +- 43.4 (Melee 10..30 high), never down to the stage.
+{
+  const R = tryVal(() => {
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES').fountain; if (!D) return { missing: true };
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'fountain' } }); g.setCpu(false);
+    const pl = g.platforms(), m = pl[0], L = pl[1], Rt = pl[2], T = pl[3], a = p(g, 0); if (!L || !Rt || !T) return { plats: pl.length };
+    p(g, 1).x = m.x + m.w - 40; Object.assign(a, { x: L.x0 + L.w / 2, y: L.y0 - 70, vx: 0, vy: 0, onGround: false }); steps(g, 15);
+    let err = 0, topErr = 0, minGap = Infinity, air = 0, feet = 0; const ty = T.y;
+    for (let i = 0; i < 1200; i++) {
+      g.update(); const mf = g.opt('matchFrames'), w = 2 * Math.PI * mf / 600;
+      err = Math.max(err, Math.abs(L.y - (L.y0 + 43.4 * Math.sin(w))), Math.abs(Rt.y - (Rt.y0 + 43.4 * Math.sin(w + Math.PI))), Math.abs(L.x - L.x0), Math.abs(Rt.x - Rt.x0));
+      topErr = Math.max(topErr, Math.abs(T.y - ty)); minGap = Math.min(minGap, m.y - L.y, m.y - Rt.y);
+      if (!a.onGround) air++; feet = Math.max(feet, Math.abs(a.y + 40 - L.y));
+    }
+    return { m0: JSON.stringify(D.plats[0].motion), m1: JSON.stringify(D.plats[1].motion), m2: D.plats[2].motion || null, err: +err.toFixed(6), topErr, minGap: +minGap.toFixed(3), air, feet: +feet.toFixed(6) };
+  });
+  todo('M2-STG-04b: STAGES.fountain side platforms carry motion { ax 0, ay 43.4, period 600, phase 0 } and { ax 0, ay 43.4, period 600, phase Math.PI } (top platform none); stepPlatforms adds motion.phase (default 0) inside the sine: over 1200 updates the left one sits at y0 + 43.4 sin(2 PI matchFrames / 600) and the right one at y0 + 43.4 sin(... + PI) (|err| < 1e-6, x fixed), the top one stays still, neither comes closer than 43.4 to the main stage top, and P1 standing on the left one rides it (on the ground all 1200 updates, feet on it)',
+    !!R && !R.missing && R.m0 === JSON.stringify({ ax: 0, ay: 43.4, period: 600, phase: 0 }) && R.m1 === JSON.stringify({ ax: 0, ay: 43.4, period: 600, phase: Math.PI }) && R.m2 === null
+      && R.err < 1e-6 && R.topErr === 0 && R.minGap >= 43.4 - 1e-6 && R.air === 0 && R.feet < 1e-6, JSON.stringify(R));
+}
+
+// ---------- 293. ROADMAP M2-STG-03b: Dream Fields wind behind settings.hazards (spec run 46aa4a8; after M2-STG-03a) ----------
+// Measured at 46aa4a8: no hazard setting, no wind. ROADMAP M2-STG-03: an optional wind (stage hazards toggle, default off as in competitive
+// play): every 20 s a 4 s wind pushes everyone 1.2 units per update horizontally. Spec: STAGES.dreamfields.wind = { every 1200, dur 240, push
+// 1.2 }; stepWind() right after stepPlatforms(): only when settings.hazards === true, while matchFrames % every >= every - dur, every player
+// with stocks, not on the ledge and not grabbed, moves push units: +x in even windows (floor(matchFrames / every) even), -x in odd ones.
+{
+  const R = tryVal(() => {
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES').dreamfields; if (!D) return { missing: true };
+    const run = (stage, hz) => { const g = boot(1280, 720, { noStart: true }); g.settings.hazards = hz; g.startMatch({ countdown: 0, settings: { stage } }); g.setCpu(false);
+      const m = g.platforms()[0], cx = m.x + m.w / 2, a = p(g, 0), b = p(g, 1); ground(g); a.x = cx - 150; b.x = cx - 50; g.update();
+      let bad = 0, moved = 0, drift = 0, n = 0;
+      for (let i = 0; i < 2500; i++) { const x = a.x; g.update(); const mf = g.opt('matchFrames'), on = mf % 1200 >= 960, want = on ? (Math.floor(mf / 1200) % 2 === 0 ? 1.2 : -1.2) : 0, d = a.x - x;
+        if (Math.abs(d - want) > 1e-6) bad++; if (on) n++; moved = Math.max(moved, Math.abs(d)); drift = Math.max(drift, Math.abs(a.x - (cx - 150))); }
+      return { bad, n, moved: +moved.toFixed(6), drift: +drift.toFixed(3), bOk: Number.isFinite(b.x) && b.onGround, aGround: a.onGround };
+    };
+    const S = boot(1280, 720, { noStart: true }), san = S.opt('sanitizeSettings');
+    return { wind: JSON.stringify(D.wind), def: S.settings.hazards === true, sanOn: san({ hazards: true }).hazards, sanBad: san({ hazards: 'yes' }).hazards === true, off: run('dreamfields', false), on: run('dreamfields', true), bf: run('battlefield', true) };
+  });
+  todo('M2-STG-03b: STAGES.dreamfields.wind = { every 1200, dur 240, push 1.2 }; settings.hazards is off by default and sanitizeSettings keeps only a boolean; with hazards off an idle P1 on Dream Fields never moves in 2500 updates; with hazards on it moves exactly +1.2 on every update with matchFrames % 1200 >= 960 in even windows and -1.2 in odd ones (0 otherwise; 2 windows = 480 updates), staying on the stage; on battlefield (no wind data) hazards on change nothing',
+    !!R && !R.missing && R.wind === JSON.stringify({ every: 1200, dur: 240, push: 1.2 }) && !R.def && R.sanOn === true && !R.sanBad
+      && R.off.moved === 0 && R.off.drift === 0 && R.on.bad === 0 && R.on.n === 480 && R.on.moved === 1.2 && R.on.aGround && R.on.bOk && R.bf.moved === 0, JSON.stringify(R));
+}
+
+// ---------- 294. ROADMAP M2-ENG-03d: projectile vs the stage: ground 'destroy' | 'stop' | 'bounce' (spec run 46aa4a8; after M2-ENG-03c) ----------
+// Measured at 46aa4a8: projectiles fly through the stage (sections 281 / 283 only age them). ROADMAP M2-ENG-03 flags: ground 'stop' | 'bounce' |
+// 'destroy'. Spec: spawnProjectile keeps o.ground (default 'destroy'); projGround(q, py) after each move: crossing the main stage's top from above
+// destroys a 'destroy' projectile, rests a 'stop' one on it (y = top - r, vx = vy = 0) and bounces a 'bounce' one (y = top - r, vy = -vy x
+// PROJ_BOUNCE 0.7, estimate); touching the main stage's side or underside destroys any projectile; soft platforms catch only 'stop' / 'bounce'
+// from above ('destroy' passes through). Battlefield: main top y 612, x 440..1160, body down to 742; left soft platform y 494, x 512..699.2.
+{
+  const R = tryVal(() => {
+    const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), sp = g.opt('spawnProjectile'); if (typeof sp !== 'function') return { sp: typeof sp };
+    p(g, 0).x = 470; p(g, 1).x = 1130; const L = () => g.opt('projectiles');
+    const D = sp(a, { x: 800, y: 400, g: 0.5, life: 200, r: 6 }), S = sp(a, { x: 820, y: 400, vx: 2, g: 0.5, life: 200, r: 6, ground: 'stop' }), B = sp(a, { x: 840, y: 400, g: 0.5, life: 200, r: 6, ground: 'bounce' });
+    const W = sp(a, { x: 400, y: 650, vx: 5, life: 60, r: 6 }), U = sp(a, { x: 400, y: 800, vx: 10, life: 100, r: 6 });
+    const PS = sp(a, { x: 600, y: 400, g: 0.5, life: 200, r: 6, ground: 'stop' }), PD = sp(a, { x: 620, y: 400, g: 0.5, life: 200, r: 6 });
+    let dLow = false, dGone = -1, bounce = null, wAt6 = null, wGone = -1, uFar = false, pdBelow = false;
+    for (let i = 1; i <= 80; i++) {
+      const bvy = B.vy; g.update(); const live = L();
+      if (live.includes(D) && D.y + D.r > 612) dLow = true; if (dGone < 0 && !live.includes(D)) dGone = i;
+      if (!bounce && live.includes(B) && B.vy < 0) bounce = { y: B.y, vy: +B.vy.toFixed(6), want: +(-(bvy + 0.5) * 0.7).toFixed(6) };
+      if (i === 6) wAt6 = live.includes(W); if (wGone < 0 && !live.includes(W)) wGone = i;
+      if (live.includes(U) && U.x > 1170) uFar = true; if (live.includes(PD) && PD.y > 500) pdBelow = true;
+    }
+    return { dLow, dGone, s: [L().includes(S), S.y, S.vx, S.vy], bounce, wAt6, wGone, uFar, ps: [L().includes(PS), PS.y], pdBelow, pdGone: !L().includes(PD), def: D.ground, gS: S.ground };
+  });
+  todo('M2-ENG-03d: spawnProjectile keeps o.ground (default "destroy"); on battlefield a default projectile falling (g 0.5) from y 400 is destroyed on the update it reaches the main stage top (never seen alive below y 606, gone by update 40); "stop" rests on it (alive after 80 updates, y 606, vx 0, vy 0); "bounce" turns at y 606 with vy = -0.7 x its incoming speed; one flying (vx 5) into the stage\'s side at y 650 is alive on update 6 and destroyed on 7; one at y 800 passes under the stage; on the left soft platform (y 494) "stop" rests at y 488 and the default one falls through it and is then destroyed on the main stage',
+    !!R && R.def === 'destroy' && R.gS === 'stop' && !R.dLow && R.dGone > 0 && R.dGone <= 40 && JSON.stringify(R.s) === '[true,606,0,0]'
+      && !!R.bounce && R.bounce.y === 606 && Math.abs(R.bounce.vy - R.bounce.want) < 1e-6 && R.wAt6 === true && R.wGone === 7 && R.uFar
+      && R.ps[0] === true && R.ps[1] === 488 && R.pdBelow && R.pdGone, JSON.stringify(R));
+}
+
+// ---------- 295. ROADMAP M2-ENG-03e: projectile flags pierce / clanks / reflectable (spec run 46aa4a8; after M2-ENG-03d) ----------
+// Measured at 46aa4a8: no flags. ROADMAP M2-ENG-03 lists `reflectable`, `clanks`, `pierce` (absorbable comes with the absorber, M2-MECH-02).
+// Spec: spawnProjectile keeps clanks (default true), reflectable (default true), pierce (default false) and a list `hit` of player ids;
+// projectileClanks skips a pair when either has clanks false; the powershield reflect needs q.reflectable (else the shield only blocks it);
+// a piercing projectile is not destroyed by a hit or a block: it remembers the player's id in q.hit and never touches that player again.
+{
+  const R = tryVal(() => {
+    const sp0 = boot().opt('spawnProjectile'); if (typeof sp0 !== 'function') return { sp: typeof sp0 };
+    const pierce = (() => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), b = p(g, 1); b.x = a.x + 150;
+      const q = g.opt('spawnProjectile')(a, { x: a.x + 60, y: a.y, vx: 4, life: 60, r: 6, dmg: 5, bkb: 0, kbg: 0, angle: 0, pierce: true });
+      let hits = 0; for (let i = 0; i < 30; i++) { const h = b.hp; g.update(); if (b.hp > h) hits++; } return { hits, hp: b.hp, alive: g.opt('projectiles').includes(q), hit: JSON.stringify(q.hit), def: [q.clanks, q.reflectable, q.pierce] }; })();
+    const noClank = (() => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), b = p(g, 1), sp = g.opt('spawnProjectile');
+      const qa = sp(a, { x: 760, y: 300, vx: 5, life: 60, r: 6, dmg: 7, clanks: false }), qb = sp(b, { x: 840, y: 300, vx: -5, life: 60, r: 6, dmg: 7 });
+      steps(g, 10); return [g.opt('projectiles').includes(qa), g.opt('projectiles').includes(qb)]; })();
+    const noReflect = (() => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), b = p(g, 1); b.x = a.x + 150; g.keys.KeyL = true;
+      const q = g.opt('spawnProjectile')(b, { x: a.x + 40, y: a.y, vx: -10, life: 60, r: 6, dmg: 8, reflectable: false });
+      steps(g, 4); return { alive: g.opt('projectiles').includes(q), owner: q.owner, vx: q.vx, ps: a.powershieldT || 0, aHp: a.hp }; })();
+    return { pierce, noClank, noReflect };
+  });
+  todo('M2-ENG-03e: spawnProjectile defaults clanks true, reflectable true, pierce false; a piercing projectile (dmg 5, vx 4) from P1 through idle P2 hits it once (P2 5 %, 1 hit in 30 updates while it passes) and flies on with q.hit [1]; a projectile with clanks false and an opposite one (7 vs 7, as section 289) both fly on; a reflectable false projectile into P1\'s powershield (as section 289) is not reflected: destroyed, owner 1, vx -10, P1 0 %',
+    !!R && !!R.pierce && JSON.stringify(R.pierce.def) === '[true,true,false]' && R.pierce.hits === 1 && R.pierce.hp === 5 && R.pierce.alive && R.pierce.hit === '[1]'
+      && JSON.stringify(R.noClank) === '[true,true]' && !!R.noReflect && !R.noReflect.alive && R.noReflect.owner === 1 && R.noReflect.vx === -10 && R.noReflect.aHp === 0, JSON.stringify(R));
+}
+
+// ---------- 296. ROADMAP M2-STG-03c: the title's "Hazards" button (spec run 46aa4a8; after M2-STG-03b) ----------
+// Measured at 46aa4a8: no way to turn stage hazards on in the game. Spec: a button m-hazards in the title's Stage row, labelled
+// "Hazards: Off" / "Hazards: On" from settings.hazards, toggling it on tap (bindTap saves the settings), and in MENU_ITEMS.menu after m-stage.
+{
+  const R = tryVal(() => {
+    const store = {}, had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
+    globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+    try {
+      const g = boot(1280, 720, { noStart: true }); g.opt('refreshMenu')(); const t0 = g.el('m-hazards').textContent;
+      g.tapBtn('m-hazards'); const t1 = g.el('m-hazards').textContent, on = g.settings.hazards, saved = tryVal(() => JSON.parse(store['sm.settings']).hazards);
+      g.tapBtn('m-hazards'); const t2 = g.el('m-hazards').textContent, off = g.settings.hazards;
+      const menu = g.opt('MENU_ITEMS').menu, i = menu.indexOf('m-hazards');
+      return { t0, t1, t2, on, off, saved, at: i, after: menu[i - 1] };
+    } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; }
+  });
+  todo('M2-STG-03c: the title button m-hazards reads "Hazards: Off" by default; a tap sets settings.hazards true, reads "Hazards: On" and is saved in sm.settings (hazards true); a second tap turns it off ("Hazards: Off"); it is in MENU_ITEMS.menu right after m-stage',
+    !!R && R.t0 === 'Hazards: Off' && R.t1 === 'Hazards: On' && R.on === true && R.saved === true && R.t2 === 'Hazards: Off' && R.off === false && R.at > 0 && R.after === 'm-stage', JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

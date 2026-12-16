@@ -1,3 +1,13 @@
+## 2026-12-16T14:34:00-06:00 [REVIEW] spec run, reviewed 3800224
+- Health OK (index.html 3618 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 855/855; DEV_RULES violations: none (2 apply-edits commits, 1 draft).
+- VERIFIED: 71 M2-ENG-03a (2dd3705, the 4 spec blocks, section 281 -> check()), 72 M3-STAT-01d (3c9ec10, the 4 spec blocks, section 280 -> check()). Rejected edit files: none.
+- Draft M2-ENG-03c reviewed -> item 74 (proposals/done/): rewritten with blocks and numbers (projectileClanks by CLANK_RANGE 9, powershield reflect x 0.5), section 289.
+- Seam: c188536..46aa4a8 no interaction. Test fix: section 248's CPU landing was seed-fragile (failed once Dream Fields joined STAGE_KEYS): now seeds itself; with items 77 / 140 / 142 / 143 / 148's data injected every check() passes.
+- M0-INPUT-03 DONE (part d: `node tools/latency-check.js` shows update 1 for every attack / special path; GDD latency table updated): M0 50/50.
+- Roadmap: M2-ENG-03 / M3-STAT-01 parts closed, M3-STAT-03 and M2-STG-03 ASSIGNED 3800224; M2-STG-02 / 04 / 05 parts specified; GDD deviations: 4 rows (stage layouts, Fountain motion, wind, projectile interactions).
+- Lanes: Benjamin = 73 M2-ENG-03b, 74 M2-ENG-03c (after 73); Lucas = 75 M3-STAT-01e, 76 M3-STAT-03a, 77 M2-STG-03a.
+- [READY] 10/10 (7 new: 142 M2-STG-02a, 143 M2-STG-05a, 144 M2-ENG-03d, 145 M2-ENG-03e, 146 M2-STG-03b, 147 M2-STG-03c, 148 M2-STG-04b; TODO sections 290-296).
+
 ## 2026-12-16T14:15:17-06:00 [IMPLEMENT] M2-ENG-03a
 - added projectiles array, spawnProjectile, stepProjectiles (M2-ENG-03a container)
 - stepProjectiles called in simStep after players, before hit pass
