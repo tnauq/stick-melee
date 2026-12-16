@@ -193,10 +193,11 @@ const FIGHTER_KEYS = Object.keys(FIGHTERS);
 function setFighter(p, key) { p.fighter = key; p.s = FIGHTERS[key]; }
 // Camera: fixed view of the world, scaled to fit the screen (letterboxed)
 const VIEW = { x: 200, y: 120, w: 1200, h: 675 };
+function stageView() { return (STAGES[currentStage] && STAGES[currentStage].camera) || VIEW; }   // M2-STG-00e (exact name): the stage's camera bounds, default VIEW
 function getCamera() {
-  const s = Math.min(cssW / VIEW.w, cssH / VIEW.h);
-  const ox = (cssW - VIEW.w * s) / 2 - VIEW.x * s;
-  const oy = (cssH - VIEW.h * s) / 2 - VIEW.y * s;
+  const V = stageView(), s = Math.min(cssW / V.w, cssH / V.h);   // M2-STG-00e
+  const ox = (cssW - V.w * s) / 2 - V.x * s;
+  const oy = (cssH - V.h * s) / 2 - V.y * s;
   return { s, ox, oy };
 }
 
@@ -2421,9 +2422,9 @@ function drawBlood() {
 let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0, lastFlashF = -999;   // lastFlashF: the frame of the last full-screen flash (M3-A11Y-02a)
 const IMPACT_KB = 120;
 function koEffects(p) {
-  const x = Math.max(VIEW.x + 30, Math.min(VIEW.x + VIEW.w - 30, p.x));
-  const y = Math.max(VIEW.y + 30, Math.min(VIEW.y + VIEW.h - 30, p.y));
-  const ang = Math.atan2((VIEW.y + VIEW.h / 2) - y, (VIEW.x + VIEW.w / 2) - x);
+  const V = stageView(), x = Math.max(V.x + 30, Math.min(V.x + V.w - 30, p.x));   // M2-STG-00e
+  const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
+  const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
   effects.push({ kind: 'koblast', x, y, t: 0, dur: 40, color: p.color, ang });
   const fm = flashMode(); screenFlash = fm === 'off' || (fm === 'reduced' && frame - lastFlashF < 20) ? 0 : 12; if (screenFlash) lastFlashF = frame; shake = 24; slowmo = 40;   // M3-A11Y-02a
   emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);

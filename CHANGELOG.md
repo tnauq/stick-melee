@@ -1,3 +1,9 @@
+## 2026-12-16T12:14:50-06:00 [IMPLEMENT] M2-STG-00e
+- Added stageView() helper returning stage camera or default VIEW
+- getCamera and koEffects now use stageView() for per-stage camera bounds
+- TODO: M2-STG-00e: section 284 TODO line passes; camera fits stage on every screen
+- Deviation: none
+
 ## 2026-12-16T11:40:00-06:00 [REVIEW] verify run, reviewed 5b77197
 - Health OK: index.html 3602 lines, `REVIEWER=1 bash tools/check.sh` passes; tests 851/851 (849 + 2 promoted), todo 0/11; no DEV_RULES violations.
 - Verified M0-INPUT-03e (737da3e) and M2-STG-00d (cff77d8); no rejected edit files.
