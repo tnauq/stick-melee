@@ -328,7 +328,7 @@ Items 1-50 and 52-58 are DONE and verified: do not resubmit them. Open this pass
 
 ## Needs owner
 1. M2-ENG-01: ANSWERED 2026-12-15 (owner decision 37: option (a)). Waiting on the [MANUAL] change to `.github/workflows/apply-edits.yml` so an edit file may target a `src/` file; the reviewer then extends tools/ and the harness in the same cycle.
-2. **M4-LEGAL-02 license** (ROADMAP: owner's pick). Options: MIT (anyone may reuse, including commercially), GPL-3.0 (reuse must stay open source), all rights reserved (source visible, no reuse). Needed before the itch.io release (M4-REL-04), not before.
+2. M4-LEGAL-02: ANSWERED 2026-12-15 (owner decision 38: MIT, LICENSE added; a ~$5 supporter cosmetic on the Steam version only, new item M5-REL-01b).
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 10, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.

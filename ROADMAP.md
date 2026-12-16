@@ -91,6 +91,8 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 ## Owner decisions (2026-12-15 evening, binding; given by the owner in a spec-reviewer session)
 37. **Module split through the edit pipeline.** M2-ENG-01 keeps owner decision 2 (native ES modules, no build step). The edit pipeline is extended so an edit file may target a `src/` file: the owner (or a session the owner asks to) changes `.github/workflows/apply-edits.yml` as a [MANUAL] commit; the reviewer extends `tools/apply_edits.py`, `tools/make_view.py`, `tools/check.sh` and the harness in the same cycle. Until that lands, work that does not need the split goes into index.html first.
 
+38. **License MIT; an optional supporter cosmetic on Steam** (amends decision 12 for the Steam version only). The code is MIT (`LICENSE`, copyright tnauq). The Steam version (post-1.0, M5-REL-01) may sell one optional cosmetic for about $5 as a way to support the game: purely visual, no gameplay effect, no ads, no analytics. The web, PWA and itch.io versions stay free with no purchases. Accepted consequence of MIT: the cosmetic's code is open, so anyone can unlock it in a fork; it is a "support the game" purchase, not copy protection.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -2833,7 +2835,7 @@ spec: List every player-facing string (title, menus, README, page `<title>`, man
 done when: a grep-based test over the built page text and README finds no "Smash", "Nintendo", "Battlefield", "Final Destination", "Fox", "Falco", "Marth", "Jigglypuff", "Pokémon" or other listed names except in the disclaimer line.
 
 ### M4-LEGAL-02 License and credits
-status: BLOCKED owner: license choice (MIT / GPL-3.0 / all rights reserved), listed in REVIEW "Needs owner" at spec run deca1ce
+status: DONE (owner decision 38: MIT; LICENSE added in the owner session of 2026-12-15; the credits-screen line comes with M3-UI-07)
 area: legal   deps: -   size: S
 why: The repo has no license file [verify]. Releasing on itch.io without a license leaves rights unclear for contributors and players.
 spec: The owner picks a license (BLOCKED on an owner decision; the reviewer lists options: MIT, GPL-3.0, all rights reserved). Add `LICENSE` and a credits screen entry (M3-UI-07).
@@ -2918,6 +2920,13 @@ status: TODO
 area: release   deps: 1.0   size: XL
 spec: Choose Tauri (smaller) or Electron (more consistent Chromium) — the reviewer writes a comparison, the owner decides. Steam needs: a Steamworks partner account (owner, $100 fee), store page assets, Steam Input support (or keep the web Gamepad API: test with Steam Input on and off), achievements (optional; would need mapping the unlock system), Steam Cloud for the save file, Steam Deck verification (1280×800, controller-only menus, text size ≥ 9 px at that resolution).
 done when: a packaged build runs on Windows, Linux and the Steam Deck with pads only; the owner completes the store process.
+
+### M5-REL-01b Steam supporter cosmetic (owner decision 38)
+status: TODO
+area: release   deps: M5-REL-01, M2-COS-01   size: M
+why: Owner decision 38: the Steam version offers one optional paid cosmetic (about $5) to support the game.
+spec: One Steam DLC (Steamworks, through the M5-REL-01 wrapper) that unlocks a supporter cosmetic set (for example an extra colour alt per fighter and a supporter badge on the HUD name tag). Purely visual: the sim never reads it (G6). Ownership is checked through Steamworks at start and cached in the save; offline play keeps it. The web, PWA and itch.io builds hide the option entirely. The "Unlock all" toggle (decision 8) does not unlock it on Steam. No ads, no analytics.
+done when: the cosmetic is absent from the web build; on Steam it is offered only to non-owners; a test shows the sim state hash is identical with and without it.
 
 ### M5-REL-02 iOS and Android app stores (Capacitor)
 status: TODO
