@@ -15,3 +15,5 @@ function queueHit(attacker, victim, ...rest) { hitEvents.push({ attacker, victim
 <<<<<<< ANCHOR view/index-11.txt
   matchFrames = 0;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-16T14:17:02-06:00 OK (3 anchors unique, M2-ENG-03c is TODO)
