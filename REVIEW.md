@@ -1,10 +1,10 @@
 # Stick Melee Review
-Reviewed commit: 30ee13b   Review time: 2026-12-16T02:34:00-06:00   Run: spec
+Reviewed commit: 08f05e8   Review time: 2026-12-16T03:31:29-06:00   Run: verify
 Last spec run: 30ee13b
 Health: OK (index.html 3598 lines, unchanged since 2b9652d; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 842/842 (node tests/sim.js; todo 0/16: assigned 51 (2 lines), 61, 62, 64, 65, 66; Backlog 127, 130, 131-138)
+Tests: 842/842 (node tests/sim.js; todo 0/17)
 Roadmap: M0 49/50, M1 128/129, M2 1/70, M3 4/64, M4 1/34, M5 1/18, P 0/10
-DEV_RULES violations since 2b9652d: none (only proposals/M2-STG-00b.md (1c065af) and state / review commits; no "Other commits").
+DEV_RULES violations since 30ee13b: none (only 87d0681, the spec-reviewer session recording owner decision 39; CHANGELOG.md, REVIEW.md, ROADMAP.md).
 Seam finding: item 60's B-reverse window (`p.bRevT`) survives endAttack and turns the next move around (measured, section 278): Backlog 131.
 
 ## Previous items
