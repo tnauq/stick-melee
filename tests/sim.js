@@ -7893,7 +7893,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     g.keys.ArrowLeft = true; g.keys.KeyJ = true; g.update(); const t2 = a.attackType, f2 = a.facing; g.keys.KeyJ = false; g.update(); g.update();
     return { t1, t2, f2, f4: a.facing, t4: a.attackType };
   });
-  todo('M0-INPUT-03e: a keyboard special cut off by endAttack on its first update leaves no B-reverse window: left + J in the air next = bair on that update and P1 still faces right (+1) 2 updates later (today it turns to -1)',
+  check('M0-INPUT-03e: a keyboard special cut off by endAttack on its first update leaves no B-reverse window: left + J in the air next = bair on that update and P1 still faces right (+1) 2 updates later (today it turns to -1)',
     !!R && R.t1 === 'nspecial' && R.t2 === 'bair' && R.f2 === 1 && R.f4 === 1 && R.t4 === 'bair', JSON.stringify(R));
 }
 
@@ -7990,7 +7990,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     bfL: grab('battlefield', -1), bfR: grab('battlefield', 1), fdL: grab('fd', -1),
     data: tryVal(() => { const S = boot().opt('STAGES'); return JSON.stringify([S.battlefield.main && S.battlefield.main.ledges, S.fd.main && S.fd.main.ledges]); }),
     def: tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.opt('STAGES').test = { name: 'T', blast: [-246, 246, 188, -140], main: { w: 600 }, plats: [] }; g.startMatch({ countdown: 0, settings: { stage: 'test' } }); return JSON.stringify(g.platforms()[0].ledges); }) };
-  todo('M2-STG-00d: STAGES.battlefield.main.ledges and STAGES.fd.main.ledges are [true, true] and getPlatforms copies main.ledges onto the main platform (default [true, true] when a stage gives none); a test stage with ledges [false, true] lets a player falling past its left corner fall by (no ledge) and grabs on the right; [true, false] the other way round; battlefield and fd still grab on both sides',
+  check('M2-STG-00d: STAGES.battlefield.main.ledges and STAGES.fd.main.ledges are [true, true] and getPlatforms copies main.ledges onto the main platform (default [true, true] when a stage gives none); a test stage with ledges [false, true] lets a player falling past its left corner fall by (no ledge) and grabs on the right; [true, false] the other way round; battlefield and fd still grab on both sides',
     R.L === false && R.Rt === true && R.L2 === true && R.R2 === false && R.bfL === true && R.bfR === true && R.fdL === true && R.data === '[[true,true],[true,true]]' && R.def === '[true,true]', JSON.stringify(R));
 }
 

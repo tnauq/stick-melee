@@ -1,3 +1,9 @@
+## 2026-12-16T11:40:00-06:00 [REVIEW] verify run, reviewed 5b77197
+- Health OK: index.html 3602 lines, `REVIEWER=1 bash tools/check.sh` passes; tests 851/851 (849 + 2 promoted), todo 0/11; no DEV_RULES violations.
+- Verified M0-INPUT-03e (737da3e) and M2-STG-00d (cff77d8); no rejected edit files.
+- Moved Backlog 132 (M4-LEGAL-01a) to item 70 (Lucas); anchors unique, TODO-FAIL; none stale. [READY] 9 left.
+- For the spec run: draft proposals/M4-DET-01a-2.md passed CI and waits for review.
+
 ## 2026-12-16T11:22:57-06:00 [IMPLEMENT] M0-INPUT-03e
 - M0-INPUT-03e: endAttack clears bRevT so a special cut off does not reverse the next move
 - TODO: M0-INPUT-03e: bair keeps facing +1 (section 278)

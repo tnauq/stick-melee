@@ -1,15 +1,17 @@
 # Stick Melee Review
-Reviewed commit: 41fb640 (index.html as of 354b3bc)   Review time: 2026-12-16T10:40:00-06:00   Run: verify
+Reviewed commit: 5b77197 (index.html as of 737da3e)   Review time: 2026-12-16T11:40:00-06:00   Run: verify
 Last spec run: c188536
-Health: OK (index.html 3601 lines, was 3591; script parses; `REVIEWER=1 bash tools/check.sh` OK; `node tools/browser-check.js` OK)
-Tests: 849/849 after promoting 3 lines (846/846 before; node tests/sim.js; todo 0/13: items 67-69 and [READY] 127, 130, 132-135, 138-141)
-Roadmap: M0 49/50, M1 129/129, M2 1/70, M3 4/64, M4 1/34, M5 1/18, P 0/10 (M2-STG-00 stays open: parts d / e left)
-DEV_RULES violations since c188536: none (index.html changed only through apply-edits: 7abf61f, 2331301, 354b3bc; no other commits).
+Health: OK (index.html 3602 lines, was 3601; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 851/851 after promoting 2 lines (849/849 before; node tests/sim.js; todo 0/11: items 69, 70 and [READY] 127, 130, 133-135, 138-141)
+Roadmap: M0 49/50, M1 129/129, M2 1/70, M3 4/64, M4 1/34, M5 1/18, P 0/10
+DEV_RULES violations since 41fb640: none (index.html changed only through apply-edits: cff77d8, 737da3e).
 Seam check (diff 30ee13b..e518753, items 64 / 51 / 65 as one change): no interaction found. Item 65's spawn loop and item 61's endLedge block 7 change different lines of resetPositions (61's SEARCH still occurs once); item 51's carried-over hitstun (slow landing) leaves no `landing` action and the fuzz sections 242 / 251 / 252 / 259 stay at 0; KO table (section 19) unchanged (fsmash 100 % bf). Every SEARCH text of open items and [READY] items re-checked with `grep -cF` at c188536: each occurs once or quotes the item it comes after.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 67 M0-INPUT-03e | VERIFIED (737da3e) | diff = the 1 spec block (`p.bRevT = 0` in endAttack); no test-only code; section 278: bair, facing stays +1; now check() |
+| 68 M2-STG-00d | VERIFIED (cff77d8) | diff = the 4 spec blocks (STAGES ledges, getPlatforms, `continue` in the ledge loop); no test-only code; section 282 passed; now check() |
 | 51 M1-ENG-02e | VERIFIED (d2225c8) | diff = the 5 spec blocks exactly (LAND_CANCEL_SPEED / endHitstun above onLand, the fast-landing line, `p.hitstun === 0` on the landing action, `kbSpeed` in simStep's `was`, DTC_RANGE 3 x -1); no test-only code; section 259's 2 TODO lines passed and are now check(); section 239 (M1-CPU-07c) passes |
 | 65 M2-STG-00b | VERIFIED (65c9671) | diff = the 6 spec blocks (spawns on both stages, resetPositions' forEach by slot from the centre, respawn's RP with RESPAWN_POINTS default); section 276 TODO passed (656 / 944, 620 / 980, test-stage spawns / respawns, fd -70) and is now a check() |
 | 61 M1-ENG-02f | VERIFIED (2331301) | diff = the 8 spec blocks (endLedge, saved `hang` for noLedgeT, 5 other exits); no test-only code; section 267: drop after 20 updates ledgeT 0 / noLedgeT 29, auto-drop 0 / 30, fuzz 0 bad; now check() |
@@ -19,10 +21,10 @@ Seam check (diff 30ee13b..e518753, items 64 / 51 / 65 as one change): no interac
 | tests | spec run | 3 new [READY] items with TODO tests (sections 286-288, each TODO-FAIL at c188536; 286 / 287 also pass with their data injected by the harness); section 37's stage-button check now cycles every STAGE_KEYS entry (the new stages add entries) |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 68 (M2-STG-00d), 69 (M2-STG-00e, after 68); Lucas = 67 (M0-INPUT-03e), `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
+Lanes: Benjamin = 69 (M2-STG-00e); Lucas = 70 (M4-LEGAL-01a), `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
 Base: c188536 (every SEARCH text of items 61, 62, 66-69 and of [READY] 127, 130, 132-135, 138-141 was checked with `grep -cF` at c188536: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: item 61 = ledgeOptions, applyHit's `victim.ledge` line, startAttack's last lines, respawn's `p.action = null; p.ledge = false;` line, resetPositions' second `players.forEach` line, restartMatch; item 62 = actionPose's first `if`; item 67 = the endAttack line; items 66 / 68 / 69 = the STAGES line, getPlatforms, a new stepPlatforms before simStep, simStep's `impactT` line, landing `onSoft` line and ledge-grab loop, the VIEW line, getCamera, koEffects. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-66 are DONE and verified (61, 62, 66 at verify run 41fb640): do not resubmit them. Open this pass: 67, 68, 69.
+Items 1-66 are DONE and verified (61, 62, 66 at verify run 41fb640): do not resubmit them. 67, 68 verified at verify run 5b77197. Open this pass: 69, 70.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -411,6 +413,15 @@ Items 1-66 are DONE and verified (61, 62, 66 at verify run 41fb640): do not resu
 - Pitfall: (a) `STAGES` and `currentStage` are declared below VIEW, but stageView() only runs later (inside functions), so the order is fine; do not move VIEW; (b) battlefield / fd get no `camera` (they use VIEW): no change to the STAGES line.
 - Done when: section 284's `M2-STG-00e:` TODO line passes; section 12 (camera fits the stage on every screen) keeps passing. G1, G3 (`node tools/browser-check.js`).
 
+### 70. M4-LEGAL-01a: no Nintendo mark in player-facing text; page title without "Low TTK" (ROADMAP M4-LEGAL-01, part a; spec run 30ee13b; section 279) (moved from Backlog 132 at verify run 5b77197; both SEARCH texts re-checked with `grep -cF`: once each)
+- Lane: Lucas | After: none (edit sites: the `<title>` line, view/index-01.txt; the `gc:` line of PAD_LAYOUTS, view/index-08.txt; item 69 touches neither)
+- Why: section 279 at 30ee13b: the title screen's pad-layout button shows "GameCube" (PAD_LAYOUTS.gc.name), a Nintendo mark; the page `<title>` says "Stick Melee - Low TTK Platform Fighter" although owner decision 16 replaced the low time-to-kill pillar. Every other player-facing name is clean (stages renamed by M2-STG-01). The game's own name is the owner's call (REVIEW "Needs owner" 3), so "Stick Melee" stays.
+- Change (2 blocks):
+  1. `view/index-01.txt`. SEARCH `<title>Stick Melee - Low TTK Platform Fighter</title>` -> REPLACE `<title>Stick Melee - Platform Fighter</title>`
+  2. `view/index-08.txt`, PAD_LAYOUTS (2 spaces, 5 spaces after `gc:`). SEARCH `  gc:     { name: 'GameCube', attack: [0], special: [2], jump: [1, 3], grab: [5] },` -> REPLACE `  gc:     { name: 'Classic', attack: [0], special: [2], jump: [1, 3], grab: [5] },` (the comment after it stays)
+- Pitfall: (a) keep the key `gc` (saved settings use `padLayout: 'gc'`; only the shown name changes); (b) README is yours to update in the same commit: say "Classic" where it describes the pad layout button, and keep its "not affiliated with Nintendo" wording.
+- Done when: section 279's `M4-LEGAL-01a:` TODO line passes. Section 27 (gamepad) and section 236 (pad bindings) keep passing. G1.
+
 ## Needs owner
 1. M2-ENG-01: ANSWERED and DONE on the pipeline side 2026-12-15 (owner decision 37): edit files may target src/*.js (`FILE:` lines, edits/README.md); the harness / check.sh module rules come with the M2-ENG-01 spec.
 2. M4-LEGAL-02: ANSWERED 2026-12-15 (owner decision 38: MIT, LICENSE added; a ~$5 supporter cosmetic on the Steam version only, new item M5-REL-01b).
@@ -430,14 +441,8 @@ Items 1-66 are DONE and verified (61, 62, 66 at verify run 41fb640): do not resu
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 10** (spec run c188536: 131 / 136 / 137 moved into the pass as items 67-69; new 139-141). Order for freshness: 132, 133, 134, 127, 139, 140, 141 (no open item touches their lines), then 130, then 135, 138 (they quote an item not landed yet).
-132. [READY] M4-LEGAL-01a: no Nintendo mark in player-facing text; the page title without "Low TTK" (ROADMAP M4-LEGAL-01, part a; spec run 30ee13b; section 279). Lane when assigned: Lucas | After: none (edit sites: the `<title>` line, view/index-01.txt; the `gc:` line of PAD_LAYOUTS, view/index-08.txt; no open item touches them).
-- Why: section 279 at 30ee13b: the title screen's pad-layout button shows "GameCube" (PAD_LAYOUTS.gc.name), a Nintendo mark; the page `<title>` says "Stick Melee - Low TTK Platform Fighter" although owner decision 16 replaced the low time-to-kill pillar. Every other player-facing name is clean (stages renamed by M2-STG-01). The game's own name is the owner's call (REVIEW "Needs owner" 3), so "Stick Melee" stays.
-- Change (2 blocks):
-  1. `view/index-01.txt`. SEARCH `<title>Stick Melee - Low TTK Platform Fighter</title>` -> REPLACE `<title>Stick Melee - Platform Fighter</title>`
-  2. `view/index-08.txt`, PAD_LAYOUTS (2 spaces, 5 spaces after `gc:`). SEARCH `  gc:     { name: 'GameCube', attack: [0], special: [2], jump: [1, 3], grab: [5] },` -> REPLACE `  gc:     { name: 'Classic', attack: [0], special: [2], jump: [1, 3], grab: [5] },` (the comment after it stays)
-- Pitfall: (a) keep the key `gc` (saved settings use `padLayout: 'gc'`; only the shown name changes); (b) README is yours to update in the same commit: say "Classic" where it describes the pad layout button, and keep its "not affiliated with Nintendo" wording.
-- Done when: section 279's `M4-LEGAL-01a:` TODO line passes. Section 27 (gamepad) and section 236 (pad bindings) keep passing. G1.
+**[READY] count: 9** (verify run 5b77197: 132 moved into the pass as item 70) Earlier: **10** (spec run c188536: 131 / 136 / 137 moved into the pass as items 67-69; new 139-141). Order for freshness: 132, 133, 134, 127, 139, 140, 141 (no open item touches their lines), then 130, then 135, 138 (they quote an item not landed yet).
+132. M4-LEGAL-01a: moved to the pass as item 70 (verify run 5b77197).
 133. [READY] M3-STAT-01d: tech rate per fighter (ROADMAP M3-STAT-01, part d; spec run 30ee13b; section 280). Lane when assigned: Lucas | After: none (edit sites: SAVE_STATS, restartMatch's `p.stats = {` line, onLand's `if (p.techT > 0 || cpuTech) {` line, the match-end save line; item 51 changes other onLand lines, item 61 another restartMatch line: no line shared).
 - Why: section 280 at 30ee13b: tumble landings (tech, tech roll, knockdown) are counted nowhere; ROADMAP M3-STAT-01 lists "tech rate" per fighter (Melee's Data screen). Same pattern as lcTry / lcOk (item 56).
 - Change (4 blocks):
