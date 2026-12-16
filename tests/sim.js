@@ -6946,11 +6946,24 @@ function acLandAt(fighter, move, L, heavy = false) {
     return kind !== 'dthrow' ? 'other' : hits.length >= 2 && hits[1] > 0 ? 'combo' : 'none';
   });
   const dcN = (F, V, hps) => { const o = {}; for (let k = 0; k < 12; k++) { const r = dcRun(10, F, V, hps[k % hps.length], k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
-  const BS = dcN('brick', 'stick', [25, 30, 35, 40, 45, 50]), SB = dcN('stick', 'brick', [51, 53, 55]), SZ = dcN('stick', 'zip', [55, 60, 65, 70, 75]), BZ = dcN('brick', 'zip', [44, 47, 50]);
-  const RANGE = { stick: { stick: 50, brick: 55, zip: 75 }, brick: { stick: 50, brick: 55, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };
-  check('M1-CPU-07c: a level 10 CPU\'s down-throw follow-up uses DTC_RANGE[thrower][victim] (stick / zip: stick 50, brick 55, zip 75; brick: stick 50, brick 55, zip 40): a Brick CPU combos a Stick at 25-50 % in >= 8 / 12 trials, a Stick CPU combos a Brick at 51-55 % and a Zip at 55-75 % in >= 8 / 12 each, and a Brick CPU down-throws a Zip at 44-50 % in <= 6 / 12 (no dice there: random throws)',
-    (BS.combo || 0) >= 8 && (SB.combo || 0) >= 8 && (SZ.combo || 0) >= 8 && ((BZ.combo || 0) + (BZ.none || 0)) <= 6 && ![BS, SB, SZ, BZ].some(o => o.err)
-      && JSON.stringify(tryVal(() => boot().opt('DTC_RANGE'))) === JSON.stringify(RANGE), JSON.stringify({ BS, SB, SZ, BZ }));
+  // Spec run 30ee13b: re-baselined for M1-ENG-02e (Melee: a fast landing ends a non-tumble hitstun). Measured on a copy with item 51's spec
+  // applied, DTC_RANGE opened to 200, 4 trials per 5 %: brick > stick combos only at 45-50, stick > brick only at 55, brick > brick never;
+  // stick > stick 25-50, stick > zip 25-90, zip > stick 25-50, zip > brick 25-55, zip > zip 25-90, brick > zip 25-40 unchanged. So item 51
+  // also sets DTC_RANGE.stick.brick, .brick.stick and .brick.brick to -1 (no follow-up dice: the CPU throws at random). The check follows
+  // whichever table is in the code: a pair with a range >= DTC_LO must combo at percents inside it, a pair outside its range gets no dice.
+  const OLD = { stick: { stick: 50, brick: 55, zip: 75 }, brick: { stick: 50, brick: 55, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };
+  const NEW = { stick: { stick: 50, brick: -1, zip: 75 }, brick: { stick: -1, brick: -1, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };
+  const T = tryVal(() => boot().opt('DTC_RANGE')), cut = tryVal(() => typeof boot().opt('endHitstun') === 'function');
+  const tab = JSON.stringify(T), tabOk = tab === JSON.stringify(NEW) || (tab === JSON.stringify(OLD) && !cut);
+  const pairs = [['brick', 'stick', [25, 30, 35, 40, 45, 50]], ['stick', 'brick', [51, 53, 55]], ['stick', 'zip', [55, 60, 65, 70, 75]], ['brick', 'zip', [44, 47, 50]], ['zip', 'brick', [30, 40, 50, 55]]];
+  const R = {}; let ok = tabOk;
+  for (const [F, V, hps] of pairs) {
+    const o = dcN(F, V, hps), top = T && T[F] ? T[F][V] : 50, dice = top >= 25 && hps.every(h => h <= top);
+    R[F[0] + V[0]] = Object.assign({ dice }, o);
+    ok = ok && !o.err && (dice ? (o.combo || 0) >= 8 : ((o.combo || 0) + (o.none || 0)) <= 6);
+  }
+  check('M1-CPU-07c: a level 10 CPU\'s down-throw follow-up uses DTC_RANGE[thrower][victim] (before M1-ENG-02e: stick / zip: stick 50, brick 55, zip 75; brick: stick 50, brick 55, zip 40; from M1-ENG-02e on: the same with stick.brick, brick.stick, brick.brick -1): a pair whose range covers the percent combos in >= 8 / 12 trials (2nd hit in hitstun or in the landing lag of a hitstun landing), a pair outside its range down-throws in <= 6 / 12 (no dice: random throws); tested brick > stick 25-50, stick > brick 51-55, stick > zip 55-75, brick > zip 44-50, zip > brick 30-55',
+    ok, JSON.stringify({ tab: tabOk ? (tab === JSON.stringify(NEW) ? 'new' : 'old') : tab, R }));
 }
 
 // ---------- 240. ROADMAP M3-A11Y-02a: reduced flashing and screen-shake settings (spec run 048518d) ----------
@@ -7433,6 +7446,11 @@ function acLandAt(fighter, move, L, heavy = false) {
   todo('M1-ENG-02e: endHitstun(p) exists and LAND_CANCEL_SPEED is 2.63; P2 landing in non-tumble hitstun 20 with launch speed 4 has hitstun 0 and a 4-frame "landing" on the landing update and is actionable within 6 updates; with launch speed 0 its hitstun carries over (> 0 on the landing update, no "landing" action); over 2 stages x 4 seeds x 3000 random updates vs a level 9 CPU no player has hitstun under a "landing" action',
     typeof fn === 'function' && spd === 2.63 && !err && !!fast && fast.landAt >= 0 && fast.h === 0 && fast.act === 'landing' && fast.dur === 4 && fast.free >= 1 && fast.free <= 6 &&
     !!slow && slow.landAt >= 0 && slow.h > 0 && slow.act !== 'landing' && !bad.landing, JSON.stringify({ endHitstun: typeof fn, spd, err, fast, slow, fuzz: bad }));
+  // Spec run 30ee13b: with the landing rule the CPU's down-throw follow-up no longer combos brick > stick 25-50, stick > brick 51-55 or
+  // brick > brick 25-55 (section 239), so item 51 sets those 3 DTC_RANGE entries to -1 (no dice).
+  const dtc = tryVal(() => JSON.stringify(boot().opt('DTC_RANGE')));
+  todo('M1-ENG-02e: DTC_RANGE is { stick: { stick: 50, brick: -1, zip: 75 }, brick: { stick: -1, brick: -1, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } } (no down-throw follow-up dice where the landing rule breaks the combo)',
+    dtc === JSON.stringify({ stick: { stick: 50, brick: -1, zip: 75 }, brick: { stick: -1, brick: -1, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } }), dtc);
 }
 
 // ---------- 260. ROADMAP M3-SAVE-02b: "Save file" / "Load file" on the KEYS screen (Harper's draft proposals/done/M3-SAVE-02b.md, spec run 98b8490) ----------
@@ -7798,6 +7816,245 @@ function acLandAt(fighter, move, L, heavy = false) {
   const FD = [[350, 612, 900, 18, true, false, 130]];
   todo('M2-STG-00a: getPlatforms() builds the stage from STAGES[currentStage].main.w and .plats ({ dx, dy, w }: dx from the main stage\'s left edge, dy above its top): battlefield and fd give exactly today\'s platforms; a new STAGES entry "test" (main w 600, one platform dx 100 dy 150 w 120) gives main x 500 y 612 w 600 and a soft platform x 600 y 462 w 120 h 12, and 300 updates on it stay finite',
     !!R && near(R.bf, BF) && near(R.fd, FD) && near(R.T, [[500, 612, 600, 18, true, false], [600, 462, 120, 12, false, true]]) && R.sane, JSON.stringify(R));
+}
+
+// ---------- 276. ROADMAP M2-STG-00b: per-stage spawn and respawn points in STAGES (spec run 30ee13b; Harper's draft proposals/done/M2-STG-00b.md) ----------
+// Measured at 30ee13b: resetPositions puts P1 / P2 at main.x + main.w * 0.3 / 0.7 on every stage (battlefield 656 / 944, fd 620 / 980) and
+// respawn uses the global RESPAWN_POINTS [-70, 70, -25, 25] from the main stage's centre. Spec: STAGES[id].spawns (4 x offsets from the
+// main stage's centre, players by slot) and an optional STAGES[id].respawns (default RESPAWN_POINTS); battlefield / fd positions unchanged.
+{
+  const R = tryVal(() => {
+    const at = stage => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage } }); return [g.players[0].x, g.players[1].x, g.players[0].y, g.players[1].y]; };
+    const bf = at('battlefield'), fd = at('fd');
+    const g = boot(1280, 720, { noStart: true }); const S = g.opt('STAGES');
+    const bfSp = JSON.stringify(S.battlefield && S.battlefield.spawns), fdSp = JSON.stringify(S.fd && S.fd.spawns);
+    S.test = { name: 'Test', blast: [-200, 200, 180, -120], main: { w: 600 }, plats: [], spawns: [-200, 250, -60, 60], respawns: [-150, 150, -50, 50] };
+    g.startMatch({ countdown: 0, settings: { stage: 'test' } });
+    const m = g.platforms()[0], cx = m.x + m.w / 2, a = p(g, 0), b = p(g, 1);
+    const T = [a.x - cx, b.x - cx, m.y - a.y];
+    g.opt('respawn')(a); const r1 = a.x - cx; g.opt('respawn')(b); const r2 = b.x - cx;   // b's own point (150) is free: a sits at -150
+    const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'fd' } }); const hm = h.platforms()[0], hx = hm.x + hm.w / 2;
+    h.opt('respawn')(p(h, 0)); const d1 = p(h, 0).x - hx;   // no respawns on fd: RESPAWN_POINTS stays the default
+    for (let i = 0; i < 200; i++) g.update();
+    return { bf, fd, bfSp, fdSp, T, r1, r2, d1, sane: g.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y)) };
+  });
+  const eq = (A, B) => !!A && A.length === B.length && A.every((v, i) => Math.abs(v - B[i]) < 1e-6);
+  todo('M2-STG-00b: STAGES.battlefield.spawns is [-144, 144, -72, 72] and STAGES.fd.spawns [-180, 180, -90, 90] (x offsets from the main stage\'s centre), and match start still puts P1 / P2 at x 656 / 944 (battlefield) and 620 / 980 (fd), feet 40 above the stage; a STAGES entry "test" with spawns [-200, 250, -60, 60] starts P1 at centre - 200 and P2 at centre + 250, and its respawns [-150, 150, -50, 50] respawn P1 at centre - 150 and P2 at centre + 150; on fd (no respawns) P1 respawns at centre - 70 (RESPAWN_POINTS); 200 updates on the test stage stay finite',
+    !!R && R.bfSp === '[-144,144,-72,72]' && R.fdSp === '[-180,180,-90,90]' && eq(R.bf, [656, 944, R.bf[2], R.bf[2]]) && eq(R.fd, [620, 980, R.fd[2], R.fd[2]]) && Math.abs(612 - 40 - R.bf[2]) < 1e-6
+      && eq(R.T, [-200, 250, 40]) && Math.abs(R.r1 + 150) < 1e-6 && Math.abs(R.r2 - 150) < 1e-6 && Math.abs(R.d1 + 70) < 1e-6 && R.sane, JSON.stringify(R));
+}
+
+// ---------- 277. ROADMAP M2-STG-00c: a moving soft platform (STAGES plats[i].motion), a pure function of matchFrames (spec run 30ee13b) ----------
+// Measured at 30ee13b: platforms never move (getPlatforms() is rebuilt only by resetPositions / resize) and a player standing on a platform
+// is not tied to it (no field names the platform it stands on). ROADMAP M2-STG-00 done-when: "a dummy stage with a moving platform runs in
+// the fuzz"; spec: motion is a deterministic function of the frame number only (M4). Spec: plats[i].motion = { ax, ay, period }; the
+// platform sits at (x0 + ax * sin(2 PI matchFrames / period), y0 + ay * sin(...)); stepPlatforms() moves it once per update before the
+// players step and carries every player standing on it (p.onPlat) by the same dx / dy.
+{
+  const mk = (g, motion) => { const S = g.opt('STAGES'); S.test = { name: 'Test', blast: [-246, 246, 188, -140], main: { w: 900 }, spawns: [-180, 180, -90, 90], plats: [{ dx: 360, dy: 110, w: 180, motion }] }; };
+  const ride = motion => tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); mk(g, motion); g.startMatch({ countdown: 0, settings: { stage: 'test' } }); g.setCpu(false);
+    const q = g.platforms()[1], a = p(g, 0); if (!q) return null;
+    Object.assign(a, { x: q.x + q.w / 2, y: q.y - 60, vx: 0, vy: 0, onGround: false }); steps(g, 12);
+    const off0 = a.x - q.x; let maxDx = 0, maxDy = 0, air = 0, posErr = 0; const x0 = q.x0, y0 = q.y0, P = motion.period;
+    for (let i = 0; i < 240; i++) {
+      g.update(); const mf = g.opt('matchFrames'), sn = Math.sin(2 * Math.PI * mf / P);
+      posErr = Math.max(posErr, Math.abs(q.x - (x0 + motion.ax * sn)), Math.abs(q.y - (y0 + motion.ay * sn)));
+      maxDx = Math.max(maxDx, Math.abs(a.x - q.x - off0)); maxDy = Math.max(maxDy, Math.abs(a.y + 40 - q.y)); if (!a.onGround) air++;
+    }
+    return { x0, y0, moved: +(Math.abs(q.x - x0) + Math.abs(q.y - y0)).toFixed(3), posErr: +posErr.toFixed(6), maxDx: +maxDx.toFixed(6), maxDy: +maxDy.toFixed(6), air, same: g.platforms()[1] === q };
+  });
+  const H = ride({ ax: 100, ay: 0, period: 240 }), V = ride({ ax: 0, ay: 60, period: 180 });
+  const restart = tryVal(() => { const g = boot(1280, 720, { noStart: true }); mk(g, { ax: 100, ay: 0, period: 240 }); g.startMatch({ countdown: 0, settings: { stage: 'test' } }); steps(g, 50); g.opt('restartMatch')(); const q = g.platforms()[1]; return q ? +(q.x - q.x0).toFixed(6) : null; });
+  const fz = tryVal(() => {
+    let bad = 0, n = 0;
+    for (let s = 0; s < 3; s++) {
+      const g = boot(1280, 720, { noStart: true }); mk(g, { ax: 120, ay: 40, period: 200 }); g.startMatch({ countdown: 0, settings: { stage: 'test', cpuLevel: 9 } }); g.setCpu(true);
+      let r = 777 + s * 101; const rnd = () => ((r = (r * 1103515245 + 12345) >>> 0) / 4294967296); const K = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'KeyJ', 'KeyK', 'KeyI', 'KeyL'];
+      for (let f = 0; f < 2000; f++) { if (f % 6 === 0) K.forEach(k => g.keys[k] = rnd() < 0.2); g.update(); n++; if (!g.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y) && Number.isFinite(q.vx) && Number.isFinite(q.vy))) bad++; }
+    }
+    return { bad, n };
+  });
+  todo('M2-STG-00c: a STAGES "test" platform with motion { ax: 100, ay: 0, period: 240 } sits at x0 + ax * sin(2 PI matchFrames / period) (|err| < 1e-6, the same platform object every update) and a player standing on it keeps its x offset to it (|drift| < 1e-6) and its feet on it, on the ground all 240 updates; the same with { ax: 0, ay: 60, period: 180 } (vertical); restartMatch puts it back at x0; 3 x 2000 random updates vs a level 9 CPU on that stage stay finite',
+    !!H && !!V && H.moved > 1 && H.posErr < 1e-6 && H.maxDx < 1e-6 && H.maxDy < 1e-6 && H.air === 0 && H.same && V.moved > 1 && V.posErr < 1e-6 && V.maxDx < 1e-6 && V.maxDy < 1e-6 && V.air === 0
+      && restart === 0 && !!fz && fz.bad === 0 && fz.n === 6000, JSON.stringify({ H, V, restart, fz }));
+}
+
+// ---------- 278. ROADMAP M0-INPUT-03e: the B-reverse window of a press-started special ends with the attack (seam finding, spec run 30ee13b) ----------
+// Measured at 30ee13b: M0-INPUT-03b sets p.bRevT = 2 when a keyboard / pad special starts and counts it down only while the player is
+// free; endAttack (a hit on the victim, IASA, landing ...) leaves it. A special cut off on its first update keeps bRevT 2, and the next
+// move started with the stick held back is turned around one update later: K in the air, the special ended, then left + J = bair on
+// update 1, facing flips to -1 on update 2 (a bair turned into a forward hit). Melee: the B-reverse window belongs to the special only.
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { realKeys: true }); ground(g); const a = p(g, 0); a.facing = 1;
+    Object.assign(a, { y: a.y - 200, vy: -2, onGround: false, jumps: 1 });
+    g.keys.KeyK = true; g.update(); const t1 = a.attackType; g.keys.KeyK = false; g.opt('endAttack')(a);   // the special is cut off (as applyHit / landing do)
+    g.keys.ArrowLeft = true; g.keys.KeyJ = true; g.update(); const t2 = a.attackType, f2 = a.facing; g.keys.KeyJ = false; g.update(); g.update();
+    return { t1, t2, f2, f4: a.facing, t4: a.attackType };
+  });
+  todo('M0-INPUT-03e: a keyboard special cut off by endAttack on its first update leaves no B-reverse window: left + J in the air next = bair on that update and P1 still faces right (+1) 2 updates later (today it turns to -1)',
+    !!R && R.t1 === 'nspecial' && R.t2 === 'bair' && R.f2 === 1 && R.f4 === 1 && R.t4 === 'bair', JSON.stringify(R));
+}
+
+// ---------- 279. ROADMAP M4-LEGAL-01a: no Nintendo marks in player-facing text (spec run 30ee13b) ----------
+// Measured at 30ee13b: the page text (index.html without script / style, plus the fighter, stage and pad-layout names the menus show) names
+// "GameCube" (PAD_LAYOUTS.gc.name, the title's m-pad button) and the page <title> still says "Low TTK" (owner decision 16 replaced the
+// low time-to-kill pillar). "Melee" appears only in the game's name "Stick Melee", which is the owner's call (REVIEW "Needs owner" 3).
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true });
+    const page = html.replace(/<script>[\s\S]*<\/script>/, ' ').replace(/<style>[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+    const names = [].concat(Object.values(g.opt('FIGHTERS') || {}).map(f => f.name + ' ' + (f.desc || '')), Object.values(g.opt('STAGES') || {}).map(q => q.name), Object.values(g.opt('PAD_LAYOUTS') || {}).map(q => q.name));
+    g.opt('refreshMenu')();
+    const text = page + ' ' + names.join(' ') + ' ' + g.el('m-pad').textContent;
+    const bad = ['Smash', 'Nintendo', 'GameCube', 'Game Cube', 'Battlefield', 'Final Dest', 'Fox', 'Falco', 'Marth', 'Jigglypuff', 'Pokemon', 'Pokémon', 'Sheik', 'Kirby', 'Mario', 'Super Smash'].filter(w => text.toLowerCase().includes(w.toLowerCase()));
+    const melee = (text.match(/melee/gi) || []).length, stickMelee = (text.match(/stick melee/gi) || []).length;
+    const title = (html.match(/<title>([^<]*)<\/title>/) || [])[1];
+    return { bad, melee, stickMelee, title, pad: g.el('m-pad').textContent, gc: (g.opt('PAD_LAYOUTS') || {}).gc && g.opt('PAD_LAYOUTS').gc.name };
+  });
+  todo('M4-LEGAL-01a: no player-facing text names a Nintendo mark: PAD_LAYOUTS.gc.name is "Classic" (the title\'s pad button shows it), the page <title> is "Stick Melee - Platform Fighter" (no "TTK"), and the page text plus fighter / stage / pad-layout names contain none of Smash, Nintendo, GameCube, Battlefield, Final Dest, Fox, Falco, Marth, Jigglypuff, Pokemon, Sheik, Kirby, Mario; "Melee" only inside "Stick Melee"',
+    !!R && R.bad.length === 0 && R.melee === R.stickMelee && R.title === 'Stick Melee - Platform Fighter' && R.gc === 'Classic' && R.pad === 'Classic', JSON.stringify(R));
+}
+
+// ---------- 280. ROADMAP M3-STAT-01d: tech rate per fighter (spec run 30ee13b; after M3-STAT-01c) ----------
+// Measured at 30ee13b: a tumble landing (tech, tech roll or knockdown) is counted nowhere; p.stats has no tech fields and saveData no
+// tech totals. ROADMAP M3-STAT-01: lifetime "tech rate" per fighter. Spec: p.stats.techTry = tumble landings on the ground outside the
+// training Tech option, p.stats.techOk = those that teched (tech or tech roll); saved per fighter at match end like lcTry / lcOk.
+{
+  const land = tech => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), pl = g.platforms()[0]; p(g, 1).x = pl.x + 40; a.x = pl.x + pl.w / 2;
+    Object.assign(a, { y: pl.y - 140, vy: 6, vx: 0, onGround: false, hitstun: 30, tumble: true });
+    let act = null; for (let i = 0; i < 60 && !a.onGround; i++) { if (tech) a.techT = 5; g.update(); act = a.action && a.action.type; }
+    return { act, s: a.stats && [a.stats.techTry, a.stats.techOk] }; };
+  const withStore = (fn) => { const store = {}, had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
+    globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+    try { return fn(store); } catch (e) { return { err: e.message }; } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; } };
+  const R = tryVal(() => {
+    const on = land(true), off = land(false);
+    const save = withStore(st => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(true);
+      for (let i = 0; i < 120; i++) g.update();
+      const a = p(g, 0); if (a.stats) { a.stats.techTry = 6; a.stats.techOk = 4; }
+      const c = p(g, 1); c.stocks = 1; Object.assign(c, { hitstop: 0, x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update();
+      return tryVal(() => JSON.parse(st['sm.save'])); });
+    const san = tryVal(() => boot().opt('sanitizeSave')({ techTry: { stick: 3.7, zip: -1 }, techOk: { stick: 'x' } }));
+    return { on, off, save: save && { techTry: save.techTry, techOk: save.techOk }, san: san && { techTry: san.techTry, techOk: san.techOk } };
+  });
+  const sv = R && R.save, sn = R && R.san;
+  todo('M3-STAT-01d: p.stats counts techTry (tumble landings on the ground) and techOk (of those, a tech or tech roll): a tumble landing with techT set = tech, stats [1, 1]; without = knockdown, [1, 0]; saveData keeps techTry / techOk per fighter (SAVE_STATS; sanitizeSave floors, drops negatives / non-numbers): a match as zip with techTry 6, techOk 4 saves 6 / 4 (brick 0)',
+    !!R && R.on.act === 'tech' && JSON.stringify(R.on.s) === '[1,1]' && R.off.act === 'knockdown' && JSON.stringify(R.off.s) === '[1,0]'
+      && !!sv && !!sv.techTry && sv.techTry.zip === 6 && sv.techOk.zip === 4 && sv.techTry.brick === 0
+      && !!sn && !!sn.techTry && sn.techTry.stick === 3 && sn.techTry.zip === 0 && sn.techOk.stick === 0, JSON.stringify(R));
+}
+
+// ---------- 281. ROADMAP M2-ENG-03a: projectile core (spawn, move, age, cap, remove, draw; hits are part b) (spec run 30ee13b) ----------
+// Measured at 30ee13b: no projectile exists (no `projectiles`, no spawn function). ROADMAP M2-ENG-03: projectiles[] in the sim state
+// (owner, position, velocity, gravity, lifetime, hit circle, damage / knockback), cap 32, destroyed at the end of their lifetime. Part a
+// is the container only: a dummy projectile spawned by the test; part b adds hits, shields and the owner's no-hitlag rule.
+{
+  const R = tryVal(() => {
+    const rects = [], g = boot(1280, 720, { rects }); ground(g); const a = p(g, 0), sp = g.opt('spawnProjectile');
+    if (typeof sp !== 'function') return { sp: typeof sp };
+    const q = sp(a, { x: 400, y: 300, vx: 5, vy: -2, g: 0.25, life: 30, r: 6, dmg: 4, bkb: 10, kbg: 50, angle: 45 });
+    steps(g, 10); const at10 = q ? [+(q.x).toFixed(4), +(q.y).toFixed(4), q.life, q.owner] : null;
+    g.render(); const drawn = rects.some(r => Math.abs(r[0] - (q.x - 6)) < 1e-6 && Math.abs(r[1] - (q.y - 6)) < 1e-6 && r[2] === 12 && r[3] === 12);
+    steps(g, 19); const alive29 = g.opt('projectiles').includes(q); g.update(); const gone30 = !g.opt('projectiles').includes(q);
+    const fast = sp(a, { x: 800, y: 300, vx: 3000, life: 600 });   // past the right blast line (centre + 224 x 5.26) after 1 update g.update(); const out = !g.opt('projectiles').includes(fast);
+    let made = 0; for (let i = 0; i < 40; i++) if (sp(a, { x: 800, y: 300, life: 600 })) made++;
+    const live = g.opt('projectiles').length, max = g.opt('PROJ_MAX');
+    g.opt('restartMatch')(); const afterRestart = g.opt('projectiles').length;
+    for (let i = 0; i < 20; i++) sp(p(g, i % 2), { x: 600 + i * 10, y: 500, vx: (i % 3) - 1, vy: -3, g: 0.3, life: 200 });
+    let bad = 0; for (let f = 0; f < 600; f++) { g.update(); if (!g.players.every(o => Number.isFinite(o.x) && Number.isFinite(o.y))) bad++; }
+    return { at10, drawn, alive29, gone30, out, made, live, max, afterRestart, bad, left: g.opt('projectiles').length };
+  });
+  // 10 updates: x = 400 + 10 * 5 = 450; vy -2 + 0.25 per update (added before the move): y = 300 + sum_{k=1..10} (-2 + 0.25 k) = 300 - 20 + 13.75 = 293.75
+  todo('M2-ENG-03a: spawnProjectile(owner, { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }) adds a projectile to `projectiles` (owner = the player id); stepProjectiles() (once per update, after the players) adds g to vy, moves it and ages it: after 10 updates at x 450, y 293.75, life 20; render draws it as a 2r square centred on it; alive on update 29, gone on update 30 (life 30); one leaving the blast zone is removed at once; PROJ_MAX 32 (40 spawns -> 32 live, the rest null); restartMatch empties the list; 20 falling projectiles for 600 updates keep every player finite and none is left',
+    !!R && JSON.stringify(R.at10) === '[450,293.75,20,0]' && R.drawn && R.alive29 && R.gone30 && R.out && R.max === 32 && R.made === 32 && R.live === 32 && R.afterRestart === 0 && R.bad === 0 && R.left === 0, JSON.stringify(R));
+}
+
+// ---------- 282. ROADMAP M2-STG-00d: which main-stage ledges can be grabbed, per stage (STAGES[id].main.ledges) (spec run 30ee13b) ----------
+// Measured at 30ee13b: simStep's ledge grab tries both top corners of the main stage on every stage. ROADMAP M2-STG-00: "ledge
+// definitions (which edges are grabbable)" (Melee: e.g. walls without a ledge on some stages). Spec: main.ledges = [left, right] booleans
+// in the stage data, copied onto the main platform object by getPlatforms (default [true, true]); a false side is never grabbed.
+{
+  const grab = (stage, side, ledges) => tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); const S = g.opt('STAGES');
+    if (stage === 'test') S.test = { name: 'Test', blast: [-246, 246, 188, -140], main: { w: 600, ledges }, spawns: [-180, 180, -90, 90], plats: [] };
+    g.startMatch({ countdown: 0, settings: { stage } }); g.setCpu(false); const m = g.platforms()[0], a = p(g, 0);
+    p(g, 1).x = m.x + m.w / 2;
+    Object.assign(a, { x: side < 0 ? m.x - 15 : m.x + m.w + 15, y: m.y - 30, vx: 0, vy: 1, kbVx: 0, kbVy: 0, onGround: false, action: null, noLedgeT: 0 });
+    let got = false; for (let i = 0; i < 10; i++) { g.update(); if (a.ledge) got = true; }
+    return got;
+  });
+  const R = { L: grab('test', -1, [false, true]), Rt: grab('test', 1, [false, true]), L2: grab('test', -1, [true, false]), R2: grab('test', 1, [true, false]),
+    bfL: grab('battlefield', -1), bfR: grab('battlefield', 1), fdL: grab('fd', -1),
+    data: tryVal(() => { const S = boot().opt('STAGES'); return JSON.stringify([S.battlefield.main && S.battlefield.main.ledges, S.fd.main && S.fd.main.ledges]); }),
+    def: tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.opt('STAGES').test = { name: 'T', blast: [-246, 246, 188, -140], main: { w: 600 }, plats: [] }; g.startMatch({ countdown: 0, settings: { stage: 'test' } }); return JSON.stringify(g.platforms()[0].ledges); }) };
+  todo('M2-STG-00d: STAGES.battlefield.main.ledges and STAGES.fd.main.ledges are [true, true] and getPlatforms copies main.ledges onto the main platform (default [true, true] when a stage gives none); a test stage with ledges [false, true] lets a player falling past its left corner fall by (no ledge) and grabs on the right; [true, false] the other way round; battlefield and fd still grab on both sides',
+    R.L === false && R.Rt === true && R.L2 === true && R.R2 === false && R.bfL === true && R.bfR === true && R.fdL === true && R.data === '[[true,true],[true,true]]' && R.def === '[true,true]', JSON.stringify(R));
+}
+
+// ---------- 283. ROADMAP M2-ENG-03b: projectile hits: queued in the hit pass, blocked by shields, no hitlag for the owner (spec run 30ee13b; after M2-ENG-03a) ----------
+// Spec: projectileHits() runs after the players' hit pass and before the queued hits are applied; a projectile hits the first other
+// player (not intangible, not grabbed) whose hurt capsule its circle touches, through queueHit with a stand-in attacker (projHitter: the
+// owner's id and stats for KO credit, the projectile's place and travel direction), and is destroyed. Melee: the thrower gets no hitlag
+// and no shield pushback from its projectile; a shielded projectile is destroyed. Damage is not staled (no `move`) until the kits.
+{
+  const shot = (o) => tryVal(() => {
+    const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), b = p(g, 1), sp = g.opt('spawnProjectile');
+    if (typeof sp !== 'function') return { sp: typeof sp };
+    const own = o.owner === 1 ? b : a, vic = o.owner === 1 ? a : b, dir = o.owner === 1 ? -1 : 1;
+    if (o.shield) { g.keys.KeyL = true; steps(g, 4); }
+    if (o.intangible) vic.intangible = 40;
+    const ownVx = own.vx, q = sp(own, { x: vic.x - dir * 70, y: vic.y, vx: dir * 10, life: 40, r: 6, dmg: 7, bkb: 30, kbg: 100, angle: 45 });
+    let hitAt = -1, maxStop = 0, sh0 = vic.shieldHP; const L = () => g.opt('projectiles');
+    for (let i = 0; i < 20; i++) { const hp = vic.hp, sh = vic.shieldHP; g.update(); maxStop = Math.max(maxStop, own.hitstop || 0); if (hitAt < 0 && (vic.hp !== hp || vic.shieldHP < sh - 1e-9)) { hitAt = i; break; } }
+    return { hitAt, hp: vic.hp, alive: L().includes(q), kbDir: Math.sign((vic.kbVx || 0) + (vic.vx || 0)), stun: vic.hitstun, maxStop, ownVx: +(own.vx - ownVx).toFixed(6), lastHitBy: vic.lastHitBy, dealt: own.stats && own.stats.dealt, shieldLost: +(sh0 - vic.shieldHP).toFixed(3) };
+  });
+  const self = tryVal(() => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0); const q = g.opt('spawnProjectile')(a, { x: a.x - 30, y: a.y, vx: 3, life: 25, r: 8, dmg: 7 }); steps(g, 15); return { hp: a.hp, alive: g.opt('projectiles').includes(q) }; });
+  const H = shot({ owner: 0 }), S = shot({ owner: 1, shield: true }), I = shot({ owner: 0, intangible: true });
+  todo('M2-ENG-03b: a projectile (dmg 7, bkb 30, angle 45, vx 10) from P1 hits idle P2: P2 +7 % exactly (no stale), sent the way it travelled (+x), in hitstun, lastHitBy 0, P1 stats.dealt 7, P1 never in hitlag, the projectile destroyed on that update; from P2 into a shielding P1: P1 0 %, its shield loses HP, the projectile is destroyed, P2 gets no hitlag and no pushback; an intangible target lets it pass (alive, 0 %); a projectile never hits its owner',
+    !!H && H.hitAt >= 0 && H.hp === 7 && H.kbDir === 1 && H.stun > 0 && H.lastHitBy === 0 && H.dealt === 7 && H.maxStop === 0 && !H.alive
+      && !!S && S.hitAt >= 0 && S.hp === 0 && S.shieldLost > 0 && !S.alive && S.maxStop === 0 && S.ownVx === 0
+      && !!I && I.hitAt < 0 && I.hp === 0 && I.alive && !!self && self.hp === 0 && self.alive, JSON.stringify({ H, S, I, self }));
+}
+
+// ---------- 284. ROADMAP M2-STG-00e: per-stage camera bounds (STAGES[id].camera, default VIEW) (spec run 30ee13b) ----------
+// Measured at 30ee13b: getCamera() and koEffects() read the global VIEW { x: 200, y: 120, w: 1200, h: 675 } on every stage. ROADMAP
+// M2-STG-00: per-stage camera bounds (bigger / smaller stages need another frame until the dynamic camera, M3-ENG-02). Spec:
+// stageView() = STAGES[currentStage].camera || VIEW, read by getCamera and koEffects.
+{
+  const R = tryVal(() => {
+    const cam = stage => { const g = boot(1280, 720, { noStart: true }); g.opt('STAGES').test = { name: 'T', blast: [-246, 246, 188, -140], main: { w: 600 }, plats: [], camera: { x: 300, y: 200, w: 1000, h: 562.5 } };
+      g.startMatch({ countdown: 0, settings: { stage } }); g.setCpu(false); const c = g.getCamera(); const out = [+c.s.toFixed(6), +c.ox.toFixed(3), +c.oy.toFixed(3)];
+      const a = p(g, 0); Object.assign(a, { x: -2000, y: 400, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); g.update();
+      const ko = (g.opt('effects') || []).filter(e => e.kind === 'koblast').pop(); return { cam: out, ko: ko ? [+ko.x.toFixed(3), +ko.y.toFixed(3)] : null, sv: JSON.stringify(tryVal(() => g.opt('stageView')())) }; };
+    return { bf: cam('battlefield'), T: cam('test') };
+  });
+  todo('M2-STG-00e: stageView() returns STAGES[currentStage].camera, else VIEW; getCamera() uses it: battlefield at 1280x720 unchanged (s 1.066667, ox -213.333, oy -128), a test stage with camera { x 300, y 200, w 1000, h 562.5 } gives s 1.28, ox -384, oy -256; a KO off its left side puts the KO blast at x 330 (camera x + 30), battlefield at 230',
+    !!R && JSON.stringify(R.bf.cam) === '[1.066667,-213.333,-128]' && JSON.stringify(R.T.cam) === '[1.28,-384,-256]' && !!R.T.ko && R.T.ko[0] === 330 && !!R.bf.ko && R.bf.ko[0] === 230
+      && R.T.sv === JSON.stringify({ x: 300, y: 200, w: 1000, h: 562.5 }) && R.bf.sv === JSON.stringify({ x: 200, y: 120, w: 1200, h: 675 }), JSON.stringify(R));
+}
+
+// ---------- 285. ROADMAP M3-STAT-01e: move use counts per fighter (the data for "most-used move") (spec run 30ee13b; after M3-STAT-01d) ----------
+// Measured at 30ee13b: no count of which moves a player uses. ROADMAP M3-STAT-01: lifetime "most-used move" per fighter. Spec:
+// p.stats.moves[type] counts every attack that startAttack starts (any mode); at match end the human players' counts are added to
+// saveData.moves[fighter][type]; sanitizeSave keeps only names in `attacks` with whole counts >= 1.
+{
+  const withStore = (fn) => { const store = {}, had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
+    globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+    try { return fn(store); } catch (e) { return { err: e.message }; } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; } };
+  const R = tryVal(() => withStore(st => {
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0); p(g, 1).x = a.x + 400;
+    for (const t of ['jab', 'jab', 'ftilt', 'jab']) { g.startAttack(a, t); steps(g, 60); }
+    const live = JSON.stringify(a.stats && a.stats.moves);
+    const c = p(g, 1); c.stocks = 1; Object.assign(c, { hitstop: 0, x: -3000, y: 0, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false }); for (let i = 0; i < 5 && g.state() !== 'gameOver'; i++) g.update();
+    const sv = tryVal(() => JSON.parse(st['sm.save'])), san = tryVal(() => g.opt('sanitizeSave')({ moves: { stick: { jab: 2.6, bogus: 5, fair: -1, nair: 0.5 }, nobody: { jab: 1 } } }));
+    return { live, saved: JSON.stringify(sv && sv.moves), san: JSON.stringify(san && san.moves) };
+  }));
+  todo('M3-STAT-01e: p.stats.moves counts the attacks startAttack starts (jab, jab, ftilt, jab -> { jab: 3, ftilt: 1 }); at match end saveData.moves[fighter] adds them for human players ({ stick: {}, brick: {}, zip: { jab: 3, ftilt: 1 } }); sanitizeSave keeps only `attacks` names with whole counts >= 1 per known fighter ({ stick: { jab: 2 }, brick: {}, zip: {} })',
+    !!R && !R.err && !!R.live && JSON.stringify(JSON.parse(R.live)) === JSON.stringify({ jab: 3, ftilt: 1 }) && R.saved === JSON.stringify({ stick: {}, brick: {}, zip: { jab: 3, ftilt: 1 } }) && R.san === JSON.stringify({ stick: { jab: 2 }, brick: {}, zip: {} }), JSON.stringify(R));
 }
 
 // ---------- 275. ROADMAP M3-ART-04b: KEYS-screen quality button and settings.quality "auto" (after M3-ART-04a) ----------

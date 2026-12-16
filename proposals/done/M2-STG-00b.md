@@ -19,3 +19,4 @@ function respawn(p) {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-16T02:18:24-06:00 OK (2 anchors unique, M2-STG-00b is TODO)
+# REVIEWED 2026-12-16T02:34-06:00 -> item 65 (spawns as 4 offsets from the main stage's centre, battlefield [-144, 144, -72, 72] / fd [-180, 180, -90, 90] exact; respawns optional per stage with RESPAWN_POINTS kept as the default (section 169 reads it); blocks quote item 64's STAGES line; section 276)

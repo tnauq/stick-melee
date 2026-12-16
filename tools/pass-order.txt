@@ -4,6 +4,9 @@
 #   lane: the Grok Heavy agent that drafts it (Benjamin = dependent chain; Harper, Lucas = independent items; Grok = reviews + creates the files).
 # tools/check.sh refuses an implementer commit in which an item's TODO line passes while an item it depends on still has a TODO-FAIL
 # line, unless the CHANGELOG.md text above the newest [REVIEW] entry contains "SKIPPED <ID>" for that item (DEV_RULES 4a).
+M1-ENG-02e	M1-ENG-02e:	-	Lucas
 M1-ENG-02f	M1-ENG-02f:	-	Lucas
 M0-INPUT-03c	M0-INPUT-03c:	-	Lucas
 M2-STG-00a	M2-STG-00a:	M2-STG-01	Benjamin
+M2-STG-00b	M2-STG-00b:	M2-STG-00a	Benjamin
+M2-STG-00c	M2-STG-00c:	M2-STG-00b	Benjamin

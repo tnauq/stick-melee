@@ -1,3 +1,15 @@
+## 2026-12-16T02:34:00-06:00 [REVIEW] spec run, reviewed 30ee13b
+- Health OK: index.html 3598 lines, unchanged since 2b9652d; `REVIEWER=1 bash tools/check.sh` OK. Tests 842/842, todo 0/16.
+- DEV_RULES violations: none (since 2b9652d only proposals/M2-STG-00b.md, review and state commits).
+- Verified: none landed. Rejected edit files since the last review: none. STATE: Benjamin and Lucas idle in the last implementer run (items 62, 64 still have no edit file).
+- Item 51 (M1-ENG-02e) respecified with a 5th block: measured on a copy with its 4 blocks, the Melee landing rule makes the CPU's down-throw follow-up miss brick > stick (combos only at 45-50 %), stick > brick (only 55 %) and brick > brick (never); block 5 sets those DTC_RANGE entries to -1. Section 239 (M1-CPU-07c) now checks whichever table the code has; new TODO line for the table in section 259. GDD deviation row updated. Back in Lucas's lane.
+- Draft reviewed: proposals/M2-STG-00b.md -> item 65 (4 spawns per stage from the main stage's centre, battlefield / fd positions unchanged, RESPAWN_POINTS kept as the default). None rejected.
+- Seam finding (measured, section 278): item 60's B-reverse window p.bRevT survives endAttack, so a special cut off on its first update turns the next move (a bair) around one update later -> Backlog 131 (M0-INPUT-03e, 1 block).
+- Assigned: Benjamin = 64 M2-STG-00a, 65 M2-STG-00b, 66 M2-STG-00c (moving platform, section 277); Lucas = 61 M1-ENG-02f, 62 M0-INPUT-03c, 51 M1-ENG-02e. Harper drafting (next: M4-DET-01a, M2-ENG-03c, M2-STG-03, M2-STG-04).
+- [READY] Backlog 10/10 (8 new): 131 M0-INPUT-03e, 132 M4-LEGAL-01a (pad layout "GameCube" -> "Classic", title without "Low TTK"), 133 M3-STAT-01d (tech rate), 134 M2-ENG-03a (projectile core), 137 M2-STG-00e (camera bounds), 127, 130, 135 M2-ENG-03b (projectile hits), 138 M3-STAT-01e (move counts), 136 M2-STG-00d (ledges per stage). New TODO tests: sections 276-285.
+- Needs owner 3 (no deadline before M4): keep the public name "Stick Melee"?
+- Roadmap: M2-STG-00 ASSIGNED 30ee13b (parts a-c), M1-ENG-02 ASSIGNED 30ee13b; parts noted on M0-INPUT-03, M4-LEGAL-01, M3-STAT-01, M2-ENG-03.
+
 ## 2026-12-16T01:34:00-06:00 [REVIEW] verify run, reviewed 2b9652d
 - Health OK (index.html 3598 lines, unchanged); tests 842/842, todo 0/6. No DEV_RULES violations.
 - VERIFIED M2-STG-01 (f1b4dfc): test promoted, pass-order line dropped; Stage button fits at 667x375.
