@@ -1,3 +1,8 @@
+## 2026-12-16T08:28:06-06:00 [IMPLEMENT] M2-STG-00b
+- Added spawns arrays to STAGES for battlefield and fd; resetPositions and respawn use per-stage spawns/respawns (default RESPAWN_POINTS)
+- TODO: M2-STG-00b: spawns arrays; battlefield 656 / 944, fd 620 / 980 at match start; a test stage's spawns and respawns used; fd respawns at centre - 70
+- Deviation: none
+
 ## 2026-12-16T08:27:28-06:00 [IMPLEMENT] M1-ENG-02e
 - Added endHitstun(p) as the hit family's exit; fast non-tumble landings (kbSpeed > 2.63) cancel hitstun and start 4f landing, slower ones carry hitstun with no landing action.
 - Added kbSpeed to the was snapshot in simStep so onLand sees launch speed before kbVy is zeroed.

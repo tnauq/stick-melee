@@ -204,7 +204,7 @@ function getCamera() {
 const MELEE_SCALE = 5.26;   // world units per Melee unit
 const START_STOCKS = 4;
 const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
-const STAGES = { battlefield: { name: 'Proving Grounds', blast: [-224, 224, 200, -108.8], main: { w: 720 }, plats: [{ dx: 72, dy: 118, w: 187.2 }, { dx: 460.8, dy: 118, w: 187.2 }, { dx: 266.4, dy: 236, w: 187.2 }] }, fd: { name: 'Last Stand', blast: [-246, 246, 188, -140], main: { w: 900 }, plats: [] } };   // M2-STG-01 names; M2-STG-00a: main.w = main stage width, plats = soft platforms { dx from the main stage's left edge, dy above its top, w }
+const STAGES = { battlefield: { name: 'Proving Grounds', blast: [-224, 224, 200, -108.8], main: { w: 720 }, spawns: [-144, 144, -72, 72], plats: [{ dx: 72, dy: 118, w: 187.2 }, { dx: 460.8, dy: 118, w: 187.2 }, { dx: 266.4, dy: 236, w: 187.2 }] }, fd: { name: 'Last Stand', blast: [-246, 246, 188, -140], main: { w: 900 }, spawns: [-180, 180, -90, 90], plats: [] } };   // M2-STG-01 names; M2-STG-00a: main.w = main stage width, plats = soft platforms { dx from the main stage's left edge, dy above its top, w } M2-STG-00b: spawns offsets from centre
 const STAGE_KEYS = Object.keys(STAGES);
 let currentStage = 'battlefield';
 // Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
@@ -256,10 +256,8 @@ players.forEach(p => setFighter(p, 'stick'));
 function resetPositions() {
   platforms = getPlatforms();
   const main = platforms[0];
-  players[0].x = main.x + main.w * 0.3;
-  players[0].y = main.y - 40;
-  players[1].x = main.x + main.w * 0.7;
-  players[1].y = main.y - 40;
+  const SP = (STAGES[currentStage] || STAGES.battlefield).spawns || [-0.2 * main.w, 0.2 * main.w], cx = main.x + main.w / 2;   // M2-STG-00b: spawn x offsets from the main stage's centre, by slot
+  players.forEach((p, i) => { p.x = cx + SP[i % SP.length]; p.y = main.y - 40; });
   players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; endAttack(p); p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; p.ledge = false; p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; /* isolation: single-hit early-out strengthened */ p.wallJumped = false; p.wallT = 0; });
 }
 resetPositions();
@@ -2434,11 +2432,11 @@ function koEffects(p) {
 
 const RESPAWN_POINTS = [-70, 70, -25, 25];   // M1-EDGE-18: respawn x offsets from the main-stage centre (estimate; Melee stages have 4)
 function respawn(p) {
-  const main = platforms[0], cx = main.x + main.w / 2, n = RESPAWN_POINTS.length, i0 = p.id % n;
+  const main = platforms[0], cx = main.x + main.w / 2, RP = (STAGES[currentStage] || {}).respawns || RESPAWN_POINTS, n = RP.length, i0 = p.id % n;   // M2-STG-00b: per-stage respawn points (default RESPAWN_POINTS)
   const taken = players.filter(q => q !== p && q.action && q.action.type === 'respawn').map(q => q.x);
   let k = 0;
-  while (k < n && taken.some(x => Math.abs(x - (cx + RESPAWN_POINTS[(i0 + k) % n])) < 40)) k++;
-  p.x = cx + RESPAWN_POINTS[(i0 + (k % n)) % n];   // all 4 taken: the slot's own point (platforms may overlap)
+  while (k < n && taken.some(x => Math.abs(x - (cx + RP[(i0 + k) % n])) < 40)) k++;
+  p.x = cx + RP[(i0 + (k % n)) % n];   // all 4 taken: the slot's own point (platforms may overlap)
   p.y = main.y - 160;   // M1-HIT-08: on the respawn platform, feet 120 above the stage
   p.lastHitBy = -1; p.creditT = 0; p.groundT = 0;   // M3-STAT-01a
   p.vy = 0; p.onGround = false;
