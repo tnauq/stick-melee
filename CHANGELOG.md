@@ -1,3 +1,10 @@
+## 2026-12-16T14:14:03-06:00 [IMPLEMENT] M3-STAT-01d
+- Added techTry / techOk counters for tumble landings (tech / techroll vs knockdown)
+- Incremented in onLand non-training branch
+- Saved with other stats
+- TODO: M3-STAT-01d: tech rate counted
+- Deviation: none
+
 ## 2026-12-16T13:40:00-06:00 [REVIEW] verify run, reviewed c37f86d
 - Health OK (index.html 3603 lines, unchanged); tests 853/853; no DEV_RULES violations.
 - Verified: none. Rejected: edits/rejected/20261216-191438-M2-ENG-03a.md. Both causes were reviewer-side: spec item 71's code comment said "placeholder" (tools/check.sh refuses that word in index.html), and section 281 had its `g.update(); const out` line inside a comment.
