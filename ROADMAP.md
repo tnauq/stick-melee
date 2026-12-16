@@ -88,6 +88,9 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 ## Owner decisions (2026-12-13 late morning, binding; given by the owner in an owner session)
 36. **Attack-button latency (M0-INPUT-03): Melee where the input allows it.** Wherever the controls can express it, A and B behave as in Melee: the move starts on the update of the press, tilt vs smash is picked by stick speed (flick) or the C-stick at that moment, and holding A only charges a smash that has already started (no light-to-heavy conversion, no wait). Where Melee's input cannot be reproduced (expected: touch, where flicking a virtual stick is unreliable), the reviewer picks the most sensible option (for touch, keeping tap = light / hold = heavy with a wind-up pose drawn from the first update of the wait is the suggested default) and records it in the GDD "Deviations from Melee" table. This replaces the M0-INPUT-03 owner question; the reviewer may split the work into parts.
 
+## Owner decisions (2026-12-15 evening, binding; given by the owner in a spec-reviewer session)
+37. **Module split through the edit pipeline.** M2-ENG-01 keeps owner decision 2 (native ES modules, no build step). The edit pipeline is extended so an edit file may target a `src/` file: the owner (or a session the owner asks to) changes `.github/workflows/apply-edits.yml` as a [MANUAL] commit; the reviewer extends `tools/apply_edits.py`, `tools/make_view.py`, `tools/check.sh` and the harness in the same cycle. Until that lands, work that does not need the split goes into index.html first.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -1463,7 +1466,7 @@ done when: browser-check shows the overlay with a simulated network.
 ## M2 engineering prerequisites
 
 ### M2-ENG-01 Module split (owner decision 2)
-status: BLOCKED owner: the edit pipeline changes index.html only, so the implementer cannot create src/ modules (apply-edits.yml is owner-only); options in REVIEW "Needs owner" (spec run deca1ce)
+status: BLOCKED on the pipeline change of owner decision 37 (a [MANUAL] apply-edits.yml change so edit files can target src/ files; then the reviewer extends tools/ and the harness). Was: BLOCKED owner (spec run deca1ce)
 area: eng   deps: M1-ENG-02, M1-ENG-03   size: XL
 why: At 16 fighters the single file will pass 10,000 lines. Edits by unique-snippet search will collide, and the blanking risk grows with file size. The owner ruled: split before the roster passes 6 and before online work, with a harness update by the reviewer in the same cycle.
 spec: Native ES modules with no build step: `index.html` loads `src/main.js` via `<script type="module">`. Suggested layout: `src/sim/` (physics, states, hit, grab, ledge, cpu), `src/data/` (fighters/*.js, stages/*.js, items/*.js, attacks.js), `src/render/`, `src/audio/`, `src/input/`, `src/ui/`. The sim modules import nothing from render, audio or ui. The harness imports `src/sim/` directly in Node (ESM) instead of evaluating `index.html`. `tools/check.sh` is rewritten for the new layout: each module parses, no module is empty, the total line count doesn't shrink > 10%, and every core export exists. The guard workflow restores the whole `src/` tree, not only `index.html`. The Pages deploy includes `src/`. DEV_RULES rule zero extends to every file under `src/`.
