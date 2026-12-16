@@ -7677,7 +7677,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     && R.fsHold.t1 === 'fsmash' && R.fsHold.chargeAt >= 3 && R.fsHold.chargeAt <= 5 && R.fsHold.chType === 'fsmash' && R.fsHold.tRel === 'fsmash' && R.fsHold.mult > 1.1 && R.fsHold.mult <= 1.367 && R.fsHold.fRel <= 5 && !R.fsHold.heavy
     && R.usHold.t1 === 'usmash' && R.usHold.chType === 'usmash' && R.usHold.tRel === 'usmash'
     && !!P && P.jab === 'jab' && P.jabHeld !== 'pending' && P.fs === 'fsmash';
-  todo('M0-INPUT-03a: keyboard / pad ground A starts on the press update: J alone = jab on update 1 (held 12: never a charge); right / down held 2 updates first, then J = ftilt / dtilt on update 1; right + J on the same update (keyboard flick) = fsmash on update 1, tapped: no charge (chargeMult 1); held 30: the fsmash runs to its chargeFrame (pending.charging with type fsmash from update 3-5), released: fsmash continues with 1.1 < chargeMult <= 1.367 and attackFrame <= 5, not heavy; up + J held = usmash charged the same way; pad button 0 = jab on the press poll (held: no wait), stick to full + button 0 = fsmash on the press poll',
+  check('M0-INPUT-03a: keyboard / pad ground A starts on the press update: J alone = jab on update 1 (held 12: never a charge); right / down held 2 updates first, then J = ftilt / dtilt on update 1; right + J on the same update (keyboard flick) = fsmash on update 1, tapped: no charge (chargeMult 1); held 30: the fsmash runs to its chargeFrame (pending.charging with type fsmash from update 3-5), released: fsmash continues with 1.1 < chargeMult <= 1.367 and attackFrame <= 5, not heavy; up + J held = usmash charged the same way; pad button 0 = jab on the press poll (held: no wait), stick to full + button 0 = fsmash on the press poll',
     ok, JSON.stringify({ R, P }));
   check('M0-INPUT-03 (guard): the touch A button keeps tap = light / hold = heavy: held 4 updates nothing has started, held 10 a smash charges, released it fires', !!T && T.at4 === null && T.ch && T.rel === 'fsmash', JSON.stringify(T));
 }
@@ -7700,7 +7700,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const ok = !!R.nair && R.nair.t1 === 'nair' && !R.nair.heavy && R.nairHeld.t1 === 'nair' && !R.nairHeld.heavy && R.fair.t1 === 'fair' && R.dair.t1 === 'dair' && !R.dair.heavy
     && R.nB.t1 === 'nspecial' && !R.nB.heavy && R.nBHeld.t1 === 'nspecial' && !R.nBHeld.heavy && R.sB.t1 === 'sspecial' && R.uBair.t1 === 'uspecial' && !R.uBair.heavy
     && R.rev.t1 === 'nspecial' && R.rev.facing === -1;
-  todo('M0-INPUT-03b: keyboard aerials and specials start on the press update and are never heavy: J in the air = nair / fair / dair on update 1 (held 12: not heavy); K = nspecial / sspecial on update 1 (held 12: not heavy), up + K in the air = uspecial (held 12: not heavy); B-reverse: K then back (left) on the next 2 updates turns the nspecial around (facing -1)',
+  check('M0-INPUT-03b: keyboard aerials and specials start on the press update and are never heavy: J in the air = nair / fair / dair on update 1 (held 12: not heavy); K = nspecial / sspecial on update 1 (held 12: not heavy), up + K in the air = uspecial (held 12: not heavy); B-reverse: K then back (left) on the next 2 updates turns the nspecial around (facing -1)',
     ok, JSON.stringify(R));
   check('M0-INPUT-03 (guard): the touch A button held 10 updates in the air still gives the heavy nair', !!T && T.type === 'nair' && T.heavy === true, JSON.stringify(T));
 }

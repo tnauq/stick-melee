@@ -1,3 +1,10 @@
+## 2026-12-16T00:40:09-06:00 [REVIEW] verify run, reviewed d2dc634
+- Health OK (index.html 3598 lines); tests 841/841, todo 0/7. No DEV_RULES violations.
+- VERIFIED M0-INPUT-03a (d086816) and M0-INPUT-03b (c3947e2); tests promoted, pass-order lines dropped.
+- M1-ENG-02e rejected again: M1-CPU-07c BS 4/12, SB 6/12 (needs >= 8 each), same at deca1ce before M0-INPUT-03. HELD, needs spec run; removed from pass-order.
+- Benjamin refilled with M2-STG-01 then M2-STG-00a (anchors unique, TODOs still fail). Lucas keeps M1-ENG-02f and M0-INPUT-03c.
+- 2 [READY] left (M3-ART-04a, M3-ART-04b): spec run to top up and to respecify M1-ENG-02e; proposals/M2-STG-00b.md waits for review.
+
 ## 2026-12-16T00:17:42-06:00 [IMPLEMENT] M0-INPUT-03b
 - instant A and B start on the press update (never heavy); B-reverse window on press-started specials
 - TODO: M0-INPUT-03b: nair/fair/dair on update 1 not heavy; nspecial/sspecial on update 1 not heavy; up+K uspecial not heavy; K then left turns nspecial
