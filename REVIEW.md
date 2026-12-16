@@ -1,10 +1,10 @@
 # Stick Melee Review
-Reviewed commit: d2dc634   Review time: 2026-12-16T00:40:09-06:00   Run: verify
+Reviewed commit: 2b9652d   Review time: 2026-12-16T01:34:00-06:00   Run: verify
 Last spec run: deca1ce
-Health: OK (index.html 3598 lines, was 3582; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 841/841 (node tests/sim.js; todo 0/7: M1-ENG-02e (held), M1-ENG-02f, M0-INPUT-03c, M2-STG-01, M2-STG-00a, Backlog M3-ART-04a, M3-ART-04b)
-Roadmap: M0 49/50, M1 128/129, M2 0/70, M3 4/64, M4 1/34, M5 1/18, P 0/10
-DEV_RULES violations since deca1ce: none (index.html changed only by apply-edits d086816 / c3947e2; 5d27079, cf04a68, 7b27840 are owner-decision commits).
+Health: OK (index.html 3598 lines, unchanged; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 842/842 (node tests/sim.js; todo 0/6: M1-ENG-02e (held), M1-ENG-02f, M0-INPUT-03c, M2-STG-00a, Backlog M3-ART-04a, M3-ART-04b)
+Roadmap: M0 49/50, M1 128/129, M2 1/70, M3 4/64, M4 1/34, M5 1/18, P 0/10
+DEV_RULES violations since d2dc634: none (index.html changed only by apply-edits f1b4dfc).
 Needs spec run: M1-ENG-02e (item 51) rejected a second time: section 239 (M1-CPU-07c) fails with its spec.
 Backlog short: 2 [READY] of 10 (127, 130). Spec run: top it up (M2-ENG-01 can now go through the edit pipeline, owner decision 37).
 
@@ -14,12 +14,14 @@ Backlog short: 2 [READY] of 10 (127, 130). Spec run: top it up (M2-ENG-01 can no
 | 59 M0-INPUT-03a | VERIFIED (d086816) | diff matches the 5 blocks, no test-only code; TODO passes, promoted to check(); touch guard passes; 841/841 |
 | 60 M0-INPUT-03b | VERIFIED (c3947e2) | diff matches the 3 blocks; TODO passes, promoted to check(); touch guard passes |
 | 51 M1-ENG-02e | FAILED / HELD (needs spec run) | rejected 2026-12-15 23:46: M1-CPU-07c BS combo 4/12 (needs >= 8), SB 6/12 (needs >= 8), SZ 11, BZ 1. Same numbers with the spec applied at deca1ce, 8f29b6a and d086816, so the spec is at fault, not the copy or M0-INPUT-03a; 07b passes (D9 17/24, D10 22/24). Removed from tools/pass-order.txt |
-| 61 M1-ENG-02f, 62 M0-INPUT-03c | OPEN | no edit file yet |
+| 63 M2-STG-01 | VERIFIED (f1b4dfc) | diff changes only the two `name` strings + comment; TODO passes, promoted to check(); 842/842; headless 667x375: Stage button 190 px, scrollWidth 186 = clientWidth 186, no "Battlefield" / "Final Dest" in DOM text |
+| 61 M1-ENG-02f | FAILED (rejected 2026-12-16 01:21) | block 3 SEARCH not in index.html: implementer copied wrongly; spec anchor is good |
+| 62 M0-INPUT-03c | OPEN | no edit file yet |
 | 58 M3-ART-02b | VERIFIED (e3317ac) | (verify run) |
 | 57 M3-ART-02a | VERIFIED (42a87c5) | (verify run) |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 63 (M2-STG-01), 64 (M2-STG-00a, after 63); Lucas = 61 (M1-ENG-02f), 62 (M0-INPUT-03c), both `After: none`; item 51 is HELD (do not submit); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
+Lanes: Benjamin = 64 (M2-STG-00a; 63 is DONE); Lucas = 61 (M1-ENG-02f), 62 (M0-INPUT-03c), both `After: none`; item 51 is HELD (do not submit); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
 Base: 14baf7e (every SEARCH text of items 51 and 59-62 and of [READY] 127 was checked with `grep -cF` (multi-line ones with a script) at 14baf7e: each occurs once; item 60's texts quote item 59's new lines and say so; chunk names checked against view/MAP.md). Edit sites: item 51 = onLand + simStep's `const was` line; items 59 / 60 = sampleP1Input's `attackHeld, specialHeld,` line and controlPlayer (press line end, pending block, the attacking checks) + endAttack; item 61 = ledgeOptions, applyHit's `victim.ledge` line, startAttack's last lines, respawn, resetPositions, restartMatch; item 62 = actionPose's first `if`. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes). The frame-data golden file (section 75) must not change. Harness note (spec run 14baf7e): tests written before M0-INPUT-03 press A / B through the touch buttons (`g.keys.KeyJ` / `KeyK` are routed to them), so items 59 / 60 do not move their numbers.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
 Items 1-50 and 52-58 are DONE and verified: do not resubmit them. Open this pass: 51, 59, 60, 61, 62.
@@ -307,6 +309,7 @@ Items 1-50 and 52-58 are DONE and verified: do not resubmit them. Open this pass
 - Done when: section 269's `M0-INPUT-03b:` TODO line passes (nair / fair / dair on update 1, not heavy when held 12; nspecial / sspecial on update 1, not heavy; up + K in the air = uspecial, not heavy; K then left on the next updates turns the nspecial, facing -1); section 268 and the touch guards keep passing; the B-reverse checks (section with `bRev`) keep passing. G1, G2, G4.
 
 ### 61. M1-ENG-02f: the ledge family's exit endLedge(p) (ROADMAP M1-ENG-02 part 2, ledge family; Harper's draft proposals/done/M1-ENG-02f.md, rewritten at spec run 14baf7e; section 267)
+- Rejected 2026-12-16 01:21: copied wrongly. Block 3's SEARCH must be only the piece quoted below (`p.noLedgeT = p.ledgeT >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }`); the file's line starts `  else if (opt === 'drop')`, not `    if (opt === 'drop')`. Resubmit all 8 blocks.
 - Lane: Lucas | After: none (edit sites: LEDGE_HANG_MAX line, ledgeOptions, applyHit's `victim.ledge` line, startAttack's last lines, respawn, resetPositions, restartMatch; no line shared with items 51, 59, 60, 62)
 - Why: section 267 at 14baf7e: `p.ledge` is cleared in 6 places and `p.ledgeT` is never reset when the hang ends (only on the next grab): over 2 stages x 3 seeds x 3000 random updates, 12732 player-updates off the ledge with ledgeT > 0; a drop after 20 updates leaves ledgeT 21, the 300-update auto-drop leaves 300. Every other ledge invariant (no action / hitstun / pending / shield / helpless on the ledge) already holds. Pattern of items 37 / 42 / 45 / 51: one exit function per state family.
 - Change (8 blocks):
@@ -329,7 +332,7 @@ Items 1-50 and 52-58 are DONE and verified: do not resubmit them. Open this pass
 - Pitfall: (a) the 2-line SEARCH is needed: `  if (p.pending && p.pending.charging) {` alone occurs twice (drawHandFx in view/index-11.txt has it too: do not change that one, it draws the charge glow); (b) presentation only: no sim field, no frame-data change; a tap still gives the jab.
 - Done when: section 270's `M0-INPUT-03c:` TODO line passes (joint distance from idle >= 2 on update 1 and >= 5 by update 3 while pending; released on update 4 it jabs). Section 76 (pose distinctness) keeps passing. G1, G3 (no layout change), G5.
 
-### 63. M2-STG-01: original stage names "Proving Grounds" and "Last Stand" (ROADMAP M2-STG-01; owner decision 4; spec run deca1ce; section 273) (moved from Backlog 128 at verify run d2dc634; anchors re-checked)
+### 63. M2-STG-01: DONE f1b4dfc (verified; do not resubmit) - original stage names "Proving Grounds" and "Last Stand" (ROADMAP M2-STG-01; owner decision 4; spec run deca1ce; section 273) (moved from Backlog 128 at verify run d2dc634; anchors re-checked)
 - Lane: Benjamin | After: none (edit site: the `const STAGES` line only)
 - Why: section 273 at deca1ce: `STAGES.battlefield.name` = 'Battlefield' and `STAGES.fd.name` = 'Final Dest.', shown on the title's Stage button (refreshMenu reads `.name`). Owner decision 4: no Nintendo stage names in anything players see. Ids stay `battlefield` / `fd` (settings.stage, SONGS, tests use them).
 - Change (1 block): `view/index-01.txt`. SEARCH `const STAGES = { battlefield: { name: 'Battlefield', blast: [-224, 224, 200, -108.8] }, fd: { name: 'Final Dest.', blast: [-246, 246, 188, -140] } };` -> REPLACE `const STAGES = { battlefield: { name: 'Proving Grounds', blast: [-224, 224, 200, -108.8] }, fd: { name: 'Last Stand', blast: [-246, 246, 188, -140] } };   // M2-STG-01: original names (owner decision 4); ids unchanged so a saved settings.stage loads`

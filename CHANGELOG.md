@@ -1,3 +1,11 @@
+## 2026-12-16T01:34:00-06:00 [REVIEW] verify run, reviewed 2b9652d
+- Health OK (index.html 3598 lines, unchanged); tests 842/842, todo 0/6. No DEV_RULES violations.
+- VERIFIED M2-STG-01 (f1b4dfc): test promoted, pass-order line dropped; Stage button fits at 667x375.
+- Rejected edits/rejected/20261216-072126-M1-ENG-02f.md: implementer miscopied block 3's SEARCH; noted under item 61, spec unchanged.
+- ROADMAP.md: restored the `status: ` prefix that an earlier verify run had dropped, so state.py counts those items again.
+- No Backlog moves (Benjamin has M2-STG-00a, Lucas M1-ENG-02f and M0-INPUT-03c). [READY] left: 2.
+- For the spec run: M1-ENG-02e still held; Backlog short (2 of 10).
+
 ## 2026-12-16T01:20:13-06:00 [IMPLEMENT] M2-STG-01
 - Renamed battlefield and fd display names to Proving Grounds and Last Stand (ids unchanged)
 - TODO: M2-STG-01: names are Proving Grounds / Last Stand; Stage button cycles them; saved settings.stage 'fd' still loads
@@ -464,6 +472,7 @@
 - Health OK (index.html 3399 lines); no DEV_RULES violations; tests 799/799, todo 0/6.
 - VERIFIED M1-CPU-06b (c71d5f4): diff matches the spec; TODO promoted to check(), pass-order line dropped.
 - edits/rejected/20261212-201525-M1-CPU-07a.md was reviewer-side: M1-CPU-01b3's `.facing =` ban matched `c.facing ===`. Test fixed; the same blocks pass on a copy. Resubmit unchanged.
+- ROADMAP.md: restored the `status: ` prefix that an earlier verify run had dropped, so state.py counts those items again.
 - No Backlog moves (Benjamin has M1-CPU-06c; Lucas has M1-CPU-07a, M1-CPU-04c); 3 [READY] left (short of 6, for the spec run).
 
 ## 2026-12-12T14:15:33-06:00 [IMPLEMENT] M1-CPU-06b

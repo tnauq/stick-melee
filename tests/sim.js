@@ -7774,7 +7774,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     const names = Object.keys(S).map(k => S[k].name).join('|');
     return { bf: S.battlefield.name, fd: S.fd.name, bfBtn, fdBtn, fdId, loaded, marks: /battlefield|final dest/i.test(names) };
   });
-  todo('M2-STG-01: STAGES.battlefield.name is "Proving Grounds" and STAGES.fd.name "Last Stand"; the title Stage button shows them (cycling battlefield -> fd); no stage name contains "Battlefield" or "Final Dest"; the ids stay: settings.stage "fd" still starts on currentStage "fd"',
+  check('M2-STG-01: STAGES.battlefield.name is "Proving Grounds" and STAGES.fd.name "Last Stand"; the title Stage button shows them (cycling battlefield -> fd); no stage name contains "Battlefield" or "Final Dest"; the ids stay: settings.stage "fd" still starts on currentStage "fd"',
     !!R && R.bf === 'Proving Grounds' && R.fd === 'Last Stand' && R.bfBtn === 'Proving Grounds' && R.fdBtn === 'Last Stand' && R.fdId === 'fd' && R.loaded === 'fd' && !R.marks, JSON.stringify(R));
 }
 
