@@ -226,6 +226,7 @@ function simStep() {
     for (const side of [-1, 1]) {
       const edgeX = side < 0 ? main.x : main.x + main.w;
       const occupied = players.some(o => o !== p && o.ledge && ledgeSide(o) === side);
+      if (main.ledges && !main.ledges[side < 0 ? 0 : 1]) continue;   // M2-STG-00d: no ledge on this side
       const canGrab = !p.onGround && p.vy + p.kbVy > 0 && !p.ledge && !occupied && !(p.noLedgeT > 0) &&
         !(p.action && p.action.type !== 'airdodge') && Math.abs(p.x - edgeX) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY;
       if (canGrab) {
