@@ -402,7 +402,7 @@ Rejected twice with 4 blocks: section 239 (M1-CPU-07c) failed. Measured at 30ee1
 ## Needs owner
 1. M2-ENG-01: ANSWERED and DONE on the pipeline side 2026-12-15 (owner decision 37): edit files may target src/*.js (`FILE:` lines, edits/README.md); the harness / check.sh module rules come with the M2-ENG-01 spec.
 2. M4-LEGAL-02: ANSWERED 2026-12-15 (owner decision 38: MIT, LICENSE added; a ~$5 supporter cosmetic on the Steam version only, new item M5-REL-01b).
-3. M4-LEGAL-01 (asked at spec run 30ee13b; nothing before M4 waits on it, owner decision 23): keep the public name "Stick Melee"? "Melee" is a common word but strongly tied to the Nintendo game. Options: (a) keep it, with the README's "inspired by Super Smash Bros. Melee, not affiliated with Nintendo" line; (b) rename before the itch.io / PWA release (e.g. "Stick Clash", "Stickfall", "Stick Arena"; the reviewer checks the name is free on itch.io and as a domain before the rename item). Every other player-facing mark is handled by Backlog 132 ("GameCube" -> "Classic").
+3. M4-LEGAL-01: ANSWERED 2026-12-16 (owner decision 39): the game keeps the name "Stick Melee" ("Melee" is an ordinary word). The other marks are handled by Backlog 132 ("GameCube" -> "Classic").
 
 ## Backlog (not this pass: the next few ROADMAP.md items in order; [READY] = spec + TODO tests exist; up to 10, owner decision 31)
 1.-70. (verified, or moved into a pass). Specs that say "in `update()`" mean `simStep()`; `SFX.x()` in the sim means `emit('sfx', 'x')`; any code that adds percent goes through the staled amount and the 999 cap.

@@ -1,3 +1,6 @@
+## 2026-12-16T02:55:00-06:00 [REVIEW] owner answer recorded (spec-reviewer session)
+- Owner decision 39 (ROADMAP.md): the game keeps the name "Stick Melee". REVIEW "Needs owner" 3 answered; M4-LEGAL-01 part b no longer waits on the owner. Backlog 132 and section 279 are unchanged (they already allow "Melee" only in "Stick Melee").
+
 ## 2026-12-16T02:34:00-06:00 [REVIEW] spec run, reviewed 30ee13b
 - Health OK: index.html 3598 lines, unchanged since 2b9652d; `REVIEWER=1 bash tools/check.sh` OK. Tests 842/842, todo 0/16.
 - DEV_RULES violations: none (since 2b9652d only proposals/M2-STG-00b.md, review and state commits).

@@ -93,6 +93,9 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 
 38. **License MIT; an optional supporter cosmetic on Steam** (amends decision 12 for the Steam version only). The code is MIT (`LICENSE`, copyright tnauq). The Steam version (post-1.0, M5-REL-01) may sell one optional cosmetic for about $5 as a way to support the game: purely visual, no gameplay effect, no ads, no analytics. The web, PWA and itch.io versions stay free with no purchases. Accepted consequence of MIT: the cosmetic's code is open, so anyone can unlock it in a fork; it is a "support the game" purchase, not copy protection.
 
+## Owner decisions (2026-12-16, binding; given by the owner in a spec-reviewer session)
+39. **The game keeps its name "Stick Melee".** "Melee" is an ordinary word; the public name stays for 1.0 (web, PWA, itch.io) and after. M4-LEGAL-01 still removes every other Nintendo mark from player-facing text (Smash, Nintendo, GameCube, Battlefield, Final Destination, character names), and the README keeps its "inspired by Super Smash Bros. Melee, not affiliated with Nintendo" line.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -2828,7 +2831,7 @@ done when: the checklist in REVIEW.md is all VERIFIED.
 ## M4 release (owner decision 12)
 
 ### M4-LEGAL-01 Trademark and naming pass
-status: TODO (spec run 30ee13b: part a = Backlog 132 [READY], section 279: pad layout 'GameCube' -> 'Classic', page title without 'Low TTK'; part b = the game's public name: BLOCKED owner: keep "Stick Melee"? (REVIEW Needs owner 3; nothing before M4 waits on it)) Earlier: TODO
+status: TODO (spec run 30ee13b: part a = Backlog 132 [READY], section 279: pad layout 'GameCube' -> 'Classic', page title without 'Low TTK'; part b = the game's public name: settled by owner decision 39 (keep "Stick Melee"); left after part a: the README / itch page / manifest wording at release) Earlier: TODO
 area: legal   deps: M2-STG-01   size: M
 why: Owner decision 13: rename everything trademarked in player-facing text before any public release. The game's name "Stick Melee" contains "Melee", which is a common word but strongly associated with the Nintendo game; "Super Smash Bros." appears in the README.
 spec: List every player-facing string (title, menus, README, page `<title>`, manifest name, itch page) that names Nintendo products, characters or stages. Replace them with original names. The README may say "inspired by Super Smash Bros. Melee" with a "not affiliated with or endorsed by Nintendo" line (descriptive use), but the game itself doesn't use the marks. Decide the game's public name: keeping "Stick Melee" is the owner's call (the reviewer writes the options; this item is BLOCKED on an owner decision once reached).
