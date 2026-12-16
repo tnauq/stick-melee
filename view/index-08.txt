@@ -210,6 +210,8 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
   const zero = () => { const o = {}; for (const k of FIGHTER_KEYS) o[k] = 0; return o; };
   const clean = (src) => { const o = zero(); if (src && typeof src === 'object') for (const k of FIGHTER_KEYS) { const v = src[k]; o[k] = typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0; } return o; };
   const out = { v: 1 }; for (const k of SAVE_STATS) out[k] = clean(raw && typeof raw === 'object' ? raw[k] : null);   // M3-STAT-01b
+  out.moves = {};   // M3-STAT-01e: per fighter { move name in attacks: whole count >= 1 }
+  for (const f of FIGHTER_KEYS) { out.moves[f] = {}; const src = raw && raw.moves && raw.moves[f]; if (src && typeof src === 'object') for (const k of Object.keys(src)) { const v = src[k]; if (k in attacks && typeof v === 'number' && Number.isFinite(v) && v >= 1) out.moves[f][k] = Math.floor(v); } }
   return out;
 }
 let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)
