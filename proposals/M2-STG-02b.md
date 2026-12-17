@@ -15,3 +15,5 @@ function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pur
 STAGES.dreamfields = { name: 'Dream Fields', blast: [-255, 255, 250, -123], main: { w: 812.8 }, spawns: [-162, 162, -81, 81], plats: [{ dx: 84, dy: 131, w: 160 }, { dx: 568.8, dy: 131, w: 160 }, { dx: 306.4, dy: 223, w: 200 }] };   // M2-STG-03a: Melee Dream Land layout (SmashWiki; heights x 4.338 as battlefield, widths x 5.26)
 const STAGE_KEYS = Object.keys(STAGES);
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-17T13:13:24-06:00 OK (2 anchors unique, M2-STG-02b is TODO)
