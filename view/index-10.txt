@@ -177,7 +177,7 @@ function simStep() {
           p.x = px <= L ? L : R;
           const kbIn = p.kbVx;
           if ((p.vx + p.kbVx) * (px <= L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
-          const cpuWallTech = isCpu(p) && Math.random() < cpuLv().tech;
+          const cpuWallTech = isCpu(p) && cpuRand(p) < cpuLv().tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuWallTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0;
             startAction(p, 'walltech'); emit('sfx', 'tech');
@@ -187,7 +187,7 @@ function simStep() {
         } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
           const kbInY = p.kbVy;
           p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
-          const cpuCeilTech = p.hitstun > 0 && isCpu(p) && Math.random() < cpuLv().tech;
+          const cpuCeilTech = p.hitstun > 0 && isCpu(p) && cpuRand(p) < cpuLv().tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuCeilTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.kbVx = 0;
             startAction(p, 'ceiltech'); emit('sfx', 'tech');
