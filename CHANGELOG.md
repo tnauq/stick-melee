@@ -1,3 +1,9 @@
+## 2026-12-17T11:32:52-06:00 [REVIEW] verify run, reviewed 1974704
+- Health OK (index.html 3666 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 860/860, todo 0/15. DEV_RULES violations: none.
+- VERIFIED: 78 M2-ENG-03d (3c7cb52): diff matches the spec verbatim; section 294 promoted to check(); pass-order line dropped; ROADMAP part d DONE.
+- Rejected edit files: none.
+- No Backlog move (Benjamin has 79, 80; Lucas has 77, 81, 82 open, no edit file from Lucas in the last implementer run); [READY] 10/10.
+
 ## 2026-12-17T11:20:56-06:00 [IMPLEMENT] M2-ENG-03d
 - projectiles gain ground property (default 'destroy')
 - added PROJ_BOUNCE constant and projGround function for stage contact handling
