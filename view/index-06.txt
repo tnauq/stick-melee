@@ -1,3 +1,24 @@
+function startAttack(p, type, heavy = false, chargeMult = 1) {
+  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
+
+  p.attackType = type;
+  if (p.stats && p.stats.moves) p.stats.moves[type] = (p.stats.moves[type] || 0) + 1;   // M3-STAT-01e: move use counts
+  p.heavy = !!heavy;
+  p.chargeMult = chargeMult;
+  p.attackAir = !p.onGround;
+  if (!p.onGround && p.s && p.s.djc && p.djRise && p.vy < 0) p.vy = 0;
+  p.djRise = false;
+  p.stepIn = !!(p.input && p.input.move && Math.sign(p.input.move) === p.facing);
+  p.attackFrame = 1;
+  p.hitThisMove = false; /* isolation */
+  p.jabNext = false;   // M1-ATK-02a: a new move clears a pending jab-2 press
+  p.staleHit = false;
+  p.hitLog = {};
+  endLedge(p);
+}
+
+// Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
+// Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
 const mkInState = () => ({ lastTapDir: 0, lastTapAge: 99, prevKx: 0, kbDash: false, prevShield: false, prevSide: 0, prevDown: false, prevKC: false,
   prevGrab: false, prevOct: -1, prevCstickDir: -1, prevJump: false, prevKeyAttack: false, prevKeySpecial: false });
 const inState = [mkInState(), mkInState()];
