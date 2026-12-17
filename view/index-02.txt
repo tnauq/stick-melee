@@ -101,6 +101,7 @@ function atkData(p, hb) {
 
 let fxSeed = 0x9e3779b9; function fxRandom() { fxSeed = (fxSeed * 1664525 + 1013904223) >>> 0; return fxSeed / 4294967296; }
 function spawnParticles(x, y, n, dir = 0, palette = null) {
+  if (lowQuality()) n = Math.ceil(n * 0.25);   // M3-ART-04a: particles x 0.25
   for (let i = 0; i < n; i++) {
     const spread = (fxRandom() - 0.5) * 10;
     particles.push({
