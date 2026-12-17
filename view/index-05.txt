@@ -71,7 +71,7 @@ let projectiles = [];   // M2-ENG-03a (exact name): live projectiles (sim state)
 const PROJ_MAX = 32;   // M2-ENG-03a (exact): cap on live projectiles (ROADMAP M2-ENG-03)
 function spawnProjectile(owner, o) {   // M2-ENG-03a (exact name): o = { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }; null when PROJ_MAX are live
   if (projectiles.length >= PROJ_MAX) return null;
-  const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle, ground: o.ground || 'destroy' };
+  const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle, ground: o.ground || 'destroy', clanks: o.clanks !== false, reflectable: o.reflectable !== false, pierce: !!o.pierce, hit: [] };
   projectiles.push(q); return q;
 }
 const PROJ_BOUNCE = 0.7;   // M2-ENG-03d (exact): a 'bounce' projectile keeps 70 % of its fall speed (estimate, GDD deviations)
@@ -99,7 +99,7 @@ function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of d
   const dead = new Set();
   for (let i = 0; i < projectiles.length; i++) for (let j = i + 1; j < projectiles.length; j++) {
     const a = projectiles[i], b = projectiles[j];
-    if (a.owner === b.owner || Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r) continue;
+    if (a.owner === b.owner || !a.clanks || !b.clanks || Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r) continue;
     if (a.dmg <= b.dmg + CLANK_RANGE) dead.add(a);
     if (b.dmg <= a.dmg + CLANK_RANGE) dead.add(b);
     emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2);
@@ -109,10 +109,11 @@ function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of d
 function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits the first other player its circle touches, then is destroyed
   projectiles = projectiles.filter(q => {
     for (const op of players) {
-      if (op.id === q.owner || op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
+      if (op.id === q.owner || q.hit.includes(op.id) || op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
-      if (op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
+      if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
       queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg);
+      if (q.pierce) { q.hit.push(op.id); continue; }   // M2-ENG-03e: a piercing projectile flies on and never touches this player again
       return false;
     }
     return true;
