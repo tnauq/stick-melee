@@ -14,3 +14,5 @@ let currentStage = 'battlefield';
 function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
   platforms.forEach((q, i) => {
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-17T14:18:42-06:00 OK (2 anchors unique, M2-STG-05b is TODO)
