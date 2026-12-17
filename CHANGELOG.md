@@ -1,3 +1,8 @@
+## 2026-12-17T16:17:22-06:00 [IMPLEMENT] M2-STG-02a
+- Add STAGES.storyheights with Melee Yoshi's Story flat layout (main 589.12, side plats overhang, top plat)
+- TODO: M2-STG-02a: storyheights stage data matches Melee Yoshi's Story scaled (blast, main.w, plats dx/dy/w, spawns)
+- Deviation: none
+
 ## 2026-12-17T16:15:16-06:00 [IMPLEMENT] M4-DET-01b
 - cpuThink's first 8 dice (ledge punish to ledge wait) now use cpuRand(c) instead of Math.random()
 - TODO: M4-DET-01b: all 8 pieces in cpuThink with cpuRand(c)
