@@ -7,3 +7,5 @@
 M3-ART-04a	M3-ART-04a:	-	Lucas
 M2-STG-02a	M2-STG-02a:	-	Lucas
 M4-DET-01a	M4-DET-01a:	-	Benjamin
+M4-DET-01b	M4-DET-01b:	M4-DET-01a	Benjamin
+M4-DET-01c	M4-DET-01c:	M4-DET-01b	Benjamin

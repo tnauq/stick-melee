@@ -17,3 +17,4 @@ const STAGE_KEYS = Object.keys(STAGES);
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-17T13:13:24-06:00 OK (2 anchors unique, M2-STG-02b is TODO)
+# REVIEWED 2026-12-17T14:34:00-06:00 -> Backlog [READY] 154 (rewritten: no waypoint path type; Randall = item 66's sine motion as data, dx 599.12 dy -40 w 70, ay 120, period 1080, estimate; the test 'differs from a pure sine' tested the implementation, not behaviour: section 300 measures the path and a rider)

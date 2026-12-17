@@ -16,3 +16,4 @@ function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pur
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-17T14:18:42-06:00 OK (2 anchors unique, M2-STG-05b is TODO)
+# REJECTED 2026-12-17T14:34:00-06:00 by reviewer: no SEARCH/REPLACE blocks and no numbers a test can check; the fire-form geometry ('2 extra side platforms at dy 80, w 120') is invented with no source and no 'estimate' row; its test only asks that a list grows. Part b is now the clock alone (Backlog 155: arenaForm / arenaWarn, base 3600 / form 1800 / warn 180, section 301); one form's geometry with a source is part c (Next for Harper 4). Lesson: one thing per part, every number sourced or logged as an estimate, a test that measures behaviour.

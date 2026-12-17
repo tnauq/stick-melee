@@ -1,3 +1,12 @@
+## 2026-12-17T14:34:00-06:00 [REVIEW] spec run, reviewed 54f7f28
+- Health OK; tests 863/863 (todo 0/15); no DEV_RULES violations (no "Other commits"; index.html unchanged since a21f3d1).
+- Rejected edit files: M3-ART-04a (20261217-201559) and M4-DET-01a (20261217-201750) were both the spec's blocks verbatim and pass their TODO lines on a scratch copy; CI failed them on reviewer tests. Fixed: section 69 (M0-SAVE-01 defaults list lacked `quality`), section 172 (M1-CPU-01b2b: 10 fixed seeds, <= 5/90 runs over 120 frames, none over 300), section 200 (M1-CPU-03: same 16 seeds at every level; owner decision 32c numbers unchanged), section 224 guard (level 5 ledge hold <= 2/40, seen 1/40 with M4-DET-01a-c). Both items: resubmit unchanged. Measured 863/863 with 81, with 83, with 83-85 and with 83 + Backlog 153 applied on scratch copies.
+- Drafts: M2-STG-02b reviewed -> proposals/done (rewritten as Backlog 154: Randall as sine motion data, estimate); M2-STG-05b rejected (invented geometry, no testable numbers) -> rewritten by the reviewer as Backlog 155 (arenaForm / arenaWarn clock + tremor).
+- Seams (80a6eb8..54f7f28): no lane conflict; finding logged in ROADMAP M2-ENG-03: a ground 'stop' projectile on a moving platform is not carried.
+- Roadmap: M4-DET-01 ASSIGNED 54f7f28 (a-c); M2-STG-02 / 05 / 06 status notes; no DONE changes. GDD deviations: 2 `estimate` rows (Randall, Arena clock).
+- Lanes: Benjamin = 83 (resubmit) -> 84 (M4-DET-01b) -> 85 (M4-DET-01c); Lucas = 81 (resubmit), 82 (M2-STG-02a); Harper drafting (Next: M2-MECH-02a, M3-SAVE-01c, M2-STG-06b, M2-STG-05c).
+- [READY] 10/10 (new this run: 154 M2-STG-02b, 155 M2-STG-05b, 156 M2-STG-06a; new TODO sections 300-302).
+
 ## 2026-12-17T13:34:00-06:00 [REVIEW] verify run, reviewed a21f3d1
 - Health OK (`REVIEWER=1 bash tools/check.sh`, index.html 3683 lines); tests 863/863; no DEV_RULES violations; no rejected edit files.
 - M2-ENG-03f VERIFIED (c22cf3d, spec verbatim); promoted to check(). All parts a-f done: M2-ENG-03 marked DONE (M2 3/70).

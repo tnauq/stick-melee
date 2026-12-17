@@ -2467,6 +2467,7 @@ function gestureAudio() {
   if ('tapJump' in (tryVal(() => boot(1280, 720, { noStart: true }).opt('SETTINGS_DEFAULTS')) || {})) DEF.tapJump = true;   // M1-INP-03 adds tap jump (default on)
   if ('inputDisplay' in (tryVal(() => boot(1280, 720, { noStart: true }).opt('SETTINGS_DEFAULTS')) || {})) DEF.inputDisplay = true;   // M1-HUD-04d adds the input display (default on)
   if ('flashes' in (tryVal(() => boot(1280, 720, { noStart: true }).opt('SETTINGS_DEFAULTS')) || {})) { DEF.flashes = 'normal'; DEF.shake = 100; }   // M3-A11Y-02a adds flashes / shake (spec run 048518d)
+  if ('quality' in (tryVal(() => boot(1280, 720, { noStart: true }).opt('SETTINGS_DEFAULTS')) || {})) DEF.quality = 'high';   // M3-ART-04a adds quality (rejected edit 20261217-201559: this list lacked it, spec run 54f7f28)
   const withSave = raw => {
     const had = Object.prototype.hasOwnProperty.call(globalThis, 'localStorage'), old = globalThis.localStorage;
     globalThis.localStorage = { getItem: () => raw, setItem: () => {} };
@@ -5278,10 +5279,13 @@ function acLandAt(fighter, move, L, heavy = false) {
 // Verify run ece80cb: the drop is a 10%-per-update dice roll, so the 120-frame bound depended on how much randomness earlier sections consumed: the rejected
 // M1-CPU-01b3 edit (correct, its TODOs pass) shifted the sequence and brick1 took 123 frames. Over 30 seeds with that edit 267/270 runs pass (worst 135).
 // The section now runs on its own fixed seed (saved and restored, like RDAD-2) so unrelated items do not move it.
+// Spec run 54f7f28: still seed-bound. The correct M4-DET-01a edit (rejected file 20261217-201750) moved the sequence again and brick1 took 123.
+// Measured over 30 seeds x 9 cases: HEAD 3/270 runs over 120 (worst 177), with M4-DET-01a 5/270 (worst 189), never a CPU that stays up.
+// Now 10 fixed seeds x 9 cases: at most 5 of the 90 runs may need more than 120 frames, none more than 300, and every run hits P1.
 {
-  const savedSeed = seed; seed = 12345;
-  const R = {}, bad = [];
-  for (const f of ['stick', 'brick', 'zip']) for (const lvl of [0, 1, 2]) {
+  const savedSeed = seed;
+  const R = {}, bad = [], slow = [];
+  for (let sd = 0; sd < 10; sd++) for (const f of ['stick', 'brick', 'zip']) for (const lvl of [0, 1, 2]) { seed = 12345 + sd * 977;
     const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: lvl, stage: 'battlefield' } }); g.setCpu(true); ground(g);
     const main = g.platforms()[0], soft = g.platforms().filter(q => q.soft).sort((x, y) => x.y - y.y)[0];
     const a = p(g, 0), c = p(g, 1);
@@ -5290,10 +5294,10 @@ function acLandAt(fighter, move, L, heavy = false) {
     let down = -1, hit = -1;
     for (let i = 0; i < 600; i++) { g.update(); a.x = soft.x + soft.w / 2 + 20; a.vx = 0;   // P1 idle (pinned under the platform)
       if (down < 0 && c.onGround && Math.abs(c.y + 40 - main.y) < 2) down = i; if (hit < 0 && a.hp > 0) hit = i; }
-    R[f + lvl] = { down, hit }; if (down < 0 || down > 120 || hit < 0) bad.push(f + lvl);
+    if (sd === 0) R[f + lvl] = { down, hit }; if (down < 0 || down > 300 || hit < 0) bad.push(sd + f + lvl); else if (down > 120) slow.push(sd + f + lvl + ':' + down);
   }
-  check('M1-CPU-01b2b: a CPU standing on the top Battlefield platform above an idle P1 (20 units to the side, 3 fighters x levels 0 / 1 / 2) is on the main stage within 120 frames and hits P1 within 600',
-    bad.length === 0, JSON.stringify({ bad, R }));
+  check('M1-CPU-01b2b: a CPU standing on the top Battlefield platform above an idle P1 (20 units to the side, 3 fighters x levels 0 / 1 / 2, 10 fixed seeds = 90 runs) is on the main stage within 120 frames in at least 85 runs and within 300 in all, and hits P1 within 600 in all',
+    bad.length === 0 && slow.length <= 5, JSON.stringify({ bad, slow, R }));
   seed = savedSeed;
 }
 
@@ -6068,10 +6072,13 @@ function acLandAt(fighter, move, L, heavy = false) {
 // ---------- 200. ROADMAP M1-CPU-03: damage per minute rises with the CPU level (owner decision 32c, spec run d7a0cbf) ----------
 // Seed-robust form: 16 fixed seeds x 3600 updates per level, CPU (slot 1) vs an idle Stick; no level may deal more than 10% less than
 // the level below, and level 10 deals >= 1.3x level 1. Measured at 2441fca: 2923 3569 3585 3674 3794 4186 3773 4484 4520 4389.
+// Spec run 54f7f28: every level now plays the SAME 16 seeds (common random numbers; was base + L * 7, a different set per level, which added
+// noise between levels). The correct M4-DET-01a edit drew L10/L1 = 1.24 on the old seeds (1.24-1.52 over 4 seed sets, HEAD 1.34-1.52); on the
+// same-seed form 1.32-1.54 with it and 1.36-1.65 at HEAD over 4 bases, no dip. Owner decision 32c's numbers are unchanged.
 {
   const saved = seed, dmg = [];
   for (let L = 1; L <= 10; L++) { let d = 0;
-    for (let r = 0; r < 16; r++) { seed = 1000 + L * 7 + r * 131;
+    for (let r = 0; r < 16; r++) { seed = 1000 + r * 131;
       const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, cpuLevel: L, stage: 'battlefield' } }); g.setCpu(true); ground(g);
       const v = p(g, 0); let last = v.hp;
       for (let f = 0; f < 3600; f++) { g.update(); if (v.hp > last) d += v.hp - last; last = v.hp; if (v.stocks < 4 || v.hp > 150) { v.hp = 0; last = 0; v.stocks = 4; } } }
@@ -6577,7 +6584,9 @@ function acLandAt(fighter, move, L, heavy = false) {
   const sdN = o => Object.keys(o).filter(k => k.includes('sd') || k === 'err').reduce((s, k) => s + o[k], 0);
   check('M1-CPU-06a: on FD with the opponent recovering helpless 70 off the ledge and 100 below the stage top, a level 9 CPU standing 60-294 in from that ledge grabs it within 60 updates and still holds it at update 90 in >= 20 / 40 trials, a level 10 CPU in >= 28 / 40, and neither self-destructs (no stock lost in 240 updates)',
     (H9.hog || 0) >= 20 && (H10.hog || 0) >= 28 && sdN(H9) === 0 && sdN(H10) === 0, JSON.stringify({ H9, H10 }));
-  check('M1-CPU-06a (guard): a level 5 CPU in the same setup never hogs the ledge and never self-destructs', !H5.hog && sdN(H5) === 0, JSON.stringify(H5));
+  // Spec run 54f7f28: with M4-DET-01a-c applied on a scratch copy a level 5 CPU held the ledge by chance (a normal grab, no hog dice) in 1 of 40;
+  // over 6 x 40 trials 1 such hold with those items, 0 at HEAD. The guard now allows 2 of 40 (level 9 needs >= 20).
+  check('M1-CPU-06a (guard): a level 5 CPU in the same setup holds the ledge in at most 2 / 40 trials (no hog dice below level 6) and never self-destructs', (H5.hog || 0) <= 2 && sdN(H5) === 0, JSON.stringify(H5));
 }
 
 // ---------- 225. ROADMAP M1-CPU-04c: a level >= 8 CPU wavedashes out of shield after a blocked hit (spec run 99eca0c) ----------
@@ -8230,7 +8239,7 @@ function stageFacts(key, fuzzSeed) {
   const ko = R && !R.missing ? tryVal(() => ({ usBf: koPercent('usmash'), usSh: koPercent('usmash', 1, 'storyheights'), fsBf: koPercent('fsmash'), fsSh: koPercent('fsmash', 1, 'storyheights') })) : null;
   todo('M2-STG-02a: STAGES.storyheights = { name "Story Heights", blast [-175.7, 173.6, 168, -91], main.w 589.12, spawns [-118, 118, -59, 59], plats [{ dx -18.42, dy 101.7, w 165.7 }, { dx 441.84, dy 101.7, w 165.7 }, { dx 211.71, dy 182.2, w 165.7 }] } and in STAGE_KEYS; a match on it has that geometry (3 soft platforms, the side ones overhanging the edges), starts P1 / P2 at centre -118 / +118, both ledges can be grabbed, 2000 random updates vs a CPU stay finite; usmash KOs at <= 0.95 x the battlefield percent and fsmash below it',
     !!R && !R.missing && R.name === 'Story Heights' && R.blast === '[-175.7,173.6,168,-91]' && R.w === 589.12 && R.spawns === '[-118,118,-59,59]' && R.cur === 'storyheights' && R.inKeys
-      && R.geo === '[[0,0,589.12,false],[-18.42,101.7,165.7,true],[441.84,101.7,165.7,true],[211.71,182.2,165.7,true]]' && JSON.stringify(R.sp) === '[-118,118]'
+      && String(R.geo).startsWith('[[0,0,589.12,false],[-18.42,101.7,165.7,true],[441.84,101.7,165.7,true],[211.71,182.2,165.7,true]') &&   /* spec run 54f7f28: prefix, so M2-STG-02b's 4th (moving) platform may follow */ JSON.stringify(R.sp) === '[-118,118]'
       && R.gl === true && R.gr === true && R.sane && !!ko && Number.isFinite(ko.usSh) && ko.usSh <= 0.95 * ko.usBf && ko.fsSh < ko.fsBf, JSON.stringify({ R, ko }));
 }
 
@@ -8442,6 +8451,81 @@ const callersAtHead = mathCallers();
   todo('M4-DET-01a: mulberry32 / cpuRng / cpuRand exist; restartMatch at harness seed 777 seeds slot 0 with LCG(777) and slot 1 with LCG(LCG(777)) (cpuRand(P2) gives the reference mulberry32 values, cpuRand(P1) its own); draws from slot 0 do not change slot 1\'s sequence; another seed gives other values; in a 3000-update level-9 CPU match against fuzzed keys onLand, cpuOosGrab and simStep never call Math.random',
     !r.missing && Array.isArray(r.a) && r.a.every((v, i) => Math.abs(v - r.ref1[i]) < 1e-12) && Math.abs(r.a0 - r.r0) < 1e-12 && r.b.every((v, i) => v === r.a[i]) && r.c !== r.a[0]
       && !by.error && !by.onLand && !by.cpuOosGrab && !by.simStep, JSON.stringify({ r, by }));
+}
+
+// ---------- 300. ROADMAP M2-STG-02b: Randall, the moving cloud beside Story Heights' right edge (spec run 54f7f28; after M2-STG-02a) ----------
+// Measured at 54f7f28: STAGES.storyheights does not exist yet (item M2-STG-02a); after it, no platform moves on the stage. Melee: Randall the
+// cloud circles past the right side of Yoshi's Story on a fixed timer, a soft platform that rises and sinks beside the ledge (a recovery aid).
+// Here (estimate, GDD deviations; Harper's draft proposals/done/M2-STG-02b.md asked for a waypoint path, replaced by item 66's sine motion):
+// a 4th soft platform w 70, 10 units right of the main stage's right edge (dx 599.12), centred 40 below the stage top (dy -40) and moving
+// +-120 vertically on a 1080-update sine (from 80 above the top to 160 below it). Measured on a harness-injected copy (with 02a): every check()
+// passes; usmash / fsmash KO % unchanged (130 / 95); the right ledge is still grabbed (section 290).
+{
+  const R = tryVal(() => {
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES').storyheights; if (!D) return { missing: true };
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'storyheights' } }); g.setCpu(false);
+    const pl = g.platforms(), m = pl[0], C = pl[4], a = p(g, 0); if (!C) return { plats: pl.length, d3: JSON.stringify(D.plats[3] || null) };
+    const still = pl.slice(1, 4).map(q => [q.x, q.y]);
+    Object.assign(p(g, 1), { x: m.x + 60 }); Object.assign(a, { x: C.x0 + 35, y: C.y - 70, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false, action: null }); steps(g, 15);
+    let err = 0, moved = 0, air = 0, feet = 0, lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < 1080; i++) {
+      g.update(); const mf = g.opt('matchFrames');
+      err = Math.max(err, Math.abs(C.y - (C.y0 + 120 * Math.sin(2 * Math.PI * mf / 1080))), Math.abs(C.x - C.x0));
+      moved += pl.slice(1, 4).some((q, k) => q.x !== still[k][0] || q.y !== still[k][1]) ? 1 : 0;
+      if (!a.onGround) air++; feet = Math.max(feet, Math.abs(a.y + 40 - C.y)); lo = Math.min(lo, C.y - m.y); hi = Math.max(hi, C.y - m.y);
+    }
+    return { d3: JSON.stringify(D.plats[3]), soft: !!C.soft, gap: +(C.x0 - (m.x + m.w)).toFixed(6), dyc: +(C.y0 - m.y).toFixed(6), err: +err.toFixed(6), moved, air, feet: +feet.toFixed(6), lo: +lo.toFixed(2), hi: +hi.toFixed(2), sane: Number.isFinite(a.x + a.y) };
+  });
+  todo('M2-STG-02b: STAGES.storyheights.plats[3] = { dx 599.12, dy -40, w 70, motion { ax 0, ay 120, period 1080 } } (Randall, a soft platform 10 right of the right edge, centre 40 below the top); over 1080 updates its y = y0 + 120 sin(2 PI matchFrames / 1080) (|err| < 1e-6, x fixed), the other 3 platforms stay still, and P1 standing on it rides it the whole loop (on the ground all 1080 updates, feet on it)',
+    !!R && !R.missing && R.d3 === JSON.stringify({ dx: 599.12, dy: -40, w: 70, motion: { ax: 0, ay: 120, period: 1080 } }) && R.soft && R.gap === 10 && R.dyc === 40
+      && R.err < 1e-6 && R.moved === 0 && R.air === 0 && R.feet < 1e-6 && R.sane, JSON.stringify(R));
+}
+
+// ---------- 301. ROADMAP M2-STG-05b: Arena Shift's transformation clock and warning tremor (spec run 54f7f28; after M2-STG-05a) ----------
+// Measured at 54f7f28: no arena stage yet (item M2-STG-05a), no cycle. Melee: Pokemon Stadium stays in its base form for a while, then turns into
+// one of 4 forms (fire, grass, rock, water) and back, the screen shaking before each change. Timing here (estimate, GDD deviations; Harper's
+// draft proposals/rejected/M2-STG-05b.md invented the fire geometry): base 3600 updates, form 1800, forms in the order fire, grass, rock, water,
+// a 180-update tremor (shake >= 2) before every change. This part is the clock only: the forms' geometry is parts c-d.
+{
+  const R = tryVal(() => {
+    const g0 = boot(1280, 720, { noStart: true }), af = g0.opt('arenaForm'), aw = g0.opt('arenaWarn'), C = (g0.opt('STAGES').arena || {}).cycle;
+    if (typeof af !== 'function' || typeof aw !== 'function' || !C) return { missing: true, af: typeof af, aw: typeof aw, C: !!C };
+    const forms = [0, 3599, 3600, 5399, 5400, 9000, 10799, 10800, 14400, 19800, 25200, 27000].map(af).join(' ');
+    const warns = [3419, 3420, 3599, 3600, 5219, 5220, 5399, 5400, 8819, 8820].map(f => aw(f) ? 1 : 0).join('');
+    const tremor = stage => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage } }); g.setCpu(false); ground(g);
+      const m = g.platforms()[0]; p(g, 0).x = m.x + 100; p(g, 1).x = m.x + m.w - 100; g.opt('matchFrames = 3380'); g.opt('shake = 0');
+      let n = 0, early = 0, late = 0; for (let i = 0; i < 260; i++) { g.update(); const mf = g.opt('matchFrames'), sh = g.opt('shake');
+        if (sh > 0) { n++; if (mf < 3420) early++; if (mf >= 3603) late++; } } return { n, early, late, form: af(g.opt('matchFrames')) }; };
+    return { C: JSON.stringify(C), forms, warns, arena: tremor('arena'), bf: tremor('battlefield') };
+  });
+  todo('M2-STG-05b: STAGES.arena.cycle = { base 3600, form 1800, warn 180, forms [fire, grass, rock, water] }; arenaForm(matchFrames) gives base 0-3599, fire 3600-5399, base again, then grass / rock / water / fire on later cycles; arenaWarn is true exactly in the 180 updates before each change; on Arena Shift the screen shakes (shake > 0) on 180-182 updates around matchFrames 3420-3602 and not before, on battlefield never',
+    !!R && !R.missing && R.C === JSON.stringify({ base: 3600, form: 1800, warn: 180, forms: ['fire', 'grass', 'rock', 'water'] })
+      && R.forms === 'base base fire fire base grass grass base rock water fire base' && R.warns === '0110011001'
+      && R.arena.n >= 180 && R.arena.n <= 182 && R.arena.early === 0 && R.arena.late === 0 && R.bf.n === 0, JSON.stringify(R));
+}
+
+// ---------- 302. ROADMAP M2-STG-06a: "Crane Yard", its layout and the girder that crosses it (spec run 54f7f28) ----------
+// Measured at 54f7f28: no such stage. Owner decision 4: 4 original hazard stages; this is the first. Original design (no Melee data; values chosen
+// by the reviewer): main 800 wide, battlefield's blast zones [-224, 224, 200, -108.8], spawns +-160 / +-80, one soft girder 200 wide, 150 above the
+// stage, centred (dx 300), sweeping +-250 horizontally on a 900-update sine (15 s), so it spans dx 50..750 and never leaves the stage's width.
+// The wrecking ball (hazard, 18 damage) is part b. Measured on a harness-injected copy: every check() passes, girder rider carried 1080 updates.
+{
+  const R = stageFacts('craneyard', 9301);
+  const M = tryVal(() => {
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES').craneyard; if (!D) return { missing: true };
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'craneyard' } }); g.setCpu(false);
+    const pl = g.platforms(), m = pl[0], G = pl[1], a = p(g, 0); if (!G) return { plats: pl.length };
+    Object.assign(p(g, 1), { x: m.x + 40 }); Object.assign(a, { x: G.x + G.w / 2, y: G.y - 70, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false, action: null }); steps(g, 15);
+    let err = 0, air = 0, off = 0, lo = Infinity, hi = -Infinity;
+    for (let i = 0; i < 1080; i++) { g.update(); const mf = g.opt('matchFrames');
+      err = Math.max(err, Math.abs(G.x - (G.x0 + 250 * Math.sin(2 * Math.PI * mf / 900))), Math.abs(G.y - G.y0));
+      if (!a.onGround) air++; if (a.x < G.x || a.x > G.x + G.w || Math.abs(a.y + 40 - G.y) > 1e-6) off++; lo = Math.min(lo, G.x - m.x); hi = Math.max(hi, G.x + G.w - m.x); }
+    return { m: JSON.stringify(D.plats[0].motion), err: +err.toFixed(6), air, off, lo: +lo.toFixed(2), hi: +hi.toFixed(2) };
+  });
+  todo('M2-STG-06a: STAGES.craneyard = { name "Crane Yard", blast [-224, 224, 200, -108.8], main.w 800, spawns [-160, 160, -80, 80], plats [{ dx 300, dy 150, w 200, motion { ax 250, ay 0, period 900 } }] } and in STAGE_KEYS; a match on it has that geometry, starts P1 / P2 at centre -160 / +160, both ledges can be grabbed, 2000 random updates vs a CPU stay finite; the girder sits at x0 + 250 sin(2 PI matchFrames / 900) (y fixed, inside the stage width) and P1 standing on it rides it 1080 updates',
+    !!R && !R.missing && R.name === 'Crane Yard' && R.blast === '[-224,224,200,-108.8]' && R.w === 800 && R.spawns === '[-160,160,-80,80]' && R.cur === 'craneyard' && R.inKeys
+      && R.geo === '[[0,0,800,false],[300,150,200,true]]' && JSON.stringify(R.sp) === '[-160,160]' && R.gl === true && R.gr === true && R.sane
+      && !!M && !M.missing && M.m === JSON.stringify({ ax: 250, ay: 0, period: 900 }) && M.err < 1e-6 && M.air === 0 && M.off === 0 && M.lo >= 50 - 1e-6 && M.hi <= 750 + 1e-6, JSON.stringify({ R, M }));
 }
 
 // ---------- 299. ROADMAP M4-DET-01b/c/d: every cpuThink dice draws from cpuRand(c) (spec run 80a6eb8) ----------
