@@ -1,3 +1,11 @@
+## 2026-12-17T12:15:10-06:00 [IMPLEMENT] M2-ENG-03e
+- Added clanks, reflectable, pierce flags and hit array to projectiles in spawnProjectile
+- Projectile clanks skip if either has clanks false
+- Powershield reflect only if reflectable
+- Pierce projectiles track hit players and continue after hitting
+- TODO: M2-ENG-03e: projectile flags pierce/clanks/reflectable with correct defaults and behavior
+- Deviation: none
+
 ## 2026-12-17T12:14:10-06:00 [IMPLEMENT] M2-STG-03a
 - Added STAGES.dreamfields with Melee Dream Land layout data (blast zones, main width, spawns, platforms)
 - TODO: M2-STG-03a: Dream Fields stage data present with correct blast/plats
