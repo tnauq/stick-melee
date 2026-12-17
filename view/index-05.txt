@@ -90,6 +90,20 @@ function stepProjectiles() {   // M2-ENG-03a (exact name): gravity, move, age; r
   const bz = blastZone();
   projectiles = projectiles.filter(q => { const py = q.y; q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life--; return q.life > 0 && q.x > bz.left && q.x < bz.right && q.y > bz.top && q.y < bz.bottom && projGround(q, py); });
 }
+function projectileClashes() {   // M2-ENG-03f (exact name): an active melee hitbox cancels another player's projectile within CLANK_RANGE; the attacker is not affected
+  projectiles = projectiles.filter(q => {
+    if (!q.clanks) return true;
+    for (const op of players) {
+      if (op.id === q.owner || op.stocks <= 0 || op.hitstop > 0 || !op.attackType) continue;
+      const boxes = activeHitboxes(op), defs = attacks[op.attackType].hitboxes || [];
+      for (let k = 0; k < boxes.length; k++) {
+        const data = atkData(op, defs[k]); if (data.grab) continue;
+        if (Math.hypot(q.x - boxes[k].x, q.y - boxes[k].y) < q.r + boxes[k].r && q.dmg <= (data.dmg || 0) + CLANK_RANGE) { emit('fx', 'clank', q.x, q.y); emit('sfx', 'block'); return false; }
+      }
+    }
+    return true;
+  });
+}
 function projHitter(q) {   // M2-ENG-03b (exact name): stand-in attacker of a projectile hit (owner's id / stats; the projectile's place and direction); hitlag and pushback land on it, not on the owner
   const o = players[q.owner];
   return { id: q.owner, x: q.x, y: q.y, facing: Math.sign(q.vx) || (o ? o.facing : 1), hitstop: 0, onGround: false, attackType: null, attackFrame: 0, action: null, stats: o ? o.stats : null, staleQueue: [], fighter: o ? o.fighter : null, color: o ? o.color : '#fff' };

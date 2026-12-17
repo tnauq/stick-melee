@@ -274,6 +274,7 @@ function simStep() {
     });
   });
   projectileClanks();   // M2-ENG-03c: projectile vs projectile first
+  projectileClashes();   // M2-ENG-03f: projectile vs melee hitboxes, after projectile vs projectile
   projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied
   for (const e of hitEvents.splice(0)) applyHit(e.attacker, e.victim, ...e.rest);   // M1-ATK-10: every hit of this update lands, whatever the slot order
   if (gameMode !== 'training' && matchState === 'playing') {
