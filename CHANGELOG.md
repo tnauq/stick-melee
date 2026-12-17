@@ -1,3 +1,8 @@
+## 2026-12-17T08:26:27-06:00 [IMPLEMENT] M3-STAT-03a
+- Added vs records (wins between fighter pairs) and matches-per-stage counters to saveData.
+- TODO: M3-STAT-03a: versus records and stage matches counted in saveData
+- Deviation: none
+
 ## 2026-12-17T07:34:26-06:00 [REVIEW] verify run, reviewed 19afa7f
 - Health OK (index.html 3637 lines, unchanged); tests 857/857, todo 0/14. No landed items to verify.
 - Rejected edits/rejected/20261217-132433-M2-ENG-03c.md: caused by the spec (block 1's comment said "test", refused by tools/check.sh rule 8). Fixed the comment in item 74; the edit with that change passes on a scratch copy (TODO-PASS). Benjamin resubmits.
