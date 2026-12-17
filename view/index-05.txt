@@ -82,11 +82,24 @@ function projHitter(q) {   // M2-ENG-03b (exact name): stand-in attacker of a pr
   const o = players[q.owner];
   return { id: q.owner, x: q.x, y: q.y, facing: Math.sign(q.vx) || (o ? o.facing : 1), hitstop: 0, onGround: false, attackType: null, attackFrame: 0, action: null, stats: o ? o.stats : null, staleQueue: [], fighter: o ? o.fighter : null, color: o ? o.color : '#fff' };
 }
+const POWERSHIELD_REFLECT = 0.5;   // M2-ENG-03c (exact): a powershield-reflected projectile keeps half its damage (SmashWiki "Power shield")
+function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of different owners that touch clank by the hitbox priority rule (CLANK_RANGE)
+  const dead = new Set();
+  for (let i = 0; i < projectiles.length; i++) for (let j = i + 1; j < projectiles.length; j++) {
+    const a = projectiles[i], b = projectiles[j];
+    if (a.owner === b.owner || Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r) continue;
+    if (a.dmg <= b.dmg + CLANK_RANGE) dead.add(a);
+    if (b.dmg <= a.dmg + CLANK_RANGE) dead.add(b);
+    emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2);
+  }
+  if (dead.size) projectiles = projectiles.filter(q => !dead.has(q));
+}
 function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits the first other player its circle touches, then is destroyed
   projectiles = projectiles.filter(q => {
     for (const op of players) {
       if (op.id === q.owner || op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
+      if (op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
       queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg);
       return false;
     }
