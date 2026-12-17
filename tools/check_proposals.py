@@ -42,7 +42,7 @@ def check(path):
     m = re.match(r"\s*PROPOSAL:\s*([A-Z0-9]+(?:-[A-Za-z0-9]+)+)", t)
     if not m:
         return body, None, ["first line must be 'PROPOSAL: <ROADMAP-ID>'"], 0
-    iid = m.group(1)
+    iid = re.sub(r"(?<=[0-9a-z])-\d$", "", m.group(1))  # a redraft "M4-DET-01a-2" names the item M4-DET-01a (spec run 80a6eb8)
     for f in ("Lane", "Why", "Change", "Data", "Pitfall", "Done when", "Edit sites"):
         if not re.search(r"^" + f + r":\s*\S", t, re.M):
             errs.append(f"missing field '{f}:'")

@@ -8158,7 +8158,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     const san = tryVal(() => g.opt('sanitizeSave')({ vs: { stick: { brick: 2.7, zip: -1, nobody: 4 }, nobody: { stick: 1 } }, stages: { fd: 4.2, moon: 3, battlefield: 'x' } }));
     return { ends, vs: JSON.stringify(sv && sv.vs), st: sv && sv.stages && [sv.stages.battlefield, sv.stages.fd], sanVs: JSON.stringify(san && san.vs), sanSt: JSON.stringify(san && san.stages && [san.stages.battlefield, san.stages.fd, 'moon' in san.stages]) };
   }));
-  todo('M3-STAT-03a: 5 scripted matches (zip > brick on battlefield, zip > brick on fd, brick > zip on fd, P2 stick > P1 stick on battlefield, human stick > CPU zip on fd) give saveData.vs = { stick: { stick: 1, brick: 0, zip: 1 }, brick: { stick: 0, brick: 0, zip: 1 }, zip: { stick: 0, brick: 2, zip: 0 } } (vs[winner][loser]) and saveData.stages battlefield 2 / fd 3; sanitizeSave keeps whole counts >= 0 for known fighters / STAGE_KEYS only (vs.stick = { stick: 0, brick: 2, zip: 0 }, no "nobody"; stages fd 4, battlefield 0, no "moon")',
+  check('M3-STAT-03a: 5 scripted matches (zip > brick on battlefield, zip > brick on fd, brick > zip on fd, P2 stick > P1 stick on battlefield, human stick > CPU zip on fd) give saveData.vs = { stick: { stick: 1, brick: 0, zip: 1 }, brick: { stick: 0, brick: 0, zip: 1 }, zip: { stick: 0, brick: 2, zip: 0 } } (vs[winner][loser]) and saveData.stages battlefield 2 / fd 3; sanitizeSave keeps whole counts >= 0 for known fighters / STAGE_KEYS only (vs.stick = { stick: 0, brick: 2, zip: 0 }, no "nobody"; stages fd 4, battlefield 0, no "moon")',
     !!R && !R.err && R.ends.every(e => e === 'gameOver') && R.vs === JSON.stringify({ stick: { stick: 1, brick: 0, zip: 1 }, brick: { stick: 0, brick: 0, zip: 1 }, zip: { stick: 0, brick: 2, zip: 0 } })
       && JSON.stringify(R.st) === '[2,3]' && R.sanVs === JSON.stringify({ stick: { stick: 0, brick: 2, zip: 0 }, brick: { stick: 0, brick: 0, zip: 0 }, zip: { stick: 0, brick: 0, zip: 0 } }) && R.sanSt === '[0,4,false]', JSON.stringify(R));
 }
@@ -8190,7 +8190,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return Object.assign(r, { bHp: b.hp, bLast: b.lastHitBy, bHit, gone: !L().includes(q) });
   });
   const P = reflect(0), B = reflect(10);
-  todo('M2-ENG-03c: two projectiles of different owners (vx +5 / -5, r 6, 80 apart at y 300) clank on update 7: damage 7 vs 7 both destroyed (both alive on update 6) and a "clank" effect; 20 vs 7: the 20 flies on, the 7 is destroyed (20 > 7 + CLANK_RANGE 9); 15 vs 7: both destroyed; two of the same owner pass through each other; a projectile (dmg 8, vx -10) from P2 touching P1 on P1\'s 2nd shield update (KeyL pressed with it, shieldAge 2) is reflected: kept, owner 0, vx +10, dmg 4, P1 0 % and its shield HP only drained by holding (> 58.5 after 4 updates; a block would take 5.6), powershieldT set; it then hits P2 for 4 % with lastHitBy 0 and is destroyed; with the shield held 10 updates first it is only blocked (destroyed, owner 1, P2 0 %)',
+  check('M2-ENG-03c: two projectiles of different owners (vx +5 / -5, r 6, 80 apart at y 300) clank on update 7: damage 7 vs 7 both destroyed (both alive on update 6) and a "clank" effect; 20 vs 7: the 20 flies on, the 7 is destroyed (20 > 7 + CLANK_RANGE 9); 15 vs 7: both destroyed; two of the same owner pass through each other; a projectile (dmg 8, vx -10) from P2 touching P1 on P1\'s 2nd shield update (KeyL pressed with it, shieldAge 2) is reflected: kept, owner 0, vx +10, dmg 4, P1 0 % and its shield HP only drained by holding (> 58.5 after 4 updates; a block would take 5.6), powershieldT set; it then hits P2 for 4 % with lastHitBy 0 and is destroyed; with the shield held 10 updates first it is only blocked (destroyed, owner 1, P2 0 %)',
     !!E && JSON.stringify(E.alive6) === '[true,true]' && JSON.stringify(E.alive7) === '[false,false]' && E.fx
       && !!W && JSON.stringify(W.alive10) === '[true,false]' && !!N && JSON.stringify(N.alive7) === '[false,false]' && !!O && JSON.stringify(O.alive10) === '[true,true]'
       && !!P && P.alive && P.owner === 0 && P.vx === 10 && P.dmg === 4 && P.aHp === 0 && P.shield > 58.5 && P.ps > 0 && P.bHp === 4 && P.bLast === 0 && P.gone
@@ -8396,6 +8396,72 @@ function stageFacts(key, fuzzSeed) {
     !!W && W.at > 1 && W.before === true && W.gone === W.at && W.fx && !W.rebound && W.aHp === 0 && W.frame > 0
       && !!E && E.gone === E.at && !!S && S.alive && S.gone < 0 && S.aHp === 0 && !!O && O.alive && !!C && C.alive
       && !!A && A.at > 1 && A.before === true && A.gone === A.at && !A.rebound, JSON.stringify({ W, E, S, O, C, A }));
+}
+
+// ---------- 298. ROADMAP M4-DET-01a: per-slot seeded CPU streams; onLand / cpuOosGrab / simStep dice draw from them (spec run 80a6eb8) ----------
+// Spec: mulberry32(a) (the standard 32-bit PRNG), let cpuRng = [stream slot 0, stream slot 1], cpuRand(p) = cpuRng[p.id]();
+// restartMatch reseeds both as its 2nd line: cpuRng = [0, 1].map(() => mulberry32((Math.random() * 4294967296) >>> 0)).
+// The harness's Math.random is the LCG of line 8, so the seeds of a restart at seed S are LCG(S) and LCG(LCG(S)) exactly.
+// mathCallers(): which sim functions call Math.random during a level-9 CPU match against fuzzed keys (the caller's name from the stack).
+const lcg = s => (s * 1664525 + 1013904223) >>> 0;
+const mulberryRef = a => () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+function mathCallers(frames = 3000, s0 = 9898) {
+  const seedSave = seed; seed = s0; const real = Math.random, by = {};
+  const g = boot(); g.settings.cpuLevel = 9; g.setCpu(true); ground(g);
+  const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'];
+  Math.random = countingRandom(by, real);
+  try { for (let i = 0; i < frames; i++) { if (i % 3 === 0) for (const k of K) g.keys[k] = real() < 0.2; g.update(); if (g.state() === 'gameOver') g.restartMatch(); }
+    // the dice the fuzz rarely reaches, set up directly: an out-of-shield grab check, a tumbling CPU flying into the stage's side and into its underside
+    Math.random = real; const g2 = boot(); g2.settings.cpuLevel = 9; g2.setCpu(true); ground(g2); Math.random = countingRandom(by, real);
+    const c = p(g2, 1), t = p(g2, 0), main = g2.platforms().find(q => q.main);
+    Object.assign(t, { x: c.x + 30, attackType: 'fsmash', attackFrame: 1, y: c.y }); c.facing = 1; g2.opt('cpuOosGrab')(c, t); t.attackType = null; t.attackFrame = 0;
+    const bw = g2.opt('BODY_HALF_W') || 12; Object.assign(c, { x: main.x - bw - 3, y: main.y + 60, prevX: main.x - bw - 3, vx: 6, kbVx: 4, vy: 0, kbVy: 0, onGround: false, hitstun: 30, tumble: true, techT: 0, action: null }); t.x = main.x + main.w / 2; g2.update(); by.wallT = c.action && c.action.type;
+    Object.assign(c, { x: main.x + 60, y: main.y + (main.depth || main.h) + 34, prevY: main.y + (main.depth || main.h) + 40, vx: 0, kbVx: 0, vy: -3, kbVy: -6, onGround: false, hitstun: 30, tumble: true, techT: 0, action: null }); g2.update(); by.ceilT = c.action && c.action.type; }
+  catch (e) { by.error = String(e); }
+  finally { Math.random = real; seed = seedSave; }
+  delete by.harness; return by;
+}
+// countingRandom(by, real): a Math.random that counts its calls by the nearest named caller (arrow callbacks count for the function around them)
+function countingRandom(by, real) {
+  return function () { const ls = (new Error().stack || '').split('\n').slice(2); let n = '?';
+    for (const l of ls) { if (/tests[\\/]sim\.js:\d+:\d+\)?$/.test(l) && !/eval at/.test(l)) { n = 'harness'; break; } const m = l.match(/at (?:Object\.)?([\w$]+) \(eval/); if (m && m[1] !== 'eval') { n = m[1]; break; } }
+    by[n] = (by[n] || 0) + 1; return real(); };
+}
+const callersAtHead = mathCallers();
+{
+  const r = tryVal(() => {
+    const g = boot(); g.setCpu(true); ground(g); const rand = g.opt('cpuRand'); if (typeof rand !== 'function' || typeof g.opt('mulberry32') !== 'function') return { missing: true };
+    const seedSave = seed; seed = 777; g.restartMatch(); const a = [rand(p(g, 1)), rand(p(g, 1)), rand(p(g, 1))], a0 = rand(p(g, 0));
+    seed = 777; g.restartMatch(); rand(p(g, 0)); rand(p(g, 0)); const b = [rand(p(g, 1)), rand(p(g, 1)), rand(p(g, 1))];
+    seed = 778; g.restartMatch(); const c = rand(p(g, 1)); seed = seedSave;
+    const s0 = lcg(777), s1 = lcg(s0), r0 = mulberryRef(s0)(), R1 = mulberryRef(s1), ref1 = [R1(), R1(), R1()];
+    return { a, b, a0, c, r0, ref1 };
+  }) || {};
+  const by = callersAtHead;
+  todo('M4-DET-01a: mulberry32 / cpuRng / cpuRand exist; restartMatch at harness seed 777 seeds slot 0 with LCG(777) and slot 1 with LCG(LCG(777)) (cpuRand(P2) gives the reference mulberry32 values, cpuRand(P1) its own); draws from slot 0 do not change slot 1\'s sequence; another seed gives other values; in a 3000-update level-9 CPU match against fuzzed keys onLand, cpuOosGrab and simStep never call Math.random',
+    !r.missing && Array.isArray(r.a) && r.a.every((v, i) => Math.abs(v - r.ref1[i]) < 1e-12) && Math.abs(r.a0 - r.r0) < 1e-12 && r.b.every((v, i) => v === r.a[i]) && r.c !== r.a[0]
+      && !by.error && !by.onLand && !by.cpuOosGrab && !by.simStep, JSON.stringify({ r, by }));
+}
+
+// ---------- 299. ROADMAP M4-DET-01b/c/d: every cpuThink dice draws from cpuRand(c) (spec run 80a6eb8) ----------
+// Parts b / c / d each replace Math.random() with cpuRand(c) in 8 pieces of cpuThink (the pieces are quoted in REVIEW.md); a part is done when
+// each of its pieces, with every Math.random() in it turned into cpuRand(c), is in cpuThink's source. Part d also measures the result:
+// no sim function but restartMatch calls Math.random in a level-9 CPU match, and two runs with the same seed and keys but extra
+// Math.random draws between updates (a stand-in for presentation) end in the same state.
+{
+  const src = tryVal(() => String(boot().opt('cpuThink'))) || '';
+  const part = pcs => { const miss = pcs.filter(s => !src.includes(s.split('Math.random()').join('cpuRand(c)'))); return { done: pcs.length - miss.length, of: pcs.length, firstMissing: (miss[0] || '').slice(0, 60) }; };
+  const B = part(["M.lpGo = !dummy && cpuLevelNum() >= 7 && Math.random() < CPU_LPUNISH[", "M.diMode = Math.random() < cpuLv().di ?", "M.tcGo = !dummy && cpuLevelNum() >= 8 && Math.random() < CPU_TECHCHASE[", "M.egGo = !dummy && cpuLevelNum() >= 8 && Math.random() < CPU_EDGEAIR[", "cpuLevelNum() >= 8 && Math.random() < CPU_WDOOS[", "M.hogGo = !dummy && cpuEnabled && cpuLevelNum() >= 6 && Math.random() < CPU_HOG[", "if (rh === 'none' && Math.random() < cpuLv().recoverFail)", "M.ledgeWait = 10 + Math.floor(Math.random() * 30);"]), C = part(["['roll', 'jump'][Math.floor(Math.random() * 2)] : ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];", "t.hp <= ((DTC_RANGE[c.fighter] || {})[t.fighter] || DTC_HI) && Math.random() < CPU_DTCOMBO[", "a.t > 15 + Math.floor(Math.random() * 25)) { const k = Math.floor(Math.random() * 4);", "if (a.type === 'grabbed' && Math.random() < 0.25)", "a.t >= 10 && Math.random() < 0.06) {   // M1-DEF-06c: lie a little, then getup / roll toward / roll away / getup attack\n          const k = Math.floor(Math.random() * 4);", "    if (Math.random() < 0.018 && c.onGround && ad > 70 && ad < 220) {\n      const full = Math.random() >= 0.55;", "if (Math.random() < CPU_DD[cpuLevelNum() - 1]) M.ddT = DD_MIN + Math.floor(Math.random() * 50);", "!inp.jumpPressed && Math.random() < 0.1)"]), D = part(["&& Math.random() < cpuLv().grab * 1.7)", "else if (c.shielding && Math.random() < 0.03) { inp.shield = true; if (Math.random() < 0.5) { cpuStick(inp, 0, 1); inp.downEdge = true; } else { const d = Math.random() < 0.5 ? -1 : 1;", "!c.shielding && Math.random() < 0.006) { const k = Math.floor(Math.random() * 3);", "!c.shielding && Math.random() < 0.058 * cpuLv().aggro", "const atk = c.onGround ? (Math.random() < 0.55 ? 'ftilt' : 'jab') : (high ? (Math.random() < 0.65 ? 'uair' : 'nair') : (Math.random() < 0.45 ? 'fair' : 'nair'));", "&& Math.random() < 0.018 * cpuLv().shield * 1.03", "else if (Math.random() < 0.3) M.shield = false;", "M.lcGo = cpuLevelNum() >= 7 && Math.random() < CPU_LCANCEL["]);
+  todo('M4-DET-01b: cpuThink\'s 8 dice from M.lpGo to M.ledgeWait (ledge punish, DI mode, tech chase, edge-guard aerial, wavedash out of shield, ledge hog, recovery give-up, ledge wait) draw cpuRand(c), not Math.random()', B.done === B.of, JSON.stringify(B));
+  todo('M4-DET-01c: cpuThink\'s 8 pieces from the ledge option to the platform drop (ledge option, down-throw combo, throw choice, mash, knockdown option, jump, dash-dance, drop through) draw cpuRand(c), not Math.random()', C.done === C.of, JSON.stringify(C));
+  const snap = g => JSON.stringify(g.players.map(q => [q.x, q.y, q.vx, q.vy, q.hp, q.stocks, q.attackType, q.action && q.action.type]));
+  const run = extra => tryVal(() => { const seedSave = seed; seed = 5150; const g = boot(); g.settings.cpuLevel = 9; g.setCpu(true); g.restartMatch(); ground(g);
+    let ks = 99; const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'];
+    for (let i = 0; i < 1800; i++) { if (i % 3 === 0) for (const k of K) { ks = lcg(ks); g.keys[k] = ks / 4294967296 < 0.2; } for (let e = 0; e < extra; e++) Math.random(); g.update(); if (g.state() === 'gameOver') break; }
+    seed = seedSave; return snap(g); });
+  const same = run(0) === run(3), by = callersAtHead, sim = Object.keys(by).filter(k => !/^(restartMatch|wallT|ceilT|\?)$/.test(k));
+  todo('M4-DET-01d: cpuThink\'s last 8 pieces (grab, shield option, cstick, attack, attack choice, shield up / down, L-cancel) draw cpuRand(c); in a 3000-update level-9 CPU match only restartMatch calls Math.random; two 1800-update level-9 matches from the same seed and keys, one with 3 extra Math.random draws before every update, end in the same state',
+    D.done === D.of && same && sim.length === 0, JSON.stringify({ D, same, by }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

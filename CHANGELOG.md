@@ -1,3 +1,14 @@
+## 2026-12-17T08:55:00-06:00 [REVIEW] spec run, reviewed 80a6eb8
+- Health OK (index.html 3654 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 859/859, todo 0/16.
+- DEV_RULES violations: none (no "Other commits"; index.html changed only through apply-edits).
+- VERIFIED: 74 M2-ENG-03c (277a88a), 76 M3-STAT-03a (66961b0): diffs match the specs verbatim; sections 289 / 288 promoted to check(); pass-order lines dropped.
+- Rejected edit files: none. Rejected drafts: proposals/rejected/20261217-143004-M4-DET-01a-2.md (5th CI rejection of M4-DET-01a; this time `PROPOSAL: M4-DET-01a-2` read as an unknown item). tools/check_proposals.py now drops a trailing `-<digit>` from the PROPOSAL ID; M4-DET-01 taken over by the reviewer and removed from Harper's list.
+- Seams (0f7e491..80a6eb8): powershield reflect reuses applyHit's test and hands KO credit to the reflector; projectileClanks before projectileHits; STAT-03a inside the training guard. No finding.
+- ROADMAP: M2-ENG-03 part c DONE, M3-STAT-03 part a DONE (parents stay ASSIGNED); M3-ART-04, M2-STG-02 ASSIGNED 80a6eb8 (parts a); M4-DET-01 parts a-d [READY].
+- Assigned: Benjamin = 78 M2-ENG-03d -> 79 M2-ENG-03e -> 80 M2-ENG-03f; Lucas = 77 M2-STG-03a, 81 M3-ART-04a, 82 M2-STG-02a.
+- Tests: new TODO sections 298 (M4-DET-01a: seeds, slot independence, Math.random callers from the stack) and 299 (M4-DET-01b/c/d: 24 cpuThink pieces; same-seed runs with extra Math.random draws must end equal).
+- [READY] 10/10 (new: 150-153 M4-DET-01a-d).
+
 ## 2026-12-17T08:28:12-06:00 [IMPLEMENT] M2-ENG-03c
 - projectileHits now reflects on powershield (owner flips, vx flips, dmg * 0.5, no shield damage)
 - added projectileClanks: projectiles of different owners clank by CLANK_RANGE, both can die
