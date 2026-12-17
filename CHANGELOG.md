@@ -1,3 +1,10 @@
+## 2026-12-17T11:20:56-06:00 [IMPLEMENT] M2-ENG-03d
+- projectiles gain ground property (default 'destroy')
+- added PROJ_BOUNCE constant and projGround function for stage contact handling
+- stepProjectiles filter now calls projGround after move
+- TODO: M2-ENG-03d: TODO line passes (default gone by update 40, never alive below y 606; 'stop' rests at 606 with vx = vy = 0; 'bounce' turns at 606 with vy = -0.7 x incoming; the side hit alive on update 6, gone on 7; y 800 passes under; soft platform: 'stop' rests at 488, default falls through)
+- Deviation: none
+
 ## 2026-12-17T09:32:00-06:00 [REVIEW] verify run, reviewed 238806b
 - Health OK (index.html 3654 lines, unchanged since 80a6eb8); tests 859/859, todo 0/16.
 - Verified / failed: none landed. Rejected edit files: none. DEV_RULES violations: none.
