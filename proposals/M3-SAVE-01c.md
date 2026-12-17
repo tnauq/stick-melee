@@ -13,3 +13,5 @@ function writeSave() { try { localStorage.setItem(SAVE_KEYS.save, JSON.stringify
 function sanitizeSave(raw) {   // M3-SAVE-01b
   const zero = () => { const o = {}; for (const k of FIGHTER_KEYS) o[k] = 0; return o; };
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-17T17:17:28-06:00 OK (2 anchors unique, M3-SAVE-01c is TODO)
