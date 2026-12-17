@@ -1,3 +1,9 @@
+## 2026-12-17T16:32:42-06:00 [REVIEW] verify run, reviewed 3e8b061
+- Health OK; tests 867/867 (todo 0/11); no DEV_RULES violations; no rejected edit files.
+- VERIFIED: M2-STG-02a (08f4747, Story Heights: usmash KO 140 % -> 130 %) and M4-DET-01b (64ff56b, 8 of 8 dice on cpuRand); tests promoted.
+- Backlog 156 (M2-STG-06a, Crane Yard) moved into the pass as item 86 for Lucas after re-checking it is fresh; Benjamin's open item is 85 (M4-DET-01c).
+- [READY] left: 9. For the spec run: proposals/M2-MECH-02a.md waits for review.
+
 ## 2026-12-17T16:17:22-06:00 [IMPLEMENT] M2-STG-02a
 - Add STAGES.storyheights with Melee Yoshi's Story flat layout (main 589.12, side plats overhang, top plat)
 - TODO: M2-STG-02a: storyheights stage data matches Melee Yoshi's Story scaled (blast, main.w, plats dx/dy/w, spawns)
