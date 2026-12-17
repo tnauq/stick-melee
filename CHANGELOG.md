@@ -1,3 +1,8 @@
+## 2026-12-17T15:15:08-06:00 [IMPLEMENT] M3-ART-04a
+- Added settings.quality ('high'|'low'|'auto'), lowQuality() helper, particles x0.25, no blood/trails, dpr cap 1 in low quality
+- TODO: M3-ART-04a: TODO line passes (default high, sanitize high / low / auto else high; low: particles <= 40 % of high and > 0, no blood, fewer strokes in the swing, canvas 1280 wide at devicePixelRatio 2)
+- Deviation: none
+
 ## 2026-12-17T15:13:40-06:00 [IMPLEMENT] M4-DET-01a
 - Added mulberry32 PRNG, cpuRng streams, cpuRand(p); switched onLand, cpuOosGrab, wall/ceil tech in simStep to cpuRand; reseed in restartMatch
 - TODO: M4-DET-01a: harness seed 777: slot 0 seeded LCG(777), slot 1 LCG(LCG(777)), values equal the reference mulberry32; slot 0 draws leave slot 1's sequence alone; onLand, cpuOosGrab and simStep never call Math.random
