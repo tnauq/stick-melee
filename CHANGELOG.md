@@ -1,3 +1,9 @@
+## 2026-12-17T15:33:02-06:00 [REVIEW] verify run, reviewed 0a50a3c
+- Health OK: index.html 3690 lines (was 3683), tests 865/865, no DEV_RULES violations.
+- VERIFIED M3-ART-04a (d684ce8) and M4-DET-01a (e2014e9): diffs match the specs; TODO lines promoted to check(), pass-order lines dropped.
+- No rejected edit files. No Backlog moves: Benjamin still has M4-DET-01b / c open, Lucas M2-STG-02a. [READY] count 10.
+- Left for the spec run: proposals/M2-MECH-02a.md waits for review.
+
 ## 2026-12-17T15:15:08-06:00 [IMPLEMENT] M3-ART-04a
 - Added settings.quality ('high'|'low'|'auto'), lowQuality() helper, particles x0.25, no blood/trails, dpr cap 1 in low quality
 - TODO: M3-ART-04a: TODO line passes (default high, sanitize high / low / auto else high; low: particles <= 40 % of high and > 0, no blood, fewer strokes in the swing, canvas 1280 wide at devicePixelRatio 2)

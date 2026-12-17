@@ -7784,7 +7784,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   });
   const H = run('high'), L = run('low');
   const S = tryVal(() => { const g = boot(); const san = g.opt('sanitizeSettings'); return { dflt: g.opt('SETTINGS_DEFAULTS').quality, low: san({ quality: 'low' }).quality, auto: san({ quality: 'auto' }).quality, bad: san({ quality: 'ultra' }).quality }; });
-  todo('M3-ART-04a: settings.quality defaults to "high" and sanitizes to high / low / auto (else high); in the same fsmash hit at 120 % with blood on, "low" spawns <= 40 % of the particles of "high" (Math.ceil(n * 0.25) per burst) (and > 0), no blood (high > 0), draws fewer strokes during the swing (no trail), and resize() gives a canvas at dpr 1 (1280 wide at devicePixelRatio 2; high 2560)',
+  check('M3-ART-04a: settings.quality defaults to "high" and sanitizes to high / low / auto (else high); in the same fsmash hit at 120 % with blood on, "low" spawns <= 40 % of the particles of "high" (Math.ceil(n * 0.25) per burst) (and > 0), no blood (high > 0), draws fewer strokes during the swing (no trail), and resize() gives a canvas at dpr 1 (1280 wide at devicePixelRatio 2; high 2560)',
     !!H && !!L && !!S && S.dflt === 'high' && S.low === 'low' && S.auto === 'auto' && S.bad === 'high' && H.hit && L.hit && L.maxPart > 0 && L.maxPart <= 0.4 * H.maxPart && H.maxBlood > 0 && L.maxBlood === 0 && L.swing < H.swing && H.w === 2560 && L.w === 1280,
     JSON.stringify({ H, L, S }));
 }
@@ -8448,7 +8448,7 @@ const callersAtHead = mathCallers();
     return { a, b, a0, c, r0, ref1 };
   }) || {};
   const by = callersAtHead;
-  todo('M4-DET-01a: mulberry32 / cpuRng / cpuRand exist; restartMatch at harness seed 777 seeds slot 0 with LCG(777) and slot 1 with LCG(LCG(777)) (cpuRand(P2) gives the reference mulberry32 values, cpuRand(P1) its own); draws from slot 0 do not change slot 1\'s sequence; another seed gives other values; in a 3000-update level-9 CPU match against fuzzed keys onLand, cpuOosGrab and simStep never call Math.random',
+  check('M4-DET-01a: mulberry32 / cpuRng / cpuRand exist; restartMatch at harness seed 777 seeds slot 0 with LCG(777) and slot 1 with LCG(LCG(777)) (cpuRand(P2) gives the reference mulberry32 values, cpuRand(P1) its own); draws from slot 0 do not change slot 1\'s sequence; another seed gives other values; in a 3000-update level-9 CPU match against fuzzed keys onLand, cpuOosGrab and simStep never call Math.random',
     !r.missing && Array.isArray(r.a) && r.a.every((v, i) => Math.abs(v - r.ref1[i]) < 1e-12) && Math.abs(r.a0 - r.r0) < 1e-12 && r.b.every((v, i) => v === r.a[i]) && r.c !== r.a[0]
       && !by.error && !by.onLand && !by.cpuOosGrab && !by.simStep, JSON.stringify({ r, by }));
 }
