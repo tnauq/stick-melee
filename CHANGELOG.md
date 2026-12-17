@@ -1,3 +1,8 @@
+## 2026-12-17T12:14:10-06:00 [IMPLEMENT] M2-STG-03a
+- Added STAGES.dreamfields with Melee Dream Land layout data (blast zones, main width, spawns, platforms)
+- TODO: M2-STG-03a: Dream Fields stage data present with correct blast/plats
+- Deviation: none
+
 ## 2026-12-17T11:32:52-06:00 [REVIEW] verify run, reviewed 1974704
 - Health OK (index.html 3666 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 860/860, todo 0/15. DEV_RULES violations: none.
 - VERIFIED: 78 M2-ENG-03d (3c7cb52): diff matches the spec verbatim; section 294 promoted to check(); pass-order line dropped; ROADMAP part d DONE.
