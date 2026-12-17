@@ -2070,7 +2070,7 @@ function onLand(p, was) {
   if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
   if (was.tumble) {
     const fastApproach = p.cpu && p.cpu.delay && p.cpu.delay.length && Math.abs((p.cpu.delay[0].x || 0) - p.x) < 80;
-    const cpuTech = isCpu(p) && Math.random() < cpuLv().tech * (p.cpu && p.cpu.frames > (cpuLv().reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);
+    const cpuTech = isCpu(p) && cpuRand(p) < cpuLv().tech * (p.cpu && p.cpu.frames > (cpuLv().reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);
         const tt = gameMode === 'training' && isCpu(p) ? training.tech : 'cpu';   // M1-CPU-10a: the training Tech option replaces the roll
         if (tt !== 'cpu') {
           p.hitstun = 0; p.techT = 0;
@@ -2084,7 +2084,7 @@ function onLand(p, was) {
         if (p.techT > 0 || cpuTech) {
           if (p.stats) p.stats.techOk++;   // M3-STAT-01d: teched (tech or tech roll)
       const human = !isCpu(p);   // in 2-player versus P2 tech-rolls with its own stick
-      const dir = human ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(Math.random() * 3)] : 0);
+      const dir = human ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(cpuRand(p) * 3)] : 0);
       p.hitstun = 0; p.techT = 0;
       if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
       emit('sfx', 'tech');
@@ -2322,6 +2322,9 @@ for (let n = 1; n <= 10; n++) {
   });
 }
 const CPU_OOS = [0, 0, 0, 0, 0.5, 0.6, 0.7, 0.8, 0.9, 1], OOS_GRAB_LEFT = 8, OOS_GRAB_X = 50;   // M1-CPU-08c: out-of-shield grab dice by level (exact name; estimate, GDD deviations)
+function mulberry32(a) { return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }   // M4-DET-01a (exact name): small seeded PRNG, values in [0, 1)
+let cpuRng = [mulberry32(1), mulberry32(2)];   // M4-DET-01a (exact name): one stream per player slot; restartMatch reseeds both
+function cpuRand(p) { return cpuRng[p.id](); }   // M4-DET-01a (exact name): a CPU dice of player p, from its own slot's stream
 function cpuOosGrab(c, t) {
   let left = 0;
   if (t.attackType) {
@@ -2330,7 +2333,7 @@ function cpuOosGrab(c, t) {
   } else if (t.action && t.action.type === 'landing') {
     left = t.action.dur - t.action.t;
   }
-  return left >= OOS_GRAB_LEFT && Math.abs(t.x - c.x) < OOS_GRAB_X && Math.abs(t.y - c.y) < 30 && c.facing === Math.sign(t.x - c.x) && Math.random() < CPU_OOS[cpuLevelNum() - 1];
+  return left >= OOS_GRAB_LEFT && Math.abs(t.x - c.x) < OOS_GRAB_X && Math.abs(t.y - c.y) < 30 && c.facing === Math.sign(t.x - c.x) && cpuRand(c) < CPU_OOS[cpuLevelNum() - 1];
 }
 const CPU_WDOOS = [0, 0, 0, 0, 0, 0, 0, 0.4, 0.6, 0.8];   // M1-CPU-04c: chance to wavedash out of shield after a blocked hit, by level (estimate, GDD deviations)
 function cpuLevelNum() {
@@ -2921,7 +2924,7 @@ function simStep() {
           p.x = px <= L ? L : R;
           const kbIn = p.kbVx;
           if ((p.vx + p.kbVx) * (px <= L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
-          const cpuWallTech = isCpu(p) && Math.random() < cpuLv().tech;
+          const cpuWallTech = isCpu(p) && cpuRand(p) < cpuLv().tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuWallTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0;
             startAction(p, 'walltech'); emit('sfx', 'tech');
@@ -2931,7 +2934,7 @@ function simStep() {
         } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
           const kbInY = p.kbVy;
           p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
-          const cpuCeilTech = p.hitstun > 0 && isCpu(p) && Math.random() < cpuLv().tech;
+          const cpuCeilTech = p.hitstun > 0 && isCpu(p) && cpuRand(p) < cpuLv().tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuCeilTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.kbVx = 0;
             startAction(p, 'ceiltech'); emit('sfx', 'tech');
@@ -3253,6 +3256,7 @@ function render() {
 
 function restartMatch() {
   matchFrames = 0; projectiles = [];   // M2-ENG-03a
+  cpuRng = [0, 1].map(() => mulberry32((Math.random() * 4294967296) >>> 0));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)
   players.forEach((p, i) => { const f = p.fighter; for (const k of Object.keys(p)) delete p[k]; Object.assign(p, JSON.parse(PLAYER_INIT[i])); setFighter(p, f); });
   shake = 0;
   players.forEach(p => { p.staleQueue = []; p.stocks = START_STOCKS; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });

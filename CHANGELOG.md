@@ -1,3 +1,8 @@
+## 2026-12-17T15:13:40-06:00 [IMPLEMENT] M4-DET-01a
+- Added mulberry32 PRNG, cpuRng streams, cpuRand(p); switched onLand, cpuOosGrab, wall/ceil tech in simStep to cpuRand; reseed in restartMatch
+- TODO: M4-DET-01a: harness seed 777: slot 0 seeded LCG(777), slot 1 LCG(LCG(777)), values equal the reference mulberry32; slot 0 draws leave slot 1's sequence alone; onLand, cpuOosGrab and simStep never call Math.random
+- Deviation: none
+
 ## 2026-12-17T14:34:00-06:00 [REVIEW] spec run, reviewed 54f7f28
 - Health OK; tests 863/863 (todo 0/15); no DEV_RULES violations (no "Other commits"; index.html unchanged since a21f3d1).
 - Rejected edit files: M3-ART-04a (20261217-201559) and M4-DET-01a (20261217-201750) were both the spec's blocks verbatim and pass their TODO lines on a scratch copy; CI failed them on reviewer tests. Fixed: section 69 (M0-SAVE-01 defaults list lacked `quality`), section 172 (M1-CPU-01b2b: 10 fixed seeds, <= 5/90 runs over 120 frames, none over 300), section 200 (M1-CPU-03: same 16 seeds at every level; owner decision 32c numbers unchanged), section 224 guard (level 5 ledge hold <= 2/40, seen 1/40 with M4-DET-01a-c). Both items: resubmit unchanged. Measured 863/863 with 81, with 83, with 83-85 and with 83 + Backlog 153 applied on scratch copies.
