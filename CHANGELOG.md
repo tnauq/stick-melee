@@ -1,3 +1,10 @@
+## 2026-12-17T12:35:29-06:00 [REVIEW] verify run, reviewed 1d54e08
+- Health OK (index.html 3668 lines, `REVIEWER=1 bash tools/check.sh` OK, browser-check OK); tests 862/862, todo 0/13. DEV_RULES violations: none.
+- VERIFIED: 77 M2-STG-03a (16e0c9b) and 79 M2-ENG-03e (45ed384): diffs match the specs verbatim; sections 286 / 295 promoted to check(); pass-order lines dropped.
+- Test fix: section 295 read the flag defaults from a projectile spawned with pierce: true; it now reads a flagless one.
+- Rejected edit files: none.
+- No Backlog move (Benjamin has 80; Lucas has 81, 82); [READY] 10/10.
+
 ## 2026-12-17T12:15:10-06:00 [IMPLEMENT] M2-ENG-03e
 - Added clanks, reflectable, pierce flags and hit array to projectiles in spawnProjectile
 - Projectile clanks skip if either has clanks false

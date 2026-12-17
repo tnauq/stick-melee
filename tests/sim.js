@@ -8106,7 +8106,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     const ko = { usBf: koPercent('usmash'), usDf: koPercent('usmash', 1, 'dreamfields'), fsBf: koPercent('fsmash'), fsDf: koPercent('fsmash', 1, 'dreamfields') };
     return { name: D.name, blast: JSON.stringify(D.blast), w: D.main && D.main.w, spawns: JSON.stringify(D.spawns), plats: JSON.stringify(D.plats), cur: g.opt('currentStage'), geo: JSON.stringify(geo), sp, keys, sane, ko };
   });
-  todo('M2-STG-03a: STAGES.dreamfields = { name "Dream Fields", blast [-255, 255, 250, -123], main.w 812.8, spawns [-162, 162, -81, 81], plats [{ dx 84, dy 131, w 160 }, { dx 568.8, dy 131, w 160 }, { dx 306.4, dy 223, w 200 }] } and is in STAGE_KEYS (the title Stage button reaches it); a match on it uses that geometry and starts P1 / P2 at centre -162 / +162; 2000 random updates vs a CPU stay finite; usmash KOs a recovering CPU at >= 1.1 x the battlefield percent and fsmash at >= the battlefield percent',
+  check('M2-STG-03a: STAGES.dreamfields = { name "Dream Fields", blast [-255, 255, 250, -123], main.w 812.8, spawns [-162, 162, -81, 81], plats [{ dx 84, dy 131, w 160 }, { dx 568.8, dy 131, w 160 }, { dx 306.4, dy 223, w 200 }] } and is in STAGE_KEYS (the title Stage button reaches it); a match on it uses that geometry and starts P1 / P2 at centre -162 / +162; 2000 random updates vs a CPU stay finite; usmash KOs a recovering CPU at >= 1.1 x the battlefield percent and fsmash at >= the battlefield percent',
     !!R && !R.missing && R.name === 'Dream Fields' && R.blast === '[-255,255,250,-123]' && R.w === 812.8 && R.spawns === '[-162,162,-81,81]'
       && R.plats === '[{"dx":84,"dy":131,"w":160},{"dx":568.8,"dy":131,"w":160},{"dx":306.4,"dy":223,"w":200}]' && R.cur === 'dreamfields'
       && R.geo === '[[0,0,812.8],[84,131,160],[568.8,131,160],[306.4,223,200]]' && Math.abs(R.sp[0] + 162) < 1e-6 && Math.abs(R.sp[1] - 162) < 1e-6
@@ -8333,7 +8333,8 @@ function stageFacts(key, fuzzSeed) {
     const sp0 = boot().opt('spawnProjectile'); if (typeof sp0 !== 'function') return { sp: typeof sp0 };
     const pierce = (() => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), b = p(g, 1); b.x = a.x + 150;
       const q = g.opt('spawnProjectile')(a, { x: a.x + 60, y: a.y, vx: 4, life: 60, r: 6, dmg: 5, bkb: 0, kbg: 0, angle: 0, pierce: true });
-      let hits = 0; for (let i = 0; i < 30; i++) { const h = b.hp; g.update(); if (b.hp > h) hits++; } return { hits, hp: b.hp, alive: g.opt('projectiles').includes(q), hit: JSON.stringify(q.hit), def: [q.clanks, q.reflectable, q.pierce] }; })();
+      let hits = 0; for (let i = 0; i < 30; i++) { const h = b.hp; g.update(); if (b.hp > h) hits++; } const d = g.opt('spawnProjectile')(a, { x: a.x, y: a.y - 300 });   // verify run: defaults read from a projectile spawned without flags
+      return { hits, hp: b.hp, alive: g.opt('projectiles').includes(q), hit: JSON.stringify(q.hit), def: [d.clanks, d.reflectable, d.pierce] }; })();
     const noClank = (() => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0), b = p(g, 1), sp = g.opt('spawnProjectile');
       const qa = sp(a, { x: 760, y: 300, vx: 5, life: 60, r: 6, dmg: 7, clanks: false }), qb = sp(b, { x: 840, y: 300, vx: -5, life: 60, r: 6, dmg: 7 });
       steps(g, 10); return [g.opt('projectiles').includes(qa), g.opt('projectiles').includes(qb)]; })();
@@ -8342,7 +8343,7 @@ function stageFacts(key, fuzzSeed) {
       steps(g, 4); return { alive: g.opt('projectiles').includes(q), owner: q.owner, vx: q.vx, ps: a.powershieldT || 0, aHp: a.hp }; })();
     return { pierce, noClank, noReflect };
   });
-  todo('M2-ENG-03e: spawnProjectile defaults clanks true, reflectable true, pierce false; a piercing projectile (dmg 5, vx 4) from P1 through idle P2 hits it once (P2 5 %, 1 hit in 30 updates while it passes) and flies on with q.hit [1]; a projectile with clanks false and an opposite one (7 vs 7, as section 289) both fly on; a reflectable false projectile into P1\'s powershield (as section 289) is not reflected: destroyed, owner 1, vx -10, P1 0 %',
+  check('M2-ENG-03e: spawnProjectile defaults clanks true, reflectable true, pierce false; a piercing projectile (dmg 5, vx 4) from P1 through idle P2 hits it once (P2 5 %, 1 hit in 30 updates while it passes) and flies on with q.hit [1]; a projectile with clanks false and an opposite one (7 vs 7, as section 289) both fly on; a reflectable false projectile into P1\'s powershield (as section 289) is not reflected: destroyed, owner 1, vx -10, P1 0 %',
     !!R && !!R.pierce && JSON.stringify(R.pierce.def) === '[true,true,false]' && R.pierce.hits === 1 && R.pierce.hp === 5 && R.pierce.alive && R.pierce.hit === '[1]'
       && JSON.stringify(R.noClank) === '[true,true]' && !!R.noReflect && !R.noReflect.alive && R.noReflect.owner === 1 && R.noReflect.vx === -10 && R.noReflect.aHp === 0, JSON.stringify(R));
 }

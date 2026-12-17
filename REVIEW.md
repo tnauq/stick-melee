@@ -1,10 +1,10 @@
 # Stick Melee Review
-Reviewed commit: 1974704   Review time: 2026-12-17T11:32:52-06:00   Run: verify
+Reviewed commit: 1d54e08   Review time: 2026-12-17T12:35:29-06:00   Run: verify
 Last spec run: 80a6eb8
-Health: OK (index.html 3666 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 860/860 (node tests/sim.js; todo 0/15: lane items 77, 79-82 and [READY] 130, 140, 143, 146-148, 150-153)
-Roadmap: M0 50/50, M1 129/129, M2 2/70, M3 4/64, M4 1/34, M5 1/18, P 0/10 (part DONE this run: M2-ENG-03d; parent stays ASSIGNED)
-DEV_RULES violations since 238806b: none (STATE.md: no "Other commits"; 3c7cb52 came through apply-edits from edits/M2-ENG-03d.md; index.html 3654 -> 3666 lines).
+Health: OK (index.html 3668 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 862/862 (node tests/sim.js; todo 0/13: lane items 80-82 and [READY] 130, 140, 143, 146-148, 150-153)
+Roadmap: M0 50/50, M1 129/129, M2 2/70, M3 4/64, M4 1/34, M5 1/18, P 0/10 (parts DONE this run: M2-STG-03a, M2-ENG-03e; parents stay ASSIGNED)
+DEV_RULES violations since 238806b: none (STATE.md: no "Other commits"; 16e0c9b and 45ed384 came through apply-edits; index.html 3666 -> 3668 lines).
 Seam check (0f7e491..80a6eb8 -- index.html read as one change = 66961b0 + 277a88a): M2-ENG-03c's powershield reflect in projectileHits uses applyHit's exact powershield test (shieldLight 0, shieldAge 1..POWERSHIELD_FRAMES) and hands the projectile to the reflector, so projHitter credits the reflector (stats, lastHitBy) when it comes back; projectileClanks runs before projectileHits in simStep and before the player hits are applied, no Math.random. M3-STAT-03a sits inside showOver's training guard before writeSave, counts a win only with exactly one player left, and its sanitizeSave rows reuse `clean`. No shared field, no duplicated helper, sim / presentation split kept. Headless: fuzz sections (242 / 251 / 252 / 271) and the KO table (section 19) pass. Every [READY] SEARCH text re-checked with `grep -cF` at 80a6eb8: once each, or the text of the item it comes after (79: item 78's `ground:` piece; 148: item 140's line; 146: item 77's line); every [READY] TODO line still TODO-FAIL.
 Process fix: Harper's M4-DET-01a draft was rejected 5 times by CI (stale anchors, then `PROPOSAL: M4-DET-01a-2`, which check_proposals.py read as a new item ID although proposals/README.md asks for the `-2` file name on a redraft). tools/check_proposals.py now drops a trailing `-<digit>` from the PROPOSAL ID; the item itself is written here (Backlog 150-153) and leaves Harper's list.
 
@@ -13,7 +13,8 @@ Process fix: Harper's M4-DET-01a draft was rejected 5 times by CI (stale anchors
 | --- | --- | --- |
 | 74 M2-ENG-03c | VERIFIED, DONE 277a88a | diff = the spec's 3 blocks verbatim (POWERSHIELD_REFLECT 0.5, projectileClanks by CLANK_RANGE, the reflect line in projectileHits, simStep call before projectileHits); no test-only code; section 289 passes -> check() |
 | 76 M3-STAT-03a | VERIFIED, DONE 66961b0 | diff = the spec's 2 blocks verbatim (sanitizeSave vs / stages rows, showOver piece inside the training guard before writeSave); section 288 passes -> check() |
-| 77 M2-STG-03a | OPEN (Lucas) | no edit file yet; section 286 TODO-FAIL |
+| 77 M2-STG-03a | VERIFIED, DONE 16e0c9b | diff = the spec's 1 line verbatim above STAGE_KEYS; no test-only code; section 286 passes (usmash KO 140 -> 160 %, fsmash 100 -> 105) -> check(); `node tools/browser-check.js` OK |
+| 79 M2-ENG-03e | VERIFIED, DONE 45ed384 | diff = the spec's 5 blocks verbatim; no test-only code; section 295 was TODO-FAIL only from a test bug (defaults read from the projectile spawned with pierce: true, so [true,true,true]); test now reads a flagless projectile, passes -> check() |
 | 78 M2-ENG-03d | VERIFIED, DONE 3c7cb52 | diff = the spec's 3 blocks verbatim (ground field on spawnProjectile, PROJ_BOUNCE / projGround, stepProjectiles filter); no test-only code; section 294 passes -> check() |
 | Backlog 145 / 149 M2-ENG-03e / f | MOVED -> items 79 / 80 (Benjamin chain after 78) | SEARCH texts re-checked at 80a6eb8 |
 | Backlog 127 / 142 M3-ART-04a / M2-STG-02a | MOVED -> items 81 / 82 (Lucas, After: none) | SEARCH texts re-checked at 80a6eb8 |
@@ -21,10 +22,10 @@ Process fix: Harper's M4-DET-01a draft was rejected 5 times by CI (stale anchors
 | tests | spec run | 74 / 76 promoted to check(); new TODO sections 298 (M4-DET-01a: seeds, stream independence, Math.random callers measured from the stack: at 80a6eb8 cpuThink 3486, onLand 14, cpuOosGrab 1, simStep 2) and 299 (M4-DET-01b/c/d: the 24 cpuThink pieces; two runs with 3 extra Math.random draws per update diverge today) |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 79 (M2-ENG-03e, After: M2-ENG-03d, DONE), then 80 (M2-ENG-03f, After: M2-ENG-03e); Lucas = 77 (M2-STG-03a), 81 (M3-ART-04a), 82 (M2-STG-02a), each `After: none` (77 and 82 both insert a line above `const STAGE_KEYS = Object.keys(STAGES);` and keep it: either order applies); Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35; 2 used on 2026-12-17 at 08:30).
+Lanes: Benjamin = 80 (M2-ENG-03f, After: M2-ENG-03e, DONE); Lucas = 81 (M3-ART-04a), 82 (M2-STG-02a), each `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35; 5 used on 2026-12-17 at this run).
 Base: 80a6eb8 (every SEARCH text of items 77-82 and of [READY] 130, 140, 143, 146-148, 150-153 was checked with `grep -cF` at 80a6eb8: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: Benjamin's 78 -> 79 -> 80 = spawnProjectile, stepProjectiles, projectileClanks, projectileHits, a new function above projHitter (index-05) and simStep's projectileHits line (index-10); Lucas's 77 / 82 = new lines above STAGE_KEYS (index-01), 81 = SETTINGS_DEFAULTS, sanitizeSettings, flashMode's line, spawnParticles, spawnBlood, resize, render's trail line. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes), G6 (no Math.random in new sim code). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-76 are DONE and verified (74, 76 at spec run 80a6eb8): do not resubmit them. Open this pass: 77, 79, 80, 81, 82.
+Items 1-79 are DONE and verified (77, 79 at this verify run): do not resubmit them. Open this pass: 80, 81, 82.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -468,16 +469,7 @@ Items 1-76 are DONE and verified (74, 76 at spec run 80a6eb8): do not resubmit t
 - Done when: section 285's `M3-STAT-01e:` TODO line passes; sections 258 / 262-265 / 280 keep passing. G1, G8.
 
 ### 76. M3-STAT-03a: DONE 66961b0 (verified at spec run 80a6eb8; do not resubmit) - versus records and matches per stage in saveData
-### 77. M2-STG-03a: "Dream Fields", Melee's Dream Land layout as stage data (ROADMAP M2-STG-03, part a; spec run c188536; section 286). (moved from Backlog 139 at spec run 3800224; every SEARCH text re-checked with `grep -cF` at 3800224: once each, or it quotes the item it comes after; TODO line still TODO-FAIL)
-- Lane: Lucas | After: none (edit site: a new line above `const STAGE_KEYS = Object.keys(STAGES);`, view/index-01.txt; no open item touches it. Measured: with this line injected every check() passes (section 248's CPU part was seed-fragile and is fixed in tests at this run))
-- Why: section 286 at c188536: STAGES has battlefield and fd only. Melee data (SmashWiki "Dream Land N64", community stage-data spreadsheets): main stage edges +-77.27 (154.54 x 5.26 = 812.8 wide), blast zones left -255, right 255, top 250, bottom -123 (STAGES `blast` is in Melee units, like battlefield's), side platforms 30.14 high, top platform 51.43 high and 38.04 wide. Heights use the factor our battlefield platforms already use (118 / 27.2 = 4.338): side dy 131, top dy 223; widths x 5.26, made symmetric: side 160 at dx 84 / 568.8, top 200 at dx 306.4. Measured with this data injected by the harness: usmash KO 140 % on battlefield -> 160 % here, fsmash 100 -> 105 (ROADMAP's ">= 15 %" was an estimate; Melee's zones give +14 %: GDD deviations row added).
-- Change (1 block): `view/index-01.txt`. SEARCH `const STAGE_KEYS = Object.keys(STAGES);` -> REPLACE with these 2 lines:
-  ```
-  STAGES.dreamfields = { name: 'Dream Fields', blast: [-255, 255, 250, -123], main: { w: 812.8 }, spawns: [-162, 162, -81, 81], plats: [{ dx: 84, dy: 131, w: 160 }, { dx: 568.8, dy: 131, w: 160 }, { dx: 306.4, dy: 223, w: 200 }] };   // M2-STG-03a: Melee Dream Land layout (SmashWiki; heights x 4.338 as battlefield, widths x 5.26)
-  const STAGE_KEYS = Object.keys(STAGES);
-  ```
-- Pitfall: (a) a separate line ABOVE STAGE_KEYS (so the title Stage button and sanitizeSettings see it); do not edit the long STAGES line (items 66 / 68 quote it); (b) the key is `dreamfields` and the name "Dream Fields": never "Dream Land" (a Nintendo mark, M4-LEGAL-01); (c) no wind yet (part b, hazards toggle).
-- Done when: section 286's `M2-STG-03a:` TODO line passes; sections 37 / 273 / 274 / 276, section 19 and the 100-match fuzz (it runs every STAGE_KEYS entry) keep passing. G1, G2, G3 (`node tools/browser-check.js`: the stage fits the screen).
+### 77. M2-STG-03a: DONE 16e0c9b (verified at verify run 1d54e08; do not resubmit) - "Dream Fields" stage data
 
 ### 78. M2-ENG-03d: projectiles vs the stage: ground 'destroy' / 'stop' / 'bounce' (ROADMAP M2-ENG-03, part d; spec run 3800224; section 294) (moved from Backlog 144 at spec run 0f7e491; SEARCH texts unchanged in index.html since the grep -cF check at 3800224: once each, or item 73 / 144 text as noted)
 - Lane: Benjamin | After: M2-ENG-03c (block 3's filter line is item 71's text; edit sites: spawnProjectile's `const q` line, stepProjectiles, view/index-05.txt; no overlap with items 76 / 77)
@@ -503,17 +495,7 @@ Items 1-76 are DONE and verified (74, 76 at spec run 80a6eb8): do not resubmit t
 - Pitfall: (a) `py` is read BEFORE vy and y change; (b) 'destroy' passes through soft platforms (Melee lasers do) but dies on the main stage; (c) a resting 'stop' projectile is re-caught every update (gravity pulls it 0.5 in, `above` holds because py + r equals the top): keep `<=` in `above`; (d) the main platform has `depth`, soft ones do not: only read s.depth in the main branch.
 - Done when: section 294's `M2-ENG-03d:` TODO line passes (default gone by update 40, never alive below y 606; 'stop' rests at 606 with vx = vy = 0; 'bounce' turns at 606 with vy = -0.7 x incoming; the side hit alive on update 6, gone on 7; y 800 passes under; soft platform: 'stop' rests at 488, default falls through); sections 281 / 283 / 289 keep passing. G1, G2, G6.
 
-### 79. M2-ENG-03e: projectile flags pierce / clanks / reflectable (ROADMAP M2-ENG-03, part e; spec run 3800224; section 295) (moved from Backlog 145 at spec run 80a6eb8; SEARCH texts re-checked with `grep -cF` at 80a6eb8: once each, or the text of the item it comes after)
-- Lane: Benjamin | After: M2-ENG-03d (blocks quote items 73, 74 and 144's new text; edit sites: spawnProjectile's `const q` line, projectileClanks, projectileHits, view/index-05.txt)
-- Why: section 295 at 3800224: no flags (spawnProjectile keeps neither clanks, reflectable nor pierce). ROADMAP M2-ENG-03 lists `reflectable`, `clanks`, `pierce` (Volt's and Shade's projectiles need them; `absorbable` comes with the absorber, M2-MECH-02).
-- Change (5 blocks), all `view/index-05.txt`:
-  1. spawnProjectile (a piece, item 144's text). SEARCH `ground: o.ground || 'destroy' };` -> REPLACE `ground: o.ground || 'destroy', clanks: o.clanks !== false, reflectable: o.reflectable !== false, pierce: !!o.pierce, hit: [] };`
-  2. projectileClanks (4 spaces, item 74's line). SEARCH `    if (a.owner === b.owner || Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r) continue;` -> REPLACE `    if (a.owner === b.owner || !a.clanks || !b.clanks || Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r) continue;`
-  3. projectileHits (a piece of item 74's reflect line). SEARCH `      if (op.shielding && shieldLight(op) === 0` -> REPLACE `      if (q.reflectable && op.shielding && shieldLight(op) === 0`
-  4. projectileHits (a piece of item 73's line). SEARCH `if (op.id === q.owner || op.stocks <= 0` -> REPLACE `if (op.id === q.owner || q.hit.includes(op.id) || op.stocks <= 0`
-  5. projectileHits (2 lines of item 73, 6 spaces each). SEARCH `      queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg);` + newline + `      return false;` -> REPLACE `      queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg);` + newline + `      if (q.pierce) { q.hit.push(op.id); continue; }   // M2-ENG-03e: a piercing projectile flies on and never touches this player again` + newline + `      return false;`
-- Pitfall: (a) `o.clanks !== false` (absent = true), `!!o.pierce` (absent = false); (b) a pierce projectile that is blocked by a shield also flies on (the block was queued); (c) `hit` holds player ids, never player objects (plain data, M4 rollback).
-- Done when: section 295's `M2-ENG-03e:` TODO line passes (defaults [true, true, false]; pierce: P2 hit once for 5 %, q.hit [1], alive; clanks false: both fly on; reflectable false: blocked, destroyed, owner 1); sections 281 / 283 / 289 / 294 keep passing. G1, G2, G6.
+### 79. M2-ENG-03e: DONE 45ed384 (verified at verify run 1d54e08; do not resubmit) - projectile flags pierce / clanks / reflectable
 
 ### 80. M2-ENG-03f: projectile vs a melee hitbox (ROADMAP M2-ENG-03, part f; spec run 0f7e491; section 297) (moved from Backlog 149 at spec run 80a6eb8; SEARCH texts re-checked with `grep -cF` at 80a6eb8: once each, or the text of the item it comes after)
 - Lane: Benjamin | After: M2-ENG-03e (reads item 145's `q.clanks`; block 2's SEARCH line is also item 74's; edit sites: a new function above projHitter in view/index-05.txt, simStep's projectileHits line in view/index-10.txt)
