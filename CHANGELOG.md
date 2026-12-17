@@ -1,3 +1,9 @@
+## 2026-12-17T13:34:00-06:00 [REVIEW] verify run, reviewed a21f3d1
+- Health OK (`REVIEWER=1 bash tools/check.sh`, index.html 3683 lines); tests 863/863; no DEV_RULES violations; no rejected edit files.
+- M2-ENG-03f VERIFIED (c22cf3d, spec verbatim); promoted to check(). All parts a-f done: M2-ENG-03 marked DONE (M2 3/70).
+- Moved [READY] 150 M4-DET-01a to Benjamin as item 83 (anchors unique, TODO-FAIL); not stale.
+- Lucas still has items 81, 82 open. [READY] count 9. Left for the spec run: proposals/M2-STG-02b.md review.
+
 ## 2026-12-17T13:16:41-06:00 [IMPLEMENT] M2-ENG-03f
 - Added projectileClashes(): active melee hitboxes cancel enemy projectiles within CLANK_RANGE (attacker unaffected)
 - Called projectileClashes() in simStep after projectileClanks and before projectileHits

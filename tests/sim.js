@@ -8393,7 +8393,7 @@ function stageFacts(key, fuzzSeed) {
     return { at, before, gone, fx, rebound, frame, aHp: a.hp, alive: L().includes(q) };
   });
   const W = clash('ftilt', 7), E = clash('ftilt', 18), S = clash('ftilt', 19), O = clash('ftilt', 7, { own: true }), C = clash('ftilt', 7, { clanks: false }), A = clash('nair', 7);
-  todo('M2-ENG-03f: a still P2 projectile (r 3, dmg 7) at the far edge of P1\'s ftilt circle is destroyed on the ftilt\'s first active update (alive the update before) with a "clank" effect, P1 0 %, never in "rebound", its attack going on (attackFrame counts past the clash); dmg 18 (= 9 + CLANK_RANGE) is destroyed too, dmg 19 survives the whole ftilt and never hits P1; P1\'s own projectile and a clanks false one survive; P1\'s nair in the air clashes the same way',
+  check('M2-ENG-03f: a still P2 projectile (r 3, dmg 7) at the far edge of P1\'s ftilt circle is destroyed on the ftilt\'s first active update (alive the update before) with a "clank" effect, P1 0 %, never in "rebound", its attack going on (attackFrame counts past the clash); dmg 18 (= 9 + CLANK_RANGE) is destroyed too, dmg 19 survives the whole ftilt and never hits P1; P1\'s own projectile and a clanks false one survive; P1\'s nair in the air clashes the same way',
     !!W && W.at > 1 && W.before === true && W.gone === W.at && W.fx && !W.rebound && W.aHp === 0 && W.frame > 0
       && !!E && E.gone === E.at && !!S && S.alive && S.gone < 0 && S.aHp === 0 && !!O && O.alive && !!C && C.alive
       && !!A && A.at > 1 && A.before === true && A.gone === A.at && !A.rebound, JSON.stringify({ W, E, S, O, C, A }));
