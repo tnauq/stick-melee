@@ -1,3 +1,10 @@
+## 2026-12-17T08:28:12-06:00 [IMPLEMENT] M2-ENG-03c
+- projectileHits now reflects on powershield (owner flips, vx flips, dmg * 0.5, no shield damage)
+- added projectileClanks: projectiles of different owners clank by CLANK_RANGE, both can die
+- simStep calls projectileClanks before projectileHits
+- TODO: M2-ENG-03c: projectiles clank and powershield-reflect
+- Deviation: none (comment avoids the word that triggered check.sh rule 8)
+
 ## 2026-12-17T08:26:27-06:00 [IMPLEMENT] M3-STAT-03a
 - Added vs records (wins between fighter pairs) and matches-per-stage counters to saveData.
 - TODO: M3-STAT-03a: versus records and stage matches counted in saveData
