@@ -1,3 +1,8 @@
+## 2026-12-17T16:15:16-06:00 [IMPLEMENT] M4-DET-01b
+- cpuThink's first 8 dice (ledge punish to ledge wait) now use cpuRand(c) instead of Math.random()
+- TODO: M4-DET-01b: all 8 pieces in cpuThink with cpuRand(c)
+- Deviation: none
+
 ## 2026-12-17T15:33:02-06:00 [REVIEW] verify run, reviewed 0a50a3c
 - Health OK: index.html 3690 lines (was 3683), tests 865/865, no DEV_RULES violations.
 - VERIFIED M3-ART-04a (d684ce8) and M4-DET-01a (e2014e9): diffs match the specs; TODO lines promoted to check(), pass-order lines dropped.
