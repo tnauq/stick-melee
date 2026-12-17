@@ -1,16 +1,16 @@
 # Stick Melee Review
-Reviewed commit: 0f7e491 (index.html as of 4d143df)   Review time: 2026-12-16T20:40:00-06:00   Run: spec
+Reviewed commit: 19afa7f   Review time: 2026-12-17T07:34:26-06:00   Run: verify
 Last spec run: 0f7e491
-Health: OK (index.html 3637 lines, unchanged since 83dd112; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Health: OK (index.html 3637 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
 Tests: 857/857 (node tests/sim.js; todo 0/14: lane items 74, 76, 77, 78 and [READY] 127, 130, 140, 142, 143, 145-149)
 Roadmap: M0 50/50, M1 129/129, M2 2/70, M3 4/64, M4 1/34, M5 1/18, P 0/10
-DEV_RULES violations since 83dd112: none (no commit since the verify run 60991a6; STATE.md "Other commits": none).
+DEV_RULES violations since 0f7e491: none (index.html unchanged; 869c3b6 adds only edits/M2-ENG-03c.md).
 Seam check: index.html unchanged since the last spec run's base (3800224..0f7e491 = d26a6e0 / 4d143df, read at the verify run 60991a6); nothing new to read as one change. Benjamin's chain 74 -> 78 -> 145 -> 149 edits only projectile code (index-05) and the one simStep line (index-10); Lucas's 76 / 77 touch saveData / STAGES only: no shared edit site. Every [READY] SEARCH text still occurs once at 0f7e491 (index.html unchanged since the check at 3800224); every [READY] TODO line still TODO-FAIL.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 74 M2-ENG-03c | OPEN (Benjamin) | no edit file since 3800224 (daily cap 16/16 reached 2026-12-16); section 289 TODO-FAIL |
+| 74 M2-ENG-03c | OPEN (Benjamin), resubmit | 869c3b6 rejected: the spec's own block 1 comment contained "test", which tools/check.sh refuses (rule 8). Comment fixed here; the same edit with it passes on a scratch copy (857/857, TODO-PASS) |
 | 76 M3-STAT-03a | OPEN (Lucas) | no edit file yet (cap); section 288 TODO-FAIL |
 | 77 M2-STG-03a | OPEN (Lucas) | no edit file yet (cap); section 286 TODO-FAIL |
 | Backlog 144 M2-ENG-03d | MOVED -> item 78 (Benjamin, After: M2-ENG-03c) | Benjamin had 1 open item; anchors unchanged since 3800224 |
@@ -448,12 +448,13 @@ Items 1-73 and 75 are DONE and verified (73, 75 at verify run 83dd112): do not r
 - Done when: section 283's `M2-ENG-03b:` TODO line passes; section 281 keeps passing. G1, G2 (the fuzzes), G6.
 
 ### 74. M2-ENG-03c: projectile vs projectile clank; a powershield reflects a projectile (ROADMAP M2-ENG-03, part c; Harper's draft proposals/done/M2-ENG-03c.md, rewritten at spec run 3800224; section 289)
+- Resubmit (verify run 19afa7f): the rejection of 869c3b6 was a spec error, not a copy error. Block 1's comment now reads "same condition as applyHit's"; copy it from below. Blocks 2 and 3 are unchanged.
 - Lane: Benjamin | After: M2-ENG-03b (every SEARCH text below is item 73's new text; edit sites: item 73's projectileHits and its simStep line only)
 - Why: section 289 at 3800224: projectiles pass through each other (two at 7 % meeting at y 300: both alive 3 updates after they touch) and a powershield only blocks them (P1's shield up on its 2nd update: projectile kept by nobody, owner stays 1). ROADMAP M2-ENG-03: "clanks with another projectile", "gets powershield-reflected". Melee: projectile clashes use the hitbox priority rule (our CLANK_RANGE 9 of clankCheck: each one is cancelled unless it out-damages the other by more than 9); a powershielded projectile is reflected at half damage with no shield damage (SmashWiki "Power shield"); only the horizontal direction flips. The reflected projectile belongs to the reflector (KO credit, and it can now hit its thrower).
 - Change (3 blocks):
   1. `view/index-05.txt`, item 73's projectileHits (6 spaces). SEARCH `      if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;` -> REPLACE with that line unchanged plus:
      ```
-           if (op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same test as applyHit's), no shield damage
+           if (op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
      ```
   2. `view/index-05.txt`. SEARCH item 73's line `function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits the first other player its circle touches, then is destroyed` -> REPLACE with these lines, then the SEARCH line unchanged:
      ```
