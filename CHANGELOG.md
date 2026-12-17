@@ -1,3 +1,9 @@
+## 2026-12-17T09:32:00-06:00 [REVIEW] verify run, reviewed 238806b
+- Health OK (index.html 3654 lines, unchanged since 80a6eb8); tests 859/859, todo 0/16.
+- Verified / failed: none landed. Rejected edit files: none. DEV_RULES violations: none.
+- Fixed tools/state.py: a `-2` resubmit (edits/M2-ENG-03c-2.md) did not count as its item, so Benjamin was falsely listed idle.
+- No Backlog move (both lanes have open items); [READY] 10/10.
+
 ## 2026-12-17T08:55:00-06:00 [REVIEW] spec run, reviewed 80a6eb8
 - Health OK (index.html 3654 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 859/859, todo 0/16.
 - DEV_RULES violations: none (no "Other commits"; index.html changed only through apply-edits).

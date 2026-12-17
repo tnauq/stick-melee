@@ -1,5 +1,5 @@
 # Stick Melee Review
-Reviewed commit: 80a6eb8   Review time: 2026-12-17T08:55:00-06:00   Run: spec
+Reviewed commit: 238806b   Review time: 2026-12-17T09:32:00-06:00   Run: verify
 Last spec run: 80a6eb8
 Health: OK (index.html 3654 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
 Tests: 859/859 (node tests/sim.js; todo 0/16: lane items 77-82 and [READY] 130, 140, 143, 146-148, 150-153)
@@ -14,7 +14,7 @@ Process fix: Harper's M4-DET-01a draft was rejected 5 times by CI (stale anchors
 | 74 M2-ENG-03c | VERIFIED, DONE 277a88a | diff = the spec's 3 blocks verbatim (POWERSHIELD_REFLECT 0.5, projectileClanks by CLANK_RANGE, the reflect line in projectileHits, simStep call before projectileHits); no test-only code; section 289 passes -> check() |
 | 76 M3-STAT-03a | VERIFIED, DONE 66961b0 | diff = the spec's 2 blocks verbatim (sanitizeSave vs / stages rows, showOver piece inside the training guard before writeSave); section 288 passes -> check() |
 | 77 M2-STG-03a | OPEN (Lucas) | no edit file yet; section 286 TODO-FAIL |
-| 78 M2-ENG-03d | OPEN (Benjamin) | Benjamin idle in the last run (STATE.md); its After (M2-ENG-03c) is now DONE; section 294 TODO-FAIL |
+| 78 M2-ENG-03d | OPEN (Benjamin) | not idle: the STATE.md flag was a tools/state.py miss on the `-2` resubmit edits/M2-ENG-03c-2.md (fixed); its After (M2-ENG-03c) is now DONE; section 294 TODO-FAIL |
 | Backlog 145 / 149 M2-ENG-03e / f | MOVED -> items 79 / 80 (Benjamin chain after 78) | SEARCH texts re-checked at 80a6eb8 |
 | Backlog 127 / 142 M3-ART-04a / M2-STG-02a | MOVED -> items 81 / 82 (Lucas, After: none) | SEARCH texts re-checked at 80a6eb8 |
 | proposals/rejected/20261217-143004-M4-DET-01a-2.md | CI REJECTED (5th time) | taken over: Backlog 150-153 [READY]; CI ID rule fixed (header "Process fix") |

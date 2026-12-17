@@ -120,7 +120,7 @@ if run:
     text = " ".join(r[2] + " " + " ".join(r[3]) for r in run)
     drafts = sum(1 for r in run for f in r[3] if f.startswith("proposals/"))
     def named(ln):
-        return any(re.search(r"(?<![\w-])" + re.escape(i) + r"(?![\w-])", text) for i, l in lane_of.items() if l == ln)
+        return any(re.search(r"(?<![\w-])" + re.escape(i) + r"(?:-\d+)?(?![\w-])", text) for i, l in lane_of.items() if l == ln)
     had = {ln: any(l == ln for l in lane_of.values()) for ln in ("Benjamin", "Lucas")}
     need_drafts = 1 + sum(1 for ln in ("Benjamin", "Lucas") if not had[ln])
     for ln in ("Benjamin", "Lucas"):
