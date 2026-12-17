@@ -8366,5 +8366,37 @@ function stageFacts(key, fuzzSeed) {
     !!R && R.t0 === 'Hazards: Off' && R.t1 === 'Hazards: On' && R.on === true && R.saved === true && R.t2 === 'Hazards: Off' && R.off === false && R.at > 0 && R.after === 'm-stage', JSON.stringify(R));
 }
 
+// ---------- 297. ROADMAP M2-ENG-03f: projectile vs a melee hitbox (spec run 0f7e491; after M2-ENG-03e) ----------
+// Measured at 0f7e491: a projectile sitting inside another player's active attack circle is untouched (no clash code exists). ROADMAP M2-ENG-03:
+// "Projectiles clank with other projectiles and with hitboxes by Melee rules". Melee (SmashWiki "Priority"; the exact numbers an estimate, GDD
+// deviations): a melee hitbox and a projectile clash by the priority range: the projectile is cancelled when its damage <= the hitbox's + 9
+// (CLANK_RANGE); the attacker never rebounds and its attack goes on; aerials clash with projectiles too (unlike melee vs melee, clankCheck).
+// Spec: projectileClashes() in simStep after projectileClanks(), before projectileHits(): each projectile with q.clanks, vs every other player's
+// (not its owner) active non-grab circles (activeHitboxes + atkData dmg), hitstop 0; destroyed with a "clank" effect at the projectile.
+// Setup: P1 ftilt (dmg 9, first circle r 14) on the ground / nair (dmg 12, r 34) in the air; a still projectile (r 3, vx 0, g 0) of P2 at the far
+// edge of P1's first circle on its first active update (found by a dry run of the same deterministic boot), outside P1's hurtbox.
+{
+  const clash = (atk, dmg, o = {}) => tryVal(() => {
+    const mk = () => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0); p(g, 1).x = a.x + 400;
+      if (atk === 'nair') Object.assign(a, { y: a.y - 150, vy: 0, onGround: false }); return g; };
+    const d = mk(), da = p(d, 0); d.startAttack(da, atk); let box = null, at = 0;
+    for (let i = 1; i <= 40 && !box; i++) { d.update(); const hb = d.opt('activeHitboxes')(da); if (hb.length) { box = hb[0]; at = i; } }
+    if (!box) return { box: null };
+    const g = mk(), a = p(g, 0), sp = g.opt('spawnProjectile'); if (typeof sp !== 'function') return { sp: typeof sp };
+    const q = sp(o.own ? a : p(g, 1), Object.assign({ x: box.x + box.r - 1, y: box.y, vx: 0, vy: 0, g: 0, life: 200, r: 3, dmg }, o.clanks === false ? { clanks: false } : {}));
+    if (atk === 'nair') a.vy = 0; g.startAttack(a, atk); const L = () => g.opt('projectiles');
+    let before = null, gone = -1, fx = false, rebound = false, frame = 0;
+    for (let i = 1; i <= 40; i++) { if (atk === 'nair') a.vy = 0; g.update(); if (i === at - 1) before = L().includes(q);
+      if (gone < 0 && !L().includes(q)) { gone = i; fx = (g.opt('effects') || []).some(e => e.kind === 'clank'); frame = a.attackFrame; }
+      if (a.action && a.action.type === 'rebound') rebound = true; }
+    return { at, before, gone, fx, rebound, frame, aHp: a.hp, alive: L().includes(q) };
+  });
+  const W = clash('ftilt', 7), E = clash('ftilt', 18), S = clash('ftilt', 19), O = clash('ftilt', 7, { own: true }), C = clash('ftilt', 7, { clanks: false }), A = clash('nair', 7);
+  todo('M2-ENG-03f: a still P2 projectile (r 3, dmg 7) at the far edge of P1\'s ftilt circle is destroyed on the ftilt\'s first active update (alive the update before) with a "clank" effect, P1 0 %, never in "rebound", its attack going on (attackFrame counts past the clash); dmg 18 (= 9 + CLANK_RANGE) is destroyed too, dmg 19 survives the whole ftilt and never hits P1; P1\'s own projectile and a clanks false one survive; P1\'s nair in the air clashes the same way',
+    !!W && W.at > 1 && W.before === true && W.gone === W.at && W.fx && !W.rebound && W.aHp === 0 && W.frame > 0
+      && !!E && E.gone === E.at && !!S && S.alive && S.gone < 0 && S.aHp === 0 && !!O && O.alive && !!C && C.alive
+      && !!A && A.at > 1 && A.before === true && A.gone === A.at && !A.rebound, JSON.stringify({ W, E, S, O, C, A }));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;
