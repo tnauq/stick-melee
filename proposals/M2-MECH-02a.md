@@ -12,3 +12,5 @@ Edit sites: projectileHits in view/index-05.txt (adds a loop after the powershie
 <<<<<<< ANCHOR view/index-05.txt
 function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits the first other player its circle touches, then is destroyed
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-17T15:15:59-06:00 OK (2 anchors unique, M2-MECH-02a is TODO)
