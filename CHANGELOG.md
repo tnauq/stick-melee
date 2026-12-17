@@ -1,3 +1,9 @@
+## 2026-12-17T13:16:41-06:00 [IMPLEMENT] M2-ENG-03f
+- Added projectileClashes(): active melee hitboxes cancel enemy projectiles within CLANK_RANGE (attacker unaffected)
+- Called projectileClashes() in simStep after projectileClanks and before projectileHits
+- TODO: M2-ENG-03f: dmg 7 and 18 vs ftilt 9 destroyed on first active update with clank effect, P1 0%, no rebound; dmg 19 survives; own and clanks:false survive; nair air clashes
+- Deviation: none
+
 ## 2026-12-17T12:35:29-06:00 [REVIEW] verify run, reviewed 1d54e08
 - Health OK (index.html 3668 lines, `REVIEWER=1 bash tools/check.sh` OK, browser-check OK); tests 862/862, todo 0/13. DEV_RULES violations: none.
 - VERIFIED: 77 M2-STG-03a (16e0c9b) and 79 M2-ENG-03e (45ed384): diffs match the specs verbatim; sections 286 / 295 promoted to check(); pass-order lines dropped.
