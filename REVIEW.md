@@ -1,17 +1,20 @@
 # Stick Melee Review
-Reviewed commit: f731d18   Review time: 2026-12-18T04:45:00-06:00   Run: verify
+Reviewed commit: a56f525   Review time: 2026-12-18T05:45:00-06:00   Run: verify
 Last spec run: b2f9833
-Health: OK (index.html 3701 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 880/880 (node tests/sim.js; 6 TODO-FAIL as they should: 2 assigned items, 4 [READY])
+Health: OK (index.html 3726 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 881/881 (node tests/sim.js; 5 TODO-FAIL as they should: 1 assigned item (M3-ART-04b), 1 assigned DET-02a, [READY] M2-STG-05c, M4-DET-02b, M4-DET-02c)
 Roadmap (STATE.md + this run): M0 50/50, M1 129/129, M2 5/71 (M2-STG-02 and M2-STG-03 complete this run; STATE.md counts lag), M3 4/64, M4 2/34, M5 1/18, P 0/10 (M2-MECH-02 part a done; the item stays open for part b)
 DEV_RULES violations since 9d1dc32: none (6b313db, 4535ebb via apply-edits; b44ff0e / 1159288 implementer submissions creating edits/ and proposals/ files only; other commits state / edits only).
-Rejected edit files: none since ddc9a49.
+Rejected edit files: edits/rejected/20261218-111839-M3-ART-04b.md (cause on the reviewer side: test 7494 htmlOk regex of M3-SAVE-02b did not allow the new c-quality button between Load and Reset; fixed in tests/sim.js, item 99 may be resubmitted unchanged).
 Seam check (0520478..b2f9833 -- index.html = M4-DET-01d cpuThink dice, M2-STG-04a/b fountain data + phase, M2-STG-05b clock + tremor, M2-MECH-02a reflector, M2-ENG-03g stop-projectile carry): no cross-lane conflict. Reflect keeps vx 0 for a resting projectile, so the 03g carry is unaffected; 03g reads the platform by geometry, not by index, so item 161's platform rebuild cannot strand a projectile on a wrong platform. Drift (M4-DET-02, now unblocked: M4-DET-01 is DONE): the sim writes the presentation variable `shake` in 6 places and pushes 10 effects straight into `effects`; simStep also ages particles / effects and counts shake down -> new [READY] 162-164 (sections 308-310), part d for Harper. Headless: fuzz sections and the KO table (section 19) pass; no NaN, no stuck state found.
 Backlog short: 4 [READY] of 10. Six [READY] items moved into the lanes this run. Every other unblocked roadmap item is the module split M2-ENG-01 (its step 1 is reviewer harness work: loading src/ modules in the harness; the fighter, item, 4-player and online milestones all wait on it; planned as reviewer work for a coming spec run), a stage that needs slopes / several solid bodies first (M2-STG-07, -08, -09, -10: M2-STG-08a goes to Harper), or a part that waits on M3-UI-02 (settings screen: M3-AUD-04c, M3-STAT-01 / 03 screens).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 96 M2-STG-06b | VERIFIED -> DONE eb82152 | diff = ball data line, wreckingBall, hazardHits, call after projectileHits, render cable+ball; matches spec; no test-only reads; section 305 promoted; 881/881 |
+| 99 M3-ART-04b | REJECTED (reviewer side) | M3-SAVE-02b failed: its htmlOk regex required Load file immediately followed by Reset; regex now allows the optional c-quality button; resubmit edits/M3-ART-04b.md unchanged |
+| Backlog 162 | MOVED -> item 100 (Benjamin) | 7 SEARCH texts each occur once at a56f525; section 308 TODO-FAIL |
 | 95 M2-STG-03c | VERIFIED -> DONE 83a2916 | diff = m-hazards button in the Stage row, refreshMenu label, MENU_ITEMS.menu after m-stage, bindTap toggle; no test-only reads; section 296 promoted; 880/880 |
 | 98 M2-STG-02b | VERIFIED -> DONE 2b2b0ab | diff = the one storyheights line gets plats[3] {dx 599.12, dy -40, w 70, motion {ax 0, ay 120, period 1080}}; no test-only reads; section 300 promoted; 880/880 |
 | 94 M2-STG-03b | VERIFIED -> DONE 5aa9f59 | diff = wind data on dreamfields, hazards boolean in sanitizeSettings, stepWind (off by default, +-1.2 per update in last 240 of 1200), call before players step; no test-only reads; section 293 promoted; 878/878 |
@@ -23,7 +26,7 @@ Backlog short: 4 [READY] of 10. Six [READY] items moved into the lanes this run.
 | Drafts | M2-STG-05c -> Backlog 161 (rewritten: all 4 forms + rebuild); M2-STG-07a REJECTED (cars at track height, spawns on the track; Train Top needs several solid bodies -> deps M2-STG-08) | see proposals/done/ and proposals/rejected/ |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 96 (M2-STG-06b, After none: items 94, 95 are DONE); Lucas = 99 (M3-ART-04b, After none) (items 97, 98 DONE); Harper = drafting (see "Next for Harper to draft"). The spec text of 94-99 is the Backlog entry named in each item (146, 147, 159, 158, 154, 130 below), unchanged. Items 1-93 are DONE and verified: do not resubmit them. Grok creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = 100 (M4-DET-02a, After none; item 96 DONE); Lucas = 99 (M3-ART-04b, After none, rejected once for a reviewer-side test regex, fixed) (items 94-98 DONE). Harper = drafting. Items 1-98 are DONE and verified: do not resubmit them. Grok creates every edits/ and proposals/ file, one at a time.
 Base: b2f9833 (every SEARCH text of items 94-99 and of [READY] 161-164 was checked with `grep -cF` at b2f9833: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: Benjamin's 94 = item 77's dreamfields line (index-01), sanitizeSettings (index-08), above `function simStep() {` and below simStep's `stepPlatforms();` line (index-10); 95 = title Stage row markup (index-01), refreshMenu / MENU_ITEMS.menu / the m-shake bindTap (index-12); 96 = above `const STAGE_KEYS` (index-01), above `function simStep() {` and below `projectileHits();` (index-10), render's projectiles line (index-11). Lucas's 97 = spawnProjectile / projectileClashes (index-05); 98 = the storyheights line (index-01); 99 = KEYS markup (index-01), refreshControls (index-06), c-autoLC bindTap / MENU_ITEMS.controls / loop (index-12), lowQuality (index-08). No two items share a SEARCH text except 94 / 96 (`function simStep() {`, both insert above it). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes), G6 (no Math.random in new sim code). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
@@ -636,6 +639,9 @@ How to write the SEARCH texts: every SEARCH text below is quoted exactly from in
 ### 99. M3-ART-04b: the KEYS-screen quality button and "auto" quality (ROADMAP M3-ART-04, part b; spec text = Backlog 130 below; section 275)
 - Lane: Lucas | After: none (M3-ART-04a is DONE d684ce8; its SEARCH texts differ from item 95's: MENU_ITEMS.controls vs MENU_ITEMS.menu, the c-autoLC vs the m-shake bindTap)
 - Change / Pitfall / Done when: as Backlog 130 below (7 blocks).
+### 100. M4-DET-02a: screen shake is presentation (ROADMAP M4-DET-02, part a; spec text = Backlog 162 below; section 308)
+- Lane: Benjamin | After: none (edit sites applyHit, onLand, koEffects, presentEvents, simStep tremor line; no other open item touches them)
+- Change / Pitfall / Done when: as Backlog 162 below (7 blocks).
 ## Needs owner
 1. M2-ENG-01: ANSWERED and DONE on the pipeline side 2026-12-15 (owner decision 37): edit files may target src/*.js (`FILE:` lines, edits/README.md); the harness / check.sh module rules come with the M2-ENG-01 spec.
 2. M4-LEGAL-02: ANSWERED 2026-12-15 (owner decision 38: MIT, LICENSE added; a ~$5 supporter cosmetic on the Steam version only, new item M5-REL-01b).

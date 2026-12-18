@@ -1,3 +1,9 @@
+## 2026-12-18T05:45:00-06:00 [REVIEW] verify run, reviewed a56f525
+- Health OK (index.html 3726 lines, no DEV_RULES violations); tests 881/881.
+- VERIFIED M2-STG-06b (eb82152): matches spec, no test-only reads; section 305 promoted to check(), dropped from pass-order, ROADMAP M2-STG-06 DONE.
+- Rejected edits/rejected/20261218-111839-M3-ART-04b.md: reviewer-side cause (M3-SAVE-02b htmlOk regex rejected the new c-quality button); regex fixed in tests/sim.js, item 99 stays assigned to Lucas, resubmit unchanged.
+- Moved Backlog 162 (M4-DET-02a) into the pass as item 100 for Benjamin (7 anchors each once). [READY] left: 3 (M2-STG-05c, M4-DET-02b, M4-DET-02c); spec run should top up.
+
 ## 2026-12-18T05:16:52-06:00 [IMPLEMENT] M2-STG-06b
 - Added wrecking ball data to Crane Yard stage, wreckingBall and hazardHits functions, call in simStep, and render cable+ball
 - TODO: M2-STG-06b: Crane Yard's wrecking ball swings through the middle every 30 s (hazard, 18 damage and strong KB), off with hazards off
