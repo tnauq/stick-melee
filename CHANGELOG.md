@@ -1,3 +1,8 @@
+## 2026-12-18T02:20:05-06:00 [IMPLEMENT] M2-MECH-02a
+- reflector hitbox in projectileClashes reflects reflectable projectiles (factor from defs[k].reflect)
+- TODO: M2-MECH-02a: a reflector circle sends a reflectable projectile back as the reflector's
+- Deviation: none
+
 ## 2026-12-17T22:45:00-06:00 [REVIEW] verify run, reviewed 9d1dc32
 - Health OK (index.html 3698 lines, no DEV_RULES violations); tests 874/874.
 - VERIFIED: M4-DET-01d (8fd964b) and M2-STG-04b (3a121c3); diffs match spec, no test-only code; TODO lines promoted to check(), pass-order lines dropped, ROADMAP DONE.
