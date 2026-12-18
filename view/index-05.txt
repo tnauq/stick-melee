@@ -261,7 +261,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.launch = launch;
   // diPending set later; no immediate applyDI
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
-  if (kb > IMPACT_KB && flashMode() !== 'off' && !(flashMode() === 'reduced' && frame - lastFlashF < 20)) { impactT = 2; lastFlashF = frame; }   // M3-A11Y-02a: reduced = one full-screen flash per 20 updates at most
+  if (kb > IMPACT_KB) emit('flash', 'impact');   // M4-DET-02e: the impact frame is presentation (presentEvents applies the flash setting) at most
   victim.tumble = kb > 80;                  // Melee tumble threshold
   if (victim.tumble) emit('fx', 'rays', victim.x, victim.y - 20);   // M3-ART-02a: strong hit
   victim.meteorT = (angle >= 260 && angle <= 280 && !victim.onGround) ? 7 : -1;

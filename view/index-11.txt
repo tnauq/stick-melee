@@ -16,8 +16,7 @@ function simStep() {
   matchFrames++;
   if (slowmo > 0) { slowmo--; if (slowmo % 2 === 1) return; }
   if (gameMode === 'training' && training.speed < 1) { training.speedAcc += training.speed; if (training.speedAcc < 1 - 1e-9) return; training.speedAcc -= 1; }
-  if (screenFlash > 0) screenFlash--;
-  if (impactT > 0) impactT--;
+  // M4-DET-02e: the screenFlash / impactT countdowns are in presentEvents' aging
   stepPlatforms();   // M2-STG-00c: once per sim update, before the players step
   stepWind();   // M2-STG-03b: after the platforms, before the players step
   if (currentStage === 'arena' && arenaWarn(matchFrames)) emit('shake', 2);   // M2-STG-05b
