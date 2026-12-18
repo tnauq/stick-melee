@@ -1,3 +1,12 @@
+## 2026-12-18T09:05:00-06:00 [REVIEW] spec run, reviewed 4022b72
+- Health OK (REVIEWER=1 check.sh; index.html 3742 lines); no DEV_RULES violations (75b22b5, 76e7af3 via apply-edits; 8ef4b2d / 7d07824 create edits/ files only); tests 885/885, TODO 0/15.
+- VERIFIED: M2-STG-05c DONE 76e7af3 (section 307 promoted), M4-DET-02b DONE 75b22b5 (section 309 promoted); diffs match the specs, no test-only reads. No rejected edit files; no drafts waiting (Harper delivered 0 of 1 drafts in the last run).
+- Seams (b2f9833..4022b72): no cross-lane conflict; drift = simStep still steps / writes presentation state (particles, effects, shake, screenFlash, impactT, hudShake, hpShown, blood) -> items 104-105 + Backlog 174. Guard added: a 3000-update CPU fuzz gives the same state with presentation on and off (section 315). Section 240's flash / impact probes now call presentEvents() after a direct koEffects / applyHit (needed once flashes become events).
+- New tests: sections 311-324 (M4-DET-02d/e/f, M2-ITM-00a-f, M2-STG-08a/b, M3-SAVE-01c, M2-MECH-03a, M3-UI-08a), each TODO-FAIL at 4022b72.
+- Roadmap: M2-STG-05 parts a-c done (part d waits on M2-STG-08c); M4-DET-02 / M2-ITM-00 / M2-STG-08 ASSIGNED 4022b72; M3-SAVE-01 / M3-UI-08 / M2-MECH-03 get [READY] parts. GDD deviations rows: items system, slopes, landing hitboxes, profile names (estimates).
+- Assigned: Benjamin 103 M4-DET-02c -> 104 M4-DET-02d -> 105 M4-DET-02e; Lucas 106 M2-ITM-00a, 107 M2-STG-08a (independent); Harper drafting (next: M2-STG-08c, M4-DET-02g, M3-UI-08b, M2-MECH-04a).
+- [READY] 10/10 (all new: 165 M3-SAVE-01c, 166 M3-UI-08a, 167 M2-MECH-03a, 168-172 M2-ITM-00b-f, 173 M2-STG-08b, 174 M4-DET-02f).
+
 ## 2026-12-18T08:30:46-06:00 [IMPLEMENT] M2-STG-05c
 - Arena Shift platforms now have form tags; getPlatforms filters by arenaForm; stepPlatforms rebuilds on form change.
 - TODO: M2-STG-05c: TODO line passes (section 307).

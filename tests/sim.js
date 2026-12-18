@@ -6988,13 +6988,13 @@ function acLandAt(fighter, move, L, heavy = false) {
     out.def = [san({}).flashes, san({}).shake];
     out.san = [san({ flashes: 'reduced' }).flashes, san({ flashes: 'blink' }).flashes, san({ reduceFlash: true }).flashes, san({ shake: 150 }).shake, san({ shake: -5 }).shake, san({ shake: 40 }).shake];
     const starts = mode => { const g = boot(); g.settings.flashes = mode; ground(g); const ko = g.opt('koEffects'); let n = 0;
-      for (let f = 0; f < 60; f++) { if (f % 10 === 0) { ko(p(g, 1)); if (g.misc().screenFlash === 12) n++; } g.update(); } return n; };
+      for (let f = 0; f < 60; f++) { if (f % 10 === 0) { ko(p(g, 1)); tryVal(() => g.opt('presentEvents')()); if (g.misc().screenFlash === 12) n++; } g.update(); } return n; };   // spec run 4022b72: presentEvents applies the flash once M4-DET-02e lands
     out.starts = { normal: starts('normal'), reduced: starts('reduced'), off: starts('off') };
-    const peak = mode => { const fills = []; const g = boot(1280, 720, { fills }); g.settings.flashes = mode; ground(g); g.opt('koEffects')(p(g, 1)); fills.length = 0; g.render();
+    const peak = mode => { const fills = []; const g = boot(1280, 720, { fills }); g.settings.flashes = mode; ground(g); g.opt('koEffects')(p(g, 1)); tryVal(() => g.opt('presentEvents')()); fills.length = 0; g.render();
       const a = fills.filter(r => r[0] >= 1280 && r[1] >= 720).map(r => (/rgba\(255,\s*255,\s*255,\s*([\d.]+)\)/.exec(r[2]) || [])[1]).filter(Boolean).map(Number); return a.length ? Math.max(...a) : 0; };
     out.alpha = { normal: +peak('normal').toFixed(3), reduced: +peak('reduced').toFixed(3) };
     const imp = mode => { const rects = []; const g = boot(1280, 720, { rects }); g.settings.flashes = mode; ground(g); const a = p(g, 0), v = p(g, 1); v.x = a.x + 30;
-      g.opt('applyHit')(a, v, 10, 160, 45, 0); return g.opt('impactT'); };
+      g.opt('applyHit')(a, v, 10, 160, 45, 0); tryVal(() => g.opt('presentEvents')()); return g.opt('impactT'); };
     out.impact = { normal: imp('normal'), off: imp('off') };
     const camOff = pct => { const tf = []; const g = boot(1280, 720, { transforms: tf }); g.settings.shake = pct; ground(g); g.render(); const t0 = tf.slice(); tf.length = 0;
       g.opt('koEffects')(p(g, 1)); tryVal(() => g.opt('presentEvents')()); g.render();   // same camera, same state except the KO shake: the largest change of any setTransform offset
@@ -8679,7 +8679,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     return { plats, geo, ok, bf: bfA === bfB, F, sane };
   });
   const WANT = JSON.stringify([].concat(...Object.keys(FORMS).map(f => FORMS[f].map(a => ({ dx: a[0], dy: a[1], w: a[2], form: f })))));
-  todo('M2-STG-05c: STAGES.arena.plats = the 2 base platforms with form "base", then fire { 120, 170, 130 } { 640, 100, 180 }, grass { 110, 140, 170 } { 520, 90, 120 } { 660, 180, 120 }, rock { 100, 210, 120 } { 680, 120, 150 }, water { 130, 110, 140 } { 630, 150, 170 } (dx, dy, w); the built platforms (after the main stage) are exactly the current form\'s at matchFrames 1 / 3600 / 5400 / 9000 / 14400 / 19800 (base, fire, base, grass, rock, water) and stageForm names it; battlefield is the same at 1 and 3600; P1 standing on the left base platform at 3600, or the left fire platform at 5400, is airborne within 1 update of the change and falls > 50; 2400 random updates vs a CPU across two changes stay finite',
+  check('M2-STG-05c: STAGES.arena.plats = the 2 base platforms with form "base", then fire { 120, 170, 130 } { 640, 100, 180 }, grass { 110, 140, 170 } { 520, 90, 120 } { 660, 180, 120 }, rock { 100, 210, 120 } { 680, 120, 150 }, water { 130, 110, 140 } { 630, 150, 170 } (dx, dy, w); the built platforms (after the main stage) are exactly the current form\'s at matchFrames 1 / 3600 / 5400 / 9000 / 14400 / 19800 (base, fire, base, grass, rock, water) and stageForm names it; battlefield is the same at 1 and 3600; P1 standing on the left base platform at 3600, or the left fire platform at 5400, is airborne within 1 update of the change and falls > 50; 2400 random updates vs a CPU across two changes stay finite',
     !!R && !R.missing && R.plats === WANT && Object.values(R.ok).every(Boolean) && R.bf
       && ['baseToFire', 'fireToBase'].every(k => R.F[k].onBefore && R.F[k].air >= 0 && R.F[k].air <= 1 && R.F[k].drop > 50) && R.sane, JSON.stringify(R));
 }
@@ -8725,7 +8725,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       out.tech = ring; out.techAct = a.action ? a.action.type : null; return out; };
     return { on: run(true), off: run(false) };
   });
-  todo('M4-DET-02b: with PRESENT.on false shieldBreak, koEffects and a tech landing add nothing to effects; with presentation on they still add the ring (color #0ff, r 20, dur 18), the koblast (P2\'s colour #ff5a5a, dur 40) and the tech ring (t 0 or 1 after that update)',
+  check('M4-DET-02b: with PRESENT.on false shieldBreak, koEffects and a tech landing add nothing to effects; with presentation on they still add the ring (color #0ff, r 20, dur 18), the koblast (P2\'s colour #ff5a5a, dur 40) and the tech ring (t 0 or 1 after that update)',
     !!R && R.off.brk.length === 0 && R.off.ko.length === 0 && R.off.tech === 0 && /tech/.test(String(R.off.techAct))
       && R.on.brk.length === 1 && /^#0ff 20 18 [01]$/.test(R.on.brk[0]) && R.on.ko.length === 1 && /^#ff5a5a 40 [01]$/.test(R.on.ko[0]) && R.on.tech >= 1, JSON.stringify(R));
 }
@@ -8744,6 +8744,290 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
   });
   todo('M4-DET-02c: with PRESENT.on false nspecial, sspecial and dspecial (grounded and aerial) add nothing to effects; with presentation on nspecial still shows a ring, sspecial a streak, the grounded dspecial a shock and the aerial one a vstreak',
     !!R && Object.values(R.off).every(v => v === '') && /ring/.test(R.on.n) && /streak/.test(R.on.s) && /shock/.test(R.on.d) && /vstreak/.test(R.on.da), JSON.stringify(R));
+}
+
+// ---------- 311. ROADMAP M4-DET-02d: presentation ages its own particles / effects / shake (spec run 4022b72; after M4-DET-02c) ----------
+// Measured at 4022b72: simStep's tail filters `particles` and `effects` and counts `shake` down, so with presentation off (PRESENT.on = false)
+// a particle still moves, an effect still ages and the shake still runs down. Spec: those lines become emit('age') at the same place; presentEvents,
+// after `if (!PRESENT.on) return;`, ages the three lists once when the batch holds an 'age' event, before it handles the batch's other events.
+// Pause, countdown and the skipped KO slow-motion updates emit no 'age' (simStep returns before the tail), as today.
+{
+  const R = tryVal(() => {
+    const run = (on, pre) => { const g = boot(); g.setCpu(false); ground(g); g.opt('PRESENT').on = on;
+      g.opt('effects = [{ kind: "ring", x: 0, y: 0, t: 0, dur: 50, color: "#fff", r: 10 }]'); g.opt('particles = [{ x: 0, y: 0, vx: 1, vy: 0, life: 50, color: "#fff" }]'); g.opt('shake = 9');
+      if (pre) g.opt(pre); const n = /slowmo/.test(pre || '') ? 10 : 5; steps(g, n);
+      const e = g.effects()[0], pt = g.opt('particles')[0]; return [e ? e.t : null, pt ? pt.x : null, g.opt('shake')].join(' '); };
+    const src = String(tryVal(() => boot().opt('simStep')) || '');
+    return { on: run(true), off: run(false), paused: run(true, 'matchState = "paused"'), slow: run(true, 'slowmo = 40'), simStepClean: !/particles\s*=|effects\s*=|shake\s*--/.test(src) };
+  });
+  todo('M4-DET-02d: with PRESENT.on false an effect keeps t 0, a particle keeps x 0 and shake stays 9 over 5 updates; with presentation on they age by 5 (t 5, x 5, shake 4); paused nothing ages; 10 KO slow-motion updates age them 5 times; simStep no longer assigns particles / effects or counts shake down',
+    !!R && R.off === '0 0 9' && R.on === '5 5 4' && R.paused === '0 0 9' && R.slow === '5 5 4' && R.simStepClean, JSON.stringify(R));
+}
+
+// ---------- 312. ROADMAP M4-DET-02e: full-screen flashes (KO flash, impact frame) are presentation (spec run 4022b72; after M4-DET-02d) ----------
+// Measured at 4022b72: koEffects writes screenFlash / lastFlashF and applyHit writes impactT / lastFlashF from inside the sim, and simStep counts
+// both down; with presentation off a KO still flashes. Spec: emit('flash', 'screen' | 'impact'); presentEvents applies flashMode() and the
+// 20-update reduced-flash rule; the countdown moves into item 311's aging.
+{
+  const R = tryVal(() => {
+    const run = (on, fl) => { const out = {};
+      const g = boot(); g.setCpu(false); ground(g); g.opt('PRESENT').on = on; g.settings.flashes = fl; g.opt('screenFlash = 0'); g.opt('lastFlashF = -999');
+      g.opt('koEffects')(p(g, 1)); g.update(); out.sf1 = g.opt('screenFlash'); g.update(); out.sf2 = g.opt('screenFlash'); out.lf = g.opt('lastFlashF') === -999 ? 'none' : 'set';
+      const h = boot(); h.setCpu(false); ground(h); h.opt('PRESENT').on = on; h.settings.flashes = fl; h.opt('impactT = 0'); h.opt('lastFlashF = -999');
+      const a = p(h, 0), b = p(h, 1); a.facing = 1; b.x = a.x + 45; b.hp = 150; h.startAttack(a, 'fsmash'); let imp = 0, kb = 0;
+      for (let i = 0; i < 40; i++) { h.update(); imp = Math.max(imp, h.opt('impactT')); kb = Math.max(kb, Math.hypot(b.kbVx || 0, b.kbVy || 0)); }
+      out.imp = imp; out.hit = b.hp > 150; return out; };
+    const src = ['simStep', 'koEffects', 'applyHit'].map(f => String(tryVal(() => boot().opt(f)) || '')).join('\n');
+    return { on: run(true, 'normal'), off: run(false, 'normal'), flOff: run(true, 'off'), clean: !/screenFlash\s*(=[^=]|--)|impactT\s*(=[^=]|--)|lastFlashF\s*=[^=]/.test(src) };
+  });
+  todo('M4-DET-02e: with PRESENT.on false a KO leaves screenFlash 0 and lastFlashF unset and a strong fsmash hit (P2 at 150 %) leaves impactT 0; with presentation on screenFlash is 12 after the KO update and 11 after the next, and the hit gives impactT 2; flashes "off" gives no flash; simStep, koEffects and applyHit no longer write screenFlash, impactT or lastFlashF',
+    !!R && R.off.sf1 === 0 && R.off.sf2 === 0 && R.off.lf === 'none' && R.off.imp === 0 && R.off.hit
+      && R.on.sf1 === 12 && R.on.sf2 === 11 && R.on.lf === 'set' && R.on.imp === 2 && R.flOff.sf1 === 0 && R.flOff.imp === 0 && R.clean, JSON.stringify(R));
+}
+
+// ---------- 313. ROADMAP M2-ITM-00a: items as sim entities: spawn schedule, fall and land (spec run 4022b72) ----------
+// Measured at 4022b72: no items exist (ROADMAP M2-ITM-00). Spec (exact names): ITEM_FREQ { off 0, verylow 2400, low 1500, medium 900, high 600,
+// veryhigh 300 } updates between spawns (estimate, GDD deviations), settings.items (absent = off), ITEM_TYPES.capsule { r 9, dmg 6, bkb 20, kbg 60 },
+// ITEM_MAX 4, ITEM_GRAV 0.35, ITEM_FALL 7, `items`, `itemRng` (mulberry32(3), reset by restartMatch), spawnItem(type, x, y), stepItems() after
+// stepProjectiles(). A spawn happens when matchFrames % ITEM_FREQ[settings.items] === 0, 150 above a platform drawn from itemRng.
+{
+  const R = tryVal(() => {
+    const mk = (items, stage = 'battlefield') => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage, items } }); g.setCpu(false); return g; };
+    const g0 = boot(); const data = { freq: JSON.stringify(g0.opt('ITEM_FREQ')), cap: JSON.stringify(g0.opt('ITEM_TYPES') && g0.opt('ITEM_TYPES').capsule), consts: [g0.opt('ITEM_MAX'), g0.opt('ITEM_GRAV'), g0.opt('ITEM_FALL')].join(' '),
+      san: [g0.opt('sanitizeSettings')({ items: 'high' }).items, g0.opt('sanitizeSettings')({ items: 'bogus' }).items, g0.opt('sanitizeSettings')({}).items].join(' ') };
+    const off = mk(undefined); steps(off, 3000); const offN = off.opt('items').length;
+    const v = mk('veryhigh'); steps(v, 299); const n299 = v.opt('items').length; v.update(); const n300 = v.opt('items').length; const first = Object.assign({}, v.opt('items')[0]);
+    steps(v, 200); const it = v.opt('items')[0], r = 9, pl = v.platforms();
+    const landed = !!it && it.state === 'ground' && it.vy === 0 && pl.some(s => Math.abs(it.y + r - s.y) < 0.01 && it.x > s.x && it.x < s.x + s.w);
+    let capN = 0; for (let i = 0; i < 2500; i++) { v.update(); capN = Math.max(capN, v.opt('items').length); }
+    const a = mk('high'), b = mk('high'); steps(a, 1300); steps(b, 1300); const same = JSON.stringify(a.opt('items')) === JSON.stringify(b.opt('items')) && a.opt('items').length === 2;
+    a.opt('restartMatch')(); const afterRestart = a.opt('items').length;
+    let sane = true; const f = mk('veryhigh', 'arena'); f.setCpu(true); seed = 9811; const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'];
+    for (let i = 0; i < 3000; i++) { if (i % 3 === 0) for (const k of K) f.keys[k] = Math.random() < 0.18; f.update(); if (i % 50 === 0) f.render(); if (f.state() === 'gameOver') break;
+      if (!f.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y)) || !f.opt('items').every(o => Number.isFinite(o.x) && Number.isFinite(o.y))) sane = false; }
+    return { data, offN, n299, n300, first: [first.type, first.state, first.holder, first.timer].join(' '), landed, capN, same, afterRestart, sane };
+  });
+  todo('M2-ITM-00a: ITEM_FREQ = { off 0, verylow 2400, low 1500, medium 900, high 600, veryhigh 300 }, ITEM_TYPES.capsule = { r 9, dmg 6, bkb 20, kbg 60 }, ITEM_MAX 4, ITEM_GRAV 0.35, ITEM_FALL 7; sanitizeSettings keeps items "high" and drops "bogus" / absent; items off: none in 3000 updates; veryhigh: the first capsule appears on update 300 (free, timer 0 or 1), lands on a platform top within 200 updates, never more than 4 out (and 4 are reached); two matches give the same items; restartMatch empties them; a 3000-update CPU fuzz on Arena Shift at veryhigh (rendered) stays finite',
+    !!R && R.data.freq === '{"off":0,"verylow":2400,"low":1500,"medium":900,"high":600,"veryhigh":300}' && R.data.cap === '{"r":9,"dmg":6,"bkb":20,"kbg":60}' && R.data.consts === '4 0.35 7'
+      && R.data.san === 'high  ' && R.offN === 0 && R.n299 === 0 && R.n300 === 1 && /^capsule (air|ground) -1 [01]$/.test(R.first) && R.landed && R.capN === 4 && R.same && R.afterRestart === 0 && R.sane, JSON.stringify(R));
+}
+
+// ---------- 314. ROADMAP M2-STG-08a: a soft platform can slope (spec run 4022b72) ----------
+// Measured at 4022b72: platforms are flat (ROADMAP M2-STG-08: "walking up a 20 degree slope gains height"). Spec: a STAGES plats entry may carry
+// `slope` (surface y change per unit x, screen coordinates: negative rises to the right); getPlatforms copies it; simStep's ground check uses the
+// surface height under the player (left end = plat.y) and keeps a grounded player on a slope going down (SLOPE_SNAP 8); render draws it slanted.
+// The test stage: Last Stand's main stage plus one platform { dx 100, dy 40, w 400, slope -0.364 } (tan 20 degrees).
+{
+  const R = tryVal(() => {
+    const mk = () => { const g = boot(1280, 720, { noStart: true }); const S = g.opt('STAGES');
+      S.slopetest = { name: 'T', blast: S.fd.blast, main: { w: 900, ledges: [true, true] }, spawns: S.fd.spawns, plats: [{ dx: 100, dy: 40, w: 400, slope: -0.364 }] };
+      g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'slopetest' } }); g.setCpu(false); ground(g); return g; };
+    const g = mk(), T = g.platforms()[1], a = p(g, 0), b = p(g, 1), m = g.platforms()[0];
+    const top = x => T.y + Math.max(0, Math.min(T.w, x - T.x)) * -0.364;
+    b.x = m.x + m.w - 30;
+    Object.assign(a, { x: T.x + 60, y: top(T.x + 60) - 40 - 30, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false, action: null }); steps(g, 25);
+    const land = { on: a.onGround, err: +Math.abs(a.y + 40 - top(a.x)).toFixed(3), slope: T.slope };
+    const x0 = a.x, y0 = a.y; let upAir = 0; g.keys.KeyD = true; for (let i = 0; i < 30; i++) { g.update(); if (!a.onGround) upAir++; } g.keys.KeyD = false;
+    const up = { dx: +(a.x - x0).toFixed(1), dy: +(a.y - y0).toFixed(1), want: +((a.x - x0) * -0.364).toFixed(1), air: upAir };
+    steps(g, 20); let downAir = 0, maxErr = 0; g.keys.KeyA = true; for (let i = 0; i < 40; i++) { g.update(); if (!a.onGround) downAir++; else maxErr = Math.max(maxErr, Math.abs(a.y + 40 - top(a.x))); if (a.x < T.x + 20) break; } g.keys.KeyA = false;
+    const down = { air: downAir, err: +maxErr.toFixed(3) };
+    steps(g, 20); g.keys.KeyW = true; let jumped = false; for (let i = 0; i < 10; i++) { g.update(); if (!a.onGround) jumped = true; } g.keys.KeyW = false;
+    const rects = []; const h = boot(1280, 720, { noStart: true, rects }); const S2 = h.opt('STAGES'); S2.slopetest = { name: 'T', blast: S2.fd.blast, main: { w: 900, ledges: [true, true] }, spawns: S2.fd.spawns, plats: [{ dx: 100, dy: 40, w: 400, slope: -0.364 }] };
+    h.startMatch({ countdown: 0, settings: { stage: 'slopetest' } }); h.setCpu(false); const T2 = h.platforms()[1]; rects.length = 0; h.render();
+    const flatRect = rects.some(r => Math.abs(r[0] - T2.x) < 0.01 && Math.abs(r[1] - T2.y) < 0.01 && Math.abs(r[2] - T2.w) < 0.01);
+    return { land, up, down, jumped, flatRect };
+  });
+  todo('M2-STG-08a: a platform { dx 100, dy 40, w 400, slope -0.364 } (20 degrees) keeps slope in getPlatforms; P1 dropped on it lands on the surface (error < 0.01); walking right 30 updates stays grounded and gains height dy = dx x -0.364 (+-1.5, at least 20); walking back down stays grounded every update within 0.5 of the surface; a jump still leaves it; render draws no flat fillRect for it',
+    !!R && R.land.on && R.land.err < 0.01 && R.land.slope === -0.364 && R.up.air === 0 && R.up.dy <= -20 && Math.abs(R.up.dy - R.up.want) <= 1.5 && R.down.air === 0 && R.down.err < 0.5 && R.jumped && !R.flatRect, JSON.stringify(R));
+}
+
+// ---------- 315. ROADMAP M4-DET-02f: HUD roll-up, HUD shake and blood are presentation (spec run 4022b72; after M4-DET-02e) ----------
+// Measured at 4022b72: simStep rolls hpShown, counts hudShake down and steps the blood; applyHit and the pummel write hudShake. Spec: emit('hud')
+// where the roll-up line is, emit('hudshake', id, n) for the 2 writes, updateBlood() and the hudShake countdown move into item 311's aging.
+// Guard (the M4-DET-02 done-when "a fuzz with presentation disabled gives the same state as with it enabled") holds already and must keep holding.
+{
+  const R = tryVal(() => {
+    const run = on => { const g = boot(); g.setCpu(false); ground(g); g.opt('PRESENT').on = on; g.opt('blood = [{ x: 600, y: 100, vx: 0, vy: 0, r: 2, c: "#800" }]');
+      const a = p(g, 0), b = p(g, 1); a.facing = 1; b.x = a.x + 45; b.hudShake = 0; delete b.hpShown; g.startAttack(a, 'fsmash'); let hs = 0, shown = 0, hit = -1;
+      for (let i = 0; i < 40; i++) { g.update(); hs = Math.max(hs, b.hudShake || 0); shown = Math.max(shown, b.hpShown || 0); if (hit < 0 && b.hp > 0) hit = i; }
+      const bl = g.blood(); return { hs, shown: +shown.toFixed(2), hp: +b.hp.toFixed(2), bloodMoved: !(bl.length >= 1 && bl[0].y === 100 && bl[0].x === 600) }; };
+    const hash = on => { seed = 777; const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'zip', level: 3 } }); g.setCpu(true); g.opt('PRESENT').on = on; g.opt('cpuRng = [mulberry32(5), mulberry32(6)]');
+      const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL']; for (let i = 0; i < 3000; i++) { if (i % 3 === 0) for (const k of K) g.keys[k] = Math.random() < 0.18; g.update(); }
+      return g.players.map(q => [q.x, q.y, q.vx, q.vy, q.hp, q.stocks, q.action && q.action.type, q.attackType].join(',')).join('|'); };
+    const src = ['simStep', 'applyHit', 'stepAction'].map(f => String(tryVal(() => boot().opt(f)) || '')).join('\n');
+    return { on: run(true), off: run(false), same: hash(true) === hash(false), clean: !/hudShake\s*(=[^=]|--)|hpShown\s*=|updateBlood\(/.test(src) };
+  });
+  todo('M4-DET-02f: with PRESENT.on false an fsmash hit leaves the victim\'s hudShake 0 and hpShown unset and a blood drop does not move; with presentation on hudShake reaches 10, hpShown rolls up to the new percent and the drop falls; simStep / applyHit / stepAction no longer write hudShake or hpShown or call updateBlood; a 3000-update CPU fuzz ends in the same state with presentation on and off',
+    !!R && R.off.hs === 0 && R.off.shown === 0 && !R.off.bloodMoved && R.on.hs === 10 && R.on.shown === R.on.hp && R.on.hp > 0 && R.on.bloodMoved && R.clean && R.same, JSON.stringify(R));
+}
+
+// ---------- 316. ROADMAP M2-ITM-00b: pick up a ground item with A; the item follows its holder; a KO loses it (spec run 4022b72; after M2-ITM-00a) ----------
+// Spec (exact names): ITEM_PICK_R 36; heldItem(p) = the item with holder p.id, else null. A grounded, free player (not attacking, no pending
+// attack, not shielding, no jumpsquat) pressing A with a free ground item within 36 (x) and 30 (y) of its feet takes it (holder = id, state
+// 'held', timer 0) instead of attacking; a held item sits at (x + facing x 14, y - 4); a KO removes the item it holds. Real keys (opts.realKeys).
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { realKeys: true }); g.setCpu(false); ground(g); const a = p(g, 0); a.facing = 1;
+    const spawn = g.opt('spawnItem'); const it = spawn('capsule', a.x + 20, a.y + 40 - 9); it.state = 'ground'; it.timer = 50;
+    g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; const took = { holder: it.holder, state: it.state, timer: it.timer, atk: a.attackType || null, pending: !!a.pending };
+    const held = g.opt('heldItem')(a) === it; steps(g, 3); const pos = [+(it.x - (a.x + a.facing * 14)).toFixed(2), +(it.y - (a.y - 4)).toFixed(2)].join(' ');
+    const far = boot(1280, 720, { realKeys: true }); far.setCpu(false); ground(far); const c = p(far, 0); const it2 = far.opt('spawnItem')('capsule', c.x + 60, c.y + 40 - 9); it2.state = 'ground';
+    far.keys.KeyJ = true; far.update(); far.keys.KeyJ = false; const farRes = { holder: it2.holder, atk: !!(c.attackType || c.pending) };
+    const k = boot(1280, 720, { realKeys: true }); k.setCpu(false); ground(k); const d = p(k, 0); const it3 = k.opt('spawnItem')('capsule', d.x, d.y + 31); it3.state = 'ground'; k.keys.KeyJ = true; k.update(); k.keys.KeyJ = false;
+    const hadIt = it3.holder === 0; d.x = -5000; k.update(); const lost = !k.opt('items').includes(it3);
+    return { took, held, pos, far: farRes, hadIt, lost };
+  });
+  todo('M2-ITM-00b: A next to a ground capsule (20 in front) picks it up on that update (holder 0, state held, timer 0) with no attack started; heldItem(P1) returns it; it then sits at (x + facing x 14, y - 4); a capsule 60 away is not taken (A attacks); a KO removes the held capsule from items',
+    !!R && R.took.holder === 0 && R.took.state === 'held' && R.took.timer === 0 && R.took.atk === null && !R.took.pending && R.held && R.pos === '0 0' && R.far.holder === -1 && R.far.atk && R.hadIt && R.lost, JSON.stringify(R));
+}
+
+// ---------- 317. ROADMAP M2-ITM-00c: throw the held item with A (4 directions, smash = hard); it flies as a projectile and lands back as an item (spec run 4022b72; after M2-ITM-00b) ----------
+// Spec (exact names): ITEM_THROW = { fwd: [[5, -2], [10, -1.5]], up: [[0, -8], [0, -13]], down: [[0, 6], [0, 10]] } ([vx, vy] soft, hard;
+// vx x facing; estimate, GDD deviations); throwItem(p, inp): back = turn and throw forward; the item leaves `items` and becomes
+// spawnProjectile(p, { x, y, vx, vy, g ITEM_GRAV, life 600, r, dmg, bkb, kbg from ITEM_TYPES, angle 361, ground 'stop' }) with q.item = type;
+// projGround marks a stopped projectile q.rest = true and stepItems turns a resting item projectile back into a ground item that same update.
+{
+  const R = tryVal(() => {
+    const setup = () => { const g = boot(1280, 720, { realKeys: true }); g.setCpu(false); ground(g); const a = p(g, 0), b = p(g, 1); a.facing = 1; b.x = a.x + 400;
+      const it = g.opt('spawnItem')('capsule', a.x + 10, a.y + 31); it.holder = 0; it.state = 'held'; g.update(); return { g, a, b, it }; };
+    const vel = (inp) => { const { g, a } = setup(); g.opt('throwItem')(a, Object.assign({ up: false, down: false, move: 0, smashFlick: false }, inp)); const q = g.opt('projectiles').slice(-1)[0];
+      return q ? [q.vx, q.vy, q.item, q.ground, q.dmg, q.owner, g.opt('items').length, a.facing].join(' ') : 'none'; };
+    const V = { fs: vel({}), fh: vel({ smashFlick: true }), us: vel({ up: true }), uh: vel({ up: true, smashFlick: true }), ds: vel({ down: true }), back: vel({ move: -1 }) };
+    const h = setup(); h.b.x = h.a.x + 90; h.g.keys.KeyJ = true; h.g.update(); h.g.keys.KeyJ = false; const thrown = h.g.opt('projectiles').some(q => q.item === 'capsule') && !h.g.opt('items').length;
+    let hpHit = 0; for (let i = 0; i < 40; i++) { h.g.update(); hpHit = Math.max(hpHit, h.b.hp); }
+    const l = setup(); l.b.x = l.a.x - 400; l.g.opt('throwItem')(l.a, { up: false, down: false, move: 0, smashFlick: false }); let back = -1, rest = null;
+    for (let i = 0; i < 120 && back < 0; i++) { l.g.update(); const its = l.g.opt('items'); if (its.length) { back = i; rest = its[0]; } }
+    const pl = l.g.platforms(), resting = !!rest && rest.state === 'ground' && rest.holder === -1 && pl.some(s => Math.abs(rest.y + 9 - s.y) < 0.01) && !l.g.opt('projectiles').some(q => q.item);
+    return { V, thrown, hpHit: +hpHit.toFixed(2), back, resting };
+  });
+  const ok = R && R.V;
+  todo('M2-ITM-00c: throwItem gives forward soft (5, -2) / hard (10, -1.5), up (0, -8) / (0, -13), down (0, 6), a back throw turns P1 and throws forward; the projectile carries item "capsule", ground "stop", dmg 6, owner 0 and the item leaves items; A while holding throws (no attack); a soft throw at P2 90 away hits for about 6; a missed throw lands and is a ground capsule again with no item projectile left',
+    !!ok && R.V.fs === '5 -2 capsule stop 6 0 0 1' && R.V.fh === '10 -1.5 capsule stop 6 0 0 1' && R.V.us === '0 -8 capsule stop 6 0 0 1' && R.V.uh === '0 -13 capsule stop 6 0 0 1' && R.V.ds === '0 6 capsule stop 6 0 0 1' && R.V.back === '-5 -2 capsule stop 6 0 0 -1'
+      && R.thrown && R.hpHit >= 5 && R.hpHit <= 7.5 && R.back >= 0 && R.resting, JSON.stringify(R));
+}
+
+// ---------- 318. ROADMAP M2-ITM-00d: catch a thrown item with A (spec run 4022b72; after M2-ITM-00c) ----------
+// Spec (exact names): ITEM_CATCH_R 40. A free player (not attacking, no pending attack, holding nothing) pressing A while another player's item
+// projectile is within 40 of (x, y - 10) catches it: the projectile is removed and the player holds a new item of that type; no damage.
+{
+  const R = tryVal(() => {
+    const run = press => { const g = boot(1280, 720, { realKeys: true }); g.setCpu(false); ground(g); const a = p(g, 0), b = p(g, 1); a.facing = 1; b.x = a.x + 120; b.facing = -1;
+      const q = g.opt('spawnProjectile')(b, { x: a.x + 30, y: a.y - 10, vx: -5, vy: 0, g: 0, life: 600, r: 9, dmg: 6, bkb: 20, kbg: 60, angle: 361, ground: 'stop' }); q.item = 'capsule';
+      if (press) g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false; steps(g, 10);
+      const held = tryVal(() => g.opt('heldItem')(a)); return { hp: +a.hp.toFixed(2), held: held ? held.type : null, proj: g.opt('projectiles').filter(o => o.item).length }; };
+    return { press: run(true), none: run(false) };
+  });
+  todo('M2-ITM-00d: P2\'s capsule projectile 30 in front of P1: pressing A on that update catches it (P1 holds a capsule, 0 damage, no item projectile left); without the press it hits P1 (about 6 %)',
+    !!R && R.press.held === 'capsule' && R.press.hp === 0 && R.press.proj === 0 && R.none.held === null && R.none.hp >= 5, JSON.stringify(R));
+}
+
+// ---------- 319. ROADMAP M2-ITM-00e: a free item despawns after 20 s and blinks for its last 3 s (spec run 4022b72; after M2-ITM-00a) ----------
+// Spec (exact names): ITEM_LIFE 1200, ITEM_BLINK 180: stepItems drops a free item whose timer reaches ITEM_LIFE; render skips a free item on
+// alternate 4-update blocks once timer > ITEM_LIFE - ITEM_BLINK. A held item keeps its timer at 0 and never despawns.
+{
+  const R = tryVal(() => {
+    const g = boot(); g.setCpu(false); ground(g); const a = p(g, 0); const m = g.platforms()[0];
+    const it = g.opt('spawnItem')('capsule', m.x + 40, m.y - 9); steps(g, 1150); const at1150 = g.opt('items').includes(it);
+    steps(g, 60); const at1210 = g.opt('items').includes(it);
+    const held = g.opt('spawnItem')('capsule', a.x, a.y); held.holder = 0; held.state = 'held'; steps(g, 1300); const heldKept = g.opt('items').includes(held) && held.timer === 0;
+    return { consts: [g.opt('ITEM_LIFE'), g.opt('ITEM_BLINK')].join(' '), at1150, at1210, heldKept, blinkSrc: /ITEM_BLINK/.test(String(g.opt('render'))) };
+  });
+  todo('M2-ITM-00e: ITEM_LIFE 1200, ITEM_BLINK 180; a free capsule is still out after 1150 updates and gone by 1210; a held capsule stays (timer 0) through 1300 updates; render reads ITEM_BLINK',
+    !!R && R.consts === '1200 180' && R.at1150 && !R.at1210 && R.heldKept && R.blinkSrc, JSON.stringify(R));
+}
+
+// ---------- 320. ROADMAP M2-ITM-00f: an "Items" button on the title (spec run 4022b72; after M2-ITM-00a) ----------
+// Spec: <button id="m-items"> after m-hazards in the Stage row; refreshMenu labels it "Items: Off / Very low / Low / Medium / High / Very high";
+// its tap cycles settings.items through Object.keys(ITEM_FREQ) (absent counts as off); MENU_ITEMS.menu lists it after m-hazards; saved by bindTap.
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); const labels = [g.el('m-items').textContent]; const vals = [g.settings.items];
+    for (let i = 0; i < 6; i++) { g.tapBtn('m-items'); labels.push(g.el('m-items').textContent); vals.push(g.settings.items); }
+    const mi = g.opt('MENU_ITEMS').menu; return { labels, vals, order: mi.indexOf('m-items') === mi.indexOf('m-hazards') + 1, html: /<button id="m-hazards"><\/button><button id="m-items"><\/button>/.test(html) };
+  });
+  todo('M2-ITM-00f: m-items reads "Items: Off" by default and taps cycle verylow, low, medium, high, veryhigh, off with labels Very low / Low / Medium / High / Very high / Off; MENU_ITEMS.menu has it right after m-hazards; the markup puts it after m-hazards',
+    !!R && R.labels.join('|') === 'Items: Off|Items: Very low|Items: Low|Items: Medium|Items: High|Items: Very high|Items: Off' && R.vals.slice(1).join(' ') === 'verylow low medium high veryhigh off' && R.order && R.html, JSON.stringify(R));
+}
+
+// ---------- 321. ROADMAP M3-SAVE-01c: player profiles in sm.profiles (data layer) (spec run 4022b72) ----------
+// Measured at 4022b72: SAVE_KEYS.profiles exists but nothing reads or writes it except export / import. Spec (exact names): PROFILE_MAX 10;
+// sanitizeProfiles(raw) -> an array of at most 10 { name, fighter, bindings }: name trimmed, 1-8 characters of [A-Za-z0-9 ], upper-cased, unique
+// (later duplicates dropped); fighter in FIGHTER_KEYS else 'stick'; bindings = sanitizeSettings({ bindings: raw.bindings }).bindings or {};
+// `profiles` loaded from sm.profiles at start (corrupt -> []); writeProfiles() saves it; importSave reloads it.
+{
+  const store = {}; const prevLS = globalThis.localStorage;
+  globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
+  const R = tryVal(() => {
+    const g0 = boot(); const S = g0.opt('sanitizeProfiles');
+    const many = []; for (let i = 0; i < 14; i++) many.push({ name: 'p' + i });
+    const cases = { bad: JSON.stringify(S('x')), one: JSON.stringify(S([{ name: ' ann ', fighter: 'zip', bindings: { '1p': { attack: ['KeyQ'] } } }])),
+      junk: JSON.stringify(S([{ name: '' }, { name: 'toolongname' }, { name: 'a<b' }, null, { name: 'ok', fighter: 'nobody' }, { name: 'OK' }])), max: S(many).length };
+    store['sm.profiles'] = JSON.stringify([{ name: 'ben', fighter: 'brick' }]); store['sm.save'] = '{bad json'; store['sm.settings'] = JSON.stringify({ stage: 'fd' });
+    const g1 = boot(1280, 720, { noStart: true }); const loaded = JSON.stringify(g1.opt('profiles')), savedOk = !!g1.opt('saveData') && g1.settings.stage === 'fd';
+    store['sm.profiles'] = '{bad'; store['sm.save'] = JSON.stringify({ played: { stick: 3 } });
+    const g2 = boot(1280, 720, { noStart: true }); const corrupt = JSON.stringify(g2.opt('profiles')), saveKept = g2.opt('saveData').played.stick === 3 && g2.settings.stage === 'fd';
+    g2.opt('profiles').push({ name: 'NEW', fighter: 'stick', bindings: {} }); g2.opt('writeProfiles')(); const written = store['sm.profiles'];
+    const ok = g2.opt('importSave')(JSON.stringify({ app: 'stick-melee', settings: {}, save: null, profiles: [{ name: 'imp' }] })); const imported = JSON.stringify(g2.opt('profiles'));
+    return { cases, loaded, savedOk, corrupt, saveKept, written, ok, imported, max: g0.opt('PROFILE_MAX') };
+  });
+  if (prevLS === undefined) delete globalThis.localStorage; else globalThis.localStorage = prevLS;
+  todo('M3-SAVE-01c: PROFILE_MAX 10; sanitizeProfiles("x") = []; " ann " zip with a 1p attack binding -> { name "ANN", fighter "zip", bindings { 1p { attack [KeyQ] } } }; empty, 9+ character and "<" names and null entries are dropped, an unknown fighter becomes stick, "OK" after "ok" is a duplicate; 14 entries -> 10; sm.profiles loads at start and a corrupt sm.save does not touch it (nor settings); a corrupt sm.profiles gives [] and keeps sm.save and settings; writeProfiles saves; importSave reloads profiles',
+    !!R && R.max === 10 && R.cases.bad === '[]' && R.cases.one === '[{"name":"ANN","fighter":"zip","bindings":{"1p":{"attack":["KeyQ"]}}}]'
+      && R.cases.junk === '[{"name":"OK","fighter":"stick","bindings":{}}]' && R.cases.max === 10 && R.loaded === '[{"name":"BEN","fighter":"brick","bindings":{}}]' && R.savedOk
+      && R.corrupt === '[]' && R.saveKept && /"NEW"/.test(R.written || '') && R.ok === true && R.imported === '[{"name":"IMP","fighter":"stick","bindings":{}}]', JSON.stringify(R));
+}
+
+// ---------- 322. ROADMAP M2-MECH-03a: an aerial's landing hitbox (spec run 4022b72) ----------
+// Measured at 4022b72: no move has a landing hit (ROADMAP M1-ATK-14 -> M2-MECH-03: "landing during the aerial triggers the hitbox once").
+// Spec: attacks[type].landingHit = { dmg, bkb, kbg, angle, r } (data; no move has one yet, the test adds it to dair): an aerial landing with
+// landing lag (onLand's lag branch, not the autocancel branch) queues one hit on every other player whose hurtbox touches a circle of radius r
+// at (x, y + 30). Here P1's dair (active 7-9, autocancel 12) lands on its frame 10-11, with 26 landing lag, 45 beside P2 (the dair circle never reaches P2).
+{
+  const R = tryVal(() => {
+    const run = withHit => { const g = boot(); g.setCpu(false); ground(g); const a = p(g, 0), b = p(g, 1), m = g.platforms()[0]; a.facing = 1;
+      if (withHit) g.attacks.dair.landingHit = { dmg: 7, bkb: 40, kbg: 50, angle: 80, r: 50 };
+      b.x = m.x + m.w / 2 + 45; Object.assign(a, { x: m.x + m.w / 2, y: m.y - 40 - 70, vx: 0, vy: 4, onGround: false, action: null, jumps: 0 });
+      g.startAttack(a, 'dair'); let landF = -1, hits = 0, prev = b.hp, lag = null;
+      for (let i = 0; i < 90; i++) { g.update(); if (landF < 0 && a.onGround) { landF = i; lag = a.action && a.action.type + ' ' + a.action.dur; } if (b.hp > prev + 0.01) hits++; prev = b.hp; }
+      return { landF, lag, hp: +b.hp.toFixed(2), hits }; };
+    return { with: run(true), without: run(false) };
+  });
+  todo('M2-MECH-03a: with dair.landingHit { dmg 7, bkb 40, kbg 50, angle 80, r 50 }, P1 landing out of a dair (landing lag 26) 45 beside P2 hits P2 exactly once for about 7 %; without landingHit the same landing does not hit',
+    !!R && R.with.lag === 'landing 26' && R.with.hits === 1 && R.with.hp >= 6 && R.with.hp <= 8 && R.without.hits === 0 && R.without.lag === 'landing 26', JSON.stringify(R));
+}
+
+// ---------- 323. ROADMAP M3-UI-08a: a live pad tester on the KEYS screen (spec run 4022b72) ----------
+// Spec (exact names): padTestText() = one line per connected pad "Pad <n>: <actions> | stick <x> <y> | C <x> <y>" (2 decimals; actions = the
+// activePadMap() action of every pressed button (attack / special / jump / grab), "shield" for buttons 6 / 7 past 0.3, else "b<index>"; "-" when
+// none), or "No pad" when none is connected; <div class="desc" id="c-padtest"> under c-warn; pollPadButtons writes it while the KEYS screen is open.
+{
+  const R = tryVal(() => {
+    const B = n => Array.from({ length: 17 }, (_, i) => ({ pressed: n.includes(i), value: n.includes(i) ? 1 : 0 }));
+    const pad = { id: 'stub', connected: true, index: 0, mapping: 'standard', buttons: B([0, 2]), axes: [0.5, -0.25, 0, 0] }; pad.buttons[6] = { pressed: false, value: 0.8 };
+    const g = boot(1280, 720, { noStart: true, navigator: { maxTouchPoints: 0, getGamepads: () => [pad] } });
+    const txt = g.opt('padTestText')(); const none = boot(1280, 720, { noStart: true, navigator: { maxTouchPoints: 0, getGamepads: () => [] } }).opt('padTestText')();
+    g.tapBtn('m-controls'); g.opt('pollPadButtons')(); const shown = g.el('c-padtest').textContent;
+    return { txt, none, shown, html: /<div class="desc" id="c-warn"><\/div>\s*<div class="desc" id="c-padtest"><\/div>/.test(html) };
+  });
+  todo('M3-UI-08a: with a stub pad pressing buttons 0 and 2, trigger 6 at 0.8 and the stick at (0.5, -0.25) in the Classic layout, padTestText() = "Pad 1: attack special shield | stick 0.50 -0.25 | C 0.00 0.00"; no pad = "No pad"; with the KEYS screen open pollPadButtons writes it to c-padtest; the markup puts c-padtest right under c-warn',
+    !!R && R.txt === 'Pad 1: attack special shield | stick 0.50 -0.25 | C 0.00 0.00' && R.none === 'No pad' && R.shown === R.txt && R.html, JSON.stringify(R));
+}
+
+// ---------- 324. ROADMAP M2-STG-08b: surfaceY(s, x) for everything that lands (spec run 4022b72; after M2-STG-08a and M2-ITM-00a) ----------
+// Spec (exact name): surfaceY(s, x) = s.y + clamp(x - s.x, 0, s.w) x (s.slope || 0); projGround, stepItems and the players' ground check use
+// it instead of s.y / plat.y for a surface's top, so a 'stop' projectile and an item rest on a slope's surface.
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); const S = g.opt('STAGES');
+    S.slopetest = { name: 'T', blast: S.fd.blast, main: { w: 900, ledges: [true, true] }, spawns: S.fd.spawns, plats: [{ dx: 100, dy: 40, w: 400, slope: -0.364 }] };
+    g.startMatch({ countdown: 0, settings: { stage: 'slopetest' } }); g.setCpu(false); const T = g.platforms()[1], a = p(g, 0);
+    const sy = g.opt('surfaceY'), X = T.x + 300, want = T.y + 300 * -0.364;
+    const q = g.opt('spawnProjectile')(a, { x: X, y: want - 60, vx: 0, vy: 0, g: 0.5, life: 300, r: 6, ground: 'stop' });
+    const it = g.opt('spawnItem')('capsule', X - 100, want + 100 * 0.364 - 60); steps(g, 40);
+    return { f: typeof sy === 'function' ? +(sy(T, X) - want).toFixed(3) : null, proj: q ? +(q.y + 6 - want).toFixed(3) : null, item: it ? +(it.y + 9 - (want + 100 * 0.364)).toFixed(3) : null, state: it && it.state };
+  });
+  todo('M2-STG-08b: surfaceY(slope platform, x) is the surface height; a "stop" projectile and a capsule dropped on the 20-degree platform rest on its surface (error < 0.01), the capsule in state ground',
+    !!R && R.f === 0 && Math.abs(R.proj) < 0.01 && Math.abs(R.item) < 0.01 && R.state === 'ground', JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

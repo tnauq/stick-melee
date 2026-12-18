@@ -1538,7 +1538,7 @@ spec: As M1-HIT-14, built with the first projectile.
 done when: as M1-HIT-14.
 
 ### M2-MECH-03 Landing hitboxes (from M1-ATK-14)
-status: TODO
+status: TODO (spec run 4022b72: part a = Backlog 167 [READY], section 322: data field attacks[aerial].landingHit, one hit on a landing-lag landing; the first fighter with a landing hit sets the data) Earlier: TODO
 area: atk   deps: M0-ATK-01   size: S
 why: See M1-ATK-14: some aerials have a hitbox on landing.
 spec: As M1-ATK-14, built with the first fighter that has a landing hit.
@@ -1823,7 +1823,7 @@ spec: Main ≈ Battlefield width, sloped underside (the stage body is a wedge, w
 done when: the general list plus: platform positions are a pure function of frame; a player standing on a sinking platform is pushed onto the main stage, not into it.
 
 ### M2-STG-05 "Arena Shift" (Pokémon Stadium layout, transformations)
-status: ASSIGNED 63dcef5 (verify run 63dcef5: part c = REVIEW item 101 (Lucas, from Backlog 161, section 307)) Earlier: ASSIGNED d6af291 (spec run b2f9833: part c = Backlog 161 [READY], section 307: plats entries tagged form base / fire / grass / rock / water, getPlatforms keeps the current form (stageForm), stepPlatforms rebuilds on a change; all 4 forms as soft platforms (estimate, GDD deviations); Harper's draft proposals/done/M2-STG-05c.md rewritten (fire only, invented numbers, no rebuild); part d = rock-form walls and other solid parts, after M2-STG-08) Earlier: ASSIGNED d6af291 (verify run 9d1369f: part b DONE edbe90b; verify run d6af291: part a DONE bca9ba8 (section 291 promoted); part b = REVIEW item 88 (Lucas, from Backlog 155, section 301)) Earlier: ASSIGNED 73c47dc (part a = item 87) Earlier: TODO (spec run 54f7f28: part b = Backlog 155 [READY], section 301: arenaForm / arenaWarn clock (base 3600, form 1800, warn 180, estimate) and the tremor; Harper's draft rejected (invented geometry); part c = one form's geometry (Next for Harper 4)) Earlier: TODO (spec run 3800224: part a = Backlog 143 [READY], section 291: the base form as STAGES.arena; parts b-d = the transformation cycle and forms (Next for Harper 3)) Earlier: TODO
+status: TODO (spec run 4022b72: part c DONE 76e7af3 (REVIEW item 101, section 307 promoted); parts a-c done; left: part d = the forms' walls / solid parts, after M2-STG-08c (several solid bodies)) Earlier: ASSIGNED 63dcef5 (verify run 63dcef5: part c = REVIEW item 101 (Lucas, from Backlog 161, section 307)) Earlier: ASSIGNED d6af291 (spec run b2f9833: part c = Backlog 161 [READY], section 307: plats entries tagged form base / fire / grass / rock / water, getPlatforms keeps the current form (stageForm), stepPlatforms rebuilds on a change; all 4 forms as soft platforms (estimate, GDD deviations); Harper's draft proposals/done/M2-STG-05c.md rewritten (fire only, invented numbers, no rebuild); part d = rock-form walls and other solid parts, after M2-STG-08) Earlier: ASSIGNED d6af291 (verify run 9d1369f: part b DONE edbe90b; verify run d6af291: part a DONE bca9ba8 (section 291 promoted); part b = REVIEW item 88 (Lucas, from Backlog 155, section 301)) Earlier: ASSIGNED 73c47dc (part a = item 87) Earlier: TODO (spec run 54f7f28: part b = Backlog 155 [READY], section 301: arenaForm / arenaWarn clock (base 3600, form 1800, warn 180, estimate) and the tremor; Harper's draft rejected (invented geometry); part c = one form's geometry (Next for Harper 4)) Earlier: TODO (spec run 3800224: part a = Backlog 143 [READY], section 291: the base form as STAGES.arena; parts b-d = the transformation cycle and forms (Next for Harper 3)) Earlier: TODO
 area: stage   deps: M2-STG-00   size: L
 why: A legal Melee stage with a flat main and 2 platforms, which transforms into 4 variants (fire, water, rock, grass) with walls, slopes and different platforms, every ~60 s.
 spec: The base form plus 4 transforms, each with its own geometry list. Transitions: 3 s of shaking, then the new geometry. Players standing on a part that disappears fall. A "No transforms" option (the base form only) is in the Competitive preset? Tournaments used transforms [verify Melee rulesets]: Competitive keeps transforms on.
@@ -1844,7 +1844,7 @@ spec: 3 train cars of different lengths, gaps between them. Every 25 s the cars 
 done when: the general list plus: car positions are a pure function of frame; touching the track carries the player to the left blast zone within 90 frames unless they jump.
 
 ### M2-STG-08 Slopes and non-rectangular stage bodies
-status: TODO
+status: ASSIGNED 4022b72 (spec run 4022b72: part a = REVIEW item 107, Lucas, section 314: soft platforms with `slope`, SLOPE_SNAP 8; part b = Backlog 173 [READY], section 324: surfaceY for projectiles / items; part c = several solid bodies with walls and ledges (Next for Harper 1); then sloped solid bodies and wall knockback (done-when "knockback into a 60 degree wall")) Earlier: TODO
 area: stage   deps: M2-STG-00   size: L
 why: Story Heights, Fountain Steps and Arena Shift need slopes and non-vertical walls. The current collision handles axis-aligned rectangles only.
 spec: Stage surfaces as polylines with ground, wall and ceiling segments by angle (ground ≤ 50° from horizontal). Players walk along slopes (velocity follows the slope). Landing on slopes uses the slope normal for tech and knockdown. Ledges stay at specific corners.
@@ -1874,7 +1874,7 @@ done when: browser-check: all 10 stages selectable at all sizes; Random picks on
 ## M2 items (owner decision 10)
 
 ### M2-ITM-00 Item system
-status: TODO
+status: ASSIGNED 4022b72 (spec run 4022b72: part a = REVIEW item 106, Lucas, section 313: items / ITEM_FREQ / ITEM_TYPES.capsule / spawnItem / stepItems / itemRng; parts b-f = Backlog 168-172 [READY]: pickup (316), throw as a projectile (317), catch (318), 20 s despawn + blink (319), title Items button (320); estimates in GDD deviations "Items: system") Earlier: TODO
 area: item   deps: M2-ENG-03, M1-ATK-08   size: XL
 why: No items exist.
 spec: Items are sim entities: `{ type, x, y, vx, vy, holder, state, timer }`. Spawning: a frame-based schedule from the rule set's item frequency (None/Very Low/Low/Medium/High/Very High) and the per-item toggles, using the seeded RNG. Spawn points: random positions above stage surfaces. Pickup: A near an item while grounded (or an aerial pickup with Z in the air [verify Melee: air catch with A]). Holding: the item is drawn in the hand. Throwing: Z or a smash input throws it in 4 directions (soft or hard by the smash vs tilt input). A thrown item is a projectile (M2-ENG-03) with item-specific properties. Item catching: A or Z at the right time catches a thrown item. Items despawn after 20 s on the ground (blinking for the last 3 s).
@@ -2412,7 +2412,7 @@ Echo: 20 versus matches with Stick, or a Classic clear with Stick. Glitch: Targe
 done when: tests: each condition triggers its unlock at the threshold and not one below; the new-challenger fight works; Unlock all unlocks every row.
 
 ### M3-SAVE-01 Save file and profiles
-status: TODO (spec run 0520478: Harper's draft M3-SAVE-01c rejected: writeSave runs once per game over, so debouncing it changes nothing, and a v1 -> v2 migration needs a real v2 change; debounce belongs to saveSettings (written on every menu tap) and the migration to the first part that changes the save format (profiles)) Earlier: TODO (part a M3-SAVE-01a DONE 09f3375, section 250; part b M3-SAVE-01b DONE 7d57b97, section 258: saveData, played / won per fighter, storage-full warning; left: profiles, debounced writes, further sm.save contents)
+status: TODO (spec run 4022b72: part c = Backlog 165 [READY], section 321: sanitizeProfiles / profiles / writeProfiles in sm.profiles, importSave reloads; applying a profile waits for M3-UI-01) Earlier: TODO (spec run 0520478: Harper's draft M3-SAVE-01c rejected: writeSave runs once per game over, so debouncing it changes nothing, and a v1 -> v2 migration needs a real v2 change; debounce belongs to saveSettings (written on every menu tap) and the migration to the first part that changes the save format (profiles)) Earlier: TODO (part a M3-SAVE-01a DONE 09f3375, section 250; part b M3-SAVE-01b DONE 7d57b97, section 258: saveData, played / won per fighter, storage-full warning; left: profiles, debounced writes, further sm.save contents)
 area: save   deps: M0-SAVE-01   size: M
 why: Only `stickMeleeSettings` exists. Unlocks, records, stats, replays and named player profiles need a save format.
 spec: `localStorage` keys: `sm.settings`, `sm.save` (unlocks, records, counters), `sm.profiles` (named tags: up to 10, each with bindings, touch layout, preferred fighter). Replays in IndexedDB (M3-REP-01). Versioned with migrations. Writes are debounced and wrapped in try/catch (Safari private mode). A "storage full" warning if a write fails.
@@ -2602,7 +2602,7 @@ spec: After clearing Classic: a short ending scene per fighter (a 5 s pose seque
 done when: each fighter has an ending; the credits targets register hits.
 
 ### M3-UI-08 Controller test and calibration screen
-status: TODO
+status: TODO (spec run 4022b72: part a = Backlog 166 [READY], section 323: padTestText() in c-padtest on the KEYS screen; part b = deadzone / calibration controls and the keyboard tester (Next for Harper 3)) Earlier: TODO
 area: menu   deps: M1-INP-06   size: S
 spec: Shows every connected pad's buttons and axes live, with the current mapping applied (which game action each one does), the stick's raw and calibrated positions, and deadzone and calibration controls. Also a keyboard tester.
 done when: browser-check with a stub pad shows live values.
@@ -2707,7 +2707,7 @@ spec: A small fast PRNG (e.g. xoshiro128** or a 32-bit splitmix/mulberry32) with
 done when: grep finds no `Math.random` in sim modules; two runs with the same seed and inputs give identical state hashes for 36,000 frames; changing the presentation RNG doesn't change the hash.
 
 ### M4-DET-02 Separate sim state from presentation state
-status: ASSIGNED 63dcef5 (verify run 63dcef5: part a DONE 8c10f53 (section 308 promoted); part b = REVIEW item 102 (Benjamin, from Backlog 163, section 309)) Earlier: ASSIGNED a56f525 (verify run a56f525: part a = REVIEW item 100 (Benjamin, from Backlog 162, section 308)) Earlier: TODO (spec run b2f9833: part a = Backlog 162 [READY], section 308: the 6 sim writes of `shake` become emit('shake', n); part b = Backlog 163 [READY], section 309: the sim's ring / shock / koblast effects.push -> emit('fx'); part c = Backlog 164 [READY], section 310: the specials' effects; part d = stepping particles / effects / shake out of simStep into presentation (Next for Harper); then the world / snapshot split) Earlier: TODO
+status: ASSIGNED 4022b72 (spec run 4022b72: part b DONE 75b22b5 (item 102, section 309 promoted); part c = REVIEW item 103, part d = item 104 (presentation ages particles / effects / shake via emit('age'), section 311), part e = item 105 (screenFlash / impactT via emit('flash'), section 312), all Benjamin; part f = Backlog 174 [READY] (hudShake / hpShown / blood, section 315, with the guard: presentation on = off after a 3000-update fuzz, true already); part g = snapshot / restore (Next for Harper 2)) Earlier: ASSIGNED 63dcef5 (verify run 63dcef5: part a DONE 8c10f53 (section 308 promoted); part b = REVIEW item 102 (Benjamin, from Backlog 163, section 309)) Earlier: ASSIGNED a56f525 (verify run a56f525: part a = REVIEW item 100 (Benjamin, from Backlog 162, section 308)) Earlier: TODO (spec run b2f9833: part a = Backlog 162 [READY], section 308: the 6 sim writes of `shake` become emit('shake', n); part b = Backlog 163 [READY], section 309: the sim's ring / shock / koblast effects.push -> emit('fx'); part c = Backlog 164 [READY], section 310: the specials' effects; part d = stepping particles / effects / shake out of simStep into presentation (Next for Harper); then the world / snapshot split) Earlier: TODO
 area: eng   deps: M0-SIM-01, M1-ENG-03, M4-DET-01   size: L
 why: Player objects mix sim fields (x, vx, hitstun) and presentation fields (trail, flash, hudShake, animT for drawing). Snapshots for rollback must copy only the sim state, and quickly.
 spec: `world` = all sim state (players' sim fields, projectiles, items, stage timers, rng, frame counter, match state). Presentation keeps its own state keyed by player slot. A documented list of sim fields per player. Presentation reads `world`, never writes it.
