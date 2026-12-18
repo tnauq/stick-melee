@@ -1,9 +1,9 @@
 # Stick Melee Review
-Reviewed commit: 1995a0a   Review time: 2026-12-18T03:40:00-06:00   Run: verify
+Reviewed commit: f731d18   Review time: 2026-12-18T04:45:00-06:00   Run: verify
 Last spec run: b2f9833
 Health: OK (index.html 3701 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 878/878 (node tests/sim.js; 8 TODO-FAIL as they should: 4 assigned items, 4 [READY])
-Roadmap (STATE.md + this run): M0 50/50, M1 129/129, M2 5/71 (M2-ENG-03g DONE), M3 4/64, M4 2/34, M5 1/18, P 0/10 (M2-MECH-02 part a done; the item stays open for part b)
+Tests: 880/880 (node tests/sim.js; 6 TODO-FAIL as they should: 2 assigned items, 4 [READY])
+Roadmap (STATE.md + this run): M0 50/50, M1 129/129, M2 5/71 (M2-STG-02 and M2-STG-03 complete this run; STATE.md counts lag), M3 4/64, M4 2/34, M5 1/18, P 0/10 (M2-MECH-02 part a done; the item stays open for part b)
 DEV_RULES violations since 9d1dc32: none (6b313db, 4535ebb via apply-edits; b44ff0e / 1159288 implementer submissions creating edits/ and proposals/ files only; other commits state / edits only).
 Rejected edit files: none since ddc9a49.
 Seam check (0520478..b2f9833 -- index.html = M4-DET-01d cpuThink dice, M2-STG-04a/b fountain data + phase, M2-STG-05b clock + tremor, M2-MECH-02a reflector, M2-ENG-03g stop-projectile carry): no cross-lane conflict. Reflect keeps vx 0 for a resting projectile, so the 03g carry is unaffected; 03g reads the platform by geometry, not by index, so item 161's platform rebuild cannot strand a projectile on a wrong platform. Drift (M4-DET-02, now unblocked: M4-DET-01 is DONE): the sim writes the presentation variable `shake` in 6 places and pushes 10 effects straight into `effects`; simStep also ages particles / effects and counts shake down -> new [READY] 162-164 (sections 308-310), part d for Harper. Headless: fuzz sections and the KO table (section 19) pass; no NaN, no stuck state found.
@@ -12,6 +12,8 @@ Backlog short: 4 [READY] of 10. Six [READY] items moved into the lanes this run.
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 95 M2-STG-03c | VERIFIED -> DONE 83a2916 | diff = m-hazards button in the Stage row, refreshMenu label, MENU_ITEMS.menu after m-stage, bindTap toggle; no test-only reads; section 296 promoted; 880/880 |
+| 98 M2-STG-02b | VERIFIED -> DONE 2b2b0ab | diff = the one storyheights line gets plats[3] {dx 599.12, dy -40, w 70, motion {ax 0, ay 120, period 1080}}; no test-only reads; section 300 promoted; 880/880 |
 | 94 M2-STG-03b | VERIFIED -> DONE 5aa9f59 | diff = wind data on dreamfields, hazards boolean in sanitizeSettings, stepWind (off by default, +-1.2 per update in last 240 of 1200), call before players step; no test-only reads; section 293 promoted; 878/878 |
 | 97 M2-MECH-02b | VERIFIED -> DONE dd18cb4 | diff = absorbable default, projectileClashes gate + absorber line (hp - dmg*absorb, min 0, projectile removed); no test-only reads; section 304 promoted |
 | 92 M2-MECH-02a | VERIFIED -> DONE 6b313db | diff = exactly the 3 specified blocks in projectileClashes (factor from defs[k].reflect, `return true`, clank now needs q.clanks), no test-only reads; section 303 promoted to check() |
@@ -21,7 +23,7 @@ Backlog short: 4 [READY] of 10. Six [READY] items moved into the lanes this run.
 | Drafts | M2-STG-05c -> Backlog 161 (rewritten: all 4 forms + rebuild); M2-STG-07a REJECTED (cars at track height, spawns on the track; Train Top needs several solid bodies -> deps M2-STG-08) | see proposals/done/ and proposals/rejected/ |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 94 (M2-STG-03b) -> 95 (M2-STG-03c, After 94) -> 96 (M2-STG-06b, After 95); Lucas = 97 (M2-MECH-02b), 98 (M2-STG-02b), 99 (M3-ART-04b), all `After: none`; Harper = drafting (see "Next for Harper to draft"). The spec text of 94-99 is the Backlog entry named in each item (146, 147, 159, 158, 154, 130 below), unchanged. Items 1-93 are DONE and verified: do not resubmit them. Grok creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = 96 (M2-STG-06b, After none: items 94, 95 are DONE); Lucas = 99 (M3-ART-04b, After none) (items 97, 98 DONE); Harper = drafting (see "Next for Harper to draft"). The spec text of 94-99 is the Backlog entry named in each item (146, 147, 159, 158, 154, 130 below), unchanged. Items 1-93 are DONE and verified: do not resubmit them. Grok creates every edits/ and proposals/ file, one at a time.
 Base: b2f9833 (every SEARCH text of items 94-99 and of [READY] 161-164 was checked with `grep -cF` at b2f9833: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: Benjamin's 94 = item 77's dreamfields line (index-01), sanitizeSettings (index-08), above `function simStep() {` and below simStep's `stepPlatforms();` line (index-10); 95 = title Stage row markup (index-01), refreshMenu / MENU_ITEMS.menu / the m-shake bindTap (index-12); 96 = above `const STAGE_KEYS` (index-01), above `function simStep() {` and below `projectileHits();` (index-10), render's projectiles line (index-11). Lucas's 97 = spawnProjectile / projectileClashes (index-05); 98 = the storyheights line (index-01); 99 = KEYS markup (index-01), refreshControls (index-06), c-autoLC bindTap / MENU_ITEMS.controls / loop (index-12), lowQuality (index-08). No two items share a SEARCH text except 94 / 96 (`function simStep() {`, both insert above it). Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes), G6 (no Math.random in new sim code). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
@@ -619,7 +621,7 @@ How to write the SEARCH texts: every SEARCH text below is quoted exactly from in
 ### 94. M2-STG-03b: Dream Fields wind, only with settings.hazards (ROADMAP M2-STG-03, part b; spec text = Backlog 146 below; section 293)
 - Lane: Benjamin | After: none (M2-STG-03a is DONE 16e0c9b; edit sites listed in the Base line)
 - Change / Pitfall / Done when: as Backlog 146 below (4 blocks).
-### 95. M2-STG-03c: a "Hazards" button on the title (ROADMAP M2-STG-03, part c; spec text = Backlog 147 below; section 296)
+### 95. M2-STG-03c: DONE 83a2916 (verified; do not resubmit) - a "Hazards" button on the title (ROADMAP M2-STG-03, part c; spec text = Backlog 147 below; section 296)
 - Lane: Benjamin | After: M2-STG-03b (it toggles item 94's setting)
 - Change / Pitfall / Done when: as Backlog 147 below.
 ### 96. M2-STG-06b: Crane Yard's wrecking ball (ROADMAP M2-STG-06, part b; spec text = Backlog 159 below; section 305)
@@ -628,7 +630,7 @@ How to write the SEARCH texts: every SEARCH text below is quoted exactly from in
 ### 97. M2-MECH-02b: an absorber hitbox (ROADMAP M2-MECH-02, part b; spec text = Backlog 158 below; section 304)
 - Lane: Lucas | After: none (item 92, whose lines blocks 2 and 3 quote, is DONE 6b313db; edit sites spawnProjectile / projectileClashes, view/index-05.txt: no other open item touches them)
 - Change / Pitfall / Done when: as Backlog 158 below (3 blocks).
-### 98. M2-STG-02b: Randall, the moving cloud beside Story Heights' right edge (ROADMAP M2-STG-02, part b; spec text = Backlog 154 below; section 300)
+### 98. M2-STG-02b: DONE 2b2b0ab (verified; do not resubmit) - Randall, the moving cloud beside Story Heights' right edge (ROADMAP M2-STG-02, part b; spec text = Backlog 154 below; section 300)
 - Lane: Lucas | After: none (M2-STG-02a is DONE 08f4747; edit site: the storyheights line only, view/index-01.txt: no other open item touches it)
 - Change / Pitfall / Done when: as Backlog 154 below (1 block).
 ### 99. M3-ART-04b: the KEYS-screen quality button and "auto" quality (ROADMAP M3-ART-04, part b; spec text = Backlog 130 below; section 275)

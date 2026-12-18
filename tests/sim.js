@@ -8372,7 +8372,7 @@ function stageFacts(key, fuzzSeed) {
       return { t0, t1, t2, on, off, saved, at: i, after: menu[i - 1] };
     } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; }
   });
-  todo('M2-STG-03c: the title button m-hazards reads "Hazards: Off" by default; a tap sets settings.hazards true, reads "Hazards: On" and is saved in sm.settings (hazards true); a second tap turns it off ("Hazards: Off"); it is in MENU_ITEMS.menu right after m-stage',
+  check('M2-STG-03c: the title button m-hazards reads "Hazards: Off" by default; a tap sets settings.hazards true, reads "Hazards: On" and is saved in sm.settings (hazards true); a second tap turns it off ("Hazards: Off"); it is in MENU_ITEMS.menu right after m-stage',
     !!R && R.t0 === 'Hazards: Off' && R.t1 === 'Hazards: On' && R.on === true && R.saved === true && R.t2 === 'Hazards: Off' && R.off === false && R.at > 0 && R.after === 'm-stage', JSON.stringify(R));
 }
 
@@ -8476,7 +8476,7 @@ const callersAtHead = mathCallers();
     }
     return { d3: JSON.stringify(D.plats[3]), soft: !!C.soft, gap: +(C.x0 - (m.x + m.w)).toFixed(6), dyc: +(C.y0 - m.y).toFixed(6), err: +err.toFixed(6), moved, air, feet: +feet.toFixed(6), lo: +lo.toFixed(2), hi: +hi.toFixed(2), sane: Number.isFinite(a.x + a.y) };
   });
-  todo('M2-STG-02b: STAGES.storyheights.plats[3] = { dx 599.12, dy -40, w 70, motion { ax 0, ay 120, period 1080 } } (Randall, a soft platform 10 right of the right edge, centre 40 below the top); over 1080 updates its y = y0 + 120 sin(2 PI matchFrames / 1080) (|err| < 1e-6, x fixed), the other 3 platforms stay still, and P1 standing on it rides it the whole loop (on the ground all 1080 updates, feet on it)',
+  check('M2-STG-02b: STAGES.storyheights.plats[3] = { dx 599.12, dy -40, w 70, motion { ax 0, ay 120, period 1080 } } (Randall, a soft platform 10 right of the right edge, centre 40 below the top); over 1080 updates its y = y0 + 120 sin(2 PI matchFrames / 1080) (|err| < 1e-6, x fixed), the other 3 platforms stay still, and P1 standing on it rides it the whole loop (on the ground all 1080 updates, feet on it)',
     !!R && !R.missing && R.d3 === JSON.stringify({ dx: 599.12, dy: -40, w: 70, motion: { ax: 0, ay: 120, period: 1080 } }) && R.soft && R.gap === 10 && R.dyc === 40
       && R.err < 1e-6 && R.moved === 0 && R.air === 0 && R.feet < 1e-6 && R.sane, JSON.stringify(R));
 }

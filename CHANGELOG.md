@@ -1,3 +1,9 @@
+## 2026-12-18T04:45:00-06:00 [REVIEW] verify run, reviewed f731d18
+- Health OK (index.html 3712 lines, check.sh OK); no DEV_RULES violations (commits since 1995a0a: apply-edits, edits submissions, state only).
+- Tests 880/880 after promotion; 6 TODO-FAIL left (M3-ART-04b, M2-STG-06b assigned; M2-STG-05c, M4-DET-02a-c [READY]).
+- VERIFIED: M2-STG-03c (83a2916, Hazards button) and M2-STG-02b (2b2b0ab, Randall platform); diffs match the spec, no test-only code; sections 296 / 300 promoted to check(), pass-order lines dropped, ROADMAP M2-STG-02 and M2-STG-03 marked complete.
+- No rejected edit files. Both lanes still hold an open item (Benjamin 96, Lucas 99), so no Backlog item moved; [READY] count stays 4; M2-STG-06b's After set to none in pass-order.
+
 ## 2026-12-18T04:15:47-06:00 [IMPLEMENT] M2-STG-02b
 - Added 4th soft platform Randall on Story Heights: dx 599.12, dy -40, w 70, motion {ax:0, ay:120, period:1080}
 - Vertical sine motion +-120 on 1080-update cycle
