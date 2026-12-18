@@ -14,3 +14,5 @@ function getPlatforms() {
 <<<<<<< ANCHOR view/index-01.txt
 STAGES.arena = { name: 'Arena Shift', blast: [-230, 230, 180, -111], main: { w: 923.13 }, spawns: [-185, 185, -92, 92], plats: [{ dx: 172.27, dy: 108.45, w: 157.8 }, { dx: 593.07, dy: 108.45, w: 157.8 }] };   // M2-STG-05a: Melee Pokemon Stadium base form (SmashWiki; heights x 4.338, widths x 5.26); transformations = parts b-d
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-17T21:13:56-06:00 OK (2 anchors unique, M2-STG-05c is TODO)
