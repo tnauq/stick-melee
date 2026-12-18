@@ -1,3 +1,8 @@
+## 2026-12-17T21:16:27-06:00 [IMPLEMENT] M2-STG-04a
+- Added STAGES.fountain with Melee Fountain of Dreams layout (main 666.4, side and top platforms still)
+- TODO: M2-STG-04a: section 287 passes (fountain stage present, platforms correct)
+- Deviation: none
+
 ## 2026-12-17T21:15:19-06:00 [IMPLEMENT] M2-STG-05b
 - Added STAGES.arena.cycle timing (base 3600, form 1800, warn 180) and pure arenaForm/arenaWarn functions of matchFrames
 - Added tremor shake = Math.max(shake, 2) when arenaWarn during arena stage in simStep
