@@ -8780,7 +8780,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const src = ['simStep', 'koEffects', 'applyHit'].map(f => String(tryVal(() => boot().opt(f)) || '')).join('\n');
     return { on: run(true, 'normal'), off: run(false, 'normal'), flOff: run(true, 'off'), clean: !/screenFlash\s*(=[^=]|--)|impactT\s*(=[^=]|--)|lastFlashF\s*=[^=]/.test(src) };
   });
-  todo('M4-DET-02e: with PRESENT.on false a KO leaves screenFlash 0 and lastFlashF unset and a strong fsmash hit (P2 at 150 %) leaves impactT 0; with presentation on screenFlash is 12 after the KO update and 11 after the next, and the hit gives impactT 2; flashes "off" gives no flash; simStep, koEffects and applyHit no longer write screenFlash, impactT or lastFlashF',
+  check('M4-DET-02e: with PRESENT.on false a KO leaves screenFlash 0 and lastFlashF unset and a strong fsmash hit (P2 at 150 %) leaves impactT 0; with presentation on screenFlash is 12 after the KO update and 11 after the next, and the hit gives impactT 2; flashes "off" gives no flash; simStep, koEffects and applyHit no longer write screenFlash, impactT or lastFlashF',
     !!R && R.off.sf1 === 0 && R.off.sf2 === 0 && R.off.lf === 'none' && R.off.imp === 0 && R.off.hit
       && R.on.sf1 === 12 && R.on.sf2 === 11 && R.on.lf === 'set' && R.on.imp === 2 && R.flOff.sf1 === 0 && R.flOff.imp === 0 && R.clean, JSON.stringify(R));
 }
@@ -8971,7 +8971,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     return { cases, loaded, savedOk, corrupt, saveKept, written, ok, imported, max: g0.opt('PROFILE_MAX') };
   });
   if (prevLS === undefined) delete globalThis.localStorage; else globalThis.localStorage = prevLS;
-  todo('M3-SAVE-01c: PROFILE_MAX 10; sanitizeProfiles("x") = []; " ann " zip with a 1p attack binding -> { name "ANN", fighter "zip", bindings { 1p { attack [KeyQ] } } }; empty, 9+ character and "<" names and null entries are dropped, an unknown fighter becomes stick, "OK" after "ok" is a duplicate; 14 entries -> 10; sm.profiles loads at start and a corrupt sm.save does not touch it (nor settings); a corrupt sm.profiles gives [] and keeps sm.save and settings; writeProfiles saves; importSave reloads profiles',
+  check('M3-SAVE-01c: PROFILE_MAX 10; sanitizeProfiles("x") = []; " ann " zip with a 1p attack binding -> { name "ANN", fighter "zip", bindings { 1p { attack [KeyQ] } } }; empty, 9+ character and "<" names and null entries are dropped, an unknown fighter becomes stick, "OK" after "ok" is a duplicate; 14 entries -> 10; sm.profiles loads at start and a corrupt sm.save does not touch it (nor settings); a corrupt sm.profiles gives [] and keeps sm.save and settings; writeProfiles saves; importSave reloads profiles',
     !!R && R.max === 10 && R.cases.bad === '[]' && R.cases.one === '[{"name":"ANN","fighter":"zip","bindings":{"1p":{"attack":["KeyQ"]}}}]'
       && R.cases.junk === '[{"name":"OK","fighter":"stick","bindings":{}}]' && R.cases.max === 10 && R.loaded === '[{"name":"BEN","fighter":"brick","bindings":{}}]' && R.savedOk
       && R.corrupt === '[]' && R.saveKept && /"NEW"/.test(R.written || '') && R.ok === true && R.imported === '[{"name":"IMP","fighter":"stick","bindings":{}}]', JSON.stringify(R));

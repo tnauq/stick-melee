@@ -1,3 +1,9 @@
+## 2026-12-18T13:45:00-06:00 [REVIEW] verify run, reviewed 11bb796
+- Health OK (index.html 3776 lines), tests 891/891 (TODO 0/9); no DEV_RULES violations, no rejected edit files.
+- Verified: M4-DET-02e (cca0283) and M3-SAVE-01c (e502844): diffs match spec, no test-only code; sections 312 and 321 promoted to check(), pass-order lines dropped, ROADMAP statuses updated.
+- Moved from Backlog: M4-DET-02f -> Benjamin (item 174), M3-UI-08a -> Lucas (item 166); all anchors occur once, TODO lines TODO-FAIL.
+- [READY] left: 7 (M2-MECH-03a, M2-ITM-00b-f, M2-STG-08b) - spec run tops up.
+
 ## 2026-12-18T13:16:23-06:00 [IMPLEMENT] M3-SAVE-01c
 - sanitizeProfiles: validates and sanitizes up to 10 unique named profiles from sm.profiles
 - writeProfiles: persists profiles to localStorage
