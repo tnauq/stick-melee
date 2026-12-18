@@ -1,3 +1,8 @@
+## 2026-12-18T06:35:00-06:00 [REVIEW] verify run, reviewed 5a12475
+- Health OK, tests 881/881 (5 TODO-FAIL as expected), 0 verified, no DEV_RULES violations.
+- Rejected edits/rejected/20261218-122102-M4-DET-02a.md: reviewer-side, test 240 (M3-A11Y-02a) read the camera shake after koEffects without presentEvents(); fixed in tests/sim.js; checked on a scratch copy: the edit applies, 881/881, M4-DET-02a TODO-PASS. Resubmit unchanged.
+- Lanes full (Benjamin M4-DET-02a, Lucas M3-ART-04b); no Backlog moves; [READY] count 4.
+
 ## 2026-12-18T05:45:00-06:00 [REVIEW] verify run, reviewed a56f525
 - Health OK (index.html 3726 lines, no DEV_RULES violations); tests 881/881.
 - VERIFIED M2-STG-06b (eb82152): matches spec, no test-only reads; section 305 promoted to check(), dropped from pass-order, ROADMAP M2-STG-06 DONE.

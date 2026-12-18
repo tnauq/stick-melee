@@ -6997,7 +6997,7 @@ function acLandAt(fighter, move, L, heavy = false) {
       g.opt('applyHit')(a, v, 10, 160, 45, 0); return g.opt('impactT'); };
     out.impact = { normal: imp('normal'), off: imp('off') };
     const camOff = pct => { const tf = []; const g = boot(1280, 720, { transforms: tf }); g.settings.shake = pct; ground(g); g.render(); const t0 = tf.slice(); tf.length = 0;
-      g.opt('koEffects')(p(g, 1)); g.render();   // same camera, same state except the KO shake: the largest change of any setTransform offset
+      g.opt('koEffects')(p(g, 1)); tryVal(() => g.opt('presentEvents')()); g.render();   // same camera, same state except the KO shake: the largest change of any setTransform offset
       return tf.length === t0.length ? +Math.max(...tf.map((a, i) => Math.hypot(a[4] - t0[i][4], a[5] - t0[i][5]))).toFixed(3) : null; };
     out.cam = { s100: camOff(100), s0: camOff(0) };
     return out;
