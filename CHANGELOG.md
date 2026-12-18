@@ -1,3 +1,10 @@
+## 2026-12-17T22:45:00-06:00 [REVIEW] verify run, reviewed 9d1dc32
+- Health OK (index.html 3698 lines, no DEV_RULES violations); tests 874/874.
+- VERIFIED: M4-DET-01d (8fd964b) and M2-STG-04b (3a121c3); diffs match spec, no test-only code; TODO lines promoted to check(), pass-order lines dropped, ROADMAP DONE.
+- Rejected edit files: none.
+- Moved from Backlog (anchors checked once each, TODO-FAIL, guards pass): 157 M2-MECH-02a -> item 92 (Benjamin), 160 M2-ENG-03g -> item 93 (Lucas). None found stale.
+- [READY] left: 6 of 10; spec run should top off. Proposal M2-STG-05c waits for spec review.
+
 ## 2026-12-17T22:17:36-06:00 [IMPLEMENT] M4-DET-01d
 - cpuThink's last 13 Math.random calls (grab through L-cancel) replaced with cpuRand(c)
 - TODO: section 299's M4-DET-01d: TODO line passes

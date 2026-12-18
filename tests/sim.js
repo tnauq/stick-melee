@@ -8275,7 +8275,7 @@ function stageFacts(key, fuzzSeed) {
     }
     return { m0: JSON.stringify(D.plats[0].motion), m1: JSON.stringify(D.plats[1].motion), m2: D.plats[2].motion || null, err: +err.toFixed(6), topErr, minGap: +minGap.toFixed(3), air, feet: +feet.toFixed(6) };
   });
-  todo('M2-STG-04b: STAGES.fountain side platforms carry motion { ax 0, ay 43.4, period 600, phase 0 } and { ax 0, ay 43.4, period 600, phase Math.PI } (top platform none); stepPlatforms adds motion.phase (default 0) inside the sine: over 1200 updates the left one sits at y0 + 43.4 sin(2 PI matchFrames / 600) and the right one at y0 + 43.4 sin(... + PI) (|err| < 1e-6, x fixed), the top one stays still, neither comes closer than 43.4 to the main stage top, and P1 standing on the left one rides it (on the ground all 1200 updates, feet on it)',
+  check('M2-STG-04b: STAGES.fountain side platforms carry motion { ax 0, ay 43.4, period 600, phase 0 } and { ax 0, ay 43.4, period 600, phase Math.PI } (top platform none); stepPlatforms adds motion.phase (default 0) inside the sine: over 1200 updates the left one sits at y0 + 43.4 sin(2 PI matchFrames / 600) and the right one at y0 + 43.4 sin(... + PI) (|err| < 1e-6, x fixed), the top one stays still, neither comes closer than 43.4 to the main stage top, and P1 standing on the left one rides it (on the ground all 1200 updates, feet on it)',
     !!R && !R.missing && R.m0 === JSON.stringify({ ax: 0, ay: 43.4, period: 600, phase: 0 }) && R.m1 === JSON.stringify({ ax: 0, ay: 43.4, period: 600, phase: Math.PI }) && R.m2 === null
       && R.err < 1e-6 && R.topErr === 0 && R.minGap >= 43.4 - 1e-6 && R.air === 0 && R.feet < 1e-6, JSON.stringify(R));
 }
@@ -8545,7 +8545,7 @@ const callersAtHead = mathCallers();
     for (let i = 0; i < 1800; i++) { if (i % 3 === 0) for (const k of K) { ks = lcg(ks); g.keys[k] = ks / 4294967296 < 0.2; } for (let e = 0; e < extra; e++) Math.random(); g.update(); if (g.state() === 'gameOver') break; }
     seed = seedSave; return snap(g); });
   const same = run(0) === run(3), by = callersAtHead, sim = Object.keys(by).filter(k => !/^(restartMatch|wallT|ceilT|\?)$/.test(k));
-  todo('M4-DET-01d: cpuThink\'s last 8 pieces (grab, shield option, cstick, attack, attack choice, shield up / down, L-cancel) draw cpuRand(c); in a 3000-update level-9 CPU match only restartMatch calls Math.random; two 1800-update level-9 matches from the same seed and keys, one with 3 extra Math.random draws before every update, end in the same state',
+  check('M4-DET-01d: cpuThink\'s last 8 pieces (grab, shield option, cstick, attack, attack choice, shield up / down, L-cancel) draw cpuRand(c); in a 3000-update level-9 CPU match only restartMatch calls Math.random; two 1800-update level-9 matches from the same seed and keys, one with 3 extra Math.random draws before every update, end in the same state',
     D.done === D.of && same && sim.length === 0, JSON.stringify({ D, same, by }));
 }
 
