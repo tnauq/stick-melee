@@ -8742,7 +8742,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const out = {}; for (const on of [true, false]) out[on ? 'on' : 'off'] = { n: run(on, 'nspecial'), s: run(on, 'sspecial'), d: run(on, 'dspecial'), da: run(on, 'dspecial', true) };
     return out;
   });
-  todo('M4-DET-02c: with PRESENT.on false nspecial, sspecial and dspecial (grounded and aerial) add nothing to effects; with presentation on nspecial still shows a ring, sspecial a streak, the grounded dspecial a shock and the aerial one a vstreak',
+  check('M4-DET-02c: with PRESENT.on false nspecial, sspecial and dspecial (grounded and aerial) add nothing to effects; with presentation on nspecial still shows a ring, sspecial a streak, the grounded dspecial a shock and the aerial one a vstreak',
     !!R && Object.values(R.off).every(v => v === '') && /ring/.test(R.on.n) && /streak/.test(R.on.s) && /shock/.test(R.on.d) && /vstreak/.test(R.on.da), JSON.stringify(R));
 }
 

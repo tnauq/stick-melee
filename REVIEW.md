@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: 4022b72   Review time: 2026-12-18T08:34:00-06:00   Run: spec
+Reviewed commit: 20b571c   Review time: 2026-12-18T09:40:00-06:00   Run: verify
 Last spec run: 4022b72
 Health: OK (index.html 3742 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 885/885 (node tests/sim.js; TODO 0/15: the 5 assigned items 103-107 and the 10 [READY] items show TODO-FAIL until they land)
+Tests: 886/886 (node tests/sim.js; TODO 0/14: the 5 assigned items 103-107 and the 10 [READY] items show TODO-FAIL until they land)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 6/71, M3 5/64, M4 2/34, M5 1/18, P 0/10 (M2-STG-05 parts a-c done, part d waits on M2-STG-08; M4-DET-02 parts a-b done)
 DEV_RULES violations since 63dcef5: none (75b22b5, 76e7af3 via apply-edits; 8ef4b2d / 7d07824 implementer submissions creating edits/ files only; other commits state / edits only; index.html 3739 -> 3742 lines).
 Rejected edit files: none since 63dcef5.
@@ -14,12 +14,13 @@ Drafts: none waiting (Harper idle in the last implementer run: 0 of 1 drafts).
 | --- | --- | --- |
 | 101 M2-STG-05c | VERIFIED -> DONE 76e7af3 | diff = exactly the 5 specified blocks (STAGES.arena plats with form tags, stageForm, getPlatforms form filter, stepPlatforms rebuild + onPlat -1); no test-only reads; section 307 promoted; 885/885 |
 | 102 M4-DET-02b | VERIFIED -> DONE 75b22b5 | diff = the 6 specified effects.push -> emit('fx') (applyASDI tech ring, shieldBreak ring, onLand's 2 tech rings and stomp shock, koEffects koblast); no test-only reads; section 309 promoted |
+| 103 M4-DET-02c | VERIFIED -> DONE ca23d42 | diff = exactly the 4 specified effects.push -> emit('fx') (ring, streak, shock, vstreak); no test-only reads; section 310 promoted to check(); 886/886 |
 | Backlog 164 | MOVED -> item 103 (Benjamin) | all 4 SEARCH texts once each at 4022b72 (`grep -cF`); section 310 TODO-FAIL |
 | New | items 104-105 (Benjamin, M4-DET-02d/e), 106-107 (Lucas, M2-ITM-00a, M2-STG-08a); [READY] 165-174 | sections 311-324, every TODO line measured TODO-FAIL at 4022b72; every SEARCH text checked with `grep -cF` (once) or quotes the item it comes after |
 | Tests | sections 240 (flash starts, peak alpha, impact frame) call presentEvents() after a direct koEffects / applyHit call | needed by item 105 (the flash becomes an event); passes at 4022b72 |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 103 -> 104 -> 105 (M4-DET-02c -> 02d -> 02e); Lucas = 106, 107 (M2-ITM-00a, M2-STG-08a, both `After: none`, independent: their edit sites overlap no other item of the pass). Harper = drafting (see "Next for Harper to draft"). Items 1-102 are DONE and verified: do not resubmit them. Grok creates every edits/ and proposals/ file, one at a time.
+Lanes: Benjamin = 104 -> 105 (M4-DET-02d -> 02e; 103 DONE ca23d42); Lucas = 106, 107 (M2-ITM-00a, M2-STG-08a, both `After: none`, independent: their edit sites overlap no other item of the pass). Harper = drafting (see "Next for Harper to draft"). Items 1-102 are DONE and verified: do not resubmit them. Grok creates every edits/ and proposals/ file, one at a time.
 Base: 4022b72 (every SEARCH text of items 103-107 and of [READY] 165-174 was checked with `grep -cF` at 4022b72: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: Benjamin's 103 = simStep's B-move effect block (index-10); 104 = simStep's tail (index-10) and presentEvents (index-09); 105 = applyHit's impact line (index-05), koEffects / presentEvents (index-09), simStep's 2 countdown lines (index-10). Lucas's 106 = above `const KO_CREDIT_FRAMES` (index-05), sanitizeSettings (index-08), the `stepProjectiles();` line (index-10), restartMatch's first line and render's `drawEffects();` (index-11); 107 = WALL_BOUNCE line and getPlatforms (index-01), simStep's ground check (index-10), render's platform fillRect (index-11). No two items share a SEARCH text. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes), G6 (no Math.random in new sim code). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped

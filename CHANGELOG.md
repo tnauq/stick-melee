@@ -1,3 +1,9 @@
+## 2026-12-18T09:40:00-06:00 [REVIEW] verify run, reviewed 20b571c
+- Health OK (index.html 3742 lines, check.sh OK); no DEV_RULES violations; no rejected edit files.
+- Tests 886/886 (todo 0/14).
+- VERIFIED item 103 M4-DET-02c (ca23d42): the 4 specified emit('fx') swaps, section 310 promoted to check(), pass-order line dropped, 02d now independent of 02c.
+- No refill needed (Benjamin 02d/02e, Lucas 00a/08a still open); [READY] count stays 10.
+
 ## 2026-12-18T09:22:10-06:00 [IMPLEMENT] M4-DET-02c
 - specials' ring / streak / shock / vstreak effects go through emit('fx')
 - TODO: M4-DET-02c:
