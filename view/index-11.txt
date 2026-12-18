@@ -1,3 +1,15 @@
+function stepWind() {   // M2-STG-03b (exact name): a stage's wind blows only with settings.hazards; a pure function of matchFrames
+  const W = settings.hazards === true && STAGES[currentStage] && STAGES[currentStage].wind; if (!W) return;
+  if (matchFrames % W.every < W.every - W.dur) return;
+  const dir = Math.floor(matchFrames / W.every) % 2 === 0 ? 1 : -1;
+  players.forEach(p => { if (p.stocks > 0 && !p.ledge && !(p.action && p.action.type === 'grabbed')) p.x += dir * W.push; });
+}
+function wreckingBall(mf) {   // M2-STG-06b (exact name): the ball's centre and radius, a pure function of matchFrames; null when it is not out
+  const B = currentStage === 'craneyard' && settings.hazards === true && STAGES.craneyard.ball; if (!B) return null;
+  const t = mf % B.every - (B.every - B.dur); if (t < 0) return null;
+  const m = platforms[0], dir = Math.floor(mf / B.every) % 2 === 0 ? 1 : -1, th = -dir * B.amp * Math.cos(Math.PI * t / B.dur);
+  return { x: m.x + m.w / 2 + B.len * Math.sin(th), y: m.y - B.pivot + B.len * Math.cos(th), r: B.r };
+}
 function hazardHits() {   // M2-STG-06b (exact name): the wrecking ball hits every player it touches; no KO credit (owner -1)
   const b = wreckingBall(matchFrames), B = STAGES.craneyard.ball; if (!b) return;
   players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.hitstun > 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(b.x, b.y, b.r, hurtCapsule(op))) return;

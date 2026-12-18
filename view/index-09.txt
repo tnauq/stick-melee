@@ -1,3 +1,18 @@
+const CPU_LEVELS = [
+  { name: 'Easy',   aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35, di: false },
+  { name: 'Normal', aggro: 1.0, tech: 0.5,  grab: 0.15, shield: 1.0, recoverFail: 0,    di: false },
+  { name: 'Hard',   aggro: 1.7, tech: 0.9,  grab: 0.3,  shield: 1.4, recoverFail: 0,    di: true },
+];
+const CPU_DD = [0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85], DD_MIN = 40, DD_COOL = 90;   // M1-CPU-04b: dash-dance dice by level, shortest window, cooldown in updates (estimates, GDD deviations)
+const CPU_ANCHORS = [
+  { aggro: 0.3, tech: 0.05, grab: 0.02, shield: 0.3, recoverFail: 0.5 },
+  { aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35 },
+  { aggro: 1.0, tech: 0.5,  grab: 0.15, shield: 1.0, recoverFail: 0 },
+  { aggro: 1.7, tech: 0.9,  grab: 0.3,  shield: 1.4, recoverFail: 0 },
+  { aggro: 2.2, tech: 1.0,  grab: 0.4,  shield: 1.6, recoverFail: 0 },
+];
+const CPU_LEVELS10 = [];
+const CPU_HOG = [0, 0, 0, 0, 0, 0.3, 0.45, 0.6, 0.75, 0.9], HOG_DRIFT = 12;   // M1-CPU-06a: hog dice per opponent recovery by level; updates of drift back after running off (estimates, GDD deviations)
 const CPU_DTCOMBO = [0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0.9], DTC_LO = 25, DTC_HI = 50, DTC_RANGE = { stick: { stick: 50, brick: -1, zip: 75 }, brick: { stick: -1, brick: -1, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };   // M1-CPU-07b: down-throw follow-up dice per grab by level; target percent range (estimates, GDD deviations) M1-CPU-07c: DTC_RANGE[thrower][victim] = highest percent
 for (let n = 1; n <= 10; n++) {
   const anchors = [1,2,5,8,10];
@@ -235,21 +250,3 @@ function suddenDeath() {
   suddenDeathMsgT = 90;
 }
 
-let simEvents = [];
-const PRESENT = { on: true };
-function emit(type, ...args) { simEvents.push([type, args]); }
-const FX_KINDS = { clank: { dur: 12, color: '#fff', r: 26 }, ripple: { dur: 14, color: '#9cf', r: 36 }, rays: { dur: 16, color: '#fff', r: 60 }, star: { dur: 10, color: '#fff', r: 16 } };   // M3-ART-02a (exact name; sizes estimate, GDD deviations)
-function presentEvents() {
-  const ev = simEvents; simEvents = [];
-  if (!PRESENT.on) return;
-  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
-  for (const [type, args] of ev) {
-    if (type === 'sfx') SFX[args[0]](...args.slice(1));
-    else if (type === 'music') MUSIC[args[0]](...args.slice(1));
-    else if (type === 'particles') spawnParticles(...args);
-    else if (type === 'blood') spawnBlood(...args);
-    else if (type === 'shake') shake = Math.max(shake, args[0]);   // M4-DET-02a
-    else if (type === 'flash') { const fm = flashMode(), ok = fm !== 'off' && !(fm === 'reduced' && frame - lastFlashF < 20); if (args[0] === 'screen') screenFlash = ok ? 12 : 0; else if (ok) impactT = 2; if (ok) lastFlashF = frame; }   // M4-DET-02e: full-screen flashes are presentation (M3-A11Y-02a rules)
-    else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a
-  }
-}
