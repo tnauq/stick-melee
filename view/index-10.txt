@@ -52,6 +52,17 @@ function stepWind() {   // M2-STG-03b (exact name): a stage's wind blows only wi
   const dir = Math.floor(matchFrames / W.every) % 2 === 0 ? 1 : -1;
   players.forEach(p => { if (p.stocks > 0 && !p.ledge && !(p.action && p.action.type === 'grabbed')) p.x += dir * W.push; });
 }
+function wreckingBall(mf) {   // M2-STG-06b (exact name): the ball's centre and radius, a pure function of matchFrames; null when it is not out
+  const B = currentStage === 'craneyard' && settings.hazards === true && STAGES.craneyard.ball; if (!B) return null;
+  const t = mf % B.every - (B.every - B.dur); if (t < 0) return null;
+  const m = platforms[0], dir = Math.floor(mf / B.every) % 2 === 0 ? 1 : -1, th = -dir * B.amp * Math.cos(Math.PI * t / B.dur);
+  return { x: m.x + m.w / 2 + B.len * Math.sin(th), y: m.y - B.pivot + B.len * Math.cos(th), r: B.r };
+}
+function hazardHits() {   // M2-STG-06b (exact name): the wrecking ball hits every player it touches; no KO credit (owner -1)
+  const b = wreckingBall(matchFrames), B = STAGES.craneyard.ball; if (!b) return;
+  players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.hitstun > 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(b.x, b.y, b.r, hurtCapsule(op))) return;
+    queueHit(projHitter({ owner: -1, x: b.x, y: b.y, vx: op.x - b.x }), op, B.dmg, B.bkb, B.angle, B.kbg); });
+}
 function simStep() {
   frame++;
   if (suddenDeathMsgT > 0) suddenDeathMsgT--;
@@ -285,6 +296,7 @@ function simStep() {
   projectileClanks();   // M2-ENG-03c: projectile vs projectile first
   projectileClashes();   // M2-ENG-03f: projectile vs melee hitboxes, after projectile vs projectile
   projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied
+  hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits
   for (const e of hitEvents.splice(0)) applyHit(e.attacker, e.victim, ...e.rest);   // M1-ATK-10: every hit of this update lands, whatever the slot order
   if (gameMode !== 'training' && matchState === 'playing') {
     const out = players.filter(q => q.stocks <= 0).length;
