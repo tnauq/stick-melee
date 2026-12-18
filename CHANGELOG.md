@@ -1,3 +1,8 @@
+## 2026-12-18T08:29:27-06:00 [IMPLEMENT] M4-DET-02b
+- Sim ring, shock and KO-blast effects now emit('fx') instead of pushing to effects (presentation).
+- TODO: M4-DET-02b: TODO line passes (section 309).
+- Deviation: none
+
 ## 2026-12-18T07:50:00-06:00 [REVIEW] verify run, reviewed 63dcef5
 - Health OK (REVIEWER=1 check.sh; index.html 3739 lines at 8c10f53, 3738 at 3b40c02); no DEV_RULES violations; tests 883/883.
 - VERIFIED: M3-ART-04b DONE 3b40c02 (section 275 promoted), M4-DET-02a DONE 8c10f53 (section 308 promoted); pass-order lines dropped; no test-only reads.

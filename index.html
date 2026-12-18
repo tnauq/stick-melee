@@ -1096,7 +1096,7 @@ function applyASDI(p) {
     const dir = Math.sign((p.input && p.input.move) || 0);
     if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
     emit('sfx', 'tech');
-    effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
+    emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });   // M4-DET-02b: effects come from presentation
   }
 }
 function staledDamage(p, move, dmg) {
@@ -1928,7 +1928,7 @@ function shieldBreak(p) {
   emit('sfx', 'shieldBreak');
   startAction(p, 'shieldbreak', { dur: Math.max(0, 400 - Math.floor(p.hp)) + 90 });   // M0-DEF-01b: Melee (400 - %) + 90
   p.shieldHP = 0; p.vy = -9; p.onGround = false;
-  effects.push({ kind: 'ring', x: p.x, y: p.y - 20, t: 0, dur: 18, color: '#0ff', r: 20 });
+  emit('fx', 'ring', p.x, p.y - 20, { dur: 18, color: '#0ff', r: 20 });   // M4-DET-02b
 }
 
 // Advance a player's action by one frame. Returns true if the action fully controls position (skip physics).
@@ -2090,7 +2090,7 @@ function onLand(p, was) {
           if (tt === 'none') { p.vx *= 0.3; startAction(p, 'knockdown'); emit('shake', 3); return; }
           const d = tt === 'left' ? -1 : tt === 'right' ? 1 : 0;
           if (d) startAction(p, 'techroll', { dir: d }); else startAction(p, 'tech');
-          emit('sfx', 'tech'); effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
+          emit('sfx', 'tech'); emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });
           return;
         }
         if (p.stats) p.stats.techTry++;   // M3-STAT-01d: a tumble landing (the training Tech option returned above)
@@ -2101,7 +2101,7 @@ function onLand(p, was) {
       p.hitstun = 0; p.techT = 0;
       if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
       emit('sfx', 'tech');
-      effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
+      emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });   // M4-DET-02b
     } else {
       p.hitstun = 0; p.vx *= 0.3;
       startAction(p, 'knockdown');
@@ -2120,7 +2120,7 @@ function onLand(p, was) {
     if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; if (p.stats) p.stats.lcOk++; if (gameMode === 'training' && !isCpu(p)) training.lc.ok++; emit('sfx', 'lcancel'); }
     else if (settings.autoLCancel && !isCpu(p)) lag = Math.ceil(lag / 2);   // M3-A11Y-04b: assisted, no flash / sound / count; Competitive turns it off (M3-RULE-01)
     startAction(p, 'landing', { dur: lag });
-    if (stomp) effects.push({ kind: 'shock', x: p.x, y: p.y + 40, t: 0, dur: 16, color: SPECIAL_COLOR, r: shockR });
+    if (stomp) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: SPECIAL_COLOR, r: shockR });
     return;
   }
   if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash
@@ -2527,7 +2527,7 @@ function koEffects(p) {
   const V = stageView(), x = Math.max(V.x + 30, Math.min(V.x + V.w - 30, p.x));   // M2-STG-00e
   const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
   const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
-  effects.push({ kind: 'koblast', x, y, t: 0, dur: 40, color: p.color, ang });
+  emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang });   // M4-DET-02b
   const fm = flashMode(); screenFlash = fm === 'off' || (fm === 'reduced' && frame - lastFlashF < 20) ? 0 : 12; if (screenFlash) lastFlashF = frame; emit('shake', 24); slowmo = 40;   // M3-A11Y-02a
   emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
   emit('sfx', 'ko');
