@@ -8089,7 +8089,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     const loopLow = g3.opt('lowQuality')();
     return { seq, inNav, at119, at120, w120, at599, at600, w600, highStays, loopLow };
   });
-  todo('M3-ART-04b: the KEYS screen\'s c-quality button cycles settings.quality high -> low -> auto -> high, shows "Quality: High / Low / Auto" and resizes (canvas 1280 wide on Low, 2560 on High) and is in MENU_ITEMS.controls; with "auto", qualityTick(ms) x 120 at 20 ms turns lowQuality() true on the 120th (not the 119th) and the canvas to 1280; 600 ticks in a row at 5 ms turn it false (not 599) and the canvas back to 2560; with "high" 200 ticks at 30 ms never turn it low; loop() feeds qualityTick its work time (performance.now() stepping 20 ms: low after 130 loops)',
+  check('M3-ART-04b: the KEYS screen\'s c-quality button cycles settings.quality high -> low -> auto -> high, shows "Quality: High / Low / Auto" and resizes (canvas 1280 wide on Low, 2560 on High) and is in MENU_ITEMS.controls; with "auto", qualityTick(ms) x 120 at 20 ms turns lowQuality() true on the 120th (not the 119th) and the canvas to 1280; 600 ticks in a row at 5 ms turn it false (not 599) and the canvas back to 2560; with "high" 200 ticks at 30 ms never turn it low; loop() feeds qualityTick its work time (performance.now() stepping 20 ms: low after 130 loops)',
     !!R && R.seq[0] === 'high' && R.seq[1] === 'low:Quality: Low:1280' && R.seq[2] === 'auto:Quality: Auto:2560' && R.seq[3] === 'high:Quality: High:2560' && R.inNav
     && !R.at119 && R.at120 && R.w120 === 1280 && R.at599 && !R.at600 && R.w600 === 2560 && R.highStays && R.loopLow, JSON.stringify(R));
 }
@@ -8703,7 +8703,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const T0 = (() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena' } }); g.setCpu(false); ground(g); g.opt('PRESENT').on = false; g.opt('matchFrames = 3440'); g.opt('shake = 0'); let mx = 0; for (let i = 0; i < 60; i++) { g.update(); mx = Math.max(mx, g.opt('shake')); } return mx; })();
     return { H1, H0, S0, K0, K1, T0, n: Math.min(8, 3 + Math.floor(H1.hp / 4)) };
   });
-  todo('M4-DET-02a: with PRESENT.on false nothing in the sim sets shake: an fsmash hit, an fsmash on a shield, a KO (koEffects) and Arena Shift\'s tremor leave shake 0; with presentation on, the fsmash hit shakes exactly min(8, 3 + floor(dmg / 4)) at its peak and koEffects gives 24 on its update',
+  check('M4-DET-02a: with PRESENT.on false nothing in the sim sets shake: an fsmash hit, an fsmash on a shield, a KO (koEffects) and Arena Shift\'s tremor leave shake 0; with presentation on, the fsmash hit shakes exactly min(8, 3 + floor(dmg / 4)) at its peak and koEffects gives 24 on its update',
     !!R && R.H0.mx === 0 && R.S0.mx === 0 && R.K0 === 0 && R.T0 === 0 && R.H1.hp > 0 && R.H1.mx === R.n && R.K1 === 24, JSON.stringify(R));
 }
 

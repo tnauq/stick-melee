@@ -1,3 +1,10 @@
+## 2026-12-18T07:50:00-06:00 [REVIEW] verify run, reviewed 63dcef5
+- Health OK (REVIEWER=1 check.sh; index.html 3739 lines at 8c10f53, 3738 at 3b40c02); no DEV_RULES violations; tests 883/883.
+- VERIFIED: M3-ART-04b DONE 3b40c02 (section 275 promoted), M4-DET-02a DONE 8c10f53 (section 308 promoted); pass-order lines dropped; no test-only reads.
+- Rejected edit files: none new.
+- Moved from Backlog: 161 M2-STG-05c -> item 101 (Lucas), 163 M4-DET-02b -> item 102 (Benjamin); all SEARCH anchors occur once.
+- [READY] count left: 1 (164 M4-DET-02c); spec run must refill toward 10.
+
 ## 2026-12-18T07:26:10-06:00 [IMPLEMENT] M4-DET-02a
 - Replace sim shake assignments with emit('shake', n) in applyHit (shield + hit), onLand (2 knockdowns), koEffects, arena tremor
 - Handle 'shake' event in presentEvents: shake = Math.max(shake, args[0])
