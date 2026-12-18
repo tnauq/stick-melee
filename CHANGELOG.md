@@ -1,3 +1,9 @@
+## 2026-12-18T07:26:10-06:00 [IMPLEMENT] M4-DET-02a
+- Replace sim shake assignments with emit('shake', n) in applyHit (shield + hit), onLand (2 knockdowns), koEffects, arena tremor
+- Handle 'shake' event in presentEvents: shake = Math.max(shake, args[0])
+- TODO: section 308 M4-DET-02a: TODO line passes
+- Deviation: none
+
 ## 2026-12-18T07:25:07-06:00 [IMPLEMENT] M3-ART-04b
 - Add Quality: High/Low/Auto button to KEYS screen (c-quality)
 - Cycle settings.quality high/low/auto, call resize
