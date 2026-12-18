@@ -2,7 +2,7 @@ const MENU_ITEMS = {
   menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-hazards', 'm-blood', 'm-sound', 'm-music', 'm-flash', 'm-shake', 'm-pad', 'm-controls', 'm-start', 'm-training'],
   paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
-  controls: ['c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-shieldT', 'c-chargeT', 'c-autoLC', 'c-save', 'c-load', 'c-reset', 'c-back'],   // M1-INP-02e: the pad-bindable rows (any set) M3-A11Y-04d
+  controls: ['c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-shieldT', 'c-chargeT', 'c-autoLC', 'c-save', 'c-load', 'c-quality', 'c-reset', 'c-back'],   // M1-INP-02e: the pad-bindable rows (any set) M3-A11Y-04d
 };
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
@@ -16,6 +16,7 @@ function markMenuSel(off) {   // off: clear every highlight (no pad connected)
   const e = items.length ? $(items[menuSel]) : null; if (e && e.classList) e.classList.add('sel');
 }
 function loop(now) {
+  const t0 = performance.now();   // M3-ART-04b: work time of this frame
   pollPadButtons();
   if (!lastTime) lastTime = now;
   let delta = now - lastTime;
@@ -33,6 +34,7 @@ function loop(now) {
   }
   if (steps === MAX_STEPS_PER_FRAME) accumulator = 0;
   render();
+  qualityTick(performance.now() - t0);   // M3-ART-04b
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -142,6 +144,7 @@ bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindS
 bindTap('c-shieldT', () => { settings.shieldToggle = !settings.shieldToggle; refreshControls(); });   // M3-A11Y-04d
 bindTap('c-chargeT', () => { settings.chargeToggle = !settings.chargeToggle; refreshControls(); });
 bindTap('c-autoLC', () => { settings.autoLCancel = !settings.autoLCancel; refreshControls(); });
+bindTap('c-quality', () => { settings.quality = cycle(['high', 'low', 'auto'], settings.quality); resize(); refreshControls(); });   // M3-ART-04b
 function loadSaveText(text) {   // M3-SAVE-02b
   if (!confirm('Replace your settings and records with this file?')) return false;
   if (!importSave(text)) { $('c-warn').textContent = 'Not a Stick Melee save file'; return false; }
