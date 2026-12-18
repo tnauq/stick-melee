@@ -1,3 +1,9 @@
+## 2026-12-17T22:15:26-06:00 [IMPLEMENT] M2-STG-04b
+- Fountain Steps side platforms rise and sink on 600-update sine, phases 0 and PI (ay 43.4)
+- stepPlatforms supports optional motion.phase
+- TODO: M2-STG-04b: Fountain side platforms oscillate
+- Deviation: none
+
 ## 2026-12-17T21:40:00-06:00 [REVIEW] verify run, reviewed 9d1369f
 - Health OK (index.html 3698 lines), no DEV_RULES violations; tests 872/872 (todo 0/10).
 - VERIFIED M2-STG-05b (edbe90b) and M2-STG-04a (f48ada1): diffs match specs, no test-only code; both TODO lines promoted to check(), removed from tools/pass-order.txt, ROADMAP parts marked DONE.
