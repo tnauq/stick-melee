@@ -1,3 +1,8 @@
+## 2026-12-18T03:16:18-06:00 [IMPLEMENT] M2-STG-03b
+- Added wind data to Dream Fields stage and stepWind that pushes live players during wind windows when settings.hazards is true
+- TODO: M2-STG-03b: wind data present, hazards off by default, on: +1.2/-1.2 on 480 updates of 2500, battlefield unaffected
+- Deviation: none
+
 ## 2026-12-18T02:55:00-06:00 [REVIEW] spec run, reviewed b2f9833
 - Health OK (`REVIEWER=1 bash tools/check.sh`); tests 876/876, 10 TODO-FAIL (6 assigned, 4 [READY]). Violations since 9d1dc32: none.
 - Verified: item 92 M2-MECH-02a -> DONE 6b313db, item 93 M2-ENG-03g -> DONE 4535ebb (diffs = the specified blocks; sections 303 / 306 promoted to check()). Rejected edit files: none.
