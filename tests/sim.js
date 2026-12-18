@@ -4117,7 +4117,7 @@ function poseOf(g, q) {
 // ---------- 134. ROADMAP M1-ART-04: impact frame on strong hits, off with reduced flashing (verified at 1b52185) ----------
 {
   const fulls = (kbBkb, reduce) => { const rects = []; const g = boot(1280, 720, { rects }); if (reduce) g.settings.reduceFlash = true; ground(g);
-    const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; g.opt('applyHit')(a, v, 10, kbBkb, 45, 0); rects.length = 0; g.render();
+    const a = p(g, 0), v = p(g, 1); v.x = a.x + 30; g.opt('applyHit')(a, v, 10, kbBkb, 45, 0); tryVal(() => g.opt('presentEvents')()); rects.length = 0; g.render();   // M4-DET-02e: the impact frame comes from presentEvents
     return rects.filter(r => r[2] >= 1280 && r[3] >= 720).length; };
   const weak = fulls(60), strong = fulls(160), strongRF = fulls(160, true);
   check('M1-ART-04: a hit with KB > 120 draws an impact frame (one extra full-screen dark layer) right after it; KB 60 does not; settings.reduceFlash turns it off',
@@ -8837,7 +8837,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const flatRect = rects.some(r => Math.abs(r[0] - T2.x) < 0.01 && Math.abs(r[1] - T2.y) < 0.01 && Math.abs(r[2] - T2.w) < 0.01);
     return { land, up, down, jumped, flatRect };
   });
-  todo('M2-STG-08a: a platform { dx 100, dy 40, w 400, slope -0.364 } (20 degrees) keeps slope in getPlatforms; P1 dropped on it lands on the surface (error < 0.01); walking right 30 updates stays grounded and gains height dy = dx x -0.364 (+-1.5, at least 20); walking back down stays grounded every update within 0.5 of the surface; a jump still leaves it; render draws no flat fillRect for it',
+  check('M2-STG-08a: a platform { dx 100, dy 40, w 400, slope -0.364 } (20 degrees) keeps slope in getPlatforms; P1 dropped on it lands on the surface (error < 0.01); walking right 30 updates stays grounded and gains height dy = dx x -0.364 (+-1.5, at least 20); walking back down stays grounded every update within 0.5 of the surface; a jump still leaves it; render draws no flat fillRect for it',
     !!R && R.land.on && R.land.err < 0.01 && R.land.slope === -0.364 && R.up.air === 0 && R.up.dy <= -20 && Math.abs(R.up.dy - R.up.want) <= 1.5 && R.down.air === 0 && R.down.err < 0.5 && R.jumped && !R.flatRect, JSON.stringify(R));
 }
 

@@ -1,3 +1,9 @@
+## 2026-12-18T11:40:00-06:00 [REVIEW] verify run, reviewed bee53f1
+- Health OK; tests 889/889 (888 + M2-STG-08a promoted).
+- VERIFIED M2-STG-08a (923cd63): spec-exact diff, no test-only reads; promoted, pass-order line dropped, ROADMAP part a DONE.
+- Rejected edits/rejected/20261218-171917-M4-DET-02e.md: M1-ART-04 test lacked a presentEvents() drain (reviewer-side); fixed in tests/sim.js, Benjamin resubmits 105 unchanged.
+- Moved Backlog 165 M3-SAVE-01c to Lucas (anchors once, TODO-FAIL); [READY] left 9 (spec run tops up).
+
 ## 2026-12-18T11:19:51-06:00 [IMPLEMENT] M2-STG-08a
 - Added SLOPE_SNAP constant and slope field to soft platforms from stage data
 - Ground check uses sloped top surface for landing, crossing, and snap on slopes
