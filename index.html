@@ -209,7 +209,7 @@ const STAGES = { battlefield: { name: 'Proving Grounds', blast: [-224, 224, 200,
 STAGES.dreamfields = { name: 'Dream Fields', blast: [-255, 255, 250, -123], main: { w: 812.8 }, spawns: [-162, 162, -81, 81], plats: [{ dx: 84, dy: 131, w: 160 }, { dx: 568.8, dy: 131, w: 160 }, { dx: 306.4, dy: 223, w: 200 }], wind: { every: 1200, dur: 240, push: 1.2 } };   // M2-STG-03a: Melee Dream Land layout (SmashWiki; heights x 4.338 as battlefield, widths x 5.26) M2-STG-03b: wind data
 STAGES.storyheights = { name: 'Story Heights', blast: [-175.7, 173.6, 168, -91], main: { w: 589.12 }, spawns: [-118, 118, -59, 59], plats: [{ dx: -18.42, dy: 101.7, w: 165.7 }, { dx: 441.84, dy: 101.7, w: 165.7 }, { dx: 211.71, dy: 182.2, w: 165.7 }, { dx: 599.12, dy: -40, w: 70, motion: { ax: 0, ay: 120, period: 1080 } }] };   // M2-STG-02a: Melee Yoshi's Story layout, flat (SmashWiki; heights x 4.338, widths x 5.26) M2-STG-02b: Randall cloud
 STAGES.craneyard = { name: 'Crane Yard', blast: [-224, 224, 200, -108.8], main: { w: 800 }, spawns: [-160, 160, -80, 80], plats: [{ dx: 300, dy: 150, w: 200, motion: { ax: 250, ay: 0, period: 900 } }] };   // M2-STG-06a: original hazard stage; girder sweeps +-250 (wrecking ball = part b)
-STAGES.arena = { name: 'Arena Shift', blast: [-230, 230, 180, -111], main: { w: 923.13 }, spawns: [-185, 185, -92, 92], plats: [{ dx: 172.27, dy: 108.45, w: 157.8 }, { dx: 593.07, dy: 108.45, w: 157.8 }] };   // M2-STG-05a: Melee Pokemon Stadium base form (SmashWiki; heights x 4.338, widths x 5.26); transformations = parts b-d
+STAGES.arena = { name: 'Arena Shift', blast: [-230, 230, 180, -111], main: { w: 923.13 }, spawns: [-185, 185, -92, 92], plats: [{ dx: 172.27, dy: 108.45, w: 157.8, form: 'base' }, { dx: 593.07, dy: 108.45, w: 157.8, form: 'base' }, { dx: 120, dy: 170, w: 130, form: 'fire' }, { dx: 640, dy: 100, w: 180, form: 'fire' }, { dx: 110, dy: 140, w: 170, form: 'grass' }, { dx: 520, dy: 90, w: 120, form: 'grass' }, { dx: 660, dy: 180, w: 120, form: 'grass' }, { dx: 100, dy: 210, w: 120, form: 'rock' }, { dx: 680, dy: 120, w: 150, form: 'rock' }, { dx: 130, dy: 110, w: 140, form: 'water' }, { dx: 630, dy: 150, w: 170, form: 'water' }] };   // M2-STG-05a: Melee Pokemon Stadium base form (SmashWiki; heights x 4.338, widths x 5.26); transformations = parts b-d
 STAGES.fountain = { name: 'Fountain Steps', blast: [-198.75, 198.75, 202.5, -146.25], main: { w: 666.4 }, spawns: [-133, 133, -67, 67], plats: [{ dx: 72.9, dy: 86.8, w: 113.1, motion: { ax: 0, ay: 43.4, period: 600, phase: 0 } }, { dx: 480.4, dy: 86.8, w: 113.1, motion: { ax: 0, ay: 43.4, period: 600, phase: Math.PI } }, { dx: 258.2, dy: 185.5, w: 150 }] };   // M2-STG-04b: side platforms rise and sink half a cycle apart (estimate, GDD deviations)
 STAGES.craneyard.ball = { pivot: 220, len: 190, amp: 1, every: 1800, dur: 240, r: 28, dmg: 18, bkb: 60, angle: 45, kbg: 100 };   // M2-STG-06b: wrecking ball, one swing in the last 240 updates of every 1800 (original design, estimate)
 const STAGE_KEYS = Object.keys(STAGES);
@@ -220,11 +220,13 @@ function arenaWarn(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t 
 // Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
 const STAGE_DEPTH = 130, BODY_HALF_W = 10;
 const WALL_BOUNCE = 0.5;
+let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
 function getPlatforms() {
   const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
   const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
+  const form = S.cycle ? arenaForm(matchFrames) : 'base'; stageForm = form;   // M2-STG-05c: only the current form's platforms
   return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }]   // M2-STG-00d: [left, right] grabbable
-    .concat((S.plats || []).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, motion: q.motion || null, x0: mainX + q.dx, y0: mainY - q.dy })));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
+    .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, motion: q.motion || null, x0: mainX + q.dx, y0: mainY - q.dy })));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
 }
 let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); });
@@ -2810,6 +2812,7 @@ function clankCheck() {
   }
 }
 function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
+  if ((STAGES[currentStage] || {}).cycle && arenaForm(matchFrames) !== stageForm) { platforms = getPlatforms(); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
   platforms.forEach((q, i) => {
     if (!q.motion) return;
     const s = Math.sin(2 * Math.PI * matchFrames / q.motion.period + (q.motion.phase || 0)), nx = q.x0 + q.motion.ax * s, ny = q.y0 + q.motion.ay * s, dx = nx - q.x, dy = ny - q.y;

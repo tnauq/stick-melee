@@ -1,3 +1,8 @@
+## 2026-12-18T08:30:46-06:00 [IMPLEMENT] M2-STG-05c
+- Arena Shift platforms now have form tags; getPlatforms filters by arenaForm; stepPlatforms rebuilds on form change.
+- TODO: M2-STG-05c: TODO line passes (section 307).
+- Deviation: none
+
 ## 2026-12-18T08:29:27-06:00 [IMPLEMENT] M4-DET-02b
 - Sim ring, shock and KO-blast effects now emit('fx') instead of pushing to effects (presentation).
 - TODO: M4-DET-02b: TODO line passes (section 309).
