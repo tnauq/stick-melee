@@ -18,3 +18,5 @@ function getPlatforms() {
     .concat((S.plats || []).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, motion: q.motion || null, x0: mainX + q.dx, y0: mainY - q.dy })));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
 }
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-18T02:23:35-06:00 OK (2 anchors unique, M2-STG-07a is TODO)
