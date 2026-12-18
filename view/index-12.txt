@@ -125,7 +125,7 @@ function render() {
   platforms.forEach(plat => {
     if (plat.depth) { ctx.fillStyle = '#26262f'; ctx.fillRect(plat.x, plat.y + plat.h, plat.w, plat.depth - plat.h); }
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
-    ctx.fillRect(plat.x, plat.y, plat.w, plat.h);
+    if (plat.slope) { ctx.beginPath(); ctx.moveTo(plat.x, plat.y); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope + plat.h); ctx.lineTo(plat.x, plat.y + plat.h); ctx.closePath(); ctx.fill(); } else ctx.fillRect(plat.x, plat.y, plat.w, plat.h);   // M2-STG-08a: a slope is drawn slanted
   });
   drawBlood();
   drawEffects();

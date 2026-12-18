@@ -124,10 +124,12 @@ function simStep() {
       const feet = p.y + 40;
       const holdingDown = p.input && p.input.down;
       const tvy = p.vy + p.kbVy;
+      const top = plat.slope ? plat.y + Math.max(0, Math.min(plat.w, p.x - plat.x)) * plat.slope : plat.y, top0 = plat.slope ? plat.y + Math.max(0, Math.min(plat.w, p.prevX - plat.x)) * plat.slope : plat.y;   // M2-STG-08a: the surface under the player after / before the move (flat: plat.y)
+      const snap = plat.slope && was.ground && p.onPlat === platforms.indexOf(plat) ? SLOPE_SNAP : 0;   // M2-STG-08a: a grounded player stays on a slope going down
       if (plat.soft && was.ground && p.onSoft && p.input && p.input.dropFlick && !p.action && tvy >= 0) p.dropT = Math.max(p.dropT, 8);
       const passDown = !was.ground && holdingDown && !(p.attackFrame > 0 && p.attackType) && !(p.action && p.action.type === 'airdodge' && Math.abs((p.input && p.input.stickX) || 0) >= WAVELAND_SIDE);
       if (plat.soft && (passDown || p.dropT > 0) && tvy >= 0) return;
-      const crossedTop = tvy >= 0 && p.prevY + 40 <= plat.y + 0.01 && feet > plat.y && p.x > plat.x - 4 && p.x < plat.x + plat.w + 4;
+      const crossedTop = tvy >= 0 && p.prevY + 40 <= top0 + 0.01 && feet > top && p.x > plat.x - 4 && p.x < plat.x + plat.w + 4;
       // Main stage is solid on all sides
       if (plat.main && !crossedTop) {
         const bot = plat.y + (plat.depth || plat.h), L = plat.x - BODY_HALF_W, R = plat.x + plat.w + BODY_HALF_W;
@@ -162,8 +164,8 @@ function simStep() {
         }
       }
       if ((p.x > plat.x - 4 && p.x < plat.x + plat.w + 4 &&
-          feet > plat.y && feet < plat.y + plat.h + Math.max(14, tvy + 2) && tvy >= 0) || crossedTop) {
-        p.y = plat.y - 40;
+          feet > top - snap && feet < top + plat.h + Math.max(14, tvy + 2) && tvy >= 0) || crossedTop) {
+        p.y = top - 40;   // M2-STG-08a
         p.vy = 0; p.kbVy = 0;
         p.onSoft = !!plat.soft; p.onPlat = platforms.indexOf(plat);   // M2-STG-00c: the platform this player stands on (an index: plain data for M4)
         p.onGround = true;
