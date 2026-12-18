@@ -8298,7 +8298,7 @@ function stageFacts(key, fuzzSeed) {
     const S = boot(1280, 720, { noStart: true }), san = S.opt('sanitizeSettings');
     return { wind: JSON.stringify(D.wind), def: S.settings.hazards === true, sanOn: san({ hazards: true }).hazards, sanBad: san({ hazards: 'yes' }).hazards === true, off: run('dreamfields', false), on: run('dreamfields', true), bf: run('battlefield', true) };
   });
-  todo('M2-STG-03b: STAGES.dreamfields.wind = { every 1200, dur 240, push 1.2 }; settings.hazards is off by default and sanitizeSettings keeps only a boolean; with hazards off an idle P1 on Dream Fields never moves in 2500 updates; with hazards on it moves exactly +1.2 on every update with matchFrames % 1200 >= 960 in even windows and -1.2 in odd ones (0 otherwise; 2 windows = 480 updates), staying on the stage; on battlefield (no wind data) hazards on change nothing',
+  check('M2-STG-03b: STAGES.dreamfields.wind = { every 1200, dur 240, push 1.2 }; settings.hazards is off by default and sanitizeSettings keeps only a boolean; with hazards off an idle P1 on Dream Fields never moves in 2500 updates; with hazards on it moves exactly +1.2 on every update with matchFrames % 1200 >= 960 in even windows and -1.2 in odd ones (0 otherwise; 2 windows = 480 updates), staying on the stage; on battlefield (no wind data) hazards on change nothing',
     !!R && !R.missing && R.wind === JSON.stringify({ every: 1200, dur: 240, push: 1.2 }) && !R.def && R.sanOn === true && !R.sanBad
       && R.off.moved === 0 && R.off.drift === 0 && R.on.bad === 0 && R.on.n === 480 && R.on.moved === 1.2 && R.on.aGround && R.on.bOk && R.bf.moved === 0, JSON.stringify(R));
 }
@@ -8586,7 +8586,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
 {
   const A = moveVsProj({ absorb: 1, hp: 30 }), AL = moveVsProj({ absorb: 1, hp: 3 }), AN = moveVsProj({ absorb: 1, hp: 30, proj: { absorbable: false } }), AR = moveVsProj({ absorb: 1, reflect: 1.5, hp: 30 }), AO = moveVsProj({ absorb: 1, hp: 30, own: true });
   const dflt = tryVal(() => { const g = boot(); return g.opt('spawnProjectile')(p(g, 1), { x: 0, y: 0 }).absorbable; });
-  todo('M2-MECH-02b: spawnProjectile gives absorbable true by default; with attacks.ftilt.hitboxes[0].absorb = 1, P2\'s projectile (dmg 7) touching it on the first active update is gone and P1 goes 30 % -> 23 % (3 % -> 0 %, never below), P2 never hit; absorbable false is clanked away and P1 stays 30 %; absorb + reflect on one circle absorbs; P1\'s own projectile is untouched',
+  check('M2-MECH-02b: spawnProjectile gives absorbable true by default; with attacks.ftilt.hitboxes[0].absorb = 1, P2\'s projectile (dmg 7) touching it on the first active update is gone and P1 goes 30 % -> 23 % (3 % -> 0 %, never below), P2 never hit; absorbable false is clanked away and P1 stays 30 %; absorb + reflect on one circle absorbs; P1\'s own projectile is untouched',
     dflt === true && !!A && A.atState && !A.atState.alive && A.atState.aHp === 23 && A.aHp === 23 && A.bHp === 0
       && !!AL && AL.atState && AL.atState.aHp === 0 && !!AN && AN.atState && !AN.atState.alive && AN.atState.aHp === 30
       && !!AR && AR.atState && !AR.atState.alive && AR.atState.aHp === 23 && AR.bHp === 0 && !!AO && AO.atState && AO.atState.alive && AO.atState.aHp === 30, JSON.stringify({ dflt, A, AL, AN, AR, AO }));

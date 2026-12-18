@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: b2f9833   Review time: 2026-12-18T02:55:00-06:00   Run: spec
+Reviewed commit: 1995a0a   Review time: 2026-12-18T03:40:00-06:00   Run: verify
 Last spec run: b2f9833
 Health: OK (index.html 3701 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 876/876 (node tests/sim.js; 10 TODO-FAIL as they should: 6 assigned items, 4 [READY])
+Tests: 878/878 (node tests/sim.js; 8 TODO-FAIL as they should: 4 assigned items, 4 [READY])
 Roadmap (STATE.md + this run): M0 50/50, M1 129/129, M2 5/71 (M2-ENG-03g DONE), M3 4/64, M4 2/34, M5 1/18, P 0/10 (M2-MECH-02 part a done; the item stays open for part b)
 DEV_RULES violations since 9d1dc32: none (6b313db, 4535ebb via apply-edits; b44ff0e / 1159288 implementer submissions creating edits/ and proposals/ files only; other commits state / edits only).
 Rejected edit files: none since ddc9a49.
@@ -12,6 +12,8 @@ Backlog short: 4 [READY] of 10. Six [READY] items moved into the lanes this run.
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 94 M2-STG-03b | VERIFIED -> DONE 5aa9f59 | diff = wind data on dreamfields, hazards boolean in sanitizeSettings, stepWind (off by default, +-1.2 per update in last 240 of 1200), call before players step; no test-only reads; section 293 promoted; 878/878 |
+| 97 M2-MECH-02b | VERIFIED -> DONE dd18cb4 | diff = absorbable default, projectileClashes gate + absorber line (hp - dmg*absorb, min 0, projectile removed); no test-only reads; section 304 promoted |
 | 92 M2-MECH-02a | VERIFIED -> DONE 6b313db | diff = exactly the 3 specified blocks in projectileClashes (factor from defs[k].reflect, `return true`, clank now needs q.clanks), no test-only reads; section 303 promoted to check() |
 | 93 M2-ENG-03g | VERIFIED -> DONE 4535ebb | diff = the one specified line in stepPlatforms (old top q.y - dy, old span q.x - dx, vx 0, 'stop' only); section 306 promoted to check(); 876/876 |
 | Backlog 146 / 147 / 159 | MOVED -> items 94 -> 95 -> 96 (Benjamin chain) | every SEARCH text re-checked with `grep -cF` at b2f9833: once each (159's "above `function simStep() {`" shares that anchor with 146: both insert above it, any order) ; sections 293 / 296 / 305 TODO-FAIL |

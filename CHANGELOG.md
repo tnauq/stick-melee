@@ -1,3 +1,8 @@
+## 2026-12-18T03:40:00-06:00 [REVIEW] verify run, reviewed 1995a0a
+- Health OK (index.html 3710 lines, no DEV_RULES violations); tests 878/878, 8 TODO-FAIL (4 assigned, 4 [READY]).
+- VERIFIED: M2-STG-03b (5aa9f59) and M2-MECH-02b (dd18cb4): diffs match spec, no test-only code; TODO lines promoted to check(), pass-order lines dropped, ROADMAP parts marked DONE.
+- No rejected edit files from the implementer (proposals/rejected/M2-STG-07a.md already handled by spec run). No refill: Benjamin (03c) and Lucas (02b, 03-ART-04b) still have open items; [READY] count stays 4.
+
 ## 2026-12-18T03:17:31-06:00 [IMPLEMENT] M2-MECH-02b
 - Added absorbable flag to projectiles and absorber logic in projectileClashes that heals the owner and removes the projectile
 - TODO: M2-MECH-02b: absorber hitbox heals by absorb * dmg and removes projectile
