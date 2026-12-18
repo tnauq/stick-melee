@@ -1,3 +1,8 @@
+## 2026-12-17T22:17:36-06:00 [IMPLEMENT] M4-DET-01d
+- cpuThink's last 13 Math.random calls (grab through L-cancel) replaced with cpuRand(c)
+- TODO: section 299's M4-DET-01d: TODO line passes
+- Deviation: none
+
 ## 2026-12-17T22:15:26-06:00 [IMPLEMENT] M2-STG-04b
 - Fountain Steps side platforms rise and sink on 600-update sine, phases 0 and PI (ay 43.4)
 - stepPlatforms supports optional motion.phase
