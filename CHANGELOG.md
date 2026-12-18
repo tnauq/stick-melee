@@ -1,3 +1,12 @@
+## 2026-12-18T10:19:54-06:00 [IMPLEMENT] M2-ITM-00a
+- Added ITEM_FREQ, ITEM_TYPES (capsule), ITEM_MAX/GRAV/FALL, items array and itemRng; spawnItem and stepItems for frame-pure spawn schedule, gravity and platform landing.
+- sanitizeSettings accepts items frequency (off by default).
+- stepItems called after stepProjectiles in simStep.
+- restartMatch clears items and resets itemRng.
+- Temporary yellow ball art for items in render.
+- TODO: M2-ITM-00a: constants exact; off = none; veryhigh first capsule on update 300 lands; max 4; two matches identical; restart empties; fuzz finite
+- Deviation: none
+
 ## 2026-12-18T09:40:00-06:00 [REVIEW] verify run, reviewed 20b571c
 - Health OK (index.html 3742 lines, check.sh OK); no DEV_RULES violations; no rejected edit files.
 - Tests 886/886 (todo 0/14).
