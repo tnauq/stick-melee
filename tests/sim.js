@@ -8760,7 +8760,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const src = String(tryVal(() => boot().opt('simStep')) || '');
     return { on: run(true), off: run(false), paused: run(true, 'matchState = "paused"'), slow: run(true, 'slowmo = 40'), simStepClean: !/particles\s*=|effects\s*=|shake\s*--/.test(src) };
   });
-  todo('M4-DET-02d: with PRESENT.on false an effect keeps t 0, a particle keeps x 0 and shake stays 9 over 5 updates; with presentation on they age by 5 (t 5, x 5, shake 4); paused nothing ages; 10 KO slow-motion updates age them 5 times; simStep no longer assigns particles / effects or counts shake down',
+  check('M4-DET-02d: with PRESENT.on false an effect keeps t 0, a particle keeps x 0 and shake stays 9 over 5 updates; with presentation on they age by 5 (t 5, x 5, shake 4); paused nothing ages; 10 KO slow-motion updates age them 5 times; simStep no longer assigns particles / effects or counts shake down',
     !!R && R.off === '0 0 9' && R.on === '5 5 4' && R.paused === '0 0 9' && R.slow === '5 5 4' && R.simStepClean, JSON.stringify(R));
 }
 
@@ -8807,7 +8807,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       if (!f.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y)) || !f.opt('items').every(o => Number.isFinite(o.x) && Number.isFinite(o.y))) sane = false; }
     return { data, offN, n299, n300, first: [first.type, first.state, first.holder, first.timer].join(' '), landed, capN, same, afterRestart, sane };
   });
-  todo('M2-ITM-00a: ITEM_FREQ = { off 0, verylow 2400, low 1500, medium 900, high 600, veryhigh 300 }, ITEM_TYPES.capsule = { r 9, dmg 6, bkb 20, kbg 60 }, ITEM_MAX 4, ITEM_GRAV 0.35, ITEM_FALL 7; sanitizeSettings keeps items "high" and drops "bogus" / absent; items off: none in 3000 updates; veryhigh: the first capsule appears on update 300 (free, timer 0 or 1), lands on a platform top within 200 updates, never more than 4 out (and 4 are reached); two matches give the same items; restartMatch empties them; a 3000-update CPU fuzz on Arena Shift at veryhigh (rendered) stays finite',
+  check('M2-ITM-00a: ITEM_FREQ = { off 0, verylow 2400, low 1500, medium 900, high 600, veryhigh 300 }, ITEM_TYPES.capsule = { r 9, dmg 6, bkb 20, kbg 60 }, ITEM_MAX 4, ITEM_GRAV 0.35, ITEM_FALL 7; sanitizeSettings keeps items "high" and drops "bogus" / absent; items off: none in 3000 updates; veryhigh: the first capsule appears on update 300 (free, timer 0 or 1), lands on a platform top within 200 updates, never more than 4 out (and 4 are reached); two matches give the same items; restartMatch empties them; a 3000-update CPU fuzz on Arena Shift at veryhigh (rendered) stays finite',
     !!R && R.data.freq === '{"off":0,"verylow":2400,"low":1500,"medium":900,"high":600,"veryhigh":300}' && R.data.cap === '{"r":9,"dmg":6,"bkb":20,"kbg":60}' && R.data.consts === '4 0.35 7'
       && R.data.san === 'high  ' && R.offN === 0 && R.n299 === 0 && R.n300 === 1 && /^capsule (air|ground) -1 [01]$/.test(R.first) && R.landed && R.capN === 4 && R.same && R.afterRestart === 0 && R.sane, JSON.stringify(R));
 }

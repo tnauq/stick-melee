@@ -1,3 +1,8 @@
+## 2026-12-18T10:40:00-06:00 [REVIEW] verify run, reviewed 5c23805
+- Health OK (index.html 3758 lines, no shrink; no violations; only apply-edits, edits, state and implementer-submission commits); tests 888/888, TODO 0/12.
+- Verified: M4-DET-02d (af003ab) and M2-ITM-00a (14b4de4): diffs match the specs, no test-only code; sections 311 and 313 promoted to check(); pass-order lines dropped; M4-DET-02e now After: -.
+- Rejected edit files: none. Lanes already full (Benjamin M4-DET-02e, Lucas M2-STG-08a), so no Backlog moves; [READY] count 10.
+
 ## 2026-12-18T10:20:58-06:00 [IMPLEMENT] M4-DET-02d
 - Moved aging of particles, effects and shake out of simStep into presentEvents, triggered by an 'age' event emitted at the end of simStep.
 - With PRESENT.on false, presentation state no longer ages in the sim.
