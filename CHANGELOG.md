@@ -1,3 +1,8 @@
+## 2026-12-18T03:17:31-06:00 [IMPLEMENT] M2-MECH-02b
+- Added absorbable flag to projectiles and absorber logic in projectileClashes that heals the owner and removes the projectile
+- TODO: M2-MECH-02b: absorber hitbox heals by absorb * dmg and removes projectile
+- Deviation: none
+
 ## 2026-12-18T03:16:18-06:00 [IMPLEMENT] M2-STG-03b
 - Added wind data to Dream Fields stage and stepWind that pushes live players during wind windows when settings.hazards is true
 - TODO: M2-STG-03b: wind data present, hazards off by default, on: +1.2/-1.2 on 480 updates of 2500, battlefield unaffected
