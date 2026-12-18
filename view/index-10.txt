@@ -140,11 +140,11 @@ function simStep() {
       // B-move effects (pink energy) so specials read differently from normals
       if (SPECIAL_MOVES.has(p.attackType) && p.hand) {
         if (frame % 2 === 0 && frame <= atk.startup + atk.active) emit('particles', p.hand.x, p.hand.y, 1, 0, [SPECIAL_COLOR, '#ffd6f5']);
-        if (p.attackType === 'nspecial' && frame === atk.startup + 1) effects.push({ kind: 'ring', x: p.hand.x, y: p.hand.y, t: 0, dur: 14, color: SPECIAL_COLOR, r: p.heavy ? 55 : 40 });
-        if (p.attackType === 'sspecial' && frame > atk.startup && frame <= atk.startup + atk.active) effects.push({ kind: 'streak', x: p.x, y: p.y - 25, t: 0, dur: 8, color: SPECIAL_COLOR, dir: p.facing });
+        if (p.attackType === 'nspecial' && frame === atk.startup + 1) emit('fx', 'ring', p.hand.x, p.hand.y, { dur: 14, color: SPECIAL_COLOR, r: p.heavy ? 55 : 40 });
+        if (p.attackType === 'sspecial' && frame > atk.startup && frame <= atk.startup + atk.active) emit('fx', 'streak', p.x, p.y - 25, { dur: 8, color: SPECIAL_COLOR, dir: p.facing });
         if (p.attackType === 'uspecial' && frame > atk.startup && frame <= atk.startup + 12) emit('particles', p.x, p.y + 30, 2, 0, [SPECIAL_COLOR, '#ffd6f5', '#fff']);
-        if (p.attackType === 'dspecial' && frame === atk.startup + 1 && p.onGround) effects.push({ kind: 'shock', x: p.x, y: p.y + 40, t: 0, dur: 16, color: SPECIAL_COLOR, r: atk.shockR || 70 });
-        if (p.attackType === 'dspecial' && !p.onGround && frame > atk.startup) effects.push({ kind: 'vstreak', x: p.x, y: p.y - 40, t: 0, dur: 6, color: SPECIAL_COLOR });
+        if (p.attackType === 'dspecial' && frame === atk.startup + 1 && p.onGround) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: SPECIAL_COLOR, r: atk.shockR || 70 });
+        if (p.attackType === 'dspecial' && !p.onGround && frame > atk.startup) emit('fx', 'vstreak', p.x, p.y - 40, { dur: 6, color: SPECIAL_COLOR });
       }
       if (frame > atk.startup && frame <= atk.startup + atk.active) {
         if (p.attackType === 'sspecial') p.vx = p.facing * atk.selfVel;
