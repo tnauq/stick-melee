@@ -242,6 +242,7 @@ const FX_KINDS = { clank: { dur: 12, color: '#fff', r: 26 }, ripple: { dur: 14, 
 function presentEvents() {
   const ev = simEvents; simEvents = [];
   if (!PRESENT.on) return;
+  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); if (shake > 0) shake--; }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
   for (const [type, args] of ev) {
     if (type === 'sfx') SFX[args[0]](...args.slice(1));
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));

@@ -248,14 +248,7 @@ function simStep() {
 
 
 
-  particles = particles.filter(pt => {
-    pt.x += pt.vx;
-    pt.y += pt.vy;
-    pt.life--;
-    return pt.life > 0;
-  });
-  effects = effects.filter(e => ++e.t < e.dur);
-  if (shake > 0) shake--;
+  emit('age');   // M4-DET-02d: one full sim update ran; presentEvents ages particles, effects and shake
   const W = training.adv;
   if (W && W.val === null) { W.t++; if (W.fa < 0 && actionable(players[W.a])) W.fa = W.t; if (W.fv < 0 && actionable(players[W.v])) W.fv = W.t;
     if (W.fa >= 0 && W.fv >= 0) W.val = W.fv - W.fa; else if (W.t > 600) training.adv = null; }
