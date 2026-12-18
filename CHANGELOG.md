@@ -1,3 +1,9 @@
+## 2026-12-17T21:15:19-06:00 [IMPLEMENT] M2-STG-05b
+- Added STAGES.arena.cycle timing (base 3600, form 1800, warn 180) and pure arenaForm/arenaWarn functions of matchFrames
+- Added tremor shake = Math.max(shake, 2) when arenaWarn during arena stage in simStep
+- TODO: M2-STG-05b: section 301 passes (cycle present, forms cycle, warn triggers shake)
+- Deviation: none
+
 ## 2026-12-17T20:55:00-06:00 [REVIEW] spec run, reviewed 0520478
 - Health OK (index.html 3693 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 870/870, todo 0/12; DEV_RULES violations: none.
 - VERIFIED 85 M4-DET-01c -> DONE 4f2a4c7 (13 Math.random -> cpuRand(c) swaps, nothing else); section 299 line promoted, pass-order line dropped. 88 M2-STG-05b not attempted (Lucas idle).
