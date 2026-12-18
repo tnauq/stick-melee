@@ -100,7 +100,7 @@ function shieldBreak(p) {
   emit('sfx', 'shieldBreak');
   startAction(p, 'shieldbreak', { dur: Math.max(0, 400 - Math.floor(p.hp)) + 90 });   // M0-DEF-01b: Melee (400 - %) + 90
   p.shieldHP = 0; p.vy = -9; p.onGround = false;
-  effects.push({ kind: 'ring', x: p.x, y: p.y - 20, t: 0, dur: 18, color: '#0ff', r: 20 });
+  emit('fx', 'ring', p.x, p.y - 20, { dur: 18, color: '#0ff', r: 20 });   // M4-DET-02b
 }
 
 // Advance a player's action by one frame. Returns true if the action fully controls position (skip physics).

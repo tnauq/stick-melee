@@ -12,7 +12,7 @@ function onLand(p, was) {
           if (tt === 'none') { p.vx *= 0.3; startAction(p, 'knockdown'); emit('shake', 3); return; }
           const d = tt === 'left' ? -1 : tt === 'right' ? 1 : 0;
           if (d) startAction(p, 'techroll', { dir: d }); else startAction(p, 'tech');
-          emit('sfx', 'tech'); effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
+          emit('sfx', 'tech'); emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });
           return;
         }
         if (p.stats) p.stats.techTry++;   // M3-STAT-01d: a tumble landing (the training Tech option returned above)
@@ -23,7 +23,7 @@ function onLand(p, was) {
       p.hitstun = 0; p.techT = 0;
       if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
       emit('sfx', 'tech');
-      effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
+      emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });   // M4-DET-02b
     } else {
       p.hitstun = 0; p.vx *= 0.3;
       startAction(p, 'knockdown');
@@ -42,7 +42,7 @@ function onLand(p, was) {
     if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; if (p.stats) p.stats.lcOk++; if (gameMode === 'training' && !isCpu(p)) training.lc.ok++; emit('sfx', 'lcancel'); }
     else if (settings.autoLCancel && !isCpu(p)) lag = Math.ceil(lag / 2);   // M3-A11Y-04b: assisted, no flash / sound / count; Competitive turns it off (M3-RULE-01)
     startAction(p, 'landing', { dur: lag });
-    if (stomp) effects.push({ kind: 'shock', x: p.x, y: p.y + 40, t: 0, dur: 16, color: SPECIAL_COLOR, r: shockR });
+    if (stomp) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: SPECIAL_COLOR, r: shockR });
     return;
   }
   if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash

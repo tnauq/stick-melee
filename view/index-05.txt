@@ -44,7 +44,7 @@ function applyASDI(p) {
     const dir = Math.sign((p.input && p.input.move) || 0);
     if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
     emit('sfx', 'tech');
-    effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
+    emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });   // M4-DET-02b: effects come from presentation
   }
 }
 function staledDamage(p, move, dmg) {
