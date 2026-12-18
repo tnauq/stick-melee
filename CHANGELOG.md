@@ -1,3 +1,11 @@
+## 2026-12-17T18:33:34-06:00 [REVIEW] verify run, reviewed 73c47dc
+
+- Health OK; tests 868/868 (todo 0/10); no DEV_RULES violations since 3e8b061.
+- Verified: M2-STG-06a DONE 27ca1a6 (Crane Yard layout + girder, section 302 promoted to check()). Failed: none verified as broken.
+- Rejected edit 20261218-001840-M4-DET-01c.md: block 6 had 4 extra leading spaces, caused by an ambiguous indented fence in the spec; rewrote block 6 (REVIEW item 85). Resubmit all 8 blocks.
+- Backlog 143 M2-STG-05a moved to item 87 (Lucas); SEARCH text once, TODO-FAIL; no stale items found.
+- 8 [READY] left. Left for the spec run: the drafts proposals/M2-MECH-02a.md and M3-SAVE-01c.md.
+
 ## 2026-12-17T18:18:41-06:00 [IMPLEMENT] M2-STG-06a
 - Added STAGES.craneyard: original hazard stage with 200-wide girder sweeping +-250 on 900-update sine (always over stage)
 - TODO: M2-STG-06a:

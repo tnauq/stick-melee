@@ -1816,14 +1816,14 @@ spec: Main ≈ Battlefield width, sloped underside (the stage body is a wedge, w
 done when: the general list plus: platform positions are a pure function of frame; a player standing on a sinking platform is pushed onto the main stage, not into it.
 
 ### M2-STG-05 "Arena Shift" (Pokémon Stadium layout, transformations)
-status: TODO (spec run 54f7f28: part b = Backlog 155 [READY], section 301: arenaForm / arenaWarn clock (base 3600, form 1800, warn 180, estimate) and the tremor; Harper's draft rejected (invented geometry); part c = one form's geometry (Next for Harper 4)) Earlier: TODO (spec run 3800224: part a = Backlog 143 [READY], section 291: the base form as STAGES.arena; parts b-d = the transformation cycle and forms (Next for Harper 3)) Earlier: TODO
+status: ASSIGNED 73c47dc (verify run 73c47dc: part a = REVIEW item 87 (Lucas, from Backlog 143, section 291)) Earlier: TODO (spec run 54f7f28: part b = Backlog 155 [READY], section 301: arenaForm / arenaWarn clock (base 3600, form 1800, warn 180, estimate) and the tremor; Harper's draft rejected (invented geometry); part c = one form's geometry (Next for Harper 4)) Earlier: TODO (spec run 3800224: part a = Backlog 143 [READY], section 291: the base form as STAGES.arena; parts b-d = the transformation cycle and forms (Next for Harper 3)) Earlier: TODO
 area: stage   deps: M2-STG-00   size: L
 why: A legal Melee stage with a flat main and 2 platforms, which transforms into 4 variants (fire, water, rock, grass) with walls, slopes and different platforms, every ~60 s.
 spec: The base form plus 4 transforms, each with its own geometry list. Transitions: 3 s of shaking, then the new geometry. Players standing on a part that disappears fall. A "No transforms" option (the base form only) is in the Competitive preset? Tournaments used transforms [verify Melee rulesets]: Competitive keeps transforms on.
 done when: the general list plus: the transform cycle is a pure function of frame; a player standing on a vanishing part falls; walls in the rock form stop players like the main body's walls.
 
 ### M2-STG-06 Hazard stage "Crane Yard"
-status: ASSIGNED 3e8b061 (verify run 3e8b061: part a = REVIEW item 86 (Lucas, from Backlog 156, section 302)) Earlier: TODO (spec run 54f7f28: part a = Backlog 156 [READY], section 302: STAGES.craneyard, main 800, battlefield blast zones, girder 200 wide 150 up sweeping +-250 on a 900-update sine (original design); part b = the wrecking ball (Next for Harper 3))
+status: TODO (verify run 73c47dc: part a DONE 27ca1a6 (section 302); part b = wrecking ball, not specified) Earlier: ASSIGNED 3e8b061 (verify run 3e8b061: part a = REVIEW item 86 (Lucas, from Backlog 156, section 302)) Earlier: TODO (spec run 54f7f28: part a = Backlog 156 [READY], section 302: STAGES.craneyard, main 800, battlefield blast zones, girder 200 wide 150 up sweeping +-250 on a 900-update sine (original design); part b = the wrecking ball (Next for Harper 3))
 area: stage   deps: M2-STG-00   size: L
 why: Owner decision 4: 4 hazard stages. A construction yard: a crane carries a girder platform across the stage on a loop, and a wrecking ball swings through the middle every 30 s (hazard, hits for 18 damage and strong KB).
 spec: Moving girder platform (soft). Wrecking ball hitbox along a deterministic pendulum. Hazards off = no wrecking ball, the girder still moves.
