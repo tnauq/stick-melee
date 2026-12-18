@@ -1,10 +1,10 @@
 # Stick Melee Review
-Reviewed commit: 0520478   Review time: 2026-12-17T20:55:00-06:00   Run: spec
+Reviewed commit: 9d1369f   Review time: 2026-12-17T21:40:00-06:00   Run: verify
 Last spec run: 0520478
-Health: OK (index.html 3693 lines, unchanged count; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 870/870 (node tests/sim.js; todo 0/12: assigned 88-91 and the 8 [READY] Backlog items, all TODO-FAIL as they should)
-Roadmap: M0 50/50, M1 129/129, M2 3/71 (new item M2-ENG-03g), M3 4/64, M4 1/34, M5 1/18, P 0/10 (M4-DET-01 part c done; the item stays open for part d)
-DEV_RULES violations since ddc9a49: none (4f2a4c7 changed index.html through apply-edits, 3693 lines; e51ecb8 only created edits/M4-DET-01c-3.md; no other commits besides state / view / review).
+Health: OK (index.html 3698 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 872/872 (node tests/sim.js; todo 0/10 TODO-FAIL as they should)
+Roadmap (STATE.md): M0 50/50, M1 129/129, M2 3/71 (new item M2-ENG-03g), M3 4/64, M4 1/34, M5 1/18, P 0/10 (M4-DET-01 part c done; the item stays open for part d)
+DEV_RULES violations since 0520478: none (f48ada1, edbe90b via apply-edits; other commits state / edits / implementer submissions only).
 Rejected edit files: none since ddc9a49.
 Seam check (54f7f28..0520478 -- index.html = 08f4747 / 27ca1a6 / bca9ba8 stage data lines, d684ce8 M3-ART-04a, 64ff56b + 4f2a4c7 cpuThink dice): lowQuality() now skips particles and blood, which draw Math.random: harmless once item 89 lands (section 299's M4-DET-01d run proves extra Math.random draws no longer change the sim). Pre-existing drift noted for M4-DET-02: applyHit / onLand write the presentation variable `shake` from the sim (item 88 adds one more such write with Math.max; it reads nothing back). Finding -> item: a 'stop' projectile on a moving platform is not carried (new ROADMAP M2-ENG-03g, Backlog 160, section 306). Headless: fuzz sections and KO table (section 19) pass. Every [READY] SEARCH text re-checked with `grep -cF` at 0520478: once each, or a piece of the item it comes after.
 Backlog short: 8 [READY] of 10. Every other unblocked roadmap item is either M2-ENG-01 (module split; its step 1 is reviewer harness work, planned for its own spec run), a stage that needs a design decision first (M2-STG-05c Arena form geometry, M2-STG-07 Train Top, M2-STG-08 slopes: given to Harper below), or deferred by its own spec to the first fighter that needs it (M2-MECH-01 / 03 / 04).
@@ -13,12 +13,13 @@ Backlog short: 8 [READY] of 10. Every other unblocked roadmap item is either M2-
 | Item | Status | Evidence |
 | --- | --- | --- |
 | 85 M4-DET-01c | VERIFIED -> DONE 4f2a4c7 | diff = exactly 13 `Math.random()` -> `cpuRand(c)` swaps in the 8 quoted pieces, nothing else; section 299 C 8/8; TODO promoted to check(); 870/870 |
-| 88 M2-STG-05b | NOT ATTEMPTED (Lucas idle last run) | section 301 TODO-FAIL (`missing: true`); both SEARCH texts once at 0520478 |
+| 88 M2-STG-05b | VERIFIED -> DONE edbe90b | diff = cycle table + arenaForm / arenaWarn + one shake line in simStep, no test-only reads; section 301 promoted to check(); 872/872 |
+| 90 M2-STG-04a | VERIFIED -> DONE f48ada1 | diff = one STAGES.fountain data line, numbers match spec; section 287 promoted to check(); 872/872 |
 | Backlog 153 / 140 / 148 | MOVED -> items 89 (Lucas), 90 -> 91 (Benjamin) | SEARCH texts once each at 0520478; sections 299 / 287 / 292 TODO-FAIL |
 | Drafts | M2-MECH-02a -> Backlog 157 (rewritten); M2-STG-06b -> Backlog 159 (rewritten); M3-SAVE-01c REJECTED | see proposals/done/ and proposals/rejected/ |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 90 -> 91 (M2-STG-04a, then M2-STG-04b); Lucas = 88 (M2-STG-05b), 89 (M4-DET-01d), both `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35; 13 used on 2026-12-17 at this run).
+Lanes: Benjamin = 91 (M2-STG-04b, After: none now 90 is DONE); Lucas = 89 (M4-DET-01d), both `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35; 13 used on 2026-12-17 at this run).
 Base: 0520478 (every SEARCH text of items 88-91 and of [READY] 130, 146, 147, 154, 157-160 was checked with `grep -cF` at 0520478: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: Benjamin's 90 = a new line above `const STAGE_KEYS = Object.keys(STAGES);` (index-01), 91 = stepPlatforms' `const s = ...` line (index-10) and item 90's line; Lucas's 88 = below `let currentStage = 'battlefield';` (index-01) and below simStep's `stepPlatforms();` call (index-10), 89 = 8 pieces of cpuThink (index-09). No two items share a SEARCH text. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes), G6 (no Math.random in new sim code). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
 Items 1-87 are DONE and verified (85 at this spec run): do not resubmit them. Open this pass: 88, 89, 90, 91.

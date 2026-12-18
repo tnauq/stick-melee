@@ -8143,7 +8143,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     for (let i = 0; i < 2000; i++) { if (i % 3 === 0) for (const k of K) f.keys[k] = Math.random() < 0.18; f.update(); if (f.state() === 'gameOver') f.restartMatch(); if (!f.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y) && Number.isFinite(q.hp))) sane = false; }
     return { name: D.name, blast: JSON.stringify(D.blast), w: D.main && D.main.w, spawns: JSON.stringify(D.spawns), cur: g.opt('currentStage'), geo: JSON.stringify(geo), sp, gl: grab(-1), gr: grab(1), sane };
   });
-  todo('M2-STG-04a: STAGES.fountain = { name "Fountain Steps", blast [-198.75, 198.75, 202.5, -146.25], main.w 666.4, spawns [-133, 133, -67, 67], plats [{ dx 72.9, dy 86.8, w 113.1 }, { dx 480.4, dy 86.8, w 113.1 }, { dx 258.2, dy 185.5, w 150 }] }; a match on it has that geometry (3 soft platforms), starts P1 / P2 at centre -133 / +133, both main-stage ledges can be grabbed, and 2000 random updates vs a CPU stay finite',
+  check('M2-STG-04a: STAGES.fountain = { name "Fountain Steps", blast [-198.75, 198.75, 202.5, -146.25], main.w 666.4, spawns [-133, 133, -67, 67], plats [{ dx 72.9, dy 86.8, w 113.1 }, { dx 480.4, dy 86.8, w 113.1 }, { dx 258.2, dy 185.5, w 150 }] }; a match on it has that geometry (3 soft platforms), starts P1 / P2 at centre -133 / +133, both main-stage ledges can be grabbed, and 2000 random updates vs a CPU stay finite',
     !!R && !R.missing && R.name === 'Fountain Steps' && R.blast === '[-198.75,198.75,202.5,-146.25]' && R.w === 666.4 && R.spawns === '[-133,133,-67,67]' && R.cur === 'fountain'
       && R.geo === '[[0,0,666.4,false],[72.9,86.8,113.1,true],[480.4,86.8,113.1,true],[258.2,185.5,150,true]]' && Math.abs(R.sp[0] + 133) < 1e-6 && Math.abs(R.sp[1] - 133) < 1e-6
       && R.gl === true && R.gr === true && R.sane, JSON.stringify(R));
@@ -8498,7 +8498,7 @@ const callersAtHead = mathCallers();
         if (sh > 0) { n++; if (mf < 3420) early++; if (mf >= 3603) late++; } } return { n, early, late, form: af(g.opt('matchFrames')) }; };
     return { C: JSON.stringify(C), forms, warns, arena: tremor('arena'), bf: tremor('battlefield') };
   });
-  todo('M2-STG-05b: STAGES.arena.cycle = { base 3600, form 1800, warn 180, forms [fire, grass, rock, water] }; arenaForm(matchFrames) gives base 0-3599, fire 3600-5399, base again, then grass / rock / water / fire on later cycles; arenaWarn is true exactly in the 180 updates before each change; on Arena Shift the screen shakes (shake > 0) on 180-182 updates around matchFrames 3420-3602 and not before, on battlefield never',
+  check('M2-STG-05b: STAGES.arena.cycle = { base 3600, form 1800, warn 180, forms [fire, grass, rock, water] }; arenaForm(matchFrames) gives base 0-3599, fire 3600-5399, base again, then grass / rock / water / fire on later cycles; arenaWarn is true exactly in the 180 updates before each change; on Arena Shift the screen shakes (shake > 0) on 180-182 updates around matchFrames 3420-3602 and not before, on battlefield never',
     !!R && !R.missing && R.C === JSON.stringify({ base: 3600, form: 1800, warn: 180, forms: ['fire', 'grass', 'rock', 'water'] })
       && R.forms === 'base base fire fire base grass grass base rock water fire base' && R.warns === '0110011001'
       && R.arena.n >= 180 && R.arena.n <= 182 && R.arena.early === 0 && R.arena.late === 0 && R.bf.n === 0, JSON.stringify(R));
