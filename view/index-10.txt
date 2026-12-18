@@ -80,7 +80,7 @@ function simStep() {
   if (impactT > 0) impactT--;
   stepPlatforms();   // M2-STG-00c: once per sim update, before the players step
   stepWind();   // M2-STG-03b: after the platforms, before the players step
-  if (currentStage === 'arena' && arenaWarn(matchFrames)) shake = Math.max(shake, 2);   // M2-STG-05b: the tremor before a transformation (geometry = parts c-d)
+  if (currentStage === 'arena' && arenaWarn(matchFrames)) emit('shake', 2);   // M2-STG-05b
   players.forEach(p => { if (p.diShowT > 0) p.diShowT--; if (p.struggleT > 0) p.struggleT--; });
   updateBlood();
   players.forEach(q => { if (q.hudShake > 0) q.hudShake--; });

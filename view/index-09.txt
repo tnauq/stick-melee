@@ -181,7 +181,7 @@ function koEffects(p) {
   const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
   const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
   effects.push({ kind: 'koblast', x, y, t: 0, dur: 40, color: p.color, ang });
-  const fm = flashMode(); screenFlash = fm === 'off' || (fm === 'reduced' && frame - lastFlashF < 20) ? 0 : 12; if (screenFlash) lastFlashF = frame; shake = 24; slowmo = 40;   // M3-A11Y-02a
+  const fm = flashMode(); screenFlash = fm === 'off' || (fm === 'reduced' && frame - lastFlashF < 20) ? 0 : 12; if (screenFlash) lastFlashF = frame; emit('shake', 24); slowmo = 40;   // M3-A11Y-02a
   emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
   emit('sfx', 'ko');
   emit('music', 'sting');
@@ -227,6 +227,7 @@ function presentEvents() {
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
     else if (type === 'particles') spawnParticles(...args);
     else if (type === 'blood') spawnBlood(...args);
+    else if (type === 'shake') shake = Math.max(shake, args[0]);   // M4-DET-02a
     else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a
   }
 }

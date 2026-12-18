@@ -158,7 +158,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     victim.vx += dir * Math.min(10.5, (0.284 + 0.607 * shieldLight(victim)) * dmg + 1.26);
     if (attacker.onGround) attacker.vx -= dir * (0.368 * (1 - shieldLight(victim)) * dmg + 0.105);
     emit('particles', (attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 6, dir);
-    shake = Math.min(6, 2 + Math.floor(dmg / 5));
+    emit('shake', Math.min(6, 2 + Math.floor(dmg / 5)));   // M4-DET-02a: screen shake is presentation
     return;
   }
   let dealt = dmg;
@@ -270,6 +270,6 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   emit('sfx', 'hit', dmg, isSp);
   victim.hudShake = 10;
   emit('particles', (attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8 + Math.floor(dmg / 2), hitDir, pal);
-  shake = Math.min(8, 3 + Math.floor(dmg / 4));
+  emit('shake', Math.min(8, 3 + Math.floor(dmg / 4)));   // M4-DET-02a
 }
 

@@ -9,7 +9,7 @@ function onLand(p, was) {
         const tt = gameMode === 'training' && isCpu(p) ? training.tech : 'cpu';   // M1-CPU-10a: the training Tech option replaces the roll
         if (tt !== 'cpu') {
           p.hitstun = 0; p.techT = 0;
-          if (tt === 'none') { p.vx *= 0.3; startAction(p, 'knockdown'); shake = Math.max(shake, 3); return; }
+          if (tt === 'none') { p.vx *= 0.3; startAction(p, 'knockdown'); emit('shake', 3); return; }
           const d = tt === 'left' ? -1 : tt === 'right' ? 1 : 0;
           if (d) startAction(p, 'techroll', { dir: d }); else startAction(p, 'tech');
           emit('sfx', 'tech'); effects.push({ kind: 'ring', x: p.x, y: p.y + 30, t: 0, dur: 10, color: '#fff', r: 12 });
@@ -27,7 +27,7 @@ function onLand(p, was) {
     } else {
       p.hitstun = 0; p.vx *= 0.3;
       startAction(p, 'knockdown');
-      shake = Math.max(shake, 3);
+      emit('shake', 3);   // M4-DET-02a
     }
     return;
   }
