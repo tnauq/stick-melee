@@ -1,3 +1,8 @@
+## 2026-12-18T02:21:25-06:00 [IMPLEMENT] M2-ENG-03g
+- resting 'stop' projectiles on a moving platform are carried with it in stepPlatforms (M2-ENG-03g)
+- TODO: M2-ENG-03g: section 306 passes (offset error fixed, no drop through)
+- Deviation: none
+
 ## 2026-12-18T02:20:05-06:00 [IMPLEMENT] M2-MECH-02a
 - reflector hitbox in projectileClashes reflects reflectable projectiles (factor from defs[k].reflect)
 - TODO: M2-MECH-02a: a reflector circle sends a reflectable projectile back as the reflector's
