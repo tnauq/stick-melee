@@ -1,3 +1,8 @@
+## 2026-12-17T20:15:07-06:00 [IMPLEMENT] M4-DET-01c
+- cpuThink's next 8 pieces (ledge option to platform drop) use cpuRand(c) instead of Math.random()
+- TODO: M4-DET-01c: the 8 pieces use cpuRand(c)
+- Deviation: none
+
 ## 2026-12-17T19:45:00-06:00 [REVIEW] verify run, reviewed ddc9a49
 - Health OK (index.html 3693 lines, apply-edits only), tests 869/869.
 - VERIFIED M2-STG-05a (bca9ba8): 1-line STAGES.arena data, section 291 promoted to check(), pass-order line dropped, ROADMAP status set.
