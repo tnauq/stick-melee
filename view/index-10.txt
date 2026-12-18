@@ -40,7 +40,7 @@ function clankCheck() {
 function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
   platforms.forEach((q, i) => {
     if (!q.motion) return;
-    const s = Math.sin(2 * Math.PI * matchFrames / q.motion.period), nx = q.x0 + q.motion.ax * s, ny = q.y0 + q.motion.ay * s, dx = nx - q.x, dy = ny - q.y;
+    const s = Math.sin(2 * Math.PI * matchFrames / q.motion.period + (q.motion.phase || 0)), nx = q.x0 + q.motion.ax * s, ny = q.y0 + q.motion.ay * s, dx = nx - q.x, dy = ny - q.y;
     q.x = nx; q.y = ny;
     players.forEach(p => { if (p.onGround && p.onPlat === i) { p.x += dx; p.y += dy; } });
   });
