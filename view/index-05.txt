@@ -92,13 +92,15 @@ function stepProjectiles() {   // M2-ENG-03a (exact name): gravity, move, age; r
 }
 function projectileClashes() {   // M2-ENG-03f (exact name): an active melee hitbox cancels another player's projectile within CLANK_RANGE; the attacker is not affected
   projectiles = projectiles.filter(q => {
-    if (!q.clanks) return true;
+    if (!q.clanks && !q.reflectable) return true;   // M2-MECH-02a: a reflectable projectile meets reflectors too
     for (const op of players) {
       if (op.id === q.owner || op.stocks <= 0 || op.hitstop > 0 || !op.attackType) continue;
       const boxes = activeHitboxes(op), defs = attacks[op.attackType].hitboxes || [];
       for (let k = 0; k < boxes.length; k++) {
         const data = atkData(op, defs[k]); if (data.grab) continue;
-        if (Math.hypot(q.x - boxes[k].x, q.y - boxes[k].y) < q.r + boxes[k].r && q.dmg <= (data.dmg || 0) + CLANK_RANGE) { emit('fx', 'clank', q.x, q.y); emit('sfx', 'block'); return false; }
+        const touch = Math.hypot(q.x - boxes[k].x, q.y - boxes[k].y) < q.r + boxes[k].r, rf = defs[k].reflect;   // M2-MECH-02a
+        if (touch && rf > 0 && q.reflectable) { q.owner = op.id; q.vx = -q.vx; q.dmg *= rf; q.hit = []; emit('fx', 'ripple', q.x, q.y); emit('sfx', 'block'); return true; }   // M2-MECH-02a: a reflector circle sends it back as the reflector's
+        if (q.clanks && touch && q.dmg <= (data.dmg || 0) + CLANK_RANGE) { emit('fx', 'clank', q.x, q.y); emit('sfx', 'block'); return false; }
       }
     }
     return true;
