@@ -1,3 +1,13 @@
+## 2026-12-18T15:05:00-06:00 [REVIEW] spec run, reviewed c7e0e2c
+- Health OK (index.html 3776 lines, unchanged since 1267b0e); tests 893/893 (891 + 2 new reviewer checks), TODO 0/14; no DEV_RULES violations (no commits since 11bb796 but state / verify).
+- Verified / failed: none open landed (implementer daily cap 17/16 reached). Rejected edit files: none. Drafts: none waiting; the 2 CI-rejected drafts (M2-STG-08c, M4-DET-02g) quoted invented anchors -> lesson added to "Next for Harper".
+- M2-ENG-01 step 1 (critical path for M2 fighters / M3-ENG-01) done reviewer-side: tools/game-source.js (harness + check.sh bundle the inline script and imported src/ modules; strict mode for a module page), check.sh src/ rules and index.html + src/ line counts, tools/page-server.js for browser-check, latency-check SKIP on a module page, DEV_RULES "Modules", GDD Architecture. Probe: a type="module" copy of c7e0e2c passes 893/893 in strict mode and browser-check with no page error.
+- Needs owner 4 (new): guard-and-deploy.yml deploys / restores index.html only; the first src/ module waits on it.
+- Seams: items do not ride moving platforms (-> 176 M2-ITM-00g); KO slow motion skips item spawns (-> 177 M2-ITM-00h). Chunk names of items 166-174 corrected (view chunks shifted by one).
+- Assigned: Benjamin = 174 (open), 168 M2-ITM-00b (from Backlog); Lucas = 166 (open), 175 M2-ENG-01a (new, section 326).
+- [READY] 10/10 (new: 176 M2-ITM-00g, 177 M2-ITM-00h, 178 M4-DET-02g, 179 M3-UI-08b; sections 327-330 TODO-FAIL at c7e0e2c).
+- Roadmap: M2-ENG-01 ASSIGNED c7e0e2c (part b BLOCKED owner: deploy); M2-ITM-00 parts g / h, M4-DET-02 part g, M3-UI-08 part b added.
+
 ## 2026-12-18T13:45:00-06:00 [REVIEW] verify run, reviewed 11bb796
 - Health OK (index.html 3776 lines), tests 891/891 (TODO 0/9); no DEV_RULES violations, no rejected edit files.
 - Verified: M4-DET-02e (cca0283) and M3-SAVE-01c (e502844): diffs match spec, no test-only code; sections 312 and 321 promoted to check(), pass-order lines dropped, ROADMAP statuses updated.

@@ -8,6 +8,9 @@ const path = require('path');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright not installed'); process.exit(0); }
 const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
 const TRIALS = 25, FRAMES = 30;
+// M2-ENG-01 step 1 (spec run 2026-12-18 14:30): this tool wraps window.update / window.render, which only exists while the game is a
+// classic script. A module page (M2-ENG-01a on) needs an in-scope hook through tools/page-server.js's __sm: rewrite before the next audit.
+if (/<script[^>]*type\s*=\s*["']?module/i.test(require('fs').readFileSync(file.slice(7), 'utf8'))) { console.log('SKIP: module page; latency-check.js still needs its module-form rewrite (ROADMAP M2-ENG-01 notes)'); process.exit(0); }
 (async () => {
   const b = await chromium.launch(); const errs = [];
   async function open(manual) {

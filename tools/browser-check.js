@@ -2,8 +2,9 @@
 // Measures what the node harness can't: CSS visibility and layout. Exits 1 on any failure.
 const path = require('path');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright not installed'); process.exit(0); }
-const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '..', 'index.html'));
+const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: served over http; game code runs through __sm (works for a module page too)
 (async () => {
+  const srv = await startPageServer(process.argv[2] || path.join(__dirname, '..', 'index.html')), file = srv.url;
   const b = await chromium.launch(); const fails = [], out = [];
   for (const [w, h] of [[844, 390], [667, 375], [1280, 720]]) {
     const pg = await b.newPage({ viewport: { width: w, height: h } }); const errs = [];
@@ -27,7 +28,7 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
     if (cOut.length) fails.push(`${w}x${h}: KEYS screen buttons outside the viewport: ${cOut.join(',')}`);
     await pg.evaluate(() => document.getElementById('c-back').click()); await pg.waitForTimeout(50);
     // Versus pause: no element with class 'hidden' may be visible.
-    await pg.evaluate(() => { startMatch({ countdown: 0 }); togglePause(); });
+    await pg.evaluate(() => __sm('startMatch({ countdown: 0 }); togglePause();'));
     const vis = await pg.evaluate(() => [...document.querySelectorAll('.hidden')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.id));
     out.push(`${w}x${h} versus pause visible .hidden: [${vis.join(',')}]`);
     if (vis.length) fails.push(`${w}x${h}: .hidden elements visible in a versus pause: ${vis.join(',')}`);
@@ -40,7 +41,7 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
     const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => errs.push(e.message));
     await pg.goto(file); await pg.waitForTimeout(200);
-    await pg.evaluate(() => { startMatch({ countdown: 0 }); }); await pg.waitForTimeout(150);
+    await pg.evaluate(() => __sm('startMatch({ countdown: 0 });')); await pg.waitForTimeout(150);
     const r = await pg.evaluate(() => [...document.querySelectorAll('#ui .btn'), document.getElementById('joystick'), document.getElementById('czone')].filter(Boolean)
       .map(e => { const q = e.getBoundingClientRect(); return { id: e.id, l: q.left, t: q.top, r: q.right, b: q.bottom, shown: getComputedStyle(e).display !== 'none' && q.width > 0 }; }));
     const ids = r.map(q => q.id);
@@ -64,7 +65,7 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
       try { await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, left: 47, right: 47, bottom: 21 } }); } catch (e) { ok = false; }
       if (!ok) { bad.push('no-override'); await ctx.close(); break; }
       await pg.goto(file); await pg.waitForTimeout(200);
-      await pg.evaluate(() => { startMatch({ countdown: 0 }); }); await pg.waitForTimeout(150);
+      await pg.evaluate(() => __sm('startMatch({ countdown: 0 });')); await pg.waitForTimeout(150);
       const r = await pg.evaluate(() => [...document.querySelectorAll('#ui .btn'), document.getElementById('joystick'), document.getElementById('czone'), document.getElementById('pausebtn')].filter(Boolean)
         .map(e => { const q = e.getBoundingClientRect(); return { id: e.id, l: q.left, t: q.top, r: q.right, b: q.bottom }; }));
       r.forEach(q => { if (q.l < 47 - 0.5 || q.r > w - 47 + 0.5 || q.b > h - 21 + 0.5 || q.t < -0.5) bad.push(`${w}x${h}:${q.id}(${Math.round(q.l)}..${Math.round(q.r)},${Math.round(q.b)})`); });
@@ -72,6 +73,6 @@ const file = 'file://' + path.resolve(process.argv[2] || path.join(__dirname, '.
     }
     if (bad.length) fails.push('M1-TOUCH-01 (verified f88db67): touch controls inside the safe area: ' + JSON.stringify(bad.slice(0, 8)));
     console.log((bad.length ? 'FAIL' : 'PASS') + '  M1-TOUCH-01: with safe-area insets left 47 / right 47 / bottom 21 every touch button, the joystick, #czone and #pausebtn lie inside the safe area at all 6 sizes  (' + JSON.stringify(bad.slice(0, 8)) + ')'); }
-  await b.close(); out.forEach(l => console.log(l));
+  await b.close(); srv.close(); out.forEach(l => console.log(l));
   if (fails.length) { fails.forEach(f => console.log('FAIL  ' + f)); process.exitCode = 1; } else console.log('OK: browser check passed');
 })();

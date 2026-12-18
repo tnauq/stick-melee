@@ -9,7 +9,11 @@ let seed = 12345; Math.random = () => ((seed = (seed * 1664525 + 1013904223) >>>
 const path = require('path');
 
 const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-const m = html.match(/<script>([\s\S]*)<\/script>/);
+// ROADMAP M2-ENG-01 step 1 (spec run 2026-12-18 14:30): the game script comes from tools/game-source.js, which reads the inline
+// <script> (classic, or type="module" importing src/ modules) and bundles it into one source, in strict mode for the module form.
+// m[1] stays the name the harness and older tests use for that source. `html` is still index.html's text (markup checks).
+const GS = require(path.join(__dirname, '..', 'tools', 'game-source.js')).gameSource(path.join(__dirname, '..'), html);
+const m = [null, GS.code];
 let failures = 0, passes = 0;
 function check(name, cond, detail) {
   if (cond) { passes++; console.log('PASS  ' + name + (detail !== undefined ? '  (' + detail + ')' : '')); }
@@ -113,10 +117,10 @@ function pinnedDamage(type, dx = 40) {
 
 // ---------- 0. File integrity (index.html has been blanked 7 times; see DEV_RULES.md) ----------
 {
-  const lines = html.split('\n').length;
+  const lines = html.split('\n').length + GS.files.reduce((n, f) => n + fs.readFileSync(path.join(__dirname, '..', f), 'utf8').split('\n').length, 0);   // M2-ENG-01: index.html plus the src/ modules it imports
   const REQUIRED = ['function sampleP1Input', 'function update', 'function render', 'function startMatch', 'function hitTest', 'function meleeKB', 'function startAttack'];
-  const missing = REQUIRED.filter(s => !html.includes(s));
-  check('index.html is a full game file (>= 1500 lines)', lines >= 1500, `${lines} lines`);
+  const missing = REQUIRED.filter(s => !m[1].includes(s));
+  check('index.html is a full game file (>= 1500 lines, its src/ modules included)', lines >= 1500, `${lines} lines`);
   check('index.html starts with <!DOCTYPE html>', /^\s*<!doctype html>/i.test(html), JSON.stringify(html.slice(0, 40)));
   check('index.html has no unexpanded shell substitution ("$(cat ...")', !/\$\((cat|<)\s/.test(html));
   check('index.html contains the core functions', missing.length === 0, missing.length ? 'missing: ' + missing.join(', ') : REQUIRED.length + ' found');
@@ -4753,8 +4757,10 @@ function poseOf(g, q) {
 // At cec4734..a45eca0 index.html also loaded <script type="module" src="src/main.js">, a stub "pure" game that drew a flat bar and
 // two 0% figures over the real game on the same canvas (Chromium screenshot after FIGHT: no stage, no HUD). Measured on the source.
 {
-  const mod = /<script[^>]*type\s*=\s*["']?module/i.test(html), srcRef = /src\/main\.js/.test(html);
-  check('R0812-1: index.html loads no module script and does not reference src/main.js (the stub game drew over the real one)', !mod && !srcRef, `module script ${mod}, src/main.js referenced ${srcRef}`);
+  // Spec run 2026-12-18 14:30 (M2-ENG-01 step 1): the rule is now "one inline <script>": it may be type="module" (M2-ENG-01a) and
+  // import src/ modules, but no second script and no script loaded by src= (tools/game-source.js, tools/check.sh).
+  const tags = [...html.matchAll(/<script\b([^>]*)>/gi)].map(x => x[1]), srcRef = tags.some(a => /\bsrc\s*=/i.test(a));
+  check('R0812-1: index.html has exactly one <script> element and it is inline (no src=, so no second game such as src/main.js can draw over the real one)', tags.length === 1 && !srcRef, `script tags ${tags.length}, src= ${srcRef}`);
 }
 
 // ---------- 156. ROADMAP M1-GRAB-06: the grabbed player visibly struggles per mash input; holding the stick is not mashing ----------
@@ -7914,7 +7920,7 @@ function acLandAt(fighter, move, L, heavy = false) {
 {
   const R = tryVal(() => {
     const g = boot(1280, 720, { noStart: true });
-    const page = html.replace(/<script>[\s\S]*<\/script>/, ' ').replace(/<style>[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
+    const page = html.replace(/<script\b[^>]*>[\s\S]*<\/script>/, ' ').replace(/<style>[\s\S]*?<\/style>/g, ' ').replace(/<[^>]+>/g, ' ');
     const names = [].concat(Object.values(g.opt('FIGHTERS') || {}).map(f => f.name + ' ' + (f.desc || '')), Object.values(g.opt('STAGES') || {}).map(q => q.name), Object.values(g.opt('PAD_LAYOUTS') || {}).map(q => q.name));
     g.opt('refreshMenu')();
     const text = page + ' ' + names.join(' ') + ' ' + g.el('m-pad').textContent;
@@ -9028,6 +9034,125 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
   });
   todo('M2-STG-08b: surfaceY(slope platform, x) is the surface height; a "stop" projectile and a capsule dropped on the 20-degree platform rest on its surface (error < 0.01), the capsule in state ground',
     !!R && R.f === 0 && Math.abs(R.proj) < 0.01 && Math.abs(R.item) < 0.01 && R.state === 'ground', JSON.stringify(R));
+}
+
+// ---------- 325. ROADMAP M2-ENG-01 step 1: the module loader of the harness (spec run 2026-12-18 14:30; reviewer-side) ----------
+// tools/game-source.js bundles index.html's one inline <script> and, for type="module", the src/ modules it imports (depth first,
+// once each, import lines removed, `export ` dropped, strict mode). Measured on fixture folders, then on the real index.html.
+{
+  const os = require('os'), { gameSource } = require(path.join(__dirname, '..', 'tools', 'game-source.js'));
+  const R = tryVal(() => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-gs-')); fs.mkdirSync(path.join(dir, 'src', 'data'), { recursive: true });
+    const put = (f, t) => fs.writeFileSync(path.join(dir, f), t);
+    put('src/data/a.js', "export const A = 2;\nexport function twice(x) { return x * A; }\n");
+    put('src/b.js', "import { A, twice } from './data/a.js';\nexport const B = twice(A) + 1;\n");
+    const page = s => '<!DOCTYPE html><body><script type="module">\n' + s + '\n</script></body></html>';
+    const ok = gameSource(dir, page("import { B } from './src/b.js';\nimport { A } from './src/data/a.js';\nconst OUT = B * 10 + A;\nreturn OUT;"));
+    const run = ok.errors.length ? null : new Function(ok.code)();
+    const classic = gameSource(dir, '<!DOCTYPE html><script>\nlet q = 1;\n</script>');
+    const errs = {
+      two: gameSource(dir, '<script>1</script><script type="module">2</script>').errors.length,
+      src: gameSource(dir, '<script type="module" src="src/b.js"></script>').errors.length,
+      missing: gameSource(dir, page("import { Z } from './src/zz.js';")).errors.length,
+      classicImport: gameSource(dir, "<script>import { A } from './src/data/a.js';</script>").errors.length,
+      star: gameSource(dir, page("import * as X from './src/b.js';")).errors.length,
+    };
+    put('src/empty.js', '// nothing here\nconst z = 1;\n'); errs.empty = gameSource(dir, page("import { z } from './src/empty.js';")).errors.length;
+    put('src/def.js', 'export default 3;\nexport const w = 1;\n'); errs.def = gameSource(dir, page("import { w } from './src/def.js';")).errors.length;
+    fs.rmSync(dir, { recursive: true, force: true });
+    return { files: ok.files.join(' '), errors: ok.errors.length, run, strict: ok.code.startsWith("'use strict';"), noExport: !/\bexport\b|\bimport\b/.test(ok.code), classic: { module: classic.module, strict: classic.code.startsWith("'use strict'"), errors: classic.errors.length }, errs };
+  });
+  check('M2-ENG-01 step 1: tools/game-source.js bundles a module page: src/data/a.js before src/b.js (depth first, each once), no import / export left, strict mode, the bundle runs (B = twice(2) + 1 = 5 -> 52); a classic page stays as it is (not strict); refused: 2 script tags, a src= script, a missing module, an import in a classic script, import *, a module that exports nothing, export default',
+    !!R && R.files === 'src/data/a.js src/b.js' && R.errors === 0 && R.run === 52 && R.strict && R.noExport && R.classic.module === false && !R.classic.strict && R.classic.errors === 0
+      && Object.values(R.errs).every(n => n >= 1), JSON.stringify(R));
+  check('M2-ENG-01 step 1: the real index.html bundles with no game-source error (one inline <script>; every src/ module it imports exists and exports something)', GS.errors.length === 0, JSON.stringify({ module: GS.module, files: GS.files, errors: GS.errors }));
+}
+
+// ---------- 326. ROADMAP M2-ENG-01a: index.html's script becomes one inline <script type="module"> (spec run 2026-12-18 14:30) ----------
+// Measured at c7e0e2c: the script is classic (GS.module false). A module script runs in strict mode; the harness runs the module
+// form in strict mode (tools/game-source.js), so the whole suite checks the game under it. A browser probe of a module copy at c7e0e2c
+// (tools/browser-check.js through tools/page-server.js) showed no page error on the title, KEYS, match, pause and touch screens.
+{
+  const R = tryVal(() => {
+    const g = boot(); g.setCpu(true); let bad = 0;
+    for (let i = 0; i < 600; i++) { g.update(); if (i % 50 === 0) g.render(); if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; }
+    return { module: GS.module, strict: m[1].startsWith("'use strict';"), bad, tags: (html.match(/<script\b[^>]*>/gi) || []).join(' ') };
+  });
+  todo('M2-ENG-01a: index.html holds one inline <script type="module"> (tools/game-source.js: module, no errors) and the harness runs it in strict mode; a 600-update CPU match (rendered every 50) stays finite',
+    !!R && R.module === true && R.strict && R.tags === '<script type="module">' && R.bad === 0 && GS.errors.length === 0, JSON.stringify(R));
+}
+
+// ---------- 327. ROADMAP M2-ITM-00g: a resting item rides a moving platform (spec run 2026-12-18 14:30; seam finding) ----------
+// Measured at c7e0e2c: stepPlatforms carries grounded players and resting 'stop' projectiles (M2-ENG-03g) but not items: a capsule on
+// Fountain Steps' rising left platform falls through it (49-130 below its top within 700 updates) and one on Crane Yard's girder is
+// left behind (its offset on the girder drifts from 13 to -146, then it drops to the main stage).
+{
+  const R = tryVal(() => {
+    const ride = (stage, n) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage } }); g.setCpu(false);
+      const q = g.platforms()[1], it = g.opt('spawnItem')('capsule', q.x + q.w / 2, q.y - 30); let off0 = null, maxDy = 0, maxDx = 0, landed = -1;
+      for (let i = 0; i < n; i++) { g.update(); const P = g.platforms()[1];
+        if (landed < 0 && it.state === 'ground') { landed = i; off0 = it.x - P.x; }
+        if (landed >= 0) { maxDy = Math.max(maxDy, Math.abs(it.y + 9 - P.y)); maxDx = Math.max(maxDx, Math.abs(it.x - P.x - off0)); } }
+      return { landed, maxDy: +maxDy.toFixed(3), maxDx: +maxDx.toFixed(3), kept: g.opt('items').includes(it), moving: !!g.platforms()[1].motion }; };
+    return { fountain: ride('fountain', 700), crane: ride('craneyard', 500) };
+  });
+  todo('M2-ITM-00g: a capsule resting on a moving platform rides it: on Fountain Steps\' rising / sinking side platform (700 updates) and Crane Yard\'s sweeping girder (500 updates) it stays on the platform top (error < 0.01) at the same offset along it (< 0.01) from the update it lands',
+    !!R && ['fountain', 'crane'].every(k => R[k].moving && R[k].landed >= 0 && R[k].landed < 60 && R[k].kept && R[k].maxDy < 0.01 && R[k].maxDx < 0.01), JSON.stringify(R));
+}
+
+// ---------- 328. ROADMAP M2-ITM-00h: the item schedule survives skipped sim updates (spec run 2026-12-18 14:30; seam finding) ----------
+// Measured at c7e0e2c: simStep counts matchFrames before the KO slow motion (and training slow speed) returns early, and stepItems spawns
+// only when `matchFrames % every === 0`, so a spawn that falls on a skipped update is lost (next one 300 updates later at veryhigh).
+// Spec: itemLastF (exact name; 0 at load and in restartMatch): spawn when matchFrames - itemLastF >= every, then itemLastF = matchFrames.
+{
+  const R = tryVal(() => {
+    const run = K => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'fd', items: 'veryhigh' } }); g.setCpu(false);
+      const b = p(g, 1), mf = () => g.opt('matchFrames'); let first = -1;
+      while (mf() < K - 1) g.update();
+      if (K > 0) { const st = b.stocks; b.y = g.opt('blastZone')().bottom + 100; b.vy = 5; g.update(); if (b.stocks !== st - 1) return { K, ko: false }; }
+      while (mf() < 330 && first < 0) { g.update(); if (g.opt('items').length) first = mf(); }
+      return { K, first }; };
+    return { calm: run(0), a: run(297), b: run(298), c: run(299) };
+  });
+  todo('M2-ITM-00h: at Items "veryhigh" (every 300) the first capsule comes at update 300 with no KO, and still by update 330 when a KO\'s slow motion starts at update 297, 298 or 299 (one of them skips update 300)',
+    !!R && R.calm.first === 300 && ['a', 'b', 'c'].every(k => R[k].first >= 300 && R[k].first <= 330), JSON.stringify(R));
+}
+
+// ---------- 329. ROADMAP M4-DET-02g: a seeded stream's state is one readable number (spec run 2026-12-18 14:30) ----------
+// Measured at c7e0e2c: mulberry32 keeps its state in a closure, so a snapshot (M4-DET-03) cannot save cpuRng / itemRng. Spec: the
+// returned function r keeps its state in r.s (exact name; a uint32 number): r() advances r.s and returns the same values as before;
+// setting r.s restores the stream. Golden values: mulberry32(12345) and mulberry32(3), first 4 draws, measured at c7e0e2c.
+{
+  const GOLD_RNG = '0.979728267761 0.306752264500 0.484205421526 0.817934412509 | 0.720226783771 0.038662160514 0.456192192622 0.074928009650';
+  const R = tryVal(() => {
+    const g = boot(), mk = g.opt('mulberry32'), seq = (r, n) => Array.from({ length: n }, () => r().toFixed(12)).join(' ');
+    const gold = seq(mk(12345), 4) + ' | ' + seq(mk(3), 4);
+    const r = mk(7); r(); const s0 = r.s, x = seq(r, 3); r.s = s0; const y = seq(r, 3);
+    g.restartMatch(); const it = g.opt('itemRng'), cr = g.opt('cpuRng');
+    return { gold, s0: typeof s0, same: x === y, itemS: it && it.s, cpuS: cr && cr.map(f => typeof f.s).join(' ') };
+  });
+  todo('M4-DET-02g: mulberry32(seed) keeps its whole state in r.s (a number): the draws are unchanged (golden values), r.s saved after one draw and set back replays the next 3 draws exactly; after restartMatch itemRng.s is 3 and both cpuRng streams have a numeric s',
+    !!R && R.gold === GOLD_RNG && R.s0 === 'number' && R.same && R.itemS === 3 && R.cpuS === 'number number', JSON.stringify(R));
+}
+
+// ---------- 330. ROADMAP M3-UI-08b: a pad stick deadzone setting on the KEYS screen (spec run 2026-12-18 14:30) ----------
+// Measured at c7e0e2c: the pad stick deadzone is the constant STICK.deadzone 0.15 (sampleP1Input); no setting, no button. Spec:
+// settings.padDeadzone (exact; absent = STICK.deadzone; sanitize keeps a number 0.05-0.4, 2 decimals); button c-paddz "Deadzone: 15%"
+// cycling 10 / 15 / 20 / 25 / 30 %, in the row of c-autoLC and in MENU_ITEMS.controls after it.
+{
+  const R = tryVal(() => {
+    const pad = { id: 'stub', connected: true, index: 0, mapping: 'standard', buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })), axes: [0.18, 0, 0, 0] };
+    const g = boot(1280, 720, { navigator: { maxTouchPoints: 0, getGamepads: () => [pad] } }); g.setCpu(false); ground(g); const a = p(g, 0);
+    g.update(); const dflt = +((a.input && a.input.stickX) || 0).toFixed(2);
+    g.settings.padDeadzone = 0.2; g.update(); const wide = +((a.input && a.input.stickX) || 0).toFixed(2);
+    const S = g.opt('sanitizeSettings'), san = [0.2, 0.5, 'x', 0.01, 0.333].map(v => String(S({ padDeadzone: v }).padDeadzone)).join(' ');
+    const h = boot(1280, 720, { noStart: true }); h.tapBtn('m-controls'); const labels = [h.el('c-paddz').textContent];
+    for (let i = 0; i < 5; i++) { h.tapBtn('c-paddz'); labels.push(h.el('c-paddz').textContent); }
+    const mc = h.opt('MENU_ITEMS').controls;
+    return { dflt, wide, san, labels, saved: h.settings.padDeadzone, order: mc.indexOf('c-paddz') === mc.indexOf('c-autoLC') + 1, html: /<button id="c-autoLC"><\/button><button id="c-paddz" style="min-width:0"><\/button><\/div>/.test(html) };
+  });
+  todo('M3-UI-08b: a pad stick at 0.18 gives stickX 0.18 with the default deadzone and 0 with settings.padDeadzone 0.2; sanitizeSettings keeps 0.2 and 0.33 (from 0.333), drops 0.5 / "x" / 0.01; c-paddz reads "Deadzone: 15%" and taps give 20, 25, 30, 10, 15 %; MENU_ITEMS.controls has it right after c-autoLC; the markup puts it after c-autoLC',
+    !!R && R.dflt === 0.18 && R.wide === 0 && R.san === '0.2 undefined undefined undefined 0.33' && R.labels.join('|') === 'Deadzone: 15%|Deadzone: 20%|Deadzone: 25%|Deadzone: 30%|Deadzone: 10%|Deadzone: 15%' && R.saved === 0.15 && R.order && R.html, JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -18,14 +18,19 @@ structure() {
   if git diff HEAD -- "$f" 2>/dev/null | grep '^+' | grep -qiE '//.*\b(tests?|measurements?|todo-?(pass|fail))\b'; then fail "$F has code commented as written for a test or measurement (DEV_RULES rule 8: make the behavior, not the number; c1e2162 overwrote the CPU wall-jump kick 'for the measurement', 97daeb3 applied DI on the hit frame 'in case ... (old tests)'). If you think a test is wrong, say so in CHANGELOG.md instead."; fi
   if grep -qE '\$\((cat|<)[[:space:]]' "$f"; then fail "$F contains an unexpanded shell substitution like \$(cat ...). You passed a shell command as file content to an API. Commit with local git only (DEV_RULES.md)."; fi
   # Review a45eca0 (R0812): cec4734 added <script type="module" src="src/main.js">, a stub game that drew over the real one on the
-  # live page for ~35 hours. Until M2-ENG-01 is assigned together with a harness update, index.html loads no module script.
-  if grep -qiE '<script[^>]*type[[:space:]]*=[[:space:]]*["'"'"']?module|src/main\.js' "$f"; then fail "$F loads a module script / src/main.js (a second game on the same canvas). Single-file game until M2-ENG-01 is assigned by the reviewer."; fi
+  # live page for ~35 hours. M2-ENG-01 (spec run 2026-12-18 14:30): index.html holds exactly ONE <script> element and it is inline
+  # (no src=); from M2-ENG-01a it may be type="module" and import src/ modules (tools/game-source.js checks those below).
+  [ "$(grep -oiE '<script\b' "$f" | wc -l)" -eq 1 ] || fail "$F must hold exactly one <script> element (found $(grep -oiE '<script\b' "$f" | wc -l)): a second script is a second game on the same canvas."
+  if grep -qiE '<script[^>]*[[:space:]]src[[:space:]]*=' "$f"; then fail "$F loads its <script> from a file (src=). The game script stays inline in index.html; it may import src/ modules (M2-ENG-01)."; fi
   for fn in 'function sampleP1Input' 'function update' 'function render' 'function startMatch' 'function hitTest' 'function meleeKB' 'function startAttack'; do
-    grep -qF "$fn" "$f" || fail "$F is missing '$fn' (core game code gone)."
+    grep -qF "$fn" "$f" || { [ -d src ] && grep -rqF --include='*.js' "$fn" src; } || fail "$F (and src/) is missing '$fn' (core game code gone)."
   done
-  local n; n=$(wc -l < "$f")
-  [ "$n" -ge 1500 ] || fail "$F has only $n lines (the game is ~1960). Restore with: git checkout 4c03816 -- $F"
+  local n; n=$(( $(wc -l < "$f") + $(srclines) ))
+  [ "$n" -ge 1500 ] || fail "$F (with its src/ modules) has only $n lines (the game is ~3700). Restore with git, don't rewrite it."
 }
+# M2-ENG-01: line counts are index.html plus every src/*.js file, so moving code into a module is not a shrink.
+srclines() { if [ -d src ]; then find src -type f -name '*.js' -exec cat {} + 2>/dev/null | wc -l; else echo 0; fi; }
+lines_at() { local c=$1 n m; n=$(git show "$c:$F" 2>/dev/null | wc -l); m=$(git ls-tree -r --name-only "$c" -- src 2>/dev/null | grep '\.js$' | while read -r s; do git show "$c:$s"; done | wc -l); echo $(( n + m )); }
 
 if [ "${1:-}" = "--after-push" ]; then
   git fetch -q origin main || fail "git fetch failed."
@@ -45,19 +50,19 @@ if [ "${REVIEWER:-0}" != "1" ]; then
   git merge-base --is-ancestor origin/main HEAD 2>/dev/null || fail "your clone is behind origin/main (a review or another commit landed). Run: git stash && git pull --rebase && git stash pop, re-read REVIEW.md, then run this check again."
 fi
 
-new=$(wc -l < "$F")
-old=$(git show HEAD:"$F" 2>/dev/null | wc -l)
+new=$(( $(wc -l < "$F") + $(srclines) ))
+old=$(lines_at HEAD)
 if [ "${old:-0}" -gt 0 ] && [ "$new" -lt $(( old * 9 / 10 )) ]; then
-  fail "$F shrank from $old to $new lines (more than 10%). Did you rewrite the file instead of editing it? See DEV_RULES.md."
+  fail "$F + src/ shrank from $old to $new lines (more than 10%). Did you rewrite a file instead of editing it? See DEV_RULES.md."
 fi
 
-# Floor: never below 90% of the longest index.html in the last 30 commits (catches a blank HEAD too).
+# Floor: never below 90% of the longest game (index.html + src/) in the last 30 commits (catches a blank HEAD too).
 max=0
-for c in $(git rev-list -n 30 HEAD -- "$F" 2>/dev/null); do
-  n=$(git show "$c:$F" 2>/dev/null | wc -l); [ "$n" -gt "$max" ] && max=$n
+for c in $(git rev-list -n 30 HEAD -- "$F" src 2>/dev/null); do
+  n=$(lines_at "$c"); [ "$n" -gt "$max" ] && max=$n
 done
 if [ "$max" -gt 0 ] && [ "$new" -lt $(( max * 9 / 10 )) ]; then
-  fail "$F has $new lines; the longest recent version had $max. Restore it with git, don't rewrite it."
+  fail "$F + src/ has $new lines; the longest recent version had $max. Restore it with git, don't rewrite it."
 fi
 
 # Reviewer-owned files must not be changed by the implementer (reviewer runs with REVIEWER=1).
@@ -108,13 +113,15 @@ if [ "${REVIEWER:-0}" != "1" ]; then
   fi
 fi
 
-node -e '
-const s = require("fs").readFileSync("index.html", "utf8");
-const m = s.match(/<script>([\s\S]*)<\/script>/);
-if (!m) { console.error("no <script> block"); process.exit(1); }
-require("fs").writeFileSync("/tmp/stick-melee-check.js", m[1]);
-' || fail "could not extract the game script."
+# M2-ENG-01: tools/game-source.js bundles the inline script and the src/ modules it imports (the harness runs the same bundle).
+mods=$(node tools/game-source.js /tmp/stick-melee-check.js) || fail "could not build the game script (tools/game-source.js, errors above): index.html needs one inline <script>; every import must be one line 'import { a, b } from './src/x.js';' of a src/ module that exists and exports something."
 node --check /tmp/stick-melee-check.js || fail "the game script does not parse."
+for mod in $mods; do cp "$mod" /tmp/stick-melee-mod.mjs; node --check /tmp/stick-melee-mod.mjs || fail "$mod does not parse as a module."; done
+if [ -d src ]; then
+  for s in $(find src -type f -name '*.js' | LC_ALL=C sort); do
+    printf '%s\n' "$mods" | grep -qxF "$s" || fail "$s is not imported by the game (index.html's script and its imports). A module nobody imports is dead code or a second game: import it or delete it."
+  done
+fi
 
 out=$(node tests/sim.js 2>&1); code=$?
 echo "$out" | tail -1
@@ -177,4 +184,4 @@ HOOK
   chmod +x .git/hooks/pre-commit
 fi
 
-echo "OK: $F is $new lines (was $old), script parses, tests pass. Safe to commit."
+echo "OK: $F + src/ is $new lines (was $old), script parses, tests pass. Safe to commit."
