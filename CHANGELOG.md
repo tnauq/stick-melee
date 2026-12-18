@@ -1,3 +1,9 @@
+## 2026-12-18T04:15:47-06:00 [IMPLEMENT] M2-STG-02b
+- Added 4th soft platform Randall on Story Heights: dx 599.12, dy -40, w 70, motion {ax:0, ay:120, period:1080}
+- Vertical sine motion +-120 on 1080-update cycle
+- TODO: M2-STG-02b: Story Heights has moving cloud platform right of stage, sine vertical, right ledge still grabbable
+- Deviation: none
+
 ## 2026-12-18T04:15:07-06:00 [IMPLEMENT] M2-STG-03c
 - Added Hazards toggle button on title screen next to Stage
 - refreshMenu shows Hazards: On/Off from settings.hazards (absent = Off)
