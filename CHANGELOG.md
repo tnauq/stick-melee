@@ -1,3 +1,8 @@
+## 2026-12-18T09:22:10-06:00 [IMPLEMENT] M4-DET-02c
+- specials' ring / streak / shock / vstreak effects go through emit('fx')
+- TODO: M4-DET-02c:
+- Deviation: none
+
 ## 2026-12-18T09:05:00-06:00 [REVIEW] spec run, reviewed 4022b72
 - Health OK (REVIEWER=1 check.sh; index.html 3742 lines); no DEV_RULES violations (75b22b5, 76e7af3 via apply-edits; 8ef4b2d / 7d07824 create edits/ files only); tests 885/885, TODO 0/15.
 - VERIFIED: M2-STG-05c DONE 76e7af3 (section 307 promoted), M4-DET-02b DONE 75b22b5 (section 309 promoted); diffs match the specs, no test-only reads. No rejected edit files; no drafts waiting (Harper delivered 0 of 1 drafts in the last run).
