@@ -1,7 +1,7 @@
 ITEM: M4-DET-02a
 CHANGELOG:
-- Screen shake is now presentation: sim emits 'shake' events instead of writing shake directly in 6 places; presentEvents applies Math.max
-- TODO: M4-DET-02a: screen shake is presentation: the sim emits 'shake' events (section 308)
+- Sim no longer writes shake directly; emits 'shake' events from applyHit, onLand, koEffects, arena tremor; presentEvents sets shake from events
+- TODO: M4-DET-02a: screen shake is presentation (section 308)
 - Deviation: none
 <<<<<<< SEARCH
     shake = Math.min(6, 2 + Math.floor(dmg / 5));
