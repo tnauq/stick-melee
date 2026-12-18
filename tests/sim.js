@@ -8538,7 +8538,7 @@ const callersAtHead = mathCallers();
   const part = pcs => { const miss = pcs.filter(s => !src.includes(s.split('Math.random()').join('cpuRand(c)'))); return { done: pcs.length - miss.length, of: pcs.length, firstMissing: (miss[0] || '').slice(0, 60) }; };
   const B = part(["M.lpGo = !dummy && cpuLevelNum() >= 7 && Math.random() < CPU_LPUNISH[", "M.diMode = Math.random() < cpuLv().di ?", "M.tcGo = !dummy && cpuLevelNum() >= 8 && Math.random() < CPU_TECHCHASE[", "M.egGo = !dummy && cpuLevelNum() >= 8 && Math.random() < CPU_EDGEAIR[", "cpuLevelNum() >= 8 && Math.random() < CPU_WDOOS[", "M.hogGo = !dummy && cpuEnabled && cpuLevelNum() >= 6 && Math.random() < CPU_HOG[", "if (rh === 'none' && Math.random() < cpuLv().recoverFail)", "M.ledgeWait = 10 + Math.floor(Math.random() * 30);"]), C = part(["['roll', 'jump'][Math.floor(Math.random() * 2)] : ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];", "t.hp <= ((DTC_RANGE[c.fighter] || {})[t.fighter] || DTC_HI) && Math.random() < CPU_DTCOMBO[", "a.t > 15 + Math.floor(Math.random() * 25)) { const k = Math.floor(Math.random() * 4);", "if (a.type === 'grabbed' && Math.random() < 0.25)", "a.t >= 10 && Math.random() < 0.06) {   // M1-DEF-06c: lie a little, then getup / roll toward / roll away / getup attack\n          const k = Math.floor(Math.random() * 4);", "    if (Math.random() < 0.018 && c.onGround && ad > 70 && ad < 220) {\n      const full = Math.random() >= 0.55;", "if (Math.random() < CPU_DD[cpuLevelNum() - 1]) M.ddT = DD_MIN + Math.floor(Math.random() * 50);", "!inp.jumpPressed && Math.random() < 0.1)"]), D = part(["&& Math.random() < cpuLv().grab * 1.7)", "else if (c.shielding && Math.random() < 0.03) { inp.shield = true; if (Math.random() < 0.5) { cpuStick(inp, 0, 1); inp.downEdge = true; } else { const d = Math.random() < 0.5 ? -1 : 1;", "!c.shielding && Math.random() < 0.006) { const k = Math.floor(Math.random() * 3);", "!c.shielding && Math.random() < 0.058 * cpuLv().aggro", "const atk = c.onGround ? (Math.random() < 0.55 ? 'ftilt' : 'jab') : (high ? (Math.random() < 0.65 ? 'uair' : 'nair') : (Math.random() < 0.45 ? 'fair' : 'nair'));", "&& Math.random() < 0.018 * cpuLv().shield * 1.03", "else if (Math.random() < 0.3) M.shield = false;", "M.lcGo = cpuLevelNum() >= 7 && Math.random() < CPU_LCANCEL["]);
   check('M4-DET-01b: cpuThink\'s 8 dice from M.lpGo to M.ledgeWait (ledge punish, DI mode, tech chase, edge-guard aerial, wavedash out of shield, ledge hog, recovery give-up, ledge wait) draw cpuRand(c), not Math.random()', B.done === B.of, JSON.stringify(B));
-  todo('M4-DET-01c: cpuThink\'s 8 pieces from the ledge option to the platform drop (ledge option, down-throw combo, throw choice, mash, knockdown option, jump, dash-dance, drop through) draw cpuRand(c), not Math.random()', C.done === C.of, JSON.stringify(C));
+  check('M4-DET-01c: cpuThink\'s 8 pieces from the ledge option to the platform drop (ledge option, down-throw combo, throw choice, mash, knockdown option, jump, dash-dance, drop through) draw cpuRand(c), not Math.random()', C.done === C.of, JSON.stringify(C));
   const snap = g => JSON.stringify(g.players.map(q => [q.x, q.y, q.vx, q.vy, q.hp, q.stocks, q.attackType, q.action && q.action.type]));
   const run = extra => tryVal(() => { const seedSave = seed; seed = 5150; const g = boot(); g.settings.cpuLevel = 9; g.setCpu(true); g.restartMatch(); ground(g);
     let ks = 99; const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'];
@@ -8547,6 +8547,100 @@ const callersAtHead = mathCallers();
   const same = run(0) === run(3), by = callersAtHead, sim = Object.keys(by).filter(k => !/^(restartMatch|wallT|ceilT|\?)$/.test(k));
   todo('M4-DET-01d: cpuThink\'s last 8 pieces (grab, shield option, cstick, attack, attack choice, shield up / down, L-cancel) draw cpuRand(c); in a 3000-update level-9 CPU match only restartMatch calls Math.random; two 1800-update level-9 matches from the same seed and keys, one with 3 extra Math.random draws before every update, end in the same state',
     D.done === D.of && same && sim.length === 0, JSON.stringify({ D, same, by }));
+}
+
+// ---------- 303. ROADMAP M2-MECH-02a: a reflector hitbox (spec run 0520478; Harper's draft proposals/done/M2-MECH-02a.md, rewritten) ----------
+// Measured at 0520478: no hitbox can reflect; a projectile inside P1's active ftilt circle is clanked away (section 297). Spec: a hitbox entry
+// with `reflect: <factor>` (read from attacks[type].hitboxes[k].reflect) turns an enemy projectile with q.reflectable that touches it in
+// projectileClashes: owner = the reflector, vx reversed, dmg x factor, q.hit cleared, the projectile lives on. No move has it yet: the harness
+// sets attacks.ftilt.hitboxes[0].reflect. The no-reflect control (dmg 7 clanked on the first active update) passes at 0520478 and proves the geometry.
+function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far edge of P1's first ftilt circle on its first active update
+  return tryVal(() => {
+    const mk = () => { const g = boot(); ground(g); g.setCpu(false); const a = p(g, 0); p(g, 1).x = a.x + 400; return g; };
+    const d = mk(), da = p(d, 0); d.startAttack(da, 'ftilt'); let box = null, at = 0;
+    for (let i = 1; i <= 40 && !box; i++) { d.update(); const hb = d.opt('activeHitboxes')(da); if (hb.length) { box = hb[0]; at = i; } }
+    if (!box) return { box: null };
+    const g = mk(), a = p(g, 0), b = p(g, 1), sp = g.opt('spawnProjectile'), H = g.attacks.ftilt.hitboxes[0];
+    if (o.reflect) H.reflect = o.reflect; if (o.absorb) H.absorb = o.absorb; if (o.hp != null) a.hp = o.hp;
+    const q = sp(o.own ? a : b, Object.assign({ x: box.x + box.r - 1 + at, y: box.y, vx: -1, vy: 0, g: 0, life: 400, r: 3, dmg: 7 }, o.proj || {}));
+    g.startAttack(a, 'ftilt'); const L = () => g.opt('projectiles');
+    let atState = null, aMax = a.hp;
+    for (let i = 1; i <= 320; i++) { g.update(); aMax = Math.max(aMax, a.hp); if (i === at) atState = { alive: L().includes(q), owner: q.owner, vx: q.vx, dmg: q.dmg, aHp: a.hp }; }
+    return { at, atState, aMax, aHp: a.hp, bHp: +b.hp.toFixed(6), aliveEnd: L().includes(q) };
+  });
+}
+{
+  const N = moveVsProj(), R = moveVsProj({ reflect: 1.5 }), RC = moveVsProj({ reflect: 1.5, proj: { clanks: false } }), RU = moveVsProj({ reflect: 1.5, proj: { reflectable: false } }), RO = moveVsProj({ reflect: 1.5, own: true });
+  todo('M2-MECH-02a: with attacks.ftilt.hitboxes[0].reflect = 1.5, P2\'s projectile (dmg 7, vx -1) touching that circle on the ftilt\'s first active update is alive with owner 0, vx +1, dmg 10.5 and then hits P2 (P2 at 10.5 %, P1 never damaged); a clanks false one is reflected too; a reflectable false one is clanked away as without reflect; P1\'s own projectile is untouched (owner 0, vx -1); without reflect the dmg 7 one is clanked on that update',
+    !!N && N.at > 1 && N.atState && !N.atState.alive
+      && !!R && R.atState && R.atState.alive && R.atState.owner === 0 && R.atState.vx === 1 && Math.abs(R.atState.dmg - 10.5) < 1e-9 && R.aMax === 0 && Math.abs(R.bHp - 10.5) < 1e-6
+      && !!RC && RC.atState && RC.atState.alive && RC.atState.owner === 0 && RC.atState.vx === 1
+      && !!RU && RU.atState && !RU.atState.alive && RU.aMax === 0
+      && !!RO && RO.atState && RO.atState.alive && RO.atState.owner === 0 && RO.atState.vx === -1, JSON.stringify({ N, R, RC, RU, RO }));
+}
+
+// ---------- 304. ROADMAP M2-MECH-02b: an absorber hitbox (spec run 0520478; after M2-MECH-02a) ----------
+// Spec: spawnProjectile keeps o.absorbable (default true); a hitbox entry with `absorb: <factor>` destroys an enemy projectile with
+// q.absorbable that touches it (checked before reflect) and heals its owner by q.dmg x factor, not below 0 %. Melee PSI Magnet heals by the
+// absorbed damage (factor 1.0 here; estimate, GDD deviations). Same setup as section 303.
+{
+  const A = moveVsProj({ absorb: 1, hp: 30 }), AL = moveVsProj({ absorb: 1, hp: 3 }), AN = moveVsProj({ absorb: 1, hp: 30, proj: { absorbable: false } }), AR = moveVsProj({ absorb: 1, reflect: 1.5, hp: 30 }), AO = moveVsProj({ absorb: 1, hp: 30, own: true });
+  const dflt = tryVal(() => { const g = boot(); return g.opt('spawnProjectile')(p(g, 1), { x: 0, y: 0 }).absorbable; });
+  todo('M2-MECH-02b: spawnProjectile gives absorbable true by default; with attacks.ftilt.hitboxes[0].absorb = 1, P2\'s projectile (dmg 7) touching it on the first active update is gone and P1 goes 30 % -> 23 % (3 % -> 0 %, never below), P2 never hit; absorbable false is clanked away and P1 stays 30 %; absorb + reflect on one circle absorbs; P1\'s own projectile is untouched',
+    dflt === true && !!A && A.atState && !A.atState.alive && A.atState.aHp === 23 && A.aHp === 23 && A.bHp === 0
+      && !!AL && AL.atState && AL.atState.aHp === 0 && !!AN && AN.atState && !AN.atState.alive && AN.atState.aHp === 30
+      && !!AR && AR.atState && !AR.atState.alive && AR.atState.aHp === 23 && AR.bHp === 0 && !!AO && AO.atState && AO.atState.alive && AO.atState.aHp === 30, JSON.stringify({ dflt, A, AL, AN, AR, AO }));
+}
+
+// ---------- 305. ROADMAP M2-STG-06b: Crane Yard's wrecking ball (spec run 0520478; Harper's draft proposals/done/M2-STG-06b.md, rewritten; after M2-STG-03b) ----------
+// ROADMAP: "a wrecking ball swings through the middle every 30 s (18 damage, strong KB)", only with settings.hazards. Original design (values
+// chosen by the reviewer, estimate): STAGES.craneyard.ball = { pivot 220, len 190, amp 1.0, every 1800, dur 240, r 28, dmg 18, bkb 60, angle 45, kbg 100 }.
+// wreckingBall(mf): null unless currentStage 'craneyard' and settings.hazards and t = mf % 1800 - 1560 >= 0; else th = -dir * amp * cos(PI t / 240)
+// (dir = +1 on even swings floor(mf / 1800), -1 on odd), centre (cx + len sin th, top - pivot + len cos th), r 28; cx / top = main stage centre / top.
+// hazardHits() after projectileHits(): each living player whose hurt capsule the ball touches, not in hitstop / hitstun / intangible, gets
+// queueHit(projHitter({ owner: -1, x, y, vx: player.x - x }), player, 18, 60, 45, 100): no KO credit (lastHitBy stays -1).
+{
+  const W = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'craneyard' } }); g.setCpu(false);
+    const wb = g.opt('wreckingBall'), B = g.opt('STAGES').craneyard.ball; if (typeof wb !== 'function' || !B) return { missing: true, wb: typeof wb, B: !!B };
+    const m = g.platforms()[0], cx = m.x + m.w / 2, top = m.y, S = g.opt('settings'); S.hazards = true;
+    const at = (mf, th) => { const v = wb(mf); return !!v && Math.abs(v.x - (cx + 190 * Math.sin(th))) < 1e-6 && Math.abs(v.y - (top - 220 + 190 * Math.cos(th))) < 1e-6 && v.r === 28; };
+    const pure = [wb(0) === null, wb(1559) === null, at(1560, -1), at(1680, 0), at(1740, -Math.cos(Math.PI * 180 / 240)), wb(1800) === null, at(3360, 1), at(3480, 0)];
+    S.hazards = false; pure.push(wb(1680) === null); S.hazards = true;
+    return { B: JSON.stringify(B), pure: pure.map(x => x ? 1 : 0).join('') };
+  });
+  const hit = (hz, stage = 'craneyard') => tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage } }); g.setCpu(false); ground(g);
+    g.opt('settings').hazards = hz; const m = g.platforms()[0], a = p(g, 0), b = p(g, 1);
+    Object.assign(a, { x: m.x + m.w / 2, vx: 0 }); Object.assign(b, { x: m.x + 40, vx: 0 }); steps(g, 5); g.opt('matchFrames = 1600');
+    let air = false, n = 0, prev = a.hp, rendered = true;
+    for (let i = 0; i < 200; i++) { g.update(); if (a.hp > prev + 1e-9) n++; prev = a.hp; if (!a.onGround) air = true; if (i === 80 && tryVal(() => { g.render(); return 1; }) !== 1) rendered = false; }
+    return { aHp: +a.hp.toFixed(6), n, air, by: a.lastHitBy, bHp: b.hp, rendered };
+  });
+  const H = hit(true), O = hit(false), BF = hit(true, 'battlefield');
+  todo('M2-STG-06b: STAGES.craneyard.ball = { pivot 220, len 190, amp 1, every 1800, dur 240, r 28, dmg 18, bkb 60, angle 45, kbg 100 }; wreckingBall(mf) is null before matchFrames % 1800 = 1560 and from 1800, else on the pendulum (centre x + 190 sin th, top - 220 + 190 cos th, th = -dir cos(PI t / 240), dir +1 on even swings, -1 on odd) and null with hazards off; with hazards on an idle P1 at the stage centre is hit exactly once for 18 % in matchFrames 1600-1800, launched (leaves the ground), lastHitBy -1, P2 at the edge untouched, render() runs with the ball out; hazards off or on battlefield: no damage',
+    !!W && !W.missing && W.B === JSON.stringify({ pivot: 220, len: 190, amp: 1, every: 1800, dur: 240, r: 28, dmg: 18, bkb: 60, angle: 45, kbg: 100 }) && W.pure === '111111111'
+      && !!H && H.n === 1 && H.aHp === 18 && H.air && H.by === -1 && H.bHp === 0 && H.rendered && !!O && O.aHp === 0 && O.n === 0 && !!BF && BF.aHp === 0, JSON.stringify({ W, H, O, BF }));
+}
+
+// ---------- 306. ROADMAP M2-ENG-03g: a 'stop' projectile rides the moving platform it rests on (seam finding of spec run 54f7f28; spec run 0520478) ----------
+// Measured at 0520478: on Crane Yard a 'stop' projectile resting on the girder stays where it landed while the girder slides away (it then falls
+// to the main stage), and on a rising platform it falls through (projGround's "above" test fails once the platform has moved up past it).
+// Spec: stepPlatforms moves every projectile with ground 'stop', vx 0, whose bottom (y + r) is within 1e-6 of the platform's top before the move
+// and that overlaps its old x-span, by the same dx / dy as the platform.
+{
+  const ride = motion => tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'craneyard' } }); g.setCpu(false);
+    const pl = g.platforms(), m = pl[0], G = pl[1]; if (!G) return { plats: pl.length }; if (motion) G.motion = motion;
+    Object.assign(p(g, 0), { x: m.x + 40 }); Object.assign(p(g, 1), { x: m.x + m.w - 40 }); g.update();
+    const q = g.opt('spawnProjectile')(p(g, 1), { x: G.x + G.w / 2, y: G.y - 60, vx: 0, vy: 0, g: 0.5, life: 3000, r: 5, ground: 'stop' });
+    steps(g, 25); const off = q.x - G.x; let dy = 0, dx = 0, gone = -1;
+    for (let i = 0; i < 900; i++) { g.update(); if (gone < 0 && !g.opt('projectiles').includes(q)) gone = i; dy = Math.max(dy, Math.abs(q.y + q.r - G.y)); dx = Math.max(dx, Math.abs(q.x - G.x - off)); }
+    return { off: +off.toFixed(3), dy: +dy.toFixed(6), dx: +dx.toFixed(6), gone };
+  });
+  const Hz = ride(null), Vt = ride({ ax: 0, ay: 60, period: 600 });
+  todo('M2-ENG-03g: a "stop" projectile (g 0.5) resting on Crane Yard\'s sliding girder keeps its offset on it (|dx| < 1e-6) and its bottom on the girder top (< 1e-6) for 900 updates; with the girder given motion { ax 0, ay 60, period 600 } it rides up and down the same way and never falls through',
+    !!Hz && Hz.gone < 0 && Hz.dx < 1e-6 && Hz.dy < 1e-6 && !!Vt && Vt.gone < 0 && Vt.dx < 1e-6 && Vt.dy < 1e-6, JSON.stringify({ Hz, Vt }));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -15,3 +15,4 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-17T17:17:28-06:00 OK (2 anchors unique, M3-SAVE-01c is TODO)
+# REJECTED 2026-12-17T20:55-06:00 by reviewer: writeSave() is called once per game over (showOver), so a debounce around it coalesces nothing and the proposed test (10 writeSave calls in < 100 ms) measures a call pattern the game never makes; the frequent writer is saveSettings() (every menu tap). A v1 -> v2 migrateV1ToV2 with no v2 format change is invented churn: the migration test belongs to the first part that changes the save format (profiles, sm.profiles). Redraft only if asked in Next for Harper.

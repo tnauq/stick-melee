@@ -1,3 +1,14 @@
+## 2026-12-17T20:55:00-06:00 [REVIEW] spec run, reviewed 0520478
+- Health OK (index.html 3693 lines, `REVIEWER=1 bash tools/check.sh` OK); tests 870/870, todo 0/12; DEV_RULES violations: none.
+- VERIFIED 85 M4-DET-01c -> DONE 4f2a4c7 (13 Math.random -> cpuRand(c) swaps, nothing else); section 299 line promoted, pass-order line dropped. 88 M2-STG-05b not attempted (Lucas idle).
+- Rejected edit files since ddc9a49: none.
+- Drafts: M2-MECH-02a -> Backlog 157 (reflect moved to projectileClashes on hitbox contact; factor from the hitbox entry); M2-STG-06b -> Backlog 159 (one swing every 30 s per ROADMAP, no KO credit, after M2-STG-03b); M3-SAVE-01c REJECTED (writeSave runs once per game over; v2 migration with no v2 change).
+- Seams: lowQuality() skips particles / blood (Math.random users): harmless once M4-DET-01d lands (section 299 run). Sim writes presentation `shake` (pre-existing; M4-DET-02). New finding: 'stop' projectiles are not carried by moving platforms -> ROADMAP M2-ENG-03g, Backlog 160, section 306.
+- New tests: sections 303 (M2-MECH-02a), 304 (M2-MECH-02b), 305 (M2-STG-06b), 306 (M2-ENG-03g), all TODO-FAIL at 0520478 (the 303 no-reflect control passes).
+- Roadmap: M4-DET-01 part c done, part d ASSIGNED; M2-STG-04 ASSIGNED 0520478; M2-MECH-02 / M2-STG-06 / M3-SAVE-01 status notes; new item M2-ENG-03g.
+- Lanes: Benjamin = 90 M2-STG-04a -> 91 M2-STG-04b; Lucas = 88 M2-STG-05b, 89 M4-DET-01d; Harper = drafting (M2-STG-05c, M2-STG-07a, M2-STG-08a).
+- [READY] 8/10 (new this run: 157, 158, 159, 160); "Backlog short" line explains why.
+
 ## 2026-12-17T20:15:07-06:00 [IMPLEMENT] M4-DET-01c
 - cpuThink's next 8 pieces (ledge option to platform drop) use cpuRand(c) instead of Math.random()
 - TODO: M4-DET-01c: the 8 pieces use cpuRand(c)

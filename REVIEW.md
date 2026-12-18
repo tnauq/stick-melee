@@ -1,26 +1,27 @@
 # Stick Melee Review
-Reviewed commit: ddc9a49   Review time: 2026-12-17T19:45:00-06:00   Run: verify
-Last spec run: 54f7f28
-Health: OK (index.html 3693 lines, was 3692; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 869/869 (node tests/sim.js; todo 0/9)
-Roadmap: M0 50/50, M1 129/129, M2 3/70, M3 4/64, M4 1/34, M5 1/18, P 0/10 (no status went DONE this run; parts only)
-DEV_RULES violations since 3e8b061: none (0c09f01 changed index.html through apply-edits, 3692 lines; bfdb4d9 / 924b629 / d949a77 only created edits/ or proposals/ files).
-Rejected edit files: 20261218-011943-M4-DET-01c-2.md (block 5 2nd line 14 spaces, file has 10; spec block 5 fixed, resubmit).
-Seam check (80a6eb8..54f7f28 -- index.html = c22cf3d M2-ENG-03f + 16e0c9b M2-STG-03a): projectileClashes runs after projectileClanks, before projectileHits; no shared field with the stage items. Finding (no test yet, logged as ROADMAP M2-ENG-03 note): projGround tests `platforms`, so a 'stop' projectile resting on a moving platform (item 148, [READY] 154 / 156) is not carried by stepPlatforms; no projectile in the game uses 'stop' yet. Headless: fuzz sections and KO table (section 19) pass. Every [READY] SEARCH text re-checked with `grep -cF` at 54f7f28: once each, or the text of the item it comes after.
+Reviewed commit: 0520478   Review time: 2026-12-17T20:55:00-06:00   Run: spec
+Last spec run: 0520478
+Health: OK (index.html 3693 lines, unchanged count; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 870/870 (node tests/sim.js; todo 0/12: assigned 88-91 and the 8 [READY] Backlog items, all TODO-FAIL as they should)
+Roadmap: M0 50/50, M1 129/129, M2 3/71 (new item M2-ENG-03g), M3 4/64, M4 1/34, M5 1/18, P 0/10 (M4-DET-01 part c done; the item stays open for part d)
+DEV_RULES violations since ddc9a49: none (4f2a4c7 changed index.html through apply-edits, 3693 lines; e51ecb8 only created edits/M4-DET-01c-3.md; no other commits besides state / view / review).
+Rejected edit files: none since ddc9a49.
+Seam check (54f7f28..0520478 -- index.html = 08f4747 / 27ca1a6 / bca9ba8 stage data lines, d684ce8 M3-ART-04a, 64ff56b + 4f2a4c7 cpuThink dice): lowQuality() now skips particles and blood, which draw Math.random: harmless once item 89 lands (section 299's M4-DET-01d run proves extra Math.random draws no longer change the sim). Pre-existing drift noted for M4-DET-02: applyHit / onLand write the presentation variable `shake` from the sim (item 88 adds one more such write with Math.max; it reads nothing back). Finding -> item: a 'stop' projectile on a moving platform is not carried (new ROADMAP M2-ENG-03g, Backlog 160, section 306). Headless: fuzz sections and KO table (section 19) pass. Every [READY] SEARCH text re-checked with `grep -cF` at 0520478: once each, or a piece of the item it comes after.
+Backlog short: 8 [READY] of 10. Every other unblocked roadmap item is either M2-ENG-01 (module split; its step 1 is reviewer harness work, planned for its own spec run), a stage that needs a design decision first (M2-STG-05c Arena form geometry, M2-STG-07 Train Top, M2-STG-08 slopes: given to Harper below), or deferred by its own spec to the first fighter that needs it (M2-MECH-01 / 03 / 04).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 87 M2-STG-05a | VERIFIED -> DONE bca9ba8 | diff = 1 line of STAGES data; section 291 passes; TODO promoted to check() |
-| 86 M2-STG-06a | VERIFIED -> DONE 27ca1a6 | diff = the spec's 1 line (STAGES data only); section 302 passes; TODO promoted to check() |
-| 85 M4-DET-01c | FAILED twice (rejected, nothing applied) | 2nd file: block 5 SEARCH 0 times (2nd line copied with 14 spaces, file has 10); blocks 1-4,6-8 match once; spec block 5 now states 10; section 299 0 of 8 |
-| Backlog 155 M2-STG-05b | MOVED -> item 88 (Lucas) | both SEARCH anchors once in index.html; section 301 TODO-FAIL; 869 checks pass |
+| 85 M4-DET-01c | VERIFIED -> DONE 4f2a4c7 | diff = exactly 13 `Math.random()` -> `cpuRand(c)` swaps in the 8 quoted pieces, nothing else; section 299 C 8/8; TODO promoted to check(); 870/870 |
+| 88 M2-STG-05b | NOT ATTEMPTED (Lucas idle last run) | section 301 TODO-FAIL (`missing: true`); both SEARCH texts once at 0520478 |
+| Backlog 153 / 140 / 148 | MOVED -> items 89 (Lucas), 90 -> 91 (Benjamin) | SEARCH texts once each at 0520478; sections 299 / 287 / 292 TODO-FAIL |
+| Drafts | M2-MECH-02a -> Backlog 157 (rewritten); M2-STG-06b -> Backlog 159 (rewritten); M3-SAVE-01c REJECTED | see proposals/done/ and proposals/rejected/ |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 85 (M4-DET-01c, After: none, 01b is DONE; resubmit, block 5 fixed); Lucas = 88 (M2-STG-05b), `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35; 11 used on 2026-12-17 at this run).
-Base: 80a6eb8 (every SEARCH text of items 77-82 and of [READY] 130, 140, 143, 146-148, 150-153 was checked with `grep -cF` at 80a6eb8: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: Benjamin's 78 -> 79 -> 80 = spawnProjectile, stepProjectiles, projectileClanks, projectileHits, a new function above projHitter (index-05) and simStep's projectileHits line (index-10); Lucas's 77 / 82 = new lines above STAGE_KEYS (index-01), 81 = SETTINGS_DEFAULTS, sanitizeSettings, flashMode's line, spawnParticles, spawnBlood, resize, render's trail line. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes), G6 (no Math.random in new sim code). The frame-data golden file (section 75) must not change.
+Lanes: Benjamin = 90 -> 91 (M2-STG-04a, then M2-STG-04b); Lucas = 88 (M2-STG-05b), 89 (M4-DET-01d), both `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35; 13 used on 2026-12-17 at this run).
+Base: 0520478 (every SEARCH text of items 88-91 and of [READY] 130, 146, 147, 154, 157-160 was checked with `grep -cF` at 0520478: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: Benjamin's 90 = a new line above `const STAGE_KEYS = Object.keys(STAGES);` (index-01), 91 = stepPlatforms' `const s = ...` line (index-10) and item 90's line; Lucas's 88 = below `let currentStage = 'battlefield';` (index-01) and below simStep's `stepPlatforms();` call (index-10), 89 = 8 pieces of cpuThink (index-09). No two items share a SEARCH text. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes), G6 (no Math.random in new sim code). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
-Items 1-79 are DONE and verified (77, 79 at this verify run): do not resubmit them. Open this pass: 85, 87 (86 DONE 27ca1a6; 82 DONE 08f4747, 84 DONE 64ff56b, verify run 3e8b061).
+Items 1-87 are DONE and verified (85 at this spec run): do not resubmit them. Open this pass: 88, 89, 90, 91.
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
 ### 2. M1-HIT-04a: DONE 4cf90ce (verified at a3481a8; do not resubmit) - sleep hits (ROADMAP M1-HIT-04, part a)
 - Lane: Lucas | DONE. Its code (`asleep` in ACTIONS, `sleepFrames`, the applyHit sleep block, the actionInput mash branch, the `asleep` pose) is what items 4 and 5 build next to.
@@ -546,39 +547,7 @@ Items 1-79 are DONE and verified (77, 79 at this verify run): do not resubmit th
   8. SEARCH `M.ledgeWait = 10 + Math.floor(Math.random() * 30);` -> REPLACE `M.ledgeWait = 10 + Math.floor(cpuRand(c) * 30);`
 - Pitfall: (a) copy each SEARCH piece exactly from view/index-09.txt (the pieces are parts of longer lines; leave the rest of the line as it is); (b) only `Math.random()` changes: `Math.floor`, `Math.sign` stay; (c) `c` is cpuThink's own CPU player (its first parameter), never `t`; (d) CPU statistical checks: as item 150's Pitfall (d).
 - Done when: section 299's `M4-DET-01b:` TODO line passes (all 8 pieces in cpuThink with cpuRand(c)). G1, G2, G6.
-### 85. M4-DET-01c: cpuThink's next 8 pieces (ledge option to platform drop) use cpuRand(c) (ROADMAP M4-DET-01, part c; spec run 80a6eb8; section 299). (moved from Backlog 152 at spec run 54f7f28; SEARCH texts re-checked with `grep -cF` at 54f7f28: once each)
-- Lane: Benjamin | After: M4-DET-01b (edit sites: 8 pieces of cpuThink from the ledge option line to the drop-through line, view/index-09.txt)
-- Why: section 299 at 80a6eb8: as item 151; these 8 pieces hold 13 of cpuThink's 34 Math.random calls (ledge option, down-throw combo, throw choice, grab mash, knockdown option, jump, dash-dance, drop through).
-- Change (8 blocks), all `view/index-09.txt`, cpuThink: replace every `Math.random()` in each piece with `cpuRand(c)` and nothing else. Blocks 5 and 6 span 2 lines.
-  1. SEARCH `['roll', 'jump'][Math.floor(Math.random() * 2)] : ['getup', 'roll', 'attack', 'jump'][Math.floor(Math.random() * 4)];` -> REPLACE `['roll', 'jump'][Math.floor(cpuRand(c) * 2)] : ['getup', 'roll', 'attack', 'jump'][Math.floor(cpuRand(c) * 4)];`
-  2. SEARCH `t.hp <= ((DTC_RANGE[c.fighter] || {})[t.fighter] || DTC_HI) && Math.random() < CPU_DTCOMBO[` -> REPLACE `t.hp <= ((DTC_RANGE[c.fighter] || {})[t.fighter] || DTC_HI) && cpuRand(c) < CPU_DTCOMBO[`
-  3. SEARCH `a.t > 15 + Math.floor(Math.random() * 25)) { const k = Math.floor(Math.random() * 4);` -> REPLACE `a.t > 15 + Math.floor(cpuRand(c) * 25)) { const k = Math.floor(cpuRand(c) * 4);`
-  4. SEARCH `if (a.type === 'grabbed' && Math.random() < 0.25)` -> REPLACE `if (a.type === 'grabbed' && cpuRand(c) < 0.25)`
-  5. SEARCH (2 lines; the 1st starts at `a.t`, no leading space; the 2nd has EXACTLY 10 leading spaces then `const k`, NOT 14 as in the rejected file; count them in index.html line 2671; verify run fix):
-     ```
-     a.t >= 10 && Math.random() < 0.06) {   // M1-DEF-06c: lie a little, then getup / roll toward / roll away / getup attack
-               const k = Math.floor(Math.random() * 4);
-     ```
-     -> REPLACE
-     ```
-     a.t >= 10 && cpuRand(c) < 0.06) {   // M1-DEF-06c: lie a little, then getup / roll toward / roll away / getup attack
-               const k = Math.floor(cpuRand(c) * 4);
-     ```
-  6. SEARCH (2 lines; the 1st starts at `if`, with NO leading space; the 2nd has exactly 6 leading spaces; copy the fenced text as it is):
-```
-if (Math.random() < 0.018 && c.onGround && ad > 70 && ad < 220) {
-      const full = Math.random() >= 0.55;
-```
-  -> REPLACE
-```
-if (cpuRand(c) < 0.018 && c.onGround && ad > 70 && ad < 220) {
-      const full = cpuRand(c) >= 0.55;
-```
-  7. SEARCH `if (Math.random() < CPU_DD[cpuLevelNum() - 1]) M.ddT = DD_MIN + Math.floor(Math.random() * 50);` -> REPLACE `if (cpuRand(c) < CPU_DD[cpuLevelNum() - 1]) M.ddT = DD_MIN + Math.floor(cpuRand(c) * 50);`
-  8. SEARCH `!inp.jumpPressed && Math.random() < 0.1)` -> REPLACE `!inp.jumpPressed && cpuRand(c) < 0.1)`
-- Pitfall: (a) as item 151 (a)-(d); (b) block 3 and block 5 both contain `const k = Math.floor(Math.random() * 4);`: each SEARCH includes its own neighbouring text, so copy the whole piece; (c) blocks 5 and 6 keep the line break and the leading spaces of their 2nd line (10 and 6 spaces).
-- Rejected once (20261218-001840): the old block 6 was copied with 4 extra leading spaces (the spec's indented fence was ambiguous; fixed at verify run 73c47dc). Resubmit all 8 blocks.
-- Done when: section 299's `M4-DET-01c:` TODO line passes. G1, G2, G6.
+### 85. M4-DET-01c: DONE 4f2a4c7 (verified at spec run 0520478; do not resubmit) - cpuThink's ledge option to platform drop pieces draw cpuRand(c)
 
 ### 86. M2-STG-06a: DONE 27ca1a6 (verified verify run 73c47dc; do not resubmit) "Crane Yard", the first original hazard stage: its layout and a girder that crosses it (ROADMAP M2-STG-06, part a; spec run 54f7f28; section 302). (moved from Backlog 156 at verify run 3e8b061; SEARCH text re-checked with `grep -cF`: once)
 - Lane: Lucas | After: none (edit site: a new line above `const STAGE_KEYS = Object.keys(STAGES);`, view/index-01.txt)
@@ -591,18 +560,10 @@ if (cpuRand(c) < 0.018 && c.onGround && ad > 70 && ad < 220) {
 - Pitfall: (a) its own line above STAGE_KEYS, never inside another STAGES line; (b) write motion's keys in the order ax, ay, period (the test compares JSON); (c) no wrecking ball, no hazards check in this part.
 - Done when: section 302's `M2-STG-06a:` TODO line passes; sections 19 / 37 / 273 / 274 / 276 / 277 and the 100-match fuzz keep passing. G1, G2, G3.
 
-### 87. M2-STG-05a: "Arena Shift", the base form of Melee's Pokemon Stadium as stage data (ROADMAP M2-STG-05, part a; spec run 3800224; section 291). (moved from Backlog 143 at verify run 73c47dc; SEARCH text re-checked with `grep -cF`: once; section 291 TODO-FAIL)
-- Lane: Lucas | After: none (edit site: a new line above `const STAGE_KEYS = Object.keys(STAGES);`, view/index-01.txt)
-- Why: section 291 at 3800224: no such stage. Melee data (SmashWiki "Pokemon Stadium", stage-data spreadsheets, ROADMAP Appendix B): main edges +-87.75 (175.5 x 5.26 = 923.13), blast [-230, 230, 180, -111], two platforms 25 high at x -55..-25 and 25..55 (dy 108.45, w 157.8, dx 172.27 / 593.07); spawns +-185 / +-92. The 4 transformations are parts b-d. Measured on a harness-injected copy: usmash 135 %, fsmash 110 % (not tested).
-- Change (1 block): `view/index-01.txt`. SEARCH `const STAGE_KEYS = Object.keys(STAGES);` -> REPLACE with these 2 lines:
-  ```
-  STAGES.arena = { name: 'Arena Shift', blast: [-230, 230, 180, -111], main: { w: 923.13 }, spawns: [-185, 185, -92, 92], plats: [{ dx: 172.27, dy: 108.45, w: 157.8 }, { dx: 593.07, dy: 108.45, w: 157.8 }] };   // M2-STG-05a: Melee Pokemon Stadium base form (SmashWiki; heights x 4.338, widths x 5.26); transformations = parts b-d
-  const STAGE_KEYS = Object.keys(STAGES);
-  ```
-- Pitfall: as item 142: its own line; key `arena`, name "Arena Shift" (never "Pokemon" anywhere: section 279 fails on it).
-- Done when: section 291's `M2-STG-05a:` TODO line passes; sections 19 / 37 / 273 / 274 / 276 / 279 and the 100-match fuzz keep passing. G1, G2, G3.
+### 87. M2-STG-05a: DONE bca9ba8 (verified at verify run cda6643; do not resubmit) - "Arena Shift" base form as STAGES.arena
 
 ### 88. M2-STG-05b: Arena Shift's transformation clock and the warning tremor (ROADMAP M2-STG-05, part b; spec run 54f7f28; section 301; Harper's draft rejected, see proposals/rejected/M2-STG-05b.md). (moved from Backlog 155 at verify run d6af291) Lane: Lucas | After: none, 05a is DONE bca9ba8 (block 1 reads `STAGES.arena`; edit sites: below `let currentStage = 'battlefield';`, view/index-01.txt; below simStep's `stepPlatforms();` line, view/index-10.txt; no open item touches them).
+- Lane: Lucas | After: none
 - Why: section 301 at 54f7f28: no cycle. Melee's Pokemon Stadium sits in its base form, turns into fire / grass / rock / water and back, and the screen shakes before each change. Timing is an estimate (GDD deviations): base 3600 updates, form 1800, 180 updates of tremor before every change. This part is the clock only; the forms' geometry is parts c-d.
 - Change (2 blocks):
   1. `view/index-01.txt`. SEARCH `let currentStage = 'battlefield';` -> REPLACE that line unchanged + these 3 lines:
@@ -614,6 +575,41 @@ if (cpuRand(c) < 0.018 && c.onGround && ad > 70 && ad < 220) {
   2. `view/index-10.txt`, simStep (2 spaces). SEARCH `  stepPlatforms();   // M2-STG-00c: once per sim update, before the players step` -> REPLACE that line unchanged + newline + `  if (currentStage === 'arena' && arenaWarn(matchFrames)) shake = Math.max(shake, 2);   // M2-STG-05b: the tremor before a transformation (geometry = parts c-d)`
 - Pitfall: (a) block 1 needs item 143's `STAGES.arena` line above it (it is above STAGE_KEYS, which is above currentStage): do this item only after 143 landed; (b) Math.max, never `shake = 2` (a KO's shake 24 must not be cut short); (c) no Math.random, no player state in arenaForm / arenaWarn.
 - Done when: section 301's `M2-STG-05b:` TODO line passes; section 291 keeps passing. G1, G2, G6.
+
+### 89. M4-DET-01d: cpuThink's last 8 pieces (grab to L-cancel) use cpuRand(c); CPU decisions no longer depend on Math.random (ROADMAP M4-DET-01, part d; spec run 80a6eb8; section 299). (moved from Backlog 153 at spec run 0520478; all 8 SEARCH texts re-checked with `grep -cF` at 0520478: once each)
+- Lane: Lucas | After: none (01c is DONE 4f2a4c7; independent: edit sites are 8 pieces of cpuThink from the grab line to the L-cancel line, view/index-09.txt; items 88, 90, 91 touch only view/index-01.txt and view/index-10.txt)
+- Why: section 299 at 0520478: these 8 pieces hold the last 13 Math.random calls of cpuThink (grab, shield option, C-stick, attack, attack choice, shield up / down, L-cancel). Measured: two level-9 matches from the same seed and keys, one with 3 extra Math.random draws before every update (what particles and blood do), end in different states (`same: false`); cpuThink makes 2763 Math.random calls in a 3000-update level-9 match.
+- Change (8 blocks), all `view/index-09.txt`, cpuThink: replace every `Math.random()` in each piece with `cpuRand(c)` and nothing else. Each SEARCH is a piece of one line: copy it exactly.
+  1. SEARCH `&& Math.random() < cpuLv().grab * 1.7)` -> REPLACE `&& cpuRand(c) < cpuLv().grab * 1.7)`
+  2. SEARCH `else if (c.shielding && Math.random() < 0.03) { inp.shield = true; if (Math.random() < 0.5) { cpuStick(inp, 0, 1); inp.downEdge = true; } else { const d = Math.random() < 0.5 ? -1 : 1;` -> REPLACE `else if (c.shielding && cpuRand(c) < 0.03) { inp.shield = true; if (cpuRand(c) < 0.5) { cpuStick(inp, 0, 1); inp.downEdge = true; } else { const d = cpuRand(c) < 0.5 ? -1 : 1;`
+  3. SEARCH `!c.shielding && Math.random() < 0.006) { const k = Math.floor(Math.random() * 3);` -> REPLACE `!c.shielding && cpuRand(c) < 0.006) { const k = Math.floor(cpuRand(c) * 3);`
+  4. SEARCH `!c.shielding && Math.random() < 0.058 * cpuLv().aggro` -> REPLACE `!c.shielding && cpuRand(c) < 0.058 * cpuLv().aggro`
+  5. SEARCH `const atk = c.onGround ? (Math.random() < 0.55 ? 'ftilt' : 'jab') : (high ? (Math.random() < 0.65 ? 'uair' : 'nair') : (Math.random() < 0.45 ? 'fair' : 'nair'));` -> REPLACE `const atk = c.onGround ? (cpuRand(c) < 0.55 ? 'ftilt' : 'jab') : (high ? (cpuRand(c) < 0.65 ? 'uair' : 'nair') : (cpuRand(c) < 0.45 ? 'fair' : 'nair'));`
+  6. SEARCH `&& Math.random() < 0.018 * cpuLv().shield * 1.03` -> REPLACE `&& cpuRand(c) < 0.018 * cpuLv().shield * 1.03`
+  7. SEARCH `else if (Math.random() < 0.3) M.shield = false;` -> REPLACE `else if (cpuRand(c) < 0.3) M.shield = false;`
+  8. SEARCH `M.lcGo = cpuLevelNum() >= 7 && Math.random() < CPU_LCANCEL[` -> REPLACE `M.lcGo = cpuLevelNum() >= 7 && cpuRand(c) < CPU_LCANCEL[`
+- Pitfall: (a) the argument is the CPU player `c` (cpuThink's first parameter), never `t` or a slot number; (b) blocks 2 and 5 each hold 3 calls: change all three; (c) change nothing else in those lines (no reordering, no new comments inside the SEARCH text); (d) do not touch restartMatch's `Math.random` (the match seed) or any presentation code (particles, blood, fxRandom).
+- Done when: section 299's `M4-DET-01d:` TODO line passes (the 8 pieces with cpuRand(c); only restartMatch calls Math.random in a 3000-update level-9 match; the two 1800-update runs end in the same state); the `M4-DET-01b:` / `M4-DET-01c:` checks keep passing. G1, G2, G6.
+
+### 90. M2-STG-04a: "Fountain Steps", Melee's Fountain of Dreams layout as stage data, side platforms still (ROADMAP M2-STG-04, part a; spec run c188536; section 287). (moved from Backlog 140 at spec run 0520478; SEARCH text re-checked with `grep -cF` at 0520478: once)
+- Lane: Benjamin | After: none (edit site: a new line above `const STAGE_KEYS = Object.keys(STAGES);`, view/index-01.txt; item 88 inserts below `let currentStage = 'battlefield';`, two lines further down: a different SEARCH text, either order works)
+- Why: section 287 at 0520478: no such stage (`missing: true`). Melee data (SmashWiki "Fountain of Dreams", stage-data spreadsheets): main edges +-63.35 (126.7 x 5.26 = 666.4), blast [-198.75, 198.75, 202.5, -146.25], top platform 42.75 high, x +-14.25 (w 150, dy 185.5 with the battlefield height factor 4.338), side platforms x 28 .. 49.5 (w 113.1, 13.85 in from each edge: dx 72.9 / 480.4). In Melee the side platforms rise and sink; here they stand still at height 20 (dy 86.8, estimate) until item 91 gives them `motion`.
+- Change (1 block): `view/index-01.txt`. SEARCH `const STAGE_KEYS = Object.keys(STAGES);` -> REPLACE with these 2 lines:
+  ```
+  STAGES.fountain = { name: 'Fountain Steps', blast: [-198.75, 198.75, 202.5, -146.25], main: { w: 666.4 }, spawns: [-133, 133, -67, 67], plats: [{ dx: 72.9, dy: 86.8, w: 113.1 }, { dx: 480.4, dy: 86.8, w: 113.1 }, { dx: 258.2, dy: 185.5, w: 150 }] };   // M2-STG-04a: Melee Fountain of Dreams layout (SmashWiki); side platforms still (motion = part b)
+  const STAGE_KEYS = Object.keys(STAGES);
+  ```
+- Pitfall: (a) the new line goes ABOVE the STAGE_KEYS line, which stays unchanged (STAGE_KEYS must see the new key); (b) key `fountain`, name "Fountain Steps" (never the Melee name, owner decision 4); (c) plats in this order: left, right, top.
+- Done when: section 287's `M2-STG-04a:` TODO line passes; sections 37 / 273 / 274 / 276 / 302, section 19 and the 100-match fuzz keep passing. G1, G2, G3.
+
+### 91. M2-STG-04b: Fountain Steps' side platforms rise and sink, half a cycle apart (ROADMAP M2-STG-04, part b; spec run 3800224; section 292). (moved from Backlog 148 at spec run 0520478; block 1 re-checked with `grep -cF` at 0520478: once; block 2 is a piece of item 90's new line)
+- Lane: Benjamin | After: M2-STG-04a (block 2 edits item 90's line; edit sites: stepPlatforms' `const s = ...` line, view/index-10.txt; item 90's fountain line, view/index-01.txt. Item 88 inserts after simStep's `stepPlatforms();` call, another line)
+- Why: section 292 at 0520478: the side platforms do not exist yet / stand still, and a `motion` has no phase, so two platforms always move together. Melee: Fountain of Dreams' side platforms rise and sink on their own timers, about 0..25 high. Here a fixed loop (estimate, GDD deviations): each at dy 86.8 +- 43.4 on a 600-update sine, phases 0 and PI, never down to the stage.
+- Change (2 blocks):
+  1. `view/index-10.txt`, stepPlatforms (a piece of one line). SEARCH `const s = Math.sin(2 * Math.PI * matchFrames / q.motion.period), ` -> REPLACE `const s = Math.sin(2 * Math.PI * matchFrames / q.motion.period + (q.motion.phase || 0)), ` (keep the rest of the line).
+  2. `view/index-01.txt`, item 90's line (a piece of it). SEARCH `plats: [{ dx: 72.9, dy: 86.8, w: 113.1 }, { dx: 480.4, dy: 86.8, w: 113.1 }, { dx: 258.2, dy: 185.5, w: 150 }] };` -> REPLACE `plats: [{ dx: 72.9, dy: 86.8, w: 113.1, motion: { ax: 0, ay: 43.4, period: 600, phase: 0 } }, { dx: 480.4, dy: 86.8, w: 113.1, motion: { ax: 0, ay: 43.4, period: 600, phase: Math.PI } }, { dx: 258.2, dy: 185.5, w: 150 }] };`
+- Pitfall: (a) the phase goes inside the sine, added to the angle, defaulting to 0 so Crane Yard's girder (no phase) keeps its path; (b) write the keys in the order ax, ay, period, phase (the test compares JSON); (c) the top platform gets no motion; (d) only after item 90 landed (block 2 quotes its line).
+- Done when: section 292's `M2-STG-04b:` TODO line passes; sections 277 / 287 / 302 keep passing. G1, G2, G6.
 
 ## Needs owner
 1. M2-ENG-01: ANSWERED and DONE on the pipeline side 2026-12-15 (owner decision 37): edit files may target src/*.js (`FILE:` lines, edits/README.md); the harness / check.sh module rules come with the M2-ENG-01 spec.
@@ -634,25 +630,61 @@ if (cpuRand(c) < 0.018 && c.onGround && ad > 70 && ad < 220) {
 80. M1-HIT-08 CPU leave rule: item 1 of this pass (M1-CPU-01b4).
 82. M1-DEF-04 part b (reviewer, after item 5): the out-of-shield table as tests. Measured at af870ac: A in shield = grab (Melee), B in shield = nothing, Z = grab, side = roll, down = spot dodge, C-stick up = nothing, jump = jumpsquat, release = 15-frame `shieldrelease`; up-B OoS via jumpsquat works; up-smash OoS needs item 3.
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
-**[READY] count: 8** (verify run 73c47dc: 143 moved into the pass as item 87 for Lucas) Earlier: 9 (verify run 3e8b061: 156 moved into the pass as item 86 for Lucas) Earlier: 10 (spec run 54f7f28: 151, 152 moved into the pass as items 84, 85 for Benjamin; new 154 (Harper's M2-STG-02b, rewritten), 155 (M2-STG-05b, written by the reviewer after the draft's rejection), 156 (M2-STG-06a). Order for freshness: 156 (stage line above STAGE_KEYS, any order), 155 (after 143), 153 (after 85), 143, 140, then 130, 148, 146, 147, 154 (they quote an item not landed yet: 81, 140, 77, 146, 82)) Earlier: 9 (verify run a21f3d1: 150 moved into the pass as item 83 for Benjamin; 151-153 go to Benjamin in order after it) Earlier: 10 (spec run 80a6eb8: 145, 149 moved into the pass as items 79, 80 for Benjamin; 127, 142 as items 81, 82 for Lucas; new 150-153 (M4-DET-01a-d, Harper's stuck draft taken over). Order for freshness: 150-153 (no open item touches cpuThink, onLand or the tech lines), 143, 140 (insert above STAGE_KEYS, as open items 77 / 82 do: any order works), then 130, 148, 146, 147 (they quote an item not landed yet)) Earlier: 10 (spec run 0f7e491: 144 moved into the pass as item 78 for Benjamin; new 149 [READY]) Earlier: 10 (spec run 3800224, not recorded on this line) Earlier: 7 (verify run aa352e1: 134 / 133 moved into the pass as items 71 / 72; 135 goes to Benjamin after 71, 138 to Lucas after 72) Earlier: 9 (verify run 5b77197: 132 moved into the pass as item 70) Earlier: **10** (spec run c188536: 131 / 136 / 137 moved into the pass as items 67-69; new 139-141). Order for freshness: 132, 133, 134, 127, 139, 140, 141 (no open item touches their lines), then 130, then 135, 138 (they quote an item not landed yet).
+**[READY] count: 8** (spec run 0520478: 153, 140, 148 moved into the pass as items 89 (Lucas), 90 -> 91 (Benjamin); new 157 (Harper's M2-MECH-02a, rewritten), 158 (M2-MECH-02b), 159 (Harper's M2-STG-06b, rewritten), 160 (M2-ENG-03g, seam finding). Order for freshness: 157, 158 (projectileClashes / spawnProjectile: no open item), 130 (KEYS screen), 154 (Story Heights line), 146, 147, 159 (146 shares simStep's stepPlatforms() anchor with item 88, insert-after on both sides), 160 (stepPlatforms, another line than item 91)) Earlier: (verify run 73c47dc: 143 moved into the pass as item 87 for Lucas) Earlier: 9 (verify run 3e8b061: 156 moved into the pass as item 86 for Lucas) Earlier: 10 (spec run 54f7f28: 151, 152 moved into the pass as items 84, 85 for Benjamin; new 154 (Harper's M2-STG-02b, rewritten), 155 (M2-STG-05b, written by the reviewer after the draft's rejection), 156 (M2-STG-06a). Order for freshness: 156 (stage line above STAGE_KEYS, any order), 155 (after 143), 153 (after 85), 143, 140, then 130, 148, 146, 147, 154 (they quote an item not landed yet: 81, 140, 77, 146, 82)) Earlier: 9 (verify run a21f3d1: 150 moved into the pass as item 83 for Benjamin; 151-153 go to Benjamin in order after it) Earlier: 10 (spec run 80a6eb8: 145, 149 moved into the pass as items 79, 80 for Benjamin; 127, 142 as items 81, 82 for Lucas; new 150-153 (M4-DET-01a-d, Harper's stuck draft taken over). Order for freshness: 150-153 (no open item touches cpuThink, onLand or the tech lines), 143, 140 (insert above STAGE_KEYS, as open items 77 / 82 do: any order works), then 130, 148, 146, 147 (they quote an item not landed yet)) Earlier: 10 (spec run 0f7e491: 144 moved into the pass as item 78 for Benjamin; new 149 [READY]) Earlier: 10 (spec run 3800224, not recorded on this line) Earlier: 7 (verify run aa352e1: 134 / 133 moved into the pass as items 71 / 72; 135 goes to Benjamin after 71, 138 to Lucas after 72) Earlier: 9 (verify run 5b77197: 132 moved into the pass as item 70) Earlier: **10** (spec run c188536: 131 / 136 / 137 moved into the pass as items 67-69; new 139-141). Order for freshness: 132, 133, 134, 127, 139, 140, 141 (no open item touches their lines), then 130, then 135, 138 (they quote an item not landed yet).
+157. [READY] M2-MECH-02a: a reflector hitbox (ROADMAP M2-MECH-02, part a; spec run 0520478; section 303; Harper's draft proposals/done/M2-MECH-02a.md, rewritten). Lane when assigned: Lucas or Benjamin | After: none (edit sites: projectileClashes, view/index-05.txt; no open item touches it).
+- Why: section 303 at 0520478: no hitbox can reflect; a projectile touching P1's active ftilt circle is clanked away whatever the circle's data (control: dmg 7 projectile gone on the first active update). ROADMAP M1-HIT-14 / M2-MECH-02: reflect hitboxes for projectiles. The draft put the check in projectileHits (hurtbox contact); a reflector reflects on hitbox contact, so it goes in projectileClashes, which already tests projectiles against active melee circles. Data-only: no move gets `reflect` yet (Volt's reflector, M2-FTR-VOLT); the test sets `attacks.ftilt.hitboxes[0].reflect = 1.5`. Melee reflectors (Fox / Falco) multiply damage; factor per move (estimate).
+- Change (3 blocks), all `view/index-05.txt`, projectileClashes:
+  1. SEARCH `    if (!q.clanks) return true;` (4 spaces) -> REPLACE `    if (!q.clanks && !q.reflectable) return true;   // M2-MECH-02a: a reflectable projectile meets reflectors too`
+  2. SEARCH `        const data = atkData(op, defs[k]); if (data.grab) continue;` (8 spaces) -> REPLACE with that line unchanged plus these 2 lines (8 spaces each):
+     `        const touch = Math.hypot(q.x - boxes[k].x, q.y - boxes[k].y) < q.r + boxes[k].r, rf = defs[k].reflect;   // M2-MECH-02a`
+     `        if (touch && rf > 0 && q.reflectable) { q.owner = op.id; q.vx = -q.vx; q.dmg *= rf; q.hit = []; emit('fx', 'ripple', q.x, q.y); emit('sfx', 'block'); return true; }   // M2-MECH-02a: a reflector circle sends it back as the reflector's`
+  3. SEARCH `if (Math.hypot(q.x - boxes[k].x, q.y - boxes[k].y) < q.r + boxes[k].r && q.dmg <= (data.dmg || 0) + CLANK_RANGE)` (a piece of the next line) -> REPLACE `if (q.clanks && touch && q.dmg <= (data.dmg || 0) + CLANK_RANGE)` (keep the rest of the line).
+- Pitfall: (a) read the factor from `defs[k].reflect` (the hitbox entry), not from `data`: atkData copies only dmg / bkb / kbg / angle from a hitbox entry; (b) `return true` keeps the projectile (the callback is a filter); (c) the clank test must now also require `q.clanks` (block 1 lets non-clanking reflectable projectiles in); (d) no knockback, no damage to anyone, no hitlag for the reflector.
+- Done when: section 303's `M2-MECH-02a:` TODO line passes; section 297 (clash) and section 289 (powershield reflect) keep passing. G1, G2, G6.
+158. [READY] M2-MECH-02b: an absorber hitbox (ROADMAP M2-MECH-02, part b; spec run 0520478; section 304). Lane when assigned: the lane that did item 157 | After: M2-MECH-02a (blocks 2 and 3 quote item 157's new lines; edit sites: spawnProjectile and projectileClashes, view/index-05.txt).
+- Why: section 304 at 0520478: projectiles have no `absorbable` flag and no hitbox absorbs. Melee PSI Magnet absorbs energy projectiles and heals by the absorbed damage (factor 1.0, estimate; GDD deviations when a move gets it). Data-only, like item 157; the test sets `attacks.ftilt.hitboxes[0].absorb = 1`.
+- Change (3 blocks), all `view/index-05.txt`:
+  1. spawnProjectile (a piece of its long `const q = ...` line). SEARCH `reflectable: o.reflectable !== false, pierce: !!o.pierce, hit: [] };` -> REPLACE `reflectable: o.reflectable !== false, absorbable: o.absorbable !== false, pierce: !!o.pierce, hit: [] };`
+  2. projectileClashes, item 157's line. SEARCH `    if (!q.clanks && !q.reflectable) return true;   // M2-MECH-02a: a reflectable projectile meets reflectors too` -> REPLACE `    if (!q.clanks && !q.reflectable && !q.absorbable) return true;   // M2-MECH-02a M2-MECH-02b: reflectors and absorbers check it too`
+  3. projectileClashes, item 157's touch line. SEARCH `        const touch = Math.hypot(q.x - boxes[k].x, q.y - boxes[k].y) < q.r + boxes[k].r, rf = defs[k].reflect;   // M2-MECH-02a` -> REPLACE with that line unchanged plus (8 spaces) `        if (touch && defs[k].absorb > 0 && q.absorbable) { op.hp = Math.max(0, op.hp - q.dmg * defs[k].absorb); emit('fx', 'star', q.x, q.y); emit('sfx', 'block'); return false; }   // M2-MECH-02b: an absorber circle eats it and heals its owner`
+- Pitfall: (a) the absorb line goes BEFORE item 157's reflect line, so a circle with both absorbs; (b) `return false` removes the projectile; (c) heal never below 0 % (Math.max); (d) the field name is exactly `absorbable`.
+- Done when: section 304's `M2-MECH-02b:` TODO line passes; sections 295 / 297 / 303 keep passing. G1, G2, G6.
+159. [READY] M2-STG-06b: Crane Yard's wrecking ball (ROADMAP M2-STG-06, part b; spec run 0520478; section 305; Harper's draft proposals/done/M2-STG-06b.md, rewritten). Lane when assigned: the lane that did item 146 | After: M2-STG-03b (reads `settings.hazards`, which item 146 adds; edit sites: a new line above `const STAGE_KEYS = Object.keys(STAGES);`, view/index-01.txt; 2 new functions above `function simStep() {` and a call after projectileHits(), view/index-10.txt; render's projectiles line, view/index-11.txt).
+- Why: section 305 at 0520478: no wrecking ball. ROADMAP: "a wrecking ball swings through the middle every 30 s (hazard, 18 damage and strong KB)", off with hazards off. The draft's continuous 8 s pendulum contradicted "every 30 s". Original design (reviewer's values, estimate): one 240-update swing in the last 240 updates of every 1800, from one side to the other (alternating), on a cable 190 long hung 220 above the stage centre, swinging +-1 rad; at the bottom the ball (r 28) passes 2 above the stage top, so it hits anyone standing in the middle.
+- Change (4 blocks):
+  1. `view/index-01.txt`. SEARCH `const STAGE_KEYS = Object.keys(STAGES);` -> REPLACE with these 2 lines:
+     `STAGES.craneyard.ball = { pivot: 220, len: 190, amp: 1, every: 1800, dur: 240, r: 28, dmg: 18, bkb: 60, angle: 45, kbg: 100 };   // M2-STG-06b: wrecking ball, one swing in the last 240 updates of every 1800 (original design, estimate)`
+     `const STAGE_KEYS = Object.keys(STAGES);`
+  2. `view/index-10.txt`. SEARCH `function simStep() {` -> REPLACE with these lines, then the SEARCH line unchanged:
+     ```
+     function wreckingBall(mf) {   // M2-STG-06b (exact name): the ball's centre and radius, a pure function of matchFrames; null when it is not out
+       const B = currentStage === 'craneyard' && settings.hazards === true && STAGES.craneyard.ball; if (!B) return null;
+       const t = mf % B.every - (B.every - B.dur); if (t < 0) return null;
+       const m = platforms[0], dir = Math.floor(mf / B.every) % 2 === 0 ? 1 : -1, th = -dir * B.amp * Math.cos(Math.PI * t / B.dur);
+       return { x: m.x + m.w / 2 + B.len * Math.sin(th), y: m.y - B.pivot + B.len * Math.cos(th), r: B.r };
+     }
+     function hazardHits() {   // M2-STG-06b (exact name): the wrecking ball hits every player it touches; no KO credit (owner -1)
+       const b = wreckingBall(matchFrames), B = STAGES.craneyard.ball; if (!b) return;
+       players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.hitstun > 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(b.x, b.y, b.r, hurtCapsule(op))) return;
+         queueHit(projHitter({ owner: -1, x: b.x, y: b.y, vx: op.x - b.x }), op, B.dmg, B.bkb, B.angle, B.kbg); });
+     }
+     ```
+  3. `view/index-10.txt`, simStep (2 spaces). SEARCH `  projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied` -> REPLACE with that line unchanged plus `  hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits`
+  4. `view/index-11.txt`, render (2 spaces; a piece at the start of a line). SEARCH `  projectiles.forEach(q => { const o = players[q.owner]; ctx.fillStyle` -> REPLACE with this new line, then the SEARCH text unchanged on the next line:
+     `  const wb = wreckingBall(matchFrames); if (wb) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball`
+- Pitfall: (a) queueHit's arguments after the victim are (dmg, bkb, angle, kbg) in that order; (b) the stand-in attacker is `projHitter({ owner: -1, ... })` so no player gets KO credit and applyHit sends the victim away from the ball; (c) the hitstop / hitstun skip is the only re-hit guard (one hit per pass through a player); (d) no Math.random, no state kept between updates: everything follows from matchFrames (G6); (e) the swing window is the LAST 240 updates of each 1800 (matchFrames % 1800 >= 1560).
+- Done when: section 305's `M2-STG-06b:` TODO line passes; sections 293 / 302 and the fuzz sections keep passing. G1, G2, G6.
+160. [READY] M2-ENG-03g: a 'stop' projectile rides the moving platform it rests on (ROADMAP M2-ENG-03g, new item; seam finding of spec run 54f7f28; spec run 0520478; section 306). Lane when assigned: Lucas or Benjamin | After: none (edit site: stepPlatforms' player-carry line, view/index-10.txt; item 91 edits that function's `const s = ...` line, another line).
+- Why: section 306 at 0520478: on Crane Yard a 'stop' projectile resting on the girder stays where it landed while the girder slides on (offset error 295 px, it drops 150 to the main stage); on a rising platform it falls through (projGround's crossed-the-top test fails once the platform has moved up past it; drop 210).
+- Change (1 block): `view/index-10.txt`, stepPlatforms (4 spaces). SEARCH `    players.forEach(p => { if (p.onGround && p.onPlat === i) { p.x += dx; p.y += dy; } });` -> REPLACE with that line unchanged plus (4 spaces) `    projectiles.forEach(o => { if (o.ground === 'stop' && o.vx === 0 && Math.abs(o.y + o.r - (q.y - dy)) < 1e-6 && o.x + o.r > q.x - dx && o.x - o.r < q.x - dx + q.w) { o.x += dx; o.y += dy; } });   // M2-ENG-03g: a resting 'stop' projectile rides it`
+- Pitfall: (a) at that point q.x / q.y already hold the new position, so the old top is `q.y - dy` and the old span starts at `q.x - dx`; (b) move only resting 'stop' projectiles (vx 0); (c) do not touch projGround.
+- Done when: section 306's `M2-ENG-03g:` TODO line passes; sections 277 / 294 / 302 keep passing. G1, G2, G6.
 156. M2-STG-06a: moved to the pass as item 86 (verify run 3e8b061).
 155. M2-STG-05b: moved to the pass as item 88 (verify run d6af291).
 150. M4-DET-01a: moved to the pass as item 83 (verify run a21f3d1).
 151. M4-DET-01b: moved to the pass as item 84 (spec run 54f7f28).
 152. M4-DET-01c: moved to the pass as item 85 (spec run 54f7f28).
-153. [READY] M4-DET-01d: cpuThink's last 8 pieces (grab to L-cancel) use cpuRand(c); CPU decisions no longer depend on Math.random (ROADMAP M4-DET-01, part d; spec run 80a6eb8; section 299). Lane when assigned: the lane that did item 152 | After: M4-DET-01c (edit sites: 8 pieces of cpuThink from the grab line to the L-cancel line, view/index-09.txt).
-- Why: section 299 at 80a6eb8: as item 151; these 8 pieces hold the last 13 calls (grab, shield option, C-stick, attack, attack choice, shield up / down, L-cancel). With them gone, two level-9 matches from the same seed and keys but extra Math.random draws between updates (what particles and blood do) end in the same state; today they diverge.
-- Change (8 blocks), all `view/index-09.txt`, cpuThink: replace every `Math.random()` in each piece with `cpuRand(c)` and nothing else.
-  1. SEARCH `&& Math.random() < cpuLv().grab * 1.7)` -> REPLACE `&& cpuRand(c) < cpuLv().grab * 1.7)`
-  2. SEARCH `else if (c.shielding && Math.random() < 0.03) { inp.shield = true; if (Math.random() < 0.5) { cpuStick(inp, 0, 1); inp.downEdge = true; } else { const d = Math.random() < 0.5 ? -1 : 1;` -> REPLACE `else if (c.shielding && cpuRand(c) < 0.03) { inp.shield = true; if (cpuRand(c) < 0.5) { cpuStick(inp, 0, 1); inp.downEdge = true; } else { const d = cpuRand(c) < 0.5 ? -1 : 1;`
-  3. SEARCH `!c.shielding && Math.random() < 0.006) { const k = Math.floor(Math.random() * 3);` -> REPLACE `!c.shielding && cpuRand(c) < 0.006) { const k = Math.floor(cpuRand(c) * 3);`
-  4. SEARCH `!c.shielding && Math.random() < 0.058 * cpuLv().aggro` -> REPLACE `!c.shielding && cpuRand(c) < 0.058 * cpuLv().aggro`
-  5. SEARCH `const atk = c.onGround ? (Math.random() < 0.55 ? 'ftilt' : 'jab') : (high ? (Math.random() < 0.65 ? 'uair' : 'nair') : (Math.random() < 0.45 ? 'fair' : 'nair'));` -> REPLACE `const atk = c.onGround ? (cpuRand(c) < 0.55 ? 'ftilt' : 'jab') : (high ? (cpuRand(c) < 0.65 ? 'uair' : 'nair') : (cpuRand(c) < 0.45 ? 'fair' : 'nair'));`
-  6. SEARCH `&& Math.random() < 0.018 * cpuLv().shield * 1.03` -> REPLACE `&& cpuRand(c) < 0.018 * cpuLv().shield * 1.03`
-  7. SEARCH `else if (Math.random() < 0.3) M.shield = false;` -> REPLACE `else if (cpuRand(c) < 0.3) M.shield = false;`
-  8. SEARCH `M.lcGo = cpuLevelNum() >= 7 && Math.random() < CPU_LCANCEL[` -> REPLACE `M.lcGo = cpuLevelNum() >= 7 && cpuRand(c) < CPU_LCANCEL[`
-- Pitfall: (a) as item 151 (a)-(d); (b) block 2 has 3 calls, block 5 has 3: change all of them; (c) after this item the only `Math.random` left in the sim path is restartMatch's seed line (item 150).
-- Done when: section 299's `M4-DET-01d:` TODO line passes (the 8 pieces with cpuRand(c); only restartMatch calls Math.random in a 3000-update level-9 match; the two 1800-update runs end in the same state). G1, G2, G6.
+153. M4-DET-01d: moved to the pass as item 89 (spec run 0520478).
 132. M4-LEGAL-01a: moved to the pass as item 70 (verify run 5b77197).
 133. M3-STAT-01d: moved to the pass as item 72 (verify run aa352e1).
 134. M2-ENG-03a: moved to the pass as item 71 (verify run aa352e1).
@@ -683,22 +715,8 @@ if (cpuRand(c) < 0.018 && c.onGround && ad > 70 && ad < 220) {
 - Done when: section 275's `M3-ART-04b:` TODO line passes (cycle high -> low -> auto -> high with labels and canvas width; in MENU_ITEMS.controls; auto low on the 120th slow tick, high on the 600th fast tick; "high" never auto-switches; loop() feeds qualityTick). Section 272 (part a) keeps passing. G1, G2, G3 (`node tools/browser-check.js`: every #controls button inside the viewport), G4 (pad navigation through MENU_ITEMS), G8 (setting persisted with the others).
 142. M2-STG-02a: moved to the pass as item 82 (spec run 80a6eb8).
 143. M2-STG-05a: moved to the pass as item 87 (verify run 73c47dc).
-140. [READY] M2-STG-04a: "Fountain Steps", Melee's Fountain of Dreams layout as stage data, side platforms still (ROADMAP M2-STG-04, part a; spec run c188536; section 287). Lane when assigned: Benjamin or Lucas | After: none (edit site: a new line above `const STAGE_KEYS = Object.keys(STAGES);`, view/index-01.txt, as item 139; either order works).
-- Why: section 287 at c188536: no such stage. Melee data (SmashWiki "Fountain of Dreams", stage-data spreadsheets): main edges +-63.35 (126.7 x 5.26 = 666.4), blast [-198.75, 198.75, 202.5, -146.25], top platform 42.75 high, x +-14.25 (w 150, dy 185.5 with the battlefield height factor 4.338), side platforms x 28 .. 49.5 (w 113.1, 13.85 in from each edge: dx 72.9 / 480.4). In Melee the side platforms rise and sink; here they stand still at height 20 (dy 86.8, estimate) until part b gives them `motion` (after item 66).
-- Change (1 block): `view/index-01.txt`. SEARCH `const STAGE_KEYS = Object.keys(STAGES);` -> REPLACE with these 2 lines:
-  ```
-  STAGES.fountain = { name: 'Fountain Steps', blast: [-198.75, 198.75, 202.5, -146.25], main: { w: 666.4 }, spawns: [-133, 133, -67, 67], plats: [{ dx: 72.9, dy: 86.8, w: 113.1 }, { dx: 480.4, dy: 86.8, w: 113.1 }, { dx: 258.2, dy: 185.5, w: 150 }] };   // M2-STG-04a: Melee Fountain of Dreams layout (SmashWiki); side platforms still (motion = part b)
-  const STAGE_KEYS = Object.keys(STAGES);
-  ```
-- Pitfall: as item 139: its own line above STAGE_KEYS; key `fountain`, name "Fountain Steps" (never the Melee name).
-- Done when: section 287's `M2-STG-04a:` TODO line passes; sections 37 / 273 / 274 / 276, section 19 and the 100-match fuzz keep passing. G1, G2, G3.
-148. [READY] M2-STG-04b: Fountain Steps' side platforms rise and sink, half a cycle apart (ROADMAP M2-STG-04, part b; spec run 3800224; section 292). Lane when assigned: the lane that did item 140 | After: M2-STG-04a (block 2 quotes item 140's new line; edit sites: stepPlatforms' `const s = ...` line, view/index-10.txt; item 140's fountain line).
-- Why: section 292 at 3800224 (with item 140's data injected): the side platforms stand still, and a `motion` has no phase, so two platforms always move together (right platform off by 86.8 from the wanted path). Melee: Fountain of Dreams' side platforms rise and sink on their own timers, about 0..25 high. Here a fixed loop (estimate, GDD deviations): each at dy 86.8 +- 43.4 (Melee 10..30) on a 600-update sine, phases 0 and PI, never down to the stage (so ROADMAP's "pushed onto the main stage, not into it" cannot arise).
-- Change (2 blocks):
-  1. `view/index-10.txt`, stepPlatforms (a piece of one line). SEARCH `const s = Math.sin(2 * Math.PI * matchFrames / q.motion.period), ` -> REPLACE `const s = Math.sin(2 * Math.PI * matchFrames / q.motion.period + (q.motion.phase || 0)), ` (keep the rest of the line).
-  2. `view/index-01.txt`, item 140's line (a piece of it). SEARCH `plats: [{ dx: 72.9, dy: 86.8, w: 113.1 }, { dx: 480.4, dy: 86.8, w: 113.1 }, { dx: 258.2, dy: 185.5, w: 150 }] };` -> REPLACE `plats: [{ dx: 72.9, dy: 86.8, w: 113.1, motion: { ax: 0, ay: 43.4, period: 600, phase: 0 } }, { dx: 480.4, dy: 86.8, w: 113.1, motion: { ax: 0, ay: 43.4, period: 600, phase: Math.PI } }, { dx: 258.2, dy: 185.5, w: 150 }] };`
-- Pitfall: (a) the phase goes inside the sine, added to the angle, defaulting to 0 so section 277's motions (no phase) keep their path; (b) write the keys in the order ax, ay, period, phase (the test compares JSON); (c) the top platform gets no motion.
-- Done when: section 292's `M2-STG-04b:` TODO line passes; sections 277 / 287 keep passing. G1, G2, G6.
+140. M2-STG-04a: moved to the pass as item 90 (spec run 0520478).
+148. M2-STG-04b: moved to the pass as item 91 (spec run 0520478).
 146. [READY] M2-STG-03b: Dream Fields wind, only with settings.hazards (ROADMAP M2-STG-03, part b; spec run 3800224; section 293). Lane when assigned: the lane that did item 77 | After: M2-STG-03a (block 1 quotes item 77's new line; other edit sites: sanitizeSettings' shieldToggle line, view/index-08.txt; a new stepWind before simStep and a call after stepPlatforms(), view/index-10.txt; Backlog 127 / 130 change other settings lines).
 - Why: section 293 at 3800224: no hazard setting, no wind. ROADMAP M2-STG-03: an optional wind (stage hazards toggle, default off as in competitive play): every 20 s a 4 s wind pushes everyone 1.2 units per update. Measured: with item 77's data injected an idle P1 on Dream Fields never moves (0 of 480 wind updates move it).
 - Change (4 blocks):
@@ -788,11 +806,10 @@ if (cpuRand(c) < 0.018 && c.onGround && ad > 70 && ad < 220) {
 - Done when: section 300's `M2-STG-02b:` TODO line passes; section 290 keeps passing. G1, G2, G6.
 
 ## Next for Harper to draft (in order)
-Copy each anchor line from the view/ chunk as it is NOW (lines change when items land: `function onLand(p, was) {` since item 51), and end every ANCHOR block with a line `>>>>>>> ANCHOR`. A draft gives its SEARCH / REPLACE blocks and the numbers its test checks, not only anchors. Skip any ID already assigned above or [READY] in the Backlog. Lessons: say exactly how a draft is measured; a family "exit" draft first lists the invariants that fail today. The PROPOSAL line names the item (`PROPOSAL: M2-STG-02b`), also on a redraft whose file is `<ID>-2.md`. M4-DET-01 is written (Backlog 150-153): do not draft it.
-1. M2-MECH-02a: a reflector hitbox (`reflect: <factor>` on a move's hitbox reverses an enemy projectile it touches: owner, vx, damage x factor); `reflectable` exists since M2-ENG-03e (`q.reflectable`); quote projectileHits' powershield reflect line as the model; name a move that gets it or make it a data-only flag with a test move injected by the harness.
-2. M3-SAVE-01c: what is left of M3-SAVE-01 that needs no character select: debounced save writes (at most one localStorage write per N ms, flushed at match end) and a tested migration of a `v: 1` save to the next version.
-3. M2-STG-06b: Crane Yard's wrecking ball (after Backlog 156): a hitbox on a pendulum that is a pure function of matchFrames, 18 damage and strong knockback, only with `settings.hazards` (Backlog 146 adds it); give the pendulum's pivot, length, period and the knockback numbers.
-4. M2-STG-05c: one Arena Shift form's geometry (after Backlog 155): which platforms appear / vanish while arenaForm(matchFrames) is that form, with a source (SmashWiki "Pokemon Stadium" form layouts, Melee units x 5.26) or a logged estimate; a player standing on a vanishing platform falls.
+Copy each anchor line from the view/ chunk as it is NOW (lines change when items land: `function onLand(p, was) {` since item 51), and end every ANCHOR block with a line `>>>>>>> ANCHOR`. A draft gives its SEARCH / REPLACE blocks and the numbers its test checks, not only anchors. Skip any ID already assigned above or [READY] in the Backlog. Lessons: say exactly how a draft is measured; a family "exit" draft first lists the invariants that fail today. The PROPOSAL line names the item (`PROPOSAL: M2-STG-02b`), also on a redraft whose file is `<ID>-2.md`. M4-DET-01, M2-MECH-02 and M2-STG-06b are written: do not draft them. Lesson (M3-SAVE-01c, rejected): check how often the code you change actually runs before designing around it.
+1. M2-STG-05c: one Arena Shift form's geometry (item 88 adds arenaForm): which platforms appear / vanish while arenaForm(matchFrames) is that form, with a source (SmashWiki "Pokemon Stadium" form layouts, Melee units x 5.26 for widths, x 4.338 for heights) or a logged estimate; a player standing on a vanishing platform falls. Soft platforms only (no walls or slopes yet).
+2. M2-STG-07a: Train Top layout as stage data: 3 cars of different lengths with gaps. Say first whether the cars are the main body (platforms()[0], solid, with ledges) or soft platforms over a deadly track, quoting getPlatforms in view/index-01.txt; car motion and the track are later parts.
+3. M2-STG-08a: the first step toward slopes: a data format for one sloped ground segment and a player walking up a 20 degree slope gains height; quote the ground-collision code you would change (simStep / onLand) and list what must keep passing.
 
 ## Rules for the implementer
 - Read edits/README.md, proposals/README.md and DEV_RULES.md ("Mobile path", "Lanes", "Draft specs") first. Read index.html through view/MAP.md and its chunks. Change index.html only by creating edits/<ID>.md files on main; never write an existing file.

@@ -14,3 +14,4 @@ function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits t
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-17T15:15:59-06:00 OK (2 anchors unique, M2-MECH-02a is TODO)
+# REVIEWED 2026-12-17T20:55-06:00 -> Backlog [READY] 157 (reflect checked in projectileClashes on hitbox contact, not in projectileHits on hurtbox contact; factor read from attacks[type].hitboxes[k].reflect because atkData drops unknown fields; q.hit cleared; clank test gated by q.clanks; test section 303 with an injected ftilt reflect 1.5)

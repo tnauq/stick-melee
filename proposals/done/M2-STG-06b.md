@@ -14,3 +14,4 @@ STAGES.craneyard = { name: 'Crane Yard', blast: [-224, 224, 200, -108.8], main: 
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-17T19:21:13-06:00 OK (2 anchors unique, M2-STG-06b is TODO)
+# REVIEWED 2026-12-17T20:55-06:00 -> Backlog [READY] 159 (one 240-update swing every 1800 updates as ROADMAP says, not a continuous 8 s pendulum; data in STAGES.craneyard.ball; hit through queueHit(projHitter({ owner: -1, ... })) so no KO credit; rehit guard = hitstop / hitstun; After M2-STG-03b (settings.hazards); bkb 60; render draws it; test section 305)
