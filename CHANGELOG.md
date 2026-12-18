@@ -1,3 +1,8 @@
+## 2026-12-18T15:20:00-06:00 [MANUAL] owner-approved: guard-and-deploy ships and restores src/ (M2-ENG-01)
+- Owner approved in the reviewer session ("Make the manual commit, I approve"); REVIEW "Needs owner" 4.
+- .github/workflows/guard-and-deploy.yml: the site folder also gets `src/` (the game's ES modules); the restore step walks commits touching index.html or src/ and restores both from the same commit (src/ removed when that commit had none), committing index.html, src/ and CHANGELOG.md.
+- M2-ENG-01 part b (first src/ module) is unblocked for the next spec run.
+
 ## 2026-12-18T15:05:00-06:00 [REVIEW] spec run, reviewed c7e0e2c
 - Health OK (index.html 3776 lines, unchanged since 1267b0e); tests 893/893 (891 + 2 new reviewer checks), TODO 0/14; no DEV_RULES violations (no commits since 11bb796 but state / verify).
 - Verified / failed: none open landed (implementer daily cap 17/16 reached). Rejected edit files: none. Drafts: none waiting; the 2 CI-rejected drafts (M2-STG-08c, M4-DET-02g) quoted invented anchors -> lesson added to "Next for Harper".

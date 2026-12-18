@@ -1,8 +1,8 @@
 # Guard + deploy for Stick Melee.
 # On every push to main:
 #   1. Run tools/check.sh on the pushed commit.
-#   2. If it fails, find the newest earlier index.html that passes the check (with the current tests),
-#      restore it with a commit to main, and continue with that version.
+#   2. If it fails, find the newest earlier index.html + src/ (restored together, M2-ENG-01) that passes the check (with the
+#      current tests), restore them with a commit to main, and continue with that version.
 #   3. Deploy to GitHub Pages ONLY a version that passed the check. A broken commit never reaches players.
 # Requires: Settings -> Pages -> Source = "GitHub Actions".
 name: guard-and-deploy
@@ -46,7 +46,7 @@ jobs:
           REVIEWER: "1"
         run: bash tools/check.sh
 
-      - name: Restore the last good index.html
+      - name: Restore the last good index.html and src/
         id: restore
         if: steps.check.outcome == 'failure'
         env:
@@ -55,12 +55,14 @@ jobs:
           set -u
           bad=$(git rev-parse --short HEAD)
           good=""
-          for c in $(git rev-list -n 40 HEAD~1 -- index.html); do
-            git show "$c:index.html" > index.html
+          # M2-ENG-01 (owner [MANUAL], 2026-12-18): the game is index.html plus its src/ modules; restore both from the same commit.
+          restore_at() { rm -rf src; git checkout "$1" -- index.html; if [ -n "$(git ls-tree "$1" -- src)" ]; then git checkout "$1" -- src; fi; }
+          for c in $(git rev-list -n 40 HEAD~1 -- index.html src); do
+            restore_at "$c"
             if bash tools/check.sh > /tmp/check.log 2>&1; then good=$c; break; fi
           done
           if [ -z "$good" ]; then
-            git checkout -- index.html
+            restore_at HEAD
             echo "::error::check failed at $bad and no earlier index.html passes; nothing deployed."
             exit 1
           fi
@@ -69,14 +71,15 @@ jobs:
           now=$(TZ=America/Chicago date -Iseconds)
           {
             head -n 2 CHANGELOG.md
-            echo "## $now [GUARD] restored index.html from ${good:0:7} (check failed at $bad)"
+            echo "## $now [GUARD] restored index.html and src/ from ${good:0:7} (check failed at $bad)"
             echo "- tools/check.sh failed on $bad: $(grep -m1 -E '^FAIL' /tmp/check.log || echo 'see the guard-and-deploy run log')."
             echo "- Restored the newest passing version (${good:0:7}, $(wc -l < index.html) lines). Live site was not updated with the broken commit."
             echo
             tail -n +3 CHANGELOG.md
           } > /tmp/CHANGELOG.md && mv /tmp/CHANGELOG.md CHANGELOG.md
-          git add index.html CHANGELOG.md
-          git commit -m "Guard: restore index.html from ${good:0:7} (tools/check.sh failed at $bad)"
+          git add -A index.html CHANGELOG.md
+          git add -A src 2>/dev/null || true
+          git commit -m "Guard: restore index.html and src/ from ${good:0:7} (tools/check.sh failed at $bad)"
           git push origin HEAD:main
           echo "::warning::index.html was broken at $bad; restored from ${good:0:7}."
 
@@ -95,6 +98,7 @@ jobs:
         run: |
           mkdir -p _site
           cp index.html _site/
+          [ -d src ] && cp -r src _site/ || true   # M2-ENG-01: the game's ES modules
           [ -f README.md ] && cp README.md _site/ || true
       - uses: actions/upload-pages-artifact@v3
         if: steps.result.outputs.ok == 'true'
