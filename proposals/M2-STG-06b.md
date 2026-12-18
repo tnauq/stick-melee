@@ -12,3 +12,5 @@ STAGES.craneyard = { name: 'Crane Yard', blast: [-224, 224, 200, -108.8], main: 
 <<<<<<< ANCHOR view/index-10.txt
   stepPlatforms();   // M2-STG-00c: once per sim update, before the players step
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-17T19:21:13-06:00 OK (2 anchors unique, M2-STG-06b is TODO)
