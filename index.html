@@ -2313,6 +2313,7 @@ function importSave(text) {   // M3-SAVE-02a
       else localStorage.removeItem(SAVE_KEYS[k]);
     } catch (e) {}
   }
+  profiles = sanitizeProfiles(obj.profiles);   // M3-SAVE-01c
   refreshMenu();
   return true;
 }
@@ -2332,6 +2333,20 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
 let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)
 try { saveData = sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEYS.save) || 'null')); } catch (e) {}
 function writeSave() { try { localStorage.setItem(SAVE_KEYS.save, JSON.stringify(saveData)); storageFull = false; } catch (e) { storageFull = true; } }
+const PROFILE_MAX = 10;   // M3-SAVE-01c (exact): named player profiles kept in sm.profiles
+function sanitizeProfiles(raw) {   // M3-SAVE-01c (exact name): [{ name, fighter, bindings }], at most PROFILE_MAX, names unique
+  const out = []; if (!Array.isArray(raw)) return out;
+  for (const r of raw) {
+    if (out.length >= PROFILE_MAX) break;
+    const name = r && typeof r.name === 'string' ? r.name.trim().toUpperCase() : '';
+    if (!/^[A-Z0-9 ]{1,8}$/.test(name) || out.some(o => o.name === name)) continue;
+    out.push({ name, fighter: FIGHTER_KEYS.includes(r.fighter) ? r.fighter : 'stick', bindings: sanitizeSettings({ bindings: r.bindings }).bindings || {} });
+  }
+  return out;
+}
+let profiles = [];   // M3-SAVE-01c (exact name)
+try { profiles = sanitizeProfiles(JSON.parse(localStorage.getItem(SAVE_KEYS.profiles) || 'null')); } catch (e) {}
+function writeProfiles() { try { localStorage.setItem(SAVE_KEYS.profiles, JSON.stringify(profiles)); storageFull = false; } catch (e) { storageFull = true; } }   // M3-SAVE-01c (exact name)
 // CPU levels
 const CPU_LEVELS = [
   { name: 'Easy',   aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35, di: false },

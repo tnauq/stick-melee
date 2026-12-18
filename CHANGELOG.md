@@ -1,3 +1,10 @@
+## 2026-12-18T13:16:23-06:00 [IMPLEMENT] M3-SAVE-01c
+- sanitizeProfiles: validates and sanitizes up to 10 unique named profiles from sm.profiles
+- writeProfiles: persists profiles to localStorage
+- importSave: loads profiles from imported data
+- TODO: M3-SAVE-01c: player profiles in sm.profiles, the data layer
+- Deviation: none
+
 ## 2026-12-18T13:14:26-06:00 [IMPLEMENT] M4-DET-02e
 - applyHit: strong hits emit('flash', 'impact') instead of setting impactT / lastFlashF
 - koEffects: KO emits('flash', 'screen') instead of setting screenFlash / lastFlashF (slowmo stays)
