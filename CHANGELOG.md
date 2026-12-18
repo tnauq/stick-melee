@@ -1,3 +1,11 @@
+## 2026-12-18T04:15:07-06:00 [IMPLEMENT] M2-STG-03c
+- Added Hazards toggle button on title screen next to Stage
+- refreshMenu shows Hazards: On/Off from settings.hazards (absent = Off)
+- bindTap toggles settings.hazards and refreshes
+- Added m-hazards to MENU_ITEMS.menu
+- TODO: M2-STG-03c: hazards button toggles settings.hazards, label On/Off, absent starts Off
+- Deviation: none
+
 ## 2026-12-18T03:40:00-06:00 [REVIEW] verify run, reviewed 1995a0a
 - Health OK (index.html 3710 lines, no DEV_RULES violations); tests 878/878, 8 TODO-FAIL (4 assigned, 4 [READY]).
 - VERIFIED: M2-STG-03b (5aa9f59) and M2-MECH-02b (dd18cb4): diffs match spec, no test-only code; TODO lines promoted to check(), pass-order lines dropped, ROADMAP parts marked DONE.
