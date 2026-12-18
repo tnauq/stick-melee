@@ -1,3 +1,9 @@
+## 2026-12-17T19:45:00-06:00 [REVIEW] verify run, reviewed ddc9a49
+- Health OK (index.html 3693 lines, apply-edits only), tests 869/869.
+- VERIFIED M2-STG-05a (bca9ba8): 1-line STAGES.arena data, section 291 promoted to check(), pass-order line dropped, ROADMAP status set.
+- Rejected 20261218-011943-M4-DET-01c-2.md: block 5 2nd line copied with 14 spaces, file has 10; spec block 5 fixed in REVIEW.md item 85, resubmit.
+- Moved Backlog 155 M2-STG-05b to the pass as item 88 (Lucas); anchors fresh. [READY] left: 7. Proposals waiting for spec run.
+
 ## 2026-12-17T19:19:45-06:00 [IMPLEMENT] M2-STG-05a
 - Added STAGES.arena as the base form of Melee Pokemon Stadium (Arena Shift) with blast, main, spawns and two platforms (M2-STG-05a).
 - TODO: M2-STG-05a: Arena Shift stage data is present with Melee-scaled geometry.

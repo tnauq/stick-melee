@@ -1,22 +1,23 @@
 # Stick Melee Review
-Reviewed commit: 73c47dc   Review time: 2026-12-17T18:32:44-06:00   Run: verify
+Reviewed commit: ddc9a49   Review time: 2026-12-17T19:45:00-06:00   Run: verify
 Last spec run: 54f7f28
-Health: OK (index.html 3692 lines, was 3691; script parses; `REVIEWER=1 bash tools/check.sh` OK)
-Tests: 868/868 (node tests/sim.js; todo 0/10)
+Health: OK (index.html 3693 lines, was 3692; script parses; `REVIEWER=1 bash tools/check.sh` OK)
+Tests: 869/869 (node tests/sim.js; todo 0/9)
 Roadmap: M0 50/50, M1 129/129, M2 3/70, M3 4/64, M4 1/34, M5 1/18, P 0/10 (no status went DONE this run; parts only)
 DEV_RULES violations since 3e8b061: none (0c09f01 changed index.html through apply-edits, 3692 lines; bfdb4d9 / 924b629 / d949a77 only created edits/ or proposals/ files).
-Rejected edit files: 20261218-001840-M4-DET-01c.md (block 6 leading spaces; spec's block 6 rewritten, resubmit).
+Rejected edit files: 20261218-011943-M4-DET-01c-2.md (block 5 2nd line 14 spaces, file has 10; spec block 5 fixed, resubmit).
 Seam check (80a6eb8..54f7f28 -- index.html = c22cf3d M2-ENG-03f + 16e0c9b M2-STG-03a): projectileClashes runs after projectileClanks, before projectileHits; no shared field with the stage items. Finding (no test yet, logged as ROADMAP M2-ENG-03 note): projGround tests `platforms`, so a 'stop' projectile resting on a moving platform (item 148, [READY] 154 / 156) is not carried by stepPlatforms; no projectile in the game uses 'stop' yet. Headless: fuzz sections and KO table (section 19) pass. Every [READY] SEARCH text re-checked with `grep -cF` at 54f7f28: once each, or the text of the item it comes after.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 87 M2-STG-05a | VERIFIED -> DONE bca9ba8 | diff = 1 line of STAGES data; section 291 passes; TODO promoted to check() |
 | 86 M2-STG-06a | VERIFIED -> DONE 27ca1a6 | diff = the spec's 1 line (STAGES data only); section 302 passes; TODO promoted to check() |
-| 85 M4-DET-01c | FAILED (rejected, nothing applied) | block 6 SEARCH found 0 times; section 299 0 of 8; spec block 6 fixed, now once in index.html |
-| Backlog 143 M2-STG-05a | MOVED -> item 87 (Lucas) | SEARCH text once in index.html; section 291 TODO-FAIL; guard checks pass |
+| 85 M4-DET-01c | FAILED twice (rejected, nothing applied) | 2nd file: block 5 SEARCH 0 times (2nd line copied with 14 spaces, file has 10); blocks 1-4,6-8 match once; spec block 5 now states 10; section 299 0 of 8 |
+| Backlog 155 M2-STG-05b | MOVED -> item 88 (Lucas) | both SEARCH anchors once in index.html; section 301 TODO-FAIL; 869 checks pass |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 85 (M4-DET-01c, After: none, 01b is DONE; resubmit, block 6 fixed); Lucas = 87 (M2-STG-05a), `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35; 11 used on 2026-12-17 at this run).
+Lanes: Benjamin = 85 (M4-DET-01c, After: none, 01b is DONE; resubmit, block 5 fixed); Lucas = 88 (M2-STG-05b), `After: none`; Harper = drafting (see "Next for Harper"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35; 11 used on 2026-12-17 at this run).
 Base: 80a6eb8 (every SEARCH text of items 77-82 and of [READY] 130, 140, 143, 146-148, 150-153 was checked with `grep -cF` at 80a6eb8: each occurs once, or it quotes the new text of the item it comes after and says so; chunk names checked against view/MAP.md). Edit sites: Benjamin's 78 -> 79 -> 80 = spawnProjectile, stepProjectiles, projectileClanks, projectileHits, a new function above projHitter (index-05) and simStep's projectileHits line (index-10); Lucas's 77 / 82 = new lines above STAGE_KEYS (index-01), 81 = SETTINGS_DEFAULTS, sanitizeSettings, flashMode's line, spawnParticles, spawnBlood, resize, render's trail line. No two lanes touch the same line. Global rules for every item: G1 (every `check()`, `tools/check.sh`, the GDD tuning targets incl. the KO table section 19, the fuzz invariants sections 242 / 251 / 252 / 271, the CPU damage check section 200), G2 (all fuzzes), G6 (no Math.random in new sim code). The frame-data golden file (section 75) must not change.
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
 Items 1-79 are DONE and verified (77, 79 at this verify run): do not resubmit them. Open this pass: 85, 87 (86 DONE 27ca1a6; 82 DONE 08f4747, 84 DONE 64ff56b, verify run 3e8b061).
@@ -553,7 +554,7 @@ Items 1-79 are DONE and verified (77, 79 at this verify run): do not resubmit th
   2. SEARCH `t.hp <= ((DTC_RANGE[c.fighter] || {})[t.fighter] || DTC_HI) && Math.random() < CPU_DTCOMBO[` -> REPLACE `t.hp <= ((DTC_RANGE[c.fighter] || {})[t.fighter] || DTC_HI) && cpuRand(c) < CPU_DTCOMBO[`
   3. SEARCH `a.t > 15 + Math.floor(Math.random() * 25)) { const k = Math.floor(Math.random() * 4);` -> REPLACE `a.t > 15 + Math.floor(cpuRand(c) * 25)) { const k = Math.floor(cpuRand(c) * 4);`
   4. SEARCH `if (a.type === 'grabbed' && Math.random() < 0.25)` -> REPLACE `if (a.type === 'grabbed' && cpuRand(c) < 0.25)`
-  5. SEARCH (2 lines, copy the spaces exactly):
+  5. SEARCH (2 lines; the 1st starts at `a.t`, no leading space; the 2nd has EXACTLY 10 leading spaces then `const k`, NOT 14 as in the rejected file; count them in index.html line 2671; verify run fix):
      ```
      a.t >= 10 && Math.random() < 0.06) {   // M1-DEF-06c: lie a little, then getup / roll toward / roll away / getup attack
                const k = Math.floor(Math.random() * 4);
@@ -601,6 +602,19 @@ if (cpuRand(c) < 0.018 && c.onGround && ad > 70 && ad < 220) {
 - Pitfall: as item 142: its own line; key `arena`, name "Arena Shift" (never "Pokemon" anywhere: section 279 fails on it).
 - Done when: section 291's `M2-STG-05a:` TODO line passes; sections 19 / 37 / 273 / 274 / 276 / 279 and the 100-match fuzz keep passing. G1, G2, G3.
 
+### 88. M2-STG-05b: Arena Shift's transformation clock and the warning tremor (ROADMAP M2-STG-05, part b; spec run 54f7f28; section 301; Harper's draft rejected, see proposals/rejected/M2-STG-05b.md). (moved from Backlog 155 at verify run d6af291) Lane: Lucas | After: none, 05a is DONE bca9ba8 (block 1 reads `STAGES.arena`; edit sites: below `let currentStage = 'battlefield';`, view/index-01.txt; below simStep's `stepPlatforms();` line, view/index-10.txt; no open item touches them).
+- Why: section 301 at 54f7f28: no cycle. Melee's Pokemon Stadium sits in its base form, turns into fire / grass / rock / water and back, and the screen shakes before each change. Timing is an estimate (GDD deviations): base 3600 updates, form 1800, 180 updates of tremor before every change. This part is the clock only; the forms' geometry is parts c-d.
+- Change (2 blocks):
+  1. `view/index-01.txt`. SEARCH `let currentStage = 'battlefield';` -> REPLACE that line unchanged + these 3 lines:
+     ```
+     STAGES.arena.cycle = { base: 3600, form: 1800, warn: 180, forms: ['fire', 'grass', 'rock', 'water'] };   // M2-STG-05b: transformation clock (estimate, GDD deviations)
+     function arenaForm(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return t < C.base ? 'base' : C.forms[Math.floor(mf / per) % C.forms.length]; }   // M2-STG-05b (exact name): the active form, a pure function of matchFrames
+     function arenaWarn(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return (t >= C.base - C.warn && t < C.base) || t >= per - C.warn; }   // M2-STG-05b (exact name): true in the warn updates before each change
+     ```
+  2. `view/index-10.txt`, simStep (2 spaces). SEARCH `  stepPlatforms();   // M2-STG-00c: once per sim update, before the players step` -> REPLACE that line unchanged + newline + `  if (currentStage === 'arena' && arenaWarn(matchFrames)) shake = Math.max(shake, 2);   // M2-STG-05b: the tremor before a transformation (geometry = parts c-d)`
+- Pitfall: (a) block 1 needs item 143's `STAGES.arena` line above it (it is above STAGE_KEYS, which is above currentStage): do this item only after 143 landed; (b) Math.max, never `shake = 2` (a KO's shake 24 must not be cut short); (c) no Math.random, no player state in arenaForm / arenaWarn.
+- Done when: section 301's `M2-STG-05b:` TODO line passes; section 291 keeps passing. G1, G2, G6.
+
 ## Needs owner
 1. M2-ENG-01: ANSWERED and DONE on the pipeline side 2026-12-15 (owner decision 37): edit files may target src/*.js (`FILE:` lines, edits/README.md); the harness / check.sh module rules come with the M2-ENG-01 spec.
 2. M4-LEGAL-02: ANSWERED 2026-12-15 (owner decision 38: MIT, LICENSE added; a ~$5 supporter cosmetic on the Steam version only, new item M5-REL-01b).
@@ -622,18 +636,7 @@ if (cpuRand(c) < 0.018 && c.onGround && ad > 70 && ad < 220) {
 83. (superseded by item 3, spec run df5712c) M1-CPU-02 measurement (spec run af870ac): with both players parked 120 apart for 60 frames and the human starting an fsmash, the CPU's first shield / roll / spot dodge / attack comes 4-58 frames later at every level (L1 reactFrames 40: 5, 8, 9, 10, 14 ...; L9: 4, 7, 13 ...), so non-reactive dice (shield dice, attack dice on `view.attackFrame`) answer before `reactFrames`. The draft must say which decisions read `view` only.
 **[READY] count: 8** (verify run 73c47dc: 143 moved into the pass as item 87 for Lucas) Earlier: 9 (verify run 3e8b061: 156 moved into the pass as item 86 for Lucas) Earlier: 10 (spec run 54f7f28: 151, 152 moved into the pass as items 84, 85 for Benjamin; new 154 (Harper's M2-STG-02b, rewritten), 155 (M2-STG-05b, written by the reviewer after the draft's rejection), 156 (M2-STG-06a). Order for freshness: 156 (stage line above STAGE_KEYS, any order), 155 (after 143), 153 (after 85), 143, 140, then 130, 148, 146, 147, 154 (they quote an item not landed yet: 81, 140, 77, 146, 82)) Earlier: 9 (verify run a21f3d1: 150 moved into the pass as item 83 for Benjamin; 151-153 go to Benjamin in order after it) Earlier: 10 (spec run 80a6eb8: 145, 149 moved into the pass as items 79, 80 for Benjamin; 127, 142 as items 81, 82 for Lucas; new 150-153 (M4-DET-01a-d, Harper's stuck draft taken over). Order for freshness: 150-153 (no open item touches cpuThink, onLand or the tech lines), 143, 140 (insert above STAGE_KEYS, as open items 77 / 82 do: any order works), then 130, 148, 146, 147 (they quote an item not landed yet)) Earlier: 10 (spec run 0f7e491: 144 moved into the pass as item 78 for Benjamin; new 149 [READY]) Earlier: 10 (spec run 3800224, not recorded on this line) Earlier: 7 (verify run aa352e1: 134 / 133 moved into the pass as items 71 / 72; 135 goes to Benjamin after 71, 138 to Lucas after 72) Earlier: 9 (verify run 5b77197: 132 moved into the pass as item 70) Earlier: **10** (spec run c188536: 131 / 136 / 137 moved into the pass as items 67-69; new 139-141). Order for freshness: 132, 133, 134, 127, 139, 140, 141 (no open item touches their lines), then 130, then 135, 138 (they quote an item not landed yet).
 156. M2-STG-06a: moved to the pass as item 86 (verify run 3e8b061).
-155. [READY] M2-STG-05b: Arena Shift's transformation clock and the warning tremor (ROADMAP M2-STG-05, part b; spec run 54f7f28; section 301; Harper's draft rejected, see proposals/rejected/M2-STG-05b.md). Lane when assigned: the lane that did item 143 | After: M2-STG-05a (block 1 reads `STAGES.arena`; edit sites: below `let currentStage = 'battlefield';`, view/index-01.txt; below simStep's `stepPlatforms();` line, view/index-10.txt; no open item touches them).
-- Why: section 301 at 54f7f28: no cycle. Melee's Pokemon Stadium sits in its base form, turns into fire / grass / rock / water and back, and the screen shakes before each change. Timing is an estimate (GDD deviations): base 3600 updates, form 1800, 180 updates of tremor before every change. This part is the clock only; the forms' geometry is parts c-d.
-- Change (2 blocks):
-  1. `view/index-01.txt`. SEARCH `let currentStage = 'battlefield';` -> REPLACE that line unchanged + these 3 lines:
-     ```
-     STAGES.arena.cycle = { base: 3600, form: 1800, warn: 180, forms: ['fire', 'grass', 'rock', 'water'] };   // M2-STG-05b: transformation clock (estimate, GDD deviations)
-     function arenaForm(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return t < C.base ? 'base' : C.forms[Math.floor(mf / per) % C.forms.length]; }   // M2-STG-05b (exact name): the active form, a pure function of matchFrames
-     function arenaWarn(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return (t >= C.base - C.warn && t < C.base) || t >= per - C.warn; }   // M2-STG-05b (exact name): true in the warn updates before each change
-     ```
-  2. `view/index-10.txt`, simStep (2 spaces). SEARCH `  stepPlatforms();   // M2-STG-00c: once per sim update, before the players step` -> REPLACE that line unchanged + newline + `  if (currentStage === 'arena' && arenaWarn(matchFrames)) shake = Math.max(shake, 2);   // M2-STG-05b: the tremor before a transformation (geometry = parts c-d)`
-- Pitfall: (a) block 1 needs item 143's `STAGES.arena` line above it (it is above STAGE_KEYS, which is above currentStage): do this item only after 143 landed; (b) Math.max, never `shake = 2` (a KO's shake 24 must not be cut short); (c) no Math.random, no player state in arenaForm / arenaWarn.
-- Done when: section 301's `M2-STG-05b:` TODO line passes; section 291 keeps passing. G1, G2, G6.
+155. M2-STG-05b: moved to the pass as item 88 (verify run d6af291).
 150. M4-DET-01a: moved to the pass as item 83 (verify run a21f3d1).
 151. M4-DET-01b: moved to the pass as item 84 (spec run 54f7f28).
 152. M4-DET-01c: moved to the pass as item 85 (spec run 54f7f28).

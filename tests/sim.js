@@ -8250,7 +8250,7 @@ function stageFacts(key, fuzzSeed) {
 // harness-injected copy at 46aa4a8: usmash 135 %, fsmash 110 % (battlefield 140 / 100): not tested.
 {
   const R = stageFacts('arena', 9101);
-  todo('M2-STG-05a: STAGES.arena = { name "Arena Shift", blast [-230, 230, 180, -111], main.w 923.13, spawns [-185, 185, -92, 92], plats [{ dx 172.27, dy 108.45, w 157.8 }, { dx 593.07, dy 108.45, w 157.8 }] } and in STAGE_KEYS; a match on it has that geometry (2 soft platforms), starts P1 / P2 at centre -185 / +185, both ledges can be grabbed, 2000 random updates vs a CPU stay finite',
+  check('M2-STG-05a: STAGES.arena = { name "Arena Shift", blast [-230, 230, 180, -111], main.w 923.13, spawns [-185, 185, -92, 92], plats [{ dx 172.27, dy 108.45, w 157.8 }, { dx 593.07, dy 108.45, w 157.8 }] } and in STAGE_KEYS; a match on it has that geometry (2 soft platforms), starts P1 / P2 at centre -185 / +185, both ledges can be grabbed, 2000 random updates vs a CPU stay finite',
     !!R && !R.missing && R.name === 'Arena Shift' && R.blast === '[-230,230,180,-111]' && R.w === 923.13 && R.spawns === '[-185,185,-92,92]' && R.cur === 'arena' && R.inKeys
       && R.geo === '[[0,0,923.13,false],[172.27,108.45,157.8,true],[593.07,108.45,157.8,true]]' && JSON.stringify(R.sp) === '[-185,185]' && R.gl === true && R.gr === true && R.sane, JSON.stringify(R));
 }
