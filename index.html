@@ -211,6 +211,7 @@ STAGES.storyheights = { name: 'Story Heights', blast: [-175.7, 173.6, 168, -91],
 STAGES.craneyard = { name: 'Crane Yard', blast: [-224, 224, 200, -108.8], main: { w: 800 }, spawns: [-160, 160, -80, 80], plats: [{ dx: 300, dy: 150, w: 200, motion: { ax: 250, ay: 0, period: 900 } }] };   // M2-STG-06a: original hazard stage; girder sweeps +-250 (wrecking ball = part b)
 STAGES.arena = { name: 'Arena Shift', blast: [-230, 230, 180, -111], main: { w: 923.13 }, spawns: [-185, 185, -92, 92], plats: [{ dx: 172.27, dy: 108.45, w: 157.8 }, { dx: 593.07, dy: 108.45, w: 157.8 }] };   // M2-STG-05a: Melee Pokemon Stadium base form (SmashWiki; heights x 4.338, widths x 5.26); transformations = parts b-d
 STAGES.fountain = { name: 'Fountain Steps', blast: [-198.75, 198.75, 202.5, -146.25], main: { w: 666.4 }, spawns: [-133, 133, -67, 67], plats: [{ dx: 72.9, dy: 86.8, w: 113.1, motion: { ax: 0, ay: 43.4, period: 600, phase: 0 } }, { dx: 480.4, dy: 86.8, w: 113.1, motion: { ax: 0, ay: 43.4, period: 600, phase: Math.PI } }, { dx: 258.2, dy: 185.5, w: 150 }] };   // M2-STG-04b: side platforms rise and sink half a cycle apart (estimate, GDD deviations)
+STAGES.craneyard.ball = { pivot: 220, len: 190, amp: 1, every: 1800, dur: 240, r: 28, dmg: 18, bkb: 60, angle: 45, kbg: 100 };   // M2-STG-06b: wrecking ball, one swing in the last 240 updates of every 1800 (original design, estimate)
 const STAGE_KEYS = Object.keys(STAGES);
 let currentStage = 'battlefield';
 STAGES.arena.cycle = { base: 3600, form: 1800, warn: 180, forms: ['fire', 'grass', 'rock', 'water'] };   // M2-STG-05b: transformation clock (estimate, GDD deviations)
@@ -2813,6 +2814,17 @@ function stepWind() {   // M2-STG-03b (exact name): a stage's wind blows only wi
   const dir = Math.floor(matchFrames / W.every) % 2 === 0 ? 1 : -1;
   players.forEach(p => { if (p.stocks > 0 && !p.ledge && !(p.action && p.action.type === 'grabbed')) p.x += dir * W.push; });
 }
+function wreckingBall(mf) {   // M2-STG-06b (exact name): the ball's centre and radius, a pure function of matchFrames; null when it is not out
+  const B = currentStage === 'craneyard' && settings.hazards === true && STAGES.craneyard.ball; if (!B) return null;
+  const t = mf % B.every - (B.every - B.dur); if (t < 0) return null;
+  const m = platforms[0], dir = Math.floor(mf / B.every) % 2 === 0 ? 1 : -1, th = -dir * B.amp * Math.cos(Math.PI * t / B.dur);
+  return { x: m.x + m.w / 2 + B.len * Math.sin(th), y: m.y - B.pivot + B.len * Math.cos(th), r: B.r };
+}
+function hazardHits() {   // M2-STG-06b (exact name): the wrecking ball hits every player it touches; no KO credit (owner -1)
+  const b = wreckingBall(matchFrames), B = STAGES.craneyard.ball; if (!b) return;
+  players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.hitstun > 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(b.x, b.y, b.r, hurtCapsule(op))) return;
+    queueHit(projHitter({ owner: -1, x: b.x, y: b.y, vx: op.x - b.x }), op, B.dmg, B.bkb, B.angle, B.kbg); });
+}
 function simStep() {
   frame++;
   if (suddenDeathMsgT > 0) suddenDeathMsgT--;
@@ -3046,6 +3058,7 @@ function simStep() {
   projectileClanks();   // M2-ENG-03c: projectile vs projectile first
   projectileClashes();   // M2-ENG-03f: projectile vs melee hitboxes, after projectile vs projectile
   projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied
+  hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits
   for (const e of hitEvents.splice(0)) applyHit(e.attacker, e.victim, ...e.rest);   // M1-ATK-10: every hit of this update lands, whatever the slot order
   if (gameMode !== 'training' && matchState === 'playing') {
     const out = players.filter(q => q.stocks <= 0).length;
@@ -3203,6 +3216,7 @@ function render() {
   });
   drawBlood();
   drawEffects();
+  const wb = wreckingBall(matchFrames); if (wb) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
   projectiles.forEach(q => { const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0) drawTrail(p); });   // M3-ART-04a: no trails in low quality
   particles.forEach(pt => {

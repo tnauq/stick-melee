@@ -1,3 +1,8 @@
+## 2026-12-18T05:16:52-06:00 [IMPLEMENT] M2-STG-06b
+- Added wrecking ball data to Crane Yard stage, wreckingBall and hazardHits functions, call in simStep, and render cable+ball
+- TODO: M2-STG-06b: Crane Yard's wrecking ball swings through the middle every 30 s (hazard, 18 damage and strong KB), off with hazards off
+- Deviation: none
+
 ## 2026-12-18T04:45:00-06:00 [REVIEW] verify run, reviewed f731d18
 - Health OK (index.html 3712 lines, check.sh OK); no DEV_RULES violations (commits since 1995a0a: apply-edits, edits submissions, state only).
 - Tests 880/880 after promotion; 6 TODO-FAIL left (M3-ART-04b, M2-STG-06b assigned; M2-STG-05c, M4-DET-02a-c [READY]).
