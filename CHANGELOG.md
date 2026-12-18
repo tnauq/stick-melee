@@ -1,3 +1,8 @@
+## 2026-12-17T19:19:45-06:00 [IMPLEMENT] M2-STG-05a
+- Added STAGES.arena as the base form of Melee Pokemon Stadium (Arena Shift) with blast, main, spawns and two platforms (M2-STG-05a).
+- TODO: M2-STG-05a: Arena Shift stage data is present with Melee-scaled geometry.
+- Deviation: none
+
 ## 2026-12-17T18:33:34-06:00 [REVIEW] verify run, reviewed 73c47dc
 
 - Health OK; tests 868/868 (todo 0/10); no DEV_RULES violations since 3e8b061.
