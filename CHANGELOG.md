@@ -1,3 +1,10 @@
+## 2026-12-18T11:19:51-06:00 [IMPLEMENT] M2-STG-08a
+- Added SLOPE_SNAP constant and slope field to soft platforms from stage data
+- Ground check uses sloped top surface for landing, crossing, and snap on slopes
+- Render draws sloped platforms as slanted polygons
+- TODO: M2-STG-08a: slope kept by getPlatforms; a drop lands on the surface; walking up 30 updates grounded with dy = dx x -0.364 +-1.5 and <= -20; walking down grounded within 0.5 of the surface; a jump leaves it; no flat fillRect for it
+- Deviation: none
+
 ## 2026-12-18T10:40:00-06:00 [REVIEW] verify run, reviewed 5c23805
 - Health OK (index.html 3758 lines, no shrink; no violations; only apply-edits, edits, state and implementer-submission commits); tests 888/888, TODO 0/12.
 - Verified: M4-DET-02d (af003ab) and M2-ITM-00a (14b4de4): diffs match the specs, no test-only code; sections 311 and 313 promoted to check(); pass-order lines dropped; M4-DET-02e now After: -.
