@@ -1,3 +1,11 @@
+## 2026-12-18T07:25:07-06:00 [IMPLEMENT] M3-ART-04b
+- Add Quality: High/Low/Auto button to KEYS screen (c-quality)
+- Cycle settings.quality high/low/auto, call resize
+- autoQ tracks frame work times; low if 95th percentile of last 120 > 15ms, high after 600 calm <10ms
+- qualityTick(ms) called from loop after render
+- TODO: section 275 M3-ART-04b: TODO line passes
+- Deviation: none
+
 ## 2026-12-18T06:35:00-06:00 [REVIEW] verify run, reviewed 5a12475
 - Health OK, tests 881/881 (5 TODO-FAIL as expected), 0 verified, no DEV_RULES violations.
 - Rejected edits/rejected/20261218-122102-M4-DET-02a.md: reviewer-side, test 240 (M3-A11Y-02a) read the camera shake after koEffects without presentEvents(); fixed in tests/sim.js; checked on a scratch copy: the edit applies, 881/881, M4-DET-02a TODO-PASS. Resubmit unchanged.
