@@ -1316,7 +1316,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   victim.launch = launch;
   // diPending set later; no immediate applyDI
   victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
-  if (kb > IMPACT_KB && flashMode() !== 'off' && !(flashMode() === 'reduced' && frame - lastFlashF < 20)) { impactT = 2; lastFlashF = frame; }   // M3-A11Y-02a: reduced = one full-screen flash per 20 updates at most
+  if (kb > IMPACT_KB) emit('flash', 'impact');   // M4-DET-02e: the impact frame is presentation (presentEvents applies the flash setting) at most
   victim.tumble = kb > 80;                  // Melee tumble threshold
   if (victim.tumble) emit('fx', 'rays', victim.x, victim.y - 20);   // M3-ART-02a: strong hit
   victim.meteorT = (angle >= 260 && angle <= 280 && !victim.onGround) ? 7 : -1;
@@ -2551,7 +2551,7 @@ function koEffects(p) {
   const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
   const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
   emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang });   // M4-DET-02b
-  const fm = flashMode(); screenFlash = fm === 'off' || (fm === 'reduced' && frame - lastFlashF < 20) ? 0 : 12; if (screenFlash) lastFlashF = frame; emit('shake', 24); slowmo = 40;   // M3-A11Y-02a
+  emit('flash', 'screen'); emit('shake', 24); slowmo = 40;   // M3-A11Y-02a
   emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
   emit('sfx', 'ko');
   emit('music', 'sting');
@@ -2592,13 +2592,14 @@ const FX_KINDS = { clank: { dur: 12, color: '#fff', r: 26 }, ripple: { dur: 14, 
 function presentEvents() {
   const ev = simEvents; simEvents = [];
   if (!PRESENT.on) return;
-  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); if (shake > 0) shake--; }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
+  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
   for (const [type, args] of ev) {
     if (type === 'sfx') SFX[args[0]](...args.slice(1));
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
     else if (type === 'particles') spawnParticles(...args);
     else if (type === 'blood') spawnBlood(...args);
     else if (type === 'shake') shake = Math.max(shake, args[0]);   // M4-DET-02a
+    else if (type === 'flash') { const fm = flashMode(), ok = fm !== 'off' && !(fm === 'reduced' && frame - lastFlashF < 20); if (args[0] === 'screen') screenFlash = ok ? 12 : 0; else if (ok) impactT = 2; if (ok) lastFlashF = frame; }   // M4-DET-02e: full-screen flashes are presentation (M3-A11Y-02a rules)
     else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a
   }
 }
@@ -2873,8 +2874,7 @@ function simStep() {
   matchFrames++;
   if (slowmo > 0) { slowmo--; if (slowmo % 2 === 1) return; }
   if (gameMode === 'training' && training.speed < 1) { training.speedAcc += training.speed; if (training.speedAcc < 1 - 1e-9) return; training.speedAcc -= 1; }
-  if (screenFlash > 0) screenFlash--;
-  if (impactT > 0) impactT--;
+  // M4-DET-02e: the screenFlash / impactT countdowns are in presentEvents' aging
   stepPlatforms();   // M2-STG-00c: once per sim update, before the players step
   stepWind();   // M2-STG-03b: after the platforms, before the players step
   if (currentStage === 'arena' && arenaWarn(matchFrames)) emit('shake', 2);   // M2-STG-05b

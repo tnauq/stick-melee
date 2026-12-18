@@ -1,3 +1,12 @@
+## 2026-12-18T13:14:26-06:00 [IMPLEMENT] M4-DET-02e
+- applyHit: strong hits emit('flash', 'impact') instead of setting impactT / lastFlashF
+- koEffects: KO emits('flash', 'screen') instead of setting screenFlash / lastFlashF (slowmo stays)
+- simStep: removed screenFlash / impactT countdowns (now in presentEvents aging)
+- presentEvents: handles 'flash' events with M3-A11Y-02a rules (flashMode, lastFlashF, reduced rate)
+- presentEvents aging: also counts down screenFlash and impactT
+- TODO: M4-DET-02e: full-screen flashes (KO and impact) are presentation; sim writes none of screenFlash / impactT / lastFlashF
+- Deviation: none
+
 ## 2026-12-18T11:40:00-06:00 [REVIEW] verify run, reviewed bee53f1
 - Health OK; tests 889/889 (888 + M2-STG-08a promoted).
 - VERIFIED M2-STG-08a (923cd63): spec-exact diff, no test-only reads; promoted, pass-order line dropped, ROADMAP part a DONE.
