@@ -46,6 +46,12 @@ function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pur
     projectiles.forEach(o => { if (o.ground === 'stop' && o.vx === 0 && Math.abs(o.y + o.r - (q.y - dy)) < 1e-6 && o.x + o.r > q.x - dx && o.x - o.r < q.x - dx + q.w) { o.x += dx; o.y += dy; } });   // M2-ENG-03g: a resting 'stop' projectile rides it
   });
 }
+function stepWind() {   // M2-STG-03b (exact name): a stage's wind blows only with settings.hazards; a pure function of matchFrames
+  const W = settings.hazards === true && STAGES[currentStage] && STAGES[currentStage].wind; if (!W) return;
+  if (matchFrames % W.every < W.every - W.dur) return;
+  const dir = Math.floor(matchFrames / W.every) % 2 === 0 ? 1 : -1;
+  players.forEach(p => { if (p.stocks > 0 && !p.ledge && !(p.action && p.action.type === 'grabbed')) p.x += dir * W.push; });
+}
 function simStep() {
   frame++;
   if (suddenDeathMsgT > 0) suddenDeathMsgT--;
@@ -62,6 +68,7 @@ function simStep() {
   if (screenFlash > 0) screenFlash--;
   if (impactT > 0) impactT--;
   stepPlatforms();   // M2-STG-00c: once per sim update, before the players step
+  stepWind();   // M2-STG-03b: after the platforms, before the players step
   if (currentStage === 'arena' && arenaWarn(matchFrames)) shake = Math.max(shake, 2);   // M2-STG-05b: the tremor before a transformation (geometry = parts c-d)
   players.forEach(p => { if (p.diShowT > 0) p.diShowT--; if (p.struggleT > 0) p.struggleT--; });
   updateBlood();
