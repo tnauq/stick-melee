@@ -1,3 +1,8 @@
+## 2026-12-17T18:18:41-06:00 [IMPLEMENT] M2-STG-06a
+- Added STAGES.craneyard: original hazard stage with 200-wide girder sweeping +-250 on 900-update sine (always over stage)
+- TODO: M2-STG-06a:
+- Deviation: none
+
 ## 2026-12-17T16:32:42-06:00 [REVIEW] verify run, reviewed 3e8b061
 - Health OK; tests 867/867 (todo 0/11); no DEV_RULES violations; no rejected edit files.
 - VERIFIED: M2-STG-02a (08f4747, Story Heights: usmash KO 140 % -> 130 %) and M4-DET-01b (64ff56b, 8 of 8 dice on cpuRand); tests promoted.
