@@ -8571,7 +8571,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
 }
 {
   const N = moveVsProj(), R = moveVsProj({ reflect: 1.5 }), RC = moveVsProj({ reflect: 1.5, proj: { clanks: false } }), RU = moveVsProj({ reflect: 1.5, proj: { reflectable: false } }), RO = moveVsProj({ reflect: 1.5, own: true });
-  todo('M2-MECH-02a: with attacks.ftilt.hitboxes[0].reflect = 1.5, P2\'s projectile (dmg 7, vx -1) touching that circle on the ftilt\'s first active update is alive with owner 0, vx +1, dmg 10.5 and then hits P2 (P2 at 10.5 %, P1 never damaged); a clanks false one is reflected too; a reflectable false one is clanked away as without reflect; P1\'s own projectile is untouched (owner 0, vx -1); without reflect the dmg 7 one is clanked on that update',
+  check('M2-MECH-02a: with attacks.ftilt.hitboxes[0].reflect = 1.5, P2\'s projectile (dmg 7, vx -1) touching that circle on the ftilt\'s first active update is alive with owner 0, vx +1, dmg 10.5 and then hits P2 (P2 at 10.5 %, P1 never damaged); a clanks false one is reflected too; a reflectable false one is clanked away as without reflect; P1\'s own projectile is untouched (owner 0, vx -1); without reflect the dmg 7 one is clanked on that update',
     !!N && N.at > 1 && N.atState && !N.atState.alive
       && !!R && R.atState && R.atState.alive && R.atState.owner === 0 && R.atState.vx === 1 && Math.abs(R.atState.dmg - 10.5) < 1e-9 && R.aMax === 0 && Math.abs(R.bHp - 10.5) < 1e-6
       && !!RC && RC.atState && RC.atState.alive && RC.atState.owner === 0 && RC.atState.vx === 1
@@ -8639,8 +8639,111 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     return { off: +off.toFixed(3), dy: +dy.toFixed(6), dx: +dx.toFixed(6), gone };
   });
   const Hz = ride(null), Vt = ride({ ax: 0, ay: 60, period: 600 });
-  todo('M2-ENG-03g: a "stop" projectile (g 0.5) resting on Crane Yard\'s sliding girder keeps its offset on it (|dx| < 1e-6) and its bottom on the girder top (< 1e-6) for 900 updates; with the girder given motion { ax 0, ay 60, period 600 } it rides up and down the same way and never falls through',
+  check('M2-ENG-03g: a "stop" projectile (g 0.5) resting on Crane Yard\'s sliding girder keeps its offset on it (|dx| < 1e-6) and its bottom on the girder top (< 1e-6) for 900 updates; with the girder given motion { ax 0, ay 60, period 600 } it rides up and down the same way and never falls through',
     !!Hz && Hz.gone < 0 && Hz.dx < 1e-6 && Hz.dy < 1e-6 && !!Vt && Vt.gone < 0 && Vt.dx < 1e-6 && Vt.dy < 1e-6, JSON.stringify({ Hz, Vt }));
+}
+
+// ---------- 307. ROADMAP M2-STG-05c: Arena Shift's four forms as soft-platform sets, switched by arenaForm (spec run 9fabc84; Harper's draft proposals/done/M2-STG-05c.md, rewritten) ----------
+// Measured at 9fabc84: arenaForm(matchFrames) exists (item 88) but the platform list never changes: at matchFrames 3600 (fire) Arena Shift still has
+// its 2 base platforms and nothing else. Melee: Pokemon Stadium's base platforms vanish during a transformation and each form brings its own
+// structures (fire: a tree and stepped platforms; grass: a tree and a windmill roof; rock: a rock tower and a slanted rock; water: a windmill and a
+// waterfall platform). Walls and slopes wait for M2-STG-08 (part d), so every form is soft platforms only, at estimated places (GDD deviations).
+// Spec: a plats entry may carry form: 'base' | 'fire' | 'grass' | 'rock' | 'water'; getPlatforms keeps entries without form or with the current
+// form (arenaForm(matchFrames) on a stage with a cycle, 'base' elsewhere) and records it in stageForm; stepPlatforms rebuilds platforms when
+// arenaForm(matchFrames) differs from stageForm; the ground check then drops anyone whose platform is gone.
+{
+  const FORMS = { base: [[172.27, 108.45, 157.8], [593.07, 108.45, 157.8]], fire: [[120, 170, 130], [640, 100, 180]], grass: [[110, 140, 170], [520, 90, 120], [660, 180, 120]], rock: [[100, 210, 120], [680, 120, 150]], water: [[130, 110, 140], [630, 150, 170]] };
+  const R = tryVal(() => {
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES').arena; if (!D) return { missing: true };
+    const plats = JSON.stringify(D.plats);
+    const geoAt = (stage, mf) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage } }); g.setCpu(false);
+      const m0 = g.platforms()[0]; p(g, 0).x = m0.x + 30; p(g, 1).x = m0.x + m0.w - 30; g.opt('matchFrames = ' + (mf - 1)); g.update();
+      const pl = g.platforms(), m = pl[0]; return JSON.stringify(pl.slice(1).map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w, !!q.soft])) + (g.opt('stageForm') || ''); };
+    const want = f => JSON.stringify(FORMS[f].map(a => a.concat([true]))) + f;
+    const geo = { b0: geoAt('arena', 1), fire: geoAt('arena', 3600), b2: geoAt('arena', 5400), grass: geoAt('arena', 9000), rock: geoAt('arena', 14400), water: geoAt('arena', 19800) };
+    const ok = { b0: geo.b0 === want('base'), fire: geo.fire === want('fire'), b2: geo.b2 === want('base'), grass: geo.grass === want('grass'), rock: geo.rock === want('rock'), water: geo.water === want('water') };
+    const bfA = geoAt('battlefield', 1), bfB = geoAt('battlefield', 3600);
+    // a player standing on a platform when its form ends falls (airborne on the change update or the next, then drops > 60)
+    const fall = (k, mfChange, onForm) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena' } }); g.setCpu(false);
+      const m0 = g.platforms()[0]; p(g, 1).x = m0.x + m0.w - 30; g.opt('matchFrames = ' + (mfChange - 40)); g.update();
+      const pl = g.platforms(), m = pl[0], T = pl[1 + k], a = p(g, 0); if (!T) return { plats: pl.length, onForm };
+      Object.assign(a, { x: T.x + T.w / 2, y: T.y - 60, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: false, action: null }); steps(g, 20);
+      const onBefore = a.onGround && Math.abs(a.y + 40 - T.y) < 1e-6, y0 = a.y; let mf = g.opt('matchFrames'), air = -1;
+      while (mf < mfChange + 30) { g.update(); mf = g.opt('matchFrames'); if (air < 0 && mf >= mfChange && !a.onGround) air = mf - mfChange; }
+      return { onBefore, air, drop: +(a.y - y0).toFixed(1) }; };
+    const F = { baseToFire: fall(0, 3600), fireToBase: fall(0, 5400) };
+    // 2400 random updates vs a CPU across two changes stay finite
+    const f = boot(); f.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'zip', level: 3, stage: 'arena' } }); f.setCpu(true); f.opt('matchFrames = 3400');
+    let sane = true; seed = 9701; const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL'];
+    for (let i = 0; i < 2400; i++) { if (i % 3 === 0) for (const k of K) f.keys[k] = Math.random() < 0.18; f.update(); if (f.state() === 'gameOver') break; if (!f.players.every(q => Number.isFinite(q.x) && Number.isFinite(q.y) && Number.isFinite(q.hp))) sane = false; }
+    return { plats, geo, ok, bf: bfA === bfB, F, sane };
+  });
+  const WANT = JSON.stringify([].concat(...Object.keys(FORMS).map(f => FORMS[f].map(a => ({ dx: a[0], dy: a[1], w: a[2], form: f })))));
+  todo('M2-STG-05c: STAGES.arena.plats = the 2 base platforms with form "base", then fire { 120, 170, 130 } { 640, 100, 180 }, grass { 110, 140, 170 } { 520, 90, 120 } { 660, 180, 120 }, rock { 100, 210, 120 } { 680, 120, 150 }, water { 130, 110, 140 } { 630, 150, 170 } (dx, dy, w); the built platforms (after the main stage) are exactly the current form\'s at matchFrames 1 / 3600 / 5400 / 9000 / 14400 / 19800 (base, fire, base, grass, rock, water) and stageForm names it; battlefield is the same at 1 and 3600; P1 standing on the left base platform at 3600, or the left fire platform at 5400, is airborne within 1 update of the change and falls > 50; 2400 random updates vs a CPU across two changes stay finite',
+    !!R && !R.missing && R.plats === WANT && Object.values(R.ok).every(Boolean) && R.bf
+      && ['baseToFire', 'fireToBase'].every(k => R.F[k].onBefore && R.F[k].air >= 0 && R.F[k].air <= 1 && R.F[k].drop > 50) && R.sane, JSON.stringify(R));
+}
+
+// ---------- 308. ROADMAP M4-DET-02a: screen shake is presentation: the sim emits 'shake' events instead of writing shake (spec run 9fabc84) ----------
+// Measured at 9fabc84 (seam note of spec run 0520478): applyHit (2 places), onLand's knockdown (2), koEffects and simStep's Arena Shift tremor
+// write the presentation variable `shake` from inside the sim, so with presentation off (PRESENT.on = false) a hit still shakes the screen.
+// Spec: those 6 writes become emit('shake', n); presentEvents applies shake = Math.max(shake, n). With presentation on, the shake after the
+// update of a hit is then n (today n - 1: simStep counts shake down after the hit, before presentation).
+{
+  const R = tryVal(() => {
+    const run = (on, kind) => { const g = boot(); g.setCpu(false); ground(g); g.opt('PRESENT').on = on; g.opt('shake = 0');
+      const a = p(g, 0), b = p(g, 1); a.facing = 1; b.x = a.x + 45; let mx = 0, hp = 0;
+      if (kind === 'shield') { b.shielding = true; b.input.shield = true; }
+      if (kind === 'ko') { b.hp = 400; }
+      g.startAttack(a, 'fsmash');
+      for (let i = 0; i < 40; i++) { if (kind === 'shield') { b.shielding = true; b.shieldHP = 60; } g.update(); mx = Math.max(mx, g.opt('shake')); if (!hp && b.hp > 0 && kind === 'hit') hp = b.hp; }
+      return { mx, hp: +hp.toFixed(2) }; };
+    const H1 = run(true, 'hit'), H0 = run(false, 'hit'), S0 = run(false, 'shield'), K0 = (() => { const g = boot(); g.setCpu(false); ground(g); g.opt('PRESENT').on = false; g.opt('shake = 0'); g.opt('koEffects')(p(g, 1)); g.update(); return g.opt('shake'); })();
+    const K1 = (() => { const g = boot(); g.setCpu(false); ground(g); g.opt('shake = 0'); g.opt('koEffects')(p(g, 1)); g.update(); return g.opt('shake'); })();
+    const T0 = (() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena' } }); g.setCpu(false); ground(g); g.opt('PRESENT').on = false; g.opt('matchFrames = 3440'); g.opt('shake = 0'); let mx = 0; for (let i = 0; i < 60; i++) { g.update(); mx = Math.max(mx, g.opt('shake')); } return mx; })();
+    return { H1, H0, S0, K0, K1, T0, n: Math.min(8, 3 + Math.floor(H1.hp / 4)) };
+  });
+  todo('M4-DET-02a: with PRESENT.on false nothing in the sim sets shake: an fsmash hit, an fsmash on a shield, a KO (koEffects) and Arena Shift\'s tremor leave shake 0; with presentation on, the fsmash hit shakes exactly min(8, 3 + floor(dmg / 4)) at its peak and koEffects gives 24 on its update',
+    !!R && R.H0.mx === 0 && R.S0.mx === 0 && R.K0 === 0 && R.T0 === 0 && R.H1.hp > 0 && R.H1.mx === R.n && R.K1 === 24, JSON.stringify(R));
+}
+
+// ---------- 309. ROADMAP M4-DET-02b: the sim's ring / shock / KO-blast effects go through emit('fx') (spec run 9fabc84; after M4-DET-02a) ----------
+// Measured at 9fabc84: the tech ring (applyASDI's wall-tech branch and onLand's 2 tech branches), shieldBreak's ring, onLand's stomp shock and
+// koEffects' koblast are pushed straight into the presentation list `effects` from the sim, so they appear with presentation off.
+// Spec: each effects.push({ kind: K, x: X, y: Y, t: 0, ...rest }) in those 6 places becomes emit('fx', K, X, Y, { ...rest }); presentEvents
+// already builds the same object (kind, x, y, t 0, FX_KINDS[K] (none for these kinds), then rest).
+{
+  const R = tryVal(() => {
+    const run = on => { const out = {};
+      const g = boot(); g.setCpu(false); ground(g); g.opt('PRESENT').on = on; g.opt('effects = []');
+      g.opt('shieldBreak')(p(g, 0)); g.update(); out.brk = g.effects().filter(e => e.kind === 'ring').map(e => [e.color, e.r, e.dur, e.t].join(' '));
+      const h = boot(); h.setCpu(false); ground(h); h.opt('PRESENT').on = on; h.opt('effects = []');
+      h.opt('koEffects')(p(h, 1)); h.update(); out.ko = h.effects().filter(e => e.kind === 'koblast').map(e => [e.color, e.dur, e.t].join(' '));
+      const t = boot(); t.setCpu(false); ground(t); t.opt('PRESENT').on = on; t.opt('effects = []'); const a = p(t, 0), m = t.platforms()[0];
+      Object.assign(a, { y: m.y - 40 - 12, vy: 6, kbVy: 0, onGround: false, hitstun: 30, tumble: true, techT: 10, action: null });
+      let ring = 0; for (let i = 0; i < 6; i++) { t.update(); ring = Math.max(ring, t.effects().filter(e => e.kind === 'ring').length); }
+      out.tech = ring; out.techAct = a.action ? a.action.type : null; return out; };
+    return { on: run(true), off: run(false) };
+  });
+  todo('M4-DET-02b: with PRESENT.on false shieldBreak, koEffects and a tech landing add nothing to effects; with presentation on they still add the ring (color #0ff, r 20, dur 18), the koblast (P2\'s colour #ff5a5a, dur 40) and the tech ring (t 0 or 1 after that update)',
+    !!R && R.off.brk.length === 0 && R.off.ko.length === 0 && R.off.tech === 0 && /tech/.test(String(R.off.techAct))
+      && R.on.brk.length === 1 && /^#0ff 20 18 [01]$/.test(R.on.brk[0]) && R.on.ko.length === 1 && /^#ff5a5a 40 [01]$/.test(R.on.ko[0]) && R.on.tech >= 1, JSON.stringify(R));
+}
+
+// ---------- 310. ROADMAP M4-DET-02c: the specials' ring / streak / shock / vstreak effects go through emit('fx') (spec run 9fabc84; after M4-DET-02b) ----------
+// Measured at 9fabc84: simStep's B-move effect block pushes nspecial's ring, sspecial's streak, the grounded dspecial's shock and the aerial
+// dspecial's vstreak straight into `effects`, so they appear with presentation off. Spec: the 4 effects.push calls become emit('fx', ...) as in
+// item M4-DET-02b; the particles line above them already uses emit.
+{
+  const R = tryVal(() => {
+    const run = (on, type, air) => { const g = boot(); g.setCpu(false); ground(g); g.opt('PRESENT').on = on; g.opt('effects = []'); const a = p(g, 0);
+      if (air) { a.y -= 150; a.onGround = false; a.vy = 0; }
+      g.startAttack(a, type); const kinds = new Set(); for (let i = 0; i < 40; i++) { g.update(); g.effects().forEach(e => kinds.add(e.kind)); } return [...kinds].sort().join(','); };
+    const out = {}; for (const on of [true, false]) out[on ? 'on' : 'off'] = { n: run(on, 'nspecial'), s: run(on, 'sspecial'), d: run(on, 'dspecial'), da: run(on, 'dspecial', true) };
+    return out;
+  });
+  todo('M4-DET-02c: with PRESENT.on false nspecial, sspecial and dspecial (grounded and aerial) add nothing to effects; with presentation on nspecial still shows a ring, sspecial a streak, the grounded dspecial a shock and the aerial one a vstreak',
+    !!R && Object.values(R.off).every(v => v === '') && /ring/.test(R.on.n) && /streak/.test(R.on.s) && /shock/.test(R.on.d) && /vstreak/.test(R.on.da), JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

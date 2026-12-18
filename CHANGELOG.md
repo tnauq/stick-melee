@@ -1,3 +1,12 @@
+## 2026-12-18T02:55:00-06:00 [REVIEW] spec run, reviewed b2f9833
+- Health OK (`REVIEWER=1 bash tools/check.sh`); tests 876/876, 10 TODO-FAIL (6 assigned, 4 [READY]). Violations since 9d1dc32: none.
+- Verified: item 92 M2-MECH-02a -> DONE 6b313db, item 93 M2-ENG-03g -> DONE 4535ebb (diffs = the specified blocks; sections 303 / 306 promoted to check()). Rejected edit files: none.
+- Drafts: M2-STG-05c -> proposals/done/, Backlog 161 [READY] (rewritten: all 4 forms as tagged soft platforms + rebuild on a form change, section 307, GDD deviations row); M2-STG-07a -> proposals/rejected/ (cars at track height, spawns on the track; Train Top needs several solid bodies: M2-STG-07 deps + M2-STG-08).
+- Seams: no cross-lane conflict in 0520478..b2f9833. Drift (M4-DET-02 now unblocked): the sim writes `shake` in 6 places and pushes 10 effects into `effects` -> [READY] 162-164 (sections 308-310); part d (stepping out of simStep) to Harper.
+- Roadmap: M2-ENG-03g DONE; M2-MECH-02 / M2-STG-02 / -03 / -06 / M3-ART-04 ASSIGNED b2f9833; M2-STG-05 part c and M4-DET-02 parts a-c [READY]; M2-STG-07 deps + M2-STG-08.
+- Assigned: Benjamin = 94 M2-STG-03b -> 95 M2-STG-03c -> 96 M2-STG-06b; Lucas = 97 M2-MECH-02b, 98 M2-STG-02b, 99 M3-ART-04b (all After none); Harper = drafting M2-STG-08a, M4-DET-02d, M2-STG-08b.
+- [READY] 4/10 (new 161-164); Backlog short: the rest of the unblocked work is M2-ENG-01 step 1 (reviewer harness work) or waits on slopes / M3-UI-02.
+
 ## 2026-12-18T02:21:25-06:00 [IMPLEMENT] M2-ENG-03g
 - resting 'stop' projectiles on a moving platform are carried with it in stepPlatforms (M2-ENG-03g)
 - TODO: M2-ENG-03g: section 306 passes (offset error fixed, no drop through)

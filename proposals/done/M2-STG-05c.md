@@ -16,3 +16,4 @@ STAGES.arena = { name: 'Arena Shift', blast: [-230, 230, 180, -111], main: { w: 
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-17T21:13:56-06:00 OK (2 anchors unique, M2-STG-05c is TODO)
+# REVIEWED 2026-12-18T02:55-06:00 -> Backlog 161 [READY] (rewritten: all 4 forms as data tagged form: on STAGES.arena.plats, base platforms tagged 'base' and gone during a form; getPlatforms filters by arenaForm via S.cycle and records stageForm; stepPlatforms rebuilds platforms on a change and clears onPlat; the draft's fire-only numbers were invented and it had no rebuild step; test section 307)
