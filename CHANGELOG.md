@@ -1,3 +1,9 @@
+## 2026-12-19T04:24:22-06:00 [IMPLEMENT] M3-UI-08a
+- Added live pad tester readout (c-padtest) on the KEYS screen, updated by pollPadButtons while open
+- padTestText reports per-pad pressed actions (via activePadMap), raw stick and C-stick
+- TODO: M3-UI-08a: "Pad 1: attack special shield | stick 0.50 -0.25 | C 0.00 0.00"; "No pad"; written to c-padtest by pollPadButtons with the KEYS screen open; markup order
+- Deviation: none
+
 ## 2026-12-19T04:21:58-06:00 [IMPLEMENT] M4-DET-02f
 - Moved HUD percent roll-up, HUD shake countdown and blood update from simStep to presentEvents (presentation only)
 - applyHit and pummel now emit hudshake instead of writing hudShake
