@@ -1,3 +1,9 @@
+## 2026-12-19T17:45:00-06:00 [REVIEW] verify run, reviewed 7ed4387
+- Health OK (index.html 3800 lines, REVIEWER=1 check.sh OK); no DEV_RULES violations; no rejected edits.
+- Tests 905/905 after promoting sections 331 (M2-ENG-01b, DONE 6bd16d0) and 337 (M2-ITM-00i, DONE 6d9f4fe); both diffs match their specs, no test-only code.
+- Moved Backlog 172 (M2-ITM-00f) to Benjamin; its 4 SEARCH anchors occur once, TODO-FAIL.
+- [READY] left: 9 (176, 181-185, 187, 188, 173); spec run should top up to 10.
+
 ## 2026-12-19T17:17:28-06:00 [IMPLEMENT] M2-ITM-00i
 - stepItems spawn schedule now counts thrown item projectiles toward ITEM_MAX
 - TODO: M2-ITM-00i: one thrown capsule, items + item projectiles never above 4, 4 ground items at the end

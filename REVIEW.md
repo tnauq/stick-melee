@@ -1,13 +1,15 @@
 # Stick Melee Review
-Reviewed commit: 56e22f1   Review time: 2026-12-19T16:40:00-06:00   Run: verify
+Reviewed commit: 7ed4387   Review time: 2026-12-19T17:40:00-06:00   Run: verify
 Last spec run: cd67605
 Health: OK (index.html 3804 lines, no src/ module yet; one inline `<script type="module">`; REVIEWER=1 bash tools/check.sh OK)
-Tests: 903/903 (node tests/sim.js; section 328 promoted; TODO 0/13: every assigned and [READY] line TODO-FAIL)
+Tests: 905/905 (node tests/sim.js; sections 331 (01b) and 337 (00i) promoted; TODO 0/11, all assigned / [READY] lines TODO-FAIL)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 7/71, M3 5/64, M4 2/34, M5 1/18, P 0/10
 DEV_RULES violations since abe8352: none. Commits: implementer bae1795 (edits/M2-ITM-00d.md), 14acd26 / efdc359 / a0dfedc (Harper's M2-STG-08c drafts: add, redraft, removal of its own CI-pending file), apply-edits 08563ff (M2-ITM-00d), state commits. index.html 3802 -> 3804, never shrunk. No "Other commits".
 Rejected edit files: none since abe8352. Drafts: none waiting; CI rejected Harper's M2-STG-08c-2 (both anchors whitespace / invented: `function getPlatforms() {` followed by a `const form = stageForm();` line that does not exist; the ledge loop quoted without its leading spaces). That is the 6th CI rejection of M2-STG-08c since 2026-12-18: it moves to the end of Harper's list (see "Next for Harper").
 Seam check (f740146..cd67605 -- index.html = M2-ITM-00c, M2-MECH-03a, M2-ITM-00d): (1) FOUND: a thrown item lives in `projectiles` (q.item) and is not counted by stepItems' `items.length < ITEM_MAX`; with 4 items out a throw frees a slot, the schedule fills it, and when the thrown item rests (or is caught) spawnItem returns null: the item vanishes (section 337 measures 5 items + item projectiles at once, and the thrown capsule gone). New item 186 M2-ITM-00i (Benjamin, after 00h). (2) The catch line sits below the throw line and above the attack press, so A while holding throws and A free catches: no overlap. (3) M2-MECH-03a's landing hit is queued in onLand and applied in the same update's hit pass; it skips grabbed / intangible victims: fine. Drift: no Math.random in new sim code; presentation untouched. Headless: KO table (section 19), fuzzes and the 600-update CPU matches pass.
-Backlog: 10 [READY] (172, 176, 181, 182, 183, 187, 188, 185, 173, 184; hand-out order at the top of the Backlog).
+Needs spec run: the [READY] Backlog is at 9 (172 moved to Benjamin); top up toward 10.
+Lanes (verify run 7ed4387): Benjamin = 172 (M2-ITM-00f, open); Lucas = M3-UI-08b (open). 01b and 00i DONE.
+Backlog: 9 [READY] (176, 181, 182, 183, 187, 188, 185, 173, 184; hand-out order at the top of the Backlog).
 
 ## Previous items
 | Item | Status | Evidence |
@@ -16,10 +18,12 @@ Backlog: 10 [READY] (172, 176, 181, 182, 183, 187, 188, 185, 173, 184; hand-out 
 | 171 M2-ITM-00e (Benjamin) | VERIFIED: DONE 0915702 | diff = the spec's 2 blocks (ITEM_LIFE 1200 / ITEM_BLINK 180 constants; stepItems return line `&& it.timer < ITEM_LIFE`) plus the render blink skip (`it.holder < 0 && it.timer > ITEM_LIFE - ITEM_BLINK && floor(timer/4) % 2`); section 319 promoted: capsule out at 1150, gone at 1210, held capsule kept (timer 0) through 1300; no test-only code. |
 | 178 M4-DET-02g (Lucas) | VERIFIED: DONE ae5e89f | diff = mulberry32 line only: r.s state, `r.s = a >>> 0`; section 329 promoted: golden draws unchanged, r.s replay exact, itemRng.s 3, cpuRng numeric s. |
 | 177 M2-ITM-00h (Benjamin) | VERIFIED: DONE 9eb1148 | diff = the spec's 3 blocks (itemLastF on the `let items` line, `const due = every > 0 && matchFrames - itemLastF >= every` spawn line, itemLastF = 0 in restartMatch); no test-only code; section 328 promoted: calm first 300, KO at 297/298/299 first 301/300/301 (<= 330). index.html 3806 -> 3806. |
-| 180 M2-ENG-01b (Lucas) | OPEN (no edit file yet) | section 331 TODO-FAIL at c802c77 |
+| 180 M2-ENG-01b (Lucas) | VERIFIED: DONE 6bd16d0 | src/data/stages.js holds `export const STAGES`, index.html imports it, golden 081e70b89c6cbc54 unchanged, 600-update CPU match finite; index.html 3800 lines; promoted |
+| 186 M2-ITM-00i (Benjamin) | VERIFIED: DONE 6d9f4fe | one-line diff: spawn condition counts `projectiles.filter(q => q.item).length`; no test-only code; maxTot 4, end 4; promoted |
+| Backlog 172 M2-ITM-00f | MOVED -> Benjamin, After M2-ITM-00a (done) | 4 SEARCH texts once at 7ed4387; section 320 TODO-FAIL |
 | Backlog 177 M2-ITM-00h | MOVED -> Benjamin, After M2-ITM-00e | 3 SEARCH texts once at cd67605; section 328 TODO-FAIL |
 | Backlog 179 M3-UI-08b | MOVED -> Lucas, After none | 6 SEARCH texts once at cd67605; section 330 TODO-FAIL |
-| New 186 M2-ITM-00i | ASSIGNED -> Benjamin, After M2-ITM-00h (seam finding) | section 337 TODO-FAIL: maxTot 5, thrown capsule lost |
+| New 186 M2-ITM-00i | (see VERIFIED row above) | |
 | New [READY] 187 M2-ENG-01g, 188 M2-ENG-01h | pose tables into src/data/arms.js / legs.js | section 338 TODO-FAIL; goldens 720ae921443f980a / b642d4f2d7e25f7d measured at cd67605; every SEARCH text once |
 | [READY] 172, 173, 176, 181-185 | anchors re-checked at cd67605 | each SEARCH text once (`grep -cF`); TODO-FAIL |
 

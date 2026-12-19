@@ -9176,7 +9176,7 @@ function dataMove(file, names, golden, expr) {
 const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.noImport && R.hash === R.golden && R.bad === 0;
 {
   const R = dataMove('src/data/stages.js', ['STAGES'], '081e70b89c6cbc54', 'STAGES'), html2 = !/^STAGES\.\w+(\.\w+)? = /m.test(html);
-  todo('M2-ENG-01b: STAGES lives in src/data/stages.js (`export const STAGES = `, with the STAGES.<id> / .ball / .cycle lines), index.html imports it under <script type="module"> and declares none of it; the STAGES data is unchanged (golden 081e70b89c6cbc54); a 600-update CPU match on Fountain Steps stays finite',
+  check('M2-ENG-01b: STAGES lives in src/data/stages.js (`export const STAGES = `, with the STAGES.<id> / .ball / .cycle lines), index.html imports it under <script type="module"> and declares none of it; the STAGES data is unchanged (golden 081e70b89c6cbc54); a 600-update CPU match on Fountain Steps stays finite',
     dataMoveOk(R) && html2, JSON.stringify(Object.assign({ html2 }, R)));
 }
 {
@@ -9231,7 +9231,7 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
     let maxTot = 0; for (let i = 0; i < 120; i++) { g.update(); maxTot = Math.max(maxTot, g.opt('items').length + g.opt('projectiles').filter(o => o.item).length); }
     return { start: mf() - 120, thrown, maxTot, end: g.opt('items').length, proj: g.opt('projectiles').filter(o => o.item).length };
   });
-  todo('M2-ITM-00i: 4 capsules out (one held), P1 throws the held one just before update 300 at Items "veryhigh": no capsule spawns while it flies, it rests as a ground item, and items + item projectiles never exceed 4 (4 items at the end)',
+  check('M2-ITM-00i: 4 capsules out (one held), P1 throws the held one just before update 300 at Items "veryhigh": no capsule spawns while it flies, it rests as a ground item, and items + item projectiles never exceed 4 (4 items at the end)',
     !!R && R.thrown === 1 && R.start < 300 && R.maxTot === 4 && R.end === 4 && R.proj === 0, JSON.stringify(R));
 }
 
