@@ -151,7 +151,7 @@ function throwItem(p, inp) {   // M2-ITM-00c (exact name): the held item leaves 
 function heldItem(p) { return items.find(it => it.holder === p.id) || null; }   // M2-ITM-00b (exact name): the item p holds, else null
 const ITEM_LIFE = 1200, ITEM_BLINK = 180; // M2-ITM-00e (exact): a free item lasts 20 s and blinks for its last 3 s (ROADMAP M2-ITM-00)
 const ITEM_MAX = 4, ITEM_GRAV = 0.35, ITEM_FALL = 7;   // M2-ITM-00a (exact): items out at once; gravity and fall speed of a free item (estimate)
-let items = [], itemRng = mulberry32(3);   // M2-ITM-00a (exact names): live items (sim state); their own seeded stream, reset by restartMatch
+let items = [], itemRng = mulberry32(3), itemLastF = 0;   // M2-ITM-00a (exact names): live items (sim state); their own seeded stream, reset by restartMatch; M2-ITM-00h: last spawn frame
 function spawnItem(type, x, y) {   // M2-ITM-00a (exact name): a new free item at (x, y); null when ITEM_MAX are out or the type is unknown
   if (items.length >= ITEM_MAX || !ITEM_TYPES[type]) return null;
   const it = { type, x, y, vx: 0, vy: 0, holder: -1, state: 'air', timer: 0 }; items.push(it); return it;
@@ -159,7 +159,8 @@ function spawnItem(type, x, y) {   // M2-ITM-00a (exact name): a new free item a
 function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure function of matchFrames and itemRng), then gravity and landing for every free item
   projectiles = projectiles.filter(q => { if (!q.item || !q.rest) return true; const it = spawnItem(q.item, q.x, q.y); if (it) it.state = 'ground'; return false; });   // M2-ITM-00c: a thrown item that came to rest is an item again (same update, before the hit pass)
   const every = ITEM_FREQ[settings.items] || 0;
-  if (every && matchFrames % every === 0 && items.length < ITEM_MAX) { const s = platforms[Math.floor(itemRng() * platforms.length)], keys = Object.keys(ITEM_TYPES); spawnItem(keys[Math.floor(itemRng() * keys.length)], s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
+  const due = every > 0 && matchFrames - itemLastF >= every; if (due) itemLastF = matchFrames;   // M2-ITM-00h (exact name itemLastF): a spawn due on a skipped update comes on the next one
+  if (due && items.length < ITEM_MAX) { const s = platforms[Math.floor(itemRng() * platforms.length)], keys = Object.keys(ITEM_TYPES); spawnItem(keys[Math.floor(itemRng() * keys.length)], s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
   const bz = blastZone();
   items = items.filter(it => {
     if (it.holder >= 0) { const h = players[it.holder]; it.x = h.x + h.facing * 14; it.y = h.y - 4; return true; }   // M2-ITM-00b: a held item sits in front of its holder
