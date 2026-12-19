@@ -1,3 +1,11 @@
+## 2026-12-19T10:11:47-06:00 [IMPLEMENT] M2-ITM-00c
+- Set q.rest = true on 'stop' ground contact in projGround
+- Added ITEM_THROW and throwItem() before heldItem (soft/hard by smashFlick, 4 dirs)
+- In stepItems, convert resting thrown projectiles back to ground items before hit pass
+- In controlPlayer, A while holding item throws it (ground or air) and returns
+- TODO: M2-ITM-00c: held item thrown on A, rest becomes item again
+- Deviation: none
+
 ## 2026-12-19T08:34:00-06:00 [REVIEW] spec run, reviewed f740146
 - Health OK: REVIEWER=1 bash tools/check.sh passes; index.html 3790 lines, one inline `<script type="module">`, no src/ yet. Tests 897/897; TODO 0/16 (every assigned / [READY] line TODO-FAIL).
 - DEV_RULES violations since c7e0e2c: none. c861b98 (owner account) deleted Harper's own unreviewed draft M2-STG-08c-2.md (bad anchors): noted, nothing to revert. No rejected edit files, no drafts waiting.
