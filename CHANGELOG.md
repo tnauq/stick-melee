@@ -1,3 +1,10 @@
+## 2026-12-19T16:15:11-06:00 [IMPLEMENT] M2-ITM-00h
+- Added itemLastF to track last spawn frame so schedule survives skipped matchFrames in KO slowmo / training speed
+- Spawn now uses due = matchFrames - itemLastF >= every, updates itemLastF on due, then spawns if under max
+- Reset itemLastF = 0 in restartMatch
+- TODO: M2-ITM-00h: first capsule at 300 without a KO, by 330 with a KO at 297 / 298 / 299; section 313 keeps passing
+- Deviation: none
+
 ## 2026-12-19T15:32:42-06:00 [REVIEW] verify run, reviewed c802c77
 - Health OK (index.html 3805 lines, never shrunk; no DEV_RULES violations; no rejected edit files). Tests 902/902 after promotion.
 - VERIFIED: M2-ITM-00e (0915702) and M4-DET-02g (ae5e89f): diffs match the specs, no test-only code; sections 319 and 329 promoted to check(), both lines dropped from tools/pass-order.txt; ROADMAP statuses updated.
