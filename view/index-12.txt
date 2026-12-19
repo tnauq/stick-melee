@@ -129,7 +129,7 @@ function render() {
   });
   drawBlood();
   drawEffects();
-  items.forEach(it => { ctx.fillStyle = '#e8c84a'; ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(it.x, it.y, ITEM_TYPES[it.type].r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });   // M2-ITM-00a: temporary art (a yellow ball)
+  items.forEach(it => { if (it.holder < 0 && it.timer > ITEM_LIFE - ITEM_BLINK && Math.floor(it.timer / 4) % 2) return; ctx.fillStyle = '#e8c84a'; ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(it.x, it.y, ITEM_TYPES[it.type].r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });   // M2-ITM-00a: temporary art (a yellow ball)
   const wb = wreckingBall(matchFrames); if (wb) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
   projectiles.forEach(q => { const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0) drawTrail(p); });   // M3-ART-04a: no trails in low quality
