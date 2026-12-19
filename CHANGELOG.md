@@ -1,3 +1,11 @@
+## 2026-12-19T06:37:11-06:00 [IMPLEMENT] M2-ITM-00b
+- Added ITEM_PICK_R=36 and heldItem() helper for pickup reach and held item lookup.
+- Held items now track their holder's position in stepItems (in front, y-4).
+- Grounded A press near a ground item (within ITEM_PICK_R, y check) picks it up instead of attacking (return early).
+- KO filters out the held item so it is lost.
+- TODO: M2-ITM-00b: TODO line passes (section 316); section 313 keeps passing.
+- Deviation: none
+
 ## 2026-12-19T04:40:00-06:00 [REVIEW] verify run, reviewed b9d1c68
 - Health OK (index.html 3787 lines, no DEV_RULES violations; commits since c7e0e2c are edit applies, state and [MANUAL] only), tests 895/895.
 - Verified and promoted to check(): M4-DET-02f (a90e169; section 315) and M3-UI-08a (c0e2061; section 323); both dropped from tools/pass-order.txt. ROADMAP M4-DET-02 / M3-UI-08 stay ASSIGNED (parts g / b remain in the Backlog).
