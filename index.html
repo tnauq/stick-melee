@@ -1342,7 +1342,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   emit('blood', victim.x, victim.y - 30, Math.min(30, 3 + Math.round(dmg * 1.2)), Math.cos(launch), -Math.sin(launch), 3 + kb * 0.035);
   emit('fx', 'star', victim.x, victim.y - 20, { r: Math.min(30, 12 + dealt) });   // M3-ART-02b
   emit('sfx', 'hit', dmg, isSp);
-  victim.hudShake = 10;
+  emit('hudshake', victim.id, 10);   // M4-DET-02f
   emit('particles', (attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8 + Math.floor(dmg / 2), hitDir, pal);
   emit('shake', Math.min(8, 3 + Math.floor(dmg / 4)));   // M4-DET-02a
 }
@@ -2045,7 +2045,7 @@ function stepAction(p) {
         }
       }
       v.x = p.x + p.facing * off; v.y = p.y + oy; v.vx = 0; v.vy = 0; v.onGround = p.onGround;
-      if (a.type === 'pummel' && a.t === 6) { const hp0 = v.hp; v.hp = Math.min(999, v.hp + PUMMEL_DMG); creditHit(p, v, v.hp - hp0); pushStale(p, 'pummel'); v.hitstop = hitlagFrames(PUMMEL_DMG); p.hitstop = hitlagFrames(PUMMEL_DMG); v.hudShake = 6; emit('particles', v.x, v.y - 30, 4, p.facing); emit('blood', v.x, v.y - 30, 3, p.facing, -0.5, 2); emit('sfx', 'hit', PUMMEL_DMG, false); }
+      if (a.type === 'pummel' && a.t === 6) { const hp0 = v.hp; v.hp = Math.min(999, v.hp + PUMMEL_DMG); creditHit(p, v, v.hp - hp0); pushStale(p, 'pummel'); v.hitstop = hitlagFrames(PUMMEL_DMG); p.hitstop = hitlagFrames(PUMMEL_DMG); emit('hudshake', v.id, 6); emit('particles', v.x, v.y - 30, 4, p.facing); emit('blood', v.x, v.y - 30, 3, p.facing, -0.5, 2); emit('sfx', 'hit', PUMMEL_DMG, false); }
       if (a.type !== 'throw') {
         g.timer--;
             if (g.timer <= 0) { const v = players[g.victim], air = a.type !== 'pummel' && !!(v.input && (v.input.jump || v.input.up)); releaseGrab(p, false); startAction(p, 'release'); startAction(v, air ? 'airrelease' : 'release');
@@ -2607,13 +2607,15 @@ const FX_KINDS = { clank: { dur: 12, color: '#fff', r: 26 }, ripple: { dur: 14, 
 function presentEvents() {
   const ev = simEvents; simEvents = [];
   if (!PRESENT.on) return;
-  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
+  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; updateBlood(); players.forEach(q => { if (q.hudShake > 0) q.hudShake--; }); }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
   for (const [type, args] of ev) {
     if (type === 'sfx') SFX[args[0]](...args.slice(1));
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
     else if (type === 'particles') spawnParticles(...args);
     else if (type === 'blood') spawnBlood(...args);
     else if (type === 'shake') shake = Math.max(shake, args[0]);   // M4-DET-02a
+    else if (type === 'hudshake') players[args[0]].hudShake = args[1];   // M4-DET-02f
+    else if (type === 'hud') players.forEach(q => { const s0 = q.hpShown || 0; if (q.hp <= s0) { q.hpShown = q.hp; q.hpTarget = q.hp; } else { if (q.hpTarget !== q.hp) { q.hpRoll = (q.hp - s0) / 6; q.hpTarget = q.hp; } q.hpShown = Math.min(q.hp, s0 + q.hpRoll); } });   // M4-DET-02f: the HUD percent roll-up
     else if (type === 'flash') { const fm = flashMode(), ok = fm !== 'off' && !(fm === 'reduced' && frame - lastFlashF < 20); if (args[0] === 'screen') screenFlash = ok ? 12 : 0; else if (ok) impactT = 2; if (ok) lastFlashF = frame; }   // M4-DET-02e: full-screen flashes are presentation (M3-A11Y-02a rules)
     else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a
   }
@@ -2885,7 +2887,7 @@ function simStep() {
   if (goFlash > 0) goFlash--;
   if (countdown > 0) { countdown--; if (countdown % 60 === 0) emit('sfx', 'count', countdown === 0); if (countdown === 0) goFlash = 40; return; }
   // HUD percent roll-up (presentation only)
-  players.forEach(q => { const s0 = q.hpShown || 0; if (q.hp <= s0) { q.hpShown = q.hp; q.hpTarget = q.hp; } else { if (q.hpTarget !== q.hp) { q.hpRoll = (q.hp - s0) / 6; q.hpTarget = q.hp; } q.hpShown = Math.min(q.hp, s0 + q.hpRoll); } });
+  emit('hud');   // M4-DET-02f: presentEvents rolls the HUD percent up
   matchFrames++;
   if (slowmo > 0) { slowmo--; if (slowmo % 2 === 1) return; }
   if (gameMode === 'training' && training.speed < 1) { training.speedAcc += training.speed; if (training.speedAcc < 1 - 1e-9) return; training.speedAcc -= 1; }
@@ -2894,8 +2896,7 @@ function simStep() {
   stepWind();   // M2-STG-03b: after the platforms, before the players step
   if (currentStage === 'arena' && arenaWarn(matchFrames)) emit('shake', 2);   // M2-STG-05b
   players.forEach(p => { if (p.diShowT > 0) p.diShowT--; if (p.struggleT > 0) p.struggleT--; });
-  updateBlood();
-  players.forEach(q => { if (q.hudShake > 0) q.hudShake--; });
+  // M4-DET-02f: blood and the HUD shake are stepped in presentEvents' aging
   const p0 = isTwoP() ? players[0] : players[1 - cpuSlot];
   sampleP1Input(p0, 0);
   controlPlayer(p0, p0.input);

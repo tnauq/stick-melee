@@ -1,3 +1,9 @@
+## 2026-12-19T04:21:58-06:00 [IMPLEMENT] M4-DET-02f
+- Moved HUD percent roll-up, HUD shake countdown and blood update from simStep to presentEvents (presentation only)
+- applyHit and pummel now emit hudshake instead of writing hudShake
+- TODO: M4-DET-02f: off: no hudShake, no hpShown, the drop stays; on: hudShake 10, hpShown rolls to the percent, the drop falls; the three functions clean; fuzz on = off
+- Deviation: none
+
 ## 2026-12-18T15:20:00-06:00 [MANUAL] owner-approved: guard-and-deploy ships and restores src/ (M2-ENG-01)
 - Owner approved in the reviewer session ("Make the manual commit, I approve"); REVIEW "Needs owner" 4.
 - .github/workflows/guard-and-deploy.yml: the site folder also gets `src/` (the game's ES modules); the restore step walks commits touching index.html or src/ and restores both from the same commit (src/ removed when that commit had none), committing index.html, src/ and CHANGELOG.md.
