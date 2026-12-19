@@ -82,7 +82,7 @@ function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after t
     if (s.soft) { if (!above || q.ground === 'destroy') continue; }   // soft platforms catch only 'stop' / 'bounce', from above
     else if (!above) { if (q.y + q.r > s.y && q.y - q.r < s.y + s.depth) return false; continue; }   // the main body's side or underside
     if (q.ground === 'destroy') return false;
-    q.y = s.y - q.r; if (q.ground === 'stop') { q.vx = 0; q.vy = 0; } else q.vy = -q.vy * PROJ_BOUNCE;
+    q.y = s.y - q.r; if (q.ground === 'stop') { q.vx = 0; q.vy = 0; q.rest = true; } else q.vy = -q.vy * PROJ_BOUNCE;
   }
   return true;
 }
@@ -139,6 +139,14 @@ function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits t
 const ITEM_FREQ = { off: 0, verylow: 2400, low: 1500, medium: 900, high: 600, veryhigh: 300 };   // M2-ITM-00a (exact): updates between item spawns per settings.items (estimate, GDD deviations)
 const ITEM_TYPES = { capsule: { r: 9, dmg: 6, bkb: 20, kbg: 60 } };   // M2-ITM-00a (exact name): the first item type (thrown hit; estimate); M2-ITM-02..17 add the rest
 const ITEM_PICK_R = 36;   // M2-ITM-00b (exact): pickup reach from the feet (estimate)
+const ITEM_THROW = { fwd: [[5, -2], [10, -1.5]], up: [[0, -8], [0, -13]], down: [[0, 6], [0, 10]] };   // M2-ITM-00c (exact): [vx, vy] of a soft / hard throw, vx x facing (estimate, GDD deviations)
+function throwItem(p, inp) {   // M2-ITM-00c (exact name): the held item leaves as a projectile; smash input = hard; back = turn, then throw forward
+  const it = heldItem(p); if (!it) return; const T = ITEM_TYPES[it.type];
+  if (!inp.up && !inp.down && inp.move && Math.sign(inp.move) === -p.facing) p.facing = -p.facing;
+  const v = ITEM_THROW[inp.up ? 'up' : inp.down ? 'down' : 'fwd'][inp.smashFlick ? 1 : 0];
+  items = items.filter(o => o !== it);
+  const q = spawnProjectile(p, { x: it.x, y: it.y, vx: v[0] * p.facing, vy: v[1], g: ITEM_GRAV, life: 600, r: T.r, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, angle: 361, ground: 'stop' }); if (q) q.item = it.type;
+}
 function heldItem(p) { return items.find(it => it.holder === p.id) || null; }   // M2-ITM-00b (exact name): the item p holds, else null
 const ITEM_MAX = 4, ITEM_GRAV = 0.35, ITEM_FALL = 7;   // M2-ITM-00a (exact): items out at once; gravity and fall speed of a free item (estimate)
 let items = [], itemRng = mulberry32(3);   // M2-ITM-00a (exact names): live items (sim state); their own seeded stream, reset by restartMatch
@@ -147,6 +155,7 @@ function spawnItem(type, x, y) {   // M2-ITM-00a (exact name): a new free item a
   const it = { type, x, y, vx: 0, vy: 0, holder: -1, state: 'air', timer: 0 }; items.push(it); return it;
 }
 function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure function of matchFrames and itemRng), then gravity and landing for every free item
+  projectiles = projectiles.filter(q => { if (!q.item || !q.rest) return true; const it = spawnItem(q.item, q.x, q.y); if (it) it.state = 'ground'; return false; });   // M2-ITM-00c: a thrown item that came to rest is an item again (same update, before the hit pass)
   const every = ITEM_FREQ[settings.items] || 0;
   if (every && matchFrames % every === 0 && items.length < ITEM_MAX) { const s = platforms[Math.floor(itemRng() * platforms.length)], keys = Object.keys(ITEM_TYPES); spawnItem(keys[Math.floor(itemRng() * keys.length)], s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
   const bz = blastZone();
