@@ -9155,5 +9155,64 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     !!R && R.dflt === 0.18 && R.wide === 0 && R.san === '0.2 undefined undefined undefined 0.33' && R.labels.join('|') === 'Deadzone: 15%|Deadzone: 20%|Deadzone: 25%|Deadzone: 30%|Deadzone: 10%|Deadzone: 15%' && R.saved === 0.15 && R.order && R.html, JSON.stringify(R));
 }
 
+// ---------- 331-335. ROADMAP M2-ENG-01b-f: the data tables move into src/data/ modules (spec run 2026-12-19 08:30) ----------
+// Split plan step 2 (ROADMAP M2-ENG-01): the implementer moves pure data tables, one module per item. Each item: a new file
+// src/data/<name>.js holding the table's lines with `export ` in front of the first `const`; index.html imports it on the line
+// right under `<script type="module">` and no longer declares it. The game must not change: the table's JSON after boot must equal
+// its golden hash measured at f740146 (sha1 of JSON.stringify, first 16 hex digits); the reviewer re-baselines a golden only when a
+// later item changes that data on purpose. Measured at f740146: every table is still in index.html (GS.files = []).
+const dataHash = v => require('crypto').createHash('sha1').update(JSON.stringify(v)).digest('hex').slice(0, 16);
+function dataMove(file, names, golden, expr) {
+  return tryVal(() => {
+    const full = path.join(__dirname, '..', file), text = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
+    const g = boot(1280, 720, { noStart: true }), hash = dataHash(g.opt(expr));
+    const imp = `import { ${names.join(', ')} } from './${file}';`, under = html.includes('<script type="module">\n') && html.split('\n').some(l => l === imp);
+    const exported = names.every(n => new RegExp('^export const ' + n + ' = ', 'm').test(text)), stillHere = names.filter(n => new RegExp('^(const|let) ' + n + ' = ', 'm').test(html));
+    const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'fountain' } }); h.setCpu(true); let bad = 0;
+    for (let i = 0; i < 600; i++) { h.update(); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; }
+    return { inBundle: GS.files.includes(file), errors: GS.errors.length, imported: under, exported, stillHere, noImport: !/^\s*import\b/m.test(text), hash, golden, bad };
+  });
+}
+const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.noImport && R.hash === R.golden && R.bad === 0;
+{
+  const R = dataMove('src/data/stages.js', ['STAGES'], '081e70b89c6cbc54', 'STAGES'), html2 = !/^STAGES\.\w+(\.\w+)? = /m.test(html);
+  todo('M2-ENG-01b: STAGES lives in src/data/stages.js (`export const STAGES = `, with the STAGES.<id> / .ball / .cycle lines), index.html imports it under <script type="module"> and declares none of it; the STAGES data is unchanged (golden 081e70b89c6cbc54); a 600-update CPU match on Fountain Steps stays finite',
+    dataMoveOk(R) && html2, JSON.stringify(Object.assign({ html2 }, R)));
+}
+{
+  const R = dataMove('src/data/fighters.js', ['FIGHTERS'], 'a06807bbfbd4e4ef', 'FIGHTERS');
+  todo('M2-ENG-01c: FIGHTERS lives in src/data/fighters.js (`export const FIGHTERS = `), index.html imports it under <script type="module"> and no longer declares it; the FIGHTERS data is unchanged (golden a06807bbfbd4e4ef); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+}
+{
+  const R = dataMove('src/data/attacks.js', ['attacks'], '8e709ebd3f6bfc25', 'attacks');
+  todo('M2-ENG-01d: attacks lives in src/data/attacks.js (`export const attacks = `), index.html imports it under <script type="module"> and no longer declares it; the attacks data after boot (hitboxes attached) is unchanged (golden 8e709ebd3f6bfc25); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+}
+{
+  const R = dataMove('src/data/hitboxes.js', ['HITBOXES'], 'ad52b215ee95cead', 'HITBOXES'), loop = /^for \(const t in HITBOXES\) attacks\[t\]\.hitboxes = HITBOXES\[t\];$/m.test(html);
+  todo('M2-ENG-01e: HITBOXES lives in src/data/hitboxes.js (`export const HITBOXES = `), index.html imports it under <script type="module">, no longer declares it and still attaches it (`for (const t in HITBOXES) attacks[t].hitboxes = HITBOXES[t];`); the data is unchanged (golden ad52b215ee95cead); a 600-update CPU match stays finite', dataMoveOk(R) && loop, JSON.stringify(Object.assign({ loop }, R)));
+}
+{
+  const R = dataMove('src/data/items.js', ['ITEM_FREQ', 'ITEM_TYPES'], '32fb843ecfcd235a', '[ITEM_FREQ, ITEM_TYPES]');
+  todo('M2-ENG-01f: ITEM_FREQ and ITEM_TYPES live in src/data/items.js (`export const ITEM_FREQ = ` / `export const ITEM_TYPES = `), index.html imports both on one line under <script type="module"> and declares neither; the data is unchanged (golden 32fb843ecfcd235a); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+}
+
+// ---------- 336. ROADMAP M3-UI-08c: a keyboard tester line on the KEYS screen (spec run 2026-12-19 08:30) ----------
+// Measured at f740146: no c-keytest element; with the KEYS screen open the keydown handler returns before `keys[e.code] = true`, so
+// nothing on that screen can see a held key. Spec: keyTestText() (exact) = 'Keys: ' + the BIND_ACTIONS (in that order) whose keys in
+// activeKeymap(bindSet, the 1P set when bindSet is 'pad') are held, or 'Keys: -'; c-keytest right under c-padtest; written on every
+// key down / up while the screen is open (not while a key is being captured, never for Escape) and by refreshControls.
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); g.tapBtn('m-controls'); const T = () => g.el('c-keytest').textContent, out = [T()];
+    g.key('KeyJ'); out.push(T()); g.key('KeyD'); out.push(T()); g.key('KeyJ', false); out.push(T()); g.key('KeyD', false); out.push(T());
+    g.tapBtn('c-set'); g.tapBtn('c-set'); out.push(T()); g.key('ArrowLeft'); g.key('Comma'); out.push(T()); g.key('ArrowLeft', false); g.key('Comma', false);
+    const txt = tryVal(() => g.opt('keyTestText')());
+    const c = boot(1280, 720, { noStart: true }); c.tapBtn('m-controls'); c.tapBtn('c-attack'); c.key('KeyQ'); const cap = { bound: JSON.stringify(c.settings.bindings && c.settings.bindings['1p'] && c.settings.bindings['1p'].attack), held: !!c.rawKeys.KeyQ };
+    return { out, txt, cap, html: /<div class="desc" id="c-padtest"><\/div>\s*<div class="desc" id="c-keytest"><\/div>/.test(html) };
+  });
+  todo('M3-UI-08c: on the KEYS screen c-keytest reads "Keys: -", "Keys: attack" (J down), "Keys: right attack" (D down), "Keys: right", "Keys: -"; in the P2 (2P) set ArrowLeft + Comma read "Keys: left attack"; keyTestText() returns the line; a key pressed to capture a binding is bound and not held; the markup puts c-keytest right under c-padtest',
+    !!R && R.out.join('|') === 'Keys: -|Keys: attack|Keys: right attack|Keys: right|Keys: -|Keys: -|Keys: left attack' && R.txt === 'Keys: -' && R.cap.bound === '["KeyQ"]' && !R.cap.held && R.html, JSON.stringify(R));
+}
+
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
 if (failures) process.exitCode = 1;

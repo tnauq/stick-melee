@@ -1,3 +1,12 @@
+## 2026-12-19T08:34:00-06:00 [REVIEW] spec run, reviewed f740146
+- Health OK: REVIEWER=1 bash tools/check.sh passes; index.html 3790 lines, one inline `<script type="module">`, no src/ yet. Tests 897/897; TODO 0/16 (every assigned / [READY] line TODO-FAIL).
+- DEV_RULES violations since c7e0e2c: none. c861b98 (owner account) deleted Harper's own unreviewed draft M2-STG-08c-2.md (bad anchors): noted, nothing to revert. No rejected edit files, no drafts waiting.
+- Verified: none new (174 / 168 / 166 / 175 verified by earlier verify runs). Open since e3212a1 with no edit file yet: 169, 167 (first pass after assignment).
+- Seams (c7e0e2c..f740146): HUD roll-up / blood / hudShake now presentation-only (fine); M2-ITM-00b places a held item before the players step (drawn one update behind; accepted); the item chain (169-171, 177, 184) edits disjoint lines. No drift (no Math.random in the sim; single page + src/ rules ready).
+- Assigned: Benjamin = 169 M2-ITM-00c -> 170 M2-ITM-00d -> 171 M2-ITM-00e (chain); Lucas = 167 M2-MECH-03a, 178 M4-DET-02g, 180 M2-ENG-01b (new: STAGES -> src/data/stages.js, the first module; section 331). Harper = drafting.
+- New [READY]: 181-184 M2-ENG-01c-f (FIGHTERS, attacks, HITBOXES, ITEM_FREQ / ITEM_TYPES into src/data/; sections 332-335, sha1 goldens of each table measured at f740146), 185 M3-UI-08c keyboard tester (section 336). Backlog 10/10 [READY] (5 new), hand-out order listed.
+- ROADMAP: M2-ITM-00, M4-DET-02, M2-ENG-01, M3-UI-08, M2-MECH-03 status lines updated. DEV_RULES "Modules" rule 7: deploy ships src/ (00f9cec); data modules import nothing. Next for Harper: M2-STG-08c, M4-DET-03a, M2-MECH-04a, M2-ENG-01g (pose tables), M2-ITM-01.
+
 ## 2026-12-19T07:34:44-06:00 [REVIEW] verify run, reviewed e3212a1
 - Health OK (index.html + src/ 3790 lines, no violations); tests 897/897 after promotion.
 - VERIFIED: M2-ITM-00b (83347ff), M2-ENG-01a (dc55658; browser-check OK); TODO lines promoted to check(), pass-order lines dropped, ROADMAP statuses updated.
