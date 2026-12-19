@@ -1,3 +1,10 @@
+## 2026-12-19T07:34:44-06:00 [REVIEW] verify run, reviewed e3212a1
+- Health OK (index.html + src/ 3790 lines, no violations); tests 897/897 after promotion.
+- VERIFIED: M2-ITM-00b (83347ff), M2-ENG-01a (dc55658; browser-check OK); TODO lines promoted to check(), pass-order lines dropped, ROADMAP statuses updated.
+- No rejected edit files.
+- Moved from Backlog: M2-ITM-00c -> Benjamin, M2-MECH-03a -> Lucas (anchors fresh, TODO-FAIL). [READY] left: 8.
+- Nothing left for the spec run.
+
 ## 2026-12-19T06:38:13-06:00 [IMPLEMENT] M2-ENG-01a
 - Changed the inline script tag to type="module" so the game can import src/ modules
 - TODO: M2-ENG-01a: one inline <script type="module">, tools/game-source.js reports a module with no error, harness runs in strict mode, 600-update CPU match finite

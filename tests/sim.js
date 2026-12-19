@@ -8883,7 +8883,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const hadIt = it3.holder === 0; d.x = -5000; k.update(); const lost = !k.opt('items').includes(it3);
     return { took, held, pos, far: farRes, hadIt, lost };
   });
-  todo('M2-ITM-00b: A next to a ground capsule (20 in front) picks it up on that update (holder 0, state held, timer 0) with no attack started; heldItem(P1) returns it; it then sits at (x + facing x 14, y - 4); a capsule 60 away is not taken (A attacks); a KO removes the held capsule from items',
+  check('M2-ITM-00b: A next to a ground capsule (20 in front) picks it up on that update (holder 0, state held, timer 0) with no attack started; heldItem(P1) returns it; it then sits at (x + facing x 14, y - 4); a capsule 60 away is not taken (A attacks); a KO removes the held capsule from items',
     !!R && R.took.holder === 0 && R.took.state === 'held' && R.took.timer === 0 && R.took.atk === null && !R.took.pending && R.held && R.pos === '0 0' && R.far.holder === -1 && R.far.atk && R.hadIt && R.lost, JSON.stringify(R));
 }
 
@@ -9078,7 +9078,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     for (let i = 0; i < 600; i++) { g.update(); if (i % 50 === 0) g.render(); if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; }
     return { module: GS.module, strict: m[1].startsWith("'use strict';"), bad, tags: (html.match(/<script\b[^>]*>/gi) || []).join(' ') };
   });
-  todo('M2-ENG-01a: index.html holds one inline <script type="module"> (tools/game-source.js: module, no errors) and the harness runs it in strict mode; a 600-update CPU match (rendered every 50) stays finite',
+  check('M2-ENG-01a: index.html holds one inline <script type="module"> (tools/game-source.js: module, no errors) and the harness runs it in strict mode; a 600-update CPU match (rendered every 50) stays finite',
     !!R && R.module === true && R.strict && R.tags === '<script type="module">' && R.bad === 0 && GS.errors.length === 0, JSON.stringify(R));
 }
 
