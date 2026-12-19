@@ -1,3 +1,10 @@
+## 2026-12-19T17:14:48-06:00 [IMPLEMENT] M2-ENG-01b
+- Moved STAGES data (including craneyard.ball and arena.cycle) into src/data/stages.js as export const STAGES, with property assignments after.
+- Added import { STAGES } from './src/data/stages.js'; after the <script type="module"> line in index.html.
+- Replaced the 7 STAGES definition lines in index.html with a comment, and removed the arena.cycle assignment after currentStage.
+- TODO: M2-ENG-01b: src/data/stages.js is bundled and has export const STAGES = ; index.html has the import line, no const STAGES and no STAGES.<id> = line; the STAGES data hash is 081e70b89c6cbc54; a 600-update CPU match on Fountain Steps stays finite
+- Deviation: none
+
 ## 2026-12-19T16:40:00-06:00 [REVIEW] verify run, reviewed 56e22f1
 - Health OK (REVIEWER=1 check.sh OK, index.html 3806 lines), no DEV_RULES violations; tests 903/903.
 - Verified: M2-ITM-00h (9eb1148): itemLastF schedule, section 328 promoted to check(), pass-order line dropped, ROADMAP part h DONE.
