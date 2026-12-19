@@ -1,3 +1,8 @@
+## 2026-12-19T15:32:42-06:00 [REVIEW] verify run, reviewed c802c77
+- Health OK (index.html 3805 lines, never shrunk; no DEV_RULES violations; no rejected edit files). Tests 902/902 after promotion.
+- VERIFIED: M2-ITM-00e (0915702) and M4-DET-02g (ae5e89f): diffs match the specs, no test-only code; sections 319 and 329 promoted to check(), both lines dropped from tools/pass-order.txt; ROADMAP statuses updated.
+- No lane refill needed (Benjamin: 177, 186 open; Lucas: 180, 179 open); [READY] count 10, nothing stale found.
+
 ## 2026-12-19T15:16:54-06:00 [IMPLEMENT] M2-ITM-00e
 - free items despawn after ITEM_LIFE=1200 updates, blink for last ITEM_BLINK=180
 - TODO: M2-ITM-00e: a free item despawns after 20 s, blinking for its last 3 s

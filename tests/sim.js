@@ -8938,7 +8938,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const held = g.opt('spawnItem')('capsule', a.x, a.y); held.holder = 0; held.state = 'held'; steps(g, 1300); const heldKept = g.opt('items').includes(held) && held.timer === 0;
     return { consts: [g.opt('ITEM_LIFE'), g.opt('ITEM_BLINK')].join(' '), at1150, at1210, heldKept, blinkSrc: /ITEM_BLINK/.test(String(g.opt('render'))) };
   });
-  todo('M2-ITM-00e: ITEM_LIFE 1200, ITEM_BLINK 180; a free capsule is still out after 1150 updates and gone by 1210; a held capsule stays (timer 0) through 1300 updates; render reads ITEM_BLINK',
+  check('M2-ITM-00e: ITEM_LIFE 1200, ITEM_BLINK 180; a free capsule is still out after 1150 updates and gone by 1210; a held capsule stays (timer 0) through 1300 updates; render reads ITEM_BLINK',
     !!R && R.consts === '1200 180' && R.at1150 && !R.at1210 && R.heldKept && R.blinkSrc, JSON.stringify(R));
 }
 
@@ -9131,7 +9131,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     g.restartMatch(); const it = g.opt('itemRng'), cr = g.opt('cpuRng');
     return { gold, s0: typeof s0, same: x === y, itemS: it && it.s, cpuS: cr && cr.map(f => typeof f.s).join(' ') };
   });
-  todo('M4-DET-02g: mulberry32(seed) keeps its whole state in r.s (a number): the draws are unchanged (golden values), r.s saved after one draw and set back replays the next 3 draws exactly; after restartMatch itemRng.s is 3 and both cpuRng streams have a numeric s',
+  check('M4-DET-02g: mulberry32(seed) keeps its whole state in r.s (a number): the draws are unchanged (golden values), r.s saved after one draw and set back replays the next 3 draws exactly; after restartMatch itemRng.s is 3 and both cpuRng streams have a numeric s',
     !!R && R.gold === GOLD_RNG && R.s0 === 'number' && R.same && R.itemS === 3 && R.cpuS === 'number number', JSON.stringify(R));
 }
 
