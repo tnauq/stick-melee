@@ -1,3 +1,8 @@
+## 2026-12-19T15:14:30-06:00 [IMPLEMENT] M4-DET-02g
+- mulberry32 now stores state on the returned function as r.s so snapshots can read/write the stream
+- TODO: M4-DET-02g: a seeded stream's whole state is one readable number, r.s
+- Deviation: none
+
 ## 2026-12-19T14:42:00-06:00 [REVIEW] spec run, reviewed cd67605
 - Health OK (REVIEWER=1 check.sh; index.html 3804 lines, never shrunk). Tests 900/900; TODO 0/16 (every assigned / [READY] line TODO-FAIL).
 - DEV_RULES violations since abe8352: none (implementer commits only add edits/ and proposals/ files; apply-edits 08563ff; no other commits).
