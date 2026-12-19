@@ -18,7 +18,7 @@ def read(p):
     except FileNotFoundError:
         return ""
 
-now = datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=-6))).isoformat(timespec="seconds")
+now = datetime.datetime.now(__import__("zoneinfo").ZoneInfo("America/Chicago")).isoformat(timespec="seconds")
 head = sh("git", "rev-parse", "--short", "HEAD")
 review = read("REVIEW.md")
 m = re.search(r"Reviewed commit:\s*([0-9a-f]{7,40})", review)
