@@ -8923,7 +8923,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       const held = tryVal(() => g.opt('heldItem')(a)); return { hp: +a.hp.toFixed(2), held: held ? held.type : null, proj: g.opt('projectiles').filter(o => o.item).length }; };
     return { press: run(true), none: run(false) };
   });
-  todo('M2-ITM-00d: P2\'s capsule projectile 30 in front of P1: pressing A on that update catches it (P1 holds a capsule, 0 damage, no item projectile left); without the press it hits P1 (about 6 %)',
+  check('M2-ITM-00d: P2\'s capsule projectile 30 in front of P1: pressing A on that update catches it (P1 holds a capsule, 0 damage, no item projectile left); without the press it hits P1 (about 6 %)',
     !!R && R.press.held === 'capsule' && R.press.hp === 0 && R.press.proj === 0 && R.none.held === null && R.none.hp >= 5, JSON.stringify(R));
 }
 
@@ -9212,6 +9212,39 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
   });
   todo('M3-UI-08c: on the KEYS screen c-keytest reads "Keys: -", "Keys: attack" (J down), "Keys: right attack" (D down), "Keys: right", "Keys: -"; in the P2 (2P) set ArrowLeft + Comma read "Keys: left attack"; keyTestText() returns the line; a key pressed to capture a binding is bound and not held; the markup puts c-keytest right under c-padtest',
     !!R && R.out.join('|') === 'Keys: -|Keys: attack|Keys: right attack|Keys: right|Keys: -|Keys: -|Keys: left attack' && R.txt === 'Keys: -' && R.cap.bound === '["KeyQ"]' && !R.cap.held && R.html, JSON.stringify(R));
+}
+
+// ---------- 337. ROADMAP M2-ITM-00i: a thrown item counts toward ITEM_MAX (spec run 2026-12-19 14:30; seam finding) ----------
+// Measured at cd67605: stepItems' spawn schedule compares only items.length with ITEM_MAX 4, but a thrown item lives in `projectiles`
+// (q.item) until it rests. With 4 items out, a throw frees a slot, the schedule fills it, and when the thrown capsule rests (or is caught)
+// spawnItem returns null: the thrown item silently vanishes. Spec: the schedule counts items.length + item projectiles.
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'fd', items: 'veryhigh' } }); g.setCpu(false);
+    const mf = () => g.opt('matchFrames'), a = p(g, 0), sp = g.opt('spawnItem');
+    while (mf() < 290) g.update();
+    g.opt('items').length = 0; const base = g.opt('platforms')[0];
+    for (let i = 0; i < 3; i++) { const it = sp('capsule', base.x + 60 + 60 * i, base.y - 9); it.state = 'ground'; }
+    const h = sp('capsule', a.x, a.y); h.holder = a.id; h.state = 'held'; a.facing = 1;
+    g.update(); g.keys.KeyJ = true; g.update(); g.keys.KeyJ = false;
+    const thrown = g.opt('projectiles').filter(o => o.item).length;
+    let maxTot = 0; for (let i = 0; i < 120; i++) { g.update(); maxTot = Math.max(maxTot, g.opt('items').length + g.opt('projectiles').filter(o => o.item).length); }
+    return { start: mf() - 120, thrown, maxTot, end: g.opt('items').length, proj: g.opt('projectiles').filter(o => o.item).length };
+  });
+  todo('M2-ITM-00i: 4 capsules out (one held), P1 throws the held one just before update 300 at Items "veryhigh": no capsule spawns while it flies, it rests as a ground item, and items + item projectiles never exceed 4 (4 items at the end)',
+    !!R && R.thrown === 1 && R.start < 300 && R.maxTot === 4 && R.end === 4 && R.proj === 0, JSON.stringify(R));
+}
+
+// ---------- 338. ROADMAP M2-ENG-01g / 01h: the pose tables move into src/data/ (spec run 2026-12-19 14:30) ----------
+// Measured at cd67605: ARM_POSES / ATTACK_ARMS (view/index-02.txt) and GROUND_STANCE / AIR_LEGS (index-02 / index-03) are pure data,
+// never reassigned or written. Goldens = sha1 of JSON of each pair after boot, measured at cd67605.
+{
+  const R = dataMove('src/data/arms.js', ['ARM_POSES', 'ATTACK_ARMS'], '720ae921443f980a', '[ARM_POSES, ATTACK_ARMS]'), pv = /^const POSE_VIEW_LIST = Object\.keys\(ARM_POSES\)/m.test(html);
+  todo('M2-ENG-01g: ARM_POSES and ATTACK_ARMS live in src/data/arms.js (`export const ARM_POSES = ` / `export const ATTACK_ARMS = `), index.html imports both on one line under <script type="module"> and declares neither (POSE_VIEW_LIST stays); the data is unchanged (golden 720ae921443f980a); a 600-update CPU match stays finite', dataMoveOk(R) && pv, JSON.stringify(Object.assign({ pv }, R)));
+}
+{
+  const R = dataMove('src/data/legs.js', ['GROUND_STANCE', 'AIR_LEGS'], 'b642d4f2d7e25f7d', '[GROUND_STANCE, AIR_LEGS]');
+  todo('M2-ENG-01h: GROUND_STANCE and AIR_LEGS live in src/data/legs.js (`export const GROUND_STANCE = ` / `export const AIR_LEGS = `), index.html imports both on one line under <script type="module"> and declares neither; the data is unchanged (golden b642d4f2d7e25f7d); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

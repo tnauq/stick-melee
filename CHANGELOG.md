@@ -1,3 +1,13 @@
+## 2026-12-19T14:42:00-06:00 [REVIEW] spec run, reviewed cd67605
+- Health OK (REVIEWER=1 check.sh; index.html 3804 lines, never shrunk). Tests 900/900; TODO 0/16 (every assigned / [READY] line TODO-FAIL).
+- DEV_RULES violations since abe8352: none (implementer commits only add edits/ and proposals/ files; apply-edits 08563ff; no other commits).
+- VERIFIED: M2-ITM-00d (08563ff, the spec's 2 blocks exactly); section 318 promoted to check(), pass-order line dropped.
+- Rejected edit files: none. Drafts: none waiting; Harper's M2-STG-08c-2 rejected by CI (anchors without leading spaces / invented line): 6th rejection of M2-STG-08c, moved to the end of "Next for Harper".
+- Seam finding: thrown items (projectiles with q.item) are not counted toward ITEM_MAX, so with 4 items out a thrown capsule vanishes when it rests or is caught (section 337: total 5). New item 186 M2-ITM-00i.
+- Assigned: Benjamin = M2-ITM-00e (open) -> M2-ITM-00h (from Backlog) -> M2-ITM-00i (new); Lucas = M4-DET-02g, M2-ENG-01b (open) + M3-UI-08b (from Backlog). Harper = drafting (M4-DET-03a, M2-MECH-04a, M2-MECH-01a, M2-ITM-01, M2-STG-08c).
+- New [READY]: 187 M2-ENG-01g (arm pose tables -> src/data/arms.js), 188 M2-ENG-01h (leg pose tables -> src/data/legs.js), section 338 with goldens measured at cd67605. Backlog 10/10 [READY] (2 new); anchors of all 10 re-checked with grep -cF.
+- ROADMAP: M2-ITM-00, M2-ENG-01, M3-UI-08 status lines updated.
+
 ## 2026-12-19T14:21:28-06:00 [IMPLEMENT] M2-ITM-00d
 - Added ITEM_CATCH_R = 40 and A-press catch for another player's thrown item projectile
 - TODO: M2-ITM-00d: catch another player's thrown item with A
