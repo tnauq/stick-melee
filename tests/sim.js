@@ -8863,7 +8863,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const src = ['simStep', 'applyHit', 'stepAction'].map(f => String(tryVal(() => boot().opt(f)) || '')).join('\n');
     return { on: run(true), off: run(false), same: hash(true) === hash(false), clean: !/hudShake\s*(=[^=]|--)|hpShown\s*=|updateBlood\(/.test(src) };
   });
-  todo('M4-DET-02f: with PRESENT.on false an fsmash hit leaves the victim\'s hudShake 0 and hpShown unset and a blood drop does not move; with presentation on hudShake reaches 10, hpShown rolls up to the new percent and the drop falls; simStep / applyHit / stepAction no longer write hudShake or hpShown or call updateBlood; a 3000-update CPU fuzz ends in the same state with presentation on and off',
+  check('M4-DET-02f: with PRESENT.on false an fsmash hit leaves the victim\'s hudShake 0 and hpShown unset and a blood drop does not move; with presentation on hudShake reaches 10, hpShown rolls up to the new percent and the drop falls; simStep / applyHit / stepAction no longer write hudShake or hpShown or call updateBlood; a 3000-update CPU fuzz ends in the same state with presentation on and off',
     !!R && R.off.hs === 0 && R.off.shown === 0 && !R.off.bloodMoved && R.on.hs === 10 && R.on.shown === R.on.hp && R.on.hp > 0 && R.on.bloodMoved && R.clean && R.same, JSON.stringify(R));
 }
 
@@ -9015,7 +9015,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     g.tapBtn('m-controls'); g.opt('pollPadButtons')(); const shown = g.el('c-padtest').textContent;
     return { txt, none, shown, html: /<div class="desc" id="c-warn"><\/div>\s*<div class="desc" id="c-padtest"><\/div>/.test(html) };
   });
-  todo('M3-UI-08a: with a stub pad pressing buttons 0 and 2, trigger 6 at 0.8 and the stick at (0.5, -0.25) in the Classic layout, padTestText() = "Pad 1: attack special shield | stick 0.50 -0.25 | C 0.00 0.00"; no pad = "No pad"; with the KEYS screen open pollPadButtons writes it to c-padtest; the markup puts c-padtest right under c-warn',
+  check('M3-UI-08a: with a stub pad pressing buttons 0 and 2, trigger 6 at 0.8 and the stick at (0.5, -0.25) in the Classic layout, padTestText() = "Pad 1: attack special shield | stick 0.50 -0.25 | C 0.00 0.00"; no pad = "No pad"; with the KEYS screen open pollPadButtons writes it to c-padtest; the markup puts c-padtest right under c-warn',
     !!R && R.txt === 'Pad 1: attack special shield | stick 0.50 -0.25 | C 0.00 0.00' && R.none === 'No pad' && R.shown === R.txt && R.html, JSON.stringify(R));
 }
 

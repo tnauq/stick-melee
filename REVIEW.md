@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: c7e0e2c   Review time: 2026-12-18T15:00:00-06:00   Run: spec
+Reviewed commit: b9d1c68   Review time: 2026-12-19T04:40:00-06:00   Run: verify
 Last spec run: c7e0e2c
-Health: OK (index.html 3776 lines; script parses; `REVIEWER=1 bash tools/check.sh` OK at c7e0e2c and after this review's tools changes)
-Tests: 893/893 (node tests/sim.js; TODO 0/14: assigned items 174, 168, 166, 175 and the 10 [READY] items show TODO-FAIL until they land)
+Health: OK (index.html 3787 lines at b9d1c68; script parses; `REVIEWER=1 bash tools/check.sh` OK at c7e0e2c and after this review's tools changes)
+Tests: 895/895 (node tests/sim.js; verify run b9d1c68 promoted 174 and 166; TODO 0/12: assigned items 174, 168, 166, 175 and the 10 [READY] items show TODO-FAIL until they land)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 6/71, M3 5/64, M4 2/34, M5 1/18, P 0/10 (M2-ENG-01 step 1, the reviewer's harness / check side, done this run)
 DEV_RULES violations since 11bb796: none (no commits but this review's base state / verify commits; index.html unchanged since 1267b0e).
 Rejected edit files: none. Rejected drafts since the last spec run (CI, anchors not in index.html, i.e. invented code): proposals/rejected/20261218-181354-M2-STG-08c.md (`function getPlatforms() {` + an invented 2nd line; `const main = platforms[0];` with wrong indentation), 20261218-191823-M4-DET-02g.md (`function mulberry32(a) {` / `function cpuRng()`: neither exists in that form). Harper must copy anchors from the view/ chunk, never from memory.
@@ -13,8 +13,8 @@ Drafts: none waiting (2 CI-rejected this cycle, above).
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 174 M4-DET-02f (Benjamin) | OPEN | no edit file yet (daily cap 17/16 reached 2026-12-18); all 6 SEARCH texts once at c7e0e2c; section 315 TODO-FAIL |
-| 166 M3-UI-08a (Lucas) | OPEN | no edit file yet (cap); SEARCH texts once at c7e0e2c; section 323 TODO-FAIL |
+| 174 M4-DET-02f (Benjamin) | VERIFIED a90e169 | hudshake/hud events + roll-up/blood/hudShake countdown moved into presentEvents (3777 lines); section 315 promoted: PRESENT off hs 0 / shown 0 / blood still, on hs 10 / shown = hp 18 / blood moved; 3000-update fuzz same with on/off; no value-only code |
+| 166 M3-UI-08a (Lucas) | VERIFIED c0e2061 | padTestText reads real pad buttons/axes via activePadMap; c-padtest under c-warn; pollPadButtons writes it; section 323 promoted: "Pad 1: attack special shield \| stick 0.50 -0.25 \| C 0.00 0.00", "No pad" |
 | Backlog 168 M2-ITM-00b | MOVED -> Benjamin (after 174 in the lane, `After: none`) | 4 SEARCH texts once at c7e0e2c (`grep -cF`); section 316 TODO-FAIL; edit sites overlap no other open item |
 | New 175 M2-ENG-01a | ASSIGNED -> Lucas | 1 SEARCH (`<script>`, once, view/index-01.txt); section 326 TODO-FAIL (module false) |
 | New [READY] 176-179 | M2-ITM-00g, M2-ITM-00h (seam findings), M4-DET-02g, M3-UI-08b | sections 327-330 TODO-FAIL at c7e0e2c; every SEARCH text once (`grep -cF`) |
