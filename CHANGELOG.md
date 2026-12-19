@@ -1,3 +1,8 @@
+## 2026-12-19T10:40:00-06:00 [REVIEW] verify run, reviewed abe8352
+- Health OK (REVIEWER=1 check.sh, index.html 3802 lines, no violations, no rejected edit files). Tests 899/899 after promotion.
+- VERIFIED: M2-ITM-00c (c7013ea, section 317) and M2-MECH-03a (b8a8439, section 322); TODO lines promoted to check(), pass-order lines dropped, ROADMAP M2-MECH-03 DONE, M2-ITM-00 note updated.
+- No refill: Benjamin has M2-ITM-00d / 00e open, Lucas has M4-DET-02g / M2-ENG-01b open. [READY] count stays 10.
+
 ## 2026-12-19T10:14:17-06:00 [IMPLEMENT] M2-MECH-03a
 - Read landingHit from the aerial before startAction clears attackType in onLand
 - On landing with lag, if landingHit present, queue one hit to nearby opponents from feet circle

@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: f740146   Review time: 2026-12-19T08:34:00-06:00   Run: spec
+Reviewed commit: abe8352   Review time: 2026-12-19T10:40:00-06:00   Run: verify
 Last spec run: f740146
 Health: OK (index.html 3790 lines, no src/ yet; one inline `<script type="module">`; REVIEWER=1 bash tools/check.sh OK)
-Tests: 897/897 (node tests/sim.js; TODO 0/16: the 6 assigned items and every [READY] item show TODO-FAIL)
+Tests: 899/899 (node tests/sim.js; sections 317 / 322 promoted; TODO 0/14 left: assigned and [READY] items show TODO-FAIL)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 6/71, M3 5/64, M4 2/34, M5 1/18, P 0/10
 DEV_RULES violations since c7e0e2c: none. Commits: implementer 45a530d / 2c5b91d (edit files + a draft), 712df5e (draft), apply-edits 83347ff (M2-ITM-00b) / a90e169 (M4-DET-02f) / c0e2061 (M3-UI-08a) / dc55658 (M2-ENG-01a), [MANUAL] owner 00f9cec (deploy src/) / f95dd4a (state cron), c861b98 (owner tnauq deleted Harper's own CI-pending draft M2-STG-08c-2.md with bad anchors: a proposals/ deletion, not an edit of a reviewed draft; noted, no revert). index.html line counts 3777 -> 3790, never shrunk.
 Rejected edit files: none since c7e0e2c. Drafts waiting: none.
@@ -12,7 +12,7 @@ Backlog: 10 [READY] (179, 185, 172, 176, 177, 181, 182, 183, 173, 184; hand-out 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 169 M2-ITM-00c (Benjamin) / 167 M2-MECH-03a (Lucas) | OPEN, no edit file yet | assigned at verify run e3212a1; SEARCH texts re-checked once each at f740146 (`grep -cF`); sections 317 / 322 TODO-FAIL |
+| 169 M2-ITM-00c (Benjamin) / 167 M2-MECH-03a (Lucas) | VERIFIED: DONE c7013ea / b8a8439 | diffs match the specs; sections 317 / 322 promoted to check(), pass-order lines dropped. 317: soft/hard throws (5,-2)/(10,-1.5)/(0,-8)/(0,-13)/(0,6), thrown hit 6 %, resting capsule back as ground item. 322: with landingHit 1 hit of 7 %, lag 26; without 0 hits. No test-only code (rule 8) |
 | Backlog 170 M2-ITM-00d, 171 M2-ITM-00e | MOVED -> Benjamin (chain after 169) | anchors once at f740146 (170 quotes item 168's ITEM_PICK_R line, 171 the ITEM_MAX line and stepItems' `    return it.y < bz.bottom;`); sections 318 / 319 TODO-FAIL |
 | Backlog 178 M4-DET-02g | MOVED -> Lucas | mulberry32 line once (view/index-09.txt); section 329 TODO-FAIL (s0 undefined) |
 | New 180 M2-ENG-01b | ASSIGNED -> Lucas | first src/ module (src/data/stages.js); section 331 TODO-FAIL (GS.files []); deploy of src/ in place since [MANUAL] 00f9cec |

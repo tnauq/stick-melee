@@ -8907,7 +8907,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     return { V, thrown, hpHit: +hpHit.toFixed(2), back, resting };
   });
   const ok = R && R.V;
-  todo('M2-ITM-00c: throwItem gives forward soft (5, -2) / hard (10, -1.5), up (0, -8) / (0, -13), down (0, 6), a back throw turns P1 and throws forward; the projectile carries item "capsule", ground "stop", dmg 6, owner 0 and the item leaves items; A while holding throws (no attack); a soft throw at P2 90 away hits for about 6; a missed throw lands and is a ground capsule again with no item projectile left',
+  check('M2-ITM-00c: throwItem gives forward soft (5, -2) / hard (10, -1.5), up (0, -8) / (0, -13), down (0, 6), a back throw turns P1 and throws forward; the projectile carries item "capsule", ground "stop", dmg 6, owner 0 and the item leaves items; A while holding throws (no attack); a soft throw at P2 90 away hits for about 6; a missed throw lands and is a ground capsule again with no item projectile left',
     !!ok && R.V.fs === '5 -2 capsule stop 6 0 0 1' && R.V.fh === '10 -1.5 capsule stop 6 0 0 1' && R.V.us === '0 -8 capsule stop 6 0 0 1' && R.V.uh === '0 -13 capsule stop 6 0 0 1' && R.V.ds === '0 6 capsule stop 6 0 0 1' && R.V.back === '-5 -2 capsule stop 6 0 0 -1'
       && R.thrown && R.hpHit >= 5 && R.hpHit <= 7.5 && R.back >= 0 && R.resting, JSON.stringify(R));
 }
@@ -8998,7 +8998,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       return { landF, lag, hp: +b.hp.toFixed(2), hits }; };
     return { with: run(true), without: run(false) };
   });
-  todo('M2-MECH-03a: with dair.landingHit { dmg 7, bkb 40, kbg 50, angle 80, r 50 }, P1 landing out of a dair (landing lag 26) 45 beside P2 hits P2 exactly once for about 7 %; without landingHit the same landing does not hit',
+  check('M2-MECH-03a: with dair.landingHit { dmg 7, bkb 40, kbg 50, angle 80, r 50 }, P1 landing out of a dair (landing lag 26) 45 beside P2 hits P2 exactly once for about 7 %; without landingHit the same landing does not hit',
     !!R && R.with.lag === 'landing 26' && R.with.hits === 1 && R.with.hp >= 6 && R.with.hp <= 8 && R.without.hits === 0 && R.without.lag === 'landing 26', JSON.stringify(R));
 }
 
