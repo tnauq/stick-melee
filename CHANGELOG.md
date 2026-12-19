@@ -1,3 +1,8 @@
+## 2026-12-19T15:16:54-06:00 [IMPLEMENT] M2-ITM-00e
+- free items despawn after ITEM_LIFE=1200 updates, blink for last ITEM_BLINK=180
+- TODO: M2-ITM-00e: a free item despawns after 20 s, blinking for its last 3 s
+- Deviation: none
+
 ## 2026-12-19T15:14:30-06:00 [IMPLEMENT] M4-DET-02g
 - mulberry32 now stores state on the returned function as r.s so snapshots can read/write the stream
 - TODO: M4-DET-02g: a seeded stream's whole state is one readable number, r.s

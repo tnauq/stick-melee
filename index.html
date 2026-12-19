@@ -1205,6 +1205,7 @@ function throwItem(p, inp) {   // M2-ITM-00c (exact name): the held item leaves 
   const q = spawnProjectile(p, { x: it.x, y: it.y, vx: v[0] * p.facing, vy: v[1], g: ITEM_GRAV, life: 600, r: T.r, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, angle: 361, ground: 'stop' }); if (q) q.item = it.type;
 }
 function heldItem(p) { return items.find(it => it.holder === p.id) || null; }   // M2-ITM-00b (exact name): the item p holds, else null
+const ITEM_LIFE = 1200, ITEM_BLINK = 180; // M2-ITM-00e (exact): a free item lasts 20 s and blinks for its last 3 s (ROADMAP M2-ITM-00)
 const ITEM_MAX = 4, ITEM_GRAV = 0.35, ITEM_FALL = 7;   // M2-ITM-00a (exact): items out at once; gravity and fall speed of a free item (estimate)
 let items = [], itemRng = mulberry32(3);   // M2-ITM-00a (exact names): live items (sim state); their own seeded stream, reset by restartMatch
 function spawnItem(type, x, y) {   // M2-ITM-00a (exact name): a new free item at (x, y); null when ITEM_MAX are out or the type is unknown
@@ -1220,7 +1221,7 @@ function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure 
     if (it.holder >= 0) { const h = players[it.holder]; it.x = h.x + h.facing * 14; it.y = h.y - 4; return true; }   // M2-ITM-00b: a held item sits in front of its holder
     it.timer++; const py = it.y, r = ITEM_TYPES[it.type].r; it.vy = Math.min(ITEM_FALL, it.vy + ITEM_GRAV); it.x += it.vx; it.y += it.vy; it.state = 'air';
     for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && py + r <= s.y + 0.01 && it.y + r >= s.y) { it.y = s.y - r; it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
-    return it.y < bz.bottom;
+    return it.y < bz.bottom && it.timer < ITEM_LIFE; // M2-ITM-00e: despawn
   });
 }
 const KO_CREDIT_FRAMES = 480, KO_CREDIT_GROUND = 60;   // M3-STAT-01a (exact): credit lasts 8 s, or until 60 updates grounded and actionable (ROADMAP M3-RULE-08)
@@ -3281,7 +3282,7 @@ function render() {
   });
   drawBlood();
   drawEffects();
-  items.forEach(it => { ctx.fillStyle = '#e8c84a'; ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(it.x, it.y, ITEM_TYPES[it.type].r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });   // M2-ITM-00a: temporary art (a yellow ball)
+  items.forEach(it => { if (it.holder < 0 && it.timer > ITEM_LIFE - ITEM_BLINK && Math.floor(it.timer / 4) % 2) return; ctx.fillStyle = '#e8c84a'; ctx.strokeStyle = '#222'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(it.x, it.y, ITEM_TYPES[it.type].r, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); });   // M2-ITM-00a: temporary art (a yellow ball)
   const wb = wreckingBall(matchFrames); if (wb) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
   projectiles.forEach(q => { const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0) drawTrail(p); });   // M3-ART-04a: no trails in low quality
