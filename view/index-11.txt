@@ -222,7 +222,7 @@ function simStep() {
 
     const bz = blastZone();
     if (p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right) {
-      koEffects(p);
+      koEffects(p); items = items.filter(it => it.holder !== p.id);   // M2-ITM-00b: a KO loses the held item
       if (gameMode !== 'training') {
         p.stocks--; const koBy = players[p.lastHitBy]; if (p.stats) { if (koBy && koBy !== p && koBy.stats) { koBy.stats.kos++; p.stats.falls++; } else p.stats.sds++; }   // M3-STAT-01a
         p.staleQueue = [];
