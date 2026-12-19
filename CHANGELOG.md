@@ -1,3 +1,9 @@
+## 2026-12-19T10:14:17-06:00 [IMPLEMENT] M2-MECH-03a
+- Read landingHit from the aerial before startAction clears attackType in onLand
+- On landing with lag, if landingHit present, queue one hit to nearby opponents from feet circle
+- TODO: section 322's M2-MECH-03a: TODO line passes (dair landingHit hits once)
+- Deviation: none
+
 ## 2026-12-19T10:11:47-06:00 [IMPLEMENT] M2-ITM-00c
 - Set q.rest = true on 'stop' ground contact in projGround
 - Added ITEM_THROW and throwItem() before heldItem (soft/hard by smashFlick, 4 dirs)
