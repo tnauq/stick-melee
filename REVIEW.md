@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: c802c77   Review time: 2026-12-19T15:32:42-06:00   Run: verify
+Reviewed commit: 56e22f1   Review time: 2026-12-19T16:40:00-06:00   Run: verify
 Last spec run: cd67605
 Health: OK (index.html 3804 lines, no src/ module yet; one inline `<script type="module">`; REVIEWER=1 bash tools/check.sh OK)
-Tests: 902/902 (node tests/sim.js; sections 319 and 329 promoted; TODO 0/14: every assigned and [READY] line TODO-FAIL)
+Tests: 903/903 (node tests/sim.js; section 328 promoted; TODO 0/13: every assigned and [READY] line TODO-FAIL)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 7/71, M3 5/64, M4 2/34, M5 1/18, P 0/10
 DEV_RULES violations since abe8352: none. Commits: implementer bae1795 (edits/M2-ITM-00d.md), 14acd26 / efdc359 / a0dfedc (Harper's M2-STG-08c drafts: add, redraft, removal of its own CI-pending file), apply-edits 08563ff (M2-ITM-00d), state commits. index.html 3802 -> 3804, never shrunk. No "Other commits".
 Rejected edit files: none since abe8352. Drafts: none waiting; CI rejected Harper's M2-STG-08c-2 (both anchors whitespace / invented: `function getPlatforms() {` followed by a `const form = stageForm();` line that does not exist; the ledge loop quoted without its leading spaces). That is the 6th CI rejection of M2-STG-08c since 2026-12-18: it moves to the end of Harper's list (see "Next for Harper").
@@ -15,6 +15,7 @@ Backlog: 10 [READY] (172, 176, 181, 182, 183, 187, 188, 185, 173, 184; hand-out 
 | 170 M2-ITM-00d (Benjamin) | VERIFIED: DONE 08563ff | diff = the spec's 2 blocks character for character (ITEM_CATCH_R 40 above ITEM_PICK_R; the catch line above the attack-press comment); section 318 promoted to check(): press = holds capsule, 0 %, no item projectile; no press = 6 %. No test-only code (rule 8) |
 | 171 M2-ITM-00e (Benjamin) | VERIFIED: DONE 0915702 | diff = the spec's 2 blocks (ITEM_LIFE 1200 / ITEM_BLINK 180 constants; stepItems return line `&& it.timer < ITEM_LIFE`) plus the render blink skip (`it.holder < 0 && it.timer > ITEM_LIFE - ITEM_BLINK && floor(timer/4) % 2`); section 319 promoted: capsule out at 1150, gone at 1210, held capsule kept (timer 0) through 1300; no test-only code. |
 | 178 M4-DET-02g (Lucas) | VERIFIED: DONE ae5e89f | diff = mulberry32 line only: r.s state, `r.s = a >>> 0`; section 329 promoted: golden draws unchanged, r.s replay exact, itemRng.s 3, cpuRng numeric s. |
+| 177 M2-ITM-00h (Benjamin) | VERIFIED: DONE 9eb1148 | diff = the spec's 3 blocks (itemLastF on the `let items` line, `const due = every > 0 && matchFrames - itemLastF >= every` spawn line, itemLastF = 0 in restartMatch); no test-only code; section 328 promoted: calm first 300, KO at 297/298/299 first 301/300/301 (<= 330). index.html 3806 -> 3806. |
 | 180 M2-ENG-01b (Lucas) | OPEN (no edit file yet) | section 331 TODO-FAIL at c802c77 |
 | Backlog 177 M2-ITM-00h | MOVED -> Benjamin, After M2-ITM-00e | 3 SEARCH texts once at cd67605; section 328 TODO-FAIL |
 | Backlog 179 M3-UI-08b | MOVED -> Lucas, After none | 6 SEARCH texts once at cd67605; section 330 TODO-FAIL |

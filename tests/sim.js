@@ -9114,7 +9114,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       return { K, first }; };
     return { calm: run(0), a: run(297), b: run(298), c: run(299) };
   });
-  todo('M2-ITM-00h: at Items "veryhigh" (every 300) the first capsule comes at update 300 with no KO, and still by update 330 when a KO\'s slow motion starts at update 297, 298 or 299 (one of them skips update 300)',
+  check('M2-ITM-00h: at Items "veryhigh" (every 300) the first capsule comes at update 300 with no KO, and still by update 330 when a KO\'s slow motion starts at update 297, 298 or 299 (one of them skips update 300)',
     !!R && R.calm.first === 300 && ['a', 'b', 'c'].every(k => R[k].first >= 300 && R[k].first <= 330), JSON.stringify(R));
 }
 

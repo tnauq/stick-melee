@@ -1,3 +1,8 @@
+## 2026-12-19T16:40:00-06:00 [REVIEW] verify run, reviewed 56e22f1
+- Health OK (REVIEWER=1 check.sh OK, index.html 3806 lines), no DEV_RULES violations; tests 903/903.
+- Verified: M2-ITM-00h (9eb1148): itemLastF schedule, section 328 promoted to check(), pass-order line dropped, ROADMAP part h DONE.
+- Rejected edit files: none. No refill needed: Benjamin has M2-ITM-00i open, Lucas has M2-ENG-01b and M3-UI-08b open. [READY] count stays 10.
+
 ## 2026-12-19T16:15:11-06:00 [IMPLEMENT] M2-ITM-00h
 - Added itemLastF to track last spawn frame so schedule survives skipped matchFrames in KO slowmo / training speed
 - Spawn now uses due = matchFrames - itemLastF >= every, updates itemLastF on due, then spawns if under max
