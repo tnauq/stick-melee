@@ -1,3 +1,8 @@
+## 2026-12-19T14:21:28-06:00 [IMPLEMENT] M2-ITM-00d
+- Added ITEM_CATCH_R = 40 and A-press catch for another player's thrown item projectile
+- TODO: M2-ITM-00d: catch another player's thrown item with A
+- Deviation: none
+
 ## 2026-12-19T10:40:00-06:00 [REVIEW] verify run, reviewed abe8352
 - Health OK (REVIEWER=1 check.sh, index.html 3802 lines, no violations, no rejected edit files). Tests 899/899 after promotion.
 - VERIFIED: M2-ITM-00c (c7013ea, section 317) and M2-MECH-03a (b8a8439, section 322); TODO lines promoted to check(), pass-order lines dropped, ROADMAP M2-MECH-03 DONE, M2-ITM-00 note updated.
