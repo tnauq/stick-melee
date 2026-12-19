@@ -1210,7 +1210,7 @@ function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure 
   projectiles = projectiles.filter(q => { if (!q.item || !q.rest) return true; const it = spawnItem(q.item, q.x, q.y); if (it) it.state = 'ground'; return false; });   // M2-ITM-00c: a thrown item that came to rest is an item again (same update, before the hit pass)
   const every = ITEM_FREQ[settings.items] || 0;
   const due = every > 0 && matchFrames - itemLastF >= every; if (due) itemLastF = matchFrames;   // M2-ITM-00h (exact name itemLastF): a spawn due on a skipped update comes on the next one
-  if (due && items.length < ITEM_MAX) { const s = platforms[Math.floor(itemRng() * platforms.length)], keys = Object.keys(ITEM_TYPES); spawnItem(keys[Math.floor(itemRng() * keys.length)], s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
+  if (due && items.length + projectiles.filter(q => q.item).length < ITEM_MAX) { const s = platforms[Math.floor(itemRng() * platforms.length)], keys = Object.keys(ITEM_TYPES); spawnItem(keys[Math.floor(itemRng() * keys.length)], s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
   const bz = blastZone();
   items = items.filter(it => {
     if (it.holder >= 0) { const h = players[it.holder]; it.x = h.x + h.facing * 14; it.y = h.y - 4; return true; }   // M2-ITM-00b: a held item sits in front of its holder

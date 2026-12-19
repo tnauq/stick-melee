@@ -1,3 +1,8 @@
+## 2026-12-19T17:17:28-06:00 [IMPLEMENT] M2-ITM-00i
+- stepItems spawn schedule now counts thrown item projectiles toward ITEM_MAX
+- TODO: M2-ITM-00i: one thrown capsule, items + item projectiles never above 4, 4 ground items at the end
+- Deviation: none
+
 ## 2026-12-19T17:14:48-06:00 [IMPLEMENT] M2-ENG-01b
 - Moved STAGES data (including craneyard.ball and arena.cycle) into src/data/stages.js as export const STAGES, with property assignments after.
 - Added import { STAGES } from './src/data/stages.js'; after the <script type="module"> line in index.html.
