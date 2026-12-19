@@ -1,3 +1,8 @@
+## 2026-12-19T06:38:13-06:00 [IMPLEMENT] M2-ENG-01a
+- Changed the inline script tag to type="module" so the game can import src/ modules
+- TODO: M2-ENG-01a: one inline <script type="module">, tools/game-source.js reports a module with no error, harness runs in strict mode, 600-update CPU match finite
+- Deviation: none
+
 ## 2026-12-19T06:37:11-06:00 [IMPLEMENT] M2-ITM-00b
 - Added ITEM_PICK_R=36 and heldItem() helper for pickup reach and held item lookup.
 - Held items now track their holder's position in stepItems (in front, y-4).
