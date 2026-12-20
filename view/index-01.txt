@@ -107,6 +107,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { HITBOXES } from './src/data/hitboxes.js';
 import { attacks } from './src/data/attacks.js';
 import { STAGES } from './src/data/stages.js';
 const canvas = document.getElementById('c');

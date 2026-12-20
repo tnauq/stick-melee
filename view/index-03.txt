@@ -1,10 +1,3 @@
-function isCrouched(p) {
-  return p.onGround && !p.attackFrame && !p.action && !p.shielding && !p.hitstun && !!(p.input && p.input.down) && Math.abs(p.vx) < 1.5;
-}
-// Low profile: crouching or sliding. High attacks (the haymaker) pass over it.
-function isLowProfile(p) {
-  return p.onGround && (p.crouching || isCrouched(p) || !!(p.action && p.action.type === 'slide'));
-}
 function bodyPose(p) {
   const t = p.animT;
   let tilt = 0, headY = -50;
