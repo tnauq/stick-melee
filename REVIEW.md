@@ -1,19 +1,20 @@
 # Stick Melee Review
-Reviewed commit: c913f62   Review time: 2026-12-20T14:45:00-06:00   Run: spec
+Reviewed commit: 77edfc9   Review time: 2026-12-20T15:40:00-06:00   Run: verify
 Last spec run: c913f62
-Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 3845 lines; script parses; no violations)
-Tests: 923/923 (node tests/sim.js; TODO 0/16: every open and [READY] item's TODO line fails at c913f62)
+Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 3847 lines; no violations)
+Tests: 925/925 (node tests/sim.js; TODO 0/14: sections 342 and 347 promoted to check())
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 7/71, M3 5/64, M4 2/34, M5 1/18, P 0/10 (M2-ENG-01 parts count as one item until the split is done)
 DEV_RULES violations since 26586d6: none. Commits: implementer 0eaef90 (edits/M2-ENG-01k.md, new file only); apply-edits 5e7c891 / fa75321 (M2-ENG-01k applied); state commits. No "Other commits"; nothing under .github/, tests/, tools/ or ROADMAP.md touched by the implementer. index.html 3589 lines (was 3592).
 Rejected edit files since 26586d6: none.
-Seam check (0124956..c913f62 -- index.html = M2-ENG-01q, M2-ENG-01m, M2-ENG-01k: three data moves): each removes only its own declarations and adds one import line under `<script type="module">`; no moved name is assigned anywhere (grep); goldens match. Headless: KO table (section 19), every fuzz and the 600-update CPU matches pass; no NaN, no stuck state. No new finding.
+Rejected edit files since c913f62: edits/rejected/20261220-211731-M2-MECH-01a.md = duplicate resubmission of an already applied item (f2b415d applied the same 2 blocks; anchors gone); no action, 01a is DONE.
 M2-MECH-01a design call (NEEDS SPEC RUN, this run): the M1-TECH-01 wavedash guard measured the distance 20 updates after the slide, so >= 60 counted the M1-MOV-05 down + side creep after the landing (measured at c913f62: stick stand 53 at the end of the landing, 77 twenty updates later: 24 units of creep at 1.4 per update; Zip 59 -> 91, Brick 45 -> 61). Melee has no crawl (M2-MECH-01a removes it on purpose), so the guard was wrong, not the spec: section 122's M1-TECH-01 now measures the slide on the last update of the wavedash's landing action (>= 40; >= 60 out of a run; Zip > Stick > Brick), which passes at c913f62 and with 01a's blocks (the landing action blocks the walk branch, so 01a cannot change it). 01a's spec is unchanged: resubmit its blocks as they were.
 Lanes (spec run c913f62): see "Changes" below. Backlog: 10 [READY] (192 / 194 / 201 moved to Benjamin; new 207-210 = M2-ENG-01v-y, the physics constants into src/data/const.js, owner decision 34b).
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
 | 191 M2-ENG-01k (Benjamin) | VERIFIED: DONE 5e7c891 | diff = the 5 TRAINING_ lines moved to src/data/training.js with `export ` on each, 1 import line + 1 comment in index.html; `const training = {` and `let frame = 0;` unchanged; golden a107191c1492151b matches; training boots; no test-only code; section 341 promoted to check, removed from pass-order.txt |
-| 197 M2-MECH-01a (Lucas) | UNBLOCKED (test fixed, spec unchanged) | M1-TECH-01 (section 122) measured creep, not the wavedash; it now measures the slide at the end of the landing: stick 53 / 75 run, zip 59 / 82, brick 45 / 66 at c913f62 (see header). Resubmit 01a's 2 blocks as specified, with `- ` CHANGELOG bullets |
+| 197 M2-MECH-01a (Lucas) | VERIFIED: DONE f2b415d | diff = the 2 specced lines in controlPlayer's walk branch, no test-only code; stick/brick crouch in place (d20 0), zip crawl 24, haymaker table ok; section 347 now check(), M1-TECH-01 passes |
+| 192 M2-ENG-01l (Benjamin) | VERIFIED: DONE 0a9ef60 | songs.js holds MUSIC_VOLS/MUSIC_NAMES/SONGS, one import, golden a6e1a145b39213a2 matches, AUDIO stays; section 342 now check() |
 | Backlog 192 / 194 / 201 | MOVED -> Benjamin (192 After: none; 194 After: M2-ENG-01l; 201 After: M2-ENG-01n) | sections 342 / 344 / 351 TODO-FAIL at c913f62; every SEARCH text once (`grep -cF`); chunks now: MUSIC_VOLS .. SONGS index-07, FIRE_PAL index-04, BLOOD_COLORS / FX_KINDS index-08, STICK index-05 |
 | New [READY] 207-210 | M2-ENG-01v / w / x / y | sections 357-360 TODO-FAIL, goldens 1189a0562e16589d / c641e20b64050c1d / eee2b4c384aa9b10 / febf6db6af5b61db measured at c913f62 |
 | 193 M2-ENG-01m (Benjamin) | VERIFIED: DONE 281d2dd | diff = CPU_LEVELS .. DTC_RANGE + CPU_LEVELS10 loop moved to src/data/cpu.js (exported), 1 import line + comment in index.html; index.html 3592 lines; golden b510f3da52b5f3e1 matches; 10 levels Lv 1:40 .. Lv 10:10; no test-only code; section 343 promoted to check. First edit file rejected by CI (blocks copied as a different table, no match); resubmitted correctly |

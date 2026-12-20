@@ -9286,7 +9286,7 @@ function dataMoveL(file, names, golden) {
 }
 {
   const R = dataMoveL('src/data/songs.js', ['MUSIC_VOLS', 'MUSIC_NAMES', 'SONGS'], 'a6e1a145b39213a2');
-  todo('M2-ENG-01l: MUSIC_VOLS, MUSIC_NAMES and SONGS live in src/data/songs.js, imported on one line, declared nowhere in index.html (AUDIO / MUSIC stay); the data is unchanged (golden a6e1a145b39213a2); a 600-update CPU match stays finite',
+  check('M2-ENG-01l: MUSIC_VOLS, MUSIC_NAMES and SONGS live in src/data/songs.js, imported on one line, declared nowhere in index.html (AUDIO / MUSIC stay); the data is unchanged (golden a6e1a145b39213a2); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^const AUDIO = /m.test(html), JSON.stringify(R));
 }
 {
@@ -9386,7 +9386,7 @@ function dataMoveL(file, names, golden) {
   const R = { stickR: run('stick', 0, 'KeyD'), stickL: run('stick', 0, 'KeyA'), brick: run('brick', 0, 'KeyD'), zip: run('zip', 1.2, 'KeyD'),
     hayCrawl: hay(1.2, ['KeyS', 'KeyD']), hayCrouch: hay(0, ['KeyS', 'KeyD']), hayStand: hay(0, []), none };
   const still = o => !!o && Math.abs(o.dx) < 1 && o.crouch === 20 && o.facing === 1;
-  todo('M2-MECH-01a: down + a side: Stick and Brick (no crawl) crouch in place (moved < 1 in 30 updates, p.crouching on the last 20, still facing right also when holding left); a Zip given FIGHTERS crawl 1.2 crawls 24 (+-0.5) units in 20 updates and stays crouching / low profile on all 20; the haymaker passes over the crawling and the crouching Zip and hits a standing one; Stick, Brick and Zip ship with no crawl',
+  check('M2-MECH-01a: down + a side: Stick and Brick (no crawl) crouch in place (moved < 1 in 30 updates, p.crouching on the last 20, still facing right also when holding left); a Zip given FIGHTERS crawl 1.2 crawls 24 (+-0.5) units in 20 updates and stays crouching / low profile on all 20; the haymaker passes over the crawling and the crouching Zip and hits a standing one; Stick, Brick and Zip ship with no crawl',
     still(R.stickR) && still(R.stickL) && still(R.brick) && !!R.zip && Math.abs(R.zip.d20 - 24) <= 0.5 && R.zip.crouch === 20 && R.zip.low === 20
       && R.hayCrawl === 0 && R.hayCrouch === 0 && R.hayStand > 0 && R.none === '0 0 0', JSON.stringify(R));
 }
