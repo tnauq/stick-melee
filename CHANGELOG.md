@@ -1,3 +1,9 @@
+## 2026-12-20T06:22:56-06:00 [IMPLEMENT] M2-STG-08d
+- stepPlatforms carries resting stop projectiles and ground items using pre-move surfaceY(q, o.x + dx) - dy so they follow slopes
+- projGround adds 0.01 landing tolerance for stop projectiles on slopes
+- TODO: M2-STG-08d: both ride the moving slope 240 updates, surface error < 0.01, offset along it < 0.01
+- Deviation: none
+
 ## 2026-12-20T06:20:25-06:00 [IMPLEMENT] M2-ENG-01h
 - Moved GROUND_STANCE and AIR_LEGS pure data tables to new src/data/legs.js (exported), imported in index.html, removed the declarations from index.html (comment left).
 - TODO: M2-ENG-01h: data hash b642d4f2d7e25f7d, both exported, imported, neither declared in index.html, CPU match finite
