@@ -145,7 +145,7 @@ function simStep() {
       const feet = p.y + 40;
       const holdingDown = p.input && p.input.down;
       const tvy = p.vy + p.kbVy;
-      const top = plat.slope ? plat.y + Math.max(0, Math.min(plat.w, p.x - plat.x)) * plat.slope : plat.y, top0 = plat.slope ? plat.y + Math.max(0, Math.min(plat.w, p.prevX - plat.x)) * plat.slope : plat.y;   // M2-STG-08a: the surface under the player after / before the move (flat: plat.y)
+      const top = surfaceY(plat, p.x), top0 = surfaceY(plat, p.prevX);
       const snap = plat.slope && was.ground && p.onPlat === platforms.indexOf(plat) ? SLOPE_SNAP : 0;   // M2-STG-08a: a grounded player stays on a slope going down
       if (plat.soft && was.ground && p.onSoft && p.input && p.input.dropFlick && !p.action && tvy >= 0) p.dropT = Math.max(p.dropT, 8);
       const passDown = !was.ground && holdingDown && !(p.attackFrame > 0 && p.attackType) && !(p.action && p.action.type === 'airdodge' && Math.abs((p.input && p.input.stickX) || 0) >= WAVELAND_SIDE);

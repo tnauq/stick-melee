@@ -215,6 +215,7 @@ function arenaWarn(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t 
 // Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
 const STAGE_DEPTH = 130, BODY_HALF_W = 10;
 const WALL_BOUNCE = 0.5;
+function surfaceY(s, x) { return s.slope ? s.y + Math.max(0, Math.min(s.w, x - s.x)) * s.slope : s.y; }   // M2-STG-08b (exact name): a surface's height at x (flat: s.y)
 const SLOPE_SNAP = 8;   // M2-STG-08a (exact): a grounded player follows a sloped platform down by up to 8 units per update
 let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
 function getPlatforms() {

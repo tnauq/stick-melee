@@ -78,11 +78,11 @@ const PROJ_BOUNCE = 0.7;   // M2-ENG-03d (exact): a 'bounce' projectile keeps 70
 function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after the move (py = y before it); false = destroyed
   for (const s of platforms) {
     if (q.x + q.r <= s.x || q.x - q.r >= s.x + s.w) continue;
-    const above = py + q.r <= s.y && q.y + q.r > s.y;   // crossed the top surface this update
+    const sy = surfaceY(s, q.x), above = py + q.r <= sy && q.y + q.r > sy;   // crossed the top surface this update (M2-STG-08b: at x)
     if (s.soft) { if (!above || q.ground === 'destroy') continue; }   // soft platforms catch only 'stop' / 'bounce', from above
     else if (!above) { if (q.y + q.r > s.y && q.y - q.r < s.y + s.depth) return false; continue; }   // the main body's side or underside
     if (q.ground === 'destroy') return false;
-    q.y = s.y - q.r; if (q.ground === 'stop') { q.vx = 0; q.vy = 0; q.rest = true; } else q.vy = -q.vy * PROJ_BOUNCE;
+    q.y = sy - q.r; if (q.ground === 'stop') { q.vx = 0; q.vy = 0; q.rest = true; } else q.vy = -q.vy * PROJ_BOUNCE;
   }
   return true;
 }
@@ -165,7 +165,7 @@ function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure 
   items = items.filter(it => {
     if (it.holder >= 0) { const h = players[it.holder]; it.x = h.x + h.facing * 14; it.y = h.y - 4; return true; }   // M2-ITM-00b: a held item sits in front of its holder
     it.timer++; const py = it.y, r = ITEM_TYPES[it.type].r; it.vy = Math.min(ITEM_FALL, it.vy + ITEM_GRAV); it.x += it.vx; it.y += it.vy; it.state = 'air';
-    for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && py + r <= s.y + 0.01 && it.y + r >= s.y) { it.y = s.y - r; it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
+    for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && py + r <= surfaceY(s, it.x) + 0.01 && it.y + r >= surfaceY(s, it.x)) { it.y = surfaceY(s, it.x) - r; it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
     return it.y < bz.bottom && it.timer < ITEM_LIFE; // M2-ITM-00e: despawn
   });
 }
