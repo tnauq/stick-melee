@@ -1,3 +1,8 @@
+## 2026-12-19T19:18:49-06:00 [IMPLEMENT] M2-ITM-00g
+- resting free items in state 'ground' ride moving platforms like resting stop projectiles
+- TODO: M2-ITM-00g: section 327 TODO line passes (Fountain Steps 700 updates and Crane Yard 500: on the top within 0.01 at constant offset from landing)
+- Deviation: none
+
 ## 2026-12-19T19:17:28-06:00 [IMPLEMENT] M3-UI-08b
 - pad stick deadzone setting settings.padDeadzone (10-30% steps), KEYS button, sanitize, sampleP1Input uses it
 - TODO: M3-UI-08b: section 330 TODO line passes (padDeadzone 0.1/0.15/0.2/0.25/0.3, worn stick at 0.18 walks with default, stops with 0.2)
