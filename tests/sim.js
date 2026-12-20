@@ -9272,7 +9272,7 @@ function dataMoveL(file, names, golden) {
 }
 {
   const R = dataMoveL('src/data/moves.js', ['AIR_LANDING_LAG', 'AC_EARLY', 'THROWS'], 'a77b2abac3a71ec2');
-  todo('M2-ENG-01j: AIR_LANDING_LAG, AC_EARLY and THROWS live in src/data/moves.js, imported on one line, declared nowhere in index.html; the data is unchanged (golden a77b2abac3a71ec2); a 600-update CPU match stays finite',
+  check('M2-ENG-01j: AIR_LANDING_LAG, AC_EARLY and THROWS live in src/data/moves.js, imported on one line, declared nowhere in index.html; the data is unchanged (golden a77b2abac3a71ec2); a 600-update CPU match stays finite',
     dataMoveOk(R), JSON.stringify(R));
 }
 {

@@ -1,3 +1,9 @@
+## 2026-12-20T09:40:00-06:00 [REVIEW] verify run, reviewed 9ae8f89
+- Health OK (index.html 3664 lines at 8008166, no violations); tests 920/920 after promotion.
+- VERIFIED M2-ENG-01j (8008166): tables moved unchanged, golden a77b2abac3a71ec2; promoted to check(), pass-order line dropped.
+- Rejected edits/rejected/20261220-152257-M2-MECH-01a-2.md: applied but M1-TECH-01 wavedash fails (brick 51, stick 65, zip 78 vs >= 60). Marked "Needs spec run" (item 197, Lucas lane keeps M2-MECH-01b blocked after it); M4-DET-03a stays open for Lucas.
+- No refill needed (Benjamin: 01q, 01m open; Lucas: 3 open); [READY] count 10.
+
 ## 2026-12-20T09:21:05-06:00 [IMPLEMENT] M2-ENG-01j
 - Moved AIR_LANDING_LAG, AC_EARLY and THROWS pure data tables to new src/data/moves.js (exported)
 - Imported them in index.html under the module script
