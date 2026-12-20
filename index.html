@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { AIR_LANDING_LAG, AC_EARLY, THROWS } from './src/data/moves.js';
 import { GROUND_STANCE, AIR_LEGS } from './src/data/legs.js';
 import { KEYMAP_1P, KEYMAPS_2P, PAD_LAYOUTS } from './src/data/input.js';
 import { ARM_POSES, ATTACK_ARMS } from './src/data/arms.js';
@@ -1742,14 +1743,7 @@ function shieldPoked(v, h) {   // M1-DEF-02a: the connecting hitbox circle misse
 const AIR_RELEASE_VX = 3, AIR_RELEASE_VY = -8;   // M1-GRAB-01b: air release velocity (estimate; SmashWiki "Grab release" gives no numbers)
 const LCANCEL_WINDOW = 7, TECH_WINDOW = 20;
 const CHARGE_MAX = 60, CHARGE_HOLD = 0, CHARGE_BONUS = 0.367; // Melee: full charge = 1.367x damage, up to 60 frames
-const AIR_LANDING_LAG = { nair: 14, fair: 22, bair: 20, dair: 26, uair: 18, nspecial: 12, sspecial: 12, dspecial: 16 };
-const AC_EARLY = { nair: 2, fair: 2, bair: 2, uair: 2, dair: 3 };   // M1-ATK-04: early autocancel, landing with attackFrame <= this (estimate; Melee Mario fair 1-2, uair 1)
-const THROWS = {
-  fthrow: { dmg: 8,  bkb: 45, kbg: 65, angle: 40, release: 8 },
-  bthrow: { dmg: 10, bkb: 45, kbg: 80, angle: 40, release: 8 },
-  uthrow: { dmg: 6,  bkb: 55, kbg: 90, angle: 88, release: 8 },
-  dthrow: { dmg: 6,  bkb: 70, kbg: 20, angle: 70, release: 8 },   // combo throw: low growth
-};
+// M2-ENG-01j: AIR_LANDING_LAG, AC_EARLY and THROWS live in src/data/moves.js
 const RUNTURN_FRAMES = 20; // unverified for our cast; GDD deviation
 const TURN_FRAMES = 11;
 const PIVOT_FRAMES = 10;   // M1-MOV-04: pivotT after a pivot (marks pivot attacks; estimate, GDD deviations)

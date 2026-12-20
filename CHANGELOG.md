@@ -1,3 +1,10 @@
+## 2026-12-20T09:21:05-06:00 [IMPLEMENT] M2-ENG-01j
+- Moved AIR_LANDING_LAG, AC_EARLY and THROWS pure data tables to new src/data/moves.js (exported)
+- Imported them in index.html under the module script
+- Replaced the original declarations in index.html with a comment
+- TODO: M2-ENG-01j: data hash a77b2abac3a71ec2
+- Deviation: none
+
 ## 2026-12-20T08:34:00-06:00 [REVIEW] spec run, reviewed 0124956
 - Health OK (REVIEWER=1 tools/check.sh OK; index.html + src/ 3838 lines, no shrink beyond moved data). Tests 919/919, TODO 0/16 (every assigned / [READY] line TODO-FAIL).
 - Violations: none (implementer commits 6bf9cbe, 444c7e1 add new edits/ / proposals/ files only; no Other commits).
