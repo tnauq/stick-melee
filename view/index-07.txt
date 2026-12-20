@@ -1,60 +1,3 @@
-function endHitstun(p) { p.hitstun = 0; p.tumble = false; }   // M1-ENG-02e: the hit family's exit (exact name)
-function onLand(p, was) {
-  p.djRise = false;
-  p.ledgeInvUsed = false;
-  if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
-  if (was.tumble) {
-    const fastApproach = p.cpu && p.cpu.delay && p.cpu.delay.length && Math.abs((p.cpu.delay[0].x || 0) - p.x) < 80;
-    const cpuTech = isCpu(p) && cpuRand(p) < cpuLv().tech * (p.cpu && p.cpu.frames > (cpuLv().reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);
-        const tt = gameMode === 'training' && isCpu(p) ? training.tech : 'cpu';   // M1-CPU-10a: the training Tech option replaces the roll
-        if (tt !== 'cpu') {
-          p.hitstun = 0; p.techT = 0;
-          if (tt === 'none') { p.vx *= 0.3; startAction(p, 'knockdown'); emit('shake', 3); return; }
-          const d = tt === 'left' ? -1 : tt === 'right' ? 1 : 0;
-          if (d) startAction(p, 'techroll', { dir: d }); else startAction(p, 'tech');
-          emit('sfx', 'tech'); emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });
-          return;
-        }
-        if (p.stats) p.stats.techTry++;   // M3-STAT-01d: a tumble landing (the training Tech option returned above)
-        if (p.techT > 0 || cpuTech) {
-          if (p.stats) p.stats.techOk++;   // M3-STAT-01d: teched (tech or tech roll)
-      const human = !isCpu(p);   // in 2-player versus P2 tech-rolls with its own stick
-      const dir = human ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(cpuRand(p) * 3)] : 0);
-      p.hitstun = 0; p.techT = 0;
-      if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
-      emit('sfx', 'tech');
-      emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });   // M4-DET-02b
-    } else {
-      p.hitstun = 0; p.vx *= 0.3;
-      startAction(p, 'knockdown');
-      emit('shake', 3);   // M4-DET-02a
-    }
-    return;
-  }
-  if (p.hitstun > 0 && was.kbSpeed > LAND_CANCEL_SPEED) endHitstun(p);   // M1-ENG-02e: a fast landing ends a non-tumble hitstun (Melee); slower, it carries over
-  if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {
-    const acEarly = AC_EARLY[p.attackType], acLate = atkData(p).autocancel;   // M1-ATK-04: autocancel windows (aerials only)
-    if (acEarly && (p.attackFrame <= acEarly || (acLate && p.attackFrame >= acLate))) { startAction(p, 'landing', { dur: 4 }); emit('sfx', 'land'); return; }
-    let lag = (atkData(p).landingLag !== undefined ? atkData(p).landingLag : AIR_LANDING_LAG[p.attackType]) + (p.heavy ? 6 : 0);
-    const stomp = p.attackType === 'dspecial', shockR = stomp ? (atkData(p).shockR || 70) : 70;   // read before startAction clears attackType
-    const LH = attacks[p.attackType] && attacks[p.attackType].landingHit;   // M2-MECH-03a (exact field name): the aerial's landing hitbox, read before startAction clears attackType
-    if (p.stats) p.stats.lcTry++;   // M3-STAT-01c: an aerial landing with landing lag
-    if (gameMode === 'training' && !isCpu(p)) training.lc.total++;
-    if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; if (p.stats) p.stats.lcOk++; if (gameMode === 'training' && !isCpu(p)) training.lc.ok++; emit('sfx', 'lcancel'); }
-    else if (settings.autoLCancel && !isCpu(p)) lag = Math.ceil(lag / 2);   // M3-A11Y-04b: assisted, no flash / sound / count; Competitive turns it off (M3-RULE-01)
-    startAction(p, 'landing', { dur: lag });
-    if (stomp) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: SPECIAL_COLOR, r: shockR });
-    if (LH) players.forEach(op => { if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && circleHitsCapsule(p.x, p.y + 30, LH.r, hurtCapsule(op))) queueHit(p, op, LH.dmg, LH.bkb, LH.angle, LH.kbg); });   // M2-MECH-03a: one hit on landing, applied in this update's hit pass
-    return;
-  }
-  if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash
-  if (was.helpless) { startAction(p, 'landing', { dur: 10 }); return; }
-  if (!p.action && p.attackFrame === 0 && p.hitstun === 0) startAction(p, 'landing', { dur: 4 });   // M1-ENG-02e: no landing action under a carried-over hitstun
-  emit('sfx', 'land');
-}
-
-// Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
-// Melee rules: auto-drop after LEDGE_HANG_MAX frames; at 100%+ the getup/roll/attack take LEDGE_SLOW_EXTRA more frames (same intangibility).
 const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
 function endLedge(p) { p.ledge = false; p.ledgeT = 0; }   // M1-ENG-02f: the ledge family's exit (exact name); keeps the ledge intangibility and ledgeGrabs
 function ledgeOptions(p) {
@@ -248,3 +191,60 @@ let profiles = [];   // M3-SAVE-01c (exact name)
 try { profiles = sanitizeProfiles(JSON.parse(localStorage.getItem(SAVE_KEYS.profiles) || 'null')); } catch (e) {}
 function writeProfiles() { try { localStorage.setItem(SAVE_KEYS.profiles, JSON.stringify(profiles)); storageFull = false; } catch (e) { storageFull = true; } }   // M3-SAVE-01c (exact name)
 // CPU levels
+const CPU_LEVELS = [
+  { name: 'Easy',   aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35, di: false },
+  { name: 'Normal', aggro: 1.0, tech: 0.5,  grab: 0.15, shield: 1.0, recoverFail: 0,    di: false },
+  { name: 'Hard',   aggro: 1.7, tech: 0.9,  grab: 0.3,  shield: 1.4, recoverFail: 0,    di: true },
+];
+const CPU_DD = [0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85], DD_MIN = 40, DD_COOL = 90;   // M1-CPU-04b: dash-dance dice by level, shortest window, cooldown in updates (estimates, GDD deviations)
+const CPU_ANCHORS = [
+  { aggro: 0.3, tech: 0.05, grab: 0.02, shield: 0.3, recoverFail: 0.5 },
+  { aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35 },
+  { aggro: 1.0, tech: 0.5,  grab: 0.15, shield: 1.0, recoverFail: 0 },
+  { aggro: 1.7, tech: 0.9,  grab: 0.3,  shield: 1.4, recoverFail: 0 },
+  { aggro: 2.2, tech: 1.0,  grab: 0.4,  shield: 1.6, recoverFail: 0 },
+];
+const CPU_LEVELS10 = [];
+const CPU_HOG = [0, 0, 0, 0, 0, 0.3, 0.45, 0.6, 0.75, 0.9], HOG_DRIFT = 12;   // M1-CPU-06a: hog dice per opponent recovery by level; updates of drift back after running off (estimates, GDD deviations)
+const CPU_DTCOMBO = [0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0.9], DTC_LO = 25, DTC_HI = 50, DTC_RANGE = { stick: { stick: 50, brick: -1, zip: 75 }, brick: { stick: -1, brick: -1, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };   // M1-CPU-07b: down-throw follow-up dice per grab by level; target percent range (estimates, GDD deviations) M1-CPU-07c: DTC_RANGE[thrower][victim] = highest percent
+for (let n = 1; n <= 10; n++) {
+  const anchors = [1,2,5,8,10];
+  let lo = 1, hi = 10, aLo = CPU_ANCHORS[0], aHi = CPU_ANCHORS[4];
+  for (let i = 0; i < anchors.length - 1; i++) {
+    if (n >= anchors[i] && n <= anchors[i+1]) {
+      lo = anchors[i]; hi = anchors[i+1];
+      aLo = CPU_ANCHORS[i]; aHi = CPU_ANCHORS[i+1]; break;
+    }
+  }
+  const t = hi === lo ? 0 : (n - lo) / (hi - lo);
+  const lerp = (a, b) => Math.round((a + (b - a) * t) * 1000) / 1000;
+  const name = 'Lv ' + n + (n === 2 ? ' (Easy)' : n === 5 ? ' (Normal)' : n === 8 ? ' (Hard)' : '');
+  const reactFrames = [40, 35, 30, 26, 22, 19, 16, 14, 12, 10][n - 1];
+  CPU_LEVELS10.push({
+    name, aggro: lerp(aLo.aggro, aHi.aggro), tech: lerp(aLo.tech, aHi.tech),
+    grab: lerp(aLo.grab, aHi.grab), shield: lerp(aLo.shield, aHi.shield),
+    recoverFail: lerp(aLo.recoverFail, aHi.recoverFail), di: Math.round(Math.max(0, (n - 3) / 7) * 1000) / 1000, reactFrames   // M1-CPU-05: di = DI chance per hit (0 at 1-3, 1 at 10)
+  });
+}
+const CPU_OOS = [0, 0, 0, 0, 0.5, 0.6, 0.7, 0.8, 0.9, 1], OOS_GRAB_LEFT = 8, OOS_GRAB_X = 50;   // M1-CPU-08c: out-of-shield grab dice by level (exact name; estimate, GDD deviations)
+function mulberry32(a) { const r = () => { r.s = (r.s + 0x6D2B79F5) >>> 0; let t = r.s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; r.s = a >>> 0; return r; }   // M4-DET-01a (exact name): small seeded PRNG, values in [0, 1); M4-DET-02g (exact field): the stream's whole state is r.s, a uint32 a snapshot can save and set back
+let cpuRng = [mulberry32(1), mulberry32(2)];   // M4-DET-01a (exact name): one stream per player slot; restartMatch reseeds both
+function cpuRand(p) { return cpuRng[p.id](); }   // M4-DET-01a (exact name): a CPU dice of player p, from its own slot's stream
+function cpuOosGrab(c, t) {
+  let left = 0;
+  if (t.attackType) {
+    const d = atkData(t);
+    left = (d.startup || 0) + (d.active || 0) + (d.recovery || 0) - (t.attackFrame || 0);
+  } else if (t.action && t.action.type === 'landing') {
+    left = t.action.dur - t.action.t;
+  }
+  return left >= OOS_GRAB_LEFT && Math.abs(t.x - c.x) < OOS_GRAB_X && Math.abs(t.y - c.y) < 30 && c.facing === Math.sign(t.x - c.x) && cpuRand(c) < CPU_OOS[cpuLevelNum() - 1];
+}
+const CPU_WDOOS = [0, 0, 0, 0, 0, 0, 0, 0.4, 0.6, 0.8];   // M1-CPU-04c: chance to wavedash out of shield after a blocked hit, by level (estimate, GDD deviations)
+function cpuLevelNum() {
+  if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
+  return [2, 5, 8][settings.level] || 5;
+}
+function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }
+const CPU_TECHCHASE = [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9], TC_GAP = 30;   // M1-CPU-07a: tech-chase dice by level; grab spacing from the tech's end spot (estimates, GDD deviations)
+const CPU_LCANCEL = [0, 0, 0, 0, 0, 0, 0.5, 0.75, 0.95, 0.99];   // M1-CPU-04a: L-cancel chance per aerial by level (ROADMAP M1-CPU-04)
