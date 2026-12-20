@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: 03011ce   Review time: 2026-12-20T02:45:00-06:00   Run: spec
+Reviewed commit: 9db1cce   Review time: 2026-12-20T03:40:00-06:00   Run: verify
 Last spec run: 03011ce
-Health: OK (index.html 3786 lines + src/data/attacks.js 23 + src/data/stages.js 8; one inline `<script type="module">`; REVIEWER=1 bash tools/check.sh OK)
-Tests: 910/910 (node tests/sim.js; section 333 (M2-ENG-01d) promoted; TODO 0/16: every assigned / [READY] line TODO-FAIL)
+Health: OK (index.html + src/ 3821 lines; REVIEWER=1 bash tools/check.sh OK; index.html 3745 after 01c, 3764 after 01e at their commits: only moved data, no shrink beyond it)
+Tests: 912/912 (node tests/sim.js; M2-ENG-01c and M2-ENG-01e promoted; TODO 0/14: every assigned / [READY] line TODO-FAIL)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 7/71, M3 5/64, M4 2/34, M5 1/18, P 0/10
 DEV_RULES violations since 0adb5f6: none. Commits: implementer 64a2a79 (edits/M2-ENG-01c.md), 4f3d7e9 (the implementer deleted that same file before CI processed it, "to recreate with comment", and never recreated it: not a rule break, but M2-ENG-01c stays open), 519f945 (edits/M2-ENG-01d.md, proposals/M2-MECH-04a-2.md); apply-edits c59f47b (M2-ENG-01d); state / view commits. index.html 3807 -> 3786 (the 22 attacks lines moved to src/, +1 import): no shrink beyond the moved data. No "Other commits".
 Rejected edit files: none. Drafts: none waited. CI rejected proposals/rejected/20261220-082226-M2-MECH-04a-2.md (anchor 1 `if (P.instant && !P.charging) {` occurs 0 times: the line was quoted from the reviewer's note, not from the chunk; the real controlPlayer text differs). The redraft's design now matches the note (B starts the charge, shield / roll / spot dodge / jump store it); it needs real anchors (Next for Harper 1).
@@ -14,8 +14,9 @@ Backlog: 10 [READY] (188-195, new 197 / 198; 187 / 196 moved into the pass; hand
 | Item | Status | Evidence |
 | --- | --- | --- |
 | 182 M2-ENG-01d (Benjamin) | VERIFIED: DONE c59f47b | diff = the spec's 3 blocks: src/data/attacks.js = the 22 table lines with `export ` on the first only, the import line right under `<script type="module">`, the lines removed from index.html (a comment line in their place); no test-only code; section 333 promoted: hash 8e709ebd3f6bfc25 = golden, CPU match finite |
-| 181 M2-ENG-01c (Lucas) | OPEN (the edit file 64a2a79 was deleted by the implementer in 4f3d7e9 before CI ran) | section 332 TODO-FAIL (stillHere FIGHTERS). The deleted file looked right; resubmit it as it was |
-| 183 / 184 (Benjamin), 185 (Lucas) | OPEN | sections 334 / 335 / 336 TODO-FAIL; SEARCH texts once at 03011ce |
+| 181 M2-ENG-01c (Lucas) | VERIFIED: DONE 202f141 | diff = FIGHTERS table moved to src/data/fighters.js + import line; hash a06807bbfbd4e4ef; no test-only code; section 332 promoted |
+| 183 M2-ENG-01e (Benjamin) | VERIFIED: DONE 9b6f310 | HITBOXES moved to src/data/hitboxes.js, loop kept, hash ad52b215ee95cead; section 334 promoted |
+| 184 (Benjamin), 185 (Lucas) | OPEN | sections 335 / 336 TODO-FAIL; 184 After 183 now satisfied |
 | Backlog 187 M2-ENG-01g | MOVED -> Benjamin, After: M2-ENG-01f | section 338 `M2-ENG-01g:` TODO-FAIL; text once |
 | Backlog 196 M2-STG-08d | MOVED -> Lucas, After: none | section 346 TODO-FAIL (maxDy 213.8); 3 SEARCH texts once |
 | Backlog 188 / 194 | REWRITTEN | chunk drift after 01d (see header) |

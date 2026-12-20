@@ -9183,7 +9183,7 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
 }
 {
   const R = dataMove('src/data/fighters.js', ['FIGHTERS'], 'a06807bbfbd4e4ef', 'FIGHTERS');
-  todo('M2-ENG-01c: FIGHTERS lives in src/data/fighters.js (`export const FIGHTERS = `), index.html imports it under <script type="module"> and no longer declares it; the FIGHTERS data is unchanged (golden a06807bbfbd4e4ef); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+  check('M2-ENG-01c: FIGHTERS lives in src/data/fighters.js (`export const FIGHTERS = `), index.html imports it under <script type="module"> and no longer declares it; the FIGHTERS data is unchanged (golden a06807bbfbd4e4ef); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
 }
 {
   const R = dataMove('src/data/attacks.js', ['attacks'], '8e709ebd3f6bfc25', 'attacks');
@@ -9191,7 +9191,7 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
 }
 {
   const R = dataMove('src/data/hitboxes.js', ['HITBOXES'], 'ad52b215ee95cead', 'HITBOXES'), loop = /^for \(const t in HITBOXES\) attacks\[t\]\.hitboxes = HITBOXES\[t\];$/m.test(html);
-  todo('M2-ENG-01e: HITBOXES lives in src/data/hitboxes.js (`export const HITBOXES = `), index.html imports it under <script type="module">, no longer declares it and still attaches it (`for (const t in HITBOXES) attacks[t].hitboxes = HITBOXES[t];`); the data is unchanged (golden ad52b215ee95cead); a 600-update CPU match stays finite', dataMoveOk(R) && loop, JSON.stringify(Object.assign({ loop }, R)));
+  check('M2-ENG-01e: HITBOXES lives in src/data/hitboxes.js (`export const HITBOXES = `), index.html imports it under <script type="module">, no longer declares it and still attaches it (`for (const t in HITBOXES) attacks[t].hitboxes = HITBOXES[t];`); the data is unchanged (golden ad52b215ee95cead); a 600-update CPU match stays finite', dataMoveOk(R) && loop, JSON.stringify(Object.assign({ loop }, R)));
 }
 {
   const R = dataMove('src/data/items.js', ['ITEM_FREQ', 'ITEM_TYPES'], '32fb843ecfcd235a', '[ITEM_FREQ, ITEM_TYPES]');
