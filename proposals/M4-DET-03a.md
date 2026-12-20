@@ -18,3 +18,5 @@ function restartMatch() {
   matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
   cpuRng = [0, 1].map(() => mulberry32((Math.random() * 4294967296) >>> 0));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-19T18:19:37-06:00 OK (3 anchors unique, M4-DET-03a is TODO)
