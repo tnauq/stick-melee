@@ -20,3 +20,4 @@ function restartMatch() {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-19T18:19:37-06:00 OK (3 anchors unique, M4-DET-03a is TODO)
+# REVIEWED 2026-12-19T20:50-06:00 -> Backlog [READY] 195 (rewritten: exact snapshot key list incl. inState, touch queues, training, platforms, stageForm, suddenDeath*; restore copies snap first, keeps the player objects, setFighter after assign; one anchor (above restartMatch) instead of 3; test section 345 with a scripted P1, Crane Yard, items, hazards; the draft had no SEARCH / REPLACE blocks and left inState and the touch queues out, so a re-run would diverge)

@@ -9032,7 +9032,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const it = g.opt('spawnItem')('capsule', X - 100, want + 100 * 0.364 - 60); steps(g, 40);
     return { f: typeof sy === 'function' ? +(sy(T, X) - want).toFixed(3) : null, proj: q ? +(q.y + 6 - want).toFixed(3) : null, item: it ? +(it.y + 9 - (want + 100 * 0.364)).toFixed(3) : null, state: it && it.state };
   });
-  todo('M2-STG-08b: surfaceY(slope platform, x) is the surface height; a "stop" projectile and a capsule dropped on the 20-degree platform rest on its surface (error < 0.01), the capsule in state ground',
+  check('M2-STG-08b: surfaceY(slope platform, x) is the surface height; a "stop" projectile and a capsule dropped on the 20-degree platform rest on its surface (error < 0.01), the capsule in state ground',
     !!R && R.f === 0 && Math.abs(R.proj) < 0.01 && Math.abs(R.item) < 0.01 && R.state === 'ground', JSON.stringify(R));
 }
 
@@ -9245,6 +9245,108 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
 {
   const R = dataMove('src/data/legs.js', ['GROUND_STANCE', 'AIR_LEGS'], 'b642d4f2d7e25f7d', '[GROUND_STANCE, AIR_LEGS]');
   todo('M2-ENG-01h: GROUND_STANCE and AIR_LEGS live in src/data/legs.js (`export const GROUND_STANCE = ` / `export const AIR_LEGS = `), index.html imports both on one line under <script type="module"> and declares neither; the data is unchanged (golden b642d4f2d7e25f7d); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+}
+
+// ---------- 339-344. ROADMAP M2-ENG-01i..n: more pure data tables move into src/data/ (spec run 2026-12-19 20:30) ----------
+// Measured at 0adb5f6: every table below is pure data (no name from the game in it, never reassigned or written; CPU_LEVELS10 is
+// built once at load from CPU_ANCHORS by its own loop, which moves with it). Some lines declare several names (`const A = .., B = ..`),
+// so these checks accept a name anywhere in an `export const` line. Goldens = sha1 of JSON of the listed names after boot, at 0adb5f6.
+function dataMoveL(file, names, golden) {
+  return tryVal(() => {
+    const full = path.join(__dirname, '..', file), text = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
+    const g = boot(1280, 720, { noStart: true }), hash = dataHash(g.opt('[' + names.join(', ') + ']'));
+    const imp = `import { ${names.join(', ')} } from './${file}';`, imported = html.includes('<script type="module">\n') && html.split('\n').some(l => l === imp);
+    const decl = n => new RegExp('^(export )?(const|let) (.*[,\\s])?' + n + ' = ', 'm');
+    const exported = names.every(n => decl(n).test(text) && new RegExp('^export const (.*[,\\s])?' + n + ' = ', 'm').test(text)), stillHere = names.filter(n => decl(n).test(html));
+    const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'fountain', cpuLevel: 9 } }); h.setCpu(true); let bad = 0;
+    for (let i = 0; i < 600; i++) { h.update(); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; }
+    return { inBundle: GS.files.includes(file), errors: GS.errors.length, imported, exported, stillHere, noImport: !/^\s*import\b/m.test(text), hash, golden, bad };
+  });
+}
+{
+  const R = dataMoveL('src/data/input.js', ['KEYMAP_1P', 'KEYMAPS_2P', 'PAD_LAYOUTS'], 'ee4e72e75d06b706');
+  todo('M2-ENG-01i: KEYMAP_1P, KEYMAPS_2P and PAD_LAYOUTS live in src/data/input.js, index.html imports the three on one line under <script type="module"> and declares none of them; the data is unchanged (golden ee4e72e75d06b706); a 600-update CPU match stays finite',
+    dataMoveOk(R), JSON.stringify(R));
+}
+{
+  const R = dataMoveL('src/data/moves.js', ['AIR_LANDING_LAG', 'AC_EARLY', 'THROWS'], 'a77b2abac3a71ec2');
+  todo('M2-ENG-01j: AIR_LANDING_LAG, AC_EARLY and THROWS live in src/data/moves.js, imported on one line, declared nowhere in index.html; the data is unchanged (golden a77b2abac3a71ec2); a 600-update CPU match stays finite',
+    dataMoveOk(R), JSON.stringify(R));
+}
+{
+  const R = dataMoveL('src/data/training.js', ['TRAINING_PCTS', 'TRAINING_SPEEDS', 'TRAINING_RECOVER', 'TRAINING_OOS', 'TRAINING_DI', 'TRAINING_TECH'], 'a107191c1492151b');
+  const t = tryVal(() => { const g = bootTraining('stand'); return g.opt('training') && g.opt('training').cpuMode; });
+  todo('M2-ENG-01k: the six TRAINING_ option lists live in src/data/training.js, imported on one line, declared nowhere in index.html (`const training = {` stays); the data is unchanged (golden a107191c1492151b); training mode still boots; a 600-update CPU match stays finite',
+    dataMoveOk(R) && /^const training = \{/m.test(html) && t === 'stand', JSON.stringify(Object.assign({ t }, R)));
+}
+{
+  const R = dataMoveL('src/data/songs.js', ['MUSIC_VOLS', 'MUSIC_NAMES', 'SONGS'], 'a6e1a145b39213a2');
+  todo('M2-ENG-01l: MUSIC_VOLS, MUSIC_NAMES and SONGS live in src/data/songs.js, imported on one line, declared nowhere in index.html (AUDIO / MUSIC stay); the data is unchanged (golden a6e1a145b39213a2); a 600-update CPU match stays finite',
+    dataMoveOk(R) && /^const AUDIO = /m.test(html), JSON.stringify(R));
+}
+{
+  const N = ['CPU_LEVELS', 'CPU_DD', 'DD_MIN', 'DD_COOL', 'CPU_ANCHORS', 'CPU_LEVELS10', 'CPU_HOG', 'HOG_DRIFT', 'CPU_DTCOMBO', 'DTC_LO', 'DTC_HI', 'DTC_RANGE'];
+  const R = dataMoveL('src/data/cpu.js', N, 'b510f3da52b5f3e1');
+  const lv = tryVal(() => boot().opt('CPU_LEVELS10').map(o => o.name + ':' + o.reactFrames).join(','));
+  todo('M2-ENG-01m: the CPU level tables (CPU_LEVELS .. DTC_RANGE, 12 names, with the loop that builds CPU_LEVELS10) live in src/data/cpu.js, imported on one line, declared nowhere in index.html (CPU_OOS and mulberry32 stay); the data is unchanged (golden b510f3da52b5f3e1); 10 levels Lv 1 .. Lv 10; a 600-update level-9 CPU match stays finite',
+    dataMoveOk(R) && /^const CPU_OOS = /m.test(html) && !!lv && lv.split(',').length === 10 && lv.startsWith('Lv 1:40'), JSON.stringify(Object.assign({ lv }, R)));
+}
+{
+  const R = dataMoveL('src/data/fx.js', ['FIRE_PAL', 'DARK_PAL', 'BLOOD_COLORS', 'FX_KINDS'], '1be7f0cf1386ad40');
+  todo('M2-ENG-01n: FIRE_PAL, DARK_PAL, BLOOD_COLORS and FX_KINDS live in src/data/fx.js, imported on one line, declared nowhere in index.html; the data is unchanged (golden 1be7f0cf1386ad40); a 600-update CPU match stays finite',
+    dataMoveOk(R), JSON.stringify(R));
+}
+
+// ---------- 345. ROADMAP M4-DET-03a: snapshot() / restore(snap) of the whole sim state (Harper's draft, rewritten at spec run 2026-12-19 20:30) ----------
+// Measured at 0adb5f6: no snapshot / restore exists (M4-DET-02 done-when: "snapshot / restore round-trip to an identical hash").
+// Spec (exact names): snapshot() returns plain JSON-safe data of the sim state; restore(snap) sets the sim back to it, keeping the
+// player objects (and inState / training) as the same objects, and never sharing objects with snap (snap can be restored again).
+// Test: Crane Yard, hazards on, items "veryhigh", a level 9 CPU and a scripted P1 (real keys): snapshot at update 600, run 300 updates
+// (hash h1), restore and run the same 300 inputs (h2), restore the same snapshot again (h2b: restore must not let the run change snap),
+// restore a JSON copy (h3); h1 = h2 = h2b = h3; other inputs from the same snapshot give another hash (the check is not vacuous).
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true, realKeys: true });
+    g.startMatch({ countdown: 0, settings: { stage: 'craneyard', items: 'veryhigh', hazards: true, cpuLevel: 9 } }); g.setCpu(true);
+    const snapF = g.opt('snapshot'), rest = g.opt('restore');
+    const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyI', 'KeyZ'];
+    const script = i => { const r = ((i * 2654435761) >>> 0) % 97; for (const k of K) g.keys[k] = false; if (r < 70) g.keys[K[r % K.length]] = true; if (r % 5 === 0) g.keys[K[(r >> 2) % K.length]] = true; };
+    for (let i = 0; i < 600; i++) { script(i); g.update(); }
+    const st = () => dataHash({ pl: g.players.map(q => { const o = Object.assign({}, q); delete o.s; delete o.trail; return o; }), it: g.opt('items'), pr: g.opt('projectiles'), pf: g.opt('platforms'),
+      v: g.opt('[matchFrames, frame, slowmo, countdown, matchState, itemLastF, cpuRng[0].s, cpuRng[1].s, itemRng.s]') });
+    const run = f => { for (let i = 600; i < 900; i++) { f(i); g.update(); } return st(); };
+    if (typeof snapF !== 'function' || typeof rest !== 'function') return { snapshot: typeof snapF, restore: typeof rest };
+    const p0 = g.players[0], snap = snapF(), json = JSON.stringify(snap), mf0 = g.opt('matchFrames'), live = { items: g.opt('items').length, hp: g.players.map(q => q.hp) };
+    const h1 = run(script), hp1 = g.players.map(q => q.hp);
+    rest(snap); const mfR = g.opt('matchFrames'); const h2 = run(script);
+    rest(snap); const h2b = run(script);
+    rest(JSON.parse(json)); const h3 = run(script);
+    rest(snap); const h4 = run(i => script(i + 1));
+    return { h1, h2, h2b, h3, other: h4 !== h1, mf0, mfR, same: g.players[0] === p0 && g.opt('players')[0] === p0, plain: JSON.stringify(JSON.parse(json)) === json, live, hp1 };
+  });
+  todo('M4-DET-03a: snapshot() at update 600 of a Crane Yard match (hazards, items, level 9 CPU, scripted P1) and restore(snap): the next 300 updates with the same inputs give the same state hash after each restore (also a JSON copy of snap, and snap restored twice); other inputs give another hash; restore puts matchFrames back and keeps the player objects',
+    !!R && !!R.h1 && R.h1 === R.h2 && R.h2 === R.h2b && R.h2 === R.h3 && R.other && R.mfR === R.mf0 && R.same && R.plain, JSON.stringify(R));
+}
+
+// ---------- 346. ROADMAP M2-STG-08d: a resting item / 'stop' projectile rides a moving sloped platform (seam finding, spec run 2026-12-19 20:30) ----------
+// Measured at 0adb5f6: M2-STG-08b lands items and projectiles at surfaceY(s, x), but stepPlatforms (M2-ITM-00g / M2-ENG-03g) carries
+// them only when their bottom is at the platform's left-end height `q.y - dy`, so on a moving sloped platform they are left behind.
+// Spec: the carry test compares with the surface under the object before the move: surfaceY(q, o.x + dx) - dy.
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); const S = g.opt('STAGES');
+    S.slopemove = { name: 'T', blast: S.fd.blast, main: { w: 900, ledges: [true, true] }, spawns: S.fd.spawns, plats: [{ dx: 100, dy: 60, w: 400, slope: -0.364, motion: { ax: 40, ay: 30, period: 240 } }] };
+    g.startMatch({ countdown: 0, settings: { stage: 'slopemove' } }); g.setCpu(false);
+    const T = g.platforms()[1], a = p(g, 0), sy = g.opt('surfaceY');
+    const it = g.opt('spawnItem')('capsule', T.x + 300, T.y + 300 * -0.364 - 40);
+    const q = g.opt('spawnProjectile')(a, { x: T.x + 200, y: T.y + 200 * -0.364 - 40, vx: 0, vy: 0, g: 0.5, life: 2000, r: 6, ground: 'stop' });
+    let landed = -1; for (let i = 0; i < 60 && landed < 0; i++) { g.update(); if (it.state === 'ground' && q.rest) landed = i; }
+    const offI = it.x - T.x, offQ = q.x - T.x; let maxDy = 0, maxDx = 0;
+    for (let i = 0; i < 240; i++) { g.update(); maxDy = Math.max(maxDy, Math.abs(it.y + 9 - sy(T, it.x)), Math.abs(q.y + 6 - sy(T, q.x))); maxDx = Math.max(maxDx, Math.abs(it.x - T.x - offI), Math.abs(q.x - T.x - offQ)); }
+    return { landed, maxDy: +maxDy.toFixed(3), maxDx: +maxDx.toFixed(3), state: it.state, kept: g.opt('items').includes(it) && g.opt('projectiles').includes(q), moving: !!T.motion };
+  });
+  todo('M2-STG-08d: a capsule and a "stop" projectile resting on a moving 20-degree platform (ax 40, ay 30, period 240) ride it for 240 updates: on its surface (error < 0.01) at the same offset along it (< 0.01)',
+    !!R && R.landed >= 0 && R.moving && R.kept && R.state === 'ground' && R.maxDy < 0.01 && R.maxDx < 0.01, JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -1,3 +1,12 @@
+## 2026-12-19T20:50:00-06:00 [REVIEW] spec run, reviewed 0adb5f6
+- Health OK (REVIEWER=1 tools/check.sh); tests 909/909 (TODO 0/15, every assigned / [READY] line TODO-FAIL). No DEV_RULES violations since cd67605; no rejected edit files.
+- Verified M2-STG-08b (DONE 1e91ce7): diff matches the spec's 4 blocks, no test-only code; section 324 promoted.
+- Drafts: M4-DET-03a rewritten -> Backlog 195 [READY] (proposals/done/); M2-MECH-04a rejected (proposals/rejected/: reuses the touch-only charge path; no shield cancel exists).
+- Seam: stepPlatforms' carry lines ignore surfaceY, so items / stop projectiles slide off a moving slope (section 346) -> Backlog 196 M2-STG-08d (also + 0.01 landing tolerance in projGround).
+- Roadmap: M2-STG-08 part b DONE, part d new; M2-ENG-01 parts i-n new (more data tables into src/data/); M4-DET-03 part a [READY]; M2-MECH-04 draft rejected.
+- Lanes: Benjamin = 182 M2-ENG-01d -> 183 M2-ENG-01e -> 184 M2-ENG-01f; Lucas = 181 M2-ENG-01c (open), 185 M3-UI-08c; Harper drafting (M2-MECH-04a redraft first).
+- [READY] 10/10 (new: 189-194 M2-ENG-01i..n, 195 M4-DET-03a, 196 M2-STG-08d; kept 187, 188).
+
 ## 2026-12-19T20:13:25-06:00 [IMPLEMENT] M2-STG-08b
 - Added surfaceY(s, x) helper so projectiles and items land on sloped surfaces at the correct height
 - TODO: M2-STG-08b: projectiles and items rest at surfaceY on slopes
