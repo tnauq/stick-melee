@@ -1,3 +1,8 @@
+## 2026-12-20T15:16:37-06:00 [IMPLEMENT] M2-MECH-01a
+- down + a side crouches in place (Melee); only fighters with crawl > 0 crawl at that speed
+- TODO: M2-MECH-01a: Stick / Brick crouch in place with S + D and with S + A, facing kept, p.crouching on the last 20 updates; Zip with crawl 1.2 moves 24 +-0.5 in 20 updates, crouching and low profile on all 20; the haymaker misses the crawling and crouching Zip and hits a standing one; Stick / Brick / Zip have no crawl
+- Deviation: none
+
 ## 2026-12-20T14:45:00-06:00 [REVIEW] spec run, reviewed c913f62
 - Health OK (REVIEWER=1 bash tools/check.sh: index.html + src/ 3845 lines, parses); tests 923/923, TODO 0/16 (every open and [READY] item's TODO line fails).
 - DEV_RULES violations: none (implementer 0eaef90 = new edits/M2-ENG-01k.md only; apply-edits 5e7c891; no other commits).
