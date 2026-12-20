@@ -1,3 +1,9 @@
+## 2026-12-20T06:40:00-06:00 [REVIEW] verify run, reviewed 81e1eb4
+- Health OK (REVIEWER=1 check.sh, index.html + src/ 3835 lines, no shrink); tests 917/917; no DEV_RULES violations, no rejected edit files.
+- VERIFIED: M2-ENG-01h (0cd33f4, hash b642d4f2d7e25f7d) and M2-STG-08d (4c4706b, maxDy/maxDx 0); both TODO lines promoted to check(), removed from pass-order.
+- Moved from Backlog: M2-ENG-01i -> Benjamin, M2-MECH-01a -> Lucas (anchors unique, TODO-FAIL, guards pass).
+- [READY] left: 8 (190-195, 198 + others); top-up left for the spec run.
+
 ## 2026-12-20T06:22:56-06:00 [IMPLEMENT] M2-STG-08d
 - stepPlatforms carries resting stop projectiles and ground items using pre-move surfaceY(q, o.x + dx) - dy so they follow slopes
 - projGround adds 0.01 landing tolerance for stop projectiles on slopes

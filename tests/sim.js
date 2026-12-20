@@ -9246,7 +9246,7 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
 }
 {
   const R = dataMove('src/data/legs.js', ['GROUND_STANCE', 'AIR_LEGS'], 'b642d4f2d7e25f7d', '[GROUND_STANCE, AIR_LEGS]');
-  todo('M2-ENG-01h: GROUND_STANCE and AIR_LEGS live in src/data/legs.js (`export const GROUND_STANCE = ` / `export const AIR_LEGS = `), index.html imports both on one line under <script type="module"> and declares neither; the data is unchanged (golden b642d4f2d7e25f7d); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+  check('M2-ENG-01h: GROUND_STANCE and AIR_LEGS live in src/data/legs.js (`export const GROUND_STANCE = ` / `export const AIR_LEGS = `), index.html imports both on one line under <script type="module"> and declares neither; the data is unchanged (golden b642d4f2d7e25f7d); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
 }
 
 // ---------- 339-344. ROADMAP M2-ENG-01i..n: more pure data tables move into src/data/ (spec run 2026-12-19 20:30) ----------
@@ -9347,7 +9347,7 @@ function dataMoveL(file, names, golden) {
     for (let i = 0; i < 240; i++) { g.update(); maxDy = Math.max(maxDy, Math.abs(it.y + 9 - sy(T, it.x)), Math.abs(q.y + 6 - sy(T, q.x))); maxDx = Math.max(maxDx, Math.abs(it.x - T.x - offI), Math.abs(q.x - T.x - offQ)); }
     return { landed, maxDy: +maxDy.toFixed(3), maxDx: +maxDx.toFixed(3), state: it.state, kept: g.opt('items').includes(it) && g.opt('projectiles').includes(q), moving: !!T.motion };
   });
-  todo('M2-STG-08d: a capsule and a "stop" projectile resting on a moving 20-degree platform (ax 40, ay 30, period 240) ride it for 240 updates: on its surface (error < 0.01) at the same offset along it (< 0.01)',
+  check('M2-STG-08d: a capsule and a "stop" projectile resting on a moving 20-degree platform (ax 40, ay 30, period 240) ride it for 240 updates: on its surface (error < 0.01) at the same offset along it (< 0.01)',
     !!R && R.landed >= 0 && R.moving && R.kept && R.state === 'ground' && R.maxDy < 0.01 && R.maxDx < 0.01, JSON.stringify(R));
 }
 

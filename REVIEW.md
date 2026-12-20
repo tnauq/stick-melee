@@ -1,18 +1,22 @@
 # Stick Melee Review
-Reviewed commit: 16e9b68   Review time: 2026-12-20T05:50:00-06:00   Run: verify
+Reviewed commit: 81e1eb4   Review time: 2026-12-20T06:40:00-06:00   Run: verify
 Last spec run: 03011ce
 Health: OK (index.html + src/ 3833 lines; REVIEWER=1 bash tools/check.sh OK; index.html 3718 lines after 01g at fb739fb, 3753 after 08c at 9c5bed0: no shrink)
-Tests: 915/915 (node tests/sim.js; M2-ENG-01g and M3-UI-08c promoted; TODO 0/11: every assigned / [READY] line TODO-FAIL)
+Tests: 917/917 (node tests/sim.js; M2-ENG-01h and M2-STG-08d promoted; TODO 0/9: every assigned / [READY] line TODO-FAIL)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 7/71, M3 5/64, M4 2/34, M5 1/18, P 0/10
 DEV_RULES violations since 0adb5f6: none. Commits: implementer 64a2a79 (edits/M2-ENG-01c.md), 4f3d7e9 (the implementer deleted that same file before CI processed it, "to recreate with comment", and never recreated it: not a rule break, but M2-ENG-01c stays open), 519f945 (edits/M2-ENG-01d.md, proposals/M2-MECH-04a-2.md); apply-edits c59f47b (M2-ENG-01d); state / view commits. index.html 3807 -> 3786 (the 22 attacks lines moved to src/, +1 import): no shrink beyond the moved data. No "Other commits".
 Rejected edit files: none. Drafts: proposals/M2-MECH-04a-3.md passed CI (2 anchors unique), left for the spec run.
 Seam check (0adb5f6..03011ce -- index.html = M2-ENG-01d only): `attacks` is now an imported module binding; nothing in index.html reassigns it or adds keys (grep: no `attacks =`, `attacks.x =`, `attacks[..] =`); the HITBOXES loop only writes `attacks[t].hitboxes` (a property: allowed on an imported object). Chunk drift: removing 22 lines moved chunk boundaries: Backlog 188 (AIR_LEGS is now in view/index-02.txt with GROUND_STANCE, both in one block) and 194 (FIRE_PAL is now in view/index-04.txt) rewritten; every other Backlog SEARCH text / named line still occurs once (grep -cF). Headless: KO table (section 19), the fuzzes and the 600-update CPU matches pass. New finding (not a seam, a fidelity gap): every fighter creeps at 0.35 x walk while down + a side are held (Stick 1.82 per update, state walk, not crouching); Melee has no crawl -> new Backlog 197 / 198 (M2-MECH-01a / b).
-Lanes (verify 16e9b68): Benjamin = 188 (M2-ENG-01h, After: none); Lucas = 196 (M2-STG-08d, After: none).
-Backlog: 9 [READY] (189-195, 197, 198; 188 moved into the pass). Needs spec run: top up toward 10.
+Lanes (verify 81e1eb4): Benjamin = 189 (M2-ENG-01i, After: none); Lucas = 197 (M2-MECH-01a, After: none).
+Backlog: 8 [READY] (190-195, 198; 189 and 197 moved into the pass). Needs spec run: top up toward 10.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 188 M2-ENG-01h (Benjamin) | VERIFIED: DONE 0cd33f4 | GROUND_STANCE / AIR_LEGS moved to src/data/legs.js (41 lines) + one import line, hash b642d4f2d7e25f7d, 915/915; section 338 promoted |
+| 196 M2-STG-08d (Lucas) | VERIFIED: DONE 4c4706b | carry lines use surfaceY(q, o.x + dx) - dy, projGround +0.01; maxDy 0 / maxDx 0 over 240 updates; no test-only code; section 346 promoted |
+| Backlog 189 M2-ENG-01i | MOVED -> Benjamin, After: none | section 339 TODO-FAIL; 3 SEARCH anchors once at 81e1eb4 |
+| Backlog 197 M2-MECH-01a | MOVED -> Lucas, After: none | section 347 TODO-FAIL (Stick dx 54.6); 2 SEARCH anchors once |
 | 182 M2-ENG-01d (Benjamin) | VERIFIED: DONE c59f47b | diff = the spec's 3 blocks: src/data/attacks.js = the 22 table lines with `export ` on the first only, the import line right under `<script type="module">`, the lines removed from index.html (a comment line in their place); no test-only code; section 333 promoted: hash 8e709ebd3f6bfc25 = golden, CPU match finite |
 | 181 M2-ENG-01c (Lucas) | VERIFIED: DONE 202f141 | diff = FIGHTERS table moved to src/data/fighters.js + import line; hash a06807bbfbd4e4ef; no test-only code; section 332 promoted |
 | 183 M2-ENG-01e (Benjamin) | VERIFIED: DONE 9b6f310 | HITBOXES moved to src/data/hitboxes.js, loop kept, hash ad52b215ee95cead; section 334 promoted |
