@@ -1,3 +1,10 @@
+## 2026-12-20T12:15:58-06:00 [IMPLEMENT] M2-ENG-01m
+- Moved the CPU level tables (CPU_LEVELS .. DTC_RANGE and the CPU_LEVELS10 builder loop) into src/data/cpu.js as named exports
+- Added the corresponding import under the <script type="module"> line in index.html
+- Replaced the moved block in index.html with a comment pointing to the new module
+- TODO: M2-ENG-01m: the CPU level tables live in src/data/cpu.js (hash b510f3da52b5f3e1)
+- Deviation: none
+
 ## 2026-12-20T11:17:26-06:00 [IMPLEMENT] SKIPPED M2-MECH-01a
 - SKIPPED: prior edit (with correct blocks) caused M1-TECH-01 wavedash to fail (>=60 units: stick 77->65, zip 91->78, brick 61->51 on stand/shield; similar on run). The crouch-in-place condition removes the slide that wavedash gets from down + side after airdodge landing. REVIEW notes this needs a design choice (preserve slide while airdodge landing active, or lower the guard); not a one-line fix. Also prior format used * bullets instead of - .
 
