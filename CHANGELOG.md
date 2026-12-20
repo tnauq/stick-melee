@@ -1,3 +1,8 @@
+## 2026-12-20T05:21:48-06:00 [IMPLEMENT] M2-ENG-01g
+- Move ARM_POSES and ATTACK_ARMS tables into src/data/arms.js (export) and import them
+- TODO: M2-ENG-01g: module bundled with both exports, import line present, neither table in index.html, POSE_VIEW_LIST remains, data hash 720ae921443f980a
+- Deviation: none
+
 ## 2026-12-20T05:19:00-06:00 [IMPLEMENT] M3-UI-08c
 - Add keyboard tester line (#c-keytest) on KEYS screen showing bound actions of held keys
 - TODO: M3-UI-08c: keyboard tester shows Keys: - / attack / right attack / right / - ; 2P set Keys: left attack; capture does not hold the key
