@@ -1,23 +1,3 @@
-const AIR_LEGS = {
-  jump:    { near: [70, 100], far: [20, 50] },
-  fall:    { near: [25, 35],  far: [-10, 25] },
-  helpless: { near: [8, 10], far: [-8, 10] },
-  fastfall: { near: [70, 120], far: [45, 100] },
-  hitstun: { near: [35, 60],  far: [-25, 20] },
-  ledge:   { near: [10, 30],  far: [-5, 40] },
-  nair:    { near: [80, 110], far: [-30, 20] },
-  fair:    { near: [50, 70],  far: [-15, 30] },
-  bair:    { near: [-10, 20], far: [-40, 10] },
-  dair:    { near: [60, 110], far: [50, 100], strikeNear: [5, 0], strikeFar: [-5, 0] },
-  uair:    { near: [40, 80],  far: [0, 40] },
-  nspecial:{ near: [30, 60],  far: [-20, 30] },
-  sspecial:{ near: [20, 40],  far: [-20, 30] },
-  uspecial:{ near: [60, 110], far: [10, 40] },
-  dspecial:{ near: [60, 110], far: [50, 100], strikeNear: [5, 0], strikeFar: [-5, 0] },
-};
-
-// Body tilt (degrees) and head height; shared by the sim (for foot planting) and the renderer.
-// Grounded crouch (hold down, standing still). Used by poses and by hitTest (crouching ducks high attacks).
 function isCrouched(p) {
   return p.onGround && !p.attackFrame && !p.action && !p.shielding && !p.hitstun && !!(p.input && p.input.down) && Math.abs(p.vx) < 1.5;
 }
@@ -263,3 +243,84 @@ function drawHurtboxes() {
 }
 // ---------- Poses for actions (rolls, dodges, grabs, throws, techs, ledge, charging) ----------
 // Returns { arms:{nS,nE,fS,fE}, fk:[nH,nK,fH,fK] | stance:{near,far,drop}, drop, tilt } or null.
+const SPECIAL_MOVES = new Set(['nspecial', 'sspecial', 'uspecial', 'dspecial']);
+const ease = f => f * f * (3 - 2 * f);
+function actionPose(p) {
+  const A = (nS, nE, fS, fE) => ({ nS, nE, fS, fE });
+  if (p.pending && (p.pending.charging || p.onGround)) {   // M0-INPUT-03c: the grounded light / heavy wait draws the smash wind-up from its first update
+    const W = ATTACK_ARMS[p.pending.type] || ATTACK_ARMS.fsmash;
+    const st = GROUND_STANCE[p.pending.type] || GROUND_STANCE.fsmash;
+    return { arms: A(W.wind[0], W.wind[1], W.far[0], W.far[1]), stance: st, drop: (st.windDrop || st.drop) + 3, tilt: -6 };
+  }
+  const a = p.action; if (!a) return null;
+  const f = Math.min(1, a.t / a.dur), t = p.animT;
+  const tuck = { arms: A(110, 140, 90, 140), fk: [100, 140, 80, 140] };
+  switch (a.type) {
+    case 'runbrake': return { arms: A(55, 85, 40, 95), stance: { near: 26, far: -12 }, drop: 14, tilt: 28 * p.facing };
+    case 'rebound': return { arms: A(150, 170, 135, 175), stance: { near: -6, far: -26 }, drop: 4, tilt: -16 * p.facing };   // M1-ATK-09: knocked back by the clank
+    case 'roll':
+      case 'techroll': case 'ledgeroll': {
+      const dir = a.type === 'ledgeroll' ? -a.side : a.dir;
+      const spin = a.type === 'roll' ? 1.05 : 1.15; // slight distinction so roll != techroll pose
+      return Object.assign({}, tuck, { drop: 18, pivot: -22, tilt: 360 * ease(Math.min(1, f * spin)) * dir });
+    }
+    case 'spotdodge':
+      case 'spotdodge': return { arms: A(-20, 60, -45, 60), stance: { near: 6, far: -16 }, drop: 8, tilt: -12 };
+    case 'slide': return { arms: A(-25, 40, -50, 30), stance: { near: 34, far: 14 }, drop: 24, tilt: -30 * p.facing };   // feet-first baseball slide
+    case 'airdodge':
+      case 'airdodge': return { arms: A(70, 140, 50, 140), fk: [70, 120, 40, 110], drop: 0, tilt: 0 };
+    case 'landing': return { arms: A(40, 70, -20, 60), stance: { near: 13, far: -13 }, drop: Math.min(12, 4 + a.dur * 0.35) * (1 - f * 0.5), tilt: 4 };
+    case 'shieldrelease': return { arms: A(55, 90, 45, 100), stance: { near: 14, far: -12 }, drop: 6, tilt: 2 };
+    case 'release': return { arms: A(-30, 30, -50, 30), stance: { near: 4, far: -18 }, drop: 4, tilt: -10 };
+    case 'airrelease': return { arms: A(150, 40, 120, 40), fk: [40, 70, -30, 50], drop: 0, tilt: -20 };   // thrown clear: arms up, legs tucked
+    case 'runturn': return { arms: A(-50, 30, -70, 20), stance: { near: 28, far: -10 }, drop: 12, tilt: -22 };
+    case 'respawn': return { arms: A(170, 0, -10, 20), stance: { near: 6, far: -6 }, drop: 0, tilt: 0 };   // M1-HIT-08: one arm raised on the platform
+    case 'stunned': return { arms: A(160, 20, 150, 25), stance: { near: 10, far: -10 }, drop: 2, tilt: Math.sin(t * 0.9) * 4 };   // M1-HIT-04b: arms up, fast twitch
+    case 'asleep': return { arms: A(-15, 5, -25, 10), stance: { near: 8, far: -8 }, drop: 10, tilt: 14 * p.facing + Math.sin(t * 0.05) * 3 };   // M1-HIT-04a: slumped, slow breathing sway
+    case 'frozen': return { arms: A(40, 10, -40, 10), stance: { near: 7, far: -7 }, drop: 0, tilt: 0 };   // M1-HIT-04c: stiff, no sway (inside the ice)
+    case 'buried': return { arms: A(150, 30, 130, 40), stance: { near: 4, far: -4 }, drop: 28, tilt: Math.sin(t * 0.5) * 5 };   // M1-HIT-04d: sunk to the waist, arms up, wriggling
+    case 'shieldbreak': {
+      const sway = Math.sin(t * 0.12) * 10;
+      if (!p.onGround) return { arms: A(-40, 20, -60, 30), fk: [30, 50, -20, 30], drop: 0, tilt: 15 };
+      return { arms: A(-5 + sway, 15, 5 - sway, 20), stance: { near: 9, far: -9 }, drop: 6, tilt: sway };
+    }
+    case 'dashgrab': {
+      const reach = a.t >= 10 && a.t <= 14;
+      return { arms: reach ? A(92, 0, 86, 0) : (a.t < 10 ? A(60, 60, 50, 60) : A(70, 40, 65, 40)), stance: { near: 24, far: -20 }, drop: 8, tilt: reach ? 16 : 8 };
+    }
+    case 'grab': {
+      const arms = a.t <= 6 ? A(60, 60, 50, 60) : a.t <= 10 ? A(92, 0, 86, 0) : A(70, 40, 65, 40);
+      return { arms, stance: { near: 16, far: -12 }, drop: 4, tilt: a.t > 6 && a.t <= 10 ? 10 : 4 };
+    }
+    case 'hold': return { arms: A(80, 45, 76, 45), stance: { near: 12, far: -14 }, drop: 3, tilt: 3 };
+    case 'pummel': return { arms: a.t < 6 ? A(60, 120, 76, 45) : a.t < 10 ? A(90, 0, 76, 45) : A(80, 45, 76, 45), stance: { near: 12, far: -14 }, drop: 3, tilt: a.t >= 6 && a.t < 10 ? 8 : 3 };
+    case 'throw': {
+      const k = a.kind, go = a.t >= 6;
+      if (k === 'fthrow') return { arms: go ? A(100, 0, 95, 0) : A(70, 70, 66, 70), stance: { near: 18, far: -14 }, drop: 4, tilt: go ? 12 : -4 };
+      if (k === 'bthrow') return { arms: go ? A(-100, 0, -80, 20) : A(80, 45, 76, 45), stance: { near: 12, far: -18 }, drop: 4, tilt: go ? -15 : 3 };
+      if (k === 'uthrow') return { arms: go ? A(135, 10, 130, 15) : A(60, 100, 55, 100), stance: { near: 10, far: -12 }, drop: go ? 0 : 10, tilt: go ? -10 : 4 };
+      return { arms: go ? A(25, 0, 20, 0) : A(80, 45, 76, 45), stance: { near: 16, far: -14 }, drop: go ? 10 : 3, tilt: go ? 18 : 3 };
+    }
+    case 'grabbed': {
+      const w = Math.sin(t * 0.6) * 15;
+      return { arms: A(-30 + w, 30, -60 - w, 30), fk: [15 + w * 0.6, 30, -10 - w * 0.6, 25], drop: 0, tilt: 8 };
+    }
+    case 'ceiltech': return Object.assign({}, tuck, { drop: 2, pivot: 20, tilt: -360 * Math.min(1, a.t / 12) * p.facing });
+    case 'tech': case 'walltech': return Object.assign({}, tuck, { drop: 12, pivot: -22, tilt: 360 * Math.min(1, a.t / 12) * p.facing });
+    case 'knockdown': return { arms: A(10, 10, -10, 10), fk: [5, 0, -5, 0], drop: 34, tilt: -90 * p.facing };
+    case 'jabreset': { const e = ease(Math.min(1, f * 1.4)); return { arms: A(-40, 20, -60, 30), fk: [10 + 40 * (1 - e), 10 + 70 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
+    case 'getupattack': { const hw = actionData(p, 'getupattack').hitWin, kick = a.t >= hw[0] && a.t <= hw[1]; return { arms: A(-60, 20, 150, 30), fk: kick ? [95, 0, -95, 0] : [30, 90, -20, 70], drop: kick ? 26 : 30, tilt: -60 * p.facing }; }
+    case 'getup': { const e = ease(f); return { arms: A(60, 90, 40, 90), fk: [10 + 50 * (1 - e), 10 + 90 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
+    case 'ledgejump': return { arms: A(170, 10, 150, 20), fk: [60, 100, 10, 30], drop: 0, tilt: -6 };
+    case 'ledgegetup': return { arms: A(130 - 90 * f, 30 + 30 * f, 120 - 90 * f, 30 + 30 * f), fk: [70 * (1 - f) + 10, 110 * (1 - f) + 10, 20, 60 * (1 - f) + 10], drop: 0, tilt: -10 * (1 - f) };
+    case 'ledgeattack': {
+          const hw = a.hitWin || [25, 34];   // the kick is drawn from 3 frames before the hit window to its end
+          if (a.t < hw[0] - 3) return { arms: A(130 - 80 * f, 30, 120 - 80 * f, 30), fk: [70 * (1 - f * 1.5) + 10, 100, 20, 50], drop: 0, tilt: -8 };
+          const kick = a.t <= hw[1];
+      return { arms: A(-30, 40, -50, 40), fk: kick ? [85, 0, -10, 20] : [40, 60, -10, 20], drop: 0, tilt: kick ? -14 : 0 };
+    }
+  }
+  return null;
+}
+
+// M1-HIT-07: a player in hitlag after being hit shakes sideways (presentation only); harder hits shake more
