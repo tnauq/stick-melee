@@ -1,3 +1,9 @@
+## 2026-12-20T10:45:00-06:00 [REVIEW] verify run, reviewed 8b81942
+- Health OK (index.html + src/ 3842 lines, no violations); tests 921/921 after promotion.
+- VERIFIED M2-ENG-01q (a4c9e51): action tables moved unchanged, golden 4216432242e755aa; promoted to check(), pass-order line dropped.
+- No rejected edit files this window; lanes not empty (Benjamin: M2-ENG-01m; Lucas: M2-MECH-01a / 01b / M4-DET-03a), no Backlog items moved; [READY] 10 left.
+- Left for spec run: M2-MECH-01a (rejected twice, wavedash M1-TECH-01).
+
 ## 2026-12-20T10:17:22-06:00 [IMPLEMENT] M2-ENG-01q
 - moved RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES and ACTIONS to src/data/actions.js
 - TODO: M2-ENG-01q: the action data (RUNTURN_FRAMES etc) lives in src/data/actions.js

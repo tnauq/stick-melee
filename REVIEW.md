@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: 9ae8f89   Review time: 2026-12-20T09:40:00-06:00   Run: verify
+Reviewed commit: 8b81942   Review time: 2026-12-20T10:45:00-06:00   Run: verify
 Last spec run: 0124956
-Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 3840 lines; index.html 3664 lines at 8008166, only the 01j table lines moved to src/data/moves.js; no violations)
-Tests: 920/920 (node tests/sim.js; M2-ENG-01j promoted; TODO 0/15 on the remaining assigned / [READY] lines)
+Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 3842 lines; a4c9e51 moved only the 01q action table to src/data/actions.js; no violations)
+Tests: 921/921 (node tests/sim.js; M2-ENG-01q promoted; TODO 0/14 on the remaining assigned / [READY] lines)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 7/71, M3 5/64, M4 2/34, M5 1/18, P 0/10 (M2-ENG-01 parts count as one item until the split is done)
 DEV_RULES violations since 81e1eb4: none. Commits: implementer 6bf9cbe (edits/M2-ENG-01i.md), 444c7e1 (edits/M2-MECH-01a.md + proposals/M2-MECH-04a-3.md, new files only); apply-edits e14fdd3 / b7b031f (M2-ENG-01i applied), e1e07cd (M2-MECH-01a rejected); state / view commits. No "Other commits", nothing under .github/, tests/, tools/ or ROADMAP.md touched by the implementer.
 Rejected edit files: edits/rejected/20261220-142744-M2-MECH-01a.md: CI "second section must be 'CHANGELOG:' followed by '- ' bullet lines" (the file used `* `). Its 2 blocks match the spec exactly: resubmit unchanged with a `- ` bullet (first rejection for this reason; no spec change). Drafts: proposals/M2-MECH-04a-3.md rejected by CI twice (anchor 1 written from memory with `...`; anchor 2 in the wrong chunk): third failed draft of this item, so the reviewer wrote it (Backlog 199).
@@ -12,6 +12,7 @@ Lanes (spec run 0124956): see "Changes" below. Backlog: 10 [READY].
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 202 M2-ENG-01q (Benjamin) | VERIFIED: DONE a4c9e51 | diff = 4 tables removed from index.html, 1 import line + comment; src/data/actions.js 40 lines; golden 4216432242e755aa matches; no test-only code; section 352 promoted to check |
 | 189 M2-ENG-01i (Benjamin) | VERIFIED: DONE e14fdd3 | diff = the 3 blocks: src/data/input.js = KEYMAP_1P / KEYMAPS_2P / PAD_LAYOUTS lines with `export ` on each declaration, one import line, 2 comment lines in index.html; hash ee4e72e75d06b706 = golden; no test-only code; section 339 promoted |
 | 190 M2-ENG-01j (Benjamin) | VERIFIED: DONE 8008166 | diff = 3 table moves to src/data/moves.js (exported) + 1 import line + comment; data hash a77b2abac3a71ec2 = golden; no test-only code; section 340 promoted to check(), removed from pass-order.txt |
 | 197 M2-MECH-01a (Lucas) | REJECTED by CI (2nd time): NEEDS SPEC RUN | edits/rejected/20261220-152257-M2-MECH-01a-2.md: blocks applied as specced, but M1-TECH-01 wavedash fails (>= 60 units): stick 77->65, zip 91->78, brick 61->51 (all stand/shield; run 100->87, 114->101, 83->73). The crouch-in-place branch (`!(inp.down && !p.s.crawl)`) removes the slide that the wavedash gets from down + side after landing. Fix needs a design choice (keep the wavedash slide while an air dodge landing is active, or lower the guard); not a one-line fix |

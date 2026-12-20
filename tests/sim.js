@@ -9427,7 +9427,7 @@ function dataMoveL(file, names, golden) {
 }
 {
   const R = dataMoveL('src/data/actions.js', ['RUNTURN_FRAMES', 'TURN_FRAMES', 'PIVOT_FRAMES', 'ACTIONS'], '4216432242e755aa');
-  todo('M2-ENG-01q: RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES and ACTIONS live in src/data/actions.js, imported on one line, declared nowhere in index.html (GROUND_ONLY_ACTIONS and actionData stay); the data is unchanged (golden 4216432242e755aa); a 600-update CPU match stays finite',
+  check('M2-ENG-01q: RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES and ACTIONS live in src/data/actions.js, imported on one line, declared nowhere in index.html (GROUND_ONLY_ACTIONS and actionData stay); the data is unchanged (golden 4216432242e755aa); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^const GROUND_ONLY_ACTIONS = /m.test(html) && /^function actionData\(/m.test(html), JSON.stringify(R));
 }
 {
