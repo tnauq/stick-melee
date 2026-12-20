@@ -13,3 +13,5 @@ function restartMatch() {
 <<<<<<< ANCHOR view/index-09.txt
 let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0, lastFlashF = -999;   // lastFlashF: the frame of the last full-screen flash (M3-A11Y-02a)
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-20T05:18:01-06:00 OK (2 anchors unique, M4-DET-03b is TODO)
