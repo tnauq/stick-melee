@@ -8951,7 +8951,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     for (let i = 0; i < 6; i++) { g.tapBtn('m-items'); labels.push(g.el('m-items').textContent); vals.push(g.settings.items); }
     const mi = g.opt('MENU_ITEMS').menu; return { labels, vals, order: mi.indexOf('m-items') === mi.indexOf('m-hazards') + 1, html: /<button id="m-hazards"><\/button><button id="m-items"><\/button>/.test(html) };
   });
-  todo('M2-ITM-00f: m-items reads "Items: Off" by default and taps cycle verylow, low, medium, high, veryhigh, off with labels Very low / Low / Medium / High / Very high / Off; MENU_ITEMS.menu has it right after m-hazards; the markup puts it after m-hazards',
+  check('M2-ITM-00f: m-items reads "Items: Off" by default and taps cycle verylow, low, medium, high, veryhigh, off with labels Very low / Low / Medium / High / Very high / Off; MENU_ITEMS.menu has it right after m-hazards; the markup puts it after m-hazards',
     !!R && R.labels.join('|') === 'Items: Off|Items: Very low|Items: Low|Items: Medium|Items: High|Items: Very high|Items: Off' && R.vals.slice(1).join(' ') === 'verylow low medium high veryhigh off' && R.order && R.html, JSON.stringify(R));
 }
 

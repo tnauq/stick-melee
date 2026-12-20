@@ -1,3 +1,9 @@
+## 2026-12-19T18:40:00-06:00 [REVIEW] verify run, reviewed 6ee4f9e
+- Health OK (REVIEWER=1 tools/check.sh; index.html 3810 lines, unchanged by the apply commit's size class); tests 905/905.
+- VERIFIED M2-ITM-00f (5bdd0df): 4 blocks as specced, no test-only code; section 320 promoted to check(), pass-order line dropped, ROADMAP status updated.
+- No rejected edit files. Moved Backlog 176 (M2-ITM-00g) to Benjamin (anchor once, section 327 TODO-FAIL); Lucas keeps M3-UI-08b (open).
+- [READY] left: 9. Drafts (proposals/M4-DET-03a.md) wait for the spec run.
+
 ## 2026-12-19T18:18:44-06:00 [IMPLEMENT] M2-ITM-00f
 - Added m-items button to Stage row, cycles settings.items via ITEM_FREQ, updates label in refreshMenu, inserted into MENU_ITEMS.menu.
 - TODO: M2-ITM-00f: Items button present, cycles Off/Very low/Low/Medium/High/Very high, label matches; m-hazards still works.
