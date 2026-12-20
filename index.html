@@ -91,6 +91,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
   <div class="desc" id="c-warn"></div>
   <div class="desc" id="c-padtest"></div>
+  <div class="desc" id="c-keytest"></div>
   <div class="row"><button id="c-shieldT"></button><button id="c-chargeT"></button><button id="c-autoLC"></button><button id="c-paddz" style="min-width:0"></button></div>
   <div class="row"><button id="c-save" style="min-width:0">Save file</button><button id="c-load" style="min-width:0">Load file</button><button id="c-quality" style="min-width:0"></button><button id="c-reset">Reset</button><button id="c-back">Back</button></div>
   <input type="file" id="c-file" accept=".json,application/json" style="display:none">
@@ -1357,6 +1358,7 @@ function refreshControls() {
     if (el && el.classList) el.classList.toggle('hidden', !use);
     if (el && use) el.textContent = bindCapture === a ? a + (pad ? ': press a pad button (Start cancels)' : ': press a key (Esc cancels)') : a + ': ' + (((pad ? activePadMap() : activeKeymap(bindSet))[a] || []).join(' ') || '-');
   }
+  showKeyTest();   // M3-UI-08c
   $('c-warn').textContent = bindingConflicts(bindSet).length ? 'Conflict: ' + bindingConflicts(bindSet).join(', ') : '';
   $('c-paddz').textContent = 'Deadzone: ' + Math.round((settings.padDeadzone ?? STICK.deadzone) * 100) + '%';   // M3-UI-08b
   $('c-quality').textContent = 'Quality: ' + ({ high: 'High', low: 'Low', auto: 'Auto' }[settings.quality] || 'High');   // M3-ART-04b
@@ -3328,6 +3330,11 @@ function padTestText() {   // M3-UI-08a (exact name): per connected pad, the gam
     out.push('Pad ' + (i + 1) + ': ' + (acts.length ? [...new Set(acts)].join(' ') : '-') + ' | stick ' + f(ax[0]) + ' ' + f(ax[1]) + ' | C ' + f(ax[2]) + ' ' + f(ax[3])); });
   return out.length ? out.join(' / ') : 'No pad';
 }
+function keyTestText() {   // M3-UI-08c (exact name): the bound action of every key held now, in the set the KEYS screen edits (Pad set: the 1P keys)
+  const km = activeKeymap(bindSet === 'pad' ? '1p' : bindSet), acts = BIND_ACTIONS.filter(a => (km[a] || []).some(k => keys[k]));
+  return 'Keys: ' + (acts.length ? acts.join(' ') : '-');
+}
+function showKeyTest() { const el = document.getElementById('c-keytest'); if (el) el.textContent = keyTestText(); }   // M3-UI-08c
 function pollPadButtons() {
   if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
   const pads = navigator.getGamepads();
@@ -3719,6 +3726,7 @@ const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA'
 document.addEventListener('keydown', e => {
   SFX.unlock(); MUSIC.unlock();
   if (controlsOpen) {
+    if (!bindCapture && e.code !== 'Escape') { keys[e.code] = true; showKeyTest(); }   // M3-UI-08c: the keyboard tester sees held keys (not a key being captured, never Escape)
     if (bindCapture && bindSet === 'pad') { if (e.code === 'Escape') { bindCapture = null; refreshControls(); } }   // M1-INP-02e: a pad row waits for a pad button; only Escape cancels
     else if (bindCapture) { if (e.code !== 'Escape') { settings.bindings = settings.bindings || {}; settings.bindings[bindSet] = Object.assign({}, settings.bindings[bindSet], { [bindCapture]: [e.code] }); saveSettings(); } bindCapture = null; refreshControls(); }
     else if (e.code === 'Escape') { controlsOpen = false; show('controls', false); show('menu', true); }
@@ -3735,7 +3743,7 @@ document.addEventListener('keydown', e => {
   keys[e.code] = true;
   if (GAME_KEYS.has(e.code)) e.preventDefault();
 });
-document.addEventListener('keyup', e => { keys[e.code] = false; });
+document.addEventListener('keyup', e => { keys[e.code] = false; if (controlsOpen) showKeyTest(); });   // M3-UI-08c
 window.addEventListener('blur', () => {
   for (let k in keys) keys[k] = false;
   touch.shield = false; touch.attack = false; touch.special = false; touch.grab = false; touch.jump = false;

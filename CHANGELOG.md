@@ -1,3 +1,8 @@
+## 2026-12-20T05:19:00-06:00 [IMPLEMENT] M3-UI-08c
+- Add keyboard tester line (#c-keytest) on KEYS screen showing bound actions of held keys
+- TODO: M3-UI-08c: keyboard tester shows Keys: - / attack / right attack / right / - ; 2P set Keys: left attack; capture does not hold the key
+- Deviation: none
+
 ## 2026-12-20T04:45:00-06:00 [REVIEW] verify run, reviewed b38ab35
 - Health OK (index.html + src/ 3823 lines); no DEV_RULES violations (6b6693c by apply-edits; the rest are state / edits commits).
 - Tests 913/913 (TODO 0/13).
