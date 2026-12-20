@@ -15,3 +15,5 @@ Edit sites: controlPlayer pending block (view/index-06.txt), startAttack or atkD
 <<<<<<< ANCHOR view/index-07.txt
 const CHARGE_MAX = 60, CHARGE_HOLD = 0, CHARGE_BONUS = 0.367; // Melee: full charge = 1.367x damage, up to 60 frames
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-19T19:16:07-06:00 OK (2 anchors unique, M2-MECH-04a is TODO)
