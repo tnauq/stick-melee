@@ -9267,7 +9267,7 @@ function dataMoveL(file, names, golden) {
 }
 {
   const R = dataMoveL('src/data/input.js', ['KEYMAP_1P', 'KEYMAPS_2P', 'PAD_LAYOUTS'], 'ee4e72e75d06b706');
-  todo('M2-ENG-01i: KEYMAP_1P, KEYMAPS_2P and PAD_LAYOUTS live in src/data/input.js, index.html imports the three on one line under <script type="module"> and declares none of them; the data is unchanged (golden ee4e72e75d06b706); a 600-update CPU match stays finite',
+  check('M2-ENG-01i: KEYMAP_1P, KEYMAPS_2P and PAD_LAYOUTS live in src/data/input.js, index.html imports the three on one line under <script type="module"> and declares none of them; the data is unchanged (golden ee4e72e75d06b706); a 600-update CPU match stays finite',
     dataMoveOk(R), JSON.stringify(R));
 }
 {
@@ -9290,8 +9290,8 @@ function dataMoveL(file, names, golden) {
   const N = ['CPU_LEVELS', 'CPU_DD', 'DD_MIN', 'DD_COOL', 'CPU_ANCHORS', 'CPU_LEVELS10', 'CPU_HOG', 'HOG_DRIFT', 'CPU_DTCOMBO', 'DTC_LO', 'DTC_HI', 'DTC_RANGE'];
   const R = dataMoveL('src/data/cpu.js', N, 'b510f3da52b5f3e1');
   const lv = tryVal(() => boot().opt('CPU_LEVELS10').map(o => o.name + ':' + o.reactFrames).join(','));
-  todo('M2-ENG-01m: the CPU level tables (CPU_LEVELS .. DTC_RANGE, 12 names, with the loop that builds CPU_LEVELS10) live in src/data/cpu.js, imported on one line, declared nowhere in index.html (CPU_OOS and mulberry32 stay); the data is unchanged (golden b510f3da52b5f3e1); 10 levels Lv 1 .. Lv 10; a 600-update level-9 CPU match stays finite',
-    dataMoveOk(R) && /^const CPU_OOS = /m.test(html) && !!lv && lv.split(',').length === 10 && lv.startsWith('Lv 1:40'), JSON.stringify(Object.assign({ lv }, R)));
+  todo('M2-ENG-01m: the CPU level tables (CPU_LEVELS .. DTC_RANGE, 12 names, with the loop that builds CPU_LEVELS10) live in src/data/cpu.js, imported on one line, declared nowhere in index.html (mulberry32 stays; CPU_OOS may move with M2-ENG-01o); the data is unchanged (golden b510f3da52b5f3e1); 10 levels Lv 1 .. Lv 10; a 600-update level-9 CPU match stays finite',
+    dataMoveOk(R) && /^function mulberry32\(/m.test(html) && !!lv && lv.split(',').length === 10 && lv.startsWith('Lv 1:40'), JSON.stringify(Object.assign({ lv }, R)));
 }
 {
   const R = dataMoveL('src/data/fx.js', ['FIRE_PAL', 'DARK_PAL', 'BLOOD_COLORS', 'FX_KINDS'], '1be7f0cf1386ad40');
@@ -9407,6 +9407,94 @@ function dataMoveL(file, names, golden) {
   });
   todo('M2-MECH-01b: STATES has \'crawl\' right after \'crouch\'; a Zip with crawl 1.2 holding S + D is in state crawl on updates 15-29, crouch before the side is held (update 9) and again 20 updates after it is let go (update 49); Stick (no crawl) never reads crawl',
     !!R && R.list && R.crawl && R.still === 'crouch' && R.end === 'crouch' && R.stickCrawl === 0, JSON.stringify(R));
+}
+
+// ---------- 350-356. ROADMAP M2-ENG-01 parts o-u: more pure data into src/data/ (spec run 2026-12-20 08:30) ----------
+// Measured at 0124956: these tables are still declared in index.html; nothing in index.html reassigns them or writes their fields
+// (grep: no `STICK.x =`, `ACTIONS.x =`, `ITEM_THROW.x =`, `CPU_..[i] =`). Goldens = dataHash of the listed names at 0124956.
+// 01r and 01p may share a module with an earlier part through a second import line from the same file (tools/game-source.js loads
+// each module once and accepts several import lines from it).
+{
+  const N = ['CPU_OOS', 'OOS_GRAB_LEFT', 'OOS_GRAB_X', 'CPU_WDOOS', 'CPU_TECHCHASE', 'TC_GAP', 'CPU_LCANCEL', 'COMBO_DI_KB', 'CPU_EDGEAIR', 'EDGEAIR_T', 'EDGEAIR_X', 'LEDGE_COVER_X', 'CPU_LPUNISH', 'LEDGE_PUNISH_X'];
+  const R = dataMoveL('src/data/cpu-dice.js', N, 'd12e60c1756cea69');
+  todo('M2-ENG-01o: the CPU dice tables CPU_OOS .. LEDGE_PUNISH_X (14 names on 8 lines) live in src/data/cpu-dice.js, imported on one line, declared nowhere in index.html (mulberry32, cpuOosGrab, cpuLevelNum stay); the data is unchanged (golden d12e60c1756cea69); a 600-update level-9 CPU match stays finite',
+    dataMoveOk(R) && /^function mulberry32\(/m.test(html) && /^function cpuOosGrab\(/m.test(html) && /^function cpuLevelNum\(/m.test(html), JSON.stringify(R));
+}
+{
+  const R = dataMoveL('src/data/thresholds.js', ['STICK', 'SHIELD_DROP_Y'], '018270fb0c077720');
+  todo('M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js, imported on one line, declared nowhere in index.html (sampleP1Input stays); the data is unchanged (golden 018270fb0c077720); a 600-update CPU match stays finite',
+    dataMoveOk(R) && /^function sampleP1Input\(/m.test(html), JSON.stringify(R));
+}
+{
+  const R = dataMoveL('src/data/actions.js', ['RUNTURN_FRAMES', 'TURN_FRAMES', 'PIVOT_FRAMES', 'ACTIONS'], '4216432242e755aa');
+  todo('M2-ENG-01q: RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES and ACTIONS live in src/data/actions.js, imported on one line, declared nowhere in index.html (GROUND_ONLY_ACTIONS and actionData stay); the data is unchanged (golden 4216432242e755aa); a 600-update CPU match stays finite',
+    dataMoveOk(R) && /^const GROUND_ONLY_ACTIONS = /m.test(html) && /^function actionData\(/m.test(html), JSON.stringify(R));
+}
+{
+  const N = ['ITEM_CATCH_R', 'ITEM_PICK_R', 'ITEM_THROW', 'ITEM_LIFE', 'ITEM_BLINK', 'ITEM_MAX', 'ITEM_GRAV', 'ITEM_FALL'];
+  const R = dataMoveL('src/data/items.js', N, '505b2aa425ccfaa0');
+  const keep = tryVal(() => { const t = fs.readFileSync(path.join(__dirname, '..', 'src/data/items.js'), 'utf8'); return /^export const ITEM_FREQ = /m.test(t) && /^export const ITEM_TYPES = /m.test(t); });
+  todo('M2-ENG-01r: the item constants ITEM_CATCH_R .. ITEM_FALL (8 names on 5 lines) are appended to src/data/items.js (ITEM_FREQ / ITEM_TYPES stay there), imported on a second import line from it, declared nowhere in index.html (throwItem, heldItem, `let items` stay); the data is unchanged (golden 505b2aa425ccfaa0); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && /^function throwItem\(/m.test(html) && /^let items = /m.test(html), JSON.stringify(Object.assign({ keep }, R)));
+}
+{
+  const R = dataMoveL('src/data/save.js', ['SAVE_KEYS', 'SETTINGS_DEFAULTS', 'SAVE_STATS', 'PROFILE_MAX'], '097994ae9b2a9c94');
+  todo('M2-ENG-01s: SAVE_KEYS, SETTINGS_DEFAULTS, SAVE_STATS and PROFILE_MAX live in src/data/save.js, imported on one line, declared nowhere in index.html (`const settings = ` and sanitizeSettings stay); the data is unchanged (golden 097994ae9b2a9c94); a 600-update CPU match stays finite',
+    dataMoveOk(R) && /^const settings = Object\.assign\(\{\}, SETTINGS_DEFAULTS\);/m.test(html) && /^function sanitizeSettings\(/m.test(html), JSON.stringify(R));
+}
+{
+  const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], '942553fe939f9457');
+  todo('M2-ENG-01t: MENU_ITEMS and VOL_STEPS live in src/data/menus.js, imported on one line, declared nowhere in index.html (menuSel and the m-sound bindTap stay); the data is unchanged (golden 942553fe939f9457); a 600-update CPU match stays finite',
+    dataMoveOk(R) && /^let menuSel = 0/m.test(html) && /^bindTap\('m-sound'/m.test(html), JSON.stringify(R));
+}
+{
+  const R = dataMoveL('src/data/stages.js', ['RESPAWN_POINTS'], 'e9bd25d9c2eb51aa');
+  const keep = tryVal(() => /^export const STAGES = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/stages.js'), 'utf8')));
+  todo('M2-ENG-01u: RESPAWN_POINTS is appended to src/data/stages.js (STAGES stays there), imported on a second import line from it, declared nowhere in index.html (respawn stays); the data is unchanged (golden e9bd25d9c2eb51aa); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && /^function respawn\(/m.test(html), JSON.stringify(Object.assign({ keep }, R)));
+}
+
+// ---------- 349. ROADMAP M2-MECH-04a: charge storage for a special (spec run 2026-12-20 08:30) ----------
+// Measured at 0124956: no move can store a charge (no `charge` data is read; keyboard / pad B starts the special on the press and it
+// fires at once). Melee (Samus charge shot, DK giant punch): B starts the charge, B need not be held; shield / roll / spot dodge / jump
+// or leaving the ground store the level reached and end the charge; a full charge stores itself; B during the charge fires at the
+// current level; B with a stored charge fires it at once and empties the store. Spec: move data `charge: { max, store: true }` plus
+// `chargeFrame`; p.storedCharge (updates charged, 0..max); the shot's chargeMult = 1 + CHARGE_BONUS x level / max. Test move: Stick's
+// nspecial given chargeFrame 4 and charge { max: 60, store: true } (real keys: KeyK = B, KeyL = shield, KeyI = jump).
+{
+  const R = tryVal(() => {
+    const mk = store => { const g = boot(1280, 720, { realKeys: true });
+      if (store) g.FIGHTERS.stick.moves = Object.assign({}, g.FIGHTERS.stick.moves, { nspecial: { chargeFrame: 4, charge: { max: 60, store: true } } });
+      g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'battlefield' } }); g.setCpu(false); ground(g);
+      const a = p(g, 0); a.x = 600; a.facing = 1; p(g, 1).x = 1150; return { g, a }; };
+    const tap = (g, k) => { g.keys[k] = true; g.update(); g.keys[k] = false; };
+    const idle = (g, n) => { for (let i = 0; i < n; i++) g.update(); };
+    const startCharge = (g, a) => { tap(g, 'KeyK'); for (let i = 0; i < 20; i++) { if (a.pending && a.pending.store) return i; g.update(); } return -1; };
+    const fire = (g, a) => { g.keys.KeyK = true; g.update(); g.keys.KeyK = false; return { type: a.attackType, mult: +(a.chargeMult || 0).toFixed(4), store: a.storedCharge || 0 }; };
+    const out = {};
+    // shield stores, the next B fires the stored level, the store empties
+    { const { g, a } = mk(true); out.wait = startCharge(g, a); idle(g, 29); g.keys.KeyL = true; g.update(); out.shStore = a.storedCharge; out.shPending = !!a.pending;
+      let sh = 0; for (let i = 0; i < 3; i++) { if (a.shielding) sh++; g.update(); } out.shielded = sh > 0; g.keys.KeyL = false; idle(g, 30);
+      out.shFire = fire(g, a); idle(g, 60); out.again = startCharge(g, a) >= 0 ? a.pending.c : -1; }
+    // a full charge stores itself (60) and frees the player; B fires at x1.367
+    { const { g, a } = mk(true); startCharge(g, a); idle(g, 75); out.full = { store: a.storedCharge, pending: !!a.pending, free: !a.attackType }; out.fullFire = fire(g, a); }
+    // B during the charge fires at the current level and stores nothing
+    { const { g, a } = mk(true); startCharge(g, a); idle(g, 19); out.bFire = fire(g, a); }
+    // jump stores and jumps
+    { const { g, a } = mk(true); startCharge(g, a); idle(g, 19); g.keys.KeyI = true; g.update(); out.jStore = a.storedCharge; let up = 0;
+      for (let i = 0; i < 8; i++) { if (a.jumpsquat > 0 || !a.onGround) up++; g.update(); } g.keys.KeyI = false; out.jumped = up > 0; }
+    // guard: an nspecial without charge data never charges and fires at x1
+    { const { g, a } = mk(false); tap(g, 'KeyK'); let st = 0; for (let i = 0; i < 30; i++) { if (a.pending && a.pending.store) st++; if (a.attackType === 'nspecial' && a.chargeMult !== 1) st += 100; g.update(); } out.plain = st; }
+    return out;
+  });
+  const near = (v, t, e) => typeof v === 'number' && Math.abs(v - t) <= e, B = 0.367;
+  todo('M2-MECH-04a: a special with charge { max: 60, store: true } charges on a B tap (pending.store within 20 updates); shield after 30 updates stores 29-31 and shields; the next B fires nspecial at chargeMult 1 + CHARGE_BONUS x stored / 60 and empties the store (a new charge starts from 0); a full charge stores 60 and frees the player, then B fires at 1.367; B after 20 updates fires at about 1.122 and stores nothing; jump after 20 updates stores 19-21 and jumps',
+    !!R && R.wait >= 0 && R.wait <= 8 && R.shStore >= 29 && R.shStore <= 31 && !R.shPending && R.shielded
+      && R.shFire.type === 'nspecial' && near(R.shFire.mult, 1 + B * R.shStore / 60, 0.0015) && R.shFire.store === 0 && R.again === 1
+      && R.full.store === 60 && !R.full.pending && R.full.free && R.fullFire.type === 'nspecial' && near(R.fullFire.mult, 1 + B, 0.0015)
+      && R.bFire.type === 'nspecial' && near(R.bFire.mult, 1 + B * 20 / 60, B / 60 + 0.0015) && R.bFire.store === 0
+      && R.jStore >= 19 && R.jStore <= 21 && R.jumped, JSON.stringify(R));
+  check('M2-MECH-04a (guard): an nspecial with no charge data never enters a stored charge and fires at chargeMult 1 (keyboard B on the press)', !!R && R.plain === 0, JSON.stringify(R && R.plain));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

@@ -1,3 +1,15 @@
+## 2026-12-20T08:34:00-06:00 [REVIEW] spec run, reviewed 0124956
+- Health OK (REVIEWER=1 tools/check.sh OK; index.html + src/ 3838 lines, no shrink beyond moved data). Tests 919/919, TODO 0/16 (every assigned / [READY] line TODO-FAIL).
+- Violations: none (implementer commits 6bf9cbe, 444c7e1 add new edits/ / proposals/ files only; no Other commits).
+- Verified: M2-ENG-01i DONE e14fdd3 (exact move to src/data/input.js, golden ee4e72e75d06b706; section 339 promoted; pass-order line dropped).
+- Rejected edit files: edits/rejected/20261220-142744-M2-MECH-01a.md (CHANGELOG bullet `* ` instead of `- `; blocks match the spec): 197 stays with Lucas, resubmit with `- `.
+- Drafts: proposals/M2-MECH-04a-3.md rejected by CI twice (anchors from memory / wrong chunk), third failed draft: the reviewer wrote M2-MECH-04a itself (Backlog 199, section 349, GDD deviations row "Charge storage").
+- Seams 03011ce..0124956 (01h, 08d, 01i): no reassignment of imported tables, no new finding; KO table and fuzzes pass. Stale chunk names in Backlog 190 / 192-195 / 197 fixed (index-07 -> 06, 09 -> 08, 10 -> 09, 12 -> 11, 06 -> 05).
+- Tests: new sections 349 (M2-MECH-04a, TODO + guard check), 350-356 (M2-ENG-01o..u data moves, goldens at 0124956); section 343 (01m) now requires mulberry32 to stay instead of CPU_OOS (01o moves it).
+- Roadmap: M2-ENG-01 ASSIGNED 0124956 (part i DONE; new parts o-u), M2-MECH-01 / M4-DET-03 ASSIGNED 0124956, M2-MECH-04 part a [READY].
+- Assigned: Benjamin = M2-ENG-01j -> M2-ENG-01q -> M2-ENG-01m; Lucas = M2-MECH-01a -> M2-MECH-01b, M4-DET-03a; Harper = drafting (M2-MECH-01c, M4-DET-03b, M2-MECH-04b, M2-STG-08c, M2-ENG-01v).
+- [READY] 10/10 (new this run: 199, 200, 201, 203, 204, 205, 206).
+
 ## 2026-12-20T08:26:36-06:00 [IMPLEMENT] M2-ENG-01i
 - Moved KEYMAP_1P, KEYMAPS_2P and PAD_LAYOUTS into src/data/input.js (export const)
 - Added import { KEYMAP_1P, KEYMAPS_2P, PAD_LAYOUTS } from './src/data/input.js'; under the module script
