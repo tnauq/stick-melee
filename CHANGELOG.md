@@ -1,3 +1,8 @@
+## 2026-12-19T20:13:25-06:00 [IMPLEMENT] M2-STG-08b
+- Added surfaceY(s, x) helper so projectiles and items land on sloped surfaces at the correct height
+- TODO: M2-STG-08b: projectiles and items rest at surfaceY on slopes
+- Deviation: none
+
 ## 2026-12-19T19:45:00-06:00 [REVIEW] verify run, reviewed a16d0fb
 - Health OK (index.html 3806 lines, check.sh OK); tests 908/908, TODO 0/8 after promotion.
 - Verified: M2-ITM-00g (9c571f1, one-line stepPlatforms item ride, sec 327) and M3-UI-08b (3f75936, c-paddz / padDeadzone, sec 330); both promoted to check(), pass-order lines dropped, ROADMAP statuses set.
