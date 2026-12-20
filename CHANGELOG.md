@@ -1,3 +1,10 @@
+## 2026-12-20T02:20:37-06:00 [IMPLEMENT] M2-ENG-01d
+- Moved attacks table into src/data/attacks.js as export const attacks
+- Added import under module script in index.html
+- Replaced inline declaration with comment
+- TODO: M2-ENG-01d: hash 8e709ebd3f6bfc25; sections 19 / 75 unchanged
+- Deviation: none
+
 ## 2026-12-19T20:50:00-06:00 [REVIEW] spec run, reviewed 0adb5f6
 - Health OK (REVIEWER=1 tools/check.sh); tests 909/909 (TODO 0/15, every assigned / [READY] line TODO-FAIL). No DEV_RULES violations since cd67605; no rejected edit files.
 - Verified M2-STG-08b (DONE 1e91ce7): diff matches the spec's 4 blocks, no test-only code; section 324 promoted.
