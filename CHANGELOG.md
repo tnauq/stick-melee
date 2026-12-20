@@ -1,3 +1,9 @@
+## 2026-12-20T13:15:18-06:00 [IMPLEMENT] SKIPPED M2-MECH-01a
+- Tried to implement crawl crouch-in-place per spec, but previous applications broke M1-TECH-01 wavedash (>=60 units from stand/shield/run).
+- The crouch-in-place branch removes the slide that wavedash gets from down + side after landing.
+- REVIEW.md notes NEEDS SPEC RUN: fix needs a design choice (keep the wavedash slide while an air dodge landing is active, or lower the guard); not a one-line fix.
+- Deviation: none (cannot proceed without updated spec)
+
 ## 2026-12-20T12:45:00-06:00 [REVIEW] verify run, reviewed e9e702a
 - Health OK (index.html + src/ 3592 lines, no violations); tests 922/922 after promotion.
 - Verified M2-ENG-01m (281d2dd): CPU tables moved to src/data/cpu.js, golden b510f3da52b5f3e1; section 343 promoted to check(), dropped from pass-order.txt, ROADMAP status updated.
