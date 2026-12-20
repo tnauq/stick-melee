@@ -1,7 +1,9 @@
 ITEM: M2-ENG-01f
 CHANGELOG:
-- Moved ITEM_FREQ and ITEM_TYPES to src/data/items.js as exported constants; imported under <script type="module">; replaced in index.html with comment
-- TODO: M2-ENG-01f: hash 32fb843ecfcd235a, sections 313 / 316-320 keep passing
+- moved ITEM_FREQ and ITEM_TYPES into src/data/items.js with export
+- added import in index.html under script type=module
+- replaced the two const lines in index.html with a comment
+- TODO: M2-ENG-01f: hash 32fb843ecfcd235a, imported, not declared in index.html, CPU match finite
 - Deviation: none
 FILE: src/data/items.js
 <<<<<<< SEARCH
@@ -12,8 +14,16 @@ export const ITEM_TYPES = { capsule: { r: 9, dmg: 6, bkb: 20, kbg: 60 } };   // 
 FILE: index.html
 <<<<<<< SEARCH
 <script type="module">
+import { FIGHTERS } from './src/data/fighters.js';
+import { HITBOXES } from './src/data/hitboxes.js';
+import { attacks } from './src/data/attacks.js';
+import { STAGES } from './src/data/stages.js';
 =======
 <script type="module">
+import { FIGHTERS } from './src/data/fighters.js';
+import { HITBOXES } from './src/data/hitboxes.js';
+import { attacks } from './src/data/attacks.js';
+import { STAGES } from './src/data/stages.js';
 import { ITEM_FREQ, ITEM_TYPES } from './src/data/items.js';
 >>>>>>> REPLACE
 <<<<<<< SEARCH
