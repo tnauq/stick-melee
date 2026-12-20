@@ -51,7 +51,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <div class="row"><span class="lbl">CPU</span><button id="m-p2"></button></div>
   <div class="desc" id="m-p2d"></div>
   <div class="row"><span class="lbl">CPU level</span><button id="m-lvl"></button></div>
-  <div class="row"><span class="lbl">Stage</span><button id="m-stage"></button><button id="m-hazards"></button></div>
+  <div class="row"><span class="lbl">Stage</span><button id="m-stage"></button><button id="m-hazards"></button><button id="m-items"></button></div>
   <div class="row"><span class="lbl">Blood</span><button id="m-blood"></button></div>
   <div class="row"><span class="lbl">Sound</span><button id="m-sound"></button><button id="m-music"></button></div>
   <div class="row"><span class="lbl">Screen</span><button id="m-flash"></button><button id="m-shake"></button></div>

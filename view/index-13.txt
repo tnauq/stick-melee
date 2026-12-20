@@ -1,5 +1,5 @@
 const MENU_ITEMS = {
-  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-hazards', 'm-blood', 'm-sound', 'm-music', 'm-flash', 'm-shake', 'm-pad', 'm-controls', 'm-start', 'm-training'],
+  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-hazards', 'm-items', 'm-blood', 'm-sound', 'm-music', 'm-flash', 'm-shake', 'm-pad', 'm-controls', 'm-start', 'm-training'],
   paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
   controls: ['c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-shieldT', 'c-chargeT', 'c-autoLC', 'c-save', 'c-load', 'c-quality', 'c-reset', 'c-back'],   // M1-INP-02e: the pad-bindable rows (any set) M3-A11Y-04d
@@ -64,6 +64,7 @@ function refreshMenu() {
   $('m-ver').textContent = 'v' + VERSION;   // M4-REL-05a
   $('m-stage').textContent = (STAGES[settings.stage] || STAGES.battlefield).name;
   $('m-hazards').textContent = 'Hazards: ' + (settings.hazards ? 'On' : 'Off');   // M2-STG-03c
+  $('m-items').textContent = 'Items: ' + ({ off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[settings.items] || 'Off');   // M2-ITM-00f
   $('m-players').textContent = settings.players === 2 ? '2 Players' : '1 vs CPU';
   $('m-blood').textContent = settings.blood ? 'On' : 'Off';
   $('m-sound').textContent = 'SFX: ' + (settings.sound ? settings.vol.sfx : 0) + '%';   // M3-AUD-04b
@@ -136,6 +137,7 @@ bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_V
 bindTap('m-flash', () => { settings.flashes = cycle(['normal', 'reduced', 'off'], flashMode()); settings.reduceFlash = false; });   // M3-A11Y-02b: the old flag is replaced by the choice
 bindTap('m-shake', () => { settings.shake = cycle([100, 50, 0], settings.shake == null ? 100 : settings.shake); });
 bindTap('m-hazards', () => { settings.hazards = !settings.hazards; });   // M2-STG-03c (bindTap refreshes the menu and saves)
+bindTap('m-items', () => { settings.items = cycle(Object.keys(ITEM_FREQ), settings.items || 'off'); });   // M2-ITM-00f
 bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
 bindTap('m-controls', () => { controlsOpen = true; bindCapture = null; show('menu', false); show('controls', true); refreshControls(); });
 BIND_ACTIONS.forEach(a => bindTap('c-' + a, () => { bindCapture = a; refreshControls(); }));

@@ -16,8 +16,8 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 | `index-10.txt` | 2617-2867 | simEvents:2617, PRESENT:2618, emit:2619, FX_KINDS:2620, presentEvents:2621, cpuBlankInput:2637, cpuStick:2638, cpuThink:2639, CLANK_RANGE:2829, clankCheck:2830 |
 | `index-11.txt` | 2868-3148 | stepPlatforms:2868, stepWind:2878, wreckingBall:2884, hazardHits:2890, simStep:2895 |
 | `index-12.txt` | 3149-3444 | drawStar:3149, drawEffects:3155, drawTrail:3179, drawHandFx:3196, pctColor:3216, drawHudPanel:3221, goFlash:3236, TIME_LIMIT:3237, matchFrames:3238, update:3240, fmtClock:3242, drawClock:3249, render:3264, restartMatch:3356, lastTime:3374, goShown:3375, accumulator:3376, MAX_STEPS_PER_FRAME:3377, step:3379, prevStart:3380, padTestText:3381, pollPadButtons:3389 |
-| `index-13.txt` | 3445-3708 | MENU_ITEMS:3445, menuSel:3451, menuItems:3452, markMenuSel:3456, loop:3462, isTouch:3489, padConnected:3490, show:3502, refreshMenu:3503, cycle:3519, startMatch:3521, openMenu:3539, trainingReset:3545, togglePause:3552, showOver:3556, TAP:3564, bindTap:3565, VOL_STEPS:3577, loadSaveText:3592, stick:3677, joy:3678 |
-| `index-14.txt` | 3709-3801 | endJoy:3709, czone:3721, czId:3722, endCz:3746, bindButton:3757, GAME_KEYS:3773 |
+| `index-13.txt` | 3445-3710 | MENU_ITEMS:3445, menuSel:3451, menuItems:3452, markMenuSel:3456, loop:3462, isTouch:3489, padConnected:3490, show:3502, refreshMenu:3503, cycle:3520, startMatch:3522, openMenu:3540, trainingReset:3546, togglePause:3553, showOver:3557, TAP:3565, bindTap:3566, VOL_STEPS:3578, loadSaveText:3594, stick:3679, joy:3680 |
+| `index-14.txt` | 3711-3803 | endJoy:3711, czone:3723, czId:3724, endCz:3748, bindButton:3759, GAME_KEYS:3775 |
 
 ## `src/data/stages.js` (9 lines; edit it with a `FILE: src/data/stages.js` line, edits/README.md)
 
