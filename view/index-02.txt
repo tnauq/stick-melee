@@ -161,47 +161,7 @@ function drawArm(shoulderY, S, E, color, joints) {
 // On the ground, feet are planted with 2-bone IK; in the air, legs use fixed FK poses.
 const THIGH = 21, SHIN = 21;
 const clampK = k => Math.max(0, Math.min(150, k));
-// Ground stances: foot positions (forward-positive x, hip-relative) + how far the hips drop.
-const GROUND_STANCE = {
-  idle:    { near: 11, far: -11, drop: 0 },
-  crouch:  { near: 15, far: -15, drop: 20 },   // low enough to duck the head-height haymaker
-  shield:  { near: 13, far: -12, drop: 4 },
-  hitstun: { near: 6,  far: -16, drop: 4 },
-  jumpsquat: { near: 12, far: -10, drop: 9 },
-  turn:    { near: 3, far: -5, drop: 2 },     // M1-ART-01b: feet together mid-turn
-  moonwalk: { near: -8, far: 16, drop: 3 },   // M1-ART-01b: near foot sliding back, far foot ahead
-  land:    { near: 13, far: -13, drop: 8 },
-  jab:     { near: 13, far: -11, drop: 2 },
-  ftilt:   { near: 24, far: -18, drop: 5 },                       // long lunge stance
-  utilt:   { near: 14, far: -12, drop: 0, windDrop: 14 },          // uppercut: sink low, then rise through the punch
-  dtilt:   { near: 36, far: -6, drop: 22, sweep: [-10, 36] },   // leg sweep: near foot sweeps along the floor
-  fsmash:  { near: 20, far: -19, drop: 2 },
-  usmash:  { near: 12, far: -12, drop: 0, windDrop: 10 },
-  dashatk: { near: 21, far: -17, drop: 6 },
-  dsmash:  { near: 18, far: -18, drop: 10 },
-  nspecial:{ near: 16, far: -14, drop: 4 },
-  sspecial:{ near: 19, far: -15, drop: 4 },
-  uspecial:{ near: 10, far: -10, drop: 8 },
-  dspecial:{ near: 15, far: -15, drop: 12 },
-};
-// Air poses (FK): near [H, K], far [H, K]. Attacks may define wind/strike.
-const AIR_LEGS = {
-  jump:    { near: [70, 100], far: [20, 50] },
-  fall:    { near: [25, 35],  far: [-10, 25] },
-  helpless: { near: [8, 10], far: [-8, 10] },
-  fastfall: { near: [70, 120], far: [45, 100] },
-  hitstun: { near: [35, 60],  far: [-25, 20] },
-  ledge:   { near: [10, 30],  far: [-5, 40] },
-  nair:    { near: [80, 110], far: [-30, 20] },
-  fair:    { near: [50, 70],  far: [-15, 30] },
-  bair:    { near: [-10, 20], far: [-40, 10] },
-  dair:    { near: [60, 110], far: [50, 100], strikeNear: [5, 0], strikeFar: [-5, 0] },
-  uair:    { near: [40, 80],  far: [0, 40] },
-  nspecial:{ near: [30, 60],  far: [-20, 30] },
-  sspecial:{ near: [20, 40],  far: [-20, 30] },
-  uspecial:{ near: [60, 110], far: [10, 40] },
-  dspecial:{ near: [60, 110], far: [50, 100], strikeNear: [5, 0], strikeFar: [-5, 0] },
-};
+// M2-ENG-01h: the leg pose data (GROUND_STANCE, AIR_LEGS) lives in src/data/legs.js
 
 // Body tilt (degrees) and head height; shared by the sim (for foot planting) and the renderer.
 // Grounded crouch (hold down, standing still). Used by poses and by hitTest (crouching ducks high attacks).
@@ -250,3 +210,69 @@ function solveLeg(tx, ty) {
 }
 
 // Facing-local foot target for a world-relative offset (forward-positive fx, fy down), undoing body tilt.
+function plantFoot(p, tiltDeg, fx, fy) {
+  const th = tiltDeg * Math.PI / 180;
+  const wx = fx * p.facing, wy = fy;
+  const rx = wx * Math.cos(th) + wy * Math.sin(th);
+  const ry = -wx * Math.sin(th) + wy * Math.cos(th);
+  return solveLeg(rx * p.facing, ry);
+}
+
+function legTarget(p) {
+  const t = p.animT;
+  const bp = bodyPose(p);
+  const fk = L => ({ nH: L.near[0], nK: L.near[1], fH: L.far[0], fK: L.far[1], drop: 0 });
+  const ap = actionPose(p);
+  if (ap) {
+    if (ap.fk || !p.onGround) { const F = ap.fk || [25, 35, -10, 25]; return { nH: F[0], nK: F[1], fH: F[2], fK: F[3], drop: ap.drop || 0 }; }
+    const drop = ap.drop || 0, floor = 40 - drop;
+    const n = plantFoot(p, bp.tilt, ap.stance.near, floor), f = plantFoot(p, bp.tilt, ap.stance.far, floor);
+    return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
+  }
+  if (p.ledge) return fk(AIR_LEGS.ledge);
+  if (!p.onGround) {
+    if (p.tumble) { const ph = t * 0.3; return { nH: Math.sin(ph) * 60, nK: 70 + Math.sin(ph * 1.4) * 30, fH: Math.sin(ph + 2) * 60, fK: 70 + Math.sin(ph * 1.4 + 2) * 30, drop: 0 }; }
+    if (p.attackFrame > 0 && AIR_LEGS[p.attackType]) {
+      const L = AIR_LEGS[p.attackType], atk = atkData(p);
+      if (L.strikeNear && p.attackFrame > atk.startup && p.attackFrame <= atk.startup + atk.active + 4)
+        return { nH: L.strikeNear[0], nK: L.strikeNear[1], fH: L.strikeFar[0], fK: L.strikeFar[1], drop: 0, snap: true };
+      return fk(L);
+    }
+    if (p.hitstun > 0) return fk(AIR_LEGS.hitstun);
+    if (p.helpless) return fk(AIR_LEGS.helpless);
+    if (p.fastFalling) return fk(AIR_LEGS.fastfall);
+    return fk(p.vy < 0 ? AIR_LEGS.jump : AIR_LEGS.fall);
+  }
+  // Grounded: plant both feet on the floor (y = 40 below the hip, raised by the hip drop).
+  let st = GROUND_STANCE.idle, drop = 0, nearLift = 0, farLift = 0, nearX, farX;
+  const atkStance = p.attackFrame > 0 && GROUND_STANCE[p.attackType];
+  if (atkStance) {
+    st = atkStance; drop = st.drop;
+    if (st.windDrop && p.attackFrame <= atkData(p).startup) drop = st.windDrop;
+    if (st.sweep) {   // foot travels from sweep[0] to sweep[1] across the active frames
+      const atk = atkData(p), k = Math.max(0, Math.min(1, (p.attackFrame - atk.startup) / Math.max(1, atk.active)));
+      st = { near: st.sweep[0] + (st.sweep[1] - st.sweep[0]) * ease(k), far: st.far };
+    }
+  } else if (p.hitstun > 0) { st = GROUND_STANCE.hitstun; drop = st.drop; }
+  else if (p.jumpsquat > 0) { st = GROUND_STANCE.jumpsquat; drop = st.drop; }
+  else if (p.moonT > 0) { st = GROUND_STANCE.moonwalk; drop = st.drop; }   // M1-ART-01b
+  else if (p.turnT > 0) { st = GROUND_STANCE.turn; drop = st.drop; }
+  else if (p.landT > 0) { st = GROUND_STANCE.land; drop = st.drop * p.landT / 4; }
+  else if (p.shielding) { st = GROUND_STANCE.shield; drop = st.drop; }
+  else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop * Math.min(1, (p.crouchT || SQUAT_FRAMES) / SQUAT_FRAMES); }   // M1-MOV-05a: squat lowers over 3 frames
+  else if (p.standT > 0 && Math.abs(p.vx) <= 0.5) { st = GROUND_STANCE.crouch; drop = st.drop * p.standT / (STANDUP_FRAMES + 1); }   // M1-MOV-05a: stand-up rises over 6 frames
+  nearX = st.near; farX = st.far;
+  if (!p.attackFrame && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0 && !(p.moonT > 0)) {   // M1-ART-01b: the moonwalk keeps its stance (it slides backward faster than 1.5)
+    // Run cycle: feet stride +/-22, the swinging foot lifts up to 12.
+    const ph = t * 0.185;
+    nearX = Math.sin(ph) * 22; farX = Math.sin(ph + Math.PI) * 22;
+    nearLift = Math.max(0, Math.cos(ph)) * 12; farLift = Math.max(0, Math.cos(ph + Math.PI)) * 12;
+    drop = 6; // hips low enough that a full stride still reaches the floor
+  }
+  const floor = 40 - drop;
+  const n = plantFoot(p, bp.tilt, nearX, floor - nearLift);
+  const f = plantFoot(p, bp.tilt, farX, floor - farLift);
+  return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
+}
+
+// Called once per sim frame, after hitstop (so legs freeze on impact too).

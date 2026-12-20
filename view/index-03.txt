@@ -1,69 +1,3 @@
-function plantFoot(p, tiltDeg, fx, fy) {
-  const th = tiltDeg * Math.PI / 180;
-  const wx = fx * p.facing, wy = fy;
-  const rx = wx * Math.cos(th) + wy * Math.sin(th);
-  const ry = -wx * Math.sin(th) + wy * Math.cos(th);
-  return solveLeg(rx * p.facing, ry);
-}
-
-function legTarget(p) {
-  const t = p.animT;
-  const bp = bodyPose(p);
-  const fk = L => ({ nH: L.near[0], nK: L.near[1], fH: L.far[0], fK: L.far[1], drop: 0 });
-  const ap = actionPose(p);
-  if (ap) {
-    if (ap.fk || !p.onGround) { const F = ap.fk || [25, 35, -10, 25]; return { nH: F[0], nK: F[1], fH: F[2], fK: F[3], drop: ap.drop || 0 }; }
-    const drop = ap.drop || 0, floor = 40 - drop;
-    const n = plantFoot(p, bp.tilt, ap.stance.near, floor), f = plantFoot(p, bp.tilt, ap.stance.far, floor);
-    return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
-  }
-  if (p.ledge) return fk(AIR_LEGS.ledge);
-  if (!p.onGround) {
-    if (p.tumble) { const ph = t * 0.3; return { nH: Math.sin(ph) * 60, nK: 70 + Math.sin(ph * 1.4) * 30, fH: Math.sin(ph + 2) * 60, fK: 70 + Math.sin(ph * 1.4 + 2) * 30, drop: 0 }; }
-    if (p.attackFrame > 0 && AIR_LEGS[p.attackType]) {
-      const L = AIR_LEGS[p.attackType], atk = atkData(p);
-      if (L.strikeNear && p.attackFrame > atk.startup && p.attackFrame <= atk.startup + atk.active + 4)
-        return { nH: L.strikeNear[0], nK: L.strikeNear[1], fH: L.strikeFar[0], fK: L.strikeFar[1], drop: 0, snap: true };
-      return fk(L);
-    }
-    if (p.hitstun > 0) return fk(AIR_LEGS.hitstun);
-    if (p.helpless) return fk(AIR_LEGS.helpless);
-    if (p.fastFalling) return fk(AIR_LEGS.fastfall);
-    return fk(p.vy < 0 ? AIR_LEGS.jump : AIR_LEGS.fall);
-  }
-  // Grounded: plant both feet on the floor (y = 40 below the hip, raised by the hip drop).
-  let st = GROUND_STANCE.idle, drop = 0, nearLift = 0, farLift = 0, nearX, farX;
-  const atkStance = p.attackFrame > 0 && GROUND_STANCE[p.attackType];
-  if (atkStance) {
-    st = atkStance; drop = st.drop;
-    if (st.windDrop && p.attackFrame <= atkData(p).startup) drop = st.windDrop;
-    if (st.sweep) {   // foot travels from sweep[0] to sweep[1] across the active frames
-      const atk = atkData(p), k = Math.max(0, Math.min(1, (p.attackFrame - atk.startup) / Math.max(1, atk.active)));
-      st = { near: st.sweep[0] + (st.sweep[1] - st.sweep[0]) * ease(k), far: st.far };
-    }
-  } else if (p.hitstun > 0) { st = GROUND_STANCE.hitstun; drop = st.drop; }
-  else if (p.jumpsquat > 0) { st = GROUND_STANCE.jumpsquat; drop = st.drop; }
-  else if (p.moonT > 0) { st = GROUND_STANCE.moonwalk; drop = st.drop; }   // M1-ART-01b
-  else if (p.turnT > 0) { st = GROUND_STANCE.turn; drop = st.drop; }
-  else if (p.landT > 0) { st = GROUND_STANCE.land; drop = st.drop * p.landT / 4; }
-  else if (p.shielding) { st = GROUND_STANCE.shield; drop = st.drop; }
-  else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop * Math.min(1, (p.crouchT || SQUAT_FRAMES) / SQUAT_FRAMES); }   // M1-MOV-05a: squat lowers over 3 frames
-  else if (p.standT > 0 && Math.abs(p.vx) <= 0.5) { st = GROUND_STANCE.crouch; drop = st.drop * p.standT / (STANDUP_FRAMES + 1); }   // M1-MOV-05a: stand-up rises over 6 frames
-  nearX = st.near; farX = st.far;
-  if (!p.attackFrame && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0 && !(p.moonT > 0)) {   // M1-ART-01b: the moonwalk keeps its stance (it slides backward faster than 1.5)
-    // Run cycle: feet stride +/-22, the swinging foot lifts up to 12.
-    const ph = t * 0.185;
-    nearX = Math.sin(ph) * 22; farX = Math.sin(ph + Math.PI) * 22;
-    nearLift = Math.max(0, Math.cos(ph)) * 12; farLift = Math.max(0, Math.cos(ph + Math.PI)) * 12;
-    drop = 6; // hips low enough that a full stride still reaches the floor
-  }
-  const floor = 40 - drop;
-  const n = plantFoot(p, bp.tilt, nearX, floor - nearLift);
-  const f = plantFoot(p, bp.tilt, farX, floor - farLift);
-  return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
-}
-
-// Called once per sim frame, after hitstop (so legs freeze on impact too).
 function updateLegs(p) {
   if (p.onGround && !p.wasGround) p.landT = 4;
   else if (p.landT > 0) p.landT--;
@@ -279,3 +213,135 @@ function actionPose(p) {
 }
 
 // M1-HIT-07: a player in hitlag after being hit shakes sideways (presentation only); harder hits shake more
+function hitlagShake(p) {
+  if (!(p.hitstop > 0 && p.hitstun > 0)) return 0;
+  const amp = Math.min(6, 1.5 + (p.lastKB || 0) / 40);
+  return (p.hitstop % 2 ? 1 : -1) * amp;
+}
+function drawStick(p) {
+
+  const t = p.animT;
+  const hurt = p.hitstun > 0;
+  const bp = bodyPose(p);
+  const bodyTilt = bp.tilt, headY = bp.headY;
+  const leg = p.leg || { nH: 15, nK: 5, fH: -15, fK: 5, drop: 0 };
+
+  const arm = p.arm || { nS: 15, nE: 30, fS: -10, fE: 30 };
+  const shoulderY = headY + 28;
+  const joints = poseViewer >= 0;
+
+  if (p.action && p.action.type === 'respawn') { ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = p.color; ctx.fillRect(p.x - 30, p.y + 40, 60, 6); ctx.restore(); }   // M1-HIT-08: the respawn platform under the feet
+  const col = p.flash > 0 && flashMode() !== 'off' ? '#ffffff' : p.color;   // M3-A11Y-02b: no white body with flashes off
+  const shakeX = (p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0) + (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0) + hitlagShake(p);
+  ctx.save();
+  if (isIntangible(p) || p.invincible > 0) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
+  ctx.translate(p.x + shakeX, p.y + leg.drop);
+  if (p.flash > 0 && flashMode() === 'off') { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -20, 36, 0, Math.PI * 2); ctx.stroke(); }   // the flash as a ring around the body
+  // Rolls spin around the torso (pivot), everything else around the hips.
+  if (bp.pivot) ctx.translate(0, bp.pivot);
+  ctx.rotate(bodyTilt * Math.PI / 180);
+  if (bp.pivot) ctx.translate(0, -bp.pivot);
+  ctx.scale(p.facing, 1);
+  const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
+  ctx.lineWidth = LW;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+
+  // Zip's scarf trails behind the head
+  if (look === 'scarf') {
+    const wave = Math.sin(t * 0.35) * 4, trail = Math.min(18, 8 + Math.abs(p.vx) * 1.6);
+    ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.moveTo(-4, headY + 9); ctx.quadraticCurveTo(-trail * 0.6, headY + 6 + wave, -trail - 6, headY + 10 - wave); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(-4, headY + 9); ctx.quadraticCurveTo(-trail * 0.5, headY + 14 - wave, -trail, headY + 18 + wave); ctx.stroke();
+    ctx.lineWidth = LW;
+  }
+
+  // Far limbs behind the body, 25% darker
+  drawLeg(leg.fH, leg.fK, shade(col, 0.75), joints);
+  drawArm(shoulderY, arm.fS, arm.fE, shade(col, 0.75), joints);
+
+  ctx.strokeStyle = col;
+  ctx.fillStyle = col;
+  // Head (Brick has a square head)
+  ctx.beginPath();
+  if (look === 'square') { const r = HR; ctx.moveTo(-r + 4, headY - r); ctx.arcTo(r, headY - r, r, headY + r, 4); ctx.arcTo(r, headY + r, -r, headY + r, 4); ctx.arcTo(-r, headY + r, -r, headY - r, 4); ctx.arcTo(-r, headY - r, r, headY - r, 4); }
+  else ctx.arc(0, headY, HR, 0, Math.PI * 2);
+  ctx.fill();
+  // Eyes
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(-5.5, headY - 1.5, 2.8, 0, Math.PI * 2);
+  ctx.arc(5.5, headY - 1.5, 2.8, 0, Math.PI * 2);
+  ctx.fill();
+
+  if (p.hp > 40 || hurt) {
+    ctx.strokeStyle = '#f33';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-6, headY + 6);
+    ctx.lineTo(6, headY + 6);
+    ctx.stroke();
+    ctx.lineWidth = LW;
+  }
+
+  // Body
+  ctx.strokeStyle = col;
+  ctx.beginPath();
+  ctx.moveTo(0, headY + 15);
+  ctx.lineTo(0, 0);
+  ctx.stroke();
+
+  // Near leg in front
+  drawLeg(leg.nH, leg.nK, col, joints);
+
+  // Near arm in front
+  drawArm(shoulderY, arm.nS, arm.nE, col, joints);
+  if (p.zap && p.hitstop > 0 && p.hitstun > 0 && Math.floor(p.hitstop / 2) % 2 === 0) {   // M1-ART-02b: electric skeleton flicker (Melee)
+    ctx.strokeStyle = '#fffde0'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, headY + 15); ctx.lineTo(0, 0); for (let r = 0; r < 3; r++) { ctx.moveTo(-6, headY + 20 + r * 6); ctx.lineTo(6, headY + 20 + r * 6); } ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, headY, HR * 0.6, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = LW;
+  }
+  ctx.restore();
+
+  // Shield bubble (world space, not rotated): shrinks and reddens as shield HP drops
+  if (p.shielding || p.shieldStun > 0) {
+    const hpF = Math.max(0, p.shieldHP / SHIELD_MAX);
+    const size = shieldRadius(p) + Math.sin(t * 0.2) * 1.5;   // M1-DEF-01a
+    const sc = shieldCentre(p);   // M1-DEF-02b: draw the bubble where the sim puts it
+    const r = Math.round(255 * (1 - hpF)), gC = Math.round(200 + 55 * hpF);
+    ctx.save();
+    const la = 1 - 0.5 * shieldLight(p);   // M1-ART-03: a light shield is paler
+    ctx.fillStyle = `rgba(${r}, ${gC}, 255, ${0.22 * la})`;
+    ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 120, 120, 0.9)' : `rgba(${r}, ${gC}, 255, ${0.75 * la})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(sc.x, sc.y, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    if (p.powershieldT > 0) {
+      const f = p.powershieldT / 12;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.5 * f) + ')';
+      ctx.beginPath(); ctx.arc(sc.x, sc.y, size, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e8fbff';
+      ctx.globalAlpha = f;
+      ctx.lineWidth = 2;
+      const ringR = size + (12 - p.powershieldT) * 3;
+      ctx.beginPath(); ctx.arc(sc.x, sc.y, ringR, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+    // M1-ART-02a: status effect visuals (shapes, not colour only)
+    const st = p.action ? p.action.type : null;
+    if (st === 'asleep') { ctx.save(); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px monospace'; for (let i = 0; i < 3; i++) { const k = (t * 0.02 + i / 3) % 1; ctx.globalAlpha = 1 - k; ctx.fillText('Z', p.x + 14 + k * 16, p.y - 70 + leg.drop - k * 30); } ctx.restore(); }
+    if (st === 'frozen') { ctx.save(); ctx.fillStyle = 'rgba(191, 239, 255, 0.35)'; ctx.strokeStyle = '#bfefff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(p.x - 24, p.y - 80 + leg.drop, 48, 120); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if (st === 'stunned') { ctx.save(); ctx.fillStyle = '#fff7a0'; for (let i = 0; i < 4; i++) { const a = t * 0.3 + i * Math.PI / 2; ctx.fillRect(p.x + Math.cos(a) * 16 - 1.5, p.y - 72 + leg.drop + Math.sin(a) * 5 - 1.5, 3, 3); } ctx.restore(); }
+    if (st === 'buried') { ctx.save(); ctx.fillStyle = '#6b4a2b'; ctx.fillRect(p.x - 28, p.y + 34, 56, 8); ctx.restore(); }
+  // Dizzy stars after a shield break
+  if (p.action && p.action.type === 'shieldbreak') {
+    for (let i = 0; i < 3; i++) {
+      const a = t * 0.12 + i * Math.PI * 2 / 3;
+      drawStar(p.x + Math.cos(a) * 20, p.y - 72 + leg.drop + Math.sin(a) * 6, 5, t * 0.2, '#ffe36e', 0.9);
+    }
+  }
+
+}
+
+// Attack reach multiplier: scales every horizontal/distance range below (vertical tolerances unchanged).

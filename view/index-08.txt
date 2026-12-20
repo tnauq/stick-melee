@@ -1,251 +1,254 @@
-function endHitstun(p) { p.hitstun = 0; p.tumble = false; }   // M1-ENG-02e: the hit family's exit (exact name)
-function onLand(p, was) {
-  p.djRise = false;
-  p.ledgeInvUsed = false;
-  if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
-  if (was.tumble) {
-    const fastApproach = p.cpu && p.cpu.delay && p.cpu.delay.length && Math.abs((p.cpu.delay[0].x || 0) - p.x) < 80;
-    const cpuTech = isCpu(p) && cpuRand(p) < cpuLv().tech * (p.cpu && p.cpu.frames > (cpuLv().reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);
-        const tt = gameMode === 'training' && isCpu(p) ? training.tech : 'cpu';   // M1-CPU-10a: the training Tech option replaces the roll
-        if (tt !== 'cpu') {
-          p.hitstun = 0; p.techT = 0;
-          if (tt === 'none') { p.vx *= 0.3; startAction(p, 'knockdown'); emit('shake', 3); return; }
-          const d = tt === 'left' ? -1 : tt === 'right' ? 1 : 0;
-          if (d) startAction(p, 'techroll', { dir: d }); else startAction(p, 'tech');
-          emit('sfx', 'tech'); emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });
-          return;
-        }
-        if (p.stats) p.stats.techTry++;   // M3-STAT-01d: a tumble landing (the training Tech option returned above)
-        if (p.techT > 0 || cpuTech) {
-          if (p.stats) p.stats.techOk++;   // M3-STAT-01d: teched (tech or tech roll)
-      const human = !isCpu(p);   // in 2-player versus P2 tech-rolls with its own stick
-      const dir = human ? Math.sign((p.input && p.input.move) || 0) : (cpuTech ? [-1, 0, 1][Math.floor(cpuRand(p) * 3)] : 0);
-      p.hitstun = 0; p.techT = 0;
-      if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
-      emit('sfx', 'tech');
-      emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });   // M4-DET-02b
-    } else {
-      p.hitstun = 0; p.vx *= 0.3;
-      startAction(p, 'knockdown');
-      emit('shake', 3);   // M4-DET-02a
+function writeProfiles() { try { localStorage.setItem(SAVE_KEYS.profiles, JSON.stringify(profiles)); storageFull = false; } catch (e) { storageFull = true; } }   // M3-SAVE-01c (exact name)
+// CPU levels
+const CPU_LEVELS = [
+  { name: 'Easy',   aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35, di: false },
+  { name: 'Normal', aggro: 1.0, tech: 0.5,  grab: 0.15, shield: 1.0, recoverFail: 0,    di: false },
+  { name: 'Hard',   aggro: 1.7, tech: 0.9,  grab: 0.3,  shield: 1.4, recoverFail: 0,    di: true },
+];
+const CPU_DD = [0, 0, 0, 0, 0, 0, 0.4, 0.55, 0.7, 0.85], DD_MIN = 40, DD_COOL = 90;   // M1-CPU-04b: dash-dance dice by level, shortest window, cooldown in updates (estimates, GDD deviations)
+const CPU_ANCHORS = [
+  { aggro: 0.3, tech: 0.05, grab: 0.02, shield: 0.3, recoverFail: 0.5 },
+  { aggro: 0.5, tech: 0.15, grab: 0.04, shield: 0.5, recoverFail: 0.35 },
+  { aggro: 1.0, tech: 0.5,  grab: 0.15, shield: 1.0, recoverFail: 0 },
+  { aggro: 1.7, tech: 0.9,  grab: 0.3,  shield: 1.4, recoverFail: 0 },
+  { aggro: 2.2, tech: 1.0,  grab: 0.4,  shield: 1.6, recoverFail: 0 },
+];
+const CPU_LEVELS10 = [];
+const CPU_HOG = [0, 0, 0, 0, 0, 0.3, 0.45, 0.6, 0.75, 0.9], HOG_DRIFT = 12;   // M1-CPU-06a: hog dice per opponent recovery by level; updates of drift back after running off (estimates, GDD deviations)
+const CPU_DTCOMBO = [0, 0, 0, 0, 0, 0, 0, 0, 0.6, 0.9], DTC_LO = 25, DTC_HI = 50, DTC_RANGE = { stick: { stick: 50, brick: -1, zip: 75 }, brick: { stick: -1, brick: -1, zip: 40 }, zip: { stick: 50, brick: 55, zip: 75 } };   // M1-CPU-07b: down-throw follow-up dice per grab by level; target percent range (estimates, GDD deviations) M1-CPU-07c: DTC_RANGE[thrower][victim] = highest percent
+for (let n = 1; n <= 10; n++) {
+  const anchors = [1,2,5,8,10];
+  let lo = 1, hi = 10, aLo = CPU_ANCHORS[0], aHi = CPU_ANCHORS[4];
+  for (let i = 0; i < anchors.length - 1; i++) {
+    if (n >= anchors[i] && n <= anchors[i+1]) {
+      lo = anchors[i]; hi = anchors[i+1];
+      aLo = CPU_ANCHORS[i]; aHi = CPU_ANCHORS[i+1]; break;
     }
-    return;
   }
-  if (p.hitstun > 0 && was.kbSpeed > LAND_CANCEL_SPEED) endHitstun(p);   // M1-ENG-02e: a fast landing ends a non-tumble hitstun (Melee); slower, it carries over
-  if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {
-    const acEarly = AC_EARLY[p.attackType], acLate = atkData(p).autocancel;   // M1-ATK-04: autocancel windows (aerials only)
-    if (acEarly && (p.attackFrame <= acEarly || (acLate && p.attackFrame >= acLate))) { startAction(p, 'landing', { dur: 4 }); emit('sfx', 'land'); return; }
-    let lag = (atkData(p).landingLag !== undefined ? atkData(p).landingLag : AIR_LANDING_LAG[p.attackType]) + (p.heavy ? 6 : 0);
-    const stomp = p.attackType === 'dspecial', shockR = stomp ? (atkData(p).shockR || 70) : 70;   // read before startAction clears attackType
-    const LH = attacks[p.attackType] && attacks[p.attackType].landingHit;   // M2-MECH-03a (exact field name): the aerial's landing hitbox, read before startAction clears attackType
-    if (p.stats) p.stats.lcTry++;   // M3-STAT-01c: an aerial landing with landing lag
-    if (gameMode === 'training' && !isCpu(p)) training.lc.total++;
-    if (p.lcancelT > 0) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; if (p.stats) p.stats.lcOk++; if (gameMode === 'training' && !isCpu(p)) training.lc.ok++; emit('sfx', 'lcancel'); }
-    else if (settings.autoLCancel && !isCpu(p)) lag = Math.ceil(lag / 2);   // M3-A11Y-04b: assisted, no flash / sound / count; Competitive turns it off (M3-RULE-01)
-    startAction(p, 'landing', { dur: lag });
-    if (stomp) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: SPECIAL_COLOR, r: shockR });
-    if (LH) players.forEach(op => { if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && circleHitsCapsule(p.x, p.y + 30, LH.r, hurtCapsule(op))) queueHit(p, op, LH.dmg, LH.bkb, LH.angle, LH.kbg); });   // M2-MECH-03a: one hit on landing, applied in this update's hit pass
-    return;
-  }
-  if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash
-  if (was.helpless) { startAction(p, 'landing', { dur: 10 }); return; }
-  if (!p.action && p.attackFrame === 0 && p.hitstun === 0) startAction(p, 'landing', { dur: 4 });   // M1-ENG-02e: no landing action under a carried-over hitstun
-  emit('sfx', 'land');
+  const t = hi === lo ? 0 : (n - lo) / (hi - lo);
+  const lerp = (a, b) => Math.round((a + (b - a) * t) * 1000) / 1000;
+  const name = 'Lv ' + n + (n === 2 ? ' (Easy)' : n === 5 ? ' (Normal)' : n === 8 ? ' (Hard)' : '');
+  const reactFrames = [40, 35, 30, 26, 22, 19, 16, 14, 12, 10][n - 1];
+  CPU_LEVELS10.push({
+    name, aggro: lerp(aLo.aggro, aHi.aggro), tech: lerp(aLo.tech, aHi.tech),
+    grab: lerp(aLo.grab, aHi.grab), shield: lerp(aLo.shield, aHi.shield),
+    recoverFail: lerp(aLo.recoverFail, aHi.recoverFail), di: Math.round(Math.max(0, (n - 3) / 7) * 1000) / 1000, reactFrames   // M1-CPU-05: di = DI chance per hit (0 at 1-3, 1 at 10)
+  });
 }
-
-// Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
-// Melee rules: auto-drop after LEDGE_HANG_MAX frames; at 100%+ the getup/roll/attack take LEDGE_SLOW_EXTRA more frames (same intangibility).
-const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
-function endLedge(p) { p.ledge = false; p.ledgeT = 0; }   // M1-ENG-02f: the ledge family's exit (exact name); keeps the ledge intangibility and ledgeGrabs
-function ledgeOptions(p) {
-  const inp = p.input || {};
-  const side = ledgeSide(p), toward = -side;
-  let opt = null;
-  if (p.ledgeT >= LEDGE_HANG_MAX) opt = 'drop';
-  else if (p.ledgeT >= 6) {
-    if (inp.jumpPressed) opt = 'jump';
-    else if (inp.attackPressed || inp.specialPressed) opt = 'attack';
-    else if (inp.shieldPressed) opt = 'roll';
-    else if (inp.move * toward > 0.3) opt = 'getup';
-    else if (inp.move * side > 0.3 || inp.down) opt = 'drop';
+const CPU_OOS = [0, 0, 0, 0, 0.5, 0.6, 0.7, 0.8, 0.9, 1], OOS_GRAB_LEFT = 8, OOS_GRAB_X = 50;   // M1-CPU-08c: out-of-shield grab dice by level (exact name; estimate, GDD deviations)
+function mulberry32(a) { const r = () => { r.s = (r.s + 0x6D2B79F5) >>> 0; let t = r.s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; r.s = a >>> 0; return r; }   // M4-DET-01a (exact name): small seeded PRNG, values in [0, 1); M4-DET-02g (exact field): the stream's whole state is r.s, a uint32 a snapshot can save and set back
+let cpuRng = [mulberry32(1), mulberry32(2)];   // M4-DET-01a (exact name): one stream per player slot; restartMatch reseeds both
+function cpuRand(p) { return cpuRng[p.id](); }   // M4-DET-01a (exact name): a CPU dice of player p, from its own slot's stream
+function cpuOosGrab(c, t) {
+  let left = 0;
+  if (t.attackType) {
+    const d = atkData(t);
+    left = (d.startup || 0) + (d.active || 0) + (d.recovery || 0) - (t.attackFrame || 0);
+  } else if (t.action && t.action.type === 'landing') {
+    left = t.action.dur - t.action.t;
   }
-  if (!opt) return false;
-  const hang = p.ledgeT; endLedge(p); p.fastFalling = false;   // M1-ENG-02f
-  if (opt === 'jump') { startAction(p, 'ledgejump', { side, x0: p.x, y0: p.y, dur: p.hp >= 100 ? 20 : 15 }); p.facing = toward; }
-  else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = hang >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }
-  else {
-    const type = opt === 'getup' ? 'ledgegetup' : opt === 'roll' ? 'ledgeroll' : 'ledgeattack';
-    const d = actionData(p, type), b = p.hp >= 100 && d.slow ? d.slow : d;
-    startAction(p, type, { side, x0: p.x, y0: p.y, dur: b.dur, inv: b.inv, hitWin: b.hitWin });
-    p.facing = toward;
-  }
-  return true;
+  return left >= OOS_GRAB_LEFT && Math.abs(t.x - c.x) < OOS_GRAB_X && Math.abs(t.y - c.y) < 30 && c.facing === Math.sign(t.x - c.x) && cpuRand(c) < CPU_OOS[cpuLevelNum() - 1];
 }
-
-// Inputs that matter during an action. Returns true if the action consumed the frame.
-function actionInput(p, inp) {
-  const a = p.action;
-  if (a.type === 'runturn' && inp.jumpPressed && p.onGround) { p.facing = a.dir; p.action = null; p.jumpsquat = 2; return; }   // M1-MOV-11a: 2 = what a standing jump reaches on its press update
-  if (a.type === 'shieldrelease' && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 2; return; }
-  if ((a.type === 'runbrake' || a.type === 'slide') && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 2; return; }
-  if (a.type === 'runbrake' && p.onGround && inp.shieldPressed) { p.action = null; p.shielding = true; return; }   // M1-MOV-02: shield out of run brake
-  if (a.type === 'runbrake' && p.onGround && inp.grabPressed) { startAction(p, 'grab'); return; }   // M1-MOV-02: standing grab out of run brake
-  if (a.type === 'runbrake' && p.onGround && ((inp.attackPressed && inp.up) || (inp.cstick && inp.cstick.y < 0 && -inp.cstick.y > Math.abs(inp.cstick.x)))) { p.action = null; startAttack(p, 'usmash', false); return; }   // M1-MOV-02b: up-smash out of run brake (uncharged)
-  if (a.type === 'walltech' && inp.jumpPressed && p.s.wallJump && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; wallJump(p); return; }
-  if (a.type === 'shieldbreak' && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) a.dur -= 3;   // M0-DEF-01b: mash -3 frames per input
-  if (a.type === 'grabbed') {
-    const h = players[a.by];
-    if (h.grabInfo && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) { h.grabInfo.timer -= 6; p.struggleT = 6; }
-  } else if (a.type === 'hold' && a.t >= 6) {
-    if (inp.attackPressed) startAction(p, 'pummel');
-    else {
-      let kind = null;
-      if (inp.stickY < -0.5) kind = 'uthrow';
-      else if (inp.stickY > 0.5) kind = 'dthrow';
-      else if (Math.abs(inp.stickX) > 0.5) kind = Math.sign(inp.stickX) === p.facing ? 'fthrow' : 'bthrow';
-      if (kind) startAction(p, 'throw', { kind });
-    }
-  } else if (a.type === 'asleep' || a.type === 'stunned') {   // M1-HIT-04a/b: mashing wakes sooner (the same inputs as a grab struggle)
-    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
-  } else if (a.type === 'frozen') {   // M1-HIT-04c: mashing breaks the ice sooner (the same inputs as a grab struggle)
-    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
-  } else if (a.type === 'buried') {   // M1-HIT-04d: mashing digs out sooner
-    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
-  } else if (a.type === 'knockdown' && a.t >= 10) {
-    if (Math.abs(inp.stickX || 0) >= 0.6) startAction(p, 'techroll', { dir: Math.sign(inp.stickX) });   // M1-DEF-06a: getup roll toward the held stick (estimate: tech-roll data, GDD deviations)
-    else if (inp.attackPressed || inp.specialPressed) startAction(p, 'getupattack');   // M1-DEF-06b
-    else if (inp.jumpPressed || inp.shieldPressed || inp.up) startAction(p, 'getup');
-  }
-  return true;
+const CPU_WDOOS = [0, 0, 0, 0, 0, 0, 0, 0.4, 0.6, 0.8];   // M1-CPU-04c: chance to wavedash out of shield after a blocked hit, by level (estimate, GDD deviations)
+function cpuLevelNum() {
+  if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
+  return [2, 5, 8][settings.level] || 5;
 }
+function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }
+const CPU_TECHCHASE = [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9], TC_GAP = 30;   // M1-CPU-07a: tech-chase dice by level; grab spacing from the tech's end spot (estimates, GDD deviations)
+const CPU_LCANCEL = [0, 0, 0, 0, 0, 0, 0.5, 0.75, 0.95, 0.99];   // M1-CPU-04a: L-cancel chance per aerial by level (ROADMAP M1-CPU-04)
+const COMBO_DI_KB = 100;   // M1-CPU-05: level >= 8 CPUs combo-DI hits weaker than this KB (estimate)
+const CPU_EDGEAIR = [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9], EDGEAIR_T = 24, EDGEAIR_X = 140;   // M1-CPU-06b: offstage-aerial dice by level, longest chase in updates, farthest out from the corner (estimates, GDD deviations)
+const LEDGE_COVER_X = 90;   // M1-CPU-09a: an actionable grounded opponent this close to the ledge corner (stage side) covers the getup (estimate)
+const CPU_LPUNISH = [0, 0, 0, 0, 0, 0, 0.5, 0.65, 0.8, 0.95], LEDGE_PUNISH_X = 62;   // M1-CPU-06c: getup-punish dice per hang by level; where to wait, units in from the ledge corner (estimates, GDD deviations)
 
-// ======================= Feel: sound, blood, KO effects, settings =======================
-// Settings persist per browser (wrapped: storage can be unavailable).
-const SAVE_KEYS = { settings: 'sm.settings', save: 'sm.save', profiles: 'sm.profiles' };   // M3-SAVE-01a (exact); sm.save / sm.profiles are filled by later parts
-const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1, tapJump: true, inputDisplay: true, flashes: 'normal', shake: 100, quality: 'high' };   // M3-ART-04a: quality 'high' | 'low' | 'auto'
-const settings = Object.assign({}, SETTINGS_DEFAULTS);
-// Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
-const PAD_LAYOUTS = {
-  gc:     { name: 'Classic', attack: [0], special: [2], jump: [1, 3], grab: [5] },   // Melee: A attack, B (left face) special, X/Y jump
-  modern: { name: 'A/B swap', attack: [0], special: [1], jump: [2, 3], grab: [5] },   // most modern pads: right face button = special
+// Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
+// Background music: one synthesized 16-step loop per stage on its own AudioContext + gain, so settings.music
+// (0 Off / 1 Low / 2 High) is separate from settings.sound (SFX). MUSIC.tick() runs from update(), so music only
+// advances while a match is playing: pause, game over and the title stop it within the 0.2 s look-ahead.
+const MUSIC_VOLS = [0, 0.3, 0.6], MUSIC_NAMES = ['Off', 'Low', 'High'];
+const SONGS = {   // MIDI note per 16th step, 0 = rest
+  battlefield: { bpm: 132, bass: [45, 0, 57, 45, 43, 0, 55, 43, 41, 0, 53, 41, 43, 0, 50, 47], lead: [69, 0, 72, 0, 76, 0, 74, 72, 67, 0, 71, 0, 74, 0, 72, 71] },
+  fd:          { bpm: 104, bass: [38, 0, 38, 45, 36, 0, 36, 43, 34, 0, 34, 41, 33, 0, 40, 45], lead: [62, 0, 0, 65, 64, 0, 0, 60, 62, 0, 65, 0, 69, 0, 67, 0] },
+  title:       { bpm: 96,  bass: [40, 0, 47, 45, 43, 0, 41, 48, 40, 0, 45, 43, 47, 0, 41, 40], lead: [64, 0, 67, 0, 71, 69, 65, 0, 72, 0, 67, 64, 69, 0, 65, 67] },
 };
-const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);
-const PAD_BIND_ACTIONS = ['attack', 'special', 'jump', 'grab'];   // M1-INP-02c: pad actions a player can rebind (standard-mapping button indices)
-function activePadMap() { const out = Object.assign({}, padLayout()), b = settings.bindings && settings.bindings.pad; if (b) for (const a of PAD_BIND_ACTIONS) if (Array.isArray(b[a])) out[a] = b[a]; return out; }   // the layout with settings.bindings.pad applied
-function sanitizeSettings(raw) {
-  const out = Object.assign({}, SETTINGS_DEFAULTS);
-  if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
-  if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
-  if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
-  if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
-  if (PAD_LAYOUT_KEYS.includes(raw.padLayout)) out.padLayout = raw.padLayout;
-  if ([0, 1, 2].includes(raw.level)) out.level = raw.level;
-  if (Number.isInteger(raw.cpuLevel) && raw.cpuLevel >= 1 && raw.cpuLevel <= 10) out.cpuLevel = raw.cpuLevel;
-  if ([1, 2].includes(raw.players)) out.players = raw.players;
-  if ([0, 1, 2].includes(raw.music)) out.music = raw.music;
-  if (typeof raw.blood === 'boolean') out.blood = raw.blood;
-  if (typeof raw.sound === 'boolean') out.sound = raw.sound;
-  if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
-  if (typeof raw.inputDisplay === 'boolean') out.inputDisplay = raw.inputDisplay;   // M1-HUD-04d
-  if (typeof raw.chargeToggle === 'boolean') out.chargeToggle = raw.chargeToggle;   // M3-A11Y-04c (default absent = off)
-  if (typeof raw.autoLCancel === 'boolean') out.autoLCancel = raw.autoLCancel;   // M3-A11Y-04b (default absent = off)
-  if (typeof raw.shieldToggle === 'boolean') out.shieldToggle = raw.shieldToggle;   // M3-A11Y-04a (default absent = off)
-  if (typeof raw.hazards === 'boolean') out.hazards = raw.hazards;   // M2-STG-03b (default absent = off)
-  if (Object.prototype.hasOwnProperty.call(ITEM_FREQ, raw.items)) out.items = raw.items;   // M2-ITM-00a (default absent = off)
-  out.vol = {}; for (const k of ['master', 'music', 'sfx', 'voice']) { const v = raw.vol && raw.vol[k]; out.vol[k] = typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 100; }   // M3-AUD-04a: percent per bus
-  if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
-  out.quality = ['high', 'low', 'auto'].includes(raw.quality) ? raw.quality : 'high';   // M3-ART-04a
-  out.flashes = ['normal', 'reduced', 'off'].includes(raw.flashes) ? raw.flashes : raw.reduceFlash === true ? 'off' : 'normal';   // M3-A11Y-02a
-  if (Number.isFinite(raw.shake)) out.shake = Math.max(0, Math.min(100, Math.round(raw.shake)));   // percent
-  if (raw.bindings && typeof raw.bindings === 'object') {
-    out.bindings = {};
-    for (const set of ['1p', '2p0', '2p1']) {
-      if (raw.bindings[set] && typeof raw.bindings[set] === 'object') {
-        out.bindings[set] = {};
-        for (const a of BIND_ACTIONS) {
-          const list = raw.bindings[set][a];
-          if (Array.isArray(list) && list.length >= 1 && list.length <= 4 && list.every(k => typeof k === 'string' && /^[A-Za-z0-9]{2,20}$/.test(k)))
-            out.bindings[set][a] = list.slice();
-        }
+const AUDIO = (() => {
+  let ac = null, buses = {};
+  function ctx() {
+    if (!ac) {
+      const C = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (!C) return null;
+      try {
+        ac = new C();
+        buses.master = ac.createGain(); buses.master.connect(ac.destination);
+        for (const k of ['music', 'sfx', 'voice']) { buses[k] = ac.createGain(); buses[k].connect(buses.master); }
+      } catch (e) { ac = null; return null; }
+    }
+    if (ac.state === 'suspended' && ac.resume) ac.resume();
+    const vol = settings.vol || {};
+    for (const k of ['master', 'music', 'sfx', 'voice']) if (buses[k]) buses[k].gain.value = (vol[k] == null ? 100 : vol[k]) / 100;
+    return ac;
+  }
+  return { ctx, buses };
+})();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
+const MUSIC = (() => {
+  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0;
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  function ensure() {
+    if (!MUSIC_VOLS[settings.music]) return null;
+    if (!ac) {
+      ac = AUDIO.ctx(); if (!ac) return null;
+      out = ac.createGain(); out.connect(AUDIO.buses.music);
+    }
+    AUDIO.ctx();   // resumes the context and applies settings.vol
+    out.gain.value = MUSIC_VOLS[settings.music] * 0.25 * (duckT > 0 ? 0.4 : 1);
+    return ac;
+  }
+  function note(n, t, dur, type, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(hz(n), t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+  }
+  return {
+    unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
+    start(stage) { song = SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
+    tick() {
+      if (duckT > 0) duckT--;
+      if (!song) return; const a = ensure(); if (!a) return;
+      const sp = 60 / song.bpm / 4;
+      if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
+      while (nextT < a.currentTime + 0.2) {
+        const i = step % 16;
+        if (song.bass[i]) note(song.bass[i], nextT, sp * 1.8, 'triangle', 0.5);
+        if (song.lead[i]) note(song.lead[i], nextT, sp * 1.5, 'square', 0.16);
+        step++; nextT += sp;
+      }
+    },
+    sting() {
+      const a = ensure(); if (!a) return; duckT = 60;
+      [84, 79, 72, 67].forEach((n, i) => note(n, a.currentTime + 0.02 + i * 0.07, 0.1, 'square', 0.6));
+    },
+  };
+})();
+
+const SFX = (() => {
+  let ac = null, noiseBuf = null;
+  function A() {
+    if (!settings.sound) return null;
+    if (!ac) {
+      ac = AUDIO.ctx(); if (!ac) return null;
+      noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
+      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = fxRandom() * 2 - 1;
+    }
+    AUDIO.ctx();
+    return ac;
+  }
+  function tone(freq, dur, type = 'square', vol = 0.12, slideTo = 0, delay = 0) {
+    const a = A(); if (!a) return;
+    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g).connect(AUDIO.buses.sfx); o.start(t); o.stop(t + dur + 0.02);
+  }
+  function noise(dur, vol = 0.2, freq = 1200, q = 0.8) {
+    const a = A(); if (!a) return;
+    const t = a.currentTime, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
+    src.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    src.connect(f).connect(g).connect(AUDIO.buses.sfx); src.start(t); src.stop(t + dur + 0.02);
+  }
+  return {
+    unlock: () => A(),
+    hit: (dmg, special) => { const k = Math.min(1, dmg / 20); noise(0.08 + k * 0.12, 0.18 + k * 0.25, special ? 2400 : 900 - k * 400); tone(special ? 520 : 140 - k * 50, 0.1 + k * 0.1, special ? 'sawtooth' : 'square', 0.08 + k * 0.1, special ? 260 : 50); },
+    block: () => { tone(880, 0.06, 'triangle', 0.1, 660); },
+    shieldBreak: () => { noise(0.4, 0.3, 600); tone(300, 0.5, 'sawtooth', 0.12, 80); },
+    jump: () => tone(330, 0.07, 'triangle', 0.06, 520),
+    land: () => noise(0.05, 0.08, 300),
+    grab: () => tone(200, 0.06, 'square', 0.07, 260),
+    throw: () => { noise(0.12, 0.15, 700); tone(180, 0.12, 'square', 0.08, 90); },
+    twinkle: () => { tone(1568, 0.12, 'sine', 0.09); tone(2093, 0.18, 'sine', 0.08, 0, 0.07); },
+    lcancel: () => tone(1320, 0.04, 'sine', 0.05),
+    tech: () => tone(660, 0.05, 'triangle', 0.08, 990),
+    ko: () => { noise(0.9, 0.4, 400, 0.5); tone(90, 0.9, 'sawtooth', 0.18, 30); tone(1200, 0.4, 'sine', 0.06, 300, 0.05); },
+    menu: () => tone(740, 0.05, 'square', 0.05),
+    count: (go) => tone(go ? 880 : 440, go ? 0.35 : 0.15, 'square', 0.08),
+  };
+})();
+
+// Blood: droplets fly with the hit, splat onto platform tops and stay there until the match resets.
+let blood = [], decals = [];
+const BLOOD_COLORS = ['#8a0303', '#a40a0a', '#6d0202', '#b3120f'];
+const MAX_DECALS = 700;
+function spawnBlood(x, y, n, dx, dy, power) {
+  if (!settings.blood || lowQuality()) return;   // M3-ART-04a: no blood in low quality
+  for (let i = 0; i < n; i++) {
+    const sp = power * (0.35 + fxRandom() * 0.9);
+    blood.push({ x: x + (fxRandom() - 0.5) * 10, y: y + (fxRandom() - 0.5) * 10,
+      vx: dx * sp + (fxRandom() - 0.5) * 4, vy: dy * sp - fxRandom() * 3,
+      r: 1.4 + fxRandom() * 2.2, c: BLOOD_COLORS[Math.floor(fxRandom() * BLOOD_COLORS.length)] });
+  }
+}
+function updateBlood() {
+  for (let i = blood.length - 1; i >= 0; i--) {
+    const b = blood[i], py = b.y;
+    b.vy += 0.45; b.vx *= 0.99; b.x += b.vx; b.y += b.vy;
+    let landed = false;
+    for (const plat of platforms) {
+      if (py <= plat.y && b.y >= plat.y && b.x >= plat.x && b.x <= plat.x + plat.w) {
+        decals.push({ x: b.x, y: plat.y, w: b.r * (1.4 + fxRandom() * 2) * (1 + Math.min(2, Math.abs(b.vx) * 0.12)), h: b.r * 0.5 + fxRandom() * 0.6, c: b.c });
+        if (decals.length > MAX_DECALS) decals.shift();
+        landed = true; break;
       }
     }
+    if (landed || b.y > WORLD_H + 300 || b.x < -400 || b.x > WORLD_W + 400) blood.splice(i, 1);
   }
-  if (out.bindings && raw.bindings.pad && typeof raw.bindings.pad === 'object') { out.bindings.pad = {}; for (const a of PAD_BIND_ACTIONS) { const l = raw.bindings.pad[a]; if (Array.isArray(l) && l.length >= 1 && l.length <= 4 && l.every(i => Number.isInteger(i) && i >= 0 && i <= 15 && i !== 6 && i !== 7 && i !== 9)) out.bindings.pad[a] = l.slice(); } }   // M1-INP-02c: button lists; 6 / 7 = analog shield triggers, 9 = Start
-  if (raw.touchStick === 'floating' || raw.touchStick === 'fixed') out.touchStick = raw.touchStick;
-  if (typeof raw.touchRadius === 'number' && raw.touchRadius >= 30 && raw.touchRadius <= 80) out.touchRadius = raw.touchRadius;
-  if (typeof raw.touchDeadzone === 'number' && raw.touchDeadzone >= 0 && raw.touchDeadzone <= 0.4) out.touchDeadzone = raw.touchDeadzone;
-  if (typeof raw.padDeadzone === 'number' && raw.padDeadzone >= 0.05 && raw.padDeadzone <= 0.4) out.padDeadzone = Math.round(raw.padDeadzone * 100) / 100;   // M3-UI-08b (exact name; absent = STICK.deadzone)
-  out.settingsVersion = 1;
-  return out;
 }
-try {
-  const parsed = JSON.parse(localStorage.getItem(SAVE_KEYS.settings) || localStorage.getItem('stickMeleeSettings') || '{}');   // M3-SAVE-01a: the old key is read when the new one is missing; the next save migrates it
-  Object.assign(settings, sanitizeSettings(parsed));
-} catch (e) {
-  Object.assign(settings, sanitizeSettings({}));
-}
-function padLayout() { return PAD_LAYOUTS[settings.padLayout] || PAD_LAYOUTS.gc; }
-const autoQ = { buf: [], low: false, calm: 0 };   // M3-ART-04b: frame work times (ms) of the last 120 rendered frames, the auto state, updates in a row < 10 ms
-function lowQuality() { try { return settings.quality === 'low' || (settings.quality === 'auto' && autoQ.low); } catch (e) { return false; } }   // M3-ART-04a/b (exact name); try: resize() runs before settings / autoQ exist
-function qualityTick(ms) {   // M3-ART-04b (exact name): called by loop() once per rendered frame with its work time
-  const q = autoQ, was = q.low; q.buf.push(ms); if (q.buf.length > 120) q.buf.shift();
-  q.calm = ms < 10 ? q.calm + 1 : 0;
-  if (!q.low && q.buf.length === 120 && q.buf.slice().sort((a, b) => a - b)[114] > 15) q.low = true;   // 95th percentile of 120 > 15 ms
-  else if (q.low && q.calm >= 600) { q.low = false; q.buf.length = 0; }   // 600 frames in a row < 10 ms
-  if (q.low !== was && settings.quality === 'auto') resize();
-}
-function flashMode() { return settings.reduceFlash ? 'off' : (settings.flashes || 'normal'); }   // M3-A11Y-02: 'normal' | 'reduced' | 'off'; the old reduceFlash flag (M1-ART-04) = off
-function saveSettings() { try { localStorage.setItem(SAVE_KEYS.settings, JSON.stringify(settings)); if (localStorage.removeItem) localStorage.removeItem('stickMeleeSettings'); } catch (e) {} }   // M3-SAVE-01a
-function exportSave() {   // M3-SAVE-02a
-  let save = null, profiles = null;
-  try { const s = localStorage.getItem(SAVE_KEYS.save); if (s) save = JSON.parse(s); } catch (e) {}
-  try { const p = localStorage.getItem(SAVE_KEYS.profiles); if (p) profiles = JSON.parse(p); } catch (e) {}
-  return JSON.stringify({ app: 'stick-melee', version: VERSION, settings, save, profiles });
-}
-function importSave(text) {   // M3-SAVE-02a
-  let obj;
-  try { obj = JSON.parse(text); } catch (e) { return false; }
-  if (!obj || typeof obj !== 'object' || Array.isArray(obj) || obj.app !== 'stick-melee' || !obj.settings || typeof obj.settings !== 'object' || Array.isArray(obj.settings)) return false;
-  const clean = sanitizeSettings(obj.settings);
-  for (const k of Object.keys(settings)) delete settings[k];
-  Object.assign(settings, clean);
-  saveSettings();
-  for (const k of ['save', 'profiles']) {
-    try {
-      if (obj[k] != null) localStorage.setItem(SAVE_KEYS[k], JSON.stringify(obj[k]));
-      else localStorage.removeItem(SAVE_KEYS[k]);
-    } catch (e) {}
-  }
-  profiles = sanitizeProfiles(obj.profiles);   // M3-SAVE-01c
-  refreshMenu();
-  return true;
+function drawBlood() {
+  for (const d of decals) { ctx.fillStyle = d.c; ctx.beginPath(); ctx.ellipse(d.x, d.y + 0.5, d.w, d.h, 0, 0, Math.PI * 2); ctx.fill(); }
+  for (const b of blood) { ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); }
 }
 
-const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken', 'secs', 'lcTry', 'lcOk', 'techTry', 'techOk'];   // M3-STAT-01c M3-STAT-01d
-function sanitizeSave(raw) {   // M3-SAVE-01b
-  const zero = () => { const o = {}; for (const k of FIGHTER_KEYS) o[k] = 0; return o; };
-  const clean = (src) => { const o = zero(); if (src && typeof src === 'object') for (const k of FIGHTER_KEYS) { const v = src[k]; o[k] = typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0; } return o; };
-  const out = { v: 1 }; for (const k of SAVE_STATS) out[k] = clean(raw && typeof raw === 'object' ? raw[k] : null);   // M3-STAT-01b
-  out.moves = {};   // M3-STAT-01e: per fighter { move name in attacks: whole count >= 1 }
-  for (const f of FIGHTER_KEYS) { out.moves[f] = {}; const src = raw && raw.moves && raw.moves[f]; if (src && typeof src === 'object') for (const k of Object.keys(src)) { const v = src[k]; if (k in attacks && typeof v === 'number' && Number.isFinite(v) && v >= 1) out.moves[f][k] = Math.floor(v); } }
-  const R = raw && typeof raw === 'object' ? raw : {}, num = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
-  out.vs = {}; for (const f of FIGHTER_KEYS) out.vs[f] = clean(R.vs && typeof R.vs === 'object' ? R.vs[f] : null);   // M3-STAT-03a: vs[winner][loser] = wins (exact names)
-  out.stages = {}; for (const k of STAGE_KEYS) out.stages[k] = num(R.stages && typeof R.stages === 'object' ? R.stages[k] : 0);   // M3-STAT-03a: matches per stage
-  return out;
+// KO: blast from the point where the player left the screen, white flash, big shake, brief slow motion.
+let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0, lastFlashF = -999;   // lastFlashF: the frame of the last full-screen flash (M3-A11Y-02a)
+const IMPACT_KB = 120;
+function koEffects(p) {
+  const V = stageView(), x = Math.max(V.x + 30, Math.min(V.x + V.w - 30, p.x));   // M2-STG-00e
+  const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
+  const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
+  emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang });   // M4-DET-02b
+  emit('flash', 'screen'); emit('shake', 24); slowmo = 40;   // M3-A11Y-02a
+  emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
+  emit('sfx', 'ko');
+  emit('music', 'sting');
 }
-let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)
-try { saveData = sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEYS.save) || 'null')); } catch (e) {}
-function writeSave() { try { localStorage.setItem(SAVE_KEYS.save, JSON.stringify(saveData)); storageFull = false; } catch (e) { storageFull = true; } }
-const PROFILE_MAX = 10;   // M3-SAVE-01c (exact): named player profiles kept in sm.profiles
-function sanitizeProfiles(raw) {   // M3-SAVE-01c (exact name): [{ name, fighter, bindings }], at most PROFILE_MAX, names unique
-  const out = []; if (!Array.isArray(raw)) return out;
-  for (const r of raw) {
-    if (out.length >= PROFILE_MAX) break;
-    const name = r && typeof r.name === 'string' ? r.name.trim().toUpperCase() : '';
-    if (!/^[A-Z0-9 ]{1,8}$/.test(name) || out.some(o => o.name === name)) continue;
-    out.push({ name, fighter: FIGHTER_KEYS.includes(r.fighter) ? r.fighter : 'stick', bindings: sanitizeSettings({ bindings: r.bindings }).bindings || {} });
-  }
-  return out;
+
+const RESPAWN_POINTS = [-70, 70, -25, 25];   // M1-EDGE-18: respawn x offsets from the main-stage centre (estimate; Melee stages have 4)
+function respawn(p) {
+  const main = platforms[0], cx = main.x + main.w / 2, RP = (STAGES[currentStage] || {}).respawns || RESPAWN_POINTS, n = RP.length, i0 = p.id % n;   // M2-STG-00b: per-stage respawn points (default RESPAWN_POINTS)
+  const taken = players.filter(q => q !== p && q.action && q.action.type === 'respawn').map(q => q.x);
+  let k = 0;
+  while (k < n && taken.some(x => Math.abs(x - (cx + RP[(i0 + k) % n])) < 40)) k++;
+  p.x = cx + RP[(i0 + (k % n)) % n];   // all 4 taken: the slot's own point (platforms may overlap)
+  p.y = main.y - 160;   // M1-HIT-08: on the respawn platform, feet 120 above the stage
+  p.lastHitBy = -1; p.creditT = 0; p.groundT = 0;   // M3-STAT-01a
+  p.vy = 0; p.onGround = false;
+  p.vx = 0;
+  p.hitstun = 0;
+  p.tumble = false;
+  p.fastFalling = false;
+  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null;
+  p.action = null; endLedge(p); p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
+  if (p.grabInfo) releaseGrab(p, false);
+  startAction(p, 'respawn');
 }
-let profiles = [];   // M3-SAVE-01c (exact name)
-try { profiles = sanitizeProfiles(JSON.parse(localStorage.getItem(SAVE_KEYS.profiles) || 'null')); } catch (e) {}
+
+let suddenDeathMsgT = 0;
+function suddenDeath() {
+  suddenDeathOn = true;
+  players.forEach(q => { q.stocks = 1; respawn(q); q.hp = 300; });
+  msgEl.textContent = 'SUDDEN DEATH';
+  suddenDeathMsgT = 90;
+}
+

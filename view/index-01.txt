@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { GROUND_STANCE, AIR_LEGS } from './src/data/legs.js';
 import { ARM_POSES, ATTACK_ARMS } from './src/data/arms.js';
 import { FIGHTERS } from './src/data/fighters.js';
 import { HITBOXES } from './src/data/hitboxes.js';
