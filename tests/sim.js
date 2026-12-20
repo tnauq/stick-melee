@@ -3949,11 +3949,14 @@ function poseOf(g, q) {
     if (from === 'shield') { g.keys.KeyL = true; steps(g, 5); g.keys.KeyL = false; }
     if (from === 'run') { g.keys.KeyD = true; g.update(); g.keys.KeyD = false; g.update(); g.keys.KeyD = true; steps(g, 20); g.keys.KeyD = false; }
     const xs = a.x, ys = a.y; g.keys.KeyW = true; g.update(); g.keys.KeyW = false; g.keys.KeyD = true; g.keys.KeyS = true;
-    let dodged = false; for (let i = 0; i < 8; i++) { if (!a.onGround && !dodged) { g.keys.KeyL = true; g.update(); g.keys.KeyL = false; dodged = true; } else g.update(); }
-    steps(g, 20); for (const k in g.keys) g.keys[k] = false;
-    wd.push({ f, from, d: Math.round(a.x - xs), level: Math.abs(a.y - ys) < 1 });
+    // spec run c913f62: the slide is measured on the last update of the wavedash's landing action (the slide itself), not 20 updates later:
+    // the old >= 60 at the end counted ~24 units of the M1-MOV-05 down + side creep after the landing, which M2-MECH-01a removes (Melee: no crawl)
+    let dodged = false, land = null; for (let i = 0; i < 28; i++) { if (i < 8 && !a.onGround && !dodged) { g.keys.KeyL = true; g.update(); g.keys.KeyL = false; dodged = true; } else g.update(); if (a.action && a.action.type === 'landing') land = Math.round(a.x - xs); }
+    for (const k in g.keys) g.keys[k] = false;
+    wd.push({ f, from, d: land, level: Math.abs(a.y - ys) < 1 });
   }
-  check('M1-TECH-01: a wavedash (jump, then air dodge down-forward on the first airborne frame) works for every fighter from a stand, out of shield and out of a run: >= 60 units, back on the ground', wd.every(r => r.d >= 60 && r.level), wd.map(r => `${r.f}/${r.from} ${r.d}`).join(', '));
+  const wdS = f => (wd.find(r => r.f === f && r.from === 'stand') || {}).d;
+  check('M1-TECH-01: a wavedash (jump, then air dodge down-forward on the first airborne frame) works for every fighter from a stand, out of shield and out of a run: >= 40 units slid by the end of its landing (>= 60 out of a run), back on the ground; slide length Zip > Stick > Brick (GDD slideFriction)', wd.every(r => r.d !== null && r.d >= (r.from === 'run' ? 60 : 40) && r.level) && wdS('zip') > wdS('stick') && wdS('stick') > wdS('brick'), wd.map(r => `${r.f}/${r.from} ${r.d}`).join(', '));
   // M1-TEST-02: soak test, 36,000 frames (10 minutes) of CPU vs scripted P1 on both stages: no throw, every number finite, percent within 0-999
   let err = null, bad = null;
   for (const stage of ['battlefield', 'fd']) { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'brick', level: 3, stage } }); g.setCpu(true);
@@ -9278,7 +9281,7 @@ function dataMoveL(file, names, golden) {
 {
   const R = dataMoveL('src/data/training.js', ['TRAINING_PCTS', 'TRAINING_SPEEDS', 'TRAINING_RECOVER', 'TRAINING_OOS', 'TRAINING_DI', 'TRAINING_TECH'], 'a107191c1492151b');
   const t = tryVal(() => { const g = bootTraining('stand'); return g.opt('training') && g.opt('training').cpuMode; });
-  todo('M2-ENG-01k: the six TRAINING_ option lists live in src/data/training.js, imported on one line, declared nowhere in index.html (`const training = {` stays); the data is unchanged (golden a107191c1492151b); training mode still boots; a 600-update CPU match stays finite',
+  check('M2-ENG-01k: the six TRAINING_ option lists live in src/data/training.js, imported on one line, declared nowhere in index.html (`const training = {` stays); the data is unchanged (golden a107191c1492151b); training mode still boots; a 600-update CPU match stays finite',
     dataMoveOk(R) && /^const training = \{/m.test(html) && t === 'stand', JSON.stringify(Object.assign({ t }, R)));
 }
 {
@@ -9452,6 +9455,40 @@ function dataMoveL(file, names, golden) {
   const keep = tryVal(() => /^export const STAGES = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/stages.js'), 'utf8')));
   todo('M2-ENG-01u: RESPAWN_POINTS is appended to src/data/stages.js (STAGES stays there), imported on a second import line from it, declared nowhere in index.html (respawn stays); the data is unchanged (golden e9bd25d9c2eb51aa); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && /^function respawn\(/m.test(html), JSON.stringify(Object.assign({ keep }, R)));
+}
+
+// ---------- 357-360. ROADMAP M2-ENG-01 parts v-y: the physics constants into src/data/const.js (owner decision 34b; spec run 2026-12-20 14:30) ----------
+// Measured at c913f62: every name below is declared once in index.html with `const` and never reassigned (grep); the tests read them only through
+// g.opt. v creates src/data/const.js (MELEE_SCALE first: the KB line uses it, so the module needs no import); w, x, y append to it, each with its own
+// import line (tools/game-source.js loads a module once and accepts several import lines from it). Goldens = dataHash of the listed names at c913f62.
+const CONST_V = ['MELEE_SCALE', 'KB_SPEED', 'KB_DECAY', 'WEIGHT', 'SDI_DIST', 'ASDI_DIST', 'AMSAH_MAX_ANGLE', 'LAND_CANCEL_SPEED'];
+const CONST_W = ['SLEEP_BASE', 'SLEEP_PER_PCT', 'SLEEP_MASH', 'BURY_BASE', 'BURY_PER_PCT', 'FREEZE_BASE', 'FREEZE_PER_PCT', 'STUN_BASE', 'STUN_PER_PCT'];
+const CONST_X = ['SHIELD_MAX', 'SHIELD_DRAIN', 'SHIELD_REGEN', 'SHIELD_DMG_MULT', 'POWERSHIELD_FRAMES', 'RELEASE_PUSH', 'WAVELAND_SIDE', 'RESPAWN_INVINCIBLE', 'PUMMEL_DMG', 'SHIELD_LIGHT_PRESS', 'SHIELD_TILT', 'AIR_RELEASE_VX', 'AIR_RELEASE_VY', 'LCANCEL_WINDOW', 'TECH_WINDOW', 'CHARGE_MAX', 'CHARGE_HOLD', 'CHARGE_BONUS', 'ROLL_DIST'];
+const CONST_Y = ['PROJ_MAX', 'PROJ_BOUNCE', 'POWERSHIELD_REFLECT', 'DASH_ATK_SPEED', 'LEDGE_HANG_MAX', 'LEDGE_SLOW_EXTRA', 'LEDGE_INV', 'LEDGE_REGRAB_LOCK', 'CLANK_RANGE'];
+const constKeep = (names) => tryVal(() => { const t = fs.readFileSync(path.join(__dirname, '..', 'src/data/const.js'), 'utf8'); return names.every(n => new RegExp('^export const (.*[,\\s])?' + n + ' = ', 'm').test(t)); });
+{
+  const R = dataMoveL('src/data/const.js', CONST_V, '1189a0562e16589d');
+  const fns = ['meleeKB', 'endHitstun'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html));
+  todo('M2-ENG-01v: MELEE_SCALE, the KB line (KB_SPEED .. ASDI_DIST), AMSAH_MAX_ANGLE and LAND_CANCEL_SPEED live in src/data/const.js (MELEE_SCALE first, no import in the module), imported on one line, declared nowhere in index.html (meleeKB, endHitstun stay); the data is unchanged (golden 1189a0562e16589d); a 600-update CPU match stays finite',
+    dataMoveOk(R) && fns, JSON.stringify(Object.assign({ fns }, R)));
+}
+{
+  const R = dataMoveL('src/data/const.js', CONST_W, 'c641e20b64050c1d'), keep = constKeep(CONST_V);
+  const fns = ['sleepFrames', 'buryFrames', 'freezeFrames', 'stunFrames'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html));
+  todo('M2-ENG-01w: the status-length constants SLEEP_BASE .. STUN_PER_PCT (9 names on 4 lines) are appended to src/data/const.js (part v\'s names stay there), imported on a second import line from it, declared nowhere in index.html (sleepFrames, buryFrames, freezeFrames, stunFrames stay); the data is unchanged (golden c641e20b64050c1d); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && fns, JSON.stringify(Object.assign({ keep, fns }, R)));
+}
+{
+  const R = dataMoveL('src/data/const.js', CONST_X, 'eee2b4c384aa9b10'), keep = constKeep(CONST_V.concat(CONST_W));
+  const fns = ['shieldLight', 'shieldRadius', 'shieldCentre', 'shieldPoked'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^const GROUND_ONLY_ACTIONS = /m.test(html) && /^const SPECIAL_COLOR = /m.test(html) && /^const SLIDE_HIT = /m.test(html);
+  todo('M2-ENG-01x: the shield / defence constants SHIELD_MAX .. ROLL_DIST (19 names on 7 lines) are appended to src/data/const.js, imported on a third import line from it, declared nowhere in index.html (shieldLight .. shieldPoked, GROUND_ONLY_ACTIONS, SPECIAL_COLOR, SLIDE_HIT stay); the data is unchanged (golden eee2b4c384aa9b10); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && fns, JSON.stringify(Object.assign({ keep, fns }, R)));
+}
+{
+  const R = dataMoveL('src/data/const.js', CONST_Y, 'febf6db6af5b61db'), keep = constKeep(CONST_V.concat(CONST_W, CONST_X));
+  const fns = ['spawnProjectile', 'projGround', 'projectileClanks', 'endLedge'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^let projectiles = /m.test(html);
+  todo('M2-ENG-01y: PROJ_MAX, PROJ_BOUNCE, POWERSHIELD_REFLECT, DASH_ATK_SPEED, the LEDGE_ line and CLANK_RANGE (9 names on 6 lines) are appended to src/data/const.js, imported on a fourth import line from it, declared nowhere in index.html (spawnProjectile, projGround, projectileClanks, endLedge, `let projectiles` stay); the data is unchanged (golden febf6db6af5b61db); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && fns, JSON.stringify(Object.assign({ keep, fns }, R)));
 }
 
 // ---------- 349. ROADMAP M2-MECH-04a: charge storage for a special (spec run 2026-12-20 08:30) ----------

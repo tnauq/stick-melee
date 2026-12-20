@@ -1,3 +1,15 @@
+## 2026-12-20T14:45:00-06:00 [REVIEW] spec run, reviewed c913f62
+- Health OK (REVIEWER=1 bash tools/check.sh: index.html + src/ 3845 lines, parses); tests 923/923, TODO 0/16 (every open and [READY] item's TODO line fails).
+- DEV_RULES violations: none (implementer 0eaef90 = new edits/M2-ENG-01k.md only; apply-edits 5e7c891; no other commits).
+- VERIFIED M2-ENG-01k: DONE 5e7c891 (5 TRAINING_ lines moved to src/data/training.js with `export `, 1 import + 1 comment; golden a107191c1492151b; no test-only code); section 341 promoted, pass-order line dropped.
+- Rejected edit files since 26586d6: none.
+- M2-MECH-01a unblocked: the M1-TECH-01 wavedash guard (section 122) measured 20 updates after the slide, so its >= 60 counted ~24 units of the M1-MOV-05 down + side creep (stick stand 53 at the end of the landing, 77 at the end). Melee has no crawl, so the test was wrong: it now measures the slide on the last landing update (>= 40, >= 60 out of a run, Zip > Stick > Brick): 53 / 59 / 45 stand, 75 / 82 / 66 run. 01a's spec unchanged: resubmit.
+- Seams (0124956..c913f62 = M2-ENG-01q, 01m, 01k data moves): no moved name assigned anywhere, goldens match, fuzzes / KO table / CPU matches clean. No finding.
+- Drafts: none waiting.
+- Lanes: Benjamin = M2-ENG-01l -> 01n -> 01p (Backlog 192 / 194 / 201); Lucas = M2-MECH-01a -> 01b, M4-DET-03a (unchanged); Harper = drafting (next: M2-MECH-01c, M4-DET-03b, M2-MECH-04b, M2-STG-08c, M2-ENG-01z).
+- New [READY] 207-210 = M2-ENG-01v / w / x / y (owner decision 34b: the scalar physics constants into src/data/const.js; sections 357-360, goldens at c913f62). Backlog 10/10 [READY] (4 new).
+- ROADMAP: M2-ENG-01 and M2-MECH-01 status updated (ASSIGNED c913f62).
+
 ## 2026-12-20T14:14:20-06:00 [IMPLEMENT] M2-ENG-01k
 - Moved the five TRAINING_ option lists (TRAINING_PCTS/SPEEDS, RECOVER, OOS, DI, TECH) into new src/data/training.js as exported constants
 - Added import of the six names under the module script tag in index.html
