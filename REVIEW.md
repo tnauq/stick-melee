@@ -1,11 +1,11 @@
 # Stick Melee Review
-Reviewed commit: e9e702a   Review time: 2026-12-20T12:45:00-06:00   Run: verify
+Reviewed commit: 26586d6   Review time: 2026-12-20T13:35:00-06:00   Run: verify
 Last spec run: 0124956
-Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 3842 lines; a4c9e51 moved only the 01q action table to src/data/actions.js; no violations)
-Tests: 922/922 (node tests/sim.js; M2-ENG-01m promoted; TODO 0/13 on the remaining assigned / [READY] lines)
+Health: OK (REVIEWER=1 bash tools/check.sh OK: 3843 lines; no violations; no index.html change since e9e702a)
+Tests: 922/922 (node tests/sim.js; TODO 0/13)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 7/71, M3 5/64, M4 2/34, M5 1/18, P 0/10 (M2-ENG-01 parts count as one item until the split is done)
 DEV_RULES violations since 81e1eb4: none. Commits: implementer 6bf9cbe (edits/M2-ENG-01i.md), 444c7e1 (edits/M2-MECH-01a.md + proposals/M2-MECH-04a-3.md, new files only); apply-edits e14fdd3 / b7b031f (M2-ENG-01i applied), e1e07cd (M2-MECH-01a rejected); state / view commits. No "Other commits", nothing under .github/, tests/, tools/ or ROADMAP.md touched by the implementer.
-Rejected edit files: edits/rejected/20261220-142744-M2-MECH-01a.md: CI "second section must be 'CHANGELOG:' followed by '- ' bullet lines" (the file used `* `). Its 2 blocks match the spec exactly: resubmit unchanged with a `- ` bullet (first rejection for this reason; no spec change). Drafts: proposals/M2-MECH-04a-3.md rejected by CI twice (anchor 1 written from memory with `...`; anchor 2 in the wrong chunk): third failed draft of this item, so the reviewer wrote it (Backlog 199).
+Rejected edit files: edits/rejected/20261220-191650-M2-MECH-01a.md: the implementer submitted a SKIPPED file (no blocks) because crouch-in-place breaks M1-TECH-01 wavedash (>=60); CI rejected it as a second [IMPLEMENT] entry. 3rd outcome for M2-MECH-01a; NEEDS SPEC RUN (design: keep the wavedash slide while the air-dodge landing is active, or lower the guard). 01b stays blocked; nothing to resubmit.
 Seam check (03011ce..0124956 -- index.html = M2-ENG-01h, M2-STG-08d, M2-ENG-01i): nothing reassigns GROUND_STANCE, AIR_LEGS, KEYMAP_1P, KEYMAPS_2P or PAD_LAYOUTS (grep: no `NAME =`); 08d's carry lines use surfaceY on the moved platform as specified. Headless: KO table (section 19), every fuzz and the 600-update CPU matches pass. No new finding. A second import line from an existing module (items.js, stages.js) is supported by tools/game-source.js (each module loads once): items 203 / 206 use it.
 Lanes (spec run 0124956): see "Changes" below. Backlog: 9 [READY] (191 / M2-ENG-01k moved to Benjamin). Needs spec run: M2-MECH-01a (wavedash vs crouch-in-place).
 

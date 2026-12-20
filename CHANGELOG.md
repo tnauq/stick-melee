@@ -1,3 +1,8 @@
+## 2026-12-20T13:35:00-06:00 [REVIEW] verify run, reviewed 26586d6
+- Health OK, tests 922/922, TODO 0/13; no commits touched index.html; no violations.
+- Rejected edits/rejected/20261220-191650-M2-MECH-01a.md = SKIPPED file (wavedash regression), 3rd outcome: left as Needs spec run (design choice), M2-MECH-01b blocked behind it.
+- No refill: Benjamin has M2-ENG-01k open, Lucas has M4-DET-03a open; [READY] 9 left.
+
 ## 2026-12-20T13:15:18-06:00 [IMPLEMENT] SKIPPED M2-MECH-01a
 - Tried to implement crawl crouch-in-place per spec, but previous applications broke M1-TECH-01 wavedash (>=60 units from stand/shield/run).
 - The crouch-in-place branch removes the slide that wavedash gets from down + side after landing.
