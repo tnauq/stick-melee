@@ -1,14 +1,14 @@
 # Stick Melee Review
-Reviewed commit: b38ab35   Review time: 2026-12-20T04:45:00-06:00   Run: verify
+Reviewed commit: 16e9b68   Review time: 2026-12-20T05:50:00-06:00   Run: verify
 Last spec run: 03011ce
-Health: OK (index.html + src/ 3823 lines; REVIEWER=1 bash tools/check.sh OK; index.html 3745 lines after 01f at 6b6693c: only the two item tables moved)
-Tests: 913/913 (node tests/sim.js; M2-ENG-01f promoted; TODO 0/13: every assigned / [READY] line TODO-FAIL)
+Health: OK (index.html + src/ 3833 lines; REVIEWER=1 bash tools/check.sh OK; index.html 3718 lines after 01g at fb739fb, 3753 after 08c at 9c5bed0: no shrink)
+Tests: 915/915 (node tests/sim.js; M2-ENG-01g and M3-UI-08c promoted; TODO 0/11: every assigned / [READY] line TODO-FAIL)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 7/71, M3 5/64, M4 2/34, M5 1/18, P 0/10
 DEV_RULES violations since 0adb5f6: none. Commits: implementer 64a2a79 (edits/M2-ENG-01c.md), 4f3d7e9 (the implementer deleted that same file before CI processed it, "to recreate with comment", and never recreated it: not a rule break, but M2-ENG-01c stays open), 519f945 (edits/M2-ENG-01d.md, proposals/M2-MECH-04a-2.md); apply-edits c59f47b (M2-ENG-01d); state / view commits. index.html 3807 -> 3786 (the 22 attacks lines moved to src/, +1 import): no shrink beyond the moved data. No "Other commits".
 Rejected edit files: none. Drafts: proposals/M2-MECH-04a-3.md passed CI (2 anchors unique), left for the spec run.
 Seam check (0adb5f6..03011ce -- index.html = M2-ENG-01d only): `attacks` is now an imported module binding; nothing in index.html reassigns it or adds keys (grep: no `attacks =`, `attacks.x =`, `attacks[..] =`); the HITBOXES loop only writes `attacks[t].hitboxes` (a property: allowed on an imported object). Chunk drift: removing 22 lines moved chunk boundaries: Backlog 188 (AIR_LEGS is now in view/index-02.txt with GROUND_STANCE, both in one block) and 194 (FIRE_PAL is now in view/index-04.txt) rewritten; every other Backlog SEARCH text / named line still occurs once (grep -cF). Headless: KO table (section 19), the fuzzes and the 600-update CPU matches pass. New finding (not a seam, a fidelity gap): every fighter creeps at 0.35 x walk while down + a side are held (Stick 1.82 per update, state walk, not crouching); Melee has no crawl -> new Backlog 197 / 198 (M2-MECH-01a / b).
-Lanes (spec run 03011ce): Benjamin = 183 (M2-ENG-01e) -> 184 (M2-ENG-01f) -> 187 (M2-ENG-01g); Lucas = 181 (M2-ENG-01c, open), 185 (M3-UI-08c), 196 (M2-STG-08d), each After: none.
-Backlog: 10 [READY] (188-195, new 197 / 198; 187 / 196 moved into the pass; hand-out order at the top of the Backlog).
+Lanes (verify 16e9b68): Benjamin = 188 (M2-ENG-01h, After: none); Lucas = 196 (M2-STG-08d, After: none).
+Backlog: 9 [READY] (189-195, 197, 198; 188 moved into the pass). Needs spec run: top up toward 10.
 
 ## Previous items
 | Item | Status | Evidence |
@@ -17,7 +17,9 @@ Backlog: 10 [READY] (188-195, new 197 / 198; 187 / 196 moved into the pass; hand
 | 181 M2-ENG-01c (Lucas) | VERIFIED: DONE 202f141 | diff = FIGHTERS table moved to src/data/fighters.js + import line; hash a06807bbfbd4e4ef; no test-only code; section 332 promoted |
 | 183 M2-ENG-01e (Benjamin) | VERIFIED: DONE 9b6f310 | HITBOXES moved to src/data/hitboxes.js, loop kept, hash ad52b215ee95cead; section 334 promoted |
 | 184 (Benjamin) | VERIFIED 6b6693c | section 335 passes (hash 32fb843ecfcd235a), promoted; diff = 2 lines moved + import |
-| 185 (Lucas) | OPEN | section 336 TODO-FAIL |
+| 185 M3-UI-08c (Lucas) | VERIFIED: DONE 9c5bed0 | c-keytest under c-padtest, keyTestText() + showKeyTest(), keydown sets keys[] only when not capturing and not Escape; section 336 promoted |
+| 187 M2-ENG-01g (Benjamin) | VERIFIED: DONE fb739fb | ARM_POSES / ATTACK_ARMS moved to src/data/arms.js + one import line, hash 720ae921443f980a; section 338 `M2-ENG-01g:` promoted |
+| Backlog 188 M2-ENG-01h | MOVED -> Benjamin, After: none | 4 SEARCH anchors occur once at 16e9b68 (script type module, GROUND_STANCE, AIR_LEGS, comment line); TODO-FAIL, hash unchanged |
 | Backlog 187 M2-ENG-01g | MOVED -> Benjamin, After: M2-ENG-01f | section 338 `M2-ENG-01g:` TODO-FAIL; text once |
 | Backlog 196 M2-STG-08d | MOVED -> Lucas, After: none | section 346 TODO-FAIL (maxDy 213.8); 3 SEARCH texts once |
 | Backlog 188 / 194 | REWRITTEN | chunk drift after 01d (see header) |

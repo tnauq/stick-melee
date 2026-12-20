@@ -1,3 +1,8 @@
+## 2026-12-20T05:50:00-06:00 [REVIEW] verify run, reviewed 16e9b68
+- Health OK (REVIEWER=1 check.sh OK, index.html + src/ 3833 lines, no violations; implementer commits only edits/proposals files + CI applies).
+- Tests 915/915; verified and promoted M2-ENG-01g (fb739fb, hash 720ae921443f980a) and M3-UI-08c (9c5bed0); both diffs match spec, no test-only code.
+- Rejected edit files: none. Drafts proposals/M2-MECH-04a-3.md and M4-DET-03b.md passed CI, left for the spec run.
+- Moved M2-ENG-01h from the Backlog to Benjamin (anchors checked once each, TODO-FAIL); none found stale. [READY] left: 9.
 ## 2026-12-20T05:21:48-06:00 [IMPLEMENT] M2-ENG-01g
 - Move ARM_POSES and ATTACK_ARMS tables into src/data/arms.js (export) and import them
 - TODO: M2-ENG-01g: module bundled with both exports, import line present, neither table in index.html, POSE_VIEW_LIST remains, data hash 720ae921443f980a

@@ -9212,7 +9212,7 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
     const c = boot(1280, 720, { noStart: true }); c.tapBtn('m-controls'); c.tapBtn('c-attack'); c.key('KeyQ'); const cap = { bound: JSON.stringify(c.settings.bindings && c.settings.bindings['1p'] && c.settings.bindings['1p'].attack), held: !!c.rawKeys.KeyQ };
     return { out, txt, cap, html: /<div class="desc" id="c-padtest"><\/div>\s*<div class="desc" id="c-keytest"><\/div>/.test(html) };
   });
-  todo('M3-UI-08c: on the KEYS screen c-keytest reads "Keys: -", "Keys: attack" (J down), "Keys: right attack" (D down), "Keys: right", "Keys: -"; in the P2 (2P) set ArrowLeft + Comma read "Keys: left attack"; keyTestText() returns the line; a key pressed to capture a binding is bound and not held; the markup puts c-keytest right under c-padtest',
+  check('M3-UI-08c: on the KEYS screen c-keytest reads "Keys: -", "Keys: attack" (J down), "Keys: right attack" (D down), "Keys: right", "Keys: -"; in the P2 (2P) set ArrowLeft + Comma read "Keys: left attack"; keyTestText() returns the line; a key pressed to capture a binding is bound and not held; the markup puts c-keytest right under c-padtest',
     !!R && R.out.join('|') === 'Keys: -|Keys: attack|Keys: right attack|Keys: right|Keys: -|Keys: -|Keys: left attack' && R.txt === 'Keys: -' && R.cap.bound === '["KeyQ"]' && !R.cap.held && R.html, JSON.stringify(R));
 }
 
@@ -9242,7 +9242,7 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
 // never reassigned or written. Goldens = sha1 of JSON of each pair after boot, measured at cd67605.
 {
   const R = dataMove('src/data/arms.js', ['ARM_POSES', 'ATTACK_ARMS'], '720ae921443f980a', '[ARM_POSES, ATTACK_ARMS]'), pv = /^const POSE_VIEW_LIST = Object\.keys\(ARM_POSES\)/m.test(html);
-  todo('M2-ENG-01g: ARM_POSES and ATTACK_ARMS live in src/data/arms.js (`export const ARM_POSES = ` / `export const ATTACK_ARMS = `), index.html imports both on one line under <script type="module"> and declares neither (POSE_VIEW_LIST stays); the data is unchanged (golden 720ae921443f980a); a 600-update CPU match stays finite', dataMoveOk(R) && pv, JSON.stringify(Object.assign({ pv }, R)));
+  check('M2-ENG-01g: ARM_POSES and ATTACK_ARMS live in src/data/arms.js (`export const ARM_POSES = ` / `export const ATTACK_ARMS = `), index.html imports both on one line under <script type="module"> and declares neither (POSE_VIEW_LIST stays); the data is unchanged (golden 720ae921443f980a); a 600-update CPU match stays finite', dataMoveOk(R) && pv, JSON.stringify(Object.assign({ pv }, R)));
 }
 {
   const R = dataMove('src/data/legs.js', ['GROUND_STANCE', 'AIR_LEGS'], 'b642d4f2d7e25f7d', '[GROUND_STANCE, AIR_LEGS]');
