@@ -111,6 +111,7 @@ import { FIGHTERS } from './src/data/fighters.js';
 import { HITBOXES } from './src/data/hitboxes.js';
 import { attacks } from './src/data/attacks.js';
 import { STAGES } from './src/data/stages.js';
+import { ITEM_FREQ, ITEM_TYPES } from './src/data/items.js';
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const msgEl = document.getElementById('msg');
