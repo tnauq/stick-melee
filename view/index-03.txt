@@ -1,14 +1,3 @@
-function solveLeg(tx, ty) {
-  const d = Math.max(1, Math.min(THIGH + SHIN - 0.001, Math.hypot(tx, ty)));
-  const a = Math.atan2(tx, ty);
-  const A = Math.acos(Math.max(-1, Math.min(1, (d * d + THIGH * THIGH - SHIN * SHIN) / (2 * d * THIGH))));
-  const H = a + A; // knee forward
-  const kx = THIGH * Math.sin(H), ky = THIGH * Math.cos(H);
-  const shin = Math.atan2(tx - kx, ty - ky);
-  return [H * 180 / Math.PI, clampK((H - shin) * 180 / Math.PI)];
-}
-
-// Facing-local foot target for a world-relative offset (forward-positive fx, fy down), undoing body tilt.
 function plantFoot(p, tiltDeg, fx, fy) {
   const th = tiltDeg * Math.PI / 180;
   const wx = fx * p.facing, wy = fy;
