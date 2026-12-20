@@ -1,3 +1,8 @@
+## 2026-12-20T06:20:25-06:00 [IMPLEMENT] M2-ENG-01h
+- Moved GROUND_STANCE and AIR_LEGS pure data tables to new src/data/legs.js (exported), imported in index.html, removed the declarations from index.html (comment left).
+- TODO: M2-ENG-01h: data hash b642d4f2d7e25f7d, both exported, imported, neither declared in index.html, CPU match finite
+- Deviation: none
+
 ## 2026-12-20T05:50:00-06:00 [REVIEW] verify run, reviewed 16e9b68
 - Health OK (REVIEWER=1 check.sh OK, index.html + src/ 3833 lines, no violations; implementer commits only edits/proposals files + CI applies).
 - Tests 915/915; verified and promoted M2-ENG-01g (fb739fb, hash 720ae921443f980a) and M3-UI-08c (9c5bed0); both diffs match spec, no test-only code.
