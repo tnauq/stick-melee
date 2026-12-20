@@ -9096,7 +9096,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       return { landed, maxDy: +maxDy.toFixed(3), maxDx: +maxDx.toFixed(3), kept: g.opt('items').includes(it), moving: !!g.platforms()[1].motion }; };
     return { fountain: ride('fountain', 700), crane: ride('craneyard', 500) };
   });
-  todo('M2-ITM-00g: a capsule resting on a moving platform rides it: on Fountain Steps\' rising / sinking side platform (700 updates) and Crane Yard\'s sweeping girder (500 updates) it stays on the platform top (error < 0.01) at the same offset along it (< 0.01) from the update it lands',
+  check('M2-ITM-00g: a capsule resting on a moving platform rides it: on Fountain Steps\' rising / sinking side platform (700 updates) and Crane Yard\'s sweeping girder (500 updates) it stays on the platform top (error < 0.01) at the same offset along it (< 0.01) from the update it lands',
     !!R && ['fountain', 'crane'].every(k => R[k].moving && R[k].landed >= 0 && R[k].landed < 60 && R[k].kept && R[k].maxDy < 0.01 && R[k].maxDx < 0.01), JSON.stringify(R));
 }
 
@@ -9151,7 +9151,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const mc = h.opt('MENU_ITEMS').controls;
     return { dflt, wide, san, labels, saved: h.settings.padDeadzone, order: mc.indexOf('c-paddz') === mc.indexOf('c-autoLC') + 1, html: /<button id="c-autoLC"><\/button><button id="c-paddz" style="min-width:0"><\/button><\/div>/.test(html) };
   });
-  todo('M3-UI-08b: a pad stick at 0.18 gives stickX 0.18 with the default deadzone and 0 with settings.padDeadzone 0.2; sanitizeSettings keeps 0.2 and 0.33 (from 0.333), drops 0.5 / "x" / 0.01; c-paddz reads "Deadzone: 15%" and taps give 20, 25, 30, 10, 15 %; MENU_ITEMS.controls has it right after c-autoLC; the markup puts it after c-autoLC',
+  check('M3-UI-08b: a pad stick at 0.18 gives stickX 0.18 with the default deadzone and 0 with settings.padDeadzone 0.2; sanitizeSettings keeps 0.2 and 0.33 (from 0.333), drops 0.5 / "x" / 0.01; c-paddz reads "Deadzone: 15%" and taps give 20, 25, 30, 10, 15 %; MENU_ITEMS.controls has it right after c-autoLC; the markup puts it after c-autoLC',
     !!R && R.dflt === 0.18 && R.wide === 0 && R.san === '0.2 undefined undefined undefined 0.33' && R.labels.join('|') === 'Deadzone: 15%|Deadzone: 20%|Deadzone: 25%|Deadzone: 30%|Deadzone: 10%|Deadzone: 15%' && R.saved === 0.15 && R.order && R.html, JSON.stringify(R));
 }
 

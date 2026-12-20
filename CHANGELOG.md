@@ -1,3 +1,10 @@
+## 2026-12-19T19:45:00-06:00 [REVIEW] verify run, reviewed a16d0fb
+- Health OK (index.html 3806 lines, check.sh OK); tests 908/908, TODO 0/8 after promotion.
+- Verified: M2-ITM-00g (9c571f1, one-line stepPlatforms item ride, sec 327) and M3-UI-08b (3f75936, c-paddz / padDeadzone, sec 330); both promoted to check(), pass-order lines dropped, ROADMAP statuses set.
+- No rejected edit files, no DEV_RULES violations.
+- Moved from Backlog: M2-STG-08b (173) -> Benjamin, M2-ENG-01c (181) -> Lucas; anchors unique, TODO-FAIL; none stale.
+- [READY] left: 6 (182-185, 187, 188); spec run should top up toward 10; M2-MECH-04a draft awaits spec review.
+
 ## 2026-12-19T19:18:49-06:00 [IMPLEMENT] M2-ITM-00g
 - resting free items in state 'ground' ride moving platforms like resting stop projectiles
 - TODO: M2-ITM-00g: section 327 TODO line passes (Fountain Steps 700 updates and Crane Yard 500: on the top within 0.01 at constant offset from landing)
