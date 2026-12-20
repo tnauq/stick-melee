@@ -91,6 +91,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
   <div class="desc" id="c-warn"></div>
   <div class="desc" id="c-padtest"></div>
+  <div class="desc" id="c-keytest"></div>
   <div class="row"><button id="c-shieldT"></button><button id="c-chargeT"></button><button id="c-autoLC"></button><button id="c-paddz" style="min-width:0"></button></div>
   <div class="row"><button id="c-save" style="min-width:0">Save file</button><button id="c-load" style="min-width:0">Load file</button><button id="c-quality" style="min-width:0"></button><button id="c-reset">Reset</button><button id="c-back">Back</button></div>
   <input type="file" id="c-file" accept=".json,application/json" style="display:none">
