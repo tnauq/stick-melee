@@ -1,3 +1,10 @@
+## 2026-12-20T08:26:36-06:00 [IMPLEMENT] M2-ENG-01i
+- Moved KEYMAP_1P, KEYMAPS_2P and PAD_LAYOUTS into src/data/input.js (export const)
+- Added import { KEYMAP_1P, KEYMAPS_2P, PAD_LAYOUTS } from './src/data/input.js'; under the module script
+- Replaced the inline definitions with comments
+- TODO: M2-ENG-01i: section 339 passes (bundled, every name export const, the import line, none declared in index.html, data hash ee4e72e75d06b706, 600-update CPU match finite)
+- Deviation: none
+
 ## 2026-12-20T06:40:00-06:00 [REVIEW] verify run, reviewed 81e1eb4
 - Health OK (REVIEWER=1 check.sh, index.html + src/ 3835 lines, no shrink); tests 917/917; no DEV_RULES violations, no rejected edit files.
 - VERIFIED: M2-ENG-01h (0cd33f4, hash b642d4f2d7e25f7d) and M2-STG-08d (4c4706b, maxDy/maxDx 0); both TODO lines promoted to check(), removed from pass-order.
