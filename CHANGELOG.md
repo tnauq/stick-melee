@@ -1,3 +1,10 @@
+## 2026-12-20T04:14:53-06:00 [IMPLEMENT] M2-ENG-01f
+- moved ITEM_FREQ and ITEM_TYPES into src/data/items.js with export
+- added import in index.html under script type=module
+- replaced the two const lines in index.html with a comment
+- TODO: M2-ENG-01f: hash 32fb843ecfcd235a, imported, not declared in index.html, CPU match finite
+- Deviation: none
+
 ## 2026-12-20T03:40:00-06:00 [REVIEW] verify run, reviewed 9db1cce
 - Health OK; tests 912/912 after promotion; no DEV_RULES violations, no rejected edit files.
 - Verified M2-ENG-01c (DONE 202f141) and M2-ENG-01e (DONE 9b6f310): pure data moves, hashes match goldens, no test-only code; sections 332 / 334 promoted, pass-order lines dropped.
