@@ -1,3 +1,10 @@
+## 2026-12-20T03:22:36-06:00 [IMPLEMENT] M2-ENG-01c
+- moved FIGHTERS pure data table to src/data/fighters.js (export const)
+- added import { FIGHTERS } from './src/data/fighters.js'; under script type=module
+- replaced the table in index.html with a comment pointing to the module
+- TODO: M2-ENG-01c: bundled, export const FIGHTERS = , imported, not declared in index.html, hash a06807bbfbd4e4ef, 600-update CPU match finite
+- Deviation: none
+
 ## 2026-12-20T03:20:04-06:00 [IMPLEMENT] M2-ENG-01e
 - Moved HITBOXES table to src/data/hitboxes.js (export const)
 - Added import { HITBOXES } from './src/data/hitboxes.js'; under script type=module
