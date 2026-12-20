@@ -9290,7 +9290,7 @@ function dataMoveL(file, names, golden) {
   const N = ['CPU_LEVELS', 'CPU_DD', 'DD_MIN', 'DD_COOL', 'CPU_ANCHORS', 'CPU_LEVELS10', 'CPU_HOG', 'HOG_DRIFT', 'CPU_DTCOMBO', 'DTC_LO', 'DTC_HI', 'DTC_RANGE'];
   const R = dataMoveL('src/data/cpu.js', N, 'b510f3da52b5f3e1');
   const lv = tryVal(() => boot().opt('CPU_LEVELS10').map(o => o.name + ':' + o.reactFrames).join(','));
-  todo('M2-ENG-01m: the CPU level tables (CPU_LEVELS .. DTC_RANGE, 12 names, with the loop that builds CPU_LEVELS10) live in src/data/cpu.js, imported on one line, declared nowhere in index.html (mulberry32 stays; CPU_OOS may move with M2-ENG-01o); the data is unchanged (golden b510f3da52b5f3e1); 10 levels Lv 1 .. Lv 10; a 600-update level-9 CPU match stays finite',
+  check('M2-ENG-01m: the CPU level tables (CPU_LEVELS .. DTC_RANGE, 12 names, with the loop that builds CPU_LEVELS10) live in src/data/cpu.js, imported on one line, declared nowhere in index.html (mulberry32 stays; CPU_OOS may move with M2-ENG-01o); the data is unchanged (golden b510f3da52b5f3e1); 10 levels Lv 1 .. Lv 10; a 600-update level-9 CPU match stays finite',
     dataMoveOk(R) && /^function mulberry32\(/m.test(html) && !!lv && lv.split(',').length === 10 && lv.startsWith('Lv 1:40'), JSON.stringify(Object.assign({ lv }, R)));
 }
 {

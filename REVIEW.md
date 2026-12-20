@@ -1,17 +1,20 @@
 # Stick Melee Review
-Reviewed commit: 8b81942   Review time: 2026-12-20T10:45:00-06:00   Run: verify
+Reviewed commit: e9e702a   Review time: 2026-12-20T12:45:00-06:00   Run: verify
 Last spec run: 0124956
 Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 3842 lines; a4c9e51 moved only the 01q action table to src/data/actions.js; no violations)
-Tests: 921/921 (node tests/sim.js; M2-ENG-01q promoted; TODO 0/14 on the remaining assigned / [READY] lines)
+Tests: 922/922 (node tests/sim.js; M2-ENG-01m promoted; TODO 0/13 on the remaining assigned / [READY] lines)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 7/71, M3 5/64, M4 2/34, M5 1/18, P 0/10 (M2-ENG-01 parts count as one item until the split is done)
 DEV_RULES violations since 81e1eb4: none. Commits: implementer 6bf9cbe (edits/M2-ENG-01i.md), 444c7e1 (edits/M2-MECH-01a.md + proposals/M2-MECH-04a-3.md, new files only); apply-edits e14fdd3 / b7b031f (M2-ENG-01i applied), e1e07cd (M2-MECH-01a rejected); state / view commits. No "Other commits", nothing under .github/, tests/, tools/ or ROADMAP.md touched by the implementer.
 Rejected edit files: edits/rejected/20261220-142744-M2-MECH-01a.md: CI "second section must be 'CHANGELOG:' followed by '- ' bullet lines" (the file used `* `). Its 2 blocks match the spec exactly: resubmit unchanged with a `- ` bullet (first rejection for this reason; no spec change). Drafts: proposals/M2-MECH-04a-3.md rejected by CI twice (anchor 1 written from memory with `...`; anchor 2 in the wrong chunk): third failed draft of this item, so the reviewer wrote it (Backlog 199).
 Seam check (03011ce..0124956 -- index.html = M2-ENG-01h, M2-STG-08d, M2-ENG-01i): nothing reassigns GROUND_STANCE, AIR_LEGS, KEYMAP_1P, KEYMAPS_2P or PAD_LAYOUTS (grep: no `NAME =`); 08d's carry lines use surfaceY on the moved platform as specified. Headless: KO table (section 19), every fuzz and the 600-update CPU matches pass. No new finding. A second import line from an existing module (items.js, stages.js) is supported by tools/game-source.js (each module loads once): items 203 / 206 use it.
-Lanes (spec run 0124956): see "Changes" below. Backlog: 10 [READY].
+Lanes (spec run 0124956): see "Changes" below. Backlog: 9 [READY] (191 / M2-ENG-01k moved to Benjamin). Needs spec run: M2-MECH-01a (wavedash vs crouch-in-place).
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 193 M2-ENG-01m (Benjamin) | VERIFIED: DONE 281d2dd | diff = CPU_LEVELS .. DTC_RANGE + CPU_LEVELS10 loop moved to src/data/cpu.js (exported), 1 import line + comment in index.html; index.html 3592 lines; golden b510f3da52b5f3e1 matches; 10 levels Lv 1:40 .. Lv 10:10; no test-only code; section 343 promoted to check. First edit file rejected by CI (blocks copied as a different table, no match); resubmitted correctly |
+| 191 M2-ENG-01k (Benjamin) | MOVED from Backlog, open | section 341 TODO-FAIL; SEARCH `<script type="module">` and the 5 TRAINING_ lines occur once at e9e702a (index.html 143-147); chunk index-01 |
+| 197 M2-MECH-01a (Lucas) | SKIPPED by implementer, NEEDS SPEC RUN | wavedash regression (see above); 198 M2-MECH-01b waits on it; not pulled |
 | 202 M2-ENG-01q (Benjamin) | VERIFIED: DONE a4c9e51 | diff = 4 tables removed from index.html, 1 import line + comment; src/data/actions.js 40 lines; golden 4216432242e755aa matches; no test-only code; section 352 promoted to check |
 | 189 M2-ENG-01i (Benjamin) | VERIFIED: DONE e14fdd3 | diff = the 3 blocks: src/data/input.js = KEYMAP_1P / KEYMAPS_2P / PAD_LAYOUTS lines with `export ` on each declaration, one import line, 2 comment lines in index.html; hash ee4e72e75d06b706 = golden; no test-only code; section 339 promoted |
 | 190 M2-ENG-01j (Benjamin) | VERIFIED: DONE 8008166 | diff = 3 table moves to src/data/moves.js (exported) + 1 import line + comment; data hash a77b2abac3a71ec2 = golden; no test-only code; section 340 promoted to check(), removed from pass-order.txt |
@@ -788,6 +791,8 @@ How to write the SEARCH texts: every SEARCH text below is quoted exactly from in
 - Lane: Lucas | After: none (its SEARCH line `function restartMatch() {` is in view/index-11.txt now)
 ### 190. M2-ENG-01j: the landing-lag and throw tables move into src/data/moves.js (ROADMAP M2-ENG-01, part j; spec text = Backlog 190 below; section 340)
 - Lane: Benjamin | After: none
+### 191. M2-ENG-01k: the training option lists move into src/data/training.js (ROADMAP M2-ENG-01, part k; spec text = Backlog 191 below; section 341)
+- Lane: Benjamin | After: none
 ### 202. M2-ENG-01q: the action table moves into src/data/actions.js (ROADMAP M2-ENG-01, part q; spec text = Backlog 202 below; section 352)
 - Lane: Benjamin | After: M2-ENG-01j
 ### 193. M2-ENG-01m: the CPU level tables move into src/data/cpu.js (ROADMAP M2-ENG-01, part m; spec text = Backlog 193 below; section 343)
@@ -1274,7 +1279,7 @@ Hand-out order (owner decision 31b, freshness; spec run 0124956): 191 (TRAINING_
   3. view/index-06.txt. SEARCH the same 8 whole lines -> REPLACE `// M2-ENG-01j: AIR_LANDING_LAG, AC_EARLY and THROWS live in src/data/moves.js`
 - Pitfall: (a) the line above (`const CHARGE_MAX = 60, CHARGE_HOLD = 0, CHARGE_BONUS = 0.367; ...`) and `const RUNTURN_FRAMES = 20;` below stay; (b) the throw rows align with double spaces (`dmg: 8,  bkb: 45`): copy them; (c) AC_EARLY's line and the dthrow row end in comments: keep them.
 - Done when: section 340's `M2-ENG-01j:` TODO line passes (data hash a77b2abac3a71ec2); the golden frame data (section 75), throws and L-cancel sections keep passing. G1, G2; reviewer browser check (G3).
-191. [READY] M2-ENG-01k: the training option lists move into src/data/training.js (ROADMAP M2-ENG-01, part k; spec run 0adb5f6; section 341). Lane when assigned: any lane | After: none (edit sites: the `<script type="module">` line and the 5 TRAINING_ lines, view/index-01.txt; no open item touches them).
+191. [MOVED -> Benjamin, verify run e9e702a, After: none] M2-ENG-01k: the training option lists move into src/data/training.js (ROADMAP M2-ENG-01, part k; spec run 0adb5f6; section 341). Lane when assigned: any lane | After: none (edit sites: the `<script type="module">` line and the 5 TRAINING_ lines, view/index-01.txt; no open item touches them).
 - Why: section 341 at 0adb5f6: the six TRAINING_ lists are pure data; `training` (lower case, the line above them) is sim state and stays.
 - Change (blocks; `FILE: src/data/training.js` before block 1, `FILE: index.html` before block 2). Copy every moved line from its view/ chunk character for character (never retype: several lines align columns with runs of spaces), and add `export ` only where it says.
   1. (new file src/data/training.js) empty SEARCH. REPLACE = the 5 whole lines of view/index-01.txt from `const TRAINING_PCTS = [0, 50, 100, 150, 200], TRAINING_SPEEDS = [1, 0.5, 0.25];` down to the line starting `const TRAINING_TECH = [` (the line directly above `let frame = 0;`), with `export ` in front of each of the 5 lines (the first line declares 2 names: one `export ` covers both).

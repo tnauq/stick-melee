@@ -1,3 +1,10 @@
+## 2026-12-20T12:45:00-06:00 [REVIEW] verify run, reviewed e9e702a
+- Health OK (index.html + src/ 3592 lines, no violations); tests 922/922 after promotion.
+- Verified M2-ENG-01m (281d2dd): CPU tables moved to src/data/cpu.js, golden b510f3da52b5f3e1; section 343 promoted to check(), dropped from pass-order.txt, ROADMAP status updated.
+- Rejected edit file 20261220-181335-M2-ENG-01m.md: first try had wrong blocks; implementer resubmitted and it applied; no action.
+- Moved M2-ENG-01k (Backlog 191) to Benjamin (anchors occur once, section 341 TODO-FAIL). [READY] left: 9.
+- Left for spec run: M2-MECH-01a (SKIPPED, wavedash regression) so M2-MECH-01b is blocked.
+
 ## 2026-12-20T12:15:58-06:00 [IMPLEMENT] M2-ENG-01m
 - Moved the CPU level tables (CPU_LEVELS .. DTC_RANGE and the CPU_LEVELS10 builder loop) into src/data/cpu.js as named exports
 - Added the corresponding import under the <script type="module"> line in index.html
