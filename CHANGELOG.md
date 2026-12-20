@@ -1,3 +1,8 @@
+## 2026-12-20T10:17:22-06:00 [IMPLEMENT] M2-ENG-01q
+- moved RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES and ACTIONS to src/data/actions.js
+- TODO: M2-ENG-01q: the action data (RUNTURN_FRAMES etc) lives in src/data/actions.js
+- Deviation: none
+
 ## 2026-12-20T09:40:00-06:00 [REVIEW] verify run, reviewed 9ae8f89
 - Health OK (index.html 3664 lines at 8008166, no violations); tests 920/920 after promotion.
 - VERIFIED M2-ENG-01j (8008166): tables moved unchanged, golden a77b2abac3a71ec2; promoted to check(), pass-order line dropped.
