@@ -1,3 +1,8 @@
+## 2026-12-19T18:18:44-06:00 [IMPLEMENT] M2-ITM-00f
+- Added m-items button to Stage row, cycles settings.items via ITEM_FREQ, updates label in refreshMenu, inserted into MENU_ITEMS.menu.
+- TODO: M2-ITM-00f: Items button present, cycles Off/Very low/Low/Medium/High/Very high, label matches; m-hazards still works.
+- Deviation: none
+
 ## 2026-12-19T17:45:00-06:00 [REVIEW] verify run, reviewed 7ed4387
 - Health OK (index.html 3800 lines, REVIEWER=1 check.sh OK); no DEV_RULES violations; no rejected edits.
 - Tests 905/905 after promoting sections 331 (M2-ENG-01b, DONE 6bd16d0) and 337 (M2-ITM-00i, DONE 6d9f4fe); both diffs match their specs, no test-only code.
