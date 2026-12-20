@@ -9195,7 +9195,7 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
 }
 {
   const R = dataMove('src/data/items.js', ['ITEM_FREQ', 'ITEM_TYPES'], '32fb843ecfcd235a', '[ITEM_FREQ, ITEM_TYPES]');
-  todo('M2-ENG-01f: ITEM_FREQ and ITEM_TYPES live in src/data/items.js (`export const ITEM_FREQ = ` / `export const ITEM_TYPES = `), index.html imports both on one line under <script type="module"> and declares neither; the data is unchanged (golden 32fb843ecfcd235a); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+  check('M2-ENG-01f: ITEM_FREQ and ITEM_TYPES live in src/data/items.js (`export const ITEM_FREQ = ` / `export const ITEM_TYPES = `), index.html imports both on one line under <script type="module"> and declares neither; the data is unchanged (golden 32fb843ecfcd235a); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
 }
 
 // ---------- 336. ROADMAP M3-UI-08c: a keyboard tester line on the KEYS screen (spec run 2026-12-19 08:30) ----------

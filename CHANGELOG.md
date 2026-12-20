@@ -1,3 +1,10 @@
+## 2026-12-20T04:45:00-06:00 [REVIEW] verify run, reviewed b38ab35
+- Health OK (index.html + src/ 3823 lines); no DEV_RULES violations (6b6693c by apply-edits; the rest are state / edits commits).
+- Tests 913/913 (TODO 0/13).
+- VERIFIED M2-ENG-01f (6b6693c): ITEM_FREQ and ITEM_TYPES moved to src/data/items.js with export, one import line in index.html, data unchanged (golden 32fb843ecfcd235a); TODO promoted to check(), pass-order line dropped, ROADMAP part f DONE.
+- No rejected edit files; no lane needed a refill (Benjamin: 01g open; Lucas: M3-UI-08c, M2-STG-08d open); [READY] 10 left.
+- Draft proposals/M2-MECH-04a-3.md waits for the spec run.
+
 ## 2026-12-20T04:14:53-06:00 [IMPLEMENT] M2-ENG-01f
 - moved ITEM_FREQ and ITEM_TYPES into src/data/items.js with export
 - added import in index.html under script type=module
