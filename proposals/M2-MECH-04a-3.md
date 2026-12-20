@@ -12,6 +12,8 @@ Edit sites: controlPlayer pending/instant block in view/index-06.txt (no overlap
       p.pending = null; startAttack(p, type, heavy);
 >>>>>>> ANCHOR
 <<<<<<< ANCHOR view/index-06.txt
-      const held = P.kind === 'A' ? inp.attackHeld : inp.specialHeld;
-      if (!P.charging) {
+    const held = P.kind === 'A' ? inp.attackHeld : inp.specialHeld;
+    if (!P.charging) {
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-20T03:18:52-06:00 OK (2 anchors unique, M2-MECH-04a is TODO; whitespace of 1 anchor(s) corrected to index.html)
