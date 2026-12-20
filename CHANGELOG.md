@@ -1,3 +1,10 @@
+## 2026-12-20T14:14:20-06:00 [IMPLEMENT] M2-ENG-01k
+- Moved the five TRAINING_ option lists (TRAINING_PCTS/SPEEDS, RECOVER, OOS, DI, TECH) into new src/data/training.js as exported constants
+- Added import of the six names under the module script tag in index.html
+- Replaced the original declarations in index.html with a comment
+- TODO: section 341 M2-ENG-01k TODO-PASS (hash a107191c1492151b, training boots with cpuMode 'stand')
+- Deviation: none
+
 ## 2026-12-20T13:35:00-06:00 [REVIEW] verify run, reviewed 26586d6
 - Health OK, tests 922/922, TODO 0/13; no commits touched index.html; no violations.
 - Rejected edits/rejected/20261220-191650-M2-MECH-01a.md = SKIPPED file (wavedash regression), 3rd outcome: left as Needs spec run (design choice), M2-MECH-01b blocked behind it.
