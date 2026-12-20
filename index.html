@@ -91,7 +91,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
   <div class="desc" id="c-warn"></div>
   <div class="desc" id="c-padtest"></div>
-  <div class="row"><button id="c-shieldT"></button><button id="c-chargeT"></button><button id="c-autoLC"></button></div>
+  <div class="row"><button id="c-shieldT"></button><button id="c-chargeT"></button><button id="c-autoLC"></button><button id="c-paddz" style="min-width:0"></button></div>
   <div class="row"><button id="c-save" style="min-width:0">Save file</button><button id="c-load" style="min-width:0">Load file</button><button id="c-quality" style="min-width:0"></button><button id="c-reset">Reset</button><button id="c-back">Back</button></div>
   <input type="file" id="c-file" accept=".json,application/json" style="display:none">
 </div>
@@ -1419,6 +1419,7 @@ function refreshControls() {
     if (el && use) el.textContent = bindCapture === a ? a + (pad ? ': press a pad button (Start cancels)' : ': press a key (Esc cancels)') : a + ': ' + (((pad ? activePadMap() : activeKeymap(bindSet))[a] || []).join(' ') || '-');
   }
   $('c-warn').textContent = bindingConflicts(bindSet).length ? 'Conflict: ' + bindingConflicts(bindSet).join(', ') : '';
+  $('c-paddz').textContent = 'Deadzone: ' + Math.round((settings.padDeadzone ?? STICK.deadzone) * 100) + '%';   // M3-UI-08b
   $('c-quality').textContent = 'Quality: ' + ({ high: 'High', low: 'Low', auto: 'Auto' }[settings.quality] || 'High');   // M3-ART-04b
   $('c-shieldT').textContent = 'Shield: ' + (settings.shieldToggle ? 'Toggle' : 'Hold'); $('c-chargeT').textContent = 'Charge: ' + (settings.chargeToggle ? 'Toggle' : 'Hold'); $('c-autoLC').textContent = 'Auto L-cancel: ' + (settings.autoLCancel ? 'On' : 'Off');   // M3-A11Y-04d
 }
@@ -1455,7 +1456,7 @@ function sampleP1Input(p, slot = 0) {
     const mine = two ? (padList[slot] ? [padList[slot]] : []) : padList.slice(0, 1);
     for (let i = 0; i < mine.length; i++) {
       const gp = mine[i];
-      const dz = STICK.deadzone;
+      const dz = settings.padDeadzone ?? STICK.deadzone;   // M3-UI-08b
       let gsx = gp.axes[0] || 0, gsy = gp.axes[1] || 0;
       if (Math.hypot(gsx, gsy) < dz) { gsx = 0; gsy = 0; }
       if (Math.abs(gsx) > Math.abs(stickX) || Math.abs(gsy) > Math.abs(stickY)) {
@@ -2286,6 +2287,7 @@ function sanitizeSettings(raw) {
   if (raw.touchStick === 'floating' || raw.touchStick === 'fixed') out.touchStick = raw.touchStick;
   if (typeof raw.touchRadius === 'number' && raw.touchRadius >= 30 && raw.touchRadius <= 80) out.touchRadius = raw.touchRadius;
   if (typeof raw.touchDeadzone === 'number' && raw.touchDeadzone >= 0 && raw.touchDeadzone <= 0.4) out.touchDeadzone = raw.touchDeadzone;
+  if (typeof raw.padDeadzone === 'number' && raw.padDeadzone >= 0.05 && raw.padDeadzone <= 0.4) out.padDeadzone = Math.round(raw.padDeadzone * 100) / 100;   // M3-UI-08b (exact name; absent = STICK.deadzone)
   out.settingsVersion = 1;
   return out;
 }
@@ -3446,7 +3448,7 @@ const MENU_ITEMS = {
   menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-hazards', 'm-items', 'm-blood', 'm-sound', 'm-music', 'm-flash', 'm-shake', 'm-pad', 'm-controls', 'm-start', 'm-training'],
   paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu'],
   gameOver: ['o-rematch', 'o-menu'],
-  controls: ['c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-shieldT', 'c-chargeT', 'c-autoLC', 'c-save', 'c-load', 'c-quality', 'c-reset', 'c-back'],   // M1-INP-02e: the pad-bindable rows (any set) M3-A11Y-04d
+  controls: ['c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-shieldT', 'c-chargeT', 'c-autoLC', 'c-paddz', 'c-save', 'c-load', 'c-quality', 'c-reset', 'c-back'],   // M1-INP-02e: the pad-bindable rows (any set) M3-A11Y-04d
 };
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
@@ -3591,6 +3593,7 @@ bindTap('c-shieldT', () => { settings.shieldToggle = !settings.shieldToggle; ref
 bindTap('c-chargeT', () => { settings.chargeToggle = !settings.chargeToggle; refreshControls(); });
 bindTap('c-autoLC', () => { settings.autoLCancel = !settings.autoLCancel; refreshControls(); });
 bindTap('c-quality', () => { settings.quality = cycle(['high', 'low', 'auto'], settings.quality); resize(); refreshControls(); });   // M3-ART-04b
+bindTap('c-paddz', () => { settings.padDeadzone = cycle([0.1, 0.15, 0.2, 0.25, 0.3], settings.padDeadzone ?? STICK.deadzone); refreshControls(); });   // M3-UI-08b
 function loadSaveText(text) {   // M3-SAVE-02b
   if (!confirm('Replace your settings and records with this file?')) return false;
   if (!importSave(text)) { $('c-warn').textContent = 'Not a Stick Melee save file'; return false; }
