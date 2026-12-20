@@ -1,3 +1,13 @@
+## 2026-12-20T02:45:00-06:00 [REVIEW] spec run, reviewed 03011ce
+- Health OK (REVIEWER=1 tools/check.sh); tests 910/910 (TODO 0/16, every assigned / [READY] line TODO-FAIL). No DEV_RULES violations since 0adb5f6; index.html 3807 -> 3786 = the attacks lines moved to src/.
+- Verified M2-ENG-01d (DONE c59f47b): diff = the spec's 3 blocks, no test-only code; section 333 promoted.
+- Rejected edit files: none. Note: the implementer deleted its own unprocessed edits/M2-ENG-01c.md (4f3d7e9) and never recreated it; 181 stays open for Lucas.
+- Drafts: none waited; CI rejected M2-MECH-04a-2 (anchor block with an invented 2nd line); the real lines are now quoted in "Next for Harper" 1.
+- Seam / drift: `attacks` as an imported binding is only property-written (hitboxes): fine. Chunk drift after 01d: Backlog 188 (GROUND_STANCE + AIR_LEGS now one block in index-02) and 194 (FIRE_PAL in index-04) rewritten; Lanes line tells the implementer to locate declarations via view/MAP.md. Fidelity finding: every fighter creeps at 0.35 x walk with down + a side (Melee: crouch in place) -> new Backlog 197 / 198.
+- Roadmap: M2-ENG-01 part d DONE; M2-STG-08 part d assigned; M2-MECH-01 parts a / b [READY]; GDD deviations row "Crawl" added. Section 148's derivation accepts 'crawl' once STATES has it.
+- Lanes: Benjamin = M2-ENG-01e -> 01f -> 01g; Lucas = M2-ENG-01c, M3-UI-08c, M2-STG-08d (all After: none). Harper drafts.
+- [READY] 10/10 (new this run: 197 M2-MECH-01a, 198 M2-MECH-01b).
+
 ## 2026-12-20T02:20:37-06:00 [IMPLEMENT] M2-ENG-01d
 - Moved attacks table into src/data/attacks.js as export const attacks
 - Added import under module script in index.html

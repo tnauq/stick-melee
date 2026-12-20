@@ -4428,10 +4428,12 @@ function poseOf(g, q) {
   const LIST = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'crouch', 'run', 'dash', 'walk', 'idle'];
   const derive = q => q.stocks <= 0 ? 'out' : q.hitstop > 0 ? 'hitlag' : q.action ? 'action' : q.ledge ? 'ledge' : q.hitstun > 0 ? (q.tumble ? 'tumble' : 'hitstun') : q.attackFrame > 0 ? 'attack'
     : q.pending ? (q.pending.charging ? 'charge' : 'attackStart') : q.jumpsquat > 0 ? 'jumpsquat' : !q.onGround ? (q.helpless ? 'helpless' : 'air') : q.shielding ? 'shield'
-    : q.crouching ? (SQ && q.crouchT <= 3 ? 'squat' : 'crouch') : q.running ? 'run' : q.dashT > 0 ? 'dash' : Math.abs(q.vx) > 0.5 ? 'walk' : (SQ && q.standT > 0 ? 'standup' : 'idle');
+    : q.crouching ? (SQ && q.crouchT <= 3 ? 'squat' : (CR && q.s.crawl > 0 && Math.abs(q.vx) > 0.1 ? 'crawl' : 'crouch')) : q.running ? 'run' : q.dashT > 0 ? 'dash' : Math.abs(q.vx) > 0.5 ? 'walk' : (SQ && q.standT > 0 ? 'standup' : 'idle');
   const list = tryVal(() => boot().opt('STATES'));
   const SQ = Array.isArray(list) && list.includes('squat');   // M1-MOV-05a (spec run ec8cd9a) adds 'squat' (before 'crouch') and 'standup' (before 'idle')
   if (SQ) LIST.splice(LIST.indexOf('crouch'), 0, 'squat'), LIST.splice(LIST.indexOf('idle'), 0, 'standup');
+  const CR = Array.isArray(list) && list.includes('crawl');   // M2-MECH-01b (spec run 2026-12-20 02:30) adds 'crawl' right after 'crouch'
+  if (CR) LIST.splice(LIST.indexOf('crouch') + 1, 0, 'crawl');
   const sameList = Array.isArray(list) && list.length === LIST.length && LIST.every(x => list.includes(x));
   let frames = 0, wrong = 0, ex = null; const seen = new Set();
   for (let run = 0; run < 2; run++) {
@@ -9185,7 +9187,7 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
 }
 {
   const R = dataMove('src/data/attacks.js', ['attacks'], '8e709ebd3f6bfc25', 'attacks');
-  todo('M2-ENG-01d: attacks lives in src/data/attacks.js (`export const attacks = `), index.html imports it under <script type="module"> and no longer declares it; the attacks data after boot (hitboxes attached) is unchanged (golden 8e709ebd3f6bfc25); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+  check('M2-ENG-01d: attacks lives in src/data/attacks.js (`export const attacks = `), index.html imports it under <script type="module"> and no longer declares it; the attacks data after boot (hitboxes attached) is unchanged (golden 8e709ebd3f6bfc25); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
 }
 {
   const R = dataMove('src/data/hitboxes.js', ['HITBOXES'], 'ad52b215ee95cead', 'HITBOXES'), loop = /^for \(const t in HITBOXES\) attacks\[t\]\.hitboxes = HITBOXES\[t\];$/m.test(html);
@@ -9347,6 +9349,64 @@ function dataMoveL(file, names, golden) {
   });
   todo('M2-STG-08d: a capsule and a "stop" projectile resting on a moving 20-degree platform (ax 40, ay 30, period 240) ride it for 240 updates: on its surface (error < 0.01) at the same offset along it (< 0.01)',
     !!R && R.landed >= 0 && R.moving && R.kept && R.state === 'ground' && R.maxDy < 0.01 && R.maxDx < 0.01, JSON.stringify(R));
+}
+
+// ---------- 347. ROADMAP M2-MECH-01a: crawl, per fighter (spec run 2026-12-20 02:30) ----------
+// Measured at 03011ce: every fighter "creeps" at 0.35 x its walk speed while down and a side are held (controlPlayer's walk branch,
+// `if (inp.down) spd *= 0.35;`): Stick on keys S + D moves 1.82 units per update, stops crouching and is in state 'walk'. Melee has
+// no crawl (Brawl added it): holding down with a side crouches in place, without turning. Spec: FIGHTERS `crawl` (units per update;
+// absent or 0 = no crawl). A fighter without crawl crouches in place; one with crawl moves at exactly that speed, keeps
+// p.crouching (and so the low-profile hurtbox: the haymaker passes over it). The shipped 3 fighters get no crawl (estimate for the
+// M2 crawl fighters, GDD deviations).
+{
+  const run = (f, crawl, side) => tryVal(() => {   // hold S 10 updates, then S + side 30 updates; P1 starts facing right
+    const g = boot(); if (crawl) g.FIGHTERS[f].crawl = crawl;
+    g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'battlefield' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0), b = p(g, 1); a.x = 600; a.facing = 1; b.x = 1100;
+    for (let i = 0; i < 10; i++) { g.keys.KeyS = true; g.update(); }
+    let x10 = 0, low = 0, crouch = 0; const x0 = a.x;
+    for (let i = 0; i < 30; i++) { g.keys.KeyS = true; g.keys[side] = true; g.update(); if (i === 9) x10 = a.x;
+      if (i >= 10) { if (a.crouching) crouch++; if (g.opt('isLowProfile')(a)) low++; } }
+    const out = { dx: +(a.x - x0).toFixed(2), d20: +(a.x - x10).toFixed(2), crouch, low, facing: a.facing };
+    for (const k in g.keys) g.keys[k] = false; return out;
+  });
+  const hay = (crawl, keys) => tryVal(() => {   // P2 haymakers (fsmash) a crawling / crouching / standing P1 Zip 45 units in front
+    const g = boot(); if (crawl) g.FIGHTERS.zip.crawl = crawl;
+    g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'stick', level: 1, stage: 'battlefield' } }); g.setCpu(false); ground(g);
+    const v = p(g, 0), at = p(g, 1); at.x = 700; at.facing = -1; v.x = 655; v.facing = 1; v.hp = 0;
+    for (let i = 0; i < 12; i++) { for (const k of keys) g.keys[k] = true; g.update(); }
+    g.startAttack(at, 'fsmash');
+    for (let i = 0; i < 30; i++) { for (const k of keys) g.keys[k] = true; v.x = at.x - 45; v.y = at.y; v.kbVx = 0; v.kbVy = 0; g.update(); if (v.hp > 0) break; }
+    for (const k in g.keys) g.keys[k] = false; return v.hp;
+  });
+  const none = tryVal(() => { const F = boot().FIGHTERS; return ['stick', 'brick', 'zip'].map(k => F[k].crawl || 0).join(' '); });
+  const R = { stickR: run('stick', 0, 'KeyD'), stickL: run('stick', 0, 'KeyA'), brick: run('brick', 0, 'KeyD'), zip: run('zip', 1.2, 'KeyD'),
+    hayCrawl: hay(1.2, ['KeyS', 'KeyD']), hayCrouch: hay(0, ['KeyS', 'KeyD']), hayStand: hay(0, []), none };
+  const still = o => !!o && Math.abs(o.dx) < 1 && o.crouch === 20 && o.facing === 1;
+  todo('M2-MECH-01a: down + a side: Stick and Brick (no crawl) crouch in place (moved < 1 in 30 updates, p.crouching on the last 20, still facing right also when holding left); a Zip given FIGHTERS crawl 1.2 crawls 24 (+-0.5) units in 20 updates and stays crouching / low profile on all 20; the haymaker passes over the crawling and the crouching Zip and hits a standing one; Stick, Brick and Zip ship with no crawl',
+    still(R.stickR) && still(R.stickL) && still(R.brick) && !!R.zip && Math.abs(R.zip.d20 - 24) <= 0.5 && R.zip.crouch === 20 && R.zip.low === 20
+      && R.hayCrawl === 0 && R.hayCrouch === 0 && R.hayStand > 0 && R.none === '0 0 0', JSON.stringify(R));
+}
+
+// ---------- 348. ROADMAP M2-MECH-01b: the 'crawl' state (spec run 2026-12-20 02:30) ----------
+// Measured at 03011ce: STATES has no 'crawl'. Spec: STATES gets 'crawl' right after 'crouch'; deriveState gives 'crawl' for a crouching
+// player (past the squat frames) whose fighter has crawl > 0 and who moves faster than 0.1 per update, else 'crouch' as now.
+{
+  const R = tryVal(() => {
+    const g = boot(); g.FIGHTERS.zip.crawl = 1.2;
+    g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'stick', level: 1, stage: 'battlefield' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0); a.x = 600; a.facing = 1; p(g, 1).x = 1100; const seq = [];
+    for (let i = 0; i < 50; i++) { g.keys.KeyS = true; g.keys.KeyD = i >= 10 && i < 30; g.update(); seq.push(a.state); }
+    for (const k in g.keys) g.keys[k] = false;
+    const h = boot(); h.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'battlefield' } }); h.setCpu(false); ground(h);
+    const b = p(h, 0); let stickCrawl = 0;
+    for (let i = 0; i < 30; i++) { h.keys.KeyS = true; h.keys.KeyD = i >= 10; h.update(); if (b.state === 'crawl') stickCrawl++; }
+    for (const k in h.keys) h.keys[k] = false;
+    const S = g.opt('STATES');
+    return { list: Array.isArray(S) && S.indexOf('crawl') === S.indexOf('crouch') + 1, crawl: seq.slice(15, 30).every(s => s === 'crawl'), still: seq[9], end: seq[49], stickCrawl };
+  });
+  todo('M2-MECH-01b: STATES has \'crawl\' right after \'crouch\'; a Zip with crawl 1.2 holding S + D is in state crawl on updates 15-29, crouch before the side is held (update 9) and again 20 updates after it is let go (update 49); Stick (no crawl) never reads crawl',
+    !!R && R.list && R.crawl && R.still === 'crouch' && R.end === 'crouch' && R.stickCrawl === 0, JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
