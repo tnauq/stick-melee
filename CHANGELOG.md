@@ -1,3 +1,8 @@
+## 2026-12-20T15:17:32-06:00 [IMPLEMENT] M2-ENG-01l
+- moved MUSIC_VOLS, MUSIC_NAMES and SONGS into src/data/songs.js
+- TODO: M2-ENG-01l: src/data/songs.js bundled, import present, SONGS hash matches, a match on Fountain Steps stays finite
+- Deviation: none
+
 ## 2026-12-20T15:16:37-06:00 [IMPLEMENT] M2-MECH-01a
 - down + a side crouches in place (Melee); only fighters with crawl > 0 crawl at that speed
 - TODO: M2-MECH-01a: Stick / Brick crouch in place with S + D and with S + A, facing kept, p.crouching on the last 20 updates; Zip with crawl 1.2 moves 24 +-0.5 in 20 updates, crouching and low profile on all 20; the haymaker misses the crawling and crouching Zip and hits a standing one; Stick / Brick / Zip have no crawl
