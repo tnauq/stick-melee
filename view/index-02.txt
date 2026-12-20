@@ -1,15 +1,3 @@
-function resetPositions() {
-  platforms = getPlatforms();
-  const main = platforms[0];
-  const SP = (STAGES[currentStage] || STAGES.battlefield).spawns || [-0.2 * main.w, 0.2 * main.w], cx = main.x + main.w / 2;   // M2-STG-00b: spawn x offsets from the main stage's centre, by slot
-  players.forEach((p, i) => { p.x = cx + SP[i % SP.length]; p.y = main.y - 40; });
-  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; endAttack(p); p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; endLedge(p); p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; /* isolation: single-hit early-out strengthened */ p.wallJumped = false; p.wallT = 0; });
-}
-resetPositions();
-
-// M2-ENG-01d: the attack data (attacks) lives in src/data/attacks.js
-// M2-ENG-01e: the hitbox data (HITBOXES) lives in src/data/hitboxes.js
-for (const t in HITBOXES) attacks[t].hitboxes = HITBOXES[t];
 const JAB_END = { brick: 'jab3', stick: 'rapidjab', zip: 'rapidjab' };   // M1-ATK-02b: the move a neutral A during jab 2 chains into, per fighter key (M1-ATK-02c adds rapidjab)
 // World-space hitbox circles of p's current attack; empty outside its active frames.
 function activeHitboxes(p) {
@@ -248,3 +236,30 @@ function isCrouched(p) {
 function isLowProfile(p) {
   return p.onGround && (p.crouching || isCrouched(p) || !!(p.action && p.action.type === 'slide'));
 }
+function bodyPose(p) {
+  const t = p.animT;
+  let tilt = 0, headY = -50;
+  const attacking = p.attackFrame > 0;
+  const ap = actionPose(p);
+  if (ap) {
+    if (ap.type === 'runbrake') return { tilt: 18 * p.facing, headY: -48, pivot: 0 };
+    return { tilt: ap.tilt || 0, headY: -50, pivot: ap.pivot || 0 };
+  }
+  if (p.ledge) return { tilt: -12, headY: -45 };
+  if (p.tumble) tilt = (t * 0.476 * 180 / Math.PI) % 360 * p.facing;
+  else if (attacking) {
+    const T = { jab: 4, ftilt: 8, utilt: 4, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 5, usmash: -18, uair: -15, dashatk: 10, dsmash: 10, nspecial: 8, sspecial: 6, uspecial: -10, dspecial: 18 };
+    tilt = (T[p.attackType] || 6) * p.facing;   // lean is relative to facing
+    const um = atkData(p);                      // per-fighter unique-move look (FIGHTERS[key].moves): lean / spin
+    if (um.lean !== undefined) tilt = um.lean * p.facing;
+    if (um.spin && p.attackFrame > um.startup) tilt = Math.min(1, (p.attackFrame - um.startup) / (um.active + 6)) * 360 * um.spin * p.facing;
+    if (p.attackType === 'dtilt') headY = -42;
+  } else if (p.hitstun > 0) tilt = 15 * p.facing;
+  else if (!p.onGround) tilt = (p.vy < -2 ? -8 : (p.vy > 2 ? 6 : 0)) * p.facing;
+  else if (isCrouched(p)) { tilt = 14 * p.facing; headY = -40; }
+  else if (Math.abs(p.vx) > 1.5) tilt = p.facing * 10;
+  else headY = -50 + Math.sin(t * 0.093) * 1.5;
+  return { tilt, headY };
+}
+
+// Solve a 2-bone leg so the foot lands on (tx, ty) in facing-local space. Returns [H, K] in degrees.
