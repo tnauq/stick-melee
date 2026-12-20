@@ -1,3 +1,10 @@
+## 2026-12-20T03:20:04-06:00 [IMPLEMENT] M2-ENG-01e
+- Moved HITBOXES table to src/data/hitboxes.js (export const)
+- Added import { HITBOXES } from './src/data/hitboxes.js'; under script type=module
+- Replaced the table in index.html with a comment
+- TODO: M2-ENG-01e: hash after boot includes attached hitboxes; bundled, export const HITBOXES = , imported, not declared in index.html, 600-update CPU match finite
+- Deviation: none
+
 ## 2026-12-20T02:45:00-06:00 [REVIEW] spec run, reviewed 03011ce
 - Health OK (REVIEWER=1 tools/check.sh); tests 910/910 (TODO 0/16, every assigned / [READY] line TODO-FAIL). No DEV_RULES violations since 0adb5f6; index.html 3807 -> 3786 = the attacks lines moved to src/.
 - Verified M2-ENG-01d (DONE c59f47b): diff = the spec's 3 blocks, no test-only code; section 333 promoted.
