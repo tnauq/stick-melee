@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { CPU_LEVELS, CPU_DD, DD_MIN, DD_COOL, CPU_ANCHORS, CPU_LEVELS10, CPU_HOG, HOG_DRIFT, CPU_DTCOMBO, DTC_LO, DTC_HI, DTC_RANGE } from './src/data/cpu.js';
 import { RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES, ACTIONS } from './src/data/actions.js';
 import { AIR_LANDING_LAG, AC_EARLY, THROWS } from './src/data/moves.js';
 import { GROUND_STANCE, AIR_LEGS } from './src/data/legs.js';
