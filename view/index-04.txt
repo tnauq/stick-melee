@@ -119,7 +119,7 @@ const PROJ_BOUNCE = 0.7;   // M2-ENG-03d (exact): a 'bounce' projectile keeps 70
 function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after the move (py = y before it); false = destroyed
   for (const s of platforms) {
     if (q.x + q.r <= s.x || q.x - q.r >= s.x + s.w) continue;
-    const sy = surfaceY(s, q.x), above = py + q.r <= sy && q.y + q.r > sy;   // crossed the top surface this update (M2-STG-08b: at x)
+    const sy = surfaceY(s, q.x), above = py + q.r <= sy + 0.01 && q.y + q.r > sy;   // crossed the top surface this update (M2-STG-08d: +0.01 tolerance for slope carry)
     if (s.soft) { if (!above || q.ground === 'destroy') continue; }   // soft platforms catch only 'stop' / 'bounce', from above
     else if (!above) { if (q.y + q.r > s.y && q.y - q.r < s.y + s.depth) return false; continue; }   // the main body's side or underside
     if (q.ground === 'destroy') return false;
