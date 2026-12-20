@@ -13,3 +13,5 @@ Edit sites: drawHandFx only (view/index-11.txt); no overlap with open items (Ben
     orb(4 + 9 * fr + Math.sin(t * 0.9) * 1.5, col, 0.25 + 0.2 * fr); orb(2 + 3 * fr, '#fff', 0.9);
   }
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-20T09:19:35-06:00 OK (1 anchors unique, M2-MECH-04b is TODO)
