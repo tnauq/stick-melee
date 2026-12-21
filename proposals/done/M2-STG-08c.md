@@ -26,3 +26,4 @@ function blastZone() {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-21T10:33:08-06:00 OK (3 anchors unique, M2-STG-08c is TODO)
+# REVIEWED 2026-12-21T14:34-06:00 -> Backlog 216 [READY] (rewritten: 7 blocks, bodies appended after platforms[0], p.ledgeBody, ledgeSide / ledge jump / getup / edge-hog per body, which the draft missed; roll stop + wall-tech jump split off as Backlog 217 M2-STG-08e; tests sections 366 / 367)

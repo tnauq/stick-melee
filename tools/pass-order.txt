@@ -5,4 +5,8 @@
 # tools/check.sh refuses an implementer commit in which an item's TODO line passes while an item it depends on still has a TODO-FAIL
 # line, unless the CHANGELOG.md text above the newest [REVIEW] entry contains "SKIPPED <ID>" for that item (DEV_RULES 4a).
 M2-MECH-04a	M2-MECH-04a:	-	Lucas
-M2-ENG-01y	M2-ENG-01y:	M2-ENG-01x	Benjamin
+M2-ENG-01ab	M2-ENG-01ab:	-	Benjamin
+M2-ENG-01z	M2-ENG-01z:	M2-ENG-01ab	Benjamin
+M2-ENG-01o	M2-ENG-01o:	M2-ENG-01z	Benjamin
+M2-MECH-01c	M2-MECH-01c:	-	Lucas
+M2-ENG-01aa	M2-ENG-01aa:	-	Lucas

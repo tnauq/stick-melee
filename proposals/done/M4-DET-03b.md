@@ -19,3 +19,4 @@ function restore(snap) {   // M4-DET-03a (exact name): sets the sim back to a sn
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-21T12:16:49-06:00 OK (2 anchors unique, M4-DET-03b is TODO)
+# REVIEWED 2026-12-21T14:34-06:00 -> Backlog 215 [READY] (rewritten: exact copyInto / snapshotRing / restoreFrom rules in 1 block; p95 measured relative to the JSON path in the same run instead of an absolute 0.2 ms; test section 365 also checks no JSON, no aliasing, slot reuse)

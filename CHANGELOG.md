@@ -1,3 +1,12 @@
+## 2026-12-21T14:34:00-06:00 [REVIEW] spec run, reviewed dfcdfa2
+- Health OK (REVIEWER=1 tools/check.sh: 3899 lines, script parses); tests 935/935; DEV_RULES violations since 8fe88c4: none (implementer commits only add edits/ or proposals/ files; index.html changed only via apply-edits).
+- Verified: 210 M2-ENG-01y DONE 9eb9396 (verbatim const.js append, golden febf6db6af5b61db; section 360 promoted, pass-order line dropped). Open: 199 M2-MECH-04a (no new edit file since its rejection). Rejected edit files since 8fe88c4: none.
+- Drafts reviewed: M4-DET-03b -> Backlog 215 [READY] (rewritten: copyInto / snapshotRing / restoreFrom, speed relative to the JSON path, section 365); M2-STG-08c -> Backlog 216 [READY] (rewritten: 7 blocks, p.ledgeBody, ledgeSide / ledge jump / getup / edge-hog per body, section 366). Both moved to proposals/done/.
+- Seams: the 08c review found two more readers of platforms[0] (roll edge stop, wall-tech jump direction) -> new Backlog 217 M2-STG-08e (section 367). snapshot / restore cover the new p.ledgeBody (an index). GDD deviations: "Several solid stage bodies".
+- Roadmap: M2-ENG-01 part y DONE; M2-MECH-01 ASSIGNED (part c); M2-STG-08 parts c / e and M4-DET-03 part b [READY]; new M2-ENG-01 parts ad / ae / af / ag.
+- Assigned: Benjamin = 213 M2-ENG-01ab -> 211 M2-ENG-01z -> 200 M2-ENG-01o; Lucas = 199 M2-MECH-04a, 214 M2-MECH-01c, 212 M2-ENG-01aa (all After: none); Harper = drafting (next: M2-ENG-01ac, M2-MECH-04b, M2-STG-07a, M2-STG-05d).
+- [READY] 10/10 (new this run: 215-221): 204, 205, 206, 215 M4-DET-03b, 216 M2-STG-08c, 217 M2-STG-08e, 218 M2-ENG-01ad, 219 M2-ENG-01ae, 220 M2-ENG-01af, 221 M2-ENG-01ag (tests sections 365-371, all TODO-FAIL at dfcdfa2).
+
 ## 2026-12-21T14:14:13-06:00 [IMPLEMENT] M2-ENG-01y
 - moved PROJ_MAX PROJ_BOUNCE POWERSHIELD_REFLECT DASH_ATK_SPEED LEDGE_HANG_MAX LEDGE_SLOW_EXTRA LEDGE_INV LEDGE_REGRAB_LOCK CLANK_RANGE to src/data/const.js with export
 - added import under script module

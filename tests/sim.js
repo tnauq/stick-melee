@@ -9490,7 +9490,7 @@ const constKeep = (names) => tryVal(() => { const t = fs.readFileSync(path.join(
 {
   const R = dataMoveL('src/data/const.js', CONST_Y, 'febf6db6af5b61db'), keep = constKeep(CONST_V.concat(CONST_W, CONST_X));
   const fns = ['spawnProjectile', 'projGround', 'projectileClanks', 'endLedge'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^let projectiles = /m.test(html);
-  todo('M2-ENG-01y: PROJ_MAX, PROJ_BOUNCE, POWERSHIELD_REFLECT, DASH_ATK_SPEED, the LEDGE_ line and CLANK_RANGE (9 names on 6 lines) are appended to src/data/const.js, imported on a fourth import line from it, declared nowhere in index.html (spawnProjectile, projGround, projectileClanks, endLedge, `let projectiles` stay); the data is unchanged (golden febf6db6af5b61db); a 600-update CPU match stays finite',
+  check('M2-ENG-01y: PROJ_MAX, PROJ_BOUNCE, POWERSHIELD_REFLECT, DASH_ATK_SPEED, the LEDGE_ line and CLANK_RANGE (9 names on 6 lines) are appended to src/data/const.js, imported on a fourth import line from it, declared nowhere in index.html (spawnProjectile, projGround, projectileClanks, endLedge, `let projectiles` stay); the data is unchanged (golden febf6db6af5b61db); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && fns, JSON.stringify(Object.assign({ keep, fns }, R)));
 }
 
@@ -9624,6 +9624,152 @@ const CONST_AB = ['MOONWALK_ACCEL', 'MOONWALK_CAP', 'MOONWALK_MAX', 'STAGE_DEPTH
       && R.bFire.type === 'nspecial' && near(R.bFire.mult, 1 + B * 20 / 60, B / 60 + 0.0015) && R.bFire.store === 0
       && R.jStore >= 19 && R.jStore <= 21 && R.jumped, JSON.stringify(R));
   check('M2-MECH-04a (guard): an nspecial with no charge data never enters a stored charge and fires at chargeMult 1 (keyboard B on the press)', !!R && R.plain === 0, JSON.stringify(R && R.plain));
+}
+
+
+// ---------- 365. ROADMAP M4-DET-03b: the fast snapshot ring (Harper's draft, rewritten at spec run 2026-12-21 14:30) ----------
+// Measured at dfcdfa2: snapshot() / restore(snap) (M4-DET-03a) deep-copy through JSON every call: 600 snapshot() + restore() pairs at
+// 2 players, items and 8 projectiles take p95 0.46 ms in node (p50 0.19). Spec (exact names): SNAP_RING = 16 preallocated slots in
+// snapRing; snapshotRing() copies the sim state into the next slot with copyInto(dst, src, skip) (reusing the slot's objects and
+// arrays, no JSON) and returns the slot index; restoreFrom(i) copies slot i back INTO the live objects (players, projectiles, items,
+// platforms, training, inState: never aliasing the slot). The state hash here sorts keys (copyInto may keep the live key order).
+// Speed is measured against the JSON path in the same process (machine-independent): ring p95 <= 0.5 x JSON p95 (best of 3 rounds).
+{
+  const sortK = v => Array.isArray(v) ? v.map(sortK) : (v && typeof v === 'object') ? Object.keys(v).sort().reduce((o, k) => (o[k] = sortK(v[k]), o), {}) : v;
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true, realKeys: true });
+    g.startMatch({ countdown: 0, settings: { stage: 'craneyard', items: 'veryhigh', hazards: true, cpuLevel: 9 } }); g.setCpu(true);
+    const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyI', 'KeyZ'];
+    const script = i => { const r = ((i * 2654435761) >>> 0) % 97; for (const k of K) g.keys[k] = false; if (r < 70) g.keys[K[r % K.length]] = true; if (r % 5 === 0) g.keys[K[(r >> 2) % K.length]] = true; };
+    for (let i = 0; i < 600; i++) { script(i); g.update(); }
+    const sp = g.opt('spawnProjectile'); for (let i = 0; i < 8; i++) sp(g.players[0], { x: 500 + 40 * i, y: 200, vx: 0.5, vy: 0, life: 5000 });
+    const sr = g.opt('snapshotRing'), rf = g.opt('restoreFrom'), ring = g.opt('snapRing'), N = g.opt('SNAP_RING'), snapF = g.opt('snapshot'), rest = g.opt('restore');
+    if (typeof sr !== 'function' || typeof rf !== 'function') return { snapshotRing: typeof sr, restoreFrom: typeof rf, N };
+    const st = () => dataHash(sortK({ pl: g.players.map(q => { const o = Object.assign({}, q); delete o.s; delete o.trail; return o; }), it: g.opt('items'), pr: g.opt('projectiles'), pf: g.opt('platforms'),
+      v: g.opt('[matchFrames, frame, slowmo, countdown, matchState, itemLastF, cpuRng[0].s, cpuRng[1].s, itemRng.s]') }));
+    const run = f => { for (let i = 600; i < 900; i++) { f(i); g.update(); } return st(); };
+    const JS = JSON.stringify, JP = JSON.parse; let jn = 0;
+    const counted = fn => { JSON.stringify = (...a) => { jn++; return JS(...a); }; JSON.parse = (...a) => { jn++; return JP(...a); }; try { return fn(); } finally { JSON.stringify = JS; JSON.parse = JP; } };
+    const p0 = g.players[0], pre = dataHash(sortK(snapF()));
+    const k = counted(() => sr()), ref = ring && ring[k] && ring[k].players && ring[k].players[0];
+    const h1 = run(script);
+    counted(() => rf(k)); const back = dataHash(sortK(snapF())), alias = g.opt('projectiles') === ring[k].projectiles || g.opt('items') === ring[k].items || g.opt('platforms') === ring[k].platforms;
+    const h2 = run(script);
+    for (let i = 0; i < N - 1; i++) { g.update(); counted(() => sr()); }   // 15 more writes fill the other slots, slot k untouched
+    counted(() => rf(k)); const h2b = run(script);
+    rf(k); const h4 = run(i => script(i + 1));
+    const k2 = sr(), reuse = k2 === k && ring[k].players[0] === ref;   // the 16th write after k wraps onto k and reuses its objects
+    rf(k);
+    const time = f => { const t = []; for (let i = 0; i < 600; i++) { const a = process.hrtime.bigint(); f(); t.push(Number(process.hrtime.bigint() - a) / 1e6); } t.sort((x, y) => x - y); return t[569]; };
+    const ringP95 = Math.min(time(() => rf(sr())), time(() => rf(sr())), time(() => rf(sr())));
+    const jsonP95 = Math.min(time(() => rest(snapF())), time(() => rest(snapF())), time(() => rest(snapF())));
+    return { N, len: Array.isArray(ring) ? ring.length : null, k, h1, h2, h2b, other: h4 !== h1, same: pre === back, alias, jn, reuse, keep: g.players[0] === p0,
+      items: g.opt('items').length, proj: g.opt('projectiles').length, ringP95: +ringP95.toFixed(4), jsonP95: +jsonP95.toFixed(4) };
+  });
+  todo('M4-DET-03b: SNAP_RING = 16 slots in snapRing; snapshotRing() at update 600 of a Crane Yard match (items, hazards, level 9 CPU, scripted P1, 8 projectiles) and restoreFrom(slot) give the same state as snapshot() saw and the same next-300-update hash, also after 15 more ring writes; other inputs give another hash; no JSON call in either; the live arrays never alias the slot; the 16th write reuses the slot\'s objects; the player objects stay; 600 ring pairs have p95 <= 0.5 x the snapshot() + restore() p95',
+    !!R && R.N === 16 && R.len === 16 && !!R.h1 && R.h1 === R.h2 && R.h1 === R.h2b && R.other && R.same && !R.alias && R.jn === 0 && R.reuse && R.keep && R.ringP95 <= 0.5 * R.jsonP95, JSON.stringify(R));
+}
+
+// ---------- 366-367. ROADMAP M2-STG-08c / 08e: several solid stage bodies (Harper's draft, rewritten at spec run 2026-12-21 14:30) ----------
+// Measured at dfcdfa2: getPlatforms builds exactly one solid body from S.main (platforms[0]); the collision loop already treats every
+// `main` platform as solid (walls, ceiling), but the ledge loop, ledgeSide (WORLD_W / 2), ledge jump / getup (main.y, main.x), the roll
+// edge stop and the wall-tech jump all read platforms[0]. Spec: S.bodies = [{ dx, dy, w, depth, ledges }] adds solid bodies after the
+// main one (dx from the main stage's left edge, dy above its top, like plats); p.ledgeBody (exact) = the platforms index of the body
+// whose ledge p holds. Test stage: main w 600 (x 500..1100, top 612), one body dx 700, dy -60, w 200, depth 120, ledges [true, false]
+// (x 1200..1400, top 672). platforms[0] stays the main body (blastZone, spawns, respawn, CPU read it).
+const multiBody = (extra = {}) => { const g = boot(1280, 720, { noStart: true }); const S = g.opt('STAGES');
+  S.twobody = { name: 'T', blast: S.battlefield.blast, main: { w: 600, ledges: [true, true] }, spawns: [-100, 100, -50, 50], bodies: [{ dx: 700, dy: -60, w: 200, depth: 120, ledges: [true, false] }], plats: [] };
+  g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'stick', p2: 'stick', stage: 'twobody' }, extra) }); g.setCpu(false); return g; };
+const dropAt = (q, x, y) => Object.assign(q, { x, y, prevX: x, prevY: y, vx: 0, vy: 2, kbVx: 0, kbVy: 0, onGround: false, ledge: false, action: null, attackFrame: 0, hitstun: 0, tumble: false, helpless: false, noLedgeT: 0, pending: null, jumpsquat: 0 });
+{
+  const R = tryVal(() => {
+    const out = {};
+    { const g = multiBody(), pf = g.platforms(), M = pf.filter(q => q.main), B = M[1] || {};
+      out.mains = M.length; out.first = pf[0].main && pf[0].x === 500 && pf[0].w === 600;
+      out.body = [B.x, B.y, B.w, B.h, B.depth, B.soft, JSON.stringify(B.ledges), pf.indexOf(B)];
+      const bf = boot(1280, 720, { noStart: true }); bf.startMatch({ countdown: 0, settings: { stage: 'battlefield' } }); out.bfMains = bf.platforms().filter(q => q.main).length; }
+    // P2 hangs on the main body's left ledge, then P1 grabs the body's left ledge (same side -1, another body)
+    const hang = () => { const g = multiBody(), a = p(g, 0), b = p(g, 1);
+      dropAt(b, 490, 617); for (let i = 0; i < 10 && !b.ledge; i++) g.update();
+      dropAt(a, 1190, 677); let n = -1; for (let i = 0; i < 10 && n < 0; i++) { g.update(); if (a.ledge) n = i; }
+      return { g, a, b, n }; };
+    { const { g, a, b, n } = hang(); out.grab = { n, bLedge: b.ledge, x: a.x, y: a.y, body: a.ledgeBody, side: tryVal(() => g.opt('ledgeSide')(a)), facing: a.facing }; }
+    // getup from the body's ledge: lands on the body
+    { const { g, a, n } = hang(); let gr = null;
+      if (n >= 0) { for (let i = 0; i < 8; i++) g.update(); g.keys.KeyD = true; g.update(); g.keys.KeyD = false; for (let i = 0; i < 70; i++) g.update(); gr = { ground: a.onGround, x: +a.x.toFixed(1), y: +a.y.toFixed(1), act: a.action && a.action.type }; }
+      out.getup = gr; }
+    // ledge jump from the body's ledge rises from the body's own top (y0 -> body top - 50 = 622)
+    { const { g, a, n } = hang(); let yEnd = null, seen = false;
+      if (n >= 0) { for (let i = 0; i < 8; i++) g.update(); g.keys.KeyI = true;   // the update the action ends sets y = target and skips physics
+        for (let i = 0; i < 30; i++) { g.update(); g.keys.KeyI = false; if (a.action && a.action.type === 'ledgejump') seen = true; else if (seen && yEnd === null) yEnd = +a.y.toFixed(2); } }
+      out.ljump = { seen, yEnd }; }
+    // the body's right ledge is not grabbable (ledges [true, false])
+    { const g = multiBody(), a = p(g, 0); dropAt(a, 1410, 677); let got = false; for (let i = 0; i < 30; i++) { g.update(); if (a.ledge) got = true; } out.rightGrab = got; }
+    // the body's left wall stops a player moving into it below its top
+    { const g = multiBody(), a = p(g, 0); dropAt(a, 1170, 760); a.vy = 0; let maxX = 0; for (let i = 0; i < 6; i++) { a.vx = 6; g.update(); maxX = Math.max(maxX, a.x); } out.wallX = +maxX.toFixed(1); }
+    // 600 updates of a level 9 CPU match on the stage stay finite
+    { const g = multiBody({ cpuLevel: 9 }); g.setCpu(true); let bad = 0; for (let i = 0; i < 600; i++) { g.update(); if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; } out.bad = bad; out.bz = tryVal(() => Object.values(g.opt('blastZone()')).every(Number.isFinite)); }
+    return out;
+  });
+  const G = R && R.grab, U = R && R.getup;
+  todo('M2-STG-08c: S.bodies adds a solid body after the main one (dx 700, dy -60, w 200, depth 120, ledges [true, false] -> platforms[1] = x 1200, y 672, w 200, h 18, depth 120, not soft; platforms[0] stays the main body); with P2 on the main body\'s left ledge P1 still grabs the body\'s left ledge (x 1188, y 650, ledgeBody 1, ledgeSide -1, facing 1); its getup lands on the body (y 632, x 1200-1400); its ledge jump rises from the body (y 622 when the action ends); the right ledge is never grabbed; the body\'s left wall stops at x 1190; a 600-update CPU match stays finite',
+    !!R && R.mains === 2 && R.first && JSON.stringify(R.body) === JSON.stringify([1200, 672, 200, 18, 120, false, '[true,false]', 1])
+      && !!G && G.n >= 0 && G.bLedge && G.x === 1188 && G.y === 650 && G.body === 1 && G.side === -1 && G.facing === 1
+      && !!U && U.ground && Math.abs(U.y - 632) < 1 && U.x > 1200 && U.x < 1400 && R.ljump.seen && Math.abs(R.ljump.yEnd - 622) < 0.5
+      && !R.rightGrab && R.wallX <= 1190.01 && R.bad === 0 && R.bz === true, JSON.stringify(R));
+  check('M2-STG-08c (guard): Proving Grounds still has exactly one solid body', !!R && R.bfMains === 1, JSON.stringify(R && R.bfMains));
+}
+{
+  const R = tryVal(() => {
+    const out = {};
+    // a roll toward the body's right edge stops at it (the player stays on the body)
+    { const g = multiBody(), a = p(g, 0); Object.assign(a, { x: 1370, y: 632, prevX: 1370, prevY: 632, vx: 0, vy: 0, onGround: true, action: null }); g.update(); g.update();
+      g.opt('startAction')(a, 'roll', { dir: 1 }); let maxX = 0; for (let i = 0; i < 40; i++) { g.update(); maxX = Math.max(maxX, a.x); } out.roll = { maxX: +maxX.toFixed(1), ground: a.onGround, y: +a.y.toFixed(1) }; }
+    // guard: on the main body a roll still stops at its right edge (1100)
+    { const g = multiBody(), a = p(g, 0); Object.assign(a, { x: 1070, y: 572, prevX: 1070, prevY: 572, vx: 0, vy: 0, onGround: true, action: null }); g.update(); g.update();
+      g.opt('startAction')(a, 'roll', { dir: 1 }); let maxX = 0; for (let i = 0; i < 40; i++) { g.update(); maxX = Math.max(maxX, a.x); } out.rollMain = { maxX: +maxX.toFixed(1), ground: a.onGround }; }
+    // a tumbling Stick wall-teches on the body's left wall and its wall-tech jump goes away from the body (left)
+    { const g = multiBody(), a = p(g, 0); Object.assign(a, { x: 1140, y: 760, prevX: 1140, prevY: 760, vx: 0, vy: 0, kbVx: 14, kbVy: 0, onGround: false, ledge: false, action: null, attackFrame: 0, hitstun: 40, tumble: true, helpless: false, jumps: 1, noLedgeT: 60 });
+      let seen = -1; for (let i = 0; i < 20 && seen < 0; i++) { g.keys.KeyL = i < 2; g.update(); if (a.action && a.action.type === 'walltech') seen = i; } g.keys.KeyL = false;
+      let wj = null; if (seen >= 0) { g.keys.KeyI = true; g.update(); g.keys.KeyI = false; wj = { act: a.action && a.action.type, dir: a.wallDir, vx: +a.vx.toFixed(2), x: +a.x.toFixed(1) }; }
+      out.walltech = { seen, wj }; }
+    return out;
+  });
+  const W = R && R.walltech && R.walltech.wj;
+  todo('M2-STG-08e: on a second solid body (S.bodies) a roll toward its right edge (from x 1370) stops at it (x <= 1394, still grounded at y 632), and a tumbling Stick that wall-teches on its left wall (x 1190) jumps off away from it (wallDir -1, vx about -7: <= -6.5 after air friction); on the main body the roll still stops at its edge (x <= 1094)',
+    !!R && R.roll.maxX <= 1394.01 && R.roll.ground && Math.abs(R.roll.y - 632) < 1 && R.rollMain.maxX <= 1094.01 && R.rollMain.ground
+      && R.walltech.seen >= 0 && !!W && W.dir === -1 && W.vx <= -6.5 && W.act !== 'walltech', JSON.stringify(R));
+}
+
+// ---------- 368-371. ROADMAP M2-ENG-01ad / ae / af / ag: the last tuning constants into src/data/ (owner decision 34b; spec run 2026-12-21 14:30) ----------
+// Measured at dfcdfa2: every name below is declared once in index.html with `const` and never reassigned (grep); the tests read them only through
+// g.opt. ad appends the world size and base physics to src/data/const.js (its own import line); ae appends the limb lengths to src/data/arms.js and
+// src/data/legs.js (second import lines from each); af appends the move-tuning values to src/data/moves.js; ag appends the match rules to const.js after ad's lines. Goldens = dataHash at dfcdfa2.
+const CONST_AD = ['WORLD_W', 'WORLD_H', 'BLAST_TOP', 'gravity', 'maxFall', 'fastFall', 'groundFriction', 'airFriction', 'walkSpeed', 'dashSpeed', 'fullJump', 'shortHop', 'doubleJump', 'airMax', 'airAccel'];
+{
+  const R = dataMoveL('src/data/const.js', CONST_AD, '4405be3936d4b641'), keep = constKeep(CONST_V.concat(CONST_W, CONST_X, CONST_Y));
+  const stay = /^const MOONWALK_ACCEL = |^\/\/ M2-ENG-01ab: MOONWALK_ACCEL/m.test(html) && /^\/\/ M2-ENG-01c: the fighter data/m.test(html);
+  todo('M2-ENG-01ad: WORLD_W, WORLD_H, BLAST_TOP and the 12 base physics constants gravity .. airAccel (15 lines of view/index-01.txt) are appended to src/data/const.js, imported on their own line, declared nowhere in index.html (the moonwalk line between groundFriction and airFriction is not part of this item); the data is unchanged (golden 4405be3936d4b641); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
+}
+{
+  const A = dataMoveL('src/data/arms.js', ['UPPER_ARM', 'FOREARM'], 'aed9c2c7c599349e'), L = dataMoveL('src/data/legs.js', ['THIGH', 'SHIN'], 'ac56d44fae3da3b2');
+  const stay = /^const clampE = /m.test(html) && /^const clampK = /m.test(html) && /^const POSE_VIEW_LIST = /m.test(html);
+  todo('M2-ENG-01ae: UPPER_ARM / FOREARM are appended to src/data/arms.js and THIGH / SHIN to src/data/legs.js, each pair imported on a second import line from its module, declared nowhere in index.html (`const clampE`, `const clampK`, POSE_VIEW_LIST stay); the data is unchanged (goldens aed9c2c7c599349e / ac56d44fae3da3b2); a 600-update CPU match stays finite',
+    dataMoveOk(A) && dataMoveOk(L) && stay, JSON.stringify({ A, L, stay }));
+}
+{
+  const R = dataMoveL('src/data/moves.js', ['REACH', 'STEP_IN', 'JAB_END', 'SLIDE_HIT', 'KO_CREDIT_FRAMES', 'KO_CREDIT_GROUND'], '4eb135d5bb54d818');
+  const stay = /^function hitCircle\(/m.test(html) && /^function creditHit\(/m.test(html) && /^const SPECIAL_COLOR = /m.test(html) && /^let effects = /m.test(html) && /^function activeHitboxes\(/m.test(html);
+  todo('M2-ENG-01af: REACH, STEP_IN, JAB_END, SLIDE_HIT and KO_CREDIT_FRAMES / KO_CREDIT_GROUND are appended to src/data/moves.js (its tables stay), imported on a second import line from it, declared nowhere in index.html (hitCircle, creditHit, activeHitboxes, SPECIAL_COLOR, `let effects` stay); the data is unchanged (golden 4eb135d5bb54d818); a 600-update CPU match stays finite',
+    dataMoveOk(R) && stay, JSON.stringify(Object.assign({ stay }, R)));
+}
+
+{
+  const R = dataMoveL('src/data/const.js', ['START_STOCKS', 'TIME_LIMIT'], 'c21057f68849d2f5'), keep = constKeep(CONST_V.concat(CONST_W, CONST_X, CONST_Y, CONST_AD));
+  const stay = /^const VERSION = /m.test(html) && /^let matchFrames = /m.test(html) && /^let goFlash = /m.test(html);
+  todo('M2-ENG-01ag: START_STOCKS and TIME_LIMIT (the match rules: 4 stocks, 8:00) are appended to src/data/const.js after part ad\'s lines, imported on their own line, declared nowhere in index.html (VERSION, `let goFlash`, `let matchFrames` stay); the data is unchanged (golden c21057f68849d2f5); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
