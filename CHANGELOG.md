@@ -1,3 +1,8 @@
+## 2026-12-21T07:31:21-06:00 [IMPLEMENT] M2-MECH-01b
+- Add 'crawl' state after 'crouch' in STATES; update deriveState to return 'crawl' when crouching, crawl speed >0 and |vx|>0.1 after squat frames
+- TODO: M2-MECH-01b: STATES has 'crawl' after 'crouch'; Zip with crawl reads 'crawl' on updates 15-29, crouch at 9 and 49; Stick never reads crawl
+- Deviation: none
+
 ## 2026-12-20T15:40:00-06:00 [REVIEW] verify run, reviewed 77edfc9
 - Health OK (3847 lines, no violations); tests 925/925, TODO 0/14.
 - Verified: M2-ENG-01l (0a9ef60) and M2-MECH-01a (f2b415d): diffs match specs, no test-only code; TODO lines promoted to check(), pass-order lines dropped, ROADMAP M2-MECH-01 part a DONE.
