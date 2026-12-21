@@ -1,3 +1,74 @@
+const step = 1000 / 60;
+let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
+function padTestText() {   // M3-UI-08a (exact name): per connected pad, the game action of each pressed button, the stick and the C-stick
+  const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? Array.from(navigator.getGamepads() || []) : [], M = activePadMap(), out = [];
+  pads.forEach((gp, i) => { if (!gp) return;
+    const acts = [], ax = gp.axes || [], f = v => (+(v || 0)).toFixed(2);
+    (gp.buttons || []).forEach((b, j) => { const v = b ? Math.max(b.value || 0, b.pressed ? 1 : 0) : 0; if (j === 6 || j === 7) { if (v > 0.3) acts.push('shield'); return; } if (v < 0.5) return; acts.push(PAD_BIND_ACTIONS.find(a => (M[a] || []).includes(j)) || 'b' + j); });
+    out.push('Pad ' + (i + 1) + ': ' + (acts.length ? [...new Set(acts)].join(' ') : '-') + ' | stick ' + f(ax[0]) + ' ' + f(ax[1]) + ' | C ' + f(ax[2]) + ' ' + f(ax[3])); });
+  return out.length ? out.join(' / ') : 'No pad';
+}
+function keyTestText() {   // M3-UI-08c (exact name): the bound action of every key held now, in the set the KEYS screen edits (Pad set: the 1P keys)
+  const km = activeKeymap(bindSet === 'pad' ? '1p' : bindSet), acts = BIND_ACTIONS.filter(a => (km[a] || []).some(k => keys[k]));
+  return 'Keys: ' + (acts.length ? acts.join(' ') : '-');
+}
+function showKeyTest() { const el = document.getElementById('c-keytest'); if (el) el.textContent = keyTestText(); }   // M3-UI-08c
+function pollPadButtons() {
+  if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
+  const pads = navigator.getGamepads();
+  let start = false;
+  if (controlsOpen) { const el = document.getElementById('c-padtest'); if (el) el.textContent = padTestText(); }   // M3-UI-08a: the live pad tester while the KEYS screen is open
+  for (let i = 0; i < (pads ? pads.length : 0); i++) {
+    const gp = pads[i];
+    if (!gp) continue;
+    const b = gp.buttons && gp.buttons[9];
+    if (b && (b.pressed || (b.value || 0) > STICK.button)) start = true;   // Start on any connected pad (P2's pad too)
+  }
+  if (controlsOpen && bindCapture && bindSet === 'pad') {   // M1-INP-02e: pad button capture; the menu does not move meanwhile
+    let hit = -1, any = false;
+    for (let i = 0; i < (pads ? pads.length : 0); i++) { const gp = pads[i]; if (!gp || !gp.buttons) continue;
+      for (let j = 0; j < Math.min(16, gp.buttons.length); j++) { const bj = gp.buttons[j]; if (bj && (bj.pressed || (bj.value || 0) > STICK.button)) { any = true; if (hit < 0 && j !== 6 && j !== 7 && j !== 9) hit = j; } } }
+    if (!padCapArmed) padCapArmed = !any;   // the A press that opened the capture must be released first
+    else if (start && !prevStart) { bindCapture = null; refreshControls(); }   // Start cancels
+    else if (hit >= 0) { settings.bindings = settings.bindings || {}; settings.bindings.pad = Object.assign({}, settings.bindings.pad, { [bindCapture]: [hit] }); saveSettings(); bindCapture = null; refreshControls(); }
+    prevStart = start; prevNav = { up: true, down: true, a: true, b: true }; return;   // a button still held after the capture is not a new menu press
+  }
+  padCapArmed = false;
+  if (start && !prevStart && !controlsOpen) {
+    if (matchState === 'menu' || matchState === 'gameOver') startMatch();
+    else if (matchState === 'playing' || matchState === 'paused') togglePause();
+  }
+  prevStart = start;
+  // Menu navigation on any pad: left stick / D-pad up-down moves the highlight, A presses it, B resumes from pause.
+  const nav = { up: false, down: false, a: false, b: false };
+  const btn = (gp, i) => { const b = gp.buttons && gp.buttons[i]; return !!(b && (b.pressed || (b.value || 0) > STICK.button)); };
+  for (let i = 0; i < (pads ? pads.length : 0); i++) {
+    const gp = pads[i]; if (!gp) continue;
+    const ay = gp.axes && gp.axes.length > 1 ? gp.axes[1] : 0;
+    if (ay < -STICK.smash || btn(gp, 12)) nav.up = true;
+    if (ay > STICK.smash || btn(gp, 13)) nav.down = true;
+    if (btn(gp, 0)) nav.a = true;
+    if (btn(gp, 1)) nav.b = true;
+  }
+  const anyPad = !!pads && Array.prototype.some.call(pads, gp => gp && gp.connected !== false);   // highlight only while a pad is plugged in
+  const items = anyPad ? menuItems() : [];
+  if (items.length) {
+    const curState = controlsOpen ? 'controls' : matchState;
+    if (menuSelState !== curState) { menuSel = 0; menuSelState = curState; prevNav = nav; }   // a button held while the menu opens doesn't act
+    if (nav.up && !prevNav.up) menuSel--;
+    if (nav.down && !prevNav.down) menuSel++;
+    markMenuSel();
+    const sel = menuItems()[menuSel];
+    if (nav.a && !prevNav.a && sel && TAP[sel]) { TAP[sel]({ preventDefault() {} }); padMenuLock = true; }
+    else if (nav.b && !prevNav.b && matchState === 'paused') { togglePause(); padMenuLock = true; }
+    else if (nav.b && !prevNav.b && controlsOpen) { TAP['c-back']({ preventDefault() {} }); padMenuLock = true; }
+    const afterState = controlsOpen ? 'controls' : matchState;
+    if (menuSelState !== afterState) { menuSel = 0; menuSelState = menuItems().length ? afterState : null; markMenuSel(); }   // the press changed screens
+  } else { menuSelState = null; markMenuSel(!anyPad); }
+  if (!nav.a && !nav.b) padMenuLock = false;
+  prevNav = nav;
+}
+// Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.
 const MENU_ITEMS = {
   menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-hazards', 'm-items', 'm-blood', 'm-sound', 'm-music', 'm-flash', 'm-shake', 'm-pad', 'm-controls', 'm-start', 'm-training'],
   paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu'],
@@ -233,35 +304,3 @@ refreshMenu();
 MUSIC.start('title');
 
 // Mobile controls
-const stick = document.getElementById('stick');
-const joy = document.getElementById('joystick');
-joy.addEventListener('touchstart', e => {
-  e.preventDefault();
-  if (joyId !== null) return;
-  const t = e.changedTouches[0];
-  joyId = t.identifier;
-  joyActive = true;
-  if (settings.touchStick === 'fixed') {
-    const r = joy.getBoundingClientRect();
-    joyOrigin = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  } else {
-    joyOrigin = { x: t.clientX, y: t.clientY };
-  }
-}, { passive: false });
-joy.addEventListener('touchmove', e => {
-  e.preventDefault();
-  if (joyId === null) return;
-  let t = null;
-  for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === joyId) t = e.touches[i];
-  if (!t) return;
-  const dx = t.clientX - joyOrigin.x;
-  const dy = t.clientY - joyOrigin.y;
-  const R = settings.touchRadius || 48;
-  const dist = Math.min(R, Math.hypot(dx, dy));
-  const ang = Math.atan2(dy, dx);
-  const knob = dist * 48 / R;
-  stick.style.left = (36 + Math.cos(ang) * knob) + 'px';
-  stick.style.top = (36 + Math.sin(ang) * knob) + 'px';
-  joyDx = (dist / R) * Math.cos(ang);
-  joyDy = (dist / R) * Math.sin(ang);
-}, { passive: false });

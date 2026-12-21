@@ -205,6 +205,27 @@ function render() {
   msgEl.textContent = suddenDeathMsgT > 0 ? 'SUDDEN DEATH' : '';
 }
 
+function snapshot() {   // M4-DET-03a (exact name): the sim state as plain data (no presentation)
+  const O = {
+    players: players.map(p => { const { s, ...o } = p; return o; }),
+    projectiles, items, platforms, stageForm, matchFrames, frame, slowmo, countdown, matchState, suddenDeathOn, suddenDeathMsgT,
+    cpuRng: cpuRng.map(r => r.s),
+    itemRng: itemRng.s,
+    itemLastF, training, inState,
+    touchQ: [touch.attackQueued, touch.specialQueued]
+  };
+  return JSON.parse(JSON.stringify(O));
+}
+function restore(snap) {   // M4-DET-03a (exact name): sets the sim back to a snapshot
+  const S = JSON.parse(JSON.stringify(snap));
+  players.forEach((p, i) => { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, S.players[i]); setFighter(p, p.fighter); });
+  projectiles = S.projectiles; items = S.items; platforms = S.platforms; stageForm = S.stageForm;
+  matchFrames = S.matchFrames; frame = S.frame; slowmo = S.slowmo; countdown = S.countdown; matchState = S.matchState; suddenDeathOn = S.suddenDeathOn; suddenDeathMsgT = S.suddenDeathMsgT; itemLastF = S.itemLastF;
+  S.cpuRng.forEach((v, i) => { cpuRng[i].s = v; }); itemRng.s = S.itemRng;
+  Object.assign(training, S.training); S.inState.forEach((o, i) => Object.assign(inState[i], o));
+  touch.attackQueued = S.touchQ[0]; touch.specialQueued = S.touchQ[1];
+  simEvents = []; hitEvents.length = 0;
+}
 function restartMatch() {
   matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
   cpuRng = [0, 1].map(() => mulberry32((Math.random() * 4294967296) >>> 0));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)
@@ -228,74 +249,3 @@ let goShown = true;
 let accumulator = 0;
 const MAX_STEPS_PER_FRAME = 4;
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(); lastTime = 0; } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
-const step = 1000 / 60;
-let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
-function padTestText() {   // M3-UI-08a (exact name): per connected pad, the game action of each pressed button, the stick and the C-stick
-  const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? Array.from(navigator.getGamepads() || []) : [], M = activePadMap(), out = [];
-  pads.forEach((gp, i) => { if (!gp) return;
-    const acts = [], ax = gp.axes || [], f = v => (+(v || 0)).toFixed(2);
-    (gp.buttons || []).forEach((b, j) => { const v = b ? Math.max(b.value || 0, b.pressed ? 1 : 0) : 0; if (j === 6 || j === 7) { if (v > 0.3) acts.push('shield'); return; } if (v < 0.5) return; acts.push(PAD_BIND_ACTIONS.find(a => (M[a] || []).includes(j)) || 'b' + j); });
-    out.push('Pad ' + (i + 1) + ': ' + (acts.length ? [...new Set(acts)].join(' ') : '-') + ' | stick ' + f(ax[0]) + ' ' + f(ax[1]) + ' | C ' + f(ax[2]) + ' ' + f(ax[3])); });
-  return out.length ? out.join(' / ') : 'No pad';
-}
-function keyTestText() {   // M3-UI-08c (exact name): the bound action of every key held now, in the set the KEYS screen edits (Pad set: the 1P keys)
-  const km = activeKeymap(bindSet === 'pad' ? '1p' : bindSet), acts = BIND_ACTIONS.filter(a => (km[a] || []).some(k => keys[k]));
-  return 'Keys: ' + (acts.length ? acts.join(' ') : '-');
-}
-function showKeyTest() { const el = document.getElementById('c-keytest'); if (el) el.textContent = keyTestText(); }   // M3-UI-08c
-function pollPadButtons() {
-  if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
-  const pads = navigator.getGamepads();
-  let start = false;
-  if (controlsOpen) { const el = document.getElementById('c-padtest'); if (el) el.textContent = padTestText(); }   // M3-UI-08a: the live pad tester while the KEYS screen is open
-  for (let i = 0; i < (pads ? pads.length : 0); i++) {
-    const gp = pads[i];
-    if (!gp) continue;
-    const b = gp.buttons && gp.buttons[9];
-    if (b && (b.pressed || (b.value || 0) > STICK.button)) start = true;   // Start on any connected pad (P2's pad too)
-  }
-  if (controlsOpen && bindCapture && bindSet === 'pad') {   // M1-INP-02e: pad button capture; the menu does not move meanwhile
-    let hit = -1, any = false;
-    for (let i = 0; i < (pads ? pads.length : 0); i++) { const gp = pads[i]; if (!gp || !gp.buttons) continue;
-      for (let j = 0; j < Math.min(16, gp.buttons.length); j++) { const bj = gp.buttons[j]; if (bj && (bj.pressed || (bj.value || 0) > STICK.button)) { any = true; if (hit < 0 && j !== 6 && j !== 7 && j !== 9) hit = j; } } }
-    if (!padCapArmed) padCapArmed = !any;   // the A press that opened the capture must be released first
-    else if (start && !prevStart) { bindCapture = null; refreshControls(); }   // Start cancels
-    else if (hit >= 0) { settings.bindings = settings.bindings || {}; settings.bindings.pad = Object.assign({}, settings.bindings.pad, { [bindCapture]: [hit] }); saveSettings(); bindCapture = null; refreshControls(); }
-    prevStart = start; prevNav = { up: true, down: true, a: true, b: true }; return;   // a button still held after the capture is not a new menu press
-  }
-  padCapArmed = false;
-  if (start && !prevStart && !controlsOpen) {
-    if (matchState === 'menu' || matchState === 'gameOver') startMatch();
-    else if (matchState === 'playing' || matchState === 'paused') togglePause();
-  }
-  prevStart = start;
-  // Menu navigation on any pad: left stick / D-pad up-down moves the highlight, A presses it, B resumes from pause.
-  const nav = { up: false, down: false, a: false, b: false };
-  const btn = (gp, i) => { const b = gp.buttons && gp.buttons[i]; return !!(b && (b.pressed || (b.value || 0) > STICK.button)); };
-  for (let i = 0; i < (pads ? pads.length : 0); i++) {
-    const gp = pads[i]; if (!gp) continue;
-    const ay = gp.axes && gp.axes.length > 1 ? gp.axes[1] : 0;
-    if (ay < -STICK.smash || btn(gp, 12)) nav.up = true;
-    if (ay > STICK.smash || btn(gp, 13)) nav.down = true;
-    if (btn(gp, 0)) nav.a = true;
-    if (btn(gp, 1)) nav.b = true;
-  }
-  const anyPad = !!pads && Array.prototype.some.call(pads, gp => gp && gp.connected !== false);   // highlight only while a pad is plugged in
-  const items = anyPad ? menuItems() : [];
-  if (items.length) {
-    const curState = controlsOpen ? 'controls' : matchState;
-    if (menuSelState !== curState) { menuSel = 0; menuSelState = curState; prevNav = nav; }   // a button held while the menu opens doesn't act
-    if (nav.up && !prevNav.up) menuSel--;
-    if (nav.down && !prevNav.down) menuSel++;
-    markMenuSel();
-    const sel = menuItems()[menuSel];
-    if (nav.a && !prevNav.a && sel && TAP[sel]) { TAP[sel]({ preventDefault() {} }); padMenuLock = true; }
-    else if (nav.b && !prevNav.b && matchState === 'paused') { togglePause(); padMenuLock = true; }
-    else if (nav.b && !prevNav.b && controlsOpen) { TAP['c-back']({ preventDefault() {} }); padMenuLock = true; }
-    const afterState = controlsOpen ? 'controls' : matchState;
-    if (menuSelState !== afterState) { menuSel = 0; menuSelState = menuItems().length ? afterState : null; markMenuSel(); }   // the press changed screens
-  } else { menuSelState = null; markMenuSel(!anyPad); }
-  if (!nav.a && !nav.b) padMenuLock = false;
-  prevNav = nav;
-}
-// Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.

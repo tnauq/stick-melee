@@ -1,3 +1,35 @@
+const stick = document.getElementById('stick');
+const joy = document.getElementById('joystick');
+joy.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (joyId !== null) return;
+  const t = e.changedTouches[0];
+  joyId = t.identifier;
+  joyActive = true;
+  if (settings.touchStick === 'fixed') {
+    const r = joy.getBoundingClientRect();
+    joyOrigin = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  } else {
+    joyOrigin = { x: t.clientX, y: t.clientY };
+  }
+}, { passive: false });
+joy.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (joyId === null) return;
+  let t = null;
+  for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === joyId) t = e.touches[i];
+  if (!t) return;
+  const dx = t.clientX - joyOrigin.x;
+  const dy = t.clientY - joyOrigin.y;
+  const R = settings.touchRadius || 48;
+  const dist = Math.min(R, Math.hypot(dx, dy));
+  const ang = Math.atan2(dy, dx);
+  const knob = dist * 48 / R;
+  stick.style.left = (36 + Math.cos(ang) * knob) + 'px';
+  stick.style.top = (36 + Math.sin(ang) * knob) + 'px';
+  joyDx = (dist / R) * Math.cos(ang);
+  joyDy = (dist / R) * Math.sin(ang);
+}, { passive: false });
 function endJoy(e) {
   if (joyId === null) return;
   for (let i = 0; i < e.changedTouches.length; i++) {
