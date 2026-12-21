@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { ITEM_CATCH_R, ITEM_PICK_R, ITEM_THROW, ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV, ITEM_FALL } from './src/data/items.js';
 import { SLEEP_BASE, SLEEP_PER_PCT, SLEEP_MASH, BURY_BASE, BURY_PER_PCT, FREEZE_BASE, FREEZE_PER_PCT, STUN_BASE, STUN_PER_PCT } from './src/data/const.js';
 import { MELEE_SCALE, KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST, ASDI_DIST, AMSAH_MAX_ANGLE, LAND_CANCEL_SPEED } from './src/data/const.js';
 import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
@@ -1060,9 +1061,7 @@ function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits t
   });
 }
 // M2-ENG-01f: the item data (ITEM_FREQ, ITEM_TYPES) lives in src/data/items.js
-const ITEM_CATCH_R = 40;   // M2-ITM-00d (exact): catch reach around (x, y - 10) (estimate)
-const ITEM_PICK_R = 36;   // M2-ITM-00b (exact): pickup reach from the feet (estimate)
-const ITEM_THROW = { fwd: [[5, -2], [10, -1.5]], up: [[0, -8], [0, -13]], down: [[0, 6], [0, 10]] };   // M2-ITM-00c (exact): [vx, vy] of a soft / hard throw, vx x facing (estimate, GDD deviations)
+// M2-ENG-01r: ITEM_CATCH_R, ITEM_PICK_R and ITEM_THROW live in src/data/items.js
 function throwItem(p, inp) {   // M2-ITM-00c (exact name): the held item leaves as a projectile; smash input = hard; back = turn, then throw forward
   const it = heldItem(p); if (!it) return; const T = ITEM_TYPES[it.type];
   if (!inp.up && !inp.down && inp.move && Math.sign(inp.move) === -p.facing) p.facing = -p.facing;
@@ -1071,8 +1070,7 @@ function throwItem(p, inp) {   // M2-ITM-00c (exact name): the held item leaves 
   const q = spawnProjectile(p, { x: it.x, y: it.y, vx: v[0] * p.facing, vy: v[1], g: ITEM_GRAV, life: 600, r: T.r, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, angle: 361, ground: 'stop' }); if (q) q.item = it.type;
 }
 function heldItem(p) { return items.find(it => it.holder === p.id) || null; }   // M2-ITM-00b (exact name): the item p holds, else null
-const ITEM_LIFE = 1200, ITEM_BLINK = 180; // M2-ITM-00e (exact): a free item lasts 20 s and blinks for its last 3 s (ROADMAP M2-ITM-00)
-const ITEM_MAX = 4, ITEM_GRAV = 0.35, ITEM_FALL = 7;   // M2-ITM-00a (exact): items out at once; gravity and fall speed of a free item (estimate)
+// M2-ENG-01r: ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV and ITEM_FALL live in src/data/items.js
 let items = [], itemRng = mulberry32(3), itemLastF = 0;   // M2-ITM-00a (exact names): live items (sim state); their own seeded stream, reset by restartMatch; M2-ITM-00h: last spawn frame
 function spawnItem(type, x, y) {   // M2-ITM-00a (exact name): a new free item at (x, y); null when ITEM_MAX are out or the type is unknown
   if (items.length >= ITEM_MAX || !ITEM_TYPES[type]) return null;

@@ -1,3 +1,8 @@
+## 2026-12-21T11:21:04-06:00 [IMPLEMENT] M2-ENG-01r
+- Move ITEM_CATCH_R, ITEM_PICK_R, ITEM_THROW, ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV, ITEM_FALL into src/data/items.js after ITEM_TYPES
+- TODO: M2-ENG-01r: section 353 TODO line passes (golden 505b2aa425ccfaa0); sections 313-320 / 328 / 335 / 337 keep passing
+- Deviation: none
+
 ## 2026-12-21T11:19:25-06:00 [IMPLEMENT] M2-ENG-01w
 - moved SLEEP_BASE SLEEP_PER_PCT SLEEP_MASH BURY_BASE BURY_PER_PCT FREEZE_BASE FREEZE_PER_PCT STUN_BASE STUN_PER_PCT into src/data/const.js
 - added import { SLEEP_BASE, ... } from './src/data/const.js' right after <script type="module">
