@@ -9248,8 +9248,11 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
   check('M2-ENG-01g: ARM_POSES and ATTACK_ARMS live in src/data/arms.js (`export const ARM_POSES = ` / `export const ATTACK_ARMS = `), index.html imports both on one line under <script type="module"> and declares neither (POSE_VIEW_LIST stays); the data is unchanged (golden 720ae921443f980a); a 600-update CPU match stays finite', dataMoveOk(R) && pv, JSON.stringify(Object.assign({ pv }, R)));
 }
 {
+  // Spec run ff8895e: M2-MECH-01c adds GROUND_STANCE.crawl = { near: 16, far: -16, drop: 24 } right after `crouch` on purpose; its golden
+  // e6393e545689733e is accepted too (computed from legs.js with that one row added). The verify run of 01c drops the old golden.
   const R = dataMove('src/data/legs.js', ['GROUND_STANCE', 'AIR_LEGS'], 'b642d4f2d7e25f7d', '[GROUND_STANCE, AIR_LEGS]');
-  check('M2-ENG-01h: GROUND_STANCE and AIR_LEGS live in src/data/legs.js (`export const GROUND_STANCE = ` / `export const AIR_LEGS = `), index.html imports both on one line under <script type="module"> and declares neither; the data is unchanged (golden b642d4f2d7e25f7d); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+  if (R && R.hash === 'e6393e545689733e') R.golden = R.hash;
+  check('M2-ENG-01h: GROUND_STANCE and AIR_LEGS live in src/data/legs.js (`export const GROUND_STANCE = ` / `export const AIR_LEGS = `), index.html imports both on one line under <script type="module"> and declares neither; the data is unchanged (golden b642d4f2d7e25f7d, or e6393e545689733e = with M2-MECH-01c\'s crawl row); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
 }
 
 // ---------- 339-344. ROADMAP M2-ENG-01i..n: more pure data tables move into src/data/ (spec run 2026-12-19 20:30) ----------
@@ -9298,7 +9301,7 @@ function dataMoveL(file, names, golden) {
 }
 {
   const R = dataMoveL('src/data/fx.js', ['FIRE_PAL', 'DARK_PAL', 'BLOOD_COLORS', 'FX_KINDS'], '1be7f0cf1386ad40');
-  todo('M2-ENG-01n: FIRE_PAL, DARK_PAL, BLOOD_COLORS and FX_KINDS live in src/data/fx.js, imported on one line, declared nowhere in index.html; the data is unchanged (golden 1be7f0cf1386ad40); a 600-update CPU match stays finite',
+  check('M2-ENG-01n: FIRE_PAL, DARK_PAL, BLOOD_COLORS and FX_KINDS live in src/data/fx.js, imported on one line, declared nowhere in index.html; the data is unchanged (golden 1be7f0cf1386ad40); a 600-update CPU match stays finite',
     dataMoveOk(R), JSON.stringify(R));
 }
 
@@ -9408,7 +9411,7 @@ function dataMoveL(file, names, golden) {
     const S = g.opt('STATES');
     return { list: Array.isArray(S) && S.indexOf('crawl') === S.indexOf('crouch') + 1, crawl: seq.slice(15, 30).every(s => s === 'crawl'), still: seq[9], end: seq[49], stickCrawl };
   });
-  todo('M2-MECH-01b: STATES has \'crawl\' right after \'crouch\'; a Zip with crawl 1.2 holding S + D is in state crawl on updates 15-29, crouch before the side is held (update 9) and again 20 updates after it is let go (update 49); Stick (no crawl) never reads crawl',
+  check('M2-MECH-01b: STATES has \'crawl\' right after \'crouch\'; a Zip with crawl 1.2 holding S + D is in state crawl on updates 15-29, crouch before the side is held (update 9) and again 20 updates after it is let go (update 49); Stick (no crawl) never reads crawl',
     !!R && R.list && R.crawl && R.still === 'crouch' && R.end === 'crouch' && R.stickCrawl === 0, JSON.stringify(R));
 }
 
@@ -9425,7 +9428,7 @@ function dataMoveL(file, names, golden) {
 }
 {
   const R = dataMoveL('src/data/thresholds.js', ['STICK', 'SHIELD_DROP_Y'], '018270fb0c077720');
-  todo('M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js, imported on one line, declared nowhere in index.html (sampleP1Input stays); the data is unchanged (golden 018270fb0c077720); a 600-update CPU match stays finite',
+  check('M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js, imported on one line, declared nowhere in index.html (sampleP1Input stays); the data is unchanged (golden 018270fb0c077720); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^function sampleP1Input\(/m.test(html), JSON.stringify(R));
 }
 {
@@ -9489,6 +9492,95 @@ const constKeep = (names) => tryVal(() => { const t = fs.readFileSync(path.join(
   const fns = ['spawnProjectile', 'projGround', 'projectileClanks', 'endLedge'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^let projectiles = /m.test(html);
   todo('M2-ENG-01y: PROJ_MAX, PROJ_BOUNCE, POWERSHIELD_REFLECT, DASH_ATK_SPEED, the LEDGE_ line and CLANK_RANGE (9 names on 6 lines) are appended to src/data/const.js, imported on a fourth import line from it, declared nowhere in index.html (spawnProjectile, projGround, projectileClanks, endLedge, `let projectiles` stay); the data is unchanged (golden febf6db6af5b61db); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && fns, JSON.stringify(Object.assign({ keep, fns }, R)));
+}
+
+// ---------- 361. ROADMAP M2-ENG-01z: the first sim module, src/sim/hit.js (split plan step 3; spec run 2026-12-21 08:30) ----------
+// Measured at ff8895e: meleeKB, setKB, hitlagFrames, staledDamage and the 4 status-length functions are pure (they read only their
+// arguments, WEIGHT and the status constants; grep). Spec: they move to src/sim/hit.js, which imports its constants from
+// ../data/const.js only (a sim module reads only its imports and arguments: GDD "Architecture"). The bundle shares one scope, so this
+// test also loads hit.js ALONE (its data imports + its own code, nothing from index.html) and calls every function on a fixed grid of
+// inputs: a module that reads an index.html global throws there. Golden = dataHash of the grid's outputs from the game at ff8895e.
+const HIT_FNS = ['meleeKB', 'setKB', 'hitlagFrames', 'staledDamage', 'sleepFrames', 'buryFrames', 'freezeFrames', 'stunFrames'];
+const hitGrid = F => { const out = [];
+  for (const pct of [0, 37, 120]) for (const d of [3, 14]) out.push(F.meleeKB(pct, d, 30, 80), F.meleeKB(pct, d, 10, 120, 85));
+  for (const s of [0, 8]) out.push(F.setKB(s, 50, 100), F.setKB(s, 20, 60, 110));
+  for (const d of [1, 9, 30, 70]) out.push(F.hitlagFrames(d), F.hitlagFrames(d, true), F.hitlagFrames(d, false, true));
+  const sq = { staleQueue: ['jab', 'ftilt', 'jab'] }; out.push(F.staledDamage(sq, 'jab', 10), F.staledDamage(sq, 'fair', 10), F.staledDamage({}, 'jab', 10));
+  for (const pct of [0, 55, 150]) out.push(F.sleepFrames(pct), F.buryFrames(pct), F.freezeFrames(pct), F.stunFrames(pct));
+  return dataHash(out.map(v => +v.toFixed(6))); };
+{
+  const golden = '8d915f3244ea1504';
+  const R = tryVal(() => {
+    const file = 'src/sim/hit.js', full = path.join(__dirname, '..', file), text = fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : '';
+    const g = boot(1280, 720, { noStart: true }), game = hitGrid(Object.fromEntries(HIT_FNS.map(n => [n, g.opt(n)])));
+    const imps = text.split('\n').filter(l => /^\s*import\b/.test(l));
+    const onlyData = imps.length > 0 && imps.every(l => /^import \{ [\w$]+(, [\w$]+)* \} from '\.\.\/data\/[a-z0-9_-]+\.js';$/.test(l));
+    let iso = null, isoErr = null;
+    if (text && onlyData) { try {
+      let src = "'use strict';\n";
+      for (const l of imps) src += fs.readFileSync(path.join(__dirname, '..', 'src/data', l.match(/\/data\/([a-z0-9_-]+\.js)'/)[1]), 'utf8').replace(/^export /gm, '') + '\n';
+      src += text.replace(/^\s*import\b.*$/gm, '').replace(/^export /gm, '') + '\nreturn { ' + HIT_FNS.join(', ') + ' };';
+      iso = hitGrid(new Function(src)());
+    } catch (e) { isoErr = String(e).slice(0, 160); } }
+    const exported = HIT_FNS.every(n => new RegExp('^export function ' + n + '\\(', 'm').test(text)), stillHere = HIT_FNS.filter(n => new RegExp('^function ' + n + '\\(', 'm').test(html));
+    const imported = html.split('\n').some(l => l === `import { ${HIT_FNS.join(', ')} } from './src/sim/hit.js';`);
+    const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'fountain', cpuLevel: 9 } }); h.setCpu(true); let bad = 0;
+    for (let i = 0; i < 600; i++) { h.update(); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; }
+    return { inBundle: GS.files.includes(file), errors: GS.errors.length, imported, exported, stillHere, onlyData, game, iso, isoErr, golden, bad, pushStale: /^function pushStale\(/m.test(html) };
+  });
+  todo('M2-ENG-01z: meleeKB, setKB, hitlagFrames, staledDamage, sleepFrames, buryFrames, freezeFrames and stunFrames live in src/sim/hit.js (`export function`), which imports only from ../data/ modules and runs on its own (loaded without index.html it gives the same outputs on the test grid: golden 8d915f3244ea1504); index.html imports the 8 on one line and declares none of them (pushStale stays); the game gives the same outputs; a 600-update level-9 CPU match stays finite',
+    !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.onlyData && R.game === golden && R.iso === golden && R.bad === 0 && R.pushStale, JSON.stringify(R));
+}
+
+// ---------- 362. ROADMAP M2-ENG-01aa: the binding lists join src/data/input.js (spec run 2026-12-21 08:30) ----------
+// Measured at ff8895e: BIND_ACTIONS, BIND_SETS / BIND_SET_NAMES and PAD_BIND_ACTIONS are constant lists (never assigned or pushed to;
+// grep), read by the KEYS screen and sanitizeSettings. The BIND_SETS line also declares the KEYS-screen state `let bindSet = '1p',
+// bindCapture = null, controlsOpen = false;`, which stays in index.html (it is written). Golden = dataHash of the 4 names at ff8895e.
+{
+  const R = dataMoveL('src/data/input.js', ['BIND_ACTIONS', 'BIND_SETS', 'BIND_SET_NAMES', 'PAD_BIND_ACTIONS'], '643fdf7349dcd4eb');
+  const keep = tryVal(() => /^export const KEYMAP_1P = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/input.js'), 'utf8')));
+  const state = /^let bindSet = '1p', bindCapture = null, controlsOpen = false;/m.test(html) && /^function refreshControls\(/m.test(html) && /^function activeKeymap\(/m.test(html);
+  const first = html.split('\n').some(l => l === "import { KEYMAP_1P, KEYMAPS_2P, PAD_LAYOUTS } from './src/data/input.js';");
+  todo('M2-ENG-01aa: BIND_ACTIONS, BIND_SETS, BIND_SET_NAMES and PAD_BIND_ACTIONS are appended to src/data/input.js (KEYMAP_1P .. PAD_LAYOUTS stay there), imported on a second import line from it, declared nowhere in index.html (`let bindSet = \'1p\', bindCapture = null, controlsOpen = false;` starts its own line, activeKeymap / refreshControls stay); the data is unchanged (golden 643fdf7349dcd4eb); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && state && first, JSON.stringify(Object.assign({ keep, state, first }, R)));
+}
+
+// ---------- 363. ROADMAP M2-ENG-01ab: the movement / stage-body / input-timing constants join src/data/const.js (spec run 2026-12-21 08:30) ----------
+// Measured at ff8895e: the 11 names below are declared with `const` in index.html and never assigned (grep). They go into const.js
+// right under MELEE_SCALE (its first line after M2-ENG-01v), so this item waits only for 01v, not for 01w-y. Golden = dataHash at ff8895e.
+const CONST_AB = ['MOONWALK_ACCEL', 'MOONWALK_CAP', 'MOONWALK_MAX', 'STAGE_DEPTH', 'BODY_HALF_W', 'WALL_BOUNCE', 'SLOPE_SNAP', 'SQUAT_FRAMES', 'STANDUP_FRAMES', 'HEAVY_HOLD', 'DJ_CANCEL'];
+{
+  const R = dataMoveL('src/data/const.js', CONST_AB, '670909993868c334'), keep = constKeep(CONST_V);
+  const first = tryVal(() => /^export const MELEE_SCALE = /.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/const.js'), 'utf8')));
+  const fns = ['surfaceY', 'deriveState', 'heavyOf'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^let stageForm = /m.test(html);
+  todo('M2-ENG-01ab: MOONWALK_ACCEL .. DJ_CANCEL (11 names on 7 lines: the moonwalk line, STAGE_DEPTH / BODY_HALF_W, WALL_BOUNCE, SLOPE_SNAP, SQUAT_FRAMES / STANDUP_FRAMES, HEAVY_HOLD, DJ_CANCEL) go into src/data/const.js right under MELEE_SCALE (still its first line; part v\'s names stay), imported on their own line, declared nowhere in index.html (surfaceY, deriveState, heavyOf, `let stageForm` stay); the data is unchanged (golden 670909993868c334); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && first === true && fns, JSON.stringify(Object.assign({ keep, first, fns }, R)));
+}
+
+// ---------- 364. ROADMAP M2-MECH-01c: the crawl pose (spec run 2026-12-21 08:30) ----------
+// Measured at ff8895e: a crawling Zip (FIGHTERS crawl 1.2, S + D) uses the crouch stance: hips dropped 20, feet still (near-hip angle
+// range 0 over 15 updates), body tilt 14, head at -40; nothing tells a crawl from a crouch. Spec: isCrawling(p) (exact name); a crawl
+// stance GROUND_STANCE.crawl = { near: 16, far: -16, drop: 24 } (right after `crouch`); the feet swing +-10 with p.animT; body tilt
+// 24 x facing, head -36 (estimates, GDD deviations "Crawl"). The pose is sim state (p.leg feeds hurtCapsule), so the crawling hurtbox
+// sits lower: its head end must be at least 3 units lower than the crouching one's. Crouching (no side) and Stick (no crawl) unchanged.
+{
+  const run = (f, crawl, side) => tryVal(() => {
+    const g = boot(); if (crawl) g.FIGHTERS[f].crawl = crawl;
+    g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'battlefield' } }); g.setCpu(false); ground(g);
+    const a = p(g, 0); a.x = 600; a.facing = 1; p(g, 1).x = 1100;
+    let lo = 1e9, hi = -1e9, crawlN = 0, drop = 0, tilt = 0, headY = 0, capY = 0;
+    for (let i = 0; i < 40; i++) { g.keys.KeyS = true; if (side) g.keys[side] = i >= 10; g.update();
+      if (i >= 25) { lo = Math.min(lo, a.leg.nH); hi = Math.max(hi, a.leg.nH); const ic = g.opt('typeof isCrawling === "function" ? isCrawling : null'); if (ic && ic(a)) crawlN++; } }
+    drop = +a.leg.drop.toFixed(2); const bp = g.opt('bodyPose')(a); tilt = bp.tilt; headY = bp.headY; capY = +g.opt('hurtCapsule')(a).y2.toFixed(2);
+    for (const k in g.keys) g.keys[k] = false;
+    return { range: +(hi - lo).toFixed(2), crawlN, drop, tilt, headY, capY, y: +a.y.toFixed(2) };
+  });
+  const st = tryVal(() => JSON.stringify(boot().opt('GROUND_STANCE').crawl || null));
+  const R = { zip: run('zip', 1.2, 'KeyD'), zipStill: run('zip', 1.2, null), stick: run('stick', 0, 'KeyD'), st };
+  todo('M2-MECH-01c: a Zip with crawl 1.2 crawling (S + D) has isCrawling true on updates 25-39, hips dropped 24 (+-0.5), the near leg swinging (hip angle range > 10 deg over 15 updates), body tilt 24 and head -36, and a hurtbox head end at least 3 units lower than when it crouches still; crouching still (S only) and Stick on S + D keep the crouch pose (drop 20, tilt 14, head -40, never crawling); GROUND_STANCE.crawl = { near: 16, far: -16, drop: 24 }',
+    !!R.zip && !!R.zipStill && !!R.stick && R.zip.crawlN === 15 && Math.abs(R.zip.drop - 24) <= 0.5 && R.zip.range > 10 && R.zip.tilt === 24 && R.zip.headY === -36 && R.zip.capY - R.zipStill.capY >= 3
+      && R.zipStill.crawlN === 0 && Math.abs(R.zipStill.drop - 20) <= 0.5 && R.zipStill.tilt === 14 && R.zipStill.headY === -40
+      && R.stick.crawlN === 0 && Math.abs(R.stick.drop - 20) <= 0.5 && R.stick.tilt === 14 && R.st === '{"near":16,"far":-16,"drop":24}', JSON.stringify(R));
 }
 
 // ---------- 349. ROADMAP M2-MECH-04a: charge storage for a special (spec run 2026-12-20 08:30) ----------

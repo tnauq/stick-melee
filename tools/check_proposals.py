@@ -23,15 +23,27 @@ def status(iid):
 
 SRC_LINES = src.split("\n")
 
-def loose_match(a):
+def target_of(chunk):
+    """Spec run ff8895e: an anchor may name a module chunk view/src-<path with / as ->-NN.txt (tools/make_view.py); it is then
+    checked against that src/ file, not index.html (Harper's M2-MECH-01c draft was rejected for quoting src/data/legs.js).
+    Returns (file name, text, lines)."""
+    for f in sorted(glob.glob("src/**/*.js", recursive=True)):
+        pre = "view/src-" + f[4:-3].replace("/", "-") + "-"
+        if chunk.startswith(pre) and re.fullmatch(r"\d+\.txt", chunk[len(pre):]):
+            t = open(f, encoding="utf-8").read()
+            return f, t, t.split("\n")
+    return "index.html", src, SRC_LINES
+
+def loose_match(a, lines=None):
     """Owner request 2026-12-11: an anchor whose text matches index.html once when leading/trailing whitespace of
     each line is ignored is accepted and rewritten to the exact text (3 of 4 CI rejects on Dec 10-11 were only
     indentation). Returns the exact source text, or None if there isn't exactly one such match."""
+    lines = SRC_LINES if lines is None else lines
     want = [l.strip() for l in a.strip("\n").split("\n")]
     k = len(want)
-    hits = [i for i in range(len(SRC_LINES) - k + 1)
-            if SRC_LINES[i].strip() == want[0] and all(SRC_LINES[i + j].strip() == want[j] for j in range(1, k))]
-    return "\n".join(SRC_LINES[hits[0]:hits[0] + k]) if len(hits) == 1 else None
+    hits = [i for i in range(len(lines) - k + 1)
+            if lines[i].strip() == want[0] and all(lines[i + j].strip() == want[j] for j in range(1, k))]
+    return "\n".join(lines[hits[0]:hits[0] + k]) if len(hits) == 1 else None
 
 def check(path):
     raw = open(path, encoding="utf-8-sig").read().replace("\r\n", "\n")
@@ -63,19 +75,20 @@ def check(path):
     if len(re.findall(r"^<<<<<<<|^>>>>>>>", t, re.M)) != 2 * len(anchors):
         errs.append("an ANCHOR block is malformed (markers on their own lines)")
     for i, (chunk, a) in enumerate(anchors, 1):
-        n = src.count(a)
+        tname, ttext, tlines = target_of(chunk)
+        n = ttext.count(a)
         first = a.strip().splitlines()[0][:80] if a.strip() else ""
         if not a.strip():
             errs.append(f"anchor {i}: empty"); continue
         if n == 0:
-            exact = loose_match(a)
+            exact = loose_match(a, tlines)
             if exact is not None and body.count(a) == 1:
                 body = body.replace(a, exact)
                 a, n, fixed = exact, 1, fixed + 1
         if n != 1:
-            loose = sum(1 for l in src.splitlines() if l.strip() == first.strip())
+            loose = sum(1 for l in tlines if l.strip() == first.strip())
             hint = " (a line with that text exists but whitespace differs: copy it exactly)" if n == 0 and loose else ""
-            errs.append(f"anchor {i}: found {n} times in index.html, must be exactly 1{hint}; first line {first!r}")
+            errs.append(f"anchor {i}: found {n} times in {tname}, must be exactly 1{hint}; first line {first!r}")
             continue
         if not os.path.isfile(chunk) or a not in open(chunk, encoding="utf-8").read():
             errs.append(f"anchor {i}: not inside {chunk}; see view/MAP.md for the right chunk")

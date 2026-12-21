@@ -1,3 +1,15 @@
+## 2026-12-21T08:40:00-06:00 [REVIEW] spec run, reviewed ff8895e
+- Health OK (REVIEWER=1 check.sh OK); tests 928/928, TODO 0/15 (4 new TODO sections fail as they should).
+- Violations: none (implementer 92f98cb / 14c6e45 created edit files only; ff8895e was an owner-requested reviewer session on reviewer files).
+- Verified: M2-MECH-01b (84473c2), M2-ENG-01n (f2ed7cd) and M2-ENG-01p (ecca275, landed during this run): diffs match the specs, no test-only code; sections 348 / 344 / 351 promoted to check(), pass-order lines dropped. Tests 928/928, TODO 0/15.
+- tools/check_proposals.py: an anchor naming a view/src-*.txt chunk is now checked against that src/ module (Harper's M2-MECH-01c draft was rejected only for this; the item is Backlog 214, which also fixes the draft's overwritten stance branch and its one-update-late p.state read).
+- Rejected edit files: none. Drafts: none waiting (Harper delivered 0 of 1 last run).
+- Seams (c913f62..ff8895e): nothing reads the 'crouch' / 'squat' state strings, so 'crawl' is safe; M4-DET-03a's generic player copy covers 04a's new fields; no drift from GDD Architecture.
+- Tests: new sections 361 (M2-ENG-01z: src/sim/hit.js loaded ALONE and compared on an input grid, golden 8d915f3244ea1504), 362 (M2-ENG-01aa, 643fdf7349dcd4eb), 363 (M2-ENG-01ab, 670909993868c334), 364 (M2-MECH-01c crawl pose); section 338's legs golden also accepts e6393e545689733e (01c's crawl row).
+- Roadmap: M2-ENG-01 parts z / aa / ab added; M2-MECH-01 part b DONE, part c [READY]; M2-MECH-04 part a ASSIGNED ff8895e. GDD deviations "Crawl" row gets the pose numbers.
+- Assigned: Benjamin = M2-ENG-01v -> 01w; Lucas = M4-DET-03a (open), M2-ENG-01r, M2-MECH-04a (all After: none, disjoint lines); Harper = drafting (08c, 04b, 03b, 01ac).
+- Backlog [READY] 10/10 (4 new: 211-214); chunk names fixed in 200 (index-07) and 205 (index-11); items 196 / 197 / 198 / 194 headed DONE in REVIEW.md.
+
 ## 2026-12-21T08:44:53-06:00 [IMPLEMENT] M2-ENG-01p
 - moved STICK and SHIELD_DROP_Y into src/data/thresholds.js (exported)
 - added import under the module script
