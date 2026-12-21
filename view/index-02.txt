@@ -29,8 +29,7 @@ function activeHitboxes(p) {
 // Light vs heavy: tap the button = light, hold it HEAVY_HOLD frames = heavy.
 // On the ground, heavy A is a different move (smash). Aerials and specials get a heavy version:
 // slower and stronger.
-const HEAVY_HOLD = 8; // frames (~133 ms)
-const DJ_CANCEL = 3;  // frames after an up-jump in the air where A/B cancels it (tap-jump up-air)
+// M2-ENG-01ab: HEAVY_HOLD and DJ_CANCEL live in src/data/const.js
 function heavyOf(a) {
   return Object.assign({}, a, {
     startup: a.startup + 3, recovery: a.recovery + 4,
