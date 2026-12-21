@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
 import { TRAINING_PCTS, TRAINING_SPEEDS, TRAINING_RECOVER, TRAINING_OOS, TRAINING_DI, TRAINING_TECH } from './src/data/training.js';
