@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { MELEE_SCALE, KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST, ASDI_DIST, AMSAH_MAX_ANGLE, LAND_CANCEL_SPEED } from './src/data/const.js';
 import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
@@ -195,7 +196,7 @@ function getCamera() {
 }
 
 // Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
-const MELEE_SCALE = 5.26;   // world units per Melee unit
+// M2-ENG-01v: MELEE_SCALE lives in src/data/const.js
 const START_STOCKS = 4;
 const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
 // M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js
@@ -905,7 +906,7 @@ function commandGrab(p, op) {
 // Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
 // p = victim % after the hit, d = damage, w = weight (100). Launch speed = KB * KB_SPEED,
 // decaying by KB_DECAY per frame (separate from the character's own velocity, like Melee).
-const KB_SPEED = 0.03 * MELEE_SCALE, KB_DECAY = 0.051 * MELEE_SCALE, WEIGHT = 100, SDI_DIST = 6 * MELEE_SCALE, ASDI_DIST = 3 * MELEE_SCALE;
+// M2-ENG-01v: KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST and ASDI_DIST live in src/data/const.js
 function meleeKB(pct, dmg, bkb, kbg, weight = WEIGHT) {
   return (((pct / 10 + pct * dmg / 20) * (200 / (weight + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
 }
@@ -945,7 +946,7 @@ function hitlagNudge(p, dx, dy) {   // SDI / ASDI: move in <= 4-unit steps, stop
     p.x = nx; p.y = ny;
   }
 }
-const AMSAH_MAX_ANGLE = 45;   // M1-TECH-06: amsah tech works below this launch angle (deg, estimate)
+// M2-ENG-01v: AMSAH_MAX_ANGLE lives in src/data/const.js
 function applyASDI(p) {
   const inp = p.input || {};
   let sx = 0, sy = 0;
@@ -1927,7 +1928,7 @@ function stepAction(p) {
 }
 
 // Called when a player touches down this frame.
-const LAND_CANCEL_SPEED = 2.63;   // M1-ENG-02e (exact): Melee launch speed 0.5 x 5.26 (SmashWiki "Hitstun")
+// M2-ENG-01v: LAND_CANCEL_SPEED lives in src/data/const.js
 function endHitstun(p) { p.hitstun = 0; p.tumble = false; }   // M1-ENG-02e: the hit family's exit (exact name)
 function onLand(p, was) {
   p.djRise = false;

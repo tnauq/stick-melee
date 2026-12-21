@@ -1,3 +1,8 @@
+## 2026-12-21T09:43:36-06:00 [IMPLEMENT] M2-ENG-01v
+- Moved MELEE_SCALE and knockback constants into src/data/const.js.
+- TODO: M2-ENG-01v: golden 1189a0562e16589d
+- Deviation: none
+
 ## 2026-12-21T09:42:09-06:00 [IMPLEMENT] M4-DET-03a
 - Add snapshot() and restore(snap) for full sim state capture/restore (no presentation)
 - TODO: M4-DET-03a: snapshot at 600, restores match hash, matchFrames, same player objects
