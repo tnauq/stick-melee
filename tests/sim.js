@@ -9484,7 +9484,7 @@ const constKeep = (names) => tryVal(() => { const t = fs.readFileSync(path.join(
 {
   const R = dataMoveL('src/data/const.js', CONST_X, 'eee2b4c384aa9b10'), keep = constKeep(CONST_V.concat(CONST_W));
   const fns = ['shieldLight', 'shieldRadius', 'shieldCentre', 'shieldPoked'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^const GROUND_ONLY_ACTIONS = /m.test(html) && /^const SPECIAL_COLOR = /m.test(html) && /^const SLIDE_HIT = /m.test(html);
-  todo('M2-ENG-01x: the shield / defence constants SHIELD_MAX .. ROLL_DIST (19 names on 7 lines) are appended to src/data/const.js, imported on a third import line from it, declared nowhere in index.html (shieldLight .. shieldPoked, GROUND_ONLY_ACTIONS, SPECIAL_COLOR, SLIDE_HIT stay); the data is unchanged (golden eee2b4c384aa9b10); a 600-update CPU match stays finite',
+  check('M2-ENG-01x: the shield / defence constants SHIELD_MAX .. ROLL_DIST (19 names on 7 lines) are appended to src/data/const.js, imported on a third import line from it, declared nowhere in index.html (shieldLight .. shieldPoked, GROUND_ONLY_ACTIONS, SPECIAL_COLOR, SLIDE_HIT stay); the data is unchanged (golden eee2b4c384aa9b10); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && fns, JSON.stringify(Object.assign({ keep, fns }, R)));
 }
 {

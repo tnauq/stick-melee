@@ -1,3 +1,9 @@
+## 2026-12-21T12:40:00-06:00 [REVIEW] verify run, reviewed d052736
+- Health OK (REVIEWER=1 check.sh: 3892 lines), no DEV_RULES violations; commits since last review: M2-ENG-01x apply (ee3bb28), state, implementer edits/proposals only.
+- Tests 933/933 (M2-ENG-01x TODO promoted to check(); pass-order line dropped).
+- Verified: M2-ENG-01x (ee3bb28): 19 constants moved verbatim to src/data/const.js, golden eee2b4c384aa9b10. Failed: none. Rejected edits: none.
+- Backlog moves: none (Benjamin has 01y, Lucas has M2-MECH-04a open); [READY] left 8. Drafts M2-STG-08c and M4-DET-03b left for the spec run.
+
 ## 2026-12-21T12:15:26-06:00 [IMPLEMENT] M2-ENG-01x
 - moved SHIELD_MAX..PUMMEL_DMG, SHIELD_LIGHT_PRESS, SHIELD_TILT, AIR_RELEASE_VX/VY, LCANCEL_WINDOW, TECH_WINDOW, CHARGE_MAX/HOLD/BONUS, ROLL_DIST into src/data/const.js (exported)
 - added import in index.html under <script type="module">

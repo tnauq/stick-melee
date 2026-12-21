@@ -1,19 +1,20 @@
 # Stick Melee Review
-Reviewed commit: acb70b7   Review time: 2026-12-21T11:36:00-06:00   Run: verify
+Reviewed commit: d052736   Review time: 2026-12-21T12:40:00-06:00   Run: verify
 Last spec run: ff8895e
 Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 3887 lines; no violations)
-Tests: 932/932 (verify run acb70b7: sections 353 and 358 promoted; TODO 0/11 listed, 2 assigned)
+Tests: 933/933 (verify run d052736: section 359 M2-ENG-01x promoted; TODO 0/10)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 7/71, M3 5/64, M4 2/34, M5 1/18, P 0/10 (M2-ENG-01 parts count as one item until the split is done)
 DEV_RULES violations since e9c831e: none. Commits: implementer 4cc1bb8 / 8872e0a (new edits/*.md only), 5c3c554 / 2431fb2 (proposals/M2-STG-08c.md); apply-edits f4c71a4 (M2-ENG-01r) and 7ceea92 (M2-ENG-01w); state commits.
 Rejected edit files since e9c831e: edits/rejected/20261221-172102-M2-ENG-01w.md (block 3 SEARCH of the first submission 4cc1bb8 did not match: implementer copied wrongly; resubmitted in 8872e0a and applied as 7ceea92, no spec fix needed). Drafts waiting: proposals/M2-STG-08c.md (CI OK, for the spec run).
 Seams (diff c913f62..ff8895e, items 01l / 01a / 01b / 01n read as one change): no reader of the state strings 'crouch' / 'squat' exists, so 01b's new 'crawl' state changes nothing else; 01a's crawl speed and 01b's `p.s.crawl > 0 && |vx| > 0.1` agree; the M4-DET-03a snapshot copies every player field generically, so 04a's new p.storedCharge / p.chargeStore are covered. No duplicated helper, no render read in the sim. Headless: 5000-frame fuzz and the KO table pass.
-Lanes (verify run acb70b7): Benjamin = 209 (M2-ENG-01x, After: none, 01w DONE) -> 210 (M2-ENG-01y, After: M2-ENG-01x); Lucas = 199 (M2-MECH-04a, open); Harper = drafting. Backlog: 8 [READY] (209 / 210 moved to Benjamin): 200, 204, 205, 206, 211-214.
+Lanes (verify run d052736): Benjamin = 210 (M2-ENG-01y, After: none, 01x DONE ee3bb28; was After: M2-ENG-01x) [01x verified]; formerly 209 -> 210 (M2-ENG-01y, After: M2-ENG-01x); Lucas = 199 (M2-MECH-04a, open); Harper = drafting. Backlog: 8 [READY] (209 / 210 moved to Benjamin): 200, 204, 205, 206, 211-214.
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
 | 208 M2-ENG-01w (Benjamin) | VERIFIED: DONE 7ceea92 | src/data/const.js +4 lines (the status constants with `export `), 1 import line + 4 comments in index.html; golden c641e20b64050c1d matches; no test-only code; section 358 promoted, pass-order line dropped |
 | 203 M2-ENG-01r (Lucas) | VERIFIED: DONE f4c71a4 | src/data/items.js +5 lines, 1 import line + 2 comment blocks in index.html (8 names); golden 505b2aa425ccfaa0 matches; no test-only code; section 353 promoted, pass-order line dropped |
 | Rejected 20261221-172102-M2-ENG-01w.md | superseded | block 3 SEARCH (SLEEP_BASE line) matched 0 times in the first submission 4cc1bb8: implementer copied wrongly; the resubmission 8872e0a was applied as 7ceea92 |
+| 209 M2-ENG-01x | VERIFIED ee3bb28 | diff moves 19 names on 7 lines to src/data/const.js, verbatim copies, import line added, only comment stubs left in index.html; golden eee2b4c384aa9b10 matches, keep/fns true, no test-only code; 933/933 after promotion |
 | Backlog 209 / 210 | MOVED -> Benjamin (209 After: none, 210 After: M2-ENG-01x) | sections 359 / 360 TODO-FAIL; all SEARCH texts once (`grep -cF`: the module line, SHIELD_MAX .. ROLL_DIST lines, PROJ_MAX .. CLANK_RANGE lines; STUN_BASE last line of const.js once); guard keep / fns true |
 | 195 M4-DET-03a (Lucas) | VERIFIED: DONE 57ec2b1 | diff = snapshot() / restore(snap) only (+21 lines index.html); no test-only code; section 345 PASS (hashes h1=h2=h2b=h3=b7ab567734b960a9, other inputs differ, matchFrames 600 restored); promoted to check() |
 | 207 M2-ENG-01v (Benjamin) | VERIFIED: DONE 181dd1d | src/data/const.js (4 lines) + 1 import + 4 comments in index.html; golden 1189a0562e16589d matches; no test-only code; section 357 promoted |
