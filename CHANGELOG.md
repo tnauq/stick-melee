@@ -1,3 +1,10 @@
+## 2026-12-21T12:15:26-06:00 [IMPLEMENT] M2-ENG-01x
+- moved SHIELD_MAX..PUMMEL_DMG, SHIELD_LIGHT_PRESS, SHIELD_TILT, AIR_RELEASE_VX/VY, LCANCEL_WINDOW, TECH_WINDOW, CHARGE_MAX/HOLD/BONUS, ROLL_DIST into src/data/const.js (exported)
+- added import in index.html under <script type="module">
+- replaced the const declarations in index.html with comments
+- TODO: M2-ENG-01x: TODO line passes (golden eee2b4c384aa9b10)
+- Deviation: none
+
 ## 2026-12-21T11:38:00-06:00 [REVIEW] verify run, reviewed acb70b7
 - Health OK (REVIEWER=1 check.sh, 3887 lines); no DEV_RULES violations. Tests 932/932, TODO 0/11 listed.
 - VERIFIED: M2-ENG-01r DONE f4c71a4 (golden 505b2aa425ccfaa0), M2-ENG-01w DONE 7ceea92 (golden c641e20b64050c1d); pure data moves, no test-only code; sections 353 / 358 promoted to check(), pass-order lines dropped.
