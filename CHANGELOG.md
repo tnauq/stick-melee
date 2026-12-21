@@ -1,3 +1,10 @@
+## 2026-12-21T08:44:53-06:00 [IMPLEMENT] M2-ENG-01p
+- moved STICK and SHIELD_DROP_Y into src/data/thresholds.js (exported)
+- added import under the module script
+- replaced the two lines in index.html with a comment
+- TODO: M2-ENG-01p: golden 018270fb0c077720
+- Deviation: none
+
 ## 2026-12-21T08:15:00-06:00 [REVIEW] cap-line fix (owner request), reviewed 72c5f31
 - Investigated the implementer cap: STATE.md kept the 2026-12-20 "17 of 16: CAP REACHED" line until 06:51 Central on 2026-12-21, because GitHub ran the state workflow's midnight schedule about 6h45m late (05:05 UTC run not seen; 06:05 UTC run started 12:50 UTC). Implementer runs from 00:00 to about 07:00 were likely lost.
 - tools/state.py: the CAP REACHED text now names its date and says a later Chicago date means a count of 0.

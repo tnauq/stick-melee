@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
 import { TRAINING_PCTS, TRAINING_SPEEDS, TRAINING_RECOVER, TRAINING_OOS, TRAINING_DI, TRAINING_TECH } from './src/data/training.js';
@@ -1288,8 +1289,7 @@ function refreshControls() {
 }
 
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
-const STICK = { activeTouch: 0.12, deadzone: 0.15, move: 0.12, tilt: 0.35, smash: 0.6, cstick: 0.7, trigger: 0.3, button: 0.5, kbHalf: 0.5 };
-const SHIELD_DROP_Y = [0.65, 0.75];   // M1-MOV-07b: analog shield-drop band (stickY, down = +); a flick past it = spot dodge (estimate, GDD deviations)
+// M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js
 function sampleP1Input(p, slot = 0) {
   const S = inState[slot], two = isTwoP();
   const KM = activeKeymap(two ? '2p' + slot : '1p');
