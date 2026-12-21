@@ -1,3 +1,9 @@
+## 2026-12-21T11:38:00-06:00 [REVIEW] verify run, reviewed acb70b7
+- Health OK (REVIEWER=1 check.sh, 3887 lines); no DEV_RULES violations. Tests 932/932, TODO 0/11 listed.
+- VERIFIED: M2-ENG-01r DONE f4c71a4 (golden 505b2aa425ccfaa0), M2-ENG-01w DONE 7ceea92 (golden c641e20b64050c1d); pure data moves, no test-only code; sections 353 / 358 promoted to check(), pass-order lines dropped.
+- Rejected edit file 20261221-172102-M2-ENG-01w.md: implementer copied block 3 wrongly; the resubmission landed as 7ceea92; no spec fix needed.
+- Moved from Backlog to Benjamin: 209 (M2-ENG-01x) then 210 (M2-ENG-01y, After 01x); all anchors once at acb70b7. [READY] left: 8 (200, 204-206, 211-214) for the spec run to top off to 10.
+
 ## 2026-12-21T11:21:04-06:00 [IMPLEMENT] M2-ENG-01r
 - Move ITEM_CATCH_R, ITEM_PICK_R, ITEM_THROW, ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV, ITEM_FALL into src/data/items.js after ITEM_TYPES
 - TODO: M2-ENG-01r: section 353 TODO line passes (golden 505b2aa425ccfaa0); sections 313-320 / 328 / 335 / 337 keep passing

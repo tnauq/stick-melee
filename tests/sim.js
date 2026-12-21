@@ -9440,7 +9440,7 @@ function dataMoveL(file, names, golden) {
   const N = ['ITEM_CATCH_R', 'ITEM_PICK_R', 'ITEM_THROW', 'ITEM_LIFE', 'ITEM_BLINK', 'ITEM_MAX', 'ITEM_GRAV', 'ITEM_FALL'];
   const R = dataMoveL('src/data/items.js', N, '505b2aa425ccfaa0');
   const keep = tryVal(() => { const t = fs.readFileSync(path.join(__dirname, '..', 'src/data/items.js'), 'utf8'); return /^export const ITEM_FREQ = /m.test(t) && /^export const ITEM_TYPES = /m.test(t); });
-  todo('M2-ENG-01r: the item constants ITEM_CATCH_R .. ITEM_FALL (8 names on 5 lines) are appended to src/data/items.js (ITEM_FREQ / ITEM_TYPES stay there), imported on a second import line from it, declared nowhere in index.html (throwItem, heldItem, `let items` stay); the data is unchanged (golden 505b2aa425ccfaa0); a 600-update CPU match stays finite',
+  check('M2-ENG-01r: the item constants ITEM_CATCH_R .. ITEM_FALL (8 names on 5 lines) are appended to src/data/items.js (ITEM_FREQ / ITEM_TYPES stay there), imported on a second import line from it, declared nowhere in index.html (throwItem, heldItem, `let items` stay); the data is unchanged (golden 505b2aa425ccfaa0); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && /^function throwItem\(/m.test(html) && /^let items = /m.test(html), JSON.stringify(Object.assign({ keep }, R)));
 }
 {
@@ -9478,7 +9478,7 @@ const constKeep = (names) => tryVal(() => { const t = fs.readFileSync(path.join(
 {
   const R = dataMoveL('src/data/const.js', CONST_W, 'c641e20b64050c1d'), keep = constKeep(CONST_V);
   const fns = ['sleepFrames', 'buryFrames', 'freezeFrames', 'stunFrames'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html));
-  todo('M2-ENG-01w: the status-length constants SLEEP_BASE .. STUN_PER_PCT (9 names on 4 lines) are appended to src/data/const.js (part v\'s names stay there), imported on a second import line from it, declared nowhere in index.html (sleepFrames, buryFrames, freezeFrames, stunFrames stay); the data is unchanged (golden c641e20b64050c1d); a 600-update CPU match stays finite',
+  check('M2-ENG-01w: the status-length constants SLEEP_BASE .. STUN_PER_PCT (9 names on 4 lines) are appended to src/data/const.js (part v\'s names stay there), imported on a second import line from it, declared nowhere in index.html (sleepFrames, buryFrames, freezeFrames, stunFrames stay); the data is unchanged (golden c641e20b64050c1d); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && fns, JSON.stringify(Object.assign({ keep, fns }, R)));
 }
 {
