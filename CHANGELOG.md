@@ -1,3 +1,8 @@
+## 2026-12-21T13:45:00-06:00 [REVIEW] verify run, reviewed 8fe88c4
+- Health OK (check.sh 3892 lines), no DEV_RULES violations; tests 933/933; no TODO-PASS items.
+- Rejected edits/rejected/20261221-191448-M2-MECH-04a.md: implementer copied block 6 / 7 wrongly (dropped `const release`, reassigned const `mult`); added Pitfall (d) to Backlog item 199 with the exact REPLACE text; Lucas retries.
+- No refill: Benjamin (M2-ENG-01y) and Lucas (M2-MECH-04a) both have open items. [READY] left: 8. Drafts proposals/M2-STG-08c.md, M4-DET-03b.md left for the spec run.
+
 ## 2026-12-21T12:40:00-06:00 [REVIEW] verify run, reviewed d052736
 - Health OK (REVIEWER=1 check.sh: 3892 lines), no DEV_RULES violations; commits since last review: M2-ENG-01x apply (ee3bb28), state, implementer edits/proposals only.
 - Tests 933/933 (M2-ENG-01x TODO promoted to check(); pass-order line dropped).
