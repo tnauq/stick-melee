@@ -1,3 +1,8 @@
+## 2026-12-21T16:23:16-06:00 [IMPLEMENT] M2-MECH-01c
+- Added crawl stance to GROUND_STANCE in legs.js, isCrawling helper, bodyPose and legTarget crawl handling.
+- TODO: M2-MECH-01c: the crawl pose
+- Deviation: none
+
 ## 2026-12-21T16:20:44-06:00 [IMPLEMENT] M2-ENG-01ab
 - Moved MOONWALK_ACCEL/CAP/MAX, STAGE_DEPTH, BODY_HALF_W, WALL_BOUNCE, SLOPE_SNAP, SQUAT_FRAMES, STANDUP_FRAMES, HEAVY_HOLD, DJ_CANCEL into src/data/const.js with export, added import, replaced declarations with comments.
 - TODO: M2-ENG-01ab: the movement, stage-body and input-timing constants join src/data/const.js
