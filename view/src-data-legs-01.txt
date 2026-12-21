@@ -2,6 +2,7 @@
 export const GROUND_STANCE = {
   idle:    { near: 11, far: -11, drop: 0 },
   crouch:  { near: 15, far: -15, drop: 20 },   // low enough to duck the head-height haymaker
+  crawl:   { near: 16, far: -16, drop: 24 },   // M2-MECH-01c: crawl stance; the feet swing +-10 around it (estimate)
   shield:  { near: 13, far: -12, drop: 4 },
   hitstun: { near: 6,  far: -16, drop: 4 },
   jumpsquat: { near: 12, far: -10, drop: 9 },

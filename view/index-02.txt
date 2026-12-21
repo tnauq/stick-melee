@@ -167,6 +167,7 @@ const clampK = k => Math.max(0, Math.min(150, k));
 function isCrouched(p) {
   return p.onGround && !p.attackFrame && !p.action && !p.shielding && !p.hitstun && !!(p.input && p.input.down) && Math.abs(p.vx) < 1.5;
 }
+function isCrawling(p) { return p.onGround && p.crouching && p.crouchT > SQUAT_FRAMES && !!p.s && p.s.crawl > 0 && Math.abs(p.vx) > 0.1 && !p.attackFrame && !p.action && !p.hitstun; }   // M2-MECH-01c (exact name): deriveState's 'crawl' condition, live within the update
 // Low profile: crouching or sliding. High attacks (the haymaker) pass over it.
 function isLowProfile(p) {
   return p.onGround && (p.crouching || isCrouched(p) || !!(p.action && p.action.type === 'slide'));
@@ -191,6 +192,7 @@ function bodyPose(p) {
     if (p.attackType === 'dtilt') headY = -42;
   } else if (p.hitstun > 0) tilt = 15 * p.facing;
   else if (!p.onGround) tilt = (p.vy < -2 ? -8 : (p.vy > 2 ? 6 : 0)) * p.facing;
+  else if (isCrawling(p)) { tilt = 24 * p.facing; headY = -36; }   // M2-MECH-01c: the body leans low over the crawl
   else if (isCrouched(p)) { tilt = 14 * p.facing; headY = -40; }
   else if (Math.abs(p.vx) > 1.5) tilt = p.facing * 10;
   else headY = -50 + Math.sin(t * 0.093) * 1.5;
@@ -268,6 +270,7 @@ function legTarget(p) {
     nearLift = Math.max(0, Math.cos(ph)) * 12; farLift = Math.max(0, Math.cos(ph + Math.PI)) * 12;
     drop = 6; // hips low enough that a full stride still reaches the floor
   }
+  if (isCrawling(p)) { const ph = t * 0.2; st = GROUND_STANCE.crawl; drop = st.drop; nearX = st.near + Math.sin(ph) * 10; farX = st.far - Math.sin(ph) * 10; nearLift = Math.max(0, Math.cos(ph)) * 4; farLift = Math.max(0, -Math.cos(ph)) * 4; }   // M2-MECH-01c: the crawl stance, feet shuffling +-10
   const floor = 40 - drop;
   const n = plantFoot(p, bp.tilt, nearX, floor - nearLift);
   const f = plantFoot(p, bp.tilt, farX, floor - farLift);
