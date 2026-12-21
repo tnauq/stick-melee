@@ -1,3 +1,9 @@
+## 2026-12-21T08:15:00-06:00 [REVIEW] cap-line fix (owner request), reviewed 72c5f31
+- Investigated the implementer cap: STATE.md kept the 2026-12-20 "17 of 16: CAP REACHED" line until 06:51 Central on 2026-12-21, because GitHub ran the state workflow's midnight schedule about 6h45m late (05:05 UTC run not seen; 06:05 UTC run started 12:50 UTC). Implementer runs from 00:00 to about 07:00 were likely lost.
+- tools/state.py: the CAP REACHED text now names its date and says a later Chicago date means a count of 0.
+- DEV_RULES.md: new "Daily cap" paragraph: the count applies only to the Chicago date it names; on a later date treat it as 0.
+- Owner follow-ups (not done here): extra state.yml schedules at odd minutes ([MANUAL], .github/ is owner-only); Grok's prompt should apply the same date rule; whether SKIPPED entries count toward the cap (2 of the 17 on 2026-12-20 were skips).
+
 ## 2026-12-21T07:32:25-06:00 [IMPLEMENT] M2-ENG-01n
 - Move FIRE_PAL / DARK_PAL, BLOOD_COLORS and FX_KINDS into src/data/fx.js (exported) and import them
 - TODO: M2-ENG-01n: effect colour tables live in src/data/fx.js, data hash matches
