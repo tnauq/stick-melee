@@ -9553,7 +9553,7 @@ const CONST_AB = ['MOONWALK_ACCEL', 'MOONWALK_CAP', 'MOONWALK_MAX', 'STAGE_DEPTH
   const R = dataMoveL('src/data/const.js', CONST_AB, '670909993868c334'), keep = constKeep(CONST_V);
   const first = tryVal(() => /^export const MELEE_SCALE = /.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/const.js'), 'utf8')));
   const fns = ['surfaceY', 'deriveState', 'heavyOf'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^let stageForm = /m.test(html);
-  todo('M2-ENG-01ab: MOONWALK_ACCEL .. DJ_CANCEL (11 names on 7 lines: the moonwalk line, STAGE_DEPTH / BODY_HALF_W, WALL_BOUNCE, SLOPE_SNAP, SQUAT_FRAMES / STANDUP_FRAMES, HEAVY_HOLD, DJ_CANCEL) go into src/data/const.js right under MELEE_SCALE (still its first line; part v\'s names stay), imported on their own line, declared nowhere in index.html (surfaceY, deriveState, heavyOf, `let stageForm` stay); the data is unchanged (golden 670909993868c334); a 600-update CPU match stays finite',
+  check('M2-ENG-01ab: MOONWALK_ACCEL .. DJ_CANCEL (11 names on 7 lines: the moonwalk line, STAGE_DEPTH / BODY_HALF_W, WALL_BOUNCE, SLOPE_SNAP, SQUAT_FRAMES / STANDUP_FRAMES, HEAVY_HOLD, DJ_CANCEL) go into src/data/const.js right under MELEE_SCALE (still its first line; part v\'s names stay), imported on their own line, declared nowhere in index.html (surfaceY, deriveState, heavyOf, `let stageForm` stay); the data is unchanged (golden 670909993868c334); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && first === true && fns, JSON.stringify(Object.assign({ keep, first, fns }, R)));
 }
 
@@ -9577,7 +9577,7 @@ const CONST_AB = ['MOONWALK_ACCEL', 'MOONWALK_CAP', 'MOONWALK_MAX', 'STAGE_DEPTH
   });
   const st = tryVal(() => JSON.stringify(boot().opt('GROUND_STANCE').crawl || null));
   const R = { zip: run('zip', 1.2, 'KeyD'), zipStill: run('zip', 1.2, null), stick: run('stick', 0, 'KeyD'), st };
-  todo('M2-MECH-01c: a Zip with crawl 1.2 crawling (S + D) has isCrawling true on updates 25-39, hips dropped 24 (+-0.5), the near leg swinging (hip angle range > 10 deg over 15 updates), body tilt 24 and head -36, and a hurtbox head end at least 3 units lower than when it crouches still; crouching still (S only) and Stick on S + D keep the crouch pose (drop 20, tilt 14, head -40, never crawling); GROUND_STANCE.crawl = { near: 16, far: -16, drop: 24 }',
+  check('M2-MECH-01c: a Zip with crawl 1.2 crawling (S + D) has isCrawling true on updates 25-39, hips dropped 24 (+-0.5), the near leg swinging (hip angle range > 10 deg over 15 updates), body tilt 24 and head -36, and a hurtbox head end at least 3 units lower than when it crouches still; crouching still (S only) and Stick on S + D keep the crouch pose (drop 20, tilt 14, head -40, never crawling); GROUND_STANCE.crawl = { near: 16, far: -16, drop: 24 }',
     !!R.zip && !!R.zipStill && !!R.stick && R.zip.crawlN === 15 && Math.abs(R.zip.drop - 24) <= 0.5 && R.zip.range > 10 && R.zip.tilt === 24 && R.zip.headY === -36 && R.zip.capY - R.zipStill.capY >= 3
       && R.zipStill.crawlN === 0 && Math.abs(R.zipStill.drop - 20) <= 0.5 && R.zipStill.tilt === 14 && R.zipStill.headY === -40
       && R.stick.crawlN === 0 && Math.abs(R.stick.drop - 20) <= 0.5 && R.stick.tilt === 14 && R.st === '{"near":16,"far":-16,"drop":24}', JSON.stringify(R));

@@ -1,3 +1,7 @@
+## 2026-12-21T16:40:00-06:00 [REVIEW] verify run, reviewed d130825
+- Health OK (REVIEWER=1 check.sh, index.html + src/ 3919 lines, no violations); tests 938/938, TODO 0/13 after promotion.
+- VERIFIED: M2-ENG-01ab (bada5b8, golden 670909993868c334) and M2-MECH-01c (6a6909e, crawl measured: range 25.78, drop 24, tilt 24, headY -36); both promoted to check(), pass-order lines dropped, ROADMAP M2-MECH-01 DONE 6a6909e.
+- No rejected edit files; no refill needed (Benjamin has 01z, 01o; Lucas has 01aa); [READY] Backlog 10.
 ## 2026-12-21T16:23:16-06:00 [IMPLEMENT] M2-MECH-01c
 - Added crawl stance to GROUND_STANCE in legs.js, isCrawling helper, bodyPose and legTarget crawl handling.
 - TODO: M2-MECH-01c: the crawl pose
