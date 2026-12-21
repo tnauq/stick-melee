@@ -25,4 +25,4 @@ function blastZone() {
     for (const side of [-1, 1]) {
 >>>>>>> ANCHOR
 
-# CI CHECK 2026-12-21T10:32:05-06:00 OK (3 anchors unique, M2-STG-08c is TODO; whitespace of 1 anchor(s) corrected to index.html)
+# CI CHECK 2026-12-21T10:33:08-06:00 OK (3 anchors unique, M2-STG-08c is TODO)
