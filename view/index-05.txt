@@ -496,3 +496,4 @@ function controlPlayer(p, inp) {
 // Shield health, rolls/spot dodge/air dodge, grabs + throws, landing lag + L-cancel,
 // techs + knockdown, ledge options, charged heavies. Everything that isn't an attack
 // runs as a timed "action" with optional intangibility frames.
+// M2-ENG-01x: SHIELD_MAX .. PUMMEL_DMG and SHIELD_LIGHT_PRESS live in src/data/const.js
