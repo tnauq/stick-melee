@@ -9617,7 +9617,7 @@ const CONST_AB = ['MOONWALK_ACCEL', 'MOONWALK_CAP', 'MOONWALK_MAX', 'STAGE_DEPTH
     return out;
   });
   const near = (v, t, e) => typeof v === 'number' && Math.abs(v - t) <= e, B = 0.367;
-  todo('M2-MECH-04a: a special with charge { max: 60, store: true } charges on a B tap (pending.store within 20 updates); shield after 30 updates stores 29-31 and shields; the next B fires nspecial at chargeMult 1 + CHARGE_BONUS x stored / 60 and empties the store (a new charge starts from 0); a full charge stores 60 and frees the player, then B fires at 1.367; B after 20 updates fires at about 1.122 and stores nothing; jump after 20 updates stores 19-21 and jumps',
+  check('M2-MECH-04a: a special with charge { max: 60, store: true } charges on a B tap (pending.store within 20 updates); shield after 30 updates stores 29-31 and shields; the next B fires nspecial at chargeMult 1 + CHARGE_BONUS x stored / 60 and empties the store (a new charge starts from 0); a full charge stores 60 and frees the player, then B fires at 1.367; B after 20 updates fires at about 1.122 and stores nothing; jump after 20 updates stores 19-21 and jumps',
     !!R && R.wait >= 0 && R.wait <= 8 && R.shStore >= 29 && R.shStore <= 31 && !R.shPending && R.shielded
       && R.shFire.type === 'nspecial' && near(R.shFire.mult, 1 + B * R.shStore / 60, 0.0015) && R.shFire.store === 0 && R.again === 1
       && R.full.store === 60 && !R.full.pending && R.full.free && R.fullFire.type === 'nspecial' && near(R.fullFire.mult, 1 + B, 0.0015)

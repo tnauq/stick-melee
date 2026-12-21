@@ -1,3 +1,9 @@
+## 2026-12-21T15:40:00-06:00 [REVIEW] verify run, reviewed b0eeb2c
+- Health OK (REVIEWER=1 check.sh, index.html + src/ 3909 lines, no violations); no rejected edit files.
+- M2-MECH-04a VERIFIED at 0552d8e: TODO passed (stored 30, fire mult 1.1835, full 1.367, 20-update B 1.1284, jump store 20); diff matches spec blocks 1-7, no test-only code. Promoted to check(), pass-order line dropped, ROADMAP status DONE 0552d8e.
+- No refill: Benjamin has 3 open items (01ab, 01z, 01o), Lucas has 01c and 01aa. Backlog [READY] still 10.
+- Left for spec run: part b (M2-MECH-04b glow) draft for Harper now that 04a is DONE.
+
 ## 2026-12-21T15:13:44-06:00 [IMPLEMENT] M2-MECH-04a
 - added chargeStoreStart function and stored-charge logic for specials with charge: { max, store: true }
 - charge holds at chargeFrame, stores on shield/jump/air or full charge, fires at level on next B
