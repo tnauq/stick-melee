@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { MOONWALK_ACCEL, MOONWALK_CAP, MOONWALK_MAX, STAGE_DEPTH, BODY_HALF_W, WALL_BOUNCE, SLOPE_SNAP, SQUAT_FRAMES, STANDUP_FRAMES, HEAVY_HOLD, DJ_CANCEL } from './src/data/const.js';
 import { PROJ_MAX, PROJ_BOUNCE, POWERSHIELD_REFLECT, DASH_ATK_SPEED, LEDGE_HANG_MAX, LEDGE_SLOW_EXTRA, LEDGE_INV, LEDGE_REGRAB_LOCK, CLANK_RANGE } from './src/data/const.js';
 import { SHIELD_MAX, SHIELD_DRAIN, SHIELD_REGEN, SHIELD_DMG_MULT, POWERSHIELD_FRAMES, RELEASE_PUSH, WAVELAND_SIDE, RESPAWN_INVINCIBLE, PUMMEL_DMG, SHIELD_LIGHT_PRESS, SHIELD_TILT, AIR_RELEASE_VX, AIR_RELEASE_VY, LCANCEL_WINDOW, TECH_WINDOW, CHARGE_MAX, CHARGE_HOLD, CHARGE_BONUS, ROLL_DIST } from './src/data/const.js';
 import { ITEM_CATCH_R, ITEM_PICK_R, ITEM_THROW, ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV, ITEM_FALL } from './src/data/items.js';
@@ -177,7 +178,7 @@ const gravity = 0.72;
 const maxFall = 14.5;
 const fastFall = 18.0;
 const groundFriction = 0.78;
-const MOONWALK_ACCEL = 1.5, MOONWALK_CAP = 0.5, MOONWALK_MAX = 20;   // M1-MOV-09: backward accel per update, top speed x dash, longest moonwalk in updates (estimate, GDD deviations "Moonwalk")
+// M2-ENG-01ab: MOONWALK_ACCEL, MOONWALK_CAP and MOONWALK_MAX live in src/data/const.js
 const airFriction = 0.98;
 const walkSpeed = 5.2;
 const dashSpeed = 8.8;
@@ -209,10 +210,9 @@ let currentStage = 'battlefield';
 function arenaForm(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return t < C.base ? 'base' : C.forms[Math.floor(mf / per) % C.forms.length]; }   // M2-STG-05b (exact name): the active form, a pure function of matchFrames
 function arenaWarn(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return (t >= C.base - C.warn && t < C.base) || t >= per - C.warn; }   // M2-STG-05b (exact name): true in the warn updates before each change
 // Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
-const STAGE_DEPTH = 130, BODY_HALF_W = 10;
-const WALL_BOUNCE = 0.5;
+// M2-ENG-01ab: STAGE_DEPTH, BODY_HALF_W and WALL_BOUNCE live in src/data/const.js
 function surfaceY(s, x) { return s.slope ? s.y + Math.max(0, Math.min(s.w, x - s.x)) * s.slope : s.y; }   // M2-STG-08b (exact name): a surface's height at x (flat: s.y)
-const SLOPE_SNAP = 8;   // M2-STG-08a (exact): a grounded player follows a sloped platform down by up to 8 units per update
+// M2-ENG-01ab: SLOPE_SNAP lives in src/data/const.js
 let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
 function getPlatforms() {
   const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
@@ -237,7 +237,7 @@ let players = [
 ];
 const PLAYER_INIT = players.map(q => JSON.stringify(q));
 const STATES = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'squat', 'crouch', 'crawl', 'run', 'dash', 'walk', 'standup', 'idle'];
-const SQUAT_FRAMES = 3, STANDUP_FRAMES = 6;   // M1-MOV-05a: crouch entry / stand-up frames (estimate, GDD deviations)
+// M2-ENG-01ab: SQUAT_FRAMES and STANDUP_FRAMES live in src/data/const.js
 function deriveState(p) {
   if (p.stocks <= 0) return 'out';
   if (p.hitstop > 0) return 'hitlag';
@@ -289,8 +289,7 @@ function activeHitboxes(p) {
 // Light vs heavy: tap the button = light, hold it HEAVY_HOLD frames = heavy.
 // On the ground, heavy A is a different move (smash). Aerials and specials get a heavy version:
 // slower and stronger.
-const HEAVY_HOLD = 8; // frames (~133 ms)
-const DJ_CANCEL = 3;  // frames after an up-jump in the air where A/B cancels it (tap-jump up-air)
+// M2-ENG-01ab: HEAVY_HOLD and DJ_CANCEL live in src/data/const.js
 function heavyOf(a) {
   return Object.assign({}, a, {
     startup: a.startup + 3, recovery: a.recovery + 4,

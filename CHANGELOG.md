@@ -1,3 +1,8 @@
+## 2026-12-21T16:20:44-06:00 [IMPLEMENT] M2-ENG-01ab
+- Moved MOONWALK_ACCEL/CAP/MAX, STAGE_DEPTH, BODY_HALF_W, WALL_BOUNCE, SLOPE_SNAP, SQUAT_FRAMES, STANDUP_FRAMES, HEAVY_HOLD, DJ_CANCEL into src/data/const.js with export, added import, replaced declarations with comments.
+- TODO: M2-ENG-01ab: the movement, stage-body and input-timing constants join src/data/const.js
+- Deviation: none
+
 ## 2026-12-21T15:40:00-06:00 [REVIEW] verify run, reviewed b0eeb2c
 - Health OK (REVIEWER=1 check.sh, index.html + src/ 3909 lines, no violations); no rejected edit files.
 - M2-MECH-04a VERIFIED at 0552d8e: TODO passed (stored 30, fire mult 1.1835, full 1.367, 20-update B 1.1284, jump store 20); diff matches spec blocks 1-7, no test-only code. Promoted to check(), pass-order line dropped, ROADMAP status DONE 0552d8e.
