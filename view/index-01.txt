@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { ITEM_CATCH_R, ITEM_PICK_R, ITEM_THROW, ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV, ITEM_FALL } from './src/data/items.js';
 import { SLEEP_BASE, SLEEP_PER_PCT, SLEEP_MASH, BURY_BASE, BURY_PER_PCT, FREEZE_BASE, FREEZE_PER_PCT, STUN_BASE, STUN_PER_PCT } from './src/data/const.js';
 import { MELEE_SCALE, KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST, ASDI_DIST, AMSAH_MAX_ANGLE, LAND_CANCEL_SPEED } from './src/data/const.js';
 import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
