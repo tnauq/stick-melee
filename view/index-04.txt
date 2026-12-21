@@ -25,7 +25,7 @@ function commandGrab(p, op) {
 // Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
 // p = victim % after the hit, d = damage, w = weight (100). Launch speed = KB * KB_SPEED,
 // decaying by KB_DECAY per frame (separate from the character's own velocity, like Melee).
-const KB_SPEED = 0.03 * MELEE_SCALE, KB_DECAY = 0.051 * MELEE_SCALE, WEIGHT = 100, SDI_DIST = 6 * MELEE_SCALE, ASDI_DIST = 3 * MELEE_SCALE;
+// M2-ENG-01v: KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST and ASDI_DIST live in src/data/const.js
 function meleeKB(pct, dmg, bkb, kbg, weight = WEIGHT) {
   return (((pct / 10 + pct * dmg / 20) * (200 / (weight + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
 }
@@ -65,7 +65,7 @@ function hitlagNudge(p, dx, dy) {   // SDI / ASDI: move in <= 4-unit steps, stop
     p.x = nx; p.y = ny;
   }
 }
-const AMSAH_MAX_ANGLE = 45;   // M1-TECH-06: amsah tech works below this launch angle (deg, estimate)
+// M2-ENG-01v: AMSAH_MAX_ANGLE lives in src/data/const.js
 function applyASDI(p) {
   const inp = p.input || {};
   let sx = 0, sy = 0;

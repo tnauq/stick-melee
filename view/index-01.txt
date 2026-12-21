@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { MELEE_SCALE, KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST, ASDI_DIST, AMSAH_MAX_ANGLE, LAND_CANCEL_SPEED } from './src/data/const.js';
 import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
@@ -195,7 +196,7 @@ function getCamera() {
 }
 
 // Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
-const MELEE_SCALE = 5.26;   // world units per Melee unit
+// M2-ENG-01v: MELEE_SCALE lives in src/data/const.js
 const START_STOCKS = 4;
 const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
 // M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js

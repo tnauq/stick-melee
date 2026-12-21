@@ -201,7 +201,7 @@ function stepAction(p) {
 }
 
 // Called when a player touches down this frame.
-const LAND_CANCEL_SPEED = 2.63;   // M1-ENG-02e (exact): Melee launch speed 0.5 x 5.26 (SmashWiki "Hitstun")
+// M2-ENG-01v: LAND_CANCEL_SPEED lives in src/data/const.js
 function endHitstun(p) { p.hitstun = 0; p.tumble = false; }   // M1-ENG-02e: the hit family's exit (exact name)
 function onLand(p, was) {
   p.djRise = false;
