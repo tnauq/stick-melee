@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
 import { TRAINING_PCTS, TRAINING_SPEEDS, TRAINING_RECOVER, TRAINING_OOS, TRAINING_DI, TRAINING_TECH } from './src/data/training.js';
 import { CPU_LEVELS, CPU_DD, DD_MIN, DD_COOL, CPU_ANCHORS, CPU_LEVELS10, CPU_HOG, HOG_DRIFT, CPU_DTCOMBO, DTC_LO, DTC_HI, DTC_RANGE } from './src/data/cpu.js';
@@ -980,7 +981,7 @@ const FREEZE_BASE = 60, FREEZE_PER_PCT = 0.5;   // M1-HIT-04c: freeze length (es
 function freezeFrames(pct) { return Math.round(FREEZE_BASE + FREEZE_PER_PCT * pct); }
 const STUN_BASE = 40, STUN_PER_PCT = 0.6;   // M1-HIT-04b (estimate, GDD deviations)
 function stunFrames(pct) { return Math.round(STUN_BASE + STUN_PER_PCT * pct); }
-const FIRE_PAL = ['#ff7a1a', '#ffd23f', '#fff4c2'], DARK_PAL = ['#6a2bb0', '#20103a', '#c9a0ff'];   // M1-HIT-04e: hit-spark colours of fire / darkness hits
+// M2-ENG-01n: FIRE_PAL and DARK_PAL live in src/data/fx.js
 function pushStale(p, move) {
   p.staleQueue = [move].concat(p.staleQueue || []).slice(0, 9);
 }
@@ -2316,7 +2317,7 @@ const SFX = (() => {
 
 // Blood: droplets fly with the hit, splat onto platform tops and stay there until the match resets.
 let blood = [], decals = [];
-const BLOOD_COLORS = ['#8a0303', '#a40a0a', '#6d0202', '#b3120f'];
+// M2-ENG-01n: BLOOD_COLORS lives in src/data/fx.js
 const MAX_DECALS = 700;
 function spawnBlood(x, y, n, dx, dy, power) {
   if (!settings.blood || lowQuality()) return;   // M3-ART-04a: no blood in low quality
@@ -2392,7 +2393,7 @@ function suddenDeath() {
 let simEvents = [];
 const PRESENT = { on: true };
 function emit(type, ...args) { simEvents.push([type, args]); }
-const FX_KINDS = { clank: { dur: 12, color: '#fff', r: 26 }, ripple: { dur: 14, color: '#9cf', r: 36 }, rays: { dur: 16, color: '#fff', r: 60 }, star: { dur: 10, color: '#fff', r: 16 } };   // M3-ART-02a (exact name; sizes estimate, GDD deviations)
+// M2-ENG-01n: FX_KINDS lives in src/data/fx.js
 function presentEvents() {
   const ev = simEvents; simEvents = [];
   if (!PRESENT.on) return;

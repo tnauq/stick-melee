@@ -1,3 +1,8 @@
+## 2026-12-21T07:32:25-06:00 [IMPLEMENT] M2-ENG-01n
+- Move FIRE_PAL / DARK_PAL, BLOOD_COLORS and FX_KINDS into src/data/fx.js (exported) and import them
+- TODO: M2-ENG-01n: effect colour tables live in src/data/fx.js, data hash matches
+- Deviation: none
+
 ## 2026-12-21T07:31:21-06:00 [IMPLEMENT] M2-MECH-01b
 - Add 'crawl' state after 'crouch' in STATES; update deriveState to return 'crawl' when crouching, crawl speed >0 and |vx|>0.1 after squat frames
 - TODO: M2-MECH-01b: STATES has 'crawl' after 'crouch'; Zip with crawl reads 'crawl' on updates 15-29, crouch at 9 and 49; Stick never reads crawl
