@@ -190,7 +190,7 @@ function sampleP1Input(p, slot = 0) {
 
 // Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].
 function endAttack(p) { p.attackFrame = 0; p.attackType = null; p.attackAir = false; p.heavy = false; p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }   // M1-ENG-02c: the attack family's exit (exact name)
-const DASH_ATK_SPEED = 6.5;
+// M2-ENG-01y: DASH_ATK_SPEED lives in src/data/const.js
 function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); }
 function chooseAttack(p, inp, kind, heavy) {
   const mx = inp.move;

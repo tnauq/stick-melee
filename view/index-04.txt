@@ -109,13 +109,13 @@ function pushStale(p, move) {
 const hitEvents = [];   // M1-ATK-10: the hits of this update, applied after every player has stepped (trades)
 function queueHit(attacker, victim, ...rest) { hitEvents.push({ attacker, victim, rest }); }
 let projectiles = [];   // M2-ENG-03a (exact name): live projectiles (sim state)
-const PROJ_MAX = 32;   // M2-ENG-03a (exact): cap on live projectiles (ROADMAP M2-ENG-03)
+// M2-ENG-01y: PROJ_MAX lives in src/data/const.js
 function spawnProjectile(owner, o) {   // M2-ENG-03a (exact name): o = { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }; null when PROJ_MAX are live
   if (projectiles.length >= PROJ_MAX) return null;
   const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle, ground: o.ground || 'destroy', clanks: o.clanks !== false, reflectable: o.reflectable !== false, absorbable: o.absorbable !== false, pierce: !!o.pierce, hit: [] };
   projectiles.push(q); return q;
 }
-const PROJ_BOUNCE = 0.7;   // M2-ENG-03d (exact): a 'bounce' projectile keeps 70 % of its fall speed (estimate, GDD deviations)
+// M2-ENG-01y: PROJ_BOUNCE lives in src/data/const.js
 function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after the move (py = y before it); false = destroyed
   for (const s of platforms) {
     if (q.x + q.r <= s.x || q.x - q.r >= s.x + s.w) continue;
@@ -152,7 +152,7 @@ function projHitter(q) {   // M2-ENG-03b (exact name): stand-in attacker of a pr
   const o = players[q.owner];
   return { id: q.owner, x: q.x, y: q.y, facing: Math.sign(q.vx) || (o ? o.facing : 1), hitstop: 0, onGround: false, attackType: null, attackFrame: 0, action: null, stats: o ? o.stats : null, staleQueue: [], fighter: o ? o.fighter : null, color: o ? o.color : '#fff' };
 }
-const POWERSHIELD_REFLECT = 0.5;   // M2-ENG-03c (exact): a powershield-reflected projectile keeps half its damage (SmashWiki "Power shield")
+// M2-ENG-01y: POWERSHIELD_REFLECT lives in src/data/const.js
 function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of different owners that touch clank by the hitbox priority rule (CLANK_RANGE)
   const dead = new Set();
   for (let i = 0; i < projectiles.length; i++) for (let j = i + 1; j < projectiles.length; j++) {

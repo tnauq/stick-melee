@@ -330,3 +330,4 @@ function cpuThink(c, t) {
   inp.shieldPressed = inp.shieldPressed || (inp.shield && !M.prevShield); M.prevShield = inp.shield;
 }
 
+// M2-ENG-01y: CLANK_RANGE lives in src/data/const.js

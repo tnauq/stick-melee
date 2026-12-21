@@ -1,4 +1,3 @@
-const CLANK_RANGE = 9;   // M1-ATK-09: Melee priority range (damage difference)
 function clankCheck() {
   for (let i = 0; i < players.length; i++) {
     for (let j = i + 1; j < players.length; j++) {

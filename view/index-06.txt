@@ -255,3 +255,4 @@ function onLand(p, was) {
 
 // Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
 // Melee rules: auto-drop after LEDGE_HANG_MAX frames; at 100%+ the getup/roll/attack take LEDGE_SLOW_EXTRA more frames (same intangibility).
+// M2-ENG-01y: LEDGE_HANG_MAX LEDGE_SLOW_EXTRA LEDGE_INV LEDGE_REGRAB_LOCK live in src/data/const.js
