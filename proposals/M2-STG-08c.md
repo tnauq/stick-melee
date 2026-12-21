@@ -19,8 +19,10 @@ function blastZone() {
   const b = STAGES[currentStage].blast;
 >>>>>>> ANCHOR
 <<<<<<< ANCHOR view/index-09.txt
-const main = platforms[0];
-const snapRangeX = 28;
-const snapRangeY = 36;
-for (const side of [-1, 1]) {
+    const main = platforms[0];
+    const snapRangeX = 28;
+    const snapRangeY = 36;
+    for (const side of [-1, 1]) {
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-21T10:32:05-06:00 OK (3 anchors unique, M2-STG-08c is TODO; whitespace of 1 anchor(s) corrected to index.html)
