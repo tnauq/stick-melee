@@ -17,3 +17,5 @@ function restore(snap) {   // M4-DET-03a (exact name): sets the sim back to a sn
   const S = JSON.parse(JSON.stringify(snap));
   players.forEach((p, i) => { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, S.players[i]); setFighter(p, p.fighter); });
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-21T12:16:49-06:00 OK (2 anchors unique, M4-DET-03b is TODO)
