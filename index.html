@@ -3130,6 +3130,27 @@ function render() {
   msgEl.textContent = suddenDeathMsgT > 0 ? 'SUDDEN DEATH' : '';
 }
 
+function snapshot() {   // M4-DET-03a (exact name): the sim state as plain data (no presentation)
+  const O = {
+    players: players.map(p => { const { s, ...o } = p; return o; }),
+    projectiles, items, platforms, stageForm, matchFrames, frame, slowmo, countdown, matchState, suddenDeathOn, suddenDeathMsgT,
+    cpuRng: cpuRng.map(r => r.s),
+    itemRng: itemRng.s,
+    itemLastF, training, inState,
+    touchQ: [touch.attackQueued, touch.specialQueued]
+  };
+  return JSON.parse(JSON.stringify(O));
+}
+function restore(snap) {   // M4-DET-03a (exact name): sets the sim back to a snapshot
+  const S = JSON.parse(JSON.stringify(snap));
+  players.forEach((p, i) => { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, S.players[i]); setFighter(p, p.fighter); });
+  projectiles = S.projectiles; items = S.items; platforms = S.platforms; stageForm = S.stageForm;
+  matchFrames = S.matchFrames; frame = S.frame; slowmo = S.slowmo; countdown = S.countdown; matchState = S.matchState; suddenDeathOn = S.suddenDeathOn; suddenDeathMsgT = S.suddenDeathMsgT; itemLastF = S.itemLastF;
+  S.cpuRng.forEach((v, i) => { cpuRng[i].s = v; }); itemRng.s = S.itemRng;
+  Object.assign(training, S.training); S.inState.forEach((o, i) => Object.assign(inState[i], o));
+  touch.attackQueued = S.touchQ[0]; touch.specialQueued = S.touchQ[1];
+  simEvents = []; hitEvents.length = 0;
+}
 function restartMatch() {
   matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
   cpuRng = [0, 1].map(() => mulberry32((Math.random() * 4294967296) >>> 0));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)

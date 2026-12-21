@@ -1,3 +1,8 @@
+## 2026-12-21T09:42:09-06:00 [IMPLEMENT] M4-DET-03a
+- Add snapshot() and restore(snap) for full sim state capture/restore (no presentation)
+- TODO: M4-DET-03a: snapshot at 600, restores match hash, matchFrames, same player objects
+- Deviation: none
+
 ## 2026-12-21T08:40:00-06:00 [REVIEW] spec run, reviewed ff8895e
 - Health OK (REVIEWER=1 check.sh OK); tests 928/928, TODO 0/15 (4 new TODO sections fail as they should).
 - Violations: none (implementer 92f98cb / 14c6e45 created edit files only; ff8895e was an owner-requested reviewer session on reviewer files).
