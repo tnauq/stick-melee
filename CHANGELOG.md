@@ -1,3 +1,9 @@
+## 2026-12-21T10:40:00-06:00 [REVIEW] verify run, reviewed e9c831e
+- Health OK (REVIEWER=1 tools/check.sh: 3879 lines, no violations); tests 930/930, TODO 0/13 after promotion.
+- VERIFIED: M4-DET-03a (DONE 57ec2b1, section 345) and M2-ENG-01v (DONE 181dd1d, section 357); promoted to check(), dropped from tools/pass-order.txt, ROADMAP statuses updated.
+- Rejected edit files: none. Lanes: Benjamin = M2-ENG-01w, Lucas = M2-ENG-01r + M2-MECH-04a (no refill needed); [READY] stays 10.
+- Left for the spec run: Harper's M2-MECH-01c draft was CI-rejected earlier (Backlog 214 covers it).
+
 ## 2026-12-21T09:43:36-06:00 [IMPLEMENT] M2-ENG-01v
 - Moved MELEE_SCALE and knockback constants into src/data/const.js.
 - TODO: M2-ENG-01v: golden 1189a0562e16589d

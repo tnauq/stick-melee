@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: ff8895e   Review time: 2026-12-21T08:40:00-06:00   Run: spec
+Reviewed commit: e9c831e   Review time: 2026-12-21T10:40:00-06:00   Run: verify
 Last spec run: ff8895e
 Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 3851 lines; no violations)
-Tests: 928/928 (node tests/sim.js; TODO 0/15: sections 344, 348 and 351 promoted to check(); new TODO sections 361-364 fail as they should)
+Tests: 930/930 (verify run e9c831e: sections 345 and 357 promoted; TODO 0/13). Earlier spec-run note: (928/928, TODO 0/15: sections 344, 348 and 351 promoted to check(); new TODO sections 361-364 fail as they should)
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 7/71, M3 5/64, M4 2/34, M5 1/18, P 0/10 (M2-ENG-01 parts count as one item until the split is done)
 DEV_RULES violations since 77edfc9: none. Commits: implementer 92f98cb / 14c6e45 (new edits/*.md files only); apply-edits 84473c2 / 496c6d4 (M2-MECH-01b) and f2ed7cd / 584ef2d (M2-ENG-01n); state commits; ff8895e = an owner-requested reviewer session (tools/state.py, DEV_RULES "Daily cap", CHANGELOG: reviewer-owned files only). Nothing under .github/, tests/ or ROADMAP.md touched by the implementer. index.html 3586 lines (3585 at 77edfc9; 01n moved 3 lines out to src/data/fx.js and added 1 import line).
 Rejected edit files since 77edfc9: none. Drafts waiting: none. Harper's M2-MECH-01c draft (08:43) was rejected by CI only because tools/check_proposals.py checked a src/data/legs.js anchor against index.html: fixed; the item is Backlog 214.
@@ -11,6 +11,8 @@ Lanes (spec run ff8895e): see "Changes" below. Backlog: 10 [READY] (199 / 203 / 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 195 M4-DET-03a (Lucas) | VERIFIED: DONE 57ec2b1 | diff = snapshot() / restore(snap) only (+21 lines index.html); no test-only code; section 345 PASS (hashes h1=h2=h2b=h3=b7ab567734b960a9, other inputs differ, matchFrames 600 restored); promoted to check() |
+| 207 M2-ENG-01v (Benjamin) | VERIFIED: DONE 181dd1d | src/data/const.js (4 lines) + 1 import + 4 comments in index.html; golden 1189a0562e16589d matches; no test-only code; section 357 promoted |
 | 201 M2-ENG-01p (Benjamin) | VERIFIED: DONE ecca275 (landed during this run, rebased onto 4f52547) | src/data/thresholds.js = the STICK and SHIELD_DROP_Y lines with `export `; 1 import line + 1 comment; golden 018270fb0c077720 matches; no test-only code; section 351 promoted, pass-order line dropped |
 | Draft M2-MECH-01c (Harper) | REJECTED by CI, superseded by Backlog 214 | proposals/rejected/20261221-144358-M2-MECH-01c.md: CI looked for its legs.js anchor in index.html (tools/check_proposals.py bug, FIXED this run: an anchor naming a view/src-*.txt chunk is checked against that src/ file). Same design as 214, but its crawl branch sat in the stance `else if` chain (overwritten by `nearX = st.near`) and read p.state (one update late): 214 fixes both |
 | 198 M2-MECH-01b (Lucas) | VERIFIED: DONE 84473c2 | diff = the 2 specced lines (STATES gets 'crawl' after 'crouch'; deriveState's crouch line), no test-only code; section 348 PASS (crawl on 15-29, crouch at 9 and 49, Stick never); promoted to check(), pass-order line dropped |

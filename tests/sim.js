@@ -9332,7 +9332,7 @@ function dataMoveL(file, names, golden) {
     rest(snap); const h4 = run(i => script(i + 1));
     return { h1, h2, h2b, h3, other: h4 !== h1, mf0, mfR, same: g.players[0] === p0 && g.opt('players')[0] === p0, plain: JSON.stringify(JSON.parse(json)) === json, live, hp1 };
   });
-  todo('M4-DET-03a: snapshot() at update 600 of a Crane Yard match (hazards, items, level 9 CPU, scripted P1) and restore(snap): the next 300 updates with the same inputs give the same state hash after each restore (also a JSON copy of snap, and snap restored twice); other inputs give another hash; restore puts matchFrames back and keeps the player objects',
+  check('M4-DET-03a: snapshot() at update 600 of a Crane Yard match (hazards, items, level 9 CPU, scripted P1) and restore(snap): the next 300 updates with the same inputs give the same state hash after each restore (also a JSON copy of snap, and snap restored twice); other inputs give another hash; restore puts matchFrames back and keeps the player objects',
     !!R && !!R.h1 && R.h1 === R.h2 && R.h2 === R.h2b && R.h2 === R.h3 && R.other && R.mfR === R.mf0 && R.same && R.plain, JSON.stringify(R));
 }
 
@@ -9472,7 +9472,7 @@ const constKeep = (names) => tryVal(() => { const t = fs.readFileSync(path.join(
 {
   const R = dataMoveL('src/data/const.js', CONST_V, '1189a0562e16589d');
   const fns = ['meleeKB', 'endHitstun'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html));
-  todo('M2-ENG-01v: MELEE_SCALE, the KB line (KB_SPEED .. ASDI_DIST), AMSAH_MAX_ANGLE and LAND_CANCEL_SPEED live in src/data/const.js (MELEE_SCALE first, no import in the module), imported on one line, declared nowhere in index.html (meleeKB, endHitstun stay); the data is unchanged (golden 1189a0562e16589d); a 600-update CPU match stays finite',
+  check('M2-ENG-01v: MELEE_SCALE, the KB line (KB_SPEED .. ASDI_DIST), AMSAH_MAX_ANGLE and LAND_CANCEL_SPEED live in src/data/const.js (MELEE_SCALE first, no import in the module), imported on one line, declared nowhere in index.html (meleeKB, endHitstun stay); the data is unchanged (golden 1189a0562e16589d); a 600-update CPU match stays finite',
     dataMoveOk(R) && fns, JSON.stringify(Object.assign({ fns }, R)));
 }
 {
