@@ -1,3 +1,9 @@
+## 2026-12-21T15:13:44-06:00 [IMPLEMENT] M2-MECH-04a
+- added chargeStoreStart function and stored-charge logic for specials with charge: { max, store: true }
+- charge holds at chargeFrame, stores on shield/jump/air or full charge, fires at level on next B
+- TODO: M2-MECH-04a: Stick nspecial with charge { max 60, store }: B tap charges (pending.store within 8); shield after 30 stores 29-31 and shields; next B fires at 1 + CHARGE_BONUS x stored / 60 and empties; full stores 60 and frees; B after 20 fires ~1.122 nothing stored; jump stores 19-21 and jumps
+- Deviation: none
+
 ## 2026-12-21T14:34:00-06:00 [REVIEW] spec run, reviewed dfcdfa2
 - Health OK (REVIEWER=1 tools/check.sh: 3899 lines, script parses); tests 935/935; DEV_RULES violations since 8fe88c4: none (implementer commits only add edits/ or proposals/ files; index.html changed only via apply-edits).
 - Verified: 210 M2-ENG-01y DONE 9eb9396 (verbatim const.js append, golden febf6db6af5b61db; section 360 promoted, pass-order line dropped). Open: 199 M2-MECH-04a (no new edit file since its rejection). Rejected edit files since 8fe88c4: none.
