@@ -1,9 +1,8 @@
 ITEM: M2-MECH-04a
 CHANGELOG:
-- Added chargeStoreStart helper and chargeStore field for storing special charges
-- Charge builds while special held (or on B press for store moves), stores on shield/jump/air or full charge
-- Full charge or B with stored fires at scaled damage; nspecial test case uses max 60
-- TODO: M2-MECH-04a: a held special charges to 100 in ~200 updates, decays to 0 in ~500; a full-charge special triggers a stronger effect when released
+- added chargeStoreStart function and stored-charge logic for specials with charge: { max, store: true }
+- charge holds at chargeFrame, stores on shield/jump/air or full charge, fires at level on next B
+- TODO: M2-MECH-04a: Stick nspecial with charge { max 60, store }: B tap charges (pending.store within 8); shield after 30 stores 29-31 and shields; next B fires at 1 + CHARGE_BONUS x stored / 60 and empties; full stores 60 and frees; B after 20 fires ~1.122 nothing stored; jump stores 19-21 and jumps
 - Deviation: none
 <<<<<<< SEARCH
 function endAttack(p) { p.attackFrame = 0; p.attackType = null;
