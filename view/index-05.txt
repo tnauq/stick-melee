@@ -189,7 +189,13 @@ function sampleP1Input(p, slot = 0) {
 }
 
 // Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].
-function endAttack(p) { p.attackFrame = 0; p.attackType = null; p.attackAir = false; p.heavy = false; p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }   // M1-ENG-02c: the attack family's exit (exact name)
+function chargeStoreStart(p, type) {   // M2-MECH-04a (exact name): after startAttack: a charge-storing special fires a stored charge, else (on the ground) charges from its chargeFrame
+  const d = p.attackType === type ? atkData(p) : null, C = d && d.charge;
+  if (!C || !C.store) return;
+  if ((p.storedCharge || 0) > 0) { p.chargeMult = 1 + CHARGE_BONUS * Math.min(p.storedCharge, C.max) / C.max; p.attackFrame = d.chargeFrame; p.storedCharge = 0; }
+  else if (p.onGround) p.chargeStore = true;
+}
+function endAttack(p) { p.chargeStore = false; p.attackFrame = 0; p.attackType = null; p.attackAir = false; p.heavy = false; p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }   // M1-ENG-02c: the attack family's exit (exact name)
 // M2-ENG-01y: DASH_ATK_SPEED lives in src/data/const.js
 function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); }
 function chooseAttack(p, inp, kind, heavy) {
@@ -287,6 +293,7 @@ function controlPlayer(p, inp) {
       p.bRevT--;
       if (p.attackFrame > 0 && inp.stickX && Math.sign(inp.stickX) === -p.facing && Math.abs(inp.stickX) > 0.35) { p.facing = -p.facing; p.bRevT = 0; }
     }
+    if (p.chargeStore && p.attackFrame >= atkData(p).chargeFrame) { const type = p.attackType, max = atkData(p).charge.max; endAttack(p); p.pending = { kind: 'B', t: HEAVY_HOLD, lock: { up: false, down: false, move: 0 }, charging: true, type, heavy: false, c: 0, store: max }; }   // M2-MECH-04a: the charge holds at chargeFrame (B need not be held)
     if (p.smashHold && p.attackFrame > 0) {   // M0-INPUT-03a: Melee smash charge: A held when the smash reaches its chargeFrame freezes it there (M1-ATK-07)
       if ((!inp.attackHeld && !settings.chargeToggle) || !p.onGround) p.smashHold = false;
       else if (p.attackFrame >= atkData(p).chargeFrame) { const type = p.attackType; endAttack(p); p.pending = { kind: 'A', t: HEAVY_HOLD, lock: { up: false, down: false, move: 0 }, charging: true, type, heavy: false, c: 0 }; }
@@ -296,6 +303,7 @@ function controlPlayer(p, inp) {
   const attacking = p.attackFrame > 0;
   const mx = inp.move;
 
+  if (p.pending && p.pending.store && (inp.shield || inp.jumpPressed || !p.onGround)) { p.storedCharge = Math.min(p.pending.c, p.pending.store); p.pending = null; }   // M2-MECH-04a: shield / jump / leaving the ground store the charge; the shield, roll, spot dodge or jump below then starts this update
   // Helpless (after up-B or air dodge): drift only until you land or grab the ledge.
   if (p.helpless) {
     if (mx > 0 && p.vx < p.s.airMax) p.vx = Math.min(p.s.airMax, p.vx + p.s.airAccel);
@@ -463,6 +471,7 @@ function controlPlayer(p, inp) {
     if (P.instant && !P.charging) {   // M0-INPUT-03a/b: keyboard / pad A and B start on the press update (Melee); never heavy
       const [type, heavy] = atkRoute(p, inp, P.kind, false);
       p.pending = null; startAttack(p, type, heavy);
+      chargeStoreStart(p, type);   // M2-MECH-04a
       p.smashHold = p.attackType === type && /smash$/.test(type) && !!atkData(p).chargeFrame;   // A still held at the chargeFrame charges it (block 4)
       if (P.kind === 'B' && p.attackType === type) p.bRevT = 2;   // M0-INPUT-03b: the B-reverse window = the 2 updates after the press (M1-ATK-12)
       return;
@@ -471,7 +480,7 @@ function controlPlayer(p, inp) {
     if (!P.charging) {
       if (!held) {
         const [type, heavy] = atkRoute(p, inp, P.kind, false);
-        p.pending = null; startAttack(p, type, heavy);
+        p.pending = null; startAttack(p, type, heavy); chargeStoreStart(p, type);   // M2-MECH-04a: a touch tap too
       } else if (P.t >= HEAVY_HOLD) {
         const [type, heavy] = atkRoute(p, inp, P.kind, true);
         if (!p.onGround) { p.pending = null; startAttack(p, type, heavy); p.twinkle = 22; emit('sfx', 'twinkle'); }
@@ -480,9 +489,10 @@ function controlPlayer(p, inp) {
     } else {
       P.c++;
       if (P.c === CHARGE_MAX) { p.twinkle = 30; emit('sfx', 'twinkle'); }
-      const release = settings.chargeToggle && !isCpu(p) ? (P.kind === 'A' ? inp.attackPressed : inp.specialPressed) : !held;   // M3-A11Y-04c: with the toggle, letting go keeps charging; the next press fires
+      if (P.store && P.c >= P.store) { p.storedCharge = P.store; p.pending = null; return; }   // M2-MECH-04a: a full charge stores itself and frees the player
+      const release = P.store ? inp.specialPressed : settings.chargeToggle && !isCpu(p) ? (P.kind === 'A' ? inp.attackPressed : inp.specialPressed) : !held;   // M3-A11Y-04c: with the toggle, letting go keeps charging; the next press fires
       if (release || P.c >= CHARGE_MAX + CHARGE_HOLD || !p.onGround) {
-        const mult = 1 + CHARGE_BONUS * Math.min(P.c, CHARGE_MAX) / CHARGE_MAX;
+        const mult = 1 + CHARGE_BONUS * Math.min(P.c, P.store || CHARGE_MAX) / (P.store || CHARGE_MAX);   // M2-MECH-04a: a storing charge uses its own max
         p.pending = null;
         startAttack(p, P.type, P.heavy, mult);
       if (p.attackType === P.type && p.attackFrame === 1 && atkData(p).chargeFrame) p.attackFrame = atkData(p).chargeFrame;   // M1-ATK-07: the HEAVY_HOLD wait was the startup before the charge frame
