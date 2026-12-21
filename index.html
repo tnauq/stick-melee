@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { SLEEP_BASE, SLEEP_PER_PCT, SLEEP_MASH, BURY_BASE, BURY_PER_PCT, FREEZE_BASE, FREEZE_PER_PCT, STUN_BASE, STUN_PER_PCT } from './src/data/const.js';
 import { MELEE_SCALE, KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST, ASDI_DIST, AMSAH_MAX_ANGLE, LAND_CANCEL_SPEED } from './src/data/const.js';
 import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
@@ -975,13 +976,13 @@ function staledDamage(p, move, dmg) {
   for (let i = 0; i < q.length; i++) if (q[i] === move) sum += 0.09 - 0.01 * i;
   return dmg * (1 - sum);
 }
-const SLEEP_BASE = 90, SLEEP_PER_PCT = 1.0, SLEEP_MASH = 3;   // M1-HIT-04a: sleep length and mash (estimate, GDD deviations)
+// M2-ENG-01w: SLEEP_BASE, SLEEP_PER_PCT and SLEEP_MASH live in src/data/const.js
 function sleepFrames(pct) { return Math.round(SLEEP_BASE + SLEEP_PER_PCT * pct); }
-const BURY_BASE = 40, BURY_PER_PCT = 0.8;   // M1-HIT-04d (estimate, GDD deviations); mashing uses SLEEP_MASH
+// M2-ENG-01w: BURY_BASE and BURY_PER_PCT live in src/data/const.js
 function buryFrames(pct) { return Math.round(BURY_BASE + BURY_PER_PCT * pct); }
-const FREEZE_BASE = 60, FREEZE_PER_PCT = 0.5;   // M1-HIT-04c: freeze length (estimate, GDD deviations); mashing uses SLEEP_MASH
+// M2-ENG-01w: FREEZE_BASE and FREEZE_PER_PCT live in src/data/const.js
 function freezeFrames(pct) { return Math.round(FREEZE_BASE + FREEZE_PER_PCT * pct); }
-const STUN_BASE = 40, STUN_PER_PCT = 0.6;   // M1-HIT-04b (estimate, GDD deviations)
+// M2-ENG-01w: STUN_BASE and STUN_PER_PCT live in src/data/const.js
 function stunFrames(pct) { return Math.round(STUN_BASE + STUN_PER_PCT * pct); }
 // M2-ENG-01n: FIRE_PAL and DARK_PAL live in src/data/fx.js
 function pushStale(p, move) {

@@ -1,3 +1,10 @@
+## 2026-12-21T11:19:25-06:00 [IMPLEMENT] M2-ENG-01w
+- moved SLEEP_BASE SLEEP_PER_PCT SLEEP_MASH BURY_BASE BURY_PER_PCT FREEZE_BASE FREEZE_PER_PCT STUN_BASE STUN_PER_PCT into src/data/const.js
+- added import { SLEEP_BASE, ... } from './src/data/const.js' right after <script type="module">
+- replaced the four const lines in index.html with M2-ENG-01w comments
+- TODO: M2-ENG-01w: the status-length constants join src/data/const.js (golden c641e20b64050c1d)
+- Deviation: none
+
 ## 2026-12-21T10:40:00-06:00 [REVIEW] verify run, reviewed e9c831e
 - Health OK (REVIEWER=1 tools/check.sh: 3879 lines, no violations); tests 930/930, TODO 0/13 after promotion.
 - VERIFIED: M4-DET-03a (DONE 57ec2b1, section 345) and M2-ENG-01v (DONE 181dd1d, section 357); promoted to check(), dropped from tools/pass-order.txt, ROADMAP statuses updated.
