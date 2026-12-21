@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { PROJ_MAX, PROJ_BOUNCE, POWERSHIELD_REFLECT, DASH_ATK_SPEED, LEDGE_HANG_MAX, LEDGE_SLOW_EXTRA, LEDGE_INV, LEDGE_REGRAB_LOCK, CLANK_RANGE } from './src/data/const.js';
 import { SHIELD_MAX, SHIELD_DRAIN, SHIELD_REGEN, SHIELD_DMG_MULT, POWERSHIELD_FRAMES, RELEASE_PUSH, WAVELAND_SIDE, RESPAWN_INVINCIBLE, PUMMEL_DMG, SHIELD_LIGHT_PRESS, SHIELD_TILT, AIR_RELEASE_VX, AIR_RELEASE_VY, LCANCEL_WINDOW, TECH_WINDOW, CHARGE_MAX, CHARGE_HOLD, CHARGE_BONUS, ROLL_DIST } from './src/data/const.js';
 import { ITEM_CATCH_R, ITEM_PICK_R, ITEM_THROW, ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV, ITEM_FALL } from './src/data/items.js';
 import { SLEEP_BASE, SLEEP_PER_PCT, SLEEP_MASH, BURY_BASE, BURY_PER_PCT, FREEZE_BASE, FREEZE_PER_PCT, STUN_BASE, STUN_PER_PCT } from './src/data/const.js';
@@ -993,13 +994,13 @@ function pushStale(p, move) {
 const hitEvents = [];   // M1-ATK-10: the hits of this update, applied after every player has stepped (trades)
 function queueHit(attacker, victim, ...rest) { hitEvents.push({ attacker, victim, rest }); }
 let projectiles = [];   // M2-ENG-03a (exact name): live projectiles (sim state)
-const PROJ_MAX = 32;   // M2-ENG-03a (exact): cap on live projectiles (ROADMAP M2-ENG-03)
+// M2-ENG-01y: PROJ_MAX lives in src/data/const.js
 function spawnProjectile(owner, o) {   // M2-ENG-03a (exact name): o = { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }; null when PROJ_MAX are live
   if (projectiles.length >= PROJ_MAX) return null;
   const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle, ground: o.ground || 'destroy', clanks: o.clanks !== false, reflectable: o.reflectable !== false, absorbable: o.absorbable !== false, pierce: !!o.pierce, hit: [] };
   projectiles.push(q); return q;
 }
-const PROJ_BOUNCE = 0.7;   // M2-ENG-03d (exact): a 'bounce' projectile keeps 70 % of its fall speed (estimate, GDD deviations)
+// M2-ENG-01y: PROJ_BOUNCE lives in src/data/const.js
 function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after the move (py = y before it); false = destroyed
   for (const s of platforms) {
     if (q.x + q.r <= s.x || q.x - q.r >= s.x + s.w) continue;
@@ -1036,7 +1037,7 @@ function projHitter(q) {   // M2-ENG-03b (exact name): stand-in attacker of a pr
   const o = players[q.owner];
   return { id: q.owner, x: q.x, y: q.y, facing: Math.sign(q.vx) || (o ? o.facing : 1), hitstop: 0, onGround: false, attackType: null, attackFrame: 0, action: null, stats: o ? o.stats : null, staleQueue: [], fighter: o ? o.fighter : null, color: o ? o.color : '#fff' };
 }
-const POWERSHIELD_REFLECT = 0.5;   // M2-ENG-03c (exact): a powershield-reflected projectile keeps half its damage (SmashWiki "Power shield")
+// M2-ENG-01y: POWERSHIELD_REFLECT lives in src/data/const.js
 function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of different owners that touch clank by the hitbox priority rule (CLANK_RANGE)
   const dead = new Set();
   for (let i = 0; i < projectiles.length; i++) for (let j = i + 1; j < projectiles.length; j++) {
@@ -1419,7 +1420,7 @@ function sampleP1Input(p, slot = 0) {
 
 // Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].
 function endAttack(p) { p.attackFrame = 0; p.attackType = null; p.attackAir = false; p.heavy = false; p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }   // M1-ENG-02c: the attack family's exit (exact name)
-const DASH_ATK_SPEED = 6.5;
+// M2-ENG-01y: DASH_ATK_SPEED lives in src/data/const.js
 function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); }
 function chooseAttack(p, inp, kind, heavy) {
   const mx = inp.move;
@@ -1983,7 +1984,7 @@ function onLand(p, was) {
 
 // Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
 // Melee rules: auto-drop after LEDGE_HANG_MAX frames; at 100%+ the getup/roll/attack take LEDGE_SLOW_EXTRA more frames (same intangibility).
-const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
+// M2-ENG-01y: LEDGE_HANG_MAX LEDGE_SLOW_EXTRA LEDGE_INV LEDGE_REGRAB_LOCK live in src/data/const.js
 function endLedge(p) { p.ledge = false; p.ledgeT = 0; }   // M1-ENG-02f: the ledge family's exit (exact name); keeps the ledge intangibility and ledgeGrabs
 function ledgeOptions(p) {
   const inp = p.input || {};
@@ -2600,7 +2601,7 @@ function cpuThink(c, t) {
   inp.shieldPressed = inp.shieldPressed || (inp.shield && !M.prevShield); M.prevShield = inp.shield;
 }
 
-const CLANK_RANGE = 9;   // M1-ATK-09: Melee priority range (damage difference)
+// M2-ENG-01y: CLANK_RANGE lives in src/data/const.js
 function clankCheck() {
   for (let i = 0; i < players.length; i++) {
     for (let j = i + 1; j < players.length; j++) {

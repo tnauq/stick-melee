@@ -1,3 +1,10 @@
+## 2026-12-21T14:14:13-06:00 [IMPLEMENT] M2-ENG-01y
+- moved PROJ_MAX PROJ_BOUNCE POWERSHIELD_REFLECT DASH_ATK_SPEED LEDGE_HANG_MAX LEDGE_SLOW_EXTRA LEDGE_INV LEDGE_REGRAB_LOCK CLANK_RANGE to src/data/const.js with export
+- added import under script module
+- replaced each declaration with // M2-ENG-01y comment
+- TODO: M2-ENG-01y: TODO line passes (golden febf6db6af5b61db)
+- Deviation: none
+
 ## 2026-12-21T13:45:00-06:00 [REVIEW] verify run, reviewed 8fe88c4
 - Health OK (check.sh 3892 lines), no DEV_RULES violations; tests 933/933; no TODO-PASS items.
 - Rejected edits/rejected/20261221-191448-M2-MECH-04a.md: implementer copied block 6 / 7 wrongly (dropped `const release`, reassigned const `mult`); added Pitfall (d) to Backlog item 199 with the exact REPLACE text; Lucas retries.
