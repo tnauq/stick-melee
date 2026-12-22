@@ -1424,7 +1424,7 @@ done when: render test shows the shake per mash; a touch mash reduces the grab t
 ## M2 tooling
 
 ### M2-ENG-06 Fighter data validation
-status: TODO
+status: DONE 7d45cb8 ([MANUAL] owner session 2026-12-22: kitErrors() in src/sim/kit.js, section 391)
 area: test   deps: M2-ENG-02   size: S
 why: 16 kit files with hundreds of numbers: a typo (a negative active frame, an angle of 3600, a missing pose) should fail fast.
 spec: A schema check run by the harness: every required move exists, frames are positive integers, active ranges are inside the total, angles in 0-360 or 361, hitbox radii 2-80, every state has a pose.
@@ -1480,7 +1480,7 @@ also (owner decision 34b, from M1-ENG-01): group the global physics constants in
 split plan for the reviewer: (1) reviewer updates the harness to load both forms; (2) implementer moves data tables; (3) sim; (4) render/audio/ui; (5) reviewer removes the single-file path from the harness.
 
 ### M2-ENG-02 Fighter data format
-status: TODO
+status: DONE 7d45cb8 ([MANUAL] owner session 2026-12-22: src/sim/kit.js, src/sim/specials.js, section 390, DEV_RULES "Fighter kits". Differences from the spec: moves inherit from the shared table field by field, merged live, so Stick / Brick / Zip stay in src/data/fighters.js with golden frame data unchanged; resolveKit() gives the complete kit)
 area: eng   deps: M2-ENG-01   size: L
 why: `FIGHTERS[key].moves` overrides only a few fields of a shared attacks table. New fighters each need a full kit: every move's frames, hitboxes per frame, poses per frame, special-move behaviour code, and per-fighter actions.
 spec: One file per fighter exporting `{ id, name, stats, actions, moves, specials, poses, look, cpu, alts }`. `moves[type]` is complete (no implicit inheritance except an explicit `extends: 'stick'`). Hitboxes may vary by frame: `hitboxes: [{ frames: [a, b], circles: [...] }]`. Specials can have a `behaviour` function with hooks (`onStart`, `onFrame`, `onHit`, `onLand`, `onEnd`) that only touch the player's own state and emit events. Pose keyframes: joint angles per frame range, interpolated.
@@ -1585,7 +1585,7 @@ done when: knee sweet spot test (frames 14-15 = 22 damage, others = 6). Golden t
 Every new fighter item follows the same pattern and includes, in its done when: a golden table row for every move; KO-target tests for its fsmash, usmash and best aerial (ranges set by the reviewer from the archetype); pose test; CPU uses every special in a 10-minute soak; 6 alts (M2-COS-01); a distinct head or silhouette visible at 1/4 size (a 120 px test render where pixel-diff between any two fighters' idle poses is > 20%); a README fighter row; phone playability (all specials doable on touch). Weights are Melee-style numbers (Stick = 100).
 
 ### M2-FTR-VOLT Volt (fast-faller, reflector, darts)
-status: TODO
+status: DONE 7d45cb8 ([MANUAL] owner session 2026-12-22: src/fighters/volt.js, sections 390-392, 41 golden entries; numbers and changes from the design sheet in GDD "Deviations from Melee"; idle silhouettes differ from every other fighter by 21 % or more; 6 alts stay with M2-COS-01, his CPU with M2-CPU-VOLT)
 area: fighter   deps: M2-ENG-03, M1-TECH-02, M1-HIT-04   size: XL
 why: The spacie archetype (Fox/Falco): the most technical fighter in Melee and the reference for movement tech.
 spec: Weight 75. Gravity 1.4× Stick, fast-fall 1.5×, jumpsquat 3, initial dash 11, traction low. Electric look: lightning-bolt zigzag lines on the body, spiky hair (3 strokes).
@@ -1837,7 +1837,7 @@ spec: Moving girder platform (soft). Wrecking ball hitbox along a deterministic 
 done when: the general list plus: the wrecking ball deals 18 damage and its path is a pure function of frame.
 
 ### M2-STG-07 Hazard stage "Train Top"
-status: ASSIGNED 1cd0d30 (spec run 1cd0d30: part a = REVIEW item 229, Benjamin, After M2-STG-08e, section 379: STAGES.traintop, middle car = main body w 420, cars w 300 / 360 as bodies dx -360 / 480, 60-unit gaps, blast as Proving Grounds (estimate, GDD deviations); Harper's draft CI-rejected and replaced; part b = Backlog 230 [READY], section 380: the track as a 4th body (dx -1600, dy -230, w 3600, no ledges, track 20, moved in stepPlatforms) and camera; part c = cars change order every 25 s (Next for Harper 1)) Earlier: TODO (spec run b2f9833: Harper's draft M2-STG-07a rejected: cars at dy 0 coincide with the track, and players spawn on the main body (the track). Train cars are solid bodies with ledges (Big Blue); getPlatforms has one solid body (platforms[0]), so several solid bodies come first: deps + M2-STG-08) Earlier: TODO
+status: ASSIGNED 1cd0d30 (spec run 1cd0d30: part a = REVIEW item 229, Benjamin, After M2-STG-08e, section 379: STAGES.traintop, middle car = main body w 420, cars w 300 / 360 as bodies dx -360 / 480, 60-unit gaps, blast as Proving Grounds (estimate, GDD deviations); Harper's draft CI-rejected and replaced; part b = Backlog 230 [READY], section 380: the track as a 4th body (dx -1600, dy -230, w 3600, no ledges, track 20, moved in stepPlatforms) and camera; part c = cars change order every 25 s (Next for Harper 1)) Earlier: TODO (spec run b2f9833: Harper's draft M2-STG-07a rejected: cars at dy 0 coincide with the track, and players spawn on the main body (the track). Train cars are solid bodies with ledges (Big Blue); getPlatforms has one solid body (platforms[0]), so several solid bodies come first: deps + M2-STG-08) Earlier: TODO [MANUAL] 7d45cb8: the 3D scene `traintop` exists, cars and track included.
 area: stage   deps: M2-STG-00, M2-STG-08 (several solid bodies; spec run b2f9833)   size: L
 why: A scrolling stage like Melee's Big Blue/Mute City: fighters on top of moving train cars; the ground below is a fast-scrolling track that carries players off-screen (deadly).
 spec: 3 train cars of different lengths, gaps between them. Every 25 s the cars change order (the back one moves forward). The track below scrolls at 20 units per frame and carries anyone touching it into the left blast zone.
@@ -2038,7 +2038,7 @@ spec: Goes for the knee (fair sweet spot) as a KO move at > 70%; uses side-B to 
 done when: the shared list plus: knee sweet spot hits ≥ 30% of fair hits at level 9 when the opponent is above 70%.
 
 ### M2-CPU-VOLT Volt CPU
-status: TODO
+status: TODO ([MANUAL] 7d45cb8: darts at range, shine up close and against projectiles, bolt dash, up-smash finisher and the launch aimed at the ledge work through the kit's `cpu` dice; left: short-hop darts, shine out of shield, waveshine combos, the shared list)
 area: cpu   deps: M2-FTR-VOLT, M1-CPU-04   size: M
 spec: Short-hop dart pressure at range, shine out of shield at level ≥ 7, waveshine combos at level ≥ 9, multishine never (it's a style trick, not a strong option), up-B angled to the ledge (not to the stage top) when recovering low.
 done when: the shared list plus: shine OoS in ≥ 40% of blocked-attack situations at level 9.
