@@ -1,3 +1,6 @@
+## 2026-12-22T08:56:00-06:00 [MANUAL] M3-MODE-07 special matches (Claude, at the owner's request)
+- A Special row in the rules: Giant, Tiny, Invisible, Super sudden death, Slow motion (x 0.5), Lightning (x 1.5), Fixed camera, Single button. In data a set may combine them (`special: 'giant,slow'`). Section 415. Left out: the +1 / -1 popups (time mode already shows the points in the plates).
+
 ## 2026-12-22T08:54:00-06:00 [MANUAL] M3-MODE-02 Target Test, M3-MODE-04 Home-Run Contest, M3-MODE-05 Multi-Man, M2-STG-09 Lava Temple (Claude, at the owner's request)
 - **Solo** on the title: a fighter, then a mode; the best result is kept per fighter (`saveData.solo`). **M3-MODE-02 / 03:** ten targets on a course of its own for each of the six fighters; `tools/target-clear.js` found a full clear of every course (9 to 14 seconds) and replays them; it is not part of the suite, so a change to movement never turns the loop red. **M3-MODE-04:** ten seconds behind a barrier, then one launch; distance in metres. **M3-MODE-05:** 10-Man, 100-Man, 3 and 15 minutes, Endless, Cruel.
 - **M3-UI-04 (part):** solo modes have Retry in the pause menu, and quitting leads back to the solo screen.

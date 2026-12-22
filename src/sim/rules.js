@@ -2,12 +2,16 @@ import { START_STOCKS, TIME_LIMIT } from '../data/const.js';
 // Rule sets (ROADMAP M3-RULE-01 to 04, 07): everything that decides a match apart from who plays and where. Plain data and pure functions; index.html keeps the running match's set in `rules`.
 //   mode: 'stock' (last one standing) | 'time' (points: KOs minus falls) | 'stamina' (damage takes HP away, 0 = a stock is gone); stocks 1-99; time in minutes, 0 = no limit; hp = stamina's HP
 //   sudden: a tie goes to sudden death (else a 1-stock, 3-minute rematch); ledges: more ledge grabs than that lose when the time runs out (0 = off); sd: points a self-destruct costs in time mode
-//   damage / launch: factors on all damage and all knockback; handicap: 'on' = everybody's 1-9 counts (5 = normal: how hard one launches and is launched, HANDICAP_STEP per point), 'auto' = it moves after every match; pause: false = Start has to be pressed twice; items = how often they fall, without = the kinds that do not ('bat,fan'); hazards, teams, ff (friendly fire) as on the title
-export const RULES = { mode: 'stock', stocks: START_STOCKS, time: TIME_LIMIT / 3600, hp: 150, sudden: true, ledges: 0, sd: 1, damage: 1, launch: 1, handicap: 'off', pause: true, items: 'off', without: '', hazards: false, teams: false, ff: false };
+//   special (M3-MODE-07): SPECIAL_MODES that are on, joined by commas ('' = none; the menu offers one at a time); damage / launch: factors on all damage and all knockback; handicap: 'on' = everybody's 1-9 counts (5 = normal: how hard one launches and is launched, HANDICAP_STEP per point), 'auto' = it moves after every match; pause: false = Start has to be pressed twice; items = how often they fall, without = the kinds that do not ('bat,fan'); hazards, teams, ff (friendly fire) as on the title
+export const RULES = { mode: 'stock', stocks: START_STOCKS, time: TIME_LIMIT / 3600, hp: 150, sudden: true, ledges: 0, sd: 1, damage: 1, launch: 1, handicap: 'off', pause: true, items: 'off', without: '', special: '', hazards: false, teams: false, ff: false };
+// The special matches (M3-MODE-07). slow / fast: how fast the clock on the wall runs (the match itself is the same, update for update).
+export const SPECIAL_MODES = { giant: 'Giant', tiny: 'Tiny', invisible: 'Invisible', sudden: 'Super sudden death', slow: 'Slow motion', fast: 'Lightning', fixed: 'Fixed camera', button: 'Single button' };
+export function hasSpecial(r, k) { return !!r.special && r.special.split(',').includes(k); }
+export function matchSpeed(r) { return hasSpecial(r, 'slow') ? 0.5 : hasSpecial(r, 'fast') ? 1.5 : 1; }
 // The values the menu steps through; a saved set may hold any value in between.
 export const RULE_STEPS = {
   mode: ['stock', 'time', 'stamina'], stocks: [1, 2, 3, 4, 5, 6, 8, 10, 15, 25, 50, 99], time: [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 15, 20, 30, 60, 99], hp: [50, 100, 150, 200, 300], sudden: [true, false],
-  ledges: [0, 30, 45, 60, 90, 120], sd: [1, 2], damage: [0.5, 0.75, 1, 1.25, 1.5, 2], launch: [0.5, 0.75, 1, 1.25, 1.5, 2], handicap: ['off', 'on', 'auto'], pause: [true, false], hazards: [false, true], teams: [false, true], ff: [false, true],
+  ledges: [0, 30, 45, 60, 90, 120], sd: [1, 2], damage: [0.5, 0.75, 1, 1.25, 1.5, 2], launch: [0.5, 0.75, 1, 1.25, 1.5, 2], handicap: ['off', 'on', 'auto'], pause: [true, false], special: ['', ...Object.keys(SPECIAL_MODES)], hazards: [false, true], teams: [false, true], ff: [false, true],
 };
 export const RULE_PRESETS = {   // owner decision 15
   standard: { name: 'Standard', set: {} },
@@ -24,6 +28,7 @@ export function cleanRules(raw, itemKeys = ['off']) {   // any object -> a compl
   out.stocks = int(r.stocks, 1, 99, RULES.stocks); out.time = int(r.time, 0, 99, RULES.time); out.hp = int(r.hp, 1, 999, RULES.hp); out.ledges = int(r.ledges, 0, 999, 0); out.sd = int(r.sd, 1, 2, 1);
   out.damage = between(r.damage, 0.5, 2, 1); out.launch = between(r.launch, 0.5, 2, 1);
   for (const k of ['sudden', 'pause', 'hazards', 'teams', 'ff']) if (typeof r[k] === 'boolean') out[k] = r[k];
+  if (typeof r.special === 'string') out.special = Object.keys(SPECIAL_MODES).filter(k => r.special.split(',').includes(k)).filter((k, i, L) => !(k === 'tiny' && L.includes('giant')) && !(k === 'fast' && L.includes('slow'))).join();
   if (itemKeys.includes(r.items)) out.items = r.items; if (typeof r.without === 'string') out.without = [...new Set(r.without.split(',').filter(k => /^[a-z]{2,12}$/.test(k)))].sort().join();
   if (out.mode === 'time' && out.time === 0) out.time = 2;   // a points match needs a clock
   return out;

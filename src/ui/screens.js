@@ -1,5 +1,5 @@
 import { SLOT_SHAPES, TEAMS } from '../sim/lineup.js';
-import { RULE_PRESETS, RULE_SETS_MAX } from '../sim/rules.js';
+import { RULE_PRESETS, RULE_SETS_MAX, SPECIAL_MODES } from '../sim/rules.js';
 // The versus screens: characters (M3-UI-01), stages (M2-STG-11), rules (M3-RULE-01), items (M2-ITM-01). This module holds their markup, the order a pad or the arrow keys
 // walk through them, and pure functions that change the settings object; index.html draws the pictures and wires the buttons.
 export const SCREENS = ['setup', 'stages', 'rules', 'itemlist', 'solo'];
@@ -23,7 +23,7 @@ export function stagesHtml(keys, names) {
 const factor = v => 'x' + v;
 export const RULE_ROWS = [
   ['mode', 'Mode', v => ({ stock: 'Stock', time: 'Time', stamina: 'Stamina' })[v]], ['stocks', 'Stocks', v => v], ['time', 'Time limit', v => (v ? v + ' min' : 'Off')], ['hp', 'Stamina HP', v => v],
-  ['sudden', 'Tie', v => (v ? 'Sudden death' : '1-stock rematch')], ['ledges', 'Ledge grab limit', v => v || 'Off'], ['sd', 'Self-destruct', v => '-' + v], ['damage', 'Damage', factor], ['launch', 'Launch', factor], ['handicap', 'Handicap', v => ({ off: 'Off', on: 'On', auto: 'Auto' })[v]], ['pause', 'Pause', v => (v ? 'On' : 'Press twice')],
+  ['sudden', 'Tie', v => (v ? 'Sudden death' : '1-stock rematch')], ['ledges', 'Ledge grab limit', v => v || 'Off'], ['sd', 'Self-destruct', v => '-' + v], ['damage', 'Damage', factor], ['launch', 'Launch', factor], ['handicap', 'Handicap', v => ({ off: 'Off', on: 'On', auto: 'Auto' })[v]], ['pause', 'Pause', v => (v ? 'On' : 'Press twice')], ['special', 'Special', v => (v ? v.split(',').map(k => SPECIAL_MODES[k]).join(' + ') : 'None')],
 ];
 export function rulesHtml() {
   const own = Array.from({ length: RULE_SETS_MAX }, (_, i) => btn('r-own' + (i + 1), '', 'hidden')).join('');

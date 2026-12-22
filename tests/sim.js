@@ -10719,6 +10719,29 @@ function hitsOf(f, mv, o = {}) {
   ck('M2-STG-09 (CPU)', 'a level 9 CPU is up on a dry platform in time, an idle body is not; a Hard CPU gets back from 100 of 108 spots below the lip', o => o.cpu.split(',').every(n => +n <= 1) && o.idle.split(',').every(n => +n >= 1) && o.rec[1] === 108 && o.rec[0] >= 100);
 }
 
+// ---------- 415. ROADMAP M3-MODE-07 special matches (owner session 2026-12-22) ----------
+{
+  const R = tryVal(() => { const o = {}; const go = (special, x = {}) => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch(Object.assign({ countdown: 0, settings: { p1: 'stick', p2: 'brick', stage: 'fd' }, rules: { special } }, x)); g.setCpu(false); ground(g); return g; };
+    const ko = (g, p) => { p.action = null; p.x = -9000; steps(g, 1); for (let i = 0; i < 90; i++) g.update(); };
+    o.size = ['giant', 'tiny', ''].map(k => { const g = go(k), p = g.players[1], a = p.s.scale || 1; ko(g, p); return [a, p.s.scale || 1, p.stocks].join('/'); }).join();
+    { const g = go('sudden'), p = g.players[1]; const a = [g.players[0].hp, p.hp].join('/'); let n = 0; for (let i = 0; i < 400; i++) { g.update(); n = Math.max(n, g.opt('projectiles').filter(q => q.item === 'boombox').length); g.players.forEach(q => { q.invincible = 9; }); } ko(g, p); o.sudden = [a, n > 0, p.hp, p.stocks, g.opt('suddenDeathOn')].join(); }
+    // invisible: nothing is drawn of a body but a faint outline every two seconds, and all of it during a hit
+    { const g = go('invisible'), p = g.players[0], un = g.opt('unseen'); const a = un(p); g.opt('applyHit')(g.players[1], p, 10, 30, 45, 80, {}); const b = un(p); steps(g, 1); g.render(); o.invisible = [a, b].join(); const n = go(''); o.invisible += ',' + n.opt('unseen')(n.players[0]); }
+    o.speed = ['slow', 'fast', '', 'giant,slow'].map(k => go(k).opt('matchSpeed(rules)')).join();
+    { const run = k => { const g = go(k), loop = g.opt('loop'); const f0 = g.opt('matchFrames'); g.opt('(accumulator = 0, lastTime = 1000, 0)'); for (let i = 1; i <= 60; i++) loop(1000 + i * 1000 / 60); return g.opt('matchFrames') - f0; }; o.loop = [run('slow'), run(''), run('fast')]; }
+    { const press = (k, key) => { const g = go(k); g.rawKeys[key] = true; steps(g, 4); const p = g.players[0]; return [p.attackType, p.shielding, p.action && p.action.type].join('/'); }; o.button = ['KeyK', 'KeyL', 'KeyZ', 'KeyJ'].map(k => press('button', k)).join(' '); o.usual = ['KeyK', 'KeyL'].map(k => press('', k)).join(' '); }
+    { const c = boot().opt('cleanRules'); o.clean = ['slow,giant,bogus', 'tiny,giant', 'fast,slow', 7].map(special => c({ special }).special).join('|'); }
+    { const g = boot(1280, 720, { noStart: true }); ['m-setup', 's-rules', 'r-special'].forEach(id => g.tapBtn(id)); const a = g.el('r-v-special').textContent; g.tapBtn('r-back'); g.tapBtn('s-go'); o.menu = [a, g.opt('rules.special'), g.players[0].s.scale].join(); g.startMatch({ mode: 'training', countdown: 0 }); o.menu += ',' + (g.players[0].s.scale || 1); }
+    return o; });
+  const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
+  ck('M3-MODE-07 (size)', 'Giant and Tiny change everybody for the whole match, on every stock', o => o.size === '1.5/1.5/3,0.6/0.6/3,1/1/3');
+  ck('M3-MODE-07 (sudden)', 'Super sudden death: 300 % on every stock and explosives from the start, without ending the match early', o => o.sudden === '300/300,true,300,3,false');
+  ck('M3-MODE-07 (invisible)', 'Invisible hides a body except while it is being hit', o => o.invisible === 'true,false,false');
+  ck('M3-MODE-07 (speed)', 'Slow motion and Lightning run the same match at 0.5 and 1.5 times the speed', o => o.speed === '0.5,1.5,1,0.5' && Math.abs(o.loop[0] - 30) <= 1 && Math.abs(o.loop[1] - 60) <= 1 && Math.abs(o.loop[2] - 90) <= 2);
+  ck('M3-MODE-07 (button)', 'Single button: B, shield and grab do nothing, A does', o => /^\/false\/ \/false\/ \/false\/ \w+/.test(o.button) && !/^\/false/.test(o.usual));
+  ck('M3-MODE-07 (rules)', 'the rules screen has a row for it; combinations are possible in a set, contradictions are dropped; training is never special', o => o.clean === 'giant,slow|giant|slow|' && o.menu === 'Giant,giant,1.5,1');
+}
+
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------
 {
   const R = tryVal(() => {
