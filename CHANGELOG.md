@@ -32,6 +32,49 @@
 - 60 classic matches still give the same state hash as before the 4-player work. Sections 431-433; tools/browser-check.js walks every screen at six sizes and looks for buttons that are cut off, covered or out of reach, and for blank pictures. Three older checks widened: markup that comes from a module, the page's `update()` unchanged, MENU_ITEMS untouched.
 - No open lane item or [READY] spec was changed; every SEARCH text still occurs once.
 
+## 2026-12-22T15:18:01-06:00 [IMPLEMENT] M2-STG-07e
+- Added cpuBody helper so CPU selects nearest non-track main platform; jumps off track bodies toward stage.
+- TODO: M2-STG-07e: the CPU on Train Top plays on the body nearest to it and jumps off the track (section 411)
+- Deviation: none
+
+## 2026-12-22T14:58:58-06:00 [REVIEW] spec run, reviewed 72b749b
+- Health OK (REVIEWER=1 tools/check.sh OK, 6353 lines with src/); tests 1014/1014, TODO 0/14 (4 assigned, 10 [READY]). Violations since 973327c: none.
+- Verified: M2-STG-07b DONE e5ebe05, M2-STG-07c DONE ed2c807, M2-ENG-01al DONE 31c9f1d (diffs = specs; sections 380 / 407 / 381 promoted).
+- Rejected edit files: 4 x M2-ENG-01ah, all "M2-ENG already has an [IMPLEMENT] entry": a tools/check.sh bug (item-ID regex allowed one letter after the digits, so 01ah was cut to M2-ENG and matched 01al). Fixed (`[a-z]*`) in the check and the pre-commit hook; 01ah stays with Lucas, resubmit unchanged.
+- Drafts: M3-REP-05d reviewed -> Backlog 240 [READY] (rewritten: driftPath model with the launch frame's ground friction, measured within 4% of the real sim; section 413). M2-STG-07d rejected (no blocks, contradictory numbers, ignores 07c's motion).
+- Seam / play-test: on Train Top cpuThink plays only on platforms[0]: 0 KOs in 24000 level 9 CPU updates, a CPU on the track dies (0/6 drops), a player on a side car is never hit. New items M2-STG-07e (cpuBody, track escape; section 411) and M2-STG-07f (gap crossing; section 412), with a seeded one-body trace guard.
+- Roadmap: M2-STG-07 parts b, c DONE, e / f ASSIGNED; M2-ENG-01 part al DONE; M3-REP-05 part d [READY]. GDD deviations: Train Top CPU, KO % calculator (estimates).
+- Lanes: Benjamin = M2-STG-07e -> M2-STG-07f; Lucas = M2-ENG-01ah, M2-ENG-01an; Harper = drafting (07d redraft, M4-DET-07b, M2-ENG-01ak, M2-BAL-01).
+- [READY] 10/10 (new: 240 M3-REP-05d; 236 moved to Lucas).
+
+## 2026-12-22T10:22:27-06:00 [IMPLEMENT] M2-STG-07c
+- Added motion to Train Top side car bodies and carried ledge-hangers with moving solid bodies
+- TODO: M2-STG-07c: Train Top's side cars drift; solid bodies can move (section 407)
+- Deviation: none
+
+## 2026-12-22T10:19:59-06:00 [IMPLEMENT] M2-ENG-01al
+- Moved SNAP_RING, MAX_STEPS_PER_FRAME to src/data/const.js and SAVESTATE_KEYS to src/data/training.js; updated imports and replaced declarations with comments
+- TODO: M2-ENG-01al: SNAP_RING and MAX_STEPS_PER_FRAME join src/data/const.js, SAVESTATE_KEYS joins src/data/training.js (goldens 229fd8fcdf114dd5 / 5940debe70f2ab46)
+- Deviation: none
+
+## 2026-12-22T09:22:22-06:00 [IMPLEMENT] M2-STG-07b
+- Added track body to Train Top stage (dx -1600, dy -230, w 3600, track 20) and camera view
+- getPlatforms maps track speed from body data
+- stepPlatforms carries grounded players on track left by track speed
+- TODO: M2-STG-07b: platforms[3] = [-1010, 842, 3600, main, not soft, ledges [false, false], track 20]; camera {150, 230, 1300, 731.25}; landed on the track (onPlat 3); 100 left in 5 grounded updates; a stock lost within 90 updates of a drop at x 800; car and airborne guards; 1200-update level 9 CPU match finite
+- Deviation: none
+
+## 2026-12-22T08:55:00-06:00 [REVIEW] spec run, reviewed 973327c
+- Health OK: REVIEWER=1 bash tools/check.sh passes (index.html + src/ 6346 lines); tools/browser-check.js OK; Train Top draws its 3 cars at 844x390 / 667x375 with no page error.
+- Tests 1011/1011 (sections 369 M2-ENG-01ae and 379 M2-STG-07a promoted to check()); TODO 0/14: 4 assigned, 10 [READY].
+- DEV_RULES violations: none (implementer commits touch only edits/ and proposals/; the 4 "Other commits" are view/ regenerations of the owner session; index.html only grew).
+- Verified: 219 M2-ENG-01ae DONE 64795b8; 229 M2-STG-07a DONE ee37768. Rejected edit files: none since 5be4bbb.
+- Drafts: M2-STG-07c-2 -> proposals/done/ (rewritten as item 234: no blocks or numbers in the draft; part c = side cars drift, part d = order change); M2-STG-05d -> proposals/done/ (rewritten as Backlog 235). CI-rejected M2-STG-07c (no Lane, no ANCHOR) was superseded by the -2 redraft.
+- Seams: 230 / 234 / 235 edit three different texts of getPlatforms' return line (each SEARCH stays once); 07a's "cars still" check relaxed to within 40 (07c); section 307's rock geometry and the M2-ENG-01b STAGES golden accept the 05d body; 4-player matches (M3-ENG-01) are covered by the players.forEach loops of the new specs. Chunk numbers of every open / [READY] entry refreshed (the owner session moved them by 1-3 chunks).
+- ROADMAP: M2-ENG-01 ASSIGNED 973327c (ae DONE; an, ao new [READY]); M2-STG-07 ASSIGNED 973327c (a DONE; b, c assigned; d next for Harper); M2-STG-05 part d [READY]. GDD deviations: rows for 07c (car drift) and 05d (the rock), both `estimate`.
+- Assigned: Benjamin = 230 M2-STG-07b, then 234 M2-STG-07c (After 07b); Lucas = 231 M2-ENG-01al, 223 M2-ENG-01ah; Harper = drafting (M2-STG-07d, M3-REP-05d, M4-DET-07b, M2-ENG-01ak).
+- [READY] 10/10 (new this run: 235 M2-STG-05d, 236 M2-ENG-01an, 237 M2-ENG-01ao; sections 408-410 TODO-FAIL at 973327c).
+
 ## 2026-12-22T07:58:23-06:00 [MANUAL] M3-ENG-01 matches for up to 4 fighters, with HUD, markers, camera, teams in the engine (Claude, at the owner's request)
 - **M3-ENG-01:** the title's new Fighters button goes 2, 3, 4; the extra ones are CPUs. `lineup` (src/sim/lineup.js) holds who plays each slot, with its CPU level, outfit, team and controls; null = the classic match. 60 classic matches (every pair, 8 stages, one person, two people, CPU in slot 1) give the same state hash before and after. Whoever loses the last stock leaves, the last one (or team) standing wins, all out at once = sudden death for those. A CPU picks the nearest opponent and sticks to it for a while (`cpuTarget`).
 - **M3-ENG-02:** the follow camera already took any number of fighters; checked with four. **M3-ENG-03:** plates for 3 and 4 players, two and two beside the clock, clear of the touch controls at six sizes (tools/browser-check.js). **M3-ENG-04:** a marker over every head and in every plate, one shape per slot; in teams everybody is outlined in the team's colour.

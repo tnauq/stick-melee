@@ -105,7 +105,7 @@ if [ "${REVIEWER:-0}" != "1" ]; then
       fail "your new CHANGELOG [IMPLEMENT] entry comes with no index.html or src/ change. Commit the item's code and its entry together (one commit per item); a CHANGELOG-only entry must say SKIPPED <ID>."
     fi
     pend=$(git show HEAD:CHANGELOG.md 2>/dev/null | awk '/^## .*\[REVIEW\]/{exit} {print}' | grep -E '^## .*\[IMPLEMENT\]')
-    for id in $(printf '%s\n' "$newhdr" | grep -oE '\b(M[0-9P]|R[0-9]+)-[A-Z0-9]+(-[0-9]+[a-z]?)?\b' | sort -u); do
+    for id in $(printf '%s\n' "$newhdr" | grep -oE '\b(M[0-9P]|R[0-9]+)-[A-Z0-9]+(-[0-9]+[a-z]*)?\b' | sort -u); do
       if printf '%s\n' "$pend" | grep -qE "(^|[^A-Za-z0-9-])$id([^A-Za-z0-9]|$)"; then
         fail "$id already has an [IMPLEMENT] entry in this pass. Never commit an item twice; if two runs are working in the same clone, stop this one."
       fi
@@ -175,7 +175,7 @@ if [ -n "$newhdr" ]; then
   [ "$(printf '%s\n' "$newhdr" | wc -l)" -eq 1 ] || no "one [IMPLEMENT] entry per commit."
   if git diff --cached --quiet HEAD -- index.html src && ! git diff --cached HEAD -- CHANGELOG.md | grep -q '^+.*SKIPPED'; then no "an [IMPLEMENT] entry without an index.html or src/ change (unless it says SKIPPED <ID>)."; fi
   pend=$(git show HEAD:CHANGELOG.md | awk '/^## .*\[REVIEW\]/{exit} {print}' | grep -E '^## .*\[IMPLEMENT\]')
-  for id in $(printf '%s\n' "$newhdr" | grep -oE '\b(M[0-9P]|R[0-9]+)-[A-Z0-9]+(-[0-9]+[a-z]?)?\b' | sort -u); do
+  for id in $(printf '%s\n' "$newhdr" | grep -oE '\b(M[0-9P]|R[0-9]+)-[A-Z0-9]+(-[0-9]+[a-z]*)?\b' | sort -u); do
     printf '%s\n' "$pend" | grep -qE "(^|[^A-Za-z0-9-])$id([^A-Za-z0-9]|$)" && no "$id already has an [IMPLEMENT] entry in this pass."
   done
 fi

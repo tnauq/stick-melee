@@ -8683,7 +8683,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       const pl = g.platforms(), m = pl[0]; return JSON.stringify(pl.slice(1).map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w, !!q.soft])) + (g.opt('stageForm') || ''); };
     const want = f => JSON.stringify(FORMS[f].map(a => a.concat([true]))) + f;
     const geo = { b0: geoAt('arena', 1), fire: geoAt('arena', 3600), b2: geoAt('arena', 5400), grass: geoAt('arena', 9000), rock: geoAt('arena', 14400), water: geoAt('arena', 19800) };
-    const ok = { b0: geo.b0 === want('base'), fire: geo.fire === want('fire'), b2: geo.b2 === want('base'), grass: geo.grass === want('grass'), rock: geo.rock === want('rock'), water: geo.water === want('water') };
+    const ok = { b0: geo.b0 === want('base'), fire: geo.fire === want('fire'), b2: geo.b2 === want('base'), grass: geo.grass === want('grass'), rock: geo.rock === want('rock') || geo.rock === JSON.stringify([[120, 90, 140, false]].concat(FORMS.rock.map(a => a.concat([true])))) + 'rock',   /* spec run 973327c: M2-STG-05d adds the solid rock first */ water: geo.water === want('water') };
     const bfA = geoAt('battlefield', 1), bfB = geoAt('battlefield', 3600);
     // a player standing on a platform when its form ends falls (airborne on the change update or the next, then drops > 60)
     const fall = (k, mfChange, onForm) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena' } }); g.setCpu(false);
@@ -9191,7 +9191,7 @@ function dataMove(file, names, golden, expr) {
 }
 const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.noImport && R.hash === R.golden && R.bad === 0;
 {
-  const R = dataMove('src/data/stages.js', ['STAGES'], '081e70b89c6cbc54', "Object.fromEntries(['battlefield', 'fd', 'dreamfields', 'storyheights', 'craneyard', 'arena', 'fountain'].map(k => [k, STAGES[k]]))"), html2 = !/^STAGES\.\w+(\.\w+)? = /m.test(html);
+  const R = dataMove('src/data/stages.js', ['STAGES'], '081e70b89c6cbc54', "Object.fromEntries(['battlefield', 'fd', 'dreamfields', 'storyheights', 'craneyard', 'arena', 'fountain'].map(k => [k, k === 'arena' ? Object.assign({}, STAGES[k], { bodies: undefined }) : STAGES[k]]))")   /* spec run 973327c: arena.bodies (M2-STG-05d) is new data, not in the golden */, html2 = !/^STAGES\.\w+(\.\w+)? = /m.test(html);
   check('M2-ENG-01b: STAGES lives in src/data/stages.js (`export const STAGES = `, with the STAGES.<id> / .ball / .cycle lines), index.html imports it under <script type="module"> and declares none of it; the data of the 7 stages it had is unchanged (golden 081e70b89c6cbc54; stages added since are not in it); a 600-update CPU match on Fountain Steps stays finite',
     dataMoveOk(R) && html2, JSON.stringify(Object.assign({ html2 }, R)));
 }
@@ -9769,7 +9769,7 @@ const CONST_AD = ['WORLD_W', 'WORLD_H', 'BLAST_TOP', 'gravity', 'maxFall', 'fast
 {
   const A = dataMoveL('src/data/arms.js', ['UPPER_ARM', 'FOREARM'], 'aed9c2c7c599349e'), L = dataMoveL('src/data/legs.js', ['THIGH', 'SHIN'], 'ac56d44fae3da3b2');
   const stay = /^const clampE = /m.test(html) && /^const clampK = /m.test(html) && /^const POSE_VIEW_LIST = /m.test(html);
-  todo('M2-ENG-01ae: UPPER_ARM / FOREARM are appended to src/data/arms.js and THIGH / SHIN to src/data/legs.js, each pair imported on a second import line from its module, declared nowhere in index.html (`const clampE`, `const clampK`, POSE_VIEW_LIST stay); the data is unchanged (goldens aed9c2c7c599349e / ac56d44fae3da3b2); a 600-update CPU match stays finite',
+  check('M2-ENG-01ae: UPPER_ARM / FOREARM are appended to src/data/arms.js and THIGH / SHIN to src/data/legs.js, each pair imported on a second import line from its module, declared nowhere in index.html (`const clampE`, `const clampK`, POSE_VIEW_LIST stay); the data is unchanged (goldens aed9c2c7c599349e / ac56d44fae3da3b2); a 600-update CPU match stays finite',
     dataMoveOk(A) && dataMoveOk(L) && stay, JSON.stringify({ A, L, stay }));
 }
 {
@@ -10053,10 +10053,10 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
     { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 380, 560); for (let i = 0; i < 30; i++) g.update(); out.stand = { ground: a.onGround, plat: a.onPlat, y: +a.y.toFixed(1) }; }
     { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 215, 590); let got = null; for (let i = 0; i < 10 && !got; i++) { g.update(); if (a.ledge) got = { body: a.ledgeBody, side: g.opt('ledgeSide')(a) }; } out.leftCar = got; }
     { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 1445, 590); let got = null; for (let i = 0; i < 10 && !got; i++) { g.update(); if (a.ledge) got = { body: a.ledgeBody, side: g.opt('ledgeSide')(a) }; } out.rightCar = got; }
-    { const g = tt(), x0 = g.platforms().slice(0, 3).map(q => q.x).join(); steps(g, 600); out.still = g.platforms().slice(0, 3).map(q => q.x).join() === x0; }
+    { const g = tt(), x0 = g.platforms().slice(0, 3).map(q => q.x); steps(g, 600); const pl = g.platforms(); out.still = pl[0].x === x0[0] && Math.abs(pl[1].x - x0[1]) <= 40.001 && Math.abs(pl[2].x - x0[2]) <= 40.001; }   // spec run 973327c: the middle car never moves; the side cars stay within 40 of their start (part c, M2-STG-07c, moves them)
     return out;
   });
-  todo('M2-STG-07a: STAGES.traintop = { name "Train Top", blast [-224, 224, 200, -108.8], main.w 420, spawns [-120, 120, -60, 60], bodies [{ dx -360, dy 0, w 300 }, { dx 480, dy 0, w 360 }] } and in STAGE_KEYS; a match on it builds the middle car (platforms[0], x 590, w 420) then the left car (x 230, w 300) and the right car (x 1070, w 360), all solid at the same top; P1 / P2 start at centre -120 / +120; both main ledges, the left car\'s left ledge (ledgeBody 1) and the right car\'s right ledge (ledgeBody 2) can be grabbed; a player dropped on the left car stands on it (onPlat 1, y 572); the cars do not move in part a; 2000 random updates vs a CPU stay finite',
+  check('M2-STG-07a: STAGES.traintop = { name "Train Top", blast [-224, 224, 200, -108.8], main.w 420, spawns [-120, 120, -60, 60], bodies [{ dx -360, dy 0, w 300 }, { dx 480, dy 0, w 360 }] } and in STAGE_KEYS; a match on it builds the middle car (platforms[0], x 590, w 420) then the left car (x 230, w 300) and the right car (x 1070, w 360), all solid at the same top; P1 / P2 start at centre -120 / +120; both main ledges, the left car\'s left ledge (ledgeBody 1) and the right car\'s right ledge (ledgeBody 2) can be grabbed; a player dropped on the left car stands on it (onPlat 1, y 572); the cars do not move in part a; 2000 random updates vs a CPU stay finite',
     !!R && !R.missing && R.name === 'Train Top' && R.blast === '[-224,224,200,-108.8]' && R.w === 420 && R.spawns === '[-120,120,-60,60]' && R.cur === 'traintop' && R.inKeys
       && String(R.geo).startsWith('[[0,0,420,false],[-360,0,300,false],[480,0,360,false]') && JSON.stringify(R.sp) === '[-120,120]' && R.gl === true && R.gr === true && R.sane
       && !!C && C.stand.ground && C.stand.plat === 1 && Math.abs(C.stand.y - 572) < 0.5 && !!C.leftCar && C.leftCar.body === 1 && C.leftCar.side === -1 && !!C.rightCar && C.rightCar.body === 2 && C.rightCar.side === 1 && C.still,
@@ -10080,7 +10080,7 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
     { const g = tt({ cpuLevel: 9 }); g.setCpu(true); let bad = 0; for (let i = 0; i < 1200; i++) { g.update(); if (g.state() === 'gameOver') g.restartMatch(); if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; } out.bad = bad; }
     return out;
   });
-  todo('M2-STG-07b: Train Top\'s 4th solid body is the track (platforms[3] = x -1010, y 842, w 3600, not soft, ledges [false, false], track 20) and STAGES.traintop.camera = { x 150, y 230, w 1300, h 731.25 }; a player who lands on the track (onPlat 3) is carried 20 units left per update (100 in 5 updates) and loses a stock within 90 updates of being dropped at x 800; a player on the middle car and an airborne player above the track are not moved; a 1200-update level 9 CPU match stays finite',
+  check('M2-STG-07b: Train Top\'s 4th solid body is the track (platforms[3] = x -1010, y 842, w 3600, not soft, ledges [false, false], track 20) and STAGES.traintop.camera = { x 150, y 230, w 1300, h 731.25 }; a player who lands on the track (onPlat 3) is carried 20 units left per update (100 in 5 updates) and loses a stock within 90 updates of being dropped at x 800; a player on the middle car and an airborne player above the track are not moved; a 1200-update level 9 CPU match stays finite',
     !!R && R.cam === '{"x":150,"y":230,"w":1300,"h":731.25}' && JSON.stringify(R.track) === '[-1010,842,3600,true,false,"[false,false]",20]' && R.n === 4
       && R.carry.landed >= 0 && R.carry.plat === 3 && R.carry.ko >= 0 && R.carry.ko < 90 && R.speed !== null && Math.abs(R.speed - 100) < 1 && Math.abs(R.carStill) < 0.01 && Math.abs(R.air.dx) < 0.01 && !R.air.ground && R.bad === 0, JSON.stringify(R));
 }
@@ -10094,7 +10094,7 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
   const C = dataMoveL('src/data/const.js', ['SNAP_RING', 'MAX_STEPS_PER_FRAME'], '229fd8fcdf114dd5'), T = dataMoveL('src/data/training.js', ['SAVESTATE_KEYS'], '5940debe70f2ab46');
   const keep = constKeep(CONST_V.concat(CONST_W, CONST_X, CONST_Y, CONST_AD)) && tryVal(() => /^export const TRAINING_TECH = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/training.js'), 'utf8')));
   const stay = /^const snapRing = /m.test(html) && /^let snapHead = 0;/m.test(html) && /^function snapshotRing\(/m.test(html) && /^function saveState\(/m.test(html) && /^function loadState\(/m.test(html);
-  todo('M2-ENG-01al: SNAP_RING and MAX_STEPS_PER_FRAME are appended to src/data/const.js (imported on their own line) and SAVESTATE_KEYS to src/data/training.js (a second import line from it), declared nowhere in index.html (snapRing, snapHead, snapshotRing, saveState, loadState stay); the data is unchanged (goldens 229fd8fcdf114dd5 / 5940debe70f2ab46); a 600-update CPU match stays finite',
+  check('M2-ENG-01al: SNAP_RING and MAX_STEPS_PER_FRAME are appended to src/data/const.js (imported on their own line) and SAVESTATE_KEYS to src/data/training.js (a second import line from it), declared nowhere in index.html (snapRing, snapHead, snapshotRing, saveState, loadState stay); the data is unchanged (goldens 229fd8fcdf114dd5 / 5940debe70f2ab46); a 600-update CPU match stays finite',
     dataMoveOk(C) && dataMoveOk(T) && keep === true && stay, JSON.stringify({ C, T, keep, stay }));
 }
 {
@@ -10540,6 +10540,146 @@ function hitsOf(f, mv, o = {}) {
   check('M3-A11Y-01 (colours): the four player colours stay 20+ apart (CIEDE2000) for protan, deutan and tritan eyes, and the slots use them', C.length === 4 && Object.values(low).every(v => v > 20) && g.opt('PLAYER_INIT').map(q => JSON.parse(q).color).join() === C.join(), JSON.stringify(low));
 }
 
+// ---------- 407. ROADMAP M2-STG-07c: Train Top's side cars drift: moving solid bodies (spec run 2026-12-22 08:30) ----------
+// Measured at 973327c: getPlatforms gives solid bodies (S.bodies) no motion / x0 / y0, so stepPlatforms' motion branch skips them; it carries
+// grounded players (onPlat === i) but nobody holding a moving body's ledge. Spec (estimate, GDD deviations; the cars changing order is part d):
+// Train Top's left car { motion: { ax 40, ay 0, period 1500, phase 0 } }, the right car the same with phase Math.PI, so the gaps to the middle
+// car (platforms[0], never moves) breathe between 20 and 100 units; the track (07b) does not move. A player on a car rides it; a player hanging
+// on a car's ledge (p.ledgeBody === its index) moves with it.
+{
+  const R = tryVal(() => {
+    const out = {}, tt = (extra = {}) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'stick', p2: 'stick', stage: 'traintop' }, extra) }); g.setCpu(false); return g; };
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES').traintop; out.mot = D && JSON.stringify((D.bodies || []).map(b => b.motion || null));
+    { const g = tt(); let err = 0, top = -1e9, low = 1e9; const x0 = g.platforms()[0].x, t0 = g.platforms()[3] ? g.platforms()[3].x : null;
+      for (let i = 0; i < 1500; i++) { g.update(); const pl = g.platforms(), mf = g.opt('matchFrames'), w = f => Math.sin(2 * Math.PI * f / 1500);
+        err = Math.max(err, Math.min(...[mf, mf - 1].map(f => Math.abs(pl[1].x - (230 + 40 * w(f))) + Math.abs(pl[2].x - (1070 - 40 * w(f))))));
+        top = Math.max(top, pl[1].x); low = Math.min(low, pl[1].x); }
+      const pl = g.platforms(); out.err = +err.toFixed(6); out.range = [+low.toFixed(2), +top.toFixed(2)]; out.fixed = pl[0].x === x0 && (t0 === null || pl[3].x === t0) && pl[1].y === pl[0].y && pl[2].y === pl[0].y; }
+    { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 380, 560); steps(g, 30); const c0 = g.platforms()[1].x, d0 = a.x - c0; steps(g, 300);
+      out.ride = { plat: a.onPlat, ground: a.onGround, carMoved: +(g.platforms()[1].x - c0).toFixed(2), drift: +((a.x - g.platforms()[1].x) - d0).toFixed(3) }; }
+    { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 215, 590); let got = false; for (let i = 0; i < 10 && !got; i++) { g.update(); got = a.ledge; }
+      const off = []; for (let i = 0; i < 60 && a.ledge; i++) { g.update(); off.push(+(a.x - g.platforms()[1].x).toFixed(3)); }
+      out.hang = { got, body: a.ledgeBody, n: off.length, off: [...new Set(off)].slice(0, 4) }; }
+    { const g = tt({ cpuLevel: 9 }); g.setCpu(true); let bad = 0; for (let i = 0; i < 2000; i++) { g.update(); if (g.state() === 'gameOver') g.restartMatch(); if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; } out.bad = bad; }
+    return out;
+  });
+  check('M2-STG-07c: Train Top\'s left car has motion { ax 40, ay 0, period 1500, phase 0 } and the right car the same with phase Math.PI (the track none); over 1500 updates platforms[1].x = 230 + 40 sin(2 pi mf / 1500) and platforms[2].x = 1070 - 40 sin(...) at every update (within 1e-6; left car range 190..270), the middle car, the track and every car top stay put; a player standing on the left car rides it (onPlat 1, offset to the car within 0.01 over 300 updates while the car moves); a player hanging on the left car\'s left ledge stays 12 left of its edge for 60 updates; a 2000-update level 9 CPU match stays finite',
+    !!R && R.mot === '[{"ax":40,"ay":0,"period":1500,"phase":0},{"ax":40,"ay":0,"period":1500,"phase":' + Math.PI + '},null]' && R.err < 1e-6 && Math.abs(R.range[0] - 190) < 0.1 && Math.abs(R.range[1] - 270) < 0.1 && R.fixed
+      && R.ride.ground && R.ride.plat === 1 && Math.abs(R.ride.carMoved) > 10 && Math.abs(R.ride.drift) < 0.01 && R.hang.got && R.hang.body === 1 && R.hang.n === 60 && R.hang.off.length === 1 && Math.abs(R.hang.off[0] + 12) < 0.01 && R.bad === 0, JSON.stringify(R));
+}
+
+// ---------- 408. ROADMAP M2-STG-05d: Arena Shift's rock form has a solid rock (spec run 2026-12-22 08:30) ----------
+// Measured at 973327c: getPlatforms maps every S.bodies entry (no form filter) and STAGES.arena has no bodies, so every form is soft platforms
+// only (section 307). Spec (estimate: Melee's Pokemon Stadium rock form has a tall rock on the left, GDD deviations): one body
+// { dx 120, dy 90, w 140, depth 90, ledges [false, false], form: 'rock' } kept only in the rock form (getPlatforms filters bodies by form as it
+// does plats): a block standing on the main body (top 90 above it, bottom on its top), walls on both sides, no ledges (so no p.ledgeBody can
+// point at it when the form ends). It sits between the left spawn (-185 from the centre = dx 276.6) and the main's left edge.
+{
+  const R = tryVal(() => {
+    const out = {}, D = boot(1280, 720, { noStart: true }).opt('STAGES').arena; out.bodies = D && JSON.stringify(D.bodies);
+    const at = (mf, cpu) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena', cpuLevel: 9 } }); g.setCpu(!!cpu);
+      const m0 = g.platforms()[0]; p(g, 0).x = m0.x + 600; p(g, 1).x = m0.x + m0.w - 60; g.opt('matchFrames = ' + (mf - 1)); g.update(); return g; };
+    const geo = g => { const pl = g.platforms(), m = pl[0]; return pl.slice(1).map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w, !!q.main, q.depth || 0, JSON.stringify(q.ledges || null)]); };
+    out.rock = JSON.stringify(geo(at(14500))); out.others = [1, 3600, 9000, 19800].map(mf => geo(at(mf)).filter(q => q[3]).length);
+    const ground = (g, x) => { const a = p(g, 0), m = g.platforms()[0]; Object.assign(a, { x, y: m.y - 40, prevX: x, prevY: m.y - 40, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: true, onPlat: 0, action: null }); steps(g, 3); return a; };
+    for (const [k, dx, key] of [['wallL', 60, 'KeyD'], ['wallR', 330, 'KeyA']]) { const g = at(14500), m = g.platforms()[0], a = ground(g, m.x + dx); g.keys[key] = true; steps(g, 60); g.keys[key] = false; out[k] = { x: +(a.x - m.x).toFixed(2), ground: a.onGround, plat: a.onPlat }; }
+    { const g = at(14500), m = g.platforms()[0], a = p(g, 0); dropAt(a, m.x + 190, m.y - 150); steps(g, 40); out.stand = { ground: a.onGround, plat: a.onPlat, dy: +(m.y - (a.y + 40)).toFixed(2) }; }
+    { const g = at(14500), m = g.platforms()[0], a = p(g, 0); let grab = false; for (const x of [m.x + 105, m.x + 275]) { dropAt(a, x, m.y - 120); for (let i = 0; i < 12; i++) { g.update(); if (a.ledge) grab = true; } } out.grab = grab; }
+    { const g = at(16150), m = g.platforms()[0], a = p(g, 0); dropAt(a, m.x + 150, m.y - 150);   /* x 150: not under the base form's left platform (dx 172.27), which would catch a player 18 below its top */ steps(g, 30); const on = a.onPlat; let air = -1;
+      while (g.opt('matchFrames') < 16240) { g.update(); const mf = g.opt('matchFrames'); if (air < 0 && mf >= 16200 && !a.onGround) air = mf - 16200; }
+      out.end = { on, air, plat: a.onPlat, dy: +(m.y - (a.y + 40)).toFixed(2) }; }
+    { const g = at(14380), m = g.platforms()[0], a = ground(g, m.x + 190); while (g.opt('matchFrames') < 14405) g.update(); const x = a.x - m.x; out.pushed = { x: +x.toFixed(2), out: x <= 110.01 || x >= 269.99, fin: Number.isFinite(a.y) }; }
+    { const g = at(14300, true); let bad = 0; for (let i = 0; i < 1500; i++) { g.update(); if (g.state() === 'gameOver') break; if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; } out.bad = bad; }
+    return out;
+  });
+  todo('M2-STG-05d: STAGES.arena.bodies = [{ dx 120, dy 90, w 140, depth 90, ledges [false, false], form "rock" }]; in the rock form (matchFrames 14400..16199) platforms[1] is that solid body (dx 120, top 90 above the main top, w 140, depth 90), then the rock form\'s two soft platforms, and the base, fire, grass and water forms have no second solid body; a player walking on the main body stops at its walls (main.x + 100..110 from the left, + 270..280 from the right) and stays on platforms[0]; a player dropped on it stands on it (onPlat 1, 90 above the main top); neither of its edges can be grabbed; when the form ends a player standing on it is airborne within 2 updates and lands on the main body; a player standing where it appears is pushed out of it; a 1500-update level 9 CPU match in the rock form stays finite',
+    !!R && R.bodies === '[{"dx":120,"dy":90,"w":140,"depth":90,"ledges":[false,false],"form":"rock"}]' && R.rock === '[[120,90,140,true,90,"[false,false]"],[100,210,120,false,0,"null"],[680,120,150,false,0,"null"]]' && R.others.join() === '0,0,0,0'
+      && R.wallL.x >= 100 && R.wallL.x <= 110.01 && R.wallL.ground && R.wallL.plat === 0 && R.wallR.x >= 269.99 && R.wallR.x <= 280 && R.wallR.ground && R.wallR.plat === 0
+      && R.stand.ground && R.stand.plat === 1 && Math.abs(R.stand.dy - 90) < 0.01 && R.grab === false && R.end.on === 1 && R.end.air >= 0 && R.end.air <= 2 && R.end.plat === 0 && Math.abs(R.end.dy) < 0.01 && R.pushed.out && R.pushed.fin && R.bad === 0, JSON.stringify(R));
+}
+
+// ---------- 409-410. ROADMAP M2-ENG-01an / ao: the CPU's free-hit list into src/data/cpu-dice.js, the HUD font into src/data/hud.js (spec run 2026-12-22 08:30) ----------
+// Measured at 973327c: STUCK (6 action names, used only by cpuStuck) and HUD_FACE (the HUD font stack string, 8 readers) are `const`, declared
+// once in index.html, never written (grep). an appends STUCK to src/data/cpu-dice.js (a second import line from it); ao creates src/data/hud.js
+// with HUD_FACE (its own import line). Goldens = dataHash at 973327c.
+{
+  const R = dataMoveL('src/data/cpu-dice.js', ['STUCK'], '7c2c2307db5bfd7e');
+  const keep = tryVal(() => /^export const CPU_LPUNISH = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/cpu-dice.js'), 'utf8')));
+  const stay = /^function cpuStuck\(t\) /m.test(html);
+  todo('M2-ENG-01an: STUCK is appended to src/data/cpu-dice.js (CPU_OOS .. LEDGE_PUNISH_X stay there), imported on a second import line from it, declared nowhere in index.html (cpuStuck stays); the data is unchanged (golden 7c2c2307db5bfd7e); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
+}
+{
+  const R = dataMoveL('src/data/hud.js', ['HUD_FACE'], '4f0a34c705121e65');
+  const stay = /^function scoreboard\(menu\) /m.test(html) && tryVal(() => { const g = boot(); g.render(); return true; }) === true;
+  todo('M2-ENG-01ao: HUD_FACE lives in the new module src/data/hud.js (`export const HUD_FACE = `, no import in it), imported on its own line, declared nowhere in index.html (scoreboard stays; a match still renders); the data is unchanged (golden 4f0a34c705121e65); a 600-update CPU match stays finite',
+    dataMoveOk(R) && stay, JSON.stringify(Object.assign({ stay }, R)));
+}
+
+
+// ---------- 411-412. ROADMAP M2-STG-07e / f: the CPU on Train Top: off the track, across the car gaps (spec run 2026-12-22 14:30) ----------
+// Measured at c97bd3c (play-test, seam of M2-STG-07a-c with the CPU): cpuThink's `stage` is always platforms[0] (the middle car). A level 9
+// CPU dropped onto the track (platforms[3]) runs on it and is carried into the left blast zone: it survived 0 of 6 drop spots
+// (x 300 / 450 / 700 / 900 / 1100 / 1300, y 820). A human standing still on the left car (x 380) or the right car (x 1250) took 0 damage in
+// 600 updates: the CPU walks to the middle car's edge and teeters (ad < 190 = walk at 0.5). Over 3 level 9 CPU matches (24000 updates)
+// on Train Top: 0 KOs. Part e: cpuBody(c) (the nearest main, non-track body) is the CPU's `stage`, an airborne CPU under its body's bottom
+// counts as offstage (the recovery branch's existing `under` logic drifts it out), and a CPU standing on a track body jumps off it.
+// Part f: a grounded CPU whose target stands on another body (a real gap between them) runs and full-hops across.
+// The one-body guard: cpuBody is platforms[0] on every update of a CPU match on Battlefield / Arena Shift, and a seeded level 9 CPU vs an
+// idle P1 on Battlefield / Dream Fields gives the same trace as at c97bd3c (fingerprint below).
+{
+  const tt = (stage = 'traintop') => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage, level: 9 } }); g.setCpu(true); return g; };
+  const fpOf = () => ['battlefield', 'dreamfields'].map(st => { seed = 4242; const g = tt(st), a = p(g, 0), c = p(g, 1); let h = 0; for (let f = 0; f < 900; f++) { g.update(); if (f % 10 === 9) h = (h * 31 + Math.round(a.hp * 10) * 7 + Math.round(c.x * 10) + a.stocks) % 1000000007; } return h; }).join(' ');
+  const R = tryVal(() => {
+    const out = {};
+    { const g = tt(), cb = g.opt('cpuBody'), c = p(g, 1), pl = g.platforms(); out.body = typeof cb === 'function' ? [300, 550, 800, 1300].map(x => { c.x = x; c.y = 500; return pl.indexOf(cb(c)); }).join() : 'none'; }
+    { let same = 0, n = 0; for (const st of ['battlefield', 'arena']) { seed = 77; const g = tt(st), cb = g.opt('cpuBody'); g.players[0].cpu = true; for (let i = 0; i < 600; i++) { g.update(); if (typeof cb === 'function') g.players.forEach(q => { n++; if (cb(q) === g.platforms()[0]) same++; }); } } out.one = n ? (same === n) : 'none'; }
+    out.esc = [300, 450, 700, 900, 1100, 1300].map(x => { seed = 99; const g = tt(), a = p(g, 0), c = p(g, 1); a.x = 800; for (let i = 0; i < 5; i++) g.update(); c.x = x; c.y = 820; c.vx = c.vy = 0; c.onGround = false; c.onPlat = -1; const s0 = c.stocks; let ok = false, track = false;
+      for (let f = 0; f < 400 && c.stocks === s0; f++) { g.update(); if (c.onGround && c.onPlat === 3) track = true; if (track && ((c.onGround && c.onPlat >= 0 && c.onPlat <= 2) || c.ledge)) ok = true; } return ok && c.stocks === s0 ? 1 : 0; }).join('');
+    out.gap = [380, 1250].map(x => { seed = 99; const g = tt(), a = p(g, 0), c = p(g, 1); a.x = x; for (let f = 0; f < 600; f++) g.update(); return { hp: Math.round(a.hp), cs: c.stocks }; });
+    out.fp = fpOf();
+    { seed = 5; const g = tt(); g.players[0].cpu = true; let bad = 0; for (let f = 0; f < 2000; f++) { g.update(); if (g.players.some(q => !isFinite(q.x) || !isFinite(q.y))) bad++; if (g.state() === 'gameOver') g.restartMatch(); } out.fin = bad === 0; }
+    return out;
+  });
+  const FP = '141475954 370199470';   // seeded traces at c97bd3c (fpOf). On promotion of 07f drop the fp parts: later CPU items change these traces on purpose
+  const ones = s => (s || '').split('').filter(x => x === '1').length;
+  todo('M2-STG-07e: cpuBody(c) returns the nearest main, non-track platform by horizontal distance (Train Top x 300 / 550 / 800 / 1300 at y 500 -> platforms[1] / [1] / [0] / [2]) and is platforms[0] for every player on every update of a level 9 CPU match on Battlefield and Arena Shift; a level 9 CPU dropped onto the track at 6 spots (x 300 / 450 / 700 / 900 / 1100 / 1300, y 820) gets off it onto a car or a car ledge without losing a stock within 400 updates at >= 5 of them (0 at c97bd3c); the seeded one-body traces (Battlefield, Dream Fields) are unchanged; a 2000-update level 9 CPU-vs-CPU Train Top match stays finite',
+    !!R && R.body === '1,1,0,2' && R.one === true && ones(R.esc) >= 5 && R.fp === FP && R.fin, JSON.stringify(R));
+  todo('M2-STG-07f: a level 9 CPU starting on the middle car reaches and hits an idle P1 standing on the left car (x 380) and on the right car (x 1250) within 600 updates (P1 percent > 0 in both; 0 at c97bd3c) without losing a stock; the seeded one-body traces are unchanged',
+    !!R && R.gap.every(o => o.hp > 0 && o.cs === 4) && R.fp === FP, JSON.stringify(R && { gap: R.gap, fp: R.fp }));
+}
+
+// ---------- 413. ROADMAP M3-REP-05d: the KO % calculator in training (spec run 2026-12-22 14:30; Harper's draft proposals/done/M3-REP-05d.md, rewritten) ----------
+// Measured at c97bd3c: training.lastMove has no KO value and the training HUD line shows `type s/a/r dmg kb hs` only. Spec: koCalc (exact name)
+// = the lowest victim percent (before the hit) at which the hit would cross the left, right or top blast zone from the victim's position:
+// kb = meleeKB(min(999, P + dealt), dmg, bkb, kbg, wt) (or setKB), angle 361 resolved as applyHit does, launch kx / ky as applyHit,
+// kx * 0.8 when the victim stands on the ground and the launch is not downward (the real launch frame's ground friction, measured), then
+// driftPath(..., KO_CALC_FRAMES 180) with no floor; a binary search over 0..999; -1 if 999 does not KO. Accuracy measured with that model
+// against the real sim (training, dummy 'stand', DI 'none', first side / top crossing within 260 updates): fsmash from the centre
+// Battlefield 111 vs 109, FD 119 vs 118; usmash 141 vs 139, 137 vs 141; ftilt 242 vs 238. The test brackets the real KO: at K + 6 the real
+// hit crosses a side / top blast zone, at K - 6 it does not.
+{
+  const tr = (stage, o) => { const g = boot(1280, 720, o || {}); g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: false, stage } }); g.setCpu(true); g.opt("training.cpuMode = 'stand'"); g.opt("training.di = 'none'"); steps(g, 30); return g; };
+  const hitAt = (stage, mv, pct, o) => { const g = tr(stage, o), a = p(g, 0), v = p(g, 1), main = g.platforms()[0]; a.x = main.x + main.w / 2; a.facing = 1; v.hp = pct; g.startAttack(a, mv);
+    const bz = g.opt('blastZone')(), s0 = v.stocks; let hit = false, cross = false;
+    for (let i = 0; i < 260 && v.stocks === s0; i++) { if (!hit) { v.x = a.x + 40; v.y = a.y - (mv === 'usmash' ? 20 : 0); v.vx = v.vy = v.kbVx = v.kbVy = 0; } const h = v.hp; g.update(); if (v.hp > h) hit = true; if (v.x > bz.right - 1 || v.x < bz.left + 1 || v.y < bz.top + 1) cross = true; }
+    return { g, ko: tryVal(() => g.opt('training.lastMove').ko), cross };
+  };
+  const R = tryVal(() => {
+    const out = { cases: [] };
+    for (const [st, mv] of [['battlefield', 'fsmash'], ['fd', 'fsmash'], ['battlefield', 'usmash']]) {
+      const K = hitAt(st, mv, 0).ko, ok = Number.isInteger(K) && K > 6 && K < 400 && hitAt(st, mv, K + 6).cross === true && hitAt(st, mv, K - 6).cross === false;
+      out.cases.push({ st, mv, K, ok });
+    }
+    out.jab = hitAt('battlefield', 'jab', 0).ko;
+    { const texts = []; const r = hitAt('battlefield', 'fsmash', 0, { texts }); texts.length = 0; r.g.render(); out.hud = texts.some(t => t[0].includes('KO ' + r.ko + '%')); }
+    { const g = tr('battlefield'), v = p(g, 1), kc = g.opt('koCalc'), s0 = JSON.stringify(g.opt('snapshot')()); const k1 = typeof kc === 'function' ? kc(v, 1, 18, 18, 25, 40, 95, null, 100) : 'none'; out.pure = { k1, same: JSON.stringify(g.opt('snapshot')()) === s0 }; }
+    out.konst = tryVal(() => /^export const KO_CALC_FRAMES = 180;/m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/training.js'), 'utf8')));
+    return out;
+  });
+  todo('M3-REP-05d: after a training hit, training.lastMove.ko = koCalc(victim, dir, dmg, dealt, bkb, angle, kbg, setKB, weight), the lowest percent (0..999, -1 = never) at which that hit crosses the left / right / top blast zone from the victim\'s position (no DI; KO_CALC_FRAMES = 180 in src/data/training.js); fsmash from the centre of Battlefield / FD and usmash on Battlefield: the real hit at ko + 6 crosses a side / top blast zone and at ko - 6 does not; a jab gives -1 or > 300; the training HUD shows `KO <n>%`; koCalc leaves snapshot() unchanged',
+    !!R && R.cases.every(c => c.ok) && (R.jab === -1 || R.jab > 300) && R.hud && Number.isInteger(R.pure.k1) && R.pure.same && R.konst === true, JSON.stringify(R));
+}
 // ---------- 431. ROADMAP M3-RULE-01 to 04, 07: rule sets, the clock, points, stamina, sudden death (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const go = (rules, opts = {}) => { const texts = []; const g = boot(1280, 720, { noStart: true, realKeys: true, texts }); g.startMatch(Object.assign({ countdown: 0, rules, settings: Object.assign({ stage: 'fd', players: 2 }, opts.set) }, opts.slots ? { slots: opts.slots } : {})); g.setCpu(false); steps(g, 40); return { g, texts, P: g.opt('players'), at: f => g.opt(`(matchFrames = ${f}, 0)`), title: () => g.el('over-title').textContent }; };

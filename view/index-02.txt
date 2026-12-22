@@ -1,3 +1,13 @@
+function getCamera() {
+  const V = stageView(), s = Math.min(cssW / V.w, cssH / V.h);   // M2-STG-00e
+  const ox = (cssW - V.w * s) / 2 - V.x * s;
+  const oy = (cssH - V.h * s) / 2 - V.y * s;
+  return { s, ox, oy };
+}
+
+// Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
+// M2-ENG-01v: MELEE_SCALE lives in src/data/const.js
+// M2-ENG-01ag: START_STOCKS lives in src/data/const.js
 const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
 // M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js
 const STAGE_KEYS = Object.keys(STAGES);
@@ -12,7 +22,7 @@ function getPlatforms() {
   const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
   const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
   const form = S.cycle ? arenaForm(matchFrames) : 'base'; stageForm = form;   // M2-STG-05c: only the current form's platforms
-  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true] })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
+  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true], track: b.track || 0, motion: b.motion || null, x0: mainX + b.dx, y0: mainY - b.dy })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
     .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, slope: q.slope || 0, motion: q.motion || null, x0: mainX + q.dx, y0: mainY - q.dy })));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
 }
 let platforms = getPlatforms();
@@ -239,33 +249,3 @@ function isCrawling(p) { return p.onGround && p.crouching && p.crouchT > SQUAT_F
 function isLowProfile(p) {
   return p.onGround && (p.crouching || isCrouched(p) || !!(p.action && p.action.type === 'slide'));
 }
-function bodyPose(p) {
-  const t = p.animT;
-  let tilt = 0, headY = -50;
-  const attacking = p.attackFrame > 0;
-  const ap = actionPose(p);
-  if (ap) {
-    if (ap.type === 'runbrake') return { tilt: 18 * p.facing, headY: -48, pivot: 0 };
-    return { tilt: ap.tilt || 0, headY: -50, pivot: ap.pivot || 0 };
-  }
-  if (p.ledge) return { tilt: -12, headY: -45 };
-  if (p.tumble) tilt = (t * 0.476 * 180 / Math.PI) % 360 * p.facing;
-  else if (attacking) {
-    const T = { jab: 4, ftilt: 8, utilt: 4, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 5, usmash: -18, uair: -15, dashatk: 10, dsmash: 10, nspecial: 8, sspecial: 6, uspecial: -10, dspecial: 18 };
-    tilt = (T[p.attackType] || 6) * p.facing;   // lean is relative to facing
-    const um = atkData(p);                      // per-fighter unique-move look (FIGHTERS[key].moves): lean / spin
-    if (um.lean !== undefined) tilt = um.lean * p.facing;
-    const kp = kitPose(p); if (kp && kp.lean !== undefined) tilt = kp.lean * p.facing;   // M2-ENG-02
-    if (um.spin && p.attackFrame > um.startup) tilt = Math.min(1, (p.attackFrame - um.startup) / (um.active + 6)) * 360 * um.spin * p.facing;
-    if (p.sp && p.sp.tilt !== undefined) tilt = p.sp.tilt;   // M2-ENG-02: a special may turn the whole body (world degrees)
-    if (p.attackType === 'dtilt') headY = -42;
-  } else if (p.hitstun > 0) tilt = 15 * p.facing;
-  else if (!p.onGround) tilt = (p.vy < -2 ? -8 : (p.vy > 2 ? 6 : 0)) * p.facing;
-  else if (isCrawling(p)) { tilt = 24 * p.facing; headY = -36; }   // M2-MECH-01c: the body leans low over the crawl
-  else if (isCrouched(p)) { tilt = 14 * p.facing; headY = -40; }
-  else if (Math.abs(p.vx) > 1.5) tilt = p.facing * 10;
-  else headY = -50 + Math.sin(t * 0.093) * 1.5;
-  return { tilt, headY };
-}
-
-// Solve a 2-bone leg so the foot lands on (tx, ty) in facing-local space. Returns [H, K] in degrees.

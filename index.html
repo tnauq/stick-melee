@@ -184,6 +184,8 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   </div>
 </div>
 <script type="module">
+import { SNAP_RING, MAX_STEPS_PER_FRAME } from './src/data/const.js';
+import { SAVESTATE_KEYS } from './src/data/training.js';
 import { UPPER_ARM, FOREARM } from './src/data/arms.js';
 import { THIGH, SHIN } from './src/data/legs.js';
 import { createBackdrop, sceneryScale } from './src/render/backdrop.js';
@@ -322,7 +324,7 @@ function getPlatforms() {
   const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
   const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
   const form = S.cycle ? arenaForm(matchFrames) : 'base'; stageForm = form;   // M2-STG-05c: only the current form's platforms
-  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true] })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
+  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true], track: b.track || 0, motion: b.motion || null, x0: mainX + b.dx, y0: mainY - b.dy })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
     .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, slope: q.slope || 0, motion: q.motion || null, x0: mainX + q.dx, y0: mainY - q.dy })));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
 }
 let platforms = getPlatforms();
@@ -2777,13 +2779,19 @@ function cpuItem(c, t, M, inp) {   // (exact name) M2-ITM-18: what a CPU of leve
   const dx = o.x - c.x, touch = (ITEM_KINDS[o.type] || {}).touch; if (Math.abs(dx) > (touch ? 8 : 22)) { cpuStick(inp, Math.sign(dx) * (Math.abs(dx) > 90 ? 1 : 0.5), 0); return true; }
   if (!touch && o.state === 'ground' && M.frames % 5 === 0) inp.attackPressed = true; return true;
 }
+function cpuBody(c) {   // M2-STG-07e (exact name): the solid body the CPU plays on: the nearest main, non-track platform by horizontal distance; platforms[0] on a one-body stage (ties keep the first)
+  let best = platforms[0], bd = Infinity;
+  platforms.forEach(q => { if (!q.main || q.track) return; const d = c.x < q.x ? q.x - c.x : c.x > q.x + q.w ? c.x - q.x - q.w : 0; if (d < bd) { bd = d; best = q; } });
+  return best;
+}
+
 function cpuThink(c, t) {
   const M = c.cpu || (c.cpu = { shield: false, prevShield: false, jumpHold: 0, holdB: 0, ledgeWait: -1, giveUp: false, delay: [], frames: 0 });
   const inp = c.input = cpuBlankInput();
   if (!c.ledge) M.ledgeWait = -1;
   if (M.holdB > 0) { M.holdB--; inp.specialHeld = true; }   // M1-CPU-01b3: keep B held for a heavy up-B
   const dummy = gameMode === 'training' && training.cpuMode !== 'cpu';
-  const stage = platforms[0], WALL = !!(c.s.cpu && c.s.cpu.wall) && cpuLevelNum() >= 8;
+  const stage = cpuBody(c), WALL = !!(c.s.cpu && c.s.cpu.wall) && cpuLevelNum() >= 8;
   // M1-CPU-02: basic reaction delay for reactive decisions
   const rf = cpuLv().reactFrames || 20;
   M.frames++;
@@ -2813,7 +2821,7 @@ function cpuThink(c, t) {
   const tdi = gameMode === 'training' ? training.di : 'cpu';   // M1-CPU-10b: the training DI option replaces the level's DI (any cpuMode)
   if (tdi !== 'cpu' && c.diPending) { const td = Math.sign(t.x - c.x) || -c.facing; cpuStick(inp, tdi === 'in' ? td : tdi === 'out' ? -td : 0, 0); }
   if (c.action && c.action.type === 'respawn' && c.action.t >= 20) cpuStick(inp, 0, 0.5);   // M1-HIT-08: leave the respawn platform after 20 frames (stick down: drop, no drift)
-  const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10);
+  const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10 || c.y - 30 > stage.y + (stage.depth || stage.h));   // M2-STG-07e: also airborne with the head below the body's bottom (the recovery branch's under logic drifts it out and up)
   const tHigh = t.stocks > 0 && !t.onGround && !t.ledge && t.y + 40 < stage.y && (t.x < stage.x || t.x > stage.x + stage.w);   // M1-CPU-06b: the target is offstage beside the stage, feet above the stage top
   if (!tHigh || !cpuEnabled) M.egGo = null; else if (M.egGo == null) M.egGo = !dummy && cpuLevelNum() >= 8 && cpuRand(c) < CPU_EDGEAIR[cpuLevelNum() - 1];   // one dice per time the target is out there
   if (M.egGo == null) M.egF = null; else if (M.egF == null) M.egF = !!(M.egGo && c.s.cpu && c.s.cpu.edge && cpuRand(c) < 0.5);   // M2-CPU: half of these go for the kit's favourite (Stick's meteor, Puff's back air)
@@ -2854,6 +2862,9 @@ function cpuThink(c, t) {
     if (WALL && c.vy > 1 && c.jumps > 1 && c.y > t.y - 6 && c.attackFrame === 0) { inp.jump = inp.jumpPressed = true; }   // M2-CPU-PUFF: the wall of pain: follows with its air jumps, two kept for the way back
     const fav = M.egF && M.egT > 3 ? Object.keys(c.s.cpu.edge) : null, pk = c.attackFrame === 0 ? cpuPick(c, t, fav || CPU_AIR, true) : null; if (pk) { const e = inp.stickX; cpuPress(c, inp, pk.mv, ed); if (inp.cstick) cpuStick(inp, e, 0); M.egT = pk.h.f + 1; }   // M2-CPU: the aerial that connects, a meteor first
     else if (c.attackFrame === 0 && !fav && Math.abs(ex) < 26 && Math.abs(t.y - c.y) < 40) { cpuStick(inp, ed * 0.5, 0); inp.attackPressed = true; M.egT = 0; }   // stick toward the target: fair when facing it, bair when not
+  } else if (cpuEnabled && c.onGround && (platforms[c.onPlat] || {}).track && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {   // M2-STG-07e: standing on a track body: full hop off it
+    cpuStick(inp, c.x > stage.x && c.x < stage.x + stage.w ? (c.x < stage.x + stage.w / 2 ? -1 : 1) : (c.x < stage.x ? 1 : -1), 0);   // under the body: out to the nearer side; beside it: toward it
+    inp.jump = true; if (actionable(c)) inp.jumpPressed = true;   // held through jumpsquat = full hop; the recovery branch takes over in the air
   } else if (cpuEnabled && cpuOffstage && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {
     // Recovery: drift toward the stage, double jump when falling, then up-B (heavy if deep).
     const toStage = c.x < stage.x + stage.w / 2 ? 1 : -1;
@@ -3051,10 +3062,12 @@ function clankCheck() {
 function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
   if ((STAGES[currentStage] || {}).cycle && arenaForm(matchFrames) !== stageForm) { platforms = getPlatforms(); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
   platforms.forEach((q, i) => {
+    if (q.track) players.forEach(p => { if (p.onGround && p.onPlat === i && p.stocks > 0) p.x -= q.track; });   // M2-STG-07b (exact key): a track body carries the players standing on it to the left
     if (!q.motion) return;
     const s = Math.sin(2 * Math.PI * matchFrames / q.motion.period + (q.motion.phase || 0)), nx = q.x0 + q.motion.ax * s, ny = q.y0 + q.motion.ay * s, dx = nx - q.x, dy = ny - q.y;
     q.x = nx; q.y = ny;
     players.forEach(p => { if (p.onGround && p.onPlat === i) { p.x += dx; p.y += dy; } });
+    players.forEach(p => { if (p.ledge && q.main && (p.ledgeBody || 0) === i) { p.x += dx; p.y += dy; } });   // M2-STG-07c: a player hanging on a moving solid body's ledge moves with it
     projectiles.forEach(o => { if (o.ground === 'stop' && o.vx === 0 && Math.abs(o.y + o.r - (surfaceY(q, o.x + dx) - dy)) < 1e-6 && o.x + o.r > q.x - dx && o.x - o.r < q.x - dx + q.w) { o.x += dx; o.y += dy; } });   // M2-STG-08d: a resting 'stop' projectile rides a moving sloped platform
     items.forEach(o => { const r = ITEM_TYPES[o.type].r; if (o.holder < 0 && o.state === 'ground' && Math.abs(o.y + r - (surfaceY(q, o.x + dx) - dy)) < 1e-6 && o.x > q.x - dx && o.x < q.x - dx + q.w) { o.x += dx; o.y += dy; } });   // M2-STG-08d: a resting item rides a moving sloped platform
   });
@@ -3805,7 +3818,7 @@ function restore(snap) {   // M4-DET-03a (exact name): sets the sim back to a sn
   touch.attackQueued = S.touchQ[0]; touch.specialQueued = S.touchQ[1];
   simEvents = []; hitEvents.length = 0; if (solo && S.solo) solo.S = S.solo;
 }
-const SNAP_RING = 16;   // M4-DET-03b (exact): rollback snapshots kept
+// M2-ENG-01al: SNAP_RING lives in src/data/const.js
 const snapRing = Array.from({ length: SNAP_RING }, () => ({}));   // M4-DET-03b (exact name): preallocated slots, reused
 let snapHead = 0;
 function copyInto(dst, src, skip) {   // M4-DET-03b (exact name)
@@ -3887,7 +3900,7 @@ function restartMatch() {
 let lastTime = 0;
 let goShown = true;
 let accumulator = 0;
-const MAX_STEPS_PER_FRAME = 4;
+// M2-ENG-01al: MAX_STEPS_PER_FRAME lives in src/data/const.js
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
 const step = 1000 / 60;
 let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
@@ -4112,7 +4125,7 @@ function trainingReset() {
   training.combo = 0; training.comboDmg = 0; training.adv = null;
 }
 let trainingStates = [null, null];   // M3-REP-05a (exact name): 2 training savestate slots (snapshot() objects)
-const SAVESTATE_KEYS = { KeyT: ['save', 0], KeyY: ['load', 0], KeyB: ['save', 1], KeyN: ['load', 1] };   // M3-REP-05a (exact name)
+// M2-ENG-01al: SAVESTATE_KEYS lives in src/data/training.js
 function saveState(slot) {   // M3-REP-05a (exact name)
   if (gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
   trainingStates[slot] = snapshot(); return true;
