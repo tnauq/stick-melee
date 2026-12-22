@@ -6,6 +6,15 @@
 - The match itself is unchanged: the same scripted match ends in the same state with 3D on, fixed camera, flat stage, low quality and presentation off (section 379, tools/scenery-check.js).
 - Tests: section 379 (6 checks) new; section 355's golden ignores the 2 new menu buttons. tools/scenery-check.js new.
 - Correction to the 2026-12-21T20:56 review entry: the 03b speed ratio "0.53-0.72" is wrong. The four p95 ratios measured were 0.53, 0.66, 0.68 and 0.06 (one slow outlier on the JSON side); 0.72 was never measured. The change to medians stands.
+## 2026-12-22T02:23:17-06:00 [IMPLEMENT] M2-ENG-01ad
+- Moved WORLD_W, WORLD_H, BLAST_TOP and base physics constants to src/data/const.js
+- TODO: M2-ENG-01ad: TODO line passes
+- Deviation: none
+
+## 2026-12-22T02:21:00-06:00 [IMPLEMENT] M3-REP-05c
+- Added training frame step: stepFrame() runs one update while paused, KeyF, p-step button
+- TODO: M3-REP-05c: TODO line passes
+- Deviation: none
 
 ## 2026-12-22T01:45:00-06:00 [REVIEW] verify run, reviewed 17fc41c
 - Health OK (check.sh OK, 4020 lines, no violations); tests 946/946, TODO 0/12.

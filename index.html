@@ -105,6 +105,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   <button id="p-reset" class="hidden">Reset positions</button>
   <button id="p-save" class="hidden">Save state</button>
   <button id="p-load" class="hidden">Load state</button>
+  <button id="p-step" class="hidden">Frame step</button>
   <button id="p-pct" class="hidden">CPU %: 0</button>
   <button id="p-speed" class="hidden">Speed: x1</button>
   <button id="p-input" class="hidden">Inputs: on</button>
@@ -147,6 +148,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 import { createBackdrop, sceneryScale } from './src/render/backdrop.js';
 import { linColor } from './src/render/mesh.js';
 import { followTarget, followStep, fitHeight } from './src/render/camera.js';
+import { WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax, airAccel } from './src/data/const.js';
 import { MENU_ITEMS, VOL_STEPS } from './src/data/menus.js';
 import { CPU_OOS, OOS_GRAB_LEFT, OOS_GRAB_X, CPU_WDOOS, CPU_TECHCHASE, TC_GAP, CPU_LCANCEL, COMBO_DI_KB, CPU_EDGEAIR, EDGEAIR_T, EDGEAIR_X, LEDGE_COVER_X, CPU_LPUNISH, LEDGE_PUNISH_X } from './src/data/cpu-dice.js';
 import { meleeKB, setKB, hitlagFrames, staledDamage, sleepFrames, buryFrames, freezeFrames, stunFrames } from './src/sim/hit.js';
@@ -214,22 +216,9 @@ window.addEventListener('resize', resize);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 100));
 
-const WORLD_W = 1600;
-const WORLD_H = 900;
-const BLAST_TOP = -120;
-const gravity = 0.72;
-const maxFall = 14.5;
-const fastFall = 18.0;
-const groundFriction = 0.78;
+// M2-ENG-01ad: WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall and groundFriction live in src/data/const.js
 // M2-ENG-01ab: MOONWALK_ACCEL, MOONWALK_CAP and MOONWALK_MAX live in src/data/const.js
-const airFriction = 0.98;
-const walkSpeed = 5.2;
-const dashSpeed = 8.8;
-const fullJump = -17.2;
-const shortHop = -11.8;
-const doubleJump = -15.0;
-const airMax = 5.0;
-const airAccel = 0.6;
+// M2-ENG-01ad: airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax and airAccel live in src/data/const.js
 // M2-ENG-01c: the fighter data (FIGHTERS) lives in src/data/fighters.js
 const FIGHTER_KEYS = Object.keys(FIGHTERS);
 function setFighter(p, key) { p.fighter = key; p.s = FIGHTERS[key]; }
@@ -3513,6 +3502,7 @@ function startMatch(opts = {}) {
   gameMode = opts.mode || 'versus';
   trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
   show('p-save', gameMode === 'training'); show('p-load', gameMode === 'training');   // M3-REP-05b
+  show('p-step', gameMode === 'training');   // M3-REP-05c
   show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;
   show('p-di', gameMode === 'training'); training.di = 'cpu'; { const b = document.getElementById('p-di'); if (b) b.textContent = 'DI: cpu'; }   // M1-CPU-10b
   show('p-oos', gameMode === 'training'); training.oos = 'none'; { const b = document.getElementById('p-oos'); if (b) b.textContent = 'OoS: none'; }   // M1-CPU-10c
@@ -3553,6 +3543,13 @@ function loadState(slot) {   // M3-REP-05a (exact name): the training options an
   if (!S || gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
   const ms = matchState, keep = { cpuMode: training.cpuMode, speed: training.speed, tech: training.tech, di: training.di, oos: training.oos, recover: training.recover };
   restore(S); matchState = ms; Object.assign(training, keep); training.speedAcc = 0; return true;
+}
+function stepFrame() {   // M3-REP-05c (exact name): training frame advance: exactly one sim update while paused
+  if (gameMode !== 'training' || matchState !== 'paused') return false;
+  const sp = training.speed; training.speed = 1; matchState = 'playing';
+  update();
+  training.speed = sp; if (matchState === 'playing') matchState = 'paused';
+  show('pause', false); return true;   // the match stays paused; the menu hides so the step can be seen (Escape / the pause button resume)
 }
 function togglePause() {
   if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
@@ -3676,6 +3673,7 @@ bindTap('p-cpumode', () => {
 });
 bindTap('p-save', () => { if (saveState(0)) togglePause(); });   // M3-REP-05b: slot 0, then resume
 bindTap('p-load', () => { if (loadState(0)) togglePause(); });   // M3-REP-05b
+bindTap('p-step', () => stepFrame());   // M3-REP-05c: one update, stays paused
 bindTap('p-menu', () => openMenu());
 bindTap('o-rematch', () => startMatch());
 bindTap('o-menu', () => openMenu());
@@ -3800,6 +3798,7 @@ document.addEventListener('keydown', e => {
   if (gameMode === 'training' && !e.repeat && SAVESTATE_KEYS[e.code]) {   // M3-REP-05a
     const [op, slot] = SAVESTATE_KEYS[e.code]; if (op === 'save') saveState(slot); else loadState(slot); return;
   }
+  if (e.code === 'KeyF' && gameMode === 'training' && matchState === 'paused') { stepFrame(); return; }   // M3-REP-05c
   if (e.code === 'KeyH' && !e.repeat) debugHitboxes = !debugHitboxes;
   if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
   keys[e.code] = true;
