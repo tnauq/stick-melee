@@ -86,7 +86,7 @@ function drawHudPanel(p, cx, top) {
   ctx.restore();
 }
 let goFlash = 0;
-const TIME_LIMIT = 8 * 60 * 60;
+// M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
 let matchFrames = 0;
 
 function update() { simStep(); presentEvents(); }
