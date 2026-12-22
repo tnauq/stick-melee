@@ -201,7 +201,7 @@ function simStep() {
           const cpuWallTech = isCpu(p) && cpuRand(p) < cpuLv().tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuWallTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0;
-            startAction(p, 'walltech'); emit('sfx', 'tech');
+            startAction(p, 'walltech', { dir: px <= L ? -1 : 1 }); emit('sfx', 'tech');   // M2-STG-08e: dir = the side of the body the wall is on (-1 = its left wall)
           } else if (p.hitstun > 0 && p.tumble && kbIn * (px <= L ? 1 : -1) > 1) {
             p.kbVx = -kbIn * WALL_BOUNCE;   // rebound away from the stage; hitstun, tumble, kbVy unchanged
           }

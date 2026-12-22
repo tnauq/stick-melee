@@ -9661,9 +9661,10 @@ const CONST_AB = ['MOONWALK_ACCEL', 'MOONWALK_CAP', 'MOONWALK_MAX', 'STAGE_DEPTH
     rf(k); const h4 = run(i => script(i + 1));
     const k2 = sr(), reuse = k2 === k && ring[k].players[0] === ref;   // the 16th write after k wraps onto k and reuses its objects
     rf(k);
-    const time = f => { const t = []; for (let i = 0; i < 600; i++) { const a = process.hrtime.bigint(); f(); t.push(Number(process.hrtime.bigint() - a) / 1e6); } t.sort((x, y) => x - y); return t[299]; };   // the median: p95 of a 0.1 ms call is scheduler noise (verify at spec run a3ef1e4: p95 ratio 0.53-0.68 across 4 runs, p50 ratio 0.54-0.55)
-    const ringP95 = Math.min(time(() => rf(sr())), time(() => rf(sr())), time(() => rf(sr())));
-    const jsonP95 = Math.min(time(() => rest(snapF())), time(() => rest(snapF())), time(() => rest(snapF())));
+    // Medians of 600 calls each, the two methods in turn, the middle of 3 rounds: timed one after the other, a machine that slows down in between flips the ratio (seen at 0.236 vs 0.217 ms; usual ratio 0.4-0.6).
+    const one = f => { const a = process.hrtime.bigint(); f(); return Number(process.hrtime.bigint() - a) / 1e6; }, med = t => t.sort((x, y) => x - y)[299];
+    const rounds = [0, 1, 2].map(() => { const r = [], j = []; for (let i = 0; i < 600; i++) { r.push(one(() => rf(sr()))); j.push(one(() => rest(snapF()))); } return [med(r), med(j)]; });
+    const [ringP95, jsonP95] = rounds.sort((x, y) => x[0] / x[1] - y[0] / y[1])[1];   // the round with the middle ratio
     return { N, len: Array.isArray(ring) ? ring.length : null, k, h1, h2, h2b, other: h4 !== h1, same: pre === back, alias, jn, reuse, keep: g.players[0] === p0,
       items: g.opt('items').length, proj: g.opt('projectiles').length, ringP50: +ringP95.toFixed(4), jsonP50: +jsonP95.toFixed(4) };
   });
@@ -9737,7 +9738,7 @@ const dropAt = (q, x, y) => Object.assign(q, { x, y, prevX: x, prevY: y, vx: 0, 
     return out;
   });
   const W = R && R.walltech && R.walltech.wj;
-  todo('M2-STG-08e: on a second solid body (S.bodies) a roll toward its right edge (from x 1370) stops at it (x <= 1394, still grounded at y 632), and a tumbling Stick that wall-teches on its left wall (x 1190) jumps off away from it (wallDir -1, vx about -7: <= -6.5 after air friction); on the main body the roll still stops at its edge (x <= 1094)',
+  check('M2-STG-08e: on a second solid body (S.bodies) a roll toward its right edge (from x 1370) stops at it (x <= 1394, still grounded at y 632), and a tumbling Stick that wall-teches on its left wall (x 1190) jumps off away from it (wallDir -1, vx about -7: <= -6.5 after air friction); on the main body the roll still stops at its edge (x <= 1094)',
     !!R && R.roll.maxX <= 1394.01 && R.roll.ground && Math.abs(R.roll.y - 632) < 1 && R.rollMain.maxX <= 1094.01 && R.rollMain.ground
       && R.walltech.seen >= 0 && !!W && W.dir === -1 && W.vx <= -6.5 && W.act !== 'walltech', JSON.stringify(R));
 }
@@ -9807,7 +9808,7 @@ function simModuleIso(file, fns, grid) {   // loads a src/sim/ module alone: its
     const stay = ['getPlatforms', 'blastZone', 'stageView', 'getCamera'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^let stageForm = /m.test(html);
     return { inBundle: GS.files.includes(file), errors: GS.errors.length, imported, exported: M.exported, stillHere: M.stillHere, onlyData: M.onlyData, game, iso: M.iso, isoErr: M.isoErr, golden, bad, stay };
   });
-  todo('M2-ENG-01ac: surfaceY, arenaForm and arenaWarn live in src/sim/stage.js (`export function`), which imports only STAGES from ../data/stages.js and runs on its own (loaded without index.html it gives the same outputs on the test grid: golden 47b625d0640aeaf9); index.html imports the 3 on one line and declares none of them (getPlatforms, blastZone, stageView, getCamera, `let stageForm` stay); the game gives the same outputs; a 600-update Arena Shift CPU match stays finite',
+  check('M2-ENG-01ac: surfaceY, arenaForm and arenaWarn live in src/sim/stage.js (`export function`), which imports only STAGES from ../data/stages.js and runs on its own (loaded without index.html it gives the same outputs on the test grid: golden 47b625d0640aeaf9); index.html imports the 3 on one line and declares none of them (getPlatforms, blastZone, stageView, getCamera, `let stageForm` stay); the game gives the same outputs; a 600-update Arena Shift CPU match stays finite',
     !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.onlyData && R.game === golden && R.iso === golden && R.bad === 0 && R.stay, JSON.stringify(R));
 }
 

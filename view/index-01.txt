@@ -111,6 +111,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { surfaceY, arenaForm, arenaWarn } from './src/sim/stage.js';
 import { START_STOCKS, TIME_LIMIT } from './src/data/const.js';
 import { WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax, airAccel } from './src/data/const.js';
 import { MENU_ITEMS, VOL_STEPS } from './src/data/menus.js';
@@ -203,11 +204,10 @@ const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (e
 // M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js
 const STAGE_KEYS = Object.keys(STAGES);
 let currentStage = 'battlefield';
-function arenaForm(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return t < C.base ? 'base' : C.forms[Math.floor(mf / per) % C.forms.length]; }   // M2-STG-05b (exact name): the active form, a pure function of matchFrames
-function arenaWarn(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return (t >= C.base - C.warn && t < C.base) || t >= per - C.warn; }   // M2-STG-05b (exact name): true in the warn updates before each change
+// M2-ENG-01ac: arenaForm and arenaWarn live in src/sim/stage.js
 // Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
 // M2-ENG-01ab: STAGE_DEPTH, BODY_HALF_W and WALL_BOUNCE live in src/data/const.js
-function surfaceY(s, x) { return s.slope ? s.y + Math.max(0, Math.min(s.w, x - s.x)) * s.slope : s.y; }   // M2-STG-08b (exact name): a surface's height at x (flat: s.y)
+// M2-ENG-01ac: surfaceY lives in src/sim/stage.js
 // M2-ENG-01ab: SLOPE_SNAP lives in src/data/const.js
 let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
 function getPlatforms() {

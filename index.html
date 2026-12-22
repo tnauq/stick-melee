@@ -151,6 +151,7 @@ import { CRANE_LEAD } from './src/render/scenes.js';
 import { itemPose, itemIcon, propTint, ITEM_GLOW } from './src/render/props.js';
 import { followTarget, followStep, fitHeight } from './src/render/camera.js';
 import { drawFighter, drawHead, ribbonStep, ribbonDraw, drawBurst, INK, CLOTH } from './src/render/fighters.js';
+import { surfaceY, arenaForm, arenaWarn } from './src/sim/stage.js';
 import { START_STOCKS, TIME_LIMIT } from './src/data/const.js';
 import { WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax, airAccel } from './src/data/const.js';
 import { MENU_ITEMS, VOL_STEPS } from './src/data/menus.js';
@@ -243,11 +244,10 @@ const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (e
 // M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js
 const STAGE_KEYS = Object.keys(STAGES);
 let currentStage = 'battlefield';
-function arenaForm(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return t < C.base ? 'base' : C.forms[Math.floor(mf / per) % C.forms.length]; }   // M2-STG-05b (exact name): the active form, a pure function of matchFrames
-function arenaWarn(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return (t >= C.base - C.warn && t < C.base) || t >= per - C.warn; }   // M2-STG-05b (exact name): true in the warn updates before each change
+// M2-ENG-01ac: arenaForm and arenaWarn live in src/sim/stage.js
 // Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
 // M2-ENG-01ab: STAGE_DEPTH, BODY_HALF_W and WALL_BOUNCE live in src/data/const.js
-function surfaceY(s, x) { return s.slope ? s.y + Math.max(0, Math.min(s.w, x - s.x)) * s.slope : s.y; }   // M2-STG-08b (exact name): a surface's height at x (flat: s.y)
+// M2-ENG-01ac: surfaceY lives in src/sim/stage.js
 // M2-ENG-01ab: SLOPE_SNAP lives in src/data/const.js
 let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
 function getPlatforms() {
@@ -1804,7 +1804,7 @@ function stepAction(p) {
       const moving = a.t >= 3 && a.t <= a.dur - 4;
       p.vx = moving ? a.dir * spd : 0;
       // rolls stop at the stage edge
-      if (p.onGround && Math.abs(p.y - (main.y - 40)) < 2 && (p.x + p.vx < main.x + 6 || p.x + p.vx > main.x + main.w - 6)) p.vx = 0;
+      const rb = platforms[p.onPlat]; if (p.onGround && rb && rb.main && (p.x + p.vx < rb.x + 6 || p.x + p.vx > rb.x + rb.w - 6)) p.vx = 0;   // M2-STG-08e: the solid body it stands on (p.onPlat)
       if (a.t >= a.dur && a.type === 'roll') p.facing = -a.dir;
       break;
     }
@@ -2031,7 +2031,7 @@ function actionInput(p, inp) {
   if (a.type === 'runbrake' && p.onGround && inp.shieldPressed) { p.action = null; p.shielding = true; return; }   // M1-MOV-02: shield out of run brake
   if (a.type === 'runbrake' && p.onGround && inp.grabPressed) { startAction(p, 'grab'); return; }   // M1-MOV-02: standing grab out of run brake
   if (a.type === 'runbrake' && p.onGround && ((inp.attackPressed && inp.up) || (inp.cstick && inp.cstick.y < 0 && -inp.cstick.y > Math.abs(inp.cstick.x)))) { p.action = null; startAttack(p, 'usmash', false); return; }   // M1-MOV-02b: up-smash out of run brake (uncharged)
-  if (a.type === 'walltech' && inp.jumpPressed && p.s.wallJump && !p.wallJumped) { const m = platforms[0]; p.wallDir = p.x < m.x + m.w / 2 ? -1 : 1; p.action = null; p.intangible = 0; wallJump(p); return; }
+  if (a.type === 'walltech' && inp.jumpPressed && p.s.wallJump && !p.wallJumped) { const m = platforms[0]; p.wallDir = a.dir || (p.x < m.x + m.w / 2 ? -1 : 1); p.action = null; p.intangible = 0; wallJump(p); return; }   // M2-STG-08e: away from the wall it teched on
   if (a.type === 'shieldbreak' && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) a.dur -= 3;   // M0-DEF-01b: mash -3 frames per input
   if (a.type === 'grabbed') {
     const h = players[a.by];
@@ -2819,7 +2819,7 @@ function simStep() {
           const cpuWallTech = isCpu(p) && cpuRand(p) < cpuLv().tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuWallTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0;
-            startAction(p, 'walltech'); emit('sfx', 'tech');
+            startAction(p, 'walltech', { dir: px <= L ? -1 : 1 }); emit('sfx', 'tech');   // M2-STG-08e: dir = the side of the body the wall is on (-1 = its left wall)
           } else if (p.hitstun > 0 && p.tumble && kbIn * (px <= L ? 1 : -1) > 1) {
             p.kbVx = -kbIn * WALL_BOUNCE;   // rebound away from the stage; hitstun, tumble, kbVy unchanged
           }

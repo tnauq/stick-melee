@@ -64,7 +64,7 @@ function stepAction(p) {
       const moving = a.t >= 3 && a.t <= a.dur - 4;
       p.vx = moving ? a.dir * spd : 0;
       // rolls stop at the stage edge
-      if (p.onGround && Math.abs(p.y - (main.y - 40)) < 2 && (p.x + p.vx < main.x + 6 || p.x + p.vx > main.x + main.w - 6)) p.vx = 0;
+      const rb = platforms[p.onPlat]; if (p.onGround && rb && rb.main && (p.x + p.vx < rb.x + 6 || p.x + p.vx > rb.x + rb.w - 6)) p.vx = 0;   // M2-STG-08e: the solid body it stands on (p.onPlat)
       if (a.t >= a.dur && a.type === 'roll') p.facing = -a.dir;
       break;
     }

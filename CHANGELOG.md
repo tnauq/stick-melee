@@ -1,4 +1,8 @@
-## 2026-12-22T05:10:00-06:00 [MANUAL] showcase branch, trailers (Claude, at the owner's request; not merged)
+## 2026-12-22T04:45:44-06:00 [MANUAL] opus-5-6-showcase merged into main (Claude, owner's yes on 2026-12-22)
+- Brings in the three showcase entries below (3D stages, follow camera, new title; fighter art, 6 items, slewing cranes, filters; trailer tools), on top of e07f1a5.
+- tests/sim.js, M4-DET-03b: the two speed measurements now alternate call by call (middle of 3 rounds) instead of running one after the other. It failed now and then when the machine slowed down in between, and a failed test makes the guard roll the live site back. The limit (0.75) and every other condition are unchanged.
+
+## 2026-12-22T04:30:10-06:00 [MANUAL] showcase branch, trailers (Claude, at the owner's request; not merged)
 - tools/trailer/: film.js films the real game in Chromium frame by frame (30 fps, 1080p), director.js places fighters and camera, trailer1.js (no words, famous competitive moments restaged) and trailer2.js (features) are the shot lists, music.py synthesises the soundtrack and puts the effects on the logged frames. Owner / reviewer tools; nothing here ships with the game.
 - index.html: scenery.cutAt (default 2 = as before) sets when an impact frame turns from white to red, so films can hold each phase longer.
 - Merged origin/main 979c264.
@@ -18,6 +22,25 @@
 - The match itself is unchanged: the same scripted match ends in the same state with 3D on, fixed camera, flat stage, low quality and presentation off (section 379, tools/scenery-check.js).
 - Tests: section 379 (6 checks) new; section 355's golden ignores the 2 new menu buttons. tools/scenery-check.js new.
 - Correction to the 2026-12-21T20:56 review entry: the 03b speed ratio "0.53-0.72" is wrong. The four p95 ratios measured were 0.53, 0.66, 0.68 and 0.06 (one slow outlier on the JSON side); 0.72 was never measured. The change to medians stands.
+
+## 2026-12-22T04:45:00-06:00 [REVIEW] verify run, reviewed c75e88d
+- Health OK (check.sh OK, index.html + src/ 4041 lines, no violations; commits since 3714c0e are apply-edits / edits / state only).
+- Tests 949/949 before promotion; 2 verified: M2-STG-08e (DONE 55689e7, section 367) and M2-ENG-01ac (DONE 792142a, section 372) promoted to check(), both removed from tools/pass-order.txt; M2-STG-07a now After: -.
+- Rejected edit files: none (08e resubmit landed).
+- No lane refill needed (Benjamin has 07a, Lucas has 01ae); [READY] count left: 10.
+
+## 2026-12-22T04:15:13-06:00 [IMPLEMENT] M2-ENG-01ac
+- Moved surfaceY, arenaForm and arenaWarn to new src/sim/stage.js (pure helpers)
+- Added import in index.html module script
+- Stubbed the original lines in index.html
+- TODO: M2-ENG-01ac: golden 47b625d0640aeaf9 from the game and from stage.js alone
+- Deviation: none
+
+## 2026-12-22T04:14:19-06:00 [IMPLEMENT] M2-STG-08e
+- Rolls and techrolls stop at the edge of the solid body they stand on (p.onPlat), not only platforms[0]
+- Wall-tech startAction passes dir of the wall side; wall-tech jump uses a.dir to jump away
+- TODO: M2-STG-08e: roll from 1370 stops at <= 1394, grounded at y 632; wall-tech jump off the body's left wall: wallDir -1, vx <= -6.5; the main-body roll guard <= 1094
+- Deviation: none
 
 ## 2026-12-22T03:45:00-06:00 [REVIEW] verify run, reviewed 3714c0e
 - Health OK (REVIEWER=1 check.sh, index.html + src/ 4037 lines, no violations); tests 949/949 after promotion.
