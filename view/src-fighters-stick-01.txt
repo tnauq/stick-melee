@@ -2,6 +2,10 @@
 // Damage and knockback of the clean hits are the owner-approved Melee reference table (GDD "Deviations from Melee"). Format: DEV_RULES.md "Fighter kits".
 const STICK_IDLE = { arms: [45, 125, 30, 140], legs: [14, 8, -14, 8], lean: 0, drop: 0 }, STICK_AIR = { arms: [70, 70, 40, 80], legs: [25, 35, -10, 25], lean: 0, drop: 0 };
 export const KIT_STICK = {
+  alts: [{}, { name: 'Moss', body: '#58c96b', ink: '#0a2312', cloth: '#ffe08a' }, { name: 'Amber', body: '#ffb63d', ink: '#2b1404', cloth: '#5b3df0' }, { name: 'Plum', body: '#a76cf2', ink: '#170a30', cloth: '#b6ff8a' }, { name: 'Chalk', body: '#eef1f8', ink: '#232a44', cloth: '#ff6a3d' }, { name: 'Slate', body: '#56607e', ink: '#070a14', cloth: '#37e6d0' }],   // outfits (M2-COS-01): {} = the player's own colour
+  info: { look: 'Round head, headband', speed: 'Balanced',   // words for the move list and the README (tools/move-list.js)
+    moves: { jab: 'One-two', ftilt: 'Cross', utilt: 'Uppercut', dtilt: 'Leg sweep', dashatk: 'Sliding kick', fsmash: 'Haymaker', usmash: 'Headbutt arc', dsmash: 'Split kick', nair: 'Flying kick', fair: 'Hammer fist', bair: 'Back kick', uair: 'Scissor kick', dair: 'Drill stomp', nspecial: 'Palm burst', sspecial: 'Lunge', uspecial: 'Rising uppercut', dspecial: 'Shockwave' },
+    specials: { nspecial: 'a burst from the palm', sspecial: 'a lunging strike that can turn you around', uspecial: 'climbs; the first frame hits hardest', dspecial: 'ground: a shockwave on both sides; air: a stomp' } },
   name: 'Stick', desc: 'Balanced', weight: 100, power: 1.0, walk: 5.2, dash: 8.8, initialDash: 10, full: -17.2, short: -11.8, dj: -15.0, jumpsquat: 4, airJumps: 1, wallJump: true,
   gravity: 0.72, maxFall: 14.5, fastFall: 18.0, airMax: 5.0, airAccel: 0.6, line: 3.2, head: 15, look: 'round', slideFriction: 0.92,
   actions: { spotdodge: { dur: 27, inv: [2, 18] }, runbrake: { dur: 18 }, runturn: { dur: 20 },

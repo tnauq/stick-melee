@@ -7,16 +7,19 @@ export function kitMove(s, type) { return (s && s.moves && s.moves[type]) || nul
 export function kitBoxes(s, type, base) { const m = kitMove(s, type); return (m && m.hitboxes) || (base && base.hitboxes) || []; }
 // The move p is doing, as its kit has it: the entry, then the variant picked at the press (an angled smash, a combo stage, a counter's
 // strike: `variants: { up: {...}, hit: {...} }`, p.variant = its key), then what temporary overrides put on top. null = the shared move as it is.
+// Named override sets: an entry of p.overs may be { id, use: '<name>', t } and read its moves / stats / mul from here, so snapshots stay small (held tools, the cups).
+export const OVERRIDES = {};
+const overSet = q => (q.use && OVERRIDES[q.use]) || q;
 export function ownMove(p) {
   const t = p.attackType, m = kitMove(p.s, t), v = m && p.variant && m.variants ? m.variants[p.variant] : null; let o = null;
-  if (p.overs) for (const q of p.overs) if (q.moves && q.moves[t]) o = Object.assign(o || {}, q.moves[t]);
+  if (p.overs) for (const e of p.overs) { const q = overSet(e); if (q.moves && q.moves[t]) o = Object.assign(o || {}, q.moves[t]); }
   return v || o ? Object.assign({}, m, v, o) : m;
 }
 // Temporary overrides (M2-ENG-05): p.overs = [{ id, t, until, moves: { <type>: {...} }, stats: {...}, mul: {...} }]. stats replaces a stat, mul multiplies it;
 // t = updates left (0 = no limit), until 'hit' = ends when p is hit; a lost stock ends all of them. Plain data, so snapshots carry it.
 export function kitStats(s, overs) {
-  if (!overs || !overs.some(q => q.stats || q.mul)) return s;
-  const out = Object.assign({}, s); for (const q of overs) { Object.assign(out, q.stats); for (const k in q.mul || {}) out[k] = out[k] * q.mul[k]; } return out;
+  if (!overs || !overs.some(e => { const q = overSet(e); return q.stats || q.mul; })) return s;
+  const out = Object.assign({}, s); for (const e of overs) { const q = overSet(e); Object.assign(out, q.stats); for (const k in q.mul || {}) out[k] = out[k] * q.mul[k]; } return out;
 }
 // A circle with `frames: [a, b]` is live only on those move frames; without it, on every active frame of the move.
 export function boxLive(h, frame) { return !h.frames || (frame >= h.frames[0] && frame <= h.frames[1]); }
@@ -28,6 +31,9 @@ export function poseAt(poses, frame) {
   const mix = (x, y) => x === undefined ? y : y === undefined ? x : x + (y - x) * k, list = key => !a[key] && !b[key] ? null : (a[key] || b[key]).map((v, j) => mix(v, (b[key] || a[key])[j]));
   return { arms: list('arms'), legs: list('legs'), lean: mix(a.lean, b.lean), drop: mix(a.drop || 0, b.drop || 0), w: mix(a.w, b.w) };
 }
+// Round fighters (kit `ball`: { r, y, arm, leg }): the body is one circle around (0, y), limbs start on its rim. Where the end of a limb goes that would reach (x, y) from its
+// root in the usual skeleton, relative to the circle's centre; k = the limb's length factor. Used by the hitboxes, the hurtbox and the drawing alike.
+export function ballEnd(b, x, y, k) { const q = b.r * 0.78 / (Math.hypot(x, y) || 1) + k; return { x: x * q, y: y * q }; }
 // The whole kit with every inherited value filled in (validation, move lists, tools; the sim merges live instead).
 export function resolveKit(s, attacks, throws, lag) {
   const moves = {}, thr = {};
@@ -42,6 +48,9 @@ export function kitErrors(key, s, ref) {
   for (const f of ['name', 'desc', 'look']) if (typeof s[f] !== 'string' || !s[f]) bad(f, 'a text is required');
   for (const f of ['weight', 'power', 'walk', 'dash', 'initialDash', 'gravity', 'maxFall', 'fastFall', 'airMax', 'airAccel', 'line', 'head', 'slideFriction']) if (!num(s[f]) || s[f] <= 0) bad(f, `must be a number above 0, is ${s[f]}`);
   for (const f of ['full', 'short', 'dj']) if (!num(s[f]) || s[f] >= 0) bad(f, `a jump speed is negative (up), is ${s[f]}`);
+  if (s.ball && !['r', 'y', 'arm', 'leg'].every(f => num(s.ball[f]))) bad('ball', 'needs r, y, arm and leg'); if (s.airJumpHeights && s.airJumpHeights.length !== s.airJumps) bad('airJumpHeights', `must list ${s.airJumps} heights`);
+  for (const t of ['jab', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash', 'nair', 'fair', 'bair', 'uair', 'dair', 'nspecial', 'sspecial', 'uspecial', 'dspecial']) if (!s.info || !s.info.moves || typeof s.info.moves[t] !== 'string' || (/special$/.test(t) && !(s.info.specials && s.info.specials[t]))) bad(`info.moves.${t}`, 'every move needs a name (and a special a few words in info.specials)');
+  if (!Array.isArray(s.alts) || s.alts.length !== 6 || s.alts.some((q, i) => i ? !q.name || !['body', 'ink', 'cloth'].every(f => /^#[0-9a-f]{6}$/.test(q[f])) : Object.keys(q).length)) bad('alts', 'needs {} and five outfits { name, body, ink, cloth } with colours like #1a2b3c');
   if (!int(s.jumpsquat, 1)) bad('jumpsquat', `must be a whole number of frames, is ${s.jumpsquat}`);
   if (!int(s.airJumps, 0)) bad('airJumps', `must be a whole number, is ${s.airJumps}`);
   for (const t of Object.keys(s.moves || {})) if (!ref.attacks[t]) bad(`moves.${t}`, 'no such move');

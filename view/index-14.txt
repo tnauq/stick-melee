@@ -1,61 +1,259 @@
-function endCz(e) {
+function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
+// Start a match with the current settings. opts.countdown: frames of 3-2-1 (tests pass 0).
+function startMatch(opts = {}) {
+  gameMode = opts.mode || 'versus';
+  trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
+  show('p-save', gameMode === 'training'); show('p-load', gameMode === 'training');   // M3-REP-05b
+  show('p-step', gameMode === 'training');   // M3-REP-05c
+  show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;
+  show('p-di', gameMode === 'training'); training.di = 'cpu'; { const b = document.getElementById('p-di'); if (b) b.textContent = 'DI: cpu'; }   // M1-CPU-10b
+  show('p-oos', gameMode === 'training'); training.oos = 'none'; { const b = document.getElementById('p-oos'); if (b) b.textContent = 'OoS: none'; }   // M1-CPU-10c
+  show('p-rec', gameMode === 'training'); training.recover = 'none'; { const b = document.getElementById('p-rec'); if (b) b.textContent = 'Recover: none'; }   // M1-CPU-10e
+  show('p-tech', gameMode === 'training'); training.tech = 'cpu'; { const b = document.getElementById('p-tech'); if (b) b.textContent = 'Tech: cpu'; }   // M1-CPU-10a
+  show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d
+  Object.assign(settings, opts.settings || {});
+  setFighter(players[0], settings.p1); setFighter(players[1], settings.p2);
+  { const A = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0); players[0].alt = A[0]; players[1].alt = A[1]; }   // M2-COS-01
+  currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield';
+  MUSIC.start(currentStage);
+  restartMatch();
+  countdown = opts.countdown !== undefined ? opts.countdown : 180;
+  goShown = countdown === 0;
+  matchState = 'playing';
+  show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true);
+}
+function openMenu() {
+  matchState = 'menu'; refreshMenu();
+  MUSIC.start('title');
+  show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
+}
+// Training: put both players back at spawn, 0%, with no action, grab, attack or shield in progress.
+function trainingReset() {
+  players.forEach(p => { p.action = null; p.grabInfo = null; p.pending = null; p.helpless = false; p.shielding = false; p.shieldHP = 60;
+    p.intangible = 0; p.invincible = 0; p.hitstop = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.jumpsquat = 0; });
+  resetPositions();
+  players.forEach(p => { p.onGround = true; p.wasGround = true; p.landT = 0; p.lcancelT = 0; p.techT = 0; });   // reset from the air: actionable on the next frame
+  training.combo = 0; training.comboDmg = 0; training.adv = null;
+}
+let trainingStates = [null, null];   // M3-REP-05a (exact name): 2 training savestate slots (snapshot() objects)
+const SAVESTATE_KEYS = { KeyT: ['save', 0], KeyY: ['load', 0], KeyB: ['save', 1], KeyN: ['load', 1] };   // M3-REP-05a (exact name)
+function saveState(slot) {   // M3-REP-05a (exact name)
+  if (gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
+  trainingStates[slot] = snapshot(); return true;
+}
+function loadState(slot) {   // M3-REP-05a (exact name): the training options and the pause state stay as they are
+  const S = trainingStates[slot];
+  if (!S || gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
+  const ms = matchState, keep = { cpuMode: training.cpuMode, speed: training.speed, tech: training.tech, di: training.di, oos: training.oos, recover: training.recover };
+  restore(S); matchState = ms; Object.assign(training, keep); training.speedAcc = 0; return true;
+}
+function stepFrame() {   // M3-REP-05c (exact name): training frame advance: exactly one sim update while paused
+  if (gameMode !== 'training' || matchState !== 'paused') return false;
+  const sp = training.speed; training.speed = 1; matchState = 'playing';
+  update();
+  training.speed = sp; if (matchState === 'playing') matchState = 'paused';
+  show('pause', false); return true;   // the match stays paused; the menu hides so the step can be seen (Escape / the pause button resume)
+}
+function togglePause() {
+  if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
+  else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
+}
+function showOver() {
+  const two = isTwoP();
+  const humanP = players[1 - cpuSlot]; const win = two ? (players[0].stocks > 0 ? 'P1 WINS!' : 'P2 WINS!') : (humanP.stocks > 0 ? 'YOU WIN!' : 'CPU WINS');
+  $('over-title').textContent = win;
+  $('over-sub').textContent = `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
+  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (players.some(q => !isCpu(q))) { const w = players.filter(q => q.stocks > 0), l = players.find(q => q.stocks <= 0); if (w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
+  show('over', true); show('pausebtn', false);
+}
+const TAP = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button
+function bindTap(id, fn) {
+  const el = $(id); if (!el) return;
+  const go = e => { e.preventDefault(); SFX.unlock(); SFX.menu(); fn(); MUSIC.unlock(); refreshMenu(); saveSettings(); };
+  TAP[id] = go;
+  el.addEventListener('click', go); el.addEventListener('touchend', go, { passive: false });
+}
+bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); });
+bindTap('m-p2', () => { settings.p2 = cycle(FIGHTER_KEYS, settings.p2); });
+bindTap('m-a1', () => { cycleAlt(1); }); bindTap('m-a2', () => { cycleAlt(2); });   // M2-COS-01
+bindTap('m-players', () => { settings.players = settings.players === 2 ? 1 : 2; });
+bindTap('m-stage', () => { settings.stage = cycle(STAGE_KEYS, STAGES[settings.stage] ? settings.stage : 'battlefield'); });
+bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
+bindTap('m-blood', () => { settings.blood = !settings.blood; });
+// M2-ENG-01t: VOL_STEPS lives in src/data/menus.js
+bindTap('m-sound', () => { const v = cycle(VOL_STEPS, settings.sound ? settings.vol.sfx : 0); settings.vol.sfx = v; settings.sound = v > 0; });   // M3-AUD-04b: SFX bus volume; 0 = sound off
+bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
+bindTap('m-flash', () => { settings.flashes = cycle(['normal', 'reduced', 'off'], flashMode()); settings.reduceFlash = false; });   // M3-A11Y-02b: the old flag is replaced by the choice
+bindTap('m-shake', () => { settings.shake = cycle([100, 50, 0], settings.shake == null ? 100 : settings.shake); });
+bindTap('m-scene', () => { settings.flatStage = !settings.flatStage; if (!settings.flatStage) { scenery.q.i = 0; scenery.q.done = false; } });
+bindTap('m-look', () => { settings.look = cycle(['anime', 'vhs', 'clean'], settings.look || 'anime'); });
+bindTap('m-cam', () => { settings.fixedCam = !settings.fixedCam; });
+bindTap('m-hazards', () => { settings.hazards = !settings.hazards; });   // M2-STG-03c (bindTap refreshes the menu and saves)
+bindTap('m-items', () => { settings.items = cycle(Object.keys(ITEM_FREQ), settings.items || 'off'); });   // M2-ITM-00f
+bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
+bindTap('m-controls', () => { controlsOpen = true; bindCapture = null; show('menu', false); show('controls', true); refreshControls(); });
+BIND_ACTIONS.forEach(a => bindTap('c-' + a, () => { bindCapture = a; refreshControls(); }));
+bindTap('c-set', () => { bindSet = cycle(BIND_SETS, bindSet); bindCapture = null; refreshControls(); });
+bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindSet]; bindCapture = null; refreshControls(); });
+bindTap('c-shieldT', () => { settings.shieldToggle = !settings.shieldToggle; refreshControls(); });   // M3-A11Y-04d
+bindTap('c-chargeT', () => { settings.chargeToggle = !settings.chargeToggle; refreshControls(); });
+bindTap('c-autoLC', () => { settings.autoLCancel = !settings.autoLCancel; refreshControls(); });
+bindTap('c-quality', () => { settings.quality = cycle(['high', 'low', 'auto'], settings.quality); resize(); refreshControls(); });   // M3-ART-04b
+bindTap('c-paddz', () => { settings.padDeadzone = cycle([0.1, 0.15, 0.2, 0.25, 0.3], settings.padDeadzone ?? STICK.deadzone); refreshControls(); });   // M3-UI-08b
+function loadSaveText(text) {   // M3-SAVE-02b
+  if (!confirm('Replace your settings and records with this file?')) return false;
+  if (!importSave(text)) { $('c-warn').textContent = 'Not a Stick Melee save file'; return false; }
+  location.reload();
+  return true;
+}
+bindTap('c-save', () => {   // M3-SAVE-02b
+  const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'stick-melee-save.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+bindTap('c-load', () => { $('c-file').click(); });   // M3-SAVE-02b
+$('c-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) f.text().then(loadSaveText); e.target.value = ''; });   // M3-SAVE-02b
+bindTap('c-back', () => { controlsOpen = false; bindCapture = null; show('controls', false); show('menu', true); });
+bindTap('m-start', () => startMatch());
+bindTap('m-training', () => startMatch({ mode: 'training' }));
+bindTap('p-resume', () => togglePause());
+bindTap('p-restart', () => startMatch({ mode: gameMode }));
+bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
+bindTap('p-pct', () => {
+  if (gameMode !== 'training') return;
+  const cpu = players[cpuSlot];
+  let i = TRAINING_PCTS.indexOf(cpu.hp);
+  if (i < 0) i = 0;
+  cpu.hp = TRAINING_PCTS[(i + 1) % TRAINING_PCTS.length];
+  const btn = document.getElementById('p-pct');
+  if (btn) btn.textContent = 'CPU %: ' + cpu.hp;
+});
+bindTap('p-speed', () => {
+  if (gameMode !== 'training') return;
+  let i = TRAINING_SPEEDS.indexOf(training.speed);
+  if (i < 0) i = 0;
+  training.speed = TRAINING_SPEEDS[(i + 1) % TRAINING_SPEEDS.length];
+  training.speedAcc = 0;
+  const btn = document.getElementById('p-speed');
+  if (btn) btn.textContent = 'Speed: x' + training.speed;
+});
+bindTap('p-input', () => {   // M1-HUD-04d: training input display on / off (bindTap saves the settings)
+  settings.inputDisplay = !settings.inputDisplay;
+  const btn = document.getElementById('p-input');
+  if (btn) btn.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off');
+});
+bindTap('p-tech', () => {   // M1-CPU-10a
+  if (gameMode !== 'training') return;
+  training.tech = TRAINING_TECH[(TRAINING_TECH.indexOf(training.tech) + 1) % TRAINING_TECH.length];
+  const btn = document.getElementById('p-tech');
+  if (btn) btn.textContent = 'Tech: ' + training.tech;
+});
+bindTap('p-di', () => {   // M1-CPU-10b
+  if (gameMode !== 'training') return;
+  training.di = TRAINING_DI[(TRAINING_DI.indexOf(training.di) + 1) % TRAINING_DI.length];
+  const btn = document.getElementById('p-di');
+  if (btn) btn.textContent = 'DI: ' + training.di;
+});
+bindTap('p-oos', () => {   // M1-CPU-10c
+  if (gameMode !== 'training') return;
+  training.oos = TRAINING_OOS[(TRAINING_OOS.indexOf(training.oos) + 1) % TRAINING_OOS.length];
+  const btn = document.getElementById('p-oos');
+  if (btn) btn.textContent = 'OoS: ' + training.oos;
+});
+bindTap('p-rec', () => {   // M1-CPU-10e
+  if (gameMode !== 'training') return;
+  training.recover = TRAINING_RECOVER[(TRAINING_RECOVER.indexOf(training.recover) + 1) % TRAINING_RECOVER.length];
+  const btn = document.getElementById('p-rec');
+  if (btn) btn.textContent = 'Recover: ' + training.recover;
+});
+bindTap('p-cpumode', () => {
+  if (gameMode === 'training') {
+    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu', 'runaway'];
+    training.cpuMode = modes[(modes.indexOf(training.cpuMode) + 1) % modes.length];
+    $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
+  }
+});
+bindTap('p-save', () => { if (saveState(0)) togglePause(); });   // M3-REP-05b: slot 0, then resume
+bindTap('p-load', () => { if (loadState(0)) togglePause(); });   // M3-REP-05b
+bindTap('p-step', () => stepFrame());   // M3-REP-05c: one update, stays paused
+bindTap('p-menu', () => openMenu());
+bindTap('o-rematch', () => startMatch());
+bindTap('o-menu', () => openMenu());
+bindTap('pausebtn', () => togglePause());
+matchState = 'menu';
+refreshMenu();
+MUSIC.start('title');
+
+// Mobile controls
+const stick = document.getElementById('stick');
+const joy = document.getElementById('joystick');
+joy.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (joyId !== null) return;
+  const t = e.changedTouches[0];
+  joyId = t.identifier;
+  joyActive = true;
+  if (settings.touchStick === 'fixed') {
+    const r = joy.getBoundingClientRect();
+    joyOrigin = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+  } else {
+    joyOrigin = { x: t.clientX, y: t.clientY };
+  }
+}, { passive: false });
+joy.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (joyId === null) return;
+  let t = null;
+  for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === joyId) t = e.touches[i];
+  if (!t) return;
+  const dx = t.clientX - joyOrigin.x;
+  const dy = t.clientY - joyOrigin.y;
+  const R = settings.touchRadius || 48;
+  const dist = Math.min(R, Math.hypot(dx, dy));
+  const ang = Math.atan2(dy, dx);
+  const knob = dist * 48 / R;
+  stick.style.left = (36 + Math.cos(ang) * knob) + 'px';
+  stick.style.top = (36 + Math.sin(ang) * knob) + 'px';
+  joyDx = (dist / R) * Math.cos(ang);
+  joyDy = (dist / R) * Math.sin(ang);
+}, { passive: false });
+function endJoy(e) {
+  if (joyId === null) return;
+  for (let i = 0; i < e.changedTouches.length; i++) {
+    if (e.changedTouches[i].identifier === joyId) {
+      joyActive = false; joyId = null; joyDx = 0; joyDy = 0;
+      stick.style.left = '36px'; stick.style.top = '36px';
+    }
+  }
+}
+joy.addEventListener('touchend', endJoy, { passive: false });
+joy.addEventListener('touchcancel', endJoy, { passive: false });
+// C-stick zone
+const czone = document.getElementById('czone');
+let czId = null, czOrigin = null, czFired = false;
+czone.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (czId !== null) return;
+  const t = e.changedTouches[0];
+  czId = t.identifier;
+  czOrigin = { x: t.clientX, y: t.clientY };
+  czFired = false;
+}, { passive: false });
+czone.addEventListener('touchmove', e => {
   e.preventDefault();
   if (czId === null) return;
-  for (let i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === czId) {
-    czId = null; czOrigin = null; czFired = false; touch.cstickHold = null;
+  let t = null;
+  for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === czId) t = e.touches[i];
+  if (!t) return;
+  const dx = t.clientX - czOrigin.x, dy = t.clientY - czOrigin.y;
+  const d = Math.hypot(dx, dy);
+  if (d >= 24) {
+    touch.cstickHold = { x: dx / d, y: dy / d };
+    if (!czFired) { touch.cstickQ = { x: dx / d, y: dy / d }; czFired = true; }
+  } else {
+    touch.cstickHold = null;
   }
-}
-czone.addEventListener('touchend', endCz, { passive: false });
-czone.addEventListener('touchcancel', endCz, { passive: false });
-
-// Buttons only record state; update() samples it once per frame.
-function bindButton(id, onDown, onUp) {
-  const el = document.getElementById(id);
-  el.addEventListener('touchstart', e => { e.preventDefault(); onDown(); }, { passive: false });
-  if (onUp) {
-    el.addEventListener('touchend', e => { e.preventDefault(); onUp(); }, { passive: false });
-    el.addEventListener('touchcancel', () => onUp());
-  }
-}
-bindButton('attack', () => { touch.attackQueued = TOUCH_BUFFER + 1; touch.attack = true; }, () => { touch.attack = false; });
-bindButton('special', () => { touch.specialQueued = TOUCH_BUFFER + 1; touch.special = true; }, () => { touch.special = false; });
-bindButton('shield', () => { touch.shield = true; }, () => { touch.shield = false; });
-bindButton('zbtn', () => { touch.grab = true; }, () => { touch.grab = false; });
-bindButton('jbtn', () => { touch.jump = true; }, () => { touch.jump = false; });
-
-canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });
-
-const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight','Numpad0','Numpad1','Numpad2','Numpad3','Comma','Period','Slash','Semicolon','AltLeft','AltRight']);
-document.addEventListener('keydown', e => {
-  SFX.unlock(); MUSIC.unlock();
-  if (controlsOpen) {
-    if (!bindCapture && e.code !== 'Escape') { keys[e.code] = true; showKeyTest(); }   // M3-UI-08c: the keyboard tester sees held keys (not a key being captured, never Escape)
-    if (bindCapture && bindSet === 'pad') { if (e.code === 'Escape') { bindCapture = null; refreshControls(); } }   // M1-INP-02e: a pad row waits for a pad button; only Escape cancels
-    else if (bindCapture) { if (e.code !== 'Escape') { settings.bindings = settings.bindings || {}; settings.bindings[bindSet] = Object.assign({}, settings.bindings[bindSet], { [bindCapture]: [e.code] }); saveSettings(); } bindCapture = null; refreshControls(); }
-    else if (e.code === 'Escape') { controlsOpen = false; show('controls', false); show('menu', true); }
-    if (e.preventDefault) e.preventDefault(); return;
-  }
-  if (matchState === 'menu' && e.code === 'Enter') { startMatch(); return; }
-  if (matchState === "gameOver" && (e.code === 'KeyR' || e.code === 'Enter')) { startMatch(); return; }
-  if (e.code === 'Escape') { togglePause(); return; }
-  if (e.code === 'KeyR' && gameMode === 'training' && matchState === 'playing') {
-    trainingReset(); return;
-  }
-  if (gameMode === 'training' && !e.repeat && SAVESTATE_KEYS[e.code]) {   // M3-REP-05a
-    const [op, slot] = SAVESTATE_KEYS[e.code]; if (op === 'save') saveState(slot); else loadState(slot); return;
-  }
-  if (e.code === 'KeyF' && gameMode === 'training' && matchState === 'paused') { stepFrame(); return; }   // M3-REP-05c
-  if (e.code === 'KeyH' && !e.repeat) debugHitboxes = !debugHitboxes;
-  if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
-  keys[e.code] = true;
-  if (GAME_KEYS.has(e.code)) e.preventDefault();
-});
-document.addEventListener('keyup', e => { keys[e.code] = false; if (controlsOpen) showKeyTest(); });   // M3-UI-08c
-window.addEventListener('blur', () => {
-  for (let k in keys) keys[k] = false;
-  touch.shield = false; touch.attack = false; touch.special = false; touch.grab = false; touch.jump = false;
-});
-</script>
-</body>
-</html>
-
+}, { passive: false });

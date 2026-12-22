@@ -4,20 +4,21 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 
 | Chunk | index.html lines | Top-level declarations (name:line) |
 |---|---|---|
-| `index-01.txt` | 1-250 | canvas:188, ctx:189, msgEl:190, keys:192, joyActive:193, joyId:194, joyOrigin:195, joyDx:196, particles:197, shake:198, matchState:199, suddenDeathOn:200, cssW:202, cpuEnabled:203, cpuSlot:204, isCpu:205, actionable:206, gameMode:207, training:208, frame:210, touch:212, TOUCH_BUFFER:213, resize:215, FIGHTER_KEYS:234, setFighter:235, addOverride:236, dropOverride:237, VIEW:239, stageView:240, getCamera:241 |
-| `index-02.txt` | 251-520 | VERSION:251, STAGE_KEYS:253, currentStage:254, stageForm:260, getPlatforms:261, platforms:268, blastZone:271, players:278, PLAYER_INIT:282, STATES:283, deriveState:285, resetPositions:305, JAB_END:317, activeHitboxes:319, moveBoxes:335, heavyShift:336, heavyOf:341, atkData:348, fxSeed:365, spawnParticles:366, clampE:385, poseViewer:386, POSE_VIEW_LIST:387, armTarget:390, kitPose:431, updateArms:436, armJoints:447, shade:453, drawArm:459, clampK:478, isCrouched:483, isCrawling:486, isLowProfile:488, bodyPose:491 |
-| `index-03.txt` | 521-824 | solveLeg:521, plantFoot:532, legTarget:540, updateLegs:600, handWorld:618, weaponLine:626, weaponAt:632, updateTrail:634, legJoints:654, drawLeg:660, feetWorld:675, debugHitboxes:684, footWorld:685, headWorld:686, hurtCapsule:688, circleHitsCapsule:694, capsulesTouch:700, drawHurtboxes:726, SPECIAL_MOVES:743, ease:744, actionPose:745 |
-| `index-04.txt` | 825-1086 | hitlagShake:825, drawStick:830, REACH:920, STEP_IN:921, hitCircle:922, hitCircleList:927, hitTest:932, targetOK:935, commandGrab:936, applyDI:950, hitlagNudge:968, applyASDI:977, pushStale:1009, hitEvents:1012, queueHit:1013, projectiles:1014, spawnProjectile:1016, projGround:1023, stepProjectiles:1034, projectileClashes:1038, projHitter:1055, projectileClanks:1060, projectileHits:1071 |
-| `index-05.txt` | 1087-1347 | throwItem:1087, heldItem:1096, items:1098, spawnItem:1099, itemBlast:1104, useItem:1108, stepMines:1113, stepItems:1117, KO_CREDIT_FRAMES:1131, creditHit:1132, applyHit:1133, startAttack:1276, pickVariant:1295, specialOf:1300, simApi:1301, mkInState:1305, inState:1307, isTwoP:1310, activeKeymap:1312, bindingConflicts:1319, bindSet:1330, refreshControls:1331 |
-| `index-06.txt` | 1348-1799 | sampleP1Input:1348, chargeStoreStart:1477, endAttack:1483, atkRoute:1485, runs:1486, chooseAttack:1487, jabEnd:1523, airJumpVel:1524, airJump:1530, wallJump:1531, controlPlayer:1535 |
-| `index-07.txt` | 1800-2059 | shieldLight:1800, shieldRadius:1801, shieldCentre:1803, shieldPoked:1810, GROUND_ONLY_ACTIONS:1818, SPECIAL_COLOR:1820, SLIDE_HIT:1821, effects:1822, actionData:1824, endShield:1826, startAction:1827, isIntangible:1831, otherPlayer:1837, ledgeSide:1838, throwData:1840, releaseGrab:1841, shieldBreak:1849, stepAction:1857, endHitstun:2001, onLand:2002 |
-| `index-08.txt` | 2060-2341 | endLedge:2060, ledgeOptions:2061, actionInput:2087, SAVE_KEYS:2125, SETTINGS_DEFAULTS:2126, settings:2127, PAD_LAYOUT_KEYS:2130, activePadMap:2132, sanitizeSettings:2133, padLayout:2188, autoQ:2189, lowQuality:2190, qualityTick:2191, flashMode:2198, saveSettings:2199, exportSave:2200, importSave:2206, SAVE_STATS:2225, sanitizeSave:2226, saveData:2237, writeSave:2239, PROFILE_MAX:2240, sanitizeProfiles:2241, profiles:2251, writeProfiles:2253, mulberry32:2256, cpuRng:2257, cpuRand:2258, cpuOosGrab:2259, cpuLevelNum:2270, cpuLv:2274, AUDIO:2282, MUSIC:2301 |
-| `index-09.txt` | 2342-2746 | SFX:2342, blood:2392, MAX_DECALS:2394, spawnBlood:2395, updateBlood:2404, drawBlood:2419, screenFlash:2425, IMPACT_KB:2426, koEffects:2427, RESPAWN_POINTS:2438, respawn:2439, suddenDeathMsgT:2458, suddenDeath:2459, simEvents:2466, PRESENT:2467, emit:2468, presentEvents:2470, cpuBlankInput:2487, cpuStick:2488, CPU_REACH:2490, cpuReach:2491, cpuFloor:2502, cpuPick:2503, cpuB:2517, cpuPress:2518, cpuThink:2522 |
-| `index-10.txt` | 2747-3063 | clankCheck:2747, stepPlatforms:2785, stepWind:2796, wreckingBall:2802, hazardHits:2808, simStep:2813 |
-| `index-11.txt` | 3064-3403 | backdrop:3064, scenery:3065, follow:3066, resetFollow:3067, stepFollow:3068, viewCamera:3073, drawScenery:3079, scoreboard:3100, drawOffscreen:3110, DOLL_MOVES:3120, dolls:3121, previewStage:3123, stepDolls:3128, flairs:3136, flairOf:3137, palette:3138, moodOf:3139, puff:3144, stepFlair:3145, drawPuffs:3162, drawAura:3167, shownProps:3171, menuCamera:3176, drawDolls:3181, drawStar:3183, edgeBlast:3189, drawEffects:3194, drawTrail:3224, drawHandFx:3235, pctColor:3255, HUD_FACE:3260, drawHudPanel:3261, goFlash:3278, matchFrames:3280, update:3282, fmtClock:3284, drawClock:3291, render:3306 |
-| `index-12.txt` | 3404-3655 | snapshot:3404, restore:3415, SNAP_RING:3425, snapRing:3426, snapHead:3427, copyInto:3428, snapshotRing:3449, restoreFrom:3468, restartMatch:3483, lastTime:3502, goShown:3503, accumulator:3504, MAX_STEPS_PER_FRAME:3505, step:3507, prevStart:3508, padTestText:3509, keyTestText:3517, showKeyTest:3521, pollPadButtons:3522, menuSel:3582, menuItems:3583, markMenuSel:3587, loop:3593, isTouch:3621, padConnected:3622, show:3635, refreshMenu:3636 |
-| `index-13.txt` | 3656-3912 | cycle:3656, startMatch:3658, openMenu:3679, trainingReset:3685, trainingStates:3692, SAVESTATE_KEYS:3693, saveState:3694, loadState:3698, stepFrame:3704, togglePause:3711, showOver:3715, TAP:3723, bindTap:3724, loadSaveText:3756, stick:3844, joy:3845, endJoy:3876, czone:3888, czId:3889 |
-| `index-14.txt` | 3913-3973 | endCz:3913, bindButton:3924, GAME_KEYS:3940 |
+| `index-01.txt` | 1-251 | canvas:189, ctx:190, msgEl:191, keys:193, joyActive:194, joyId:195, joyOrigin:196, joyDx:197, particles:198, shake:199, matchState:200, suddenDeathOn:201, cssW:203, cpuEnabled:204, cpuSlot:205, isCpu:206, actionable:207, gameMode:208, training:209, frame:211, touch:213, TOUCH_BUFFER:214, resize:216, FIGHTER_KEYS:235, setFighter:236, addOverride:237, dropOverride:238, VIEW:240, stageView:241, getCamera:242 |
+| `index-02.txt` | 252-522 | VERSION:252, STAGE_KEYS:254, currentStage:255, stageForm:261, getPlatforms:262, platforms:269, blastZone:272, players:279, PLAYER_INIT:283, STATES:284, deriveState:286, resetPositions:306, JAB_END:318, activeHitboxes:320, moveBoxes:337, heavyShift:338, heavyOf:343, atkData:350, fxSeed:367, spawnParticles:368, clampE:387, poseViewer:388, POSE_VIEW_LIST:389, armTarget:392, kitPose:433, updateArms:438, armJoints:449, shade:455, drawArm:461, clampK:480, isCrouched:485, isCrawling:488, isLowProfile:490, bodyPose:493 |
+| `index-03.txt` | 523-838 | solveLeg:523, plantFoot:534, legTarget:542, updateLegs:602, sized:620, ballBody:622, ballPoint:623, handWorld:625, weaponAngle:634, weaponLen:635, weaponLine:636, weaponAt:641, updateTrail:643, legJoints:663, drawLeg:669, feetWorld:684, debugHitboxes:694, footWorld:695, headWorld:696, hurtCapsule:698, bodyCapsule:701, circleHitsCapsule:708, capsulesTouch:714, drawHurtboxes:740, SPECIAL_MOVES:757, ease:758, actionPose:759 |
+| `index-04.txt` | 839-1097 | hitlagShake:839, altOf:845, bodyColor:846, pickAlts:847, drawMarker:848, drawStick:849, drawBody:853, REACH:947, STEP_IN:948, hitCircle:949, hitCircleList:954, hitTest:959, targetOK:962, commandGrab:963, applyDI:977, hitlagNudge:995, applyASDI:1004, pushStale:1036, hitEvents:1039, queueHit:1040, projectiles:1041, spawnProjectile:1043, projGround:1050, stepProjectiles:1061, projectileClashes:1065, projHitter:1082, projectileClanks:1087 |
+| `index-05.txt` | 1098-1355 | projectileHits:1098, throwItem:1115, holdsTool:1126, syncTools:1127, drawnItem:1128, openItem:1132, fireSling:1138, stepSlides:1142, touchItems:1147, hitItems:1150, walkItem:1154, stepCritter:1160, heldItem:1169, items:1171, spawnItem:1172, itemBlast:1178, useItem:1182, stepMines:1188, stepItems:1192, KO_CREDIT_FRAMES:1210, creditHit:1211, applyHit:1212 |
+| `index-06.txt` | 1356-1609 | startAttack:1356, pickVariant:1375, specialOf:1380, simApi:1381, mkInState:1385, inState:1387, isTwoP:1390, activeKeymap:1392, bindingConflicts:1399, bindSet:1410, refreshControls:1411, sampleP1Input:1428, chargeStoreStart:1557, endAttack:1563, atkRoute:1565, runs:1566, chooseAttack:1567, jabEnd:1603, airJumpVel:1604 |
+| `index-07.txt` | 1610-1881 | featherJump:1610, airJump:1611, wallJump:1612, controlPlayer:1616 |
+| `index-08.txt` | 1882-2141 | shieldLight:1882, shieldRadius:1883, shieldCentre:1885, shieldPoked:1892, GROUND_ONLY_ACTIONS:1900, SPECIAL_COLOR:1902, SLIDE_HIT:1903, effects:1904, actionData:1906, endShield:1908, startAction:1909, isIntangible:1913, otherPlayer:1919, ledgeSide:1920, throwData:1922, releaseGrab:1923, shieldBreak:1931, stepAction:1939, endHitstun:2083, onLand:2084 |
+| `index-09.txt` | 2142-2424 | endLedge:2142, ledgeOptions:2143, actionInput:2169, SAVE_KEYS:2207, SETTINGS_DEFAULTS:2208, settings:2209, PAD_LAYOUT_KEYS:2212, activePadMap:2214, sanitizeSettings:2215, padLayout:2271, autoQ:2272, lowQuality:2273, qualityTick:2274, flashMode:2281, saveSettings:2282, exportSave:2283, importSave:2289, SAVE_STATS:2308, sanitizeSave:2309, saveData:2320, writeSave:2322, PROFILE_MAX:2323, sanitizeProfiles:2324, profiles:2334, writeProfiles:2336, mulberry32:2339, cpuRng:2340, cpuRand:2341, cpuOosGrab:2342, cpuLevelNum:2353, cpuLv:2357, AUDIO:2365, MUSIC:2384 |
+| `index-10.txt` | 2425-2860 | SFX:2425, blood:2475, MAX_DECALS:2477, spawnBlood:2478, updateBlood:2487, drawBlood:2502, screenFlash:2508, IMPACT_KB:2509, koEffects:2510, RESPAWN_POINTS:2521, respawn:2522, suddenDeathMsgT:2541, suddenDeath:2542, simEvents:2549, PRESENT:2550, emit:2551, presentEvents:2553, cpuBlankInput:2570, cpuStick:2571, CPU_REACH:2573, cpuReach:2574, STUCK:2585, cpuStuck:2586, cpuFloor:2587, cpuPick:2588, cpuB:2603, cpuPress:2604, cpuWants:2608, cpuItem:2612, cpuThink:2629 |
+| `index-11.txt` | 2861-3177 | clankCheck:2861, stepPlatforms:2899, stepWind:2910, wreckingBall:2916, hazardHits:2922, simStep:2927 |
+| `index-12.txt` | 3178-3523 | backdrop:3178, scenery:3179, follow:3180, resetFollow:3181, stepFollow:3182, viewCamera:3187, drawScenery:3193, scoreboard:3214, drawOffscreen:3224, DOLL_MOVES:3234, dolls:3235, previewStage:3237, stepDolls:3243, flairs:3251, flairOf:3252, palette:3253, moodOf:3254, puff:3259, stepFlair:3260, drawPuffs:3277, drawAura:3282, drawShots:3286, shownProps:3290, menuCamera:3296, drawDolls:3301, drawStar:3303, edgeBlast:3309, drawEffects:3314, drawTrail:3344, drawHandFx:3355, pctColor:3375, HUD_FACE:3380, drawHudPanel:3381, goFlash:3398, matchFrames:3400, update:3402, fmtClock:3404, drawClock:3411, render:3426 |
+| `index-13.txt` | 3524-3779 | snapshot:3524, restore:3535, SNAP_RING:3545, snapRing:3546, snapHead:3547, copyInto:3548, snapshotRing:3569, restoreFrom:3588, restartMatch:3603, lastTime:3622, goShown:3623, accumulator:3624, MAX_STEPS_PER_FRAME:3625, step:3627, prevStart:3628, padTestText:3629, keyTestText:3637, showKeyTest:3641, pollPadButtons:3642, menuSel:3704, menuItems:3705, markMenuSel:3709, loop:3715, isTouch:3743, padConnected:3744, show:3757, cycleAlt:3758, refreshMenu:3759 |
+| `index-14.txt` | 3780-4038 | cycle:3780, startMatch:3782, openMenu:3804, trainingReset:3810, trainingStates:3817, SAVESTATE_KEYS:3818, saveState:3819, loadState:3823, stepFrame:3829, togglePause:3836, showOver:3840, TAP:3848, bindTap:3849, loadSaveText:3882, stick:3970, joy:3971, endJoy:4002, czone:4014, czId:4015 |
+| `index-15.txt` | 4039-4099 | endCz:4039, bindButton:4050, GAME_KEYS:4066 |
 
 ## `src/data/actions.js` (41 lines; edit it with a `FILE: src/data/actions.js` line, edits/README.md)
 
@@ -49,11 +50,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-data-cpu-dice-01.txt` | 1-9 | CPU_OOS:1, CPU_WDOOS:2, CPU_TECHCHASE:3, CPU_LCANCEL:4, COMBO_DI_KB:5, CPU_EDGEAIR:6, LEDGE_COVER_X:7, CPU_LPUNISH:8 |
 
-## `src/data/cpu-picks.js` (13 lines; edit it with a `FILE: src/data/cpu-picks.js` line, edits/README.md)
+## `src/data/cpu-picks.js` (14 lines; edit it with a `FILE: src/data/cpu-picks.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-data-cpu-picks-01.txt` | 1-13 | CPU_EYE:2, CPU_COMBO:3, CPU_OUT:4, CPU_READ:5, CPU_PRESS:7, CPU_GROUND:12 |
+| `src-data-cpu-picks-01.txt` | 1-14 | CPU_EYE:2, CPU_COMBO:3, CPU_OUT:4, CPU_READ:5, CPU_FETCH:6, CPU_PRESS:8, CPU_GROUND:13 |
 
 ## `src/data/cpu.js` (36 lines; edit it with a `FILE: src/data/cpu.js` line, edits/README.md)
 
@@ -61,11 +62,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-data-cpu-01.txt` | 1-36 | CPU_LEVELS:1, CPU_DD:6, CPU_ANCHORS:7, CPU_LEVELS10:14, CPU_HOG:15, CPU_DTCOMBO:16 |
 
-## `src/data/fighters.js` (9 lines; edit it with a `FILE: src/data/fighters.js` line, edits/README.md)
+## `src/data/fighters.js` (10 lines; edit it with a `FILE: src/data/fighters.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-data-fighters-01.txt` | 1-9 | FIGHTERS:8 |
+| `src-data-fighters-01.txt` | 1-10 | FIGHTERS:9 |
 
 ## `src/data/fx.js` (4 lines; edit it with a `FILE: src/data/fx.js` line, edits/README.md)
 
@@ -84,6 +85,12 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
 | `src-data-input-01.txt` | 1-16 | KEYMAP_1P:1, KEYMAPS_2P:4, PAD_LAYOUTS:9, BIND_ACTIONS:13, BIND_SETS:14, PAD_BIND_ACTIONS:15 |
+
+## `src/data/item-kinds.js` (63 lines; edit it with a `FILE: src/data/item-kinds.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-data-item-kinds-01.txt` | 1-63 | ITEM_KINDS:24, ITEM_WEIGHT:31, ITEM_CONTAINERS:32, ITEM_BOOM:33, ITEM_SIZE:34, ITEM_LOOT_MAX:38, SWING:41, across:42, over:43, swing:44, smash:45, shot:46, tagged:48, ITEM_TOOLS:49, GRIP:58, PEBBLE:61, FAN_LIMIT:62 |
 
 ## `src/data/items.js` (16 lines; edit it with a `FILE: src/data/items.js` line, edits/README.md)
 
@@ -133,35 +140,41 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-data-training-01.txt` | 1-6 | TRAINING_PCTS:1, TRAINING_RECOVER:2, TRAINING_OOS:3, TRAINING_DI:4, TRAINING_TECH:5 |
 
-## `src/fighters/blade.js` (67 lines; edit it with a `FILE: src/fighters/blade.js` line, edits/README.md)
+## `src/fighters/blade.js` (71 lines; edit it with a `FILE: src/fighters/blade.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-fighters-blade-01.txt` | 1-67 | BLADE_IDLE:3, bladeCuts:5, KIT_BLADE:6 |
+| `src-fighters-blade-01.txt` | 1-71 | BLADE_IDLE:3, bladeCuts:5, KIT_BLADE:6 |
 
-## `src/fighters/brick.js` (52 lines; edit it with a `FILE: src/fighters/brick.js` line, edits/README.md)
-
-| Chunk | lines | Top-level declarations (name:line) |
-|---|---|---|
-| `src-fighters-brick-01.txt` | 1-52 | BRICK_IDLE:3, KIT_BRICK:4 |
-
-## `src/fighters/stick.js` (42 lines; edit it with a `FILE: src/fighters/stick.js` line, edits/README.md)
+## `src/fighters/brick.js` (56 lines; edit it with a `FILE: src/fighters/brick.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-fighters-stick-01.txt` | 1-42 | STICK_IDLE:3, KIT_STICK:4 |
+| `src-fighters-brick-01.txt` | 1-56 | BRICK_IDLE:3, KIT_BRICK:4 |
 
-## `src/fighters/volt.js` (67 lines; edit it with a `FILE: src/fighters/volt.js` line, edits/README.md)
-
-| Chunk | lines | Top-level declarations (name:line) |
-|---|---|---|
-| `src-fighters-volt-01.txt` | 1-67 | VOLT_IDLE:4, VOLT:5 |
-
-## `src/fighters/zip.js` (57 lines; edit it with a `FILE: src/fighters/zip.js` line, edits/README.md)
+## `src/fighters/puff.js` (58 lines; edit it with a `FILE: src/fighters/puff.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-fighters-zip-01.txt` | 1-57 | ZIP_IDLE:3, KIT_ZIP:4 |
+| `src-fighters-puff-01.txt` | 1-58 | PUFF_IDLE:3, KIT_PUFF:4 |
+
+## `src/fighters/stick.js` (46 lines; edit it with a `FILE: src/fighters/stick.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-fighters-stick-01.txt` | 1-46 | STICK_IDLE:3, KIT_STICK:4 |
+
+## `src/fighters/volt.js` (71 lines; edit it with a `FILE: src/fighters/volt.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-fighters-volt-01.txt` | 1-71 | VOLT_IDLE:4, VOLT:5 |
+
+## `src/fighters/zip.js` (61 lines; edit it with a `FILE: src/fighters/zip.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-fighters-zip-01.txt` | 1-61 | ZIP_IDLE:3, KIT_ZIP:4 |
 
 ## `src/render/backdrop.js` (271 lines; edit it with a `FILE: src/render/backdrop.js` line, edits/README.md)
 
@@ -176,11 +189,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-render-camera-01.txt` | 1-28 | FOLLOW:4, fitHeight:11, followTarget:13, followStep:23 |
 
-## `src/render/fighters.js` (153 lines; edit it with a `FILE: src/render/fighters.js` line, edits/README.md)
+## `src/render/fighters.js` (190 lines; edit it with a `FILE: src/render/fighters.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-render-fighters-01.txt` | 1-153 | INK:5, FI:6, fiLimb:14, fiPoly:19, fiInked:21, fiZig:25, fiWeapon:31, fiArm:38, fiLeg:46, fiEyes:54, fiMouth:64, drawHead:70, drawFighter:107, ribbonStep:127, ribbonDraw:132, drawBurst:137, drawShine:142, drawDart:149 |
+| `src-render-fighters-01.txt` | 1-190 | INK:6, mix:8, clothOf:9, fiSil:14, FI:15, fiLimb:24, fiPoly:29, fiInked:31, fiZig:35, fiWeapon:41, fiArm:52, fiLeg:60, fiEyes:68, fiMouth:78, fiBall:85, drawHead:97, fiBallLimb:136, drawFighter:143, ribbonStep:164, ribbonDraw:169, drawBurst:174, drawShine:179, drawDart:186 |
 
 ## `src/render/mesh.js` (134 lines; edit it with a `FILE: src/render/mesh.js` line, edits/README.md)
 
@@ -188,11 +201,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-render-mesh-01.txt` | 1-134 | MESH_STRIDE:5, ANIM:6, linColor:8, mixColor:13, matIdentity:16, matMul:17, matPlace:23, matPerspective:29, matOrtho:33, matLookAt:36, meshBuilder:44 |
 
-## `src/render/props.js` (60 lines; edit it with a `FILE: src/render/props.js` line, edits/README.md)
+## `src/render/props.js` (116 lines; edit it with a `FILE: src/render/props.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-render-props-01.txt` | 1-60 | ITEM_MODELS:5, itemPose:37, itemIcon:47, ITEM_GLOW:58, propTint:59 |
+| `src-render-props-01.txt` | 1-116 | ITEM_MODELS:5, LIVELY:70, itemPose:74, itemIcon:87, ITEM_GLOW:114, propTint:115 |
 
 ## `src/render/scenes.js` (319 lines; edit it with a `FILE: src/render/scenes.js` line, edits/README.md)
 
@@ -213,17 +226,17 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-sim-hit-01.txt` | 1-25 | meleeKB:3, setKB:6, hitlagFrames:9, staledDamage:15, sleepFrames:21, buryFrames:22, freezeFrames:23, stunFrames:24 |
 
-## `src/sim/kit.js` (83 lines; edit it with a `FILE: src/sim/kit.js` line, edits/README.md)
+## `src/sim/kit.js` (92 lines; edit it with a `FILE: src/sim/kit.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-sim-kit-01.txt` | 1-83 | kitMove:5, kitBoxes:7, ownMove:10, kitStats:17, boxLive:22, poseAt:24, resolveKit:32, kitErrors:39 |
+| `src-sim-kit-01.txt` | 1-92 | kitMove:5, kitBoxes:7, OVERRIDES:11, overSet:12, ownMove:13, kitStats:20, boxLive:25, poseAt:27, ballEnd:36, resolveKit:38, kitErrors:45 |
 
-## `src/sim/specials.js` (127 lines; edit it with a `FILE: src/sim/specials.js` line, edits/README.md)
+## `src/sim/specials.js` (160 lines; edit it with a `FILE: src/sim/specials.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-sim-specials-01.txt` | 1-127 | SPECIAL_DEFAULT:8, aim16:11, SPECIALS:17 |
+| `src-sim-specials-01.txt` | 1-160 | SPECIAL_DEFAULT:8, aim16:11, SPECIALS:17 |
 
 ## `src/sim/stage.js` (5 lines; edit it with a `FILE: src/sim/stage.js` line, edits/README.md)
 

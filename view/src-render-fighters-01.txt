@@ -1,12 +1,22 @@
 // The fighters' drawing: inked, tapered limbs over the same joints the sim uses (hitboxes come from the joints, so nothing here moves one).
-// Each look has its own silhouette: Stick = spiky mullet and headband, Brick = flat-top, spiked shoulder pad and slab fists, Zip = visor, fin and scarf, Volt = a jagged bolt of hair, a mask and lightning seams, Blade = swept fringe, circlet, collar and cape.
+// Each look has its own silhouette: Stick = spiky mullet and headband, Brick = flat-top, spiked shoulder pad and slab fists, Zip = visor, fin and scarf, Volt = a jagged bolt of hair, a mask and lightning seams, Blade = swept fringe, circlet, collar and cape, Puff = a tied balloon with a sash, mittens and boots.
 // Everything is drawn in the fighter's own frame (facing right, hips at 0, 0); the caller sets position, lean and facing.
-// F = { look, head (radius), headY, shoulderY, nArm, fArm { ex, ey, hx, hy }, nLeg, fLeg { kx, ky, fx, fy }, col, far, dark, ink, rim, rimX, rimY, mood, t, sil (one flat colour) }
+// F = { look, head (radius), headY, shoulderY, nArm, fArm { ex, ey, hx, hy }, nLeg, fLeg { kx, ky, fx, fy }, col, far, dark, ink, rim, rimX, rimY, mood, t, cl (accessory colours, clothOf), sil (one flat colour), grow }
+import { ballEnd } from '../sim/kit.js';
 export const INK = '#0b0e22', CLOTH = { band: '#fff3d6', bandShade: '#d9b88c', scarf: '#ffd23f', scarfShade: '#d08a1e', steel: '#c9d2e8', steelShade: '#77809f', volt: '#f6ff7a', voltShade: '#a9b51f', cape: '#7a4de0', capeShade: '#4a2a9c', gold: '#ffcf5a', goldShade: '#b97f1e' };
+// Accessory colours: CLOTH, or an alternate outfit's one colour on whatever the look wears (band, scarf, cape, steel ...).
+const mix = (hex, f) => '#' + [1, 3, 5].map(i => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * f)).toString(16).padStart(2, '0')).join(''), outfits = {};
+export function clothOf(c) {
+  if (!c) return CLOTH; if (outfits[c]) return outfits[c]; const d = mix(c, 0.66), o = outfits[c] = Object.assign({}, CLOTH);
+  for (const k of ['band', 'scarf', 'steel', 'volt', 'cape']) { o[k] = c; o[k + 'Shade'] = d; } return o;
+}
+// One flat colour; F.grow = how far it reaches past the drawing (the player's outline around an alternate outfit).
+function fiSil(c, F) { c.fillStyle = F.sil; c.fill(); if (F.grow) { c.strokeStyle = F.sil; c.lineWidth = F.grow * 2; c.stroke(); } }
 const FI = {
   round:  { arm: [5.4, 4.4, 5], leg: [7, 5.4, 5], chest: 7.2, waist: 4.4, fist: 5, foot: 9.5 },
   square: { arm: [9.5, 8, 9.5], leg: [10.5, 8.6, 10], chest: 12.5, waist: 8.6, fist: 8, foot: 13 },
   bolt:   { arm: [4.8, 3.4, 4], leg: [6.8, 4.4, 3.6], chest: 6.6, waist: 3.4, fist: 4.6, foot: 11 },
+  ball:   { arm: [7, 6.4, 6], leg: [7.6, 7, 6.6], chest: 0, waist: 0, fist: 6.6, foot: 12 },
   cape:   { arm: [5, 3.8, 4.4], leg: [6.6, 4.8, 4.2], chest: 6.8, waist: 4, fist: 4.6, foot: 10 },
   scarf:  { arm: [4, 3.2, 3.6], leg: [5.8, 4, 3], chest: 5.6, waist: 3.2, fist: 3.8, foot: 10.5 },
 };
@@ -19,28 +29,32 @@ function fiLimb(c, p, w, dx = 0, dy = 0) {
 function fiPoly(c, pts) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); }
 // Ink line first, then the flat colour, then the lit side as a thinner copy pushed towards the light.
 function fiInked(c, F, path, fill, lit, w = 3) {
-  path(0, 0, 1); if (F.sil) { c.fillStyle = F.sil; c.fill(); return; }
+  path(0, 0, 1); if (F.sil) { fiSil(c, F); return; }
   c.strokeStyle = F.ink; c.lineWidth = w; c.stroke(); c.fillStyle = fill; c.fill(); if (lit) { path(F.rimX * 0.9, F.rimY * 0.9, 0.56); c.fillStyle = lit; c.fill(); }
 }
 function fiZig(c, F, a, b, w, n = 5) {   // a lightning seam from a to b
   if (F.sil) return; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; c.beginPath();
   for (let i = 0; i <= n; i++) { const k = i / n, z = i === 0 || i === n ? 0 : (i % 2 ? w : -w); c.lineTo(a[0] + (b[0] - a[0]) * k + nx * z, a[1] + (b[1] - a[1]) * k + ny * z); }
-  c.lineJoin = 'miter'; c.strokeStyle = F.ink; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = CLOTH.volt; c.lineWidth = 1.7; c.stroke(); c.lineJoin = 'round';
+  c.lineJoin = 'miter'; c.strokeStyle = F.ink; c.lineWidth = 3.4; c.stroke(); c.strokeStyle = F.cl.volt; c.lineWidth = 1.7; c.stroke(); c.lineJoin = 'round';
 }
 // The weapon in the near hand (ROADMAP M2-ENG-09): F.weapon = { a (its direction, the arms' angle convention), len, grip, style }. The sim's hitboxes sit on this very line.
-function fiWeapon(c, F) {
-  const W = F.weapon; if (!W) return; const L = W.len * (1 - W.grip), B = -W.len * W.grip; c.save(); c.translate(F.nArm.hx, F.shoulderY + F.nArm.hy); c.rotate(Math.atan2(Math.cos(W.a), Math.sin(W.a))); c.lineJoin = 'miter';
-  const part = (pts, fill, lit) => { fiPoly(c, pts); if (F.sil) { c.fillStyle = F.sil; c.fill(); return; } c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = fill; c.fill(); if (lit) { fiPoly(c, lit[0]); c.fillStyle = lit[1]; c.fill(); } };
-  if (W.style === 'staff') { part([[B, -2.4], [L, -2.4], [L, 2.4], [B, 2.4]], '#8a5a34', [[[B, -2.4], [L, -2.4], [L, -0.6], [B, -0.6]], '#b98350']); for (const [x, d] of [[B, -1], [L, 1]]) part([[x - 9 * d, -4], [x, -4], [x + 5 * d, 0], [x, 4], [x - 9 * d, 4]], CLOTH.steelShade, [[[x - 9 * d, -4], [x, -4], [x + 5 * d, 0], [x - 9 * d, 0]], CLOTH.steel]); }
-  else { part([[-11, -1.8], [4, -1.8], [4, 1.8], [-11, 1.8]], CLOTH.goldShade); part([[3, -8], [7, -8], [7, 8], [3, 8]], CLOTH.goldShade, [[[3, -8], [7, -8], [7, 0], [3, 0]], CLOTH.gold]); part([[7, -3.6], [L - 9, -2.8], [L, 0], [L - 9, 2.8], [7, 3.6]], CLOTH.steelShade, [[[7, -3.6], [L - 9, -2.8], [L, 0], [7, 0]], '#f2f6ff']); }
+function fiWeapon(c, F, at) {   // at = [x, y] of the hand if it is not the usual arm's (round fighters)
+  const W = F.weapon; if (!W) return; const L = W.len * (1 - W.grip), B = -W.len * W.grip; c.save(); if (at) c.translate(at[0], at[1]); else c.translate(F.nArm.hx, F.shoulderY + F.nArm.hy); c.rotate(Math.atan2(Math.cos(W.a), Math.sin(W.a))); c.lineJoin = 'miter';
+  const part = (pts, fill, lit) => { fiPoly(c, pts); if (F.sil) { fiSil(c, F); return; } c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = fill; c.fill(); if (lit) { fiPoly(c, lit[0]); c.fillStyle = lit[1]; c.fill(); } };
+  if (W.style === 'bat') { part([[B, -2], [L * 0.34, -2.4], [L * 0.6, -4.6], [L - 2, -5.4], [L, -3], [L, 3], [L - 2, 5.4], [L * 0.6, 4.6], [L * 0.34, 2.4], [B, 2]], '#9aa3bd', [[[L * 0.3, -2], [L * 0.6, -4], [L - 3, -4.8], [L - 3, -0.8], [L * 0.3, -0.4]], '#eef2ff']); part([[B - 2, -3], [B + 11, -2.4], [B + 11, 2.4], [B - 2, 3]], '#e8243f', [[[B - 1, -2.4], [B + 11, -2], [B + 11, -0.4], [B - 1, -0.4]], '#ff7a6a']); }
+  else if (W.style === 'neon') { if (!F.sil) { c.save(); c.globalAlpha *= 0.32; c.fillStyle = '#ff4fd8'; c.beginPath(); c.ellipse(L * 0.55, 0, L * 0.56, 11, 0, 0, Math.PI * 2); c.fill(); c.restore(); } part([[8, -4], [L - 3, -4], [L, 0], [L - 3, 4], [8, 4]], '#ff4fd8', [[[9, -2], [L - 4, -2], [L - 2, 0], [L - 4, 1.4], [9, 1.4]], '#fff0fb']); part([[-7, -3.4], [8, -4.4], [8, 4.4], [-7, 3.4]], '#3a4166', [[[-6, -2.6], [8, -3.4], [8, -0.6], [-6, -0.6]], '#8f98b8']); }
+  else if (W.style === 'fan') { const n = 7, R = L, rib = []; for (let i = 0; i <= n; i++) { const a = (i / n - 0.5) * 1.9; rib.push([Math.cos(a) * R * (i % 2 ? 0.94 : 1), Math.sin(a) * R * (i % 2 ? 0.94 : 1)]); } part([[2, -1.5], ...rib, [2, 1.5]], '#fff3d6', [[[4, -1], ...rib.slice(0, 5), [4, 1]], '#ffffff']); if (!F.sil) { c.strokeStyle = '#e8243f'; c.lineWidth = 1.6; c.beginPath(); for (const [x, y] of rib) { c.moveTo(3, 0); c.lineTo(x * 0.94, y * 0.94); } c.stroke(); } part([[-6, -2], [4, -2.2], [4, 2.2], [-6, 2]], '#7a2fd0'); }
+  else if (W.style === 'sling') { part([[-8, -2.2], [L * 0.5, -2.4], [L, -9], [L + 4, -7], [L * 0.76, 0], [L + 4, 7], [L, 9], [L * 0.5, 2.4], [-8, 2.2]], '#8a5a34', [[[-7, -1.6], [L * 0.5, -1.6], [L + 1, -7.6], [L * 0.6, -0.4], [-7, -0.2]], '#c98f56']); if (!F.sil) { c.strokeStyle = '#2b2f45'; c.lineWidth = 2; c.beginPath(); c.moveTo(L + 2, -8); c.lineTo(L - 9, 0); c.lineTo(L + 2, 8); c.stroke(); } }
+  else if (W.style === 'staff') { part([[B, -2.4], [L, -2.4], [L, 2.4], [B, 2.4]], '#8a5a34', [[[B, -2.4], [L, -2.4], [L, -0.6], [B, -0.6]], '#b98350']); for (const [x, d] of [[B, -1], [L, 1]]) part([[x - 9 * d, -4], [x, -4], [x + 5 * d, 0], [x, 4], [x - 9 * d, 4]], F.cl.steelShade, [[[x - 9 * d, -4], [x, -4], [x + 5 * d, 0], [x - 9 * d, 0]], F.cl.steel]); }
+  else { part([[-11, -1.8], [4, -1.8], [4, 1.8], [-11, 1.8]], F.cl.goldShade); part([[3, -8], [7, -8], [7, 8], [3, 8]], F.cl.goldShade, [[[3, -8], [7, -8], [7, 0], [3, 0]], F.cl.gold]); part([[7, -3.6], [L - 9, -2.8], [L, 0], [L - 9, 2.8], [7, 3.6]], F.cl.steelShade, [[[7, -3.6], [L - 9, -2.8], [L, 0], [7, 0]], '#f2f6ff']); }
   c.restore();
 }
 function fiArm(c, F, S, j, col, lit) {
   const P = [[0, F.shoulderY], [j.ex, F.shoulderY + j.ey], [j.hx, F.shoulderY + j.hy]]; fiInked(c, F, (x, y, k) => fiLimb(c, P, S.arm.map(v => v * k), x, y), col, lit);
   if (F.look === 'bolt') fiZig(c, F, P[0], P[1], 2, 4);
   const a = Math.atan2(P[2][1] - P[1][1], P[2][0] - P[1][0]); c.save(); c.translate(P[2][0], P[2][1]); c.rotate(a); const r = S.fist;
-  if (F.look === 'square') { fiInked(c, F, (x, y, k) => fiPoly(c, [[-r * 0.8 * k + x, -r * k], [r * 1.1 * k + x, -r * k], [r * 1.1 * k + x, r * k], [-r * 0.8 * k + x, r * k]]), CLOTH.steelShade, CLOTH.steel); if (!F.sil) { c.strokeStyle = F.ink; c.lineWidth = 1.2; c.beginPath(); for (const y of [-0.33, 0.33]) { c.moveTo(r * 0.35, r * y); c.lineTo(r * 1.05, r * y); } c.stroke(); } }
-  else { if (!F.sil && F.look === 'round') { c.fillStyle = CLOTH.band; c.strokeStyle = F.ink; c.lineWidth = 1.4; for (const x of [-r * 1.5, -r * 0.75]) { c.beginPath(); c.rect(x, -r * 0.72, r * 0.62, r * 1.44); c.stroke(); c.fill(); } } fiInked(c, F, (x, y, k) => { c.beginPath(); c.arc(r * 0.25 + x * 0.5, y * 0.5, r * (k === 1 ? 1 : 0.6), 0, Math.PI * 2); }, F.look === 'round' ? CLOTH.bandShade : F.look === 'bolt' ? CLOTH.voltShade : col, F.look === 'round' ? CLOTH.band : F.look === 'bolt' ? CLOTH.volt : lit); if (!F.sil && F.look === 'bolt') { c.fillStyle = CLOTH.volt; c.strokeStyle = F.ink; c.lineWidth = 1.4; fiPoly(c, [[-r * 2.3, -r * 0.2], [-r * 0.7, -r * 0.95], [-r * 0.5, r * 0.95], [-r * 1.5, r * 0.8]]); c.stroke(); c.fill(); } }
+  if (F.look === 'square') { fiInked(c, F, (x, y, k) => fiPoly(c, [[-r * 0.8 * k + x, -r * k], [r * 1.1 * k + x, -r * k], [r * 1.1 * k + x, r * k], [-r * 0.8 * k + x, r * k]]), F.cl.steelShade, F.cl.steel); if (!F.sil) { c.strokeStyle = F.ink; c.lineWidth = 1.2; c.beginPath(); for (const y of [-0.33, 0.33]) { c.moveTo(r * 0.35, r * y); c.lineTo(r * 1.05, r * y); } c.stroke(); } }
+  else { if (!F.sil && F.look === 'round') { c.fillStyle = F.cl.band; c.strokeStyle = F.ink; c.lineWidth = 1.4; for (const x of [-r * 1.5, -r * 0.75]) { c.beginPath(); c.rect(x, -r * 0.72, r * 0.62, r * 1.44); c.stroke(); c.fill(); } } fiInked(c, F, (x, y, k) => { c.beginPath(); c.arc(r * 0.25 + x * 0.5, y * 0.5, r * (k === 1 ? 1 : 0.6), 0, Math.PI * 2); }, F.look === 'round' ? F.cl.bandShade : F.look === 'bolt' ? F.cl.voltShade : col, F.look === 'round' ? F.cl.band : F.look === 'bolt' ? F.cl.volt : lit); if (!F.sil && F.look === 'bolt') { c.fillStyle = F.cl.volt; c.strokeStyle = F.ink; c.lineWidth = 1.4; fiPoly(c, [[-r * 2.3, -r * 0.2], [-r * 0.7, -r * 0.95], [-r * 0.5, r * 0.95], [-r * 1.5, r * 0.8]]); c.stroke(); c.fill(); } }
   c.restore();
 }
 function fiLeg(c, F, S, j, col, lit) {
@@ -48,7 +62,7 @@ function fiLeg(c, F, S, j, col, lit) {
   if (F.look === 'bolt') fiZig(c, F, P[0], P[1], 2.4, 4);
   const L = S.foot, h = F.look === 'square' ? 8 : F.look === 'scarf' ? 4.4 : 5.4, lean = Math.max(-0.9, Math.min(0.9, Math.atan2(j.fx - j.kx, j.fy - j.ky) * -0.55));
   c.save(); c.translate(j.fx, j.fy); c.rotate(lean); const toe = F.look === 'scarf' ? L * 1.05 : L * 0.72;
-  fiInked(c, F, (x, y, k) => fiPoly(c, F.look === 'square' ? [[-L * 0.42 * k, -h * 0.75 * k], [L * 0.3 * k, -h * 0.75 * k], [toe * k, -h * 0.1 * k], [toe * k, h * 0.35 * k], [-L * 0.42 * k, h * 0.35 * k]] : [[-L * 0.34 * k, -h * 0.6 * k], [L * 0.14 * k, -h * 0.72 * k], [toe * k, h * 0.2 * k], [toe * 0.9 * k, h * 0.42 * k], [-L * 0.36 * k, h * 0.42 * k]]), F.dark, F.look === 'round' ? CLOTH.bandShade : F.look === 'square' ? CLOTH.steelShade : F.look === 'bolt' ? CLOTH.volt : CLOTH.scarf);
+  fiInked(c, F, (x, y, k) => fiPoly(c, F.look === 'square' ? [[-L * 0.42 * k, -h * 0.75 * k], [L * 0.3 * k, -h * 0.75 * k], [toe * k, -h * 0.1 * k], [toe * k, h * 0.35 * k], [-L * 0.42 * k, h * 0.35 * k]] : [[-L * 0.34 * k, -h * 0.6 * k], [L * 0.14 * k, -h * 0.72 * k], [toe * k, h * 0.2 * k], [toe * 0.9 * k, h * 0.42 * k], [-L * 0.36 * k, h * 0.42 * k]]), F.dark, F.look === 'round' ? F.cl.bandShade : F.look === 'square' ? F.cl.steelShade : F.look === 'bolt' ? F.cl.volt : F.cl.scarf);
   c.restore();
 }
 function fiEyes(c, F, x, y, s) {   // two slanted eyes in a 3/4 view; the mood sets lids, brows and pupils
@@ -67,16 +81,30 @@ function fiMouth(c, F, x, y, s) {
   else if (F.mood === 'hurt' || F.mood === 'charge' || F.mood === 'out') { c.beginPath(); c.rect(x - 3.6 * s, y - 1.4 * s, 7.4 * s, 3 * s); c.stroke(); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 0.9; c.beginPath(); for (const k of [-1.2, 1.2]) { c.moveTo(x + k * s, y - 1.4 * s); c.lineTo(x + k * s, y + 1.6 * s); } c.stroke(); }
   else { c.beginPath(); c.moveTo(x - 2 * s, y + 0.8); c.lineTo(x + 3 * s, y); c.stroke(); }
 }
+// Puff's whole body: a balloon, knot on top, sash around the middle. R = its radius, sq = how flat a crouch presses it.
+function fiBall(c, F, R) {
+  const sq = F.ball ? F.ball.sq : 1, s = R / 15, X = R * (2 - sq) ** 0.5, Y = R * sq; c.save();
+  fiPoly(c, [[-R * 0.1, -Y * 0.94], [-R * 0.34, -Y * 1.3], [-R * 0.04, -Y * 1.2], [R * 0.2, -Y * 1.42], [R * 0.24, -Y * 1.1], [R * 0.14, -Y * 0.94]]); if (F.sil) { fiSil(c, F); } else { c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = F.dark; c.fill(); c.fillStyle = F.cl.bandShade; c.beginPath(); c.ellipse(0, -Y * 0.99, R * 0.17, R * 0.09, 0, 0, Math.PI * 2); c.lineWidth = 2; c.stroke(); c.fill(); }
+  fiInked(c, F, (dx, dy, k) => { c.beginPath(); c.ellipse(dx * 2.6, dy * 2.6, X * (k === 1 ? 1 : 0.84), Y * (k === 1 ? 1 : 0.84), 0, 0, Math.PI * 2); }, F.far, F.col, 3.6);
+  if (!F.sil) {
+    c.save(); c.beginPath(); c.ellipse(0, 0, X, Y, 0, 0, Math.PI * 2); c.clip();
+    c.strokeStyle = F.ink; c.lineWidth = R * 0.4; c.beginPath(); c.ellipse(0, Y * 0.12, X * 1.12, Y * 0.44, 0, 0.12, Math.PI - 0.12); c.stroke(); c.strokeStyle = F.cl.band; c.lineWidth = R * 0.27; c.stroke(); c.strokeStyle = F.cl.bandShade; c.lineWidth = R * 0.08; c.beginPath(); c.ellipse(0, Y * 0.2, X * 1.12, Y * 0.44, 0, 0.12, Math.PI - 0.12); c.stroke();
+    c.restore(); c.fillStyle = 'rgba(255,255,255,0.6)'; c.beginPath(); c.ellipse(-X * 0.42, -Y * 0.52, R * 0.2, R * 0.11, -0.7, 0, Math.PI * 2); c.fill(); c.beginPath(); c.arc(-X * 0.64, -Y * 0.22, R * 0.055, 0, Math.PI * 2); c.fill();
+    fiEyes(c, F, R * 0.3, -Y * 0.2, s * 0.86); fiMouth(c, F, R * 0.4, Y * 0.2, s * 0.8);
+  }
+  c.restore();
+}
 export function drawHead(c, F) {
+  if (F.look === 'ball') { c.save(); c.translate(0, F.headY); c.lineJoin = 'round'; fiBall(c, F, F.head); c.restore(); return; }
   const R = F.head, y = F.headY, s = R / 15, hair = F.dark, gl = F.hairLit; c.save(); c.translate(0, y); c.lineJoin = 'round';
   if (F.look === 'square') {
     fiInked(c, F, (dx, dy, k) => fiPoly(c, [[-R * k + dx, -R * 0.86 * k + dy], [R * k + dx, -R * 0.86 * k + dy], [R * 1.02 * k + dx, R * 0.55 * k + dy], [R * 0.72 * k + dx, R * k + dy], [-R * 0.6 * k + dx, R * k + dy], [-R * k + dx, R * 0.6 * k + dy]]), F.far, F.col, 3.4);
-    if (F.sil) { fiPoly(c, [[-R * 1.08, -R * 0.72], [-R * 1.02, -R * 1.5], [R * 1.1, -R * 1.58], [R * 1.06, -R * 0.8]]); c.fillStyle = F.sil; c.fill(); }
+    if (F.sil) { fiPoly(c, [[-R * 1.08, -R * 0.72], [-R * 1.02, -R * 1.5], [R * 1.1, -R * 1.58], [R * 1.06, -R * 0.8]]); fiSil(c, F); }
     else {
       const top = []; for (let i = 0; i <= 8; i++) top.push([-R * 1.05 + i * R * 0.27, -R * (i % 2 ? 1.42 : 1.6)]); fiPoly(c, [[-R * 1.1, -R * 0.1], ...top, [R * 1.08, -R * 0.62], [R * 0.2, -R * 0.74], [-R * 0.62, -R * 0.62], [-R * 0.66, -R * 0.05]]); c.lineWidth = 3; c.strokeStyle = F.ink; c.stroke(); c.fillStyle = hair; c.fill();
       fiPoly(c, [[-R * 0.9, -R * 1.34], [R * 0.9, -R * 1.42], [R * 0.86, -R * 1.24], [-R * 0.88, -R * 1.14]]); c.fillStyle = gl; c.fill();
       fiEyes(c, F, R * 0.24, -R * 0.12, s * 0.94); if (F.mood !== 'hurt' && F.mood !== 'out') { c.fillStyle = F.ink; fiPoly(c, [[-R * 0.42, -R * 0.62], [R * 0.98, -R * 0.62], [R * 0.95, -R * 0.4], [R * 0.24, -R * 0.24], [-R * 0.4, -R * 0.42]]); c.fill(); }
-      c.strokeStyle = CLOTH.band; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-R * 0.5, R * 0.5); c.lineTo(-R * 0.18, R * 0.22); c.stroke(); fiMouth(c, F, R * 0.3, R * 0.56, s); c.fillStyle = F.ink; c.globalAlpha *= 0.28; fiPoly(c, [[-R * 0.5, R * 0.98], [R * 0.72, R * 0.98], [R * 0.98, R * 0.56], [R * 0.7, R * 0.8], [-R * 0.3, R * 0.82]]); c.fill();
+      c.strokeStyle = F.cl.band; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-R * 0.5, R * 0.5); c.lineTo(-R * 0.18, R * 0.22); c.stroke(); fiMouth(c, F, R * 0.3, R * 0.56, s); c.fillStyle = F.ink; c.globalAlpha *= 0.28; fiPoly(c, [[-R * 0.5, R * 0.98], [R * 0.72, R * 0.98], [R * 0.98, R * 0.56], [R * 0.7, R * 0.8], [-R * 0.3, R * 0.82]]); c.fill();
     }
   } else {
     const spikes = F.look === 'cape' ? [[0.4, -0.96], [-0.1, -1.4], [-0.5, -1.06], [-1.2, -1.3], [-1.06, -0.7], [-1.66, -0.5], [-1.14, -0.1], [-1.72, 0.34], [-1.02, 0.42], [-1.4, 1.1], [-0.6, 0.86]] : F.look === 'bolt' ? [[0.62, -0.8], [0.5, -1.6], [0.2, -1.3], [-0.28, -2.95], [-0.5, -1.8], [-1.7, -2.65], [-1.1, -1.35], [-2.75, -1.55], [-1.2, -0.6], [-2.05, -0.1], [-0.94, 0.36]] : F.look === 'round' ? [[-0.2, -0.98], [-0.62, -1.62], [-0.72, -1.02], [-1.42, -1.38], [-1.06, -0.66], [-1.86, -0.62], [-1.12, -0.16], [-1.78, 0.36], [-1.04, 0.3], [-1.5, 1.02], [-0.66, 0.78]] : [[0.3, -0.98], [-0.5, -1.5], [-2.15, -1.36], [-1.05, -0.92], [-2.5, -0.62], [-1.08, -0.3], [-1.9, 0.12], [-0.9, 0.42]], sway = Math.sin(F.t * 0.16) * 0.05 + (F.blow || 0) * 0.12;
@@ -84,41 +112,50 @@ export function drawHead(c, F) {
     fiInked(c, F, (dx, dy, k) => { c.beginPath(); c.arc(dx * 1.6, dy * 1.6, R * (k === 1 ? 1 : 0.8), 0, Math.PI * 2); }, F.far, F.col, 3.4);
     if (!F.sil && F.look === 'round') {
       fiEyes(c, F, R * 0.24, R * 0.16, s); fiMouth(c, F, R * 0.34, R * 0.66, s);
-      c.save(); c.beginPath(); c.arc(0, 0, R + 0.6, 0, Math.PI * 2); c.clip(); c.fillStyle = F.ink; c.fillRect(-R - 2, -R * 0.68, R * 2 + 4, R * 0.5); c.fillStyle = CLOTH.band; c.fillRect(-R - 2, -R * 0.6, R * 2 + 4, R * 0.34); c.fillStyle = CLOTH.bandShade; c.fillRect(-R - 2, -R * 0.6, R * 0.9, R * 0.34); c.restore();
+      c.save(); c.beginPath(); c.arc(0, 0, R + 0.6, 0, Math.PI * 2); c.clip(); c.fillStyle = F.ink; c.fillRect(-R - 2, -R * 0.68, R * 2 + 4, R * 0.5); c.fillStyle = F.cl.band; c.fillRect(-R - 2, -R * 0.6, R * 2 + 4, R * 0.34); c.fillStyle = F.cl.bandShade; c.fillRect(-R - 2, -R * 0.6, R * 0.9, R * 0.34); c.restore();
       const top = [[-0.86, -0.62], [-0.62, -1.62], [-0.3, -1.06], [0.02, -1.66], [0.22, -1.02], [0.66, -1.38], [0.62, -0.86], [1.12, -0.86], [0.8, -0.56]].map(([x, q], i) => [x * R, q * R + (i % 2 ? sway * R : 0)]); fiPoly(c, top); c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = hair; c.fill(); fiPoly(c, [[-0.52, -0.92], [-0.56, -1.36], [-0.26, -0.96], [0.06, -1.34], [0.22, -0.9]].map(([x, q]) => [x * R, q * R])); c.fillStyle = gl; c.fill();
     } else if (!F.sil && F.look === 'cape') {
       fiEyes(c, F, R * 0.26, R * 0.14, s * 0.96); fiMouth(c, F, R * 0.36, R * 0.66, s * 0.9);
-      c.save(); c.beginPath(); c.arc(0, 0, R + 0.6, 0, Math.PI * 2); c.clip(); c.fillStyle = F.ink; c.fillRect(-R - 2, -R * 0.56, R * 2 + 4, R * 0.3); c.fillStyle = CLOTH.gold; c.fillRect(-R - 2, -R * 0.49, R * 2 + 4, R * 0.16); c.restore(); fiPoly(c, [[R * 0.62, -R * 0.78], [R * 0.84, -R * 0.42], [R * 0.62, -R * 0.1], [R * 0.4, -R * 0.42]]); c.strokeStyle = F.ink; c.lineWidth = 2; c.stroke(); c.fillStyle = '#7fe7ff'; c.fill();
+      c.save(); c.beginPath(); c.arc(0, 0, R + 0.6, 0, Math.PI * 2); c.clip(); c.fillStyle = F.ink; c.fillRect(-R - 2, -R * 0.56, R * 2 + 4, R * 0.3); c.fillStyle = F.cl.gold; c.fillRect(-R - 2, -R * 0.49, R * 2 + 4, R * 0.16); c.restore(); fiPoly(c, [[R * 0.62, -R * 0.78], [R * 0.84, -R * 0.42], [R * 0.62, -R * 0.1], [R * 0.4, -R * 0.42]]); c.strokeStyle = F.ink; c.lineWidth = 2; c.stroke(); c.fillStyle = '#7fe7ff'; c.fill();
       const lock = [[-0.9, -0.5], [-0.66, -1.2], [0, -1.32], [0.66, -1.06], [1.06, -0.5], [1.02, 0.06], [0.74, -0.42], [0.3, -0.7], [-0.02, -0.3], [-0.24, -0.72], [-0.6, -0.36]].map(([x, q], i) => [x * R, q * R + (i > 4 && i < 9 ? sway * R : 0)]); fiPoly(c, lock); c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = hair; c.fill(); fiPoly(c, [[-0.5, -0.94], [-0.1, -1.16], [0.44, -1.0], [0.1, -0.86], [-0.3, -0.72]].map(([x, q]) => [x * R, q * R])); c.fillStyle = gl; c.fill();
     } else if (!F.sil && F.look === 'bolt') {
       fiPoly(c, [[-0.42, -0.42], [1.02, -0.5], [1.0, 0.5], [0.5, 0.36], [0.1, 0.56], [-0.5, 0.3]].map(([x, q]) => [x * R, q * R])); c.fillStyle = F.ink; c.fill();   // the mask
       fiEyes(c, F, R * 0.3, R * 0.02, s * 0.92); fiMouth(c, F, R * 0.36, R * 0.72, s * 0.9);
       const lock = [[-0.7, -0.62], [-0.2, -1.24], [0.02, -0.9], [0.5, -1.5], [0.5, -0.96], [1.3, -1.02], [0.74, -0.5], [0.36, -0.66], [0.1, -0.42], [-0.2, -0.7]].map(([x, q], i) => [x * R, q * R + (i % 2 ? sway * R : 0)]); fiPoly(c, lock); c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = hair; c.fill();
-      fiPoly(c, [[-0.5, -1.86], [-0.24, -1.62], [-0.44, -1.36], [0.06, -1.06], [-0.5, -0.86], [-0.36, -1.18], [-0.78, -1.46]].map(([x, q]) => [x * R, q * R])); c.strokeStyle = F.ink; c.lineWidth = 1.6; c.stroke(); c.fillStyle = CLOTH.volt; c.fill();   // the lit streak in the hair
+      fiPoly(c, [[-0.5, -1.86], [-0.24, -1.62], [-0.44, -1.36], [0.06, -1.06], [-0.5, -0.86], [-0.36, -1.18], [-0.78, -1.46]].map(([x, q]) => [x * R, q * R])); c.strokeStyle = F.ink; c.lineWidth = 1.6; c.stroke(); c.fillStyle = F.cl.volt; c.fill();   // the lit streak in the hair
     } else if (!F.sil) {
       const hurt = F.mood === 'hurt' || F.mood === 'out'; fiPoly(c, [[-R * 0.5, -R * 0.5], [R * 1.12, -R * 0.62], [R * 1.2, R * 0.02], [R * 0.7, R * 0.3], [-R * 0.42, R * 0.16]]); c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = hurt ? '#4a3a5e' : '#1b1f45'; c.fill();
-      const g = hurt ? 0.5 : (F.t * 0.02) % 1.6; c.save(); c.clip(); c.fillStyle = F.mood === 'fierce' || F.mood === 'charge' ? '#fff7c9' : CLOTH.scarf; fiPoly(c, [[-R * 0.3, -R * 0.24], [R * 1.1, -R * 0.38], [R * 1.12, -R * 0.12], [-R * 0.3, -R * 0.02]]); c.fill(); c.fillStyle = 'rgba(255,255,255,0.85)'; fiPoly(c, [[R * (g * 1.6 - 0.8), -R], [R * (g * 1.6 - 0.5), -R], [R * (g * 1.6 - 0.9), R], [R * (g * 1.6 - 1.2), R]]); c.fill(); c.restore();
+      const g = hurt ? 0.5 : (F.t * 0.02) % 1.6; c.save(); c.clip(); c.fillStyle = F.mood === 'fierce' || F.mood === 'charge' ? '#fff7c9' : F.cl.scarf; fiPoly(c, [[-R * 0.3, -R * 0.24], [R * 1.1, -R * 0.38], [R * 1.12, -R * 0.12], [-R * 0.3, -R * 0.02]]); c.fill(); c.fillStyle = 'rgba(255,255,255,0.85)'; fiPoly(c, [[R * (g * 1.6 - 0.8), -R], [R * (g * 1.6 - 0.5), -R], [R * (g * 1.6 - 0.9), R], [R * (g * 1.6 - 1.2), R]]); c.fill(); c.restore();
       if (hurt) { c.strokeStyle = '#fff'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(R * 0.2, -R * 0.5); c.lineTo(R * 0.42, -R * 0.14); c.lineTo(R * 0.3, R * 0.02); c.lineTo(R * 0.56, R * 0.24); c.stroke(); } fiMouth(c, F, R * 0.36, R * 0.64, s * 0.9);
       fiPoly(c, [[-0.3, -0.86], [0.1, -1.5], [0.36, -0.94], [0.92, -1.16], [0.86, -0.62]].map(([x, q]) => [x * R, q * R])); c.strokeStyle = F.ink; c.lineWidth = 2.8; c.stroke(); c.fillStyle = hair; c.fill();
     }
   }
   c.restore();
 }
+// Limbs of a round fighter: two joints between the rim and the end that ballEnd gives, a mitten or a boot on it.
+function fiBallLimb(c, F, S, j, leg, col, lit) {
+  const x = leg ? j.fx : j.hx, y = leg ? j.fy : j.hy, mx = leg ? j.kx : j.ex, my = leg ? j.ky : j.ey, l = Math.hypot(x, y) || 1, B = F.ball, k = leg ? B.leg : B.arm, e = ballEnd(B, x, y, k), Y = F.headY, r = B.r * 0.7, a = [x / l * r, Y + y / l * r], q = [a[0] + mx * k, a[1] + my * k], E = [e.x, Y + e.y];
+  fiInked(c, F, (dx, dy, w) => fiLimb(c, [a, [(q[0] + E[0]) / 2, (q[1] + E[1]) / 2], E], (leg ? S.leg : S.arm).map(v => v * w), dx, dy), col, lit); c.save(); c.translate(E[0], E[1]);
+  if (leg) { c.rotate(Math.max(-1.3, Math.min(1.3, Math.atan2(x, y) * -0.8))); const L = S.foot; fiInked(c, F, (dx, dy, w) => { c.beginPath(); c.ellipse(L * 0.16 + dx * 0.4, -1.5 + dy * 0.4, L * 0.62 * (w === 1 ? 1 : 0.62), L * 0.42 * (w === 1 ? 1 : 0.6), 0, 0, Math.PI * 2); }, F.dark, F.cl.bandShade); }
+  else fiInked(c, F, (dx, dy, w) => { c.beginPath(); c.arc(dx * 0.6, dy * 0.6, S.fist * (w === 1 ? 1 : 0.62), 0, Math.PI * 2); }, F.cl.bandShade, F.cl.band);
+  c.restore();
+}
 export function drawFighter(c, F) {
+  if (F.look === 'ball' && F.ball) { const S = FI.ball, lit = F.sil ? null : F.col, far = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; fiBallLimb(c, F, S, F.fLeg, 1, F.dark, far); fiBallLimb(c, F, S, F.fArm, 0, F.dark, far); fiBallLimb(c, F, S, F.nLeg, 1, F.far, lit); c.translate(0, F.headY); fiBall(c, F, F.ball.r); c.translate(0, -F.headY); if (F.weapon) { const e = ballEnd(F.ball, F.nArm.hx, F.nArm.hy, F.ball.arm); fiWeapon(c, F, [e.x, F.headY + e.y]); } fiBallLimb(c, F, S, F.nArm, 0, F.far, lit); c.restore(); return; }
   const S = FI[F.look] || FI.round, sy = F.shoulderY, lit = F.sil ? null : F.col, farLit = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
   fiLeg(c, F, S, F.fLeg, F.dark, farLit); fiArm(c, F, S, F.fArm, F.dark, farLit);
   fiInked(c, F, (dx, dy, k) => fiPoly(c, [[-S.chest * 0.42 * k + dx, sy - 7], [S.chest * 0.42 * k + dx, sy - 7], [S.chest * k + dx, sy - 2], [S.chest * 0.86 * k + dx, sy + 7], [S.waist * k + dx, -3], [-S.waist * k + dx, -3], [-S.chest * 0.86 * k + dx, sy + 7], [-S.chest * k + dx, sy - 2]]), F.far, lit);
   if (!F.sil) {
     c.strokeStyle = F.col; c.lineWidth = Math.max(2, S.waist * 0.7); c.beginPath(); c.moveTo(0, sy - 6); c.lineTo(0, -3); c.stroke();
-    if (F.look === 'round') { c.fillStyle = CLOTH.band; c.strokeStyle = F.ink; c.lineWidth = 1.6; c.beginPath(); c.rect(-5.4, -6.5, 10.8, 4.4); c.stroke(); c.fill(); c.fillStyle = CLOTH.bandShade; c.fillRect(-5.4, -3.8, 10.8, 1.7); }
-    else if (F.look === 'square') { c.strokeStyle = F.ink; c.lineWidth = 6; c.beginPath(); c.moveTo(-9.5, sy - 2); c.lineTo(7.5, -5); c.stroke(); c.strokeStyle = CLOTH.steelShade; c.lineWidth = 3.4; c.stroke(); c.fillStyle = F.ink; c.fillRect(-10, -7.5, 20, 7); c.fillStyle = CLOTH.steel; c.fillRect(-3.6, -7, 7.2, 6); }
-    else if (F.look === 'cape') { c.fillStyle = CLOTH.capeShade; fiPoly(c, [[-8.6, sy - 8], [7.6, sy - 8], [4.8, sy - 1], [0, sy + 3], [-6, sy]]); c.strokeStyle = F.ink; c.lineWidth = 2; c.stroke(); c.fill(); c.fillStyle = CLOTH.gold; c.beginPath(); c.arc(3.4, sy - 1.6, 2.3, 0, Math.PI * 2); c.stroke(); c.fill(); c.fillStyle = F.ink; c.fillRect(-5, -6.4, 10, 3.8); c.fillStyle = CLOTH.gold; c.fillRect(-1.6, -6.4, 3.8, 3.8); }
-    else if (F.look === 'bolt') { fiPoly(c, [[2.6, sy - 6], [-4.4, sy + 5], [-0.6, sy + 5.4], [-3.4, -6], [4.8, sy + 2.6], [0.8, sy + 2.2], [5, sy - 6]]); c.strokeStyle = F.ink; c.lineWidth = 2; c.stroke(); c.fillStyle = CLOTH.volt; c.fill(); c.fillStyle = F.ink; c.fillRect(-4.8, -5.4, 9.6, 3); }
+    if (F.look === 'round') { c.fillStyle = F.cl.band; c.strokeStyle = F.ink; c.lineWidth = 1.6; c.beginPath(); c.rect(-5.4, -6.5, 10.8, 4.4); c.stroke(); c.fill(); c.fillStyle = F.cl.bandShade; c.fillRect(-5.4, -3.8, 10.8, 1.7); }
+    else if (F.look === 'square') { c.strokeStyle = F.ink; c.lineWidth = 6; c.beginPath(); c.moveTo(-9.5, sy - 2); c.lineTo(7.5, -5); c.stroke(); c.strokeStyle = F.cl.steelShade; c.lineWidth = 3.4; c.stroke(); c.fillStyle = F.ink; c.fillRect(-10, -7.5, 20, 7); c.fillStyle = F.cl.steel; c.fillRect(-3.6, -7, 7.2, 6); }
+    else if (F.look === 'cape') { c.fillStyle = F.cl.capeShade; fiPoly(c, [[-8.6, sy - 8], [7.6, sy - 8], [4.8, sy - 1], [0, sy + 3], [-6, sy]]); c.strokeStyle = F.ink; c.lineWidth = 2; c.stroke(); c.fill(); c.fillStyle = F.cl.gold; c.beginPath(); c.arc(3.4, sy - 1.6, 2.3, 0, Math.PI * 2); c.stroke(); c.fill(); c.fillStyle = F.ink; c.fillRect(-5, -6.4, 10, 3.8); c.fillStyle = F.cl.gold; c.fillRect(-1.6, -6.4, 3.8, 3.8); }
+    else if (F.look === 'bolt') { fiPoly(c, [[2.6, sy - 6], [-4.4, sy + 5], [-0.6, sy + 5.4], [-3.4, -6], [4.8, sy + 2.6], [0.8, sy + 2.2], [5, sy - 6]]); c.strokeStyle = F.ink; c.lineWidth = 2; c.stroke(); c.fillStyle = F.cl.volt; c.fill(); c.fillStyle = F.ink; c.fillRect(-4.8, -5.4, 9.6, 3); }
     else { c.fillStyle = F.ink; c.fillRect(-4.6, -6, 9.2, 3.4); }
   }
   drawHead(c, F); fiLeg(c, F, S, F.nLeg, F.far, lit); fiWeapon(c, F); fiArm(c, F, S, F.nArm, F.far, lit);
   if (F.look === 'square') {   // the spiked shoulder pad on the near shoulder
-    const P = [[-12, sy + 5], [-15, sy - 6], [-19, sy - 15], [-9, sy - 11], [-3, sy - 20], [2, sy - 11.5], [13, sy - 14], [11, sy - 5], [12, sy + 4], [0, sy + 1]]; fiPoly(c, P); if (F.sil) { c.fillStyle = F.sil; c.fill(); } else { c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = CLOTH.steelShade; c.fill(); fiPoly(c, [[-13, sy - 6], [-3, sy - 11], [10, sy - 6], [9, sy - 1], [0, sy - 4], [-10, sy]]); c.fillStyle = CLOTH.steel; c.fill(); }
+    const P = [[-12, sy + 5], [-15, sy - 6], [-19, sy - 15], [-9, sy - 11], [-3, sy - 20], [2, sy - 11.5], [13, sy - 14], [11, sy - 5], [12, sy + 4], [0, sy + 1]]; fiPoly(c, P); if (F.sil) { fiSil(c, F); } else { c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = F.cl.steelShade; c.fill(); fiPoly(c, [[-13, sy - 6], [-3, sy - 11], [10, sy - 6], [9, sy - 1], [0, sy - 4], [-10, sy]]); c.fillStyle = F.cl.steel; c.fill(); }
   }
   c.restore();
 }

@@ -4,6 +4,10 @@ const BLADE_IDLE = { arms: [58, 22, -20, 30], legs: [16, 8, -14, 8], lean: 0, dr
 // The 4 circles of a sword swing: tip (strong), 2 along the blade, the hand. t / s = what the tip / the rest changes.
 const bladeCuts = (t, s = {}, r = 11, f) => [{ joint: 'weapon', at: 1, r, ...t }, { joint: 'weapon', at: 0.62, r, ...s }, { joint: 'weapon', at: 0.25, r, ...s }, { joint: 'body', dx: 8, dy: -18, r: 11, ...s }].map(h => f ? { ...h, frames: f } : h);
 export const KIT_BLADE = {
+  alts: [{}, { name: 'Ranger', body: '#4fae68', ink: '#08220f', cloth: '#8a5a2b' }, { name: 'Lion', body: '#f2b63c', ink: '#2c1603', cloth: '#a3162e' }, { name: 'Dusk', body: '#9a7af0', ink: '#140a30', cloth: '#ff9ec4' }, { name: 'Paladin', body: '#eef0f4', ink: '#23283a', cloth: '#3b66d6' }, { name: 'Raven', body: '#474c5e', ink: '#050609', cloth: '#b01e4a' }],   // outfits (M2-COS-01): {} = the player's own colour
+  info: { look: 'Sword, cape, circlet', speed: 'Medium, long reach',   // words for the move list and the README (tools/move-list.js)
+    moves: { jab: 'Two cuts', ftilt: 'Rising cut', utilt: 'Half moon', dtilt: 'Low poke', dashatk: 'Running cut', fsmash: 'Overhead cut', usmash: 'Skyward thrust', dsmash: 'Two-sided cut', nair: 'Double turn', fair: 'Arc', bair: 'Back arc', uair: 'High arc', dair: 'Low half moon', nspecial: 'Shield breaker', sspecial: 'Dancing blade', uspecial: 'Rising slash', dspecial: 'Counter' },
+    specials: { nspecial: 'hold to charge; triple damage to shields', sspecial: 'press B again for up to 4 cuts, the stick aims them', uspecial: 'untouchable at the start, climbs fast', dspecial: 'turns a hit back on the attacker, 1.2 times as hard' } },
   name: 'Blade', desc: 'Swordsman: long reach, strongest at the tip', weight: 87, power: 1.0, walk: 5.4, dash: 9.2, initialDash: 11, full: -17.4, short: -11.6, dj: -14.8, jumpsquat: 4, airJumps: 1, wallJump: false,
   gravity: 0.76, maxFall: 15.2, fastFall: 18.4, airMax: 4.8, airAccel: 0.56, line: 2.9, head: 14, look: 'cape', slideFriction: 0.93, grabReach: 12,
   weapon: { len: 60, grip: 0, rest: 42, style: 'sword' }, guard: [58, 22, -20, 30],
@@ -12,7 +16,7 @@ export const KIT_BLADE = {
   throws: { fthrow: { dmg: 5, bkb: 62, kbg: 34, angle: 44 }, bthrow: { dmg: 5, bkb: 62, kbg: 40, angle: 44 }, uthrow: { dmg: 5, bkb: 62, kbg: 72, angle: 88 }, dthrow: { dmg: 5, bkb: 60, kbg: 30, angle: 72 } },
   cpu: { near: 106, hop: 0.035, reads: true, like: { fair: 2, dtilt: 1.3, nspecial: 0.2 }, oos: { s: 'u', at: 90 },   // habits of the CPU (DEV_RULES "Fighter kits")
     thr: [{ t: 'fthrow', hp: [0, 60], fast: true, lv: 8 }, { t: 'uthrow', hp: [0, 40] }, { t: 'dthrow', hp: [40, 90] }, { t: 'bthrow', hp: [90, 999] }],
-    b: [{ s: 'd', at: [0, 120], y: [-70, 70], foe: 'startup' }, { s: 'n', p: 0.2, at: [50, 125], foe: 'stuck', need: 40, hold: [10, 24], air: false }, { s: 'n', p: 0.05, at: [60, 125], foe: 'shield', hold: [0, 16], face: true, air: false }, { s: 'n', p: 0.004, at: [84, 124], face: true, air: false }, { s: 's', p: 0.012, at: [40, 104], face: true, air: false }] },
+    b: [{ s: 'd', at: [0, 120], y: [-70, 70], foe: 'startup' }, { s: 'n', p: 0.2, at: [50, 125], foe: 'stuck', need: 40, hold: [10, 24], air: false }, { s: 'n', p: 0.05, at: [60, 125], foe: 'shield', hold: [0, 16], face: true, air: false }, { s: 'n', p: 0.008, at: [84, 124], face: true, air: false }, { s: 's', p: 0.012, at: [40, 104], face: true, air: false }] },
   moves: {
     jab: { startup: 3, active: 3, recovery: 8, dmg: 4, bkb: 14, kbg: 45, angle: 361, hitboxes: bladeCuts({ dmg: 7, kbg: 60 }),
       poses: [{ f: 0, arms: [120, 40, -30, 40], w: 60, lean: -4 }, { f: 3, arms: [104, 0, -50, 30], w: 26, lean: 8 }, { f: 6, arms: [72, 0, -50, 30], w: -22, lean: 12 }, { f: 14, arms: [58, 22, -20, 30], w: 42, lean: 0 }] },

@@ -79,6 +79,39 @@ export const SPECIALS = {
     if (!p.onGround && f <= m.counter.frames[1]) p.vy = Math.min(p.vy, 3.4);
   } },
 
+  // ---- Puff (M2-FTR-PUFF) ----
+  // Hold B at m.holdAt to wind up (up to m.holdMax updates), let go to roll: faster and up to 2.2 x harder. Holding back brakes, a hit bounces it off.
+  rollout: { onFrame(p, f, m, S) {
+    if (f === 1) p.sp = { c: 0, tilt: 0, v: 0 }; if (!p.sp) return;
+    if (f <= m.startup) { p.vx *= 0.85; if (!p.onGround) p.vy = Math.min(p.vy, 3); }
+    if (f === m.holdAt && p.input && p.input.specialHeld && p.sp.c < m.holdMax) { p.sp.c++; p.attackFrame--; if (p.sp.c === m.holdMax) { p.twinkle = 30; S.emit('sfx', 'twinkle'); } }
+    const k = p.sp.c / m.holdMax, on = f > m.startup && f <= m.startup + m.active;
+    if (f === m.startup + 1) { p.sp.v = 8 + 8.5 * k; p.sp.dmg = Math.round(m.dmg * (1 + 1.2 * k)); }
+    if (on) { const x = p.input ? p.input.stickX || 0 : 0; if (x * p.facing < -0.5) p.sp.v = Math.max(2, p.sp.v - 0.7); p.vx = p.facing * p.sp.v; if (f % 3 === 0) S.emit('particles', p.x - p.facing * 18, p.y + 30, 1, 0, [S.pink, '#ffd6f5', '#fff']); }
+    p.sp.tilt = (p.sp.tilt + p.facing * (on ? p.sp.v * 2.4 : f <= m.startup ? 10 + 16 * k : 0)) % 360;
+  }, onHit(p, v, m, S) { S.endAttack(p); p.onGround = false; p.vy = -7.5; p.vx = -p.facing * 4; p.fastFalling = false; }, onLand() { return true; } },
+  // A palm strike that carries the body along; in the air it holds the height, a little up or down with the stick.
+  pound: { onFrame(p, f, m, S) {
+    if (f === 1) { p.sp = { y: 0 }; p.fastFalling = false; }
+    if (f <= m.startup) { p.vx *= 0.8; if (!p.onGround) p.vy = Math.min(p.vy, 1.2); return; }
+    if (f > m.startup + m.active || !p.sp) return;
+    if (f === m.startup + 1) p.sp.y = p.input ? p.input.stickY || 0 : 0;
+    p.vx = p.facing * m.selfVel; if (!p.onGround) { p.vy = -1.1 + p.sp.y * 2; p.noGrav = true; } S.emit('fx', 'streak', p.x, p.y + 6, { dur: 8, color: S.pink, dir: p.facing });
+  } },
+  // Every verse is a ring as wide as its circle.
+  sing: { onFrame(p, f, m, S) {
+    p.vx *= p.onGround ? 0.8 : 0.95; if (!p.onGround) p.vy = Math.min(p.vy, 2.4);
+    const h = m.hitboxes.find(q => q.frames && q.frames[0] === f); if (h) { S.emit('fx', 'ring', p.x, p.y + 6, { dur: 18, color: S.pink, r: h.r * 1.1 }); S.emit('sfx', 'heal'); }
+  }, onLand() { return true; } },
+  // Falls over and sleeps where it is.
+  rest: { onFrame(p, f, m, S) {
+    if (f === 1) { p.sp = { tilt: 0 }; S.emit('fx', 'ring', p.x, p.y + 8, { dur: 10, color: '#fff', r: 26 }); } if (!p.sp) return;
+    p.vx *= 0.9; if (!p.onGround) p.vy = Math.min(p.vy, 6); p.sp.tilt = f < 226 ? p.facing * -(Math.min(74, Math.max(0, f - 2) * 7) + Math.sin(f * 0.05) * 3) : p.sp.tilt * 0.8;
+  }, onLand() { return true; } },
+
+  // ---- items (M2-ITM-09) ----
+  slingshot: { onFrame(p, f, m, S) { if (f === m.startup + 1) S.fireSling(p, m.shot); } },
+
   // ---- Volt (M2-FTR-VOLT) ----
   // A thrown dart. On the ground it makes the target flinch; in the air it is thinner and faster and only does damage. B again = the next one, sooner.
   dart: { onFrame(p, f, m, S) {

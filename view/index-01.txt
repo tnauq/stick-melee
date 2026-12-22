@@ -84,9 +84,9 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   <div class="logo"><svg viewBox="-6 -2 475 64" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="skewX(-8) translate(6 0)">
     <g stroke="#0b0e22" stroke-width="17"><g id="lg-a"><path transform="translate(0 0)" d="M34 7H13L5 15V21L12 28H27L34 35V43L26 51H4"/><path transform="translate(46 0)" d="M2 7H38M20 7V52"/><path transform="translate(92 0)" d="M13 18V35M1 21L13 27L26 15M13 35L3 52M13 35L23 52"/><circle cx="105" cy="9" r="4.5"/><path transform="translate(126 0)" d="M36 7H15L5 17V41L15 51H36"/><path transform="translate(172 0)" d="M6 6V52M35 6L8 30L36 52"/></g><g id="lg-b"><path transform="translate(244 0)" d="M4 52V7L22 31L40 7V52"/><path transform="translate(298 0)" d="M35 7H6V51H35M6 29H29"/><path transform="translate(341 0)" d="M6 6V51H33"/><path transform="translate(381 0)" d="M35 7H6V51H35M6 29H29"/><path transform="translate(424 0)" d="M35 7H6V51H35M6 29H29"/></g></g><use href="#lg-a" stroke="#33ccff" stroke-width="9"/><use href="#lg-b" stroke="#ff5a5a" stroke-width="9"/></g></svg><h1>STICK MELEE <small id="m-ver"></small></h1></div>
   <div class="t-mid">
-    <div class="t-card p1"><span class="lbl" id="t-l1">You</span><button id="m-p1" class="name"></button><div class="desc" id="m-p1d"></div><button id="m-players"></button></div>
+    <div class="t-card p1"><span class="lbl" id="t-l1">You</span><button id="m-p1" class="name"></button><button id="m-a1" class="alt"></button><div class="desc" id="m-p1d"></div><button id="m-players"></button></div>
     <div id="t-ring"></div>
-    <div class="t-card p2"><span class="lbl" id="t-l2">CPU</span><button id="m-p2" class="name"></button><div class="desc" id="m-p2d"></div><button id="m-lvl"></button></div>
+    <div class="t-card p2"><span class="lbl" id="t-l2">CPU</span><button id="m-p2" class="name"></button><button id="m-a2" class="alt"></button><div class="desc" id="m-p2d"></div><button id="m-lvl"></button></div>
   </div>
   <div class="row t-stage"><button id="m-stage"></button><button id="m-hazards"></button><button id="m-items"></button></div>
   <div id="t-opts"><div class="row"><button id="m-scene"></button><button id="m-cam"></button><button id="m-look"></button><button id="m-blood"></button><button id="m-sound"></button><button id="m-music"></button><button id="m-flash"></button><button id="m-shake"></button><button id="m-pad"></button><button id="m-controls">Keys</button></div></div>
@@ -152,7 +152,7 @@ import { linColor } from './src/render/mesh.js';
 import { CRANE_LEAD } from './src/render/scenes.js';
 import { itemPose, itemIcon, propTint, ITEM_GLOW } from './src/render/props.js';
 import { followTarget, followStep, fitHeight } from './src/render/camera.js';
-import { drawFighter, drawHead, ribbonStep, ribbonDraw, drawBurst, drawShine, drawDart, INK, CLOTH } from './src/render/fighters.js';
+import { drawFighter, drawHead, ribbonStep, ribbonDraw, drawBurst, drawShine, drawDart, clothOf, INK, CLOTH } from './src/render/fighters.js';
 import { surfaceY, arenaForm, arenaWarn } from './src/sim/stage.js';
 import { START_STOCKS, TIME_LIMIT } from './src/data/const.js';
 import { WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax, airAccel } from './src/data/const.js';
@@ -171,7 +171,7 @@ import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
 import { TRAINING_PCTS, TRAINING_SPEEDS, TRAINING_RECOVER, TRAINING_OOS, TRAINING_DI, TRAINING_TECH } from './src/data/training.js';
 import { CPU_LEVELS, CPU_DD, DD_MIN, DD_COOL, CPU_ANCHORS, CPU_LEVELS10, CPU_HOG, HOG_DRIFT, CPU_DTCOMBO, DTC_LO, DTC_HI, DTC_RANGE } from './src/data/cpu.js';
-import { CPU_EYE, CPU_COMBO, CPU_OUT, CPU_READ, CPU_PRESS, CPU_GROUND, CPU_AIR } from './src/data/cpu-picks.js';
+import { CPU_EYE, CPU_COMBO, CPU_OUT, CPU_READ, CPU_FETCH, FETCH_X, CPU_PRESS, CPU_GROUND, CPU_AIR } from './src/data/cpu-picks.js';
 import { driftPath, firstHit, pickScore } from './src/sim/cpu-picks.js';
 import { RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES, ACTIONS } from './src/data/actions.js';
 import { AIR_LANDING_LAG, AC_EARLY, THROWS } from './src/data/moves.js';
@@ -179,12 +179,13 @@ import { GROUND_STANCE, AIR_LEGS } from './src/data/legs.js';
 import { KEYMAP_1P, KEYMAPS_2P, PAD_LAYOUTS } from './src/data/input.js';
 import { ARM_POSES, ATTACK_ARMS } from './src/data/arms.js';
 import { FIGHTERS } from './src/data/fighters.js';
-import { kitMove, ownMove, kitStats, boxLive, poseAt } from './src/sim/kit.js';
+import { kitMove, ownMove, kitStats, boxLive, poseAt, ballEnd } from './src/sim/kit.js';
 import { SPECIALS, SPECIAL_DEFAULT } from './src/sim/specials.js';
 import { HITBOXES } from './src/data/hitboxes.js';
 import { attacks } from './src/data/attacks.js';
 import { STAGES } from './src/data/stages.js';
 import { ITEM_FREQ, ITEM_TYPES } from './src/data/items.js';
+import { ITEM_KINDS, ITEM_WEIGHT, ITEM_CONTAINERS, ITEM_BOOM, ITEM_SIZE, ITEM_LOOT_MAX, PEBBLE, FAN_LIMIT } from './src/data/item-kinds.js';
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const msgEl = document.getElementById('msg');

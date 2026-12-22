@@ -2,12 +2,16 @@
 // quarter harder (`power` 1.12 on top of these numbers); the forward smash has super armour. Fists, shoulders and bulk, hardly any kicks. Format: DEV_RULES.md.
 const BRICK_IDLE = { arms: [45, 125, 30, 140], legs: [16, 10, -16, 10], lean: 0, drop: 0 }, BRICK_AIR = { arms: [70, 70, 40, 80], legs: [25, 35, -10, 25], lean: 0, drop: 0 };
 export const KIT_BRICK = {
+  alts: [{}, { name: 'Cedar', body: '#c07a3e', ink: '#241003', cloth: '#e9e2c8' }, { name: 'Cactus', body: '#3fae72', ink: '#062114', cloth: '#ffcf4a' }, { name: 'Grape', body: '#8b57d6', ink: '#12072a', cloth: '#ffb37a' }, { name: 'Marble', body: '#e7e4da', ink: '#2a2620', cloth: '#4a5c8a' }, { name: 'Coal', body: '#4a4a55', ink: '#060608', cloth: '#ff8a2b' }],   // outfits (M2-COS-01): {} = the player's own colour
+  info: { look: 'Square head, thick lines, slab fists', speed: 'Slow, falls fast',   // words for the move list and the README (tools/move-list.js)
+    moves: { jab: 'Slab jab', ftilt: 'Wide hook', utilt: 'Overhead swat', dtilt: 'Low straight', dashatk: 'Shoulder ram', fsmash: 'Two-handed hammer', usmash: 'Double fist lift', dsmash: 'Lariat', nair: 'Body press', fair: 'Double chop', bair: 'Mule kick', uair: 'Skull lift', dair: 'Double stomp', nspecial: 'Slab burst', sspecial: 'Shoulder charge', uspecial: 'Fortress', dspecial: 'Ground pound' },
+    specials: { nspecial: 'a slow, heavy burst', sspecial: 'a charge behind the shoulder', uspecial: 'a spinning ball: rolls on the ground, climbs in the air', dspecial: 'a wide shockwave; a dive in the air' } },
   name: 'Brick', desc: 'Heavy: hard to launch, hits hard, slow', weight: 125, power: 1.12, walk: 4.3, dash: 7.3, initialDash: 13, full: -16.4, short: -11.2, dj: -14.2, jumpsquat: 6, airJumps: 1, wallJump: false,
   gravity: 0.8, maxFall: 15.5, fastFall: 19.5, airMax: 4.2, airAccel: 0.48, line: 4.6, head: 17, look: 'square', slideFriction: 0.86,
   actions: { roll: { dur: 34, inv: [4, 19] }, spotdodge: { dur: 32, inv: [3, 20] }, runbrake: { dur: 22 }, runturn: { dur: 24 },
     taunt: { dur: 84, poses: [{ f: 0, ...BRICK_IDLE }, { f: 12, arms: [60, 60, -60, 60], legs: [26, 10, -26, 10], lean: -10, drop: 4 }, { f: 20, arms: [30, 130, -70, 50], legs: [26, 10, -26, 10], lean: -12, drop: 4 }, { f: 28, arms: [70, 40, 20, 140], legs: [26, 10, -26, 10], lean: -10, drop: 4 }, { f: 36, arms: [30, 130, -70, 50], legs: [26, 10, -26, 10], lean: -12, drop: 4 }, { f: 44, arms: [70, 40, 20, 140], legs: [26, 10, -26, 10], lean: -10, drop: 4 }, { f: 54, arms: [120, 20, -120, 20], legs: [30, 14, -30, 14], lean: -18, drop: 6 }, { f: 72, arms: [120, 20, -120, 20], legs: [30, 14, -30, 14], lean: -18, drop: 6 }, { f: 84, ...BRICK_IDLE }] } },   // beats his chest and roars
   cpu: { near: 78, like: { nspecial: 0.4, dspecial: 0.5, fsmash: 0.13 }, likeAir: { nspecial: 0.4 }, oos: { s: 'u', at: 72 }, thr: [{ t: 'bthrow', hp: [90, 999] }],   // habits of the CPU (DEV_RULES "Fighter kits")
-    b: [{ mv: 'fsmash', p: 0.09, at: [0, 86], foe: 'jab', air: false }, { s: 's', lv: 6, p: 0.012, at: [56, 92], room: 160, air: false }, { s: 'd', p: 0.03, at: [0, 40], y: [70, 360], room: 1, air: true }] },
+    b: [{ mv: 'fsmash', p: 0.09, at: [0, 86], foe: 'jab', air: false }, { s: 's', lv: 6, p: 0.018, at: [56, 92], room: 160, air: false }, { s: 'd', p: 0.03, at: [0, 40], y: [70, 360], room: 1, air: true }] },
   // Base damage; `power` multiplies it.
   moves: {
     jab:  { startup: 4, active: 2, recovery: 6, dmg: 6, bkb: 14, kbg: 55 },

@@ -1,18 +1,81 @@
+function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits the first other player its circle touches, then is destroyed
+  projectiles = projectiles.filter(q => {
+    for (const op of players) {
+      if ((op.id === q.owner && !(q.any && q.age > 24)) || q.hit.includes(op.id) || op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
+      if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
+      if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
+      if (q.item && ITEM_TYPES[q.item].blast) { itemBlast(q.x, q.y, q.owner, ITEM_TYPES[q.item]); return false; }
+      queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg, q.flinch === false ? { noFlinch: true } : {});
+      { const K = q.item && ITEM_KINDS[q.item]; if (K && (K.critters || (K.open && (!K.hp || q.hard)))) { openItem(q.item, q.x, q.y, q.owner); return false; } }   // M2-ITM-02 / 03 / 17: contact opens it
+      if (q.pierce) { q.hit.push(op.id); continue; }   // M2-ENG-03e: a piercing projectile flies on and never touches this player again
+      return false;
+    }
+    return true;
+  });
+}
+// M2-ENG-01f: the item data (ITEM_FREQ, ITEM_TYPES) lives in src/data/items.js
+// M2-ENG-01r: ITEM_CATCH_R, ITEM_PICK_R and ITEM_THROW live in src/data/items.js
 function throwItem(p, inp) {   // M2-ITM-00c (exact name): the held item leaves as a projectile; smash input = hard; back = turn, then throw forward
   const it = heldItem(p); if (!it) return; const T = ITEM_TYPES[it.type];
   if (!inp.up && !inp.down && inp.move && Math.sign(inp.move) === -p.facing) p.facing = -p.facing;
   const v = ITEM_THROW[inp.up ? 'up' : inp.down ? 'down' : 'fwd'][inp.smashFlick ? 1 : 0];
-  items = items.filter(o => o !== it);
+  items = items.filter(o => o !== it); const K = ITEM_KINDS[it.type] || {};
   const k = T.speed || 1, o = { x: it.x, y: it.y, vx: v[0] * p.facing * k, vy: v[1] * k, g: ITEM_GRAV, life: 600, r: T.r, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, angle: 361, ground: 'stop' };
   if (T.slice) Object.assign(o, { vx: inp.up || inp.down ? 0 : (inp.smashFlick ? 17 : 12) * p.facing, vy: inp.up ? -13 : inp.down ? 13 : 0, g: 0, life: 62, pierce: true, ground: 'destroy' });
-  const q = spawnProjectile(p, o); if (q) q.item = it.type;
+  if (K.slide) Object.assign(o, { ground: 'slide', life: 360, slide: (inp.smashFlick ? 1.25 : 1) * K.slide * p.facing });   // M2-ITM-10
+  const q = spawnProjectile(p, o); if (q) { q.item = it.type; if (inp.smashFlick) q.hard = true; if (K.slide) { q.slide = o.slide; q.age = 0; q.any = true; q.pierce = true; } for (const f of ['n', 'hp']) if (it[f] !== undefined) q[f] = it[f]; }
+}
+// ---- Items, part 2 (ROADMAP M2-ITM-02 .. 17): what a type does besides being thrown is data in src/data/item-kinds.js (ITEM_KINDS) ----
+function holdsTool(p) { const h = heldItem(p), K = h && ITEM_KINDS[h.type]; return K && K.tool && (!K.shots || h.n > 0) ? K.tool : null; }   // (exact name): the tool p's A moves use; an empty slingshot is just something to throw
+function syncTools() { players.forEach(p => { const k = holdsTool(p), o = (p.overs || []).find(q => q.id === 'tool'); if (o && o.use !== 'tool:' + k) dropOverride(p, 'tool'); if (k && (!o || o.use !== 'tool:' + k)) addOverride(p, { id: 'tool', use: 'tool:' + k }); }); }   // (exact name): the held tool's moves are on exactly while it is held
+function drawnItem(loot) {   // (exact name): the type of the next item, by weight, one draw of itemRng; loot = out of a container, so no container
+  const K = Object.keys(ITEM_TYPES).filter(k => !loot || !ITEM_CONTAINERS.includes(k)), W = K.map(k => ITEM_WEIGHT[k] === undefined ? 1 : ITEM_WEIGHT[k]); let d = itemRng() * W.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < K.length; i++) { d -= W[i]; if (d < 0) return K[i]; } return K[0];
+}
+function openItem(type, x, y, owner) {   // (exact name): a container opens: loot, a creature, or a bang; returns which
+  const K = ITEM_KINDS[type]; if (K.boom && itemRng() * K.boom < 1) { itemBlast(x, y, owner, ITEM_BOOM); return 'boom'; }
+  emit('fx', 'ring', x, y, { dur: 16, color: '#ffd23f', r: 46 }); emit('sfx', 'twinkle');
+  if (K.critters) { const c = spawnItem(K.critters[Math.floor(itemRng() * K.critters.length)], x, y - 6, true); if (c) { c.live = { owner }; c.age = 0; c.vy = -5; } return 'critter'; }
+  const n = 1 + Math.floor(itemRng() * K.open); for (let i = 0; i < n; i++) { const it = spawnItem(drawnItem(true), x + (i - (n - 1) / 2) * 18, y - 12, true); if (it) { it.vy = -5; it.vx = (i - (n - 1) / 2) * 1.7; } } return 'loot';
+}
+function fireSling(p, dir) {   // (exact name) M2-ITM-09: one pebble: an arc, not a line
+  const it = heldItem(p); if (!it || !(it.n > 0)) return; it.n--; const P = PEBBLE, up = dir === 'up', d = (dir === 'back' ? -1 : 1) * p.facing;
+  spawnProjectile(p, { x: p.x + d * (up ? 8 : 26), y: p.y - (up ? 56 : 22), vx: (up ? P.up[0] : P.vx) * d, vy: up ? P.up[1] : P.vy, g: P.g, life: P.life, r: P.r, dmg: P.dmg, bkb: P.bkb, kbg: P.kbg, kind: 'pebble' }); emit('sfx', 'throw');
+}
+function stepSlides() {   // (exact name) M2-ITM-10: a sliding skateboard hits the same body again after half a second; a fighter that lands on it stops it
+  projectiles = projectiles.filter(q => { if (!q.any) return true; if (++q.age % 30 === 0) q.hit = [];
+    const p = players.find(o => o.stocks > 0 && !o.onGround && o.vy + o.kbVy > 0 && Math.abs(o.x - q.x) < 20 && o.y + 40 > q.y - q.r - 12 && o.y + 40 < q.y + 4); if (!p || q.age < 8) return true;
+    p.vy = -7; p.fastFalling = false; emit('fx', 'ring', q.x, q.y, { dur: 10, color: '#fff', r: 24 }); emit('sfx', 'land'); const it = spawnItem(q.item, q.x, q.y, true); if (it) it.state = 'ground'; return false; });
+}
+function touchItems() {   // (exact name): items that work on whoever walks into them
+  items.filter(it => it.holder < 0 && (ITEM_KINDS[it.type] || {}).touch && it.timer > 12).forEach(it => { const p = players.find(q => q.stocks > 0 && !(q.action && q.action.type === 'respawn') && circleHitsCapsule(it.x, it.y, it.r || ITEM_TYPES[it.type].r, hurtCapsule(q))); if (p && items.includes(it)) useItem(p, it); });
+}
+function hitItems() {   // (exact name) M2-ITM-02: attacks wear a crate down
+  players.forEach(p => { const S = p.hitSnap; if (!S) return; items.filter(it => it.holder < 0 && it.hp !== undefined).forEach(it => { const i = S.list.findIndex(h => Math.hypot(h.x - it.x, h.y - Math.max(it.y - 28, Math.min(it.y, h.y))) < h.r + ITEM_TYPES[it.type].r), key = 'item' + it.born; if (i < 0 || (p.hitLog && p.hitLog[key])) return;
+    p.hitLog = Object.assign(p.hitLog || {}, { [key]: true }); it.hp -= S.ahs[i].dmg; emit('fx', 'clank', it.x, it.y); emit('sfx', 'block'); if (it.hp <= 0) { items = items.filter(o => o !== it); openItem(it.type, it.x, it.y, p.id); } else { it.vy = -3; it.vx = p.facing * 1.5; } }); });
+}
+function walkItem(it, K) {   // (exact name) M2-ITM-07: a boombox left alone gets up and walks; true = it went off
+  if (it.state !== 'ground' && !it.walk) return false; it.idle = (it.idle || 0) + 1; if (it.idle < K.walk) return false; const T = ITEM_TYPES[it.type], bang = () => { items = items.filter(o => o !== it); itemBlast(it.x, it.y, -1, T); return true; };
+  if (!it.walk) { const t = players.filter(q => q.stocks > 0).sort((a, b) => Math.abs(a.x - it.x) - Math.abs(b.x - it.x))[0]; it.walk = t && t.x < it.x ? -1 : 1; emit('sfx', 'horn'); }
+  if (it.idle > K.walk + K.fuse || players.some(q => q.stocks > 0 && !isIntangible(q) && circleHitsCapsule(it.x, it.y, T.r + 2, hurtCapsule(q)))) return bang();
+  const s = platforms.find(q => it.x >= q.x && it.x <= q.x + q.w && Math.abs(it.y + T.r - surfaceY(q, it.x)) < 3); if (s && (it.x + it.walk * 14 < s.x || it.x + it.walk * 14 > s.x + s.w)) it.walk = -it.walk; it.vx = it.walk * 1.4; return false;
+}
+function stepCritter(it) {   // (exact name) M2-ITM-17: one update of a creature; what it does depends only on its age and on where everybody is; its owner is never a target
+  const K = ITEM_KINDS[it.type], T = ITEM_TYPES[it.type]; if (!it.live) it.live = { owner: -1 }; const own = it.live.owner; it.age = (it.age || 0) + 1; if (it.age > K.life) { emit('fx', 'ring', it.x, it.y, { dur: 14, color: '#fff', r: 30 }); return false; }
+  const foes = players.filter(q => q.id !== own && q.stocks > 0 && !isIntangible(q) && !(q.action && q.action.type === 'respawn')).sort((a, b) => Math.hypot(a.x - it.x, a.y - it.y) - Math.hypot(b.x - it.x, b.y - it.y)), t = foes[0], hit = (q, o = {}) => queueHit(projHitter({ owner: own, x: it.x, y: it.y, vx: q.x - it.x || 1 }), q, T.dmg, T.bkb, o.angle === undefined ? 361 : o.angle, T.kbg, o.effect ? { effect: o.effect } : {}), near = r => foes.filter(q => circleHitsCapsule(it.x, it.y, r, hurtCapsule(q)));
+  if (K.critter === 'spit') { if (t && it.age % 48 === 24 && Math.abs(t.x - it.x) < 560) { const d = Math.sign(t.x - it.x) || 1; it.face = d; spawnProjectile({ id: own }, { x: it.x + d * 18, y: it.y - 4, vx: d * 6, vy: Math.max(-2.4, Math.min(2.4, (t.y - 10 - it.y) / Math.max(60, Math.abs(t.x - it.x)) * 6)), g: 0, life: 84, r: 9, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, kind: 'flame' }); emit('sfx', 'throw'); } }
+  else if (K.critter === 'bounce') { if (!it.vx) it.vx = t && t.x < it.x ? -5 : 5; const m = platforms[0]; if (it.x < m.x + 16) it.vx = 5; else if (it.x > m.x + m.w - 16) it.vx = -5; it.cd = Math.max(0, (it.cd || 0) - 1); const q = !it.cd && near(T.r)[0]; if (q) { hit(q); it.cd = 36; it.vx = -it.vx; } }
+  else if (K.critter === 'freeze') { it.vy = 0; if (t) { const d = Math.hypot(t.x - it.x, t.y - 12 - it.y) || 1; it.x += (t.x - it.x) / d * 1.7; it.y += (t.y - 12 - it.y) / d * 1.7; } const q = near(T.r - 4)[0]; if (q) { hit(q, { effect: 'freeze' }); emit('fx', 'ring', it.x, it.y, { dur: 16, color: '#bff4ff', r: 44 }); return false; } }
+  else if (K.critter === 'sleep' && it.age % 90 === 45) { emit('fx', 'ring', it.x, it.y, { dur: 22, color: '#d9b8ff', r: 96 }); emit('sfx', 'heal'); near(90).filter(q => q.onGround).forEach(q => hit(q, { effect: 'sleep', angle: 90 })); }
+  return true;
 }
 function heldItem(p) { return items.find(it => it.holder === p.id) || null; }   // M2-ITM-00b (exact name): the item p holds, else null
 // M2-ENG-01r: ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV and ITEM_FALL live in src/data/items.js
 let items = [], itemRng = mulberry32(3), itemLastF = 0;   // M2-ITM-00a (exact names): live items (sim state); their own seeded stream, reset by restartMatch; M2-ITM-00h: last spawn frame
-function spawnItem(type, x, y) {   // M2-ITM-00a (exact name): a new free item at (x, y); null when ITEM_MAX are out or the type is unknown
-  if (items.length >= ITEM_MAX || !ITEM_TYPES[type]) return null;
-  const it = { type, x, y, vx: 0, vy: 0, holder: -1, state: 'air', timer: 0 }; items.push(it); return it;
+function spawnItem(type, x, y, loot) {   // M2-ITM-00a (exact name): a new free item at (x, y); null when ITEM_MAX are out (loot from a container: ITEM_LOOT_MAX) or the type is unknown
+  if (items.length >= (loot ? ITEM_LOOT_MAX : ITEM_MAX) || !ITEM_TYPES[type]) return null;
+  const it = { type, x, y, vx: 0, vy: 0, holder: -1, state: 'air', timer: 0 }, K = ITEM_KINDS[type] || {}; if (K.shots || K.jumps) it.n = K.shots || K.jumps; if (K.hp) { it.hp = K.hp; it.born = matchFrames + items.length / 10; }
+  items.push(it); return it;
 }
 // The arcade items' effects. An explosion hits everyone near it, the thrower too (a self-hit credits nobody); it is queued with the update's other hits.
 function itemBlast(x, y, owner, T) {
@@ -20,27 +83,32 @@ function itemBlast(x, y, owner, T) {
   players.forEach(op => { if (op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(x, y, T.blast, hurtCapsule(op))) return; queueHit(projHitter({ owner: op.id === owner ? -1 : owner, x, y, vx: op.x - x || 1 }), op, T.dmg, T.bkb, 55, T.kbg); });
 }
 function useItem(p, it) {   // ramen and the mixtape work the moment they are picked up; true = used, nothing to hold
-  const T = ITEM_TYPES[it.type]; if (!T.heal && !T.star) return false; items = items.filter(o => o !== it);
+  const T = ITEM_TYPES[it.type]; if (!T.heal && !T.star && !T.size) return false; items = items.filter(o => o !== it);
+  if (T.size) { const o = (p.overs || []).find(q => q.id === 'size'); if (o && o.use !== 'size:' + T.size) dropOverride(p, 'size'); else addOverride(p, { id: 'size', use: 'size:' + T.size, t: ITEM_SIZE[T.size].t }); emit('sfx', T.size === 'big' ? 'horn' : 'twinkle'); emit('use', p.id, it.type); return true; }   // M2-ITM-14 / 15: the other cup sets it right again
   if (T.heal) { p.hp = Math.max(0, p.hp - T.heal); emit('sfx', 'heal'); } else { p.invincible = Math.max(p.invincible || 0, T.star); emit('sfx', 'star'); }
   emit('use', p.id, it.type); return true;
 }
 function stepMines() {   // a landed disco ball arms, then waits for company
-  items.filter(it => it.live).forEach(it => { const T = ITEM_TYPES[it.type]; it.timer = 0; if (++it.fuse < T.arm) return; if (it.fuse === T.arm) emit('sfx', 'twinkle');
+  items.filter(it => it.live && ITEM_TYPES[it.type].mine).forEach(it => { const T = ITEM_TYPES[it.type]; it.timer = 0; if (++it.fuse < T.arm) return; if (it.fuse === T.arm) emit('sfx', 'twinkle');
     if (it.fuse > 1200 || players.some(p => p.stocks > 0 && !isIntangible(p) && circleHitsCapsule(it.x, it.y, T.sense, hurtCapsule(p)))) { items = items.filter(o => o !== it); itemBlast(it.x, it.y, it.live.owner, T); } });
 }
 function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure function of matchFrames and itemRng), then gravity and landing for every free item
-  projectiles = projectiles.filter(q => { if (!q.item || !q.rest) return true; const T = ITEM_TYPES[q.item]; if (T.blast && !T.mine) { itemBlast(q.x, q.y, q.owner, T); return false; } const it = spawnItem(q.item, q.x, q.y); if (it) { it.state = 'ground'; if (T.mine) { it.live = { owner: q.owner }; it.fuse = 0; } } return false; });   // M2-ITM-00c: a thrown item that came to rest is an item again (same update, before the hit pass)
+  stepSlides();
+  projectiles = projectiles.filter(q => { if (!q.item || !q.rest) return true; const T = ITEM_TYPES[q.item], K = ITEM_KINDS[q.item] || {}; if (T.blast && !T.mine) { itemBlast(q.x, q.y, q.owner, T); return false; } if (K.critters || (K.open && (!K.hp || q.hard))) { openItem(q.item, q.x, q.y, q.owner); return false; } const it = spawnItem(q.item, q.x, q.y); if (it) { it.state = 'ground'; for (const f of ['n', 'hp']) if (q[f] !== undefined) it[f] = q[f]; if (T.mine) { it.live = { owner: q.owner }; it.fuse = 0; } } return false; });   // M2-ITM-00c: a thrown item that came to rest is an item again (same update, before the hit pass)
   const every = ITEM_FREQ[settings.items] || 0;
   const due = every > 0 && matchFrames - itemLastF >= every; if (due) itemLastF = matchFrames;   // M2-ITM-00h (exact name itemLastF): a spawn due on a skipped update comes on the next one
-  if (due && items.length + projectiles.filter(q => q.item).length < ITEM_MAX) { const s = platforms[Math.floor(itemRng() * platforms.length)], keys = Object.keys(ITEM_TYPES); spawnItem(keys[Math.floor(itemRng() * keys.length)], s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
-  stepMines();
+  if (due && items.length + projectiles.filter(q => q.item).length < ITEM_MAX) { const s = platforms[Math.floor(itemRng() * platforms.length)], type = drawnItem(); spawnItem(type, s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
+  stepMines(); hitItems(); touchItems();
   const bz = blastZone();
   items = items.filter(it => {
     if (it.holder >= 0) { const h = players[it.holder]; it.x = h.x + h.facing * 14; it.y = h.y - 4; return true; }   // M2-ITM-00b: a held item sits in front of its holder
+    const K = ITEM_KINDS[it.type] || {}; if (K.critter) { it.timer = 0; if (!stepCritter(it)) return false; if (K.critter === 'freeze') return true; } if (K.walk && walkItem(it, K)) return false; if (K.hop && !it.vx) it.vx = K.roll * (it.x < platforms[0].x + platforms[0].w / 2 ? 1 : -1);
     it.timer++; const py = it.y, r = ITEM_TYPES[it.type].r; it.vy = Math.min(ITEM_FALL, it.vy + ITEM_GRAV); it.x += it.vx; it.y += it.vy; it.state = 'air';
-    for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && py + r <= surfaceY(s, it.x) + 0.01 && it.y + r >= surfaceY(s, it.x)) { it.y = surfaceY(s, it.x) - r; it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
+    for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && py + r <= surfaceY(s, it.x) + 0.01 && it.y + r >= surfaceY(s, it.x)) { it.y = surfaceY(s, it.x) - r; if (K.hop || K.critter === 'bounce') { it.vy = -(K.hop || 8.5); break; } it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
+    if (K.hop) { const m = platforms[0]; if (it.x < m.x + 12) it.vx = K.roll; else if (it.x > m.x + m.w - 12) it.vx = -K.roll; }   // the mixtape stays over the stage
     return it.y < bz.bottom && it.timer < ITEM_LIFE; // M2-ITM-00e: despawn
   });
+  syncTools();
 }
 const KO_CREDIT_FRAMES = 480, KO_CREDIT_GROUND = 60;   // M3-STAT-01a (exact): credit lasts 8 s, or until 60 updates grounded and actionable (ROADMAP M3-RULE-08)
 function creditHit(a, v, d) { if (a === v || !a.stats || !v.stats) return; a.stats.dealt += d; v.stats.taken += d; v.lastHitBy = a.id; v.creditT = KO_CREDIT_FRAMES; }   // M3-STAT-01a
@@ -61,7 +129,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     else victim.shieldHP -= dmg * (SHIELD_DMG_MULT + 0.2 * shieldLight(victim)) * (opts.shield || 1);   // Melee: blocked hits damage the shield, not your %
     if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
     emit('sfx', 'block');
-    { const sc = shieldCentre(victim); emit('fx', 'ripple', sc.x, sc.y, { r: shieldRadius(victim) }); }   // M3-ART-02a
+    { const sc = sized(victim, shieldCentre(victim)); emit('fx', 'ripple', sc.x, sc.y, { r: shieldRadius(victim) * ((victim.s && victim.s.scale) || 1) }); }   // M3-ART-02a
     const shieldStun = Math.floor((dmg * (1 + 2.18 * shieldLight(victim)) + 4.45) / 2.235);   // M1-DEF-01b: light shields take more shieldstun
     victim.shieldStun = shieldStun;
     victim.hitstop = hitlagFrames(dmg);
@@ -69,6 +137,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
     victim.vx += dir * Math.min(10.5, (0.284 + 0.607 * shieldLight(victim)) * dmg + 1.26);
     if (attacker.onGround) attacker.vx -= dir * (0.368 * (1 - shieldLight(victim)) * dmg + 0.105);
+    if (attacker.attackType && (ownMove(attacker) || {}).tool === 'fan') { attacker.fanN = matchFrames - (attacker.fanT || -999) < 45 ? (attacker.fanN || 0) + 1 : 1; attacker.fanT = matchFrames; if (attacker.fanN >= FAN_LIMIT) { attacker.fanN = 0; attacker.vx = -dir * 16; victim.vx += dir * 5; endAttack(attacker); startAction(attacker, 'rebound', { dur: 22 }); } }   // M2-ITM-06: four in a row, then the shield throws the attacker back
     emit('particles', (attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 6, dir);
     emit('shake', Math.min(6, 2 + Math.floor(dmg / 5)));   // M4-DET-02a: screen shake is presentation
     return;
@@ -187,75 +256,3 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   emit('shake', Math.min(8, 3 + Math.floor(dmg / 4)));   // M4-DET-02a
 }
 
-function startAttack(p, type, heavy = false, chargeMult = 1) {
-  if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
-
-  p.attackType = type;
-  if (p.stats && p.stats.moves) p.stats.moves[type] = (p.stats.moves[type] || 0) + 1;   // M3-STAT-01e: move use counts
-  p.heavy = !!heavy && (kitMove(p.s, type) || {}).heavy !== false;   // M2-ENG-02: `heavy: false` = the move has no heavy version
-  p.chargeMult = chargeMult; p.sp = null; p.variant = pickVariant(p, type);
-  p.attackAir = !p.onGround;
-  if (!p.onGround && p.s && p.s.djc && p.djRise && p.vy < 0) p.vy = 0;
-  p.djRise = false;
-  p.stepIn = !!(p.input && p.input.move && Math.sign(p.input.move) === p.facing);
-  p.attackFrame = 1;
-  p.hitThisMove = false; /* isolation */
-  p.jabNext = false;   // M1-ATK-02a: a new move clears a pending jab-2 press
-  p.staleHit = false;
-  p.hitLog = {};
-  endLedge(p);
-  const B = specialOf(p); if (B && B.onStart) B.onStart(p, atkData(p), simApi);
-}
-function pickVariant(p, type) {   // M2-FTR-STICK: an angled tilt / smash: the stick (or C-stick) held forward and a little up or down at the press; the kit has `variants: { up, down }`
-  const V = (kitMove(p.s, type) || {}).variants, i = p.input; if (!V || !(V.up || V.down) || !i) return null;
-  const c = i.cstick, x = c ? c.x : i.stickX, y = c ? c.y : i.stickY; if (!(c || i.analog) || Math.abs(y) < 0.25 || Math.abs(y) > Math.abs(x) * 1.2) return null;
-  return y < 0 ? (V.up ? 'up' : null) : V.down ? 'down' : null;
-}
-function specialOf(p) { const m = ownMove(p); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
-const simApi = { emit, spawnProjectile, startAction, endAttack, pink: '#ff4fd8' };   // what a behaviour may call
-
-// Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
-// Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
-const mkInState = () => ({ prevTaunt: false, lastTapDir: 0, lastTapAge: 99, prevKx: 0, kbDash: false, prevShield: false, prevSide: 0, prevDown: false, prevKC: false,
-  prevGrab: false, prevOct: -1, prevCstickDir: -1, prevJump: false, prevKeyAttack: false, prevKeySpecial: false });
-const inState = [mkInState(), mkInState()];
-// Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
-// M2-ENG-01i: the keyboard maps (KEYMAP_1P, KEYMAPS_2P) live in src/data/input.js
-function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
-// M2-ENG-01aa: BIND_ACTIONS lives in src/data/input.js
-function activeKeymap(set) {
-  const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
-  const out = Object.assign({}, base);
-  const binds = settings.bindings && settings.bindings[set];
-  if (binds) for (const a of BIND_ACTIONS) if (Array.isArray(binds[a])) out[a] = binds[a];
-  return out;
-}
-function bindingConflicts(set) {
-  const km = set === 'pad' ? activePadMap() : activeKeymap(set);   // M1-INP-02e: the Pad set checks pad buttons
-  const byKey = {};
-  for (const a of (set === 'pad' ? PAD_BIND_ACTIONS : BIND_ACTIONS)) for (const k of (km[a] || [])) {
-    if (!byKey[k]) byKey[k] = [];
-    byKey[k].push(a);
-  }
-  const conflicts = [];
-  for (const k in byKey) if (byKey[k].length > 1) conflicts.push(k + ': ' + byKey[k].join(' / '));
-  return conflicts;
-}
-let bindSet = '1p', bindCapture = null, controlsOpen = false;   // M2-ENG-01aa: BIND_SETS and BIND_SET_NAMES live in src/data/input.js
-function refreshControls() {
-  $('c-set').textContent = 'Set: ' + BIND_SET_NAMES[bindSet];
-  for (const a of BIND_ACTIONS) {
-    const el = $('c-' + a);
-    const pad = bindSet === 'pad', use = !pad || PAD_BIND_ACTIONS.includes(a);   // M1-INP-02e: the Pad set shows only the pad-bindable rows
-    if (el && el.classList) el.classList.toggle('hidden', !use);
-    if (el && use) el.textContent = bindCapture === a ? a + (pad ? ': press a pad button (Start cancels)' : ': press a key (Esc cancels)') : a + ': ' + (((pad ? activePadMap() : activeKeymap(bindSet))[a] || []).join(' ') || '-');
-  }
-  showKeyTest();   // M3-UI-08c
-  $('c-warn').textContent = bindingConflicts(bindSet).length ? 'Conflict: ' + bindingConflicts(bindSet).join(', ') : '';
-  $('c-paddz').textContent = 'Deadzone: ' + Math.round((settings.padDeadzone ?? STICK.deadzone) * 100) + '%';   // M3-UI-08b
-  $('c-quality').textContent = 'Quality: ' + ({ high: 'High', low: 'Low', auto: 'Auto' }[settings.quality] || 'High');   // M3-ART-04b
-  $('c-shieldT').textContent = 'Shield: ' + (settings.shieldToggle ? 'Toggle' : 'Hold'); $('c-chargeT').textContent = 'Charge: ' + (settings.chargeToggle ? 'Toggle' : 'Hold'); $('c-autoLC').textContent = 'Auto L-cancel: ' + (settings.autoLCancel ? 'On' : 'Off');   // M3-A11Y-04d
-}
-
-// slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
-// M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js

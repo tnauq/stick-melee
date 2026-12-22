@@ -25,7 +25,7 @@ export function firstHit(list, face, me, foe, cap, air, m = 4) {
 }
 // How good a connecting circle is: damage for its speed, much more once it can take the stock. v = { hp, weight, off (over the void), hitstun, shield }, stale = how often the move is in the stale queue.
 export function pickScore(h, v, stale) {
-  const kb = meleeKB(v.hp + h.dmg, h.dmg, h.bkb, h.kbg, v.weight), spike = h.angle > 225 && h.angle < 315; let q = (h.dmg + 3) / (h.f + 6) * Math.pow(0.8, stale);
+  const kb = meleeKB(v.hp + h.dmg, h.dmg, h.bkb, h.kbg, v.weight), spike = h.angle > 225 && h.angle < 315; let q = (h.dmg + 3) / (h.f + 6) * Math.pow(0.8, stale); if (v.stuck > h.f + 2) q = Math.pow((h.dmg + 3) / 8, 2);   // it cannot get away: the hardest hit that lands in time
   if (spike) q *= v.off ? 20 : 0.6; else if (kb > 125 && !v.shield) q *= 1 + Math.min(5, (kb - 125) / 15);
   if (v.hitstun > 0 && h.f > v.hitstun + 1) q *= 0.15;   // not a true combo
   return v.shield ? q * (h.shield || 1) : q;
