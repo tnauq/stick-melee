@@ -1508,14 +1508,14 @@ spec: A player can own a secondary body (`p.partner`) with its own hurtbox, perc
 done when: tests: the partner copies a jump 2 frames later. The partner's KO doesn't change stocks. Grabbing the partner leaves the leader free.
 
 ### M2-ENG-05 Transformations and stance changes
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: addOverride / dropOverride, section 394)
 area: eng   deps: M2-ENG-02   size: M
 why: Glitch and Mimic change their kits during a match (Mimic copies a neutral-B; Glitch randomises properties).
 spec: A per-player `kitOverrides` layer that can replace a move or a stat temporarily, with a lifetime (stock, hit, duration). The renderer reads the override's pose.
 done when: test: a dummy override replaces nspecial for 600 frames then reverts.
 
 ### M2-ENG-09 Weapons and held-object rendering
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: kit `weapon`, joint 'weapon', sword and staff drawing; endpoint = circle centre within 0.01, section 398)
 area: art   deps: M2-ENG-02   size: M
 why: Owner decision 3 allows weapons (sword, staff, chain, thrown blades). The renderer draws only lines and circles for bodies.
 spec: A `weapon` definition per fighter: type, length, attachment joint (hand), angle offset, render style (line + tip shape). The weapon's tip and blade can carry hitboxes that follow the drawn weapon (as hand hitboxes follow the arm). Swing trails drawn along the weapon's tip path (white for A, pink for B, as now).
@@ -1554,7 +1554,7 @@ done when: as M1-ATK-16.
 ## M2 existing fighters: complete their kits
 
 ### M2-FTR-STICK Stick: complete kit
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: src/fighters/stick.js, section 395; every move used in the 10-minute soak, section 399)
 area: fighter   deps: M2-ENG-02   size: L
 why: Stick uses the base table with 3 unique arm poses at most. A full Melee-style character has about 30 distinct moves: jab 1/2/3, 3 tilts, dash attack, 3 smashes, 5 aerials, 4 specials (ground and air versions), grab, dash grab, pummel, 4 throws, 2 getup attacks, 2 ledge attacks, and 1 taunt (Melee has one per character).
 spec: Stick is the all-rounder (Mario-like). Kit:
@@ -1568,14 +1568,14 @@ Every move gets frame data that fits Stick's archetype (mid-speed, no extremes).
 done when: the golden table has every move. KO targets in the GDD hold. Pose test passes. CPU uses every move at least once in a 10-minute soak.
 
 ### M2-FTR-BRICK Brick: complete kit (heavy)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: src/fighters/brick.js, armour and fortress, section 396)
 area: fighter   deps: M2-FTR-STICK   size: L
 why: Brick has 3 unique moves.
 spec: Bowser/DK-like heavy without a carry throw (Golem has that). Slower everything (+2-4 frames startup), bigger damage (+20-30%), super armor on the fsmash startup frames 4-9 (absorbs hits under 12 damage without flinching: `armor: { frames, threshold }`, a new hitbox-receiver property). Fortress up-B (spinning on the ground, rises in the air). Shoulder charge side-B (current), ground pound down-B (current). Taunt: chest beat.
 done when: armor tests (a jab during fsmash frames 4-9 doesn't interrupt it, a 15-damage hit does). Golden table complete. KO targets hold.
 
 ### M2-FTR-ZIP Zip: complete kit (light/fast)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: src/fighters/zip.js, knee, dash slash, flip kick, section 397)
 area: fighter   deps: M2-FTR-STICK   size: L
 why: Zip has 3 unique moves.
 spec: Captain Falcon-meets-Sheik light fast character. A fast jab (rapid), fast tilts, a "knee" fair with a 2-frame sweet spot (frames 14-15 [verify Falcon's knee]) that's a strong KO move and weak otherwise. Up-B: a spinning rise (current), which grabs the ledge from far. Side-B: a fast dash-slash that goes through people (intangible frames 4-8). Down-B: a flip kick that bounces off the opponent (jumps again, like Falcon kick in air). Taunt: scarf flick.
@@ -1599,7 +1599,7 @@ spec: Weight 75. Gravity 1.4× Stick, fast-fall 1.5×, jumpsquat 3, initial dash
 done when: the general list plus: multishine with a scripted 1-frame-perfect input gives ≥ 5 shines per 60 frames; a shine reflects a dart at ×1.5 damage; waveshine (shine → jump → air dodge into the ground) moves ≥ 30 units after the shine; up-B travels in all 16 directions.
 
 ### M2-FTR-BLADE Blade (sword, tipper)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: src/fighters/blade.js, sections 398-400, 41 golden entries; 6 alts come with M2-COS-01)
 area: fighter   deps: M2-ENG-09, M0-ATK-04   size: XL
 why: The swordsman archetype (Marth). Disjointed hitboxes (the sword hits without the body being hittable there) and a sweet spot at the tip.
 spec: Weight 87. Long, moderately floaty jump, good traction. Look: a straight sword (length 60) in the lead hand, a cape line from the neck.
@@ -2020,31 +2020,31 @@ done when: browser-check: each fighter's poses render on the results screen.
 The generic CPU (M1-CPU-*) plays every fighter badly in fighter-specific ways. Each fighter gets one CPU item, done after the fighter's kit item. Shared done when: in a 10-minute level-9 soak vs a level-9 Stick, the CPU uses each special at least 5 times; its self-destruct rate is < 2%; it recovers from ≥ 100/108 spots below the lip on Proving Grounds (as the current stage-body test), using the fighter's real recovery.
 
 ### M2-CPU-STICK Stick CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: section 399)
 area: cpu   deps: M2-FTR-STICK, M1-CPU-07   size: S
 spec: Combo routes: dthrow → uair (0-40%), dthrow → fair (40-80%), up-tilt chains on fast-fallers. Edgeguard with fair meteor (frames 8-9) at level ≥ 8.
 done when: the shared list plus: fair meteor attempts against a recovering opponent at level 9 ≥ 20% of edgeguards.
 
 ### M2-CPU-BRICK Brick CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: section 399)
 area: cpu   deps: M2-FTR-BRICK   size: S
 spec: Uses fsmash armor to trade through jabs (start fsmash when the opponent is in jab range). Fortress up-B out of shield.
 done when: the shared list plus: armored fsmash through a jab in ≥ 50% of scripted jab pressure situations at level 9.
 
 ### M2-CPU-ZIP Zip CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: section 399)
 area: cpu   deps: M2-FTR-ZIP   size: S
 spec: Goes for the knee (fair sweet spot) as a KO move at > 70%; uses side-B to pass through and punish shields.
 done when: the shared list plus: knee sweet spot hits ≥ 30% of fair hits at level 9 when the opponent is above 70%.
 
 ### M2-CPU-VOLT Volt CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO ([MANUAL] 7d45cb8: darts at range, shine up close and against projectiles, bolt dash, up-smash finisher and the launch aimed at the ledge work through the kit's `cpu` dice; left: short-hop darts, shine out of shield, waveshine combos, the shared list)
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: section 399)
 area: cpu   deps: M2-FTR-VOLT, M1-CPU-04   size: M
 spec: Short-hop dart pressure at range, shine out of shield at level ≥ 7, waveshine combos at level ≥ 9, multishine never (it's a style trick, not a strong option), up-B angled to the ledge (not to the stage top) when recovering low.
 done when: the shared list plus: shine OoS in ≥ 40% of blocked-attack situations at level 9.
 
 ### M2-CPU-BLADE Blade CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: section 399)
 area: cpu   deps: M2-FTR-BLADE   size: S
 spec: Spaces fair at tipper range (keeps the opponent at the sword tip distance), uses counter on reads (only when the opponent is mid-startup), chaingrabs fast-fallers with fthrow at level ≥ 8.
 done when: the shared list plus: ≥ 40% of Blade's fair hits at level 9 are tippers.
@@ -2133,7 +2133,7 @@ spec: Each fighter has a B-move colour (from a set of 16 that are all far from w
 done when: a colour distance test (each B colour vs white ΔE > 30).
 
 ### M2-ART-FTR-03 Weapon swing readability
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: section 400)
 area: art   deps: M2-ENG-09   size: S
 spec: Sword, staff and chain swings draw an arc trail along the weapon tip for active frames only (so players can learn the active window from the visual), and a lighter, thinner arc for startup frames.
 done when: render tests for active vs startup trails.
@@ -2573,7 +2573,7 @@ spec: Each fighter has an icon (head silhouette) and a portrait (a bigger pose),
 done when: browser-check: 16 icons render, none identical.
 
 ### M3-ART-06 Taunts
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 4c991a0 ([MANUAL] owner session 2026-12-22: T or D-pad up, one taunt per fighter, section 400; new fighters bring theirs)
 area: art   deps: M2 fighters   size: M
 why: Melee has one taunt per fighter (D-pad up).
 spec: One taunt per fighter (45-90 frames, cancelable by nothing, punishable). Input: D-pad up on pad, `T` on keyboard, a hidden touch gesture (two-finger tap) or none on touch.
