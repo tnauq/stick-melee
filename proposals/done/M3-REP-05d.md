@@ -26,3 +26,4 @@ function blastZone() {
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-22T12:12:50-06:00 OK (3 anchors unique, M3-REP-05d is TODO)
+# REVIEWED 2026-12-22T14:55:01-06:00 -> Backlog [READY] 240 (rewritten: koCalc(v, dir, dmg, dealt, bkb, angle, kbg, sk, wt) by driftPath (not snapshot / restore: running update() would emit sounds and credit stats), the launch frame's ground friction kx * 0.8 (measured: without it the model said 86% for a real 109% fsmash KO), KO_CALC_FRAMES 180 in src/data/training.js, training.lastMove.ko, the HUD text; test section 413 brackets the real KO at ko +- 6)

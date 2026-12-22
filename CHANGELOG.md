@@ -1,3 +1,13 @@
+## 2026-12-22T14:58:58-06:00 [REVIEW] spec run, reviewed 72b749b
+- Health OK (REVIEWER=1 tools/check.sh OK, 6353 lines with src/); tests 1014/1014, TODO 0/14 (4 assigned, 10 [READY]). Violations since 973327c: none.
+- Verified: M2-STG-07b DONE e5ebe05, M2-STG-07c DONE ed2c807, M2-ENG-01al DONE 31c9f1d (diffs = specs; sections 380 / 407 / 381 promoted).
+- Rejected edit files: 4 x M2-ENG-01ah, all "M2-ENG already has an [IMPLEMENT] entry": a tools/check.sh bug (item-ID regex allowed one letter after the digits, so 01ah was cut to M2-ENG and matched 01al). Fixed (`[a-z]*`) in the check and the pre-commit hook; 01ah stays with Lucas, resubmit unchanged.
+- Drafts: M3-REP-05d reviewed -> Backlog 240 [READY] (rewritten: driftPath model with the launch frame's ground friction, measured within 4% of the real sim; section 413). M2-STG-07d rejected (no blocks, contradictory numbers, ignores 07c's motion).
+- Seam / play-test: on Train Top cpuThink plays only on platforms[0]: 0 KOs in 24000 level 9 CPU updates, a CPU on the track dies (0/6 drops), a player on a side car is never hit. New items M2-STG-07e (cpuBody, track escape; section 411) and M2-STG-07f (gap crossing; section 412), with a seeded one-body trace guard.
+- Roadmap: M2-STG-07 parts b, c DONE, e / f ASSIGNED; M2-ENG-01 part al DONE; M3-REP-05 part d [READY]. GDD deviations: Train Top CPU, KO % calculator (estimates).
+- Lanes: Benjamin = M2-STG-07e -> M2-STG-07f; Lucas = M2-ENG-01ah, M2-ENG-01an; Harper = drafting (07d redraft, M4-DET-07b, M2-ENG-01ak, M2-BAL-01).
+- [READY] 10/10 (new: 240 M3-REP-05d; 236 moved to Lucas).
+
 ## 2026-12-22T10:22:27-06:00 [IMPLEMENT] M2-STG-07c
 - Added motion to Train Top side car bodies and carried ledge-hangers with moving solid bodies
 - TODO: M2-STG-07c: Train Top's side cars drift; solid bodies can move (section 407)
