@@ -1,3 +1,9 @@
+## 2026-12-22T00:45:00-06:00 [REVIEW] verify run, reviewed 06eb88f
+- Health OK (check.sh OK, no DEV_RULES violations); tests 944/944, TODO 0/14.
+- VERIFIED: M3-REP-05a (DONE 8241697) and M2-ENG-01t (DONE e710da2); sections 376 and 355 promoted to check(), both lines dropped from tools/pass-order.txt; M3-REP-05b no longer waits (After set to -).
+- Rejected edit files: none. Backlog: no refill needed (Benjamin has 226 / 227, Lucas 216 / 218 open); [READY] count stays 10.
+- Left for spec run: CI-rejected draft proposals/rejected/20261222-061838-M2-STG-07a.md.
+
 ## 2026-12-22T00:20:12-06:00 [IMPLEMENT] M2-ENG-01t
 - Moved MENU_ITEMS and VOL_STEPS to src/data/menus.js (export const)
 - Added import in index.html, replaced originals with comments

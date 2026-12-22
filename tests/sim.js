@@ -9450,7 +9450,7 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
 }
 {
   const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], '942553fe939f9457', "[Object.assign({}, MENU_ITEMS, { paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step'].includes(id)) }), VOL_STEPS]");   // the golden ignores M3-REP-05b / c's buttons (spec run a3ef1e4)
-  todo('M2-ENG-01t: MENU_ITEMS and VOL_STEPS live in src/data/menus.js, imported on one line, declared nowhere in index.html (menuSel and the m-sound bindTap stay); the data is unchanged (golden 942553fe939f9457); a 600-update CPU match stays finite',
+  check('M2-ENG-01t: MENU_ITEMS and VOL_STEPS live in src/data/menus.js, imported on one line, declared nowhere in index.html (menuSel and the m-sound bindTap stay); the data is unchanged (golden 942553fe939f9457); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^let menuSel = 0/m.test(html) && /^bindTap\('m-sound'/m.test(html), JSON.stringify(R));
 }
 {
@@ -9870,7 +9870,7 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
     return { ok0, l0, h0, back, h1, h1b, slotSame, hB, back0, back1, keptMode, lp, msP, backP, msAfter, empty, kSave0, kLoad0, kSave1, kLoad1, cleared,
       keys: JSON.stringify(KS), vs, vSlot: vts && vts[0], vkSlot: vk && vk[0] };
   });
-  todo('M3-REP-05a: in training, saveState(0) stores a snapshot that does not change while the match goes on; loadState(0) 200 updates later gives the saved state hash and the same next-200-update hash (CPU dice included); slot 1 is separate; loadState keeps training.cpuMode as set after the save and keeps a paused match paused; an empty slot loads nothing (false); SAVESTATE_KEYS = { KeyT: [save, 0], KeyY: [load, 0], KeyB: [save, 1], KeyN: [load, 1] } and those keys save / load; a new match empties both slots; outside training saveState(0) returns false and KeyT stores nothing',
+  check('M3-REP-05a: in training, saveState(0) stores a snapshot that does not change while the match goes on; loadState(0) 200 updates later gives the saved state hash and the same next-200-update hash (CPU dice included); slot 1 is separate; loadState keeps training.cpuMode as set after the save and keeps a paused match paused; an empty slot loads nothing (false); SAVESTATE_KEYS = { KeyT: [save, 0], KeyY: [load, 0], KeyB: [save, 1], KeyN: [load, 1] } and those keys save / load; a new match empties both slots; outside training saveState(0) returns false and KeyT stores nothing',
     !!R && R.ok0 === true && R.l0 === true && R.back === R.h0 && R.h1b === R.h1 && R.h1 !== R.h0 && R.slotSame && R.back0 === R.h0 && R.back1 === R.hB && R.hB !== R.h0 && R.keptMode === 'stand' && R.lp === true && R.msP === 'paused' && R.msAfter === 'playing' && R.empty === false
       && R.kSave0 && R.kLoad0 && R.kSave1 && R.kLoad1 && R.cleared && R.keys === '{"KeyT":["save",0],"KeyY":["load",0],"KeyB":["save",1],"KeyN":["load",1]}' && R.vs === false && R.vSlot === null && R.vkSlot === null, JSON.stringify(R));
 }
