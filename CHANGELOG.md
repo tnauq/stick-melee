@@ -1,3 +1,10 @@
+## 2026-12-21T20:16:03-06:00 [IMPLEMENT] M2-ENG-01o
+- moved CPU_OOS, CPU_WDOOS, CPU_TECHCHASE, CPU_LCANCEL, COMBO_DI_KB, CPU_EDGEAIR, LEDGE_COVER_X, CPU_LPUNISH and related constants to src/data/cpu-dice.js with export
+- added import in index.html module script
+- replaced the lines in index.html with comment stubs
+- TODO: M2-ENG-01o: golden d12e60c1756cea69; mulberry32 / cpuOosGrab / cpuLevelNum still in index.html
+- Deviation: none
+
 ## 2026-12-21T20:15:01-06:00 [IMPLEMENT] M4-DET-03b
 - added SNAP_RING, snapRing, snapHead, copyInto, snapshotRing, restoreFrom above restartMatch for fast no-JSON snapshots
 - TODO: M4-DET-03b: the fast snapshot ring passes (SNAP_RING 16, same state/hash after restore, 0 JSON, no aliasing, slot reuse, p95 <= 0.5x JSON)
