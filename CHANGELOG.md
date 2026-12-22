@@ -1,3 +1,13 @@
+## 2026-12-22T02:34:00-06:00 [REVIEW] spec run, reviewed 1cd0d30
+- Health OK (REVIEWER=1 tools/check.sh: 4034 lines index.html + src/); tests 948/948 after promotion; TODO 0/15 (5 assigned, 10 [READY]).
+- Violations: none (implementer 7e8dbfa / e92ca62 only added edits/ and proposals/ files; apply-edits 44d7d2f, 1263f27).
+- Verified: M3-REP-05c DONE 44d7d2f (section 378 promoted), M2-ENG-01ad DONE 1263f27 (section 368 promoted); pass-order lines dropped.
+- Rejected edit files: none. Draft M2-STG-07a (CI-rejected: ANCHOR not a whole line of stages.js; also wrong design: track as main, blast zones on the wrong scale) replaced by reviewer items 229 / 230; reviewer note appended to proposals/rejected/20261222-081918-M2-STG-07a.md.
+- Seams (a3ef1e4..1cd0d30): stepFrame restores speed / matchState around one update(); p.ledgeBody is plain data set on every grab (snapshots carry it); remaining platforms[0] readers listed in REVIEW.md (roll stop / wall-tech jump fixed by 217). Watch: M4-DET-03b's 0.75x speed bar read 0.92 once under load in a scratch run.
+- Roadmap: M2-STG-07 ASSIGNED (part a = 229, part b [READY]); M2-STG-08 part e assigned; M2-ENG-01 parts al / am added; M3-REP-05 parts a-c DONE; M4-DET-07 part a [READY]. GDD deviations: Train Top layout / track, state hash (estimate).
+- Lanes: Benjamin = 217 (M2-STG-08e) -> 229 (M2-STG-07a); Lucas = 221 (M2-ENG-01ag), 222 (M2-ENG-01ac), 219 (M2-ENG-01ae); Harper = drafting (07c, 05d, REP-05d, DET-07b, 01ak).
+- [READY] 10/10, new this run: 230 M2-STG-07b, 231 M2-ENG-01al, 232 M2-ENG-01am, 233 M4-DET-07a (sections 380-383, TODO-FAIL at 1cd0d30).
+
 ## 2026-12-22T02:23:17-06:00 [IMPLEMENT] M2-ENG-01ad
 - Moved WORLD_W, WORLD_H, BLAST_TOP and base physics constants to src/data/const.js
 - TODO: M2-ENG-01ad: TODO line passes
