@@ -1,0 +1,12 @@
+export const SCENERY_STEPS = [1, 0.75, 0.55, 0.4, 0];
+export function sceneryScale(q, ms) {
+  if (!q.done && ms > 0 && ms < 250) {
+    q.buf.push(ms);
+    if (q.buf.length >= 90) {
+      const slow = q.buf.slice().sort((a, b) => a - b)[60] > 21, last = SCENERY_STEPS.length - 1; q.buf.length = 0;   // two thirds of 90 frames under ~48 fps
+      if (q.i === last) { q.done = true; if (slow) q.i = 2; } else if (slow) q.i++;
+    }
+  }
+  return SCENERY_STEPS[q.i];
+}
+

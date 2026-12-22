@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Stick Melee - Platform Fighter</title>
 <style>
-body { margin: 0; background: #000; overflow: hidden; touch-action: none; font-family: monospace; }
-canvas { display: block; width: 100vw; height: 100vh; }
+:root { --face: "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", "Helvetica Neue", Arial, sans-serif; --ink: #0b0e22; --p1: #33ccff; --p2: #ff5a5a; --sun: #ffd23f; }
+body { margin: 0; background: #000; overflow: hidden; touch-action: none; font-family: var(--face); }
+canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; height: 100vh; }
 #ui { position: absolute; bottom: max(20px, env(safe-area-inset-bottom, 0px)); left: max(20px, env(safe-area-inset-left, 0px)); right: max(20px, env(safe-area-inset-right, 0px)); display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; z-index: 10; }
 .btn { box-sizing: border-box; width: 74px; height: 74px; background: rgba(255,255,255,0.25); border: 3px solid #fff; border-radius: 50%; pointer-events: auto; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: bold; font-size: 20px; user-select: none; touch-action: none; transition: transform 0.05s, opacity 0.05s; }
 .btn:active { transform: scale(0.92); opacity: 0.85; }
@@ -16,47 +17,80 @@ canvas { display: block; width: 100vw; height: 100vh; }
 #msg { position: absolute; top: 20px; left: 50%; transform: translateX(-50%); color: #0f0; font-size: 28px; font-weight: bold; text-shadow: 0 0 10px #000; pointer-events: none; }
 .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; background: rgba(10, 10, 25, 0.82); z-index: 20; color: #fff; overflow-y: auto; padding: 12px; box-sizing: border-box; }
 .overlay.hidden, #pausebtn.hidden, #ui.hidden, .overlay button.hidden { display: none; }   /* .hidden buttons (training-only pause items) must not show */
-.overlay h1 { font-size: clamp(30px, 8vw, 64px); margin: 0 0 6px; letter-spacing: 4px; color: #33ccff; text-shadow: 4px 4px 0 #ff5a5a; }
 .overlay h2 { font-size: clamp(24px, 6vw, 44px); margin: 0 0 8px; }
 .row { display: flex; align-items: center; gap: 10px; }
 .row .lbl { width: 92px; text-align: right; color: #aab; font-size: 14px; }
-.overlay button { font-family: monospace; font-size: 17px; font-weight: bold; color: #fff; background: #2a2a44; border: 2px solid #667; border-radius: 10px; padding: 9px 14px; min-width: 190px; cursor: pointer; touch-action: manipulation; }
+.overlay button { font-family: inherit; font-size: 17px; font-weight: 700; color: #fff; background: rgba(38, 44, 84, 0.92); border: 0; border-radius: 0; clip-path: polygon(9px 0, 100% 0, calc(100% - 9px) 100%, 0 100%); padding: 10px 18px; min-width: 190px; cursor: pointer; touch-action: manipulation; }
+@media (hover: hover) { .overlay button:hover { background: #3b4684; } }
 .overlay button:active { transform: scale(0.96); }
-.overlay button.big { background: #ff5a5a; border-color: #fff; font-size: 22px; min-width: 240px; margin-top: 6px; }
-.overlay button.sel { border-color: #ffd23f; box-shadow: 0 0 0 3px #ffd23f; }   /* gamepad menu highlight */
-.desc { font-size: 12px; color: #889; height: 14px; }
-.hint { font-size: 11px; color: #778; max-width: 560px; text-align: center; line-height: 1.5; }
+.overlay button.big { background: #e8443f; font-size: 26px; font-weight: 800; min-width: 240px; margin-top: 6px; }
+@media (hover: hover) { .overlay button.big:hover { background: #ff5a5a; } }
+.overlay button.sel, .overlay button:focus-visible { background: var(--sun); color: var(--ink); outline: none; }   /* gamepad / keyboard highlight */
+.desc { font-size: 14px; color: #c3c9e6; min-height: 17px; }
+.hint { font-size: 13px; color: #aeb6da; max-width: 980px; text-align: center; line-height: 1.45; }
+/* Title: the chosen fighters stand on the chosen stage (drawn by the game canvas in #t-ring), with their cards either side and the match setup below. */
+#menu { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; justify-items: center; align-items: center; gap: 10px; padding: 16px max(20px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
+  background: linear-gradient(180deg, rgba(8, 10, 28, 0.62) 0, rgba(8, 10, 28, 0.05) 24%, rgba(8, 10, 28, 0) 46%, rgba(8, 10, 28, 0.9) 72%, rgba(8, 10, 28, 0.96) 100%); }
+#menu.hidden { display: none; }
+.logo { line-height: 0; position: relative; } .logo h1 { font-size: 0; margin: 0; }   /* the words stay for screen readers; the logo is the drawing */
+#m-lvl.hidden { display: none; }
+.logo svg { height: clamp(48px, 11vh, 86px); width: auto; max-width: 92vw; overflow: visible; }
+#m-ver { position: absolute; right: -6px; bottom: -12px; font-size: 12px; line-height: 1; font-weight: 600; color: #c3c9e6; }
+.t-mid { display: grid; grid-template-columns: minmax(150px, 270px) minmax(0, 1fr) minmax(150px, 270px); width: 100%; max-width: 1180px; height: 100%; align-items: center; }
+#t-ring { height: 100%; }
+.t-card { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; }
+.t-card.p2 { align-items: flex-end; text-align: right; }
+.t-card .lbl { width: auto; font-size: 16px; font-weight: 700; color: #7fe0ff; background: rgba(11, 14, 34, 0.86); padding: 3px 14px; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
+.t-card.p2 .lbl { color: #ffa5a2; }
+.t-card .desc { color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgba(8, 10, 28, 1), 0 0 8px rgba(8, 10, 28, 0.95), 0 0 16px rgba(8, 10, 28, 0.8); max-width: 230px; min-height: 34px; }
+#menu button.name { font-size: 27px; font-weight: 800; min-width: 0; width: 100%; padding: 9px 14px; }
+.p1 button.name { background: #0e7fae; } .p2 button.name { background: #b93a3c; }
+#menu button.name.sel, #menu button.name:focus-visible { background: var(--sun); }
+.t-card button:not(.name) { min-width: 0; font-size: 15px; padding: 7px 16px; }
+.t-stage button { min-width: 150px; } #menu #m-stage { min-width: 250px; font-size: 21px; font-weight: 800; }
+#t-opts .row { gap: 5px; flex-wrap: wrap; justify-content: center; }
+#m-pad::before { content: 'Pad: '; }
+#t-opts button { min-width: 0; font-size: 14px; font-weight: 600; padding: 7px 14px; background: rgba(30, 35, 70, 0.92); }
+.t-go button { margin: 0; } #m-training { font-size: 20px; padding: 13px 22px; min-width: 150px; }
+@media (max-width: 720px) and (min-height: 521px) {   /* phone held upright */
+  .t-mid { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; } #t-ring { grid-column: 1 / 3; grid-row: 1; } .t-card { grid-row: 2; padding: 0 4px; }
+  .t-stage { flex-wrap: wrap; justify-content: center; } #menu #m-stage { width: 100%; } .t-stage button { flex: 1; min-width: 120px; } .hint { display: none; }
+  .t-go { width: 100%; } .overlay .t-go button { min-width: 0; flex: 2; } .overlay .t-go #m-training { flex: 1; }
+}
 @media (max-height: 520px) {
-  .overlay { gap: 3px; justify-content: flex-start; padding-top: 6px; }   /* 8 title rows + FIGHT! + Training fit in 390 px */
-  .overlay h1 { font-size: 28px; margin: 0; }
-  .overlay button { padding: 3px 12px; font-size: 15px; }
-  .overlay button.big { font-size: 18px; margin-top: 2px; }
+  .overlay { gap: 3px; justify-content: flex-start; padding-top: 6px; }   /* phone held sideways: everything fits in 375 px */
+  .overlay button { padding: 5px 14px; font-size: 15px; }
+  .overlay button.big { font-size: 19px; margin-top: 0; }
+  #menu { gap: 5px; padding-top: 8px; padding-bottom: 8px; } .logo svg { height: 40px; } #m-ver { bottom: -9px; }
+  .t-mid { grid-template-columns: minmax(130px, 190px) minmax(0, 1fr) minmax(130px, 190px); } .t-card { gap: 4px; }
+  #menu button.name { font-size: 20px; padding: 5px 12px; } .t-card button:not(.name) { font-size: 13px; padding: 5px 12px; }
+  #menu #m-stage { font-size: 17px; min-width: 190px; } .t-stage button { min-width: 110px; font-size: 14px; }
+  #t-opts .row { gap: 3px; } #t-opts button { font-size: 12px; padding: 5px 9px; } #m-training { font-size: 16px; padding: 7px 16px; }
+  #controls { gap: 2px; padding: 4px; } #controls h2 { font-size: 18px; margin: 0; } #controls button { font-size: 12px; min-width: 0; padding: 4px 10px; } #c-list { gap: 3px; } #controls .row { gap: 4px; }
   .desc { display: none; }
   .hint { display: none; }
 }
-#pausebtn { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 15; width: 40px; height: 32px; border-radius: 8px; background: rgba(255,255,255,0.18); color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; user-select: none; }
+#pausebtn { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 15; width: 40px; height: 32px; border-radius: 8px; background: rgba(11, 14, 34, 0.66); color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; user-select: none; }
 #c-list { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
 #controls { overflow-y: auto; }
 </style>
 </head>
 <body>
+<canvas id="bg" aria-hidden="true"></canvas>
 <canvas id="c"></canvas>
 <div id="msg"></div>
 <div id="pausebtn" class="hidden">II</div>
 <div id="menu" class="overlay">
-  <h1>STICK MELEE <small id="m-ver" style="font-size: 12px; letter-spacing: 0; text-shadow: none;"></small></h1>
-  <div class="row"><span class="lbl">You</span><button id="m-p1"></button></div>
-  <div class="desc" id="m-p1d"></div>
-  <div class="row"><span class="lbl">Players</span><button id="m-players"></button></div>
-  <div class="row"><span class="lbl">CPU</span><button id="m-p2"></button></div>
-  <div class="desc" id="m-p2d"></div>
-  <div class="row"><span class="lbl">CPU level</span><button id="m-lvl"></button></div>
-  <div class="row"><span class="lbl">Stage</span><button id="m-stage"></button><button id="m-hazards"></button><button id="m-items"></button></div>
-  <div class="row"><span class="lbl">Blood</span><button id="m-blood"></button></div>
-  <div class="row"><span class="lbl">Sound</span><button id="m-sound"></button><button id="m-music"></button></div>
-  <div class="row"><span class="lbl">Screen</span><button id="m-flash"></button><button id="m-shake"></button></div>
-  <div class="row"><span class="lbl">Pad</span><button id="m-pad"></button><button id="m-controls">Keys</button></div>
-  <div class="row"><button id="m-start" class="big">FIGHT!</button><button id="m-training">Training</button></div>
+  <div class="logo"><svg viewBox="-6 -2 475 64" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="skewX(-8) translate(6 0)">
+    <g stroke="#0b0e22" stroke-width="17"><g id="lg-a"><path transform="translate(0 0)" d="M34 7H13L5 15V21L12 28H27L34 35V43L26 51H4"/><path transform="translate(46 0)" d="M2 7H38M20 7V52"/><path transform="translate(92 0)" d="M13 18V35M1 21L13 27L26 15M13 35L3 52M13 35L23 52"/><circle cx="105" cy="9" r="4.5"/><path transform="translate(126 0)" d="M36 7H15L5 17V41L15 51H36"/><path transform="translate(172 0)" d="M6 6V52M35 6L8 30L36 52"/></g><g id="lg-b"><path transform="translate(244 0)" d="M4 52V7L22 31L40 7V52"/><path transform="translate(298 0)" d="M35 7H6V51H35M6 29H29"/><path transform="translate(341 0)" d="M6 6V51H33"/><path transform="translate(381 0)" d="M35 7H6V51H35M6 29H29"/><path transform="translate(424 0)" d="M35 7H6V51H35M6 29H29"/></g></g><use href="#lg-a" stroke="#33ccff" stroke-width="9"/><use href="#lg-b" stroke="#ff5a5a" stroke-width="9"/></g></svg><h1>STICK MELEE <small id="m-ver"></small></h1></div>
+  <div class="t-mid">
+    <div class="t-card p1"><span class="lbl" id="t-l1">You</span><button id="m-p1" class="name"></button><div class="desc" id="m-p1d"></div><button id="m-players"></button></div>
+    <div id="t-ring"></div>
+    <div class="t-card p2"><span class="lbl" id="t-l2">CPU</span><button id="m-p2" class="name"></button><div class="desc" id="m-p2d"></div><button id="m-lvl"></button></div>
+  </div>
+  <div class="row t-stage"><button id="m-stage"></button><button id="m-hazards"></button><button id="m-items"></button></div>
+  <div id="t-opts"><div class="row"><button id="m-scene"></button><button id="m-cam"></button><button id="m-look"></button><button id="m-blood"></button><button id="m-sound"></button><button id="m-music"></button><button id="m-flash"></button><button id="m-shake"></button><button id="m-pad"></button><button id="m-controls">Keys</button></div></div>
+  <div class="row t-go"><button id="m-start" class="big">FIGHT!</button><button id="m-training">Training</button></div>
   <div class="hint">Keys: move A/D, jump W, attack J, special K, shield L/Shift, grab Z, pause Esc. Tap = light, hold = heavy (charges on the ground).<br>Phone: stick (flick up to jump), A, B, S (shield; S + A = grab).</div>
 </div>
 <div id="pause" class="overlay hidden">
@@ -111,6 +145,12 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { createBackdrop, sceneryScale } from './src/render/backdrop.js';
+import { linColor } from './src/render/mesh.js';
+import { CRANE_LEAD } from './src/render/scenes.js';
+import { itemPose, itemIcon, propTint, ITEM_GLOW } from './src/render/props.js';
+import { followTarget, followStep, fitHeight } from './src/render/camera.js';
+import { drawFighter, drawHead, ribbonStep, ribbonDraw, drawBurst, INK, CLOTH } from './src/render/fighters.js';
 import { surfaceY, arenaForm, arenaWarn } from './src/sim/stage.js';
 import { START_STOCKS, TIME_LIMIT } from './src/data/const.js';
 import { WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax, airAccel } from './src/data/const.js';
@@ -209,48 +249,3 @@ let currentStage = 'battlefield';
 // M2-ENG-01ab: STAGE_DEPTH, BODY_HALF_W and WALL_BOUNCE live in src/data/const.js
 // M2-ENG-01ac: surfaceY lives in src/sim/stage.js
 // M2-ENG-01ab: SLOPE_SNAP lives in src/data/const.js
-let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
-function getPlatforms() {
-  const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
-  const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
-  const form = S.cycle ? arenaForm(matchFrames) : 'base'; stageForm = form;   // M2-STG-05c: only the current form's platforms
-  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true] })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
-    .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, slope: q.slope || 0, motion: q.motion || null, x0: mainX + q.dx, y0: mainY - q.dy })));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
-}
-let platforms = getPlatforms();
-window.addEventListener('resize', () => { platforms = getPlatforms(); });
-
-function blastZone() {
-  const m = platforms[0];
-  const cx = m.x + m.w / 2;
-  const b = STAGES[currentStage].blast;
-  return { left: cx + b[0] * MELEE_SCALE, right: cx + b[1] * MELEE_SCALE, top: m.y - b[2] * MELEE_SCALE, bottom: m.y - b[3] * MELEE_SCALE };
-}
-
-let players = [
-  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false, turnT: 0, pivotT: 0, state: 'idle', struggleT: 0 },
-  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false, turnT: 0, pivotT: 0, state: 'idle', struggleT: 0 }
-];
-const PLAYER_INIT = players.map(q => JSON.stringify(q));
-const STATES = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'squat', 'crouch', 'crawl', 'run', 'dash', 'walk', 'standup', 'idle'];
-// M2-ENG-01ab: SQUAT_FRAMES and STANDUP_FRAMES live in src/data/const.js
-function deriveState(p) {
-  if (p.stocks <= 0) return 'out';
-  if (p.hitstop > 0) return 'hitlag';
-  if (p.action) return 'action';
-  if (p.ledge) return 'ledge';
-  if (p.hitstun > 0) return p.tumble ? 'tumble' : 'hitstun';
-  if (p.attackFrame > 0) return 'attack';
-  if (p.pending) return p.pending.charging ? 'charge' : 'attackStart';
-  if (p.jumpsquat > 0) return 'jumpsquat';
-  if (!p.onGround) return p.helpless ? 'helpless' : 'air';
-  if (p.shielding) return 'shield';
-  if (p.crouching) return p.crouchT <= SQUAT_FRAMES ? 'squat' : (p.s.crawl > 0 && Math.abs(p.vx) > 0.1 ? 'crawl' : 'crouch');   // M2-MECH-01b
-  if (p.action && p.action.type === 'runbrake') return 'action';   // runbrake in action family (M1-ENG-02 incremental)
-  if (p.running) return 'run';
-  if (p.dashT > 0) return 'dash';
-  return Math.abs(p.vx) > 0.5 ? 'walk' : (p.standT > 0 ? 'standup' : 'idle');   // M1-MOV-05a
-}
-
-
-players.forEach(p => setFighter(p, 'stick'));

@@ -1,333 +1,282 @@
-const SFX = (() => {
-  let ac = null, noiseBuf = null;
-  function A() {
-    if (!settings.sound) return null;
-    if (!ac) {
-      ac = AUDIO.ctx(); if (!ac) return null;
-      noiseBuf = ac.createBuffer(1, ac.sampleRate * 0.5, ac.sampleRate);
-      const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = fxRandom() * 2 - 1;
+function endLedge(p) { p.ledge = false; p.ledgeT = 0; }   // M1-ENG-02f: the ledge family's exit (exact name); keeps the ledge intangibility and ledgeGrabs
+function ledgeOptions(p) {
+  const inp = p.input || {};
+  const side = ledgeSide(p), toward = -side;
+  let opt = null;
+  if (p.ledgeT >= LEDGE_HANG_MAX) opt = 'drop';
+  else if (p.ledgeT >= 6) {
+    if (inp.jumpPressed) opt = 'jump';
+    else if (inp.attackPressed || inp.specialPressed) opt = 'attack';
+    else if (inp.shieldPressed) opt = 'roll';
+    else if (inp.move * toward > 0.3) opt = 'getup';
+    else if (inp.move * side > 0.3 || inp.down) opt = 'drop';
+  }
+  if (!opt) return false;
+  const hang = p.ledgeT; endLedge(p); p.fastFalling = false;   // M1-ENG-02f
+  if (opt === 'jump') { startAction(p, 'ledgejump', { side, x0: p.x, y0: p.y, dur: p.hp >= 100 ? 20 : 15 }); p.facing = toward; }
+  else if (opt === 'drop') { p.vy = 2; p.jumps = p.s.airJumps; p.noLedgeT = hang >= LEDGE_HANG_MAX ? 30 : LEDGE_REGRAB_LOCK; }
+  else {
+    const type = opt === 'getup' ? 'ledgegetup' : opt === 'roll' ? 'ledgeroll' : 'ledgeattack';
+    const d = actionData(p, type), b = p.hp >= 100 && d.slow ? d.slow : d;
+    startAction(p, type, { side, x0: p.x, y0: p.y, dur: b.dur, inv: b.inv, hitWin: b.hitWin });
+    p.facing = toward;
+  }
+  return true;
+}
+
+// Inputs that matter during an action. Returns true if the action consumed the frame.
+function actionInput(p, inp) {
+  const a = p.action;
+  if (a.type === 'runturn' && inp.jumpPressed && p.onGround) { p.facing = a.dir; p.action = null; p.jumpsquat = 2; return; }   // M1-MOV-11a: 2 = what a standing jump reaches on its press update
+  if (a.type === 'shieldrelease' && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 2; return; }
+  if ((a.type === 'runbrake' || a.type === 'slide') && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 2; return; }
+  if (a.type === 'runbrake' && p.onGround && inp.shieldPressed) { p.action = null; p.shielding = true; return; }   // M1-MOV-02: shield out of run brake
+  if (a.type === 'runbrake' && p.onGround && inp.grabPressed) { startAction(p, 'grab'); return; }   // M1-MOV-02: standing grab out of run brake
+  if (a.type === 'runbrake' && p.onGround && ((inp.attackPressed && inp.up) || (inp.cstick && inp.cstick.y < 0 && -inp.cstick.y > Math.abs(inp.cstick.x)))) { p.action = null; startAttack(p, 'usmash', false); return; }   // M1-MOV-02b: up-smash out of run brake (uncharged)
+  if (a.type === 'walltech' && inp.jumpPressed && p.s.wallJump && !p.wallJumped) { const m = platforms[0]; p.wallDir = a.dir || (p.x < m.x + m.w / 2 ? -1 : 1); p.action = null; p.intangible = 0; wallJump(p); return; }   // M2-STG-08e: away from the wall it teched on
+  if (a.type === 'shieldbreak' && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) a.dur -= 3;   // M0-DEF-01b: mash -3 frames per input
+  if (a.type === 'grabbed') {
+    const h = players[a.by];
+    if (h.grabInfo && (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge)) { h.grabInfo.timer -= 6; p.struggleT = 6; }
+  } else if (a.type === 'hold' && a.t >= 6) {
+    if (inp.attackPressed) startAction(p, 'pummel');
+    else {
+      let kind = null;
+      if (inp.stickY < -0.5) kind = 'uthrow';
+      else if (inp.stickY > 0.5) kind = 'dthrow';
+      else if (Math.abs(inp.stickX) > 0.5) kind = Math.sign(inp.stickX) === p.facing ? 'fthrow' : 'bthrow';
+      if (kind) startAction(p, 'throw', { kind });
     }
-    AUDIO.ctx();
+  } else if (a.type === 'asleep' || a.type === 'stunned') {   // M1-HIT-04a/b: mashing wakes sooner (the same inputs as a grab struggle)
+    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
+  } else if (a.type === 'frozen') {   // M1-HIT-04c: mashing breaks the ice sooner (the same inputs as a grab struggle)
+    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
+  } else if (a.type === 'buried') {   // M1-HIT-04d: mashing digs out sooner
+    if (inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.sideEdge || inp.shieldPressed || inp.downEdge) a.t += SLEEP_MASH;
+  } else if (a.type === 'knockdown' && a.t >= 10) {
+    if (Math.abs(inp.stickX || 0) >= 0.6) startAction(p, 'techroll', { dir: Math.sign(inp.stickX) });   // M1-DEF-06a: getup roll toward the held stick (estimate: tech-roll data, GDD deviations)
+    else if (inp.attackPressed || inp.specialPressed) startAction(p, 'getupattack');   // M1-DEF-06b
+    else if (inp.jumpPressed || inp.shieldPressed || inp.up) startAction(p, 'getup');
+  }
+  return true;
+}
+
+// ======================= Feel: sound, blood, KO effects, settings =======================
+// Settings persist per browser (wrapped: storage can be unavailable).
+const SAVE_KEYS = { settings: 'sm.settings', save: 'sm.save', profiles: 'sm.profiles' };   // M3-SAVE-01a (exact); sm.save / sm.profiles are filled by later parts
+const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1, tapJump: true, inputDisplay: true, flashes: 'normal', shake: 100, quality: 'high' };   // M3-ART-04a: quality 'high' | 'low' | 'auto'
+const settings = Object.assign({}, SETTINGS_DEFAULTS);
+// Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
+// M2-ENG-01i: PAD_LAYOUTS lives in src/data/input.js
+const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);
+// M2-ENG-01aa: PAD_BIND_ACTIONS lives in src/data/input.js
+function activePadMap() { const out = Object.assign({}, padLayout()), b = settings.bindings && settings.bindings.pad; if (b) for (const a of PAD_BIND_ACTIONS) if (Array.isArray(b[a])) out[a] = b[a]; return out; }   // the layout with settings.bindings.pad applied
+function sanitizeSettings(raw) {
+  const out = Object.assign({}, SETTINGS_DEFAULTS);
+  if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+  if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
+  if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
+  if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
+  if (PAD_LAYOUT_KEYS.includes(raw.padLayout)) out.padLayout = raw.padLayout;
+  if ([0, 1, 2].includes(raw.level)) out.level = raw.level;
+  if (Number.isInteger(raw.cpuLevel) && raw.cpuLevel >= 1 && raw.cpuLevel <= 10) out.cpuLevel = raw.cpuLevel;
+  if ([1, 2].includes(raw.players)) out.players = raw.players;
+  if ([0, 1, 2].includes(raw.music)) out.music = raw.music;
+  if (typeof raw.blood === 'boolean') out.blood = raw.blood;
+  if (typeof raw.sound === 'boolean') out.sound = raw.sound;
+  if (typeof raw.tapJump === 'boolean') out.tapJump = raw.tapJump;
+  if (typeof raw.inputDisplay === 'boolean') out.inputDisplay = raw.inputDisplay;   // M1-HUD-04d
+  if (typeof raw.chargeToggle === 'boolean') out.chargeToggle = raw.chargeToggle;   // M3-A11Y-04c (default absent = off)
+  if (typeof raw.autoLCancel === 'boolean') out.autoLCancel = raw.autoLCancel;   // M3-A11Y-04b (default absent = off)
+  if (typeof raw.shieldToggle === 'boolean') out.shieldToggle = raw.shieldToggle;   // M3-A11Y-04a (default absent = off)
+  if (typeof raw.hazards === 'boolean') out.hazards = raw.hazards;   // M2-STG-03b (default absent = off)
+  if (Object.prototype.hasOwnProperty.call(ITEM_FREQ, raw.items)) out.items = raw.items;   // M2-ITM-00a (default absent = off)
+  out.vol = {}; for (const k of ['master', 'music', 'sfx', 'voice']) { const v = raw.vol && raw.vol[k]; out.vol[k] = typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 100; }   // M3-AUD-04a: percent per bus
+  if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
+  if (typeof raw.flatStage === 'boolean') out.flatStage = raw.flatStage;   // 3D scenery off (default absent = 3D)
+  if (['clean', 'anime', 'vhs'].includes(raw.look)) out.look = raw.look;   // picture filter (default absent = anime)
+  if (typeof raw.fixedCam === 'boolean') out.fixedCam = raw.fixedCam;   // the old fixed camera (default absent = follow)
+  out.quality = ['high', 'low', 'auto'].includes(raw.quality) ? raw.quality : 'high';   // M3-ART-04a
+  out.flashes = ['normal', 'reduced', 'off'].includes(raw.flashes) ? raw.flashes : raw.reduceFlash === true ? 'off' : 'normal';   // M3-A11Y-02a
+  if (Number.isFinite(raw.shake)) out.shake = Math.max(0, Math.min(100, Math.round(raw.shake)));   // percent
+  if (raw.bindings && typeof raw.bindings === 'object') {
+    out.bindings = {};
+    for (const set of ['1p', '2p0', '2p1']) {
+      if (raw.bindings[set] && typeof raw.bindings[set] === 'object') {
+        out.bindings[set] = {};
+        for (const a of BIND_ACTIONS) {
+          const list = raw.bindings[set][a];
+          if (Array.isArray(list) && list.length >= 1 && list.length <= 4 && list.every(k => typeof k === 'string' && /^[A-Za-z0-9]{2,20}$/.test(k)))
+            out.bindings[set][a] = list.slice();
+        }
+      }
+    }
+  }
+  if (out.bindings && raw.bindings.pad && typeof raw.bindings.pad === 'object') { out.bindings.pad = {}; for (const a of PAD_BIND_ACTIONS) { const l = raw.bindings.pad[a]; if (Array.isArray(l) && l.length >= 1 && l.length <= 4 && l.every(i => Number.isInteger(i) && i >= 0 && i <= 15 && i !== 6 && i !== 7 && i !== 9)) out.bindings.pad[a] = l.slice(); } }   // M1-INP-02c: button lists; 6 / 7 = analog shield triggers, 9 = Start
+  if (raw.touchStick === 'floating' || raw.touchStick === 'fixed') out.touchStick = raw.touchStick;
+  if (typeof raw.touchRadius === 'number' && raw.touchRadius >= 30 && raw.touchRadius <= 80) out.touchRadius = raw.touchRadius;
+  if (typeof raw.touchDeadzone === 'number' && raw.touchDeadzone >= 0 && raw.touchDeadzone <= 0.4) out.touchDeadzone = raw.touchDeadzone;
+  if (typeof raw.padDeadzone === 'number' && raw.padDeadzone >= 0.05 && raw.padDeadzone <= 0.4) out.padDeadzone = Math.round(raw.padDeadzone * 100) / 100;   // M3-UI-08b (exact name; absent = STICK.deadzone)
+  out.settingsVersion = 1;
+  return out;
+}
+try {
+  const parsed = JSON.parse(localStorage.getItem(SAVE_KEYS.settings) || localStorage.getItem('stickMeleeSettings') || '{}');   // M3-SAVE-01a: the old key is read when the new one is missing; the next save migrates it
+  Object.assign(settings, sanitizeSettings(parsed));
+} catch (e) {
+  Object.assign(settings, sanitizeSettings({}));
+}
+function padLayout() { return PAD_LAYOUTS[settings.padLayout] || PAD_LAYOUTS.gc; }
+const autoQ = { buf: [], low: false, calm: 0 };   // M3-ART-04b: frame work times (ms) of the last 120 rendered frames, the auto state, updates in a row < 10 ms
+function lowQuality() { try { return settings.quality === 'low' || (settings.quality === 'auto' && autoQ.low); } catch (e) { return false; } }   // M3-ART-04a/b (exact name); try: resize() runs before settings / autoQ exist
+function qualityTick(ms) {   // M3-ART-04b (exact name): called by loop() once per rendered frame with its work time
+  const q = autoQ, was = q.low; q.buf.push(ms); if (q.buf.length > 120) q.buf.shift();
+  q.calm = ms < 10 ? q.calm + 1 : 0;
+  if (!q.low && q.buf.length === 120 && q.buf.slice().sort((a, b) => a - b)[114] > 15) q.low = true;   // 95th percentile of 120 > 15 ms
+  else if (q.low && q.calm >= 600) { q.low = false; q.buf.length = 0; }   // 600 frames in a row < 10 ms
+  if (q.low !== was && settings.quality === 'auto') resize();
+}
+function flashMode() { return settings.reduceFlash ? 'off' : (settings.flashes || 'normal'); }   // M3-A11Y-02: 'normal' | 'reduced' | 'off'; the old reduceFlash flag (M1-ART-04) = off
+function saveSettings() { try { localStorage.setItem(SAVE_KEYS.settings, JSON.stringify(settings)); if (localStorage.removeItem) localStorage.removeItem('stickMeleeSettings'); } catch (e) {} }   // M3-SAVE-01a
+function exportSave() {   // M3-SAVE-02a
+  let save = null, profiles = null;
+  try { const s = localStorage.getItem(SAVE_KEYS.save); if (s) save = JSON.parse(s); } catch (e) {}
+  try { const p = localStorage.getItem(SAVE_KEYS.profiles); if (p) profiles = JSON.parse(p); } catch (e) {}
+  return JSON.stringify({ app: 'stick-melee', version: VERSION, settings, save, profiles });
+}
+function importSave(text) {   // M3-SAVE-02a
+  let obj;
+  try { obj = JSON.parse(text); } catch (e) { return false; }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj) || obj.app !== 'stick-melee' || !obj.settings || typeof obj.settings !== 'object' || Array.isArray(obj.settings)) return false;
+  const clean = sanitizeSettings(obj.settings);
+  for (const k of Object.keys(settings)) delete settings[k];
+  Object.assign(settings, clean);
+  saveSettings();
+  for (const k of ['save', 'profiles']) {
+    try {
+      if (obj[k] != null) localStorage.setItem(SAVE_KEYS[k], JSON.stringify(obj[k]));
+      else localStorage.removeItem(SAVE_KEYS[k]);
+    } catch (e) {}
+  }
+  profiles = sanitizeProfiles(obj.profiles);   // M3-SAVE-01c
+  refreshMenu();
+  return true;
+}
+
+const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken', 'secs', 'lcTry', 'lcOk', 'techTry', 'techOk'];   // M3-STAT-01c M3-STAT-01d
+function sanitizeSave(raw) {   // M3-SAVE-01b
+  const zero = () => { const o = {}; for (const k of FIGHTER_KEYS) o[k] = 0; return o; };
+  const clean = (src) => { const o = zero(); if (src && typeof src === 'object') for (const k of FIGHTER_KEYS) { const v = src[k]; o[k] = typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0; } return o; };
+  const out = { v: 1 }; for (const k of SAVE_STATS) out[k] = clean(raw && typeof raw === 'object' ? raw[k] : null);   // M3-STAT-01b
+  out.moves = {};   // M3-STAT-01e: per fighter { move name in attacks: whole count >= 1 }
+  for (const f of FIGHTER_KEYS) { out.moves[f] = {}; const src = raw && raw.moves && raw.moves[f]; if (src && typeof src === 'object') for (const k of Object.keys(src)) { const v = src[k]; if (k in attacks && typeof v === 'number' && Number.isFinite(v) && v >= 1) out.moves[f][k] = Math.floor(v); } }
+  const R = raw && typeof raw === 'object' ? raw : {}, num = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
+  out.vs = {}; for (const f of FIGHTER_KEYS) out.vs[f] = clean(R.vs && typeof R.vs === 'object' ? R.vs[f] : null);   // M3-STAT-03a: vs[winner][loser] = wins (exact names)
+  out.stages = {}; for (const k of STAGE_KEYS) out.stages[k] = num(R.stages && typeof R.stages === 'object' ? R.stages[k] : 0);   // M3-STAT-03a: matches per stage
+  return out;
+}
+let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)
+try { saveData = sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEYS.save) || 'null')); } catch (e) {}
+function writeSave() { try { localStorage.setItem(SAVE_KEYS.save, JSON.stringify(saveData)); storageFull = false; } catch (e) { storageFull = true; } }
+const PROFILE_MAX = 10;   // M3-SAVE-01c (exact): named player profiles kept in sm.profiles
+function sanitizeProfiles(raw) {   // M3-SAVE-01c (exact name): [{ name, fighter, bindings }], at most PROFILE_MAX, names unique
+  const out = []; if (!Array.isArray(raw)) return out;
+  for (const r of raw) {
+    if (out.length >= PROFILE_MAX) break;
+    const name = r && typeof r.name === 'string' ? r.name.trim().toUpperCase() : '';
+    if (!/^[A-Z0-9 ]{1,8}$/.test(name) || out.some(o => o.name === name)) continue;
+    out.push({ name, fighter: FIGHTER_KEYS.includes(r.fighter) ? r.fighter : 'stick', bindings: sanitizeSettings({ bindings: r.bindings }).bindings || {} });
+  }
+  return out;
+}
+let profiles = [];   // M3-SAVE-01c (exact name)
+try { profiles = sanitizeProfiles(JSON.parse(localStorage.getItem(SAVE_KEYS.profiles) || 'null')); } catch (e) {}
+function writeProfiles() { try { localStorage.setItem(SAVE_KEYS.profiles, JSON.stringify(profiles)); storageFull = false; } catch (e) { storageFull = true; } }   // M3-SAVE-01c (exact name)
+// M2-ENG-01m: the CPU level tables (CPU_LEVELS .. DTC_RANGE, CPU_LEVELS10 and the loop that builds it) live in src/data/cpu.js
+// M2-ENG-01o: CPU_OOS, OOS_GRAB_LEFT, OOS_GRAB_X live in src/data/cpu-dice.js
+function mulberry32(a) { const r = () => { r.s = (r.s + 0x6D2B79F5) >>> 0; let t = r.s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; r.s = a >>> 0; return r; }   // M4-DET-01a (exact name): small seeded PRNG, values in [0, 1); M4-DET-02g (exact field): the stream's whole state is r.s, a uint32 a snapshot can save and set back
+let cpuRng = [mulberry32(1), mulberry32(2)];   // M4-DET-01a (exact name): one stream per player slot; restartMatch reseeds both
+function cpuRand(p) { return cpuRng[p.id](); }   // M4-DET-01a (exact name): a CPU dice of player p, from its own slot's stream
+function cpuOosGrab(c, t) {
+  let left = 0;
+  if (t.attackType) {
+    const d = atkData(t);
+    left = (d.startup || 0) + (d.active || 0) + (d.recovery || 0) - (t.attackFrame || 0);
+  } else if (t.action && t.action.type === 'landing') {
+    left = t.action.dur - t.action.t;
+  }
+  return left >= OOS_GRAB_LEFT && Math.abs(t.x - c.x) < OOS_GRAB_X && Math.abs(t.y - c.y) < 30 && c.facing === Math.sign(t.x - c.x) && cpuRand(c) < CPU_OOS[cpuLevelNum() - 1];
+}
+// M2-ENG-01o: CPU_WDOOS lives in src/data/cpu-dice.js
+function cpuLevelNum() {
+  if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
+  return [2, 5, 8][settings.level] || 5;
+}
+function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }
+// M2-ENG-01o: CPU_TECHCHASE .. LEDGE_PUNISH_X live in src/data/cpu-dice.js
+
+// Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
+// Background music: one synthesized 16-step loop per stage on its own AudioContext + gain, so settings.music
+// (0 Off / 1 Low / 2 High) is separate from settings.sound (SFX). MUSIC.tick() runs from update(), so music only
+// advances while a match is playing: pause, game over and the title stop it within the 0.2 s look-ahead.
+// M2-ENG-01l: MUSIC_VOLS, MUSIC_NAMES and SONGS live in src/data/songs.js
+const AUDIO = (() => {
+  let ac = null, buses = {};
+  function ctx() {
+    if (!ac) {
+      const C = typeof window !== 'undefined' && (window.AudioContext || window.webkitAudioContext);
+      if (!C) return null;
+      try {
+        ac = new C();
+        buses.master = ac.createGain(); buses.master.connect(ac.destination);
+        for (const k of ['music', 'sfx', 'voice']) { buses[k] = ac.createGain(); buses[k].connect(buses.master); }
+      } catch (e) { ac = null; return null; }
+    }
+    if (ac.state === 'suspended' && ac.resume) ac.resume();
+    const vol = settings.vol || {};
+    for (const k of ['master', 'music', 'sfx', 'voice']) if (buses[k]) buses[k].gain.value = (vol[k] == null ? 100 : vol[k]) / 100;
     return ac;
   }
-  function tone(freq, dur, type = 'square', vol = 0.12, slideTo = 0, delay = 0) {
-    const a = A(); if (!a) return;
-    const t = a.currentTime + delay, o = a.createOscillator(), g = a.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-    o.connect(g).connect(AUDIO.buses.sfx); o.start(t); o.stop(t + dur + 0.02);
+  return { ctx, buses };
+})();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
+const MUSIC = (() => {
+  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0;
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  function ensure() {
+    if (!MUSIC_VOLS[settings.music]) return null;
+    if (!ac) {
+      ac = AUDIO.ctx(); if (!ac) return null;
+      out = ac.createGain(); out.connect(AUDIO.buses.music);
+    }
+    AUDIO.ctx();   // resumes the context and applies settings.vol
+    out.gain.value = MUSIC_VOLS[settings.music] * 0.25 * (duckT > 0 ? 0.4 : 1);
+    return ac;
   }
-  function noise(dur, vol = 0.2, freq = 1200, q = 0.8) {
-    const a = A(); if (!a) return;
-    const t = a.currentTime, src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain();
-    src.buffer = noiseBuf; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-    src.connect(f).connect(g).connect(AUDIO.buses.sfx); src.start(t); src.stop(t + dur + 0.02);
+  function note(n, t, dur, type, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(hz(n), t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
   }
   return {
-    unlock: () => A(),
-    hit: (dmg, special) => { const k = Math.min(1, dmg / 20); noise(0.08 + k * 0.12, 0.18 + k * 0.25, special ? 2400 : 900 - k * 400); tone(special ? 520 : 140 - k * 50, 0.1 + k * 0.1, special ? 'sawtooth' : 'square', 0.08 + k * 0.1, special ? 260 : 50); },
-    block: () => { tone(880, 0.06, 'triangle', 0.1, 660); },
-    shieldBreak: () => { noise(0.4, 0.3, 600); tone(300, 0.5, 'sawtooth', 0.12, 80); },
-    jump: () => tone(330, 0.07, 'triangle', 0.06, 520),
-    land: () => noise(0.05, 0.08, 300),
-    grab: () => tone(200, 0.06, 'square', 0.07, 260),
-    throw: () => { noise(0.12, 0.15, 700); tone(180, 0.12, 'square', 0.08, 90); },
-    twinkle: () => { tone(1568, 0.12, 'sine', 0.09); tone(2093, 0.18, 'sine', 0.08, 0, 0.07); },
-    lcancel: () => tone(1320, 0.04, 'sine', 0.05),
-    tech: () => tone(660, 0.05, 'triangle', 0.08, 990),
-    ko: () => { noise(0.9, 0.4, 400, 0.5); tone(90, 0.9, 'sawtooth', 0.18, 30); tone(1200, 0.4, 'sine', 0.06, 300, 0.05); },
-    menu: () => tone(740, 0.05, 'square', 0.05),
-    count: (go) => tone(go ? 880 : 440, go ? 0.35 : 0.15, 'square', 0.08),
+    unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
+    start(stage) { song = SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
+    tick() {
+      if (duckT > 0) duckT--;
+      if (!song) return; const a = ensure(); if (!a) return;
+      const sp = 60 / song.bpm / 4;
+      if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
+      while (nextT < a.currentTime + 0.2) {
+        const i = step % 16;
+        if (song.bass[i]) note(song.bass[i], nextT, sp * 1.8, 'triangle', 0.5);
+        if (song.lead[i]) note(song.lead[i], nextT, sp * 1.5, 'square', 0.16);
+        step++; nextT += sp;
+      }
+    },
+    sting() {
+      const a = ensure(); if (!a) return; duckT = 60;
+      [84, 79, 72, 67].forEach((n, i) => note(n, a.currentTime + 0.02 + i * 0.07, 0.1, 'square', 0.6));
+    },
   };
 })();
 
-// Blood: droplets fly with the hit, splat onto platform tops and stay there until the match resets.
-let blood = [], decals = [];
-// M2-ENG-01n: BLOOD_COLORS lives in src/data/fx.js
-const MAX_DECALS = 700;
-function spawnBlood(x, y, n, dx, dy, power) {
-  if (!settings.blood || lowQuality()) return;   // M3-ART-04a: no blood in low quality
-  for (let i = 0; i < n; i++) {
-    const sp = power * (0.35 + fxRandom() * 0.9);
-    blood.push({ x: x + (fxRandom() - 0.5) * 10, y: y + (fxRandom() - 0.5) * 10,
-      vx: dx * sp + (fxRandom() - 0.5) * 4, vy: dy * sp - fxRandom() * 3,
-      r: 1.4 + fxRandom() * 2.2, c: BLOOD_COLORS[Math.floor(fxRandom() * BLOOD_COLORS.length)] });
-  }
-}
-function updateBlood() {
-  for (let i = blood.length - 1; i >= 0; i--) {
-    const b = blood[i], py = b.y;
-    b.vy += 0.45; b.vx *= 0.99; b.x += b.vx; b.y += b.vy;
-    let landed = false;
-    for (const plat of platforms) {
-      if (py <= plat.y && b.y >= plat.y && b.x >= plat.x && b.x <= plat.x + plat.w) {
-        decals.push({ x: b.x, y: plat.y, w: b.r * (1.4 + fxRandom() * 2) * (1 + Math.min(2, Math.abs(b.vx) * 0.12)), h: b.r * 0.5 + fxRandom() * 0.6, c: b.c });
-        if (decals.length > MAX_DECALS) decals.shift();
-        landed = true; break;
-      }
-    }
-    if (landed || b.y > WORLD_H + 300 || b.x < -400 || b.x > WORLD_W + 400) blood.splice(i, 1);
-  }
-}
-function drawBlood() {
-  for (const d of decals) { ctx.fillStyle = d.c; ctx.beginPath(); ctx.ellipse(d.x, d.y + 0.5, d.w, d.h, 0, 0, Math.PI * 2); ctx.fill(); }
-  for (const b of blood) { ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2); ctx.fill(); }
-}
-
-// KO: blast from the point where the player left the screen, white flash, big shake, brief slow motion.
-let screenFlash = 0, impactT = 0, slowmo = 0, countdown = 0, lastFlashF = -999;   // lastFlashF: the frame of the last full-screen flash (M3-A11Y-02a)
-const IMPACT_KB = 120;
-function koEffects(p) {
-  const V = stageView(), x = Math.max(V.x + 30, Math.min(V.x + V.w - 30, p.x));   // M2-STG-00e
-  const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
-  const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
-  emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang });   // M4-DET-02b
-  emit('flash', 'screen'); emit('shake', 24); slowmo = 40;   // M3-A11Y-02a
-  emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
-  emit('sfx', 'ko');
-  emit('music', 'sting');
-}
-
-const RESPAWN_POINTS = [-70, 70, -25, 25];   // M1-EDGE-18: respawn x offsets from the main-stage centre (estimate; Melee stages have 4)
-function respawn(p) {
-  const main = platforms[0], cx = main.x + main.w / 2, RP = (STAGES[currentStage] || {}).respawns || RESPAWN_POINTS, n = RP.length, i0 = p.id % n;   // M2-STG-00b: per-stage respawn points (default RESPAWN_POINTS)
-  const taken = players.filter(q => q !== p && q.action && q.action.type === 'respawn').map(q => q.x);
-  let k = 0;
-  while (k < n && taken.some(x => Math.abs(x - (cx + RP[(i0 + k) % n])) < 40)) k++;
-  p.x = cx + RP[(i0 + (k % n)) % n];   // all 4 taken: the slot's own point (platforms may overlap)
-  p.y = main.y - 160;   // M1-HIT-08: on the respawn platform, feet 120 above the stage
-  p.lastHitBy = -1; p.creditT = 0; p.groundT = 0;   // M3-STAT-01a
-  p.vy = 0; p.onGround = false;
-  p.vx = 0;
-  p.hitstun = 0;
-  p.tumble = false;
-  p.fastFalling = false;
-  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null;
-  p.action = null; endLedge(p); p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
-  if (p.grabInfo) releaseGrab(p, false);
-  startAction(p, 'respawn');
-}
-
-let suddenDeathMsgT = 0;
-function suddenDeath() {
-  suddenDeathOn = true;
-  players.forEach(q => { q.stocks = 1; respawn(q); q.hp = 300; });
-  msgEl.textContent = 'SUDDEN DEATH';
-  suddenDeathMsgT = 90;
-}
-
-let simEvents = [];
-const PRESENT = { on: true };
-function emit(type, ...args) { simEvents.push([type, args]); }
-// M2-ENG-01n: FX_KINDS lives in src/data/fx.js
-function presentEvents() {
-  const ev = simEvents; simEvents = [];
-  if (!PRESENT.on) return;
-  if (ev.some(e => e[0] === 'age')) { particles = particles.filter(pt => { pt.x += pt.vx; pt.y += pt.vy; return --pt.life > 0; }); effects = effects.filter(e => ++e.t < e.dur); if (shake > 0) shake--; if (screenFlash > 0) screenFlash--; if (impactT > 0) impactT--; updateBlood(); players.forEach(q => { if (q.hudShake > 0) q.hudShake--; }); }   // M4-DET-02d: presentation ages its own lists once per full sim update, before this update's new events
-  for (const [type, args] of ev) {
-    if (type === 'sfx') SFX[args[0]](...args.slice(1));
-    else if (type === 'music') MUSIC[args[0]](...args.slice(1));
-    else if (type === 'particles') spawnParticles(...args);
-    else if (type === 'blood') spawnBlood(...args);
-    else if (type === 'shake') shake = Math.max(shake, args[0]);   // M4-DET-02a
-    else if (type === 'hudshake') players[args[0]].hudShake = args[1];   // M4-DET-02f
-    else if (type === 'hud') players.forEach(q => { const s0 = q.hpShown || 0; if (q.hp <= s0) { q.hpShown = q.hp; q.hpTarget = q.hp; } else { if (q.hpTarget !== q.hp) { q.hpRoll = (q.hp - s0) / 6; q.hpTarget = q.hp; } q.hpShown = Math.min(q.hp, s0 + q.hpRoll); } });   // M4-DET-02f: the HUD percent roll-up
-    else if (type === 'flash') { const fm = flashMode(), ok = fm !== 'off' && !(fm === 'reduced' && frame - lastFlashF < 20); if (args[0] === 'screen') screenFlash = ok ? 12 : 0; else if (ok) impactT = 2; if (ok) lastFlashF = frame; }   // M4-DET-02e: full-screen flashes are presentation (M3-A11Y-02a rules)
-    else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a
-  }
-}
-function cpuBlankInput() { return { stickX: 0, stickY: 0, analog: true, move: 0, dash: false, up: false, down: false, dropFlick: false, jump: false, jumpPressed: false, attackHeld: false, specialHeld: false, attackPressed: false, specialPressed: false, smashFlick: false, shield: false, shieldPressed: false, grabPressed: false, cstick: null, cstickHeld: null, sideEdge: 0, downEdge: false, sdi: null }; }
-function cpuStick(inp, x, y) { inp.stickX = x; inp.stickY = y; inp.move = Math.abs(x) > STICK.move ? x : 0; inp.dash = Math.abs(x) > STICK.smash; inp.up = y < -STICK.tilt; inp.down = y > STICK.tilt; }
-function cpuThink(c, t) {
-  const M = c.cpu || (c.cpu = { shield: false, prevShield: false, jumpHold: 0, holdB: 0, ledgeWait: -1, giveUp: false, delay: [], frames: 0 });
-  const inp = c.input = cpuBlankInput();
-  if (!c.ledge) M.ledgeWait = -1;
-  if (M.holdB > 0) { M.holdB--; inp.specialHeld = true; }   // M1-CPU-01b3: keep B held for a heavy up-B
-  const dummy = gameMode === 'training' && training.cpuMode !== 'cpu';
-  const stage = platforms[0];
-  // M1-CPU-02: basic reaction delay for reactive decisions
-  const rf = cpuLv().reactFrames || 20;
-  M.frames++;
-  // Store a delayed view of the target for reactive choices
-  while (M.delay.length > rf) M.delay.shift();   // M1-CPU-02: a lower level (smaller reactFrames) shortens the queue
-  const delayed = M.delay.length >= rf ? M.delay.shift() : null;
-  M.delay.push({ x: t.x, y: t.y, attackFrame: t.attackFrame, attackType: t.attackType, onGround: t.onGround, vy: t.vy, shielding: t.shielding, act: t.action ? t.action.type : null });   // M1-CPU-06c: act = the target's action type, seen reactFrames late through `view`
-  const tLedgeOpt = t.ledge || !!(t.action && (t.action.type === 'ledgegetup' || t.action.type === 'ledgeroll'));   // M1-CPU-06c: hanging, or getting up / rolling in from the ledge
-  if (!tLedgeOpt || !cpuEnabled) M.lpGo = null; else if (M.lpGo == null) M.lpGo = !dummy && cpuLevelNum() >= 7 && cpuRand(c) < CPU_LPUNISH[cpuLevelNum() - 1];   // one dice per hang
-  const view = delayed;   // M1-CPU-02: reactive reads see the target as it was reactFrames ago, null until that much history exists; own body, spacing (dist / ad from t) and recovery stay live
-  if (!c.diPending) M.diMode = null; else if (!dummy && cpuEnabled && M.diMode == null) M.diMode = cpuRand(c) < cpuLv().di ? (cpuLevelNum() >= 8 && c.lastKB < COMBO_DI_KB ? 'combo' : 'survival') : 'none';   // M1-CPU-05: one decision per hit
-  if (!dummy && cpuEnabled && (M.diMode === 'survival' || M.diMode === 'combo')) {
-    const sp = Math.hypot(c.kbVx, c.kbVy) || 1, ux = c.kbVx / sp, uy = c.kbVy / sp;
-    if (M.diMode === 'combo') cpuStick(inp, Math.sign(c.kbVx) || 1, 0);
-    else {
-      const toC = stage.x + stage.w / 2 > c.x ? 1 : -1;
-      let px = -uy, py = ux;
-      if (Math.sign(px) !== toC) { px = uy; py = -ux; }
-      cpuStick(inp, px, py);
-    }
-  }
-  if (c.onGround) M.giveUp = false;
-  const tTech = !!(t.action && (t.action.type === 'tech' || t.action.type === 'techroll'));   // M1-CPU-07a: the target is teching (in place or rolling)
-  if (!tTech || !cpuEnabled) { M.tcGo = null; M.tcT = 0; } else { M.tcT = (M.tcT || 0) + 1; if (M.tcGo == null) M.tcGo = !dummy && cpuLevelNum() >= 8 && cpuRand(c) < CPU_TECHCHASE[cpuLevelNum() - 1]; }   // one dice per tech; tcT = updates the CPU has watched it
-  const tdi = gameMode === 'training' ? training.di : 'cpu';   // M1-CPU-10b: the training DI option replaces the level's DI (any cpuMode)
-  if (tdi !== 'cpu' && c.diPending) { const td = Math.sign(t.x - c.x) || -c.facing; cpuStick(inp, tdi === 'in' ? td : tdi === 'out' ? -td : 0, 0); }
-  if (c.action && c.action.type === 'respawn' && c.action.t >= 20) cpuStick(inp, 0, 0.5);   // M1-HIT-08: leave the respawn platform after 20 frames (stick down: drop, no drift)
-  const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10);
-  const tHigh = t.stocks > 0 && !t.onGround && !t.ledge && t.y + 40 < stage.y && (t.x < stage.x || t.x > stage.x + stage.w);   // M1-CPU-06b: the target is offstage beside the stage, feet above the stage top
-  if (!tHigh || !cpuEnabled) M.egGo = null; else if (M.egGo == null) M.egGo = !dummy && cpuLevelNum() >= 8 && cpuRand(c) < CPU_EDGEAIR[cpuLevelNum() - 1];   // one dice per time the target is out there
-  if (c.onGround || c.ledge || c.hitstun > 0) M.egT = 0;
-  if (c.shieldStun > 0 && c.onGround) inp.shield = M.shield;   // keep holding shield through shieldstun
-  if (c.shieldStun > 0 && c.onGround && c.shielding) M.wdArm = true; else if (M.wdArm && c.shieldStun === 0) { M.wdArm = false; if (!dummy && cpuEnabled && c.onGround && cpuOosGrab(c, t)) M.oosGo = true; else if (!dummy && cpuEnabled && c.onGround && cpuLevelNum() >= 8 && cpuRand(c) < CPU_WDOOS[cpuLevelNum() - 1]) { M.wdo = Math.sign(t.x - c.x) || -c.facing; M.wdJ = false; M.wdT = 0; } }   // M1-CPU-04c + M1-CPU-08c: oos grab takes priority on first update after shieldstun
-  const tLow = t.stocks > 0 && !t.onGround && !t.ledge && t.y > stage.y && (t.x < stage.x || t.x > stage.x + stage.w);   // M1-CPU-06a: the target is recovering below the stage top, beside the stage
-  if (!tLow) M.hogGo = null; else if (M.hogGo == null) M.hogGo = !dummy && cpuEnabled && cpuLevelNum() >= 6 && cpuRand(c) < CPU_HOG[cpuLevelNum() - 1];   // one hog dice per recovery
-  if (c.ledge || c.onGround) M.hogT = 0;
-  if (!(c.action && c.action.type === 'hold')) M.dtGo = null; if (!c.action && t.hitstun === 0) M.dtF = 0;   // M1-CPU-07b: one dice per grab; the follow-up ends when the target leaves hitstun
-  if (dummy && !(cpuOffstage && training.recover !== 'none')) {   // M1-CPU-10e: a training dummy offstage recovers when the Recover option is set
-    const mode = training.cpuMode;   // 'stand' = blank input
-        if (mode === 'shield') {   // M1-CPU-10c: hold shield; the first update after a shieldstun does the OoS option once
-          inp.shield = true;
-          if (c.shieldStun > 0) M.oosArm = true;
-          else if (M.oosArm) {
-            M.oosArm = false; const d = Math.sign(t.x - c.x) || -c.facing, o = training.oos;
-            if (o === 'grab') inp.grabPressed = true;
-            else if (o === 'roll') { cpuStick(inp, -d, 0); inp.sideEdge = -d; }
-            else if (o === 'spotdodge') { cpuStick(inp, 0, 1); inp.downEdge = true; }
-            else if (o === 'jump') inp.jump = inp.jumpPressed = true;
-          }
-        }
-    else if (mode === 'jump') { if (c.onGround) inp.jump = inp.jumpPressed = true; }
-    else if (mode === 'runaway') { if (c.onGround) { const away = Math.sign(c.x - t.x) || 1, room = away > 0 ? stage.x + stage.w - c.x : c.x - stage.x; cpuStick(inp, room > 60 ? away : 0, 0); } }   // M1-CPU-10f: dash away from the player; stop 60 short of the stage edge
-    else if (mode === 'attack') { if (c.attackFrame === 0 && c.onGround && c.animT % 40 === 0) inp.attackPressed = true; }
-    else if (mode === 'dashdance') { if (c.onGround) cpuStick(inp, Math.floor(M.frames / 10) % 2 ? -1 : 1, 0); }   // M1-CPU-10d: full stick right 10 updates, left 10 (fox-trot / dash-dance practice)
-      } else if (cpuEnabled && M.ldash && !c.ledge) {   // M1-CPU-09b: after the drop: double jump once the wall-jump window is closed, then air-dodge onto the stage
-        const tw = M.ldash;   // +1 / -1 = toward the stage
-        if (c.onGround || c.hitstun > 0 || ++M.ldT > 60) M.ldash = 0;
-        else if (!M.ldJ) { cpuStick(inp, tw, 0); if (c.wallT === 0 && c.jumps > 0) { inp.jump = inp.jumpPressed = true; M.ldJ = true; } }
-        else if (c.y + 40 < stage.y - 1 && !c.action) { cpuStick(inp, tw * 0.9, 0.45); inp.shield = true; }
-        else cpuStick(inp, tw, 0);
-  } else if (cpuEnabled && M.egT > 0 && !c.onGround && !c.ledge && c.hitstop === 0 && c.hitstun === 0 && c.y + 40 < stage.y && c.x > stage.x - EDGEAIR_X && c.x < stage.x + stage.w + EDGEAIR_X) {   // M1-CPU-06b: airborne edgeguard; below the stage top or too far out the recovery branch takes over (double jump kept)
-    M.egT--;
-    const ex = t.x - c.x, ed = Math.sign(ex) || c.facing;
-    cpuStick(inp, Math.abs(ex) > 20 ? ed : 0, 0);
-    if (c.attackFrame === 0 && Math.abs(ex) < 45 && Math.abs(t.y - c.y) < 50) { cpuStick(inp, ed * 0.5, 0); inp.attackPressed = true; M.egT = 0; }   // stick toward the target: fair when facing it, bair when not
-  } else if (cpuEnabled && cpuOffstage && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {
-    // Recovery: drift toward the stage, double jump when falling, then up-B (heavy if deep).
-    const toStage = c.x < stage.x + stage.w / 2 ? 1 : -1;
-    const gap = ((toStage > 0 ? stage.x - BODY_HALF_W : stage.x + stage.w + BODY_HALF_W) - c.x) * toStage;   // M1-CPU-01b3: distance to the stage's side wall (< 0 = under the stage)
-    const under = c.y - 30 > stage.y + (stage.depth || stage.h);   // head below the stage body's bottom
-    cpuStick(inp, under && gap < 25 ? (gap < 0 ? -toStage : 0) : toStage, 0);   // next to the wall below the body: rise straight up, never drift under it
-    if (M.hogT > 0) { M.hogT--; cpuStick(inp, toStage, 0); }   // M1-CPU-06a: just ran off the edge to hog the ledge: drift back onto it (no jump, no up-B); recovers normally once HOG_DRIFT runs out
-    else if (!c.helpless && c.attackFrame === 0 && !c.pending) {
-      const rh = gameMode === 'training' ? training.recover : 'none', djY = rh === 'low' ? stage.y + 60 : rh === 'high' ? -Infinity : stage.y - 140, upY = rh === 'low' ? stage.y + 60 : stage.y - 60;   // M1-CPU-10e: high = double jump at once; low = wait 60 below the stage top
-      if (c.vy > 0 && c.jumps > 0 && c.y > djY) { inp.jump = inp.jumpPressed = true; }   // controlPlayer double-jumps (vy = s.dj, jumps--)
-      else if (c.s.wallJump && c.jumps === 0 && c.wallT > 0 && !c.wallJumped && c.y > stage.y + 20 && !M.giveUp) {
-        inp.jump = inp.jumpPressed = true;   // controlPlayer kicks off the wall (wallT > 0)
-      }
-      else if (c.vy > 1 && c.jumps === 0 && c.y > upY && !M.giveUp) {
-        if (rh === 'none' && cpuRand(c) < cpuLv().recoverFail) M.giveUp = true;   // Easy CPU sometimes misses its recovery (M1-CPU-10e: never with a Recover option)
-        else { cpuStick(inp, toStage * 0.6, -0.8); inp.specialPressed = true; M.holdB = c.y > stage.y + 60 ? HEAVY_HOLD : 0; inp.specialHeld = M.holdB > 0; }   // up + B toward the stage (B-reverse turns it on the press); held HEAVY_HOLD updates = heavy
-      }
-    }
-  } else if (cpuEnabled && c.ledge && !c.action) {
-    if (M.ledgeWait < 0) M.ledgeWait = 10 + Math.floor(cpuRand(c) * 30);
-    if (M.hogGo && tLow) M.ledgeWait = Math.max(M.ledgeWait, c.ledgeT + 1);   // M1-CPU-06a: hold the ledge while the target is still recovering below
-    const corner = ledgeSide(c) < 0 ? stage.x : stage.x + stage.w;   // M1-CPU-09a: the ledge corner; the stage is on the -ledgeSide(c) side
-    const covered = cpuLevelNum() >= 7 && t.onGround && actionable(t) && (t.x - corner) * -ledgeSide(c) >= 0 && Math.abs(t.x - corner) < LEDGE_COVER_X;
-        if (covered && cpuLevelNum() >= 10 && c.ledgeT >= 6) { cpuStick(inp, 0, 1); M.ldash = -ledgeSide(c); M.ldJ = false; M.ldT = 0; }   // M1-CPU-09b: ledge-dash: drop (stick down); the M.ldash branch below finishes it
-        else if (c.ledgeT >= M.ledgeWait) { const opt = covered ? ['roll', 'jump'][Math.floor(cpuRand(c) * 2)] : ['getup', 'roll', 'attack', 'jump'][Math.floor(cpuRand(c) * 4)];
-      if (opt === 'getup') cpuStick(inp, -ledgeSide(c), 0); else if (opt === 'roll') { inp.shield = true; inp.shieldPressed = true; }
-      else if (opt === 'attack') inp.attackPressed = true; else inp.jump = inp.jumpPressed = true; }
-  } else if (cpuEnabled && c.action) {
-    // CPU during actions: throw after a short hold (stick direction), mash out of grabs (A press)
-    const a = c.action;
-    if (a.type === 'hold' && M.dtGo == null) M.dtGo = !dummy && cpuLevelNum() >= 9 && t.hp >= DTC_LO && t.hp <= ((DTC_RANGE[c.fighter] || {})[t.fighter] || DTC_HI) && cpuRand(c) < CPU_DTCOMBO[cpuLevelNum() - 1];   // M1-CPU-07b M1-CPU-07c: per-fighter range
-    if (a.type === 'hold' && M.dtGo) { if (a.t >= 6) { cpuStick(inp, 0, 1); M.dtF = 1; } }   // down-throw (stick down); dtF: follow up once free
-    else if (a.type === 'hold' && a.t > 15 + Math.floor(cpuRand(c) * 25)) { const k = Math.floor(cpuRand(c) * 4); if (k === 0) cpuStick(inp, c.facing, 0); else if (k === 1) cpuStick(inp, -c.facing, 0); else if (k === 2) cpuStick(inp, 0, -1); else cpuStick(inp, 0, 1); }
-    if (a.type === 'grabbed' && cpuRand(c) < 0.25) inp.attackPressed = true;
-        if (a.type === 'knockdown' && a.t >= 10 && cpuRand(c) < 0.06) {   // M1-DEF-06c: lie a little, then getup / roll toward / roll away / getup attack
-          const k = Math.floor(cpuRand(c) * 4);
-          if (k === 0) cpuStick(inp, 0, -1); else if (k === 1) cpuStick(inp, c.facing, 0); else if (k === 2) cpuStick(inp, -c.facing, 0); else inp.attackPressed = true;
-        }
-  } else if (cpuEnabled && M.dtF && !c.action && c.hitstop === 0 && c.hitstun === 0 && t.hitstun > 0) {   // M1-CPU-07b: after the down-throw: short hop toward the target, nair on the first airborne update
-    cpuStick(inp, Math.sign(t.x - c.x) || c.facing, 0);
-    if (c.onGround && actionable(c)) inp.jump = inp.jumpPressed = true;   // pressed for one update = short hop
-    else if (!c.onGround && c.attackFrame === 0) { cpuStick(inp, 0, 0); inp.attackPressed = true; M.dtF = 0; }   // neutral stick + A = nair
-  } else if (cpuEnabled && M.hogGo && tLow && c.onGround && actionable(c) && !c.shielding && c.stocks > 0) {   // M1-CPU-06a: ledge hog: dash off the near edge (a walk teeters); the recovery branch drifts it back onto the ledge
-    cpuStick(inp, t.x < stage.x ? -1 : 1, 0);
-    M.hogT = HOG_DRIFT;
-  } else if (cpuEnabled && M.egGo && tHigh && c.onGround && (actionable(c) || c.jumpsquat > 0) && c.stocks > 0) {   // M1-CPU-06b: run to the near edge, short hop out at the target
-    const toT = t.x < stage.x ? -1 : 1, edge = toT < 0 ? stage.x : stage.x + stage.w;
-    cpuStick(inp, toT, 0);
-    if (c.jumpsquat > 0) M.egT = EDGEAIR_T; else if ((edge - c.x) * toT < 50) { inp.jump = inp.jumpPressed = true; M.egT = EDGEAIR_T; }   // jump released at once = short hop
-  } else if (cpuEnabled && M.tcGo && tTech && c.onGround && actionable(c) && c.stocks > 0 && t.stocks > 0) {   // M1-CPU-07a: tech chase: close in, read the tech after reactFrames, grab as its intangibility ends
-    const a = t.action, inv = (a.inv || actionData(t, a.type).inv || [0, 0])[1];
-    const goal = M.tcT >= rf && a.type === 'techroll' ? t.x + a.dir * 3.2 * Math.max(0, a.dur - 4 - Math.max(a.t, 3)) : t.x;   // before the read: where it is; after: where the tech roll ends (3.2 per moving frame, frames 3 .. dur-4)
-    const side = Math.sign(goal - c.x) || c.facing, off = goal - side * TC_GAP - c.x;
-    if (Math.abs(off) > 8) cpuStick(inp, Math.sign(off) * (Math.abs(off) > 40 ? 1 : 0.5), 0);
-    else if (c.facing !== side) cpuStick(inp, side * 0.5, 0);   // in place: turn to face the spot
-    if (M.tcT >= rf && a.t >= inv - 3 && c.facing === side && Math.abs(goal - c.x) < 50) inp.grabPressed = true;
-  } else if (cpuEnabled && M.oosGo) {   // M1-CPU-08c: grab out of shield (shield held + Z), once
-    M.oosGo = false; if (c.onGround) { inp.shield = true; inp.grabPressed = true; }
-  } else if (cpuEnabled && M.wdo && !c.ledge && c.hitstop === 0 && c.hitstun === 0) {   // M1-CPU-04c: wavedash out of shield: jump at once, then air-dodge down and away on the first airborne update
-    if (++M.wdT > 15) M.wdo = 0;
-    else if (c.onGround && c.jumpsquat === 0 && !M.wdJ) { inp.jump = inp.jumpPressed = true; M.wdJ = true; }
-    else if (!c.onGround) { cpuStick(inp, -M.wdo * 0.9, 0.45); inp.shield = true; M.wdo = 0; }
-  } else if (cpuEnabled && M.lpGo && tLedgeOpt && (!t.ledge || t.ledgeT <= LEDGE_INV + 8) && c.onGround && actionable(c) && c.stocks > 0 && t.stocks > 0) {   // M1-CPU-06c: wait LEDGE_PUNISH_X in from the target's ledge (only while its ledge intangibility lasts, + 8); down-smash as its getup / roll intangibility runs out
-    const side = ledgeSide(t), spot = (side < 0 ? stage.x : stage.x + stage.w) - side * LEDGE_PUNISH_X, off = spot - c.x;
-    if (Math.abs(off) > 10) cpuStick(inp, Math.sign(off) * (Math.abs(off) > 40 ? 1 : 0.5), 0);
-    const a = t.action;
-    if (view && (view.act === 'ledgegetup' || view.act === 'ledgeroll') && a && a.inv && a.t >= a.inv[1] - 8 && !c.shielding) { cpuStick(inp, 0, 0); inp.cstick = { x: 0, y: 1 }; }   // C-stick down = down-smash; its circles at +-40 cover the getup (34 in) and the roll (90 in) end spots
-  } else if (cpuEnabled && !c.ledge && c.stocks > 0 && t.stocks > 0 && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless) {
-    const dist = t.x - c.x;
-    const ad = Math.abs(dist);
-    const dir = Math.sign(dist) || 1;
-    if (M.jumpHold > 0) { M.jumpHold--; inp.jump = true; }
-    const deepOff = view && !view.onGround && (view.x < stage.x - 5 || view.x > stage.x + stage.w + 5);
-    const offstageThreat = view && !view.onGround && (view.x < stage.x + 25 || view.x > stage.x + stage.w - 25);
-    const recovering = view && (view.attackType === 'uspecial' || (view.vy && view.vy < -2 && !view.onGround));
-    if (ad > 190 || offstageThreat || recovering || deepOff) cpuStick(inp, dir, 0);
-    else if (ad > 70) cpuStick(inp, dir * 0.5, 0);   // walk (below STICK.smash: no dash; below 0.8: teeters at edges)
-    else if (c.onGround && c.facing !== dir) cpuStick(inp, dir * 0.5, 0);   // turn toward the target
-    if (cpuRand(c) < 0.018 && c.onGround && ad > 70 && ad < 220) {
-      const full = cpuRand(c) >= 0.55; inp.jump = inp.jumpPressed = true; M.jumpHold = full ? c.s.jumpsquat + 2 : 0;
-    }
-    if (M.ddT > 0 && (ad < 80 || !c.onGround)) { M.ddT = 0; M.ddCool = DD_COOL; }   // M1-CPU-04b: the opponent came close or the CPU left the ground: end the dash-dance
-    if (M.ddT > 0) { if (--M.ddT === 0) M.ddCool = DD_COOL; cpuStick(inp, Math.floor(M.ddT / 8) % 2 ? -dir : dir, 0); inp.jump = inp.jumpPressed = false; M.jumpHold = 0; }   // full stick toward the opponent 8 updates, away 8; no jumps
-    else if (M.ddCool > 0) M.ddCool--;   // cooldown: the CPU approaches as before
-    else if (cpuLevelNum() >= 7 && c.onGround && t.onGround && ad > 90 && ad < 200) { M.ddCool = DD_COOL; if (cpuRand(c) < CPU_DD[cpuLevelNum() - 1]) M.ddT = DD_MIN + Math.floor(cpuRand(c) * 50); }   // one dice, then DD_COOL updates before the next
-    // M1-CPU-01b2b: target below while standing on a soft platform: flick the stick down to drop through (no jump, no attack this update)
-    if (c.onGround && c.onSoft && t.y > c.y + 30 && ad < 160 && !inp.jumpPressed && cpuRand(c) < 0.1) { cpuStick(inp, 0, 1); inp.dropFlick = true; }
-    // Punish shields with grabs; occasionally roll or spot dodge out of shield
-    if (c.onGround && ad < 75 && ((view && view.shielding) || (view && view.attackType && view.attackType.includes('special'))) && cpuRand(c) < cpuLv().grab * 1.7) { inp.grabPressed = true; }
-    else if (c.shielding && cpuRand(c) < 0.03) { inp.shield = true; if (cpuRand(c) < 0.5) { cpuStick(inp, 0, 1); inp.downEdge = true; } else { const d = cpuRand(c) < 0.5 ? -1 : 1; cpuStick(inp, d, 0); inp.sideEdge = d; } }
-    else if (c.onGround && ad < 75 && !c.shielding && cpuRand(c) < 0.006) { const k = Math.floor(cpuRand(c) * 3); inp.cstick = k === 0 ? { x: dir, y: 0 } : k === 1 ? { x: 0, y: -1 } : { x: 0, y: 1 }; }
-    if (inp.grabPressed || inp.cstick || inp.sideEdge || inp.downEdge || inp.dropFlick) { /* pressed an option this frame */ }
-    else if ((ad < 90 || (view && (view.attackFrame > 0 || view.attackType))) && !c.shielding && cpuRand(c) < 0.058 * cpuLv().aggro * (c.onGround ? 1 : 1.05)) { // M1-CPU-02 aerial *1.05
-      const high = view && !view.onGround && ((view.vy || 0) < -0.4 || (view.y && view.y < c.y - 30));
-      const atk = c.onGround ? (cpuRand(c) < 0.55 ? 'ftilt' : 'jab') : (high ? (cpuRand(c) < 0.65 ? 'uair' : 'nair') : (cpuRand(c) < 0.45 ? 'fair' : 'nair'));
-      if (atk === 'ftilt' || atk === 'fair') cpuStick(inp, c.facing * 0.5, 0);
-      else if (atk === 'uair') cpuStick(inp, 0, -0.5);
-      else cpuStick(inp, 0, 0);   // jab / nair
-      inp.attackPressed = true;
-    }
-    // Use delayed view for reactive shield (M1-CPU-02)
-    const threat = view && (view.attackFrame > 0 || (view.attackType && (view.attackType.includes('smash') || view.attackType.includes('special')))) && Math.abs(view.x - c.x) < 155;
-    if ((ad < 110 || threat) && cpuRand(c) < 0.018 * cpuLv().shield * 1.03 && !c.action && c.onGround && c.attackFrame === 0) M.shield = true; // M1-CPU-02 shield *1.03
-    else if (cpuRand(c) < 0.3) M.shield = false;
-    if (M.shield && c.onGround) inp.shield = true;
-      if (cpuLevelNum() >= 8 && c.shielding && c.onSoft && t.y > c.y + 30 && ad < 160) {   // M1-CPU-08b: shield drop onto a target below (analog band SHIELD_DROP_Y)
-        inp.shield = true; cpuStick(inp, 0, (SHIELD_DROP_Y[0] + SHIELD_DROP_Y[1]) / 2);
-        inp.attackPressed = inp.grabPressed = inp.jump = inp.jumpPressed = inp.dropFlick = inp.downEdge = false; inp.sideEdge = 0; inp.cstick = null;
-      }
-  }
-  if (cpuEnabled && !dummy && c.attackFrame > 0 && c.attackAir && !c.onGround) {   // M1-CPU-04a: one L-cancel dice per aerial; one shield press when the feet will reach a platform top within about 4 updates
-    if (M.lcFor !== c.attackType) { M.lcFor = c.attackType; M.lcGo = cpuLevelNum() >= 7 && cpuRand(c) < CPU_LCANCEL[cpuLevelNum() - 1]; }
-    const fall = c.vy + c.kbVy, feet = c.y + 40;
-    if (M.lcGo && fall > 0 && platforms.some(pl => c.x > pl.x - 4 && c.x < pl.x + pl.w + 4 && pl.y >= feet && pl.y - feet <= fall * 4)) { inp.shield = true; M.lcGo = false; }
-  } else M.lcFor = null;
-  inp.shieldPressed = inp.shieldPressed || (inp.shield && !M.prevShield); M.prevShield = inp.shield;
-}
-
-// M2-ENG-01y: CLANK_RANGE lives in src/data/const.js

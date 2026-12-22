@@ -1,3 +1,48 @@
+let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
+function getPlatforms() {
+  const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
+  const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
+  const form = S.cycle ? arenaForm(matchFrames) : 'base'; stageForm = form;   // M2-STG-05c: only the current form's platforms
+  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true] })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
+    .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, slope: q.slope || 0, motion: q.motion || null, x0: mainX + q.dx, y0: mainY - q.dy })));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
+}
+let platforms = getPlatforms();
+window.addEventListener('resize', () => { platforms = getPlatforms(); });
+
+function blastZone() {
+  const m = platforms[0];
+  const cx = m.x + m.w / 2;
+  const b = STAGES[currentStage].blast;
+  return { left: cx + b[0] * MELEE_SCALE, right: cx + b[1] * MELEE_SCALE, top: m.y - b[2] * MELEE_SCALE, bottom: m.y - b[3] * MELEE_SCALE };
+}
+
+let players = [
+  { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false, turnT: 0, pivotT: 0, state: 'idle', struggleT: 0 },
+  { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false, turnT: 0, pivotT: 0, state: 'idle', struggleT: 0 }
+];
+const PLAYER_INIT = players.map(q => JSON.stringify(q));
+const STATES = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'squat', 'crouch', 'crawl', 'run', 'dash', 'walk', 'standup', 'idle'];
+// M2-ENG-01ab: SQUAT_FRAMES and STANDUP_FRAMES live in src/data/const.js
+function deriveState(p) {
+  if (p.stocks <= 0) return 'out';
+  if (p.hitstop > 0) return 'hitlag';
+  if (p.action) return 'action';
+  if (p.ledge) return 'ledge';
+  if (p.hitstun > 0) return p.tumble ? 'tumble' : 'hitstun';
+  if (p.attackFrame > 0) return 'attack';
+  if (p.pending) return p.pending.charging ? 'charge' : 'attackStart';
+  if (p.jumpsquat > 0) return 'jumpsquat';
+  if (!p.onGround) return p.helpless ? 'helpless' : 'air';
+  if (p.shielding) return 'shield';
+  if (p.crouching) return p.crouchT <= SQUAT_FRAMES ? 'squat' : (p.s.crawl > 0 && Math.abs(p.vx) > 0.1 ? 'crawl' : 'crouch');   // M2-MECH-01b
+  if (p.action && p.action.type === 'runbrake') return 'action';   // runbrake in action family (M1-ENG-02 incremental)
+  if (p.running) return 'run';
+  if (p.dashT > 0) return 'dash';
+  return Math.abs(p.vx) > 0.5 ? 'walk' : (p.standT > 0 ? 'standup' : 'idle');   // M1-MOV-05a
+}
+
+
+players.forEach(p => setFighter(p, 'stick'));
 function resetPositions() {
   platforms = getPlatforms();
   const main = platforms[0];
@@ -211,70 +256,3 @@ function solveLeg(tx, ty) {
 }
 
 // Facing-local foot target for a world-relative offset (forward-positive fx, fy down), undoing body tilt.
-function plantFoot(p, tiltDeg, fx, fy) {
-  const th = tiltDeg * Math.PI / 180;
-  const wx = fx * p.facing, wy = fy;
-  const rx = wx * Math.cos(th) + wy * Math.sin(th);
-  const ry = -wx * Math.sin(th) + wy * Math.cos(th);
-  return solveLeg(rx * p.facing, ry);
-}
-
-function legTarget(p) {
-  const t = p.animT;
-  const bp = bodyPose(p);
-  const fk = L => ({ nH: L.near[0], nK: L.near[1], fH: L.far[0], fK: L.far[1], drop: 0 });
-  const ap = actionPose(p);
-  if (ap) {
-    if (ap.fk || !p.onGround) { const F = ap.fk || [25, 35, -10, 25]; return { nH: F[0], nK: F[1], fH: F[2], fK: F[3], drop: ap.drop || 0 }; }
-    const drop = ap.drop || 0, floor = 40 - drop;
-    const n = plantFoot(p, bp.tilt, ap.stance.near, floor), f = plantFoot(p, bp.tilt, ap.stance.far, floor);
-    return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
-  }
-  if (p.ledge) return fk(AIR_LEGS.ledge);
-  if (!p.onGround) {
-    if (p.tumble) { const ph = t * 0.3; return { nH: Math.sin(ph) * 60, nK: 70 + Math.sin(ph * 1.4) * 30, fH: Math.sin(ph + 2) * 60, fK: 70 + Math.sin(ph * 1.4 + 2) * 30, drop: 0 }; }
-    if (p.attackFrame > 0 && AIR_LEGS[p.attackType]) {
-      const L = AIR_LEGS[p.attackType], atk = atkData(p);
-      if (L.strikeNear && p.attackFrame > atk.startup && p.attackFrame <= atk.startup + atk.active + 4)
-        return { nH: L.strikeNear[0], nK: L.strikeNear[1], fH: L.strikeFar[0], fK: L.strikeFar[1], drop: 0, snap: true };
-      return fk(L);
-    }
-    if (p.hitstun > 0) return fk(AIR_LEGS.hitstun);
-    if (p.helpless) return fk(AIR_LEGS.helpless);
-    if (p.fastFalling) return fk(AIR_LEGS.fastfall);
-    return fk(p.vy < 0 ? AIR_LEGS.jump : AIR_LEGS.fall);
-  }
-  // Grounded: plant both feet on the floor (y = 40 below the hip, raised by the hip drop).
-  let st = GROUND_STANCE.idle, drop = 0, nearLift = 0, farLift = 0, nearX, farX;
-  const atkStance = p.attackFrame > 0 && GROUND_STANCE[p.attackType];
-  if (atkStance) {
-    st = atkStance; drop = st.drop;
-    if (st.windDrop && p.attackFrame <= atkData(p).startup) drop = st.windDrop;
-    if (st.sweep) {   // foot travels from sweep[0] to sweep[1] across the active frames
-      const atk = atkData(p), k = Math.max(0, Math.min(1, (p.attackFrame - atk.startup) / Math.max(1, atk.active)));
-      st = { near: st.sweep[0] + (st.sweep[1] - st.sweep[0]) * ease(k), far: st.far };
-    }
-  } else if (p.hitstun > 0) { st = GROUND_STANCE.hitstun; drop = st.drop; }
-  else if (p.jumpsquat > 0) { st = GROUND_STANCE.jumpsquat; drop = st.drop; }
-  else if (p.moonT > 0) { st = GROUND_STANCE.moonwalk; drop = st.drop; }   // M1-ART-01b
-  else if (p.turnT > 0) { st = GROUND_STANCE.turn; drop = st.drop; }
-  else if (p.landT > 0) { st = GROUND_STANCE.land; drop = st.drop * p.landT / 4; }
-  else if (p.shielding) { st = GROUND_STANCE.shield; drop = st.drop; }
-  else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop * Math.min(1, (p.crouchT || SQUAT_FRAMES) / SQUAT_FRAMES); }   // M1-MOV-05a: squat lowers over 3 frames
-  else if (p.standT > 0 && Math.abs(p.vx) <= 0.5) { st = GROUND_STANCE.crouch; drop = st.drop * p.standT / (STANDUP_FRAMES + 1); }   // M1-MOV-05a: stand-up rises over 6 frames
-  nearX = st.near; farX = st.far;
-  if (!p.attackFrame && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0 && !(p.moonT > 0)) {   // M1-ART-01b: the moonwalk keeps its stance (it slides backward faster than 1.5)
-    // Run cycle: feet stride +/-22, the swinging foot lifts up to 12.
-    const ph = t * 0.185;
-    nearX = Math.sin(ph) * 22; farX = Math.sin(ph + Math.PI) * 22;
-    nearLift = Math.max(0, Math.cos(ph)) * 12; farLift = Math.max(0, Math.cos(ph + Math.PI)) * 12;
-    drop = 6; // hips low enough that a full stride still reaches the floor
-  }
-  if (isCrawling(p)) { const ph = t * 0.2; st = GROUND_STANCE.crawl; drop = st.drop; nearX = st.near + Math.sin(ph) * 10; farX = st.far - Math.sin(ph) * 10; nearLift = Math.max(0, Math.cos(ph)) * 4; farLift = Math.max(0, -Math.cos(ph)) * 4; }   // M2-MECH-01c: the crawl stance, feet shuffling +-10
-  const floor = 40 - drop;
-  const n = plantFoot(p, bp.tilt, nearX, floor - nearLift);
-  const f = plantFoot(p, bp.tilt, farX, floor - farLift);
-  return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
-}
-
-// Called once per sim frame, after hitstop (so legs freeze on impact too).

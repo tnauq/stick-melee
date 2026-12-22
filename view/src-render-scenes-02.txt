@@ -1,0 +1,4 @@
+function scRock2(b, x, y, z, r, h) {
+  for (let k = 0; k < 4; k++) { const f = k / 4, rr = r * Math.pow(1 - f, 0.8), n = Math.max(3, Math.round(rr / 46)); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + k, hh = h / 4 * b.range(1.1, 1.7); b.box(x + Math.cos(a) * rr * 0.74, y - h * (k + 1) / 4 - b.range(0, 20), z + Math.sin(a) * rr * 0.74, rr * 0.62, hh, rr * 0.62, mixColor('#7d6b67', '#4f4654', f + b.rnd() * 0.25), { taper: 1.3, ry: a }); } b.cyl(x, y - h * (k + 1) / 4, z, rr * 0.62, rr * 0.84, h / 4, 8, mixColor('#73635f', '#4f4654', f)); }
+}
+

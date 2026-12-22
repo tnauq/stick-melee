@@ -1,3 +1,96 @@
+function hitlagShake(p) {
+  if (!(p.hitstop > 0 && p.hitstun > 0)) return 0;
+  const amp = Math.min(6, 1.5 + (p.lastKB || 0) / 40);
+  return (p.hitstop % 2 ? 1 : -1) * amp;
+}
+function drawStick(p) {
+
+  const t = p.animT;
+  const hurt = p.hitstun > 0;
+  const bp = bodyPose(p);
+  const bodyTilt = bp.tilt, headY = bp.headY;
+  const leg = p.leg || { nH: 15, nK: 5, fH: -15, fK: 5, drop: 0 };
+
+  const arm = p.arm || { nS: 15, nE: 30, fS: -10, fE: 30 };
+  const shoulderY = headY + 28;
+  const joints = poseViewer >= 0;
+
+  if (p.action && p.action.type === 'respawn') { ctx.save(); ctx.globalAlpha = 0.8; ctx.fillStyle = p.color; ctx.fillRect(p.x - 30, p.y + 40, 60, 6); ctx.restore(); }   // M1-HIT-08: the respawn platform under the feet
+  const FL = flairOf(p), white = p.flash > 0 && flashMode() !== 'off', col = white ? '#ffffff' : flairOf(p).star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : p.color;   // M3-A11Y-02b: no white body with flashes off
+  const shakeX = (p.pending && p.pending.charging ? (fxRandom() - 0.5) * 2.5 * Math.min(1, p.pending.c / CHARGE_MAX) : 0) + (p.struggleT > 0 ? (fxRandom() - 0.5) * 4 : 0) + hitlagShake(p);
+  if (FL.star && !(p.invincible > 0)) FL.star = false; const star = FL.star && !white;
+  const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
+  const pal = palette(star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : p.color), nA = armJoints(arm.nS, arm.nE), fA = armJoints(arm.fS, arm.fE), nL = legJoints(leg.nH, leg.nK), fL = legJoints(leg.fH, leg.fK);
+  const F = { look, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, ink: white ? '#ffffff' : INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette };
+  if (!silhouette && !lowQuality()) FL.ghosts.forEach((g, k) => { const n = FL.ghosts.length; if (k % 2) return; ctx.save(); ctx.globalAlpha = 0.07 + 0.26 * k / n; const gc = Math.cos(g.tilt * Math.PI / 180), gs = Math.sin(g.tilt * Math.PI / 180); ctx.transform(gc * g.facing, gs * g.facing, -gs, gc, g.x, g.y + g.drop); drawFighter(ctx, Object.assign({}, F, { headY: g.headY, shoulderY: g.headY + 28, nArm: g.nA, fArm: g.fA, nLeg: g.nL, fLeg: g.fL, sil: p.color })); ctx.restore(); });
+  ctx.save();
+  if (isIntangible(p) || (p.invincible > 0 && !star)) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
+  if (look === 'scarf') { ribbonDraw(ctx, FL.a, 9, CLOTH.scarf, CLOTH.scarfShade, INK, silhouette); ribbonDraw(ctx, FL.b, 7.5, CLOTH.scarf, CLOTH.scarfShade, INK, silhouette); }
+  else if (look === 'round') { ribbonDraw(ctx, FL.a, 5.6, CLOTH.band, CLOTH.bandShade, INK, silhouette); ribbonDraw(ctx, FL.b, 5, CLOTH.band, CLOTH.bandShade, INK, silhouette); }
+  ctx.translate(p.x + shakeX, p.y + leg.drop);
+  if (p.flash > 0 && flashMode() === 'off') { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -20, 36, 0, Math.PI * 2); ctx.stroke(); }   // the flash as a ring around the body
+  // Rolls spin around the torso (pivot), everything else around the hips.
+  if (bp.pivot) ctx.translate(0, bp.pivot);
+  ctx.rotate(bodyTilt * Math.PI / 180);
+  if (bp.pivot) ctx.translate(0, -bp.pivot);
+  ctx.scale(p.facing, 1);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  drawFighter(ctx, F);
+  if (joints) { drawLeg(leg.fH, leg.fK, col, joints); drawArm(shoulderY, arm.fS, arm.fE, col, joints); drawLeg(leg.nH, leg.nK, col, joints); drawArm(shoulderY, arm.nS, arm.nE, col, joints); }
+  ctx.lineWidth = LW;
+  if (p.zap && p.hitstop > 0 && p.hitstun > 0 && Math.floor(p.hitstop / 2) % 2 === 0) {   // M1-ART-02b: electric skeleton flicker (Melee)
+    ctx.strokeStyle = '#fffde0'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, headY + 15); ctx.lineTo(0, 0); for (let r = 0; r < 3; r++) { ctx.moveTo(-6, headY + 20 + r * 6); ctx.lineTo(6, headY + 20 + r * 6); } ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, headY, HR * 0.6, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = LW;
+  }
+  ctx.restore();
+
+  // Shield bubble (world space, not rotated): shrinks and reddens as shield HP drops
+  if (p.shielding || p.shieldStun > 0) {
+    const hpF = Math.max(0, p.shieldHP / SHIELD_MAX);
+    const size = shieldRadius(p) + Math.sin(t * 0.2) * 1.5;   // M1-DEF-01a
+    const sc = shieldCentre(p);   // M1-DEF-02b: draw the bubble where the sim puts it
+    const r = Math.round(255 * (1 - hpF)), gC = Math.round(200 + 55 * hpF);
+    ctx.save();
+    const la = 1 - 0.5 * shieldLight(p);   // M1-ART-03: a light shield is paler
+    ctx.fillStyle = `rgba(${r}, ${gC}, 255, ${0.22 * la})`;
+    ctx.strokeStyle = p.shieldStun > 0 ? 'rgba(255, 120, 120, 0.9)' : `rgba(${r}, ${gC}, 255, ${0.75 * la})`;
+    ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(sc.x, sc.y, size, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.save(); ctx.clip(); ctx.lineWidth = 1.2; ctx.globalAlpha = 0.34 * la; ctx.beginPath();   // hexagon plates that slide over the bubble; they crack as it weakens
+    for (let q = -5; q <= 5; q++) for (let w = -5; w <= 5; w++) { const hx = sc.x + (q + (w & 1) / 2) * 17 + (t * 0.25) % 17, hy = sc.y + w * 14.7, d = Math.hypot(hx - sc.x, hy - sc.y) / size; if (d > 1.15 || (hpF < 0.6 && Math.abs(Math.sin(q * 7 + w * 13)) > hpF + 0.35)) continue; for (let e = 0; e <= 6; e++) { const g = (e + 0.5) * Math.PI / 3, X = hx + Math.cos(g) * 8.6, Y = hy + Math.sin(g) * 8.6; e ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); } }
+    ctx.stroke(); ctx.globalAlpha = 0.8 * la; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.arc(sc.x, sc.y, size * 0.78, 3.6, 4.5); ctx.stroke(); ctx.restore();
+    if (p.powershieldT > 0) {
+      const f = p.powershieldT / 12;
+      ctx.fillStyle = 'rgba(255,255,255,' + (0.5 * f) + ')';
+      ctx.beginPath(); ctx.arc(sc.x, sc.y, size, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#e8fbff';
+      ctx.globalAlpha = f;
+      ctx.lineWidth = 2;
+      const ringR = size + (12 - p.powershieldT) * 3;
+      ctx.beginPath(); ctx.arc(sc.x, sc.y, ringR, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.restore();
+  }
+    // M1-ART-02a: status effect visuals (shapes, not colour only)
+    const st = p.action ? p.action.type : null;
+    if (st === 'asleep') { ctx.save(); ctx.fillStyle = '#ffffff'; ctx.font = 'bold 14px monospace'; for (let i = 0; i < 3; i++) { const k = (t * 0.02 + i / 3) % 1; ctx.globalAlpha = 1 - k; ctx.fillText('Z', p.x + 14 + k * 16, p.y - 70 + leg.drop - k * 30); } ctx.restore(); }
+    if (st === 'frozen') { ctx.save(); ctx.fillStyle = 'rgba(191, 239, 255, 0.35)'; ctx.strokeStyle = '#bfefff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(p.x - 24, p.y - 80 + leg.drop, 48, 120); ctx.fill(); ctx.stroke(); ctx.restore(); }
+    if (st === 'stunned') { ctx.save(); ctx.fillStyle = '#fff7a0'; for (let i = 0; i < 4; i++) { const a = t * 0.3 + i * Math.PI / 2; ctx.fillRect(p.x + Math.cos(a) * 16 - 1.5, p.y - 72 + leg.drop + Math.sin(a) * 5 - 1.5, 3, 3); } ctx.restore(); }
+    if (st === 'buried') { ctx.save(); ctx.fillStyle = '#6b4a2b'; ctx.fillRect(p.x - 28, p.y + 34, 56, 8); ctx.restore(); }
+  // Dizzy stars after a shield break
+  if (p.action && p.action.type === 'shieldbreak') {
+    for (let i = 0; i < 3; i++) {
+      const a = t * 0.12 + i * Math.PI * 2 / 3;
+      drawStar(p.x + Math.cos(a) * 20, p.y - 72 + leg.drop + Math.sin(a) * 6, 5, t * 0.2, '#ffe36e', 0.9);
+    }
+  }
+
+}
+
+// Attack reach multiplier: scales every horizontal/distance range below (vertical tolerances unchanged).
 const REACH = 1.2;
 const STEP_IN = 4.5;   // holding left/right while attacking lunges forward this fast (px/frame) for extra reach
 function hitCircle(a, b, type) {
@@ -154,6 +247,7 @@ function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits t
       if (op.id === q.owner || q.hit.includes(op.id) || op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
       if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
+      if (q.item && ITEM_TYPES[q.item].blast) { itemBlast(q.x, q.y, q.owner, ITEM_TYPES[q.item]); return false; }
       queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg);
       if (q.pierce) { q.hit.push(op.id); continue; }   // M2-ENG-03e: a piercing projectile flies on and never touches this player again
       return false;
@@ -163,167 +257,3 @@ function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits t
 }
 // M2-ENG-01f: the item data (ITEM_FREQ, ITEM_TYPES) lives in src/data/items.js
 // M2-ENG-01r: ITEM_CATCH_R, ITEM_PICK_R and ITEM_THROW live in src/data/items.js
-function throwItem(p, inp) {   // M2-ITM-00c (exact name): the held item leaves as a projectile; smash input = hard; back = turn, then throw forward
-  const it = heldItem(p); if (!it) return; const T = ITEM_TYPES[it.type];
-  if (!inp.up && !inp.down && inp.move && Math.sign(inp.move) === -p.facing) p.facing = -p.facing;
-  const v = ITEM_THROW[inp.up ? 'up' : inp.down ? 'down' : 'fwd'][inp.smashFlick ? 1 : 0];
-  items = items.filter(o => o !== it);
-  const q = spawnProjectile(p, { x: it.x, y: it.y, vx: v[0] * p.facing, vy: v[1], g: ITEM_GRAV, life: 600, r: T.r, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, angle: 361, ground: 'stop' }); if (q) q.item = it.type;
-}
-function heldItem(p) { return items.find(it => it.holder === p.id) || null; }   // M2-ITM-00b (exact name): the item p holds, else null
-// M2-ENG-01r: ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV and ITEM_FALL live in src/data/items.js
-let items = [], itemRng = mulberry32(3), itemLastF = 0;   // M2-ITM-00a (exact names): live items (sim state); their own seeded stream, reset by restartMatch; M2-ITM-00h: last spawn frame
-function spawnItem(type, x, y) {   // M2-ITM-00a (exact name): a new free item at (x, y); null when ITEM_MAX are out or the type is unknown
-  if (items.length >= ITEM_MAX || !ITEM_TYPES[type]) return null;
-  const it = { type, x, y, vx: 0, vy: 0, holder: -1, state: 'air', timer: 0 }; items.push(it); return it;
-}
-function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure function of matchFrames and itemRng), then gravity and landing for every free item
-  projectiles = projectiles.filter(q => { if (!q.item || !q.rest) return true; const it = spawnItem(q.item, q.x, q.y); if (it) it.state = 'ground'; return false; });   // M2-ITM-00c: a thrown item that came to rest is an item again (same update, before the hit pass)
-  const every = ITEM_FREQ[settings.items] || 0;
-  const due = every > 0 && matchFrames - itemLastF >= every; if (due) itemLastF = matchFrames;   // M2-ITM-00h (exact name itemLastF): a spawn due on a skipped update comes on the next one
-  if (due && items.length + projectiles.filter(q => q.item).length < ITEM_MAX) { const s = platforms[Math.floor(itemRng() * platforms.length)], keys = Object.keys(ITEM_TYPES); spawnItem(keys[Math.floor(itemRng() * keys.length)], s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
-  const bz = blastZone();
-  items = items.filter(it => {
-    if (it.holder >= 0) { const h = players[it.holder]; it.x = h.x + h.facing * 14; it.y = h.y - 4; return true; }   // M2-ITM-00b: a held item sits in front of its holder
-    it.timer++; const py = it.y, r = ITEM_TYPES[it.type].r; it.vy = Math.min(ITEM_FALL, it.vy + ITEM_GRAV); it.x += it.vx; it.y += it.vy; it.state = 'air';
-    for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && py + r <= surfaceY(s, it.x) + 0.01 && it.y + r >= surfaceY(s, it.x)) { it.y = surfaceY(s, it.x) - r; it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
-    return it.y < bz.bottom && it.timer < ITEM_LIFE; // M2-ITM-00e: despawn
-  });
-}
-const KO_CREDIT_FRAMES = 480, KO_CREDIT_GROUND = 60;   // M3-STAT-01a (exact): credit lasts 8 s, or until 60 updates grounded and actionable (ROADMAP M3-RULE-08)
-function creditHit(a, v, d) { if (a === v || !a.stats || !v.stats) return; a.stats.dealt += d; v.stats.taken += d; v.lastHitBy = a.id; v.creditT = KO_CREDIT_FRAMES; }   // M3-STAT-01a
-function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
-  if (victim.invincible > 0) { attacker.hitstop = Math.max(attacker.hitstop || 0, hitlagFrames(dmg)); emit('particles', victim.x, victim.y - 20, 4, 0); return; }
-  if (gameMode === 'training' && !isCpu(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
-  victim.diPending = false; victim.dashT = 0; victim.running = false;
-  victim.asdiPending = false;
-  if ((victim.shielding || victim.shieldStun > 0) && !opts.poke) {   // M1-DEF-02a: a shield poke skips the block and hits normally
-    const powershield = shieldLight(victim) === 0 && victim.shieldAge >= 1 && victim.shieldAge <= POWERSHIELD_FRAMES;   // M1-DEF-01b: only a hard (digital) press powershields
-    if (powershield) { victim.powershieldT = 12; victim.flash = 6; emit('powershield', victim.id); }
-    else victim.shieldHP -= dmg * (SHIELD_DMG_MULT + 0.2 * shieldLight(victim));   // Melee: blocked hits damage the shield, not your %
-    if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
-    emit('sfx', 'block');
-    { const sc = shieldCentre(victim); emit('fx', 'ripple', sc.x, sc.y, { r: shieldRadius(victim) }); }   // M3-ART-02a
-    const shieldStun = Math.floor((dmg * (1 + 2.18 * shieldLight(victim)) + 4.45) / 2.235);   // M1-DEF-01b: light shields take more shieldstun
-    victim.shieldStun = shieldStun;
-    victim.hitstop = hitlagFrames(dmg);
-    attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
-    const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
-    victim.vx += dir * Math.min(10.5, (0.284 + 0.607 * shieldLight(victim)) * dmg + 1.26);
-    if (attacker.onGround) attacker.vx -= dir * (0.368 * (1 - shieldLight(victim)) * dmg + 0.105);
-    emit('particles', (attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 6, dir);
-    emit('shake', Math.min(6, 2 + Math.floor(dmg / 5)));   // M4-DET-02a: screen shake is presentation
-    return;
-  }
-  let dealt = dmg;
-  if (opts.move) {
-    if (!(attacker.attackType === opts.move && attacker.staleHit)) {   // first connect of this use of the move
-      attacker.staleMult = staledDamage(attacker, opts.move, 1);       // read the queue BEFORE pushing
-      pushStale(attacker, opts.move);
-      if (attacker.attackType === opts.move) attacker.staleHit = true;
-    }
-    dealt = dmg * attacker.staleMult;
-  }
-  const hp0 = victim.hp; victim.hp = Math.min(999, victim.hp + dealt); creditHit(attacker, victim, victim.hp - hp0);   // M3-STAT-01a
-  // Armor: if victim's current move has armor and this hit is under threshold during the window, absorb without KB
-  if (victim.attackType && victim.attackFrame > 0) {
-    const atk = atkData(victim);
-    if (atk.armor && atk.armor.frames && victim.attackFrame >= atk.armor.frames[0] && victim.attackFrame <= atk.armor.frames[1] && dealt <= (atk.armor.threshold || 0)) {
-      const lag = hitlagFrames(dealt);
-      victim.hitstop = lag; attacker.hitstop = Math.max(attacker.hitstop || 0, lag);
-      victim.flash = 4;
-      emit('particles', victim.x, victim.y - 20, 3, 0);
-      return; // no knockback, move continues
-    }
-  }
-  const wt = victim.s ? victim.s.weight : WEIGHT;
-  let kb = opts.setKB != null ? setKB(opts.setKB, bkb, kbg, wt) : meleeKB(victim.hp, dmg, bkb, kbg, wt);
-  // Training mode: combo counter and lastMove
-  if (gameMode === 'training' && !isCpu(attacker)) {
-    if (victim.hitstun > 0) { training.combo++; training.comboDmg += dealt; } else { training.combo = 1; training.comboDmg = dealt; }
-    const live = attacker.attackFrame > 0 && attacks[attacker.attackType];
-    const atk = live ? atkData(attacker) : null;
-    const name = live ? attacker.attackType : (attacker.action ? (attacker.action.kind || attacker.action.type) : 'hit');
-    training.lastMove = { type: name, startup: atk ? atk.startup : 0, active: atk ? atk.active : 0, recovery: atk ? atk.recovery : 0, dmg: dmg, kb: kb, hitstun: Math.floor(kb * 0.4) };
-  }
-  // Jab reset: a weak hit on a knocked-down player forces a vulnerable getup instead of a launch.
-  if (victim.action && victim.action.type === 'knockdown' && kb < 70) {
-    victim.lastKB = kb;
-    startAction(victim, 'jabreset');
-    victim.hitstop = hitlagFrames(dmg, !!opts.electric); attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
-    emit('particles', victim.x, victim.y + 20, 6, 0);
-    return;
-  }
-  if (opts.effect === 'stun' && kb <= 80) {   // M1-HIT-04b: paralysis works airborne (no vy=0 so falls); never re-stunned
-    if (!(victim.action && victim.action.type === 'stunned')) startAction(victim, 'stunned', { dur: stunFrames(victim.hp) });
-    victim.vx = 0; victim.kbVx = 0; victim.kbVy = 0; victim.hitstun = 0; victim.tumble = false; victim.lastKB = kb;
-    victim.hitstop = hitlagFrames(dmg); attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
-    emit('particles', victim.x, victim.y - 30, 6, 0);
-    return;
-  }
-  if (opts.effect === 'sleep' && victim.onGround && kb <= 80) {   // M1-HIT-04a: a grounded, non-tumble sleep hit: no launch
-    if (!(victim.action && victim.action.type === 'asleep')) startAction(victim, 'asleep', { dur: sleepFrames(victim.hp) });   // never re-slept
-    victim.vx = 0; victim.vy = 0; victim.kbVx = 0; victim.kbVy = 0; victim.hitstun = 0; victim.tumble = false; victim.lastKB = kb;
-    victim.hitstop = hitlagFrames(dmg); attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
-    emit('particles', victim.x, victim.y - 30, 6, 0);
-    return;
-  }
-  const freezeIt = opts.effect === 'freeze' && kb <= 80 && !(victim.action && (victim.action.type === 'frozen' || victim.action.type === 'grabbed'));   // M1-HIT-04c: a frozen victim is broken out (normal hit), never re-frozen
-  if (opts.effect === 'bury' && victim.onGround && kb <= 80 && !(victim.action && (victim.action.type === 'buried' || victim.action.type === 'grabbed'))) {   // M1-HIT-04d: a buried victim is freed instead (normal hit)
-    startAction(victim, 'buried', { dur: buryFrames(victim.hp) });
-    victim.vx = 0; victim.vy = 0; victim.kbVx = 0; victim.kbVy = 0; victim.hitstun = 0; victim.tumble = false; victim.lastKB = kb;
-    victim.hitstop = hitlagFrames(dmg); attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
-    emit('particles', victim.x, victim.y + 30, 8, 0);
-    return;
-  }
-  // Crouch cancel: crouching takes 2/3 knockback; weak hits can't lift you off the ground.
-  const cc = victim.crouching && victim.onGround;
-  if (cc) kb *= 2 / 3;
-  victim.lastKB = kb; victim.lastCC = cc;
-  // angle from "away from the attacker", 0 = horizontal, 90 = up, 270 = down. 361 is the Sakurai angle.
-  if (angle === 361) angle = !victim.onGround ? 45 : kb <= 32 ? 0 : kb >= 32.1 ? 44 : 44 * (kb - 32) / 0.1;
-  const rad = (angle * Math.PI) / 180;
-  const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
-  // Compute launch vector from rad and dir directly for exact zero at 0 deg
-  victim.kbVx = Math.cos(rad) * dir * kb * KB_SPEED;
-  victim.kbVy = -Math.sin(rad) * kb * KB_SPEED;
-  let launch = Math.atan2(-victim.kbVy, victim.kbVx);  // consistent
-  if (victim.onGround && victim.kbVy > 0 && kb > 80) { victim.kbVx *= 0.8; victim.kbVy *= -0.8; launch = Math.atan2(-victim.kbVy, victim.kbVx); }
-  // DI: the VICTIM's own stick rotates the launch toward the stick, up to 18 deg,
-  // scaled by how perpendicular the stick is to the launch direction.
-  victim.vx = 0; victim.vy = 0;
-  victim.baseLaunch = launch;
-  victim.launch = launch;
-  // diPending set later; no immediate applyDI
-  victim.hitstun = Math.floor(kb * 0.4);   // Melee hitstun
-  if (kb > IMPACT_KB) emit('flash', 'impact');   // M4-DET-02e: the impact frame is presentation (presentEvents applies the flash setting) at most
-  victim.tumble = kb > 80;                  // Melee tumble threshold
-  if (victim.tumble) emit('fx', 'rays', victim.x, victim.y - 20);   // M3-ART-02a: strong hit
-  victim.meteorT = (angle >= 260 && angle <= 280 && !victim.onGround) ? 7 : -1;
-  victim.diPending = !(victim.onGround && victim.kbVy >= 0);
-  if (gameMode === 'training') victim.diShowT = 60;
-  victim.asdiPending = true;
-  victim.hitstop = hitlagFrames(dmg, !!opts.electric, cc);
-  attacker.hitstop = Math.max(attacker.hitstop, hitlagFrames(dmg));
-  endAttack(victim); victim.jumpsquat = 0;   // a hit cancels the victim's move completely
-  endLedge(victim);
-  victim.zap = !!opts.electric;   // M1-ART-02b: drawStick flashes the skeleton during this hit's hitlag
-  victim.helpless = false;
-  victim.pending = null;
-  if (victim.grabInfo) releaseGrab(victim, false);
-  if (victim.action && victim.action.type !== 'grabbed') victim.action = null;
-  endShield(victim);
-  victim.fastFalling = false;
-  if (freezeIt) { startAction(victim, 'frozen', { dur: freezeFrames(victim.hp) }); victim.hitstun = 0; victim.tumble = false; victim.diPending = false; victim.asdiPending = false; }   // M1-HIT-04c: launched as usual, the block keeps kbVx / kbVy and slides
-  let hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
-  if (attacker.attackType === "bair") hitDir = -attacker.facing;
-  const isSp = !!(attacker.attackType && SPECIAL_MOVES.has(attacker.attackType));
-  const pal = opts.effect === 'fire' ? FIRE_PAL : opts.effect === 'darkness' ? DARK_PAL : isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;   // M1-HIT-04e: effect palettes (presentation only)
-  emit('blood', victim.x, victim.y - 30, Math.min(30, 3 + Math.round(dmg * 1.2)), Math.cos(launch), -Math.sin(launch), 3 + kb * 0.035);
-  emit('fx', 'star', victim.x, victim.y - 20, { r: Math.min(30, 12 + dealt) });   // M3-ART-02b
-  emit('sfx', 'hit', dmg, isSp);
-  emit('hudshake', victim.id, 10);   // M4-DET-02f
-  emit('particles', (attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8 + Math.floor(dmg / 2), hitDir, pal);
-  emit('shake', Math.min(8, 3 + Math.floor(dmg / 4)));   // M4-DET-02a
-}
-
