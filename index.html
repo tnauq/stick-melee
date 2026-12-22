@@ -728,8 +728,9 @@ function drawLeg(H, K, color, joints) {
 
 // World positions of both feet (used by tests).
 function feetWorld(p) {
-  if (p.s && p.s.ball) return [[p.leg.nH, p.leg.nK], [p.leg.fH, p.leg.fK]].map(([H, K]) => { const j = legJoints(H, K); return sized(p, ballPoint(p, j.fx, j.fy, p.s.ball.leg)); });
-  const bp = bodyPose(p), leg = p.leg, th = bp.tilt * Math.PI / 180;
+  const leg = p.leg || { nH: 15, nK: 5, fH: -15, fK: 5, drop: 0 };   // standing: a move that is active on the very first update of a match comes before the first pose
+  if (p.s && p.s.ball) return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K]) => { const j = legJoints(H, K); return sized(p, ballPoint(p, j.fx, j.fy, p.s.ball.leg)); });
+  const bp = bodyPose(p), th = bp.tilt * Math.PI / 180;
   return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K]) => {
     const j = legJoints(H, K); const lx = j.fx * p.facing, ly = j.fy;
     return sized(p, { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + leg.drop + lx * Math.sin(th) + ly * Math.cos(th) });

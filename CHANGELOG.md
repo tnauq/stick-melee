@@ -1,3 +1,6 @@
+## 2026-12-22T08:42:00-06:00 [MANUAL] Fix: down + B held while the countdown ended froze the game with Volt and Puff (Claude, at the owner's request)
+- A move that is active on its first frame looked for the pose of the legs before the match had made one. `feetWorld` now starts from the standing pose. Section 410 starts every move of every fighter on the first update of a match.
+
 ## 2026-12-22T08:22:14-06:00 [MANUAL] M3-UI-01 character select, M2-STG-11 stage select, M3-RULE-01 to 08 rule sets, M3-UI-05 results screen (Claude, at the owner's request)
 - **M3-UI-01:** Set up on the title: fighter tiles, four slots (person / CPU / off, outfit, CPU level, team, handicap), Random; works by touch, mouse, arrow keys and pads (the first pad walks the screen, further ones join with Start and pick their own fighter). FIGHT! on the title still starts the last line-up in one tap.
 - **M2-STG-11:** stage tiles with pictures the game renders itself, legal stars, Random from all, the legal ones (Competitive) or an own list, hazards. **M2-ITM-01:** every kind of item on or off, all on / off, how often.
