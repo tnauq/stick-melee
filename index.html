@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { meleeKB, setKB, hitlagFrames, staledDamage, sleepFrames, buryFrames, freezeFrames, stunFrames } from './src/sim/hit.js';
 import { BIND_ACTIONS, BIND_SETS, BIND_SET_NAMES, PAD_BIND_ACTIONS } from './src/data/input.js';
 import { MOONWALK_ACCEL, MOONWALK_CAP, MOONWALK_MAX, STAGE_DEPTH, BODY_HALF_W, WALL_BOUNCE, SLOPE_SNAP, SQUAT_FRAMES, STANDUP_FRAMES, HEAVY_HOLD, DJ_CANCEL } from './src/data/const.js';
 import { PROJ_MAX, PROJ_BOUNCE, POWERSHIELD_REFLECT, DASH_ATK_SPEED, LEDGE_HANG_MAX, LEDGE_SLOW_EXTRA, LEDGE_INV, LEDGE_REGRAB_LOCK, CLANK_RANGE } from './src/data/const.js';
@@ -914,18 +915,7 @@ function commandGrab(p, op) {
 // p = victim % after the hit, d = damage, w = weight (100). Launch speed = KB * KB_SPEED,
 // decaying by KB_DECAY per frame (separate from the character's own velocity, like Melee).
 // M2-ENG-01v: KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST and ASDI_DIST live in src/data/const.js
-function meleeKB(pct, dmg, bkb, kbg, weight = WEIGHT) {
-  return (((pct / 10 + pct * dmg / 20) * (200 / (weight + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
-}
-function setKB(s, bkb, kbg, weight = WEIGHT) {
-  return (((1 + 10 * s / 20) * (200 / (weight + 100)) * 1.4) + 18) * (kbg / 100) + bkb;
-}
-function hitlagFrames(d, electric = false, cc = false) {
-  let f = Math.floor(d / 3 + 3);
-  if (electric) f = Math.floor(f * 1.5);
-  if (cc) f = Math.floor(f * 0.666667);
-  return Math.min(20, f);
-}
+// M2-ENG-01z: meleeKB, setKB and hitlagFrames live in src/sim/hit.js
 
 function applyDI(victim) {
   const vi = victim.input || {};
@@ -976,20 +966,15 @@ function applyASDI(p) {
     emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });   // M4-DET-02b: effects come from presentation
   }
 }
-function staledDamage(p, move, dmg) {
-  const q = p.staleQueue || [];
-  let sum = 0;
-  for (let i = 0; i < q.length; i++) if (q[i] === move) sum += 0.09 - 0.01 * i;
-  return dmg * (1 - sum);
-}
+// M2-ENG-01z: staledDamage lives in src/sim/hit.js
 // M2-ENG-01w: SLEEP_BASE, SLEEP_PER_PCT and SLEEP_MASH live in src/data/const.js
-function sleepFrames(pct) { return Math.round(SLEEP_BASE + SLEEP_PER_PCT * pct); }
+// M2-ENG-01z: sleepFrames lives in src/sim/hit.js
 // M2-ENG-01w: BURY_BASE and BURY_PER_PCT live in src/data/const.js
-function buryFrames(pct) { return Math.round(BURY_BASE + BURY_PER_PCT * pct); }
+// M2-ENG-01z: buryFrames lives in src/sim/hit.js
 // M2-ENG-01w: FREEZE_BASE and FREEZE_PER_PCT live in src/data/const.js
-function freezeFrames(pct) { return Math.round(FREEZE_BASE + FREEZE_PER_PCT * pct); }
+// M2-ENG-01z: freezeFrames lives in src/sim/hit.js
 // M2-ENG-01w: STUN_BASE and STUN_PER_PCT live in src/data/const.js
-function stunFrames(pct) { return Math.round(STUN_BASE + STUN_PER_PCT * pct); }
+// M2-ENG-01z: stunFrames lives in src/sim/hit.js
 // M2-ENG-01n: FIRE_PAL and DARK_PAL live in src/data/fx.js
 function pushStale(p, move) {
   p.staleQueue = [move].concat(p.staleQueue || []).slice(0, 9);

@@ -1,3 +1,9 @@
+## 2026-12-21T19:19:18-06:00 [IMPLEMENT] M2-ENG-01z
+- Moved pure hit math (meleeKB, setKB, hitlagFrames, staledDamage, sleepFrames, buryFrames, freezeFrames, stunFrames) to src/sim/hit.js
+- Added import in index.html, replaced function declarations with comments
+- TODO: M2-ENG-01z: the 8 functions export function in src/sim/hit.js, its imports only from ../data/, loaded alone it gives golden 8d915f3244ea1504, the game too; index.html imports the 8 on one line and declares none; pushStale stays; a 600-update level-9 CPU match finite
+- Deviation: none
+
 ## 2026-12-21T18:40:00-06:00 [REVIEW] verify run, reviewed 0246877
 - Health OK (REVIEWER=1 tools/check.sh: 3923 lines), tests 938/938; no violations.
 - Verified: M2-ENG-01aa (f0670ca, 4 binding lists moved verbatim, golden 643fdf7349dcd4eb); promoted to check(), pass-order line dropped.
