@@ -8,7 +8,7 @@ const block = (dx, dy, w, depth = 40, ledges) => (ledges ? { dx, dy, w, depth, l
 // x0 .. x1, y0 (lowest) .. y1 (highest) = the box the course fills; falling out of it, with some room to spare, ends the run.
 function course(name, w, [x0, x1, y0, y1], bodies, plats, targets) {
   const cx = 800, left = cx - w / 2, K = 5.26, room = 330;
-  return { name, solo: true, scene: 'targets', music: 'fd', main: { w }, bodies, plats, targets, spawns: [w * 0.3 - w / 2, 0, 0, 0], respawns: [0, 0, 0, 0],
+  return { name, solo: true, scene: 'targets', music: 'targets', main: { w }, bodies, plats, targets, spawns: [w * 0.3 - w / 2, 0, 0, 0], respawns: [0, 0, 0, 0],
     blast: [(left + x0 - room - cx) / K, (left + x1 + room - cx) / K, (y1 + room) / K, (y0 - room) / K], camera: { x: left + x0 - 140, y: 612 - y1 - 150, w: x1 - x0 + 280, h: y1 - y0 + 300 } };
 }
 // Stick: a bit of everything: platforms, a shaft to wall jump out of, a chamber you drop into through its lid.

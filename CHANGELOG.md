@@ -1,3 +1,6 @@
+## 2026-12-22T09:01:00-06:00 [MANUAL] M3-AUD-02 music for every stage and mode (Claude, at the owner's request)
+- 14 tracks of 16 bars (form A A B A) with bass, lead, a pad, kick, snare and hats: the nine stages, training, results, Target Test, Home-Run Contest, Multi-Man; each has its own key and tempo. The title keeps its tune. Tracks for the menu, Classic, the boss and the credits come with those screens. Section 417.
+
 ## 2026-12-22T08:58:00-06:00 [MANUAL] M3-MODE-06 event matches: the framework and 15 events (Claude, at the owner's request)
 - Solo > Events: First Steps, Short Hops Only, Ledge Lessons, Tech or Die, Lightning Round, Bomb Squad, Star Power, Lava Floor, Shield Breaker, Home Defence, Metal Mayhem, Tiny Titans, Wall of Pain, Cruel World, Arena Champion. An event is data (who, where, goal, what counts); five open at a time. The other 15 of the roadmap need fighters or stages that do not exist yet. Section 416.
 

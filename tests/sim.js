@@ -10766,6 +10766,20 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-06 (screen)', 'events open five at a time, a locked one does not start, and quitting leads back to the list', o => o.tiers === 'true,true,false,false|true,true,false' && o.screen === 'events,First Steps,Locked,16|menu|playing,ev1,stick|events');
 }
 
+// ---------- 417. ROADMAP M3-AUD-02 music for every stage and mode (owner session 2026-12-22) ----------
+{
+  const R = tryVal(() => { const o = {}; const g0 = boot(1280, 720, { noStart: true }), T = g0.opt('TRACKS'), C = g0.opt('compose'), K = Object.keys(T);
+    o.stages = g0.opt('STAGE_KEYS').filter(k => !T[k]); o.modes = ['training', 'results', 'targets', 'homerun', 'multiman'].filter(k => !T[k]);
+    o.bad = K.filter(k => { const q = T[k], c = C(k), notes = new Set([...c.bass.filter(Boolean), ...c.lead.filter(Boolean).map(l => l[0])]); return ![...q.bass, ...q.lead.flat(), ...q.drums, q.hats].every(s => s.length === 16) || c.n < 64 || c.bass.length !== c.n || c.lead.length !== c.n || notes.size < 6 || !c.kick.some(Boolean) || !c.snare.some(Boolean) || !c.hat.some(Boolean) || [...notes].some(n => !Number.isInteger(n) || n < 30 || n > 108); });
+    o.basses = new Set(K.map(k => C(k).bass.join())).size === K.length; o.keys = new Set(K.map(k => T[k].root + T[k].scale)).size === K.length; o.tempos = new Set(K.map(k => T[k].bpm)).size === K.length;
+    const now = (x, f) => { const g = boot(1280, 720, { noStart: true }); g.startMatch(Object.assign({ countdown: 0 }, x)); if (f) f(g); return g.opt('MUSIC.playing()'); };
+    o.play = [now({ settings: { stage: 'lavatemple' } }), now({ settings: { stage: 'traintop' } }), now({ mode: 'training' }), now({ mode: 'targets', f: 'puff' }), now({ mode: 'homerun' }), now({ mode: 'mm3' }), now({ mode: 'ev8' }), now({}, g => { g.players[1].stocks = 0; steps(g, 130); })].join(); const m = boot(1280, 720, { noStart: true }); o.title = m.opt('MUSIC.playing()');
+    return o; });
+  const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
+  ck('M3-AUD-02', 'every stage and mode has a track of its own: 256 steps, 6 or more pitches, kick, snare and hats; no two share the bass line, the key or the tempo', o => o.stages.length === 0 && o.modes.length === 0 && o.bad.length === 0 && o.basses && o.keys && o.tempos);
+  ck('M3-AUD-02 (where)', 'the stage\'s track plays in a match, training, the solo modes and the results have their own, the title keeps its tune', o => o.play === 'lavatemple,traintop,training,targets,homerun,multiman,lavatemple,results' && o.title === 'title');
+}
+
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------
 {
   const R = tryVal(() => {

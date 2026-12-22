@@ -209,6 +209,7 @@ import { MELEE_SCALE, KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST, ASDI_DIST, AMSAH_MAX
 import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
+import { TRACKS, compose } from './src/data/tracks.js';
 import { TRAINING_PCTS, TRAINING_SPEEDS, TRAINING_RECOVER, TRAINING_OOS, TRAINING_DI, TRAINING_TECH } from './src/data/training.js';
 import { CPU_LEVELS, CPU_DD, DD_MIN, DD_COOL, CPU_ANCHORS, CPU_LEVELS10, CPU_HOG, HOG_DRIFT, CPU_DTCOMBO, DTC_LO, DTC_HI, DTC_RANGE } from './src/data/cpu.js';
 import { CPU_EYE, CPU_COMBO, CPU_OUT, CPU_READ, CPU_FETCH, FETCH_X, CPU_PRESS, CPU_GROUND, CPU_AIR } from './src/data/cpu-picks.js';
@@ -2489,7 +2490,7 @@ const AUDIO = (() => {
   return { ctx, buses };
 })();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
 const MUSIC = (() => {
-  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0;
+  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0, tune = null, hiss = null;   // tune = a track of src/data/tracks.js (M3-AUD-02), song = a 16-step loop (the title's)
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
   function ensure() {
     if (!MUSIC_VOLS[settings.music]) return null;
@@ -2507,15 +2508,26 @@ const MUSIC = (() => {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
   }
+  function noise(t, dur, low, vol) {   // snare and hats: a burst of noise above `low` Hz
+    if (!hiss) { hiss = ac.createBuffer(1, Math.floor((ac.sampleRate || 44100) * 0.3), ac.sampleRate || 44100); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; f.type = 'highpass'; f.frequency.value = low; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + dur + 0.02);
+  }
+  function kick(t) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.09); g.gain.setValueAtTime(0.85, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.18); }
+  function beat(T, i, t, sp) {   // M3-AUD-02: one step of a track
+    if (T.bass[i]) note(T.bass[i], t, sp * 1.8, 'triangle', 0.55); if (T.lead[i]) note(T.lead[i][0], t, sp * (T.lead[i][1] + 0.7), T.wave, { square: 0.12, sawtooth: 0.11, triangle: 0.3 }[T.wave]);
+    if (T.pad[i]) T.pad[i].forEach(n => note(n, t, sp * 15.5, 'triangle', 0.075)); if (T.kick[i]) kick(t); if (T.snare[i]) noise(t, 0.13, 1500, 0.3); if (T.hat[i]) noise(t, T.hat[i] === 2 ? 0.14 : 0.04, 7000, 0.11);
+  }
   return {
     unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
-    start(stage) { song = SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
+    start(stage) { tune = compose(stage); song = tune || SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
+    playing: () => (tune ? Object.keys(TRACKS).find(k => compose(k) === tune) : Object.keys(SONGS).find(k => SONGS[k] === song) || null),
     tick() {
       if (duckT > 0) duckT--;
       if (!song) return; const a = ensure(); if (!a) return;
       const sp = 60 / song.bpm / 4;
       if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
       while (nextT < a.currentTime + 0.2) {
+        if (tune) { beat(tune, step % tune.n, nextT, sp); step++; nextT += sp; continue; }
         const i = step % 16;
         if (song.bass[i]) note(song.bass[i], nextT, sp * 1.8, 'triangle', 0.5);
         if (song.lead[i]) note(song.lead[i], nextT, sp * 1.5, 'square', 0.16);
@@ -4065,7 +4077,7 @@ function startMatch(opts = {}) {
   setLineup(gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots(true) : solo ? SOLO_MODES[solo.key].slots(solo.f, solo.alt).map(q => Object.assign({ alt: 0, cpu: true, lv: 0, team: -1 }, q)) : null, solo ? false : opts.ff);
   currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage && !(opts.settings && opts.settings.stage) && gameMode === 'versus') { const L = randomStages(settings, STAGE_KEYS, presetOf(rules) === 'competitive'); currentStage = L[Math.floor(Math.random() * L.length)]; }   // M2-STG-11
   if (solo) currentStage = SOLO_MODES[solo.key].stage(solo.f); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; }   // M3-UI-04
-  MUSIC.start(STAGES[currentStage].music || currentStage);
+  MUSIC.start((solo && SOLO_MODES[solo.key].music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
   restartMatch();
   countdown = opts.countdown !== undefined ? opts.countdown : 180;
   goShown = countdown === 0;
@@ -4141,7 +4153,7 @@ function drawWinners() {   // the winners' figures on the results screen, drawn 
   const cv = $('o-pic'), c = cv && cv.getContext ? cv.getContext('2d') : null; if (!c || !c.clearRect || !winners.length) return; const W = Math.min(cv.width, canvas.width, canvas.height), H = W, k = H / (winners.length > 1 ? 210 : 172);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.9 - 40 * k); ctx.scale(k, k); picture = true; winners.forEach(drawStick); picture = false; ctx.restore(); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(canvas, 0, 0, W, H, 0, 0, cv.width, cv.height);
 }
-function stepWinners() { overT++; if (overT < 110) emit('age'); winners.forEach(d => { if (overT > 50 && d.action.t < d.action.dur) d.action.t++; updateArms(d); updateLegs(d); }); if (PRESENT.on) stepFlair(winners); }   // the last KO goes on glowing while the results come up
+function stepWinners() { overT++; if (overT === 110) MUSIC.start('results'); if (overT > 110) emit('music', 'tick'); if (overT < 110) emit('age'); winners.forEach(d => { if (overT > 50 && d.action.t < d.action.dur) d.action.t++; updateArms(d); updateLegs(d); }); if (PRESENT.on) stepFlair(winners); }   // the last KO goes on glowing while the results come up
 function showOver() {
   if (rules.handicap === 'auto' && rules.hc && gameMode === 'versus') { const N = [1, 2, 3, 4].filter(n => settings['p' + n]); if (N.length === players.length) players.forEach((p, i) => { settings['hc' + N[i]] = Math.max(1, Math.min(9, rules.hc[i] + (hasWon(p) ? -1 : 1))); }); saveSettings(); }   // M3-RULE-07: the next match is a little closer
   const two = isTwoP();

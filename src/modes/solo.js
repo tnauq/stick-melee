@@ -40,7 +40,7 @@ OVERRIDES.wire = { stats: { takes: 2.6 }, mul: { weight: 0.5, power: 0.4 } };   
 OVERRIDES.cruel = { stats: { takes: 0.55 }, mul: { power: 1.4 } };
 const WIRE_ENTER = 46;   // updates between a KO and the next one dropping in
 const multi = (name, words, o) => ({
-  name, words, plates: 1, stage: () => 'battlefield', more: o.count ? 'low' : 'high', show: v => (o.count ? soloTime(v) : v + (v === 1 ? ' KO' : ' KOs')),
+  name, words, plates: 1, music: 'multiman', stage: () => 'battlefield', more: o.count ? 'low' : 'high', show: v => (o.count ? soloTime(v) : v + (v === 1 ? ' KO' : ' KOs')),
   slots: (f, alt) => [{ f, alt, cpu: false, team: 0 }, ...[1, 2, 3].map(() => ({ f: 'stick', lv: o.cruel ? 9 : 2, team: 1, wire: true }))],
   start(S, G) { S.kos = 0; S.sent = 0; S.wait = [0, 0, 0]; G.players.slice(1).forEach((p, i) => { this.send(S, G, p); p.y -= 90 * i; }); },
   send(S, G, p) { const K = G.keys, m = G.platforms[0]; S.sent++; G.own(p, K[Math.floor(G.rnd() * K.length)]); G.enter(p, m.x + m.w * (0.12 + 0.76 * G.rnd()), m.y - 430); G.add(p, { id: 'wire', use: o.cruel ? 'cruel' : 'wire', until: 'never' }); if (!o.cruel) G.level(p, Math.min(6, 2 + Math.floor(S.sent / (o.count > 10 ? 25 : 8)))); },
