@@ -1,3 +1,8 @@
+## 2026-12-22T15:18:01-06:00 [IMPLEMENT] M2-STG-07e
+- Added cpuBody helper so CPU selects nearest non-track main platform; jumps off track bodies toward stage.
+- TODO: M2-STG-07e: the CPU on Train Top plays on the body nearest to it and jumps off the track (section 411)
+- Deviation: none
+
 ## 2026-12-22T14:58:58-06:00 [REVIEW] spec run, reviewed 72b749b
 - Health OK (REVIEWER=1 tools/check.sh OK, 6353 lines with src/); tests 1014/1014, TODO 0/14 (4 assigned, 10 [READY]). Violations since 973327c: none.
 - Verified: M2-STG-07b DONE e5ebe05, M2-STG-07c DONE ed2c807, M2-ENG-01al DONE 31c9f1d (diffs = specs; sections 380 / 407 / 381 promoted).

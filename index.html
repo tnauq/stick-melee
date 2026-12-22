@@ -2660,13 +2660,19 @@ function cpuItem(c, t, M, inp) {   // (exact name) M2-ITM-18: what a CPU of leve
   const dx = o.x - c.x, touch = (ITEM_KINDS[o.type] || {}).touch; if (Math.abs(dx) > (touch ? 8 : 22)) { cpuStick(inp, Math.sign(dx) * (Math.abs(dx) > 90 ? 1 : 0.5), 0); return true; }
   if (!touch && o.state === 'ground' && M.frames % 5 === 0) inp.attackPressed = true; return true;
 }
+function cpuBody(c) {   // M2-STG-07e (exact name): the solid body the CPU plays on: the nearest main, non-track platform by horizontal distance; platforms[0] on a one-body stage (ties keep the first)
+  let best = platforms[0], bd = Infinity;
+  platforms.forEach(q => { if (!q.main || q.track) return; const d = c.x < q.x ? q.x - c.x : c.x > q.x + q.w ? c.x - q.x - q.w : 0; if (d < bd) { bd = d; best = q; } });
+  return best;
+}
+
 function cpuThink(c, t) {
   const M = c.cpu || (c.cpu = { shield: false, prevShield: false, jumpHold: 0, holdB: 0, ledgeWait: -1, giveUp: false, delay: [], frames: 0 });
   const inp = c.input = cpuBlankInput();
   if (!c.ledge) M.ledgeWait = -1;
   if (M.holdB > 0) { M.holdB--; inp.specialHeld = true; }   // M1-CPU-01b3: keep B held for a heavy up-B
   const dummy = gameMode === 'training' && training.cpuMode !== 'cpu';
-  const stage = platforms[0], WALL = !!(c.s.cpu && c.s.cpu.wall) && cpuLevelNum() >= 8;
+  const stage = cpuBody(c), WALL = !!(c.s.cpu && c.s.cpu.wall) && cpuLevelNum() >= 8;
   // M1-CPU-02: basic reaction delay for reactive decisions
   const rf = cpuLv().reactFrames || 20;
   M.frames++;
@@ -2696,7 +2702,7 @@ function cpuThink(c, t) {
   const tdi = gameMode === 'training' ? training.di : 'cpu';   // M1-CPU-10b: the training DI option replaces the level's DI (any cpuMode)
   if (tdi !== 'cpu' && c.diPending) { const td = Math.sign(t.x - c.x) || -c.facing; cpuStick(inp, tdi === 'in' ? td : tdi === 'out' ? -td : 0, 0); }
   if (c.action && c.action.type === 'respawn' && c.action.t >= 20) cpuStick(inp, 0, 0.5);   // M1-HIT-08: leave the respawn platform after 20 frames (stick down: drop, no drift)
-  const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10);
+  const cpuOffstage = !c.onGround && !c.ledge && (c.x < stage.x + 10 || c.x > stage.x + stage.w - 10 || c.y - 30 > stage.y + (stage.depth || stage.h));   // M2-STG-07e: also airborne with the head below the body's bottom (the recovery branch's under logic drifts it out and up)
   const tHigh = t.stocks > 0 && !t.onGround && !t.ledge && t.y + 40 < stage.y && (t.x < stage.x || t.x > stage.x + stage.w);   // M1-CPU-06b: the target is offstage beside the stage, feet above the stage top
   if (!tHigh || !cpuEnabled) M.egGo = null; else if (M.egGo == null) M.egGo = !dummy && cpuLevelNum() >= 8 && cpuRand(c) < CPU_EDGEAIR[cpuLevelNum() - 1];   // one dice per time the target is out there
   if (M.egGo == null) M.egF = null; else if (M.egF == null) M.egF = !!(M.egGo && c.s.cpu && c.s.cpu.edge && cpuRand(c) < 0.5);   // M2-CPU: half of these go for the kit's favourite (Stick's meteor, Puff's back air)
@@ -2737,6 +2743,9 @@ function cpuThink(c, t) {
     if (WALL && c.vy > 1 && c.jumps > 1 && c.y > t.y - 6 && c.attackFrame === 0) { inp.jump = inp.jumpPressed = true; }   // M2-CPU-PUFF: the wall of pain: follows with its air jumps, two kept for the way back
     const fav = M.egF && M.egT > 3 ? Object.keys(c.s.cpu.edge) : null, pk = c.attackFrame === 0 ? cpuPick(c, t, fav || CPU_AIR, true) : null; if (pk) { const e = inp.stickX; cpuPress(c, inp, pk.mv, ed); if (inp.cstick) cpuStick(inp, e, 0); M.egT = pk.h.f + 1; }   // M2-CPU: the aerial that connects, a meteor first
     else if (c.attackFrame === 0 && !fav && Math.abs(ex) < 26 && Math.abs(t.y - c.y) < 40) { cpuStick(inp, ed * 0.5, 0); inp.attackPressed = true; M.egT = 0; }   // stick toward the target: fair when facing it, bair when not
+  } else if (cpuEnabled && c.onGround && (platforms[c.onPlat] || {}).track && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {   // M2-STG-07e: standing on a track body: full hop off it
+    cpuStick(inp, c.x > stage.x && c.x < stage.x + stage.w ? (c.x < stage.x + stage.w / 2 ? -1 : 1) : (c.x < stage.x ? 1 : -1), 0);   // under the body: out to the nearer side; beside it: toward it
+    inp.jump = true; if (actionable(c)) inp.jumpPressed = true;   // held through jumpsquat = full hop; the recovery branch takes over in the air
   } else if (cpuEnabled && cpuOffstage && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {
     // Recovery: drift toward the stage, double jump when falling, then up-B (heavy if deep).
     const toStage = c.x < stage.x + stage.w / 2 ? 1 : -1;
