@@ -35,7 +35,7 @@ function isIntangible(p) {
   return !!(inv && a.t >= inv[0] && a.t <= inv[1]);
 }
 function otherPlayer(p) { return players[1 - p.id]; }
-function ledgeSide(p) { return p.x < WORLD_W / 2 ? -1 : 1; }
+function ledgeSide(p) { const b = platforms[p.ledgeBody || 0] || platforms[0]; return p.x < b.x + b.w / 2 ? -1 : 1; }   // M2-STG-08c: the side of the body whose ledge p holds (main body: WORLD_W / 2 as before)
 
 function throwData(p, kind) { return Object.assign({}, THROWS[kind], p.s && p.s.throws && p.s.throws[kind]); }
 function releaseGrab(holder, launchVictim) {
@@ -163,15 +163,15 @@ function stepAction(p) {
     }
         case 'ledgejump': {
           if (a.y0 == null) { a.x0 = p.x; a.y0 = p.y; }
-          p.x = a.x0; p.y = a.y0 + (main.y - 50 - a.y0) * Math.min(1, a.t / a.dur);
+          const lb = platforms[p.ledgeBody || 0] || main; p.x = a.x0; p.y = a.y0 + (lb.y - 50 - a.y0) * Math.min(1, a.t / a.dur);   // M2-STG-08c: rises from the body it hung from
           p.vx = 0; p.vy = 0; p.onGround = false; skipPhysics = true;
           if (a.t >= a.dur) { p.vy = -15; p.jumps = p.s.airJumps; if (a.side) p.facing = -a.side; }
           break;
         }
     case 'ledgegetup': case 'ledgeroll': case 'ledgeattack': {
-      const edgeX = a.side < 0 ? main.x : main.x + main.w;
+      const lb = platforms[p.ledgeBody || 0] || main, edgeX = a.side < 0 ? lb.x : lb.x + lb.w;   // M2-STG-08c
       const inward = -a.side, D = a.type === 'ledgeroll' ? 90 : 34;
-      const xt = edgeX + inward * D, yt = main.y - 40;
+      const xt = edgeX + inward * D, yt = lb.y - 40;
       const f = Math.min(1, a.t / a.dur), climb = Math.min(1, f * 2.2), move = Math.max(0, (f - 0.3) / 0.7);
       p.x = a.x0 + (xt - a.x0) * (move * move * (3 - 2 * move));
       p.y = a.y0 + (yt - a.y0) * climb;
