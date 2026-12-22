@@ -12,6 +12,10 @@ Low-TTK side-view platform fighter mashup:
 
 Or open `index.html` locally in any browser.
 
+### Stages in 3D
+Every stage has its own animated 3D scene, written in plain WebGL2 (no library, no image files), and the camera follows the fight. A fighter who leaves the picture shows up in a bubble at the screen's edge.
+On the title, **Stage: 3D / Flat** and **Camera: Follow / Fixed** switch both off. The scenery lowers its own resolution, then turns itself off, if frames get slow; browsers without WebGL2 get the flat stage. None of it affects the match.
+
 ### Controls (Super Smash Bros. Melee layout)
 Tap a button for the **light** version. Hold it for the **heavy** version: on the ground, keep holding to **charge** up to 60 frames (a white or pink orb grows in your hand, and a twinkle means full charge; it auto-fires at full), then release to fire. In the air, the heavy fires as soon as the hold is long enough.
 

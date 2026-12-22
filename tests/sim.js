@@ -9449,7 +9449,7 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
     dataMoveOk(R) && /^const settings = Object\.assign\(\{\}, SETTINGS_DEFAULTS\);/m.test(html) && /^function sanitizeSettings\(/m.test(html), JSON.stringify(R));
 }
 {
-  const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], '942553fe939f9457', "[Object.assign({}, MENU_ITEMS, { paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step'].includes(id)) }), VOL_STEPS]");   // the golden ignores M3-REP-05b / c's buttons (spec run a3ef1e4)
+  const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], '942553fe939f9457', "[Object.assign({}, MENU_ITEMS, { menu: MENU_ITEMS.menu.filter(id => !['m-scene', 'm-cam'].includes(id)), paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step'].includes(id)) }), VOL_STEPS]");   // the golden ignores M3-REP-05b / c's buttons (spec run a3ef1e4) and the showcase's scenery / camera buttons
   check('M2-ENG-01t: MENU_ITEMS and VOL_STEPS live in src/data/menus.js, imported on one line, declared nowhere in index.html (menuSel and the m-sound bindTap stay); the data is unchanged (golden 942553fe939f9457); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^let menuSel = 0/m.test(html) && /^bindTap\('m-sound'/m.test(html), JSON.stringify(R));
 }
@@ -9909,6 +9909,76 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
   });
   todo('M3-REP-05c: while a training match is paused nothing moves; stepFrame() runs exactly one sim update (matchFrames +1, the same state as one unpaused update from there, 5 calls = 5 updates, one update also at Speed x0.25, which stays set) and the match stays paused with the pause overlay hidden (so the step can be seen); KeyF and the p-step pause button ("Frame step", right after p-load in MENU_ITEMS.paused) do the same; stepFrame() does nothing (false) while playing or outside training, where p-step is hidden',
     !!R && R.frozen && R.r1 === true && R.d1 === 1 && R.ms1 === 'paused' && R.ovl === true && R.same && R.d5 === 5 && R.slowStep === 1 && R.speedKept === 0.25 && R.keyStep === 1 && R.keyState === 'paused' && R.shown && R.inMenu && R.tapStep === 1 && R.tapState === 'paused' && R.r2 === false && R.vr === false && R.vStep === 0 && R.hiddenV, JSON.stringify(R));
+}
+
+// ---------- 379. Showcase: 3D scenery, follow camera, title fighters (branch opus-5-6-showcase; owner request 2026-12-22) ----------
+// All of it is presentation. The node harness has no WebGL, so it checks the parts that are plain code: the sim is untouched, the camera
+// maths, the scene meshes and the frame governor. tools/scenery-check.js draws the real thing in Chromium.
+{
+  const R = tryVal(() => {
+    const run = (how) => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena', p1: 'zip', p2: 'brick', cpuLevel: 9, hazards: true, items: 'high' } }); g.setCpu(true); g.opt('cpuRng = [mulberry32(11), mulberry32(12)]');
+      how(g); for (let i = 0; i < 1800; i++) { g.keys.KeyD = i % 90 < 40; g.keys.KeyA = i % 90 > 55; g.keys.KeyJ = i % 23 < 2; g.keys.KeyW = i % 61 < 3; g.update(); if (i % 7 === 0) g.render(); }
+      return dataHash(sortKeys(Object.assign(g.opt('snapshot')(), { players: g.players.map(q => { const o = JSON.parse(JSON.stringify(Object.assign({}, q, { s: 0 }))); for (const k of ['hpShown', 'hpRoll', 'hpTarget', 'hudShake']) delete o[k]; return o; }) }))); };
+    return { follow: run(() => {}), fixed: run(g => { g.settings.fixedCam = true; }), flat: run(g => { g.settings.flatStage = true; }), none: run(g => { g.opt('PRESENT.on = false'); }) };
+  });
+  check('Showcase: a scripted 1800-update match vs a level 9 CPU ends in the same sim state with the follow camera, the fixed camera, the flat stage and with presentation off', !!R && !!R.follow && R.follow === R.fixed && R.follow === R.flat && R.follow === R.none, JSON.stringify(R));
+}
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }), T = g.opt('followTarget'), S = g.opt('followStep'), F = g.opt('FOLLOW'), V = { x: 200, y: 120, w: 1200, h: 675 }; let miss = 0, out = 0, n = 0;
+    for (const asp of [16 / 9, 844 / 390, 390 / 844]) for (let i = 0; i < 400; i++) { const r = k => ((Math.imul(i * 7 + k, 2654435761) >>> 0) % 1000) / 1000, b = [0, 1].map(k => { const x = 150 + r(k) * 1300, y = 130 + r(k + 3) * 650; return { x0: x - 25, x1: x + 25, y0: y - 85, y1: y + 40 }; });
+      const c = T(b, V, asp), w = c.h * asp, max = Math.max(V.h, V.w / asp) * F.grow; n++; if (b.some(q => q.x0 < c.x - w / 2 - 1e-6 || q.x1 > c.x + w / 2 + 1e-6 || q.y0 < c.y - c.h / 2 - 1e-6 || q.y1 > c.y + c.h / 2 + 1e-6)) miss++;
+      if (c.h > max + 1e-6 || Math.abs(c.x - 800) + w / 2 > max * asp / 2 + 1e-6 || Math.abs(c.y - 457.5) + c.h / 2 > max / 2 + 1e-6) out++; }
+    const cam = { x: 800, y: 457.5, h: 675, vx: 0, vy: 0, vh: 0 }, to = { x: 1000, y: 400, h: 850 }; let over = 0, at = 0; for (let i = 1; i <= 240; i++) { S(cam, to); if (cam.x > to.x + 0.5 || cam.h > to.h + 0.5) over++; if (!at && Math.abs(cam.x - to.x) < 10) at = i; }
+    const h = boot(); steps(h, 400); const near = h.opt('viewCamera()').s, base = h.getCamera().s; h.settings.fixedCam = true; const fix = JSON.stringify(h.opt('viewCamera()')) === JSON.stringify(h.getCamera());
+    return { n, miss, out, over, at, settled: Math.abs(cam.h - 850) < 1, near: +(near / base).toFixed(2), fix };
+  });
+  check('Showcase: followTarget shows both fighters whole at 1200 random positions and 3 screen shapes and never leaves the stage view grown by FOLLOW.grow; followStep settles without overshoot (within 10 units in 60 updates); two fighters at their spawns are drawn at least 1.15x larger than with the fixed camera; settings.fixedCam gives getCamera() exactly',
+    !!R && R.miss === 0 && R.out === 0 && R.over === 0 && R.at > 0 && R.at <= 60 && R.settled && R.near >= 1.15 && R.fix, JSON.stringify(R));
+}
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }), PC = g.opt('planeCamera'); let worst = 0;
+    for (const [w, h] of [[1280, 720], [844, 390], [390, 844]]) for (const v of [{ x: 800, y: 457, h: 675 }, { x: 610, y: 380, h: 430 }, { x: 1010, y: 520, h: 1400 }]) { const { VP } = PC(v, w / h), s = h / v.h;
+      for (const [x, y] of [[440, 612], [1160, 612], [700, 494], [900, 100]]) { const X = x - 800, Y = 612 - y, W = VP[3] * X + VP[7] * Y + VP[15], sx = ((VP[0] * X + VP[4] * Y + VP[12]) / W * 0.5 + 0.5) * w, sy = (0.5 - (VP[1] * X + VP[5] * Y + VP[13]) / W * 0.5) * h; worst = Math.max(worst, Math.abs(sx - (w / 2 + (x - v.x) * s)), Math.abs(sy - (h / 2 + (y - v.y) * s))); } }
+    return { worst: +worst.toFixed(6) };
+  });
+  check('Showcase: the 3D camera and the 2D camera agree on the fight\'s plane: 12 stage points x 3 views x 3 screens land within 0.01 px of each other', !!R && R.worst < 0.01, JSON.stringify(R));
+}
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }), SC = g.opt('SCENES'), ST = g.opt('STAGES'), MB = g.opt('meshBuilder'), bad = [], tris = {};
+    for (const key of Object.keys(ST)) { const S = SC[key]; if (!S) { bad.push(key + ' has no scene'); continue; }
+      let n = 0; const w = ST[key].main.w, mesh = (what, fn) => { const b = MB(7); fn(b); if (!b.data.length || b.data.length % 36 || !b.data.every(Number.isFinite)) bad.push(key + ' ' + what); n += b.data.length / 36; };
+      mesh('still', b => S.build(b, { w })); mesh('deck', b => S.deck(b, w, 130, 0)); (ST[key].plats.length ? ST[key].plats : [{ w: 150 }]).forEach((q, i) => mesh('plat' + i, b => S.plat(b, q.w, q, i + 1))); if (S.water) mesh('water', b => S.water.build(b, { w })); if (S.shafts) mesh('shafts', b => S.shafts(b, { w }));
+      const f = { time: 3, form: 'fire', formK: 1, formLift: { fire: 1, grass: 1, rock: 1, water: 1 }, excite: 0, spin: 3, ball: { x: 800, y: 500 }, platforms: [{ x: 500, y: 500, w: 113, motion: {} }] };
+      (S.parts ? S.parts({ w }) : []).forEach((q, i) => { mesh('part' + i, q.build); const m = q.at(3, f); if (!m || !m.flat().every(Number.isFinite)) bad.push(key + ' part' + i + ' matrix'); }); const L = S.look(f); for (const k of ['zenith', 'mid', 'horizon', 'below', 'sun', 'sunCol', 'ambTop', 'ambBot']) if (!Array.isArray(L[k]) || L[k].length !== 3 || !L[k].every(Number.isFinite)) bad.push(key + ' look.' + k);
+      tris[key] = Math.round(n); }
+    return { bad, tris };
+  });
+  check('Showcase: every stage has its own 3D scene (a new stage without one fails here); all its meshes and moving parts are finite numbers and each scene stays under 60,000 triangles', !!R && R.bad.length === 0 && Object.values(R.tris).every(n => n > 500 && n < 60000), JSON.stringify(R));
+}
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }), sc = g.opt('sceneryScale'), feed = (q, ms, n) => { let v; for (let i = 0; i < n; i++) v = sc(q, ms); return v; }, q = () => ({ i: 0, buf: [], done: false });
+    const fast = feed(q(), 16.7, 2000), a = q(), s1 = feed(a, 30, 90), s2 = feed(a, 16.7, 900), b = q(), off = feed(b, 40, 360), back = feed(b, 40, 90), stays = feed(b, 40, 2000), c = q(); feed(c, 40, 360); const keepsOff = feed(c, 16.7, 2000);
+    const san = g.opt('sanitizeSettings'), d = san({}), o = san({ flatStage: true, fixedCam: true }), x = san({ flatStage: 'yes', fixedCam: 1 });
+    const ex = []; const k = boot(1280, 720, { rects: ex }); k.render(); const p0 = k.platforms()[0], flat = ex.some(r => Math.abs(r[0] - p0.x) < 1 && Math.abs(r[2] - p0.w) < 1);
+    return { fast, s1, s2, off, back, stays, keepsOff, dflt: 'flatStage' in d || 'fixedCam' in d, on: o.flatStage === true && o.fixedCam === true, junk: 'flatStage' in x || 'fixedCam' in x, noGl: k.opt('backdrop') === null, flat };
+  });
+  check('Showcase: sceneryScale keeps full resolution at 60 fps, drops one step after 90 slow frames, turns the scenery off after four, keeps it off if that fixed the frame rate and brings it back at 0.55 for good if it did not; flatStage / fixedCam are saved as booleans only (absent = 3D and follow); without WebGL2 the flat stage is drawn',
+    !!R && R.fast === 1 && R.s1 === 0.75 && R.s2 === 0.75 && R.off === 0 && R.back === 0.55 && R.stays === 0.55 && R.keepsOff === 0 && !R.dflt && R.on && !R.junk && R.noGl && R.flat, JSON.stringify(R));
+}
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }), D = g.opt('dolls'), before = JSON.stringify(g.players.map(q => [q.x, q.y, q.hp, q.attackFrame])); let hit = 0, bad = 0; const moves = new Set();
+    for (let i = 0; i < 2400; i++) { g.update(); if (i % 5 === 0) g.render(); D.forEach(d => { if (d.attackType) moves.add(d.attackType); if (![d.x, d.y, d.arm.nS, d.leg.nH].every(Number.isFinite)) bad++; }); }
+    const same = JSON.stringify(g.players.map(q => [q.x, q.y, q.hp, q.attackFrame])) === before; g.tapBtn('m-p1'); g.tapBtn('m-stage'); const f = D[0].fighter === g.settings.p1 && g.settings.p1 !== 'stick', st = g.opt('currentStage') === g.settings.stage && g.settings.stage !== 'battlefield' && Math.abs(g.platforms()[0].w - g.opt('STAGES')[g.settings.stage].main.w) < 1e-9;
+    g.tapBtn('m-players'); const two = g.hidden('m-lvl') && g.el('t-l2').textContent === 'Player 2'; g.tapBtn('m-players'); g.startMatch({ countdown: 0 }); const texts = [], h = boot(1280, 720, { texts }); ground(h); h.players[1].x = 9000; h.settings.fixedCam = true; const arcs = tryVal(() => { h.render(); return true; });
+    return { bad, moves: moves.size, same, f, st, two, play: g.state() === 'playing', arcs };
+  });
+  check('Showcase: on the title the two fighters show off at least 4 different moves without touching the match\'s players; picking a fighter or stage shows it at once; with 2 players the CPU level button hides and the card reads "Player 2"; a fighter far off screen is drawn in its bubble without error',
+    !!R && R.bad === 0 && R.moves >= 4 && R.same && R.f && R.st && R.two && R.play && R.arcs === true, JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

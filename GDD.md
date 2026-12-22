@@ -141,6 +141,8 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 | Stage body | wall stop at edge -/+ 10 when launched in 70 below the top; underside stops a riser at depth 130; rising past the lip from x edge-12 lands on top; Hard CPU recovers from 100+ of 108 spots below the lip (891b0f8: 80) |
 | Music | 10 s battlefield at Low: 60+ notes, 5+ pitches, scheduled <= 0.25 s ahead; 0 notes while paused / at Off; title plays `SONGS.title` (also on page load); High gain > Low; both AudioContexts started inside the FIGHT! tap / Enter key; KO sting 1047/784/523/392 Hz within 0.45 s, gain 0.4x for frames 2-50 after a KO |
 
+- 3D scenery and follow camera (showcase, presentation only: the sim never reads it). `src/render/`: `mesh.js` (shapes, matrices), `scenes.js` (one scene per `STAGES` key: a new stage needs one, section 379 checks it), `backdrop.js` (WebGL2 on `#bg` behind the 2D canvas; `planeCamera` puts z = 0 exactly on the 2D camera), `camera.js` (`followTarget` / `followStep`, 2 players today; ROADMAP M3-ENG-02 extends it to 4). `settings.flatStage` / `settings.fixedCam` (absent = off) bring back the flat stage / `getCamera()`. Low quality = flat stage. Browser check: `node tools/scenery-check.js`.
+
 ## Deviations from Melee (ROADMAP M0-DOC-01)
 
 Rows marked `estimate` (owner decision 27, 2026-12-09) use a sensible guess because no public Melee source gives the value; replace them when a source turns up.

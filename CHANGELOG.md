@@ -1,3 +1,12 @@
+## 2026-12-22T02:16:11-06:00 [MANUAL] showcase branch opus-5-6-showcase (Claude, at the owner's request; not merged)
+- 3D scenery: 7 animated WebGL2 scenes behind the fight (src/render/mesh.js, scenes.js, backdrop.js), with sun shadows, water reflections, light from hits and KOs, Arena Shift's live scoreboard and per-form props; falls back to the flat stage without WebGL2, on a lost context, in low quality, or when frames stay slow.
+- Follow camera (src/render/camera.js), off-screen bubbles, KO beams from the screen's edge, HUD plates.
+- New title screen: the chosen fighters on the chosen stage, drawn logo, left / right on a pad also moves through it. The title and KEYS screens now fit 667x375 (tools/browser-check.js failed there before).
+- New title buttons: Stage 3D / Flat (settings.flatStage), Camera Follow / Fixed (settings.fixedCam).
+- The match itself is unchanged: the same scripted match ends in the same state with 3D on, fixed camera, flat stage, low quality and presentation off (section 379, tools/scenery-check.js).
+- Tests: section 379 (6 checks) new; section 355's golden ignores the 2 new menu buttons. tools/scenery-check.js new.
+- Correction to the 2026-12-21T20:56 review entry: the 03b speed ratio "0.53-0.72" is wrong. The four p95 ratios measured were 0.53, 0.66, 0.68 and 0.06 (one slow outlier on the JSON side); 0.72 was never measured. The change to medians stands.
+
 ## 2026-12-22T01:45:00-06:00 [REVIEW] verify run, reviewed 17fc41c
 - Health OK (check.sh OK, 4020 lines, no violations); tests 946/946, TODO 0/12.
 - VERIFIED: M3-REP-05b (05530f5) and M2-STG-08c (85cc277): diffs match spec, no test-only code; sections 377 / 366 promoted to check(), pass-order lines dropped, ROADMAP parts marked DONE.
