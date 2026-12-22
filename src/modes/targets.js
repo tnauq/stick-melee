@@ -1,0 +1,53 @@
+import { STAGES } from '../data/stages.js';
+// Target Test (ROADMAP M3-MODE-02, M3-MODE-03): ten targets against the clock, on a course built around what each fighter does best. Interface: see src/modes/solo.js.
+// A course is a stage of its own (`solo`, so the stage lists skip it), measured from the top left corner of its first platform: dx to the right, dy up. bodies = solid blocks
+// (depth = how far down), plats = soft platforms, targets = [dx, dy] or [dx, dy, damage]: a tough target (Brick's) only breaks under a hit of at least that much damage.
+// tools/target-clear.js plays every course and writes down the inputs of a full clear (tests/clears.json).
+export const TARGET_R = 21;
+const block = (dx, dy, w, depth = 40, ledges) => (ledges ? { dx, dy, w, depth, ledges } : { dx, dy, w, depth }), soft = (dx, dy, w) => ({ dx, dy, w });
+// x0 .. x1, y0 (lowest) .. y1 (highest) = the box the course fills; falling out of it, with some room to spare, ends the run.
+function course(name, w, [x0, x1, y0, y1], bodies, plats, targets) {
+  const cx = 800, left = cx - w / 2, K = 5.26, room = 330;
+  return { name, solo: true, scene: 'targets', music: 'fd', main: { w }, bodies, plats, targets, spawns: [w * 0.3 - w / 2, 0, 0, 0], respawns: [0, 0, 0, 0],
+    blast: [(left + x0 - room - cx) / K, (left + x1 + room - cx) / K, (y1 + room) / K, (y0 - room) / K], camera: { x: left + x0 - 140, y: 612 - y1 - 150, w: x1 - x0 + 280, h: y1 - y0 + 300 } };
+}
+// Stick: a bit of everything: platforms, a shaft to wall jump out of, a chamber you drop into through its lid.
+STAGES.targets_stick = course('Course: Stick', 320, [-300, 930, -230, 480],
+  [block(460, 120, 36, 350), block(640, 300, 36, 530), block(460, -230, 216), block(700, 330, 230), block(730, 130, 24, 290), block(906, 130, 24, 290), block(730, -120, 200)],
+  [soft(130, 180, 130), soft(754, 130, 152), soft(-290, 230, 110)],
+  [[270, 70], [40, 290], [195, 340], [568, -170], [606, 150], [812, 420], [830, -60], [-140, 130], [-235, 330], [520, 430]]);
+// Brick: heavy steps down, and three tough targets that want a real swing.
+STAGES.targets_brick = course('Course: Brick', 300, [0, 1124, -700, 240],
+  [block(380, -140, 220), block(690, -300, 200), block(660, -60, 240), block(920, -60, 24, 500), block(1100, 60, 24, 800), block(560, -700, 564)],
+  [soft(960, -430, 70)],
+  [[230, 60], [70, 230], [500, -80, 12], [790, -200], [780, 20], [985, -230], [1064, -330], [1022, -640, 12], [620, -640, 12], [470, -440]]);
+// Zip: a long straight with targets in rows: run, and let the dash go through them.
+STAGES.targets_zip = course('Course: Zip', 420, [-60, 2600, -60, 330],
+  [block(560, 0, 380), block(1140, 60, 300), block(1560, -60, 520), block(2240, 40, 200)], [soft(1240, 210, 100)],
+  [[370, 50], [660, 50], [880, 50], [1040, 110], [1290, 330], [1660, -10], [1840, -10], [2020, -10], [2340, 260], [2540, 120]]);
+// Volt: two narrow shafts, one to climb and one to fall down and climb out of again.
+STAGES.targets_volt = course('Course: Volt', 260, [-40, 800, -260, 790],
+  [block(-40, 620, 40, 560), block(260, 500, 40, 630), block(300, 500, 200), block(500, 500, 40, 720), block(760, 640, 40, 860), block(500, -260, 300)],
+  [soft(20, 200, 64), soft(176, 360, 64), soft(560, 60, 64), soft(680, 230, 64), soft(560, 400, 64)],
+  [[200, 60], [34, 330], [226, 470], [400, 560], [572, 300], [728, 110], [572, -60], [650, -200], [650, 720], [110, 760]]);
+// Blade: small islands, and targets a sword's length beyond their edges.
+STAGES.targets_blade = course('Course: Blade', 260, [-440, 1180, -80, 340],
+  [block(460, 110, 90), block(980, 150, 100, 200), block(-330, 120, 90)], [soft(730, 10, 110)],
+  [[340, 40], [-82, 40], [634, 140], [785, -64], [1030, 300], [1164, 170], [900, 270], [-416, 150], [-285, 290], [130, 330]]);
+// Puff: a tall open sky, for somebody who can jump six times.
+STAGES.targets_puff = course('Course: Puff', 200, [-600, 800, 0, 860],
+  [], [soft(-330, 320, 90), soft(440, 320, 90), soft(55, 560, 90), soft(640, 560, 80), soft(-520, 600, 80)],
+  [[-250, 150], [-400, 430], [-180, 640], [100, 830], [380, 640], [590, 430], [450, 150], [100, 350], [760, 700], [-560, 750]]);
+const clock = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
+export const TARGETS_MODE = {
+  name: 'Target Test', words: 'Ten targets against the clock, on a course built for the fighter', plates: 1, stage: f => (STAGES['targets_' + f] ? 'targets_' + f : 'targets_stick'), more: 'low', show: clock,
+  slots: (f, alt) => [{ f, alt, cpu: false }],
+  start(S, G) { const m = G.platforms[0]; S.targets = G.stage.targets.map(([dx, dy, hard]) => ({ x: m.x + dx, y: m.y - dy, r: TARGET_R, on: true, hard: hard || 0 })); S.left = S.targets.length; },
+  // One circle of an attack or a shot; dmg = what it would deal. Returns what it did: 'break', 'clank' (too weak for a tough one) or null.
+  hit(S, x, y, r, dmg) { let out = null; for (const q of S.targets) if (q.on && Math.hypot(q.x - x, q.y - y) < q.r + r) { if (dmg < q.hard) { out = out || q; q.dent = 12; continue; } q.on = false; S.left--; out = q; } return out; },
+  step(S, G) { for (const q of S.targets) if (q.dent > 0) q.dent--; if (!S.left) S.done = { score: G.matchFrames }; else if (S.lost) S.done = { score: null, lost: true }; },
+  ko(S, G, p) { S.lost = true; G.leave(p); },
+  view(S, G) { const p = G.players[0]; return S.lost ? null : { x: p.x, y: p.y - 30, h: 640, w: 760, k: 0.14 }; },   // a wider look than in a fight
+  rows(S, G) { return [['Targets', S.targets.length - S.left + ' of ' + S.targets.length], ['Time', clock(G.matchFrames)]]; },
+  hud(S, G) { return [clock(G.matchFrames), S.left + (S.left === 1 ? ' target left' : ' targets left')]; },
+};

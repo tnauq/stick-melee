@@ -2,8 +2,8 @@ import { SLOT_SHAPES, TEAMS } from '../sim/lineup.js';
 import { RULE_PRESETS, RULE_SETS_MAX } from '../sim/rules.js';
 // The versus screens: characters (M3-UI-01), stages (M2-STG-11), rules (M3-RULE-01), items (M2-ITM-01). This module holds their markup, the order a pad or the arrow keys
 // walk through them, and pure functions that change the settings object; index.html draws the pictures and wires the buttons.
-export const SCREENS = ['setup', 'stages', 'rules', 'itemlist'];
-export const SCREEN_BACK = { setup: null, stages: 'setup', rules: 'setup', itemlist: 'rules' };
+export const SCREENS = ['setup', 'stages', 'rules', 'itemlist', 'solo'];
+export const SCREEN_BACK = { setup: null, stages: 'setup', rules: 'setup', itemlist: 'rules', solo: null };
 export const LEGAL_STAGES = ['battlefield', 'fd', 'storyheights', 'dreamfields', 'arena', 'fountain'];   // Competitive: the six tournament layouts
 const SLOTS = [1, 2, 3, 4];
 const btn = (id, text, cls = '') => `<button id="${id}"${cls ? ` class="${cls}"` : ''}>${text}</button>`;
@@ -35,9 +35,14 @@ export function rulesHtml() {
 export function itemsHtml(types) {
   return head('i-back', 'Items', btn('i-freq', '') + btn('i-all', 'All on') + btn('i-none', 'All off')) + `<div id="i-grid">${types.map(k => `<button id="i-${k}" aria-label="${ITEM_NAMES[k] || k}"><canvas id="i-i-${k}" width="96" height="72"></canvas><span>${ITEM_NAMES[k] || k}</span></button>`).join('')}</div>`;
 }
+export function soloHtml(keys, names, modes) {   // M3-UI-03 (the solo part): the fighter, then the modes with that fighter's records
+  return head('q-back', 'Solo') + `<div id="q-grid">${keys.map((k, i) => `<button id="q-f-${k}" aria-label="${names[i]}"><canvas id="q-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}</div>`
+    + `<div id="q-modes">${Object.keys(modes).map(k => `<button id="q-m-${k}"><b>${modes[k].name}</b><span>${modes[k].words}</span><i id="q-r-${k}"></i></button>`).join('')}</div>`;
+}
 export const ITEM_NAMES = { capsule: 'Capsule', boombox: 'Boombox', disco: 'Disco mine', vinyl: 'Record', cabinet: 'Cabinet', ramen: 'Ramen', mixtape: 'Mixtape', bat: 'Bat', neon: 'Neon tube', fan: 'Paper fan', sling: 'Slingshot', skate: 'Skateboard', onigiri: 'Rice ball', burger: 'Burger', heart: 'Heart', soda: 'XXL soda', espresso: 'Espresso', feather: 'Feather', gacha: 'Gacha ball' };
 // What a pad and the arrow keys can reach on each screen (hidden buttons are skipped).
-export function screenItems(screen, fighters, stages, types) {
+export function screenItems(screen, fighters, stages, types, modes = []) {
+  if (screen === 'solo') return [...modes.map(k => 'q-m-' + k), ...fighters.map(k => 'q-f-' + k), 'q-back'];
   if (screen === 'setup') return ['s-go', 's-stage', ...fighters.map(k => 's-f-' + k), 's-f-random', ...SLOTS.flatMap(n => ['s-c' + n, 's-p' + n, 's-o' + n, 's-l' + n, 's-h' + n, 's-t' + n]), 's-back', 's-rules', 's-teams', 's-ff'];
   if (screen === 'stages') return [...stages.map(k => 'g-' + k), 'g-random', 'g-back', 'g-hazards', 'g-list'];
   if (screen === 'rules') return [...Object.keys(RULE_PRESETS).map(k => 'r-set-' + k), ...Array.from({ length: RULE_SETS_MAX }, (_, i) => 'r-own' + (i + 1)), ...RULE_ROWS.map(q => 'r-' + q[0]), 'r-items', 'r-hazards', 'r-back', 'r-save', 'r-forget'];

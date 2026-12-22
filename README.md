@@ -123,6 +123,14 @@ Title screen: pick your fighter, the CPU's fighter, CPU level (Easy / Normal / H
 
 **Three or four fighters:** the Fighters button on the title goes 2, 3, 4; the extra ones are CPUs. Everybody has a shape over the head and in the damage plates (circle, square, triangle, diamond), so nobody has to tell colours apart. Whoever loses the last stock is out, the last one standing wins, and a thrown body knocks over anyone it flies into.
 
+**Solo:** the Solo button on the title: pick a fighter, then a mode. The best result is kept per fighter.
+
+| Mode | What to do |
+|---|---|
+| Target Test | Break ten targets as fast as you can, on a course built for each fighter. Falling ends the run |
+| Home-Run Contest | Ten seconds behind a barrier to soften up the straw dummy, then one launch. A bat lies ready; the distance counts to where the dummy lands |
+| Multi-Man | Outlines of the fighters come at you, three at a time, and fly far. Ten, a hundred, 3 or 15 minutes, endless, or Cruel, where they hit hard and hardly move |
+
 CPU levels change aggression, shielding, how often it grabs, how often it techs (Easy ~15%, Hard ~90%), whether it misses recoveries (Easy sometimes does), and whether it DIs (Hard).
 
 ### Feel
