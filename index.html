@@ -72,7 +72,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 }
 #pausebtn { position: absolute; top: max(10px, env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); z-index: 15; width: 40px; height: 32px; border-radius: 8px; background: rgba(11, 14, 34, 0.66); color: #fff; font-weight: bold; display: flex; align-items: center; justify-content: center; user-select: none; }
 #c-list { display: grid; grid-template-columns: repeat(3, auto); gap: 6px; }
-#controls { overflow-y: auto; }
+#controls { overflow-y: auto; } #controls .row { flex-wrap: wrap; justify-content: center; }
 /* Results: the winner on the left, the table and the buttons beside it; it fades in over the last KO. */
 #over { flex-direction: row; gap: 24px; background: linear-gradient(90deg, rgba(8, 10, 28, 0.55), rgba(8, 10, 28, 0.93) 42%); } #over:not(.hidden) { animation: o-in 0.35s 0.9s both; } @keyframes o-in { from { opacity: 0; } to { opacity: 1; } }
 #o-pic { position: static; width: min(38vw, 78vh, 460px); height: auto; flex: none; } .o-main { display: flex; flex-direction: column; gap: 10px; min-width: 0; max-width: 700px; flex: 1; } #over h2 { margin: 0; font-weight: 800; line-height: 1; } #over .desc { min-height: 0; }
@@ -169,7 +169,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   <div class="desc" id="c-padtest"></div>
   <div class="desc" id="c-keytest"></div>
   <div class="row"><button id="c-shieldT"></button><button id="c-chargeT"></button><button id="c-autoLC"></button><button id="c-paddz" style="min-width:0"></button></div>
-  <div class="row"><button id="c-save" style="min-width:0">Save file</button><button id="c-load" style="min-width:0">Load file</button><button id="c-quality" style="min-width:0"></button><button id="c-reset">Reset</button><button id="c-back">Back</button></div>
+  <div class="row"><button id="c-save" style="min-width:0">Save file</button><button id="c-load" style="min-width:0">Load file</button><button id="c-quality" style="min-width:0"></button><button id="c-say" style="min-width:0"></button><button id="c-reset">Reset</button><button id="c-back">Back</button></div>
   <input type="file" id="c-file" accept=".json,application/json" style="display:none">
 </div>
 <div id="ui" class="hidden">
@@ -1507,7 +1507,7 @@ function refreshControls() {
   showKeyTest();   // M3-UI-08c
   $('c-warn').textContent = bindingConflicts(bindSet).length ? 'Conflict: ' + bindingConflicts(bindSet).join(', ') : '';
   $('c-paddz').textContent = 'Deadzone: ' + Math.round((settings.padDeadzone ?? STICK.deadzone) * 100) + '%';   // M3-UI-08b
-  $('c-quality').textContent = 'Quality: ' + ({ high: 'High', low: 'Low', auto: 'Auto' }[settings.quality] || 'High');   // M3-ART-04b
+  $('c-say').textContent = 'Announcer: ' + (settings.announcer === false ? 'Off' : 'On'); $('c-quality').textContent = 'Quality: ' + ({ high: 'High', low: 'Low', auto: 'Auto' }[settings.quality] || 'High');   // M3-ART-04b
   $('c-shieldT').textContent = 'Shield: ' + (settings.shieldToggle ? 'Toggle' : 'Hold'); $('c-chargeT').textContent = 'Charge: ' + (settings.chargeToggle ? 'Toggle' : 'Hold'); $('c-autoLC').textContent = 'Auto L-cancel: ' + (settings.autoLCancel ? 'On' : 'Off');   // M3-A11Y-04d
 }
 
@@ -2309,6 +2309,7 @@ function activePadMap() { const out = Object.assign({}, padLayout()), b = settin
 function sanitizeSettings(raw) {
   const out = Object.assign({}, SETTINGS_DEFAULTS);
   if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+  if (raw.announcer === false) out.announcer = false;   // M3-AUD-03 (absent = on)
   if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
   if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
   if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
@@ -2545,6 +2546,10 @@ const MUSIC = (() => {
   };
 })();
 
+function say(text) {   // M3-AUD-03 (exact name): the announcer: the browser's own speech, as loud as the sound effects; presentation only
+  const S = window.speechSynthesis, U = window.SpeechSynthesisUtterance, v = settings.vol || {}, k = q => (v[q] === undefined ? 100 : v[q]) / 100; if (!S || !U || !text || settings.announcer === false || !settings.sound) return;
+  try { const u = new U(text); u.lang = 'en-US'; u.rate = 1.12; u.pitch = 0.55; u.volume = Math.min(1, k('sfx') * k('voice') * k('master')); S.cancel(); S.speak(u); } catch (e) {}
+}
 const SFX = (() => {
   let ac = null, noiseBuf = null;
   function A() {
@@ -2593,7 +2598,7 @@ const SFX = (() => {
     star: () => { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.16, 'square', 0.07, 0, i * 0.08)); },
     horn: () => { for (let i = 0; i < 3; i++) { tone(233, 0.24, 'sawtooth', 0.07, 0, i * 0.42); tone(277, 0.24, 'square', 0.04, 0, i * 0.42); } },
     menu: () => tone(740, 0.05, 'square', 0.05),
-    count: (go) => tone(go ? 880 : 440, go ? 0.35 : 0.15, 'square', 0.08),
+    count: (go) => { tone(go ? 880 : 440, go ? 0.35 : 0.15, 'square', 0.08); say(go ? 'Go!' : String(Math.round(countdown / 60))); },
   };
 })();
 
@@ -2688,7 +2693,7 @@ function suddenDeath(who = players) {
   suddenDeathOn = true; who.forEach(q => { q.sdAt = matchFrames; });
   who.forEach(q => { q.stocks = 1; respawn(q); q.hp = rules.mode === 'stamina' ? rules.hp - 1 : 300; });
   msgEl.textContent = 'SUDDEN DEATH';
-  suddenDeathMsgT = 90;
+  suddenDeathMsgT = 90; emit('say', 'Sudden death');
 }
 
 let simEvents = [];
@@ -2702,6 +2707,7 @@ function presentEvents() {
   for (const [type, args] of ev) {
     if (type === 'sfx') SFX[args[0]](...args.slice(1));
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
+    else if (type === 'say') say(args[0]);   // M3-AUD-03
     else if (type === 'particles') spawnParticles(...args);
     else if (type === 'blood') spawnBlood(...args);
     else if (type === 'shake') shake = Math.max(shake, args[0]);   // M4-DET-02a
@@ -3977,7 +3983,7 @@ let screen = null, kbNav = false;   // M3-UI-01 (exact name): the open versus sc
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
   if (screen) return screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES)).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
-  if (controlsOpen) return (MENU_ITEMS.controls || []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
 function markMenuSel(off) {   // off: clear every highlight (no pad connected)
@@ -4161,7 +4167,10 @@ function drawWinners() {   // the winners' figures on the results screen, drawn 
   const cv = $('o-pic'), c = cv && cv.getContext ? cv.getContext('2d') : null; if (!c || !c.clearRect || !winners.length) return; const W = Math.min(cv.width, canvas.width, canvas.height), H = W, k = H / (winners.length > 1 ? 210 : 172);
   ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.9 - 40 * k); ctx.scale(k, k); picture = true; winners.forEach(drawStick); picture = false; ctx.restore(); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(canvas, 0, 0, W, H, 0, 0, cv.width, cv.height);
 }
-function stepWinners() { overT++; if (overT === 110) MUSIC.start('results'); if (overT > 110) emit('music', 'tick'); if (overT < 110) emit('age'); winners.forEach(d => { if (overT > 50 && d.action.t < d.action.dur) d.action.t++; updateArms(d); updateLegs(d); }); if (PRESENT.on) stepFlair(winners); }   // the last KO goes on glowing while the results come up
+function verdict() {   // M3-AUD-03 (exact name): what the announcer says when the results come up
+  if (solo) return solo.S.done.score === null ? 'Failed' : solo.best ? 'New record!' : 'Complete!'; const W = players.filter(hasWon); if (!W.length) return ''; return lineup && lineup.teams ? TEAMS[lineup.slots[W[0].id].team].name + ' team wins!' : W[0].s.name + ' wins!';
+}
+function stepWinners() { overT++; if (overT === 1) say(solo ? 'Finish!' : 'Game!'); if (overT === 75) say(verdict()); if (overT === 110) MUSIC.start('results'); if (overT > 110) emit('music', 'tick'); if (overT < 110) emit('age'); winners.forEach(d => { if (overT > 50 && d.action.t < d.action.dur) d.action.t++; updateArms(d); updateLegs(d); }); if (PRESENT.on) stepFlair(winners); }   // the last KO goes on glowing while the results come up
 function showOver() {
   if (rules.handicap === 'auto' && rules.hc && gameMode === 'versus') { const N = [1, 2, 3, 4].filter(n => settings['p' + n]); if (N.length === players.length) players.forEach((p, i) => { settings['hc' + N[i]] = Math.max(1, Math.min(9, rules.hc[i] + (hasWon(p) ? -1 : 1))); }); saveSettings(); }   // M3-RULE-07: the next match is a little closer
   const two = isTwoP();
@@ -4181,8 +4190,8 @@ function bindTap(id, fn) {
   TAP[id] = go;
   el.addEventListener('click', go); el.addEventListener('touchend', go, { passive: false });
 }
-bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); });
-bindTap('m-p2', () => { settings.p2 = cycle(FIGHTER_KEYS, settings.p2); });
+bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); say(FIGHTERS[settings.p1].name); });
+bindTap('m-p2', () => { settings.p2 = cycle(FIGHTER_KEYS, settings.p2); say(FIGHTERS[settings.p2].name); });
 bindTap('m-a1', () => { cycleAlt(1); }); bindTap('m-a2', () => { cycleAlt(2); });   // M2-COS-01
 bindTap('m-count', () => {   // M3-ENG-01: 2, 3 or 4 fighters; the new ones are CPUs, first those nobody has picked
   const S = settings, free = () => FIGHTER_KEYS.find(k => ![S.p1, S.p2, S.p3, S.p4].includes(k)) || FIGHTER_KEYS[0];
@@ -4209,6 +4218,7 @@ bindTap('c-set', () => { bindSet = cycle(BIND_SETS, bindSet); bindCapture = null
 bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindSet]; bindCapture = null; refreshControls(); });
 bindTap('c-shieldT', () => { settings.shieldToggle = !settings.shieldToggle; refreshControls(); });   // M3-A11Y-04d
 bindTap('c-chargeT', () => { settings.chargeToggle = !settings.chargeToggle; refreshControls(); });
+bindTap('c-say', () => { if (settings.announcer === false) { delete settings.announcer; say('Announcer on'); } else settings.announcer = false; refreshControls(); });   // M3-AUD-03
 bindTap('c-autoLC', () => { settings.autoLCancel = !settings.autoLCancel; refreshControls(); });
 bindTap('c-quality', () => { settings.quality = cycle(['high', 'low', 'auto'], settings.quality); resize(); refreshControls(); });   // M3-ART-04b
 bindTap('c-paddz', () => { settings.padDeadzone = cycle([0.1, 0.15, 0.2, 0.25, 0.3], settings.padDeadzone ?? STICK.deadzone); refreshControls(); });   // M3-UI-08b
@@ -4448,7 +4458,7 @@ for (let n = 1; n <= MAX_SLOTS; n++) {
   const act = f => () => { seatSel = n; f(settings, n, FIGHTER_KEYS); refreshScreen(); }; bindTap('s-c' + n, act(nextControl)); bindTap('s-o' + n, act(nextOutfit)); bindTap('s-l' + n, act(nextLevel)); bindTap('s-t' + n, act(nextTeam)); bindTap('s-h' + n, act(nextHandicap));
   bindTap('s-p' + n, act((S, i, K) => { if (slotInfo(S, i).ctl === 'off') nextControl(S, i, K); }));   // the picture: pick for this slot; an empty one is filled
 }
-FIGHTER_KEYS.concat('random').forEach(k => bindTap('s-f-' + k, () => { pickFighter(settings, seatSel, k, FIGHTER_KEYS); refreshScreen(); }));
+FIGHTER_KEYS.concat('random').forEach(k => bindTap('s-f-' + k, () => { pickFighter(settings, seatSel, k, FIGHTER_KEYS); refreshScreen(); say(k === 'random' ? 'Random' : FIGHTERS[k].name); }));
 STAGE_KEYS.forEach(k => bindTap('g-' + k, () => {
   if (listEdit) { const L = randomStages(settings, STAGE_KEYS, false).slice(), i = L.indexOf(k); if (i < 0) L.push(k); else if (L.length > 1) L.splice(i, 1); settings.stageList = STAGE_KEYS.filter(q => L.includes(q)); if (settings.stageList.length === STAGE_KEYS.length) delete settings.stageList; refreshScreen(); return; }
   settings.stage = k; delete settings.rndStage; openScreen('setup');
@@ -4464,7 +4474,7 @@ const setWithout = L => { settings.rules = Object.assign({}, settings.rules, { w
 DROPS.forEach(k => bindTap('i-' + k, () => { const L = matchRules().without.split(',').filter(Boolean); setWithout(L.includes(k) ? L.filter(q => q !== k) : L.length < DROPS.length - 1 ? L.concat(k) : L); }));
 bindTap('i-all', () => setWithout([])); bindTap('i-none', () => setWithout(DROPS.slice(1))); bindTap('i-back', () => openScreen('rules')); bindTap('i-freq', () => { const K = Object.keys(ITEM_FREQ); settings.items = K[(K.indexOf(settings.items || 'off') + 1) % K.length]; refreshScreen(); });
 bindTap('m-solo', () => openScreen('solo')); bindTap('q-back', () => openScreen(null));   // M3-UI-03: the solo modes; a tap on one starts it with the marked fighter
-FIGHTER_KEYS.forEach(k => bindTap('q-f-' + k, () => { pickFighter(settings, 1, k, FIGHTER_KEYS); refreshScreen(); }));
+FIGHTER_KEYS.forEach(k => bindTap('q-f-' + k, () => { pickFighter(settings, 1, k, FIGHTER_KEYS); refreshScreen(); say(FIGHTERS[k].name); }));
 Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event).forEach(k => bindTap('q-m-' + k, () => startMatch({ mode: k })));
 bindTap('q-m-events', () => openScreen('events')); bindTap('e-back', () => openScreen('solo')); EVENTS.forEach((e, i) => bindTap('e-' + i, () => { if (eventOpen(i, saveData.solo)) startMatch({ mode: 'ev' + (i + 1) }); }));   // M3-MODE-06
 // Arrow keys and pads: the nearest button in that direction.

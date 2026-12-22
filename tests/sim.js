@@ -10796,6 +10796,21 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-AUD-01 (swing)', 'a move cuts the air once', o => o.swing === 1);
 }
 
+// ---------- 419. ROADMAP M3-AUD-03 the announcer (owner session 2026-12-22) ----------
+{
+  const R = tryVal(() => { const o = {}; const go = (x = {}) => { const said = [], g = boot(1280, 720, { noStart: true, realKeys: true, window: { speechSynthesis: { cancel() {}, speak: u => said.push(u.text + '@' + u.volume) }, SpeechSynthesisUtterance: function (t) { this.text = t; } } }); Object.assign(g.settings, x); return { g, said, words: () => said.map(s => s.split('@')[0]).join(',') }; };
+    { const s = go(); s.g.tapBtn('m-setup'); s.g.tapBtn('s-f-blade'); s.g.tapBtn('s-f-random'); s.g.tapBtn('s-f-brick'); const a = s.words(); s.said.length = 0; s.g.startMatch({ countdown: 181 }); steps(s.g, 200); const b = s.words(); s.said.length = 0; s.g.players[1].stocks = 0; steps(s.g, 100); o.match = [a, b, s.words()].join('|'); }
+    { const s = go(); s.g.startMatch({ countdown: 0, slots: [{ f: 'stick', team: 0 }, { f: 'zip', cpu: true, team: 1 }, { f: 'puff', cpu: true, team: 1 }] }); steps(s.g, 5); s.g.players[0].stocks = 0; s.g.players[0].outAt = 1; steps(s.g, 100); o.team = s.words(); const t = go(); t.g.startMatch({ countdown: 0 }); steps(t.g, 5); t.g.opt('suddenDeath()'); steps(t.g, 2); o.sudden = t.words(); }
+    { const s = go(); s.g.startMatch({ mode: 'ev1', countdown: 0 }); steps(s.g, 10); s.g.players[1].action = null; s.g.players[1].x = -9000; steps(s.g, 100); o.record = s.words(); }
+    { const s = go({ announcer: false }); s.g.startMatch({ countdown: 61 }); steps(s.g, 80); const q = go({ sound: false }); q.g.startMatch({ countdown: 61 }); steps(q.g, 80); o.quiet = s.said.length + q.said.length; const v = go(); v.g.settings.vol = Object.assign({}, v.g.settings.vol, { sfx: 50 }); v.g.opt('say')('x'); o.vol = v.said[0]; }
+    { const s = go(), g = s.g; g.tapBtn('m-controls'); const a = g.el('c-say').textContent; g.tapBtn('c-say'); const b = g.el('c-say').textContent, kept = g.opt('sanitizeSettings')(JSON.parse(JSON.stringify(g.settings))).announcer; g.tapBtn('c-say'); o.button = [a, b, kept, g.el('c-say').textContent, g.opt('sanitizeSettings')({}).announcer].join(); }
+    { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 61 }); steps(g, 70); o.without = g.state(); }
+    return o; });
+  const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
+  ck('M3-AUD-03', 'the announcer names a picked fighter, counts down, calls the end, the winner or the winning team, sudden death and a new record', o => o.match === 'Blade,Random,Brick|3,2,1,Go!|Game!,Brick wins!' && o.team === 'Game!,Blue team wins!' && o.sudden === 'Sudden death' && o.record === 'Finish!,New record!');
+  ck('M3-AUD-03 (off)', 'it is as loud as the sound effects, silent with them or by its own switch on the Keys screen, and a browser without speech is fine', o => o.quiet === 0 && o.vol === 'x@0.5' && o.button === 'Announcer: On,Announcer: Off,false,Announcer: On,' && o.without === 'playing');
+}
+
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------
 {
   const R = tryVal(() => {

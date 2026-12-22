@@ -1,3 +1,6 @@
+## 2026-12-22T09:04:00-06:00 [MANUAL] M3-AUD-03 announcer (Claude, at the owner's request)
+- Fighter names on select, 3 2 1 Go, Game, the winner or the winning team, sudden death, new record, through the browser's speech synthesis; as loud as the sound effects, with a switch on the Keys screen. Section 419.
+
 ## 2026-12-22T09:03:00-06:00 [MANUAL] M3-AUD-01 a voice per fighter and per kind of blow (Claude, at the owner's request)
 - Jump, double jump, landing and the cry at a KO differ for every fighter (`src/data/voices.js`); swords, slab fists, electricity, quick kicks and soft paws have a sound of their own on top of the thud; a move is heard when it cuts the air. All synthesized. Section 418. 60 classic matches still give the same state hash.
 
