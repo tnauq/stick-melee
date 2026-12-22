@@ -117,7 +117,20 @@ Off by default: the Items button on the title sets how often they fall. Stand be
 ### Menus and settings
 Title screen: pick your fighter, the CPU's fighter, CPU level (Easy / Normal / Hard), blood on/off, sound on/off. Settings are remembered. Matches start with a 3-2-1 countdown. Pause with Esc or the II button. After a match you get Rematch or Menu.
 
+**Set up:** the Set up button on the title opens the character screen. Tap a slot, then a fighter; each slot has its outfit, person or CPU, CPU level and team. From there you get to the stages (with Random and your own list for it) and to the rules: stocks, points or stamina, time limit, sudden death, damage and launch factors, handicap, which items fall and how often. **Special** in the rules makes a match Giant, Tiny, Invisible (you are only seen while you are being hit), Super sudden death, Slow motion, Lightning, Fixed camera or Single button (stick, jump and A). Five ready-made sets (Standard, Competitive, Casual, 2-minute, Stamina) and up to five of your own. Arrow keys and pads work on every screen; further pads join with Start.
+
+**After the match** the winner poses (hold A or B at the end for another pose) beside a table with everybody's KOs, falls, damage, longest combo, L-cancels and techs.
+
 **Three or four fighters:** the Fighters button on the title goes 2, 3, 4; the extra ones are CPUs. Everybody has a shape over the head and in the damage plates (circle, square, triangle, diamond), so nobody has to tell colours apart. Whoever loses the last stock is out, the last one standing wins, and a thrown body knocks over anyone it flies into.
+
+**Solo:** the Solo button on the title: pick a fighter, then a mode. The best result is kept per fighter.
+
+| Mode | What to do |
+|---|---|
+| Target Test | Break ten targets as fast as you can, on a course built for each fighter. Falling ends the run |
+| Home-Run Contest | Ten seconds behind a barrier to soften up the straw dummy, then one launch. A bat lies ready; the distance counts to where the dummy lands |
+| Events | 15 set pieces with a goal of their own (only aerials count, break three shields, keep an ally alive ...). Five at a time; the next five open when those are done |
+| Multi-Man | Outlines of the fighters come at you, three at a time, and fly far. Ten, a hundred, 3 or 15 minutes, endless, or Cruel, where they hit hard and hardly move |
 
 CPU levels change aggression, shielding, how often it grabs, how often it techs (Easy ~15%, Hard ~90%), whether it misses recoveries (Easy sometimes does), and whether it DIs (Hard).
 
