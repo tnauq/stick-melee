@@ -1,3 +1,8 @@
+## 2026-12-21T20:15:01-06:00 [IMPLEMENT] M4-DET-03b
+- added SNAP_RING, snapRing, snapHead, copyInto, snapshotRing, restoreFrom above restartMatch for fast no-JSON snapshots
+- TODO: M4-DET-03b: the fast snapshot ring passes (SNAP_RING 16, same state/hash after restore, 0 JSON, no aliasing, slot reuse, p95 <= 0.5x JSON)
+- Deviation: none
+
 ## 2026-12-21T19:45:00-06:00 [REVIEW] verify run, reviewed dd3ec02
 - Health OK (index.html + src/ 3932 lines, no DEV_RULES violations); tests 940/940, TODO 0/11.
 - M2-ENG-01z VERIFIED (8a61ca9): 8 hit-math functions moved verbatim to src/sim/hit.js, imports only from ../data/; TODO promoted to check(), pass-order line dropped, ROADMAP status updated.
