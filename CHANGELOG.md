@@ -1,3 +1,8 @@
+## 2026-12-22T07:38:54-06:00 [IMPLEMENT] M2-STG-07a
+- Added STAGES.traintop middle car main w=420 side bodies
+- TODO: M2-STG-07a passes
+- Deviation: none
+
 ## 2026-12-22T07:34:03-06:00 [IMPLEMENT] M2-ENG-01ae
 - Moved UPPER_ARM/FOREARM and THIGH/SHIN constants to src/data/arms.js and src/data/legs.js with imports
 - TODO: M2-ENG-01ae: limb lengths in modules (goldens match)
