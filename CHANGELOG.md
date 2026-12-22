@@ -1,3 +1,6 @@
+## 2026-12-22T08:58:00-06:00 [MANUAL] M3-MODE-06 event matches: the framework and 15 events (Claude, at the owner's request)
+- Solo > Events: First Steps, Short Hops Only, Ledge Lessons, Tech or Die, Lightning Round, Bomb Squad, Star Power, Lava Floor, Shield Breaker, Home Defence, Metal Mayhem, Tiny Titans, Wall of Pain, Cruel World, Arena Champion. An event is data (who, where, goal, what counts); five open at a time. The other 15 of the roadmap need fighters or stages that do not exist yet. Section 416.
+
 ## 2026-12-22T08:56:00-06:00 [MANUAL] M3-MODE-07 special matches (Claude, at the owner's request)
 - A Special row in the rules: Giant, Tiny, Invisible, Super sudden death, Slow motion (x 0.5), Lightning (x 1.5), Fixed camera, Single button. In data a set may combine them (`special: 'giant,slow'`). Section 415. Left out: the +1 / -1 popups (time mode already shows the points in the plates).
 

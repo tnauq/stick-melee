@@ -1,10 +1,12 @@
 import { STAGES } from '../data/stages.js';
 import { OVERRIDES } from '../sim/kit.js';
 import { TARGETS_MODE } from './targets.js';
+import { EVENTS } from './events.js';
 // The modes for one person (ROADMAP M3-MODE-02, M3-MODE-04, M3-MODE-05): what they are and what they do on every update of the match. Plain state in S, everything else through the game's API G
-// (index.html soloApi: players, platforms, stage, matchFrames, keys, rnd, emit, spawnItem, enter, leave, add, own, level); no DOM, no Math.random. S.done = { score } ends the match (null = failed).
+// (index.html soloApi: players, platforms, stage, matchFrames, keys, rnd, emit, spawnItem, enter, back, leave, add, own, level, slot); no DOM, no Math.random. S.done = { score } ends the match (null = failed).
 //   stage(f) = its stage; slots(f, alt) = the line-up (idle: nobody plays it; wire: drawn as an outline); plates = how many damage plates; more = 'high' | 'low' is the better score;
-//   show(score) = how it reads; start, step (after every update's hits), ko (somebody left the blast zone); view = a camera of its own { x, y, h (world height shown), w (least width), k (how fast it follows) } or null; hud = [big line, small line]; rows = the results table
+//   show(score) = how it reads; start, step (after every update's hits), ko (somebody left the blast zone); view = a camera of its own { x, y, h (world height shown), w (least width), k (how fast it follows) } or null; hud = [big line, small line]; rows = the results table;
+//   optional: f = the only fighter it can be played with, hurts(attacker, move) = false for a hit that does nothing, hazards = the stage's hazards are on
 const soloTime = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
 
 // ---- Home-Run Contest: 10 seconds to soften the dummy up behind a barrier, then one launch to the right ----
@@ -59,6 +61,7 @@ export const SOLO_MODES = {
   mm15: multi('15-Minute', 'The same for a quarter of an hour', { time: 15 }),
   mmendless: multi('Endless', 'Until you go down', {}),
   mmcruel: multi('Cruel', 'They hit back, and they hardly fly', { cruel: true }),
+  ...Object.fromEntries(EVENTS.map((e, i) => ['ev' + (i + 1), e])),
 };
 export function betterScore(mode, a, b) { return b === undefined || b === null || (mode.more === 'low' ? a < b : a > b); }   // is a better than the record b?
 // Records: { mode key: { fighter: score } }; anything else is dropped. An empty object = nothing played yet.

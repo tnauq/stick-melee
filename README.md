@@ -129,6 +129,7 @@ Title screen: pick your fighter, the CPU's fighter, CPU level (Easy / Normal / H
 |---|---|
 | Target Test | Break ten targets as fast as you can, on a course built for each fighter. Falling ends the run |
 | Home-Run Contest | Ten seconds behind a barrier to soften up the straw dummy, then one launch. A bat lies ready; the distance counts to where the dummy lands |
+| Events | 15 set pieces with a goal of their own (only aerials count, break three shields, keep an ally alive ...). Five at a time; the next five open when those are done |
 | Multi-Man | Outlines of the fighters come at you, three at a time, and fly far. Ten, a hundred, 3 or 15 minutes, endless, or Cruel, where they hit hard and hardly move |
 
 CPU levels change aggression, shielding, how often it grabs, how often it techs (Easy ~15%, Hard ~90%), whether it misses recoveries (Easy sometimes does), and whether it DIs (Hard).

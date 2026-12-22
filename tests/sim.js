@@ -10693,7 +10693,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-02', 'every fighter has a course of its own with ten targets, all in the open, apart from each other and inside the camera\'s box; its clear is on file', o => o.courses.length >= 6 && o.courses.every(c => /^\w+\/true\/10\/true\/true\/true\/10$/.test(c)) && o.clears.every(Boolean));
   ck('M3-MODE-02 (targets)', 'an attack or a shot breaks a target; the last one stops the clock and the best time is kept per fighter', o => o.play === '9,8,0,gameOver,true,true');
   ck('M3-MODE-02 (tough, fall)', 'Brick\'s three tough targets only give way to a hit of 12 or more; falling ends the run without a record', o => o.tough === '3,true,false,9' && o.fall === 'gameOver,,{}');
-  ck('M3-UI-03 (solo)', 'Solo on the title opens fighters and modes with the records of the marked fighter; a tap on a mode starts it; the courses stay out of the stage lists', o => o.lists === 'false,7' && o.screen === 'solo,true,true,15|Record: 123.4 m/No record yet|playing|blade|targets');
+  ck('M3-UI-03 (solo)', 'Solo on the title opens fighters and modes with the records of the marked fighter; a tap on a mode starts it; the courses stay out of the stage lists', o => o.lists === 'false,7' && o.screen === 'solo,true,true,16|Record: 123.4 m/No record yet|playing|blade|targets');
   ck('M3-UI (scroll)', 'letting go of a finger that has moved more than 14 px presses nothing', o => o.scroll === 'menu,playing');
 }
 
@@ -10740,6 +10740,30 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-07 (speed)', 'Slow motion and Lightning run the same match at 0.5 and 1.5 times the speed', o => o.speed === '0.5,1.5,1,0.5' && Math.abs(o.loop[0] - 30) <= 1 && Math.abs(o.loop[1] - 60) <= 1 && Math.abs(o.loop[2] - 90) <= 2);
   ck('M3-MODE-07 (button)', 'Single button: B, shield and grab do nothing, A does', o => /^\/false\/ \/false\/ \/false\/ \w+/.test(o.button) && !/^\/false/.test(o.usual));
   ck('M3-MODE-07 (rules)', 'the rules screen has a row for it; combinations are possible in a set, contradictions are dropped; training is never special', o => o.clean === 'giant,slow|giant|slow|' && o.menu === 'Giant,giant,1.5,1');
+}
+
+// ---------- 416. ROADMAP M3-MODE-06 event matches: the framework and the 15 events that work with today's roster (owner session 2026-12-22) ----------
+{
+  const R = tryVal(() => { const o = {}; const go = (n, f = 'zip') => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch({ mode: 'ev' + n, f, countdown: 0 }); return { g, P: g.players, S: () => g.opt('solo.S'), out: i => { const p = g.players[i]; p.action = null; p.invincible = 0; p.x = -9000; g.update(); } }; };
+    const E = boot().opt('EVENTS'); o.n = E.length; o.words = E.every(e => e.name && e.words && e.words.length < 70) && new Set(E.map(e => e.name)).size === E.length;
+    // every one starts, runs with CPUs for ten seconds, draws, and stays finite
+    o.runs = E.map((e, i) => { const s = go(i + 1); s.g.setCpu(true); steps(s.g, 600); s.g.render(); return s.P.every(p => Number.isFinite(p.x + p.y + p.hp)) && s.P[0].fighter === (e.f || 'zip') && s.g.opt('SOLO_MODES').hasOwnProperty('ev' + (i + 1)); }).every(Boolean);
+    { const s = go(1); steps(s.g, 10); s.out(1); o.win = [s.g.state(), s.S().done.score === s.g.opt('matchFrames'), s.g.opt('saveData.solo.ev1.stick') === s.S().done.score, s.P[0].fighter].join(); const t = go(1); t.out(0); o.lose = [t.g.state(), t.S().done.score, JSON.stringify(t.g.opt('saveData.solo'))].join(); }
+    { const s = go(2), H = s.g.opt('applyHit'), v = s.P[1]; v.action = null; H(s.P[0], v, 10, 20, 45, 80, { move: 'jab' }); const a = v.hp; H(s.P[0], v, 10, 20, 45, 80, { move: 'nair' }); const b = v.hp > 0; H(v, s.P[0], 10, 20, 45, 80, { move: 'jab' }); o.only = [a, b, s.P[0].hp > 0].join(); }
+    { const s = go(4); s.P.forEach(p => { p.invincible = 1e6; }); const hp = s.P[0].hp; s.g.opt('(matchFrames = 3598, 0)'); steps(s.g, 1); const a = s.g.state(); steps(s.g, 2); o.survive = [hp, a, s.g.state(), s.S().done.score].join(); }
+    { const s = go(3); s.g.opt('(matchFrames = 3598, 0)'); s.P.forEach(p => { p.invincible = 1e6; p.x = 800; p.y = 300; }); steps(s.g, 3); o.late = [s.g.state(), s.S().done.score].join(); }
+    { const s = go(10); steps(s.g, 5); o.side = [s.g.opt('allied')(0, 1), s.g.opt('allied')(1, 2)].join(); s.out(1); o.mate = [s.g.state(), s.S().done && s.S().done.score].join(); }
+    { const s = go(9); steps(s.g, 60); const up = s.P.slice(1).some(p => p.shielding); for (const i of [1, 2, 3]) { s.g.opt('shieldBreak')(s.P[i]); steps(s.g, 2); } o.shields = [up, s.S().n, s.g.state(), s.S().done && s.S().done.score > 0].join(); }
+    { const s = go(11), n = boot(); o.metal = s.P[1].s.weight === 2 * n.FIGHTERS.brick.weight; const t = go(12); o.tiny = t.P.map(p => p.s.scale).join(); t.out(2); o.tiny += ',' + t.P[2].s.scale + ',' + t.g.state(); const u = go(8); o.lava = [u.g.opt('lavaOn()'), u.g.opt('lavaClock(900)'), u.g.settings.hazards === true].join(); }
+    // five at a time
+    { const open = boot().opt('eventOpen'), rec = {}; const a = [0, 4, 5, 14].map(i => open(i, rec)).join(); for (let k = 1; k <= 5; k++) rec['ev' + k] = { stick: 1 }; const b = [5, 9, 10].map(i => open(i, rec)).join(); o.tiers = a + '|' + b; }
+    { const g = boot(1280, 720, { noStart: true }); g.tapBtn('m-solo'); g.tapBtn('q-m-events'); const a = [g.opt('screen'), g.el('e-n0').textContent, g.el('e-n7').textContent, g.opt('menuItems()').length].join(); g.tapBtn('e-7'); const b = g.state(); g.tapBtn('e-0'); const c = [g.state(), g.opt('gameMode'), g.players[0].fighter].join(); g.togglePause(); g.tapBtn('p-menu'); o.screen = [a, b, c, g.opt('screen')].join('|'); }
+    return o; });
+  const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
+  ck('M3-MODE-06', '15 events, each with its own fighter where it names one; all of them run and draw', o => o.n === 15 && o.words && o.runs);
+  ck('M3-MODE-06 (goals)', 'a KO event is won by the last foe out, with the time as the record, and lost with your last stock; surviving counts the damage taken; running out of time, losing the ally or hitting with a move that does not count fails', o => o.win === 'gameOver,true,true,stick' && o.lose === 'gameOver,,{}' && o.only === '0,true,true' && o.survive === '50,playing,gameOver,0' && o.late === 'gameOver,' && o.side === 'true,false' && o.mate === 'gameOver,' && o.shields === 'true,3,gameOver,true');
+  ck('M3-MODE-06 (set-ups)', 'a metal opponent has twice the weight, the tiny ones stay tiny on every stock, the lava rises twice as often without touching the player\'s own settings', o => o.metal && o.tiny === '0.6,0.6,0.6,0.6,0.6,playing' && o.lava === 'true,1800,false');
+  ck('M3-MODE-06 (screen)', 'events open five at a time, a locked one does not start, and quitting leads back to the list', o => o.tiers === 'true,true,false,false|true,true,false' && o.screen === 'events,First Steps,Locked,16|menu|playing,ev1,stick|events');
 }
 
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------
