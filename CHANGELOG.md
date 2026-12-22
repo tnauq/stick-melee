@@ -1,3 +1,8 @@
+## 2026-12-22T02:21:00-06:00 [IMPLEMENT] M3-REP-05c
+- Added training frame step: stepFrame() runs one update while paused, KeyF, p-step button
+- TODO: M3-REP-05c: TODO line passes
+- Deviation: none
+
 ## 2026-12-22T01:45:00-06:00 [REVIEW] verify run, reviewed 17fc41c
 - Health OK (check.sh OK, 4020 lines, no violations); tests 946/946, TODO 0/12.
 - VERIFIED: M3-REP-05b (05530f5) and M2-STG-08c (85cc277): diffs match spec, no test-only code; sections 377 / 366 promoted to check(), pass-order lines dropped, ROADMAP parts marked DONE.

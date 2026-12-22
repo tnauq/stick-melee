@@ -71,6 +71,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <button id="p-reset" class="hidden">Reset positions</button>
   <button id="p-save" class="hidden">Save state</button>
   <button id="p-load" class="hidden">Load state</button>
+  <button id="p-step" class="hidden">Frame step</button>
   <button id="p-pct" class="hidden">CPU %: 0</button>
   <button id="p-speed" class="hidden">Speed: x1</button>
   <button id="p-input" class="hidden">Inputs: on</button>
@@ -3377,6 +3378,7 @@ function startMatch(opts = {}) {
   gameMode = opts.mode || 'versus';
   trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
   show('p-save', gameMode === 'training'); show('p-load', gameMode === 'training');   // M3-REP-05b
+  show('p-step', gameMode === 'training');   // M3-REP-05c
   show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;
   show('p-di', gameMode === 'training'); training.di = 'cpu'; { const b = document.getElementById('p-di'); if (b) b.textContent = 'DI: cpu'; }   // M1-CPU-10b
   show('p-oos', gameMode === 'training'); training.oos = 'none'; { const b = document.getElementById('p-oos'); if (b) b.textContent = 'OoS: none'; }   // M1-CPU-10c
@@ -3417,6 +3419,13 @@ function loadState(slot) {   // M3-REP-05a (exact name): the training options an
   if (!S || gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
   const ms = matchState, keep = { cpuMode: training.cpuMode, speed: training.speed, tech: training.tech, di: training.di, oos: training.oos, recover: training.recover };
   restore(S); matchState = ms; Object.assign(training, keep); training.speedAcc = 0; return true;
+}
+function stepFrame() {   // M3-REP-05c (exact name): training frame advance: exactly one sim update while paused
+  if (gameMode !== 'training' || matchState !== 'paused') return false;
+  const sp = training.speed; training.speed = 1; matchState = 'playing';
+  update();
+  training.speed = sp; if (matchState === 'playing') matchState = 'paused';
+  show('pause', false); return true;   // the match stays paused; the menu hides so the step can be seen (Escape / the pause button resume)
 }
 function togglePause() {
   if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
@@ -3538,6 +3547,7 @@ bindTap('p-cpumode', () => {
 });
 bindTap('p-save', () => { if (saveState(0)) togglePause(); });   // M3-REP-05b: slot 0, then resume
 bindTap('p-load', () => { if (loadState(0)) togglePause(); });   // M3-REP-05b
+bindTap('p-step', () => stepFrame());   // M3-REP-05c: one update, stays paused
 bindTap('p-menu', () => openMenu());
 bindTap('o-rematch', () => startMatch());
 bindTap('o-menu', () => openMenu());
@@ -3662,6 +3672,7 @@ document.addEventListener('keydown', e => {
   if (gameMode === 'training' && !e.repeat && SAVESTATE_KEYS[e.code]) {   // M3-REP-05a
     const [op, slot] = SAVESTATE_KEYS[e.code]; if (op === 'save') saveState(slot); else loadState(slot); return;
   }
+  if (e.code === 'KeyF' && gameMode === 'training' && matchState === 'paused') { stepFrame(); return; }   // M3-REP-05c
   if (e.code === 'KeyH' && !e.repeat) debugHitboxes = !debugHitboxes;
   if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
   keys[e.code] = true;
