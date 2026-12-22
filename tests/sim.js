@@ -8681,7 +8681,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       const pl = g.platforms(), m = pl[0]; return JSON.stringify(pl.slice(1).map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w, !!q.soft])) + (g.opt('stageForm') || ''); };
     const want = f => JSON.stringify(FORMS[f].map(a => a.concat([true]))) + f;
     const geo = { b0: geoAt('arena', 1), fire: geoAt('arena', 3600), b2: geoAt('arena', 5400), grass: geoAt('arena', 9000), rock: geoAt('arena', 14400), water: geoAt('arena', 19800) };
-    const ok = { b0: geo.b0 === want('base'), fire: geo.fire === want('fire'), b2: geo.b2 === want('base'), grass: geo.grass === want('grass'), rock: geo.rock === want('rock'), water: geo.water === want('water') };
+    const ok = { b0: geo.b0 === want('base'), fire: geo.fire === want('fire'), b2: geo.b2 === want('base'), grass: geo.grass === want('grass'), rock: geo.rock === want('rock') || geo.rock === JSON.stringify([[120, 90, 140, false]].concat(FORMS.rock.map(a => a.concat([true])))) + 'rock',   /* spec run 973327c: M2-STG-05d adds the solid rock first */ water: geo.water === want('water') };
     const bfA = geoAt('battlefield', 1), bfB = geoAt('battlefield', 3600);
     // a player standing on a platform when its form ends falls (airborne on the change update or the next, then drops > 60)
     const fall = (k, mfChange, onForm) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'arena' } }); g.setCpu(false);
@@ -9189,7 +9189,7 @@ function dataMove(file, names, golden, expr) {
 }
 const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.noImport && R.hash === R.golden && R.bad === 0;
 {
-  const R = dataMove('src/data/stages.js', ['STAGES'], '081e70b89c6cbc54', "Object.fromEntries(['battlefield', 'fd', 'dreamfields', 'storyheights', 'craneyard', 'arena', 'fountain'].map(k => [k, STAGES[k]]))"), html2 = !/^STAGES\.\w+(\.\w+)? = /m.test(html);
+  const R = dataMove('src/data/stages.js', ['STAGES'], '081e70b89c6cbc54', "Object.fromEntries(['battlefield', 'fd', 'dreamfields', 'storyheights', 'craneyard', 'arena', 'fountain'].map(k => [k, k === 'arena' ? Object.assign({}, STAGES[k], { bodies: undefined }) : STAGES[k]]))")   /* spec run 973327c: arena.bodies (M2-STG-05d) is new data, not in the golden */, html2 = !/^STAGES\.\w+(\.\w+)? = /m.test(html);
   check('M2-ENG-01b: STAGES lives in src/data/stages.js (`export const STAGES = `, with the STAGES.<id> / .ball / .cycle lines), index.html imports it under <script type="module"> and declares none of it; the data of the 7 stages it had is unchanged (golden 081e70b89c6cbc54; stages added since are not in it); a 600-update CPU match on Fountain Steps stays finite',
     dataMoveOk(R) && html2, JSON.stringify(Object.assign({ html2 }, R)));
 }
@@ -9767,7 +9767,7 @@ const CONST_AD = ['WORLD_W', 'WORLD_H', 'BLAST_TOP', 'gravity', 'maxFall', 'fast
 {
   const A = dataMoveL('src/data/arms.js', ['UPPER_ARM', 'FOREARM'], 'aed9c2c7c599349e'), L = dataMoveL('src/data/legs.js', ['THIGH', 'SHIN'], 'ac56d44fae3da3b2');
   const stay = /^const clampE = /m.test(html) && /^const clampK = /m.test(html) && /^const POSE_VIEW_LIST = /m.test(html);
-  todo('M2-ENG-01ae: UPPER_ARM / FOREARM are appended to src/data/arms.js and THIGH / SHIN to src/data/legs.js, each pair imported on a second import line from its module, declared nowhere in index.html (`const clampE`, `const clampK`, POSE_VIEW_LIST stay); the data is unchanged (goldens aed9c2c7c599349e / ac56d44fae3da3b2); a 600-update CPU match stays finite',
+  check('M2-ENG-01ae: UPPER_ARM / FOREARM are appended to src/data/arms.js and THIGH / SHIN to src/data/legs.js, each pair imported on a second import line from its module, declared nowhere in index.html (`const clampE`, `const clampK`, POSE_VIEW_LIST stay); the data is unchanged (goldens aed9c2c7c599349e / ac56d44fae3da3b2); a 600-update CPU match stays finite',
     dataMoveOk(A) && dataMoveOk(L) && stay, JSON.stringify({ A, L, stay }));
 }
 {
@@ -10051,10 +10051,10 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
     { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 380, 560); for (let i = 0; i < 30; i++) g.update(); out.stand = { ground: a.onGround, plat: a.onPlat, y: +a.y.toFixed(1) }; }
     { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 215, 590); let got = null; for (let i = 0; i < 10 && !got; i++) { g.update(); if (a.ledge) got = { body: a.ledgeBody, side: g.opt('ledgeSide')(a) }; } out.leftCar = got; }
     { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 1445, 590); let got = null; for (let i = 0; i < 10 && !got; i++) { g.update(); if (a.ledge) got = { body: a.ledgeBody, side: g.opt('ledgeSide')(a) }; } out.rightCar = got; }
-    { const g = tt(), x0 = g.platforms().slice(0, 3).map(q => q.x).join(); steps(g, 600); out.still = g.platforms().slice(0, 3).map(q => q.x).join() === x0; }
+    { const g = tt(), x0 = g.platforms().slice(0, 3).map(q => q.x); steps(g, 600); const pl = g.platforms(); out.still = pl[0].x === x0[0] && Math.abs(pl[1].x - x0[1]) <= 40.001 && Math.abs(pl[2].x - x0[2]) <= 40.001; }   // spec run 973327c: the middle car never moves; the side cars stay within 40 of their start (part c, M2-STG-07c, moves them)
     return out;
   });
-  todo('M2-STG-07a: STAGES.traintop = { name "Train Top", blast [-224, 224, 200, -108.8], main.w 420, spawns [-120, 120, -60, 60], bodies [{ dx -360, dy 0, w 300 }, { dx 480, dy 0, w 360 }] } and in STAGE_KEYS; a match on it builds the middle car (platforms[0], x 590, w 420) then the left car (x 230, w 300) and the right car (x 1070, w 360), all solid at the same top; P1 / P2 start at centre -120 / +120; both main ledges, the left car\'s left ledge (ledgeBody 1) and the right car\'s right ledge (ledgeBody 2) can be grabbed; a player dropped on the left car stands on it (onPlat 1, y 572); the cars do not move in part a; 2000 random updates vs a CPU stay finite',
+  check('M2-STG-07a: STAGES.traintop = { name "Train Top", blast [-224, 224, 200, -108.8], main.w 420, spawns [-120, 120, -60, 60], bodies [{ dx -360, dy 0, w 300 }, { dx 480, dy 0, w 360 }] } and in STAGE_KEYS; a match on it builds the middle car (platforms[0], x 590, w 420) then the left car (x 230, w 300) and the right car (x 1070, w 360), all solid at the same top; P1 / P2 start at centre -120 / +120; both main ledges, the left car\'s left ledge (ledgeBody 1) and the right car\'s right ledge (ledgeBody 2) can be grabbed; a player dropped on the left car stands on it (onPlat 1, y 572); the cars do not move in part a; 2000 random updates vs a CPU stay finite',
     !!R && !R.missing && R.name === 'Train Top' && R.blast === '[-224,224,200,-108.8]' && R.w === 420 && R.spawns === '[-120,120,-60,60]' && R.cur === 'traintop' && R.inKeys
       && String(R.geo).startsWith('[[0,0,420,false],[-360,0,300,false],[480,0,360,false]') && JSON.stringify(R.sp) === '[-120,120]' && R.gl === true && R.gr === true && R.sane
       && !!C && C.stand.ground && C.stand.plat === 1 && Math.abs(C.stand.y - 572) < 0.5 && !!C.leftCar && C.leftCar.body === 1 && C.leftCar.side === -1 && !!C.rightCar && C.rightCar.body === 2 && C.rightCar.side === 1 && C.still,
@@ -10536,6 +10536,82 @@ function hitsOf(f, mv, o = {}) {
     const T = 1 - 0.17 * Math.cos((hm - 30) * r) + 0.24 * Math.cos(2 * hm * r) + 0.32 * Math.cos((3 * hm + 6) * r) - 0.2 * Math.cos((4 * hm - 63) * r), Sl = 1 + 0.015 * (Lm - 50) ** 2 / Math.sqrt(20 + (Lm - 50) ** 2), Sc = 1 + 0.045 * C, Sh = 1 + 0.015 * C * T, Rt = -2 * Math.sqrt(C ** 7 / (C ** 7 + 25 ** 7)) * Math.sin(60 * r * Math.exp(-(((hm - 275) / 25) ** 2))); return Math.sqrt(((L2 - L1) / Sl) ** 2 + ((C2 - C1) / Sc) ** 2 + (dH / Sh) ** 2 + Rt * (C2 - C1) / Sc * dH / Sh); };
   const C = g.opt('SLOT_COLORS'), low = {}; for (const k in M) { const L = C.map(h => { const c = [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16))); return lab([0, 1, 2].map(i => Math.max(0, Math.min(1, M[k][i * 3] * c[0] + M[k][i * 3 + 1] * c[1] + M[k][i * 3 + 2] * c[2])))); }); low[k] = +Math.min(...L.flatMap((a, i) => L.slice(i + 1).map(b => dE(a, b)))).toFixed(1); }
   check('M3-A11Y-01 (colours): the four player colours stay 20+ apart (CIEDE2000) for protan, deutan and tritan eyes, and the slots use them', C.length === 4 && Object.values(low).every(v => v > 20) && g.opt('PLAYER_INIT').map(q => JSON.parse(q).color).join() === C.join(), JSON.stringify(low));
+}
+
+// ---------- 407. ROADMAP M2-STG-07c: Train Top's side cars drift: moving solid bodies (spec run 2026-12-22 08:30) ----------
+// Measured at 973327c: getPlatforms gives solid bodies (S.bodies) no motion / x0 / y0, so stepPlatforms' motion branch skips them; it carries
+// grounded players (onPlat === i) but nobody holding a moving body's ledge. Spec (estimate, GDD deviations; the cars changing order is part d):
+// Train Top's left car { motion: { ax 40, ay 0, period 1500, phase 0 } }, the right car the same with phase Math.PI, so the gaps to the middle
+// car (platforms[0], never moves) breathe between 20 and 100 units; the track (07b) does not move. A player on a car rides it; a player hanging
+// on a car's ledge (p.ledgeBody === its index) moves with it.
+{
+  const R = tryVal(() => {
+    const out = {}, tt = (extra = {}) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'stick', p2: 'stick', stage: 'traintop' }, extra) }); g.setCpu(false); return g; };
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES').traintop; out.mot = D && JSON.stringify((D.bodies || []).map(b => b.motion || null));
+    { const g = tt(); let err = 0, top = -1e9, low = 1e9; const x0 = g.platforms()[0].x, t0 = g.platforms()[3] ? g.platforms()[3].x : null;
+      for (let i = 0; i < 1500; i++) { g.update(); const pl = g.platforms(), mf = g.opt('matchFrames'), w = f => Math.sin(2 * Math.PI * f / 1500);
+        err = Math.max(err, Math.min(...[mf, mf - 1].map(f => Math.abs(pl[1].x - (230 + 40 * w(f))) + Math.abs(pl[2].x - (1070 - 40 * w(f))))));
+        top = Math.max(top, pl[1].x); low = Math.min(low, pl[1].x); }
+      const pl = g.platforms(); out.err = +err.toFixed(6); out.range = [+low.toFixed(2), +top.toFixed(2)]; out.fixed = pl[0].x === x0 && (t0 === null || pl[3].x === t0) && pl[1].y === pl[0].y && pl[2].y === pl[0].y; }
+    { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 380, 560); steps(g, 30); const c0 = g.platforms()[1].x, d0 = a.x - c0; steps(g, 300);
+      out.ride = { plat: a.onPlat, ground: a.onGround, carMoved: +(g.platforms()[1].x - c0).toFixed(2), drift: +((a.x - g.platforms()[1].x) - d0).toFixed(3) }; }
+    { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 215, 590); let got = false; for (let i = 0; i < 10 && !got; i++) { g.update(); got = a.ledge; }
+      const off = []; for (let i = 0; i < 60 && a.ledge; i++) { g.update(); off.push(+(a.x - g.platforms()[1].x).toFixed(3)); }
+      out.hang = { got, body: a.ledgeBody, n: off.length, off: [...new Set(off)].slice(0, 4) }; }
+    { const g = tt({ cpuLevel: 9 }); g.setCpu(true); let bad = 0; for (let i = 0; i < 2000; i++) { g.update(); if (g.state() === 'gameOver') g.restartMatch(); if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; } out.bad = bad; }
+    return out;
+  });
+  todo('M2-STG-07c: Train Top\'s left car has motion { ax 40, ay 0, period 1500, phase 0 } and the right car the same with phase Math.PI (the track none); over 1500 updates platforms[1].x = 230 + 40 sin(2 pi mf / 1500) and platforms[2].x = 1070 - 40 sin(...) at every update (within 1e-6; left car range 190..270), the middle car, the track and every car top stay put; a player standing on the left car rides it (onPlat 1, offset to the car within 0.01 over 300 updates while the car moves); a player hanging on the left car\'s left ledge stays 12 left of its edge for 60 updates; a 2000-update level 9 CPU match stays finite',
+    !!R && R.mot === '[{"ax":40,"ay":0,"period":1500,"phase":0},{"ax":40,"ay":0,"period":1500,"phase":' + Math.PI + '},null]' && R.err < 1e-6 && Math.abs(R.range[0] - 190) < 0.1 && Math.abs(R.range[1] - 270) < 0.1 && R.fixed
+      && R.ride.ground && R.ride.plat === 1 && Math.abs(R.ride.carMoved) > 10 && Math.abs(R.ride.drift) < 0.01 && R.hang.got && R.hang.body === 1 && R.hang.n === 60 && R.hang.off.length === 1 && Math.abs(R.hang.off[0] + 12) < 0.01 && R.bad === 0, JSON.stringify(R));
+}
+
+// ---------- 408. ROADMAP M2-STG-05d: Arena Shift's rock form has a solid rock (spec run 2026-12-22 08:30) ----------
+// Measured at 973327c: getPlatforms maps every S.bodies entry (no form filter) and STAGES.arena has no bodies, so every form is soft platforms
+// only (section 307). Spec (estimate: Melee's Pokemon Stadium rock form has a tall rock on the left, GDD deviations): one body
+// { dx 120, dy 90, w 140, depth 90, ledges [false, false], form: 'rock' } kept only in the rock form (getPlatforms filters bodies by form as it
+// does plats): a block standing on the main body (top 90 above it, bottom on its top), walls on both sides, no ledges (so no p.ledgeBody can
+// point at it when the form ends). It sits between the left spawn (-185 from the centre = dx 276.6) and the main's left edge.
+{
+  const R = tryVal(() => {
+    const out = {}, D = boot(1280, 720, { noStart: true }).opt('STAGES').arena; out.bodies = D && JSON.stringify(D.bodies);
+    const at = (mf, cpu) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'arena', cpuLevel: 9 } }); g.setCpu(!!cpu);
+      const m0 = g.platforms()[0]; p(g, 0).x = m0.x + 600; p(g, 1).x = m0.x + m0.w - 60; g.opt('matchFrames = ' + (mf - 1)); g.update(); return g; };
+    const geo = g => { const pl = g.platforms(), m = pl[0]; return pl.slice(1).map(q => [+(q.x - m.x).toFixed(3), +(m.y - q.y).toFixed(3), q.w, !!q.main, q.depth || 0, JSON.stringify(q.ledges || null)]); };
+    out.rock = JSON.stringify(geo(at(14500))); out.others = [1, 3600, 9000, 19800].map(mf => geo(at(mf)).filter(q => q[3]).length);
+    const ground = (g, x) => { const a = p(g, 0), m = g.platforms()[0]; Object.assign(a, { x, y: m.y - 40, prevX: x, prevY: m.y - 40, vx: 0, vy: 0, kbVx: 0, kbVy: 0, onGround: true, onPlat: 0, action: null }); steps(g, 3); return a; };
+    for (const [k, dx, key] of [['wallL', 60, 'KeyD'], ['wallR', 330, 'KeyA']]) { const g = at(14500), m = g.platforms()[0], a = ground(g, m.x + dx); g.keys[key] = true; steps(g, 60); g.keys[key] = false; out[k] = { x: +(a.x - m.x).toFixed(2), ground: a.onGround, plat: a.onPlat }; }
+    { const g = at(14500), m = g.platforms()[0], a = p(g, 0); dropAt(a, m.x + 190, m.y - 150); steps(g, 40); out.stand = { ground: a.onGround, plat: a.onPlat, dy: +(m.y - (a.y + 40)).toFixed(2) }; }
+    { const g = at(14500), m = g.platforms()[0], a = p(g, 0); let grab = false; for (const x of [m.x + 105, m.x + 275]) { dropAt(a, x, m.y - 120); for (let i = 0; i < 12; i++) { g.update(); if (a.ledge) grab = true; } } out.grab = grab; }
+    { const g = at(16150), m = g.platforms()[0], a = p(g, 0); dropAt(a, m.x + 150, m.y - 150);   /* x 150: not under the base form's left platform (dx 172.27), which would catch a player 18 below its top */ steps(g, 30); const on = a.onPlat; let air = -1;
+      while (g.opt('matchFrames') < 16240) { g.update(); const mf = g.opt('matchFrames'); if (air < 0 && mf >= 16200 && !a.onGround) air = mf - 16200; }
+      out.end = { on, air, plat: a.onPlat, dy: +(m.y - (a.y + 40)).toFixed(2) }; }
+    { const g = at(14380), m = g.platforms()[0], a = ground(g, m.x + 190); while (g.opt('matchFrames') < 14405) g.update(); const x = a.x - m.x; out.pushed = { x: +x.toFixed(2), out: x <= 110.01 || x >= 269.99, fin: Number.isFinite(a.y) }; }
+    { const g = at(14300, true); let bad = 0; for (let i = 0; i < 1500; i++) { g.update(); if (g.state() === 'gameOver') break; if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; } out.bad = bad; }
+    return out;
+  });
+  todo('M2-STG-05d: STAGES.arena.bodies = [{ dx 120, dy 90, w 140, depth 90, ledges [false, false], form "rock" }]; in the rock form (matchFrames 14400..16199) platforms[1] is that solid body (dx 120, top 90 above the main top, w 140, depth 90), then the rock form\'s two soft platforms, and the base, fire, grass and water forms have no second solid body; a player walking on the main body stops at its walls (main.x + 100..110 from the left, + 270..280 from the right) and stays on platforms[0]; a player dropped on it stands on it (onPlat 1, 90 above the main top); neither of its edges can be grabbed; when the form ends a player standing on it is airborne within 2 updates and lands on the main body; a player standing where it appears is pushed out of it; a 1500-update level 9 CPU match in the rock form stays finite',
+    !!R && R.bodies === '[{"dx":120,"dy":90,"w":140,"depth":90,"ledges":[false,false],"form":"rock"}]' && R.rock === '[[120,90,140,true,90,"[false,false]"],[100,210,120,false,0,"null"],[680,120,150,false,0,"null"]]' && R.others.join() === '0,0,0,0'
+      && R.wallL.x >= 100 && R.wallL.x <= 110.01 && R.wallL.ground && R.wallL.plat === 0 && R.wallR.x >= 269.99 && R.wallR.x <= 280 && R.wallR.ground && R.wallR.plat === 0
+      && R.stand.ground && R.stand.plat === 1 && Math.abs(R.stand.dy - 90) < 0.01 && R.grab === false && R.end.on === 1 && R.end.air >= 0 && R.end.air <= 2 && R.end.plat === 0 && Math.abs(R.end.dy) < 0.01 && R.pushed.out && R.pushed.fin && R.bad === 0, JSON.stringify(R));
+}
+
+// ---------- 409-410. ROADMAP M2-ENG-01an / ao: the CPU's free-hit list into src/data/cpu-dice.js, the HUD font into src/data/hud.js (spec run 2026-12-22 08:30) ----------
+// Measured at 973327c: STUCK (6 action names, used only by cpuStuck) and HUD_FACE (the HUD font stack string, 8 readers) are `const`, declared
+// once in index.html, never written (grep). an appends STUCK to src/data/cpu-dice.js (a second import line from it); ao creates src/data/hud.js
+// with HUD_FACE (its own import line). Goldens = dataHash at 973327c.
+{
+  const R = dataMoveL('src/data/cpu-dice.js', ['STUCK'], '7c2c2307db5bfd7e');
+  const keep = tryVal(() => /^export const CPU_LPUNISH = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/cpu-dice.js'), 'utf8')));
+  const stay = /^function cpuStuck\(t\) /m.test(html);
+  todo('M2-ENG-01an: STUCK is appended to src/data/cpu-dice.js (CPU_OOS .. LEDGE_PUNISH_X stay there), imported on a second import line from it, declared nowhere in index.html (cpuStuck stays); the data is unchanged (golden 7c2c2307db5bfd7e); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
+}
+{
+  const R = dataMoveL('src/data/hud.js', ['HUD_FACE'], '4f0a34c705121e65');
+  const stay = /^function scoreboard\(menu\) /m.test(html) && tryVal(() => { const g = boot(); g.render(); return true; }) === true;
+  todo('M2-ENG-01ao: HUD_FACE lives in the new module src/data/hud.js (`export const HUD_FACE = `, no import in it), imported on its own line, declared nowhere in index.html (scoreboard stays; a match still renders); the data is unchanged (golden 4f0a34c705121e65); a 600-update CPU match stays finite',
+    dataMoveOk(R) && stay, JSON.stringify(Object.assign({ stay }, R)));
 }
 
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------

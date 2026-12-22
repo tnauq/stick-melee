@@ -16,3 +16,4 @@ function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pur
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-22T08:29:20-06:00 OK (2 anchors unique, M2-STG-05d is TODO)
+# REVIEWED 2026-12-22T08:55-06:00 -> Backlog 235 [READY] (rewritten: blocks and numbers added; rock { dx 120, dy 90, w 140, depth 90, ledges [false, false], form 'rock' }, getPlatforms filters bodies by form; ledge release dropped: the rock has no ledges)

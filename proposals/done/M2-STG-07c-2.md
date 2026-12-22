@@ -15,3 +15,4 @@ function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pur
 >>>>>>> ANCHOR
 
 # CI CHECK 2026-12-22T08:29:20-06:00 OK (2 anchors unique, M2-STG-07c is TODO)
+# REVIEWED 2026-12-22T08:55-06:00 -> item 234 (Benjamin, After M2-STG-07b) (rewritten: blocks and numbers added; part c = the side cars drift with motion { ax 40, period 1500 } and ledge-hangers ride along; the order change itself is part d, since platforms[0] must not move)
