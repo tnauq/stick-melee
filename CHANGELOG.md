@@ -1,3 +1,10 @@
+## 2026-12-22T09:22:22-06:00 [IMPLEMENT] M2-STG-07b
+- Added track body to Train Top stage (dx -1600, dy -230, w 3600, track 20) and camera view
+- getPlatforms maps track speed from body data
+- stepPlatforms carries grounded players on track left by track speed
+- TODO: M2-STG-07b: platforms[3] = [-1010, 842, 3600, main, not soft, ledges [false, false], track 20]; camera {150, 230, 1300, 731.25}; landed on the track (onPlat 3); 100 left in 5 grounded updates; a stock lost within 90 updates of a drop at x 800; car and airborne guards; 1200-update level 9 CPU match finite
+- Deviation: none
+
 ## 2026-12-22T08:55:00-06:00 [REVIEW] spec run, reviewed 973327c
 - Health OK: REVIEWER=1 bash tools/check.sh passes (index.html + src/ 6346 lines); tools/browser-check.js OK; Train Top draws its 3 cars at 844x390 / 667x375 with no page error.
 - Tests 1011/1011 (sections 369 M2-ENG-01ae and 379 M2-STG-07a promoted to check()); TODO 0/14: 4 assigned, 10 [READY].
