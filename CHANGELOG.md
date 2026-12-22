@@ -1,3 +1,6 @@
+## 2026-12-22T09:03:00-06:00 [MANUAL] M3-AUD-01 a voice per fighter and per kind of blow (Claude, at the owner's request)
+- Jump, double jump, landing and the cry at a KO differ for every fighter (`src/data/voices.js`); swords, slab fists, electricity, quick kicks and soft paws have a sound of their own on top of the thud; a move is heard when it cuts the air. All synthesized. Section 418. 60 classic matches still give the same state hash.
+
 ## 2026-12-22T09:01:00-06:00 [MANUAL] M3-AUD-02 music for every stage and mode (Claude, at the owner's request)
 - 14 tracks of 16 bars (form A A B A) with bass, lead, a pad, kick, snare and hats: the nine stages, training, results, Target Test, Home-Run Contest, Multi-Man; each has its own key and tempo. The title keeps its tune. Tracks for the menu, Classic, the boss and the credits come with those screens. Section 417.
 

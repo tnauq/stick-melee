@@ -10780,6 +10780,22 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-AUD-02 (where)', 'the stage\'s track plays in a match, training, the solo modes and the results have their own, the title keeps its tune', o => o.play === 'lavatemple,traintop,training,targets,homerun,multiman,lavatemple,results' && o.title === 'title');
 }
 
+// ---------- 418. ROADMAP M3-AUD-01 a voice per fighter and per kind of blow (owner session 2026-12-22) ----------
+{
+  const R = tryVal(() => { const o = {}; const A = fakeAudio(), g = boot(1280, 720, { noStart: true, window: { AudioContext: A.AC } }); g.settings.music = 0; g.settings.sound = true; const F = Object.keys(g.FIGHTERS), SF = g.opt('SFX'); SF.unlock();
+    const heard = f => { const n = A.oscs.length; f(); return A.oscs.slice(n).map(q => q.type + Math.round((q.frequency.sets[0] || [0])[0])).join('+'); };
+    o.jump = F.map(f => heard(() => SF.jump(f))); o.again = F.map(f => heard(() => SF.jump(f, true))); o.ko = F.map(f => heard(() => SF.ko(f))); o.hit = ['punch', 'slab', 'snap', 'zap', 'blade', 'soft'].map(k => heard(() => SF.hit(10, false, k))); o.plain = heard(() => SF.hit(10, false)) === heard(() => SF.hit(10, false, 'punch'));
+    const kind = (f, move, over) => { g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick' } }); const a = g.players[0]; a.attackType = move; a.attackFrame = 5; return g.opt('hitSound')(a, over || {}); }; o.kinds = [kind('blade', 'fsmash'), kind('brick', 'jab'), kind('stick', 'jab', { electric: true }), g.opt('hitSound')({ attackType: null, s: null }, {}) === undefined].join();
+    // a move is heard once, on its first active frame, and not through hitlag again
+    { g.startMatch({ countdown: 0, settings: { p1: 'blade', p2: 'stick', stage: 'fd' } }); g.setCpu(false); ground(g); g.players[1].x += 300; const n = A.oscs.length; g.startAttack(g.players[0], 'ftilt'); steps(g, 40); o.swing = A.oscs.slice(n).filter(q => q.type === 'sine').length; }
+    return o; });
+  const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
+  const all = L => L.every(Boolean) && new Set(L).size === L.length;
+  ck('M3-AUD-01', 'no two fighters jump, double jump or cry out with the same sound', o => all(o.jump) && all(o.again) && all(o.ko) && o.jump.every((s, i) => s !== o.again[i]));
+  ck('M3-AUD-01 (blows)', 'a sword, a slab fist, electricity, a quick kick and a soft paw all hit differently; electric moves always zap; a shot keeps the plain hit', o => all(o.hit) && o.plain && o.kinds === 'blade,slab,zap,true');
+  ck('M3-AUD-01 (swing)', 'a move cuts the air once', o => o.swing === 1);
+}
+
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------
 {
   const R = tryVal(() => {

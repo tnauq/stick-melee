@@ -11,6 +11,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Solo** on the title: Target Test (6 courses), Home-Run Contest, Multi-Man (7 variants), 15 events; records per fighter.
 - **Lava Temple**, a hazard stage.
 - **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes.
+- **Sounds:** a voice per fighter, and blades, fists, electricity and kicks hit differently.
 - **Bug fixed:** holding down + B while the countdown ended froze the game with Volt and Puff.
 
 ## Left
@@ -18,7 +19,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **M3-MODE-06:** 15 of the 30 events are in. The others need fighters or stages that do not exist yet.
 - **M3-UI-03 main menu:** only the Solo part exists. The title is still the settings form, with Set up, Solo and Training beside FIGHT!.
 - **M3-UI-05:** "Save replay" on the results screen comes with M3-REP-02.
-- **Unblocked and worth doing next:** M3-AUD-01 and 03 (sounds per fighter, announcer), M3-REP-02 (replays), M3-UI-11 (quick match), M3-UI-12 (transitions), M2-ENG-04.
+- **Unblocked and worth doing next:** M3-AUD-03 (announcer), M3-REP-02 (replays), M3-UI-11 (quick match), M3-UI-12 (transitions), M2-ENG-04.
 - **P-01** (fast and slow test tiers): the suite takes about 4 minutes in CI and every implementer edit pays for it.
 
 ## Good to know

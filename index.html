@@ -210,6 +210,7 @@ import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
 import { TRACKS, compose } from './src/data/tracks.js';
+import { voiceOf } from './src/data/voices.js';
 import { TRAINING_PCTS, TRAINING_SPEEDS, TRAINING_RECOVER, TRAINING_OOS, TRAINING_DI, TRAINING_TECH } from './src/data/training.js';
 import { CPU_LEVELS, CPU_DD, DD_MIN, DD_COOL, CPU_ANCHORS, CPU_LEVELS10, CPU_HOG, HOG_DRIFT, CPU_DTCOMBO, DTC_LO, DTC_HI, DTC_RANGE } from './src/data/cpu.js';
 import { CPU_EYE, CPU_COMBO, CPU_OUT, CPU_READ, CPU_FETCH, FETCH_X, CPU_PRESS, CPU_GROUND, CPU_AIR } from './src/data/cpu-picks.js';
@@ -1434,7 +1435,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   const pal = opts.effect === 'fire' ? FIRE_PAL : opts.effect === 'darkness' ? DARK_PAL : isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;   // M1-HIT-04e: effect palettes (presentation only)
   if (!slotOf(victim).idle && !slotOf(victim).wire) emit('blood', victim.x, victim.y - 30, Math.min(30, 3 + Math.round(dmg * 1.2)), Math.cos(launch), -Math.sin(launch), 3 + kb * 0.035);
   emit('fx', 'star', victim.x, victim.y - 20, { r: Math.min(30, 12 + dealt) });   // M3-ART-02b
-  emit('sfx', 'hit', dmg, isSp);
+  emit('sfx', 'hit', dmg, isSp, hitSound(attacker, opts));
   emit('hudshake', victim.id, 10);   // M4-DET-02f
   emit('particles', (attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 8 + Math.floor(dmg / 2), hitDir, pal);
   emit('shake', Math.min(8, 3 + Math.floor(dmg / 4)));   // M4-DET-02a
@@ -1696,9 +1697,12 @@ function airJumpVel(p) {   // M1-MOV-13: s.airJumpHeights[i] = rise (units) of t
   return -(g / 2 + Math.sqrt(g * g / 4 + 2 * g * h[i]));   // rise exactly h under the sim's "vy += g, then y += vy"
 }
 function featherJump(p) { const h = heldItem(p); if (!h || !(ITEM_KINDS[h.type] || {}).jumps || !(h.n > 0) || p.helpless || p.hitstun > 0) return false; h.n--; p.jumps = 1; if (h.n <= 0) items = items.filter(o => o !== h); emit('fx', 'ring', p.x, p.y + 30, { dur: 12, color: '#fff', r: 26 }); return true; }   // (exact name) M2-ITM-16: one of the held feather's jumps, once the fighter's own are gone
-function airJump(p) { p.djRise = true; emit('sfx', 'jump'); p.vy = airJumpVel(p); p.jumps--; p.fastFalling = false; }
+function hitSound(a, opts) {   // M3-AUD-01 (exact name): a held tool, an electric move, else the attacker's own way of hitting; a shot has none
+  if (opts.electric || opts.effect === 'electric') return 'zap'; if (!a.attackType || !a.s) return undefined; const m = ownMove(a), T = m && m.tool; return T ? { bat: 'slab', neon: 'zap' }[T] || 'snap' : voiceOf(a.fighter).hit;
+}
+function airJump(p) { p.djRise = true; emit('sfx', 'jump', p.fighter, true); p.vy = airJumpVel(p); p.jumps--; p.fastFalling = false; }
 function wallJump(p) {
-  emit('sfx', 'jump'); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
+  emit('sfx', 'jump', p.fighter, true); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
   p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
 }
 function controlPlayer(p, inp) {
@@ -1898,7 +1902,7 @@ function controlPlayer(p, inp) {
     p.jumpsquat++;
     if (p.jumpsquat >= p.s.jumpsquat + 2) {
       const full = p.squatHeld;
-      emit('sfx', 'jump');
+      emit('sfx', 'jump', p.fighter);
       p.vy = full ? p.s.full : p.s.short;
       p.onGround = false;
       p.jumps = p.s.airJumps;
@@ -2223,7 +2227,7 @@ function onLand(p, was) {
   if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash
   if (was.helpless) { startAction(p, 'landing', { dur: 10 }); return; }
   if (!p.action && p.attackFrame === 0 && p.hitstun === 0) startAction(p, 'landing', { dur: 4 });   // M1-ENG-02e: no landing action under a carried-over hitstun
-  emit('sfx', 'land');
+  emit('sfx', 'land', p.fighter);
 }
 
 // Ledge hang: options after 6 frames. Returns true if the player left the ledge this frame.
@@ -2570,17 +2574,20 @@ const SFX = (() => {
   }
   return {
     unlock: () => A(),
-    hit: (dmg, special) => { const k = Math.min(1, dmg / 20); noise(0.08 + k * 0.12, 0.18 + k * 0.25, special ? 2400 : 900 - k * 400); tone(special ? 520 : 140 - k * 50, 0.1 + k * 0.1, special ? 'sawtooth' : 'square', 0.08 + k * 0.1, special ? 260 : 50); },
+    // M3-AUD-01: kind = what the blow sounds like (voices.js), on top of the thud every hit has
+    hit: (dmg, special, kind) => { const j = Math.min(1, dmg / 20); if (kind === 'blade') { tone(2100 - j * 500, 0.16 + j * 0.14, 'triangle', 0.09, 1500); tone(3300, 0.09, 'sine', 0.05, 2600); } else if (kind === 'zap') { for (let i = 0; i < 3; i++) tone(900 + i * 340, 0.05, 'sawtooth', 0.05 + j * 0.03, 240, i * 0.035); } else if (kind === 'slab') tone(92 - j * 24, 0.2 + j * 0.12, 'sine', 0.2, 38); else if (kind === 'snap') tone(1250, 0.04, 'square', 0.05, 520); else if (kind === 'soft') tone(420, 0.1, 'sine', 0.12, 190);
+       const k = Math.min(1, dmg / 20); noise(0.08 + k * 0.12, 0.18 + k * 0.25, special ? 2400 : 900 - k * 400); tone(special ? 520 : 140 - k * 50, 0.1 + k * 0.1, special ? 'sawtooth' : 'square', 0.08 + k * 0.1, special ? 260 : 50); },
     block: () => { tone(880, 0.06, 'triangle', 0.1, 660); },
     shieldBreak: () => { noise(0.4, 0.3, 600); tone(300, 0.5, 'sawtooth', 0.12, 80); },
-    jump: () => tone(330, 0.07, 'triangle', 0.06, 520),
-    land: () => noise(0.05, 0.08, 300),
+    jump: (f, again) => { const v = voiceOf(f), k = again ? 1.25 : 1; tone(v.jump[0] * k, 0.07, v.wave, v.wave === 'sawtooth' || v.wave === 'square' ? 0.04 : 0.06, v.jump[1] * k); },
+    land: f => { const h = voiceOf(f).land; noise(0.05 + (h < 200 ? 0.05 : 0), h < 200 ? 0.14 : 0.08, h); },
+    swing: (f, heavy, kind) => { const v = voiceOf(f), hz = v.swing * (heavy ? 0.72 : 1); noise(heavy ? 0.16 : 0.09, heavy ? 0.1 : 0.05, hz, 1.4); if (kind === 'blade') tone(hz * 0.8, heavy ? 0.14 : 0.08, 'sine', 0.018, hz * 1.3); else if (kind === 'zap') tone(1400, 0.05, 'sawtooth', 0.014, 500); },   // the air a move cuts, on its first active frame
     grab: () => tone(200, 0.06, 'square', 0.07, 260),
     throw: () => { noise(0.12, 0.15, 700); tone(180, 0.12, 'square', 0.08, 90); },
     twinkle: () => { tone(1568, 0.12, 'sine', 0.09); tone(2093, 0.18, 'sine', 0.08, 0, 0.07); },
     lcancel: () => tone(1320, 0.04, 'sine', 0.05),
     tech: () => tone(660, 0.05, 'triangle', 0.08, 990),
-    ko: () => { noise(0.9, 0.4, 400, 0.5); tone(90, 0.9, 'sawtooth', 0.18, 30); tone(1200, 0.4, 'sine', 0.06, 300, 0.05); },
+    ko: f => { if (f) { const v = voiceOf(f); tone(v.yell, 0.42, v.wave, 0.07, v.yell * 0.42, 0.06); } noise(0.9, 0.4, 400, 0.5); tone(90, 0.9, 'sawtooth', 0.18, 30); tone(1200, 0.4, 'sine', 0.06, 300, 0.05); },
     boom: () => { noise(0.7, 0.45, 180, 0.4); noise(0.25, 0.3, 1400); tone(70, 0.8, 'sawtooth', 0.2, 26); tone(220, 0.35, 'square', 0.1, 55); },
     heal: () => { [523, 659, 784].forEach((f, i) => tone(f, 0.12, 'triangle', 0.09, 0, i * 0.07)); },
     star: () => { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.16, 'square', 0.07, 0, i * 0.08)); },
@@ -2633,7 +2640,7 @@ function koEffects(p) {
   emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang });   // M4-DET-02b
   { const small = !!solo && p.id > 0; if (!small) { emit('flash', 'screen'); slowmo = 40; } emit('shake', small ? 8 : 24); }   // M3-A11Y-02a
   if (!slotOf(p).idle && !slotOf(p).wire) emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
-  emit('sfx', 'ko');
+  emit('sfx', 'ko', slotOf(p).idle ? null : p.fighter);
   emit('music', 'sting');
 }
 
@@ -3481,6 +3488,7 @@ function stepFlair(list) {
   if (matchState === 'playing' && settings.hazards === true) { const B = STAGES.craneyard.ball, W = (STAGES[currentStage] || {}).wind; if ((currentStage === 'craneyard' && matchFrames % B.every === B.every - B.dur - CRANE_LEAD) || (W && matchFrames % W.every === W.every - W.dur - 170) || (currentStage === 'lavatemple' && matchFrames % STAGES.lavatemple.lava.every === STAGES.lavatemple.lava.start - 20)) SFX.horn(); }   // the hazard announces itself
   puffs = puffs.filter(q => { q.x += q.vx; q.y += q.vy; q.vx *= 0.92; q.vy = q.vy * 0.92 - 0.03; return ++q.t < q.dur; });
   list.forEach(p => {
+    if (p.stocks > 0 && p.attackFrame > 0 && p.attackType && matchState === 'playing') { const m = atkData(p), S = flairOf(p); if (p.attackFrame === m.startup + 2 && !(p.hitstop > 0) && S.swung !== p.attackType + matchFrames && !m.special) { S.swung = p.attackType + matchFrames; SFX.swing(p.fighter, m.dmg >= 13, voiceOf(p.fighter).hit); } }   // M3-AUD-01
     if (p.stocks <= 0 || !p.arm || !p.leg) return; const F = flairOf(p), h = p.s.scale ? bodyCapsule(Object.assign({}, p, { s: Object.assign({}, p.s, { scale: 0 }) })) : hurtCapsule(p), th = bodyPose(p).tilt * Math.PI / 180, look = p.s.look, f = p.facing, v = Math.hypot(p.vx, p.vy), k = Math.hypot(p.kbVx || 0, p.kbVy || 0), air = !p.onGround;
     if (look !== 'square' && look !== 'bolt') { const back = look === 'scarf' ? [-3, 15] : look === 'cape' ? [-5, 21] : look === 'ball' ? [-2, -21] : [-13, -7], x = h.x2 + (back[0] * Math.cos(th) * f - back[1] * Math.sin(th)), y = h.y2 + back[0] * f * Math.sin(th) + back[1] * Math.cos(th), o = { n: look === 'scarf' ? 9 : 7, len: look === 'scarf' ? 7.5 : look === 'cape' ? 8.4 : 6, dir: f, wind: scenery.wind, t: p.animT }; ribbonStep(F.a, x, y, o); ribbonStep(F.b, x, y + 2, Object.assign({}, o, { n: o.n - 2, t: o.t + 31 })); }
     const fast = !p.hitstop && (k > 11 || (look === 'scarf' ? v > 8.5 : v > 12.5) || (p.attackFrame > 0 && (p.attackType === 'sspecial' || p.attackType === 'uspecial')));
