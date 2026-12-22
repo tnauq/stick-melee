@@ -1,3 +1,8 @@
+## 2026-12-22T06:03:39-06:00 [MANUAL] roadmap: items claimed for the owner session; three finished items closed (Claude, at the owner's request)
+- Claimed (status ASSIGNED [MANUAL], not for the lanes, not for drafts): M2-ENG-05 / 08 / 09, M2-FTR-STICK / BRICK / ZIP / BLADE / PUFF, M2-CPU-STICK / BRICK / ZIP / VOLT / BLADE / PUFF, M2-COS-01, M2-ART-FTR-03, M3-ART-06, M2-ITM-02 to 18. Whatever is not finished goes back to TODO at the end of the session.
+- M2-MECH-02, M2-STG-02 and M2-STG-03 are DONE: every part was verified on 2026-12-18 and their checks are promoted.
+- Lanes, [READY] Backlog and "Next for Harper to draft" are untouched.
+
 ## 2026-12-22T05:42:21-06:00 [MANUAL] M2-ENG-02 fighter kits, M2-ENG-06 kit validation, M2-FTR-VOLT the fourth fighter, Train Top's 3D scene (Claude, at the owner's request)
 - **Unblocks M2-STG-07a (and b).** Since the showcase merge every stage needs its own 3D scene (section 379), and section 331's STAGES golden covered every stage, so 07a could not have landed even with its FILE: line. New scene `traintop` in src/render/scenes.js (night express on a viaduct; everything beside it passes at the track's 20 units per update; the 4th body = the track gets its own deck); the golden now covers the 7 stages it had. Replayed on a scratch copy of this commit: 07a and 01ae as submitted, and 07b's spec: all three TODO lines pass, no check fails.
 - **tools/apply_edits.py:** a block whose text is not in its target file but occurs exactly once in exactly one other game file is applied there (the forgotten `FILE:` line of 07a and 01ae). Text in two files or none is still rejected. Section 393.

@@ -1438,7 +1438,7 @@ spec: Debug-only screen: pick a fighter and move, scrub frames, see the pose and
 done when: browser-check opens the editor with the debug flag; it's unreachable without the flag.
 
 ### M2-ENG-08 Move list generator
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: docs   deps: M2-ENG-02   size: S
 spec: A tool script generating the README's fighter tables and M4-DOC-02's in-game move list from the kit files, so docs never drift from the data.
 done when: the generated README tables match the kit files in a test.
@@ -1508,14 +1508,14 @@ spec: A player can own a secondary body (`p.partner`) with its own hurtbox, perc
 done when: tests: the partner copies a jump 2 frames later. The partner's KO doesn't change stocks. Grabbing the partner leaves the leader free.
 
 ### M2-ENG-05 Transformations and stance changes
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: eng   deps: M2-ENG-02   size: M
 why: Glitch and Mimic change their kits during a match (Mimic copies a neutral-B; Glitch randomises properties).
 spec: A per-player `kitOverrides` layer that can replace a move or a stat temporarily, with a lifetime (stock, hit, duration). The renderer reads the override's pose.
 done when: test: a dummy override replaces nspecial for 600 frames then reverts.
 
 ### M2-ENG-09 Weapons and held-object rendering
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: art   deps: M2-ENG-02   size: M
 why: Owner decision 3 allows weapons (sword, staff, chain, thrown blades). The renderer draws only lines and circles for bodies.
 spec: A `weapon` definition per fighter: type, length, attachment joint (hand), angle offset, render style (line + tip shape). The weapon's tip and blade can carry hitboxes that follow the drawn weapon (as hand hitboxes follow the arm). Swing trails drawn along the weapon's tip path (white for A, pink for B, as now).
@@ -1531,7 +1531,7 @@ spec: Per-fighter `crawl` flag and crawl speed; a crawl state with its own pose;
 done when: tests for the crawl speed of a crawl fighter, no crawl for the others, and a high hit passing over a crawling fighter.
 
 ### M2-MECH-02 Reflectors and absorbers (from M1-HIT-14)
-status: ASSIGNED b2f9833 (spec run: part a DONE 6b313db (REVIEW item 92, section 303 promoted); part b DONE dd18cb4 (REVIEW item 97, section 304 promoted, verify run 2026-12-18); the roadmap item is complete) Earlier: ASSIGNED 9d1dc32 (verify run: part a = REVIEW item 92, Benjamin; spec run 0520478: part a = Backlog 157 [READY], section 303: hitbox `reflect: <factor>` in projectileClashes (Harper's draft, rewritten: hitbox contact, not hurtbox); part b = Backlog 158 [READY], section 304: `absorb: <factor>` + projectile `absorbable`, heal by dmg x factor (estimate 1.0)) Earlier: TODO
+status: DONE dd18cb4 ([MANUAL] 2026-12-22: both parts were verified on 2026-12-18; only this line was left open) Earlier: ASSIGNED b2f9833 (spec run: part a DONE 6b313db (REVIEW item 92, section 303 promoted); part b DONE dd18cb4 (REVIEW item 97, section 304 promoted, verify run 2026-12-18); the roadmap item is complete) Earlier: ASSIGNED 9d1dc32 (verify run: part a = REVIEW item 92, Benjamin; spec run 0520478: part a = Backlog 157 [READY], section 303: hitbox `reflect: <factor>` in projectileClashes (Harper's draft, rewritten: hitbox contact, not hurtbox); part b = Backlog 158 [READY], section 304: `absorb: <factor>` + projectile `absorbable`, heal by dmg x factor (estimate 1.0)) Earlier: TODO
 area: hit   deps: M2-ENG-03   size: S
 why: See M1-HIT-14: projectiles need reflect / absorb hitboxes.
 spec: As M1-HIT-14, built with the first projectile.
@@ -1554,7 +1554,7 @@ done when: as M1-ATK-16.
 ## M2 existing fighters: complete their kits
 
 ### M2-FTR-STICK Stick: complete kit
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: fighter   deps: M2-ENG-02   size: L
 why: Stick uses the base table with 3 unique arm poses at most. A full Melee-style character has about 30 distinct moves: jab 1/2/3, 3 tilts, dash attack, 3 smashes, 5 aerials, 4 specials (ground and air versions), grab, dash grab, pummel, 4 throws, 2 getup attacks, 2 ledge attacks, and 1 taunt (Melee has one per character).
 spec: Stick is the all-rounder (Mario-like). Kit:
@@ -1568,14 +1568,14 @@ Every move gets frame data that fits Stick's archetype (mid-speed, no extremes).
 done when: the golden table has every move. KO targets in the GDD hold. Pose test passes. CPU uses every move at least once in a 10-minute soak.
 
 ### M2-FTR-BRICK Brick: complete kit (heavy)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: fighter   deps: M2-FTR-STICK   size: L
 why: Brick has 3 unique moves.
 spec: Bowser/DK-like heavy without a carry throw (Golem has that). Slower everything (+2-4 frames startup), bigger damage (+20-30%), super armor on the fsmash startup frames 4-9 (absorbs hits under 12 damage without flinching: `armor: { frames, threshold }`, a new hitbox-receiver property). Fortress up-B (spinning on the ground, rises in the air). Shoulder charge side-B (current), ground pound down-B (current). Taunt: chest beat.
 done when: armor tests (a jab during fsmash frames 4-9 doesn't interrupt it, a 15-damage hit does). Golden table complete. KO targets hold.
 
 ### M2-FTR-ZIP Zip: complete kit (light/fast)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: fighter   deps: M2-FTR-STICK   size: L
 why: Zip has 3 unique moves.
 spec: Captain Falcon-meets-Sheik light fast character. A fast jab (rapid), fast tilts, a "knee" fair with a 2-frame sweet spot (frames 14-15 [verify Falcon's knee]) that's a strong KO move and weak otherwise. Up-B: a spinning rise (current), which grabs the ledge from far. Side-B: a fast dash-slash that goes through people (intangible frames 4-8). Down-B: a flip kick that bounces off the opponent (jumps again, like Falcon kick in air). Taunt: scarf flick.
@@ -1599,7 +1599,7 @@ spec: Weight 75. Gravity 1.4× Stick, fast-fall 1.5×, jumpsquat 3, initial dash
 done when: the general list plus: multishine with a scripted 1-frame-perfect input gives ≥ 5 shines per 60 frames; a shine reflects a dart at ×1.5 damage; waveshine (shine → jump → air dodge into the ground) moves ≥ 30 units after the shine; up-B travels in all 16 directions.
 
 ### M2-FTR-BLADE Blade (sword, tipper)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: fighter   deps: M2-ENG-09, M0-ATK-04   size: XL
 why: The swordsman archetype (Marth). Disjointed hitboxes (the sword hits without the body being hittable there) and a sweet spot at the tip.
 spec: Weight 87. Long, moderately floaty jump, good traction. Look: a straight sword (length 60) in the lead hand, a cape line from the neck.
@@ -1627,7 +1627,7 @@ spec: Weight 104. Floaty, slow fall, good air speed. Look: a chain coiled on the
 done when: the general list plus: the tether grab reaches 140 units; tether recovery succeeds from 120 units below and 100 out; a hogged ledge rejects the tether; the stored charge persists across 10 uses; a bomb jump gains ≥ 20 units height.
 
 ### M2-FTR-PUFF Puff (floaty, 5 jumps, Rest)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: fighter   deps: M1-HIT-04   size: XL
 why: The Jigglypuff archetype: extreme air mobility, very light, and a frame-1 KO move.
 spec: Weight 60. The lowest gravity, high air speed and air acceleration, 5 air jumps, each lower than the last. Look: a round body (large head circle with no separate head), short limbs.
@@ -1802,14 +1802,14 @@ spec: Battlefield → "Proving Grounds", Final Destination → "Last Stand" (pla
 done when: grep of the rendered DOM and canvas text (browser-check) finds no "Battlefield" or "Final Dest". Saved `settings.stage` still loads.
 
 ### M2-STG-02 "Story Heights" (Yoshi's Story layout)
-status: ASSIGNED b2f9833 (verify run 2026-12-18: part b DONE 2b2b0ab (REVIEW item 98, section 300 promoted); the roadmap item is complete) Earlier: ASSIGNED 3e8b061 (verify run 3e8b061: part a DONE 08f4747; part b = Backlog 154 [READY]) Earlier: ASSIGNED 80a6eb8 (spec run 54f7f28: part b = Backlog 154 [READY], section 300: Randall as item 66 sine motion data, a 4th soft platform beside the right edge, estimate; Harper's waypoint draft rewritten) Earlier: ASSIGNED 80a6eb8 (spec run: part a = REVIEW item 82 (Lucas, from Backlog 142, section 290); part b (Randall) = next for Harper) Earlier: TODO (spec run 3800224: part a = Backlog 142 [READY], section 290: flat Melee Yoshi's Story layout as STAGES.storyheights; done-when refined: Melee's blast zones give usmash -7 % (140 -> 130 %), so the test asks <= 0.95 x battlefield and fsmash below it; part b = Randall (Next for Harper 2); slopes after M2-STG-08) Earlier: TODO
+status: DONE 2b2b0ab ([MANUAL] 2026-12-22: both parts were verified on 2026-12-18; only this line was left open) Earlier: ASSIGNED b2f9833 (verify run 2026-12-18: part b DONE 2b2b0ab (REVIEW item 98, section 300 promoted); the roadmap item is complete) Earlier: ASSIGNED 3e8b061 (verify run 3e8b061: part a DONE 08f4747; part b = Backlog 154 [READY]) Earlier: ASSIGNED 80a6eb8 (spec run 54f7f28: part b = Backlog 154 [READY], section 300: Randall as item 66 sine motion data, a 4th soft platform beside the right edge, estimate; Harper's waypoint draft rewritten) Earlier: ASSIGNED 80a6eb8 (spec run: part a = REVIEW item 82 (Lucas, from Backlog 142, section 290); part b (Randall) = next for Harper) Earlier: TODO (spec run 3800224: part a = Backlog 142 [READY], section 290: flat Melee Yoshi's Story layout as STAGES.storyheights; done-when refined: Melee's blast zones give usmash -7 % (140 -> 130 %), so the test asks <= 0.95 x battlefield and fsmash below it; part b = Randall (Next for Harper 2); slopes after M2-STG-08) Earlier: TODO
 area: stage   deps: M2-STG-00   size: M
 why: A legal Melee stage: a small main stage with slanted edges, 3 platforms (the top one smaller), and a low ceiling blast zone, so up-KOs come early.
 spec: Main width ≈ 0.78× Battlefield's [verify ratio], slanted ends (slopes on the main surface near the edges, so the walls are not vertical: needs slope physics, see M2-STG-08). A cloud platform? Melee's Randall the cloud moves under the right edge on a timer: include a moving cloud platform (deterministic loop). Blast zones: smaller top and sides.
 done when: the general stage list plus: the cloud's position is a pure function of frame; usmash KO % on Story Heights is ≥ 15% lower than on Proving Grounds.
 
 ### M2-STG-03 "Dream Fields" (Dream Land layout)
-status: ASSIGNED b2f9833 (verify run 2026-12-18: part b DONE 5aa9f59 (REVIEW item 94, section 293 promoted); part c DONE 83a2916 (REVIEW item 95, section 296 promoted); the roadmap item is complete) Earlier: ASSIGNED 3800224 (verify run 2026-12-17: part a DONE 16e0c9b (section 286). Spec run: part a = REVIEW item 77 (Lucas, section 286); part b = Backlog 146 [READY] wind behind settings.hazards, section 293; part c = Backlog 147 [READY] the title "Hazards" button, section 296) Earlier: TODO (spec run c188536: part a = Backlog 139 [READY], section 286: the layout as STAGES.dreamfields data (Melee Dream Land numbers, SmashWiki); done-when refined: Melee's blast zones give usmash +14 % (measured 140 -> 160 %), so the test asks usmash >= 1.1 x battlefield, fsmash >= battlefield; part b = wind behind settings.hazards (Next for Harper 4))
+status: DONE 83a2916 ([MANUAL] 2026-12-22: all three parts were verified on 2026-12-18; only this line was left open) Earlier: ASSIGNED b2f9833 (verify run 2026-12-18: part b DONE 5aa9f59 (REVIEW item 94, section 293 promoted); part c DONE 83a2916 (REVIEW item 95, section 296 promoted); the roadmap item is complete) Earlier: ASSIGNED 3800224 (verify run 2026-12-17: part a DONE 16e0c9b (section 286). Spec run: part a = REVIEW item 77 (Lucas, section 286); part b = Backlog 146 [READY] wind behind settings.hazards, section 293; part c = Backlog 147 [READY] the title "Hazards" button, section 296) Earlier: TODO (spec run c188536: part a = Backlog 139 [READY], section 286: the layout as STAGES.dreamfields data (Melee Dream Land numbers, SmashWiki); done-when refined: Melee's blast zones give usmash +14 % (measured 140 -> 160 %), so the test asks usmash >= 1.1 x battlefield, fsmash >= battlefield; part b = wind behind settings.hazards (Next for Harper 4))
 area: stage   deps: M2-STG-00   size: M
 why: A legal Melee stage: big, high platforms, and the biggest blast zones (long matches). A wind hazard (Whispy blowing) is a non-competitive toggle.
 spec: Main ≈ 1.1× Battlefield, platforms higher than Battlefield's, blast zones about 25% larger. Optional wind (stage hazards toggle): every 20 s a 4 s wind pushes everyone 1.2 units per frame horizontally.
@@ -1891,103 +1891,103 @@ done when: browser-check at all sizes. The setting persists.
 Each item below is a separate roadmap item. Shared done when: spawn, pickup, use or throw, a damage test, a pose for holding it, an SFX and a visual effect, distinct silhouette (G5), and a fuzz run with only that item at Very High.
 
 #### M2-ITM-02 Crate (container)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00   size: S
 spec: A heavy box that can be thrown (slow, 12 damage). Breaking it (with attacks, 15 HP, or a hard throw) releases 1-3 random items. 1/12 chance it explodes when broken (Melee crate behaviour [verify]).
 done when: shared list plus: break releases items; the explosion chance is 1/12 ± 3% over 1200 seeded trials.
 
 #### M2-ITM-03 Capsule (small container)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00   size: S
 spec: A small throwable that opens on landing or contact, releasing one item. 1/8 chance it explodes [verify].
 done when: shared list.
 
 #### M2-ITM-04 Bat (melee weapon, home-run bat)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00   size: S
 spec: While held, A moves use the bat (swing reach +40). The bat's fsmash is a huge KO move (KOs at ~20% [verify Melee home-run bat]) with a long startup. Throwing it does 8 damage. Used by the Home-Run Contest (M3-MODE-04).
 done when: shared list plus: bat fsmash KOs Stick at centre at ≤ 30%.
 
 #### M2-ITM-05 Beam sword (melee weapon, long reach)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00, M2-ENG-09   size: S
 spec: A glowing blade item: A moves become sword swings with reach +60 and +4 damage. Its length grows with the strength of the swing (tilt/smash).
 done when: shared list.
 
 #### M2-ITM-06 Fan (melee weapon, fast weak)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00   size: S
 spec: A fan that makes A attacks very fast (startup 2) and very weak (2 damage) with high shield damage. Melee's fan infinites were a known issue: limit to 4 hits in a row on a shielding opponent, then the shield pushback separates them.
 done when: shared list plus: the 4-hit shield limit test.
 
 #### M2-ITM-07 Bomb (throwable explosive)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00   size: S
 spec: A bob-omb-style bomb that explodes on hard contact (20 damage, a large radius, strong KB). If left on the ground for 6 s it starts walking and explodes on anyone it touches, or after another 5 s.
 done when: shared list plus: the walk timer and the explosion on contact.
 
 #### M2-ITM-08 Motion mine (trap)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00   size: S
 spec: A throwable that sticks to surfaces, arms after 60 frames, and explodes when any player (including the thrower) comes within 30 units (18 damage).
 done when: shared list plus: arming delay and the trigger radius.
 
 #### M2-ITM-09 Slingshot (shooter, no guns)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00, M2-ENG-03   size: S
 spec: Shoots pebbles (3 damage, flinch) with A, 12 shots. A shot is a projectile with gravity (not hitscan). Empty: throw it (4 damage).
 done when: shared list plus: shot count and pebble arc.
 
 #### M2-ITM-10 Shell (bouncing projectile)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00, M2-ENG-03   size: S
 spec: Thrown, it slides along the ground and bounces off walls, hitting anyone repeatedly (7 damage). Jumping on it stops it (Melee green shell behaviour).
 done when: shared list plus: the wall bounce and the stomp stop.
 
 #### M2-ITM-11 Food (healing)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00   size: S
 spec: Several small food items that heal 5-15% on pickup (picked up by walking over, or A). Not throwable.
 done when: shared list plus: heal amount; percent never below 0.
 
 #### M2-ITM-12 Heart (big heal)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00   size: S
 spec: Heals 100%. Rare (spawn weight 1/4 of normal).
 done when: shared list.
 
 #### M2-ITM-13 Star (invincibility)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00, M1-HIT-06   size: S
 spec: Bounces around the stage. Touching it = 10 s of invincibility (rainbow body colour cycle, plus a pattern for colourblind players), with no other change.
 done when: shared list plus: 600 frames of invincibility; attacks hit the invincible player with hitlag only.
 
 #### M2-ITM-14 Growth mushroom (size up)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00   size: M
 spec: The player grows ×1.5 for 15 s: hurtbox and hitboxes ×1.5, damage ×1.2, weight ×1.5, speed ×0.9. A hit by another mushroom while big reverts it.
 done when: shared list plus: the scale factor on hurtbox and hitboxes; the timer.
 
 #### M2-ITM-15 Shrink mushroom (size down)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-14   size: S
 spec: The player shrinks ×0.6 for 15 s: damage ×0.7, weight ×0.6. Touching it makes the toucher small. Hit by a growth mushroom = normal again.
 done when: shared list.
 
 #### M2-ITM-16 Feather (extra jumps)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00   size: S
 spec: Held passively, it gives 3 extra air jumps until it's thrown or used up.
 done when: shared list plus: the jump count.
 
 #### M2-ITM-17 Warp ball (assist summon)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: item   deps: M2-ITM-00   size: M
 spec: The Poké Ball archetype: thrown, it opens on landing and releases one of 4 creature hazards that act for 6-10 s: a fire spitter (stationary, shoots fireballs), a bouncer (bounces around and hits), a freezer (a slow homing freeze cloud), a sleeper (a sleep aura). Each creature is attributed to the thrower and never hits the thrower or their team.
 done when: shared list plus: each creature's behaviour with a frame-pure decision path; it never hits its owner.
 
 ### M2-ITM-18 Item balance and CPU item use
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: cpu   deps: all M2-ITM items, M1-CPU-01   size: M
 why: CPUs must pick up and use items or they will be easy to beat in item matches.
 spec: CPU level ≥ 3 picks up items within 200 units, uses weapons, throws throwables at the opponent, avoids mines and walking bombs, goes for heals at > 80%.
@@ -1996,7 +1996,7 @@ done when: tests per item category: CPU picks up and uses it in ≥ 60% of scrip
 ## M2 cosmetics
 
 ### M2-COS-01 6 colour alts per fighter
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: art   deps: M2-ENG-02   size: M
 why: Owner decision 15.
 spec: Each fighter has 6 alts: a body colour, a line colour, and an accessory colour (scarf, cape, sword...). Alts must keep the player-colour readability (the player indicator above the head and the team colour outline stay). Choose them on the character select screen with a button (X/Y on pad, a tap on touch).
@@ -2020,31 +2020,31 @@ done when: browser-check: each fighter's poses render on the results screen.
 The generic CPU (M1-CPU-*) plays every fighter badly in fighter-specific ways. Each fighter gets one CPU item, done after the fighter's kit item. Shared done when: in a 10-minute level-9 soak vs a level-9 Stick, the CPU uses each special at least 5 times; its self-destruct rate is < 2%; it recovers from ≥ 100/108 spots below the lip on Proving Grounds (as the current stage-body test), using the fighter's real recovery.
 
 ### M2-CPU-STICK Stick CPU
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: cpu   deps: M2-FTR-STICK, M1-CPU-07   size: S
 spec: Combo routes: dthrow → uair (0-40%), dthrow → fair (40-80%), up-tilt chains on fast-fallers. Edgeguard with fair meteor (frames 8-9) at level ≥ 8.
 done when: the shared list plus: fair meteor attempts against a recovering opponent at level 9 ≥ 20% of edgeguards.
 
 ### M2-CPU-BRICK Brick CPU
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: cpu   deps: M2-FTR-BRICK   size: S
 spec: Uses fsmash armor to trade through jabs (start fsmash when the opponent is in jab range). Fortress up-B out of shield.
 done when: the shared list plus: armored fsmash through a jab in ≥ 50% of scripted jab pressure situations at level 9.
 
 ### M2-CPU-ZIP Zip CPU
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: cpu   deps: M2-FTR-ZIP   size: S
 spec: Goes for the knee (fair sweet spot) as a KO move at > 70%; uses side-B to pass through and punish shields.
 done when: the shared list plus: knee sweet spot hits ≥ 30% of fair hits at level 9 when the opponent is above 70%.
 
 ### M2-CPU-VOLT Volt CPU
-status: TODO ([MANUAL] 7d45cb8: darts at range, shine up close and against projectiles, bolt dash, up-smash finisher and the launch aimed at the ledge work through the kit's `cpu` dice; left: short-hop darts, shine out of shield, waveshine combos, the shared list)
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO ([MANUAL] 7d45cb8: darts at range, shine up close and against projectiles, bolt dash, up-smash finisher and the launch aimed at the ledge work through the kit's `cpu` dice; left: short-hop darts, shine out of shield, waveshine combos, the shared list)
 area: cpu   deps: M2-FTR-VOLT, M1-CPU-04   size: M
 spec: Short-hop dart pressure at range, shine out of shield at level ≥ 7, waveshine combos at level ≥ 9, multishine never (it's a style trick, not a strong option), up-B angled to the ledge (not to the stage top) when recovering low.
 done when: the shared list plus: shine OoS in ≥ 40% of blocked-attack situations at level 9.
 
 ### M2-CPU-BLADE Blade CPU
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: cpu   deps: M2-FTR-BLADE   size: S
 spec: Spaces fair at tipper range (keeps the opponent at the sword tip distance), uses counter on reads (only when the opponent is mid-startup), chaingrabs fast-fallers with fthrow at level ≥ 8.
 done when: the shared list plus: ≥ 40% of Blade's fair hits at level 9 are tippers.
@@ -2056,7 +2056,7 @@ spec: Charges neutral-B at a distance, uses the tether to recover low, avoids te
 done when: the shared list plus: the tether is used in ≥ 50% of low recoveries.
 
 ### M2-CPU-PUFF Puff CPU
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: cpu   deps: M2-FTR-PUFF   size: S
 spec: Bair walls, Rest only as a confirmed punish (after an uthrow or out of a dair at low %) or a read at level 10; never Rest whiffs below level 5.
 done when: the shared list plus: Rest whiff rate (no hit) ≤ 20% at level 9.
@@ -2133,7 +2133,7 @@ spec: Each fighter has a B-move colour (from a set of 16 that are all far from w
 done when: a colour distance test (each B colour vs white ΔE > 30).
 
 ### M2-ART-FTR-03 Weapon swing readability
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: art   deps: M2-ENG-09   size: S
 spec: Sword, staff and chain swings draw an arc trail along the weapon tip for active frames only (so players can learn the active window from the visual), and a lighter, thinner arc for startup frames.
 done when: render tests for active vs startup trails.
@@ -2573,7 +2573,7 @@ spec: Each fighter has an icon (head silhouette) and a portrait (a bigger pose),
 done when: browser-check: 16 icons render, none identical.
 
 ### M3-ART-06 Taunts
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: art   deps: M2 fighters   size: M
 why: Melee has one taunt per fighter (D-pad up).
 spec: One taunt per fighter (45-90 frames, cancelable by nothing, punishable). Input: D-pad up on pad, `T` on keyboard, a hidden touch gesture (two-finger tap) or none on touch.
