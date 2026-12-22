@@ -1,3 +1,8 @@
+## 2026-12-22T10:22:27-06:00 [IMPLEMENT] M2-STG-07c
+- Added motion to Train Top side car bodies and carried ledge-hangers with moving solid bodies
+- TODO: M2-STG-07c: Train Top's side cars drift; solid bodies can move (section 407)
+- Deviation: none
+
 ## 2026-12-22T10:19:59-06:00 [IMPLEMENT] M2-ENG-01al
 - Moved SNAP_RING, MAX_STEPS_PER_FRAME to src/data/const.js and SAVESTATE_KEYS to src/data/training.js; updated imports and replaced declarations with comments
 - TODO: M2-ENG-01al: SNAP_RING and MAX_STEPS_PER_FRAME join src/data/const.js, SAVESTATE_KEYS joins src/data/training.js (goldens 229fd8fcdf114dd5 / 5940debe70f2ab46)
