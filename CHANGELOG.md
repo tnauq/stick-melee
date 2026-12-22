@@ -1,3 +1,8 @@
+## 2026-12-22T07:34:03-06:00 [IMPLEMENT] M2-ENG-01ae
+- Moved UPPER_ARM/FOREARM and THIGH/SHIN constants to src/data/arms.js and src/data/legs.js with imports
+- TODO: M2-ENG-01ae: limb lengths in modules (goldens match)
+- Deviation: none
+
 ## 2026-12-22T07:00:19-06:00 [MANUAL] M2-FTR-BLADE the fifth fighter, complete kits for Stick, Brick and Zip, CPUs that play their own kit (Claude, at the owner's request)
 - **M2-FTR-BLADE, M2-ENG-09, M2-ART-FTR-03:** src/fighters/blade.js, look `cape`, a sword that carries its hitboxes: the drawn tip is the tip circle on every active frame. Tip hits beat blade hits (forward smash 20 / 14, forward air 13 / 9, down tilt 10 / 8), shield breaker (hold B), 4-cut combo steered with the stick, rising slash, counter. The swing trail is thin and pale outside the active frames. 41 new golden entries. Sections 398, 400.
 - **M2-FTR-STICK / -BRICK / -ZIP:** every move is its own now (angled forward tilts and smashes, Stick's sex-kick nair and forward-air meteor, Brick's smash armour and fortress, Zip's knee, dash slash and flip kick). The approved reference numbers of the clean hits are unchanged. Sections 395-397; about 15 older checks read each fighter's own numbers instead of the shared table.
