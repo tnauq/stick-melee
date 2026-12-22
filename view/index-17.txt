@@ -104,7 +104,7 @@ bindButton('jbtn', () => { touch.jump = true; }, () => { touch.jump = false; });
 
 canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });
 
-const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight','Numpad0','Numpad1','Numpad2','Numpad3','Comma','Period','Slash','Semicolon','AltLeft','AltRight']);
+// M2-ENG-01ah: GAME_KEYS lives in src/data/input.js
 document.addEventListener('keydown', e => {
   SFX.unlock(); MUSIC.unlock();
   if (controlsOpen) {

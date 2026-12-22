@@ -1,3 +1,4 @@
+let particles = [];
 let shake = 0;
 let matchState = "playing";
 let suddenDeathOn = false;
@@ -22,7 +23,7 @@ const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { 
 let frame = 0;
 // Touch button state (written by touch handlers, read once per frame by sampleP1Input)
 const touch = { shield: false, attack: false, special: false, grab: false, jump: false, attackQueued: false, specialQueued: false, cstickQ: null, cstickHold: null };
-const TOUCH_BUFFER = 3;
+// M2-ENG-01ah: TOUCH_BUFFER lives in src/data/input.js
 
 function resize() {
   const vv = window.visualViewport;

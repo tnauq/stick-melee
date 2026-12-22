@@ -184,6 +184,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   </div>
 </div>
 <script type="module">
+import { TOUCH_BUFFER, GAME_KEYS } from './src/data/input.js';
 import { SNAP_RING, MAX_STEPS_PER_FRAME } from './src/data/const.js';
 import { SAVESTATE_KEYS } from './src/data/training.js';
 import { UPPER_ARM, FOREARM } from './src/data/arms.js';
@@ -247,4 +248,3 @@ let joyActive = false;
 let joyId = null;
 let joyOrigin = { x: 0, y: 0 };
 let joyDx = 0, joyDy = 0;
-let particles = [];
