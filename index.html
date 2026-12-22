@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { BIND_ACTIONS, BIND_SETS, BIND_SET_NAMES, PAD_BIND_ACTIONS } from './src/data/input.js';
 import { MOONWALK_ACCEL, MOONWALK_CAP, MOONWALK_MAX, STAGE_DEPTH, BODY_HALF_W, WALL_BOUNCE, SLOPE_SNAP, SQUAT_FRAMES, STANDUP_FRAMES, HEAVY_HOLD, DJ_CANCEL } from './src/data/const.js';
 import { PROJ_MAX, PROJ_BOUNCE, POWERSHIELD_REFLECT, DASH_ATK_SPEED, LEDGE_HANG_MAX, LEDGE_SLOW_EXTRA, LEDGE_INV, LEDGE_REGRAB_LOCK, CLANK_RANGE } from './src/data/const.js';
 import { SHIELD_MAX, SHIELD_DRAIN, SHIELD_REGEN, SHIELD_DMG_MULT, POWERSHIELD_FRAMES, RELEASE_PUSH, WAVELAND_SIDE, RESPAWN_INVINCIBLE, PUMMEL_DMG, SHIELD_LIGHT_PRESS, SHIELD_TILT, AIR_RELEASE_VX, AIR_RELEASE_VY, LCANCEL_WINDOW, TECH_WINDOW, CHARGE_MAX, CHARGE_HOLD, CHARGE_BONUS, ROLL_DIST } from './src/data/const.js';
@@ -1257,7 +1258,7 @@ const inState = [mkInState(), mkInState()];
 // Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
 // M2-ENG-01i: the keyboard maps (KEYMAP_1P, KEYMAPS_2P) live in src/data/input.js
 function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
-const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'lightShield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown', 'mod'];
+// M2-ENG-01aa: BIND_ACTIONS lives in src/data/input.js
 function activeKeymap(set) {
   const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
   const out = Object.assign({}, base);
@@ -1276,7 +1277,7 @@ function bindingConflicts(set) {
   for (const k in byKey) if (byKey[k].length > 1) conflicts.push(k + ': ' + byKey[k].join(' / '));
   return conflicts;
 }
-const BIND_SETS = ['1p', '2p0', '2p1', 'pad'], BIND_SET_NAMES = { '1p': '1P keyboard', '2p0': 'P1 (2P)', '2p1': 'P2 (2P)', pad: 'Pad' }; let bindSet = '1p', bindCapture = null, controlsOpen = false;
+let bindSet = '1p', bindCapture = null, controlsOpen = false;   // M2-ENG-01aa: BIND_SETS and BIND_SET_NAMES live in src/data/input.js
 function refreshControls() {
   $('c-set').textContent = 'Set: ' + BIND_SET_NAMES[bindSet];
   for (const a of BIND_ACTIONS) {
@@ -2068,7 +2069,7 @@ const settings = Object.assign({}, SETTINGS_DEFAULTS);
 // Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
 // M2-ENG-01i: PAD_LAYOUTS lives in src/data/input.js
 const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);
-const PAD_BIND_ACTIONS = ['attack', 'special', 'jump', 'grab'];   // M1-INP-02c: pad actions a player can rebind (standard-mapping button indices)
+// M2-ENG-01aa: PAD_BIND_ACTIONS lives in src/data/input.js
 function activePadMap() { const out = Object.assign({}, padLayout()), b = settings.bindings && settings.bindings.pad; if (b) for (const a of PAD_BIND_ACTIONS) if (Array.isArray(b[a])) out[a] = b[a]; return out; }   // the layout with settings.bindings.pad applied
 function sanitizeSettings(raw) {
   const out = Object.assign({}, SETTINGS_DEFAULTS);

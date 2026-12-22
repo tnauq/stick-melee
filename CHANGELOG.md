@@ -1,3 +1,8 @@
+## 2026-12-21T18:22:22-06:00 [IMPLEMENT] M2-ENG-01aa
+- moved BIND_ACTIONS, BIND_SETS, BIND_SET_NAMES, PAD_BIND_ACTIONS to src/data/input.js
+- TODO: M2-ENG-01aa: the binding lists join src/data/input.js
+- Deviation: none
+
 ## 2026-12-21T16:40:00-06:00 [REVIEW] verify run, reviewed d130825
 - Health OK (REVIEWER=1 check.sh, index.html + src/ 3919 lines, no violations); tests 938/938, TODO 0/13 after promotion.
 - VERIFIED: M2-ENG-01ab (bada5b8, golden 670909993868c334) and M2-MECH-01c (6a6909e, crawl measured: range 25.78, drop 24, tilt 24, headY -36); both promoted to check(), pass-order lines dropped, ROADMAP M2-MECH-01 DONE 6a6909e.
