@@ -10619,6 +10619,14 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-UI-04 (pause off)', 'with Pause switched off in the rules one press only says so, a second within 2 seconds pauses; with it on one press pauses', o => o.pause === 'playing,true,paused,playing,playing,paused');
 }
 
+// ---------- 410. A move on the very first update of a match (Volt and Puff: down + B held while the countdown ended froze the game; owner session 2026-12-22) ----------
+{
+  const bad = []; const g = boot(1280, 720, { noStart: true, realKeys: true });
+  for (const f of Object.keys(g.FIGHTERS)) {
+    for (const mv of Object.keys(g.attacks)) { g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', stage: 'fd' } }); try { g.startAttack(g.players[0], mv); g.players[0].attackFrame = Math.max(1, g.attacks[mv].startup | 0); steps(g, 3); } catch (e) { bad.push(f + ' ' + mv); } }
+    g.startMatch({ countdown: 2, settings: { p1: f, p2: 'stick', stage: 'fd' } }); g.rawKeys.KeyS = g.rawKeys.KeyK = true; try { steps(g, 20); } catch (e) { bad.push(f + ' down + B'); } g.rawKeys.KeyS = g.rawKeys.KeyK = false;
+  }
+  check('M1-ATK (first update): every move of every fighter may be active on the first update of a match, before the first pose exists; down + B held through GO! works', bad.length === 0, bad.join(', '));
 // ---------- 411. ROADMAP M3-MODE-04 Home-Run Contest, and the solo framework behind it (owner session 2026-12-22) ----------
 {
   const store = {}, oldLS = globalThis.localStorage; globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
