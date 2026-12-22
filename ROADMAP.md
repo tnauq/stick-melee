@@ -2165,14 +2165,14 @@ These are starting ranges for the low time-to-kill pillar (Stick's fsmash target
 ## M3 engine: N players
 
 ### M3-ENG-01 Generalise to N players (up to 4)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE d67bc6d ([MANUAL] owner session 2026-12-22: section 406; started before M2-ENG-01 closed, see CHANGELOG; body push does not exist in the game and was not added; handicap = M3-RULE-07)
 area: eng   deps: M1-CPU-01, M1-ATK-10, M2-ENG-01   size: XL
 why: Owner decision 5. The code assumes 2 players: `players[0]`/`players[1]`, `p1`/`p2`, `op` = the other player, `isTwoP()`, the HUD for 2, spawn points for 2, game over "P1 WINS!".
 spec: `players` has 1-4 entries (plus partner bodies). Every pairwise check (hits, grabs, ledge occupancy, body push) loops over all pairs in a fixed order (by slot index, for determinism). "The opponent" becomes "the target" for CPUs and the "nearest" for things like throws. Per-slot: type (human keyboard 1/2, pad n, touch, CPU, off), fighter, alt, team, handicap. Body push between overlapping players is pairwise.
 done when: a 4-player fuzz (5000 frames, all CPUs, rendering) is clean (it becomes a G2 check); a 3-player match ends correctly when 2 are out; hit order is independent of slot order (the trade test with 4 players).
 
 ### M3-ENG-02 Dynamic camera
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE d67bc6d ([MANUAL] owner session 2026-12-22: src/render/camera.js, sections 379 and 406; margins and closest zoom differ from the spec on purpose, see FOLLOW)
 area: eng   deps: M3-ENG-01, M2-STG-00   size: L
 why: The camera is fixed (`VIEW`). With 4 players and bigger stages, the camera must zoom and pan to keep everyone in view (Melee style), within the stage's camera bounds.
 spec: The camera target = the bounding box of all living players (plus a margin of 120 units, and a minimum view size of 900×506). Smoothed (critically damped, 8 frames). Clamped to the stage's camera bounds. Offscreen players get a magnifier bubble at the edge (Melee style), showing them at small scale with an arrow. The camera is presentation only: the sim never reads it (determinism).
@@ -2180,21 +2180,21 @@ done when: tests: with players far apart the view contains all of them; the magn
 phone: at 667x375 the minimum view size keeps fighters at least 28 px tall (measured in browser-check).
 
 ### M3-ENG-03 HUD for 4 players
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE d67bc6d ([MANUAL] owner session 2026-12-22: section 406 and browser-check; plates at the top, name instead of an icon; stamina HP comes with M3-RULE-03)
 area: hud   deps: M3-ENG-01   size: M
 why: The HUD shows 2 percents and stocks.
 spec: 4 HUD slots along the bottom, each with fighter icon, percent (colour by damage), stocks (icons up to 5, then "×n"), player tag or "CPU n", team colour. Touch layout leaves the HUD visible (no overlap with touch buttons at all sizes). Stamina mode shows HP instead of percent.
 done when: browser-check at all 6 sizes with 4 players: no HUD element overlaps a touch control or another HUD element.
 
 ### M3-ENG-04 Player indicators and team colours
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE d67bc6d ([MANUAL] owner session 2026-12-22: section 406)
 area: hud   deps: M3-ENG-01, M3-A11Y-01   size: S
 why: With 4 players and alts, players need a "P1"/"CPU" marker above the head and team outlines.
 spec: A small triangle with the player number above each fighter (colour from the colourblind-safe palette plus a shape per slot: circle, square, triangle, diamond). In teams, outline colour = team colour.
 done when: render test: every player has an indicator; shapes differ per slot.
 
 ### M3-ENG-07 Thrown players hit bystanders (from M1-GRAB-05, owner decision 34c)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE d67bc6d ([MANUAL] owner session 2026-12-22: section 406)
 area: grab   deps: M0-GRAB-03, M3-ENG-01   size: S
 why: See M1-GRAB-05: in free-for-all a thrown player who hits a bystander damages them.
 spec: As M1-GRAB-05 (thrown body hitbox, 0.5 x throw damage, 10 frames after release, hits anyone but the thrower and the victim; logged estimate).
@@ -2287,7 +2287,7 @@ spec: `ledgeGrabLimit` (off / 30-120, Competitive 60). At time-out the counts de
 done when: test: at time-out the player with 61 grabs loses despite more stocks.
 
 ### M3-RULE-06 Teams and friendly fire
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (engine DONE d67bc6d, section 406; left: the buttons, with M3-UI-01; Claude builds it; not for the lanes) Earlier: TODO
 area: rules   deps: M3-ENG-01, M3-ENG-04   size: M
 why: Melee doubles.
 spec: 2 or more teams (red, blue, green, with colourblind shapes). Friendly fire on/off (Competitive doubles: on). With friendly fire off, teammates' hitboxes pass through each other. Stock sharing: a KO'd player with no stocks can take one of a teammate's stocks by pressing Start (Melee behaviour [verify the exact input]).
@@ -2477,7 +2477,7 @@ done when: tests: frame advance moves exactly one frame; loadstate restores an i
 ## M3 accessibility (owner decision 14)
 
 ### M3-A11Y-01 Colourblind-safe palette and shapes
-status: TODO
+status: TODO (part a DONE d67bc6d: the four colours and shapes, section 406; left: blood colour option, high-contrast outlines)
 area: a11y   deps: M0-A11Y-01, M3-ENG-04   size: M
 spec: Player colours from a colourblind-safe 4-colour palette (e.g. Okabe-Ito based: blue, orange, green, pink), each paired with a shape marker (circle, square, triangle, diamond) above the head and in the HUD. Team colours too. Blood colour option (red, dark, off). A "high contrast" setting draws fighter outlines thicker with a dark border.
 done when: a colour-difference test under 3 simulated colour-vision types gives ΔE > 20 between every pair of player colours.
