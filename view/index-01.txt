@@ -150,7 +150,7 @@ import { linColor } from './src/render/mesh.js';
 import { CRANE_LEAD } from './src/render/scenes.js';
 import { itemPose, itemIcon, propTint, ITEM_GLOW } from './src/render/props.js';
 import { followTarget, followStep, fitHeight } from './src/render/camera.js';
-import { drawFighter, drawHead, ribbonStep, ribbonDraw, drawBurst, INK, CLOTH } from './src/render/fighters.js';
+import { drawFighter, drawHead, ribbonStep, ribbonDraw, drawBurst, drawShine, drawDart, INK, CLOTH } from './src/render/fighters.js';
 import { surfaceY, arenaForm, arenaWarn } from './src/sim/stage.js';
 import { START_STOCKS, TIME_LIMIT } from './src/data/const.js';
 import { WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax, airAccel } from './src/data/const.js';
@@ -175,6 +175,9 @@ import { GROUND_STANCE, AIR_LEGS } from './src/data/legs.js';
 import { KEYMAP_1P, KEYMAPS_2P, PAD_LAYOUTS } from './src/data/input.js';
 import { ARM_POSES, ATTACK_ARMS } from './src/data/arms.js';
 import { FIGHTERS } from './src/data/fighters.js';
+import { VOLT } from './src/fighters/volt.js';
+import { kitMove, kitBoxes, boxLive, poseAt } from './src/sim/kit.js';
+import { SPECIALS, SPECIAL_DEFAULT } from './src/sim/specials.js';
 import { HITBOXES } from './src/data/hitboxes.js';
 import { attacks } from './src/data/attacks.js';
 import { STAGES } from './src/data/stages.js';
@@ -225,6 +228,7 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 100));
 // M2-ENG-01ab: MOONWALK_ACCEL, MOONWALK_CAP and MOONWALK_MAX live in src/data/const.js
 // M2-ENG-01ad: airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax and airAccel live in src/data/const.js
 // M2-ENG-01c: the fighter data (FIGHTERS) lives in src/data/fighters.js
+FIGHTERS.volt = VOLT;   // M2-ENG-02: every new fighter is one file in src/fighters/, added here (order = the title's cycle)
 const FIGHTER_KEYS = Object.keys(FIGHTERS);
 function setFighter(p, key) { p.fighter = key; p.s = FIGHTERS[key]; }
 // Camera: fixed view of the world, scaled to fit the screen (letterboxed)

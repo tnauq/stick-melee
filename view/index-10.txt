@@ -4,10 +4,10 @@ function clankCheck() {
       const a = players[i], b = players[j];
       const getBoxes = (q) => {
         if (!(q.stocks > 0 && q.hitstop === 0 && q.onGround && !q.attackAir && q.attackType)) return [];
-        const hbs = activeHitboxes(q);
-        return hbs.map((box, k) => {
-          const data = atkData(q, attacks[q.attackType].hitboxes[k]);
-          if (data.grab) return null;
+        const hbs = activeHitboxes(q), defs = moveBoxes(q);
+        return hbs.map(box => {
+          const data = atkData(q, defs[box.k]);
+          if (data.grab || defs[box.k].noHit) return null;
           return Object.assign({}, box, { dmg: data.dmg || 0 });
         }).filter(Boolean);
       };
@@ -130,32 +130,23 @@ function simStep() {
       const total = atk.startup + atk.active + atk.recovery;
       const frame = p.attackFrame;
       // Movement effects of specials
-      if (p.attackType === 'uspecial' && frame === atk.startup + 1) {
-        p.vy = -atk.rise; p.vx = (p.input ? p.input.stickX : 0) * 4; p.onGround = false; p.fastFalling = false;
-      }
-      if (p.attackType === 'dspecial' && frame === atk.startup + 1 && !p.onGround) { p.vy = atk.stomp; p.fastFalling = false; }
       if (p.attackType === 'ftilt' && p.onGround && frame <= atk.startup) p.vx = p.facing * STEP_IN;
       // B-move effects (pink energy) so specials read differently from normals
       if (SPECIAL_MOVES.has(p.attackType) && p.hand) {
         if (frame % 2 === 0 && frame <= atk.startup + atk.active) emit('particles', p.hand.x, p.hand.y, 1, 0, [SPECIAL_COLOR, '#ffd6f5']);
-        if (p.attackType === 'nspecial' && frame === atk.startup + 1) emit('fx', 'ring', p.hand.x, p.hand.y, { dur: 14, color: SPECIAL_COLOR, r: p.heavy ? 55 : 40 });
-        if (p.attackType === 'sspecial' && frame > atk.startup && frame <= atk.startup + atk.active) emit('fx', 'streak', p.x, p.y - 25, { dur: 8, color: SPECIAL_COLOR, dir: p.facing });
-        if (p.attackType === 'uspecial' && frame > atk.startup && frame <= atk.startup + 12) emit('particles', p.x, p.y + 30, 2, 0, [SPECIAL_COLOR, '#ffd6f5', '#fff']);
-        if (p.attackType === 'dspecial' && frame === atk.startup + 1 && p.onGround) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: SPECIAL_COLOR, r: atk.shockR || 70 });
-        if (p.attackType === 'dspecial' && !p.onGround && frame > atk.startup) emit('fx', 'vstreak', p.x, p.y - 40, { dur: 6, color: SPECIAL_COLOR });
       }
+      { const B = specialOf(p); if (B && B.onFrame) B.onFrame(p, frame, atk, simApi); }   // M2-ENG-02: what a special does (src/sim/specials.js)
       if (frame > atk.startup && frame <= atk.startup + atk.active) {
-        if (p.attackType === 'sspecial') p.vx = p.facing * atk.selfVel;
         if (p.attackType === 'ftilt' && p.onGround) p.vx = p.facing * STEP_IN;           // directional attack steps in for reach
         if (p.attackType === 'fsmash' && p.onGround && p.stepIn) p.vx = p.facing * STEP_IN * 0.7;
-        const grp = (atk.rehit || []).filter(f => frame >= f).length;
-        const hbs = attacks[p.attackType].hitboxes || []; p.hitSnap = { type: p.attackType, grp, list: activeHitboxes(p), hbs, ahs: hbs.map(hb => atkData(p, hb)), dsGround: p.attackType === 'dspecial' && p.onGround };   // M1-EDGE-12: this frame's circles, tested after every player has stepped
+        const shift = heavyShift(p, atk), grp = (atk.rehit || []).filter(f => frame >= f + shift).length;
+        const defs = moveBoxes(p), list = activeHitboxes(p).filter(h => !defs[h.k].noHit), hbs = list.map(h => defs[h.k]); p.hitSnap = { type: p.attackType, grp, list, hbs, ahs: hbs.map(hb => atkData(p, hb)), dsGround: p.attackType === 'dspecial' && p.onGround };   // M1-EDGE-12: this frame's circles, tested after every player has stepped
       }
-      p.hbPrev = { type: p.attackType, frame: frame, list: activeHitboxes(p).map(h => ({ x: h.x, y: h.y })) };
+      p.hbPrev = { type: p.attackType, frame: frame, list: activeHitboxes(p).map(h => ({ x: h.x, y: h.y, k: h.k })) };
       if (atk.turnOn && frame === atk.turnOn) p.facing = -p.facing;
       p.attackFrame++;
       if (p.attackFrame > total) {
-        if (p.attackType === 'uspecial' && !p.onGround) p.helpless = true;
+        if ((atk.helpless === undefined ? p.attackType === 'uspecial' : atk.helpless) && !p.onGround) p.helpless = true;
         endAttack(p);
       }
     }
@@ -290,7 +281,7 @@ function simStep() {
         if (!targetOK(hb.targets ? { targets: hb.targets } : ah, op)) return;
         if (ah.grab) { if (!(op.invincible > 0) && !op.ledge) commandGrab(p, op); p.hitThisMove = true; return; }
         const ang = s.dsGround ? (ah.groundAngle != null ? ah.groundAngle : ah.angle) : ah.angle;
-        queueHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, move: s.type, setKB: ah.setKB, poke: shieldPoked(op, s.list[ci]) });
+        queueHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, effect: ah.effect, move: s.type, setKB: ah.setKB, poke: shieldPoked(op, s.list[ci]) });
         if (!p.hitLog) p.hitLog = {};
         p.hitLog[key] = true;
         p.hitThisMove = true;
@@ -301,7 +292,7 @@ function simStep() {
   projectileClashes();   // M2-ENG-03f: projectile vs melee hitboxes, after projectile vs projectile
   projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied
   hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits
-  for (const e of hitEvents.splice(0)) applyHit(e.attacker, e.victim, ...e.rest);   // M1-ATK-10: every hit of this update lands, whatever the slot order
+  for (const e of hitEvents.splice(0)) { applyHit(e.attacker, e.victim, ...e.rest); const o = e.rest[4], B = o && o.move && e.attacker.attackType === o.move && specialOf(e.attacker); if (B && B.onHit) B.onHit(e.attacker, e.victim, atkData(e.attacker), simApi); }   // M1-ATK-10: every hit of this update lands, whatever the slot order
   if (gameMode !== 'training' && matchState === 'playing') {
     const out = players.filter(q => q.stocks <= 0).length;
     if (out === players.length && !suddenDeathOn) suddenDeath();

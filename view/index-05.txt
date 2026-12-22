@@ -77,6 +77,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     dealt = dmg * attacker.staleMult;
   }
   const hp0 = victim.hp; victim.hp = Math.min(999, victim.hp + dealt); creditHit(attacker, victim, victim.hp - hp0);   // M3-STAT-01a
+  if (opts.noFlinch) { emit('particles', victim.x, victim.y - 20, 4, Math.sign(victim.x - attacker.x)); emit('hudshake', victim.id, 4); return; }   // M2-FTR-VOLT: damage only, the victim keeps acting (Fox's laser)
   // Armor: if victim's current move has armor and this hit is under threshold during the window, absorb without KB
   if (victim.attackType && victim.attackFrame > 0) {
     const atk = atkData(victim);
@@ -184,8 +185,8 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
 
   p.attackType = type;
   if (p.stats && p.stats.moves) p.stats.moves[type] = (p.stats.moves[type] || 0) + 1;   // M3-STAT-01e: move use counts
-  p.heavy = !!heavy;
-  p.chargeMult = chargeMult;
+  p.heavy = !!heavy && (kitMove(p.s, type) || {}).heavy !== false;   // M2-ENG-02: `heavy: false` = the move has no heavy version
+  p.chargeMult = chargeMult; p.sp = null;
   p.attackAir = !p.onGround;
   if (!p.onGround && p.s && p.s.djc && p.djRise && p.vy < 0) p.vy = 0;
   p.djRise = false;
@@ -196,7 +197,10 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.staleHit = false;
   p.hitLog = {};
   endLedge(p);
+  const B = specialOf(p); if (B && B.onStart) B.onStart(p, atkData(p), simApi);
 }
+function specialOf(p) { const m = kitMove(p.s, p.attackType); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
+const simApi = { emit, spawnProjectile, startAction, endAttack, pink: '#ff4fd8' };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).

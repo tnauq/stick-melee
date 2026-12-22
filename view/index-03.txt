@@ -1,3 +1,14 @@
+function solveLeg(tx, ty) {
+  const d = Math.max(1, Math.min(THIGH + SHIN - 0.001, Math.hypot(tx, ty)));
+  const a = Math.atan2(tx, ty);
+  const A = Math.acos(Math.max(-1, Math.min(1, (d * d + THIGH * THIGH - SHIN * SHIN) / (2 * d * THIGH))));
+  const H = a + A; // knee forward
+  const kx = THIGH * Math.sin(H), ky = THIGH * Math.cos(H);
+  const shin = Math.atan2(tx - kx, ty - ky);
+  return [H * 180 / Math.PI, clampK((H - shin) * 180 / Math.PI)];
+}
+
+// Facing-local foot target for a world-relative offset (forward-positive fx, fy down), undoing body tilt.
 function plantFoot(p, tiltDeg, fx, fy) {
   const th = tiltDeg * Math.PI / 180;
   const wx = fx * p.facing, wy = fy;
@@ -18,6 +29,7 @@ function legTarget(p) {
     return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
   }
   if (p.ledge) return fk(AIR_LEGS.ledge);
+  const kp = kitPose(p); if (kp && kp.legs) return { nH: kp.legs[0], nK: kp.legs[1], fH: kp.legs[2], fK: kp.legs[3], drop: kp.drop, snap: true };   // M2-ENG-02
   if (!p.onGround) {
     if (p.tumble) { const ph = t * 0.3; return { nH: Math.sin(ph) * 60, nK: 70 + Math.sin(ph * 1.4) * 30, fH: Math.sin(ph + 2) * 60, fK: 70 + Math.sin(ph * 1.4 + 2) * 30, drop: 0 }; }
     if (p.attackFrame > 0 && AIR_LEGS[p.attackType]) {
@@ -103,7 +115,7 @@ function updateTrail(p) {
                (a.type === 'throw' && a.t >= 5 && a.t <= 10) || (a.type === 'ledgeattack' && a.t >= (a.hitWin || [25, 34])[0] - 3 && a.t <= (a.hitWin || [25, 34])[1]);
   }
   if (swinging) {
-    const tp = p.attackType === 'dtilt' && p.leg ? feetWorld(p)[0] : p.hand;   // the sweep's trail is the foot
+    const tb = p.attackType && attacks[p.attackType] ? moveBoxes(p)[0] : null, tp = tb && tb.joint === 'foot' && p.leg ? feetWorld(p)[0] : p.hand;   // a kick's trail is the foot
     p.trail.push({ x: tp.x, y: tp.y });
     if (p.trail.length > 8) p.trail.shift();
     p.trailKind = p.attackType && SPECIAL_MOVES.has(p.attackType) ? 'B' : 'A';
@@ -143,6 +155,7 @@ function feetWorld(p) {
 // ---------- Hurtboxes: hitTest checks the attacker's activeHitboxes against hurtCapsule(victim) ----------
 let debugHitboxes = false;
 function footWorld(p) { return feetWorld(p)[0]; }
+function headWorld(p) { const c = hurtCapsule(p); return { x: c.x2, y: c.y2 }; }   // M2-ENG-02
 // Capsule from the feet midpoint (x1, y1) to the head centre (x2, y2), radius 14. Follows crouch / slide (leg.drop) and body tilt.
 function hurtCapsule(p) {
   const bp = bodyPose(p), th = bp.tilt * Math.PI / 180, drop = p.leg ? p.leg.drop : 0;

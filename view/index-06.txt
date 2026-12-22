@@ -4,7 +4,7 @@ function chargeStoreStart(p, type) {   // M2-MECH-04a (exact name): after startA
   if ((p.storedCharge || 0) > 0) { p.chargeMult = 1 + CHARGE_BONUS * Math.min(p.storedCharge, C.max) / C.max; p.attackFrame = d.chargeFrame; p.storedCharge = 0; }
   else if (p.onGround) p.chargeStore = true;
 }
-function endAttack(p) { p.chargeStore = false; p.attackFrame = 0; p.attackType = null; p.attackAir = false; p.heavy = false; p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }   // M1-ENG-02c: the attack family's exit (exact name)
+function endAttack(p) { if (p.attackType) { const B = specialOf(p); if (B && B.onEnd) B.onEnd(p, simApi); } p.sp = null; p.chargeStore = false; p.attackFrame = 0; p.attackType = null; p.attackAir = false; p.heavy = false; p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }   // M1-ENG-02c: the attack family's exit (exact name)
 // M2-ENG-01y: DASH_ATK_SPEED lives in src/data/const.js
 function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); }
 function chooseAttack(p, inp, kind, heavy) {
@@ -42,12 +42,14 @@ function chooseAttack(p, inp, kind, heavy) {
   return ['jab', false];
 }
 
+function jabEnd(p) { return p.s.jabEnd || JAB_END[p.fighter]; }   // M2-ENG-02: the kit names its jab finisher; JAB_END holds the first three
 function airJumpVel(p) {   // M1-MOV-13: s.airJumpHeights[i] = rise (units) of the i-th air jump; fighters without it keep s.dj
   const h = p.s.airJumpHeights;
   if (!h || !h.length) return p.s.dj;
   const i = Math.max(0, Math.min(h.length - 1, p.s.airJumps - p.jumps)), g = p.s.gravity;
   return -(g / 2 + Math.sqrt(g * g / 4 + 2 * g * h[i]));   // rise exactly h under the sim's "vy += g, then y += vy"
 }
+function airJump(p) { p.djRise = true; emit('sfx', 'jump'); p.vy = airJumpVel(p); p.jumps--; p.fastFalling = false; }
 function wallJump(p) {
   emit('sfx', 'jump'); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
   p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
@@ -93,10 +95,10 @@ function controlPlayer(p, inp) {
     p.hitstun = 0; p.tumble = false; p.kbVx = 0; p.kbVy = 0; p.meteorT = -1;
   }
   if (p.hitstun > 0 || p.hitstop > 0 || p.shieldStun > 0 || p.ledge) { p.pending = null; return; }
-      if ((p.attackType === 'jab' || (p.attackType === 'jab2' && JAB_END[p.fighter])) && p.attackFrame > 0 && p.onGround) {   // M1-ATK-02a/b: jab 1 -> jab 2 -> JAB_END (window: estimate, GDD deviations)
+      if ((p.attackType === 'jab' || (p.attackType === 'jab2' && jabEnd(p))) && p.attackFrame > 0 && p.onGround) {   // M1-ATK-02a/b: jab 1 -> jab 2 -> JAB_END (window: estimate, GDD deviations)
         const J = atkData(p);
-        if ((inp.attackPressed || (inp.attackHeld && p.attackType === 'jab2' && JAB_END[p.fighter] === 'rapidjab')) && !inp.up && !inp.down && !inp.move && p.attackFrame >= J.startup) p.jabNext = true;   // M1-ATK-02c: A held through jab 2 = rapid jab
-        if (p.jabNext && p.attackFrame > J.startup + J.active) { const next = p.attackType === 'jab' ? 'jab2' : JAB_END[p.fighter]; p.attackFrame = 0; p.attackType = null; p.heavy = false; startAttack(p, next); }   // out on the previous jab's first recovery frame
+        if ((inp.attackPressed || (inp.attackHeld && p.attackType === 'jab2' && jabEnd(p) === 'rapidjab')) && !inp.up && !inp.down && !inp.move && p.attackFrame >= J.startup) p.jabNext = true;   // M1-ATK-02c: A held through jab 2 = rapid jab
+        if (p.jabNext && p.attackFrame > J.startup + J.active) { const next = p.attackType === 'jab' ? 'jab2' : jabEnd(p); p.attackFrame = 0; p.attackType = null; p.heavy = false; startAttack(p, next); }   // out on the previous jab's first recovery frame
       }
     if (p.bRevT > 0) {   // M0-INPUT-03b: B-reverse of a special that started on the press: back past 0.35 in the next 2 updates turns it (turn only, as M1-ATK-12)
       p.bRevT--;
@@ -160,7 +162,7 @@ function controlPlayer(p, inp) {
   // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
   if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding && (p.pivotT || 0) >= 0 && (p.jumpsquat === 0 || inp.up)) {
     if (inp.specialPressed && !inp.attackPressed && inp.stickX && Math.sign(inp.stickX) === -p.facing && Math.abs(inp.stickX) > 0.35) p.facing = -p.facing;   // basic B-reverse
-    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, lock: { up: !!inp.up, down: !!inp.down, move: inp.move || 0 }, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED, flick: !!inp.smashFlick && inp.attackPressed, jcUp: p.onGround && p.jumpsquat > 0 && !!inp.up && !!inp.attackPressed && !inp.kbTapJump, instant: inp.specialPressed && !inp.attackPressed ? !!inp.instantB : !!inp.instantA };   // M0-INPUT-03a: instant = pressed on a key / pad
+    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, lock: { up: !!inp.up, down: !!inp.down, move: inp.move || 0 }, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED, flick: !!inp.smashFlick && inp.attackPressed, jcUp: p.onGround && p.jumpsquat > 0 && !!inp.up && !!inp.attackPressed && !inp.kbTapJump, instant: inp.specialPressed && !inp.attackPressed ? !!inp.instantB || (kitMove(p.s, inp.up ? 'uspecial' : inp.down ? 'dspecial' : inp.move ? 'sspecial' : 'nspecial') || {}).heavy === false : !!inp.instantA };   // M0-INPUT-03a: instant = pressed on a key / pad
     if (p.jumpsquat > 0) p.jumpsquat = 0;
     if (p.djCancel) { p.jumps++; p.vy = p.djCancel.vy; p.djCancel = null; }
   }
@@ -232,6 +234,9 @@ function controlPlayer(p, inp) {
     if (jc && p.attackFrame >= jc[0] && p.attackFrame <= jc[1]) {
       endAttack(p); p.jumpsquat = 1; endShield(p);
     }
+  } else if (inp.jumpPressed && !p.onGround && attacking && p.attackType && p.jumps > 0) {   // M2-FTR-VOLT: a move with `jumpCancel` can be left with an air jump too
+    const jc = atkData(p).jumpCancel;
+    if (jc && p.attackFrame >= jc[0] && p.attackFrame <= jc[1]) { endAttack(p); airJump(p); }
   }
   if (inp.jumpPressed && p.onGround && p.jumpsquat === 0 && !attacking && !p.pending) {
     p.jumpsquat = 1;
@@ -252,11 +257,7 @@ function controlPlayer(p, inp) {
   } else if (inp.jumpPressed && !p.onGround && p.s.wallJump && p.wallT > 0 && !p.wallJumped && !p.helpless && p.hitstun <= 0 && !attacking && !p.pending) {
     wallJump(p);
   } else if (inp.jumpPressed && !p.onGround && p.jumps > 0 && !attacking && !p.pending) {
-    p.djCancel = { t: DJ_CANCEL, vy: p.vy }; p.djRise = true;
-    emit('sfx', 'jump');
-    p.vy = airJumpVel(p);
-    p.jumps--;
-    p.fastFalling = false;
+    p.djCancel = { t: DJ_CANCEL, vy: p.vy }; airJump(p);
   }
 
 

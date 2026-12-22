@@ -80,6 +80,7 @@ function drawStick(p) {
     if (st === 'frozen') { ctx.save(); ctx.fillStyle = 'rgba(191, 239, 255, 0.35)'; ctx.strokeStyle = '#bfefff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(p.x - 24, p.y - 80 + leg.drop, 48, 120); ctx.fill(); ctx.stroke(); ctx.restore(); }
     if (st === 'stunned') { ctx.save(); ctx.fillStyle = '#fff7a0'; for (let i = 0; i < 4; i++) { const a = t * 0.3 + i * Math.PI / 2; ctx.fillRect(p.x + Math.cos(a) * 16 - 1.5, p.y - 72 + leg.drop + Math.sin(a) * 5 - 1.5, 3, 3); } ctx.restore(); }
     if (st === 'buried') { ctx.save(); ctx.fillStyle = '#6b4a2b'; ctx.fillRect(p.x - 28, p.y + 34, 56, 8); ctx.restore(); }
+  if (p.attackType === 'dspecial' && p.attackFrame > 0 && specialOf(p) === SPECIALS.shine) { const m = atkData(p); if (p.attackFrame <= m.startup + m.active + 1) drawShine(ctx, p.x, p.y - 8, t, Math.min(1, p.attackFrame / 3), p.attackFrame <= 2); }   // M2-FTR-VOLT
   // Dizzy stars after a shield break
   if (p.action && p.action.type === 'shieldbreak') {
     for (let i = 0; i < 3; i++) {
@@ -190,6 +191,7 @@ let projectiles = [];   // M2-ENG-03a (exact name): live projectiles (sim state)
 function spawnProjectile(owner, o) {   // M2-ENG-03a (exact name): o = { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }; null when PROJ_MAX are live
   if (projectiles.length >= PROJ_MAX) return null;
   const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle, ground: o.ground || 'destroy', clanks: o.clanks !== false, reflectable: o.reflectable !== false, absorbable: o.absorbable !== false, pierce: !!o.pierce, hit: [] };
+  if (o.flinch === false) q.flinch = false; if (o.kind) q.kind = o.kind;   // M2-FTR-VOLT: flinch false = damage only; kind = how it is drawn
   projectiles.push(q); return q;
 }
 // M2-ENG-01y: PROJ_BOUNCE lives in src/data/const.js
@@ -213,13 +215,13 @@ function projectileClashes() {   // M2-ENG-03f (exact name): an active melee hit
     if (!q.clanks && !q.reflectable && !q.absorbable) return true;   // M2-MECH-02a M2-MECH-02b: reflectors and absorbers check it too
     for (const op of players) {
       if (op.id === q.owner || op.stocks <= 0 || op.hitstop > 0 || !op.attackType) continue;
-      const boxes = activeHitboxes(op), defs = attacks[op.attackType].hitboxes || [];
+      const boxes = activeHitboxes(op), defs = moveBoxes(op);
       for (let k = 0; k < boxes.length; k++) {
-        const data = atkData(op, defs[k]); if (data.grab) continue;
-        const touch = Math.hypot(q.x - boxes[k].x, q.y - boxes[k].y) < q.r + boxes[k].r, rf = defs[k].reflect;   // M2-MECH-02a
-        if (touch && defs[k].absorb > 0 && q.absorbable) { op.hp = Math.max(0, op.hp - q.dmg * defs[k].absorb); emit('fx', 'star', q.x, q.y); emit('sfx', 'block'); return false; }   // M2-MECH-02b: an absorber circle eats it and heals its owner
+        const def = defs[boxes[k].k], data = atkData(op, def); if (data.grab) continue;
+        const touch = Math.hypot(q.x - boxes[k].x, q.y - boxes[k].y) < q.r + boxes[k].r, rf = def.reflect;   // M2-MECH-02a
+        if (touch && def.absorb > 0 && q.absorbable) { op.hp = Math.max(0, op.hp - q.dmg * def.absorb); emit('fx', 'star', q.x, q.y); emit('sfx', 'block'); return false; }   // M2-MECH-02b: an absorber circle eats it and heals its owner
         if (touch && rf > 0 && q.reflectable) { q.owner = op.id; q.vx = -q.vx; q.dmg *= rf; q.hit = []; emit('fx', 'ripple', q.x, q.y); emit('sfx', 'block'); return true; }   // M2-MECH-02a: a reflector circle sends it back as the reflector's
-        if (q.clanks && touch && q.dmg <= (data.dmg || 0) + CLANK_RANGE) { emit('fx', 'clank', q.x, q.y); emit('sfx', 'block'); return false; }
+        if (q.clanks && touch && !def.noHit && q.dmg <= (data.dmg || 0) + CLANK_RANGE) { emit('fx', 'clank', q.x, q.y); emit('sfx', 'block'); return false; }
       }
     }
     return true;
@@ -248,7 +250,7 @@ function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits t
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
       if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
       if (q.item && ITEM_TYPES[q.item].blast) { itemBlast(q.x, q.y, q.owner, ITEM_TYPES[q.item]); return false; }
-      queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg);
+      queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg, q.flinch === false ? { noFlinch: true } : {});
       if (q.pierce) { q.hit.push(op.id); continue; }   // M2-ENG-03e: a piercing projectile flies on and never touches this player again
       return false;
     }

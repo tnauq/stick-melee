@@ -62,15 +62,19 @@ function activeHitboxes(p) {
   const atk = atkData(p);
   if (p.attackFrame <= atk.startup || p.attackFrame > atk.startup + atk.active) return [];
   const hand = handWorld(p), foot = footWorld(p);
-  const list = (attacks[p.attackType].hitboxes || []).map(h => {
-    const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : { x: p.x, y: p.y };
-    return { x: o.x + h.dx * p.facing, y: o.y + h.dy, r: h.r };
+  const list = [], fr = p.attackFrame - heavyShift(p, atk);
+  moveBoxes(p).forEach((h, k) => {   // M2-ENG-02: k = the circle's index in moveBoxes(p); a circle with `frames` is live only on those
+    if (!boxLive(h, fr)) return;
+    const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : h.joint === 'foot2' ? feetWorld(p)[1] : h.joint === 'head' ? headWorld(p) : { x: p.x, y: p.y };
+    list.push({ x: o.x + h.dx * p.facing, y: o.y + h.dy, r: h.r, k });
   });
   if (p.hbPrev && p.hbPrev.type === p.attackType && p.hbPrev.frame === p.attackFrame - 1 && p.hbPrev.list) {
-    list.forEach((h, i) => { if (p.hbPrev.list[i]) { h.px = p.hbPrev.list[i].x; h.py = p.hbPrev.list[i].y; } });
+    list.forEach(h => { const q = p.hbPrev.list.find(o => o.k === h.k); if (q) { h.px = q.x; h.py = q.y; } });
   }
   return list;
 }
+function moveBoxes(p) { return kitBoxes(p.s, p.attackType, attacks[p.attackType]); }   // M2-ENG-02 (exact name): the circles of p's move, its kit's or the shared ones
+function heavyShift(p, atk) { return p.heavy ? atk.startup - ((kitMove(p.s, p.attackType) || {}).startup ?? attacks[p.attackType].startup) : 0; }   // a heavy move's longer startup moves its frame windows back
 // Light vs heavy: tap the button = light, hold it HEAVY_HOLD frames = heavy.
 // On the ground, heavy A is a different move (smash). Aerials and specials get a heavy version:
 // slower and stronger.
@@ -91,6 +95,7 @@ function atkData(p, hb) {
     if (hb.bkb != null) a = Object.assign({}, a, { bkb: hb.bkb });
     if (hb.kbg != null) a = Object.assign({}, a, { kbg: hb.kbg });
     if (hb.angle != null) a = Object.assign({}, a, { angle: hb.angle });
+    if (hb.setKB != null) a = Object.assign({}, a, { setKB: hb.setKB });   // M2-ENG-02
   }
   if (p.heavy) a = heavyOf(a);
   const mult = (p.chargeMult || 1) * (p.s ? p.s.power : 1);
@@ -134,6 +139,7 @@ function armTarget(p) {
   const ap = actionPose(p);
   if (ap) return Object.assign({}, ap.arms, { snap: !!(p.action && /grab|throw|pummel|ledgeattack/.test(p.action.type)) });
   if (p.ledge) return pose(ARM_POSES.ledge);
+  const kp = kitPose(p); if (kp && kp.arms) return { nS: kp.arms[0], nE: kp.arms[1], fS: kp.arms[2], fE: kp.arms[3], snap: true };   // M2-ENG-02
   if (p.attackFrame > 0 && p.attackType && ATTACK_ARMS[p.attackType]) {
     const atk = atkData(p), A = atk.arms || ATTACK_ARMS[p.attackType], f = p.attackFrame;
     if (f <= atk.startup) return { nS: A.wind[0], nE: A.wind[1], fS: A.far[0], fE: A.far[1] };
@@ -162,6 +168,10 @@ function armTarget(p) {
   return { nS: ARM_POSES.idle.near[0] + bob, nE: ARM_POSES.idle.near[1], fS: ARM_POSES.idle.far[0] + bob, fE: ARM_POSES.idle.far[1] };
 }
 
+function kitPose(p) {   // M2-ENG-02 (exact name): the pose of p's move from its kit's keyframes, else null
+  const m = p.attackFrame > 0 && !p.action ? kitMove(p.s, p.attackType) : null;
+  return m && m.poses ? poseAt(m.poses, p.attackFrame - (p.heavy ? heavyShift(p, atkData(p)) : 0)) : null;
+}
 // Called once per sim frame (skipped during hitstop, so swings freeze on impact).
 function updateArms(p) {
   p.animT++;
@@ -233,7 +243,9 @@ function bodyPose(p) {
     tilt = (T[p.attackType] || 6) * p.facing;   // lean is relative to facing
     const um = atkData(p);                      // per-fighter unique-move look (FIGHTERS[key].moves): lean / spin
     if (um.lean !== undefined) tilt = um.lean * p.facing;
+    const kp = kitPose(p); if (kp && kp.lean !== undefined) tilt = kp.lean * p.facing;   // M2-ENG-02
     if (um.spin && p.attackFrame > um.startup) tilt = Math.min(1, (p.attackFrame - um.startup) / (um.active + 6)) * 360 * um.spin * p.facing;
+    if (p.sp && p.sp.tilt !== undefined) tilt = p.sp.tilt;   // M2-ENG-02: a special may turn the whole body (world degrees)
     if (p.attackType === 'dtilt') headY = -42;
   } else if (p.hitstun > 0) tilt = 15 * p.facing;
   else if (!p.onGround) tilt = (p.vy < -2 ? -8 : (p.vy > 2 ? 6 : 0)) * p.facing;
@@ -245,14 +257,3 @@ function bodyPose(p) {
 }
 
 // Solve a 2-bone leg so the foot lands on (tx, ty) in facing-local space. Returns [H, K] in degrees.
-function solveLeg(tx, ty) {
-  const d = Math.max(1, Math.min(THIGH + SHIN - 0.001, Math.hypot(tx, ty)));
-  const a = Math.atan2(tx, ty);
-  const A = Math.acos(Math.max(-1, Math.min(1, (d * d + THIGH * THIGH - SHIN * SHIN) / (2 * d * THIGH))));
-  const H = a + A; // knee forward
-  const kx = THIGH * Math.sin(H), ky = THIGH * Math.cos(H);
-  const shin = Math.atan2(tx - kx, ty - ky);
-  return [H * 180 / Math.PI, clampK((H - shin) * 180 / Math.PI)];
-}
-
-// Facing-local foot target for a world-relative offset (forward-positive fx, fy down), undoing body tilt.

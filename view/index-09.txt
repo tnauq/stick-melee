@@ -235,6 +235,7 @@ function cpuThink(c, t) {
         else { cpuStick(inp, toStage * 0.6, -0.8); inp.specialPressed = true; M.holdB = c.y > stage.y + 60 ? HEAVY_HOLD : 0; inp.specialHeld = M.holdB > 0; }   // up + B toward the stage (B-reverse turns it on the press); held HEAVY_HOLD updates = heavy
       }
     }
+    if (c.attackFrame > 0 && c.attackType) { const L = atkData(c).launch; if (L && c.attackFrame <= L.at) { const ex = (toStage > 0 ? stage.x - 6 : stage.x + stage.w + 6) - c.x, ey = stage.y - 60 - c.y, d = Math.hypot(ex, ey) || 1; cpuStick(inp, ex / d, ey / d); } }   // M2-FTR-VOLT: a charged launch is aimed at the ledge
   } else if (cpuEnabled && c.ledge && !c.action) {
     if (M.ledgeWait < 0) M.ledgeWait = 10 + Math.floor(cpuRand(c) * 30);
     if (M.hogGo && tLow) M.ledgeWait = Math.max(M.ledgeWait, c.ledgeT + 1);   // M1-CPU-06a: hold the ledge while the target is still recovering below
@@ -316,6 +317,15 @@ function cpuThink(c, t) {
       else if (atk === 'uair') cpuStick(inp, 0, -0.5);
       else cpuStick(inp, 0, 0);   // jab / nair
       inp.attackPressed = true;
+    }
+    const KC = c.s.cpu;   // M2-FTR-VOLT: a kit's own dice { dart, shine, dash, finish: { at, chance } } = chances per update; fighters without them draw none
+    if (KC && !c.shielding && !c.pending && !inp.attackPressed && !inp.grabPressed && !inp.jumpPressed && !inp.cstick && !inp.sideEdge && !inp.downEdge && !inp.dropFlick) {
+      const shot = projectiles.some(q => q.owner !== c.id && q.reflectable && Math.sign(c.x - q.x) === Math.sign(q.vx) && Math.abs(c.x - q.x) < Math.abs(q.vx) * 5 + 40 && Math.abs(q.y - c.y + 10) < 60), level = Math.abs(t.y - c.y) < 50, B = (x, y) => { cpuStick(inp, x, y); inp.specialPressed = true; };
+      if (shot && cpuRand(c) < 0.04 * cpuLevelNum()) B(0, 1);
+      else if (c.onGround && ad < 45 && Math.abs(t.y - c.y) < 90 && t.hp >= KC.finish.at && cpuRand(c) < KC.finish.chance * cpuLv().aggro) inp.cstick = { x: 0, y: -1 };   // the KO move once the target is worn down
+      else if (ad < 58 && level && cpuRand(c) < KC.shine * cpuLv().aggro) B(0, 1);
+      else if (ad > 240 && level && c.facing === dir && cpuRand(c) < KC.dart) B(0, 0);
+      else if (c.onGround && level && ad > 150 && ad < 300 && c.x + dir * 340 > stage.x && c.x + dir * 340 < stage.x + stage.w && cpuRand(c) < KC.dash) B(dir, 0);
     }
     // Use delayed view for reactive shield (M1-CPU-02)
     const threat = view && (view.attackFrame > 0 || (view.attackType && (view.attackType.includes('smash') || view.attackType.includes('special')))) && Math.abs(view.x - c.x) < 155;
