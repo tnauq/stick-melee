@@ -1,3 +1,8 @@
+## 2026-12-22T05:35:00-06:00 [REVIEW] verify run, reviewed 5be4bbb
+- Health OK (index.html + src/ 5100 lines), tests 961/961, TODO 0/12; no DEV_RULES violations (the Claude merge/trailer commits are the owner's showcase work).
+- Nothing to verify (no TODO-PASS). Rejected edit files M2-STG-07a and M2-ENG-01ae: implementer left out the `FILE:` line (0 SEARCH matches in index.html); specs are right, noted under both items, no spec change.
+- No refill (Benjamin and Lucas items still open); [READY] left: 10. Nothing for the spec run.
+
 ## 2026-12-22T04:45:44-06:00 [MANUAL] opus-5-6-showcase merged into main (Claude, owner's yes on 2026-12-22)
 - Brings in the three showcase entries below (3D stages, follow camera, new title; fighter art, 6 items, slewing cranes, filters; trailer tools), on top of e07f1a5.
 - tests/sim.js, M4-DET-03b: the two speed measurements now alternate call by call (middle of 3 rounds) instead of running one after the other. It failed now and then when the machine slowed down in between, and a failed test makes the guard roll the live site back. The limit (0.75) and every other condition are unchanged.

@@ -1,11 +1,11 @@
 # Stick Melee Review
-Reviewed commit: c75e88d   Review time: 2026-12-22T04:45:00-06:00   Run: verify
+Reviewed commit: 5be4bbb   Review time: 2026-12-22T05:35:00-06:00   Run: verify
 Last spec run: 1cd0d30
-Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 4041 lines; no violations)
-Tests: 951/951 expected after promotion (node tests/sim.js 949/949 before; M2-STG-08e and M2-ENG-01ac promoted); TODO 0/12 (2 assigned open, 10 [READY])
+Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 5100 lines; no violations)
+Tests: 961/961 (node tests/sim.js); TODO 0/12 (2 assigned open, 10 [READY])
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 9/71, M3 5/64, M4 3/34, M5 1/18, P 0/10 (M2-ENG-01, M2-STG-07 / 08, M3-REP-05 and M4-DET-07 count when all their parts are done)
-DEV_RULES violations since 17fc41c: none. Commits: implementer 7e8dbfa (edits/*.md only), e92ca62 (a new proposals/ file); apply-edits 44d7d2f (M3-REP-05c), 1263f27 (M2-ENG-01ad); no index.html shrink (3676 lines + src/).
-Rejected edit files since 3714c0e: none (08e's earlier reject 20261222-091935 was resubmitted correctly as M2-STG-08e-2 and landed 55689e7). Earlier: none. CI-rejected draft: proposals/rejected/20261222-081918-M2-STG-07a.md (ANCHOR 2 `export const STAGES = {` is not a whole line of stages.js); replaced by reviewer item 229.
+DEV_RULES violations since c75e88d: none. Commits 8a229df, 3cf34a4, bb0fa6f, 7c8a16e are the owner's showcase-branch merges and trailer tools (Claude, [MANUAL]); implementer 9b98790 (edits/*.md only), 8192cc6 (proposals/ only); no index.html shrink (3850 lines + src/).
+Rejected edit files since c75e88d: 20261222-111831-M2-STG-07a.md and 20261222-111833-M2-ENG-01ae.md: both the same implementer error, no `FILE:` line, so every SEARCH was looked up in index.html (0 matches); the specs name the file (`FILE: src/data/stages.js`; arms.js / legs.js / index.html per block). Spec text is correct, resubmit with the `FILE:` lines. Earlier: none.
 Seams (diff a3ef1e4..1cd0d30 read as one change: 05a, 01t, 05b, 08c, 05c, 01ad): stepFrame() calls update() with training.speed forced to 1 and matchState 'playing' for one call, then restores both: the hidden-tab pause (M1-EDGE-06) and the savestates (05a) keep working; KeyF is bound nowhere else. p.ledgeBody (08c) is a plain number, so snapshot() / snapshotRing() / savestates carry it; it is set on every grab, so a stale value from another stage is never read (ledgeSide / ledge jump / getup run only while p.ledge). Readers of platforms[0] left: blastZone, resetPositions, respawn, the CPU (`const stage = platforms[0];`), the wrecking ball (intended: the main body) and the roll edge stop / wall-tech jump (Benjamin's 217 fixes those two). No duplicated helper; the sim / presentation split holds. Watch: M4-DET-03b's speed bar (ring median <= 0.75 x JSON median) read 0.92 once in a scratch run here under load (passes in both real runs: 948/948); if CI flakes on it, the verify run widens the bar.
 
 ## Previous items
@@ -811,12 +811,14 @@ How to write the SEARCH texts: every SEARCH text below is quoted exactly from in
 ### 217. M2-STG-08e: rolls stop at the edge of the body they are on; a wall-tech jump goes away from the wall it teched on (ROADMAP M2-STG-08, part e; spec text = Backlog 217 below; section 367)
 - Lane: Benjamin | After: none (08c DONE 85cc277; edit sites: the roll edge-stop line of stepAction (view/index-06.txt), the walltech line of actionInput (view/index-07.txt), the walltech start in simStep (view/index-09.txt); no other item of the pass touches them)
 ### 229. M2-STG-07a: "Train Top"'s three cars (ROADMAP M2-STG-07, part a; spec text = Backlog 229 below; section 379)
+- Rejected 20261222-05:18 (implementer copied wrongly): the edit file had no `FILE:` line, so SEARCH was matched in index.html; resubmit with the `FILE:` line(s) the spec's Change section names.
 - Lane: Benjamin | After: M2-STG-08e (its rolls on the cars need 217's edge stop; edit site: 1 new line after stages.js's `STAGES.arena.cycle` line, which it keeps)
 ### 221. M2-ENG-01ag: START_STOCKS and TIME_LIMIT join src/data/const.js (ROADMAP M2-ENG-01, part ag; spec text = Backlog 221 below; section 371)
 - Lane: Lucas | After: none (independent: const.js's `export const airAccel = 0.6;` line (written by 218, DONE), the START_STOCKS line (index-01) and the TIME_LIMIT line (index-10), the shared `<script type="module">` line, which every part re-quotes unchanged)
 ### 222. M2-ENG-01ac: the second sim module, src/sim/stage.js: surfaceY, arenaForm and arenaWarn (ROADMAP M2-ENG-01, part ac; spec text = Backlog 222 below; section 372)
 - Lane: Lucas | After: none (independent: a new file, 3 lines of index-01 (arenaForm, arenaWarn, surfaceY) that no other item of the pass touches, the shared `<script type="module">` line)
 ### 219. M2-ENG-01ae: the limb lengths join src/data/arms.js and src/data/legs.js (ROADMAP M2-ENG-01, part ae; spec text = Backlog 219 below; section 369)
+- Rejected 20261222-05:18 (implementer copied wrongly): the edit file had no `FILE:` line, so SEARCH was matched in index.html; resubmit with the `FILE:` line(s) the spec's Change section names.
 - Lane: Lucas | After: none (independent: the last 2 lines of arms.js and legs.js, the UPPER_ARM (index-02) and THIGH (index-02) lines, the shared `<script type="module">` line)
 Global rules for this pass: G1, G2 (every check and tools/check.sh pass; fuzzes clean) for all; 217 / 229 G5 not affected (no new pose); 229 G3 (reviewer browser check: Train Top draws and fits 844x390 / 667x375); 221 / 222 / 219 G3 (reviewer browser check: the page loads its modules). The frame-data golden (section 75) and every module-move golden keep passing.
 
