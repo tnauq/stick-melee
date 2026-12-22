@@ -391,23 +391,28 @@ Wishes for later, written down so that none is lost. They are not work for the l
 | Secrets | two hidden fighters, Echo and Glitch, with the unlocks (M3-UNL-01) | the owner's ideas |
 
 ### Audio references
-**Music**
-- *Bubblegum Crisis* (1987), "Konya wa Hurricane" and "Mad Machine": [chugging guitar over pounding drums](https://kayokyokuplus.blogspot.com/2025/09/kinuko-ohmori-konya-wa-hurricane.html), [synth rock](https://explore.retrocrush.tv/?p=5204). For us: a riff from the first bar on, drums in front.
-- *Killer Instinct* (2013, Mick Gordon): [the match drives the music](https://gamedeveloper.com/audio/postmortem-greater-accessibility-through-audio-in-i-killer-instinct-i-) through states such as normal, combo, breaker, low health and ending, switched on the beat ([GDC 2014 talk](https://gdcvault.com/play/1020402)). For us: M3-AUD-05 grows from a last-stock layer into states.
-- *Doom* (2016): [verse and chorus parts the game picks between](https://gamasutra.com/audio/deep-dive-generative-music-in-video-games).
+**Music.** The owner likes the tracks we have; they are the base. He wants synths and strings, strong melodies, big swelling orchestral passages, and the drive of early hardstyle, from before it moved towards house.
+- Early hardstyle (about 2002 to 2005; Technoboy, DJ Zany, The Prophet, Showtek): [140 to 150 BPM, a distorted kick, the bass on the offbeat ("reverse bass")](https://en.wikipedia.org/wiki/Hardstyle). The later [house-like side is nustyle](https://hardstyle.fandom.com/wiki/Hardstyle?oldid=3938): not that.
+- More melody on the same drive: [Project One](https://www.scantraxx.com/artists/project-one) (Headhunterz and Wildstylez, 2008), "Life Beyond Earth", "The Art of Creation".
+- *Killer Instinct* (2013, Mick Gordon): [the match drives the music](https://gamedeveloper.com/audio/postmortem-greater-accessibility-through-audio-in-i-killer-instinct-i-) through states such as normal, combo, breaker, low health and ending, switched on the beat ([GDC 2014 talk](https://gdcvault.com/play/1020402)).
+- The 80s anime side: *Bubblegum Crisis* (1987), "Konya wa Hurricane": [chugging guitar over pounding drums](https://kayokyokuplus.blogspot.com/2025/09/kinuko-ohmori-konya-wa-hurricane.html).
+- For us: one melody per stage, played by detuned saws and strings together. Strings swell while the fight is calm; kick and offbeat bass come in when it heats up (last stock, long combo). M3-AUD-05 is the first step.
 
-**Sound effects**
+**Sound effects.** The owner wants layers (a kick drum with a bass under it, for example), more depth and more texture.
+- Every hit gets [four layers](https://exputer.com/?p=449225): contact (a short, bright click), body (what hits what: fist, blade, spark), low end (kick plus bass, growing with the damage), tail (room, ring or rumble). Light hits use the first two. The low layer needs some distortion, or phone speakers will not play it.
+- [Layering for depth and detail](https://www.soundonsound.com/techniques/sound-design-visual-media-radio), a workshop with sound examples.
 - *Melee*: its sound team on [what counts most](https://sourcegaming.info/2016/05/19/soundeffects/): how a sound starts and ends, and that it lands exactly with the move.
 - *Killer Instinct* (same postmortem): one hears who is fighting and who was hit. Each fighter has its own sounds; dealing, taking and blocking damage differ; a punch pushes the music down for a moment.
-- Sakurai's videos on [impact sounds](https://gonintendo.com/contents/29105-masahiro-sakurai-goes-over-audio-with-impact-in-his-latest-dev-video) and on [listening on different speakers](https://nintendowire.com/?p=181154). For us: phone speakers first.
+- Sakurai's videos on [impact sounds](https://gonintendo.com/contents/29105-masahiro-sakurai-goes-over-audio-with-impact-in-his-latest-dev-video) and on [listening on different speakers](https://nintendowire.com/?p=181154).
 
 **Where recordings may come from** (files are possible once the module split is done, owner decision 2)
 - [Kenney](https://kenney.nl/assets/category:Audio) and Freesound's CC0 filter: free for any use.
 - Sonniss GDC bundles: free in a commercial game, but [the raw files may not be passed on](https://sonniss.com/gdc-bundle-license), so they cannot sit in this public repo.
 
 ### Announcer
-- Reference: Halo's multiplayer announcer, [stage actor Jeff Steitzer](https://kotaku.com/the-real-voice-of-halo-is-not-who-youd-expect-5786630): short, gravelly calls that climb with the streak, from "Double Kill" to "Killimanjaro" and beyond.
-- Ours: a ladder for KOs in quick succession, in our own words. Placeholders: Double KO, Triple KO, Sticktacular, Stickastrophe, Mount Stickmore. Also worth a call: the last stock, a comeback, a win without losing a stock.
+- Halo, [stage actor Jeff Steitzer](https://kotaku.com/the-real-voice-of-halo-is-not-who-youd-expect-5786630): gravelly calls that climb with the streak, from "Double Kill" to "Killimanjaro" and beyond. They count how many.
+- Quake III Arena, [id's own sound designer Christian Antkow](https://gamespot.com/articles/designers-from-id-software-splash-damage-and-bethesda-talk-game-audio/1100-6273499/): deep single words that [name how it was done](https://www.giantbomb.com/games/3030-3874/), such as "Impressive" and "Humiliation".
+- Ours does both, in our own words. Placeholders for KOs in quick succession: Double KO, Triple KO, Sticktacular, Stickastrophe, Mount Stickmore. For how a KO happened: Spiked (sent straight down), Erased (a stock taken without being hit once), Sketchy (a KO while past 150%).
 - It needs recorded lines (about 40, estimate). The browser's voice stays as the fallback.
 
 ### Own music (instead of Spotify)

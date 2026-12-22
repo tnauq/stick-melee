@@ -1,3 +1,6 @@
+## 2026-12-22T16:04:00-06:00 [MANUAL] More of the owner's notes on sound (Claude, at the owner's request)
+- GDD.md "Future scope": music (keep the present tracks as the base; synths, strings, melody, orchestral swells, early hardstyle), layered sound effects, the Quake III announcer beside Halo's.
+
 ## 2026-12-22T15:58:00-06:00 [MANUAL] The owner's notes for later; the roster may pass 6 (Claude, at the owner's request)
 - GDD.md "Future scope": audio pass, main menu, Adventure mode, announcer, Spotify, monetizing, tournament mode, more fighters, more stages, secrets, each with where it stands, and references for the audio pass, the announcer, own music and monetizing.
 - ROADMAP.md: owner decision 40 (the roster may pass 6 before M2-ENG-01 is done), 41 (Adventure mode is wanted; M5-MODE-02 DROPPED -> BLOCKED owner). HANDOFF.md: the answers.
