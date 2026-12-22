@@ -111,6 +111,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { START_STOCKS, TIME_LIMIT } from './src/data/const.js';
 import { WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax, airAccel } from './src/data/const.js';
 import { MENU_ITEMS, VOL_STEPS } from './src/data/menus.js';
 import { CPU_OOS, OOS_GRAB_LEFT, OOS_GRAB_X, CPU_WDOOS, CPU_TECHCHASE, TC_GAP, CPU_LCANCEL, COMBO_DI_KB, CPU_EDGEAIR, EDGEAIR_T, EDGEAIR_X, LEDGE_COVER_X, CPU_LPUNISH, LEDGE_PUNISH_X } from './src/data/cpu-dice.js';
@@ -197,7 +198,7 @@ function getCamera() {
 
 // Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
 // M2-ENG-01v: MELEE_SCALE lives in src/data/const.js
-const START_STOCKS = 4;
+// M2-ENG-01ag: START_STOCKS lives in src/data/const.js
 const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
 // M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js
 const STAGE_KEYS = Object.keys(STAGES);
@@ -2998,7 +2999,7 @@ function drawHudPanel(p, cx, top) {
   ctx.restore();
 }
 let goFlash = 0;
-const TIME_LIMIT = 8 * 60 * 60;
+// M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
 let matchFrames = 0;
 
 function update() { simStep(); presentEvents(); }

@@ -41,3 +41,5 @@ export const shortHop = -11.8;
 export const doubleJump = -15.0;
 export const airMax = 5.0;
 export const airAccel = 0.6;
+export const START_STOCKS = 4;
+export const TIME_LIMIT = 8 * 60 * 60;

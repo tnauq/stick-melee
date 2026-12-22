@@ -1,3 +1,9 @@
+## 2026-12-22T03:19:50-06:00 [IMPLEMENT] M2-ENG-01ag
+- START_STOCKS and TIME_LIMIT moved to src/data/const.js
+- import added; local const declarations replaced by comments
+- TODO: M2-ENG-01ag: golden c21057f68849d2f5; 01ad's names stay in const.js
+- Deviation: none
+
 ## 2026-12-22T02:34:00-06:00 [REVIEW] spec run, reviewed 1cd0d30
 - Health OK (REVIEWER=1 tools/check.sh: 4034 lines index.html + src/); tests 948/948 after promotion; TODO 0/15 (5 assigned, 10 [READY]).
 - Violations: none (implementer 7e8dbfa / e92ca62 only added edits/ and proposals/ files; apply-edits 44d7d2f, 1263f27).
