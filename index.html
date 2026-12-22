@@ -69,6 +69,8 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <button id="p-oos" class="hidden">OoS: none</button>
   <button id="p-rec" class="hidden">Recover: none</button>
   <button id="p-reset" class="hidden">Reset positions</button>
+  <button id="p-save" class="hidden">Save state</button>
+  <button id="p-load" class="hidden">Load state</button>
   <button id="p-pct" class="hidden">CPU %: 0</button>
   <button id="p-speed" class="hidden">Speed: x1</button>
   <button id="p-input" class="hidden">Inputs: on</button>
@@ -3372,6 +3374,7 @@ function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
 function startMatch(opts = {}) {
   gameMode = opts.mode || 'versus';
   trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
+  show('p-save', gameMode === 'training'); show('p-load', gameMode === 'training');   // M3-REP-05b
   show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;
   show('p-di', gameMode === 'training'); training.di = 'cpu'; { const b = document.getElementById('p-di'); if (b) b.textContent = 'DI: cpu'; }   // M1-CPU-10b
   show('p-oos', gameMode === 'training'); training.oos = 'none'; { const b = document.getElementById('p-oos'); if (b) b.textContent = 'OoS: none'; }   // M1-CPU-10c
@@ -3531,6 +3534,8 @@ bindTap('p-cpumode', () => {
     $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
   }
 });
+bindTap('p-save', () => { if (saveState(0)) togglePause(); });   // M3-REP-05b: slot 0, then resume
+bindTap('p-load', () => { if (loadState(0)) togglePause(); });   // M3-REP-05b
 bindTap('p-menu', () => openMenu());
 bindTap('o-rematch', () => startMatch());
 bindTap('o-menu', () => openMenu());

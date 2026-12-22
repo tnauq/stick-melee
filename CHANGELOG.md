@@ -1,3 +1,11 @@
+## 2026-12-22T01:18:37-06:00 [IMPLEMENT] M3-REP-05b
+- Added p-save and p-load buttons to the pause menu for training savestates (slot 0)
+- Updated MENU_ITEMS.paused to include them
+- show() them only in training mode from startMatch
+- bindTap to saveState(0)/loadState(0) then togglePause to resume
+- TODO: M3-REP-05b: p-save / p-load exist, shown in training, save then resume, load then resume; MENU_ITEMS golden ignores them
+- Deviation: none
+
 ## 2026-12-22T00:45:00-06:00 [REVIEW] verify run, reviewed 06eb88f
 - Health OK (check.sh OK, no DEV_RULES violations); tests 944/944, TODO 0/14.
 - VERIFIED: M3-REP-05a (DONE 8241697) and M2-ENG-01t (DONE e710da2); sections 376 and 355 promoted to check(), both lines dropped from tools/pass-order.txt; M3-REP-05b no longer waits (After set to -).
