@@ -9832,7 +9832,7 @@ function simModuleIso(file, fns, grid) {   // loads a src/sim/ module alone: its
   const R = dataMoveL('src/data/input.js', ['TOUCH_BUFFER', 'GAME_KEYS'], '1a16b44ab3de9922', '[TOUCH_BUFFER, [...GAME_KEYS]]');
   const keep = tryVal(() => { const t = fs.readFileSync(path.join(__dirname, '..', 'src/data/input.js'), 'utf8'); return /^export const KEYMAP_1P = /m.test(t) && /^export const PAD_BIND_ACTIONS = /m.test(t); });
   const stay = /^const touch = \{ shield: false/m.test(html) && /^document\.addEventListener\('keydown', e => \{$/m.test(html) && /^  if \(GAME_KEYS\.has\(e\.code\)\) e\.preventDefault\(\);$/m.test(html);
-  todo('M2-ENG-01ah: TOUCH_BUFFER and GAME_KEYS are appended to src/data/input.js (KEYMAP_1P .. PAD_BIND_ACTIONS stay there), imported on a third import line from it, declared nowhere in index.html (`const touch`, the keydown handler and its GAME_KEYS.has line stay); the data is unchanged (golden 1a16b44ab3de9922: 3 and the 25 key codes in order); a 600-update CPU match stays finite',
+  check('M2-ENG-01ah: TOUCH_BUFFER and GAME_KEYS are appended to src/data/input.js (KEYMAP_1P .. PAD_BIND_ACTIONS stay there), imported on a third import line from it, declared nowhere in index.html (`const touch`, the keydown handler and its GAME_KEYS.has line stay); the data is unchanged (golden 1a16b44ab3de9922: 3 and the 25 key codes in order); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
 {

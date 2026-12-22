@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: 4085625   Review time: 2026-12-22T15:50:00-06:00   Run: verify
+Reviewed commit: 1b1d529   Review time: 2026-12-22T16:45:00-06:00   Run: verify
 Last spec run: 72b749b
-Health: OK (REVIEWER=1 bash tools/check.sh OK; no violations; e671e8c is an apply-edits commit, index.html 4209 lines)
-Tests: 1016/1016 (node tests/sim.js); TODO 0/12 open items in the pass (M3-REP-05d, M2-ENG-01ah, M2-ENG-01an) + 9 [READY]; sections 411 / 412 (07e, 07f) promoted
+Health: OK at 1b1d529 (no violations; apply-edits 18f749f only; was: REVIEWER=1 bash tools/check.sh OK; no violations; e671e8c is an apply-edits commit, index.html 4209 lines)
+Tests: 1074/1074 after promoting 01ah (node tests/sim.js: 1073 passed + 01ah TODO-PASS); TODO 0/11 open items in the pass (M3-REP-05d, M2-ENG-01an) + 9 [READY]
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 48/87, M3 11/64, M4 3/34, M5 1/18, P 0/10 (M2-ENG-01, M2-STG-05 / 07 / 08, M3-REP-05 and M4-DET-07 count when all their parts are done)
 DEV_RULES violations since 973327c: none. Implementer commits dc7163c / adbe3fe / ccbd779 / 2edb002 / b0dac44 / d65b700 (edits/*.md only), d7fa204 / f529d63 / 7e95ebd (proposals/ only), 9e753ea (edits + proposals, new files only); index.html changed only through apply-edits (e5ebe05, 31c9f1d, ed2c807: 6346 -> 6353 lines with src/); no "Other commits", no [MANUAL] commits.
 Owner landing b626ee5 (2026-12-22, [MANUAL]): index.html and src/ grew, so the chunks moved once more; where a "Chunks at" line below says UPDATED, that part holds. SEARCH texts are unchanged and still occur once.
@@ -10,6 +10,7 @@ Rejected edit files since 973327c: 4, all M2-ENG-01ah (20261222-172132, -191254,
 Seams (diff 973327c..72b749b, read as one change: 07b track, 07c moving bodies, 01al module moves): the track carry and the ledge carry run in the same stepPlatforms loop as the soft-plat riders (07b's line before `if (!q.motion) return;`, 07c's after the rider line), platforms are in snapshot() / snapshotRing, so savestates and rollback keep the cars; resting items and stopped projectiles ride a moving car (the existing items / projectiles lines use the same dx), items on the track are not carried (minor, not filed). Play-test (3 level 9 CPU matches x 8000 updates per stage): Battlefield 23 KOs (median 80%), Arena 19 (101%), no NaN, no stuck state; Train Top 0 KOs: cpuThink plays only on platforms[0], a CPU on the track rides it to its death, a player on a side car is never reached -> new items 238 / 239 (M2-STG-07e / f, Benjamin). No duplicated helper; sim / presentation split holds.
 
 ## Previous items
+| M2-ENG-01ah (Backlog 223) | VERIFIED at 1b1d529, DONE 18f749f | diff = TOUCH_BUFFER / GAME_KEYS appended to src/data/input.js, one import line, original declarations stubbed with comments; no test-only code; sim 1073/1073 + TODO-PASS; section 373 promoted to check(), pass-order line dropped |
 | Item | Status | Evidence |
 | --- | --- | --- |
 | 230 M2-STG-07b (Benjamin) | VERIFIED: DONE e5ebe05 | diff = the spec's 3 blocks (track body + camera in the traintop line, `track: b.track || 0` in getPlatforms, the carry line before `if (!q.motion) return;`); no test-only code; section 380 promoted |
@@ -25,7 +26,7 @@ Seams (diff 973327c..72b749b, read as one change: 07b track, 07c moving bodies, 
 | Backlog 235 / 237 / 232 / 233 / 220 / 224 / 228 / 204 / 206 | still [READY] | TODO-FAIL at 72b749b; every SEARCH text once (`grep -cF`, all files); 235's getPlatforms text `(S.bodies || []).map(b => ({ x: mainX + b.dx,` is still once after 07b / 07c changed the end of that line |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 240 (M3-REP-05d, After: none); Lucas = 223 (M2-ENG-01ah: resubmit the dc7163c edit file unchanged), 236 (M2-ENG-01an), each After: none; Harper = drafting (see "Next for Harper to draft"). 238 / 239 DONE. Today 15 of 16 implementer items are used (owner decision 35).
+Lanes: Benjamin = 240 (M3-REP-05d, After: none); Lucas = 236 (M2-ENG-01an) (223 M2-ENG-01ah DONE 18f749f), each After: none; Harper = drafting (see "Next for Harper to draft"). 238 / 239 DONE. Today 15 of 16 implementer items are used (owner decision 35).
 Base: 72b749b (every SEARCH text of items 223 / 236 / 238 / 239 and of [READY] 204 / 206 / 220 / 224 / 228 / 232 / 233 / 235 / 237 / 240 was checked with `grep -cF` at 72b749b: each occurs once in its file, or it quotes text an earlier item of its chain writes).
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
