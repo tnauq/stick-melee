@@ -1,3 +1,8 @@
+## 2026-12-22T16:20:10-06:00 [IMPLEMENT] M2-ENG-01ah
+- Moved TOUCH_BUFFER and GAME_KEYS into src/data/input.js and imported them; stubbed the original declarations.
+- TODO: M2-ENG-01ah: TOUCH_BUFFER and GAME_KEYS join src/data/input.js (golden 1a16b44ab3de9922)
+- Deviation: none
+
 ## 2026-12-22T16:04:00-06:00 [MANUAL] More of the owner's notes on sound (Claude, at the owner's request)
 - GDD.md "Future scope": music (keep the present tracks as the base; synths, strings, melody, orchestral swells, early hardstyle), layered sound effects, the Quake III announcer beside Halo's.
 

@@ -184,6 +184,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   </div>
 </div>
 <script type="module">
+import { TOUCH_BUFFER, GAME_KEYS } from './src/data/input.js';
 import { SNAP_RING, MAX_STEPS_PER_FRAME } from './src/data/const.js';
 import { SAVESTATE_KEYS } from './src/data/training.js';
 import { UPPER_ARM, FOREARM } from './src/data/arms.js';
@@ -272,7 +273,7 @@ const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { 
 let frame = 0;
 // Touch button state (written by touch handlers, read once per frame by sampleP1Input)
 const touch = { shield: false, attack: false, special: false, grab: false, jump: false, attackQueued: false, specialQueued: false, cstickQ: null, cstickHold: null };
-const TOUCH_BUFFER = 3;
+// M2-ENG-01ah: TOUCH_BUFFER lives in src/data/input.js
 
 function resize() {
   const vv = window.visualViewport;
@@ -4522,7 +4523,7 @@ bindButton('jbtn', () => { touch.jump = true; }, () => { touch.jump = false; });
 
 canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });
 
-const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight','Numpad0','Numpad1','Numpad2','Numpad3','Comma','Period','Slash','Semicolon','AltLeft','AltRight']);
+// M2-ENG-01ah: GAME_KEYS lives in src/data/input.js
 document.addEventListener('keydown', e => {
   SFX.unlock(); MUSIC.unlock();
   if (controlsOpen) {
