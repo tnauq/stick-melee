@@ -1,3 +1,9 @@
+## 2026-12-21T18:40:00-06:00 [REVIEW] verify run, reviewed 0246877
+- Health OK (REVIEWER=1 tools/check.sh: 3923 lines), tests 938/938; no violations.
+- Verified: M2-ENG-01aa (f0670ca, 4 binding lists moved verbatim, golden 643fdf7349dcd4eb); promoted to check(), pass-order line dropped.
+- Rejected: edits/rejected/20261222-002206-M2-ENG-01z.md failed only because promoted tests 01v / 01w required meleeKB / sleepFrames..stunFrames in index.html; reviewer fixed the tests, 01z stays open for Benjamin (resubmit unchanged).
+- Moved from Backlog: 215 M4-DET-03b -> Lucas (anchor once, TODO-FAIL). [READY] left: 9.
+
 ## 2026-12-21T18:22:22-06:00 [IMPLEMENT] M2-ENG-01aa
 - moved BIND_ACTIONS, BIND_SETS, BIND_SET_NAMES, PAD_BIND_ACTIONS to src/data/input.js
 - TODO: M2-ENG-01aa: the binding lists join src/data/input.js

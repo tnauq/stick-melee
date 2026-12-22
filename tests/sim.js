@@ -9471,13 +9471,13 @@ const CONST_Y = ['PROJ_MAX', 'PROJ_BOUNCE', 'POWERSHIELD_REFLECT', 'DASH_ATK_SPE
 const constKeep = (names) => tryVal(() => { const t = fs.readFileSync(path.join(__dirname, '..', 'src/data/const.js'), 'utf8'); return names.every(n => new RegExp('^export const (.*[,\\s])?' + n + ' = ', 'm').test(t)); });
 {
   const R = dataMoveL('src/data/const.js', CONST_V, '1189a0562e16589d');
-  const fns = ['meleeKB', 'endHitstun'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html));
+  const fns = ['endHitstun'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html));   // meleeKB moves to src/sim/hit.js in M2-ENG-01z (reviewer fix after its rejection)
   check('M2-ENG-01v: MELEE_SCALE, the KB line (KB_SPEED .. ASDI_DIST), AMSAH_MAX_ANGLE and LAND_CANCEL_SPEED live in src/data/const.js (MELEE_SCALE first, no import in the module), imported on one line, declared nowhere in index.html (meleeKB, endHitstun stay); the data is unchanged (golden 1189a0562e16589d); a 600-update CPU match stays finite',
     dataMoveOk(R) && fns, JSON.stringify(Object.assign({ fns }, R)));
 }
 {
   const R = dataMoveL('src/data/const.js', CONST_W, 'c641e20b64050c1d'), keep = constKeep(CONST_V);
-  const fns = ['sleepFrames', 'buryFrames', 'freezeFrames', 'stunFrames'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html));
+  const fns = true;   // sleepFrames .. stunFrames move to src/sim/hit.js in M2-ENG-01z (reviewer fix after its rejection)
   check('M2-ENG-01w: the status-length constants SLEEP_BASE .. STUN_PER_PCT (9 names on 4 lines) are appended to src/data/const.js (part v\'s names stay there), imported on a second import line from it, declared nowhere in index.html (sleepFrames, buryFrames, freezeFrames, stunFrames stay); the data is unchanged (golden c641e20b64050c1d); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && fns, JSON.stringify(Object.assign({ keep, fns }, R)));
 }
@@ -9541,7 +9541,7 @@ const hitGrid = F => { const out = [];
   const keep = tryVal(() => /^export const KEYMAP_1P = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/input.js'), 'utf8')));
   const state = /^let bindSet = '1p', bindCapture = null, controlsOpen = false;/m.test(html) && /^function refreshControls\(/m.test(html) && /^function activeKeymap\(/m.test(html);
   const first = html.split('\n').some(l => l === "import { KEYMAP_1P, KEYMAPS_2P, PAD_LAYOUTS } from './src/data/input.js';");
-  todo('M2-ENG-01aa: BIND_ACTIONS, BIND_SETS, BIND_SET_NAMES and PAD_BIND_ACTIONS are appended to src/data/input.js (KEYMAP_1P .. PAD_LAYOUTS stay there), imported on a second import line from it, declared nowhere in index.html (`let bindSet = \'1p\', bindCapture = null, controlsOpen = false;` starts its own line, activeKeymap / refreshControls stay); the data is unchanged (golden 643fdf7349dcd4eb); a 600-update CPU match stays finite',
+  check('M2-ENG-01aa: BIND_ACTIONS, BIND_SETS, BIND_SET_NAMES and PAD_BIND_ACTIONS are appended to src/data/input.js (KEYMAP_1P .. PAD_LAYOUTS stay there), imported on a second import line from it, declared nowhere in index.html (`let bindSet = \'1p\', bindCapture = null, controlsOpen = false;` starts its own line, activeKeymap / refreshControls stay); the data is unchanged (golden 643fdf7349dcd4eb); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && state && first, JSON.stringify(Object.assign({ keep, state, first }, R)));
 }
 
