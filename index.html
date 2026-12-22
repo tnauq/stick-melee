@@ -111,6 +111,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax, airAccel } from './src/data/const.js';
 import { MENU_ITEMS, VOL_STEPS } from './src/data/menus.js';
 import { CPU_OOS, OOS_GRAB_LEFT, OOS_GRAB_X, CPU_WDOOS, CPU_TECHCHASE, TC_GAP, CPU_LCANCEL, COMBO_DI_KB, CPU_EDGEAIR, EDGEAIR_T, EDGEAIR_X, LEDGE_COVER_X, CPU_LPUNISH, LEDGE_PUNISH_X } from './src/data/cpu-dice.js';
 import { meleeKB, setKB, hitlagFrames, staledDamage, sleepFrames, buryFrames, freezeFrames, stunFrames } from './src/sim/hit.js';
@@ -178,22 +179,9 @@ window.addEventListener('resize', resize);
 if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
 window.addEventListener('orientationchange', () => setTimeout(resize, 100));
 
-const WORLD_W = 1600;
-const WORLD_H = 900;
-const BLAST_TOP = -120;
-const gravity = 0.72;
-const maxFall = 14.5;
-const fastFall = 18.0;
-const groundFriction = 0.78;
+// M2-ENG-01ad: WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall and groundFriction live in src/data/const.js
 // M2-ENG-01ab: MOONWALK_ACCEL, MOONWALK_CAP and MOONWALK_MAX live in src/data/const.js
-const airFriction = 0.98;
-const walkSpeed = 5.2;
-const dashSpeed = 8.8;
-const fullJump = -17.2;
-const shortHop = -11.8;
-const doubleJump = -15.0;
-const airMax = 5.0;
-const airAccel = 0.6;
+// M2-ENG-01ad: airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax and airAccel live in src/data/const.js
 // M2-ENG-01c: the fighter data (FIGHTERS) lives in src/data/fighters.js
 const FIGHTER_KEYS = Object.keys(FIGHTERS);
 function setFighter(p, key) { p.fighter = key; p.s = FIGHTERS[key]; }

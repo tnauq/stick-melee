@@ -1,3 +1,8 @@
+## 2026-12-22T02:23:17-06:00 [IMPLEMENT] M2-ENG-01ad
+- Moved WORLD_W, WORLD_H, BLAST_TOP and base physics constants to src/data/const.js
+- TODO: M2-ENG-01ad: TODO line passes
+- Deviation: none
+
 ## 2026-12-22T02:21:00-06:00 [IMPLEMENT] M3-REP-05c
 - Added training frame step: stepFrame() runs one update while paused, KeyF, p-step button
 - TODO: M3-REP-05c: TODO line passes
