@@ -69,6 +69,8 @@ canvas { display: block; width: 100vw; height: 100vh; }
   <button id="p-oos" class="hidden">OoS: none</button>
   <button id="p-rec" class="hidden">Recover: none</button>
   <button id="p-reset" class="hidden">Reset positions</button>
+  <button id="p-save" class="hidden">Save state</button>
+  <button id="p-load" class="hidden">Load state</button>
   <button id="p-pct" class="hidden">CPU %: 0</button>
   <button id="p-speed" class="hidden">Speed: x1</button>
   <button id="p-input" class="hidden">Inputs: on</button>

@@ -104,6 +104,8 @@ bindTap('p-cpumode', () => {
     $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
   }
 });
+bindTap('p-save', () => { if (saveState(0)) togglePause(); });   // M3-REP-05b: slot 0, then resume
+bindTap('p-load', () => { if (loadState(0)) togglePause(); });   // M3-REP-05b
 bindTap('p-menu', () => openMenu());
 bindTap('o-rematch', () => startMatch());
 bindTap('o-menu', () => openMenu());
