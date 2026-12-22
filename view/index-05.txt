@@ -46,13 +46,19 @@ const KO_CREDIT_FRAMES = 480, KO_CREDIT_GROUND = 60;   // M3-STAT-01a (exact): c
 function creditHit(a, v, d) { if (a === v || !a.stats || !v.stats) return; a.stats.dealt += d; v.stats.taken += d; v.lastHitBy = a.id; v.creditT = KO_CREDIT_FRAMES; }   // M3-STAT-01a
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   if (victim.invincible > 0) { attacker.hitstop = Math.max(attacker.hitstop || 0, hitlagFrames(dmg)); emit('particles', victim.x, victim.y - 20, 4, 0); return; }
+  { const m = victim.attackFrame > 0 && victim.attackType ? ownMove(victim) : null, C = m && m.counter;   // M2-FTR-BLADE: a hit inside the counter window does nothing and starts the variant `hit`, with the damage taken x mult (at least min)
+    if (C && victim.variant !== 'hit' && victim.attackFrame >= C.frames[0] && victim.attackFrame <= C.frames[1]) {
+      const lag = hitlagFrames(dmg); victim.variant = 'hit'; victim.attackFrame = 1; victim.hitLog = {}; victim.sp = { dmg: Math.max(C.min, Math.round(dmg * C.mult)) }; victim.facing = Math.sign(attacker.x - victim.x) || victim.facing;
+      victim.vx = 0; victim.intangible = Math.max(victim.intangible, C.inv || 12); victim.hitstop = lag; attacker.hitstop = Math.max(attacker.hitstop || 0, lag); victim.flash = 6;
+      emit('sfx', 'lcancel'); emit('fx', 'ring', victim.x, victim.y - 20, { dur: 14, color: '#ffffff', r: 64 }); return;
+    } }
   if (gameMode === 'training' && !isCpu(attacker)) training.adv = { a: attacker.id, v: victim.id, fa: -1, fv: -1, t: 0, val: null };
   victim.diPending = false; victim.dashT = 0; victim.running = false;
   victim.asdiPending = false;
   if ((victim.shielding || victim.shieldStun > 0) && !opts.poke) {   // M1-DEF-02a: a shield poke skips the block and hits normally
     const powershield = shieldLight(victim) === 0 && victim.shieldAge >= 1 && victim.shieldAge <= POWERSHIELD_FRAMES;   // M1-DEF-01b: only a hard (digital) press powershields
     if (powershield) { victim.powershieldT = 12; victim.flash = 6; emit('powershield', victim.id); }
-    else victim.shieldHP -= dmg * (SHIELD_DMG_MULT + 0.2 * shieldLight(victim));   // Melee: blocked hits damage the shield, not your %
+    else victim.shieldHP -= dmg * (SHIELD_DMG_MULT + 0.2 * shieldLight(victim)) * (opts.shield || 1);   // Melee: blocked hits damage the shield, not your %
     if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
     emit('sfx', 'block');
     { const sc = shieldCentre(victim); emit('fx', 'ripple', sc.x, sc.y, { r: shieldRadius(victim) }); }   // M3-ART-02a
@@ -77,6 +83,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     dealt = dmg * attacker.staleMult;
   }
   const hp0 = victim.hp; victim.hp = Math.min(999, victim.hp + dealt); creditHit(attacker, victim, victim.hp - hp0);   // M3-STAT-01a
+  if (victim.overs && victim.overs.length) { const L = victim.overs.filter(q => q.until !== 'hit'); if (L.length !== victim.overs.length) { victim.overs = L; setFighter(victim, victim.fighter); } }   // M2-ENG-05
   if (opts.noFlinch) { emit('particles', victim.x, victim.y - 20, 4, Math.sign(victim.x - attacker.x)); emit('hudshake', victim.id, 4); return; }   // M2-FTR-VOLT: damage only, the victim keeps acting (Fox's laser)
   // Armor: if victim's current move has armor and this hit is under threshold during the window, absorb without KB
   if (victim.attackType && victim.attackFrame > 0) {
@@ -186,7 +193,7 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.attackType = type;
   if (p.stats && p.stats.moves) p.stats.moves[type] = (p.stats.moves[type] || 0) + 1;   // M3-STAT-01e: move use counts
   p.heavy = !!heavy && (kitMove(p.s, type) || {}).heavy !== false;   // M2-ENG-02: `heavy: false` = the move has no heavy version
-  p.chargeMult = chargeMult; p.sp = null;
+  p.chargeMult = chargeMult; p.sp = null; p.variant = pickVariant(p, type);
   p.attackAir = !p.onGround;
   if (!p.onGround && p.s && p.s.djc && p.djRise && p.vy < 0) p.vy = 0;
   p.djRise = false;
@@ -199,12 +206,17 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   endLedge(p);
   const B = specialOf(p); if (B && B.onStart) B.onStart(p, atkData(p), simApi);
 }
-function specialOf(p) { const m = kitMove(p.s, p.attackType); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
+function pickVariant(p, type) {   // M2-FTR-STICK: an angled tilt / smash: the stick (or C-stick) held forward and a little up or down at the press; the kit has `variants: { up, down }`
+  const V = (kitMove(p.s, type) || {}).variants, i = p.input; if (!V || !(V.up || V.down) || !i) return null;
+  const c = i.cstick, x = c ? c.x : i.stickX, y = c ? c.y : i.stickY; if (!(c || i.analog) || Math.abs(y) < 0.25 || Math.abs(y) > Math.abs(x) * 1.2) return null;
+  return y < 0 ? (V.up ? 'up' : null) : V.down ? 'down' : null;
+}
+function specialOf(p) { const m = ownMove(p); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
 const simApi = { emit, spawnProjectile, startAction, endAttack, pink: '#ff4fd8' };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
-const mkInState = () => ({ lastTapDir: 0, lastTapAge: 99, prevKx: 0, kbDash: false, prevShield: false, prevSide: 0, prevDown: false, prevKC: false,
+const mkInState = () => ({ prevTaunt: false, lastTapDir: 0, lastTapAge: 99, prevKx: 0, kbDash: false, prevShield: false, prevSide: 0, prevDown: false, prevKC: false,
   prevGrab: false, prevOct: -1, prevCstickDir: -1, prevJump: false, prevKeyAttack: false, prevKeySpecial: false });
 const inState = [mkInState(), mkInState()];
 // Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
@@ -247,130 +259,3 @@ function refreshControls() {
 
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
 // M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js
-function sampleP1Input(p, slot = 0) {
-  const S = inState[slot], two = isTwoP();
-  const KM = activeKeymap(two ? '2p' + slot : '1p');
-  const T = slot === 0 ? touch : { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
-  const k = c => !!keys[c], any = list => list.some(k);
-  const kx = (any(KM.right) ? 1 : 0) - (any(KM.left) ? 1 : 0);
-  const ky = (any(KM.down) ? 1 : 0) - (any(KM.up) ? 1 : 0);
-  // double-tap detection
-  S.lastTapAge++;
-  if (kx !== 0 && kx !== S.prevKx) {
-    S.kbDash = (kx === S.lastTapDir && S.lastTapAge <= 15);
-    S.lastTapDir = kx; S.lastTapAge = 0;
-  }
-  if (kx === 0) S.kbDash = false;
-  S.prevKx = kx;
-  let analog = slot === 0 && joyActive && Math.hypot(joyDx, joyDy) > (settings.touchDeadzone ?? STICK.activeTouch);
-  let stickX = analog ? joyDx : kx;
-  let stickY = analog ? joyDy : ky;
-  const halfTilt = !analog && any(KM.mod || []);   // M1-MOV-03b: keyboard modifier = half tilt (middle walk, no dash, no tap-jump)
-  if (halfTilt) { stickX *= STICK.kbHalf; stickY *= STICK.kbHalf; }
-  // Gamepad (standard mapping, first connected). ORs with keyboard/touch.
-  let gpAttack = false, gpSpecial = false, gpJump = false, gpGrab = false, gpShield = false, cstick = null, cstickHeld = null, gpPress = 0;
-  if (typeof navigator !== 'undefined' && navigator.getGamepads) {
-    const pads = navigator.getGamepads();
-    const padList = pads ? Array.from(pads).filter(Boolean) : [];
-    // 1P: the first connected pad drives P1. 2P: the first pad is P1's, the second is P2's.
-    const mine = two ? (padList[slot] ? [padList[slot]] : []) : padList.slice(0, 1);
-    for (let i = 0; i < mine.length; i++) {
-      const gp = mine[i];
-      const dz = settings.padDeadzone ?? STICK.deadzone;   // M3-UI-08b
-      let gsx = gp.axes[0] || 0, gsy = gp.axes[1] || 0;
-      if (Math.hypot(gsx, gsy) < dz) { gsx = 0; gsy = 0; }
-      if (Math.abs(gsx) > Math.abs(stickX) || Math.abs(gsy) > Math.abs(stickY)) {
-        stickX = gsx; stickY = gsy; analog = Math.hypot(gsx, gsy) > dz;
-      }
-      const b = idx => gp.buttons[idx] && (gp.buttons[idx].pressed || (gp.buttons[idx].value || 0) > STICK.button);
-      const bv = idx => gp.buttons[idx] && (gp.buttons[idx].value || 0);
-      const lay = activePadMap(), any = list => list.some(b);   // M1-INP-02c: pad bindings over the layout
-      if (!padMenuLock) {   // A/B that just pressed a menu button stay ignored until released
-        gpAttack = gpAttack || any(lay.attack);
-        gpSpecial = gpSpecial || any(lay.special);
-        gpJump = gpJump || any(lay.jump);
-      }
-      gpGrab = gpGrab || any(lay.grab);
-      gpShield = gpShield || bv(6) > STICK.trigger || bv(7) > STICK.trigger; gpPress = Math.max(gpPress, bv(6) || 0, bv(7) || 0);   // M1-INP-02d: analog trigger depth
-      const rsx = gp.axes[2] || 0, rsy = gp.axes[3] || 0;
-      let dir = -1;
-      if (Math.hypot(rsx, rsy) > STICK.cstick) {
-        cstickHeld = { x: rsx, y: rsy };
-        // 8-way index (0..7). atan2(y,x): 0=right, increasing CCW; map to 0-7.
-        const ang = Math.atan2(-rsy, rsx); // invert y so up is positive
-        dir = Math.round(ang / (Math.PI / 4)) & 7;
-      }
-      if (dir >= 0 && S.prevCstickDir < 0) cstick = { x: rsx, y: rsy };
-      S.prevCstickDir = dir;
-      break;
-    }
-  }
-  // Smash flick detection
-  const mag = Math.max(Math.abs(stickX), Math.abs(stickY));
-  S.lowAge = mag < STICK.tilt ? 0 : (S.lowAge || 0) + 1;
-  if (mag >= STICK.smash && S.lowAge <= (analog ? 2 : 1) && !S.flickHeld) {
-    S.flickT = 0; S.flickHeld = true;
-  } else S.flickT = (S.flickT === undefined ? 99 : S.flickT + 1);
-  if (mag < STICK.smash) S.flickHeld = false;
-  const smashFlick = S.flickT <= (analog ? 2 : 0);
-  // Tap-jump: up jumps. On the analog stick, a gentle tilt up (0.35-0.6) is "up" for attacks without jumping.
-  // Touch C-stick zone
-  if (slot === 0 && T.cstickQ && !cstick) { cstick = T.cstickQ; touch.cstickQ = null; }
-  // Keyboard C-stick (numpad 8/4/6/2 in 1P)
-  const kcx = (any(KM.cRight || []) ? 1 : 0) - (any(KM.cLeft || []) ? 1 : 0), kcy = (any(KM.cDown || []) ? 1 : 0) - (any(KM.cUp || []) ? 1 : 0);
-  if ((kcx || kcy) && !S.prevKC && !cstick) cstick = { x: kcx, y: kcy };
-  S.prevKC = !!(kcx || kcy);
-  if (!cstickHeld && slot === 0 && T.cstickHold) cstickHeld = T.cstickHold;
-  if (!cstickHeld && (kcx || kcy)) { const m = Math.hypot(kcx, kcy); cstickHeld = { x: kcx / m, y: kcy / m }; }
-  S.downLow = stickY < STICK.tilt ? 0 : (S.downLow || 0) + 1; S.downTapAge = (S.downTapAge ?? 99) + 1;
-  let dropFlick = false;
-  if (analog) { dropFlick = stickY >= 0.6875 && S.downLow <= 2 && !S.dropHeld; }
-  else if (ky > 0 && !(S.prevKy > 0)) { dropFlick = S.downTapAge <= 15; S.downTapAge = 0; }
-  S.dropHeld = stickY >= 0.6875; S.prevKy = ky;
-  const tapJump = settings.tapJump !== false; const jump = (tapJump && (analog ? stickY < -STICK.smash : ky < 0 && !halfTilt)) || gpJump || !!T.jump || any(KM.jump || []);
-  const attackHeld = any(KM.attack) || T.attack || gpAttack;
-  const grabHeld = any(KM.grab) || gpGrab || !!T.grab;
-  const specialHeld = any(KM.special) || T.special || gpSpecial;
-  p.input = {
-    stickX, stickY, analog,
-    move: Math.abs(stickX) > STICK.move ? stickX : 0,
-    dash: analog ? Math.abs(stickX) > STICK.smash : S.kbDash && !halfTilt,
-    up: stickY < -STICK.tilt,
-    down: stickY > STICK.tilt,
-    dropFlick,
-    jump,
-    jumpPressed: jump && !S.prevJump,
-    kbTapJump: jump && (S.prevJump ? !!S.kbTapJump : !analog && !(gpJump || T.jump || any(KM.jump || []))),   // M1-ATK-03: this held jump began as a keyboard tap-jump (up key, no jump button)
-    attackHeld, specialHeld,
-    instantA: any(KM.attack) || gpAttack, instantB: any(KM.special) || gpSpecial,   // M0-INPUT-03a: A / B held on a key or a pad button (not the touch buttons; CPUs never set them)
-    attackPressed: (attackHeld && !S.prevKeyAttack) || !!T.attackQueued,
-    specialPressed: (specialHeld && !S.prevKeySpecial) || !!T.specialQueued,
-    smashFlick,
-    shield: any(KM.shield) || any(KM.lightShield || []) || T.shield || gpShield,
-    shieldPress: any(KM.shield) || T.shield ? 1 : gpShield ? Math.min(1, Math.max(SHIELD_LIGHT_PRESS, gpPress)) : any(KM.lightShield || []) ? SHIELD_LIGHT_PRESS : 1,   // M1-DEF-01a / M1-INP-02d: hard key or touch S = 1; else the pad trigger depth (0.3-1); else the light key = Melee's lightest press
-    grabPressed: grabHeld && !S.prevGrab,
-    cstick, cstickHeld,
-  };
-  if (settings.shieldToggle) {   // M3-A11Y-04a: a press toggles a latch; the latch ends when the shield ends any other way (OoS jump, hit, break, air)
-    const raw = p.input.shield;
-    if (raw && !S.prevRawShield) S.shieldOn = !S.shieldOn;
-    else if (S.shieldOn && S.shieldLatchT > 1 && !p.shielding) S.shieldOn = false;
-    S.shieldLatchT = S.shieldOn ? (S.shieldLatchT || 0) + 1 : 0;
-    S.prevRawShield = raw; p.input.shield = !!S.shieldOn;
-  }
-  const shield = p.input.shield;
-  const side = Math.abs(stickX) > STICK.smash ? Math.sign(stickX) : 0;
-  const downNow = stickY > STICK.smash;
-  p.input.shieldPressed = shield && !S.prevShield;
-  p.input.sideEdge = side !== 0 && side !== S.prevSide ? side : 0;   // "flick" left/right
-  p.input.downEdge = downNow && !S.prevDown;
-  // SDI: a new stick direction (8-way) past 0.6 = one nudge
-  const oct = Math.hypot(stickX, stickY) > STICK.smash ? Math.round(Math.atan2(stickY, stickX) / (Math.PI / 4)) & 7 : -1;
-  p.input.sdi = oct >= 0 && oct !== S.prevOct ? { x: Math.cos(oct * Math.PI / 4), y: Math.sin(oct * Math.PI / 4) } : null;
-  S.prevOct = oct;
-  S.prevShield = shield; S.prevSide = side; S.prevDown = downNow; S.prevGrab = grabHeld;
-  S.kbTapJump = p.input.kbTapJump;
-  S.prevJump = jump; S.prevKeyAttack = attackHeld; S.prevKeySpecial = specialHeld;
-}
-
-// Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].

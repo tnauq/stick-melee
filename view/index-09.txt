@@ -145,6 +145,39 @@ function presentEvents() {
 }
 function cpuBlankInput() { return { stickX: 0, stickY: 0, analog: true, move: 0, dash: false, up: false, down: false, dropFlick: false, jump: false, jumpPressed: false, attackHeld: false, specialHeld: false, attackPressed: false, specialPressed: false, smashFlick: false, shield: false, shieldPressed: false, grabPressed: false, cstick: null, cstickHeld: null, sideEdge: 0, downEdge: false, sdi: null }; }
 function cpuStick(inp, x, y) { inp.stickX = x; inp.stickY = y; inp.move = Math.abs(x) > STICK.move ? x : 0; inp.dash = Math.abs(x) > STICK.smash; inp.up = y < -STICK.tilt; inp.down = y > STICK.tilt; }
+// ---- The CPU's own moves (ROADMAP M2-CPU-*): it knows where every move of a kit hits, sees where both bodies are going and picks a move that connects ----
+const CPU_REACH = {};   // read from the kits, once per fighter
+function cpuReach(key) {   // (exact name): { move: [{ f, k, x, y, r, dmg, bkb, kbg, angle, shield }] } for a body at (0, 0) facing right, measured with the poses the game draws
+  if (CPU_REACH[key]) return CPU_REACH[key]; const R = {};
+  for (const mv of Object.keys(CPU_PRESS)) {
+    const [type, va] = mv.split(':'), q = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, vx: 0, vy: 0, facing: 1, onGround: !/air$/.test(mv), trail: [] }), L = R[mv] = []; setFighter(q, key);
+    if (va) { if (!((kitMove(q.s, type) || {}).variants || {})[va]) continue; q.variant = va; }   // 'ftilt:up' = the angled version, if the kit has one
+    for (let i = 0; i < 12; i++) { updateArms(q); updateLegs(q); }
+    q.attackType = type; const m = atkData(q);
+    for (let f = 1; f <= m.startup + m.active; f++) { q.attackFrame = f; updateArms(q); updateLegs(q); for (const h of activeHitboxes(q)) { const d = atkData(q, moveBoxes(q)[h.k]); L.push({ f, k: h.k, x: h.x, y: h.y, r: h.r, dmg: d.dmg, bkb: d.bkb, kbg: d.kbg, angle: d.angle, shield: d.shield }); } }
+  }
+  return CPU_REACH[key] = R;
+}
+function cpuFloor(q) { let y = null; for (const pl of platforms) if (q.x > pl.x && q.x < pl.x + pl.w && pl.y - 40 >= q.y - 2 && (y === null || pl.y - 40 < y)) y = pl.y - 40; return y; }   // the standing height under a body
+function cpuPick(c, t, only, sure) {   // (exact name): a move of c that will hit t as things are going: { mv, h } or null; `only` = the moves to look at, sure = it must also hit if t stops where it is
+  const s = c.s, R = cpuReach(c.fighter), K = s.cpu || {}, like = K.like || {}, air = !c.onGround, dir = Math.sign(t.x - c.x) || c.facing, main = platforms[0], hc = hurtCapsule(t), lv = cpuLevelNum();
+  const me = driftPath({ x: c.x, y: c.y, vx: c.vx, vy: c.vy, kx: 0, ky: 0, g: s.gravity, max: c.fastFalling ? s.fastFall : s.maxFall, floor: cpuFloor(c), air, fr: runs(c) ? 0.95 : 0.84, decay: 0 }, 30);
+  const foe = driftPath({ x: t.x, y: t.y, vx: t.vx, vy: t.vy, kx: t.kbVx, ky: t.kbVy, g: t.s.gravity, max: t.s.maxFall, floor: cpuFloor(t), air: !t.onGround && !t.ledge, fr: 0.95, decay: KB_DECAY }, 30);
+  const still = sure ? foe.map(() => ({ x: t.x, y: t.y })) : null, cap = { x1: hc.x1 - t.x, y1: hc.y1 - t.y, x2: hc.x2 - t.x, y2: hc.y2 - t.y, r: hc.r }, v = { hp: t.hp, weight: t.s.weight, off: t.x < main.x - 10 || t.x > main.x + main.w + 10, hitstun: t.hitstun || 0, shield: !!t.shielding };
+  const L = only || (air ? CPU_AIR : runs(c) ? ['dashatk'] : CPU_GROUND).concat(Object.keys((air ? K.likeAir : like) || {}).filter(k => /special$/.test(k))), C = []; let sum = 0;
+  for (const mv of L) {
+    const ty = mv.split(':')[0], lk = air && K.likeAir && K.likeAir[ty] !== undefined ? K.likeAir[ty] : like[ty], w = lk === undefined ? (/smash$/.test(ty) ? 0.28 : 1) : lk; if (!w) continue;
+    const h = firstHit(R[mv], ty === 'fsmash' || ty === 'sspecial' ? dir : c.facing, me, foe, cap, air); if (!h || (still && !firstHit(R[mv], c.facing, me, still, cap, air, 0))) continue;
+    const q = Math.pow(w * (sure && K.edge && K.edge[ty] || 1) * pickScore(h, v, (c.staleQueue || []).filter(k => k === ty).length), 1 + lv * 0.15); C.push({ mv, h, q }); sum += q;
+  }
+  if (!C.length) return null;
+  let d = C.length > 1 ? cpuRand(c) * sum : 0; for (const o of C) { d -= o.q; if (d <= 0) return o; } return C[C.length - 1];
+}
+function cpuB(inp, k, dir) { cpuStick(inp, k === 's' ? dir : 0, k === 'u' ? -1 : k === 'd' ? 1 : 0); inp.specialPressed = true; }   // (exact name): B with the stick neutral ('n'), sideways, up or down
+function cpuPress(c, inp, mv, dir) {   // (exact name): the stick and button of a move, for one update
+  const [x, y, b] = CPU_PRESS[mv], d = /^(fsmash|sspecial)/.test(mv) ? dir : c.facing; if (b === 'c') { inp.cstick = { x: x * d, y }; return; }
+  cpuStick(inp, x * d, y); if (b === 'a') inp.attackPressed = true; else inp.specialPressed = true;
+}
 function cpuThink(c, t) {
   const M = c.cpu || (c.cpu = { shield: false, prevShield: false, jumpHold: 0, holdB: 0, ledgeWait: -1, giveUp: false, delay: [], frames: 0 });
   const inp = c.input = cpuBlankInput();
@@ -176,6 +209,8 @@ function cpuThink(c, t) {
   if (c.onGround) M.giveUp = false;
   const tTech = !!(t.action && (t.action.type === 'tech' || t.action.type === 'techroll'));   // M1-CPU-07a: the target is teching (in place or rolling)
   if (!tTech || !cpuEnabled) { M.tcGo = null; M.tcT = 0; } else { M.tcT = (M.tcT || 0) + 1; if (M.tcGo == null) M.tcGo = !dummy && cpuLevelNum() >= 8 && cpuRand(c) < CPU_TECHCHASE[cpuLevelNum() - 1]; }   // one dice per tech; tcT = updates the CPU has watched it
+  if (t.hitstun > 0 && t.lastHitBy === c.id && cpuEnabled) { if (M.cb == null) M.cb = !dummy && cpuLevelNum() >= 5 && cpuRand(c) < CPU_COMBO[cpuLevelNum() - 1]; } else M.cb = null;   // M2-CPU: one dice per hit: does it follow up?
+  if (!t.attackFrame || !cpuEnabled) M.rd = null; else if (M.rd == null && c.s.cpu && c.s.cpu.reads) M.rd = !dummy && cpuRand(c) < CPU_READ[cpuLevelNum() - 1];   // M2-CPU: one dice per enemy attack: is it read?
   const tdi = gameMode === 'training' ? training.di : 'cpu';   // M1-CPU-10b: the training DI option replaces the level's DI (any cpuMode)
   if (tdi !== 'cpu' && c.diPending) { const td = Math.sign(t.x - c.x) || -c.facing; cpuStick(inp, tdi === 'in' ? td : tdi === 'out' ? -td : 0, 0); }
   if (c.action && c.action.type === 'respawn' && c.action.t >= 20) cpuStick(inp, 0, 0.5);   // M1-HIT-08: leave the respawn platform after 20 frames (stick down: drop, no drift)
@@ -184,11 +219,11 @@ function cpuThink(c, t) {
   if (!tHigh || !cpuEnabled) M.egGo = null; else if (M.egGo == null) M.egGo = !dummy && cpuLevelNum() >= 8 && cpuRand(c) < CPU_EDGEAIR[cpuLevelNum() - 1];   // one dice per time the target is out there
   if (c.onGround || c.ledge || c.hitstun > 0) M.egT = 0;
   if (c.shieldStun > 0 && c.onGround) inp.shield = M.shield;   // keep holding shield through shieldstun
-  if (c.shieldStun > 0 && c.onGround && c.shielding) M.wdArm = true; else if (M.wdArm && c.shieldStun === 0) { M.wdArm = false; if (!dummy && cpuEnabled && c.onGround && cpuOosGrab(c, t)) M.oosGo = true; else if (!dummy && cpuEnabled && c.onGround && cpuLevelNum() >= 8 && cpuRand(c) < CPU_WDOOS[cpuLevelNum() - 1]) { M.wdo = Math.sign(t.x - c.x) || -c.facing; M.wdJ = false; M.wdT = 0; } }   // M1-CPU-04c + M1-CPU-08c: oos grab takes priority on first update after shieldstun
+  if (c.shieldStun > 0 && c.onGround && c.shielding) M.wdArm = true; else if (M.wdArm && c.shieldStun === 0) { M.wdArm = false; const KO = c.s.cpu && c.s.cpu.oos; if (KO && !dummy && cpuEnabled && c.onGround && Math.abs(t.x - c.x) < KO.at && Math.abs(t.y - c.y) < 70 && cpuRand(c) < CPU_OUT[cpuLevelNum() - 1]) M.q = { s: KO.s, d: Math.sign(t.x - c.x) || c.facing, t: 0 }; else if (!dummy && cpuEnabled && c.onGround && cpuOosGrab(c, t)) M.oosGo = true; else if (!dummy && cpuEnabled && c.onGround && cpuLevelNum() >= 8 && cpuRand(c) < CPU_WDOOS[cpuLevelNum() - 1]) { M.wdo = Math.sign(t.x - c.x) || -c.facing; M.wdJ = false; M.wdT = 0; } }   // M1-CPU-04c + M1-CPU-08c: oos grab takes priority on first update after shieldstun
   const tLow = t.stocks > 0 && !t.onGround && !t.ledge && t.y > stage.y && (t.x < stage.x || t.x > stage.x + stage.w);   // M1-CPU-06a: the target is recovering below the stage top, beside the stage
   if (!tLow) M.hogGo = null; else if (M.hogGo == null) M.hogGo = !dummy && cpuEnabled && cpuLevelNum() >= 6 && cpuRand(c) < CPU_HOG[cpuLevelNum() - 1];   // one hog dice per recovery
   if (c.ledge || c.onGround) M.hogT = 0;
-  if (!(c.action && c.action.type === 'hold')) M.dtGo = null; if (!c.action && t.hitstun === 0) M.dtF = 0;   // M1-CPU-07b: one dice per grab; the follow-up ends when the target leaves hitstun
+  if (!(c.action && c.action.type === 'hold')) { M.dtGo = null; M.th = undefined; } if (!c.action && t.hitstun === 0) M.dtF = 0;   // M1-CPU-07b: one dice per grab; the follow-up ends when the target leaves hitstun
   if (dummy && !(cpuOffstage && training.recover !== 'none')) {   // M1-CPU-10e: a training dummy offstage recovers when the Recover option is set
     const mode = training.cpuMode;   // 'stand' = blank input
         if (mode === 'shield') {   // M1-CPU-10c: hold shield; the first update after a shieldstun does the OoS option once
@@ -216,7 +251,8 @@ function cpuThink(c, t) {
     M.egT--;
     const ex = t.x - c.x, ed = Math.sign(ex) || c.facing;
     cpuStick(inp, Math.abs(ex) > 20 ? ed : 0, 0);
-    if (c.attackFrame === 0 && Math.abs(ex) < 45 && Math.abs(t.y - c.y) < 50) { cpuStick(inp, ed * 0.5, 0); inp.attackPressed = true; M.egT = 0; }   // stick toward the target: fair when facing it, bair when not
+    const pk = c.attackFrame === 0 ? cpuPick(c, t, CPU_AIR, true) : null; if (pk) { const e = inp.stickX; cpuPress(c, inp, pk.mv, ed); if (inp.cstick) cpuStick(inp, e, 0); M.egT = pk.h.f + 1; }   // M2-CPU: the aerial that connects, a meteor first
+    else if (c.attackFrame === 0 && Math.abs(ex) < 26 && Math.abs(t.y - c.y) < 40) { cpuStick(inp, ed * 0.5, 0); inp.attackPressed = true; M.egT = 0; }   // stick toward the target: fair when facing it, bair when not
   } else if (cpuEnabled && cpuOffstage && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {
     // Recovery: drift toward the stage, double jump when falling, then up-B (heavy if deep).
     const toStage = c.x < stage.x + stage.w / 2 ? 1 : -1;
@@ -250,6 +286,8 @@ function cpuThink(c, t) {
     const a = c.action;
     if (a.type === 'hold' && M.dtGo == null) M.dtGo = !dummy && cpuLevelNum() >= 9 && t.hp >= DTC_LO && t.hp <= ((DTC_RANGE[c.fighter] || {})[t.fighter] || DTC_HI) && cpuRand(c) < CPU_DTCOMBO[cpuLevelNum() - 1];   // M1-CPU-07b M1-CPU-07c: per-fighter range
     if (a.type === 'hold' && M.dtGo) { if (a.t >= 6) { cpuStick(inp, 0, 1); M.dtF = 1; } }   // down-throw (stick down); dtF: follow up once free
+    else if (a.type === 'hold' && M.th === undefined) { const T = c.s.cpu && c.s.cpu.thr && !dummy ? c.s.cpu.thr.find(q => cpuLevelNum() >= (q.lv || 9) && t.hp >= q.hp[0] && t.hp <= q.hp[1] && (!q.fast || t.s.maxFall >= 16)) : null; M.th = T && cpuRand(c) < 0.75 ? T.t : null; }
+    else if (a.type === 'hold' && M.th) { if (a.t >= 6) { cpuStick(inp, M.th === 'fthrow' ? c.facing : M.th === 'bthrow' ? -c.facing : 0, M.th === 'uthrow' ? -1 : M.th === 'dthrow' ? 1 : 0); M.th = null; } }   // M2-CPU: the kit's throw for this percent
     else if (a.type === 'hold' && a.t > 15 + Math.floor(cpuRand(c) * 25)) { const k = Math.floor(cpuRand(c) * 4); if (k === 0) cpuStick(inp, c.facing, 0); else if (k === 1) cpuStick(inp, -c.facing, 0); else if (k === 2) cpuStick(inp, 0, -1); else cpuStick(inp, 0, 1); }
     if (a.type === 'grabbed' && cpuRand(c) < 0.25) inp.attackPressed = true;
         if (a.type === 'knockdown' && a.t >= 10 && cpuRand(c) < 0.06) {   // M1-DEF-06c: lie a little, then getup / roll toward / roll away / getup attack
@@ -276,6 +314,16 @@ function cpuThink(c, t) {
     if (M.tcT >= rf && a.t >= inv - 3 && c.facing === side && Math.abs(goal - c.x) < 50) inp.grabPressed = true;
   } else if (cpuEnabled && M.oosGo) {   // M1-CPU-08c: grab out of shield (shield held + Z), once
     M.oosGo = false; if (c.onGround) { inp.shield = true; inp.grabPressed = true; }
+  } else if (cpuEnabled && M.q && !c.ledge && !c.action && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0) {   // M2-CPU: a jump, then a special: in the jumpsquat (up-B) or on the first airborne update (the others)
+    if (++M.q.t > 18) M.q = null;
+    else if (M.q.s === 'u' ? c.jumpsquat > 0 : !c.onGround) { cpuB(inp, M.q.s, M.q.d); M.q = null; }
+    else if (c.onGround && c.jumpsquat === 0 && !M.q.j) { inp.jump = inp.jumpPressed = true; M.q.j = true; }
+  } else if (cpuEnabled && M.cb && t.hitstun > 3 && t.stocks > 0 && c.stocks > 0 && !c.action && !c.ledge && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless && t.x > stage.x - 40 && t.x < stage.x + stage.w + 40) {   // M2-CPU: follow the victim while its hitstun lasts
+    const pk = cpuPick(c, t), F = driftPath({ x: t.x, y: t.y, vx: t.vx, vy: t.vy, kx: t.kbVx, ky: t.kbVy, g: t.s.gravity, max: t.s.maxFall, floor: cpuFloor(t), air: !t.onGround, fr: 0.95, decay: KB_DECAY }, 10)[9], ex = F.x - c.x, up = c.y - F.y;
+    if (M.jumpHold > 0) { M.jumpHold--; inp.jump = true; }
+    cpuStick(inp, Math.abs(ex) > 60 ? Math.sign(ex) : Math.abs(ex) > 16 ? Math.sign(ex) * 0.5 : 0, 0);
+    if (pk && pk.h.f <= t.hitstun + 2) cpuPress(c, inp, pk.mv, Math.sign(t.x - c.x) || c.facing);
+    else if (up > 60 && up < 330 && Math.abs(ex) < 90) { if (c.onGround ? c.jumpsquat === 0 : c.jumps > 0 && c.vy > -2 && up > 90 && t.hitstun > 12) { inp.jump = inp.jumpPressed = true; M.jumpHold = c.onGround && up > 140 ? c.s.jumpsquat + 2 : 0; } }
   } else if (cpuEnabled && M.wdo && !c.ledge && c.hitstop === 0 && c.hitstun === 0) {   // M1-CPU-04c: wavedash out of shield: jump at once, then air-dodge down and away on the first airborne update
     if (++M.wdT > 15) M.wdo = 0;
     else if (c.onGround && c.jumpsquat === 0 && !M.wdJ) { inp.jump = inp.jumpPressed = true; M.wdJ = true; }
@@ -288,14 +336,17 @@ function cpuThink(c, t) {
   } else if (cpuEnabled && !c.ledge && c.stocks > 0 && t.stocks > 0 && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless) {
     const dist = t.x - c.x;
     const ad = Math.abs(dist);
-    const dir = Math.sign(dist) || 1;
+    const dir = Math.sign(dist) || 1, KC = c.s.cpu || {}, NEAR = (KC.near || 70) - 14 * CPU_EYE[cpuLevelNum() - 1];   // M2-CPU: the kit's habits; near = how close it walks in (a level that waits for a sure hit goes closer)
     if (M.jumpHold > 0) { M.jumpHold--; inp.jump = true; }
     const deepOff = view && !view.onGround && (view.x < stage.x - 5 || view.x > stage.x + stage.w + 5);
     const offstageThreat = view && !view.onGround && (view.x < stage.x + 25 || view.x > stage.x + stage.w - 25);
     const recovering = view && (view.attackType === 'uspecial' || (view.vy && view.vy < -2 && !view.onGround));
     if (ad > 190 || offstageThreat || recovering || deepOff) cpuStick(inp, dir, 0);
-    else if (ad > 70) cpuStick(inp, dir * 0.5, 0);   // walk (below STICK.smash: no dash; below 0.8: teeters at edges)
+    else if (ad > NEAR) cpuStick(inp, dir * 0.5, 0);   // walk (below STICK.smash: no dash; below 0.8: teeters at edges)
     else if (c.onGround && c.facing !== dir) cpuStick(inp, dir * 0.5, 0);   // turn toward the target
+    if (!c.onGround || ad > 320 || ad < 50) M.da = null; else if (M.da == null && ad > 190 && ad < 260 && cpuLevelNum() >= 6 && runs(c)) M.da = cpuRand(c) < 0.05 * cpuLevelNum();   // M2-CPU: one dice per run-in: it ends in a dash attack instead of a walk
+    if (M.da && ad <= 200) { cpuStick(inp, dir, 0); const pk = runs(c) ? cpuPick(c, t, ['dashatk']) : null; if (pk) { cpuPress(c, inp, 'dashatk', dir); M.da = false; } }
+    if (KC.hop && c.onGround && ad > 70 && ad < 220 && cpuRand(c) < KC.hop) { inp.jump = inp.jumpPressed = true; M.jumpHold = 0; }   // M2-CPU: a fighter that lives in the air short-hops more
     if (cpuRand(c) < 0.018 && c.onGround && ad > 70 && ad < 220) {
       const full = cpuRand(c) >= 0.55; inp.jump = inp.jumpPressed = true; M.jumpHold = full ? c.s.jumpsquat + 2 : 0;
     }
@@ -310,22 +361,24 @@ function cpuThink(c, t) {
     else if (c.shielding && cpuRand(c) < 0.03) { inp.shield = true; if (cpuRand(c) < 0.5) { cpuStick(inp, 0, 1); inp.downEdge = true; } else { const d = cpuRand(c) < 0.5 ? -1 : 1; cpuStick(inp, d, 0); inp.sideEdge = d; } }
     else if (c.onGround && ad < 75 && !c.shielding && cpuRand(c) < 0.006) { const k = Math.floor(cpuRand(c) * 3); inp.cstick = k === 0 ? { x: dir, y: 0 } : k === 1 ? { x: 0, y: -1 } : { x: 0, y: 1 }; }
     if (inp.grabPressed || inp.cstick || inp.sideEdge || inp.downEdge || inp.dropFlick) { /* pressed an option this frame */ }
-    else if ((ad < 90 || (view && (view.attackFrame > 0 || view.attackType))) && !c.shielding && cpuRand(c) < 0.058 * cpuLv().aggro * (c.onGround ? 1 : 1.05)) { // M1-CPU-02 aerial *1.05
-      const high = view && !view.onGround && ((view.vy || 0) < -0.4 || (view.y && view.y < c.y - 30));
-      const atk = c.onGround ? (cpuRand(c) < 0.55 ? 'ftilt' : 'jab') : (high ? (cpuRand(c) < 0.65 ? 'uair' : 'nair') : (cpuRand(c) < 0.45 ? 'fair' : 'nair'));
-      if (atk === 'ftilt' || atk === 'fair') cpuStick(inp, c.facing * 0.5, 0);
-      else if (atk === 'uair') cpuStick(inp, 0, -0.5);
-      else cpuStick(inp, 0, 0);   // jab / nair
-      inp.attackPressed = true;
+    else if ((ad < NEAR + 20 + 30 * CPU_EYE[cpuLevelNum() - 1] || (view && (view.attackFrame > 0 || view.attackType))) && !c.shielding && cpuRand(c) < 0.058 * cpuLv().aggro * (c.onGround ? 1 : 1.05) * (1 + CPU_EYE[cpuLevelNum() - 1] ** 2)) { // M1-CPU-02 aerial *1.05
+      const high = view && !view.onGround && ((view.vy || 0) < -0.4 || (view.y && view.y < c.y - 30)), eye = cpuRand(c) < CPU_EYE[cpuLevelNum() - 1], pk = eye ? cpuPick(c, t) : null;   // M2-CPU: a level's eye picks a move that connects, or waits for one
+      if (pk) cpuPress(c, inp, pk.mv, dir);
+      else if (!eye) {
+        const atk = c.onGround ? (cpuRand(c) < 0.55 ? 'ftilt' : 'jab') : (high ? (cpuRand(c) < 0.65 ? 'uair' : 'nair') : (cpuRand(c) < 0.45 ? 'fair' : 'nair'));
+        if (atk === 'ftilt' || atk === 'fair') cpuStick(inp, c.facing * 0.5, 0);
+        else if (atk === 'uair') cpuStick(inp, 0, -0.5);
+        else cpuStick(inp, 0, 0);   // jab / nair
+        inp.attackPressed = true;
+      }
     }
-    const KC = c.s.cpu;   // M2-FTR-VOLT: a kit's own dice { dart, shine, dash, finish: { at, chance } } = chances per update; fighters without them draw none
-    if (KC && !c.shielding && !c.pending && !inp.attackPressed && !inp.grabPressed && !inp.jumpPressed && !inp.cstick && !inp.sideEdge && !inp.downEdge && !inp.dropFlick) {
-      const shot = projectiles.some(q => q.owner !== c.id && q.reflectable && Math.sign(c.x - q.x) === Math.sign(q.vx) && Math.abs(c.x - q.x) < Math.abs(q.vx) * 5 + 40 && Math.abs(q.y - c.y + 10) < 60), level = Math.abs(t.y - c.y) < 50, B = (x, y) => { cpuStick(inp, x, y); inp.specialPressed = true; };
-      if (shot && cpuRand(c) < 0.04 * cpuLevelNum()) B(0, 1);
-      else if (c.onGround && ad < 45 && Math.abs(t.y - c.y) < 90 && t.hp >= KC.finish.at && cpuRand(c) < KC.finish.chance * cpuLv().aggro) inp.cstick = { x: 0, y: -1 };   // the KO move once the target is worn down
-      else if (ad < 58 && level && cpuRand(c) < KC.shine * cpuLv().aggro) B(0, 1);
-      else if (ad > 240 && level && c.facing === dir && cpuRand(c) < KC.dart) B(0, 0);
-      else if (c.onGround && level && ad > 150 && ad < 300 && c.x + dir * 340 > stage.x && c.x + dir * 340 < stage.x + stage.w && cpuRand(c) < KC.dash) B(dir, 0);
+    if (KC.b && !c.shielding && !(M.ddT > 0) && !c.pending && !inp.attackPressed && !inp.grabPressed && !inp.jumpPressed && !inp.cstick && !inp.sideEdge && !inp.downEdge && !inp.dropFlick) for (const q of KC.b) {   // M2-CPU: the kit's rules for its specials (format: DEV_RULES "Fighter kits"); a rule rolls its dice only when it fits
+      const dy = t.y - c.y; if (cpuLevelNum() < (q.lv || 1) || (q.air !== undefined && q.air === c.onGround) || (q.at && (ad < q.at[0] || ad > q.at[1])) || (q.y ? dy < q.y[0] || dy > q.y[1] : Math.abs(dy) > 50) || (q.hp && (t.hp < q.hp[0] || t.hp > q.hp[1])) || (q.face && c.facing !== dir)) continue;
+      if (q.room && (c.x + dir * q.room < stage.x || c.x + dir * q.room > stage.x + stage.w)) continue;
+      if (q.foe === 'shot' ? !projectiles.some(o => o.owner !== c.id && o.reflectable && Math.sign(c.x - o.x) === Math.sign(o.vx) && Math.abs(c.x - o.x) < Math.abs(o.vx) * 5 + 40 && Math.abs(o.y - c.y + 10) < 60) : q.foe === 'startup' ? !(M.rd && t.attackFrame > 0 && t.attackFrame <= atkData(t).startup - 3) : q.foe === 'shield' ? !(view && view.shielding) : q.foe === 'jab' ? !(view && /jab/.test(view.attackType || '')) : q.foe === 'ground' ? !t.onGround : q.foe === 'stuck' ? !(t.action && ['sleep', 'stun', 'bury', 'freeze', 'shieldbreak', 'landing'].includes(t.action.type) && t.action.dur - t.action.t > (q.need || 12)) : false) continue;
+      if (cpuRand(c) >= (q.foe === 'startup' ? 1 : q.foe === 'shot' ? q.p * cpuLevelNum() : q.p * cpuLv().aggro)) continue;
+      if (q.hop && c.onGround) { M.q = { s: q.s, d: dir, t: 0 }; break; }
+      if (q.mv) cpuPress(c, inp, q.mv, dir); else cpuB(inp, q.s, dir); if (q.hold) { M.holdB = q.hold[0] + Math.floor(cpuRand(c) * (q.hold[1] - q.hold[0])); inp.specialHeld = M.holdB > 0; } break;
     }
     // Use delayed view for reactive shield (M1-CPU-02)
     const threat = view && (view.attackFrame > 0 || (view.attackType && (view.attackType.includes('smash') || view.attackType.includes('special')))) && Math.abs(view.x - c.x) < 155;
@@ -336,6 +389,10 @@ function cpuThink(c, t) {
         inp.shield = true; cpuStick(inp, 0, (SHIELD_DROP_Y[0] + SHIELD_DROP_Y[1]) / 2);
         inp.attackPressed = inp.grabPressed = inp.jump = inp.jumpPressed = inp.dropFlick = inp.downEdge = false; inp.sideEdge = 0; inp.cstick = null;
       }
+  }
+  if (cpuEnabled && !dummy && c.attackFrame > 0 && c.hitThisMove && !c.pending) {   // M2-CPU: the next stage of a chain that hit: jab 2 / 3 (A), a dancing blade's next cut (B, up when it could take the stock)
+    const m = atkData(c), nx = m.next; if (nx && nx[1] && c.sp && !c.sp.b && c.attackFrame >= nx[0] && c.attackFrame <= nx[1]) { if (cpuRand(c) < 0.03 * cpuLevelNum()) cpuB(inp, t.hp > 70 && cpuRand(c) < 0.6 ? 'u' : 'n', 0); }
+    else if (/^jab2?$/.test(c.attackType) && c.attackFrame > m.startup + m.active && cpuRand(c) < 0.04 * cpuLevelNum()) inp.attackPressed = true;
   }
   if (cpuEnabled && !dummy && c.attackFrame > 0 && c.attackAir && !c.onGround) {   // M1-CPU-04a: one L-cancel dice per aerial; one shield press when the feet will reach a platform top within about 4 updates
     if (M.lcFor !== c.attackType) { M.lcFor = c.attackType; M.lcGo = cpuLevelNum() >= 7 && cpuRand(c) < CPU_LCANCEL[cpuLevelNum() - 1]; }

@@ -1,3 +1,10 @@
+const STAGE_KEYS = Object.keys(STAGES);
+let currentStage = 'battlefield';
+// M2-ENG-01ac: arenaForm and arenaWarn live in src/sim/stage.js
+// Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
+// M2-ENG-01ab: STAGE_DEPTH, BODY_HALF_W and WALL_BOUNCE live in src/data/const.js
+// M2-ENG-01ac: surfaceY lives in src/sim/stage.js
+// M2-ENG-01ab: SLOPE_SNAP lives in src/data/const.js
 let stageForm = 'base';   // M2-STG-05c (exact name): the form the current platform list was built for
 function getPlatforms() {
   const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
@@ -65,16 +72,16 @@ function activeHitboxes(p) {
   const list = [], fr = p.attackFrame - heavyShift(p, atk);
   moveBoxes(p).forEach((h, k) => {   // M2-ENG-02: k = the circle's index in moveBoxes(p); a circle with `frames` is live only on those
     if (!boxLive(h, fr)) return;
-    const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : h.joint === 'foot2' ? feetWorld(p)[1] : h.joint === 'head' ? headWorld(p) : { x: p.x, y: p.y };
-    list.push({ x: o.x + h.dx * p.facing, y: o.y + h.dy, r: h.r, k });
+    const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : h.joint === 'foot2' ? feetWorld(p)[1] : h.joint === 'head' ? headWorld(p) : h.joint === 'weapon' ? weaponAt(p, h.at) : { x: p.x, y: p.y };
+    list.push({ x: o.x + (h.dx || 0) * p.facing, y: o.y + (h.dy || 0), r: h.r, k });
   });
   if (p.hbPrev && p.hbPrev.type === p.attackType && p.hbPrev.frame === p.attackFrame - 1 && p.hbPrev.list) {
     list.forEach(h => { const q = p.hbPrev.list.find(o => o.k === h.k); if (q) { h.px = q.x; h.py = q.y; } });
   }
   return list;
 }
-function moveBoxes(p) { return kitBoxes(p.s, p.attackType, attacks[p.attackType]); }   // M2-ENG-02 (exact name): the circles of p's move, its kit's or the shared ones
-function heavyShift(p, atk) { return p.heavy ? atk.startup - ((kitMove(p.s, p.attackType) || {}).startup ?? attacks[p.attackType].startup) : 0; }   // a heavy move's longer startup moves its frame windows back
+function moveBoxes(p) { const m = ownMove(p); return (m && m.hitboxes) || (attacks[p.attackType] && attacks[p.attackType].hitboxes) || []; }   // M2-ENG-02 (exact name): the circles of p's move, its kit's or the shared ones
+function heavyShift(p, atk) { return p.heavy ? atk.startup - ((ownMove(p) || {}).startup ?? attacks[p.attackType].startup) : 0; }   // a heavy move's longer startup moves its frame windows back
 // Light vs heavy: tap the button = light, hold it HEAVY_HOLD frames = heavy.
 // On the ground, heavy A is a different move (smash). Aerials and specials get a heavy version:
 // slower and stronger.
@@ -88,19 +95,19 @@ function heavyOf(a) {
 }
 function atkData(p, hb) {
   let a = attacks[p.attackType];
-  const ov = p.s && p.s.moves && p.s.moves[p.attackType];   // per-fighter unique moves (FIGHTERS[key].moves)
+  const ov = p.s && ownMove(p);   // per-fighter unique moves (FIGHTERS[key].moves), the picked variant and temporary overrides
   if (ov) a = Object.assign({}, a, ov);
   if (hb) {
     if (hb.dmg != null) a = Object.assign({}, a, { dmg: hb.dmg });
     if (hb.bkb != null) a = Object.assign({}, a, { bkb: hb.bkb });
     if (hb.kbg != null) a = Object.assign({}, a, { kbg: hb.kbg });
     if (hb.angle != null) a = Object.assign({}, a, { angle: hb.angle });
-    if (hb.setKB != null) a = Object.assign({}, a, { setKB: hb.setKB });   // M2-ENG-02
+    for (const k of ['setKB', 'electric', 'effect', 'shield']) if (hb[k] != null) a = Object.assign({}, a, { [k]: hb[k] });   // M2-ENG-02
   }
   if (p.heavy) a = heavyOf(a);
   const mult = (p.chargeMult || 1) * (p.s ? p.s.power : 1);
   if (mult !== 1) a = Object.assign({}, a, { dmg: Math.round(a.dmg * mult) });
-  return a;
+  return p.sp && p.sp.dmg != null ? Object.assign({}, a, { dmg: p.sp.dmg }) : a;   // a counter's strike carries its own damage
 }
 
 let fxSeed = 0x9e3779b9; function fxRandom() { fxSeed = (fxSeed * 1664525 + 1013904223) >>> 0; return fxSeed / 4294967296; }
@@ -165,11 +172,12 @@ function armTarget(p) {
     return { nS: 10 + Math.sin(ph + Math.PI) * 50, nE: 80, fS: 10 + Math.sin(ph) * 50, fE: 80 };
   }
   const bob = Math.sin(t * 0.075) * 4;   // idle, walking and crouching keep the guard up
+  if (p.s.guard) return { nS: p.s.guard[0] + bob, nE: p.s.guard[1], fS: p.s.guard[2] + bob, fE: p.s.guard[3] };   // M2-ENG-09: a kit's own guard (a sword held forward)
   return { nS: ARM_POSES.idle.near[0] + bob, nE: ARM_POSES.idle.near[1], fS: ARM_POSES.idle.far[0] + bob, fE: ARM_POSES.idle.far[1] };
 }
 
 function kitPose(p) {   // M2-ENG-02 (exact name): the pose of p's move from its kit's keyframes, else null
-  const m = p.attackFrame > 0 && !p.action ? kitMove(p.s, p.attackType) : null;
+  const m = p.attackFrame > 0 && !p.action ? ownMove(p) : null;
   return m && m.poses ? poseAt(m.poses, p.attackFrame - (p.heavy ? heavyShift(p, atkData(p)) : 0)) : null;
 }
 // Called once per sim frame (skipped during hitstop, so swings freeze on impact).
@@ -180,6 +188,7 @@ function updateArms(p) {
   if (!p.arm) p.arm = { nS: tg.nS, nE: tg.nE, fS: tg.fS, fE: tg.fE };
   for (const key of ['nS', 'nE', 'fS', 'fE']) p.arm[key] += (tg[key] - p.arm[key]) * k;
   p.arm.nE = clampE(p.arm.nE); p.arm.fE = clampE(p.arm.fE);
+  if (p.s.weapon) { const q = kitPose(p), w = q && q.w !== undefined ? q.w : p.s.weapon.rest || 0; p.wa = p.wa === undefined ? w : p.wa + (w - p.wa) * k; }   // M2-ENG-09: the weapon's angle off the forearm, eased like the arm
 }
 
 // Joint positions in facing-local space relative to the shoulder.

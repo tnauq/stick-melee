@@ -169,14 +169,15 @@ import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
 import { TRAINING_PCTS, TRAINING_SPEEDS, TRAINING_RECOVER, TRAINING_OOS, TRAINING_DI, TRAINING_TECH } from './src/data/training.js';
 import { CPU_LEVELS, CPU_DD, DD_MIN, DD_COOL, CPU_ANCHORS, CPU_LEVELS10, CPU_HOG, HOG_DRIFT, CPU_DTCOMBO, DTC_LO, DTC_HI, DTC_RANGE } from './src/data/cpu.js';
+import { CPU_EYE, CPU_COMBO, CPU_OUT, CPU_READ, CPU_PRESS, CPU_GROUND, CPU_AIR } from './src/data/cpu-picks.js';
+import { driftPath, firstHit, pickScore } from './src/sim/cpu-picks.js';
 import { RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES, ACTIONS } from './src/data/actions.js';
 import { AIR_LANDING_LAG, AC_EARLY, THROWS } from './src/data/moves.js';
 import { GROUND_STANCE, AIR_LEGS } from './src/data/legs.js';
 import { KEYMAP_1P, KEYMAPS_2P, PAD_LAYOUTS } from './src/data/input.js';
 import { ARM_POSES, ATTACK_ARMS } from './src/data/arms.js';
 import { FIGHTERS } from './src/data/fighters.js';
-import { VOLT } from './src/fighters/volt.js';
-import { kitMove, kitBoxes, boxLive, poseAt } from './src/sim/kit.js';
+import { kitMove, ownMove, kitStats, boxLive, poseAt } from './src/sim/kit.js';
 import { SPECIALS, SPECIAL_DEFAULT } from './src/sim/specials.js';
 import { HITBOXES } from './src/data/hitboxes.js';
 import { attacks } from './src/data/attacks.js';
@@ -227,10 +228,11 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 100));
 // M2-ENG-01ad: WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall and groundFriction live in src/data/const.js
 // M2-ENG-01ab: MOONWALK_ACCEL, MOONWALK_CAP and MOONWALK_MAX live in src/data/const.js
 // M2-ENG-01ad: airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax and airAccel live in src/data/const.js
-// M2-ENG-01c: the fighter data (FIGHTERS) lives in src/data/fighters.js
-FIGHTERS.volt = VOLT;   // M2-ENG-02: every new fighter is one file in src/fighters/, added here (order = the title's cycle)
+// M2-ENG-01c: the fighter data (FIGHTERS) lives in src/data/fighters.js, one kit per file in src/fighters/ (M2-ENG-02)
 const FIGHTER_KEYS = Object.keys(FIGHTERS);
-function setFighter(p, key) { p.fighter = key; p.s = FIGHTERS[key]; }
+function setFighter(p, key) { p.fighter = key; p.s = kitStats(FIGHTERS[key], p.overs); }
+function addOverride(p, o) { p.overs = (p.overs || []).filter(q => q.id !== o.id).concat([Object.assign({ t: 0, until: 'stock' }, o)]); setFighter(p, p.fighter); }   // M2-ENG-05 (exact name): o = { id, t, until, moves, stats, mul }; the same id replaces itself
+function dropOverride(p, id) { if (!p.overs || !p.overs.length) return; const L = p.overs.filter(q => id !== undefined && q.id !== id); if (L.length !== p.overs.length) { p.overs = L; setFighter(p, p.fighter); } }   // M2-ENG-05 (exact name): without an id, all of them
 // Camera: fixed view of the world, scaled to fit the screen (letterboxed)
 const VIEW = { x: 200, y: 120, w: 1200, h: 675 };
 function stageView() { return (STAGES[currentStage] && STAGES[currentStage].camera) || VIEW; }   // M2-STG-00e (exact name): the stage's camera bounds, default VIEW
@@ -246,10 +248,3 @@ function getCamera() {
 // M2-ENG-01ag: START_STOCKS lives in src/data/const.js
 const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
 // M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js
-const STAGE_KEYS = Object.keys(STAGES);
-let currentStage = 'battlefield';
-// M2-ENG-01ac: arenaForm and arenaWarn live in src/sim/stage.js
-// Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
-// M2-ENG-01ab: STAGE_DEPTH, BODY_HALF_W and WALL_BOUNCE live in src/data/const.js
-// M2-ENG-01ac: surfaceY lives in src/sim/stage.js
-// M2-ENG-01ab: SLOPE_SNAP lives in src/data/const.js

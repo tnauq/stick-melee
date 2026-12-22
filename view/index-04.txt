@@ -21,11 +21,12 @@ function drawStick(p) {
   if (FL.star && !(p.invincible > 0)) FL.star = false; const star = FL.star && !white;
   const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
   const pal = palette(star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : p.color), nA = armJoints(arm.nS, arm.nE), fA = armJoints(arm.fS, arm.fE), nL = legJoints(leg.nH, leg.nK), fL = legJoints(leg.fH, leg.fK);
-  const F = { look, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, ink: white ? '#ffffff' : INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette };
-  if (!silhouette && !lowQuality()) FL.ghosts.forEach((g, k) => { const n = FL.ghosts.length; if (k % 2) return; ctx.save(); ctx.globalAlpha = 0.07 + 0.26 * k / n; const gc = Math.cos(g.tilt * Math.PI / 180), gs = Math.sin(g.tilt * Math.PI / 180); ctx.transform(gc * g.facing, gs * g.facing, -gs, gc, g.x, g.y + g.drop); drawFighter(ctx, Object.assign({}, F, { headY: g.headY, shoulderY: g.headY + 28, nArm: g.nA, fArm: g.fA, nLeg: g.nL, fLeg: g.fL, sil: p.color })); ctx.restore(); });
+  const F = { look, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: Math.atan2(nA.hx - nA.ex, nA.hy - nA.ey) + (p.wa || 0) * Math.PI / 180, len: p.s.weapon.len, grip: p.s.weapon.grip || 0, style: p.s.weapon.style } : null, ink: white ? '#ffffff' : INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette };
+  if (!silhouette && !lowQuality()) FL.ghosts.forEach((g, k) => { const n = FL.ghosts.length; if (k % 2) return; ctx.save(); ctx.globalAlpha = 0.07 + 0.26 * k / n; const gc = Math.cos(g.tilt * Math.PI / 180), gs = Math.sin(g.tilt * Math.PI / 180); ctx.transform(gc * g.facing, gs * g.facing, -gs, gc, g.x, g.y + g.drop); drawFighter(ctx, Object.assign({}, F, { headY: g.headY, shoulderY: g.headY + 28, nArm: g.nA, fArm: g.fA, nLeg: g.nL, fLeg: g.fL, weapon: null, sil: p.color })); ctx.restore(); });
   ctx.save();
   if (isIntangible(p) || (p.invincible > 0 && !star)) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
   if (look === 'scarf') { ribbonDraw(ctx, FL.a, 9, CLOTH.scarf, CLOTH.scarfShade, INK, silhouette); ribbonDraw(ctx, FL.b, 7.5, CLOTH.scarf, CLOTH.scarfShade, INK, silhouette); }
+  else if (look === 'cape') { ribbonDraw(ctx, FL.a, 26, CLOTH.cape, CLOTH.capeShade, INK, silhouette); }
   else if (look === 'round') { ribbonDraw(ctx, FL.a, 5.6, CLOTH.band, CLOTH.bandShade, INK, silhouette); ribbonDraw(ctx, FL.b, 5, CLOTH.band, CLOTH.bandShade, INK, silhouette); }
   ctx.translate(p.x + shakeX, p.y + leg.drop);
   if (p.flash > 0 && flashMode() === 'off') { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -20, 36, 0, Math.PI * 2); ctx.stroke(); }   // the flash as a ring around the body
@@ -95,12 +96,12 @@ function drawStick(p) {
 const REACH = 1.2;
 const STEP_IN = 4.5;   // holding left/right while attacking lunges forward this fast (px/frame) for extra reach
 function hitCircle(a, b, type) {
-  if (type === 'fsmash' && isLowProfile(b)) return -1;   // the haymaker is aimed at head height: crouch or slide under it
+  if (type === 'fsmash' && isLowProfile(b) && !(ownMove(a) || {}).low) return -1;   // the haymaker is aimed at head height: crouch or slide under it (not the one angled down)
   const c = hurtCapsule(b);
   return activeHitboxes(a).findIndex(h => h.px !== undefined ? capsulesTouch(h.px, h.py, h.x, h.y, h.r, c) : circleHitsCapsule(h.x, h.y, h.r, c));
 }
-function hitCircleList(list, b, type) {   // M1-EDGE-12: hitCircle on a snapshot list of circles
-  if (type === 'fsmash' && isLowProfile(b)) return -1;
+function hitCircleList(list, b, type, low) {   // M1-EDGE-12: hitCircle on a snapshot list of circles
+  if (type === 'fsmash' && isLowProfile(b) && !low) return -1;
   const c = hurtCapsule(b);
   return list.findIndex(h => h.px !== undefined ? capsulesTouch(h.px, h.py, h.x, h.y, h.r, c) : circleHitsCapsule(h.x, h.y, h.r, c));
 }

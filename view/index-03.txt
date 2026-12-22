@@ -45,7 +45,7 @@ function legTarget(p) {
   }
   // Grounded: plant both feet on the floor (y = 40 below the hip, raised by the hip drop).
   let st = GROUND_STANCE.idle, drop = 0, nearLift = 0, farLift = 0, nearX, farX;
-  const atkStance = p.attackFrame > 0 && GROUND_STANCE[p.attackType];
+  const atkStance = p.attackFrame > 0 && GROUND_STANCE[(ownMove(p) || {}).stance || p.attackType];   // M2-FTR-BRICK: a kit move may stand like another one
   if (atkStance) {
     st = atkStance; drop = st.drop;
     if (st.windDrop && p.attackFrame <= atkData(p).startup) drop = st.windDrop;
@@ -102,6 +102,14 @@ function handWorld(p) {
   return { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + drop + lx * Math.sin(th) + ly * Math.cos(th) };
 }
 
+// M2-ENG-09: the held weapon in the world, from its butt (x0, y0) to its tip (x1, y1); kit.weapon = { len, grip (where the hand holds it, 0 = the butt), rest, style }.
+function weaponLine(p) {   // (exact name)
+  const W = p.s && p.s.weapon; if (!W) return null;
+  const bp = bodyPose(p), arm = p.arm || { nS: 15, nE: 30 }, drop = p.leg ? p.leg.drop : 0, j = armJoints(arm.nS, arm.nE), sy = bp.headY + 28, th = bp.tilt * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
+  const a = Math.atan2(j.hx - j.ex, j.hy - j.ey) + (p.wa || 0) * Math.PI / 180, g = W.grip || 0, at = k => { const lx = (j.hx + Math.sin(a) * k) * p.facing, ly = sy + j.hy + Math.cos(a) * k; return [p.x + lx * c - ly * s, p.y + drop + lx * s + ly * c]; };
+  const A = at(-g * W.len), B = at((1 - g) * W.len); return { x0: A[0], y0: A[1], x1: B[0], y1: B[1] };
+}
+function weaponAt(p, k) { const L = weaponLine(p); return L ? { x: L.x0 + (L.x1 - L.x0) * k, y: L.y0 + (L.y1 - L.y0) * k } : handWorld(p); }
 // Swing trail: the hand's path during a move's swing. A moves leave a white trail, B moves a pink one.
 function updateTrail(p) {
   p.hand = handWorld(p);
@@ -115,8 +123,8 @@ function updateTrail(p) {
                (a.type === 'throw' && a.t >= 5 && a.t <= 10) || (a.type === 'ledgeattack' && a.t >= (a.hitWin || [25, 34])[0] - 3 && a.t <= (a.hitWin || [25, 34])[1]);
   }
   if (swinging) {
-    const tb = p.attackType && attacks[p.attackType] ? moveBoxes(p)[0] : null, tp = tb && tb.joint === 'foot' && p.leg ? feetWorld(p)[0] : p.hand;   // a kick's trail is the foot
-    p.trail.push({ x: tp.x, y: tp.y });
+    const tb = p.attackType && attacks[p.attackType] ? moveBoxes(p)[0] : null, tp = tb && tb.joint === 'weapon' ? weaponAt(p, 1) : tb && tb.joint === 'foot' && p.leg ? feetWorld(p)[0] : tb && tb.joint === 'head' ? headWorld(p) : p.hand;   // a kick's trail is the foot, a sword's its tip
+    p.trail.push(tb && tb.joint === 'weapon' ? { x: tp.x, y: tp.y, s: p.attackFrame <= atkData(p).startup || p.attackFrame > atkData(p).startup + atkData(p).active ? 1 : 0 } : { x: tp.x, y: tp.y });
     if (p.trail.length > 8) p.trail.shift();
     p.trailKind = p.attackType && SPECIAL_MOVES.has(p.attackType) ? 'B' : 'A';
     p.trailHeavy = !!(p.heavy || (p.chargeMult > 1.05) || /smash/.test(p.attackType || ''));
@@ -225,6 +233,7 @@ function actionPose(p) {
   const f = Math.min(1, a.t / a.dur), t = p.animT;
   const tuck = { arms: A(110, 140, 90, 140), fk: [100, 140, 80, 140] };
   switch (a.type) {
+    case 'taunt': { const q = poseAt(actionData(p, 'taunt').poses, a.t); return q ? { arms: A(...q.arms), fk: q.legs, drop: q.drop, tilt: (q.lean || 0) * p.facing } : null; }   // M3-ART-06
     case 'runbrake': return { arms: A(55, 85, 40, 95), stance: { near: 26, far: -12 }, drop: 14, tilt: 28 * p.facing };
     case 'rebound': return { arms: A(150, 170, 135, 175), stance: { near: -6, far: -26 }, drop: 4, tilt: -16 * p.facing };   // M1-ATK-09: knocked back by the clank
     case 'roll':

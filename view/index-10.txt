@@ -97,6 +97,7 @@ function simStep() {
     updateArms(p);
     if (p.hitstun > 0) p.hitstun--;
     if (p.creditT > 0 && --p.creditT === 0) p.lastHitBy = -1; p.groundT = p.onGround && actionable(p) ? (p.groundT || 0) + 1 : 0; if (p.groundT >= KO_CREDIT_GROUND) { p.lastHitBy = -1; p.creditT = 0; }   // M3-STAT-01a
+    if (p.overs && p.overs.length) { let gone = false; p.overs.forEach(q => { if (q.t > 0 && --q.t === 0) { q.until = 'now'; gone = true; } }); if (gone) { p.overs = p.overs.filter(q => q.until !== 'now'); setFighter(p, p.fighter); } }   // M2-ENG-05
     if (p.shieldStun > 0) p.shieldStun--;
     if (p.intangible > 0) p.intangible--;
     if (p.invincible > 0) p.invincible--;
@@ -140,7 +141,7 @@ function simStep() {
         if (p.attackType === 'ftilt' && p.onGround) p.vx = p.facing * STEP_IN;           // directional attack steps in for reach
         if (p.attackType === 'fsmash' && p.onGround && p.stepIn) p.vx = p.facing * STEP_IN * 0.7;
         const shift = heavyShift(p, atk), grp = (atk.rehit || []).filter(f => frame >= f + shift).length;
-        const defs = moveBoxes(p), list = activeHitboxes(p).filter(h => !defs[h.k].noHit), hbs = list.map(h => defs[h.k]); p.hitSnap = { type: p.attackType, grp, list, hbs, ahs: hbs.map(hb => atkData(p, hb)), dsGround: p.attackType === 'dspecial' && p.onGround };   // M1-EDGE-12: this frame's circles, tested after every player has stepped
+        const defs = moveBoxes(p), list = activeHitboxes(p).filter(h => !defs[h.k].noHit), hbs = list.map(h => defs[h.k]); p.hitSnap = { type: p.attackType, grp, list, hbs, ahs: hbs.map(hb => atkData(p, hb)), dsGround: p.attackType === 'dspecial' && p.onGround, low: !!atk.low };   // M1-EDGE-12: this frame's circles, tested after every player has stepped
       }
       p.hbPrev = { type: p.attackType, frame: frame, list: activeHitboxes(p).map(h => ({ x: h.x, y: h.y, k: h.k })) };
       if (atk.turnOn && frame === atk.turnOn) p.facing = -p.facing;
@@ -232,8 +233,9 @@ function simStep() {
       endShield(p); p.jumpsquat = 0;
     }
 
-    const snapRangeX = 28;
-    const snapRangeY = 36;
+    const lm = p.attackFrame > 0 && p.attackType ? ownMove(p) : null, lr = lm && lm.ledgeReach && p.attackFrame > atkData(p).startup ? lm.ledgeReach : 1;   // M2-FTR-ZIP: a recovery that grabs the ledge from farther away
+    const snapRangeX = 28 * lr;
+    const snapRangeY = 36 * lr;
     platforms.forEach((main, bi) => { if (!main.main) return;   // M2-STG-08c: the ledges of every solid body (bi = its platforms index)
     for (const side of [-1, 1]) {
       const edgeX = side < 0 ? main.x : main.x + main.w;
@@ -254,7 +256,7 @@ function simStep() {
 
     const bz = blastZone();
     if (p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right) {
-      koEffects(p); items = items.filter(it => it.holder !== p.id);   // M2-ITM-00b: a KO loses the held item
+      koEffects(p); dropOverride(p); items = items.filter(it => it.holder !== p.id);   // M2-ITM-00b: a KO loses the held item
       if (gameMode !== 'training') {
         p.stocks--; const koBy = players[p.lastHitBy]; if (p.stats) { if (koBy && koBy !== p && koBy.stats) { koBy.stats.kos++; p.stats.falls++; } else p.stats.sds++; }   // M3-STAT-01a
         p.staleQueue = [];
@@ -273,7 +275,7 @@ function simStep() {
     const s = p.hitSnap; p.hitSnap = null; if (!s || (p.action && p.action.type === 'grabbed')) return;
     players.forEach(op => {
       if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
-        const ci = hitCircleList(s.list, op, s.type);
+        const ci = hitCircleList(s.list, op, s.type, s.low);
         if (ci < 0) return;
         const key = s.grp + ':' + op.id;
         if (p.hitLog && p.hitLog[key]) return;
@@ -281,7 +283,7 @@ function simStep() {
         if (!targetOK(hb.targets ? { targets: hb.targets } : ah, op)) return;
         if (ah.grab) { if (!(op.invincible > 0) && !op.ledge) commandGrab(p, op); p.hitThisMove = true; return; }
         const ang = s.dsGround ? (ah.groundAngle != null ? ah.groundAngle : ah.angle) : ah.angle;
-        queueHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, effect: ah.effect, move: s.type, setKB: ah.setKB, poke: shieldPoked(op, s.list[ci]) });
+        queueHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, effect: ah.effect, shield: ah.shield, move: s.type, setKB: ah.setKB, poke: shieldPoked(op, s.list[ci]) });
         if (!p.hitLog) p.hitLog = {};
         p.hitLog[key] = true;
         p.hitThisMove = true;
