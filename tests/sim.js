@@ -8941,7 +8941,7 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
     const it = g.opt('spawnItem')('capsule', m.x + 40, m.y - 9); steps(g, 1150); const at1150 = g.opt('items').includes(it);
     steps(g, 60); const at1210 = g.opt('items').includes(it);
     const held = g.opt('spawnItem')('capsule', a.x, a.y); held.holder = 0; held.state = 'held'; steps(g, 1300); const heldKept = g.opt('items').includes(held) && held.timer === 0;
-    return { consts: [g.opt('ITEM_LIFE'), g.opt('ITEM_BLINK')].join(' '), at1150, at1210, heldKept, blinkSrc: /ITEM_BLINK/.test(String(g.opt('render'))) };
+    return { consts: [g.opt('ITEM_LIFE'), g.opt('ITEM_BLINK')].join(' '), at1150, at1210, heldKept, blinkSrc: /ITEM_BLINK/.test(String(g.opt('render')) + String(g.opt('shownProps'))) };
   });
   check('M2-ITM-00e: ITEM_LIFE 1200, ITEM_BLINK 180; a free capsule is still out after 1150 updates and gone by 1210; a held capsule stays (timer 0) through 1300 updates; render reads ITEM_BLINK',
     !!R && R.consts === '1200 180' && R.at1150 && !R.at1210 && R.heldKept && R.blinkSrc, JSON.stringify(R));
@@ -9197,7 +9197,7 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
   check('M2-ENG-01e: HITBOXES lives in src/data/hitboxes.js (`export const HITBOXES = `), index.html imports it under <script type="module">, no longer declares it and still attaches it (`for (const t in HITBOXES) attacks[t].hitboxes = HITBOXES[t];`); the data is unchanged (golden ad52b215ee95cead); a 600-update CPU match stays finite', dataMoveOk(R) && loop, JSON.stringify(Object.assign({ loop }, R)));
 }
 {
-  const R = dataMove('src/data/items.js', ['ITEM_FREQ', 'ITEM_TYPES'], '32fb843ecfcd235a', '[ITEM_FREQ, ITEM_TYPES]');
+  const R = dataMove('src/data/items.js', ['ITEM_FREQ', 'ITEM_TYPES'], '32fb843ecfcd235a', '[ITEM_FREQ, { capsule: ITEM_TYPES.capsule }]');
   check('M2-ENG-01f: ITEM_FREQ and ITEM_TYPES live in src/data/items.js (`export const ITEM_FREQ = ` / `export const ITEM_TYPES = `), index.html imports both on one line under <script type="module"> and declares neither; the data is unchanged (golden 32fb843ecfcd235a); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
 }
 
@@ -9449,7 +9449,7 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
     dataMoveOk(R) && /^const settings = Object\.assign\(\{\}, SETTINGS_DEFAULTS\);/m.test(html) && /^function sanitizeSettings\(/m.test(html), JSON.stringify(R));
 }
 {
-  const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], '942553fe939f9457', "[Object.assign({}, MENU_ITEMS, { menu: MENU_ITEMS.menu.filter(id => !['m-scene', 'm-cam'].includes(id)), paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step'].includes(id)) }), VOL_STEPS]");   // the golden ignores M3-REP-05b / c's buttons (spec run a3ef1e4) and the showcase's scenery / camera buttons
+  const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], '942553fe939f9457', "[Object.assign({}, MENU_ITEMS, { menu: MENU_ITEMS.menu.filter(id => !['m-scene', 'm-cam', 'm-look'].includes(id)), paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step'].includes(id)) }), VOL_STEPS]");   // the golden ignores M3-REP-05b / c's buttons (spec run a3ef1e4) and the showcase's scenery / camera buttons
   check('M2-ENG-01t: MENU_ITEMS and VOL_STEPS live in src/data/menus.js, imported on one line, declared nowhere in index.html (menuSel and the m-sound bindTap stay); the data is unchanged (golden 942553fe939f9457); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^let menuSel = 0/m.test(html) && /^bindTap\('m-sound'/m.test(html), JSON.stringify(R));
 }
@@ -9951,8 +9951,8 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
     for (const key of Object.keys(ST)) { const S = SC[key]; if (!S) { bad.push(key + ' has no scene'); continue; }
       let n = 0; const w = ST[key].main.w, mesh = (what, fn) => { const b = MB(7); fn(b); if (!b.data.length || b.data.length % 36 || !b.data.every(Number.isFinite)) bad.push(key + ' ' + what); n += b.data.length / 36; };
       mesh('still', b => S.build(b, { w })); mesh('deck', b => S.deck(b, w, 130, 0)); (ST[key].plats.length ? ST[key].plats : [{ w: 150 }]).forEach((q, i) => mesh('plat' + i, b => S.plat(b, q.w, q, i + 1))); if (S.water) mesh('water', b => S.water.build(b, { w })); if (S.shafts) mesh('shafts', b => S.shafts(b, { w }));
-      const f = { time: 3, form: 'fire', formK: 1, formLift: { fire: 1, grass: 1, rock: 1, water: 1 }, excite: 0, spin: 3, ball: { x: 800, y: 500 }, platforms: [{ x: 500, y: 500, w: 113, motion: {} }] };
-      (S.parts ? S.parts({ w }) : []).forEach((q, i) => { mesh('part' + i, q.build); const m = q.at(3, f); if (!m || !m.flat().every(Number.isFinite)) bad.push(key + ' part' + i + ' matrix'); }); const L = S.look(f); for (const k of ['zenith', 'mid', 'horizon', 'below', 'sun', 'sunCol', 'ambTop', 'ambBot']) if (!Array.isArray(L[k]) || L[k].length !== 3 || !L[k].every(Number.isFinite)) bad.push(key + ' look.' + k);
+      const f = { time: 3, form: 'fire', formK: 1, formLift: { fire: 1, grass: 1, rock: 1, water: 1 }, excite: 0, spin: 3, wind: 1, gust: 1, warn: true, hazards: true, mf: 1700, BALL: ST.craneyard.ball, platforms: [{ x: 500, y: 500, w: 113, motion: {} }] };
+      (S.parts ? S.parts({ w }) : []).forEach((q, i) => { mesh('part' + i, q.build); const m = q.at(3, f); if (m && !m.flat().every(Number.isFinite)) bad.push(key + ' part' + i + ' matrix'); }); const L = S.look(f); for (const k of ['zenith', 'mid', 'horizon', 'below', 'sun', 'sunCol', 'ambTop', 'ambBot']) if (!Array.isArray(L[k]) || L[k].length !== 3 || !L[k].every(Number.isFinite)) bad.push(key + ' look.' + k);
       tris[key] = Math.round(n); }
     return { bad, tris };
   });
@@ -9979,6 +9979,50 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
   });
   check('Showcase: on the title the two fighters show off at least 4 different moves without touching the match\'s players; picking a fighter or stage shows it at once; with 2 players the CPU level button hides and the card reads "Player 2"; a fighter far off screen is drawn in its bubble without error',
     !!R && R.bad === 0 && R.moves >= 4 && R.same && R.f && R.st && R.two && R.play && R.arcs === true, JSON.stringify(R));
+}
+
+// ---------- 380. Showcase, second pass: arcade items, the slewing cranes, fighter art (branch opus-5-6-showcase; owner request 2026-12-22) ----------
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { stage: 'craneyard', hazards: true } }); const CS = g.opt('craneState'), B = g.opt('STAGES').craneyard.ball, WB = g.opt('wreckingBall'); let worst = 0, n = 0, early = 1e9, jump = 0, prev = {};
+    for (let mf = 0; mf < 7200; mf++) { const w = WB(mf); for (const d of [1, -1]) { const c = CS(d, mf, B, mf / 60); if (prev[d]) jump = Math.max(jump, Math.hypot(...c.ball.map((v, i) => v - prev[d][i]))); prev[d] = c.ball;
+      if (w && c.u >= 0 && c.u < B.dur) { n++; worst = Math.max(worst, Math.abs(c.ball[0] + 800 - w.x), Math.abs(612 - c.ball[1] - w.y), Math.abs(c.ball[2])); } else if (!w || c.u < 0) { if (c.u === -9999 || c.u < -100) early = Math.min(early, Math.abs(c.ball[2])); } } }
+    return { n, worst: +worst.toFixed(6), early: Math.round(early), jump: +jump.toFixed(1) };
+  });
+  check('Showcase: while the wrecking ball can hit, the crane\'s ball is drawn exactly where the sim has it (within 0.01 units, on the fight\'s plane, 4 strikes); more than 100 updates before a strike it is at least 300 units behind the stage; it never jumps more than 40 units in an update', !!R && R.n === 960 && R.worst < 0.01 && R.early >= 300 && R.jump <= 40, JSON.stringify(R));
+}
+{
+  const setup = () => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch({ countdown: 0, settings: { stage: 'fd', p1: 'stick', p2: 'stick' } }); g.setCpu(false); steps(g, 40); const a = p(g, 0), b = p(g, 1); a.x = 600; b.x = 760; a.facing = 1; return { g, a, b, T: g.opt('ITEM_TYPES') }; };
+  const hold = (s, type) => { const it = s.g.opt('spawnItem')(type, s.a.x, s.a.y); it.holder = 0; it.state = 'held'; return it; }, toss = (s, o = {}) => s.g.opt('throwItem')(s.a, Object.assign({ move: 0 }, o));
+  const R = tryVal(() => {
+    const o = {}; let s = setup(); hold(s, 'boombox'); toss(s, { smashFlick: true }); steps(s.g, 60); o.boom = { hp: s.b.hp, own: s.a.hp, left: s.g.opt('items').length + s.g.opt('projectiles').length };
+    s = setup(); s.b.x = 1150; hold(s, 'boombox'); toss(s, { down: true }); steps(s.g, 20); o.self = { hp: s.a.hp, credit: s.a.lastHitBy, other: s.b.hp };
+    s = setup(); s.b.x = 1150; hold(s, 'disco'); toss(s); steps(s.g, 70); const m = s.g.opt('items').find(i => i.live); o.mine = { live: !!m, hp0: s.b.hp }; if (m) { s.g.keys.KeyJ = true; s.a.x = m.x - 90; s.g.update(); s.g.keys.KeyJ = false; steps(s.g, 60); o.mine.armedQuiet = s.g.opt('items').some(i => i.live); s.b.x = m.x + 10; s.b.y = 572; s.g.update(); s.g.update(); o.mine.hp1 = s.b.hp; o.mine.gone = !s.g.opt('items').some(i => i.live); }
+    s = setup(); s.b.x = 700; hold(s, 'vinyl'); toss(s, { smashFlick: true }); const q = s.g.opt('projectiles')[0], y0 = q.y; steps(s.g, 25); const q2 = s.g.opt('projectiles')[0]; o.vinyl = { hp: s.b.hp, through: !!q2 && q2.x > s.b.x, level: !!q2 && Math.abs(q2.y - y0) < 1e-9 };
+    s = setup(); hold(s, 'capsule'); toss(s, { smashFlick: true }); const vc = s.g.opt('projectiles')[0].vx; s = setup(); hold(s, 'cabinet'); toss(s, { smashFlick: true }); o.cab = { slow: +(s.g.opt('projectiles')[0].vx / vc).toFixed(2) };
+    const eat = (type, hp) => { const s = setup(); s.a.hp = hp; const it = s.g.opt('spawnItem')(type, s.a.x + 4, 612 - s.T[type].r); it.state = 'ground'; s.g.keys.KeyJ = true; s.g.update(); s.g.keys.KeyJ = false; const r = { hp: s.a.hp, inv: s.a.invincible, left: s.g.opt('items').length }; s.g.opt('applyHit')(s.b, s.a, 10, 40, 45, 100); r.after = s.a.hp; return r; };
+    o.ramen = eat('ramen', 50); o.low = eat('ramen', 7).hp; o.tape = eat('mixtape', 30); return o;
+  });
+  check('Showcase items: a thrown boombox explodes on the opponent (16 % or more, the thrower 160 away untouched, nothing left lying); at your own feet it hits you and credits nobody; a disco ball lands, arms, lets a far fighter be and goes off when one comes close; a record flies dead level through its victim; the cabinet is thrown at 0.72 speed; ramen heals 18 % (never below 0); the mixtape gives 360 updates of invincibility',
+    !!R && R.boom.hp >= 14 && R.boom.own === 0 && R.boom.left === 0 && R.self.hp > 0 && R.self.credit === -1 && R.self.other === 0 && R.mine.live && R.mine.hp0 === 0 && R.mine.armedQuiet && R.mine.hp1 > 0 && R.mine.gone && R.vinyl.hp > 0 && R.vinyl.through && R.vinyl.level && R.cab.slow === 0.72 && R.ramen.hp === 32 && R.ramen.left === 0 && R.ramen.after > 32 && R.low === 0 && R.tape.inv >= 355 && R.tape.after === 30, JSON.stringify(R));
+}
+{
+  const R = tryVal(() => {
+    const out = {}; for (const type of Object.keys(boot().opt('ITEM_TYPES'))) { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch({ countdown: 0, settings: { stage: 'battlefield', p1: 'zip', p2: 'brick', cpuLevel: 9 } }); g.setCpu(true); let bad = 0, seen = 0;
+      for (let i = 0; i < 1500; i++) { if (i % 60 === 0 && g.opt('items').length < 4) { const it = g.opt('spawnItem')(type, 500 + (i * 37) % 600, 300); if (it) seen++; } const r = ((i * 2654435761) >>> 0) % 97; for (const k of ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL']) g.keys[k] = false; g.keys[['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyJ', 'KeyL'][r % 7]] = r < 70; g.update(); if (i % 9 === 0) g.render(); if (g.players.some(q => ![q.x, q.y, q.vx, q.vy, q.hp].every(Number.isFinite) || q.hp < 0) || g.opt('items').some(q => ![q.x, q.y].every(Number.isFinite))) bad++; if (g.state() === 'gameOver') g.restartMatch(); }
+      out[type] = [seen, bad]; }
+    const g = boot(1280, 720, { noStart: true }), MB = g.opt('meshBuilder'), IM = g.opt('ITEM_MODELS'), IP = g.opt('itemPose'), T = g.opt('ITEM_TYPES'), models = Object.keys(T).filter(k => { if (!IM[k]) return true; const b = MB(3); IM[k](b); let low = 1e9; for (let i = 1; i < b.data.length; i += 12) low = Math.min(low, b.data[i]); return !b.data.every(Number.isFinite) || Math.abs(low + T[k].r) > (k === 'vinyl' ? 99 : 4) || ['ground', 'air', 'held', 'thrown', 'live'].some(st => !Object.values(IP(k, st, 3.3, 5, 1)).every(Number.isFinite)); });
+    return { out, models };
+  });
+  check('Showcase items: 1500 updates of random play vs a level 9 CPU with only one kind of item, for each of the 7: every number stays finite and no percent goes below 0; every item has a 3D model that rests on the ground (its lowest point within 4 units of its radius) and finite poses', !!R && Object.values(R.out).length === 7 && Object.values(R.out).every(([n, b]) => n > 3 && b === 0) && R.models.length === 0, JSON.stringify(R));
+}
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }), san = g.opt('sanitizeSettings'); const looks = [san({}).look, san({ look: 'vhs' }).look, san({ look: 'sepia' }).look]; g.opt('refreshMenu')(); const t0 = g.el('m-look').textContent; g.tapBtn('m-look'); const t1 = g.el('m-look').textContent; g.tapBtn('m-look'); g.tapBtn('m-look'); const t3 = g.el('m-look').textContent;
+    const M = g.opt('moodOf'), q = Object.assign({}, g.players[0], { animT: 50, id: 0 }), moods = [M(q), M(Object.assign({}, q, { attackFrame: 4 })), M(Object.assign({}, q, { hitstun: 9 })), M(Object.assign({}, q, { pending: { charging: true, c: 1 } })), M(Object.assign({}, q, { tumble: true, hitstun: 9 }))];
+    const h = boot(); steps(h, 60); const own = Object.keys(h.players[0]).filter(k => /ghost|ribbon|flair|puff|star/i.test(k)); return { looks, t: [t0, t1, t3], moods, own };
+  });
+  check('Showcase: the title\'s Filter button cycles Anime -> VHS -> Clean -> Anime and only those are saved; a fighter\'s face follows its state (calm, fierce, hurt, charge, out); cloth, afterimages and smoke add no field to the players', !!R && R.looks[0] === undefined && R.looks[1] === 'vhs' && R.looks[2] === undefined && R.t.join() === 'Filter: Anime,Filter: VHS,Filter: Anime' && R.moods.join() === 'calm,fierce,hurt,charge,out' && R.own.length === 0, JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

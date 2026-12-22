@@ -1,0 +1,112 @@
+// The fighters' drawing: inked, tapered limbs over the same joints the sim uses (hitboxes come from the joints, so nothing here moves one).
+// Each look has its own silhouette: Stick = spiky mullet and headband, Brick = flat-top, spiked shoulder pad and slab fists, Zip = visor, fin and scarf.
+// Everything is drawn in the fighter's own frame (facing right, hips at 0, 0); the caller sets position, lean and facing.
+// F = { look, head (radius), headY, shoulderY, nArm, fArm { ex, ey, hx, hy }, nLeg, fLeg { kx, ky, fx, fy }, col, far, dark, ink, rim, rimX, rimY, mood, t, sil (one flat colour) }
+export const INK = '#0b0e22', CLOTH = { band: '#fff3d6', bandShade: '#d9b88c', scarf: '#ffd23f', scarfShade: '#d08a1e', steel: '#c9d2e8', steelShade: '#77809f' };
+const FI = {
+  round:  { arm: [5.4, 4.4, 5], leg: [7, 5.4, 5], chest: 7.2, waist: 4.4, fist: 5, foot: 9.5 },
+  square: { arm: [9.5, 8, 9.5], leg: [10.5, 8.6, 10], chest: 12.5, waist: 8.6, fist: 8, foot: 13 },
+  scarf:  { arm: [4, 3.2, 3.6], leg: [5.8, 4, 3], chest: 5.6, waist: 3.2, fist: 3.8, foot: 10.5 },
+};
+// A limb through 3 points with its own width at each: one path of 3 circles and 2 tapered bars, all wound the same way.
+function fiLimb(c, p, w, dx = 0, dy = 0) {
+  c.beginPath();
+  for (let i = 0; i < p.length; i++) { const r = w[i] / 2, x = p[i][0] + dx, y = p[i][1] + dy; c.moveTo(x + r, y); c.arc(x, y, r, 0, Math.PI * 2);
+    if (i) { const a = p[i - 1], X = a[0] + dx, Y = a[1] + dy, l = Math.hypot(x - X, y - Y) || 1, nx = -(y - Y) / l, ny = (x - X) / l, q = w[i - 1] / 2; c.moveTo(X + nx * q, Y + ny * q); c.lineTo(X - nx * q, Y - ny * q); c.lineTo(x - nx * r, y - ny * r); c.lineTo(x + nx * r, y + ny * r); c.closePath(); } }
+}
+function fiPoly(c, pts) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); }
+// Ink line first, then the flat colour, then the lit side as a thinner copy pushed towards the light.
+function fiInked(c, F, path, fill, lit, w = 3) {
+  path(0, 0, 1); if (F.sil) { c.fillStyle = F.sil; c.fill(); return; }
+  c.strokeStyle = F.ink; c.lineWidth = w; c.stroke(); c.fillStyle = fill; c.fill(); if (lit) { path(F.rimX * 0.9, F.rimY * 0.9, 0.56); c.fillStyle = lit; c.fill(); }
+}
+function fiArm(c, F, S, j, col, lit) {
+  const P = [[0, F.shoulderY], [j.ex, F.shoulderY + j.ey], [j.hx, F.shoulderY + j.hy]]; fiInked(c, F, (x, y, k) => fiLimb(c, P, S.arm.map(v => v * k), x, y), col, lit);
+  const a = Math.atan2(P[2][1] - P[1][1], P[2][0] - P[1][0]); c.save(); c.translate(P[2][0], P[2][1]); c.rotate(a); const r = S.fist;
+  if (F.look === 'square') { fiInked(c, F, (x, y, k) => fiPoly(c, [[-r * 0.8 * k + x, -r * k], [r * 1.1 * k + x, -r * k], [r * 1.1 * k + x, r * k], [-r * 0.8 * k + x, r * k]]), CLOTH.steelShade, CLOTH.steel); if (!F.sil) { c.strokeStyle = F.ink; c.lineWidth = 1.2; c.beginPath(); for (const y of [-0.33, 0.33]) { c.moveTo(r * 0.35, r * y); c.lineTo(r * 1.05, r * y); } c.stroke(); } }
+  else { if (!F.sil && F.look === 'round') { c.fillStyle = CLOTH.band; c.strokeStyle = F.ink; c.lineWidth = 1.4; for (const x of [-r * 1.5, -r * 0.75]) { c.beginPath(); c.rect(x, -r * 0.72, r * 0.62, r * 1.44); c.stroke(); c.fill(); } } fiInked(c, F, (x, y, k) => { c.beginPath(); c.arc(r * 0.25 + x * 0.5, y * 0.5, r * (k === 1 ? 1 : 0.6), 0, Math.PI * 2); }, F.look === 'round' ? CLOTH.bandShade : col, F.look === 'round' ? CLOTH.band : lit); }
+  c.restore();
+}
+function fiLeg(c, F, S, j, col, lit) {
+  const P = [[0, 0], [j.kx, j.ky], [j.fx, j.fy]]; fiInked(c, F, (x, y, k) => fiLimb(c, P, S.leg.map(v => v * k), x, y), col, lit);
+  const L = S.foot, h = F.look === 'square' ? 8 : F.look === 'scarf' ? 4.4 : 5.4, lean = Math.max(-0.9, Math.min(0.9, Math.atan2(j.fx - j.kx, j.fy - j.ky) * -0.55));
+  c.save(); c.translate(j.fx, j.fy); c.rotate(lean); const toe = F.look === 'scarf' ? L * 1.05 : L * 0.72;
+  fiInked(c, F, (x, y, k) => fiPoly(c, F.look === 'square' ? [[-L * 0.42 * k, -h * 0.75 * k], [L * 0.3 * k, -h * 0.75 * k], [toe * k, -h * 0.1 * k], [toe * k, h * 0.35 * k], [-L * 0.42 * k, h * 0.35 * k]] : [[-L * 0.34 * k, -h * 0.6 * k], [L * 0.14 * k, -h * 0.72 * k], [toe * k, h * 0.2 * k], [toe * 0.9 * k, h * 0.42 * k], [-L * 0.36 * k, h * 0.42 * k]]), F.dark, F.look === 'round' ? CLOTH.bandShade : F.look === 'square' ? CLOTH.steelShade : CLOTH.scarf);
+  c.restore();
+}
+function fiEyes(c, F, x, y, s) {   // two slanted eyes in a 3/4 view; the mood sets lids, brows and pupils
+  const m = F.mood, hurt = m === 'hurt' || m === 'out', wide = m === 'fierce' ? 1.12 : m === 'charge' ? 0.62 : m === 'calm' ? 0.94 : 1;
+  for (const [ex, k] of [[x - 4.7 * s, 0.94], [x + 4.4 * s, 1]]) {
+    if (m === 'blink') { c.strokeStyle = F.ink; c.lineWidth = 2 * s; c.beginPath(); c.moveTo(ex - 3 * s, y + 1); c.lineTo(ex + 3 * s, y + 1); c.stroke(); continue; }
+    if (hurt) { c.strokeStyle = '#fff'; c.lineWidth = 4.6 * s; const d = ex < x ? 1 : -1, z = () => { c.beginPath(); c.moveTo(ex - 3 * s * d, y - 3.4 * s); c.lineTo(ex + 2.6 * s * d, y); c.lineTo(ex - 3 * s * d, y + 3.4 * s); c.stroke(); }; c.strokeStyle = F.ink; z(); c.lineWidth = 2 * s; c.strokeStyle = '#fff'; z(); continue; }
+    const h = 5.4 * wide * s, w = 3.7 * k * s, tilt = ex < x ? 1 : -1; fiPoly(c, [[ex - w, y - h * (tilt > 0 ? 0.92 : 0.3)], [ex + w, y - h * (tilt > 0 ? 0.3 : 0.92)], [ex + w * 0.86, y + h * 0.72], [ex - w * 0.86, y + h * 0.72]]);
+    c.lineWidth = 1.8 * s; c.strokeStyle = F.ink; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.fillStyle = F.ink; c.beginPath(); c.ellipse(ex + 0.9 * s, y + 0.5 * s, 1.55 * s, 2.5 * wide * s, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + 1.5 * s, y - 0.8 * s, 0.75 * s, 0, Math.PI * 2); c.fill();
+  }
+  if (!hurt) { const b = m === 'fierce' || m === 'charge' ? 3.4 : 1.5; c.strokeStyle = F.ink; c.lineWidth = 2.6 * s; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 9 * s, y - (6.6 + (m === 'calm' ? 0.4 : 0)) * s); c.lineTo(x - 1.4 * s, y - (6.6 - b) * s); c.moveTo(x + 1.2 * s, y - (6.6 - b) * s); c.lineTo(x + 8.6 * s, y - 6.8 * s); c.stroke(); }
+}
+function fiMouth(c, F, x, y, s) {
+  c.strokeStyle = F.ink; c.lineWidth = 1.8 * s;
+  if (F.mood === 'fierce') { fiPoly(c, [[x - 3.6 * s, y - 1.6 * s], [x + 4.4 * s, y - 2.2 * s], [x + 2.8 * s, y + 3 * s], [x - 2 * s, y + 2.8 * s]]); c.stroke(); c.fillStyle = '#7c1022'; c.fill(); c.fillStyle = '#fff'; c.fillRect(x - 2.8 * s, y - 1.9 * s, 6.2 * s, 1.5 * s); }
+  else if (F.mood === 'hurt' || F.mood === 'charge' || F.mood === 'out') { c.beginPath(); c.rect(x - 3.6 * s, y - 1.4 * s, 7.4 * s, 3 * s); c.stroke(); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 0.9; c.beginPath(); for (const k of [-1.2, 1.2]) { c.moveTo(x + k * s, y - 1.4 * s); c.lineTo(x + k * s, y + 1.6 * s); } c.stroke(); }
+  else { c.beginPath(); c.moveTo(x - 2 * s, y + 0.8); c.lineTo(x + 3 * s, y); c.stroke(); }
+}
+export function drawHead(c, F) {
+  const R = F.head, y = F.headY, s = R / 15, hair = F.dark, gl = F.hairLit; c.save(); c.translate(0, y); c.lineJoin = 'round';
+  if (F.look === 'square') {
+    fiInked(c, F, (dx, dy, k) => fiPoly(c, [[-R * k + dx, -R * 0.86 * k + dy], [R * k + dx, -R * 0.86 * k + dy], [R * 1.02 * k + dx, R * 0.55 * k + dy], [R * 0.72 * k + dx, R * k + dy], [-R * 0.6 * k + dx, R * k + dy], [-R * k + dx, R * 0.6 * k + dy]]), F.far, F.col, 3.4);
+    if (F.sil) { fiPoly(c, [[-R * 1.08, -R * 0.72], [-R * 1.02, -R * 1.5], [R * 1.1, -R * 1.58], [R * 1.06, -R * 0.8]]); c.fillStyle = F.sil; c.fill(); }
+    else {
+      const top = []; for (let i = 0; i <= 8; i++) top.push([-R * 1.05 + i * R * 0.27, -R * (i % 2 ? 1.42 : 1.6)]); fiPoly(c, [[-R * 1.1, -R * 0.1], ...top, [R * 1.08, -R * 0.62], [R * 0.2, -R * 0.74], [-R * 0.62, -R * 0.62], [-R * 0.66, -R * 0.05]]); c.lineWidth = 3; c.strokeStyle = F.ink; c.stroke(); c.fillStyle = hair; c.fill();
+      fiPoly(c, [[-R * 0.9, -R * 1.34], [R * 0.9, -R * 1.42], [R * 0.86, -R * 1.24], [-R * 0.88, -R * 1.14]]); c.fillStyle = gl; c.fill();
+      fiEyes(c, F, R * 0.24, -R * 0.12, s * 0.94); if (F.mood !== 'hurt' && F.mood !== 'out') { c.fillStyle = F.ink; fiPoly(c, [[-R * 0.42, -R * 0.62], [R * 0.98, -R * 0.62], [R * 0.95, -R * 0.4], [R * 0.24, -R * 0.24], [-R * 0.4, -R * 0.42]]); c.fill(); }
+      c.strokeStyle = CLOTH.band; c.lineWidth = 3.4; c.beginPath(); c.moveTo(-R * 0.5, R * 0.5); c.lineTo(-R * 0.18, R * 0.22); c.stroke(); fiMouth(c, F, R * 0.3, R * 0.56, s); c.fillStyle = F.ink; c.globalAlpha *= 0.28; fiPoly(c, [[-R * 0.5, R * 0.98], [R * 0.72, R * 0.98], [R * 0.98, R * 0.56], [R * 0.7, R * 0.8], [-R * 0.3, R * 0.82]]); c.fill();
+    }
+  } else {
+    const spikes = F.look === 'round' ? [[-0.2, -0.98], [-0.62, -1.62], [-0.72, -1.02], [-1.42, -1.38], [-1.06, -0.66], [-1.86, -0.62], [-1.12, -0.16], [-1.78, 0.36], [-1.04, 0.3], [-1.5, 1.02], [-0.66, 0.78]] : [[0.3, -0.98], [-0.5, -1.5], [-2.15, -1.36], [-1.05, -0.92], [-2.5, -0.62], [-1.08, -0.3], [-1.9, 0.12], [-0.9, 0.42]], sway = Math.sin(F.t * 0.16) * 0.05 + (F.blow || 0) * 0.12;
+    const back = spikes.map(([x, q], i) => [x * R * (i % 2 ? 1 + sway : 1), q * R + (i % 2 ? sway * R * 1.4 : 0)]); fiPoly(c, [...back, [0, 0]]); if (!F.sil) { c.strokeStyle = F.ink; c.lineWidth = 3.4; c.stroke(); } c.fillStyle = F.sil || hair; c.fill();
+    fiInked(c, F, (dx, dy, k) => { c.beginPath(); c.arc(dx * 1.6, dy * 1.6, R * (k === 1 ? 1 : 0.8), 0, Math.PI * 2); }, F.far, F.col, 3.4);
+    if (!F.sil && F.look === 'round') {
+      fiEyes(c, F, R * 0.24, R * 0.16, s); fiMouth(c, F, R * 0.34, R * 0.66, s);
+      c.save(); c.beginPath(); c.arc(0, 0, R + 0.6, 0, Math.PI * 2); c.clip(); c.fillStyle = F.ink; c.fillRect(-R - 2, -R * 0.68, R * 2 + 4, R * 0.5); c.fillStyle = CLOTH.band; c.fillRect(-R - 2, -R * 0.6, R * 2 + 4, R * 0.34); c.fillStyle = CLOTH.bandShade; c.fillRect(-R - 2, -R * 0.6, R * 0.9, R * 0.34); c.restore();
+      const top = [[-0.86, -0.62], [-0.62, -1.62], [-0.3, -1.06], [0.02, -1.66], [0.22, -1.02], [0.66, -1.38], [0.62, -0.86], [1.12, -0.86], [0.8, -0.56]].map(([x, q], i) => [x * R, q * R + (i % 2 ? sway * R : 0)]); fiPoly(c, top); c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = hair; c.fill(); fiPoly(c, [[-0.52, -0.92], [-0.56, -1.36], [-0.26, -0.96], [0.06, -1.34], [0.22, -0.9]].map(([x, q]) => [x * R, q * R])); c.fillStyle = gl; c.fill();
+    } else if (!F.sil) {
+      const hurt = F.mood === 'hurt' || F.mood === 'out'; fiPoly(c, [[-R * 0.5, -R * 0.5], [R * 1.12, -R * 0.62], [R * 1.2, R * 0.02], [R * 0.7, R * 0.3], [-R * 0.42, R * 0.16]]); c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = hurt ? '#4a3a5e' : '#1b1f45'; c.fill();
+      const g = hurt ? 0.5 : (F.t * 0.02) % 1.6; c.save(); c.clip(); c.fillStyle = F.mood === 'fierce' || F.mood === 'charge' ? '#fff7c9' : CLOTH.scarf; fiPoly(c, [[-R * 0.3, -R * 0.24], [R * 1.1, -R * 0.38], [R * 1.12, -R * 0.12], [-R * 0.3, -R * 0.02]]); c.fill(); c.fillStyle = 'rgba(255,255,255,0.85)'; fiPoly(c, [[R * (g * 1.6 - 0.8), -R], [R * (g * 1.6 - 0.5), -R], [R * (g * 1.6 - 0.9), R], [R * (g * 1.6 - 1.2), R]]); c.fill(); c.restore();
+      if (hurt) { c.strokeStyle = '#fff'; c.lineWidth = 1.3; c.beginPath(); c.moveTo(R * 0.2, -R * 0.5); c.lineTo(R * 0.42, -R * 0.14); c.lineTo(R * 0.3, R * 0.02); c.lineTo(R * 0.56, R * 0.24); c.stroke(); } fiMouth(c, F, R * 0.36, R * 0.64, s * 0.9);
+      fiPoly(c, [[-0.3, -0.86], [0.1, -1.5], [0.36, -0.94], [0.92, -1.16], [0.86, -0.62]].map(([x, q]) => [x * R, q * R])); c.strokeStyle = F.ink; c.lineWidth = 2.8; c.stroke(); c.fillStyle = hair; c.fill();
+    }
+  }
+  c.restore();
+}
+export function drawFighter(c, F) {
+  const S = FI[F.look] || FI.round, sy = F.shoulderY, lit = F.sil ? null : F.col, farLit = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  fiLeg(c, F, S, F.fLeg, F.dark, farLit); fiArm(c, F, S, F.fArm, F.dark, farLit);
+  fiInked(c, F, (dx, dy, k) => fiPoly(c, [[-S.chest * 0.42 * k + dx, sy - 7], [S.chest * 0.42 * k + dx, sy - 7], [S.chest * k + dx, sy - 2], [S.chest * 0.86 * k + dx, sy + 7], [S.waist * k + dx, -3], [-S.waist * k + dx, -3], [-S.chest * 0.86 * k + dx, sy + 7], [-S.chest * k + dx, sy - 2]]), F.far, lit);
+  if (!F.sil) {
+    c.strokeStyle = F.col; c.lineWidth = Math.max(2, S.waist * 0.7); c.beginPath(); c.moveTo(0, sy - 6); c.lineTo(0, -3); c.stroke();
+    if (F.look === 'round') { c.fillStyle = CLOTH.band; c.strokeStyle = F.ink; c.lineWidth = 1.6; c.beginPath(); c.rect(-5.4, -6.5, 10.8, 4.4); c.stroke(); c.fill(); c.fillStyle = CLOTH.bandShade; c.fillRect(-5.4, -3.8, 10.8, 1.7); }
+    else if (F.look === 'square') { c.strokeStyle = F.ink; c.lineWidth = 6; c.beginPath(); c.moveTo(-9.5, sy - 2); c.lineTo(7.5, -5); c.stroke(); c.strokeStyle = CLOTH.steelShade; c.lineWidth = 3.4; c.stroke(); c.fillStyle = F.ink; c.fillRect(-10, -7.5, 20, 7); c.fillStyle = CLOTH.steel; c.fillRect(-3.6, -7, 7.2, 6); }
+    else { c.fillStyle = F.ink; c.fillRect(-4.6, -6, 9.2, 3.4); }
+  }
+  drawHead(c, F); fiLeg(c, F, S, F.nLeg, F.far, lit); fiArm(c, F, S, F.nArm, F.far, lit);
+  if (F.look === 'square') {   // the spiked shoulder pad on the near shoulder
+    const P = [[-12, sy + 5], [-15, sy - 6], [-19, sy - 15], [-9, sy - 11], [-3, sy - 20], [2, sy - 11.5], [13, sy - 14], [11, sy - 5], [12, sy + 4], [0, sy + 1]]; fiPoly(c, P); if (F.sil) { c.fillStyle = F.sil; c.fill(); } else { c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = CLOTH.steelShade; c.fill(); fiPoly(c, [[-13, sy - 6], [-3, sy - 11], [10, sy - 6], [9, sy - 1], [0, sy - 4], [-10, sy]]); c.fillStyle = CLOTH.steel; c.fill(); }
+  }
+  c.restore();
+}
+
+// Cloth and hair ribbons: a chain of points that follows its anchor (world space). One step per update; purely for show.
+export function ribbonStep(R, x, y, o) {
+  if (!R.p || Math.hypot(R.p[0][0] - x, R.p[0][1] - y) > 260) R.p = Array.from({ length: o.n }, (_, i) => [x - o.dir * i * o.len, y, x - o.dir * i * o.len, y]);
+  R.p.forEach((q, i) => { if (!i) { q[0] = q[2] = x; q[1] = q[3] = y; return; } const vx = (q[0] - q[2]) * 0.86, vy = (q[1] - q[3]) * 0.86; q[2] = q[0]; q[3] = q[1]; q[0] += vx - o.dir * 0.34 + (o.wind || 0) * 1.5 + Math.sin(o.t * 0.21 + i * 0.9) * 0.16; q[1] += vy + 0.26 + Math.sin(o.t * 0.17 + i * 1.3) * 0.34; });
+  for (let k = 0; k < 3; k++) for (let i = 1; i < R.p.length; i++) { const a = R.p[i - 1], b = R.p[i], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, f = (l - o.len) / l; if (i > 1) { a[0] += dx * f * 0.4; a[1] += dy * f * 0.4; b[0] -= dx * f * 0.6; b[1] -= dy * f * 0.6; } else { b[0] -= dx * f; b[1] -= dy * f; } }
+}
+export function ribbonDraw(c, R, w, col, shadeCol, ink, sil) {
+  const P = R.p; if (!P) return; const L = [], N = []; P.forEach((q, i) => { const a = P[Math.max(0, i - 1)], b = P[Math.min(P.length - 1, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, k = w * (0.55 + 0.6 * Math.sin((i + 0.6) / P.length * 2.6)) / 2, nx = -(b[1] - a[1]) / l * k, ny = (b[0] - a[0]) / l * k; L.push([q[0] + nx, q[1] + ny]); N.unshift([q[0] - nx, q[1] - ny]); });
+  c.lineJoin = 'round'; fiPoly(c, L.concat(N)); if (sil) { c.fillStyle = sil; c.fill(); return; } c.strokeStyle = ink; c.lineWidth = 2.6; c.stroke(); c.fillStyle = shadeCol; c.fill(); fiPoly(c, L.concat(P.slice().reverse())); c.fillStyle = col; c.fill();
+}
+// A manga burst: a jagged star around (x, y), inked, white, with a coloured heart.
+export function drawBurst(c, x, y, r, seed, col, ink, a) {
+  const n = 9 + seed % 4, pts = k => Array.from({ length: n * 2 }, (_, i) => { const h = Math.abs(Math.sin(seed * 12.9 + i * 78.2)), q = i % 2 ? r * 0.42 * k : r * (0.72 + 0.5 * h) * k, t = i / n * Math.PI + seed; return [x + Math.cos(t) * q, y + Math.sin(t) * q]; });
+  c.save(); c.globalAlpha *= a; c.lineJoin = 'miter'; fiPoly(c, pts(1)); c.strokeStyle = ink; c.lineWidth = 4; c.stroke(); c.fillStyle = col; c.fill(); fiPoly(c, pts(0.72)); c.fillStyle = '#fff'; c.fill(); c.restore();
+}
