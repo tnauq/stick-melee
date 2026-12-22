@@ -25,7 +25,7 @@ const inState = [mkInState(), mkInState()];
 // Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
 // M2-ENG-01i: the keyboard maps (KEYMAP_1P, KEYMAPS_2P) live in src/data/input.js
 function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
-const BIND_ACTIONS = ['left', 'right', 'up', 'down', 'jump', 'attack', 'special', 'shield', 'lightShield', 'grab', 'cUp', 'cLeft', 'cRight', 'cDown', 'mod'];
+// M2-ENG-01aa: BIND_ACTIONS lives in src/data/input.js
 function activeKeymap(set) {
   const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
   const out = Object.assign({}, base);
@@ -44,7 +44,7 @@ function bindingConflicts(set) {
   for (const k in byKey) if (byKey[k].length > 1) conflicts.push(k + ': ' + byKey[k].join(' / '));
   return conflicts;
 }
-const BIND_SETS = ['1p', '2p0', '2p1', 'pad'], BIND_SET_NAMES = { '1p': '1P keyboard', '2p0': 'P1 (2P)', '2p1': 'P2 (2P)', pad: 'Pad' }; let bindSet = '1p', bindCapture = null, controlsOpen = false;
+let bindSet = '1p', bindCapture = null, controlsOpen = false;   // M2-ENG-01aa: BIND_SETS and BIND_SET_NAMES live in src/data/input.js
 function refreshControls() {
   $('c-set').textContent = 'Set: ' + BIND_SET_NAMES[bindSet];
   for (const a of BIND_ACTIONS) {

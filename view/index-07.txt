@@ -69,7 +69,7 @@ const settings = Object.assign({}, SETTINGS_DEFAULTS);
 // Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
 // M2-ENG-01i: PAD_LAYOUTS lives in src/data/input.js
 const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);
-const PAD_BIND_ACTIONS = ['attack', 'special', 'jump', 'grab'];   // M1-INP-02c: pad actions a player can rebind (standard-mapping button indices)
+// M2-ENG-01aa: PAD_BIND_ACTIONS lives in src/data/input.js
 function activePadMap() { const out = Object.assign({}, padLayout()), b = settings.bindings && settings.bindings.pad; if (b) for (const a of PAD_BIND_ACTIONS) if (Array.isArray(b[a])) out[a] = b[a]; return out; }   // the layout with settings.bindings.pad applied
 function sanitizeSettings(raw) {
   const out = Object.assign({}, SETTINGS_DEFAULTS);
