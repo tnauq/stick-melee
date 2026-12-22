@@ -3375,6 +3375,7 @@ function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
 // Start a match with the current settings. opts.countdown: frames of 3-2-1 (tests pass 0).
 function startMatch(opts = {}) {
   gameMode = opts.mode || 'versus';
+  trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
   show('p-cpumode', gameMode === 'training'); show('p-reset', gameMode === 'training'); show('p-pct', gameMode === 'training'); show('p-speed', gameMode === 'training'); training.speed = 1; training.speedAcc = 0;
   show('p-di', gameMode === 'training'); training.di = 'cpu'; { const b = document.getElementById('p-di'); if (b) b.textContent = 'DI: cpu'; }   // M1-CPU-10b
   show('p-oos', gameMode === 'training'); training.oos = 'none'; { const b = document.getElementById('p-oos'); if (b) b.textContent = 'OoS: none'; }   // M1-CPU-10c
@@ -3403,6 +3404,18 @@ function trainingReset() {
   resetPositions();
   players.forEach(p => { p.onGround = true; p.wasGround = true; p.landT = 0; p.lcancelT = 0; p.techT = 0; });   // reset from the air: actionable on the next frame
   training.combo = 0; training.comboDmg = 0; training.adv = null;
+}
+let trainingStates = [null, null];   // M3-REP-05a (exact name): 2 training savestate slots (snapshot() objects)
+const SAVESTATE_KEYS = { KeyT: ['save', 0], KeyY: ['load', 0], KeyB: ['save', 1], KeyN: ['load', 1] };   // M3-REP-05a (exact name)
+function saveState(slot) {   // M3-REP-05a (exact name)
+  if (gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
+  trainingStates[slot] = snapshot(); return true;
+}
+function loadState(slot) {   // M3-REP-05a (exact name): the training options and the pause state stay as they are
+  const S = trainingStates[slot];
+  if (!S || gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
+  const ms = matchState, keep = { cpuMode: training.cpuMode, speed: training.speed, tech: training.tech, di: training.di, oos: training.oos, recover: training.recover };
+  restore(S); matchState = ms; Object.assign(training, keep); training.speedAcc = 0; return true;
 }
 function togglePause() {
   if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
@@ -3642,6 +3655,9 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Escape') { togglePause(); return; }
   if (e.code === 'KeyR' && gameMode === 'training' && matchState === 'playing') {
     trainingReset(); return;
+  }
+  if (gameMode === 'training' && !e.repeat && SAVESTATE_KEYS[e.code]) {   // M3-REP-05a
+    const [op, slot] = SAVESTATE_KEYS[e.code]; if (op === 'save') saveState(slot); else loadState(slot); return;
   }
   if (e.code === 'KeyH' && !e.repeat) debugHitboxes = !debugHitboxes;
   if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }

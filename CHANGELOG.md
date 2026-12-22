@@ -1,3 +1,8 @@
+## 2026-12-22T00:17:26-06:00 [IMPLEMENT] M3-REP-05a
+- Added training savestates: 2 slots with saveState/loadState using snapshot/restore, keyboard keys T/Y/B/N, cleared on new match
+- TODO: M3-REP-05a:
+- Deviation: none
+
 ## 2026-12-21T20:56:00-06:00 [REVIEW] spec run, reviewed a3ef1e4
 - Health OK (REVIEWER=1 bash tools/check.sh); tests 942/942, TODO 0/16 (6 assigned, 10 [READY]); DEV_RULES violations: none (implementer 2465940 / 66f1b5f created new edits/ and proposals/ files only; apply-edits 4961186, dd0fe88).
 - Verified: M2-ENG-01o DONE 4961186 (section 350 promoted); M4-DET-03b DONE dd0fe88 (section 365 promoted). The 03b speed bar was the test's fault (p95 ratio 0.53-0.72 between runs on the same code): now ring median <= 0.75 x the JSON median (measured 0.54-0.55). ROADMAP M4-DET-03 DONE.
