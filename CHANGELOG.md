@@ -1,3 +1,9 @@
+## 2026-12-22T04:14:19-06:00 [IMPLEMENT] M2-STG-08e
+- Rolls and techrolls stop at the edge of the solid body they stand on (p.onPlat), not only platforms[0]
+- Wall-tech startAction passes dir of the wall side; wall-tech jump uses a.dir to jump away
+- TODO: M2-STG-08e: roll from 1370 stops at <= 1394, grounded at y 632; wall-tech jump off the body's left wall: wallDir -1, vx <= -6.5; the main-body roll guard <= 1094
+- Deviation: none
+
 ## 2026-12-22T03:45:00-06:00 [REVIEW] verify run, reviewed 3714c0e
 - Health OK (REVIEWER=1 check.sh, index.html + src/ 4037 lines, no violations); tests 949/949 after promotion.
 - VERIFIED M2-ENG-01ag (DONE 1123026): pure move of START_STOCKS / TIME_LIMIT to src/data/const.js; section 371 promoted, pass-order line dropped, ROADMAP M2-ENG-01 status updated.
