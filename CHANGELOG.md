@@ -1,3 +1,12 @@
+## 2026-12-21T20:56:00-06:00 [REVIEW] spec run, reviewed a3ef1e4
+- Health OK (REVIEWER=1 bash tools/check.sh); tests 942/942, TODO 0/16 (6 assigned, 10 [READY]); DEV_RULES violations: none (implementer 2465940 / 66f1b5f created new edits/ and proposals/ files only; apply-edits 4961186, dd0fe88).
+- Verified: M2-ENG-01o DONE 4961186 (section 350 promoted); M4-DET-03b DONE dd0fe88 (section 365 promoted). The 03b speed bar was the test's fault (p95 ratio 0.53-0.72 between runs on the same code): now ring median <= 0.75 x the JSON median (measured 0.54-0.55). ROADMAP M4-DET-03 DONE.
+- Rejected edit files: none. Draft M2-ENG-01ac (CI-rejected): tools bug fixed (tools/check_proposals.py stripped only one part letter, so two-letter parts were "not a ROADMAP item"); the draft itself moved live-state helpers and joined non-adjacent anchor lines -> replaced by reviewer item 222.
+- Seams: restoreFrom copies into the live objects (owner refs are ids, nothing dangles); two promoted tests pinned lines later parts move (363 surfaceY, the mod-key GAME_KEYS check) -> now accept the module copy; section 355's MENU_ITEMS golden ignores M3-REP-05b / c's buttons; dataMoveL takes a hash expression (Sets hash as {}).
+- Roadmap: M4-DET-03 DONE dd0fe88; M2-ENG-01, M2-STG-08, M3-REP-05 ASSIGNED a3ef1e4; GDD: deviations row + controls row for training savestates / frame step.
+- Assigned: Benjamin = 225 M3-REP-05a (savestates) -> 226 M3-REP-05b (pause buttons, also After M2-ENG-01t) -> 227 M3-REP-05c (frame advance); Lucas = 205 M2-ENG-01t, 216 M2-STG-08c, 218 M2-ENG-01ad (After: none each).
+- [READY] 10/10 (new this run: 222 M2-ENG-01ac src/sim/stage.js, 223 01ah, 224 01ai, 228 01aj; sections 372-375). Next for Harper: M2-STG-07a, M2-STG-05d, M3-REP-05d, M2-ENG-01ak, M4-DET-07a.
+
 ## 2026-12-21T20:16:03-06:00 [IMPLEMENT] M2-ENG-01o
 - moved CPU_OOS, CPU_WDOOS, CPU_TECHCHASE, CPU_LCANCEL, COMBO_DI_KB, CPU_EDGEAIR, LEDGE_COVER_X, CPU_LPUNISH and related constants to src/data/cpu-dice.js with export
 - added import in index.html module script

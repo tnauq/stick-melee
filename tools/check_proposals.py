@@ -58,7 +58,7 @@ def check(path):
     for f in ("Lane", "Why", "Change", "Data", "Pitfall", "Done when", "Edit sites"):
         if not re.search(r"^" + f + r":\s*\S", t, re.M):
             errs.append(f"missing field '{f}:'")
-    base = re.sub(r"(?<=\d)[a-z]$", "", iid)  # M1-ATK-04a -> M1-ATK-04
+    base = re.sub(r"(?<=\d)[a-z]{1,2}$", "", iid)  # M1-ATK-04a -> M1-ATK-04; M2-ENG-01ac -> M2-ENG-01 (two-letter parts: spec run a3ef1e4)
     own = status(iid)
     st = own or status(base)
     # A part (<ID>b) of an ASSIGNED item may be drafted while it is not itself assigned (spec run 523e338).

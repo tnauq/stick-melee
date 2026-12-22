@@ -54,6 +54,7 @@ Everything `update()` touches (directly or through `controlPlayer`, `applyHit`, 
 | Menus | Mouse / tap | Tap | Stick or D-pad (12/13) up-down = highlight, A (0) = press, B (1) = resume from pause, in every pad layout (`c93fdb8`). The highlight shows only while a pad is connected (`f89d095`) |
 | Pad layout | - | - | Title "Pad" (`settings.padLayout`): GameCube = A 0 / B 2 / jump 1, 3 / grab 5; A/B swap = A 0 / B 1 / jump 2, 3 / grab 5 (`77256fd`) |
 | Training reset | R (training only) | Pause menu "Reset positions" (training only) | Pause menu "Reset positions" |
+| Training savestates / frame step (M3-REP-05, once landed) | T / Y save / load slot 1, B / N slot 2; F = one update while paused | Pause menu "Save state" / "Load state" / "Frame step" | the same pause-menu buttons |
 | Hurtbox overlay | H (toggles `debugHitboxes`) | - | - |
 | P2 buttons (2-player versus) | A = Numpad1 / Comma, B = Numpad2 / Period, shield = Numpad3 / Slash / ShiftRight, grab = Numpad0 / Semicolon | - | Second connected pad (first pad = P1) |
 
@@ -250,6 +251,7 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 | Landing hitboxes (M2-MECH-03a, spec run 4022b72) | Peach / Ice Climbers dair landing hits | `landingHit: { dmg, bkb, kbg, angle, r }` on an aerial: one hit, circle centred 30 below the body centre, only on a landing with landing lag (not after an autocancel) | `estimate` (spec run 4022b72) |
 | Pad stick deadzone (M3-UI-08b, spec run c7e0e2c) | Melee reads stick values under 0.2875 as 0 (fixed) | `settings.padDeadzone` 0.1-0.3 in 0.05 steps on the KEYS screen (default `STICK.deadzone` 0.15, radial); touch keeps `touchDeadzone` | `estimate` (spec run c7e0e2c) |
 | Profile names (M3-SAVE-01c, spec run 4022b72) | Melee name entry: up to 4 characters | 1-8 characters A-Z, 0-9 and space, stored upper-case; at most 10 profiles, names unique | `estimate` (spec run 4022b72; 8 characters for a phone-width name tag) |
+| Training savestates and frame advance (M3-REP-05a-c, spec run a3ef1e4) | Melee has none (the 20XX / UnclePunch training packs add them on the D-pad) | 2 slots: KeyT / KeyY save / load slot 1, KeyB / KeyN slot 2, pause menu "Save state" / "Load state" (slot 1) for touch and pad; loading keeps the training options and the pause state. KeyF or pause menu "Frame step" runs exactly one update while paused | `estimate` (keys picked so they clash with no binding) | pending | M3-REP-05 |
 
 ## CPU audit (ROADMAP M0-CPU-01, measured at `7db01c3`)
 Drives M1-CPU-01 (refactor) and M1-CPU-02 (reaction model). Probe: CPU (Stick, Final Destination) idle at 62 units from P1, then P1 starts an fsmash (startup 7) versus P1 staying idle; 300 seeded trials per row; "response" = the CPU's first shield, action, attack or jump.
