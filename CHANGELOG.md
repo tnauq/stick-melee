@@ -1,3 +1,8 @@
+## 2026-12-22T05:10:00-06:00 [MANUAL] showcase branch, trailers (Claude, at the owner's request; not merged)
+- tools/trailer/: film.js films the real game in Chromium frame by frame (30 fps, 1080p), director.js places fighters and camera, trailer1.js (no words, famous competitive moments restaged) and trailer2.js (features) are the shot lists, music.py synthesises the soundtrack and puts the effects on the logged frames. Owner / reviewer tools; nothing here ships with the game.
+- index.html: scenery.cutAt (default 2 = as before) sets when an impact frame turns from white to red, so films can hold each phase longer.
+- Merged origin/main 979c264.
+
 ## 2026-12-22T03:08:52-06:00 [MANUAL] showcase branch, second pass: fighters, items, hazards, stage lighting (Claude, at the owner's request; not merged)
 - Fighters (src/render/fighters.js): inked, cel-shaded bodies over the same joints, so no hitbox moved. Stick has a mullet and headband, Brick a flat-top and spiked shoulder pad, Zip a visor and scarf; faces follow the fighter's state; cloth, brush-stroke swings, afterimages, smoke, charge flames, hexagon shield.
 - Items (src/data/items.js, src/render/props.js): 6 new, original and playable besides the capsule: boombox (explodes), disco-ball mine, vinyl record (flies level, pierces), arcade cabinet (heavy), ramen (heals 18 %), mixtape (6 s invincible). 3D models, flat icons for the flat stage. Numbers are estimates. The random spawn picks among all 7.
@@ -13,6 +18,29 @@
 - The match itself is unchanged: the same scripted match ends in the same state with 3D on, fixed camera, flat stage, low quality and presentation off (section 379, tools/scenery-check.js).
 - Tests: section 379 (6 checks) new; section 355's golden ignores the 2 new menu buttons. tools/scenery-check.js new.
 - Correction to the 2026-12-21T20:56 review entry: the 03b speed ratio "0.53-0.72" is wrong. The four p95 ratios measured were 0.53, 0.66, 0.68 and 0.06 (one slow outlier on the JSON side); 0.72 was never measured. The change to medians stands.
+
+## 2026-12-22T03:45:00-06:00 [REVIEW] verify run, reviewed 3714c0e
+- Health OK (REVIEWER=1 check.sh, index.html + src/ 4037 lines, no violations); tests 949/949 after promotion.
+- VERIFIED M2-ENG-01ag (DONE 1123026): pure move of START_STOCKS / TIME_LIMIT to src/data/const.js; section 371 promoted, pass-order line dropped, ROADMAP M2-ENG-01 status updated.
+- Rejected edits/rejected/20261222-091935-M2-STG-08e.md: implementer typo `rb.w - 6` (spec: `rb.x + rb.w - 6`); spec is right, left as is, noted under item 217.
+- No refill: Benjamin (08e, 07a) and Lucas (01ac, 01ae) still hold open items; [READY] 10/10.
+
+## 2026-12-22T03:19:50-06:00 [IMPLEMENT] M2-ENG-01ag
+- START_STOCKS and TIME_LIMIT moved to src/data/const.js
+- import added; local const declarations replaced by comments
+- TODO: M2-ENG-01ag: golden c21057f68849d2f5; 01ad's names stay in const.js
+- Deviation: none
+
+## 2026-12-22T02:34:00-06:00 [REVIEW] spec run, reviewed 1cd0d30
+- Health OK (REVIEWER=1 tools/check.sh: 4034 lines index.html + src/); tests 948/948 after promotion; TODO 0/15 (5 assigned, 10 [READY]).
+- Violations: none (implementer 7e8dbfa / e92ca62 only added edits/ and proposals/ files; apply-edits 44d7d2f, 1263f27).
+- Verified: M3-REP-05c DONE 44d7d2f (section 378 promoted), M2-ENG-01ad DONE 1263f27 (section 368 promoted); pass-order lines dropped.
+- Rejected edit files: none. Draft M2-STG-07a (CI-rejected: ANCHOR not a whole line of stages.js; also wrong design: track as main, blast zones on the wrong scale) replaced by reviewer items 229 / 230; reviewer note appended to proposals/rejected/20261222-081918-M2-STG-07a.md.
+- Seams (a3ef1e4..1cd0d30): stepFrame restores speed / matchState around one update(); p.ledgeBody is plain data set on every grab (snapshots carry it); remaining platforms[0] readers listed in REVIEW.md (roll stop / wall-tech jump fixed by 217). Watch: M4-DET-03b's 0.75x speed bar read 0.92 once under load in a scratch run.
+- Roadmap: M2-STG-07 ASSIGNED (part a = 229, part b [READY]); M2-STG-08 part e assigned; M2-ENG-01 parts al / am added; M3-REP-05 parts a-c DONE; M4-DET-07 part a [READY]. GDD deviations: Train Top layout / track, state hash (estimate).
+- Lanes: Benjamin = 217 (M2-STG-08e) -> 229 (M2-STG-07a); Lucas = 221 (M2-ENG-01ag), 222 (M2-ENG-01ac), 219 (M2-ENG-01ae); Harper = drafting (07c, 05d, REP-05d, DET-07b, 01ak).
+- [READY] 10/10, new this run: 230 M2-STG-07b, 231 M2-ENG-01al, 232 M2-ENG-01am, 233 M4-DET-07a (sections 380-383, TODO-FAIL at 1cd0d30).
+
 ## 2026-12-22T02:23:17-06:00 [IMPLEMENT] M2-ENG-01ad
 - Moved WORLD_W, WORLD_H, BLAST_TOP and base physics constants to src/data/const.js
 - TODO: M2-ENG-01ad: TODO line passes

@@ -9750,7 +9750,7 @@ const CONST_AD = ['WORLD_W', 'WORLD_H', 'BLAST_TOP', 'gravity', 'maxFall', 'fast
 {
   const R = dataMoveL('src/data/const.js', CONST_AD, '4405be3936d4b641'), keep = constKeep(CONST_V.concat(CONST_W, CONST_X, CONST_Y));
   const stay = /^const MOONWALK_ACCEL = |^\/\/ M2-ENG-01ab: MOONWALK_ACCEL/m.test(html) && /^\/\/ M2-ENG-01c: the fighter data/m.test(html);
-  todo('M2-ENG-01ad: WORLD_W, WORLD_H, BLAST_TOP and the 12 base physics constants gravity .. airAccel (15 lines of view/index-01.txt) are appended to src/data/const.js, imported on their own line, declared nowhere in index.html (the moonwalk line between groundFriction and airFriction is not part of this item); the data is unchanged (golden 4405be3936d4b641); a 600-update CPU match stays finite',
+  check('M2-ENG-01ad: WORLD_W, WORLD_H, BLAST_TOP and the 12 base physics constants gravity .. airAccel (15 lines of view/index-01.txt) are appended to src/data/const.js, imported on their own line, declared nowhere in index.html (the moonwalk line between groundFriction and airFriction is not part of this item); the data is unchanged (golden 4405be3936d4b641); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
 {
@@ -9769,7 +9769,7 @@ const CONST_AD = ['WORLD_W', 'WORLD_H', 'BLAST_TOP', 'gravity', 'maxFall', 'fast
 {
   const R = dataMoveL('src/data/const.js', ['START_STOCKS', 'TIME_LIMIT'], 'c21057f68849d2f5'), keep = constKeep(CONST_V.concat(CONST_W, CONST_X, CONST_Y, CONST_AD));
   const stay = /^const VERSION = /m.test(html) && /^let matchFrames = /m.test(html) && /^let goFlash = /m.test(html);
-  todo('M2-ENG-01ag: START_STOCKS and TIME_LIMIT (the match rules: 4 stocks, 8:00) are appended to src/data/const.js after part ad\'s lines, imported on their own line, declared nowhere in index.html (VERSION, `let goFlash`, `let matchFrames` stay); the data is unchanged (golden c21057f68849d2f5); a 600-update CPU match stays finite',
+  check('M2-ENG-01ag: START_STOCKS and TIME_LIMIT (the match rules: 4 stocks, 8:00) are appended to src/data/const.js after part ad\'s lines, imported on their own line, declared nowhere in index.html (VERSION, `let goFlash`, `let matchFrames` stay); the data is unchanged (golden c21057f68849d2f5); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
 
@@ -9907,7 +9907,7 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
     const v = boot(); v.togglePause(); const vm = v.opt('matchFrames'), vr = v.opt('stepFrame')(), vStep = v.opt('matchFrames') - vm;
     return { frozen, r1, d1: mf1 - mf0, ms1, ovl, same: hA === hB, d5: mf5 - mf0, slowStep, speedKept, keyStep, keyState, shown, inMenu, tapStep, tapState, r2, playingNoStep: mfP === g.opt('matchFrames'), vr, vStep, hiddenV: v.hidden('p-step') };
   });
-  todo('M3-REP-05c: while a training match is paused nothing moves; stepFrame() runs exactly one sim update (matchFrames +1, the same state as one unpaused update from there, 5 calls = 5 updates, one update also at Speed x0.25, which stays set) and the match stays paused with the pause overlay hidden (so the step can be seen); KeyF and the p-step pause button ("Frame step", right after p-load in MENU_ITEMS.paused) do the same; stepFrame() does nothing (false) while playing or outside training, where p-step is hidden',
+  check('M3-REP-05c: while a training match is paused nothing moves; stepFrame() runs exactly one sim update (matchFrames +1, the same state as one unpaused update from there, 5 calls = 5 updates, one update also at Speed x0.25, which stays set) and the match stays paused with the pause overlay hidden (so the step can be seen); KeyF and the p-step pause button ("Frame step", right after p-load in MENU_ITEMS.paused) do the same; stepFrame() does nothing (false) while playing or outside training, where p-step is hidden',
     !!R && R.frozen && R.r1 === true && R.d1 === 1 && R.ms1 === 'paused' && R.ovl === true && R.same && R.d5 === 5 && R.slowStep === 1 && R.speedKept === 0.25 && R.keyStep === 1 && R.keyState === 'paused' && R.shown && R.inMenu && R.tapStep === 1 && R.tapState === 'paused' && R.r2 === false && R.vr === false && R.vStep === 0 && R.hiddenV, JSON.stringify(R));
 }
 
@@ -10023,6 +10023,115 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
     const h = boot(); steps(h, 60); const own = Object.keys(h.players[0]).filter(k => /ghost|ribbon|flair|puff|star/i.test(k)); return { looks, t: [t0, t1, t3], moods, own };
   });
   check('Showcase: the title\'s Filter button cycles Anime -> VHS -> Clean -> Anime and only those are saved; a fighter\'s face follows its state (calm, fierce, hurt, charge, out); cloth, afterimages and smoke add no field to the players', !!R && R.looks[0] === undefined && R.looks[1] === 'vhs' && R.looks[2] === undefined && R.t.join() === 'Filter: Anime,Filter: VHS,Filter: Anime' && R.moods.join() === 'calm,fierce,hurt,charge,out' && R.own.length === 0, JSON.stringify(R));
+}
+
+// ---------- 379-380. ROADMAP M2-STG-07a / b: "Train Top" (original hazard stage, Big Blue-like), its cars and the track (spec run 2026-12-22 02:30) ----------
+// Measured at 1cd0d30: no STAGES.traintop. getPlatforms builds platforms[0] from S.main and appends S.bodies as more solid bodies (M2-STG-08c),
+// dx from the main body's left edge, dy above its top. Spec (estimate: Big Blue has no fixed car layout; GDD deviations): the middle car is the
+// main body (w 420, x 590..1010, top 612; spawns, respawn, blast zones and the CPU read platforms[0]), two more cars as bodies: left w 300 at
+// dx -360 (x 230..530), right w 360 at dx 480 (x 1070..1430), 60-unit gaps, every car's ledges grabbable; blast zones as Proving Grounds'.
+// Part b adds the track: a 4th solid body (dx -1600, dy -230, w 3600: x -1010..2590, top 842, ledges [false, false], track 20) that carries
+// every player standing on it 20 units left per update (stepPlatforms), so it reaches the left blast zone (x -378) in about 60 updates,
+// and a camera frame (STAGES.traintop.camera { x 150, y 230, w 1300, h 731.25 }) that shows the track.
+{
+  const R = stageFacts('traintop', 9101);
+  const C = tryVal(() => {
+    const out = {}, tt = () => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'traintop' } }); g.setCpu(false); return g; };
+    { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 380, 560); for (let i = 0; i < 30; i++) g.update(); out.stand = { ground: a.onGround, plat: a.onPlat, y: +a.y.toFixed(1) }; }
+    { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 215, 590); let got = null; for (let i = 0; i < 10 && !got; i++) { g.update(); if (a.ledge) got = { body: a.ledgeBody, side: g.opt('ledgeSide')(a) }; } out.leftCar = got; }
+    { const g = tt(), a = p(g, 0); p(g, 1).x = 800; dropAt(a, 1445, 590); let got = null; for (let i = 0; i < 10 && !got; i++) { g.update(); if (a.ledge) got = { body: a.ledgeBody, side: g.opt('ledgeSide')(a) }; } out.rightCar = got; }
+    { const g = tt(), x0 = g.platforms().slice(0, 3).map(q => q.x).join(); steps(g, 600); out.still = g.platforms().slice(0, 3).map(q => q.x).join() === x0; }
+    return out;
+  });
+  todo('M2-STG-07a: STAGES.traintop = { name "Train Top", blast [-224, 224, 200, -108.8], main.w 420, spawns [-120, 120, -60, 60], bodies [{ dx -360, dy 0, w 300 }, { dx 480, dy 0, w 360 }] } and in STAGE_KEYS; a match on it builds the middle car (platforms[0], x 590, w 420) then the left car (x 230, w 300) and the right car (x 1070, w 360), all solid at the same top; P1 / P2 start at centre -120 / +120; both main ledges, the left car\'s left ledge (ledgeBody 1) and the right car\'s right ledge (ledgeBody 2) can be grabbed; a player dropped on the left car stands on it (onPlat 1, y 572); the cars do not move in part a; 2000 random updates vs a CPU stay finite',
+    !!R && !R.missing && R.name === 'Train Top' && R.blast === '[-224,224,200,-108.8]' && R.w === 420 && R.spawns === '[-120,120,-60,60]' && R.cur === 'traintop' && R.inKeys
+      && String(R.geo).startsWith('[[0,0,420,false],[-360,0,300,false],[480,0,360,false]') && JSON.stringify(R.sp) === '[-120,120]' && R.gl === true && R.gr === true && R.sane
+      && !!C && C.stand.ground && C.stand.plat === 1 && Math.abs(C.stand.y - 572) < 0.5 && !!C.leftCar && C.leftCar.body === 1 && C.leftCar.side === -1 && !!C.rightCar && C.rightCar.body === 2 && C.rightCar.side === 1 && C.still,
+    JSON.stringify({ R, C }));
+}
+{
+  const R = tryVal(() => {
+    const out = {}, tt = (extra = {}) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'stick', p2: 'stick', stage: 'traintop' }, extra) }); g.setCpu(false); return g; };
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES').traintop; out.cam = D && JSON.stringify(D.camera);
+    { const g = tt(), T = g.platforms()[3]; out.track = T ? [T.x, T.y, T.w, !!T.main, !!T.soft, JSON.stringify(T.ledges), T.track] : null; out.n = g.platforms().length; }
+    // a player standing on the track is carried left and loses a stock within 90 updates of the drop
+    { const g = tt(), a = p(g, 0); p(g, 1).x = 900; dropAt(a, 800, 790); let landed = -1, ko = -1, plat = null;
+      for (let i = 0; i < 120 && ko < 0; i++) { g.update(); if (landed < 0 && a.onGround) { landed = i; plat = a.onPlat; } if (a.stocks < 4) ko = i; }
+      out.carry = { landed, plat, ko }; }
+    // after 5 grounded updates on the track the player has moved about 100 left (20 per update)
+    { const g = tt(), a = p(g, 0); p(g, 1).x = 900; dropAt(a, 1300, 795); let x0 = null, n = 0; for (let i = 0; i < 40 && n < 5; i++) { g.update(); if (a.onGround) { if (x0 === null) x0 = a.x; else n++; } } out.speed = x0 === null ? null : +(x0 - a.x).toFixed(1); }
+    // guards: a player standing on the middle car is not moved; an airborne player above the track is not carried
+    { const g = tt(), b = p(g, 1); steps(g, 30); const x0 = b.x; steps(g, 60); out.carStill = +(b.x - x0).toFixed(2); }
+    { const g = tt(), a = p(g, 0); p(g, 1).x = 900; dropAt(a, 1040, 700); a.vy = 0;   /* the gap between the middle and the right car */ const x0 = a.x; g.update(); g.update(); out.air = { dx: +(a.x - x0).toFixed(2), ground: a.onGround }; }
+    // a level 9 CPU match on Train Top stays finite
+    { const g = tt({ cpuLevel: 9 }); g.setCpu(true); let bad = 0; for (let i = 0; i < 1200; i++) { g.update(); if (g.state() === 'gameOver') g.restartMatch(); if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; } out.bad = bad; }
+    return out;
+  });
+  todo('M2-STG-07b: Train Top\'s 4th solid body is the track (platforms[3] = x -1010, y 842, w 3600, not soft, ledges [false, false], track 20) and STAGES.traintop.camera = { x 150, y 230, w 1300, h 731.25 }; a player who lands on the track (onPlat 3) is carried 20 units left per update (100 in 5 updates) and loses a stock within 90 updates of being dropped at x 800; a player on the middle car and an airborne player above the track are not moved; a 1200-update level 9 CPU match stays finite',
+    !!R && R.cam === '{"x":150,"y":230,"w":1300,"h":731.25}' && JSON.stringify(R.track) === '[-1010,842,3600,true,false,"[false,false]",20]' && R.n === 4
+      && R.carry.landed >= 0 && R.carry.plat === 3 && R.carry.ko >= 0 && R.carry.ko < 90 && R.speed !== null && Math.abs(R.speed - 100) < 1 && Math.abs(R.carStill) < 0.01 && Math.abs(R.air.dx) < 0.01 && !R.air.ground && R.bad === 0, JSON.stringify(R));
+}
+
+// ---------- 381-382. ROADMAP M2-ENG-01al / am: the frame-loop / rollback limits, the savestate keys and the default camera into src/data/ (spec run 2026-12-22 02:30) ----------
+// Measured at 1cd0d30: SNAP_RING (16), MAX_STEPS_PER_FRAME (4), SAVESTATE_KEYS (M3-REP-05a) and VIEW (the default camera frame, M2-STG-00e) are
+// `const`, declared once, never reassigned or mutated (grep). al appends SNAP_RING and MAX_STEPS_PER_FRAME to src/data/const.js (their own import
+// line) and SAVESTATE_KEYS to src/data/training.js (a second import line from it); am appends VIEW to src/data/stages.js (its own import line).
+// Goldens = dataHash at 1cd0d30.
+{
+  const C = dataMoveL('src/data/const.js', ['SNAP_RING', 'MAX_STEPS_PER_FRAME'], '229fd8fcdf114dd5'), T = dataMoveL('src/data/training.js', ['SAVESTATE_KEYS'], '5940debe70f2ab46');
+  const keep = constKeep(CONST_V.concat(CONST_W, CONST_X, CONST_Y, CONST_AD)) && tryVal(() => /^export const TRAINING_TECH = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/training.js'), 'utf8')));
+  const stay = /^const snapRing = /m.test(html) && /^let snapHead = 0;/m.test(html) && /^function snapshotRing\(/m.test(html) && /^function saveState\(/m.test(html) && /^function loadState\(/m.test(html);
+  todo('M2-ENG-01al: SNAP_RING and MAX_STEPS_PER_FRAME are appended to src/data/const.js (imported on their own line) and SAVESTATE_KEYS to src/data/training.js (a second import line from it), declared nowhere in index.html (snapRing, snapHead, snapshotRing, saveState, loadState stay); the data is unchanged (goldens 229fd8fcdf114dd5 / 5940debe70f2ab46); a 600-update CPU match stays finite',
+    dataMoveOk(C) && dataMoveOk(T) && keep === true && stay, JSON.stringify({ C, T, keep, stay }));
+}
+{
+  const R = dataMoveL('src/data/stages.js', ['VIEW'], '798d935fc2c1b114');
+  const keep = tryVal(() => /^export const STAGES = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/stages.js'), 'utf8')));
+  const stay = /^function stageView\(\) \{/m.test(html) && /^function getCamera\(\) \{/m.test(html);
+  const cam = tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0 }); return JSON.stringify(g.opt('stageView()')); });
+  todo('M2-ENG-01am: VIEW (the default camera frame) is appended to src/data/stages.js (STAGES stays there), imported on its own line from it, declared nowhere in index.html (stageView, getCamera stay); the data is unchanged (golden 798d935fc2c1b114); Proving Grounds still uses it ({ x 200, y 120, w 1200, h 675 }); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && stay && cam === '{"x":200,"y":120,"w":1200,"h":675}', JSON.stringify(Object.assign({ keep, stay, cam }, R)));
+}
+
+// ---------- 383. ROADMAP M4-DET-07a: a cheap per-update state hash, stateHash() (spec run 2026-12-22 02:30) ----------
+// Measured at 1cd0d30: no stateHash; the only way to compare two sim states is snapshot() (a JSON round trip) and hashing its text.
+// Spec (exact name): stateHash() returns an unsigned 32-bit integer, FNV-1a over 32-bit words (h = 2166136261; mix(w): h = Math.imul(h ^ w, 16777619) >>> 0)
+// of the same data snapshot() holds, in the same order, walked in place (no JSON, no copy): numbers by their float64 bits (-0 folded to 0,
+// NaN / Infinity hashed as null, as JSON does), strings by length and char codes, booleans / null by tags, arrays by length then elements
+// (undefined as null), objects by their own keys in for-in order (undefined and function values skipped, as JSON does; the player key 's' skipped).
+// So two states hash alike exactly when their snapshot() JSON is alike (up to collisions).
+{
+  const R = tryVal(() => {
+    const mk = () => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch({ countdown: 0, settings: { stage: 'craneyard', items: 'veryhigh', hazards: true, cpuLevel: 9 } }); g.setCpu(true); return g; };
+    const K = ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyI', 'KeyZ'];
+    const script = (g, i) => { const r = ((i * 2654435761) >>> 0) % 97; for (const k of K) g.keys[k] = false; if (r < 70) g.keys[K[r % K.length]] = true; };
+    const g = mk(), sh = g.opt('stateHash'); if (typeof sh !== 'function') return { stateHash: typeof sh };
+    const snapF = g.opt('snapshot'), rest = g.opt('restore'), snapH = () => dataHash(snapF());
+    for (let i = 0; i < 600; i++) { script(g, i); g.update(); }
+    const sp = g.opt('spawnProjectile'); for (let i = 0; i < 4; i++) sp(g.players[0], { x: 500 + 40 * i, y: 200, vx: 0.5, vy: 0, life: 5000 });
+    const JS = JSON.stringify, JP = JSON.parse; let jn = 0;
+    JSON.stringify = (...a) => { jn++; return JS(...a); }; JSON.parse = (...a) => { jn++; return JP(...a); };
+    let h0; try { h0 = sh(); } finally { JSON.stringify = JS; JSON.parse = JP; }
+    const s0 = snapH(), again = sh(), unchanged = snapH() === s0, S = snapF();
+    const isU32 = Number.isInteger(h0) && h0 >= 0 && h0 <= 0xffffffff;
+    // another run with the same inputs (and the same boot seed: cpuRng is seeded at boot) hashes alike at every update; one different input changes it
+    seed = 4242; const a = mk(); seed = 4242; const b = mk(); seed = 4242; const c = mk(); let seqSame = true, diverged = -1;
+    for (let i = 0; i < 300; i++) { script(a, i); script(b, i); script(c, i === 150 ? i + 1 : i); a.update(); b.update(); c.update();
+      if (a.opt('stateHash')() !== b.opt('stateHash')()) seqSame = false; if (diverged < 0 && a.opt('stateHash')() !== c.opt('stateHash')()) diverged = i; }
+    // stateHash agrees with snapshot(): restore gives the hash back; a later state differs
+    steps(g, 100); const h1 = sh(); rest(S); const hBack = sh();
+    // sensitivity: one percent, one CPU dice state, one training field, a projectile's speed; -0 vs 0 and the fighter table do not count
+    const P0 = g.players[0];
+    const flip = f => { rest(S); f(); const v = sh(); rest(S); return v !== h0; };
+    const hp = flip(() => { P0.hp += 1; }), rng = flip(() => { g.opt('cpuRng')[0].s ^= 1; }), tr = flip(() => { g.opt('training').speed = 0.5; }), pr = flip(() => { g.opt('projectiles')[0].vx += 0.25; });
+    rest(S); P0.vx = 0; const hz = sh(); P0.vx = -0; const negSame = sh() === hz;
+    rest(S); const fs0 = sh(); P0.s = Object.assign({}, P0.s); const fighterIgnored = sh() === fs0; rest(S);
+    const time = f => { const t = []; for (let i = 0; i < 400; i++) { const t0 = process.hrtime.bigint(); f(); t.push(Number(process.hrtime.bigint() - t0) / 1e6); } t.sort((x, y) => x - y); return t[199]; };
+    const hashP50 = Math.min(time(sh), time(sh), time(sh)), snapP50 = Math.min(time(snapF), time(snapF), time(snapF));
+    return { isU32, h0, again: again === h0, unchanged, jn, seqSame, diverged, other: h1 !== h0, back: hBack === h0, hp, rng, tr, pr, negSame, fighterIgnored, hashP50: +hashP50.toFixed(4), snapP50: +snapP50.toFixed(4) };
+  });
+  todo('M4-DET-07a: stateHash() returns an unsigned 32-bit integer of the sim state (no JSON call, no change to the state); two runs with the same inputs hash alike at every one of 300 updates and a run with one different input differs from that update on; after restore(S) it gives the hash it had at S, a later state another; it changes with one player\'s percent, a CPU dice state, a training option or a projectile\'s speed, not with -0 vs 0 or the fighter table p.s; its median time is <= 1.5 x the snapshot() median',
+    !!R && R.isU32 && R.again && R.unchanged && R.jn === 0 && R.seqSame && R.diverged === 150 && R.other && R.back && R.hp && R.rng && R.tr && R.pr && R.negSame && R.fighterIgnored && R.hashP50 <= 1.5 * R.snapP50, JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
