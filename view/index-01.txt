@@ -108,6 +108,7 @@ canvas { display: block; width: 100vw; height: 100vh; }
   </div>
 </div>
 <script type="module">
+import { MENU_ITEMS, VOL_STEPS } from './src/data/menus.js';
 import { CPU_OOS, OOS_GRAB_LEFT, OOS_GRAB_X, CPU_WDOOS, CPU_TECHCHASE, TC_GAP, CPU_LCANCEL, COMBO_DI_KB, CPU_EDGEAIR, EDGEAIR_T, EDGEAIR_X, LEDGE_COVER_X, CPU_LPUNISH, LEDGE_PUNISH_X } from './src/data/cpu-dice.js';
 import { meleeKB, setKB, hitlagFrames, staledDamage, sleepFrames, buryFrames, freezeFrames, stunFrames } from './src/sim/hit.js';
 import { BIND_ACTIONS, BIND_SETS, BIND_SET_NAMES, PAD_BIND_ACTIONS } from './src/data/input.js';

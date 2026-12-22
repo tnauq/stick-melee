@@ -126,12 +126,7 @@ function pollPadButtons() {
   prevNav = nav;
 }
 // Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.
-const MENU_ITEMS = {
-  menu: ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-hazards', 'm-items', 'm-blood', 'm-sound', 'm-music', 'm-flash', 'm-shake', 'm-pad', 'm-controls', 'm-start', 'm-training'],
-  paused: ['p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu'],
-  gameOver: ['o-rematch', 'o-menu'],
-  controls: ['c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-shieldT', 'c-chargeT', 'c-autoLC', 'c-paddz', 'c-save', 'c-load', 'c-quality', 'c-reset', 'c-back'],   // M1-INP-02e: the pad-bindable rows (any set) M3-A11Y-04d
-};
+// M2-ENG-01t: the menu lists (MENU_ITEMS, VOL_STEPS) live in src/data/menus.js
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
   if (controlsOpen) return (MENU_ITEMS.controls || []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
@@ -250,4 +245,12 @@ function loadState(slot) {   // M3-REP-05a (exact name): the training options an
 function togglePause() {
   if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
   else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
+}
+function showOver() {
+  const two = isTwoP();
+  const humanP = players[1 - cpuSlot]; const win = two ? (players[0].stocks > 0 ? 'P1 WINS!' : 'P2 WINS!') : (humanP.stocks > 0 ? 'YOU WIN!' : 'CPU WINS');
+  $('over-title').textContent = win;
+  $('over-sub').textContent = `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
+  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (players.some(q => !isCpu(q))) { const w = players.filter(q => q.stocks > 0), l = players.find(q => q.stocks <= 0); if (w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
+  show('over', true); show('pausebtn', false);
 }

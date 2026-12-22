@@ -1,11 +1,3 @@
-function showOver() {
-  const two = isTwoP();
-  const humanP = players[1 - cpuSlot]; const win = two ? (players[0].stocks > 0 ? 'P1 WINS!' : 'P2 WINS!') : (humanP.stocks > 0 ? 'YOU WIN!' : 'CPU WINS');
-  $('over-title').textContent = win;
-  $('over-sub').textContent = `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
-  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (players.some(q => !isCpu(q))) { const w = players.filter(q => q.stocks > 0), l = players.find(q => q.stocks <= 0); if (w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
-  show('over', true); show('pausebtn', false);
-}
 const TAP = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button
 function bindTap(id, fn) {
   const el = $(id); if (!el) return;
@@ -19,7 +11,7 @@ bindTap('m-players', () => { settings.players = settings.players === 2 ? 1 : 2; 
 bindTap('m-stage', () => { settings.stage = cycle(STAGE_KEYS, STAGES[settings.stage] ? settings.stage : 'battlefield'); });
 bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
 bindTap('m-blood', () => { settings.blood = !settings.blood; });
-const VOL_STEPS = [100, 75, 50, 25, 0];   // M3-AUD-04b (exact)
+// M2-ENG-01t: VOL_STEPS lives in src/data/menus.js
 bindTap('m-sound', () => { const v = cycle(VOL_STEPS, settings.sound ? settings.vol.sfx : 0); settings.vol.sfx = v; settings.sound = v > 0; });   // M3-AUD-04b: SFX bus volume; 0 = sound off
 bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
 bindTap('m-flash', () => { settings.flashes = cycle(['normal', 'reduced', 'off'], flashMode()); settings.reduceFlash = false; });   // M3-A11Y-02b: the old flag is replaced by the choice
