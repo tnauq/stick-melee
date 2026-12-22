@@ -1,3 +1,9 @@
+## 2026-12-22T07:45:00-06:00 [MANUAL] roadmap: 21 items done, the next ones claimed for the owner session (Claude, at the owner's request)
+- DONE: M2-FTR-PUFF, M2-CPU-PUFF, M2-COS-01, M2-ENG-08 (9583920); M2-ITM-02 to 18 (df0315f).
+- Claimed (status ASSIGNED [MANUAL], not for the lanes, not for drafts): matches for up to 4 players and what hangs on them (M3-ENG-01 / 02 / 03 / 04 / 07, M3-UI-01, M3-UI-05, M2-STG-11, M2-ITM-01, M3-RULE-01 / 02 / 03 / 06), M2-COS-03, M3-MODE-04, M2-STG-09, M2-STG-10. Whatever is not finished goes back to TODO at the end of the session.
+- M3-ENG-01 starts before its dependency M2-ENG-01 is closed: the open parts of the split only move constants and one stage helper, and share no line with it. The split itself, its lanes and its [READY] parts stay with the automation.
+- Lanes, [READY] Backlog and "Next for Harper to draft" are untouched.
+
 ## 2026-12-22T07:37:57-06:00 [MANUAL] M2-ITM-02 to 18: 16 more items and creatures, CPUs that use them (Claude, at the owner's request)
 - **23 kinds in all, 19 of them drop.** New: bat, neon tube, paper fan, slingshot, skateboard, rice ball, burger, heart, XXL soda, espresso, feather, capsule-machine ball and its four creatures (plush dragon, pinball, freezing cloud, music box). The showcase items follow their specs now: the cabinet takes 15 % of attacks, breaks into 1 to 3 items or goes off 1 time in 12; the capsule opens where it lands (1 bang in 8); a boombox left alone for 6 s gets up and walks; the disco mine is 18 % within 30 units; the mixtape bounces about and lasts 10 s, with a ring of stars for those who cannot see its colours. Original designs, 3D models and flat icons for all.
 - Held tools change the A moves (a temporary override, M2-ENG-05) and are thrown with Z; every other item is thrown with A as before. A bigger or smaller fighter is the new stat `scale`: hurtbox, hitboxes, shield and drawing grow about the feet.

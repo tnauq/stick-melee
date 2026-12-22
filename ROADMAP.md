@@ -1438,7 +1438,7 @@ spec: Debug-only screen: pick a fighter and move, scrub frames, see the pose and
 done when: browser-check opens the editor with the debug flag; it's unreachable without the flag.
 
 ### M2-ENG-08 Move list generator
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 9583920 ([MANUAL] owner session 2026-12-22: sections 401-403)
 area: docs   deps: M2-ENG-02   size: S
 spec: A tool script generating the README's fighter tables and M4-DOC-02's in-game move list from the kit files, so docs never drift from the data.
 done when: the generated README tables match the kit files in a test.
@@ -1627,7 +1627,7 @@ spec: Weight 104. Floaty, slow fall, good air speed. Look: a chain coiled on the
 done when: the general list plus: the tether grab reaches 140 units; tether recovery succeeds from 120 units below and 100 out; a hogged ledge rejects the tether; the stored charge persists across 10 uses; a bomb jump gains ≥ 20 units height.
 
 ### M2-FTR-PUFF Puff (floaty, 5 jumps, Rest)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 9583920 ([MANUAL] owner session 2026-12-22: sections 401-403)
 area: fighter   deps: M1-HIT-04   size: XL
 why: The Jigglypuff archetype: extreme air mobility, very light, and a frame-1 KO move.
 spec: Weight 60. The lowest gravity, high air speed and air acceleration, 5 air jumps, each lower than the last. Look: a round body (large head circle with no separate head), short limbs.
@@ -1851,21 +1851,21 @@ spec: Stage surfaces as polylines with ground, wall and ceiling segments by angl
 done when: tests: walking up a 20° slope gains height. Knockback into a 60° wall behaves as a wall (tech/bounce). Fuzz on a sloped stage stays clean.
 
 ### M2-STG-09 Hazard stage "Lava Temple"
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: stage   deps: M2-STG-08   size: L
 why: A rising lava hazard like Melee's Brinstar: lava rises in cycles and damages anyone who touches it (12 damage, a fixed upward launch).
 spec: A stage with breakable pillars (the Brinstar pillars that can be destroyed) and rising lava every 40 s. Lava is a hitbox with a fixed KB that pops players upward (not a KO).
 done when: the general list plus: the lava cycle is a pure function of frame; lava never KOs directly (a test at 0% and 150%); pillars break after 30 damage and respawn after 20 s.
 
 ### M2-STG-10 Hazard stage "Floating Isles"
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: stage   deps: M2-STG-08   size: L
 why: A stage with no main stage after a timer (Melee Poké Floats style): a series of floating islands scroll by, one set every 30 s.
 spec: 5 island configurations in a fixed order, each scrolling in, staying 20 s, then scrolling out. Hazards off = the first configuration stays forever.
 done when: the general list plus: configurations change on a frame-pure schedule; spawn points always land on an island.
 
 ### M2-STG-11 Stage select screen and legal stage list
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: menu   deps: M2-STG-02..10, M3-UI-01   size: M
 why: The title's stage button cycles 2 stages. With 10 a grid with thumbnails is needed, plus "Random" (from a chosen list), plus a legality flag per stage for Competitive.
 spec: A grid of stage thumbnails (rendered from geometry), a legal-stage marker, Random (random among selected or legal ones), a hazards toggle (per stage). Gamepad and touch navigable. Fits at 667x375.
@@ -1881,7 +1881,7 @@ spec: Items are sim entities: `{ type, x, y, vx, vy, holder, state, timer }`. Sp
 done when: tests: an item spawns on a frame-pure schedule; pickup, throw (4 directions, soft/hard), catch, despawn. Items off = nothing ever spawns (Competitive preset). Fuzz with items at Very High stays clean.
 
 ### M2-ITM-01 Item settings screen
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: menu   deps: M2-ITM-00, M3-UI-01   size: M
 why: Owner decision 10: per-item toggles and a frequency setting.
 spec: A grid of all items with on/off toggles, "all on", "all off", the frequency slider. Gamepad and touch navigable. Stored in the rule set (M3-RULE-01).
@@ -1891,103 +1891,103 @@ done when: browser-check at all sizes. The setting persists.
 Each item below is a separate roadmap item. Shared done when: spawn, pickup, use or throw, a damage test, a pose for holding it, an SFX and a visual effect, distinct silhouette (G5), and a fuzz run with only that item at Very High.
 
 #### M2-ITM-02 Crate (container)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00   size: S
 spec: A heavy box that can be thrown (slow, 12 damage). Breaking it (with attacks, 15 HP, or a hard throw) releases 1-3 random items. 1/12 chance it explodes when broken (Melee crate behaviour [verify]).
 done when: shared list plus: break releases items; the explosion chance is 1/12 ± 3% over 1200 seeded trials.
 
 #### M2-ITM-03 Capsule (small container)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00   size: S
 spec: A small throwable that opens on landing or contact, releasing one item. 1/8 chance it explodes [verify].
 done when: shared list.
 
 #### M2-ITM-04 Bat (melee weapon, home-run bat)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00   size: S
 spec: While held, A moves use the bat (swing reach +40). The bat's fsmash is a huge KO move (KOs at ~20% [verify Melee home-run bat]) with a long startup. Throwing it does 8 damage. Used by the Home-Run Contest (M3-MODE-04).
 done when: shared list plus: bat fsmash KOs Stick at centre at ≤ 30%.
 
 #### M2-ITM-05 Beam sword (melee weapon, long reach)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00, M2-ENG-09   size: S
 spec: A glowing blade item: A moves become sword swings with reach +60 and +4 damage. Its length grows with the strength of the swing (tilt/smash).
 done when: shared list.
 
 #### M2-ITM-06 Fan (melee weapon, fast weak)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00   size: S
 spec: A fan that makes A attacks very fast (startup 2) and very weak (2 damage) with high shield damage. Melee's fan infinites were a known issue: limit to 4 hits in a row on a shielding opponent, then the shield pushback separates them.
 done when: shared list plus: the 4-hit shield limit test.
 
 #### M2-ITM-07 Bomb (throwable explosive)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00   size: S
 spec: A bob-omb-style bomb that explodes on hard contact (20 damage, a large radius, strong KB). If left on the ground for 6 s it starts walking and explodes on anyone it touches, or after another 5 s.
 done when: shared list plus: the walk timer and the explosion on contact.
 
 #### M2-ITM-08 Motion mine (trap)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00   size: S
 spec: A throwable that sticks to surfaces, arms after 60 frames, and explodes when any player (including the thrower) comes within 30 units (18 damage).
 done when: shared list plus: arming delay and the trigger radius.
 
 #### M2-ITM-09 Slingshot (shooter, no guns)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00, M2-ENG-03   size: S
 spec: Shoots pebbles (3 damage, flinch) with A, 12 shots. A shot is a projectile with gravity (not hitscan). Empty: throw it (4 damage).
 done when: shared list plus: shot count and pebble arc.
 
 #### M2-ITM-10 Shell (bouncing projectile)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00, M2-ENG-03   size: S
 spec: Thrown, it slides along the ground and bounces off walls, hitting anyone repeatedly (7 damage). Jumping on it stops it (Melee green shell behaviour).
 done when: shared list plus: the wall bounce and the stomp stop.
 
 #### M2-ITM-11 Food (healing)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00   size: S
 spec: Several small food items that heal 5-15% on pickup (picked up by walking over, or A). Not throwable.
 done when: shared list plus: heal amount; percent never below 0.
 
 #### M2-ITM-12 Heart (big heal)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00   size: S
 spec: Heals 100%. Rare (spawn weight 1/4 of normal).
 done when: shared list.
 
 #### M2-ITM-13 Star (invincibility)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00, M1-HIT-06   size: S
 spec: Bounces around the stage. Touching it = 10 s of invincibility (rainbow body colour cycle, plus a pattern for colourblind players), with no other change.
 done when: shared list plus: 600 frames of invincibility; attacks hit the invincible player with hitlag only.
 
 #### M2-ITM-14 Growth mushroom (size up)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00   size: M
 spec: The player grows ×1.5 for 15 s: hurtbox and hitboxes ×1.5, damage ×1.2, weight ×1.5, speed ×0.9. A hit by another mushroom while big reverts it.
 done when: shared list plus: the scale factor on hurtbox and hitboxes; the timer.
 
 #### M2-ITM-15 Shrink mushroom (size down)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-14   size: S
 spec: The player shrinks ×0.6 for 15 s: damage ×0.7, weight ×0.6. Touching it makes the toucher small. Hit by a growth mushroom = normal again.
 done when: shared list.
 
 #### M2-ITM-16 Feather (extra jumps)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00   size: S
 spec: Held passively, it gives 3 extra air jumps until it's thrown or used up.
 done when: shared list plus: the jump count.
 
 #### M2-ITM-17 Warp ball (assist summon)
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: item   deps: M2-ITM-00   size: M
 spec: The Poké Ball archetype: thrown, it opens on landing and releases one of 4 creature hazards that act for 6-10 s: a fire spitter (stationary, shoots fireballs), a bouncer (bounces around and hits), a freezer (a slow homing freeze cloud), a sleeper (a sleep aura). Each creature is attributed to the thrower and never hits the thrower or their team.
 done when: shared list plus: each creature's behaviour with a frame-pure decision path; it never hits its owner.
 
 ### M2-ITM-18 Item balance and CPU item use
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE df0315f ([MANUAL] owner session 2026-12-22: sections 404, 405)
 area: cpu   deps: all M2-ITM items, M1-CPU-01   size: M
 why: CPUs must pick up and use items or they will be easy to beat in item matches.
 spec: CPU level ≥ 3 picks up items within 200 units, uses weapons, throws throwables at the opponent, avoids mines and walking bombs, goes for heals at > 80%.
@@ -1996,7 +1996,7 @@ done when: tests per item category: CPU picks up and uses it in ≥ 60% of scrip
 ## M2 cosmetics
 
 ### M2-COS-01 6 colour alts per fighter
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 9583920 ([MANUAL] owner session 2026-12-22: sections 401-403)
 area: art   deps: M2-ENG-02   size: M
 why: Owner decision 15.
 spec: Each fighter has 6 alts: a body colour, a line colour, and an accessory colour (scarf, cape, sword...). Alts must keep the player-colour readability (the player indicator above the head and the team colour outline stay). Choose them on the character select screen with a button (X/Y on pad, a tap on touch).
@@ -2010,7 +2010,7 @@ spec: Per fighter: 2 hats/headgear and 1 trail colour set unlockable (examples: 
 done when: the unlock conditions exist in the unlock table (M3-UNL-01) and the items render.
 
 ### M2-COS-03 Victory poses and results screen per fighter
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: art   deps: M2-ENG-02   size: M
 why: The game over screen shows text only. Melee shows the winner's victory pose.
 spec: Each fighter has 3 victory poses (picked by the button held at the result: A/B/none). The results screen shows the winner's pose, then stats (M3-STAT-02).
@@ -2056,7 +2056,7 @@ spec: Charges neutral-B at a distance, uses the tether to recover low, avoids te
 done when: the shared list plus: the tether is used in ≥ 50% of low recoveries.
 
 ### M2-CPU-PUFF Puff CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE 9583920 ([MANUAL] owner session 2026-12-22: sections 401-403)
 area: cpu   deps: M2-FTR-PUFF   size: S
 spec: Bair walls, Rest only as a confirmed punish (after an uthrow or out of a dair at low %) or a read at level 10; never Rest whiffs below level 5.
 done when: the shared list plus: Rest whiff rate (no hit) ≤ 20% at level 9.
@@ -2165,14 +2165,14 @@ These are starting ranges for the low time-to-kill pillar (Stick's fsmash target
 ## M3 engine: N players
 
 ### M3-ENG-01 Generalise to N players (up to 4)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: eng   deps: M1-CPU-01, M1-ATK-10, M2-ENG-01   size: XL
 why: Owner decision 5. The code assumes 2 players: `players[0]`/`players[1]`, `p1`/`p2`, `op` = the other player, `isTwoP()`, the HUD for 2, spawn points for 2, game over "P1 WINS!".
 spec: `players` has 1-4 entries (plus partner bodies). Every pairwise check (hits, grabs, ledge occupancy, body push) loops over all pairs in a fixed order (by slot index, for determinism). "The opponent" becomes "the target" for CPUs and the "nearest" for things like throws. Per-slot: type (human keyboard 1/2, pad n, touch, CPU, off), fighter, alt, team, handicap. Body push between overlapping players is pairwise.
 done when: a 4-player fuzz (5000 frames, all CPUs, rendering) is clean (it becomes a G2 check); a 3-player match ends correctly when 2 are out; hit order is independent of slot order (the trade test with 4 players).
 
 ### M3-ENG-02 Dynamic camera
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: eng   deps: M3-ENG-01, M2-STG-00   size: L
 why: The camera is fixed (`VIEW`). With 4 players and bigger stages, the camera must zoom and pan to keep everyone in view (Melee style), within the stage's camera bounds.
 spec: The camera target = the bounding box of all living players (plus a margin of 120 units, and a minimum view size of 900×506). Smoothed (critically damped, 8 frames). Clamped to the stage's camera bounds. Offscreen players get a magnifier bubble at the edge (Melee style), showing them at small scale with an arrow. The camera is presentation only: the sim never reads it (determinism).
@@ -2180,21 +2180,21 @@ done when: tests: with players far apart the view contains all of them; the magn
 phone: at 667x375 the minimum view size keeps fighters at least 28 px tall (measured in browser-check).
 
 ### M3-ENG-03 HUD for 4 players
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: hud   deps: M3-ENG-01   size: M
 why: The HUD shows 2 percents and stocks.
 spec: 4 HUD slots along the bottom, each with fighter icon, percent (colour by damage), stocks (icons up to 5, then "×n"), player tag or "CPU n", team colour. Touch layout leaves the HUD visible (no overlap with touch buttons at all sizes). Stamina mode shows HP instead of percent.
 done when: browser-check at all 6 sizes with 4 players: no HUD element overlaps a touch control or another HUD element.
 
 ### M3-ENG-04 Player indicators and team colours
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: hud   deps: M3-ENG-01, M3-A11Y-01   size: S
 why: With 4 players and alts, players need a "P1"/"CPU" marker above the head and team outlines.
 spec: A small triangle with the player number above each fighter (colour from the colourblind-safe palette plus a shape per slot: circle, square, triangle, diamond). In teams, outline colour = team colour.
 done when: render test: every player has an indicator; shapes differ per slot.
 
 ### M3-ENG-07 Thrown players hit bystanders (from M1-GRAB-05, owner decision 34c)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: grab   deps: M0-GRAB-03, M3-ENG-01   size: S
 why: See M1-GRAB-05: in free-for-all a thrown player who hits a bystander damages them.
 spec: As M1-GRAB-05 (thrown body hitbox, 0.5 x throw damage, 10 frames after release, hits anyone but the thrower and the victim; logged estimate).
@@ -2203,7 +2203,7 @@ done when: a 3-player test: a thrown player flying into a bystander damages it; 
 ## M3 menus
 
 ### M3-UI-01 Character select screen
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: menu   deps: M3-ENG-01, M0-UI-01   size: XL
 why: The title holds every setting in rows, which does not scale to 16 fighters × 4 slots.
 spec: A Melee-style flow: Title → Mode select → Character select (4 slot panels, a fighter grid with icons, per-slot: type, alt, team, handicap, CPU level) → Stage select (M2-STG-11) → Match. Each human controls a cursor (pad stick, keyboard arrows/WASD, touch: tap). Pads join by pressing Start (M1-INP-05). "Random" fighter. Locked fighters show "?" (M3-UNL-01). Back goes back one screen. On phone: 1 touch cursor, slots for CPUs are set by tapping their panels.
@@ -2231,7 +2231,7 @@ spec: Pause availability from the rule set. In Competitive with pause off, Start
 done when: tests: Competitive preset, Start does nothing; Casual, it pauses.
 
 ### M3-UI-05 Results screen
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: menu   deps: M2-COS-03, M3-STAT-02   size: M
 why: Game over shows "P1 WINS!" and 2 buttons.
 spec: The winner's victory pose (M2-COS-03), placings for all players, per-player stats (KOs, falls, SDs, damage given/taken, longest combo, L-cancel %, tech %), Rematch / Change characters / Change stage / Menu / Save replay (M3-REP-02).
@@ -2253,21 +2253,21 @@ done when: the screen exists with the build sha from a constant updated at deplo
 ## M3 rule sets
 
 ### M3-RULE-01 Rule set object and presets
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: rules   deps: M3-ENG-01   size: M
 why: Owner decision 15: Competitive (4 stocks, 8:00, legal stages, items off, pause off) and Casual presets, plus custom rule sets.
 spec: `ruleset = { mode: 'stock'|'time'|'stamina'|'coin', stocks, time, stamina HP, teams, friendlyFire, items (frequency + per-item toggles), stageList, hazards, pause, ledgeGrabLimit, wobbleLimit, handicap: 'off'|'on'|'auto', sdPenalty, launchRate, damageRatio, suddenDeath }`. Presets Competitive and Casual, plus up to 5 user-saved custom rule sets. The Competitive preset is locked (copy to edit).
 done when: tests: each preset's values; a custom rule set saves and loads; the match reads only from the rule set (no other global decides stocks or time).
 
 ### M3-RULE-02 Stock and time limits, tiebreaks
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: rules   deps: M3-RULE-01   size: S
 why: Matches are stock-only with 3 stocks.
 spec: Stocks 1-99, time limit off/1-99 min. When time runs out in a stock match: the most stocks wins, then the lowest percent; a tie goes to sudden death (M3-RULE-04) in Casual, and to the tournament tiebreak in Competitive (stocks, then percent, then... [verify: the Melee ruleset uses a 1-stock rematch on the same stage]).
 done when: tests for each tiebreak path.
 
 ### M3-RULE-03 Time mode and stamina mode
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: rules   deps: M3-RULE-01   size: M
 why: Melee has Time (score = KOs − falls − SDs) and Stamina (HP counts down; at 0 the fighter is out, Melee 1.02 has stamina [verify]).
 spec: Time mode: players respawn without limit; score per player; the KO credit goes to the last player who hit the victim within 8 s [verify]. Stamina: HP starts at the rule value (default 150), damage lowers it, knockback uses a fixed percent (Melee: knockback uses the damage taken as percent? [verify]), at 0 HP the player is KO'd.
@@ -2287,7 +2287,7 @@ spec: `ledgeGrabLimit` (off / 30-120, Competitive 60). At time-out the counts de
 done when: test: at time-out the player with 61 grabs loses despite more stocks.
 
 ### M3-RULE-06 Teams and friendly fire
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: rules   deps: M3-ENG-01, M3-ENG-04   size: M
 why: Melee doubles.
 spec: 2 or more teams (red, blue, green, with colourblind shapes). Friendly fire on/off (Competitive doubles: on). With friendly fire off, teammates' hitboxes pass through each other. Stock sharing: a KO'd player with no stocks can take one of a teammate's stocks by pressing Start (Melee behaviour [verify the exact input]).
@@ -2349,7 +2349,7 @@ Each is one item `M3-TT-<fighter>` (status TODO, deps M3-MODE-02 and that fighte
 done when: each layout's scripted clear passes; every target is reachable (the reviewer's clear proves it).
 
 ### M3-MODE-04 Home-Run Contest
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
 area: mode   deps: M2-ITM-04   size: L
 why: Owner decision 11.
 spec: A short platform with a sandbag (a non-attacking dummy, weight 100, no DI) and a bat (M2-ITM-04). 10 seconds to damage it, then launch it to the right. The stage extends far to the right (distance markers every 100 m equivalent). Distance in metres (a fixed conversion), records per fighter. A barrier keeps the sandbag on the platform until the time is up [verify Melee: a barrier on the platform edge]. The camera follows the sandbag after the launch.
