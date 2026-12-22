@@ -117,6 +117,8 @@ Off by default: the Items button on the title sets how often they fall. Stand be
 ### Menus and settings
 Title screen: pick your fighter, the CPU's fighter, CPU level (Easy / Normal / Hard), blood on/off, sound on/off. Settings are remembered. Matches start with a 3-2-1 countdown. Pause with Esc or the II button. After a match you get Rematch or Menu.
 
+**Three or four fighters:** the Fighters button on the title goes 2, 3, 4; the extra ones are CPUs. Everybody has a shape over the head and in the damage plates (circle, square, triangle, diamond), so nobody has to tell colours apart. Whoever loses the last stock is out, the last one standing wins, and a thrown body knocks over anyone it flies into.
+
 CPU levels change aggression, shielding, how often it grabs, how often it techs (Easy ~15%, Hard ~90%), whether it misses recoveries (Easy sometimes does), and whether it DIs (Hard).
 
 ### Feel

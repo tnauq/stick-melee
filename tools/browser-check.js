@@ -75,10 +75,20 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     console.log((bad.length ? 'FAIL' : 'PASS') + '  M1-TOUCH-01: with safe-area insets left 47 / right 47 / bottom 21 every touch button, the joystick, #czone and #pausebtn lie inside the safe area at all 6 sizes  (' + JSON.stringify(bad.slice(0, 8)) + ')'); }
   // ROADMAP M2-COS-01 and "M2 new fighters" (owner session 2026-12-22): drawn at about 1/4 of the screen height, the six outfits of a fighter differ in > 10 % of
   // its pixels, and the idle silhouettes of any two fighters differ in > 20 % of theirs.
+  // M3-ENG-03: with 4 players no plate lies under a touch control or the pause button
+  for (const [w, h] of [[667, 375], [844, 390], [932, 430], [390, 844], [1024, 768], [1180, 820]]) {
+    const cx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file); await pg.waitForTimeout(300);
+    const r = JSON.parse(await pg.evaluate(() => __sm(`(() => { startMatch({ countdown: 0, slots: ['stick', 'brick', 'volt', 'puff'].map((f, i) => ({ f, cpu: i > 0 })) }); for (let i = 0; i < 30; i++) update(); render(); matchState = 'paused2';
+      const small = cssH < 460 || cssW < 520, P = hudSpots(4).map(q => [q.x - q.w, q.y - 6, q.x + q.w, q.y + (small ? 58 : 72)]), hit = [];
+      for (const id of ['joystick', 'czone', 'special', 'attack', 'shield', 'zbtn', 'jbtn', 'pausebtn']) { const e = document.getElementById(id).getBoundingClientRect(); if (!e.width) hit.push(id + ' hidden'); P.forEach((q, i) => { if (q[0] < e.right && q[2] > e.left && q[1] < e.bottom && q[3] > e.top) hit.push(id + ' / plate ' + (i + 1)); }); }
+      return JSON.stringify({ hit, n: P.length }); })()`)));
+    out.push(`${w}x${h} four players: covered [${r.hit}]`); if (r.hit.length || r.n !== 4 || errs.length) fails.push(`${w}x${h}: four players: ${r.hit.join(', ')} ${errs[0] || ''}`); await cx.close();
+  }
   {
     const pg = await b.newPage({ viewport: { width: 800, height: 600 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file); await pg.waitForTimeout(300);
     const r = JSON.parse(await pg.evaluate(() => __sm(`(() => {
-      matchState = 'paused'; const cv = ctx.canvas, W = 150, H = 150, px = {};
+      matchState = 'paused'; drawMarker = () => {};   // the marker over the head is the same in every outfit
+      const cv = ctx.canvas, W = 150, H = 150, px = {};
       for (const f of FIGHTER_KEYS) for (let a = 0; a < 6; a++) {
         const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 700, y: 572, facing: 1, onGround: true, wasGround: true, trail: [], alt: a }); setFighter(d, f); for (let i = 0; i < 30; i++) { updateArms(d); updateLegs(d); }
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.translate(60, 96); ctx.translate(-700, -572); drawStick(d); ctx.restore(); px[f + a] = ctx.getImageData(0, 0, W, H).data;

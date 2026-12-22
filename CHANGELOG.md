@@ -1,3 +1,12 @@
+## 2026-12-22T07:58:23-06:00 [MANUAL] M3-ENG-01 matches for up to 4 fighters, with HUD, markers, camera, teams in the engine (Claude, at the owner's request)
+- **M3-ENG-01:** the title's new Fighters button goes 2, 3, 4; the extra ones are CPUs. `lineup` (src/sim/lineup.js) holds who plays each slot, with its CPU level, outfit, team and controls; null = the classic match. 60 classic matches (every pair, 8 stages, one person, two people, CPU in slot 1) give the same state hash before and after. Whoever loses the last stock leaves, the last one (or team) standing wins, all out at once = sudden death for those. A CPU picks the nearest opponent and sticks to it for a while (`cpuTarget`).
+- **M3-ENG-02:** the follow camera already took any number of fighters; checked with four. **M3-ENG-03:** plates for 3 and 4 players, two and two beside the clock, clear of the touch controls at six sizes (tools/browser-check.js). **M3-ENG-04:** a marker over every head and in every plate, one shape per slot; in teams everybody is outlined in the team's colour.
+- **M3-A11Y-01 (colours):** players 3 and 4 are yellow and violet; all four stay 20+ apart (CIEDE2000) for protan, deutan and tritan eyes.
+- **M3-ENG-07:** a thrown body hits bystanders for half the throw's damage for 10 updates.
+- **M3-RULE-06 (engine):** teams, friendly fire on / off, taking a team mate's stock with A. The buttons for it come with the character select screen (M3-UI-01).
+- Section 406 (12 checks). `otherPlayer` is gone: loops use `nearOf` / `foesOf`, `mayHit` decides whose hits connect. GDD: architecture note and 4 deviations.
+- No open lane item or [READY] spec was changed; every SEARCH text still occurs once.
+
 ## 2026-12-22T07:45:00-06:00 [MANUAL] roadmap: 21 items done, the next ones claimed for the owner session (Claude, at the owner's request)
 - DONE: M2-FTR-PUFF, M2-CPU-PUFF, M2-COS-01, M2-ENG-08 (9583920); M2-ITM-02 to 18 (df0315f).
 - Claimed (status ASSIGNED [MANUAL], not for the lanes, not for drafts): matches for up to 4 players and what hangs on them (M3-ENG-01 / 02 / 03 / 04 / 07, M3-UI-01, M3-UI-05, M2-STG-11, M2-ITM-01, M3-RULE-01 / 02 / 03 / 06), M2-COS-03, M3-MODE-04, M2-STG-09, M2-STG-10. Whatever is not finished goes back to TODO at the end of the session.

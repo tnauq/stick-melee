@@ -88,7 +88,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
     <div id="t-ring"></div>
     <div class="t-card p2"><span class="lbl" id="t-l2">CPU</span><button id="m-p2" class="name"></button><button id="m-a2" class="alt"></button><div class="desc" id="m-p2d"></div><button id="m-lvl"></button></div>
   </div>
-  <div class="row t-stage"><button id="m-stage"></button><button id="m-hazards"></button><button id="m-items"></button></div>
+  <div class="row t-stage"><button id="m-stage"></button><button id="m-hazards"></button><button id="m-items"></button><button id="m-count"></button></div>
   <div id="t-opts"><div class="row"><button id="m-scene"></button><button id="m-cam"></button><button id="m-look"></button><button id="m-blood"></button><button id="m-sound"></button><button id="m-music"></button><button id="m-flash"></button><button id="m-shake"></button><button id="m-pad"></button><button id="m-controls">Keys</button></div></div>
   <div class="row t-go"><button id="m-start" class="big">FIGHT!</button><button id="m-training">Training</button></div>
   <div class="hint">Keys: move A/D, jump W, attack J, special K, shield L/Shift, grab Z, pause Esc. Tap = light, hold = heavy (charges on the ground).<br>Phone: stick (flick up to jump), A, B, S (shield; S + A = grab).</div>
@@ -186,6 +186,7 @@ import { attacks } from './src/data/attacks.js';
 import { STAGES } from './src/data/stages.js';
 import { ITEM_FREQ, ITEM_TYPES } from './src/data/items.js';
 import { ITEM_KINDS, ITEM_WEIGHT, ITEM_CONTAINERS, ITEM_BOOM, ITEM_SIZE, ITEM_LOOT_MAX, PEBBLE, FAN_LIMIT } from './src/data/item-kinds.js';
+import { MAX_SLOTS, SLOT_COLORS, SLOT_SHAPES, TEAMS, cleanSlots, seatsOf, teamsOn } from './src/sim/lineup.js';
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const msgEl = document.getElementById('msg');
@@ -203,7 +204,13 @@ let suddenDeathOn = false;
 let cssW = 0, cssH = 0, dpr = 1;
 let cpuEnabled = true;
 let cpuSlot = 1;
-function isCpu(p) { return cpuEnabled && !isTwoP() && p.id === cpuSlot; }
+let lineup = null, thinking = null;   // M3-ENG-01 (exact names): lineup = { slots, seats, teams, ff } of a match for 3 or 4, CPU against CPU or teams (src/sim/lineup.js); null = the classic match: P1 against one CPU (cpuSlot), or two people (settings.players); thinking = the CPU whose turn it is
+function isCpu(p) { return cpuEnabled && (lineup ? lineup.slots[p.id].cpu : !isTwoP() && p.id === cpuSlot); }
+function teamOf(p) { return lineup && lineup.teams ? lineup.slots[p.id].team : p.id; }   // (exact name) without teams everybody is a side of their own
+function allied(a, b) { return !!lineup && lineup.teams && !lineup.ff && a !== b && a >= 0 && b >= 0 && teamOf(players[a]) === teamOf(players[b]); }   // (exact name) M3-RULE-06: two players' ids (-1 = nobody) whose hits pass through each other: team mates without friendly fire
+function mayHit(from, p) { return !allied(from, p.id); }   // (exact name) from = whose hit it is
+function foesOf(p) { return players.filter(q => q !== p && q.stocks > 0 && teamOf(q) !== teamOf(p)); }   // (exact name)
+function nearOf(p) { return players.filter(q => q !== p && q.stocks > 0 && mayHit(p.id, q)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x) || a.id - b.id); }   // (exact name) whom p could touch, the nearest first
 function actionable(q) { return q.hitstop === 0 && q.hitstun === 0 && q.shieldStun === 0 && !q.action && q.attackFrame === 0 && !q.pending && q.jumpsquat === 0 && !q.ledge && !q.helpless; }
 let gameMode = 'versus';
 const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null, tech: 'cpu', di: 'cpu', oos: 'none', recover: 'none' };
@@ -280,7 +287,7 @@ let players = [
   { id: 0, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: 1, color: '#33ccff', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false, turnT: 0, pivotT: 0, state: 'idle', struggleT: 0 },
   { id: 1, x: 0, y: 0, vx: 0, vy: 0, onGround: false, facing: -1, color: '#ff5a5a', hp: 0, stocks: START_STOCKS, jumps: 2, shielding: false, shieldStun: 0, attackFrame: 0, attackType: null, jumpsquat: 0, jumpHeld: false, jumpWasDown: false, input: {move:0, jump:false, attack:false, special:false, shield:false, down:false, up:false}, hitstop: 0, hitstun: 0, tumble: false, ledge: false, pose: 'idle', fastFalling: false, hitThisMove: false, animT: 0, arm: null, leg: null, landT: 0, wasGround: false, groundFrames: 0, heavy: false, pending: null, helpless: false, djCancel: null, hopT: 0, action: null, intangible: 0, invincible: 0, shieldHP: 60, techT: 0, lcancelT: 0, grabInfo: null, ledgeT: 0, ledgeInvUsed: false, noLedgeT: 0, flash: 0, twinkle: 0, chargeMult: 1, attackAir: false, trail: [], kbVx: 0, kbVy: 0, lastKB: 0, crouching: false, onSoft: false, dropT: 0, fighter: 'stick', s: null, wallT: 0, wallDir: 0, wallJumped: false, staleQueue: [], shieldAge: 0, powershieldT: 0, ledgeGrabs: 0, dashT: 0, running: false, turnT: 0, pivotT: 0, state: 'idle', struggleT: 0 }
 ];
-const PLAYER_INIT = players.map(q => JSON.stringify(q));
+const PLAYER_INIT = players.map(q => JSON.stringify(q)); for (let i = 2; i < MAX_SLOTS; i++) PLAYER_INIT.push(JSON.stringify(Object.assign({}, players[0], { id: i, color: SLOT_COLORS[i], facing: i % 2 ? -1 : 1 })));   // M3-ENG-01: slots 3 and 4
 const STATES = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'squat', 'crouch', 'crawl', 'run', 'dash', 'walk', 'standup', 'idle'];
 // M2-ENG-01ab: SQUAT_FRAMES and STANDUP_FRAMES live in src/data/const.js
 function deriveState(p) {
@@ -845,7 +852,17 @@ function hitlagShake(p) {
 function altOf(p) { return (p.s && p.s.alts && p.s.alts[p.alt || 0]) || {}; }   // (exact name)
 function bodyColor(p) { return altOf(p).body || p.color; }   // (exact name)
 function pickAlts(k1, a1, k2, a2) { const n = ((FIGHTERS[k2] || {}).alts || []).length || 1; if (k1 === k2 && a1 > 0 && a1 === a2) a2 = a2 + 1 < n ? a2 + 1 : 1; return [a1, a2]; }   // (exact name): the same fighter never wears the same outfit twice; outfit 0 is each player's own colour
-function drawMarker(p) { const y = p.y - (p.s.ball ? 42 : 82) + Math.sin(p.animT * 0.08) * 2; ctx.save(); ctx.fillStyle = p.color; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(p.x - 7, y - 9); ctx.lineTo(p.x + 7, y - 9); ctx.lineTo(p.x, y); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }   // whose fighter it is, above the head
+let markS = 1;   // the camera's scale this frame: markers keep a readable size on small screens
+function slotShape(id, x, y, r) {   // M3-ENG-04 (exact name): the outline of slot id's shape around (x, y): circle, square, triangle, diamond
+  const k = SLOT_SHAPES[id % SLOT_SHAPES.length]; ctx.beginPath();
+  if (k === 'circle') ctx.arc(x, y, r, 0, Math.PI * 2); else if (k === 'square') ctx.rect(x - r * 0.88, y - r * 0.88, r * 1.76, r * 1.76);
+  else { const P = k === 'triangle' ? [[-1.12, -0.86], [1.12, -0.86], [0, 1.1]] : [[0, -1.25], [1.12, 0], [0, 1.25], [-1.12, 0]]; P.forEach(([a, b], i) => (i ? ctx.lineTo(x + a * r, y + b * r) : ctx.moveTo(x + a * r, y + b * r))); ctx.closePath(); }
+}
+function drawMarker(p) {   // M3-ENG-04: whose fighter this is: its slot's shape in the colour of its side, and P1 to P4 over the people
+  const r = Math.max(6.4, 5.4 / markS), y = p.y - (p.s.ball ? 42 : 82) - r + Math.sin(p.animT * 0.08) * 2; ctx.save(); ctx.lineJoin = 'round'; slotShape(p.id, p.x, y, r); ctx.strokeStyle = INK; ctx.lineWidth = r * 0.72; ctx.stroke(); ctx.fillStyle = sideColor(p); ctx.fill();
+  if (lineup && !isCpu(p)) { ctx.font = '800 ' + (r * 2.1).toFixed(1) + 'px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.lineWidth = r * 0.6; ctx.strokeText('P' + (p.id + 1), p.x, y - r * 1.5); ctx.fillStyle = '#fff'; ctx.fillText('P' + (p.id + 1), p.x, y - r * 1.5); }
+  ctx.restore();
+}
 function drawStick(p) {   // M2-ITM-14: another size is drawn about the feet
   const k = p.s && p.s.scale; if (!k || k === 1) { drawBody(p); return; }
   ctx.save(); ctx.translate(p.x, p.y + 40); ctx.scale(k, k); ctx.translate(-p.x, -p.y - 40); drawBody(p); ctx.restore();
@@ -885,7 +902,7 @@ function drawBody(p) {
   ctx.scale(p.facing, 1);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  if (alt.body && !silhouette) drawFighter(ctx, Object.assign({}, F, { sil: p.color, grow: 3.4 }));   // M2-COS-01: an alternate outfit keeps the player's colour as an outline
+  if ((alt.body || (lineup && lineup.teams && matchState !== 'menu')) && !silhouette) drawFighter(ctx, Object.assign({}, F, { sil: matchState === 'menu' ? p.color : sideColor(p), grow: 3.4 }));   // M2-COS-01: an alternate outfit keeps the player's colour as an outline; M3-ENG-04: in teams everybody wears the team's
   drawFighter(ctx, F);
   if (joints) { drawLeg(leg.fH, leg.fK, col, joints); drawArm(shoulderY, arm.fS, arm.fE, col, joints); drawLeg(leg.nH, leg.nK, col, joints); drawArm(shoulderY, arm.nS, arm.nE, col, joints); }
   ctx.lineWidth = LW;
@@ -898,7 +915,7 @@ function drawBody(p) {
   ctx.restore();
 
   if (star && !silhouette) { ctx.save(); ctx.lineJoin = 'round'; for (let i = 0; i < 6; i++) { const g = t * 0.09 + i * Math.PI / 3, x = p.x + Math.cos(g) * 40, y = p.y - 14 + Math.sin(g) * 50, r = 6 + 2 * Math.sin(t * 0.3 + i); ctx.beginPath(); for (let k = 0; k < 8; k++) { const q = k % 2 ? r * 0.36 : r, u = k * Math.PI / 4 + t * 0.05; ctx.lineTo(x + Math.cos(u) * q, y + Math.sin(u) * q); } ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = '#fffde0'; ctx.fill(); } ctx.restore(); }   // M2-ITM-13: a ring of stars, so invincibility does not depend on seeing colours
-  if (alt.body && !silhouette && !p.action) drawMarker(p);
+  if (!silhouette && (lineup ? p.stocks > 0 && matchState !== 'menu' : alt.body && !p.action)) drawMarker(p);
   // Shield bubble (world space, not rotated): shrinks and reddens as shield HP drops
   if (p.shielding || p.shieldStun > 0) {
     const hpF = Math.max(0, p.shieldHP / SHIELD_MAX);
@@ -1066,7 +1083,7 @@ function projectileClashes() {   // M2-ENG-03f (exact name): an active melee hit
   projectiles = projectiles.filter(q => {
     if (!q.clanks && !q.reflectable && !q.absorbable) return true;   // M2-MECH-02a M2-MECH-02b: reflectors and absorbers check it too
     for (const op of players) {
-      if (op.id === q.owner || op.stocks <= 0 || op.hitstop > 0 || !op.attackType) continue;
+      if (op.id === q.owner || op.stocks <= 0 || op.hitstop > 0 || !op.attackType || allied(q.owner, op.id)) continue;
       const boxes = activeHitboxes(op), defs = moveBoxes(op);
       for (let k = 0; k < boxes.length; k++) {
         const def = defs[boxes[k].k], data = atkData(op, def); if (data.grab) continue;
@@ -1088,7 +1105,7 @@ function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of d
   const dead = new Set();
   for (let i = 0; i < projectiles.length; i++) for (let j = i + 1; j < projectiles.length; j++) {
     const a = projectiles[i], b = projectiles[j];
-    if (a.owner === b.owner || !a.clanks || !b.clanks || Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r) continue;
+    if (a.owner === b.owner || allied(a.owner, b.owner) || !a.clanks || !b.clanks || Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r) continue;
     if (a.dmg <= b.dmg + CLANK_RANGE) dead.add(a);
     if (b.dmg <= a.dmg + CLANK_RANGE) dead.add(b);
     emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2);
@@ -1098,7 +1115,7 @@ function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of d
 function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits the first other player its circle touches, then is destroyed
   projectiles = projectiles.filter(q => {
     for (const op of players) {
-      if ((op.id === q.owner && !(q.any && q.age > 24)) || q.hit.includes(op.id) || op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
+      if ((op.id === q.owner && !(q.any && q.age > 24)) || q.hit.includes(op.id) || op.stocks <= 0 || !mayHit(q.owner, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
       if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
       if (q.item && ITEM_TYPES[q.item].blast) { itemBlast(q.x, q.y, q.owner, ITEM_TYPES[q.item]); return false; }
@@ -1159,7 +1176,7 @@ function walkItem(it, K) {   // (exact name) M2-ITM-07: a boombox left alone get
 }
 function stepCritter(it) {   // (exact name) M2-ITM-17: one update of a creature; what it does depends only on its age and on where everybody is; its owner is never a target
   const K = ITEM_KINDS[it.type], T = ITEM_TYPES[it.type]; if (!it.live) it.live = { owner: -1 }; const own = it.live.owner; it.age = (it.age || 0) + 1; if (it.age > K.life) { emit('fx', 'ring', it.x, it.y, { dur: 14, color: '#fff', r: 30 }); return false; }
-  const foes = players.filter(q => q.id !== own && q.stocks > 0 && !isIntangible(q) && !(q.action && q.action.type === 'respawn')).sort((a, b) => Math.hypot(a.x - it.x, a.y - it.y) - Math.hypot(b.x - it.x, b.y - it.y)), t = foes[0], hit = (q, o = {}) => queueHit(projHitter({ owner: own, x: it.x, y: it.y, vx: q.x - it.x || 1 }), q, T.dmg, T.bkb, o.angle === undefined ? 361 : o.angle, T.kbg, o.effect ? { effect: o.effect } : {}), near = r => foes.filter(q => circleHitsCapsule(it.x, it.y, r, hurtCapsule(q)));
+  const foes = players.filter(q => q.id !== own && q.stocks > 0 && (own < 0 || teamOf(q) !== teamOf(players[own])) && !isIntangible(q) && !(q.action && q.action.type === 'respawn')).sort((a, b) => Math.hypot(a.x - it.x, a.y - it.y) - Math.hypot(b.x - it.x, b.y - it.y)), t = foes[0], hit = (q, o = {}) => queueHit(projHitter({ owner: own, x: it.x, y: it.y, vx: q.x - it.x || 1 }), q, T.dmg, T.bkb, o.angle === undefined ? 361 : o.angle, T.kbg, o.effect ? { effect: o.effect } : {}), near = r => foes.filter(q => circleHitsCapsule(it.x, it.y, r, hurtCapsule(q)));
   if (K.critter === 'spit') { if (t && it.age % 48 === 24 && Math.abs(t.x - it.x) < 560) { const d = Math.sign(t.x - it.x) || 1; it.face = d; spawnProjectile({ id: own }, { x: it.x + d * 18, y: it.y - 4, vx: d * 6, vy: Math.max(-2.4, Math.min(2.4, (t.y - 10 - it.y) / Math.max(60, Math.abs(t.x - it.x)) * 6)), g: 0, life: 84, r: 9, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, kind: 'flame' }); emit('sfx', 'throw'); } }
   else if (K.critter === 'bounce') { if (!it.vx) it.vx = t && t.x < it.x ? -5 : 5; const m = platforms[0]; if (it.x < m.x + 16) it.vx = 5; else if (it.x > m.x + m.w - 16) it.vx = -5; it.cd = Math.max(0, (it.cd || 0) - 1); const q = !it.cd && near(T.r)[0]; if (q) { hit(q); it.cd = 36; it.vx = -it.vx; } }
   else if (K.critter === 'freeze') { it.vy = 0; if (t) { const d = Math.hypot(t.x - it.x, t.y - 12 - it.y) || 1; it.x += (t.x - it.x) / d * 1.7; it.y += (t.y - 12 - it.y) / d * 1.7; } const q = near(T.r - 4)[0]; if (q) { hit(q, { effect: 'freeze' }); emit('fx', 'ring', it.x, it.y, { dur: 16, color: '#bff4ff', r: 44 }); return false; } }
@@ -1177,7 +1194,7 @@ function spawnItem(type, x, y, loot) {   // M2-ITM-00a (exact name): a new free 
 // The arcade items' effects. An explosion hits everyone near it, the thrower too (a self-hit credits nobody); it is queued with the update's other hits.
 function itemBlast(x, y, owner, T) {
   emit('fx', 'boom', x, y, { dur: 30, color: '#ffd23f', r: T.blast }); emit('shake', 14); emit('sfx', 'boom');
-  players.forEach(op => { if (op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(x, y, T.blast, hurtCapsule(op))) return; queueHit(projHitter({ owner: op.id === owner ? -1 : owner, x, y, vx: op.x - x || 1 }), op, T.dmg, T.bkb, 55, T.kbg); });
+  players.forEach(op => { if (op.stocks <= 0 || !mayHit(owner, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(x, y, T.blast, hurtCapsule(op))) return; queueHit(projHitter({ owner: op.id === owner ? -1 : owner, x, y, vx: op.x - x || 1 }), op, T.dmg, T.bkb, 55, T.kbg); });
 }
 function useItem(p, it) {   // ramen and the mixtape work the moment they are picked up; true = used, nothing to hold
   const T = ITEM_TYPES[it.type]; if (!T.heal && !T.star && !T.size) return false; items = items.filter(o => o !== it);
@@ -1387,7 +1404,7 @@ const mkInState = () => ({ prevTaunt: false, lastTapDir: 0, lastTapAge: 99, prev
 const inState = [mkInState(), mkInState()];
 // Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
 // M2-ENG-01i: the keyboard maps (KEYMAP_1P, KEYMAPS_2P) live in src/data/input.js
-function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
+function isTwoP() { return gameMode === 'versus' && settings.players === 2 && !lineup; }
 // M2-ENG-01aa: BIND_ACTIONS lives in src/data/input.js
 function activeKeymap(set) {
   const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
@@ -1425,10 +1442,11 @@ function refreshControls() {
 
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
 // M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js
-function sampleP1Input(p, slot = 0) {
-  const S = inState[slot], two = isTwoP();
-  const KM = activeKeymap(two ? '2p' + slot : '1p');
-  const T = slot === 0 ? touch : { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
+const NO_KEYS = Object.fromEntries(BIND_ACTIONS.concat(Object.keys(KEYMAP_1P)).map(a => [a, []]));   // M3-ENG-01: a third or fourth person has a pad only
+function sampleP1Input(p, slot = 0, seat = null) {   // seat = the controls of this slot in a line-up (seatsOf)
+  const S = inState[slot], two = seat ? seat.keys !== '1p' : isTwoP(), first = seat ? seat.touch : slot === 0;
+  const KM = seat && !seat.keys ? NO_KEYS : activeKeymap(seat ? seat.keys : two ? '2p' + slot : '1p');
+  const T = first ? touch : { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
   const k = c => !!keys[c], any = list => list.some(k);
   const kx = (any(KM.right) ? 1 : 0) - (any(KM.left) ? 1 : 0);
   const ky = (any(KM.down) ? 1 : 0) - (any(KM.up) ? 1 : 0);
@@ -1440,7 +1458,7 @@ function sampleP1Input(p, slot = 0) {
   }
   if (kx === 0) S.kbDash = false;
   S.prevKx = kx;
-  let analog = slot === 0 && joyActive && Math.hypot(joyDx, joyDy) > (settings.touchDeadzone ?? STICK.activeTouch);
+  let analog = first && joyActive && Math.hypot(joyDx, joyDy) > (settings.touchDeadzone ?? STICK.activeTouch);
   let stickX = analog ? joyDx : kx;
   let stickY = analog ? joyDy : ky;
   const halfTilt = !analog && any(KM.mod || []);   // M1-MOV-03b: keyboard modifier = half tilt (middle walk, no dash, no tap-jump)
@@ -1451,7 +1469,7 @@ function sampleP1Input(p, slot = 0) {
     const pads = navigator.getGamepads();
     const padList = pads ? Array.from(pads).filter(Boolean) : [];
     // 1P: the first connected pad drives P1. 2P: the first pad is P1's, the second is P2's.
-    const mine = two ? (padList[slot] ? [padList[slot]] : []) : padList.slice(0, 1);
+    const n = seat ? seat.pad : slot, mine = two ? (padList[n] ? [padList[n]] : []) : padList.slice(0, 1);
     for (let i = 0; i < mine.length; i++) {
       const gp = mine[i];
       const dz = settings.padDeadzone ?? STICK.deadzone;   // M3-UI-08b
@@ -1493,12 +1511,12 @@ function sampleP1Input(p, slot = 0) {
   const smashFlick = S.flickT <= (analog ? 2 : 0);
   // Tap-jump: up jumps. On the analog stick, a gentle tilt up (0.35-0.6) is "up" for attacks without jumping.
   // Touch C-stick zone
-  if (slot === 0 && T.cstickQ && !cstick) { cstick = T.cstickQ; touch.cstickQ = null; }
+  if (first && T.cstickQ && !cstick) { cstick = T.cstickQ; touch.cstickQ = null; }
   // Keyboard C-stick (numpad 8/4/6/2 in 1P)
   const kcx = (any(KM.cRight || []) ? 1 : 0) - (any(KM.cLeft || []) ? 1 : 0), kcy = (any(KM.cDown || []) ? 1 : 0) - (any(KM.cUp || []) ? 1 : 0);
   if ((kcx || kcy) && !S.prevKC && !cstick) cstick = { x: kcx, y: kcy };
   S.prevKC = !!(kcx || kcy);
-  if (!cstickHeld && slot === 0 && T.cstickHold) cstickHeld = T.cstickHold;
+  if (!cstickHeld && first && T.cstickHold) cstickHeld = T.cstickHold;
   if (!cstickHeld && (kcx || kcy)) { const m = Math.hypot(kcx, kcy); cstickHeld = { x: kcx / m, y: kcy / m }; }
   S.downLow = stickY < STICK.tilt ? 0 : (S.downLow || 0) + 1; S.downTapAge = (S.downTapAge ?? 99) + 1;
   let dropFlick = false;
@@ -1509,7 +1527,7 @@ function sampleP1Input(p, slot = 0) {
   const attackHeld = any(KM.attack) || T.attack || gpAttack;
   const grabHeld = any(KM.grab) || gpGrab || !!T.grab;
   const specialHeld = any(KM.special) || T.special || gpSpecial;
-  const tauntHeld = gpTaunt || (slot === 0 && k('KeyT') && gameMode !== 'training' && !Object.values(KM).some(l => Array.isArray(l) && l.includes('KeyT')));
+  const tauntHeld = gpTaunt || (first && k('KeyT') && gameMode !== 'training' && !Object.values(KM).some(l => Array.isArray(l) && l.includes('KeyT')));
   p.input = {
     stickX, stickY, analog,
     move: Math.abs(stickX) > STICK.move ? stickX : 0,
@@ -1916,7 +1934,8 @@ function isIntangible(p) {
   const a = p.action, inv = a && (a.inv || actionData(p, a.type).inv);
   return !!(inv && a.t >= inv[0] && a.t <= inv[1]);
 }
-function otherPlayer(p) { return players[1 - p.id]; }
+function struck(a, op) { return !!(a.hits && a.hits.includes(op.id)); }   // M3-ENG-01: a getup, slide or ledge attack hits everybody in reach, each once
+function strike(a, op) { a.hit = true; (a.hits = a.hits || []).push(op.id); }
 function ledgeSide(p) { const b = platforms[p.ledgeBody || 0] || platforms[0]; return p.x < b.x + b.w / 2 ? -1 : 1; }   // M2-STG-08c: the side of the body whose ledge p holds (main body: WORLD_W / 2 as before)
 
 function throwData(p, kind) { return Object.assign({}, THROWS[kind], p.s && p.s.throws && p.s.throws[kind]); }
@@ -1956,8 +1975,8 @@ function stepAction(p) {
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': case 'asleep': case 'stunned': p.vx *= 0.5; break;
     case 'getupattack': {   // M1-DEF-06b: one hit on an opponent within 60 units on either side during hitWin
       p.vx *= 0.5;
-      const hw = actionData(p, 'getupattack').hitWin, op = otherPlayer(p);
-      if (a.t >= hw[0] && a.t <= hw[1] && !a.hit && op.stocks > 0 && !isIntangible(op) && Math.abs(op.x - p.x) < 60 && Math.abs(op.y - p.y) < 45) { queueHit(p, op, 6, 80, 361, 50); a.hit = true; }
+      const hw = actionData(p, 'getupattack').hitWin;
+      if (a.t >= hw[0] && a.t <= hw[1]) nearOf(p).forEach(op => { if (!struck(a, op) && !isIntangible(op) && Math.abs(op.x - p.x) < 60 && Math.abs(op.y - p.y) < 45) { queueHit(p, op, 6, 80, 361, 50); strike(a, op); } });
       break;
     }
     case 'runturn':
@@ -1973,15 +1992,15 @@ function stepAction(p) {
       break;
     case 'slide': {
       // Feet-first slide: hits low in front and pops the opponent straight up.
-      if (a.t >= 3 && a.t <= 18 && !a.hit) {
-        const op = otherPlayer(p), fwd = (op.x - p.x) * p.facing;
-        if (op.stocks > 0 && !isIntangible(op) && !op.ledge && !(op.action && op.action.type === 'grabbed') &&
+      if (a.t >= 3 && a.t <= 18) nearOf(p).forEach(op => {
+        const fwd = (op.x - p.x) * p.facing;
+        if (!struck(a, op) && !isIntangible(op) && !op.ledge && !(op.action && op.action.type === 'grabbed') &&
             fwd > -10 && fwd < 58 && Math.abs(op.y - p.y) < 40) {
           queueHit(p, op, SLIDE_HIT.dmg, SLIDE_HIT.bkb, SLIDE_HIT.angle, SLIDE_HIT.kbg);
-          a.hit = true;
+          strike(a, op);
           p.vx *= 0.4;   // the slide stops short on contact
         }
-      }
+      });
       break;
     }
     case 'airdodge':
@@ -1995,9 +2014,9 @@ function stepAction(p) {
       p.vx *= isDash ? 0.85 : 0.5;
       const winLo = isDash ? 11 : 7, winHi = isDash ? 12 : 8, reach = (isDash ? 64 : 54) + (p.s.grabReach || 0);   // M2-FTR-BLADE: grabReach = extra reach of the kit
       if (a.t >= winLo && a.t <= winHi && !p.grabInfo) {
-        const op = otherPlayer(p), dx = op.x - p.x;
-        if (op.stocks > 0 && !op.ledge && !isIntangible(op) && !(op.invincible > 0) && !(op.action && /^(grabbed|hold|pummel|throw)$/.test(op.action.type)) &&
-            Math.sign(dx) === p.facing && Math.abs(dx) < reach && Math.abs(op.y - p.y) < 40) {
+        const op = nearOf(p).find(q => !q.ledge && !isIntangible(q) && !(q.invincible > 0) && !(q.action && /^(grabbed|hold|pummel|throw)$/.test(q.action.type)) &&
+            Math.sign(q.x - p.x) === p.facing && Math.abs(q.x - p.x) < reach && Math.abs(q.y - p.y) < 40);   // M3-ENG-01: the nearest one in reach
+        if (op) {
           p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
           emit('sfx', 'grab');
           startAction(p, 'hold');
@@ -2023,6 +2042,7 @@ function stepAction(p) {
           p.grabInfo = null; v.action = null;
           emit('sfx', 'throw');
           applyHit(p, v, T.dmg, T.bkb, T.angle, T.kbg, { move: a.kind });
+          if (players.length > 2) v.thrown = { by: p.id, dmg: T.dmg * 0.5, t: 10, hit: [] };   // M3-ENG-07
           break;
         }
       }
@@ -2059,12 +2079,10 @@ function stepAction(p) {
       p.y = a.y0 + (yt - a.y0) * climb;
       p.vx = 0; p.vy = 0; skipPhysics = true;
           const hw = a.hitWin || actionData(p, 'ledgeattack').hitWin;
-          if (a.type === 'ledgeattack' && a.t >= hw[0] && a.t <= hw[1] && !a.hit) {
-            const op = otherPlayer(p), dx = op.x - p.x;
-            if (op.stocks > 0 && !isIntangible(op) && Math.sign(dx) === inward && Math.abs(dx) < 70 && Math.abs(op.y - p.y) < 45) {
-              queueHit(p, op, 8, 0, 361, 100, { setKB: 90 }); a.hit = true;
-        }
-      }
+          if (a.type === 'ledgeattack' && a.t >= hw[0] && a.t <= hw[1]) nearOf(p).forEach(op => {
+            const dx = op.x - p.x;
+            if (!struck(a, op) && !isIntangible(op) && Math.sign(dx) === inward && Math.abs(dx) < 70 && Math.abs(op.y - p.y) < 45) { queueHit(p, op, 8, 0, 361, 100, { setKB: 90 }); strike(a, op); }
+          });
       if (a.t >= a.dur) { p.x = xt; p.y = yt; p.onGround = true; p.jumps = 1 + p.s.airJumps; p.facing = inward; }
       break;
     }
@@ -2087,7 +2105,7 @@ function onLand(p, was) {
   if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
   if (was.tumble) {
     const fastApproach = p.cpu && p.cpu.delay && p.cpu.delay.length && Math.abs((p.cpu.delay[0].x || 0) - p.x) < 80;
-    const cpuTech = isCpu(p) && cpuRand(p) < cpuLv().tech * (p.cpu && p.cpu.frames > (cpuLv().reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);
+    const cpuTech = isCpu(p) && cpuRand(p) < cpuLv(p).tech * (p.cpu && p.cpu.frames > (cpuLv(p).reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);
         const tt = gameMode === 'training' && isCpu(p) ? training.tech : 'cpu';   // M1-CPU-10a: the training Tech option replaces the roll
         if (tt !== 'cpu') {
           p.hitstun = 0; p.techT = 0;
@@ -2127,7 +2145,7 @@ function onLand(p, was) {
     else if (settings.autoLCancel && !isCpu(p)) lag = Math.ceil(lag / 2);   // M3-A11Y-04b: assisted, no flash / sound / count; Competitive turns it off (M3-RULE-01)
     startAction(p, 'landing', { dur: lag });
     if (stomp) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: SPECIAL_COLOR, r: shockR });
-    if (LH) players.forEach(op => { if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && circleHitsCapsule(p.x, p.y + 30, LH.r, hurtCapsule(op))) queueHit(p, op, LH.dmg, LH.bkb, LH.angle, LH.kbg); });   // M2-MECH-03a: one hit on landing, applied in this update's hit pass
+    if (LH) players.forEach(op => { if (op !== p && op.stocks > 0 && mayHit(p.id, op) && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && circleHitsCapsule(p.x, p.y + 30, LH.r, hurtCapsule(op))) queueHit(p, op, LH.dmg, LH.bkb, LH.angle, LH.kbg); });   // M2-MECH-03a: one hit on landing, applied in this update's hit pass
     return;
   }
   if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash
@@ -2218,7 +2236,11 @@ function sanitizeSettings(raw) {
   if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
   if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
   if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
-  for (const k of ['alt1', 'alt2']) if (Number.isInteger(raw[k]) && raw[k] >= 1 && raw[k] <= 5) out[k] = raw[k];   // M2-COS-01 (absent = 0, the player's colour)
+  for (const k of ['alt1', 'alt2', 'alt3', 'alt4']) if (Number.isInteger(raw[k]) && raw[k] >= 1 && raw[k] <= 5) out[k] = raw[k];   // M2-COS-01 (absent = 0, the player's colour)
+  for (const k of ['p3', 'p4']) if (FIGHTER_KEYS.includes(raw[k])) out[k] = raw[k];   // M3-ENG-01 (absent = slot off)
+  if (raw.ctl1 === 'cpu') out.ctl1 = 'cpu'; for (const k of ['ctl3', 'ctl4']) if (raw[k] === 'human') out[k] = 'human';   // absent = P1 is a person, 3 and 4 are CPUs; slot 2 follows `players`
+  for (let n = 1; n <= MAX_SLOTS; n++) { const l = raw['lv' + n], t = raw['team' + n]; if (Number.isInteger(l) && l >= 1 && l <= 10) out['lv' + n] = l; if (Number.isInteger(t) && t >= 0 && t < TEAMS.length) out['team' + n] = t; }
+  for (const k of ['teams', 'ff']) if (typeof raw[k] === 'boolean') out[k] = raw[k];   // M3-RULE-06 (absent = off)
   if (PAD_LAYOUT_KEYS.includes(raw.padLayout)) out.padLayout = raw.padLayout;
   if ([0, 1, 2].includes(raw.level)) out.level = raw.level;
   if (Number.isInteger(raw.cpuLevel) && raw.cpuLevel >= 1 && raw.cpuLevel <= 10) out.cpuLevel = raw.cpuLevel;
@@ -2350,11 +2372,21 @@ function cpuOosGrab(c, t) {
   return left >= OOS_GRAB_LEFT && Math.abs(t.x - c.x) < OOS_GRAB_X && Math.abs(t.y - c.y) < 30 && c.facing === Math.sign(t.x - c.x) && cpuRand(c) < CPU_OOS[cpuLevelNum() - 1];
 }
 // M2-ENG-01o: CPU_WDOOS lives in src/data/cpu-dice.js
-function cpuLevelNum() {
+function cpuLevelNum(p = thinking) {
+  if (lineup && p && lineup.slots[p.id].lv) return lineup.slots[p.id].lv;   // M3-ENG-01: a level of its own
   if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
   return [2, 5, 8][settings.level] || 5;
 }
-function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }
+function cpuLv(p) { return CPU_LEVELS10[cpuLevelNum(p) - 1]; }
+function cpuTarget(c) {   // M3-ENG-01 (exact name): whom a CPU goes for in a line-up: the one it holds; the one it is hitting; else the nearest opponent, and it changes its mind only when its patience runs out or somebody else is twice as near
+  if (c.grabInfo) return players[c.grabInfo.victim];
+  const foes = foesOf(c); if (!foes.length) return players.find(q => q !== c);
+  const far = q => Math.hypot(q.x - c.x, (q.y - c.y) * 1.3) + (q.action && q.action.type === 'respawn' ? 500 : isIntangible(q) || q.invincible > 0 ? 160 : 0) - (q.attackFrame > 0 && Math.abs(q.x - c.x) < 120 && Math.sign(c.x - q.x) === q.facing ? 90 : 0);
+  const near = foes.reduce((a, b) => (far(b) < far(a) ? b : a)), cur = foes.find(q => q.id === c.aim);
+  if (c.aimT > 0) c.aimT--;
+  if (!cur || (near !== cur && !(cur.hitstun > 0 && cur.lastHitBy === c.id) && (!(c.aimT > 0) || far(near) < far(cur) * 0.5))) { c.aim = near.id; c.aimT = 50 + Math.floor(cpuRand(c) * 50); if (c.cpu) { c.cpu.delay = []; c.cpu.frames = 0; } }   // it needs its reaction time to read somebody new
+  return players[c.aim];
+}
 // M2-ENG-01o: CPU_TECHCHASE .. LEDGE_PUNISH_X live in src/data/cpu-dice.js
 
 // Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
@@ -2539,9 +2571,9 @@ function respawn(p) {
 }
 
 let suddenDeathMsgT = 0;
-function suddenDeath() {
+function suddenDeath(who = players) {
   suddenDeathOn = true;
-  players.forEach(q => { q.stocks = 1; respawn(q); q.hp = 300; });
+  who.forEach(q => { q.stocks = 1; respawn(q); q.hp = 300; });
   msgEl.textContent = 'SUDDEN DEATH';
   suddenDeathMsgT = 90;
 }
@@ -2861,7 +2893,7 @@ function cpuThink(c, t) {
 function clankCheck() {
   for (let i = 0; i < players.length; i++) {
     for (let j = i + 1; j < players.length; j++) {
-      const a = players[i], b = players[j];
+      const a = players[i], b = players[j]; if (allied(i, j)) continue;
       const getBoxes = (q) => {
         if (!(q.stocks > 0 && q.hitstop === 0 && q.onGround && !q.attackAir && q.attackType)) return [];
         const hbs = activeHitboxes(q), defs = moveBoxes(q);
@@ -2919,10 +2951,34 @@ function wreckingBall(mf) {   // M2-STG-06b (exact name): the ball's centre and 
   const m = platforms[0], dir = Math.floor(mf / B.every) % 2 === 0 ? 1 : -1, th = -dir * B.amp * Math.cos(Math.PI * t / B.dur);
   return { x: m.x + m.w / 2 + B.len * Math.sin(th), y: m.y - B.pivot + B.len * Math.cos(th), r: B.r };
 }
+function thrownHits() {   // M3-ENG-07 (exact name): for 10 updates a thrown body hits everybody it flies into, for half the throw's damage; never the thrower
+  players.forEach(v => {
+    const T = v.thrown; if (!T) return; if (v.hitstop > 0) return; if (T.t-- <= 0 || v.stocks <= 0) { v.thrown = null; return; }
+    players.forEach(op => { if (op === v || op.id === T.by || T.hit.includes(op.id) || op.stocks <= 0 || !mayHit(T.by, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(v.x, v.y - 8, 24, hurtCapsule(op))) return;
+      T.hit.push(op.id); queueHit(projHitter({ owner: T.by, x: v.x, y: v.y, vx: v.vx + v.kbVx || op.x - v.x }), op, T.dmg, 30, 361, 60); });
+  });
+}
 function hazardHits() {   // M2-STG-06b (exact name): the wrecking ball hits every player it touches; no KO credit (owner -1)
   const b = wreckingBall(matchFrames), B = STAGES.craneyard.ball; if (!b) return;
   players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.hitstun > 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(b.x, b.y, b.r, hurtCapsule(op))) return;
     queueHit(projHitter({ owner: -1, x: b.x, y: b.y, vx: op.x - b.x }), op, B.dmg, B.bkb, B.angle, B.kbg); });
+}
+function drainTouch(p) { if (p.pending) { touch.attackQueued = 0; touch.specialQueued = 0; } else { touch.attackQueued = Math.max(0, +touch.attackQueued - 1); touch.specialQueued = Math.max(0, +touch.specialQueued - 1); } }
+function stepSlots() {   // M3-ENG-01 (exact name): everybody of a line-up who is still in acts, in slot order
+  players.forEach((p, i) => {
+    const seat = lineup.seats[i]; if (p.stocks <= 0) { if (seat && lineup.teams) { sampleP1Input(p, i, seat); if (p.input.attackPressed && matchFrames > p.outAt + 30) shareStock(p); } return; }
+    if (seat) { sampleP1Input(p, i, seat); controlPlayer(p, p.input); if (seat.touch) drainTouch(p); return; }
+    thinking = p; cpuThink(p, cpuTarget(p)); if (cpuEnabled) controlPlayer(p, p.input); thinking = null;
+  });
+}
+function lender(p) { return players.filter(q => q !== p && q.stocks > 1 && teamOf(q) === teamOf(p)).sort((a, b) => b.stocks - a.stocks || a.id - b.id)[0]; }   // (exact name) the team mate p could take a stock from
+function shareStock(p) {   // M3-RULE-06 (exact name): somebody who is out takes a stock of the team mate who has the most, and is back
+  const q = lender(p); if (!q) return false; q.stocks--; p.stocks = 1; p.hp = 0; p.outAt = undefined; respawn(p); emit('sfx', 'heal'); return true;
+}
+function leaveMatch(p) {   // M3-ENG-01 (exact name): the last stock is gone and the others play on
+  if (p.grabInfo) releaseGrab(p, false);
+  endAttack(p); endShield(p); endLedge(p); endHitstun(p); p.action = null; p.pending = null; p.hitstop = 0; p.hitSnap = null; p.jumpsquat = 0; p.onGround = false; p.onPlat = -1;
+  p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.outAt = matchFrames;
 }
 function simStep() {
   frame++;
@@ -2943,16 +2999,19 @@ function simStep() {
   if (currentStage === 'arena' && arenaWarn(matchFrames)) emit('shake', 2);   // M2-STG-05b
   players.forEach(p => { if (p.diShowT > 0) p.diShowT--; if (p.struggleT > 0) p.struggleT--; });
   // M4-DET-02f: blood and the HUD shake are stepped in presentEvents' aging
+  if (lineup) stepSlots(); else {
   const p0 = isTwoP() ? players[0] : players[1 - cpuSlot];
   sampleP1Input(p0, 0);
   controlPlayer(p0, p0.input);
-  if (p0.pending) { touch.attackQueued = 0; touch.specialQueued = 0; } else { touch.attackQueued = Math.max(0, +touch.attackQueued - 1); touch.specialQueued = Math.max(0, +touch.specialQueued - 1); }
+  drainTouch(p0);
   if (isTwoP()) { sampleP1Input(players[1], 1); controlPlayer(players[1], players[1].input); }
   if (!isTwoP()) { const c = players[cpuSlot]; cpuThink(c, players[1 - cpuSlot]); if (cpuEnabled) controlPlayer(c, c.input); }
+  }
   players.forEach(q => { q.shieldAge = q.shielding ? (q.shieldAge || 0) + 1 : 0; if (q.pivotT > 0) q.pivotT--; });
   clankCheck();   // M1-ATK-09: all hitbox-vs-hitbox clanks of this update, before any player's hits
 
   players.forEach(p => {
+    if (lineup && p.stocks <= 0) return;   // M3-ENG-01: out of the match
     if (p.hitstop > 0) { if (p.hitstop === 1) { if (p.diPending) { applyDI(p); p.diPending = false; } if (p.asdiPending) { applyASDI(p); p.asdiPending = false; } } p.hitstop--; return; }
     updateArms(p);
     if (p.hitstun > 0) p.hitstun--;
@@ -3050,7 +3109,7 @@ function simStep() {
           p.x = px <= L ? L : R;
           const kbIn = p.kbVx;
           if ((p.vx + p.kbVx) * (px <= L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
-          const cpuWallTech = isCpu(p) && cpuRand(p) < cpuLv().tech;
+          const cpuWallTech = isCpu(p) && cpuRand(p) < cpuLv(p).tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuWallTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0;
             startAction(p, 'walltech', { dir: px <= L ? -1 : 1 }); emit('sfx', 'tech');   // M2-STG-08e: dir = the side of the body the wall is on (-1 = its left wall)
@@ -3060,7 +3119,7 @@ function simStep() {
         } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
           const kbInY = p.kbVy;
           p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
-          const cpuCeilTech = p.hitstun > 0 && isCpu(p) && cpuRand(p) < cpuLv().tech;
+          const cpuCeilTech = p.hitstun > 0 && isCpu(p) && cpuRand(p) < cpuLv(p).tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuCeilTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.kbVx = 0;
             startAction(p, 'ceiltech'); emit('sfx', 'tech');
@@ -3124,7 +3183,7 @@ function simStep() {
       p.hp = 0;
       if (p.stocks > 0 || gameMode === 'training') {
         respawn(p);
-      }
+      } else if (lineup) leaveMatch(p);
     }
     updateLegs(p);
   });
@@ -3134,7 +3193,7 @@ function simStep() {
   players.forEach(p => {   // M1-EDGE-12: one hit pass after every player has stepped (owner decision 32a)
     const s = p.hitSnap; p.hitSnap = null; if (!s || (p.action && p.action.type === 'grabbed')) return;
     players.forEach(op => {
-      if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
+      if (op !== p && op.stocks > 0 && mayHit(p.id, op) && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
         const ci = hitCircleList(s.list, op, s.type, s.low);
         if (ci < 0) return;
         const key = s.grp + ':' + op.id;
@@ -3153,9 +3212,14 @@ function simStep() {
   projectileClanks();   // M2-ENG-03c: projectile vs projectile first
   projectileClashes();   // M2-ENG-03f: projectile vs melee hitboxes, after projectile vs projectile
   projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied
+  thrownHits();   // M3-ENG-07
   hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits
   for (const e of hitEvents.splice(0)) { applyHit(e.attacker, e.victim, ...e.rest); const o = e.rest[4], B = o && o.move && e.attacker.attackType === o.move && specialOf(e.attacker); if (B && B.onHit) B.onHit(e.attacker, e.victim, atkData(e.attacker), simApi); }   // M1-ATK-10: every hit of this update lands, whatever the slot order
-  if (gameMode !== 'training' && matchState === 'playing') {
+  if (lineup && matchState === 'playing') {   // M3-ENG-01: the match ends when one side is left
+    const side = new Set(players.filter(q => q.stocks > 0).map(teamOf)), last = players.filter(q => q.stocks <= 0 && q.outAt === matchFrames);
+    if (side.size === 0 && !suddenDeathOn) suddenDeath(last); else if (side.size === 0) { last[0].stocks = 1; matchState = 'gameOver'; showOver(); }
+    else if (side.size === 1) { matchState = 'gameOver'; showOver(); }
+  } else if (gameMode !== 'training' && matchState === 'playing') {
     const out = players.filter(q => q.stocks <= 0).length;
     if (out === players.length && !suddenDeathOn) suddenDeath();
     else if (out === players.length) { players[0].stocks = 1; matchState = 'gameOver'; showOver(); }
@@ -3232,12 +3296,13 @@ function drawOffscreen(cam) {
 }
 // Title screen: the two chosen fighters stand on the chosen stage and show off a move now and then. They are copies, never the match's players.
 const DOLL_MOVES = ['fsmash', 'jab', 'usmash', 'ftilt', 'dtilt', 'utilt'].filter(m => attacks[m]);
-const dolls = PLAYER_INIT.map((q, i) => Object.assign(JSON.parse(q), { x: i ? 862 : 738, y: 572, facing: i ? -1 : 1, onGround: true, wasGround: true, trail: [], rest: 90 + i * 70, turn: i * 2 }));
-dolls.forEach(d => setFighter(d, 'stick'));
+const dollPool = PLAYER_INIT.map((q, i) => Object.assign(JSON.parse(q), { x: i ? 862 : 738, y: 572, facing: i ? -1 : 1, onGround: true, wasGround: true, trail: [], rest: 90 + i * 70, turn: i * 2 }));
+dollPool.forEach(d => setFighter(d, 'stick')); const dolls = dollPool.slice(0, 2);   // M3-ENG-01: one per slot of the line-up
 function previewStage() {   // the title shows the stage and fighters picked in the menu
   if (matchState !== 'menu') return;
-  const outfits = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0);
-  dolls.forEach((d, i) => { const k = i ? settings.p2 : settings.p1; d.alt = outfits[i]; if (d.fighter !== k) { setFighter(d, k); d.rest = Math.min(d.rest, 12); d.attackFrame = 0; d.attackType = null; } });
+  const outfits = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0), L = matchSlots() || [{ f: settings.p1, alt: outfits[0] }, { f: settings.p2, alt: outfits[1] }], n = L.length;
+  dolls.length = 0; dolls.push(...dollPool.slice(0, n));
+  dolls.forEach((d, i) => { const k = L[i].f; d.alt = L[i].alt; d.x = 800 + (i - (n - 1) / 2) * (n < 3 ? 124 : 96); d.facing = d.x > 800 ? -1 : 1; if (d.fighter !== k) { setFighter(d, k); d.rest = Math.min(d.rest, 12); d.attackFrame = 0; d.attackType = null; } });
   const key = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (key !== currentStage) { currentStage = key; platforms = getPlatforms(); }
 }
 function stepDolls() {
@@ -3250,6 +3315,7 @@ function stepDolls() {
 // ---- the fighters' show-only state: cloth, afterimages, smoke (kept outside the players, so no snapshot or test of the sim ever sees it)
 const flairs = new WeakMap(); let puffs = [], silhouette = null; const palCache = {};
 function flairOf(p) { let F = flairs.get(p); if (!F) flairs.set(p, F = { a: {}, b: {}, ghosts: [], ground: true }); return F; }
+function tint(c, k) { return k ? '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(v + (255 - v) * k).toString(16).padStart(2, '0'); }).join('') : c; }   // c mixed with white
 function palette(c) { return palCache[c] || (palCache[c] = { far: shade(c, 0.74), dark: shade(c, 0.36), hair: shade(c, 0.62) }); }
 function moodOf(p) {
   const a = p.action && p.action.type; if (p.tumble || a === 'shieldbreak') return 'out'; if (p.hitstun > 0 || p.shieldStun > 0 || /grabbed|stunned|frozen|buried|knockdown/.test(a || '')) return 'hurt';
@@ -3295,7 +3361,7 @@ function shownProps() {   // every item to draw: lying, falling, held, thrown (b
 }
 function menuCamera() {   // stands the two fighters inside the title's free middle area (#t-ring), with a slow drift for depth
   const el = document.getElementById('t-ring'), q = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null; if (!q || !q.width) return getCamera();
-  const s = Math.max(0.5, Math.min(q.height / 200, q.width / 330, cssH / 330)), t = scenery.t, foot = q.top + q.height * 0.9;
+  const s = Math.max(0.5, Math.min(q.height / 200, q.width / (dolls.length < 3 ? 330 : 90 + dolls.length * 96), cssH / 330)), t = scenery.t, foot = q.top + q.height * 0.9;
   return { s, ox: q.left + q.width / 2 - (800 + Math.sin(t * 0.21) * 16) * s, oy: foot - (612 + Math.sin(t * 0.16) * 5) * s };
 }
 function drawDolls() { if (!lowQuality()) dolls.forEach(d => drawTrail(d)); dolls.forEach(d => drawStick(d)); }
@@ -3378,21 +3444,29 @@ function pctColor(pct) {
   return `rgb(${r},${g},${b})`;
 }
 const HUD_FACE = '"Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", "Helvetica Neue", Arial, sans-serif';
-function drawHudPanel(p, cx, top) {
+function hudSpots(n) {   // M3-ENG-03 (exact name): the centre, top and half width of each player's plate: two as before; three or four stand two and two beside the clock (each slot keeps its place), or in two rows on a narrow screen; clear of the pause button
+  const small = cssH < 460 || cssW < 520, w = small ? 66 : 82;
+  if (n <= 2) return [0, 1].map(i => ({ x: cssW * (cssW < 520 ? (i === 0 ? 0.2 : 0.8) : i === 0 ? 0.3 : 0.7), y: 12, w }));
+  if (cssW < 520) return [0, 1, 2, 3].slice(0, n).map(i => ({ x: cssW * (i % 2 ? 0.76 : 0.24), y: i < 2 ? 12 : 84, w: 58 }));
+  const mid = 52, edge = 16, pitch = Math.min(188, (cssW / 2 - mid - edge) / 2), hw = Math.min(w, pitch / 2 - 5);
+  return [-1.5, -0.5, 0.5, 1.5].slice(0, n).map(k => ({ x: cssW / 2 + Math.sign(k) * (mid + pitch * Math.abs(k)), y: 12, w: hw }));
+}
+function drawHudPanel(p, cx, top, wide) {
   const sh = p.hudShake > 0 ? (fxRandom() - 0.5) * p.hudShake * 0.8 : 0;
   ctx.save();
   ctx.textAlign = 'center';
-  const small = cssH < 460 || cssW < 520, hw = small ? 66 : 82, ht = small ? 58 : 72, k = 9;   // a dark slanted plate: readable in front of any stage
+  const small = cssH < 460 || cssW < 520, hw = wide || (small ? 66 : 82), ht = small ? 58 : 72, k = 9;   // a dark slanted plate: readable in front of any stage
   ctx.fillStyle = 'rgba(11, 14, 34, 0.72)'; ctx.beginPath(); ctx.moveTo(cx - hw + k, top - 6); ctx.lineTo(cx + hw + k, top - 6); ctx.lineTo(cx + hw - k, top + ht); ctx.lineTo(cx - hw - k, top + ht); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(cx - hw + k, top - 6); ctx.lineTo(cx - hw + k + 5, top - 6); ctx.lineTo(cx - hw - k + 5, top + ht); ctx.lineTo(cx - hw - k, top + ht); ctx.closePath(); ctx.fill();
-  ctx.font = '700 13px ' + HUD_FACE; ctx.fillText((isCpu(p) ? 'CPU ' : 'P' + (p.id + 1) + ' ') + p.s.name.toUpperCase(), cx, top + 10);
+  if (lineup && p.stocks <= 0) ctx.globalAlpha = 0.55;
+  ctx.fillStyle = sideColor(p); ctx.beginPath(); ctx.moveTo(cx - hw + k, top - 6); ctx.lineTo(cx - hw + k + 5, top - 6); ctx.lineTo(cx - hw - k + 5, top + ht); ctx.lineTo(cx - hw - k, top + ht); ctx.closePath(); ctx.fill();
+  ctx.font = '700 13px ' + HUD_FACE; ctx.fillStyle = tint(sideColor(p), lineup ? 0.35 : 0); const tag = slotName(p) + ' ' + p.s.name.toUpperCase(); ctx.fillText(tag, cx + (lineup ? 7 : 0), top + 10, hw * 2 - (lineup ? 32 : 14));
+  if (lineup) { slotShape(p.id, cx - Math.min(hw - 12, (ctx.measureText(tag) || { width: tag.length * 7 }).width / 2 + 6), top + 5.5, 4.6); ctx.fill(); }
   ctx.font = '800 ' + (small ? 32 : 40) + 'px ' + HUD_FACE; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b0e22';
   const shown = p.hpShown === undefined ? p.hp : p.hpShown, base = top + (small ? 39 : 47);
-  const txt = Math.floor(shown) + '%';
-  ctx.strokeText(txt, cx + sh, base + sh); ctx.fillStyle = pctColor(shown); ctx.fillText(txt, cx + sh, base + sh);
-  for (let i = 0; i < Math.max(0, p.stocks); i++) {
-    ctx.fillStyle = p.color; ctx.beginPath(); ctx.arc(cx - (p.stocks - 1) * 8 + i * 16, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill();
-  }
+  const out = !!lineup && p.stocks <= 0, txt = out ? 'OUT' : Math.floor(shown) + '%';
+  ctx.strokeText(txt, cx + sh, base + sh); ctx.fillStyle = out ? '#8d93b5' : pctColor(shown); ctx.fillText(txt, cx + sh, base + sh);
+  ctx.fillStyle = sideColor(p); if (p.stocks > 5) { ctx.beginPath(); ctx.arc(cx - 14, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.font = '700 13px ' + HUD_FACE; ctx.fillText('x' + p.stocks, cx + 6, top + ht - 6); }
+  else for (let i = 0; i < Math.max(0, p.stocks); i++) { ctx.beginPath(); ctx.arc(cx - (p.stocks - 1) * 8 + i * 16, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
 }
 let goFlash = 0;
@@ -3433,7 +3507,7 @@ function render() {
   if (deep) ctx.clearRect(0, 0, canvas.width, canvas.height);
   else { ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (cam.ox + sxh), dpr * (cam.oy + syh));
-  if (menu) { drawDolls(); return; }
+  markS = cam.s; if (menu) { drawDolls(); return; }
   if (!deep) platforms.forEach(plat => {
     if (plat.depth) { ctx.fillStyle = '#26262f'; ctx.fillRect(plat.x, plat.y + plat.h, plat.w, plat.depth - plat.h); }
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
@@ -3484,7 +3558,7 @@ function render() {
   // HUD in screen space (Smash-style: big % per player that reddens with damage, stock icons)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55 * (flashMode() === 'reduced' ? 0.3 : 1)})`; ctx.fillRect(0, 0, cssW, cssH); }
-  players.forEach((p, i) => drawHudPanel(p, cssW * (cssW < 520 ? (i === 0 ? 0.2 : 0.8) : i === 0 ? 0.3 : 0.7), 12));
+  hudSpots(players.length).forEach((q, i) => drawHudPanel(players[i], q.x, q.y, q.w));
   if (gameMode !== 'training') drawClock();
   if (gameMode === 'training' && matchState === 'playing') {
     ctx.save(); ctx.textAlign = 'left'; ctx.font = '12px monospace'; ctx.fillStyle = '#fff';
@@ -3603,11 +3677,11 @@ function restoreFrom(i) {   // M4-DET-03b (exact name)
 function restartMatch() {
   resetFollow();
   matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
-  cpuRng = [0, 1].map(() => mulberry32((Math.random() * 4294967296) >>> 0));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)
+  cpuRng = players.map(() => mulberry32((Math.random() * 4294967296) >>> 0));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)
   players.forEach((p, i) => { const f = p.fighter, alt = p.alt; for (const k of Object.keys(p)) delete p[k]; Object.assign(p, JSON.parse(PLAYER_INIT[i])); if (alt) p.alt = alt; setFighter(p, f); });
   shake = 0;
   players.forEach(p => { p.staleQueue = []; p.stocks = START_STOCKS; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });
-  resetPositions();
+  resetPositions(); if (lineup) players.forEach(p => { p.facing = p.x < platforms[0].x + platforms[0].w / 2 ? 1 : -1; });
   particles = [];
   effects = [];
   blood = []; decals = [];
@@ -3766,7 +3840,7 @@ function refreshMenu() {
   $('m-stage').textContent = (STAGES[settings.stage] || STAGES.battlefield).name;
   $('m-hazards').textContent = 'Hazards: ' + (settings.hazards ? 'On' : 'Off');   // M2-STG-03c
   $('m-items').textContent = 'Items: ' + ({ off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[settings.items] || 'Off');   // M2-ITM-00f
-  $('m-players').textContent = settings.players === 2 ? '2 Players' : '1 vs CPU';
+  $('m-players').textContent = settings.players === 2 ? '2 Players' : '1 vs CPU'; $('m-count').textContent = 'Fighters: ' + (2 + !!settings.p3 + !!settings.p4);   // M3-ENG-01
   $('m-blood').textContent = 'Blood: ' + (settings.blood ? 'On' : 'Off');
   $('m-sound').textContent = 'SFX: ' + (settings.sound ? settings.vol.sfx : 0) + '%';   // M3-AUD-04b
   $('m-music').textContent = 'Music: ' + (MUSIC_NAMES[settings.music] || 'Off');
@@ -3779,6 +3853,18 @@ function refreshMenu() {
 }
 function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
 // Start a match with the current settings. opts.countdown: frames of 3-2-1 (tests pass 0).
+function matchSlots() {   // M3-ENG-01 (exact name): the line-up the title asks for, or null for the classic match
+  const S = settings, out = [1, 2, 3, 4].map(n => ({ f: S['p' + n], alt: S['alt' + n] || 0, cpu: n === 1 ? S.ctl1 === 'cpu' : n === 2 ? S.players !== 2 : S['ctl' + n] !== 'human', lv: S['lv' + n] || 0, team: S.teams ? (S['team' + n] ?? (n - 1) % 2) : -1 })).filter(q => FIGHTER_KEYS.includes(q.f));
+  return out.length > 2 || S.ctl1 === 'cpu' || S.teams || out.some(q => q.cpu && q.lv) ? cleanSlots(out, FIGHTER_KEYS) : null;
+}
+function setLineup(slots, ff) {   // M3-ENG-01 (exact name): makes the players of the next match; the first two objects stay the same ones
+  const n = slots ? slots.length : 2;
+  lineup = slots ? { slots, seats: seatsOf(slots), teams: teamsOn(slots), ff: ff === undefined ? settings.ff === true : !!ff } : null;
+  while (players.length < n) players.push(JSON.parse(PLAYER_INIT[players.length])); players.length = n;
+  while (inState.length < n) inState.push(mkInState()); inState.length = n;
+  if (slots) slots.forEach((q, i) => { setFighter(players[i], q.f); players[i].alt = q.alt; });
+  else { setFighter(players[0], settings.p1); setFighter(players[1], settings.p2); const A = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0); players[0].alt = A[0]; players[1].alt = A[1]; }   // M2-COS-01
+}
 function startMatch(opts = {}) {
   gameMode = opts.mode || 'versus';
   trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
@@ -3791,8 +3877,7 @@ function startMatch(opts = {}) {
   show('p-tech', gameMode === 'training'); training.tech = 'cpu'; { const b = document.getElementById('p-tech'); if (b) b.textContent = 'Tech: cpu'; }   // M1-CPU-10a
   show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d
   Object.assign(settings, opts.settings || {});
-  setFighter(players[0], settings.p1); setFighter(players[1], settings.p2);
-  { const A = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0); players[0].alt = A[0]; players[1].alt = A[1]; }   // M2-COS-01
+  setLineup(gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots() : null, opts.ff);
   currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield';
   MUSIC.start(currentStage);
   restartMatch();
@@ -3837,12 +3922,21 @@ function togglePause() {
   if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
   else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
 }
+function hasWon(p) { return p.stocks > 0 || (!!lineup && lineup.teams && players.some(q => q.stocks > 0 && teamOf(q) === teamOf(p))); }   // M3-ENG-01 (exact name)
+function sideColor(p) { return lineup && lineup.teams ? TEAMS[lineup.slots[p.id].team].color : p.color; }   // (exact name) the colour of p's side: its team's, or its own
+function slotName(p) { return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : 'P' + (p.id + 1); }   // (exact name)
+function overText() {   // M3-ENG-01 (exact name): [headline, line below] of a line-up match
+  const W = players.filter(hasWon), hum = players.filter(p => !isCpu(p)), S = lineup.slots;
+  const win = hum.length === 1 && hasWon(hum[0]) ? 'YOU WIN!' : lineup.teams ? TEAMS[S[W[0].id].team].name.toUpperCase() + ' TEAM WINS!' : slotName(W[0]) + ' WINS!';
+  const names = lineup.teams ? TEAMS.map((T, k) => players.filter(p => S[p.id].team === k).map(p => p.s.name).join(' + ')).filter(Boolean).join(' vs ') : players.map(p => p.s.name).join(' vs ');
+  return [win, names];
+}
 function showOver() {
   const two = isTwoP();
   const humanP = players[1 - cpuSlot]; const win = two ? (players[0].stocks > 0 ? 'P1 WINS!' : 'P2 WINS!') : (humanP.stocks > 0 ? 'YOU WIN!' : 'CPU WINS');
-  $('over-title').textContent = win;
-  $('over-sub').textContent = `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
-  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (players.some(q => !isCpu(q))) { const w = players.filter(q => q.stocks > 0), l = players.find(q => q.stocks <= 0); if (w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
+  $('over-title').textContent = lineup ? overText()[0] : win;
+  $('over-sub').textContent = lineup ? overText()[1] : `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
+  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (hasWon(q)) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (players.some(q => !isCpu(q))) { const w = players.filter(q => q.stocks > 0), l = players.find(q => q.stocks <= 0); if (players.length === 2 && w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
   show('over', true); show('pausebtn', false);
 }
 const TAP = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button
@@ -3855,6 +3949,10 @@ function bindTap(id, fn) {
 bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); });
 bindTap('m-p2', () => { settings.p2 = cycle(FIGHTER_KEYS, settings.p2); });
 bindTap('m-a1', () => { cycleAlt(1); }); bindTap('m-a2', () => { cycleAlt(2); });   // M2-COS-01
+bindTap('m-count', () => {   // M3-ENG-01: 2, 3 or 4 fighters; the new ones are CPUs, first those nobody has picked
+  const S = settings, free = () => FIGHTER_KEYS.find(k => ![S.p1, S.p2, S.p3, S.p4].includes(k)) || FIGHTER_KEYS[0];
+  if (!S.p3) S.p3 = free(); else if (!S.p4) S.p4 = free(); else { delete S.p3; delete S.p4; }
+});
 bindTap('m-players', () => { settings.players = settings.players === 2 ? 1 : 2; });
 bindTap('m-stage', () => { settings.stage = cycle(STAGE_KEYS, STAGES[settings.stage] ? settings.stage : 'battlefield'); });
 bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
