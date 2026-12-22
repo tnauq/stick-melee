@@ -4,7 +4,7 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 
 | Chunk | index.html lines | Top-level declarations (name:line) |
 |---|---|---|
-| `index-01.txt` | 1-256 | canvas:141, ctx:142, msgEl:143, keys:145, joyActive:146, joyId:147, joyOrigin:148, joyDx:149, particles:150, shake:151, matchState:152, suddenDeathOn:153, cssW:155, cpuEnabled:156, cpuSlot:157, isCpu:158, actionable:159, gameMode:160, training:161, frame:163, touch:165, TOUCH_BUFFER:166, resize:168, FIGHTER_KEYS:187, setFighter:188, VIEW:190, stageView:191, getCamera:192, VERSION:202, STAGE_KEYS:204, currentStage:205, arenaForm:206, arenaWarn:207, surfaceY:210, stageForm:212, getPlatforms:213, platforms:220, blastZone:223, players:230, PLAYER_INIT:234, STATES:235, deriveState:237 |
+| `index-01.txt` | 1-256 | canvas:142, ctx:143, msgEl:144, keys:146, joyActive:147, joyId:148, joyOrigin:149, joyDx:150, particles:151, shake:152, matchState:153, suddenDeathOn:154, cssW:156, cpuEnabled:157, cpuSlot:158, isCpu:159, actionable:160, gameMode:161, training:162, frame:164, touch:166, TOUCH_BUFFER:167, resize:169, FIGHTER_KEYS:188, setFighter:189, VIEW:191, stageView:192, getCamera:193, VERSION:203, STAGE_KEYS:205, currentStage:206, stageForm:212, getPlatforms:213, platforms:220, blastZone:223, players:230, PLAYER_INIT:234, STATES:235, deriveState:237 |
 | `index-02.txt` | 257-536 | resetPositions:257, JAB_END:269, activeHitboxes:271, heavyOf:289, atkData:296, fxSeed:312, spawnParticles:313, UPPER_ARM:330, clampE:332, poseViewer:333, POSE_VIEW_LIST:334, armTarget:337, updateArms:377, armJoints:387, shade:393, drawArm:399, THIGH:417, clampK:418, isCrouched:423, isCrawling:426, isLowProfile:428, bodyPose:431, solveLeg:459, plantFoot:470, legTarget:478 |
 | `index-03.txt` | 537-883 | updateLegs:537, handWorld:555, updateTrail:563, legJoints:583, drawLeg:589, feetWorld:604, debugHitboxes:613, footWorld:614, hurtCapsule:616, circleHitsCapsule:622, capsulesTouch:628, drawHurtboxes:654, SPECIAL_MOVES:671, ease:672, actionPose:673, hitlagShake:752, drawStick:757 |
 | `index-04.txt` | 884-1212 | REACH:884, STEP_IN:885, hitCircle:886, hitCircleList:891, hitTest:896, targetOK:899, commandGrab:900, applyDI:914, hitlagNudge:932, applyASDI:941, pushStale:973, hitEvents:976, queueHit:977, projectiles:978, spawnProjectile:980, projGround:986, stepProjectiles:997, projectileClashes:1001, projHitter:1018, projectileClanks:1023, projectileHits:1034, throwItem:1049, heldItem:1056, items:1058, spawnItem:1059, stepItems:1063, KO_CREDIT_FRAMES:1076, creditHit:1077, applyHit:1078 |
@@ -130,3 +130,9 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
 | `src-sim-hit-01.txt` | 1-25 | meleeKB:3, setKB:6, hitlagFrames:9, staledDamage:15, sleepFrames:21, buryFrames:22, freezeFrames:23, stunFrames:24 |
+
+## `src/sim/stage.js` (5 lines; edit it with a `FILE: src/sim/stage.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-sim-stage-01.txt` | 1-5 | arenaForm:2, arenaWarn:3, surfaceY:4 |
