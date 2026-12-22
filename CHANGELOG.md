@@ -1,3 +1,10 @@
+## 2026-12-22T08:54:00-06:00 [MANUAL] M3-MODE-02 Target Test, M3-MODE-04 Home-Run Contest, M3-MODE-05 Multi-Man, M2-STG-09 Lava Temple (Claude, at the owner's request)
+- **Solo** on the title: a fighter, then a mode; the best result is kept per fighter (`saveData.solo`). **M3-MODE-02 / 03:** ten targets on a course of its own for each of the six fighters; `tools/target-clear.js` found a full clear of every course (9 to 14 seconds) and replays them; it is not part of the suite, so a change to movement never turns the loop red. **M3-MODE-04:** ten seconds behind a barrier, then one launch; distance in metres. **M3-MODE-05:** 10-Man, 100-Man, 3 and 15 minutes, Endless, Cruel.
+- **M3-UI-04 (part):** solo modes have Retry in the pause menu, and quitting leads back to the solo screen.
+- **M2-STG-09:** lava that rises once in 40 seconds and throws whoever it touches straight up (it never takes a stock by itself), two pillars that break and drop their platform for 20 seconds; CPUs climb in time.
+- Letting go of a finger that has moved (a scroll) no longer presses the button under it.
+- Sections 411-414; tools/browser-check.js walks the solo screen and plays each kind of solo mode at six sizes. HANDOFF.md says where the session stands.
+
 ## 2026-12-22T08:42:00-06:00 [MANUAL] Fix: down + B held while the countdown ended froze the game with Volt and Puff (Claude, at the owner's request)
 - A move that is active on its first frame looked for the pose of the legs before the match had made one. `feetWorld` now starts from the standing pose. Section 410 starts every move of every fighter on the first update of a match.
 

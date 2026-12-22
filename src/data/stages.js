@@ -10,4 +10,4 @@ STAGES.traintop = { name: 'Train Top', blast: [-224, 224, 200, -108.8], main: { 
 // M2-STG-09 (original hazard stage, Brinstar-like; numbers are estimates): with hazards on the lava rises once in `every` updates, to the next of `peaks` (above the floor), and throws whoever it touches
 // straight up; two stone pillars hold the side platforms up and break after `hp` damage for `back` updates. low = where the lava rests: under the lower blast line.
 STAGES.lavatemple = { name: 'Lava Temple', blast: [-224, 224, 200, -108.8], main: { w: 690 }, spawns: [-150, 150, -70, 70], plats: [{ dx: 55, dy: 150, w: 175 }, { dx: 460, dy: 150, w: 175 }, { dx: 250, dy: 292, w: 190 }],
-  lava: { every: 2400, start: 1500, rise: 300, hold: 300, fall: 300, low: -640, peaks: [22, 70, 178], dmg: 12, kb: 100, again: 24 }, pillars: [{ plat: 0, hp: 30, back: 1200, w: 30 }, { plat: 1, hp: 30, back: 1200, w: 30 }] };
+  lava: { every: 2400, start: 1500, rise: 300, hold: 300, fall: 300, low: -640, peaks: [22, 70, 178], dmg: 12, kb: 140, again: 24 }, pillars: [{ plat: 0, hp: 30, back: 1200, w: 30 }, { plat: 1, hp: 30, back: 1200, w: 30 }] };

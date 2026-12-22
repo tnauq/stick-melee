@@ -159,6 +159,7 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 
 | Mechanic | Melee | Ours (at `0d66a98`) | Reason | Approved | Item |
 |---|---|---|---|---|---|
+| Lava Temple (hazard stage) | Brinstar: acid rises, burns and pops you up; breakable tissue | original stage: lava once in 40 s, 5 s up, 5 s there, 5 s down, to 22 / 70 / 178 units above the floor in turn; 12 damage, fixed knockback 117 straight up, 18 updates of hitstun and a jump back; two pillars of 30 damage hold the side platforms, back after 20 s | no public numbers; it must never take a stock by itself | pending | M2-STG-09, `estimate` |
 | Home-Run Contest | 10 s, the barrier goes down with the last second, distance in feet or metres | barrier for the full 10 s, then 5 s to launch; 10 world units = 1 m; falls at 0.5 per update, weight 100 | the conversion and the dummy's fall speed are not published | pending | M3-MODE-04, `estimate` |
 | Multi-Man enemies | wire frames, light, weak | knockback x 2.6 and half weight, 0.4 x damage; Cruel: knockback x 0.55, 1.4 x damage | not published | pending | M3-MODE-05, `estimate` |
 | Target Test | one course per fighter, 10 targets | the same; our own courses; three of Brick's targets need a hit of 12 or more | - | pending | M3-MODE-02 |
