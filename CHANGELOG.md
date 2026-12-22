@@ -1,3 +1,8 @@
+## 2026-12-22T15:58:00-06:00 [MANUAL] The owner's notes for later; the roster may pass 6 (Claude, at the owner's request)
+- GDD.md "Future scope": audio pass, main menu, Adventure mode, announcer, Spotify, monetizing, tournament mode, more fighters, more stages, secrets, each with where it stands, and references for the audio pass, the announcer, own music and monetizing.
+- ROADMAP.md: owner decision 40 (the roster may pass 6 before M2-ENG-01 is done), 41 (Adventure mode is wanted; M5-MODE-02 DROPPED -> BLOCKED owner). HANDOFF.md: the answers.
+- No code, test, open item or [READY] spec was changed.
+
 ## 2026-12-22T09:04:00-06:00 [MANUAL] M3-AUD-03 announcer (Claude, at the owner's request)
 - Fighter names on select, 3 2 1 Go, Game, the winner or the winning team, sudden death, new record, through the browser's speech synthesis; as loud as the sound effects, with a switch on the Keys screen. Section 443.
 

@@ -96,6 +96,10 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 ## Owner decisions (2026-12-16, binding; given by the owner in a spec-reviewer session)
 39. **The game keeps its name "Stick Melee".** "Melee" is an ordinary word; the public name stays for 1.0 (web, PWA, itch.io) and after. M4-LEGAL-01 still removes every other Nintendo mark from player-facing text (Smash, Nintendo, GameCube, Battlefield, Final Destination, character names), and the README keeps its "inspired by Super Smash Bros. Melee, not affiliated with Nintendo" line.
 
+## Owner decisions (2026-12-22, binding; given by the owner in an owner session)
+40. **The roster may pass 6 before the module split is done** (amends decision 2, which still holds for online work: there the split comes first). M2-FTR items no longer wait for M2-ENG-01; their own `deps` stand, and M2-ENG-01 keeps its place in the queue.
+41. **Adventure mode is wanted after all** (amends decision 11), as future scope after 1.0: M5-MODE-02 is open again, blocked until the owner has said what it is. The owner's other notes of that day are in GDD.md "Future scope": wishes, not work for the lanes until an item in this file says so.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -2976,7 +2980,7 @@ spec: Up to 32 entrants (human names or CPUs), single or double elimination, Bo3
 done when: a 16-CPU double-elimination bracket completes in simulate mode.
 
 ### M5-MODE-02 Adventure-lite and co-op
-status: DROPPED owner decision 11 (no Adventure mode). Kept as a record; revive only on an owner request.
+status: BLOCKED owner: what Adventure mode is (reopened by owner decision 41; GDD "Future scope") Earlier: DROPPED owner decision 11 (no Adventure mode). Kept as a record; revive only on an owner request.
 
 ### M5-MODE-03 All-Star mode
 status: TODO
@@ -3094,6 +3098,7 @@ The reviewer must not decide these. When an item reaches one, mark it `BLOCKED o
 8. **Wobbling rule default** (M2-FTR-TWINS): the default here is Competitive: limited; Casual: unlimited.
 9. **Steam: Tauri vs Electron** (M5-REL-01).
 10. **Ranked privacy policy** (M5-NET-01).
+11. **What Adventure mode is** (M5-MODE-02, reopened by decision 41): length, story or not, alone or in co-op.
 
 ---
 

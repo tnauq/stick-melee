@@ -3,7 +3,7 @@
 For whoever continues, a person or a session. CHANGELOG.md has the details of every step ([MANUAL] entries), ROADMAP.md the status of every item, GDD.md how each part works. Everything below is on main since 2026-12-22, about 15:50; the session pauses there and the automation goes on alone. Nothing is claimed or half done on main.
 
 ## Done
-- **Fighters:** Volt, Blade and Puff are new; Stick, Brick and Zip have complete kits; six outfits each. The roster is full at 6 (owner decision 2: no more until the module split M2-ENG-01 is through).
+- **Fighters:** Volt, Blade and Puff are new; Stick, Brick and Zip have complete kits; six outfits each. The roster may grow now, before the module split is through (owner decision 40).
 - **Items:** 16 new items and creatures, off by default; CPUs use them.
 - **Matches for 2 to 4**, teams, friendly fire, taking a team mate's stock.
 - **Set up** on the title: character select, stage select, rule sets (stock, time, stamina, handicap, five presets, five of your own), special matches (Giant, Tiny, Invisible, Super sudden death, Slow motion, Lightning, Fixed camera, Single button).
@@ -38,5 +38,6 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - Seek: `snapshot()` every 600 updates, then simulate on with `PRESENT.on = false`. A replay must not count for statistics, records or the automatic handicap (`showOver`, `showSolo`).
 
 ## Questions for the owner
-1. May the roster grow past 6 before the module split is done?
-2. Numbers marked `estimate` in the GDD (items, hazards, solo modes) are guesses; do any of them feel wrong in play?
+1. The roster may grow past 6 before the module split is done: answered, yes (owner decision 40).
+2. Numbers marked `estimate` in the GDD (items, hazards, solo modes) are guesses: the owner will go through them later.
+3. New: the owner's notes for later are in GDD.md "Future scope". Adventure mode, more stages and secrets need his ideas first.

@@ -374,6 +374,52 @@ Re-measured at `3800224` (M0-INPUT-03 part d, after items 59-62 / 67): every pat
 
 Not measured: OS, touchscreen, controller, Bluetooth and display delay, how often a real browser refreshes pad state, real phone hardware, and 120 Hz screens. Aerial attacks and the pad special button were not measured separately (the code uses the same release / `HEAVY_HOLD` wait).
 
+## Future scope (owner notes, 2026-12-22)
+Wishes for later, written down so that none is lost. They are not work for the lanes: ROADMAP.md decides what gets built. The facts were looked up on 2026-12-22.
+
+| Note | Today | Next |
+| --- | --- | --- |
+| Audio pass | all sound is synthesized in code: 14 tracks, a voice per fighter | references below |
+| Main menu | open, M3-UI-03: the title is still a settings form | build it with settings, quick match, transitions and credits (M3-UI-02, 11, 12, 07) |
+| Adventure mode | open again (owner decision 41), M5-MODE-02 | the owner describes it |
+| Announcer | the browser's own voice (M3-AUD-03) | a recorded one, below |
+| Spotify | its rules do not allow it in a game | "Own music" instead, below |
+| Monetizing | MIT license; one optional cosmetic on Steam (owner decision 38) | a lawyer's check before anything is sold, below |
+| Tournament mode | planned, M5-MODE-01: brackets for up to 32 people or CPUs | - |
+| More fighters | 6 of the 16 planned exist; the other 10 no longer wait for the module split (owner decision 40). After 1.0: M5-FTR-01 | - |
+| More stages | 9 exist; Floating Isles (M2-STG-10) and a stage builder (M5-STG-01) are planned | the owner's ideas |
+| Secrets | two hidden fighters, Echo and Glitch, with the unlocks (M3-UNL-01) | the owner's ideas |
+
+### Audio references
+**Music**
+- *Bubblegum Crisis* (1987), "Konya wa Hurricane" and "Mad Machine": [chugging guitar over pounding drums](https://kayokyokuplus.blogspot.com/2025/09/kinuko-ohmori-konya-wa-hurricane.html), [synth rock](https://explore.retrocrush.tv/?p=5204). For us: a riff from the first bar on, drums in front.
+- *Killer Instinct* (2013, Mick Gordon): [the match drives the music](https://gamedeveloper.com/audio/postmortem-greater-accessibility-through-audio-in-i-killer-instinct-i-) through states such as normal, combo, breaker, low health and ending, switched on the beat ([GDC 2014 talk](https://gdcvault.com/play/1020402)). For us: M3-AUD-05 grows from a last-stock layer into states.
+- *Doom* (2016): [verse and chorus parts the game picks between](https://gamasutra.com/audio/deep-dive-generative-music-in-video-games).
+
+**Sound effects**
+- *Melee*: its sound team on [what counts most](https://sourcegaming.info/2016/05/19/soundeffects/): how a sound starts and ends, and that it lands exactly with the move.
+- *Killer Instinct* (same postmortem): one hears who is fighting and who was hit. Each fighter has its own sounds; dealing, taking and blocking damage differ; a punch pushes the music down for a moment.
+- Sakurai's videos on [impact sounds](https://gonintendo.com/contents/29105-masahiro-sakurai-goes-over-audio-with-impact-in-his-latest-dev-video) and on [listening on different speakers](https://nintendowire.com/?p=181154). For us: phone speakers first.
+
+**Where recordings may come from** (files are possible once the module split is done, owner decision 2)
+- [Kenney](https://kenney.nl/assets/category:Audio) and Freesound's CC0 filter: free for any use.
+- Sonniss GDC bundles: free in a commercial game, but [the raw files may not be passed on](https://sonniss.com/gdc-bundle-license), so they cannot sit in this public repo.
+
+### Announcer
+- Reference: Halo's multiplayer announcer, [stage actor Jeff Steitzer](https://kotaku.com/the-real-voice-of-halo-is-not-who-youd-expect-5786630): short, gravelly calls that climb with the streak, from "Double Kill" to "Killimanjaro" and beyond.
+- Ours: a ladder for KOs in quick succession, in our own words. Placeholders: Double KO, Triple KO, Sticktacular, Stickastrophe, Mount Stickmore. Also worth a call: the last stock, a comeback, a win without losing a stock.
+- It needs recorded lines (about 40, estimate). The browser's voice stays as the fallback.
+
+### Own music (instead of Spotify)
+- [Spotify's developer policy](https://developer.spotify.com/policy) (version of 2027-01-07) rules out games (III.2), matching its music to visuals (III.6), mixing it with other sound (III.7) and commercial streaming apps (IV.2).
+- What gets close: the game's music off while its effects play over whatever app the player listens to (to test: whether phones pause that app), and loading one's own audio files, which stay on the device.
+
+### Monetizing
+- In the US, [copyright does not cover the idea, the name or the rules of a game](https://www.copyright.gov/register/tx-games.html), only the way it is expressed. The game has its own names, art, music and code (M4-LEGAL-01).
+- [Work made by AI alone gets no copyright in the US](https://www.morganlewis.com/pubs/2026/03/us-supreme-court-declines-to-consider-whether-ai-alone-can-create-copyrighted-works); human contributions can. That limits what we could stop others from copying (the MIT license allows copying the code anyway), not whether we may sell.
+- Steam: [AI-made content that players see or hear must be declared](https://www.videogameschronicle.com/news/valve-has-significantly-rewritten-steams-rules-for-how-developers-much-disclose-ai-use); coding assistants need not be.
+- To settle with a lawyer before anything is sold: a trademark search for the name, and patents.
+
 ## Process rules (both agents)
 **The implementer must read `DEV_RULES.md` (how to edit without blanking files) and run `bash tools/check.sh` before every commit.**
 
