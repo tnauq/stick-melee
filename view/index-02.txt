@@ -1,3 +1,55 @@
+let shake = 0;
+let matchState = "playing";
+let suddenDeathOn = false;
+let rules = Object.assign({}, RULES), winSide = null;   // M3-RULE-01 (exact names): the running match's rule set (src/sim/rules.js); the side that won when the clock decided it, else null
+
+let cssW = 0, cssH = 0, dpr = 1;
+let cpuEnabled = true;
+let cpuSlot = 1;
+let lineup = null, thinking = null;   // M3-ENG-01 (exact names): lineup = { slots, seats, teams, ff } of a match for 3 or 4, CPU against CPU or teams (src/sim/lineup.js); null = the classic match: P1 against one CPU (cpuSlot), or two people (settings.players); thinking = the CPU whose turn it is
+let solo = null;   // M3-MODE-04 (exact name): { key (of SOLO_MODES), f, alt, S (the mode's own state), best } of the running solo match; null = versus or training
+function slotOf(p) { return (lineup && lineup.slots[p.id]) || {}; }   // (exact name) idle: nobody plays it; wire: an outline enemy
+function isCpu(p) { return cpuEnabled && (lineup ? lineup.slots[p.id].cpu : !isTwoP() && p.id === cpuSlot); }
+function teamOf(p) { return lineup && lineup.teams ? lineup.slots[p.id].team : p.id; }   // (exact name) without teams everybody is a side of their own
+function allied(a, b) { return !!lineup && lineup.teams && !lineup.ff && a !== b && a >= 0 && b >= 0 && teamOf(players[a]) === teamOf(players[b]); }   // (exact name) M3-RULE-06: two players' ids (-1 = nobody) whose hits pass through each other: team mates without friendly fire
+function mayHit(from, p) { return !allied(from, p.id); }   // (exact name) from = whose hit it is
+function foesOf(p) { return players.filter(q => q !== p && q.stocks > 0 && teamOf(q) !== teamOf(p)); }   // (exact name)
+function nearOf(p) { return players.filter(q => q !== p && q.stocks > 0 && mayHit(p.id, q)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x) || a.id - b.id); }   // (exact name) whom p could touch, the nearest first
+function actionable(q) { return q.hitstop === 0 && q.hitstun === 0 && q.shieldStun === 0 && !q.action && q.attackFrame === 0 && !q.pending && q.jumpsquat === 0 && !q.ledge && !q.helpless; }
+let gameMode = 'versus';
+const training = { cpuMode: 'cpu', combo: 0, comboDmg: 0, lastMove: null, lc: { ok: 0, total: 0 }, speed: 1, speedAcc: 0, adv: null, tech: 'cpu', di: 'cpu', oos: 'none', recover: 'none' };
+// M2-ENG-01k: the TRAINING_ option lists live in src/data/training.js
+let frame = 0;
+// Touch button state (written by touch handlers, read once per frame by sampleP1Input)
+const touch = { shield: false, attack: false, special: false, grab: false, jump: false, attackQueued: false, specialQueued: false, cstickQ: null, cstickHold: null };
+const TOUCH_BUFFER = 3;
+
+function resize() {
+  const vv = window.visualViewport;
+  cssW = vv ? vv.width : window.innerWidth;
+  cssH = vv ? vv.height : window.innerHeight;
+  dpr = Math.min(window.devicePixelRatio || 1, lowQuality() ? 1 : 2);   // M3-ART-04a: dpr capped at 1 in low quality
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = cssH + 'px';
+}
+resize();
+window.addEventListener('resize', resize);
+if (window.visualViewport) window.visualViewport.addEventListener('resize', resize);
+window.addEventListener('orientationchange', () => setTimeout(resize, 100));
+
+// M2-ENG-01ad: WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall and groundFriction live in src/data/const.js
+// M2-ENG-01ab: MOONWALK_ACCEL, MOONWALK_CAP and MOONWALK_MAX live in src/data/const.js
+// M2-ENG-01ad: airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax and airAccel live in src/data/const.js
+// M2-ENG-01c: the fighter data (FIGHTERS) lives in src/data/fighters.js, one kit per file in src/fighters/ (M2-ENG-02)
+const FIGHTER_KEYS = Object.keys(FIGHTERS);
+function setFighter(p, key) { p.fighter = key; p.s = kitStats(FIGHTERS[key] || EXTRA_KITS[key], p.overs); }
+function addOverride(p, o) { p.overs = (p.overs || []).filter(q => q.id !== o.id).concat([Object.assign({ t: 0, until: 'stock' }, o)]); setFighter(p, p.fighter); }   // M2-ENG-05 (exact name): o = { id, t, until, moves, stats, mul }; the same id replaces itself
+function dropOverride(p, id) { if (!p.overs || !p.overs.length) return; const L = p.overs.filter(q => id !== undefined && q.id !== id); if (L.length !== p.overs.length) { p.overs = L; setFighter(p, p.fighter); } }   // M2-ENG-05 (exact name): without an id, all of them
+// Camera: fixed view of the world, scaled to fit the screen (letterboxed)
+const VIEW = { x: 200, y: 120, w: 1200, h: 675 };
+function stageView() { return (STAGES[currentStage] && STAGES[currentStage].camera) || VIEW; }   // M2-STG-00e (exact name): the stage's camera bounds, default VIEW
 function getCamera() {
   const V = stageView(), s = Math.min(cssW / V.w, cssH / V.h);   // M2-STG-00e
   const ox = (cssW - V.w * s) / 2 - V.x * s;
@@ -10,7 +62,7 @@ function getCamera() {
 // M2-ENG-01ag: START_STOCKS lives in src/data/const.js
 const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
 // M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js
-const STAGE_KEYS = Object.keys(STAGES);
+const STAGE_KEYS = Object.keys(STAGES).filter(k => !STAGES[k].solo);   // the stages a match can be played on; the others belong to a solo mode
 let currentStage = 'battlefield';
 // M2-ENG-01ac: arenaForm and arenaWarn live in src/sim/stage.js
 // Main stage body: a solid block from the top surface down to y + depth. Its sides are walls, its bottom a ceiling.
@@ -201,51 +253,7 @@ function updateArms(p) {
   if (!p.arm) p.arm = { nS: tg.nS, nE: tg.nE, fS: tg.fS, fE: tg.fE };
   for (const key of ['nS', 'nE', 'fS', 'fE']) p.arm[key] += (tg[key] - p.arm[key]) * k;
   p.arm.nE = clampE(p.arm.nE); p.arm.fE = clampE(p.arm.fE);
-  if (p.s.weapon) { const q = kitPose(p), w = q && q.w !== undefined ? q.w : p.s.weapon.rest || 0; p.wa = p.wa === undefined ? w : p.wa + (w - p.wa) * k; }   // M2-ENG-09: the weapon's angle off the forearm, eased like the arm
+  if (p.s.weapon) { const q = kitPose(p) || (p.action && p.action.type === 'taunt' ? poseAt(p.action.poses || actionData(p, 'taunt').poses, p.action.t) : null), w = q && q.w !== undefined ? q.w : p.s.weapon.rest || 0; p.wa = p.wa === undefined ? w : p.wa + (w - p.wa) * k; }   // M2-ENG-09: the weapon's angle off the forearm, eased like the arm
 }
 
 // Joint positions in facing-local space relative to the shoulder.
-function armJoints(S, E) {
-  const s = S * Math.PI / 180, e = (S + clampE(E)) * Math.PI / 180;
-  const ex = UPPER_ARM * Math.sin(s), ey = UPPER_ARM * Math.cos(s);
-  return { ex, ey, hx: ex + FOREARM * Math.sin(e), hy: ey + FOREARM * Math.cos(e) };
-}
-
-function shade(hex, f) {
-  const n = parseInt(hex.slice(1), 16);
-  const c = v => Math.round(v * f).toString(16).padStart(2, '0');
-  return '#' + c((n >> 16) & 255) + c((n >> 8) & 255) + c(n & 255);
-}
-
-function drawArm(shoulderY, S, E, color, joints) {
-  const j = armJoints(S, E);
-  ctx.strokeStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(0, shoulderY);
-  ctx.lineTo(j.ex, shoulderY + j.ey);
-  ctx.lineTo(j.hx, shoulderY + j.hy);
-  ctx.stroke();
-  if (joints) {
-    ctx.fillStyle = '#ff0';
-    for (const [x, y] of [[0, 0], [j.ex, j.ey], [j.hx, j.hy]]) { ctx.beginPath(); ctx.arc(x, shoulderY + y, 2.5, 0, Math.PI * 2); ctx.fill(); }
-  }
-}
-
-// ---------- Articulated legs (hip -> knee -> foot) ----------
-// Angles in degrees, facing-local, y down. H: hip angle, 0 = straight down, + = forward.
-// K: knee bend, 0 = straight, + folds the shin BACK (knees only bend one way). Clamped 0..150.
-// On the ground, feet are planted with 2-bone IK; in the air, legs use fixed FK poses.
-// M2-ENG-01ae: THIGH and SHIN live in src/data/legs.js
-const clampK = k => Math.max(0, Math.min(150, k));
-// M2-ENG-01h: the leg pose data (GROUND_STANCE, AIR_LEGS) lives in src/data/legs.js
-
-// Body tilt (degrees) and head height; shared by the sim (for foot planting) and the renderer.
-// Grounded crouch (hold down, standing still). Used by poses and by hitTest (crouching ducks high attacks).
-function isCrouched(p) {
-  return p.onGround && !p.attackFrame && !p.action && !p.shielding && !p.hitstun && !!(p.input && p.input.down) && Math.abs(p.vx) < 1.5;
-}
-function isCrawling(p) { return p.onGround && p.crouching && p.crouchT > SQUAT_FRAMES && !!p.s && p.s.crawl > 0 && Math.abs(p.vx) > 0.1 && !p.attackFrame && !p.action && !p.hitstun; }   // M2-MECH-01c (exact name): deriveState's 'crawl' condition, live within the update
-// Low profile: crouching or sliding. High attacks (the haymaker) pass over it.
-function isLowProfile(p) {
-  return p.onGround && (p.crouching || isCrouched(p) || !!(p.action && p.action.type === 'slide'));
-}

@@ -6,6 +6,7 @@
 //   deck(b, w, depth, i) / plat(b, w, q, i)   the solid stage body and a soft platform, with their top centre at (0, 0, 0)
 //   water, shafts, glows, motes   a water plane, light shafts, lamps and drifting particles (all optional)
 import { matPlace, matMul, linColor, mixColor, ANIM } from './mesh.js';
+import { lavaLevel } from '../sim/stage.js';
 
 const SC = { front: 14, back: -170, soft: -96, glow: (c, k) => linColor(c).map(v => v * k), wave: (t, period, ph) => Math.sin(t / period * Math.PI * 2 + (ph || 0)) };
 // The rough underside of a floating stage: lumps of rock that shrink as they go down.
@@ -310,6 +311,87 @@ export const SCENES = {
       { add: true, build: b => b.box(0, 0, 0, 260, 1.6, 1.6, '#9fc4ff', { e: 0.5 }), at: t => Array.from({ length: 26 }, (_, i) => matPlace(1500 - (t * (1500 + scHash(i) * 1600) + scHash(i + 40) * 3000) % 3000, -210 + scHash(i + 80) * 560, -190 - scHash(i + 120) * 420)) },   // rushing air
     ],
     motes: r => Array.from({ length: 46 }, () => ({ p: [r.range(-400, 1500), r.range(-220, 60), r.range(-160, 40)], v: [-760, 40, 0], life: r.range(1.2, 2.4), ph: r.rnd(), size: r.range(2, 4), sway: 8, col: '#ffb36a', i: 0.9 })), moteGlow: true,
+  },
+  // Lava Temple (M2-STG-09): a basalt altar in the throat of a volcano, stepped temples on the far shore. The lava lake lies deep below and, with hazards on, climbs exactly as high as the sim says (lavaLevel).
+  lavatemple: {
+    look: f => { const up = f.hazards ? Math.max(0, 1 + Math.min(0, lavaLevel(f.mf)) / 640) : 0; return { zenith: linColor('#150a1c'), mid: linColor('#4a1230'), horizon: mixColor('#e2491f', '#ff8a2e', up), below: linColor('#8a2410'), sun: [0.35, 0.62, 0.5], sunCol: SC.glow('#ffc49a', 1.25), ambTop: SC.glow('#7a5fb0', 0.5), ambBot: SC.glow('#ff6a2a', 0.75 + up * 0.7), fog: 0.00016, stars: 0.35, clouds: 0.5, exposure: 0.98, disc3: [-0.1, 0.05, -1], disc: 2, bloom: 0.95, glowFrom: 0.8, heat: 0.45 + up * 0.75, grade: { lift: [0.05, 0, 0.07], gain: [1.08, 0.98, 0.92], con: 1.07, sat: 1.1 } }; },
+    build(b) {
+      for (let i = 0; i < 26; i++) { const a = Math.PI * (0.03 + 0.94 * i / 25), R = b.range(3300, 3900), h = b.range(900, 2100); b.cyl(Math.cos(a) * R, -700, -Math.sin(a) * R - 500, b.range(620, 900), b.range(160, 380), h, 7, b.pick(['#3a1f2e', '#452433', '#2f1a28']), { ry: i }); }   // the crater wall
+      const temple = (x, z, s, col) => b.at(x, -640, z, { s }, () => { for (let k = 0; k < 6; k++) { b.box(0, k * 90, 0, 620 - k * 92, 90, 460 - k * 66, mixColor(col, '#000000', k % 2 ? 0.16 : 0)); b.box(0, k * 90 + 70, (460 - k * 66) / 2 + 1, 560 - k * 92, 7, 3, '#ff8a2e', { e: 1.4 }); } b.box(0, 0, 240, 130, 520, 60, '#5a3440', { taper: 0.9, rx: -0.42 }); b.box(0, 540, 0, 120, 100, 90, col); b.box(0, 560, 46, 44, 62, 4, '#ffb52e', { e: 2.4 }); b.box(0, 640, 0, 150, 24, 120, '#6b3f49'); });
+      temple(-1150, -1500, 1.15, '#54303c'); temple(1250, -1750, 1.35, '#4a2b3a'); temple(60, -2700, 1.9, '#3f2434');
+      for (const [x, z, h] of [[-640, -620, 700], [-820, -480, 560], [700, -640, 760], [880, -460, 520], [-300, -1100, 480], [360, -1200, 520]]) { b.cyl(x, -640, z, 62, 40, h, 6, '#3d2230', { ry: x }); b.cyl(x, -640 + h, z, 46, 34, 40, 6, '#5a3440'); b.ball(x, -640 + h + 62, z, 26, '#ffb35c', { n: 6, jit: 0.4, e: 3.2 }); }   // fire bowls on stone needles
+      for (const s of [-1, 1]) for (let i = 0; i < 9; i++) b.bar([s * (560 + i * 52), 520 - Math.pow((i - 4) / 4, 2) * -70, -700], [s * (560 + (i + 1) * 52), 520 - Math.pow((i - 3) / 4, 2) * -70, -700], 10, '#2a1a26');   // chains
+    },
+    deck(b, w, depth) {
+      const zc = (SC.front + SC.back) / 2, d = SC.front - SC.back, n = Math.round(w / 86); for (let i = 0; i < n; i++) for (let k = 0; k < 2; k++) b.box(-w / 2 + (i + 0.5) * w / n, -22, SC.back + d * (k + 0.5) / 2, w / n - 2, 22 - b.range(0, 0.8), d / 2 - 2, mixColor('#6d5563', '#4d3a48', b.rnd()));
+      b.box(0, 0.05, SC.front - 8, w - 26, 0.6, 5, '#ffb52e', { e: 0.9 }); for (let i = 0; i < 7; i++) { const x = (i - 3) * w / 7.6; b.box(x, -78, SC.front + 0.5, 34, 34, 2, '#3a2733'); b.box(x, -72, SC.front + 2, 22, 5, 2, '#ff7a24', { e: 2 }); b.box(x, -60, SC.front + 2, 5, 12, 2, '#ff7a24', { e: 2 }); b.box(x + (i % 2 ? 8 : -8), -60, SC.front + 2, 4, 8, 2, '#ff7a24', { e: 2 }); }   // carved signs that glow
+      b.box(0, -depth, zc, w, depth - 22, d - 6, '#543f4d'); let y = -depth; [0.92, 0.8, 0.66, 0.6, 0.7].forEach((k, i) => { b.box(0, y - 104, zc - 6, w * k, 104, d - 14 - i * 6, i % 2 ? '#3f2b39' : '#493343'); b.box(0, y - 8, SC.front - 9 - i * 3, w * k - 14, 4, 3, '#ff7a24', { e: 0.8 }); y -= 104; });
+    },
+    plat(b, w, q, i) {
+      b.box(0, -14, (SC.front + SC.soft) / 2, w, 14, SC.front - SC.soft, '#6d5563', { top: '#8a6f7e' }); b.box(0, -14, SC.front + 0.6, w - 10, 4, 1.4, '#ffb52e', { e: 0.8 }); b.box(0, -24, (SC.front + SC.soft) / 2, w - 34, 10, 84, '#4d3a48');
+      if (i === 1 || i === 2) { b.box(0, -34, -30, 52, 12, 52, '#5f4856'); for (let k = 0; k < 4; k++) b.box(b.range(-1.5, 1.5), -138 + k * 26, -30, 32 - (k % 2) * 3, 25, 38, k % 2 ? '#7a6070' : '#6a5262'); b.box(0, -150, -30, 54, 12, 56, '#5f4856'); b.box(0, -96, -10.4, 12, 12, 1.4, '#ffb52e', { e: 1.2 }); }   // the pillar that carries it
+      else for (const s of [-1, 1]) b.bar([s * (w / 2 - 14), 0, -60], [s * (w / 2 + 60), 460, -340], 5, '#2a1a26');
+    },
+    parts: () => [
+      { build: b => { b.quad([-9000, 0, -8000], [9000, 0, -8000], [9000, 0, 900], [-9000, 0, 900], '#ff5a14', { e: 0.95 }, 'up'); for (let i = 0; i < 90; i++) { const x = b.range(-3400, 3400), z = b.range(-3600, 380), r = b.range(40, 150); b.cyl(x, -2, z, r, r * 0.92, 5, 6 + Math.floor(b.rnd() * 3), b.pick(['#5a1c12', '#4a1610', '#74240f']), { ry: b.rnd() * 6 }); } }, at: (t, f) => matPlace(Math.sin(t * 0.06) * 160, f.hazards ? lavaLevel(f.mf) : -640, Math.cos(t * 0.05) * 90) },   // the lake and its crust
+      { build: b => { for (const s of [-1, 1]) b.bar([s * 9, -60, -10], [-s * 4, -104, -10], 2.6, '#ff7a24', { e: 3 }); b.bar([-10, -110, -10], [8, -132, -10], 2.2, '#ff7a24', { e: 3 }); }, at: (t, f) => [1, 2].filter(i => f.platforms[i] && f.platforms[i].hp < 18 && !f.platforms[i].gone).map(i => matPlace(f.platforms[i].x + f.platforms[i].w / 2 - 800, 150, 0)) },   // cracks
+      { build: b => { for (let i = 0; i < 9; i++) b.box(b.range(-64, 64), 0, b.range(-60, 4), b.range(12, 28), b.range(8, 20), b.range(12, 24), b.pick(['#6a5262', '#7a6070', '#5f4856']), { ry: b.rnd() * 3, rz: b.range(-0.3, 0.3) }); }, at: (t, f) => [1, 2].filter(i => f.platforms[i] && f.platforms[i].gone).map(i => matPlace(f.platforms[i].x + f.platforms[i].w / 2 - 800, 0, -14)) },   // rubble
+    ],
+    glows: () => [{ p: [-700, -560, -900], size: 1500, col: '#ff6a24', i: 0.3 }, { p: [800, -560, -1000], size: 1600, col: '#ff6a24', i: 0.3 }, { p: [0, -600, -500], size: 1300, col: '#ff8a2e', i: 0.25 }],
+    motes: r => Array.from({ length: 80 }, () => ({ p: [r.range(-1100, 1100), r.range(-640, -120), r.range(-800, 60)], v: [6, r.range(50, 120), 0], life: r.range(5, 10), ph: r.rnd(), size: r.range(2.5, 6), sway: 16, col: r.pick(['#ffb35c', '#ff7a24', '#ffd98a']), i: 1.2 })), moteGlow: true,
+  },
+
+  // The Target Test courses (solo, M3-MODE-02): a drafting table come to life: folded paper blocks in front of a blueprint, with a pencil, a ruler and a compass drifting behind them.
+  targets: {
+    look: () => ({ zenith: linColor('#0f2f6e'), mid: linColor('#1a4a9a'), horizon: linColor('#2a64bd'), below: linColor('#123a7a'), sun: [-0.45, 0.7, 0.55], sunCol: SC.glow('#fff4dc', 1.5), ambTop: SC.glow('#a9c6ff', 0.72), ambBot: SC.glow('#5f86d8', 0.5), fog: 0.00005, exposure: 0.86, bloom: 0.45, glowFrom: 1.2, grade: { lift: [0, 0.01, 0.06], gain: [1.02, 1, 0.98], con: 1.05, vig: 0.42 } }),
+    build(b) {
+      b.quad([-9000, -5000, -1000], [9000, -5000, -1000], [9000, 5000, -1000], [-9000, 5000, -1000], '#174a96', { e: 0.18 }, [0, 0, -2000]);
+      for (let i = -44; i <= 44; i++) { const k = i % 5 === 0; b.box(i * 200, -5000, -996, k ? 5 : 2, 10000, 2, '#8fb8ff', { e: k ? 0.42 : 0.16 }); if (i > -25 && i < 25) b.box(0, i * 200, -996, 18000, k ? 5 : 2, 2, '#8fb8ff', { e: k ? 0.42 : 0.16 }); }
+      for (const [x, y, R] of [[-900, 500, 260], [1500, 200, 380], [420, 1100, 300], [2700, 620, 240]]) { b.ring(x, y, -990, R, 6, 3, 48, '#cfe0ff', { e: 0.55 }); b.ring(x, y, -990, R * 0.62, 4, 3, 40, '#cfe0ff', { e: 0.4 }); b.box(x, y - R * 1.25, -990, 3, R * 2.5, 2, '#cfe0ff', { e: 0.4 }); b.box(x, y, -990, R * 2.5, 3, 2, '#cfe0ff', { e: 0.4 }); }
+    },
+    deck(b, w, depth) {
+      const zc = (SC.front + SC.back) / 2, d = SC.front - SC.back, f = SC.front; b.box(0, -depth, zc, w, depth, d, '#c9d9fb', { top: '#ffffff' }); const e = { e: 0.25 }, ink = '#2f6bd6';
+      for (const y of [-3, -depth]) b.box(0, y, f + 0.6, w, 3, 1.4, ink, e); for (const s of [-1, 1]) b.box(s * (w / 2 - 1.5), -depth, f + 0.6, 3, depth, 1.4, ink, e);
+      const n = Math.max(1, Math.round((w + depth) / 34)); for (let i = 1; i < n; i++) { const t = i * (w + depth) / n, x0 = Math.min(w, t) - w / 2, y0 = -Math.max(0, t - w), x1 = Math.max(0, t - depth) - w / 2, y1 = -Math.min(depth, t); if (Math.hypot(x0 - x1, y0 - y1) > 12) b.bar([x0, y0, f + 0.4], [x1, y1, f + 0.4], 1.5, '#8fb0ee'); }   // pencil hatching
+      if (w > 60) for (const s of [-1, 1]) b.box(s * (w / 2 - 16), 0.1, zc + s * 20, 26, 0.6, 60, '#ffd97a', { ry: s * 0.2 });   // strips of tape
+    },
+    plat(b, w) { b.box(0, -7, (SC.front + SC.soft) / 2, w, 7, SC.front - SC.soft, '#ffcf5a', { top: '#ffe9a8' }); b.box(0, -7, SC.front + 0.5, w, 2, 1.4, '#b97f1e'); for (let i = 1; i < Math.round(w / 12); i++) b.box(-w / 2 + i * 12, -0.4, SC.front - 5, 1.2, 0.8, i % 5 ? 8 : 16, '#7a5a1e'); },   // a ruler
+    parts: () => [
+      { build: b => { b.cyl(0, 0, 0, 26, 26, 420, 6, '#ffb52e', { top: '#e8443f' }); b.cyl(0, -70, 0, 4, 26, 70, 6, '#ffe2b8'); b.cyl(0, -84, 0, 0.5, 5, 16, 6, '#1a2247'); b.cyl(0, 420, 0, 27, 27, 26, 6, '#c9d2e8'); b.cyl(0, 446, 0, 25, 25, 40, 6, '#ff7f8f'); }, at: (t, f) => matPlace((f.view.x - 800) * 0.72 - 520, 200 + Math.sin(t * 0.5) * 20, -760, { rz: 0.7 + Math.sin(t * 0.23) * 0.12, ry: t * 0.2 }) },
+      { build: b => { b.box(0, 0, 0, 620, 70, 8, '#d9e6ff', { e: 0.12 }); for (let i = 0; i < 31; i++) b.box(-300 + i * 20, 70 - (i % 5 ? 16 : 30), 5, 2.4, i % 5 ? 16 : 30, 2, '#2f6bd6', { e: 0.2 }); }, at: (t, f) => matPlace((f.view.x - 800) * 0.72 + 640, 420 + Math.sin(t * 0.4 + 2) * 24, -820, { rz: -0.35 + Math.sin(t * 0.19) * 0.1, ry: 0.3 }) },
+      { build: b => { for (const s of [-1, 1]) { b.bar([0, 300, 0], [s * 110, 0, 0], 16, '#c9d2e8'); b.cyl(s * 118, -26, 0, 0.5, 7, 40, 6, s < 0 ? '#1a2247' : '#ffb52e', { rz: s * 0.34 }); } b.cyl(0, 296, -12, 22, 22, 26, 10, '#ffcf5a', { rx: Math.PI / 2 }); b.box(0, 306, 0, 12, 60, 12, '#8f98b8'); }, at: (t, f) => matPlace((f.view.x - 800) * 0.72 + 60 + Math.sin(t * 0.3) * 30, -420, -700, { ry: Math.sin(t * 0.6) * 0.9 }) },
+    ],
+    motes: r => Array.from({ length: 40 }, () => ({ p: [r.range(-900, 2600), r.range(-300, 900), r.range(-600, 20)], v: [6, 4, 0], life: r.range(8, 14), ph: r.rnd(), size: r.range(2, 4), sway: 10, col: '#dfe9ff', i: 0.5 })), moteGlow: true,
+  },
+  // Home-Run Field (solo, M3-MODE-04): a jetty on a lake at sunset, and on the shore a mown field that goes on for as long as the dummy flies. Everything on land comes in tiles laid
+  // out around the camera (f.view.x), each at a fixed place of its own, so it passes by like the real thing.
+  homerun: {
+    look: () => ({ zenith: linColor('#22318c'), mid: linColor('#8f5cae'), horizon: linColor('#ffa764'), below: linColor('#b8a08e'), sun: [-0.42, 0.52, 0.44], sunCol: SC.glow('#ffd3a4', 2.1), ambTop: SC.glow('#8f9be8', 0.62), ambBot: SC.glow('#c98a6a', 0.36), fog: 0.00011, stars: 0.25, clouds: 0.5, exposure: 0.84, disc3: [-0.34, 0.075, -1], disc: 0.9915, discGain: 1.5, rays: 0.25, bloom: 0.75, glowFrom: 0.95, cloudShadow: 0.25, grade: { lift: [0.04, 0, 0.1], gain: [1.05, 1, 0.94], con: 1.05, sat: 1.08 } }),
+    water: { y: -292, build: b => b.field(-8000, 330, -9000, 330, 1, 1, () => -292, () => '#27406f', { k: ANIM.water }) },
+    build(b) {
+      scPeaks(b, 8, -6900, -6400, 900, -320, 500, 1250, '#6a4f8c', null);
+      for (let i = 0; i < 30; i++) { const z = 250 - i * 96, h = b.range(150, 166); b.box(350 + b.range(-12, 8), -300, z, b.range(56, 100), h, 104, b.pick(['#8a7462', '#77645a', '#9a836c']), { taper: 0.84, top: '#6f9a4c' }); }   // the bank
+      for (const [x0, x1, c] of [[340, 440, '#5f9a45'], [440, 690, '#74ad4f']]) b.quad([x0, -130, 900], [x1, -130, 900], [x1, -130, -3000], [x0, -130, -3000], c, {}, 'up');
+      for (const [x, z, s, c] of [[-560, -520, 1, '#e8443f'], [-900, -1250, 1.3, '#f2e7d3'], [60, -1900, 1.2, '#3f8fd0']]) b.at(x, -292, z, { s, ry: x * 0.01 }, () => { b.slab([[-70, 30], [70, 30], [48, 0], [-46, 0]], -20, 20, c, { side: '#5a3a2e' }); b.cyl(4, 30, 0, 3, 2.4, 170, 6, '#5a3a2e'); b.tri([8, 44, 0], [70, 44, 0], [8, 194, 0], '#fff3d6'); b.tri([0, 50, 0], [-44, 50, 0], [0, 172, 0], '#ffd9b0'); });   // sailing boats
+    },
+    deck(b, w, depth, i) {
+      const zc = (SC.front + SC.back) / 2, d = SC.front - SC.back, n = Math.round(w / 24); if (i) { b.box(-w / 2 + 7, -16, zc, 14, 17, d, '#d8cdb8', { top: '#f4efe2' }); return; }   // the field's kerb; the field itself: see parts
+      for (let k = 0; k < n; k++) b.box(-w / 2 + (k + 0.5) * w / n, -11, zc, w / n - 1.8, 11 - b.range(0, 0.9), d, mixColor('#a8703f', '#c9935a', b.rnd()));
+      for (const z of [SC.front - 12, zc, SC.back + 12]) b.box(0, -26, z, w - 6, 15, 13, '#7a4c2c'); b.box(0, 0.02, SC.front - 7, w - 6, 0.6, 5, '#ffd23f', { e: 0.35 });
+      for (const x of [-w / 2 + 16, -w / 6, w / 6, w / 2 - 16]) for (const z of [SC.front - 14, SC.back + 14]) { b.cyl(x, -330, z, 9, 8, 306, 8, '#6b4226'); b.cyl(x, -120, z, 10.5, 10.5, 12, 8, '#d9c08a'); }
+      for (const x of [-w / 3 - 2, 0, w / 3 + 2]) for (const s of [-1, 1]) b.bar([x - s * w / 7, -34, SC.front - 13], [x + s * w / 7, -depth + 4, SC.front - 13], 7, '#7a4c2c'); b.box(0, -depth - 4, SC.front - 13, w - 24, 9, 9, '#7a4c2c');
+      for (const x of [-w / 2 + 20, w / 2 - 20]) { b.cyl(x, 0, SC.back + 12, 4, 3.4, 96, 7, '#4b3c3a'); b.ball(x, 104, SC.back + 12, 10, '#ffe2a6', { n: 8, e: 3 }); }
+    },
+    plat(b, w) { b.box(0, -12, -41, w, 12, 110, '#a8703f', { top: '#c9935a' }); },
+    parts: () => { const tiles = (size, from, reach, fn) => (t, f) => { const v = f.view.x - 800, a = Math.max(0, Math.floor((v - reach - from) / size)), n = Math.ceil((v + reach - from) / size) - a, out = []; for (let i = 0; i < n; i++) out.push(fn(from + (a + i) * size, a + i, t)); return out.length ? out : null; }; return [
+      { build: b => { for (const [x0, x1, c] of [[0, 250, '#5f9a45'], [250, 500, '#74ad4f']]) b.quad([x0, -130, 900], [x1, -130, 900], [x1, -130, -3000], [x0, -130, -3000], c, {}, 'up'); b.box(0, -130, -70, 5, 0.8, 290, '#f4f7ff', { e: 0.25 }); }, at: tiles(500, 690, 3400, x => matPlace(x, 0, 0)) },   // mown stripes, a line every 50 m
+      { build: b => { b.quad([0, -133, -2900], [3000, -133, -2900], [3000, -60, -15000], [0, -60, -15000], '#4f8a4a', {}, 'up'); for (let i = 0; i < 9; i++) b.ball(170 + i * 330 + b.range(-90, 90), -170, b.range(-7000, -5200), b.range(300, 620), b.pick(['#4a7f52', '#5a8f56', '#476f5c']), { n: 9, sy: b.range(0.4, 0.75), jit: 0.1, shade: '#3b5a58' }); }, at: tiles(3000, 330, 9000, x => matPlace(x, 0, 0)) },   // the far land
+      { build: b => { for (let i = 0; i < 5; i++) { const x = 90 + i * 170 + b.range(-50, 50), z = b.range(-2300, -820); scTree(b, x, -132, z, b.range(150, 270), '#5a3f30', b.pick(['#4f8a48', '#5f9a4c', '#c77f4a', '#417a4c']), '#2c5640'); } }, at: tiles(900, 420, 4200, (x, i) => matPlace(x, 0, -120 * scHash(i), { s: [scHash(i + 5) < 0.5 ? 1 : -1, 1, 1] })) },
+      { build: b => { for (let i = 0; i < 6; i++) b.box(i * 100, -130, -420, 8, 46, 8, '#f4efe2'); for (const y of [-106, -90]) b.box(250, y, -420, 508, 6, 4, '#f4efe2'); for (let i = 0; i < 6; i++) b.tri([i * 100 + 6, -84, -416], [i * 100 + 60, -90, -416], [i * 100 + 6, -100, -416], ['#e8443f', '#ffd23f', '#2de2ff'][i % 3], { k: ANIM.sway, a: 3, e: 0.15 }); }, at: tiles(600, 420, 2600, x => matPlace(x, 0, 0)) },   // the fence and its pennants
+      { build: b => { scLattice(b, [0, -130, -560], [0, 470, -560], 26, 5, '#3f4468', 11); b.box(0, 470, -556, 150, 74, 14, '#2f3456'); for (let i = 0; i < 4; i++) for (let k = 0; k < 2; k++) b.cyl(-54 + i * 36, 488 + k * 34, -546, 13, 13, 5, 9, '#fff6d8', { rx: Math.PI / 2, e: 4.5 }); }, at: tiles(1400, 760, 3200, x => matPlace(x, 0, 0)) },   // floodlights
+      { add: true, build: b => { b.quad([-60, 500, -540], [60, 500, -540], [330, -128, -60], [-330, -128, -60], '#ffe9b8', { e: 0.05 }); b.quad([-60, 500, -540], [60, 500, -540], [230, -128, -260], [-230, -128, -260], '#ffe9b8', { e: 0.05 }); }, at: tiles(1400, 760, 3200, x => matPlace(x, 0, 0)) },
+    ]; },
+    motes: r => Array.from({ length: 40 }, () => ({ p: [r.range(-900, 1200), r.range(-280, 240), r.range(-700, 30)], v: [9, 6, 0], life: r.range(6, 12), ph: r.rnd(), size: r.range(3, 6), sway: 16, col: '#ffe08a', i: 0.8 })), moteGlow: true,
   },
 };
 // The hanging rock under a round island: rings of blocks narrowing downwards.

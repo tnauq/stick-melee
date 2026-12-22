@@ -142,7 +142,7 @@ export const SPECIALS = {
       let [dx, dy] = aim16(p.input ? p.input.stickX : 0, p.input ? p.input.stickY : 0);
       if (p.onGround && dy > 0) { dy = 0; dx = dx || p.facing; }   // into the floor = along it
       p.sp = { dx, dy, tilt: Math.atan2(dx, -dy) * 180 / Math.PI }; if (Math.abs(dx) > 0.01) p.facing = Math.sign(dx); if (dy < 0) p.onGround = false;
-      S.emit('fx', 'ring', p.x, p.y - 18, { dur: 16, color: '#fff6a8', r: 60 }); S.emit('shake', 3); S.emit('sfx', 'jump');
+      S.emit('fx', 'ring', p.x, p.y - 18, { dur: 16, color: '#fff6a8', r: 60 }); S.emit('shake', 3); S.emit('sfx', 'jump', p.fighter, true);
     }
     if (f >= L.at && f < L.at + L.frames && p.sp) { p.vx = p.sp.dx * L.speed; p.vy = p.sp.dy * L.speed; p.noGrav = !p.onGround; S.emit('particles', p.x, p.y - 10, 2, 0, ['#fff6a8', '#8fe9ff', '#fff']); }
     else if (f === L.at + L.frames && p.sp) { p.vx = p.sp.dx * L.speed * 0.35; p.vy = p.sp.dy * L.speed * 0.35; p.sp = null; }

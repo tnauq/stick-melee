@@ -1,10 +1,67 @@
+function chargeStoreStart(p, type) {   // M2-MECH-04a (exact name): after startAttack: a charge-storing special fires a stored charge, else (on the ground) charges from its chargeFrame
+  const d = p.attackType === type ? atkData(p) : null, C = d && d.charge;
+  if (!C || !C.store) return;
+  if ((p.storedCharge || 0) > 0) { p.chargeMult = 1 + CHARGE_BONUS * Math.min(p.storedCharge, C.max) / C.max; p.attackFrame = d.chargeFrame; p.storedCharge = 0; }
+  else if (p.onGround) p.chargeStore = true;
+}
+function endAttack(p) { if (p.attackType) { const B = specialOf(p); if (B && B.onEnd) B.onEnd(p, simApi); } p.sp = null; p.variant = null; p.chargeStore = false; p.attackFrame = 0; p.attackType = null; p.attackAir = false; p.heavy = false; p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }   // M1-ENG-02c: the attack family's exit (exact name)
+// M2-ENG-01y: DASH_ATK_SPEED lives in src/data/const.js
+function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); }
+function runs(p) { return Math.abs(p.vx) > Math.min(DASH_ATK_SPEED, p.s.dash * 0.75); }   // (exact name) fast enough for a dash attack; Brick runs at 5.7, so the fixed 6.5 kept him from ever doing one
+function chooseAttack(p, inp, kind, heavy) {
+  const mx = inp.move;
+  const side = mx !== 0 && !inp.up && !inp.down;
+  if (kind === 'B') {
+    const L = (p.pending && p.pending.lock) || { up: inp.up, down: inp.down, move: mx };   // M1-ATK-12: press-frame direction
+    if (L.up) return ['uspecial', heavy];
+    if (L.down) return ['dspecial', heavy];
+    if (L.move) { p.facing = Math.sign(L.move); return ['sspecial', heavy]; } // side-B can turn you around
+    return ['nspecial', heavy];
+  }
+  if (!p.onGround) {
+    if (mx && Math.sign(mx) !== p.facing && !inp.up && !inp.down) return ['bair', heavy];
+    if (inp.down) return ['dair', heavy];
+    if (inp.up) return ['uair', heavy];
+    return [mx ? 'fair' : 'nair', heavy];
+  }
+  if (p.pending && p.pending.jcUp) return ['usmash', false];   // M1-ATK-03: up + A during jumpsquat = JC up-smash
+  const fwd = inp.analog && mx && Math.abs(inp.stickY) <= Math.abs(inp.stickX) * 1.2, up = inp.up && !fwd, down = inp.down && !fwd;   // M2-FTR-STICK: a stick within 50 degrees of level is forward (Melee); its height angles the move
+  if (heavy) {                         // smashes
+    if (up) return ['usmash', false];
+    if (down) return ['dsmash', false];
+    if (mx) p.facing = Math.sign(mx);
+    return ['fsmash', false];
+  }
+  if (p.pending && p.pending.flick) {
+    if (up) return ['usmash', false];
+    if (down) return ['dsmash', false];
+    if (mx) { p.facing = Math.sign(mx); return ['fsmash', false]; }
+  }
+  if (runs(p) || (p.pending && p.pending.dash)) return ['dashatk', false];
+  if (up) return ['utilt', false];
+  if (down) return ['dtilt', false];
+  if (mx) return ['ftilt', false];
+  return ['jab', false];
+}
+
+function jabEnd(p) { return p.s.jabEnd || JAB_END[p.fighter]; }   // M2-ENG-02: the kit names its jab finisher; JAB_END holds the first three
+function airJumpVel(p) {   // M1-MOV-13: s.airJumpHeights[i] = rise (units) of the i-th air jump; fighters without it keep s.dj
+  const h = p.s.airJumpHeights;
+  if (!h || !h.length) return p.s.dj;
+  const i = Math.max(0, Math.min(h.length - 1, p.s.airJumps - p.jumps)), g = p.s.gravity;
+  return -(g / 2 + Math.sqrt(g * g / 4 + 2 * g * h[i]));   // rise exactly h under the sim's "vy += g, then y += vy"
+}
 function featherJump(p) { const h = heldItem(p); if (!h || !(ITEM_KINDS[h.type] || {}).jumps || !(h.n > 0) || p.helpless || p.hitstun > 0) return false; h.n--; p.jumps = 1; if (h.n <= 0) items = items.filter(o => o !== h); emit('fx', 'ring', p.x, p.y + 30, { dur: 12, color: '#fff', r: 26 }); return true; }   // (exact name) M2-ITM-16: one of the held feather's jumps, once the fighter's own are gone
-function airJump(p) { p.djRise = true; emit('sfx', 'jump'); p.vy = airJumpVel(p); p.jumps--; p.fastFalling = false; }
+function hitSound(a, opts) {   // M3-AUD-01 (exact name): a held tool, an electric move, else the attacker's own way of hitting; a shot has none
+  if (opts.electric || opts.effect === 'electric') return 'zap'; if (!a.attackType || !a.s) return undefined; const m = ownMove(a), T = m && m.tool; return T ? { bat: 'slab', neon: 'zap' }[T] || 'snap' : voiceOf(a.fighter).hit;
+}
+function airJump(p) { p.djRise = true; emit('sfx', 'jump', p.fighter, true); p.vy = airJumpVel(p); p.jumps--; p.fastFalling = false; }
 function wallJump(p) {
-  emit('sfx', 'jump'); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
+  emit('sfx', 'jump', p.fighter, true); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
   p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
 }
 function controlPlayer(p, inp) {
+  if (rules.special && gameMode === 'versus' && hasSpecial(rules, 'button')) Object.assign(inp, { specialPressed: false, specialHeld: false, shield: false, shieldPressed: false, grabPressed: false, cstick: null });   // M3-MODE-07: only the stick, the jump and A
   if (p.action && p.action.type === 'respawn' && (Math.abs(inp.stickX) > 0.3 || Math.abs(inp.stickY) > 0.3 || inp.jumpPressed || inp.attackPressed || inp.specialPressed || inp.shieldPressed || inp.grabPressed || inp.cstick)) p.action = null;   // M1-HIT-08: any input leaves the platform and then acts below
   // Windows that must register even while stunned: tech (shield before landing in tumble) and L-cancel.
   if (inp.shieldPressed) { p.techT = TECH_WINDOW; p.lcancelT = LCANCEL_WINDOW; }
@@ -200,7 +257,7 @@ function controlPlayer(p, inp) {
     p.jumpsquat++;
     if (p.jumpsquat >= p.s.jumpsquat + 2) {
       const full = p.squatHeld;
-      emit('sfx', 'jump');
+      emit('sfx', 'jump', p.fighter);
       p.vy = full ? p.s.full : p.s.short;
       p.onGround = false;
       p.jumps = p.s.airJumps;

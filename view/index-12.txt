@@ -1,3 +1,41 @@
+function clankCheck() {
+  for (let i = 0; i < players.length; i++) {
+    for (let j = i + 1; j < players.length; j++) {
+      const a = players[i], b = players[j]; if (allied(i, j)) continue;
+      const getBoxes = (q) => {
+        if (!(q.stocks > 0 && q.hitstop === 0 && q.onGround && !q.attackAir && q.attackType)) return [];
+        const hbs = activeHitboxes(q), defs = moveBoxes(q);
+        return hbs.map(box => {
+          const data = atkData(q, defs[box.k]);
+          if (data.grab || defs[box.k].noHit) return null;
+          return Object.assign({}, box, { dmg: data.dmg || 0 });
+        }).filter(Boolean);
+      };
+      const boxesA = getBoxes(a), boxesB = getBoxes(b);
+      let da = -1, db = -1, overlapped = false;
+      for (const b1 of boxesA) for (const b2 of boxesB) {
+        if (Math.hypot(b1.x - b2.x, b1.y - b2.y) < b1.r + b2.r) {
+          overlapped = true;
+          da = Math.max(da, b1.dmg);
+          db = Math.max(db, b2.dmg);
+        }
+      }
+      if (!overlapped) continue;
+      const lag = hitlagFrames(Math.max(da, db));
+      if (da <= db + CLANK_RANGE) {
+        startAction(a, 'rebound', { dur: Math.ceil(0.559 * (da + 10)) });
+        a.hitstop = lag; a.vx = 0;
+      }
+      if (db <= da + CLANK_RANGE) {
+        startAction(b, 'rebound', { dur: Math.ceil(0.559 * (db + 10)) });
+        b.hitstop = lag; b.vx = 0;
+      }
+      emit('sfx', 'block');
+      emit('particles', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20, 6, 0, ['#fff', '#ffe066']);
+      emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20);   // M3-ART-02a
+    }
+  }
+}
 function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
   if ((STAGES[currentStage] || {}).cycle && arenaForm(matchFrames) !== stageForm) { platforms = getPlatforms(); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
   platforms.forEach((q, i) => {
@@ -35,11 +73,38 @@ function hazardHits() {   // M2-STG-06b (exact name): the wrecking ball hits eve
   players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.hitstun > 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(b.x, b.y, b.r, hurtCapsule(op))) return;
     queueHit(projHitter({ owner: -1, x: b.x, y: b.y, vx: op.x - b.x }), op, B.dmg, B.bkb, B.angle, B.kbg); });
 }
+function lavaOn() { return currentStage === 'lavatemple' && (solo ? !!SOLO_MODES[solo.key].hazards : settings.hazards === true); }
+function lavaClock(mf) { return Math.floor(mf * ((solo && solo.S.lava) || 1)); }   // an event may make it rise more often
+function lavaTop(mf = matchFrames) { return lavaOn() ? platforms[0].y - lavaLevel(lavaClock(mf)) : 1e6; }   // M2-STG-09 (exact name): the lava's surface in the world; far below without the hazard
+function lavaHits() {   // M2-STG-09 (exact name): the lava burns whoever stands in it and throws them straight up, always equally hard: it never takes a stock by itself
+  const y = lavaTop(), L = STAGES.lavatemple.lava; if (y > 1e5) return;
+  players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.lavaT > matchFrames || op.invincible > 0 || isIntangible(op) || (op.action && /grabbed|respawn/.test(op.action.type)) || op.y + 40 < y + 3) return;
+    op.lavaT = matchFrames + L.again; endLedge(op); queueHit(projHitter({ owner: -1, x: op.x, y: y + 30, vx: 0 }), op, L.dmg, 0, 90, 100, { setKB: L.kb, poke: true }); });
+}
+function pillarBox(i) { const q = STAGES.lavatemple.pillars[i], s = platforms[1 + q.plat]; return { x: s.x + s.w / 2 - q.w / 2, y: s.y0 + 12, w: q.w, h: platforms[0].y - s.y0 - 12 }; }   // (exact name) the stone under side platform i
+function stepPillars() {   // M2-STG-09 (exact name): attacks wear the two pillars down; a broken one drops its platform for 20 seconds. The state sits on the platform (hp, gone), so snapshots carry it
+  if (!lavaOn()) return;
+  STAGES.lavatemple.pillars.forEach((P, i) => { const s = platforms[1 + P.plat], B = pillarBox(i); if (s.gone) { if (matchFrames >= s.gone) { s.gone = 0; s.hp = P.hp; s.y = s.y0; emit('fx', 'ring', B.x + B.w / 2, B.y + B.h, { dur: 20, color: '#ffd23f', r: 60 }); } return; }
+    if (s.hp === undefined) s.hp = P.hp; const key = 'pillar' + i;
+    players.forEach(p => { const S = p.hitSnap; if (!S || s.gone || (p.hitLog && p.hitLog[key])) return; const n = S.list.findIndex(h => Math.hypot(h.x - Math.max(B.x, Math.min(B.x + B.w, h.x)), h.y - Math.max(B.y, Math.min(B.y + B.h, h.y))) < h.r); if (n < 0) return;
+      p.hitLog = Object.assign(p.hitLog || {}, { [key]: true }); s.hp -= S.ahs[n].dmg; emit('fx', 'clank', B.x + B.w / 2, S.list[n].y); emit('sfx', 'block'); if (s.hp > 0) return;
+      s.gone = matchFrames + P.back; s.y = 1e5; players.forEach(q => { if (q.onPlat === 1 + P.plat) q.onPlat = -1; }); for (const k of [0.2, 0.5, 0.8]) emit('fx', 'boom', B.x + B.w / 2, B.y + B.h * k, { dur: 22, color: '#ffb35c', r: 46 }); emit('shake', 10); emit('sfx', 'boom'); }); });
+}
+function cpuLava(c, M, inp) {   // M2-STG-09 (exact name): a CPU goes up to a platform that stays dry before the lava arrives; true = this update is spent on it
+  if (lavaTop(matchFrames + 100) > 1e5 || c.ledge || c.hitstun > 0 || c.hitstop > 0 || c.attackFrame > 0) return false; const hot = Math.min(lavaTop(), lavaTop(matchFrames + 60), lavaTop(matchFrames + 100)), feet = c.y + 40, dry = platforms.filter(q => !q.gone && q.y < hot - 8);
+  if (c.onGround ? feet < hot - 6 : dry.some(q => q.y >= feet - 4 && c.x > q.x + 12 && c.x < q.x + q.w - 12)) return false;   // stands dry, or will land dry
+  const cost = q => Math.abs(q.x + q.w / 2 - c.x) + Math.max(0, feet - q.y) * 0.7, up = dry.sort((a, b) => cost(a) - cost(b))[0]; if (!up) return false;
+  const dx = up.x + up.w / 2 - c.x, over = Math.abs(dx) < up.w / 2 - 22; if (M.jumpHold > 0) { M.jumpHold--; inp.jump = true; } cpuStick(inp, over ? Math.sign(dx) * (c.onGround || Math.abs(dx) < 12 ? 0 : 0.4) : Math.sign(dx), 0);
+  if (c.onGround) { if (over && c.jumpsquat === 0 && !c.action) { inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 14; } }
+  else if (feet > up.y - 6 && c.vy > -1.5) { if (c.jumps > 0) { inp.jump = inp.jumpPressed = true; } else if (!c.helpless && feet > hot - 70) { cpuStick(inp, Math.sign(dx) * (over ? 0.3 : 1), -1); inp.specialPressed = true; } }
+  return true;
+}
 function drainTouch(p) { if (p.pending) { touch.attackQueued = 0; touch.specialQueued = 0; } else { touch.attackQueued = Math.max(0, +touch.attackQueued - 1); touch.specialQueued = Math.max(0, +touch.specialQueued - 1); } }
 function stepSlots() {   // M3-ENG-01 (exact name): everybody of a line-up who is still in acts, in slot order
   players.forEach((p, i) => {
     const seat = lineup.seats[i]; if (p.stocks <= 0) { if (seat && lineup.teams) { sampleP1Input(p, i, seat); if (p.input.attackPressed && matchFrames > p.outAt + 30) shareStock(p); } return; }
     if (seat) { sampleP1Input(p, i, seat); controlPlayer(p, p.input); if (seat.touch) drainTouch(p); return; }
+    if (slotOf(p).idle || slotOf(p).guard) { p.input = cpuBlankInput(); if (slotOf(p).guard && p.onGround && (matchFrames + i * 37) % 130 < 96 && p.shieldHP > 20) p.input.shield = p.input.shieldPressed = true; controlPlayer(p, p.input); return; }   // the straw dummy; an event's opponent that only shields
     thinking = p; cpuThink(p, cpuTarget(p)); if (cpuEnabled) controlPlayer(p, p.input); thinking = null;
   });
 }
@@ -52,6 +117,16 @@ function leaveMatch(p) {   // M3-ENG-01 (exact name): the last stock is gone and
   endAttack(p); endShield(p); endLedge(p); endHitstun(p); p.action = null; p.pending = null; p.hitstop = 0; p.hitSnap = null; p.jumpsquat = 0; p.onGround = false; p.onPlat = -1;
   p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.outAt = matchFrames;
 }
+const soloApi = {   // (exact name) what a solo mode may use (src/modes/solo.js)
+  get players() { return players; }, get platforms() { return platforms; }, get stage() { return STAGES[currentStage]; }, get matchFrames() { return matchFrames; }, keys: FIGHTER_KEYS, emit, spawnItem, add: addOverride,
+  rnd: () => cpuRng[0](),   // slot 1 is a person, so its numbers are free; seeded and part of every snapshot
+  enter(p, x, y) { respawn(p); p.stocks = 1; p.hp = 0; p.outAt = undefined; if (x !== undefined) { p.action = null; p.invincible = 0; p.x = x; p.y = y; } },
+  back: p => respawn(p), slot: slotOf, leave(p) { p.stocks = 0; leaveMatch(p); }, own(p, key) { p.overs = []; setFighter(p, key); }, level(p, n) { p.lv = n; }
+};
+function stepSolo() {   // (exact name) after the hits of every update
+  if (matchState !== 'playing') return; SOLO_MODES[solo.key].step(solo.S, soloApi); if (solo.S.done) { matchState = 'gameOver'; showSolo(); }
+}
+function soloView() { const M = solo && matchState !== 'menu' ? SOLO_MODES[solo.key] : null; return M && M.view ? M.view(solo.S, soloApi) : null; }   // (exact name) a camera of the mode's own, or null
 function simStep() {
   frame++;
   if (suddenDeathMsgT > 0) suddenDeathMsgT--;
@@ -90,6 +165,7 @@ function simStep() {
     if (p.creditT > 0 && --p.creditT === 0) p.lastHitBy = -1; p.groundT = p.onGround && actionable(p) ? (p.groundT || 0) + 1 : 0; if (p.groundT >= KO_CREDIT_GROUND) { p.lastHitBy = -1; p.creditT = 0; }   // M3-STAT-01a
     if (p.overs && p.overs.length) { let gone = false; p.overs.forEach(q => { if (q.t > 0 && --q.t === 0) { q.until = 'now'; gone = true; } }); if (gone) { p.overs = p.overs.filter(q => q.until !== 'now'); setFighter(p, p.fighter); } }   // M2-ENG-05
     if (p.shieldStun > 0) p.shieldStun--;
+    if (p.shielding && p.tally) p.tally.shield++;
     if (p.intangible > 0) p.intangible--;
     if (p.invincible > 0) p.invincible--;
     if (p.techT > 0) p.techT--;
@@ -248,12 +324,12 @@ function simStep() {
     const bz = blastZone();
     if (p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right) {
       koEffects(p); dropOverride(p); items = items.filter(it => it.holder !== p.id);   // M2-ITM-00b: a KO loses the held item
-      if (gameMode !== 'training') {
-        p.stocks--; const koBy = players[p.lastHitBy]; if (p.stats) { if (koBy && koBy !== p && koBy.stats) { koBy.stats.kos++; p.stats.falls++; } else p.stats.sds++; }   // M3-STAT-01a
+      if (gameMode !== 'training' && !solo) {
+        if (rules.mode !== 'time' || suddenDeathOn) p.stocks--; creditKO(p);   // M3-STAT-01a
         p.staleQueue = [];
       }
       p.hp = 0;
-      if (p.stocks > 0 || gameMode === 'training') {
+      if (solo) { creditKO(p); p.staleQueue = []; SOLO_MODES[solo.key].ko(solo.S, soloApi, p); } else if (p.stocks > 0 || gameMode === 'training') {
         respawn(p);
       } else if (lineup) leaveMatch(p);
     }
@@ -286,8 +362,11 @@ function simStep() {
   projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied
   thrownHits();   // M3-ENG-07
   hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits
+  lavaHits();
   for (const e of hitEvents.splice(0)) { applyHit(e.attacker, e.victim, ...e.rest); const o = e.rest[4], B = o && o.move && e.attacker.attackType === o.move && specialOf(e.attacker); if (B && B.onHit) B.onHit(e.attacker, e.victim, atkData(e.attacker), simApi); }   // M1-ATK-10: every hit of this update lands, whatever the slot order
-  if (lineup && matchState === 'playing') {   // M3-ENG-01: the match ends when one side is left
+  if (currentStage === 'lavatemple') players.forEach(p => { if (p.lavaT === matchFrames + STAGES.lavatemple.lava.again && p.hitstun > 18) { p.hitstun = 18; p.jumps = Math.max(p.jumps, Math.min(1, p.s.airJumps)); } });   // M2-STG-09: thrown out of the lava one can act again near the top, with a jump left
+  if (rules.mode === 'stamina' && gameMode === 'versus' && matchState === 'playing') staminaOut();
+  if (solo) stepSolo(); else if (lineup && matchState === 'playing') {   // M3-ENG-01: the match ends when one side is left
     const side = new Set(players.filter(q => q.stocks > 0).map(teamOf)), last = players.filter(q => q.stocks <= 0 && q.outAt === matchFrames);
     if (side.size === 0 && !suddenDeathOn) suddenDeath(last); else if (side.size === 0) { last[0].stocks = 1; matchState = 'gameOver'; showOver(); }
     else if (side.size === 1) { matchState = 'gameOver'; showOver(); }
@@ -297,6 +376,7 @@ function simStep() {
     else if (out === players.length) { players[0].stocks = 1; matchState = 'gameOver'; showOver(); }
     else if (out > 0) { matchState = 'gameOver'; showOver(); }
   }
+  if (gameMode === 'versus' && matchState === 'playing') { if (suddenDeathOn || hasSpecial(rules, 'sudden')) bombRain(); if (!suddenDeathOn && rules.time > 0 && matchFrames >= rules.time * 3600) timeUp(); }   // M3-RULE-02
 
 
 

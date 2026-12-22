@@ -1,3 +1,47 @@
+function armJoints(S, E) {
+  const s = S * Math.PI / 180, e = (S + clampE(E)) * Math.PI / 180;
+  const ex = UPPER_ARM * Math.sin(s), ey = UPPER_ARM * Math.cos(s);
+  return { ex, ey, hx: ex + FOREARM * Math.sin(e), hy: ey + FOREARM * Math.cos(e) };
+}
+
+function shade(hex, f) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = v => Math.round(v * f).toString(16).padStart(2, '0');
+  return '#' + c((n >> 16) & 255) + c((n >> 8) & 255) + c(n & 255);
+}
+
+function drawArm(shoulderY, S, E, color, joints) {
+  const j = armJoints(S, E);
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, shoulderY);
+  ctx.lineTo(j.ex, shoulderY + j.ey);
+  ctx.lineTo(j.hx, shoulderY + j.hy);
+  ctx.stroke();
+  if (joints) {
+    ctx.fillStyle = '#ff0';
+    for (const [x, y] of [[0, 0], [j.ex, j.ey], [j.hx, j.hy]]) { ctx.beginPath(); ctx.arc(x, shoulderY + y, 2.5, 0, Math.PI * 2); ctx.fill(); }
+  }
+}
+
+// ---------- Articulated legs (hip -> knee -> foot) ----------
+// Angles in degrees, facing-local, y down. H: hip angle, 0 = straight down, + = forward.
+// K: knee bend, 0 = straight, + folds the shin BACK (knees only bend one way). Clamped 0..150.
+// On the ground, feet are planted with 2-bone IK; in the air, legs use fixed FK poses.
+// M2-ENG-01ae: THIGH and SHIN live in src/data/legs.js
+const clampK = k => Math.max(0, Math.min(150, k));
+// M2-ENG-01h: the leg pose data (GROUND_STANCE, AIR_LEGS) lives in src/data/legs.js
+
+// Body tilt (degrees) and head height; shared by the sim (for foot planting) and the renderer.
+// Grounded crouch (hold down, standing still). Used by poses and by hitTest (crouching ducks high attacks).
+function isCrouched(p) {
+  return p.onGround && !p.attackFrame && !p.action && !p.shielding && !p.hitstun && !!(p.input && p.input.down) && Math.abs(p.vx) < 1.5;
+}
+function isCrawling(p) { return p.onGround && p.crouching && p.crouchT > SQUAT_FRAMES && !!p.s && p.s.crawl > 0 && Math.abs(p.vx) > 0.1 && !p.attackFrame && !p.action && !p.hitstun; }   // M2-MECH-01c (exact name): deriveState's 'crawl' condition, live within the update
+// Low profile: crouching or sliding. High attacks (the haymaker) pass over it.
+function isLowProfile(p) {
+  return p.onGround && (p.crouching || isCrouched(p) || !!(p.action && p.action.type === 'slide'));
+}
 function bodyPose(p) {
   const t = p.animT;
   let tilt = 0, headY = -50;
@@ -190,8 +234,9 @@ function drawLeg(H, K, color, joints) {
 
 // World positions of both feet (used by tests).
 function feetWorld(p) {
-  if (p.s && p.s.ball) return [[p.leg.nH, p.leg.nK], [p.leg.fH, p.leg.fK]].map(([H, K]) => { const j = legJoints(H, K); return sized(p, ballPoint(p, j.fx, j.fy, p.s.ball.leg)); });
-  const bp = bodyPose(p), leg = p.leg, th = bp.tilt * Math.PI / 180;
+  const leg = p.leg || { nH: 15, nK: 5, fH: -15, fK: 5, drop: 0 };   // standing: a move that is active on the very first update of a match comes before the first pose
+  if (p.s && p.s.ball) return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K]) => { const j = legJoints(H, K); return sized(p, ballPoint(p, j.fx, j.fy, p.s.ball.leg)); });
+  const bp = bodyPose(p), th = bp.tilt * Math.PI / 180;
   return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K]) => {
     const j = legJoints(H, K); const lx = j.fx * p.facing, ly = j.fy;
     return sized(p, { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + leg.drop + lx * Math.sin(th) + ly * Math.cos(th) });
@@ -203,62 +248,3 @@ let debugHitboxes = false;
 function footWorld(p) { return feetWorld(p)[0]; }
 function headWorld(p) { const c = hurtCapsule(p); return { x: c.x2, y: c.y2 }; }   // M2-ENG-02
 // Capsule from the feet midpoint (x1, y1) to the head centre (x2, y2), radius 14. Follows crouch / slide (leg.drop) and body tilt.
-function hurtCapsule(p) {
-  const c = bodyCapsule(p), k = p.s && p.s.scale; if (!k || k === 1) return c; const a = sized(p, { x: c.x1, y: c.y1 }), b = sized(p, { x: c.x2, y: c.y2 }); return { x1: c.feet ? c.x1 : a.x, y1: c.feet ? c.y1 : a.y, x2: b.x, y2: b.y, r: c.r * k };
-}
-function bodyCapsule(p) {   // the capsule at normal size (feetWorld is sized already: `feet`)
-  if (p.s && p.s.ball) { const B = ballBody(p); return { x1: B.x, y1: B.y + 4, x2: B.x, y2: B.y - 4, r: (B.r - 3) * (B.sq < 1 ? B.sq : 1) }; }   // M2-FTR-PUFF: the circle itself
-  const bp = bodyPose(p), th = bp.tilt * Math.PI / 180, drop = p.leg ? p.leg.drop : 0;
-  const ft = p.leg ? feetWorld(p) : [{ x: p.x, y: p.y + 40 }, { x: p.x, y: p.y + 40 }];
-  const o = { x1: (ft[0].x + ft[1].x) / 2, y1: (ft[0].y + ft[1].y) / 2,
-           x2: p.x - bp.headY * Math.sin(th), y2: p.y + drop + bp.headY * Math.cos(th), r: 14 }; if (p.s && p.s.scale) o.feet = true; return o;
-}
-function circleHitsCapsule(cx, cy, cr, c) {
-  const dx = c.x2 - c.x1, dy = c.y2 - c.y1, L2 = dx * dx + dy * dy || 1;
-  const t = Math.max(0, Math.min(1, ((cx - c.x1) * dx + (cy - c.y1) * dy) / L2));
-  const ex = c.x1 + t * dx - cx, ey = c.y1 + t * dy - cy;
-  return ex * ex + ey * ey <= (cr + c.r) * (cr + c.r);
-}
-function capsulesTouch(x1, y1, x2, y2, r, c) {
-  // segment (x1,y1)-(x2,y2) vs capsule c, radius r + c.r
-  const rad = r + c.r;
-  // endpoint checks
-  if (circleHitsCapsule(x1, y1, r, c) || circleHitsCapsule(x2, y2, r, c)) return true;
-  // segment-segment distance
-  const dx1 = x2 - x1, dy1 = y2 - y1, dx2 = c.x2 - c.x1, dy2 = c.y2 - c.y1;
-  const den = dx1 * dy2 - dy1 * dx2;
-  if (Math.abs(den) > 1e-6) {
-    const t = ((c.x1 - x1) * dy2 - (c.y1 - y1) * dx2) / den;
-    const u = ((c.x1 - x1) * dy1 - (c.y1 - y1) * dx1) / den;
-    if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return true; // cross
-  }
-  // min distance between segments
-  function segDist(ax, ay, bx, by, cx, cy, dx, dy) {
-    const ux = bx - ax, uy = by - ay, vx = dx - cx, vy = dy - cy;
-    const wx = ax - cx, wy = ay - cy;
-    const a = ux*ux + uy*uy, b = ux*vx + uy*vy, c = vx*vx + vy*vy, d = ux*wx + uy*wy, e = vx*wx + vy*wy;
-    const den2 = a*c - b*b || 1;
-    let s = (b*e - c*d) / den2, t = (a*e - b*d) / den2;
-    s = Math.max(0, Math.min(1, s)); t = Math.max(0, Math.min(1, t));
-    const px = ax + s*ux - (cx + t*vx), py = ay + s*uy - (cy + t*vy);
-    return px*px + py*py;
-  }
-  return segDist(x1, y1, x2, y2, c.x1, c.y1, c.x2, c.y2) <= rad * rad;
-}
-function drawHurtboxes() {
-  players.forEach(p => {
-    if (p.stocks <= 0) return;
-    const c = hurtCapsule(p);
-    ctx.save(); ctx.globalAlpha = 0.45; ctx.lineCap = 'round';
-    ctx.strokeStyle = isIntangible(p) ? '#3399ff' : '#ffdd33'; ctx.lineWidth = c.r * 2;
-    ctx.beginPath(); ctx.moveTo(c.x1, c.y1); ctx.lineTo(c.x2, c.y2); ctx.stroke();
-    ctx.restore();
-    activeHitboxes(p).forEach(h => {
-      ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = '#ff3333';
-      ctx.beginPath(); ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
-      ctx.restore();
-    });
-  });
-}
-// ---------- Poses for actions (rolls, dodges, grabs, throws, techs, ledge, charging) ----------
-// Returns { arms:{nS,nE,fS,fE}, fk:[nH,nK,fH,fK] | stance:{near,far,drop}, drop, tilt } or null.

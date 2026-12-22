@@ -1,0 +1,46 @@
+import { OVERRIDES } from '../sim/kit.js';
+// Event matches (ROADMAP M3-MODE-06): a fixed set-up with a goal and a way to fail. Interface: see src/modes/solo.js; every event is one of SOLO_MODES under the key ev<number>.
+//   f: the fighter (none = your choice); foes / mates: slots { f, lv, metal, guard (stands and shields), wire }; stage; stocks (yours), foeStocks; time in seconds; hp = your damage at the start
+//   goal: 'ko' (all foes out, inside the time if there is one) | 'survive' (until the time is up; the damage you took is the score) | 'points' (more KOs minus falls than anybody else when time is up)
+//         | 'shields' (break n shields); only = the moves of yours that hurt; tiny, hazards, lava (how many times faster it rises), rain: { every, kinds } = items that fall; mate: the ally may not lose a stock
+// Tiers of five: the next five open when the five before them are done.
+OVERRIDES.metal = { mul: { weight: 2 } };
+const AERIALS = ['nair', 'fair', 'bair', 'uair', 'dair'], TIER = 5, time = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
+const event = (name, words, o) => ({
+  name, words, event: true, f: o.f || null, hazards: !!o.hazards, plates: 1 + (o.mates || []).length + o.foes.length, more: 'low', show: v => (o.goal === 'survive' ? v + '% taken' : o.goal === 'points' ? (50 - v > 0 ? '+' : '') + (50 - v) + ' points' : time(v)), stage: () => o.stage || 'battlefield',
+  slots: (f, alt) => { const team = o.goal === 'points' ? -1 : 0; return [{ f: o.f || f, alt: o.f && o.f !== f ? 0 : alt, cpu: false, team }, ...(o.mates || []).map(q => Object.assign({ team }, q)), ...o.foes.map(q => Object.assign({ team: team < 0 ? -1 : 1 }, q))]; },
+  hurts: o.only ? (a, move) => a.id !== 0 || o.only.includes(move) : null,
+  dress(G, p) { const q = G.slot(p); if (q.metal) { G.add(p, { id: 'event', use: 'metal', until: 'stock' }); p.color = '#c3cbe0'; } if (q.wire) G.add(p, { id: 'event', use: 'cruel', until: 'stock' }); if (o.tiny) G.add(p, { id: 'size', use: 'size:small', until: 'stock' }); },
+  start(S, G) { S.n = 0; S.fell = 0; S.lava = o.lava || 1; G.players.forEach(p => { p.stocks = p.id === 0 ? o.stocks || 1 : o.goal === 'points' ? 99 : o.foeStocks || 1; this.dress(G, p); }); if (o.goal === 'points') G.players[0].stocks = 99; if (o.hp) G.players[0].hp = o.hp; if (o.start) o.start(S, G); },
+  step(S, G) {
+    const me = G.players[0], foes = G.players.filter(p => p.id > (o.mates || []).length), end = o.time && G.matchFrames >= o.time * 60, sum = p => p.stats.kos - p.stats.falls - p.stats.sds; if (o.rain && G.matchFrames % o.rain.every === 0) { const m = G.platforms[0]; G.spawnItem(o.rain.kinds[Math.floor(G.rnd() * o.rain.kinds.length)], m.x + 30 + G.rnd() * (m.w - 60), m.y - 320); }
+    if (o.goal === 'shields') for (const p of foes) { const b = !!(p.action && p.action.type === 'shieldbreak'); if (b && !p.wasBroken) S.n++; p.wasBroken = b; }
+    if (me.stocks <= 0 || S.fail) S.done = { score: null, lost: true }; else if (o.goal === 'shields') { if (S.n >= o.n) S.done = { score: G.matchFrames }; else if (end) S.done = { score: null, lost: true }; }
+    else if (o.goal === 'points') { if (end) S.done = foes.every(p => sum(p) < sum(me)) ? { score: Math.max(0, 50 - sum(me)) } : { score: null, lost: true }; }
+    else if (o.goal === 'survive') { if (end) S.done = { score: Math.round(me.stats.taken) }; } else if (foes.every(p => p.stocks <= 0)) S.done = { score: G.matchFrames }; else if (end) S.done = { score: null, lost: true };
+  },
+  ko(S, G, p) { const mate = p.id > 0 && p.id <= (o.mates || []).length; if (mate) S.fail = true; if (!(o.goal === 'survive' && p.id > 0)) p.stocks--; if (p.stocks > 0) { G.back(p); this.dress(G, p); } else G.leave(p); },
+  rows(S, G) { return [['Time', time(G.matchFrames)], ['Damage given', Math.round(G.players[0].stats.dealt) + '%'], ['Damage taken', Math.round(G.players[0].stats.taken) + '%']]; },
+  hud(S, G) { const left = o.time ? time(o.time * 60 - G.matchFrames) : time(G.matchFrames); return [o.goal === 'shields' ? S.n + ' / ' + o.n : left, G.matchFrames < 300 ? words : o.goal === 'shields' ? left : name]; },
+});
+const cpu = (f, lv, o) => Object.assign({ f, lv }, o);
+export const EVENTS = [
+  event('First Steps', 'Knock Brick out once', { f: 'stick', foes: [cpu('brick', 1)] }),
+  event('Short Hops Only', 'Only your aerials do anything', { foes: [cpu('stick', 3)], only: AERIALS }),
+  event('Ledge Lessons', 'Three of them on the way back: keep them off the stage', { f: 'brick', foes: [cpu('stick', 3), cpu('volt', 3), cpu('blade', 3)], stage: 'fd', time: 60, start(S, G) { const m = G.platforms[0]; G.players.slice(1).forEach((p, i) => { p.x = i === 1 ? m.x - 130 : m.x + m.w + 110 + i * 40; p.y = m.y - 60 - i * 40; p.hp = 60; p.facing = i === 1 ? 1 : -1; }); } }),
+  event('Tech or Die', 'Zip is on you from 50 %: last a minute', { foes: [cpu('zip', 9)], stage: 'fd', goal: 'survive', time: 60, hp: 50, stocks: 1 }),
+  event('Lightning Round', 'Volt against Volt, one stock, one minute', { f: 'volt', foes: [cpu('volt', 5)], stage: 'fd', time: 60 }),
+  event('Bomb Squad', 'Only bombs and mines fall on Crane Yard', { foes: [cpu('stick', 4), cpu('brick', 4), cpu('zip', 4)], stage: 'craneyard', stocks: 2, rain: { every: 80, kinds: ['boombox', 'disco'] } }),
+  event('Star Power', 'A mixtape every ten seconds, three opponents', { foes: [cpu('stick', 6), cpu('blade', 6), cpu('puff', 6)], stocks: 3, rain: { every: 600, kinds: ['mixtape'] } }),
+  event('Lava Floor', 'The lava comes twice as often: last 90 seconds against two', { foes: [cpu('brick', 5), cpu('zip', 5)], stage: 'lavatemple', hazards: true, lava: 2, goal: 'survive', time: 90, stocks: 2 }),
+  event('Shield Breaker', 'Break three shields in a minute', { f: 'blade', foes: [cpu('stick', 5, { guard: true }), cpu('brick', 5, { guard: true }), cpu('puff', 5, { guard: true })], stage: 'fd', goal: 'shields', n: 3, time: 60 }),
+  event('Home Defence', 'Your ally may not go down', { foes: [cpu('zip', 4), cpu('volt', 4)], mates: [cpu('stick', 1)], stocks: 2 }),
+  event('Metal Mayhem', 'Brick has twice the weight', { foes: [cpu('brick', 6, { metal: true })], stage: 'fd', stocks: 2 }),
+  event('Tiny Titans', 'Everybody is small: the most points in two minutes', { foes: [cpu('stick', 5), cpu('brick', 5), cpu('puff', 5)], tiny: true, goal: 'points', time: 120 }),
+  event('Wall of Pain', 'Puff\'s back air is the only thing that works on Volt', { f: 'puff', foes: [cpu('volt', 5)], stage: 'fd', only: ['bair'], stocks: 2 }),
+  event('Cruel World', 'Last a minute against the Cruel outlines', { foes: [cpu('stick', 9, { wire: true }), cpu('volt', 9, { wire: true }), cpu('blade', 9, { wire: true })], goal: 'survive', time: 60 }),
+  event('Arena Champion', 'Arena Shift, three level 9 opponents', { foes: [cpu('blade', 9), cpu('volt', 9), cpu('puff', 9)], stage: 'arena', stocks: 3 }),
+];
+export function eventDone(i, records) { return Object.keys(records['ev' + (i + 1)] || {}).length > 0; }   // records = saveData.solo
+export function eventOpen(i, records) { const t = Math.floor(i / TIER); for (let k = (t - 1) * TIER; k < t * TIER; k++) if (k >= 0 && !eventDone(k, records)) return false; return true; }
+

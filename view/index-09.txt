@@ -74,14 +74,18 @@ function activePadMap() { const out = Object.assign({}, padLayout()), b = settin
 function sanitizeSettings(raw) {
   const out = Object.assign({}, SETTINGS_DEFAULTS);
   if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
+  if (raw.announcer === false) out.announcer = false;   // M3-AUD-03 (absent = on)
   if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
   if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
   if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
   for (const k of ['alt1', 'alt2', 'alt3', 'alt4']) if (Number.isInteger(raw[k]) && raw[k] >= 1 && raw[k] <= 5) out[k] = raw[k];   // M2-COS-01 (absent = 0, the player's colour)
   for (const k of ['p3', 'p4']) if (FIGHTER_KEYS.includes(raw[k])) out[k] = raw[k];   // M3-ENG-01 (absent = slot off)
   if (raw.ctl1 === 'cpu') out.ctl1 = 'cpu'; for (const k of ['ctl3', 'ctl4']) if (raw[k] === 'human') out[k] = 'human';   // absent = P1 is a person, 3 and 4 are CPUs; slot 2 follows `players`
-  for (let n = 1; n <= MAX_SLOTS; n++) { const l = raw['lv' + n], t = raw['team' + n]; if (Number.isInteger(l) && l >= 1 && l <= 10) out['lv' + n] = l; if (Number.isInteger(t) && t >= 0 && t < TEAMS.length) out['team' + n] = t; }
-  for (const k of ['teams', 'ff']) if (typeof raw[k] === 'boolean') out[k] = raw[k];   // M3-RULE-06 (absent = off)
+  for (let n = 1; n <= MAX_SLOTS; n++) { const l = raw['lv' + n], t = raw['team' + n]; if (Number.isInteger(l) && l >= 1 && l <= 10) out['lv' + n] = l; if (Number.isInteger(t) && t >= 0 && t < TEAMS.length) out['team' + n] = t; const h = raw['hc' + n]; if (Number.isInteger(h) && h >= 1 && h <= 9) out['hc' + n] = h; }
+  for (const k of ['teams', 'ff', 'rndStage', 'rnd1', 'rnd2', 'rnd3', 'rnd4']) if (typeof raw[k] === 'boolean') out[k] = raw[k];   // M3-RULE-06, M3-UI-01, M2-STG-11 (absent = off)
+  if (Array.isArray(raw.stageList)) out.stageList = raw.stageList.filter(k => STAGE_KEYS.includes(k));   // M2-STG-11: what Random picks from (absent = all)
+  if (raw.rules && typeof raw.rules === 'object' && !Array.isArray(raw.rules)) out.rules = cleanRules(raw.rules, Object.keys(ITEM_FREQ));   // M3-RULE-01 (absent = the standard set)
+  if (Array.isArray(raw.ruleSets)) out.ruleSets = raw.ruleSets.filter(q => q && typeof q.name === 'string').slice(0, RULE_SETS_MAX).map(q => ({ name: q.name.slice(0, 16), set: cleanRules(q.set, Object.keys(ITEM_FREQ)) }));
   if (PAD_LAYOUT_KEYS.includes(raw.padLayout)) out.padLayout = raw.padLayout;
   if ([0, 1, 2].includes(raw.level)) out.level = raw.level;
   if (Number.isInteger(raw.cpuLevel) && raw.cpuLevel >= 1 && raw.cpuLevel <= 10) out.cpuLevel = raw.cpuLevel;
@@ -177,6 +181,7 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
   for (const f of FIGHTER_KEYS) { out.moves[f] = {}; const src = raw && raw.moves && raw.moves[f]; if (src && typeof src === 'object') for (const k of Object.keys(src)) { const v = src[k]; if (k in attacks && typeof v === 'number' && Number.isFinite(v) && v >= 1) out.moves[f][k] = Math.floor(v); } }
   const R = raw && typeof raw === 'object' ? raw : {}, num = v => typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0;
   out.vs = {}; for (const f of FIGHTER_KEYS) out.vs[f] = clean(R.vs && typeof R.vs === 'object' ? R.vs[f] : null);   // M3-STAT-03a: vs[winner][loser] = wins (exact names)
+  out.solo = cleanRecords(R.solo, FIGHTER_KEYS);   // M3-MODE-04: the best score per solo mode and fighter
   out.stages = {}; for (const k of STAGE_KEYS) out.stages[k] = num(R.stages && typeof R.stages === 'object' ? R.stages[k] : 0);   // M3-STAT-03a: matches per stage
   return out;
 }
@@ -214,7 +219,7 @@ function cpuOosGrab(c, t) {
 }
 // M2-ENG-01o: CPU_WDOOS lives in src/data/cpu-dice.js
 function cpuLevelNum(p = thinking) {
-  if (lineup && p && lineup.slots[p.id].lv) return lineup.slots[p.id].lv;   // M3-ENG-01: a level of its own
+  if (lineup && p && (p.lv || lineup.slots[p.id].lv)) return p.lv || lineup.slots[p.id].lv;   // M3-ENG-01: a level of its own
   if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
   return [2, 5, 8][settings.level] || 5;
 }

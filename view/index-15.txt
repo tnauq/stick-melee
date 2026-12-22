@@ -1,16 +1,96 @@
+function showKeyTest() { const el = document.getElementById('c-keytest'); if (el) el.textContent = keyTestText(); }   // M3-UI-08c
+let padPrev = [], padJoined = false;   // the buttons of each pad an update ago; Start has just joined somebody
+function padSeats(pads) {   // M3-UI-01 (exact name): on the character screen the n-th pad is the n-th person: left / right = fighter, X = outfit; Start on a pad without a slot joins the first CPU or empty one
+  const L = Array.prototype.filter.call(pads || [], Boolean), down = (gp, i) => { const b = gp.buttons && gp.buttons[i]; return !!(b && (b.pressed || (b.value || 0) > STICK.button)); }; padJoined = false;
+  L.forEach((gp, i) => {
+    const ax = gp.axes && gp.axes.length ? gp.axes[0] : 0, now = { l: ax < -STICK.smash || down(gp, 14), r: ax > STICK.smash || down(gp, 15), x: down(gp, 2), s: down(gp, 9) }, was = padPrev[i] || now, hit = k => now[k] && !was[k]; padPrev[i] = now;
+    const humans = [1, 2, 3, 4].filter(n => slotInfo(settings, n).ctl === 'human'), n = humans[i];
+    if (!n) { const free = [2, 3, 4].find(k => slotInfo(settings, k).ctl !== 'human'); if (hit('s') && free) { for (let t = 0; t < 2 && slotInfo(settings, free).ctl !== 'human'; t++) nextControl(settings, free, FIGHTER_KEYS); seatSel = free; padJoined = true; saveNow(); } return; }
+    if (i === 0) return; const d = (hit('r') ? 1 : 0) - (hit('l') ? 1 : 0); if (d) stepFighter(settings, n, d, FIGHTER_KEYS); if (hit('x')) nextOutfit(settings, n); if (d || hit('x')) saveNow();
+  });
+  padPrev.length = L.length;
+}
+function pollPadButtons() {
+  if (typeof navigator === 'undefined' || !navigator.getGamepads) return;
+  const pads = navigator.getGamepads();
+  let start = false;
+  if (controlsOpen) { const el = document.getElementById('c-padtest'); if (el) el.textContent = padTestText(); }   // M3-UI-08a: the live pad tester while the KEYS screen is open
+  for (let i = 0; i < (pads ? pads.length : 0); i++) {
+    const gp = pads[i];
+    if (!gp) continue;
+    const b = gp.buttons && gp.buttons[9];
+    if (b && (b.pressed || (b.value || 0) > STICK.button)) start = true;   // Start on any connected pad (P2's pad too)
+  }
+  if (controlsOpen && bindCapture && bindSet === 'pad') {   // M1-INP-02e: pad button capture; the menu does not move meanwhile
+    let hit = -1, any = false;
+    for (let i = 0; i < (pads ? pads.length : 0); i++) { const gp = pads[i]; if (!gp || !gp.buttons) continue;
+      for (let j = 0; j < Math.min(16, gp.buttons.length); j++) { const bj = gp.buttons[j]; if (bj && (bj.pressed || (bj.value || 0) > STICK.button)) { any = true; if (hit < 0 && j !== 6 && j !== 7 && j !== 9) hit = j; } } }
+    if (!padCapArmed) padCapArmed = !any;   // the A press that opened the capture must be released first
+    else if (start && !prevStart) { bindCapture = null; refreshControls(); }   // Start cancels
+    else if (hit >= 0) { settings.bindings = settings.bindings || {}; settings.bindings.pad = Object.assign({}, settings.bindings.pad, { [bindCapture]: [hit] }); saveSettings(); bindCapture = null; refreshControls(); }
+    prevStart = start; prevNav = { up: true, down: true, a: true, b: true }; return;   // a button still held after the capture is not a new menu press
+  }
+  padCapArmed = false;
+  if (screen === 'setup') padSeats(pads);   // M3-UI-01: the second to fourth pad work their own slot
+  if (start && !prevStart && !controlsOpen && !(screen === 'setup' && padJoined)) {
+    if (matchState === 'menu') startMatch(); else if (matchState === 'gameOver') again();
+    else if (matchState === 'playing' || matchState === 'paused') togglePause();
+  }
+  prevStart = start;
+  // Menu navigation on any pad: left stick / D-pad up-down moves the highlight, A presses it, B resumes from pause.
+  const nav = { up: false, down: false, a: false, b: false, x: false, y: false, L: false, R: false, U: false, D: false };
+  const btn = (gp, i) => { const b = gp.buttons && gp.buttons[i]; return !!(b && (b.pressed || (b.value || 0) > STICK.button)); };
+  for (let i = 0; i < (pads ? pads.length : 0); i++) {
+    const gp = pads[i]; if (!gp || (screen === 'setup' && Array.prototype.slice.call(pads, 0, i).some(Boolean))) continue;
+    const ay = gp.axes && gp.axes.length > 1 ? gp.axes[1] : 0;
+    if (ay < -STICK.smash || btn(gp, 12)) nav.up = nav.U = true;
+    if (ay > STICK.smash || btn(gp, 13)) nav.down = nav.D = true;
+    const ax = gp.axes && gp.axes.length ? gp.axes[0] : 0;   // the title is laid out in rows: left / right step through it too
+    if (ax < -STICK.smash || btn(gp, 14)) nav.up = nav.L = true;
+    if (ax > STICK.smash || btn(gp, 15)) nav.down = nav.R = true;
+    if (btn(gp, 0)) nav.a = true;
+    if (btn(gp, 1)) nav.b = true;
+    if (btn(gp, 2)) nav.x = true; if (btn(gp, 3)) nav.y = true;   // M2-COS-01: X / Y on the title = the next outfit of the left / right fighter
+  }
+  const anyPad = !!pads && Array.prototype.some.call(pads, gp => gp && gp.connected !== false);   // highlight only while a pad is plugged in
+  const items = anyPad ? menuItems() : [];
+  if (items.length) {
+    const curState = controlsOpen ? 'controls' : screen || matchState;
+    if (menuSelState !== curState) { menuSel = 0; menuSelState = curState; prevNav = nav; }   // a button held while the menu opens doesn't act
+    if (screen) { for (const [k, x, y] of [['L', -1, 0], ['R', 1, 0], ['U', 0, -1], ['D', 0, 1]]) if (nav[k] && !prevNav[k]) moveSel(x, y); }
+    else { if (nav.up && !prevNav.up) menuSel--; if (nav.down && !prevNav.down) menuSel++; }
+    markMenuSel();
+    const sel = menuItems()[menuSel];
+    if (nav.a && !prevNav.a && sel && TAP[sel]) { TAP[sel]({ preventDefault() {} }); padMenuLock = true; }
+    else if (nav.b && !prevNav.b && matchState === 'paused') { togglePause(); padMenuLock = true; }
+    else if (nav.b && !prevNav.b && screen) { openScreen(SCREEN_BACK[screen]); padMenuLock = true; }
+    else if (nav.b && !prevNav.b && controlsOpen) { TAP['c-back']({ preventDefault() {} }); padMenuLock = true; }
+    if (matchState === 'menu' && !controlsOpen && !screen) { if (nav.x && !prevNav.x) TAP['m-a1']({ preventDefault() {} }); if (nav.y && !prevNav.y) TAP['m-a2']({ preventDefault() {} }); }
+    const afterState = controlsOpen ? 'controls' : screen || matchState;
+    if (menuSelState !== afterState) { menuSel = 0; menuSelState = menuItems().length ? afterState : null; markMenuSel(); }   // the press changed screens
+  } else if (!(kbNav && screen)) { menuSelState = null; markMenuSel(!anyPad); }
+  if (!nav.a && !nav.b) padMenuLock = false;
+  prevNav = nav;
+}
+// Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.
+// M2-ENG-01t: the menu lists (MENU_ITEMS, VOL_STEPS) live in src/data/menus.js
+let screen = null, kbNav = false;   // M3-UI-01 (exact name): the open versus screen (src/ui/screens.js) or null; the highlight follows the arrow keys
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
-  if (controlsOpen) return (MENU_ITEMS.controls || []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
-  return (MENU_ITEMS[matchState] || []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES)).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
 function markMenuSel(off) {   // off: clear every highlight (no pad connected)
   const items = off ? [] : menuItems();
   if (items.length) menuSel = ((menuSel % items.length) + items.length) % items.length;
   for (const k in MENU_ITEMS) MENU_ITEMS[k].forEach(id => { const e = $(id); if (e && e.classList) e.classList.remove('sel'); });
+  [...SCREENS.flatMap(k => screenItems(k, FIGHTER_KEYS, STAGE_KEYS, DROPS)), 'o-chars', 'o-stage'].forEach(id => { const e = $(id); if (e && e.classList) e.classList.remove('sel'); });
   const e = items.length ? $(items[menuSel]) : null; if (e && e.classList) e.classList.add('sel');
 }
 function loop(now) {
   const t0 = performance.now();   // M3-ART-04b: work time of this frame
+  if (screen === 'stages') stagePic();
   pollPadButtons();
   if (!lastTime) lastTime = now;
   let delta = now - lastTime;
@@ -18,7 +98,7 @@ function loop(now) {
   if (delta > 100) delta = 100;
   accumulator += delta;
   // Slow motion after a KO is a sim freeze on alternate frames (counted in sim frames).
-  const stepLen = step;
+  const stepLen = step / (gameMode === 'versus' && matchState === 'playing' ? matchSpeed(rules) : 1);   // M3-MODE-07: slow motion, lightning
   let steps = 0;
   while (accumulator >= stepLen && steps < MAX_STEPS_PER_FRAME) {
     update();
@@ -76,9 +156,9 @@ function refreshMenu() {
 }
 function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
 // Start a match with the current settings. opts.countdown: frames of 3-2-1 (tests pass 0).
-function matchSlots() {   // M3-ENG-01 (exact name): the line-up the title asks for, or null for the classic match
-  const S = settings, out = [1, 2, 3, 4].map(n => ({ f: S['p' + n], alt: S['alt' + n] || 0, cpu: n === 1 ? S.ctl1 === 'cpu' : n === 2 ? S.players !== 2 : S['ctl' + n] !== 'human', lv: S['lv' + n] || 0, team: S.teams ? (S['team' + n] ?? (n - 1) % 2) : -1 })).filter(q => FIGHTER_KEYS.includes(q.f));
-  return out.length > 2 || S.ctl1 === 'cpu' || S.teams || out.some(q => q.cpu && q.lv) ? cleanSlots(out, FIGHTER_KEYS) : null;
+function matchSlots(roll) {   // M3-ENG-01 (exact name): the line-up the title asks for, or null for the classic match; roll = pick the random fighters now
+  const S = settings, any = [1, 2, 3, 4].some(n => S['p' + n] && S['rnd' + n]), out = [1, 2, 3, 4].map(n => ({ f: roll && S['p' + n] && S['rnd' + n] ? FIGHTER_KEYS[Math.floor(Math.random() * FIGHTER_KEYS.length)] : S['p' + n], alt: S['alt' + n] || 0, cpu: n === 1 ? S.ctl1 === 'cpu' : n === 2 ? S.players !== 2 : S['ctl' + n] !== 'human', lv: S['lv' + n] || 0, team: S.teams ? (S['team' + n] ?? (n - 1) % 2) : -1 })).filter(q => FIGHTER_KEYS.includes(q.f));
+  return any || out.length > 2 || S.ctl1 === 'cpu' || S.teams || out.some(q => q.cpu && q.lv) ? cleanSlots(out, FIGHTER_KEYS) : null;
 }
 function setLineup(slots, ff) {   // M3-ENG-01 (exact name): makes the players of the next match; the first two objects stay the same ones
   const n = slots ? slots.length : 2;
@@ -88,8 +168,9 @@ function setLineup(slots, ff) {   // M3-ENG-01 (exact name): makes the players o
   if (slots) slots.forEach((q, i) => { setFighter(players[i], q.f); players[i].alt = q.alt; });
   else { setFighter(players[0], settings.p1); setFighter(players[1], settings.p2); const A = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0); players[0].alt = A[0]; players[1].alt = A[1]; }   // M2-COS-01
 }
+function matchRules() { return cleanRules(Object.assign({}, settings.rules, { items: settings.items || 'off', hazards: settings.hazards === true, teams: settings.teams === true, ff: settings.ff === true }), Object.keys(ITEM_FREQ)); }   // M3-RULE-01 (exact name): the rule set the menus ask for; items, hazards and teams have buttons of their own
 function startMatch(opts = {}) {
-  gameMode = opts.mode || 'versus';
+  gameMode = opts.mode || 'versus'; solo = SOLO_MODES[gameMode] ? { key: gameMode, f: SOLO_MODES[gameMode].f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false } : null;
   trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
   show('p-save', gameMode === 'training'); show('p-load', gameMode === 'training');   // M3-REP-05b
   show('p-step', gameMode === 'training');   // M3-REP-05c
@@ -100,17 +181,20 @@ function startMatch(opts = {}) {
   show('p-tech', gameMode === 'training'); training.tech = 'cpu'; { const b = document.getElementById('p-tech'); if (b) b.textContent = 'Tech: cpu'; }   // M1-CPU-10a
   show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d
   Object.assign(settings, opts.settings || {});
-  setLineup(gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots() : null, opts.ff);
-  currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield';
-  MUSIC.start(currentStage);
+  rules = gameMode === 'versus' ? cleanRules(Object.assign(matchRules(), opts.rules), Object.keys(ITEM_FREQ)) : Object.assign({}, RULES, solo ? { time: 0, stocks: 1 } : {});
+  if (rules.handicap !== 'off') rules.hc = opts.handicaps || [1, 2, 3, 4].filter(n => settings['p' + n]).map(n => settings['hc' + n] || 5);   // M3-RULE-07: by player
+  setLineup(gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots(true) : solo ? SOLO_MODES[solo.key].slots(solo.f, solo.alt).map(q => Object.assign({ alt: 0, cpu: true, lv: 0, team: -1 }, q)) : null, solo ? false : opts.ff);
+  currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage && !(opts.settings && opts.settings.stage) && gameMode === 'versus') { const L = randomStages(settings, STAGE_KEYS, presetOf(rules) === 'competitive'); currentStage = L[Math.floor(Math.random() * L.length)]; }   // M2-STG-11
+  if (solo) currentStage = SOLO_MODES[solo.key].stage(solo.f); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; }   // M3-UI-04
+  MUSIC.start((solo && SOLO_MODES[solo.key].music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
   restartMatch();
   countdown = opts.countdown !== undefined ? opts.countdown : 180;
   goShown = countdown === 0;
   matchState = 'playing';
-  show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true);
+  closeScreen(); show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true);
 }
 function openMenu() {
-  matchState = 'menu'; refreshMenu();
+  matchState = 'menu'; solo = null; closeScreen(); refreshMenu();
   MUSIC.start('title');
   show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
 }
@@ -141,12 +225,15 @@ function stepFrame() {   // M3-REP-05c (exact name): training frame advance: exa
   training.speed = sp; if (matchState === 'playing') matchState = 'paused';
   show('pause', false); return true;   // the match stays paused; the menu hides so the step can be seen (Escape / the pause button resume)
 }
-function togglePause() {
-  if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
+let pauseAsk = -999;   // M3-UI-04: the update of the first press while the rules switch pausing off; a second one within 2 seconds pauses after all
+function togglePause(force) {
+  if (matchState === 'playing' && !rules.pause && gameMode === 'versus' && !force && frame - pauseAsk > 120) { pauseAsk = frame; return; }
+  if (matchState === 'playing') { pauseAsk = -999; matchState = 'paused'; show('pause', true); }
   else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
 }
-function hasWon(p) { return p.stocks > 0 || (!!lineup && lineup.teams && players.some(q => q.stocks > 0 && teamOf(q) === teamOf(p))); }   // M3-ENG-01 (exact name)
-function sideColor(p) { return lineup && lineup.teams ? TEAMS[lineup.slots[p.id].team].color : p.color; }   // (exact name) the colour of p's side: its team's, or its own
+function hasWon(p) { return winSide !== null ? teamOf(p) === winSide : p.stocks > 0 || (!!lineup && lineup.teams && players.some(q => q.stocks > 0 && teamOf(q) === teamOf(p))); }   // M3-ENG-01 (exact name)
+const WIRE_COL = '#ff7bd5';
+function sideColor(p) { return lineup && lineup.teams && !solo ? TEAMS[lineup.slots[p.id].team].color : p.color; }   // (exact name) the colour of p's side: its team's, or its own
 function slotName(p) { return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : 'P' + (p.id + 1); }   // (exact name)
 function overText() {   // M3-ENG-01 (exact name): [headline, line below] of a line-up match
   const W = players.filter(hasWon), hum = players.filter(p => !isCpu(p)), S = lineup.slots;
@@ -154,137 +241,10 @@ function overText() {   // M3-ENG-01 (exact name): [headline, line below] of a l
   const names = lineup.teams ? TEAMS.map((T, k) => players.filter(p => S[p.id].team === k).map(p => p.s.name).join(' + ')).filter(Boolean).join(' vs ') : players.map(p => p.s.name).join(' vs ');
   return [win, names];
 }
-function showOver() {
-  const two = isTwoP();
-  const humanP = players[1 - cpuSlot]; const win = two ? (players[0].stocks > 0 ? 'P1 WINS!' : 'P2 WINS!') : (humanP.stocks > 0 ? 'YOU WIN!' : 'CPU WINS');
-  $('over-title').textContent = lineup ? overText()[0] : win;
-  $('over-sub').textContent = lineup ? overText()[1] : `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
-  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (hasWon(q)) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (players.some(q => !isCpu(q))) { const w = players.filter(q => q.stocks > 0), l = players.find(q => q.stocks <= 0); if (players.length === 2 && w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
-  show('over', true); show('pausebtn', false);
+let winners = [], overT = 0;   // the figures of the results screen; updates since the match ended
+function showResults() {   // M3-UI-05 (exact name): the table (players in the order of their place) and the winners' pose: the button held at the end picks it (nothing, A, B)
+  const P = placings(players, hasWon, rules), L = players.slice().sort((a, b) => P.get(a.id) - P.get(b.id) || a.id - b.id), esc = t => String(t).replace(/[&<>]/g, ''), T = $('o-table'); overT = 0;
+  if (T && T.style) { T.style.gridTemplateColumns = 'auto ' + 'minmax(0, 1fr) '.repeat(L.length); T.innerHTML = '<span></span>' + L.map(p => `<span class="p" style="--c:${sideColor(p)}"><b>${PLACE[P.get(p.id)]}</b>${esc(p.s.name)}<i>${esc(slotName(p))}</i></span>`).join('') + resultRows(L, rules).map(([l, ...v]) => `<span class="l">${l}</span>` + v.map(x => `<span>${esc(x)}</span>`).join('')).join(''); }
+  winners = L.filter(hasWon).slice(0, 2).map(poser);
 }
-const TAP = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button
-function bindTap(id, fn) {
-  const el = $(id); if (!el) return;
-  const go = e => { e.preventDefault(); SFX.unlock(); SFX.menu(); fn(); MUSIC.unlock(); refreshMenu(); saveSettings(); };
-  TAP[id] = go;
-  el.addEventListener('click', go); el.addEventListener('touchend', go, { passive: false });
-}
-bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); });
-bindTap('m-p2', () => { settings.p2 = cycle(FIGHTER_KEYS, settings.p2); });
-bindTap('m-a1', () => { cycleAlt(1); }); bindTap('m-a2', () => { cycleAlt(2); });   // M2-COS-01
-bindTap('m-count', () => {   // M3-ENG-01: 2, 3 or 4 fighters; the new ones are CPUs, first those nobody has picked
-  const S = settings, free = () => FIGHTER_KEYS.find(k => ![S.p1, S.p2, S.p3, S.p4].includes(k)) || FIGHTER_KEYS[0];
-  if (!S.p3) S.p3 = free(); else if (!S.p4) S.p4 = free(); else { delete S.p3; delete S.p4; }
-});
-bindTap('m-players', () => { settings.players = settings.players === 2 ? 1 : 2; });
-bindTap('m-stage', () => { settings.stage = cycle(STAGE_KEYS, STAGES[settings.stage] ? settings.stage : 'battlefield'); });
-bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
-bindTap('m-blood', () => { settings.blood = !settings.blood; });
-// M2-ENG-01t: VOL_STEPS lives in src/data/menus.js
-bindTap('m-sound', () => { const v = cycle(VOL_STEPS, settings.sound ? settings.vol.sfx : 0); settings.vol.sfx = v; settings.sound = v > 0; });   // M3-AUD-04b: SFX bus volume; 0 = sound off
-bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
-bindTap('m-flash', () => { settings.flashes = cycle(['normal', 'reduced', 'off'], flashMode()); settings.reduceFlash = false; });   // M3-A11Y-02b: the old flag is replaced by the choice
-bindTap('m-shake', () => { settings.shake = cycle([100, 50, 0], settings.shake == null ? 100 : settings.shake); });
-bindTap('m-scene', () => { settings.flatStage = !settings.flatStage; if (!settings.flatStage) { scenery.q.i = 0; scenery.q.done = false; } });
-bindTap('m-look', () => { settings.look = cycle(['anime', 'vhs', 'clean'], settings.look || 'anime'); });
-bindTap('m-cam', () => { settings.fixedCam = !settings.fixedCam; });
-bindTap('m-hazards', () => { settings.hazards = !settings.hazards; });   // M2-STG-03c (bindTap refreshes the menu and saves)
-bindTap('m-items', () => { settings.items = cycle(Object.keys(ITEM_FREQ), settings.items || 'off'); });   // M2-ITM-00f
-bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
-bindTap('m-controls', () => { controlsOpen = true; bindCapture = null; show('menu', false); show('controls', true); refreshControls(); });
-BIND_ACTIONS.forEach(a => bindTap('c-' + a, () => { bindCapture = a; refreshControls(); }));
-bindTap('c-set', () => { bindSet = cycle(BIND_SETS, bindSet); bindCapture = null; refreshControls(); });
-bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindSet]; bindCapture = null; refreshControls(); });
-bindTap('c-shieldT', () => { settings.shieldToggle = !settings.shieldToggle; refreshControls(); });   // M3-A11Y-04d
-bindTap('c-chargeT', () => { settings.chargeToggle = !settings.chargeToggle; refreshControls(); });
-bindTap('c-autoLC', () => { settings.autoLCancel = !settings.autoLCancel; refreshControls(); });
-bindTap('c-quality', () => { settings.quality = cycle(['high', 'low', 'auto'], settings.quality); resize(); refreshControls(); });   // M3-ART-04b
-bindTap('c-paddz', () => { settings.padDeadzone = cycle([0.1, 0.15, 0.2, 0.25, 0.3], settings.padDeadzone ?? STICK.deadzone); refreshControls(); });   // M3-UI-08b
-function loadSaveText(text) {   // M3-SAVE-02b
-  if (!confirm('Replace your settings and records with this file?')) return false;
-  if (!importSave(text)) { $('c-warn').textContent = 'Not a Stick Melee save file'; return false; }
-  location.reload();
-  return true;
-}
-bindTap('c-save', () => {   // M3-SAVE-02b
-  const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'stick-melee-save.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-bindTap('c-load', () => { $('c-file').click(); });   // M3-SAVE-02b
-$('c-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) f.text().then(loadSaveText); e.target.value = ''; });   // M3-SAVE-02b
-bindTap('c-back', () => { controlsOpen = false; bindCapture = null; show('controls', false); show('menu', true); });
-bindTap('m-start', () => startMatch());
-bindTap('m-training', () => startMatch({ mode: 'training' }));
-bindTap('p-resume', () => togglePause());
-bindTap('p-restart', () => startMatch({ mode: gameMode }));
-bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
-bindTap('p-pct', () => {
-  if (gameMode !== 'training') return;
-  const cpu = players[cpuSlot];
-  let i = TRAINING_PCTS.indexOf(cpu.hp);
-  if (i < 0) i = 0;
-  cpu.hp = TRAINING_PCTS[(i + 1) % TRAINING_PCTS.length];
-  const btn = document.getElementById('p-pct');
-  if (btn) btn.textContent = 'CPU %: ' + cpu.hp;
-});
-bindTap('p-speed', () => {
-  if (gameMode !== 'training') return;
-  let i = TRAINING_SPEEDS.indexOf(training.speed);
-  if (i < 0) i = 0;
-  training.speed = TRAINING_SPEEDS[(i + 1) % TRAINING_SPEEDS.length];
-  training.speedAcc = 0;
-  const btn = document.getElementById('p-speed');
-  if (btn) btn.textContent = 'Speed: x' + training.speed;
-});
-bindTap('p-input', () => {   // M1-HUD-04d: training input display on / off (bindTap saves the settings)
-  settings.inputDisplay = !settings.inputDisplay;
-  const btn = document.getElementById('p-input');
-  if (btn) btn.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off');
-});
-bindTap('p-tech', () => {   // M1-CPU-10a
-  if (gameMode !== 'training') return;
-  training.tech = TRAINING_TECH[(TRAINING_TECH.indexOf(training.tech) + 1) % TRAINING_TECH.length];
-  const btn = document.getElementById('p-tech');
-  if (btn) btn.textContent = 'Tech: ' + training.tech;
-});
-bindTap('p-di', () => {   // M1-CPU-10b
-  if (gameMode !== 'training') return;
-  training.di = TRAINING_DI[(TRAINING_DI.indexOf(training.di) + 1) % TRAINING_DI.length];
-  const btn = document.getElementById('p-di');
-  if (btn) btn.textContent = 'DI: ' + training.di;
-});
-bindTap('p-oos', () => {   // M1-CPU-10c
-  if (gameMode !== 'training') return;
-  training.oos = TRAINING_OOS[(TRAINING_OOS.indexOf(training.oos) + 1) % TRAINING_OOS.length];
-  const btn = document.getElementById('p-oos');
-  if (btn) btn.textContent = 'OoS: ' + training.oos;
-});
-bindTap('p-rec', () => {   // M1-CPU-10e
-  if (gameMode !== 'training') return;
-  training.recover = TRAINING_RECOVER[(TRAINING_RECOVER.indexOf(training.recover) + 1) % TRAINING_RECOVER.length];
-  const btn = document.getElementById('p-rec');
-  if (btn) btn.textContent = 'Recover: ' + training.recover;
-});
-bindTap('p-cpumode', () => {
-  if (gameMode === 'training') {
-    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu', 'runaway'];
-    training.cpuMode = modes[(modes.indexOf(training.cpuMode) + 1) % modes.length];
-    $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
-  }
-});
-bindTap('p-save', () => { if (saveState(0)) togglePause(); });   // M3-REP-05b: slot 0, then resume
-bindTap('p-load', () => { if (loadState(0)) togglePause(); });   // M3-REP-05b
-bindTap('p-step', () => stepFrame());   // M3-REP-05c: one update, stays paused
-bindTap('p-menu', () => openMenu());
-bindTap('o-rematch', () => startMatch());
-bindTap('o-menu', () => openMenu());
-bindTap('pausebtn', () => togglePause());
-matchState = 'menu';
-refreshMenu();
-MUSIC.start('title');
-
-// Mobile controls
+function poser(p, i, W) { const n = isCpu(p) ? matchFrames % 3 : p.input && p.input.attackHeld ? 1 : p.input && p.input.specialHeld ? 2 : 0, d = Object.assign(JSON.parse(PLAYER_INIT[p.id]), { x: (i - (W.length - 1) / 2) * 84, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: p.alt || 0 }); setFighter(d, p.fighter); const V = d.s.victory[n]; d.action = { type: 'taunt', t: 0, dur: V.dur, poses: V.poses }; d.pick = n; return d; }   // (exact name) a copy of p in the victory pose its held button picks

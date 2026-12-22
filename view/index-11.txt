@@ -1,3 +1,35 @@
+function cpuB(inp, k, dir) { cpuStick(inp, k === 's' ? dir : 0, k === 'u' ? -1 : k === 'd' ? 1 : 0); inp.specialPressed = true; }   // (exact name): B with the stick neutral ('n'), sideways, up or down
+function cpuPress(c, inp, mv, dir) {   // (exact name): the stick and button of a move, for one update
+  const [x, y, b] = CPU_PRESS[mv], d = /^(fsmash|sspecial)/.test(mv) ? dir : c.facing; if (b === 'c') { inp.cstick = { x: x * d, y }; return; }
+  cpuStick(inp, x * d, y); if (b === 'a') inp.attackPressed = true; else inp.specialPressed = true;
+}
+function cpuWants(c, o) {   // (exact name) M2-ITM-18: is a free item worth the walk?
+  const T = ITEM_TYPES[o.type], K = ITEM_KINDS[o.type] || {}; if (o.holder >= 0 || o.live || o.walk || K.critter) return false;
+  if (T.heal) return c.hp > 80 || (c.hp >= T.heal && Math.abs(o.x - c.x) < 70); if (T.size) return T.size === 'big' && !(c.overs || []).some(q => q.use === 'size:big'); return true;   // the espresso only helps somebody else
+}
+function cpuItem(c, t, M, inp) {   // (exact name) M2-ITM-18: what a CPU of level 3 and up does about items; writes only the input and its memory; true = this update is spent on it
+  const lv = cpuLevelNum(); if (lv < 3 || c.ledge || c.action || c.pending || c.jumpsquat > 0 || c.stocks <= 0 || t.stocks <= 0 || c.hitstop > 0 || c.hitstun > 0 || c.attackFrame > 0 || c.shieldStun > 0 || c.helpless) return false;
+  const main = platforms[0], h = heldItem(c), dir = Math.sign(t.x - c.x) || 1, ad = Math.abs(t.x - c.x), dy = Math.abs(t.y - c.y), turn = () => { if (c.facing !== dir && c.onGround) { cpuStick(inp, dir * 0.5, 0); return true; } return false; };
+  const bad = lv >= 5 && c.onGround ? items.find(o => o.holder < 0 && ((o.live && (ITEM_TYPES[o.type].mine || (ITEM_KINDS[o.type].critter && o.live.owner !== c.id && o.type !== 'flamer'))) || o.walk) && Math.abs(o.x - c.x) < 96 && Math.abs(o.y - c.y - 30) < 70) : null;
+  if (bad) { const away = Math.sign(c.x - bad.x) || 1, room = away > 0 ? main.x + main.w - c.x : c.x - main.x; if (room > 50) cpuStick(inp, away, 0); else { cpuStick(inp, -away, 0); inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 2; } return true; }   // mines, walking bombs, somebody else's creature: out of there
+  if (h) {
+    const K = ITEM_KINDS[h.type] || {}, tool = holdsTool(c); if (K.jumps) return false;
+    if (tool === 'sling') { if (ad < 80 || ad > 480 || dy > 70) return false; if (turn()) return true; if (cpuRand(c) < 0.03 * lv) inp.attackPressed = true; return true; }
+    if (tool) { const reach = tool === 'fan' ? 62 : 104; if (!c.onGround || ad > reach || dy > 60) return false; if (turn()) return true; if (cpuRand(c) < 0.03 * lv) { if (tool !== 'fan' && t.hp > 40 && cpuRand(c) < 0.45) inp.cstick = { x: dir, y: 0 }; else { cpuStick(inp, dir * 0.5, 0); inp.attackPressed = true; } } return true; }
+    if (ad < 46 || ad > 430 || dy > 90) return false; if (turn()) return true; if (cpuRand(c) < 0.02 * lv) { cpuStick(inp, dir, 0); inp.smashFlick = ad > 120; inp.attackPressed = true; } return true;   // anything else is thrown at the opponent
+  }
+  if (!c.onGround || (ad < 70 && dy < 60)) return false;   // the fight comes first
+  const o = items.filter(q => cpuWants(c, q) && Math.abs(q.x - c.x) < FETCH_X && q.x > main.x + 14 && q.x < main.x + main.w - 14 && (q.state === 'air' || Math.abs(q.y + ITEM_TYPES[q.type].r - c.y - 40) < 26)).sort((a, b) => Math.abs(a.x - c.x) - Math.abs(b.x - c.x))[0];
+  if (!o) { M.want = null; return false; } if (!M.want || M.want.type !== o.type || Math.abs(M.want.x - o.x) > 60) M.want = { type: o.type, x: o.x, go: cpuRand(c) < CPU_FETCH[lv - 1] }; M.want.x = o.x; if (!M.want.go) return false;
+  const dx = o.x - c.x, touch = (ITEM_KINDS[o.type] || {}).touch; if (Math.abs(dx) > (touch ? 8 : 22)) { cpuStick(inp, Math.sign(dx) * (Math.abs(dx) > 90 ? 1 : 0.5), 0); return true; }
+  if (!touch && o.state === 'ground' && M.frames % 5 === 0) inp.attackPressed = true; return true;
+}
+function cpuBody(c) {   // M2-STG-07e (exact name): the solid body the CPU plays on: the nearest main, non-track platform by horizontal distance; platforms[0] on a one-body stage (ties keep the first)
+  let best = platforms[0], bd = Infinity;
+  platforms.forEach(q => { if (!q.main || q.track) return; const d = c.x < q.x ? q.x - c.x : c.x > q.x + q.w ? c.x - q.x - q.w : 0; if (d < bd) { bd = d; best = q; } });
+  return best;
+}
+
 function cpuThink(c, t) {
   const M = c.cpu || (c.cpu = { shield: false, prevShield: false, jumpHold: 0, holdB: 0, ledgeWait: -1, giveUp: false, delay: [], frames: 0 });
   const inp = c.input = cpuBlankInput();
@@ -160,6 +192,7 @@ function cpuThink(c, t) {
     if (Math.abs(off) > 10) cpuStick(inp, Math.sign(off) * (Math.abs(off) > 40 ? 1 : 0.5), 0);
     const a = t.action;
     if (view && (view.act === 'ledgegetup' || view.act === 'ledgeroll') && a && a.inv && a.t >= a.inv[1] - 8 && !c.shielding) { cpuStick(inp, 0, 0); inp.cstick = { x: 0, y: 1 }; }   // C-stick down = down-smash; its circles at +-40 cover the getup (34 in) and the roll (90 in) end spots
+  } else if (cpuEnabled && !dummy && cpuLava(c, M, inp)) {   // M2-STG-09: up, before the lava comes
   } else if (cpuEnabled && items.length > 0 && !dummy && cpuItem(c, t, M, inp)) {   // M2-ITM-18: this update is about an item
   } else if (cpuEnabled && !c.ledge && c.stocks > 0 && t.stocks > 0 && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless) {
     const dist = t.x - c.x;
@@ -233,41 +266,3 @@ function cpuThink(c, t) {
 }
 
 // M2-ENG-01y: CLANK_RANGE lives in src/data/const.js
-function clankCheck() {
-  for (let i = 0; i < players.length; i++) {
-    for (let j = i + 1; j < players.length; j++) {
-      const a = players[i], b = players[j]; if (allied(i, j)) continue;
-      const getBoxes = (q) => {
-        if (!(q.stocks > 0 && q.hitstop === 0 && q.onGround && !q.attackAir && q.attackType)) return [];
-        const hbs = activeHitboxes(q), defs = moveBoxes(q);
-        return hbs.map(box => {
-          const data = atkData(q, defs[box.k]);
-          if (data.grab || defs[box.k].noHit) return null;
-          return Object.assign({}, box, { dmg: data.dmg || 0 });
-        }).filter(Boolean);
-      };
-      const boxesA = getBoxes(a), boxesB = getBoxes(b);
-      let da = -1, db = -1, overlapped = false;
-      for (const b1 of boxesA) for (const b2 of boxesB) {
-        if (Math.hypot(b1.x - b2.x, b1.y - b2.y) < b1.r + b2.r) {
-          overlapped = true;
-          da = Math.max(da, b1.dmg);
-          db = Math.max(db, b2.dmg);
-        }
-      }
-      if (!overlapped) continue;
-      const lag = hitlagFrames(Math.max(da, db));
-      if (da <= db + CLANK_RANGE) {
-        startAction(a, 'rebound', { dur: Math.ceil(0.559 * (da + 10)) });
-        a.hitstop = lag; a.vx = 0;
-      }
-      if (db <= da + CLANK_RANGE) {
-        startAction(b, 'rebound', { dur: Math.ceil(0.559 * (db + 10)) });
-        b.hitstop = lag; b.vx = 0;
-      }
-      emit('sfx', 'block');
-      emit('particles', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20, 6, 0, ['#fff', '#ffe066']);
-      emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20);   // M3-ART-02a
-    }
-  }
-}

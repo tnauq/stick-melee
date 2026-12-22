@@ -1,0 +1,13 @@
+// How each fighter sounds (ROADMAP M3-AUD-01): numbers for the synthesizer (index.html SFX), no recordings.
+//   jump: [from, to] Hz of the jump and, higher, of the double jump; wave; land: Hz of the thud (low = heavy); yell: Hz of the cry when it is knocked out; swing: Hz of the air a move cuts (low = a big limb);
+//   hit: what its blows sound like: 'punch' | 'slab' (heavy) | 'snap' (light, quick) | 'zap' (electric) | 'blade' (metal) | 'soft'
+export const VOICES = {
+  stick: { jump: [330, 520], wave: 'triangle', land: 300, yell: 560, swing: 1500, hit: 'punch' },
+  brick: { jump: [150, 230], wave: 'square', land: 140, yell: 240, swing: 620, hit: 'slab' },
+  zip: { jump: [520, 880], wave: 'triangle', land: 520, yell: 840, swing: 2500, hit: 'snap' },
+  volt: { jump: [440, 990], wave: 'sawtooth', land: 420, yell: 720, swing: 3000, hit: 'zap' },
+  blade: { jump: [290, 440], wave: 'sine', land: 340, yell: 470, swing: 3800, hit: 'blade' },
+  puff: { jump: [620, 1240], wave: 'sine', land: 700, yell: 1100, swing: 1000, hit: 'soft' },
+};
+export function voiceOf(f) { return VOICES[f] || VOICES.stick; }
+

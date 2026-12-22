@@ -1851,21 +1851,21 @@ spec: Stage surfaces as polylines with ground, wall and ceiling segments by angl
 done when: tests: walking up a 20° slope gains height. Knockback into a 60° wall behaves as a wall (tech/bounce). Fuzz on a sloped stage stays clean.
 
 ### M2-STG-09 Hazard stage "Lava Temple"
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 438)
 area: stage   deps: M2-STG-08   size: L
 why: A rising lava hazard like Melee's Brinstar: lava rises in cycles and damages anyone who touches it (12 damage, a fixed upward launch).
 spec: A stage with breakable pillars (the Brinstar pillars that can be destroyed) and rising lava every 40 s. Lava is a hitbox with a fixed KB that pops players upward (not a KO).
 done when: the general list plus: the lava cycle is a pure function of frame; lava never KOs directly (a test at 0% and 150%); pillars break after 30 damage and respawn after 20 s.
 
 ### M2-STG-10 Hazard stage "Floating Isles"
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: TODO (claimed and not started on 2026-12-22; the engine treats platforms[0] as the fixed main stage: spawns, blast zone; CPU recovery uses cpuBody since M2-STG-07e)
 area: stage   deps: M2-STG-08   size: L
 why: A stage with no main stage after a timer (Melee Poké Floats style): a series of floating islands scroll by, one set every 30 s.
 spec: 5 island configurations in a fixed order, each scrolling in, staying 20 s, then scrolling out. Hazards off = the first configuration stays forever.
 done when: the general list plus: configurations change on a frame-pure schedule; spawn points always land on an island.
 
 ### M2-STG-11 Stage select screen and legal stage list
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 432; pictures, legal stars, Random)
 area: menu   deps: M2-STG-02..10, M3-UI-01   size: M
 why: The title's stage button cycles 2 stages. With 10 a grid with thumbnails is needed, plus "Random" (from a chosen list), plus a legality flag per stage for Competitive.
 spec: A grid of stage thumbnails (rendered from geometry), a legal-stage marker, Random (random among selected or legal ones), a hazards toggle (per stage). Gamepad and touch navigable. Fits at 667x375.
@@ -1881,7 +1881,7 @@ spec: Items are sim entities: `{ type, x, y, vx, vy, holder, state, timer }`. Sp
 done when: tests: an item spawns on a frame-pure schedule; pickup, throw (4 directions, soft/hard), catch, despawn. Items off = nothing ever spawns (Competitive preset). Fuzz with items at Very High stays clean.
 
 ### M2-ITM-01 Item settings screen
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 432; the items screen)
 area: menu   deps: M2-ITM-00, M3-UI-01   size: M
 why: Owner decision 10: per-item toggles and a frequency setting.
 spec: A grid of all items with on/off toggles, "all on", "all off", the frequency slider. Gamepad and touch navigable. Stored in the rule set (M3-RULE-01).
@@ -2010,7 +2010,7 @@ spec: Per fighter: 2 hats/headgear and 1 trail colour set unlockable (examples: 
 done when: the unlock conditions exist in the unlock table (M3-UNL-01) and the items render.
 
 ### M2-COS-03 Victory poses and results screen per fighter
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 433)
 area: art   deps: M2-ENG-02   size: M
 why: The game over screen shows text only. Melee shows the winner's victory pose.
 spec: Each fighter has 3 victory poses (picked by the button held at the result: A/B/none). The results screen shows the winner's pose, then stats (M3-STAT-02).
@@ -2203,7 +2203,7 @@ done when: a 3-player test: a thrown player flying into a bystander damages it; 
 ## M3 menus
 
 ### M3-UI-01 Character select screen
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 432; Set up on the title)
 area: menu   deps: M3-ENG-01, M0-UI-01   size: XL
 why: The title holds every setting in rows, which does not scale to 16 fighters × 4 slots.
 spec: A Melee-style flow: Title → Mode select → Character select (4 slot panels, a fighter grid with icons, per-slot: type, alt, team, handicap, CPU level) → Stage select (M2-STG-11) → Match. Each human controls a cursor (pad stick, keyboard arrows/WASD, touch: tap). Pads join by pressing Start (M1-INP-05). "Random" fighter. Locked fighters show "?" (M3-UNL-01). Back goes back one screen. On phone: 1 touch cursor, slots for CPUs are set by tapping their panels.
@@ -2217,21 +2217,21 @@ spec: Tabs: Controls (M1-INP-02, M1-TOUCH-05, rumble, haptics, tap jump), Audio 
 done when: browser-check: every setting reachable and changeable by touch, keyboard and pad at all sizes; every setting persists (G8).
 
 ### M3-UI-03 Main menu and mode select
-status: TODO
+status: TODO (part a DONE b626ee5: the Solo screen and Events, sections 437 and 440; left: the main menu itself)
 area: menu   deps: M3-UI-01   size: M
 why: The title is a settings form with FIGHT!.
 spec: Main menu: Versus, Solo (Classic, Target Test, Home-Run, Multi-Man, Events), Training, Online (M4), Records/Stats, Replays, Settings, Unlocks/Collection, Credits. Big buttons, 1 column on phones, pad navigable. Title music.
 done when: browser-check: each entry opens its screen at all sizes.
 
 ### M3-UI-04 Pause menu per mode
-status: TODO
+status: TODO (part a DONE b626ee5: pause off asks for a second press, section 433; part b DONE b626ee5: Retry and Quit for the solo modes, section 435; left: training options in the pause menu follow M1-CPU-10) Earlier: TODO
 area: menu   deps: M3-UI-02, M3-RULE-01   size: S
 why: Pause buttons depend on the mode (training has extras). Competitive presets disable pause (owner decision 15: Melee tournament rule) unless "Pause: on" in the rule set.
 spec: Pause availability from the rule set. In Competitive with pause off, Start does nothing during a match (the touch II button is hidden). Training pause gets the training options (M1-CPU-10). Single-player modes get Retry and Quit.
 done when: tests: Competitive preset, Start does nothing; Casual, it pauses.
 
 ### M3-UI-05 Results screen
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 433; Save replay comes with M3-REP-02)
 area: menu   deps: M2-COS-03, M3-STAT-02   size: M
 why: Game over shows "P1 WINS!" and 2 buttons.
 spec: The winner's victory pose (M2-COS-03), placings for all players, per-player stats (KOs, falls, SDs, damage given/taken, longest combo, L-cancel %, tech %), Rematch / Change characters / Change stage / Menu / Save replay (M3-REP-02).
@@ -2253,54 +2253,54 @@ done when: the screen exists with the build sha from a constant updated at deplo
 ## M3 rule sets
 
 ### M3-RULE-01 Rule set object and presets
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: src/sim/rules.js, sections 431 and 432)
 area: rules   deps: M3-ENG-01   size: M
 why: Owner decision 15: Competitive (4 stocks, 8:00, legal stages, items off, pause off) and Casual presets, plus custom rule sets.
 spec: `ruleset = { mode: 'stock'|'time'|'stamina'|'coin', stocks, time, stamina HP, teams, friendlyFire, items (frequency + per-item toggles), stageList, hazards, pause, ledgeGrabLimit, wobbleLimit, handicap: 'off'|'on'|'auto', sdPenalty, launchRate, damageRatio, suddenDeath }`. Presets Competitive and Casual, plus up to 5 user-saved custom rule sets. The Competitive preset is locked (copy to edit).
 done when: tests: each preset's values; a custom rule set saves and loads; the match reads only from the rule set (no other global decides stocks or time).
 
 ### M3-RULE-02 Stock and time limits, tiebreaks
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 431)
 area: rules   deps: M3-RULE-01   size: S
 why: Matches are stock-only with 3 stocks.
 spec: Stocks 1-99, time limit off/1-99 min. When time runs out in a stock match: the most stocks wins, then the lowest percent; a tie goes to sudden death (M3-RULE-04) in Casual, and to the tournament tiebreak in Competitive (stocks, then percent, then... [verify: the Melee ruleset uses a 1-stock rematch on the same stage]).
 done when: tests for each tiebreak path.
 
 ### M3-RULE-03 Time mode and stamina mode
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 431)
 area: rules   deps: M3-RULE-01   size: M
 why: Melee has Time (score = KOs − falls − SDs) and Stamina (HP counts down; at 0 the fighter is out, Melee 1.02 has stamina [verify]).
 spec: Time mode: players respawn without limit; score per player; the KO credit goes to the last player who hit the victim within 8 s [verify]. Stamina: HP starts at the rule value (default 150), damage lowers it, knockback uses a fixed percent (Melee: knockback uses the damage taken as percent? [verify]), at 0 HP the player is KO'd.
 done when: tests: time-mode scoring with credits; a self-destruct = −1; stamina 0 = out.
 
 ### M3-RULE-04 Sudden death
-status: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 431)
 area: rules   deps: M3-RULE-02   size: S
 spec: Tied players restart at 300%, other players are removed. After 30 s, bombs fall from the sky (bomb items, M2-ITM-07, at increasing rates).
 done when: test: a tie at time-out gives a sudden death with 300% on both; bombs start at 30 s.
 
 ### M3-RULE-05 Ledge-grab limit and other Competitive rules
-status: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 431)
 area: rules   deps: M1-TECH-05, M3-RULE-02   size: S
 why: Tournament rules have a ledge-grab limit (if the game goes to time and a player grabbed the ledge more than 60 times, they lose).
 spec: `ledgeGrabLimit` (off / 30-120, Competitive 60). At time-out the counts decide first, before stocks and percent. The HUD in training shows the count.
 done when: test: at time-out the player with 61 grabs loses despite more stocks.
 
 ### M3-RULE-06 Teams and friendly fire
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (engine DONE d67bc6d, section 406; left: the buttons, with M3-UI-01; Claude builds it; not for the lanes) Earlier: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: engine d67bc6d, screen section 432)
 area: rules   deps: M3-ENG-01, M3-ENG-04   size: M
 why: Melee doubles.
 spec: 2 or more teams (red, blue, green, with colourblind shapes). Friendly fire on/off (Competitive doubles: on). With friendly fire off, teammates' hitboxes pass through each other. Stock sharing: a KO'd player with no stocks can take one of a teammate's stocks by pressing Start (Melee behaviour [verify the exact input]).
 done when: tests: friendly fire off = no damage between teammates; stock steal works; the match ends when one team remains.
 
 ### M3-RULE-07 Handicap, damage ratio, launch rate
-status: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 431)
 area: rules   deps: M3-RULE-01   size: S
 spec: Handicap 1-9 per player (Melee: it changes damage dealt and taken [verify the formula]). Damage ratio 0.5-2.0 (all damage). Launch rate 0.5-2.0 (all KB). Handicap "auto" adjusts after each match by the result.
 done when: tests: damage ratio 2.0 doubles the damage of a jab; launch rate 0.5 halves KB; auto handicap changes after a loss.
 
 ### M3-RULE-08 Self-destruct penalty and KO credit
-status: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 431)
 area: rules   deps: M3-RULE-03   size: S
 spec: KO credit = the last player whose hit put the victim in hitstun/tumble, valid until the victim lands and acts for 60 frames or 8 s pass. SD penalty in time mode: −1 (Melee) or −2 (option).
 done when: tests per case.
@@ -2322,13 +2322,14 @@ spec: A giant floating stick-figure hand (drawn with lines, 4× fighter scale) w
 done when: tests: every attack has a ≥ 30 frame telegraph; the boss can be defeated by a scripted attacker; every attack is avoidable (a scripted dodge path exists for each).
 
 ### M3-MODE-02 Target Test (per fighter)
-status: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: framework and the courses of the six fighters, section 437; clears proved by tools/target-clear.js, tests/clears.json)
 area: mode   deps: M2 fighter items, M2-STG-00   size: XL
 why: Owner decision 11.
 spec: One stage layout per fighter (16 layouts), each designed around that fighter's movement and specials (e.g. Volt's uses the shine and up-B angles, Hook's tether points, Puff's 5 jumps). 10 targets per layout. Timer counts up. Best time saved per fighter. Each layout must be clearable: the reviewer writes a scripted clear (an input file) for each.
 done when: per fighter: the scripted clear finishes; the layout has 10 targets; the best time is saved.
 
 ### M3-MODE-03 Target Test layouts (16, one item each)
+Done in b626ee5 (2026-12-22): Stick, Brick, Zip, Volt, Blade, Puff (src/modes/targets.js). The rest comes with each fighter; until then a fighter without a course gets Stick's.
 Each is one item `M3-TT-<fighter>` (status TODO, deps M3-MODE-02 and that fighter, size M). The design brief per layout:
 - **Stick**: an all-round course: platforms, a wall jump section, a drop through a soft platform.
 - **Brick**: targets behind breakable walls (armor moves), a heavy-fall section.
@@ -2349,21 +2350,21 @@ Each is one item `M3-TT-<fighter>` (status TODO, deps M3-MODE-02 and that fighte
 done when: each layout's scripted clear passes; every target is reachable (the reviewer's clear proves it).
 
 ### M3-MODE-04 Home-Run Contest
-status: ASSIGNED [MANUAL] owner session 2026-12-22 (Claude builds it; not for the lanes) Earlier: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 435)
 area: mode   deps: M2-ITM-04   size: L
 why: Owner decision 11.
 spec: A short platform with a sandbag (a non-attacking dummy, weight 100, no DI) and a bat (M2-ITM-04). 10 seconds to damage it, then launch it to the right. The stage extends far to the right (distance markers every 100 m equivalent). Distance in metres (a fixed conversion), records per fighter. A barrier keeps the sandbag on the platform until the time is up [verify Melee: a barrier on the platform edge]. The camera follows the sandbag after the launch.
 done when: tests: the barrier holds until 10 s; distance is computed from the landing x; records saved per fighter.
 
 ### M3-MODE-05 Multi-Man (6 variants)
-status: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 436)
 area: mode   deps: M3-ENG-01, M1-CPU-03   size: L
 why: Owner decision 11.
 spec: Wire-frame-style enemies (drawn as dotted outlines), weak (1-hit KO-able at low % with low weight), with simple AI, up to 3 on screen at once. Variants: 10-Man, 100-Man, 3-Minute (KO as many as possible), 15-Minute, Endless (until KO'd), Cruel (enemies are strong, 0 weight-ish KB, the player is easy to KO; Melee Cruel Melee). Records per fighter per variant.
 done when: tests: 10-Man ends after 10 KOs; 3-Minute ends at 10,800 frames; at most 3 enemies at once; records saved.
 
 ### M3-MODE-06 Event Matches (30, one item each)
-status: TODO (framework), and each event below its own item
+status: TODO (framework DONE b626ee5 ([MANUAL] owner session 2026-12-22: src/modes/events.js, section 440; events 1, 2, 3, 4, 5, 16, 17, 18, 20, 22, 23, 24, 25, 28 and 29 DONE b626ee5; the other 15 wait for their fighters or stages) Earlier: TODO (framework), and each event below its own item
 area: mode   deps: M3-RULE-01, M3-ENG-01   size: L (framework)
 spec (framework): an event = a rule set + a fixed fighter/stage/opponents + a goal condition (KO n enemies, survive t seconds, protect an ally, hit a target, finish under t, without taking damage...) + an unlock (M3-UNL-01). Events unlock in tiers of 5 by clearing the previous tier. Best time/score per event saved.
 done when: framework tests: a dummy event with a "survive 5 s" goal clears; a failing condition ends it.
@@ -2433,7 +2434,7 @@ spec: Lifetime stats per fighter and per profile: matches, wins, KOs, falls, SDs
 done when: tests: a scripted match updates every stat by the expected amounts.
 
 ### M3-STAT-02 Match stats
-status: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 433)
 area: stats   deps: M3-ENG-01   size: M
 why: The results screen needs per-match stats.
 spec: Per player: KOs (by victim), falls, SDs, damage given/received, highest damage, longest combo (true combos, the training combo counter's logic), L-cancel %, techs/missed techs, ledge grabs, shield time, move usage. Collected from sim events (M1-ENG-03), not render.
@@ -2509,21 +2510,21 @@ done when: an axe-core run in browser-check finds no critical issues on menu scr
 ## M3 audio
 
 ### M3-AUD-01 SFX per fighter and per move type
-status: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: src/data/voices.js, section 442)
 area: audio   deps: M1-ENG-03, M2 fighters   size: L
 why: SFX are generic (`SFX.hit`, `SFX.jump`). 16 fighters need distinct jump, landing, attack whoosh, special, KO-scream-like and hit sounds, still synthesized (no audio files until after M2-ENG-01, then still optional).
 spec: Per fighter a "voice" parameter set for the synth (pitch range, waveform, noise mix). Per move category a sound (whoosh light/heavy, sword swing, electric zap, fire, sleep, freeze). Sword hits sound different from punches.
 done when: a test checks that each fighter's jump SFX parameters differ (no two identical).
 
 ### M3-AUD-02 Music for every stage and mode
-status: TODO
+status: TODO (part a DONE b626ee5: 14 tracks in src/data/tracks.js, section 441: nine stages, training, results, Target Test, Home-Run, Multi-Man; left: menu, character select, Classic, boss, credits, with their screens)
 area: audio   deps: M2 stages   size: L
 why: 3 songs exist (16-step loops). 10 stages + menus + modes need tracks, and 16-step loops repeat every few seconds.
 spec: A longer song format: sections (A, B, bridge), 64-256 steps, a drum channel (noise-based kick/snare/hat), bass, lead, and a pad. Tracks: 10 stages, title, menu, character select, results, Classic, boss, Target Test, Home-Run, Multi-Man, training (calm), credits. Each has its own key and tempo.
 done when: tests: each track ≥ 64 steps, ≥ 6 pitches, a drum channel; no two tracks share the same bass line.
 
 ### M3-AUD-03 Announcer
-status: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 443)
 area: audio   deps: M3-AUD-01   size: M
 why: Melee's announcer ("3, 2, 1, GO!", fighter names, "GAME!"). No audio files: use the Web Speech API (`speechSynthesis`) if available, else synthesized tones.
 spec: Countdown, GO, GAME, fighter name on select, the winner's name, "New record", "Sudden death". `settings.announcer` on/off. Speech is presentation only (no timing impact on the sim).
@@ -2582,7 +2583,7 @@ done when: test: each fighter's taunt plays with a distinct pose.
 ## M3 more modes and extras
 
 ### M3-MODE-07 Special Melee (match modifiers)
-status: TODO
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: rule 'special', section 439; the +1 / -1 popups are left out)
 area: mode   deps: M3-RULE-01, M2-ITM-14, M2-ITM-15   size: L
 why: Melee's Special Melee is a set of fun modifiers. It was left out of the owner's single-player list, but it is a versus mode and fits the "Casual" side. Each variant is a rule set flag, so they can also be combined in custom rules.
 spec: Variants: Giant (everyone grown, M2-ITM-14 effect for the whole match), Tiny, Invisible (fighters drawn only during hits and hitlag, plus a faint outline every 2 s), Stamina (M3-RULE-03), Super Sudden Death (everyone at 300%, bombs falling from the start), Slow-mo (the sim runs at ×0.5 speed as a presentation slow-down of the whole match: local only, not online), Lightning (×1.5 speed: local only), Fixed Camera (no zoom), Single Button (A does everything, as in Melee's Single Button Melee), Score Display (+1/−1 popups). Melee's Camera Mode is left out.

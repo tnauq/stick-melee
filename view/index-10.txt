@@ -1,5 +1,5 @@
 const MUSIC = (() => {
-  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0;
+  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0, tune = null, hiss = null;   // tune = a track of src/data/tracks.js (M3-AUD-02), song = a 16-step loop (the title's)
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
   function ensure() {
     if (!MUSIC_VOLS[settings.music]) return null;
@@ -17,15 +17,26 @@ const MUSIC = (() => {
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
   }
+  function noise(t, dur, low, vol) {   // snare and hats: a burst of noise above `low` Hz
+    if (!hiss) { hiss = ac.createBuffer(1, Math.floor((ac.sampleRate || 44100) * 0.3), ac.sampleRate || 44100); const d = hiss.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = hiss; f.type = 'highpass'; f.frequency.value = low; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + dur + 0.02);
+  }
+  function kick(t) { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.09); g.gain.setValueAtTime(0.85, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.16); o.connect(g); g.connect(out); o.start(t); o.stop(t + 0.18); }
+  function beat(T, i, t, sp) {   // M3-AUD-02: one step of a track
+    if (T.bass[i]) note(T.bass[i], t, sp * 1.8, 'triangle', 0.55); if (T.lead[i]) note(T.lead[i][0], t, sp * (T.lead[i][1] + 0.7), T.wave, { square: 0.12, sawtooth: 0.11, triangle: 0.3 }[T.wave]);
+    if (T.pad[i]) T.pad[i].forEach(n => note(n, t, sp * 15.5, 'triangle', 0.075)); if (T.kick[i]) kick(t); if (T.snare[i]) noise(t, 0.13, 1500, 0.3); if (T.hat[i]) noise(t, T.hat[i] === 2 ? 0.14 : 0.04, 7000, 0.11);
+  }
   return {
     unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
-    start(stage) { song = SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
+    start(stage) { tune = compose(stage); song = tune || SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
+    playing: () => (tune ? Object.keys(TRACKS).find(k => compose(k) === tune) : Object.keys(SONGS).find(k => SONGS[k] === song) || null),
     tick() {
       if (duckT > 0) duckT--;
       if (!song) return; const a = ensure(); if (!a) return;
       const sp = 60 / song.bpm / 4;
       if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
       while (nextT < a.currentTime + 0.2) {
+        if (tune) { beat(tune, step % tune.n, nextT, sp); step++; nextT += sp; continue; }
         const i = step % 16;
         if (song.bass[i]) note(song.bass[i], nextT, sp * 1.8, 'triangle', 0.5);
         if (song.lead[i]) note(song.lead[i], nextT, sp * 1.5, 'square', 0.16);
@@ -39,6 +50,10 @@ const MUSIC = (() => {
   };
 })();
 
+function say(text) {   // M3-AUD-03 (exact name): the announcer: the browser's own speech, as loud as the sound effects; presentation only
+  const S = window.speechSynthesis, U = window.SpeechSynthesisUtterance, v = settings.vol || {}, k = q => (v[q] === undefined ? 100 : v[q]) / 100; if (!S || !U || !text || settings.announcer === false || !settings.sound) return;
+  try { const u = new U(text); u.lang = 'en-US'; u.rate = 1.12; u.pitch = 0.55; u.volume = Math.min(1, k('sfx') * k('voice') * k('master')); S.cancel(); S.speak(u); } catch (e) {}
+}
 const SFX = (() => {
   let ac = null, noiseBuf = null;
   function A() {
@@ -68,23 +83,26 @@ const SFX = (() => {
   }
   return {
     unlock: () => A(),
-    hit: (dmg, special) => { const k = Math.min(1, dmg / 20); noise(0.08 + k * 0.12, 0.18 + k * 0.25, special ? 2400 : 900 - k * 400); tone(special ? 520 : 140 - k * 50, 0.1 + k * 0.1, special ? 'sawtooth' : 'square', 0.08 + k * 0.1, special ? 260 : 50); },
+    // M3-AUD-01: kind = what the blow sounds like (voices.js), on top of the thud every hit has
+    hit: (dmg, special, kind) => { const j = Math.min(1, dmg / 20); if (kind === 'blade') { tone(2100 - j * 500, 0.16 + j * 0.14, 'triangle', 0.09, 1500); tone(3300, 0.09, 'sine', 0.05, 2600); } else if (kind === 'zap') { for (let i = 0; i < 3; i++) tone(900 + i * 340, 0.05, 'sawtooth', 0.05 + j * 0.03, 240, i * 0.035); } else if (kind === 'slab') tone(92 - j * 24, 0.2 + j * 0.12, 'sine', 0.2, 38); else if (kind === 'snap') tone(1250, 0.04, 'square', 0.05, 520); else if (kind === 'soft') tone(420, 0.1, 'sine', 0.12, 190);
+       const k = Math.min(1, dmg / 20); noise(0.08 + k * 0.12, 0.18 + k * 0.25, special ? 2400 : 900 - k * 400); tone(special ? 520 : 140 - k * 50, 0.1 + k * 0.1, special ? 'sawtooth' : 'square', 0.08 + k * 0.1, special ? 260 : 50); },
     block: () => { tone(880, 0.06, 'triangle', 0.1, 660); },
     shieldBreak: () => { noise(0.4, 0.3, 600); tone(300, 0.5, 'sawtooth', 0.12, 80); },
-    jump: () => tone(330, 0.07, 'triangle', 0.06, 520),
-    land: () => noise(0.05, 0.08, 300),
+    jump: (f, again) => { const v = voiceOf(f), k = again ? 1.25 : 1; tone(v.jump[0] * k, 0.07, v.wave, v.wave === 'sawtooth' || v.wave === 'square' ? 0.04 : 0.06, v.jump[1] * k); },
+    land: f => { const h = voiceOf(f).land; noise(0.05 + (h < 200 ? 0.05 : 0), h < 200 ? 0.14 : 0.08, h); },
+    swing: (f, heavy, kind) => { const v = voiceOf(f), hz = v.swing * (heavy ? 0.72 : 1); noise(heavy ? 0.16 : 0.09, heavy ? 0.1 : 0.05, hz, 1.4); if (kind === 'blade') tone(hz * 0.8, heavy ? 0.14 : 0.08, 'sine', 0.018, hz * 1.3); else if (kind === 'zap') tone(1400, 0.05, 'sawtooth', 0.014, 500); },   // the air a move cuts, on its first active frame
     grab: () => tone(200, 0.06, 'square', 0.07, 260),
     throw: () => { noise(0.12, 0.15, 700); tone(180, 0.12, 'square', 0.08, 90); },
     twinkle: () => { tone(1568, 0.12, 'sine', 0.09); tone(2093, 0.18, 'sine', 0.08, 0, 0.07); },
     lcancel: () => tone(1320, 0.04, 'sine', 0.05),
     tech: () => tone(660, 0.05, 'triangle', 0.08, 990),
-    ko: () => { noise(0.9, 0.4, 400, 0.5); tone(90, 0.9, 'sawtooth', 0.18, 30); tone(1200, 0.4, 'sine', 0.06, 300, 0.05); },
+    ko: f => { if (f) { const v = voiceOf(f); tone(v.yell, 0.42, v.wave, 0.07, v.yell * 0.42, 0.06); } noise(0.9, 0.4, 400, 0.5); tone(90, 0.9, 'sawtooth', 0.18, 30); tone(1200, 0.4, 'sine', 0.06, 300, 0.05); },
     boom: () => { noise(0.7, 0.45, 180, 0.4); noise(0.25, 0.3, 1400); tone(70, 0.8, 'sawtooth', 0.2, 26); tone(220, 0.35, 'square', 0.1, 55); },
     heal: () => { [523, 659, 784].forEach((f, i) => tone(f, 0.12, 'triangle', 0.09, 0, i * 0.07)); },
     star: () => { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.16, 'square', 0.07, 0, i * 0.08)); },
     horn: () => { for (let i = 0; i < 3; i++) { tone(233, 0.24, 'sawtooth', 0.07, 0, i * 0.42); tone(277, 0.24, 'square', 0.04, 0, i * 0.42); } },
     menu: () => tone(740, 0.05, 'square', 0.05),
-    count: (go) => tone(go ? 880 : 440, go ? 0.35 : 0.15, 'square', 0.08),
+    count: (go) => { tone(go ? 880 : 440, go ? 0.35 : 0.15, 'square', 0.08); say(go ? 'Go!' : String(Math.round(countdown / 60))); },
   };
 })();
 
@@ -129,9 +147,9 @@ function koEffects(p) {
   const y = Math.max(V.y + 30, Math.min(V.y + V.h - 30, p.y));
   const ang = Math.atan2((V.y + V.h / 2) - y, (V.x + V.w / 2) - x);
   emit('fx', 'koblast', x, y, { dur: 40, color: p.color, ang });   // M4-DET-02b
-  emit('flash', 'screen'); emit('shake', 24); slowmo = 40;   // M3-A11Y-02a
-  emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
-  emit('sfx', 'ko');
+  { const small = !!solo && p.id > 0; if (!small) { emit('flash', 'screen'); slowmo = 40; } emit('shake', small ? 8 : 24); }   // M3-A11Y-02a
+  if (!slotOf(p).idle && !slotOf(p).wire) emit('blood', x, y, 40, Math.cos(ang), Math.sin(ang), 9);
+  emit('sfx', 'ko', slotOf(p).idle ? null : p.fighter);
   emit('music', 'sting');
 }
 
@@ -152,15 +170,34 @@ function respawn(p) {
   p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null;
   p.action = null; endLedge(p); p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
   if (p.grabInfo) releaseGrab(p, false);
-  startAction(p, 'respawn');
+  startAction(p, 'respawn'); specialStart(p);
+}
+function specialStart(p) {   // M3-MODE-07 (exact name): what a special match does to everybody at the start of every stock
+  if (gameMode !== 'versus' || !rules.special) return; const k = hasSpecial(rules, 'giant') ? 'big' : hasSpecial(rules, 'tiny') ? 'small' : null; if (k) addOverride(p, { id: 'size', use: 'size:' + k, t: 0, until: 'stock' }); if (hasSpecial(rules, 'sudden')) p.hp = 300;
 }
 
 let suddenDeathMsgT = 0;
+function timeUp() {   // M3-RULE-02 (exact name): the clock ran out: the best side wins (standings); a tie goes on as sudden death or a 1-stock, 3-minute rematch
+  const L = standings(players, teamOf, rules), best = L.filter(q => q.key.join() === L[0].key.join());
+  if (best.length === 1) { winSide = L[0].side; matchState = 'gameOver'; showOver(); return; }
+  if (!rules.sudden) { rules = Object.assign({}, rules, { stocks: 1, time: 3, mode: rules.mode === 'time' ? 'stock' : rules.mode }); const n = players.filter(p => !best.some(q => q.ids.includes(p.id))).map(p => p.id); restartMatch(); n.forEach(i => { players[i].stocks = 0; leaveMatch(players[i]); }); countdown = 180; return; }
+  const tied = best.flatMap(q => q.ids); players.forEach(p => { if (!tied.includes(p.id) && p.stocks > 0) { p.stocks = 0; leaveMatch(p); } });
+  suddenDeath(players.filter(p => tied.includes(p.id) && (p.stocks > 0 || rules.mode === 'time')));
+}
+function staminaOut() {   // M3-RULE-03 (exact name): HP gone = a stock gone, where the fighter stands
+  players.forEach(p => { if (p.stocks <= 0 || p.hp < rules.hp) return; koEffects(p); dropOverride(p); items = items.filter(it => it.holder !== p.id); emit('fx', 'boom', p.x, p.y - 20, { dur: 26, color: p.color, r: 70 });
+    p.stocks--; creditKO(p);
+    p.staleQueue = []; p.hp = 0; if (p.stocks > 0) respawn(p); else if (lineup) leaveMatch(p); });
+}
+function bombRain() {   // M3-RULE-04 (exact name): 20 s into a sudden death boomboxes start to fall, faster and faster (Melee: Bob-ombs); in a Super sudden death from the start
+  const t = suddenDeathOn ? matchFrames - Math.max(...players.map(p => p.sdAt || 0)) : matchFrames + 1200; if (t < 1200 || t % Math.max(18, 75 - Math.floor((t - 1200) / 300) * 12) !== 0) return; const m = platforms[0], T = ITEM_TYPES.boombox;
+  const q = spawnProjectile({ id: -1 }, { x: m.x + 20 + itemRng() * (m.w - 40), y: m.y - 430, vx: 0, vy: 3, g: 0.22, life: 400, r: T.r, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, angle: 55, ground: 'stop' }); q.item = 'boombox'; q.any = true; q.age = 0;
+}
 function suddenDeath(who = players) {
-  suddenDeathOn = true;
-  who.forEach(q => { q.stocks = 1; respawn(q); q.hp = 300; });
+  suddenDeathOn = true; who.forEach(q => { q.sdAt = matchFrames; });
+  who.forEach(q => { q.stocks = 1; respawn(q); q.hp = rules.mode === 'stamina' ? rules.hp - 1 : 300; });
   msgEl.textContent = 'SUDDEN DEATH';
-  suddenDeathMsgT = 90;
+  suddenDeathMsgT = 90; emit('say', 'Sudden death');
 }
 
 let simEvents = [];
@@ -174,6 +211,7 @@ function presentEvents() {
   for (const [type, args] of ev) {
     if (type === 'sfx') SFX[args[0]](...args.slice(1));
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
+    else if (type === 'say') say(args[0]);   // M3-AUD-03
     else if (type === 'particles') spawnParticles(...args);
     else if (type === 'blood') spawnBlood(...args);
     else if (type === 'shake') shake = Math.max(shake, args[0]);   // M4-DET-02a
@@ -217,35 +255,3 @@ function cpuPick(c, t, only, sure, wait = 0) {   // (exact name): a move of c th
   if (!C.length) return null;
   let d = C.length > 1 ? cpuRand(c) * sum : 0; for (const o of C) { d -= o.q; if (d <= 0) return o; } return C[C.length - 1];
 }
-function cpuB(inp, k, dir) { cpuStick(inp, k === 's' ? dir : 0, k === 'u' ? -1 : k === 'd' ? 1 : 0); inp.specialPressed = true; }   // (exact name): B with the stick neutral ('n'), sideways, up or down
-function cpuPress(c, inp, mv, dir) {   // (exact name): the stick and button of a move, for one update
-  const [x, y, b] = CPU_PRESS[mv], d = /^(fsmash|sspecial)/.test(mv) ? dir : c.facing; if (b === 'c') { inp.cstick = { x: x * d, y }; return; }
-  cpuStick(inp, x * d, y); if (b === 'a') inp.attackPressed = true; else inp.specialPressed = true;
-}
-function cpuWants(c, o) {   // (exact name) M2-ITM-18: is a free item worth the walk?
-  const T = ITEM_TYPES[o.type], K = ITEM_KINDS[o.type] || {}; if (o.holder >= 0 || o.live || o.walk || K.critter) return false;
-  if (T.heal) return c.hp > 80 || (c.hp >= T.heal && Math.abs(o.x - c.x) < 70); if (T.size) return T.size === 'big' && !(c.overs || []).some(q => q.use === 'size:big'); return true;   // the espresso only helps somebody else
-}
-function cpuItem(c, t, M, inp) {   // (exact name) M2-ITM-18: what a CPU of level 3 and up does about items; writes only the input and its memory; true = this update is spent on it
-  const lv = cpuLevelNum(); if (lv < 3 || c.ledge || c.action || c.pending || c.jumpsquat > 0 || c.stocks <= 0 || t.stocks <= 0 || c.hitstop > 0 || c.hitstun > 0 || c.attackFrame > 0 || c.shieldStun > 0 || c.helpless) return false;
-  const main = platforms[0], h = heldItem(c), dir = Math.sign(t.x - c.x) || 1, ad = Math.abs(t.x - c.x), dy = Math.abs(t.y - c.y), turn = () => { if (c.facing !== dir && c.onGround) { cpuStick(inp, dir * 0.5, 0); return true; } return false; };
-  const bad = lv >= 5 && c.onGround ? items.find(o => o.holder < 0 && ((o.live && (ITEM_TYPES[o.type].mine || (ITEM_KINDS[o.type].critter && o.live.owner !== c.id && o.type !== 'flamer'))) || o.walk) && Math.abs(o.x - c.x) < 96 && Math.abs(o.y - c.y - 30) < 70) : null;
-  if (bad) { const away = Math.sign(c.x - bad.x) || 1, room = away > 0 ? main.x + main.w - c.x : c.x - main.x; if (room > 50) cpuStick(inp, away, 0); else { cpuStick(inp, -away, 0); inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 2; } return true; }   // mines, walking bombs, somebody else's creature: out of there
-  if (h) {
-    const K = ITEM_KINDS[h.type] || {}, tool = holdsTool(c); if (K.jumps) return false;
-    if (tool === 'sling') { if (ad < 80 || ad > 480 || dy > 70) return false; if (turn()) return true; if (cpuRand(c) < 0.03 * lv) inp.attackPressed = true; return true; }
-    if (tool) { const reach = tool === 'fan' ? 62 : 104; if (!c.onGround || ad > reach || dy > 60) return false; if (turn()) return true; if (cpuRand(c) < 0.03 * lv) { if (tool !== 'fan' && t.hp > 40 && cpuRand(c) < 0.45) inp.cstick = { x: dir, y: 0 }; else { cpuStick(inp, dir * 0.5, 0); inp.attackPressed = true; } } return true; }
-    if (ad < 46 || ad > 430 || dy > 90) return false; if (turn()) return true; if (cpuRand(c) < 0.02 * lv) { cpuStick(inp, dir, 0); inp.smashFlick = ad > 120; inp.attackPressed = true; } return true;   // anything else is thrown at the opponent
-  }
-  if (!c.onGround || (ad < 70 && dy < 60)) return false;   // the fight comes first
-  const o = items.filter(q => cpuWants(c, q) && Math.abs(q.x - c.x) < FETCH_X && q.x > main.x + 14 && q.x < main.x + main.w - 14 && (q.state === 'air' || Math.abs(q.y + ITEM_TYPES[q.type].r - c.y - 40) < 26)).sort((a, b) => Math.abs(a.x - c.x) - Math.abs(b.x - c.x))[0];
-  if (!o) { M.want = null; return false; } if (!M.want || M.want.type !== o.type || Math.abs(M.want.x - o.x) > 60) M.want = { type: o.type, x: o.x, go: cpuRand(c) < CPU_FETCH[lv - 1] }; M.want.x = o.x; if (!M.want.go) return false;
-  const dx = o.x - c.x, touch = (ITEM_KINDS[o.type] || {}).touch; if (Math.abs(dx) > (touch ? 8 : 22)) { cpuStick(inp, Math.sign(dx) * (Math.abs(dx) > 90 ? 1 : 0.5), 0); return true; }
-  if (!touch && o.state === 'ground' && M.frames % 5 === 0) inp.attackPressed = true; return true;
-}
-function cpuBody(c) {   // M2-STG-07e (exact name): the solid body the CPU plays on: the nearest main, non-track platform by horizontal distance; platforms[0] on a one-body stage (ties keep the first)
-  let best = platforms[0], bd = Infinity;
-  platforms.forEach(q => { if (!q.main || q.track) return; const d = c.x < q.x ? q.x - c.x : c.x > q.x + q.w ? c.x - q.x - q.w : 0; if (d < bd) { bd = d; best = q; } });
-  return best;
-}
-

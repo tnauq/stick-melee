@@ -1,3 +1,163 @@
+function overButtons() { const b = $('o-rematch'); if (b) b.textContent = solo ? 'Retry' : 'Rematch'; show('o-chars', !solo); show('o-stage', !solo); show('o-modes', !!solo); }
+function showSolo() {   // (exact name) the end of a solo match: the score, the record it may have set, and the way back
+  const M = SOLO_MODES[solo.key], D = solo.S.done, all = saveData.solo, old = (all[solo.key] || {})[solo.f], T = $('o-table'), failed = D.score === null; overT = 0;
+  solo.best = !failed && (D.score > 0 || M.more === 'low') && betterScore(M, D.score, old); if (solo.best) { (all[solo.key] || (all[solo.key] = {}))[solo.f] = D.score; writeSave(); emit('sfx', 'twinkle'); }
+  $('over-title').textContent = failed ? 'Not this time' : solo.best ? 'New record: ' + M.show(D.score) : M.show(D.score); $('over-sub').textContent = M.name + ', ' + players[0].s.name;
+  const now = (all[solo.key] || {})[solo.f], rows = [...M.rows(solo.S, soloApi), ['Record', now === undefined ? '-' : M.show(now)], ...(solo.best && old !== undefined ? [['Before', M.show(old)]] : [])];
+  if (T && T.style) { T.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; T.innerHTML = rows.map(([l, v]) => `<span class="l">${l}</span><span>${v}</span>`).join(''); }
+  winners = failed || D.lost ? [] : [players[0]].map(poser); { const e = $('o-pic'), c = e && e.getContext && !winners.length ? e.getContext('2d') : null; if (c && c.clearRect) c.clearRect(0, 0, e.width, e.height); }
+  overButtons(); show('over', true); show('pausebtn', false); show('ui', false);
+}
+function drawWinners() {   // the winners' figures on the results screen, drawn on the game's canvas and copied, like the pictures of the versus screens
+  const cv = $('o-pic'), c = cv && cv.getContext ? cv.getContext('2d') : null; if (!c || !c.clearRect || !winners.length) return; const W = Math.min(cv.width, canvas.width, canvas.height), H = W, k = H / (winners.length > 1 ? 210 : 172);
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.9 - 40 * k); ctx.scale(k, k); picture = true; winners.forEach(drawStick); picture = false; ctx.restore(); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(canvas, 0, 0, W, H, 0, 0, cv.width, cv.height);
+}
+function verdict() {   // M3-AUD-03 (exact name): what the announcer says when the results come up
+  if (solo) return solo.S.done.score === null ? 'Failed' : solo.best ? 'New record!' : 'Complete!'; const W = players.filter(hasWon); if (!W.length) return ''; return lineup && lineup.teams ? TEAMS[lineup.slots[W[0].id].team].name + ' team wins!' : W[0].s.name + ' wins!';
+}
+function stepWinners() { overT++; if (overT === 1) say(solo ? 'Finish!' : 'Game!'); if (overT === 75) say(verdict()); if (overT === 110) MUSIC.start('results'); if (overT > 110) emit('music', 'tick'); if (overT < 110) emit('age'); winners.forEach(d => { if (overT > 50 && d.action.t < d.action.dur) d.action.t++; updateArms(d); updateLegs(d); }); if (PRESENT.on) stepFlair(winners); }   // the last KO goes on glowing while the results come up
+function showOver() {
+  if (rules.handicap === 'auto' && rules.hc && gameMode === 'versus') { const N = [1, 2, 3, 4].filter(n => settings['p' + n]); if (N.length === players.length) players.forEach((p, i) => { settings['hc' + N[i]] = Math.max(1, Math.min(9, rules.hc[i] + (hasWon(p) ? -1 : 1))); }); saveSettings(); }   // M3-RULE-07: the next match is a little closer
+  const two = isTwoP();
+  const humanP = players[1 - cpuSlot]; const win = two ? (hasWon(players[0]) ? 'P1 WINS!' : 'P2 WINS!') : (hasWon(humanP) ? 'YOU WIN!' : 'CPU WINS');
+  $('over-title').textContent = lineup ? overText()[0] : win;
+  showResults();
+  $('over-sub').textContent = lineup ? overText()[1] : `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
+  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (hasWon(q)) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (players.some(q => !isCpu(q))) { const w = players.filter(hasWon), l = players.find(q => !hasWon(q)); if (players.length === 2 && w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
+  overButtons(); show('over', true); show('pausebtn', false); show('ui', false);
+}
+const TAP = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button
+let fingerAt = null;   // where the last finger went down: letting go somewhere else was a scroll, not a tap
+document.addEventListener('touchstart', e => { const t = e.changedTouches && e.changedTouches[0]; fingerAt = t ? [t.clientX, t.clientY] : null; }, { passive: true, capture: true });
+function bindTap(id, fn) {
+  const el = $(id); if (!el) return;
+  const go = e => { const t = e.changedTouches && e.changedTouches[0]; if (t && fingerAt && Math.hypot(t.clientX - fingerAt[0], t.clientY - fingerAt[1]) > 14) return; e.preventDefault(); SFX.unlock(); SFX.menu(); fn(); MUSIC.unlock(); refreshMenu(); saveSettings(); };
+  TAP[id] = go;
+  el.addEventListener('click', go); el.addEventListener('touchend', go, { passive: false });
+}
+bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); say(FIGHTERS[settings.p1].name); });
+bindTap('m-p2', () => { settings.p2 = cycle(FIGHTER_KEYS, settings.p2); say(FIGHTERS[settings.p2].name); });
+bindTap('m-a1', () => { cycleAlt(1); }); bindTap('m-a2', () => { cycleAlt(2); });   // M2-COS-01
+bindTap('m-count', () => {   // M3-ENG-01: 2, 3 or 4 fighters; the new ones are CPUs, first those nobody has picked
+  const S = settings, free = () => FIGHTER_KEYS.find(k => ![S.p1, S.p2, S.p3, S.p4].includes(k)) || FIGHTER_KEYS[0];
+  if (!S.p3) S.p3 = free(); else if (!S.p4) S.p4 = free(); else { delete S.p3; delete S.p4; }
+});
+bindTap('m-players', () => { settings.players = settings.players === 2 ? 1 : 2; });
+bindTap('m-stage', () => { settings.stage = cycle(STAGE_KEYS, STAGES[settings.stage] ? settings.stage : 'battlefield'); });
+bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
+bindTap('m-blood', () => { settings.blood = !settings.blood; });
+// M2-ENG-01t: VOL_STEPS lives in src/data/menus.js
+bindTap('m-sound', () => { const v = cycle(VOL_STEPS, settings.sound ? settings.vol.sfx : 0); settings.vol.sfx = v; settings.sound = v > 0; });   // M3-AUD-04b: SFX bus volume; 0 = sound off
+bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
+bindTap('m-flash', () => { settings.flashes = cycle(['normal', 'reduced', 'off'], flashMode()); settings.reduceFlash = false; });   // M3-A11Y-02b: the old flag is replaced by the choice
+bindTap('m-shake', () => { settings.shake = cycle([100, 50, 0], settings.shake == null ? 100 : settings.shake); });
+bindTap('m-scene', () => { settings.flatStage = !settings.flatStage; if (!settings.flatStage) { scenery.q.i = 0; scenery.q.done = false; } });
+bindTap('m-look', () => { settings.look = cycle(['anime', 'vhs', 'clean'], settings.look || 'anime'); });
+bindTap('m-cam', () => { settings.fixedCam = !settings.fixedCam; });
+bindTap('m-hazards', () => { settings.hazards = !settings.hazards; });   // M2-STG-03c (bindTap refreshes the menu and saves)
+bindTap('m-items', () => { settings.items = cycle(Object.keys(ITEM_FREQ), settings.items || 'off'); });   // M2-ITM-00f
+bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
+bindTap('m-controls', () => { controlsOpen = true; bindCapture = null; show('menu', false); show('controls', true); refreshControls(); });
+BIND_ACTIONS.forEach(a => bindTap('c-' + a, () => { bindCapture = a; refreshControls(); }));
+bindTap('c-set', () => { bindSet = cycle(BIND_SETS, bindSet); bindCapture = null; refreshControls(); });
+bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindSet]; bindCapture = null; refreshControls(); });
+bindTap('c-shieldT', () => { settings.shieldToggle = !settings.shieldToggle; refreshControls(); });   // M3-A11Y-04d
+bindTap('c-chargeT', () => { settings.chargeToggle = !settings.chargeToggle; refreshControls(); });
+bindTap('c-say', () => { if (settings.announcer === false) { delete settings.announcer; say('Announcer on'); } else settings.announcer = false; refreshControls(); });   // M3-AUD-03
+bindTap('c-autoLC', () => { settings.autoLCancel = !settings.autoLCancel; refreshControls(); });
+bindTap('c-quality', () => { settings.quality = cycle(['high', 'low', 'auto'], settings.quality); resize(); refreshControls(); });   // M3-ART-04b
+bindTap('c-paddz', () => { settings.padDeadzone = cycle([0.1, 0.15, 0.2, 0.25, 0.3], settings.padDeadzone ?? STICK.deadzone); refreshControls(); });   // M3-UI-08b
+function loadSaveText(text) {   // M3-SAVE-02b
+  if (!confirm('Replace your settings and records with this file?')) return false;
+  if (!importSave(text)) { $('c-warn').textContent = 'Not a Stick Melee save file'; return false; }
+  location.reload();
+  return true;
+}
+bindTap('c-save', () => {   // M3-SAVE-02b
+  const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'stick-melee-save.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+bindTap('c-load', () => { $('c-file').click(); });   // M3-SAVE-02b
+$('c-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) f.text().then(loadSaveText); e.target.value = ''; });   // M3-SAVE-02b
+bindTap('c-back', () => { controlsOpen = false; bindCapture = null; show('controls', false); show('menu', true); });
+bindTap('m-start', () => startMatch());
+bindTap('m-training', () => startMatch({ mode: 'training' }));
+bindTap('p-resume', () => togglePause());
+function again() { startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt } : {}); }   // (exact name) the same once more
+bindTap('p-restart', () => (solo ? again() : startMatch({ mode: gameMode })));
+bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
+bindTap('p-pct', () => {
+  if (gameMode !== 'training') return;
+  const cpu = players[cpuSlot];
+  let i = TRAINING_PCTS.indexOf(cpu.hp);
+  if (i < 0) i = 0;
+  cpu.hp = TRAINING_PCTS[(i + 1) % TRAINING_PCTS.length];
+  const btn = document.getElementById('p-pct');
+  if (btn) btn.textContent = 'CPU %: ' + cpu.hp;
+});
+bindTap('p-speed', () => {
+  if (gameMode !== 'training') return;
+  let i = TRAINING_SPEEDS.indexOf(training.speed);
+  if (i < 0) i = 0;
+  training.speed = TRAINING_SPEEDS[(i + 1) % TRAINING_SPEEDS.length];
+  training.speedAcc = 0;
+  const btn = document.getElementById('p-speed');
+  if (btn) btn.textContent = 'Speed: x' + training.speed;
+});
+bindTap('p-input', () => {   // M1-HUD-04d: training input display on / off (bindTap saves the settings)
+  settings.inputDisplay = !settings.inputDisplay;
+  const btn = document.getElementById('p-input');
+  if (btn) btn.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off');
+});
+bindTap('p-tech', () => {   // M1-CPU-10a
+  if (gameMode !== 'training') return;
+  training.tech = TRAINING_TECH[(TRAINING_TECH.indexOf(training.tech) + 1) % TRAINING_TECH.length];
+  const btn = document.getElementById('p-tech');
+  if (btn) btn.textContent = 'Tech: ' + training.tech;
+});
+bindTap('p-di', () => {   // M1-CPU-10b
+  if (gameMode !== 'training') return;
+  training.di = TRAINING_DI[(TRAINING_DI.indexOf(training.di) + 1) % TRAINING_DI.length];
+  const btn = document.getElementById('p-di');
+  if (btn) btn.textContent = 'DI: ' + training.di;
+});
+bindTap('p-oos', () => {   // M1-CPU-10c
+  if (gameMode !== 'training') return;
+  training.oos = TRAINING_OOS[(TRAINING_OOS.indexOf(training.oos) + 1) % TRAINING_OOS.length];
+  const btn = document.getElementById('p-oos');
+  if (btn) btn.textContent = 'OoS: ' + training.oos;
+});
+bindTap('p-rec', () => {   // M1-CPU-10e
+  if (gameMode !== 'training') return;
+  training.recover = TRAINING_RECOVER[(TRAINING_RECOVER.indexOf(training.recover) + 1) % TRAINING_RECOVER.length];
+  const btn = document.getElementById('p-rec');
+  if (btn) btn.textContent = 'Recover: ' + training.recover;
+});
+bindTap('p-cpumode', () => {
+  if (gameMode === 'training') {
+    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu', 'runaway'];
+    training.cpuMode = modes[(modes.indexOf(training.cpuMode) + 1) % modes.length];
+    $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
+  }
+});
+bindTap('p-save', () => { if (saveState(0)) togglePause(); });   // M3-REP-05b: slot 0, then resume
+bindTap('p-load', () => { if (loadState(0)) togglePause(); });   // M3-REP-05b
+bindTap('p-step', () => stepFrame());   // M3-REP-05c: one update, stays paused
+bindTap('p-menu', () => { const back = solo ? soloHome() : null; openMenu(); if (back) openScreen(back); });
+bindTap('o-rematch', () => again());
+bindTap('o-modes', () => { const back = soloHome(); openMenu(); openScreen(back); });
+function soloHome() { return solo && SOLO_MODES[solo.key].event ? 'events' : 'solo'; }   // the screen a solo match came from
+bindTap('o-menu', () => openMenu());
+bindTap('pausebtn', () => togglePause());
+matchState = 'menu';
+refreshMenu();
+MUSIC.start('title');
+
+// Mobile controls
 const stick = document.getElementById('stick');
 const joy = document.getElementById('joystick');
 joy.addEventListener('touchstart', e => {
@@ -77,54 +237,14 @@ function endCz(e) {
 czone.addEventListener('touchend', endCz, { passive: false });
 czone.addEventListener('touchcancel', endCz, { passive: false });
 
-// Buttons only record state; update() samples it once per frame.
-function bindButton(id, onDown, onUp) {
-  const el = document.getElementById(id);
-  el.addEventListener('touchstart', e => { e.preventDefault(); onDown(); }, { passive: false });
-  if (onUp) {
-    el.addEventListener('touchend', e => { e.preventDefault(); onUp(); }, { passive: false });
-    el.addEventListener('touchcancel', () => onUp());
-  }
+// ======================= The versus screens: characters, stages, rules, items (M3-UI-01, M2-STG-11, M3-RULE-01, M2-ITM-01) =======================
+// Markup, walking order and the functions that change the settings: src/ui/screens.js. Here: what the buttons say, the pictures, the taps.
+let seatSel = 1, listEdit = false; const shown = {};   // the slot a tapped fighter goes to; stage taps edit Random's list; what each picture shows (canvas id -> key)
+const DROPS = Object.keys(ITEM_TYPES).filter(k => drops(k) > 0);
+$('setup').innerHTML = setupHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('stages').innerHTML = stagesHtml(STAGE_KEYS, STAGE_KEYS.map(k => STAGES[k].name)); $('rules').innerHTML = rulesHtml(); $('itemlist').innerHTML = itemsHtml(DROPS); $('solo').innerHTML = soloHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name), SOLO_MODES); $('events').innerHTML = eventsHtml(EVENTS);
+function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
+  screen = k; SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = 0; menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!k || !kbNav);
 }
-bindButton('attack', () => { touch.attackQueued = TOUCH_BUFFER + 1; touch.attack = true; }, () => { touch.attack = false; });
-bindButton('special', () => { touch.specialQueued = TOUCH_BUFFER + 1; touch.special = true; }, () => { touch.special = false; });
-bindButton('shield', () => { touch.shield = true; }, () => { touch.shield = false; });
-bindButton('zbtn', () => { touch.grab = true; }, () => { touch.grab = false; });
-bindButton('jbtn', () => { touch.jump = true; }, () => { touch.jump = false; });
-
-canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });
-
-const GAME_KEYS = new Set(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyA','KeyD','KeyW','KeyS','KeyJ','KeyZ','KeyK','KeyX','KeyL','ShiftLeft','ShiftRight','Numpad0','Numpad1','Numpad2','Numpad3','Comma','Period','Slash','Semicolon','AltLeft','AltRight']);
-document.addEventListener('keydown', e => {
-  SFX.unlock(); MUSIC.unlock();
-  if (controlsOpen) {
-    if (!bindCapture && e.code !== 'Escape') { keys[e.code] = true; showKeyTest(); }   // M3-UI-08c: the keyboard tester sees held keys (not a key being captured, never Escape)
-    if (bindCapture && bindSet === 'pad') { if (e.code === 'Escape') { bindCapture = null; refreshControls(); } }   // M1-INP-02e: a pad row waits for a pad button; only Escape cancels
-    else if (bindCapture) { if (e.code !== 'Escape') { settings.bindings = settings.bindings || {}; settings.bindings[bindSet] = Object.assign({}, settings.bindings[bindSet], { [bindCapture]: [e.code] }); saveSettings(); } bindCapture = null; refreshControls(); }
-    else if (e.code === 'Escape') { controlsOpen = false; show('controls', false); show('menu', true); }
-    if (e.preventDefault) e.preventDefault(); return;
-  }
-  if (matchState === 'menu' && e.code === 'Enter') { startMatch(); return; }
-  if (matchState === "gameOver" && (e.code === 'KeyR' || e.code === 'Enter')) { startMatch(); return; }
-  if (e.code === 'Escape') { togglePause(); return; }
-  if (e.code === 'KeyR' && gameMode === 'training' && matchState === 'playing') {
-    trainingReset(); return;
-  }
-  if (gameMode === 'training' && !e.repeat && SAVESTATE_KEYS[e.code]) {   // M3-REP-05a
-    const [op, slot] = SAVESTATE_KEYS[e.code]; if (op === 'save') saveState(slot); else loadState(slot); return;
-  }
-  if (e.code === 'KeyF' && gameMode === 'training' && matchState === 'paused') { stepFrame(); return; }   // M3-REP-05c
-  if (e.code === 'KeyH' && !e.repeat) debugHitboxes = !debugHitboxes;
-  if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
-  keys[e.code] = true;
-  if (GAME_KEYS.has(e.code)) e.preventDefault();
-});
-document.addEventListener('keyup', e => { keys[e.code] = false; if (controlsOpen) showKeyTest(); });   // M3-UI-08c
-window.addEventListener('blur', () => {
-  for (let k in keys) keys[k] = false;
-  touch.shield = false; touch.attack = false; touch.special = false; touch.grab = false; touch.jump = false;
-});
-</script>
-</body>
-</html>
-
+function closeScreen() { if (!screen) return; screen = null; SCREENS.forEach(id => show(id, false)); }
+function saveNow() { refreshScreen(); saveSettings(); }
+function ruleWords(r) { return r.mode === 'time' ? r.time + ' min, points' : (r.mode === 'stamina' ? r.hp + ' HP, ' : '') + r.stocks + (r.stocks === 1 ? ' stock' : ' stocks') + (r.time ? ', ' + r.time + ' min' : ''); }
