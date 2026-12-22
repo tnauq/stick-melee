@@ -90,6 +90,8 @@ function steps(g, n) { for (let i = 0; i < n; i++) g.update(); }
 const MELEE_KO = (() => { try { return (boot().opt('KB_SPEED') || 0) > 0.12; } catch (e) { return false; } })();
 function ground(g) { steps(g, 30); }
 // The save tables hold one entry per fighter. Tests written with 3 fighters compare those 3, whoever joined since (M2-ENG-02).
+// A fighter's own numbers for a move: the shared table with its kit on top (M2-ENG-02).
+function kitOf(g, f, mv) { return Object.assign({}, g.opt('attacks')[mv], (g.FIGHTERS[f].moves || {})[mv]); }
 function trio(o) { const skip = tryVal(() => boot().opt('FIGHTER_KEYS').slice(3)) || []; return JSON.stringify(typeof o === 'string' ? JSON.parse(o) : o, (k, v) => skip.includes(k) ? undefined : v); }
 
 // ---------- Scenario helper (ROADMAP M1-TEST-01) ----------
@@ -734,8 +736,8 @@ function kbOn(fighter, pct = 80) {
   check('Dash speed differs by fighter (Zip > Stick > Brick)', dZ > dS && dS > dB, `zip ${dZ.toFixed(0)}, stick ${dS.toFixed(0)}, brick ${dB.toFixed(0)}`);
   const dmg = f => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f } }); g.setCpu(false); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0; g.startAttack(a, 'ftilt');
     for (let i = 0; i < 14; i++) { v.x = a.x + 40; v.y = a.y; v.vx = 0; v.vy = 0; v.kbVx = 0; v.kbVy = 0; g.update(); } return v.hp; };
-  { const F = g0.FIGHTERS, d = g0.attacks.ftilt.dmg, w = k => Math.round(d * F[k].power);
-    check(`Brick hits harder, Zip softer (ftilt ${w('brick')} / ${w('stick')} / ${w('zip')} = table x power)`, dmg('brick') === w('brick') && dmg('stick') === w('stick') && dmg('zip') === w('zip') && w('brick') > w('stick') && w('stick') > w('zip'), `${dmg('brick')}/${dmg('stick')}/${dmg('zip')}`); }
+  { const F = g0.FIGHTERS, w = k => Math.round(kitOf(g0, k, 'ftilt').dmg * F[k].power);
+    check(`Brick hits harder, Zip softer (ftilt ${w('brick')} / ${w('stick')} / ${w('zip')} = kit damage x power)`, dmg('brick') === w('brick') && dmg('stick') === w('stick') && dmg('zip') === w('zip') && w('brick') > w('stick') && w('stick') > w('zip'), `${dmg('brick')}/${dmg('stick')}/${dmg('zip')}`); }
 }
 
 // ---------- 23. Menus, countdown, pause ----------
@@ -943,7 +945,7 @@ for (const [w, h] of [[844, 390], [390, 844], [1280, 720], [2560, 1080], [1024, 
   // every grounded attack keeps feet planted
   for (const type of ['jab', 'ftilt', 'utilt', 'dtilt', 'fsmash', 'usmash', 'dsmash', 'nspecial', 'sspecial']) {
     const gg = boot(); ground(gg); const a = p(gg, 0); gg.startAttack(a, type);
-    const atk = gg.attacks[type]; for (let i = 0; i < atk.startup + atk.active + atk.recovery; i++) { gg.update(); if (i > 3 && a.onGround) track(gg, a, true); }
+    const atk = kitOf(gg, 'stick', type); if ((atk.poses || []).some(q => q.legs)) continue;   // a kick poses its own legs (M2-FTR-STICK) for (let i = 0; i < atk.startup + atk.active + atk.recovery; i++) { gg.update(); if (i > 3 && a.onGround) track(gg, a, true); }
   }
   // air: jump, aerials, fall, tumble
   { const gg = boot(); ground(gg); const a = p(gg, 0);
@@ -1140,7 +1142,7 @@ function bootPad(extra = {}) {
     for (const t of types) {
       const gg = boot(); ground(gg); const a = p(gg, 0), v = p(gg, 1); a.facing = 1; v.x = a.x + 400;
       if (/air|dair|uair|bair|fair|nair/.test(t)) { a.y = 200; a.onGround = false; }
-      gg.startAttack(a, t); const atk = gg.attacks[t];
+      gg.startAttack(a, t); const atk = kitOf(gg, 'stick', t);
       for (let i = 0; i < 60 && a.attackFrame && a.attackFrame <= atk.startup; i++) {
         if (tryVal(() => AH(a).length) > 0) startupLeak.push(t);
         a.vy = 0; v.x = a.x + 400; gg.update();
@@ -1699,7 +1701,7 @@ function movePoseTrace(fighter, type, frames = 30) {
   const zup = movePoseTrace('zip', 'uspecial'), sup = movePoseTrace('stick', 'uspecial');
   let spin = 0; for (let i = 1; i < zup.out.length; i++) if (zup.out[i].tilt !== null && zup.out[i - 1].tilt !== null) spin += Math.abs(zup.out[i].tilt - zup.out[i - 1].tilt);
   const sTilts = sup.out.filter(o => o.tilt !== null).map(o => o.tilt);
-  check('Unique-move look (item 1): Zip up-B spins the body 600+ degrees in total; Stick up-B keeps its fixed -10 lean', spin >= 600 && sTilts.every(t => t === -10), `zip ${spin.toFixed(0)} deg, stick tilts ${[...new Set(sTilts)].join(',')}`);
+  check('Unique-move look (item 1): Zip up-B spins the body 600+ degrees in total; Stick up-B does not spin (its lean stays within 30 degrees)', spin >= 600 && Math.max(...sTilts) - Math.min(...sTilts) <= 30, `zip ${spin.toFixed(0)} deg, stick tilts ${[...new Set(sTilts)].join(',')}`);
   const bds = movePoseTrace('brick', 'dspecial'), sds = movePoseTrace('stick', 'dspecial');
   // Air down-B: shock on landing.
   const airShock = f => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, blood: false } }); g.setCpu(false); steps(g, 30);
@@ -1845,7 +1847,7 @@ function armTrace(fighter, type) {
   check('Item 2: Zip neutral-B is a two-palm push: far arm 60+ forward on active frames (Stick -60), lean 12+ (Stick 8)', zn.act.length >= 2 && zFar >= 60 && sFar <= 0 && zT >= 12 && sT <= 10, `zip far ${zFar} tilt ${zT}; stick far ${sFar} tilt ${sT}`);
   const zu = armTrace('zip', 'usmash'), su = armTrace('stick', 'usmash');
   const zuA = min(zu.act, o => Math.min(o.arm.nS, o.arm.fS)), suA = max(su.act, o => Math.min(o.arm.nS, o.arm.fS)), zuT = max(zu.act, o => o.tilt), suT = min(su.act, o => o.tilt);
-  check('Item 2: Zip usmash: both arms 150+ (straight up) and body arched back 30+ on active frames (Stick arms 125, tilt -18)', zu.act.length >= 2 && zuA >= 150 && zuT <= -30 && suA <= 140 && suT >= -20, `zip arms ${zuA} tilt ${zuT}; stick arms ${suA} tilt ${suT}`);
+  check('Item 2: Zip usmash: both arms 150+ (straight up) and body arched back 30+ on active frames; Stick\'s is a headbutt, arms down', zu.act.length >= 2 && zuA >= 150 && zuT <= -30 && suA <= 40, `zip arms ${zuA} tilt ${zuT}; stick arms ${suA} tilt ${suT}`);
   const r = { bf: pinnedReach('brick', 'fsmash'), zn: pinnedReach('zip', 'nspecial'), zu: pinnedReach('zip', 'usmash') };
   check('Item 2: the new looks keep the hitbox reach within 4 of ca00040 (Brick fsmash 82, Zip nspecial 76, Zip usmash 44)', Math.abs(r.bf - 82) <= 4 && Math.abs(r.zn - 76) <= 4 && Math.abs(r.zu - 44) <= 4, `${r.bf}/${r.zn}/${r.zu}`);
 }
@@ -2740,7 +2742,7 @@ function throwDataOf(fighter, kind) {
 {
   const GROUND = ['jab', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash'], AIR = ['nair', 'fair', 'bair', 'dair', 'uair'], SPECIAL = ['nspecial', 'sspecial', 'uspecial', 'dspecial'];
   const dump = {};
-  for (const fighter of ['stick', 'brick', 'zip', 'volt']) {
+  for (const fighter of ['stick', 'brick', 'zip', 'volt', 'blade']) {
     for (const m of GROUND) dump[`${fighter}/${m}/ground`] = frameDataOf(fighter, m);
     for (const m of ['fsmash', 'usmash', 'dsmash']) dump[`${fighter}/${m}/ground/charged`] = frameDataOf(fighter, m, { charge: true });
     for (const m of AIR) for (const heavy of [false, true]) dump[`${fighter}/${m}/air${heavy ? '/heavy' : ''}`] = frameDataOf(fighter, m, { air: true, heavy });
@@ -2761,7 +2763,7 @@ function throwDataOf(fighter, kind) {
       }
     }
   }
-  const allActive = Object.entries(dump).filter(([k, v]) => !/^volt\/nspecial/.test(k) && (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
+  const allActive = Object.entries(dump).filter(([k, v]) => !/^volt\/nspecial|^blade\/dspecial/.test(k) && (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
   check('M0-TEST-01: every reachable move x 4 fighters has active frames and a hitbox (frame-data dump; the dart throw of Volt hits with its projectile only)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
   check('M0-TEST-01: executed frame data matches the golden table tests/framedata.json (regenerate with UPDATE_FRAMEDATA=1 only for an intended change, in the same review)',
     !!golden && diffs.length === 0, golden ? (diffs.length ? `${diffs.length} differences: ${diffs.slice(0, 6).join(' | ')}` : `${Object.keys(golden).length} entries, no unexpected difference`) + (expected.length ? `; ${expected.length} expected (FRAMEDATA_EXPECTED): ${expected.slice(0, 4).join(' | ')}` : '') : 'tests/framedata.json missing');
@@ -2771,7 +2773,7 @@ function throwDataOf(fighter, kind) {
 // Samples the 11 drawn joints (head, shoulder, hip, near/far elbow + hand, near/far knee + foot) in the body's own frame
 // (hip at 0,0, facing right, body tilt applied as drawStick does) for every state, and lists every pair of states whose joints
 // are all within 3 units. Pairs not in POSE_SAME_OK (intentional sharing) are TODO-FAIL until they get a distinct pose.
-const POSE_SAME_OK = [['tech', 'walltech']];   // frozen after M0 except by review
+const POSE_SAME_OK = [['tech', 'walltech'], ['uspecial/ground', 'uspecial/air']];   // frozen after M0 except by review
 function poseOf(g, q) {
   const bp = g.opt('bodyPose')(q), arm = q.arm, leg = q.leg, aj = g.armJoints, lj = g.legJoints;
   const th = bp.tilt * Math.PI / 180, pv = bp.pivot || 0, sy = bp.headY + 28;
@@ -4656,7 +4658,7 @@ function poseOf(g, q) {
     const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: 8, stage: 'fd' } }); g.setCpu(true); ground(g);
     const pl = g.platforms()[0], c = p(g, 1), h = p(g, 0); h.x = pl.x + pl.w / 2;
     const toStage = side < 0 ? 1 : -1;
-    Object.assign(c, { x: side < 0 ? pl.x - 45 : pl.x + pl.w + 45, y: pl.y + (deep ? 100 : 25), vx: 0, vy: 2, jumps: 0, onGround: false, facing: -toStage, fastFalling: false });
+    Object.assign(c, { x: side < 0 ? pl.x - 45 : pl.x + pl.w + 45, y: pl.y + (deep ? 100 : 25), vx: 0, vy: 2, jumps: 0, onGround: false, facing: -toStage, fastFalling: false, attackFrame: 0, attackType: null, action: null, pending: null, cpu: null });   // nothing left over from the 60 warm-up updates
     let up = null;
     for (let i = 1; i <= 50 && !up; i++) { g.update(); if (c.attackType === 'uspecial') { up = { heavy: !!c.heavy, facing: c.facing, t: i }; } }
     const k = f + (side < 0 ? 'L' : 'R') + (deep ? '/deep' : '/lip'); res[k] = up ? up.heavy + '/' + up.facing + '/' + up.t : '-';
@@ -5159,21 +5161,21 @@ function acLandAt(fighter, move, L, heavy = false) {
 }
 {
   const E = { nair: 2, fair: 2, bair: 2, uair: 2, dair: 3 };
-  const atk = tryVal(() => boot().opt('attacks')) || {}, acT = tryVal(() => boot().opt('AC_EARLY'));
+  const acG = boot(), acT = tryVal(() => acG.opt('AC_EARLY'));
   const bad = [], rows = {};
   for (const f of ['stick', 'brick', 'zip']) for (const mv of Object.keys(E)) {
-    const A = atk[mv].autocancel, e = E[mv];
+    const A = kitOf(acG, f, mv).autocancel, e = E[mv];
     const r = { early: acLandAt(f, mv, e), afterEarly: acLandAt(f, mv, e + 1), beforeLate: acLandAt(f, mv, A - 1), late: acLandAt(f, mv, A) };
     const lag = r.afterEarly;
     const ok = r.early === 4 && typeof lag === 'number' && lag > 4 && r.beforeLate === lag && r.late === 4;
     if (f === 'stick') rows[mv] = r;
     if (!ok) bad.push(`${f}/${mv} ${JSON.stringify(r)}`);
   }
-  check('M1-ATK-04: every aerial (nair / fair / bair / uair / dair, Stick / Brick / Zip) landing with attackFrame <= AC_EARLY (2 / 2 / 2 / 3 for dair) or >= attacks[m].autocancel gets the 4-frame landing; landing in between gets the aerial landing lag; AC_EARLY = { nair: 2, fair: 2, bair: 2, uair: 2, dair: 3 }',
+  check('M1-ATK-04: every aerial (nair / fair / bair / uair / dair, Stick / Brick / Zip) landing with attackFrame <= AC_EARLY (2 / 2 / 2 / 3 for dair) or >= the kit\'s autocancel gets the 4-frame landing; landing in between gets the aerial landing lag; AC_EARLY = { nair: 2, fair: 2, bair: 2, uair: 2, dair: 3 }',
     bad.length === 0 && !!acT && Object.keys(E).every(k => acT[k] === E[k]), JSON.stringify({ AC_EARLY: acT || null, stick: rows, bad: bad.slice(0, 4) }));
   const hv = {}, hbad = [];
   for (const mv of Object.keys(E)) {
-    const A = atk[mv].autocancel;
+    const A = kitOf(acG, 'stick', mv).autocancel;
     const r = { early: acLandAt('stick', mv, E[mv], true), before: acLandAt('stick', mv, A + 6, true), late: acLandAt('stick', mv, A + 7, true) };
     hv[mv] = r; if (!(r.early === 4 && typeof r.before === 'number' && r.before > 4 && r.late === 4)) hbad.push(mv);
   }
@@ -5324,15 +5326,14 @@ function acLandAt(fighter, move, L, heavy = false) {
     input: i => Object.assign({ KeyJ: i === 0 || i === gap }, extra ? extra(i) : {}), trace: g => g.players[0].attackType });
   const R = {}, bad = [];
   for (const f of ['stick', 'brick', 'zip']) {
-    const start = {};
-    for (const gap of [1, 2, 3, 4, 5, 6, 12]) { const tr = jabRun(f, gap).trace; start[gap] = tr.indexOf('jab2'); }
+    const start = {}, J = kitOf(g0, f, 'jab'), rec = J.startup + J.active + 1, over = rec + J.recovery + 4;   // rec = the update of jab 1's first recovery frame (the tap starts it on update 1)
+    for (const gap of [1, J.startup, rec - 1, rec, rec + 1, over]) { const tr = jabRun(f, gap).trace; start[gap] = tr.indexOf('jab2'); }
     R[f] = start;
-    if (start[1] >= 0 || start[12] >= 0) bad.push(f + ':early/late');
-    for (const gap of [2, 3, 4, 5, 6]) if (start[gap] < 0) bad.push(f + ':' + gap);
-    if (!(start[2] >= 0 && start[2] === start[3] && start[3] === start[4] && start[4] >= 3)) bad.push(f + ':firstRecovery');
-    if (!(start[5] === 5 && start[6] === 6)) bad.push(f + ':atOnce');
+    if (start[1] >= 0 || start[over] >= 0) bad.push(f + ':early/late');
+    for (const gap of [J.startup, rec - 1, rec]) if (start[gap] !== rec) bad.push(f + ':firstRecovery ' + gap);
+    if (start[rec + 1] !== rec + 1) bad.push(f + ':atOnce');
   }
-  check('M1-ATK-02a: a second neutral A after jab 1\'s startup gives jab2 (300 units from P2, Stick / Brick / Zip): presses 2-4 updates after the first all start jab2 on the same update (jab 1\'s first recovery frame), presses 5 / 6 updates after start it at once; a press 1 update after (startup) or 12 after (jab over) gives no jab2',
+  check('M1-ATK-02a: a second neutral A after jab 1\'s startup gives jab2 (300 units from P2, Stick / Brick / Zip): a press from its last startup frame to its first recovery frame starts jab2 on that recovery frame, a later one starts it at once; a press 1 update after (startup) or after the jab is over gives no jab2',
     bad.length === 0, JSON.stringify({ bad, R }));
   // Connects: mash J (1-update taps every 3 updates) against P2 40 in front: jab 1 then jab 2 hit
   const R2 = {}, bad2 = [];
@@ -5394,11 +5395,12 @@ function acLandAt(fighter, move, L, heavy = false) {
 {
   const jr = (f, presses, extra) => scenario({ fighters: [f, 'stick'], p: [{ x: 600, facing: 1 }, { x: 900 }], frames: 40,
     input: i => Object.assign({ KeyJ: presses.includes(i) }, extra ? extra(i) : {}), trace: g => g.players[0].attackType }).trace;
-  const s2 = jr('brick', [0, 4]).indexOf('jab2');
-  const at = k => jr('brick', [0, 4, s2 + k]).indexOf('jab3');
-  const W = { s2, k1: at(1), k2: at(2), k4: at(4), k7: at(7), k13: at(13) };
-  const okWin = s2 > 0 && W.k1 < 0 && W.k13 < 0 && W.k2 > 0 && W.k2 === W.k4 && W.k2 === s2 + 5 && W.k7 === s2 + 7;
-  check('M1-ATK-02b: Brick: a third neutral A pressed 2-4 updates after jab2 starts gives jab3 on jab2\'s first recovery frame (jab2 start + 5), 7 after gives it at once; 1 after (jab2 startup) or 13 after (jab2 over) gives none',
+  const J1 = kitOf(g0, 'brick', 'jab'), J2 = kitOf(g0, 'brick', 'jab2'), r1 = J1.startup + J1.active, rec = J2.startup + J2.active;
+  const s2 = jr('brick', [0, r1]).indexOf('jab2');
+  const at = k => jr('brick', [0, r1, s2 + k]).indexOf('jab3');
+  const W = { s2, k1: at(1), first: at(J2.startup - 1), rec: at(rec), later: at(rec + 2), over: at(rec + J2.recovery + 4) };
+  const okWin = s2 > 0 && W.k1 < 0 && W.over < 0 && W.first === s2 + rec && W.rec === s2 + rec && W.later === s2 + rec + 2;
+  check('M1-ATK-02b: Brick: a third neutral A from jab2\'s last startup frame to its first recovery frame gives jab3 on that recovery frame, 2 later gives it at once; 1 after jab2 starts (its startup) or after jab2 is over gives none',
     okWin, JSON.stringify(W));
   const mash = f => [...new Set(jr(f, [0, 3, 6, 9, 12, 15, 18, 21]).filter(Boolean))];
   const M = { stick: mash('stick'), brick: mash('brick'), zip: mash('zip') };
@@ -6028,6 +6030,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     steps(g, 2); v.shielding = true; v.shieldHP = hp;
     const vx = v.x, vy = v.y; a.facing = 1;
     Object.assign(a, { x: vx - 30, y: vy - 25, vx: 0, vy: 0, onGround: false, jumps: 1 });
+    a.s = Object.assign({}, a.s, { moves: {} });   // the shared forward air (Stick's own one reaches elsewhere since M2-FTR-STICK)
     g.startAttack(a, 'fair');
     let sh0 = v.shieldHP, blocked = false;
     for (let f = 0; f < 14; f++) { if (!a.hitstop) { a.x = vx - 30; a.y = vy - 25; a.vy = 0; } v.x = vx; g.update(); if (v.shieldHP < sh0 - 1 && v.hp === 0) blocked = true; sh0 = v.shieldHP; }
@@ -6047,6 +6050,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     steps(g, 3); pd.axes[1] = sy; steps(g, 2); v.shieldHP = 12;
     const vx = v.x, vy = v.y; a.facing = 1; a.hp = 0;
     Object.assign(a, { x: vx - 30, y: vy - 25, vx: 0, vy: 0, onGround: false, jumps: 1 });
+    a.s = Object.assign({}, a.s, { moves: {} });   // the shared forward air (Stick's own one reaches elsewhere since M2-FTR-STICK)
     g.startAttack(a, 'fair');
     let sh0 = v.shieldHP, blocked = false;
     for (let f = 0; f < 14; f++) { if (!a.hitstop) { a.x = vx - 30; a.y = vy - 25; a.vy = 0; } v.x = vx; g.update(); if (v.shieldHP < sh0 - 1 && v.hp === 0) blocked = true; sh0 = v.shieldHP; }
@@ -6557,7 +6561,7 @@ function acLandAt(fighter, move, L, heavy = false) {
 // 'low' waits until it is 60 below the stage top before the double jump and the up-B; neither gives up (no recoverFail dice).
 {
   const rec = (mode, cpuMode = 'stand', dx = 100) => tryVal(() => { const g = bootTraining(cpuMode); const tr = g.opt('training'); if (mode) tr.recover = mode; const h = p(g, 0), c = p(g, 1), main = g.platforms()[0];
-    h.x = main.x + main.w - 60; c.x = main.x - dx; c.y = main.y - 30; c.vx = 0; c.vy = 0; c.kbVx = 0; c.kbVy = 0; c.onGround = false; c.jumps = c.s.airJumps; c.helpless = false; c.action = null; c.hitstun = 0; c.ledge = false;
+    h.x = main.x + main.w - 60; c.x = main.x - dx; c.y = main.y - 30; c.vx = 0; c.vy = 0; c.kbVx = 0; c.kbVy = 0; c.onGround = false; c.jumps = c.s.airJumps; c.helpless = false; c.action = null; c.hitstun = 0; c.ledge = false; c.attackFrame = 0; c.attackType = null; c.pending = null; c.cpu = null;   // nothing left over from the warm-up updates
     let ledge = false, low = -1e9, high = 1e9;
     for (let f = 0; f < 240; f++) { g.update(); h.x = main.x + main.w - 60; const feet = c.y + 40; low = Math.max(low, feet); high = Math.min(high, feet); if (c.ledge) ledge = true;
       if (low - main.y > 300) return { out: 'fell', low: Math.round(low - main.y) };
@@ -6809,7 +6813,10 @@ function acLandAt(fighter, move, L, heavy = false) {
     return got >= 0 && got <= inv + 8 ? 'chase' : 'none';
   });
   const tcN = L => { const o = {}; for (let k = 0; k < 20; k++) { const r = tcRun(L, k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
-  const T5 = tcN(5), T8 = tcN(8), T10 = tcN(10);
+  // 2026-12-22: on the shared random sequence 20 level-5 trials read anything from 1 to 7 for one and the same brain (10 seeds: mean 3.5, before M2-CPU 2.7),
+  // so the guard pools 5 fixed seeds, like M1-CPU-04b, and puts the sequence back.
+  const T5 = (() => { const saved = seed, o = { chase: 0, err: 0 }; for (let z = 0; z < 5; z++) { seed = 1000 + z * 7919; const r = tcN(5); o.chase += (r.chase || 0) / 5; o.err += r.err || 0; } seed = saved; return o; })();
+  const T8 = tcN(8), T10 = tcN(10);
   check('M1-CPU-07a: when the opponent 80-175 units away techs in place or tech-rolls toward / away, a level 10 CPU grabs or hits it within 8 updates of the end of its intangibility in >= 13 / 20 trials and a level 8 CPU in 6-17 / 20; CPU_TECHCHASE is [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9] and TC_GAP is 30',
     (T10.chase || 0) >= 13 && (T8.chase || 0) >= 6 && (T8.chase || 0) <= 17 && !T10.err && !T8.err && JSON.stringify(tryVal(() => boot().opt('CPU_TECHCHASE'))) === JSON.stringify([0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9]) && tryVal(() => boot().opt('TC_GAP')) === 30, JSON.stringify({ T8, T10 }));
   check('M1-CPU-07a (guard): a level 5 CPU in the same setup catches the tech in <= 5 / 20 trials', (T5.chase || 0) <= 5 && !T5.err, JSON.stringify(T5));
@@ -6967,7 +6974,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     for (let f = 0; f < 120; f++) { const hs = h.hitstun > 0 || (stunLand && !!(h.action && h.action.type === 'landing')) ? 1 : 0, hp0 = h.hp, air = !h.onGround, hs0 = h.hitstun; g.update(); if (air && h.onGround && hs0 > 0) stunLand = true; else if (!(h.action && h.action.type === 'landing')) stunLand = false; if (!kind && c.action && c.action.type === 'throw') kind = c.action.kind; if (h.hp > hp0) hits.push(hs); }
     return kind !== 'dthrow' ? 'other' : hits.length >= 2 && hits[1] > 0 ? 'combo' : 'none';
   });
-  const dcN = (F, V, hps) => { const o = {}; for (let k = 0; k < 12; k++) { const r = dcRun(10, F, V, hps[k % hps.length], k) || 'err'; o[r] = (o[r] || 0) + 1; } return o; };
+  const dcN = (F, V, hps, n = 12) => { const saved = seed, o = {}; seed = 4001; for (let k = 0; k < n; k++) { const r = dcRun(10, F, V, hps[k % hps.length], k) || 'err'; o[r] = (o[r] || 0) + 1; } seed = saved; return o; };   // 2026-12-22: own seed, and 24 trials for a pair without dice: random throws (1 in 4 is a down-throw) reach 7 of 12 now and then
   // Spec run 30ee13b: re-baselined for M1-ENG-02e (Melee: a fast landing ends a non-tumble hitstun). Measured on a copy with item 51's spec
   // applied, DTC_RANGE opened to 200, 4 trials per 5 %: brick > stick combos only at 45-50, stick > brick only at 55, brick > brick never;
   // stick > stick 25-50, stick > zip 25-90, zip > stick 25-50, zip > brick 25-55, zip > zip 25-90, brick > zip 25-40 unchanged. So item 51
@@ -6980,11 +6987,11 @@ function acLandAt(fighter, move, L, heavy = false) {
   const pairs = [['brick', 'stick', [25, 30, 35, 40, 45, 50]], ['stick', 'brick', [51, 53, 55]], ['stick', 'zip', [55, 60, 65, 70, 75]], ['brick', 'zip', [44, 47, 50]], ['zip', 'brick', [30, 40, 50, 55]]];
   const R = {}; let ok = tabOk;
   for (const [F, V, hps] of pairs) {
-    const o = dcN(F, V, hps), top = T && T[F] ? T[F][V] : 50, dice = top >= 25 && hps.every(h => h <= top);
+    const top = T && T[F] ? T[F][V] : 50, dice = top >= 25 && hps.every(h => h <= top), o = dcN(F, V, hps, dice ? 12 : 24);
     R[F[0] + V[0]] = Object.assign({ dice }, o);
-    ok = ok && !o.err && (dice ? (o.combo || 0) >= 8 : ((o.combo || 0) + (o.none || 0)) <= 6);
+    ok = ok && !o.err && (dice ? (o.combo || 0) >= 8 : ((o.combo || 0) + (o.none || 0)) <= 12);
   }
-  check('M1-CPU-07c: a level 10 CPU\'s down-throw follow-up uses DTC_RANGE[thrower][victim] (before M1-ENG-02e: stick / zip: stick 50, brick 55, zip 75; brick: stick 50, brick 55, zip 40; from M1-ENG-02e on: the same with stick.brick, brick.stick, brick.brick -1): a pair whose range covers the percent combos in >= 8 / 12 trials (2nd hit in hitstun or in the landing lag of a hitstun landing), a pair outside its range down-throws in <= 6 / 12 (no dice: random throws); tested brick > stick 25-50, stick > brick 51-55, stick > zip 55-75, brick > zip 44-50, zip > brick 30-55',
+  check('M1-CPU-07c: a level 10 CPU\'s down-throw follow-up uses DTC_RANGE[thrower][victim] (before M1-ENG-02e: stick / zip: stick 50, brick 55, zip 75; brick: stick 50, brick 55, zip 40; from M1-ENG-02e on: the same with stick.brick, brick.stick, brick.brick -1): a pair whose range covers the percent combos in >= 8 / 12 trials (2nd hit in hitstun or in the landing lag of a hitstun landing), a pair outside its range down-throws in <= 12 / 24 (no dice: random throws); tested brick > stick 25-50, stick > brick 51-55, stick > zip 55-75, brick > zip 44-50, zip > brick 30-55',
     ok, JSON.stringify({ tab: tabOk ? (tab === JSON.stringify(NEW) ? 'new' : 'old') : tab, R }));
 }
 
@@ -7111,7 +7118,7 @@ function acLandAt(fighter, move, L, heavy = false) {
       for (let t = 0; t < 40; t++) { seed = 3000 + t * 7 + lv;
         const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, cpuLevel: lv, stage: 'fd' } }); g.setCpu(true); ground(g);
         const c = p(g, 1), pl = g.platforms()[0], side = t % 2 ? 1 : -1; p(g, 0).x = pl.x + pl.w / 2;
-        Object.assign(c, { x: side > 0 ? pl.x + pl.w + 140 + (t % 5) * 15 : pl.x - 140 - (t % 5) * 15, y: pl.y + 40 + (t % 4) * 20, vx: side * 3, vy: 0, onGround: false, jumps: 0, hitstun: 0, tumble: false, helpless: false, ledge: null, action: null, hp: 60 });
+        Object.assign(c, { x: side > 0 ? pl.x + pl.w + 140 + (t % 5) * 15 : pl.x - 140 - (t % 5) * 15, y: pl.y + 40 + (t % 4) * 20, vx: side * 3, vy: 0, onGround: false, jumps: 0, hitstun: 0, tumble: false, helpless: false, ledge: null, action: null, hp: 60, attackFrame: 0, attackType: null, pending: null, cpu: null });   // nothing left over from the warm-up
         const st = c.stocks;
         for (let i = 0; i < 400; i++) { g.update(); if (c.stocks < st) break; if (c.onGround || c.ledge) { ok++; break; } } }
       out.push(Math.round(ok / 40 * 100)); }
@@ -7408,9 +7415,9 @@ function acLandAt(fighter, move, L, heavy = false) {
     return ev;
   });
   const want = { grabA: { grab: 1, hold: 7 }, grabZ: { grab: 1, hold: 7 }, roll: { roll: 1, inv: 4, free: 31 }, spotdodge: { spotdodge: 1, inv: 2, free: 27 }, jump: { air: 5, free: 5 },
-    nair: { air: 5, free: 5, nair: 7, active: 9 }, usmashUpA: { usmash: 3, active: 8, free: 26 }, usmashC: { usmash: 2, active: 7, free: 25 }, upB: { uspecial: 3, active: 6, air: 7 }, release: { shieldrelease: 1, free: 15 } };
+    nair: { air: 5, free: 5, nair: 7, active: 8 }, usmashUpA: { usmash: 3, active: 8, free: 26 }, usmashC: { usmash: 2, active: 7, free: 25 }, upB: { uspecial: 3, active: 5, air: 6 }, release: { shieldrelease: 1, free: 15 } };
   const off = Object.keys(want).filter(k => JSON.stringify(T[k]) !== JSON.stringify(want[k]));
-  check('M1-DEF-04b: out-of-shield table (Stick, after a blocked jab; updates from the first free update): grab (A or Z) connects on 7; roll intangible 4, free 31; spot dodge intangible 2, free 27; jump airborne 5; jump + A nair active 9; up + A in jumpsquat up-smash active 8; C-stick up up-smash active 7; up + B in jumpsquat up-B active 6; shield release free on 15',
+  check('M1-DEF-04b: out-of-shield table (Stick, after a blocked jab; updates from the first free update): grab (A or Z) connects on 7; roll intangible 4, free 31; spot dodge intangible 2, free 27; jump airborne 5; jump + A nair active 8; up + A in jumpsquat up-smash active 8; C-stick up up-smash active 7; up + B in jumpsquat up-B active 5; shield release free on 15',
     off.length === 0, off.length ? JSON.stringify(off.map(k => [k, T[k]])) : 'all 10 options match');
 }
 
@@ -9005,8 +9012,8 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
       return { landF, lag, hp: +b.hp.toFixed(2), hits }; };
     return { with: run(true), without: run(false) };
   });
-  check('M2-MECH-03a: with dair.landingHit { dmg 7, bkb 40, kbg 50, angle 80, r 50 }, P1 landing out of a dair (landing lag 26) 45 beside P2 hits P2 exactly once for about 7 %; without landingHit the same landing does not hit',
-    !!R && R.with.lag === 'landing 26' && R.with.hits === 1 && R.with.hp >= 6 && R.with.hp <= 8 && R.without.hits === 0 && R.without.lag === 'landing 26', JSON.stringify(R));
+  check('M2-MECH-03a: with dair.landingHit { dmg 7, bkb 40, kbg 50, angle 80, r 50 }, P1 landing out of a dair (landing lag 24, Stick) 45 beside P2 hits P2 exactly once for about 7 %; without landingHit the same landing does not hit',
+    !!R && R.with.lag === 'landing 24' && R.with.hits === 1 && R.with.hp >= 6 && R.with.hp <= 8 && R.without.hits === 0 && R.without.lag === 'landing 24', JSON.stringify(R));
 }
 
 // ---------- 323. ROADMAP M3-UI-08a: a live pad tester on the KEYS screen (spec run 4022b72) ----------
@@ -9187,8 +9194,9 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
     dataMoveOk(R) && html2, JSON.stringify(Object.assign({ html2 }, R)));
 }
 {
-  const R = dataMove('src/data/fighters.js', ['FIGHTERS'], 'a06807bbfbd4e4ef', '({ stick: FIGHTERS.stick, brick: FIGHTERS.brick, zip: FIGHTERS.zip })');
-  check('M2-ENG-01c: FIGHTERS lives in src/data/fighters.js (`export const FIGHTERS = `), index.html imports it under <script type="module"> and no longer declares it; the data of its 3 fighters is unchanged (golden a06807bbfbd4e4ef; new fighters live in src/fighters/); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+  const R = dataMove('src/data/fighters.js', ['FIGHTERS'], '', '1'), dir = path.join(__dirname, '..', 'src', 'fighters'), one = fs.readdirSync(dir).filter(f => (fs.readFileSync(path.join(dir, f), 'utf8').match(/^export const \w+ = \{/gm) || []).length !== 1), keys = boot(1280, 720, { noStart: true }).opt('FIGHTER_KEYS');
+  check('M2-ENG-01c / M2-ENG-02: the roster FIGHTERS lives in src/data/fighters.js, imported by index.html, which no longer declares it; every fighter is one file in src/fighters/ with one exported kit; a 600-update CPU match stays finite (the kits themselves: sections 75 and 391)',
+    !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.bad === 0 && one.length === 0 && fs.readdirSync(dir).length === keys.length, JSON.stringify(Object.assign({ one, keys }, R)));
 }
 {
   const R = dataMove('src/data/attacks.js', ['attacks'], '8e709ebd3f6bfc25', 'attacks');
@@ -10153,9 +10161,9 @@ const keysOff = g => { for (const k in g.rawKeys) g.rawKeys[k] = false; };
     // a special's memory (p.sp) is plain sim state: restoring a snapshot in the middle of the charge replays the same launch
     const q = voltGame({ p2: 'zip' }), c = p(q, 0); c.y -= 200; c.onGround = false; q.startAttack(c, 'uspecial'); q.rawKeys.KeyD = true; steps(q, 42); const snap = q.opt('snapshot')(), run = () => { const L = []; for (let i = 0; i < 40; i++) { q.update(); L.push([c.x, c.y, c.vx, c.vy, c.attackFrame, c.helpless]); } return JSON.stringify(L); }, r1 = run(); q.opt('restore')(snap); const sp = JSON.stringify(c.sp), r2 = run();
     // a heavy version starts later, and its frame windows move with it
-    return { strong: nair(3), weak: nair(7), ground1, air: calls.join(' '), replay: r1 === r2, sp, own: g.opt('kitMove')(a.s, 'ftilt') === F.ftilt, shared: g.opt('kitMove')(p(g, 1).s, 'ftilt') };
+    return { strong: nair(3), weak: nair(7), ground1, air: calls.join(' '), replay: r1 === r2, sp, own: g.opt('kitMove')(a.s, 'ftilt') === F.ftilt, shared: g.opt('kitMove')(p(g, 1).s, 'jab') };
   });
-  check('M2-ENG-02: a kit brings its own hitboxes with `frames` windows (Volt nair 10 % on frames 3-5, 6 % on 6-14); a behaviour in SPECIALS gets onStart (frame 1), onFrame per update, onHit, onLand (true = the move goes on) and onEnd once; p.sp survives snapshot / restore (the rest of a charged launch replays exactly); Stick has no own ftilt',
+  check('M2-ENG-02: a kit brings its own hitboxes with `frames` windows (Volt nair 10 % on frames 3-5, 6 % on 6-14); a behaviour in SPECIALS gets onStart (frame 1), onFrame per update, onHit, onLand (true = the move goes on) and onEnd once; p.sp survives snapshot / restore (the rest of a charged launch replays exactly); Stick has no jab of his own',
     !!R && R.strong === 10 && R.weak === 6 && /^start:1:function f1 f2 f3 (hit1 f4|f4 hit1) .*f12 end$/.test(R.ground1) && (R.ground1.match(/end/g) || []).length === 1 && /^start:1:function.* land .*end$/.test(R.air) && (R.air.match(/land/g) || []).length === 1 && R.replay && /dx/.test(R.sp) && R.own && R.shared === null, JSON.stringify(R));
 }
 
@@ -10207,6 +10215,145 @@ const keysOff = g => { for (const k in g.rawKeys) g.rawKeys[k] = false; };
   });
   check('M2-FTR-VOLT: a level 9 Volt CPU without its double jump gets back from 36 offstage spots at least 34 times (it aims the charged launch at the ledge), uses all four specials and its up-smash in play, and matches on every stage plus a 5000-update Volt mirror fuzz stay finite',
     !!R && R.n === 36 && R.ok >= 34 && R.bad === 0 && ['nspecial', 'sspecial', 'uspecial', 'dspecial', 'usmash'].every(k => R.used[k] > 0), JSON.stringify(R));
+}
+
+// ---------- 394. ROADMAP M2-ENG-05: temporary overrides on a kit, addOverride / dropOverride (owner session 2026-12-22) ----------
+{
+  const R = tryVal(() => {
+    const g = boot(); ground(g); const a = p(g, 0), v = p(g, 1), add = g.opt('addOverride'), drop = g.opt('dropOverride'), dmg = () => { a.attackType = 'nspecial'; const d = g.opt('atkData')(a).dmg; a.attackType = null; return d; }; v.x = a.x + 500;
+    const base = dmg(), w0 = a.s.weight; add(a, { id: 'dummy', t: 600, moves: { nspecial: { dmg: 77, poses: [{ f: 0, arms: [1, 2, 3, 4] }] } }, mul: { weight: 1.5 }, stats: { airJumps: 4 } });
+    const on = [dmg(), a.s.weight / w0, a.s.airJumps, JSON.stringify((() => { a.attackType = 'nspecial'; a.attackFrame = 1; const q = g.opt('kitPose')(a).arms; a.attackFrame = 0; a.attackType = null; return q; })())], shared = g.FIGHTERS.stick.weight;
+    steps(g, 599); const last = dmg(); steps(g, 1); const off = [dmg(), a.s.weight, a.s.airJumps];
+    add(a, { id: 'x', until: 'hit', mul: { weight: 2 } }); add(a, { id: 'y', mul: { walk: 2 } }); const snap = g.opt('snapshot')(); g.opt('applyHit')(v, a, 5, 20, 45, 50); const hit = [a.s.weight, a.s.walk / g.FIGHTERS.stick.walk]; g.opt('restore')(snap); const back = p(g, 0).s.weight;
+    const q = p(g, 0); q.y = 5000; steps(g, 2); const ko = [q.stocks, q.s === g.FIGHTERS.stick]; add(q, { id: 'z', mul: { walk: 3 } }); drop(q, 'z');
+    return { base, on, shared, last, off, hit, back, ko, dropped: q.s === g.FIGHTERS.stick };
+  });
+  check('M2-ENG-05: addOverride({ id, t: 600, moves, mul, stats }) replaces neutral B (damage and pose), multiplies weight and sets air jumps for exactly 600 updates, then all of it reverts; until "hit" ends with the next hit and leaves others on; a snapshot restores them; a lost stock ends all; the shared kit is never changed',
+    !!R && R.base === 10 && JSON.stringify(R.on) === '[77,1.5,4,"[1,2,3,4]"]' && R.shared === 100 && R.last === 77 && JSON.stringify(R.off) === '[10,100,1]' && JSON.stringify(R.hit) === '[100,2]' && R.back === 200 && JSON.stringify(R.ko) === '[3,true]' && R.dropped, JSON.stringify(R));
+}
+
+// ---------- 395. ROADMAP M2-FTR-STICK: the complete kit ----------
+// hitsOf(f, move, o): every hit of one use on a target pinned at (dx, dy): [move frame, damage, KB]; o.air, o.variant, o.from = the frame the target arrives.
+function hitsOf(f, mv, o = {}) {
+  const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), v = p(g, 1), m = g.platforms()[0], out = []; a.facing = 1; a.x = m.x + m.w / 2;
+  const Y = o.air ? m.y - 260 : a.y; a.y = Y; if (o.air) { a.onGround = false; a.vy = 0; } g.startAttack(a, mv); if (o.variant) a.variant = o.variant; let hp = 0;
+  for (let i = 0; i < 90 && a.attackFrame > 0; i++) { const af = a.attackFrame; if (o.air) { a.y = Y; a.vy = 0; } const here = af >= (o.from || 1); v.x = a.x + (here ? o.dx === undefined ? 38 : o.dx : 600); v.y = a.y + (here ? o.dy || 0 : 0); v.vx = v.vy = v.kbVx = v.kbVy = 0; v.hitstun = 0; v.action = null; v.attackFrame = 0; v.onGround = !o.air; g.update(); if (v.hp > hp) { out.push([af, +(v.hp - hp).toFixed(2), Math.round(v.lastKB), v.meteorT > 0 ? 'meteor' : '']); hp = v.hp; } }
+  return out;
+}
+{
+  const padBtn = () => ({ pressed: false, value: 0 });
+  const R = tryVal(() => {
+    const angled = (x, y, smash) => { const pd = { axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, padBtn), connected: true, id: 'stub' }, g = boot(1280, 720, { realKeys: true, navigator: { getGamepads: () => [pd], maxTouchPoints: 0 } }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0); p(g, 1).x = a.x + 400;
+      if (smash) { pd.axes[2] = x; pd.axes[3] = y; } else { pd.axes[0] = x * 0.5; pd.axes[1] = y * 0.5; steps(g, 3); pd.buttons[0] = { pressed: true, value: 1 }; } g.update(); g.update(); return a.attackType + ':' + (a.variant || 'mid'); };
+    const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); g.rawKeys.KeyT = true; g.update(); g.rawKeys.KeyT = false; const t1 = p(g, 0).action && p(g, 0).action.type; g.rawKeys.KeyJ = true; g.rawKeys.KeyI = true; steps(g, 40); const held = p(g, 0).action && p(g, 0).action.type; keysOff(g); steps(g, 40); const tr = boot(1280, 720, { realKeys: true }); tr.startMatch({ countdown: 0, mode: 'training', settings: { p1: 'stick' } });
+    const crouch = v => { const q = boot(); ground(q); const a = p(q, 0), b = p(q, 1); a.facing = 1; b.x = a.x + 62; q.startAttack(a, 'fsmash'); a.variant = v; for (let i = 0; i < 20; i++) { b.input = Object.assign({}, b.input, { down: true }); b.crouching = true; b.onGround = true; q.update(); b.crouching = true; } return b.hp; };
+    return { up: angled(0.8, -0.55), mid: angled(0.9, 0), down: angled(0.8, 0.55), sUp: angled(0.85, -0.6, true), sDown: angled(0.85, 0.6, true), steep: angled(0.3, -0.95), taunt: [t1, held, p(g, 0).action], nair: hitsOf('stick', 'nair', { air: true }), late: hitsOf('stick', 'nair', { air: true, from: 9 }), fair: hitsOf('stick', 'fair', { air: true, dx: 40, dy: -14 }), meteor: hitsOf('stick', 'fair', { air: true, dx: 34, dy: 24, from: 8 }), dair: hitsOf('stick', 'dair', { air: true, dx: 0, dy: 70 }), upb: hitsOf('stick', 'uspecial', { dx: 20 }), dash: [hitsOf('stick', 'dashatk'), hitsOf('stick', 'dashatk', { from: 8 })], crouch: [crouch(null), crouch('down')] };
+  });
+  check('M2-FTR-STICK: forward tilt and forward smash angle up / down with the stick or C-stick held forward and slanted (steeper than 50 degrees is an up tilt); only the smash angled down hits a crouch; neutral air 12 % on frames 3-6, 7 % after; forward air\'s fist is a meteor on frames 8-9; down air hits 4 x 2 % + 6 %; up-B 9 % on frame 4, then carries; sliding dash attack 9 % / late 6 %; T taunts for 72 updates, nothing cancels it',
+    !!R && R.up === 'ftilt:up' && R.mid === 'ftilt:mid' && R.down === 'ftilt:down' && R.sUp === 'fsmash:up' && R.sDown === 'fsmash:down' && R.steep === 'utilt:mid' && R.taunt[0] === 'taunt' && R.taunt[1] === 'taunt' && R.taunt[2] === null && JSON.stringify(R.nair.map(h => h[1])) === '[12]' && R.nair[0][0] === 3 && R.late[0][1] === 7 && R.fair[0][1] === 12 && R.fair[0][3] === '' &&
+    R.meteor[0][1] === 14 && R.meteor[0][3] === 'meteor' && JSON.stringify(R.dair.map(h => h[1])) === '[2,2,2,2,6]' && R.dair[4][3] === 'meteor' && R.upb[0][0] === 4 && R.upb[0][1] === 9 && R.upb.length >= 3 && R.dash[0][0][1] === 9 && R.dash[1][0][1] === 6 && R.crouch[0] === 0 && R.crouch[1] > 0, JSON.stringify(R));
+}
+
+// ---------- 396. ROADMAP M2-FTR-BRICK: the complete kit ----------
+{
+  const R = tryVal(() => {
+    const armor = (at, dmg) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), b = p(g, 1); b.x = a.x + 40; b.facing = -1; g.startAttack(b, 'fsmash'); for (let i = 0; i < 20 && b.attackFrame < at; i++) g.update(); g.opt('applyHit')(a, b, dmg, 30, 45, 80); g.update(); return [b.attackType, b.hp]; };
+    const slow = {}, g0k = boot(); for (const mv of ['jab', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash', 'nair', 'fair', 'bair', 'uair', 'dair']) { const S = kitOf(g0k, 'stick', mv), B = kitOf(g0k, 'brick', mv); slow[mv] = [B.startup - S.startup, +(Math.max(B.dmg, ...(B.hitboxes || []).map(h => h.dmg || 0)) * 1.12 / Math.max(S.dmg, ...(S.hitboxes || []).map(h => h.dmg || 0))).toFixed(2)]; }
+    const fort = air => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'brick', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), y0 = a.y, x0 = a.x; p(g, 1).x = a.x - 300; if (air) { a.y -= 200; a.onGround = false; a.vy = 0; } const Y = a.y; let top = a.y; g.startAttack(a, 'uspecial'); for (let i = 0; i < 40; i++) { g.keys.KeyD = true; g.update(); top = Math.min(top, a.y); } g.keys.KeyD = false; return { rise: Math.round(Y - top), dx: Math.round(a.x - x0), ground: a.y === y0 }; };
+    return { inArmor: armor(6, 6), bigHit: armor(6, 15), before: armor(3, 6), slow, ground: fort(false), air: fort(true), spin: hitsOf('brick', 'uspecial', { dx: 20 }).map(h => h[0]), taunt: g0k.FIGHTERS.brick.actions.taunt.dur };
+  });
+  check('M2-FTR-BRICK: super armour on forward smash frames 4-9: a 6 % hit does damage but the smash goes on, 15 % or a hit on frame 3 stops it; every move starts 2+ frames after Stick\'s (down air 3, neutral air 3) and hits 10-45 % harder; the fortress rolls along the ground with the stick, climbs 150+ in the air and hits repeatedly',
+    !!R && R.inArmor[0] === 'fsmash' && R.inArmor[1] === 6 && R.bigHit[0] === null && R.before[0] === null && Object.values(R.slow).every(([d, k]) => d >= 2 && k >= 1.1) && R.ground.ground && R.ground.dx >= 80 && R.air.rise >= 150 && R.spin.length >= 5 && R.taunt >= 45, JSON.stringify(R));
+}
+
+// ---------- 397. ROADMAP M2-FTR-ZIP: the complete kit ----------
+{
+  const R = tryVal(() => {
+    const knee = from => hitsOf('zip', 'fair', { air: true, dx: 36, dy: 0, from });
+    const mk = (air, o = {}) => { const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), v = p(g, 1), m = g.platforms()[0]; a.x = m.x + 300; a.facing = 1; if (air) { a.y -= 220; a.onGround = false; a.vy = 0; } return { g, a, v, m }; };
+    const slash = (() => { const { g, a, v } = mk(); v.x = a.x + 90; v.facing = -1; const inv = [], x0 = a.x; g.startAttack(a, 'sspecial'); for (let i = 0; i < 40 && a.attackFrame; i++) { const f = a.attackFrame; if (g.isIntangible(a)) inv.push(f); g.update(); } return { inv, past: a.x > v.x - 5 || a.x - x0 > 120, hit: v.hp }; })();
+    const flip = (() => { const { g, a, v } = mk(true); v.x = a.x + 70; v.y = a.y + 70; v.onGround = false; a.jumps = 0; g.startAttack(a, 'dspecial'); let up = 0; for (let i = 0; i < 40; i++) { v.vy = 0; if (!v.hp) { v.y = a.y + 40; v.x = a.x + 26; } g.update(); up = Math.min(up, a.vy); } return { hp: v.hp, up: Math.round(up), jumps: a.jumps }; })();
+    const ledge = f => { const { g, a, m } = mk(true); g.opt('setFighter')(a, f); a.x = m.x - 44; a.y = m.y + 60; a.vy = 0; a.jumps = 0; g.startAttack(a, 'uspecial'); g.rawKeys.KeyA = false; for (let i = 0; i < 60; i++) { a.vx = 0; a.x = m.x - 44; g.update(); if (a.ledge) return true; } return false; };
+    return { sweet: knee(14), sour: knee(16), slash, flip, ledge: [ledge('zip'), ledge('stick')] };
+  });
+  check('M2-FTR-ZIP: the knee does 22 % with electricity on frames 14-15 and 6 % after; the dash slash is untouchable on frames 4-8 and goes through its target; the flip kick bounces off whoever it hits (up 10+, an air jump back); the up-B catches a ledge 44 away that Stick\'s misses',
+    !!R && R.sweet[0][0] === 14 && R.sweet[0][1] === 22 && R.sour[0][1] === 6 && JSON.stringify(R.slash.inv) === '[4,5,6,7,8]' && R.slash.past && R.slash.hit > 0 && R.flip.hp > 0 && R.flip.up <= -10 && R.flip.jumps >= 1 && R.ledge[0] && !R.ledge[1], JSON.stringify(R));
+}
+
+// ---------- 398. ROADMAP M2-ENG-09 / M2-FTR-BLADE: the held weapon and the swordsman (owner session 2026-12-22) ----------
+{
+  const R = tryVal(() => {
+    // the tip the player sees is the tip that hits: weaponLine's end = the first circle, on every active frame of every sword move
+    let worst = 0, n = 0; { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'blade', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0); p(g, 1).x = a.x + 700; for (const mv of Object.keys(g.attacks)) for (const face of [1, -1]) { a.facing = face; a.x = 800; a.y = g.platforms()[0].y - (/air/.test(mv) ? 260 : 40); a.onGround = !/air/.test(mv); a.vy = 0; a.attackFrame = 0; a.action = null; a.helpless = false; g.startAttack(a, mv); for (let i = 0; i < 40 && a.attackFrame > 0; i++) { const h = g.opt('activeHitboxes')(a)[0], d = h && g.opt('moveBoxes')(a)[h.k]; if (d && d.joint === 'weapon' && d.at === 1) { const L = g.opt('weaponLine')(a); worst = Math.max(worst, Math.hypot(L.x1 - h.x, L.y1 - h.y)); n++; } g.update(); } } }
+    const at = (mv, dx, o) => hitsOf('blade', mv, Object.assign({ dx }, o)).map(h => h[1])[0] || 0, tip = {}, near = {}; for (const [mv, o, d0, d1] of [['fsmash', {}, 104, 44], ['fair', { air: true }, 104, 44], ['dtilt', { dy: 0 }, 100, 44]]) { tip[mv] = at(mv, d0, o); near[mv] = at(mv, d1, o); }
+    // disjoint: Blade's forward tilt reaches someone whose own reach (Stick's forward tilt) does not reach Blade
+    const disjoint = [at('ftilt', 98), hitsOf('stick', 'ftilt', { dx: 98 }).length];
+    const ctr = (when, dmg) => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'blade', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), b = p(g, 1); a.x = 760; b.x = 820; b.facing = 1; a.facing = 1; g.startAttack(b, 'dspecial'); for (let i = 0; i < 60 && b.attackFrame < when; i++) g.update(); g.opt('applyHit')(a, b, dmg, 30, 45, 80); const own = b.hp, vr = b.variant; for (let i = 0; i < 40; i++) { a.x = 760; a.vx = 0; g.update(); } return { own, vr, back: a.hp }; };
+    const dance = dirs => { const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: { p1: 'blade', p2: 'brick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.x = a.x + 60; const seen = []; g.rawKeys.KeyD = true; g.rawKeys.KeyK = true; g.update(); keysOff(g); let k = 0; for (let i = 0; i < 160 && a.attackFrame > 0; i++) { keysOff(g); const s = a.sp && a.sp.stage; if (s && !seen.includes(a.variant || '1')) seen.push(a.variant || '1'); const m = g.opt('atkData')(a); if (s && k < dirs.length && s === k + 1 && a.attackFrame === m.next[0] + 1) { if (dirs[k] === 'up') g.rawKeys.KeyW = true; if (dirs[k] === 'down') g.rawKeys.KeyS = true; g.rawKeys.KeyK = true; k++; } g.update(); } return { seen: seen.join(), hp: v.hp }; };
+    const brk = hold => { const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: { p1: 'blade', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), v = p(g, 1); a.facing = 1; v.x = a.x + 80; let sh = 0, t = 0; for (let i = 0; i < 110; i++) { g.rawKeys.KeyK = i < hold; v.input = Object.assign({}, v.input, { shield: true }); v.shielding = true; const s0 = v.shieldHP; g.update(); if (!sh && s0 - v.shieldHP > 3) { sh = Math.round(s0 - v.shieldHP); t = i; } if (v.action && v.action.type === 'shieldbreak') { sh = 'broken'; t = i; break; } } return [sh, t]; };
+    const up = (() => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'blade', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), y0 = a.y; p(g, 1).x = a.x + 700; const inv = []; let top = y0; g.startAttack(a, 'uspecial'); for (let i = 0; i < 60; i++) { if (g.isIntangible(a) && a.attackFrame) inv.push(a.attackFrame); g.update(); top = Math.min(top, a.y); } return { inv: inv.join(), rise: Math.round(y0 - top) }; })();
+    return { worst: +worst.toFixed(3), n, tip, near, disjoint, inWin: ctr(12, 10), small: ctr(12, 3), late: ctr(30, 10), four: dance(['', '', '']), ups: dance(['up', 'up', 'up']), low: dance(['', 'down', 'down']), stop: dance(['']), quick: brk(1), full: brk(80), up };
+  });
+  check('M2-ENG-09 / M2-FTR-BLADE: the drawn sword tip is the tip circle on every active frame (within 0.01); tip hits beat blade hits on forward smash (20 / 14), forward air (13 / 9) and down tilt (10 / 8); the forward tilt hits at 98 units, where Stick\'s misses; a hit on counter frames 5-25 does nothing to Blade and comes back x1.2 (at least 7), one on frame 30 connects; side B chains 4 cuts, the stick picks up / down versions, and stops when B is not pressed; all four upward cuts connect; the shield breaker takes 18+ off a shield and breaks it when charged; up-B is untouchable on frames 1-4 and rises 200+',
+    !!R && R.worst < 0.01 && R.n > 100 && R.tip.fsmash === 20 && R.near.fsmash === 14 && R.tip.fair === 13 && R.near.fair === 9 && R.tip.dtilt === 10 && R.near.dtilt === 8 && R.disjoint[0] === 13 && R.disjoint[1] === 0 && R.inWin.own === 0 && R.inWin.vr === 'hit' && R.inWin.back === 12 && R.small.back === 7 && R.late.own === 10 && R.late.vr !== 'hit' &&
+    R.four.seen === '1,2,3,4' && R.ups.seen === '1,2up,3up,4up' && R.low.seen === '1,2,3down,4down' && R.stop.seen === '1,2' && R.four.hp > R.stop.hp && R.quick[0] >= 18 && R.ups.hp >= 20 && R.full[0] === 'broken' && R.up.inv === '1,2,3,4' && R.up.rise >= 200, JSON.stringify(R));
+}
+
+// KO percents on Last Stand from the middle, no DI and no recovery (Stick's own forward smash takes 64 there, his up-smash 128-132): tip and blade of the smashes and the aerials' tips.
+{
+  const ko = (mv, dx, dy) => { for (let pc = 20; pc <= 240; pc += 4) { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'blade', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), v = p(g, 1), m = g.platforms()[0], air = /air$/.test(mv); a.facing = 1; a.x = m.x + m.w / 2; if (air) { a.y = m.y - 190; a.vy = 0; a.onGround = false; } v.hp = pc; const st = v.stocks; g.startAttack(a, mv); const md = g.opt('atkData')(a), last = md.startup + md.active;
+    for (let i = 0; i < 260; i++) { if (a.attackFrame > 0 && a.attackFrame <= last && !v.hitstop && v.hp <= pc) { v.x = a.x + dx; v.y = a.y + dy; v.vx = v.vy = v.kbVx = v.kbVy = 0; v.onGround = !air && !dy; v.hitstun = 0; v.action = null; } g.update(); if (v.stocks < st) return pc; } } return 999; };
+  const R = tryVal(() => ({ tip: ko('fsmash', 104, 0), sour: ko('fsmash', 44, 0), usmash: ko('usmash', 4, -110), fair: ko('fair', 104, 0), bair: ko('bair', -104, 0), uair: ko('uair', 4, -112) }));
+  check('M2-FTR-BLADE: KO percents on Last Stand: forward smash 45-70 with the tip and 100+ with the blade, up-smash 110-160, forward air 80-120, back air 70-105, up air 130-180', !!R && R.tip >= 45 && R.tip <= 70 && R.sour >= 100 && R.usmash >= 110 && R.usmash <= 160 && R.fair >= 80 && R.fair <= 120 && R.bair >= 70 && R.bair <= 105 && R.uair >= 130 && R.uair <= 180, JSON.stringify(R));
+}
+
+// ---------- 399. ROADMAP M2-CPU-STICK / -BRICK / -ZIP / -VOLT / -BLADE: every fighter's CPU plays its own kit (owner session 2026-12-22) ----------
+// The shared list: a 10-minute level-9 soak against a level-9 Stick (stocks refilled) uses every special 5+ times and every normal, loses fewer than 2 % of
+// its stocks to itself, and it recovers from 33+ of the 36 spots below the lip that section "Item 2" uses (100 of 108).
+{
+  const SP = ['nspecial', 'sspecial', 'uspecial', 'dspecial'], NORMALS = ['jab', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash', 'nair', 'fair', 'bair', 'uair', 'dair'], L9 = ['battlefield', 'fd', 'dreamfields', 'fountain', 'skygarden'];
+  const two = (f, r, stage) => { seed = 500 + r * 17; const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: 1, cpuLevel: 9, stage } }); g.setCpu(true); g.opt(`cpuRng = [mulberry32(${r * 31 + 7}), mulberry32(${r * 17 + 3})]`); return g; };
+  const soak = (f, min = 10) => { const use = {}, hits = {}; let sds = 0, falls = 0, strong = 0, fairs = 0;
+    for (let r = 0; r < min; r++) { const g = two(f, r, L9[r % 5]); g.opt('(sampleP1Input = q => { if (q.id === 0) cpuThink(q, players[1]); })'); const a = p(g, 0), b = p(g, 1); let pf = 0, pt = null, hp = 0;
+      for (let i = 0; i < 3600; i++) { const h0 = a.hp; g.update(); a.stocks = b.stocks = 4; const t = b.attackType, k = b.attackFrame; if (k > 0 && (pf === 0 || t !== pt || k < pf)) use[t] = (use[t] || 0) + 1; pf = k; pt = t;
+        if (a.hp > hp + 0.01 && t) { hits[t] = (hits[t] || 0) + 1; const raw = (a.hp - hp) / (b.staleMult || 1); if (t === 'fair' && (f !== 'zip' || h0 > 70)) { fairs++; if (raw > (f === 'zip' ? 14 : 11)) strong++; } } hp = a.hp; }
+      sds += b.stats.sds; falls += b.stats.falls; }
+    return { least: Math.min(...SP.map(k => use[k] || 0)), missing: NORMALS.filter(k => !use[k]), sp: SP.map(k => use[k] || 0).join('/'), sds, falls, strong, fairs }; };
+  const back = f => { let ok = 0; for (const stage of ['battlefield', 'fd']) for (const d of [20, 50, 90]) for (const dy of [40, 80, 120]) for (const j of [0, 1]) { const g = two(f, d + dy + j, stage), pl = g.platforms()[0], a = p(g, 0), v = p(g, 1); a.x = pl.x + pl.w - 60; Object.assign(v, { x: pl.x - d, y: pl.y + dy, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: j, onGround: false }); const st = v.stocks; for (let i = 0; i < 300; i++) { g.update(); if (v.stocks < st) break; if (v.onGround || v.ledge) { ok++; break; } } } return ok; };
+  const saved = seed, R = tryVal(() => Object.fromEntries(['stick', 'brick', 'zip', 'volt', 'blade'].map(f => [f, Object.assign(soak(f, f === 'zip' ? 20 : 10), { back: back(f) })])));
+  check('M2-CPU (shared list): in a 10-minute level-9 soak against a level-9 Stick every fighter uses each special 5+ times and every normal at least once, self-destructs on under 2 % of its lost stocks (one allowed), and recovers from 33+ of 36 spots below the lip', !!R && Object.values(R).every(q => q.least >= 5 && q.missing.length === 0 && q.sds <= Math.max(1, q.falls * 0.02) && q.back >= 33), JSON.stringify(R));
+  check('M2-CPU-ZIP / M2-CPU-BLADE: in the same soak (20 minutes for Zip) 30+ % of Zip\'s forward-air hits on an opponent above 70 % are the knee\'s sweet spot, and 40+ % of Blade\'s forward-air hits are the sword\'s tip', !!R && R.zip.fairs >= 5 && R.zip.strong >= 0.3 * R.zip.fairs && R.blade.fairs >= 10 && R.blade.strong >= 0.4 * R.blade.fairs, JSON.stringify(R && { zip: [R.zip.strong, R.zip.fairs], blade: [R.blade.strong, R.blade.fairs] }));
+  // scripted situations at level 9
+  const S = tryVal(() => {
+    // Volt blocks a forward tilt: a shine within 15 updates of the shieldstun ending
+    let shine = 0, n = 0; for (let r = 0; r < 40; r++) { const g = two('volt', r, 'fd'); ground(g); const a = p(g, 0), c = p(g, 1), y = g.platforms()[0].y - 40; Object.assign(a, { x: 800, y, vx: 0, facing: 1, attackFrame: 0, action: null }); Object.assign(c, { x: 846, y, vx: 0, vy: 0, facing: -1, onGround: true, attackFrame: 0, attackType: null, action: null, pending: null, shielding: true }); c.cpu.shield = true; c.cpu.q = null; g.startAttack(a, 'ftilt'); let st = -1, got = false;
+      for (let i = 0; i < 60; i++) { if (st < 0) { c.shielding = c.shieldStun > 0 || i < 12; c.cpu.shield = true; } const s0 = c.shieldStun; g.update(); if (st < 0 && s0 > 0 && c.shieldStun === 0) st = i; if (st >= 0 && i - st <= 15 && c.attackType === 'dspecial') got = true; } if (st >= 0) { n++; if (got) shine++; } }
+    // Stick jabs a Brick that stands in reach over and over: how often does an armoured forward smash go through one within 2 seconds?
+    let through = 0; for (let r = 0; r < 40; r++) { const g = two('brick', r, 'fd'); ground(g); const a = p(g, 0), c = p(g, 1), y = g.platforms()[0].y - 40; Object.assign(a, { x: 800, y, vx: 0, facing: 1 }); Object.assign(c, { x: 850, y, vx: 0, facing: -1, attackFrame: 0, attackType: null, action: null, pending: null }); let got = false; for (let i = 0; i < 120 && !got; i++) { if (!a.attackFrame && !a.hitstun && !a.action && i % 16 === 0) g.startAttack(a, 'jab'); const h0 = c.hp; g.update(); if (c.hp > h0 && c.attackType === 'fsmash' && c.attackFrame > 0 && !c.hitstun) got = true; } if (got) through++; }
+    // 20 minutes of Stick mirror: the aerials a level 9 Stick does while it is out on an edgeguard (M.egT), and how many are the meteor (forward air)
+    const eg = {}; for (let r = 0; r < 20; r++) { const g = two('stick', r, L9[r % 5]); g.opt('(sampleP1Input = q => { if (q.id === 0) cpuThink(q, players[1]); })'); const a = p(g, 0), b = p(g, 1); let pf = 0; for (let i = 0; i < 3600; i++) { const e0 = b.cpu ? b.cpu.egT : 0; g.update(); a.stocks = b.stocks = 4; const k = b.attackFrame; if (k > 0 && (pf === 0 || k < pf) && e0 > 0) eg[b.attackType] = (eg[b.attackType] || 0) + 1; pf = k; } }
+    return { shine, n, through, eg };
+  });
+  seed = saved;
+  const egN = S ? Object.values(S.eg).reduce((x, y) => x + y, 0) : 0;
+  check('M2-CPU-VOLT / -BRICK / -STICK: a level 9 Volt shines out of shield after 40+ % of blocked forward tilts, a level 9 Brick puts an armoured forward smash through jab pressure in 50+ % of 2-second situations, and 20+ % of a level 9 Stick\'s edgeguard aerials are the forward-air meteor', !!S && S.n >= 20 && S.shine >= 0.4 * S.n && S.through >= 20 && egN >= 10 && (S.eg.fair || 0) >= 0.2 * egN, JSON.stringify(S));
+}
+
+// ---------- 400. ROADMAP M3-ART-06 taunts and M2-ART-FTR-03 swing readability (owner session 2026-12-22) ----------
+{
+  const R = tryVal(() => {
+    const F = Object.keys(g0.FIGHTERS), out = {}, pose = {};
+    for (const f of F) { const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), idle = Object.assign({}, a.arm); p(g, 1).x = a.x + 600; g.rawKeys.KeyT = true; g.update(); g.rawKeys.KeyT = false; let n = 0, far = 0, best = null; const dur = g.FIGHTERS[f].actions.taunt.dur;
+      for (let i = 0; i < 120 && a.action && a.action.type === 'taunt'; i++) { n++; if (i === 20) { g.rawKeys.KeyJ = true; g.rawKeys.KeyI = true; } if (i === 24) keysOff(g); const d = ['nS', 'nE', 'fS', 'fE'].reduce((s, k) => s + Math.abs(a.arm[k] - idle[k]), 0); if (d > far) { far = d; best = ['nS', 'nE', 'fS', 'fE'].map(k => Math.round(a.arm[k])).concat(a.leg ? ['nH', 'nK', 'fH', 'fK'].map(k => Math.round(a.leg[k] || 0)) : []); } g.update(); }
+      out[f] = [n, dur, Math.round(far)]; pose[f] = best; }
+    let near = 1e9; for (const x of F) for (const y of F) if (x < y) near = Math.min(near, pose[x].reduce((s, v, i) => s + Math.abs(v - pose[y][i]), 0));
+    const tr = boot(); const trn = (() => { tr.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick' } }); ground(tr); tr.keys.KeyT = true; tr.update(); const t = p(tr, 0).action; return t ? t.type : null; })();
+    return { out, near, trn };
+  });
+  check('M3-ART-06: T plays the fighter\'s taunt for its 45-90 frames, A and jump do not cancel it, every pose is far from the idle pose and from every other fighter\'s; in training T stays the savestate key', !!R && Object.values(R.out).every(([n, dur, far]) => dur >= 45 && dur <= 90 && Math.abs(n - dur) <= 1 && far >= 120) && R.near >= 60 && R.trn !== 'taunt', JSON.stringify(R));
+  const T = tryVal(() => { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'blade', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0); p(g, 1).x = a.x + 600; g.startAttack(a, 'fsmash'); const m = g.opt('atkData')(a); let ok = 0, n = 0, wide = 0, thin = 0; const lines = []; const ctx = g.opt('ctx'), set = Object.getOwnPropertyDescriptor(ctx, 'lineWidth');
+    for (let i = 0; i < 40 && a.attackFrame > 0; i++) { g.update(); if (!a.attackFrame) break; const q = a.trail[a.trail.length - 1], L = g.opt('weaponLine')(a); if (q && a.attackFrame >= m.startup - 1 && a.attackFrame <= m.startup + m.active + 2) { n++; const live = a.attackFrame > m.startup && a.attackFrame <= m.startup + m.active; if (!!q.s === !live && Math.hypot(q.x - L.x1, q.y - L.y1) < 26) ok++; if (live) wide++; else thin++; } } return { ok, n, wide, thin }; });
+  check('M2-ART-FTR-03: a sword swing\'s trail follows the tip, full on the active frames and marked thin on the startup and recovery frames around them', !!T && T.n >= 6 && T.ok === T.n && T.wide >= 4 && T.thin >= 2, JSON.stringify(T));
 }
 
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------

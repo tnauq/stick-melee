@@ -30,6 +30,7 @@ Tap a button for the **light** version. Hold it for the **heavy** version: on th
 | Crouch / fast-fall / drop through platform | S or ↓ | Stick down |
 | Restart after a match | R or Enter | Tap the screen |
 | Debug pose viewer | P | - |
+| Taunt (not in training) | T, or D-pad up on a pad | - |
 
 **A button**
 
@@ -50,6 +51,10 @@ Tap a button for the **light** version. Hold it for the **heavy** version: on th
 | Side | Lunging strike (can turn you around) |
 | Up | Rising uppercut: recovery. Helpless afterwards until you land or grab the ledge. |
 | Down | Air: stomp/spike. Ground: shockwave on both sides. |
+
+That is Stick's set. The others have their own: **Brick** a fortress spin (up), **Zip** a dash slash that passes through people (side) and a flip kick that bounces off them (down), **Volt** darts (neutral), a bolt dash (side), a charged launch in 16 directions (up) and a reflecting shine (down), **Blade** a chargeable shield breaker (neutral), a 4-cut combo steered with the stick (side), a rising slash (up) and a counter (down).
+
+Forward tilts and forward smashes can be angled: hold the stick (or C-stick) forward and a little up or down.
 
 **Shield and dodges (L)**
 - Hold shield to block. Blocked hits drain shield HP, not your %. The bubble shrinks and fades as it weakens. If it breaks, you're dizzy for 3 seconds.
@@ -74,6 +79,7 @@ Tap a button for the **light** version. Hold it for the **heavy** version: on th
 |---|---|---|---|---|
 | Stick | 100 | Balanced | 1.0x | Round head |
 | Volt | 75 (easy to launch) | Fast, falls very fast | 0.92x | Jagged hair, mask, lightning seams |
+| Blade | 87 | Medium, long reach | 1.0x (the sword's tip hits much harder) | Sword, cape, circlet |
 | Brick | 125 (hard to launch) | Slow, falls fast | 1.12x | Square head, thick lines |
 | Zip | 80 (easy to launch) | Fast, floaty | 0.9x | Yellow scarf, thin lines |
 

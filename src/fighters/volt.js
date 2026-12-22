@@ -5,9 +5,11 @@ const VOLT_IDLE = { arms: [45, 125, 30, 140], legs: [14, 8, -14, 8], lean: 0, dr
 export const VOLT = {
   name: 'Volt', desc: 'Fast-faller: quick pokes, darts and a reflector', weight: 75, power: 0.92, walk: 5.5, dash: 9.4, initialDash: 11, full: -17.8, short: -11.2, dj: -17.2, jumpsquat: 3, airJumps: 1, wallJump: true,
   gravity: 0.95, maxFall: 16.5, fastFall: 21, airMax: 5.4, airAccel: 0.7, line: 2.7, head: 14, look: 'bolt', slideFriction: 0.955,
-  actions: { spotdodge: { dur: 24, inv: [2, 15] }, runbrake: { dur: 14 }, runturn: { dur: 17 } },
+  actions: { spotdodge: { dur: 24, inv: [2, 15] }, runbrake: { dur: 14 }, runturn: { dur: 17 },
+    taunt: { dur: 66, poses: [{ f: 0, ...VOLT_IDLE }, { f: 8, arms: [70, 120, 60, 130], legs: [34, 60, -30, 40], lean: 8, drop: 16 }, { f: 16, arms: [118, 0, -118, 0], legs: [28, 6, -28, 6], lean: -8, drop: 2 }, { f: 48, arms: [112, 0, -112, 0], legs: [28, 6, -28, 6], lean: -10, drop: 2 }, { f: 66, ...VOLT_IDLE }] } },   // arms flung wide
   jabEnd: 'rapidjab',
-  cpu: { dart: 0.03, shine: 0.02, dash: 0.006, finish: { at: 90, chance: 0.025 } },
+  cpu: { near: 62, oos: { s: 'd', at: 62 }, like: { dspecial: 0.9, usmash: 0.4 }, thr: [{ t: 'uthrow', hp: [0, 90] }],   // habits of the CPU (DEV_RULES "Fighter kits")
+    b: [{ s: 'd', p: 0.04, at: [0, 900], y: [-900, 900], foe: 'shot' }, { s: 'n', hop: true, p: 0.03, at: [200, 700], face: true, air: false }, { s: 'n', p: 0.03, at: [230, 900], face: true }, { s: 's', p: 0.012, at: [110, 280], room: 310, air: false }] },
   throws: { fthrow: { dmg: 6, bkb: 40, kbg: 60, angle: 40 }, bthrow: { dmg: 7, bkb: 45, kbg: 72, angle: 40 }, uthrow: { dmg: 5, bkb: 62, kbg: 70, angle: 88 }, dthrow: { dmg: 4, bkb: 58, kbg: 25, angle: 75 } },
   moves: {
     jab:      { startup: 2, active: 2, recovery: 8, dmg: 3, bkb: 8, kbg: 45, angle: 361 },
@@ -57,7 +59,7 @@ export const VOLT = {
       launch: { at: 41, frames: 16, speed: 19 },
       hitboxes: [{ joint: 'body', dx: 0, dy: -8, r: 40, frames: [13, 36] }, { joint: 'body', dx: 0, dy: -8, r: 28, frames: [41, 57], dmg: 14, bkb: 50, kbg: 66, angle: 70 }],
       poses: [{ f: 0, arms: [60, 120, 40, 130], legs: [50, 100, -10, 60], lean: 0, drop: 8 }, { f: 14, arms: [80, 140, 70, 140], legs: [80, 130, 60, 130], lean: 8, drop: 14 }, { f: 40, arms: [80, 140, 70, 140], legs: [84, 134, 64, 134], lean: 12, drop: 16 }, { f: 42, arms: [176, 0, 168, 0], legs: [4, 0, -8, 10], lean: 0, drop: 0 }, { f: 58, arms: [176, 0, 168, 0], legs: [4, 0, -8, 10], lean: 0, drop: 0 }, { f: 71, arms: [150, 30, 130, 40], legs: [20, 30, -10, 30], lean: 0, drop: 0 }] },
-    dspecial: { startup: 0, active: 12, recovery: 14, dmg: 5, bkb: 80, kbg: 0, angle: 0, special: 'shine', heavy: false, electric: true, jumpCancel: [4, 26], hold: 8, landingLag: 4,
+    dspecial: { startup: 0, active: 12, recovery: 14, dmg: 5, bkb: 80, kbg: 0, angle: 0, groundAngle: 0, special: 'shine', heavy: false, electric: true, jumpCancel: [4, 26], hold: 8, landingLag: 4,
       hitboxes: [{ joint: 'body', dx: 0, dy: -8, r: 40, frames: [1, 1] }, { joint: 'body', dx: 0, dy: -8, r: 46, frames: [3, 12], reflect: 1.5, noHit: true }],
       poses: [{ f: 0, arms: [70, 100, 60, 110], legs: [44, 70, -30, 60], lean: 0, drop: 14 }, { f: 12, arms: [80, 90, 70, 100], legs: [46, 74, -32, 64], lean: 2, drop: 15 }, { f: 26, ...VOLT_IDLE }] },
   },
