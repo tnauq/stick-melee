@@ -1,3 +1,10 @@
+## 2026-12-22T15:50:00-06:00 [REVIEW] verify run, reviewed 4085625
+- Health OK, tests 1016/1016 (node tests/sim.js), no violations; e671e8c was applied by apply-edits.
+- VERIFIED M2-STG-07e (DONE e671e8c): diff matches the spec; section 411 promoted to check(). M2-STG-07f satisfied by the same commit (P1 hp 34 / 69 on the side cars, CPU 4 stocks), section 412 promoted, fp parts dropped; spec 239 not needed.
+- Rejected edit files: none.
+- Moved from the Backlog: 240 (M3-REP-05d) -> Benjamin (6 anchors once each, TODO-FAIL, guards pass). [READY] left: 9.
+- Left for the spec run: refill the Backlog toward 10; part d of M2-STG-07 still needs a spec.
+
 ## 2026-12-22T15:18:01-06:00 [IMPLEMENT] M2-STG-07e
 - Added cpuBody helper so CPU selects nearest non-track main platform; jumps off track bodies toward stage.
 - TODO: M2-STG-07e: the CPU on Train Top plays on the body nearest to it and jumps off the track (section 411)

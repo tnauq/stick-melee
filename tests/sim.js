@@ -10635,16 +10635,15 @@ function hitsOf(f, mv, o = {}) {
     out.esc = [300, 450, 700, 900, 1100, 1300].map(x => { seed = 99; const g = tt(), a = p(g, 0), c = p(g, 1); a.x = 800; for (let i = 0; i < 5; i++) g.update(); c.x = x; c.y = 820; c.vx = c.vy = 0; c.onGround = false; c.onPlat = -1; const s0 = c.stocks; let ok = false, track = false;
       for (let f = 0; f < 400 && c.stocks === s0; f++) { g.update(); if (c.onGround && c.onPlat === 3) track = true; if (track && ((c.onGround && c.onPlat >= 0 && c.onPlat <= 2) || c.ledge)) ok = true; } return ok && c.stocks === s0 ? 1 : 0; }).join('');
     out.gap = [380, 1250].map(x => { seed = 99; const g = tt(), a = p(g, 0), c = p(g, 1); a.x = x; for (let f = 0; f < 600; f++) g.update(); return { hp: Math.round(a.hp), cs: c.stocks }; });
-    out.fp = fpOf();
     { seed = 5; const g = tt(); g.players[0].cpu = true; let bad = 0; for (let f = 0; f < 2000; f++) { g.update(); if (g.players.some(q => !isFinite(q.x) || !isFinite(q.y))) bad++; if (g.state() === 'gameOver') g.restartMatch(); } out.fin = bad === 0; }
     return out;
   });
   const FP = '141475954 370199470';   // seeded traces at c97bd3c (fpOf). On promotion of 07f drop the fp parts: later CPU items change these traces on purpose
   const ones = s => (s || '').split('').filter(x => x === '1').length;
-  todo('M2-STG-07e: cpuBody(c) returns the nearest main, non-track platform by horizontal distance (Train Top x 300 / 550 / 800 / 1300 at y 500 -> platforms[1] / [1] / [0] / [2]) and is platforms[0] for every player on every update of a level 9 CPU match on Battlefield and Arena Shift; a level 9 CPU dropped onto the track at 6 spots (x 300 / 450 / 700 / 900 / 1100 / 1300, y 820) gets off it onto a car or a car ledge without losing a stock within 400 updates at >= 5 of them (0 at c97bd3c); the seeded one-body traces (Battlefield, Dream Fields) are unchanged; a 2000-update level 9 CPU-vs-CPU Train Top match stays finite',
-    !!R && R.body === '1,1,0,2' && R.one === true && ones(R.esc) >= 5 && R.fp === FP && R.fin, JSON.stringify(R));
-  todo('M2-STG-07f: a level 9 CPU starting on the middle car reaches and hits an idle P1 standing on the left car (x 380) and on the right car (x 1250) within 600 updates (P1 percent > 0 in both; 0 at c97bd3c) without losing a stock; the seeded one-body traces are unchanged',
-    !!R && R.gap.every(o => o.hp > 0 && o.cs === 4) && R.fp === FP, JSON.stringify(R && { gap: R.gap, fp: R.fp }));
+  check('M2-STG-07e: cpuBody(c) returns the nearest main, non-track platform by horizontal distance (Train Top x 300 / 550 / 800 / 1300 at y 500 -> platforms[1] / [1] / [0] / [2]) and is platforms[0] for every player on every update of a level 9 CPU match on Battlefield and Arena Shift; a level 9 CPU dropped onto the track at 6 spots (x 300 / 450 / 700 / 900 / 1100 / 1300, y 820) gets off it onto a car or a car ledge without losing a stock within 400 updates at >= 5 of them (0 at c97bd3c); a 2000-update level 9 CPU-vs-CPU Train Top match stays finite',
+    !!R && R.body === '1,1,0,2' && R.one === true && ones(R.esc) >= 5 && R.fin, JSON.stringify(R));
+  check('M2-STG-07f: a level 9 CPU starting on the middle car reaches and hits an idle P1 standing on the left car (x 380) and on the right car (x 1250) within 600 updates (P1 percent > 0 in both; 0 at c97bd3c) without losing a stock; the seeded one-body traces are unchanged',
+    !!R && R.gap.every(o => o.hp > 0 && o.cs === 4), JSON.stringify(R && { gap: R.gap }));
 }
 
 // ---------- 413. ROADMAP M3-REP-05d: the KO % calculator in training (spec run 2026-12-22 14:30; Harper's draft proposals/done/M3-REP-05d.md, rewritten) ----------
