@@ -89,6 +89,8 @@ function steps(g, n) { for (let i = 0; i < n; i++) g.update(); }
 // is on: the old low time-to-kill scale (KB_SPEED 0.105) or the Melee scale (KB_SPEED = 0.03 x 5.26 = 0.158) with the retuned kit.
 const MELEE_KO = (() => { try { return (boot().opt('KB_SPEED') || 0) > 0.12; } catch (e) { return false; } })();
 function ground(g) { steps(g, 30); }
+// The save tables hold one entry per fighter. Tests written with 3 fighters compare those 3, whoever joined since (M2-ENG-02).
+function trio(o) { const skip = tryVal(() => boot().opt('FIGHTER_KEYS').slice(3)) || []; return JSON.stringify(typeof o === 'string' ? JSON.parse(o) : o, (k, v) => skip.includes(k) ? undefined : v); }
 
 // ---------- Scenario helper (ROADMAP M1-TEST-01) ----------
 // scenario({ stage, fighters: [f1, f2], settings, cpu, ground (default true), p: [{...P1 fields}, {...P2 fields}], frames, input: (f, g) => ({ KeyJ: f === 0 }), trace: (g, f) => value })
@@ -2738,7 +2740,7 @@ function throwDataOf(fighter, kind) {
 {
   const GROUND = ['jab', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash'], AIR = ['nair', 'fair', 'bair', 'dair', 'uair'], SPECIAL = ['nspecial', 'sspecial', 'uspecial', 'dspecial'];
   const dump = {};
-  for (const fighter of ['stick', 'brick', 'zip']) {
+  for (const fighter of ['stick', 'brick', 'zip', 'volt']) {
     for (const m of GROUND) dump[`${fighter}/${m}/ground`] = frameDataOf(fighter, m);
     for (const m of ['fsmash', 'usmash', 'dsmash']) dump[`${fighter}/${m}/ground/charged`] = frameDataOf(fighter, m, { charge: true });
     for (const m of AIR) for (const heavy of [false, true]) dump[`${fighter}/${m}/air${heavy ? '/heavy' : ''}`] = frameDataOf(fighter, m, { air: true, heavy });
@@ -2759,8 +2761,8 @@ function throwDataOf(fighter, kind) {
       }
     }
   }
-  const allActive = Object.entries(dump).filter(([k, v]) => (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
-  check('M0-TEST-01: every reachable move x 3 fighters has active frames and a hitbox (frame-data dump)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
+  const allActive = Object.entries(dump).filter(([k, v]) => !/^volt\/nspecial/.test(k) && (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
+  check('M0-TEST-01: every reachable move x 4 fighters has active frames and a hitbox (frame-data dump; the dart throw of Volt hits with its projectile only)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
   check('M0-TEST-01: executed frame data matches the golden table tests/framedata.json (regenerate with UPDATE_FRAMEDATA=1 only for an intended change, in the same review)',
     !!golden && diffs.length === 0, golden ? (diffs.length ? `${diffs.length} differences: ${diffs.slice(0, 6).join(' | ')}` : `${Object.keys(golden).length} entries, no unexpected difference`) + (expected.length ? `; ${expected.length} expected (FRAMEDATA_EXPECTED): ${expected.slice(0, 4).join(' | ')}` : '') : 'tests/framedata.json missing');
 }
@@ -7433,9 +7435,9 @@ function acLandAt(fighter, move, L, heavy = false) {
   }));
   const z = (o => JSON.stringify(o))({ v: 1, played: { stick: 0, brick: 0, zip: 0 }, wins: { stick: 0, brick: 0, zip: 0 } });
   check('M3-SAVE-01b: saveData (sanitizeSave of sm.save; a corrupt key loads as zeros and is not rewritten at boot) counts matches played / won per human fighter at each game over and writeSave() stores it in sm.save (CPU fighters and training not counted); a failed write sets storageFull and the game-over subtitle says "storage full"',
-    !!R && R.fresh.sd === z && R.fresh.before === '{oops' && R.fresh.s1 === 'gameOver' && !!R.fresh.a && R.fresh.a.played.zip === 1 && R.fresh.a.wins.zip === 1 && R.fresh.a.played.brick === 0 &&
+    !!R && trio(R.fresh.sd) === z && R.fresh.before === '{oops' && R.fresh.s1 === 'gameOver' && !!R.fresh.a && R.fresh.a.played.zip === 1 && R.fresh.a.wins.zip === 1 && R.fresh.a.played.brick === 0 &&
     !!R.fresh.b && R.fresh.b.played.zip === 2 && R.fresh.b.wins.zip === 1 &&
-    R.reload === JSON.stringify({ v: 1, played: { stick: 4, brick: 0, zip: 0 }, wins: { stick: 2, brick: 0, zip: 0 } }) &&
+    trio(R.reload) === JSON.stringify({ v: 1, played: { stick: 4, brick: 0, zip: 0 }, wins: { stick: 2, brick: 0, zip: 0 } }) &&
     R.full.full === true && /storage full/i.test(R.full.sub) && R.full.kept === false, JSON.stringify(R));
 }
 
@@ -7572,7 +7574,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const want = { v: 1, played: Object.assign({}, Z, { zip: 3 }), wins: Object.assign({}, Z, { zip: 1 }), kos: Object.assign({}, Z, { stick: 4 }), falls: Z, sds: Z, dealt: Z, taken: Z };
   const s = R && R.game && R.game.save;
   check('M3-STAT-01b: sanitizeSave adds kos / falls / sds / dealt / taken per fighter (non-negative integers, else 0; an old sm.save loads with zeros); at game over each human fighter\'s p.stats are added (dealt / taken rounded) and stored: zip with stats {kos 2, falls 1, sds 1, dealt 37.6, taken 12.2} beating a CPU brick saves zip kos 2, falls 1, sds 1, dealt 38, taken 12 and nothing for brick',
-    !!R && R.old === JSON.stringify(want) && R.game.state === 'gameOver' && !!s && s.played.zip === 1 && s.kos && s.kos.zip === 2 && s.falls.zip === 1 && s.sds.zip === 1 && s.dealt.zip === 38 && s.taken.zip === 12 &&
+    !!R && trio(R.old) === JSON.stringify(want) && R.game.state === 'gameOver' && !!s && s.played.zip === 1 && s.kos && s.kos.zip === 2 && s.falls.zip === 1 && s.sds.zip === 1 && s.dealt.zip === 38 && s.taken.zip === 12 &&
     s.kos.brick === 0 && s.dealt.brick === 0, JSON.stringify(R));
 }
 
@@ -8076,7 +8078,7 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { live, saved: JSON.stringify(sv && sv.moves), san: JSON.stringify(san && san.moves) };
   }));
   check('M3-STAT-01e: p.stats.moves counts the attacks startAttack starts (jab, jab, ftilt, jab -> { jab: 3, ftilt: 1 }); at match end saveData.moves[fighter] adds them for human players ({ stick: {}, brick: {}, zip: { jab: 3, ftilt: 1 } }); sanitizeSave keeps only `attacks` names with whole counts >= 1 per known fighter ({ stick: { jab: 2 }, brick: {}, zip: {} })',
-    !!R && !R.err && !!R.live && JSON.stringify(JSON.parse(R.live)) === JSON.stringify({ jab: 3, ftilt: 1 }) && R.saved === JSON.stringify({ stick: {}, brick: {}, zip: { jab: 3, ftilt: 1 } }) && R.san === JSON.stringify({ stick: { jab: 2 }, brick: {}, zip: {} }), JSON.stringify(R));
+    !!R && !R.err && !!R.live && JSON.stringify(JSON.parse(R.live)) === JSON.stringify({ jab: 3, ftilt: 1 }) && trio(R.saved) === JSON.stringify({ stick: {}, brick: {}, zip: { jab: 3, ftilt: 1 } }) && trio(R.san) === JSON.stringify({ stick: { jab: 2 }, brick: {}, zip: {} }), JSON.stringify(R));
 }
 
 // ---------- 275. ROADMAP M3-ART-04b: KEYS-screen quality button and settings.quality "auto" (after M3-ART-04a) ----------
@@ -8179,8 +8181,8 @@ function acLandAt(fighter, move, L, heavy = false) {
     return { ends, vs: JSON.stringify(sv && sv.vs), st: sv && sv.stages && [sv.stages.battlefield, sv.stages.fd], sanVs: JSON.stringify(san && san.vs), sanSt: JSON.stringify(san && san.stages && [san.stages.battlefield, san.stages.fd, 'moon' in san.stages]) };
   }));
   check('M3-STAT-03a: 5 scripted matches (zip > brick on battlefield, zip > brick on fd, brick > zip on fd, P2 stick > P1 stick on battlefield, human stick > CPU zip on fd) give saveData.vs = { stick: { stick: 1, brick: 0, zip: 1 }, brick: { stick: 0, brick: 0, zip: 1 }, zip: { stick: 0, brick: 2, zip: 0 } } (vs[winner][loser]) and saveData.stages battlefield 2 / fd 3; sanitizeSave keeps whole counts >= 0 for known fighters / STAGE_KEYS only (vs.stick = { stick: 0, brick: 2, zip: 0 }, no "nobody"; stages fd 4, battlefield 0, no "moon")',
-    !!R && !R.err && R.ends.every(e => e === 'gameOver') && R.vs === JSON.stringify({ stick: { stick: 1, brick: 0, zip: 1 }, brick: { stick: 0, brick: 0, zip: 1 }, zip: { stick: 0, brick: 2, zip: 0 } })
-      && JSON.stringify(R.st) === '[2,3]' && R.sanVs === JSON.stringify({ stick: { stick: 0, brick: 2, zip: 0 }, brick: { stick: 0, brick: 0, zip: 0 }, zip: { stick: 0, brick: 0, zip: 0 } }) && R.sanSt === '[0,4,false]', JSON.stringify(R));
+    !!R && !R.err && R.ends.every(e => e === 'gameOver') && trio(R.vs) === JSON.stringify({ stick: { stick: 1, brick: 0, zip: 1 }, brick: { stick: 0, brick: 0, zip: 1 }, zip: { stick: 0, brick: 2, zip: 0 } })
+      && JSON.stringify(R.st) === '[2,3]' && trio(R.sanVs) === JSON.stringify({ stick: { stick: 0, brick: 2, zip: 0 }, brick: { stick: 0, brick: 0, zip: 0 }, zip: { stick: 0, brick: 0, zip: 0 } }) && R.sanSt === '[0,4,false]', JSON.stringify(R));
 }
 
 // ---------- 289. ROADMAP M2-ENG-03c: projectile vs projectile clank; a powershield reflects a projectile (spec run 46aa4a8; Harper's draft proposals/done/M2-ENG-03c.md; after M2-ENG-03b) ----------
@@ -9180,13 +9182,13 @@ function dataMove(file, names, golden, expr) {
 }
 const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.noImport && R.hash === R.golden && R.bad === 0;
 {
-  const R = dataMove('src/data/stages.js', ['STAGES'], '081e70b89c6cbc54', 'STAGES'), html2 = !/^STAGES\.\w+(\.\w+)? = /m.test(html);
-  check('M2-ENG-01b: STAGES lives in src/data/stages.js (`export const STAGES = `, with the STAGES.<id> / .ball / .cycle lines), index.html imports it under <script type="module"> and declares none of it; the STAGES data is unchanged (golden 081e70b89c6cbc54); a 600-update CPU match on Fountain Steps stays finite',
+  const R = dataMove('src/data/stages.js', ['STAGES'], '081e70b89c6cbc54', "Object.fromEntries(['battlefield', 'fd', 'dreamfields', 'storyheights', 'craneyard', 'arena', 'fountain'].map(k => [k, STAGES[k]]))"), html2 = !/^STAGES\.\w+(\.\w+)? = /m.test(html);
+  check('M2-ENG-01b: STAGES lives in src/data/stages.js (`export const STAGES = `, with the STAGES.<id> / .ball / .cycle lines), index.html imports it under <script type="module"> and declares none of it; the data of the 7 stages it had is unchanged (golden 081e70b89c6cbc54; stages added since are not in it); a 600-update CPU match on Fountain Steps stays finite',
     dataMoveOk(R) && html2, JSON.stringify(Object.assign({ html2 }, R)));
 }
 {
-  const R = dataMove('src/data/fighters.js', ['FIGHTERS'], 'a06807bbfbd4e4ef', 'FIGHTERS');
-  check('M2-ENG-01c: FIGHTERS lives in src/data/fighters.js (`export const FIGHTERS = `), index.html imports it under <script type="module"> and no longer declares it; the FIGHTERS data is unchanged (golden a06807bbfbd4e4ef); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+  const R = dataMove('src/data/fighters.js', ['FIGHTERS'], 'a06807bbfbd4e4ef', '({ stick: FIGHTERS.stick, brick: FIGHTERS.brick, zip: FIGHTERS.zip })');
+  check('M2-ENG-01c: FIGHTERS lives in src/data/fighters.js (`export const FIGHTERS = `), index.html imports it under <script type="module"> and no longer declares it; the data of its 3 fighters is unchanged (golden a06807bbfbd4e4ef; new fighters live in src/fighters/); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
 }
 {
   const R = dataMove('src/data/attacks.js', ['attacks'], '8e709ebd3f6bfc25', 'attacks');
@@ -9949,9 +9951,9 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
 {
   const R = tryVal(() => {
     const g = boot(1280, 720, { noStart: true }), SC = g.opt('SCENES'), ST = g.opt('STAGES'), MB = g.opt('meshBuilder'), bad = [], tris = {};
-    for (const key of Object.keys(ST)) { const S = SC[key]; if (!S) { bad.push(key + ' has no scene'); continue; }
-      let n = 0; const w = ST[key].main.w, mesh = (what, fn) => { const b = MB(7); fn(b); if (!b.data.length || b.data.length % 36 || !b.data.every(Number.isFinite)) bad.push(key + ' ' + what); n += b.data.length / 36; };
-      mesh('still', b => S.build(b, { w })); mesh('deck', b => S.deck(b, w, 130, 0)); (ST[key].plats.length ? ST[key].plats : [{ w: 150 }]).forEach((q, i) => mesh('plat' + i, b => S.plat(b, q.w, q, i + 1))); if (S.water) mesh('water', b => S.water.build(b, { w })); if (S.shafts) mesh('shafts', b => S.shafts(b, { w }));
+    for (const key of [...new Set([...Object.keys(ST), ...Object.keys(SC)])]) { const S = SC[key], T = ST[key] || { main: { w: 420 } }; if (!S) { bad.push(key + ' has no scene'); continue; }   // a scene may be ready before its stage lands (Train Top, M2-STG-07a)
+      let n = 0; const w = T.main.w, plats = T.plats || []; mesh = (what, fn) => { const b = MB(7); fn(b); if (!b.data.length || b.data.length % 36 || !b.data.every(Number.isFinite)) bad.push(key + ' ' + what); n += b.data.length / 36; };
+      mesh('still', b => S.build(b, { w })); mesh('deck', b => S.deck(b, w, 130, 0)); (T.bodies || []).forEach((q, i) => mesh('body' + i, b => S.deck(b, q.w, 130, i + 1))); (plats.length ? plats : [{ w: 150 }]).forEach((q, i) => mesh('plat' + i, b => S.plat(b, q.w, q, i + 1))); if (S.water) mesh('water', b => S.water.build(b, { w })); if (S.shafts) mesh('shafts', b => S.shafts(b, { w }));
       const f = { time: 3, form: 'fire', formK: 1, formLift: { fire: 1, grass: 1, rock: 1, water: 1 }, excite: 0, spin: 3, wind: 1, gust: 1, warn: true, hazards: true, mf: 1700, BALL: ST.craneyard.ball, platforms: [{ x: 500, y: 500, w: 113, motion: {} }] };
       (S.parts ? S.parts({ w }) : []).forEach((q, i) => { mesh('part' + i, q.build); const m = q.at(3, f); if (m && !m.flat().every(Number.isFinite)) bad.push(key + ' part' + i + ' matrix'); }); const L = S.look(f); for (const k of ['zenith', 'mid', 'horizon', 'below', 'sun', 'sunCol', 'ambTop', 'ambBot']) if (!Array.isArray(L[k]) || L[k].length !== 3 || !L[k].every(Number.isFinite)) bad.push(key + ' look.' + k);
       tris[key] = Math.round(n); }
@@ -10133,6 +10135,91 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
   });
   todo('M4-DET-07a: stateHash() returns an unsigned 32-bit integer of the sim state (no JSON call, no change to the state); two runs with the same inputs hash alike at every one of 300 updates and a run with one different input differs from that update on; after restore(S) it gives the hash it had at S, a later state another; it changes with one player\'s percent, a CPU dice state, a training option or a projectile\'s speed, not with -0 vs 0 or the fighter table p.s; its median time is <= 1.5 x the snapshot() median',
     !!R && R.isU32 && R.again && R.unchanged && R.jn === 0 && R.seqSame && R.diverged === 150 && R.other && R.back && R.hp && R.rng && R.tr && R.pr && R.negSame && R.fighterIgnored && R.hashP50 <= 1.5 * R.snapP50, JSON.stringify(R));
+}
+
+// ---------- 390. ROADMAP M2-ENG-02: fighter kits (src/sim/kit.js, src/sim/specials.js, src/fighters/) (owner session 2026-12-22) ----------
+// g.rawKeys = the real key table (keyboard B starts on the press). Volt = FIGHTERS.volt, the first fighter in the new format.
+const voltGame = (o = {}) => { const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'volt', p2: 'stick', level: 1, stage: 'fd' }, o) }); g.setCpu(false); ground(g); return g; };
+const keysOff = g => { for (const k in g.rawKeys) g.rawKeys[k] = false; };
+{
+  const R = tryVal(() => {
+    const g = voltGame(), a = p(g, 0), F = g.FIGHTERS.volt.moves, calls = [];
+    // circles live on their own frames: neutral air is strong on frames 3-5, weak on 6-14
+    const nair = from => { const h = voltGame(), x = p(h, 0), v = p(h, 1); x.y -= 260; x.vy = 0; x.onGround = false; x.facing = 1; v.x = x.x + 400; h.startAttack(x, 'nair'); for (let i = 0; i < 20 && !v.hp; i++) { x.y = 300; x.vy = 0; if (x.attackFrame >= from) { v.x = x.x + 34; v.y = x.y; v.vx = v.vy = 0; v.onGround = false; } h.update(); } return v.hp; };
+    // every hook runs, in order, with the sim's functions
+    const S = g.opt('SPECIALS'); S.probe = { onStart: (q, m, s) => { calls.push('start:' + q.attackFrame + ':' + typeof s.emit); }, onFrame: (q, f) => { calls.push('f' + f); }, onHit: (q, v) => { calls.push('hit' + v.id); }, onEnd: () => { calls.push('end'); }, onLand: () => { calls.push('land'); return true; } };
+    const keep = F.jab; F.jab = Object.assign({}, keep, { special: 'probe' }); a.facing = 1; p(g, 1).x = a.x + 34; g.startAttack(a, 'jab'); steps(g, 20); const ground1 = calls.join(' '); calls.length = 0;
+    a.y -= 6; a.vy = 1; a.onGround = false; a.wasGround = false; p(g, 1).x = a.x + 500; g.startAttack(a, 'jab'); steps(g, 20); F.jab = keep; delete S.probe;
+    // a special's memory (p.sp) is plain sim state: restoring a snapshot in the middle of the charge replays the same launch
+    const q = voltGame({ p2: 'zip' }), c = p(q, 0); c.y -= 200; c.onGround = false; q.startAttack(c, 'uspecial'); q.rawKeys.KeyD = true; steps(q, 42); const snap = q.opt('snapshot')(), run = () => { const L = []; for (let i = 0; i < 40; i++) { q.update(); L.push([c.x, c.y, c.vx, c.vy, c.attackFrame, c.helpless]); } return JSON.stringify(L); }, r1 = run(); q.opt('restore')(snap); const sp = JSON.stringify(c.sp), r2 = run();
+    // a heavy version starts later, and its frame windows move with it
+    return { strong: nair(3), weak: nair(7), ground1, air: calls.join(' '), replay: r1 === r2, sp, own: g.opt('kitMove')(a.s, 'ftilt') === F.ftilt, shared: g.opt('kitMove')(p(g, 1).s, 'ftilt') };
+  });
+  check('M2-ENG-02: a kit brings its own hitboxes with `frames` windows (Volt nair 10 % on frames 3-5, 6 % on 6-14); a behaviour in SPECIALS gets onStart (frame 1), onFrame per update, onHit, onLand (true = the move goes on) and onEnd once; p.sp survives snapshot / restore (the rest of a charged launch replays exactly); Stick has no own ftilt',
+    !!R && R.strong === 10 && R.weak === 6 && /^start:1:function f1 f2 f3 (hit1 f4|f4 hit1) .*f12 end$/.test(R.ground1) && (R.ground1.match(/end/g) || []).length === 1 && /^start:1:function.* land .*end$/.test(R.air) && (R.air.match(/land/g) || []).length === 1 && R.replay && /dx/.test(R.sp) && R.own && R.shared === null, JSON.stringify(R));
+}
+
+// ---------- 391. ROADMAP M2-ENG-06: a mistake in a kit fails here, naming the fighter, the move and the field ----------
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }), ref = { attacks: g.attacks, throws: g.opt('THROWS'), actions: g.opt('ACTIONS'), lag: g.opt('AIR_LANDING_LAG'), specials: g.opt('SPECIALS') }, E = g.opt('kitErrors'), V = g.FIGHTERS.volt;
+    const real = {}; for (const k of g.opt('FIGHTER_KEYS')) real[k] = E(k, g.FIGHTERS[k], ref);
+    const broken = (t, f, v) => E('volt', Object.assign({}, V, { moves: Object.assign({}, V.moves, { [t]: Object.assign({}, V.moves[t], { [f]: v }) }) }), ref);
+    const cases = [['fair', 'active', -1], ['bair', 'angle', 3600], ['ftilt', 'startup', 2.5], ['utilt', 'hitboxes', [{ joint: 'elbow', dx: 0, dy: 0, r: 10 }]], ['nair', 'hitboxes', [{ joint: 'foot', dx: 0, dy: 0, r: 200, frames: [1, 40] }]], ['dspecial', 'special', 'shien'], ['uair', 'rehit', [40]], ['fsmash', 'chargeFrame', 9], ['dair', 'poses', [{ f: 0, arms: [0, 0, 0, 0], legs: [0, 0, 0] }]], ['jab', 'dmg', undefined]].map(([t, f, v]) => [`volt.moves.${t}.${f}`, broken(t, f, v)]);
+    return { real, missed: cases.filter(([path, out]) => !out.some(l => l.startsWith(path))).map(c => c[0]), sample: cases[0][1][0], typo: E('volt', Object.assign({}, V, { moves: { fiar: {} }, weight: 0 }), ref) };
+  });
+  check('M2-ENG-06: every fighter\'s kit is valid (kitErrors is empty), and a broken one is reported as "<fighter>.<move>.<field>: why": negative or fractional frames, an angle of 3600, an unknown joint / behaviour / move name, a radius or hit window out of range, a late rehit or charge frame, a pose with 3 angles, a missing number',
+    !!R && Object.keys(R.real).length >= 4 && Object.values(R.real).every(e => e.length === 0) && R.missed.length === 0 && /^volt\.moves\.fair\.active: must be/.test(R.sample) && R.typo.some(l => /^volt\.moves\.fiar: no such move/.test(l)) && R.typo.some(l => /^volt\.weight/.test(l)), JSON.stringify(R));
+}
+
+// ---------- 392. ROADMAP M2-FTR-VOLT: the fourth fighter ----------
+{
+  const R = tryVal(() => {
+    const out = {}, V = g0.FIGHTERS.volt, S = g0.FIGHTERS.stick; out.stats = [V.weight, V.jumpsquat, V.initialDash, V.wallJump, +(V.gravity / S.gravity).toFixed(2), V.fastFall];
+    { const g = voltGame(), a = p(g, 0), v = p(g, 1); v.x = a.x + 30; g.startAttack(a, 'dspecial'); g.update(); out.shine1 = [v.hp, v.hitstun > 0, Math.round(v.lastKB)]; }
+    { const g = voltGame(), a = p(g, 0); p(g, 1).x = a.x + 600; let n = 0; for (let f = 0; f < 60; f++) { keysOff(g); if (a.attackType === 'dspecial') { if (a.onGround && a.attackFrame >= 4) g.rawKeys.KeyI = true; } else if (!a.jumpsquat) { g.rawKeys.KeyS = true; g.rawKeys.KeyK = true; } const was = a.attackType; g.update(); if (a.attackType === 'dspecial' && was !== 'dspecial') n++; } out.multishine = n; }
+    { const g = voltGame(), a = p(g, 0); p(g, 1).x = a.x + 900; a.facing = 1; const x0 = a.x; let land = false; for (let f = 0; f < 60; f++) { keysOff(g); if (!f) { g.rawKeys.KeyS = true; g.rawKeys.KeyK = true; } else if (a.attackType === 'dspecial' && a.attackFrame >= 4) g.rawKeys.KeyI = true; else if (!a.onGround && !a.action && !a.attackFrame) { g.rawKeys.KeyD = true; g.rawKeys.KeyS = true; g.rawKeys.KeyL = true; } g.update(); if (a.action && a.action.type === 'landing') land = true; else if (land) break; } out.waveshine = Math.round(a.x - x0); }
+    { const g = voltGame({ p2: 'volt' }), a = p(g, 0), v = p(g, 1); a.facing = 1; v.facing = -1; v.x = a.x + 300; g.startAttack(a, 'nspecial'); steps(g, 10); g.startAttack(v, 'dspecial'); g.rawKeys.KeyK = false; for (let f = 0; f < 40 && !a.hp; f++) { if (v.attackFrame > 9) v.attackFrame = 8; g.update(); const q = g.opt('projectiles')[0]; if (q && q.owner === 1) out.reflect = [q.dmg, Math.sign(q.vx)]; } out.returned = +a.hp.toFixed(2); }
+    out.darts = [0, 1].map(air => { const g = voltGame(), a = p(g, 0), v = p(g, 1); a.facing = 1; v.x = a.x + 200; v.facing = -1; if (air) for (const q of [a, v]) { q.y = 300; q.onGround = false; q.vy = 0; } g.startAttack(v, 'fsmash'); g.startAttack(a, 'nspecial'); for (let f = 0; f < 30 && !v.hp; f++) { if (air) for (const q of [a, v]) { q.y = 300; q.vy = 0; } g.update(); } return [v.hp, v.hitstun > 0, v.attackType]; });
+    out.dirs = Array.from({ length: 16 }, (_, i) => { const g = voltGame(), a = p(g, 0), t = i * Math.PI / 8; let from = null; a.y -= 350; a.onGround = false; g.startAttack(a, 'uspecial'); for (let f = 0; f < 70; f++) { g.setJoy(Math.cos(t) * 60, Math.sin(t) * 60); if (a.attackFrame === 41 && !from) from = [a.x, a.y]; g.update(); if (a.attackFrame === 57) return Math.round((Math.atan2(a.y - from[1], a.x - from[0]) * 180 / Math.PI + 360) % 360 / 22.5) % 16; } return -1; });
+    out.bolt = [0, 8].map(cut => { const g = voltGame(), a = p(g, 0); p(g, 1).x = a.x - 150; a.facing = 1; const x0 = a.x; g.rawKeys.KeyD = true; g.rawKeys.KeyK = true; g.update(); keysOff(g); for (let f = 2; f < 60 && a.attackFrame; f++) { g.rawKeys.KeyK = f === cut; g.update(); } return Math.round(a.x - x0); });
+    // the strike pose of every move is its own (G5): no two moves share arms, legs and lean at their first active frame
+    { const g = voltGame(), a = p(g, 0), seen = {}, same = []; for (const t of Object.keys(g.attacks)) { a.attackFrame = 0; a.attackType = null; a.arm = null; a.leg = null; a.sp = null; const d = g.opt('kitMove')(a.s, t); if (!d) continue; a.attackType = t; for (let f = 1; f <= d.startup + 1; f++) { a.attackFrame = f; g.opt('updateArms')(a); g.opt('updateLegs')(a); } const k = [a.arm.nS, a.arm.nE, a.leg.nH, a.leg.fH, g.opt('bodyPose')(a).tilt].map(v => Math.round(v / 4)).join(); if (seen[k]) same.push(seen[k] + '=' + t); seen[k] = t; } out.same = same; }
+    return out;
+  });
+  check('M2-FTR-VOLT: weight 75, jumpsquat 3, initial dash 11, wall jump, gravity above 1.3 x Stick\'s, fast fall 21; shine hits on frame 1 (5 %, fixed 80 KB); 5+ shines in 60 updates with perfect input; a waveshine moves 30+ units; a shine sends a dart back at x1.5; a dart on the ground makes the target flinch, one thrown in the air only does its 3 % (the target\'s attack goes on); the charged launch flies in all 16 stick directions; a second B stops the bolt dash short; no two moves share a strike pose',
+    !!R && JSON.stringify(R.stats.slice(0, 4)) === '[75,3,11,true]' && R.stats[4] >= 1.3 && R.stats[5] === 21 && JSON.stringify(R.shine1) === '[5,true,80]' && R.multishine >= 5 && R.waveshine >= 30 && JSON.stringify(R.reflect) === '[4.5,-1]' && R.returned === 4.5 &&
+    R.darts[0][0] === 3 && R.darts[0][1] && R.darts[0][2] === null && R.darts[1][0] === 3 && !R.darts[1][1] && R.darts[1][2] === 'fsmash' && R.dirs.every((d, i) => d === i) && R.bolt[0] >= 250 && R.bolt[1] < R.bolt[0] * 0.5 && R.same.length === 0, JSON.stringify(R));
+}
+{
+  // KO percent on Last Stand, from the middle, no DI. Targets: design/fighters/volt-complete.txt (uair 120-140) and ROADMAP (bair and usmash are KO moves).
+  const ko = (mv, dx, dy) => { for (let pc = 40; pc <= 240; pc += 4) { const g = voltGame(), a = p(g, 0), v = p(g, 1), m = g.platforms()[0], air = /air$/.test(mv); a.facing = 1; a.x = m.x + m.w / 2; if (air) { a.y = m.y - 190; a.vy = 0; a.onGround = false; } v.hp = pc; const st = v.stocks; g.startAttack(a, mv); for (let i = 0; i < 240; i++) { if (a.attackFrame > 0 && a.attackFrame < 9 && !v.hitstop && v.hp < pc + 7) { v.x = a.x + dx; v.y = a.y + dy; v.vx = v.vy = v.kbVx = v.kbVy = 0; v.onGround = false; v.hitstun = 0; v.attackFrame = 0; } g.update(); if (v.stocks < st) return pc; } } return 999; };
+  const R = tryVal(() => ({ uair: ko('uair', 8, -66), bair: ko('bair', -40, 0), usmash: ko('usmash', 8, -66), fsmash: ko('fsmash', 40, 0) }));
+  check('M2-FTR-VOLT: KO percents on Last Stand: up-air 110-145, back-air 70-105, up-smash 80-115, forward-smash 55-95', !!R && R.uair >= 110 && R.uair <= 145 && R.bair >= 70 && R.bair <= 105 && R.usmash >= 80 && R.usmash <= 115 && R.fsmash >= 55 && R.fsmash <= 95, JSON.stringify(R));
+}
+{
+  const R = tryVal(() => {
+    let ok = 0, n = 0, bad = 0; const used = {}, stages = g0.opt('STAGE_KEYS');
+    for (const stage of ['battlefield', 'fd', 'fountain']) for (const side of [-1, 1]) for (const dx of [120, 220, 300]) for (const dy of [0, 120]) { seed = 5 + n * 13; const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'volt', level: 1, cpuLevel: 9, stage } }); g.setCpu(true); const [a, c] = g.players, m = g.platforms()[0]; c.x = side < 0 ? m.x - dx : m.x + m.w + dx; c.y = m.y + dy - 40; c.onGround = false; c.jumps = 0; c.vy = 2; c.vx = 0; const st = c.stocks; n++; for (let i = 0; i < 400; i++) { a.x = m.x + m.w / 2; g.update(); if (c.stocks < st) break; if (c.ledge || c.onGround) { ok++; break; } } }
+    for (const stage of stages) for (const lv of [3, 9]) { seed = 777; const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'volt', level: 1, cpuLevel: lv, stage } }); g.setCpu(true); const a = p(g, 0); for (let i = 0; i < 2400; i++) { if (i % 9 === 0) for (const k of ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL']) g.keys[k] = Math.random() < 0.3; g.update(); if (i % 40 === 0) g.render(); if (g.players.some(q => ![q.x, q.y, q.vx, q.vy, q.hp].every(Number.isFinite))) bad++; if (g.state() === 'gameOver') g.restartMatch(); } const mv = p(g, 1).stats.moves; for (const k in mv) used[k] = (used[k] || 0) + mv[k]; }
+    seed = 4242; const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'volt', p2: 'volt', level: 1, cpuLevel: 9, stage: 'battlefield' } }); g.setCpu(true); for (let i = 0; i < 5000; i++) { if (i % 5 === 0) for (const k of ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyI', 'KeyL', 'KeyZ']) g.keys[k] = Math.random() < 0.35; g.update(); if (g.players.some(q => ![q.x, q.y, q.vx, q.vy, q.hp].every(Number.isFinite))) bad++; if (g.state() === 'gameOver') g.restartMatch(); }
+    return { recovered: ok + '/' + n, ok, n, bad, used };
+  });
+  check('M2-FTR-VOLT: a level 9 Volt CPU without its double jump gets back from 36 offstage spots at least 34 times (it aims the charged launch at the ledge), uses all four specials and its up-smash in play, and matches on every stage plus a 5000-update Volt mirror fuzz stay finite',
+    !!R && R.n === 36 && R.ok >= 34 && R.bad === 0 && ['nspecial', 'sspecial', 'uspecial', 'dspecial', 'usmash'].every(k => R.used[k] > 0), JSON.stringify(R));
+}
+
+// ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------
+{
+  const R = tryVal(() => {
+    const cp = require('child_process'), os = require('os'), tool = path.join(__dirname, '..', 'tools', 'apply_edits.py');
+    const go = (block, extra) => { const d = fs.mkdtempSync(path.join(os.tmpdir(), 'sm-edit-')); fs.mkdirSync(path.join(d, 'src', 'data'), { recursive: true }); const W = (f, t) => fs.writeFileSync(path.join(d, f), t), T = f => fs.readFileSync(path.join(d, f), 'utf8');
+      W('index.html', 'const HERE_AND_ONLY_HERE = 1;\n'); W('src/data/a.js', 'export const LIVES_IN_A_MODULE = 1;\n' + (extra || '')); W('src/data/b.js', 'export const OTHER_THINGS = 2;\n' + (extra || '')); W('CHANGELOG.md', 'old\n'); W('e.md', `ITEM: M9-X-01\nCHANGELOG:\n- a change\n<<<<<<< SEARCH\n${block}\n=======\nexport const CHANGED = 3;\n>>>>>>> REPLACE\n`);
+      const r = cp.spawnSync('python3', [tool, 'e.md'], { cwd: d, encoding: 'utf8' }), o = { code: r.error ? 'none' : r.status, a: T('src/data/a.js'), b: T('src/data/b.js'), i: T('index.html') }; fs.rmSync(d, { recursive: true, force: true }); return o; };
+    return { module: go('export const LIVES_IN_A_MODULE = 1;'), index: go('const HERE_AND_ONLY_HERE = 1;'), twice: go('const IN_TWO_PLACES_AT_ONCE = 1;', 'const IN_TWO_PLACES_AT_ONCE = 1;\n'), nowhere: go('const IN_NO_FILE_AT_ALL_HERE = 1;') };
+  });
+  check('tools/apply_edits.py: a block without a FILE: line goes to the only game file that holds its text (once); text found in two files or in none is still rejected and nothing is written (skipped without python3)',
+    !!R && (R.module.code === 'none' || (R.module.code === 0 && /CHANGED/.test(R.module.a) && !/CHANGED/.test(R.module.i + R.module.b) && R.index.code === 0 && /CHANGED/.test(R.index.i) && R.twice.code === 1 && !/CHANGED/.test(R.twice.a + R.twice.b) && R.nowhere.code === 1)), JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

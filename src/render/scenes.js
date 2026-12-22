@@ -65,6 +65,7 @@ function scBook(b, x, y, z, w, h, d, col, o = {}) {
   });
 }
 
+export const TRAIN_V = 1200;   // Train Top: scene units per second (20 per update)
 export const SCENES = {
   // Proving Grounds: a ruined training ground on a floating rock above a sea of clouds, at sunrise.
   battlefield: {
@@ -269,6 +270,46 @@ export const SCENES = {
     glows: () => [{ p: [-430, 48, -264], size: 330, col: '#ffbf78', i: 0.75 }, { p: [430, 48, -264], size: 330, col: '#ffbf78', i: 0.75 }, { p: [0, 60, -600], size: 520, col: '#7fbaff', i: 0.35 }, { p: [-1900, 2660, -5450], size: 2600, col: '#a9c0ff', i: 0.22 }],
     motes: r => { const L = []; for (let i = 0; i < 150; i++) { const a = i / 150 * 6.283 * 7, v = i % 3 === 0 ? [70, 250] : i % 3 === 1 ? [96, 150] : [150, 60], y = i % 3 === 0 ? 160 : i % 3 === 1 ? 110 : -24; L.push({ p: [Math.cos(a) * (i % 3 === 2 ? 160 : i % 3 === 1 ? 80 : 4), y, -640 + Math.sin(a) * (i % 3 === 2 ? 160 : i % 3 === 1 ? 80 : 4)], v: [Math.cos(a) * v[0] * 0.5, v[1], Math.sin(a) * v[0] * 0.5], g: 300, life: i % 3 === 0 ? 2.3 : 1.7, ph: r.rnd(), size: r.range(7, 13), col: '#a8d4ff', i: 0.9 }); }
       for (let i = 0; i < 40; i++) L.push({ p: [r.range(-900, 900), r.range(-200, 200), r.range(-800, 30)], v: [6, 6, 0], life: r.range(6, 12), ph: r.rnd(), size: r.range(5, 8), sway: 26, col: '#d8ff9a', i: 0.8 }); return L; }, moteGlow: true,
+  },
+  // Train Top: three cars of a night express on a viaduct over the bay. Everything beside the train rushes left at TRAIN_V (the track hazard's 20 units an update).
+  traintop: {
+    look: f => { const k = ((f.time * TRAIN_V) % 2400) / 2400, x = 1200 - k * 2400; return { zenith: linColor('#0d1238'), mid: linColor('#3a1f6e'), horizon: linColor('#e0457f'), below: linColor('#1a1840'), sun: [-0.42, 0.5, 0.42], sunCol: SC.glow('#b9c6ff', 1.55), ambTop: SC.glow('#6a74d8', 0.62), ambBot: SC.glow('#d0508f', 0.4), fog: 0.00012, stars: 0.7, clouds: 0.34, exposure: 0.95, disc3: [-0.26, 0.2, -1], disc: 0.9925, discGain: 1.25, bands: 14, rays: 0.12, bloom: 0.8, glowFrom: 0.9, grade: { lift: [0.03, 0, 0.12], gain: [1.05, 0.98, 1.04], con: 1.07, sat: 1.1 },
+      lamps: [{ p: [x, 250, -250], c: SC.glow('#ffc98a', 2.4 * Math.sin(Math.PI * k)) }, { p: [660, -90, 60], c: SC.glow('#fff2c4', 1.6) }] }; },
+    water: { y: -560, mirror: true, build: b => b.field(-7000, 7000, -9000, 320, 1, 1, () => -560, () => '#1c2454', { k: ANIM.water }) },
+    build(b) {
+      scPeaks(b, 9, -6600, -5200, 5200, -580, 500, 1200, '#2c2a5e', null);
+      const zc = (SC.front + SC.back) / 2; b.box(0, -276, zc, 5200, 42, 290, '#3b3a5c', { top: '#4a4870' }); b.box(0, -300, zc, 5200, 26, 230, '#2e2d4c');   // the viaduct
+      for (const z of [-34, -122]) b.box(0, -234, z, 5200, 3, 7, '#c9d2ec', { e: 0.12 });
+      for (const z of [44, -200]) { b.box(0, -236, z, 5200, 14, 8, '#57557e'); b.box(0, -224, z, 5200, 2, 3, '#ff5f9a', { e: 1.1 }); }
+    },
+    // One car, its roof at y = 0. i = the body's index in the platform list: 0 the lounge car, 1 the freight car, 2 the engine; wider than any car = the track.
+    deck(b, w, depth, i) {
+      const zc = (SC.front + SC.back) / 2, d = SC.front - SC.back; if (w > 1200) { b.box(0, -3, zc, w, 3, d + 40, '#4a4870'); return; }
+      const base = i === 1 ? '#8a3a52' : i === 2 ? '#8f8cba' : '#2f3f8f', dark = i === 1 ? '#5d2740' : i === 2 ? '#5f5c8c' : '#212c68', trim = i === 1 ? '#ffb35c' : '#ff5f9a';
+      b.box(0, -14, zc, w, 14, d, dark, { top: i === 2 ? '#a3a0cc' : i === 1 ? '#a35468' : '#5566b8' });   // the roof the fight stands on
+      for (let k = 0; k < Math.round(w / 60); k++) b.box(-w / 2 + (k + 0.5) * w / Math.round(w / 60), 0.05, zc, 2, 0.5, d - 24, dark);
+      b.box(0, 0.05, SC.front - 5, w - 16, 0.5, 3, trim, { e: 1.3 });
+      b.box(0, -176, zc, w - 10, 162, d - 12, base); b.box(0, -182, zc, w - 22, 8, d - 30, '#1a1a30'); b.box(0, -58, SC.front - 5.5, w - 10, 4, 2, trim, { e: 0.9 });
+      const f = SC.front - 5, n = Math.max(3, Math.round(w / 66));
+      if (i === 1) for (let k = 0; k < n; k++) { const x = -w / 2 + 24 + (k + 0.5) * (w - 48) / n; b.box(x, -168, f, (w - 48) / n - 8, 100, 3, mixColor(base, '#000000', k % 2 ? 0.1 : 0.22)); b.bar([x - 22, -164, f + 3], [x + 22, -72, f + 3], 4, '#c26a7c'); }   // freight doors
+      else for (let k = 0; k < n; k++) { const x = -w / 2 + 30 + (k + 0.5) * (w - (i === 2 ? 150 : 60)) / n, ww = (w - (i === 2 ? 150 : 60)) / n - 12; b.box(x, -124, f, ww + 6, 52, 2, dark); b.box(x, -121, f + 1.5, ww, 46, 2, b.rnd() < 0.82 ? '#ffc870' : '#6f78c0', { e: 0.8 }); if (b.rnd() < 0.6) { b.box(x + b.range(-8, 8), -121, f + 3, 13, 22, 1, '#3a2a4a'); b.ball(x + b.range(-3, 3), -93, f + 3, 6, '#3a2a4a', { n: 6 }); } }   // lit windows, passengers
+      if (i === 2) { b.slab([[w / 2 - 6, -14], [w / 2 + 34, -96], [w / 2 + 40, -176], [w / 2 - 6, -176]], SC.back + 10, SC.front - 8, '#8f8cba', { side: '#7673a2' }); b.slab([[w / 2 - 80, -34], [w / 2 - 14, -34], [w / 2 + 14, -92], [w / 2 - 80, -92]], SC.front - 7, SC.front - 4, '#8fe9ff', { e: 0.8 }); b.box(w / 2 + 32, -132, SC.front - 34, 12, 15, 26, '#fff6d0', { e: 5 }); b.box(w / 2 + 32, -132, SC.back + 40, 12, 15, 26, '#fff6d0', { e: 5 }); }
+      if (i === 1) b.box(-w / 2 + 3, -70, SC.front - 20, 5, 10, 12, '#ff3b3b', { e: 4 }); b.bar([w / 2 - 8, -166, zc], [w / 2 + 34, -166, zc], 9, '#15152a'); if (i !== 1) b.bar([-w / 2 + 8, -166, zc], [-w / 2 - 34, -166, zc], 9, '#15152a');
+      for (const x of [-w / 2 + 62, w / 2 - 62]) { b.box(x, -204, zc, 96, 26, d - 60, '#24243f'); for (const e of [-28, 28]) for (const z of [-34, -122]) { b.cyl(x + e, -212, z + 6, 20, 20, 10, 12, '#6d6f92', { rx: Math.PI / 2 }); b.cyl(x + e, -212, z + 13, 8, 8, 5, 8, '#c9d2ec', { rx: Math.PI / 2 }); } }
+    },
+    plat(b, w) { b.box(0, -12, -41, w, 12, 110, '#2f3f8f', { top: '#5566b8' }); b.box(0, -15, -41, w - 12, 3, 100, '#ff5f9a', { e: 1.2 }); },
+    parts: () => [
+      { build: b => { for (let i = 0; i < 88; i++) b.box(-2610 + i * 60, -238, -78, 26, 5, 176, i % 4 ? '#2b2a47' : '#3a3860'); }, at: t => matPlace(-((t * TRAIN_V) % 240), 0, 0) },   // sleepers
+      { build: b => { b.box(0, -240, -226, 22, 520, 22, '#4b4a74'); b.bar([0, 268, -226], [0, 268, -60], 8, '#4b4a74'); b.box(0, 254, -120, 44, 8, 14, '#ffd9a0', { e: 4.5 }); b.bar([0, 200, -226], [0, 262, -130], 5, '#4b4a74'); }, at: t => [0, 1, 2].map(i => matPlace(1800 - (t * TRAIN_V + i * 1200) % 3600, 0, 0)) },   // lamp poles
+      { build: b => { b.bar([-2600, 246, -170], [2600, 246, -170], 2.4, '#15152a'); b.bar([-2600, 214, -170], [2600, 214, -170], 2, '#15152a'); }, at: () => matPlace(0, 0, 0) },
+      ...[[-900, 7, 0.32, 0.55, '#231f52', 1], [-1700, 9, 0.13, 1, '#2a2560', 2], [-3000, 12, 0.05, 1.7, '#342b70', 3]].map(([z, n, sp, s, col, sd]) => ({   // three rows of city, slower the further away
+        build: b => { const L = 3600 * s; for (let c = 0; c < 2; c++) { let h0 = sd * 977; const r = (a, e) => { h0++; return a + scHash(h0) * (e - a); }; for (let i = 0; i < n * 2; i++) { const x = c * L + (i + r(0.1, 0.9)) * L / (n * 2), w = r(90, 210) * s, h = r(220, 760) * s, dd = 110 * s; b.box(x, -560, z, w, h, dd, col, { top: mixColor(col, '#ff5f9a', 0.25) }); if (r(0, 1) < 0.35) { b.box(x, -560 + h, z, 4 * s, 90 * s, 4 * s, col); b.ball(x, -560 + h + 92 * s, z, 6 * s, '#ff5a6a', { n: 5, e: 3 }); }
+          const cols = Math.max(2, Math.round(w / (30 * s))), rows = Math.round(h / (52 * s)); for (let u = 0; u < cols; u++) for (let v = 1; v < rows; v++) if (r(0, 1) < 0.34) b.quad([x - w / 2 + (u + 0.25) * w / cols, -560 + v * 52 * s, z + dd / 2 + 1], [x - w / 2 + (u + 0.75) * w / cols, -560 + v * 52 * s, z + dd / 2 + 1], [x - w / 2 + (u + 0.75) * w / cols, -560 + v * 52 * s + 20 * s, z + dd / 2 + 1], [x - w / 2 + (u + 0.25) * w / cols, -560 + v * 52 * s + 20 * s, z + dd / 2 + 1], ['#ffd08a', '#8fe9ff', '#ff8fc0'][Math.floor(r(0, 2.99))], { e: 1.3 });
+          if (sd < 3 && r(0, 1) < 0.3) b.box(x, -560 + h * 0.62, z + dd / 2 + 3, w * 0.62, 70 * s, 4, ['#ff3f86', '#2de2ff', '#ffd23f'][Math.floor(r(0, 2.99))], { e: 1.5 }); } } },
+        at: t => matPlace(-3600 * s - (t * TRAIN_V * sp) % (3600 * s) + 1800 * s, 0, 0) })),
+      { add: true, build: b => b.box(0, 0, 0, 260, 1.6, 1.6, '#9fc4ff', { e: 0.5 }), at: t => Array.from({ length: 26 }, (_, i) => matPlace(1500 - (t * (1500 + scHash(i) * 1600) + scHash(i + 40) * 3000) % 3000, -210 + scHash(i + 80) * 560, -190 - scHash(i + 120) * 420)) },   // rushing air
+    ],
+    motes: r => Array.from({ length: 46 }, () => ({ p: [r.range(-400, 1500), r.range(-220, 60), r.range(-160, 40)], v: [-760, 40, 0], life: r.range(1.2, 2.4), ph: r.rnd(), size: r.range(2, 4), sway: 8, col: '#ffb36a', i: 0.9 })), moteGlow: true,
   },
 };
 // The hanging rock under a round island: rings of blocks narrowing downwards.

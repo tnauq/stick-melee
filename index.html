@@ -150,7 +150,7 @@ import { linColor } from './src/render/mesh.js';
 import { CRANE_LEAD } from './src/render/scenes.js';
 import { itemPose, itemIcon, propTint, ITEM_GLOW } from './src/render/props.js';
 import { followTarget, followStep, fitHeight } from './src/render/camera.js';
-import { drawFighter, drawHead, ribbonStep, ribbonDraw, drawBurst, INK, CLOTH } from './src/render/fighters.js';
+import { drawFighter, drawHead, ribbonStep, ribbonDraw, drawBurst, drawShine, drawDart, INK, CLOTH } from './src/render/fighters.js';
 import { surfaceY, arenaForm, arenaWarn } from './src/sim/stage.js';
 import { START_STOCKS, TIME_LIMIT } from './src/data/const.js';
 import { WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax, airAccel } from './src/data/const.js';
@@ -175,6 +175,9 @@ import { GROUND_STANCE, AIR_LEGS } from './src/data/legs.js';
 import { KEYMAP_1P, KEYMAPS_2P, PAD_LAYOUTS } from './src/data/input.js';
 import { ARM_POSES, ATTACK_ARMS } from './src/data/arms.js';
 import { FIGHTERS } from './src/data/fighters.js';
+import { VOLT } from './src/fighters/volt.js';
+import { kitMove, kitBoxes, boxLive, poseAt } from './src/sim/kit.js';
+import { SPECIALS, SPECIAL_DEFAULT } from './src/sim/specials.js';
 import { HITBOXES } from './src/data/hitboxes.js';
 import { attacks } from './src/data/attacks.js';
 import { STAGES } from './src/data/stages.js';
@@ -225,6 +228,7 @@ window.addEventListener('orientationchange', () => setTimeout(resize, 100));
 // M2-ENG-01ab: MOONWALK_ACCEL, MOONWALK_CAP and MOONWALK_MAX live in src/data/const.js
 // M2-ENG-01ad: airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax and airAccel live in src/data/const.js
 // M2-ENG-01c: the fighter data (FIGHTERS) lives in src/data/fighters.js
+FIGHTERS.volt = VOLT;   // M2-ENG-02: every new fighter is one file in src/fighters/, added here (order = the title's cycle)
 const FIGHTER_KEYS = Object.keys(FIGHTERS);
 function setFighter(p, key) { p.fighter = key; p.s = FIGHTERS[key]; }
 // Camera: fixed view of the world, scaled to fit the screen (letterboxed)
@@ -313,15 +317,19 @@ function activeHitboxes(p) {
   const atk = atkData(p);
   if (p.attackFrame <= atk.startup || p.attackFrame > atk.startup + atk.active) return [];
   const hand = handWorld(p), foot = footWorld(p);
-  const list = (attacks[p.attackType].hitboxes || []).map(h => {
-    const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : { x: p.x, y: p.y };
-    return { x: o.x + h.dx * p.facing, y: o.y + h.dy, r: h.r };
+  const list = [], fr = p.attackFrame - heavyShift(p, atk);
+  moveBoxes(p).forEach((h, k) => {   // M2-ENG-02: k = the circle's index in moveBoxes(p); a circle with `frames` is live only on those
+    if (!boxLive(h, fr)) return;
+    const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : h.joint === 'foot2' ? feetWorld(p)[1] : h.joint === 'head' ? headWorld(p) : { x: p.x, y: p.y };
+    list.push({ x: o.x + h.dx * p.facing, y: o.y + h.dy, r: h.r, k });
   });
   if (p.hbPrev && p.hbPrev.type === p.attackType && p.hbPrev.frame === p.attackFrame - 1 && p.hbPrev.list) {
-    list.forEach((h, i) => { if (p.hbPrev.list[i]) { h.px = p.hbPrev.list[i].x; h.py = p.hbPrev.list[i].y; } });
+    list.forEach(h => { const q = p.hbPrev.list.find(o => o.k === h.k); if (q) { h.px = q.x; h.py = q.y; } });
   }
   return list;
 }
+function moveBoxes(p) { return kitBoxes(p.s, p.attackType, attacks[p.attackType]); }   // M2-ENG-02 (exact name): the circles of p's move, its kit's or the shared ones
+function heavyShift(p, atk) { return p.heavy ? atk.startup - ((kitMove(p.s, p.attackType) || {}).startup ?? attacks[p.attackType].startup) : 0; }   // a heavy move's longer startup moves its frame windows back
 // Light vs heavy: tap the button = light, hold it HEAVY_HOLD frames = heavy.
 // On the ground, heavy A is a different move (smash). Aerials and specials get a heavy version:
 // slower and stronger.
@@ -342,6 +350,7 @@ function atkData(p, hb) {
     if (hb.bkb != null) a = Object.assign({}, a, { bkb: hb.bkb });
     if (hb.kbg != null) a = Object.assign({}, a, { kbg: hb.kbg });
     if (hb.angle != null) a = Object.assign({}, a, { angle: hb.angle });
+    if (hb.setKB != null) a = Object.assign({}, a, { setKB: hb.setKB });   // M2-ENG-02
   }
   if (p.heavy) a = heavyOf(a);
   const mult = (p.chargeMult || 1) * (p.s ? p.s.power : 1);
@@ -385,6 +394,7 @@ function armTarget(p) {
   const ap = actionPose(p);
   if (ap) return Object.assign({}, ap.arms, { snap: !!(p.action && /grab|throw|pummel|ledgeattack/.test(p.action.type)) });
   if (p.ledge) return pose(ARM_POSES.ledge);
+  const kp = kitPose(p); if (kp && kp.arms) return { nS: kp.arms[0], nE: kp.arms[1], fS: kp.arms[2], fE: kp.arms[3], snap: true };   // M2-ENG-02
   if (p.attackFrame > 0 && p.attackType && ATTACK_ARMS[p.attackType]) {
     const atk = atkData(p), A = atk.arms || ATTACK_ARMS[p.attackType], f = p.attackFrame;
     if (f <= atk.startup) return { nS: A.wind[0], nE: A.wind[1], fS: A.far[0], fE: A.far[1] };
@@ -413,6 +423,10 @@ function armTarget(p) {
   return { nS: ARM_POSES.idle.near[0] + bob, nE: ARM_POSES.idle.near[1], fS: ARM_POSES.idle.far[0] + bob, fE: ARM_POSES.idle.far[1] };
 }
 
+function kitPose(p) {   // M2-ENG-02 (exact name): the pose of p's move from its kit's keyframes, else null
+  const m = p.attackFrame > 0 && !p.action ? kitMove(p.s, p.attackType) : null;
+  return m && m.poses ? poseAt(m.poses, p.attackFrame - (p.heavy ? heavyShift(p, atkData(p)) : 0)) : null;
+}
 // Called once per sim frame (skipped during hitstop, so swings freeze on impact).
 function updateArms(p) {
   p.animT++;
@@ -484,7 +498,9 @@ function bodyPose(p) {
     tilt = (T[p.attackType] || 6) * p.facing;   // lean is relative to facing
     const um = atkData(p);                      // per-fighter unique-move look (FIGHTERS[key].moves): lean / spin
     if (um.lean !== undefined) tilt = um.lean * p.facing;
+    const kp = kitPose(p); if (kp && kp.lean !== undefined) tilt = kp.lean * p.facing;   // M2-ENG-02
     if (um.spin && p.attackFrame > um.startup) tilt = Math.min(1, (p.attackFrame - um.startup) / (um.active + 6)) * 360 * um.spin * p.facing;
+    if (p.sp && p.sp.tilt !== undefined) tilt = p.sp.tilt;   // M2-ENG-02: a special may turn the whole body (world degrees)
     if (p.attackType === 'dtilt') headY = -42;
   } else if (p.hitstun > 0) tilt = 15 * p.facing;
   else if (!p.onGround) tilt = (p.vy < -2 ? -8 : (p.vy > 2 ? 6 : 0)) * p.facing;
@@ -527,6 +543,7 @@ function legTarget(p) {
     return { nH: n[0], nK: n[1], fH: f[0], fK: f[1], drop, planted: true };
   }
   if (p.ledge) return fk(AIR_LEGS.ledge);
+  const kp = kitPose(p); if (kp && kp.legs) return { nH: kp.legs[0], nK: kp.legs[1], fH: kp.legs[2], fK: kp.legs[3], drop: kp.drop, snap: true };   // M2-ENG-02
   if (!p.onGround) {
     if (p.tumble) { const ph = t * 0.3; return { nH: Math.sin(ph) * 60, nK: 70 + Math.sin(ph * 1.4) * 30, fH: Math.sin(ph + 2) * 60, fK: 70 + Math.sin(ph * 1.4 + 2) * 30, drop: 0 }; }
     if (p.attackFrame > 0 && AIR_LEGS[p.attackType]) {
@@ -612,7 +629,7 @@ function updateTrail(p) {
                (a.type === 'throw' && a.t >= 5 && a.t <= 10) || (a.type === 'ledgeattack' && a.t >= (a.hitWin || [25, 34])[0] - 3 && a.t <= (a.hitWin || [25, 34])[1]);
   }
   if (swinging) {
-    const tp = p.attackType === 'dtilt' && p.leg ? feetWorld(p)[0] : p.hand;   // the sweep's trail is the foot
+    const tb = p.attackType && attacks[p.attackType] ? moveBoxes(p)[0] : null, tp = tb && tb.joint === 'foot' && p.leg ? feetWorld(p)[0] : p.hand;   // a kick's trail is the foot
     p.trail.push({ x: tp.x, y: tp.y });
     if (p.trail.length > 8) p.trail.shift();
     p.trailKind = p.attackType && SPECIAL_MOVES.has(p.attackType) ? 'B' : 'A';
@@ -652,6 +669,7 @@ function feetWorld(p) {
 // ---------- Hurtboxes: hitTest checks the attacker's activeHitboxes against hurtCapsule(victim) ----------
 let debugHitboxes = false;
 function footWorld(p) { return feetWorld(p)[0]; }
+function headWorld(p) { const c = hurtCapsule(p); return { x: c.x2, y: c.y2 }; }   // M2-ENG-02
 // Capsule from the feet midpoint (x1, y1) to the head centre (x2, y2), radius 14. Follows crouch / slide (leg.drop) and body tilt.
 function hurtCapsule(p) {
   const bp = bodyPose(p), th = bp.tilt * Math.PI / 180, drop = p.leg ? p.leg.drop : 0;
@@ -871,6 +889,7 @@ function drawStick(p) {
     if (st === 'frozen') { ctx.save(); ctx.fillStyle = 'rgba(191, 239, 255, 0.35)'; ctx.strokeStyle = '#bfefff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(p.x - 24, p.y - 80 + leg.drop, 48, 120); ctx.fill(); ctx.stroke(); ctx.restore(); }
     if (st === 'stunned') { ctx.save(); ctx.fillStyle = '#fff7a0'; for (let i = 0; i < 4; i++) { const a = t * 0.3 + i * Math.PI / 2; ctx.fillRect(p.x + Math.cos(a) * 16 - 1.5, p.y - 72 + leg.drop + Math.sin(a) * 5 - 1.5, 3, 3); } ctx.restore(); }
     if (st === 'buried') { ctx.save(); ctx.fillStyle = '#6b4a2b'; ctx.fillRect(p.x - 28, p.y + 34, 56, 8); ctx.restore(); }
+  if (p.attackType === 'dspecial' && p.attackFrame > 0 && specialOf(p) === SPECIALS.shine) { const m = atkData(p); if (p.attackFrame <= m.startup + m.active + 1) drawShine(ctx, p.x, p.y - 8, t, Math.min(1, p.attackFrame / 3), p.attackFrame <= 2); }   // M2-FTR-VOLT
   // Dizzy stars after a shield break
   if (p.action && p.action.type === 'shieldbreak') {
     for (let i = 0; i < 3; i++) {
@@ -981,6 +1000,7 @@ let projectiles = [];   // M2-ENG-03a (exact name): live projectiles (sim state)
 function spawnProjectile(owner, o) {   // M2-ENG-03a (exact name): o = { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }; null when PROJ_MAX are live
   if (projectiles.length >= PROJ_MAX) return null;
   const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle, ground: o.ground || 'destroy', clanks: o.clanks !== false, reflectable: o.reflectable !== false, absorbable: o.absorbable !== false, pierce: !!o.pierce, hit: [] };
+  if (o.flinch === false) q.flinch = false; if (o.kind) q.kind = o.kind;   // M2-FTR-VOLT: flinch false = damage only; kind = how it is drawn
   projectiles.push(q); return q;
 }
 // M2-ENG-01y: PROJ_BOUNCE lives in src/data/const.js
@@ -1004,13 +1024,13 @@ function projectileClashes() {   // M2-ENG-03f (exact name): an active melee hit
     if (!q.clanks && !q.reflectable && !q.absorbable) return true;   // M2-MECH-02a M2-MECH-02b: reflectors and absorbers check it too
     for (const op of players) {
       if (op.id === q.owner || op.stocks <= 0 || op.hitstop > 0 || !op.attackType) continue;
-      const boxes = activeHitboxes(op), defs = attacks[op.attackType].hitboxes || [];
+      const boxes = activeHitboxes(op), defs = moveBoxes(op);
       for (let k = 0; k < boxes.length; k++) {
-        const data = atkData(op, defs[k]); if (data.grab) continue;
-        const touch = Math.hypot(q.x - boxes[k].x, q.y - boxes[k].y) < q.r + boxes[k].r, rf = defs[k].reflect;   // M2-MECH-02a
-        if (touch && defs[k].absorb > 0 && q.absorbable) { op.hp = Math.max(0, op.hp - q.dmg * defs[k].absorb); emit('fx', 'star', q.x, q.y); emit('sfx', 'block'); return false; }   // M2-MECH-02b: an absorber circle eats it and heals its owner
+        const def = defs[boxes[k].k], data = atkData(op, def); if (data.grab) continue;
+        const touch = Math.hypot(q.x - boxes[k].x, q.y - boxes[k].y) < q.r + boxes[k].r, rf = def.reflect;   // M2-MECH-02a
+        if (touch && def.absorb > 0 && q.absorbable) { op.hp = Math.max(0, op.hp - q.dmg * def.absorb); emit('fx', 'star', q.x, q.y); emit('sfx', 'block'); return false; }   // M2-MECH-02b: an absorber circle eats it and heals its owner
         if (touch && rf > 0 && q.reflectable) { q.owner = op.id; q.vx = -q.vx; q.dmg *= rf; q.hit = []; emit('fx', 'ripple', q.x, q.y); emit('sfx', 'block'); return true; }   // M2-MECH-02a: a reflector circle sends it back as the reflector's
-        if (q.clanks && touch && q.dmg <= (data.dmg || 0) + CLANK_RANGE) { emit('fx', 'clank', q.x, q.y); emit('sfx', 'block'); return false; }
+        if (q.clanks && touch && !def.noHit && q.dmg <= (data.dmg || 0) + CLANK_RANGE) { emit('fx', 'clank', q.x, q.y); emit('sfx', 'block'); return false; }
       }
     }
     return true;
@@ -1039,7 +1059,7 @@ function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits t
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
       if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
       if (q.item && ITEM_TYPES[q.item].blast) { itemBlast(q.x, q.y, q.owner, ITEM_TYPES[q.item]); return false; }
-      queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg);
+      queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg, q.flinch === false ? { noFlinch: true } : {});
       if (q.pierce) { q.hit.push(op.id); continue; }   // M2-ENG-03e: a piercing projectile flies on and never touches this player again
       return false;
     }
@@ -1127,6 +1147,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     dealt = dmg * attacker.staleMult;
   }
   const hp0 = victim.hp; victim.hp = Math.min(999, victim.hp + dealt); creditHit(attacker, victim, victim.hp - hp0);   // M3-STAT-01a
+  if (opts.noFlinch) { emit('particles', victim.x, victim.y - 20, 4, Math.sign(victim.x - attacker.x)); emit('hudshake', victim.id, 4); return; }   // M2-FTR-VOLT: damage only, the victim keeps acting (Fox's laser)
   // Armor: if victim's current move has armor and this hit is under threshold during the window, absorb without KB
   if (victim.attackType && victim.attackFrame > 0) {
     const atk = atkData(victim);
@@ -1234,8 +1255,8 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
 
   p.attackType = type;
   if (p.stats && p.stats.moves) p.stats.moves[type] = (p.stats.moves[type] || 0) + 1;   // M3-STAT-01e: move use counts
-  p.heavy = !!heavy;
-  p.chargeMult = chargeMult;
+  p.heavy = !!heavy && (kitMove(p.s, type) || {}).heavy !== false;   // M2-ENG-02: `heavy: false` = the move has no heavy version
+  p.chargeMult = chargeMult; p.sp = null;
   p.attackAir = !p.onGround;
   if (!p.onGround && p.s && p.s.djc && p.djRise && p.vy < 0) p.vy = 0;
   p.djRise = false;
@@ -1246,7 +1267,10 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   p.staleHit = false;
   p.hitLog = {};
   endLedge(p);
+  const B = specialOf(p); if (B && B.onStart) B.onStart(p, atkData(p), simApi);
 }
+function specialOf(p) { const m = kitMove(p.s, p.attackType); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
+const simApi = { emit, spawnProjectile, startAction, endAttack, pink: '#ff4fd8' };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
@@ -1426,7 +1450,7 @@ function chargeStoreStart(p, type) {   // M2-MECH-04a (exact name): after startA
   if ((p.storedCharge || 0) > 0) { p.chargeMult = 1 + CHARGE_BONUS * Math.min(p.storedCharge, C.max) / C.max; p.attackFrame = d.chargeFrame; p.storedCharge = 0; }
   else if (p.onGround) p.chargeStore = true;
 }
-function endAttack(p) { p.chargeStore = false; p.attackFrame = 0; p.attackType = null; p.attackAir = false; p.heavy = false; p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }   // M1-ENG-02c: the attack family's exit (exact name)
+function endAttack(p) { if (p.attackType) { const B = specialOf(p); if (B && B.onEnd) B.onEnd(p, simApi); } p.sp = null; p.chargeStore = false; p.attackFrame = 0; p.attackType = null; p.attackAir = false; p.heavy = false; p.chargeMult = 1; p.smashHold = false; p.bRevT = 0; }   // M1-ENG-02c: the attack family's exit (exact name)
 // M2-ENG-01y: DASH_ATK_SPEED lives in src/data/const.js
 function atkRoute(p, inp, kind, heavy) { return chooseAttack(p, inp, kind, heavy); }
 function chooseAttack(p, inp, kind, heavy) {
@@ -1464,12 +1488,14 @@ function chooseAttack(p, inp, kind, heavy) {
   return ['jab', false];
 }
 
+function jabEnd(p) { return p.s.jabEnd || JAB_END[p.fighter]; }   // M2-ENG-02: the kit names its jab finisher; JAB_END holds the first three
 function airJumpVel(p) {   // M1-MOV-13: s.airJumpHeights[i] = rise (units) of the i-th air jump; fighters without it keep s.dj
   const h = p.s.airJumpHeights;
   if (!h || !h.length) return p.s.dj;
   const i = Math.max(0, Math.min(h.length - 1, p.s.airJumps - p.jumps)), g = p.s.gravity;
   return -(g / 2 + Math.sqrt(g * g / 4 + 2 * g * h[i]));   // rise exactly h under the sim's "vy += g, then y += vy"
 }
+function airJump(p) { p.djRise = true; emit('sfx', 'jump'); p.vy = airJumpVel(p); p.jumps--; p.fastFalling = false; }
 function wallJump(p) {
   emit('sfx', 'jump'); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
   p.wallJumped = true; p.wallT = 0; p.fastFalling = false;
@@ -1515,10 +1541,10 @@ function controlPlayer(p, inp) {
     p.hitstun = 0; p.tumble = false; p.kbVx = 0; p.kbVy = 0; p.meteorT = -1;
   }
   if (p.hitstun > 0 || p.hitstop > 0 || p.shieldStun > 0 || p.ledge) { p.pending = null; return; }
-      if ((p.attackType === 'jab' || (p.attackType === 'jab2' && JAB_END[p.fighter])) && p.attackFrame > 0 && p.onGround) {   // M1-ATK-02a/b: jab 1 -> jab 2 -> JAB_END (window: estimate, GDD deviations)
+      if ((p.attackType === 'jab' || (p.attackType === 'jab2' && jabEnd(p))) && p.attackFrame > 0 && p.onGround) {   // M1-ATK-02a/b: jab 1 -> jab 2 -> JAB_END (window: estimate, GDD deviations)
         const J = atkData(p);
-        if ((inp.attackPressed || (inp.attackHeld && p.attackType === 'jab2' && JAB_END[p.fighter] === 'rapidjab')) && !inp.up && !inp.down && !inp.move && p.attackFrame >= J.startup) p.jabNext = true;   // M1-ATK-02c: A held through jab 2 = rapid jab
-        if (p.jabNext && p.attackFrame > J.startup + J.active) { const next = p.attackType === 'jab' ? 'jab2' : JAB_END[p.fighter]; p.attackFrame = 0; p.attackType = null; p.heavy = false; startAttack(p, next); }   // out on the previous jab's first recovery frame
+        if ((inp.attackPressed || (inp.attackHeld && p.attackType === 'jab2' && jabEnd(p) === 'rapidjab')) && !inp.up && !inp.down && !inp.move && p.attackFrame >= J.startup) p.jabNext = true;   // M1-ATK-02c: A held through jab 2 = rapid jab
+        if (p.jabNext && p.attackFrame > J.startup + J.active) { const next = p.attackType === 'jab' ? 'jab2' : jabEnd(p); p.attackFrame = 0; p.attackType = null; p.heavy = false; startAttack(p, next); }   // out on the previous jab's first recovery frame
       }
     if (p.bRevT > 0) {   // M0-INPUT-03b: B-reverse of a special that started on the press: back past 0.35 in the next 2 updates turns it (turn only, as M1-ATK-12)
       p.bRevT--;
@@ -1582,7 +1608,7 @@ function controlPlayer(p, inp) {
   // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
   if ((inp.attackPressed || inp.specialPressed) && !attacking && !p.pending && !p.shielding && (p.pivotT || 0) >= 0 && (p.jumpsquat === 0 || inp.up)) {
     if (inp.specialPressed && !inp.attackPressed && inp.stickX && Math.sign(inp.stickX) === -p.facing && Math.abs(inp.stickX) > 0.35) p.facing = -p.facing;   // basic B-reverse
-    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, lock: { up: !!inp.up, down: !!inp.down, move: inp.move || 0 }, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED, flick: !!inp.smashFlick && inp.attackPressed, jcUp: p.onGround && p.jumpsquat > 0 && !!inp.up && !!inp.attackPressed && !inp.kbTapJump, instant: inp.specialPressed && !inp.attackPressed ? !!inp.instantB : !!inp.instantA };   // M0-INPUT-03a: instant = pressed on a key / pad
+    p.pending = { kind: inp.specialPressed && !inp.attackPressed ? 'B' : 'A', t: 0, lock: { up: !!inp.up, down: !!inp.down, move: inp.move || 0 }, dash: p.onGround && Math.abs(p.vx) > DASH_ATK_SPEED, flick: !!inp.smashFlick && inp.attackPressed, jcUp: p.onGround && p.jumpsquat > 0 && !!inp.up && !!inp.attackPressed && !inp.kbTapJump, instant: inp.specialPressed && !inp.attackPressed ? !!inp.instantB || (kitMove(p.s, inp.up ? 'uspecial' : inp.down ? 'dspecial' : inp.move ? 'sspecial' : 'nspecial') || {}).heavy === false : !!inp.instantA };   // M0-INPUT-03a: instant = pressed on a key / pad
     if (p.jumpsquat > 0) p.jumpsquat = 0;
     if (p.djCancel) { p.jumps++; p.vy = p.djCancel.vy; p.djCancel = null; }
   }
@@ -1654,6 +1680,9 @@ function controlPlayer(p, inp) {
     if (jc && p.attackFrame >= jc[0] && p.attackFrame <= jc[1]) {
       endAttack(p); p.jumpsquat = 1; endShield(p);
     }
+  } else if (inp.jumpPressed && !p.onGround && attacking && p.attackType && p.jumps > 0) {   // M2-FTR-VOLT: a move with `jumpCancel` can be left with an air jump too
+    const jc = atkData(p).jumpCancel;
+    if (jc && p.attackFrame >= jc[0] && p.attackFrame <= jc[1]) { endAttack(p); airJump(p); }
   }
   if (inp.jumpPressed && p.onGround && p.jumpsquat === 0 && !attacking && !p.pending) {
     p.jumpsquat = 1;
@@ -1674,11 +1703,7 @@ function controlPlayer(p, inp) {
   } else if (inp.jumpPressed && !p.onGround && p.s.wallJump && p.wallT > 0 && !p.wallJumped && !p.helpless && p.hitstun <= 0 && !attacking && !p.pending) {
     wallJump(p);
   } else if (inp.jumpPressed && !p.onGround && p.jumps > 0 && !attacking && !p.pending) {
-    p.djCancel = { t: DJ_CANCEL, vy: p.vy }; p.djRise = true;
-    emit('sfx', 'jump');
-    p.vy = airJumpVel(p);
-    p.jumps--;
-    p.fastFalling = false;
+    p.djCancel = { t: DJ_CANCEL, vy: p.vy }; airJump(p);
   }
 
 
@@ -1972,6 +1997,7 @@ function onLand(p, was) {
     return;
   }
   if (p.hitstun > 0 && was.kbSpeed > LAND_CANCEL_SPEED) endHitstun(p);   // M1-ENG-02e: a fast landing ends a non-tumble hitstun (Melee); slower, it carries over
+  if (p.attackFrame > 0) { const B = specialOf(p); if (B && B.onLand && B.onLand(p, atkData(p), simApi)) return; }   // M2-ENG-02
   if (p.attackFrame > 0 && p.attackAir && AIR_LANDING_LAG[p.attackType] !== undefined) {
     const acEarly = AC_EARLY[p.attackType], acLate = atkData(p).autocancel;   // M1-ATK-04: autocancel windows (aerials only)
     if (acEarly && (p.attackFrame <= acEarly || (acLate && p.attackFrame >= acLate))) { startAction(p, 'landing', { dur: 4 }); emit('sfx', 'land'); return; }
@@ -2515,6 +2541,7 @@ function cpuThink(c, t) {
         else { cpuStick(inp, toStage * 0.6, -0.8); inp.specialPressed = true; M.holdB = c.y > stage.y + 60 ? HEAVY_HOLD : 0; inp.specialHeld = M.holdB > 0; }   // up + B toward the stage (B-reverse turns it on the press); held HEAVY_HOLD updates = heavy
       }
     }
+    if (c.attackFrame > 0 && c.attackType) { const L = atkData(c).launch; if (L && c.attackFrame <= L.at) { const ex = (toStage > 0 ? stage.x - 6 : stage.x + stage.w + 6) - c.x, ey = stage.y - 60 - c.y, d = Math.hypot(ex, ey) || 1; cpuStick(inp, ex / d, ey / d); } }   // M2-FTR-VOLT: a charged launch is aimed at the ledge
   } else if (cpuEnabled && c.ledge && !c.action) {
     if (M.ledgeWait < 0) M.ledgeWait = 10 + Math.floor(cpuRand(c) * 30);
     if (M.hogGo && tLow) M.ledgeWait = Math.max(M.ledgeWait, c.ledgeT + 1);   // M1-CPU-06a: hold the ledge while the target is still recovering below
@@ -2597,6 +2624,15 @@ function cpuThink(c, t) {
       else cpuStick(inp, 0, 0);   // jab / nair
       inp.attackPressed = true;
     }
+    const KC = c.s.cpu;   // M2-FTR-VOLT: a kit's own dice { dart, shine, dash, finish: { at, chance } } = chances per update; fighters without them draw none
+    if (KC && !c.shielding && !c.pending && !inp.attackPressed && !inp.grabPressed && !inp.jumpPressed && !inp.cstick && !inp.sideEdge && !inp.downEdge && !inp.dropFlick) {
+      const shot = projectiles.some(q => q.owner !== c.id && q.reflectable && Math.sign(c.x - q.x) === Math.sign(q.vx) && Math.abs(c.x - q.x) < Math.abs(q.vx) * 5 + 40 && Math.abs(q.y - c.y + 10) < 60), level = Math.abs(t.y - c.y) < 50, B = (x, y) => { cpuStick(inp, x, y); inp.specialPressed = true; };
+      if (shot && cpuRand(c) < 0.04 * cpuLevelNum()) B(0, 1);
+      else if (c.onGround && ad < 45 && Math.abs(t.y - c.y) < 90 && t.hp >= KC.finish.at && cpuRand(c) < KC.finish.chance * cpuLv().aggro) inp.cstick = { x: 0, y: -1 };   // the KO move once the target is worn down
+      else if (ad < 58 && level && cpuRand(c) < KC.shine * cpuLv().aggro) B(0, 1);
+      else if (ad > 240 && level && c.facing === dir && cpuRand(c) < KC.dart) B(0, 0);
+      else if (c.onGround && level && ad > 150 && ad < 300 && c.x + dir * 340 > stage.x && c.x + dir * 340 < stage.x + stage.w && cpuRand(c) < KC.dash) B(dir, 0);
+    }
     // Use delayed view for reactive shield (M1-CPU-02)
     const threat = view && (view.attackFrame > 0 || (view.attackType && (view.attackType.includes('smash') || view.attackType.includes('special')))) && Math.abs(view.x - c.x) < 155;
     if ((ad < 110 || threat) && cpuRand(c) < 0.018 * cpuLv().shield * 1.03 && !c.action && c.onGround && c.attackFrame === 0) M.shield = true; // M1-CPU-02 shield *1.03
@@ -2622,10 +2658,10 @@ function clankCheck() {
       const a = players[i], b = players[j];
       const getBoxes = (q) => {
         if (!(q.stocks > 0 && q.hitstop === 0 && q.onGround && !q.attackAir && q.attackType)) return [];
-        const hbs = activeHitboxes(q);
-        return hbs.map((box, k) => {
-          const data = atkData(q, attacks[q.attackType].hitboxes[k]);
-          if (data.grab) return null;
+        const hbs = activeHitboxes(q), defs = moveBoxes(q);
+        return hbs.map(box => {
+          const data = atkData(q, defs[box.k]);
+          if (data.grab || defs[box.k].noHit) return null;
           return Object.assign({}, box, { dmg: data.dmg || 0 });
         }).filter(Boolean);
       };
@@ -2748,32 +2784,23 @@ function simStep() {
       const total = atk.startup + atk.active + atk.recovery;
       const frame = p.attackFrame;
       // Movement effects of specials
-      if (p.attackType === 'uspecial' && frame === atk.startup + 1) {
-        p.vy = -atk.rise; p.vx = (p.input ? p.input.stickX : 0) * 4; p.onGround = false; p.fastFalling = false;
-      }
-      if (p.attackType === 'dspecial' && frame === atk.startup + 1 && !p.onGround) { p.vy = atk.stomp; p.fastFalling = false; }
       if (p.attackType === 'ftilt' && p.onGround && frame <= atk.startup) p.vx = p.facing * STEP_IN;
       // B-move effects (pink energy) so specials read differently from normals
       if (SPECIAL_MOVES.has(p.attackType) && p.hand) {
         if (frame % 2 === 0 && frame <= atk.startup + atk.active) emit('particles', p.hand.x, p.hand.y, 1, 0, [SPECIAL_COLOR, '#ffd6f5']);
-        if (p.attackType === 'nspecial' && frame === atk.startup + 1) emit('fx', 'ring', p.hand.x, p.hand.y, { dur: 14, color: SPECIAL_COLOR, r: p.heavy ? 55 : 40 });
-        if (p.attackType === 'sspecial' && frame > atk.startup && frame <= atk.startup + atk.active) emit('fx', 'streak', p.x, p.y - 25, { dur: 8, color: SPECIAL_COLOR, dir: p.facing });
-        if (p.attackType === 'uspecial' && frame > atk.startup && frame <= atk.startup + 12) emit('particles', p.x, p.y + 30, 2, 0, [SPECIAL_COLOR, '#ffd6f5', '#fff']);
-        if (p.attackType === 'dspecial' && frame === atk.startup + 1 && p.onGround) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: SPECIAL_COLOR, r: atk.shockR || 70 });
-        if (p.attackType === 'dspecial' && !p.onGround && frame > atk.startup) emit('fx', 'vstreak', p.x, p.y - 40, { dur: 6, color: SPECIAL_COLOR });
       }
+      { const B = specialOf(p); if (B && B.onFrame) B.onFrame(p, frame, atk, simApi); }   // M2-ENG-02: what a special does (src/sim/specials.js)
       if (frame > atk.startup && frame <= atk.startup + atk.active) {
-        if (p.attackType === 'sspecial') p.vx = p.facing * atk.selfVel;
         if (p.attackType === 'ftilt' && p.onGround) p.vx = p.facing * STEP_IN;           // directional attack steps in for reach
         if (p.attackType === 'fsmash' && p.onGround && p.stepIn) p.vx = p.facing * STEP_IN * 0.7;
-        const grp = (atk.rehit || []).filter(f => frame >= f).length;
-        const hbs = attacks[p.attackType].hitboxes || []; p.hitSnap = { type: p.attackType, grp, list: activeHitboxes(p), hbs, ahs: hbs.map(hb => atkData(p, hb)), dsGround: p.attackType === 'dspecial' && p.onGround };   // M1-EDGE-12: this frame's circles, tested after every player has stepped
+        const shift = heavyShift(p, atk), grp = (atk.rehit || []).filter(f => frame >= f + shift).length;
+        const defs = moveBoxes(p), list = activeHitboxes(p).filter(h => !defs[h.k].noHit), hbs = list.map(h => defs[h.k]); p.hitSnap = { type: p.attackType, grp, list, hbs, ahs: hbs.map(hb => atkData(p, hb)), dsGround: p.attackType === 'dspecial' && p.onGround };   // M1-EDGE-12: this frame's circles, tested after every player has stepped
       }
-      p.hbPrev = { type: p.attackType, frame: frame, list: activeHitboxes(p).map(h => ({ x: h.x, y: h.y })) };
+      p.hbPrev = { type: p.attackType, frame: frame, list: activeHitboxes(p).map(h => ({ x: h.x, y: h.y, k: h.k })) };
       if (atk.turnOn && frame === atk.turnOn) p.facing = -p.facing;
       p.attackFrame++;
       if (p.attackFrame > total) {
-        if (p.attackType === 'uspecial' && !p.onGround) p.helpless = true;
+        if ((atk.helpless === undefined ? p.attackType === 'uspecial' : atk.helpless) && !p.onGround) p.helpless = true;
         endAttack(p);
       }
     }
@@ -2908,7 +2935,7 @@ function simStep() {
         if (!targetOK(hb.targets ? { targets: hb.targets } : ah, op)) return;
         if (ah.grab) { if (!(op.invincible > 0) && !op.ledge) commandGrab(p, op); p.hitThisMove = true; return; }
         const ang = s.dsGround ? (ah.groundAngle != null ? ah.groundAngle : ah.angle) : ah.angle;
-        queueHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, move: s.type, setKB: ah.setKB, poke: shieldPoked(op, s.list[ci]) });
+        queueHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, effect: ah.effect, move: s.type, setKB: ah.setKB, poke: shieldPoked(op, s.list[ci]) });
         if (!p.hitLog) p.hitLog = {};
         p.hitLog[key] = true;
         p.hitThisMove = true;
@@ -2919,7 +2946,7 @@ function simStep() {
   projectileClashes();   // M2-ENG-03f: projectile vs melee hitboxes, after projectile vs projectile
   projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied
   hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits
-  for (const e of hitEvents.splice(0)) applyHit(e.attacker, e.victim, ...e.rest);   // M1-ATK-10: every hit of this update lands, whatever the slot order
+  for (const e of hitEvents.splice(0)) { applyHit(e.attacker, e.victim, ...e.rest); const o = e.rest[4], B = o && o.move && e.attacker.attackType === o.move && specialOf(e.attacker); if (B && B.onHit) B.onHit(e.attacker, e.victim, atkData(e.attacker), simApi); }   // M1-ATK-10: every hit of this update lands, whatever the slot order
   if (gameMode !== 'training' && matchState === 'playing') {
     const out = players.filter(q => q.stocks <= 0).length;
     if (out === players.length && !suddenDeathOn) suddenDeath();
@@ -3026,7 +3053,7 @@ function stepFlair(list) {
   puffs = puffs.filter(q => { q.x += q.vx; q.y += q.vy; q.vx *= 0.92; q.vy = q.vy * 0.92 - 0.03; return ++q.t < q.dur; });
   list.forEach(p => {
     if (p.stocks <= 0 || !p.arm || !p.leg) return; const F = flairOf(p), h = hurtCapsule(p), th = bodyPose(p).tilt * Math.PI / 180, look = p.s.look, f = p.facing, v = Math.hypot(p.vx, p.vy), k = Math.hypot(p.kbVx || 0, p.kbVy || 0), air = !p.onGround;
-    if (look !== 'square') { const back = look === 'scarf' ? [-3, 15] : [-13, -7], x = h.x2 + (back[0] * Math.cos(th) * f - back[1] * Math.sin(th)), y = h.y2 + back[0] * f * Math.sin(th) + back[1] * Math.cos(th), o = { n: look === 'scarf' ? 9 : 7, len: look === 'scarf' ? 7.5 : 6, dir: f, wind: scenery.wind, t: p.animT }; ribbonStep(F.a, x, y, o); ribbonStep(F.b, x, y + 2, Object.assign({}, o, { n: o.n - 2, t: o.t + 31 })); }
+    if (look !== 'square' && look !== 'bolt') { const back = look === 'scarf' ? [-3, 15] : [-13, -7], x = h.x2 + (back[0] * Math.cos(th) * f - back[1] * Math.sin(th)), y = h.y2 + back[0] * f * Math.sin(th) + back[1] * Math.cos(th), o = { n: look === 'scarf' ? 9 : 7, len: look === 'scarf' ? 7.5 : 6, dir: f, wind: scenery.wind, t: p.animT }; ribbonStep(F.a, x, y, o); ribbonStep(F.b, x, y + 2, Object.assign({}, o, { n: o.n - 2, t: o.t + 31 })); }
     const fast = !p.hitstop && (k > 11 || (look === 'scarf' ? v > 8.5 : v > 12.5) || (p.attackFrame > 0 && (p.attackType === 'sspecial' || p.attackType === 'uspecial')));
     if (fast) { const b = bodyPose(p); F.ghosts.push({ x: p.x, y: p.y, drop: p.leg.drop, tilt: b.tilt, headY: b.headY, facing: f, nA: armJoints(p.arm.nS, p.arm.nE), fA: armJoints(p.arm.fS, p.arm.fE), nL: legJoints(p.leg.nH, p.leg.nK), fL: legJoints(p.leg.fH, p.leg.fK) }); if (F.ghosts.length > 7) F.ghosts.shift(); } else F.ghosts.shift();
     if (lowQuality()) return; const rnd = fxRandom;
@@ -3201,7 +3228,7 @@ function render() {
   drawEffects();
   if (!deep) shownProps().forEach(q => itemIcon(ctx, q.type, q.x, q.y, q.r, scenery.t + matchFrames / 60, INK));
   const wb = wreckingBall(matchFrames); if (wb && !deep) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
-  projectiles.forEach(q => { if (q.item) return; const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
+  projectiles.forEach(q => { if (q.item) return; if (q.kind === 'dart') { drawDart(ctx, q); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) { drawPuffs(); players.forEach(p => { if (p.stocks > 0) drawAura(p); }); }
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0) drawTrail(p); });   // M3-ART-04a: no trails in low quality
   particles.forEach(pt => {

@@ -22,10 +22,11 @@ Every SEARCH text must occur exactly once in its target file at the moment its b
 Target files (owner decision 37, M2-ENG-01): blocks apply to index.html unless a line `FILE: <path>` comes before
 them; that path is the target of every following block until the next FILE: line. Allowed paths: index.html and
 src/<dirs>/<name>.js (lower-case letters, digits, _ and -). A block with an empty SEARCH creates a new src/ file whose
-whole content is the REPLACE text (only when that file does not exist yet).
+whole content is the REPLACE text (only when that file does not exist yet). A block whose text is not in its target file
+but occurs exactly once in exactly one other game file is applied there (a forgotten FILE: line).
 Exit 0 = applied; exit 1 = rejected (reason on stdout). Never writes anything on rejection.
 """
-import re, sys, subprocess
+import glob, re, sys, subprocess
 
 def reject(msg):
     print("REJECTED: " + msg)
@@ -79,6 +80,15 @@ def main(path):
         if src is None:
             reject(f"block {i}: {target} does not exist (create it first with an empty SEARCH block).")
         n = src.count(search)
+        if n == 0 and len(search.strip()) >= 20:
+            # A forgotten (or wrong) FILE: line ([MANUAL] 2026-12-22; it cost M2-STG-07a and M2-ENG-01ae a run): the text is not in
+            # the named file but occurs exactly once in exactly one other game file, so that file is the one meant.
+            others = {f: files.get(f) or open(f, encoding="utf-8").read() for f in ["index.html"] + sorted(glob.glob("src/**/*.js", recursive=True)) if f != target}
+            homes = [f for f, text in others.items() if search in text]
+            if len(homes) == 1 and others[homes[0]].count(search) == 1:
+                print(f"block {i}: not in {target}; applied to {homes[0]}, the only file that has it (write 'FILE: {homes[0]}' before the block)")
+                files[homes[0]] = others[homes[0]].replace(search, repl, 1)
+                continue
         if n == 0:
             # Fallback: the same lines with only leading/trailing whitespace differing (a common copy error).
             sl = [l.strip() for l in search.split("\n")]

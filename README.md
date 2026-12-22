@@ -73,6 +73,7 @@ Tap a button for the **light** version. Hold it for the **heavy** version: on th
 | | Weight | Speed | Power | Look |
 |---|---|---|---|---|
 | Stick | 100 | Balanced | 1.0x | Round head |
+| Volt | 75 (easy to launch) | Fast, falls very fast | 0.92x | Jagged hair, mask, lightning seams |
 | Brick | 125 (hard to launch) | Slow, falls fast | 1.12x | Square head, thick lines |
 | Zip | 80 (easy to launch) | Fast, floaty | 0.9x | Yellow scarf, thin lines |
 
