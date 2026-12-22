@@ -10540,7 +10540,7 @@ function hitsOf(f, mv, o = {}) {
   check('M3-A11Y-01 (colours): the four player colours stay 20+ apart (CIEDE2000) for protan, deutan and tritan eyes, and the slots use them', C.length === 4 && Object.values(low).every(v => v > 20) && g.opt('PLAYER_INIT').map(q => JSON.parse(q).color).join() === C.join(), JSON.stringify(low));
 }
 
-// ---------- 411. ROADMAP M3-RULE-01 to 04, 07: rule sets, the clock, points, stamina, sudden death (owner session 2026-12-22) ----------
+// ---------- 431. ROADMAP M3-RULE-01 to 04, 07: rule sets, the clock, points, stamina, sudden death (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const go = (rules, opts = {}) => { const texts = []; const g = boot(1280, 720, { noStart: true, realKeys: true, texts }); g.startMatch(Object.assign({ countdown: 0, rules, settings: Object.assign({ stage: 'fd', players: 2 }, opts.set) }, opts.slots ? { slots: opts.slots } : {})); g.setCpu(false); steps(g, 40); return { g, texts, P: g.opt('players'), at: f => g.opt(`(matchFrames = ${f}, 0)`), title: () => g.el('over-title').textContent }; };
     { const g = boot(1280, 720, { noStart: true }), P = k => g.opt('presetRules')(k), pick = (k, ...f) => f.map(q => P(k)[q]).join('/'); o.presets = [pick('standard', 'mode', 'stocks', 'time', 'items', 'pause'), pick('competitive', 'mode', 'stocks', 'time', 'items', 'hazards', 'pause', 'sudden', 'ledges'), pick('timed', 'mode', 'time'), pick('stamina', 'mode', 'hp')];
@@ -10570,7 +10570,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-RULE-07 (factors)', 'damage x2 doubles a jab, launch x0.5 halves the knockback; handicap 9 launches 28 % harder than 5 and is launched 22 % less, 5 against 5 changes nothing; Auto takes a point from the winner and gives one to the loser (9 stays 9)', o => o.factor[0] === 2 && o.factor[1] === 0.5 && o.handicap === '1.28,0.78,true,gameOver,4,9');
 }
 
-// ---------- 412. ROADMAP M3-UI-01, M2-STG-11, M2-ITM-01, M3-RULE-01 / 06: the versus screens (owner session 2026-12-22) ----------
+// ---------- 432. ROADMAP M3-UI-01, M2-STG-11, M2-ITM-01, M3-RULE-01 / 06: the versus screens (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const T = (g, ...ids) => ids.forEach(id => g.tapBtn(id)), txt = (g, id) => g.el(id).textContent, slots = g => (g.opt('matchSlots')() || []).map(q => q.f + (q.cpu ? '*' : '') + (q.lv || '') + (q.team >= 0 ? 'abc'[q.team] : '')).join();
     { const g = boot(1280, 720, { noStart: true }); T(g, 'm-setup'); const open = [g.opt('screen'), !g.hidden('setup'), g.hidden('menu')].join(); T(g, 's-p3', 's-f-volt', 's-l3', 's-p4', 's-f-puff', 's-o4', 's-c4', 's-p2', 's-f-blade'); const L = slots(g), alt = g.settings.alt4, seat = txt(g, 's-c4') + '/' + txt(g, 's-n3') + '/' + txt(g, 's-l3'); T(g, 's-teams', 's-t1'); const team = slots(g); T(g, 's-ff', 's-back'); const back = [g.opt('screen'), g.hidden('setup'), !g.hidden('menu')].join(); T(g, 'm-start'); const P = g.opt('players'); o.setup = { open, L, alt, seat, team, back, start: P.map(q => q.fighter).join('/'), ff: g.opt('lineup.ff'), closed: g.opt('screen') === null && g.hidden('setup') }; T(g, 'p-menu'); T(g, 'm-setup', 's-c4', 's-c3', 's-c3', 's-teams'); o.setup.off = slots(g); }
@@ -10596,7 +10596,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-UI-01 (keys)', 'on the screens the arrow keys move a highlight, Escape goes back one screen, Enter starts the match from the character screen', o => o.keys === 's-go,,setup,playing');
 }
 
-// ---------- 413. ROADMAP M3-UI-05, M3-STAT-02, M2-COS-03, M3-UI-04 (part): results screen, match statistics, victory poses, pause off (owner session 2026-12-22) ----------
+// ---------- 433. ROADMAP M3-UI-05, M3-STAT-02, M2-COS-03, M3-UI-04 (part): results screen, match statistics, victory poses, pause off (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const go = (slots, x = {}) => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch(Object.assign({ countdown: 0, slots: slots.map(f => ({ f, cpu: false })), settings: { stage: 'fd' } }, x)); g.setCpu(false); steps(g, 40); return { g, P: g.opt('players'), html: () => g.el('o-table').innerHTML }; };
     // a scripted match gives exact numbers
@@ -10619,7 +10619,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-UI-04 (pause off)', 'with Pause switched off in the rules one press only says so, a second within 2 seconds pauses; with it on one press pauses', o => o.pause === 'playing,true,paused,playing,playing,paused');
 }
 
-// ---------- 414. A move on the very first update of a match (Volt and Puff: down + B held while the countdown ended froze the game; owner session 2026-12-22) ----------
+// ---------- 434. A move on the very first update of a match (Volt and Puff: down + B held while the countdown ended froze the game; owner session 2026-12-22) ----------
 {
   const bad = []; const g = boot(1280, 720, { noStart: true, realKeys: true });
   for (const f of Object.keys(g.FIGHTERS)) {
@@ -10629,7 +10629,7 @@ function hitsOf(f, mv, o = {}) {
   check('M1-ATK (first update): every move of every fighter may be active on the first update of a match, before the first pose exists; down + B held through GO! works', bad.length === 0, bad.join(', '));
 }
 
-// ---------- 415. ROADMAP M3-MODE-04 Home-Run Contest, and the solo framework behind it (owner session 2026-12-22) ----------
+// ---------- 435. ROADMAP M3-MODE-04 Home-Run Contest, and the solo framework behind it (owner session 2026-12-22) ----------
 {
   const store = {}, oldLS = globalThis.localStorage; globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
   const R = tryVal(() => { const o = {}; const go = (f = 'stick', x = {}) => { for (const k in store) delete store[k]; const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch(Object.assign({ mode: 'homerun', f, countdown: 0 }, x)); return { g, d: g.players[1], a: g.players[0], S: () => g.opt('solo.S'), m: g.platforms()[0], field: g.platforms()[1] }; };
@@ -10656,7 +10656,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-SAVE (solo records)', 'records are read back per mode and fighter; anything else in the file is dropped', o => o.clean === '[{"homerun":{"stick":1200}},{}]');
 }
 
-// ---------- 416. ROADMAP M3-MODE-05 Multi-Man (owner session 2026-12-22) ----------
+// ---------- 436. ROADMAP M3-MODE-05 Multi-Man (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const go = (mode, f = 'stick') => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch({ mode, f, countdown: 0 }); return { g, S: () => g.opt('solo.S'), P: g.players }; };
     // KO every outline that is in, over and over
@@ -10676,7 +10676,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-05 (enemies)', 'every fighter turns up among them, and their level rises with the count', o => o.kinds >= 5 && o.levels);
 }
 
-// ---------- 417. ROADMAP M3-MODE-02, M3-MODE-03 Target Test (owner session 2026-12-22); tools/target-clear.js plays every course to the end ----------
+// ---------- 437. ROADMAP M3-MODE-02, M3-MODE-03 Target Test (owner session 2026-12-22); tools/target-clear.js plays every course to the end ----------
 {
   const R = tryVal(() => { const o = {}; const go = (f = 'stick') => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch({ mode: 'targets', f, countdown: 0 }); return { g, S: () => g.opt('solo.S'), a: g.players[0] }; };
     const clears = JSON.parse(require('fs').readFileSync(__dirname + '/clears.json', 'utf8')); o.courses = []; o.clears = [];
@@ -10697,7 +10697,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-UI (scroll)', 'letting go of a finger that has moved more than 14 px presses nothing', o => o.scroll === 'menu,playing');
 }
 
-// ---------- 418. ROADMAP M2-STG-09 Lava Temple: rising lava, breakable pillars, CPUs that get out of the way (owner session 2026-12-22) ----------
+// ---------- 438. ROADMAP M2-STG-09 Lava Temple: rising lava, breakable pillars, CPUs that get out of the way (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const go = (x = {}, cpu = false) => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'stick', p2: 'stick', stage: 'lavatemple', hazards: true, level: 1 }, x) }); g.setCpu(cpu); ground(g); return g; };
     { const g = go(), lv = g.opt('lavaLevel'); o.level = [0, 1499, 1800, 2099, 2399, 2400, 4200, 6600, 9000].map(t => Math.round(lv(t))).join(); let jump = 0; for (let t = 1; t < 7200; t++) jump = Math.max(jump, Math.abs(lv(t) - lv(t - 1))); o.smooth = jump < 5; o.repeat = [1700, 1900, 2300].every(t => lv(t) === lv(t + 7200)); }
@@ -10719,7 +10719,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M2-STG-09 (CPU)', 'a level 9 CPU is up on a dry platform in time, an idle body is not; a Hard CPU gets back from 100 of 108 spots below the lip', o => o.cpu.split(',').every(n => +n <= 1) && o.idle.split(',').every(n => +n >= 1) && o.rec[1] === 108 && o.rec[0] >= 100);
 }
 
-// ---------- 419. ROADMAP M3-MODE-07 special matches (owner session 2026-12-22) ----------
+// ---------- 439. ROADMAP M3-MODE-07 special matches (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const go = (special, x = {}) => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch(Object.assign({ countdown: 0, settings: { p1: 'stick', p2: 'brick', stage: 'fd' }, rules: { special } }, x)); g.setCpu(false); ground(g); return g; };
     const ko = (g, p) => { p.action = null; p.x = -9000; steps(g, 1); for (let i = 0; i < 90; i++) g.update(); };
@@ -10742,7 +10742,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-07 (rules)', 'the rules screen has a row for it; combinations are possible in a set, contradictions are dropped; training is never special', o => o.clean === 'giant,slow|giant|slow|' && o.menu === 'Giant,giant,1.5,1');
 }
 
-// ---------- 420. ROADMAP M3-MODE-06 event matches: the framework and the 15 events that work with today's roster (owner session 2026-12-22) ----------
+// ---------- 440. ROADMAP M3-MODE-06 event matches: the framework and the 15 events that work with today's roster (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const go = (n, f = 'zip') => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch({ mode: 'ev' + n, f, countdown: 0 }); return { g, P: g.players, S: () => g.opt('solo.S'), out: i => { const p = g.players[i]; p.action = null; p.invincible = 0; p.x = -9000; g.update(); } }; };
     const E = boot().opt('EVENTS'); o.n = E.length; o.words = E.every(e => e.name && e.words && e.words.length < 70) && new Set(E.map(e => e.name)).size === E.length;
@@ -10766,7 +10766,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-06 (screen)', 'events open five at a time, a locked one does not start, and quitting leads back to the list', o => o.tiers === 'true,true,false,false|true,true,false' && o.screen === 'events,First Steps,Locked,16|menu|playing,ev1,stick|events');
 }
 
-// ---------- 421. ROADMAP M3-AUD-02 music for every stage and mode (owner session 2026-12-22) ----------
+// ---------- 441. ROADMAP M3-AUD-02 music for every stage and mode (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const g0 = boot(1280, 720, { noStart: true }), T = g0.opt('TRACKS'), C = g0.opt('compose'), K = Object.keys(T);
     o.stages = g0.opt('STAGE_KEYS').filter(k => !T[k]); o.modes = ['training', 'results', 'targets', 'homerun', 'multiman'].filter(k => !T[k]);
@@ -10780,7 +10780,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-AUD-02 (where)', 'the stage\'s track plays in a match, training, the solo modes and the results have their own, the title keeps its tune', o => o.play === 'lavatemple,traintop,training,targets,homerun,multiman,lavatemple,results' && o.title === 'title');
 }
 
-// ---------- 422. ROADMAP M3-AUD-01 a voice per fighter and per kind of blow (owner session 2026-12-22) ----------
+// ---------- 442. ROADMAP M3-AUD-01 a voice per fighter and per kind of blow (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const A = fakeAudio(), g = boot(1280, 720, { noStart: true, window: { AudioContext: A.AC } }); g.settings.music = 0; g.settings.sound = true; const F = Object.keys(g.FIGHTERS), SF = g.opt('SFX'); SF.unlock();
     const heard = f => { const n = A.oscs.length; f(); return A.oscs.slice(n).map(q => q.type + Math.round((q.frequency.sets[0] || [0])[0])).join('+'); };
@@ -10796,7 +10796,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-AUD-01 (swing)', 'a move cuts the air once', o => o.swing === 1);
 }
 
-// ---------- 423. ROADMAP M3-AUD-03 the announcer (owner session 2026-12-22) ----------
+// ---------- 443. ROADMAP M3-AUD-03 the announcer (owner session 2026-12-22) ----------
 {
   const R = tryVal(() => { const o = {}; const go = (x = {}) => { const said = [], g = boot(1280, 720, { noStart: true, realKeys: true, window: { speechSynthesis: { cancel() {}, speak: u => said.push(u.text + '@' + u.volume) }, SpeechSynthesisUtterance: function (t) { this.text = t; } } }); Object.assign(g.settings, x); return { g, said, words: () => said.map(s => s.split('@')[0]).join(',') }; };
     { const s = go(); s.g.tapBtn('m-setup'); s.g.tapBtn('s-f-blade'); s.g.tapBtn('s-f-random'); s.g.tapBtn('s-f-brick'); const a = s.words(); s.said.length = 0; s.g.startMatch({ countdown: 181 }); steps(s.g, 200); const b = s.words(); s.said.length = 0; s.g.players[1].stocks = 0; steps(s.g, 100); o.match = [a, b, s.words()].join('|'); }

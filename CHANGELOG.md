@@ -1,27 +1,27 @@
 ## 2026-12-22T09:04:00-06:00 [MANUAL] M3-AUD-03 announcer (Claude, at the owner's request)
-- Fighter names on select, 3 2 1 Go, Game, the winner or the winning team, sudden death, new record, through the browser's speech synthesis; as loud as the sound effects, with a switch on the Keys screen. Section 423.
+- Fighter names on select, 3 2 1 Go, Game, the winner or the winning team, sudden death, new record, through the browser's speech synthesis; as loud as the sound effects, with a switch on the Keys screen. Section 443.
 
 ## 2026-12-22T09:03:00-06:00 [MANUAL] M3-AUD-01 a voice per fighter and per kind of blow (Claude, at the owner's request)
-- Jump, double jump, landing and the cry at a KO differ for every fighter (`src/data/voices.js`); swords, slab fists, electricity, quick kicks and soft paws have a sound of their own on top of the thud; a move is heard when it cuts the air. All synthesized. Section 422. 60 classic matches still give the same state hash.
+- Jump, double jump, landing and the cry at a KO differ for every fighter (`src/data/voices.js`); swords, slab fists, electricity, quick kicks and soft paws have a sound of their own on top of the thud; a move is heard when it cuts the air. All synthesized. Section 442. 60 classic matches still give the same state hash.
 
 ## 2026-12-22T09:01:00-06:00 [MANUAL] M3-AUD-02 music for every stage and mode (Claude, at the owner's request)
-- 14 tracks of 16 bars (form A A B A) with bass, lead, a pad, kick, snare and hats: the nine stages, training, results, Target Test, Home-Run Contest, Multi-Man; each has its own key and tempo. The title keeps its tune. Tracks for the menu, Classic, the boss and the credits come with those screens. Section 421.
+- 14 tracks of 16 bars (form A A B A) with bass, lead, a pad, kick, snare and hats: the nine stages, training, results, Target Test, Home-Run Contest, Multi-Man; each has its own key and tempo. The title keeps its tune. Tracks for the menu, Classic, the boss and the credits come with those screens. Section 441.
 
 ## 2026-12-22T08:58:00-06:00 [MANUAL] M3-MODE-06 event matches: the framework and 15 events (Claude, at the owner's request)
-- Solo > Events: First Steps, Short Hops Only, Ledge Lessons, Tech or Die, Lightning Round, Bomb Squad, Star Power, Lava Floor, Shield Breaker, Home Defence, Metal Mayhem, Tiny Titans, Wall of Pain, Cruel World, Arena Champion. An event is data (who, where, goal, what counts); five open at a time. The other 15 of the roadmap need fighters or stages that do not exist yet. Section 420.
+- Solo > Events: First Steps, Short Hops Only, Ledge Lessons, Tech or Die, Lightning Round, Bomb Squad, Star Power, Lava Floor, Shield Breaker, Home Defence, Metal Mayhem, Tiny Titans, Wall of Pain, Cruel World, Arena Champion. An event is data (who, where, goal, what counts); five open at a time. The other 15 of the roadmap need fighters or stages that do not exist yet. Section 440.
 
 ## 2026-12-22T08:56:00-06:00 [MANUAL] M3-MODE-07 special matches (Claude, at the owner's request)
-- A Special row in the rules: Giant, Tiny, Invisible, Super sudden death, Slow motion (x 0.5), Lightning (x 1.5), Fixed camera, Single button. In data a set may combine them (`special: 'giant,slow'`). Section 419. Left out: the +1 / -1 popups (time mode already shows the points in the plates).
+- A Special row in the rules: Giant, Tiny, Invisible, Super sudden death, Slow motion (x 0.5), Lightning (x 1.5), Fixed camera, Single button. In data a set may combine them (`special: 'giant,slow'`). Section 439. Left out: the +1 / -1 popups (time mode already shows the points in the plates).
 
 ## 2026-12-22T08:54:00-06:00 [MANUAL] M3-MODE-02 Target Test, M3-MODE-04 Home-Run Contest, M3-MODE-05 Multi-Man, M2-STG-09 Lava Temple (Claude, at the owner's request)
 - **Solo** on the title: a fighter, then a mode; the best result is kept per fighter (`saveData.solo`). **M3-MODE-02 / 03:** ten targets on a course of its own for each of the six fighters; `tools/target-clear.js` found a full clear of every course (9 to 14 seconds) and replays them; it is not part of the suite, so a change to movement never turns the loop red. **M3-MODE-04:** ten seconds behind a barrier, then one launch; distance in metres. **M3-MODE-05:** 10-Man, 100-Man, 3 and 15 minutes, Endless, Cruel.
 - **M3-UI-04 (part):** solo modes have Retry in the pause menu, and quitting leads back to the solo screen.
 - **M2-STG-09:** lava that rises once in 40 seconds and throws whoever it touches straight up (it never takes a stock by itself), two pillars that break and drop their platform for 20 seconds; CPUs climb in time.
 - Letting go of a finger that has moved (a scroll) no longer presses the button under it.
-- Sections 415-418; tools/browser-check.js walks the solo screen and plays each kind of solo mode at six sizes. HANDOFF.md says where the session stands.
+- Sections 435-438; tools/browser-check.js walks the solo screen and plays each kind of solo mode at six sizes. HANDOFF.md says where the session stands.
 
 ## 2026-12-22T08:42:00-06:00 [MANUAL] Fix: down + B held while the countdown ended froze the game with Volt and Puff (Claude, at the owner's request)
-- A move that is active on its first frame looked for the pose of the legs before the match had made one. `feetWorld` now starts from the standing pose. Section 414 starts every move of every fighter on the first update of a match.
+- A move that is active on its first frame looked for the pose of the legs before the match had made one. `feetWorld` now starts from the standing pose. Section 434 starts every move of every fighter on the first update of a match.
 
 ## 2026-12-22T08:22:14-06:00 [MANUAL] M3-UI-01 character select, M2-STG-11 stage select, M3-RULE-01 to 08 rule sets, M3-UI-05 results screen (Claude, at the owner's request)
 - **M3-UI-01:** Set up on the title: fighter tiles, four slots (person / CPU / off, outfit, CPU level, team, handicap), Random; works by touch, mouse, arrow keys and pads (the first pad walks the screen, further ones join with Start and pick their own fighter). FIGHT! on the title still starts the last line-up in one tap.
@@ -29,7 +29,7 @@
 - **M3-RULE-01 to 08:** `rules` (src/sim/rules.js) decides the match: stock, points and stamina mode, stocks, time limit, sudden death or 1-stock rematch, ledge-grab limit, self-destruct penalty, damage and launch factors, handicap (off / on / auto), pause. Presets Standard, Competitive, Casual, 2-minute, Stamina; up to 5 sets of one's own. **The clock works now:** until today a match simply went on at 0:00. M3-RULE-04: only those who tie go on, boomboxes fall after 20 s. M3-RULE-06: buttons for teams and friendly fire.
 - **M3-UI-05, M3-STAT-02, M2-COS-03:** results with places, 11 statistics per player and the winner in one of three victory poses per fighter; "GAME!" over the last KO.
 - **M3-UI-04 (part):** with pause off (Competitive) Start has to be pressed twice.
-- 60 classic matches still give the same state hash as before the 4-player work. Sections 411-413; tools/browser-check.js walks every screen at six sizes and looks for buttons that are cut off, covered or out of reach, and for blank pictures. Three older checks widened: markup that comes from a module, the page's `update()` unchanged, MENU_ITEMS untouched.
+- 60 classic matches still give the same state hash as before the 4-player work. Sections 431-433; tools/browser-check.js walks every screen at six sizes and looks for buttons that are cut off, covered or out of reach, and for blank pictures. Three older checks widened: markup that comes from a module, the page's `update()` unchanged, MENU_ITEMS untouched.
 - No open lane item or [READY] spec was changed; every SEARCH text still occurs once.
 
 ## 2026-12-22T07:58:23-06:00 [MANUAL] M3-ENG-01 matches for up to 4 fighters, with HUD, markers, camera, teams in the engine (Claude, at the owner's request)
