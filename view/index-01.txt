@@ -145,6 +145,8 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   </div>
 </div>
 <script type="module">
+import { UPPER_ARM, FOREARM } from './src/data/arms.js';
+import { THIGH, SHIN } from './src/data/legs.js';
 import { createBackdrop, sceneryScale } from './src/render/backdrop.js';
 import { linColor } from './src/render/mesh.js';
 import { CRANE_LEAD } from './src/render/scenes.js';
@@ -246,5 +248,3 @@ function getCamera() {
 // Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
 // M2-ENG-01v: MELEE_SCALE lives in src/data/const.js
 // M2-ENG-01ag: START_STOCKS lives in src/data/const.js
-const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
-// M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js

@@ -40,4 +40,5 @@ export const AIR_LEGS = {
   uspecial:{ near: [60, 110], far: [10, 40] },
   dspecial:{ near: [60, 110], far: [50, 100], strikeNear: [5, 0], strikeFar: [-5, 0] },
 };
+export const THIGH = 21, SHIN = 21;
 

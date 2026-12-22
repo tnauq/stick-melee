@@ -35,4 +35,5 @@ export const ATTACK_ARMS = {
   uspecial:{ wind: [40, 120],  strike: [135, 0],  far: [-30, 40] },
   dspecial:{ wind: [130, 30],  strike: [20, 0],   far: [130, 30], farStrike: [-20, 0] },
 };
+export const UPPER_ARM = 15, FOREARM = 14;
 

@@ -1,3 +1,5 @@
+const VERSION = '0.1.0';   // M4-REL-05a: semantic version shown on the title (exact name; the reviewer bumps it per milestone)
+// M2-ENG-01b: the stage data (STAGES) lives in src/data/stages.js
 const STAGE_KEYS = Object.keys(STAGES);
 let currentStage = 'battlefield';
 // M2-ENG-01ac: arenaForm and arenaWarn live in src/sim/stage.js
@@ -128,7 +130,7 @@ function spawnParticles(x, y, n, dir = 0, palette = null) {
 // ---------- Articulated arms (shoulder -> elbow -> hand) ----------
 // Angles in degrees, facing-local, y down. S: 0 = hanging down, 90 = forward, 180 = up, <0 = behind.
 // E: elbow bend relative to the upper arm, 0 = straight, + bends forward/up. Clamped 0..150.
-const UPPER_ARM = 15, FOREARM = 14;
+// M2-ENG-01ae: UPPER_ARM and FOREARM live in src/data/arms.js
 // M2-ENG-01g: the arm pose data (ARM_POSES, ATTACK_ARMS) lives in src/data/arms.js
 const clampE = e => Math.max(0, Math.min(150, e));
 let poseViewer = -1; // debug: press P to cycle poses on P1 (joints drawn as dots)
@@ -222,7 +224,7 @@ function drawArm(shoulderY, S, E, color, joints) {
 // Angles in degrees, facing-local, y down. H: hip angle, 0 = straight down, + = forward.
 // K: knee bend, 0 = straight, + folds the shin BACK (knees only bend one way). Clamped 0..150.
 // On the ground, feet are planted with 2-bone IK; in the air, legs use fixed FK poses.
-const THIGH = 21, SHIN = 21;
+// M2-ENG-01ae: THIGH and SHIN live in src/data/legs.js
 const clampK = k => Math.max(0, Math.min(150, k));
 // M2-ENG-01h: the leg pose data (GROUND_STANCE, AIR_LEGS) lives in src/data/legs.js
 
