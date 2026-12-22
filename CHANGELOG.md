@@ -1,3 +1,8 @@
+## 2026-12-22T01:45:00-06:00 [REVIEW] verify run, reviewed 17fc41c
+- Health OK (check.sh OK, 4020 lines, no violations); tests 946/946, TODO 0/12.
+- VERIFIED: M3-REP-05b (05530f5) and M2-STG-08c (85cc277): diffs match spec, no test-only code; sections 377 / 366 promoted to check(), pass-order lines dropped, ROADMAP parts marked DONE.
+- M3-REP-05c pass-order After set to "-" (05b done). No rejected edit files; no refill needed (Benjamin 05c, Lucas 01ad open); [READY] left: 10.
+
 ## 2026-12-22T01:21:12-06:00 [IMPLEMENT] M2-STG-08c
 - getPlatforms now appends S.bodies as additional solid main bodies with offsets, depth, ledges
 - ledgeSide uses the body the player is hanging from

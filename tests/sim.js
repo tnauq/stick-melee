@@ -9713,7 +9713,7 @@ const dropAt = (q, x, y) => Object.assign(q, { x, y, prevX: x, prevY: y, vx: 0, 
     return out;
   });
   const G = R && R.grab, U = R && R.getup;
-  todo('M2-STG-08c: S.bodies adds a solid body after the main one (dx 700, dy -60, w 200, depth 120, ledges [true, false] -> platforms[1] = x 1200, y 672, w 200, h 18, depth 120, not soft; platforms[0] stays the main body); with P2 on the main body\'s left ledge P1 still grabs the body\'s left ledge (x 1188, y 650, ledgeBody 1, ledgeSide -1, facing 1); its getup lands on the body (y 632, x 1200-1400); its ledge jump rises from the body (y 622 when the action ends); the right ledge is never grabbed; the body\'s left wall stops at x 1190; a 600-update CPU match stays finite',
+  check('M2-STG-08c: S.bodies adds a solid body after the main one (dx 700, dy -60, w 200, depth 120, ledges [true, false] -> platforms[1] = x 1200, y 672, w 200, h 18, depth 120, not soft; platforms[0] stays the main body); with P2 on the main body\'s left ledge P1 still grabs the body\'s left ledge (x 1188, y 650, ledgeBody 1, ledgeSide -1, facing 1); its getup lands on the body (y 632, x 1200-1400); its ledge jump rises from the body (y 622 when the action ends); the right ledge is never grabbed; the body\'s left wall stops at x 1190; a 600-update CPU match stays finite',
     !!R && R.mains === 2 && R.first && JSON.stringify(R.body) === JSON.stringify([1200, 672, 200, 18, 120, false, '[true,false]', 1])
       && !!G && G.n >= 0 && G.bLedge && G.x === 1188 && G.y === 650 && G.body === 1 && G.side === -1 && G.facing === 1
       && !!U && U.ground && Math.abs(U.y - 632) < 1 && U.x > 1200 && U.x < 1400 && R.ljump.seen && Math.abs(R.ljump.yEnd - 622) < 0.5
@@ -9886,7 +9886,7 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
     const items = tryVal(() => { g.togglePause(); return g.opt('menuItems()'); }) || [];
     return { shownT, order, saved, afterSave, loaded, afterLoad, hiddenV, nav: items.includes('p-save') && items.includes('p-load') };
   });
-  todo('M3-REP-05b: in training the pause menu shows p-save ("Save state") and p-load ("Load state") right after p-reset (MENU_ITEMS.paused: p-reset, p-save, p-load), so the pad menu reaches them; tapping p-save while paused stores slot 0 and resumes; tapping p-load later restores that state and resumes; outside training both stay hidden',
+  check('M3-REP-05b: in training the pause menu shows p-save ("Save state") and p-load ("Load state") right after p-reset (MENU_ITEMS.paused: p-reset, p-save, p-load), so the pad menu reaches them; tapping p-save while paused stores slot 0 and resumes; tapping p-load later restores that state and resumes; outside training both stay hidden',
     !!R && R.shownT && R.order === 'p-reset,p-save,p-load' && R.saved && R.afterSave === 'playing' && R.loaded && R.afterLoad === 'playing' && R.hiddenV && R.nav, JSON.stringify(R));
 }
 {

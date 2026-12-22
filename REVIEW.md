@@ -1,16 +1,18 @@
 # Stick Melee Review
-Reviewed commit: 06eb88f   Review time: 2026-12-22T00:45:00-06:00   Run: verify
+Reviewed commit: 17fc41c   Review time: 2026-12-22T01:45:00-06:00   Run: verify
 Last spec run: a3ef1e4
-Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 4013 lines; no violations)
-Tests: 944/944 (node tests/sim.js; M2-ENG-01t and M3-REP-05a promoted); TODO 0/14 (4 assigned open, 10 [READY])
+Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 4020 lines; no violations)
+Tests: 946/946 (node tests/sim.js; M3-REP-05b and M2-STG-08c promoted); TODO 0/12 (2 assigned open, 10 [READY])
 Roadmap (STATE.md + this run): M0 50/50, M1 129/129, M2 9/71, M3 5/64, M4 3/34 (M4-DET-03 DONE), M5 1/18, P 0/10 (M2-ENG-01 parts count as one item until the split is done)
-DEV_RULES violations since a3ef1e4: none. Commits: implementer 35efbbc / 2e0cdad (edits/*.md and proposals/*.md only); apply-edits 8241697 (M3-REP-05a), e710da2 (M2-ENG-01t). index.html 3674 -> 3670 lines (menus moved to src/data/menus.js).
-Rejected edit files since a3ef1e4: none. Draft rejected by CI: proposals/rejected/20261222-061838-M2-STG-07a.md (spec run reviews it).
+DEV_RULES violations since 06eb88f: none. Commits: implementer 18f267f / 9c194fc (edits/*.md only); apply-edits 05530f5 (M3-REP-05b), 85cc277 (M2-STG-08c).
+Rejected edit files since 06eb88f: none.
 Seams (diff dfcdfa2..a3ef1e4 read as one change: 01ab, 01z, 01o, 01aa, MECH-01c, MECH-04a, DET-03b): restoreFrom copies INTO the live arrays and player objects (no aliasing; projectiles / items reference players by index, so nothing dangles), keeps NaN / Infinity that the JSON path turned into null (harmless: the fuzz never makes one), and skips presentation-only keys only at the player level ('s'); snapshotRing / restoreFrom and snapshot() / restore() cover the same field list (checked by hash in section 365). No duplicated helper; src/sim/hit.js imports only ../data/const.js; the sim / presentation split holds. Two promoted tests pinned lines that later parts move (363: `function surfaceY(` in index.html; the M1-INP-01 mod-key check: `const GAME_KEYS` in index.html): both now accept the module copy (fixed in tests/sim.js this run), and section 355's MENU_ITEMS golden ignores the new pause buttons of M3-REP-05b / c.
 
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
+| 226 M3-REP-05b | VERIFIED 05530f5 | p-save / p-load in MENU_ITEMS.paused after p-reset, saveState(0)/loadState(0) then togglePause; diff has no test-only code; section 377 promoted to check(); 946/946 |
+| 216 M2-STG-08c | VERIFIED 85cc277 | getPlatforms appends S.bodies; ledgeSide / ledgejump / ledgegetup use p.ledgeBody; per-body edge-hog; section 366 promoted; 946/946 |
 | 225 M3-REP-05a (Benjamin) | VERIFIED: DONE 8241697 | diff = trainingStates, SAVESTATE_KEYS, saveState / loadState (snapshot() / restore(), training options and pause state kept), startMatch empties slots, keydown handler gated on training and !e.repeat; no test-only code; section 376 promoted; tests 944/944 |
 | 205 M2-ENG-01t (Lucas) | VERIFIED: DONE e710da2 | diff = MENU_ITEMS / VOL_STEPS moved verbatim into new src/data/menus.js (`export const`), 1 import line, 2 comment stubs; golden 942553fe939f9457 matches; section 355 promoted |
 | 200 M2-ENG-01o (Benjamin) | VERIFIED: DONE 4961186 | diff = the 8 dice lines moved verbatim into new src/data/cpu-dice.js (`export const`), 1 import line, 3 comment stubs; golden d12e60c1756cea69 matches; mulberry32 / cpuOosGrab / cpuLevelNum stay; no test-only code; section 350 promoted to check(), pass-order line dropped |
@@ -21,7 +23,7 @@ Seams (diff dfcdfa2..a3ef1e4 read as one change: 01ab, 01z, 01o, 01aa, MECH-01c,
 | New [READY] 222-224, 228 | M2-ENG-01ac / ah / ai / aj | sections 372-375 TODO-FAIL; goldens 47b625d0640aeaf9 (stage.js grid, also from the module alone), 1a16b44ab3de9922 (TOUCH_BUFFER + GAME_KEYS list), 27fa2e55f385810f (IMPACT_KB, MAX_DECALS), e19b53813e2a775e (STATES + SPECIAL_MOVES list) |
 | Backlog 204 / 206 / 217 / 219 / 220 / 221 | still [READY] | SEARCH texts once at a3ef1e4 (221's `export const airAccel = 0.6;` is written by 218); sections 354 / 356 / 367 / 369-371 TODO-FAIL |
 ## Changes for the next implementation pass (do in order)
-Lanes (verify run 06eb88f): Benjamin = 226 -> 227 (M3-REP-05b -> c; 225 DONE 8241697, 205 DONE e710da2 so 226 is unblocked); Lucas = 216 (M2-STG-08c), 218 (M2-ENG-01ad). Earlier lane text: Benjamin = 225 -> 226 -> 227 (M3-REP-05a -> b -> c: training savestates, their pause buttons, frame advance; 226 also waits for Lucas's 205); Lucas = 205 (M2-ENG-01t), 216 (M2-STG-08c), 218 (M2-ENG-01ad), each After: none; Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Do 205 before 226 (226's block 2 edits src/data/menus.js, which 205 creates).
+Lanes (verify run 17fc41c): Benjamin = 227 (M3-REP-05c, After now none: 05b DONE 05530f5); Lucas = 218 (M2-ENG-01ad). 226 and 216 DONE. 10 [READY] left (Backlog 217 / M2-STG-08e unblocked by 216). Earlier: Lanes (verify run 06eb88f): Benjamin = 226 -> 227 (M3-REP-05b -> c; 225 DONE 8241697, 205 DONE e710da2 so 226 is unblocked); Lucas = 216 (M2-STG-08c), 218 (M2-ENG-01ad). Earlier lane text: Benjamin = 225 -> 226 -> 227 (M3-REP-05a -> b -> c: training savestates, their pause buttons, frame advance; 226 also waits for Lucas's 205); Lucas = 205 (M2-ENG-01t), 216 (M2-STG-08c), 218 (M2-ENG-01ad), each After: none; Harper = drafting (see "Next for Harper to draft"). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Do 205 before 226 (226's block 2 edits src/data/menus.js, which 205 creates).
 Base: a3ef1e4 (every SEARCH text of items 205 / 216 / 218 / 225-227 and of [READY] 204 / 206 / 217 / 219-224 / 228 was checked with `grep -cF` at a3ef1e4: each occurs once, or it quotes the line an earlier item of its chain writes).
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped
