@@ -123,7 +123,7 @@ function trainingReset() {
   training.combo = 0; training.comboDmg = 0; training.adv = null;
 }
 let trainingStates = [null, null];   // M3-REP-05a (exact name): 2 training savestate slots (snapshot() objects)
-const SAVESTATE_KEYS = { KeyT: ['save', 0], KeyY: ['load', 0], KeyB: ['save', 1], KeyN: ['load', 1] };   // M3-REP-05a (exact name)
+// M2-ENG-01al: SAVESTATE_KEYS lives in src/data/training.js
 function saveState(slot) {   // M3-REP-05a (exact name)
   if (gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
   trainingStates[slot] = snapshot(); return true;

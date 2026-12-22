@@ -1,3 +1,85 @@
+const SPECIAL_MOVES = new Set(['nspecial', 'sspecial', 'uspecial', 'dspecial']);
+const ease = f => f * f * (3 - 2 * f);
+function actionPose(p) {
+  const A = (nS, nE, fS, fE) => ({ nS, nE, fS, fE });
+  if (p.pending && (p.pending.charging || p.onGround)) {   // M0-INPUT-03c: the grounded light / heavy wait draws the smash wind-up from its first update
+    const W = ATTACK_ARMS[p.pending.type] || ATTACK_ARMS.fsmash;
+    const st = GROUND_STANCE[p.pending.type] || GROUND_STANCE.fsmash;
+    return { arms: A(W.wind[0], W.wind[1], W.far[0], W.far[1]), stance: st, drop: (st.windDrop || st.drop) + 3, tilt: -6 };
+  }
+  const a = p.action; if (!a) return null;
+  const f = Math.min(1, a.t / a.dur), t = p.animT;
+  const tuck = { arms: A(110, 140, 90, 140), fk: [100, 140, 80, 140] };
+  switch (a.type) {
+    case 'taunt': { const q = poseAt(actionData(p, 'taunt').poses, a.t); return q ? { arms: A(...q.arms), fk: q.legs, drop: q.drop, tilt: (q.lean || 0) * p.facing } : null; }   // M3-ART-06
+    case 'runbrake': return { arms: A(55, 85, 40, 95), stance: { near: 26, far: -12 }, drop: 14, tilt: 28 * p.facing };
+    case 'rebound': return { arms: A(150, 170, 135, 175), stance: { near: -6, far: -26 }, drop: 4, tilt: -16 * p.facing };   // M1-ATK-09: knocked back by the clank
+    case 'roll':
+      case 'techroll': case 'ledgeroll': {
+      const dir = a.type === 'ledgeroll' ? -a.side : a.dir;
+      const spin = a.type === 'roll' ? 1.05 : 1.15; // slight distinction so roll != techroll pose
+      return Object.assign({}, tuck, { drop: 18, pivot: -22, tilt: 360 * ease(Math.min(1, f * spin)) * dir });
+    }
+    case 'spotdodge':
+      case 'spotdodge': return { arms: A(-20, 60, -45, 60), stance: { near: 6, far: -16 }, drop: 8, tilt: -12 };
+    case 'slide': return { arms: A(-25, 40, -50, 30), stance: { near: 34, far: 14 }, drop: 24, tilt: -30 * p.facing };   // feet-first baseball slide
+    case 'airdodge':
+      case 'airdodge': return { arms: A(70, 140, 50, 140), fk: [70, 120, 40, 110], drop: 0, tilt: 0 };
+    case 'landing': return { arms: A(40, 70, -20, 60), stance: { near: 13, far: -13 }, drop: Math.min(12, 4 + a.dur * 0.35) * (1 - f * 0.5), tilt: 4 };
+    case 'shieldrelease': return { arms: A(55, 90, 45, 100), stance: { near: 14, far: -12 }, drop: 6, tilt: 2 };
+    case 'release': return { arms: A(-30, 30, -50, 30), stance: { near: 4, far: -18 }, drop: 4, tilt: -10 };
+    case 'airrelease': return { arms: A(150, 40, 120, 40), fk: [40, 70, -30, 50], drop: 0, tilt: -20 };   // thrown clear: arms up, legs tucked
+    case 'runturn': return { arms: A(-50, 30, -70, 20), stance: { near: 28, far: -10 }, drop: 12, tilt: -22 };
+    case 'respawn': return { arms: A(170, 0, -10, 20), stance: { near: 6, far: -6 }, drop: 0, tilt: 0 };   // M1-HIT-08: one arm raised on the platform
+    case 'stunned': return { arms: A(160, 20, 150, 25), stance: { near: 10, far: -10 }, drop: 2, tilt: Math.sin(t * 0.9) * 4 };   // M1-HIT-04b: arms up, fast twitch
+    case 'asleep': return { arms: A(-15, 5, -25, 10), stance: { near: 8, far: -8 }, drop: 10, tilt: 14 * p.facing + Math.sin(t * 0.05) * 3 };   // M1-HIT-04a: slumped, slow breathing sway
+    case 'frozen': return { arms: A(40, 10, -40, 10), stance: { near: 7, far: -7 }, drop: 0, tilt: 0 };   // M1-HIT-04c: stiff, no sway (inside the ice)
+    case 'buried': return { arms: A(150, 30, 130, 40), stance: { near: 4, far: -4 }, drop: 28, tilt: Math.sin(t * 0.5) * 5 };   // M1-HIT-04d: sunk to the waist, arms up, wriggling
+    case 'shieldbreak': {
+      const sway = Math.sin(t * 0.12) * 10;
+      if (!p.onGround) return { arms: A(-40, 20, -60, 30), fk: [30, 50, -20, 30], drop: 0, tilt: 15 };
+      return { arms: A(-5 + sway, 15, 5 - sway, 20), stance: { near: 9, far: -9 }, drop: 6, tilt: sway };
+    }
+    case 'dashgrab': {
+      const reach = a.t >= 10 && a.t <= 14;
+      return { arms: reach ? A(92, 0, 86, 0) : (a.t < 10 ? A(60, 60, 50, 60) : A(70, 40, 65, 40)), stance: { near: 24, far: -20 }, drop: 8, tilt: reach ? 16 : 8 };
+    }
+    case 'grab': {
+      const arms = a.t <= 6 ? A(60, 60, 50, 60) : a.t <= 10 ? A(92, 0, 86, 0) : A(70, 40, 65, 40);
+      return { arms, stance: { near: 16, far: -12 }, drop: 4, tilt: a.t > 6 && a.t <= 10 ? 10 : 4 };
+    }
+    case 'hold': return { arms: A(80, 45, 76, 45), stance: { near: 12, far: -14 }, drop: 3, tilt: 3 };
+    case 'pummel': return { arms: a.t < 6 ? A(60, 120, 76, 45) : a.t < 10 ? A(90, 0, 76, 45) : A(80, 45, 76, 45), stance: { near: 12, far: -14 }, drop: 3, tilt: a.t >= 6 && a.t < 10 ? 8 : 3 };
+    case 'throw': {
+      const k = a.kind, go = a.t >= 6;
+      if (k === 'fthrow') return { arms: go ? A(100, 0, 95, 0) : A(70, 70, 66, 70), stance: { near: 18, far: -14 }, drop: 4, tilt: go ? 12 : -4 };
+      if (k === 'bthrow') return { arms: go ? A(-100, 0, -80, 20) : A(80, 45, 76, 45), stance: { near: 12, far: -18 }, drop: 4, tilt: go ? -15 : 3 };
+      if (k === 'uthrow') return { arms: go ? A(135, 10, 130, 15) : A(60, 100, 55, 100), stance: { near: 10, far: -12 }, drop: go ? 0 : 10, tilt: go ? -10 : 4 };
+      return { arms: go ? A(25, 0, 20, 0) : A(80, 45, 76, 45), stance: { near: 16, far: -14 }, drop: go ? 10 : 3, tilt: go ? 18 : 3 };
+    }
+    case 'grabbed': {
+      const w = Math.sin(t * 0.6) * 15;
+      return { arms: A(-30 + w, 30, -60 - w, 30), fk: [15 + w * 0.6, 30, -10 - w * 0.6, 25], drop: 0, tilt: 8 };
+    }
+    case 'ceiltech': return Object.assign({}, tuck, { drop: 2, pivot: 20, tilt: -360 * Math.min(1, a.t / 12) * p.facing });
+    case 'tech': case 'walltech': return Object.assign({}, tuck, { drop: 12, pivot: -22, tilt: 360 * Math.min(1, a.t / 12) * p.facing });
+    case 'knockdown': return { arms: A(10, 10, -10, 10), fk: [5, 0, -5, 0], drop: 34, tilt: -90 * p.facing };
+    case 'jabreset': { const e = ease(Math.min(1, f * 1.4)); return { arms: A(-40, 20, -60, 30), fk: [10 + 40 * (1 - e), 10 + 70 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
+    case 'getupattack': { const hw = actionData(p, 'getupattack').hitWin, kick = a.t >= hw[0] && a.t <= hw[1]; return { arms: A(-60, 20, 150, 30), fk: kick ? [95, 0, -95, 0] : [30, 90, -20, 70], drop: kick ? 26 : 30, tilt: -60 * p.facing }; }
+    case 'getup': { const e = ease(f); return { arms: A(60, 90, 40, 90), fk: [10 + 50 * (1 - e), 10 + 90 * (1 - e), -10, 10 + 40 * (1 - e)], drop: 34 * (1 - e), tilt: -90 * p.facing * (1 - e) }; }
+    case 'ledgejump': return { arms: A(170, 10, 150, 20), fk: [60, 100, 10, 30], drop: 0, tilt: -6 };
+    case 'ledgegetup': return { arms: A(130 - 90 * f, 30 + 30 * f, 120 - 90 * f, 30 + 30 * f), fk: [70 * (1 - f) + 10, 110 * (1 - f) + 10, 20, 60 * (1 - f) + 10], drop: 0, tilt: -10 * (1 - f) };
+    case 'ledgeattack': {
+          const hw = a.hitWin || [25, 34];   // the kick is drawn from 3 frames before the hit window to its end
+          if (a.t < hw[0] - 3) return { arms: A(130 - 80 * f, 30, 120 - 80 * f, 30), fk: [70 * (1 - f * 1.5) + 10, 100, 20, 50], drop: 0, tilt: -8 };
+          const kick = a.t <= hw[1];
+      return { arms: A(-30, 40, -50, 40), fk: kick ? [85, 0, -10, 20] : [40, 60, -10, 20], drop: 0, tilt: kick ? -14 : 0 };
+    }
+  }
+  return null;
+}
+
+// M1-HIT-07: a player in hitlag after being hit shakes sideways (presentation only); harder hits shake more
 function hitlagShake(p) {
   if (!(p.hitstop > 0 && p.hitstun > 0)) return 0;
   const amp = Math.min(6, 1.5 + (p.lastKB || 0) / 40);
@@ -173,81 +255,3 @@ function hitlagNudge(p, dx, dy) {   // SDI / ASDI: move in <= 4-unit steps, stop
   }
 }
 // M2-ENG-01v: AMSAH_MAX_ANGLE lives in src/data/const.js
-function applyASDI(p) {
-  const inp = p.input || {};
-  let sx = 0, sy = 0;
-  if (inp.cstickHeld) {
-    sx = inp.cstickHeld.x; sy = inp.cstickHeld.y;
-  } else {
-    sx = inp.stickX || 0; sy = inp.stickY || 0;
-    if (Math.hypot(sx, sy) <= 0.6) return;
-  }
-  const mag = Math.hypot(sx, sy);
-  if (mag === 0) return;
-  const ux = sx / mag, uy = sy / mag;
-  hitlagNudge(p, ux * ASDI_DIST, p.onGround ? 0 : uy * ASDI_DIST);
-  if (p.onGround && uy >= 0.6 && p.lastKB < 80 && p.kbVy < 0) p.kbVy = 0;
-  if (p.onGround && uy >= 0.6 && p.tumble && p.techT > 0 && Math.atan2(-p.kbVy, Math.abs(p.kbVx)) * 180 / Math.PI < AMSAH_MAX_ANGLE) {   // M1-TECH-06: amsah tech
-    p.kbVx = 0; p.kbVy = 0; p.vx = 0; p.vy = 0; p.tumble = false; p.hitstun = 0; p.techT = 0;
-    const dir = Math.sign((p.input && p.input.move) || 0);
-    if (dir) startAction(p, 'techroll', { dir }); else startAction(p, 'tech');
-    emit('sfx', 'tech');
-    emit('fx', 'ring', p.x, p.y + 30, { dur: 10, color: '#fff', r: 12 });   // M4-DET-02b: effects come from presentation
-  }
-}
-// M2-ENG-01z: staledDamage lives in src/sim/hit.js
-// M2-ENG-01w: SLEEP_BASE, SLEEP_PER_PCT and SLEEP_MASH live in src/data/const.js
-// M2-ENG-01z: sleepFrames lives in src/sim/hit.js
-// M2-ENG-01w: BURY_BASE and BURY_PER_PCT live in src/data/const.js
-// M2-ENG-01z: buryFrames lives in src/sim/hit.js
-// M2-ENG-01w: FREEZE_BASE and FREEZE_PER_PCT live in src/data/const.js
-// M2-ENG-01z: freezeFrames lives in src/sim/hit.js
-// M2-ENG-01w: STUN_BASE and STUN_PER_PCT live in src/data/const.js
-// M2-ENG-01z: stunFrames lives in src/sim/hit.js
-// M2-ENG-01n: FIRE_PAL and DARK_PAL live in src/data/fx.js
-function pushStale(p, move) {
-  p.staleQueue = [move].concat(p.staleQueue || []).slice(0, 9);
-}
-const hitEvents = [];   // M1-ATK-10: the hits of this update, applied after every player has stepped (trades)
-function queueHit(attacker, victim, ...rest) { hitEvents.push({ attacker, victim, rest }); }
-let projectiles = [];   // M2-ENG-03a (exact name): live projectiles (sim state)
-// M2-ENG-01y: PROJ_MAX lives in src/data/const.js
-function spawnProjectile(owner, o) {   // M2-ENG-03a (exact name): o = { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }; null when PROJ_MAX are live
-  if (projectiles.length >= PROJ_MAX) return null;
-  const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle, ground: o.ground || 'destroy', clanks: o.clanks !== false, reflectable: o.reflectable !== false, absorbable: o.absorbable !== false, pierce: !!o.pierce, hit: [] };
-  if (o.flinch === false) q.flinch = false; if (o.kind) q.kind = o.kind;   // M2-FTR-VOLT: flinch false = damage only; kind = how it is drawn
-  projectiles.push(q); return q;
-}
-// M2-ENG-01y: PROJ_BOUNCE lives in src/data/const.js
-function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after the move (py = y before it); false = destroyed
-  for (const s of platforms) {
-    if (q.x + q.r <= s.x || q.x - q.r >= s.x + s.w) continue;
-    const sy = surfaceY(s, q.x), above = py + q.r <= sy + 0.01 && q.y + q.r > sy;   // crossed the top surface this update (M2-STG-08d: +0.01 tolerance for slope carry)
-    if (s.soft) { if (!above || q.ground === 'destroy') continue; }   // soft platforms catch only 'stop' / 'bounce', from above
-    else if (!above) { if (q.y + q.r > s.y && q.y - q.r < s.y + s.depth) { if (q.ground !== 'slide') return false; q.slide = -q.slide; q.vx = -q.vx; q.x += q.vx * 2; } continue; }   // M2-ITM-10: a sliding item bounces off a wall   // the main body's side or underside
-    if (q.ground === 'destroy') return false;
-    q.y = sy - q.r; if (q.ground === 'slide') { q.vy = 0; q.vx = q.slide; } else if (q.ground === 'stop') { q.vx = 0; q.vy = 0; q.rest = true; } else q.vy = -q.vy * PROJ_BOUNCE;
-  }
-  return true;
-}
-function stepProjectiles() {   // M2-ENG-03a (exact name): gravity, move, age; removed at life 0 or past a blast line
-  const bz = blastZone();
-  projectiles = projectiles.filter(q => { const py = q.y; q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life--; return q.life > 0 && q.x > bz.left && q.x < bz.right && q.y > bz.top && q.y < bz.bottom && projGround(q, py); });
-}
-function projectileClashes() {   // M2-ENG-03f (exact name): an active melee hitbox cancels another player's projectile within CLANK_RANGE; the attacker is not affected
-  projectiles = projectiles.filter(q => {
-    if (!q.clanks && !q.reflectable && !q.absorbable) return true;   // M2-MECH-02a M2-MECH-02b: reflectors and absorbers check it too
-    for (const op of players) {
-      if (op.id === q.owner || op.stocks <= 0 || op.hitstop > 0 || !op.attackType || allied(q.owner, op.id)) continue;
-      const boxes = activeHitboxes(op), defs = moveBoxes(op);
-      for (let k = 0; k < boxes.length; k++) {
-        const def = defs[boxes[k].k], data = atkData(op, def); if (data.grab) continue;
-        const touch = Math.hypot(q.x - boxes[k].x, q.y - boxes[k].y) < q.r + boxes[k].r, rf = def.reflect;   // M2-MECH-02a
-        if (touch && def.absorb > 0 && q.absorbable) { op.hp = Math.max(0, op.hp - q.dmg * def.absorb); emit('fx', 'star', q.x, q.y); emit('sfx', 'block'); return false; }   // M2-MECH-02b: an absorber circle eats it and heals its owner
-        if (touch && rf > 0 && q.reflectable) { q.owner = op.id; q.vx = -q.vx; q.dmg *= rf; q.hit = []; emit('fx', 'ripple', q.x, q.y); emit('sfx', 'block'); return true; }   // M2-MECH-02a: a reflector circle sends it back as the reflector's
-        if (q.clanks && touch && !def.noHit && q.dmg <= (data.dmg || 0) + CLANK_RANGE) { emit('fx', 'clank', q.x, q.y); emit('sfx', 'block'); return false; }
-      }
-    }
-    return true;
-  });
-}

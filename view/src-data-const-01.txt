@@ -26,6 +26,8 @@ export const POWERSHIELD_REFLECT = 0.5;   // M2-ENG-03c (exact): a powershield-r
 export const DASH_ATK_SPEED = 6.5;
 export const LEDGE_HANG_MAX = 300, LEDGE_SLOW_EXTRA = 20, LEDGE_INV = 37, LEDGE_REGRAB_LOCK = 29;
 export const CLANK_RANGE = 9;   // M1-ATK-09: Melee priority range (damage difference)
+export const SNAP_RING = 16;   // M4-DET-03b (exact): rollback snapshots kept
+export const MAX_STEPS_PER_FRAME = 4;
 export const WORLD_W = 1600;
 export const WORLD_H = 900;
 export const BLAST_TOP = -120;

@@ -145,6 +145,8 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   </div>
 </div>
 <script type="module">
+import { SNAP_RING, MAX_STEPS_PER_FRAME } from './src/data/const.js';
+import { SAVESTATE_KEYS } from './src/data/training.js';
 import { UPPER_ARM, FOREARM } from './src/data/arms.js';
 import { THIGH, SHIN } from './src/data/legs.js';
 import { createBackdrop, sceneryScale } from './src/render/backdrop.js';
@@ -246,13 +248,3 @@ function dropOverride(p, id) { if (!p.overs || !p.overs.length) return; const L 
 // Camera: fixed view of the world, scaled to fit the screen (letterboxed)
 const VIEW = { x: 200, y: 120, w: 1200, h: 675 };
 function stageView() { return (STAGES[currentStage] && STAGES[currentStage].camera) || VIEW; }   // M2-STG-00e (exact name): the stage's camera bounds, default VIEW
-function getCamera() {
-  const V = stageView(), s = Math.min(cssW / V.w, cssH / V.h);   // M2-STG-00e
-  const ox = (cssW - V.w * s) / 2 - V.x * s;
-  const oy = (cssH - V.h * s) / 2 - V.y * s;
-  return { s, ox, oy };
-}
-
-// Stages: 'battlefield' = main stage + 3 soft platforms; 'fd' = one wide main stage, no platforms.
-// M2-ENG-01v: MELEE_SCALE lives in src/data/const.js
-// M2-ENG-01ag: START_STOCKS lives in src/data/const.js
