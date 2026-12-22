@@ -117,6 +117,10 @@ Off by default: the Items button on the title sets how often they fall. Stand be
 ### Menus and settings
 Title screen: pick your fighter, the CPU's fighter, CPU level (Easy / Normal / Hard), blood on/off, sound on/off. Settings are remembered. Matches start with a 3-2-1 countdown. Pause with Esc or the II button. After a match you get Rematch or Menu.
 
+**Set up:** the Set up button on the title opens the character screen. Tap a slot, then a fighter; each slot has its outfit, person or CPU, CPU level and team. From there you get to the stages (with Random and your own list for it) and to the rules: stocks, points or stamina, time limit, sudden death, damage and launch factors, handicap, which items fall and how often. Five ready-made sets (Standard, Competitive, Casual, 2-minute, Stamina) and up to five of your own. Arrow keys and pads work on every screen; further pads join with Start.
+
+**After the match** the winner poses (hold A or B at the end for another pose) beside a table with everybody's KOs, falls, damage, longest combo, L-cancels and techs.
+
 **Three or four fighters:** the Fighters button on the title goes 2, 3, 4; the extra ones are CPUs. Everybody has a shape over the head and in the damage plates (circle, square, triangle, diamond), so nobody has to tell colours apart. Whoever loses the last stock is out, the last one standing wins, and a thrown body knocks over anyone it flies into.
 
 CPU levels change aggression, shielding, how often it grabs, how often it techs (Easy ~15%, Hard ~90%), whether it misses recoveries (Easy sometimes does), and whether it DIs (Hard).
