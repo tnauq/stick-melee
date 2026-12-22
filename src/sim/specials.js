@@ -109,6 +109,9 @@ export const SPECIALS = {
     p.vx *= 0.9; if (!p.onGround) p.vy = Math.min(p.vy, 6); p.sp.tilt = f < 226 ? p.facing * -(Math.min(74, Math.max(0, f - 2) * 7) + Math.sin(f * 0.05) * 3) : p.sp.tilt * 0.8;
   }, onLand() { return true; } },
 
+  // ---- items (M2-ITM-09) ----
+  slingshot: { onFrame(p, f, m, S) { if (f === m.startup + 1) S.fireSling(p, m.shot); } },
+
   // ---- Volt (M2-FTR-VOLT) ----
   // A thrown dart. On the ground it makes the target flinch; in the air it is thinner and faster and only does damage. B again = the next one, sooner.
   dart: { onFrame(p, f, m, S) {

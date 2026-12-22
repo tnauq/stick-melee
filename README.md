@@ -93,6 +93,27 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 
 Every move of every fighter, with damage and frames: [MOVES.md](MOVES.md).
 
+### Items
+Off by default: the Items button on the title sets how often they fall. Stand beside one and press A to pick it up, press A again to throw it (with a direction; flick for a hard throw). Food, the heart, the mixtape and the cups work as soon as you walk into them. The bat, the neon tube, the fan and the slingshot are used with A and thrown with Z (S + A on a phone).
+
+| Item | What it does |
+|---|---|
+| Capsule | Opens where it lands: one item, now and then a bang |
+| Arcade cabinet | Heavy. Break it open (15 % of attacks, or a hard throw) for 1 to 3 items; one in 12 explodes |
+| Bat | Its forward smash takes half a second to swing and ends the stock early |
+| Neon tube | A sword that gets longer the harder you swing |
+| Paper fan | The fastest and weakest swing there is; eats shields, four hits at a time |
+| Boombox | Explodes when it hits something. Left alone for 6 seconds it gets up and walks |
+| Disco ball | A mine: lands, arms for a second, goes off when anybody comes close |
+| Slingshot | 12 pebbles that fly in an arc |
+| Skateboard | Slides along the ground and runs people over; land on it to stop it |
+| Record | Flies dead level through everyone |
+| Rice ball, burger, ramen, heart | Heal 5, 10, 15 and 100 % |
+| Mixtape | Bounces around; touch it for 10 seconds of not caring who hits you |
+| XXL soda, espresso | Make you 1.5 or 0.6 times your size for 15 seconds; the other cup undoes it |
+| Feather | Three extra air jumps while you hold it |
+| Capsule-machine ball | Lets out a creature on your side: a fire-spitting plush dragon, a pinball, a freezing cloud or a music box that sends everyone near it to sleep |
+
 ### Menus and settings
 Title screen: pick your fighter, the CPU's fighter, CPU level (Easy / Normal / Hard), blood on/off, sound on/off. Settings are remembered. Matches start with a 3-2-1 countdown. Pause with Esc or the II button. After a match you get Rematch or Menu.
 

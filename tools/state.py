@@ -145,7 +145,7 @@ new_prop_rejects = sorted(sh("git", "diff", "--name-only", "--diff-filter=A", rn
 # --- roadmap counts ----------------------------------------------------------------------------
 counts, iid = {}, None
 for l in read("ROADMAP.md").splitlines():
-    mm = re.match(r"^### ((?:M\d|P)-\S+)", l)
+    mm = re.match(r"^#{3,4} ((?:M\d|P)-\S+)", l)
     if mm:
         iid = mm.group(1)
         continue

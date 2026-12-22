@@ -171,7 +171,7 @@ import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
 import { TRAINING_PCTS, TRAINING_SPEEDS, TRAINING_RECOVER, TRAINING_OOS, TRAINING_DI, TRAINING_TECH } from './src/data/training.js';
 import { CPU_LEVELS, CPU_DD, DD_MIN, DD_COOL, CPU_ANCHORS, CPU_LEVELS10, CPU_HOG, HOG_DRIFT, CPU_DTCOMBO, DTC_LO, DTC_HI, DTC_RANGE } from './src/data/cpu.js';
-import { CPU_EYE, CPU_COMBO, CPU_OUT, CPU_READ, CPU_PRESS, CPU_GROUND, CPU_AIR } from './src/data/cpu-picks.js';
+import { CPU_EYE, CPU_COMBO, CPU_OUT, CPU_READ, CPU_FETCH, FETCH_X, CPU_PRESS, CPU_GROUND, CPU_AIR } from './src/data/cpu-picks.js';
 import { driftPath, firstHit, pickScore } from './src/sim/cpu-picks.js';
 import { RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES, ACTIONS } from './src/data/actions.js';
 import { AIR_LANDING_LAG, AC_EARLY, THROWS } from './src/data/moves.js';
@@ -185,6 +185,7 @@ import { HITBOXES } from './src/data/hitboxes.js';
 import { attacks } from './src/data/attacks.js';
 import { STAGES } from './src/data/stages.js';
 import { ITEM_FREQ, ITEM_TYPES } from './src/data/items.js';
+import { ITEM_KINDS, ITEM_WEIGHT, ITEM_CONTAINERS, ITEM_BOOM, ITEM_SIZE, ITEM_LOOT_MAX, PEBBLE, FAN_LIMIT } from './src/data/item-kinds.js';
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const msgEl = document.getElementById('msg');
@@ -325,7 +326,8 @@ function activeHitboxes(p) {
   moveBoxes(p).forEach((h, k) => {   // M2-ENG-02: k = the circle's index in moveBoxes(p); a circle with `frames` is live only on those
     if (!boxLive(h, fr)) return;
     const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : h.joint === 'foot2' ? feetWorld(p)[1] : h.joint === 'head' ? headWorld(p) : h.joint === 'weapon' ? weaponAt(p, h.at) : { x: p.x, y: p.y };
-    list.push({ x: o.x + (h.dx || 0) * p.facing, y: o.y + (h.dy || 0), r: h.r, k });
+    const z = (p.s && p.s.scale) || 1, at = z === 1 ? { x: o.x + (h.dx || 0) * p.facing, y: o.y + (h.dy || 0) } : h.joint === 'body' ? sized(p, { x: p.x + (h.dx || 0) * p.facing, y: p.y + (h.dy || 0) }) : { x: o.x + (h.dx || 0) * p.facing * z, y: o.y + (h.dy || 0) * z };
+    list.push({ x: at.x, y: at.y, r: h.r * z, k });
   });
   if (p.hbPrev && p.hbPrev.type === p.attackType && p.hbPrev.frame === p.attackFrame - 1 && p.hbPrev.list) {
     list.forEach(h => { const q = p.hbPrev.list.find(o => o.k === h.k); if (q) { h.px = q.x; h.py = q.y; } });
@@ -614,24 +616,27 @@ function updateLegs(p) {
   updateTrail(p);
 }
 
+// M2-ITM-14: a body of another size (kit stat `scale`): every point of it is moved about the feet, every radius grows with it.
+function sized(p, q) { const k = p.s && p.s.scale; return k && k !== 1 ? { x: p.x + (q.x - p.x) * k, y: p.y + 40 + (q.y - p.y - 40) * k } : q; }   // (exact name)
 // M2-FTR-PUFF: a round fighter's body circle in the world: { x, y, r, sq (1 = round, less = squashed by a crouch), th (lean) }; limbs turn around its centre.
 function ballBody(p) { const b = p.s.ball, drop = p.leg ? p.leg.drop : 0, sq = Math.max(0.7, Math.min(1.12, 1 - drop * 0.013)); return { x: p.x, y: p.y + b.y + drop * 0.3 + b.r * (1 - sq) * 0.8, r: b.r, sq, th: bodyPose(p).tilt * Math.PI / 180 }; }   // (exact name)
 function ballPoint(p, x, y, k) { const B = ballBody(p), e = ballEnd(p.s.ball, x, y, k), lx = e.x * p.facing, c = Math.cos(B.th), s = Math.sin(B.th); return { x: B.x + lx * c - e.y * s, y: B.y + lx * s + e.y * c }; }   // (exact name)
 // World position of the near hand.
 function handWorld(p) {
-  if (p.s && p.s.ball) { const a = p.arm || { nS: 15, nE: 30 }, j = armJoints(a.nS, a.nE); return ballPoint(p, j.hx, j.hy, p.s.ball.arm); }
+  if (p.s && p.s.ball) { const a = p.arm || { nS: 15, nE: 30 }, j = armJoints(a.nS, a.nE); return sized(p, ballPoint(p, j.hx, j.hy, p.s.ball.arm)); }
   const bp = bodyPose(p), arm = p.arm || { nS: 15, nE: 30 }, drop = p.leg ? p.leg.drop : 0;
   const j = armJoints(arm.nS, arm.nE), sy = bp.headY + 28;
   const lx = j.hx * p.facing, ly = sy + j.hy, th = bp.tilt * Math.PI / 180;
-  return { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + drop + lx * Math.sin(th) + ly * Math.cos(th) };
+  return sized(p, { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + drop + lx * Math.sin(th) + ly * Math.cos(th) });
 }
 
 // M2-ENG-09: the held weapon in the world, from its butt (x0, y0) to its tip (x1, y1); kit.weapon = { len, grip (where the hand holds it, 0 = the butt), rest, style }.
+function weaponAngle(p) { const arm = p.arm || { nS: 15, nE: 30 }, j = armJoints(arm.nS, arm.nE), b = p.s && p.s.ball; return (b ? Math.atan2(j.hx, j.hy) : Math.atan2(j.hx - j.ex, j.hy - j.ey)) + (p.wa || 0) * Math.PI / 180; }   // (exact name): along the forearm (a round fighter: along the arm), plus the pose's turn
+function weaponLen(p) { const m = p.attackFrame > 0 ? ownMove(p) : null; return p.s.weapon.len * ((m && m.len) || 1); }   // M2-ITM-05: a move may lengthen the weapon (`len`)
 function weaponLine(p) {   // (exact name)
   const W = p.s && p.s.weapon; if (!W) return null;
-  const bp = bodyPose(p), arm = p.arm || { nS: 15, nE: 30 }, drop = p.leg ? p.leg.drop : 0, j = armJoints(arm.nS, arm.nE), sy = bp.headY + 28, th = bp.tilt * Math.PI / 180, c = Math.cos(th), s = Math.sin(th);
-  const a = Math.atan2(j.hx - j.ex, j.hy - j.ey) + (p.wa || 0) * Math.PI / 180, g = W.grip || 0, at = k => { const lx = (j.hx + Math.sin(a) * k) * p.facing, ly = sy + j.hy + Math.cos(a) * k; return [p.x + lx * c - ly * s, p.y + drop + lx * s + ly * c]; };
-  const A = at(-g * W.len), B = at((1 - g) * W.len); return { x0: A[0], y0: A[1], x1: B[0], y1: B[1] };
+  const H = handWorld(p), a = weaponAngle(p), th = bodyPose(p).tilt * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), lx = Math.sin(a) * p.facing, ly = Math.cos(a), dx = lx * c - ly * s, dy = lx * s + ly * c, L = weaponLen(p) * (p.s.scale || 1), g = W.grip || 0;
+  return { x0: H.x - dx * g * L, y0: H.y - dy * g * L, x1: H.x + dx * (1 - g) * L, y1: H.y + dy * (1 - g) * L };
 }
 function weaponAt(p, k) { const L = weaponLine(p); return L ? { x: L.x0 + (L.x1 - L.x0) * k, y: L.y0 + (L.y1 - L.y0) * k } : handWorld(p); }
 // Swing trail: the hand's path during a move's swing. A moves leave a white trail, B moves a pink one.
@@ -677,11 +682,11 @@ function drawLeg(H, K, color, joints) {
 
 // World positions of both feet (used by tests).
 function feetWorld(p) {
-  if (p.s && p.s.ball) return [[p.leg.nH, p.leg.nK], [p.leg.fH, p.leg.fK]].map(([H, K]) => { const j = legJoints(H, K); return ballPoint(p, j.fx, j.fy, p.s.ball.leg); });
+  if (p.s && p.s.ball) return [[p.leg.nH, p.leg.nK], [p.leg.fH, p.leg.fK]].map(([H, K]) => { const j = legJoints(H, K); return sized(p, ballPoint(p, j.fx, j.fy, p.s.ball.leg)); });
   const bp = bodyPose(p), leg = p.leg, th = bp.tilt * Math.PI / 180;
   return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K]) => {
     const j = legJoints(H, K); const lx = j.fx * p.facing, ly = j.fy;
-    return { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + leg.drop + lx * Math.sin(th) + ly * Math.cos(th) };
+    return sized(p, { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + leg.drop + lx * Math.sin(th) + ly * Math.cos(th) });
   });
 }
 
@@ -691,11 +696,14 @@ function footWorld(p) { return feetWorld(p)[0]; }
 function headWorld(p) { const c = hurtCapsule(p); return { x: c.x2, y: c.y2 }; }   // M2-ENG-02
 // Capsule from the feet midpoint (x1, y1) to the head centre (x2, y2), radius 14. Follows crouch / slide (leg.drop) and body tilt.
 function hurtCapsule(p) {
+  const c = bodyCapsule(p), k = p.s && p.s.scale; if (!k || k === 1) return c; const a = sized(p, { x: c.x1, y: c.y1 }), b = sized(p, { x: c.x2, y: c.y2 }); return { x1: c.feet ? c.x1 : a.x, y1: c.feet ? c.y1 : a.y, x2: b.x, y2: b.y, r: c.r * k };
+}
+function bodyCapsule(p) {   // the capsule at normal size (feetWorld is sized already: `feet`)
   if (p.s && p.s.ball) { const B = ballBody(p); return { x1: B.x, y1: B.y + 4, x2: B.x, y2: B.y - 4, r: (B.r - 3) * (B.sq < 1 ? B.sq : 1) }; }   // M2-FTR-PUFF: the circle itself
   const bp = bodyPose(p), th = bp.tilt * Math.PI / 180, drop = p.leg ? p.leg.drop : 0;
   const ft = p.leg ? feetWorld(p) : [{ x: p.x, y: p.y + 40 }, { x: p.x, y: p.y + 40 }];
-  return { x1: (ft[0].x + ft[1].x) / 2, y1: (ft[0].y + ft[1].y) / 2,
-           x2: p.x - bp.headY * Math.sin(th), y2: p.y + drop + bp.headY * Math.cos(th), r: 14 };
+  const o = { x1: (ft[0].x + ft[1].x) / 2, y1: (ft[0].y + ft[1].y) / 2,
+           x2: p.x - bp.headY * Math.sin(th), y2: p.y + drop + bp.headY * Math.cos(th), r: 14 }; if (p.s && p.s.scale) o.feet = true; return o;
 }
 function circleHitsCapsule(cx, cy, cr, c) {
   const dx = c.x2 - c.x1, dy = c.y2 - c.y1, L2 = dx * dx + dy * dy || 1;
@@ -838,7 +846,11 @@ function altOf(p) { return (p.s && p.s.alts && p.s.alts[p.alt || 0]) || {}; }   
 function bodyColor(p) { return altOf(p).body || p.color; }   // (exact name)
 function pickAlts(k1, a1, k2, a2) { const n = ((FIGHTERS[k2] || {}).alts || []).length || 1; if (k1 === k2 && a1 > 0 && a1 === a2) a2 = a2 + 1 < n ? a2 + 1 : 1; return [a1, a2]; }   // (exact name): the same fighter never wears the same outfit twice; outfit 0 is each player's own colour
 function drawMarker(p) { const y = p.y - (p.s.ball ? 42 : 82) + Math.sin(p.animT * 0.08) * 2; ctx.save(); ctx.fillStyle = p.color; ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(p.x - 7, y - 9); ctx.lineTo(p.x + 7, y - 9); ctx.lineTo(p.x, y); ctx.closePath(); ctx.stroke(); ctx.fill(); ctx.restore(); }   // whose fighter it is, above the head
-function drawStick(p) {
+function drawStick(p) {   // M2-ITM-14: another size is drawn about the feet
+  const k = p.s && p.s.scale; if (!k || k === 1) { drawBody(p); return; }
+  ctx.save(); ctx.translate(p.x, p.y + 40); ctx.scale(k, k); ctx.translate(-p.x, -p.y - 40); drawBody(p); ctx.restore();
+}
+function drawBody(p) {
 
   const t = p.animT;
   const hurt = p.hitstun > 0;
@@ -856,7 +868,7 @@ function drawStick(p) {
   if (FL.star && !(p.invincible > 0)) FL.star = false; const star = FL.star && !white;
   const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
   const pal = palette(star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : bodyColor(p)), alt = altOf(p), cl = clothOf(alt.cloth), nA = armJoints(arm.nS, arm.nE), fA = armJoints(arm.fS, arm.fE), nL = legJoints(leg.nH, leg.nK), fL = legJoints(leg.fH, leg.fK);
-  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: Math.atan2(nA.hx - nA.ex, nA.hy - nA.ey) + (p.wa || 0) * Math.PI / 180, len: p.s.weapon.len, grip: p.s.weapon.grip || 0, style: p.s.weapon.style } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette };
+  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: p.s.weapon.grip || 0, style: p.s.weapon.style } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette };
   if (!silhouette && !lowQuality()) FL.ghosts.forEach((g, k) => { const n = FL.ghosts.length; if (k % 2) return; ctx.save(); ctx.globalAlpha = 0.07 + 0.26 * k / n; const gc = Math.cos(g.tilt * Math.PI / 180), gs = Math.sin(g.tilt * Math.PI / 180); ctx.transform(gc * g.facing, gs * g.facing, -gs, gc, g.x, g.y + g.drop); drawFighter(ctx, Object.assign({}, F, { headY: BB ? headY : g.headY, shoulderY: g.headY + 28, nArm: g.nA, fArm: g.fA, nLeg: g.nL, fLeg: g.fL, weapon: null, sil: p.color })); ctx.restore(); });
   ctx.save();
   if (isIntangible(p) || (p.invincible > 0 && !star)) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
@@ -885,6 +897,7 @@ function drawStick(p) {
   }
   ctx.restore();
 
+  if (star && !silhouette) { ctx.save(); ctx.lineJoin = 'round'; for (let i = 0; i < 6; i++) { const g = t * 0.09 + i * Math.PI / 3, x = p.x + Math.cos(g) * 40, y = p.y - 14 + Math.sin(g) * 50, r = 6 + 2 * Math.sin(t * 0.3 + i); ctx.beginPath(); for (let k = 0; k < 8; k++) { const q = k % 2 ? r * 0.36 : r, u = k * Math.PI / 4 + t * 0.05; ctx.lineTo(x + Math.cos(u) * q, y + Math.sin(u) * q); } ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = '#fffde0'; ctx.fill(); } ctx.restore(); }   // M2-ITM-13: a ring of stars, so invincibility does not depend on seeing colours
   if (alt.body && !silhouette && !p.action) drawMarker(p);
   // Shield bubble (world space, not rotated): shrinks and reddens as shield HP drops
   if (p.shielding || p.shieldStun > 0) {
@@ -1039,9 +1052,9 @@ function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after t
     if (q.x + q.r <= s.x || q.x - q.r >= s.x + s.w) continue;
     const sy = surfaceY(s, q.x), above = py + q.r <= sy + 0.01 && q.y + q.r > sy;   // crossed the top surface this update (M2-STG-08d: +0.01 tolerance for slope carry)
     if (s.soft) { if (!above || q.ground === 'destroy') continue; }   // soft platforms catch only 'stop' / 'bounce', from above
-    else if (!above) { if (q.y + q.r > s.y && q.y - q.r < s.y + s.depth) return false; continue; }   // the main body's side or underside
+    else if (!above) { if (q.y + q.r > s.y && q.y - q.r < s.y + s.depth) { if (q.ground !== 'slide') return false; q.slide = -q.slide; q.vx = -q.vx; q.x += q.vx * 2; } continue; }   // M2-ITM-10: a sliding item bounces off a wall   // the main body's side or underside
     if (q.ground === 'destroy') return false;
-    q.y = sy - q.r; if (q.ground === 'stop') { q.vx = 0; q.vy = 0; q.rest = true; } else q.vy = -q.vy * PROJ_BOUNCE;
+    q.y = sy - q.r; if (q.ground === 'slide') { q.vy = 0; q.vx = q.slide; } else if (q.ground === 'stop') { q.vx = 0; q.vy = 0; q.rest = true; } else q.vy = -q.vy * PROJ_BOUNCE;
   }
   return true;
 }
@@ -1085,11 +1098,12 @@ function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of d
 function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits the first other player its circle touches, then is destroyed
   projectiles = projectiles.filter(q => {
     for (const op of players) {
-      if (op.id === q.owner || q.hit.includes(op.id) || op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
+      if ((op.id === q.owner && !(q.any && q.age > 24)) || q.hit.includes(op.id) || op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
       if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
       if (q.item && ITEM_TYPES[q.item].blast) { itemBlast(q.x, q.y, q.owner, ITEM_TYPES[q.item]); return false; }
       queueHit(projHitter(q), op, q.dmg, q.bkb, q.angle, q.kbg, q.flinch === false ? { noFlinch: true } : {});
+      { const K = q.item && ITEM_KINDS[q.item]; if (K && (K.critters || (K.open && (!K.hp || q.hard)))) { openItem(q.item, q.x, q.y, q.owner); return false; } }   // M2-ITM-02 / 03 / 17: contact opens it
       if (q.pierce) { q.hit.push(op.id); continue; }   // M2-ENG-03e: a piercing projectile flies on and never touches this player again
       return false;
     }
@@ -1102,17 +1116,63 @@ function throwItem(p, inp) {   // M2-ITM-00c (exact name): the held item leaves 
   const it = heldItem(p); if (!it) return; const T = ITEM_TYPES[it.type];
   if (!inp.up && !inp.down && inp.move && Math.sign(inp.move) === -p.facing) p.facing = -p.facing;
   const v = ITEM_THROW[inp.up ? 'up' : inp.down ? 'down' : 'fwd'][inp.smashFlick ? 1 : 0];
-  items = items.filter(o => o !== it);
+  items = items.filter(o => o !== it); const K = ITEM_KINDS[it.type] || {};
   const k = T.speed || 1, o = { x: it.x, y: it.y, vx: v[0] * p.facing * k, vy: v[1] * k, g: ITEM_GRAV, life: 600, r: T.r, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, angle: 361, ground: 'stop' };
   if (T.slice) Object.assign(o, { vx: inp.up || inp.down ? 0 : (inp.smashFlick ? 17 : 12) * p.facing, vy: inp.up ? -13 : inp.down ? 13 : 0, g: 0, life: 62, pierce: true, ground: 'destroy' });
-  const q = spawnProjectile(p, o); if (q) q.item = it.type;
+  if (K.slide) Object.assign(o, { ground: 'slide', life: 360, slide: (inp.smashFlick ? 1.25 : 1) * K.slide * p.facing });   // M2-ITM-10
+  const q = spawnProjectile(p, o); if (q) { q.item = it.type; if (inp.smashFlick) q.hard = true; if (K.slide) { q.slide = o.slide; q.age = 0; q.any = true; q.pierce = true; } for (const f of ['n', 'hp']) if (it[f] !== undefined) q[f] = it[f]; }
+}
+// ---- Items, part 2 (ROADMAP M2-ITM-02 .. 17): what a type does besides being thrown is data in src/data/item-kinds.js (ITEM_KINDS) ----
+function holdsTool(p) { const h = heldItem(p), K = h && ITEM_KINDS[h.type]; return K && K.tool && (!K.shots || h.n > 0) ? K.tool : null; }   // (exact name): the tool p's A moves use; an empty slingshot is just something to throw
+function syncTools() { players.forEach(p => { const k = holdsTool(p), o = (p.overs || []).find(q => q.id === 'tool'); if (o && o.use !== 'tool:' + k) dropOverride(p, 'tool'); if (k && (!o || o.use !== 'tool:' + k)) addOverride(p, { id: 'tool', use: 'tool:' + k }); }); }   // (exact name): the held tool's moves are on exactly while it is held
+function drawnItem(loot) {   // (exact name): the type of the next item, by weight, one draw of itemRng; loot = out of a container, so no container
+  const K = Object.keys(ITEM_TYPES).filter(k => !loot || !ITEM_CONTAINERS.includes(k)), W = K.map(k => ITEM_WEIGHT[k] === undefined ? 1 : ITEM_WEIGHT[k]); let d = itemRng() * W.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < K.length; i++) { d -= W[i]; if (d < 0) return K[i]; } return K[0];
+}
+function openItem(type, x, y, owner) {   // (exact name): a container opens: loot, a creature, or a bang; returns which
+  const K = ITEM_KINDS[type]; if (K.boom && itemRng() * K.boom < 1) { itemBlast(x, y, owner, ITEM_BOOM); return 'boom'; }
+  emit('fx', 'ring', x, y, { dur: 16, color: '#ffd23f', r: 46 }); emit('sfx', 'twinkle');
+  if (K.critters) { const c = spawnItem(K.critters[Math.floor(itemRng() * K.critters.length)], x, y - 6, true); if (c) { c.live = { owner }; c.age = 0; c.vy = -5; } return 'critter'; }
+  const n = 1 + Math.floor(itemRng() * K.open); for (let i = 0; i < n; i++) { const it = spawnItem(drawnItem(true), x + (i - (n - 1) / 2) * 18, y - 12, true); if (it) { it.vy = -5; it.vx = (i - (n - 1) / 2) * 1.7; } } return 'loot';
+}
+function fireSling(p, dir) {   // (exact name) M2-ITM-09: one pebble: an arc, not a line
+  const it = heldItem(p); if (!it || !(it.n > 0)) return; it.n--; const P = PEBBLE, up = dir === 'up', d = (dir === 'back' ? -1 : 1) * p.facing;
+  spawnProjectile(p, { x: p.x + d * (up ? 8 : 26), y: p.y - (up ? 56 : 22), vx: (up ? P.up[0] : P.vx) * d, vy: up ? P.up[1] : P.vy, g: P.g, life: P.life, r: P.r, dmg: P.dmg, bkb: P.bkb, kbg: P.kbg, kind: 'pebble' }); emit('sfx', 'throw');
+}
+function stepSlides() {   // (exact name) M2-ITM-10: a sliding skateboard hits the same body again after half a second; a fighter that lands on it stops it
+  projectiles = projectiles.filter(q => { if (!q.any) return true; if (++q.age % 30 === 0) q.hit = [];
+    const p = players.find(o => o.stocks > 0 && !o.onGround && o.vy + o.kbVy > 0 && Math.abs(o.x - q.x) < 20 && o.y + 40 > q.y - q.r - 12 && o.y + 40 < q.y + 4); if (!p || q.age < 8) return true;
+    p.vy = -7; p.fastFalling = false; emit('fx', 'ring', q.x, q.y, { dur: 10, color: '#fff', r: 24 }); emit('sfx', 'land'); const it = spawnItem(q.item, q.x, q.y, true); if (it) it.state = 'ground'; return false; });
+}
+function touchItems() {   // (exact name): items that work on whoever walks into them
+  items.filter(it => it.holder < 0 && (ITEM_KINDS[it.type] || {}).touch && it.timer > 12).forEach(it => { const p = players.find(q => q.stocks > 0 && !(q.action && q.action.type === 'respawn') && circleHitsCapsule(it.x, it.y, it.r || ITEM_TYPES[it.type].r, hurtCapsule(q))); if (p && items.includes(it)) useItem(p, it); });
+}
+function hitItems() {   // (exact name) M2-ITM-02: attacks wear a crate down
+  players.forEach(p => { const S = p.hitSnap; if (!S) return; items.filter(it => it.holder < 0 && it.hp !== undefined).forEach(it => { const i = S.list.findIndex(h => Math.hypot(h.x - it.x, h.y - Math.max(it.y - 28, Math.min(it.y, h.y))) < h.r + ITEM_TYPES[it.type].r), key = 'item' + it.born; if (i < 0 || (p.hitLog && p.hitLog[key])) return;
+    p.hitLog = Object.assign(p.hitLog || {}, { [key]: true }); it.hp -= S.ahs[i].dmg; emit('fx', 'clank', it.x, it.y); emit('sfx', 'block'); if (it.hp <= 0) { items = items.filter(o => o !== it); openItem(it.type, it.x, it.y, p.id); } else { it.vy = -3; it.vx = p.facing * 1.5; } }); });
+}
+function walkItem(it, K) {   // (exact name) M2-ITM-07: a boombox left alone gets up and walks; true = it went off
+  if (it.state !== 'ground' && !it.walk) return false; it.idle = (it.idle || 0) + 1; if (it.idle < K.walk) return false; const T = ITEM_TYPES[it.type], bang = () => { items = items.filter(o => o !== it); itemBlast(it.x, it.y, -1, T); return true; };
+  if (!it.walk) { const t = players.filter(q => q.stocks > 0).sort((a, b) => Math.abs(a.x - it.x) - Math.abs(b.x - it.x))[0]; it.walk = t && t.x < it.x ? -1 : 1; emit('sfx', 'horn'); }
+  if (it.idle > K.walk + K.fuse || players.some(q => q.stocks > 0 && !isIntangible(q) && circleHitsCapsule(it.x, it.y, T.r + 2, hurtCapsule(q)))) return bang();
+  const s = platforms.find(q => it.x >= q.x && it.x <= q.x + q.w && Math.abs(it.y + T.r - surfaceY(q, it.x)) < 3); if (s && (it.x + it.walk * 14 < s.x || it.x + it.walk * 14 > s.x + s.w)) it.walk = -it.walk; it.vx = it.walk * 1.4; return false;
+}
+function stepCritter(it) {   // (exact name) M2-ITM-17: one update of a creature; what it does depends only on its age and on where everybody is; its owner is never a target
+  const K = ITEM_KINDS[it.type], T = ITEM_TYPES[it.type]; if (!it.live) it.live = { owner: -1 }; const own = it.live.owner; it.age = (it.age || 0) + 1; if (it.age > K.life) { emit('fx', 'ring', it.x, it.y, { dur: 14, color: '#fff', r: 30 }); return false; }
+  const foes = players.filter(q => q.id !== own && q.stocks > 0 && !isIntangible(q) && !(q.action && q.action.type === 'respawn')).sort((a, b) => Math.hypot(a.x - it.x, a.y - it.y) - Math.hypot(b.x - it.x, b.y - it.y)), t = foes[0], hit = (q, o = {}) => queueHit(projHitter({ owner: own, x: it.x, y: it.y, vx: q.x - it.x || 1 }), q, T.dmg, T.bkb, o.angle === undefined ? 361 : o.angle, T.kbg, o.effect ? { effect: o.effect } : {}), near = r => foes.filter(q => circleHitsCapsule(it.x, it.y, r, hurtCapsule(q)));
+  if (K.critter === 'spit') { if (t && it.age % 48 === 24 && Math.abs(t.x - it.x) < 560) { const d = Math.sign(t.x - it.x) || 1; it.face = d; spawnProjectile({ id: own }, { x: it.x + d * 18, y: it.y - 4, vx: d * 6, vy: Math.max(-2.4, Math.min(2.4, (t.y - 10 - it.y) / Math.max(60, Math.abs(t.x - it.x)) * 6)), g: 0, life: 84, r: 9, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, kind: 'flame' }); emit('sfx', 'throw'); } }
+  else if (K.critter === 'bounce') { if (!it.vx) it.vx = t && t.x < it.x ? -5 : 5; const m = platforms[0]; if (it.x < m.x + 16) it.vx = 5; else if (it.x > m.x + m.w - 16) it.vx = -5; it.cd = Math.max(0, (it.cd || 0) - 1); const q = !it.cd && near(T.r)[0]; if (q) { hit(q); it.cd = 36; it.vx = -it.vx; } }
+  else if (K.critter === 'freeze') { it.vy = 0; if (t) { const d = Math.hypot(t.x - it.x, t.y - 12 - it.y) || 1; it.x += (t.x - it.x) / d * 1.7; it.y += (t.y - 12 - it.y) / d * 1.7; } const q = near(T.r - 4)[0]; if (q) { hit(q, { effect: 'freeze' }); emit('fx', 'ring', it.x, it.y, { dur: 16, color: '#bff4ff', r: 44 }); return false; } }
+  else if (K.critter === 'sleep' && it.age % 90 === 45) { emit('fx', 'ring', it.x, it.y, { dur: 22, color: '#d9b8ff', r: 96 }); emit('sfx', 'heal'); near(90).filter(q => q.onGround).forEach(q => hit(q, { effect: 'sleep', angle: 90 })); }
+  return true;
 }
 function heldItem(p) { return items.find(it => it.holder === p.id) || null; }   // M2-ITM-00b (exact name): the item p holds, else null
 // M2-ENG-01r: ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV and ITEM_FALL live in src/data/items.js
 let items = [], itemRng = mulberry32(3), itemLastF = 0;   // M2-ITM-00a (exact names): live items (sim state); their own seeded stream, reset by restartMatch; M2-ITM-00h: last spawn frame
-function spawnItem(type, x, y) {   // M2-ITM-00a (exact name): a new free item at (x, y); null when ITEM_MAX are out or the type is unknown
-  if (items.length >= ITEM_MAX || !ITEM_TYPES[type]) return null;
-  const it = { type, x, y, vx: 0, vy: 0, holder: -1, state: 'air', timer: 0 }; items.push(it); return it;
+function spawnItem(type, x, y, loot) {   // M2-ITM-00a (exact name): a new free item at (x, y); null when ITEM_MAX are out (loot from a container: ITEM_LOOT_MAX) or the type is unknown
+  if (items.length >= (loot ? ITEM_LOOT_MAX : ITEM_MAX) || !ITEM_TYPES[type]) return null;
+  const it = { type, x, y, vx: 0, vy: 0, holder: -1, state: 'air', timer: 0 }, K = ITEM_KINDS[type] || {}; if (K.shots || K.jumps) it.n = K.shots || K.jumps; if (K.hp) { it.hp = K.hp; it.born = matchFrames + items.length / 10; }
+  items.push(it); return it;
 }
 // The arcade items' effects. An explosion hits everyone near it, the thrower too (a self-hit credits nobody); it is queued with the update's other hits.
 function itemBlast(x, y, owner, T) {
@@ -1120,27 +1180,32 @@ function itemBlast(x, y, owner, T) {
   players.forEach(op => { if (op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(x, y, T.blast, hurtCapsule(op))) return; queueHit(projHitter({ owner: op.id === owner ? -1 : owner, x, y, vx: op.x - x || 1 }), op, T.dmg, T.bkb, 55, T.kbg); });
 }
 function useItem(p, it) {   // ramen and the mixtape work the moment they are picked up; true = used, nothing to hold
-  const T = ITEM_TYPES[it.type]; if (!T.heal && !T.star) return false; items = items.filter(o => o !== it);
+  const T = ITEM_TYPES[it.type]; if (!T.heal && !T.star && !T.size) return false; items = items.filter(o => o !== it);
+  if (T.size) { const o = (p.overs || []).find(q => q.id === 'size'); if (o && o.use !== 'size:' + T.size) dropOverride(p, 'size'); else addOverride(p, { id: 'size', use: 'size:' + T.size, t: ITEM_SIZE[T.size].t }); emit('sfx', T.size === 'big' ? 'horn' : 'twinkle'); emit('use', p.id, it.type); return true; }   // M2-ITM-14 / 15: the other cup sets it right again
   if (T.heal) { p.hp = Math.max(0, p.hp - T.heal); emit('sfx', 'heal'); } else { p.invincible = Math.max(p.invincible || 0, T.star); emit('sfx', 'star'); }
   emit('use', p.id, it.type); return true;
 }
 function stepMines() {   // a landed disco ball arms, then waits for company
-  items.filter(it => it.live).forEach(it => { const T = ITEM_TYPES[it.type]; it.timer = 0; if (++it.fuse < T.arm) return; if (it.fuse === T.arm) emit('sfx', 'twinkle');
+  items.filter(it => it.live && ITEM_TYPES[it.type].mine).forEach(it => { const T = ITEM_TYPES[it.type]; it.timer = 0; if (++it.fuse < T.arm) return; if (it.fuse === T.arm) emit('sfx', 'twinkle');
     if (it.fuse > 1200 || players.some(p => p.stocks > 0 && !isIntangible(p) && circleHitsCapsule(it.x, it.y, T.sense, hurtCapsule(p)))) { items = items.filter(o => o !== it); itemBlast(it.x, it.y, it.live.owner, T); } });
 }
 function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure function of matchFrames and itemRng), then gravity and landing for every free item
-  projectiles = projectiles.filter(q => { if (!q.item || !q.rest) return true; const T = ITEM_TYPES[q.item]; if (T.blast && !T.mine) { itemBlast(q.x, q.y, q.owner, T); return false; } const it = spawnItem(q.item, q.x, q.y); if (it) { it.state = 'ground'; if (T.mine) { it.live = { owner: q.owner }; it.fuse = 0; } } return false; });   // M2-ITM-00c: a thrown item that came to rest is an item again (same update, before the hit pass)
+  stepSlides();
+  projectiles = projectiles.filter(q => { if (!q.item || !q.rest) return true; const T = ITEM_TYPES[q.item], K = ITEM_KINDS[q.item] || {}; if (T.blast && !T.mine) { itemBlast(q.x, q.y, q.owner, T); return false; } if (K.critters || (K.open && (!K.hp || q.hard))) { openItem(q.item, q.x, q.y, q.owner); return false; } const it = spawnItem(q.item, q.x, q.y); if (it) { it.state = 'ground'; for (const f of ['n', 'hp']) if (q[f] !== undefined) it[f] = q[f]; if (T.mine) { it.live = { owner: q.owner }; it.fuse = 0; } } return false; });   // M2-ITM-00c: a thrown item that came to rest is an item again (same update, before the hit pass)
   const every = ITEM_FREQ[settings.items] || 0;
   const due = every > 0 && matchFrames - itemLastF >= every; if (due) itemLastF = matchFrames;   // M2-ITM-00h (exact name itemLastF): a spawn due on a skipped update comes on the next one
-  if (due && items.length + projectiles.filter(q => q.item).length < ITEM_MAX) { const s = platforms[Math.floor(itemRng() * platforms.length)], keys = Object.keys(ITEM_TYPES); spawnItem(keys[Math.floor(itemRng() * keys.length)], s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
-  stepMines();
+  if (due && items.length + projectiles.filter(q => q.item).length < ITEM_MAX) { const s = platforms[Math.floor(itemRng() * platforms.length)], type = drawnItem(); spawnItem(type, s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
+  stepMines(); hitItems(); touchItems();
   const bz = blastZone();
   items = items.filter(it => {
     if (it.holder >= 0) { const h = players[it.holder]; it.x = h.x + h.facing * 14; it.y = h.y - 4; return true; }   // M2-ITM-00b: a held item sits in front of its holder
+    const K = ITEM_KINDS[it.type] || {}; if (K.critter) { it.timer = 0; if (!stepCritter(it)) return false; if (K.critter === 'freeze') return true; } if (K.walk && walkItem(it, K)) return false; if (K.hop && !it.vx) it.vx = K.roll * (it.x < platforms[0].x + platforms[0].w / 2 ? 1 : -1);
     it.timer++; const py = it.y, r = ITEM_TYPES[it.type].r; it.vy = Math.min(ITEM_FALL, it.vy + ITEM_GRAV); it.x += it.vx; it.y += it.vy; it.state = 'air';
-    for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && py + r <= surfaceY(s, it.x) + 0.01 && it.y + r >= surfaceY(s, it.x)) { it.y = surfaceY(s, it.x) - r; it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
+    for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && py + r <= surfaceY(s, it.x) + 0.01 && it.y + r >= surfaceY(s, it.x)) { it.y = surfaceY(s, it.x) - r; if (K.hop || K.critter === 'bounce') { it.vy = -(K.hop || 8.5); break; } it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
+    if (K.hop) { const m = platforms[0]; if (it.x < m.x + 12) it.vx = K.roll; else if (it.x > m.x + m.w - 12) it.vx = -K.roll; }   // the mixtape stays over the stage
     return it.y < bz.bottom && it.timer < ITEM_LIFE; // M2-ITM-00e: despawn
   });
+  syncTools();
 }
 const KO_CREDIT_FRAMES = 480, KO_CREDIT_GROUND = 60;   // M3-STAT-01a (exact): credit lasts 8 s, or until 60 updates grounded and actionable (ROADMAP M3-RULE-08)
 function creditHit(a, v, d) { if (a === v || !a.stats || !v.stats) return; a.stats.dealt += d; v.stats.taken += d; v.lastHitBy = a.id; v.creditT = KO_CREDIT_FRAMES; }   // M3-STAT-01a
@@ -1161,7 +1226,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     else victim.shieldHP -= dmg * (SHIELD_DMG_MULT + 0.2 * shieldLight(victim)) * (opts.shield || 1);   // Melee: blocked hits damage the shield, not your %
     if (victim.shieldHP <= 0) { shieldBreak(victim); return; }
     emit('sfx', 'block');
-    { const sc = shieldCentre(victim); emit('fx', 'ripple', sc.x, sc.y, { r: shieldRadius(victim) }); }   // M3-ART-02a
+    { const sc = sized(victim, shieldCentre(victim)); emit('fx', 'ripple', sc.x, sc.y, { r: shieldRadius(victim) * ((victim.s && victim.s.scale) || 1) }); }   // M3-ART-02a
     const shieldStun = Math.floor((dmg * (1 + 2.18 * shieldLight(victim)) + 4.45) / 2.235);   // M1-DEF-01b: light shields take more shieldstun
     victim.shieldStun = shieldStun;
     victim.hitstop = hitlagFrames(dmg);
@@ -1169,6 +1234,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     const dir = Math.sign(victim.x - attacker.x) || attacker.facing;
     victim.vx += dir * Math.min(10.5, (0.284 + 0.607 * shieldLight(victim)) * dmg + 1.26);
     if (attacker.onGround) attacker.vx -= dir * (0.368 * (1 - shieldLight(victim)) * dmg + 0.105);
+    if (attacker.attackType && (ownMove(attacker) || {}).tool === 'fan') { attacker.fanN = matchFrames - (attacker.fanT || -999) < 45 ? (attacker.fanN || 0) + 1 : 1; attacker.fanT = matchFrames; if (attacker.fanN >= FAN_LIMIT) { attacker.fanN = 0; attacker.vx = -dir * 16; victim.vx += dir * 5; endAttack(attacker); startAction(attacker, 'rebound', { dur: 22 }); } }   // M2-ITM-06: four in a row, then the shield throws the attacker back
     emit('particles', (attacker.x + victim.x)/2, (attacker.y + victim.y)/2 - 20, 6, dir);
     emit('shake', Math.min(6, 2 + Math.floor(dmg / 5)));   // M4-DET-02a: screen shake is presentation
     return;
@@ -1312,7 +1378,7 @@ function pickVariant(p, type) {   // M2-FTR-STICK: an angled tilt / smash: the s
   return y < 0 ? (V.up ? 'up' : null) : V.down ? 'down' : null;
 }
 function specialOf(p) { const m = ownMove(p); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
-const simApi = { emit, spawnProjectile, startAction, endAttack, pink: '#ff4fd8' };   // what a behaviour may call
+const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, pink: '#ff4fd8' };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
@@ -1541,6 +1607,7 @@ function airJumpVel(p) {   // M1-MOV-13: s.airJumpHeights[i] = rise (units) of t
   const i = Math.max(0, Math.min(h.length - 1, p.s.airJumps - p.jumps)), g = p.s.gravity;
   return -(g / 2 + Math.sqrt(g * g / 4 + 2 * g * h[i]));   // rise exactly h under the sim's "vy += g, then y += vy"
 }
+function featherJump(p) { const h = heldItem(p); if (!h || !(ITEM_KINDS[h.type] || {}).jumps || !(h.n > 0) || p.helpless || p.hitstun > 0) return false; h.n--; p.jumps = 1; if (h.n <= 0) items = items.filter(o => o !== h); emit('fx', 'ring', p.x, p.y + 30, { dur: 12, color: '#fff', r: 26 }); return true; }   // (exact name) M2-ITM-16: one of the held feather's jumps, once the fighter's own are gone
 function airJump(p) { p.djRise = true; emit('sfx', 'jump'); p.vy = airJumpVel(p); p.jumps--; p.fastFalling = false; }
 function wallJump(p) {
   emit('sfx', 'jump'); p.vy = p.s.dj; p.vx = p.wallDir * 7; p.kbVx = 0; p.facing = p.wallDir;
@@ -1628,6 +1695,7 @@ function controlPlayer(p, inp) {
   }
   // Dedicated grab (Z). In the air Z is a light neutral-air.
   let jcGrab = false; if (inp.grabPressed && p.onGround && p.jumpsquat > 0 && !attacking && !p.pending) { p.jumpsquat = 0; jcGrab = true; }
+  if (inp.grabPressed && !attacking && !p.pending && p.jumpsquat === 0 && holdsTool(p)) { throwItem(p, inp); return; }   // M2-ITM-04: a tool in hand is used with A and thrown with the grab button
   if (inp.grabPressed && !attacking && !p.pending && p.jumpsquat === 0) {
     if (p.onGround) { startAction(p, !jcGrab && Math.abs(p.vx) >= p.s.dash * 0.7 ? 'dashgrab' : 'grab'); return; }
     startAttack(p, 'nair'); return;
@@ -1650,7 +1718,7 @@ function controlPlayer(p, inp) {
   }
 
   if (inp.attackPressed && p.onGround && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && !heldItem(p)) { const it = items.find(o => o.holder < 0 && !o.live && o.state === 'ground' && Math.abs(o.x - p.x) < ITEM_PICK_R && Math.abs(o.y - (p.y + 40)) < 30); if (it) { if (useItem(p, it)) return; it.holder = p.id; it.state = 'held'; it.timer = 0; it.vx = 0; it.vy = 0; return; } }   // M2-ITM-00b: A beside a ground item picks it up instead of attacking
-  if (inp.attackPressed && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && heldItem(p)) { throwItem(p, inp); return; }   // M2-ITM-00c: A while holding an item throws it (ground or air)
+  if (inp.attackPressed && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && heldItem(p) && !holdsTool(p)) { throwItem(p, inp); return; }   // M2-ITM-00c: A while holding an item throws it (ground or air)
   if (inp.attackPressed && !attacking && !p.pending && !p.shielding && p.jumpsquat === 0 && !heldItem(p)) { const q = projectiles.find(o => o.item && o.owner !== p.id && Math.hypot(o.x - p.x, o.y - (p.y - 10)) < ITEM_CATCH_R); if (q) { projectiles = projectiles.filter(o => o !== q); const it = spawnItem(q.item, p.x, p.y); if (it) { it.holder = p.id; it.state = 'held'; } return; } }   // M2-ITM-00d: A catches another player's thrown item
   // Attack / special press: start deciding light vs heavy. Cancels jumpsquat (up-tilt/up-smash/up-B
   // out of tap-jump) and refunds an air jump done in the last DJ_CANCEL frames (tap-jump up-air).
@@ -1750,7 +1818,7 @@ function controlPlayer(p, inp) {
     }
   } else if (inp.jumpPressed && !p.onGround && p.s.wallJump && p.wallT > 0 && !p.wallJumped && !p.helpless && p.hitstun <= 0 && !attacking && !p.pending) {
     wallJump(p);
-  } else if (inp.jumpPressed && !p.onGround && p.jumps > 0 && !attacking && !p.pending) {
+  } else if (inp.jumpPressed && !p.onGround && (p.jumps > 0 || featherJump(p)) && !attacking && !p.pending) {
     p.djCancel = { t: DJ_CANCEL, vy: p.vy }; airJump(p);
   }
 
@@ -1823,8 +1891,8 @@ function shieldCentre(p) {   // M1-DEF-02a/b: sim bubble centre, tilted by the a
 }
 function shieldPoked(v, h) {   // M1-DEF-02a: the connecting hitbox circle misses the bubble = shield poke
   if (!(v.shielding || v.shieldStun > 0) || !h) return false;
-  const c = shieldCentre(v);
-  return Math.hypot(h.x - c.x, h.y - c.y) > h.r + shieldRadius(v);
+  const c = sized(v, shieldCentre(v));
+  return Math.hypot(h.x - c.x, h.y - c.y) > h.r + shieldRadius(v) * ((v.s && v.s.scale) || 1);
 }
 // M2-ENG-01x: AIR_RELEASE_VX / VY, LCANCEL_WINDOW, TECH_WINDOW and CHARGE_MAX / HOLD / BONUS live in src/data/const.js
 // M2-ENG-01j: AIR_LANDING_LAG, AC_EARLY and THROWS live in src/data/moves.js
@@ -2495,7 +2563,7 @@ function presentEvents() {
     else if (type === 'hudshake') players[args[0]].hudShake = args[1];   // M4-DET-02f
     else if (type === 'hud') players.forEach(q => { const s0 = q.hpShown || 0; if (q.hp <= s0) { q.hpShown = q.hp; q.hpTarget = q.hp; } else { if (q.hpTarget !== q.hp) { q.hpRoll = (q.hp - s0) / 6; q.hpTarget = q.hp; } q.hpShown = Math.min(q.hp, s0 + q.hpRoll); } });   // M4-DET-02f: the HUD percent roll-up
     else if (type === 'flash') { const fm = flashMode(), ok = fm !== 'off' && !(fm === 'reduced' && frame - lastFlashF < 20); if (args[0] === 'screen') screenFlash = ok ? 12 : 0; else if (ok) { impactT = 2; scenery.cut = 4; } if (ok) lastFlashF = frame; }   // M4-DET-02e: full-screen flashes are presentation (M3-A11Y-02a rules)
-    else if (type === 'use') { const q = players[args[0]]; if (args[1] === 'mixtape') flairOf(q).star = true; for (let i = 0; i < 14; i++) particles.push({ x: q.x + (fxRandom() - 0.5) * 30, y: q.y + 20 - fxRandom() * 60, vx: (fxRandom() - 0.5) * 2, vy: -1 - fxRandom() * 2.4, life: 24 + fxRandom() * 16, color: args[1] === 'ramen' ? '#5dff9a' : ['#ffd23f', '#ff4f8b', '#2de2ff'][i % 3] }); }
+    else if (type === 'use') { const q = players[args[0]]; if (args[1] === 'mixtape') flairOf(q).star = true; const food = !!ITEM_TYPES[args[1]].heal; for (let i = 0; i < 14; i++) particles.push({ x: q.x + (fxRandom() - 0.5) * 30, y: q.y + 20 - fxRandom() * 60, vx: (fxRandom() - 0.5) * 2, vy: -1 - fxRandom() * 2.4, life: 24 + fxRandom() * 16, color: food ? '#5dff9a' : ['#ffd23f', '#ff4f8b', '#2de2ff'][i % 3] }); }
     else if (type === 'fx') effects.push(Object.assign({ kind: args[0], x: args[1], y: args[2], t: 0 }, FX_KINDS[args[0]], args[3] || {}));   // M3-ART-02a
   }
 }
@@ -2536,6 +2604,27 @@ function cpuB(inp, k, dir) { cpuStick(inp, k === 's' ? dir : 0, k === 'u' ? -1 :
 function cpuPress(c, inp, mv, dir) {   // (exact name): the stick and button of a move, for one update
   const [x, y, b] = CPU_PRESS[mv], d = /^(fsmash|sspecial)/.test(mv) ? dir : c.facing; if (b === 'c') { inp.cstick = { x: x * d, y }; return; }
   cpuStick(inp, x * d, y); if (b === 'a') inp.attackPressed = true; else inp.specialPressed = true;
+}
+function cpuWants(c, o) {   // (exact name) M2-ITM-18: is a free item worth the walk?
+  const T = ITEM_TYPES[o.type], K = ITEM_KINDS[o.type] || {}; if (o.holder >= 0 || o.live || o.walk || K.critter) return false;
+  if (T.heal) return c.hp > 80 || (c.hp >= T.heal && Math.abs(o.x - c.x) < 70); if (T.size) return T.size === 'big' && !(c.overs || []).some(q => q.use === 'size:big'); return true;   // the espresso only helps somebody else
+}
+function cpuItem(c, t, M, inp) {   // (exact name) M2-ITM-18: what a CPU of level 3 and up does about items; writes only the input and its memory; true = this update is spent on it
+  const lv = cpuLevelNum(); if (lv < 3 || c.ledge || c.action || c.pending || c.jumpsquat > 0 || c.stocks <= 0 || t.stocks <= 0 || c.hitstop > 0 || c.hitstun > 0 || c.attackFrame > 0 || c.shieldStun > 0 || c.helpless) return false;
+  const main = platforms[0], h = heldItem(c), dir = Math.sign(t.x - c.x) || 1, ad = Math.abs(t.x - c.x), dy = Math.abs(t.y - c.y), turn = () => { if (c.facing !== dir && c.onGround) { cpuStick(inp, dir * 0.5, 0); return true; } return false; };
+  const bad = lv >= 5 && c.onGround ? items.find(o => o.holder < 0 && ((o.live && (ITEM_TYPES[o.type].mine || (ITEM_KINDS[o.type].critter && o.live.owner !== c.id && o.type !== 'flamer'))) || o.walk) && Math.abs(o.x - c.x) < 96 && Math.abs(o.y - c.y - 30) < 70) : null;
+  if (bad) { const away = Math.sign(c.x - bad.x) || 1, room = away > 0 ? main.x + main.w - c.x : c.x - main.x; if (room > 50) cpuStick(inp, away, 0); else { cpuStick(inp, -away, 0); inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 2; } return true; }   // mines, walking bombs, somebody else's creature: out of there
+  if (h) {
+    const K = ITEM_KINDS[h.type] || {}, tool = holdsTool(c); if (K.jumps) return false;
+    if (tool === 'sling') { if (ad < 80 || ad > 480 || dy > 70) return false; if (turn()) return true; if (cpuRand(c) < 0.03 * lv) inp.attackPressed = true; return true; }
+    if (tool) { const reach = tool === 'fan' ? 62 : 104; if (!c.onGround || ad > reach || dy > 60) return false; if (turn()) return true; if (cpuRand(c) < 0.03 * lv) { if (tool !== 'fan' && t.hp > 40 && cpuRand(c) < 0.45) inp.cstick = { x: dir, y: 0 }; else { cpuStick(inp, dir * 0.5, 0); inp.attackPressed = true; } } return true; }
+    if (ad < 46 || ad > 430 || dy > 90) return false; if (turn()) return true; if (cpuRand(c) < 0.02 * lv) { cpuStick(inp, dir, 0); inp.smashFlick = ad > 120; inp.attackPressed = true; } return true;   // anything else is thrown at the opponent
+  }
+  if (!c.onGround || (ad < 70 && dy < 60)) return false;   // the fight comes first
+  const o = items.filter(q => cpuWants(c, q) && Math.abs(q.x - c.x) < FETCH_X && q.x > main.x + 14 && q.x < main.x + main.w - 14 && (q.state === 'air' || Math.abs(q.y + ITEM_TYPES[q.type].r - c.y - 40) < 26)).sort((a, b) => Math.abs(a.x - c.x) - Math.abs(b.x - c.x))[0];
+  if (!o) { M.want = null; return false; } if (!M.want || M.want.type !== o.type || Math.abs(M.want.x - o.x) > 60) M.want = { type: o.type, x: o.x, go: cpuRand(c) < CPU_FETCH[lv - 1] }; M.want.x = o.x; if (!M.want.go) return false;
+  const dx = o.x - c.x, touch = (ITEM_KINDS[o.type] || {}).touch; if (Math.abs(dx) > (touch ? 8 : 22)) { cpuStick(inp, Math.sign(dx) * (Math.abs(dx) > 90 ? 1 : 0.5), 0); return true; }
+  if (!touch && o.state === 'ground' && M.frames % 5 === 0) inp.attackPressed = true; return true;
 }
 function cpuThink(c, t) {
   const M = c.cpu || (c.cpu = { shield: false, prevShield: false, jumpHold: 0, holdB: 0, ledgeWait: -1, giveUp: false, delay: [], frames: 0 });
@@ -2696,6 +2785,7 @@ function cpuThink(c, t) {
     if (Math.abs(off) > 10) cpuStick(inp, Math.sign(off) * (Math.abs(off) > 40 ? 1 : 0.5), 0);
     const a = t.action;
     if (view && (view.act === 'ledgegetup' || view.act === 'ledgeroll') && a && a.inv && a.t >= a.inv[1] - 8 && !c.shielding) { cpuStick(inp, 0, 0); inp.cstick = { x: 0, y: 1 }; }   // C-stick down = down-smash; its circles at +-40 cover the getup (34 in) and the roll (90 in) end spots
+  } else if (cpuEnabled && items.length > 0 && !dummy && cpuItem(c, t, M, inp)) {   // M2-ITM-18: this update is about an item
   } else if (cpuEnabled && !c.ledge && c.stocks > 0 && t.stocks > 0 && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless) {
     const dist = t.x - c.x;
     const ad = Math.abs(dist);
@@ -3171,8 +3261,8 @@ function stepFlair(list) {
   if (matchState === 'playing' && settings.hazards === true) { const B = STAGES.craneyard.ball, W = (STAGES[currentStage] || {}).wind; if ((currentStage === 'craneyard' && matchFrames % B.every === B.every - B.dur - CRANE_LEAD) || (W && matchFrames % W.every === W.every - W.dur - 170)) SFX.horn(); }   // the hazard announces itself
   puffs = puffs.filter(q => { q.x += q.vx; q.y += q.vy; q.vx *= 0.92; q.vy = q.vy * 0.92 - 0.03; return ++q.t < q.dur; });
   list.forEach(p => {
-    if (p.stocks <= 0 || !p.arm || !p.leg) return; const F = flairOf(p), h = hurtCapsule(p), th = bodyPose(p).tilt * Math.PI / 180, look = p.s.look, f = p.facing, v = Math.hypot(p.vx, p.vy), k = Math.hypot(p.kbVx || 0, p.kbVy || 0), air = !p.onGround;
-    if (look !== 'square' && look !== 'bolt') { const back = look === 'scarf' ? [-3, 15] : look === 'cape' ? [-5, 21] : [-13, -7], x = h.x2 + (back[0] * Math.cos(th) * f - back[1] * Math.sin(th)), y = h.y2 + back[0] * f * Math.sin(th) + back[1] * Math.cos(th), o = { n: look === 'scarf' ? 9 : 7, len: look === 'scarf' ? 7.5 : look === 'cape' ? 8.4 : 6, dir: f, wind: scenery.wind, t: p.animT }; ribbonStep(F.a, x, y, o); ribbonStep(F.b, x, y + 2, Object.assign({}, o, { n: o.n - 2, t: o.t + 31 })); }
+    if (p.stocks <= 0 || !p.arm || !p.leg) return; const F = flairOf(p), h = p.s.scale ? bodyCapsule(Object.assign({}, p, { s: Object.assign({}, p.s, { scale: 0 }) })) : hurtCapsule(p), th = bodyPose(p).tilt * Math.PI / 180, look = p.s.look, f = p.facing, v = Math.hypot(p.vx, p.vy), k = Math.hypot(p.kbVx || 0, p.kbVy || 0), air = !p.onGround;
+    if (look !== 'square' && look !== 'bolt') { const back = look === 'scarf' ? [-3, 15] : look === 'cape' ? [-5, 21] : look === 'ball' ? [-2, -21] : [-13, -7], x = h.x2 + (back[0] * Math.cos(th) * f - back[1] * Math.sin(th)), y = h.y2 + back[0] * f * Math.sin(th) + back[1] * Math.cos(th), o = { n: look === 'scarf' ? 9 : 7, len: look === 'scarf' ? 7.5 : look === 'cape' ? 8.4 : 6, dir: f, wind: scenery.wind, t: p.animT }; ribbonStep(F.a, x, y, o); ribbonStep(F.b, x, y + 2, Object.assign({}, o, { n: o.n - 2, t: o.t + 31 })); }
     const fast = !p.hitstop && (k > 11 || (look === 'scarf' ? v > 8.5 : v > 12.5) || (p.attackFrame > 0 && (p.attackType === 'sspecial' || p.attackType === 'uspecial')));
     if (fast) { const b = bodyPose(p); F.ghosts.push({ x: p.x, y: p.y, drop: p.leg.drop, tilt: b.tilt, headY: b.headY, facing: f, nA: armJoints(p.arm.nS, p.arm.nE), fA: armJoints(p.arm.fS, p.arm.fE), nL: legJoints(p.leg.nH, p.leg.nK), fL: legJoints(p.leg.fH, p.leg.fK) }); if (F.ghosts.length > 7) F.ghosts.shift(); } else F.ghosts.shift();
     if (lowQuality()) return; const rnd = fxRandom;
@@ -3193,9 +3283,14 @@ function drawAura(p) {   // a charging fighter burns: jagged flames that climb w
   const ch = p.pending && p.pending.charging; if (!ch) return; const k = Math.min(1, p.pending.c / CHARGE_MAX), B = p.pending.kind === 'B', n = 22, R = 30 + 20 * k, t = p.animT;
   ctx.save(); ctx.lineJoin = 'miter'; for (const [s, c, a] of [[1.12, INK, 0.8], [1, B ? SPECIAL_COLOR : '#ff8a1e', 0.85], [0.74, B ? '#ffd6f5' : '#ffe36e', 0.9]]) { ctx.globalAlpha = a * (0.4 + 0.6 * k); ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < n; i++) { const g = i / n * Math.PI * 2, up = Math.max(0, -Math.sin(g)), z = i % 2 ? 0.74 : 1 + (0.18 + 0.75 * up * k) * Math.abs(Math.sin(t * 0.37 + i * 2.4)); ctx.lineTo(p.x + Math.cos(g) * R * 0.82 * z * s, p.y - 14 + Math.sin(g) * R * 1.25 * z * s); } ctx.closePath(); ctx.fill(); } ctx.restore();
 }
+function drawShots() {   // the slingshot's pebbles and the plush dragon's flames
+  projectiles.forEach(q => { if (q.kind === 'pebble') { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.life * 0.4); ctx.beginPath(); for (const [i, r] of [6, 5, 6.4, 4.8, 5.8].entries()) { const a = i / 5 * 6.283; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = '#b9b3a4'; ctx.fill(); ctx.restore(); }
+    else if (q.kind === 'flame') { ctx.save(); ctx.translate(q.x, q.y); ctx.scale(Math.sign(q.vx) || 1, 1); for (const [k, c] of [[1.25, INK], [1.05, '#ff6a1e'], [0.66, '#ffd23f'], [0.32, '#fff7d6']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(11 * k, 0); ctx.quadraticCurveTo(4 * k, -11 * k, -8 * k, -8 * k); ctx.lineTo(-13 * k, -2 * k - (q.life % 6)); ctx.lineTo(-20 * k, 0); ctx.lineTo(-13 * k, 3 * k); ctx.lineTo(-8 * k, 8 * k); ctx.quadraticCurveTo(4 * k, 11 * k, 11 * k, 0); ctx.fill(); } ctx.restore(); } });
+}
 function shownProps() {   // every item to draw: lying, falling, held, thrown (blinking ones skip frames)
   const L = [], add = (type, x, y, state, vx, seed) => L.push({ type, x, y, r: ITEM_TYPES[type].r, state, vx, seed }), s = q => Math.abs(q.x * 0.13) % 6;
-  items.forEach((it, i) => { if (it.holder < 0 && !it.live && it.timer > ITEM_LIFE - ITEM_BLINK && Math.floor(it.timer / 4) % 2) return; const h = it.holder >= 0 && players[it.holder]; add(it.type, h ? h.x + h.facing * 17 : it.x, h ? h.y - 8 : it.y, h ? 'held' : it.live ? 'live' : it.state, h ? h.facing : 0, i * 1.7); });
+  items.forEach((it, i) => { if (it.holder < 0 && !it.live && it.timer > ITEM_LIFE - ITEM_BLINK && Math.floor(it.timer / 4) % 2) return; if (it.holder >= 0 && players[it.holder] && holdsTool(players[it.holder])) return;   // a tool is drawn in the fighter's hand
+    const h = it.holder >= 0 && players[it.holder]; add(it.type, h ? h.x + h.facing * 17 : it.x, h ? h.y - 8 : it.y, h ? 'held' : it.live ? 'live' : it.state, h ? h.facing : 0, i * 1.7); });
   projectiles.forEach(q => { if (q.item) add(q.item, q.x, q.y, 'thrown', q.vx, 0); }); return L;
 }
 function menuCamera() {   // stands the two fighters inside the title's free middle area (#t-ring), with a slow drift for depth
@@ -3348,7 +3443,7 @@ function render() {
   drawEffects();
   if (!deep) shownProps().forEach(q => itemIcon(ctx, q.type, q.x, q.y, q.r, scenery.t + matchFrames / 60, INK));
   const wb = wreckingBall(matchFrames); if (wb && !deep) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
-  projectiles.forEach(q => { if (q.item) return; if (q.kind === 'dart') { drawDart(ctx, q); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
+  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'dart') { drawDart(ctx, q); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) { drawPuffs(); players.forEach(p => { if (p.stocks > 0) drawAura(p); }); }
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0) drawTrail(p); });   // M3-ART-04a: no trails in low quality
   particles.forEach(pt => {

@@ -7,16 +7,19 @@ export function kitMove(s, type) { return (s && s.moves && s.moves[type]) || nul
 export function kitBoxes(s, type, base) { const m = kitMove(s, type); return (m && m.hitboxes) || (base && base.hitboxes) || []; }
 // The move p is doing, as its kit has it: the entry, then the variant picked at the press (an angled smash, a combo stage, a counter's
 // strike: `variants: { up: {...}, hit: {...} }`, p.variant = its key), then what temporary overrides put on top. null = the shared move as it is.
+// Named override sets: an entry of p.overs may be { id, use: '<name>', t } and read its moves / stats / mul from here, so snapshots stay small (held tools, the cups).
+export const OVERRIDES = {};
+const overSet = q => (q.use && OVERRIDES[q.use]) || q;
 export function ownMove(p) {
   const t = p.attackType, m = kitMove(p.s, t), v = m && p.variant && m.variants ? m.variants[p.variant] : null; let o = null;
-  if (p.overs) for (const q of p.overs) if (q.moves && q.moves[t]) o = Object.assign(o || {}, q.moves[t]);
+  if (p.overs) for (const e of p.overs) { const q = overSet(e); if (q.moves && q.moves[t]) o = Object.assign(o || {}, q.moves[t]); }
   return v || o ? Object.assign({}, m, v, o) : m;
 }
 // Temporary overrides (M2-ENG-05): p.overs = [{ id, t, until, moves: { <type>: {...} }, stats: {...}, mul: {...} }]. stats replaces a stat, mul multiplies it;
 // t = updates left (0 = no limit), until 'hit' = ends when p is hit; a lost stock ends all of them. Plain data, so snapshots carry it.
 export function kitStats(s, overs) {
-  if (!overs || !overs.some(q => q.stats || q.mul)) return s;
-  const out = Object.assign({}, s); for (const q of overs) { Object.assign(out, q.stats); for (const k in q.mul || {}) out[k] = out[k] * q.mul[k]; } return out;
+  if (!overs || !overs.some(e => { const q = overSet(e); return q.stats || q.mul; })) return s;
+  const out = Object.assign({}, s); for (const e of overs) { const q = overSet(e); Object.assign(out, q.stats); for (const k in q.mul || {}) out[k] = out[k] * q.mul[k]; } return out;
 }
 // A circle with `frames: [a, b]` is live only on those move frames; without it, on every active frame of the move.
 export function boxLive(h, frame) { return !h.frames || (frame >= h.frames[0] && frame <= h.frames[1]); }
