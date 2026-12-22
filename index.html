@@ -145,6 +145,8 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   </div>
 </div>
 <script type="module">
+import { SNAP_RING, MAX_STEPS_PER_FRAME } from './src/data/const.js';
+import { SAVESTATE_KEYS } from './src/data/training.js';
 import { UPPER_ARM, FOREARM } from './src/data/arms.js';
 import { THIGH, SHIN } from './src/data/legs.js';
 import { createBackdrop, sceneryScale } from './src/render/backdrop.js';
@@ -3617,7 +3619,7 @@ function restore(snap) {   // M4-DET-03a (exact name): sets the sim back to a sn
   touch.attackQueued = S.touchQ[0]; touch.specialQueued = S.touchQ[1];
   simEvents = []; hitEvents.length = 0;
 }
-const SNAP_RING = 16;   // M4-DET-03b (exact): rollback snapshots kept
+// M2-ENG-01al: SNAP_RING lives in src/data/const.js
 const snapRing = Array.from({ length: SNAP_RING }, () => ({}));   // M4-DET-03b (exact name): preallocated slots, reused
 let snapHead = 0;
 function copyInto(dst, src, skip) {   // M4-DET-03b (exact name)
@@ -3697,7 +3699,7 @@ function restartMatch() {
 let lastTime = 0;
 let goShown = true;
 let accumulator = 0;
-const MAX_STEPS_PER_FRAME = 4;
+// M2-ENG-01al: MAX_STEPS_PER_FRAME lives in src/data/const.js
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(); lastTime = 0; } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
 const step = 1000 / 60;
 let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
@@ -3901,7 +3903,7 @@ function trainingReset() {
   training.combo = 0; training.comboDmg = 0; training.adv = null;
 }
 let trainingStates = [null, null];   // M3-REP-05a (exact name): 2 training savestate slots (snapshot() objects)
-const SAVESTATE_KEYS = { KeyT: ['save', 0], KeyY: ['load', 0], KeyB: ['save', 1], KeyN: ['load', 1] };   // M3-REP-05a (exact name)
+// M2-ENG-01al: SAVESTATE_KEYS lives in src/data/training.js
 function saveState(slot) {   // M3-REP-05a (exact name)
   if (gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
   trainingStates[slot] = snapshot(); return true;

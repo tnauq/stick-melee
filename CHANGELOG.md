@@ -1,3 +1,8 @@
+## 2026-12-22T10:19:59-06:00 [IMPLEMENT] M2-ENG-01al
+- Moved SNAP_RING, MAX_STEPS_PER_FRAME to src/data/const.js and SAVESTATE_KEYS to src/data/training.js; updated imports and replaced declarations with comments
+- TODO: M2-ENG-01al: SNAP_RING and MAX_STEPS_PER_FRAME join src/data/const.js, SAVESTATE_KEYS joins src/data/training.js (goldens 229fd8fcdf114dd5 / 5940debe70f2ab46)
+- Deviation: none
+
 ## 2026-12-22T09:22:22-06:00 [IMPLEMENT] M2-STG-07b
 - Added track body to Train Top stage (dx -1600, dy -230, w 3600, track 20) and camera view
 - getPlatforms maps track speed from body data
