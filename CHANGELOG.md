@@ -1,3 +1,10 @@
+## 2026-12-22T04:15:13-06:00 [IMPLEMENT] M2-ENG-01ac
+- Moved surfaceY, arenaForm and arenaWarn to new src/sim/stage.js (pure helpers)
+- Added import in index.html module script
+- Stubbed the original lines in index.html
+- TODO: M2-ENG-01ac: golden 47b625d0640aeaf9 from the game and from stage.js alone
+- Deviation: none
+
 ## 2026-12-22T04:14:19-06:00 [IMPLEMENT] M2-STG-08e
 - Rolls and techrolls stop at the edge of the solid body they stand on (p.onPlat), not only platforms[0]
 - Wall-tech startAction passes dir of the wall side; wall-tech jump uses a.dir to jump away
