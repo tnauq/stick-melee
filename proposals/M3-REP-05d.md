@@ -24,3 +24,5 @@ function blastZone() {
   const cx = m.x + m.w / 2;
   const b = STAGES[currentStage].blast;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-22T12:12:50-06:00 OK (3 anchors unique, M3-REP-05d is TODO)
