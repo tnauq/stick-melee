@@ -1,3 +1,9 @@
+## 2026-12-22T00:20:12-06:00 [IMPLEMENT] M2-ENG-01t
+- Moved MENU_ITEMS and VOL_STEPS to src/data/menus.js (export const)
+- Added import in index.html, replaced originals with comments
+- TODO: M2-ENG-01t:
+- Deviation: none
+
 ## 2026-12-22T00:17:26-06:00 [IMPLEMENT] M3-REP-05a
 - Added training savestates: 2 slots with saveState/loadState using snapshot/restore, keyboard keys T/Y/B/N, cleared on new match
 - TODO: M3-REP-05a:
