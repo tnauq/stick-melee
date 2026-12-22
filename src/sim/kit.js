@@ -28,6 +28,9 @@ export function poseAt(poses, frame) {
   const mix = (x, y) => x === undefined ? y : y === undefined ? x : x + (y - x) * k, list = key => !a[key] && !b[key] ? null : (a[key] || b[key]).map((v, j) => mix(v, (b[key] || a[key])[j]));
   return { arms: list('arms'), legs: list('legs'), lean: mix(a.lean, b.lean), drop: mix(a.drop || 0, b.drop || 0), w: mix(a.w, b.w) };
 }
+// Round fighters (kit `ball`: { r, y, arm, leg }): the body is one circle around (0, y), limbs start on its rim. Where the end of a limb goes that would reach (x, y) from its
+// root in the usual skeleton, relative to the circle's centre; k = the limb's length factor. Used by the hitboxes, the hurtbox and the drawing alike.
+export function ballEnd(b, x, y, k) { const q = b.r * 0.78 / (Math.hypot(x, y) || 1) + k; return { x: x * q, y: y * q }; }
 // The whole kit with every inherited value filled in (validation, move lists, tools; the sim merges live instead).
 export function resolveKit(s, attacks, throws, lag) {
   const moves = {}, thr = {};
@@ -42,6 +45,9 @@ export function kitErrors(key, s, ref) {
   for (const f of ['name', 'desc', 'look']) if (typeof s[f] !== 'string' || !s[f]) bad(f, 'a text is required');
   for (const f of ['weight', 'power', 'walk', 'dash', 'initialDash', 'gravity', 'maxFall', 'fastFall', 'airMax', 'airAccel', 'line', 'head', 'slideFriction']) if (!num(s[f]) || s[f] <= 0) bad(f, `must be a number above 0, is ${s[f]}`);
   for (const f of ['full', 'short', 'dj']) if (!num(s[f]) || s[f] >= 0) bad(f, `a jump speed is negative (up), is ${s[f]}`);
+  if (s.ball && !['r', 'y', 'arm', 'leg'].every(f => num(s.ball[f]))) bad('ball', 'needs r, y, arm and leg'); if (s.airJumpHeights && s.airJumpHeights.length !== s.airJumps) bad('airJumpHeights', `must list ${s.airJumps} heights`);
+  for (const t of ['jab', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash', 'nair', 'fair', 'bair', 'uair', 'dair', 'nspecial', 'sspecial', 'uspecial', 'dspecial']) if (!s.info || !s.info.moves || typeof s.info.moves[t] !== 'string' || (/special$/.test(t) && !(s.info.specials && s.info.specials[t]))) bad(`info.moves.${t}`, 'every move needs a name (and a special a few words in info.specials)');
+  if (!Array.isArray(s.alts) || s.alts.length !== 6 || s.alts.some((q, i) => i ? !q.name || !['body', 'ink', 'cloth'].every(f => /^#[0-9a-f]{6}$/.test(q[f])) : Object.keys(q).length)) bad('alts', 'needs {} and five outfits { name, body, ink, cloth } with colours like #1a2b3c');
   if (!int(s.jumpsquat, 1)) bad('jumpsquat', `must be a whole number of frames, is ${s.jumpsquat}`);
   if (!int(s.airJumps, 0)) bad('airJumps', `must be a whole number, is ${s.airJumps}`);
   for (const t of Object.keys(s.moves || {})) if (!ref.attacks[t]) bad(`moves.${t}`, 'no such move');

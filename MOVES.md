@@ -1,0 +1,146 @@
+# Move list
+Written by `node tools/move-list.js` from `src/fighters/`; do not edit by hand. Damage is fresh and uncharged (a range = weak to strong part of the move). Frames are counted from the press at 60 per second.
+
+## Stick
+Balanced.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | One-two | A | 5 | 3-4 | 8 | - |
+| Jab 2 | One-two | A, A | 6 | 4-5 | 11 | - |
+| Forward tilt | Cross | forward + A | 9 | 5-7 | 15 | - |
+| Up tilt | Uppercut | up + A | 8 | 5-7 | 16 | - |
+| Down tilt | Leg sweep | down + A | 8 | 4-5 | 12 | - |
+| Dash attack | Sliding kick | A while dashing | 6-9 | 6-11 | 23 | - |
+| Forward smash | Haymaker | hold A / flick forward + A | 18 | 8-11 | 27 | - |
+| Up smash | Headbutt arc | up, hold A | 15 | 7-10 | 24 | - |
+| Down smash | Split kick | down, hold A | 14 | 7-10 | 26 | - |
+| Neutral air | Flying kick | A in the air | 7-12 | 3-25 | 33 | 14 |
+| Forward air | Hammer fist | forward + A | 12-14 | 6-9 | 21 | 22 |
+| Back air | Back kick | back + A | 11 | 5-8 | 17 | 20 |
+| Up air | Scissor kick | up + A | 11 | 5-9 | 17 | 18 |
+| Down air | Drill stomp | down + A | 2-6 x5 | 7-21 | 33 | 24 |
+| Neutral B | Palm burst | B | 10 | 9-11 | 27 | - |
+| Side B | Lunge | side + B | 12 | 7-10 | 24 | - |
+| Up B | Rising uppercut | up + B | 2-9 x4 | 4-17 | 31 | - |
+| Down B | Shockwave | down + B | 9 | 6-13 | 29 | - |
+
+## Brick
+Heavy: hard to launch, hits hard, slow.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Slab jab | A | 7 | 5-6 | 12 | - |
+| Jab 2 | Slab jab | A, A | 8 | 6-7 | 15 | - |
+| Forward tilt | Wide hook | forward + A | 12 | 8-10 | 21 | - |
+| Up tilt | Overhead swat | up + A | 11 | 8-11 | 22 | - |
+| Down tilt | Low straight | down + A | 11 | 7-9 | 19 | - |
+| Dash attack | Shoulder ram | A while dashing | 13 | 9-14 | 29 | - |
+| Forward smash | Two-handed hammer | hold A / flick forward + A | 24 | 11-14 | 30 | - |
+| Up smash | Double fist lift | up, hold A | 20 | 10-14 | 31 | - |
+| Down smash | Lariat | down, hold A | 19 | 10-14 | 33 | - |
+| Neutral air | Body press | A in the air | 15 | 6-13 | 24 | 14 |
+| Forward air | Double chop | forward + A | 16 | 9-12 | 27 | 22 |
+| Back air | Mule kick | back + A | 15 | 7-10 | 22 | 20 |
+| Up air | Skull lift | up + A | 13 | 8-11 | 23 | 18 |
+| Down air | Double stomp | down + A | 16 | 10-14 | 29 | 26 |
+| Neutral B | Slab burst | B | 15 | 12-14 | 33 | - |
+| Side B | Shoulder charge | side + B | 17 | 11-15 | 29 | - |
+| Up B | Fortress | up + B | 3-11 x7 | 6-31 | 47 | - |
+| Down B | Ground pound | down + B | 15 | 9-16 | 32 | - |
+
+## Zip
+Light: fast and floaty, easy to launch.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Quick jabs | A | 4 | 3 | 7 | - |
+| Jab 2 | Quick jabs | A, A | 5 | 3-4 | 9 | - |
+| Forward tilt | Spinning back kick | forward + A | 8 | 4-6 | 13 | - |
+| Up tilt | Crescent kick | up + A | 7 | 4-7 | 14 | - |
+| Down tilt | Slide poke | down + A | 7 | 3-4 | 10 | - |
+| Dash attack | Cartwheel | A while dashing | 8 | 5-11 | 21 | - |
+| Forward smash | Flying side kick | hold A / flick forward + A | 16 | 7-10 | 25 | - |
+| Up smash | Double palm lift | up, hold A | 18 | 5-8 | 22 | - |
+| Down smash | Spinning sweep | down, hold A | 13 | 5-12 | 25 | - |
+| Neutral air | Double kick | A in the air | 5-8 x2 | 4-16 | 24 | 14 |
+| Forward air | Knee | forward + A | 6-22 | 14-21 | 33 | 18 |
+| Back air | Heel snap | back + A | 10 | 4-6 | 15 | 20 |
+| Up air | Overhead arc | up + A | 9 | 4-8 | 16 | 14 |
+| Down air | One-leg stomp | down + A | 10 | 6-9 | 20 | 20 |
+| Neutral B | Two-palm push | B | 5 | 6-8 | 18 | - |
+| Side B | Dash slash | side + B | 10 | 7-14 | 30 | - |
+| Up B | Spinning rise | up + B | 5 | 4-9 | 23 | - |
+| Down B | Springboard kick | down + B | 11 | 7-20 | 34 | - |
+
+## Volt
+Fast-faller: quick pokes, darts and a reflector.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Static jabs | A | 3 | 3-4 | 12 | - |
+| Jab 2 | Static jabs | A, A | 3 | 3-4 | 12 | - |
+| Forward tilt | Side kick | forward + A | 8 | 4-6 | 16 | - |
+| Up tilt | Heel up | up + A | 8 | 4-6 | 16 | - |
+| Down tilt | Tail sweep | down + A | 7 | 3-4 | 12 | - |
+| Dash attack | Sliding shin | A while dashing | 6 | 5-9 | 20 | - |
+| Forward smash | Roundhouse | hold A / flick forward + A | 13-16 | 7-10 | 24 | - |
+| Up smash | Flip kick | up, hold A | 17 | 6-9 | 24 | - |
+| Down smash | Splits | down, hold A | 13 | 6-9 | 23 | - |
+| Neutral air | Spark kick | A in the air | 6-10 | 3-14 | 22 | 10 |
+| Forward air | Five-hit kick | forward + A | 2-6 x5 | 5-18 | 30 | 14 |
+| Back air | Back spark | back + A | 9-12 | 4-7 | 16 | 12 |
+| Up air | Flip double | up + A | 4-12 x2 | 4-10 | 20 | 12 |
+| Down air | Drill | down + A | 3 x5 | 6-20 | 28 | 14 |
+| Neutral B | Darts | B | - | - | 16 | - |
+| Side B | Bolt dash | side + B | 6 | 5-15 | 33 | - |
+| Up B | Charged launch | up + B | 2-13 x5 | 13-57 | 71 | - |
+| Down B | Shine | down + B | 5 | 1-12 | 26 | - |
+
+## Blade
+Swordsman: long reach, strongest at the tip.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Two cuts | A | 4-7 | 4-6 | 14 | - |
+| Jab 2 | Two cuts | A, A | 4-7 | 4-6 | 15 | - |
+| Forward tilt | Rising cut | forward + A | 9-13 | 7-10 | 20 | - |
+| Up tilt | Half moon | up + A | 8-12 | 7-12 | 23 | - |
+| Down tilt | Low poke | down + A | 8-10 | 6-7 | 16 | - |
+| Dash attack | Running cut | A while dashing | 9-12 | 8-11 | 26 | - |
+| Forward smash | Overhead cut | hold A / flick forward + A | 14-20 | 10-13 | 33 | - |
+| Up smash | Skyward thrust | up, hold A | 8-18 | 10-14 | 33 | - |
+| Down smash | Two-sided cut | down, hold A | 10-15 x2 | 6-17 | 35 | - |
+| Neutral air | Double turn | A in the air | 4-10 x2 | 5-19 | 28 | 13 |
+| Forward air | Arc | forward + A | 9-13 | 5-8 | 19 | 14 |
+| Back air | Back arc | back + A | 9-13 | 6-9 | 21 | 16 |
+| Up air | High arc | up + A | 9-13 | 6-10 | 20 | 14 |
+| Down air | Low half moon | down + A | 9-13 | 7-11 | 28 | 24 |
+| Neutral B | Shield breaker | B | 8-9 | 16-18 | 40 | - |
+| Side B | Dancing blade | side + B | 4-5 | 6-8 | 26 | - |
+| Up B | Rising slash | up + B | 7-13 | 5-13 | 33 | - |
+| Down B | Counter | down + B | - | - | 47 | - |
+
+## Puff
+Floaty: five air jumps, very light, deadly up close.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Mitten jabs | A | 3 | 4-5 | 11 | - |
+| Jab 2 | Mitten jabs | A, A | 3 | 4-5 | 12 | - |
+| Forward tilt | Roundhouse | forward + A | 11 | 6-9 | 19 | - |
+| Up tilt | Backflip kick | up + A | 9 | 7-10 | 20 | - |
+| Down tilt | Low sweep | down + A | 10 | 5-7 | 17 | - |
+| Dash attack | Belly flop | A while dashing | 8-11 | 5-14 | 28 | - |
+| Forward smash | Thrust kick | hold A / flick forward + A | 16 | 10-14 | 32 | - |
+| Up smash | Ground-up butt | up, hold A | 12-16 | 8-11 | 27 | - |
+| Down smash | Splits | down, hold A | 14 | 7-10 | 30 | - |
+| Neutral air | Balloon kick | A in the air | 7-13 | 5-24 | 30 | 10 |
+| Forward air | Double boot | forward + A | 9-14 | 7-18 | 28 | 13 |
+| Back air | Spinning heel | back + A | 14 | 6-9 | 21 | 12 |
+| Up air | Wide swipe | up + A | 11 | 7-10 | 21 | 11 |
+| Down air | Boot drill | down + A | 2-4 x6 | 5-28 | 38 | 14 |
+| Neutral B | Rollout | B | 8 | 17-60 | 74 | - |
+| Side B | Pound | side + B | 11 | 10-23 | 39 | - |
+| Up B | Sing | up + B | 0 x3 | 27-106 | 130 | - |
+| Down B | Rest | down + B | 20 | 1 | 240 | - |

@@ -1,3 +1,12 @@
+## 2026-12-22T07:25:50-06:00 [MANUAL] M2-FTR-PUFF the sixth fighter, M2-COS-01 six outfits each, M2-ENG-08 move list generator (Claude, at the owner's request)
+- **M2-FTR-PUFF, M2-CPU-PUFF:** src/fighters/puff.js, a tied balloon with mittens (look `ball`: one body circle, limbs start on its rim, shared by hitboxes, hurtbox and drawing). Five air jumps, a back air that walls people out, Rollout, Pound, Sing, and Rest: frame 1 only, KOs a centred Stick from 39 %, then 240 frames asleep. The CPU hops in back first, follows off the stage with its air jumps and rests only when it lands and takes the stock (level 5 and up). 41 new golden entries, section 401; Puff joined the soak of section 399.
+- **M2-COS-01:** six outfits per fighter (body, ink and accessory colour); outfit 1 is the player's own colour as before. The others keep an outline and a marker in the player's colour. Buttons on the title, X / Y on a pad; the same fighter never wears the same outfit twice in a match. Section 403; tools/browser-check.js compares the pixels (smallest difference 11 %) and the idle silhouettes of all fighters (closest pair 23 %).
+- **M2-ENG-08:** tools/move-list.js writes README's fighter tables and the new MOVES.md (every move with name, input, damage and frames) from the kits; section 402 fails when they are stale. Every move has a name now (`info` in the kits).
+- CPU: a body that cannot act (asleep, buried, stunned, broken shield) gets the hardest hit that lands in time; half of the edgeguards go for the kit's favourite aerial.
+- Level 9 round robin, 16 matches a pair: Stick 50 %, Brick 53, Zip 61, Volt 46, Blade 46, Puff 44.
+- **Owner decision 2:** the roster is now full at 6 until the module split (M2-ENG-01) is through. No further fighter from this session.
+- No open lane item or [READY] spec was changed; every SEARCH text of the 12 still occurs once.
+
 ## 2026-12-22T07:38:54-06:00 [IMPLEMENT] M2-STG-07a
 - Added STAGES.traintop middle car main w=420 side bodies
 - TODO: M2-STG-07a passes

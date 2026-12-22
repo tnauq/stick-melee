@@ -5,4 +5,5 @@ import { KIT_BRICK } from '../fighters/brick.js';
 import { KIT_ZIP } from '../fighters/zip.js';
 import { VOLT } from '../fighters/volt.js';
 import { KIT_BLADE } from '../fighters/blade.js';
-export const FIGHTERS = { stick: KIT_STICK, brick: KIT_BRICK, zip: KIT_ZIP, volt: VOLT, blade: KIT_BLADE };
+import { KIT_PUFF } from '../fighters/puff.js';
+export const FIGHTERS = { stick: KIT_STICK, brick: KIT_BRICK, zip: KIT_ZIP, volt: VOLT, blade: KIT_BLADE, puff: KIT_PUFF };

@@ -3,6 +3,10 @@
 // arms [near S, near E, far S, far E], legs [near H, near K, far H, far K] in degrees; lean > 0 = forward; drop > 0 = hips lower.
 const VOLT_IDLE = { arms: [45, 125, 30, 140], legs: [14, 8, -14, 8], lean: 0, drop: 0 };
 export const VOLT = {
+  alts: [{}, { name: 'Toxic', body: '#6ee04a', ink: '#0b2406', cloth: '#ffffff' }, { name: 'Copper', body: '#e08a4a', ink: '#2a1003', cloth: '#6ffcff' }, { name: 'Ultraviolet', body: '#8a5cff', ink: '#100530', cloth: '#ffef5a' }, { name: 'Static', body: '#e8ecff', ink: '#1d2247', cloth: '#ff4fd8' }, { name: 'Blackout', body: '#3a3f55', ink: '#04050a', cloth: '#8dff5a' }],   // outfits (M2-COS-01): {} = the player's own colour
+  info: { look: 'Jagged hair, mask, lightning seams', speed: 'Fast, falls very fast',   // words for the move list and the README (tools/move-list.js)
+    moves: { jab: 'Static jabs', ftilt: 'Side kick', utilt: 'Heel up', dtilt: 'Tail sweep', dashatk: 'Sliding shin', fsmash: 'Roundhouse', usmash: 'Flip kick', dsmash: 'Splits', nair: 'Spark kick', fair: 'Five-hit kick', bair: 'Back spark', uair: 'Flip double', dair: 'Drill', nspecial: 'Darts', sspecial: 'Bolt dash', uspecial: 'Charged launch', dspecial: 'Shine' },
+    specials: { nspecial: 'quick shots; in the air they only damage', sspecial: 'a dash straight through', uspecial: 'aims in 16 directions after a charge', dspecial: 'hits on frame 1, reflects shots while held, can be jumped out of' } },
   name: 'Volt', desc: 'Fast-faller: quick pokes, darts and a reflector', weight: 75, power: 0.92, walk: 5.5, dash: 9.4, initialDash: 11, full: -17.8, short: -11.2, dj: -17.2, jumpsquat: 3, airJumps: 1, wallJump: true,
   gravity: 0.95, maxFall: 16.5, fastFall: 21, airMax: 5.4, airAccel: 0.7, line: 2.7, head: 14, look: 'bolt', slideFriction: 0.955,
   actions: { spotdodge: { dur: 24, inv: [2, 15] }, runbrake: { dur: 14 }, runturn: { dur: 17 },

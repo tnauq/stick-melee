@@ -73,6 +73,27 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     }
     if (bad.length) fails.push('M1-TOUCH-01 (verified f88db67): touch controls inside the safe area: ' + JSON.stringify(bad.slice(0, 8)));
     console.log((bad.length ? 'FAIL' : 'PASS') + '  M1-TOUCH-01: with safe-area insets left 47 / right 47 / bottom 21 every touch button, the joystick, #czone and #pausebtn lie inside the safe area at all 6 sizes  (' + JSON.stringify(bad.slice(0, 8)) + ')'); }
+  // ROADMAP M2-COS-01 and "M2 new fighters" (owner session 2026-12-22): drawn at about 1/4 of the screen height, the six outfits of a fighter differ in > 10 % of
+  // its pixels, and the idle silhouettes of any two fighters differ in > 20 % of theirs.
+  {
+    const pg = await b.newPage({ viewport: { width: 800, height: 600 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file); await pg.waitForTimeout(300);
+    const r = JSON.parse(await pg.evaluate(() => __sm(`(() => {
+      matchState = 'paused'; const cv = ctx.canvas, W = 150, H = 150, px = {};
+      for (const f of FIGHTER_KEYS) for (let a = 0; a < 6; a++) {
+        const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 700, y: 572, facing: 1, onGround: true, wasGround: true, trail: [], alt: a }); setFighter(d, f); for (let i = 0; i < 30; i++) { updateArms(d); updateLegs(d); }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.translate(60, 96); ctx.translate(-700, -572); drawStick(d); ctx.restore(); px[f + a] = ctx.getImageData(0, 0, W, H).data;
+      }
+      const diff = (A, B, col) => { let u = 0, x = 0; for (let i = 0; i < W * H * 4; i += 4) { const p = A[i + 3] > 100, q = B[i + 3] > 100; if (!p && !q) continue; u++; if (p !== q || (col && Math.abs(A[i] - B[i]) + Math.abs(A[i + 1] - B[i + 1]) + Math.abs(A[i + 2] - B[i + 2]) > 90)) x++; } return x / u; };
+      const alt = {}, sil = {}; for (const f of FIGHTER_KEYS) { let m = 1; for (let a = 0; a < 6; a++) for (let c = a + 1; c < 6; c++) m = Math.min(m, diff(px[f + a], px[f + c], true)); alt[f] = Math.round(m * 100); }
+      FIGHTER_KEYS.forEach((f, i) => FIGHTER_KEYS.slice(i + 1).forEach(g => { sil[f + '-' + g] = Math.round(diff(px[f + 0], px[g + 0], false) * 100); }));
+      return JSON.stringify({ alt, sil });
+    })()`)));
+    out.push(`outfits, smallest difference per fighter: ${JSON.stringify(r.alt)} %; idle silhouettes: closest pair ${Object.entries(r.sil).sort((x, y) => x[1] - y[1])[0].join(' ')} %`);
+    for (const f in r.alt) if (!(r.alt[f] > 10)) fails.push(`${f}: two outfits differ in only ${r.alt[f]} % of the pixels`);
+    for (const k in r.sil) if (!(r.sil[k] > 20)) fails.push(`${k}: idle silhouettes differ in only ${r.sil[k]} %`);
+    if (errs.length) fails.push('outfits: page errors: ' + errs.join(' | '));
+    await pg.close();
+  }
   await b.close(); srv.close(); out.forEach(l => console.log(l));
   if (fails.length) { fails.forEach(f => console.log('FAIL  ' + f)); process.exitCode = 1; } else console.log('OK: browser check passed');
 })();

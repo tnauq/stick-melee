@@ -31,6 +31,7 @@ Tap a button for the **light** version. Hold it for the **heavy** version: on th
 | Restart after a match | R or Enter | Tap the screen |
 | Debug pose viewer | P | - |
 | Taunt (not in training) | T, or D-pad up on a pad | - |
+| Outfit (title screen) | the Outfit buttons, or X / Y on a pad | tap Outfit |
 
 **A button**
 
@@ -45,14 +46,7 @@ Tap a button for the **light** version. Hold it for the **heavy** version: on th
 
 **B button** (on the ground and in the air; hold for heavy, which charges on the ground). B moves glow pink, so they're easy to tell apart from A moves.
 
-| Direction | Move |
-|---|---|
-| Neutral | Palm burst |
-| Side | Lunging strike (can turn you around) |
-| Up | Rising uppercut: recovery. Helpless afterwards until you land or grab the ledge. |
-| Down | Air: stomp/spike. Ground: shockwave on both sides. |
-
-That is Stick's set. The others have their own: **Brick** a fortress spin (up), **Zip** a dash slash that passes through people (side) and a flip kick that bounces off them (down), **Volt** darts (neutral), a bolt dash (side), a charged launch in 16 directions (up) and a reflecting shine (down), **Blade** a chargeable shield breaker (neutral), a 4-cut combo steered with the stick (side), a rising slash (up) and a counter (down).
+Every fighter has its own four, see [Fighters](#fighters). Up + B is the way back to the stage for all but Puff, who has five air jumps instead; most fighters are helpless after it until they land or grab the ledge.
 
 Forward tilts and forward smashes can be angled: hold the stick (or C-stick) forward and a little up or down.
 
@@ -75,13 +69,29 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 **More Melee techniques:** shield drop (shield + down on a floating platform), crouch cancel (crouching takes 2/3 knockback, and weak hits can't lift you), SDI (flick the stick while frozen in a hit to nudge yourself), jab resets (weak hits on a knocked-down player force a getup with no invincibility).
 
 ### Fighters
-| | Weight | Speed | Power | Look |
-|---|---|---|---|---|
-| Stick | 100 | Balanced | 1.0x | Round head |
+<!-- generated: fighters (node tools/move-list.js), do not edit by hand -->
+| Fighter | Weight | Speed | Power | Look |
+| --- | --- | --- | --- | --- |
+| Stick | 100 | Balanced | 1x | Round head, headband |
+| Brick | 125 (hard to launch) | Slow, falls fast | 1.12x | Square head, thick lines, slab fists |
+| Zip | 80 (easy to launch) | Fast, floaty | 0.9x | Visor, fin and yellow scarf, thin lines |
 | Volt | 75 (easy to launch) | Fast, falls very fast | 0.92x | Jagged hair, mask, lightning seams |
-| Blade | 87 | Medium, long reach | 1.0x (the sword's tip hits much harder) | Sword, cape, circlet |
-| Brick | 125 (hard to launch) | Slow, falls fast | 1.12x | Square head, thick lines |
-| Zip | 80 (easy to launch) | Fast, floaty | 0.9x | Yellow scarf, thin lines |
+| Blade | 87 | Medium, long reach | 1x | Sword, cape, circlet |
+| Puff | 60 (easy to launch) | Slow on the ground, very fast in the air, 5 air jumps | 1x | A tied balloon with a sash, mittens and boots |
+
+**Specials**
+
+| Fighter | Neutral B | Side B | Up B | Down B |
+| --- | --- | --- | --- | --- |
+| Stick | **Palm burst**: a burst from the palm | **Lunge**: a lunging strike that can turn you around | **Rising uppercut**: climbs; the first frame hits hardest | **Shockwave**: ground: a shockwave on both sides; air: a stomp |
+| Brick | **Slab burst**: a slow, heavy burst | **Shoulder charge**: a charge behind the shoulder | **Fortress**: a spinning ball: rolls on the ground, climbs in the air | **Ground pound**: a wide shockwave; a dive in the air |
+| Zip | **Two-palm push**: a quick push with both palms | **Dash slash**: passes through people, untouchable on the way | **Spinning rise**: climbs and grabs the ledge from far away | **Springboard kick**: a dive kick that bounces off whoever it hits |
+| Volt | **Darts**: quick shots; in the air they only damage | **Bolt dash**: a dash straight through | **Charged launch**: aims in 16 directions after a charge | **Shine**: hits on frame 1, reflects shots while held, can be jumped out of |
+| Blade | **Shield breaker**: hold to charge; triple damage to shields | **Dancing blade**: press B again for up to 4 cuts, the stick aims them | **Rising slash**: untouchable at the start, climbs fast | **Counter**: turns a hit back on the attacker, 1.2 times as hard |
+| Puff | **Rollout**: hold to wind up, let go to roll | **Pound**: a palm that carries you along; eats shields | **Sing**: puts grounded opponents nearby to sleep; no height | **Rest**: one frame, point blank, a knockout; then you sleep for 4 seconds |
+<!-- generated: end -->
+
+Every move of every fighter, with damage and frames: [MOVES.md](MOVES.md).
 
 ### Menus and settings
 Title screen: pick your fighter, the CPU's fighter, CPU level (Easy / Normal / Hard), blood on/off, sound on/off. Settings are remembered. Matches start with a 3-2-1 countdown. Pause with Esc or the II button. After a match you get Rematch or Menu.

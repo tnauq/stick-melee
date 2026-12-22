@@ -2,6 +2,10 @@
 // people and a flip kick that bounces off them. `power` 0.9 multiplies these damages. Format: DEV_RULES.md "Fighter kits".
 const ZIP_IDLE = { arms: [45, 125, 30, 140], legs: [14, 8, -14, 8], lean: 0, drop: 0 }, ZIP_AIR = { arms: [70, 70, 40, 80], legs: [25, 35, -10, 25], lean: 0, drop: 0 };
 export const KIT_ZIP = {
+  alts: [{}, { name: 'Lime', body: '#a6e22e', ink: '#162205', cloth: '#2b2f55' }, { name: 'Tangerine', body: '#ff9a3c', ink: '#2b1202', cloth: '#ffffff' }, { name: 'Orchid', body: '#e06ad6', ink: '#2a0828', cloth: '#7ef0ff' }, { name: 'Frost', body: '#e4f6ff', ink: '#14304a', cloth: '#ff5fa2' }, { name: 'Night', body: '#3d4672', ink: '#05070f', cloth: '#c6ff3d' }],   // outfits (M2-COS-01): {} = the player's own colour
+  info: { look: 'Visor, fin and yellow scarf, thin lines', speed: 'Fast, floaty',   // words for the move list and the README (tools/move-list.js)
+    moves: { jab: 'Quick jabs', ftilt: 'Spinning back kick', utilt: 'Crescent kick', dtilt: 'Slide poke', dashatk: 'Cartwheel', fsmash: 'Flying side kick', usmash: 'Double palm lift', dsmash: 'Spinning sweep', nair: 'Double kick', fair: 'Knee', bair: 'Heel snap', uair: 'Overhead arc', dair: 'One-leg stomp', nspecial: 'Two-palm push', sspecial: 'Dash slash', uspecial: 'Spinning rise', dspecial: 'Springboard kick' },
+    specials: { nspecial: 'a quick push with both palms', sspecial: 'passes through people, untouchable on the way', uspecial: 'climbs and grabs the ledge from far away', dspecial: 'a dive kick that bounces off whoever it hits' } },
   name: 'Zip', desc: 'Light: fast and floaty, easy to launch', weight: 80, power: 0.9, walk: 6.1, dash: 10.4, initialDash: 11, full: -17.6, short: -12.2, dj: -15.6, jumpsquat: 3, airJumps: 1, wallJump: true,
   gravity: 0.66, maxFall: 13.5, fastFall: 17.5, airMax: 6.0, airAccel: 0.78, line: 2.6, head: 13, look: 'scarf', slideFriction: 0.96,
   actions: { runbrake: { dur: 15 }, runturn: { dur: 18 },
