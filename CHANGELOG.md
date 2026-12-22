@@ -1,3 +1,11 @@
+## 2026-12-22T01:21:12-06:00 [IMPLEMENT] M2-STG-08c
+- getPlatforms now appends S.bodies as additional solid main bodies with offsets, depth, ledges
+- ledgeSide uses the body the player is hanging from
+- ledgejump, ledgegetup etc. use the body's y and edges
+- simStep ledge loop iterates over all solid bodies, sets p.ledgeBody
+- TODO: M2-STG-08c: platforms include bodies, ledge from correct body, edge-hog per body, ledgeBody set
+- Deviation: none
+
 ## 2026-12-22T01:18:37-06:00 [IMPLEMENT] M3-REP-05b
 - Added p-save and p-load buttons to the pause menu for training savestates (slot 0)
 - Updated MENU_ITEMS.paused to include them

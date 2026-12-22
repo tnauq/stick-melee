@@ -224,7 +224,7 @@ function getPlatforms() {
   const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
   const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
   const form = S.cycle ? arenaForm(matchFrames) : 'base'; stageForm = form;   // M2-STG-05c: only the current form's platforms
-  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }]   // M2-STG-00d: [left, right] grabbable
+  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true] })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
     .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, slope: q.slope || 0, motion: q.motion || null, x0: mainX + q.dx, y0: mainY - q.dy })));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
 }
 let platforms = getPlatforms();
@@ -1766,7 +1766,7 @@ function isIntangible(p) {
   return !!(inv && a.t >= inv[0] && a.t <= inv[1]);
 }
 function otherPlayer(p) { return players[1 - p.id]; }
-function ledgeSide(p) { return p.x < WORLD_W / 2 ? -1 : 1; }
+function ledgeSide(p) { const b = platforms[p.ledgeBody || 0] || platforms[0]; return p.x < b.x + b.w / 2 ? -1 : 1; }   // M2-STG-08c: the side of the body whose ledge p holds (main body: WORLD_W / 2 as before)
 
 function throwData(p, kind) { return Object.assign({}, THROWS[kind], p.s && p.s.throws && p.s.throws[kind]); }
 function releaseGrab(holder, launchVictim) {
@@ -1894,15 +1894,15 @@ function stepAction(p) {
     }
         case 'ledgejump': {
           if (a.y0 == null) { a.x0 = p.x; a.y0 = p.y; }
-          p.x = a.x0; p.y = a.y0 + (main.y - 50 - a.y0) * Math.min(1, a.t / a.dur);
+          const lb = platforms[p.ledgeBody || 0] || main; p.x = a.x0; p.y = a.y0 + (lb.y - 50 - a.y0) * Math.min(1, a.t / a.dur);   // M2-STG-08c: rises from the body it hung from
           p.vx = 0; p.vy = 0; p.onGround = false; skipPhysics = true;
           if (a.t >= a.dur) { p.vy = -15; p.jumps = p.s.airJumps; if (a.side) p.facing = -a.side; }
           break;
         }
     case 'ledgegetup': case 'ledgeroll': case 'ledgeattack': {
-      const edgeX = a.side < 0 ? main.x : main.x + main.w;
+      const lb = platforms[p.ledgeBody || 0] || main, edgeX = a.side < 0 ? lb.x : lb.x + lb.w;   // M2-STG-08c
       const inward = -a.side, D = a.type === 'ledgeroll' ? 90 : 34;
-      const xt = edgeX + inward * D, yt = main.y - 40;
+      const xt = edgeX + inward * D, yt = lb.y - 40;
       const f = Math.min(1, a.t / a.dur), climb = Math.min(1, f * 2.2), move = Math.max(0, (f - 0.3) / 0.7);
       p.x = a.x0 + (xt - a.x0) * (move * move * (3 - 2 * move));
       p.y = a.y0 + (yt - a.y0) * climb;
@@ -2842,12 +2842,12 @@ function simStep() {
       endShield(p); p.jumpsquat = 0;
     }
 
-    const main = platforms[0];
     const snapRangeX = 28;
     const snapRangeY = 36;
+    platforms.forEach((main, bi) => { if (!main.main) return;   // M2-STG-08c: the ledges of every solid body (bi = its platforms index)
     for (const side of [-1, 1]) {
       const edgeX = side < 0 ? main.x : main.x + main.w;
-      const occupied = players.some(o => o !== p && o.ledge && ledgeSide(o) === side);
+      const occupied = players.some(o => o !== p && o.ledge && (o.ledgeBody || 0) === bi && ledgeSide(o) === side);   // M2-STG-08c: edge-hog per body
       if (main.ledges && !main.ledges[side < 0 ? 0 : 1]) continue;   // M2-STG-00d: no ledge on this side
       const canGrab = !p.onGround && p.vy + p.kbVy > 0 && !p.ledge && !occupied && !(p.noLedgeT > 0) &&
         !(p.action && p.action.type !== 'airdodge') && Math.abs(p.x - edgeX) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY;
@@ -2857,8 +2857,10 @@ function simStep() {
         p.fastFalling = false; p.hitstun = 0; p.tumble = false; p.helpless = false; endAttack(p);
         p.action = null; p.pending = null; p.ledgeT = 0; p.facing = -side;
         p.intangible = LEDGE_INV;   // Melee: 7-frame catch + 30 frames on every grab
+        p.ledgeBody = bi;   // M2-STG-08c (exact name): the platforms index of the body whose ledge p holds
       }
     }
+    });
 
     const bz = blastZone();
     if (p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right) {
