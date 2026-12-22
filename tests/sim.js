@@ -9737,7 +9737,7 @@ const dropAt = (q, x, y) => Object.assign(q, { x, y, prevX: x, prevY: y, vx: 0, 
     return out;
   });
   const W = R && R.walltech && R.walltech.wj;
-  todo('M2-STG-08e: on a second solid body (S.bodies) a roll toward its right edge (from x 1370) stops at it (x <= 1394, still grounded at y 632), and a tumbling Stick that wall-teches on its left wall (x 1190) jumps off away from it (wallDir -1, vx about -7: <= -6.5 after air friction); on the main body the roll still stops at its edge (x <= 1094)',
+  check('M2-STG-08e: on a second solid body (S.bodies) a roll toward its right edge (from x 1370) stops at it (x <= 1394, still grounded at y 632), and a tumbling Stick that wall-teches on its left wall (x 1190) jumps off away from it (wallDir -1, vx about -7: <= -6.5 after air friction); on the main body the roll still stops at its edge (x <= 1094)',
     !!R && R.roll.maxX <= 1394.01 && R.roll.ground && Math.abs(R.roll.y - 632) < 1 && R.rollMain.maxX <= 1094.01 && R.rollMain.ground
       && R.walltech.seen >= 0 && !!W && W.dir === -1 && W.vx <= -6.5 && W.act !== 'walltech', JSON.stringify(R));
 }
@@ -9807,7 +9807,7 @@ function simModuleIso(file, fns, grid) {   // loads a src/sim/ module alone: its
     const stay = ['getPlatforms', 'blastZone', 'stageView', 'getCamera'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^let stageForm = /m.test(html);
     return { inBundle: GS.files.includes(file), errors: GS.errors.length, imported, exported: M.exported, stillHere: M.stillHere, onlyData: M.onlyData, game, iso: M.iso, isoErr: M.isoErr, golden, bad, stay };
   });
-  todo('M2-ENG-01ac: surfaceY, arenaForm and arenaWarn live in src/sim/stage.js (`export function`), which imports only STAGES from ../data/stages.js and runs on its own (loaded without index.html it gives the same outputs on the test grid: golden 47b625d0640aeaf9); index.html imports the 3 on one line and declares none of them (getPlatforms, blastZone, stageView, getCamera, `let stageForm` stay); the game gives the same outputs; a 600-update Arena Shift CPU match stays finite',
+  check('M2-ENG-01ac: surfaceY, arenaForm and arenaWarn live in src/sim/stage.js (`export function`), which imports only STAGES from ../data/stages.js and runs on its own (loaded without index.html it gives the same outputs on the test grid: golden 47b625d0640aeaf9); index.html imports the 3 on one line and declares none of them (getPlatforms, blastZone, stageView, getCamera, `let stageForm` stay); the game gives the same outputs; a 600-update Arena Shift CPU match stays finite',
     !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.onlyData && R.game === golden && R.iso === golden && R.bad === 0 && R.stay, JSON.stringify(R));
 }
 
