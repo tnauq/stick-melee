@@ -32,7 +32,7 @@ const mkInState = () => ({ prevTaunt: false, lastTapDir: 0, lastTapAge: 99, prev
 const inState = [mkInState(), mkInState()];
 // Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
 // M2-ENG-01i: the keyboard maps (KEYMAP_1P, KEYMAPS_2P) live in src/data/input.js
-function isTwoP() { return gameMode === 'versus' && settings.players === 2; }
+function isTwoP() { return gameMode === 'versus' && settings.players === 2 && !lineup; }
 // M2-ENG-01aa: BIND_ACTIONS lives in src/data/input.js
 function activeKeymap(set) {
   const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
@@ -70,10 +70,11 @@ function refreshControls() {
 
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
 // M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js
-function sampleP1Input(p, slot = 0) {
-  const S = inState[slot], two = isTwoP();
-  const KM = activeKeymap(two ? '2p' + slot : '1p');
-  const T = slot === 0 ? touch : { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
+const NO_KEYS = Object.fromEntries(BIND_ACTIONS.concat(Object.keys(KEYMAP_1P)).map(a => [a, []]));   // M3-ENG-01: a third or fourth person has a pad only
+function sampleP1Input(p, slot = 0, seat = null) {   // seat = the controls of this slot in a line-up (seatsOf)
+  const S = inState[slot], two = seat ? seat.keys !== '1p' : isTwoP(), first = seat ? seat.touch : slot === 0;
+  const KM = seat && !seat.keys ? NO_KEYS : activeKeymap(seat ? seat.keys : two ? '2p' + slot : '1p');
+  const T = first ? touch : { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
   const k = c => !!keys[c], any = list => list.some(k);
   const kx = (any(KM.right) ? 1 : 0) - (any(KM.left) ? 1 : 0);
   const ky = (any(KM.down) ? 1 : 0) - (any(KM.up) ? 1 : 0);
@@ -85,7 +86,7 @@ function sampleP1Input(p, slot = 0) {
   }
   if (kx === 0) S.kbDash = false;
   S.prevKx = kx;
-  let analog = slot === 0 && joyActive && Math.hypot(joyDx, joyDy) > (settings.touchDeadzone ?? STICK.activeTouch);
+  let analog = first && joyActive && Math.hypot(joyDx, joyDy) > (settings.touchDeadzone ?? STICK.activeTouch);
   let stickX = analog ? joyDx : kx;
   let stickY = analog ? joyDy : ky;
   const halfTilt = !analog && any(KM.mod || []);   // M1-MOV-03b: keyboard modifier = half tilt (middle walk, no dash, no tap-jump)
@@ -96,7 +97,7 @@ function sampleP1Input(p, slot = 0) {
     const pads = navigator.getGamepads();
     const padList = pads ? Array.from(pads).filter(Boolean) : [];
     // 1P: the first connected pad drives P1. 2P: the first pad is P1's, the second is P2's.
-    const mine = two ? (padList[slot] ? [padList[slot]] : []) : padList.slice(0, 1);
+    const n = seat ? seat.pad : slot, mine = two ? (padList[n] ? [padList[n]] : []) : padList.slice(0, 1);
     for (let i = 0; i < mine.length; i++) {
       const gp = mine[i];
       const dz = settings.padDeadzone ?? STICK.deadzone;   // M3-UI-08b
@@ -138,12 +139,12 @@ function sampleP1Input(p, slot = 0) {
   const smashFlick = S.flickT <= (analog ? 2 : 0);
   // Tap-jump: up jumps. On the analog stick, a gentle tilt up (0.35-0.6) is "up" for attacks without jumping.
   // Touch C-stick zone
-  if (slot === 0 && T.cstickQ && !cstick) { cstick = T.cstickQ; touch.cstickQ = null; }
+  if (first && T.cstickQ && !cstick) { cstick = T.cstickQ; touch.cstickQ = null; }
   // Keyboard C-stick (numpad 8/4/6/2 in 1P)
   const kcx = (any(KM.cRight || []) ? 1 : 0) - (any(KM.cLeft || []) ? 1 : 0), kcy = (any(KM.cDown || []) ? 1 : 0) - (any(KM.cUp || []) ? 1 : 0);
   if ((kcx || kcy) && !S.prevKC && !cstick) cstick = { x: kcx, y: kcy };
   S.prevKC = !!(kcx || kcy);
-  if (!cstickHeld && slot === 0 && T.cstickHold) cstickHeld = T.cstickHold;
+  if (!cstickHeld && first && T.cstickHold) cstickHeld = T.cstickHold;
   if (!cstickHeld && (kcx || kcy)) { const m = Math.hypot(kcx, kcy); cstickHeld = { x: kcx / m, y: kcy / m }; }
   S.downLow = stickY < STICK.tilt ? 0 : (S.downLow || 0) + 1; S.downTapAge = (S.downTapAge ?? 99) + 1;
   let dropFlick = false;
@@ -154,7 +155,7 @@ function sampleP1Input(p, slot = 0) {
   const attackHeld = any(KM.attack) || T.attack || gpAttack;
   const grabHeld = any(KM.grab) || gpGrab || !!T.grab;
   const specialHeld = any(KM.special) || T.special || gpSpecial;
-  const tauntHeld = gpTaunt || (slot === 0 && k('KeyT') && gameMode !== 'training' && !Object.values(KM).some(l => Array.isArray(l) && l.includes('KeyT')));
+  const tauntHeld = gpTaunt || (first && k('KeyT') && gameMode !== 'training' && !Object.values(KM).some(l => Array.isArray(l) && l.includes('KeyT')));
   p.input = {
     stickX, stickY, analog,
     move: Math.abs(stickX) > STICK.move ? stickX : 0,

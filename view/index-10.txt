@@ -1,3 +1,44 @@
+const MUSIC = (() => {
+  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0;
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  function ensure() {
+    if (!MUSIC_VOLS[settings.music]) return null;
+    if (!ac) {
+      ac = AUDIO.ctx(); if (!ac) return null;
+      out = ac.createGain(); out.connect(AUDIO.buses.music);
+    }
+    AUDIO.ctx();   // resumes the context and applies settings.vol
+    out.gain.value = MUSIC_VOLS[settings.music] * 0.25 * (duckT > 0 ? 0.4 : 1);
+    return ac;
+  }
+  function note(n, t, dur, type, vol) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.setValueAtTime(hz(n), t);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+  }
+  return {
+    unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
+    start(stage) { song = SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
+    tick() {
+      if (duckT > 0) duckT--;
+      if (!song) return; const a = ensure(); if (!a) return;
+      const sp = 60 / song.bpm / 4;
+      if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
+      while (nextT < a.currentTime + 0.2) {
+        const i = step % 16;
+        if (song.bass[i]) note(song.bass[i], nextT, sp * 1.8, 'triangle', 0.5);
+        if (song.lead[i]) note(song.lead[i], nextT, sp * 1.5, 'square', 0.16);
+        step++; nextT += sp;
+      }
+    },
+    sting() {
+      const a = ensure(); if (!a) return; duckT = 60;
+      [84, 79, 72, 67].forEach((n, i) => note(n, a.currentTime + 0.02 + i * 0.07, 0.1, 'square', 0.6));
+    },
+  };
+})();
+
 const SFX = (() => {
   let ac = null, noiseBuf = null;
   function A() {
@@ -115,9 +156,9 @@ function respawn(p) {
 }
 
 let suddenDeathMsgT = 0;
-function suddenDeath() {
+function suddenDeath(who = players) {
   suddenDeathOn = true;
-  players.forEach(q => { q.stocks = 1; respawn(q); q.hp = 300; });
+  who.forEach(q => { q.stocks = 1; respawn(q); q.hp = 300; });
   msgEl.textContent = 'SUDDEN DEATH';
   suddenDeathMsgT = 90;
 }

@@ -77,7 +77,11 @@ function sanitizeSettings(raw) {
   if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
   if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
   if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;
-  for (const k of ['alt1', 'alt2']) if (Number.isInteger(raw[k]) && raw[k] >= 1 && raw[k] <= 5) out[k] = raw[k];   // M2-COS-01 (absent = 0, the player's colour)
+  for (const k of ['alt1', 'alt2', 'alt3', 'alt4']) if (Number.isInteger(raw[k]) && raw[k] >= 1 && raw[k] <= 5) out[k] = raw[k];   // M2-COS-01 (absent = 0, the player's colour)
+  for (const k of ['p3', 'p4']) if (FIGHTER_KEYS.includes(raw[k])) out[k] = raw[k];   // M3-ENG-01 (absent = slot off)
+  if (raw.ctl1 === 'cpu') out.ctl1 = 'cpu'; for (const k of ['ctl3', 'ctl4']) if (raw[k] === 'human') out[k] = 'human';   // absent = P1 is a person, 3 and 4 are CPUs; slot 2 follows `players`
+  for (let n = 1; n <= MAX_SLOTS; n++) { const l = raw['lv' + n], t = raw['team' + n]; if (Number.isInteger(l) && l >= 1 && l <= 10) out['lv' + n] = l; if (Number.isInteger(t) && t >= 0 && t < TEAMS.length) out['team' + n] = t; }
+  for (const k of ['teams', 'ff']) if (typeof raw[k] === 'boolean') out[k] = raw[k];   // M3-RULE-06 (absent = off)
   if (PAD_LAYOUT_KEYS.includes(raw.padLayout)) out.padLayout = raw.padLayout;
   if ([0, 1, 2].includes(raw.level)) out.level = raw.level;
   if (Number.isInteger(raw.cpuLevel) && raw.cpuLevel >= 1 && raw.cpuLevel <= 10) out.cpuLevel = raw.cpuLevel;
@@ -209,11 +213,21 @@ function cpuOosGrab(c, t) {
   return left >= OOS_GRAB_LEFT && Math.abs(t.x - c.x) < OOS_GRAB_X && Math.abs(t.y - c.y) < 30 && c.facing === Math.sign(t.x - c.x) && cpuRand(c) < CPU_OOS[cpuLevelNum() - 1];
 }
 // M2-ENG-01o: CPU_WDOOS lives in src/data/cpu-dice.js
-function cpuLevelNum() {
+function cpuLevelNum(p = thinking) {
+  if (lineup && p && lineup.slots[p.id].lv) return lineup.slots[p.id].lv;   // M3-ENG-01: a level of its own
   if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
   return [2, 5, 8][settings.level] || 5;
 }
-function cpuLv() { return CPU_LEVELS10[cpuLevelNum() - 1]; }
+function cpuLv(p) { return CPU_LEVELS10[cpuLevelNum(p) - 1]; }
+function cpuTarget(c) {   // M3-ENG-01 (exact name): whom a CPU goes for in a line-up: the one it holds; the one it is hitting; else the nearest opponent, and it changes its mind only when its patience runs out or somebody else is twice as near
+  if (c.grabInfo) return players[c.grabInfo.victim];
+  const foes = foesOf(c); if (!foes.length) return players.find(q => q !== c);
+  const far = q => Math.hypot(q.x - c.x, (q.y - c.y) * 1.3) + (q.action && q.action.type === 'respawn' ? 500 : isIntangible(q) || q.invincible > 0 ? 160 : 0) - (q.attackFrame > 0 && Math.abs(q.x - c.x) < 120 && Math.sign(c.x - q.x) === q.facing ? 90 : 0);
+  const near = foes.reduce((a, b) => (far(b) < far(a) ? b : a)), cur = foes.find(q => q.id === c.aim);
+  if (c.aimT > 0) c.aimT--;
+  if (!cur || (near !== cur && !(cur.hitstun > 0 && cur.lastHitBy === c.id) && (!(c.aimT > 0) || far(near) < far(cur) * 0.5))) { c.aim = near.id; c.aimT = 50 + Math.floor(cpuRand(c) * 50); if (c.cpu) { c.cpu.delay = []; c.cpu.frames = 0; } }   // it needs its reaction time to read somebody new
+  return players[c.aim];
+}
 // M2-ENG-01o: CPU_TECHCHASE .. LEDGE_PUNISH_X live in src/data/cpu-dice.js
 
 // Synthesized sound effects (WebAudio; silently does nothing where audio isn't available).
@@ -240,44 +254,3 @@ const AUDIO = (() => {
   }
   return { ctx, buses };
 })();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
-const MUSIC = (() => {
-  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0;
-  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
-  function ensure() {
-    if (!MUSIC_VOLS[settings.music]) return null;
-    if (!ac) {
-      ac = AUDIO.ctx(); if (!ac) return null;
-      out = ac.createGain(); out.connect(AUDIO.buses.music);
-    }
-    AUDIO.ctx();   // resumes the context and applies settings.vol
-    out.gain.value = MUSIC_VOLS[settings.music] * 0.25 * (duckT > 0 ? 0.4 : 1);
-    return ac;
-  }
-  function note(n, t, dur, type, vol) {
-    const o = ac.createOscillator(), g = ac.createGain();
-    o.type = type; o.frequency.setValueAtTime(hz(n), t);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
-    o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
-  }
-  return {
-    unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
-    start(stage) { song = SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
-    tick() {
-      if (duckT > 0) duckT--;
-      if (!song) return; const a = ensure(); if (!a) return;
-      const sp = 60 / song.bpm / 4;
-      if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
-      while (nextT < a.currentTime + 0.2) {
-        const i = step % 16;
-        if (song.bass[i]) note(song.bass[i], nextT, sp * 1.8, 'triangle', 0.5);
-        if (song.lead[i]) note(song.lead[i], nextT, sp * 1.5, 'square', 0.16);
-        step++; nextT += sp;
-      }
-    },
-    sting() {
-      const a = ensure(); if (!a) return; duckT = 60;
-      [84, 79, 72, 67].forEach((n, i) => note(n, a.currentTime + 0.02 + i * 0.07, 0.1, 'square', 0.6));
-    },
-  };
-})();
-

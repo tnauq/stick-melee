@@ -35,7 +35,8 @@ function isIntangible(p) {
   const a = p.action, inv = a && (a.inv || actionData(p, a.type).inv);
   return !!(inv && a.t >= inv[0] && a.t <= inv[1]);
 }
-function otherPlayer(p) { return players[1 - p.id]; }
+function struck(a, op) { return !!(a.hits && a.hits.includes(op.id)); }   // M3-ENG-01: a getup, slide or ledge attack hits everybody in reach, each once
+function strike(a, op) { a.hit = true; (a.hits = a.hits || []).push(op.id); }
 function ledgeSide(p) { const b = platforms[p.ledgeBody || 0] || platforms[0]; return p.x < b.x + b.w / 2 ? -1 : 1; }   // M2-STG-08c: the side of the body whose ledge p holds (main body: WORLD_W / 2 as before)
 
 function throwData(p, kind) { return Object.assign({}, THROWS[kind], p.s && p.s.throws && p.s.throws[kind]); }
@@ -75,8 +76,8 @@ function stepAction(p) {
     case 'spotdodge': case 'tech': case 'getup': case 'release': case 'knockdown': case 'asleep': case 'stunned': p.vx *= 0.5; break;
     case 'getupattack': {   // M1-DEF-06b: one hit on an opponent within 60 units on either side during hitWin
       p.vx *= 0.5;
-      const hw = actionData(p, 'getupattack').hitWin, op = otherPlayer(p);
-      if (a.t >= hw[0] && a.t <= hw[1] && !a.hit && op.stocks > 0 && !isIntangible(op) && Math.abs(op.x - p.x) < 60 && Math.abs(op.y - p.y) < 45) { queueHit(p, op, 6, 80, 361, 50); a.hit = true; }
+      const hw = actionData(p, 'getupattack').hitWin;
+      if (a.t >= hw[0] && a.t <= hw[1]) nearOf(p).forEach(op => { if (!struck(a, op) && !isIntangible(op) && Math.abs(op.x - p.x) < 60 && Math.abs(op.y - p.y) < 45) { queueHit(p, op, 6, 80, 361, 50); strike(a, op); } });
       break;
     }
     case 'runturn':
@@ -92,15 +93,15 @@ function stepAction(p) {
       break;
     case 'slide': {
       // Feet-first slide: hits low in front and pops the opponent straight up.
-      if (a.t >= 3 && a.t <= 18 && !a.hit) {
-        const op = otherPlayer(p), fwd = (op.x - p.x) * p.facing;
-        if (op.stocks > 0 && !isIntangible(op) && !op.ledge && !(op.action && op.action.type === 'grabbed') &&
+      if (a.t >= 3 && a.t <= 18) nearOf(p).forEach(op => {
+        const fwd = (op.x - p.x) * p.facing;
+        if (!struck(a, op) && !isIntangible(op) && !op.ledge && !(op.action && op.action.type === 'grabbed') &&
             fwd > -10 && fwd < 58 && Math.abs(op.y - p.y) < 40) {
           queueHit(p, op, SLIDE_HIT.dmg, SLIDE_HIT.bkb, SLIDE_HIT.angle, SLIDE_HIT.kbg);
-          a.hit = true;
+          strike(a, op);
           p.vx *= 0.4;   // the slide stops short on contact
         }
-      }
+      });
       break;
     }
     case 'airdodge':
@@ -114,9 +115,9 @@ function stepAction(p) {
       p.vx *= isDash ? 0.85 : 0.5;
       const winLo = isDash ? 11 : 7, winHi = isDash ? 12 : 8, reach = (isDash ? 64 : 54) + (p.s.grabReach || 0);   // M2-FTR-BLADE: grabReach = extra reach of the kit
       if (a.t >= winLo && a.t <= winHi && !p.grabInfo) {
-        const op = otherPlayer(p), dx = op.x - p.x;
-        if (op.stocks > 0 && !op.ledge && !isIntangible(op) && !(op.invincible > 0) && !(op.action && /^(grabbed|hold|pummel|throw)$/.test(op.action.type)) &&
-            Math.sign(dx) === p.facing && Math.abs(dx) < reach && Math.abs(op.y - p.y) < 40) {
+        const op = nearOf(p).find(q => !q.ledge && !isIntangible(q) && !(q.invincible > 0) && !(q.action && /^(grabbed|hold|pummel|throw)$/.test(q.action.type)) &&
+            Math.sign(q.x - p.x) === p.facing && Math.abs(q.x - p.x) < reach && Math.abs(q.y - p.y) < 40);   // M3-ENG-01: the nearest one in reach
+        if (op) {
           p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
           emit('sfx', 'grab');
           startAction(p, 'hold');
@@ -142,6 +143,7 @@ function stepAction(p) {
           p.grabInfo = null; v.action = null;
           emit('sfx', 'throw');
           applyHit(p, v, T.dmg, T.bkb, T.angle, T.kbg, { move: a.kind });
+          if (players.length > 2) v.thrown = { by: p.id, dmg: T.dmg * 0.5, t: 10, hit: [] };   // M3-ENG-07
           break;
         }
       }
@@ -178,12 +180,10 @@ function stepAction(p) {
       p.y = a.y0 + (yt - a.y0) * climb;
       p.vx = 0; p.vy = 0; skipPhysics = true;
           const hw = a.hitWin || actionData(p, 'ledgeattack').hitWin;
-          if (a.type === 'ledgeattack' && a.t >= hw[0] && a.t <= hw[1] && !a.hit) {
-            const op = otherPlayer(p), dx = op.x - p.x;
-            if (op.stocks > 0 && !isIntangible(op) && Math.sign(dx) === inward && Math.abs(dx) < 70 && Math.abs(op.y - p.y) < 45) {
-              queueHit(p, op, 8, 0, 361, 100, { setKB: 90 }); a.hit = true;
-        }
-      }
+          if (a.type === 'ledgeattack' && a.t >= hw[0] && a.t <= hw[1]) nearOf(p).forEach(op => {
+            const dx = op.x - p.x;
+            if (!struck(a, op) && !isIntangible(op) && Math.sign(dx) === inward && Math.abs(dx) < 70 && Math.abs(op.y - p.y) < 45) { queueHit(p, op, 8, 0, 361, 100, { setKB: 90 }); strike(a, op); }
+          });
       if (a.t >= a.dur) { p.x = xt; p.y = yt; p.onGround = true; p.jumps = 1 + p.s.airJumps; p.facing = inward; }
       break;
     }
@@ -206,7 +206,7 @@ function onLand(p, was) {
   if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;
   if (was.tumble) {
     const fastApproach = p.cpu && p.cpu.delay && p.cpu.delay.length && Math.abs((p.cpu.delay[0].x || 0) - p.x) < 80;
-    const cpuTech = isCpu(p) && cpuRand(p) < cpuLv().tech * (p.cpu && p.cpu.frames > (cpuLv().reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);
+    const cpuTech = isCpu(p) && cpuRand(p) < cpuLv(p).tech * (p.cpu && p.cpu.frames > (cpuLv(p).reactFrames || 20) ? 1 : 0.6) * (fastApproach ? 1.3 : 1);
         const tt = gameMode === 'training' && isCpu(p) ? training.tech : 'cpu';   // M1-CPU-10a: the training Tech option replaces the roll
         if (tt !== 'cpu') {
           p.hitstun = 0; p.techT = 0;
@@ -246,7 +246,7 @@ function onLand(p, was) {
     else if (settings.autoLCancel && !isCpu(p)) lag = Math.ceil(lag / 2);   // M3-A11Y-04b: assisted, no flash / sound / count; Competitive turns it off (M3-RULE-01)
     startAction(p, 'landing', { dur: lag });
     if (stomp) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: SPECIAL_COLOR, r: shockR });
-    if (LH) players.forEach(op => { if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && circleHitsCapsule(p.x, p.y + 30, LH.r, hurtCapsule(op))) queueHit(p, op, LH.dmg, LH.bkb, LH.angle, LH.kbg); });   // M2-MECH-03a: one hit on landing, applied in this update's hit pass
+    if (LH) players.forEach(op => { if (op !== p && op.stocks > 0 && mayHit(p.id, op) && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && circleHitsCapsule(p.x, p.y + 30, LH.r, hurtCapsule(op))) queueHit(p, op, LH.dmg, LH.bkb, LH.angle, LH.kbg); });   // M2-MECH-03a: one hit on landing, applied in this update's hit pass
     return;
   }
   if (was.airdodge) { startAction(p, 'landing', { dur: 10, slide: true }); return; } // wavedash

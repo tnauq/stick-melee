@@ -1,7 +1,23 @@
+function projHitter(q) {   // M2-ENG-03b (exact name): stand-in attacker of a projectile hit (owner's id / stats; the projectile's place and direction); hitlag and pushback land on it, not on the owner
+  const o = players[q.owner];
+  return { id: q.owner, x: q.x, y: q.y, facing: Math.sign(q.vx) || (o ? o.facing : 1), hitstop: 0, onGround: false, attackType: null, attackFrame: 0, action: null, stats: o ? o.stats : null, staleQueue: [], fighter: o ? o.fighter : null, color: o ? o.color : '#fff' };
+}
+// M2-ENG-01y: POWERSHIELD_REFLECT lives in src/data/const.js
+function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of different owners that touch clank by the hitbox priority rule (CLANK_RANGE)
+  const dead = new Set();
+  for (let i = 0; i < projectiles.length; i++) for (let j = i + 1; j < projectiles.length; j++) {
+    const a = projectiles[i], b = projectiles[j];
+    if (a.owner === b.owner || allied(a.owner, b.owner) || !a.clanks || !b.clanks || Math.hypot(a.x - b.x, a.y - b.y) >= a.r + b.r) continue;
+    if (a.dmg <= b.dmg + CLANK_RANGE) dead.add(a);
+    if (b.dmg <= a.dmg + CLANK_RANGE) dead.add(b);
+    emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2);
+  }
+  if (dead.size) projectiles = projectiles.filter(q => !dead.has(q));
+}
 function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits the first other player its circle touches, then is destroyed
   projectiles = projectiles.filter(q => {
     for (const op of players) {
-      if ((op.id === q.owner && !(q.any && q.age > 24)) || q.hit.includes(op.id) || op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
+      if ((op.id === q.owner && !(q.any && q.age > 24)) || q.hit.includes(op.id) || op.stocks <= 0 || !mayHit(q.owner, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
       if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
       if (q.item && ITEM_TYPES[q.item].blast) { itemBlast(q.x, q.y, q.owner, ITEM_TYPES[q.item]); return false; }
@@ -62,7 +78,7 @@ function walkItem(it, K) {   // (exact name) M2-ITM-07: a boombox left alone get
 }
 function stepCritter(it) {   // (exact name) M2-ITM-17: one update of a creature; what it does depends only on its age and on where everybody is; its owner is never a target
   const K = ITEM_KINDS[it.type], T = ITEM_TYPES[it.type]; if (!it.live) it.live = { owner: -1 }; const own = it.live.owner; it.age = (it.age || 0) + 1; if (it.age > K.life) { emit('fx', 'ring', it.x, it.y, { dur: 14, color: '#fff', r: 30 }); return false; }
-  const foes = players.filter(q => q.id !== own && q.stocks > 0 && !isIntangible(q) && !(q.action && q.action.type === 'respawn')).sort((a, b) => Math.hypot(a.x - it.x, a.y - it.y) - Math.hypot(b.x - it.x, b.y - it.y)), t = foes[0], hit = (q, o = {}) => queueHit(projHitter({ owner: own, x: it.x, y: it.y, vx: q.x - it.x || 1 }), q, T.dmg, T.bkb, o.angle === undefined ? 361 : o.angle, T.kbg, o.effect ? { effect: o.effect } : {}), near = r => foes.filter(q => circleHitsCapsule(it.x, it.y, r, hurtCapsule(q)));
+  const foes = players.filter(q => q.id !== own && q.stocks > 0 && (own < 0 || teamOf(q) !== teamOf(players[own])) && !isIntangible(q) && !(q.action && q.action.type === 'respawn')).sort((a, b) => Math.hypot(a.x - it.x, a.y - it.y) - Math.hypot(b.x - it.x, b.y - it.y)), t = foes[0], hit = (q, o = {}) => queueHit(projHitter({ owner: own, x: it.x, y: it.y, vx: q.x - it.x || 1 }), q, T.dmg, T.bkb, o.angle === undefined ? 361 : o.angle, T.kbg, o.effect ? { effect: o.effect } : {}), near = r => foes.filter(q => circleHitsCapsule(it.x, it.y, r, hurtCapsule(q)));
   if (K.critter === 'spit') { if (t && it.age % 48 === 24 && Math.abs(t.x - it.x) < 560) { const d = Math.sign(t.x - it.x) || 1; it.face = d; spawnProjectile({ id: own }, { x: it.x + d * 18, y: it.y - 4, vx: d * 6, vy: Math.max(-2.4, Math.min(2.4, (t.y - 10 - it.y) / Math.max(60, Math.abs(t.x - it.x)) * 6)), g: 0, life: 84, r: 9, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, kind: 'flame' }); emit('sfx', 'throw'); } }
   else if (K.critter === 'bounce') { if (!it.vx) it.vx = t && t.x < it.x ? -5 : 5; const m = platforms[0]; if (it.x < m.x + 16) it.vx = 5; else if (it.x > m.x + m.w - 16) it.vx = -5; it.cd = Math.max(0, (it.cd || 0) - 1); const q = !it.cd && near(T.r)[0]; if (q) { hit(q); it.cd = 36; it.vx = -it.vx; } }
   else if (K.critter === 'freeze') { it.vy = 0; if (t) { const d = Math.hypot(t.x - it.x, t.y - 12 - it.y) || 1; it.x += (t.x - it.x) / d * 1.7; it.y += (t.y - 12 - it.y) / d * 1.7; } const q = near(T.r - 4)[0]; if (q) { hit(q, { effect: 'freeze' }); emit('fx', 'ring', it.x, it.y, { dur: 16, color: '#bff4ff', r: 44 }); return false; } }
@@ -80,7 +96,7 @@ function spawnItem(type, x, y, loot) {   // M2-ITM-00a (exact name): a new free 
 // The arcade items' effects. An explosion hits everyone near it, the thrower too (a self-hit credits nobody); it is queued with the update's other hits.
 function itemBlast(x, y, owner, T) {
   emit('fx', 'boom', x, y, { dur: 30, color: '#ffd23f', r: T.blast }); emit('shake', 14); emit('sfx', 'boom');
-  players.forEach(op => { if (op.stocks <= 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(x, y, T.blast, hurtCapsule(op))) return; queueHit(projHitter({ owner: op.id === owner ? -1 : owner, x, y, vx: op.x - x || 1 }), op, T.dmg, T.bkb, 55, T.kbg); });
+  players.forEach(op => { if (op.stocks <= 0 || !mayHit(owner, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(x, y, T.blast, hurtCapsule(op))) return; queueHit(projHitter({ owner: op.id === owner ? -1 : owner, x, y, vx: op.x - x || 1 }), op, T.dmg, T.bkb, 55, T.kbg); });
 }
 function useItem(p, it) {   // ramen and the mixtape work the moment they are picked up; true = used, nothing to hold
   const T = ITEM_TYPES[it.type]; if (!T.heal && !T.star && !T.size) return false; items = items.filter(o => o !== it);

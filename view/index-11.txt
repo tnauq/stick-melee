@@ -1,7 +1,7 @@
 function clankCheck() {
   for (let i = 0; i < players.length; i++) {
     for (let j = i + 1; j < players.length; j++) {
-      const a = players[i], b = players[j];
+      const a = players[i], b = players[j]; if (allied(i, j)) continue;
       const getBoxes = (q) => {
         if (!(q.stocks > 0 && q.hitstop === 0 && q.onGround && !q.attackAir && q.attackType)) return [];
         const hbs = activeHitboxes(q), defs = moveBoxes(q);
@@ -59,10 +59,34 @@ function wreckingBall(mf) {   // M2-STG-06b (exact name): the ball's centre and 
   const m = platforms[0], dir = Math.floor(mf / B.every) % 2 === 0 ? 1 : -1, th = -dir * B.amp * Math.cos(Math.PI * t / B.dur);
   return { x: m.x + m.w / 2 + B.len * Math.sin(th), y: m.y - B.pivot + B.len * Math.cos(th), r: B.r };
 }
+function thrownHits() {   // M3-ENG-07 (exact name): for 10 updates a thrown body hits everybody it flies into, for half the throw's damage; never the thrower
+  players.forEach(v => {
+    const T = v.thrown; if (!T) return; if (v.hitstop > 0) return; if (T.t-- <= 0 || v.stocks <= 0) { v.thrown = null; return; }
+    players.forEach(op => { if (op === v || op.id === T.by || T.hit.includes(op.id) || op.stocks <= 0 || !mayHit(T.by, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(v.x, v.y - 8, 24, hurtCapsule(op))) return;
+      T.hit.push(op.id); queueHit(projHitter({ owner: T.by, x: v.x, y: v.y, vx: v.vx + v.kbVx || op.x - v.x }), op, T.dmg, 30, 361, 60); });
+  });
+}
 function hazardHits() {   // M2-STG-06b (exact name): the wrecking ball hits every player it touches; no KO credit (owner -1)
   const b = wreckingBall(matchFrames), B = STAGES.craneyard.ball; if (!b) return;
   players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.hitstun > 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(b.x, b.y, b.r, hurtCapsule(op))) return;
     queueHit(projHitter({ owner: -1, x: b.x, y: b.y, vx: op.x - b.x }), op, B.dmg, B.bkb, B.angle, B.kbg); });
+}
+function drainTouch(p) { if (p.pending) { touch.attackQueued = 0; touch.specialQueued = 0; } else { touch.attackQueued = Math.max(0, +touch.attackQueued - 1); touch.specialQueued = Math.max(0, +touch.specialQueued - 1); } }
+function stepSlots() {   // M3-ENG-01 (exact name): everybody of a line-up who is still in acts, in slot order
+  players.forEach((p, i) => {
+    const seat = lineup.seats[i]; if (p.stocks <= 0) { if (seat && lineup.teams) { sampleP1Input(p, i, seat); if (p.input.attackPressed && matchFrames > p.outAt + 30) shareStock(p); } return; }
+    if (seat) { sampleP1Input(p, i, seat); controlPlayer(p, p.input); if (seat.touch) drainTouch(p); return; }
+    thinking = p; cpuThink(p, cpuTarget(p)); if (cpuEnabled) controlPlayer(p, p.input); thinking = null;
+  });
+}
+function lender(p) { return players.filter(q => q !== p && q.stocks > 1 && teamOf(q) === teamOf(p)).sort((a, b) => b.stocks - a.stocks || a.id - b.id)[0]; }   // (exact name) the team mate p could take a stock from
+function shareStock(p) {   // M3-RULE-06 (exact name): somebody who is out takes a stock of the team mate who has the most, and is back
+  const q = lender(p); if (!q) return false; q.stocks--; p.stocks = 1; p.hp = 0; p.outAt = undefined; respawn(p); emit('sfx', 'heal'); return true;
+}
+function leaveMatch(p) {   // M3-ENG-01 (exact name): the last stock is gone and the others play on
+  if (p.grabInfo) releaseGrab(p, false);
+  endAttack(p); endShield(p); endLedge(p); endHitstun(p); p.action = null; p.pending = null; p.hitstop = 0; p.hitSnap = null; p.jumpsquat = 0; p.onGround = false; p.onPlat = -1;
+  p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.outAt = matchFrames;
 }
 function simStep() {
   frame++;
@@ -83,16 +107,19 @@ function simStep() {
   if (currentStage === 'arena' && arenaWarn(matchFrames)) emit('shake', 2);   // M2-STG-05b
   players.forEach(p => { if (p.diShowT > 0) p.diShowT--; if (p.struggleT > 0) p.struggleT--; });
   // M4-DET-02f: blood and the HUD shake are stepped in presentEvents' aging
+  if (lineup) stepSlots(); else {
   const p0 = isTwoP() ? players[0] : players[1 - cpuSlot];
   sampleP1Input(p0, 0);
   controlPlayer(p0, p0.input);
-  if (p0.pending) { touch.attackQueued = 0; touch.specialQueued = 0; } else { touch.attackQueued = Math.max(0, +touch.attackQueued - 1); touch.specialQueued = Math.max(0, +touch.specialQueued - 1); }
+  drainTouch(p0);
   if (isTwoP()) { sampleP1Input(players[1], 1); controlPlayer(players[1], players[1].input); }
   if (!isTwoP()) { const c = players[cpuSlot]; cpuThink(c, players[1 - cpuSlot]); if (cpuEnabled) controlPlayer(c, c.input); }
+  }
   players.forEach(q => { q.shieldAge = q.shielding ? (q.shieldAge || 0) + 1 : 0; if (q.pivotT > 0) q.pivotT--; });
   clankCheck();   // M1-ATK-09: all hitbox-vs-hitbox clanks of this update, before any player's hits
 
   players.forEach(p => {
+    if (lineup && p.stocks <= 0) return;   // M3-ENG-01: out of the match
     if (p.hitstop > 0) { if (p.hitstop === 1) { if (p.diPending) { applyDI(p); p.diPending = false; } if (p.asdiPending) { applyASDI(p); p.asdiPending = false; } } p.hitstop--; return; }
     updateArms(p);
     if (p.hitstun > 0) p.hitstun--;
@@ -190,7 +217,7 @@ function simStep() {
           p.x = px <= L ? L : R;
           const kbIn = p.kbVx;
           if ((p.vx + p.kbVx) * (px <= L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
-          const cpuWallTech = isCpu(p) && cpuRand(p) < cpuLv().tech;
+          const cpuWallTech = isCpu(p) && cpuRand(p) < cpuLv(p).tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuWallTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0;
             startAction(p, 'walltech', { dir: px <= L ? -1 : 1 }); emit('sfx', 'tech');   // M2-STG-08e: dir = the side of the body the wall is on (-1 = its left wall)
@@ -200,7 +227,7 @@ function simStep() {
         } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
           const kbInY = p.kbVy;
           p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
-          const cpuCeilTech = p.hitstun > 0 && isCpu(p) && cpuRand(p) < cpuLv().tech;
+          const cpuCeilTech = p.hitstun > 0 && isCpu(p) && cpuRand(p) < cpuLv(p).tech;
           if (p.hitstun > 0 && (p.techT > 0 || cpuCeilTech) && !p.action) {
             p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.kbVx = 0;
             startAction(p, 'ceiltech'); emit('sfx', 'tech');
@@ -264,7 +291,7 @@ function simStep() {
       p.hp = 0;
       if (p.stocks > 0 || gameMode === 'training') {
         respawn(p);
-      }
+      } else if (lineup) leaveMatch(p);
     }
     updateLegs(p);
   });
@@ -274,7 +301,7 @@ function simStep() {
   players.forEach(p => {   // M1-EDGE-12: one hit pass after every player has stepped (owner decision 32a)
     const s = p.hitSnap; p.hitSnap = null; if (!s || (p.action && p.action.type === 'grabbed')) return;
     players.forEach(op => {
-      if (op !== p && op.stocks > 0 && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
+      if (op !== p && op.stocks > 0 && mayHit(p.id, op) && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
         const ci = hitCircleList(s.list, op, s.type, s.low);
         if (ci < 0) return;
         const key = s.grp + ':' + op.id;
@@ -293,9 +320,14 @@ function simStep() {
   projectileClanks();   // M2-ENG-03c: projectile vs projectile first
   projectileClashes();   // M2-ENG-03f: projectile vs melee hitboxes, after projectile vs projectile
   projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied
+  thrownHits();   // M3-ENG-07
   hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits
   for (const e of hitEvents.splice(0)) { applyHit(e.attacker, e.victim, ...e.rest); const o = e.rest[4], B = o && o.move && e.attacker.attackType === o.move && specialOf(e.attacker); if (B && B.onHit) B.onHit(e.attacker, e.victim, atkData(e.attacker), simApi); }   // M1-ATK-10: every hit of this update lands, whatever the slot order
-  if (gameMode !== 'training' && matchState === 'playing') {
+  if (lineup && matchState === 'playing') {   // M3-ENG-01: the match ends when one side is left
+    const side = new Set(players.filter(q => q.stocks > 0).map(teamOf)), last = players.filter(q => q.stocks <= 0 && q.outAt === matchFrames);
+    if (side.size === 0 && !suddenDeathOn) suddenDeath(last); else if (side.size === 0) { last[0].stocks = 1; matchState = 'gameOver'; showOver(); }
+    else if (side.size === 1) { matchState = 'gameOver'; showOver(); }
+  } else if (gameMode !== 'training' && matchState === 'playing') {
     const out = players.filter(q => q.stocks <= 0).length;
     if (out === players.length && !suddenDeathOn) suddenDeath();
     else if (out === players.length) { players[0].stocks = 1; matchState = 'gameOver'; showOver(); }

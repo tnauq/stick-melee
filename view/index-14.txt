@@ -1,5 +1,93 @@
+let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
+function menuItems() {
+  if (controlsOpen) return (MENU_ITEMS.controls || []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  return (MENU_ITEMS[matchState] || []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+}
+function markMenuSel(off) {   // off: clear every highlight (no pad connected)
+  const items = off ? [] : menuItems();
+  if (items.length) menuSel = ((menuSel % items.length) + items.length) % items.length;
+  for (const k in MENU_ITEMS) MENU_ITEMS[k].forEach(id => { const e = $(id); if (e && e.classList) e.classList.remove('sel'); });
+  const e = items.length ? $(items[menuSel]) : null; if (e && e.classList) e.classList.add('sel');
+}
+function loop(now) {
+  const t0 = performance.now();   // M3-ART-04b: work time of this frame
+  pollPadButtons();
+  if (!lastTime) lastTime = now;
+  let delta = now - lastTime;
+  lastTime = now;
+  if (delta > 100) delta = 100;
+  accumulator += delta;
+  // Slow motion after a KO is a sim freeze on alternate frames (counted in sim frames).
+  const stepLen = step;
+  let steps = 0;
+  while (accumulator >= stepLen && steps < MAX_STEPS_PER_FRAME) {
+    update();
+    accumulator -= stepLen;
+    steps++;
+    if (countdown === 0 && matchState === 'playing' && !goShown) { goShown = true; }
+  }
+  if (steps === MAX_STEPS_PER_FRAME) accumulator = 0;
+  scenery.scale = sceneryScale(scenery.q, scenery.shown || scenery.scale === 0 ? delta : 0);
+  render();
+  qualityTick(performance.now() - t0);   // M3-ART-04b
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+
+// ======================= Menus =======================
+const $ = id => document.getElementById(id);
+const isTouch = typeof window !== 'undefined' && (('ontouchstart' in window) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0));
+let padConnected = false;
+if (isTouch) scenery.q.i = 1;   // phones start the scenery at 3/4 resolution; it steps down from there if frames are slow
+if (typeof window !== 'undefined') {
+  window.addEventListener('gamepadconnected', () => {
+    padConnected = true;
+    const ui = document.getElementById('ui');
+    if (ui) ui.classList.add('hidden');
+  });
+  window.addEventListener('gamepaddisconnected', () => {
+    padConnected = false;
+    if (isTouch && (matchState === 'playing' || matchState === 'paused')) show('ui', true);
+  });
+}
+function show(id, on) { const el = $(id); if (el && el.classList) el.classList[on ? 'remove' : 'add']('hidden'); }
+function cycleAlt(n) { const k = 'alt' + n, o = settings['alt' + (3 - n)] || 0, same = settings.p1 === settings.p2; let i = ((settings[k] || 0) + 1) % 6; if (same && i > 0 && i === o) i = (i + 1) % 6; settings[k] = i; }   // M2-COS-01 (exact name): the next outfit that is free
+function refreshMenu() {
+  const F1 = FIGHTERS[settings.p1], F2 = FIGHTERS[settings.p2];
+  $('m-p1').textContent = '< ' + F1.name + ' >'; $('m-p1d').textContent = F1.desc;
+  $('m-p2').textContent = '< ' + F2.name + ' >'; $('m-p2d').textContent = F2.desc;
+  [[1, F1, '#33ccff'], [2, F2, '#ff5a5a']].forEach(([n, f, own]) => { const i = settings['alt' + n] || 0, a = f.alts[i] || {}, b = $('m-a' + n); b.textContent = 'Outfit ' + (i + 1) + ': ' + (a.name || 'Own colour'); if (b.style) b.style.boxShadow = 'inset 9px 0 0 ' + (a.body || own) + (a.cloth ? ', inset 14px 0 0 ' + a.cloth : ''); });   // M2-COS-01
+  $('m-lvl').textContent = cpuLv().name;
+  $('m-ver').textContent = 'v' + VERSION;   // M4-REL-05a
+  $('m-stage').textContent = (STAGES[settings.stage] || STAGES.battlefield).name;
+  $('m-hazards').textContent = 'Hazards: ' + (settings.hazards ? 'On' : 'Off');   // M2-STG-03c
+  $('m-items').textContent = 'Items: ' + ({ off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[settings.items] || 'Off');   // M2-ITM-00f
+  $('m-players').textContent = settings.players === 2 ? '2 Players' : '1 vs CPU'; $('m-count').textContent = 'Fighters: ' + (2 + !!settings.p3 + !!settings.p4);   // M3-ENG-01
+  $('m-blood').textContent = 'Blood: ' + (settings.blood ? 'On' : 'Off');
+  $('m-sound').textContent = 'SFX: ' + (settings.sound ? settings.vol.sfx : 0) + '%';   // M3-AUD-04b
+  $('m-music').textContent = 'Music: ' + (MUSIC_NAMES[settings.music] || 'Off');
+  $('m-flash').textContent = 'Flashes: ' + ({ normal: 'Normal', reduced: 'Reduced', off: 'Off' })[flashMode()];   // M3-A11Y-02b
+  $('m-shake').textContent = 'Shake: ' + (settings.shake == null ? 100 : settings.shake) + '%';
+  $('m-pad').textContent = padLayout().name;
+  $('m-scene').textContent = 'Stage: ' + (settings.flatStage ? 'Flat' : '3D'); $('m-look').textContent = 'Filter: ' + { anime: 'Anime', vhs: 'VHS', clean: 'Clean' }[settings.look || 'anime']; $('m-cam').textContent = 'Camera: ' + (settings.fixedCam ? 'Fixed' : 'Follow');
+  $('t-l1').textContent = settings.players === 2 ? 'Player 1' : 'You'; $('t-l2').textContent = settings.players === 2 ? 'Player 2' : 'CPU'; show('m-lvl', settings.players !== 2);
+  previewStage();
+}
 function cycle(arr, cur) { return arr[(arr.indexOf(cur) + 1) % arr.length]; }
 // Start a match with the current settings. opts.countdown: frames of 3-2-1 (tests pass 0).
+function matchSlots() {   // M3-ENG-01 (exact name): the line-up the title asks for, or null for the classic match
+  const S = settings, out = [1, 2, 3, 4].map(n => ({ f: S['p' + n], alt: S['alt' + n] || 0, cpu: n === 1 ? S.ctl1 === 'cpu' : n === 2 ? S.players !== 2 : S['ctl' + n] !== 'human', lv: S['lv' + n] || 0, team: S.teams ? (S['team' + n] ?? (n - 1) % 2) : -1 })).filter(q => FIGHTER_KEYS.includes(q.f));
+  return out.length > 2 || S.ctl1 === 'cpu' || S.teams || out.some(q => q.cpu && q.lv) ? cleanSlots(out, FIGHTER_KEYS) : null;
+}
+function setLineup(slots, ff) {   // M3-ENG-01 (exact name): makes the players of the next match; the first two objects stay the same ones
+  const n = slots ? slots.length : 2;
+  lineup = slots ? { slots, seats: seatsOf(slots), teams: teamsOn(slots), ff: ff === undefined ? settings.ff === true : !!ff } : null;
+  while (players.length < n) players.push(JSON.parse(PLAYER_INIT[players.length])); players.length = n;
+  while (inState.length < n) inState.push(mkInState()); inState.length = n;
+  if (slots) slots.forEach((q, i) => { setFighter(players[i], q.f); players[i].alt = q.alt; });
+  else { setFighter(players[0], settings.p1); setFighter(players[1], settings.p2); const A = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0); players[0].alt = A[0]; players[1].alt = A[1]; }   // M2-COS-01
+}
 function startMatch(opts = {}) {
   gameMode = opts.mode || 'versus';
   trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
@@ -12,8 +100,7 @@ function startMatch(opts = {}) {
   show('p-tech', gameMode === 'training'); training.tech = 'cpu'; { const b = document.getElementById('p-tech'); if (b) b.textContent = 'Tech: cpu'; }   // M1-CPU-10a
   show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d
   Object.assign(settings, opts.settings || {});
-  setFighter(players[0], settings.p1); setFighter(players[1], settings.p2);
-  { const A = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0); players[0].alt = A[0]; players[1].alt = A[1]; }   // M2-COS-01
+  setLineup(gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots() : null, opts.ff);
   currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield';
   MUSIC.start(currentStage);
   restartMatch();
@@ -58,12 +145,21 @@ function togglePause() {
   if (matchState === 'playing') { matchState = 'paused'; show('pause', true); }
   else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
 }
+function hasWon(p) { return p.stocks > 0 || (!!lineup && lineup.teams && players.some(q => q.stocks > 0 && teamOf(q) === teamOf(p))); }   // M3-ENG-01 (exact name)
+function sideColor(p) { return lineup && lineup.teams ? TEAMS[lineup.slots[p.id].team].color : p.color; }   // (exact name) the colour of p's side: its team's, or its own
+function slotName(p) { return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : 'P' + (p.id + 1); }   // (exact name)
+function overText() {   // M3-ENG-01 (exact name): [headline, line below] of a line-up match
+  const W = players.filter(hasWon), hum = players.filter(p => !isCpu(p)), S = lineup.slots;
+  const win = hum.length === 1 && hasWon(hum[0]) ? 'YOU WIN!' : lineup.teams ? TEAMS[S[W[0].id].team].name.toUpperCase() + ' TEAM WINS!' : slotName(W[0]) + ' WINS!';
+  const names = lineup.teams ? TEAMS.map((T, k) => players.filter(p => S[p.id].team === k).map(p => p.s.name).join(' + ')).filter(Boolean).join(' vs ') : players.map(p => p.s.name).join(' vs ');
+  return [win, names];
+}
 function showOver() {
   const two = isTwoP();
   const humanP = players[1 - cpuSlot]; const win = two ? (players[0].stocks > 0 ? 'P1 WINS!' : 'P2 WINS!') : (humanP.stocks > 0 ? 'YOU WIN!' : 'CPU WINS');
-  $('over-title').textContent = win;
-  $('over-sub').textContent = `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
-  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (q.stocks > 0) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (players.some(q => !isCpu(q))) { const w = players.filter(q => q.stocks > 0), l = players.find(q => q.stocks <= 0); if (w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
+  $('over-title').textContent = lineup ? overText()[0] : win;
+  $('over-sub').textContent = lineup ? overText()[1] : `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
+  if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (hasWon(q)) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (players.some(q => !isCpu(q))) { const w = players.filter(q => q.stocks > 0), l = players.find(q => q.stocks <= 0); if (players.length === 2 && w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
   show('over', true); show('pausebtn', false);
 }
 const TAP = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button
@@ -76,6 +172,10 @@ function bindTap(id, fn) {
 bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); });
 bindTap('m-p2', () => { settings.p2 = cycle(FIGHTER_KEYS, settings.p2); });
 bindTap('m-a1', () => { cycleAlt(1); }); bindTap('m-a2', () => { cycleAlt(2); });   // M2-COS-01
+bindTap('m-count', () => {   // M3-ENG-01: 2, 3 or 4 fighters; the new ones are CPUs, first those nobody has picked
+  const S = settings, free = () => FIGHTER_KEYS.find(k => ![S.p1, S.p2, S.p3, S.p4].includes(k)) || FIGHTER_KEYS[0];
+  if (!S.p3) S.p3 = free(); else if (!S.p4) S.p4 = free(); else { delete S.p3; delete S.p4; }
+});
 bindTap('m-players', () => { settings.players = settings.players === 2 ? 1 : 2; });
 bindTap('m-stage', () => { settings.stage = cycle(STAGE_KEYS, STAGES[settings.stage] ? settings.stage : 'battlefield'); });
 bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
@@ -188,72 +288,3 @@ refreshMenu();
 MUSIC.start('title');
 
 // Mobile controls
-const stick = document.getElementById('stick');
-const joy = document.getElementById('joystick');
-joy.addEventListener('touchstart', e => {
-  e.preventDefault();
-  if (joyId !== null) return;
-  const t = e.changedTouches[0];
-  joyId = t.identifier;
-  joyActive = true;
-  if (settings.touchStick === 'fixed') {
-    const r = joy.getBoundingClientRect();
-    joyOrigin = { x: r.left + r.width / 2, y: r.top + r.height / 2 };
-  } else {
-    joyOrigin = { x: t.clientX, y: t.clientY };
-  }
-}, { passive: false });
-joy.addEventListener('touchmove', e => {
-  e.preventDefault();
-  if (joyId === null) return;
-  let t = null;
-  for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === joyId) t = e.touches[i];
-  if (!t) return;
-  const dx = t.clientX - joyOrigin.x;
-  const dy = t.clientY - joyOrigin.y;
-  const R = settings.touchRadius || 48;
-  const dist = Math.min(R, Math.hypot(dx, dy));
-  const ang = Math.atan2(dy, dx);
-  const knob = dist * 48 / R;
-  stick.style.left = (36 + Math.cos(ang) * knob) + 'px';
-  stick.style.top = (36 + Math.sin(ang) * knob) + 'px';
-  joyDx = (dist / R) * Math.cos(ang);
-  joyDy = (dist / R) * Math.sin(ang);
-}, { passive: false });
-function endJoy(e) {
-  if (joyId === null) return;
-  for (let i = 0; i < e.changedTouches.length; i++) {
-    if (e.changedTouches[i].identifier === joyId) {
-      joyActive = false; joyId = null; joyDx = 0; joyDy = 0;
-      stick.style.left = '36px'; stick.style.top = '36px';
-    }
-  }
-}
-joy.addEventListener('touchend', endJoy, { passive: false });
-joy.addEventListener('touchcancel', endJoy, { passive: false });
-// C-stick zone
-const czone = document.getElementById('czone');
-let czId = null, czOrigin = null, czFired = false;
-czone.addEventListener('touchstart', e => {
-  e.preventDefault();
-  if (czId !== null) return;
-  const t = e.changedTouches[0];
-  czId = t.identifier;
-  czOrigin = { x: t.clientX, y: t.clientY };
-  czFired = false;
-}, { passive: false });
-czone.addEventListener('touchmove', e => {
-  e.preventDefault();
-  if (czId === null) return;
-  let t = null;
-  for (let i = 0; i < e.touches.length; i++) if (e.touches[i].identifier === czId) t = e.touches[i];
-  if (!t) return;
-  const dx = t.clientX - czOrigin.x, dy = t.clientY - czOrigin.y;
-  const d = Math.hypot(dx, dy);
-  if (d >= 24) {
-    touch.cstickHold = { x: dx / d, y: dy / d };
-    if (!czFired) { touch.cstickQ = { x: dx / d, y: dy / d }; czFired = true; }
-  } else {
-    touch.cstickHold = null;
-  }
-}, { passive: false });
