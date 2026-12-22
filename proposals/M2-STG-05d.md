@@ -14,3 +14,5 @@ STAGES.traintop = { name: 'Train Top', blast: [-224, 224, 200, -108.8], main: { 
 function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
   if ((STAGES[currentStage] || {}).cycle && arenaForm(matchFrames) !== stageForm) { platforms = getPlatforms(); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-22T08:29:20-06:00 OK (2 anchors unique, M2-STG-05d is TODO)
