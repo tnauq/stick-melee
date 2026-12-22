@@ -9528,7 +9528,7 @@ const hitGrid = F => { const out = [];
     for (let i = 0; i < 600; i++) { h.update(); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; }
     return { inBundle: GS.files.includes(file), errors: GS.errors.length, imported, exported, stillHere, onlyData, game, iso, isoErr, golden, bad, pushStale: /^function pushStale\(/m.test(html) };
   });
-  todo('M2-ENG-01z: meleeKB, setKB, hitlagFrames, staledDamage, sleepFrames, buryFrames, freezeFrames and stunFrames live in src/sim/hit.js (`export function`), which imports only from ../data/ modules and runs on its own (loaded without index.html it gives the same outputs on the test grid: golden 8d915f3244ea1504); index.html imports the 8 on one line and declares none of them (pushStale stays); the game gives the same outputs; a 600-update level-9 CPU match stays finite',
+  check('M2-ENG-01z: meleeKB, setKB, hitlagFrames, staledDamage, sleepFrames, buryFrames, freezeFrames and stunFrames live in src/sim/hit.js (`export function`), which imports only from ../data/ modules and runs on its own (loaded without index.html it gives the same outputs on the test grid: golden 8d915f3244ea1504); index.html imports the 8 on one line and declares none of them (pushStale stays); the game gives the same outputs; a 600-update level-9 CPU match stays finite',
     !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.onlyData && R.game === golden && R.iso === golden && R.bad === 0 && R.pushStale, JSON.stringify(R));
 }
 

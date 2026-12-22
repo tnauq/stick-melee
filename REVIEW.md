@@ -1,9 +1,9 @@
 # Stick Melee Review
-Reviewed commit: 0246877   Review time: 2026-12-21T18:40:00-06:00   Run: verify
+Reviewed commit: dd3ec02   Review time: 2026-12-21T19:45:00-06:00   Run: verify
 Last spec run: dfcdfa2
-Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 3899 lines; no violations)
-Tests: 938/938 (node tests/sim.js; 01aa promoted); TODO 0/12 (01z, 01o, 03b assigned, the rest [READY])
-Roadmap (STATE.md): M0 50/50, M1 129/129, M2 8/71, M3 5/64, M4 2/34, M5 1/18, P 0/10 (M2-ENG-01 parts count as one item until the split is done)
+Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 3932 lines; no violations)
+Tests: 940/940 (node tests/sim.js; 01z promoted); TODO 0/11 (01o, 03b assigned, the rest [READY])
+Roadmap (STATE.md): M0 50/50, M1 129/129, M2 9/71, M3 5/64, M4 2/34, M5 1/18, P 0/10 (M2-ENG-01 parts count as one item until the split is done)
 DEV_RULES violations since 8fe88c4: none. Commits since ff8895e: implementer 029c67f / 435bbee / f221baf / 8bc657e / 62c9fb9 / 128f2ef (new edits/*.md only), cdb7412 / 5c3c554 / 2431fb2 / ed58bd9 (new proposals/*.md only); apply-edits 9eb9396 (M2-ENG-01y), ee3bb28 (01x), f4c71a4 (01r), 7ceea92 (01w), 181dd1d (01v), 57ec2b1 (M4-DET-03a), ecca275 (01p); state / review commits. index.html never shrank (3887 -> 3899 lines incl. src/).
 Rejected edit files since 8fe88c4: edits/rejected/20261222-002206-M2-ENG-01z.md (reviewer side: promoted tests 01v / 01w required meleeKB and sleepFrames .. stunFrames to stay in index.html; fixed in tests/sim.js at verify run 0246877; 01z stays open, Benjamin resubmits unchanged).
 Seams (diff ff8895e..dfcdfa2 read as one change: 01v-y, 01p, 01r, M4-DET-03a): the const moves are verbatim (goldens match); snapshot() / restore() copy every player field generically, so 04a's p.storedCharge and 08c's new p.ledgeBody are covered with no change; restore() replaces the live arrays (projectiles / items / platforms) with the snapshot's copies, so nothing may keep a reference to a platform object across a restore: p.onPlat and the new p.ledgeBody are indexes (checked); the 08c review found 2 more readers of platforms[0] (the roll edge stop, the wall-tech jump direction) -> new item 217 (M2-STG-08e). No duplicated helper; the sim / presentation split and the module rules hold.
@@ -16,7 +16,7 @@ Seams (diff ff8895e..dfcdfa2 read as one change: 01v-y, 01p, 01r, M4-DET-03a): t
 | 210 M2-ENG-01y (Benjamin) | VERIFIED: DONE 9eb9396 | diff = 6 lines with `export ` appended to src/data/const.js (verbatim), one import line, 6 comment stubs in index.html; golden febf6db6af5b61db matches, keep / fns true; no test-only code; section 360 promoted to check(), pass-order line dropped; 935/935 |
 | 199 M2-MECH-04a (Lucas) | VERIFIED at 0552d8e | TODO passes (store 30, fire 1.1835, full 1.367, bFire 1.1284, jump store 20); diff matches spec blocks 1-7, no test-only code; promoted to check() |
 | 212 M2-ENG-01aa (Lucas) | VERIFIED: DONE f0670ca | diff = 4 lines moved verbatim into src/data/input.js, 1 import line, 3 comment stubs, `let bindSet...` kept; golden 643fdf7349dcd4eb matches, 938/938; no test-only code; promoted to check() |
-| 211 M2-ENG-01z (Benjamin) | REJECTED (reviewer side) | tests 01v / 01w failed after the edit applied (936/938): they required the moved functions in index.html; tests fixed, edit unchanged |
+| 211 M2-ENG-01z (Benjamin) | VERIFIED: DONE 8a61ca9 | diff = 8 functions moved verbatim into src/sim/hit.js (export function, imports only ../data/const.js), 1 import line, 5 comment stubs; golden 8d915f3244ea1504; 940/940. Second edit file 20261222-012005 rejected: duplicate resubmit (empty SEARCH, hit.js already existed after -2 applied); no action |
 | Backlog 215 | MOVED -> Lucas (After: none) | section 365 TODO-FAIL; `function restartMatch() {` once |
 | Draft proposals/M4-DET-03b.md (Harper) | REVIEWED -> Backlog 215 [READY] | the draft had no blocks and a timing-only test; rewritten: copyInto / snapshotRing / restoreFrom with exact rules, 1 block above `function restartMatch() {` (once); section 365 measures equality, no JSON calls, no aliasing, slot reuse and speed RELATIVE to the JSON path (JSON pair p95 0.46 ms here; an absolute 0.2 ms would be machine-dependent in CI) |
 | Draft proposals/M2-STG-08c.md (Harper) | REVIEWED -> Backlog 216 [READY] + new 217 | anchors were right but the draft had no blocks and missed ledgeSide (WORLD_W / 2), the ledge jump / getup targets and the per-body edge-hog; rewritten as 7 blocks (bodies after platforms[0], p.ledgeBody); the roll edge stop and wall-tech jump direction split off as 217 (M2-STG-08e, After 216); sections 366 / 367; geometry checked on the main body at HEAD (grab 1112 / 590, getup y 572, ledge-jump end 562, wall-tech jump wallDir -1 vx -6.86) |
@@ -26,7 +26,7 @@ Seams (diff ff8895e..dfcdfa2 read as one change: 01v-y, 01p, 01r, M4-DET-03a): t
 | Backlog 204 / 205 / 206 | still [READY] | SEARCH texts once at dfcdfa2 (SAVE_KEYS / SETTINGS_DEFAULTS / SAVE_STATS / PROFILE_MAX, MENU_ITEMS / VOL_STEPS, stages.js last line + RESPAWN_POINTS); sections 354-356 TODO-FAIL |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 211 (M2-ENG-01z) -> 200 (M2-ENG-01o, After: M2-ENG-01z); Lucas = 215 (M4-DET-03b, After: none); Harper = drafting. Both lanes hold an open item.
+Lanes: Benjamin = 200 (M2-ENG-01o, After: none now that 01z is DONE); Lucas = 215 (M4-DET-03b, After: none); Harper = drafting. Both lanes hold an open item.
 Base: dfcdfa2 (every SEARCH text of items 199 / 200 / 211-214 and of [READY] 204-206 / 215-221 was checked with `grep -cF` at dfcdfa2: each occurs once, or it quotes the line an earlier item of its chain writes).
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped

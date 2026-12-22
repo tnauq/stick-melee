@@ -1,3 +1,9 @@
+## 2026-12-21T19:45:00-06:00 [REVIEW] verify run, reviewed dd3ec02
+- Health OK (index.html + src/ 3932 lines, no DEV_RULES violations); tests 940/940, TODO 0/11.
+- M2-ENG-01z VERIFIED (8a61ca9): 8 hit-math functions moved verbatim to src/sim/hit.js, imports only from ../data/; TODO promoted to check(), pass-order line dropped, ROADMAP status updated.
+- Rejected edits/rejected/20261222-012005-M2-ENG-01z.md: duplicate resubmit after -2 applied (empty SEARCH, file exists); nothing to fix.
+- No refill needed: Benjamin holds M2-ENG-01o (now unblocked), Lucas holds M4-DET-03b. [READY] count 9; nothing left for the spec run.
+
 ## 2026-12-21T19:19:18-06:00 [IMPLEMENT] M2-ENG-01z
 - Moved pure hit math (meleeKB, setKB, hitlagFrames, staledDamage, sleepFrames, buryFrames, freezeFrames, stunFrames) to src/sim/hit.js
 - Added import in index.html, replaced function declarations with comments
