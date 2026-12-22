@@ -1,6 +1,6 @@
 # Handoff: owner session of 2026-12-22 (Claude, by hand, next to the automation)
 
-For whoever continues, a person or a session. CHANGELOG.md has the details of every step ([MANUAL] entries), ROADMAP.md the status of every item, GDD.md how each part works. If this file is on main, everything below is on main too; otherwise it is on the branch `claude/owner-session-2026-12-22`, see "Landing" at the end.
+For whoever continues, a person or a session. CHANGELOG.md has the details of every step ([MANUAL] entries), ROADMAP.md the status of every item, GDD.md how each part works. Everything below is on main since 2026-12-22, about 15:50.
 
 ## Done
 - **Fighters:** Volt, Blade and Puff are new; Stick, Brick and Zip have complete kits; six outfits each. The roster is full at 6 (owner decision 2: no more until the module split M2-ENG-01 is through).
@@ -33,10 +33,3 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 ## Questions for the owner
 1. May the roster grow past 6 before the module split is done?
 2. Numbers marked `estimate` in the GDD (items, hazards, solo modes) are guesses; do any of them feel wrong in play?
-
-## Landing (only if this is not on main yet)
-1. Wait for a gap: about :40 to :10, never while a reviewer or implementer run is going (`gh run list`, `git log origin/main`).
-2. Merge the branch into main; in CHANGELOG.md keep both sides.
-3. `REVIEWER=1 bash tools/check.sh` must exit 0. Then `python3 tools/make_view.py` and commit `view/`.
-4. STATE.md must still show 10 [READY] items (unless the loop changed that itself), and every SEARCH text of the open specs must still occur once.
-5. ROADMAP to DONE: M3-UI-01, M2-STG-09, M2-STG-11, M2-ITM-01, M3-RULE-01 to 08, M3-UI-05, M3-STAT-02, M2-COS-03, M3-MODE-02, 04, 05, 07. Partly done: M3-AUD-02, M3-MODE-03, M3-MODE-06, M3-UI-03, M3-UI-04. Back to TODO: M2-STG-10.
