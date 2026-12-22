@@ -1,3 +1,9 @@
+## 2026-12-22T03:45:00-06:00 [REVIEW] verify run, reviewed 3714c0e
+- Health OK (REVIEWER=1 check.sh, index.html + src/ 4037 lines, no violations); tests 949/949 after promotion.
+- VERIFIED M2-ENG-01ag (DONE 1123026): pure move of START_STOCKS / TIME_LIMIT to src/data/const.js; section 371 promoted, pass-order line dropped, ROADMAP M2-ENG-01 status updated.
+- Rejected edits/rejected/20261222-091935-M2-STG-08e.md: implementer typo `rb.w - 6` (spec: `rb.x + rb.w - 6`); spec is right, left as is, noted under item 217.
+- No refill: Benjamin (08e, 07a) and Lucas (01ac, 01ae) still hold open items; [READY] 10/10.
+
 ## 2026-12-22T03:19:50-06:00 [IMPLEMENT] M2-ENG-01ag
 - START_STOCKS and TIME_LIMIT moved to src/data/const.js
 - import added; local const declarations replaced by comments
