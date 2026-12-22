@@ -226,26 +226,27 @@ function restore(snap) {   // M4-DET-03a (exact name): sets the sim back to a sn
   touch.attackQueued = S.touchQ[0]; touch.specialQueued = S.touchQ[1];
   simEvents = []; hitEvents.length = 0;
 }
-function restartMatch() {
-  matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
-  cpuRng = [0, 1].map(() => mulberry32((Math.random() * 4294967296) >>> 0));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)
-  players.forEach((p, i) => { const f = p.fighter; for (const k of Object.keys(p)) delete p[k]; Object.assign(p, JSON.parse(PLAYER_INIT[i])); setFighter(p, f); });
-  shake = 0;
-  players.forEach(p => { p.staleQueue = []; p.stocks = START_STOCKS; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });
-  resetPositions();
-  particles = [];
-  effects = [];
-  blood = []; decals = [];
-  screenFlash = 0; slowmo = 0;
-  players.forEach(p => { p.action = null; endLedge(p); p.grabInfo = null; p.shieldHP = SHIELD_MAX; p.trail = []; p.intangible = 0; p.twinkle = 0; });
-  players.forEach(p => { p.stats = { kos: 0, falls: 0, sds: 0, dealt: 0, taken: 0, lcTry: 0, lcOk: 0, techTry: 0, techOk: 0, moves: {} }; p.lastHitBy = -1; p.creditT = 0; p.groundT = 0; });   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
-  matchState = "playing";
-  suddenDeathOn = false;
-  suddenDeathMsgT = 0;
+const SNAP_RING = 16;   // M4-DET-03b (exact): rollback snapshots kept
+const snapRing = Array.from({ length: SNAP_RING }, () => ({}));   // M4-DET-03b (exact name): preallocated slots, reused
+let snapHead = 0;
+function copyInto(dst, src, skip) {   // M4-DET-03b (exact name)
+  if (Array.isArray(src)) dst.length = src.length;
+  for (const k in src) {
+    if (k === skip) continue;
+    const v = src[k];
+    if (typeof v === 'function' || v === undefined) { delete dst[k]; continue; }
+    if (v == null || typeof v !== 'object') { dst[k] = v; continue; }
+    if (Array.isArray(v)) {
+      dst[k] = copyInto(Array.isArray(dst[k]) ? dst[k] : [], v);
+    } else {
+      dst[k] = copyInto(dst[k] && typeof dst[k] === 'object' && !Array.isArray(dst[k]) ? dst[k] : {}, v);
+    }
+  }
+  if (!Array.isArray(dst)) {
+    for (const k of Object.keys(dst)) {
+      if (k === skip) continue;
+      if (!(k in src) && typeof dst[k] !== 'function') delete dst[k];
+    }
+  }
+  return dst;
 }
-
-let lastTime = 0;
-let goShown = true;
-let accumulator = 0;
-const MAX_STEPS_PER_FRAME = 4;
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(); lastTime = 0; } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates

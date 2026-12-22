@@ -1,3 +1,60 @@
+function snapshotRing() {   // M4-DET-03b (exact name)
+  const i = snapHead, S = snapRing[i]; snapHead = (i + 1) % SNAP_RING;
+  if (!S.players) S.players = [];
+  S.players.length = players.length;
+  for (let j = 0; j < players.length; j++) S.players[j] = copyInto(S.players[j] || {}, players[j], 's');
+  S.projectiles = copyInto(S.projectiles || [], projectiles);
+  S.items = copyInto(S.items || [], items);
+  S.platforms = copyInto(S.platforms || [], platforms);
+  S.training = copyInto(S.training || {}, training);
+  S.inState = copyInto(S.inState || [], inState);
+  S.stageForm = stageForm; S.matchFrames = matchFrames; S.frame = frame; S.slowmo = slowmo; S.countdown = countdown;
+  S.matchState = matchState; S.suddenDeathOn = suddenDeathOn; S.suddenDeathMsgT = suddenDeathMsgT; S.itemLastF = itemLastF;
+  if (!S.cpuRng) S.cpuRng = [];
+  S.cpuRng.length = cpuRng.length;
+  for (let j = 0; j < cpuRng.length; j++) S.cpuRng[j] = cpuRng[j].s;
+  S.itemRng = itemRng.s;
+  S.touchA = touch.attackQueued; S.touchB = touch.specialQueued;
+  return i;
+}
+function restoreFrom(i) {   // M4-DET-03b (exact name)
+  const S = snapRing[i];
+  for (let j = 0; j < players.length; j++) { copyInto(players[j], S.players[j], 's'); setFighter(players[j], players[j].fighter); }
+  copyInto(projectiles, S.projectiles);
+  copyInto(items, S.items);
+  copyInto(platforms, S.platforms);
+  copyInto(training, S.training);
+  for (let j = 0; j < inState.length; j++) copyInto(inState[j], S.inState[j]);
+  stageForm = S.stageForm; matchFrames = S.matchFrames; frame = S.frame; slowmo = S.slowmo; countdown = S.countdown;
+  matchState = S.matchState; suddenDeathOn = S.suddenDeathOn; suddenDeathMsgT = S.suddenDeathMsgT; itemLastF = S.itemLastF;
+  for (let j = 0; j < cpuRng.length; j++) cpuRng[j].s = S.cpuRng[j];
+  itemRng.s = S.itemRng;
+  touch.attackQueued = S.touchA; touch.specialQueued = S.touchB;
+  simEvents = []; hitEvents.length = 0;
+}
+function restartMatch() {
+  matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
+  cpuRng = [0, 1].map(() => mulberry32((Math.random() * 4294967296) >>> 0));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)
+  players.forEach((p, i) => { const f = p.fighter; for (const k of Object.keys(p)) delete p[k]; Object.assign(p, JSON.parse(PLAYER_INIT[i])); setFighter(p, f); });
+  shake = 0;
+  players.forEach(p => { p.staleQueue = []; p.stocks = START_STOCKS; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });
+  resetPositions();
+  particles = [];
+  effects = [];
+  blood = []; decals = [];
+  screenFlash = 0; slowmo = 0;
+  players.forEach(p => { p.action = null; endLedge(p); p.grabInfo = null; p.shieldHP = SHIELD_MAX; p.trail = []; p.intangible = 0; p.twinkle = 0; });
+  players.forEach(p => { p.stats = { kos: 0, falls: 0, sds: 0, dealt: 0, taken: 0, lcTry: 0, lcOk: 0, techTry: 0, techOk: 0, moves: {} }; p.lastHitBy = -1; p.creditT = 0; p.groundT = 0; });   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
+  matchState = "playing";
+  suddenDeathOn = false;
+  suddenDeathMsgT = 0;
+}
+
+let lastTime = 0;
+let goShown = true;
+let accumulator = 0;
+const MAX_STEPS_PER_FRAME = 4;
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(); lastTime = 0; } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
 const step = 1000 / 60;
 let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
 function padTestText() {   // M3-UI-08a (exact name): per connected pad, the game action of each pressed button, the stick and the C-stick
@@ -202,105 +259,3 @@ bindTap('m-players', () => { settings.players = settings.players === 2 ? 1 : 2; 
 bindTap('m-stage', () => { settings.stage = cycle(STAGE_KEYS, STAGES[settings.stage] ? settings.stage : 'battlefield'); });
 bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
 bindTap('m-blood', () => { settings.blood = !settings.blood; });
-const VOL_STEPS = [100, 75, 50, 25, 0];   // M3-AUD-04b (exact)
-bindTap('m-sound', () => { const v = cycle(VOL_STEPS, settings.sound ? settings.vol.sfx : 0); settings.vol.sfx = v; settings.sound = v > 0; });   // M3-AUD-04b: SFX bus volume; 0 = sound off
-bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
-bindTap('m-flash', () => { settings.flashes = cycle(['normal', 'reduced', 'off'], flashMode()); settings.reduceFlash = false; });   // M3-A11Y-02b: the old flag is replaced by the choice
-bindTap('m-shake', () => { settings.shake = cycle([100, 50, 0], settings.shake == null ? 100 : settings.shake); });
-bindTap('m-hazards', () => { settings.hazards = !settings.hazards; });   // M2-STG-03c (bindTap refreshes the menu and saves)
-bindTap('m-items', () => { settings.items = cycle(Object.keys(ITEM_FREQ), settings.items || 'off'); });   // M2-ITM-00f
-bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
-bindTap('m-controls', () => { controlsOpen = true; bindCapture = null; show('menu', false); show('controls', true); refreshControls(); });
-BIND_ACTIONS.forEach(a => bindTap('c-' + a, () => { bindCapture = a; refreshControls(); }));
-bindTap('c-set', () => { bindSet = cycle(BIND_SETS, bindSet); bindCapture = null; refreshControls(); });
-bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindSet]; bindCapture = null; refreshControls(); });
-bindTap('c-shieldT', () => { settings.shieldToggle = !settings.shieldToggle; refreshControls(); });   // M3-A11Y-04d
-bindTap('c-chargeT', () => { settings.chargeToggle = !settings.chargeToggle; refreshControls(); });
-bindTap('c-autoLC', () => { settings.autoLCancel = !settings.autoLCancel; refreshControls(); });
-bindTap('c-quality', () => { settings.quality = cycle(['high', 'low', 'auto'], settings.quality); resize(); refreshControls(); });   // M3-ART-04b
-bindTap('c-paddz', () => { settings.padDeadzone = cycle([0.1, 0.15, 0.2, 0.25, 0.3], settings.padDeadzone ?? STICK.deadzone); refreshControls(); });   // M3-UI-08b
-function loadSaveText(text) {   // M3-SAVE-02b
-  if (!confirm('Replace your settings and records with this file?')) return false;
-  if (!importSave(text)) { $('c-warn').textContent = 'Not a Stick Melee save file'; return false; }
-  location.reload();
-  return true;
-}
-bindTap('c-save', () => {   // M3-SAVE-02b
-  const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = 'stick-melee-save.json';
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-});
-bindTap('c-load', () => { $('c-file').click(); });   // M3-SAVE-02b
-$('c-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) f.text().then(loadSaveText); e.target.value = ''; });   // M3-SAVE-02b
-bindTap('c-back', () => { controlsOpen = false; bindCapture = null; show('controls', false); show('menu', true); });
-bindTap('m-start', () => startMatch());
-bindTap('m-training', () => startMatch({ mode: 'training' }));
-bindTap('p-resume', () => togglePause());
-bindTap('p-restart', () => startMatch({ mode: gameMode }));
-bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
-bindTap('p-pct', () => {
-  if (gameMode !== 'training') return;
-  const cpu = players[cpuSlot];
-  let i = TRAINING_PCTS.indexOf(cpu.hp);
-  if (i < 0) i = 0;
-  cpu.hp = TRAINING_PCTS[(i + 1) % TRAINING_PCTS.length];
-  const btn = document.getElementById('p-pct');
-  if (btn) btn.textContent = 'CPU %: ' + cpu.hp;
-});
-bindTap('p-speed', () => {
-  if (gameMode !== 'training') return;
-  let i = TRAINING_SPEEDS.indexOf(training.speed);
-  if (i < 0) i = 0;
-  training.speed = TRAINING_SPEEDS[(i + 1) % TRAINING_SPEEDS.length];
-  training.speedAcc = 0;
-  const btn = document.getElementById('p-speed');
-  if (btn) btn.textContent = 'Speed: x' + training.speed;
-});
-bindTap('p-input', () => {   // M1-HUD-04d: training input display on / off (bindTap saves the settings)
-  settings.inputDisplay = !settings.inputDisplay;
-  const btn = document.getElementById('p-input');
-  if (btn) btn.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off');
-});
-bindTap('p-tech', () => {   // M1-CPU-10a
-  if (gameMode !== 'training') return;
-  training.tech = TRAINING_TECH[(TRAINING_TECH.indexOf(training.tech) + 1) % TRAINING_TECH.length];
-  const btn = document.getElementById('p-tech');
-  if (btn) btn.textContent = 'Tech: ' + training.tech;
-});
-bindTap('p-di', () => {   // M1-CPU-10b
-  if (gameMode !== 'training') return;
-  training.di = TRAINING_DI[(TRAINING_DI.indexOf(training.di) + 1) % TRAINING_DI.length];
-  const btn = document.getElementById('p-di');
-  if (btn) btn.textContent = 'DI: ' + training.di;
-});
-bindTap('p-oos', () => {   // M1-CPU-10c
-  if (gameMode !== 'training') return;
-  training.oos = TRAINING_OOS[(TRAINING_OOS.indexOf(training.oos) + 1) % TRAINING_OOS.length];
-  const btn = document.getElementById('p-oos');
-  if (btn) btn.textContent = 'OoS: ' + training.oos;
-});
-bindTap('p-rec', () => {   // M1-CPU-10e
-  if (gameMode !== 'training') return;
-  training.recover = TRAINING_RECOVER[(TRAINING_RECOVER.indexOf(training.recover) + 1) % TRAINING_RECOVER.length];
-  const btn = document.getElementById('p-rec');
-  if (btn) btn.textContent = 'Recover: ' + training.recover;
-});
-bindTap('p-cpumode', () => {
-  if (gameMode === 'training') {
-    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu', 'runaway'];
-    training.cpuMode = modes[(modes.indexOf(training.cpuMode) + 1) % modes.length];
-    $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
-  }
-});
-bindTap('p-menu', () => openMenu());
-bindTap('o-rematch', () => startMatch());
-bindTap('o-menu', () => openMenu());
-bindTap('pausebtn', () => togglePause());
-matchState = 'menu';
-refreshMenu();
-MUSIC.start('title');
-
-// Mobile controls

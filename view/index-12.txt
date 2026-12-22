@@ -1,3 +1,105 @@
+const VOL_STEPS = [100, 75, 50, 25, 0];   // M3-AUD-04b (exact)
+bindTap('m-sound', () => { const v = cycle(VOL_STEPS, settings.sound ? settings.vol.sfx : 0); settings.vol.sfx = v; settings.sound = v > 0; });   // M3-AUD-04b: SFX bus volume; 0 = sound off
+bindTap('m-music', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; });
+bindTap('m-flash', () => { settings.flashes = cycle(['normal', 'reduced', 'off'], flashMode()); settings.reduceFlash = false; });   // M3-A11Y-02b: the old flag is replaced by the choice
+bindTap('m-shake', () => { settings.shake = cycle([100, 50, 0], settings.shake == null ? 100 : settings.shake); });
+bindTap('m-hazards', () => { settings.hazards = !settings.hazards; });   // M2-STG-03c (bindTap refreshes the menu and saves)
+bindTap('m-items', () => { settings.items = cycle(Object.keys(ITEM_FREQ), settings.items || 'off'); });   // M2-ITM-00f
+bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
+bindTap('m-controls', () => { controlsOpen = true; bindCapture = null; show('menu', false); show('controls', true); refreshControls(); });
+BIND_ACTIONS.forEach(a => bindTap('c-' + a, () => { bindCapture = a; refreshControls(); }));
+bindTap('c-set', () => { bindSet = cycle(BIND_SETS, bindSet); bindCapture = null; refreshControls(); });
+bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindSet]; bindCapture = null; refreshControls(); });
+bindTap('c-shieldT', () => { settings.shieldToggle = !settings.shieldToggle; refreshControls(); });   // M3-A11Y-04d
+bindTap('c-chargeT', () => { settings.chargeToggle = !settings.chargeToggle; refreshControls(); });
+bindTap('c-autoLC', () => { settings.autoLCancel = !settings.autoLCancel; refreshControls(); });
+bindTap('c-quality', () => { settings.quality = cycle(['high', 'low', 'auto'], settings.quality); resize(); refreshControls(); });   // M3-ART-04b
+bindTap('c-paddz', () => { settings.padDeadzone = cycle([0.1, 0.15, 0.2, 0.25, 0.3], settings.padDeadzone ?? STICK.deadzone); refreshControls(); });   // M3-UI-08b
+function loadSaveText(text) {   // M3-SAVE-02b
+  if (!confirm('Replace your settings and records with this file?')) return false;
+  if (!importSave(text)) { $('c-warn').textContent = 'Not a Stick Melee save file'; return false; }
+  location.reload();
+  return true;
+}
+bindTap('c-save', () => {   // M3-SAVE-02b
+  const url = URL.createObjectURL(new Blob([exportSave()], { type: 'application/json' }));
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'stick-melee-save.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+bindTap('c-load', () => { $('c-file').click(); });   // M3-SAVE-02b
+$('c-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) f.text().then(loadSaveText); e.target.value = ''; });   // M3-SAVE-02b
+bindTap('c-back', () => { controlsOpen = false; bindCapture = null; show('controls', false); show('menu', true); });
+bindTap('m-start', () => startMatch());
+bindTap('m-training', () => startMatch({ mode: 'training' }));
+bindTap('p-resume', () => togglePause());
+bindTap('p-restart', () => startMatch({ mode: gameMode }));
+bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
+bindTap('p-pct', () => {
+  if (gameMode !== 'training') return;
+  const cpu = players[cpuSlot];
+  let i = TRAINING_PCTS.indexOf(cpu.hp);
+  if (i < 0) i = 0;
+  cpu.hp = TRAINING_PCTS[(i + 1) % TRAINING_PCTS.length];
+  const btn = document.getElementById('p-pct');
+  if (btn) btn.textContent = 'CPU %: ' + cpu.hp;
+});
+bindTap('p-speed', () => {
+  if (gameMode !== 'training') return;
+  let i = TRAINING_SPEEDS.indexOf(training.speed);
+  if (i < 0) i = 0;
+  training.speed = TRAINING_SPEEDS[(i + 1) % TRAINING_SPEEDS.length];
+  training.speedAcc = 0;
+  const btn = document.getElementById('p-speed');
+  if (btn) btn.textContent = 'Speed: x' + training.speed;
+});
+bindTap('p-input', () => {   // M1-HUD-04d: training input display on / off (bindTap saves the settings)
+  settings.inputDisplay = !settings.inputDisplay;
+  const btn = document.getElementById('p-input');
+  if (btn) btn.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off');
+});
+bindTap('p-tech', () => {   // M1-CPU-10a
+  if (gameMode !== 'training') return;
+  training.tech = TRAINING_TECH[(TRAINING_TECH.indexOf(training.tech) + 1) % TRAINING_TECH.length];
+  const btn = document.getElementById('p-tech');
+  if (btn) btn.textContent = 'Tech: ' + training.tech;
+});
+bindTap('p-di', () => {   // M1-CPU-10b
+  if (gameMode !== 'training') return;
+  training.di = TRAINING_DI[(TRAINING_DI.indexOf(training.di) + 1) % TRAINING_DI.length];
+  const btn = document.getElementById('p-di');
+  if (btn) btn.textContent = 'DI: ' + training.di;
+});
+bindTap('p-oos', () => {   // M1-CPU-10c
+  if (gameMode !== 'training') return;
+  training.oos = TRAINING_OOS[(TRAINING_OOS.indexOf(training.oos) + 1) % TRAINING_OOS.length];
+  const btn = document.getElementById('p-oos');
+  if (btn) btn.textContent = 'OoS: ' + training.oos;
+});
+bindTap('p-rec', () => {   // M1-CPU-10e
+  if (gameMode !== 'training') return;
+  training.recover = TRAINING_RECOVER[(TRAINING_RECOVER.indexOf(training.recover) + 1) % TRAINING_RECOVER.length];
+  const btn = document.getElementById('p-rec');
+  if (btn) btn.textContent = 'Recover: ' + training.recover;
+});
+bindTap('p-cpumode', () => {
+  if (gameMode === 'training') {
+    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu', 'runaway'];
+    training.cpuMode = modes[(modes.indexOf(training.cpuMode) + 1) % modes.length];
+    $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
+  }
+});
+bindTap('p-menu', () => openMenu());
+bindTap('o-rematch', () => startMatch());
+bindTap('o-menu', () => openMenu());
+bindTap('pausebtn', () => togglePause());
+matchState = 'menu';
+refreshMenu();
+MUSIC.start('title');
+
+// Mobile controls
 const stick = document.getElementById('stick');
 const joy = document.getElementById('joystick');
 joy.addEventListener('touchstart', e => {
