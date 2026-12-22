@@ -10627,6 +10627,8 @@ function hitsOf(f, mv, o = {}) {
     g.startMatch({ countdown: 2, settings: { p1: f, p2: 'stick', stage: 'fd' } }); g.rawKeys.KeyS = g.rawKeys.KeyK = true; try { steps(g, 20); } catch (e) { bad.push(f + ' down + B'); } g.rawKeys.KeyS = g.rawKeys.KeyK = false;
   }
   check('M1-ATK (first update): every move of every fighter may be active on the first update of a match, before the first pose exists; down + B held through GO! works', bad.length === 0, bad.join(', '));
+}
+
 // ---------- 411. ROADMAP M3-MODE-04 Home-Run Contest, and the solo framework behind it (owner session 2026-12-22) ----------
 {
   const store = {}, oldLS = globalThis.localStorage; globalThis.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
