@@ -10138,14 +10138,15 @@ const sortKeys = v => Array.isArray(v) ? v.map(sortKeys) : (v && typeof v === 'o
     const P0 = g.players[0];
     const flip = f => { rest(S); f(); const v = sh(); rest(S); return v !== h0; };
     const hp = flip(() => { P0.hp += 1; }), rng = flip(() => { g.opt('cpuRng')[0].s ^= 1; }), tr = flip(() => { g.opt('training').speed = 0.5; }), pr = flip(() => { g.opt('projectiles')[0].vx += 0.25; });
+    const rl = flip(() => { g.opt('(rules = Object.assign({}, rules, { damage: 2 }), 0)'); }), ws = flip(() => { g.opt('(winSide = 1, 0)'); });   // spec run 2026-12-22 20:30: rules and winSide (M4-DET-03c puts them into snapshot())
     rest(S); P0.vx = 0; const hz = sh(); P0.vx = -0; const negSame = sh() === hz;
     rest(S); const fs0 = sh(); P0.s = Object.assign({}, P0.s); const fighterIgnored = sh() === fs0; rest(S);
     const time = f => { const t = []; for (let i = 0; i < 400; i++) { const t0 = process.hrtime.bigint(); f(); t.push(Number(process.hrtime.bigint() - t0) / 1e6); } t.sort((x, y) => x - y); return t[199]; };
     const hashP50 = Math.min(time(sh), time(sh), time(sh)), snapP50 = Math.min(time(snapF), time(snapF), time(snapF));
-    return { isU32, h0, again: again === h0, unchanged, jn, seqSame, diverged, other: h1 !== h0, back: hBack === h0, hp, rng, tr, pr, negSame, fighterIgnored, hashP50: +hashP50.toFixed(4), snapP50: +snapP50.toFixed(4) };
+    return { isU32, h0, again: again === h0, unchanged, jn, seqSame, diverged, other: h1 !== h0, back: hBack === h0, hp, rng, tr, pr, rl, ws, negSame, fighterIgnored, hashP50: +hashP50.toFixed(4), snapP50: +snapP50.toFixed(4) };
   });
-  todo('M4-DET-07a: stateHash() returns an unsigned 32-bit integer of the sim state (no JSON call, no change to the state); two runs with the same inputs hash alike at every one of 300 updates and a run with one different input differs from that update on; after restore(S) it gives the hash it had at S, a later state another; it changes with one player\'s percent, a CPU dice state, a training option or a projectile\'s speed, not with -0 vs 0 or the fighter table p.s; its median time is <= 1.5 x the snapshot() median',
-    !!R && R.isU32 && R.again && R.unchanged && R.jn === 0 && R.seqSame && R.diverged === 150 && R.other && R.back && R.hp && R.rng && R.tr && R.pr && R.negSame && R.fighterIgnored && R.hashP50 <= 1.5 * R.snapP50, JSON.stringify(R));
+  todo('M4-DET-07a: stateHash() returns an unsigned 32-bit integer of the sim state (no JSON call, no change to the state); two runs with the same inputs hash alike at every one of 300 updates and a run with one different input differs from that update on; after restore(S) it gives the hash it had at S, a later state another; it changes with one player\'s percent, a CPU dice state, a training option, a projectile\'s speed, the rule set or winSide, not with -0 vs 0 or the fighter table p.s; its median time is <= 1.5 x the snapshot() median',
+    !!R && R.isU32 && R.again && R.unchanged && R.jn === 0 && R.seqSame && R.diverged === 150 && R.other && R.back && R.hp && R.rng && R.tr && R.pr && R.rl && R.ws && R.negSame && R.fighterIgnored && R.hashP50 <= 1.5 * R.snapP50, JSON.stringify(R));
 }
 
 // ---------- 390. ROADMAP M2-ENG-02: fighter kits (src/sim/kit.js, src/sim/specials.js, src/fighters/) (owner session 2026-12-22) ----------
@@ -10997,6 +10998,80 @@ function hitsOf(f, mv, o = {}) {
   });
   check('tools/apply_edits.py: a block without a FILE: line goes to the only game file that holds its text (once); text found in two files or in none is still rejected and nothing is written (skipped without python3)',
     !!R && (R.module.code === 'none' || (R.module.code === 0 && /CHANGED/.test(R.module.a) && !/CHANGED/.test(R.module.i + R.module.b) && R.index.code === 0 && /CHANGED/.test(R.index.i) && R.twice.code === 1 && !/CHANGED/.test(R.twice.a + R.twice.b) && R.nowhere.code === 1)), JSON.stringify(R));
+}
+
+// ---------- 445. ROADMAP M4-DET-03c: snapshots carry the rule set, winSide and a solo mode's state (seam finding, spec run 2026-12-22 20:30) ----------
+// Measured at cb9ac18 (owner landing b626ee5 / 7a1ca05: rules, timed matches, solo modes): timeUp() replaces `rules` mid-match (stocks 1, time 3
+// when rules.sudden is false) and sets winSide, a solo mode keeps its state in solo.S. snapshot() / restore() carry solo.S but not rules or winSide;
+// snapshotRing() / restoreFrom() carry none of the three: after restoreFrom a multi-man KO count set after the snapshot stays (kos 99), and a rule set
+// or winSide changed after either snapshot stays changed. Rollback (M4-NET) and the training savestates restore through these two paths.
+{
+  const R = tryVal(() => { const o = {};
+    { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, mode: 'mm3' }); g.setCpu(true); steps(g, 60);
+      const slot = g.opt('snapshotRing()'), s0 = JSON.stringify(g.opt('solo.S')); g.opt('(solo.S.kos = 99, solo.S.sent = 99, 0)'); steps(g, 5); const moved = JSON.stringify(g.opt('solo.S')) !== s0;
+      g.opt('restoreFrom(' + slot + ')'); const back1 = JSON.stringify(g.opt('solo.S')) === s0; g.opt('(solo.S.kos = 55, 0)'); steps(g, 5); g.opt('restoreFrom(' + slot + ')'); const back2 = JSON.stringify(g.opt('solo.S')) === s0;
+      const snap = g.opt('snapshot()'), j0 = JSON.stringify(g.opt('solo.S')); g.opt('(solo.S.kos = 77, 0)'); steps(g, 5); g.opt('restore')(snap); const viaSnap = JSON.stringify(g.opt('solo.S')) === j0;
+      o.solo = { moved, back1, back2, viaSnap }; }
+    { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, rules: { sudden: false }, settings: { stage: 'fd', players: 2 } }); g.setCpu(false); steps(g, 40);
+      const r0 = JSON.stringify(g.opt('rules')), slot = g.opt('snapshotRing()'), snap = g.opt('snapshot()'), bend = () => g.opt('(rules = Object.assign({}, rules, { stocks: 1, time: 3, damage: 2 }), winSide = 1, 0)');
+      bend(); g.opt('restoreFrom(' + slot + ')'); o.ring = [JSON.stringify(g.opt('rules')) === r0, g.opt('winSide') === null];
+      bend(); g.opt('restore')(snap); o.snap = [JSON.stringify(g.opt('rules')) === r0, g.opt('winSide') === null, !!snap.rules && snap.rules.sudden === false && snap.winSide === null];
+      const v = g.players; v[0].hp = v[1].hp = 0; steps(g, 30); o.versusRing = tryVal(() => { const s = g.opt('snapshotRing()'); steps(g, 3); g.opt('restoreFrom(' + s + ')'); return g.opt('solo') === null && Number.isFinite(g.players[0].x); }); }
+    return o; });
+  todo('M4-DET-03c: snapshotRing() / restoreFrom(i) carry solo.S (a copy: a multi-man KO count changed after the snapshot comes back, twice) and rules / winSide; snapshot() / restore(S) carry rules and winSide too (S.rules, S.winSide); solo.S through snapshot() keeps working; a versus match (solo null) still rings and restores',
+    !!R && R.solo.moved && R.solo.back1 && R.solo.back2 && R.solo.viaSnap && R.ring.every(Boolean) && R.snap.every(Boolean) && R.versusRing === true, JSON.stringify(R));
+}
+
+// ---------- 446-447. ROADMAP M3-HUD-01a / b: damage numbers over a fighter who is hit (spec run 2026-12-22 20:30) ----------
+// Measured at cb9ac18: no damage popup anywhere (effects never hold a 'dmgnum'; settings has no dmgNumbers). ROADMAP M3-HUD-01: "show damage numbers
+// popping up on hits (off by default, on in training)". a: applyHit emits 'dmgnum' (sim), presentEvents turns it into a 45-update effect when
+// dmgNumbersOn() (settings.dmgNumbers: absent = training only, true = every mode, false = never), drawEffects writes Math.round(v) + '%'.
+// b: the Settings screen's Picture tab gets a button n-dmg cycling Training -> On -> Off -> Training.
+{
+  const R = tryVal(() => { const o = {};
+    const hit = (mode, dn) => { const texts = []; const g = boot(1280, 720, { noStart: true, texts }); g.startMatch(Object.assign({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }, mode ? { mode } : {})); g.setCpu(false);
+      if (dn !== undefined) g.settings.dmgNumbers = dn; const tr = g.opt('training'); if (tr) tr.cpuMode = 'stand'; ground(g);
+      const a = p(g, 0), v = p(g, 1); a.facing = 1; v.hp = 0; g.startAttack(a, 'ftilt'); let got = null, hp = 0;
+      for (let i = 0; i < 40; i++) { v.x = a.x + 40; v.y = a.y; v.vx = v.vy = v.kbVx = v.kbVy = 0; v.shielding = false; const h0 = v.hp; g.update(); if (v.hp > h0 && !hp) hp = v.hp - h0;
+        const e = g.effects().find(q => q.kind === 'dmgnum'); if (e && !got) { got = Object.assign({}, e); texts.length = 0; g.render(); got.drawn = texts.some(t => t[0] === Math.round(e.v) + '%'); got.vx = v.x; } }
+      steps(g, 60); const gone = !g.effects().some(q => q.kind === 'dmgnum');
+      return { n: got ? 1 : 0, ok: !!got && Math.abs(got.v - hp) < 1e-9 && Math.abs(got.x - got.vx) < 60 && got.dur === 45 && got.drawn === true, gone, hp }; };
+    o.train = hit('training'); o.vs = hit(null); o.vsOn = hit(null, true); o.trainOff = hit('training', false);
+    const sf = boot().opt('sanitizeSettings'); o.san = [sf({ dmgNumbers: true }).dmgNumbers, sf({ dmgNumbers: false }).dmgNumbers, sf({ dmgNumbers: 'yes' }).dmgNumbers, sf({}).dmgNumbers].map(String).join();
+    return o; });
+  todo('M3-HUD-01a: a training hit (ftilt, 9%) puts one 45-update \'dmgnum\' effect at the victim showing the damage it added (v = the percent gained), drawn as Math.round(v) + \'%\', gone 60 updates later; none in versus unless settings.dmgNumbers === true, none in training with false; sanitizeSettings keeps a boolean dmgNumbers and drops anything else',
+    !!R && R.train.ok && R.train.gone && R.train.hp > 0 && R.vs.n === 0 && R.vs.hp > 0 && R.vsOn.ok && R.trainOff.n === 0 && R.san === 'true,false,undefined,undefined', JSON.stringify(R));
+}
+{
+  const R = tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.opt('openScreen')('settings'); g.opt("(settingTab = 'picture', refreshScreen(), 0)");
+    const lab = () => g.el('n-dmg').textContent, L = [lab()], V = [String(g.settings.dmgNumbers)];
+    for (let i = 0; i < 3; i++) { g.tapBtn('n-dmg'); L.push(lab()); V.push(String(g.settings.dmgNumbers)); }
+    const row = (g.opt('SETTING_TABS').find(t => t[0] === 'picture') || [])[2] || [], items = g.opt("settingItems('picture')") || [];
+    return { L: L.join('|'), V: V.join(), row: row.some(r => r[0] === 'n-dmg'), pad: items.includes('n-dmg'), html: /id="n-dmg"/.test(g.opt('settingsHtml()') || ''), absent: !('dmgNumbers' in g.settings) }; });
+  todo('M3-HUD-01b: the Settings screen\'s Picture tab has a button n-dmg (in SETTING_TABS, settingsHtml and the pad order settingItems) labelled "Damage numbers: Training" / "On" / "Off"; each tap cycles settings.dmgNumbers absent -> true -> false -> absent',
+    !!R && R.L === 'Damage numbers: Training|Damage numbers: On|Damage numbers: Off|Damage numbers: Training' && R.V === 'undefined,true,false,undefined' && R.absent && R.row && R.pad && R.html, JSON.stringify(R));
+}
+
+// ---------- 448. ROADMAP M2-ENG-01ap: TRAVEL (the touch stick travel labels) joins src/data/menus.js (spec run 2026-12-22 20:30) ----------
+// Measured at cb9ac18: `const TRAVEL = { 36: 'Short', 48: 'Normal', 60: 'Long', 72: 'Very long' };` (the Settings screen's n-size labels, 3 readers,
+// never written) is menu data in index.html next to the bindTap lines; src/data/menus.js holds MENU_ITEMS and VOL_STEPS. Golden = dataHash at cb9ac18.
+{
+  const R = dataMoveL('src/data/menus.js', ['TRAVEL'], 'c5908270b7ccd93d');
+  const keep = tryVal(() => /^export const VOL_STEPS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/menus.js'), 'utf8')));
+  const label = tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.opt('openScreen')('settings'); g.opt("(settingTab = 'controls', refreshScreen(), 0)"); const a = g.el('n-size').textContent; g.tapBtn('n-size'); return a + '|' + g.el('n-size').textContent; });
+  todo('M2-ENG-01ap: TRAVEL is appended to src/data/menus.js (MENU_ITEMS, VOL_STEPS stay), imported on a second import line from it, declared nowhere in index.html; the data is unchanged (golden c5908270b7ccd93d); the n-size button still reads "Stick travel: Normal" then "Stick travel: Long"; a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && label === 'Stick travel: Normal|Stick travel: Long', JSON.stringify(Object.assign({ keep, label }, R)));
+}
+
+// ---------- 449. ROADMAP M2-ENG-01aq: SPECIAL_COLOR and WIRE_COL join src/data/fx.js (spec run 2026-12-22 20:30) ----------
+// Measured at cb9ac18: `const SPECIAL_COLOR = '#ff4fd8';` (the specials' effect colour, 8 readers) and `const WIRE_COL = '#ff7bd5';` (the wire-frame
+// fighter colour) are effect colours declared in index.html, never written (grep); src/data/fx.js holds FIRE_PAL .. FX_KINDS. Golden = dataHash at cb9ac18.
+{
+  const R = dataMoveL('src/data/fx.js', ['SPECIAL_COLOR', 'WIRE_COL'], '9bbfc7434c5eb01b');
+  const keep = tryVal(() => { const t = fs.readFileSync(path.join(__dirname, '..', 'src/data/fx.js'), 'utf8').trim().split('\n'); return /^export const FX_KINDS = \{/.test(t[t.length - 1]) && /^export const FIRE_PAL = /m.test(t.join('\n')); });
+  const live = tryVal(() => boot().SPECIAL_COLOR);
+  todo('M2-ENG-01aq: SPECIAL_COLOR and WIRE_COL are in src/data/fx.js (above FX_KINDS, which stays the last line), imported on their own line from it, declared nowhere in index.html; the data is unchanged (golden 9bbfc7434c5eb01b); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && live === '#ff4fd8', JSON.stringify(Object.assign({ keep, live }, R)));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));
