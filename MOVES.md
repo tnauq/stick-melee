@@ -240,3 +240,51 @@ Super heavy: carries people off. Forward throw does not throw yet: he lifts the 
 | Side B | Headstone | side + B | 12-14 | 19-22 | 51 | - |
 | Up B | Whirl | up + B | 4-8 x5 | 6-47 | 63 | - |
 | Down B | Tremor | down + B | 6-8 | 10-13 | 30 | - |
+
+## Shade
+Ninja: needles, a chain, and gone. Forward tilt starts over as often as A is pressed again.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Two chops | A | 3 | 3-4 | 14 | - |
+| Jab 2 | Two chops | A, A | 3 | 3-5 | 19 | - |
+| Forward tilt | Quick kick | forward + A | 6 | 5-8 | 21 | - |
+| Up tilt | Up and down | up + A | 5-7 x2 | 6-19 | 32 | - |
+| Down tilt | Reap | down + A | 8 | 5-8 | 21 | - |
+| Dash attack | Handspring | A while dashing | 6-8 | 6-14 | 31 | - |
+| Forward smash | Two wheels | hold A / flick forward + A | 5-12 x2 | 12-25 | 48 | - |
+| Up smash | Curtain | up, hold A | 10-17 | 11-18 | 42 | - |
+| Down smash | Floor fan | down, hold A | 8-11 x2 | 5-19 | 41 | - |
+| Neutral air | Side kick | A in the air | 7-11 | 3-26 | 37 | 12 |
+| Forward air | Cross chop | forward + A | 10 | 5-7 | 26 | 13 |
+| Back air | Back kick | back + A | 8-11 | 4-12 | 26 | 14 |
+| Up air | Corkscrew | up + A | 2-6 x4 | 5-20 | 35 | 14 |
+| Down air | Plumb line | down + A | 8-11 | 12-25 | 43 | 20 |
+| Neutral B | Needles | B | - | - | 18 | - |
+| Side B | Chain | side + B | 2-3 x4 | 14-53 | 70 | - |
+| Up B | Vanish | up + B | 10 | 17-20 | 58 | - |
+| Down B | Smoke step | down + B | - | - | 25 | - |
+
+## Hook
+Diver: a long chain and an anchor. His grab is a chain: it reaches 140 units and takes a whole second. The grab button in the air throws the chain, and near a ledge it catches it.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Poke and tear | A | 3 | 4-5 | 16 | - |
+| Jab 2 | Poke and tear | A, A | 7 | 6-8 | 24 | - |
+| Forward tilt | Lead boot | forward + A | 10 | 7-10 | 28 | - |
+| Up tilt | Skylight | up + A | 11 | 10-15 | 32 | - |
+| Down tilt | Undertow | down + A | 12 | 7-10 | 30 | - |
+| Dash attack | Bow wave | A while dashing | 7-11 | 9-19 | 40 | - |
+| Forward smash | Harpoon | hold A / flick forward + A | 17 | 14-17 | 44 | - |
+| Up smash | Mooring | up, hold A | 3-9 x5 | 11-30 | 52 | - |
+| Down smash | Eddy | down, hold A | 12-13 x2 | 9-21 | 45 | - |
+| Neutral air | Kick turn | A in the air | 9-11 x2 | 6-25 | 37 | 15 |
+| Forward air | Bubbles | forward + A | 2-7 x5 | 6-33 | 47 | 16 |
+| Back air | Backwash | back + A | 14 | 9-12 | 30 | 16 |
+| Up air | Porthole | up + A | 2-6 x4 | 6-23 | 37 | 15 |
+| Down air | Plumb bob | down + A | 10-14 | 14-22 | 41 | 22 |
+| Neutral B | Hook toss | B | - | - | 24 | - |
+| Side B | Chain lash | side + B | 3-5 x4 | 12-42 | 59 | - |
+| Up B | Spin climb | up + B | 2-4 x6 | 5-30 | 44 | - |
+| Down B | Anchor | down + B | - | - | 26 | - |
