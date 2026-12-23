@@ -295,6 +295,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 </div>
 <script type="module">
 import { Math } from './src/sim/exact.js';
+import { HUD_FACE } from './src/data/hud.js';
 import { TRAVEL } from './src/data/menus.js';
 import { STATES, SPECIAL_MOVES } from './src/data/actions.js';
 import { IMPACT_KB, MAX_DECALS } from './src/data/fx.js';
@@ -3967,7 +3968,7 @@ function pctColor(pct) {
   const r = 255, g = Math.round(255 - 200 * f), b = Math.round(255 - 255 * Math.min(1, f * 2));
   return `rgb(${r},${g},${b})`;
 }
-const HUD_FACE = '"Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", "Helvetica Neue", Arial, sans-serif';
+// M2-ENG-01ao: HUD_FACE lives in src/data/hud.js
 function hudSpots(n) {   // M3-ENG-03 (exact name): the centre, top and half width of each player's plate: two as before; three or four stand two and two beside the clock (each slot keeps its place), or in two rows on a narrow screen; clear of the pause button
   const small = cssH < 460 || cssW < 520, w = small ? 66 : 82;
   if (n <= 2) return [0, 1].map(i => ({ x: cssW * (cssW < 520 ? (i === 0 ? 0.2 : 0.8) : i === 0 ? 0.3 : 0.7), y: 12, w }));

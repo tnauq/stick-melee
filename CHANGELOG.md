@@ -1,3 +1,8 @@
+## 2026-12-23T12:19:22-06:00 [IMPLEMENT] M2-ENG-01ao
+- Moved HUD_FACE to new src/data/hud.js and added import
+- TODO: M2-ENG-01ao: HUD_FACE in src/data/hud.js golden 4f0a34c705121e65
+- Deviation: none
+
 ## 2026-12-23T11:50:00-06:00 [REVIEW] verify run, reviewed b45e28f
 - Health OK; tests 1178/1178 (todo 1/8 before promotion); no DEV_RULES violations (index.html 5284 lines).
 - VERIFIED M3-HUD-01b (3804960): n-dmg row and cycle as spec'd, no test-only code; section 447 promoted to check(), pass-order line dropped, ROADMAP DONE.
