@@ -297,6 +297,7 @@ import { Math } from './src/sim/exact.js';
 import { TOUCH_BUFFER, GAME_KEYS } from './src/data/input.js';
 import { SNAP_RING, MAX_STEPS_PER_FRAME } from './src/data/const.js';
 import { SAVESTATE_KEYS } from './src/data/training.js';
+import { KO_CALC_FRAMES } from './src/data/training.js';
 import { UPPER_ARM, FOREARM } from './src/data/arms.js';
 import { THIGH, SHIN } from './src/data/legs.js';
 import { createBackdrop, sceneryScale } from './src/render/backdrop.js';

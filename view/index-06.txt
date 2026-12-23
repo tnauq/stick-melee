@@ -46,6 +46,22 @@ function tallyHit(a, v, d) {   // M3-STAT-02 (exact name): the highest percent, 
   v.chain.n++; v.chain.d += d; if (v.chain.n > a.tally.combo || (v.chain.n === a.tally.combo && v.chain.d > a.tally.comboDmg)) { a.tally.combo = v.chain.n; a.tally.comboDmg = v.chain.d; }
 }
 function creditKO(p) { const by = players[p.lastHitBy], own = !(by && by !== p && by.stats); if (!p.stats) return; if (own) p.stats.sds++; else { by.stats.kos++; p.stats.falls++; if (by.tally) by.tally.koOf[p.id] = (by.tally.koOf[p.id] || 0) + 1; } }   // M3-STAT-01a, M3-STAT-02 (exact name): whose KO it is, or a self-destruct
+function koCalc(v, dir, dmg, dealt, bkb, angle, kbg, sk, wt) {   // M3-REP-05d (exact name): pure KO % calculator; never writes state
+  const bz = blastZone();
+  function ko(P) {
+    const kb = sk != null ? setKB(sk, bkb, kbg, wt) : meleeKB(Math.min(999, P + dealt), dmg, bkb, kbg, wt);
+    const a = (angle === 361 ? (!v.onGround ? 45 : kb <= 32 ? 0 : kb >= 32.1 ? 44 : 44 * (kb - 32) / 0.1) : angle) * Math.PI / 180;
+    const kx = Math.cos(a) * dir * kb * KB_SPEED * (v.onGround && Math.sin(a) >= 0 ? 0.8 : 1);
+    const ky = -Math.sin(a) * kb * KB_SPEED;
+    const pts = driftPath({ x: v.x, y: v.y, vx: 0, vy: 0, kx, ky, g: v.s.gravity, max: v.s.maxFall, floor: null, air: true, fr: 0.95, decay: KB_DECAY }, KO_CALC_FRAMES);
+    return pts.some(pt => pt.x < bz.left || pt.x > bz.right || pt.y < bz.top);
+  }
+  if (!ko(999)) return -1;
+  let lo = 0, hi = 999;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (ko(m)) hi = m; else lo = m + 1; }
+  return lo;
+}
+
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   dmg *= rules.damage;   // M3-RULE-07
   if (victim.invincible > 0) { attacker.hitstop = Math.max(attacker.hitstop || 0, hitlagFrames(dmg)); emit('particles', victim.x, victim.y - 20, 4, 0); return; }
@@ -109,7 +125,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     const live = attacker.attackFrame > 0 && attacks[attacker.attackType];
     const atk = live ? atkData(attacker) : null;
     const name = live ? attacker.attackType : (attacker.action ? (attacker.action.kind || attacker.action.type) : 'hit');
-    training.lastMove = { type: name, startup: atk ? atk.startup : 0, active: atk ? atk.active : 0, recovery: atk ? atk.recovery : 0, dmg: dmg, kb: kb, hitstun: Math.floor(kb * 0.4) };
+    training.lastMove = { type: name, startup: atk ? atk.startup : 0, active: atk ? atk.active : 0, recovery: atk ? atk.recovery : 0, dmg: dmg, kb: kb, hitstun: Math.floor(kb * 0.4), ko: koCalc(victim, Math.sign(victim.x - attacker.x) || attacker.facing, dmg, dealt, bkb, angle, kbg, opts.setKB, wt) };
   }
   // Jab reset: a weak hit on a knocked-down player forces a vulnerable getup instead of a launch.
   if (victim.action && victim.action.type === 'knockdown' && kb < 70) {
@@ -236,15 +252,3 @@ function activeKeymap(set) {
   if (binds) for (const a of BIND_ACTIONS) if (Array.isArray(binds[a])) out[a] = binds[a];
   return out;
 }
-function bindingConflicts(set) {
-  const km = set === 'pad' ? activePadMap() : activeKeymap(set);   // M1-INP-02e: the Pad set checks pad buttons
-  const byKey = {};
-  for (const a of (set === 'pad' ? PAD_BIND_ACTIONS : BIND_ACTIONS)) for (const k of (km[a] || [])) {
-    if (!byKey[k]) byKey[k] = [];
-    byKey[k].push(a);
-  }
-  const conflicts = [];
-  for (const k in byKey) if (byKey[k].length > 1) conflicts.push(k + ': ' + byKey[k].join(' / '));
-  return conflicts;
-}
-let bindSet = '1p', bindCapture = null, controlsOpen = false;   // M2-ENG-01aa: BIND_SETS and BIND_SET_NAMES live in src/data/input.js
