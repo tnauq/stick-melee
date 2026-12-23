@@ -1,4 +1,3 @@
-const STUCK = ['asleep', 'stunned', 'buried', 'frozen', 'shieldbreak', 'landing'];   // actions a body cannot leave: a free hit
 function cpuBig(c, t, M, inp) {   // M2-CPU-OGRE (exact name): a kit's slowest and hardest blow (`big: { s, need, at, edge }`): walks up to somebody who cannot move for long enough (a broken shield, sleep) and lets go; on some of the opponent's trips off the stage it waits at the edge with it
   const B = c.s.cpu.big, spare = cpuStuck(t) - B.need, q = platforms[c.onPlat] || platforms[0], s = t.x < q.x + q.w / 2 ? -1 : 1, edge = s < 0 ? q.x : q.x + q.w, far = (t.x - edge) * s; let goal = null, face = c.facing, wait = false;
   if (!c.onGround || !actionable(c) || c.shielding || c.jumpsquat > 0 || t.stocks <= 0) return false;

@@ -256,3 +256,4 @@ function cpuReach(key) {   // (exact name): { move: [{ f, k, x, y, r, dmg, bkb, 
   }
   return CPU_REACH[key] = R;
 }
+// M2-ENG-01an: STUCK lives in src/data/cpu-dice.js
