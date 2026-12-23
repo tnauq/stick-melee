@@ -9,6 +9,7 @@ export const CPU_PRESS = {
   jab: [0, 0, 'a'], ftilt: [0.5, 0, 'a'], utilt: [0, -0.5, 'a'], dtilt: [0, 0.5, 'a'], dashatk: [1, 0, 'a'], fsmash: [1, 0, 'c'], usmash: [0, -1, 'c'], dsmash: [0, 1, 'c'],
   'ftilt:up': [0.5, -0.4, 'a'], 'ftilt:down': [0.5, 0.4, 'a'], 'fsmash:up': [0.8, -0.6, 'c'], 'fsmash:down': [0.8, 0.6, 'c'],   // the angled versions, for kits that have them
   nair: [0, 0, 'a'], fair: [1, 0, 'c'], bair: [-1, 0, 'c'], uair: [0, -1, 'c'], dair: [0, 1, 'c'], nspecial: [0, 0, 'b'], sspecial: [1, 0, 'b'], uspecial: [0, -1, 'b'], dspecial: [0, 1, 'b'],
+  'nspecial:go': [0, 0, 'b'],   // a punch that is wound up already (Golem)
 };
 export const CPU_GROUND = ['jab', 'ftilt', 'ftilt:up', 'ftilt:down', 'fsmash:up', 'fsmash:down', 'utilt', 'dtilt', 'fsmash', 'usmash', 'dsmash'], CPU_AIR = ['nair', 'fair', 'bair', 'uair', 'dair'];
 

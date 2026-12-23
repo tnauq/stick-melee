@@ -21,7 +21,7 @@ function bodyCapsule(p) {   // the capsule at normal size (feetWorld is sized al
   const bp = bodyPose(p), th = bp.tilt * Math.PI / 180, drop = p.leg ? p.leg.drop : 0;
   const ft = p.leg ? feetWorld(p) : [{ x: p.x, y: p.y + 40 }, { x: p.x, y: p.y + 40 }];
   const o = { x1: (ft[0].x + ft[1].x) / 2, y1: (ft[0].y + ft[1].y) / 2,
-           x2: p.x - bp.headY * Math.sin(th), y2: p.y + drop + bp.headY * Math.cos(th), r: 14 }; if (p.s && p.s.scale) o.feet = true; return o;
+           x2: p.x - bp.headY * Math.sin(th), y2: p.y + drop + bp.headY * Math.cos(th), r: (p.s && p.s.bodyR) || 14 }; if (p.s && p.s.scale) o.feet = true; return o;
 }
 function circleHitsCapsule(cx, cy, cr, c) {
   const dx = c.x2 - c.x1, dy = c.y2 - c.y1, L2 = dx * dx + dy * dy || 1;
@@ -132,7 +132,7 @@ function actionPose(p) {
       return { arms: go ? A(25, 0, 20, 0) : A(80, 45, 76, 45), stance: { near: 16, far: -14 }, drop: go ? 10 : 3, tilt: go ? 18 : 3 };
     }
     case 'grabbed': {
-      const w = Math.sin(t * 0.6) * 15;
+      const w = Math.sin(t * 0.6) * 15, by = players[a.by]; if (by && by.attackType === 'cargo') return { arms: A(20 + w, 30, -20 - w, 30), fk: [10 + w * 0.7, 24, -14 - w * 0.7, 24], drop: 0, tilt: -84 * p.facing };   // M2-FTR-GOLEM: flat on his hands
       return { arms: A(-30 + w, 30, -60 - w, 30), fk: [15 + w * 0.6, 30, -10 - w * 0.6, 25], drop: 0, tilt: 8 };
     }
     case 'ceiltech': return Object.assign({}, tuck, { drop: 2, pivot: 20, tilt: -360 * Math.min(1, a.t / 12) * p.facing });
@@ -209,7 +209,7 @@ function drawBody(p) {
   if (FL.star && !(p.invincible > 0)) FL.star = false; const star = FL.star && !white;
   const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
   const pal = palette(star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : bodyColor(p)), alt = altOf(p), cl = clothOf(alt.cloth), nA = armJoints(arm.nS, arm.nE), fA = armJoints(arm.fS, arm.fE), nL = legJoints(leg.nH, leg.nK), fL = legJoints(leg.fH, leg.fK);
-  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette };
+  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette, stored: p.stored ? Math.min(1, p.stored.n / (((p.s.moves || {}).nspecial || {}).turns || 3)) : 0 };
   const wire = !!slotOf(p).wire && matchState !== 'menu', figure = look === 'straw' ? drawStraw : wire && !silhouette ? (c, f) => drawWire(c, f, white ? '#ffffff' : WIRE_COL) : drawFighter;
   if (!silhouette && !lowQuality() && !wire) FL.ghosts.forEach((g, k) => { const n = FL.ghosts.length; if (k % 2) return; ctx.save(); ctx.globalAlpha = 0.07 + 0.26 * k / n; const gc = Math.cos(g.tilt * Math.PI / 180), gs = Math.sin(g.tilt * Math.PI / 180); ctx.transform(gc * g.facing, gs * g.facing, -gs, gc, g.x, g.y + g.drop); (look === 'straw' ? drawStraw : drawFighter)(ctx, Object.assign({}, F, { headY: BB ? headY : g.headY, shoulderY: g.headY + 28, nArm: g.nA, fArm: g.fA, nLeg: g.nL, fLeg: g.fL, weapon: null, sil: p.color })); ctx.restore(); });
   ctx.save();

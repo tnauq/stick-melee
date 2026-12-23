@@ -50,6 +50,16 @@ function cpuItem(c, t, M, inp) {   // (exact name) M2-ITM-18: what a CPU of leve
   const dx = o.x - c.x, touch = (ITEM_KINDS[o.type] || {}).touch; if (Math.abs(dx) > (touch ? 8 : 22)) { cpuStick(inp, Math.sign(dx) * (Math.abs(dx) > 90 ? 1 : 0.5), 0); return true; }
   if (!touch && o.state === 'ground' && M.frames % 5 === 0) inp.attackPressed = true; return true;
 }
+function cpuBusy(c, t, inp, stage) {   // M2-CPU-GOLEM (exact name): what a CPU does while a long move of its kit runs (`busy: true`): cargo, a punch being wound up, slaps on the floor
+  const dx = t.x - c.x, ad = Math.abs(dx), dy = t.y - c.y, dir = Math.sign(dx) || c.facing, lv = cpuLevelNum(), type = c.attackType;
+  if (type === 'cargo' && !c.variant) {   // to the nearer side, and off
+    const s = c.x < stage.x + stage.w / 2 ? -1 : 1, edge = s < 0 ? stage.x : stage.x + stage.w, left = c.grabInfo ? c.grabInfo.timer : 0; cpuStick(inp, s, 0);
+    if (c.attackFrame > 13 && ((edge - c.x) * s < 46 || left < 34 || cpuRand(c) < 0.05 - 0.004 * lv)) inp.attackPressed = true;
+  } else if (type === 'nspecial' && c.s.moves.nspecial.turns && !c.variant) {
+    const n = c.stored ? c.stored.n : 0, near = ad < 190 && Math.abs(dy) < 150 && t.stocks > 0 && !(t.action && STUCK.includes(t.action.type));
+    if (n >= 3 && ad > 26 && ad < 104 && c.facing === dir && dy > -64 && dy < 40 && cpuRand(c) < 0.03 * lv) inp.specialPressed = true; else if (near && cpuRand(c) < 0.012 * lv) inp.shield = inp.shieldPressed = true;
+  } else if (type === 'dspecial' && (c.s.moves.dspecial || {}).again && ad < 124 && dy > -70 && dy < 50 && cpuRand(c) < 0.03 * lv) inp.specialPressed = true;
+}
 function cpuMain(c) { return (STAGES[currentStage] || {}).isles ? cpuBody(c) : platforms[0]; }   // M2-STG-10 (exact name)
 function cpuBody(c) {   // M2-STG-07e (exact name): the solid body the CPU plays on: the nearest main, non-track platform by horizontal distance; platforms[0] on a one-body stage (ties keep the first)
   let best = platforms[0], bd = Infinity;
@@ -275,7 +285,8 @@ function cpuThink(c, t) {
       const dy = t.y - c.y; if (cpuLevelNum() < (q.lv || 1) || cpuLevelNum() > (q.to || 10) || (q.air !== undefined && q.air === c.onGround) || (q.at && (ad < q.at[0] || ad > q.at[1])) || (q.y ? dy < q.y[0] || dy > q.y[1] : Math.abs(dy) > 50) || (q.hp && (t.hp < q.hp[0] || t.hp > q.hp[1])) || (q.face && c.facing !== dir)) continue;
       if (q.room && (c.x + dir * q.room < stage.x || c.x + dir * q.room > stage.x + stage.w)) continue;
       if (q.full && !(c.stored && c.stored.n >= 3)) continue;   // M2-CPU-GLITCH: only with a full box
-      if (q.foe === 'shot' ? !projectiles.some(o => o.owner !== c.id && o.reflectable && Math.sign(c.x - o.x) === Math.sign(o.vx) && Math.abs(c.x - o.x) < Math.abs(o.vx) * 5 + 40 && Math.abs(o.y - c.y + 10) < 60) : q.foe === 'startup' ? !(M.rd && t.attackFrame > 0 && t.attackFrame <= atkData(t).startup - 3) : q.foe === 'shield' ? !(view && view.shielding) : q.foe === 'jab' ? !(view && /jab/.test(view.attackType || '')) : q.foe === 'sure' ? !cpuPick(c, t, [{ n: 'nspecial', s: 'sspecial', u: 'uspecial', d: 'dspecial' }[q.s]]) : q.foe === 'ground' ? !t.onGround : q.foe === 'stuck' ? !(t.action && STUCK.includes(t.action.type) && t.action.dur - t.action.t > (q.need || 12)) : false) continue;
+      if (q.store) { const n = c.stored ? c.stored.n : 0; if (n < q.store[0] || n > q.store[1]) continue; }   // M2-CPU-GOLEM: only with so much of a charge stored
+      if (q.foe === 'shot' ? !projectiles.some(o => o.owner !== c.id && o.reflectable && Math.sign(c.x - o.x) === Math.sign(o.vx) && Math.abs(c.x - o.x) < Math.abs(o.vx) * 5 + 40 && Math.abs(o.y - c.y + 10) < 60) : q.foe === 'startup' ? !(M.rd && t.attackFrame > 0 && t.attackFrame <= atkData(t).startup - 3) : q.foe === 'shield' ? !(view && view.shielding) : q.foe === 'jab' ? !(view && /jab/.test(view.attackType || '')) : q.foe === 'sure' ? !cpuPick(c, t, [{ n: 'nspecial', s: 'sspecial', u: 'uspecial', d: 'dspecial' }[q.s] + (q.va ? ':' + q.va : '')]) : q.foe === 'ground' ? !t.onGround : q.foe === 'stuck' ? !(t.action && STUCK.includes(t.action.type) && t.action.dur - t.action.t > (q.need || 12)) : false) continue;
       if (cpuRand(c) >= (q.foe === 'startup' ? 1 : q.foe === 'shot' ? q.p * cpuLevelNum() : q.p * cpuLv().aggro)) continue;
       if (q.hop && c.onGround) { M.q = { s: q.s, d: dir, t: 0 }; break; }
       if (q.mv) cpuPress(c, inp, q.mv, dir); else cpuB(inp, q.s, dir); if (q.hold) { M.holdB = q.hold[0] + Math.floor(cpuRand(c) * (q.hold[1] - q.hold[0])); inp.specialHeld = M.holdB > 0; } break;
@@ -294,6 +305,7 @@ function cpuThink(c, t) {
     const m = atkData(c), nx = m.next; if (nx && nx[1] && c.sp && !c.sp.b && c.attackFrame >= nx[0] && c.attackFrame <= nx[1]) { if (cpuRand(c) < 0.03 * cpuLevelNum()) cpuB(inp, t.hp > 70 && cpuRand(c) < 0.6 ? 'u' : 'n', 0); }
     else if (/^jab2?$/.test(c.attackType) && c.attackFrame > m.startup + m.active && cpuRand(c) < 0.04 * cpuLevelNum()) inp.attackPressed = true;
   }
+  if (cpuEnabled && !dummy && c.attackFrame > 0 && c.s.cpu && c.s.cpu.busy) cpuBusy(c, t, inp, stage);   // M2-CPU-GOLEM: a move that asks for more input while it runs
   if (cpuEnabled && !dummy && c.attackFrame > 0 && c.attackAir && !c.onGround) {   // M1-CPU-04a: one L-cancel dice per aerial; one shield press when the feet will reach a platform top within about 4 updates
     if (M.lcFor !== c.attackType) { M.lcFor = c.attackType; M.lcGo = cpuLevelNum() >= 7 && cpuRand(c) < CPU_LCANCEL[cpuLevelNum() - 1]; }
     const fall = c.vy + c.kbVy, feet = c.y + 40;

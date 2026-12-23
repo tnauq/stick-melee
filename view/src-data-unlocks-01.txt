@@ -1,6 +1,7 @@
 // What play opens up (ROADMAP M3-UNL-01, M2-COS-02, owner decision 8). id = its key in the save file (`open`), kind = 'fighter' (has to be beaten once its condition is met; a win on the Adventure map is that fight), 'hat' or 'stage'
 // (open by themselves at the end of a match), hint = how to get it, any = its conditions, one of them is enough: [counter, who, how much], read by unlockValue (src/ui/unlocks.js).
 export const UNLOCKS = [
+  { id: 'golem', kind: 'fighter', name: 'Golem', hint: 'Win "Between a rock" on the first page of Adventure', any: [['adv', 'a7', 1]] },
   { id: 'slick', kind: 'fighter', name: 'Slick', hint: 'Beat him on the second page of Adventure', any: [['adv', 'b7', 1]] },
   { id: 'lancer', kind: 'fighter', name: 'Lancer', hint: 'Win "Point taken" on the second page of Adventure', any: [['adv', 'b9', 1]] },
   { id: 'echo', kind: 'fighter', name: 'Echo', hint: 'Somewhere on the map of Adventure+, or after 100 versus matches as Stick', any: [['advp', 'x1', 1], ['played', 'stick', 100]] },

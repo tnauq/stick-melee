@@ -4,7 +4,7 @@ import { course } from './targets.js';
 // Event matches (ROADMAP M3-MODE-06): a fixed set-up with a goal and a way to fail. Interface: see src/modes/solo.js; every event is one of SOLO_MODES under the key ev<number>.
 //   f: the fighter (none = your choice); foes / mates: slots { f, lv, metal, giant, guard (stands and shields), wire (an outline that hits hard; with thin: a light one) }; stage; stocks (yours), foeStocks; time in seconds; hp / foeHp = your / their damage at the start
 //   goal: 'ko' (all foes out, inside the time if there is one) | 'survive' (until the time is up; the damage you took is the score) | 'points' (more KOs minus falls than anybody else when time is up)
-//         | 'top' (stand on the last platform of the stage before the time is up) | 'shields' (break n shields); only = the moves of yours that hurt; tiny, hazards, lava (how many times faster it rises), rain: { every, kinds } = items that fall; ice = nobody has a grip; nines = every sign of Glitch says 9; needs = the fighter who has to be open first; mate: the ally may not lose a stock (free: it may)
+//         | 'carry' (Golem brings the first opponent to platform `to`, in his hands) | 'top' (stand on the last platform of the stage before the time is up) | 'shields' (break n shields); only = the moves of yours that hurt; tiny, hazards, lava (how many times faster it rises), rain: { every, kinds } = items that fall; ice = nobody has a grip; nines = every sign of Glitch says 9; needs = the fighter who has to be open first; mate: the ally may not lose a stock (free: it may)
 // Tiers of five: the next five open when the five before them are done.
 OVERRIDES.metal = { mul: { weight: 2 } };
 // The Spire (event Vault the Gap): soft platforms straight up; two of the steps are more than two jumps high.
@@ -21,6 +21,7 @@ export const event = (name, words, o) => ({
     if (o.goal === 'shields') for (const p of foes) { const b = !!(p.action && p.action.type === 'shieldbreak'); if (b && !p.wasBroken) S.n++; p.wasBroken = b; }
     if (me.stocks <= 0 || S.fail) S.done = { score: null, lost: true }; else if (o.goal === 'shields') { if (S.n >= o.n) S.done = { score: G.matchFrames }; else if (end) S.done = { score: null, lost: true }; }
     else if (o.goal === 'points') { if (end) S.done = foes.every(p => sum(p) < sum(me)) ? { score: Math.max(0, 50 - sum(me)) } : { score: null, lost: true }; }
+    else if (o.goal === 'carry') { const q = G.platforms[o.to]; if (me.attackType === 'cargo' && me.grabInfo && me.grabInfo.victim === 1 && me.onGround && me.x > q.x + 60 && me.x < q.x + q.w) S.done = { score: G.matchFrames }; else if (end) S.done = { score: null, lost: true }; }
     else if (o.goal === 'top') { if (me.onGround && me.onPlat === G.platforms.length - 1) S.done = { score: G.matchFrames }; else if (end) S.done = { score: null, lost: true }; }
     else if (o.goal === 'survive') { if (end) S.done = { score: Math.round(me.stats.taken) }; } else if (foes.every(p => p.stocks <= 0)) S.done = { score: G.matchFrames }; else if (end) S.done = { score: null, lost: true };
   },
@@ -53,6 +54,8 @@ export const EVENTS = [
   event('Sword Dance', 'Your own reflection, and somebody with a longer blade', { f: 'blade', needs: 'lancer', foes: [cpu('blade', 6), cpu('lancer', 6)], stage: 'fd', stocks: 3 }),
   event('Vault the Gap', 'Stand on the highest platform within 25 seconds', { f: 'lancer', needs: 'lancer', foes: [cpu('zip', 3), cpu('stick', 3)], stage: 'spire', goal: 'top', time: 25, stocks: 2, view: (S, G) => { const p = G.players[0]; return { x: 800 + (p.x - 800) * 0.4, y: p.y - 70, h: 720, w: 760, k: 0.13 }; } }),
   event('Counter Culture', 'Nothing works but what you turn back on Zip', { f: 'lancer', needs: 'lancer', foes: [cpu('zip', 6)], stage: 'fd', only: ['dspecial'], stocks: 3 }),
+  event('Lullaby', 'Three Golems: sing them to sleep, then rest. Nothing else works', { f: 'puff', needs: 'golem', foes: [cpu('golem', 3), cpu('golem', 3), cpu('golem', 3)], only: ['uspecial', 'dspecial'], foeHp: 60, stocks: 4 }),
+  event('Heavy Cargo', 'Carry Stick over to the car on the far right', { f: 'golem', needs: 'golem', foes: [cpu('stick', 2), cpu('zip', 3)], stage: 'traintop', goal: 'carry', to: 2, time: 75, stocks: 2, foeStocks: 9, foeHp: 50, start(S, G) { const q = G.platforms[1]; G.players.forEach((p, i) => { p.x = q.x + 60 + i * 80; p.y = q.y - 40; p.facing = i ? -1 : 1; }); } }),
 ];
 export function eventDone(i, records) { return Object.keys(records['ev' + (i + 1)] || {}).length > 0; }   // records = saveData.solo
 export function eventOpen(i, records) { const t = Math.floor(i / TIER); for (let k = (t - 1) * TIER; k < t * TIER; k++) if (k >= 0 && !eventDone(k, records)) return false; return true; }

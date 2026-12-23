@@ -9,6 +9,7 @@ export const VOICES = {
   blade: { jump: [290, 440], wave: 'sine', land: 340, yell: 470, swing: 3800, hit: 'blade' },
   puff: { jump: [620, 1240], wave: 'sine', land: 700, yell: 1100, swing: 1000, hit: 'soft' },
   ogre: { jump: [104, 158], wave: 'sawtooth', land: 104, yell: 165, swing: 440, hit: 'slab' },
+  golem: { jump: [82, 123], wave: 'square', land: 74, yell: 110, swing: 330, hit: 'slab' },
   lancer: { jump: [220, 370], wave: 'square', land: 230, yell: 349, swing: 1150, hit: 'wood' },
   slick: { jump: [246, 494], wave: 'triangle', land: 250, yell: 392, swing: 1900, hit: 'snap' },
   glitch: { jump: [740, 1480], wave: 'square', land: 880, yell: 1320, swing: 3400, hit: 'zap' },

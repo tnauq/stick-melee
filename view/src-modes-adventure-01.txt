@@ -14,6 +14,7 @@ export const ADVENTURE = [
   { id: 'a4', from: ['a2', 'a3'], at: [55, 60], name: 'Lost luggage', words: 'Somebody empties a suitcase over Crane Yard', stage: 'craneyard', foes: [advFoe('zip', 3)], rain: { every: 210, kinds: ['bat', 'fan', 'boombox', 'onigiri', 'neon'] }, par: 50 },
   { id: 'a5', from: ['a2'], at: [62, 20], name: 'Thumbnails', words: 'Everybody is small: the most points in a minute', stage: 'fountain', foes: [advFoe('stick', 2), advFoe('volt', 2), advFoe('puff', 2)], tiny: true, goal: 'points', time: 60, par: 3 },
   { id: 'a6', from: ['a4'], at: [86, 44], name: 'The big eraser', words: 'Brick, at twice the size', stage: 'fd', foes: [advFoe('brick', 3, { giant: true })], stocks: 3, par: 50 },
+  { id: 'a7', from: ['a4'], at: [78, 82], name: 'Between a rock', words: 'Part of the scenery has got up', stage: 'lavatemple', foes: [advFoe('golem', 4)], stocks: 3, foeStocks: 2, par: 90 },
   { id: 'b1', from: ['a6'], at: [11, 44], name: 'Cut and paste', words: 'Two Blades, and both of them mean you', stage: 'fountain', foes: [advFoe('blade', 3), advFoe('blade', 3)], stocks: 3, par: 60 },
   { id: 'b2', from: ['b1'], at: [30, 76], name: 'Hold the line', words: 'Last 45 seconds against three', stage: 'battlefield', foes: [advFoe('stick', 4), advFoe('zip', 4), advFoe('volt', 4)], goal: 'survive', time: 45, par: 60 },
   { id: 'b3', from: ['b1'], at: [33, 18], name: 'Off the ground', words: 'Only your attacks in the air do anything', stage: 'dreamfields', foes: [advFoe('volt', 4)], only: ADV_AIR, stocks: 3, par: 60 },

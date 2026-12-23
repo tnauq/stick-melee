@@ -1717,7 +1717,7 @@ spec: Weight 95. Fast fall, high traction. Look: a staff of length 90 held acros
 done when: the general list plus: the base vs tip test is the reverse of Blade's (the inner circle wins and is stronger); the vault follows the stick ±20°; the counter multiplier is 1.5.
 
 ### M2-FTR-GOLEM Golem (super heavy, cargo throw)
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE 8ff6876 (section 466, golden frame data, course cleared in 13.80 s)
 area: fighter   deps: M2-ENG-02   size: XL
 why: The DK/Bowser archetype: the heaviest, a carry throw ("cargo"), the biggest hurtbox, chaingrab vulnerability.
 spec: Weight 114. Very slow ground movement but a long dash. Big body (hurtbox radius 18 vs 14). Look: a big rectangular torso drawn as a hollow box, small head.
@@ -2100,7 +2100,7 @@ spec: Close-range pressure to land base sweet spots, counter on reads, pole vaul
 done when: the shared list plus: ≥ 40% of hits are sweet spots at level 9.
 
 ### M2-CPU-GOLEM Golem CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE 8ff6876 (every special in the 10-minute soak, recovers 36 of 36)
 area: cpu   deps: M2-FTR-GOLEM   size: S
 spec: Cargo throw routes toward the closest blast zone, stores punch charge whenever safe, recovers horizontally with up-B (never tries to recover from below the stage depth).
 done when: the shared list plus: cargo throws are aimed toward the nearest blast zone in ≥ 80% of cases.

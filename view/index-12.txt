@@ -368,7 +368,7 @@ function simStep() {
     const s = p.hitSnap; p.hitSnap = null; if (!s || (p.action && p.action.type === 'grabbed')) return;
     players.forEach(op => {
       if (op !== p && op.stocks > 0 && mayHit(p.id, op) && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
-        const ci = hitCircleList(s.list, op, s.type, s.low);
+        const ci = hitCircleList(s.list, op, s.type, s.low, s.hbs);
         if (ci < 0) return;
         const key = s.grp + ':' + op.id;
         if (p.hitLog && p.hitLog[key]) return;

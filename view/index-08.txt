@@ -138,6 +138,7 @@ function stepAction(p) {
         if (a.kind === 'bthrow') off = a.t < 4 ? 30 - a.t * 15 : -30;
         if (a.kind === 'uthrow') { off = 10; oy = -Math.min(a.t, 6) * 8; }
         if (a.kind === 'dthrow') { off = 26; oy = 10; }
+        if (a.t === T.release && T.into) { p.action = null; startAttack(p, T.into); g.timer = Math.round(((ownMove(p) || {}).hold || 100) + v.hp * 1.1); break; }   // M2-FTR-GOLEM: this throw goes on as a move with the victim in hand
         if (a.t === T.release) {
           v.x = p.x + p.facing * off; v.y = p.y + oy;
           p.grabInfo = null; v.action = null;

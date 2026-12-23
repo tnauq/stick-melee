@@ -5,10 +5,10 @@ function hitCircle(a, b, type) {
   const c = hurtCapsule(b);
   return activeHitboxes(a).findIndex(h => h.px !== undefined ? capsulesTouch(h.px, h.py, h.x, h.y, h.r, c) : circleHitsCapsule(h.x, h.y, h.r, c));
 }
-function hitCircleList(list, b, type, low) {   // M1-EDGE-12: hitCircle on a snapshot list of circles
+function hitCircleList(list, b, type, low, own) {   // M1-EDGE-12: hitCircle on a snapshot list of circles; own = the circles' data: one with `targets` ('ground' / 'air') lets the others pass on (M2-FTR-GOLEM)
   if (type === 'fsmash' && isLowProfile(b) && !low) return -1;
   const c = hurtCapsule(b);
-  return list.findIndex(h => h.px !== undefined ? capsulesTouch(h.px, h.py, h.x, h.y, h.r, c) : circleHitsCapsule(h.x, h.y, h.r, c));
+  return list.findIndex((h, i) => (!own || !own[i] || targetOK(own[i], b)) && (h.px !== undefined ? capsulesTouch(h.px, h.py, h.x, h.y, h.r, c) : circleHitsCapsule(h.x, h.y, h.r, c)));
 }
 function hitTest(a, b, type) {
   return hitCircle(a, b, type) >= 0;
