@@ -14,7 +14,7 @@ export const STYLES = {
   calm: { lead: 'harp', sing: 'strings', run: 'harp', kick: 'kick', snare: 'hat', most: 1, pad: 'strings' },
   play: { lead: 'organ', sing: 'bells', run: 'harp', kick: 'kick', snare: 'clap', most: 2, pad: 'strings' },
 };
-const LEAD = { saw: 0.55, brass: 0.5, strings: 0.5, choir: 0.6, harp: 0.6, organ: 0.42, bells: 0.4 }, GATE = 'x.xx.xx.x.xx.xx.', RUN = [0, 1, 2, 3, 2, 1, 2, 1];   // loudness of the tune by instrument; the rhythm of a trance gate; the way up and down a chord
+const LEAD = { saw: 0.55, brass: 0.46, strings: 0.36, choir: 0.5, harp: 0.36, organ: 0.32, bells: 0.32 }, GATE = 'x.xx.xx.x.xx.xx.', RUN = [0, 1, 2, 3, 2, 1, 2, 1];   // loudness of the tune by instrument; the rhythm of a trance gate; the way up and down a chord
 // What starts on step i (0 .. 16 x BAND_BARS - 1) of a track: a list of { i: instrument or drum, n: MIDI note (none for drums), d: length in steps, g: loudness, at: steps later, a / r: seconds of attack and release, ... }
 // heat: 0 a calm fight (light drums, no quick notes), 1 a fight, 2 the end is near: the hard drums throughout, no break
 export function bandAt(key, i, heat = 1) {
