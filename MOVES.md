@@ -168,3 +168,27 @@ Powerhouse: slow, every hit can be the last.
 | Side B | Choke rush | side + B | 0 | 15-25 | 51 | - |
 | Up B | Dark climb | up + B | 0 | 7-24 | 42 | - |
 | Down B | Stomp kick | down + B | 10-15 | 11-23 | 43 | - |
+
+## Slick
+Slippery: slides, floats and now and then explodes.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Slap, elbow and hip | A | 3 | 4-5 | 18 | - |
+| Jab 2 | Slap, elbow and hip | A, A | 4 | 4-5 | 20 | - |
+| Forward tilt | Skate kick | forward + A | 9 | 6-9 | 28 | - |
+| Up tilt | Swat | up + A | 9 | 7-12 | 30 | - |
+| Down tilt | Toe stop | down + A | 10 | 6-8 | 24 | - |
+| Dash attack | Shoot the duck | A while dashing | 6-9 | 7-18 | 40 | - |
+| Forward smash | Big shove | hold A / flick forward + A | 15 | 13-16 | 42 | - |
+| Up smash | Wheels up | up, hold A | 14 | 10-14 | 42 | - |
+| Down smash | T-stop | down, hold A | 10-14 x2 | 6-18 | 44 | - |
+| Neutral air | Skate out | A in the air | 9-15 | 4-29 | 44 | 15 |
+| Forward air | Overhand | forward + A | 14 | 9-12 | 32 | 15 |
+| Back air | Back wheels | back + A | 13 | 7-10 | 32 | 15 |
+| Up air | Backflip | up + A | 12 | 6-10 | 32 | 15 |
+| Down air | Heel drop | down + A | 10-13 | 11-13 | 38 | 20 |
+| Neutral B | Spark ball | B | - | - | 51 | - |
+| Side B | Missile | side + B | 7 | 21-54 | 74 | - |
+| Up B | Jump punch | up + B | 1-25 | 9-28 | 42 | - |
+| Down B | Spin | down + B | 1-5 x10 | 9-50 | 64 | - |
