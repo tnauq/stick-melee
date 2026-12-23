@@ -8,7 +8,7 @@ import { EVENTS } from './events.js';
 //   stage(f) = its stage; slots(f, alt) = the line-up (idle: nobody plays it; wire: drawn as an outline); plates = how many damage plates; more = 'high' | 'low' is the better score;
 //   show(score) = how it reads; start, step (after every update's hits), ko (somebody left the blast zone); view = a camera of its own { x, y, h (world height shown), w (least width), k (how fast it follows) } or null; hud = [big line, small line]; rows = the results table;
 //   optional: f = the only fighter it can be played with, hurts(attacker, move) = false for a hit that does nothing, hazards = the stage's hazards are on
-const soloTime = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
+export const soloTime = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
 
 // ---- Home-Run Contest: 10 seconds to soften the dummy up behind a barrier, then one launch to the right ----
 // A stage of its own: a platform, a gap, and a field without an end. It is no versus stage (`solo`), so the stage lists skip it.

@@ -184,19 +184,22 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
   out.vs = {}; for (const f of FIGHTER_KEYS) out.vs[f] = clean(R.vs && typeof R.vs === 'object' ? R.vs[f] : null);   // M3-STAT-03a: vs[winner][loser] = wins (exact names)
   out.solo = cleanRecords(R.solo, FIGHTER_KEYS);   // M3-MODE-04: the best score per solo mode and fighter
   out.stages = {}; for (const k of STAGE_KEYS) out.stages[k] = num(R.stages && typeof R.stages === 'object' ? R.stages[k] : 0);   // M3-STAT-03a: matches per stage
-  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS);   // M3-UNL-01: what is open, everything opened at once, tournaments won
+  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp);   // M3-UNL-01: what is open, everything opened at once, tournaments won
   return out;
 }
 // M3-UNL-01: secret fighters and hats. A secret fighter is on no list until it is open; dare = the one this match is against (null in every other match).
 let dare = null;
 function isOpen(id) { return !!(saveData.openAll || saveData.open[id]) || !UNLOCKS.some(u => u.id === id); }   // (exact name)
+function openStages() { return STAGE_KEYS.filter(isOpen); }   // (exact name) the stages that can be picked: some have to be won in Adventure
+function wonIt(u) { return u.any.some(c => /^advp?$/.test(c[0]) && unlockValue(c, saveData, FIGHTER_KEYS) >= c[2]); }   // (exact name) beaten on the map of Adventure: opens without another fight
 function openKeys() { return FIGHTER_KEYS.filter(isOpen); }   // (exact name) the fighters that can be picked
 function challenger() { const u = UNLOCKS.find(q => q.kind === 'fighter' && !isOpen(q.id) && unlockState(q, saveData, FIGHTER_KEYS).met); return u ? u.id : null; }   // (exact name) who is waiting to be beaten
-function openNews() { const L = UNLOCKS.filter(u => u.kind !== 'fighter' && !isOpen(u.id) && unlockState(u, saveData, FIGHTER_KEYS).met); L.forEach(u => { saveData.open[u.id] = 1; }); if (L.length) writeSave(); return L; }   // (exact name) at the end of a match: what has just opened by itself
+function openNews() { const L = UNLOCKS.filter(u => !isOpen(u.id) && (u.kind === 'fighter' ? wonIt(u) : unlockState(u, saveData, FIGHTER_KEYS).met)); L.forEach(u => { saveData.open[u.id] = 1; }); if (L.length) writeSave(); return L; }   // (exact name) at the end of a match: what has just opened by itself
 function startDare(id) { startMatch({ dare: id, stage: 'fd', slots: [{ f: settings.p1, alt: settings.alt1 || 0 }, { f: id, cpu: true, lv: 6 }], rules: Object.assign({}, RULES, { stocks: 3, time: 8 }) }); }   // (exact name)
 let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)
 try { saveData = sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEYS.save) || 'null')); } catch (e) {}
 for (const k of ['p1', 'p2', 'p3', 'p4']) if (settings[k] && !isOpen(settings[k])) settings[k] = FIGHTER_KEYS[0];   // M3-UNL-01: a save file can name a fighter who is still shut
+if (settings.stage && !isOpen(settings.stage)) settings.stage = STAGE_KEYS[0];
 function writeSave() { try { localStorage.setItem(SAVE_KEYS.save, JSON.stringify(saveData)); storageFull = false; } catch (e) { storageFull = true; } }
 const PROFILE_MAX = 10;   // M3-SAVE-01c (exact): named player profiles kept in sm.profiles
 function sanitizeProfiles(raw) {   // M3-SAVE-01c (exact name): [{ name, fighter, bindings }], at most PROFILE_MAX, names unique

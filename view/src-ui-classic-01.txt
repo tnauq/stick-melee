@@ -2,7 +2,7 @@ import { btn, screenHead } from './screens.js';
 import { TOUR_KINDS, TOUR_LEVELS, tourKind } from '../modes/classic.js';
 // The screen of Classic (ROADMAP M3-MODE-01, M3-MODE-09): choose how hard, see who is next and how far it still is, and at the very end what became of the fighter. Markup and words; index.html wires the buttons and draws the pictures.
 const man = (x, k, w = 2.4) => `<g transform="translate(${x} ${12 - 12 * k}) scale(${k})" stroke-width="${w / k}"><circle cx="0" cy="5" r="3.4"/><path d="M0 8.6v7M0 10.6l-4.4 3.6M0 10.6l4.4 3.6M0 15.6l-3.4 6M0 15.6l3.4 6"/></g>`;
-const TOUR_ICONS = {   // one small drawing per kind of stage, 24 by 24
+export const TOUR_ICONS = {   // one small drawing per kind of stage, 24 by 24
   one: man(12, 0.9), team: man(7, 0.72) + man(17, 0.72), targets: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>', giant: man(12, 1.12, 4.4), many: man(5, 0.55, 2) + man(12, 0.55, 2) + man(19, 0.55, 2),
   metal: '<path d="M12 2l8.6 5v10L12 22l-8.6-5V7z"/><path d="M8 15l8-6"/>', boss: '<path d="M4 20l2-6L17 3l4 4L10 18z M14 6l4 4 M6 14l4 4"/>' };
 export function tourHtml() {

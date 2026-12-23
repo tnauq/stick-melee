@@ -1,0 +1,34 @@
+import { btn, screenHead } from './screens.js';
+import { ADVENTURE, ADV_PAGES, advPage } from '../modes/adventure.js';
+import { UNLOCKS } from '../data/unlocks.js';
+import { TOUR_ICONS } from './classic.js';
+// The map of Adventure (ROADMAP M5-MODE-02): three pages of a sketchbook with the places of src/modes/adventure.js on them. Markup, drawings and words; index.html wires the buttons and marks what is open, won and chosen.
+// The drawings are on a page of 1000 by 600, places in per cent of it.
+const ADV_ICONS = { clock: '<circle cx="12" cy="13" r="8.6"/><path d="M12 8v5l3.4 2.4M9 1.8h6"/>', flag: '<path d="M6 22V3M6 4c4-2.4 7 2 12-.4v9c-5 2.4-8-2-12 .4"/>', bag: '<path d="M4 8.5h16V21H4zM9 8.5V5h6v3.5M4 14h16"/>', ask: '<path d="M8 8.4a4.2 4.2 0 1 1 6 3.8c-1.4.8-2 1.6-2 3.2"/><circle cx="12" cy="20" r="1" fill="currentColor"/>' };
+const placeIcon = q => (q.boss ? TOUR_ICONS.boss : q.plus ? ADV_ICONS.ask : q.goal === 'survive' ? ADV_ICONS.clock : q.goal === 'points' ? ADV_ICONS.flag : q.rain ? ADV_ICONS.bag : q.foes[0].giant ? TOUR_ICONS.giant : q.foes[0].metal ? TOUR_ICONS.metal : q.foes.length > 2 ? TOUR_ICONS.many : q.foes.length > 1 ? TOUR_ICONS.team : TOUR_ICONS.one);
+const tree = (x, y, s = 1) => `M${x} ${y}v${-34 * s}M${x} ${y - 30 * s}c${-34 * s} ${4 * s} ${-36 * s} ${-34 * s} ${-14 * s} ${-36 * s}c${2 * s} ${-26 * s} ${36 * s} ${-26 * s} ${36 * s} ${-2 * s}c${24 * s} ${4 * s} ${14 * s} ${44 * s} ${-22 * s} ${38 * s}`;
+const cloud = (x, y, s = 1) => `M${x} ${y}c${-26 * s} 0 ${-26 * s} ${-34 * s} ${2 * s} ${-32 * s}c${6 * s} ${-28 * s} ${50 * s} ${-28 * s} ${56 * s} ${-4 * s}c${34 * s} ${-6 * s} ${36 * s} ${36 * s} ${6 * s} ${36 * s}z`;
+const waves = (x, y, n) => `M${x} ${y}` + Array.from({ length: n }, () => 'q14 -20 28 0t28 0').join('');
+const tries = (x, y, s, L) => `M${x - 11 * s} ${y - 62 * s}a${11 * s} ${11 * s} 0 1 0 ${22 * s} 0a${11 * s} ${11 * s} 0 1 0 ${-22 * s} 0M${x} ${y - 51 * s}v${30 * s}` + L.map(([a, b, c, d]) => `M${x + a * s} ${y + b * s}L${x + c * s} ${y + d * s}`).join('');
+const ADV_ART = [
+  [`M867 86a38 38 0 1 0 76 0a38 38 0 1 0-76 0M905 26V8M905 146v18M845 86h-18M965 86h18M863 44l-13-13M947 128l13 13M947 44l13-13M863 128l-13 13`, cloud(440, 84), cloud(150, 130, 0.8), 'M0 500C110 420 250 420 380 520S640 600 770 500S930 420 1000 452', 'M0 560C160 500 300 560 420 590M620 590C760 530 900 540 1000 560',
+    tree(196, 486), tree(236, 500, 0.7), tree(478, 250, 0.9), tree(948, 440), tree(704, 520, 0.8), 'M690 348v-66h96v66zM678 284l60-46 60 46M724 348v-34h24v34M762 262v-22h12v32', 'M356 96l30-40 26 38-30 46zM356 96l56-2M386 56l-4 84M382 140c-10 20 14 26 2 46s10 24 4 38', 'M560 500l6-14 5 14M590 520l6-14 5 14M300 540l6-14 5 14M90 330l6-14 5 14M120 344l6-14 5 14'].join(''),
+  ['M150 330L262 128l52 78 62-120 150 244', 'M232 182l22 14 16-16 18 20M350 138l22 18 14-18 20 22', cloud(820, 82, 1.1), 'M856 92l-20 40h22l-18 42M900 90l-14 30h16l-12 32', cloud(560, 96, 0.8), waves(20, 520, 16), waves(60, 552, 15), waves(10, 584, 16),
+    'M440 512h96l-20 30h-58zM486 512v-74M486 440l40 58h-40M486 452l-28 46h28', 'M560 330C660 290 760 300 1000 250M566 350C664 310 764 320 1000 270M600 316l5 22M640 304l5 22M690 297l4 22M740 294l3 21M790 290l3 21M905 268l4 21M955 258l4 21', tree(60, 200, 0.9), 'M640 440l8-18 9 18 9-22 9 22M700 420c14-14 30-14 44 0'].join(''),
+  ['M10 590L88 318q22-16 44 0L214 590M88 318q10 20 20 4t24-4M104 300c-6-22 14-24 6-46M126 296c4-18 18-18 14-40M70 420q24 22 50 0t46 4', 'M190 230C260 180 330 190 460 130M196 250C266 200 336 210 466 150M224 208l7 20M262 192l5 21M352 172l7 20M396 158l7 20M436 140l8 20', tries(500, 470, 1.1, [[0, -44, -22, -30], [0, -44, 22, -54], [0, -21, -14, 6], [0, -21, 14, 6]]), 'M462 384l78 104M540 384l-78 104',
+    tries(612, 188, 1, [[0, -44, -24, -48], [0, -44, 22, -30], [0, -21, -16, 4], [0, -21, 12, 6]]), 'M568 118l86 82M654 118l-86 82', 'M770 560c30-20 40 14 64-8s34 16 62-6 40 12 64-6M780 580c30-16 44 10 70-6s46 10 84-4', cloud(300, 520, 0.9)].join(''),
+];
+const PEN_ART = '<g transform="translate(905 250) rotate(-52)" class="x-pen"><path d="M0 0l46-20h170q16 0 16 20t-16 20H46z"/><path d="M46-20v40M46-7h148M46 7h148M194-20v40M206-20v40M16-7v14"/></g><text x="786" y="96" transform="rotate(-6 786 96)" class="x-hand">the end?</text>';
+export function advHtml() {
+  const way = (a, b) => { const [x0, y0] = a.at, [x1, y1] = b.at, mx = (x0 + x1) * 5 + (y1 - y0) * 0.9, my = (y0 + y1) * 3 - (x1 - x0) * 0.9; return `<path class="x-way" id="x-w-${a.id}-${b.id}" d="M${x0 * 10} ${y0 * 6}Q${mx} ${my} ${x1 * 10} ${y1 * 6}"/>`; };
+  const page = i => { const L = ADVENTURE.filter(q => advPage(q) === i); return `<div class="x-sheet" id="x-p${i}"><svg viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true"><g class="x-rule">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<path d="M0 ${n * 66}H1000"/>`).join('')}<path class="x-red" d="M52 0V600"/></g><path class="x-art" d="${ADV_ART[i]}"/>${i === 2 ? PEN_ART : ''}`
+    + L.flatMap(q => (q.from || []).map(k => ADVENTURE.find(a => a.id === k)).filter(a => advPage(a) === i).map(a => way(a, q))).join('') + '</svg>' + L.map(q => `<button class="x-n" id="x-${q.id}" style="left:${q.at[0]}%;top:${q.at[1]}%" aria-label="${q.name}"><svg viewBox="0 0 24 24" aria-hidden="true">${placeIcon(q)}</svg><i id="x-s-${q.id}"></i></button>`).join('') + '</div>'; };
+  return screenHead('x-back', 'Adventure', '<span id="x-sum"></span>' + btn('x-plus', 'Adventure+')) + `<div class="x-cols"><div class="x-map">${ADV_PAGES.map((n, i) => page(i)).join('')}<div class="x-flip">${btn('x-prev', '\u2039')}<b id="x-page"></b>${btn('x-next', '\u203a')}</div></div>`
+    + `<div class="x-side"><h3 id="x-name"></h3><p id="x-words"></p><p id="x-who"></p><ul id="x-stars"><li id="x-g1">Win</li><li id="x-g2">Lose no stock</li><li id="x-g3"></li></ul><p class="x-win" id="x-gift"></p><div class="x-foes">${[0, 1, 2].map(i => `<canvas id="x-e${i}" width="200" height="220" aria-hidden="true"></canvas>`).join('')}</div><div class="x-foot"><canvas id="x-pic" width="150" height="150" aria-hidden="true"></canvas><div>${btn('x-f', '')}${btn('x-go', 'Fight!', 'big')}</div></div></div></div>`;
+}
+export function advItems() { return [...ADVENTURE.map(q => 'x-' + q.id), 'x-prev', 'x-next', 'x-f', 'x-go', 'x-plus', 'x-back']; }
+export function advGift(id, plus) { return UNLOCKS.find(u => u.any.some(c => c[0] === (plus ? 'advp' : 'adv') && c[1] === id)) || null; }   // what winning a place opens
+export function advWho(q, plus, nameOf, stageOf) {   // who is waiting there, and where
+  const lv = q.boss ? (plus ? 'at its worst' : '') : 'level ' + Math.min(9, q.foes[0].lv + (plus ? 3 : 0)), who = q.boss ? '' : q.foes.map(k => nameOf(k.f)).join(', '); return [who + (who && lv ? ', ' : '') + lv, 'on ' + stageOf(q.stage)].filter(Boolean).join(', ');
+}
+

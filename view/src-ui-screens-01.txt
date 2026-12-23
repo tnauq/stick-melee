@@ -2,7 +2,7 @@ import { SLOT_SHAPES, TEAMS } from '../sim/lineup.js';
 import { RULE_PRESETS, RULE_SETS_MAX, SPECIAL_MODES } from '../sim/rules.js';
 // The versus screens: characters (M3-UI-01), stages (M2-STG-11), rules (M3-RULE-01), items (M2-ITM-01). This module holds their markup, the order a pad or the arrow keys
 // walk through them, and pure functions that change the settings object; index.html draws the pictures and wires the buttons.
-export const SCREENS = ['setup', 'stages', 'rules', 'itemlist', 'solo', 'events', 'settings', 'records', 'credits', 'replays', 'cup', 'unlocks', 'tour'];
+export const SCREENS = ['setup', 'stages', 'rules', 'itemlist', 'solo', 'events', 'settings', 'records', 'credits', 'replays', 'cup', 'unlocks', 'tour', 'adv'];
 export const SCREEN_BACK = { setup: null, stages: 'setup', rules: 'setup', itemlist: 'rules', solo: null, events: 'solo', settings: null, records: null, credits: null, replays: null, cup: null };
 export const LEGAL_STAGES = ['battlefield', 'fd', 'storyheights', 'dreamfields', 'arena', 'fountain'];   // Competitive: the six tournament layouts
 const SLOTS = [1, 2, 3, 4];
@@ -35,7 +35,7 @@ export function rulesHtml() {
 export function itemsHtml(types) {
   return screenHead('i-back', 'Items', btn('i-freq', '') + btn('i-all', 'All on') + btn('i-none', 'All off')) + `<div id="i-grid">${types.map(k => `<button id="i-${k}" aria-label="${ITEM_NAMES[k] || k}"><canvas id="i-i-${k}" width="96" height="72"></canvas><span>${ITEM_NAMES[k] || k}</span></button>`).join('')}</div>`;
 }
-const classicFirst = L => ['classic', ...L.filter(k => k !== 'classic')];
+const classicFirst = L => ['adventure', 'classic', ...L.filter(k => k !== 'classic' && k !== 'adventure')];
 export function soloHtml(keys, names, modes) {   // M3-UI-03 (the solo part): the fighter, then the modes with that fighter's records
   return screenHead('q-back', 'Solo') + `<div id="q-grid">${keys.map((k, i) => `<button id="q-f-${k}" aria-label="${names[i]}"><canvas id="q-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}</div>`
     + `<div id="q-modes">${classicFirst(Object.keys(modes).filter(k => !modes[k].event)).map(k => `<button id="q-m-${k}"><b>${modes[k].name}</b><span>${modes[k].words}</span><i id="q-r-${k}"></i></button>`).join('')}<button id="q-m-events"><b>Events</b><span>Set pieces with a goal of their own</span><i id="q-r-events"></i></button></div>`;
@@ -45,7 +45,7 @@ export const ITEM_NAMES = { capsule: 'Capsule', boombox: 'Boombox', disco: 'Disc
 // What a pad and the arrow keys can reach on each screen (hidden buttons are skipped).
 export function screenItems(screen, fighters, stages, types, modes = []) {   // modes: the keys of SOLO_MODES; the events are ev1, ev2 ...
   const ev = modes.filter(k => /^ev\d+$/.test(k)); if (screen === 'solo') return [...classicFirst(modes.filter(k => !ev.includes(k))).map(k => 'q-m-' + k), 'q-m-events', ...fighters.map(k => 'q-f-' + k), 'q-back'];
-  if (screen === 'events') return [...ev.map((k, i) => 'e-' + i), 'e-back']; if (screen === 'records') return ['h-f-all', ...fighters.map(k => 'h-f-' + k), 'h-unlocks', 'h-back']; if (screen === 'credits') return ['k-back'];   // the settings: settingItems (src/ui/home.js); the replays: replayItems (src/ui/replays.js); the tournament: cupItems (src/ui/cup.js); the unlocks: unlockItems (src/ui/unlocks.js); Classic: tourItems (src/ui/classic.js)
+  if (screen === 'events') return [...ev.map((k, i) => 'e-' + i), 'e-back']; if (screen === 'records') return ['h-f-all', ...fighters.map(k => 'h-f-' + k), 'h-unlocks', 'h-back']; if (screen === 'credits') return ['k-back'];   // the settings: settingItems (src/ui/home.js); the replays: replayItems (src/ui/replays.js); the tournament: cupItems (src/ui/cup.js); the unlocks: unlockItems (src/ui/unlocks.js); Classic: tourItems (src/ui/classic.js); Adventure: advItems (src/ui/adventure.js)
   if (screen === 'setup') return ['s-go', 's-stage', ...fighters.map(k => 's-f-' + k), 's-f-random', ...SLOTS.flatMap(n => ['s-c' + n, 's-p' + n, 's-o' + n, 's-l' + n, 's-h' + n, 's-t' + n]), 's-back', 's-rules', 's-teams', 's-ff'];
   if (screen === 'stages') return [...stages.map(k => 'g-' + k), 'g-random', 'g-back', 'g-hazards', 'g-list'];
   if (screen === 'rules') return [...Object.keys(RULE_PRESETS).map(k => 'r-set-' + k), ...Array.from({ length: RULE_SETS_MAX }, (_, i) => 'r-own' + (i + 1)), ...RULE_ROWS.map(q => 'r-' + q[0]), 'r-items', 'r-hazards', 'r-back', 'r-save', 'r-forget'];

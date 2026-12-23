@@ -1,3 +1,26 @@
+function showUnlocks() {   // (exact name)
+  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, S = settings, on = S.hat && isOpen(S.hat) ? S.hat : null, wait = challenger(); let n = 0;
+  UNLOCKS.forEach(u => { const q = unlockState(u, saveData, FIGHTER_KEYS), e = $('v-' + u.id), b = $('v-b-' + u.id), L = e && e.classList; if (q.open) n++; T('v-n-' + u.id, q.open || u.kind === 'hat' ? u.name + (on === u.id ? ' (on)' : '') : '???'); T('v-h-' + u.id, q.open ? (u.kind === 'hat' ? 'Tap to put it on or take it off' : FIGHTERS[u.id].desc) : wait === u.id ? 'Is waiting for you. Tap to fight!' : `${u.hint} (${u.any[0][1] === 'homerun' ? (q.have / 10).toFixed(0) + ' / ' + q.need / 10 + ' m' : q.have + ' / ' + q.need})`);
+    if (b && b.style) b.style.width = Math.round(100 * (q.open ? 1 : q.have / q.need)) + '%'; if (L) { L[q.open ? 'remove' : 'add']('out'); L[on === u.id || wait === u.id ? 'add' : 'remove']('cur'); } unlockPic('v-i-' + u.id, u, q.open); });
+  T('v-count', n + ' of ' + UNLOCKS.length + ' open'); hatPic(on);
+}
+function unlockPic(id, u, open) {
+  const c = picTo(id, [u.id, open, settings.p1].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
+  if (u.kind === 'fighter') { const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [] }); setFighter(d, u.id); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); } const k = H / 84, was = silhouette; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.5 + 44 * k); ctx.scale(k, k); picture = true; if (!open) silhouette = '#2d356b'; drawStick(d); silhouette = was; picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H); return; }
+  if (u.kind === 'stage') { c.save(); c.translate(W / 2, H / 2); c.rotate(-0.08); c.lineJoin = 'round'; c.beginPath(); c.rect(-34, -26, 68, 52); c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); c.fillStyle = open ? '#f6f0e0' : '#2d356b'; c.fill(); if (open) { c.fillStyle = '#9fb7e6'; for (const y of [-14, -2, 10]) c.fillRect(-28, y, 56, 3); c.fillStyle = '#ffb52e'; c.rotate(-0.7); c.fillRect(-4, -5, 34, 10); } c.restore(); return; }
+  c.save(); c.translate(W / 2, H * 0.86); c.scale(1.5, 1.5); c.lineJoin = 'round'; HATS[u.id](c, { t: 9, ink: INK, sil: open ? null : '#2d356b', grow: 0 }, 16); c.restore();
+}
+function hatPic(hat) {   // you, in your outfit, with the hat
+  const c = picTo('v-pic', [settings.p1, settings.alt1, hat].join()); if (!c) return; const cv = $('v-pic'), W = cv.width, H = cv.height, d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: settings.alt1 || 0, hat }); setFighter(d, settings.p1); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); }
+  const k = H / 190; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2 - 6, H * 0.9 - 40 * k); ctx.scale(k, k); picture = true; drawStick(d); picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H);
+}
+function wireUnlocks() {
+  bindTap('h-unlocks', () => openScreen('unlocks')); bindTap('v-back', () => openScreen('records')); bindTap('o-dare', () => { const id = challenger(); if (id) startDare(id); });
+  UNLOCKS.forEach(u => bindTap('v-' + u.id, () => { if (u.kind === 'fighter') { if (challenger() === u.id) startDare(u.id); return; } if (!isOpen(u.id)) return; if (u.kind === 'stage') { delete settings.rndStage; settings.stage = u.id; openScreen('stages'); return; } if (settings.hat === u.id) delete settings.hat; else settings.hat = u.id; refreshScreen(); }));
+  bindTap('n-open', () => { if (saveData.openAll || !confirm('Open every secret fighter and every hat? This cannot be taken back.')) return; saveData.openAll = true; writeSave(); refreshScreen(); });
+}
+function itemWord(k) { return { off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[k] || 'Off'; }
+// Pictures: the fighters are drawn by the game itself on its own canvas and copied over, all within one frame.
 function picTo(id, key) { const cv = $(id), c = cv && cv.getContext && shown[id] !== key ? cv.getContext('2d') : null; if (!c || !c.clearRect) return null; shown[id] = key; c.clearRect(0, 0, cv.width, cv.height); return c; }
 function fighterPic(id, f, alt, slot, bust) {
   const c = picTo(id, [f, alt, slot].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
@@ -22,8 +45,8 @@ for (let n = 1; n <= MAX_SLOTS; n++) {
   bindTap('s-p' + n, act((S, i, K) => { if (slotInfo(S, i).ctl === 'off') nextControl(S, i, K); }));   // the picture: pick for this slot; an empty one is filled
 }
 FIGHTER_KEYS.concat('random').forEach(k => bindTap('s-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, seatSel, k, openKeys()); refreshScreen(); say(k === 'random' ? 'Random' : FIGHTERS[k].name); }));
-STAGE_KEYS.forEach(k => bindTap('g-' + k, () => {
-  if (listEdit) { const L = randomStages(settings, STAGE_KEYS, false).slice(), i = L.indexOf(k); if (i < 0) L.push(k); else if (L.length > 1) L.splice(i, 1); settings.stageList = STAGE_KEYS.filter(q => L.includes(q)); if (settings.stageList.length === STAGE_KEYS.length) delete settings.stageList; refreshScreen(); return; }
+STAGE_KEYS.forEach(k => bindTap('g-' + k, () => { if (!isOpen(k)) return;
+  if (listEdit) { const L = randomStages(settings, openStages(), false).slice(), i = L.indexOf(k); if (i < 0) L.push(k); else if (L.length > 1) L.splice(i, 1); settings.stageList = STAGE_KEYS.filter(q => L.includes(q)); if (settings.stageList.length === STAGE_KEYS.length) delete settings.stageList; refreshScreen(); return; }
   settings.stage = k; delete settings.rndStage; openScreen('setup');
 }));
 bindTap('g-random', () => { settings.rndStage = true; openScreen('setup'); }); bindTap('g-back', () => openScreen('setup')); bindTap('g-hazards', () => { settings.hazards = !settings.hazards; refreshScreen(); }); bindTap('g-list', () => { listEdit = !listEdit; refreshScreen(); });
@@ -45,7 +68,9 @@ bindTap('n-tap', () => { settings.tapJump = settings.tapJump === false; refreshS
 bindTap('n-fresh', () => { if (!confirm('Reset all settings? Your records stay.')) return; for (const k of Object.keys(settings)) delete settings[k]; Object.assign(settings, sanitizeSettings({})); resize(); refreshScreen(); });
 bindTap('m-solo', () => openScreen('solo')); bindTap('q-back', () => openScreen(null));   // M3-UI-03: the solo modes; a tap on one starts it with the marked fighter
 FIGHTER_KEYS.forEach(k => bindTap('q-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, 1, k, openKeys()); refreshScreen(); say(FIGHTERS[k].name); }));
-Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event && k !== 'classic').forEach(k => bindTap('q-m-' + k, () => startMatch({ mode: k })));
+Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event && k !== 'classic' && k !== 'adventure').forEach(k => bindTap('q-m-' + k, () => startMatch({ mode: k })));
+bindTap('q-m-adventure', () => { advLook = advPage(advPlace(advAt)); openScreen('adv'); }); bindTap('x-back', () => openScreen('solo')); bindTap('x-go', goAdv); bindTap('x-plus', () => { advPlus = !advPlus; refreshScreen(); }); bindTap('x-prev', () => { advLook--; refreshScreen(); }); bindTap('x-next', () => { advLook++; refreshScreen(); }); bindTap('x-f', () => { settings.p1 = cycle(openKeys(), settings.p1); refreshScreen(); });
+ADVENTURE.forEach(q => bindTap('x-' + q.id, () => { if (!advOpen(q, advDone(), advPlus)) return; if (advAt === q.id && advLook === advPage(q)) { goAdv(); return; } advAt = q.id; refreshScreen(); }));   // a second tap on the chosen place starts its fight
 bindTap('q-m-classic', () => openScreen('tour')); bindTap('j-back', () => openScreen('solo')); bindTap('j-go', goTour); bindTap('j-drop', () => { if (typeof confirm !== 'function' || confirm('Give up this run? Its points still count.')) dropTour(); });
 TOUR_LEVELS.forEach((q, i) => bindTap('j-l' + (i + 1), () => { tourDiff = i + 1; refreshScreen(); say(q.name); }));   // M3-MODE-01
 bindTap('q-m-events', () => openScreen('events')); bindTap('e-back', () => openScreen('solo')); EVENTS.forEach((e, i) => bindTap('e-' + i, () => { if (eventOpen(i, saveData.solo)) startMatch({ mode: 'ev' + (i + 1) }); }));   // M3-MODE-06

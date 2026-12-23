@@ -2983,7 +2983,7 @@ spec: Up to 32 entrants (human names or CPUs), single or double elimination, Bo3
 done when: a 16-CPU double-elimination bracket completes in simulate mode.
 
 ### M5-MODE-02 Adventure and Adventure+
-status: DONE 0000000 ([MANUAL] owner session 2026-12-23: src/modes/adventure.js, src/ui/adventure.js, section 460; left: co-op) Earlier: BLOCKED on what it is (owner decision 41); DROPPED (decision 11)
+status: DONE d0c0b38 ([MANUAL] owner session 2026-12-23: src/modes/adventure.js, src/ui/adventure.js, section 460; left: co-op)
 area: mode   deps: M3-MODE-01, M3-UNL-01   size: L
 spec (owner decision 42): a map of fights against the CPU on three pages of a sketchbook. A place = opponents, a stage, a twist, a goal, a par for the third star; a win is kept (`saveData.adv`) and opens the places behind it. Adventure+ (`saveData.advp`) = the same map, harder, with a hidden place. New fighters and stages are won at a place: a row in `UNLOCKS` with `['adv', '<place>', 1]`.
 done when: every place can be reached and won in a scripted walk; the rewards open; a lost fight costs nothing.
