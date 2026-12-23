@@ -1,3 +1,8 @@
+## 2026-12-22T21:10:00-06:00 [MANUAL] The game as an app: home screen, full screen, without a network (Claude, at the owner's request)
+- M4-REL-01: manifest, icons and a service worker (`app/`, `sw.js`): the game can be installed and plays without a network; with one, the newest version always comes first. The deploy step of the guard workflow copies the new files; nothing else in it changed.
+- M4-REL-02: full screen in Settings > App and saves and in the corner of the main menu on touch devices; phones turn to landscape where the browser allows it. Left: a hint to turn the phone.
+- Section 448 is new; tools/browser-check.js pulls the plug, reloads and starts a match; tools/icons.js draws the icons.
+
 ## 2026-12-22T21:05:00-06:00 [MANUAL] Tournaments (Claude, at the owner's request)
 - M5-MODE-01: a Tournament entry on the main menu: 3 to 32 people and CPUs, single or double elimination, best of 1, 3 or 5, Competitive rules or one's own, a bracket to look at, matches between CPUs watched or skipped (really played, at full speed behind the screen), places, the last winners. The bracket is stored after every game.
 - The player's settings step aside for a replay or a tournament match in one place now (`stepAside`, `stepBack`).

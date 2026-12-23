@@ -13,6 +13,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Main menu** with settings, records and credits; FIGHT! starts the match beside it in one tap.
 - **Replays:** every match is recorded; watch, wind, keep, name and share them. They play the same in every browser (M4-DET-04).
 - **Tournaments:** 3 to 32 people and CPUs, single or double elimination, CPU matches watched or skipped.
+- **An app:** the game can be installed on phones and computers, fills the screen and plays without a network.
 - **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes.
 - **Sounds:** a voice per fighter, and blades, fists, electricity and kicks hit differently.
 - **Announcer:** the browser's own voice names fighters, counts down and calls the winner; Keys screen > Announcer switches it off.
@@ -23,6 +24,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **M3-MODE-06:** 15 of the 30 events are in. The others need fighters or stages that do not exist yet.
 - **The new sound** (M3-AUD-01, -02, -05, KO calls): built, tested, not on main. The first round missed the owner's taste; he wants early hardstyle (about 155 bpm, distinct kicks and synths, a grandiose echo, no words, a real song structure), a sound kit picked like one sold to beat makers, and small layers while composing. That version is on the branch `claude/owner-session-2026-12-22d` (kit, arranger, 16 scores, worker, tests, GDD text). It lands only after he has listened and agreed.
 - **M5-MODE-01:** striking stages by hand before a match between people is left; the stage is drawn.
+- **M4-REL-01:** `sw.js` was tried in Chromium only; if a phone ever shows an old or broken page, `index.html?fresh` clears it.
 - **M4-DET-04:** checked in Chromium and Node only, no other engine was at hand; `node tools/browser-check.js` compares Firefox and WebKit where Playwright has them.
 - **Worth doing next:** M4-DET-05 and -06 (rules and a CI check for the same numbers everywhere), M3-REP-04 (a recorded dummy for training), M3-A11Y-03, M2-ENG-04.
 - **P-01** (fast and slow test tiers): the suite takes about 4 minutes in CI and every implementer edit pays for it.
