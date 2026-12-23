@@ -49,6 +49,10 @@ STAGES.targets_ogre = course('Course: Ogre', 340, [-120, 1560, -460, 460],
 STAGES.targets_slick = course('Course: Slick', 520, [-90, 2120, -140, 420],
   [block(930, 0, 360), block(1790, 120, 310)], [soft(230, 230, 120), soft(1060, 230, 110)],
   [[480, 40], [-60, 100], [290, 330], [720, 50], [1110, 40], [1120, 340], [1330, 180], [1540, 110], [1950, 160], [2090, 330]]);
+// Golem: two islands as far away as his arms carry him.
+STAGES.targets_golem = course('Course: Golem', 320, [-600, 940, -200, 380],
+  [block(-560, -60, 140), block(760, -20, 150)], [soft(100, 150, 120), soft(-550, 110, 110), soft(790, 180, 110)],
+  [[50, 70], [170, 250], [310, 330], [-230, 60], [-490, 20], [-500, 230], [540, 40], [830, 60], [860, 290], [430, -120]]);
 // Lancer: two pillars too high to jump, and targets on the slant of a vault.
 STAGES.targets_lancer = course('Course: Lancer', 300, [-170, 1210, -150, 640],
   [block(430, 170, 70, 330), block(700, 330, 70, 490), block(980, 110, 210)], [soft(60, 240, 110), soft(-160, 180, 90)],
