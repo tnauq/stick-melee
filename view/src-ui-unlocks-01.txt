@@ -2,10 +2,10 @@ import { btn, screenHead } from './screens.js';
 import { UNLOCKS } from '../data/unlocks.js';
 // The room behind Records > Unlocks (ROADMAP M3-UNL-01, M2-COS-02): who is waiting to be beaten, which hats are there and how to get them. Markup and counting; index.html wires the buttons.
 // How far a condition is, read from the save data D (keys = the fighters): a counter of one fighter or of 'all'; 'stages' = different stages played on; 'best' / 'done' = the best score
-// of a solo mode with anybody / how many fighters have finished it; 'open' = something else that is open already.
+// of a solo mode with anybody / how many fighters have finished it; 'open' = something else that is open already; 'tour' = the hardest Classic cleared (1-5).
 export function unlockValue([what, who], D, keys) {
   const solo = Object.values((D.solo || {})[who] || {}), sum = o => keys.reduce((a, k) => a + ((o || {})[k] || 0), 0);
-  if (what === 'best') return Math.max(0, ...solo); if (what === 'done') return solo.length; if (what === 'open') return D.openAll || (D.open || {})[who] ? 1 : 0;
+  if (what === 'tour') return Math.max(0, ...Object.keys(D.tour || {}).filter(k => who === 'all' || k === who).map(k => D.tour[k].diff)); if (what === 'best') return Math.max(0, ...solo); if (what === 'done') return solo.length; if (what === 'open') return D.openAll || (D.open || {})[who] ? 1 : 0;
   if (what === 'stages') return Object.values(D.stages || {}).filter(v => v > 0).length; if (what === 'cups') return D.cups || 0; return who === 'all' ? sum(D[what]) : (D[what] || {})[who] || 0;
 }
 export function unlockState(u, D, keys) {   // { have, need, met, open }: of its nearest condition

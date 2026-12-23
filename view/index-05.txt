@@ -22,7 +22,7 @@ function fallOut(p) {   // over a blast line: a stock is gone
     p.staleQueue = [];
   }
   p.hp = 0;
-  if (solo) { creditKO(p); p.staleQueue = []; SOLO_MODES[solo.key].ko(solo.S, soloApi, p); } else if (p.stocks > 0 || gameMode === 'training') {
+  if (solo) { creditKO(p); p.staleQueue = []; solo.M.ko(solo.S, soloApi, p); } else if (p.stocks > 0 || gameMode === 'training') {
     respawn(p);
   } else if (lineup) leaveMatch(p);
 }
@@ -223,7 +223,7 @@ function stepSlides() {   // (exact name) M2-ITM-10: a sliding skateboard hits t
     p.vy = -7; p.fastFalling = false; emit('fx', 'ring', q.x, q.y, { dur: 10, color: '#fff', r: 24 }); emit('sfx', 'land'); const it = spawnItem(q.item, q.x, q.y, true); if (it) it.state = 'ground'; return false; });
 }
 function hitTargets() {   // (exact name) M3-MODE-02: attacks and shots break the targets of a course
-  const M = SOLO_MODES[solo.key], S = solo.S, hit = (x, y, r, dmg) => { const n = S.left, q = M.hit(S, x, y, r, dmg); if (!q) return; if (S.left < n) { emit('fx', 'ring', q.x, q.y, { dur: 18, color: '#ffffff', r: 52 }); emit('fx', 'clank', q.x, q.y); emit('particles', q.x, q.y, 14, 0); emit('sfx', 'twinkle'); } else if (q.dent === 12) emit('sfx', 'block'); };
+  const M = solo.M, S = solo.S, hit = (x, y, r, dmg) => { const n = S.left, q = M.hit(S, x, y, r, dmg); if (!q) return; if (S.left < n) { emit('fx', 'ring', q.x, q.y, { dur: 18, color: '#ffffff', r: 52 }); emit('fx', 'clank', q.x, q.y); emit('particles', q.x, q.y, 14, 0); emit('sfx', 'twinkle'); } else if (q.dent === 12) emit('sfx', 'block'); };
   players.forEach(p => { if (p.hitSnap) p.hitSnap.list.forEach((h, i) => hit(h.x, h.y, h.r, p.hitSnap.ahs[i].dmg)); }); projectiles.forEach(q => hit(q.x, q.y, q.r || 8, q.dmg || 0));
 }
 function touchItems() {   // (exact name): items that work on whoever walks into them

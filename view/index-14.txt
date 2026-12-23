@@ -4,9 +4,15 @@ function drawLava(cam) {   // M2-STG-09 (exact name): the lava in front of the f
   ctx.fillStyle = 'rgba(255, 224, 120, 0.7)'; for (let i = 0; i < 16; i++) { const x = x0 + ((i * 137.5 + t * 26) % 1) + ((i * 0.618) % 1) * (x1 - x0), k = (t * (0.35 + (i % 5) * 0.08) + i * 0.37) % 1, r = 3 + (i % 4); ctx.globalAlpha = Math.sin(Math.PI * k) * 0.9; ctx.beginPath(); ctx.arc(x, wave(x, 0) + 34 - k * 30, r, 0, Math.PI * 2); ctx.fill(); } ctx.restore();
 }
 function drawSoloHud() {   // (exact name) what counts in the running solo mode, under the pause button
-  const [big, small] = SOLO_MODES[solo.key].hud(solo.S, soloApi), k = cssW < 520 ? 0.72 : cssH < 460 ? 0.8 : 1; ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
+  const [big, small] = solo.M.hud(solo.S, soloApi), k = cssW < 520 ? 0.72 : cssH < 460 ? 0.8 : 1; ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
   ctx.font = '800 ' + Math.round(40 * k) + 'px ' + HUD_FACE; ctx.lineWidth = 7 * k; ctx.strokeText(big, cssW / 2, 44 + 40 * k); ctx.fillStyle = '#fff'; ctx.fillText(big, cssW / 2, 44 + 40 * k);
   ctx.font = '700 ' + Math.round(20 * k) + 'px ' + HUD_FACE; ctx.lineWidth = 5 * k; ctx.strokeText(small, cssW / 2, 44 + 63 * k); ctx.fillStyle = '#ffd23f'; ctx.fillText(small, cssW / 2, 44 + 63 * k); ctx.restore();
+  const B = solo.M.bar && solo.M.bar(solo.S); if (B && B.on) drawBossBar(B, k);
+}
+function drawBossBar(B, k) {   // (exact name) M3-BOSS-01: what is left of the boss, under the clock; the pale part is what the last hits took
+  const w = Math.min(cssW * 0.46, 520), h = 15 * k + 3, x = cssW / 2 - w / 2, y = 44 + 58 * k, q = solo.bar === undefined ? (solo.bar = B.k) : (solo.bar += (B.k - solo.bar) * 0.05), sl = h * 0.4, box = (a, b, c) => { ctx.beginPath(); ctx.moveTo(x + a * w + sl, y); ctx.lineTo(x + b * w + sl, y); ctx.lineTo(x + b * w - sl, y + h); ctx.lineTo(x + a * w - sl, y + h); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
+  ctx.save(); ctx.lineJoin = 'round'; box(-0.008, 1.008, INK); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke(); box(0, 1, '#2a2f55'); if (q > B.k) box(B.k, q, '#ffe9b0'); if (B.k > 0) box(0, B.k, B.k > 0.5 ? '#ffb52e' : '#ff5a5a');
+  ctx.font = '800 ' + Math.round(17 * k + 2) + 'px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.lineWidth = 5 * k; ctx.strokeText(B.name, cssW / 2, y + h + 20 * k); ctx.fillStyle = '#fff'; ctx.fillText(B.name, cssW / 2, y + h + 20 * k); ctx.restore();
 }
 function drawClock() {
   if (!(rules.time > 0) || suddenDeathOn) return;
@@ -42,12 +48,12 @@ function render() {
     if (plat.slope) { ctx.beginPath(); ctx.moveTo(plat.x, plat.y); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope + plat.h); ctx.lineTo(plat.x, plat.y + plat.h); ctx.closePath(); ctx.fill(); } else ctx.fillRect(plat.x, plat.y, plat.w, plat.h);   // M2-STG-08a: a slope is drawn slanted
   });
   if (!deep && currentStage === 'lavatemple') STAGES.lavatemple.pillars.forEach((q, i) => { if (platforms[1 + q.plat].gone) return; const B = pillarBox(i); ctx.fillStyle = platforms[1 + q.plat].hp < 18 ? '#7a4a3a' : '#5f4856'; ctx.fillRect(B.x, B.y, B.w, B.h); });
-  if (solo) drawSoloWorld(ctx, solo.key, solo.S, { platforms, x0: -cam.ox / cam.s, x1: (cssW - cam.ox) / cam.s, t: matchFrames, face: HUD_FACE, best: (saveData.solo[solo.key] || {})[solo.f] || 0, calm: flashMode() !== 'normal', hit: HOMERUN.hit });
+  if (solo) drawSoloWorld(ctx, solo.key, solo.S, { platforms, x0: -cam.ox / cam.s, x1: (cssW - cam.ox) / cam.s, t: matchFrames, face: HUD_FACE, best: (saveData.solo[solo.key] || {})[solo.f] || 0, calm: flashMode() !== 'normal', hit: HOMERUN.hit, me: players[0] });
   drawBlood();
   drawEffects();
   if (!deep) shownProps().forEach(q => itemIcon(ctx, q.type, q.x, q.y, q.r, scenery.t + matchFrames / 60, INK));
   const wb = wreckingBall(matchFrames); if (wb && !deep) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
-  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
+  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'ink') { drawInk(ctx, q); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) { drawPuffs(); players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawAura(p); }); }
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawTrail(p); });   // M3-ART-04a: no trails in low quality
   particles.forEach(pt => {
@@ -84,12 +90,12 @@ function render() {
     silhouette = null;
   }
   if (debugHitboxes) drawHurtboxes();
-  if (!soloView()) drawOffscreen(cam); if (solo && solo.S.targets && matchState !== 'gameOver') drawTargetHints(cam);
+  if (!soloView() || solo.M.bubble) drawOffscreen(cam); if (solo && solo.S.targets && matchState !== 'gameOver') drawTargetHints(cam);
 
   // HUD in screen space (Smash-style: big % per player that reddens with damage, stock icons)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55 * (flashMode() === 'reduced' ? 0.3 : 1)})`; ctx.fillRect(0, 0, cssW, cssH); }
-  if (matchState !== 'gameOver' || overT < 55) { const n = solo ? SOLO_MODES[solo.key].plates : players.length; hudSpots(n).slice(0, n).forEach((q, i) => drawHudPanel(players[i], q.x, q.y, q.w)); }
+  if (matchState !== 'gameOver' || overT < 55) { const n = solo ? solo.M.plates : players.length; hudSpots(n).slice(0, n).forEach((q, i) => drawHudPanel(players[i], q.x, q.y, q.w)); }
   if (gameMode !== 'training' && (matchState !== 'gameOver' || overT < 55)) (solo ? drawSoloHud : drawClock)();
   if (gameMode === 'training' && matchState === 'playing') {
     ctx.save(); ctx.textAlign = 'left'; ctx.font = '12px monospace'; ctx.fillStyle = '#fff';
@@ -229,7 +235,7 @@ function restartMatch() {
   suddenDeathOn = false; winSide = null;
   suddenDeathMsgT = 0;
   players.forEach(specialStart);
-  if (solo) { solo.S = {}; solo.best = false; SOLO_MODES[solo.key].start(solo.S, soloApi); }
+  if (solo) { solo.S = {}; solo.best = false; solo.M.start(solo.S, soloApi); }
 }
 
 let lastTime = 0;
@@ -246,8 +252,4 @@ function padTestText() {   // M3-UI-08a (exact name): per connected pad, the gam
     (gp.buttons || []).forEach((b, j) => { const v = b ? Math.max(b.value || 0, b.pressed ? 1 : 0) : 0; if (j === 6 || j === 7) { if (v > 0.3) acts.push('shield'); return; } if (v < 0.5) return; acts.push(PAD_BIND_ACTIONS.find(a => (M[a] || []).includes(j)) || 'b' + j); });
     out.push('Pad ' + (i + 1) + ': ' + (acts.length ? [...new Set(acts)].join(' ') : '-') + ' | stick ' + f(ax[0]) + ' ' + f(ax[1]) + ' | C ' + f(ax[2]) + ' ' + f(ax[3])); });
   return out.length ? out.join(' / ') : 'No pad';
-}
-function keyTestText() {   // M3-UI-08c (exact name): the bound action of every key held now, in the set the KEYS screen edits (Pad set: the 1P keys)
-  const km = activeKeymap(bindSet === 'pad' ? '1p' : bindSet), acts = BIND_ACTIONS.filter(a => (km[a] || []).some(k => keys[k]));
-  return 'Keys: ' + (acts.length ? acts.join(' ') : '-');
 }

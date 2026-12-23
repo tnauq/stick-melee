@@ -73,7 +73,7 @@ function hazardHits() {   // M2-STG-06b (exact name): the wrecking ball hits eve
   players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.hitstun > 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(b.x, b.y, b.r, hurtCapsule(op))) return;
     queueHit(projHitter({ owner: -1, x: b.x, y: b.y, vx: op.x - b.x }), op, B.dmg, B.bkb, B.angle, B.kbg); });
 }
-function lavaOn() { return currentStage === 'lavatemple' && (solo ? !!SOLO_MODES[solo.key].hazards : settings.hazards === true); }
+function lavaOn() { return currentStage === 'lavatemple' && (solo ? !!solo.M.hazards : settings.hazards === true); }
 function lavaClock(mf) { return Math.floor(mf * ((solo && solo.S.lava) || 1)); }   // an event may make it rise more often
 function lavaTop(mf = matchFrames) { return lavaOn() ? platforms[0].y - lavaLevel(lavaClock(mf)) : 1e6; }   // M2-STG-09 (exact name): the lava's surface in the world; far below without the hazard
 function lavaHits() {   // M2-STG-09 (exact name): the lava burns whoever stands in it and throws them straight up, always equally hard: it never takes a stock by itself
@@ -121,12 +121,21 @@ const soloApi = {   // (exact name) what a solo mode may use (src/modes/solo.js)
   get players() { return players; }, get platforms() { return platforms; }, get stage() { return STAGES[currentStage]; }, get matchFrames() { return matchFrames; }, keys: FIGHTER_KEYS, emit, spawnItem, add: addOverride,
   rnd: () => cpuRng[0](),   // slot 1 is a person, so its numbers are free; seeded and part of every snapshot
   enter(p, x, y) { respawn(p); p.stocks = 1; p.hp = 0; p.outAt = undefined; if (x !== undefined) { p.action = null; p.invincible = 0; p.x = x; p.y = y; } },
-  back: p => respawn(p), slot: slotOf, leave(p) { p.stocks = 0; leaveMatch(p); }, own(p, key) { p.overs = []; setFighter(p, key); }, level(p, n) { p.lv = n; }
+  back: p => respawn(p), slot: slotOf, leave(p) { p.stocks = 0; leaveMatch(p); }, own(p, key) { p.overs = []; setFighter(p, key); }, level(p, n) { p.lv = n; },
+  // M3-BOSS-01: what is no fighter hits, shoots and is hit. o = { x, y (where it touches), vx (which way it sends you), dmg, bkb, kbg, angle, set (a fixed launch) }; false = nothing there to hit
+  touch: (p, x, y, r) => p.stocks > 0 && circleHitsCapsule(x, y, r, hurtCapsule(p)),
+  hit(p, o) { if (p.stocks <= 0 || isIntangible(p) || (p.action && (p.action.type === 'grabbed' || p.action.type === 'respawn'))) return false; queueHit(projHitter({ owner: -1, x: p.x - Math.sign(o.vx || 1) * 8, y: o.y, vx: o.vx }), p, o.dmg, o.bkb || 0, o.angle, o.kbg === undefined ? 100 : o.kbg, o.set === undefined ? {} : { setKB: o.set }); return true; },
+  shoot: o => spawnProjectile({ id: -1 }, o),
+  blows() {   // every attack and shot of this update as circles { x, y, r, dmg, land }; land(x, y) = it has hit there: once per swing, with the hitlag, sparks and sound of a hit; false = this swing has hit already
+    const L = [], mark = (x, y, d, dir, kind, sp) => { emit('fx', 'star', x, y, { r: Math.min(30, 12 + d) }); emit('sfx', 'hit', d, sp, kind); emit('particles', x, y, 8 + Math.floor(d / 2), dir, sp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null); emit('shake', Math.min(8, 3 + Math.floor(d / 4))); };
+    players.forEach(p => { const H = p.hitSnap, key = H && H.grp + ':scenery'; if (H) H.list.forEach((h, i) => { const a = H.ahs[i]; if (!a.grab) L.push({ x: h.x, y: h.y, r: h.r, dmg: a.dmg, land(x, y) { if (p.hitLog && p.hitLog[key]) return false; p.hitLog = Object.assign(p.hitLog || {}, { [key]: true }); p.hitThisMove = true; p.hitstop = Math.max(p.hitstop || 0, hitlagFrames(a.dmg)); if (p.stats) p.stats.dealt += a.dmg; mark(x, y, a.dmg, Math.sign(p.x - x) || 1, hitSound(p, a), SPECIAL_MOVES.has(H.type)); return true; } }); }); });
+    projectiles.forEach(q => { if (q.owner >= 0) L.push({ x: q.x, y: q.y, r: q.r || 8, dmg: q.dmg || 0, land(x, y) { if (!projectiles.includes(q) || q.sceneryT > matchFrames) return false; if (q.pierce) q.sceneryT = matchFrames + 30; else projectiles = projectiles.filter(o => o !== q); const p = players[q.owner]; if (p && p.stats) p.stats.dealt += q.dmg; mark(x, y, q.dmg, Math.sign(q.vx) || 1, undefined, true); return true; } }); }); return L;
+  }
 };
 function stepSolo() {   // (exact name) after the hits of every update
-  if (matchState !== 'playing') return; SOLO_MODES[solo.key].step(solo.S, soloApi); if (solo.S.done) { matchState = 'gameOver'; showSolo(); }
+  if (matchState !== 'playing') return; solo.M.step(solo.S, soloApi); if (solo.S.done) { matchState = 'gameOver'; showSolo(); }
 }
-function soloView() { const M = solo && matchState !== 'menu' ? SOLO_MODES[solo.key] : null; return M && M.view ? M.view(solo.S, soloApi) : null; }   // (exact name) a camera of the mode's own, or null
+function soloView() { const M = solo && matchState !== 'menu' ? solo.M : null; return M && M.view ? M.view(solo.S, soloApi) : null; }   // (exact name) a camera of the mode's own, or null
 function simStep() {
   frame++;
   if (suddenDeathMsgT > 0) suddenDeathMsgT--;
@@ -328,6 +337,7 @@ function simStep() {
 
   stepProjectiles();   // M2-ENG-03a: after every player has stepped, before the hit pass
   stepItems();   // M2-ITM-00a: after the projectiles, before the hit pass
+  if (solo && solo.M.act) solo.M.act(solo.S, soloApi);   // M3-BOSS-01: the boss moves; what it hits is queued with the other hits
   players.forEach(p => {   // M1-EDGE-12: one hit pass after every player has stepped (owner decision 32a)
     const s = p.hitSnap; p.hitSnap = null; if (!s || (p.action && p.action.type === 'grabbed')) return;
     players.forEach(op => {

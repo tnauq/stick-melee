@@ -49,7 +49,7 @@ function creditKO(p) { const by = players[p.lastHitBy], own = !(by && by !== p &
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   dmg *= rules.damage;   // M3-RULE-07
   if (victim.invincible > 0) { attacker.hitstop = Math.max(attacker.hitstop || 0, hitlagFrames(dmg)); emit('particles', victim.x, victim.y - 20, 4, 0); return; }
-  if (solo && SOLO_MODES[solo.key].hurts && !SOLO_MODES[solo.key].hurts(attacker, opts.move)) { emit('fx', 'clank', (attacker.x + victim.x) / 2, victim.y - 20); emit('sfx', 'block'); return; }   // M3-MODE-06: an event where only some moves count
+  if (solo && solo.M.hurts && !solo.M.hurts(attacker, opts.move)) { emit('fx', 'clank', (attacker.x + victim.x) / 2, victim.y - 20); emit('sfx', 'block'); return; }   // M3-MODE-06: an event where only some moves count
   { const m = victim.attackFrame > 0 && victim.attackType ? ownMove(victim) : null, C = m && m.counter;   // M2-FTR-BLADE: a hit inside the counter window does nothing and starts the variant `hit`, with the damage taken x mult (at least min)
     if (C && victim.variant !== 'hit' && victim.attackFrame >= C.frames[0] && victim.attackFrame <= C.frames[1]) {
       const lag = hitlagFrames(dmg); victim.variant = 'hit'; victim.attackFrame = 1; victim.hitLog = {}; victim.sp = { dmg: Math.max(C.min, Math.round(dmg * C.mult)) }; victim.facing = Math.sign(attacker.x - victim.x) || victim.facing;

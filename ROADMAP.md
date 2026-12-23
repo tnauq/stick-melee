@@ -2312,14 +2312,14 @@ done when: tests per case.
 ## M3 single-player modes (owner decision 11)
 
 ### M3-MODE-01 Classic mode
-status: TODO
+status: DONE e654380 ([MANUAL] owner session 2026-12-22, second part: src/modes/classic.js, src/ui/classic.js, sections 457 and 458; the order of the stages and all numbers in GDD "Deviations from Melee")
 area: mode   deps: M3-ENG-01, M3-RULE-01, M2 fighters ≥ 8, M3-BOSS-01   size: XL
 why: Owner decision 11.
 spec: A series of 10 stages: 5 single matches against random fighters on random stages (1-2 stocks), 1 team match (you + a CPU ally vs 2), 1 giant match (opponent with the growth mushroom effect), 1 "metal" match (a heavy, non-flinching opponent: weight ×2, a metal look), 1 Target Test bonus stage, 1 Multi-Man stage (10 opponents), then the boss (M3-BOSS-01). Difficulty 1-5 sets CPU levels. Stocks continue across stages (Melee). Score by time, damage and bonuses (no damage, quick KO, etc.; about 20 named bonuses with point values). Continues cost score.
 done when: a scripted run (with an "instant win" debug flag) completes all 10 stages; scores and bonuses are computed; high scores per fighter saved.
 
 ### M3-BOSS-01 Classic boss: "The Hand"
-status: TODO
+status: DONE e654380 ([MANUAL] owner session 2026-12-22, second part: a giant pencil instead of a hand, see GDD; src/modes/boss.js, src/render/boss.js, stage `page`, section 457)
 area: mode   deps: M2-ENG-03, M3-ENG-01   size: XL
 why: Owner decision 11: Classic ends with an original boss (like Master Hand).
 spec: A giant floating stick-figure hand (drawn with lines, 4× fighter scale) with HP (300 at difficulty 3, scaled), not KO-able by knockback (stamina-only). 10 attacks with clear tells (≥ 30 frames of telegraph for each): slap, punch, poke (multi-hit), grab and squeeze, finger gun (projectile bullets drawn as stars, not a gun: owner said no guns → "finger flick" shooting stars), crush from above, sweep, drill, laser line (a telegraphed vertical line), clap (if difficulty ≥ 4, a second hand appears at 50% HP). Deterministic attack selection from a seeded RNG.
@@ -2601,7 +2601,7 @@ spec: A Collection screen from the main menu. Locked entries show silhouettes wi
 done when: browser-check: the screen at all sizes; a locked entry shows its hint.
 
 ### M3-MODE-09 Classic endings and credits run
-status: TODO
+status: TODO (part a DONE e654380: an ending per fighter, section 458; left: the pose sequence and the credits run with targets)
 area: mode   deps: M3-MODE-01   size: M
 spec: After clearing Classic: a short ending scene per fighter (a 5 s pose sequence with text), then a credits run where the credits are targets you can shoot (Melee style), with a score.
 done when: each fighter has an ending; the credits targets register hits.

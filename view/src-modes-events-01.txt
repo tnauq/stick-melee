@@ -1,16 +1,16 @@
 import { OVERRIDES } from '../sim/kit.js';
 // Event matches (ROADMAP M3-MODE-06): a fixed set-up with a goal and a way to fail. Interface: see src/modes/solo.js; every event is one of SOLO_MODES under the key ev<number>.
-//   f: the fighter (none = your choice); foes / mates: slots { f, lv, metal, guard (stands and shields), wire }; stage; stocks (yours), foeStocks; time in seconds; hp = your damage at the start
+//   f: the fighter (none = your choice); foes / mates: slots { f, lv, metal, giant, guard (stands and shields), wire }; stage; stocks (yours), foeStocks; time in seconds; hp = your damage at the start
 //   goal: 'ko' (all foes out, inside the time if there is one) | 'survive' (until the time is up; the damage you took is the score) | 'points' (more KOs minus falls than anybody else when time is up)
-//         | 'shields' (break n shields); only = the moves of yours that hurt; tiny, hazards, lava (how many times faster it rises), rain: { every, kinds } = items that fall; mate: the ally may not lose a stock
+//         | 'shields' (break n shields); only = the moves of yours that hurt; tiny, hazards, lava (how many times faster it rises), rain: { every, kinds } = items that fall; mate: the ally may not lose a stock (free: it may)
 // Tiers of five: the next five open when the five before them are done.
 OVERRIDES.metal = { mul: { weight: 2 } };
 const AERIALS = ['nair', 'fair', 'bair', 'uair', 'dair'], TIER = 5, time = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
-const event = (name, words, o) => ({
+export const event = (name, words, o) => ({
   name, words, event: true, f: o.f || null, hazards: !!o.hazards, plates: 1 + (o.mates || []).length + o.foes.length, more: 'low', show: v => (o.goal === 'survive' ? v + '% taken' : o.goal === 'points' ? (50 - v > 0 ? '+' : '') + (50 - v) + ' points' : time(v)), stage: () => o.stage || 'battlefield',
   slots: (f, alt) => { const team = o.goal === 'points' ? -1 : 0; return [{ f: o.f || f, alt: o.f && o.f !== f ? 0 : alt, cpu: false, team }, ...(o.mates || []).map(q => Object.assign({ team }, q)), ...o.foes.map(q => Object.assign({ team: team < 0 ? -1 : 1 }, q))]; },
   hurts: o.only ? (a, move) => a.id !== 0 || o.only.includes(move) : null,
-  dress(G, p) { const q = G.slot(p); if (q.metal) { G.add(p, { id: 'event', use: 'metal', until: 'stock' }); p.color = '#c3cbe0'; } if (q.wire) G.add(p, { id: 'event', use: 'cruel', until: 'stock' }); if (o.tiny) G.add(p, { id: 'size', use: 'size:small', until: 'stock' }); },
+  dress(G, p) { const q = G.slot(p); if (q.metal) { G.add(p, { id: 'event', use: 'metal', until: 'stock' }); p.color = '#c3cbe0'; } if (q.wire) G.add(p, { id: 'event', use: 'cruel', until: 'stock' }); if (q.giant) G.add(p, { id: 'size', use: 'size:big', until: 'stock' }); if (o.tiny) G.add(p, { id: 'size', use: 'size:small', until: 'stock' }); },
   start(S, G) { S.n = 0; S.fell = 0; S.lava = o.lava || 1; G.players.forEach(p => { p.stocks = p.id === 0 ? o.stocks || 1 : o.goal === 'points' ? 99 : o.foeStocks || 1; this.dress(G, p); }); if (o.goal === 'points') G.players[0].stocks = 99; if (o.hp) G.players[0].hp = o.hp; if (o.start) o.start(S, G); },
   step(S, G) {
     const me = G.players[0], foes = G.players.filter(p => p.id > (o.mates || []).length), end = o.time && G.matchFrames >= o.time * 60, sum = p => p.stats.kos - p.stats.falls - p.stats.sds; if (o.rain && G.matchFrames % o.rain.every === 0) { const m = G.platforms[0]; G.spawnItem(o.rain.kinds[Math.floor(G.rnd() * o.rain.kinds.length)], m.x + 30 + G.rnd() * (m.w - 60), m.y - 320); }
@@ -19,7 +19,7 @@ const event = (name, words, o) => ({
     else if (o.goal === 'points') { if (end) S.done = foes.every(p => sum(p) < sum(me)) ? { score: Math.max(0, 50 - sum(me)) } : { score: null, lost: true }; }
     else if (o.goal === 'survive') { if (end) S.done = { score: Math.round(me.stats.taken) }; } else if (foes.every(p => p.stocks <= 0)) S.done = { score: G.matchFrames }; else if (end) S.done = { score: null, lost: true };
   },
-  ko(S, G, p) { const mate = p.id > 0 && p.id <= (o.mates || []).length; if (mate) S.fail = true; if (!(o.goal === 'survive' && p.id > 0)) p.stocks--; if (p.stocks > 0) { G.back(p); this.dress(G, p); } else G.leave(p); },
+  ko(S, G, p) { const mate = p.id > 0 && p.id <= (o.mates || []).length; if (mate && !o.free) S.fail = true; if (!(o.goal === 'survive' && p.id > 0)) p.stocks--; if (p.stocks > 0) { G.back(p); this.dress(G, p); } else G.leave(p); },
   rows(S, G) { return [['Time', time(G.matchFrames)], ['Damage given', Math.round(G.players[0].stats.dealt) + '%'], ['Damage taken', Math.round(G.players[0].stats.taken) + '%']]; },
   hud(S, G) { const left = o.time ? time(o.time * 60 - G.matchFrames) : time(G.matchFrames); return [o.goal === 'shields' ? S.n + ' / ' + o.n : left, G.matchFrames < 300 ? words : o.goal === 'shields' ? left : name]; },
 });
