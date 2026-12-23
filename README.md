@@ -14,7 +14,7 @@ Or open `index.html` locally in any browser.
 
 ### Stages in 3D
 Every stage has its own animated 3D scene, written in plain WebGL2 (no library, no image files), and the camera follows the fight. A fighter who leaves the picture shows up in a bubble at the screen's edge.
-On the title, **Stage: 3D / Flat** and **Camera: Follow / Fixed** switch both off. The scenery lowers its own resolution, then turns itself off, if frames get slow; browsers without WebGL2 get the flat stage. None of it affects the match.
+Under **Settings > Picture**, **Stage: 3D / Flat** and **Camera: Follow / Fixed** switch both off. The scenery lowers its own resolution, then turns itself off, if frames get slow; browsers without WebGL2 get the flat stage. None of it affects the match.
 
 ### Controls (Super Smash Bros. Melee layout)
 Tap a button for the **light** version. Hold it for the **heavy** version: on the ground, keep holding to **charge** up to 60 frames (a white or pink orb grows in your hand, and a twinkle means full charge; it auto-fires at full), then release to fire. In the air, the heavy fires as soon as the hold is long enough.
@@ -31,7 +31,7 @@ Tap a button for the **light** version. Hold it for the **heavy** version: on th
 | Restart after a match | R or Enter | Tap the screen |
 | Debug pose viewer | P | - |
 | Taunt (not in training) | T, or D-pad up on a pad | - |
-| Outfit (title screen) | the Outfit buttons, or X / Y on a pad | tap Outfit |
+| Outfit (main menu) | the Outfit buttons, or X / Y on a pad | tap Outfit |
 
 **A button**
 
@@ -94,7 +94,7 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 Every move of every fighter, with damage and frames: [MOVES.md](MOVES.md).
 
 ### Items
-Off by default: the Items button on the title sets how often they fall. Stand beside one and press A to pick it up, press A again to throw it (with a direction; flick for a hard throw). Food, the heart, the mixtape and the cups work as soon as you walk into them. The bat, the neon tube, the fan and the slingshot are used with A and thrown with Z (S + A on a phone).
+Off by default: **Items** (Settings > Quick match, or the rules of a versus match) sets how often they fall. Stand beside one and press A to pick it up, press A again to throw it (with a direction; flick for a hard throw). Food, the heart, the mixtape and the cups work as soon as you walk into them. The bat, the neon tube, the fan and the slingshot are used with A and thrown with Z (S + A on a phone).
 
 | Item | What it does |
 |---|---|
@@ -115,15 +115,19 @@ Off by default: the Items button on the title sets how often they fall. Stand be
 | Capsule-machine ball | Lets out a creature on your side: a fire-spitting plush dragon, a pinball, a freezing cloud or a music box that sends everyone near it to sleep |
 
 ### Menus and settings
-Title screen: pick your fighter, the CPU's fighter, CPU level (Easy / Normal / Hard), blood on/off, sound on/off. Settings are remembered. Matches start with a 3-2-1 countdown. Pause with Esc or the II button. After a match you get Rematch or Menu.
+**FIGHT!** starts the match you see on the right in one tap: your fighter, the CPU's fighter and level and the stage under them (the last one is Random) can be changed right there and are remembered. Everything else is a room of its own: Versus, Solo, Training, Records, Settings, Credits. Arrow keys, pads, mouse and fingers all work. Matches start with a 3-2-1 countdown. Pause with Esc or the II button.
 
-**Set up:** the Set up button on the title opens the character screen. Tap a slot, then a fighter; each slot has its outfit, person or CPU, CPU level and team. From there you get to the stages (with Random and your own list for it) and to the rules: stocks, points or stamina, time limit, sudden death, damage and launch factors, handicap, which items fall and how often. **Special** in the rules makes a match Giant, Tiny, Invisible (you are only seen while you are being hit), Super sudden death, Slow motion, Lightning, Fixed camera or Single button (stick, jump and A). Five ready-made sets (Standard, Competitive, Casual, 2-minute, Stamina) and up to five of your own. Arrow keys and pads work on every screen; further pads join with Start.
+**Records** add up your matches per fighter: wins, knock-outs, damage, L-cancels, techs, your favourite move, who beats whom, the best solo scores.
+
+**Settings** have six pages: controls (every key and pad button, pad layout, touch stick), sound, picture, comfort (flashes, shaking, press once instead of hold), quick match, save file.
+
+**Versus** opens the character screen. Tap a slot, then a fighter; each slot has its outfit, person or CPU, CPU level and team. From there you get to the stages (with Random and your own list for it) and to the rules: stocks, points or stamina, time limit, sudden death, damage and launch factors, handicap, which items fall and how often. **Special** in the rules makes a match Giant, Tiny, Invisible (you are only seen while you are being hit), Super sudden death, Slow motion, Lightning, Fixed camera or Single button (stick, jump and A). Five ready-made sets (Standard, Competitive, Casual, 2-minute, Stamina) and up to five of your own. Arrow keys and pads work on every screen; further pads join with Start.
 
 **After the match** the winner poses (hold A or B at the end for another pose) beside a table with everybody's KOs, falls, damage, longest combo, L-cancels and techs.
 
-**Three or four fighters:** the Fighters button on the title goes 2, 3, 4; the extra ones are CPUs. Everybody has a shape over the head and in the damage plates (circle, square, triangle, diamond), so nobody has to tell colours apart. Whoever loses the last stock is out, the last one standing wins, and a thrown body knocks over anyone it flies into.
+**Three or four fighters:** add them on the character screen, or with Fighters (Settings > Quick match); the extra ones start as CPUs. Everybody has a shape over the head and in the damage plates (circle, square, triangle, diamond), so nobody has to tell colours apart. Whoever loses the last stock is out, the last one standing wins, and a thrown body knocks over anyone it flies into.
 
-**Solo:** the Solo button on the title: pick a fighter, then a mode. The best result is kept per fighter.
+**Solo:** pick a fighter, then a mode. The best result is kept per fighter.
 
 | Mode | What to do |
 |---|---|
