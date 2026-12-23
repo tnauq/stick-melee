@@ -4,7 +4,7 @@ import { TOUR_KINDS, TOUR_LEVELS, tourKind } from '../modes/classic.js';
 const man = (x, k, w = 2.4) => `<g transform="translate(${x} ${12 - 12 * k}) scale(${k})" stroke-width="${w / k}"><circle cx="0" cy="5" r="3.4"/><path d="M0 8.6v7M0 10.6l-4.4 3.6M0 10.6l4.4 3.6M0 15.6l-3.4 6M0 15.6l3.4 6"/></g>`;
 export const TOUR_ICONS = {   // one small drawing per kind of stage, 24 by 24
   one: man(12, 0.9), team: man(7, 0.72) + man(17, 0.72), targets: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.6"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>', giant: man(12, 1.12, 4.4), many: man(5, 0.55, 2) + man(12, 0.55, 2) + man(19, 0.55, 2),
-  metal: '<path d="M12 2l8.6 5v10L12 22l-8.6-5V7z"/><path d="M8 15l8-6"/>', boss: '<circle cx="12" cy="12" r="6.6"/><path d="M12 1.4v2.6M12 20v2.6M1.4 12H4M20 12h2.6M4.5 4.5l1.9 1.9M17.6 17.6l1.9 1.9M19.5 4.5l-1.9 1.9M6.4 17.6l-1.9 1.9M9.5 10v1.8M14.5 10v1.8M8.8 15h6.4"/>' };
+  metal: '<path d="M12 2l8.6 5v10L12 22l-8.6-5V7z"/><path d="M8 15l8-6"/>', boss: '<path d="M4 10.4C4 5 7.2 2.2 12 2.2s8 2.8 8 8.2l-1 6.8c-.6 3-3.2 4.6-7 4.6s-6.4-1.6-7-4.6zM4 9.2l5.4.6L12 11.8l2.6-2 5.4-.6M9.8 2.6v4M14.2 2.6v4M7.6 12.4l2.4.6M16.4 12.4l-2.4.6M12 12v2.8M8.6 18.6c1.8-1.7 5-1.7 6.8 0"/>' };
 export function tourHtml() {
   return screenHead('j-back', 'Classic', '<span id="j-lives"></span><span id="j-score"></span>' + btn('j-drop', 'Give up'))
     + `<div class="j-path" id="j-path">${TOUR_KINDS.map((k, i) => `<i id="j-s${i}"><svg viewBox="0 0 24 24" aria-hidden="true">${TOUR_ICONS[k]}</svg></i>`).join('')}</div>`
