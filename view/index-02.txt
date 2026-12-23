@@ -16,6 +16,8 @@ let rules = Object.assign({}, RULES), winSide = null;   // M3-RULE-01 (exact nam
 let cssW = 0, cssH = 0, dpr = 1;
 let cpuEnabled = true;
 let cpuSlot = 1;
+let reel = null;   // M3-REP-01 (exact name): the recording of the running match: { seeds, prints, tapes (one per person), t (updates), frame, + how the match began }
+const cinema = { on: false, rec: null, data: [], at: [], seed: 0, t: 0, goal: -1, speed: 1, paused: false, over: false, marks: [], odd: -1, keep: null, inputs: false, cam: null, idle: 0, drag: null };   // M3-REP-02 (exact name): the replay that is being watched
 let lineup = null, thinking = null;   // M3-ENG-01 (exact names): lineup = { slots, seats, teams, ff } of a match for 3 or 4, CPU against CPU or teams (src/sim/lineup.js); null = the classic match: P1 against one CPU (cpuSlot), or two people (settings.players); thinking = the CPU whose turn it is
 let solo = null;   // M3-MODE-04 (exact name): { key (of SOLO_MODES), f, alt, S (the mode's own state), best } of the running solo match; null = versus or training
 function slotOf(p) { return (lineup && lineup.slots[p.id]) || {}; }   // (exact name) idle: nobody plays it; wire: an outline enemy

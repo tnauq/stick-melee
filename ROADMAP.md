@@ -2221,7 +2221,7 @@ spec: Tabs: Controls (M1-INP-02, M1-TOUCH-05, rumble, haptics, tap jump), Audio 
 done when: browser-check: every setting reachable and changeable by touch, keyboard and pad at all sizes; every setting persists (G8).
 
 ### M3-UI-03 Main menu and mode select
-status: DONE 7a1ca05 ([MANUAL] owner session 2026-12-22, second part: section 444; entries for replays, unlocks and online come with those items) Earlier: TODO (part a DONE b626ee5: the Solo screen and Events, sections 437 and 440; left: the main menu itself)
+status: DONE 7a1ca05 ([MANUAL] owner session 2026-12-22, second part: section 444; Replays 5d362f7; entries for unlocks and online come with those items) Earlier: TODO (part a DONE b626ee5: the Solo screen and Events, sections 437 and 440; left: the main menu itself)
 area: menu   deps: M3-UI-01   size: M
 why: The title is a settings form with FIGHT!.
 spec: Main menu: Versus, Solo (Classic, Target Test, Home-Run, Multi-Man, Events), Training, Online (M4), Records/Stats, Replays, Settings, Unlocks/Collection, Credits. Big buttons, 1 column on phones, pad navigable. Title music.
@@ -2235,7 +2235,7 @@ spec: Pause availability from the rule set. In Competitive with pause off, Start
 done when: tests: Competitive preset, Start does nothing; Casual, it pauses.
 
 ### M3-UI-05 Results screen
-status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 433; Save replay comes with M3-REP-02)
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 433; Save replay 5d362f7)
 area: menu   deps: M2-COS-03, M3-STAT-02   size: M
 why: Game over shows "P1 WINS!" and 2 buttons.
 spec: The winner's victory pose (M2-COS-03), placings for all players, per-player stats (KOs, falls, SDs, damage given/taken, longest combo, L-cancel %, tech %), Rematch / Change characters / Change stage / Menu / Save replay (M3-REP-02).
@@ -2447,20 +2447,20 @@ done when: a scripted match gives exact numbers.
 ## M3 replays
 
 ### M3-REP-01 Input replay recording
-status: TODO
+status: DONE 5d362f7 ([MANUAL] owner session 2026-12-22, second part: section 445; 148 KB for 8 minutes of 4 shaky pads. Across browsers with different maths a replay may drift until M4-DET-04)
 area: replay   deps: M4-DET-05   size: L
 why: Melee has no replays, but Slippi made them essential. Deterministic replays need only the initial state (settings, seed, fighters, stage) and every player's input per frame.
 spec: Record per frame: each player's input (compact: bitfield + quantised sticks at 1/80 resolution, Melee-like). Store in IndexedDB with metadata (date, fighters, stage, result, duration). A 8-minute 4-player replay should be < 200 KB.
 done when: a recorded match replays to an identical final state hash; size test < 200 KB for 8 minutes × 4 players.
 
 ### M3-REP-02 Replay browser and playback controls
-status: TODO
+status: DONE 5d362f7 ([MANUAL] owner session 2026-12-22, second part: section 445, browser-check works every control by touch and mouse at six sizes)
 area: replay   deps: M3-REP-01   size: M
 spec: A Replays screen: list with filters (fighter, stage, date), play, delete, rename, export file, import file. Playback: pause, frame advance, ×0.25/×0.5/×1/×2 speed, seek (by re-simulating from the start or from periodic snapshots), show inputs overlay, hitbox overlay, free camera.
 done when: browser-check: each control works on touch and pad; seeking to frame 3000 shows the same state as playing to it.
 
 ### M3-REP-03 Replay version compatibility
-status: TODO
+status: DONE 5d362f7 ([MANUAL] owner session 2026-12-22, second part: section 445. Built differently: no build sha and no version number, a checksum of the match every 2 s shows whether and from when on a replay differs, so harmless updates raise no warning)
 area: replay   deps: M3-REP-01   size: S
 why: Any sim change breaks old replays (the same inputs give different results).
 spec: Each replay stores the build sha and a sim version number. Old replays show "made with an older version: may not play correctly". Optional: keep the last N sim versions loadable (only after M2-ENG-01, since modules can be versioned). M5 may revisit this.

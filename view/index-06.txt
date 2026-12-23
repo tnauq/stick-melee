@@ -243,6 +243,7 @@ function refreshControls() {
 // M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js
 const NO_KEYS = Object.fromEntries(BIND_ACTIONS.concat(Object.keys(KEYMAP_1P)).map(a => [a, []]));   // M3-ENG-01: a third or fourth person has a pad only
 function sampleP1Input(p, slot = 0, seat = null) {   // seat = the controls of this slot in a line-up (seatsOf)
+  if (cinema.on) { p.input = cinemaInput(p); return; }   // M3-REP-01: a replay moves everybody
   const S = inState[slot], two = seat ? seat.keys !== '1p' : isTwoP(), first = seat ? seat.touch : slot === 0;
   const KM = seat && !seat.keys ? NO_KEYS : activeKeymap(seat ? seat.keys : two ? '2p' + slot : '1p');
   const T = first ? touch : { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
@@ -300,6 +301,7 @@ function sampleP1Input(p, slot = 0, seat = null) {   // seat = the controls of t
       break;
     }
   }
+  stickX = tapes.step(stickX); stickY = tapes.step(stickY);   // M3-REP-01: both axes in steps of 1/80, as in Melee, so that a replay sees the same numbers
   // Smash flick detection
   const mag = Math.max(Math.abs(stickX), Math.abs(stickY));
   S.lowAge = mag < STICK.tilt ? 0 : (S.lowAge || 0) + 1;
@@ -355,6 +357,7 @@ function sampleP1Input(p, slot = 0, seat = null) {   // seat = the controls of t
     S.shieldLatchT = S.shieldOn ? (S.shieldLatchT || 0) + 1 : 0;
     S.prevRawShield = raw; p.input.shield = !!S.shieldOn;
   }
+  p.input.shieldPress = tapes.step(p.input.shieldPress); for (const k of ['cstick', 'cstickHeld']) { const c = p.input[k]; p.input[k] = c ? { x: tapes.step(c.x), y: tapes.step(c.y) } : null; }
   const shield = p.input.shield;
   const side = Math.abs(stickX) > STICK.smash ? Math.sign(stickX) : 0;
   const downNow = stickY > STICK.smash;
@@ -368,6 +371,7 @@ function sampleP1Input(p, slot = 0, seat = null) {   // seat = the controls of t
   S.prevShield = shield; S.prevSide = side; S.prevDown = downNow; S.prevGrab = grabHeld;
   S.kbTapJump = p.input.kbTapJump;
   S.prevJump = jump; S.prevKeyAttack = attackHeld; S.prevKeySpecial = specialHeld; S.prevTaunt = tauntHeld;
+  if (reel) tapes.add(reel.tapes[p.id] || (reel.tapes[p.id] = tapes.blank()), p.input);
 }
 
 // Melee mapping. kind: 'A' (normals) or 'B' (specials). Returns [type, heavyFlag].
