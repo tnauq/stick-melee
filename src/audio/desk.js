@@ -10,11 +10,12 @@ let shelf = {}; const DRUMS = new Set(['kick', 'longkick', 'rb', 'clap', 'snare'
 export function useShelf(s) { shelf = s; }   // the tests share one, so that nothing is baked twice
 export function onShelf(name) { return !!shelf[name]; }
 export function shelve(name, sound) { if (!shelf[name]) shelf[name] = sound; return shelf[name]; }
+export function sweepShelf(tracks) { const keep = new Set([undefined, ...tracks].flatMap(k => soundsFor(k))); for (const n in shelf) if (!keep.has(n)) delete shelf[n]; }   // a track is some 25 MB: forget all but the effects and these tracks
 export function takeSound(name) { return shelf[name] || shelve(name, bakeSound(name)); }
 function bufferOf(ac, q) { if (!q.buf) { q.buf = ac.createBuffer(q.ch.length, q.ch[0].length, RATE); q.ch.forEach((c, i) => q.buf.getChannelData(i).set(c)); q.sec = q.ch[0].length / RATE; q.ch = null; } return q.buf; }
 // The names a track needs, in the order in which it needs them; without a track those of the sound effects
 export function soundsFor(track) {
-  const out = new Set(); if (track === undefined) { for (const n in CUES) for (const f of ['brick', 'zip', 'volt', 'blade', 'puff']) for (const dmg of [2, 7, 12, 20]) for (const d of [0.1, 0.9]) (n === 'hit' ? ['punch', 'slab', 'snap', 'zap', 'blade', 'soft'] : [f]).forEach(k => cuesFor(n, n === 'hit' ? [dmg, true, k] : [f, dmg > 5, 'blade'], () => d).forEach(c => out.add(c.s))); return [...out]; }
+  const out = new Set(); if (track === undefined) { for (const n in CUES) for (const f of [false, 'brick', 'zip', 'volt', 'blade', 'puff']) for (const dmg of [2, 7, 12, 20]) for (const d of [0.1, 0.9]) (n === 'hit' ? ['punch', 'slab', 'snap', 'zap', 'blade', 'soft'] : [f]).forEach(k => cuesFor(n, n === 'hit' ? [dmg, true, k] : [f, dmg > 5, 'blade'], () => d).forEach(c => out.add(c.s))); return [...out]; }
   const S = songs.songOf(track); if (S) S.steps.forEach(L => L.forEach(v => out.add(soundName(v.i, v.n, S.bpm)))); return [...out];
 }
 function through(ac, src, g, pan, out) { src.connect(g); if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan)); g.connect(p); p.connect(out); return p; } g.connect(out); return g; }

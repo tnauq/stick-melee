@@ -14,5 +14,5 @@ const KIT = {   // n = MIDI note, b = seconds per beat
 };
 export function soundName(i, n, bpm) { const K = KIT[i]; if (!K) return n === undefined || SAMPLES[i] ? i : i + toneAt(i, n); return i + (K.note ? n : K.step ? Math.max(K.from, Math.min(K.to, K.from + Math.round((n - K.from) / K.step) * K.step)) : '') + (K.beat ? '@' + bpm : ''); }
 export function bakeSound(name) {   // -> { ch: [left, right] or [mono], hz: its pitch (0 = none), loop }
-  const [, i, n, bpm] = /^([a-z]+\d?)(?:(?<=[a-z])(\d+))?(?:@(\d+))?$/.exec(name), K = KIT[name] || KIT[i]; if (SAMPLES[name]) return one(SAMPLES[name]()); if (K) return K.bake(+n, 60 / +bpm); return bakeTone(i, +n);
+  if (SAMPLES[name]) return one(SAMPLES[name]()); if (KIT[name]) return KIT[name].bake(); const [, i, n, bpm] = /^([a-z]+)(\d*)(?:@(\d+))?$/.exec(name); return KIT[i] ? KIT[i].bake(+n, 60 / +bpm) : bakeTone(i, +n);
 }

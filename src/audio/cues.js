@@ -8,12 +8,12 @@ const BODY = {   // what a blow's body is made of (voices.js `hit`): two takes e
 const TOUCH = { slab: ['thud1', 0.3, 0.75], zap: ['zap2', 0.07, 1.7], blade: ['ringair', 0.1, 1.05], snap: ['tick', 0.08, 1.5] };   // what a jump gets on top, by the way the fighter hits
 const pow = (v, p) => Math.pow(v, p);
 export const CUES = {
-  // contact, body, low end, tail: a light hit has the first two, a heavy one all four, and the low end grows with the damage
+  // single sounds stacked like the drums of the music: contact and body always; from a middling hit on a kick drum with a bass under it and a crack of claps; a heavy one adds the snare and the cut-off tail of a room. The low end grows with the damage
   hit: (R, dmg, special, kind) => {
-    const j = Math.min(1, Math.max(0, dmg) / 20), v = 1 + (R() - 0.5) * 0.09, B = BODY[kind] || BODY.punch, L = [{ s: R() < 0.5 ? 'click1' : 'click2', g: 0.38 + 0.3 * j, r: (1.25 - 0.4 * j) * v }, { s: B.s[R() < 0.5 ? 0 : 1], g: B.g * (0.55 + 0.75 * j), r: (1.16 - 0.34 * j) * v }];
-    if (j >= 0.2) L.push({ s: j < 0.42 ? 'low1' : j < 0.72 ? 'low2' : 'low3', g: B.low * (0.24 + 0.4 * j), r: 1 + (R() - 0.5) * 0.06 });
-    if (j >= 0.42) L.push({ s: 'crack', g: 0.3 + 0.5 * j, r: 1.15 - 0.3 * j });
-    if (j >= 0.6) L.push({ s: 'gate', g: 0.14 + 0.5 * j, r: 1.1 - 0.2 * j });
+    const j = Math.min(1, Math.max(0, dmg) / 20), v = 1 + (R() - 0.5) * 0.09, B = BODY[kind] || BODY.punch, L = [{ s: R() < 0.5 ? 'click1' : 'click2', g: 0.36 + 0.26 * j, r: (1.25 - 0.4 * j) * v }, { s: B.s[R() < 0.5 ? 0 : 1], g: B.g * (0.55 + 0.65 * j), r: (1.16 - 0.34 * j) * v }];
+    if (j >= 0.2) L.push({ s: j < 0.42 ? 'low1' : j < 0.72 ? 'low2' : 'low3', g: B.low * (0.22 + 0.34 * j), r: 1 + (R() - 0.5) * 0.06 });
+    if (j >= 0.42) L.push({ s: 'kick33', g: B.low * (0.12 + 0.36 * j), r: 1.25 - 0.3 * j }, { s: 'snap', g: 0.2 + 0.34 * j, r: 1.1 - 0.2 * j });
+    if (j >= 0.6) L.push({ s: 'snare', g: 0.14 + 0.34 * j, r: 1.02 - 0.16 * j }, { s: 'gate', g: 0.12 + 0.42 * j, r: 1.1 - 0.2 * j });
     if (special) L.push({ s: 'spark', g: 0.14 + 0.16 * j, r: 1.1 - 0.2 * j });
     return L;
   },

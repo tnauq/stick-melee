@@ -250,7 +250,7 @@ import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES } from './src/data/songs.js';
 import { cuesFor, CUES } from './src/audio/cues.js';
-import { onShelf, shelve, takeSound, soundsFor, playCue, makeStudio, songStep, hasTrack, stabOf } from './src/audio/desk.js';
+import { onShelf, shelve, sweepShelf, takeSound, soundsFor, playCue, makeStudio, songStep, hasTrack, stabOf } from './src/audio/desk.js';
 import { openOven } from './src/audio/oven.js';
 import { voiceOf } from './src/data/voices.js';
 import { CALL_GAP, callFor } from './src/data/calls.js';
@@ -2565,7 +2565,7 @@ const MUSIC = (() => {
   const leave = sec => { if (studio) { if (old) old.s.mix.disconnect(); studio.fade(sec); old = { s: studio, t: ac.currentTime + sec + 0.1 }; studio = null; } };
   return {
     unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
-    start(track) { leave(0.4); key = hasTrack(track) ? track : 'battlefield'; step = 0; nextT = 0; heat = 1; still = 0; waits = 0; first = null; lull = false; if (MUSIC_VOLS[settings.music]) BAKERY.want(key); },
+    start(track) { leave(0.4); const was = key; key = hasTrack(track) ? track : 'battlefield'; if (BAKERY.ask && was !== key) sweepShelf(['title', 'select', 'results', was, key].filter(Boolean)); step = 0; nextT = 0; heat = 1; still = 0; waits = 0; first = null; lull = false; if (MUSIC_VOLS[settings.music]) BAKERY.want(key); },
     playing: () => key, heat: () => heat, stir() { still = 0; },   // stir: somebody was hit
     hush() { leave(0.25); step -= step % 16; nextT = 0; },   // a pause: fade out, go on later from the start of the bar
     tick() {
