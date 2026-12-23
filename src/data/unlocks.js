@@ -5,6 +5,7 @@ export const UNLOCKS = [
   { id: 'mimic', kind: 'fighter', name: 'Mimic', hint: 'Win "Finders keepers" on the first page of Adventure', any: [['adv', 'a8', 1]] },
   { id: 'slick', kind: 'fighter', name: 'Slick', hint: 'Beat him on the second page of Adventure', any: [['adv', 'b7', 1]] },
   { id: 'lancer', kind: 'fighter', name: 'Lancer', hint: 'Win "Point taken" on the second page of Adventure', any: [['adv', 'b9', 1]] },
+  { id: 'twins', kind: 'fighter', name: 'Twins', hint: 'Win "Cut from one sheet" on the second page of Adventure', any: [['adv', 'b10', 1]] },
   { id: 'hook', kind: 'fighter', name: 'Hook', hint: 'Win "Deep end" on the last page of Adventure', any: [['adv', 'c7', 1]] },
   { id: 'shade', kind: 'fighter', name: 'Shade', hint: 'Win "Under the hat" on the last page of Adventure', any: [['adv', 'c8', 1]] },
   { id: 'echo', kind: 'fighter', name: 'Echo', hint: 'Somewhere on the map of Adventure+, or after 100 versus matches as Stick', any: [['advp', 'x1', 1], ['played', 'stick', 100]] },

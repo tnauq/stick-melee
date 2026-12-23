@@ -372,6 +372,7 @@ import { drawNeedle, drawChain } from './src/render/shade.js';
 import { drawHookShot, drawAnchor, hookTip } from './src/render/hook.js';
 import { drawLick, drawCoins, drawBreath } from './src/render/mimic.js';
 import { COPIES } from './src/data/copies.js';
+import { drawUnfold, drawPlane } from './src/render/twins.js';
 import { drawBoss, drawSlug, drawSpike, drawLeaks, drawEntrance, drawEntranceHud, bossPose, entrancePose } from './src/render/boss.js';
 import { tourHtml, tourItems, tourWords, levelWords, endingOf, ENDINGS } from './src/ui/classic.js';
 import { ADVENTURE, ADV_PAGES, ADV_LAST, advPlace, advPage, advMap, advOpen, advStars, advMode, advResult, advParWords, cleanAdv } from './src/modes/adventure.js';
@@ -1082,7 +1083,9 @@ function unseen(p) { return !!(p.sp && p.sp.gone) || inside(p) || gameMode === '
 function drawStick(p) {   // M2-ITM-14: another size is drawn about the feet
   if (((p.sp && p.sp.gone) || inside(p)) && !silhouette && !picture) return;   // M2-FTR-SHADE: nobody is there; M2-FTR-MIMIC: he is in there
   if (unseen(p)) { const k = matchFrames % 120; if (k >= 14) return; ctx.save(); ctx.globalAlpha = 0.3 * Math.sin(Math.PI * (k + 1) / 15); const keep = silhouette; silhouette = '#ffffff'; drawSized(p); silhouette = keep; ctx.restore(); return; }   // a faint outline every two seconds
-  const out = stranger(p) && !silhouette && !picture; if (out) silhouette = '#070816'; drawSized(p); if (!silhouette && !picture && p.s && p.s.snap) drawProps(p); const out1 = !silhouette && !picture ? lineOut(p) : null; if (p.s && p.s.look === 'chest' && !silhouette && !picture && p.attackType === 'nspecial' && !p.variant && !copyOf(p)) { const m = atkData(p), f = p.attackFrame - m.startup; if (f > 0 && f <= m.active + 2) drawBreath(ctx, p.x + p.facing * 20, p.y + 6, p.facing, m.reach, p.animT); }
+  const alone = (picture || matchState === 'menu') && p.lead === undefined && p.s && p.s.partner; if (alone) { if (picture) { ctx.save(); ctx.translate(15 * p.facing, 0); } drawSized(Object.assign({}, p, { lead: p.id, hat: null, x: p.x - (picture ? 30 : 36) * p.facing })); }   // M2-ENG-04: in the menus and on pictures nobody plays the second body: it stands beside the first
+  const out = stranger(p) && !silhouette && !picture; if (out) silhouette = '#070816'; drawSized(p); if (alone && picture) ctx.restore(); if (!silhouette && !picture && p.s && p.s.snap) drawProps(p); const out1 = !silhouette && !picture ? lineOut(p) : null; if (p.s && p.s.look === 'chest' && !silhouette && !picture && p.attackType === 'nspecial' && !p.variant && !copyOf(p)) { const m = atkData(p), f = p.attackFrame - m.startup; if (f > 0 && f <= m.active + 2) drawBreath(ctx, p.x + p.facing * 20, p.y + 6, p.facing, m.reach, p.animT); }
+  if (!silhouette && !picture && p.s && p.s.partner && p.lead === undefined && p.attackType === 'uspecial' && p.sp && p.sp.n !== undefined) { const m = atkData(p), o = players[p.sp.n]; if (o && p.attackFrame > m.startup + 1 && o.variant === 'up') drawUnfold(ctx, p.x, p.y - 42, o.x, o.y + 18, p.color); }
   if (out1 && p.s.look === 'chest') { const a = p.attackType, h = a === 'sspecial' ? handWorld(p) : null; drawLick(ctx, h ? 'key' : a === 'usmash' ? 'spring' : 'tongue', h ? h.x : p.x + p.facing * (a === 'usmash' ? -2 : 14), h ? h.y : p.y + (a === 'usmash' ? -6 : 10), out1.x, out1.y); } else if (out1) { const h = handWorld(p); drawChain(ctx, h.x, h.y, out1.x, out1.y, p.s.look === 'dive' ? hookTip : null); } if (out) silhouette = null;   // M3-UNL-01: only an outline until the match begins
 }
 function lineOut(p) {   // M2-FTR-HOOK (exact name): the end of the chain he has out, or null
@@ -1118,7 +1121,7 @@ function drawBody(p) {
   if (FL.star && !(p.invincible > 0)) FL.star = false; const star = FL.star && !white;
   const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
   const pal = palette(star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : bodyColor(p)), alt = altOf(p), cl = clothOf(alt.cloth), nA = armJoints(arm.nS, arm.nE), fA = armJoints(arm.fS, arm.fE), nL = legJoints(leg.nH, leg.nK), fL = legJoints(leg.fH, leg.fK);
-  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette, out: !!lineOut(p), stored: p.stored ? Math.min(1, p.stored.n / ((haveMove(p, 'nspecial') || {}).turns || (haveMove(p, 'nspecial') || {}).most || 3)) : 0, lid: p.lid, full: look === 'chest' && !!p.grabInfo && p.attackFrame > 0, copy: copyLook(p) };
+  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette, out: !!lineOut(p), stored: p.stored ? Math.min(1, p.stored.n / ((haveMove(p, 'nspecial') || {}).turns || (haveMove(p, 'nspecial') || {}).most || 3)) : 0, lid: p.lid, full: look === 'chest' && !!p.grabInfo && p.attackFrame > 0, copy: copyLook(p), second: p.lead !== undefined };
   const wire = !!slotOf(p).wire && matchState !== 'menu', figure = look === 'straw' ? drawStraw : wire && !silhouette ? (c, f) => drawWire(c, f, white ? '#ffffff' : WIRE_COL) : drawFighter;
   if (!silhouette && !lowQuality() && !wire) FL.ghosts.forEach((g, k) => { const n = FL.ghosts.length; if (k % 2) return; ctx.save(); ctx.globalAlpha = 0.07 + 0.26 * k / n; const gc = Math.cos(g.tilt * Math.PI / 180), gs = Math.sin(g.tilt * Math.PI / 180); ctx.transform(gc * g.facing, gs * g.facing, -gs, gc, g.x, g.y + g.drop); (look === 'straw' ? drawStraw : drawFighter)(ctx, Object.assign({}, F, { headY: BB ? headY : g.headY, shoulderY: g.headY + 28, nArm: g.nA, fArm: g.fA, nLeg: g.nL, fLeg: g.fL, weapon: null, sil: p.color })); ctx.restore(); });
   ctx.save();
@@ -1235,7 +1238,7 @@ function fallOut(p) {   // over a blast line: a stock is gone
   p.hp = 0;
   if (solo) { creditKO(p); p.staleQueue = []; solo.M.ko(solo.S, soloApi, p); } else if (p.stocks > 0 || gameMode === 'training') {
     respawn(p);
-  } else if (lineup) leaveMatch(p);
+  } else if (lineup) leaveMatch(p); else { const q = partnerOf(p); if (q && q.stocks > 0) { q.stocks = 0; leaveMatch(q); } }
 }
 function wobbleHit(by, p, op, ah) {   // M2-FTR-TWINS (exact name): p hits whom his other half `by` holds: a light blow keeps him there (and he has to start wriggling anew), a hard one tears him loose (false = an ordinary hit)
   const g = by.grabInfo; if (!g || meleeKB(op.hp + ah.dmg, ah.dmg, ah.bkb, ah.kbg, op.s.weight) >= 60) { if (g) releaseGrab(by, false); return false; }
@@ -1721,7 +1724,7 @@ function letCopyGo(p) { dropOverride(p, 'copy'); p.stored = null; p.storedCharge
 function copyLook(p) { const k = copyOf(p), a = k && FIGHTERS[k]; return a ? { look: a.look, head: a.ball ? 13 : Math.min(17, a.head), cl: clothOf(null) } : null; }   // (exact name) whose head looks out of him
 function inside(v) { const by = v.action && v.action.type === 'grabbed' ? players[v.action.by] : null; return !!by && !!(ownMove(by) || {}).inside && !!by.grabInfo; }   // M2-FTR-MIMIC (exact name): in somebody's mouth: not to be seen
 function roll(p, n) { if (n === 9 && solo && solo.M.nines) return 8; return Math.floor(mulberry32((matchFrames + 1) * 7919 + p.id * 104729)() * n); }   // M2-FTR-SLICK (exact name): a die with n sides for a behaviour, 0 to n - 1. It hangs on the match's clock and the player alone, so replays and rollback throw the same
-const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, suck, copy: copyFrom, partner: partnerNear, pull: pullPartner, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], pink: '#ff4fd8', dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
+const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, suck, copy: copyFrom, partner: partnerNear, pull: pullPartner, body: i => players[i] || null, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], pink: '#ff4fd8', dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
@@ -2948,7 +2951,7 @@ function respawn(p) {
   p.action = null; endLedge(p); p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
   if (p.grabInfo) releaseGrab(p, false);
   startAction(p, 'respawn'); specialStart(p);
-  const n2 = partnerOf(p); if (n2 && p.s.partner) { n2.stocks = 1; n2.hp = 0; n2.outAt = undefined; n2.tape = []; n2.late = null; n2.apart = false; n2.hitstop = 0; n2.staleQueue = []; respawn(n2); n2.x = p.x - 30 * p.facing; n2.y = p.y; n2.facing = p.facing; }   // M2-ENG-04: and she is back beside him
+  const n2 = partnerOf(p); if (n2 && p.s.partner) { n2.stocks = 1; n2.hp = 0; n2.outAt = undefined; n2.tape = []; n2.late = null; n2.apart = false; n2.hitstop = 0; n2.staleQueue = []; respawn(n2); n2.x = p.x - 34 * p.facing; n2.y = p.y; n2.facing = p.facing; }   // M2-ENG-04: and she is back beside him
 }
 function specialStart(p) {   // M3-MODE-07 (exact name): what a special match does to everybody at the start of every stock
   if (gameMode !== 'versus' || !rules.special) return; const k = hasSpecial(rules, 'giant') ? 'big' : hasSpecial(rules, 'tiny') ? 'small' : null; if (k) addOverride(p, { id: 'size', use: 'size:' + k, t: 0, until: 'stock' }); if (hasSpecial(rules, 'sudden')) p.hp = 300;
@@ -3474,7 +3477,7 @@ function partnerCopy(q, p, late) {   // M2-ENG-04 (exact name): what she presses
   const inp = Object.assign({}, late), press = inp.attackPressed || inp.specialPressed || inp.jumpPressed || inp.cstick, stuck = q.hitstun > 0 || q.hitstop > 0 || q.shieldStun > 0 || !!q.action; inp.grabPressed = false;
   if (q.late && --q.late.t <= 0) q.late = null; if (press && stuck) q.late = { inp: Object.assign({}, inp), t: 20 }; else if (q.late && !stuck && actionable(q)) { const o = q.late.inp; q.late = null; return o; }
   if (!press && q.onGround && p.onGround && actionable(q) && !inp.shield && !inp.down && Math.abs(inp.stickX) < STICK.move && Math.abs(p.y - q.y) < 8) {   // with his stick at rest she closes up and turns with him
-    const d = p.x - 28 * p.facing - q.x; if (Math.abs(d) > 16) cpuStick(inp, Math.sign(d) * (Math.abs(d) > 70 ? 1 : 0.5), 0); else if (q.facing !== p.facing && Math.abs(q.vx) < 1) q.facing = p.facing;
+    const d = p.x - (p.grabInfo ? 6 : 34) * p.facing - q.x; if (Math.abs(d) > 16) cpuStick(inp, Math.sign(d) * (Math.abs(d) > 70 ? 1 : 0.5), 0); else if (q.facing !== p.facing && Math.abs(q.vx) < 1) q.facing = p.facing;
   }
   return inp;
 }
@@ -3512,7 +3515,7 @@ const soloApi = {   // (exact name) what a solo mode may use (src/modes/solo.js)
   get players() { return mains; }, get platforms() { return platforms; }, get stage() { return STAGES[currentStage]; }, get matchFrames() { return matchFrames; }, keys: FIGHTER_KEYS, emit, spawnItem, add: addOverride,
   rnd: () => cpuRng[0](),   // slot 1 is a person, so its numbers are free; seeded and part of every snapshot
   enter(p, x, y) { respawn(p); p.stocks = 1; p.hp = 0; p.outAt = undefined; if (x !== undefined) for (const q of [p, partnerOf(p)]) if (q && q.stocks > 0) { q.action = null; q.invincible = 0; q.x = x - (q === p ? 0 : 30 * p.facing); q.y = y; } },
-  back: p => respawn(p), slot: slotOf, leave(p) { p.stocks = 0; leaveMatch(p); }, own(p, key) { p.overs = []; setFighter(p, key); const q = partnerOf(p); if (q && !p.s.partner && q.stocks > 0) { q.stocks = 0; leaveMatch(q); } }, level(p, n) { p.lv = n; },
+  back: p => respawn(p), slot: slotOf, leave(p) { p.stocks = 0; leaveMatch(p); }, own(p, key) { p.overs = []; setFighter(p, key); const q = partnerOf(p); if (q) { if (p.s.partner) setFighter(q, key); else if (q.stocks > 0) { q.stocks = 0; leaveMatch(q); } } }, partner: partnerOf, level(p, n) { p.lv = n; },
   // M3-BOSS-01: what is no fighter hits, shoots and is hit. o = { x, y (where it touches), vx (which way it sends you), dmg, bkb, kbg, angle, set (a fixed launch) }; false = nothing there to hit
   touch: (p, x, y, r) => p.stocks > 0 && circleHitsCapsule(x, y, r, hurtCapsule(p)),
   hit(p, o) { if (p.stocks <= 0 || isIntangible(p) || (p.action && (p.action.type === 'grabbed' || p.action.type === 'respawn'))) return false; queueHit(projHitter({ owner: -1, x: p.x - Math.sign(o.vx || 1) * 8, y: o.y, vx: o.vx }), p, o.dmg, o.bkb || 0, o.angle, o.kbg === undefined ? 100 : o.kbg, Object.assign(o.set === undefined ? {} : { setKB: o.set }, o.electric ? { electric: true } : {})); return true; },
@@ -4029,10 +4032,10 @@ function drawHudPanel(p, cx, top, wide) {
   const shown = p.hpShown === undefined ? p.hp : p.hpShown, base = top + (small ? 39 : 47);
   const out = !!lineup && p.stocks <= 0, hpLeft = rules.mode === 'stamina' && gameMode === 'versus' ? Math.max(0, Math.ceil(rules.hp - shown)) : -1, txt = out ? 'OUT' : hpLeft >= 0 ? String(hpLeft) : Math.floor(shown) + '%';
   ctx.strokeText(txt, cx + sh, base + sh); ctx.fillStyle = out ? '#8d93b5' : pctColor(hpLeft >= 0 ? shown / rules.hp * 150 : shown); ctx.fillText(txt, cx + sh, base + sh);
-  const n2 = partnerOf(p); if (n2 && !out) { const on = n2.stocks > 0, X = cx + hw - (small ? 20 : 25), Y = top + (small ? 26 : 32); ctx.font = '800 ' + (small ? 15 : 18) + 'px ' + HUD_FACE; ctx.lineWidth = 3; const t2 = on ? Math.floor(n2.hpShown === undefined ? n2.hp : n2.hpShown) + '%' : '-'; ctx.strokeText(t2, X, Y); ctx.fillStyle = on ? pctColor(n2.hp) : '#8d93b5'; ctx.fillText(t2, X, Y); }   // M2-ENG-04
+  const n2 = partnerOf(p); if (n2 && !out) { const on = n2.stocks > 0, X = cx + hw - (small ? 23 : 28), Y = top + ht - 5; ctx.font = '800 ' + (small ? 15 : 18) + 'px ' + HUD_FACE; ctx.lineWidth = 3; const t2 = on ? Math.floor(n2.hpShown === undefined ? n2.hp : n2.hpShown) + '%' : '-'; ctx.strokeText(t2, X, Y); ctx.fillStyle = on ? pctColor(n2.hp) : '#8d93b5'; ctx.fillText(t2, X, Y); }   // M2-ENG-04
   ctx.fillStyle = sideColor(p); if (rules.mode === 'time' && gameMode === 'versus' && !suddenDeathOn) { const n = points(p, rules); ctx.font = '700 14px ' + HUD_FACE; ctx.fillStyle = '#fff'; ctx.fillText((n > 0 ? '+' : '') + n, cx, top + ht - 6); }
-  else if (solo && !solo.M.event) ; else if (p.stocks > 5) { ctx.beginPath(); ctx.arc(cx - 14, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.font = '700 13px ' + HUD_FACE; ctx.fillText('x' + p.stocks, cx + 6, top + ht - 6); }
-  else for (let i = 0; i < Math.max(0, p.stocks); i++) { ctx.beginPath(); ctx.arc(cx - (p.stocks - 1) * 8 + i * 16, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); }
+  else if (solo && !solo.M.event) ; else if (p.stocks > 5) { ctx.beginPath(); ctx.arc(cx - 14 - (n2 ? hw * 0.26 : 0), top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.font = '700 13px ' + HUD_FACE; ctx.fillText('x' + p.stocks, cx + 6 - (n2 ? hw * 0.26 : 0), top + ht - 6); }
+  else for (let i = 0; i < Math.max(0, p.stocks); i++) { ctx.beginPath(); ctx.arc(cx - (n2 ? hw * 0.26 : 0) - (p.stocks - 1) * 8 + i * 16, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
 }
 let goFlash = 0;
@@ -4105,7 +4108,7 @@ function render() {
   drawEffects();
   if (!deep) shownProps().forEach(q => itemIcon(ctx, q.type, q.x, q.y, q.r, scenery.t + matchFrames / 60, INK));
   const wb = wreckingBall(matchFrames); if (wb && !deep) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
-  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'puff') return; if (q.kind === 'needle') { drawNeedle(ctx, q); return; } if (q.kind === 'coins') { drawCoins(ctx, q); return; } if (q.kind === 'hook') { drawHookShot(ctx, q); return; } if (q.kind === 'anchor') { drawAnchor(ctx, q); return; } if (q.kind === 'slug') { drawSlug(ctx, q); return; } if (q.kind === 'spike') { drawSpike(ctx, q); return; } if (q.kind === 'spark') { drawSpark(ctx, q); return; } if (q.kind === 'pixel') { drawProp(ctx, 'pixel', q.x, q.y, q.r, { f: 1 }); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
+  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'puff') return; if (q.kind === 'needle') { drawNeedle(ctx, q); return; } if (q.kind === 'coins') { drawCoins(ctx, q); return; } if (q.kind === 'plane') { drawPlane(ctx, q); return; } if (q.kind === 'hook') { drawHookShot(ctx, q); return; } if (q.kind === 'anchor') { drawAnchor(ctx, q); return; } if (q.kind === 'slug') { drawSlug(ctx, q); return; } if (q.kind === 'spike') { drawSpike(ctx, q); return; } if (q.kind === 'spark') { drawSpark(ctx, q); return; } if (q.kind === 'pixel') { drawProp(ctx, 'pixel', q.x, q.y, q.r, { f: 1 }); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) { drawPuffs(); players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawAura(p); }); }
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawTrail(p); });   // M3-ART-04a: no trails in low quality
   particles.forEach(pt => {
@@ -4321,7 +4324,7 @@ function restartMatch() {
   suddenDeathOn = false; winSide = null;
   suddenDeathMsgT = 0;
   players.forEach(specialStart);
-  if (solo) { solo.S = {}; solo.best = false; solo.M.start(solo.S, soloApi); }
+  if (solo) { solo.S = {}; solo.best = false; solo.M.start(solo.S, soloApi); if (mains !== players) placePartners(); }
 }
 
 let lastTime = 0;
@@ -4519,11 +4522,12 @@ function setLineup(slots, ff) {   // M3-ENG-01 (exact name): makes the players o
   while (inState.length < n) inState.push(mkInState()); inState.length = n;
   if (slots) slots.forEach((q, i) => { setFighter(players[i], q.f); players[i].alt = q.alt; });
   else { setFighter(players[0], settings.p1); setFighter(players[1], settings.p2); const A = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0); players[0].alt = A[0]; players[1].alt = A[1]; }   // M2-COS-01
-  for (let i = 0; i < n; i++) if (players[i].s.partner) { const q = JSON.parse(PLAYER_INIT[players.length]); q.lead = i; q.alt = players[i].alt; setFighter(q, players[i].fighter); players.push(q); }   // M2-ENG-04
+  for (let i = 0; i < n; i++) if (players[i].s.partner || (slots && slots[i].pair)) {   // pair: this slot may become one of two bodies later
+    const q = JSON.parse(PLAYER_INIT[players.length]); q.lead = i; q.alt = players[i].alt; setFighter(q, players[i].fighter); players.push(q); }   // M2-ENG-04
   mains = players.length > n ? players.slice(0, n) : players;
 }
 function placePartners() {   // M2-ENG-04 (exact name): at the start of a match the second bodies stand beside the first
-  players.forEach(q => { if (q.lead === undefined) return; const p = players[q.lead]; q.stocks = p.stocks > 0 ? 1 : 0; q.facing = p.facing; q.x = p.x - 30 * p.facing; q.y = p.y; q.color = p.color; });
+  players.forEach(q => { if (q.lead === undefined) return; const p = players[q.lead]; q.stocks = p.stocks > 0 && p.s.partner ? 1 : 0; q.facing = p.facing; q.x = p.x - 34 * p.facing; q.y = p.y; q.color = p.color; });
 }
 function matchRules() { return cleanRules(Object.assign({}, settings.rules, { items: settings.items || 'off', hazards: settings.hazards === true, teams: settings.teams === true, ff: settings.ff === true }), Object.keys(ITEM_FREQ)); }   // M3-RULE-01 (exact name): the rule set the menus ask for; items, hazards and teams have buttons of their own
 function startMatch(opts = {}) {

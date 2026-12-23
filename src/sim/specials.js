@@ -238,6 +238,36 @@ export const SPECIALS = {
     if (f === 1) p.sp = { again: false }; if (!p.sp) return; const i = p.input || {}; if (f > m.startup && i.attackPressed && Math.abs(i.stickY || 0) < 0.5) p.sp.again = true;
     if (p.sp.again && f >= m.again) { p.attackFrame = 1; p.hitLog = {}; p.hitThisMove = false; p.sp.again = false; }
   } },
+  // ---- Twins (M2-FTR-TWINS) ----
+  // A folded plane: along the floor, or from the air in a shallow dive. Each of the two folds her own.
+  plane: { onFrame(p, f, m, S) {
+    if (!p.onGround) p.vy = Math.min(p.vy, 3.4); if (f !== m.startup + 1) return; const B = m.shot, air = !p.onGround;
+    S.spawnProjectile(p, { x: p.x + p.facing * 26, y: p.y + (air ? -8 : 22), vx: p.facing * B.speed, vy: air ? 2.4 : 0, r: B.r, life: B.life, dmg: Math.round(m.dmg * p.s.power / 0.8), bkb: m.bkb, kbg: m.kbg, angle: m.angle, ground: 'slide', kind: 'plane' }); S.emit('sfx', 'swing', false, p.fighter);
+  }, onLand() { return true; } },
+  // Round and round to the side. With the other one near (m.reach) it carries further and B again climbs more.
+  whirl: { onStart(p) { p.sp = { up: 0 }; if (!p.onGround) p.airOnce = true; }, onFrame(p, f, m, S) {
+    const q = S.partner(p, m.reach), x = p.input ? p.input.stickX || 0 : 0; if (f <= m.startup) { p.vx *= 0.8; if (!p.onGround) p.vy = Math.min(p.vy, 1.4); return; } if (f > m.startup + m.active) { p.vx *= 0.9; return; }
+    p.vx += ((p.facing + x * 0.2) * m.speed * (q ? 1 : 0.7) - p.vx) * 0.25; if (!p.onGround) { p.vy = Math.min(p.vy, q ? 1 : 2.6); if (p.input && p.input.specialPressed && p.sp && p.sp.up < (q ? 4 : 2)) { p.sp.up++; p.vy = q ? -5.6 : -3.8; } } if (f % 8 === 1) S.emit('sfx', 'swing', false, p.fighter);
+  }, onLand() { return true; } },
+  // Down like a stone with both blades under them; whoever is under them is hit, and on the ground they stick for a moment.
+  paperweight: { onFrame(p, f, m) { if (f <= m.startup) { p.vy = Math.min(p.vy, -0.6); p.vx *= 0.8; return; } if (f <= m.startup + m.active) { p.vy = m.drop; p.noGrav = true; p.vx *= 0.9; } } },
+  // He throws her up (variant `up` is what she does), the chain unfolds, she pulls him after her. Without her near him it is a hop (variant `alone`).
+  unfold: { onStart(p, m, S) {
+    const q = p.lead === undefined ? S.partner(p, m.reach) : null; if (!q) { p.variant = 'alone'; return; } S.pull(q, 'uspecial', 'up'); q.sp = { by: p.id }; q.facing = p.facing; p.sp = { n: q.id };
+  }, onFrame(p, f, m, S) {
+    if (p.variant === 'alone') { if (f <= m.startup) { p.vx *= 0.8; if (!p.onGround) p.vy = Math.min(p.vy, 1.5); } if (f === m.startup + 1) { p.vy = -m.hop; p.onGround = false; p.fastFalling = false; } return; }
+    const o = S.body(p.variant === 'up' ? p.sp && p.sp.by : p.sp && p.sp.n), on = !!o && o.attackFrame > 0 && o.attackType === 'uspecial' && (o.variant === 'up') !== (p.variant === 'up'), top = m.startup + m.climb;
+    if (p.variant === 'up') {
+      if (!on) { S.endAttack(p); p.helpless = !p.onGround; return; } p.onGround = false; p.noGrav = true; if (f <= m.startup) { const k = Math.min(1, f / m.startup); p.x = o.x + p.facing * 14; p.y = o.y - 8 - 26 * k; p.vx = p.vy = 0; return; }
+      if (f === m.startup + 1) { p.vy = -m.rise; p.vx = (o.input ? o.input.stickX || 0 : 0) * 3.2; S.emit('sfx', 'jump', p.fighter); } else { p.vy = f <= top ? p.vy * 0.93 : p.vy * 0.5; p.vx *= f <= top ? 1 : 0.6; } return;
+    }
+    if (f <= top) { p.vx *= 0.75; if (!p.onGround) { p.vy *= 0.6; p.noGrav = f > 4; } return; }
+    if (!on) { S.endAttack(p); p.vy = -m.hop; p.onGround = false; p.helpless = true; return; }
+    const dx = o.x - p.x, dy = o.y - 52 - p.y; p.onGround = false; p.noGrav = true; p.fastFalling = false; p.vy = Math.max(-m.tow, dy * 0.32); p.vx = dx * 0.2; if (f === top + 1) S.emit('sfx', 'swing', true, p.fighter);
+    if (dy > -24 || f >= top + m.pull) for (const q of [p, o]) { S.endAttack(q); q.vy = q === p ? -7.5 : -5; q.vx = (p.input ? p.input.stickX || 0 : 0) * 2; q.helpless = true; q.noGrav = false; }
+  }, onEnd(p) { p.noGrav = false; } },
+  // A splash of glue: the hit itself is the move's; this is the puddle.
+  paste: { onFrame(p, f, m, S) { if (!p.onGround) p.vy = Math.min(p.vy, 3); if (f !== m.startup + 1) return; S.emit('fx', 'shock', p.x + p.facing * 14, p.y + 40, { dur: 16, color: '#fff6d8', r: 58 }); S.emit('particles', p.x + p.facing * 24, p.y + 20, 14, p.facing, ['#ffffff', '#fff6d8', '#e9dfba']); S.emit('sfx', 'land', p.fighter); }, onLand() { return true; } },
   // ---- Mimic (M2-FTR-MIMIC) ----
   // Breathes in: whoever is near in front of the open lid is drawn to it (S.suck), and whoever touches it is inside (variant `got`). Then down swallows (`gulp`: S.copy = the neutral B is his), A or B spits out (`spit`).
   inhale: { onFrame(p, f, m, S) {

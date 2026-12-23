@@ -25,6 +25,7 @@ export const ADVENTURE = [
   { id: 'b7', from: ['b4'], at: [67, 14], name: 'Slippery', words: 'Somebody on eight wheels wants a word with you', stage: 'fountain', foes: [advFoe('slick', 6)], stocks: 3, foeStocks: 2, par: 90 },
   { id: 'b8', from: ['b5', 'b6'], at: [91, 80], name: 'Adrift', words: 'The ground leaves every twenty seconds. Be on the next piece', stage: 'isles', foes: [advFoe('zip', 5)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
   { id: 'b9', from: ['b2'], at: [11, 84], name: 'Point taken', words: 'A pole as long as he is, and he wants you close', stage: 'battlefield', foes: [advFoe('lancer', 5)], stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'b10', from: ['b5'], at: [50, 90], name: 'Cut from one sheet', words: 'Two of them, and they count as one. Mind the scissors', stage: 'fountain', foes: [advFoe('twins', 6)], stocks: 3, foeStocks: 2, par: 90 },
   { id: 'c1', from: ['b6'], at: [11, 62], name: 'Red ink', words: 'The lava rises: last a minute against two', stage: 'lavatemple', foes: [advFoe('brick', 4), advFoe('puff', 4)], hazards: true, lava: 1.5, goal: 'survive', time: 60, stocks: 2, par: 70 },
   { id: 'c2', from: ['c1'], at: [30, 26], name: 'Special delivery', words: 'Ogre has the train to himself', stage: 'traintop', foes: [advFoe('ogre', 7)], stocks: 3, foeStocks: 2, par: 90 },
   { id: 'c3', from: ['c1'], at: [38, 80], name: 'Bold print', words: 'Everybody starts at 120 %', stage: 'fd', foes: [advFoe('zip', 7), advFoe('stick', 7)], hp: 120, foeHp: 120, stocks: 3, par: 40 },
