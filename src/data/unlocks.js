@@ -4,7 +4,8 @@ export const UNLOCKS = [
   { id: 'slick', kind: 'fighter', name: 'Slick', hint: 'Beat him on the second page of Adventure', any: [['adv', 'b7', 1]] },
   { id: 'echo', kind: 'fighter', name: 'Echo', hint: 'Somewhere on the map of Adventure+, or after 100 versus matches as Stick', any: [['advp', 'x1', 1], ['played', 'stick', 100]] },
   { id: 'glitch', kind: 'fighter', name: 'Glitch', hint: 'Behind the very last fight of Adventure+, or after the Target Test with 9 fighters', any: [['advp', 'x2', 1], ['done', 'targets', 9]] },
-  { id: 'page', kind: 'stage', name: 'The Blank Page', hint: 'Break the pencil in Adventure', any: [['adv', 'c6', 1]] },
+  { id: 'page', kind: 'stage', name: 'The Blank Page', hint: 'Win "Crowded page" in Adventure', any: [['adv', 'c4', 1]] },
+  { id: 'mainframe', kind: 'stage', name: 'Mainframe', hint: 'Shut CPU down in Adventure', any: [['adv', 'c6', 1]] },
   { id: 'isles', kind: 'stage', name: 'Floating Isles', hint: 'Win "Adrift" in Adventure', any: [['adv', 'b8', 1]] },
   { id: 'paper', kind: 'hat', name: 'Paper hat', hint: 'Win "The big eraser" in Adventure', any: [['adv', 'a6', 1]] },
   { id: 'party', kind: 'hat', name: 'Party hat', hint: 'Play 5 matches', any: [['played', 'all', 5]] },
@@ -17,6 +18,6 @@ export const UNLOCKS = [
   { id: 'top', kind: 'hat', name: 'Top hat', hint: 'Win a tournament yourself', any: [['cups', 'all', 1]] },
   { id: 'pencil', kind: 'hat', name: 'Pencil behind the ear', hint: 'Clear Classic with any fighter', any: [['tour', 'all', 1]] },
   { id: 'goldstar', kind: 'hat', name: 'Gold star', hint: 'Collect 40 stars in Adventure', any: [['stars', 'adv', 40]] },
-  { id: 'laurel', kind: 'hat', name: 'Laurel wreath', hint: 'Break the pencil in Adventure+', any: [['advp', 'c6', 1]] },
+  { id: 'laurel', kind: 'hat', name: 'Laurel wreath', hint: 'Shut CPU down in Adventure+', any: [['advp', 'c6', 1]] },
   { id: 'crown', kind: 'hat', name: 'Crown', hint: 'Beat the first one who waits for you', any: [['open', 'echo', 1]] },
 ];
