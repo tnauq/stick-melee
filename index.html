@@ -59,9 +59,9 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 #menu button.name.sel, #menu button.name:focus-visible { background: var(--sun); } #m-players, #m-lvl { white-space: nowrap; }
 .t-card button:not(.name) { min-width: 0; font-size: 15px; padding: 7px 16px; }
 #menu #m-stage { min-width: 300px; font-size: 20px; font-weight: 800; padding: 9px 26px; }
-#wipe { position: absolute; z-index: 60; inset: -10% -40%; pointer-events: none; visibility: hidden; background: var(--ink); border-left: 14px solid var(--p2); box-shadow: -8px 0 0 var(--ink), -20px 0 0 var(--p1); }   /* M3-UI-12: between two screens, never in the way of a tap */
-#wipe.go { animation: wipe 0.2s cubic-bezier(0.45, 0, 0.7, 0.4); } @keyframes wipe { from { visibility: visible; transform: translateX(-2%) skewX(-8deg); } to { visibility: visible; transform: translateX(125%) skewX(-8deg); } }
-@media (prefers-reduced-motion: reduce) { #wipe.go, #menu .m-list button { animation: none; } #menu .m-list button { transition: none; } }
+#wipe { position: fixed; z-index: 60; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; } #wipe::before { content: ''; position: absolute; inset: -10% -40%; background: var(--ink); border-left: 14px solid var(--p2); box-shadow: -8px 0 0 var(--ink), -20px 0 0 var(--p1); }   /* M3-UI-12: between two screens, never in the way of a tap */
+#wipe.go::before { animation: wipe 0.2s cubic-bezier(0.45, 0, 0.7, 0.4); } @keyframes wipe { from { visibility: visible; transform: translateX(-2%) skewX(-8deg); } to { visibility: visible; transform: translateX(125%) skewX(-8deg); } }
+@media (prefers-reduced-motion: reduce) { #wipe.go::before, #menu .m-list button { animation: none; } #menu .m-list button { transition: none; } }
 @media (max-width: 720px) and (min-height: 521px) {   /* phone held upright: logo, fighters, cards, stage, list */
   #menu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr) auto auto; gap: 10px; padding: max(14px, env(safe-area-inset-top, 0px)) 16px max(14px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(8, 10, 28, 0.7) 0, rgba(8, 10, 28, 0) 22%, rgba(8, 10, 28, 0) 38%, rgba(8, 10, 28, 0.93) 62%); }
   .m-side, .m-right { display: contents; } .m-side::before { display: none; } .logo { grid-row: 1; justify-self: center; width: min(86vw, 360px); } #t-ring { grid-row: 2; } .t-mid { grid-row: 3; gap: 12px; }
