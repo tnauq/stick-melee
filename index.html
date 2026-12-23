@@ -250,7 +250,8 @@ import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES } from './src/data/songs.js';
 import { cuesFor, CUES } from './src/audio/cues.js';
-import { playCue, makeStudio, bandStep, bakeList, hasTrack, stabOf } from './src/audio/desk.js';
+import { onShelf, shelve, takeSound, soundsFor, playCue, makeStudio, songStep, hasTrack, stabOf } from './src/audio/desk.js';
+import { openOven } from './src/audio/oven.js';
 import { voiceOf } from './src/data/voices.js';
 import { CALL_GAP, callFor } from './src/data/calls.js';
 import { TRAINING_PCTS, TRAINING_SPEEDS, TRAINING_RECOVER, TRAINING_OOS, TRAINING_DI, TRAINING_TECH } from './src/data/training.js';
@@ -2517,8 +2518,8 @@ function cpuTarget(c) {   // M3-ENG-01 (exact name): whom a CPU goes for in a li
 }
 // M2-ENG-01o: CPU_TECHCHASE .. LEDGE_PUNISH_X live in src/data/cpu-dice.js
 
-// Sound (WebAudio; silently does nothing where it isn't available). Every sample is computed by src/audio (dsp.js, samples.js), src/audio/desk.js plays it; here is what the game asks for.
-// Music: src/data/tracks.js holds the scores, src/audio/band.js the arrangement. settings.music (0 Off / 1 Low / 2 High) is separate from settings.sound (SFX). MUSIC.tick() runs from update(), so music only
+// Sound (WebAudio; silently does nothing where it isn't available). Every sound is computed by src/audio (kit.js lists them), src/audio/desk.js plays it; here is what the game asks for.
+// Music: src/data/tracks.js holds the scores, src/audio/song.js arranges them. settings.music (0 Off / 1 Low / 2 High) is separate from settings.sound (SFX). MUSIC.tick() runs from update(), so music only
 // advances while a match is playing: a pause fades it out, game over and the title stop it within the 0.2 s look-ahead.
 // M2-ENG-01l: MUSIC_VOLS and MUSIC_NAMES live in src/data/songs.js
 const AUDIO = (() => {
@@ -2540,15 +2541,20 @@ const AUDIO = (() => {
   }
   return { ctx, buses };
 })();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
-const BAKERY = { list: [], on: false, alive: false,   // samples are computed ahead, one at a time in quiet moments, so that a match never waits for them; what is missing when it is needed is baked on the spot
-  want(track) { if (typeof window === 'undefined' || !(window.AudioContext || window.webkitAudioContext)) return; const L = bakeList(track); this.list = track === undefined ? this.list.concat(L) : L.concat(this.list); if (!this.on) { this.on = true; setTimeout(() => this.next(), 30); } },
-  next() { this.alive = true; const f = this.list.shift(); if (f) f(); if (this.list.length) setTimeout(() => this.next(), matchState === 'playing' && countdown <= 0 ? 70 : 24); else this.on = false; } };
+const BAKERY = {   // sounds are computed ahead, in a worker (src/audio/oven.js) or, where there is none, one at a time in quiet moments; an effect that is missing when it is needed is baked on the spot, a note of the music is left out
+  ask: undefined, list: [], on: false,
+  want(track) {   // track = the sounds of that music; nothing = those of the effects
+    if (typeof window === 'undefined' || !(window.AudioContext || window.webkitAudioContext)) return; const L = soundsFor(track).filter(n => !onShelf(n)); if (!L.length) return;
+    if (this.ask === undefined) this.ask = openOven((name, sound) => { if (name) shelve(name, sound); else { this.ask = null; this.run(); } }); this.list = L.concat(this.list.filter(n => !onShelf(n) && !L.includes(n))); if (this.ask) this.ask(L); else this.run();
+  },
+  run() { if (!this.on && this.list.length) { this.on = true; setTimeout(() => this.next(), 30); } },
+  next() { const n = this.list.shift(); if (n && !onShelf(n)) takeSound(n); if (this.list.length) setTimeout(() => this.next(), matchState === 'playing' && countdown <= 0 ? 70 : 24); else this.on = false; } };
 function musicHeat(still) {   // M3-AUD-05 (exact name): 2 = the end is near (somebody's last stock, the last 30 s, sudden death): the hard drums and 6 bpm more; 0 = nobody has hit anybody for 8 s: strings, light drums; 1 = a fight
   if (matchState !== 'playing' || gameMode === 'training' || countdown > 0) return 1; const live = players.filter(p => p.stocks > 0 && !slotOf(p).idle && !slotOf(p).wire);
   if (suddenDeathOn || (rules.time > 0 && rules.time * 3600 - matchFrames <= 1800) || (rules.stocks > 1 && live.some(p => p.stocks === 1))) return 2; return still > 480 ? 0 : 1;
 }
 const MUSIC = (() => {
-  let ac = null, out = null, key = null, step = 0, nextT = 0, duckT = 0, studio = null, old = null, heat = 1, still = 0, waits = 0;
+  let ac = null, out = null, key = null, step = 0, nextT = 0, duckT = 0, studio = null, old = null, heat = 1, still = 0, waits = 0, first = null, lull = false;
   function ensure() {
     if (!MUSIC_VOLS[settings.music]) return null;
     if (!ac) { ac = AUDIO.ctx(); if (!ac) return null; out = ac.createGain(); out.connect(AUDIO.buses.music); }
@@ -2559,16 +2565,16 @@ const MUSIC = (() => {
   const leave = sec => { if (studio) { if (old) old.s.mix.disconnect(); studio.fade(sec); old = { s: studio, t: ac.currentTime + sec + 0.1 }; studio = null; } };
   return {
     unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
-    start(track) { leave(0.4); key = hasTrack(track) ? track : 'battlefield'; step = 0; nextT = 0; heat = 1; still = 0; waits = 0; if (MUSIC_VOLS[settings.music]) BAKERY.want(key); },
+    start(track) { leave(0.4); key = hasTrack(track) ? track : 'battlefield'; step = 0; nextT = 0; heat = 1; still = 0; waits = 0; first = null; lull = false; if (MUSIC_VOLS[settings.music]) BAKERY.want(key); },
     playing: () => key, heat: () => heat, stir() { still = 0; },   // stir: somebody was hit
     hush() { leave(0.25); step -= step % 16; nextT = 0; },   // a pause: fade out, go on later from the start of the bar
     tick() {
       if (duckT > 0) duckT--; still++;
       if (!key) return; const a = ensure(); if (!a) return; if (old && a.currentTime > old.t) { old.s.mix.disconnect(); old = null; }
-      if (step === 0 && BAKERY.alive && BAKERY.list.length > 8 && ++waits < 90) return;   // the first bar waits for its instruments, 1.5 s at most
+      if (step === 0 && BAKERY.ask && ++waits < 150) { if (!first) first = soundsFor(key).slice(0, 14); if (!first.every(onShelf)) return; }   // the first bar waits for its instruments, 2.5 s at most
       if (!studio) studio = makeStudio(a, out);
       if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
-      while (nextT < a.currentTime + 0.2) { if (step % 16 === 0) heat = musicHeat(still); nextT += bandStep(studio, key, step, nextT, heat); step++; }
+      while (nextT < a.currentTime + 0.2) { if (step % 16 === 0) heat = musicHeat(still); const q = songStep(studio, key, step, nextT, heat, !!BAKERY.ask, lull); nextT += q.sec; step = q.next; lull = q.lull; }   // the match leads the track: songs.next
     },
     sting() { const a = ensure(); if (!a) return; duckT = 60; playCue(a, out, stabOf(key)); },   // a knock-out: the orchestra, in the key of the track, over the music at 40 %
   };

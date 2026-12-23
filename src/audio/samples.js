@@ -54,38 +54,21 @@ export const SAMPLES = {
   boomlow: () => mono(43, [{ w: 'sine', f: [150, 27], s: 0.5, h: 0.1, d: 1.2, drive: 3 }, { w: 'noise', lp: [420, 60], d: 0.9, drive: 2, g: 0.8 }]),
   blast: () => roomy(44, { time: 2.4, size: 1.3, wet: 0.3, more: 1.1 }, [{ w: 'noise', lp: [9000, 260], s: 0.8, d: 1, drive: 2.5 }, { w: 'noise', bp: [2600, 500], q: 0.6, d: 0.14, drive: 4 }, { w: 'noise', bp: 1500, q: 1, at: 0.12, d: 0.8, am: [38, 1, 1], g: 0.4 }]),
   orch: () => stab(45, 1.1892), orchmaj: () => stab(45, 1.2599),   // the orchestra stab of the 80s on A (110 Hz), minor and major
-  // ---- drums
-  kick: () => mono(50, [{ w: 'noise', hp: 3000, d: 0.007, g: 0.5 }, { w: 'tri', f: [520, 150], s: 0.02, d: 0.035, g: 0.6 }, { w: 'sine', f: [190, 49], s: 0.06, h: 0.03, d: 0.22, drive: 2 }]),
-  hardkick: () => { const x = bakeLayers([{ w: 'sine', f: [1700, 49], s: 0.07, h: 0.07, d: 0.22, drive: 5 }, { w: 'noise', hp: 2500, d: 0.01, g: 0.6 }, { w: 'tri', f: [900, 200], s: 0.02, d: 0.05, drive: 4, g: 0.6 }, { w: 'sine', f: [330, 98], s: 0.05, at: 0.004, h: 0.05, d: 0.16, drive: 5, g: 0.35 }], 51); for (let i = 0; i < x.length; i++) x[i] = Math.tanh(x[i] * 1.8); return toPeak(x, 0.95); },   // hardstyle: a knock, then a distorted tail at 49 Hz (G1)
-  snare: () => roomy(52, { time: 1.6, size: 1.1, damp: 0.2, wet: 0.45, gate: 0.2, more: 0.2 }, [{ w: 'tri', f: [290, 185], s: 0.03, d: 0.11, drive: 1.6 }, { w: 'noise', hp: 1100, d: 0.17, drive: 1.6, g: 0.8 }, { w: 'noise', bp: 4600, d: 0.08, g: 0.6 }]),   // with the gated room of the 80s
-  clap: () => roomy(53, { time: 1.1, size: 0.8, wet: 0.3, gate: 0.18, more: 0.2 }, [0, 0.011, 0.021].map((at, i) => ({ w: 'noise', bp: 1500, q: 0.9, at, d: i < 2 ? 0.018 : 0.17, drive: 2 }))),
-  hat: () => mono(54, [{ w: 'noise', hp: 8200, d: 0.04 }, { w: 'metal', f: 4100, d: 0.035, g: 0.35 }]),
-  ohat: () => mono(55, [{ w: 'noise', hp: 7600, d: 0.3 }, { w: 'metal', f: 3900, d: 0.25, g: 0.35 }]),
-  ride: () => mono(56, [{ w: 'metal', f: 2900, d: 0.7 }, { w: 'noise', hp: 9000, d: 0.35, g: 0.4 }]),
-  crash: () => roomy(57, { time: 2, size: 1, wet: 0.2, damp: 0.1, more: 0.4 }, [{ w: 'noise', hp: [2600, 5200], d: 1.9 }, { w: 'metal', f: 2450, d: 1.2, g: 0.3 }, { w: 'noise', bp: 3800, d: 0.1, g: 0.6 }]),
-  swell: () => backwards(roomy(58, { time: 2, size: 1, wet: 0.2, damp: 0.1, more: 0 }, [{ w: 'noise', hp: [2200, 6000], d: 1.9 }, { w: 'metal', f: 2300, d: 1.4, g: 0.3 }])),
-  tom: () => mono(59, [{ w: 'sine', f: [230, 98], s: 0.09, d: 0.36, drive: 1.8 }, { w: 'noise', bp: 1500, d: 0.03, g: 0.5 }]),
+  // ---- drums of the orchestra (the others are in src/audio/drums.js)
   timp: () => roomy(60, { time: 2, size: 1.3, wet: 0.22, more: 0.8 }, [[1, 1], [1.5, 0.6], [1.99, 0.45], [2.44, 0.3]].map(([k, g]) => ({ w: 'sine', f: [98 * k * 1.04, 98 * k], s: 0.06, d: 1.3 / k, g })).concat([{ w: 'noise', lp: [1500, 200], d: 0.06, g: 0.7 }])),   // tuned to G2 (98 Hz)
   taiko: () => roomy(61, { time: 1.4, size: 1.3, wet: 0.25, more: 0.6 }, [{ w: 'sine', f: [125, 58], s: 0.07, h: 0.02, d: 0.5, drive: 2.2 }, { w: 'noise', lp: [1700, 260], d: 0.07, drive: 1.5 }, { w: 'tri', f: [260, 120], d: 0.06, g: 0.4 }]),
-  clank: () => roomy(62, { time: 1.2, size: 0.9, wet: 0.25, more: 0.5 }, [{ w: 'metal', f: 620, d: 0.4 }, { w: 'metal', f: 1370, d: 0.22, g: 0.6 }, { w: 'noise', bp: 2600, d: 0.03, drive: 3 }]),   // a hammer on a girder
-  riser: () => backwards(toPeak(inRoom(bakeLayers([{ w: 'noise', bp: [8200, 420], q: 1.1, s: 5, d: 3.6 }, { w: 'saw', f: [880, 220], s: 5, d: 3.4, lp: [5200, 500], g: 0.35 }], 63), { time: 1, wet: 0.2 }), 0.95)),
-  impact: () => roomy(64, { time: 2.8, size: 1.5, wet: 0.35, more: 1.4 }, [{ w: 'sine', f: [140, 32], s: 0.25, h: 0.1, d: 0.9, drive: 3 }, { w: 'noise', lp: [5000, 300], d: 0.5, drive: 2, g: 0.8 }]),
 };
 // ---- tones: loops at pitches four semitones apart; the player picks the nearest and corrects the rest by speed
 const near = (f, c, w) => { const x = Math.log2(f / c) / w; return Math.exp(-x * x); };
-const saws = (roll, top) => (k, f) => Math.pow(k, -roll) / Math.sqrt(1 + Math.pow(f / top, 4));
 const TONES = {
   strings: { from: 40, to: 88, amp: (k, f) => Math.pow(k, -0.85) * (0.35 + near(f, 290, 0.6) + 0.8 * near(f, 1050, 0.7) + 0.95 * near(f, 3000, 0.7)) / Math.sqrt(1 + Math.pow(f / 8500, 4)), o: { smear: 24 } },   // a section of players: every overtone blurred, the wooden body around 300, 1000 and 2700 Hz
   choir: { from: 48, to: 76, amp: (k, f) => Math.pow(k, -0.9) * (0.06 + near(f, 760, 0.32) + 0.6 * near(f, 1180, 0.25) + 0.3 * near(f, 2850, 0.2) + 0.16 * near(f, 3700, 0.2)), o: { smear: 32 } },   // "aah"
-  saw: { from: 48, to: 92, amp: saws(1, 9500), o: { voices: [-25, -15, -7, 0, 7, 16, 26], size: 32768, wide: 0.45 } },   // the supersaw of trance and hardstyle
+  pad: { from: 48, to: 84, amp: (k, f) => Math.pow(k, -1.05) / Math.sqrt(1 + Math.pow(f / 5200, 4)), o: { voices: [-19, -11, -4, 3, 10, 18], size: 32768, wide: 0.9 } },
   brass: { from: 44, to: 80, amp: (k, f) => Math.pow(k, -0.55) * (0.4 + near(f, 620, 0.9)) / Math.sqrt(1 + Math.pow(f / 3800, 4)), o: { voices: [-7, 0, 6], size: 32768, wide: 0.6 } },
-  bass: { from: 26, to: 54, amp: (k, f) => (k === 1 ? 1.5 : 1) * Math.pow(k, -0.9) / Math.sqrt(1 + Math.pow(f / 1500, 4)), o: { voices: [0, 6], size: 32768, wide: 0.15 } },
-  offbass: { from: 26, to: 50, amp: (k, f) => Math.pow(k, -0.45) * (0.6 + near(f, 260, 0.8)) / Math.sqrt(1 + Math.pow(f / 1100, 6)), o: { voices: [-5, 0, 7], size: 32768, wide: 0.1 } },   // the hard, hollow bass between two kicks
 };
 const PLUCKS = {   // one-shots at several pitches: overtones that die one after the other
   harp: { from: 48, to: 88, list: [1, 2, 3, 4, 5, 6, 8].map(k => [k, Math.pow(k, -1.3), 1.5 / (0.6 + k * 0.4)]), tap: 0.12 },
   bells: { from: 60, to: 92, list: [[1, 1, 1.6], [2.76, 0.45, 0.8], [5.4, 0.25, 0.4], [8.93, 0.1, 0.2]], tap: 0.06 },
-  organ: { from: 48, to: 84, list: [[0.5, 0.4, 0.3], [1, 1, 0.32], [2, 0.7, 0.3], [3, 0.45, 0.26], [4, 0.35, 0.2], [6, 0.2, 0.16]], tap: 0.05 },
 };
 export const STEP_NOTES = 4;
 export const hzOf = n => 440 * Math.pow(2, (n - 69) / 12);
