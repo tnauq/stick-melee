@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: af0e986 (base 31b0448, rebased over c466c3f and the owner landings bd53c0e / 927078f / 3f5d5c7)   Review time: 2026-12-23T02:58:00-06:00   Run: spec
+Reviewed commit: 5acf8af   Review time: 2026-12-23T03:45:00-06:00   Run: verify
 Last spec run: 31b0448
-Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 8945 lines, script parses, tests pass)
-Tests: 1133/1133 (node tests/sim.js at af0e986, after promoting sections 413 and 409); TODO 0/14 pass, all TODO-FAIL as they must
+Health: OK (node tests/sim.js clean; check.sh not completed in 2 min timeout, tests run separately; c042387 index.html still large, only apply-edits touched it)
+Tests: 1133/1133 (node tests/sim.js at 5acf8af, section 445 promoted); TODO 0/13 pass
 Roadmap (STATE.md + this run): M0 50/50, M1 129/129, M2 58/87, M3 40/64, M4 5/34, M5 2/18, P 0/10 (M3-REP-05 stays open: parts e / f left)
 DEV_RULES violations since 4429c39: none. Commits: apply-edits 4d255b1 (M3-REP-05d) and its `edits:` / `state:` commits, implementer submissions 56fefd3 / ad831e8 / 5209be3 / e85902c (edits/ and proposals/ files only), [MANUAL] owner commits b5a865b / b239c3a / 683ef21 / 612c6c4 / d0c0b38 / cc15884 / ab91cf3 / 6a7010a (index.html 8945 lines with src/, no shrink). "Other commits": none.
 M2-ENG-01an landed during this run (c466c3f, edits/M2-ENG-01an-2.md) and is verified below.
@@ -17,14 +17,14 @@ Seams (diff a3e4c31..31b0448 read as one change: owner landings (touch controls,
 | edits/rejected/20261223-074226-M3-REP-05d-2.md | evidence: spec conflict | the spec said "extend the SAVESTATE_KEYS import line", but section 381 (M2-ENG-01al) requires SAVESTATE_KEYS on its own import line; -3 used a separate line and passed |
 | edits/rejected/20261223-073304-M2-ENG-01an.md | evidence: spec bug | the import went right under `<script type="module">`, above the exact.js import (M4-DET-04 page=false), as the spec said; resubmitted as edits/M2-ENG-01an-2.md (pending); every such block fixed (header) |
 | 236 M2-ENG-01an (Lucas) | VERIFIED -> DONE c466c3f | diff = the spec (STUCK appended to cpu-dice.js, a second import line below the cpu-dice one, the declaration replaced by a comment); section 409 TODO-PASS at af0e986, promoted; pass-order line dropped |
-| 241 M4-DET-03c (Benjamin) | still open, now After: none | section 445 TODO-FAIL; SEARCH texts once each |
+| 241 M4-DET-03c (Benjamin) | VERIFIED c042387 | section 445 promoted to check(); diff = the 4 spec edits, no test-only code; tests 1133/1133 |
 | 233 M4-DET-07a (Benjamin, After 241) | still open | section 383 TODO-FAIL |
 | 224 / 228 (Lucas: M2-ENG-01ai / aj) | still open | sections 374 / 375 TODO-FAIL at af0e986 |
 | Draft proposals/M2-STG-07d-2.md | REJECTED -> proposals/rejected/20261223-025400-M2-STG-07d-2.md | the phase flip only reverses the 40-unit drift, the cars never change order; the full design (swapX, numbers at 0 / 1380 / 1439 / 1440 / 1500 / 2999) is written in the rejection for M2-STG-07d-3 |
 | Backlog 242-245, 235, 237, 232, 220, 204, 206 | still [READY] (10) | TODO-FAIL at 31b0448; every SEARCH text once (index.html + src/); import blocks fixed |
 
 ## Changes for the next implementation pass (do in order)
-Lanes: Benjamin = 241 (M4-DET-03c, After: none) -> 233 (M4-DET-07a, After: M4-DET-03c); Lucas = 224 (M2-ENG-01ai), 228 (M2-ENG-01aj), each After: none (224 edits fx.js below BLOOD_COLORS and two index.html declarations, 228 actions.js and two declarations: no shared line; both add an import line below the exact.js import line: send them in two different runs, or the second edit's SEARCH (the exact.js line) still matches but its REPLACE must keep the first one's new line, so copy the chunk as it is then); Harper = drafting (see "Next for Harper to draft": M2-STG-07d-3 first). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
+Lanes: Benjamin = 233 (M4-DET-07a, After: none; 241 DONE c042387); Lucas = 224 (M2-ENG-01ai), 228 (M2-ENG-01aj), each After: none (224 edits fx.js below BLOOD_COLORS and two index.html declarations, 228 actions.js and two declarations: no shared line; both add an import line below the exact.js import line: send them in two different runs, or the second edit's SEARCH (the exact.js line) still matches but its REPLACE must keep the first one's new line, so copy the chunk as it is then); Harper = drafting (see "Next for Harper to draft": M2-STG-07d-3 first). Items with `After: none` may be drafted in parallel; Grok (coordinator) creates every edits/ and proposals/ file, one at a time. Daily cap 16 (owner decision 35).
 Base: af0e986 (re-checked at spec run 31b0448 after the owner landings: every SEARCH text of the open and [READY] items occurs once; earlier: a3e4c31, items 240 / 241 / 233 / 236 / 224 / 228 and of [READY] 235 / 237 / 232 / 220 / 204 / 206 / 242-245 was checked with `grep -cF` at a3e4c31: each occurs once in its file, or it quotes text an earlier item of its chain writes).
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped

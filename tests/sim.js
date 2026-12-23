@@ -11382,7 +11382,7 @@ function hitsOf(f, mv, o = {}) {
       bend(); g.opt('restore')(snap); o.snap = [JSON.stringify(g.opt('rules')) === r0, g.opt('winSide') === null, !!snap.rules && snap.rules.sudden === false && snap.winSide === null];
       const v = g.players; v[0].hp = v[1].hp = 0; steps(g, 30); o.versusRing = tryVal(() => { const s = g.opt('snapshotRing()'); steps(g, 3); g.opt('restoreFrom(' + s + ')'); return g.opt('solo') === null && Number.isFinite(g.players[0].x); }); }
     return o; });
-  todo('M4-DET-03c: snapshotRing() / restoreFrom(i) carry solo.S (a copy: a multi-man KO count changed after the snapshot comes back, twice) and rules / winSide; snapshot() / restore(S) carry rules and winSide too (S.rules, S.winSide); solo.S through snapshot() keeps working; a versus match (solo null) still rings and restores',
+  check('M4-DET-03c: snapshotRing() / restoreFrom(i) carry solo.S (a copy: a multi-man KO count changed after the snapshot comes back, twice) and rules / winSide; snapshot() / restore(S) carry rules and winSide too (S.rules, S.winSide); solo.S through snapshot() keeps working; a versus match (solo null) still rings and restores',
     !!R && R.solo.moved && R.solo.back1 && R.solo.back2 && R.solo.viaSnap && R.ring.every(Boolean) && R.snap.every(Boolean) && R.versusRing === true, JSON.stringify(R));
 }
 
