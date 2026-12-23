@@ -20,5 +20,5 @@ export const attacks = {
   usmash: { startup: 6, active: 4, recovery: 14, dmg: 15, bkb: 32, kbg: 97, angle: 85, chargeFrame: 4 },
   uair: { autocancel: 10, startup: 4, active: 3, recovery: 10, dmg: 11, bkb: 0, kbg: 100, angle: 85 },
   dashatk: { startup: 5, active: 3, recovery: 12, dmg: 9, bkb: 30, kbg: 60, angle: 45 },
-  cargo:    { startup: 12, active: 1, recovery: 26, dmg: 0, bkb: 0, kbg: 0, angle: 361, special: 'cargo', kitOnly: true },   // M2-FTR-GOLEM: somebody in hand; only a kit whose throw has `into: 'cargo'` gets here (kitOnly = a move only some kits have, which bring its numbers and circles)
+  cargo:    { startup: 12, active: 1, recovery: 26, dmg: 0, bkb: 0, kbg: 0, angle: 361, special: 'cargo' },   // M2-FTR-GOLEM: somebody in hand; only a kit whose throw has `into: 'cargo'` gets here
 };

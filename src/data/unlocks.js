@@ -4,6 +4,7 @@ export const UNLOCKS = [
   { id: 'golem', kind: 'fighter', name: 'Golem', hint: 'Win "Between a rock" on the first page of Adventure', any: [['adv', 'a7', 1]] },
   { id: 'slick', kind: 'fighter', name: 'Slick', hint: 'Beat him on the second page of Adventure', any: [['adv', 'b7', 1]] },
   { id: 'lancer', kind: 'fighter', name: 'Lancer', hint: 'Win "Point taken" on the second page of Adventure', any: [['adv', 'b9', 1]] },
+  { id: 'shade', kind: 'fighter', name: 'Shade', hint: 'Win "Under the hat" on the last page of Adventure', any: [['adv', 'c8', 1]] },
   { id: 'echo', kind: 'fighter', name: 'Echo', hint: 'Somewhere on the map of Adventure+, or after 100 versus matches as Stick', any: [['advp', 'x1', 1], ['played', 'stick', 100]] },
   { id: 'glitch', kind: 'fighter', name: 'Glitch', hint: 'Behind the very last fight of Adventure+, or after the Target Test with 9 fighters', any: [['advp', 'x2', 1], ['done', 'targets', 9]] },
   { id: 'page', kind: 'stage', name: 'The Blank Page', hint: 'Win "Crowded page" in Adventure', any: [['adv', 'c4', 1]] },

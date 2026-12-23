@@ -76,7 +76,7 @@ export function kitErrors(key, s, ref) {
     if (!m.hitboxes.length && !m.special) bad(at('hitboxes'), 'the move has no hitbox (only a move with a `special`, like a throw, may have none)');
     m.hitboxes.forEach((h, i) => {
       const w = f => at(`hitboxes[${i}]${f ? '.' + f : ''}`);
-      if (!['hand', 'foot', 'foot2', 'head', 'body', 'weapon'].includes(h.joint)) bad(w('joint'), `unknown joint ${h.joint}`); if (h.joint === 'weapon' && (!s.weapon || !(h.at >= 0 && h.at <= 1))) bad(w('at'), 'a weapon circle needs a kit `weapon` and at = 0-1 (hilt to tip)');
+      if (!['hand', 'foot', 'foot2', 'head', 'body', 'weapon', 'tip'].includes(h.joint)) bad(w('joint'), `unknown joint ${h.joint}`); if (h.joint === 'weapon' && (!s.weapon || !(h.at >= 0 && h.at <= 1))) bad(w('at'), 'a weapon circle needs a kit `weapon` and at = 0-1 (hilt to tip)');
       if ((h.joint !== 'weapon' || h.dx !== undefined || h.dy !== undefined) && (!num(h.dx) || !num(h.dy))) bad(w(), 'dx and dy are required');
       if (!num(h.r) || h.r < 2 || h.r > 80) bad(w('r'), `radius must be 2-80, is ${h.r}`);
       if (h.angle !== undefined && !angle(h.angle)) bad(w('angle'), `must be 0-360 or 361, is ${h.angle}`);

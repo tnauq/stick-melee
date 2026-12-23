@@ -101,6 +101,7 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 | Slick | 100 | Slides everywhere, floats | 1x | A cap with a long brim, curls, roller skates |
 | Lancer | 95 | Medium, falls fast | 1x | Plumed helmet, breastplate, a pole with two blades |
 | Golem | 114 (hard to launch) | Slow, long first step, falls fast | 1x | A heap of rock with moss on it, a very small head and a sprout |
+| Shade | 90 | Fast, falls fast | 0.94x | A wide straw hat, a wrapped face, a cloak of straw |
 
 **Specials**
 
@@ -116,6 +117,7 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 | Slick | **Spark ball**: a slow ball of sparks that bounces once | **Missile**: hold B to charge, let go to fly; one in eight misfires and goes off twice as hard | **Jump punch**: straight up; right next to somebody its first frame hits like a truck, the rest hardly at all | **Spin**: whirls through people; tap B to rise |
 | Lancer | **Charged slam**: hold to charge; let go at full charge and it lands at once, like a falling tree | **Relay**: press B again for up to 4 blows with one end after the other, the stick aims them | **Pole vault**: plants the pole and flies off it, up to 45 degrees to either side | **Parry**: turns a hit back on the attacker, 1.5 times as hard; a shorter moment than Blade's |
 | Golem | **Wind-up**: winds up a punch; shield keeps it for later, B lets it go | **Headstone**: hammers whoever stands into the floor, whoever flies straight down | **Whirl**: goes far to the side and hardly up | **Tremor**: slaps the ground as often as B is pressed; everybody standing near hops |
+| Shade | **Needles**: hold to collect up to six, let go to throw them; shield or jump keeps them for later | **Chain**: the stick moves the end of the chain; over the edge it holds on to the ledge | **Vanish**: a blast, then he is gone and comes out up to three bodies away, wherever the stick points | **Smoke step**: a step back that nothing can hit; where he stood a puff of smoke goes off |
 <!-- generated: end -->
 
 Every move of every fighter, with damage and frames: [MOVES.md](MOVES.md).
