@@ -11665,7 +11665,7 @@ function hitsOf(f, mv, o = {}) {
     o.train = hit('training'); o.vs = hit(null); o.vsOn = hit(null, true); o.trainOff = hit('training', false);
     const sf = boot().opt('sanitizeSettings'); o.san = [sf({ dmgNumbers: true }).dmgNumbers, sf({ dmgNumbers: false }).dmgNumbers, sf({ dmgNumbers: 'yes' }).dmgNumbers, sf({}).dmgNumbers].map(String).join();
     return o; });
-  todo('M3-HUD-01a: a training hit (ftilt, 9%) puts one 45-update \'dmgnum\' effect at the victim showing the damage it added (v = the percent gained), drawn as Math.round(v) + \'%\', gone 60 updates later; none in versus unless settings.dmgNumbers === true, none in training with false; sanitizeSettings keeps a boolean dmgNumbers and drops anything else',
+  check('M3-HUD-01a: a training hit (ftilt, 9%) puts one 45-update \'dmgnum\' effect at the victim showing the damage it added (v = the percent gained), drawn as Math.round(v) + \'%\', gone 60 updates later; none in versus unless settings.dmgNumbers === true, none in training with false; sanitizeSettings keeps a boolean dmgNumbers and drops anything else',
     !!R && R.train.ok && R.train.gone && R.train.hp > 0 && R.vs.n === 0 && R.vs.hp > 0 && R.vsOn.ok && R.trainOff.n === 0 && R.san === 'true,false,undefined,undefined', JSON.stringify(R));
 }
 {
@@ -11685,7 +11685,7 @@ function hitsOf(f, mv, o = {}) {
   const R = dataMoveL('src/data/menus.js', ['TRAVEL'], 'c5908270b7ccd93d');
   const keep = tryVal(() => /^export const VOL_STEPS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/menus.js'), 'utf8')));
   const label = tryVal(() => { const g = boot(1280, 720, { noStart: true }); g.opt('openScreen')('settings'); g.opt("(settingTab = 'controls', refreshScreen(), 0)"); const a = g.el('n-size').textContent; g.tapBtn('n-size'); return a + '|' + g.el('n-size').textContent; });
-  todo('M2-ENG-01ap: TRAVEL is appended to src/data/menus.js (MENU_ITEMS, VOL_STEPS stay), imported on a second import line from it, declared nowhere in index.html; the data is unchanged (golden c5908270b7ccd93d); the n-size button still reads "Stick travel: Normal" then "Stick travel: Long"; a 600-update CPU match stays finite',
+  check('M2-ENG-01ap: TRAVEL is appended to src/data/menus.js (MENU_ITEMS, VOL_STEPS stay), imported on a second import line from it, declared nowhere in index.html; the data is unchanged (golden c5908270b7ccd93d); the n-size button still reads "Stick travel: Normal" then "Stick travel: Long"; a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && label === 'Stick travel: Normal|Stick travel: Long', JSON.stringify(Object.assign({ keep, label }, R)));
 }
 

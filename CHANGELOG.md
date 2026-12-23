@@ -1,3 +1,10 @@
+## 2026-12-23T10:50:00-06:00 [REVIEW] verify run, reviewed ab00f16
+- Health OK (no DEV_RULES violations; apply-edits b6d85a2 M2-ENG-01ap and c988e84 M3-HUD-01a; index.html 5284 lines). Tests 1176/1176, todo 2/10 before promotion.
+- Verified: M3-HUD-01a (c988e84) and M2-ENG-01ap (b6d85a2); sections 446 and 448 promoted to check(), their pass-order lines dropped, ROADMAP statuses set.
+- Rejected edit files: none. Draft rejections (M2-ENG-01ar, M3-HUD-01c, M3-REP-05e, M4-DET-07b, M2-STG-07d-3) left for the spec run.
+- Moved from the Backlog (anchors checked, each occurs once): M3-HUD-01b -> Benjamin, M2-ENG-01aq -> Lucas. [READY] left: 6.
+- For the spec run: top the Backlog off toward 10 and review the proposals/ drafts.
+
 ## 2026-12-23T08:40:17-06:00 [IMPLEMENT] M2-ENG-01ap
 - TRAVEL object moved to src/data/menus.js (exported after VOL_STEPS)
 - Second import line for TRAVEL in index.html (below exact.js)
