@@ -1,3 +1,9 @@
+## 2026-12-23T13:27:20-06:00 [IMPLEMENT] M2-STG-05d
+- Added STAGES.arena.bodies rock form solid block (dx 120, dy 90, w 140, depth 90, no ledges)
+- Filtered S.bodies by form in getPlatforms so only matching form bodies appear
+- TODO: M2-STG-05d: rock form has the solid body, walls stop walkers, stands at 90, disappears with form
+- Deviation: none
+
 ## 2026-12-23T13:22:51-06:00 [IMPLEMENT] M2-ENG-01aq
 - Moved SPECIAL_COLOR and WIRE_COL into src/data/fx.js, imported below exact.js, declarations replaced by comments
 - TODO: M2-ENG-01aq: golden 9bbfc7434c5eb01b; SPECIAL_COLOR still '#ff4fd8' in the game
