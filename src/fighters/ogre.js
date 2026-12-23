@@ -18,7 +18,8 @@ export const KIT_OGRE = {
   throws: { fthrow: { dmg: 9, bkb: 52, kbg: 64, angle: 40 }, bthrow: { dmg: 11, bkb: 52, kbg: 74, angle: 42 }, uthrow: { dmg: 8, bkb: 58, kbg: 78, angle: 88 }, dthrow: { dmg: 7, bkb: 62, kbg: 34, angle: 64 } },
   cpu: { near: 86, like: { ftilt: 1.4, dtilt: 1.2, fsmash: 0.16 }, likeAir: { fair: 1.5, uair: 1.4 }, edge: { dair: 4, fair: 3 }, oos: { s: 'u', at: 44 },   // habits of the CPU (DEV_RULES "Fighter kits")
     thr: [{ t: 'dthrow', hp: [0, 60] }, { t: 'uthrow', hp: [60, 110] }, { t: 'bthrow', hp: [110, 999] }],
-    b: [{ s: 'n', p: 0.5, at: [18, 74], foe: 'stuck', need: 64, face: true, air: false }, { s: 's', p: 0.07, at: [50, 170], foe: 'shield', room: 130, face: true, air: false }, { s: 's', lv: 4, p: 0.01, at: [90, 185], room: 200, face: true, air: false }, { s: 'd', p: 0.012, at: [80, 170], room: 200, face: true, air: false }, { s: 'd', p: 0.03, at: [24, 110], y: [60, 190], room: 110, face: true, air: true }] },
+    big: { s: 'n', need: 64, at: 46, edge: 0.35 },
+    b: [{ s: 'n', to: 2, p: 0.006, at: [70, 240], face: true, air: false }, { s: 's', p: 0.07, at: [50, 170], foe: 'shield', room: 130, face: true, air: false }, { s: 's', lv: 4, p: 0.01, at: [90, 185], room: 200, face: true, air: false }, { s: 'd', p: 0.012, at: [80, 170], room: 200, face: true, air: false }, { s: 'd', p: 0.03, at: [24, 110], y: [60, 190], room: 110, face: true, air: true }] },
   // Base damage; `power` multiplies it.
   moves: {
     jab: { startup: 5, active: 3, recovery: 10, dmg: 7, bkb: 22, kbg: 48, angle: 361,   // a flat-handed shove

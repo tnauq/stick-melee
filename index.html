@@ -2846,6 +2846,15 @@ function cpuReach(key) {   // (exact name): { move: [{ f, k, x, y, r, dmg, bkb, 
   return CPU_REACH[key] = R;
 }
 const STUCK = ['asleep', 'stunned', 'buried', 'frozen', 'shieldbreak', 'landing'];   // actions a body cannot leave: a free hit
+function cpuBig(c, t, M, inp) {   // M2-CPU-OGRE (exact name): a kit's slowest and hardest blow (`big: { s, need, at, edge }`): walks up to somebody who cannot move for long enough (a broken shield, sleep) and lets go; on some of the opponent's trips off the stage it waits at the edge with it
+  const B = c.s.cpu.big, spare = cpuStuck(t) - B.need, q = platforms[c.onPlat] || platforms[0], s = t.x < q.x + q.w / 2 ? -1 : 1, edge = s < 0 ? q.x : q.x + q.w, far = (t.x - edge) * s; let goal = null, face = c.facing, wait = false;
+  if (!c.onGround || !actionable(c) || c.shielding || c.jumpsquat > 0 || t.stocks <= 0) return false;
+  if (!t.onGround && far > 0) { const eta = t.ledge ? 40 : far / 5; if (M.big == null) M.big = cpuRand(c) < B.edge * cpuLevelNum() / 9; if (M.big && eta < 26) M.big = false; if (M.big && t.y < q.y + 260) { face = s; goal = edge - s * (34 + B.at); wait = eta > 72; if (Math.abs(goal - c.x) > 150) goal = null; } }
+  else { M.big = null; if (spare > 0 && t.onGround && Math.abs(t.y - c.y) < 50) { face = Math.sign(t.x - c.x) || c.facing; goal = t.x - face * B.at; if (Math.abs(goal - c.x) > 14 + spare * c.s.walk * 0.6) goal = null; } }
+  if (goal === null) return false; const off = goal - c.x;
+  if (Math.abs(off) > 14) cpuStick(inp, Math.sign(off) * (Math.abs(off) > 130 ? 1 : 0.5), 0); else if (c.facing !== face) cpuStick(inp, face * 0.5, 0); else if (!wait) { cpuB(inp, B.s, face); M.big = M.big && false; }
+  return true;
+}
 function cpuStuck(t) { const a = t.action; return a && STUCK.includes(a.type) ? Math.max(0, a.dur - a.t) : 0; }   // (exact name): updates until it can act again
 function cpuFloor(q) { let y = null; for (const pl of platforms) if (q.x > pl.x && q.x < pl.x + pl.w && pl.y - 40 >= q.y - 2 && (y === null || pl.y - 40 < y)) y = pl.y - 40; return y; }   // the standing height under a body
 function cpuPick(c, t, only, sure, wait = 0) {   // (exact name): a move of c that will hit t as things are going: { mv, h } or null; `only` = the moves to look at, sure = it must also hit if t stops where it is, wait = pressed that many updates from now
@@ -3057,6 +3066,7 @@ function cpuThink(c, t) {
     if (Math.abs(off) > 10) cpuStick(inp, Math.sign(off) * (Math.abs(off) > 40 ? 1 : 0.5), 0);
     const a = t.action;
     if (view && (view.act === 'ledgegetup' || view.act === 'ledgeroll') && a && a.inv && a.t >= a.inv[1] - 8 && !c.shielding) { cpuStick(inp, 0, 0); inp.cstick = { x: 0, y: 1 }; }   // C-stick down = down-smash; its circles at +-40 cover the getup (34 in) and the roll (90 in) end spots
+  } else if (cpuEnabled && !dummy && c.s.cpu && c.s.cpu.big && cpuBig(c, t, M, inp)) {   // M2-CPU-OGRE
   } else if (cpuEnabled && !dummy && cpuLava(c, M, inp)) {   // M2-STG-09: up, before the lava comes
   } else if (cpuEnabled && items.length > 0 && !dummy && cpuItem(c, t, M, inp)) {   // M2-ITM-18: this update is about an item
   } else if (cpuEnabled && !c.ledge && c.stocks > 0 && t.stocks > 0 && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless) {
@@ -3101,7 +3111,7 @@ function cpuThink(c, t) {
       }
     }
     if (KC.b && !c.shielding && !(M.ddT > 0) && !c.pending && !inp.attackPressed && !inp.grabPressed && !inp.jumpPressed && !inp.cstick && !inp.sideEdge && !inp.downEdge && !inp.dropFlick) for (const q of KC.b) {   // M2-CPU: the kit's rules for its specials (format: DEV_RULES "Fighter kits"); a rule rolls its dice only when it fits
-      const dy = t.y - c.y; if (cpuLevelNum() < (q.lv || 1) || (q.air !== undefined && q.air === c.onGround) || (q.at && (ad < q.at[0] || ad > q.at[1])) || (q.y ? dy < q.y[0] || dy > q.y[1] : Math.abs(dy) > 50) || (q.hp && (t.hp < q.hp[0] || t.hp > q.hp[1])) || (q.face && c.facing !== dir)) continue;
+      const dy = t.y - c.y; if (cpuLevelNum() < (q.lv || 1) || cpuLevelNum() > (q.to || 10) || (q.air !== undefined && q.air === c.onGround) || (q.at && (ad < q.at[0] || ad > q.at[1])) || (q.y ? dy < q.y[0] || dy > q.y[1] : Math.abs(dy) > 50) || (q.hp && (t.hp < q.hp[0] || t.hp > q.hp[1])) || (q.face && c.facing !== dir)) continue;
       if (q.room && (c.x + dir * q.room < stage.x || c.x + dir * q.room > stage.x + stage.w)) continue;
       if (q.foe === 'shot' ? !projectiles.some(o => o.owner !== c.id && o.reflectable && Math.sign(c.x - o.x) === Math.sign(o.vx) && Math.abs(c.x - o.x) < Math.abs(o.vx) * 5 + 40 && Math.abs(o.y - c.y + 10) < 60) : q.foe === 'startup' ? !(M.rd && t.attackFrame > 0 && t.attackFrame <= atkData(t).startup - 3) : q.foe === 'shield' ? !(view && view.shielding) : q.foe === 'jab' ? !(view && /jab/.test(view.attackType || '')) : q.foe === 'sure' ? !cpuPick(c, t, [{ n: 'nspecial', s: 'sspecial', u: 'uspecial', d: 'dspecial' }[q.s]]) : q.foe === 'ground' ? !t.onGround : q.foe === 'stuck' ? !(t.action && STUCK.includes(t.action.type) && t.action.dur - t.action.t > (q.need || 12)) : false) continue;
       if (cpuRand(c) >= (q.foe === 'startup' ? 1 : q.foe === 'shot' ? q.p * cpuLevelNum() : q.p * cpuLv().aggro)) continue;
