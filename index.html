@@ -330,6 +330,9 @@ import { SOLO_MODES, HOMERUN, betterScore, cleanRecords } from './src/modes/solo
 import { drawStraw, drawWire, drawSoloWorld } from './src/render/solo.js';
 import { EXTRA_KITS } from './src/modes/dummy.js';
 import { EVENTS, eventDone, eventOpen } from './src/modes/events.js';
+import { BOSS, bossPhases, phaseLength } from './src/modes/boss.js';
+import { TOUR_LEVELS, classicMatch, newTour, cleanTour, tourKind, tourLevel, tourStep, tourAgain, tourRecord, cleanTours } from './src/modes/classic.js';
+import { drawAuthor, drawInk } from './src/render/boss.js';
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const msgEl = document.getElementById('msg');
@@ -353,7 +356,7 @@ const cinema = { on: false, rec: null, data: [], at: [], seed: 0, t: 0, goal: -1
 let aside = null;   // (exact name) the player's own SIM_SETTINGS while a replay or a tournament match plays with others
 let cup = null, cupNow = null;   // M5-MODE-01 (exact names): the tournament (src/modes/bracket.js) or null; the match of it that is being played: { id, sim: nobody watches, all: go on with the next }
 let lineup = null, thinking = null;   // M3-ENG-01 (exact names): lineup = { slots, seats, teams, ff } of a match for 3 or 4, CPU against CPU or teams (src/sim/lineup.js); null = the classic match: P1 against one CPU (cpuSlot), or two people (settings.players); thinking = the CPU whose turn it is
-let solo = null;   // M3-MODE-04 (exact name): { key (of SOLO_MODES), f, alt, S (the mode's own state), best } of the running solo match; null = versus or training
+let solo = null;   // M3-MODE-04 (exact name): { key (of SOLO_MODES), M (the mode itself), f, alt, S (its own state), best } of the running solo match; null = versus or training
 function slotOf(p) { return (lineup && lineup.slots[p.id]) || {}; }   // (exact name) idle: nobody plays it; wire: an outline enemy
 function isCpu(p) { return cpuEnabled && (lineup ? lineup.slots[p.id].cpu : !isTwoP() && p.id === cpuSlot); }
 function teamOf(p) { return lineup && lineup.teams ? lineup.slots[p.id].team : p.id; }   // (exact name) without teams everybody is a side of their own
@@ -1144,7 +1147,7 @@ function fallOut(p) {   // over a blast line: a stock is gone
     p.staleQueue = [];
   }
   p.hp = 0;
-  if (solo) { creditKO(p); p.staleQueue = []; SOLO_MODES[solo.key].ko(solo.S, soloApi, p); } else if (p.stocks > 0 || gameMode === 'training') {
+  if (solo) { creditKO(p); p.staleQueue = []; solo.M.ko(solo.S, soloApi, p); } else if (p.stocks > 0 || gameMode === 'training') {
     respawn(p);
   } else if (lineup) leaveMatch(p);
 }
@@ -1345,7 +1348,7 @@ function stepSlides() {   // (exact name) M2-ITM-10: a sliding skateboard hits t
     p.vy = -7; p.fastFalling = false; emit('fx', 'ring', q.x, q.y, { dur: 10, color: '#fff', r: 24 }); emit('sfx', 'land'); const it = spawnItem(q.item, q.x, q.y, true); if (it) it.state = 'ground'; return false; });
 }
 function hitTargets() {   // (exact name) M3-MODE-02: attacks and shots break the targets of a course
-  const M = SOLO_MODES[solo.key], S = solo.S, hit = (x, y, r, dmg) => { const n = S.left, q = M.hit(S, x, y, r, dmg); if (!q) return; if (S.left < n) { emit('fx', 'ring', q.x, q.y, { dur: 18, color: '#ffffff', r: 52 }); emit('fx', 'clank', q.x, q.y); emit('particles', q.x, q.y, 14, 0); emit('sfx', 'twinkle'); } else if (q.dent === 12) emit('sfx', 'block'); };
+  const M = solo.M, S = solo.S, hit = (x, y, r, dmg) => { const n = S.left, q = M.hit(S, x, y, r, dmg); if (!q) return; if (S.left < n) { emit('fx', 'ring', q.x, q.y, { dur: 18, color: '#ffffff', r: 52 }); emit('fx', 'clank', q.x, q.y); emit('particles', q.x, q.y, 14, 0); emit('sfx', 'twinkle'); } else if (q.dent === 12) emit('sfx', 'block'); };
   players.forEach(p => { if (p.hitSnap) p.hitSnap.list.forEach((h, i) => hit(h.x, h.y, h.r, p.hitSnap.ahs[i].dmg)); }); projectiles.forEach(q => hit(q.x, q.y, q.r || 8, q.dmg || 0));
 }
 function touchItems() {   // (exact name): items that work on whoever walks into them
@@ -1421,7 +1424,7 @@ function creditKO(p) { const by = players[p.lastHitBy], own = !(by && by !== p &
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   dmg *= rules.damage;   // M3-RULE-07
   if (victim.invincible > 0) { attacker.hitstop = Math.max(attacker.hitstop || 0, hitlagFrames(dmg)); emit('particles', victim.x, victim.y - 20, 4, 0); return; }
-  if (solo && SOLO_MODES[solo.key].hurts && !SOLO_MODES[solo.key].hurts(attacker, opts.move)) { emit('fx', 'clank', (attacker.x + victim.x) / 2, victim.y - 20); emit('sfx', 'block'); return; }   // M3-MODE-06: an event where only some moves count
+  if (solo && solo.M.hurts && !solo.M.hurts(attacker, opts.move)) { emit('fx', 'clank', (attacker.x + victim.x) / 2, victim.y - 20); emit('sfx', 'block'); return; }   // M3-MODE-06: an event where only some moves count
   { const m = victim.attackFrame > 0 && victim.attackType ? ownMove(victim) : null, C = m && m.counter;   // M2-FTR-BLADE: a hit inside the counter window does nothing and starts the variant `hit`, with the damage taken x mult (at least min)
     if (C && victim.variant !== 'hit' && victim.attackFrame >= C.frames[0] && victim.attackFrame <= C.frames[1]) {
       const lag = hitlagFrames(dmg); victim.variant = 'hit'; victim.attackFrame = 1; victim.hitLog = {}; victim.sp = { dmg: Math.max(C.min, Math.round(dmg * C.mult)) }; victim.facing = Math.sign(attacker.x - victim.x) || victim.facing;
@@ -3242,7 +3245,7 @@ function hazardHits() {   // M2-STG-06b (exact name): the wrecking ball hits eve
   players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.hitstun > 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(b.x, b.y, b.r, hurtCapsule(op))) return;
     queueHit(projHitter({ owner: -1, x: b.x, y: b.y, vx: op.x - b.x }), op, B.dmg, B.bkb, B.angle, B.kbg); });
 }
-function lavaOn() { return currentStage === 'lavatemple' && (solo ? !!SOLO_MODES[solo.key].hazards : settings.hazards === true); }
+function lavaOn() { return currentStage === 'lavatemple' && (solo ? !!solo.M.hazards : settings.hazards === true); }
 function lavaClock(mf) { return Math.floor(mf * ((solo && solo.S.lava) || 1)); }   // an event may make it rise more often
 function lavaTop(mf = matchFrames) { return lavaOn() ? platforms[0].y - lavaLevel(lavaClock(mf)) : 1e6; }   // M2-STG-09 (exact name): the lava's surface in the world; far below without the hazard
 function lavaHits() {   // M2-STG-09 (exact name): the lava burns whoever stands in it and throws them straight up, always equally hard: it never takes a stock by itself
@@ -3290,12 +3293,21 @@ const soloApi = {   // (exact name) what a solo mode may use (src/modes/solo.js)
   get players() { return players; }, get platforms() { return platforms; }, get stage() { return STAGES[currentStage]; }, get matchFrames() { return matchFrames; }, keys: FIGHTER_KEYS, emit, spawnItem, add: addOverride,
   rnd: () => cpuRng[0](),   // slot 1 is a person, so its numbers are free; seeded and part of every snapshot
   enter(p, x, y) { respawn(p); p.stocks = 1; p.hp = 0; p.outAt = undefined; if (x !== undefined) { p.action = null; p.invincible = 0; p.x = x; p.y = y; } },
-  back: p => respawn(p), slot: slotOf, leave(p) { p.stocks = 0; leaveMatch(p); }, own(p, key) { p.overs = []; setFighter(p, key); }, level(p, n) { p.lv = n; }
+  back: p => respawn(p), slot: slotOf, leave(p) { p.stocks = 0; leaveMatch(p); }, own(p, key) { p.overs = []; setFighter(p, key); }, level(p, n) { p.lv = n; },
+  // M3-BOSS-01: what is no fighter hits, shoots and is hit. o = { x, y (where it touches), vx (which way it sends you), dmg, bkb, kbg, angle, set (a fixed launch) }; false = nothing there to hit
+  touch: (p, x, y, r) => p.stocks > 0 && circleHitsCapsule(x, y, r, hurtCapsule(p)),
+  hit(p, o) { if (p.stocks <= 0 || isIntangible(p) || (p.action && (p.action.type === 'grabbed' || p.action.type === 'respawn'))) return false; queueHit(projHitter({ owner: -1, x: p.x - Math.sign(o.vx || 1) * 8, y: o.y, vx: o.vx }), p, o.dmg, o.bkb || 0, o.angle, o.kbg === undefined ? 100 : o.kbg, o.set === undefined ? {} : { setKB: o.set }); return true; },
+  shoot: o => spawnProjectile({ id: -1 }, o),
+  blows() {   // every attack and shot of this update as circles { x, y, r, dmg, land }; land(x, y) = it has hit there: once per swing, with the hitlag, sparks and sound of a hit; false = this swing has hit already
+    const L = [], mark = (x, y, d, dir, kind, sp) => { emit('fx', 'star', x, y, { r: Math.min(30, 12 + d) }); emit('sfx', 'hit', d, sp, kind); emit('particles', x, y, 8 + Math.floor(d / 2), dir, sp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null); emit('shake', Math.min(8, 3 + Math.floor(d / 4))); };
+    players.forEach(p => { const H = p.hitSnap, key = H && H.grp + ':scenery'; if (H) H.list.forEach((h, i) => { const a = H.ahs[i]; if (!a.grab) L.push({ x: h.x, y: h.y, r: h.r, dmg: a.dmg, land(x, y) { if (p.hitLog && p.hitLog[key]) return false; p.hitLog = Object.assign(p.hitLog || {}, { [key]: true }); p.hitThisMove = true; p.hitstop = Math.max(p.hitstop || 0, hitlagFrames(a.dmg)); if (p.stats) p.stats.dealt += a.dmg; mark(x, y, a.dmg, Math.sign(p.x - x) || 1, hitSound(p, a), SPECIAL_MOVES.has(H.type)); return true; } }); }); });
+    projectiles.forEach(q => { if (q.owner >= 0) L.push({ x: q.x, y: q.y, r: q.r || 8, dmg: q.dmg || 0, land(x, y) { if (!projectiles.includes(q) || q.sceneryT > matchFrames) return false; if (q.pierce) q.sceneryT = matchFrames + 30; else projectiles = projectiles.filter(o => o !== q); const p = players[q.owner]; if (p && p.stats) p.stats.dealt += q.dmg; mark(x, y, q.dmg, Math.sign(q.vx) || 1, undefined, true); return true; } }); }); return L;
+  }
 };
 function stepSolo() {   // (exact name) after the hits of every update
-  if (matchState !== 'playing') return; SOLO_MODES[solo.key].step(solo.S, soloApi); if (solo.S.done) { matchState = 'gameOver'; showSolo(); }
+  if (matchState !== 'playing') return; solo.M.step(solo.S, soloApi); if (solo.S.done) { matchState = 'gameOver'; showSolo(); }
 }
-function soloView() { const M = solo && matchState !== 'menu' ? SOLO_MODES[solo.key] : null; return M && M.view ? M.view(solo.S, soloApi) : null; }   // (exact name) a camera of the mode's own, or null
+function soloView() { const M = solo && matchState !== 'menu' ? solo.M : null; return M && M.view ? M.view(solo.S, soloApi) : null; }   // (exact name) a camera of the mode's own, or null
 function simStep() {
   frame++;
   if (suddenDeathMsgT > 0) suddenDeathMsgT--;
@@ -3497,6 +3509,7 @@ function simStep() {
 
   stepProjectiles();   // M2-ENG-03a: after every player has stepped, before the hit pass
   stepItems();   // M2-ITM-00a: after the projectiles, before the hit pass
+  if (solo && solo.M.act) solo.M.act(solo.S, soloApi);   // M3-BOSS-01: the boss moves; what it hits is queued with the other hits
   players.forEach(p => {   // M1-EDGE-12: one hit pass after every player has stepped (owner decision 32a)
     const s = p.hitSnap; p.hitSnap = null; if (!s || (p.action && p.action.type === 'grabbed')) return;
     players.forEach(op => {
@@ -3784,7 +3797,7 @@ function drawHudPanel(p, cx, top, wide) {
   const out = !!lineup && p.stocks <= 0, hpLeft = rules.mode === 'stamina' && gameMode === 'versus' ? Math.max(0, Math.ceil(rules.hp - shown)) : -1, txt = out ? 'OUT' : hpLeft >= 0 ? String(hpLeft) : Math.floor(shown) + '%';
   ctx.strokeText(txt, cx + sh, base + sh); ctx.fillStyle = out ? '#8d93b5' : pctColor(hpLeft >= 0 ? shown / rules.hp * 150 : shown); ctx.fillText(txt, cx + sh, base + sh);
   ctx.fillStyle = sideColor(p); if (rules.mode === 'time' && gameMode === 'versus' && !suddenDeathOn) { const n = points(p, rules); ctx.font = '700 14px ' + HUD_FACE; ctx.fillStyle = '#fff'; ctx.fillText((n > 0 ? '+' : '') + n, cx, top + ht - 6); }
-  else if (solo && !SOLO_MODES[solo.key].event) ; else if (p.stocks > 5) { ctx.beginPath(); ctx.arc(cx - 14, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.font = '700 13px ' + HUD_FACE; ctx.fillText('x' + p.stocks, cx + 6, top + ht - 6); }
+  else if (solo && !solo.M.event) ; else if (p.stocks > 5) { ctx.beginPath(); ctx.arc(cx - 14, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.font = '700 13px ' + HUD_FACE; ctx.fillText('x' + p.stocks, cx + 6, top + ht - 6); }
   else for (let i = 0; i < Math.max(0, p.stocks); i++) { ctx.beginPath(); ctx.arc(cx - (p.stocks - 1) * 8 + i * 16, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); }
   ctx.restore();
 }
@@ -3807,9 +3820,15 @@ function drawLava(cam) {   // M2-STG-09 (exact name): the lava in front of the f
   ctx.fillStyle = 'rgba(255, 224, 120, 0.7)'; for (let i = 0; i < 16; i++) { const x = x0 + ((i * 137.5 + t * 26) % 1) + ((i * 0.618) % 1) * (x1 - x0), k = (t * (0.35 + (i % 5) * 0.08) + i * 0.37) % 1, r = 3 + (i % 4); ctx.globalAlpha = Math.sin(Math.PI * k) * 0.9; ctx.beginPath(); ctx.arc(x, wave(x, 0) + 34 - k * 30, r, 0, Math.PI * 2); ctx.fill(); } ctx.restore();
 }
 function drawSoloHud() {   // (exact name) what counts in the running solo mode, under the pause button
-  const [big, small] = SOLO_MODES[solo.key].hud(solo.S, soloApi), k = cssW < 520 ? 0.72 : cssH < 460 ? 0.8 : 1; ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
+  const [big, small] = solo.M.hud(solo.S, soloApi), k = cssW < 520 ? 0.72 : cssH < 460 ? 0.8 : 1; ctx.save(); ctx.textAlign = 'center'; ctx.lineJoin = 'round'; ctx.strokeStyle = INK;
   ctx.font = '800 ' + Math.round(40 * k) + 'px ' + HUD_FACE; ctx.lineWidth = 7 * k; ctx.strokeText(big, cssW / 2, 44 + 40 * k); ctx.fillStyle = '#fff'; ctx.fillText(big, cssW / 2, 44 + 40 * k);
   ctx.font = '700 ' + Math.round(20 * k) + 'px ' + HUD_FACE; ctx.lineWidth = 5 * k; ctx.strokeText(small, cssW / 2, 44 + 63 * k); ctx.fillStyle = '#ffd23f'; ctx.fillText(small, cssW / 2, 44 + 63 * k); ctx.restore();
+  const B = solo.M.bar && solo.M.bar(solo.S); if (B && B.on) drawBossBar(B, k);
+}
+function drawBossBar(B, k) {   // (exact name) M3-BOSS-01: what is left of the boss, under the clock; the pale part is what the last hits took
+  const w = Math.min(cssW * 0.46, 520), h = 15 * k + 3, x = cssW / 2 - w / 2, y = 44 + 58 * k, q = solo.bar === undefined ? (solo.bar = B.k) : (solo.bar += (B.k - solo.bar) * 0.05), sl = h * 0.4, box = (a, b, c) => { ctx.beginPath(); ctx.moveTo(x + a * w + sl, y); ctx.lineTo(x + b * w + sl, y); ctx.lineTo(x + b * w - sl, y + h); ctx.lineTo(x + a * w - sl, y + h); ctx.closePath(); ctx.fillStyle = c; ctx.fill(); };
+  ctx.save(); ctx.lineJoin = 'round'; box(-0.008, 1.008, INK); ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.stroke(); box(0, 1, '#2a2f55'); if (q > B.k) box(B.k, q, '#ffe9b0'); if (B.k > 0) box(0, B.k, B.k > 0.5 ? '#ffb52e' : '#ff5a5a');
+  ctx.font = '800 ' + Math.round(17 * k + 2) + 'px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.lineWidth = 5 * k; ctx.strokeText(B.name, cssW / 2, y + h + 20 * k); ctx.fillStyle = '#fff'; ctx.fillText(B.name, cssW / 2, y + h + 20 * k); ctx.restore();
 }
 function drawClock() {
   if (!(rules.time > 0) || suddenDeathOn) return;
@@ -3845,12 +3864,12 @@ function render() {
     if (plat.slope) { ctx.beginPath(); ctx.moveTo(plat.x, plat.y); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope + plat.h); ctx.lineTo(plat.x, plat.y + plat.h); ctx.closePath(); ctx.fill(); } else ctx.fillRect(plat.x, plat.y, plat.w, plat.h);   // M2-STG-08a: a slope is drawn slanted
   });
   if (!deep && currentStage === 'lavatemple') STAGES.lavatemple.pillars.forEach((q, i) => { if (platforms[1 + q.plat].gone) return; const B = pillarBox(i); ctx.fillStyle = platforms[1 + q.plat].hp < 18 ? '#7a4a3a' : '#5f4856'; ctx.fillRect(B.x, B.y, B.w, B.h); });
-  if (solo) drawSoloWorld(ctx, solo.key, solo.S, { platforms, x0: -cam.ox / cam.s, x1: (cssW - cam.ox) / cam.s, t: matchFrames, face: HUD_FACE, best: (saveData.solo[solo.key] || {})[solo.f] || 0, calm: flashMode() !== 'normal', hit: HOMERUN.hit });
+  if (solo) drawSoloWorld(ctx, solo.key, solo.S, { platforms, x0: -cam.ox / cam.s, x1: (cssW - cam.ox) / cam.s, t: matchFrames, face: HUD_FACE, best: (saveData.solo[solo.key] || {})[solo.f] || 0, calm: flashMode() !== 'normal', hit: HOMERUN.hit, me: players[0] });
   drawBlood();
   drawEffects();
   if (!deep) shownProps().forEach(q => itemIcon(ctx, q.type, q.x, q.y, q.r, scenery.t + matchFrames / 60, INK));
   const wb = wreckingBall(matchFrames); if (wb && !deep) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
-  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
+  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'ink') { drawInk(ctx, q); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) { drawPuffs(); players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawAura(p); }); }
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawTrail(p); });   // M3-ART-04a: no trails in low quality
   particles.forEach(pt => {
@@ -3887,12 +3906,12 @@ function render() {
     silhouette = null;
   }
   if (debugHitboxes) drawHurtboxes();
-  if (!soloView()) drawOffscreen(cam); if (solo && solo.S.targets && matchState !== 'gameOver') drawTargetHints(cam);
+  if (!soloView() || solo.M.bubble) drawOffscreen(cam); if (solo && solo.S.targets && matchState !== 'gameOver') drawTargetHints(cam);
 
   // HUD in screen space (Smash-style: big % per player that reddens with damage, stock icons)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (screenFlash > 0) { ctx.fillStyle = `rgba(255,255,255,${(screenFlash / 12) * 0.55 * (flashMode() === 'reduced' ? 0.3 : 1)})`; ctx.fillRect(0, 0, cssW, cssH); }
-  if (matchState !== 'gameOver' || overT < 55) { const n = solo ? SOLO_MODES[solo.key].plates : players.length; hudSpots(n).slice(0, n).forEach((q, i) => drawHudPanel(players[i], q.x, q.y, q.w)); }
+  if (matchState !== 'gameOver' || overT < 55) { const n = solo ? solo.M.plates : players.length; hudSpots(n).slice(0, n).forEach((q, i) => drawHudPanel(players[i], q.x, q.y, q.w)); }
   if (gameMode !== 'training' && (matchState !== 'gameOver' || overT < 55)) (solo ? drawSoloHud : drawClock)();
   if (gameMode === 'training' && matchState === 'playing') {
     ctx.save(); ctx.textAlign = 'left'; ctx.font = '12px monospace'; ctx.fillStyle = '#fff';
@@ -4032,7 +4051,7 @@ function restartMatch() {
   suddenDeathOn = false; winSide = null;
   suddenDeathMsgT = 0;
   players.forEach(specialStart);
-  if (solo) { solo.S = {}; solo.best = false; SOLO_MODES[solo.key].start(solo.S, soloApi); }
+  if (solo) { solo.S = {}; solo.best = false; solo.M.start(solo.S, soloApi); }
 }
 
 let lastTime = 0;
@@ -4232,7 +4251,7 @@ function setLineup(slots, ff) {   // M3-ENG-01 (exact name): makes the players o
 function matchRules() { return cleanRules(Object.assign({}, settings.rules, { items: settings.items || 'off', hazards: settings.hazards === true, teams: settings.teams === true, ff: settings.ff === true }), Object.keys(ITEM_FREQ)); }   // M3-RULE-01 (exact name): the rule set the menus ask for; items, hazards and teams have buttons of their own
 function startMatch(opts = {}) {
   const R = opts.replay || null; if (!R) closeCinema(); if (!opts.cup && cupNow) endCupMatch(); reel = R || opts.mode === 'training' || (opts.cup && opts.cup.sim) ? null : { seeds: [], prints: [], tapes: [], t: 0, frame };   // M3-REP-01: every match is recorded, training is not
-  dare = opts.dare || null; gameMode = opts.mode || 'versus'; solo = SOLO_MODES[gameMode] ? { key: gameMode, f: SOLO_MODES[gameMode].f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false } : null;
+  dare = opts.dare || null; gameMode = opts.mode || 'versus'; solo = SOLO_MODES[gameMode] ? { key: gameMode, M: opts.tour ? classicMatch(opts.tour) : SOLO_MODES[gameMode], f: SOLO_MODES[gameMode].f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false, tour: opts.tour || null } : null;
   trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
   show('p-save', gameMode === 'training'); show('p-load', gameMode === 'training');   // M3-REP-05b
   show('p-step', gameMode === 'training');   // M3-REP-05c
@@ -4245,10 +4264,10 @@ function startMatch(opts = {}) {
   Object.assign(settings, opts.settings || {});
   rules = R ? JSON.parse(JSON.stringify(R.rules)) : gameMode === 'versus' ? cleanRules(Object.assign(matchRules(), opts.rules), Object.keys(ITEM_FREQ)) : Object.assign({}, RULES, solo ? { time: 0, stocks: 1 } : {});
   if (!R && rules.handicap !== 'off') rules.hc = opts.handicaps || [1, 2, 3, 4].filter(n => settings['p' + n]).map(n => settings['hc' + n] || 5);   // M3-RULE-07: by player
-  setLineup(R && !solo ? R.slots : gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots(true) : solo ? SOLO_MODES[solo.key].slots(solo.f, solo.alt).map(q => Object.assign({ alt: 0, cpu: true, lv: 0, team: -1 }, q)) : null, solo ? false : R ? R.ff : opts.ff);
+  setLineup(R && !solo ? R.slots : gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots(true) : solo ? solo.M.slots(solo.f, solo.alt).map(q => Object.assign({ alt: 0, cpu: true, lv: 0, team: -1 }, q)) : null, solo ? false : R ? R.ff : opts.ff);
   currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage && !(opts.settings && opts.settings.stage) && gameMode === 'versus') { const L = randomStages(settings, STAGE_KEYS, presetOf(rules) === 'competitive'); currentStage = L[Math.floor(Math.random() * L.length)]; }   // M2-STG-11
-  if (R || opts.stage) currentStage = R ? R.stage : opts.stage; if (solo) currentStage = SOLO_MODES[solo.key].stage(solo.f); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; }   // M3-UI-04
-  if (!(opts.cup && opts.cup.sim)) MUSIC.start((solo && SOLO_MODES[solo.key].music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
+  if (R || opts.stage) currentStage = R ? R.stage : opts.stage; if (solo) currentStage = solo.M.stage(solo.f); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; }   // M3-UI-04
+  if (!(opts.cup && opts.cup.sim)) MUSIC.start((solo && solo.M.music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
   restartMatch();
   countdown = opts.countdown !== undefined ? opts.countdown : 180;
   goShown = countdown === 0;
@@ -4317,7 +4336,7 @@ function overButtons() { const b = $('o-rematch'); if (b) b.textContent = cupNow
   const N = cupNow ? [] : openNews(), e = $('o-news'); if (e) e.textContent = N.length ? 'New: ' + N.map(u => u.name).join(', ') + ' (Records > Unlocks)' : ''; }
 function showSolo() {   // (exact name) the end of a solo match: the score, the record it may have set, and the way back
   if (cinema.on) return;   // a replay counts for nothing
-  const M = SOLO_MODES[solo.key], D = solo.S.done, all = saveData.solo, old = (all[solo.key] || {})[solo.f], T = $('o-table'), failed = D.score === null; overT = 0;
+  const M = solo.M, D = solo.S.done, all = saveData.solo, old = (all[solo.key] || {})[solo.f], T = $('o-table'), failed = D.score === null; overT = 0;
   solo.best = !failed && (D.score > 0 || M.more === 'low') && betterScore(M, D.score, old); if (solo.best) { (all[solo.key] || (all[solo.key] = {}))[solo.f] = D.score; writeSave(); emit('sfx', 'twinkle'); }
   $('over-title').textContent = failed ? 'Not this time' : solo.best ? 'New record: ' + M.show(D.score) : M.show(D.score); $('over-sub').textContent = M.name + ', ' + players[0].s.name;
   const now = (all[solo.key] || {})[solo.f], rows = [...M.rows(solo.S, soloApi), ['Record', now === undefined ? '-' : M.show(now)], ...(solo.best && old !== undefined ? [['Before', M.show(old)]] : [])];
@@ -4474,7 +4493,7 @@ bindTap('p-step', () => stepFrame());   // M3-REP-05c: one update, stays paused
 bindTap('p-menu', () => { const back = cupNow ? 'cup' : solo ? soloHome() : null; openMenu(); if (back) openScreen(back); });
 bindTap('o-rematch', () => again());
 bindTap('o-modes', () => { const back = soloHome(); openMenu(); openScreen(back); });
-function soloHome() { return solo && SOLO_MODES[solo.key].event ? 'events' : 'solo'; }   // the screen a solo match came from
+function soloHome() { return solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
 bindTap('o-menu', () => { const back = cupNow ? 'cup' : null; openMenu(); if (back) openScreen(back); });
 bindTap('pausebtn', () => togglePause());
 matchState = 'menu';
