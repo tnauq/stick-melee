@@ -6,3 +6,4 @@ export const COMBO_DI_KB = 100;   // M1-CPU-05: level >= 8 CPUs combo-DI hits we
 export const CPU_EDGEAIR = [0, 0, 0, 0, 0, 0, 0, 0.5, 0.7, 0.9], EDGEAIR_T = 24, EDGEAIR_X = 140;   // M1-CPU-06b: offstage-aerial dice by level, longest chase in updates, farthest out from the corner (estimates, GDD deviations)
 export const LEDGE_COVER_X = 90;   // M1-CPU-09a: an actionable grounded opponent this close to the ledge corner (stage side) covers the getup (estimate)
 export const CPU_LPUNISH = [0, 0, 0, 0, 0, 0, 0.5, 0.65, 0.8, 0.95], LEDGE_PUNISH_X = 62;   // M1-CPU-06c: getup-punish dice per hang by level; where to wait, units in from the ledge corner (estimates, GDD deviations)
+export const STUCK = ['asleep', 'stunned', 'buried', 'frozen', 'shieldbreak', 'landing'];   // actions a body cannot leave: a free hit

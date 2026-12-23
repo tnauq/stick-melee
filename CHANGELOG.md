@@ -1,3 +1,10 @@
+## 2026-12-23T02:39:09-06:00 [IMPLEMENT] M2-ENG-01an
+- Moved STUCK constant to src/data/cpu-dice.js as exported data
+- Added second import line for STUCK from cpu-dice.js (after the existing one)
+- Replaced inline STUCK declaration with comment
+- TODO: M2-ENG-01an: STUCK joins src/data/cpu-dice.js (golden 7c2c2307db5bfd7e)
+- Deviation: none (import placed after existing cpu-dice import to keep exact.js first)
+
 ## 2026-12-23T02:29:39-06:00 [IMPLEMENT] M3-REP-05d
 - Added KO_CALC_FRAMES and pure koCalc using driftPath for training KO % calculator
 - Added second import line for KO_CALC_FRAMES from training.js (SAVESTATE_KEYS import unchanged)
