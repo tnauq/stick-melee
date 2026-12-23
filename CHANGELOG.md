@@ -1,3 +1,10 @@
+## 2026-12-23T05:00:00-06:00 [MANUAL] The last boss is CPU: a floating computer with an entrance, a stage and hazards of his own (Claude, at the owner's request)
+- M3-BOSS-02: CPU replaces the pencil at the end of Classic and of Adventure. A round head after the Aztec Sun Stone, built as a computer; eleven attacks (tongue, drop, rolling leaps, bits, rays, cables from above, a wave, his fan, error messages, two loaded players, two plugs), a second phase at half health, health by difficulty.
+- His entrance: a relief in the wall that wakes up, types, cracks the wall and comes out, about five seconds, once per visit; any key, tap or pad button skips it. It is outside the match: the clock, the recording and the replay do not know it.
+- The Mainframe, a stage of its own (opened by beating him in Adventure): pipes that burst and leave a green pool, cut cables that go live, and pools under current. All of it is announced for more than a second; CPUs step aside. In a versus match only with Hazards: On.
+- The Blank Page stays as a stage and now opens with "Crowded page" on the Adventure map. New music, new endings where the pencil was mentioned, two bonuses of Classic renamed (Force quit, Overheated).
+- Solo modes can pull a fighter (`G.pull`) and hit with electricity (`G.hit` with `electric`).
+
 ## 2026-12-23T04:00:00-06:00 [MANUAL] The tests run on all cores; a gamepad's highlight stays on one button (Claude, at the owner's request)
 - P-01, first part: `node tests/sim.js` spreads its sections over the machine's cores (`tests/parts.js`): same lines, same order, same last line and exit code. `node tests/sim.js 457` runs one section in seconds, `--one` everything in one process, `--times` names the slowest.
 - Every section starts with random numbers of its own (its seed hangs on its number), so a new section no longer changes the results of the ones behind it. `boot(w, h, { quiet: true })` runs the simulation without what is only for the eye; the four longest CPU soaks use it.

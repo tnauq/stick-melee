@@ -6,9 +6,9 @@ import { STAGES } from '../data/stages.js';
 // A phase gets (B, G, me, u = 1 .. its updates, k = u / its updates, W = the floor { l, r, c, y, w }).
 STAGES.page = { name: 'The Blank Page', blast: [-224, 224, 200, -108.8], main: { w: 760 }, spawns: [-190, 190, -90, 90], respawns: [-110, 110, -110, 110], plats: [{ dx: 70, dy: 128, w: 160 }, { dx: 530, dy: 128, w: 160 }] };
 // The Mainframe (original hazard stage; numbers are estimates): pipes along the ceiling that burst at a joint and leave a green pool, and cut cables that go live; one of each in every `every` updates, a pure function
-// of the match clock (src/sim/stage.js: leaksAt). dx from the main body's left edge. A live cable next to a pool puts the whole pool under current.
+// of the match clock (src/sim/stage.js: leaksAt). joints, wires: x from the main body's left edge; top = the pipe's height above the floor. A live cable next to a pool puts the whole pool under current.
 STAGES.mainframe = { name: 'Mainframe', blast: [-224, 224, 200, -108.8], main: { w: 760 }, spawns: [-190, 190, -90, 90], respawns: [-110, 110, -110, 110], plats: [{ dx: 60, dy: 126, w: 170 }, { dx: 530, dy: 126, w: 170 }],
-  leaks: { every: 1080, joints: [145, 380, 615], wires: [262, 498], warn: 80, pour: 110, pool: 330, live: 64, w: 88, poolW: 186, wireR: 24, pourDmg: 8, wireDmg: 11, seep: 1.5 } };
+  leaks: { every: 1080, top: 455, joints: [145, 380, 615], wires: [262, 498], warn: 80, pour: 110, pool: 330, live: 64, w: 88, poolW: 186, wireR: 24, pourDmg: 8, wireDmg: 11, seep: 1.5 } };
 export const BOSS = { name: 'CPU', r: 92, warn: 30, hp: [165, 240, 325, 405, 490], pace: [1.35, 1.15, 1, 0.9, 0.82], power: [0.65, 0.85, 1, 1.1, 1.2], wait: [104, 84, 64, 50, 40], leaks: [1500, 1260, 1080, 960, 860], broken: 0.86, end: 200, lick: 430, scene: 312 };   // by difficulty 1-5; broken = how much faster it gets once it has overheated; lick = how far the tongue reaches; scene = the updates of its entrance
 const TURN = Math.PI * 2, bClamp = (v, a, b) => Math.max(a, Math.min(b, v)), bWrap = a => (a > Math.PI ? a - TURN : a < -Math.PI ? a + TURN : a);
 export const bossMouth = B => ({ x: B.x, y: B.y + 34 });
@@ -23,7 +23,7 @@ const bHover = (B, G, me, u, k, W) => bGlide(B, W.c + B.side * 310, W.y - 300, 0
 const bLick = n => [['tell', n, (B, G, me, u, k, W) => { if (k < 0.62) { B.tx = me.x; B.ty = bClamp(me.y - 6, W.y - 330, W.y - 34); } B.jaw = Math.min(1, k * 1.6); bGlide(B, B.tx + B.side * (350 + 46 * k * k), B.ty - 34, 0.2); }],
   ['act', 9, (B, G, me, u) => { B.lick = BOSS.lick * Math.min(1, u / 5); const m = bossMouth(B), L = []; for (let d = 40; d <= B.lick; d += 22) L.push({ x: m.x - B.side * d, y: m.y }); if (u === 1) G.emit('sfx', 'throw'); bBlow(B, G, me, L, 20, { dmg: 9, angle: 38, bkb: 46, kbg: 70, vx: -B.side }); }],
   ['rest', 16, (B, G, me, u, k) => { B.lick = BOSS.lick * (1 - k); B.jaw = 1 - k; }]];
-const bZap = n => [['tell', n, (B, G, me, u, k, W) => { if (u === 1) { B.cords = B.cords.filter(q => q.t < 40); B.cords.push({ x: bClamp(me.x, W.l - 70, W.r + 70), t: -1, k: 0 }); } const q = B.cords[B.cords.length - 1]; q.k = k; if (u % 9 === 0) G.emit('particles', q.x, W.y - 250 + 110 * k, 3, 0, ['#fff6a8', '#9fe8ff', '#ffffff']); bGlide(B, W.c - B.side * 60, W.y - 372, 0.06); }],
+const bZap = n => [['tell', n, (B, G, me, u, k, W) => { if (u === 1) { B.cords = B.cords.filter(q => q.t < 40); B.cords.push({ x: bClamp(me.x, W.l - 70, W.r + 70), t: -1, k: 0 }); } const q = B.cords[B.cords.length - 1]; q.k = k; if (u % 9 === 0) G.emit('particles', q.x, W.y - 250 + 110 * k, 3, 0, ['#fff6a8', '#9fe8ff', '#ffffff']); bGlide(B, W.c - B.side * 60, W.y - 334, 0.06); }],
   ['act', 8, (B, G, me, u, k, W) => { const q = B.cords[B.cords.length - 1]; if (u === 1) { q.t = 0; G.emit('sfx', 'hit', 12, false, 'zap'); G.emit('fx', 'vstreak', q.x, W.y - 200, { dur: 10, color: '#bff4ff' }); G.emit('shake', 6); } bBlow(B, G, me, Array.from({ length: 13 }, (_, i) => ({ x: q.x, y: W.y - 12 - i * 42 })), 15, { dmg: 12, angle: 84, bkb: 58, kbg: 72, vx: Math.sign(me.x - q.x) || 1, electric: true }); }]];
 const bBit = ['act', 17, (B, G, me, u) => {
   if (u < 6) { B.jaw = u / 5; B.y -= 1.2; return; } B.jaw = Math.max(0, 1 - (u - 6) / 9); B.y += 0.6; if (u !== 6) return;
@@ -33,13 +33,13 @@ const bBurst = off => ['act', 3, (B, G, me, u) => { if (u !== 1) return; B.rays 
 const bCol = (W, i) => W.l + (i + 0.5) * W.w / 6;   // the floor in six columns
 const bPopups = n => [['tell', n, (B, G, me, u, k, W) => {   // two of the six stay free, the nearest one no more than two columns away
     if (u === 1) { const at = bClamp(Math.floor((me.x - W.l) / (W.w / 6)), 0, 5), near = [at - 2, at - 1, at + 1, at + 2].filter(i => i >= 0 && i < 6), g1 = near[Math.floor(G.rnd() * near.length)], rest = [0, 1, 2, 3, 4, 5].filter(i => i !== at && i !== g1), g2 = rest[Math.floor(G.rnd() * rest.length)]; B.cols = { on: [0, 1, 2, 3, 4, 5].filter(i => i !== g1 && i !== g2), t: -1, k: 0, y: W.y - 560 }; }
-    B.cols.k = k; bGlide(B, W.c, W.y - 398, 0.1); }],
+    B.cols.k = k; bGlide(B, W.c, W.y - 350, 0.1); }],
   ['act', 26, (B, G, me, u, k, W) => { const C = B.cols; C.t = u; C.y = W.y - 560 + 518 * k * k; bBlow(B, G, me, C.on.flatMap(i => [-34, 0, 34].map(d => ({ x: bCol(W, i) + d, y: C.y }))), 40, { dmg: 12, angle: 74, bkb: 56, kbg: 70, vx: Math.sign(me.x - W.c) || 1 }); if (u === 26) { C.on.forEach(i => G.emit('particles', bCol(W, i), W.y - 40, 10, 0, ['#d8dcea', '#3f6fd8', '#ffffff'])); G.emit('shake', 12); G.emit('sfx', 'boom'); B.cols = null; } }]];
 export const BOSS_MOVES = {
   // three stabs with the tongue at the height you stand at: change it
   tongue: [...bLick(48), ...bLick(35), ...bLick(35), ['rest', 46, B => { B.y -= 0.6; B.lick = 0; }]],
   // the whole head from above, and a shock through the floor beside it: run
-  drop: [['tell', 58, (B, G, me, u, k, W) => { if (k < 0.66) B.tx = bClamp(me.x, W.l + 60, W.r - 60); bGlide(B, B.tx, W.y - 392 - 44 * k * k, 0.2); }],
+  drop: [['tell', 58, (B, G, me, u, k, W) => { if (k < 0.66) B.tx = bClamp(me.x, W.l + 60, W.r - 60); bGlide(B, B.tx, W.y - 352 - 40 * k * k, 0.2); }],
     ['act', 9, (B, G, me, u, k, W) => { if (u === 1) B.ty = B.y; B.x = B.tx; B.y = B.ty + (W.y - BOSS.r + 6 - B.ty) * k * k; bBlow(B, G, me, [{ x: B.x, y: B.y }], 82, { dmg: 16, angle: 72, bkb: 58, kbg: 80, vx: Math.sign(me.x - B.x) || 1 }); }],
     ['act', 5, (B, G, me, u, k, W) => { if (u === 1) bThud(G, B.x, W.y - 4); if (me.onGround && me.y > W.y - 60 && Math.abs(me.x - B.x) < 88 + u * 18) bBlow(B, G, me, [{ x: me.x, y: W.y - 14 }], 30, { dmg: 5, angle: 82, bkb: 62, kbg: 30, vx: Math.sign(me.x - B.x) || 1 }); }], ['rest', 76, () => 0]],
   // rolls over the stage in three leaps: stand where it flies, not where it lands
@@ -53,7 +53,7 @@ export const BOSS_MOVES = {
   // cut cables strike where you stand, three times: step aside
   zap: [...bZap(42), ...bZap(34), ...bZap(34), ['rest', 48, bHover]],
   // it bites a pipe open and a wave runs along the floor: jump, or be on a platform
-  flood: [['tell', 56, (B, G, me, u, k, W) => { if (u === 1) B.side = me.x < W.c ? 1 : -1; B.jaw = k; bGlide(B, W.c + B.side * (W.w / 2 + 128), W.y - 190 + 6 * Math.sin(u * 1.4) * k, 0.16); if (u > 24 && u % 4 === 0) G.emit('particles', W.c + B.side * (W.w / 2 + 40), W.y - 60, 3, -B.side, ['#5dff7a', '#1fbf4a', '#d8ffe0']); }],
+  flood: [['tell', 56, (B, G, me, u, k, W) => { if (u === 1) B.side = me.x < W.c ? 1 : -1; B.jaw = k; bGlide(B, W.c + B.side * (W.w / 2 + 64), W.y - 200 + 6 * Math.sin(u * 1.4) * k, 0.16); if (u > 24 && u % 4 === 0) G.emit('particles', W.c + B.side * (W.w / 2 + 40), W.y - 60, 3, -B.side, ['#5dff7a', '#1fbf4a', '#d8ffe0']); }],
     ['act', 84, (B, G, me, u, k, W) => { const w = W.c + B.side * (W.w / 2 + 70 - (W.w + 230) * k); if (u === 1) { G.emit('sfx', 'boom'); G.emit('shake', 8); } B.wave = { x: w, d: -B.side, k }; bBlow(B, G, me, [{ x: w, y: W.y - 24, r: 30 }, { x: w + B.side * 40, y: W.y - 16, r: 22 }, { x: w + B.side * 74, y: W.y - 8, r: 12 }].filter(q => q.x > W.l - 20 && q.x < W.r + 20), 24, { dmg: 11, angle: 64, bkb: 60, kbg: 64, vx: -B.side }); }],
     ['rest', 34, (B, G, me, u, k, W) => { B.wave = null; B.jaw = 1 - k; bHover(B, G, me, u, k, W); }]],
   // its fan starts and pulls you in: run the other way
@@ -63,10 +63,10 @@ export const BOSS_MOVES = {
   // error messages by the row: find the column that has none, twice
   popups: [...bPopups(62), ['rest', 12, () => 0], ...bPopups(54), ['rest', 46, bHover]],
   // two more players are loaded
-  load: [['tell', 74, (B, G, me, u, k, W) => { if (u === 1) B.spots = [W.c - 180, W.c + 180]; B.load = k; if (u % 12 === 0) G.emit('sfx', 'block'); bGlide(B, W.c, W.y - 372, 0.08); }],
+  load: [['tell', 74, (B, G, me, u, k, W) => { if (u === 1) B.spots = [W.c - 180, W.c + 180]; B.load = k; if (u % 12 === 0) G.emit('sfx', 'block'); bGlide(B, W.c, W.y - 336, 0.08); }],
     ['act', 2, (B, G, me, u, k, W) => { if (u !== 1) return; B.drawn++; B.spots.forEach((x, i) => { const p = G.players[i + 1], K = G.keys; G.own(p, K[Math.floor(G.rnd() * K.length)]); G.enter(p, x, W.y - 60); G.add(p, { id: 'wire', use: 'wire', until: 'never' }); G.level(p, B.diff + 1); G.emit('fx', 'ring', x, W.y - 50, { dur: 20, color: '#5dff7a', r: 70 }); }); G.emit('sfx', 'twinkle'); B.spots = null; B.load = 0; }], ['rest', 40, bHover]],
   // two plugs on long cables come from the sides at your height: change it
-  cables: [['tell', 60, (B, G, me, u, k, W) => { if (k < 0.66) B.ty = bClamp(me.y - 6, W.y - 330, W.y - 30); const X = W.w / 2 + 210; if (u === 1) B.two = { l: B.x - 60, r: B.x + 60, y: B.y + 60 }; const q = B.two; q.l += (W.c - X - q.l) * 0.14; q.r += (W.c + X - q.r) * 0.14; q.y += (B.ty - q.y) * 0.17; bGlide(B, W.c, W.y - 384, 0.1); }],
+  cables: [['tell', 60, (B, G, me, u, k, W) => { if (k < 0.66) B.ty = bClamp(me.y - 6, W.y - 330, W.y - 30); const X = W.w / 2 + 210; if (u === 1) B.two = { l: B.x - 60, r: B.x + 60, y: B.y + 60 }; const q = B.two; q.l += (W.c - X - q.l) * 0.14; q.r += (W.c + X - q.r) * 0.14; q.y += (B.ty - q.y) * 0.17; bGlide(B, W.c, W.y - 344, 0.1); }],
     ['act', 15, (B, G, me, u, k, W) => { const q = B.two, d = (W.w / 2 + 210 - 34) / 15; q.l += d; q.r -= d; bBlow(B, G, me, [0, 40, 80].flatMap(b => [{ x: q.l - b, y: q.y }, { x: q.r + b, y: q.y }]), 26, { dmg: 15, angle: 78, bkb: 64, kbg: 76, vx: Math.sign(me.x - W.c) || 1, electric: true }); if (u === 15) { bThud(G, W.c, q.y, 80, '#bff4ff'); G.emit('sfx', 'hit', 14, false, 'zap'); } }],
     ['rest', 46, (B, G, me, u, k, W) => { const q = B.two; if (!q) return; q.l += (B.x - 60 - q.l) * 0.09; q.r += (B.x + 60 - q.r) * 0.09; q.y += (B.y + 60 - q.y) * 0.09; if (u >= 45) B.two = null; }]],
 };
@@ -119,7 +119,7 @@ export function stepBoss(B, G) {   // one update; true = it is over
 }
 
 // ---- the entrance: CPU is a relief in the back wall, wakes up, tears loose and comes forward ----
-// S.scene = { t } is a picture before the match clock starts; it changes nothing in the fight, so a replay leaves it out. Depth z: BOSS_WALL.z = in the wall, 0 = where the fighters are.
+// A picture before the match clock starts (index.html: stepEntrance); it changes nothing in the fight, so no replay and no snapshot knows it. Depth z: BOSS_WALL.z = in the wall, 0 = where the fighters are.
 export const BOSS_WALL = { z: -430, y: -262 };   // the socket: over the middle of the main body, y from its top
 const bEase = (x, a, b) => { const k = bClamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 export const SCENE_WORDS = ['> 1 player found.', '> Delete him? Y'];
@@ -129,10 +129,10 @@ export function sceneAt(t) {   // the picture at update t: { z (depth), x, y (fr
     title: t < 184 ? 0 : t < 252 ? 1 : 1 - bEase(t, 252, 266), bars: bEase(t, 0, 14) * (1 - bEase(t, 288, 312)), words: SCENE_WORDS.map((w, i) => (t >= 150 ? 0 : bClamp(Math.floor((t - 78 - 38 * i) / 1.6), 0, w.length))) };
 }
 export function sceneView(t, m) {   // the camera: close to the wall, back with the blow, out to the fight
-  const a = bEase(t, 0, 140), far = bEase(t, 148, 176), go = bEase(t, 252, 312); return { x: m.x + m.w / 2, y: m.y - 236 + 26 * a * (1 - far) + 22 * far + 9 * go, h: 330 - 60 * a * (1 - far) + 170 * far + 140 * go, w: go > 0.5 ? 980 : 0, k: 0.5 };
+  const a = bEase(t, 0, 140), far = bEase(t, 148, 176), go = bEase(t, 252, 312); return { x: m.x + m.w / 2, y: m.y - 236 + 26 * a * (1 - far) + 22 * far + 9 * go, h: 330 - 60 * a * (1 - far) + 170 * far + 140 * go, w: 340 + 640 * go };
 }
-export function sceneStep(S, G) {   // the noises and sparks of the update
-  const t = S.scene.t, m = G.platforms[0], c = m.x + m.w / 2, y = m.y + BOSS_WALL.y; if (t >= 26 && t <= 60 && (t - 26) % 5 === 0) G.emit('sfx', 'key', 0.6 + (t - 26) / 34); if (t === 64) G.emit('sfx', 'twinkle'); if (t >= 78 && t < 142 && t % 3 === 0 && sceneAt(t).words.some((n, i) => n > 0 && n < SCENE_WORDS[i].length)) G.emit('sfx', 'key', 1.6);
+export function sceneStep(t, G) {   // the noises and sparks of update t
+  const m = G.platforms[0], c = m.x + m.w / 2, y = m.y + BOSS_WALL.y; if (t >= 26 && t <= 60 && (t - 26) % 5 === 0) G.emit('sfx', 'key', 0.6 + (t - 26) / 34); if (t === 64) G.emit('sfx', 'twinkle'); if (t >= 78 && t < 142 && t % 3 === 0 && sceneAt(t).words.some((n, i) => n > 0 && n < SCENE_WORDS[i].length)) G.emit('sfx', 'key', 1.6);
   if (t > 104 && t < 150 && t % 6 === 0) { const a = t * 2.4, px = c + Math.cos(a) * 66, py = y + Math.sin(a) * 66; G.emit('particles', px, py, 6, 0, ['#8f98b8', '#5a5f7a', '#ffd23f']); if (t % 12 === 0) { G.emit('sfx', 'hit', 9, false); G.emit('fx', 'star', px, py, { r: 16 }); } }
   if (t === 150) { G.emit('sfx', 'shieldBreak'); G.emit('shake', 18); G.emit('fx', 'boom', c, y, { dur: 24, color: '#ffffff', r: 120 }); } if (t === 178) { G.emit('sfx', 'boom'); G.emit('shake', 22); G.emit('flash', 'screen'); G.emit('fx', 'shock', c, m.y - 240, { dur: 24, color: '#5dff7a', r: 300 }); } if (t === 184) G.emit('say', 'C P U');
 }
