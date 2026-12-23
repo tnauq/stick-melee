@@ -295,6 +295,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 </div>
 <script type="module">
 import { Math } from './src/sim/exact.js';
+import { REACH, STEP_IN, JAB_END, SLIDE_HIT, KO_CREDIT_FRAMES, KO_CREDIT_GROUND } from './src/data/moves.js';
 import { SPECIAL_COLOR, WIRE_COL } from './src/data/fx.js';
 import { HUD_FACE } from './src/data/hud.js';
 import { TRAVEL } from './src/data/menus.js';
@@ -522,7 +523,7 @@ resetPositions();
 // M2-ENG-01d: the attack data (attacks) lives in src/data/attacks.js
 // M2-ENG-01e: the hitbox data (HITBOXES) lives in src/data/hitboxes.js
 for (const t in HITBOXES) attacks[t].hitboxes = HITBOXES[t];
-const JAB_END = { brick: 'jab3', stick: 'rapidjab', zip: 'rapidjab' };   // M1-ATK-02b: the move a neutral A during jab 2 chains into, per fighter key (M1-ATK-02c adds rapidjab)
+// M2-ENG-01af: JAB_END lives in src/data/moves.js
 // World-space hitbox circles of p's current attack; empty outside its active frames.
 function activeHitboxes(p) {
   if (!p.attackFrame || !p.attackType || !attacks[p.attackType]) return [];
@@ -1196,8 +1197,7 @@ function drawBody(p) {
 }
 
 // Attack reach multiplier: scales every horizontal/distance range below (vertical tolerances unchanged).
-const REACH = 1.2;
-const STEP_IN = 4.5;   // holding left/right while attacking lunges forward this fast (px/frame) for extra reach
+// M2-ENG-01af: REACH and STEP_IN live in src/data/moves.js
 function hitCircle(a, b, type) {
   if (type === 'fsmash' && isLowProfile(b) && !(ownMove(a) || {}).low) return -1;   // the haymaker is aimed at head height: crouch or slide under it (not the one angled down)
   const c = hurtCapsule(b);
@@ -1497,7 +1497,7 @@ function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure 
   });
   syncTools();
 }
-const KO_CREDIT_FRAMES = 480, KO_CREDIT_GROUND = 60;   // M3-STAT-01a (exact): credit lasts 8 s, or until 60 updates grounded and actionable (ROADMAP M3-RULE-08)
+// M2-ENG-01af: KO_CREDIT_FRAMES and KO_CREDIT_GROUND live in src/data/moves.js
 function creditHit(a, v, d) { if (a === v || !a.stats || !v.stats) return; a.stats.dealt += d; v.stats.taken += d; v.lastHitBy = a.id; v.creditT = KO_CREDIT_FRAMES; tallyHit(players[a.id], v, d); }   // M3-STAT-01a
 function tallyHit(a, v, d) {   // M3-STAT-02 (exact name): the highest percent, and combos: hits by the same player while the victim is in hitstun or held
   if (!a || !a.tally || !v.tally) return; v.tally.peak = Math.max(v.tally.peak, v.hp); const on = v.chain && v.chain.by === a.id && (v.hitstun > 0 || (v.action && v.action.type === 'grabbed')); if (!on) v.chain = { by: a.id, n: 0, d: 0 };
@@ -2236,7 +2236,7 @@ function shieldPoked(v, h) {   // M1-DEF-02a: the connecting hitbox circle misse
 const GROUND_ONLY_ACTIONS = new Set(['landing', 'shieldrelease', 'knockdown', 'getup', 'getupattack', 'jabreset', 'tech', 'techroll', 'roll', 'spotdodge', 'taunt']);   // M1-EDGE-21: these end when the player leaves the ground (owner decision 32d)
 // M2-ENG-01x: ROLL_DIST lives in src/data/const.js
 // M2-ENG-01aq: SPECIAL_COLOR lives in src/data/fx.js
-const SLIDE_HIT = { dmg: 7, bkb: 50, kbg: 55, angle: 85 };   // slide pops the opponent up for a follow-up
+// M2-ENG-01af: SLIDE_HIT lives in src/data/moves.js
 let effects = [];
 
 function actionData(p, type) { return Object.assign({}, ACTIONS[type], p.s && p.s.actions && p.s.actions[type]); }

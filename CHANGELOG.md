@@ -1,3 +1,10 @@
+## 2026-12-23T16:21:53-06:00 [IMPLEMENT] M2-ENG-01af
+- Moved REACH, STEP_IN, JAB_END, SLIDE_HIT, KO_CREDIT_FRAMES and KO_CREDIT_GROUND to src/data/moves.js with export
+- Added import below Math import in index.html
+- Replaced declarations in index.html with comments
+- TODO: section 370's M2-ENG-01af: TODO line passes (golden 4eb135d5bb54d818)
+- Deviation: none
+
 ## 2026-12-23T15:45:00-06:00 [REVIEW] verify run, reviewed dd7b089
 - Health unchanged: index.html/src untouched since 7f302bd; tests 1182/1182 per STATE.md (local node tests/sim.js and check.sh exceeded the 90 s limit here).
 - Nothing verified: no TODO-PASS items. M2-STG-07d edit was a SKIPPED note, moved to edits/done/ with no code change: item stays open (Benjamin).
