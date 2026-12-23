@@ -3,7 +3,7 @@
 // live on the plane z = 0 and 1 unit = 1 game unit. A mesh is a flat list of triangles, 12 floats per vertex:
 // position 3, normal 3, linear colour 3, then emissive, animation kind and animation amount (backdrop.js's vertex shader reads them).
 export const MESH_STRIDE = 12;
-export const ANIM = { none: 0, sway: 1, crowd: 2, water: 3, clouds: 4, flicker: 5, screen: 6 };
+export const ANIM = { none: 0, sway: 1, crowd: 2, water: 3, clouds: 4, flicker: 5, screen: 6, metal: 7, lamp: 8 };   // metal = mirrors the lamps, lamp = one of the boss's own lights
 
 export function linColor(c) {   // '#rrggbb' or [r, g, b] (already linear) -> linear rgb
   if (Array.isArray(c)) return c;

@@ -16,12 +16,12 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 | `index-10.txt` | 2696-2956 | AUDIO:2696, MUSIC:2715, say:2767, SFX:2771, blood:2826, spawnBlood:2829, updateBlood:2838, drawBlood:2853, screenFlash:2859, koEffects:2861, RESPAWN_POINTS:2872, respawn:2873, specialStart:2891, suddenDeathMsgT:2895, timeUp:2896, staminaOut:2903, bombRain:2908, suddenDeath:2912, simEvents:2919, PRESENT:2920, emit:2921, presentEvents:2923, cpuBlankInput:2941, cpuStick:2942, CPU_REACH:2944, cpuReach:2945 |
 | `index-11.txt` | 2957-3261 | cpuBig:2957, cpuStuck:2966, cpuFloor:2967, cpuPick:2968, cpuB:2983, cpuPress:2984, cpuWants:2988, cpuItem:2992, cpuMain:3009, cpuBody:3010, cpuAdrift:3016, cpuThink:3019 |
 | `index-12.txt` | 3262-3680 | clankCheck:3262, stepPlatforms:3300, stepWind:3313, wreckingBall:3319, thrownHits:3325, hazardHits:3332, lavaOn:3337, lavaClock:3338, lavaTop:3339, lavaHits:3340, pillarBox:3345, stepPillars:3346, leakEvery:3354, leakHits:3355, cpuLeaks:3367, cpuLava:3372, drainTouch:3381, stepSlots:3382, lender:3390, shareStock:3391, leaveMatch:3394, soloApi:3399, stepSolo:3415, entrance:3419, beginEntrance:3420, endEntrance:3421, skipEntrance:3422, stepEntrance:3423, soloView:3424, simStep:3425 |
-| `index-13.txt` | 3681-3931 | backdrop:3681, scenery:3682, follow:3683, resetFollow:3684, stepFollow:3685, viewCamera:3690, drawScenery:3697, scoreboard:3718, drawTargetHints:3727, drawOffscreen:3733, DOLL_MOVES:3743, dollPool:3744, previewStage:3746, stepDolls:3753, flairs:3761, flairOf:3762, tint:3763, palette:3764, moodOf:3765, puff:3770, stepFlair:3771, drawPuffs:3789, drawAura:3794, drawShots:3798, shownProps:3802, menuCamera:3808, drawDolls:3813, drawStar:3815, edgeBlast:3821, drawEffects:3826, drawTrail:3856, drawHandFx:3867, pctColor:3887, HUD_FACE:3892, hudSpots:3893, drawHudPanel:3900, goFlash:3919, matchFrames:3921, update:3923, fmtClock:3925 |
-| `index-14.txt` | 3932-4186 | drawLava:3932, drawSoloHud:3937, drawBossBar:3943, drawClock:3948, render:3964, snapshot:4074, restore:4086, snapRing:4098, snapHead:4099, copyInto:4100, snapshotRing:4121, restoreFrom:4141, HASH_F64:4157, hashH:4158, hashW:4159, hashVal:4160, stateHash:4175 |
-| `index-15.txt` | 4187-4436 | restartMatch:4187, lastTime:4208, goShown:4209, accumulator:4210, step:4213, prevStart:4214, padTestText:4215, keyTestText:4223, showKeyTest:4227, padPrev:4228, padSeats:4229, pollPadButtons:4239, screen:4306, menuSel:4307, menuItems:4308, marked:4314, markMenuSel:4315, loop:4321, isTouch:4351, padConnected:4352, show:4366, cycleAlt:4367, refreshMenu:4368, cycle:4390, matchSlots:4392, setLineup:4396, matchRules:4404, startMatch:4405, openMenu:4431 |
-| `index-16.txt` | 4437-4688 | trainingReset:4437, trainingStates:4444, saveState:4446, loadState:4450, stepFrame:4456, pauseAsk:4463, togglePause:4464, hasWon:4470, WIRE_COL:4471, sideColor:4472, stranger:4473, slotName:4474, overText:4475, winners:4481, showResults:4482, poser:4487, overButtons:4488, showSolo:4490, drawWinners:4500, verdict:4504, stepWinners:4507, showOver:4508, TAP:4521, fingerAt:4522, bindTap:4524, keysFrom:4554, closeKeys:4556, loadSaveText:4566, again:4586, soloHome:4649, stick:4657, joy:4658 |
-| `index-17.txt` | 4689-4939 | endJoy:4689, czone:4702, czId:4703, endCz:4727, newSeed:4739, loadReel:4742, printF:4745, matchPrint:4746, tapeTick:4750, shelfOf:4756, keepReel:4757, rollShelf:4762, readShelf:4763, cinemaInput:4764, putSettings:4765, stepAside:4766, stepBack:4767, playReplay:4768, closeCinema:4773, leaveCinema:4777, markCinema:4778, cinemaSeek:4779, cinemaFrame:4783, freshPicture:4790, cinemaPlay:4791, cinemaStep:4794, cinemaSpeed:4795, cinemaCam:4796, panCinema:4797, refreshCinema:4798, cinemaKey:4804, cinemaPad:4808, drawCinemaInputs:4813, cupSet:4823, CUP_KEY:4824, pickOne:4825, cupCpu:4826, fillCup:4827, saveCup:4828, loadCup:4829, startCup:4834, cupNext:4837, playCup:4838, tellCup:4842, endCupMatch:4846, leaveCupMatch:4847, stopCupSim:4848, cupFrame:4849, tour:4856, TOUR_KEY:4857, saveTour:4858, nextTour:4860, goTour:4861, dropTour:4865, keepTour:4866, showTour:4869, tourPic:4878, refreshTour:4886, advPlus:4898, advDone:4899, goAdv:4900, toMap:4901, showAdv:4904, refreshAdv:4913, seatSel:4923, DROPS:4924, wipe:4926, openScreen:4929, closeScreen:4933, saveNow:4934, ruleWords:4935, ruleName:4936, setRules:4937 |
-| `index-18.txt` | 4940-5207 | refreshScreen:4940, showUnlocks:4981, unlockPic:4987, hatPic:4993, wireUnlocks:4997, itemWord:5002, picTo:5004, fighterPic:5005, itemPic:5011, stagePic:5012, stageLook:5019, setWithout:5039, TRAVEL:5042, moveSel:5059, ySel:5067, pickReplay:5068, shownReplays:5069, chosenReplay:5070, replayTitle:5071, showReplays:5072, shareReplay:5079, takeReplay:5084, withReplay:5090, showCup:5102, cupEdit:5119, installAsk:5130, isApp:5131, canFull:5132, isFull:5133, fullScreen:5134, installWords:5138, showApp:5139, screenKey:5146, bindButton:5155 |
+| `index-13.txt` | 3681-3934 | backdrop:3681, scenery:3682, follow:3683, resetFollow:3684, stepFollow:3685, viewCamera:3690, drawScenery:3697, theBoss:3718, scoreboard:3721, drawTargetHints:3730, drawOffscreen:3736, DOLL_MOVES:3746, dollPool:3747, previewStage:3749, stepDolls:3756, flairs:3764, flairOf:3765, tint:3766, palette:3767, moodOf:3768, puff:3773, stepFlair:3774, drawPuffs:3792, drawAura:3797, drawShots:3801, shownProps:3805, menuCamera:3811, drawDolls:3816, drawStar:3818, edgeBlast:3824, drawEffects:3829, drawTrail:3859, drawHandFx:3870, pctColor:3890, HUD_FACE:3895, hudSpots:3896, drawHudPanel:3903, goFlash:3922, matchFrames:3924, update:3926, fmtClock:3928 |
+| `index-14.txt` | 3935-4189 | drawLava:3935, drawSoloHud:3940, drawBossBar:3946, drawClock:3951, render:3967, snapshot:4077, restore:4089, snapRing:4101, snapHead:4102, copyInto:4103, snapshotRing:4124, restoreFrom:4144, HASH_F64:4160, hashH:4161, hashW:4162, hashVal:4163, stateHash:4178 |
+| `index-15.txt` | 4190-4439 | restartMatch:4190, lastTime:4211, goShown:4212, accumulator:4213, step:4216, prevStart:4217, padTestText:4218, keyTestText:4226, showKeyTest:4230, padPrev:4231, padSeats:4232, pollPadButtons:4242, screen:4309, menuSel:4310, menuItems:4311, marked:4317, markMenuSel:4318, loop:4324, isTouch:4354, padConnected:4355, show:4369, cycleAlt:4370, refreshMenu:4371, cycle:4393, matchSlots:4395, setLineup:4399, matchRules:4407, startMatch:4408, openMenu:4434 |
+| `index-16.txt` | 4440-4691 | trainingReset:4440, trainingStates:4447, saveState:4449, loadState:4453, stepFrame:4459, pauseAsk:4466, togglePause:4467, hasWon:4473, WIRE_COL:4474, sideColor:4475, stranger:4476, slotName:4477, overText:4478, winners:4484, showResults:4485, poser:4490, overButtons:4491, showSolo:4493, drawWinners:4503, verdict:4507, stepWinners:4510, showOver:4511, TAP:4524, fingerAt:4525, bindTap:4527, keysFrom:4557, closeKeys:4559, loadSaveText:4569, again:4589, soloHome:4652, stick:4660, joy:4661 |
+| `index-17.txt` | 4692-4942 | endJoy:4692, czone:4705, czId:4706, endCz:4730, newSeed:4742, loadReel:4745, printF:4748, matchPrint:4749, tapeTick:4753, shelfOf:4759, keepReel:4760, rollShelf:4765, readShelf:4766, cinemaInput:4767, putSettings:4768, stepAside:4769, stepBack:4770, playReplay:4771, closeCinema:4776, leaveCinema:4780, markCinema:4781, cinemaSeek:4782, cinemaFrame:4786, freshPicture:4793, cinemaPlay:4794, cinemaStep:4797, cinemaSpeed:4798, cinemaCam:4799, panCinema:4800, refreshCinema:4801, cinemaKey:4807, cinemaPad:4811, drawCinemaInputs:4816, cupSet:4826, CUP_KEY:4827, pickOne:4828, cupCpu:4829, fillCup:4830, saveCup:4831, loadCup:4832, startCup:4837, cupNext:4840, playCup:4841, tellCup:4845, endCupMatch:4849, leaveCupMatch:4850, stopCupSim:4851, cupFrame:4852, tour:4859, TOUR_KEY:4860, saveTour:4861, nextTour:4863, goTour:4864, dropTour:4868, keepTour:4869, showTour:4872, tourPic:4881, refreshTour:4889, advPlus:4901, advDone:4902, goAdv:4903, toMap:4904, showAdv:4907, refreshAdv:4916, seatSel:4926, DROPS:4927, wipe:4929, openScreen:4932, closeScreen:4936, saveNow:4937, ruleWords:4938, ruleName:4939, setRules:4940 |
+| `index-18.txt` | 4943-5210 | refreshScreen:4943, showUnlocks:4984, unlockPic:4990, hatPic:4996, wireUnlocks:5000, itemWord:5005, picTo:5007, fighterPic:5008, itemPic:5014, stagePic:5015, stageLook:5022, setWithout:5042, TRAVEL:5045, moveSel:5062, ySel:5070, pickReplay:5071, shownReplays:5072, chosenReplay:5073, replayTitle:5074, showReplays:5075, shareReplay:5082, takeReplay:5087, withReplay:5093, showCup:5105, cupEdit:5122, installAsk:5133, isApp:5134, canFull:5135, isFull:5136, fullScreen:5137, installWords:5141, showApp:5142, screenKey:5149, bindButton:5158 |
 
 ## `src/data/actions.js` (43 lines; edit it with a `FILE: src/data/actions.js` line, edits/README.md)
 
@@ -237,7 +237,7 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-modes-boss-01.txt` | 1-139 | BOSS:12, TURN:13, bossMouth:14, bGlide:15, bBlow:16, bThud:19, bHover:20, bLick:23, bZap:26, bBit:28, bBurst:31, bCol:33, bPopups:34, BOSS_MOVES:38, BOSS_PARTS:74, bCalm:80, BOSS_POOL:81, newBoss:82, bossPhases:85, phaseLength:86, bChoose:89, bossSolid:93, bTake:94, stepBoss:103, BOSS_WALL:123, bEase:124, SCENE_WORDS:125, sceneAt:126, sceneView:131, sceneStep:134 |
+| `src-modes-boss-01.txt` | 1-139 | BOSS:12, TURN:13, bossMouth:14, bGlide:15, bBlow:16, bThud:19, bHover:20, bLick:23, bZap:26, bSlug:28, bBurst:31, bCol:33, bPress:34, bLift:38, BOSS_MOVES:39, BOSS_PARTS:75, bCalm:81, BOSS_POOL:82, newBoss:83, bossPhases:86, phaseLength:87, bChoose:90, bossSolid:94, bTake:95, stepBoss:104, BOSS_WALL:124, bEase:125, sceneAt:126, sceneView:131, sceneStep:134 |
 
 ## `src/modes/bracket.js` (39 lines; edit it with a `FILE: src/modes/bracket.js` line, edits/README.md)
 
@@ -275,18 +275,18 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-modes-targets-01.txt` | 1-76 | TARGET_R:7, block:8, course:10, stickCourse:16, mirrorCourse:61, clock:63, TARGETS_MODE:64 |
 
-## `src/render/backdrop.js` (271 lines; edit it with a `FILE: src/render/backdrop.js` line, edits/README.md)
+## `src/render/backdrop.js` (278 lines; edit it with a `FILE: src/render/backdrop.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-render-backdrop-01.txt` | 1-259 | BD_FOV:9, BD_COMMON:11, BD_SKY_VS:28, BD_SKY_FS:30, BD_MESH_VS:48, BD_MESH_FS:62, BD_DEPTH_FS:99, BD_PT_VS:103, BD_PT_FS:113, planeCamera:121, BD_QUAD_VS:127, BD_DOWN_FS:129, BD_POST_FS:132, createBackdrop:157 |
-| `src-render-backdrop-02.txt` | 260-271 | SCENERY_STEPS:260, sceneryScale:261 |
+| `src-render-backdrop-01.txt` | 1-266 | BD_FOV:9, BD_COMMON:11, BD_SKY_VS:28, BD_SKY_FS:30, BD_MESH_VS:48, BD_MESH_FS:62, BD_DEPTH_FS:105, BD_PT_VS:109, BD_PT_FS:119, planeCamera:127, BD_QUAD_VS:133, BD_DOWN_FS:135, BD_POST_FS:138, createBackdrop:163 |
+| `src-render-backdrop-02.txt` | 267-278 | SCENERY_STEPS:267, sceneryScale:268 |
 
-## `src/render/boss.js` (192 lines; edit it with a `FILE: src/render/boss.js` line, edits/README.md)
+## `src/render/boss.js` (140 lines; edit it with a `FILE: src/render/boss.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-render-boss-01.txt` | 1-192 | CP:6, CP_HOT:8, TAU:9, cpShades:10, cpTone:11, cpPath:15, cpWob:16, GLYPHS:18, FONT35:20, cpRay:21, cpPlug:24, cpPointer:27, cpHead:31, cpFace:57, cpKeys:74, cpEye:77, cpDots:90, cpMark:91, cpCable:92, drawBolt:93, cpWindow:96, cpError:100, cpWarn:101, cpAngle:121, drawBoss:122, cpLick:135, cpWreck:139, drawBit:142, drawRay:145, sceneSpot:148, drawEntrance:149, drawEntranceHud:158, SLIME:166, cpArcs:167, drawLeaks:168 |
+| `src-render-boss-01.txt` | 1-140 | TAU:7, cpHex:8, cpPath:9, cpWob:10, cpAngle:13, bossPose:14, sceneSpot:28, entrancePose:29, cpDots:36, cpMark:37, cpCable:38, drawBolt:39, cpGlowPic:42, cpGlow:43, cpBlock:47, cpForge:48, cpWarn:53, cpShots:74, cpPicture:75, cpFlat:80, drawBoss:86, drawSlug:92, drawSpike:95, drawEntrance:100, drawEntranceHud:107, SLIME:114, cpArcs:115, drawLeaks:116 |
 
 ## `src/render/camera.js` (28 lines; edit it with a `FILE: src/render/camera.js` line, edits/README.md)
 
@@ -319,18 +319,24 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-render-mesh-01.txt` | 1-134 | MESH_STRIDE:5, ANIM:6, linColor:8, mixColor:13, matIdentity:16, matMul:17, matPlace:23, matPerspective:29, matOrtho:33, matLookAt:36, meshBuilder:44 |
 
+## `src/render/olmec.js` (131 lines; edit it with a `FILE: src/render/olmec.js` line, edits/README.md)
+
+| Chunk | lines | Top-level declarations (name:line) |
+|---|---|---|
+| `src-render-olmec-01.txt` | 1-131 | OL_HINGE:5, olSm:6, olUnit:7, olSkin:8, olAt:23, olNormal:24, olFront:26, olCrown:27, STEEL:28, olPlate:29, olPatch:40, olOn:43, lampBar:44, vent:45, bolt:46, screenBox:47, mirror:51, buildSkull:52, olLine:84, screenBoxes:87, buildBrows:88, buildJaw:91, buildEye:98, buildGear:101, OL_GEARS:102, olmecParts:104, olInverse:110, olmecTools:114, olCast:123, paintOlmec:124 |
+
 ## `src/render/props.js` (116 lines; edit it with a `FILE: src/render/props.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
 | `src-render-props-01.txt` | 1-116 | ITEM_MODELS:5, LIVELY:70, itemPose:74, itemIcon:87, ITEM_GLOW:114, propTint:115 |
 
-## `src/render/scenes.js` (508 lines; edit it with a `FILE: src/render/scenes.js` line, edits/README.md)
+## `src/render/scenes.js` (511 lines; edit it with a `FILE: src/render/scenes.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-render-scenes-01.txt` | 1-504 | SC:11, scRock:13, scPeaks:21, scTree:25, scPillar:28, scLattice:33, scFan:39, scSpan:43, scUnitBar:44, scHash:45, scEase:46, craneState:51, CRANE_LEAD:58, BOOKS:59, scBook:61, TRAIN_V:69, SCENES:70 |
-| `src-render-scenes-02.txt` | 505-508 | scRock2:505 |
+| `src-render-scenes-01.txt` | 1-507 | SC:12, scRock:14, scPeaks:22, scTree:26, scPillar:29, scLattice:34, scFan:40, scSpan:44, scUnitBar:45, scHash:46, scEase:47, craneState:52, CRANE_LEAD:59, BOOKS:60, scBook:62, TRAIN_V:70, SCENES:71 |
+| `src-render-scenes-02.txt` | 508-511 | scRock2:508 |
 
 ## `src/render/solo.js` (68 lines; edit it with a `FILE: src/render/solo.js` line, edits/README.md)
 

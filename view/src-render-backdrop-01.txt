@@ -62,7 +62,7 @@ void main() {
 const BD_MESH_FS = BD_COMMON + `
 precision highp sampler2DShadow;
 in vec3 vW, vN, vC; in vec2 vA; out vec4 o;
-uniform vec3 uEye, uAmbTop, uAmbBot, uLP[${BD_LIGHTS}], uLC[${BD_LIGHTS}], uTint; uniform vec4 uFig[4]; uniform vec2 uFog; uniform float uMirror, uMirrorOn, uShadowOn, uPulse, uAdd, uCel, uCloudSh, uCaustic, uWind, uTintAdd; uniform mat4 uSVP; uniform sampler2DShadow uShadow; uniform sampler2D uBoard;
+uniform vec4 uBoss; uniform vec3 uEye, uAmbTop, uAmbBot, uLP[${BD_LIGHTS}], uLC[${BD_LIGHTS}], uTint; uniform vec4 uFig[4]; uniform vec2 uFog; uniform float uMirror, uMirrorOn, uShadowOn, uPulse, uAdd, uCel, uCloudSh, uCaustic, uWind, uTintAdd; uniform mat4 uSVP; uniform sampler2DShadow uShadow; uniform sampler2D uBoard;
 float shade(float nl) {
   if (uShadowOn < .5) return 1.; vec4 s = uSVP * vec4(vW + normalize(vN) * 3., 1.); vec3 q = s.xyz / s.w * .5 + .5; if (q.x < 0. || q.x > 1. || q.y < 0. || q.y > 1. || q.z > 1.) return 1.;
   float b = q.z - .0012, r = 1. / ${BD_SHADOW}., t = 0.; for (int x = -1; x <= 1; x++) for (int y = -1; y <= 1; y++) t += texture(uShadow, vec3(q.xy + vec2(x, y) * r * 1.4, b)); return t / 9.;
@@ -90,7 +90,13 @@ void main() {
     for (int i = 0; i < ${BD_LIGHTS}; i++) { vec3 L = uLP[i] - vW; float d2 = dot(L, L); c += vC * uLC[i] * (.35 + .65 * max(dot(N, L / sqrt(d2 + 1.)), 0.)) / (1. + d2 / 14000.); }
     if (N.y > .7) for (int i = 0; i < 4; i++) { vec4 q = uFig[i]; float h = q.y - vW.y; if (q.w > 0. && h > -8. && h < 420.) { float s = q.z * (1. + h * .004); vec2 e = vec2(vW.x - q.x, vW.z * 1.7) / s; c *= 1. - q.w * exp(-dot(e, e)) * (1. - h / 420.); } }   // the fighters' soft shadows
     if (k == 6) { vec2 q = vec2((vW.x + 420.) / 840., (830. - vW.y) / 360.); vec3 t = pow(texture(uBoard, q).rgb, vec3(2.2)); c = (t + uTint * .035) * vA.x * (.82 + .18 * sin(vW.y * 1.1)) * (1. + uPulse * .4); }   // the stadium's scoreboard
-    else c += vC * vA.x * (1. + uPulse);
+    else if (k == 8) c = vC * vA.x * uBoss.x * (.86 + .14 * sin(uTime * 5. + vW.x * .13 + vW.y * .09));   // the boss's own lights: uBoss = how bright, how hot, hit just now
+    else if (k == 7) {   // steel: a dim mirror of the sky, a hard light from the sun and a soft one from every lamp
+      vec3 r = reflect(v, N); float fr = pow(1. - max(dot(N, -v), 0.), 4.), s = max(dot(r, uSunDir), 0.), sh = .25 + .75 * shade(1.); c = c * .72 + skyBase(r) * (.05 + .30 * fr) + uSunCol * sh * (pow(s, 14.) * .10 + pow(s, 70.) * .55);
+      for (int i = 0; i < ${BD_LIGHTS}; i++) { vec3 L = uLP[i] - vW; float d2 = dot(L, L); c += uLC[i] * (.02 + vC * 1.6) * pow(max(dot(r, L / sqrt(d2 + 1.)), 0.), 12.) / (1. + d2 / 30000.); }
+      float gap = 1. - smoothstep(.014, .036, max(vC.r, max(vC.g, vC.b)));   // heat glows in the gaps between the plates first, on the plates only when he is close to bursting
+      c += vec3(1., .15, .03) * (uBoss.y * gap * (1.9 + .5 * sin(uTime * 3. + vW.y * .06)) + max(uBoss.y - .8, 0.) * .8 * smoothstep(.46, .8, fbm(vW.xy * .035 + vec2(0., uTime * .25)))) + vC * vA.x * uBoss.x; c = mix(c, vec3(1.5, 1.42, 1.36), uBoss.z);
+    } else c += vC * vA.x * (1. + uPulse);
   }
   float f = 1. - exp(-pow(dist * uFog.x, 1.5)); if (k == 3 || k == 4) f = max(f, smoothstep(uFog.y * .35, uFog.y, dist));
   c = mix(c, skyBase(v), clamp(f, 0., 1.)); if (k == 3) alpha = max(alpha, f);
@@ -204,12 +210,12 @@ export function createBackdrop(cv) {
     const W = Math.max(1, Math.round(f.cssW * f.scale)), H = Math.max(1, Math.round(f.cssH * f.scale)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const ck = f.key + '|' + f.w, C = cache[ck] || (cache[ck] = compile(f.key, f.w)), S = C.S, L = S.look(f), aspect = f.cssW / f.cssH, { eye, VP } = planeCamera(f.view, aspect);
     const sl = Math.hypot(...L.sun), sun = L.sun.map(v => v / sl), solid = [{ m: C.still, M: I }], list = solid;
-    const glowing = []; C.parts.forEach(({ q, m }) => { const r = q.at(f.time, f), list = q.add ? glowing : solid; (r && (!r.length || Array.isArray(r[0])) ? r : [r]).forEach(M => { if (M) list.push({ m, M }); }); });
+    const glowing = [], front = []; C.parts.forEach(({ q, m }) => { const r = q.at(f.time, f), list = q.over && !(f.boss && f.boss.deep) ? front : q.add ? glowing : solid; (r && (!r.length || Array.isArray(r[0])) ? r : [r]).forEach(M => { if (M) list.push({ m, M }); }); });
     f.platforms.forEach((q, i) => { const pk = [i, q.w, q.h, q.depth || 0, q.slope || 0, f.form].join('|');
       const m = C.plats[pk] || (C.plats[pk] = meshVao(61 + i, b => q.main ? S.deck(b, q.w, q.depth, i) : S.plat(b, q.w, q, i)));
       list.push({ m, M: matPlace(q.x + q.w / 2 - BD_CENTRE, BD_GROUND - q.y, 0, q.slope ? { rz: -Math.atan(q.slope) } : {}) }); });
     for (const q of f.props || []) { const fn = ITEM_MODELS[q.type]; if (!fn) continue; const m = propVao[q.type] || (propVao[q.type] = meshVao(77, fn)); list.push({ m, M: matMul(matPlace(q.x - BD_CENTRE, BD_GROUND - q.y + (q.dy || 0), q.z || 0, { rz: q.rz, s: q.s }), matPlace(0, 0, 0, { rx: q.rx, ry: q.ry })) }); }
-    const drawAll = U => { for (const d of list) { if (!d.m) continue; gl.uniformMatrix4fv(U.uM, false, d.M); gl.bindVertexArray(d.m.v); gl.drawArrays(gl.TRIANGLES, 0, d.m.n); } };
+    const drawAll = (U, all = list) => { for (const d of all) { if (!d.m) continue; gl.uniformMatrix4fv(U.uM, false, d.M); gl.bindVertexArray(d.m.v); gl.drawArrays(gl.TRIANGLES, 0, d.m.n); } };
     const P = hdr ? targets(W, H) : null, useHdr = hdr && P.ok, dl = L.disc3 || L.sun, dn = Math.hypot(...dl), disc = dl.map(v => v / dn);
     const shared = U => { gl.uniform1f(U.uDirect, useHdr ? 0 : 1); if (U.uDiscDir) v3(U.uDiscDir, disc); gl.uniform1f(U.uTime, f.time); gl.uniform1f(U.uExposure, L.exposure || 1); gl.uniform2f(U.uRes, W, H); v3(U.uZenith, L.zenith); v3(U.uMid, L.mid); v3(U.uHorizon, L.horizon); v3(U.uBelow, L.below); v3(U.uSunDir, sun); v3(U.uSunCol, L.sunCol);
       gl.uniform4f(U.uSky, L.disc || 2, L.stars || 0, L.clouds || 0, L.discGain || 1); if (U.uNebula) v3(U.uNebula, L.nebula || [0, 0, 0]); if (U.uAurora) { v3(U.uAurora, L.aurora || [0, 0, 0]); gl.uniform1f(U.uBands, L.bands || 0); } };
@@ -219,14 +225,14 @@ export function createBackdrop(cv) {
     if (f.shadows) {   // the sun's depth map over the stage and what stands near it
       const c = [0, 80, -260], R = 1150; SVP = matMul(matOrtho(-R, R, -R * 0.7, R * 0.7, 10, 4200), matLookAt(c.map((v, i) => v + sun[i] * 2100), c, [0, 1, 0]));
       gl.bindFramebuffer(gl.FRAMEBUFFER, shadowFb); gl.viewport(0, 0, BD_SHADOW, BD_SHADOW); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(depth.P); gl.uniformMatrix4fv(depth.U.uVP, false, SVP);
-      gl.uniform1f(depth.U.uTime, f.time); gl.uniform1f(depth.U.uWind, f.wind); gl.uniform1f(depth.U.uExcite, f.excite); gl.uniform1f(depth.U.uMirrorOn, 0); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); drawAll(depth.U); gl.disable(gl.POLYGON_OFFSET_FILL);
+      gl.uniform1f(depth.U.uTime, f.time); gl.uniform1f(depth.U.uWind, f.wind); gl.uniform1f(depth.U.uExcite, f.excite); gl.uniform1f(depth.U.uMirrorOn, 0); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3); drawAll(depth.U); drawAll(depth.U, front); gl.disable(gl.POLYGON_OFFSET_FILL);
     }
     gl.bindFramebuffer(gl.FRAMEBUFFER, useHdr ? P.ms : null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     gl.depthMask(false); gl.disable(gl.DEPTH_TEST); gl.useProgram(sky.P); shared(sky.U); gl.uniform2f(sky.U.uTan, Math.tan(BD_FOV / 2) * aspect, Math.tan(BD_FOV / 2)); gl.bindVertexArray(quad); gl.drawArrays(gl.TRIANGLES, 0, 3);
 
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true); const U = mesh.U; gl.useProgram(mesh.P); shared(U); gl.uniformMatrix4fv(U.uVP, false, VP); gl.uniformMatrix4fv(U.uSVP, false, SVP); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, shadowTex); gl.uniform1i(U.uShadow, 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, boardTex); gl.uniform1i(U.uBoard, 1); if (f.board && f.board.key !== boardKey) { boardKey = f.board.key; gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, f.board.canvas); } gl.activeTexture(gl.TEXTURE0);
-    v3(U.uEye, eye); v3(U.uAmbTop, L.ambTop); v3(U.uAmbBot, L.ambBot); gl.uniform2f(U.uFog, L.fog, L.far || 9000); gl.uniform1f(U.uWind, f.wind); gl.uniform1f(U.uExcite, f.excite); gl.uniform1f(U.uPulse, f.pulse || 0); gl.uniform1f(U.uShadowOn, f.shadows ? 1 : 0); gl.uniform1f(U.uAdd, 0); gl.uniform1f(U.uTintAdd, 1); v3(U.uTint, L.tint || [1, 1, 1]); gl.uniform1f(U.uCel, f.look === 'anime' ? 0.8 : 0); gl.uniform1f(U.uCloudSh, L.cloudShadow || 0); gl.uniform1f(U.uCaustic, L.caustic || 0);
+    v3(U.uEye, eye); gl.uniform4f(U.uBoss, f.boss ? f.boss.lit : 1, f.boss ? f.boss.heat : 0, f.boss ? f.boss.hit : 0, 0); v3(U.uAmbTop, L.ambTop); v3(U.uAmbBot, L.ambBot); gl.uniform2f(U.uFog, L.fog, L.far || 9000); gl.uniform1f(U.uWind, f.wind); gl.uniform1f(U.uExcite, f.excite); gl.uniform1f(U.uPulse, f.pulse || 0); gl.uniform1f(U.uShadowOn, f.shadows ? 1 : 0); gl.uniform1f(U.uAdd, 0); gl.uniform1f(U.uTintAdd, 1); v3(U.uTint, L.tint || [1, 1, 1]); gl.uniform1f(U.uCel, f.look === 'anime' ? 0.8 : 0); gl.uniform1f(U.uCloudSh, L.cloudShadow || 0); gl.uniform1f(U.uCaustic, L.caustic || 0);
     const lp = new Float32Array(BD_LIGHTS * 3), lc = new Float32Array(BD_LIGHTS * 3); [...f.lights, ...(L.lamps || [])].slice(0, BD_LIGHTS).forEach((q, i) => { lp.set(q.p || [q.x - BD_CENTRE, BD_GROUND - q.y, q.z === undefined ? 50 : q.z], i * 3); lc.set(q.c, i * 3); }); gl.uniform3fv(U.uLP, lp); gl.uniform3fv(U.uLC, lc);
     const fg = new Float32Array(16); f.figures.slice(0, 4).forEach((q, i) => fg.set([q.x - BD_CENTRE, BD_GROUND - q.y, q.r, q.a], i * 4)); gl.uniform4fv(U.uFig, fg);
     if (S.water && S.water.mirror) { gl.uniform1f(U.uMirror, S.water.y); gl.uniform1f(U.uMirrorOn, 1); drawAll(U); gl.clear(gl.DEPTH_BUFFER_BIT); }   // the scene upside down below the water line first
@@ -239,6 +245,7 @@ export function createBackdrop(cv) {
     gl.useProgram(pts.P); gl.uniform1f(pts.U.uDirect, useHdr ? 0 : 1); gl.uniformMatrix4fv(pts.U.uVP, false, VP); gl.uniform1f(pts.U.uTime, f.time); gl.uniform1f(pts.U.uWind, f.wind); gl.uniform1f(pts.U.uPx, H / (2 * Math.tan(BD_FOV / 2))); gl.uniform1f(pts.U.uExposure, L.exposure || 1);
     if (C.motes) { gl.uniform1f(pts.U.uSoft, S.moteGlow ? 1 : 0); gl.blendFunc(gl.ONE, S.moteGlow ? gl.ONE : gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(C.motes.v); gl.drawArrays(gl.POINTS, 0, C.motes.n); }
     if (C.glows) { gl.uniform1f(pts.U.uSoft, 1); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(C.glows.v); gl.drawArrays(gl.POINTS, 0, C.glows.n); }
+    if (front.length) { gl.disable(gl.BLEND); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT); gl.useProgram(mesh.P); gl.uniform1f(U.uAdd, 0); gl.uniform1f(U.uTintAdd, 1); drawAll(U, front); }   // `over`: nothing of the scene stands in front of it
     gl.disable(gl.BLEND); if (useHdr) finishPicture(P, f, L, disc, aspect, W, H); gl.depthMask(true); gl.bindVertexArray(null); return true;
   }
   function finishPicture(P, f, L, disc, aspect, W, H) {

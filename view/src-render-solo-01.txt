@@ -38,7 +38,7 @@ export function drawWire(c, F, col) {   // an outline enemy (M3-MODE-05): the fi
 export function drawSoloWorld(c, key, S, V) {
   if (key === 'homerun') { hrField(c, S, V); hrBarrier(c, S, V); }
   if (S.targets) S.targets.forEach((q, i) => { if (q.on) bullseye(c, q, V.t + i * 13); });
-  if (S.boss) drawBoss(c, S.boss, { me: V.me, t: V.t, face: V.face, calm: V.calm, y: V.platforms[0].y, w: V.platforms[0].w, x0: V.platforms[0].x });
+  if (S.boss) drawBoss(c, S.boss, { me: V.me, t: V.t, face: V.face, calm: V.calm, deep: V.deep, y: V.platforms[0].y, w: V.platforms[0].w, x0: V.platforms[0].x });
 }
 function bullseye(c, q, t) {   // a tough target wears a steel rim with rivets, and rattles when a hit was too weak
   const r = q.r, k = 1 + 0.045 * Math.sin(t * 0.09); c.save(); c.translate(q.x + (q.dent > 0 ? Math.sin(q.dent * 2.2) * 3 : 0), q.y); c.scale(k, k);

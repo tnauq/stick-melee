@@ -2330,7 +2330,7 @@ spec: A giant floating stick-figure hand (drawn with lines, 4× fighter scale) w
 done when: tests: every attack has a ≥ 30 frame telegraph; the boss can be defeated by a scripted attacker; every attack is avoidable (a scripted dodge path exists for each).
 
 ### M3-BOSS-02 The last boss: CPU
-status: DONE a10edf9 ([MANUAL] owner session 2026-12-23, second part: src/modes/boss.js, src/render/boss.js, stage `mainframe` with leaksAt in src/sim/stage.js, sections 457 and 464; the entrance runs outside the match, see GDD)
+status: DONE 4f6d670 (first version a10edf9; since the owner's second request a fully mechanical Olmec head in 3D: src/render/olmec.js, src/render/boss.js, src/modes/boss.js, stage `mainframe` with leaksAt in src/sim/stage.js, sections 457, 464, 467; the entrance runs outside the match, see GDD)
 area: mode   deps: M3-BOSS-01, M3-MODE-01, M5-MODE-02   size: XL
 why: Owner decision 43: the end of Classic and of Adventure is a floating computer named CPU, not a pencil.
 spec: A head as large as the pencil was, health instead of a percentage, nothing launches it. The face: a fully mechanical Olmec head after the owner's picture (dark steel plates with seams, heavy brows, glowing red eyes, a broad nose, thick lips, gears), in the colours and the light of its stage; no green text anywhere (second request of 2026-12-23; the first version followed the Sun Stone). The first time he is met he is a relief in the back wall; he cracks loose and floats forward in a cutscene of a few seconds that any button skips. A stage of its own: pipes that burst and let a green liquid out, live wires; both with warnings of at least 30 updates. At least ten attacks, each with a warning of at least 30 updates and a way past it; a second phase at half health.
