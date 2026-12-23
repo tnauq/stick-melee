@@ -1673,7 +1673,7 @@ spec: Weight 90. Mid-fast. Look: a wrapped face (a line across the head), a long
 done when: the general list plus: needle charge persists across actions (charge 3, shield, release later = 3 needles); vanish reappears at the stick direction within ±10° and ±10 units; dthrow leads into a missed-tech situation on a level 1 CPU at 30-60%.
 
 ### M2-FTR-OGRE Ogre (slow powerhouse)
-status: TODO
+status: DONE 83525a5 ([MANUAL] owner session 2026-12-22, second part: src/fighters/ogre.js, section 454, 41 golden entries; idle silhouettes differ from every other fighter by 33 % or more, six outfits, a Target Test course with its clear; numbers in GDD "Deviations from Melee")
 area: fighter   deps: M2-ENG-02   size: XL
 why: The Ganondorf archetype: very slow, very strong, bad recovery, strong spikes.
 spec: Weight 109. Fast fall, slow ground speed, short dash, high traction. Look: a thick body, a horned head (2 short spikes), a wide stance.
@@ -2078,7 +2078,7 @@ spec: Stores needles at a distance, dthrow tech chases, vanish recovery aimed at
 done when: the shared list plus: tech chase regrabs after dthrow ≥ 30% at level 9.
 
 ### M2-CPU-OGRE Ogre CPU
-status: TODO
+status: DONE 83525a5 ([MANUAL] owner session 2026-12-22, second part: section 454 lands the crushing punch on a broken shield in 22 of 24 cases, section 399 the shared list; the punch is left out of its "every special 5+ times", because he keeps it for somebody who cannot move and for the edge)
 area: cpu   deps: M2-FTR-OGRE   size: S
 spec: Crushing punch only as an edge punish or on a shield-broken opponent (never in neutral below level 3, where it's funny), dair spikes on recovering opponents, slow approach with jab and dtilt.
 done when: the shared list plus: crushing punch lands ≥ 80% on shield-broken opponents.

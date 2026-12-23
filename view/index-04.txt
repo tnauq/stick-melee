@@ -208,6 +208,7 @@ function drawBody(p) {
   if (isIntangible(p) || (p.invincible > 0 && !star)) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
   if (wire) ; else if (look === 'scarf') { ribbonDraw(ctx, FL.a, 9, cl.scarf, cl.scarfShade, F.ink, silhouette); ribbonDraw(ctx, FL.b, 7.5, cl.scarf, cl.scarfShade, F.ink, silhouette); }
   else if (look === 'cape') { ribbonDraw(ctx, FL.a, 26, cl.cape, cl.capeShade, F.ink, silhouette); }
+  else if (look === 'horns') { ribbonDraw(ctx, FL.a, 17, cl.hide, cl.hideShade, F.ink, silhouette); }
   else if (look === 'ball') { ribbonDraw(ctx, FL.a, 4.6, cl.band, cl.bandShade, F.ink, silhouette); }
   else if (look === 'round') { ribbonDraw(ctx, FL.a, 5.6, cl.band, cl.bandShade, F.ink, silhouette); ribbonDraw(ctx, FL.b, 5, cl.band, cl.bandShade, F.ink, silhouette); }
   if (BB) ctx.translate(p.x + shakeX, BB.y - p.s.ball.y); else ctx.translate(p.x + shakeX, p.y + leg.drop);

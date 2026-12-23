@@ -134,7 +134,7 @@ function legTarget(p) {
     return fk(p.vy < 0 ? AIR_LEGS.jump : AIR_LEGS.fall);
   }
   // Grounded: plant both feet on the floor (y = 40 below the hip, raised by the hip drop).
-  let st = GROUND_STANCE.idle, drop = 0, nearLift = 0, farLift = 0, nearX, farX;
+  let st = p.s.stand || GROUND_STANCE.idle, drop = st.drop, nearLift = 0, farLift = 0, nearX, farX;   // M2-FTR-OGRE: a kit's own way of standing (`stand`)
   const atkStance = p.attackFrame > 0 && GROUND_STANCE[(ownMove(p) || {}).stance || p.attackType];   // M2-FTR-BRICK: a kit move may stand like another one
   if (atkStance) {
     st = atkStance; drop = st.drop;

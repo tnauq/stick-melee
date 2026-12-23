@@ -14,12 +14,35 @@ function hitTest(a, b, type) {
   return hitCircle(a, b, type) >= 0;
 }
 function targetOK(atk, op) { return !atk.targets || atk.targets === 'all' || (atk.targets === 'ground') === !!op.onGround; }
+function outOfBounds(p) { const bz = blastZone(); return p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right; }
+function fallOut(p) {   // over a blast line: a stock is gone
+  koEffects(p); dropOverride(p); items = items.filter(it => it.holder !== p.id);   // M2-ITM-00b: a KO loses the held item
+  if (gameMode !== 'training' && !solo) {
+    if (rules.mode !== 'time' || suddenDeathOn) p.stocks--; creditKO(p);   // M3-STAT-01a
+    p.staleQueue = [];
+  }
+  p.hp = 0;
+  if (solo) { creditKO(p); p.staleQueue = []; SOLO_MODES[solo.key].ko(solo.S, soloApi, p); } else if (p.stocks > 0 || gameMode === 'training') {
+    respawn(p);
+  } else if (lineup) leaveMatch(p);
+}
 function commandGrab(p, op) {
-  endShield(op); op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.helpless = false; op.fastFalling = false;
-  p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
+  if (op.grabInfo) releaseGrab(op, false); endShield(op); op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.helpless = false; op.fastFalling = false;
+  p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) }; emit('sfx', 'grab');
+  if (((ownMove(p) || {}).variants || {}).got) { startAction(op, 'grabbed', { by: p.id }); op.facing = -p.facing; p.variant = 'got'; p.attackFrame = 1; p.hitLog = {}; return; }   // M2-FTR-OGRE: the move goes on with the victim in hand
   endAttack(p);
   startAction(p, 'hold'); startAction(op, 'grabbed', { by: p.id }); op.facing = -p.facing;
-  emit('sfx', 'grab');
+}
+// M2-FTR-OGRE: what a behaviour does with the victim in its user's hand. holdAt = where it hangs from now on (dx along the facing, dy down), squeeze = damage without a throw,
+// letGo = it flies (o = { dmg, bkb, kbg, angle, effect, electric }) or, without o, it is simply free. carried(p) = the victim of a move that goes on, null in an ordinary grab.
+function carried(p) { return p.grabInfo && p.attackFrame > 0 ? players[p.grabInfo.victim] : null; }
+function placeCarried(p) { const v = carried(p), at = p.sp && p.sp.at; if (v && at) { v.x = p.x + p.facing * at[0]; v.y = p.y + at[1]; v.vx = 0; v.vy = 0; v.onGround = false; } }
+function holdAt(p, dx, dy) { if (!p.sp) p.sp = {}; p.sp.at = [dx, dy]; placeCarried(p); }
+function squeeze(p, dmg, electric) { const v = carried(p); if (!v) return; const hp0 = v.hp; v.hp = Math.min(999, v.hp + dmg * rules.damage); creditHit(p, v, v.hp - hp0); v.zap = !!electric; v.hitstop = hitlagFrames(dmg); p.hitstop = hitlagFrames(dmg); emit('hudshake', v.id, 6); emit('particles', v.x, v.y - 20, 5, p.facing); emit('sfx', 'hit', dmg, true, electric ? 'zap' : undefined); }
+function letGo(p, o) {
+  const v = carried(p); if (!p.grabInfo) return; placeCarried(p); p.grabInfo = null; if (!v) return; if (v.action && v.action.type === 'grabbed') v.action = null;
+  if (!o) { startAction(v, 'airrelease'); v.vx = p.facing * 3; v.vy = -5; return; }
+  emit('sfx', 'throw'); applyHit(p, v, o.dmg, o.bkb, o.angle, o.kbg, { move: p.attackType, electric: !!o.electric, effect: o.effect }); if (players.length > 2) v.thrown = { by: p.id, dmg: o.dmg * 0.5, t: 10, hit: [] };
 }
 
 // Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
@@ -224,27 +247,4 @@ function stepCritter(it) {   // (exact name) M2-ITM-17: one update of a creature
   else if (K.critter === 'freeze') { it.vy = 0; if (t) { const d = Math.hypot(t.x - it.x, t.y - 12 - it.y) || 1; it.x += (t.x - it.x) / d * 1.7; it.y += (t.y - 12 - it.y) / d * 1.7; } const q = near(T.r - 4)[0]; if (q) { hit(q, { effect: 'freeze' }); emit('fx', 'ring', it.x, it.y, { dur: 16, color: '#bff4ff', r: 44 }); return false; } }
   else if (K.critter === 'sleep' && it.age % 90 === 45) { emit('fx', 'ring', it.x, it.y, { dur: 22, color: '#d9b8ff', r: 96 }); emit('sfx', 'heal'); near(90).filter(q => q.onGround).forEach(q => hit(q, { effect: 'sleep', angle: 90 })); }
   return true;
-}
-function heldItem(p) { return items.find(it => it.holder === p.id) || null; }   // M2-ITM-00b (exact name): the item p holds, else null
-// M2-ENG-01r: ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV and ITEM_FALL live in src/data/items.js
-let items = [], itemRng = mulberry32(3), itemLastF = 0;   // M2-ITM-00a (exact names): live items (sim state); their own seeded stream, reset by restartMatch; M2-ITM-00h: last spawn frame
-function spawnItem(type, x, y, loot) {   // M2-ITM-00a (exact name): a new free item at (x, y); null when ITEM_MAX are out (loot from a container: ITEM_LOOT_MAX) or the type is unknown
-  if (items.length >= (loot ? ITEM_LOOT_MAX : ITEM_MAX) || !ITEM_TYPES[type]) return null;
-  const it = { type, x, y, vx: 0, vy: 0, holder: -1, state: 'air', timer: 0 }, K = ITEM_KINDS[type] || {}; if (K.shots || K.jumps) it.n = K.shots || K.jumps; if (K.hp) { it.hp = K.hp; it.born = matchFrames + items.length / 10; }
-  items.push(it); return it;
-}
-// The arcade items' effects. An explosion hits everyone near it, the thrower too (a self-hit credits nobody); it is queued with the update's other hits.
-function itemBlast(x, y, owner, T) {
-  emit('fx', 'boom', x, y, { dur: 30, color: '#ffd23f', r: T.blast }); emit('shake', 14); emit('sfx', 'boom');
-  players.forEach(op => { if (op.stocks <= 0 || !mayHit(owner, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(x, y, T.blast, hurtCapsule(op))) return; queueHit(projHitter({ owner: op.id === owner ? -1 : owner, x, y, vx: op.x - x || 1 }), op, T.dmg, T.bkb, 55, T.kbg); });
-}
-function useItem(p, it) {   // ramen and the mixtape work the moment they are picked up; true = used, nothing to hold
-  const T = ITEM_TYPES[it.type]; if (!T.heal && !T.star && !T.size) return false; items = items.filter(o => o !== it);
-  if (T.size && !(gameMode === 'versus' && (hasSpecial(rules, 'giant') || hasSpecial(rules, 'tiny')))) { const o = (p.overs || []).find(q => q.id === 'size'); if (o && o.use !== 'size:' + T.size) dropOverride(p, 'size'); else addOverride(p, { id: 'size', use: 'size:' + T.size, t: ITEM_SIZE[T.size].t }); emit('sfx', T.size === 'big' ? 'horn' : 'twinkle'); emit('use', p.id, it.type); return true; }   // M2-ITM-14 / 15: the other cup sets it right again
-  if (T.heal) { p.hp = Math.max(0, p.hp - T.heal); emit('sfx', 'heal'); } else { p.invincible = Math.max(p.invincible || 0, T.star); emit('sfx', 'star'); }
-  emit('use', p.id, it.type); return true;
-}
-function stepMines() {   // a landed disco ball arms, then waits for company
-  items.filter(it => it.live && ITEM_TYPES[it.type].mine).forEach(it => { const T = ITEM_TYPES[it.type]; it.timer = 0; if (++it.fuse < T.arm) return; if (it.fuse === T.arm) emit('sfx', 'twinkle');
-    if (it.fuse > 1200 || players.some(p => p.stocks > 0 && !isIntangible(p) && circleHitsCapsule(it.x, it.y, T.sense, hurtCapsule(p)))) { items = items.filter(o => o !== it); itemBlast(it.x, it.y, it.live.owner, T); } });
 }
