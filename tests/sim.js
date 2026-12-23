@@ -1136,7 +1136,7 @@ function bootPad(extra = {}) {
   const AH = g.opt('activeHitboxes'), HC = g.opt('hurtCapsule'), FW = g.opt('footWorld');
   const have = typeof AH === 'function' && typeof HC === 'function' && typeof FW === 'function';
   check('Part B: footWorld, activeHitboxes, hurtCapsule exist', have, `footWorld=${typeof FW} activeHitboxes=${typeof AH} hurtCapsule=${typeof HC}`);
-  const types = Object.keys(g.attacks);
+  const types = Object.keys(g.attacks).filter(t => !g.attacks[t].kitOnly);   // the moves only some kits have bring their own circles
   const noHb = types.filter(t => !(Array.isArray(g.attacks[t].hitboxes) && g.attacks[t].hitboxes.length));
   check('Part B: every attack has a hitboxes list', noHb.length === 0, noHb.length ? 'missing: ' + noHb.join(',') : `${types.length} attacks`);
   if (have) {
@@ -2740,7 +2740,7 @@ function frameDataOf(fighter, move, o = {}) {
 function throwDataOf(fighter, kind) {
   const g = boot(); g.startMatch({ countdown: 0, settings: { p1: fighter, p2: 'stick', level: 1, blood: false, stage: 'fd' } }); g.setCpu(false); ground(g);
   const a = p(g, 0), b = p(g, 1), pl = g.platforms()[0]; a.x = pl.x + pl.w / 2; a.facing = 1; b.x = a.x + 40; b.facing = -1;
-  g.startAction(a, 'grab'); steps(g, 12);
+  g.startAction(a, 'grab'); steps(g, 12); for (let i = 0; i < 16 && !(b.action && b.action.type === 'grabbed'); i++) g.update();   // a thrown grab takes longer (M2-FTR-HOOK)
   if (!(b.action && b.action.type === 'grabbed')) return { grabbed: false };
   const hp0 = b.hp; g.startAction(a, 'throw', { kind }); let rel = -1, kb = null, ang = null;
   for (let t = 1; t <= 24; t++) { g.update(); if (rel < 0 && !(b.action && b.action.type === 'grabbed')) rel = t; if (rel > 0 && kb === null && (b.kbVx || b.kbVy)) { kb = Math.round(Math.hypot(b.kbVx, b.kbVy) / g.opt('KB_SPEED') * 10) / 10; ang = Math.round(Math.atan2(-b.kbVy, b.kbVx * a.facing) * 1800 / Math.PI) / 10; } }
@@ -2770,8 +2770,8 @@ function throwDataOf(fighter, kind) {
       }
     }
   }
-  const allActive = Object.entries(dump).filter(([k, v]) => !/^(volt|echo|slick|glitch)\/nspecial|^glitch\/(uair|uspecial|dspecial)|^(blade|lancer)\/dspecial|^(golem|shade)\/nspecial|^shade\/dspecial/.test(k) && (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
-  check('M0-TEST-01: every reachable move x 4 fighters has active frames and a hitbox (frame-data dump; the dart throw of Volt, the ping of Echo and the spark of Slick and the squares of Glitch hit with their projectile only, his fan, key and box do not hit, Golem only winds up, Shade\'s needles and his puff are shots)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
+  const allActive = Object.entries(dump).filter(([k, v]) => !/^(volt|echo|slick|glitch)\/nspecial|^glitch\/(uair|uspecial|dspecial)|^(blade|lancer)\/dspecial|^(golem|shade|hook)\/nspecial|^(shade|hook)\/dspecial/.test(k) && (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
+  check('M0-TEST-01: every reachable move x 4 fighters has active frames and a hitbox (frame-data dump; the dart throw of Volt, the ping of Echo and the spark of Slick and the squares of Glitch hit with their projectile only, his fan, key and box do not hit, Golem only winds up, Shade\'s needles and puff and Hook\'s hook and anchor are shots)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
   check('M0-TEST-01: executed frame data matches the golden table tests/framedata.json (regenerate with UPDATE_FRAMEDATA=1 only for an intended change, in the same review)',
     !!golden && diffs.length === 0, golden ? (diffs.length ? `${diffs.length} differences: ${diffs.slice(0, 6).join(' | ')}` : `${Object.keys(golden).length} entries, no unexpected difference`) + (expected.length ? `; ${expected.length} expected (FRAMEDATA_EXPECTED): ${expected.slice(0, 4).join(' | ')}` : '') : 'tests/framedata.json missing');
 }
@@ -2809,7 +2809,7 @@ function poseOf(g, q) {
   take('hitstun', () => { const { g, a, pl } = fresh(); air(g, a, pl, { hitstun: 30, tumble: false }); steps(g, 8); return poseOf(g, a); });
   take('tumble', () => { const { g, a, pl } = fresh(); air(g, a, pl, { hitstun: 40, tumble: true }); steps(g, 8); return poseOf(g, a); });
   take('ledge', () => { const { g, a, pl } = fresh(); Object.assign(a, { x: pl.x - 8, y: pl.y - 10, onGround: false, vx: 0, vy: 2, ledgeInvUsed: false }); for (let i = 0; i < 12 && !a.ledge; i++) g.update(); steps(g, 4); return a.ledge ? poseOf(g, a) : null; });
-  const grabPair = () => { const { g, a, b, pl } = fresh(); b.x = a.x + 40; b.facing = -1; g.startAction(a, 'grab'); steps(g, 12); return { g, a, b }; };
+  const grabPair = () => { const { g, a, b, pl } = fresh(); b.x = a.x + 40; b.facing = -1; g.startAction(a, 'grab'); steps(g, 12); for (let i = 0; i < 16 && !(b.action && b.action.type === 'grabbed'); i++) g.update(); return { g, a, b }; };
   take('hold', () => { const { g, a } = grabPair(); steps(g, 6); return a.action && a.action.type === 'hold' ? poseOf(g, a) : null; });
   take('grabbed', () => { const { g, b } = grabPair(); steps(g, 6); return b.action && b.action.type === 'grabbed' ? poseOf(g, b) : null; });
   take('pummel', () => { const { g, a } = grabPair(); g.startAction(a, 'pummel'); steps(g, 7); return a.action && a.action.type === 'pummel' ? poseOf(g, a) : null; });
@@ -9206,8 +9206,8 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
     !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.bad === 0 && one.length === 0 && fs.readdirSync(dir).length === keys.length, JSON.stringify(Object.assign({ one, keys }, R)));
 }
 {
-  const R = dataMove('src/data/attacks.js', ['attacks'], '8e709ebd3f6bfc25', 'attacks');
-  check('M2-ENG-01d: attacks lives in src/data/attacks.js (`export const attacks = `), index.html imports it under <script type="module"> and no longer declares it; the attacks data after boot (hitboxes attached) is unchanged (golden 8e709ebd3f6bfc25); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+  const R = dataMove('src/data/attacks.js', ['attacks'], '8e709ebd3f6bfc25', 'Object.fromEntries(Object.entries(attacks).filter(([k, v]) => !v.kitOnly))');
+  check('M2-ENG-01d: attacks lives in src/data/attacks.js (`export const attacks = `), index.html imports it under <script type="module"> and no longer declares it; the attacks data after boot (hitboxes attached) is unchanged (golden 8e709ebd3f6bfc25; moves only some kits have are not in it); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
 }
 {
   const R = dataMove('src/data/hitboxes.js', ['HITBOXES'], 'ad52b215ee95cead', 'HITBOXES'), loop = /^for \(const t in HITBOXES\) attacks\[t\]\.hitboxes = HITBOXES\[t\];$/m.test(html);
@@ -10911,7 +10911,7 @@ function hitsOf(f, mv, o = {}) {
     { const g = boot(1280, 720, { noStart: true }); g.tapBtn('m-solo'); g.tapBtn('q-m-events'); const a = [g.opt('screen'), g.el('e-n0').textContent, g.el('e-n7').textContent, g.opt('menuItems()').length].join(); g.tapBtn('e-7'); const b = g.state(); g.tapBtn('e-0'); const c = [g.state(), g.opt('gameMode'), g.players[0].fighter].join(); g.togglePause(); g.tapBtn('p-menu'); o.screen = [a, b, c, g.opt('screen')].join('|'); }
     return o; });
   const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
-  ck('M3-MODE-06', '26 events, each with its own fighter where it names one; all of them run and draw', o => o.n === 26 && o.words && o.runs);
+  ck('M3-MODE-06', '27 events, each with its own fighter where it names one; all of them run and draw', o => o.n === 27 && o.words && o.runs);
   ck('M3-MODE-06 (goals)', 'a KO event is won by the last foe out, with the time as the record, and lost with your last stock; surviving counts the damage taken; running out of time, losing the ally or hitting with a move that does not count fails', o => o.win === 'gameOver,true,true,stick' && o.lose === 'gameOver,,{}' && o.only === '0,true,true' && o.survive === '50,playing,gameOver,0' && o.late === 'gameOver,' && o.side === 'true,false' && o.mate === 'gameOver,' && o.shields === 'true,3,gameOver,true');
   ck('M3-MODE-06 (set-ups)', 'a metal opponent has twice the weight, the tiny ones stay tiny on every stock, the lava rises twice as often without touching the player\'s own settings', o => o.metal && o.tiny === '0.6,0.6,0.6,0.6,0.6,playing' && o.lava === 'true,1800,false');
   ck('M3-MODE-06 (screen)', 'events open five at a time, a locked one does not start, and quitting leads back to the list', o => o.tiers === 'true,true,false,false|true,true,false' && o.screen === `events,First Steps,Locked,${o.n + 1}|menu|playing,ev1,stick|events`);
@@ -11542,6 +11542,42 @@ function hitsOf(f, mv, o = {}) {
   const C = tryVal(() => { let n = 0, again = 0, hit = 0; for (let k = 0; k < 24; k++) { seed = 1000 + k * 77; const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'shade', level: 1, cpuLevel: 9, stage: 'fd', items: 'off' } }); g.settings.cpuLevel = 9; g.setCpu(false); ground(g); const v = p(g, 0), a = p(g, 1), m = g.platforms()[0]; a.x = m.x + m.w / 2 + 40; v.x = a.x - 34; a.facing = -1; v.hp = 45; g.setCpu(true); g.startAction(a, 'grab'); let kind = ''; for (let i = 0; i < 90 && !kind; i++) { g.update(); if (a.action && a.action.type === 'throw') kind = a.action.kind; } if (kind !== 'dthrow') continue; n++;
     for (let i = 0; i < 40 && v.action && v.action.type === 'grabbed'; i++) g.update(); const h = v.hp; let end = ''; for (let i = 0; i < 120 && !end; i++) { keysOff(g); if (!v.onGround && v.y > m.y - 70 && v.vy + v.kbVy > 0) { g.rawKeys.ShiftLeft = i % 3 === 0; g.rawKeys[k % 2 ? 'KeyD' : 'KeyA'] = true; } g.update(); if (v.action && v.action.type === 'grabbed') end = 'again'; else if (v.hp > h + 0.5) end = 'hit'; } if (end === 'again') again++; else if (end) hit++; } return { n, again, hit }; });
   check('M2-CPU-SHADE: at level 9 he takes the down throw below 90 % and grabs again somebody who rolls away on the floor in at least 30 % of the cases', !!C && C.n >= 14 && C.again / C.n >= 0.3, JSON.stringify(C));
+}
+
+// ---------- 469. ROADMAP M2-FTR-HOOK the diver on a chain: thrown grab, tether, wound-up hook, whip, anchor; M2-CPU-HOOK his CPU; event 27 (owner session 2026-12-23, second part) ----------
+{
+  const R = tryVal(() => {
+    const o = {}, duel = (dx = 400, more = {}) => { const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'hook', p2: 'stick', level: 1, stage: 'fd' }, more) }); g.setCpu(false); ground(g); const a = p(g, 0), b = p(g, 1), m = g.platforms()[0]; a.x = m.x + m.w / 2; a.facing = 1; b.x = a.x + dx; return { g, a, b, m, K: g.rawKeys }; };
+    // the grab: 140 units, slow, long open when it misses; whoever is caught is reeled in
+    o.grab = [40, 90, 136, 150].map(dx => { const { g, a, b } = duel(dx); g.startAction(a, 'grab'); let t = 0; for (let i = 1; i < 63 && !t; i++) { g.update(); if (b.action && b.action.type === 'grabbed') t = i; } steps(g, 10); return t ? [t >= 14 && t <= 25, Math.round(b.x - a.x)].join('/') : 'miss/' + (a.action ? a.action.type : 'free'); }).join();
+    { const { g, a } = duel(300); g.startAction(a, 'grab'); steps(g, 55); const busy = !!a.action; steps(g, 10); o.open = [busy, !!a.action, g.opt('chainGrab(players[0])')].join(); }
+    // the chain in the air: a poke, or around a free ledge
+    { const { g, a, b } = duel(110); a.y -= 40; a.onGround = false; a.vy = -6; b.y = a.y; g.rawKeys.KeyL = false; g.opt("startAttack(players[0], 'zair')"); steps(g, 30); o.poke = Math.round(b.hp); const tie = (dx, dy, taken) => { const { g, a, b, m } = duel(); a.x = m.x - dx; a.y = m.y + dy; a.onGround = false; a.vy = 2; a.jumps = 0; g.opt("startAttack(players[0], 'zair')"); for (let i = 0; i < 60; i++) { if (taken) { b.ledge = true; b.onGround = false; b.x = m.x - 12; b.y = m.y - 22; b.vx = b.vy = 0; b.facing = 1; } g.update(); if (a.ledge) return 1; } return 0; }; o.tether = [tie(100, 120), tie(60, 40), tie(140, 60), tie(30, 150), tie(100, 120, true), tie(190, 120)].join(); }
+    { const g = boot(1280, 720, { noStart: true }), pad = { id: 'fake', index: 0, connected: true, mapping: 'standard', axes: [0, 0, 0, 0], buttons: Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })) }; const press = f => { const h = boot(1280, 720, { navigator: { maxTouchPoints: 0, getGamepads: () => [pad, null, null, null] } }); h.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick', stage: 'fd' } }); h.setCpu(false); const a = p(h, 0); a.y -= 200; a.onGround = false; for (const i of [4, 5]) { pad.buttons[i].pressed = false; } h.update(); let t = ''; for (let i = 0; i < 17 && !/air/.test(t); i++) { if (i > 3 && i < 6) { pad.buttons[i].pressed = true; pad.buttons[i].value = 1; h.update(); pad.buttons[i].pressed = false; pad.buttons[i].value = 0; t = a.attackType || ''; } } return t; }; o.button = [press('hook'), press('stick')].join(); }
+    // the hook: seven turns, put away and thrown, ten times over
+    { const { g, a, K } = duel(); let ok = 0; for (let r = 0; r < 10; r++) { a.stored = null; K.KeyK = true; steps(g, 60); const n = a.stored ? a.stored.n : 0; K.ShiftLeft = true; steps(g, 2); keysOff(g); steps(g, 40); if (n >= 3 && a.stored && a.stored.n === n && !a.attackType) ok++; } o.keep = ok; }
+    o.toss = [0, 3, 7].map(n => { const { g, a, b, K } = duel(200); a.stored = n ? { n, d: 0 } : null; K.KeyK = true; g.update(); K.KeyK = false; steps(g, 70); return Math.round(b.hp); }).join();
+    // the whip ends in a pull; the anchor waits a second, lifts him, and gives less with every hop
+    o.lash = [60, 110].map(dx => { const { g, a, b } = duel(dx); g.opt("startAttack(players[0], 'sspecial')"); steps(g, 80); return [Math.round(b.hp), Math.round(b.x - a.x) < dx].join('/'); }).join();
+    { const { g, a, b, m } = duel(); a.y = m.y - 300; a.onGround = false; a.vy = 0; const up = []; for (let k = 0; k < 4; k++) { g.opt("startAttack(players[0], 'dspecial')"); let y0 = 0, top = 1e9; for (let i = 0; i < 27; i++) { g.update(); if (a.attackFrame === 8) y0 = top = a.y; top = Math.min(top, a.y); } up.push(Math.round(y0 - top)); } o.hops = [up[0] >= 20 && up[0] < 60, up[1] < up[0], up[2] < up[1], up[3]].join(); }
+    { const { g, a, b, m } = duel(24); g.opt("startAttack(players[0], 'dspecial')"); steps(g, 12); const hit = Math.round(b.hp); const q = duel(54); q.g.opt("startAttack(players[0], 'dspecial')"); q.a.x -= 20; let t = 0, top = 1e9; for (let i = 0; i < 110; i++) { q.g.update(); if (!t && q.b.hp > 0) t = i; } const s = duel(400); s.g.opt("startAttack(players[0], 'dspecial')"); for (let i = 0; i < 110; i++) { s.g.update(); top = Math.min(top, s.a.y); } o.anchor = [hit, t > 55 && t < 80, s.m.y - 40 - top > 20, s.a.hp].join(); }
+    // won in Adventure; his event
+    { const g = boot(1280, 720, { noStart: true }), N = q => g.opt(q); o.shut = N('openKeys()').includes('hook'); o.place = N("(q => [q.foes[0].f, q.from[0], q.stage].join('/'))(ADVENTURE.find(q => q.id === 'c7'))"); }
+    { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.opt('(saveData.openAll = true, 0)'); g.startMatch({ mode: 'ev27', f: 'hook', countdown: 0 }); g.setCpu(false); const a = p(g, 0), b = p(g, 1); steps(g, 10); a.x = b.x + 60; a.facing = -1; const h0 = b.hp; g.opt("startAttack(players[0], 'fsmash')"); steps(g, 60); const none = b.hp - h0; a.x = b.x + 60; a.facing = -1; a.vx = b.vx = 0; g.startAction(a, 'grab'); for (let i = 0; i < 30 && !a.grabInfo; i++) g.update(); steps(g, 8); g.rawKeys.KeyA = true; steps(g, 2); keysOff(g); steps(g, 40); o.event = [none, b.hp > h0 || b.stocks < 1].join(); }
+    return o;
+  });
+  const ck = (id, text, f) => check(id + ': ' + text, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
+  ck('M2-FTR-HOOK (grab)', 'the grab is a chain: it catches up to 140 units away between updates 14 and 25 and reels in; past that it misses and leaves him open for 62', o => o.grab === 'true/30,true/30,true/30,miss/free' && o.open === 'true,false,0');
+  ck('M2-FTR-HOOK (tether)', 'the grab button in the air throws the chain (nair for everybody else): a poke of 7, and near a free ledge it catches it, from 100 out and 120 below too; a ledge somebody holds, or one too far, is no help', o => o.poke === 7 && o.tether === '1,1,1,1,0,0' && o.button === 'zair,nair');
+  ck('M2-FTR-HOOK (hook toss)', 'what is wound up stays through ten uses of the shield; 4 per cent without a turn, 23 with all seven', o => o.keep === 10 && o.toss === '4,12,23');
+  ck('M2-FTR-HOOK (whip and anchor)', 'the whip does 14 and ends nearer to him; the anchor hits on contact or goes off after a second, its blast lifts him without hurting him; in the air the first one lifts him by 20 or more, the next ones less', o => o.lash === '14/true,14/true' && o.hops === 'true,true,true,0' && o.anchor === '9,true,true,0');
+  ck('M2-FTR-HOOK (won in Adventure)', 'he is closed until he is beaten at the fountain; in Chain Gang only chain and throws count', o => o.shut === false && o.place === 'hook/c1/fountain' && o.event === '0,true');
+  // KO percents: held in place until the last hit
+  const ko = (mv, dx, dy) => { for (let pc = 20; pc <= 240; pc += 4) { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'hook', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), v = p(g, 1), m = g.platforms()[0], air = /air$/.test(mv), M = a.s.moves[mv], w = Math.max(...M.hitboxes.map(h => (h.frames || [0])[0])); a.facing = 1; a.x = m.x + m.w / 2; if (air) { a.y = m.y - 380; a.vy = 0; a.onGround = false; } v.hp = pc; const st = v.stocks; let done = false; g.opt(`startAttack(players[0], '${mv}')`); for (let i = 0; i < 300; i++) { if (!done && a.attackFrame > 0 && a.attackFrame <= M.startup + M.active && !v.hitstop) { v.x = a.x + dx; v.y = a.y + dy; v.vx = v.vy = v.kbVx = v.kbVy = 0; v.onGround = !air && !dy; v.hitstun = 0; v.action = null; } const h = v.hp; g.update(); if (v.hp > h && a.attackFrame >= w) done = true; if (v.stocks < st) return pc; } } return 999; };
+  const K = tryVal(() => ({ fsmash: ko('fsmash', 44, 0), usmash: ko('usmash', 4, -60), fair: ko('fair', 34, 0), bair: ko('bair', -36, 0) }));
+  check('M2-FTR-HOOK: KO percents on Last Stand: forward smash 58-78, up-smash 110-130, forward air 98-118, back air 62-82', !!K && K.fsmash >= 58 && K.fsmash <= 78 && K.usmash >= 110 && K.usmash <= 130 && K.fair >= 98 && K.fair <= 118 && K.bair >= 62 && K.bair <= 82, JSON.stringify(K));
+  const C = tryVal(() => { let used = 0, back = 0; for (let k = 0; k < 20; k++) { seed = 500 + k * 31; const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'hook', level: 1, cpuLevel: 7, stage: 'fd', items: 'off' } }); g.settings.cpuLevel = 7; g.setCpu(false); ground(g); const v = p(g, 0), a = p(g, 1), m = g.platforms()[0], side = k % 2 ? 1 : -1; v.x = m.x + m.w / 2; a.x = (side < 0 ? m.x : m.x + m.w) + side * (60 + (k % 5) * 35); a.y = m.y + 20 + (k % 4) * 30; a.onGround = false; a.vy = 3; a.jumps = 0; a.facing = -side; const st = a.stocks; g.setCpu(true); let z = false, ok = false; for (let i = 0; i < 240 && !ok && a.stocks === st; i++) { v.invincible = 5; g.update(); if (a.attackType === 'zair') z = true; if (a.ledge || (a.onGround && a.y < m.y)) ok = true; } if (z) used++; if (ok) back++; } return { used, back }; });
+  check('M2-CPU-HOOK: from below the edge he comes back, and in at least half of the cases on the chain', !!C && C.used >= 10 && C.back >= 18, JSON.stringify(C));
 }
 
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------

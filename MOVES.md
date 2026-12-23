@@ -264,3 +264,27 @@ Ninja: needles, a chain, and gone. Forward tilt starts over as often as A is pre
 | Side B | Chain | side + B | 2-3 x4 | 14-53 | 70 | - |
 | Up B | Vanish | up + B | 10 | 17-20 | 58 | - |
 | Down B | Smoke step | down + B | - | - | 25 | - |
+
+## Hook
+Diver: a long chain and an anchor. His grab is a chain: it reaches 140 units and takes a whole second. The grab button in the air throws the chain, and near a ledge it catches it.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Poke and tear | A | 3 | 4-5 | 16 | - |
+| Jab 2 | Poke and tear | A, A | 7 | 6-8 | 24 | - |
+| Forward tilt | Lead boot | forward + A | 10 | 7-10 | 28 | - |
+| Up tilt | Skylight | up + A | 11 | 10-15 | 32 | - |
+| Down tilt | Undertow | down + A | 12 | 7-10 | 30 | - |
+| Dash attack | Bow wave | A while dashing | 7-11 | 9-19 | 40 | - |
+| Forward smash | Harpoon | hold A / flick forward + A | 17 | 14-17 | 44 | - |
+| Up smash | Mooring | up, hold A | 3-9 x5 | 11-30 | 52 | - |
+| Down smash | Eddy | down, hold A | 12-13 x2 | 9-21 | 45 | - |
+| Neutral air | Kick turn | A in the air | 9-11 x2 | 6-25 | 37 | 15 |
+| Forward air | Bubbles | forward + A | 2-7 x5 | 6-33 | 47 | 16 |
+| Back air | Backwash | back + A | 14 | 9-12 | 30 | 16 |
+| Up air | Porthole | up + A | 2-6 x4 | 6-23 | 37 | 15 |
+| Down air | Plumb bob | down + A | 10-14 | 14-22 | 41 | 22 |
+| Neutral B | Hook toss | B | - | - | 24 | - |
+| Side B | Chain lash | side + B | 3-5 x4 | 12-42 | 59 | - |
+| Up B | Spin climb | up + B | 2-4 x6 | 5-30 | 44 | - |
+| Down B | Anchor | down + B | - | - | 26 | - |
