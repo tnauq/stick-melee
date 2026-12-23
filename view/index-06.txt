@@ -104,6 +104,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     dealt = dmg * attacker.staleMult;
   }
   const hp0 = victim.hp; victim.hp = Math.min(999, victim.hp + dealt); creditHit(attacker, victim, victim.hp - hp0);   // M3-STAT-01a
+  emit('dmgnum', victim.x, victim.y - 75, victim.hp - hp0);   // M3-HUD-01a: the percent this hit added, for the optional popup (presentation decides)
   if (victim.overs && victim.overs.length) { const L = victim.overs.filter(q => q.until !== 'hit'); if (L.length !== victim.overs.length) { victim.overs = L; setFighter(victim, victim.fighter); } }   // M2-ENG-05
   if (opts.noFlinch) { emit('particles', victim.x, victim.y - 20, 4, Math.sign(victim.x - attacker.x)); emit('hudshake', victim.id, 4); return; }   // M2-FTR-VOLT: damage only, the victim keeps acting (Fox's laser)
   // Armor: if victim's current move has armor and this hit is under threshold during the window, absorb without KB
@@ -247,10 +248,3 @@ const inState = [mkInState(), mkInState()];
 // M2-ENG-01i: the keyboard maps (KEYMAP_1P, KEYMAPS_2P) live in src/data/input.js
 function isTwoP() { return gameMode === 'versus' && settings.players === 2 && !lineup; }
 // M2-ENG-01aa: BIND_ACTIONS lives in src/data/input.js
-function activeKeymap(set) {
-  const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
-  const out = Object.assign({}, base);
-  const binds = settings.bindings && settings.bindings[set];
-  if (binds) for (const a of BIND_ACTIONS) if (Array.isArray(binds[a])) out[a] = binds[a];
-  return out;
-}

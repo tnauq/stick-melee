@@ -76,6 +76,7 @@ function sanitizeSettings(raw) {
   const out = Object.assign({}, SETTINGS_DEFAULTS);
   if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
   if (raw.announcer === false) out.announcer = false;   // M3-AUD-03 (absent = on)
+  if (typeof raw.dmgNumbers === 'boolean') out.dmgNumbers = raw.dmgNumbers;   // M3-HUD-01a (absent = in training only)
   if (FIGHTER_KEYS.includes(raw.p1)) out.p1 = raw.p1;
   if (FIGHTER_KEYS.includes(raw.p2)) out.p2 = raw.p2;
   if (STAGE_KEYS.includes(raw.stage)) out.stage = raw.stage;

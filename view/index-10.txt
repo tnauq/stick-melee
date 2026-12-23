@@ -225,6 +225,7 @@ let simEvents = [];
 const PRESENT = { on: true };
 function emit(type, ...args) { simEvents.push([type, args]); }
 // M2-ENG-01n: FX_KINDS lives in src/data/fx.js
+function dmgNumbersOn() { return settings.dmgNumbers === true || (settings.dmgNumbers !== false && gameMode === 'training'); }   // M3-HUD-01a (exact name): absent = in training only (the default), true = every mode, false = never
 function presentEvents() {
   const ev = simEvents; simEvents = [];
   if (!PRESENT.on) return;
@@ -233,6 +234,7 @@ function presentEvents() {
     if (type === 'sfx') SFX[args[0]](...args.slice(1));
     else if (type === 'music') MUSIC[args[0]](...args.slice(1));
     else if (type === 'say') say(args[0]);   // M3-AUD-03
+    else if (type === 'dmgnum') { if (dmgNumbersOn() && args[2] > 0) effects.push({ kind: 'dmgnum', x: args[0], y: args[1], t: 0, dur: 45, v: args[2], color: '#ffffff' }); }   // M3-HUD-01a
     else if (type === 'particles') spawnParticles(...args);
     else if (type === 'blood') spawnBlood(...args);
     else if (type === 'shake') shake = Math.max(shake, args[0]);   // M4-DET-02a
@@ -246,16 +248,3 @@ function presentEvents() {
 function cpuBlankInput() { return { stickX: 0, stickY: 0, analog: true, move: 0, dash: false, up: false, down: false, dropFlick: false, jump: false, jumpPressed: false, attackHeld: false, specialHeld: false, attackPressed: false, specialPressed: false, smashFlick: false, shield: false, shieldPressed: false, grabPressed: false, cstick: null, cstickHeld: null, sideEdge: 0, downEdge: false, sdi: null }; }
 function cpuStick(inp, x, y) { inp.stickX = x; inp.stickY = y; inp.move = Math.abs(x) > STICK.move ? x : 0; inp.dash = Math.abs(x) > STICK.smash; inp.up = y < -STICK.tilt; inp.down = y > STICK.tilt; }
 // ---- The CPU's own moves (ROADMAP M2-CPU-*): it knows where every move of a kit hits, sees where both bodies are going and picks a move that connects ----
-const CPU_REACH = {};   // read from the kits, once per fighter
-function cpuReach(key) {   // (exact name): { move: [{ f, k, x, y, r, dmg, bkb, kbg, angle, shield }] } for a body at (0, 0) facing right, measured with the poses the game draws
-  if (CPU_REACH[key]) return CPU_REACH[key]; const R = {};
-  for (const mv of Object.keys(CPU_PRESS)) {
-    const [type, va] = mv.split(':'), q = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, vx: 0, vy: 0, facing: 1, onGround: !/air$/.test(mv), trail: [] }), L = R[mv] = []; setFighter(q, key);
-    if (va) { if (!((kitMove(q.s, type) || {}).variants || {})[va]) continue; q.variant = va; }   // 'ftilt:up' = the angled version, if the kit has one
-    for (let i = 0; i < 12; i++) { updateArms(q); updateLegs(q); }
-    q.attackType = type; const m = atkData(q);
-    for (let f = 1; f <= m.startup + m.active; f++) { q.attackFrame = f; updateArms(q); updateLegs(q); for (const h of activeHitboxes(q)) { const d = atkData(q, moveBoxes(q)[h.k]); L.push({ f, k: h.k, x: h.x, y: h.y, r: h.r, dmg: d.dmg, bkb: d.bkb, kbg: d.kbg, angle: d.angle, shield: d.shield }); } }
-  }
-  return CPU_REACH[key] = R;
-}
-// M2-ENG-01an: STUCK lives in src/data/cpu-dice.js

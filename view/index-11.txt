@@ -1,3 +1,16 @@
+const CPU_REACH = {};   // read from the kits, once per fighter
+function cpuReach(key) {   // (exact name): { move: [{ f, k, x, y, r, dmg, bkb, kbg, angle, shield }] } for a body at (0, 0) facing right, measured with the poses the game draws
+  if (CPU_REACH[key]) return CPU_REACH[key]; const R = {};
+  for (const mv of Object.keys(CPU_PRESS)) {
+    const [type, va] = mv.split(':'), q = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, vx: 0, vy: 0, facing: 1, onGround: !/air$/.test(mv), trail: [] }), L = R[mv] = []; setFighter(q, key);
+    if (va) { if (!((kitMove(q.s, type) || {}).variants || {})[va]) continue; q.variant = va; }   // 'ftilt:up' = the angled version, if the kit has one
+    for (let i = 0; i < 12; i++) { updateArms(q); updateLegs(q); }
+    q.attackType = type; const m = atkData(q);
+    for (let f = 1; f <= m.startup + m.active; f++) { q.attackFrame = f; updateArms(q); updateLegs(q); for (const h of activeHitboxes(q)) { const d = atkData(q, moveBoxes(q)[h.k]); L.push({ f, k: h.k, x: h.x, y: h.y, r: h.r, dmg: d.dmg, bkb: d.bkb, kbg: d.kbg, angle: d.angle, shield: d.shield }); } }
+  }
+  return CPU_REACH[key] = R;
+}
+// M2-ENG-01an: STUCK lives in src/data/cpu-dice.js
 function cpuBig(c, t, M, inp) {   // M2-CPU-OGRE (exact name): a kit's slowest and hardest blow (`big: { s, need, at, edge }`): walks up to somebody who cannot move for long enough (a broken shield, sleep) and lets go; on some of the opponent's trips off the stage it waits at the edge with it
   const B = c.s.cpu.big, spare = cpuStuck(t) - B.need, q = platforms[c.onPlat] || platforms[0], s = t.x < q.x + q.w / 2 ? -1 : 1, edge = s < 0 ? q.x : q.x + q.w, far = (t.x - edge) * s; let goal = null, face = c.facing, wait = false;
   if (!c.onGround || !actionable(c) || c.shielding || c.jumpsquat > 0 || t.stocks <= 0) return false;
