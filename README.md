@@ -12,6 +12,9 @@ Low-TTK side-view platform fighter mashup:
 
 Or open `index.html` locally in any browser.
 
+### Unlocks
+**Records > Unlocks** shows what there is to play for: nine hats, and somebody who only turns up once you have played enough. **Settings > App and saves** opens everything at once.
+
 ### On your phone, like an app
 Android: menu of the browser > **Install app**, or **Settings > App and saves > Install the game**. iPhone and iPad: open the game in Safari, **Share > Add to Home Screen**. Started from there it fills the whole screen, and it plays without a network once it has been opened with one. In the browser, the corner of the main menu switches to full screen (Android and computers).
 

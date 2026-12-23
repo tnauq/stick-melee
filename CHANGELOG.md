@@ -1,3 +1,9 @@
+## 2026-12-22T22:45:00-06:00 [MANUAL] Unlocks, a secret fighter and nine hats (Claude, at the owner's request)
+- M3-UNL-01: Records > Unlocks lists what play opens up and how far each condition is. Somebody turns up after 20 matches as Stick and has to be beaten; until the match begins only the outline shows. Settings > App and saves > Open everything.
+- M2-FTR-ECHO / M2-CPU-ECHO: the secret fighter, a clone of Stick (`extends`): harder smashes, a lower climb, a hopping ball of sound, a long coat. Stick's Target Test course in the mirror.
+- M2-COS-02: party hat, propeller cap, headphones, traffic cone, chef's hat, cooking pot, halo, top hat, crown; the first person wears one, on every fighter, on the menu and on the results.
+- Sections 455 and 456 are new; 75 (golden table), 399 and 402 follow (the public move list does not give the secret away).
+
 ## 2026-12-22T21:45:00-06:00 [MANUAL] Ogre, the seventh fighter (Claude, at the owner's request)
 - M2-FTR-OGRE: horns, tusks, a hide and heavy boots; slow, falls fast, hits harder than anybody. Crushing punch (a second of wind-up, a stock at the ledge from 40 %), Choke rush (grabs through shields; from the air both go down together), Dark climb (whoever he catches is a second jump), Stomp kick. Six outfits, three victory poses, a taunt, a voice, his own Target Test course.
 - M2-CPU-OGRE: walks up to a broken shield with the big punch, comes back from far out with the rush, holds the stage's edge.
