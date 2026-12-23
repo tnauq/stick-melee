@@ -11,4 +11,9 @@ STAGES.traintop = { name: 'Train Top', blast: [-224, 224, 200, -108.8], main: { 
 // straight up; two stone pillars hold the side platforms up and break after `hp` damage for `back` updates. low = where the lava rests: under the lower blast line.
 STAGES.lavatemple = { name: 'Lava Temple', blast: [-224, 224, 200, -108.8], main: { w: 690 }, spawns: [-150, 150, -70, 70], plats: [{ dx: 55, dy: 150, w: 175 }, { dx: 460, dy: 150, w: 175 }, { dx: 250, dy: 292, w: 190 }],
   lava: { every: 2400, start: 1500, rise: 300, hold: 300, fall: 300, low: -640, peaks: [22, 70, 178], dmg: 12, kb: 140, again: 24 }, pillars: [{ plat: 0, hp: 30, back: 1200, w: 30 }, { plat: 1, hp: 30, back: 1200, w: 30 }] };
+// M2-STG-10 (original hazard stage; numbers are estimates): five sets of islands, one after the other over the middle. With hazards on a set stays `stay` updates, then drifts off to the left while the
+// next one comes from the right in `move` updates (`step` apart, so that the jump across is the same all the way); without them the first set stays for good. `set` = which one a body or platform belongs to.
+STAGES.isles = { name: 'Floating Isles', blast: [-240, 240, 200, -118], main: { w: 620 }, spawns: [-150, 150, -70, 70], isles: { sets: 5, stay: 1200, move: 330, step: 980, far: 2700 },
+  bodies: [{ set: 1, dx: -60, dy: 0, w: 330, depth: 110 }, { set: 1, dx: 370, dy: 40, w: 330, depth: 110 }, { set: 2, dx: 150, dy: -20, w: 320, depth: 170 }, { set: 3, dx: -90, dy: -30, w: 240, depth: 90 }, { set: 3, dx: 185, dy: 40, w: 270, depth: 90 }, { set: 3, dx: 490, dy: 110, w: 240, depth: 90 }, { set: 4, dx: -60, dy: 0, w: 740, depth: 100 }],
+  plats: [{ set: 0, dx: 60, dy: 130, w: 150 }, { set: 0, dx: 410, dy: 130, w: 150 }, { set: 1, dx: 235, dy: 170, w: 150 }, { set: 2, dx: 0, dy: 90, w: 130 }, { set: 2, dx: 490, dy: 90, w: 130 }, { set: 2, dx: 245, dy: 200, w: 130 }, { set: 4, dx: 225, dy: 150, w: 170 }] };
 

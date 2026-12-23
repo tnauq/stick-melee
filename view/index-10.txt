@@ -174,7 +174,7 @@ function koEffects(p) {
 
 const RESPAWN_POINTS = [-70, 70, -25, 25];   // M1-EDGE-18: respawn x offsets from the main-stage centre (estimate; Melee stages have 4)
 function respawn(p) {
-  const main = platforms[0], cx = main.x + main.w / 2, RP = (STAGES[currentStage] || {}).respawns || RESPAWN_POINTS, n = RP.length, i0 = p.id % n;   // M2-STG-00b: per-stage respawn points (default RESPAWN_POINTS)
+  const main = stageBox(), cx = main.x + main.w / 2, RP = (STAGES[currentStage] || {}).respawns || RESPAWN_POINTS, n = RP.length, i0 = p.id % n;   // M2-STG-00b: per-stage respawn points (default RESPAWN_POINTS)
   const taken = players.filter(q => q !== p && q.action && q.action.type === 'respawn').map(q => q.x);
   let k = 0;
   while (k < n && taken.some(x => Math.abs(x - (cx + RP[(i0 + k) % n])) < 40)) k++;
@@ -209,7 +209,7 @@ function staminaOut() {   // M3-RULE-03 (exact name): HP gone = a stock gone, wh
     p.staleQueue = []; p.hp = 0; if (p.stocks > 0) respawn(p); else if (lineup) leaveMatch(p); });
 }
 function bombRain() {   // M3-RULE-04 (exact name): 20 s into a sudden death boomboxes start to fall, faster and faster (Melee: Bob-ombs); in a Super sudden death from the start
-  const t = suddenDeathOn ? matchFrames - Math.max(...players.map(p => p.sdAt || 0)) : matchFrames + 1200; if (t < 1200 || t % Math.max(18, 75 - Math.floor((t - 1200) / 300) * 12) !== 0) return; const m = platforms[0], T = ITEM_TYPES.boombox;
+  const t = suddenDeathOn ? matchFrames - Math.max(...players.map(p => p.sdAt || 0)) : matchFrames + 1200; if (t < 1200 || t % Math.max(18, 75 - Math.floor((t - 1200) / 300) * 12) !== 0) return; const m = stageBox(), T = ITEM_TYPES.boombox;
   const q = spawnProjectile({ id: -1 }, { x: m.x + 20 + itemRng() * (m.w - 40), y: m.y - 430, vx: 0, vy: 3, g: 0.22, life: 400, r: T.r, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, angle: 55, ground: 'stop' }); q.item = 'boombox'; q.any = true; q.age = 0;
 }
 function suddenDeath(who = players) {

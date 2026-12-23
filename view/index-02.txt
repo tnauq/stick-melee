@@ -87,14 +87,16 @@ function getPlatforms() {
   const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
   const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
   const form = S.cycle ? arenaForm(matchFrames) : 'base'; stageForm = form;   // M2-STG-05c: only the current form's platforms
-  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true], track: b.track || 0, motion: b.motion || null, x0: mainX + b.dx, y0: mainY - b.dy })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
-    .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, slope: q.slope || 0, motion: q.motion || null, x0: mainX + q.dx, y0: mainY - q.dy })));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
+  return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true], track: b.track || 0, motion: b.motion || null, set: b.set, x0: mainX + b.dx, y0: mainY - b.dy })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
+    .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, slope: q.slope || 0, motion: q.motion || null, set: q.set, x0: mainX + q.dx, y0: mainY - q.dy }))).map((q, i) => (S.isles ? isleTo(Object.assign(q, { motion: { isle: true } }, i ? {} : { set: 0, x0: mainX, y0: mainY })) : q));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
 }
+function isleTo(q) { const A = isleAt(STAGES.isles.isles, q.set, 0); q.x = q.x0 + A.dx; q.away = A.away; return q; }   // M2-STG-10 (exact name): puts a piece of the Floating Isles where a match begins; stepPlatforms takes it from there
+function stageBox() { const w = (STAGES[currentStage] || STAGES.battlefield).main.w; return { x: (WORLD_W - w) / 2, y: WORLD_H * 0.68, w }; }   // M2-STG-10 (exact name): where the stage is, whatever its main body does: blast lines, respawns, items
 let platforms = getPlatforms();
 window.addEventListener('resize', () => { platforms = getPlatforms(); if (matchState === 'menu') refreshMenu(); });   // the title's labels are shorter on a small screen
 
 function blastZone() {
-  const m = platforms[0];
+  const m = stageBox();
   const cx = m.x + m.w / 2;
   const b = STAGES[currentStage].blast;
   return { left: cx + b[0] * MELEE_SCALE, right: cx + b[1] * MELEE_SCALE, top: m.y - b[2] * MELEE_SCALE, bottom: m.y - b[3] * MELEE_SCALE };

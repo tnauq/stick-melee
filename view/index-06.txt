@@ -26,7 +26,7 @@ function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure 
   projectiles = projectiles.filter(q => { if (!q.item || !q.rest) return true; const T = ITEM_TYPES[q.item], K = ITEM_KINDS[q.item] || {}; if (T.blast && !T.mine) { itemBlast(q.x, q.y, q.owner, T); return false; } if (K.critters || (K.open && (!K.hp || q.hard))) { openItem(q.item, q.x, q.y, q.owner); return false; } const it = spawnItem(q.item, q.x, q.y); if (it) { it.state = 'ground'; for (const f of ['n', 'hp']) if (q[f] !== undefined) it[f] = q[f]; if (T.mine) { it.live = { owner: q.owner }; it.fuse = 0; } } return false; });   // M2-ITM-00c: a thrown item that came to rest is an item again (same update, before the hit pass)
   const every = solo ? 0 : ITEM_FREQ[settings.items] || 0;   // a solo mode brings its own
   const due = every > 0 && matchFrames - itemLastF >= every; if (due) itemLastF = matchFrames;   // M2-ITM-00h (exact name itemLastF): a spawn due on a skipped update comes on the next one
-  if (due && items.length + projectiles.filter(q => q.item).length < ITEM_MAX) { const s = platforms[Math.floor(itemRng() * platforms.length)], type = drawnItem(); if (type) spawnItem(type, s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
+  if (due && items.length + projectiles.filter(q => q.item).length < ITEM_MAX) { const P = platforms.filter(q => !q.away), s = P[Math.floor(itemRng() * P.length)], type = drawnItem(); if (type) spawnItem(type, s.x + 20 + itemRng() * (s.w - 40), s.y - 150); }
   stepMines(); hitItems(); touchItems(); if (solo && solo.S.targets) hitTargets(); stepPillars();
   const bz = blastZone();
   items = items.filter(it => {
@@ -34,7 +34,7 @@ function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure 
     const K = ITEM_KINDS[it.type] || {}; if (K.critter) { it.timer = 0; if (!stepCritter(it)) return false; if (K.critter === 'freeze') return true; } if (K.walk && walkItem(it, K)) return false; if (K.hop && !it.vx) it.vx = K.roll * (it.x < platforms[0].x + platforms[0].w / 2 ? 1 : -1);
     it.timer++; const py = it.y, r = ITEM_TYPES[it.type].r; it.vy = Math.min(ITEM_FALL, it.vy + ITEM_GRAV); it.x += it.vx; it.y += it.vy; it.state = 'air';
     for (const s of platforms) if (it.x > s.x && it.x < s.x + s.w && py + r <= surfaceY(s, it.x) + 0.01 && it.y + r >= surfaceY(s, it.x)) { it.y = surfaceY(s, it.x) - r; if (K.hop || K.critter === 'bounce') { it.vy = -(K.hop || 8.5); break; } it.vx = 0; it.vy = 0; it.state = 'ground'; break; }
-    if (K.hop) { const m = platforms[0]; if (it.x < m.x + 12) it.vx = K.roll; else if (it.x > m.x + m.w - 12) it.vx = -K.roll; }   // the mixtape stays over the stage
+    if (K.hop) { const m = stageBox(); if (it.x < m.x + 12) it.vx = K.roll; else if (it.x > m.x + m.w - 12) it.vx = -K.roll; }   // the mixtape stays over the stage
     return it.y < bz.bottom && it.timer < ITEM_LIFE; // M2-ITM-00e: despawn
   });
   syncTools();

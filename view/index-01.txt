@@ -311,6 +311,7 @@ import { unlocksHtml, unlockItems, unlockState, unlockValue } from './src/ui/unl
 import { drawProp } from './src/render/glitch.js';
 import { drawFighter, drawHead, ribbonStep, ribbonDraw, drawBurst, drawShine, drawDart, drawPing, drawSpark, clothOf, INK, CLOTH } from './src/render/fighters.js';
 import { surfaceY, arenaForm, arenaWarn } from './src/sim/stage.js';
+import { isleAt } from './src/sim/stage.js';
 import { lavaLevel } from './src/sim/stage.js';
 import { START_STOCKS, TIME_LIMIT } from './src/data/const.js';
 import { WORLD_W, WORLD_H, BLAST_TOP, gravity, maxFall, fastFall, groundFriction, airFriction, walkSpeed, dashSpeed, fullJump, shortHop, doubleJump, airMax, airAccel } from './src/data/const.js';
