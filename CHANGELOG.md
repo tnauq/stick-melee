@@ -1,3 +1,13 @@
+## 2026-12-23T01:45:00-06:00 [MANUAL] Adventure and Adventure+ (Claude, asked for by the owner)
+- M5-MODE-02, owner decision 42: Solo > Adventure is a map of 18 fights on three pages of a sketchbook, each with a twist (metal, giants, everybody tiny, rain of items, rising lava, only aerials count) and three stars to win; The Author waits at the end. A win is kept and opens the places behind it.
+- Beating the map opens Adventure+: the same places with stronger CPUs, a stock less, the stages' dangers on and the pencil at its hardest, and a hidden place.
+- New to play for: The Blank Page as a stage for every match, three hats, 40 stars. The secret fighter now waits in Adventure+ (or after 100 matches as Stick, before 20); who has it already keeps it.
+- Everything that was open stays open; fighters and stages that are added from now on are won on the map. Section 460 is new; 437, 455 and 456 follow.
+
+## 2026-12-23T01:00:00-06:00 [MANUAL] On-screen controls in the game's own style (Claude, asked for by the owner)
+- The five buttons are colour glass with an ink rim, a drawing (fist, star, shield, hand, arrow) and their letter; A is the biggest and the others lie around it in the thumb's arc. A pressed button shrinks, lights up and gets a ring.
+- The stick has arrows and a glow on the side it is pushed to; the C-stick zone shows four arrows instead of a dashed box and lights up while it is used. The elements, what they do and the safe areas are as before.
+
 ## 2026-12-23T00:50:00-06:00 [MANUAL] The stage sits under the fighters on phones, Puff has short arms (Claude, reported by the owner)
 - On a phone the 3D stage was as tall as `100vh`, which counts what the browser's bars cover, the fighters' layer only as tall as what can be seen: everybody floated above the floor, most of all in landscape. `resize()` now gives both layers the same size.
 - Puff's arms are short stubs that grow out of the body (`fiStub`, `ball.arm` 0.34, before 0.8); at rest they hang at its sides. The jabs, the up air and Pound reach 2 to 5 units less than before.

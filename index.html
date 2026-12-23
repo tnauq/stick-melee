@@ -142,6 +142,14 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .v-list { overflow-y: auto; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 9px; align-content: start; padding: 2px; } .screen .v-list button { margin: 0; min-width: 0; padding: 7px 14px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; } .v-list canvas { width: 56px; height: 56px; }
 .v-text { display: grid; gap: 2px; min-width: 0; } .v-text b { font-size: 17px; } .v-text i { font-style: normal; font-weight: 500; font-size: 13px; line-height: 1.25; color: #c3c9e6; } .v-list button.cur i { color: inherit; } .v-bar { height: 5px; background: rgba(143, 163, 217, 0.3); } .v-bar span { display: block; height: 100%; background: var(--sun); } .v-list button.cur .v-bar span { background: var(--ink); }
 .v-list button.cur { background: var(--sun); color: var(--ink); } #v-count { font-weight: 700; color: #c3c9e6; } #o-news { color: var(--sun); font-weight: 700; } #o-news:empty { display: none; } #o-dare { background: var(--sun); color: var(--ink); }
+/* M5-MODE-02: Adventure, the map on three pages of a sketchbook */
+.x-cols { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 16px; width: 100%; max-width: 1240px; } .x-map { position: relative; min-width: 0; min-height: 0; container-type: size; } .x-sheet { position: absolute; left: 50%; top: calc(50% - 25px); width: min(97cqw, calc((100cqh - 54px) * 1.6667)); aspect-ratio: 5 / 3; transform: translate(-50%, -50%) rotate(-0.5deg); background: #f6f0e0; border-radius: 3px; box-shadow: 7px 8px 0 -2px #cfc6b2, 0 14px 26px rgba(0, 0, 0, 0.5); } .x-sheet.hidden { display: none; }
+.x-sheet > svg { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #93a0d2; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .x-rule path { stroke: #cbd7ee; stroke-width: 2; } .x-rule .x-red { stroke: #eeb0b3; } .x-way { stroke: #8791b8; stroke-width: 8; stroke-dasharray: 0.1 18; } .x-way.done { stroke: #e8443f; } .x-way.none { display: none; } .x-pen path { fill: #ffc65c; stroke: #2a3158; stroke-width: 5; } .x-hand { font: italic 700 46px "Bradley Hand", "Segoe Print", "Comic Sans MS", cursive; fill: #93a0d2; stroke: none; }
+.screen .x-n { position: absolute; width: clamp(38px, 10cqw, 68px); height: clamp(38px, 10cqw, 68px); min-width: 0; min-height: 0; margin: 0; padding: 0; border: 3.5px solid var(--ink); border-radius: 50%; clip-path: none; transform: translate(-50%, -50%); background: #ffffff; color: var(--ink); display: grid; place-items: center; overflow: visible; } .x-n svg { width: 64%; height: 64%; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; } .screen .x-n.done { background: var(--sun); } .screen .x-n.shut { background: #ddd6c4; color: #8a88a0; border-color: #8a88a0; } .screen .x-n.cur { box-shadow: 0 0 0 5px #e8443f; } .screen .x-n.sel { background: #bfe6ff; } .x-n i { position: absolute; top: calc(100% + 1px); left: 50%; transform: translateX(-50%); font-style: normal; font-size: clamp(10px, 2.5cqw, 16px); line-height: 1; letter-spacing: 1px; color: #c22f2a; white-space: nowrap; text-shadow: 0 0 3px #f6f0e0, 0 0 3px #f6f0e0; }
+.x-flip { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; display: flex; gap: 14px; justify-content: center; align-items: center; } .x-flip b { min-width: 150px; text-align: center; font-size: 19px; } .screen .x-flip button { width: 58px; min-width: 0; height: 38px; margin: 0; padding: 0; font-size: 26px; line-height: 1; } .plus .x-sheet { background: #2b2547; box-shadow: 7px 8px 0 -2px #171330, 0 14px 26px rgba(0, 0, 0, 0.6); } .plus .x-sheet > svg { stroke: #6f64a8; } .plus .x-rule path { stroke: #3a3260; } .plus .x-way { stroke: #7a6fb4; } .plus .x-way.done { stroke: #ff5a5a; } .plus .x-hand { fill: #8d80c8; } .plus .x-n i { color: #ffd23f; text-shadow: 0 0 3px #2b2547, 0 0 3px #2b2547; }
+.x-win.hidden { display: none; } .x-side { min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 9px; background: rgba(24, 29, 64, 0.88); padding: 16px 20px; } .x-side h3 { margin: 0; font-size: 28px; font-weight: 800; line-height: 1.05; color: var(--sun); } .x-side p { margin: 0; font-size: 17px; line-height: 1.35; color: #dfe4ff; } .x-side #x-who { font-size: 15px; color: #b9c1e6; } .x-side #x-gift { font-weight: 700; color: #8ff0c0; } .x-side #x-gift.hidden { display: none; } #x-stars { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px; font-size: 16px; color: #c3c9e6; } #x-stars li::before { content: '\2606'; margin-right: 8px; color: #7d87bd; } #x-stars li.on::before { content: '\2605'; color: var(--sun); }
+.x-foes { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-end; } .screen .x-foes canvas { height: 100%; max-height: 230px; width: auto; min-width: 0; max-width: 40%; object-fit: contain; object-position: 50% 100%; } .overlay .x-foes canvas.hidden { display: none; }
+.x-foot { margin-top: auto; display: flex; gap: 12px; align-items: flex-end; } .screen .x-foot canvas { width: 92px; height: 92px; flex: none; } .x-foot > div { flex: 1; min-width: 0; display: grid; gap: 7px; } .screen .x-foot button { width: 100%; min-width: 0; margin: 0; } #x-sum { font-weight: 800; color: var(--sun); }
 /* M3-MODE-01: Classic, the screen between the stages */
 .j-path { display: flex; gap: 6px; justify-content: center; width: 100%; max-width: 980px; flex: none; } .j-path i { flex: 1 1 0; max-width: 84px; height: 42px; display: grid; place-items: center; transform: skewX(-8deg); background: rgba(24, 29, 64, 0.86); color: #7d87bd; } .j-path svg { height: 32px; transform: skewX(8deg); fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .j-path i.done { background: #26508f; color: #d6ecff; } .j-path i.now { background: var(--sun); color: var(--ink); }
 .j-vs { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 16px; width: 100%; max-width: 1080px; max-height: 430px; } .j-side { position: relative; min-height: 0; display: flex; align-items: flex-end; justify-content: center; background: linear-gradient(180deg, rgba(24, 29, 64, 0.15), rgba(24, 29, 64, 0.92)); border-bottom: 5px solid #33ccff; clip-path: polygon(22px 0, 100% 0, calc(100% - 22px) 100%, 0 100%); } .j-foe { border-color: #ff5a5a; }
@@ -150,11 +158,15 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @media (max-height: 520px) { .v-cols { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 12px; margin-top: 6px; } .v-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; } .screen .v-list button { padding: 4px 10px; grid-template-columns: 44px minmax(0, 1fr); gap: 9px; } .v-list canvas { width: 44px; height: 44px; } .v-text b { font-size: 14px; } .v-text i { font-size: 11.5px; } }
 @media (max-height: 520px) and (max-width: 740px) { #q-modes span { display: none; } #q-modes { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .v-cols { grid-template-columns: minmax(0, 118px) minmax(0, 1fr); gap: 8px; } .v-list { grid-template-columns: 1fr 1fr; gap: 5px; } .screen .v-list button { padding: 2px 8px; } .v-text { gap: 1px; } }
 @media (max-height: 520px) { .j-path i { height: 28px; } .j-path svg { height: 23px; } .j-side b { font-size: 16px; bottom: 4px; } .j-mid { gap: 3px; } .j-mid span { font-size: 13px; } .j-mid h3 { font-size: 23px; } .j-mid p { font-size: 13px; line-height: 1.25; } .j-mid em { font-size: 12.5px; } }
+@media (max-height: 520px) { .x-cols { gap: 10px; } .x-side { padding: 8px 12px; gap: 4px; } .x-side h3 { font-size: 19px; } .x-side p { font-size: 13px; line-height: 1.25; } .x-side #x-who { font-size: 12px; } #x-stars { font-size: 12.5px; gap: 0; } .screen .x-foot canvas { width: 56px; height: 56px; } .x-foot { gap: 6px; } .x-foot > div { gap: 4px; } .x-flip { height: 32px; } .x-flip b { font-size: 15px; min-width: 110px; } .screen .x-flip button { height: 30px; width: 50px; } .x-sheet { top: calc(50% - 20px); width: min(97cqw, calc((100cqh - 46px) * 1.6667)); } }
+@media (max-width: 720px) and (min-height: 521px) { .x-cols { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px; } .x-map { height: calc(60vw + 40px); } }
 @media (max-width: 720px) and (min-height: 521px) { .j-vs { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; max-height: none; gap: 12px; } .j-mid { grid-column: 1 / 3; grid-row: 2; } .j-path { gap: 3px; } .j-path i { height: 34px; } .j-path svg { height: 24px; } .j-mid h3 { font-size: 28px; } .j-mid p { font-size: 16px; } .j-side b { font-size: 16px; } }
 @media (max-width: 720px) and (min-height: 521px) { .v-cols { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 6px; } .v-you canvas { max-width: 170px; } }
 .k-text { width: 100%; max-width: 640px; font-size: 17px; line-height: 1.45; color: #dfe3f7; } .k-text h3 { font-size: 34px; font-weight: 800; margin: 14px 0 18px; color: #fff; } .k-text small { font-size: 16px; color: #c3c9e6; } .k-text p { margin: 0 0 16px; } .k-text p b { display: block; color: var(--sun); font-size: 15px; } .k-text a { color: #7fe0ff; } .k-text .small { font-size: 14px; color: #aeb6da; border-top: 1px solid rgba(255, 255, 255, 0.2); padding-top: 14px; }
 @media (max-width: 860px) and (min-height: 521px) { .h-cols { grid-template-columns: 1fr; } .n-row { grid-template-columns: 1fr; gap: 2px; } .n-row span { padding: 0 6px; font-size: 13px; } .screen .n-row button { width: 100%; } }
 @media (max-width: 720px) and (min-height: 521px) { #s-slots { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; max-height: none; } .screen .s-head { flex-wrap: wrap; justify-content: center; } .screen .s-head h2 { flex: 1 1 60%; } .screen .s-head button { flex: 0 1 auto; padding: 7px 12px; } .s-foot { width: 100%; } .screen .s-foot button { min-width: 0; flex: 1; } #r-list { grid-template-columns: 1fr; } .screen #r-list button { padding: 8px 16px; font-size: 16px; } .screen #s-grid button, .screen #q-grid button { width: 78px; } .screen #g-grid button { width: 46%; } #q-modes { grid-template-columns: 1fr 1fr; gap: 6px; } .screen #q-modes button { padding: 8px 14px 9px; justify-content: space-between; } #q-modes b { font-size: 18px; line-height: 1.1; } #q-modes span { font-size: 13px; min-height: 0; } #e-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .screen #e-list button { padding: 7px 10px; min-height: 134px; } #e-list b { font-size: 15px; } #e-list span { font-size: 12px; } }
+@media (max-width: 720px) and (min-height: 521px) { .screen #q-grid button { width: 64px; font-size: 12px; padding-bottom: 3px; } .screen #q-modes button { padding: 7px 14px 8px; gap: 1px; } #q-modes b { font-size: 17px; } #q-modes span { font-size: 12.5px; line-height: 1.25; min-height: 0; } #q-modes i { font-size: 13px; margin-top: auto; } #q-modes { gap: 7px 8px; } }
+@media (max-width: 720px) and (min-height: 521px) and (max-height: 800px) { #q-modes span { display: none; } }
 @media (max-height: 520px) { .screen { gap: 5px; padding-top: 6px; padding-bottom: 6px; } .screen .s-head button, .screen .s-wrap button { font-size: 13px; padding: 6px 12px; } .screen #s-grid button, .screen #q-grid button { width: 60px; font-size: 11px; padding-bottom: 3px; } #s-grid, #g-grid, #i-grid, #q-grid { gap: 5px; } #q-modes { gap: 5px 8px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } .screen #q-modes button { padding: 5px 16px 6px; gap: 0; } #q-modes b { font-size: 16px; } #q-modes span { font-size: 12px; min-height: 0; } #q-modes i { font-size: 13px; } #e-list { gap: 4px; } .screen #e-list button { padding: 4px 11px 5px; gap: 0; } #e-list b { font-size: 13px; } #e-list span { font-size: 11px; line-height: 1.15; } #e-list i { font-size: 11px; } #s-slots { min-height: 120px; gap: 7px; } .screen .s-slot button { font-size: 12px; padding: 5px 2px; } .s-slot .pic span { font-size: 14px; } #s-stage { font-size: 15px; }
   .n-list { gap: 7px 18px; margin-top: 6px; max-width: none; grid-template-columns: 1fr 1fr; } .n-row { grid-template-columns: 178px 1fr; gap: 9px; } .screen .n-row button { font-size: 14px; padding: 12px 12px; } .n-row span { font-size: 11.5px; line-height: 1.2; } .screen #h-grid button { width: 60px; font-size: 11px; padding-bottom: 3px; } #h-f-all b { font-size: 18px; } .h-cols { gap: 8px; } .h-table { font-size: 12px; padding: 6px 10px 8px; gap: 0 8px; } .h-table h3 { font-size: 14px; margin-bottom: 2px; } .k-text { font-size: 13px; line-height: 1.35; } .k-text h3 { font-size: 22px; margin: 4px 0 8px; } .k-text p { margin-bottom: 8px; } .k-text .small { font-size: 11.5px; padding-top: 8px; }
   .screen #g-grid button { width: 146px; font-size: 13px; } #r-list { gap: 4px 10px; } .screen #r-list button { font-size: 13px; padding: 5px 14px; } .screen #i-grid button { width: 74px; font-size: 11px; } }
@@ -190,7 +202,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
       <button id="m-start" class="big" style="--i:0"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M16 1l3.2 8.3L27 4.6l-4 8.1 8.5 2.8-8.5 3.2 4.2 8-7.9-4.2L16 31l-3.3-8.5-7.9 4.2 4.2-8L.5 15.5 9 12.7l-4-8.1 7.8 4.7z"/></svg><b>FIGHT!</b><span>The match you see, one tap</span></button>
       <button id="m-setup" class="v" style="--i:1"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8.5" cy="7" r="4"/><path d="M8.5 11v9M8.5 14l7.5 0M8.5 20l-5 9M8.5 20l5 9"/><circle cx="24" cy="7" r="4"/><path d="M24 11v9M24 15l-5-3M24 20l-5 9M24 20l5 9"/></svg><b>Versus</b><span>Up to four fighters, stages, rules</span></button>
       <button id="m-cup" class="u" style="--i:2"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h9v8H3M3 19h9v8H3M12 9h8v14h-8M20 16h9"/></svg><b>Tournament</b><span>Brackets for 3 to 32, people and CPUs</span></button>
-      <button id="m-solo" class="s" style="--i:3"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg><b>Solo</b><span>Classic, Targets, Home-Run, Events</span></button>
+      <button id="m-solo" class="s" style="--i:3"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg><b>Solo</b><span>Adventure, Classic, Targets, Events</span></button>
       <button id="m-training" class="t" style="--i:4"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5"/><rect x="9" y="7" width="14" height="20" rx="6"/><path d="M9 14h14M9 21h14M5 30h22"/></svg><b>Training</b><span>Practise on somebody who holds still</span></button>
       <button id="m-records" class="r" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 6H4c0 5 2 7 6 7M22 6h6c0 5-2 7-6 7M16 18v6M9 28h14"/></svg><b>Records</b><span id="m-rec">Wins, best scores, who beats whom</span></button>
       <button id="m-replays" class="p" style="--i:6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16a12 12 0 1 0 4-9M4 4v6h6"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg><b>Replays</b><span>Watch, keep and share your matches</span></button>
@@ -244,6 +256,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 <div id="solo" class="overlay hidden screen"></div>
 <div id="events" class="overlay hidden screen"></div>
 <div id="tour" class="overlay hidden screen"></div>
+<div id="adv" class="overlay hidden screen"></div>
 <div id="settings" class="overlay hidden screen"></div>
 <div id="records" class="overlay hidden screen"></div>
 <div id="credits" class="overlay hidden screen"></div>
@@ -293,7 +306,7 @@ import { itemPose, itemIcon, propTint, ITEM_GLOW } from './src/render/props.js';
 import { followTarget, followStep, fitHeight } from './src/render/camera.js';
 import { drawHat, HATS } from './src/render/hats.js';
 import { UNLOCKS } from './src/data/unlocks.js';
-import { unlocksHtml, unlockItems, unlockState } from './src/ui/unlocks.js';
+import { unlocksHtml, unlockItems, unlockState, unlockValue } from './src/ui/unlocks.js';
 import { drawFighter, drawHead, ribbonStep, ribbonDraw, drawBurst, drawShine, drawDart, drawPing, clothOf, INK, CLOTH } from './src/render/fighters.js';
 import { surfaceY, arenaForm, arenaWarn } from './src/sim/stage.js';
 import { lavaLevel } from './src/sim/stage.js';
@@ -340,7 +353,7 @@ import { CUP_MIN, CUP_MAX, CUP_BEST, CUP_KINDS, CUP_NAMES, newCup, cupGame, cupR
 import { CUP_BOX, cupHtml, cupItems, cupMap, cupWords, cupTitle, cupLeft, cupPodium, cupDone } from './src/ui/cup.js';
 import { newTally, placings, resultRows, PLACE } from './src/ui/results.js';
 import { RULES, RULE_STEPS, RULE_PRESETS, RULE_SETS_MAX, cleanRules, presetRules, presetOf, sameRules, handicapFactor, points, standings, hasSpecial, matchSpeed } from './src/sim/rules.js';
-import { SOLO_MODES, HOMERUN, betterScore, cleanRecords } from './src/modes/solo.js';
+import { SOLO_MODES, HOMERUN, betterScore, cleanRecords, soloTime } from './src/modes/solo.js';
 import { drawStraw, drawWire, drawSoloWorld } from './src/render/solo.js';
 import { EXTRA_KITS } from './src/modes/dummy.js';
 import { EVENTS, eventDone, eventOpen } from './src/modes/events.js';
@@ -348,6 +361,8 @@ import { BOSS, BOSS_MOVES, bossPhases, phaseLength } from './src/modes/boss.js';
 import { TOUR_LEVELS, classicMatch, newTour, cleanTour, tourKind, tourLevel, tourStep, tourAgain, tourRecord, cleanTours, tourPoints } from './src/modes/classic.js';
 import { drawAuthor, drawInk } from './src/render/boss.js';
 import { tourHtml, tourItems, tourWords, levelWords, endingOf, ENDINGS } from './src/ui/classic.js';
+import { ADVENTURE, ADV_PAGES, ADV_LAST, advPlace, advPage, advMap, advOpen, advStars, advMode, advResult, advParWords, cleanAdv } from './src/modes/adventure.js';
+import { advHtml, advItems, advGift, advWho } from './src/ui/adventure.js';
 const canvas = document.getElementById('c');
 const ctx = canvas.getContext('2d');
 const msgEl = document.getElementById('msg');
@@ -2563,19 +2578,22 @@ function sanitizeSave(raw) {   // M3-SAVE-01b
   out.vs = {}; for (const f of FIGHTER_KEYS) out.vs[f] = clean(R.vs && typeof R.vs === 'object' ? R.vs[f] : null);   // M3-STAT-03a: vs[winner][loser] = wins (exact names)
   out.solo = cleanRecords(R.solo, FIGHTER_KEYS);   // M3-MODE-04: the best score per solo mode and fighter
   out.stages = {}; for (const k of STAGE_KEYS) out.stages[k] = num(R.stages && typeof R.stages === 'object' ? R.stages[k] : 0);   // M3-STAT-03a: matches per stage
-  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS);   // M3-UNL-01: what is open, everything opened at once, tournaments won
+  out.open = {}; for (const u of UNLOCKS) if (R.open && typeof R.open === 'object' && R.open[u.id]) out.open[u.id] = 1; out.openAll = R.openAll === true; out.cups = num(R.cups); out.tour = cleanTours(R.tour, FIGHTER_KEYS); out.adv = cleanAdv(R.adv); out.advp = cleanAdv(R.advp);   // M3-UNL-01: what is open, everything opened at once, tournaments won
   return out;
 }
 // M3-UNL-01: secret fighters and hats. A secret fighter is on no list until it is open; dare = the one this match is against (null in every other match).
 let dare = null;
 function isOpen(id) { return !!(saveData.openAll || saveData.open[id]) || !UNLOCKS.some(u => u.id === id); }   // (exact name)
+function openStages() { return STAGE_KEYS.filter(isOpen); }   // (exact name) the stages that can be picked: some have to be won in Adventure
+function wonIt(u) { return u.any.some(c => /^advp?$/.test(c[0]) && unlockValue(c, saveData, FIGHTER_KEYS) >= c[2]); }   // (exact name) beaten on the map of Adventure: opens without another fight
 function openKeys() { return FIGHTER_KEYS.filter(isOpen); }   // (exact name) the fighters that can be picked
 function challenger() { const u = UNLOCKS.find(q => q.kind === 'fighter' && !isOpen(q.id) && unlockState(q, saveData, FIGHTER_KEYS).met); return u ? u.id : null; }   // (exact name) who is waiting to be beaten
-function openNews() { const L = UNLOCKS.filter(u => u.kind !== 'fighter' && !isOpen(u.id) && unlockState(u, saveData, FIGHTER_KEYS).met); L.forEach(u => { saveData.open[u.id] = 1; }); if (L.length) writeSave(); return L; }   // (exact name) at the end of a match: what has just opened by itself
+function openNews() { const L = UNLOCKS.filter(u => !isOpen(u.id) && (u.kind === 'fighter' ? wonIt(u) : unlockState(u, saveData, FIGHTER_KEYS).met)); L.forEach(u => { saveData.open[u.id] = 1; }); if (L.length) writeSave(); return L; }   // (exact name) at the end of a match: what has just opened by itself
 function startDare(id) { startMatch({ dare: id, stage: 'fd', slots: [{ f: settings.p1, alt: settings.alt1 || 0 }, { f: id, cpu: true, lv: 6 }], rules: Object.assign({}, RULES, { stocks: 3, time: 8 }) }); }   // (exact name)
 let saveData = sanitizeSave(null), storageFull = false;   // M3-SAVE-01b (exact names)
 try { saveData = sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEYS.save) || 'null')); } catch (e) {}
 for (const k of ['p1', 'p2', 'p3', 'p4']) if (settings[k] && !isOpen(settings[k])) settings[k] = FIGHTER_KEYS[0];   // M3-UNL-01: a save file can name a fighter who is still shut
+if (settings.stage && !isOpen(settings.stage)) settings.stage = STAGE_KEYS[0];
 function writeSave() { try { localStorage.setItem(SAVE_KEYS.save, JSON.stringify(saveData)); storageFull = false; } catch (e) { storageFull = true; } }
 const PROFILE_MAX = 10;   // M3-SAVE-01c (exact): named player profiles kept in sm.profiles
 function sanitizeProfiles(raw) {   // M3-SAVE-01c (exact name): [{ name, fighter, bindings }], at most PROFILE_MAX, names unique
@@ -4168,7 +4186,7 @@ let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all';   /
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
   if (cinema.on) return CINEMA_ITEMS;
-  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -4265,7 +4283,7 @@ function setLineup(slots, ff) {   // M3-ENG-01 (exact name): makes the players o
 function matchRules() { return cleanRules(Object.assign({}, settings.rules, { items: settings.items || 'off', hazards: settings.hazards === true, teams: settings.teams === true, ff: settings.ff === true }), Object.keys(ITEM_FREQ)); }   // M3-RULE-01 (exact name): the rule set the menus ask for; items, hazards and teams have buttons of their own
 function startMatch(opts = {}) {
   const R = opts.replay || null; if (!R) closeCinema(); if (!opts.cup && cupNow) endCupMatch(); reel = R || opts.mode === 'training' || (opts.cup && opts.cup.sim) ? null : { seeds: [], prints: [], tapes: [], t: 0, frame };   // M3-REP-01: every match is recorded, training is not
-  dare = opts.dare || null; gameMode = opts.mode || 'versus'; solo = SOLO_MODES[gameMode] ? { key: gameMode, M: opts.tour ? classicMatch(opts.tour) : SOLO_MODES[gameMode], f: SOLO_MODES[gameMode].f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false, tour: opts.tour || null } : null;
+  dare = opts.dare || null; gameMode = opts.mode || 'versus'; solo = SOLO_MODES[gameMode] ? { key: gameMode, M: opts.tour ? classicMatch(opts.tour) : opts.adv ? advMode(opts.adv.id, opts.adv.plus) : SOLO_MODES[gameMode], f: SOLO_MODES[gameMode].f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false, tour: opts.tour || null, adv: opts.adv || null } : null;
   trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
   show('p-save', gameMode === 'training'); show('p-load', gameMode === 'training');   // M3-REP-05b
   show('p-step', gameMode === 'training');   // M3-REP-05c
@@ -4279,7 +4297,7 @@ function startMatch(opts = {}) {
   rules = R ? JSON.parse(JSON.stringify(R.rules)) : gameMode === 'versus' ? cleanRules(Object.assign(matchRules(), opts.rules), Object.keys(ITEM_FREQ)) : Object.assign({}, RULES, solo ? { time: 0, stocks: 1 } : {});
   if (!R && rules.handicap !== 'off') rules.hc = opts.handicaps || [1, 2, 3, 4].filter(n => settings['p' + n]).map(n => settings['hc' + n] || 5);   // M3-RULE-07: by player
   setLineup(R && !solo ? R.slots : gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots(true) : solo ? solo.M.slots(solo.f, solo.alt).map(q => Object.assign({ alt: 0, cpu: true, lv: 0, team: -1 }, q)) : null, solo ? false : R ? R.ff : opts.ff);
-  currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage && !(opts.settings && opts.settings.stage) && gameMode === 'versus') { const L = randomStages(settings, STAGE_KEYS, presetOf(rules) === 'competitive'); currentStage = L[Math.floor(Math.random() * L.length)]; }   // M2-STG-11
+  currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage && !(opts.settings && opts.settings.stage) && gameMode === 'versus') { const L = randomStages(settings, openStages(), presetOf(rules) === 'competitive'); currentStage = L[Math.floor(Math.random() * L.length)]; }   // M2-STG-11
   if (R || opts.stage) currentStage = R ? R.stage : opts.stage; if (solo) currentStage = solo.M.stage(solo.f); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; show('p-restart', !(solo && solo.tour)); }   // M3-UI-04
   if (!(opts.cup && opts.cup.sim)) MUSIC.start((solo && solo.M.music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
   restartMatch();
@@ -4346,11 +4364,11 @@ function showResults() {   // M3-UI-05 (exact name): the table (players in the o
   winners = L.filter(hasWon).slice(0, 2).map(poser);
 }
 function poser(p, i, W) { const n = isCpu(p) ? matchFrames % 3 : p.input && p.input.attackHeld ? 1 : p.input && p.input.specialHeld ? 2 : 0, d = Object.assign(JSON.parse(PLAYER_INIT[p.id]), { x: (i - (W.length - 1) / 2) * 84, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: p.alt || 0, hat: p.hat }); setFighter(d, p.fighter); const V = d.s.victory[n]; d.action = { type: 'taunt', t: 0, dur: V.dur, poses: V.poses }; d.pick = n; return d; }   // (exact name) a copy of p in the victory pose its held button picks
-function overButtons() { const b = $('o-rematch'); if (b) b.textContent = cupNow ? (cupNow.done ? 'To the bracket' : 'Next game') : solo ? 'Retry' : 'Rematch'; { const k = $('o-save'); if (k) k.textContent = 'Save replay'; } show('o-chars', !solo && !cupNow); show('o-stage', !solo && !cupNow && !dare); show('o-modes', !!solo); show('o-dare', !dare && !cupNow && !!challenger());
-  const N = cupNow ? [] : openNews(), e = $('o-news'); if (e) e.textContent = N.length ? 'New: ' + N.map(u => u.name).join(', ') + ' (Records > Unlocks)' : ''; }
+function overButtons() { const b = $('o-rematch'); if (b) b.textContent = cupNow ? (cupNow.done ? 'To the bracket' : 'Next game') : solo ? 'Retry' : 'Rematch'; { const k = $('o-save'); if (k) k.textContent = 'Save replay'; } show('o-chars', !solo && !cupNow); show('o-stage', !solo && !cupNow && !dare); show('o-modes', !!solo);
+  const N = cupNow ? [] : openNews(); show('o-dare', !dare && !cupNow && !!challenger()); const e = $('o-news'); if (e) e.textContent = N.length ? 'New: ' + N.map(u => u.name).join(', ') + ' (Records > Unlocks)' : ''; }
 function showSolo() {   // (exact name) the end of a solo match: the score, the record it may have set, and the way back
   if (cinema.on) return;   // a replay counts for nothing
-  if (solo.tour) { showTour(); return; } const M = solo.M, D = solo.S.done, all = saveData.solo, old = (all[solo.key] || {})[solo.f], T = $('o-table'), failed = D.score === null; overT = 0;
+  if (solo.tour) { showTour(); return; } if (solo.adv) { showAdv(); return; } const M = solo.M, D = solo.S.done, all = saveData.solo, old = (all[solo.key] || {})[solo.f], T = $('o-table'), failed = D.score === null; overT = 0;
   solo.best = !failed && (D.score > 0 || M.more === 'low') && betterScore(M, D.score, old); if (solo.best) { (all[solo.key] || (all[solo.key] = {}))[solo.f] = D.score; writeSave(); emit('sfx', 'twinkle'); }
   $('over-title').textContent = failed ? 'Not this time' : solo.best ? 'New record: ' + M.show(D.score) : M.show(D.score); $('over-sub').textContent = M.name + ', ' + players[0].s.name;
   const now = (all[solo.key] || {})[solo.f], rows = [...M.rows(solo.S, soloApi), ['Record', now === undefined ? '-' : M.show(now)], ...(solo.best && old !== undefined ? [['Before', M.show(old)]] : [])];
@@ -4397,7 +4415,7 @@ bindTap('m-count', () => {   // M3-ENG-01: 2, 3 or 4 fighters; the new ones are 
 });
 bindTap('m-players', () => { settings.players = settings.players === 2 ? 1 : 2; });
 bindTap('m-stage', () => {   // M3-UI-11: the stages one after the other, then Random
-  const k = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage) { delete settings.rndStage; settings.stage = STAGE_KEYS[0]; } else if (k === STAGE_KEYS[STAGE_KEYS.length - 1]) settings.rndStage = true; else settings.stage = cycle(STAGE_KEYS, k);
+  const k = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage) { delete settings.rndStage; settings.stage = STAGE_KEYS[0]; } else if (k === openStages().slice(-1)[0]) settings.rndStage = true; else settings.stage = cycle(openStages(), k);
 });
 bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
 bindTap('m-blood', () => { settings.blood = !settings.blood; });
@@ -4444,7 +4462,7 @@ bindTap('c-back', () => closeKeys());
 bindTap('m-start', () => startMatch());
 bindTap('m-training', () => startMatch({ mode: 'training' }));
 bindTap('p-resume', () => togglePause());
-function again() { if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt } : {}); }   // (exact name) the same once more
+function again() { if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (solo && solo.adv) { if (solo.won) toMap(); else goAdv(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt } : {}); }   // (exact name) the same once more
 bindTap('p-restart', () => (cupNow ? playCup(cupNow.id) : solo ? again() : startMatch({ mode: gameMode })));
 bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
 bindTap('p-pct', () => {
@@ -4506,8 +4524,8 @@ bindTap('p-load', () => { if (loadState(0)) togglePause(); });   // M3-REP-05b
 bindTap('p-step', () => stepFrame());   // M3-REP-05c: one update, stays paused
 bindTap('p-menu', () => { const back = cupNow ? 'cup' : solo ? soloHome() : null; openMenu(); if (back) openScreen(back); });
 bindTap('o-rematch', () => again());
-bindTap('o-modes', () => { const back = soloHome(); openMenu(); openScreen(back); });
-function soloHome() { return solo && solo.tour ? 'tour' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
+bindTap('o-modes', () => { if (solo && solo.adv && solo.won) { goAdv(); return; } const back = soloHome(); openMenu(); openScreen(back); });
+function soloHome() { return solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
 bindTap('o-menu', () => { const back = cupNow ? 'cup' : null; openMenu(); if (back) openScreen(back); });
 bindTap('pausebtn', () => togglePause());
 matchState = 'menu';
@@ -4601,7 +4619,7 @@ function newSeed() {   // (exact name) the seed of a CPU's dice: drawn and writt
   if (cinema.on) return cinema.rec.seeds[cinema.seed++] >>> 0; const v = (Math.random() * 4294967296) >>> 0; if (reel) reel.seeds.push(v); return v;
 }
 function loadReel() {   // (exact name) the match is set up: write down how it began
-  Object.assign(reel, { mode: gameMode, tour: solo && solo.tour ? JSON.parse(JSON.stringify(solo.tour)) : null, f: solo ? solo.f : null, alt: solo ? solo.alt : 0, slots: lineup && !solo ? JSON.parse(JSON.stringify(lineup.slots)) : null, ff: !!(lineup && lineup.ff), rules: JSON.parse(JSON.stringify(rules)), set: Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]]).filter(q => q[1] !== undefined)), stage: currentStage, countdown });
+  Object.assign(reel, { mode: gameMode, tour: solo && solo.tour ? JSON.parse(JSON.stringify(solo.tour)) : null, adv: solo ? solo.adv : null, f: solo ? solo.f : null, alt: solo ? solo.alt : 0, slots: lineup && !solo ? JSON.parse(JSON.stringify(lineup.slots)) : null, ff: !!(lineup && lineup.ff), rules: JSON.parse(JSON.stringify(rules)), set: Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]]).filter(q => q[1] !== undefined)), stage: currentStage, countdown });
 }
 const printF = new Float64Array(1), printW = new Uint32Array(printF.buffer);
 function matchPrint() {   // (exact name) a checksum (FNV-1a) of where everybody is, how fast, how hurt, and of the dice
@@ -4629,7 +4647,7 @@ function stepBack() { if (!aside) return; putSettings(aside); aside = null; }
 function playReplay(R) {   // (exact name) from the start; the viewer's settings step aside until closeCinema
   closeCinema(); stepAside(R.set);
   Object.assign(cinema, { on: true, rec: R, data: R.tapes.map(B => (B ? tapes.read(B) : null)), at: [0, 0, 0, 0], seed: 0, t: 0, goal: -1, speed: 1, paused: false, over: false, marks: [], odd: -1, cam: null, idle: 0 });
-  startMatch({ mode: R.mode, tour: R.tour, f: R.f, alt: R.alt, replay: R, countdown: R.countdown }); frame = R.frame || 0; winners = []; overT = 0; markCinema(); show('ui', false); show('pausebtn', false); show('cinema', true); refreshCinema();
+  startMatch({ mode: R.mode, tour: R.tour, adv: R.adv, f: R.f, alt: R.alt, replay: R, countdown: R.countdown }); frame = R.frame || 0; winners = []; overT = 0; markCinema(); show('ui', false); show('pausebtn', false); show('cinema', true); refreshCinema();
 }
 function closeCinema() {   // (exact name)
   if (!cinema.on) return; stepBack();
@@ -4697,7 +4715,7 @@ function startCup() {   // (exact name) the draw
 }
 function cupNext() { const L = cupReady(cup); return L.find(m => m.id === cupSet.pick) || L[0] || null; }   // (exact name) the match the big button starts
 function playCup(id, sim, all) {   // (exact name) one game of match id; sim = behind the screen, all = then the next one between CPUs
-  const m = cup.matches[id], R = RULES_OF_CUP[cup.rules](), L = randomStages(settings, STAGE_KEYS, cup.rules === 'competitive'); stepBack(); const own = Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]])); cupNow = { id, sim: !!sim, all: !!all, done: false };
+  const m = cup.matches[id], R = RULES_OF_CUP[cup.rules](), L = randomStages(settings, openStages(), cup.rules === 'competitive'); stepBack(); const own = Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]])); cupNow = { id, sim: !!sim, all: !!all, done: false };
   stepAside(Object.assign(own, { players: 1, items: R.items, hazards: R.hazards }, cup.rules === 'competitive' ? { autoLCancel: false } : {})); startMatch({ cup: cupNow, slots: m.p.map(e => { const w = cup.who[e]; return { f: w.f, alt: w.alt, cpu: w.cpu, lv: w.lv }; }), rules: R, stage: pickOne(L), countdown: sim ? 0 : 180 });
 }
 function tellCup() {   // (exact name) the game is over: into the bracket
@@ -4720,7 +4738,7 @@ function saveTour() { try { if (tour && tour.over !== 'won') localStorage.setIte
 try { tour = cleanTour(JSON.parse(localStorage.getItem(TOUR_KEY) || 'null'), FIGHTER_KEYS, STAGE_KEYS); } catch (e) {}
 function nextTour() { openMenu(); openScreen('tour'); }   // (exact name) from the results back to the screen between the stages
 function goTour() {   // (exact name) the big button: a new tour, the next stage, a continue, or done
-  if (tour && tour.over === 'won') { tour = null; saveTour(); openScreen('solo'); return; } if (!tour) tour = newTour({ f: settings.p1, alt: settings.alt1 || 0, diff: tourDiff, keys: openKeys(), stages: STAGE_KEYS, rnd: Math.random }); else if (tour.over === 'lost') tourAgain(tour);
+  if (tour && tour.over === 'won') { tour = null; saveTour(); openScreen('solo'); return; } if (!tour) tour = newTour({ f: settings.p1, alt: settings.alt1 || 0, diff: tourDiff, keys: openKeys(), stages: openStages(), rnd: Math.random }); else if (tour.over === 'lost') tourAgain(tour);
   saveTour(); startMatch({ mode: 'classic', f: tour.f, alt: tour.alt, tour });
 }
 function dropTour() { if (!tour) return; if (tour.score > 0) keepTour(); tour = null; saveTour(); refreshScreen(); }   // (exact name) given up: the points still count
@@ -4754,11 +4772,36 @@ function refreshTour() {
   for (let i = 0; i < 11; i++) { const e = $('j-s' + i); if (e) { e.classList.toggle('done', on && (end || i < tour.at)); e.classList.toggle('now', !!q && i === tour.at); } } TOUR_LEVELS.forEach((k, i) => { const e = $('j-l' + (i + 1)); if (e) e.classList.toggle('cur', i + 1 === tourDiff); });
   T('j-go', end ? 'Done' : lost ? 'Continue' : on ? 'Fight!' : 'Start: ' + levelWords(tourDiff));
 }
+// ======================= Adventure (M5-MODE-02) =======================
+// The map of fights: src/modes/adventure.js; its screen: src/ui/adventure.js. What is won is in saveData.adv and .advp (Adventure+).
+let advPlus = false, advAt = 'a1', advLook = 0;   // (exact names) which round is on the screen, the chosen place, the page that lies open
+const advDone = () => (advPlus ? saveData.advp : saveData.adv), plusOpen = () => !!(saveData.adv[ADV_LAST] || saveData.openAll);   // (exact names)
+function goAdv() { startMatch({ mode: 'adventure', f: settings.p1, adv: { id: advAt, plus: advPlus } }); }   // (exact name)
+function toMap() {   // (exact name) back on the map after a win: on to the next place that is open and not won yet
+  const D = advDone(), L = advMap(advPlus).filter(q => advOpen(q, D, advPlus) && !D[q.id]), q = L.find(k => (k.from || []).includes(advAt)) || L[0]; if (q) { advAt = q.id; advLook = advPage(q); } openMenu(); openScreen('adv');
+}
+function showAdv() {   // (exact name) the end of a fight on the map: the stars of this try, what is new
+  const { id, plus } = solo.adv, q = advPlace(id), S = solo.S, D = S.done, me = players[0], st = me.stats, sum = p => p.stats.kos - p.stats.falls - p.stats.sds, W = { won: !D.lost && D.score !== null, falls: st.falls + st.sds, s: matchFrames / 60, taken: st.taken, ahead: q.goal === 'points' ? sum(me) - Math.max(...players.slice(1).map(sum)) : 0 };
+  const stars = advResult(q, plus, W), all = plus ? saveData.advp : saveData.adv, was = all[id] || { s: 0, t: 0 }, first = !was.s, O = $('o-table'); overT = 0; solo.won = W.won;
+  if (W.won) { all[id] = { s: was.s | stars, t: was.t ? Math.min(was.t, matchFrames) : matchFrames }; writeSave(); solo.best = first; }
+  $('over-title').textContent = W.won ? (id === ADV_LAST ? 'The pencil is broken!' : 'Won!') : 'Not this time'; $('over-sub').textContent = q.name + ', ' + me.s.name + (plus ? ', Adventure+' : '');
+  const row = (n, l) => [l, stars & n ? '\u2605' : was.s & n ? '\u2606' : '\u2013'], rows = [row(1, 'Win'), row(2, 'Lose no stock'), row(4, advParWords(q, plus)), ['Time', soloTime(matchFrames)]]; if (O && O.style) { O.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; O.innerHTML = rows.map(([l, v]) => `<span class="l">${l}</span><span>${v}</span>`).join(''); }
+  winners = W.won ? [me].map(poser) : []; { const e = $('o-pic'), c = e && e.getContext && !winners.length ? e.getContext('2d') : null; if (c && c.clearRect) c.clearRect(0, 0, e.width, e.height); }
+  overButtons(); { const a = $('o-rematch'), b = $('o-modes'); if (a) a.textContent = W.won ? 'Map' : 'Retry'; if (b) b.textContent = W.won ? 'Retry' : 'Map'; } if (W.won && first && id === ADV_LAST && !plus) { const e = $('o-news'); if (e) e.textContent = 'Adventure+ is open. ' + e.textContent; } show('over', true); show('pausebtn', false); show('ui', false);
+}
+function refreshAdv() {
+  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, cls = (id, c, on) => { const e = $(id); if (e) e.classList.toggle(c, !!on); }, D = advDone(), nm = k => FIGHTERS[k].name; if (advPlus && !plusOpen()) advPlus = false; let q = advPlace(advAt); if (!q || !advOpen(q, D, advPlus)) { q = ADVENTURE[0]; advAt = q.id; }
+  const reach = Math.max(...advMap(advPlus).filter(k => advOpen(k, D, advPlus)).map(advPage)); advLook = Math.min(advLook, reach); ADV_PAGES.forEach((n, i) => show('x-p' + i, i === advLook)); T('x-page', ADV_PAGES[advLook]); show('x-prev', advLook > 0); show('x-next', advLook < reach);
+  for (const k of ADVENTURE) { const open = advOpen(k, D, advPlus), r = D[k.id], n = 'x-' + k.id; show(n, advPlus || !k.plus); cls(n, 'shut', !open); cls(n, 'done', r); cls(n, 'cur', k.id === advAt); T('x-s-' + k.id, r ? [1, 2, 4].map(b => (r.s & b ? '\u2605' : '\u2606')).join('') : ''); for (const a of k.from || []) { cls('x-w-' + a + '-' + k.id, 'done', open && D[a]); cls('x-w-' + a + '-' + k.id, 'none', k.plus && !advPlus); } }
+  const r = D[q.id], g = advGift(q.id, advPlus), known = g && isOpen(g.id); T('x-name', q.name); T('x-words', q.words); T('x-who', advWho(q, advPlus, nm, k => STAGES[k].name)); [1, 2, 4].forEach((b, i) => cls('x-g' + (i + 1), 'on', r && r.s & b)); T('x-g3', advParWords(q, advPlus)); T('x-gift', g ? (known ? 'Won here: ' + g.name : 'To win here: ' + { hat: 'a hat', stage: 'a stage', fighter: 'a fighter' }[g.kind]) : ''); show('x-gift', !!g);
+  T('x-sum', '\u2605 ' + advStars(D, advPlus) + ' / ' + advMap(advPlus).length * 3); show('x-plus', plusOpen()); cls('x-plus', 'cur', advPlus); cls('adv', 'plus', advPlus); const E = q.boss ? [null] : q.foes; [0, 1, 2].forEach(i => { const k = E[i]; show('x-e' + i, i < E.length); if (i < E.length) tourPic('x-e' + i, k ? k.f : 'boss', 0, i + 1, k ? (k.giant ? 'giant' : k.metal ? 'metal' : q.tiny || E.length > 1 ? 'small' : '') : ''); }); T('x-f', '< ' + nm(settings.p1) + ' >'); fighterPic('x-pic', settings.p1, settings.alt1 || 0, 0);
+}
+
 // ======================= The versus screens: characters, stages, rules, items (M3-UI-01, M2-STG-11, M3-RULE-01, M2-ITM-01) =======================
 // Markup, walking order and the functions that change the settings: src/ui/screens.js. Here: what the buttons say, the pictures, the taps.
 let seatSel = 1, listEdit = false; const shown = {};   // the slot a tapped fighter goes to; stage taps edit Random's list; what each picture shows (canvas id -> key)
 const DROPS = Object.keys(ITEM_TYPES).filter(k => drops(k) > 0);
-$('setup').innerHTML = setupHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('stages').innerHTML = stagesHtml(STAGE_KEYS, STAGE_KEYS.map(k => STAGES[k].name)); $('rules').innerHTML = rulesHtml(); $('itemlist').innerHTML = itemsHtml(DROPS); $('solo').innerHTML = soloHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name), SOLO_MODES); $('events').innerHTML = eventsHtml(EVENTS); $('tour').innerHTML = tourHtml();
+$('setup').innerHTML = setupHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('stages').innerHTML = stagesHtml(STAGE_KEYS, STAGE_KEYS.map(k => STAGES[k].name)); $('rules').innerHTML = rulesHtml(); $('itemlist').innerHTML = itemsHtml(DROPS); $('solo').innerHTML = soloHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name), SOLO_MODES); $('events').innerHTML = eventsHtml(EVENTS); $('tour').innerHTML = tourHtml(); $('adv').innerHTML = advHtml();
 function wipe() {   // (exact name) M3-UI-12: a dark sheet with two stripes sweeps off the new screen (10 frames, only a picture: taps go through it)
   const e = $('wipe'); if (!e || !e.classList || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go');
 }
@@ -4784,8 +4827,8 @@ function refreshScreen() {
     }
     { const q = slotInfo(S, seatSel), now = q.ctl === 'off' ? null : q.rnd ? 'random' : q.f; FIGHTER_KEYS.concat('random').forEach(k => { show('s-f-' + k, isOpen(k)); fighterPic('s-i-' + k, k === 'random' ? '?' : k, 0, seatSel - 1, true); mark('s-f-' + k, 'cur', k === now); }); }   // the tiles wear the colour of the slot that picks
   } else if (screen === 'stages') {
-    const legal = ruleName(R) === 'Competitive', L = randomStages(S, STAGE_KEYS, legal); T('g-hazards', 'Hazards: ' + (S.hazards ? 'On' : 'Off')); T('g-list', listEdit ? 'Done' : 'Random picks'); T('g-note', listEdit ? 'Tap the stages Random may pick.' : legal ? 'Competitive: Random picks one of the six legal stages (star).' : 'Star = legal in Competitive.');
-    STAGE_KEYS.forEach(k => { mark('g-' + k, 'cur', !listEdit && !S.rndStage && (S.stage || 'battlefield') === k); mark('g-' + k, 'out', listEdit && !L.includes(k)); show('g-on-' + k, listEdit && L.includes(k)); }); mark('g-random', 'cur', S.rndStage === true); fighterPic('g-i-random', '?', 0, 1);
+    const legal = ruleName(R) === 'Competitive', L = randomStages(S, openStages(), legal); T('g-hazards', 'Hazards: ' + (S.hazards ? 'On' : 'Off')); T('g-list', listEdit ? 'Done' : 'Random picks'); T('g-note', listEdit ? 'Tap the stages Random may pick.' : legal ? 'Competitive: Random picks one of the six legal stages (star).' : 'Star = legal in Competitive.');
+    STAGE_KEYS.forEach(k => { show('g-' + k, isOpen(k)); mark('g-' + k, 'cur', !listEdit && !S.rndStage && (S.stage || 'battlefield') === k); mark('g-' + k, 'out', listEdit && !L.includes(k)); show('g-on-' + k, listEdit && L.includes(k)); }); mark('g-random', 'cur', S.rndStage === true); fighterPic('g-i-random', '?', 0, 1);
   } else if (screen === 'rules') {
     const k = presetOf(R), own = S.ruleSets || [], mine = own.findIndex(q => sameRules(q.set, R)); Object.keys(RULE_PRESETS).forEach(q => mark('r-set-' + q, 'cur', q === k));
     for (let i = 0; i < RULE_SETS_MAX; i++) { show('r-own' + (i + 1), i < own.length); if (own[i]) T('r-own' + (i + 1), own[i].name); mark('r-own' + (i + 1), 'cur', i === mine); }
@@ -4794,7 +4837,7 @@ function refreshScreen() {
     show('r-save', !k && mine < 0 && own.length < RULE_SETS_MAX); show('r-forget', mine >= 0); T('r-note', ruleName(R) + ': ' + ruleWords(R));
   } else if (screen === 'itemlist') {
     const off = R.without.split(','); T('i-freq', 'How often: ' + itemWord(R.items)); DROPS.forEach(k => { mark('i-' + k, 'out', off.includes(k)); itemPic(k); });
-  } else if (screen === 'tour') refreshTour();
+  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv();
   else if (screen === 'solo') {
     FIGHTER_KEYS.forEach(k => { show('q-f-' + k, isOpen(k)); fighterPic('q-i-' + k, k, k === S.p1 ? S.alt1 || 0 : 0, 0, true); mark('q-f-' + k, 'cur', k === S.p1); }); for (const k of Object.keys(SOLO_MODES)) { const v = (saveData.solo[k] || {})[S.p1]; T('q-r-' + k, v === undefined ? 'No record yet' : 'Record: ' + SOLO_MODES[k].show(v)); }
     T('q-r-events', EVENTS.filter((e, i) => eventDone(i, saveData.solo)).length + ' of ' + EVENTS.length + ' done');
@@ -4822,6 +4865,7 @@ function showUnlocks() {   // (exact name)
 function unlockPic(id, u, open) {
   const c = picTo(id, [u.id, open, settings.p1].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
   if (u.kind === 'fighter') { const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [] }); setFighter(d, u.id); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); } const k = H / 84, was = silhouette; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.5 + 44 * k); ctx.scale(k, k); picture = true; if (!open) silhouette = '#2d356b'; drawStick(d); silhouette = was; picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H); return; }
+  if (u.kind === 'stage') { c.save(); c.translate(W / 2, H / 2); c.rotate(-0.08); c.lineJoin = 'round'; c.beginPath(); c.rect(-34, -26, 68, 52); c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); c.fillStyle = open ? '#f6f0e0' : '#2d356b'; c.fill(); if (open) { c.fillStyle = '#9fb7e6'; for (const y of [-14, -2, 10]) c.fillRect(-28, y, 56, 3); c.fillStyle = '#ffb52e'; c.rotate(-0.7); c.fillRect(-4, -5, 34, 10); } c.restore(); return; }
   c.save(); c.translate(W / 2, H * 0.86); c.scale(1.5, 1.5); c.lineJoin = 'round'; HATS[u.id](c, { t: 9, ink: INK, sil: open ? null : '#2d356b', grow: 0 }, 16); c.restore();
 }
 function hatPic(hat) {   // you, in your outfit, with the hat
@@ -4830,7 +4874,7 @@ function hatPic(hat) {   // you, in your outfit, with the hat
 }
 function wireUnlocks() {
   bindTap('h-unlocks', () => openScreen('unlocks')); bindTap('v-back', () => openScreen('records')); bindTap('o-dare', () => { const id = challenger(); if (id) startDare(id); });
-  UNLOCKS.forEach(u => bindTap('v-' + u.id, () => { if (u.kind === 'fighter') { if (challenger() === u.id) startDare(u.id); return; } if (!isOpen(u.id)) return; if (settings.hat === u.id) delete settings.hat; else settings.hat = u.id; refreshScreen(); }));
+  UNLOCKS.forEach(u => bindTap('v-' + u.id, () => { if (u.kind === 'fighter') { if (challenger() === u.id) startDare(u.id); return; } if (!isOpen(u.id)) return; if (u.kind === 'stage') { delete settings.rndStage; settings.stage = u.id; openScreen('stages'); return; } if (settings.hat === u.id) delete settings.hat; else settings.hat = u.id; refreshScreen(); }));
   bindTap('n-open', () => { if (saveData.openAll || !confirm('Open every secret fighter and every hat? This cannot be taken back.')) return; saveData.openAll = true; writeSave(); refreshScreen(); });
 }
 function itemWord(k) { return { off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[k] || 'Off'; }
@@ -4859,8 +4903,8 @@ for (let n = 1; n <= MAX_SLOTS; n++) {
   bindTap('s-p' + n, act((S, i, K) => { if (slotInfo(S, i).ctl === 'off') nextControl(S, i, K); }));   // the picture: pick for this slot; an empty one is filled
 }
 FIGHTER_KEYS.concat('random').forEach(k => bindTap('s-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, seatSel, k, openKeys()); refreshScreen(); say(k === 'random' ? 'Random' : FIGHTERS[k].name); }));
-STAGE_KEYS.forEach(k => bindTap('g-' + k, () => {
-  if (listEdit) { const L = randomStages(settings, STAGE_KEYS, false).slice(), i = L.indexOf(k); if (i < 0) L.push(k); else if (L.length > 1) L.splice(i, 1); settings.stageList = STAGE_KEYS.filter(q => L.includes(q)); if (settings.stageList.length === STAGE_KEYS.length) delete settings.stageList; refreshScreen(); return; }
+STAGE_KEYS.forEach(k => bindTap('g-' + k, () => { if (!isOpen(k)) return;
+  if (listEdit) { const L = randomStages(settings, openStages(), false).slice(), i = L.indexOf(k); if (i < 0) L.push(k); else if (L.length > 1) L.splice(i, 1); settings.stageList = STAGE_KEYS.filter(q => L.includes(q)); if (settings.stageList.length === STAGE_KEYS.length) delete settings.stageList; refreshScreen(); return; }
   settings.stage = k; delete settings.rndStage; openScreen('setup');
 }));
 bindTap('g-random', () => { settings.rndStage = true; openScreen('setup'); }); bindTap('g-back', () => openScreen('setup')); bindTap('g-hazards', () => { settings.hazards = !settings.hazards; refreshScreen(); }); bindTap('g-list', () => { listEdit = !listEdit; refreshScreen(); });
@@ -4882,7 +4926,9 @@ bindTap('n-tap', () => { settings.tapJump = settings.tapJump === false; refreshS
 bindTap('n-fresh', () => { if (!confirm('Reset all settings? Your records stay.')) return; for (const k of Object.keys(settings)) delete settings[k]; Object.assign(settings, sanitizeSettings({})); resize(); refreshScreen(); });
 bindTap('m-solo', () => openScreen('solo')); bindTap('q-back', () => openScreen(null));   // M3-UI-03: the solo modes; a tap on one starts it with the marked fighter
 FIGHTER_KEYS.forEach(k => bindTap('q-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, 1, k, openKeys()); refreshScreen(); say(FIGHTERS[k].name); }));
-Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event && k !== 'classic').forEach(k => bindTap('q-m-' + k, () => startMatch({ mode: k })));
+Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event && k !== 'classic' && k !== 'adventure').forEach(k => bindTap('q-m-' + k, () => startMatch({ mode: k })));
+bindTap('q-m-adventure', () => { advLook = advPage(advPlace(advAt)); openScreen('adv'); }); bindTap('x-back', () => openScreen('solo')); bindTap('x-go', goAdv); bindTap('x-plus', () => { advPlus = !advPlus; refreshScreen(); }); bindTap('x-prev', () => { advLook--; refreshScreen(); }); bindTap('x-next', () => { advLook++; refreshScreen(); }); bindTap('x-f', () => { settings.p1 = cycle(openKeys(), settings.p1); refreshScreen(); });
+ADVENTURE.forEach(q => bindTap('x-' + q.id, () => { if (!advOpen(q, advDone(), advPlus)) return; if (advAt === q.id && advLook === advPage(q)) { goAdv(); return; } advAt = q.id; refreshScreen(); }));   // a second tap on the chosen place starts its fight
 bindTap('q-m-classic', () => openScreen('tour')); bindTap('j-back', () => openScreen('solo')); bindTap('j-go', goTour); bindTap('j-drop', () => { if (typeof confirm !== 'function' || confirm('Give up this run? Its points still count.')) dropTour(); });
 TOUR_LEVELS.forEach((q, i) => bindTap('j-l' + (i + 1), () => { tourDiff = i + 1; refreshScreen(); say(q.name); }));   // M3-MODE-01
 bindTap('q-m-events', () => openScreen('events')); bindTap('e-back', () => openScreen('solo')); EVENTS.forEach((e, i) => bindTap('e-' + i, () => { if (eventOpen(i, saveData.solo)) startMatch({ mode: 'ev' + (i + 1) }); }));   // M3-MODE-06

@@ -1,0 +1,48 @@
+import { event } from './events.js';
+import { SOLO_MODES } from './solo.js';
+import { bossMode } from './classic.js';
+// Adventure (ROADMAP M5-MODE-02, the owner's idea of 2026-12-23): a map of fights to work through over time; every place on it is a fight with an idea of its own, and some of them open a fighter, a stage or a hat
+// for good (src/data/unlocks.js: ['adv', place, stars]). Adventure+ opens when the pencil at the end is broken: the same map, harder, with the secrets on it (['advp', place, stars]).
+// A place: id (page letter and number), at = [x, y] on its page in per cent, from = the places that open it (one is enough, none = open at once), plus = only on the map of Adventure+; then the fight:
+//   the options of `event` (src/modes/events.js), foes and mates with the levels of the first round, stocks = yours, par = what the third star asks for (seconds; 'survive': per cent taken at most; 'points': points ahead).
+const advFoe = (f, lv, o) => Object.assign({ f, lv }, o), advThin = (f, lv) => advFoe(f, lv, { wire: true, thin: true }), ADV_AIR = ['nair', 'fair', 'bair', 'uair', 'dair'];
+export const ADV_PAGES = ['The Margin', 'The Middle', 'The Last Page'];
+export const ADVENTURE = [
+  { id: 'a1', at: [11, 66], name: 'First line', words: 'Stick was here before you', stage: 'battlefield', foes: [advFoe('stick', 1)], par: 40 },
+  { id: 'a2', from: ['a1'], at: [30, 34], name: 'Paper plane', words: 'Puff does not come down by itself', stage: 'dreamfields', foes: [advFoe('puff', 2)], par: 45 },
+  { id: 'a3', from: ['a1'], at: [35, 82], name: 'Crumbs', words: 'Three light outlines at once', stage: 'storyheights', foes: [advThin('stick', 1), advThin('zip', 1), advThin('brick', 1)], par: 25 },
+  { id: 'a4', from: ['a2', 'a3'], at: [55, 60], name: 'Lost luggage', words: 'Somebody empties a suitcase over Crane Yard', stage: 'craneyard', foes: [advFoe('zip', 3)], rain: { every: 210, kinds: ['bat', 'fan', 'boombox', 'onigiri', 'neon'] }, par: 50 },
+  { id: 'a5', from: ['a2'], at: [62, 20], name: 'Thumbnails', words: 'Everybody is small: the most points in a minute', stage: 'fountain', foes: [advFoe('stick', 2), advFoe('volt', 2), advFoe('puff', 2)], tiny: true, goal: 'points', time: 60, par: 3 },
+  { id: 'a6', from: ['a4'], at: [86, 44], name: 'The big eraser', words: 'Brick, at twice the size', stage: 'fd', foes: [advFoe('brick', 3, { giant: true })], stocks: 3, par: 50 },
+  { id: 'b1', from: ['a6'], at: [11, 44], name: 'Cut and paste', words: 'Two Blades, and both of them mean you', stage: 'fountain', foes: [advFoe('blade', 3), advFoe('blade', 3)], stocks: 3, par: 60 },
+  { id: 'b2', from: ['b1'], at: [30, 76], name: 'Hold the line', words: 'Last 45 seconds against three', stage: 'battlefield', foes: [advFoe('stick', 4), advFoe('zip', 4), advFoe('volt', 4)], goal: 'survive', time: 45, par: 60 },
+  { id: 'b3', from: ['b1'], at: [33, 18], name: 'Off the ground', words: 'Only your attacks in the air do anything', stage: 'dreamfields', foes: [advFoe('volt', 4)], only: ADV_AIR, stocks: 3, par: 60 },
+  { id: 'b4', from: ['b2', 'b3'], at: [54, 46], name: 'Lead, not ink', words: 'Zip is made of metal', stage: 'traintop', foes: [advFoe('zip', 5, { metal: true })], stocks: 3, par: 55 },
+  { id: 'b5', from: ['b4'], at: [70, 82], name: 'Two columns', words: 'You have company, and so do they', stage: 'storyheights', foes: [advFoe('ogre', 5), advFoe('stick', 5)], mates: [advFoe('puff', 5)], stocks: 2, free: true, par: 60 },
+  { id: 'b6', from: ['b4'], at: [87, 38], name: 'Thunder and steel', words: 'Volt and Blade, on a stage that will not keep still', stage: 'arena', foes: [advFoe('volt', 6), advFoe('blade', 6)], stocks: 3, par: 70 },
+  { id: 'c1', from: ['b6'], at: [11, 62], name: 'Red ink', words: 'The lava rises: last a minute against two', stage: 'lavatemple', foes: [advFoe('brick', 4), advFoe('puff', 4)], hazards: true, lava: 1.5, goal: 'survive', time: 60, stocks: 2, par: 70 },
+  { id: 'c2', from: ['c1'], at: [30, 26], name: 'Special delivery', words: 'Ogre has the train to himself', stage: 'traintop', foes: [advFoe('ogre', 7)], stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'c3', from: ['c1'], at: [38, 80], name: 'Bold print', words: 'Everybody starts at 120 %', stage: 'fd', foes: [advFoe('zip', 7), advFoe('stick', 7)], hp: 120, foeHp: 120, stocks: 3, par: 40 },
+  { id: 'c4', from: ['c2', 'c3'], at: [56, 50], name: 'Crowded page', words: 'Three at once', stage: 'craneyard', foes: [advFoe('stick', 4), advFoe('blade', 4), advFoe('volt', 4)], stocks: 4, par: 70 },
+  { id: 'c5', from: ['c4'], at: [70, 84], name: 'Underlined twice', words: 'Two giants', stage: 'fd', foes: [advFoe('brick', 5, { giant: true }), advFoe('ogre', 5, { giant: true })], stocks: 3, par: 100 },
+  { id: 'x1', from: ['c4'], plus: true, at: [68, 14], name: 'Traced', words: 'Somebody has copied Stick, line for line', stage: 'battlefield', foes: [advFoe('echo', 5)], stocks: 3, foeStocks: 3, par: 120 },
+  { id: 'c6', from: ['c4'], at: [88, 46], name: 'The Author', words: 'Whoever draws stick figures can rub them out again', stage: 'page', boss: 3, stocks: 3, par: 150 },
+];
+export const ADV_LAST = 'c6';
+export function advPlace(id) { return ADVENTURE.find(q => q.id === id) || null; }
+export function advPage(q) { return Math.min(2, 'abcx'.indexOf(q.id[0])); }   // x = the hidden places, all on the last page
+export function advMap(plus) { return ADVENTURE.filter(q => plus || !q.plus); }
+export function advOpen(q, done, plus) { return (plus || !q.plus) && (!q.from || q.from.some(k => done[k])); }   // done = saveData.adv or .advp: { place: { s (stars: 1 won, 2 no stock lost, 4 par), t (best time, in updates) } }
+export function advStars(done, plus) { return advMap(plus).reduce((a, q) => { const s = (done[q.id] || {}).s || 0; return a + (s & 1) + (s >> 1 & 1) + (s >> 2 & 1); }, 0); }
+export function advPar(q, plus) { return q.goal === 'points' ? q.par : Math.round(q.par * (plus ? 1.2 : 1)); }
+export function cleanAdv(raw) { const out = {}; for (const q of ADVENTURE) { const r = raw && typeof raw === 'object' ? raw[q.id] : null; if (r && typeof r === 'object' && (r.s & 1)) out[q.id] = { s: r.s & 7, t: typeof r.t === 'number' && r.t > 0 && r.t < 1e9 ? Math.floor(r.t) : 0 }; } return out; }
+export function advMode(id, plus) {   // the fight at a place as a solo mode of its own; in Adventure+: levels up (3 for a single opponent, 1 for several), a stock less for you (never fewer than two; not where you only have to last), one more for a single opponent, the stages' own dangers on
+  const q = advPlace(id), N = q.foes ? q.foes.length : 1, up = L => (L || []).map(k => Object.assign({}, k, { lv: Math.min(9, k.lv + (plus ? (N > 1 ? 1 : 3) : 0)) })), own = q.stocks || 3, stocks = plus && q.goal !== 'survive' ? Math.min(own, Math.max(2, own - 1)) : own, extra = { adv: true, name: q.name, words: q.words, more: 'low' };
+  if (q.boss) { const M = bossMode(plus ? 5 : q.boss); return Object.assign({}, M, extra, { start(S, G) { M.start.call(M, S, G); G.players[0].stocks = stocks; }, step(S, G) { if (G.players[0].stocks <= 0) S.done = { score: null, lost: true }; else M.step.call(M, S, G); }, ko(S, G, p) { if (p.id > 0) { G.leave(p); return; } p.stocks--; if (p.stocks > 0) G.back(p); else G.leave(p); } }); }
+  return Object.assign(event(q.name, q.words, Object.assign({}, q, { foes: up(q.foes), mates: q.mates && up(q.mates), stocks, foeStocks: (q.foeStocks || 1) + (plus && !q.goal && N === 1 ? 1 : 0), hazards: !!(q.hazards || plus) })), extra);
+}
+SOLO_MODES.adventure = { name: 'Adventure', words: 'A map of fights: win fighters, stages and secrets', plates: 1, more: 'high', show: v => String(v), rows: () => [], adv: true };
+export function advResult(q, plus, w) {   // w = { won, falls, s (seconds), taken, ahead }: the stars of this try
+  if (!w.won) return 0; const p = advPar(q, plus); return 1 | (w.falls ? 0 : 2) | ((q.goal === 'survive' ? w.taken <= p : q.goal === 'points' ? w.ahead >= p : w.s <= p) ? 4 : 0);
+}
+export function advParWords(q, plus) { const p = advPar(q, plus); return q.goal === 'survive' ? 'Take ' + p + ' % or less' : q.goal === 'points' ? 'Win by ' + p + ' points' : 'Under ' + Math.floor(p / 60) + ':' + String(p % 60).padStart(2, '0'); }
