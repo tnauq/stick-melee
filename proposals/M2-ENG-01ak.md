@@ -10,3 +10,5 @@ Edit sites: getPlatforms in view/index-02.txt, calls.
 function getPlatforms() {
   const S = STAGES[currentStage] || STAGES.battlefield, mainW = S.main.w;
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-23T06:29:19-06:00 OK (1 anchors unique, M2-ENG-01ak is TODO)

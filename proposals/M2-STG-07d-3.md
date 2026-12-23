@@ -14,3 +14,5 @@ function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pur
   if ((STAGES[currentStage] || {}).cycle && arenaForm(matchFrames) !== stageForm) { platforms = getPlatforms(); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
   platforms.forEach((q, i) => {
 >>>>>>> ANCHOR
+
+# CI CHECK 2026-12-23T06:29:19-06:00 OK (2 anchors unique, M2-STG-07d is TODO)
