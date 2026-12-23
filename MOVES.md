@@ -126,8 +126,8 @@ Floaty: five air jumps, very light, deadly up close.
 
 | Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
 | --- | --- | --- | --- | --- | --- | --- |
-| Jab | Mitten jabs | A | 3 | 4-5 | 11 | - |
-| Jab 2 | Mitten jabs | A, A | 3 | 4-5 | 12 | - |
+| Jab | Quick jabs | A | 3 | 4-5 | 11 | - |
+| Jab 2 | Quick jabs | A, A | 3 | 4-5 | 12 | - |
 | Forward tilt | Roundhouse | forward + A | 11 | 6-9 | 19 | - |
 | Up tilt | Backflip kick | up + A | 9 | 7-10 | 20 | - |
 | Down tilt | Low sweep | down + A | 10 | 5-7 | 17 | - |

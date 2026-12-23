@@ -1,3 +1,8 @@
+## 2026-12-23T00:50:00-06:00 [MANUAL] The stage sits under the fighters on phones, Puff has short arms (Claude, reported by the owner)
+- On a phone the 3D stage was as tall as `100vh`, which counts what the browser's bars cover, the fighters' layer only as tall as what can be seen: everybody floated above the floor, most of all in landscape. `resize()` now gives both layers the same size.
+- Puff's arms are short stubs that grow out of the body (`fiStub`, `ball.arm` 0.34, before 0.8); at rest they hang at its sides. The jabs, the up air and Pound reach 2 to 5 units less than before.
+- Section 459 is new; tools/browser-check.js plays a phone whose browser bar covers 60 px.
+
 ## 2026-12-23T00:45:00-06:00 [REVIEW] verify run, reviewed 4429c39
 - Health: no DEV_RULES violations (only [MANUAL], state and edits commits); tests 1114/1114 per STATE.md, no item newly passing, nothing to verify.
 - Rejected: edits/rejected/20261223-062923-M3-REP-05d.md (1113/1, M4-DET-04 everywhere: the new import was placed above `import { Math } from './src/sim/exact.js'`). Reviewer-side spec error; fixed step 2 of item 240 in REVIEW.md to extend the existing SAVESTATE_KEYS import line instead. Benjamin must resubmit.
