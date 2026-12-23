@@ -208,7 +208,7 @@ joy.addEventListener('touchmove', e => {
   const ang = Math.atan2(dy, dx);
   const knob = dist * 48 / R;
   stick.style.left = (36 + Math.cos(ang) * knob) + 'px';
-  stick.style.top = (36 + Math.sin(ang) * knob) + 'px';
+  stick.style.top = (36 + Math.sin(ang) * knob) + 'px'; if (joy.style.setProperty) { joy.style.setProperty('--a', ang + 'rad'); joy.style.setProperty('--k', dist / R > 0.35 ? dist / R : 0); }
   joyDx = (dist / R) * Math.cos(ang);
   joyDy = (dist / R) * Math.sin(ang);
 }, { passive: false });
@@ -217,12 +217,13 @@ function endJoy(e) {
   for (let i = 0; i < e.changedTouches.length; i++) {
     if (e.changedTouches[i].identifier === joyId) {
       joyActive = false; joyId = null; joyDx = 0; joyDy = 0;
-      stick.style.left = '36px'; stick.style.top = '36px';
+      stick.style.left = '36px'; stick.style.top = '36px'; if (joy.style.setProperty) joy.style.setProperty('--k', 0);
     }
   }
 }
 joy.addEventListener('touchend', endJoy, { passive: false });
 joy.addEventListener('touchcancel', endJoy, { passive: false });
+for (const id of ['attack', 'special', 'shield', 'zbtn', 'jbtn']) { const e = $(id); e.addEventListener('touchstart', () => e.classList.add('on'), { passive: true }); for (const k of ['touchend', 'touchcancel']) e.addEventListener(k, () => e.classList.remove('on'), { passive: true }); }   // the pressed look
 // C-stick zone
 const czone = document.getElementById('czone');
 let czId = null, czOrigin = null, czFired = false;
@@ -232,7 +233,7 @@ czone.addEventListener('touchstart', e => {
   const t = e.changedTouches[0];
   czId = t.identifier;
   czOrigin = { x: t.clientX, y: t.clientY };
-  czFired = false;
+  czFired = false; czone.classList.add('on');
 }, { passive: false });
 czone.addEventListener('touchmove', e => {
   e.preventDefault();

@@ -2,7 +2,7 @@ function endCz(e) {
   e.preventDefault();
   if (czId === null) return;
   for (let i = 0; i < e.changedTouches.length; i++) if (e.changedTouches[i].identifier === czId) {
-    czId = null; czOrigin = null; czFired = false; touch.cstickHold = null;
+    czId = null; czOrigin = null; czFired = false; touch.cstickHold = null; czone.classList.remove('on');
   }
 }
 czone.addEventListener('touchend', endCz, { passive: false });
