@@ -1559,8 +1559,9 @@ function bootStage(stage, extra = {}) {
 {
   const g0 = boot();
   check('FD: settings.stage defaults to battlefield; STAGES has battlefield and fd', g0.settings.stage === 'battlefield' && !!tryVal(() => g0.opt('STAGES').fd), `stage=${g0.settings.stage}`);
-  const t0 = g0.el('m-stage').textContent; g0.tapBtn('m-stage'); const v1 = g0.settings.stage, t1 = g0.el('m-stage').textContent; for (let i = 1; i < g0.opt('STAGE_KEYS').length; i++) g0.tapBtn('m-stage');   // spec run c188536: cycles every STAGE_KEYS entry (M2-STG-03a / 04a add stages)
-  check('FD: m-stage cycles battlefield -> fd -> (every other STAGE_KEYS entry) -> battlefield and its label changes', v1 === 'fd' && g0.settings.stage === 'battlefield' && t1.length > 0 && t0 !== t1, `${v1}/${g0.settings.stage} "${t0}" -> "${t1}"`);
+  const t0 = g0.el('m-stage').textContent; g0.tapBtn('m-stage'); const v1 = g0.settings.stage, t1 = g0.el('m-stage').textContent, SK = g0.opt('STAGE_KEYS'); for (let i = 2; i < SK.length; i++) g0.tapBtn('m-stage');   // spec run c188536: cycles every STAGE_KEYS entry (M2-STG-03a / 04a add stages)
+  const last = g0.settings.stage; g0.tapBtn('m-stage'); const rnd = g0.settings.rndStage === true && g0.el('m-stage').textContent; g0.tapBtn('m-stage');   // M3-UI-11: Random comes after the last stage
+  check('FD: m-stage cycles battlefield -> fd -> (every other STAGE_KEYS entry) -> Random -> battlefield and its label changes', v1 === 'fd' && last === SK[SK.length - 1] && rnd === 'Random stage' && !g0.settings.rndStage && g0.settings.stage === 'battlefield' && t1.length > 0 && t0 !== t1, `${v1}/${last}/${rnd}/${g0.settings.stage} "${t0}" -> "${t1}"`);
   let g = bootStage('fd'); const pl = g.platforms();
   check('FD: fd = one main platform, 860+ wide, centred', pl.length === 1 && pl[0].main && pl[0].w >= 860 && Math.abs(pl[0].x + pl[0].w / 2 - g.WORLD_W / 2) < 2, pl.map(q => `${q.x.toFixed(0)}+${q.w.toFixed(0)}`).join(' '));
   const ok = p(g, 0).onGround && p(g, 1).onGround && p(g, 0).x < p(g, 1).x;
@@ -1721,7 +1722,7 @@ function movePoseTrace(fighter, type, frames = 30) {
 // ---------- 42. Gamepad menu navigation (VERIFIED at ca00040, c93fdb8) ----------
 // Stick / D-pad up-down moves a highlight (class 'sel') over the visible buttons of the title, pause and game-over screens;
 // A (button 0) presses it, B (button 1) resumes from pause. pollPadButtons() runs once per animation frame in the game.
-const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm-sound', 'm-music', 'm-flash', 'm-shake', 'm-pad', 'm-controls', 'm-start', 'm-training', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu', 'o-rematch', 'o-menu', 'c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'];   // spec run 048518d: + the pad-bindable Controls rows (M1-INP-02e)
+const MENU_IDS = ['m-start', 'm-setup', 'm-solo', 'm-training', 'm-records', 'm-settings', 'm-credits', 'm-p1', 'm-a1', 'm-players', 'm-p2', 'm-lvl', 'm-a2', 'm-stage', 'p-resume', 'p-restart', 'p-cpumode', 'p-reset', 'p-pct', 'p-speed', 'p-input', 'p-tech', 'p-di', 'p-oos', 'p-rec', 'p-menu', 'o-rematch', 'o-menu', 'c-set', 'c-attack', 'c-special', 'c-jump', 'c-grab', 'c-reset', 'c-back'];   // spec run 048518d: + the pad-bindable Controls rows (M1-INP-02e)
 {
   const g = bootPad(); const poll = () => tryVal(() => g.opt('pollPadButtons')()) , sel = () => MENU_IDS.filter(id => g.el(id).classList.contains('sel'));
   const press = (i, n = 1) => { for (let k = 0; k < n; k++) { g.btn(i, true); poll(); g.btn(i, false); poll(); } };
@@ -1732,12 +1733,12 @@ const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm
   press(13); const s2 = sel().join(',');
   press(12); const s3 = sel().join(',');
   g.pad.axes[1] = 1; for (let i = 0; i < 30; i++) poll(); g.pad.axes[1] = 0; poll(); const s4 = sel().join(',');
-  check('Pad menus: title menu: highlight starts on m-p1, stick down x2 -> m-p2, D-pad down -> m-lvl, D-pad up -> m-p2, holding down 30 polls moves one step', s0 === 'm-p1' && s1 === 'm-p2' && s2 === 'm-lvl' && s3 === 'm-p2' && s4 === 'm-lvl', `${s0} / ${s1} / ${s2} / ${s3} / ${s4}`);
+  check('Pad menus: title menu: highlight starts on m-start, stick down x2 -> m-solo, D-pad down -> m-training, D-pad up -> m-solo, holding down 30 polls moves one step', s0 === 'm-start' && s1 === 'm-solo' && s2 === 'm-training' && s3 === 'm-solo' && s4 === 'm-training', `${s0} / ${s1} / ${s2} / ${s3} / ${s4}`);
   stick(-1, 4); const w = sel().join(',');
-  check('Pad menus: up from the first item wraps to the last (m-training)', w === 'm-training', w);
-  stick(1, 1); stick(1, 4); const st0 = g.settings.stage; press(0); const st1 = g.settings.stage;
+  check('Pad menus: up from the first item wraps to the last (m-stage)', w === 'm-stage', w);
+  const st0 = g.settings.stage; press(0); const st1 = g.settings.stage;
   check('Pad menus: A on the highlighted Stage button cycles the stage and stays on the title screen', sel().join(',') === 'm-stage' && st0 !== st1 && g.state() === 'menu', `${sel()} ${st0} -> ${st1} state ${g.state()}`);
-  const MI = g.opt('MENU_ITEMS').menu; stick(1, MI.indexOf('m-start') - MI.indexOf('m-stage')); const onStart = sel().join(','); press(0);   // works with or without the m-pad row
+  stick(1); const onStart = sel().join(','); press(0);
   check('Pad menus: A on FIGHT! starts the match; no button keeps the highlight while playing', onStart === 'm-start' && g.state() === 'playing' && sel().length === 0, `on ${onStart}, state ${g.state()}, sel [${sel()}]`);
   tryVal(() => g.opt('countdown = 0')); steps(g, 30); press(9); const ps = sel().join(','); stick(1); const ps1 = sel().join(','); stick(1); const ps2 = sel().join(',');
   check('Pad menus: Start pauses with p-resume highlighted; down skips the hidden training buttons (p-restart, then p-menu)', ps === 'p-resume' && ps1 === 'p-restart' && ps2 === 'p-menu', `${ps} / ${ps1} / ${ps2}`);
@@ -1758,11 +1759,11 @@ const MENU_IDS = ['m-p1', 'm-players', 'm-p2', 'm-lvl', 'm-stage', 'm-blood', 'm
   t.btn(9, true); tp(); t.btn(9, false); tp(); for (let k = 0; k < 2; k++) { t.pad.axes[1] = 1; tp(); t.pad.axes[1] = 0; tp(); }
   const tsel = MENU_IDS.filter(id => t.el(id).classList.contains('sel')).join(',');
   check('Pad menus: in training the pause menu reaches the training buttons (down x2 -> p-cpumode)', tsel === 'p-cpumode', tsel);
-  let err = null, bad = 0; const f = bootPad();
+  let err = null, bad = 0; const f = bootPad(), ALL = [...new Set([...MENU_IDS, ...f.opt('[...SCREENS.flatMap(k => screenItems(k, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))), ...SETTING_TABS.flatMap(t => settingItems(t[0]))]')])];   // M3-UI-03: a pad reaches every screen from the title
   for (let i = 0; i < 4000 && !err; i++) {
     if (i % 3 === 0) { [0, 1, 9, 12, 13].forEach(b => f.btn(b, Math.random() < 0.15)); f.pad.axes[1] = Math.random() < 0.2 ? (Math.random() < 0.5 ? -1 : 1) : 0; }
     try { f.opt('pollPadButtons')(); } catch (e) { err = e.message + ' @' + i; }
-    const n = MENU_IDS.filter(id => f.el(id).classList.contains('sel')).length;   // checked right after the poll (a KO in update() shows it next poll)
+    const n = ALL.filter(id => f.el(id).classList.contains('sel')).length;   // checked right after the poll (a KO in update() shows it next poll)
     if ((f.state() === 'playing' && n !== 0) || (f.state() !== 'playing' && n !== 1)) bad++;
     try { if (f.state() === 'playing') f.update(); if (i % 4 === 0) f.render(); } catch (e) { err = e.message + ' @' + i; }
   }
@@ -1812,9 +1813,9 @@ function pinnedReach(fighter, type) {
   const hideSels = rules.filter(r => /display\s*:\s*none/.test(r.body)).flatMap(r => r.sels);
   // Every element the game hides with show(id, false) must be matched by a display:none selector.
   const ids = [...new Set([...m[1].matchAll(/show\('([\w-]+)'/g)].map(x => x[1]))];
-  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist'].map(k => g.el(k).innerHTML).join(''); }) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
+  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist', 'settings'].map(k => g.el(k).innerHTML).join(''); }) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
   const miss = ids.filter(id => {
-    const own = html.includes('id="' + id + '"') ? null : made.match(new RegExp('<(\\w+)[^>]*id="' + id + '[\\w-]*"')); if (own) return !hideSels.some(q => ['.overlay ' + own[1] + '.hidden', '#g-grid ' + own[1] + '.hidden'].includes(q));
+    const own = html.includes('id="' + id + '"') ? null : made.match(new RegExp('<(\\w+)[^>]*id="' + id + '[\\w-]*"')); if (own) return !hideSels.some(q => ['.overlay ' + own[1] + '.hidden', '#g-grid ' + own[1] + '.hidden', ...((own[0].match(/class="([^"]*)"/) || [, ''])[1].split(/\s+/).filter(c => c && c !== 'hidden').map(c => '.' + c + '.hidden'))].includes(q));
     const tag = (html.match(new RegExp('<(\\w+)[^>]*id="' + id + '"[^>]*>')) || [])[0] || '';
     const tn = (tag.match(/^<(\w+)/) || [])[1] || '', cls = (tag.match(/class="([^"]*)"/) || [, ''])[1].split(/\s+/).filter(c => c && c !== 'hidden');
     const before = html.slice(0, html.indexOf(tag)), inOverlay = /class="overlay[^"]*"[^>]*>(?:(?!<\/div>)[\s\S])*$/.test(before);
@@ -1867,9 +1868,9 @@ function armTrace(fighter, type) {
   check('Item 3: GameCube layout: button 1 jumps, button 2 is neutral-B (unchanged)', gc1.rise > 20 && !gc1.atk && gc2.atk === 'nspecial', `b1 rise ${gc1.rise} atk ${gc1.atk}; b2 ${gc2.atk}`);
   check('Item 3: A/B-swap layout: button 1 is neutral-B, button 2 jumps, button 0 still jabs', md1.atk === 'nspecial' && md1.rise < 5 && md2.rise > 20 && !md2.atk && md0.atk === 'jab', `b1 ${md1.atk} rise ${md1.rise}; b2 rise ${md2.rise} atk ${md2.atk}; b0 ${md0.atk}`);
   const g = bootPad(); tryVal(() => g.opt('openMenu')()); const lay0 = g.settings.padLayout; g.tapBtn('m-pad'); const lay1 = g.settings.padLayout, txt1 = g.el('m-pad').textContent; g.tapBtn('m-pad');
-  const items = tryVal(() => g.opt('MENU_ITEMS').menu) || [];
-  check('Item 3: title button m-pad cycles gc -> modern -> gc, shows the layout name, and is a pad menu item after m-sound, right before m-start (or before m-controls, then m-start)',
-    lay0 === 'gc' && lay1 === 'modern' && g.settings.padLayout === 'gc' && /swap/i.test(txt1) && items.indexOf('m-pad') > items.indexOf('m-sound') && (items.indexOf('m-start') === items.indexOf('m-pad') + 1 || (items.indexOf('m-controls') === items.indexOf('m-pad') + 1 && items.indexOf('m-start') === items.indexOf('m-pad') + 2)), `${lay0} -> ${lay1} ("${txt1}") -> ${g.settings.padLayout}; menu [${items.join(',')}]`);
+  const items = tryVal(() => g.opt("settingItems('controls')")) || [];   // M3-UI-02: on the settings screen since 2026-12-22
+  check('Item 3: button m-pad cycles gc -> modern -> gc, shows the layout name, and is a pad menu item of the settings, right after m-controls',
+    lay0 === 'gc' && lay1 === 'modern' && g.settings.padLayout === 'gc' && /swap/i.test(txt1) && items.indexOf('m-controls') === 0 && items.indexOf('m-pad') === 1, `${lay0} -> ${lay1} ("${txt1}") -> ${g.settings.padLayout}; menu [${items.join(',')}]`);
   // The menu A/B stay on buttons 0/1 in either layout, and the resume lock still swallows the layout's special/jump buttons.
   const b = bootPad(); b.settings.padLayout = 'modern'; ground(b); const bp = () => tryVal(() => b.opt('pollPadButtons')()), q = p(b, 0);
   b.btn(9, true); bp(); b.btn(9, false); bp(); b.btn(1, true); bp(); const st = b.state(); let atk = null;
@@ -1895,7 +1896,7 @@ function armTrace(fighter, type) {
   tryVal(() => g.opt('openMenu')()); poll(); pads = [pad, null, null, null]; poll(); const t1 = sel().join(',');
   pad.axes[1] = 1; poll(); pad.axes[1] = 0; poll(); const t2 = sel().join(',');
   pads = [null, null, null, null]; poll(); const t3 = sel().join(','); pads = [pad, null, null, null]; poll(); const t4 = sel().join(',');
-  check('Item 1: plugging a pad in shows the highlight on m-p1 and the stick moves it; unplugging clears it; replugging starts again at m-p1', t1 === 'm-p1' && t2 === 'm-players' && t3 === '' && t4 === 'm-p1', `${t1} / ${t2} / ${t3} / ${t4}`);
+  check('Item 1: plugging a pad in shows the highlight on m-start and the stick moves it; unplugging clears it; replugging starts again at m-start', t1 === 'm-start' && t2 === 'm-setup' && t3 === '' && t4 === 'm-start', `${t1} / ${t2} / ${t3} / ${t4}`);
   const d = { connected: false, axes: [0, 0], buttons: mkPad().buttons }; pads = [d, null, null, null]; poll();
   check('Item 1: a pad object with connected === false counts as no pad', sel().length === 0, `[${sel()}]`);
 }
@@ -1952,10 +1953,10 @@ function musicRun(stage, music, frames, setup) {
   check('Item 2: music stops while paused (0 notes in 5 s), resumes on unpause with no burst of past-due notes',
     n0 > 10 && n1 === n0 && n2 > n1 + 10 && late === 0, `start ${n0}, paused ${n1 - n0} new, resumed +${n2 - n1} (${late} past-due), title +${n3 - n2}`);
   const t = bootPad(); tryVal(() => t.opt('openMenu')()); const m0 = t.settings.music, l0 = t.el('m-music').textContent; t.tapBtn('m-music'); const m1 = t.settings.music, l1 = t.el('m-music').textContent;
-  t.tapBtn('m-music'); const m2 = t.settings.music; t.tapBtn('m-music'); const m3 = t.settings.music; const MI = tryVal(() => t.opt('MENU_ITEMS').menu) || [];
-  const sameRow = /<div class="row">[^\n]*id="m-sound"[^\n]*id="m-music"[^\n]*<\/div>/.test(html);
-  check('Item 2: title button m-music (same row as m-sound) cycles Low -> High -> Off -> Low, label shows the level, pad menu item right after m-sound',
-    m0 === 1 && m1 === 2 && m2 === 0 && m3 === 1 && /low/i.test(l0) && /high/i.test(l1) && MI.indexOf('m-music') === MI.indexOf('m-sound') + 1 && sameRow, `${m0} "${l0}" -> ${m1} "${l1}" -> ${m2} -> ${m3}; same row ${sameRow}; menu [${MI.join(',')}]`);
+  t.tapBtn('m-music'); const m2 = t.settings.music; t.tapBtn('m-music'); const m3 = t.settings.music; const MI = tryVal(() => t.opt("settingItems('sound')")) || [];
+  const sameRow = MI.includes('m-sound');   // M3-UI-02: the same tab of the settings
+  check('Item 2: button m-music (same tab of the settings as m-sound) cycles Low -> High -> Off -> Low, label shows the level, pad menu item right before m-sound',
+    m0 === 1 && m1 === 2 && m2 === 0 && m3 === 1 && /low/i.test(l0) && /high/i.test(l1) && MI.indexOf('m-music') === MI.indexOf('m-sound') - 1 && sameRow, `${m0} "${l0}" -> ${m1} "${l1}" -> ${m2} -> ${m3}; same row ${sameRow}; menu [${MI.join(',')}]`);
   const A = fakeAudio(); const f = boot(844, 390, { window: { AudioContext: A.AC } }); f.settings.music = 2; f.startMatch({ countdown: 0, settings: { p1: 'zip', p2: 'brick', level: 2, blood: true, stage: 'fd' } }); f.setCpu(true);
   let err = null;
   for (let i = 0; i < 3000 && !err; i++) { A.now += 1 / 60; if (i % 4 === 0) ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ'].forEach(k => { f.keys[k] = Math.random() < 0.2; });
@@ -7043,15 +7044,15 @@ function acLandAt(fighter, move, L, heavy = false) {
     g.tapBtn('m-flash'); out.f3 = g.settings.flashes;
     g.tapBtn('m-shake'); tryVal(() => g.opt('refreshMenu')()); out.s1 = [g.settings.shake, g.el('m-shake').textContent];
     g.tapBtn('m-shake'); g.tapBtn('m-shake'); out.s3 = g.settings.shake;
-    const MI = tryVal(() => g.opt('MENU_ITEMS').menu) || []; out.order = [MI.indexOf('m-music'), MI.indexOf('m-flash'), MI.indexOf('m-shake'), MI.indexOf('m-pad')];
+    const MI = tryVal(() => g.opt("settingItems('comfort')")) || []; out.order = [MI.indexOf('m-flash'), MI.indexOf('m-shake')];
     const ring = mode => { const strokes = []; const h = boot(1280, 720, { strokes }); h.settings.flashes = mode; ground(h); const a = p(h, 0); a.flash = 6; strokes.length = 0; h.render();
       return { white: strokes.filter(s => /^#fff(fff)?$/i.test(s)).length, own: strokes.filter(s => s === a.color).length }; };
     out.ring = { normal: ring('normal'), off: ring('off') };
     return out;
   });
-  check('M3-A11Y-02b: the title m-flash button cycles normal -> reduced -> off -> normal (label "Flashes: Reduced"; an old reduceFlash flag reads "Flashes: Off" and the first tap gives normal and clears it), m-shake cycles 100 -> 50 -> 0 -> 100 (label "Shake: 50%"), both sit in MENU_ITEMS.menu between m-music and m-pad; with flashes off a flashing player keeps its own colour and gets a white ring',
+  check('M3-A11Y-02b: the title m-flash button cycles normal -> reduced -> off -> normal (label "Flashes: Reduced"; an old reduceFlash flag reads "Flashes: Off" and the first tap gives normal and clears it), m-shake cycles 100 -> 50 -> 0 -> 100 (label "Shake: 50%"), both head the Comfort tab of the settings; with flashes off a flashing player keeps its own colour and gets a white ring',
     !!R && /off/i.test(R.f0 || '') && R.f1[0] === 'normal' && R.f1[1] === false && /normal/i.test(R.f1[2]) && R.f2[0] === 'reduced' && /reduced/i.test(R.f2[1]) && R.f3 === 'off'
-      && R.s1[0] === 50 && /50%/.test(R.s1[1]) && R.s3 === 100 && R.order[0] >= 0 && R.order[1] === R.order[0] + 1 && R.order[2] === R.order[0] + 2 && R.order[3] === R.order[0] + 3
+      && R.s1[0] === 50 && /50%/.test(R.s1[1]) && R.s3 === 100 && R.order.join() === '0,1'
       && R.ring.off.own > 0 && R.ring.off.white >= 1 && R.ring.normal.white > R.ring.off.white, JSON.stringify(R));
 }
 
@@ -8390,12 +8391,12 @@ function stageFacts(key, fuzzSeed) {
       const g = boot(1280, 720, { noStart: true }); g.opt('refreshMenu')(); const t0 = g.el('m-hazards').textContent;
       g.tapBtn('m-hazards'); const t1 = g.el('m-hazards').textContent, on = g.settings.hazards, saved = tryVal(() => JSON.parse(store['sm.settings']).hazards);
       g.tapBtn('m-hazards'); const t2 = g.el('m-hazards').textContent, off = g.settings.hazards;
-      const menu = g.opt('MENU_ITEMS').menu, i = menu.indexOf('m-hazards');
+      const menu = g.opt("settingItems('quick')"), i = menu.indexOf('m-hazards');
       return { t0, t1, t2, on, off, saved, at: i, after: menu[i - 1] };
     } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; }
   });
-  check('M2-STG-03c: the title button m-hazards reads "Hazards: Off" by default; a tap sets settings.hazards true, reads "Hazards: On" and is saved in sm.settings (hazards true); a second tap turns it off ("Hazards: Off"); it is in MENU_ITEMS.menu right after m-stage',
-    !!R && R.t0 === 'Hazards: Off' && R.t1 === 'Hazards: On' && R.on === true && R.saved === true && R.t2 === 'Hazards: Off' && R.off === false && R.at > 0 && R.after === 'm-stage', JSON.stringify(R));
+  check('M2-STG-03c: the title button m-hazards reads "Hazards: Off" by default; a tap sets settings.hazards true, reads "Hazards: On" and is saved in sm.settings (hazards true); a second tap turns it off ("Hazards: Off"); it is on the Quick match tab of the settings right after m-items',
+    !!R && R.t0 === 'Hazards: Off' && R.t1 === 'Hazards: On' && R.on === true && R.saved === true && R.t2 === 'Hazards: Off' && R.off === false && R.at > 0 && R.after === 'm-items', JSON.stringify(R));
 }
 
 // ---------- 297. ROADMAP M2-ENG-03f: projectile vs a melee hitbox (spec run 0f7e491; after M2-ENG-03e) ----------
@@ -8965,9 +8966,9 @@ function moveVsProj(o = {}) {   // P2's projectile (r 3, vx -1) reaches the far 
   const R = tryVal(() => {
     const g = boot(1280, 720, { noStart: true }); const labels = [g.el('m-items').textContent]; const vals = [g.settings.items];
     for (let i = 0; i < 6; i++) { g.tapBtn('m-items'); labels.push(g.el('m-items').textContent); vals.push(g.settings.items); }
-    const mi = g.opt('MENU_ITEMS').menu; return { labels, vals, order: mi.indexOf('m-items') === mi.indexOf('m-hazards') + 1, html: /<button id="m-hazards"><\/button><button id="m-items"><\/button>/.test(html) };
+    const mi = g.opt("settingItems('quick')"); return { labels, vals, order: mi.indexOf('m-items') === mi.indexOf('m-hazards') - 1, html: g.opt('settingsHtml()').includes('<button id="m-items"></button>') };
   });
-  check('M2-ITM-00f: m-items reads "Items: Off" by default and taps cycle verylow, low, medium, high, veryhigh, off with labels Very low / Low / Medium / High / Very high / Off; MENU_ITEMS.menu has it right after m-hazards; the markup puts it after m-hazards',
+  check('M2-ITM-00f: m-items reads "Items: Off" by default and taps cycle verylow, low, medium, high, veryhigh, off with labels Very low / Low / Medium / High / Very high / Off; it is on the Quick match tab of the settings right before m-hazards',
     !!R && R.labels.join('|') === 'Items: Off|Items: Very low|Items: Low|Items: Medium|Items: High|Items: Very high|Items: Off' && R.vals.slice(1).join(' ') === 'verylow low medium high veryhigh off' && R.order && R.html, JSON.stringify(R));
 }
 
@@ -9461,8 +9462,8 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
     dataMoveOk(R) && /^const settings = Object\.assign\(\{\}, SETTINGS_DEFAULTS\);/m.test(html) && /^function sanitizeSettings\(/m.test(html), JSON.stringify(R));
 }
 {
-  const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], '942553fe939f9457', "[Object.assign({}, MENU_ITEMS, { menu: MENU_ITEMS.menu.filter(id => !['m-scene', 'm-cam', 'm-look'].includes(id)), paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step'].includes(id)) }), VOL_STEPS]");   // the golden ignores M3-REP-05b / c's buttons (spec run a3ef1e4) and the showcase's scenery / camera buttons
-  check('M2-ENG-01t: MENU_ITEMS and VOL_STEPS live in src/data/menus.js, imported on one line, declared nowhere in index.html (menuSel and the m-sound bindTap stay); the data is unchanged (golden 942553fe939f9457); a 600-update CPU match stays finite',
+  const R = dataMoveL('src/data/menus.js', ['MENU_ITEMS', 'VOL_STEPS'], '641919fa4e36726d', "[Object.assign({}, MENU_ITEMS, { paused: MENU_ITEMS.paused.filter(id => !['p-save', 'p-load', 'p-step'].includes(id)) }), VOL_STEPS]");   // the golden ignores M3-REP-05b / c's buttons (spec run a3ef1e4); new with the main menu of 2026-12-22 (M3-UI-03)
+  check('M2-ENG-01t: MENU_ITEMS and VOL_STEPS live in src/data/menus.js, imported on one line, declared nowhere in index.html (menuSel and the m-sound bindTap stay); the data is unchanged (golden 641919fa4e36726d); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^let menuSel = 0/m.test(html) && /^bindTap\('m-sound'/m.test(html), JSON.stringify(R));
 }
 {
@@ -10948,6 +10949,41 @@ function hitsOf(f, mv, o = {}) {
   const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
   ck('M3-AUD-03', 'the announcer names a picked fighter, counts down, calls the end, the winner or the winning team, sudden death and a new record', o => o.match === 'Blade,Random,Brick|3,2,1,Go!|Game!,Brick wins!' && o.team === 'Game!,Blue team wins!' && o.sudden === 'Sudden death' && o.record === 'Finish!,New record!');
   ck('M3-AUD-03 (off)', 'it is as loud as the sound effects, silent with them or by its own switch on the Keys screen, and a browser without speech is fine', o => o.quiet === 0 && o.vol === 'x@0.5' && o.button === 'Announcer: On,Announcer: Off,false,Announcer: On,' && o.without === 'playing');
+}
+
+// ---------- 444. ROADMAP M3-UI-03 the main menu, with M3-UI-02 settings, M3-UI-07 credits, M3-UI-11 quick match, M3-UI-12 transitions, M3-AUD-04c, M3-STAT-01 and M3-STAT-03 records (owner session 2026-12-22, second part) ----------
+{
+  const R = tryVal(() => {
+    const o = {}, g = boot(1280, 720, { noStart: true, realKeys: true }), scr = () => g.opt('screen'), hid = id => g.el(id).classList.contains('hidden'), sel = () => g.opt("menuItems().filter(id => $(id).classList.contains('sel'))").join(), T = id => g.el(id).textContent;
+    // every entry opens its room; Back returns and the highlight is where it was
+    o.rooms = ['setup', 'solo', 'records', 'settings', 'credits'].map(k => { g.tapBtn('m-' + k); const a = scr() === k && !hid(k) && hid('menu'); g.tapBtn({ setup: 's', solo: 'q', records: 'h', settings: 'n', credits: 'k' }[k] + '-back'); return a && scr() === null && !hid('menu') && g.opt('MENU_ITEMS.menu[menuSel]') === 'm-' + k; }).every(Boolean);
+    // keys: Enter alone starts the match; arrows walk the list, Enter opens, Escape goes back
+    { const k = boot(1280, 720, { noStart: true, realKeys: true }), press = c => { k.key(c); k.key(c, false); }, S = () => k.opt("menuItems().filter(id => $(id).classList.contains('sel'))").join(); press('ArrowDown'); const a = S(); press('ArrowDown'); press('KeyS'); press('ArrowUp'); const b = S(); press('Enter'); const c = k.opt('screen'); press('Escape'); o.keys = [a, b, c, k.opt('screen'), S(), k.state()].join(); const q = boot(1280, 720, { noStart: true, realKeys: true }); q.key('Enter'); o.enter = q.state(); }
+    // settings: one tab at a time; every row changes something that survives saving; the twins of the Keys screen agree with it
+    g.tapBtn('m-settings'); const tabs = g.opt('SETTING_TABS.map(t => t[0])'), shown = () => tabs.filter(k => !hid('n-list-' + k)).join(); o.tabs = tabs.map(k => { g.tapBtn('n-tab-' + k); return shown() === k; }).every(Boolean);
+    const rows = g.opt('SETTING_TABS.flatMap(t => t[2].map(r => r[0]))'), save = () => JSON.stringify(g.opt('sanitizeSettings')(JSON.parse(JSON.stringify(g.settings)))), noop = ['m-controls', 'n-save', 'n-load', 'n-fresh'];
+    o.dead = rows.filter(id => !noop.includes(id)).filter(id => { const a = save(), t = T(id); g.tapBtn(id); const changed = save() !== a && T(id) !== t; for (let i = 0; i < 12 && save() !== a; i++) g.tapBtn(id); return !changed; }); o.empty = rows.filter(id => !T(id)); o.words = g.opt('SETTING_TABS.every(t => t[2].every(r => r[1].length > 10))');
+    g.tapBtn('n-tab-comfort'); const was = T('n-shieldT'); g.tapBtn('n-shieldT'); o.twin = [T('n-shieldT') === T('c-shieldT'), T('n-shieldT') !== was, (T('n-shieldT') === 'Shield: Toggle') === g.settings.shieldToggle].join(); g.tapBtn('m-controls'); const inKeys = [scr(), hid('controls'), hid('settings')].join(); g.tapBtn('c-back'); o.keysBack = [inKeys, scr(), hid('controls')].join();
+    { const old = globalThis.confirm; globalThis.confirm = () => true; try { g.tapBtn('n-fresh'); } finally { if (old) globalThis.confirm = old; else delete globalThis.confirm; } o.fresh = save() === JSON.stringify(g.opt('sanitizeSettings')({})) && T('n-shieldT') === 'Shield: Hold'; } g.tapBtn('n-back');
+    // records: sums, shares, the best solo score, who beat whom
+    { const D = g.opt('saveData'), K = g.opt('FIGHTER_KEYS'); D.played.stick = 10; D.wins.stick = 4; D.played.volt = 2; D.wins.volt = 2; D.kos.stick = 7; D.lcTry.stick = 8; D.lcOk.stick = 2; D.moves.stick = { fair: 5, jab: 9 }; D.vs.stick.volt = 3; D.vs.volt.stick = 1; D.stages.fd = 4; D.solo.homerun = { stick: 100, volt: 250 };
+      const row = (f, l) => (g.opt('recordRows')(D, f, K, m => m).find(r => r[0] === l) || [])[1]; o.rec = [row('stick', 'Matches'), row('stick', 'Won'), row('stick', 'L-cancels'), row('stick', 'Techs'), row('stick', 'Favourite move'), row('all', 'Matches'), row('all', 'Won'), row('all', 'Favourite fighter'), row('puff', 'Won')].join('|'); o.vs = [JSON.stringify(g.opt('versusRows')(D, 'stick', K)), g.opt('versusRows')(D, 'all', K).find(r => r[0] === 'volt').join(), JSON.stringify(g.opt('stageRows')(D, g.opt('STAGE_KEYS')))].join('|');
+      g.tapBtn('m-records'); const all = g.el('h-solo').innerHTML; g.tapBtn('h-f-stick'); const one = g.el('h-solo').innerHTML; o.html = [all.includes('(Volt)'), !one.includes('('), /Stick against/.test(g.el('h-vs').innerHTML), g.el('h-stats').innerHTML.includes('<b>10</b>')].join(); g.tapBtn('h-back'); }
+    { const c = g.opt('creditsHtml("9.9.9")'); o.credits = [/9\.9\.9/.test(c), /MIT/.test(c), /not made, endorsed or supported by Nintendo/.test(c), g.el('credits').innerHTML.includes('v' + g.opt('VERSION'))].join(); }
+    // the wipe: on every change of screen and into the match, never with reduced motion, never in the way
+    { const w = g.el('wipe').classList, ran = f => { w.remove('go'); f(); return w.contains('go'); }; o.wipe = [ran(() => g.tapBtn('m-solo')), ran(() => g.tapBtn('q-f-zip')), ran(() => g.tapBtn('q-back')), ran(() => g.tapBtn('m-start')), ran(() => g.opt('openMenu()'))].join(); const old = globalThis.matchMedia; globalThis.matchMedia = q => ({ matches: /reduced-motion/.test(q) }); try { o.still = ran(() => g.tapBtn('m-solo')); } finally { if (old) globalThis.matchMedia = old; else delete globalThis.matchMedia; } g.tapBtn('q-back'); o.css = /#wipe \{[^}]*pointer-events: none/.test(html) && /prefers-reduced-motion: reduce\) \{ #wipe\.go/.test(html); }
+    // one tap into a match with what the cards show; Random picks the stage then
+    { const seen = new Set(); let same = true; for (let i = 0; i < 40; i++) { const q = boot(1280, 720, { noStart: true }); q.settings.rndStage = true; q.settings.p1 = 'puff'; q.settings.p2 = 'volt'; q.settings.cpuLevel = 7; q.tapBtn('m-start'); seen.add(q.opt('currentStage')); if (q.state() !== 'playing' || q.players[0].fighter !== 'puff' || q.players[1].fighter !== 'volt' || q.opt('cpuLevelNum()') !== 7) same = false; } o.quick = [seen.size > 3, same].join(); }
+    return o; });
+  const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
+  ck('M3-UI-03', 'every entry of the main menu opens its screen, Back returns to it and to the entry it came from', o => o.rooms);
+  ck('M3-UI-03 (keys)', 'arrows and WASD walk the main menu, Enter opens, Escape goes back; Enter alone starts the match', o => o.keys === 'm-start,m-setup,setup,,m-setup,menu' && o.enter === 'playing');
+  ck('M3-UI-02', 'the settings show one tab at a time; every row has words beside it and changes something that is saved; rows that also sit on the Keys screen agree with it; Keys returns to the settings; Reset puts everything back', o => o.tabs && o.dead.length === 0 && o.empty.length === 0 && o.words && o.twin === 'true,true,true' && o.keysBack === ',false,true,settings,true' && o.fresh);
+  ck('M3-STAT-01', 'the records add up matches, wins, shares and the favourite move per fighter and for all; best solo scores with who made them', o => o.rec === '10|4 (40%)|25%|-|jab|12|6 (50%)|stick|0 (-)' && o.html === 'true,true,true,true');
+  ck('M3-STAT-03', 'wins and losses against each fighter, and the most played stages', o => o.vs === '[["volt",3,1]]|volt,1,3|[["fd",4]]');
+  ck('M3-UI-07', 'the credits name the version, the licence and that the game has nothing to do with Nintendo', o => o.credits === 'true,true,true,true');
+  ck('M3-UI-11', 'FIGHT! starts a match in one tap with the fighters, level and stage of the last time; Random rolls the stage', o => o.quick === 'true,true');
+  ck('M3-UI-12', 'a wipe runs between two screens and into the match, not within a screen, never with reduced motion, and lets taps through', o => o.wipe === 'true,false,true,true,true' && o.still === false && o.css);
 }
 
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------
