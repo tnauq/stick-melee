@@ -1,9 +1,9 @@
 # Stick Melee Review
-Reviewed commit: a3e4c31   Review time: 2026-12-22T20:34:00-06:00   Run: spec
+Reviewed commit: 4429c39   Review time: 2026-12-23T00:45:00-06:00   Run: verify
 Last spec run: a3e4c31
 Health: OK (REVIEWER=1 bash tools/check.sh OK: index.html + src/ 7373 lines, script parses, tests pass)
-Tests: 1082/1082 (node tests/sim.js); TODO 0/16: assigned 240, 241, 233 (Benjamin), 236, 224, 228 (Lucas) and [READY] 235, 237, 232, 220, 204, 206, 242-245 all TODO-FAIL as they must
-Roadmap (STATE.md): M0 50/50, M1 129/129, M2 52/87, M3 34/64, M4 3/34, M5 0/18, P 0/10
+Tests: 1114/1114 (STATE.md at 830a61e; node tests/sim.js); TODO 0/16 all TODO-FAIL as they must
+Roadmap (STATE.md): M0 50/50, M1 129/129, M2 56/87, M3 40/64, M4 5/34, M5 1/18, P 0/10
 DEV_RULES violations since 1b1d529: none. The only commits are [MANUAL] owner commits 7a1ca05 (main menu, settings, records, credits; index.html 4559 -> 4622 lines) and cb9ac18 (ROADMAP statuses, chunk hints, view/), and state: commits. No edit file applied or rejected; no draft waiting. Implementer cap reached for 2026-12-22 (16 of 16); it resets at midnight Chicago.
 Owner landing e654380 (2026-12-22, [MANUAL]): index.html and src/ changed, so the chunks moved; where a "Chunks at" line below says UPDATED, that part holds. SEARCH texts are unchanged and still occur once.
 Seams (diff 72b749b..a3e4c31 read as one change: owner landing b626ee5 (rules, timed / stamina matches, solo modes, events, Lava Temple, special matches, music, voices), 7a1ca05 (menus), apply-edits 07e / 01ah): (1) snapshotRing() / restoreFrom() carry neither solo.S nor `rules` / `winSide`, and snapshot() / restore() not `rules` / `winSide`, while timeUp() replaces `rules` mid-match and sets winSide (measured: after restoreFrom a multi-man KO count set after the snapshot stays 99; a changed rule set stays changed through both paths) -> new item 241 (M4-DET-03c, Benjamin), and 233's stateHash now hashes them too. (2) Play-test, 3 level 9 CPU-vs-CPU matches x up to 12000 updates per stage (stick/brick, zip/stick, brick/zip), hazards on: Battlefield 19 KOs (median 140%), FD 19 (142%), Lava Temple 20 (148%), Train Top 20 (150%), Arena Shift 21 (145%); every match ended, no NaN, no fighter frozen in the air for 600 updates. The same script at 72b749b: Battlefield median 146%, FD 155%: no KO drift. (3) No duplicated helper: cpuLava / stepPillars / lavaHits are new, cpuBody (07e) is used once; the sim / presentation split holds (the new sound / say / music code is behind emit; noise() uses Math.random only in the audio buffer).
@@ -11,7 +11,7 @@ Seams (diff 72b749b..a3e4c31 read as one change: owner landing b626ee5 (rules, t
 ## Previous items
 | Item | Status | Evidence |
 | --- | --- | --- |
-| 240 M3-REP-05d (Benjamin) | still open | section 413 TODO-FAIL; no edit file (the daily cap was reached); its 5 SEARCH texts once each at a3e4c31 |
+| 240 M3-REP-05d (Benjamin) | REJECTED once (edits/rejected/20261223-062923-M3-REP-05d.md) | 1113/1 failed: M4-DET-04 (everywhere) page=false, the added import sat above the exact.js import; spec step 2 fixed (extend the SAVESTATE_KEYS import line); resubmit |
 | 236 M2-ENG-01an (Lucas) | still open | section 409 TODO-FAIL; no edit file; SEARCH texts once each |
 | Backlog 233 (M4-DET-07a) | MOVED -> Benjamin, After: M4-DET-03c | spec extended: stateHash also hashes rules, winSide and solo.S (block text below); section 383 extended with the rules / winSide sensitivity (rl, ws) |
 | Backlog 224 (M2-ENG-01ai), 228 (M2-ENG-01aj) | MOVED -> Lucas, After: none | sections 374 / 375 TODO-FAIL; every SEARCH text once (`grep -cF`, index.html and src/) |
@@ -924,7 +924,7 @@ Backlog order for freshness (spec run a3e4c31; [READY] only): 244, 237, 220, 204
 - Why: section 413 at c97bd3c: training.lastMove has no KO value; the HUD line is `type s/a/r dmg kb hs`. ROADMAP M3-REP-05: "the KO % calculator (the percent at which the last move would have KO'd from this position)". Measured model (section 413's comment): driftPath with the launch frame's ground friction gives fsmash 111% / 119% (real sim 109 / 118), usmash 141 / 137 (real 139 / 141). Without the friction factor it said 86% for the real 109%.
 - Change (6 blocks):
   1. (`FILE: src/data/training.js`) SEARCH the whole SAVESTATE_KEYS line (`export const SAVESTATE_KEYS = { KeyT: ['save', 0], KeyY: ['load', 0], KeyB: ['save', 1], KeyN: ['load', 1] };   // M3-REP-05a (exact name)`) -> REPLACE it unchanged, then `export const KO_CALC_FRAMES = 180;   // M3-REP-05d: updates of launch the KO % calculator follows`
-  2. (`FILE: index.html`, view/index-01.txt) SEARCH `<script type="module">` (the whole line) -> REPLACE that line, then `import { KO_CALC_FRAMES } from './src/data/training.js';` (a third import line from training.js; the others stay)
+  2. (`FILE: index.html`, view/index-01.txt) SEARCH `import { SAVESTATE_KEYS } from './src/data/training.js';` (the whole line, once at line 280) -> REPLACE `import { SAVESTATE_KEYS, KO_CALC_FRAMES } from './src/data/training.js';`. Do NOT put a new import above the `import { Math } from './src/sim/exact.js';` line: it must stay the first line after `<script type="module">` (M4-DET-04 everywhere; the first attempt 20261223-062923 was rejected for that exact reason, all 5 blocks otherwise applied).
   3. (view/index-05.txt) SEARCH `function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {` -> REPLACE with the new function `koCalc` (below), one empty line, then that line unchanged.
      koCalc(v, dir, dmg, dealt, bkb, angle, kbg, sk, wt) (exact name and argument order), M3-REP-05d comment. It defines `const bz = blastZone()` and an inner test `ko(P)` for a victim percent P before the hit:
      `kb = sk != null ? setKB(sk, bkb, kbg, wt) : meleeKB(Math.min(999, P + dealt), dmg, bkb, kbg, wt)`;
