@@ -1559,7 +1559,7 @@ function bootStage(stage, extra = {}) {
 {
   const g0 = boot();
   check('FD: settings.stage defaults to battlefield; STAGES has battlefield and fd', g0.settings.stage === 'battlefield' && !!tryVal(() => g0.opt('STAGES').fd), `stage=${g0.settings.stage}`);
-  const t0 = g0.el('m-stage').textContent; g0.tapBtn('m-stage'); const v1 = g0.settings.stage, t1 = g0.el('m-stage').textContent, SK = g0.opt('STAGE_KEYS'); for (let i = 2; i < SK.length; i++) g0.tapBtn('m-stage');   // spec run c188536: cycles every STAGE_KEYS entry (M2-STG-03a / 04a add stages)
+  const t0 = g0.el('m-stage').textContent; g0.tapBtn('m-stage'); const v1 = g0.settings.stage, t1 = g0.el('m-stage').textContent, SK = g0.opt('openStages()'); for (let i = 2; i < SK.length; i++) g0.tapBtn('m-stage');   // spec run c188536: cycles every STAGE_KEYS entry (M2-STG-03a / 04a add stages) that is open (M5-MODE-02)
   const last = g0.settings.stage; g0.tapBtn('m-stage'); const rnd = g0.settings.rndStage === true && g0.el('m-stage').textContent; g0.tapBtn('m-stage');   // M3-UI-11: Random comes after the last stage
   check('FD: m-stage cycles battlefield -> fd -> (every other STAGE_KEYS entry) -> Random -> battlefield and its label changes', v1 === 'fd' && last === SK[SK.length - 1] && rnd === 'Random stage' && !g0.settings.rndStage && g0.settings.stage === 'battlefield' && t1.length > 0 && t0 !== t1, `${v1}/${last}/${rnd}/${g0.settings.stage} "${t0}" -> "${t1}"`);
   let g = bootStage('fd'); const pl = g.platforms();
@@ -1814,7 +1814,7 @@ function pinnedReach(fighter, type) {
   const hideSels = rules.filter(r => /display\s*:\s*none/.test(r.body)).flatMap(r => r.sels);
   // Every element the game hides with show(id, false) must be matched by a display:none selector.
   const ids = [...new Set([...m[1].matchAll(/show\('([\w-]+)'/g)].map(x => x[1]))];
-  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist', 'settings', 'replays', 'cup', 'solo', 'records', 'tour'].map(k => g.el(k).innerHTML).join(''); }) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
+  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist', 'settings', 'replays', 'cup', 'solo', 'records', 'tour', 'adv'].map(k => g.el(k).innerHTML).join(''); }) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
   const miss = ids.filter(id => {
     const own = html.includes('id="' + id + '"') ? null : made.match(new RegExp('<(\\w+)[^>]*id="' + id + '[\\w-]*"')); if (own) return !hideSels.some(q => ['.overlay ' + own[1] + '.hidden', '#g-grid ' + own[1] + '.hidden', ...((own[0].match(/class="([^"]*)"/) || [, ''])[1].split(/\s+/).filter(c => c && c !== 'hidden').map(c => '.' + c + '.hidden'))].includes(q));
     const tag = (html.match(new RegExp('<(\\w+)[^>]*id="' + id + '"[^>]*>')) || [])[0] || '';
@@ -10835,7 +10835,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-02', 'every fighter has a course of its own with ten targets, all in the open, apart from each other and inside the camera\'s box; its clear is on file', o => o.courses.length >= 6 && o.courses.every(c => /^\w+\/true\/10\/true\/true\/true\/10$/.test(c)) && o.clears.every(Boolean));
   ck('M3-MODE-02 (targets)', 'an attack or a shot breaks a target; the last one stops the clock and the best time is kept per fighter', o => o.play === '9,8,0,gameOver,true,true');
   ck('M3-MODE-02 (tough, fall)', 'Brick\'s three tough targets only give way to a hit of 12 or more; falling ends the run without a record', o => o.tough === '3,true,false,9' && o.fall === 'gameOver,,{}');
-  ck('M3-UI-03 (solo)', 'Solo on the title opens fighters and modes with the records of the marked fighter; a tap on a mode starts it; the courses stay out of the stage lists (the secret fighter has a course, and no tile yet)', o => o.lists === `false,${o.courses.length + 2}` && o.screen === `solo,true,true,${o.courses.length + 11}|Record: 123.4 m/No record yet|playing|blade|targets`);
+  ck('M3-UI-03 (solo)', 'Solo on the title opens fighters and modes with the records of the marked fighter; a tap on a mode starts it; the courses stay out of the stage lists (the secret fighter has a course, and no tile yet)', o => o.lists === `false,${o.courses.length + 1}` && o.screen === `solo,true,true,${o.courses.length + 11}|Record: 123.4 m/No record yet|playing|blade|targets`);
   ck('M3-UI (scroll)', 'letting go of a finger that has moved more than 14 px presses nothing', o => o.scroll === 'menu,playing');
 }
 

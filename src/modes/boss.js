@@ -4,7 +4,7 @@ import { STAGES } from '../data/stages.js';
 // Everything about it is plain numbers in S.boss, so snapshots and replays carry it; the match lends it G (src/modes/solo.js: soloApi). Its drawing: src/render/boss.js.
 // An attack = phases [kind, updates, what happens]: 'tell' = the warning, never shorter than BOSS.warn updates; 'act' = it hurts; 'rest' = it is stuck, the time to hit it.
 // A phase gets (B, G, me, u = 1 .. its updates, k = u / its updates, W = the floor { l, r, c, y, w }).
-STAGES.page = { name: 'The Blank Page', music: 'boss', blast: [-224, 224, 200, -108.8], main: { w: 760 }, spawns: [-190, 190, -90, 90], respawns: [-110, 110, -110, 110], plats: [{ dx: 70, dy: 128, w: 160 }, { dx: 530, dy: 128, w: 160 }] };
+STAGES.page = { name: 'The Blank Page', blast: [-224, 224, 200, -108.8], main: { w: 760 }, spawns: [-190, 190, -90, 90], respawns: [-110, 110, -110, 110], plats: [{ dx: 70, dy: 128, w: 160 }, { dx: 530, dy: 128, w: 160 }] };
 export const BOSS = { name: 'The Author', len: 330, r: 30, warn: 30, hp: [150, 220, 300, 370, 450], pace: [1.35, 1.15, 1, 0.9, 0.82], power: [0.65, 0.85, 1, 1.1, 1.2], wait: [104, 84, 64, 50, 40], broken: 0.86, end: 170 };   // by difficulty 1-5; broken = how much faster it gets once its tip has snapped
 const TURN = Math.PI * 2, bClamp = (v, a, b) => Math.max(a, Math.min(b, v)), bWrap = a => (a > Math.PI ? a - TURN : a < -Math.PI ? a + TURN : a), bUp = -Math.PI / 2;
 export function bossPoint(B, k) { const d = (k - 0.5) * BOSS.len; return { x: B.x + Math.cos(B.a) * d, y: B.y + Math.sin(B.a) * d }; }   // a point along the pencil: 0 = the eraser, 1 = the tip

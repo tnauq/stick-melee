@@ -100,6 +100,9 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 40. **The roster may pass 6 before the module split is done** (amends decision 2, which still holds for online work: there the split comes first). M2-FTR items no longer wait for M2-ENG-01; their own `deps` stand, and M2-ENG-01 keeps its place in the queue.
 41. **Adventure mode is wanted after all** (amends decision 11), as future scope after 1.0: M5-MODE-02 is open again, blocked until the owner has said what it is. The owner's other notes of that day are in GDD.md "Future scope": wishes, not work for the lanes until an item in this file says so.
 
+## Owner decisions (2026-12-23, binding; given by the owner in an owner session)
+42. **Adventure mode is a map of fights** (settles decision 41): a series of fights against the CPU, worked through over time, that opens fighters and stages for good; no side-scrolling levels. **Adventure+** opens after it: the same map, harder, and it is where the secrets come from. Everything that was open on 2026-12-23 stays open; the fighters and stages still to come start closed and are won on the map (amends decision 8: "14 non-secret fighters are available from the start" holds for the seven that exist).
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -1738,11 +1741,11 @@ spec: Weight 70. 5 air jumps (each lower), floaty, slow fall, slow air speed. Lo
 done when: the general list plus: a copy test against each fighter's neutral-B (13 + 3 fighters, Mimic copying Mimic gives nothing); a ≥ 30 damage hit removes the copy; stone super armor test (24 damage doesn't interrupt it, 26 does).
 
 ### M2-FTR-ECHO Echo (secret: Stick clone, Dr. Mario style)
-status: DONE b73ff24 ([MANUAL] owner session 2026-12-22, second part: src/fighters/echo.js, `extends: 'stick'`, section 455 compares him with Stick field by field; opened by 20 matches as Stick and a won challenge; the way through Classic comes with M3-MODE-01)
+status: DONE b73ff24 ([MANUAL] owner session 2026-12-22, second part: src/fighters/echo.js, `extends: 'stick'`, section 455 compares him with Stick field by field; opened in Adventure+ since 2026-12-23, or by 100 matches as Stick and a won challenge)
 area: fighter   deps: M2-FTR-STICK, M3-UNL-01   size: L
 why: Owner decision 8: a secret unlockable clone.
 spec: `extends: 'stick'` with: stronger smashes (+15% kbg), stronger fair and bair, slower air speed (−10%), worse recovery (up-B rises 70% as high), a different neutral-B (a bouncing pill-like projectile). Look: Stick's round head with a head mirror (a small circle at the forehead) and a long coat line.
-- Unlock: see M3-UNL-01 (play 20 versus matches as Stick, or clear Classic with Stick on any difficulty).
+- Unlock (owner decision 42): beat him at the hidden place of Adventure+, or play 100 versus matches as Stick and win the challenge.
 done when: the general list plus: the move data differs from Stick only in the listed fields (a diff test against Stick's golden rows).
 
 ### M2-FTR-GLITCH Glitch (secret: Game & Watch style)
@@ -1755,7 +1758,7 @@ spec: Weight 60. Looks: a pure black silhouette with no lines, drawn in "frames"
 - neutral-B: "Chef": tosses sausages (arcing small projectiles).
 - up-B: "Trampoline": a high vertical rise that is **not** helpless (Game & Watch can act after up-B in Melee [verify]).
 - No L-cancel on several aerials (Melee G&W's nair, bair, uair can't be L-cancelled [verify]): `noLCancel: true` flag.
-- Unlock: see M3-UNL-01 (clear Target Test with all 14 non-secret fighters, or 100 versus matches).
+- Unlock (owner decision 42): the last secret of Adventure+, behind The Author; as a second way: clear Target Test with every non-secret fighter.
 done when: the general list plus: Judgement values 1-9 each appear in 900 seeded trials with frequency 1/9 ± 3%; the bucket absorbs 3 projectiles then fires; `noLCancel` aerials have equal landing lag with or without the L-cancel press.
 
 ## M2 balance and roster-wide items
@@ -2979,8 +2982,11 @@ area: mode   deps: M3-RULE-01, M4-NET-08   size: L
 spec: Up to 32 entrants (human names or CPUs), single or double elimination, Bo3/Bo5 with stage striking, results saved. CPU-vs-CPU matches can be simulated instantly (no rendering) or watched.
 done when: a 16-CPU double-elimination bracket completes in simulate mode.
 
-### M5-MODE-02 Adventure-lite and co-op
-status: BLOCKED owner: what Adventure mode is (reopened by owner decision 41; GDD "Future scope") Earlier: DROPPED owner decision 11 (no Adventure mode). Kept as a record; revive only on an owner request.
+### M5-MODE-02 Adventure and Adventure+
+status: DONE 0000000 ([MANUAL] owner session 2026-12-23: src/modes/adventure.js, src/ui/adventure.js, section 460; left: co-op) Earlier: BLOCKED on what it is (owner decision 41); DROPPED (decision 11)
+area: mode   deps: M3-MODE-01, M3-UNL-01   size: L
+spec (owner decision 42): a map of fights against the CPU on three pages of a sketchbook. A place = opponents, a stage, a twist, a goal, a par for the third star; a win is kept (`saveData.adv`) and opens the places behind it. Adventure+ (`saveData.advp`) = the same map, harder, with a hidden place. New fighters and stages are won at a place: a row in `UNLOCKS` with `['adv', '<place>', 1]`.
+done when: every place can be reached and won in a scripted walk; the rewards open; a lost fight costs nothing.
 
 ### M5-MODE-03 All-Star mode
 status: TODO
@@ -3098,7 +3104,6 @@ The reviewer must not decide these. When an item reaches one, mark it `BLOCKED o
 8. **Wobbling rule default** (M2-FTR-TWINS): the default here is Competitive: limited; Casual: unlimited.
 9. **Steam: Tauri vs Electron** (M5-REL-01).
 10. **Ranked privacy policy** (M5-NET-01).
-11. **What Adventure mode is** (M5-MODE-02, reopened by decision 41): length, story or not, alone or in co-op.
 
 ---
 
