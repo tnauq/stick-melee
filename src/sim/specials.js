@@ -238,6 +238,42 @@ export const SPECIALS = {
     if (f === 1) p.sp = { again: false }; if (!p.sp) return; const i = p.input || {}; if (f > m.startup && i.attackPressed && Math.abs(i.stickY || 0) < 0.5) p.sp.again = true;
     if (p.sp.again && f >= m.again) { p.attackFrame = 1; p.hitLog = {}; p.hitThisMove = false; p.sp.again = false; }
   } },
+  // ---- Mimic (M2-FTR-MIMIC) ----
+  // Breathes in: whoever is near in front of the open lid is drawn to it (S.suck), and whoever touches it is inside (variant `got`). Then down swallows (`gulp`: S.copy = the neutral B is his), A or B spits out (`spit`).
+  inhale: { onFrame(p, f, m, S) {
+    const i = p.input || {}, g = p.grabInfo;
+    if (p.variant === 'got') {
+      if (!g || --g.timer <= 0) { p.variant = 'spit'; p.attackFrame = 0; return; } S.carry(p, 2, 2); p.vx = p.onGround ? (i.stickX || 0) * 2.4 : Math.max(-2.6, Math.min(2.6, p.vx + (i.stickX || 0) * 0.3)); if (!p.onGround) p.vy = Math.min(p.vy, 4);
+      if (f > 9 && ((i.stickY || 0) > 0.6 || i.attackPressed || i.specialPressed)) { p.variant = (i.stickY || 0) > 0.6 ? 'gulp' : 'spit'; p.attackFrame = 0; return; } if (f >= 24) p.attackFrame = 9; return;
+    }
+    if (p.variant) {
+      p.vx *= p.onGround ? 0.7 : 0.95; if (!p.onGround) p.vy = Math.min(p.vy, 4); if (g && f <= m.startup) S.carry(p, 2, 2); if (f !== m.startup + 1) return;
+      if (p.variant === 'gulp') { if (g && S.copy(p)) { S.emit('sfx', 'twinkle'); S.emit('fx', 'star', p.x, p.y - 30, { dur: 18, r: 30 }); } S.emit('sfx', 'heal'); } if (g) S.letGo(p, m); return;
+    }
+    if (f === 1) p.sp = { n: 0 }; p.vx *= p.onGround ? 0.8 : 0.97; if (!p.onGround) p.vy = Math.min(p.vy, 3); if (f <= m.startup || !p.sp) return;
+    if (f <= m.startup + m.active) { S.suck(p, m.reach, m.force); if (f % 3 === 0) S.emit('particles', p.x + p.facing * (50 + (f * 29) % 70), p.y - 20 + (f * 17) % 50, 1, -p.facing, ['#ffffff', '#ffe9a8']); if (f % 14 === 1) S.emit('sfx', 'swing', false, p.fighter); if (f >= m.startup + m.active - 1 && i.specialHeld && ++p.sp.n < 3) p.attackFrame = m.startup + 3; }
+  }, onLand() { return true; }, onEnd(p, S) { if (p.grabInfo) S.letGo(p); } },
+  // The tongue, out and back: m.way = [degrees from straight ahead, how far].
+  lick: { onFrame(p, f, m, S) {
+    if (f <= m.startup) return; if (f > m.startup + m.active) { p.sp = null; return; } const u = (f - m.startup) / m.active, a = m.way[0] * Math.PI / 180, d = 24 + (m.way[1] - 24) * (u < 0.6 ? Math.min(1, u * 3.4) : Math.max(0, 1 - (u - 0.6) * 2.4));
+    p.sp = { x: p.x + p.facing * Math.cos(a) * d, y: p.y + m.mouth - Math.sin(a) * d }; if (f === m.startup + 1) S.emit('sfx', 'swing', false, p.fighter);
+  } },
+  // Up on a spring, then down with the lid first; where he lands two waves of coins run off to the sides.
+  plunge: { onFrame(p, f, m, S) {
+    if (f <= m.startup) { p.vx *= 0.8; if (!p.onGround) p.vy = Math.min(p.vy, 1.2); return; } const x = p.input ? p.input.stickX || 0 : 0, u = f - m.startup;
+    if (u === 1) { p.vy = -m.rise; p.vx = x * 4.4; p.onGround = false; p.fastFalling = false; } if (u < m.top) { p.vx = Math.max(-4.2, Math.min(4.2, p.vx + x * 0.3)); return; }
+    if (u < m.top + 5) { p.vy = 0; p.vx *= 0.6; p.noGrav = true; return; } if (f <= m.startup + m.active) { p.vy = 15.5; p.noGrav = true; p.vx = x * 1.6; if (f % 3 === 0) S.emit('fx', 'vstreak', p.x, p.y - 30, { dur: 6, color: '#ffe27a' }); }
+  }, onLand(p, m, S) {
+    if (p.attackFrame <= m.startup + m.top) return true; const B = m.shot; for (const d of [-1, 1]) S.spawnProjectile(p, { x: p.x + d * 26, y: p.y + 26, vx: d * B.speed, vy: 0, r: B.r, life: B.life, dmg: B.dmg, bkb: B.bkb, kbg: B.kbg, angle: B.angle, ground: 'slide', kind: 'coins' });
+    S.emit('fx', 'shock', p.x, p.y + 40, { dur: 14, color: '#ffe27a', r: 60 }); S.emit('shake', 4); S.emit('sfx', 'twinkle'); S.endAttack(p); S.startAction(p, 'landing', { dur: m.landingLag }); return true;
+  } },
+  // The lid shut tight: he takes it (the move's `armor`), and from the air he drops like a safe. B again opens up.
+  shut: { onStart(p) { p.variant = p.onGround ? null : 'air'; }, onFrame(p, f, m, S) {
+    const on = f > m.startup && f <= m.startup + m.active; if (p.variant !== 'air') { p.vx *= 0.7; if (on && f > m.startup + 8 && p.input && p.input.specialPressed) p.attackFrame = m.startup + m.active; return; }
+    if (f <= m.startup) { p.vx *= 0.8; p.vy = Math.min(p.vy, 0.6); return; } if (on) { p.vy = 17.5; p.vx *= 0.7; p.noGrav = true; if (f % 2) S.emit('fx', 'vstreak', p.x, p.y - 40, { dur: 6, color: S.pink }); }
+  }, onLand(p, m, S) {
+    if (p.variant !== 'air' || p.attackFrame <= m.startup) { p.variant = null; return true; } S.emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: S.pink, r: 74 }); S.emit('shake', 6); S.emit('sfx', 'boom'); p.variant = null; p.attackFrame = m.rest; p.hitLog = {}; return true;
+  } },
   // ---- Hook (M2-FTR-HOOK) ----
   // Holding B winds the hook up (`p.stored`, it keeps), letting go throws it; the more turns, the bigger, faster and harder. Shield or jump puts it away.
   toss: { onFrame(p, f, m, S) {
@@ -266,8 +302,8 @@ export const SPECIALS = {
     if (f <= m.startup + m.active) { p.vx = Math.max(-4.6, Math.min(4.6, p.vx * 0.9 + x * 0.9)); if (f % 4 === 0) S.emit('fx', 'ring', p.x, p.y - 20, { dur: 8, color: S.pink, r: 40 }); if (f % 7 === 0) S.emit('sfx', 'swing', false, p.fighter); }
   } },
   // A weight on a short line that swings around him while the move is live: m.arc = [from, to, length], degrees from straight ahead, up is positive.
-  swing: { onFrame(p, f, m, S) {
-    if (f <= m.startup) return; if (f > m.startup + m.active) { const T = p.sp, k = f - m.startup - m.active; if (T) { T.x += (p.x + p.facing * 24 - T.x) * 0.36; T.y += (p.y - 30 - T.y) * 0.36; if (k > 6) p.sp = null; } return; } const [a, b, r] = m.arc, u = (f - m.startup) / m.active, g = (a + (b - a) * u) * Math.PI / 180; p.sp = { x: p.x + p.facing * Math.cos(g) * r, y: p.y - 22 - Math.sin(g) * r }; if (f === m.startup + 1) S.emit('sfx', 'swing', false, p.fighter);
+  swing: { onStart(p, m) { if (!p.onGround && m.variants && m.variants.air) p.variant = 'air'; }, onFrame(p, f, m, S) {
+    const hub = m.hub === undefined ? -22 : m.hub; if (f <= m.startup) { if (m.from && f >= m.from) { const g = m.arc[0] * Math.PI / 180, r = m.arc[2] * Math.min(1, (f - m.from + 1) / 7); p.sp = { x: p.x + p.facing * Math.cos(g) * r, y: p.y + hub - Math.sin(g) * r }; } return; } if (f > m.startup + m.active) { const T = p.sp, k = f - m.startup - m.active; if (T) { T.x += (p.x + p.facing * 24 - T.x) * 0.36; T.y += (p.y + hub - 8 - T.y) * 0.36; if (k > 6) p.sp = null; } return; } const [a, b, r] = m.arc, u = (f - m.startup) / m.active, g = (a + (b - a) * u) * Math.PI / 180; p.sp = { x: p.x + p.facing * Math.cos(g) * r, y: p.y + hub - Math.sin(g) * r }; if (f === m.startup + 1) S.emit('sfx', 'swing', false, p.fighter);
   } },
   // Lets go of an anchor under himself. In the air the first ones lift him a little, each less than the one before.
   anchor: { onFrame(p, f, m, S) {

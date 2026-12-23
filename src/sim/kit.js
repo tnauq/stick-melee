@@ -4,6 +4,7 @@
 import { Math } from './exact.js';
 
 export function kitMove(s, type) { return (s && s.moves && s.moves[type]) || null; }
+export function haveMove(p, type) { for (const e of p.overs || []) { const q = overSet(e); if (q.whole && q.whole[type]) return q.whole[type]; } return kitMove(p.s, type); }   // the same with a swallowed move (`whole`) in its place (M2-FTR-MIMIC)
 // The move's hitbox circles: the kit's own list, else the shared one (which hangs on attacks[type]).
 export function kitBoxes(s, type, base) { const m = kitMove(s, type); return (m && m.hitboxes) || (base && base.hitboxes) || []; }
 // The move p is doing, as its kit has it: the entry, then the variant picked at the press (an angled smash, a combo stage, a counter's
@@ -13,7 +14,8 @@ export const OVERRIDES = {};
 const overSet = q => (q.use && OVERRIDES[q.use]) || q;
 export function ownMove(p) {
   const t = p.attackType, m = kitMove(p.s, t), v = m && p.variant && m.variants ? m.variants[p.variant] : null; let o = null;
-  if (p.overs) for (const e of p.overs) { const q = overSet(e); if (q.moves && q.moves[t]) o = Object.assign(o || {}, q.moves[t]); }
+  if (p.overs) for (const e of p.overs) { const q = overSet(e), w = q.whole && q.whole[t]; if (w) return p.variant && w.variants && w.variants[p.variant] ? Object.assign({}, w, w.variants[p.variant]) : w;   // whole = a move of somebody else, nothing of the own one left (M2-FTR-MIMIC)
+    if (q.moves && q.moves[t]) o = Object.assign(o || {}, q.moves[t]); }
   return v || o ? Object.assign({}, m, v, o) : m;
 }
 // Temporary overrides (M2-ENG-05): p.overs = [{ id, t, until, moves: { <type>: {...} }, stats: {...}, mul: {...} }]. stats replaces a stat, mul multiplies it;
@@ -24,13 +26,13 @@ export function kitStats(s, overs) {
 }
 // A circle with `frames: [a, b]` is live only on those move frames; without it, on every active frame of the move.
 export function boxLive(h, frame) { return !h.frames || (frame >= h.frames[0] && frame <= h.frames[1]); }
-// Pose keyframes [{ f, arms: [nS, nE, fS, fE], legs: [nH, nK, fH, fK], lean, drop, w (weapon angle off the forearm), g (where on a sliding weapon the hand is) }], f rising: the pose of a frame, interpolated between its neighbours.
+// Pose keyframes [{ f, arms: [nS, nE, fS, fE], legs: [nH, nK, fH, fK], lean, drop, w (weapon angle off the forearm), g (where on a sliding weapon the hand is), o (how far a lid is open, 0-1) }], f rising: the pose of a frame, interpolated between its neighbours.
 export function poseAt(poses, frame, snap) {
   if (!poses || !poses.length) return null;
   let i = 0; while (i < poses.length - 1 && poses[i + 1].f <= frame) i++;
   const a = poses[i], b = poses[Math.min(i + 1, poses.length - 1)], k = b.f > a.f && !snap ? Math.max(0, Math.min(1, (frame - a.f) / (b.f - a.f))) : 0;   // snap: from picture to picture, nothing in between (M2-FTR-GLITCH)
   const mix = (x, y) => x === undefined ? y : y === undefined ? x : x + (y - x) * k, list = key => !a[key] && !b[key] ? null : (a[key] || b[key]).map((v, j) => mix(v, (b[key] || a[key])[j]));
-  return { arms: list('arms'), legs: list('legs'), lean: mix(a.lean, b.lean), drop: mix(a.drop || 0, b.drop || 0), w: mix(a.w, b.w), g: mix(a.g, b.g) };
+  return { arms: list('arms'), legs: list('legs'), lean: mix(a.lean, b.lean), drop: mix(a.drop || 0, b.drop || 0), w: mix(a.w, b.w), g: mix(a.g, b.g), o: mix(a.o, b.o) };
 }
 // Round fighters (kit `ball`: { r, y, arm, leg }): the body is one circle around (0, y), limbs start on its rim. Where the end of a limb goes that would reach (x, y) from its
 // root in the usual skeleton, relative to the circle's centre; k = the limb's length factor. Used by the hitboxes, the hurtbox and the drawing alike.
