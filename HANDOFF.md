@@ -3,12 +3,12 @@
 For whoever continues, a person or a session. CHANGELOG.md has the details of every step ([MANUAL] entries), ROADMAP.md the status of every item, GDD.md how each part works. Everything under Done is on main since the evening of 2026-12-22; nothing is claimed or half done there. The new sound waits on a branch for the owner's ears, see Left.
 
 ## Done
-- **Fighters:** Volt, Blade and Puff are new; Stick, Brick and Zip have complete kits; six outfits each. The roster may grow now, before the module split is through (owner decision 40).
+- **Fighters:** Volt, Blade, Puff and Ogre are new; Stick, Brick and Zip have complete kits; six outfits each. The roster may grow now, before the module split is through (owner decision 40).
 - **Items:** 16 new items and creatures, off by default; CPUs use them.
 - **Matches for 2 to 4**, teams, friendly fire, taking a team mate's stock.
 - **Set up** on the title: character select, stage select, rule sets (stock, time, stamina, handicap, five presets, five of your own), special matches (Giant, Tiny, Invisible, Super sudden death, Slow motion, Lightning, Fixed camera, Single button).
 - **Results screen** with places, statistics and victory poses.
-- **Solo** on the title: Target Test (6 courses), Home-Run Contest, Multi-Man (7 variants), 15 events; records per fighter.
+- **Solo** on the title: Target Test (7 courses), Home-Run Contest, Multi-Man (7 variants), 15 events; records per fighter.
 - **Lava Temple**, a hazard stage.
 - **Main menu** with settings, records and credits; FIGHT! starts the match beside it in one tap.
 - **Replays:** every match is recorded; watch, wind, keep, name and share them. They play the same in every browser (M4-DET-04).

@@ -8,5 +8,6 @@ export const VOICES = {
   volt: { jump: [440, 990], wave: 'sawtooth', land: 420, yell: 720, swing: 3000, hit: 'zap' },
   blade: { jump: [290, 440], wave: 'sine', land: 340, yell: 470, swing: 3800, hit: 'blade' },
   puff: { jump: [620, 1240], wave: 'sine', land: 700, yell: 1100, swing: 1000, hit: 'soft' },
+  ogre: { jump: [104, 158], wave: 'sawtooth', land: 104, yell: 165, swing: 440, hit: 'slab' },
 };
 export function voiceOf(f) { return VOICES[f] || VOICES.stick; }

@@ -144,3 +144,27 @@ Floaty: five air jumps, very light, deadly up close.
 | Side B | Pound | side + B | 11 | 10-23 | 39 | - |
 | Up B | Sing | up + B | 0 x3 | 27-106 | 130 | - |
 | Down B | Rest | down + B | 20 | 1 | 240 | - |
+
+## Ogre
+Powerhouse: slow, every hit can be the last.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Shove and headbutt | A | 8 | 5-7 | 16 | - |
+| Jab 2 | Shove and headbutt | A, A | 10 | 7-9 | 22 | - |
+| Forward tilt | Big boot | forward + A | 14 | 8-10 | 22 | - |
+| Up tilt | Horn toss | up + A | 13 | 8-12 | 24 | - |
+| Down tilt | Shin kick | down + A | 13 | 7-9 | 19 | - |
+| Dash attack | Bull rush | A while dashing | 9-15 | 8-16 | 31 | - |
+| Forward smash | Axe kick | hold A / flick forward + A | 26 | 16-19 | 41 | - |
+| Up smash | Sky boot | up, hold A | 23 | 14-18 | 39 | - |
+| Down smash | Two-way boot | down, hold A | 16-20 x2 | 11-24 | 42 | - |
+| Neutral air | Double boot | A in the air | 12-13 x2 | 6-18 | 28 | 16 |
+| Forward air | Skull crusher | forward + A | 18 | 11-14 | 32 | 25 |
+| Back air | Backfist | back + A | 16 | 8-11 | 23 | 19 |
+| Up air | Arc kick | up + A | 8-14 | 6-15 | 27 | 17 |
+| Down air | Hammer feet | down + A | 22 | 13-16 | 36 | 26 |
+| Neutral B | Crushing punch | B | 31 | 60-63 | 95 | - |
+| Side B | Choke rush | side + B | 0 | 15-25 | 51 | - |
+| Up B | Dark climb | up + B | 0 | 7-24 | 42 | - |
+| Down B | Stomp kick | down + B | 10-15 | 11-23 | 43 | - |

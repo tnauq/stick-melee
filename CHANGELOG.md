@@ -1,3 +1,10 @@
+## 2026-12-22T21:45:00-06:00 [MANUAL] Ogre, the seventh fighter (Claude, at the owner's request)
+- M2-FTR-OGRE: horns, tusks, a hide and heavy boots; slow, falls fast, hits harder than anybody. Crushing punch (a second of wind-up, a stock at the ledge from 40 %), Choke rush (grabs through shields; from the air both go down together), Dark climb (whoever he catches is a second jump), Stomp kick. Six outfits, three victory poses, a taunt, a voice, his own Target Test course.
+- M2-CPU-OGRE: walks up to a broken shield with the big punch, comes back from far out with the rush, holds the stage's edge.
+- The engine: a grab may go on as a move with the victim in hand (DEV_RULES "Fighter kits"); a behaviour may end its move; one function takes a stock (`fallOut`), so two can go down in the same update.
+- The offline worker waits longer for the parts of a page that came from the server, so that two versions do not mix on a slow line. Scroll bars are dark. The words on FIGHT! fit an upright phone too.
+- Section 454 is new; 75 (golden table), 399 and 453 follow.
+
 ## 2026-12-22T21:10:00-06:00 [MANUAL] The game as an app: home screen, full screen, without a network (Claude, at the owner's request)
 - M4-REL-01: manifest, icons and a service worker (`app/`, `sw.js`): the game can be installed and plays without a network; with one, the newest version always comes first. The deploy step of the guard workflow copies the new files; nothing else in it changed.
 - M4-REL-02: full screen in Settings > App and saves and in the corner of the main menu on touch devices; phones turn to landscape where the browser allows it. Left: a hint to turn the phone.

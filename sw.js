@@ -1,13 +1,14 @@
 // Stick Melee as an installed app, also without a network (ROADMAP M4-REL-01). The newest version always comes first: every file is asked for at the server, and an unchanged one costs no download.
 // What a page has started well with is put on the shelf as one set (message { keep: [addresses] }) and answers when the server does not. index.html?fresh throws everything away.
-const SHELF = 'stick-melee-', WAIT = 3500, HOME = new URL('./', self.location.href).href;
+const SHELF = 'stick-melee-', WAIT = 3500, PART = 15000, HOME = new URL('./', self.location.href).href;
 let gone = 0;   // until then (ms) the server counts as gone and the shelf answers at once
 async function shelves() { return (await caches.keys()).filter(k => k.startsWith(SHELF)).sort(); }
 async function kept(req) { const L = await shelves(); if (!L.length) return undefined; const c = await caches.open(L[L.length - 1]); return (await c.match(req.url, { ignoreSearch: true })) || (req.mode === 'navigate' ? c.match(HOME) : undefined); }
 async function answer(req) {
   if (Date.now() < gone) { const k = await kept(req); if (k) return k; }
   const net = req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(new Request(req, { cache: 'no-cache' }));   // (a navigation cannot be copied into a new request)
-  try { const a = await Promise.race([net, new Promise((_, no) => setTimeout(() => no(new Error('slow')), WAIT))]); return a.ok ? a : (await kept(req)) || a; }
+  // The page itself decides after WAIT; when it came from the server its parts are waited for much longer, so that a slow line does not mix two versions.
+  try { const a = await Promise.race([net, new Promise((_, no) => setTimeout(() => no(new Error('slow')), req.mode === 'navigate' ? WAIT : PART))]); return a.ok ? a : (await kept(req)) || a; }
   catch (e) { const k = await kept(req); if (k) { gone = Date.now() + 15000; net.catch(() => {}); return k; } return net; }
 }
 async function keep(list) {   // a new shelf with exactly these files, then the old ones go; nothing happens when nothing has changed
