@@ -1,3 +1,9 @@
+## 2026-12-23T07:40:00-06:00 [MANUAL] Hook: a deep-sea diver on a long chain (Claude, at the owner's request)
+- M2-FTR-HOOK: a round brass helmet with a window, lead boots, a hook where a hand would be. Heavy, floats, keeps people away. His grab is a chain: 140 units out, a whole second long when it misses, and whoever it catches is reeled in. The grab button in the air throws the chain, and near a free ledge it catches the ledge. Neutral B winds the hook up (it keeps) and throws it, side B is a whip that ends in a pull, up B spins up, down B drops an anchor that goes off after a second or on contact and lifts him.
+- He is won on the last page of Adventure ("Deep end", under Red ink). M2-CPU-HOOK: his CPU winds the hook up from afar, grabs at arm's length of the chain only, and comes back on the chain when it is low.
+- M3-MODE-06: one more event, 27 now: Chain Gang (two at the edge, only chain and throws count).
+- For kits: a grab that is thrown, a move of its own on the grab button in the air, shots that burst; for CPUs: `tether`, `grab`.
+
 ## 2026-12-23T07:20:00-06:00 [MANUAL] Shade: a ninja with needles, a chain, and gone (Claude, at the owner's request)
 - M2-FTR-SHADE: a wide straw hat over a wrapped face and a cloak of straw. Fast and light on power: tilts and a double chop that start combos. Neutral B collects up to six needles that keep (you see them between his fingers), side B is a chain whose end goes where the stick points and that holds on to ledges, up B is a blast after which he is gone and comes out up to three bodies away, down B is a step back that nothing can hit and leaves a puff of smoke. Forward tilt starts over as often as A is pressed.
 - He is won on the last page of Adventure ("Under the hat", under Crowded page). M2-CPU-SHADE: his CPU collects needles from afar and keeps them when you come near, takes the down throw and follows you on the floor, and aims his vanish over the edge when somebody waits there.

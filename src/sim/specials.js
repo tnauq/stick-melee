@@ -15,6 +15,18 @@ export function aim16(x, y) {
   return [Math.cos(a), Math.sin(a)];
 }
 
+// Something that is collected while B is held and stays (`p.stored.n`, m.most at most, one more each time the updates m.step have run): shield puts it away, letting go starts the variant `go`.
+function collect(p, f, m, S) {
+  const i = p.input || {}, n = p.stored ? p.stored.n : 0; if (f > 4 && (i.shieldPressed || (i.shield && p.onGround))) { S.endAttack(p); return; }
+  if (f > 4 && !i.specialHeld) { p.variant = 'go'; p.attackFrame = 0; p.hitLog = {}; return; }
+  if (f >= m.step[1]) { p.attackFrame = m.step[0] - 1; if (n < m.most) { p.stored = { n: n + 1, d: 0 }; S.emit('sfx', 'key', 1.2 + n * 0.12); if (n + 1 === m.most) { p.twinkle = 30; S.emit('sfx', 'twinkle'); } } }
+}
+// Hanging on a line that has caught a ledge (p.sp.got): pulled there, then the ledge grab does the rest; after 30 updates it lets go.
+function reelIn(p, m, S) {
+  const T = p.sp, dx = T.got.x - p.x, dy = T.got.y - p.y, d = Math.hypot(dx, dy) || 1; T.x = T.got.x; T.y = T.got.y + 22; p.noGrav = true; p.fastFalling = false; if (++T.n > 30) { S.endAttack(p); return; }
+  if (d < 26) { p.vx = 0; p.vy = 0.5; } else { p.vx = dx / d * 14; p.vy = dy / d * 14; } p.attackFrame = Math.min(p.attackFrame, m.startup + m.active - 1);
+}
+
 export const SPECIALS = {
   // ---- the shared kit (Stick, Brick, Zip) ----
   burst: { onFrame(p, f, m, S) { if (p.hand && f === m.startup + 1) S.emit('fx', 'ring', p.hand.x, p.hand.y, { dur: 14, color: S.pink, r: p.heavy ? 55 : 40 }); } },
@@ -226,9 +238,47 @@ export const SPECIALS = {
     if (f === 1) p.sp = { again: false }; if (!p.sp) return; const i = p.input || {}; if (f > m.startup && i.attackPressed && Math.abs(i.stickY || 0) < 0.5) p.sp.again = true;
     if (p.sp.again && f >= m.again) { p.attackFrame = 1; p.hitLog = {}; p.hitThisMove = false; p.sp.again = false; }
   } },
+  // ---- Hook (M2-FTR-HOOK) ----
+  // Holding B winds the hook up (`p.stored`, it keeps), letting go throws it; the more turns, the bigger, faster and harder. Shield or jump puts it away.
+  toss: { onFrame(p, f, m, S) {
+    if (!p.onGround) p.vy = Math.min(p.vy, 4); p.vx *= p.onGround ? 0.8 : 0.97;
+    if (p.variant === 'go') {
+      if (f === 1) { p.sp = { n: p.stored ? p.stored.n : 0 }; p.stored = null; }
+      if (f === m.startup + 1 && p.sp) { const k = p.sp.n / m.most, B = m.shot; S.spawnProjectile(p, { x: p.x + p.facing * 34, y: p.y - 24, vx: p.facing * (B.speed + B.fast * k), vy: 0, r: B.r + B.big * k, life: B.life, dmg: m.dmg + B.dmg * k, bkb: m.bkb + B.bkb * k, kbg: m.kbg + B.kbg * k, angle: m.angle, kind: 'hook' }); S.emit('sfx', 'swing', false, p.fighter); if (k >= 1) { S.emit('sfx', 'boom'); S.emit('shake', 4); p.vx = -p.facing * 3; } }
+      return;
+    }
+    collect(p, f, m, S);
+  }, onLand() { return true; } },
+  // The chain straight ahead (his grab button in the air); near a free ledge it goes to the ledge instead and pulls him there. Afterwards `chain` takes over.
+  line: { onFrame(p, f, m, S) {
+    if (f === m.startup + 1) { const L = p.onGround ? null : S.ledgeNear(p, p.x, p.y - 20, m.ledge); p.sp = { x: p.x + p.facing * 40, y: p.y - 22, vx: 0, vy: 0, got: L, n: 0 }; S.emit('sfx', L ? 'block' : 'swing', ...(L ? [] : [false, p.fighter])); return; }
+    const T = p.sp; if (!T || f <= m.startup) return; if (T.got) { reelIn(p, m, S); return; }
+    const k = (f - m.startup) / m.active, d = 40 + (m.reach - 40) * (k < 0.5 ? Math.min(1, k * 3.2) : Math.max(0, 1 - (k - 0.5) * 1.6)); T.x = p.x + p.facing * d; T.y = p.y - 22; if (k > 1.05) p.sp = null;
+  } },
+  // A whip: a wave runs out along the chain, comes back and brings with it whoever is caught on the last beat.
+  lash: { onFrame(p, f, m, S) {
+    if (!p.onGround) p.vy = Math.min(p.vy, 2.4); p.vx *= p.onGround ? 0.8 : 0.96; if (f <= m.startup) return; const u = f - m.startup; if (u === 1) { p.sp = { x: p.x + p.facing * 40, y: p.y - 22 }; S.emit('sfx', 'swing', false, p.fighter); }
+    if (!p.sp) return; if (u > m.active + 8) { p.sp = null; return; } const k = Math.min(1, u / 8), b = u > m.active - 6 ? Math.max(0.06, 1 - (u - m.active + 6) / 14) : 1; p.sp.x = p.x + p.facing * (30 + (m.reach - 30) * k * b); p.sp.y = p.y - 22 + Math.sin(u * 0.72) * 22 * k * b; if (u % 8 === 0 && u < m.active) S.emit('sfx', 'swing', false, p.fighter);
+  }, onLand() { return true; } },
+  // Round and round and up.
+  spinclimb: { onFrame(p, f, m, S) {
+    const x = p.input ? p.input.stickX || 0 : 0; if (f <= m.startup) { p.vx *= 0.8; if (!p.onGround) p.vy = Math.min(p.vy, 1.4); return; } if (f === m.startup + 1) { p.vy = -m.rise; p.onGround = false; p.fastFalling = false; }
+    if (f <= m.startup + m.active) { p.vx = Math.max(-4.6, Math.min(4.6, p.vx * 0.9 + x * 0.9)); if (f % 4 === 0) S.emit('fx', 'ring', p.x, p.y - 20, { dur: 8, color: S.pink, r: 40 }); if (f % 7 === 0) S.emit('sfx', 'swing', false, p.fighter); }
+  } },
+  // A weight on a short line that swings around him while the move is live: m.arc = [from, to, length], degrees from straight ahead, up is positive.
+  swing: { onFrame(p, f, m, S) {
+    if (f <= m.startup) return; if (f > m.startup + m.active) { const T = p.sp, k = f - m.startup - m.active; if (T) { T.x += (p.x + p.facing * 24 - T.x) * 0.36; T.y += (p.y - 30 - T.y) * 0.36; if (k > 6) p.sp = null; } return; } const [a, b, r] = m.arc, u = (f - m.startup) / m.active, g = (a + (b - a) * u) * Math.PI / 180; p.sp = { x: p.x + p.facing * Math.cos(g) * r, y: p.y - 22 - Math.sin(g) * r }; if (f === m.startup + 1) S.emit('sfx', 'swing', false, p.fighter);
+  } },
+  // Lets go of an anchor under himself. In the air the first ones lift him a little, each less than the one before.
+  anchor: { onFrame(p, f, m, S) {
+    if (f !== m.startup + 1) { if (f <= m.startup && !p.onGround) p.vy = Math.min(p.vy, 2); return; } const B = m.shot;
+    S.spawnProjectile(p, { x: p.x + p.facing * (p.onGround ? 20 : 0), y: p.y + (p.onGround ? 14 : 34), vx: 0, vy: p.onGround ? -1 : 2, g: B.g, r: B.r, life: B.life, dmg: m.dmg, bkb: m.bkb, kbg: m.kbg, angle: m.angle, ground: 'stop', kind: 'anchor', blast: B.blast }); S.emit('sfx', 'land', p.fighter);
+    if (!p.onGround) { const n = p.airOnce === true ? 1 : p.airOnce || 0; p.vy = -Math.max(0, m.hop - 2.6 * n); p.fastFalling = false; p.airOnce = n + 1; }
+  }, onLand() { return true; } },
+
   // Holding B collects needles (`p.stored`, they keep), letting go throws them as a fan (variant `go`); shield or jump puts them away.
   needles: { onStart(p, m) { if (p.stored) p.sp = { had: p.stored.n }; }, onFrame(p, f, m, S) {
-    const n = p.stored ? p.stored.n : 0, i = p.input || {}; if (!p.onGround) p.vy = Math.min(p.vy, 4.4); p.vx *= p.onGround ? 0.8 : 0.97;
+    const n = p.stored ? p.stored.n : 0; if (!p.onGround) p.vy = Math.min(p.vy, 4.4); p.vx *= p.onGround ? 0.8 : 0.97;
     if (p.variant === 'go') {
       if (f === 1) { p.sp = { n: Math.max(1, n) }; p.stored = null; }
       if (f === m.startup + 1 && p.sp) {
@@ -238,19 +288,14 @@ export const SPECIALS = {
       }
       return;
     }
-    if (f > 4 && (i.shieldPressed || (i.shield && p.onGround))) { S.endAttack(p); return; }
-    if (f > 4 && !i.specialHeld) { p.variant = 'go'; p.attackFrame = 0; p.hitLog = {}; return; }
-    if (f >= m.step[1]) { p.attackFrame = m.step[0] - 1; if (n < m.most) { p.stored = { n: n + 1, d: 0 }; S.emit('sfx', 'key', 1.2 + n * 0.12); if (n + 1 === m.most) { p.twinkle = 30; S.emit('sfx', 'twinkle'); } } }
+    collect(p, f, m, S);
   }, onLand() { return true; } },
   // The end of the chain (p.sp.x, p.sp.y) is pulled to where the stick points, m.reach away from the hand at most. In the air it holds on to a free ledge it comes near (S.ledgeNear) and pulls him there.
   chain: { onFrame(p, f, m, S) {
     const i = p.input || {}, hx = p.x + p.facing * 30, hy = p.y - 22; if (!p.onGround) { p.vy = Math.min(p.vy, 3); p.vx *= 0.97; } else p.vx *= 0.8;
     if (f === m.startup + 1) { p.sp = { x: hx + p.facing * 24, y: hy, vx: p.facing * 15, vy: -4, got: null, n: 0 }; S.emit('sfx', 'swing', false, p.fighter); return; }
     const T = p.sp; if (!T || f <= m.startup) return;
-    if (T.got) {
-      const dx = T.got.x - p.x, dy = T.got.y - p.y, d = Math.hypot(dx, dy) || 1; T.x = T.got.x; T.y = T.got.y + 22; p.noGrav = true; p.fastFalling = false; if (++T.n > 30) { S.endAttack(p); return; }
-      if (d < 26) { p.vx = 0; p.vy = 0.5; } else { p.vx = dx / d * 14; p.vy = dy / d * 14; } p.attackFrame = Math.min(p.attackFrame, m.startup + m.active - 1); return;
-    }
+    if (T.got) { reelIn(p, m, S); return; }
     if (f > m.startup + m.active) { T.x += (hx - T.x) * 0.3; T.y += (hy - T.y) * 0.3; return; }
     const sx = i.stickX || 0, sy = i.stickY || 0, q = Math.hypot(sx, sy), ux = q > 0.3 ? sx / q : p.facing * 0.97, uy = q > 0.3 ? sy / q : 0.24;
     T.vx = (T.vx + (hx + ux * m.reach - T.x) * 0.03) * 0.88; T.vy = (T.vy + (hy + uy * m.reach - T.y) * 0.03) * 0.88; T.x += T.vx; T.y += T.vy; const dx = T.x - hx, dy = T.y - hy, d = Math.hypot(dx, dy); if (d > m.reach) { T.x = hx + dx / d * m.reach; T.y = hy + dy / d * m.reach; }
