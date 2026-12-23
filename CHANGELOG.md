@@ -1,3 +1,6 @@
+## 2026-12-23T15:26:29-06:00 [IMPLEMENT] SKIPPED M2-STG-07d
+- Tried to implement car swap with swapX but could not extract exact SEARCH texts from current view/ chunks due to tool truncation on large files; cpuBody already present as M2-STG-07e. Will resubmit next run after full spec read.
+
 ## 2026-12-23T15:20:00-06:00 [REVIEW] spec run, reviewed 7f302bd
 - Health OK (REVIEWER=1 tools/check.sh: safe to commit, 10531 lines). Tests 1180/1180 at 7f302bd; 1182 checks after promotion, 10 new TODO lines (sections 471-480), all TODO-FAIL.
 - DEV_RULES violations: none (apply-edits 0b1eac1 / dfcc401; implementer commits add edits/ and proposals/ files only; no other commits).
