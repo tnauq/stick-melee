@@ -1,3 +1,6 @@
+## 2026-12-22T22:20:00-06:00 [MANUAL] The secret fighter's tile is really hidden (Claude)
+- The grids of fighters gave every button a `display` of its own, which won against `.hidden`: the closed fighter could be seen and picked. The rule for hidden buttons now wins, a tap on a closed tile does nothing, and tools/browser-check.js looks for it.
+
 ## 2026-12-22T22:08:00-06:00 [MANUAL] Unlocks, a secret fighter and nine hats (Claude, at the owner's request)
 - M3-UNL-01: Records > Unlocks lists what play opens up and how far each condition is. Somebody turns up after 20 matches as Stick and has to be beaten; until the match begins only the outline shows. Settings > App and saves > Open everything.
 - M2-FTR-ECHO / M2-CPU-ECHO: the secret fighter, a clone of Stick (`extends`): harder smashes, a lower climb, a hopping ball of sound, a long coat. Stick's Target Test course in the mirror.
