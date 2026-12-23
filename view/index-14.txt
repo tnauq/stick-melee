@@ -143,7 +143,7 @@ function snapshot() {   // M4-DET-03a (exact name): the sim state as plain data 
     projectiles, items, platforms, stageForm, matchFrames, frame, slowmo, countdown, matchState, suddenDeathOn, suddenDeathMsgT,
     cpuRng: cpuRng.map(r => r.s),
     itemRng: itemRng.s,
-    itemLastF, training, inState,
+    itemLastF, training, inState, rules, winSide,
     touchQ: [touch.attackQueued, touch.specialQueued]
   };
   if (solo) O.solo = solo.S;
@@ -154,6 +154,7 @@ function restore(snap) {   // M4-DET-03a (exact name): sets the sim back to a sn
   players.forEach((p, i) => { for (const k of Object.keys(p)) delete p[k]; Object.assign(p, S.players[i]); setFighter(p, p.fighter); });
   projectiles = S.projectiles; items = S.items; platforms = S.platforms; stageForm = S.stageForm;
   matchFrames = S.matchFrames; frame = S.frame; slowmo = S.slowmo; countdown = S.countdown; matchState = S.matchState; suddenDeathOn = S.suddenDeathOn; suddenDeathMsgT = S.suddenDeathMsgT; itemLastF = S.itemLastF;
+  if (S.rules) rules = S.rules; winSide = S.winSide === undefined ? null : S.winSide;   // M4-DET-03c
   S.cpuRng.forEach((v, i) => { cpuRng[i].s = v; }); itemRng.s = S.itemRng;
   Object.assign(training, S.training); S.inState.forEach((o, i) => Object.assign(inState[i], o));
   touch.attackQueued = S.touchQ[0]; touch.specialQueued = S.touchQ[1];
@@ -200,6 +201,7 @@ function snapshotRing() {   // M4-DET-03b (exact name)
   for (let j = 0; j < cpuRng.length; j++) S.cpuRng[j] = cpuRng[j].s;
   S.itemRng = itemRng.s;
   S.touchA = touch.attackQueued; S.touchB = touch.specialQueued;
+  S.rules = rules; S.winSide = winSide; S.solo = solo ? copyInto(S.solo && typeof S.solo === 'object' ? S.solo : {}, solo.S) : null;   // M4-DET-03c: the sim replaces rules, never changes it in place; solo.S is copied
   return i;
 }
 function restoreFrom(i) {   // M4-DET-03b (exact name)
@@ -215,6 +217,7 @@ function restoreFrom(i) {   // M4-DET-03b (exact name)
   for (let j = 0; j < cpuRng.length; j++) cpuRng[j].s = S.cpuRng[j];
   itemRng.s = S.itemRng;
   touch.attackQueued = S.touchA; touch.specialQueued = S.touchB;
+  rules = S.rules || rules; winSide = S.winSide === undefined ? null : S.winSide; if (solo && S.solo) copyInto(solo.S, S.solo);   // M4-DET-03c
   simEvents = []; hitEvents.length = 0;
 }
 function restartMatch() {
@@ -245,11 +248,3 @@ let accumulator = 0;
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
 const step = 1000 / 60;
 let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
-function padTestText() {   // M3-UI-08a (exact name): per connected pad, the game action of each pressed button, the stick and the C-stick
-  const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? Array.from(navigator.getGamepads() || []) : [], M = activePadMap(), out = [];
-  pads.forEach((gp, i) => { if (!gp) return;
-    const acts = [], ax = gp.axes || [], f = v => (+(v || 0)).toFixed(2);
-    (gp.buttons || []).forEach((b, j) => { const v = b ? Math.max(b.value || 0, b.pressed ? 1 : 0) : 0; if (j === 6 || j === 7) { if (v > 0.3) acts.push('shield'); return; } if (v < 0.5) return; acts.push(PAD_BIND_ACTIONS.find(a => (M[a] || []).includes(j)) || 'b' + j); });
-    out.push('Pad ' + (i + 1) + ': ' + (acts.length ? [...new Set(acts)].join(' ') : '-') + ' | stick ' + f(ax[0]) + ' ' + f(ax[1]) + ' | C ' + f(ax[2]) + ' ' + f(ax[3])); });
-  return out.length ? out.join(' / ') : 'No pad';
-}
