@@ -177,7 +177,7 @@ function drawMarker(p) {   // M3-ENG-04: whose fighter this is: its slot's shape
 function unseen(p) { return gameMode === 'versus' && matchState === 'playing' && !picture && hasSpecial(rules, 'invisible') && !(p.hitstop > 0) && !(p.hitstun > 0) && !(p.action && p.action.type === 'respawn'); }   // M3-MODE-07 (exact name)
 function drawStick(p) {   // M2-ITM-14: another size is drawn about the feet
   if (unseen(p)) { const k = matchFrames % 120; if (k >= 14) return; ctx.save(); ctx.globalAlpha = 0.3 * Math.sin(Math.PI * (k + 1) / 15); const keep = silhouette; silhouette = '#ffffff'; drawSized(p); silhouette = keep; ctx.restore(); return; }   // a faint outline every two seconds
-  drawSized(p);
+  const out = stranger(p) && !silhouette && !picture; if (out) silhouette = '#070816'; drawSized(p); if (out) silhouette = null;   // M3-UNL-01: only an outline until the match begins
 }
 function drawSized(p) {
   const k = p.s && p.s.scale; if (!k || k === 1) { drawBody(p); return; }
@@ -209,6 +209,7 @@ function drawBody(p) {
   if (wire) ; else if (look === 'scarf') { ribbonDraw(ctx, FL.a, 9, cl.scarf, cl.scarfShade, F.ink, silhouette); ribbonDraw(ctx, FL.b, 7.5, cl.scarf, cl.scarfShade, F.ink, silhouette); }
   else if (look === 'cape') { ribbonDraw(ctx, FL.a, 26, cl.cape, cl.capeShade, F.ink, silhouette); }
   else if (look === 'horns') { ribbonDraw(ctx, FL.a, 17, cl.hide, cl.hideShade, F.ink, silhouette); }
+  else if (look === 'coat') { ribbonDraw(ctx, FL.a, 19, cl.coat, cl.coatShade, F.ink, silhouette); }
   else if (look === 'ball') { ribbonDraw(ctx, FL.a, 4.6, cl.band, cl.bandShade, F.ink, silhouette); }
   else if (look === 'round') { ribbonDraw(ctx, FL.a, 5.6, cl.band, cl.bandShade, F.ink, silhouette); ribbonDraw(ctx, FL.b, 5, cl.band, cl.bandShade, F.ink, silhouette); }
   if (BB) ctx.translate(p.x + shakeX, BB.y - p.s.ball.y); else ctx.translate(p.x + shakeX, p.y + leg.drop);
@@ -219,9 +220,9 @@ function drawBody(p) {
   if (pivot) ctx.translate(0, -pivot);
   ctx.scale(p.facing, 1);
   ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  if ((alt.body || (lineup && lineup.teams && !solo && matchState !== 'menu')) && !silhouette) drawFighter(ctx, Object.assign({}, F, { sil: matchState === 'menu' ? p.color : sideColor(p), grow: 3.4 }));   // M2-COS-01: an alternate outfit keeps the player's colour as an outline; M3-ENG-04: in teams everybody wears the team's
-  figure(ctx, F);
+  ctx.lineJoin = 'round'; const hat = p.hat && !wire && look !== 'straw' ? p.hat : null;
+  if ((alt.body || (lineup && lineup.teams && !solo && matchState !== 'menu')) && !silhouette) { const G = Object.assign({}, F, { sil: matchState === 'menu' ? p.color : sideColor(p), grow: 3.4 }); drawFighter(ctx, G); if (hat) drawHat(ctx, hat, G); }   // M2-COS-01: an alternate outfit keeps the player's colour as an outline; M3-ENG-04: in teams everybody wears the team's
+  figure(ctx, F); if (hat) drawHat(ctx, hat, F);   // M2-COS-02
   if (joints) { drawLeg(leg.fH, leg.fK, col, joints); drawArm(shoulderY, arm.fS, arm.fE, col, joints); drawLeg(leg.nH, leg.nK, col, joints); drawArm(shoulderY, arm.nS, arm.nE, col, joints); }
   ctx.lineWidth = LW;
   if (p.zap && p.hitstop > 0 && p.hitstun > 0 && Math.floor(p.hitstop / 2) % 2 === 0) {   // M1-ART-02b: electric skeleton flicker (Melee)

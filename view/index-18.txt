@@ -1,3 +1,26 @@
+const ySel = { who: null, where: null, kept: false, id: null, note: '' };   // the filters, the chosen replay, a line of news
+function pickReplay(id) { ySel.id = id; ySel.note = ''; if (screen === 'replays') refreshScreen(); }
+function shownReplays() { return replayList(shelfOf || [], ySel); }
+function chosenReplay() { const L = shownReplays(); return L.find(R => R.id === ySel.id) || L[0] || null; }
+function replayTitle(R) { return replayWho(R, k => FIGHTERS[k].name); }
+function showReplays() {   // (exact name) refreshScreen's part for this screen
+  if (!shelfOf) readShelf(); const L = shownReplays(), R = chosenReplay(), T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, nm = k => FIGHTERS[k].name, now = Date.now(); T('y-who', 'Fighter: ' + (ySel.who ? nm(ySel.who) : 'All')); T('y-where', 'Stage: ' + (ySel.where ? STAGES[ySel.where].name : 'All')); T('y-kept', 'Show: ' + (ySel.kept ? 'saved' : 'all')); T('y-note', ySel.note);
+  T('y-none', !shelfOf ? 'Reading ...' : shelfOf.length ? 'Nothing here with these filters.' : 'No replays yet. The last 10 matches show up here by themselves.'); show('y-none', !L.length);
+  for (let i = 0; i < REPLAY_ROWS; i++) { const Q = L[i], e = $('y-' + i); show('y-' + i, !!Q); if (!Q) continue; T('y-t' + i, (Q.keep ? '\u2605 ' : '') + (Q.name || replayTitle(Q))); T('y-l' + i, replayClock(Q.len)); T('y-w' + i, (Q.name ? replayTitle(Q) + ', ' : '') + (Q.mode === 'versus' ? '' : SOLO_MODES[Q.mode].name + ', ') + STAGES[Q.stage].name + ', ' + replayDay(Q.at, now)); if (e && e.classList) e.classList.toggle('cur', Q === R); }
+  show('y-side', !!R); if (!R) return; for (let i = 0; i < 4; i++) { const w = R.who[i]; show('y-f' + i, !!w); if (w) fighterPic('y-f' + i, w.f, w.alt, w.id, true); }
+  const W = R.who.filter(w => R.won.includes(w.id)); T('y-info', W.length ? W.map(w => nm(w.f)).join(' and ') + (W.length > 1 ? ' win' : ' wins') : R.mode === 'versus' ? '' : SOLO_MODES[R.mode].name); T('y-keep', R.keep ? '\u2605 Saved' : 'Save');
+}
+function shareReplay(R) {   // (exact name) a file: through the phone's share sheet, or as a download
+  const name = 'stick-melee-' + R.who.map(w => w.f).join('-') + '-' + new Date(R.at).toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.json', text = replayFile(R), file = typeof File === 'function' ? new File([text], name, { type: 'application/json' }) : null;
+  if (isTouch && file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Stick Melee: ' + replayTitle(R) }).catch(() => {}); return; }
+  const url = URL.createObjectURL(file || new Blob([text], { type: 'application/json' })), a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); ySel.note = 'Saved as ' + name;
+}
+function takeReplay(text) {   // (exact name) a file somebody sent
+  const R = readReplay(text, { fighters: FIGHTER_KEYS, stages: Object.keys(STAGES), modes: Object.keys(SOLO_MODES), items: Object.keys(ITEM_FREQ) }); if (!R) { ySel.note = 'This is not a replay this version can play.'; refreshScreen(); return false; }
+  shelfOf = (shelfOf || []).filter(q => q.id !== R.id).concat(R); vault.put(R); Object.assign(ySel, { who: null, where: null, kept: false }); pickReplay(R.id); ySel.note = 'Added.'; refreshScreen(); return true;
+}
+bindTap('m-replays', () => { ySel.note = ''; openScreen('replays'); }); bindTap('y-back', () => openScreen(null)); bindTap('y-who', () => { ySel.who = cycle([null, ...FIGHTER_KEYS], ySel.who); refreshScreen(); }); bindTap('y-where', () => { ySel.where = cycle([null, ...STAGE_KEYS], ySel.where); refreshScreen(); }); bindTap('y-kept', () => { ySel.kept = !ySel.kept; refreshScreen(); });
+for (let i = 0; i < REPLAY_ROWS; i++) bindTap('y-' + i, () => { const R = shownReplays()[i]; if (!R) return; if (ySel.id === R.id) playReplay(R); else pickReplay(R.id); });   // the first tap chooses, the second one plays
 const withReplay = f => () => { const R = chosenReplay(); if (R) f(R); if (screen === 'replays') refreshScreen(); };
 bindTap('y-play', withReplay(R => playReplay(R))); bindTap('y-keep', withReplay(R => { R.keep = !R.keep; ySel.id = R.id; vault.put(R); })); bindTap('y-share', withReplay(shareReplay)); bindTap('y-del', withReplay(R => { if (typeof confirm === 'function' && !confirm('Delete this replay?')) return; shelfOf = shelfOf.filter(q => q !== R); vault.del(R.id); if (lastReel === R) lastReel = null; ySel.id = null; }));
 bindTap('y-name', withReplay(R => { const t = typeof prompt === 'function' ? prompt('A name for this replay', R.name || replayTitle(R)) : null; if (t === null) return; R.name = t.replace(/\s+/g, ' ').trim().slice(0, 40); R.keep = true; vault.put(R); }));
@@ -31,7 +54,7 @@ const cupEdit = f => () => { f(cupSet.who[cupSet.sel], cupSet.sel); saveCup(); r
 bindTap('m-cup', () => { cupSet.seen = null; openScreen('cup'); }); bindTap('u-back', stopThen(() => openScreen(null))); bindTap('u-less', cupEdit(() => { cupSet.n = Math.max(CUP_MIN, cupSet.n - 1); })); bindTap('u-more', cupEdit(() => { cupSet.n = Math.min(CUP_MAX, cupSet.n + 1); })); bindTap('u-count', cupEdit(() => { cupSet.n = [4, 8, 16, 32].find(n => n > cupSet.n) || 4; }));
 bindTap('u-kind', cupEdit(() => { cupSet.kind = cycle(Object.keys(CUP_KINDS), cupSet.kind); })); bindTap('u-best', cupEdit(() => { cupSet.best = cycle(CUP_BEST, cupSet.best); })); bindTap('u-rules', cupEdit(() => { cupSet.rules = cycle(Object.keys(RULES_OF_CUP), cupSet.rules); })); bindTap('u-fill', cupEdit(() => fillCup(true)));
 for (let i = 0; i < CUP_MAX; i++) bindTap('u-e' + i, () => { cupSet.sel = i; refreshScreen(); });
-bindTap('u-f', cupEdit(w => { w.f = cycle(FIGHTER_KEYS, w.f); })); bindTap('u-o', cupEdit(w => { w.alt = (w.alt + 1) % 6; })); bindTap('u-lv', cupEdit(w => { w.lv = w.lv % 10 + 1; }));
+bindTap('u-f', cupEdit(w => { w.f = cycle(openKeys(), w.f); })); bindTap('u-o', cupEdit(w => { w.alt = (w.alt + 1) % 6; })); bindTap('u-lv', cupEdit(w => { w.lv = w.lv % 10 + 1; }));
 bindTap('u-ctl', cupEdit((w, i) => { if (w.cpu) { w.cpu = false; w.name = 'Player ' + (cupSet.who.slice(0, cupSet.n).filter(q => !q.cpu).length); } else cupSet.who[i] = Object.assign(cupCpu(i), { f: w.f, alt: w.alt }); }));
 bindTap('u-name', cupEdit(w => { const t = typeof prompt === 'function' ? prompt('Name', w.name) : null; if (t && t.trim()) w.name = t.replace(/[^\p{L}\p{N} .'!?+-]/gu, '').trim().slice(0, 16) || w.name; }));
 bindTap('u-go', () => { startCup(); cupSet.seen = null; refreshScreen(); }); bindTap('u-new', () => { cup = null; saveCup(); refreshScreen(); }); bindTap('u-quit', stopThen(() => { if (typeof confirm === 'function' && !confirm('Give up this tournament?')) return; cup = null; saveCup(); }));

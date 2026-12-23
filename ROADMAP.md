@@ -1738,7 +1738,7 @@ spec: Weight 70. 5 air jumps (each lower), floaty, slow fall, slow air speed. Lo
 done when: the general list plus: a copy test against each fighter's neutral-B (13 + 3 fighters, Mimic copying Mimic gives nothing); a ≥ 30 damage hit removes the copy; stone super armor test (24 damage doesn't interrupt it, 26 does).
 
 ### M2-FTR-ECHO Echo (secret: Stick clone, Dr. Mario style)
-status: TODO
+status: DONE b73ff24 ([MANUAL] owner session 2026-12-22, second part: src/fighters/echo.js, `extends: 'stick'`, section 455 compares him with Stick field by field; opened by 20 matches as Stick and a won challenge; the way through Classic comes with M3-MODE-01)
 area: fighter   deps: M2-FTR-STICK, M3-UNL-01   size: L
 why: Owner decision 8: a secret unlockable clone.
 spec: `extends: 'stick'` with: stronger smashes (+15% kbg), stronger fair and bair, slower air speed (−10%), worse recovery (up-B rises 70% as high), a different neutral-B (a bouncing pill-like projectile). Look: Stick's round head with a head mirror (a small circle at the forehead) and a long coat line.
@@ -2007,7 +2007,7 @@ spec: Each fighter has 6 alts: a body colour, a line colour, and an accessory co
 done when: browser-check: each alt renders and is distinguishable from the others (pixel diff > 10%); two players with the same fighter can't pick the same alt in a match (the second one gets the next free alt).
 
 ### M2-COS-02 Unlockable cosmetics
-status: TODO
+status: TODO (nine hats for every fighter DONE b73ff24, [MANUAL] owner session 2026-12-22, second part: src/render/hats.js, section 456; left: trail colours, hats that belong to one fighter)
 area: art   deps: M2-COS-01, M3-UNL-01   size: M
 why: Owner decision 8: cosmetics unlock through play.
 spec: Per fighter: 2 hats/headgear and 1 trail colour set unlockable (examples: a crown, a bandana, a halo; trails gold, ice, shadow). Cosmetic only (no hitbox changes).
@@ -2108,7 +2108,7 @@ spec: Inhales and copies at level ≥ 5, uses the copied ability as its main pro
 done when: the shared list plus: copies an ability in ≥ 60% of matches at level 9.
 
 ### M2-CPU-ECHO Echo CPU
-status: TODO
+status: DONE b73ff24 ([MANUAL] owner session 2026-12-22, second part: section 399, the shared list)
 area: cpu   deps: M2-FTR-ECHO, M2-CPU-STICK   size: S
 spec: Stick's CPU with more smash usage and a lower recovery threshold.
 done when: the shared list.
@@ -2409,7 +2409,7 @@ done when (each): the event is clearable with the reviewer's scripted run, and t
 ## M3 unlocks, saves, records
 
 ### M3-UNL-01 Unlock system and table
-status: TODO
+status: DONE b73ff24 ([MANUAL] owner session 2026-12-22, second part: src/data/unlocks.js, Records > Unlocks, the challenge, "Open everything" in the settings, section 456; the conditions that need Classic come with M3-MODE-01, Glitch's row with M2-FTR-GLITCH)
 area: save   deps: M3-SAVE-01   size: M
 why: Owner decision 8: cosmetics and the 2 secret fighters unlock through play; "Unlock all" exists; legal stages and the 14 non-secret fighters are open from the start.
 spec: A data table of unlocks: `{ id, kind: 'fighter'|'cosmetic'|'event'|'stage', condition, reward }`. Conditions are counters in the save (matches played per fighter, Classic clears per fighter and difficulty, Target Test clears, Home-Run distance, Multi-Man records, event clears, KOs, total play time). When a condition is met, the reward unlocks at the end of the match with a "New challenger" fight for secret fighters (Melee style: you fight Echo/Glitch, and they unlock only if you win; retry is available in the Collection screen). "Unlock all" in Settings → Data unlocks everything and marks it (no achievements tracking difference).

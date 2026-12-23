@@ -13,10 +13,11 @@ function course(name, w, [x0, x1, y0, y1], bodies, plats, targets) {
     blast: [(left + x0 - room - cx) / K, (left + x1 + room - cx) / K, (y1 + room) / K, (y0 - room) / K], camera: { x: left + x0 - 140, y: 612 - y1 - 150, w: x1 - x0 + 280, h: y1 - y0 + 300 } };
 }
 // Stick: a bit of everything: platforms, a shaft to wall jump out of, a chamber you drop into through its lid.
-STAGES.targets_stick = course('Course: Stick', 320, [-300, 930, -230, 480],
+const stickCourse = [320, [-300, 930, -230, 480],
   [block(460, 120, 36, 350), block(640, 300, 36, 530), block(460, -230, 216), block(700, 330, 230), block(730, 130, 24, 290), block(906, 130, 24, 290), block(730, -120, 200)],
   [soft(130, 180, 130), soft(754, 130, 152), soft(-290, 230, 110)],
-  [[270, 70], [40, 290], [195, 340], [568, -170], [606, 150], [812, 420], [830, -60], [-140, 130], [-235, 330], [520, 430]]);
+  [[270, 70], [40, 290], [195, 340], [568, -170], [606, 150], [812, 420], [830, -60], [-140, 130], [-235, 330], [520, 430]]];
+STAGES.targets_stick = course('Course: Stick', ...stickCourse);
 // Brick: heavy steps down, and three tough targets that want a real swing.
 STAGES.targets_brick = course('Course: Brick', 300, [0, 1124, -700, 240],
   [block(380, -140, 220), block(690, -300, 200), block(660, -60, 240), block(920, -60, 24, 500), block(1100, 60, 24, 800), block(560, -700, 564)],
@@ -44,6 +45,9 @@ STAGES.targets_ogre = course('Course: Ogre', 340, [-120, 1560, -460, 460],
   [block(460, 110, 260), block(840, 220, 220), block(1060, -420, 460), block(1520, 200, 40, 660)],
   [soft(1120, -270, 90), soft(1370, -150, 90), soft(1120, 0, 90)],
   [[210, 60], [-84, 50], [60, 250], [670, 160, 24], [590, 300], [1010, 270, 24], [940, 420], [1280, 90], [1410, -60], [1476, -374, 24]]);
+// Echo: Stick's course in the mirror.
+function mirrorCourse([w, [x0, x1, y0, y1], bodies, plats, targets]) { const flip = q => Object.assign({}, q, { dx: w - q.dx - q.w }); return [w, [w - x1, w - x0, y0, y1], bodies.map(flip), plats.map(flip), targets.map(([x, ...r]) => [w - x, ...r])]; }
+STAGES.targets_echo = course('Course: Echo', ...mirrorCourse(stickCourse));
 const clock = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
 export const TARGETS_MODE = {
   name: 'Target Test', words: 'Ten targets against the clock, on a course built for the fighter', plates: 1, stage: f => (STAGES['targets_' + f] ? 'targets_' + f : 'targets_stick'), more: 'low', show: clock,
