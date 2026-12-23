@@ -1,3 +1,29 @@
+function restartMatch() {
+  resetFollow();
+  matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
+  cpuRng = players.map(() => mulberry32(newSeed()));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)
+  players.forEach((p, i) => { const f = p.fighter, alt = p.alt, hat = p.hat; for (const k of Object.keys(p)) delete p[k]; Object.assign(p, JSON.parse(PLAYER_INIT[i])); if (alt) p.alt = alt; if (hat) p.hat = hat; setFighter(p, f); });
+  shake = 0;
+  players.forEach(p => { p.staleQueue = []; p.stocks = rules.mode === 'time' ? 1 : rules.stocks; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });
+  resetPositions(); if (lineup) players.forEach(p => { p.facing = p.x < platforms[0].x + platforms[0].w / 2 ? 1 : -1; });
+  particles = [];
+  effects = [];
+  blood = []; decals = [];
+  screenFlash = 0; slowmo = 0;
+  players.forEach(p => { p.action = null; endLedge(p); p.grabInfo = null; p.shieldHP = SHIELD_MAX; p.trail = []; p.intangible = 0; p.twinkle = 0; });
+  players.forEach(p => { p.stats = { kos: 0, falls: 0, sds: 0, dealt: 0, taken: 0, lcTry: 0, lcOk: 0, techTry: 0, techOk: 0, moves: {} }; p.tally = newTally(); p.lastHitBy = -1; p.creditT = 0; p.groundT = 0; });   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
+  matchState = "playing";
+  suddenDeathOn = false; winSide = null;
+  suddenDeathMsgT = 0;
+  players.forEach(specialStart);
+  if (solo) { solo.S = {}; solo.best = false; solo.M.start(solo.S, soloApi); }
+}
+
+let lastTime = 0;
+let goShown = true;
+let accumulator = 0;
+// M2-ENG-01al: MAX_STEPS_PER_FRAME lives in src/data/const.js
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
 const step = 1000 / 60;
 let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
 function padTestText() {   // M3-UI-08a (exact name): per connected pad, the game action of each pressed button, the stick and the C-stick
@@ -222,29 +248,3 @@ function openMenu() {
   show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
 }
 // Training: put both players back at spawn, 0%, with no action, grab, attack or shield in progress.
-function trainingReset() {
-  players.forEach(p => { p.action = null; p.grabInfo = null; p.pending = null; p.helpless = false; p.shielding = false; p.shieldHP = 60;
-    p.intangible = 0; p.invincible = 0; p.hitstop = 0; p.attackType = null; p.heavy = false; p.chargeMult = 1; p.jumpsquat = 0; });
-  resetPositions();
-  players.forEach(p => { p.onGround = true; p.wasGround = true; p.landT = 0; p.lcancelT = 0; p.techT = 0; });   // reset from the air: actionable on the next frame
-  training.combo = 0; training.comboDmg = 0; training.adv = null;
-}
-let trainingStates = [null, null];   // M3-REP-05a (exact name): 2 training savestate slots (snapshot() objects)
-// M2-ENG-01al: SAVESTATE_KEYS lives in src/data/training.js
-function saveState(slot) {   // M3-REP-05a (exact name)
-  if (gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
-  trainingStates[slot] = snapshot(); return true;
-}
-function loadState(slot) {   // M3-REP-05a (exact name): the training options and the pause state stay as they are
-  const S = trainingStates[slot];
-  if (!S || gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
-  const ms = matchState, keep = { cpuMode: training.cpuMode, speed: training.speed, tech: training.tech, di: training.di, oos: training.oos, recover: training.recover };
-  restore(S); matchState = ms; Object.assign(training, keep); training.speedAcc = 0; return true;
-}
-function stepFrame() {   // M3-REP-05c (exact name): training frame advance: exactly one sim update while paused
-  if (gameMode !== 'training' || matchState !== 'paused') return false;
-  const sp = training.speed; training.speed = 1; matchState = 'playing';
-  update();
-  training.speed = sp; if (matchState === 'playing') matchState = 'paused';
-  show('pause', false); return true;   // the match stays paused; the menu hides so the step can be seen (Escape / the pause button resume)
-}

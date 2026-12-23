@@ -1,3 +1,44 @@
+function refreshScreen() {
+  if (!screen) { if (matchState === 'menu') refreshMenu(); return; } const S = settings, T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, mark = (id, c, on) => { const e = $(id); if (e && e.classList) e.classList[on ? 'add' : 'remove'](c); }, R = matchRules();
+  if (screen === 'setup') {
+    T('s-rules', 'Rules: ' + ruleName(R)); T('s-teams', 'Teams: ' + (S.teams ? 'On' : 'Off')); T('s-ff', 'Friendly fire: ' + (S.ff ? 'On' : 'Off')); show('s-ff', !!S.teams); T('s-stage', 'Stage: ' + (S.rndStage ? 'Random' : (STAGES[S.stage] || STAGES.battlefield).name));
+    for (let n = 1; n <= MAX_SLOTS; n++) {
+      const q = slotInfo(S, n), on = q.ctl !== 'off', e = $('s-slot' + n), col = S.teams ? TEAMS[q.team].color : SLOT_COLORS[n - 1]; if (e && e.style && e.style.setProperty) e.style.setProperty('--c', tint(col, 0.25)); mark('s-slot' + n, 'on', seatSel === n); mark('s-slot' + n, 'off', !on);
+      T('s-c' + n, { human: 'P' + n, cpu: 'CPU ' + n, off: 'Add' }[q.ctl]); T('s-n' + n, !on ? '' : q.rnd ? 'Random' : FIGHTERS[q.f].name); T('s-o' + n, 'Outfit ' + (q.alt + 1)); T('s-l' + n, 'Lv ' + q.lv); T('s-h' + n, 'HC ' + q.hc); show('s-h' + n, on && R.handicap !== 'off'); T('s-t' + n, TEAMS[q.team].name); show('s-o' + n, on && !q.rnd); show('s-l' + n, q.ctl === 'cpu'); show('s-t' + n, on && !!S.teams);
+      fighterPic('s-d' + n, !on ? '+' : q.rnd ? '?' : q.f, q.alt, n - 1);
+    }
+    { const q = slotInfo(S, seatSel), now = q.ctl === 'off' ? null : q.rnd ? 'random' : q.f; FIGHTER_KEYS.concat('random').forEach(k => { show('s-f-' + k, isOpen(k)); fighterPic('s-i-' + k, k === 'random' ? '?' : k, 0, seatSel - 1, true); mark('s-f-' + k, 'cur', k === now); }); }   // the tiles wear the colour of the slot that picks
+  } else if (screen === 'stages') {
+    const legal = ruleName(R) === 'Competitive', L = randomStages(S, openStages(), legal); T('g-hazards', 'Hazards: ' + (S.hazards ? 'On' : 'Off')); T('g-list', listEdit ? 'Done' : 'Random picks'); T('g-note', listEdit ? 'Tap the stages Random may pick.' : legal ? 'Competitive: Random picks one of the six legal stages (star).' : 'Star = legal in Competitive.');
+    STAGE_KEYS.forEach(k => { show('g-' + k, isOpen(k)); mark('g-' + k, 'cur', !listEdit && !S.rndStage && (S.stage || 'battlefield') === k); mark('g-' + k, 'out', listEdit && !L.includes(k)); show('g-on-' + k, listEdit && L.includes(k)); }); mark('g-random', 'cur', S.rndStage === true); fighterPic('g-i-random', '?', 0, 1);
+  } else if (screen === 'rules') {
+    const k = presetOf(R), own = S.ruleSets || [], mine = own.findIndex(q => sameRules(q.set, R)); Object.keys(RULE_PRESETS).forEach(q => mark('r-set-' + q, 'cur', q === k));
+    for (let i = 0; i < RULE_SETS_MAX; i++) { show('r-own' + (i + 1), i < own.length); if (own[i]) T('r-own' + (i + 1), own[i].name); mark('r-own' + (i + 1), 'cur', i === mine); }
+    RULE_ROWS.forEach(([q, , f]) => { T('r-v-' + q, f(R[q])); mark('r-' + q, 'mute', (q === 'stocks' && R.mode === 'time') || (q === 'hp' && R.mode !== 'stamina') || (q === 'sd' && R.mode !== 'time') || (q === 'ledges' && (R.mode === 'time' || !R.time)) || (q === 'sudden' && !R.time)); });
+    const off = R.without ? R.without.split(',').length : 0; T('r-v-items', itemWord(R.items) + (R.items !== 'off' && off ? ', ' + (DROPS.length - off) + ' of ' + DROPS.length : '')); T('r-v-hazards', R.hazards ? 'On' : 'Off');
+    show('r-save', !k && mine < 0 && own.length < RULE_SETS_MAX); show('r-forget', mine >= 0); T('r-note', ruleName(R) + ': ' + ruleWords(R));
+  } else if (screen === 'itemlist') {
+    const off = R.without.split(','); T('i-freq', 'How often: ' + itemWord(R.items)); DROPS.forEach(k => { mark('i-' + k, 'out', off.includes(k)); itemPic(k); });
+  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv();
+  else if (screen === 'solo') {
+    FIGHTER_KEYS.forEach(k => { show('q-f-' + k, isOpen(k)); fighterPic('q-i-' + k, k, k === S.p1 ? S.alt1 || 0 : 0, 0, true); mark('q-f-' + k, 'cur', k === S.p1); }); for (const k of Object.keys(SOLO_MODES)) { const v = (saveData.solo[k] || {})[S.p1]; T('q-r-' + k, v === undefined ? 'No record yet' : 'Record: ' + SOLO_MODES[k].show(v)); }
+    T('q-r-events', EVENTS.filter((e, i) => eventDone(i, saveData.solo)).length + ' of ' + EVENTS.length + ' done');
+    { const P = plusOpen(), D = P ? saveData.advp : saveData.adv; T('q-r-adventure', (P ? 'Adventure+: ' : '') + advMap(P).filter(q => D[q.id]).length + ' of ' + advMap(P).length + ' won'); }
+  } else if (screen === 'settings') {   // M3-UI-02: the m- buttons were set by refreshMenu, the n- ones show what their twins on the Keys screen show
+    refreshMenu(); refreshControls(); SETTING_TABS.forEach(([k]) => { show('n-list-' + k, k === settingTab); mark('n-tab-' + k, 'cur', k === settingTab); }); ['paddz', 'shieldT', 'chargeT', 'autoLC', 'quality', 'say'].forEach(k => T('n-' + k, $('c-' + k).textContent));
+    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings'); T('n-open', saveData.openAll ? 'Everything is open' : 'Open everything'); showApp();
+  } else if (screen === 'records') {   // M3-STAT-01, M3-STAT-03
+    const D = saveData, f = recordOf, nm = k => FIGHTERS[k].name, H = (id, title, rows, none) => { const e = $(id); if (e) e.innerHTML = `<h3>${title}</h3>` + (rows.length ? rows.map(([l, v]) => (v === undefined ? `<h3>${l}</h3>` : `<span>${l}</span><b>${v}</b>`)).join('') : `<span class="none">${none}</span>`); }, played = f === 'all' ? stageRows(D, STAGE_KEYS).map(([k, n]) => [STAGES[k].name, n + (n === 1 ? ' match' : ' matches')]) : [];
+    ['all', ...FIGHTER_KEYS].forEach(k => mark('h-f-' + k, 'cur', k === f)); FIGHTER_KEYS.forEach(k => { show('h-f-' + k, isOpen(k)); fighterPic('h-i-' + k, k, 0, 0, true); }); { const n = UNLOCKS.filter(u => isOpen(u.id)).length; T('h-unlocks', challenger() ? 'Somebody is waiting!' : `Unlocks ${n} / ${UNLOCKS.length}`); }
+    H('h-stats', f === 'all' ? 'All fighters' : nm(f), recordRows(D, f, FIGHTER_KEYS, m => (f !== 'all' && FIGHTERS[f].info && FIGHTERS[f].info.moves[m]) || MOVE_NAMES[m] || m).map(([l, v]) => [l, FIGHTERS[v] ? nm(v) : v]));
+    H('h-solo', 'Solo', Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event).map(k => { const A = D.solo[k] || {}, L = f === 'all' ? Object.keys(A) : f in A ? [f] : [], top = L.reduce((q, x) => (q === null || betterScore(SOLO_MODES[k], A[x], A[q]) ? x : q), null); return [SOLO_MODES[k].name, top === null ? '-' : SOLO_MODES[k].show(A[top]) + (f === 'all' ? ' (' + nm(top) + ')' : '')]; }).concat([['Events', EVENTS.filter((e, i) => eventDone(i, D.solo)).length + ' of ' + EVENTS.length]]));
+    H('h-vs', f === 'all' ? 'Won and lost' : nm(f) + ' against', versusRows(D, f, FIGHTER_KEYS).map(([k, w, l]) => [nm(k), w + ' : ' + l]).concat(played.length ? [['Most played stages'], ...played] : []), 'No matches yet');
+  } else if (screen === 'replays') showReplays();
+  else if (screen === 'unlocks') showUnlocks();
+  else if (screen === 'cup') showCup();
+  else if (screen === 'events') EVENTS.forEach((e, i) => { const who = !e.needs || isOpen(e.needs), open = who && eventOpen(i, saveData.solo), done = eventDone(i, saveData.solo), all = Object.values(saveData.solo['ev' + (i + 1)] || {}); T('e-n' + i, open ? e.name : 'Locked'); T('e-w' + i, open ? e.words : who ? 'Finish the five before' : 'Somebody is missing'); T('e-r' + i, done ? e.show(Math.min(...all)) : ''); mark('e-' + i, 'out', !open); mark('e-' + i, 'cur', done); });
+}
+// The unlocks (M3-UNL-01, M2-COS-02): a tap on a hat puts it on or takes it off, a tap on somebody who is waiting starts the fight.
 function showUnlocks() {   // (exact name)
   const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, S = settings, on = S.hat && isOpen(S.hat) ? S.hat : null, wait = challenger(); let n = 0;
   UNLOCKS.forEach(u => { const q = unlockState(u, saveData, FIGHTER_KEYS), e = $('v-' + u.id), b = $('v-b-' + u.id), L = e && e.classList; if (q.open) n++; T('v-n-' + u.id, q.open || u.kind === 'hat' ? u.name + (on === u.id ? ' (on)' : '') : '???'); T('v-h-' + u.id, q.open ? (u.kind === 'hat' ? 'Tap to put it on or take it off' : FIGHTERS[u.id].desc) : wait === u.id ? 'Is waiting for you. Tap to fight!' : `${u.hint} (${u.any[0][1] === 'homerun' ? (q.have / 10).toFixed(0) + ' / ' + q.need / 10 + ' m' : q.have + ' / ' + q.need})`);
