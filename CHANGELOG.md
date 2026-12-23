@@ -1,3 +1,8 @@
+## 2026-12-23T18:05:00-06:00 [REVIEW] verify run, reviewed f327cd0
+- Health OK; tests 1195/1195 (todo 1/13). check.sh's full sim takes ~9 min in this environment, ran node tests/sim.js directly.
+- Verified M2-ENG-01s (ed4a07c): pure move to src/data/save.js; section 354 promoted, pass-order line dropped.
+- Rejected edits/rejected/20261223-232434-M2-STG-07d.md (and the earlier 222152 one): reviewer-side cause, section 407 (M2-STG-07c) test compared motion JSON exactly and broke on the new `swap` key; test fixed, implementer should resubmit unchanged.
+- Moved M3-REP-05f (item 248) from the Backlog to Lucas (anchors once, TODO-FAIL); [READY] left: 9. Nothing else for the spec run.
 ## 2026-12-23T17:45:00-06:00 [MANUAL] The balance pass: every pair measured (Claude, at the owner's request)
 - M2-BAL-01: GDD.md "The roster in numbers" has weight, speeds and jump heights of all 16, written by `tools/balance.js table --write`; section 482 fails when a kit says something else.
 - M2-BAL-02: `tests/ko-table.json`, the percentage at which forward and up smash take a stock, for all 256 pairs (level 9 CPU that comes back, 40 seconds on two cores). Median of the forward smashes, least and most: see GDD.md. Brick's took Ogre at 43 %: knockback growth 100 -> 94.

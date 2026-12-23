@@ -9467,7 +9467,7 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
 }
 {
   const R = dataMoveL('src/data/save.js', ['SAVE_KEYS', 'SETTINGS_DEFAULTS', 'SAVE_STATS', 'PROFILE_MAX'], '097994ae9b2a9c94');
-  todo('M2-ENG-01s: SAVE_KEYS, SETTINGS_DEFAULTS, SAVE_STATS and PROFILE_MAX live in src/data/save.js, imported on one line, declared nowhere in index.html (`const settings = ` and sanitizeSettings stay); the data is unchanged (golden 097994ae9b2a9c94); a 600-update CPU match stays finite',
+  check('M2-ENG-01s: SAVE_KEYS, SETTINGS_DEFAULTS, SAVE_STATS and PROFILE_MAX live in src/data/save.js, imported on one line, declared nowhere in index.html (`const settings = ` and sanitizeSettings stay); the data is unchanged (golden 097994ae9b2a9c94); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^const settings = Object\.assign\(\{\}, SETTINGS_DEFAULTS\);/m.test(html) && /^function sanitizeSettings\(/m.test(html), JSON.stringify(R));
 }
 {
@@ -10559,7 +10559,7 @@ function hitsOf(f, mv, o = {}) {
 {
   const R = tryVal(() => {
     const out = {}, tt = (extra = {}) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'stick', p2: 'stick', stage: 'traintop' }, extra) }); g.setCpu(false); return g; };
-    const D = boot(1280, 720, { noStart: true }).opt('STAGES').traintop; out.mot = D && JSON.stringify((D.bodies || []).map(b => b.motion || null));
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES').traintop; out.mot = D && JSON.stringify((D.bodies || []).map(b => { if (!b.motion) return null; const m = Object.assign({}, b.motion); delete m.swap; return m; }));   // M2-STG-07d adds motion.swap
     { const g = tt(); let err = 0, top = -1e9, low = 1e9; const x0 = g.platforms()[0].x, t0 = g.platforms()[3] ? g.platforms()[3].x : null;
       for (let i = 0; i < 1500; i++) { g.update(); const pl = g.platforms(), mf = g.opt('matchFrames'), w = f => Math.sin(2 * Math.PI * f / 1500);
         err = Math.max(err, Math.min(...[mf, mf - 1].map(f => Math.abs(pl[1].x - (230 + 40 * w(f))) + Math.abs(pl[2].x - (1070 - 40 * w(f))))));
