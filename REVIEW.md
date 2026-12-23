@@ -1,5 +1,5 @@
 # Stick Melee Review
-Reviewed commit: 7f302bd   Review time: 2026-12-23T15:20:00-06:00   Run: spec
+Reviewed commit: 4fe10b5   Review time: 2026-12-23T16:45:00-06:00   Run: verify
 Last spec run: 7f302bd
 Health: OK (REVIEWER=1 bash tools/check.sh at 7f302bd: "Safe to commit", index.html + src/ 10531 lines, no shrink)
 Tests: 1180/1180 passed at 7f302bd before promotion (todo 2/6); after this run's promotions 1182 checks, 10 new TODO lines (sections 471-480, all TODO-FAIL at 7f302bd)
@@ -906,6 +906,7 @@ How to write the SEARCH texts: every SEARCH text below is quoted exactly from in
 - Done when: section 472's `M2-ENG-01ak:` TODO line passes (golden 540e988abe5d805e for every stage at mf 0 / 3600 / 5400 / 9000 / 12600 / 14400 / 19800, through getPlatforms() and the module; Arena Shift through the rock change finite); sections 274 (STG-00a), 307 / 408 (Arena Shift forms), 379-380 / 407 / 411-412 (Train Top), 463 (Floating Isles) keep passing. G1, G2, G6; G3 reviewer browser check (the page loads its modules).
 ### 220 (Lucas). M2-ENG-01af: the move-tuning values join src/data/moves.js (ROADMAP M2-ENG-01, part af; spec text = Backlog 220 below; section 370)
 
+- Verify run 4fe10b5: VERIFIED. Resubmitted edit applied as 4b7b4f3; diff moves exactly the 6 constants (REACH, STEP_IN, JAB_END, SLIDE_HIT, KO_CREDIT_FRAMES/GROUND) verbatim into src/data/moves.js, one import line, 4 comment replacements, no test-only code; section 370 TODO passes (golden 4eb135d5bb54d818), tests 1182/1182 + promoted check. Promoted to check(); pass-order line dropped; ROADMAP part af noted DONE 4b7b4f3.
 - Verify run dd7b089: edits/rejected/20261223-213035-M2-ENG-01af.md rejected: malformed marker lines (must be exactly `<<<<<<< SEARCH`, `=======`, `>>>>>>> REPLACE` on their own lines; the file ended with a stray `>>>>>>>`). Implementer copied wrongly, not a spec fault; resubmit unchanged.
 - Lane: Lucas | After: none (independent: moves.js's last 2 lines, the REACH / STEP_IN (view/index-05.txt), JAB_END (view/index-02.txt), KO_CREDIT_FRAMES (view/index-06.txt) and SLIDE_HIT (view/index-09.txt) lines, the shared Math import line, which every part re-quotes unchanged; no other open item touches them)
 - Spec run 7f302bd: every SEARCH text re-checked (once each); section 359's guard now also accepts `// M2-ENG-01af: SLIDE_HIT lives in src/data/moves.js` (it required `const SLIDE_HIT =` in index.html and would have rejected this edit, as 01x's guard did to M2-ENG-01aq). The line above SLIDE_HIT is now `// M2-ENG-01aq: SPECIAL_COLOR lives in src/data/fx.js` (Backlog 220's Pitfall (a) still says `const SPECIAL_COLOR = ...`): it stays either way.

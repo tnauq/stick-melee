@@ -9780,7 +9780,7 @@ const CONST_AD = ['WORLD_W', 'WORLD_H', 'BLAST_TOP', 'gravity', 'maxFall', 'fast
 {
   const R = dataMoveL('src/data/moves.js', ['REACH', 'STEP_IN', 'JAB_END', 'SLIDE_HIT', 'KO_CREDIT_FRAMES', 'KO_CREDIT_GROUND'], '4eb135d5bb54d818');
   const stay = /^function hitCircle\(/m.test(html) && /^function creditHit\(/m.test(html) && /^let effects = /m.test(html) && /^function activeHitboxes\(/m.test(html);
-  todo('M2-ENG-01af: REACH, STEP_IN, JAB_END, SLIDE_HIT and KO_CREDIT_FRAMES / KO_CREDIT_GROUND are appended to src/data/moves.js (its tables stay), imported on a second import line from it, declared nowhere in index.html (hitCircle, creditHit, activeHitboxes, `let effects` stay); the data is unchanged (golden 4eb135d5bb54d818); a 600-update CPU match stays finite',
+  check('M2-ENG-01af: REACH, STEP_IN, JAB_END, SLIDE_HIT and KO_CREDIT_FRAMES / KO_CREDIT_GROUND are appended to src/data/moves.js (its tables stay), imported on a second import line from it, declared nowhere in index.html (hitCircle, creditHit, activeHitboxes, `let effects` stay); the data is unchanged (golden 4eb135d5bb54d818); a 600-update CPU match stays finite',
     dataMoveOk(R) && stay, JSON.stringify(Object.assign({ stay }, R)));
 }
 

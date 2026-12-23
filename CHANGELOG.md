@@ -1,3 +1,9 @@
+## 2026-12-23T16:45:00-06:00 [REVIEW] verify run, reviewed 4fe10b5
+- Health: OK, tests 1182/1182 (+1 promoted check for M2-ENG-01af).
+- VERIFIED M2-ENG-01af (4b7b4f3): constants moved verbatim, TODO passed, promoted to check(), pass-order line dropped.
+- Rejected edit 20261223-213035-M2-ENG-01af.md (malformed markers): implementer resubmitted, already applied; no spec fix needed.
+- No Backlog items moved (Lucas still has M2-ENG-01s; Benjamin has 07d/01ak); [READY] count 10.
+
 ## 2026-12-23T16:21:53-06:00 [IMPLEMENT] M2-ENG-01af
 - Moved REACH, STEP_IN, JAB_END, SLIDE_HIT, KO_CREDIT_FRAMES and KO_CREDIT_GROUND to src/data/moves.js with export
 - Added import below Math import in index.html
