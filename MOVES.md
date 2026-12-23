@@ -288,3 +288,27 @@ Diver: a long chain and an anchor. His grab is a chain: it reaches 140 units and
 | Side B | Chain lash | side + B | 3-5 x4 | 12-42 | 59 | - |
 | Up B | Spin climb | up + B | 2-4 x6 | 5-30 | 44 | - |
 | Down B | Anchor | down + B | - | - | 26 | - |
+
+## Mimic
+Chest: swallows people and does what they do. A swallowed neutral B goes with a hit of 30 % or more, or when it taunts.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Snap | A | 3 | 4-5 | 14 | - |
+| Jab 2 | Snap | A, A | 4 | 4-6 | 20 | - |
+| Forward tilt | Tongue | forward + A | 9 | 7-13 | 27 | - |
+| Up tilt | Lid up | up + A | 8 | 5-9 | 22 | - |
+| Down tilt | Lick the floor | down + A | 7 | 6-11 | 24 | - |
+| Dash attack | Head over heels | A while dashing | 7-10 | 8-21 | 41 | - |
+| Forward smash | Big bite | hold A / flick forward + A | 17 | 15-18 | 45 | - |
+| Up smash | Jack in the box | up, hold A | 15 | 10-17 | 40 | - |
+| Down smash | Rattle | down, hold A | 10-13 x2 | 8-19 | 43 | - |
+| Neutral air | Tumble | A in the air | 7-11 | 5-28 | 39 | 14 |
+| Forward air | Three bites | forward + A | 3-8 x3 | 7-26 | 40 | 15 |
+| Back air | Back corner | back + A | 13 | 7-12 | 28 | 14 |
+| Up air | Flap | up + A | 10 | 6-11 | 25 | 14 |
+| Down air | Corner drill | down + A | 2-5 x5 | 12-31 | 47 | 18 |
+| Neutral B | Swallow | B | 0 | 10-35 | 51 | - |
+| Side B | Skeleton key | side + B | 16-20 | 21-26 | 56 | - |
+| Up B | Treasure fall | up + B | 6-9 x2 | 7-72 | 80 | - |
+| Down B | Shut | down + B | - | - | 75 | - |

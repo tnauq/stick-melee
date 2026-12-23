@@ -1,5 +1,5 @@
 // The fighters' drawing: inked, tapered limbs over the same joints the sim uses (hitboxes come from the joints, so nothing here moves one).
-// Each look has its own silhouette: Stick = spiky mullet and headband, Brick = flat-top, spiked shoulder pad and slab fists, Zip = visor, fin and scarf, Volt = a jagged bolt of hair, a mask and lightning seams, Blade = swept fringe, circlet, collar and cape, Puff = a tied balloon with a sash, mittens and boots, Ogre = two horns, tusks, a mane, a hide over the shoulders and heavy boots, Echo = combed back hair, a round mirror on the forehead and a long coat, Slick = a cap with a long brim over a cloud of curls, a shirt tied around the hips and roller skates, Lancer = a helmet with a tall plume, a breastplate over a skirt of strips and a pole held in both hands; Golem (golem.js) = boulders with moss on the shoulders and a tiny head; Shade (shade.js) = a wide straw hat over a wrapped face and a cloak of straw; Hook (hook.js) = a round brass helmet with a window, lead boots, a hook for a hand.
+// Each look has its own silhouette: Stick = spiky mullet and headband, Brick = flat-top, spiked shoulder pad and slab fists, Zip = visor, fin and scarf, Volt = a jagged bolt of hair, a mask and lightning seams, Blade = swept fringe, circlet, collar and cape, Puff = a tied balloon with a sash, mittens and boots, Ogre = two horns, tusks, a mane, a hide over the shoulders and heavy boots, Echo = combed back hair, a round mirror on the forehead and a long coat, Slick = a cap with a long brim over a cloud of curls, a shirt tied around the hips and roller skates, Lancer = a helmet with a tall plume, a breastplate over a skirt of strips and a pole held in both hands; Golem (golem.js) = boulders with moss on the shoulders and a tiny head; Shade (shade.js) = a wide straw hat over a wrapped face and a cloak of straw; Hook (hook.js) = a round brass helmet with a window, lead boots, a hook for a hand; Mimic (mimic.js) = a treasure chest with eyes on the lid, teeth, a tongue and brass paws.
 // Everything is drawn in the fighter's own frame (facing right, hips at 0, 0); the caller sets position, lean and facing.
 // F = { look, head (radius), headY, shoulderY, nArm, fArm { ex, ey, hx, hy }, nLeg, fLeg { kx, ky, fx, fy }, col, far, dark, ink, rim, rimX, rimY, mood, t, cl (accessory colours, clothOf), sil (one flat colour), grow }
 import { ballEnd } from '../sim/kit.js';
@@ -7,14 +7,15 @@ import { drawPixel, drawPixelHead } from './glitch.js';
 import { drawRock, drawRockHead } from './golem.js';
 import { drawKasa, drawKasaHead } from './shade.js';
 import { drawDive, drawDiveHead } from './hook.js';
+import { drawChest, drawChestHead } from './mimic.js';
 import { fiSil, fiLimb, fiPoly, fiInked, fiPart, fiEyes, fiMouth } from './ink.js';
-export const INK = '#0b0e22', CLOTH = { band: '#fff3d6', bandShade: '#d9b88c', scarf: '#ffd23f', scarfShade: '#d08a1e', steel: '#c9d2e8', steelShade: '#77809f', volt: '#f6ff7a', voltShade: '#a9b51f', cape: '#7a4de0', capeShade: '#4a2a9c', gold: '#ffcf5a', goldShade: '#b97f1e', hide: '#9a6238', hideShade: '#5f3a1f', horn: '#f6ead0', hornShade: '#bfa374', coat: '#f1f4ff', coatShade: '#a7b1d6', cap: '#ff7a45', capShade: '#b8431f', plume: '#35d07f', plumeShade: '#168049', moss: '#86dd52', mossShade: '#3f8f33', straw: '#f0cf78', strawShade: '#b5852f', strawDeep: '#6e4a18', brass: '#f0b64c', brassShade: '#a86c20' };
-const LOOKS = { pixel: [drawPixel, drawPixelHead], rock: [drawRock, drawRockHead], kasa: [drawKasa, drawKasaHead], dive: [drawDive, drawDiveHead] };   // looks drawn in files of their own: the whole figure, the head
+export const INK = '#0b0e22', CLOTH = { band: '#fff3d6', bandShade: '#d9b88c', scarf: '#ffd23f', scarfShade: '#d08a1e', steel: '#c9d2e8', steelShade: '#77809f', volt: '#f6ff7a', voltShade: '#a9b51f', cape: '#7a4de0', capeShade: '#4a2a9c', gold: '#ffcf5a', goldShade: '#b97f1e', hide: '#9a6238', hideShade: '#5f3a1f', horn: '#f6ead0', hornShade: '#bfa374', coat: '#f1f4ff', coatShade: '#a7b1d6', cap: '#ff7a45', capShade: '#b8431f', plume: '#35d07f', plumeShade: '#168049', moss: '#86dd52', mossShade: '#3f8f33', straw: '#f0cf78', strawShade: '#b5852f', strawDeep: '#6e4a18', brass: '#f0b64c', brassShade: '#a86c20', lock: '#ffd35c', lockShade: '#b5791c' };
+const LOOKS = { pixel: [drawPixel, drawPixelHead], rock: [drawRock, drawRockHead], kasa: [drawKasa, drawKasaHead], dive: [drawDive, drawDiveHead], chest: [drawChest, drawChestHead] };   // looks drawn in files of their own: the whole figure, the head
 // Accessory colours: CLOTH, or an alternate outfit's one colour on whatever the look wears (band, scarf, cape, steel ...).
 const mix = (hex, f) => '#' + [1, 3, 5].map(i => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * f)).toString(16).padStart(2, '0')).join(''), outfits = {};
 export function clothOf(c) {
   if (!c) return CLOTH; if (outfits[c]) return outfits[c]; const d = mix(c, 0.66), o = outfits[c] = Object.assign({}, CLOTH);
-  for (const k of ['band', 'scarf', 'steel', 'volt', 'cape', 'hide', 'coat', 'cap', 'plume', 'moss', 'straw', 'brass']) { o[k] = c; o[k + 'Shade'] = d; } o.strawDeep = mix(c, 0.4); return o;
+  for (const k of ['band', 'scarf', 'steel', 'volt', 'cape', 'hide', 'coat', 'cap', 'plume', 'moss', 'straw', 'brass', 'lock']) { o[k] = c; o[k + 'Shade'] = d; } o.strawDeep = mix(c, 0.4); return o;
 }
 const FI = {
   round:  { arm: [5.4, 4.4, 5], leg: [7, 5.4, 5], chest: 7.2, waist: 4.4, fist: 5, foot: 9.5 },
@@ -90,7 +91,7 @@ function fiBall(c, F, R) {
   c.restore();
 }
 export function drawHead(c, F) {
-  if (LOOKS[F.look]) { LOOKS[F.look][1](c, F); return; }
+  if (LOOKS[F.look]) { LOOKS[F.look][1](c, F, drawHead); return; }
   if (F.look === 'ball') { c.save(); c.translate(0, F.headY); c.lineJoin = 'round'; fiBall(c, F, F.head); c.restore(); return; }
   const R = F.head, y = F.headY, s = R / 15, hair = F.dark, gl = F.hairLit; c.save(); c.translate(0, y); c.lineJoin = 'round';
   if (F.look === 'horns') {
@@ -181,7 +182,7 @@ function fiReach(F) {
   if (!best) return f; const { x, y, d } = best, a = (U * U - V * V + d * d) / (2 * d), h = Math.sqrt(Math.max(0, U * U - a * a)), px = -y / d, py = x / d, s = py > 0 ? 1 : -1; return { ex: x / d * a + px * h * s, ey: y / d * a + py * h * s, hx: x, hy: y };   // the elbow hangs down
 }
 export function drawFighter(c, F) {
-  if (LOOKS[F.look]) { LOOKS[F.look][0](c, F, fiWeapon); return; }
+  if (LOOKS[F.look]) { LOOKS[F.look][0](c, F, fiWeapon, drawHead); return; }
   if (F.look === 'ball' && F.ball) { const S = FI.ball, lit = F.sil ? null : F.col, far = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; fiBallLimb(c, F, S, F.fLeg, 1, F.dark, far); fiStub(c, F, F.fArm, F.far, F.dark, false); fiBallLimb(c, F, S, F.nLeg, 1, F.far, lit); c.translate(0, F.headY); fiBall(c, F, F.ball.r); c.translate(0, -F.headY); if (F.weapon) { const e = ballEnd(F.ball, F.nArm.hx, F.nArm.hy, F.ball.arm); fiWeapon(c, F, [e.x, F.headY + e.y]); } fiStub(c, F, F.nArm, F.col, F.far, true); c.restore(); return; }
   if (F.weapon && F.weapon.two) F = Object.assign({}, F, { fArm: fiReach(F) });
   const S = FI[F.look] || FI.round, sy = F.shoulderY, lit = F.sil ? null : F.col, farLit = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';

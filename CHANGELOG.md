@@ -1,3 +1,9 @@
+## 2026-12-23T08:40:00-06:00 [MANUAL] Mimic: a treasure chest that swallows people (Claude, at the owner's request)
+- M2-FTR-MIMIC: a chest on two brass paws, eyes on the lid, teeth, a long tongue. Light, slow, five jumps in the air. Neutral B breathes people in; then down swallows them, and from that moment their neutral B is his, whoever it was, and their head looks out over his lid. A or B spits them out instead. A hit of 30 or more, a taunt or a lost stock takes the copy away again. Side B is the key he lost (a hard blow on the ground, two turns in the air), up B goes up and comes down with the lid first, coins roll off to both sides, down B shuts the lid: hits up to 25 do not matter, and from the air he drops like a safe.
+- He is won on the first page of Adventure ("Finders keepers", after Thumbnails). M2-CPU-MIMIC: his CPU breathes in from level 5 on and plays what it has swallowed.
+- M3-MODE-06: one more event, 28 now: Copycat (swallow five different ones in three minutes).
+- For kits: whole moves of somebody else (`whole`), `S.suck`, the pose field `o`. A new fighter can be swallowed without a line more.
+
 ## 2026-12-23T07:40:00-06:00 [MANUAL] Hook: a deep-sea diver on a long chain (Claude, at the owner's request)
 - M2-FTR-HOOK: a round brass helmet with a window, lead boots, a hook where a hand would be. Heavy, floats, keeps people away. His grab is a chain: 140 units out, a whole second long when it misses, and whoever it catches is reeled in. The grab button in the air throws the chain, and near a free ledge it catches the ledge. Neutral B winds the hook up (it keeps) and throws it, side B is a whip that ends in a pull, up B spins up, down B drops an anchor that goes off after a second or on contact and lifts him.
 - He is won on the last page of Adventure ("Deep end", under Red ink). M2-CPU-HOOK: his CPU winds the hook up from afar, grabs at arm's length of the chain only, and comes back on the chain when it is low.
