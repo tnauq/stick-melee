@@ -12,6 +12,10 @@ Low-TTK side-view platform fighter mashup:
 
 Or open `index.html` locally in any browser.
 
+### Replays
+The game remembers your last 10 matches; **Save replay** on the results screen (or **Save** under **Replays**) keeps one for good. Watch them under **Replays** in the main menu, send them to somebody with **Share**, open what you were sent with **Open a file**.
+While one plays: Space or A pauses, left / right wind 10 seconds, up / down change the speed, comma and full stop go one frame back and on, I shows everybody's inputs, H the hitboxes, C frees the camera (drag, pinch or mouse wheel; WASD, plus and minus; the C-stick and the triggers), Esc or B leaves.
+
 ### Stages in 3D
 Every stage has its own animated 3D scene, written in plain WebGL2 (no library, no image files), and the camera follows the fight. A fighter who leaves the picture shows up in a bubble at the screen's edge.
 Under **Settings > Picture**, **Stage: 3D / Flat** and **Camera: Follow / Fixed** switch both off. The scenery lowers its own resolution, then turns itself off, if frames get slow; browsers without WebGL2 get the flat stage. None of it affects the match.
