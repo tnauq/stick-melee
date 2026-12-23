@@ -12,6 +12,9 @@ Low-TTK side-view platform fighter mashup:
 
 Or open `index.html` locally in any browser.
 
+### On your phone, like an app
+Android: menu of the browser > **Install app**, or **Settings > App and saves > Install the game**. iPhone and iPad: open the game in Safari, **Share > Add to Home Screen**. Started from there it fills the whole screen, and it plays without a network once it has been opened with one. In the browser, the corner of the main menu switches to full screen (Android and computers).
+
 ### Tournaments
 **Tournament** in the main menu: 3 to 32 entrants, people and CPUs in any mix, single or double elimination, best of 1, 3 or 5. Tap an entrant to change the fighter, the level or the name, or to turn a CPU into a person; people take turns at the same screen. Matches between CPUs can be watched or skipped (they are played out behind the bracket, not rolled with dice). The bracket is still there after closing the page.
 

@@ -100,6 +100,8 @@ jobs:
           cp index.html _site/
           [ -d src ] && cp -r src _site/ || true   # M2-ENG-01: the game's ES modules
           [ -f README.md ] && cp README.md _site/ || true
+          [ -d app ] && cp -r app _site/ || true   # M4-REL-01: manifest and icons
+          [ -f sw.js ] && cp sw.js _site/ || true   # M4-REL-01: plays without a network
       - uses: actions/upload-pages-artifact@v3
         if: steps.result.outputs.ok == 'true'
         with:

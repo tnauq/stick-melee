@@ -4,7 +4,7 @@ const path = require('path');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright not installed'); process.exit(0); }
 const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: served over http; game code runs through __sm (works for a module page too)
 (async () => {
-  const srv = await startPageServer(process.argv[2] || path.join(__dirname, '..', 'index.html')), file = srv.url;
+  let srv = await startPageServer(process.argv[2] || path.join(__dirname, '..', 'index.html')), file = srv.url;
   const b = await chromium.launch(); const fails = [], out = [];
   for (const [w, h] of [[844, 390], [667, 375], [1280, 720]]) {
     const pg = await b.newPage({ viewport: { width: w, height: h } }); const errs = [];
@@ -79,7 +79,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
   for (const [w, h, touch] of [[667, 375, true], [844, 390, true], [932, 430, true], [390, 844, true], [1024, 768, true], [1280, 720, false]]) {
     const cx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }), pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file); await pg.waitForTimeout(300);
     const press = id => (touch ? pg.tap('#' + id) : pg.click('#' + id)), bad = [];
-    const fits = async id => { const r = await pg.evaluate(id => { const e = document.getElementById(id), out = []; if (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) out.push('scrolls ' + e.scrollHeight + '/' + e.clientHeight); const B = [...e.querySelectorAll('button')].filter(q => q.offsetWidth).map(q => [q.id, q.getBoundingClientRect()]);
+    const fits = async id => { const r = await pg.evaluate(id => { const e = document.getElementById(id), out = []; if (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) out.push('scrolls ' + e.scrollHeight + '/' + e.clientHeight); const B = [...e.querySelectorAll('button')].filter(q => q.offsetWidth && getComputedStyle(q).visibility !== 'hidden').map(q => [q.id, q.getBoundingClientRect()]);
       B.forEach(([i, a], n) => { if (a.left < -1 || a.right > innerWidth + 1 || a.top < -1 || a.bottom > innerHeight + 1) out.push(i + ' off screen'); const m = document.elementFromPoint((a.left + a.right) / 2, (a.top + a.bottom) / 2); if (!m || !(m.id === i || m.closest('button') && m.closest('button').id === i)) out.push(i + ' covered'); B.slice(n + 1).forEach(([j, b]) => { if (Math.min(a.right, b.right) - Math.max(a.left, b.left) > 3 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 3) out.push(i + ' / ' + j); }); });
       const blank = [...e.querySelectorAll('canvas')].filter(q => q.offsetWidth && !q.getContext('2d').getImageData(0, 0, q.width, q.height).data.some(v => v)).map(q => q.id); if (blank.length) out.push('blank ' + blank.join('+')); return out; }, id); r.forEach(t => bad.push(id + ': ' + t)); };
     // M3-UI-03: the main menu and the rooms behind it
@@ -138,6 +138,12 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     for (const k in r.sil) if (!(r.sil[k] > 20)) fails.push(`${k}: idle silhouettes differ in only ${r.sil[k]} %`);
     if (errs.length) fails.push('outfits: page errors: ' + errs.join(' | '));
     await pg.close();
+  }
+  // M4-REL-01: installed and without a network: a first visit, then the plug is pulled, a reload, a match
+  {
+    const cx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), pg = await cx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file + '?app'); const kept = () => pg.evaluate(async () => { const L = (await caches.keys()).filter(k => /^stick-melee-/.test(k)); return L.length ? (await (await caches.open(L[0])).keys()).length : 0; }); let n = 0; for (let i = 0; i < 60 && !(n = await kept()); i++) await pg.waitForTimeout(250);
+    await cx.setOffline(true); srv.close(); await pg.reload().catch(e => errs.push('reload: ' + e.message.slice(0, 90))); await pg.waitForTimeout(800); const st = await pg.evaluate(() => { document.getElementById('m-start').click(); return [document.title, navigator.onLine, document.getElementById('menu').classList.contains('hidden'), document.querySelectorAll('.m-list button').length].join(); }).catch(e => 'dead: ' + e.message.slice(0, 80));
+    out.push(`without a network: ${n} files kept, after a reload [${st}]`); if (n < 40 || !/,false,true,9$/.test(st) || errs.length) fails.push('without a network: ' + n + ' ' + st + ' ' + errs.join(' | ')); await cx.close(); srv = await startPageServer(process.argv[2] || path.join(__dirname, '..', 'index.html')); file = srv.url;
   }
   // M4-DET-04: the same seeded match of ten minutes in every browser engine that is installed here ends in the same state, to the last digit
   {
