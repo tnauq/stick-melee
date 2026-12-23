@@ -123,7 +123,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 | Full-charge fsmash KO | 55-75%, below uncharged (now 65%) |
 | Usmash vertical KO | 125-155% (now 140%) |
 | Fsmash KO by victim weight (pure launch, victim doesn't recover) | Zip < Stick < Brick (now 55/65/70) |
-| KO by attacker (vs recovering Hard CPU Stick) | Brick fsmash 50-70% (now 60), Zip usmash 85-110% (now 100) |
+| KO by attacker (vs recovering Hard CPU Stick) | Brick fsmash 50-70% (now 66), Zip usmash 85-110% (now 100) |
 | Jab | never KOs |
 | Haymaker vs crouch / slide | misses both; hits standing; fist 30-60 above the hip on active frames |
 | Crouch head drop | >= 22 units; crouched head top below the haymaker fist |
@@ -151,6 +151,9 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 - Tournaments (M5-MODE-01, 2026-12-22): `src/modes/bracket.js` = the bracket as plain data: 3 to 32 entrants, single or double elimination (with the second final), best of 1, 3 or 5, places, walkovers when the number is no power of two. `src/ui/cup.js` = the screen and the picture of the bracket: winners above, losers below, time runs to the right. A match with a person is played, one between CPUs can be watched or skipped: skipped means the real match at full speed behind the screen (`cupFrame`), without sound, statistics or replay. Rules: Competitive (legal stages, no items) or those of the Versus screen; the stage is drawn. `stepAside` / `stepBack` put the player's own settings aside meanwhile, as for replays. The bracket is stored after every game (`sm.cup`) and survives a reload. Not built: striking stages by hand.
 - The game as an app (M4-REL-01, M4-REL-02, 2026-12-22): `app/` = manifest and icons (Stick, drawn by the game itself: `tools/icons.js`), `sw.js` = the service worker. Every file is asked for at the server on every start (`no-cache`: an unchanged one costs no download), so the newest version always comes first and a page never mixes two versions. Four seconds after a good start the page sends the list of its files (`{ keep: [...] }`), and exactly this set answers when the server is gone, slow (3.5 s) or broken; there is no list to look after. `index.html?fresh` throws worker and shelf away. It runs on https only (`?app` tries it on a local server). Settings > App and saves: full screen (Android and computers; an iPhone has none for pages, there the installed game fills the screen) and Install; the corner of the main menu has full screen on touch devices.
 - Unlocks (M3-UNL-01, M2-COS-02, 2026-12-22): `src/data/unlocks.js` lists what play opens up, `saveData.open` / `openAll` / `cups` keep it. Hats open by themselves at the end of a match (`openNews`), the first person wears one (`settings.hat`, `p.hat`, drawn by `src/render/hats.js` over the head, nothing in the simulation reads it). A secret fighter has to be beaten: once its condition is met, the results offer the fight (`startDare`: Last Stand, three stocks, a level 6 CPU that is only an outline until the match begins), so does Records > Unlocks; whoever is beaten on the map of Adventure+ needs no second fight. Settings > App and saves opens everything at once.
+- Own things (M2-COS-02, 2026-12-23): every fighter has two pieces of headgear and a trail that nobody else can wear, opened by the same three deeds with everybody: 25 knock-outs, Classic on Normal or harder, all ten targets of the Target Test. Drawings: `OWN_HATS` in `src/render/hats-own.js` (32 pieces, ids `<fighter>1` and `<fighter>2`), `TRAILS` in `src/data/glow.js` (16 sets, drawn by `src/render/trail.js`). `settings.wear` and `settings.trail` keep who has what on; `hatFor` / `trailFor` say what the first person's fighter wears: his own hat before one for everybody. Records > Unlocks shows the three of one fighter at the top, the arrows under him go through the cast. Nothing in the simulation reads any of it.
+- Colours of the specials (M2-ART-FTR-02, 2026-12-23): `GLOW` in `src/data/glow.js` = one colour per fighter for the swing, the hand, the rings and the sparks of his specials, each more than 30 (CIEDE2000) away from white and 12 from every other; fire, darkness and electricity keep their own. The swing of an ordinary attack is white in the middle for everybody, with an own trail too, so the two kinds are still told apart at a glance (pillar 3).
+- Telling them apart (M2-ART-FTR-01, 2026-12-23): 30 px high, black on white, every two of the 16 differ in more than 15 % of their pixels in each of three poses (`tools/browser-check.js`); the closest are Volt and Stick running (22 %).
 - Classic (M3-MODE-01, 2026-12-22): eleven stages on one set of stocks: one on one, one on one, two against two, Target Test, one on one, a giant, one on one, ten outlines, one on one, all metal, the boss. Five difficulties set the CPUs' level, the stocks and what points are worth (`TOUR_LEVELS`). A tour is plain data in `src/modes/classic.js`, saved between the stages (`sm.tour`); a continue halves the points; 22 named bonuses (`TOUR_BONUS`); records in `saveData.solo.classic` and `saveData.tour`. Every fighter has an ending (`src/ui/classic.js`).
 - Adventure (M5-MODE-02, owner decision 42, 2026-12-23): `ADVENTURE` in `src/modes/adventure.js` = 20 places on three pages of a sketchbook, each a fight with a twist and a goal (beat them, last n seconds, most points); `from` = one of these places has to be won first. Three stars: win, lose no stock, the par (time, damage taken or lead). Wins are kept for good (`saveData.adv`: stars and best time per place). Winning against CPU, the last place, opens Adventure+ (`saveData.advp`): the same map with levels up (3 for a single opponent, 1 for several, 9 at most), a stock less (never fewer than two; survival keeps its stocks), one more stock for a single opponent, hazards on, CPU on difficulty 5, and two hidden places, one of them behind CPU. Levels and pars are `estimate`s, set with CPUs of level 6 to 9 in the first seat. The map is drawn in `src/ui/adventure.js`. Rewards are rows of `UNLOCKS` that name a place; a row of kind 'stage' adds a stage to every list (`openStages`).
 - The boss (M3-BOSS-02, owner decision 43, 2026-12-23): CPU, a floating computer who has been playing every opponent; rules in `src/modes/boss.js`, drawing in `src/render/boss.js`. He is a colossal Olmec head, all of it machine (the owner's picture of 2026-12-23): `src/render/olmec.js` is a 3D model written as code (a sculpted surface, steel plates laid over it with gaps, lamps and vents set into them, gears, a jaw and brows that move, eyes that follow you), standing in the scene of his stage under the same lamps, about 27000 triangles; `paintOlmec` paints the same model flat for the menus and for where the 3D scenery is off. `bossPose` turns the fight's numbers into his pose, so the drawing decides nothing. What he strikes with is steel and red heat: a ram out of the mouth, slugs, spikes, falling presses, clamps on cables, two outlines forged from the floor up. No text in the fight but his name. Health instead of a percentage (165 to 490), nothing launches him; eleven attacks as lists of phases (warning, blow, rest; no warning under 30 updates). At half health he overheats, falls, starts again and is 14 % faster. All numbers are estimates. He replaces the giant pencil of 2026-12-22 (M3-BOSS-01), whose stage `page` stays as a versus stage.
@@ -163,6 +166,117 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 - Solo modes (M3-MODE-02, M3-MODE-04, M3-MODE-05, 2026-12-22): `solo` = `{ key, f, alt, S, best }` while one runs, else null; `gameMode` = its key. `src/modes/solo.js` holds `SOLO_MODES` (interface at the top of the file), `targets.js` the Target Test and its courses; modes are plain state `S` plus functions over `soloApi`, called by `restartMatch` (start), `stepSolo` (after the hits of every update) and the blast-zone check (ko); `S` is in every snapshot. `startMatch({ mode, f, alt })` starts one, always as a line-up (`slots`: `idle` = nobody plays it, `wire` = an outline enemy; `slotOf(p)`). Their stages are `STAGES` entries with `solo: true` (not in `STAGE_KEYS`), with an own scene or `scene: '<key>'`. Events (M3-MODE-06) = `EVENTS` in `src/modes/events.js`, modes `ev1`, `ev2` ...: slots, goal and rules as data (format at the top of the file); never change their order, the records hang on the number. Records = `saveData.solo[mode][fighter]` (0.1 m, updates or KOs), `showSolo` writes them. The dummy = `EXTRA_KITS.dummy` (`src/modes/dummy.js`). Drawings: `src/render/solo.js`. `node tools/target-clear.js` proves that every course can be cleared (`--search` finds a new clear); not part of the suite.
 - Matches for 2 to 4 (M3-ENG-01, 2026-12-22): `lineup` = `{ slots, seats, teams, ff }` (`src/sim/lineup.js`, plain data and pure functions), null = the classic match (P1 against one CPU, or `settings.players` = 2 people), which is unchanged update for update. `startMatch({ slots: [{ f, alt, cpu, lv, team }], ff })` starts any line-up; the title's comes from `matchSlots()` (`p3 p4 alt3 alt4 ctl1 ctl3 ctl4 lv1..4 team1..4 teams ff`). `stepSlots` lets everybody act in slot order; `players` has as many entries as slots; somebody with 0 stocks stays in `players` (state `out`) but does not step, hit or get hit (`leaveMatch`). Loops over opponents use `foesOf` / `nearOf`; whose hits connect = `mayHit` / `allied`. A CPU's target = `cpuTarget` (`p.aim`, `p.aimT`), its level = `cpuLevelNum(p)`. One person = the 1P keys, first pad, touch; two = half a keyboard each; a third or fourth has a pad.
 - 3D scenery and follow camera (showcase, presentation only: the sim never reads it). `src/render/`: `mesh.js` (shapes, matrices), `scenes.js` (one scene per `STAGES` key: a new stage needs one, section 379 checks it), `backdrop.js` (WebGL2 on `#bg` behind the 2D canvas; `planeCamera` puts z = 0 exactly on the 2D camera), `camera.js` (`followTarget` / `followStep`, 2 players today; ROADMAP M3-ENG-02 extends it to 4). `settings.flatStage` / `settings.fixedCam` (absent = off) bring back the flat stage / `getCamera()`. Low quality = flat stage. Browser check: `node tools/scenery-check.js`.
+
+## The roster in numbers (ROADMAP M2-BAL-01 to 04)
+Written by `node tools/balance.js <table | ko | robin | chains> --write` between the marks; never by hand. `node tests/slow.js` measures everything again, a small part of it is in `tests/sim.js` (section 482).
+
+**Weight and speed** (units and updates of the game: px, 60 per second; short, full = heights of the two jumps, dj = of the jumps in the air):
+<!-- roster:start -->
+| Fighter | weight | power | walk | initialDash | dash | traction | gravity | maxFall | fastFall | airMax | airAccel | jumpsquat | short | full | dj | airJumps |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| stick | 100 | 1 | 5.2 | 10 | 8.8 | 0.78 | 0.72 | 14.5 | 18 | 5 | 0.6 | 4 | 91 | 197 | 149 | 1 |
+| brick | 125 | 1.12 | 4.3 | 13 | 7.3 | 0.78 | 0.8 | 15.5 | 19.5 | 4.2 | 0.48 | 6 | 73 | 160 | 119 | 1 |
+| zip | 80 | 0.9 | 6.1 | 11 | 10.4 | 0.78 | 0.66 | 13.5 | 17.5 | 6 | 0.78 | 3 | 107 | 226 | 177 | 1 |
+| volt | 75 | 0.92 | 5.5 | 11 | 9.4 | 0.78 | 0.95 | 16.5 | 21 | 5.4 | 0.7 | 3 | 61 | 158 | 147 | 1 |
+| blade | 87 | 1 | 5.4 | 11 | 9.2 | 0.78 | 0.76 | 15.2 | 18.4 | 4.8 | 0.56 | 4 | 83 | 191 | 137 | 1 |
+| puff | 60 | 1 | 4.2 | 9.4 | 7.4 | 0.78 | 0.46 | 9.6 | 13.2 | 7 | 0.86 | 5 | 69 | 140 | 112/98/84/70/56 | 5 |
+| ogre | 109 | 1.15 | 4 | 12 | 6.9 | 0.78 | 0.85 | 16 | 20.5 | 4.1 | 0.44 | 6 | 63 | 141 | 105 | 1 |
+| slick | 100 | 1 | 4.6 | 9.2 | 7.8 | 0.946 | 0.62 | 12.2 | 16.4 | 4.2 | 0.46 | 5 | 96 | 235 | 184 | 1 |
+| lancer | 95 | 1 | 5.2 | 10.6 | 8.7 | 0.78 | 0.9 | 17 | 20.6 | 4.7 | 0.54 | 5 | 69 | 175 | 134 | 1 |
+| golem | 114 | 1 | 3.7 | 14 | 6.7 | 0.78 | 0.94 | 17.5 | 21.5 | 4.5 | 0.42 | 6 | 63 | 145 | 112 | 1 |
+| shade | 90 | 0.94 | 5.4 | 11 | 9.4 | 0.78 | 0.94 | 17.2 | 21.6 | 5.3 | 0.62 | 3 | 59 | 163 | 135 | 1 |
+| hook | 104 | 1.02 | 4.4 | 9.6 | 7.8 | 0.78 | 0.6 | 12 | 16.2 | 5.3 | 0.5 | 5 | 78 | 185 | 152 | 1 |
+| mimic | 72 | 0.98 | 4 | 9.2 | 7.1 | 0.78 | 0.5 | 10.2 | 14.4 | 4.7 | 0.5 | 4 | 70 | 138 | 104/88/72/56/42 | 5 |
+| twins | 88 | 0.9 | 4.6 | 8.6 | 7.9 | 0.93 | 0.74 | 12.2 | 15.6 | 3.9 | 0.44 | 3 | 79 | 201 | 157 | 1 |
+| echo | 100 | 1 | 5.2 | 10 | 8.8 | 0.78 | 0.72 | 14.5 | 18 | 4.5 | 0.6 | 4 | 91 | 197 | 149 | 1 |
+| glitch | 60 | 1 | 4.8 | 10 | 8.6 | 0.78 | 0.7 | 12.8 | 17.4 | 5.2 | 0.56 | 4 | 78 | 184 | 141 | 1 |
+<!-- roster:end -->
+
+**When a smash takes a stock:** the percentage from which on forward / up smash, uncharged, from the middle of the Battlefield layout, takes a stock from a level 9 CPU that does all it can to come back (attacker in rows; - = not below 240 %). Measured like the tuning targets above: hit where it hurts most (Blade's tip, both of the Twins), the launch is not steered; with survival DI the numbers are about 45 % higher. Targets: the median of the forward smashes 90 to 110 %, no pair under 50 or over 160 %. Ogre's crushing punch and Puff's Rest are specials with targets of their own.
+<!-- ko:start -->
+| attacker \ victim | stick | brick | zip | volt | blade | puff | ogre | slick | lancer | golem | shade | hook | mimic | twins | echo | glitch | median |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| stick | 103/139 | 112/165 | 103/119 | 96/130 | 86/132 | 89/89 | 77/155 | 114/130 | 103/148 | 103/167 | 84/146 | 117/130 | 96/100 | 98/121 | 93/139 | 89/103 | 97/131 |
+| brick | 66/105 | 75/127 | 66/89 | 62/98 | 55/100 | 57/64 | 77/117 | 75/96 | 69/112 | 69/127 | 52/110 | 79/98 | 62/72 | 64/91 | 59/105 | 57/75 | 65/99 |
+| zip | 114/96 | 127/117 | 114/82 | 110/89 | 96/91 | 100/59 | 107/107 | 127/89 | 114/103 | 117/117 | 93/100 | 130/89 | 107/69 | 110/84 | 103/96 | 100/69 | 110/90 |
+| volt | 112/100 | 124/121 | 112/86 | 107/96 | 96/96 | 98/62 | 127/112 | 127/93 | 114/107 | 114/124 | 93/105 | 130/93 | 107/72 | 107/86 | 103/100 | 98/72 | 109.5/96 |
+| blade | 89/132 | 105/158 | 98/112 | 89/124 | 77/127 | 86/82 | 75/148 | 110/124 | 96/141 | 96/160 | 75/139 | 112/124 | 93/91 | 89/114 | 82/132 | 84/96 | 89/125.5 |
+| puff | 121/144 | 137/167 | 117/121 | 114/132 | 107/137 | 103/91 | 137/158 | 132/130 | 124/151 | 124/169 | 100/148 | 134/132 | 112/103 | 117/124 | 110/144 | 103/105 | 117/134.5 |
+| ogre | 72/105 | 82/127 | 72/89 | 69/98 | 59/100 | 62/64 | 66/119 | 82/96 | 72/112 | 75/130 | 57/110 | 84/98 | 69/72 | 69/91 | 64/105 | 62/75 | 69/99 |
+| slick | 96/121 | 110/144 | 93/105 | 89/114 | 84/117 | 82/77 | 107/137 | 103/112 | 98/130 | 98/146 | 79/127 | 107/114 | 89/86 | 91/105 | 86/121 | 82/89 | 92/115.5 |
+| lancer | 98/127 | 110/151 | 103/107 | 96/117 | 82/119 | 89/79 | 79/141 | 114/117 | 100/134 | 100/151 | 79/132 | 117/117 | 96/89 | 93/110 | 86/127 | 89/91 | 96/118 |
+| golem | 77/96 | 86/117 | 77/82 | 72/89 | 62/91 | 66/59 | 55/110 | 86/89 | 77/103 | 79/117 | 62/103 | 89/89 | 72/66 | 72/82 | 69/96 | 66/69 | 72/90 |
+| shade | 96/93 | 107/112 | 98/79 | 91/89 | 79/89 | 86/55 | 75/105 | 110/86 | 98/100 | 96/114 | 75/98 | 114/86 | 93/62 | 91/82 | 82/93 | 86/66 | 92/89 |
+| hook | 98/103 | 112/124 | 96/86 | 91/96 | 86/96 | 82/59 | 110/114 | 107/91 | 100/110 | 103/127 | 82/107 | 110/93 | 89/69 | 96/86 | 89/103 | 82/72 | 96/96 |
+| mimic | 100/107 | 110/127 | 100/91 | 96/100 | 82/103 | 86/66 | 75/119 | 112/98 | 100/114 | 103/130 | 82/112 | 114/100 | 93/75 | 96/93 | 89/107 | 86/77 | 96/101.5 |
+| twins | 112/121 | 130/146 | 110/103 | 105/112 | 96/117 | 93/75 | 127/137 | 121/110 | 117/130 | 117/148 | 91/127 | 127/112 | 103/84 | 107/110 | 100/121 | 93/86 | 108.5/114.5 |
+| echo | 84/117 | 96/139 | 84/100 | 82/110 | 72/112 | 75/75 | 79/130 | 96/107 | 84/124 | 86/141 | 69/121 | 98/110 | 82/82 | 82/103 | 77/117 | 75/86 | 82/111 |
+| glitch | 93/112 | 107/134 | 91/96 | 86/105 | 82/107 | 77/69 | 105/127 | 103/103 | 96/119 | 96/137 | 75/117 | 105/105 | 84/79 | 89/96 | 84/112 | 77/82 | 90/106 |
+<!-- ko:end -->
+
+**Level 9 against level 9:** all 120 pairs, three matches on each of two stages (Battlefield layout, Final Destination), four stocks, no items. It says how well the CPU plays them, not how strong they are in somebody's hands; under 25 or over 75 % of the matches is a finding.
+<!-- robin:start -->
+| Fighter | matches won | stocks | 
+|---|---|---|
+| blade | 73 % of 90 | +70 |
+| zip | 72 % of 90 | +79 |
+| volt | 70 % of 90 | +79 |
+| echo | 69 % of 90 | +75 |
+| brick | 68 % of 90 | +69 |
+| stick | 63 % of 90 | +57 |
+| puff | 59 % of 90 | +40 |
+| ogre | 57 % of 90 | +12 |
+| twins | 52 % of 90 | +15 |
+| lancer | 42 % of 90 | -34 |
+| slick | 34 % of 90 | -58 |
+| mimic | 29 % of 90 | -74 |
+| glitch | 29 % of 90 | -79 |
+| shade | 28 % of 90 | -87 |
+| hook | 28 % of 90 | -69 |
+| golem | 27 % of 90 | -95 |
+<!-- robin:end -->
+No finding: nobody is under 25 or over 75 %.
+
+**What the balance pass changed** (2026-12-23). Before it, Glitch won 3 % of these matches, Hook 18, Shade 23, Golem 24, Zip and Brick 77. The ordinary attacks of the weak ones do more damage (Glitch and Hook x 1.2, Shade 1.18, Mimic 1.15, Golem 1.12, Slick 1.05; their specials keep their numbers). More damage alone moved Glitch and Hook by a few points only; what helped was speed: their tilts, dash attacks, aerials and smashes begin two or three updates sooner. Glitch also lands sooner after his aerials, and the kicks and aerials Shade finishes with launch farther. Their CPUs wind up the neutral B only while the opponent is still low, and smash more often. Forward smashes to the targets above (knockback growth): Brick 100 -> 94, Puff 86 -> 96, Ogre 84 -> 82 (up smash 88 -> 78), Twins 92 -> 104, Shade's second kick 96 -> 110, Glitch 100 -> 90. Nothing was needed against chains.
+
+**Throws that lead into the next grab** whatever the victim steers to (standing grab, dash grab or a grab out of the jump that stops a dash, before the victim can move), by percentage. A chain from 0 to 150 % would be endless and is not allowed; what the Twins do with two bodies is a rule option (Wobbling).
+<!-- chains:start -->
+| thrower | throw | from | to | on |
+|---|---|---|---|---|
+| zip | uthrow | 20 % | 40 % | stick, echo |
+| zip | uthrow | 10 % | 20 % | zip |
+| volt | uthrow | 50 % | 60 % | stick, echo |
+| blade | uthrow | 0 % | 50 % | stick, echo |
+| blade | uthrow | 70 % | 80 % | brick |
+| blade | uthrow | 0 % | 10 % | zip, twins, glitch |
+| blade | uthrow | 30 % | 60 % | blade |
+| slick | uthrow | 0 % | 40 % | stick, echo |
+| lancer | uthrow | 0 % | 50 % | stick, echo |
+| lancer | uthrow | 30 % | 80 % | brick |
+| lancer | uthrow | 10 % | 20 % | zip |
+| lancer | uthrow | 0 % | 60 % | blade |
+| lancer | uthrow | 50 % | 80 % | ogre |
+| lancer | uthrow | 0 % | 10 % | glitch |
+| golem | uthrow | 0 % | 30 % | stick, echo |
+| golem | uthrow | 0 % | 10 % | blade |
+| shade | uthrow | 10 % | 60 % | stick, echo |
+| shade | uthrow | 50 % | 80 % | brick |
+| shade | uthrow | 0 % | 10 % | zip, twins, glitch |
+| shade | uthrow | 30 % | 60 % | blade |
+| hook | uthrow | 60 % | 80 % | brick |
+| hook | uthrow | 70 % | 90 % | volt |
+| hook | uthrow | 40 % | 50 % | blade |
+| hook | uthrow | 60 % | 90 % | ogre |
+| hook | uthrow | 80 % | 100 % | lancer |
+| hook | uthrow | 90 % | 110 % | golem |
+| hook | uthrow | 80 % | 110 % | shade |
+| twins | uthrow | 10 % | 80 % | stick, echo |
+| twins | uthrow | 60 % | 70 % | brick |
+| twins | uthrow | 100 % | 110 % | brick |
+| twins | uthrow | 0 % | 10 % | zip |
+| twins | uthrow | 20 % | 90 % | blade |
+| twins | uthrow | 0 % | 30 % | twins, glitch |
+<!-- chains:end -->
 
 ## Deviations from Melee (ROADMAP M0-DOC-01)
 
@@ -298,8 +412,8 @@ Scale: our world uses **5.26 units per Melee unit** (Battlefield main 720 / 136.
 | HUD position and size (M3-HUD-01c / d, spec run 7f302bd) | Melee's percent display sits at the bottom, one size | the plates stay at the top by default (the phone controls are at the bottom); settings.hudPos 'bottom' mirrors them to the bottom edge; settings.hudSize 80..130 % scales each plate about its top centre. |
 | KO % calculator (M3-REP-05d, spec run 72b749b) | Training-mode KO calculators (e.g. UnclePunch / 20XX) simulate the real launch with DI | koCalc follows the launch with driftPath for KO_CALC_FRAMES 180 updates (gravity, KB_DECAY, the launch frame's ground friction kx * 0.8), no DI, no floor, side / top blast zones only; measured within 4% of the real sim (fsmash 111 vs 109, usmash 141 vs 139 on Battlefield); `estimate` |
 | Volt (M2-FTR-VOLT, owner session 2026-12-22) | Fox / Falco (frame data from SmashWiki; our moves are shorter overall, see the attack rows above) | design/fighters/volt-complete.txt with these changes, measured in play: full hop -17.8 / short -11.2 / air jump -17.2 (the sheet's -16.5 did not reach the side platforms), dash 9.4, damage of the tilts, smashes, neutral and back air raised so KO percents match his archetype (Last Stand, no DI: bair 80, usmash 96, uair 124, fsmash 72) and a level 9 CPU round robin is even (52 of 96 won; Stick 47, Brick 50, Zip 43); bolt dash 24 units x 11 frames (ROADMAP's cancel window, frames 5-15), helpless after it in the air; charged launch 19 units x 16 frames from frame 41; shine: frame 1 hits (5 %, fixed 80, angle 0), reflects x1.5 from frame 3 while B is held, jump-cancels from frame 4 on the ground and in the air; darts 3 %: ground flinches (fixed 26), air does damage only; landing cuts the throw to 4 frames | estimate |
-| Complete kits of Stick, Brick, Zip (M2-FTR-STICK / -BRICK / -ZIP, owner session 2026-12-22) | Mario; Bowser / DK; Captain Falcon + Sheik | damage and knockback of the approved reference table stay (clean hits); new: angled forward tilt and smash (up 48, down 25 degrees, about 1 % less), Stick's sex-kick nair (strong 4-6, weak to 25), forward-air meteor on frames 8-9, 4-hit dair with a finisher, up-B sweet spot on frame 4; Brick: every move 2-4 frames later, smash armour frames 4-9 against up to 12 %, fortress up-B (rolls on the ground, climbs in the air), aerials kbg 78-82 and smashes 82-92 (forward smash keeps 100) so a level 9 CPU round robin stays even; Zip: knee 22 % on frames 14-15 (kbg 58), 6 % after, dash slash untouchable frames 4-8, flip kick bounces off what it hits, up-B grabs the ledge from 1.8x the distance | `estimate` |
-| Golem (M2-FTR-GOLEM, owner session 2026-12-23) | Donkey Kong (weight 114, cargo throw, Giant Punch up to 10 swings, Headbutt buries, Spinning Kong, Hand Slap) | scale 1.125, hurtbox radius 18 (others 14); cargo: walk 3.9, one hop of 13.6, held for 190 + 1.1 x % updates less what the victim mashes, four throws 9-11 %; punch 8 turns of 14 updates each, x1 to x2.55 (28 %), kept by the shield; headstone buries as long as M1-HIT-04 says; whirl about 330 to the side and 100 up; tremor again from frame 17 on; KO on Last Stand, no DI: full punch 48, fsmash 52, usmash 108, dsmash 92, bair 80, fair 72 | `estimate` |
+| Complete kits of Stick, Brick, Zip (M2-FTR-STICK / -BRICK / -ZIP, owner session 2026-12-22) | Mario; Bowser / DK; Captain Falcon + Sheik | damage and knockback of the approved reference table stay (clean hits); new: angled forward tilt and smash (up 48, down 25 degrees, about 1 % less), Stick's sex-kick nair (strong 4-6, weak to 25), forward-air meteor on frames 8-9, 4-hit dair with a finisher, up-B sweet spot on frame 4; Brick: every move 2-4 frames later, smash armour frames 4-9 against up to 12 %, fortress up-B (rolls on the ground, climbs in the air), aerials kbg 78-82 and smashes 82-92 (forward smash 100, since the balance pass 94) so a level 9 CPU round robin stays even; Zip: knee 22 % on frames 14-15 (kbg 58), 6 % after, dash slash untouchable frames 4-8, flip kick bounces off what it hits, up-B grabs the ledge from 1.8x the distance | `estimate` |
+| Golem (M2-FTR-GOLEM, owner session 2026-12-23) | Donkey Kong (weight 114, cargo throw, Giant Punch up to 10 swings, Headbutt buries, Spinning Kong, Hand Slap) | scale 1.125, hurtbox radius 18 (others 14); cargo: walk 3.9, one hop of 13.6, held for 190 + 1.1 x % updates less what the victim mashes, four throws 9-11 %; punch 8 turns of 14 updates each, x1 to x2.55 (28 %), kept by the shield; headstone buries as long as M1-HIT-04 says; whirl about 330 to the side and 100 up; tremor again from frame 17 on; KO on Last Stand, no DI: full punch 48, since the balance pass fsmash 44, usmash 92, dsmash 80, bair 72, fair 64 | `estimate` |
 | Shade (M2-FTR-SHADE, owner session 2026-12-23) | Sheik (weight 90, needles up to 6, a chain that catches ledges, Vanish with a blast, fast tilts, a down throw into tech chases) | needles: one per 9 updates held, 6 at most, 2 % each, fan of 5 degrees, 38 degrees down from the air; chain: end 138 from the hand at most, 40 updates, hits of 3 / 2 %, holds on to a free ledge within 74 of its end; vanish: blast 11 % on update 17, gone for 18, comes out 140 away in any direction; smoke step: 100 back in 10 untouchable updates, the puff does 5 %; forward tilt restarts from update 13; down throw 71 + 34 per cent at 70 degrees = tumble from about 20 % | no public numbers for this body | pending | `estimate`; the look (straw hat, cloak of straw) is ours |
 | Hook (M2-FTR-HOOK, owner session 2026-12-23) | Samus (weight 110, floaty; tether grab active 17-26 of 80; Charge Shot kept; Bomb with a bomb jump; Screw Attack; the grapple beam in the air catches ledges) | weight 104, gravity 0.6; grab 62 long, live on 15-25, out to 140 (from a run 72, 17-28, 165); the grab button in the air: 7 %, 130 out, catches a free ledge within 190; hook toss 7 turns of 15 updates, 4 to 23 %, kept by the shield; whip 3 / 3 / 3 / 5 % with a pull at the end; spin climb 190 high, 14 %; anchor 9 %, goes off after 60 updates with radius 46, hops of 49 / 22 / 5 in the air | no public numbers for this body | pending | `estimate`; the look (brass helmet, lead boots) is ours |
 | Mimic (M2-FTR-MIMIC, owner session 2026-12-23) | Kirby (weight 70, floaty, 6 jumps; Inhale holds the victim, down swallows and copies the neutral B; Hammer; Final Cutter; Stone) | weight 72, gravity 0.5, five air jumps of 104 / 88 / 72 / 56 / 42; breathing in from 9, up to 140 away; inside at most 76 + 1.6 x per cent updates, less with buttons; spit 10 %, swallow 6 %; the copy is the whole move with its first owner's power and goes with a hit of 30 or more, a taunt or a stock; key 20 % on update 21 (air: twice round, 9 %); up 15.6, down at 15.5, two waves of coins of 5 %; shut from update 6 for 56, holds hits up to 25 %, falls at 17.5 for 14 % | no public numbers for this body | pending | `estimate`; the look (treasure chest) is ours |
@@ -411,7 +525,7 @@ Wishes for later, written down so that none is lost. They are not work for the l
 | Tournament mode | built on 2026-12-22 (M5-MODE-01): brackets for 3 to 32 people and CPUs, single or double elimination | striking stages by hand; online with M4 |
 | More fighters | all 16 planned ones exist (2026-12-23) and are in the balance tables; after 1.0: M5-FTR-01 | the owner's ideas |
 | More stages | 12 exist, Floating Isles (M2-STG-10) and the Mainframe (M3-BOSS-02) since 2026-12-23; a stage builder (M5-STG-01) is planned | the owner's ideas |
-| Secrets | built: two hidden fighters who wait in Adventure+, 13 hats and a stage to play for (M3-UNL-01, M2-COS-02) | the owner's ideas |
+| Secrets | built: two hidden fighters who wait in Adventure+, 13 hats, three stages, and for every fighter two pieces of headgear and a trail of his own (M3-UNL-01, M2-COS-02) | the owner's ideas |
 
 ### Audio references
 **Music.** The owner likes the tracks we have; they are the base. He wants synths and strings, strong melodies, big swelling orchestral passages, and the drive of early hardstyle, from before it moved towards house.

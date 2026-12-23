@@ -1,6 +1,6 @@
-# Handoff: owner session of 2026-12-22 (Claude, by hand, next to the automation)
+# Handoff: owner sessions of 2026-12-22 and 2026-12-23 (Claude, by hand, next to the automation)
 
-For whoever continues, a person or a session. CHANGELOG.md has the details of every step ([MANUAL] entries), ROADMAP.md the status of every item, GDD.md how each part works. Everything under Done is on main since the evening of 2026-12-22; nothing is claimed or half done there. The new sound waits on a branch for the owner's ears, see Left.
+For whoever continues, a person or a session. CHANGELOG.md has the details of every step ([MANUAL] entries), ROADMAP.md the status of every item, GDD.md how each part works. Everything under Done is on main since the evening of 2026-12-23; nothing is claimed or half done there. The new sound waits on a branch for the owner's ears, see Left.
 
 ## Done
 - **Fighters:** Volt, Blade, Puff, Ogre, Slick, Lancer, Golem, Hook, Mimic, Twins (two bodies, one player: `mains` against `players`, DEV_RULES "Fighter kits") and Shade (these seven are won in Adventure) are new; with them the planned roster of 16 is complete; Stick, Brick and Zip have complete kits; six outfits each. The roster may grow now, before the module split is through (owner decision 40).
@@ -15,7 +15,9 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Tournaments:** 3 to 32 people and CPUs, single or double elimination, CPU matches watched or skipped.
 - **Classic:** eleven stages and a boss (CPU, a floating mechanical head with a cutscene and a stage of his own), five difficulties, saved between the stages, an ending per fighter (Solo > Classic).
 - **Adventure and Adventure+:** a map of fights that opens fighters, three stages and hats, then the same map harder, where the two secret fighters hide (Solo > Adventure). New fighters and stages are to be won there (owner decision 42).
-- **Unlocks:** two secret fighters (Echo, Glitch) who have to be beaten, a stage and 13 hats (Records > Unlocks); Settings opens everything at once.
+- **Unlocks:** two secret fighters (Echo, Glitch) who have to be beaten, three stages, 13 hats, and for every fighter two pieces of headgear and a trail of his own (Records > Unlocks); Settings opens everything at once.
+- **Colours:** the specials of every fighter have a colour of their own; ordinary swings stay white.
+- **Balance:** every pair of fighters is measured: at which percentage smashes take a stock, who wins between two CPUs, which throws lead into the next grab (GDD.md "The roster in numbers", `node tools/balance.js`). Between CPUs everybody wins between 27 and 73 % of the matches; Golem, Hook, Shade, Glitch and Mimic are still the weakest.
 - **An app:** the game can be installed on phones and computers, fills the screen and plays without a network.
 - **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes.
 - **Sounds:** a voice per fighter, and blades, fists, electricity and kicks hit differently.
@@ -27,8 +29,9 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **M5-MODE-01:** striking stages by hand before a match between people is left; the stage is drawn.
 - **M4-REL-01:** `sw.js` was tried in Chromium only; if a phone ever shows an old or broken page, `index.html?fresh` clears it.
 - **M4-DET-04:** checked in Chromium and Node only, no other engine was at hand; `node tools/browser-check.js` compares Firefox and WebKit where Playwright has them.
-- **Worth doing next:** M4-DET-05 and -06 (rules and a CI check for the same numbers everywhere), M3-REP-04 (a recorded dummy for training), M3-A11Y-03, M2-ENG-04.
-- **P-01** (fast and slow test tiers): the suite takes about 4 minutes in CI and every implementer edit pays for it.
+- **Worth doing next:** M4-DET-05 and -06 (rules and a CI check for the same numbers everywhere), M3-REP-04 (a recorded dummy for training), M3-A11Y-03.
+- **P-01** (fast and slow test tiers): the sections run side by side now (tests/parts.js), yet the whole check still takes almost 5 minutes on GitHub's machine and every implementer edit pays for it; under a minute was the goal. The slow part exists (`node tests/slow.js`, under four minutes on two cores) but nothing runs it by itself.
+- **People, not CPUs:** the balance numbers come from CPUs that play every fighter the same way. What the owner feels in his hands counts more; one line of numbers per move in `src/fighters/<key>.js` is all it takes to change it.
 
 ## Good to know
 - The automation's [READY] items were not touched, nor were the scheduled tasks or the reviewers' instructions. Pushes to main went out only between the automation's runs (about :40 to :10 of the hour).

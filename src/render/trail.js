@@ -1,0 +1,24 @@
+// The swing of an attack as one brush stroke (M3-ART-02), and what a fighter's own trail adds to it (M2-COS-02): T = the points [{ x, y }] from the end of the swing to its tip, W = the width at the tip.
+import { INK } from './fighters.js';
+export function drawSwing(c, T, W, body, hot) {   // inked, tapered at the end, bright in the middle, with two thin lines beside it
+  const side = (k, w) => { const a = T[Math.max(0, k - 1)], b = T[Math.min(T.length - 1, k + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, q = w * Math.pow((k + 0.2) / T.length, 0.8) / 2; return [-(b.y - a.y) / l * q, (b.x - a.x) / l * q]; };
+  const pass = (w, color, alpha, ink) => { c.globalAlpha = alpha; c.beginPath(); T.forEach((q, k) => { const n = side(k, w); k ? c.lineTo(q.x + n[0], q.y + n[1]) : c.moveTo(q.x + n[0], q.y + n[1]); }); for (let k = T.length - 1; k >= 0; k--) { const n = side(k, w); c.lineTo(T[k].x - n[0], T[k].y - n[1]); } c.closePath(); if (ink) { c.strokeStyle = INK; c.lineWidth = 3; c.stroke(); } c.fillStyle = color; c.fill(); };
+  c.save(); c.lineCap = 'round'; c.lineJoin = 'round'; pass(W, body, 0.9, true); pass(W * 0.42, hot, 0.95, false);
+  c.globalAlpha = 0.7; c.strokeStyle = hot; c.lineWidth = 1.6; for (const o of [-0.8, 0.8]) { c.beginPath(); T.forEach((q, k) => { const n = side(k, W * 1.5); k > 1 ? c.lineTo(q.x + n[0] * o, q.y + n[1] * o) : c.moveTo(q.x + n[0] * o, q.y + n[1] * o); }); c.stroke(); }
+  c.restore();
+}
+export function swingFill(c, T, colors) {   // several colours along the swing: a gradient from its end to its tip
+  const a = T[0], b = T[T.length - 1], G = c.createLinearGradient && Math.hypot(b.x - a.x, b.y - a.y) > 4 ? c.createLinearGradient(a.x, a.y, b.x, b.y) : null; if (!G || !G.addColorStop) return colors[colors.length - 1]; colors.forEach((q, i) => G.addColorStop(i / Math.max(1, colors.length - 1), q)); return G;
+}
+const bitPoly = (c, L) => { c.beginPath(); L.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y))); c.closePath(); }, bitStar = (r, q, n) => Array.from({ length: n * 2 }, (_, i) => [Math.cos(i * Math.PI / n) * (i % 2 ? r * q : r), Math.sin(i * Math.PI / n) * (i % 2 ? r * q : r)]);
+const LOOSE = {   // one loose piece of size r at 0, 0; k = 0 fresh .. 1 gone
+  glint(c, r) { bitPoly(c, bitStar(r * 1.5, 0.24, 4)); }, ember(c, r) { bitPoly(c, [[0, -r * 1.3], [r * 0.7, 0.2 * r], [0, r], [-r * 0.7, 0.2 * r]]); }, line(c, r) { bitPoly(c, [[-r * 2.6, -0.8], [r * 1.4, -0.8], [r * 1.4, 0.8], [-r * 2.6, 0.8]]); }, bolt(c, r) { bitPoly(c, [[-r * 0.2, -r * 1.7], [r * 0.8, -r * 1.7], [r * 0.2, -r * 0.3], [r * 0.9, -r * 0.3], [-r * 0.5, r * 1.7], [-r * 0.1, r * 0.3], [-r * 0.8, r * 0.3]]); },
+  flake(c, r) { bitPoly(c, bitStar(r * 1.35, 0.36, 6)); }, heart(c, r) { c.beginPath(); c.moveTo(0, r); c.bezierCurveTo(-r * 1.9, -r * 0.4, -r * 0.7, -r * 1.7, 0, -r * 0.5); c.bezierCurveTo(r * 0.7, -r * 1.7, r * 1.9, -r * 0.4, 0, r); }, bubble(c, r) { c.beginPath(); c.arc(0, 0, r, 0, Math.PI * 2); }, leaf(c, r) { c.beginPath(); c.moveTo(-r * 1.5, 0); c.quadraticCurveTo(0, -r * 1.3, r * 1.5, 0); c.quadraticCurveTo(0, r * 1.3, -r * 1.5, 0); },
+  smoke(c, r) { c.beginPath(); c.arc(0, 0, r * 1.7, 0, Math.PI * 2); }, coin(c, r, a) { c.beginPath(); c.ellipse(0, 0, Math.max(0.6, r * 1.2 * Math.abs(Math.cos(a * 3))), r * 1.2, 0, 0, Math.PI * 2); }, scrap(c, r) { bitPoly(c, [[-r, -r * 0.7], [r, -r * 0.5], [r * 0.8, r * 0.8], [-r * 0.9, r * 0.6]]); }, dust(c, r) { c.beginPath(); c.arc(0, 0, r * 0.7, 0, Math.PI * 2); }, pixel(c, r) { bitPoly(c, [[-r, -r], [r, -r], [r, r], [-r, r]]); },
+};
+const UPRIGHT = { pixel: 1, line: 1, smoke: 1, bubble: 1, dust: 1, heart: 1, coin: 1 }, BARE_BITS = { smoke: 1, dust: 1, line: 1 };   // what does not tumble; what has no ink around it
+export function drawBits(c, T, set, t) {   // every point of the swing but its tip sheds one; the older the point, the further it has drifted and the smaller it is
+  const draw = LOOSE[set.bit]; if (!draw) return; const n = T.length, rise = { ember: -9, smoke: -7, bubble: -10, heart: -8 }[set.bit] || 8;
+  T.forEach((q, i) => { const h = Math.abs(Math.sin(q.x * 12.9898 + q.y * 78.233) * 43758.5453), u = h % 1, k = 1 - (i + 1) / n; if (i === n - 1) return; const s = (2.8 + 3 * ((h * 7) % 1)) * (1 - 0.5 * k), a = UPRIGHT[set.bit] ? 0 : h % 6.283 + t * 0.12; c.save(); c.globalAlpha *= (set.bit === 'smoke' ? 0.5 : 0.95) * (1 - 0.6 * k); c.translate(q.x + (u - 0.5) * 26, q.y + (((h * 3) % 1) - 0.5) * 24 + rise * k * 2); c.rotate(set.bit === 'coin' ? 0 : a); draw(c, s, h + t * 0.05);
+    const col = set.bits[Math.floor(h * 11) % set.bits.length]; if (set.bit === 'bubble') { c.strokeStyle = INK; c.lineWidth = 2.8; c.stroke(); c.strokeStyle = col; c.lineWidth = 1.5; c.stroke(); } else { if (!BARE_BITS[set.bit]) { c.lineJoin = 'round'; c.strokeStyle = INK; c.lineWidth = 2; c.stroke(); } c.fillStyle = col; c.fill(); } c.restore(); });
+}

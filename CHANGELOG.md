@@ -1,3 +1,17 @@
+## 2026-12-23T17:45:00-06:00 [MANUAL] The balance pass: every pair measured (Claude, at the owner's request)
+- M2-BAL-01: GDD.md "The roster in numbers" has weight, speeds and jump heights of all 16, written by `tools/balance.js table --write`; section 482 fails when a kit says something else.
+- M2-BAL-02: `tests/ko-table.json`, the percentage at which forward and up smash take a stock, for all 256 pairs (level 9 CPU that comes back, 40 seconds on two cores). Median of the forward smashes, least and most: see GDD.md. Brick's took Ogre at 43 %: knockback growth 100 -> 94.
+- M2-BAL-03: `tests/roundrobin.json`, 120 pairs, six matches each at level 9. It found a real fault on its first run (Mimic's swallowing, fixed and live since 16:45) and four fighters far behind; now the wins are between 27 % (Golem) and 73 % (Blade). What was changed: GDD.md.
+- M2-BAL-04: `tools/balance.js chains` tries every throw on everybody at 0 to 150 % with five ways to steer and every way to grab again. Only up-throws lead into the next grab, none of them for ever: the longest is Twins on Blade.
+- P-01, the slow part: `node tests/slow.js` measures all of it again and lets everybody fight for three minutes with items (under four minutes on two cores). Left: the quick part under a minute on GitHub's machines (it takes about five).
+- Test sections of this session are 481 to 483 now (471 to 473 belong to the spec run of 14:30).
+
+## 2026-12-23T10:40:00-06:00 [MANUAL] Looks: a colour for everybody's specials, 32 pieces of headgear, 16 trails (Claude, at the owner's request)
+- M2-ART-FTR-02: `src/data/glow.js` `GLOW` = one colour per fighter for the swing, the hand, the rings and the sparks of his specials (they were pink for everybody), more than 30 (CIEDE2000) away from white, 12 or more from each other. The simulation asks for it by the fighter whose behaviour is running (`acting`). Ordinary swings stay white in the middle.
+- M2-COS-02, the rest of it: every fighter has two pieces of headgear and a trail that nobody else can wear (a samurai's helmet, a chimney, an octopus, a jester's cap ...). The same three deeds open them with everybody: 25 knock-outs, Classic on Normal or harder, all ten targets. Records > Unlocks shows the three of one fighter at the top, with arrows to go through the cast; the figure beside it wears them. `src/render/hats-own.js`, `src/render/trail.js` (the swing's drawing moved there from index.html), `settings.wear`, `settings.trail`. The first match after this update hands out what was already earned; the results name four of them and count the rest.
+- M2-ART-FTR-01: the browser check draws every fighter 30 px high in black (standing, running, in a forward smash) and compares all 120 pairs: the closest differ in 22 %, the limit is 15 %. Nobody needed a stronger accessory.
+- Tests: section 483, the rows of section 456 with the new kind of condition. Nothing in a fight changes.
+
 ## 2026-12-23T17:30:50-06:00 [IMPLEMENT] M2-ENG-01s
 - Moved SAVE_KEYS, SETTINGS_DEFAULTS, SAVE_STATS, PROFILE_MAX to src/data/save.js with exports
 - TODO: M2-ENG-01s: constants live in src/data/save.js, golden matches

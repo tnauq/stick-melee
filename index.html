@@ -139,6 +139,8 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .h-cols { display: grid; grid-template-columns: 1.1fr 1.2fr 1fr; gap: 14px; width: 100%; max-width: 1180px; align-items: start; } .h-table { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; background: rgba(24, 29, 64, 0.86); border-top: 4px solid var(--p1); padding: 12px 16px 14px; font-size: 16px; } #h-solo { border-color: var(--sun); } #h-vs { border-color: var(--p2); } .h-table h3:not(:first-child) { margin-top: 12px; } .h-table h3 { grid-column: 1 / 3; margin: 0 0 6px; font-size: 19px; font-weight: 800; } .h-table span { color: #c3c9e6; } .h-table b { text-align: right; } .h-table .none { grid-column: 1 / 3; }
 /* Unlocks (M3-UNL-01): you with your hat, beside it the list; a locked row is an outline with its condition and how far it is. */
 .v-cols { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px; flex: 1; min-height: 0; width: 100%; max-width: 980px; margin-top: 12px; } .v-you { display: flex; flex-direction: column; align-items: center; justify-content: center; } .v-you canvas { width: 100%; max-width: 300px; max-height: 100%; object-fit: contain; }
+.v-list h4 { grid-column: 1 / -1; margin: 4px 0 -3px 6px; font-size: 15px; font-weight: 700; color: var(--sun); }
+.v-flip { display: flex; gap: 10px; justify-content: center; align-items: center; } .v-flip b { min-width: 86px; text-align: center; font-size: 19px; } .screen .v-flip button { width: 52px; min-width: 0; height: 38px; margin: 0; padding: 0; font-size: 26px; line-height: 1; }
 .v-list { overflow-y: auto; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 9px; align-content: start; padding: 2px; } .screen .v-list button { margin: 0; min-width: 0; padding: 7px 14px; display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: 12px; align-items: center; text-align: left; } .v-list canvas { width: 56px; height: 56px; }
 .v-text { display: grid; gap: 2px; min-width: 0; } .v-text b { font-size: 17px; } .v-text i { font-style: normal; font-weight: 500; font-size: 13px; line-height: 1.25; color: #c3c9e6; } .v-list button.cur i { color: inherit; } .v-bar { height: 5px; background: rgba(143, 163, 217, 0.3); } .v-bar span { display: block; height: 100%; background: var(--sun); } .v-list button.cur .v-bar span { background: var(--ink); }
 .v-list button.cur { background: var(--sun); color: var(--ink); } #v-count { font-weight: 700; color: #c3c9e6; } #o-news { color: var(--sun); font-weight: 700; } #o-news:empty { display: none; } #o-dare { background: var(--sun); color: var(--ink); }
@@ -158,7 +160,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @media (max-height: 520px) { .v-cols { grid-template-columns: minmax(0, 190px) minmax(0, 1fr); gap: 12px; margin-top: 6px; } .v-list { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 6px; } .screen .v-list button { padding: 4px 10px; grid-template-columns: 44px minmax(0, 1fr); gap: 9px; } .v-list canvas { width: 44px; height: 44px; } .v-text b { font-size: 14px; } .v-text i { font-size: 11.5px; } }
 @media (max-height: 520px) and (max-width: 740px) { #records #h-grid { flex-wrap: wrap; gap: 4px 6px; } #records #h-grid button { flex: 0 0 60px; padding-bottom: 0; } #h-grid button span { display: none; } #q-modes span { display: none; } #q-modes { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); } .v-cols { grid-template-columns: minmax(0, 118px) minmax(0, 1fr); gap: 8px; } .v-list { grid-template-columns: 1fr 1fr; gap: 5px; } .screen .v-list button { padding: 2px 8px; } .v-text { gap: 1px; } }
 @media (max-height: 520px) { .j-path i { height: 28px; } .j-path svg { height: 23px; } .j-side b { font-size: 16px; bottom: 4px; } .j-mid { gap: 3px; } .j-mid span { font-size: 13px; } .j-mid h3 { font-size: 23px; } .j-mid p { font-size: 13px; line-height: 1.25; } .j-mid em { font-size: 12.5px; } }
-@media (max-height: 520px) { .x-cols { gap: 10px; } .x-side { padding: 8px 12px; gap: 4px; } .x-side h3 { font-size: 19px; } .x-side p { font-size: 13px; line-height: 1.25; } .x-side #x-who { font-size: 12px; } #x-stars { font-size: 12.5px; gap: 0; } .screen .x-foot canvas { width: 56px; height: 56px; } .x-foot { gap: 6px; } .x-foot > div { gap: 4px; } .x-flip { height: 32px; } .x-flip b { font-size: 15px; min-width: 110px; } .screen .x-flip button { height: 30px; width: 50px; } .x-sheet { top: calc(50% - 20px); width: min(97cqw, calc((100cqh - 46px) * 1.6667)); } }
+@media (max-height: 520px) { .x-cols { gap: 10px; } .x-side { padding: 8px 12px; gap: 4px; } .x-side h3 { font-size: 19px; } .x-side p { font-size: 13px; line-height: 1.25; } .x-side #x-who { font-size: 12px; } #x-stars { font-size: 12.5px; gap: 0; } .screen .x-foot canvas { width: 56px; height: 56px; } .x-foot { gap: 6px; } .x-foot > div { gap: 4px; } .v-flip { gap: 5px; } .v-flip b { font-size: 15px; min-width: 54px; } .screen .v-flip button { height: 30px; width: 34px; font-size: 22px; } .v-you canvas { max-height: calc(100% - 36px); } .x-flip { height: 32px; } .x-flip b { font-size: 15px; min-width: 110px; } .screen .x-flip button { height: 30px; width: 50px; } .x-sheet { top: calc(50% - 20px); width: min(97cqw, calc((100cqh - 46px) * 1.6667)); } }
 @media (max-width: 720px) and (min-height: 521px) { .x-cols { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 10px; } .x-map { height: calc(60vw + 40px); } }
 @media (max-width: 720px) and (min-height: 521px) { .j-vs { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; max-height: none; gap: 12px; } .j-mid { grid-column: 1 / 3; grid-row: 2; } .j-path { gap: 3px; } .j-path i { height: 34px; } .j-path svg { height: 24px; } .j-mid h3 { font-size: 28px; } .j-mid p { font-size: 16px; } .j-side b { font-size: 16px; } }
 @media (max-width: 720px) and (min-height: 521px) { .v-cols { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 6px; } .v-you canvas { max-width: 170px; } }
@@ -313,7 +315,8 @@ import { linColor } from './src/render/mesh.js';
 import { CRANE_LEAD } from './src/render/scenes.js';
 import { itemPose, itemIcon, propTint, ITEM_GLOW } from './src/render/props.js';
 import { followTarget, followStep, fitHeight } from './src/render/camera.js';
-import { drawHat, HATS } from './src/render/hats.js';
+import { drawHat, hatOn, HATS } from './src/render/hats.js';
+import { OWN_HATS } from './src/render/hats-own.js';
 import { UNLOCKS } from './src/data/unlocks.js';
 import { unlocksHtml, unlockItems, unlockState, unlockValue } from './src/ui/unlocks.js';
 import { drawProp } from './src/render/glitch.js';
@@ -377,6 +380,8 @@ import { drawNeedle, drawChain } from './src/render/shade.js';
 import { drawHookShot, drawAnchor, hookTip } from './src/render/hook.js';
 import { drawLick, drawCoins, drawBreath } from './src/render/mimic.js';
 import { COPIES } from './src/data/copies.js';
+import { GLOW, glowOf, hotOf, TRAILS } from './src/data/glow.js';
+import { drawSwing, swingFill, drawBits } from './src/render/trail.js';
 import { drawUnfold, drawPlane } from './src/render/twins.js';
 import { drawBoss, drawSlug, drawSpike, drawLeaks, drawEntrance, drawEntranceHud, bossPose, entrancePose } from './src/render/boss.js';
 import { tourHtml, tourItems, tourWords, levelWords, endingOf, ENDINGS } from './src/ui/classic.js';
@@ -1148,7 +1153,7 @@ function drawBody(p) {
   if (pivot) ctx.translate(0, -pivot);
   ctx.scale(p.facing, 1);
   ctx.lineCap = 'round';
-  ctx.lineJoin = 'round'; const hat = p.hat && !wire && look !== 'straw' ? p.hat : null;
+  ctx.lineJoin = 'round'; const hat = p.hat && !wire && (look !== 'straw' || OWN_HATS[p.hat]) ? p.hat : null;
   if ((alt.body || (lineup && lineup.teams && !solo && matchState !== 'menu')) && !silhouette) { const G = Object.assign({}, F, { sil: matchState === 'menu' ? p.color : sideColor(p), grow: 3.4 }); drawFighter(ctx, G); if (hat) drawHat(ctx, hat, G); }   // M2-COS-01: an alternate outfit keeps the player's colour as an outline; M3-ENG-04: in teams everybody wears the team's
   figure(ctx, F); if (hat) drawHat(ctx, hat, F);   // M2-COS-02
   if (joints) { drawLeg(leg.fH, leg.fK, col, joints); drawArm(shoulderY, arm.fS, arm.fE, col, joints); drawLeg(leg.nH, leg.nK, col, joints); drawArm(shoulderY, arm.nS, arm.nE, col, joints); }
@@ -1677,7 +1682,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   let hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
   if (attacker.attackType === "bair") hitDir = -attacker.facing;
   const isSp = !!(attacker.attackType && SPECIAL_MOVES.has(attacker.attackType));
-  const pal = opts.effect === 'fire' ? FIRE_PAL : opts.effect === 'darkness' ? DARK_PAL : isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;   // M1-HIT-04e: effect palettes (presentation only)
+  const pal = opts.effect === 'fire' ? FIRE_PAL : opts.effect === 'darkness' ? DARK_PAL : isSp ? [glowOf(attacker.fighter), hotOf(glowOf(attacker.fighter)), '#fff'] : null;   // M1-HIT-04e: effect palettes (presentation only)
   if (!slotOf(victim).idle && !slotOf(victim).wire) emit('blood', victim.x, victim.y - 30, Math.min(30, 3 + Math.round(dmg * 1.2)), Math.cos(launch), -Math.sin(launch), 3 + kb * 0.035);
   emit('fx', 'star', victim.x, victim.y - 20, { r: Math.min(30, 12 + dealt) });   // M3-ART-02b
   emit('sfx', 'hit', dmg, isSp, hitSound(attacker, opts));
@@ -1711,7 +1716,8 @@ function pickVariant(p, type) {   // M2-FTR-STICK: an angled tilt / smash: the s
   const c = i.cstick, x = c ? c.x : i.stickX, y = c ? c.y : i.stickY; if (!(c || i.analog) || Math.abs(y) < 0.25 || Math.abs(y) > Math.abs(x) * 1.2) return null;
   return y < 0 ? (V.up ? 'up' : null) : V.down ? 'down' : null;
 }
-function specialOf(p) { const m = ownMove(p); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
+let acting = null;   // whose behaviour is running: S.pink and S.hot are this fighter's colours (M2-ART-FTR-02)
+function specialOf(p) { acting = p.fighter; const m = ownMove(p); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
 function gust(p, dx, dy, r, up, max) { foesOf(p).forEach(q => { if (!isIntangible(q) && !q.ledge && !(q.action && q.action.type === 'grabbed') && circleHitsCapsule(p.x + p.facing * dx, p.y + dy, r, hurtCapsule(q))) { q.vy = Math.max(-max, Math.min(q.vy, 2) - up); q.onGround = false; q.fastFalling = false; } }); }   // M2-FTR-GLITCH (exact name): wind: whoever is in the circle goes up, unhurt
 function suck(p, reach, force) {   // M2-FTR-MIMIC (exact name): whoever is in front of him within reach is drawn towards him
   foesOf(p).forEach(q => { const d = (q.x - p.x) * p.facing; if (d < 8 || d > reach || Math.abs(q.y - p.y) > 58 || q.ledge || isIntangible(q) || (q.action && q.action.type === 'grabbed')) return; q.vx -= p.facing * force * (q.onGround ? 1 : 0.7); if (q.onGround && Math.abs(q.vx) < 1.4) q.x -= p.facing * 1.5; if (!q.onGround) q.vy += Math.sign(p.y - q.y) * 0.16; });
@@ -1730,7 +1736,7 @@ function letCopyGo(p) { dropOverride(p, 'copy'); p.stored = null; p.storedCharge
 function copyLook(p) { const k = copyOf(p), a = k && FIGHTERS[k]; return a ? { look: a.look, head: a.ball ? 13 : Math.min(17, a.head), cl: clothOf(null) } : null; }   // (exact name) whose head looks out of him
 function inside(v) { const by = v.action && v.action.type === 'grabbed' ? players[v.action.by] : null; return !!by && !!(ownMove(by) || {}).inside && !!by.grabInfo; }   // M2-FTR-MIMIC (exact name): in somebody's mouth: not to be seen
 function roll(p, n) { if (n === 9 && solo && solo.M.nines) return 8; return Math.floor(mulberry32((matchFrames + 1) * 7919 + p.id * 104729)() * n); }   // M2-FTR-SLICK (exact name): a die with n sides for a behaviour, 0 to n - 1. It hangs on the match's clock and the player alone, so replays and rollback throw the same
-const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, suck, copy: copyFrom, partner: partnerNear, pull: pullPartner, body: i => players[i] || null, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], pink: '#ff4fd8', dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
+const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, suck, copy: copyFrom, partner: partnerNear, pull: pullPartner, body: i => players[i] || null, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], get pink() { return glowOf(acting); }, get hot() { return hotOf(glowOf(acting)); }, dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
@@ -2493,7 +2499,7 @@ function onLand(p, was) {
     if (p.lcancelT > 0 && !noL) { lag = Math.ceil(lag / 2); p.flash = 6; p.lcancels = (p.lcancels || 0) + 1; if (p.stats) p.stats.lcOk++; if (gameMode === 'training' && !isCpu(p)) training.lc.ok++; emit('sfx', 'lcancel'); }
     else if (settings.autoLCancel && !noL && !isCpu(p)) lag = Math.ceil(lag / 2);   // M3-A11Y-04b: assisted, no flash / sound / count; Competitive turns it off (M3-RULE-01)
     startAction(p, 'landing', { dur: lag });
-    if (stomp) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: SPECIAL_COLOR, r: shockR });
+    if (stomp) emit('fx', 'shock', p.x, p.y + 40, { dur: 16, color: GLOW[p.fighter] || SPECIAL_COLOR, r: shockR });
     if (LH) players.forEach(op => { if (op !== p && op.stocks > 0 && mayHit(p.id, op) && !isIntangible(op) && !(op.action && op.action.type === 'grabbed') && circleHitsCapsule(p.x, p.y + 30, LH.r, hurtCapsule(op))) queueHit(p, op, LH.dmg, LH.bkb, LH.angle, LH.kbg); });   // M2-MECH-03a: one hit on landing, applied in this update's hit pass
     return;
   }
@@ -2590,6 +2596,7 @@ function sanitizeSettings(raw) {
   for (const k of ['alt1', 'alt2', 'alt3', 'alt4']) if (Number.isInteger(raw[k]) && raw[k] >= 1 && raw[k] <= 5) out[k] = raw[k];   // M2-COS-01 (absent = 0, the player's colour)
   for (const k of ['p3', 'p4']) if (FIGHTER_KEYS.includes(raw[k])) out[k] = raw[k];   // M3-ENG-01 (absent = slot off)
   if (Object.keys(HATS).includes(raw.hat)) out.hat = raw.hat;   // M2-COS-02 (absent = none): the first person's hat
+  for (const k of ['wear', 'trail']) if (raw[k] && typeof raw[k] === 'object') for (const f of FIGHTER_KEYS) { const u = UNLOCKS.find(q => q.f === f && q.id === raw[k][f]); if (u && u.kind === (k === 'wear' ? 'hat' : 'trail')) (out[k] = out[k] || {})[f] = u.id; }   // M2-COS-02 (absent = none): what belongs to one fighter
   if (raw.ctl1 === 'cpu') out.ctl1 = 'cpu'; for (const k of ['ctl3', 'ctl4']) if (raw[k] === 'human') out[k] = 'human';   // absent = P1 is a person, 3 and 4 are CPUs; slot 2 follows `players`
   for (let n = 1; n <= MAX_SLOTS; n++) { const l = raw['lv' + n], t = raw['team' + n]; if (Number.isInteger(l) && l >= 1 && l <= 10) out['lv' + n] = l; if (Number.isInteger(t) && t >= 0 && t < TEAMS.length) out['team' + n] = t; const h = raw['hc' + n]; if (Number.isInteger(h) && h >= 1 && h <= 9) out['hc' + n] = h; }
   for (const k of ['teams', 'ff', 'rndStage', 'rnd1', 'rnd2', 'rnd3', 'rnd4']) if (typeof raw[k] === 'boolean') out[k] = raw[k];   // M3-RULE-06, M3-UI-01, M2-STG-11 (absent = off)
@@ -2701,6 +2708,9 @@ let dare = null;
 function isOpen(id) { return !!(saveData.openAll || saveData.open[id]) || !UNLOCKS.some(u => u.id === id); }   // (exact name)
 function openStages() { return STAGE_KEYS.filter(isOpen); }   // (exact name) the stages that can be picked: some have to be won in Adventure
 function wonIt(u) { return u.any.some(c => /^advp?$/.test(c[0]) && unlockValue(c, saveData, FIGHTER_KEYS) >= c[2]); }   // (exact name) beaten on the map of Adventure: opens without another fight
+let wearer = null;   // (exact name) whose things the unlocks show; null = the fighter the first person plays
+function hatFor(f) { const own = (settings.wear || {})[f]; return own && isOpen(own) ? own : settings.hat && isOpen(settings.hat) ? settings.hat : null; }   // (exact name) M2-COS-02: what f wears when the first person plays him
+function trailFor(f) { return (settings.trail || {})[f] && isOpen(f + 't') ? f : null; }   // (exact name)
 function openKeys() { return FIGHTER_KEYS.filter(isOpen); }   // (exact name) the fighters that can be picked
 function challenger() { const u = UNLOCKS.find(q => q.kind === 'fighter' && !isOpen(q.id) && unlockState(q, saveData, FIGHTER_KEYS).met); return u ? u.id : null; }   // (exact name) who is waiting to be beaten
 function openNews() { const L = UNLOCKS.filter(u => !isOpen(u.id) && (u.kind === 'fighter' ? wonIt(u) : unlockState(u, saveData, FIGHTER_KEYS).met)); L.forEach(u => { saveData.open[u.id] = 1; }); if (L.length) writeSave(); return L; }   // (exact name) at the end of a match: what has just opened by itself
@@ -3626,7 +3636,7 @@ function simStep() {
       if (p.attackType === 'ftilt' && p.onGround && frame <= atk.startup) p.vx = p.facing * STEP_IN;
       // B-move effects (pink energy) so specials read differently from normals
       if (SPECIAL_MOVES.has(p.attackType) && p.hand) {
-        if (frame % 2 === 0 && frame <= atk.startup + atk.active) emit('particles', p.hand.x, p.hand.y, 1, 0, atk.effect === 'darkness' ? DARK_PAL : [SPECIAL_COLOR, '#ffd6f5']);
+        if (frame % 2 === 0 && frame <= atk.startup + atk.active) emit('particles', p.hand.x, p.hand.y, 1, 0, atk.effect === 'darkness' ? DARK_PAL : [glowOf(p.fighter), hotOf(glowOf(p.fighter))]);
       }
       { const B = specialOf(p); if (B && B.onFrame) B.onFrame(p, frame, atk, simApi); }   // M2-ENG-02: what a special does (src/sim/specials.js)
       if (p.attackType && frame > atk.startup && frame <= atk.startup + atk.active) {   // a behaviour may have ended the move
@@ -3882,7 +3892,7 @@ function previewStage() {   // the title shows the stage and fighters picked in 
   if (matchState !== 'menu') return;
   const outfits = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0), L = matchSlots() || [{ f: settings.p1, alt: outfits[0] }, { f: settings.p2, alt: outfits[1] }], n = L.length;
   dolls.length = 0; dolls.push(...dollPool.slice(0, n));
-  dolls.forEach((d, i) => { const k = L[i].f; d.alt = L[i].alt; d.hat = i === 0 && settings.ctl1 !== 'cpu' && settings.hat && isOpen(settings.hat) ? settings.hat : null; d.x = 800 + (i - (n - 1) / 2) * (n < 3 ? 124 : 96); d.facing = d.x > 800 ? -1 : 1; if (d.fighter !== k) { setFighter(d, k); d.rest = Math.min(d.rest, 12); d.attackFrame = 0; d.attackType = null; } });
+  dolls.forEach((d, i) => { const k = L[i].f; d.alt = L[i].alt; d.hat = i === 0 && settings.ctl1 !== 'cpu' ? hatFor(k) : null; d.trailSet = i === 0 && settings.ctl1 !== 'cpu' ? trailFor(k) : null; d.x = 800 + (i - (n - 1) / 2) * (n < 3 ? 124 : 96); d.facing = d.x > 800 ? -1 : 1; if (d.fighter !== k) { setFighter(d, k); d.rest = Math.min(d.rest, 12); d.attackFrame = 0; d.attackType = null; } });
   const key = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (key !== currentStage) { currentStage = key; platforms = getPlatforms(); }
 }
 function stepDolls() {
@@ -3928,7 +3938,7 @@ function drawPuffs() {
 }
 function drawAura(p) {   // a charging fighter burns: jagged flames that climb with the charge
   const ch = p.pending && p.pending.charging; if (!ch) return; const k = Math.min(1, p.pending.c / CHARGE_MAX), B = p.pending.kind === 'B', n = 22, R = 30 + 20 * k, t = p.animT;
-  ctx.save(); ctx.lineJoin = 'miter'; for (const [s, c, a] of [[1.12, INK, 0.8], [1, B ? SPECIAL_COLOR : '#ff8a1e', 0.85], [0.74, B ? '#ffd6f5' : '#ffe36e', 0.9]]) { ctx.globalAlpha = a * (0.4 + 0.6 * k); ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < n; i++) { const g = i / n * Math.PI * 2, up = Math.max(0, -Math.sin(g)), z = i % 2 ? 0.74 : 1 + (0.18 + 0.75 * up * k) * Math.abs(Math.sin(t * 0.37 + i * 2.4)); ctx.lineTo(p.x + Math.cos(g) * R * 0.82 * z * s, p.y - 14 + Math.sin(g) * R * 1.25 * z * s); } ctx.closePath(); ctx.fill(); } ctx.restore();
+  ctx.save(); ctx.lineJoin = 'miter'; for (const [s, c, a] of [[1.12, INK, 0.8], [1, B ? glowOf(p.fighter) : '#ff8a1e', 0.85], [0.74, B ? hotOf(glowOf(p.fighter)) : '#ffe36e', 0.9]]) { ctx.globalAlpha = a * (0.4 + 0.6 * k); ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < n; i++) { const g = i / n * Math.PI * 2, up = Math.max(0, -Math.sin(g)), z = i % 2 ? 0.74 : 1 + (0.18 + 0.75 * up * k) * Math.abs(Math.sin(t * 0.37 + i * 2.4)); ctx.lineTo(p.x + Math.cos(g) * R * 0.82 * z * s, p.y - 14 + Math.sin(g) * R * 1.25 * z * s); } ctx.closePath(); ctx.fill(); } ctx.restore();
 }
 function drawShots() {   // the slingshot's pebbles and the plush dragon's flames
   projectiles.forEach(q => { if (q.kind === 'pebble') { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.life * 0.4); ctx.beginPath(); for (const [i, r] of [6, 5, 6.4, 4.8, 5.8].entries()) { const a = i / 5 * 6.283; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = '#b9b3a4'; ctx.fill(); ctx.restore(); }
@@ -3992,25 +4002,21 @@ function drawEffects() {
 function drawTrail(p) {   // the swing as one brush stroke: inked, tapered at the tail, with a white-hot edge
   if (p.trail.some(q => q.s)) { const T = p.trail, cut = (L, w, a) => { if (L.length < 2) return; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = a; ctx.strokeStyle = '#dfe8ff'; ctx.lineWidth = w; ctx.beginPath(); L.forEach((q, k) => k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.stroke(); ctx.restore(); }; cut(T.filter((q, k) => q.s || (T[k - 1] && T[k - 1].s) || (T[k + 1] && T[k + 1].s)), 2.4, 0.5); }   // M2-ART-FTR-03: the swing outside its active frames is a thin pale line
   const T = p.trail.filter(q => !q.s); if (T.length < 2) return;
-  const B = p.trailKind === 'B', hot = B ? '#ffd6f5' : '#ffffff', body = B ? SPECIAL_COLOR : p.trailHeavy ? '#ffd84a' : p.color, W = B ? 21 : p.trailHeavy ? 19 : 12;
-  const side = (k, w) => { const a = T[Math.max(0, k - 1)], b = T[Math.min(T.length - 1, k + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, q = w * Math.pow((k + 0.2) / T.length, 0.8) / 2; return [-(b.y - a.y) / l * q, (b.x - a.x) / l * q]; };
-  const pass = (w, color, alpha, ink) => { ctx.globalAlpha = alpha; ctx.beginPath(); T.forEach((q, k) => { const n = side(k, w); k ? ctx.lineTo(q.x + n[0], q.y + n[1]) : ctx.moveTo(q.x + n[0], q.y + n[1]); }); for (let k = T.length - 1; k >= 0; k--) { const n = side(k, w); ctx.lineTo(T[k].x - n[0], T[k].y - n[1]); } ctx.closePath(); if (ink) { ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); } ctx.fillStyle = color; ctx.fill(); };
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; pass(W, body, 0.9, true); pass(W * 0.42, hot, 0.95, false);
-  ctx.globalAlpha = 0.7; ctx.strokeStyle = hot; ctx.lineWidth = 1.6; for (const o of [-0.8, 0.8]) { ctx.beginPath(); T.forEach((q, k) => { const n = side(k, W * 1.5); k > 1 ? ctx.lineTo(q.x + n[0] * o, q.y + n[1] * o) : ctx.moveTo(q.x + n[0] * o, q.y + n[1] * o); }); ctx.stroke(); }
-  ctx.restore();
+  const B = p.trailKind === 'B', own = !B && p.trailSet ? TRAILS[p.trailSet] : null, W = B ? 21 : p.trailHeavy ? 19 : 12;   // M2-ART-FTR-02: a special in the fighter's own colour; M2-COS-02: his own trail
+  drawSwing(ctx, T, W, B ? glowOf(p.fighter) : own ? swingFill(ctx, T, own.body) : p.trailHeavy ? '#ffd84a' : p.color, B ? hotOf(glowOf(p.fighter)) : own ? own.hot : '#ffffff'); if (own) drawBits(ctx, T, own, p.animT);
 }
-// Hand glow: pink orb on B moves; growing orb while charging; twinkle star at full charge.
+// Hand glow: an orb in the fighter's own colour on B moves; growing orb while charging; twinkle star at full charge.
 function drawHandFx(p) {
   if (!p.hand || p.lid < -0.3) return;
   const h = p.s && p.s.look === 'chest' ? { x: p.x + p.facing * 20, y: p.y + 4 } : p.hand, t = p.animT;
   const orb = (r, color, a) => { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
   if (p.attackFrame > 0 && SPECIAL_MOVES.has(p.attackType)) {
     const atk = atkData(p);
-    if (p.attackFrame <= atk.startup + atk.active) { orb(11 + Math.sin(t * 0.8) * 2, SPECIAL_COLOR, 0.3); orb(5, '#ffd6f5', 0.9); }
+    if (p.attackFrame <= atk.startup + atk.active) { orb(11 + Math.sin(t * 0.8) * 2, glowOf(p.fighter), 0.3); orb(5, hotOf(glowOf(p.fighter)), 0.9); }
   }
   if (p.pending && p.pending.charging) {
     const fr = Math.min(1, p.pending.c / CHARGE_MAX);
-    const col = p.pending.kind === 'B' ? SPECIAL_COLOR : '#ffffff';
+    const col = p.pending.kind === 'B' ? glowOf(p.fighter) : '#ffffff';
     orb(4 + 9 * fr + Math.sin(t * 0.9) * 1.5, col, 0.25 + 0.2 * fr); orb(2 + 3 * fr, '#fff', 0.9);
   }
   if (p.twinkle > 0) {
@@ -4325,7 +4331,7 @@ function restartMatch() {
   resetFollow();
   matchFrames = 0; projectiles = []; items = []; itemRng = mulberry32(3); itemLastF = 0;   // M2-ENG-03a M2-ITM-00a: the same item stream every match until M4-DET-03 makes the seed a match input; M2-ITM-00h
   cpuRng = players.map(() => mulberry32(newSeed()));   // M4-DET-01a: new seeds each match (the one Math.random left in the sim; M4-DET-03 makes the seed a match input)
-  players.forEach((p, i) => { const f = p.fighter, alt = p.alt, hat = p.hat, lead = p.lead; for (const k of Object.keys(p)) delete p[k]; Object.assign(p, freshBody(i)); if (lead !== undefined) p.lead = lead; if (alt) p.alt = alt; if (hat) p.hat = hat; setFighter(p, f); });
+  players.forEach((p, i) => { const f = p.fighter, alt = p.alt, hat = p.hat, set = p.trailSet, lead = p.lead; for (const k of Object.keys(p)) delete p[k]; Object.assign(p, freshBody(i)); if (lead !== undefined) p.lead = lead; if (alt) p.alt = alt; if (hat) p.hat = hat; if (set) p.trailSet = set; setFighter(p, f); });
   shake = 0;
   players.forEach(p => { p.staleQueue = []; p.stocks = rules.mode === 'time' ? 1 : rules.stocks; p.attackType = null; p.helpless = false; p.pending = null; p.heavy = false; p.djCancel = null; p.jumpsquat = 0; p.hitstop = 0; p.shielding = false; p.facing = p.id === 0 ? 1 : -1; });
   resetPositions(); if (lineup) players.forEach(p => { p.facing = p.x < platforms[0].x + platforms[0].w / 2 ? 1 : -1; }); if (mains !== players) placePartners();
@@ -4567,7 +4573,7 @@ function startMatch(opts = {}) {
   restartMatch();
   countdown = opts.countdown !== undefined ? opts.countdown : 180; entrance = null; const enter = !!(solo && solo.M.entrance && countdown > 0 && !R && !entranceSeen && PRESENT.on); if (enter) countdown = 60;   // M3-BOSS-02
   goShown = countdown === 0;
-  matchState = 'playing'; { const q = players.find(p => !isCpu(p)); players.forEach(p => { p.hat = p === q && !R && settings.hat && isOpen(settings.hat) ? settings.hat : null; }); }   // M2-COS-02
+  matchState = 'playing'; { const q = players.find(p => !isCpu(p)); players.forEach(p => { p.hat = p === q && !R ? hatFor(p.fighter) : null; p.trailSet = q && leadOf(p) === q && !R ? trailFor(p.fighter) : null; }); }   // M2-COS-02
   if (reel) loadReel(); if (opts.cup && opts.cup.sim) return;   // nobody watches: the screen of the tournament stays open
   closeScreen(); show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true); wipe(); if (enter) beginEntrance();
 }
@@ -4629,7 +4635,7 @@ function showResults() {   // M3-UI-05 (exact name): the table (players in the o
 }
 function poser(p, i, W) { const n = isCpu(p) ? matchFrames % 3 : p.input && p.input.attackHeld ? 1 : p.input && p.input.specialHeld ? 2 : 0, d = Object.assign(JSON.parse(PLAYER_INIT[p.id]), { x: (i - (W.length - 1) / 2) * 84, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: p.alt || 0, hat: p.hat }); setFighter(d, p.fighter); const V = d.s.victory[n]; d.action = { type: 'taunt', t: 0, dur: V.dur, poses: V.poses }; d.pick = n; return d; }   // (exact name) a copy of p in the victory pose its held button picks
 function overButtons() { const b = $('o-rematch'); if (b) b.textContent = cupNow ? (cupNow.done ? 'To the bracket' : 'Next game') : solo ? 'Retry' : 'Rematch'; { const k = $('o-save'); if (k) k.textContent = 'Save replay'; } show('o-chars', !solo && !cupNow); show('o-stage', !solo && !cupNow && !dare); show('o-modes', !!solo);
-  const N = cupNow ? [] : openNews(); show('o-dare', !dare && !cupNow && !!challenger()); const e = $('o-news'); if (e) e.textContent = N.length ? 'New: ' + N.map(u => u.name).join(', ') + ' (Records > Unlocks)' : ''; }
+  const N = cupNow ? [] : openNews(); show('o-dare', !dare && !cupNow && !!challenger()); const e = $('o-news'); if (e) e.textContent = N.length ? 'New: ' + N.slice(0, 4).map(u => u.name).join(', ') + (N.length > 4 ? ` and ${N.length - 4} more` : '') + ' (Records > Unlocks)' : ''; }
 function showSolo() {   // (exact name) the end of a solo match: the score, the record it may have set, and the way back
   if (cinema.on) return;   // a replay counts for nothing
   if (solo.tour) { showTour(); return; } if (solo.adv) { showAdv(); return; } const M = solo.M, D = solo.S.done, all = saveData.solo, old = (all[solo.key] || {})[solo.f], T = $('o-table'), failed = D.score === null; overT = 0;
@@ -5022,7 +5028,7 @@ function tourPic(id, f, alt, slot, how) {   // (exact name) somebody on the scre
   const c = picTo(id, [f, alt, slot, how].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
   if (f === 'boss') { c.save(); c.translate(W / 2, H / 2); c.scale(W / 285, W / 285); drawBoss(c, how === 'end' ? { x: 0, y: 0, broke: true, dead: 120 } : { x: 0, y: 0 }, { me: { x: -300, y: 60 }, t: 60, face: HUD_FACE }); c.restore(); return; }
   if (f === 'targets') { [[1, '#ff4d4d'], [0.72, '#ffffff'], [0.46, '#ff4d4d'], [0.2, '#ffffff']].forEach(([k, col], i) => { c.beginPath(); c.arc(W / 2, H / 2, 92 * k, 0, Math.PI * 2); if (!i) { c.strokeStyle = INK; c.lineWidth = 12; c.stroke(); } c.fillStyle = col; c.fill(); }); return; }
-  const put = (key, x, z, wire) => { const d = Object.assign(JSON.parse(PLAYER_INIT[slot]), { x: 0, y: 0, facing: slot < 2 ? 1 : -1, onGround: true, wasGround: true, trail: [], alt }); setFighter(d, key); if (slot === 0 && settings.hat && isOpen(settings.hat)) d.hat = settings.hat; if (how === 'metal') d.color = '#c3cbe0'; for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); }
+  const put = (key, x, z, wire) => { const d = Object.assign(JSON.parse(PLAYER_INIT[slot]), { x: 0, y: 0, facing: slot < 2 ? 1 : -1, onGround: true, wasGround: true, trail: [], alt }); setFighter(d, key); if (slot === 0) d.hat = hatFor(key); if (how === 'metal') d.color = '#c3cbe0'; for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); }
     const k = H / 172 * z; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2 + x, H * 0.92 - 40 * k); ctx.scale(k, k); picture = true; const was = silhouette; if (wire) silhouette = WIRE_COL; drawStick(d); silhouette = was; picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H); };
   if (f === 'many') { [['brick', -62, 0.62], ['zip', 62, 0.62], ['stick', 0, 0.78]].forEach(([k, x, z]) => put(k, x, z, true)); return; } put(f, 0, how === 'giant' ? 1.28 : how === 'small' ? 0.8 : 1);
 }
@@ -5122,24 +5128,30 @@ function refreshScreen() {
 }
 // The unlocks (M3-UNL-01, M2-COS-02): a tap on a hat puts it on or takes it off, a tap on somebody who is waiting starts the fight.
 function showUnlocks() {   // (exact name)
-  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, S = settings, on = S.hat && isOpen(S.hat) ? S.hat : null, wait = challenger(); let n = 0;
-  UNLOCKS.forEach(u => { const q = unlockState(u, saveData, FIGHTER_KEYS), e = $('v-' + u.id), b = $('v-b-' + u.id), L = e && e.classList; if (q.open) n++; T('v-n-' + u.id, q.open || u.kind === 'hat' ? u.name + (on === u.id ? ' (on)' : '') : '???'); T('v-h-' + u.id, q.open ? (u.kind === 'hat' ? 'Tap to put it on or take it off' : FIGHTERS[u.id].desc) : wait === u.id ? 'Is waiting for you. Tap to fight!' : `${u.hint} (${u.any[0][1] === 'homerun' ? (q.have / 10).toFixed(0) + ' / ' + q.need / 10 + ' m' : q.have + ' / ' + q.need})`);
-    if (b && b.style) b.style.width = Math.round(100 * (q.open ? 1 : q.have / q.need)) + '%'; if (L) { L[q.open ? 'remove' : 'add']('out'); L[on === u.id || wait === u.id ? 'add' : 'remove']('cur'); } unlockPic('v-i-' + u.id, u, q.open); });
-  T('v-count', n + ' of ' + UNLOCKS.length + ' open'); hatPic(on);
+  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, S = settings, wait = challenger(), who = wearer && isOpen(wearer) ? wearer : S.p1, own = (S.wear || {})[who], worn = own && isOpen(own) ? own : null, wears = u => (u.kind === 'trail' ? trailFor(u.f) === u.f : hatFor(who) === u.id), thing = u => u.kind === 'hat' || u.kind === 'trail';
+  const row = (id, u) => { const q = unlockState(u, saveData, FIGHTER_KEYS), e = $('v-' + id), b = $('v-b-' + id), L = e && e.classList, on = thing(u) && wears(u); T('v-n-' + id, q.open || thing(u) ? u.name + (on ? ' (on)' : '') : '???'); T('v-h-' + id, q.open ? (u.kind === 'hat' ? 'Tap to put it on or take it off' : u.kind === 'trail' ? 'The colors of every swing. Tap for on or off' : FIGHTERS[u.id].desc) : wait === u.id ? 'Is waiting for you. Tap to fight!' : `${u.hint} (${u.any[0][1] === 'homerun' ? (q.have / 10).toFixed(0) + ' / ' + q.need / 10 + ' m' : u.any[0][0] === 'tour' && u.f ? (saveData.tour[u.f] ? 'so far: ' + TOUR_LEVELS[saveData.tour[u.f].diff - 1].name : 'not yet') : q.have + ' / ' + q.need})`);
+    if (b && b.style) b.style.width = Math.round(100 * (q.open ? 1 : q.have / q.need)) + '%'; if (L) { L[q.open ? 'remove' : 'add']('out'); L[on || wait === u.id ? 'add' : 'remove']('cur'); } unlockPic('v-i-' + id, u, q.open); };
+  UNLOCKS.filter(u => u.f === who).forEach((u, i) => row('own' + i, u)); UNLOCKS.filter(u => !u.f).forEach(u => row(u.id, u)); T('v-who', FIGHTERS[who].name); T('v-only', 'Only for ' + FIGHTERS[who].name);
+  T('v-count', UNLOCKS.filter(u => isOpen(u.id)).length + ' of ' + UNLOCKS.length + ' open'); hatPic(who, worn || hatFor(who));
 }
 function unlockPic(id, u, open) {
   const c = picTo(id, [u.id, open, settings.p1].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
   if (u.kind === 'fighter') { const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [] }); setFighter(d, u.id); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); } const k = H / 84, was = silhouette; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.5 + 44 * k); ctx.scale(k, k); picture = true; if (!open) silhouette = '#2d356b'; drawStick(d); silhouette = was; picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H); return; }
   if (u.kind === 'stage') { c.save(); c.translate(W / 2, H / 2); c.rotate(-0.08); c.lineJoin = 'round'; c.beginPath(); c.rect(-34, -26, 68, 52); c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); c.fillStyle = open ? '#f6f0e0' : '#2d356b'; c.fill(); if (open) { c.fillStyle = '#9fb7e6'; for (const y of [-14, -2, 10]) c.fillRect(-28, y, 56, 3); c.fillStyle = '#ffb52e'; c.rotate(-0.7); c.fillRect(-4, -5, 34, 10); } c.restore(); return; }
-  c.save(); c.translate(W / 2, H * 0.86); c.scale(1.5, 1.5); c.lineJoin = 'round'; HATS[u.id](c, { t: 9, ink: INK, sil: open ? null : '#2d356b', grow: 0 }, 16); c.restore();
+  if (u.kind === 'trail') { swingPic(c, u.f, W / 2, H * 0.74, W * 0.4, open); return; }
+  const k = u.f ? 1.28 : 1.5; c.save(); c.translate(W / 2, H * (u.f ? 0.92 : 0.86)); c.scale(k, k); c.lineJoin = 'round'; hatOn(c, u.id, { t: 9, ink: INK, sil: open ? null : '#2d356b', grow: 0 }, 16); c.restore();
 }
-function hatPic(hat) {   // you, in your outfit, with the hat
-  const c = picTo('v-pic', [settings.p1, settings.alt1, hat].join()); if (!c) return; const cv = $('v-pic'), W = cv.width, H = cv.height, d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: settings.alt1 || 0, hat }); setFighter(d, settings.p1); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); }
-  const k = H / 190; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2 - 6, H * 0.9 - 40 * k); ctx.scale(k, k); picture = true; drawStick(d); picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H);
+function swingPic(c, f, x, y, r, open = true) {   // (exact name) M2-COS-02: a swing in the colours of f's own trail; open = false: only its outline
+  const T = Array.from({ length: 10 }, (_, i) => { const a = Math.PI * (1.02 + 0.88 * i / 9); return { x: x + Math.cos(a) * r, y: y + Math.sin(a) * r * 0.9 }; }), S = TRAILS[f]; drawSwing(c, T, r * 0.52, open ? swingFill(c, T, S.body) : '#2d356b', open ? S.hot : '#2d356b'); if (open) drawBits(c, T, S, 9);
+}
+function hatPic(who, hat) {   // you, in your outfit, with the hat and the trail
+  const set = trailFor(who), c = picTo('v-pic', [who, settings.alt1, hat, set].join()); if (!c) return; const cv = $('v-pic'), W = cv.width, H = cv.height, d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: settings.alt1 || 0, hat }); setFighter(d, who); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); }
+  const k = H / 190; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2 - 6, H * 0.9 - 40 * k); ctx.scale(k, k); if (set) swingPic(ctx, set, 0, -2, 66); picture = true; drawStick(d); picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H);
 }
 function wireUnlocks() {
-  bindTap('h-unlocks', () => openScreen('unlocks')); bindTap('v-back', () => openScreen('records')); bindTap('o-dare', () => { const id = challenger(); if (id) startDare(id); });
-  UNLOCKS.forEach(u => bindTap('v-' + u.id, () => { if (u.kind === 'fighter') { if (challenger() === u.id) startDare(u.id); return; } if (!isOpen(u.id)) return; if (u.kind === 'stage') { delete settings.rndStage; settings.stage = u.id; openScreen('stages'); return; } if (settings.hat === u.id) delete settings.hat; else settings.hat = u.id; refreshScreen(); }));
+  bindTap('h-unlocks', () => { wearer = null; openScreen('unlocks'); }); const whose = () => (wearer && isOpen(wearer) ? wearer : settings.p1), turn = d => { const K = openKeys(); wearer = K[(K.indexOf(whose()) + d + K.length) % K.length]; refreshScreen(); }, take = (k, f, id) => { const o = settings[k] = Object.assign({}, settings[k]); if (o[f] === id) delete o[f]; else o[f] = id; if (!Object.keys(o).length) delete settings[k]; }; bindTap('v-prev', () => turn(-1)); bindTap('v-next', () => turn(1));
+  for (const i of [0, 1, 2]) bindTap('v-own' + i, () => { const f = whose(), u = UNLOCKS.filter(q => q.f === f)[i]; if (!u || !isOpen(u.id)) return; take(u.kind === 'trail' ? 'trail' : 'wear', f, u.id); refreshScreen(); }); bindTap('v-back', () => openScreen('records')); bindTap('o-dare', () => { const id = challenger(); if (id) startDare(id); });
+  UNLOCKS.filter(u => !u.f).forEach(u => bindTap('v-' + u.id, () => { if (u.kind === 'fighter') { if (challenger() === u.id) startDare(u.id); return; } if (!isOpen(u.id)) return; if (u.kind === 'stage') { delete settings.rndStage; settings.stage = u.id; openScreen('stages'); return; } const own = (settings.wear || {})[whose()]; if (own) take('wear', whose(), own); if (settings.hat === u.id && !own) delete settings.hat; else settings.hat = u.id; refreshScreen(); }));
   bindTap('n-open', () => { if (saveData.openAll || !confirm('Open every secret fighter and every hat? This cannot be taken back.')) return; saveData.openAll = true; writeSave(); refreshScreen(); });
 }
 function itemWord(k) { return { off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[k] || 'Off'; }

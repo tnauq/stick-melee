@@ -1509,7 +1509,7 @@ spec: stepPlatforms carries every 'stop' projectile with vx 0 whose bottom is on
 done when: section 306: a resting 'stop' projectile keeps its offset on a sliding and on a rising / sinking platform for 900 updates.
 
 ### M2-ENG-04 Multi-body fighters (puppet)
-status: DONE feaace9 (section 471)
+status: DONE feaace9 (section 481)
 area: eng   deps: M2-ENG-02, M1-CPU-01   size: L
 why: Twins is two bodies controlled together (Ice Climbers). One body is the leader, the other the partner, AI-driven to copy the leader's inputs with a delay.
 spec: A player can own a secondary body (`p.partner`) with its own hurtbox, percent, KB, state. It copies the leader's inputs with a 2-frame delay [verify Nana's delay] when close, and uses simple AI when separated (desync). If the partner is KO'd, the stock is not lost. If the leader is KO'd, the stock is lost and the partner disappears. Hitting either body counts for that body only.
@@ -1649,7 +1649,7 @@ spec: Weight 60. The lowest gravity, high air speed and air acceleration, 5 air 
 done when: the general list plus: Rest's hitbox is active on frame 1 only and KOs Stick at centre at ≤ 45%; 5 air jumps measured with decreasing heights; Sing puts a grounded opponent to sleep for the status formula's frames.
 
 ### M2-FTR-TWINS Twins (two-body puppet)
-status: DONE feaace9 (section 471, golden frame data, course cleared in 15.32 s)
+status: DONE feaace9 (section 481, golden frame data, course cleared in 15.32 s)
 area: fighter   deps: M2-ENG-04   size: XL
 why: The Ice Climbers archetype: two bodies controlled together, desync techniques, wobbling.
 spec: Weight 88 each. Mid-speed, low jumps, poor air speed. Look: two small stick figures, one with a pointed hood (leader), one with a round hood (partner), in matching alts.

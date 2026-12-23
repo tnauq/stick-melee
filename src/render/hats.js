@@ -1,5 +1,6 @@
 // Hats (ROADMAP M2-COS-02): drawn over the head in the fighter's own frame (facing right). They change nothing a hit can touch. Units: the head's radius; F as in src/render/fighters.js.
 import { INK } from './fighters.js';
+import { OWN_HATS } from './hats-own.js';
 const GOLD = '#ffcf5a', GOLD_D = '#b97f1e';
 function hatPart(c, F, R, pts, fill, w = 2.8) {   // an inked piece of [x, y] corners; one flat colour in a silhouette
   c.beginPath(); pts.forEach(([x, y], i) => (i ? c.lineTo(x * R, y * R) : c.moveTo(x * R, y * R))); c.closePath(); hatInk(c, F, fill, w);
@@ -28,6 +29,13 @@ export const HATS = {
   laurel(c, F, R) { for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + s * (0.42 + i * 0.3), x = Math.cos(a) * 1.06, y = Math.sin(a) * 1.06, d = a + s * 0.9, u = Math.cos(d), v = Math.sin(d); hatPart(c, F, R, [[x - u * 0.08, y - v * 0.08], [x + u * 0.26 - v * 0.17, y + v * 0.26 + u * 0.17], [x + u * 0.62, y + v * 0.62], [x + u * 0.26 + v * 0.17, y + v * 0.26 - u * 0.17]], i % 2 ? '#7ccf4a' : '#4fae3a', 1.9); } },
   crown(c, F, R) { hatPart(c, F, R, [[-0.88, -0.6], [-1.06, -1.7], [-0.5, -1.2], [0, -2], [0.5, -1.2], [1.06, -1.7], [0.88, -0.6]], GOLD); hatFlat(c, F, R, [[-0.84, -0.82], [0.84, -0.82], [0.82, -0.66], [-0.82, -0.66]], GOLD_D); for (const [x, y, q] of [[0, -1.06, '#e8243f'], [-0.5, -1, '#37b6ff'], [0.5, -1, '#37e6a0']]) if (!F.sil) hatDot(c, F, R, x, y, 0.13, q, 1.4); },
 };
+const pairs = L => { const q = []; for (let i = 0; i < L.length; i += 2) q.push([L[i], L[i + 1]]); return q; };
+function brushes(c, F, R) {   // what a piece of headgear in hats-own.js is drawn with
+  return { sil: F.sil || null, ink: F.sil || F.ink || INK, p: (fill, L, w) => hatPart(c, F, R, pairs(L), fill, w), f: (fill, L) => hatFlat(c, F, R, pairs(L), fill), d: (fill, x, y, r, w) => hatDot(c, F, R, x, y, r, fill, w), e(fill, x, y, rx, ry, a = 0, w = 2.8) { c.beginPath(); c.ellipse(x * R, y * R, rx * R, ry * R, a, 0, Math.PI * 2); hatInk(c, F, fill, w); },
+    l(color, w, L) { if (F.sil && w < 5) return; c.beginPath(); pairs(L).forEach(([x, y], i) => (i ? c.lineTo(x * R, y * R) : c.moveTo(x * R, y * R))); c.lineCap = 'round'; c.strokeStyle = F.sil || color; c.lineWidth = w * R / 15 + (F.sil && F.grow ? F.grow * 2 : 0); c.stroke(); },
+    g(fill, L) { if (F.sil) return hatPart(c, F, R, pairs(L), fill); c.beginPath(); pairs(L).forEach(([x, y], i) => (i ? c.lineTo(x * R, y * R) : c.moveTo(x * R, y * R))); c.closePath(); c.save(); c.globalAlpha *= 0.42; c.fillStyle = fill; c.fill(); c.restore(); c.strokeStyle = F.ink || INK; c.lineWidth = 2.6; c.stroke(); } };   // glass
+}
+export function hatOn(c, key, F, R) { if (HATS[key]) HATS[key](c, F, R); else if (OWN_HATS[key]) OWN_HATS[key](brushes(c, F, R), F.t); }   // the hat alone, the head's middle at 0, 0
 export function drawHat(c, key, F) {
-  const H = HATS[key]; if (!H) return; const round = F.look === 'ball' && F.ball, R = round ? F.ball.r * 0.8 : F.head; c.save(); c.lineJoin = 'round'; c.translate(0, F.headY - (round ? F.ball.r * F.ball.sq * 0.34 : F.look === 'square' ? R * 0.42 : R * 0.16)); c.rotate(-0.07); H(c, F, R); c.restore();
+  if (!HATS[key] && !OWN_HATS[key]) return; const round = F.look === 'ball' && F.ball, R = round ? F.ball.r * 0.8 : F.head; c.save(); c.lineJoin = 'round'; c.translate(0, F.headY - (round ? F.ball.r * F.ball.sq * 0.34 : F.look === 'square' ? R * 0.42 : R * 0.16)); c.rotate(-0.07); hatOn(c, key, F, R); c.restore();
 }

@@ -151,6 +151,13 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     out.push(`outfits, smallest difference per fighter: ${JSON.stringify(r.alt)} %; idle silhouettes: closest pair ${Object.entries(r.sil).sort((x, y) => x[1] - y[1])[0].join(' ')} %`);
     for (const f in r.alt) if (!(r.alt[f] > 10)) fails.push(`${f}: two outfits differ in only ${r.alt[f]} % of the pixels`);
     for (const k in r.sil) if (!(r.sil[k] > 20)) fails.push(`${k}: idle silhouettes differ in only ${r.sil[k]} %`);
+    // ROADMAP M2-ART-FTR-01: as small as on a phone with four players on it (30 px high, black on white) every two of them still differ in > 15 % of their pixels, standing, running and in the middle of a forward smash
+    const small = JSON.parse(await pg.evaluate(() => __sm(`(() => {
+      const H = 30, W = 46, k = H / 100, poses = ['idle', 'run', 'smash'], px = {}, cv = ctx.canvas, out = []; saveData.openAll = true;
+      for (const f of FIGHTER_KEYS) for (const q of poses) { const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 700, y: 560, facing: 1, onGround: true, wasGround: true, trail: [] }); setFighter(d, f); if (q === 'run') { d.vx = d.s.dash; d.running = true; } if (q === 'smash') d.attackType = 'fsmash'; for (let n = 1; n < 35; n++) { if (q === 'smash') d.attackFrame = Math.min(atkData(d).startup + 1, n); updateArms(d); updateLegs(d); stepFlair([d]); }
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(k, 0, 0, k, W * 0.45 - 700 * k, H - 602 * k); silhouette = '#000000'; picture = true; drawStick(d); picture = false; silhouette = null; ctx.restore(); const D = ctx.getImageData(0, 0, W, H).data, B = px[f + q] = []; for (let n = 3; n < D.length; n += 4) B.push(D[n] / 255); }
+      FIGHTER_KEYS.forEach((a, i) => FIGHTER_KEYS.slice(i + 1).forEach(b => poses.forEach(q => { let x = 0, u = 0; px[a + q].forEach((v, n) => { const w = px[b + q][n]; x += Math.abs(v - w); u += Math.max(v, w); }); out.push([a + '-' + b + ' ' + q, Math.round(100 * x / u)]); }))); return JSON.stringify(out.sort((x, y) => x[1] - y[1])); })()`)));
+    out.push(`30 px high: the closest of ${small.length / 3} pairs: ${small.slice(0, 3).map(q => q.join(' ') + ' %').join(', ')}`); for (const [k, v] of small) if (!(v > 15)) fails.push(`${k}: at 30 px the silhouettes differ in only ${v} %`);
     if (errs.length) fails.push('outfits: page errors: ' + errs.join(' | '));
     await pg.close();
   }

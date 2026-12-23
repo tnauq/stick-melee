@@ -33,7 +33,7 @@ export const SPECIALS = {
   lunge: { onFrame(p, f, m, S) { if (f <= m.startup || f > m.startup + m.active) return; if (p.hand) S.emit('fx', 'streak', p.x, p.y - 25, { dur: 8, color: S.pink, dir: p.facing }); p.vx = p.facing * m.selfVel; } },
   rise: { onFrame(p, f, m, S) {
     if (f === m.startup + 1) { p.vy = -m.rise; p.vx = (p.input ? p.input.stickX : 0) * 4; p.onGround = false; p.fastFalling = false; }
-    if (p.hand && f > m.startup && f <= m.startup + 12) S.emit('particles', p.x, p.y + 30, 2, 0, [S.pink, '#ffd6f5', '#fff']);
+    if (p.hand && f > m.startup && f <= m.startup + 12) S.emit('particles', p.x, p.y + 30, 2, 0, [S.pink, S.hot, '#fff']);
   } },
   stomp: { onFrame(p, f, m, S) {
     if (f === m.startup + 1 && !p.onGround) { p.vy = m.stomp; p.fastFalling = false; }
@@ -49,7 +49,7 @@ export const SPECIALS = {
     if (f === 1) { p.sp = { air: p.onGround ? 0 : 1 }; p.fastFalling = false; }
     if (f === m.startup + 1 && p.sp && p.sp.air) { p.vy = -m.rise; p.onGround = false; }
     if (!on || !p.sp) return;
-    if (p.sp.air) { p.vy -= p.s.gravity * 0.5; p.vx = Math.max(-6.5, Math.min(6.5, p.vx + x * 0.9)); if (f % 3 === 0) S.emit('particles', p.x, p.y + 20, 2, 0, [S.pink, '#ffd6f5', '#fff']); }
+    if (p.sp.air) { p.vy -= p.s.gravity * 0.5; p.vx = Math.max(-6.5, Math.min(6.5, p.vx + x * 0.9)); if (f % 3 === 0) S.emit('particles', p.x, p.y + 20, 2, 0, [S.pink, S.hot, '#fff']); }
     else if (p.onGround) p.vx = x * 4.6;
     if (f % 6 === 0) S.emit('fx', 'ring', p.x, p.y - 8, { dur: 8, color: S.pink, r: 38 });
   }, onLand(p, m, S) { if (!p.sp || !p.sp.air || p.attackFrame <= m.startup) return true; S.endAttack(p); S.startAction(p, 'landing', { dur: m.landingLag }); return true; } },
@@ -65,7 +65,7 @@ export const SPECIALS = {
   flipkick: { onFrame(p, f, m, S) {
     if (f === 1) { p.sp = { air: p.onGround ? 0 : 1 }; p.fastFalling = false; if (!p.onGround) { p.vy = Math.min(p.vy, -2); p.vx *= 0.5; } }
     if (f === m.startup + 1 && p.sp) { if (p.sp.air) p.vy = 13; else { p.vy = -9.5; p.onGround = false; } p.vx = p.facing * 8.5; }
-    if (f > m.startup && f <= m.startup + m.active && f % 2 === 0) S.emit('particles', p.x + p.facing * 14, p.y + 24, 1, 0, [S.pink, '#ffd6f5']);
+    if (f > m.startup && f <= m.startup + m.active && f % 2 === 0) S.emit('particles', p.x + p.facing * 14, p.y + 24, 1, 0, [S.pink, S.hot]);
   }, onHit(p, v, m, S) { S.endAttack(p); p.onGround = false; p.vy = -13; p.vx = -p.facing * 3; p.fastFalling = false; p.jumps = Math.max(p.jumps, 1); S.emit('fx', 'ring', p.x, p.y + 30, { dur: 12, color: S.pink, r: 34 }); },
   onLand(p, m, S) { if (p.attackFrame <= m.startup + 1) return true; S.endAttack(p); S.startAction(p, 'landing', { dur: m.landingLag }); return true; } },
 
@@ -98,7 +98,7 @@ export const SPECIALS = {
     if (f === 1) p.sp = { c: 0, w: 0 }; if (!p.sp) return; const B = !!(p.input && p.input.specialHeld), full = p.sp.c >= m.holdMax;
     if (f <= m.startup) { p.vx *= p.onGround ? 0.8 : 0.96; if (!p.onGround) p.vy = Math.min(p.vy, 2.6); }
     if (f === m.holdAt) {
-      if (B && !full) { p.sp.c++; p.attackFrame--; p.chargeMult = 1 + 2.6 * p.sp.c / m.holdMax; if (p.sp.c % 12 === 0) S.emit('particles', p.x - p.facing * 22, p.y - 44, 2, 0, [S.pink, '#ffd6f5', '#fff']); if (p.sp.c === m.holdMax) { p.twinkle = 30; S.emit('sfx', 'twinkle'); } }
+      if (B && !full) { p.sp.c++; p.attackFrame--; p.chargeMult = 1 + 2.6 * p.sp.c / m.holdMax; if (p.sp.c % 12 === 0) S.emit('particles', p.x - p.facing * 22, p.y - 44, 2, 0, [S.pink, S.hot, '#fff']); if (p.sp.c === m.holdMax) { p.twinkle = 30; S.emit('sfx', 'twinkle'); } }
       else if (full && B && p.sp.w < 30) { p.sp.w++; p.attackFrame--; } else if (full) p.attackFrame = m.startup;
     }
     if (f === m.startup + 1) { S.emit('fx', 'streak', p.x + p.facing * 40, p.y - 14, { dur: 9, color: S.pink, dir: p.facing }); if (p.sp.c > m.holdMax * 0.5) { S.emit('fx', 'shock', p.x + p.facing * 62, p.y + 40, { dur: 18, color: S.pink, r: 60 + 50 * p.sp.c / m.holdMax }); S.emit('shake', full ? 9 : 4); S.emit('sfx', 'boom'); } }
@@ -110,7 +110,7 @@ export const SPECIALS = {
     if (f === m.startup + 1) { S.emit('fx', 'shock', p.x + p.facing * 24, p.y + 40, { dur: 14, color: S.pink, r: 54 }); S.emit('sfx', 'throw'); }
     if (f < m.startup + 3) { p.vx = 0; p.vy = 0; p.noGrav = true; return; }
     if (f === m.startup + 3) { const x = p.input ? p.input.stickX || 0 : 0, y = p.input ? p.input.stickY || 0 : 0, a = Math.hypot(x, y) < 0.3 ? 0 : Math.max(-Math.PI / 4, Math.min(Math.PI / 4, Math.atan2(x, Math.max(0.001, -y)))); p.sp.a = a; p.vx = Math.sin(a) * m.rise * 0.86; p.vy = -Math.cos(a) * m.rise; p.onGround = false; if (Math.abs(a) > 0.12) p.facing = Math.sign(a); }
-    if (f <= m.startup + 12 && f % 2 === 0) S.emit('particles', p.x, p.y + 34, 2, 0, [S.pink, '#ffd6f5', '#fff']);
+    if (f <= m.startup + 12 && f % 2 === 0) S.emit('particles', p.x, p.y + 34, 2, 0, [S.pink, S.hot, '#fff']);
   } },
 
   // ---- Golem (M2-FTR-GOLEM) ----
@@ -142,7 +142,7 @@ export const SPECIALS = {
     if (f > 6 && i.specialPressed) { p.variant = 'go'; p.attackFrame = 0; p.hitLog = {}; return; }
     if (f > 4 && (i.shieldPressed || (i.shield && p.onGround))) { S.endAttack(p); return; }
     if (f >= m.turn[1]) {
-      p.stored = { n: n + 1, d: 0 }; p.attackFrame = m.turn[0] - 1; S.emit('sfx', 'swing', false, p.fighter); if (p.hand) S.emit('particles', p.hand.x, p.hand.y, 2 + n, 0, [S.pink, '#ffd6f5', '#fff']);
+      p.stored = { n: n + 1, d: 0 }; p.attackFrame = m.turn[0] - 1; S.emit('sfx', 'swing', false, p.fighter); if (p.hand) S.emit('particles', p.hand.x, p.hand.y, 2 + n, 0, [S.pink, S.hot, '#fff']);
       if (n + 1 >= m.turns) { p.twinkle = 30; S.emit('sfx', 'twinkle'); S.endAttack(p); }
     }
   }, onLand() { return true; } },
@@ -171,7 +171,7 @@ export const SPECIALS = {
     if (f === m.holdAt && p.input && p.input.specialHeld && p.sp.c < m.holdMax) { p.sp.c++; p.attackFrame--; if (p.sp.c === m.holdMax) { p.twinkle = 30; S.emit('sfx', 'twinkle'); } }
     const k = p.sp.c / m.holdMax, on = f > m.startup && f <= m.startup + m.active;
     if (f === m.startup + 1) { p.sp.v = 8 + 8.5 * k; p.sp.dmg = Math.round(m.dmg * (1 + 1.2 * k)); }
-    if (on) { const x = p.input ? p.input.stickX || 0 : 0; if (x * p.facing < -0.5) p.sp.v = Math.max(2, p.sp.v - 0.7); p.vx = p.facing * p.sp.v; if (f % 3 === 0) S.emit('particles', p.x - p.facing * 18, p.y + 30, 1, 0, [S.pink, '#ffd6f5', '#fff']); }
+    if (on) { const x = p.input ? p.input.stickX || 0 : 0; if (x * p.facing < -0.5) p.sp.v = Math.max(2, p.sp.v - 0.7); p.vx = p.facing * p.sp.v; if (f % 3 === 0) S.emit('particles', p.x - p.facing * 18, p.y + 30, 1, 0, [S.pink, S.hot, '#fff']); }
     p.sp.tilt = (p.sp.tilt + p.facing * (on ? p.sp.v * 2.4 : f <= m.startup ? 10 + 16 * k : 0)) % 360;
   }, onHit(p, v, m, S) { S.endAttack(p); p.onGround = false; p.vy = -7.5; p.vx = -p.facing * 4; p.fastFalling = false; }, onLand() { return true; } },
   // A palm strike that carries the body along; in the air it holds the height, a little up or down with the stick.

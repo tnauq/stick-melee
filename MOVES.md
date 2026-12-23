@@ -180,14 +180,14 @@ Slippery: slides, floats and now and then explodes.
 | Up tilt | Swat | up + A | 9 | 7-12 | 30 | - |
 | Down tilt | Toe stop | down + A | 10 | 6-8 | 24 | - |
 | Dash attack | Shoot the duck | A while dashing | 6-9 | 7-18 | 40 | - |
-| Forward smash | Big shove | hold A / flick forward + A | 15 | 13-16 | 42 | - |
-| Up smash | Wheels up | up, hold A | 14 | 10-14 | 42 | - |
-| Down smash | T-stop | down, hold A | 10-14 x2 | 6-18 | 44 | - |
-| Neutral air | Skate out | A in the air | 9-15 | 4-29 | 44 | 15 |
-| Forward air | Overhand | forward + A | 14 | 9-12 | 32 | 15 |
-| Back air | Back wheels | back + A | 13 | 7-10 | 32 | 15 |
-| Up air | Backflip | up + A | 12 | 6-10 | 32 | 15 |
-| Down air | Heel drop | down + A | 10-13 | 11-13 | 38 | 20 |
+| Forward smash | Big shove | hold A / flick forward + A | 16 | 13-16 | 42 | - |
+| Up smash | Wheels up | up, hold A | 15 | 10-14 | 42 | - |
+| Down smash | T-stop | down, hold A | 10-15 x2 | 6-18 | 44 | - |
+| Neutral air | Skate out | A in the air | 9-16 | 4-29 | 44 | 15 |
+| Forward air | Overhand | forward + A | 15 | 9-12 | 32 | 15 |
+| Back air | Back wheels | back + A | 14 | 7-10 | 32 | 15 |
+| Up air | Backflip | up + A | 13 | 6-10 | 32 | 15 |
+| Down air | Heel drop | down + A | 10-14 | 11-13 | 38 | 20 |
 | Neutral B | Spark ball | B | - | - | 51 | - |
 | Side B | Missile | side + B | 7 | 21-54 | 74 | - |
 | Up B | Jump punch | up + B | 1-25 | 9-28 | 42 | - |
@@ -222,20 +222,20 @@ Super heavy: carries people off. Forward throw does not throw yet: he lifts the 
 
 | Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
 | --- | --- | --- | --- | --- | --- | --- |
-| Jab | Slap and lift | A | 6 | 6-8 | 18 | - |
-| Jab 2 | Slap and lift | A, A | 8 | 7-10 | 27 | - |
-| Forward tilt | Long swat | forward + A | 12 | 8-11 | 28 | - |
-| Up tilt | Over the top | up + A | 11 | 7-14 | 29 | - |
-| Down tilt | Low slap | down + A | 9 | 7-9 | 22 | - |
-| Dash attack | Rockslide | A while dashing | 9-13 | 9-23 | 45 | - |
-| Forward smash | Thunderclap | hold A / flick forward + A | 22 | 19-22 | 50 | - |
-| Up smash | Rafters | up, hold A | 20 | 15-18 | 44 | - |
-| Down smash | Twin falls | down, hold A | 17 | 12-16 | 43 | - |
-| Neutral air | Millstone | A in the air | 8-12 | 8-23 | 35 | 18 |
-| Forward air | Avalanche | forward + A | 17 | 17-20 | 41 | 28 |
-| Back air | Kickstone | back + A | 9-14 | 8-14 | 27 | 17 |
-| Up air | Keystone | up + A | 14 | 7-11 | 26 | 19 |
-| Down air | Paperweight | down + A | 16 | 15-19 | 41 | 28 |
+| Jab | Slap and lift | A | 7 | 6-8 | 18 | - |
+| Jab 2 | Slap and lift | A, A | 9 | 7-10 | 27 | - |
+| Forward tilt | Long swat | forward + A | 13 | 8-11 | 28 | - |
+| Up tilt | Over the top | up + A | 12 | 7-14 | 29 | - |
+| Down tilt | Low slap | down + A | 10 | 7-9 | 22 | - |
+| Dash attack | Rockslide | A while dashing | 10-15 | 9-23 | 45 | - |
+| Forward smash | Thunderclap | hold A / flick forward + A | 25 | 19-22 | 50 | - |
+| Up smash | Rafters | up, hold A | 22 | 15-18 | 44 | - |
+| Down smash | Twin falls | down, hold A | 19 | 12-16 | 43 | - |
+| Neutral air | Millstone | A in the air | 9-13 | 8-23 | 35 | 18 |
+| Forward air | Avalanche | forward + A | 19 | 17-20 | 41 | 28 |
+| Back air | Kickstone | back + A | 10-16 | 8-14 | 27 | 17 |
+| Up air | Keystone | up + A | 16 | 7-11 | 26 | 19 |
+| Down air | Paperweight | down + A | 18 | 15-19 | 41 | 28 |
 | Neutral B | Wind-up | B | - | - | 21 | - |
 | Side B | Headstone | side + B | 12-14 | 19-22 | 51 | - |
 | Up B | Whirl | up + B | 4-8 x5 | 6-47 | 63 | - |
@@ -248,18 +248,18 @@ Ninja: needles, a chain, and gone. Forward tilt starts over as often as A is pre
 | --- | --- | --- | --- | --- | --- | --- |
 | Jab | Two chops | A | 3 | 3-4 | 14 | - |
 | Jab 2 | Two chops | A, A | 3 | 3-5 | 19 | - |
-| Forward tilt | Quick kick | forward + A | 6 | 5-8 | 21 | - |
-| Up tilt | Up and down | up + A | 5-7 x2 | 6-19 | 32 | - |
+| Forward tilt | Quick kick | forward + A | 7 | 5-8 | 21 | - |
+| Up tilt | Up and down | up + A | 6-8 x2 | 6-19 | 32 | - |
 | Down tilt | Reap | down + A | 8 | 5-8 | 21 | - |
-| Dash attack | Handspring | A while dashing | 6-8 | 6-14 | 31 | - |
-| Forward smash | Two wheels | hold A / flick forward + A | 5-12 x2 | 12-25 | 48 | - |
-| Up smash | Curtain | up, hold A | 10-17 | 11-18 | 42 | - |
-| Down smash | Floor fan | down, hold A | 8-11 x2 | 5-19 | 41 | - |
-| Neutral air | Side kick | A in the air | 7-11 | 3-26 | 37 | 12 |
-| Forward air | Cross chop | forward + A | 10 | 5-7 | 26 | 13 |
-| Back air | Back kick | back + A | 8-11 | 4-12 | 26 | 14 |
-| Up air | Corkscrew | up + A | 2-6 x4 | 5-20 | 35 | 14 |
-| Down air | Plumb line | down + A | 8-11 | 12-25 | 43 | 20 |
+| Dash attack | Handspring | A while dashing | 7-10 | 6-14 | 31 | - |
+| Forward smash | Two wheels | hold A / flick forward + A | 6-14 x2 | 12-25 | 48 | - |
+| Up smash | Curtain | up, hold A | 12-20 | 11-18 | 42 | - |
+| Down smash | Floor fan | down, hold A | 8-13 x2 | 5-19 | 41 | - |
+| Neutral air | Side kick | A in the air | 8-13 | 3-26 | 37 | 12 |
+| Forward air | Cross chop | forward + A | 12 | 5-7 | 26 | 13 |
+| Back air | Back kick | back + A | 8-13 | 4-12 | 26 | 14 |
+| Up air | Corkscrew | up + A | 2-7 x4 | 5-20 | 35 | 14 |
+| Down air | Plumb line | down + A | 10-13 | 12-25 | 43 | 20 |
 | Neutral B | Needles | B | - | - | 18 | - |
 | Side B | Chain | side + B | 2-3 x4 | 14-53 | 70 | - |
 | Up B | Vanish | up + B | 10 | 17-20 | 58 | - |
@@ -271,19 +271,19 @@ Diver: a long chain and an anchor. His grab is a chain: it reaches 140 units and
 | Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
 | --- | --- | --- | --- | --- | --- | --- |
 | Jab | Poke and tear | A | 3 | 4-5 | 16 | - |
-| Jab 2 | Poke and tear | A, A | 7 | 6-8 | 24 | - |
-| Forward tilt | Lead boot | forward + A | 10 | 7-10 | 28 | - |
-| Up tilt | Skylight | up + A | 11 | 10-15 | 32 | - |
-| Down tilt | Undertow | down + A | 12 | 7-10 | 30 | - |
-| Dash attack | Bow wave | A while dashing | 7-11 | 9-19 | 40 | - |
-| Forward smash | Harpoon | hold A / flick forward + A | 17 | 14-17 | 44 | - |
-| Up smash | Mooring | up, hold A | 3-9 x5 | 11-30 | 52 | - |
-| Down smash | Eddy | down, hold A | 12-13 x2 | 9-21 | 45 | - |
-| Neutral air | Kick turn | A in the air | 9-11 x2 | 6-25 | 37 | 15 |
-| Forward air | Bubbles | forward + A | 2-7 x5 | 6-33 | 47 | 16 |
-| Back air | Backwash | back + A | 14 | 9-12 | 30 | 16 |
-| Up air | Porthole | up + A | 2-6 x4 | 6-23 | 37 | 15 |
-| Down air | Plumb bob | down + A | 10-14 | 14-22 | 41 | 22 |
+| Jab 2 | Poke and tear | A, A | 8 | 6-8 | 24 | - |
+| Forward tilt | Lead boot | forward + A | 12 | 5-8 | 26 | - |
+| Up tilt | Skylight | up + A | 13 | 8-13 | 30 | - |
+| Down tilt | Undertow | down + A | 14 | 5-8 | 28 | - |
+| Dash attack | Bow wave | A while dashing | 8-13 | 7-17 | 38 | - |
+| Forward smash | Harpoon | hold A / flick forward + A | 20 | 11-14 | 41 | - |
+| Up smash | Mooring | up, hold A | 3-11 x5 | 8-27 | 49 | - |
+| Down smash | Eddy | down, hold A | 14-16 x2 | 6-18 | 42 | - |
+| Neutral air | Kick turn | A in the air | 11-13 x2 | 6-25 | 37 | 15 |
+| Forward air | Bubbles | forward + A | 2-8 x5 | 6-33 | 47 | 16 |
+| Back air | Backwash | back + A | 17 | 7-10 | 28 | 16 |
+| Up air | Porthole | up + A | 2-7 x4 | 6-23 | 37 | 15 |
+| Down air | Plumb bob | down + A | 12-17 | 12-20 | 39 | 22 |
 | Neutral B | Hook toss | B | - | - | 24 | - |
 | Side B | Chain lash | side + B | 3-5 x4 | 12-42 | 59 | - |
 | Up B | Spin climb | up + B | 2-4 x6 | 5-30 | 44 | - |
@@ -295,19 +295,19 @@ Chest: swallows people and does what they do. A swallowed neutral B goes with a 
 | Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
 | --- | --- | --- | --- | --- | --- | --- |
 | Jab | Snap | A | 3 | 4-5 | 14 | - |
-| Jab 2 | Snap | A, A | 4 | 4-6 | 20 | - |
-| Forward tilt | Tongue | forward + A | 9 | 7-13 | 27 | - |
-| Up tilt | Lid up | up + A | 8 | 5-9 | 22 | - |
-| Down tilt | Lick the floor | down + A | 7 | 6-11 | 24 | - |
-| Dash attack | Head over heels | A while dashing | 7-10 | 8-21 | 41 | - |
-| Forward smash | Big bite | hold A / flick forward + A | 17 | 15-18 | 45 | - |
-| Up smash | Jack in the box | up, hold A | 15 | 10-17 | 40 | - |
-| Down smash | Rattle | down, hold A | 10-13 x2 | 8-19 | 43 | - |
-| Neutral air | Tumble | A in the air | 7-11 | 5-28 | 39 | 14 |
-| Forward air | Three bites | forward + A | 3-8 x3 | 7-26 | 40 | 15 |
-| Back air | Back corner | back + A | 13 | 7-12 | 28 | 14 |
-| Up air | Flap | up + A | 10 | 6-11 | 25 | 14 |
-| Down air | Corner drill | down + A | 2-5 x5 | 12-31 | 47 | 18 |
+| Jab 2 | Snap | A, A | 5 | 4-6 | 20 | - |
+| Forward tilt | Tongue | forward + A | 10 | 7-13 | 27 | - |
+| Up tilt | Lid up | up + A | 9 | 5-9 | 22 | - |
+| Down tilt | Lick the floor | down + A | 8 | 6-11 | 24 | - |
+| Dash attack | Head over heels | A while dashing | 8-12 | 8-21 | 41 | - |
+| Forward smash | Big bite | hold A / flick forward + A | 20 | 15-18 | 45 | - |
+| Up smash | Jack in the box | up, hold A | 17 | 10-17 | 40 | - |
+| Down smash | Rattle | down, hold A | 12-15 x2 | 8-19 | 43 | - |
+| Neutral air | Tumble | A in the air | 8-13 | 5-28 | 39 | 14 |
+| Forward air | Three bites | forward + A | 3-9 x3 | 7-26 | 40 | 15 |
+| Back air | Back corner | back + A | 15 | 7-12 | 28 | 14 |
+| Up air | Flap | up + A | 12 | 6-11 | 25 | 14 |
+| Down air | Corner drill | down + A | 2-6 x5 | 12-31 | 47 | 18 |
 | Neutral B | Swallow | B | 0 | 10-35 | 51 | - |
 | Side B | Skeleton key | side + B | 16-20 | 21-26 | 56 | - |
 | Up B | Treasure fall | up + B | 6-9 x2 | 7-72 | 80 | - |
