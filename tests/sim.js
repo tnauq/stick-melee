@@ -10908,13 +10908,13 @@ function hitsOf(f, mv, o = {}) {
       o.brk = !brk.some(L => has(L, 'kick') || has(L, 'hardkick')) && brk.some(L => has(L, 'riser')) && pads.every((g, i) => !i || g > pads[i - 1]); o.drop = drop.every((L, i) => has(L, 'hardkick') === (i % 4 === 0) && has(L, 'offbass') === (i % 4 === 1)) && beat(S, 0, 16).every(L => !has(L, 'hardkick'));
       o.hot = [H.every((L, i) => has(L, 'hardkick') === (i % 4 === 0)), tempo(1), tempo(2)].join(); o.calm = Q.reduce((a, L) => a + L.length, 0) < S.reduce((a, L) => a + L.length, 0) * 0.8 && !Q.some(L => has(L, 'hardkick')); o.strings = K.every(k => { const L = all(k, 1); return Array.from({ length: N / 16 }, (_, b) => L[b * 16]).every(q => has(q, 'strings')); }); }
     const now = (x, f) => { const g = boot(1280, 720, { noStart: true }); g.startMatch(Object.assign({ countdown: 0 }, x)); if (f) f(g); return g.opt('MUSIC.playing()'); };
-    o.play = [now({ settings: { stage: 'lavatemple' } }), now({ settings: { stage: 'traintop' } }), now({ mode: 'training' }), now({ mode: 'targets', f: 'puff' }), now({ mode: 'homerun' }), now({ mode: 'mm3' }), now({ mode: 'ev8' }), now({}, g => { g.players[1].stocks = 0; steps(g, 130); })].join(); const m = boot(1280, 720, { noStart: true }); o.title = m.opt('MUSIC.playing()');
+    o.play = [now({ settings: { stage: 'lavatemple' } }), now({ settings: { stage: 'traintop' } }), now({ mode: 'training' }), now({ mode: 'targets', f: 'puff' }), now({ mode: 'homerun' }), now({ mode: 'mm3' }), now({ mode: 'ev8' }), now({}, g => { g.players[1].stocks = 0; steps(g, 130); })].join(); const m = boot(1280, 720, { noStart: true }), at = id => { if (id) m.tapBtn(id); return m.opt('MUSIC.playing()'); }; o.title = [null, 'm-setup', 's-stage', 'g-back', 's-back', 'm-solo', 'q-m-events', 'e-back', 'q-back'].map(at).join();
     { const g = boot(1280, 720, { noStart: true }), H = still => g.opt(`musicHeat(${still})`); g.startMatch({ countdown: 0 }); steps(g, 5); const a = [H(0), H(481)]; g.players[1].stocks = 1; a.push(H(481)); g.startMatch({ countdown: 0, rules: { time: 1 } }); g.opt('(matchFrames = 1700, 0)'); a.push(H(0)); g.opt('(matchFrames = 1801, 0)'); a.push(H(0)); g.startMatch({ mode: 'training', countdown: 0 }); a.push(H(999)); g.startMatch({ countdown: 0 }); g.opt('suddenDeath()'); a.push(H(999)); g.startMatch({ countdown: 0, rules: { stocks: 1 } }); a.push(H(0)); o.heat = a.join(''); }
     return o; });
   const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
   ck('M3-AUD-02', 'every stage and mode has a track of its own: 32 bars, 4 or more pitches in the tune of each part, sane loudness and notes, at most 22 voices at once; no two share the bass line or the tempo', o => o.stages.length === 0 && o.modes.length === 0 && o.bars === 32 && o.bad.length === 0 && o.basses && o.keys >= o.n - 2 && o.tempos);
   ck('M3-AUD-02 (form)', 'strings in every bar; in the break the kick is silent, a riser climbs and the strings swell bar by bar; then the drop: a hard kick on every beat, the bass between the kicks', o => o.strings && o.brk && o.drop);
-  ck('M3-AUD-02 (where)', 'the stage\'s track plays in a match, training, the solo modes, the results and the title have their own', o => o.play === 'lavatemple,traintop,training,targets,homerun,multiman,lavatemple,results' && o.title === 'title');
+  ck('M3-AUD-02 (where)', 'the stage\'s track plays in a match, training, the solo modes, the results, the title and the screens that set up a match have their own', o => o.play === 'lavatemple,traintop,training,targets,homerun,multiman,lavatemple,results' && o.title === 'title,select,select,select,title,title,title,title,title');
   ck('M3-AUD-05', 'on somebody\'s last stock, in the last 30 s and in sudden death the hard drums play throughout and the music is 6 bpm faster; after 8 s without a hit it calms down; training and matches of one stock stay as they are', o => o.hot === 'true,148,154' && o.calm && o.heat === '10212121');
 }
 
@@ -10932,6 +10932,8 @@ function hitsOf(f, mv, o = {}) {
     // in the game: a hard hit starts all its layers in the same update on the sfx bus; a move is heard once, on its first active frame, and not through hitlag again
     { g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'fd' } }); g.setCpu(false); ground(g); const n = A.oscs.length; g.opt('applyHit')(g.players[0], g.players[1], 18, 40, 45, 80, { move: 'fsmash' }); steps(g, 1); const L = A.oscs.slice(n), bus = g.opt('AUDIO').buses.sfx; o.live = [L.length, L.every(q => q.outs[0].outs[0] === bus && q.t === A.now)].join(); }
     { g.startMatch({ countdown: 0, settings: { p1: 'blade', p2: 'stick', stage: 'fd' } }); g.setCpu(false); ground(g); g.players[1].x += 300; const n = A.oscs.length; g.startAttack(g.players[0], 'ftilt'); steps(g, 40); const ring = g.opt("bufferOf(null, takeSample('ringair'))"); o.swing = A.oscs.slice(n).filter(q => q.buffer === ring).length; }
+    // menu presses: on, back and go each have a sound of their own
+    { g.opt('openMenu()'); const of = id => { const n = A.oscs.length; g.tapBtn(id); const L = A.oscs.slice(n).map(q => q.buffer); return ['uitick', 'uiyes', 'uino'].filter(k => L.includes(g.opt(`bufferOf(null, takeSample('${k}'))`))).join('+'); }; o.presses = ['m-setup', 's-stage', 'g-back', 's-back', 'm-start'].map(of).join(); }
     return o; });
   const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
   const all = L => L.every(Boolean) && new Set(L).size === L.length;
@@ -10940,6 +10942,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-AUD-01 (layers)', 'a light hit is a contact and a body, a hard one adds low end, crack and the tail of a room; the low end grows with the damage; in the game all layers start together on the effects bus', o => o.layers === '2,3,4,5' && o.low && o.tail && o.live === '5,true');
   ck('M3-AUD-01 (samples)', 'every sample is there, finite, not clipped and ends in silence; tones loop without a seam and within a quarter of a semitone of their pitch; the list to bake ahead leaves nothing out', o => o.missing.length === 0 && o.poor.length === 0 && o.seam.length === 0 && o.ahead === 'true,0,true,0');
   ck('M3-AUD-01 (swing)', 'a move cuts the air once', o => o.swing === 1);
+  ck('M3-AUD-01 (menus)', 'a press, a step back and the start of a match sound different', o => o.presses === 'uitick,uitick,uino,uino,uiyes');
 }
 
 // ---------- 443. ROADMAP M3-AUD-03 the announcer (owner session 2026-12-22) ----------
