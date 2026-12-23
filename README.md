@@ -103,6 +103,7 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 | Golem | 114 (hard to launch) | Slow, long first step, falls fast | 1x | A heap of rock with moss on it, a very small head and a sprout |
 | Shade | 90 | Fast, falls fast | 0.94x | A wide straw hat, a wrapped face, a cloak of straw |
 | Hook | 104 | Slow, floats down | 1.02x | A round brass helmet with a window, lead boots, a hook on a chain |
+| Mimic | 72 (easy to launch) | Slow, floats, 5 air jumps | 0.98x | A treasure chest on two short legs, eyes and teeth under the lid |
 
 **Specials**
 
@@ -120,6 +121,7 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 | Golem | **Wind-up**: winds up a punch; shield keeps it for later, B lets it go | **Headstone**: hammers whoever stands into the floor, whoever flies straight down | **Whirl**: goes far to the side and hardly up | **Tremor**: slaps the ground as often as B is pressed; everybody standing near hops |
 | Shade | **Needles**: hold to collect up to six, let go to throw them; shield or jump keeps them for later | **Chain**: the stick moves the end of the chain; over the edge it holds on to the ledge | **Vanish**: a blast, then he is gone and comes out up to three bodies away, wherever the stick points | **Smoke step**: a step back that nothing can hit; where he stood a puff of smoke goes off |
 | Hook | **Hook toss**: hold to wind it up, let go to throw it; shield or jump keeps it for later | **Chain lash**: a whip that ends in a pull towards him | **Spin climb**: round and round and up; grabs the ledge from far away | **Anchor**: goes off after a second or on contact; in the air it lifts him a little, and so does the blast |
+| Mimic | **Swallow**: breathes people in; then down swallows them and their neutral B is yours, A or B spits them out | **Skeleton key**: a key as long as he is wide: once and hard on the ground, round and round in the air | **Treasure fall**: up, then down with the lid first; coins run off to both sides where it lands | **Shut**: shuts the lid: hits up to 25 % do not matter; from the air it drops like a safe |
 <!-- generated: end -->
 
 Every move of every fighter, with damage and frames: [MOVES.md](MOVES.md).
