@@ -1,3 +1,8 @@
+## 2026-12-23T13:22:51-06:00 [IMPLEMENT] M2-ENG-01aq
+- Moved SPECIAL_COLOR and WIRE_COL into src/data/fx.js, imported below exact.js, declarations replaced by comments
+- TODO: M2-ENG-01aq: golden 9bbfc7434c5eb01b; SPECIAL_COLOR still '#ff4fd8' in the game
+- Deviation: none
+
 ## 2026-12-23T12:58:00-06:00 [REVIEW] verify run, reviewed cf72a06
 - Health OK, no DEV_RULES violations (b6d38c3 apply-edits only; 10981dc adds an edits/ file only). Tests 1179/1179.
 - VERIFIED M2-ENG-01ao (b6d38c3): diff = spec, no test-only code; section 410 promoted to check(), pass-order line dropped, ROADMAP status updated.

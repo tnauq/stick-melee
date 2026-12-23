@@ -295,6 +295,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 </div>
 <script type="module">
 import { Math } from './src/sim/exact.js';
+import { SPECIAL_COLOR, WIRE_COL } from './src/data/fx.js';
 import { HUD_FACE } from './src/data/hud.js';
 import { TRAVEL } from './src/data/menus.js';
 import { STATES, SPECIAL_MOVES } from './src/data/actions.js';
@@ -2234,7 +2235,7 @@ function shieldPoked(v, h) {   // M1-DEF-02a: the connecting hitbox circle misse
 // M2-ENG-01q: RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES and ACTIONS live in src/data/actions.js
 const GROUND_ONLY_ACTIONS = new Set(['landing', 'shieldrelease', 'knockdown', 'getup', 'getupattack', 'jabreset', 'tech', 'techroll', 'roll', 'spotdodge', 'taunt']);   // M1-EDGE-21: these end when the player leaves the ground (owner decision 32d)
 // M2-ENG-01x: ROLL_DIST lives in src/data/const.js
-const SPECIAL_COLOR = '#ff4fd8';
+// M2-ENG-01aq: SPECIAL_COLOR lives in src/data/fx.js
 const SLIDE_HIT = { dmg: 7, bkb: 50, kbg: 55, angle: 85 };   // slide pops the opponent up for a follow-up
 let effects = [];
 
@@ -4547,7 +4548,7 @@ function togglePause(force) {
   else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
 }
 function hasWon(p) { return winSide !== null ? teamOf(p) === winSide : p.stocks > 0 || (!!lineup && lineup.teams && players.some(q => q.stocks > 0 && teamOf(q) === teamOf(p))); }   // M3-ENG-01 (exact name)
-const WIRE_COL = '#ff7bd5';
+// M2-ENG-01aq: WIRE_COL lives in src/data/fx.js
 function sideColor(p) { return lineup && lineup.teams && !solo ? TEAMS[lineup.slots[p.id].team].color : p.color; }   // (exact name) the colour of p's side: its team's, or its own
 function stranger(p) { return !!dare && p.id === 1 && countdown > 0 && matchState === 'playing'; }   // (exact name) M3-UNL-01: only an outline until the match begins
 function slotName(p) { if (cupNow && cup) return cup.who[cup.matches[cupNow.id].p[p.id]].name; return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : 'P' + (p.id + 1); }   // (exact name)
