@@ -1,3 +1,8 @@
+## 2026-12-23T17:30:50-06:00 [IMPLEMENT] M2-ENG-01s
+- Moved SAVE_KEYS, SETTINGS_DEFAULTS, SAVE_STATS, PROFILE_MAX to src/data/save.js with exports
+- TODO: M2-ENG-01s: constants live in src/data/save.js, golden matches
+- Deviation: none
+
 ## 2026-12-23T09:45:00-06:00 [MANUAL] Fix: Mimic finishes swallowing with his own move (Claude)
 - M2-FTR-MIMIC: the copied neutral B took over in the middle of the swallowing, so its second half ran at once: a stray shot or blow, and with Puff inside a rollout without numbers that turned the victim's percentage into "NaN". `ownMove` now keeps a variant that only the own move has. Section 470 swallows every fighter and watches it.
 - Records on a phone: 16 fighters made the page taller than the screen; now one row of tiles (two on narrow phones) and two columns under Won and lost.
