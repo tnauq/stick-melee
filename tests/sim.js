@@ -9500,8 +9500,8 @@ const constKeep = (names) => tryVal(() => { const t = fs.readFileSync(path.join(
 }
 {
   const R = dataMoveL('src/data/const.js', CONST_X, 'eee2b4c384aa9b10'), keep = constKeep(CONST_V.concat(CONST_W));
-  const fns = ['shieldLight', 'shieldRadius', 'shieldCentre', 'shieldPoked'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^const GROUND_ONLY_ACTIONS = /m.test(html) && /^const SPECIAL_COLOR = /m.test(html) && /^const SLIDE_HIT = /m.test(html);
-  check('M2-ENG-01x: the shield / defence constants SHIELD_MAX .. ROLL_DIST (19 names on 7 lines) are appended to src/data/const.js, imported on a third import line from it, declared nowhere in index.html (shieldLight .. shieldPoked, GROUND_ONLY_ACTIONS, SPECIAL_COLOR, SLIDE_HIT stay); the data is unchanged (golden eee2b4c384aa9b10); a 600-update CPU match stays finite',
+  const fns = ['shieldLight', 'shieldRadius', 'shieldCentre', 'shieldPoked'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^const GROUND_ONLY_ACTIONS = /m.test(html) && /^const SLIDE_HIT = /m.test(html);
+  check('M2-ENG-01x: the shield / defence constants SHIELD_MAX .. ROLL_DIST (19 names on 7 lines) are appended to src/data/const.js, imported on a third import line from it, declared nowhere in index.html (shieldLight .. shieldPoked, GROUND_ONLY_ACTIONS, SLIDE_HIT stay (SPECIAL_COLOR moves to src/data/fx.js in M2-ENG-01aq)); the data is unchanged (golden eee2b4c384aa9b10); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && fns, JSON.stringify(Object.assign({ keep, fns }, R)));
 }
 {
@@ -9779,8 +9779,8 @@ const CONST_AD = ['WORLD_W', 'WORLD_H', 'BLAST_TOP', 'gravity', 'maxFall', 'fast
 }
 {
   const R = dataMoveL('src/data/moves.js', ['REACH', 'STEP_IN', 'JAB_END', 'SLIDE_HIT', 'KO_CREDIT_FRAMES', 'KO_CREDIT_GROUND'], '4eb135d5bb54d818');
-  const stay = /^function hitCircle\(/m.test(html) && /^function creditHit\(/m.test(html) && /^const SPECIAL_COLOR = /m.test(html) && /^let effects = /m.test(html) && /^function activeHitboxes\(/m.test(html);
-  todo('M2-ENG-01af: REACH, STEP_IN, JAB_END, SLIDE_HIT and KO_CREDIT_FRAMES / KO_CREDIT_GROUND are appended to src/data/moves.js (its tables stay), imported on a second import line from it, declared nowhere in index.html (hitCircle, creditHit, activeHitboxes, SPECIAL_COLOR, `let effects` stay); the data is unchanged (golden 4eb135d5bb54d818); a 600-update CPU match stays finite',
+  const stay = /^function hitCircle\(/m.test(html) && /^function creditHit\(/m.test(html) && /^let effects = /m.test(html) && /^function activeHitboxes\(/m.test(html);
+  todo('M2-ENG-01af: REACH, STEP_IN, JAB_END, SLIDE_HIT and KO_CREDIT_FRAMES / KO_CREDIT_GROUND are appended to src/data/moves.js (its tables stay), imported on a second import line from it, declared nowhere in index.html (hitCircle, creditHit, activeHitboxes, `let effects` stay); the data is unchanged (golden 4eb135d5bb54d818); a 600-update CPU match stays finite',
     dataMoveOk(R) && stay, JSON.stringify(Object.assign({ stay }, R)));
 }
 
@@ -11674,7 +11674,7 @@ function hitsOf(f, mv, o = {}) {
     for (let i = 0; i < 3; i++) { g.tapBtn('n-dmg'); L.push(lab()); V.push(String(g.settings.dmgNumbers)); }
     const row = (g.opt('SETTING_TABS').find(t => t[0] === 'picture') || [])[2] || [], items = g.opt("settingItems('picture')") || [];
     return { L: L.join('|'), V: V.join(), row: row.some(r => r[0] === 'n-dmg'), pad: items.includes('n-dmg'), html: /id="n-dmg"/.test(g.opt('settingsHtml()') || ''), absent: !('dmgNumbers' in g.settings) }; });
-  todo('M3-HUD-01b: the Settings screen\'s Picture tab has a button n-dmg (in SETTING_TABS, settingsHtml and the pad order settingItems) labelled "Damage numbers: Training" / "On" / "Off"; each tap cycles settings.dmgNumbers absent -> true -> false -> absent',
+  check('M3-HUD-01b: the Settings screen\'s Picture tab has a button n-dmg (in SETTING_TABS, settingsHtml and the pad order settingItems) labelled "Damage numbers: Training" / "On" / "Off"; each tap cycles settings.dmgNumbers absent -> true -> false -> absent',
     !!R && R.L === 'Damage numbers: Training|Damage numbers: On|Damage numbers: Off|Damage numbers: Training' && R.V === 'undefined,true,false,undefined' && R.absent && R.row && R.pad && R.html, JSON.stringify(R));
 }
 

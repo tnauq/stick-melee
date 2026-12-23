@@ -1,3 +1,10 @@
+## 2026-12-23T11:50:00-06:00 [REVIEW] verify run, reviewed b45e28f
+- Health OK; tests 1178/1178 (todo 1/8 before promotion); no DEV_RULES violations (index.html 5284 lines).
+- VERIFIED M3-HUD-01b (3804960): n-dmg row and cycle as spec'd, no test-only code; section 447 promoted to check(), pass-order line dropped, ROADMAP DONE.
+- Rejected edits/rejected/20261223-172910-M2-ENG-01aq.md: reviewer-side, the M2-ENG-01x and 01af guards required SPECIAL_COLOR to stay in index.html; removed that term from both guards, Lucas resubmits unchanged.
+- Moved M2-ENG-01ao (Backlog 237) to Benjamin (anchors once each, TODO-FAIL, guards pass). [READY] left: 5 (M2-STG-05d, am, af, s, u).
+- Left for the spec run: drafts proposals/M2-ENG-01ak.md and M3-A11Y-03.md.
+
 ## 2026-12-23T11:21:27-06:00 [IMPLEMENT] M3-HUD-01b
 - Added n-dmg setting row in Picture tab for damage numbers (Training/On/Off)
 - TODO: M3-HUD-01b:
