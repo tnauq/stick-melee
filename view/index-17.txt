@@ -32,7 +32,7 @@ function togglePause(force) {
   else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
 }
 function hasWon(p) { return winSide !== null ? teamOf(p) === winSide : p.stocks > 0 || (!!lineup && lineup.teams && players.some(q => q.stocks > 0 && teamOf(q) === teamOf(p))); }   // M3-ENG-01 (exact name)
-const WIRE_COL = '#ff7bd5';
+// M2-ENG-01aq: WIRE_COL lives in src/data/fx.js
 function sideColor(p) { return lineup && lineup.teams && !solo ? TEAMS[lineup.slots[p.id].team].color : p.color; }   // (exact name) the colour of p's side: its team's, or its own
 function stranger(p) { return !!dare && p.id === 1 && countdown > 0 && matchState === 'playing'; }   // (exact name) M3-UNL-01: only an outline until the match begins
 function slotName(p) { if (cupNow && cup) return cup.who[cup.matches[cupNow.id].p[p.id]].name; return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : 'P' + (p.id + 1); }   // (exact name)
