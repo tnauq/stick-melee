@@ -43,7 +43,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @keyframes m-in { from { opacity: 0; transform: translateX(-120px) skewX(-8deg); } }
 .m-list svg { grid-row: 1 / 3; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; color: var(--a); }
 .m-list b { font-size: 25px; font-weight: 800; line-height: 1.05; letter-spacing: 0.01em; } .m-list span { font-size: 13.5px; font-weight: 500; line-height: 1.15; color: #b9c1e6; }
-#menu .m-list .v { --a: #33ccff; } #menu .m-list .s { --a: #37d67a; } #menu .m-list .t { --a: #ff9f45; } #menu .m-list .r { --a: #ffd23f; } #menu .m-list .o { --a: #b9a7ff; } #menu .m-list .c { --a: #ff7bd5; } #menu .m-list .p { --a: #7ee8ff; }
+#menu .m-list .v { --a: #33ccff; } #menu .m-list .s { --a: #37d67a; } #menu .m-list .t { --a: #ff9f45; } #menu .m-list .r { --a: #ffd23f; } #menu .m-list .o { --a: #b9a7ff; } #menu .m-list .c { --a: #ff7bd5; } #menu .m-list .p { --a: #7ee8ff; } #menu .m-list .u { --a: #ff8a5c; }
 #menu .m-list .big { --a: #fff; --b: #e8443f; background: linear-gradient(90deg, #e8443f, #ff6a3c); min-height: 78px; width: calc(100% - 40px); } .m-list .big b { font-size: 37px; } .m-list .big span { color: #ffe3dc; font-size: 14.5px; } .m-list .big svg { width: 44px; height: 44px; margin-left: -5px; }
 @media (hover: hover) { #menu .m-list button:hover { transform: translateX(14px) skewX(-8deg); background: var(--sun); color: var(--ink); --a: var(--ink); --b: var(--sun); } .m-list button:hover span { color: var(--ink); } }
 #menu .m-list button.sel, #menu .m-list button:focus-visible { transform: translateX(14px) skewX(-8deg); background: var(--sun); color: var(--ink); --a: var(--ink); --b: var(--sun); } .m-list button.sel span, .m-list button:focus-visible span { color: var(--ink); }
@@ -62,6 +62,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 #wipe { position: fixed; z-index: 60; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; } #wipe::before { content: ''; position: absolute; inset: -10% -40%; background: var(--ink); border-left: 14px solid var(--p2); box-shadow: -8px 0 0 var(--ink), -20px 0 0 var(--p1); }   /* M3-UI-12: between two screens, never in the way of a tap */
 #wipe.go::before { animation: wipe 0.2s cubic-bezier(0.45, 0, 0.7, 0.4); } @keyframes wipe { from { visibility: visible; transform: translateX(-2%) skewX(-8deg); } to { visibility: visible; transform: translateX(125%) skewX(-8deg); } }
 @media (prefers-reduced-motion: reduce) { #wipe.go::before, #menu .m-list button { animation: none; } #menu .m-list button { transition: none; } }
+@media (min-width: 721px) and (min-height: 521px) and (max-height: 800px) { .m-side { gap: 12px; } .m-list { gap: 6px; } #menu .m-list button:not(.big) { min-height: 53px; } }
 @media (max-width: 720px) and (min-height: 521px) {   /* phone held upright: logo, fighters, cards, stage, list */
   #menu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr) auto auto; gap: 10px; padding: max(14px, env(safe-area-inset-top, 0px)) 16px max(14px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(8, 10, 28, 0.7) 0, rgba(8, 10, 28, 0) 22%, rgba(8, 10, 28, 0) 38%, rgba(8, 10, 28, 0.93) 62%); }
   .m-side, .m-right { display: contents; } .m-side::before { display: none; } .logo { grid-row: 1; justify-self: center; width: min(86vw, 360px); } #t-ring { grid-row: 2; } .t-mid { grid-row: 3; gap: 12px; }
@@ -133,6 +134,15 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 #d-row { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; } #cinema button { font: 700 14px/1 inherit; font-family: inherit; color: #fff; background: rgba(28, 34, 80, 0.92); border: 2px solid rgba(143, 163, 217, 0.45); border-radius: 6px; padding: 9px 11px; min-width: 44px; min-height: 38px; } #cinema button.cur { background: #ffd23f; color: #0b0e22; } #cinema button.sel { outline: 3px solid #ffd23f; } #d-play { min-width: 74px; } #d-time { font: 700 14px/1 inherit; font-family: inherit; font-variant-numeric: tabular-nums; margin-left: 8px; white-space: nowrap; } #d-note { text-align: center; font-size: 13px; color: #ffb35c; min-height: 0; } #d-note:not(:empty) { padding-top: 5px; }
 @media (max-width: 720px) and (min-height: 521px) { .screen .y-cols { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } .y-pics canvas { max-width: 96px; } #d-row { gap: 5px; } #cinema button { padding: 9px 8px; } }
 @media (max-height: 520px) { .screen #y-list button { padding: 5px 12px; } #y-list b { font-size: 15px; } #y-list span { font-size: 12px; } #y-side { gap: 5px; } .y-pics canvas { max-width: 92px; } .screen .y-row button { padding: 6px 6px; font-size: 13px; } .screen #y-play { padding: 7px; } #cinema button { padding: 7px 7px; min-height: 34px; min-width: 38px; font-size: 12.5px; } #d-play { min-width: 56px; } #d-time { font-size: 13px; margin-left: 4px; } #d-row { flex-wrap: nowrap; gap: 5px; } #d-line { height: 20px; margin-bottom: 2px; } #d-line::before, #d-fill { top: 7px; } }
+.u-set { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; width: 100%; } .u-set.hidden, .u-run.hidden, .u-pic.hidden, .u-e.hidden, .u-m.hidden { display: none; } #u-who { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; align-content: start; padding: 2px; }
+.screen #u-who button { margin: 0; min-width: 0; padding: 4px 6px 6px; display: flex; flex-direction: column; align-items: center; } .screen #u-who button.hidden { display: none; } #u-who canvas { width: 72px; height: 54px; } #u-who b { font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #u-who span { font-size: 12px; color: #b9c1e6; } .screen #u-who button.cur { background: #3c4a9e; box-shadow: inset 0 -5px 0 var(--sun); } .screen #u-who button.own span { color: var(--sun); }
+.u-run { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; width: 100%; } #u-map { flex: 1; min-height: 0; overflow: auto; background: rgba(8, 10, 28, 0.45); overscroll-behavior: contain; } #u-paper { position: relative; margin: 0 auto; } #u-lines { position: absolute; left: 0; top: 0; fill: none; stroke: rgba(143, 163, 217, 0.5); stroke-width: 2; }
+.screen #u-paper button { position: absolute; width: 156px; height: 48px; margin: 0; min-width: 0; padding: 3px 9px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 1px 8px; text-align: left; font-size: 13px; line-height: 1.25; font-weight: 600; clip-path: none; transform: none; border-left: 4px solid rgba(143, 163, 217, 0.5); background: rgba(28, 34, 80, 0.95); } .screen #u-paper button.hidden { display: none; } .screen #u-paper button.lost { border-left-color: #ff8a5c; } .screen #u-paper button.due { border-left-color: #37d67a; } .screen #u-paper button.cur { outline: 3px solid var(--sun); }
+#u-paper span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 1.25em; } #u-paper i { font-style: normal; font-variant-numeric: tabular-nums; } #u-paper .won { color: var(--sun); font-weight: 800; } #u-paper .out { opacity: 0.5; }
+#u-next { display: flex; align-items: center; justify-content: center; gap: 14px; } #u-next canvas { width: 96px; height: 72px; flex: none; } #u-p1 { transform: scaleX(-1); } .u-words { display: flex; flex-direction: column; align-items: center; min-width: 210px; } .u-words b { font-size: 21px; font-weight: 800; } .u-words span { font-size: 14px; color: #b9c1e6; text-align: center; } .u-do { display: flex; gap: 8px; flex-wrap: wrap; } .screen .u-do button { margin: 0; min-width: 0; } .screen .u-do button.hidden { display: none; }
+.u-foot { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.3fr); gap: 10px; width: 100%; align-items: center; } .screen .u-foot button { margin: 0; min-width: 0; padding: 9px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .screen .u-foot button.hidden { display: block; visibility: hidden; }
+@media (max-height: 520px) { #menu #m-cup b { font-size: 15px; } .u-foot { gap: 6px; } .screen .u-foot button { padding: 6px 4px; font-size: 13px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 5px; } #u-who canvas { width: 48px; height: 36px; } #u-who b { font-size: 12px; } #u-who span { font-size: 11px; } #u-set, #u-run { gap: 5px; } #u-next { gap: 8px; } #u-next canvas { width: 64px; height: 48px; } .u-words b { font-size: 16px; } .u-words span { font-size: 12px; } .screen .u-do button { padding: 7px 12px; font-size: 14px; } #u-past { display: none; } }
+@media (max-width: 720px) and (min-height: 521px) { #menu #m-cup b { font-size: 17px; } .u-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } #u-next { flex-wrap: wrap; } .u-words { flex: 1; min-width: 150px; } #u-next canvas { width: 72px; height: 54px; } .u-do { width: 100%; justify-content: center; } }
 </style>
 </head>
 <body>
@@ -147,12 +157,13 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
     <div class="m-list">
       <button id="m-start" class="big" style="--i:0"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M16 1l3.2 8.3L27 4.6l-4 8.1 8.5 2.8-8.5 3.2 4.2 8-7.9-4.2L16 31l-3.3-8.5-7.9 4.2 4.2-8L.5 15.5 9 12.7l-4-8.1 7.8 4.7z"/></svg><b>FIGHT!</b><span>The match on the right, one tap</span></button>
       <button id="m-setup" class="v" style="--i:1"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8.5" cy="7" r="4"/><path d="M8.5 11v9M8.5 14l7.5 0M8.5 20l-5 9M8.5 20l5 9"/><circle cx="24" cy="7" r="4"/><path d="M24 11v9M24 15l-5-3M24 20l-5 9M24 20l5 9"/></svg><b>Versus</b><span>Up to four fighters, stages, rules</span></button>
-      <button id="m-solo" class="s" style="--i:2"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg><b>Solo</b><span>Targets, Home-Run, Multi-Man, Events</span></button>
-      <button id="m-training" class="t" style="--i:3"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5"/><rect x="9" y="7" width="14" height="20" rx="6"/><path d="M9 14h14M9 21h14M5 30h22"/></svg><b>Training</b><span>Practise on somebody who holds still</span></button>
-      <button id="m-records" class="r" style="--i:4"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 6H4c0 5 2 7 6 7M22 6h6c0 5-2 7-6 7M16 18v6M9 28h14"/></svg><b>Records</b><span>Wins, best scores, who beats whom</span></button>
-      <button id="m-replays" class="p" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16a12 12 0 1 0 4-9M4 4v6h6"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg><b>Replays</b><span>Watch, keep and share your matches</span></button>
-      <button id="m-settings" class="o" style="--i:6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26M3 16h26M3 24h26"/><circle cx="21" cy="8" r="3.5" fill="var(--b)"/><circle cx="10" cy="16" r="3.5" fill="var(--b)"/><circle cx="19" cy="24" r="3.5" fill="var(--b)"/></svg><b>Settings</b><span>Keys, sound, picture, save file</span></button>
-      <button id="m-credits" class="c" style="--i:7"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z"/></svg><b>Credits</b><span>Who made this</span></button>
+      <button id="m-cup" class="u" style="--i:2"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h9v8H3M3 19h9v8H3M12 9h8v14h-8M20 16h9"/></svg><b>Tournament</b><span>Brackets for 3 to 32, people and CPUs</span></button>
+      <button id="m-solo" class="s" style="--i:3"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg><b>Solo</b><span>Targets, Home-Run, Multi-Man, Events</span></button>
+      <button id="m-training" class="t" style="--i:4"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5"/><rect x="9" y="7" width="14" height="20" rx="6"/><path d="M9 14h14M9 21h14M5 30h22"/></svg><b>Training</b><span>Practise on somebody who holds still</span></button>
+      <button id="m-records" class="r" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 6H4c0 5 2 7 6 7M22 6h6c0 5-2 7-6 7M16 18v6M9 28h14"/></svg><b>Records</b><span>Wins, best scores, who beats whom</span></button>
+      <button id="m-replays" class="p" style="--i:6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16a12 12 0 1 0 4-9M4 4v6h6"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg><b>Replays</b><span>Watch, keep and share your matches</span></button>
+      <button id="m-settings" class="o" style="--i:7"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26M3 16h26M3 24h26"/><circle cx="21" cy="8" r="3.5" fill="var(--b)"/><circle cx="10" cy="16" r="3.5" fill="var(--b)"/><circle cx="19" cy="24" r="3.5" fill="var(--b)"/></svg><b>Settings</b><span>Keys, sound, picture, save file</span></button>
+      <button id="m-credits" class="c" style="--i:8"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z"/></svg><b>Credits</b><span>Who made this</span></button>
     </div>
   </div>
   <div class="m-right">
@@ -202,6 +213,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 <div id="records" class="overlay hidden screen"></div>
 <div id="credits" class="overlay hidden screen"></div>
 <div id="replays" class="overlay hidden screen"></div>
+<div id="cup" class="overlay hidden screen"></div>
 <div id="cinema" class="hidden"></div>
 <div id="wipe" aria-hidden="true"></div>
 <div id="controls" class="overlay hidden">
@@ -285,6 +297,8 @@ import { SCREENS, SCREEN_BACK, LEGAL_STAGES, RULE_ROWS, setupHtml, stagesHtml, r
 import { SETTING_TABS, MOVE_NAMES, settingsHtml, settingItems, recordsHtml, creditsHtml, recordRows, versusRows, stageRows } from './src/ui/home.js';
 import { tapes } from './src/sim/tape.js';
 import { replaysHtml, cinemaHtml, CINEMA_ITEMS, replayItems, REPLAY_ROWS, SIM_SETTINGS, PLAY_SPEEDS, replayClock, replayList, replayWho, replayDay, overflowing, replayFile, readReplay, vault } from './src/ui/replays.js';
+import { CUP_MIN, CUP_MAX, CUP_BEST, CUP_KINDS, CUP_NAMES, newCup, cupGame, cupReady, cupOver, cleanCup } from './src/modes/bracket.js';
+import { CUP_BOX, cupHtml, cupItems, cupMap, cupWords, cupTitle, cupLeft, cupPodium, cupDone } from './src/ui/cup.js';
 import { newTally, placings, resultRows, PLACE } from './src/ui/results.js';
 import { RULES, RULE_STEPS, RULE_PRESETS, RULE_SETS_MAX, cleanRules, presetRules, presetOf, sameRules, handicapFactor, points, standings, hasSpecial, matchSpeed } from './src/sim/rules.js';
 import { SOLO_MODES, HOMERUN, betterScore, cleanRecords } from './src/modes/solo.js';
@@ -310,7 +324,9 @@ let cssW = 0, cssH = 0, dpr = 1;
 let cpuEnabled = true;
 let cpuSlot = 1;
 let reel = null;   // M3-REP-01 (exact name): the recording of the running match: { seeds, prints, tapes (one per person), t (updates), frame, + how the match began }
-const cinema = { on: false, rec: null, data: [], at: [], seed: 0, t: 0, goal: -1, speed: 1, paused: false, over: false, marks: [], odd: -1, keep: null, inputs: false, cam: null, idle: 0, drag: null };   // M3-REP-02 (exact name): the replay that is being watched
+const cinema = { on: false, rec: null, data: [], at: [], seed: 0, t: 0, goal: -1, speed: 1, paused: false, over: false, marks: [], odd: -1, inputs: false, cam: null, idle: 0, drag: null };   // M3-REP-02 (exact name): the replay that is being watched
+let aside = null;   // (exact name) the player's own SIM_SETTINGS while a replay or a tournament match plays with others
+let cup = null, cupNow = null;   // M5-MODE-01 (exact names): the tournament (src/modes/bracket.js) or null; the match of it that is being played: { id, sim: nobody watches, all: go on with the next }
 let lineup = null, thinking = null;   // M3-ENG-01 (exact names): lineup = { slots, seats, teams, ff } of a match for 3 or 4, CPU against CPU or teams (src/sim/lineup.js); null = the classic match: P1 against one CPU (cpuSlot), or two people (settings.players); thinking = the CPU whose turn it is
 let solo = null;   // M3-MODE-04 (exact name): { key (of SOLO_MODES), f, alt, S (the mode's own state), best } of the running solo match; null = versus or training
 function slotOf(p) { return (lineup && lineup.slots[p.id]) || {}; }   // (exact name) idle: nobody plays it; wire: an outline enemy
@@ -2442,7 +2458,7 @@ function qualityTick(ms) {   // M3-ART-04b (exact name): called by loop() once p
   if (q.low !== was && settings.quality === 'auto') resize();
 }
 function flashMode() { return settings.reduceFlash ? 'off' : (settings.flashes || 'normal'); }   // M3-A11Y-02: 'normal' | 'reduced' | 'off'; the old reduceFlash flag (M1-ART-04) = off
-function saveSettings() { try { localStorage.setItem(SAVE_KEYS.settings, JSON.stringify(cinema.on ? Object.assign({}, settings, cinema.keep) : settings)); if (localStorage.removeItem) localStorage.removeItem('stickMeleeSettings'); } catch (e) {} }   // M3-SAVE-01a
+function saveSettings() { try { localStorage.setItem(SAVE_KEYS.settings, JSON.stringify(aside ? Object.assign({}, settings, aside) : settings)); if (localStorage.removeItem) localStorage.removeItem('stickMeleeSettings'); } catch (e) {} }   // M3-SAVE-01a
 function exportSave() {   // M3-SAVE-02a
   let save = null, profiles = null;
   try { const s = localStorage.getItem(SAVE_KEYS.save); if (s) save = JSON.parse(s); } catch (e) {}
@@ -4043,7 +4059,7 @@ function pollPadButtons() {
     const sel = menuItems()[menuSel];
     if (nav.a && !prevNav.a && sel && TAP[sel]) { TAP[sel]({ preventDefault() {} }); padMenuLock = true; }
     else if (nav.b && !prevNav.b && matchState === 'paused') { togglePause(); padMenuLock = true; }
-    else if (nav.b && !prevNav.b && screen) { openScreen(SCREEN_BACK[screen]); padMenuLock = true; }
+    else if (nav.b && !prevNav.b && screen) { stopCupSim(); openScreen(SCREEN_BACK[screen]); padMenuLock = true; }
     else if (nav.b && !prevNav.b && controlsOpen) { TAP['c-back']({ preventDefault() {} }); padMenuLock = true; }
     if (matchState === 'menu' && !controlsOpen && !screen) { if (nav.x && !prevNav.x) TAP['m-a1']({ preventDefault() {} }); if (nav.y && !prevNav.y) TAP['m-a2']({ preventDefault() {} }); }
     const afterState = controlsOpen ? 'controls' : screen || matchState;
@@ -4058,7 +4074,7 @@ let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all';   /
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
   if (cinema.on) return CINEMA_ITEMS;
-  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -4080,7 +4096,7 @@ function loop(now) {
   accumulator += delta;
   // Slow motion after a KO is a sim freeze on alternate frames (counted in sim frames).
   const stepLen = step / (gameMode === 'versus' && matchState === 'playing' ? matchSpeed(rules) : 1) / (cinema.on ? cinema.speed : 1);   // M3-MODE-07: slow motion, lightning
-  if (cinema.on && cinemaFrame()) accumulator = 0;   // M3-REP-02: a replay stands still or winds
+  if (cinema.on ? cinemaFrame() : cupNow && cupNow.sim && cupFrame()) accumulator = 0;   // M3-REP-02: a replay stands still or winds; M5-MODE-01: matches nobody watches
   let steps = 0;
   while (accumulator >= stepLen && steps < MAX_STEPS_PER_FRAME) {
     update();
@@ -4153,7 +4169,7 @@ function setLineup(slots, ff) {   // M3-ENG-01 (exact name): makes the players o
 }
 function matchRules() { return cleanRules(Object.assign({}, settings.rules, { items: settings.items || 'off', hazards: settings.hazards === true, teams: settings.teams === true, ff: settings.ff === true }), Object.keys(ITEM_FREQ)); }   // M3-RULE-01 (exact name): the rule set the menus ask for; items, hazards and teams have buttons of their own
 function startMatch(opts = {}) {
-  const R = opts.replay || null; if (!R) closeCinema(); reel = R || opts.mode === 'training' ? null : { seeds: [], prints: [], tapes: [], t: 0, frame };   // M3-REP-01: every match is recorded, training is not
+  const R = opts.replay || null; if (!R) closeCinema(); if (!opts.cup && cupNow) endCupMatch(); reel = R || opts.mode === 'training' || (opts.cup && opts.cup.sim) ? null : { seeds: [], prints: [], tapes: [], t: 0, frame };   // M3-REP-01: every match is recorded, training is not
   gameMode = opts.mode || 'versus'; solo = SOLO_MODES[gameMode] ? { key: gameMode, f: SOLO_MODES[gameMode].f || (FIGHTER_KEYS.includes(opts.f) ? opts.f : settings.p1), alt: opts.alt === undefined ? settings.alt1 || 0 : opts.alt, S: {}, best: false } : null;
   trainingStates = [null, null];   // M3-REP-05a: a new match starts with empty slots
   show('p-save', gameMode === 'training'); show('p-load', gameMode === 'training');   // M3-REP-05b
@@ -4169,16 +4185,16 @@ function startMatch(opts = {}) {
   if (!R && rules.handicap !== 'off') rules.hc = opts.handicaps || [1, 2, 3, 4].filter(n => settings['p' + n]).map(n => settings['hc' + n] || 5);   // M3-RULE-07: by player
   setLineup(R && !solo ? R.slots : gameMode === 'versus' ? cleanSlots(opts.slots, FIGHTER_KEYS) || matchSlots(true) : solo ? SOLO_MODES[solo.key].slots(solo.f, solo.alt).map(q => Object.assign({ alt: 0, cpu: true, lv: 0, team: -1 }, q)) : null, solo ? false : R ? R.ff : opts.ff);
   currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage && !(opts.settings && opts.settings.stage) && gameMode === 'versus') { const L = randomStages(settings, STAGE_KEYS, presetOf(rules) === 'competitive'); currentStage = L[Math.floor(Math.random() * L.length)]; }   // M2-STG-11
-  if (R) currentStage = R.stage; if (solo) currentStage = SOLO_MODES[solo.key].stage(solo.f); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; }   // M3-UI-04
-  MUSIC.start((solo && SOLO_MODES[solo.key].music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
+  if (R || opts.stage) currentStage = R ? R.stage : opts.stage; if (solo) currentStage = SOLO_MODES[solo.key].stage(solo.f); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; }   // M3-UI-04
+  if (!(opts.cup && opts.cup.sim)) MUSIC.start((solo && SOLO_MODES[solo.key].music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
   restartMatch();
   countdown = opts.countdown !== undefined ? opts.countdown : 180;
   goShown = countdown === 0;
-  matchState = 'playing'; if (reel) loadReel();
+  matchState = 'playing'; if (reel) loadReel(); if (opts.cup && opts.cup.sim) return;   // nobody watches: the screen of the tournament stays open
   closeScreen(); show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true); wipe();
 }
 function openMenu() {
-  closeCinema(); reel = null; matchState = 'menu'; solo = null; closeScreen(); refreshMenu(); menuSelState = null; wipe();
+  closeCinema(); if (cupNow) endCupMatch(); reel = null; matchState = 'menu'; solo = null; closeScreen(); refreshMenu(); menuSelState = null; wipe();
   MUSIC.start('title');
   show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
 }
@@ -4219,10 +4235,10 @@ function togglePause(force) {
 function hasWon(p) { return winSide !== null ? teamOf(p) === winSide : p.stocks > 0 || (!!lineup && lineup.teams && players.some(q => q.stocks > 0 && teamOf(q) === teamOf(p))); }   // M3-ENG-01 (exact name)
 const WIRE_COL = '#ff7bd5';
 function sideColor(p) { return lineup && lineup.teams && !solo ? TEAMS[lineup.slots[p.id].team].color : p.color; }   // (exact name) the colour of p's side: its team's, or its own
-function slotName(p) { return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : 'P' + (p.id + 1); }   // (exact name)
+function slotName(p) { if (cupNow && cup) return cup.who[cup.matches[cupNow.id].p[p.id]].name; return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : 'P' + (p.id + 1); }   // (exact name)
 function overText() {   // M3-ENG-01 (exact name): [headline, line below] of a line-up match
   const W = players.filter(hasWon), hum = players.filter(p => !isCpu(p)), S = lineup.slots;
-  const win = hum.length === 1 && hasWon(hum[0]) ? 'YOU WIN!' : lineup.teams ? TEAMS[S[W[0].id].team].name.toUpperCase() + ' TEAM WINS!' : slotName(W[0]) + ' WINS!';
+  const win = hum.length === 1 && hasWon(hum[0]) && !cupNow ? 'YOU WIN!' : lineup.teams ? TEAMS[S[W[0].id].team].name.toUpperCase() + ' TEAM WINS!' : (cupNow ? slotName(W[0]).toUpperCase() : slotName(W[0])) + ' WINS!';
   const names = lineup.teams ? TEAMS.map((T, k) => players.filter(p => S[p.id].team === k).map(p => p.s.name).join(' + ')).filter(Boolean).join(' vs ') : players.map(p => p.s.name).join(' vs ');
   return [win, names];
 }
@@ -4233,7 +4249,7 @@ function showResults() {   // M3-UI-05 (exact name): the table (players in the o
   winners = L.filter(hasWon).slice(0, 2).map(poser);
 }
 function poser(p, i, W) { const n = isCpu(p) ? matchFrames % 3 : p.input && p.input.attackHeld ? 1 : p.input && p.input.specialHeld ? 2 : 0, d = Object.assign(JSON.parse(PLAYER_INIT[p.id]), { x: (i - (W.length - 1) / 2) * 84, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: p.alt || 0 }); setFighter(d, p.fighter); const V = d.s.victory[n]; d.action = { type: 'taunt', t: 0, dur: V.dur, poses: V.poses }; d.pick = n; return d; }   // (exact name) a copy of p in the victory pose its held button picks
-function overButtons() { const b = $('o-rematch'); if (b) b.textContent = solo ? 'Retry' : 'Rematch'; { const k = $('o-save'); if (k) k.textContent = 'Save replay'; } show('o-chars', !solo); show('o-stage', !solo); show('o-modes', !!solo); }
+function overButtons() { const b = $('o-rematch'); if (b) b.textContent = cupNow ? (cupNow.done ? 'To the bracket' : 'Next game') : solo ? 'Retry' : 'Rematch'; { const k = $('o-save'); if (k) k.textContent = 'Save replay'; } show('o-chars', !solo && !cupNow); show('o-stage', !solo && !cupNow); show('o-modes', !!solo); }
 function showSolo() {   // (exact name) the end of a solo match: the score, the record it may have set, and the way back
   if (cinema.on) return;   // a replay counts for nothing
   const M = SOLO_MODES[solo.key], D = solo.S.done, all = saveData.solo, old = (all[solo.key] || {})[solo.f], T = $('o-table'), failed = D.score === null; overT = 0;
@@ -4253,7 +4269,8 @@ function verdict() {   // M3-AUD-03 (exact name): what the announcer says when t
 }
 function stepWinners() { overT++; if (overT === 1) say(solo ? 'Finish!' : 'Game!'); if (overT === 75) say(verdict()); if (overT === 110) MUSIC.start('results'); if (overT > 110) emit('music', 'tick'); if (overT < 110) emit('age'); winners.forEach(d => { if (overT > 50 && d.action.t < d.action.dur) d.action.t++; updateArms(d); updateLegs(d); }); if (PRESENT.on) stepFlair(winners); }   // the last KO goes on glowing while the results come up
 function showOver() {
-  if (cinema.on) return;   // a replay counts for nothing
+  if (cinema.on || (cupNow && cupNow.sim)) return;   // a replay counts for nothing; a match nobody watched is told in the bracket
+  if (cupNow) tellCup();
   if (rules.handicap === 'auto' && rules.hc && gameMode === 'versus') { const N = [1, 2, 3, 4].filter(n => settings['p' + n]); if (N.length === players.length) players.forEach((p, i) => { settings['hc' + N[i]] = Math.max(1, Math.min(9, rules.hc[i] + (hasWon(p) ? -1 : 1))); }); saveSettings(); }   // M3-RULE-07: the next match is a little closer
   const two = isTwoP();
   const humanP = players[1 - cpuSlot]; const win = two ? (hasWon(players[0]) ? 'P1 WINS!' : 'P2 WINS!') : (hasWon(humanP) ? 'YOU WIN!' : 'CPU WINS');
@@ -4328,8 +4345,8 @@ bindTap('c-back', () => closeKeys());
 bindTap('m-start', () => startMatch());
 bindTap('m-training', () => startMatch({ mode: 'training' }));
 bindTap('p-resume', () => togglePause());
-function again() { startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt } : {}); }   // (exact name) the same once more
-bindTap('p-restart', () => (solo ? again() : startMatch({ mode: gameMode })));
+function again() { if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt } : {}); }   // (exact name) the same once more
+bindTap('p-restart', () => (cupNow ? playCup(cupNow.id) : solo ? again() : startMatch({ mode: gameMode })));
 bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
 bindTap('p-pct', () => {
   if (gameMode !== 'training') return;
@@ -4388,11 +4405,11 @@ bindTap('p-cpumode', () => {
 bindTap('p-save', () => { if (saveState(0)) togglePause(); });   // M3-REP-05b: slot 0, then resume
 bindTap('p-load', () => { if (loadState(0)) togglePause(); });   // M3-REP-05b
 bindTap('p-step', () => stepFrame());   // M3-REP-05c: one update, stays paused
-bindTap('p-menu', () => { const back = solo ? soloHome() : null; openMenu(); if (back) openScreen(back); });
+bindTap('p-menu', () => { const back = cupNow ? 'cup' : solo ? soloHome() : null; openMenu(); if (back) openScreen(back); });
 bindTap('o-rematch', () => again());
 bindTap('o-modes', () => { const back = soloHome(); openMenu(); openScreen(back); });
 function soloHome() { return solo && SOLO_MODES[solo.key].event ? 'events' : 'solo'; }   // the screen a solo match came from
-bindTap('o-menu', () => openMenu());
+bindTap('o-menu', () => { const back = cupNow ? 'cup' : null; openMenu(); if (back) openScreen(back); });
 bindTap('pausebtn', () => togglePause());
 matchState = 'menu';
 refreshMenu();
@@ -4506,14 +4523,17 @@ function keepReel() {   // (exact name) the match is over: onto the shelf, the o
 function rollShelf() { overflowing(shelfOf).forEach(id => { shelfOf = shelfOf.filter(R => R.id !== id); vault.del(id); }); }
 function readShelf() { return shelfAsk || (shelfAsk = vault.all().then(L => { shelfOf = L.filter(R => R && Array.isArray(R.tapes) && !shelfNew.some(q => q.id === R.id)).concat(shelfNew); shelfNew = []; rollShelf(); if (screen === 'replays') refreshScreen(); })); }
 function cinemaInput(p) { const D = cinema.data[p.id], k = cinema.at[p.id]++ * tapes.size; return D && k + tapes.size <= D.length ? tapes.unpack(D, k) : cpuBlankInput(); }   // (exact name) what this person pressed in this update
+function putSettings(S) { SIM_SETTINGS.forEach(k => { if (S[k] === undefined) delete settings[k]; else settings[k] = S[k]; }); }
+function stepAside(S) { if (!aside) aside = Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]])); putSettings(S); }   // (exact names) other settings for the simulation, never saved; stepBack brings the player's own back
+function stepBack() { if (!aside) return; putSettings(aside); aside = null; }
 function playReplay(R) {   // (exact name) from the start; the viewer's settings step aside until closeCinema
-  closeCinema(); cinema.keep = Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]])); SIM_SETTINGS.forEach(k => { if (R.set[k] === undefined) delete settings[k]; else settings[k] = R.set[k]; });
+  closeCinema(); stepAside(R.set);
   Object.assign(cinema, { on: true, rec: R, data: R.tapes.map(B => (B ? tapes.read(B) : null)), at: [0, 0, 0, 0], seed: 0, t: 0, goal: -1, speed: 1, paused: false, over: false, marks: [], odd: -1, cam: null, idle: 0 });
   startMatch({ mode: R.mode, f: R.f, alt: R.alt, replay: R, countdown: R.countdown }); frame = R.frame || 0; winners = []; overT = 0; markCinema(); show('ui', false); show('pausebtn', false); show('cinema', true); refreshCinema();
 }
 function closeCinema() {   // (exact name)
-  if (!cinema.on) return; SIM_SETTINGS.forEach(k => { if (cinema.keep[k] === undefined) delete settings[k]; else settings[k] = cinema.keep[k]; });
-  Object.assign(cinema, { on: false, rec: null, data: [], marks: [], keep: null, cam: null, goal: -1, drag: null }); PRESENT.on = true; show('cinema', false);
+  if (!cinema.on) return; stepBack();
+  Object.assign(cinema, { on: false, rec: null, data: [], marks: [], cam: null, goal: -1, drag: null }); PRESENT.on = true; show('cinema', false);
 }
 function leaveCinema() { const id = cinema.rec && cinema.rec.id; openMenu(); openScreen('replays'); pickReplay(id); }
 function markCinema() { const C = cinema; if (!C.marks.some(m => m.t === C.t)) C.marks.push({ t: C.t, at: C.at.slice(), seed: C.seed, rules: JSON.stringify(rules), snap: snapshot() }); }   // (exact name) every 600 updates: a place to wind back to
@@ -4557,6 +4577,38 @@ function drawCinemaInputs() {   // (exact name) what everybody presses: both sti
     ctx.fillStyle = 'rgba(8,10,28,0.72)'; ctx.fillRect(x, y, w, 46); ctx.fillStyle = sideColor(p); ctx.fillRect(x, y, 4, 46); const ring = (cx, v, c) => { ctx.strokeStyle = '#8fa3d9'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, y + 23, 15 * k, 0, 7); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx + v.x * 13 * k, y + 23 + v.y * 13 * k, 5 * k, 0, 7); ctx.fill(); };
     ring(x + 24 * k, { x: I.stickX || 0, y: I.stickY || 0 }, '#fff'); ring(x + 60 * k, I.cstickHeld || { x: 0, y: 0 }, '#ffd23f'); ctx.font = '700 ' + Math.round(13 * k) + 'px ' + HUD_FACE; on.forEach(([t, v], n) => { const cx = x + (90 + n * 18) * k; ctx.fillStyle = v ? '#ffd23f' : 'rgba(143,163,217,0.25)'; ctx.fillRect(cx - 8 * k, y + 14, 16 * k, 18); ctx.fillStyle = v ? '#0b0e22' : '#8fa3d9'; ctx.fillText(t, cx, y + 24); }); });
   ctx.restore();
+}
+
+// ======================= Tournaments (M5-MODE-01) =======================
+// The bracket: src/modes/bracket.js; the screen: src/ui/cup.js. A match between CPUs can be watched or skipped: skipped means played at full speed behind the screen, not thrown with dice.
+const cupSet = { n: 8, who: [], kind: 'double', best: 1, rules: 'competitive', sel: 0, past: [], pick: null };   // the next tournament while it is put together; past = the last winners; pick = the match chosen in the bracket
+const CUP_KEY = 'sm.cup', RULES_OF_CUP = { competitive: () => cleanRules(RULE_PRESETS.competitive.set), mine: () => Object.assign(matchRules(), { teams: false, handicap: 'off' }) };
+const pickOne = L => L[Math.floor(Math.random() * L.length)], drawn = L => L.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+function cupCpu(i) { const free = CUP_NAMES.filter(n => !cupSet.who.some(w => w && w.name === n)); return { name: pickOne(free.length ? free : CUP_NAMES), f: FIGHTER_KEYS[i % FIGHTER_KEYS.length], alt: Math.floor(i / FIGHTER_KEYS.length) % 6, cpu: true, lv: 5 + Math.floor(Math.random() * 5) }; }   // (exact name) an entrant for place i
+function fillCup(all) { if (all) cupSet.who = cupSet.who.filter(w => !w.cpu); while (cupSet.who.length < CUP_MAX) cupSet.who.push(cupCpu(cupSet.who.length)); if (all) { const n = cupSet.n; cupSet.who = drawn(cupSet.who.slice(0, n)).concat(cupSet.who.slice(n)); } }
+function saveCup() { try { localStorage.setItem(CUP_KEY, JSON.stringify({ set: { n: cupSet.n, who: cupSet.who, kind: cupSet.kind, best: cupSet.best, rules: cupSet.rules }, past: cupSet.past, now: cup, by: cup && cup.rules })); } catch (e) {} }   // (exact name)
+function loadCup() {   // (exact name) what is stored, checked: the entrants, the last winners, a tournament that is going on
+  let o = {}; try { o = JSON.parse(localStorage.getItem(CUP_KEY) || '{}') || {}; } catch (e) {} const S = o.set || {}, probe = cleanCup({ kind: 'single', best: 1, who: S.who, seeds: (Array.isArray(S.who) ? S.who : []).map((_, i) => i), matches: [] }, FIGHTER_KEYS);
+  if (probe) cupSet.who = probe.who; if (Number.isInteger(S.n) && S.n >= CUP_MIN && S.n <= CUP_MAX) cupSet.n = S.n; if (CUP_KINDS[S.kind]) cupSet.kind = S.kind; if (CUP_BEST.includes(S.best)) cupSet.best = S.best; if (RULES_OF_CUP[S.rules]) cupSet.rules = S.rules;
+  cupSet.past = (Array.isArray(o.past) ? o.past : []).slice(0, 5).map(q => ({ name: String((q && q.name) || '?').slice(0, 16), f: FIGHTER_KEYS.includes(q && q.f) ? q.f : FIGHTER_KEYS[0], n: (q && q.n) | 0, at: +(q && q.at) || 0 })); cup = o.now ? cleanCup(o.now, FIGHTER_KEYS) : null; if (cup) cup.rules = RULES_OF_CUP[o.by] ? o.by : 'competitive'; fillCup();
+}
+function startCup() {   // (exact name) the draw
+  cup = newCup({ who: cupSet.who.slice(0, cupSet.n).map(w => Object.assign({}, w)), kind: cupSet.kind, best: cupSet.best, seeds: drawn(Array.from({ length: cupSet.n }, (_, i) => i)) }); cup.rules = cupSet.rules; cupSet.pick = null; saveCup();
+}
+function cupNext() { const L = cupReady(cup); return L.find(m => m.id === cupSet.pick) || L[0] || null; }   // (exact name) the match the big button starts
+function playCup(id, sim, all) {   // (exact name) one game of match id; sim = behind the screen, all = then the next one between CPUs
+  const m = cup.matches[id], R = RULES_OF_CUP[cup.rules](), L = randomStages(settings, STAGE_KEYS, cup.rules === 'competitive'); stepBack(); const own = Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]])); cupNow = { id, sim: !!sim, all: !!all, done: false };
+  stepAside(Object.assign(own, { players: 1, items: R.items, hazards: R.hazards }, cup.rules === 'competitive' ? { autoLCancel: false } : {})); startMatch({ cup: cupNow, slots: m.p.map(e => { const w = cup.who[e]; return { f: w.f, alt: w.alt, cpu: w.cpu, lv: w.lv }; }), rules: R, stage: pickOne(L), countdown: sim ? 0 : 180 });
+}
+function tellCup() {   // (exact name) the game is over: into the bracket
+  const seat = hasWon(players[0]) ? 0 : 1, over = cupGame(cup, cupNow.id, seat); cupNow.done = over; if (over) cupSet.pick = null; const best = cupDone(cup); if (best && over) { cupSet.past.unshift({ name: best.name, f: best.f, n: cup.who.length, at: Date.now() }); cupSet.past.length = Math.min(5, cupSet.past.length); } saveCup();
+}
+function endCupMatch() { cupNow = null; PRESENT.on = true; stepBack(); }
+function leaveCupMatch() { openMenu(); openScreen('cup'); }
+function stopCupSim() { if (!cupNow || !cupNow.sim) return; endCupMatch(); matchState = 'menu'; refreshScreen(); }
+function cupFrame() {   // (exact name) once per picture: 24 ms of the match behind the screen
+  const t0 = performance.now(); PRESENT.on = false; while (matchState === 'playing' && performance.now() - t0 < 24) update(); PRESENT.on = true; MUSIC.tick(); if (matchState === 'playing') { if (frame % 30 < 8) refreshScreen(); return true; }
+  const all = cupNow.all; tellCup(); const more = all || !cupNow.done ? cupReady(cup).find(m => (cupNow.done ? true : m.id === cupNow.id) && m.p.every(p => cup.who[p].cpu)) : null; endCupMatch(); matchState = 'menu'; if (more) playCup(more.id, true, all); refreshScreen(); return true;
 }
 
 // ======================= The versus screens: characters, stages, rules, items (M3-UI-01, M2-STG-11, M3-RULE-01, M2-ITM-01) =======================
@@ -4612,6 +4664,7 @@ function refreshScreen() {
     H('h-solo', 'Solo', Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event).map(k => { const A = D.solo[k] || {}, L = f === 'all' ? Object.keys(A) : f in A ? [f] : [], top = L.reduce((q, x) => (q === null || betterScore(SOLO_MODES[k], A[x], A[q]) ? x : q), null); return [SOLO_MODES[k].name, top === null ? '-' : SOLO_MODES[k].show(A[top]) + (f === 'all' ? ' (' + nm(top) + ')' : '')]; }).concat([['Events', EVENTS.filter((e, i) => eventDone(i, D.solo)).length + ' of ' + EVENTS.length]]));
     H('h-vs', f === 'all' ? 'Won and lost' : nm(f) + ' against', versusRows(D, f, FIGHTER_KEYS).map(([k, w, l]) => [nm(k), w + ' : ' + l]).concat(played.length ? [['Most played stages'], ...played] : []), 'No matches yet');
   } else if (screen === 'replays') showReplays();
+  else if (screen === 'cup') showCup();
   else if (screen === 'events') EVENTS.forEach((e, i) => { const open = eventOpen(i, saveData.solo), done = eventDone(i, saveData.solo), all = Object.values(saveData.solo['ev' + (i + 1)] || {}); T('e-n' + i, open ? e.name : 'Locked'); T('e-w' + i, open ? e.words : 'Finish the five before'); T('e-r' + i, done ? e.show(Math.min(...all)) : ''); mark('e-' + i, 'out', !open); mark('e-' + i, 'cur', done); });
 }
 function itemWord(k) { return { off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[k] || 'Off'; }
@@ -4708,10 +4761,38 @@ bindTap('d-exit', () => leaveCinema()); bindTap('d-play', () => cinemaPlay()); b
 { const F = new Map(); canvas.addEventListener('pointerdown', e => { if (!cinema.on) return; cinema.idle = 0; refreshCinema(); F.set(e.pointerId, [e.clientX, e.clientY]); });   // the free camera: one finger (or the mouse) moves it, two zoom, the wheel zooms
   canvas.addEventListener('pointermove', e => { if (!cinema.on) return; cinema.idle = 0; const a = F.get(e.pointerId); if (!a) return; const L = [...F.values()], gap = () => { const [p, q] = [...F.values()]; return Math.hypot(p[0] - q[0], p[1] - q[1]) || 1; }, was = L.length > 1 ? gap() : 1, dx = a[0] - e.clientX, dy = a[1] - e.clientY; if (!cinema.cam && L.length < 2 && Math.hypot(dx, dy) < 6) return; F.set(e.pointerId, [e.clientX, e.clientY]); panCinema(dx / L.length, dy / L.length, L.length > 1 ? was / gap() : 1); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(k => canvas.addEventListener(k, e => F.delete(e.pointerId))); canvas.addEventListener('wheel', e => { if (!cinema.on) return; e.preventDefault(); panCinema(0, 0, e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false }); }
+// The tournament's screen (M5-MODE-01)
+$('cup').innerHTML = cupHtml(); loadCup();
+function showCup() {   // (exact name) refreshScreen's part for this screen
+  const on = !!cup, T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, C = (id, c, v) => { const e = $(id); if (e && e.classList) e.classList.toggle(c, !!v); }, nm = k => FIGHTERS[k].name; show('u-set', !on); show('u-run', on); show('u-quit', on); show('u-fill', !on);
+  if (!on) {
+    T('u-count', cupSet.n + ' entrants'); T('u-kind', CUP_KINDS[cupSet.kind]); T('u-best', 'Best of ' + cupSet.best); T('u-rules', 'Rules: ' + (cupSet.rules === 'mine' ? 'as in Versus' : 'Competitive')); cupSet.sel = Math.min(cupSet.sel, cupSet.n - 1);
+    cupSet.who.forEach((w, i) => { const vis = i < cupSet.n; show('u-e' + i, vis); if (!vis) return; T('u-n' + i, w.name); T('u-c' + i, w.cpu ? 'CPU ' + w.lv : 'Person'); C('u-e' + i, 'cur', i === cupSet.sel); C('u-e' + i, 'own', !w.cpu); fighterPic('u-i' + i, w.f, w.alt, i % 4, true); });
+    const w = cupSet.who[cupSet.sel]; T('u-f', nm(w.f)); T('u-o', 'Outfit ' + (w.alt + 1)); T('u-ctl', w.cpu ? 'CPU' : 'Person'); T('u-lv', 'Lv ' + w.lv); show('u-lv', w.cpu); T('u-past', cupSet.past.length ? 'Last winners: ' + cupSet.past.map(q => q.name + ' (' + nm(q.f) + ')').join(', ') : 'Tap somebody to change the fighter, the name, or to play yourself.'); return;
+  }
+  const M = cupMap(cup), next = cupNow ? cup.matches[cupNow.id] : cupNext(), won = cupDone(cup), paper = $('u-paper'), svg = $('u-lines'), used = m => !(m.free || (m.side === 'F' && m.round === 2 && m.p[0] === null)); if (paper && paper.style) { paper.style.width = M.w + 'px'; paper.style.height = M.h + 'px'; }
+  if (svg && svg.setAttribute) { svg.setAttribute('width', M.w); svg.setAttribute('height', M.h); const L = cup.matches.filter(m => m.next).map((m, i) => (used(m) && used(cup.matches[m.next[0]]) ? `<path d="${M.lines[i]}"/>` : '')).join(''); if (svg.innerHTML !== L) svg.innerHTML = L; }
+  for (let i = 0; i < 2 * CUP_MAX - 1; i++) { const m = cup.matches[i], vis = !!m && used(m), e = $('u-m' + i); show('u-m' + i, vis); if (!vis) continue; if (e && e.style) { e.style.left = M.at[i][0] + 'px'; e.style.top = M.at[i][1] + 'px'; } const name = k => (m.p[k] === null ? '' : cup.who[m.p[k]].name), num = k => (m.p.includes(null) ? '' : String(m.score[k]));
+    T('u-a' + i, name(0)); T('u-b' + i, name(1)); T('u-x' + i, num(0)); T('u-y' + i, num(1)); ['a', 'b'].forEach((c, k) => { C('u-' + c + i, 'won', m.win === k); C('u-' + c + i, 'out', m.win === 1 - k); }); C('u-m' + i, 'cur', next && next.id === i && !won); C('u-m' + i, 'due', m.win === null && !m.p.includes(null)); C('u-m' + i, 'lost', m.side === 'L'); }
+  const sim = !!(cupNow && cupNow.sim), both = !!next && next.p.every(q => cup.who[q].cpu); T('u-play', sim ? 'Stop' : both ? 'Watch' : 'Play'); T('u-skip', 'Skip'); T('u-all', 'Skip all CPU matches'); show('u-play', !won); show('u-skip', !won && both && !sim); show('u-all', !won && !sim && both && cupLeft(cup) > 0); show('u-new', !!won); show('u-quit', !won); show('u-p1', !won);
+  if (won) { fighterPic('u-p0', won.f, won.alt, 0, true); T('u-vs', won.name + ' wins the tournament!'); T('u-round', cupPodium(cup).join(' \u00b7 ')); }
+  else if (next) { const [a, b] = next.p.map(q => cup.who[q]); fighterPic('u-p0', a.f, a.alt, 0, true); fighterPic('u-p1', b.f, b.alt, 1, true); T('u-vs', a.name + ' vs ' + b.name); T('u-round', sim ? players.map(q => Math.floor(q.hp) + '%').join(' : ') + ', stocks ' + players.map(q => q.stocks).join(' : ') : cupWords(cup, next)); }
+  const map = $('u-map'), at = next && !won ? M.at[next.id] : null, key = at ? next.id : -1; if (map && map.scrollTo && at && cupSet.seen !== key) { cupSet.seen = key; map.scrollTo({ left: at[0] + CUP_BOX.w / 2 - map.clientWidth / 2, top: at[1] + CUP_BOX.h / 2 - map.clientHeight / 2, behavior: sim ? 'auto' : 'smooth' }); }
+}
+const cupEdit = f => () => { f(cupSet.who[cupSet.sel], cupSet.sel); saveCup(); refreshScreen(); }, stopThen = f => () => { stopCupSim(); f(); refreshScreen(); };
+bindTap('m-cup', () => { cupSet.seen = null; openScreen('cup'); }); bindTap('u-back', stopThen(() => openScreen(null))); bindTap('u-less', cupEdit(() => { cupSet.n = Math.max(CUP_MIN, cupSet.n - 1); })); bindTap('u-more', cupEdit(() => { cupSet.n = Math.min(CUP_MAX, cupSet.n + 1); })); bindTap('u-count', cupEdit(() => { cupSet.n = [4, 8, 16, 32].find(n => n > cupSet.n) || 4; }));
+bindTap('u-kind', cupEdit(() => { cupSet.kind = cycle(Object.keys(CUP_KINDS), cupSet.kind); })); bindTap('u-best', cupEdit(() => { cupSet.best = cycle(CUP_BEST, cupSet.best); })); bindTap('u-rules', cupEdit(() => { cupSet.rules = cycle(Object.keys(RULES_OF_CUP), cupSet.rules); })); bindTap('u-fill', cupEdit(() => fillCup(true)));
+for (let i = 0; i < CUP_MAX; i++) bindTap('u-e' + i, () => { cupSet.sel = i; refreshScreen(); });
+bindTap('u-f', cupEdit(w => { w.f = cycle(FIGHTER_KEYS, w.f); })); bindTap('u-o', cupEdit(w => { w.alt = (w.alt + 1) % 6; })); bindTap('u-lv', cupEdit(w => { w.lv = w.lv % 10 + 1; }));
+bindTap('u-ctl', cupEdit((w, i) => { if (w.cpu) { w.cpu = false; w.name = 'Player ' + (cupSet.who.slice(0, cupSet.n).filter(q => !q.cpu).length); } else cupSet.who[i] = Object.assign(cupCpu(i), { f: w.f, alt: w.alt }); }));
+bindTap('u-name', cupEdit(w => { const t = typeof prompt === 'function' ? prompt('Name', w.name) : null; if (t && t.trim()) w.name = t.replace(/[^\p{L}\p{N} .'!?+-]/gu, '').trim().slice(0, 16) || w.name; }));
+bindTap('u-go', () => { startCup(); cupSet.seen = null; refreshScreen(); }); bindTap('u-new', () => { cup = null; saveCup(); refreshScreen(); }); bindTap('u-quit', stopThen(() => { if (typeof confirm === 'function' && !confirm('Give up this tournament?')) return; cup = null; saveCup(); }));
+bindTap('u-play', () => { if (cupNow) { stopCupSim(); return; } const m = cupNext(); if (m) playCup(m.id); }); bindTap('u-skip', () => { const m = cupNext(); if (m && !cupNow) { playCup(m.id, true); refreshScreen(); } }); bindTap('u-all', () => { const m = cupReady(cup).find(q => q.p.every(e => cup.who[e].cpu)); if (m && !cupNow) { playCup(m.id, true, true); refreshScreen(); } });
+for (let i = 0; i < 2 * CUP_MAX - 1; i++) bindTap('u-m' + i, () => { if (!cupNow && cup && cupReady(cup).some(m => m.id === i)) { cupSet.pick = i; refreshScreen(); } });
 function screenKey(code) {   // (exact name) keys on the main menu and its screens: arrows or WASD move, Enter / Space / J press, Escape goes back; true = used
   const D = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }[code];
   if (D) { if (!kbNav) { kbNav = true; menuSel = 0; markMenuSel(); } else moveSel(...D); return true; }
-  if (code === 'Escape') { if (screen) openScreen(SCREEN_BACK[screen]); return true; }
+  if (code === 'Escape') { if (screen) { stopCupSim(); openScreen(SCREEN_BACK[screen]); } return true; }
   if (/^(Enter|Space|KeyJ)$/.test(code)) { const id = kbNav ? menuItems()[menuSel] : screen === 'setup' ? 's-go' : !screen && code === 'Enter' ? 'm-start' : null; if (id && TAP[id]) TAP[id]({ preventDefault() {} }); return true; }
   return false;
 }
