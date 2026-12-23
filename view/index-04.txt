@@ -295,3 +295,4 @@ function drawBody(p) {
 }
 
 // Attack reach multiplier: scales every horizontal/distance range below (vertical tolerances unchanged).
+// M2-ENG-01af: REACH and STEP_IN live in src/data/moves.js
