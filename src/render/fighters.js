@@ -3,6 +3,7 @@
 // Everything is drawn in the fighter's own frame (facing right, hips at 0, 0); the caller sets position, lean and facing.
 // F = { look, head (radius), headY, shoulderY, nArm, fArm { ex, ey, hx, hy }, nLeg, fLeg { kx, ky, fx, fy }, col, far, dark, ink, rim, rimX, rimY, mood, t, cl (accessory colours, clothOf), sil (one flat colour), grow }
 import { ballEnd } from '../sim/kit.js';
+import { drawPixel, drawPixelHead } from './glitch.js';
 export const INK = '#0b0e22', CLOTH = { band: '#fff3d6', bandShade: '#d9b88c', scarf: '#ffd23f', scarfShade: '#d08a1e', steel: '#c9d2e8', steelShade: '#77809f', volt: '#f6ff7a', voltShade: '#a9b51f', cape: '#7a4de0', capeShade: '#4a2a9c', gold: '#ffcf5a', goldShade: '#b97f1e', hide: '#9a6238', hideShade: '#5f3a1f', horn: '#f6ead0', hornShade: '#bfa374', coat: '#f1f4ff', coatShade: '#a7b1d6', cap: '#ff7a45', capShade: '#b8431f' };
 // Accessory colours: CLOTH, or an alternate outfit's one colour on whatever the look wears (band, scarf, cape, steel ...).
 const mix = (hex, f) => '#' + [1, 3, 5].map(i => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * f)).toString(16).padStart(2, '0')).join(''), outfits = {};
@@ -110,6 +111,7 @@ function fiBall(c, F, R) {
   c.restore();
 }
 export function drawHead(c, F) {
+  if (F.look === 'pixel') { drawPixelHead(c, F); return; }
   if (F.look === 'ball') { c.save(); c.translate(0, F.headY); c.lineJoin = 'round'; fiBall(c, F, F.head); c.restore(); return; }
   const R = F.head, y = F.headY, s = R / 15, hair = F.dark, gl = F.hairLit; c.save(); c.translate(0, y); c.lineJoin = 'round';
   if (F.look === 'horns') {
@@ -186,6 +188,7 @@ function fiBallLimb(c, F, S, j, leg, col, lit) {
   c.restore();
 }
 export function drawFighter(c, F) {
+  if (F.look === 'pixel') { drawPixel(c, F); return; }   // Glitch: src/render/glitch.js
   if (F.look === 'ball' && F.ball) { const S = FI.ball, lit = F.sil ? null : F.col, far = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; fiBallLimb(c, F, S, F.fLeg, 1, F.dark, far); fiStub(c, F, F.fArm, F.far, F.dark, false); fiBallLimb(c, F, S, F.nLeg, 1, F.far, lit); c.translate(0, F.headY); fiBall(c, F, F.ball.r); c.translate(0, -F.headY); if (F.weapon) { const e = ballEnd(F.ball, F.nArm.hx, F.nArm.hy, F.ball.arm); fiWeapon(c, F, [e.x, F.headY + e.y]); } fiStub(c, F, F.nArm, F.col, F.far, true); c.restore(); return; }
   const S = FI[F.look] || FI.round, sy = F.shoulderY, lit = F.sil ? null : F.col, farLit = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
   fiLeg(c, F, S, F.fLeg, F.dark, farLit); fiArm(c, F, S, F.fArm, F.dark, farLit);
