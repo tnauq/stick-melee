@@ -64,8 +64,7 @@ function actionInput(p, inp) {
 
 // ======================= Feel: sound, blood, KO effects, settings =======================
 // Settings persist per browser (wrapped: storage can be unavailable).
-const SAVE_KEYS = { settings: 'sm.settings', save: 'sm.save', profiles: 'sm.profiles' };   // M3-SAVE-01a (exact); sm.save / sm.profiles are filled by later parts
-const SETTINGS_DEFAULTS = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1, settingsVersion: 1, tapJump: true, inputDisplay: true, flashes: 'normal', shake: 100, quality: 'high' };   // M3-ART-04a: quality 'high' | 'low' | 'auto'
+// M2-ENG-01s: SAVE_KEYS and SETTINGS_DEFAULTS live in src/data/save.js
 const settings = Object.assign({}, SETTINGS_DEFAULTS);
 // Gamepad button layouts (standard mapping indices). Title button 'm-pad' cycles them; menus always use A = 0, B = 1.
 // M2-ENG-01i: PAD_LAYOUTS lives in src/data/input.js
@@ -175,7 +174,7 @@ function importSave(text) {   // M3-SAVE-02a
   return true;
 }
 
-const SAVE_STATS = ['played', 'wins', 'kos', 'falls', 'sds', 'dealt', 'taken', 'secs', 'lcTry', 'lcOk', 'techTry', 'techOk'];   // M3-STAT-01c M3-STAT-01d
+// M2-ENG-01s: SAVE_STATS lives in src/data/save.js
 function sanitizeSave(raw) {   // M3-SAVE-01b
   const zero = () => { const o = {}; for (const k of FIGHTER_KEYS) o[k] = 0; return o; };
   const clean = (src) => { const o = zero(); if (src && typeof src === 'object') for (const k of FIGHTER_KEYS) { const v = src[k]; o[k] = typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.floor(v) : 0; } return o; };
@@ -203,7 +202,7 @@ try { saveData = sanitizeSave(JSON.parse(localStorage.getItem(SAVE_KEYS.save) ||
 for (const k of ['p1', 'p2', 'p3', 'p4']) if (settings[k] && !isOpen(settings[k])) settings[k] = FIGHTER_KEYS[0];   // M3-UNL-01: a save file can name a fighter who is still shut
 if (settings.stage && !isOpen(settings.stage)) settings.stage = STAGE_KEYS[0];
 function writeSave() { try { localStorage.setItem(SAVE_KEYS.save, JSON.stringify(saveData)); storageFull = false; } catch (e) { storageFull = true; } }
-const PROFILE_MAX = 10;   // M3-SAVE-01c (exact): named player profiles kept in sm.profiles
+// M2-ENG-01s: PROFILE_MAX lives in src/data/save.js   // M3-SAVE-01c (exact): named player profiles kept in sm.profiles
 function sanitizeProfiles(raw) {   // M3-SAVE-01c (exact name): [{ name, fighter, bindings }], at most PROFILE_MAX, names unique
   const out = []; if (!Array.isArray(raw)) return out;
   for (const r of raw) {

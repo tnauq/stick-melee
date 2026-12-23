@@ -295,6 +295,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 </div>
 <script type="module">
 import { Math } from './src/sim/exact.js';
+import { SAVE_KEYS, SETTINGS_DEFAULTS, SAVE_STATS, PROFILE_MAX } from './src/data/save.js';
 import { REACH, STEP_IN, JAB_END, SLIDE_HIT, KO_CREDIT_FRAMES, KO_CREDIT_GROUND } from './src/data/moves.js';
 import { SPECIAL_COLOR, WIRE_COL } from './src/data/fx.js';
 import { HUD_FACE } from './src/data/hud.js';
