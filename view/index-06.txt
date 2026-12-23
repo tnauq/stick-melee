@@ -215,7 +215,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   let hitDir = Math.sign(victim.x - attacker.x) || attacker.facing;
   if (attacker.attackType === "bair") hitDir = -attacker.facing;
   const isSp = !!(attacker.attackType && SPECIAL_MOVES.has(attacker.attackType));
-  const pal = opts.effect === 'fire' ? FIRE_PAL : opts.effect === 'darkness' ? DARK_PAL : isSp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null;   // M1-HIT-04e: effect palettes (presentation only)
+  const pal = opts.effect === 'fire' ? FIRE_PAL : opts.effect === 'darkness' ? DARK_PAL : isSp ? [glowOf(attacker.fighter), hotOf(glowOf(attacker.fighter)), '#fff'] : null;   // M1-HIT-04e: effect palettes (presentation only)
   if (!slotOf(victim).idle && !slotOf(victim).wire) emit('blood', victim.x, victim.y - 30, Math.min(30, 3 + Math.round(dmg * 1.2)), Math.cos(launch), -Math.sin(launch), 3 + kb * 0.035);
   emit('fx', 'star', victim.x, victim.y - 20, { r: Math.min(30, 12 + dealt) });   // M3-ART-02b
   emit('sfx', 'hit', dmg, isSp, hitSound(attacker, opts));

@@ -70,7 +70,7 @@ function previewStage() {   // the title shows the stage and fighters picked in 
   if (matchState !== 'menu') return;
   const outfits = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0), L = matchSlots() || [{ f: settings.p1, alt: outfits[0] }, { f: settings.p2, alt: outfits[1] }], n = L.length;
   dolls.length = 0; dolls.push(...dollPool.slice(0, n));
-  dolls.forEach((d, i) => { const k = L[i].f; d.alt = L[i].alt; d.hat = i === 0 && settings.ctl1 !== 'cpu' && settings.hat && isOpen(settings.hat) ? settings.hat : null; d.x = 800 + (i - (n - 1) / 2) * (n < 3 ? 124 : 96); d.facing = d.x > 800 ? -1 : 1; if (d.fighter !== k) { setFighter(d, k); d.rest = Math.min(d.rest, 12); d.attackFrame = 0; d.attackType = null; } });
+  dolls.forEach((d, i) => { const k = L[i].f; d.alt = L[i].alt; d.hat = i === 0 && settings.ctl1 !== 'cpu' ? hatFor(k) : null; d.trailSet = i === 0 && settings.ctl1 !== 'cpu' ? trailFor(k) : null; d.x = 800 + (i - (n - 1) / 2) * (n < 3 ? 124 : 96); d.facing = d.x > 800 ? -1 : 1; if (d.fighter !== k) { setFighter(d, k); d.rest = Math.min(d.rest, 12); d.attackFrame = 0; d.attackType = null; } });
   const key = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (key !== currentStage) { currentStage = key; platforms = getPlatforms(); }
 }
 function stepDolls() {
@@ -116,7 +116,7 @@ function drawPuffs() {
 }
 function drawAura(p) {   // a charging fighter burns: jagged flames that climb with the charge
   const ch = p.pending && p.pending.charging; if (!ch) return; const k = Math.min(1, p.pending.c / CHARGE_MAX), B = p.pending.kind === 'B', n = 22, R = 30 + 20 * k, t = p.animT;
-  ctx.save(); ctx.lineJoin = 'miter'; for (const [s, c, a] of [[1.12, INK, 0.8], [1, B ? SPECIAL_COLOR : '#ff8a1e', 0.85], [0.74, B ? '#ffd6f5' : '#ffe36e', 0.9]]) { ctx.globalAlpha = a * (0.4 + 0.6 * k); ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < n; i++) { const g = i / n * Math.PI * 2, up = Math.max(0, -Math.sin(g)), z = i % 2 ? 0.74 : 1 + (0.18 + 0.75 * up * k) * Math.abs(Math.sin(t * 0.37 + i * 2.4)); ctx.lineTo(p.x + Math.cos(g) * R * 0.82 * z * s, p.y - 14 + Math.sin(g) * R * 1.25 * z * s); } ctx.closePath(); ctx.fill(); } ctx.restore();
+  ctx.save(); ctx.lineJoin = 'miter'; for (const [s, c, a] of [[1.12, INK, 0.8], [1, B ? glowOf(p.fighter) : '#ff8a1e', 0.85], [0.74, B ? hotOf(glowOf(p.fighter)) : '#ffe36e', 0.9]]) { ctx.globalAlpha = a * (0.4 + 0.6 * k); ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < n; i++) { const g = i / n * Math.PI * 2, up = Math.max(0, -Math.sin(g)), z = i % 2 ? 0.74 : 1 + (0.18 + 0.75 * up * k) * Math.abs(Math.sin(t * 0.37 + i * 2.4)); ctx.lineTo(p.x + Math.cos(g) * R * 0.82 * z * s, p.y - 14 + Math.sin(g) * R * 1.25 * z * s); } ctx.closePath(); ctx.fill(); } ctx.restore();
 }
 function drawShots() {   // the slingshot's pebbles and the plush dragon's flames
   projectiles.forEach(q => { if (q.kind === 'pebble') { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.life * 0.4); ctx.beginPath(); for (const [i, r] of [6, 5, 6.4, 4.8, 5.8].entries()) { const a = i / 5 * 6.283; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = '#b9b3a4'; ctx.fill(); ctx.restore(); }
@@ -180,25 +180,21 @@ function drawEffects() {
 function drawTrail(p) {   // the swing as one brush stroke: inked, tapered at the tail, with a white-hot edge
   if (p.trail.some(q => q.s)) { const T = p.trail, cut = (L, w, a) => { if (L.length < 2) return; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = a; ctx.strokeStyle = '#dfe8ff'; ctx.lineWidth = w; ctx.beginPath(); L.forEach((q, k) => k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.stroke(); ctx.restore(); }; cut(T.filter((q, k) => q.s || (T[k - 1] && T[k - 1].s) || (T[k + 1] && T[k + 1].s)), 2.4, 0.5); }   // M2-ART-FTR-03: the swing outside its active frames is a thin pale line
   const T = p.trail.filter(q => !q.s); if (T.length < 2) return;
-  const B = p.trailKind === 'B', hot = B ? '#ffd6f5' : '#ffffff', body = B ? SPECIAL_COLOR : p.trailHeavy ? '#ffd84a' : p.color, W = B ? 21 : p.trailHeavy ? 19 : 12;
-  const side = (k, w) => { const a = T[Math.max(0, k - 1)], b = T[Math.min(T.length - 1, k + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, q = w * Math.pow((k + 0.2) / T.length, 0.8) / 2; return [-(b.y - a.y) / l * q, (b.x - a.x) / l * q]; };
-  const pass = (w, color, alpha, ink) => { ctx.globalAlpha = alpha; ctx.beginPath(); T.forEach((q, k) => { const n = side(k, w); k ? ctx.lineTo(q.x + n[0], q.y + n[1]) : ctx.moveTo(q.x + n[0], q.y + n[1]); }); for (let k = T.length - 1; k >= 0; k--) { const n = side(k, w); ctx.lineTo(T[k].x - n[0], T[k].y - n[1]); } ctx.closePath(); if (ink) { ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); } ctx.fillStyle = color; ctx.fill(); };
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; pass(W, body, 0.9, true); pass(W * 0.42, hot, 0.95, false);
-  ctx.globalAlpha = 0.7; ctx.strokeStyle = hot; ctx.lineWidth = 1.6; for (const o of [-0.8, 0.8]) { ctx.beginPath(); T.forEach((q, k) => { const n = side(k, W * 1.5); k > 1 ? ctx.lineTo(q.x + n[0] * o, q.y + n[1] * o) : ctx.moveTo(q.x + n[0] * o, q.y + n[1] * o); }); ctx.stroke(); }
-  ctx.restore();
+  const B = p.trailKind === 'B', own = !B && p.trailSet ? TRAILS[p.trailSet] : null, W = B ? 21 : p.trailHeavy ? 19 : 12;   // M2-ART-FTR-02: a special in the fighter's own colour; M2-COS-02: his own trail
+  drawSwing(ctx, T, W, B ? glowOf(p.fighter) : own ? swingFill(ctx, T, own.body) : p.trailHeavy ? '#ffd84a' : p.color, B ? hotOf(glowOf(p.fighter)) : own ? own.hot : '#ffffff'); if (own) drawBits(ctx, T, own, p.animT);
 }
-// Hand glow: pink orb on B moves; growing orb while charging; twinkle star at full charge.
+// Hand glow: an orb in the fighter's own colour on B moves; growing orb while charging; twinkle star at full charge.
 function drawHandFx(p) {
   if (!p.hand || p.lid < -0.3) return;
   const h = p.s && p.s.look === 'chest' ? { x: p.x + p.facing * 20, y: p.y + 4 } : p.hand, t = p.animT;
   const orb = (r, color, a) => { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
   if (p.attackFrame > 0 && SPECIAL_MOVES.has(p.attackType)) {
     const atk = atkData(p);
-    if (p.attackFrame <= atk.startup + atk.active) { orb(11 + Math.sin(t * 0.8) * 2, SPECIAL_COLOR, 0.3); orb(5, '#ffd6f5', 0.9); }
+    if (p.attackFrame <= atk.startup + atk.active) { orb(11 + Math.sin(t * 0.8) * 2, glowOf(p.fighter), 0.3); orb(5, hotOf(glowOf(p.fighter)), 0.9); }
   }
   if (p.pending && p.pending.charging) {
     const fr = Math.min(1, p.pending.c / CHARGE_MAX);
-    const col = p.pending.kind === 'B' ? SPECIAL_COLOR : '#ffffff';
+    const col = p.pending.kind === 'B' ? glowOf(p.fighter) : '#ffffff';
     orb(4 + 9 * fr + Math.sin(t * 0.9) * 1.5, col, 0.25 + 0.2 * fr); orb(2 + 3 * fr, '#fff', 0.9);
   }
   if (p.twinkle > 0) {

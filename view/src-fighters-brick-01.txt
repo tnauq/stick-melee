@@ -29,7 +29,7 @@ export const KIT_BRICK = {
       hitboxes: [{ joint: 'hand', dx: 14, dy: 4, r: 16 }, { joint: 'body', dx: 28, dy: 20, r: 14 }] },
     dashatk: { startup: 8, active: 6, recovery: 15, dmg: 12, bkb: 36, kbg: 66, angle: 48, lean: 36, arms: { wind: [-10, 130], strike: [30, 140], far: [-20, 130] },   // shoulder ram
       hitboxes: [{ joint: 'body', dx: 22, dy: -16, r: 25 }] },
-    fsmash: { startup: 10, dmg: 21, bkb: 30, kbg: 100, armor: { frames: [4, 9], threshold: 12 },
+    fsmash: { startup: 10, dmg: 21, bkb: 30, kbg: 94, armor: { frames: [4, 9], threshold: 12 },
       arms: { wind: [195, 40], strike: [135, 0], far: [185, 40], farStrike: [130, 5] } },   // two-handed hammer; frames 4-9 shrug off anything up to 12 %
     usmash: { startup: 9, active: 5, recovery: 17, dmg: 18, bkb: 34, kbg: 92, angle: 86, lean: -4, arms: { wind: [30, 60], strike: [172, 0], far: [20, 60], farStrike: [166, 10] },   // both fists overhead
       hitboxes: [{ joint: 'hand', dx: 0, dy: -6, r: 24 }, { joint: 'body', dx: 0, dy: -52, r: 32 }] },

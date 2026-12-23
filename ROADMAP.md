@@ -1765,28 +1765,28 @@ done when: the general list plus: Judgement values 1-9 each appear in 900 seeded
 ## M2 balance and roster-wide items
 
 ### M2-BAL-01 Roster weight and speed table
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE e7404fd (GDD.md "The roster in numbers", section 482)
 area: fighter   deps: all M2-FTR items   size: S
 why: With 16 fighters the archetypes must stay distinct.
 spec: A GDD table: weight, gravity, fall speed, fast-fall speed, jumpsquat, dash speed, run speed, initial dash, air speed, air accel, traction, jump heights, air jumps, for each fighter. The reviewer checks each new fighter against this table.
 done when: the table exists. A test asserts every fighter's stats match the table.
 
 ### M2-BAL-02 Roster-wide KO table and tier sanity
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE e7404fd (tests/ko-table.json, section 482)
 area: fighter   deps: M2-BAL-01   size: M
 why: Low time-to-kill (pillar 2) must hold for every fighter, while heavies and lights still differ.
 spec: For every pair (attacker × victim, 16 × 16 = 256), measure the fsmash and usmash KO % against a recovering level 9 CPU at centre (Battlefield-layout stage). The table goes in the GDD. Targets: median fsmash KO across all pairs 90-110% (like the current Stick target), no pair under 50% (except Ogre's crushing punch and Puff's Rest, which use their own targets), no pair over 160%.
 done when: a check test computes the matrix (it can run in a separate "slow tests" mode under 3 minutes). The GDD table matches.
 
 ### M2-BAL-03 CPU vs CPU round robin
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE e7404fd (tests/roundrobin.json, section 482)
 area: fighter   deps: M2-BAL-02, M1-CPU-03   size: M
 why: A rough balance signal, and a crash finder.
 spec: All 120 unique fighter pairs, level 9 vs level 9, 3 matches per pair per stage (on 2 stages), stock 4. Record win rates. Any fighter with a total win rate < 25% or > 75% is a balance finding for the reviewer.
 done when: the result table is written to `tests/roundrobin.json` and summarised in REVIEW.md.
 
 ### M2-BAL-04 Matchup-specific chaingrabs and infinites audit
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE e7404fd (tools/balance.js chains, section 482)
 area: fighter   deps: M2-BAL-03   size: M
 why: Melee has chaingrabs (Marth on spacies, Ice Climbers on everyone). Infinite chaingrabs at every percent are anti-fun. The owner accepted Melee chaingrabs; infinites from bugs are out (glitches).
 spec: For each pair: a scripted throw → regrab loop. A chain that works from 0% to 150%+ is an "infinite" finding and gets fixed by tuning throw KB, unless it's Twins' wobble (a rule option).
@@ -2011,7 +2011,7 @@ spec: Each fighter has 6 alts: a body colour, a line colour, and an accessory co
 done when: browser-check: each alt renders and is distinguishable from the others (pixel diff > 10%); two players with the same fighter can't pick the same alt in a match (the second one gets the next free alt).
 
 ### M2-COS-02 Unlockable cosmetics
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO (nine hats for every fighter DONE b73ff24, [MANUAL] owner session 2026-12-22, second part: src/render/hats.js, section 456; left: trail colours, hats that belong to one fighter)
+status: DONE e7404fd (src/render/hats-own.js, trails in src/data/glow.js, section 483)
 area: art   deps: M2-COS-01, M3-UNL-01   size: M
 why: Owner decision 8: cosmetics unlock through play.
 spec: Per fighter: 2 hats/headgear and 1 trail colour set unlockable (examples: a crown, a bandana, a halo; trails gold, ice, shadow). Cosmetic only (no hitbox changes).
@@ -2127,14 +2127,14 @@ done when: the shared list plus: the bucket is used against ≥ 50% of incoming 
 Each fighter's look is specified in its kit item. These items are the polish passes that come after the kit works.
 
 ### M2-ART-FTR-01 Silhouette test at small sizes
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE e7404fd (tools/browser-check.js: all 120 pairs in three poses, 30 px tall; the closest pair differs by 22 %)
 area: art   deps: all M2-FTR items   size: M
 why: On a 667x375 phone with the camera zoomed out for 4 players, fighters are about 30 px tall. They must still be told apart.
 spec: A Playwright test renders each fighter's idle, run and an attack pose at 30 px height in black on white. Pairwise pixel difference must be > 15% for every pair. Fighters failing it get a stronger accessory (bigger head shape, longer weapon, thicker lines).
 done when: the test passes for all 120 pairs.
 
 ### M2-ART-FTR-02 Per-fighter trail and special colours
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE e7404fd (src/data/glow.js, section 483)
 area: art   deps: all M2-FTR items   size: S
 why: A moves have white trails, B moves pink. With 16 fighters, B colours can differ per fighter while staying distinct from A trails (pillar 3).
 spec: Each fighter has a B-move colour (from a set of 16 that are all far from white). A trails stay white for everyone.
@@ -3032,7 +3032,7 @@ done when: the reviewer has measured the need; then a renderer with pixel-diff <
 These items improve the agent pipeline itself. The reviewer may assign one at any time when the pipeline is the bottleneck, at most 1 per review. P items change reviewer-owned files (tests, tools, docs) unless noted, so the reviewer does them itself rather than assigning them to the implementer.
 
 ### P-01 Fast and slow test tiers
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (the sections run in parallel processes since c726749: tests/parts.js; the slow tier comes with M2-BAL-02 / -03; not for the lanes) Earlier: TODO
+status: TODO (part of it DONE e7404fd, [MANUAL] owner session 2026-12-23: the sections run in parallel processes, tests/parts.js, and the slow part is `node tests/slow.js`; left: the fast part under 60 s on the CI runner, which needs about 4:50 for the whole check, and a nightly run of the slow part)
 area: test   deps: -   size: M
 why: `node tests/sim.js` runs everything every commit. With hundreds of new tests (the 256-pair KO matrix, round robins, soak tests), one run will take many minutes and slow every pass.
 spec: Split into `tests/sim.js` (fast tier, < 60 s, run by `check.sh`) and `tests/slow.js` (matrix, round robin, soak, determinism across engines: run by the reviewer each review and by the guard workflow nightly). Tests are tagged with a tier.

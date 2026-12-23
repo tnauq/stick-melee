@@ -82,6 +82,7 @@ function sanitizeSettings(raw) {
   for (const k of ['alt1', 'alt2', 'alt3', 'alt4']) if (Number.isInteger(raw[k]) && raw[k] >= 1 && raw[k] <= 5) out[k] = raw[k];   // M2-COS-01 (absent = 0, the player's colour)
   for (const k of ['p3', 'p4']) if (FIGHTER_KEYS.includes(raw[k])) out[k] = raw[k];   // M3-ENG-01 (absent = slot off)
   if (Object.keys(HATS).includes(raw.hat)) out.hat = raw.hat;   // M2-COS-02 (absent = none): the first person's hat
+  for (const k of ['wear', 'trail']) if (raw[k] && typeof raw[k] === 'object') for (const f of FIGHTER_KEYS) { const u = UNLOCKS.find(q => q.f === f && q.id === raw[k][f]); if (u && u.kind === (k === 'wear' ? 'hat' : 'trail')) (out[k] = out[k] || {})[f] = u.id; }   // M2-COS-02 (absent = none): what belongs to one fighter
   if (raw.ctl1 === 'cpu') out.ctl1 = 'cpu'; for (const k of ['ctl3', 'ctl4']) if (raw[k] === 'human') out[k] = 'human';   // absent = P1 is a person, 3 and 4 are CPUs; slot 2 follows `players`
   for (let n = 1; n <= MAX_SLOTS; n++) { const l = raw['lv' + n], t = raw['team' + n]; if (Number.isInteger(l) && l >= 1 && l <= 10) out['lv' + n] = l; if (Number.isInteger(t) && t >= 0 && t < TEAMS.length) out['team' + n] = t; const h = raw['hc' + n]; if (Number.isInteger(h) && h >= 1 && h <= 9) out['hc' + n] = h; }
   for (const k of ['teams', 'ff', 'rndStage', 'rnd1', 'rnd2', 'rnd3', 'rnd4']) if (typeof raw[k] === 'boolean') out[k] = raw[k];   // M3-RULE-06, M3-UI-01, M2-STG-11 (absent = off)
@@ -193,6 +194,9 @@ let dare = null;
 function isOpen(id) { return !!(saveData.openAll || saveData.open[id]) || !UNLOCKS.some(u => u.id === id); }   // (exact name)
 function openStages() { return STAGE_KEYS.filter(isOpen); }   // (exact name) the stages that can be picked: some have to be won in Adventure
 function wonIt(u) { return u.any.some(c => /^advp?$/.test(c[0]) && unlockValue(c, saveData, FIGHTER_KEYS) >= c[2]); }   // (exact name) beaten on the map of Adventure: opens without another fight
+let wearer = null;   // (exact name) whose things the unlocks show; null = the fighter the first person plays
+function hatFor(f) { const own = (settings.wear || {})[f]; return own && isOpen(own) ? own : settings.hat && isOpen(settings.hat) ? settings.hat : null; }   // (exact name) M2-COS-02: what f wears when the first person plays him
+function trailFor(f) { return (settings.trail || {})[f] && isOpen(f + 't') ? f : null; }   // (exact name)
 function openKeys() { return FIGHTER_KEYS.filter(isOpen); }   // (exact name) the fighters that can be picked
 function challenger() { const u = UNLOCKS.find(q => q.kind === 'fighter' && !isOpen(q.id) && unlockState(q, saveData, FIGHTER_KEYS).met); return u ? u.id : null; }   // (exact name) who is waiting to be beaten
 function openNews() { const L = UNLOCKS.filter(u => !isOpen(u.id) && (u.kind === 'fighter' ? wonIt(u) : unlockState(u, saveData, FIGHTER_KEYS).met)); L.forEach(u => { saveData.open[u.id] = 1; }); if (L.length) writeSave(); return L; }   // (exact name) at the end of a match: what has just opened by itself
