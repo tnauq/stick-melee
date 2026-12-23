@@ -13,7 +13,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Main menu** with settings, records and credits; FIGHT! starts the match beside it in one tap.
 - **Replays:** every match is recorded; watch, wind, keep, name and share them. They play the same in every browser (M4-DET-04).
 - **Tournaments:** 3 to 32 people and CPUs, single or double elimination, CPU matches watched or skipped.
-- **Classic:** eleven stages and a boss (CPU, a floating computer with a cutscene and a stage of his own), five difficulties, saved between the stages, an ending per fighter (Solo > Classic).
+- **Classic:** eleven stages and a boss (CPU, a floating mechanical head with a cutscene and a stage of his own), five difficulties, saved between the stages, an ending per fighter (Solo > Classic).
 - **Adventure and Adventure+:** a map of 20 fights that opens a fighter, two stages and hats, then the same map harder, where the two secret fighters hide (Solo > Adventure). New fighters and stages are to be won there (owner decision 42).
 - **Unlocks:** two secret fighters (Echo, Glitch) who have to be beaten, a stage and 13 hats (Records > Unlocks); Settings opens everything at once.
 - **An app:** the game can be installed on phones and computers, fills the screen and plays without a network.

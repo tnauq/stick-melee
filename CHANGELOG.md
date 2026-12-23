@@ -1,3 +1,11 @@
+## 2026-12-23T07:10:00-06:00 [MANUAL] CPU is a fully mechanical Olmec head (Claude, at the owner's request)
+- M3-BOSS-02: new model after the owner's picture: `src/render/olmec.js`, a 3D head written as code (steel plates with seams, heavy brows, a broad nose, thick lips, glowing eyes that follow you, gears, a jaw with a furnace behind it) that stands in the scene of the Mainframe under the same lamps. The stage is dark steel and red light now, so he starts as a part of its wall.
+- All green text is gone: the typed lines and the tagline of the entrance, the letters on his forehead, the 1 and 0 he threw, the error and loading windows. Green is only the coolant.
+- What he strikes with looks like him: a ram out of the mouth (tongue), slugs (bits), spikes (rays), presses (error messages), clamps (plugs), two outlines forged from the floor up (loaded players). Timings, reach and damage are unchanged; the presses wait 60 units lower, where you can see them, and go up again after the blow without hurting.
+- When he is damaged, heat glows in the seams between his plates; at the end he blows apart into his pieces. The cut cables of the stage coil up at the pipe until it is their turn, so they do not hang in front of his face.
+- Menus and devices without the 3D scenery show the same model painted flat (`paintOlmec`). New icon in Classic and on the map; the torn corner of the map shows red traces.
+- Sections 464 (the only word in the entrance is his name) and 467 (the model, the poses, no word in the fight, the hand-over from the entrance).
+
 ## 2026-12-23T05:21:10-06:00 [IMPLEMENT] M2-ENG-01ai
 - moved IMPACT_KB and MAX_DECALS into src/data/fx.js
 - TODO: M2-ENG-01ai: golden passes; IMPACT_KB 120, MAX_DECALS 700 remain available

@@ -13,7 +13,7 @@ Low-TTK side-view platform fighter mashup:
 Or open `index.html` locally in any browser.
 
 ### Classic
-**Solo > Classic** is a run of eleven stages on one set of stocks, on five difficulties: single fights, a team fight, a giant, ten outlines, one of metal, and at the end CPU, the floating computer who has been playing all of them. The run is saved between the stages; a continue costs half of the points.
+**Solo > Classic** is a run of eleven stages on one set of stocks, on five difficulties: single fights, a team fight, a giant, ten outlines, one of metal, and at the end CPU, the floating mechanical head who has been playing all of them. The run is saved between the stages; a continue costs half of the points.
 
 ### Adventure
 **Solo > Adventure** is a map of twenty fights, each with a twist of its own and three stars to win. What you win is kept, and it opens new places, a fighter, two stages and hats. Beat the last page and **Adventure+** opens: the same map, harder, with something hidden on it.
