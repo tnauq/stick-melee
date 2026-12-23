@@ -61,6 +61,10 @@ STAGES.targets_hook = course('Course: Hook', 300, [-560, 1060, -300, 560],
 STAGES.targets_shade = course('Course: Shade', 300, [-500, 1080, -240, 640],
   [block(460, 120, 110), block(760, 40, 70, 300), block(-360, 90, 120), block(640, 330, 60, 90)], [soft(60, 220, 110), soft(-220, 330, 90), soft(300, 440, 90)],
   [[240, 60], [515, 190], [700, -60], [900, 110], [670, 450], [345, 520], [105, 330], [-175, 420], [-410, 170], [-130, -60]]);
+// Mimic: a shaft to drop into like a safe and to float out of again, a jump at a time.
+STAGES.targets_mimic = course('Course: Mimic', 320, [-420, 1160, -360, 560],
+  [block(480, 100, 60, 380), block(700, 100, 60, 380), block(480, -320, 280), block(960, 40, 140), block(-380, 160, 110)], [soft(90, 230, 110), soft(560, 330, 120), soft(-200, 380, 90)],
+  [[250, 50], [145, 330], [620, -270], [620, -90], [620, 460], [1030, 110], [900, -60], [-330, 250], [-155, 470], [400, -60]]);
 // Lancer: two pillars too high to jump, and targets on the slant of a vault.
 STAGES.targets_lancer = course('Course: Lancer', 300, [-170, 1210, -150, 640],
   [block(430, 170, 70, 330), block(700, 330, 70, 490), block(980, 110, 210)], [soft(60, 240, 110), soft(-160, 180, 90)],
