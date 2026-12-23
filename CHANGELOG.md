@@ -1,3 +1,12 @@
+## 2026-12-23T07:31:21-06:00 [IMPLEMENT] M3-HUD-01a
+- emit dmgnum event from applyHit with the percent added
+- add dmgNumbersOn() deciding when popups show (training default)
+- handle dmgnum in presentEvents to push effect
+- sanitize dmgNumbers boolean
+- draw dmgnum effects rising and fading in drawEffects
+- TODO: M3-HUD-01a: training ftilt 9%: one dmgnum v=9 dur=45 at victim drawn as "9%" gone after 60; default none; dmgNumbers true one; training false none; sanitize booleans
+- Deviation: none
+
 ## 2026-12-23T07:00:00-06:00 [MANUAL] Golem: a heap of rock who carries people off (Claude, at the owner's request)
 - M2-FTR-GOLEM: broad shoulders with moss on them, a very small head with a sprout on it, fists like boulders. Forward throw lifts the opponent over his head: he walks and jumps with it and throws in any direction, or takes it over the edge with him. Neutral B winds up a punch that keeps (the cracks in his fist light up), side B hammers whoever stands into the floor, up B whirls far to the side, down B shakes the ground as often as B is pressed.
 - He is won on the first page of Adventure ("Between a rock", under Lost luggage). M2-CPU-GOLEM: his CPU carries people to the nearer side, winds the punch up when nobody is near and keeps it with the shield.
