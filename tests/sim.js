@@ -1901,7 +1901,8 @@ function armTrace(fighter, type) {
 }
 
 // ---------- 49. Background music per stage, separate volume (VERIFIED at 891b0f8) ----------
-// Fake WebAudio: records every oscillator (frequency, start time) and gain node (value, what it connects to).
+// Fake WebAudio: records every source (what it plays, how fast, when it starts and stops) and gain node (value, what it connects to).
+// Since the sampler (owner session 2026-12-22, second part) the game plays computed samples: `oscs` holds buffer sources too.
 function fakeAudio() {
   const rec = { now: 0, ctxs: 0, oscs: [], gains: [] }; const dest = { kind: 'dest' };
   const param = () => { const p = { value: 1, sets: [] }; p.setValueAtTime = (v, t) => { p.sets.push([v, t]); p.value = v; }; p.exponentialRampToValueAtTime = p.linearRampToValueAtTime = () => {}; return p; };
@@ -1912,16 +1913,16 @@ function fakeAudio() {
     resume() { return Promise.resolve(); }
     createOscillator() { const o = Object.assign(node('osc'), { frequency: param(), start(t) { o.t = t; }, stop() {} }); rec.oscs.push(o); return o; }
     createGain() { const gn = Object.assign(node('gain'), { gain: param() }); rec.gains.push(gn); return gn; }
-    createBuffer(c, len) { return { getChannelData: () => new Float32Array(len) }; }
-    createBufferSource() { return Object.assign(node('src'), { start() {}, stop() {} }); }
+    createBuffer(c, len) { return { len, getChannelData: () => new Float32Array(len) }; }
+    createBufferSource() { const o = Object.assign(node('src'), { playbackRate: param(), start(t) { o.t = t; }, stop(t) { o.end = t; } }); rec.oscs.push(o); return o; }
     createBiquadFilter() { return Object.assign(node('filter'), { frequency: param(), Q: param() }); }
   }
   rec.AC = AC; rec.dest = dest; AC.rec = rec;   // boot() sets rec.game, so musicOut can ask the game for its music bus (M3-AUD-04a)
-  // Music notes: oscillator -> gain -> (gain that goes to the destination). SFX oscillators go osc -> gain -> destination.
+  // Music notes: every source from which some way of connections leads to the music gain; sound effects go to the sfx bus.
   // Once one AudioContext with buses exists (M3-AUD-04a, AUDIO.buses.music exact), the music gain is the one connected to that bus.
   rec.musicOut = () => { const bus = rec.game && tryVal(() => rec.game.opt('AUDIO').buses.music);
     return bus ? rec.gains.find(gn => gn.outs.includes(bus)) : rec.gains.find(gn => gn.outs.includes(dest) && rec.gains.some(x => x.outs.includes(gn))); };
-  rec.musicNotes = () => { const out = rec.musicOut(); return out ? rec.oscs.filter(o => o.outs.some(x => x.outs && x.outs.includes(out))) : []; };
+  rec.musicNotes = () => { const out = rec.musicOut(), leads = (n, d) => n === out || (d < 8 && !!n.outs && n.outs.some(x => leads(x, d + 1))); return out ? rec.oscs.filter(o => leads(o, 0)) : []; };
   return rec;
 }
 function musicRun(stage, music, frames, setup) {
@@ -1932,13 +1933,12 @@ function musicRun(stage, music, frames, setup) {
   return { g, A, notes: A.musicNotes(), out: A.musicOut() };
 }
 {
-  const bf = musicRun('battlefield', 1, 600), fd = musicRun('fd', 1, 600);
-  const fr = r => r.notes.map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  const bfF = fr(bf), fdF = fr(fd), times = bf.notes.map(o => o.t);
+  const bf = musicRun('battlefield', 1, 600), fd = musicRun('fd', 1, 600), tuneOf = (g, k) => [0, 1, 2, 3].flatMap(b => g.opt('compose')(k).parts.A[b].steps.map(x => (x.lead ? x.lead[0] : 0)));
+  const times = bf.notes.map(o => o.t), pitches = new Set(tuneOf(bf.g, 'battlefield').filter(Boolean)), kinds = new Set(bf.notes.map(o => o.buffer));
   const mono = times.every((t, i) => !i || t >= times[i - 1] - 1e-9), ahead = Math.max(...times) - 10;
-  check('Item 2: a 10 s battlefield match at Music Low schedules a looping tune: 60+ notes, 5+ distinct pitches, start times in order and at most 0.25 s ahead',
-    bf.notes.length >= 60 && new Set(bfF).size >= 5 && mono && ahead <= 0.25 && bfF.every(Number.isFinite), `${bf.notes.length} notes, ${new Set(bfF).size} pitches, in order ${mono}, ahead ${ahead.toFixed(2)} s`);
-  check('Item 2: Final Destination plays a different tune (first 12 pitches differ from battlefield)', fdF.length >= 12 && fdF.slice(0, 12).join() !== bfF.slice(0, 12).join(), `bf ${bfF.slice(0, 6).join(',')}... fd ${fdF.slice(0, 6).join(',')}...`);
+  check('Item 2: a 10 s battlefield match at Music Low schedules a looping tune: 60+ notes on 12+ samples, 5+ pitches in the tune, start times in order and at most 0.25 s ahead',
+    bf.notes.length >= 60 && kinds.size >= 12 && pitches.size >= 5 && mono && ahead <= 0.25 && times.every(Number.isFinite), `${bf.notes.length} notes on ${kinds.size} samples, ${pitches.size} pitches, in order ${mono}, ahead ${ahead.toFixed(2)} s`);
+  check('Item 2: Final Destination plays a different tune', fd.g.opt('MUSIC.playing()') === 'fd' && bf.g.opt('MUSIC.playing()') === 'battlefield' && tuneOf(fd.g, 'fd').join() !== tuneOf(bf.g, 'battlefield').join(), `${fd.g.opt('MUSIC.playing()')} / ${bf.g.opt('MUSIC.playing()')}`);
   const hi = musicRun('battlefield', 2, 120), off = musicRun('battlefield', 0, 600), noSfx = musicRun('battlefield', 1, 600, g => { g.settings.sound = false; });
   const lo = bf.out ? bf.out.gain.value : 0, hv = hi.out ? hi.out.gain.value : 0;
   check('Item 2: music volume is its own gain: High > Low > 0, Off schedules no notes, and Sound off (SFX) still plays music',
@@ -1960,8 +1960,8 @@ function musicRun(stage, music, frames, setup) {
   let err = null;
   for (let i = 0; i < 3000 && !err; i++) { A.now += 1 / 60; if (i % 4 === 0) ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ'].forEach(k => { f.keys[k] = Math.random() < 0.2; });
     try { f.update(); if (i % 5 === 0) f.render(); } catch (e) { err = e.message; } if (f.state() === 'gameOver') f.restartMatch(); }
-  const mn = A.musicNotes(), bad = mn.filter(o => !Number.isFinite(o.t) || !Number.isFinite((o.frequency.sets[0] || [NaN])[0])).length;
-  check('Item 2: 3000 frames of CPU play with music High + SFX: no throw, every note time/pitch finite, one music AudioContext out at most 2 contexts total, 300+ music notes (fd 104 bpm)',
+  const mn = A.musicNotes(), bad = A.oscs.filter(o => !Number.isFinite(o.t) || !(o.end > o.t) || !(o.playbackRate.value > 0.1 && o.playbackRate.value < 8) || !o.buffer).length;
+  check('Item 2: 3000 frames of CPU play with music High + SFX: no throw, every sound has a sample, a start, a later stop and a sane speed, at most 2 contexts, 300+ music notes',
     !err && bad === 0 && A.ctxs <= 2 && mn.length >= 300, `err=${err} bad=${bad} contexts ${A.ctxs} notes ${mn.length}`);
 }
 
@@ -2141,26 +2141,21 @@ function gestureAudio() {
 {
   const A = fakeAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC } }); g.settings.music = 1; tryVal(() => g.opt('openMenu')());
   for (let i = 0; i < 600; i++) { A.now += 1 / 60; g.update(); }
-  const tn = A.musicNotes(), tf = tn.map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  const bfLead0 = 440;   // SONGS.battlefield lead[0] = 69
-  const S = tryVal(() => g.opt('SONGS').title);
-  check('Item 3: the title screen (matchState menu) plays SONGS.title: 40+ notes in 10 s at Music Low, 4+ pitches, and SONGS.title.bpm is 96',
-    !!S && S.bpm === 96 && tn.length >= 40 && new Set(tf).size >= 4, `notes ${tn.length}, pitches ${new Set(tf).size}, bpm ${S && S.bpm}`);
+  const tn = A.musicNotes(), T = tryVal(() => g.opt('TRACKS').title);
+  check('Item 3: the title screen (matchState menu) plays the title track: 40+ notes in 10 s at Music Low', !!T && g.opt('MUSIC.playing()') === 'title' && tn.length >= 40, `notes ${tn.length}, playing ${g.opt('MUSIC.playing()')}`);
   const n0 = A.musicNotes().length; g.tapBtn('m-start'); for (let i = 0; i < 120; i++) { A.now += 1 / 60; g.update(); }
-  const after = A.musicNotes().slice(n0).map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  check('Item 3: FIGHT! switches from the title tune to the stage tune (battlefield lead 440 Hz is scheduled within 2 s)', g.state() === 'playing' && after.includes(bfLead0), `state ${g.state()}, first ${after.slice(0, 8).join(',')}`);
+  check('Item 3: FIGHT! switches from the title tune to the stage tune within 2 s', g.state() === 'playing' && g.opt('MUSIC.playing()') === 'battlefield' && A.musicNotes().length > n0 + 10, `state ${g.state()}, playing ${g.opt('MUSIC.playing()')}, +${A.musicNotes().length - n0} notes`);
   const O = fakeAudio(); const og = boot(1280, 720, { window: { AudioContext: O.AC } }); og.settings.music = 0; tryVal(() => og.opt('openMenu')());
   for (let i = 0; i < 300; i++) { O.now += 1 / 60; og.update(); }
   check('Item 3: Music Off: the title schedules no notes', O.musicNotes().length === 0, `${O.musicNotes().length} notes`);
   // KO sting + duck
   const r = musicRun('battlefield', 1, 120), base = r.out ? r.out.gain.value : 0, k0 = r.A.musicNotes().length, tKO = r.A.now;
   Object.assign(p(r.g, 1), { x: -400, y: 300, vx: 0, vy: 0 }); r.A.now += 1 / 60; r.g.update();
-  const sting = r.A.musicNotes().slice(k0).filter(o => o.t >= tKO && o.t <= tKO + 0.45).map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  const want = [1047, 784, 523, 392], hasSting = want.every(f => sting.includes(f));
+  const stab = r.g.opt("bufferOf(null, takeSample('orch'))"), stings = r.A.musicNotes().slice(k0).filter(o => o.buffer === stab);
   const gains = []; for (let i = 0; i < 150; i++) { r.A.now += 1 / 60; r.g.update(); gains.push(r.out.gain.value); }
   const duck = gains.slice(2, 50), back = gains.slice(100);
-  check('Item 3: a KO plays a 4-note sting on the music output (MIDI 84, 79, 72, 67 = 1047/784/523/392 Hz) within 0.45 s',
-    hasSting, `stage lost ${p(r.g, 1).stocks < (tryVal(() => r.g.opt('START_STOCKS')) || 3)}, notes in KO window ${sting.join(',')}`);
+  check('Item 3: a KO sets off one orchestra stab on the music output at once, in the key of the track (battlefield: A minor, the sample as it is)',
+    stings.length === 1 && stings[0].t >= tKO && stings[0].t <= tKO + 0.05 && Math.abs(stings[0].playbackRate.value - 1) < 1e-9, `stings ${stings.length}`);
   check('Item 3: music ducks to 40% (gain 0.35-0.45 x normal) for frames 2-50 after the KO and is back to normal by frame 100',
     base > 0 && duck.every(v => v / base >= 0.35 && v / base <= 0.45) && back.every(v => Math.abs(v - base) < 1e-9),
     `normal ${base.toFixed(4)}, during ${(Math.min(...duck) / base).toFixed(2)}-${(Math.max(...duck) / base).toFixed(2)}, after ${(back[0] / base).toFixed(2)}`);
@@ -2222,14 +2217,10 @@ function gestureAudio() {
 {
   const A = fakeAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC }, noStart: true });
   const st = g.state(); for (let i = 0; i < 600; i++) { A.now += 1 / 60; g.update(); }
-  const T = g.opt('SONGS') && g.opt('SONGS').title, hz = n => Math.round(440 * Math.pow(2, (n - 69) / 12));
-  const allowed = new Set(T ? [...T.bass, ...T.lead].filter(n => n).map(hz) : []);
-  const fr = A.musicNotes().map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  check('Item 2: on page load (title screen, no openMenu call, Music Low default) the title tune plays: 40+ notes in 10 s, every pitch from SONGS.title',
-    st === 'menu' && fr.length >= 40 && fr.every(f => allowed.has(f)), `state ${st}, music ${g.settings.music}, notes ${fr.length}, off-tune ${fr.filter(f => !allowed.has(f)).length}`);
-  const n0 = A.musicNotes().length; g.tapBtn('m-start'); for (let i = 0; i < 120; i++) { A.now += 1 / 60; g.update(); }
-  const after = A.musicNotes().slice(n0).map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  check('Item 2 (guard): after FIGHT! from the page-load title the stage tune plays (battlefield lead 440 Hz within 2 s)', g.state() === 'playing' && after.includes(440), `state ${g.state()}, ${after.slice(0, 6).join(',')}`);
+  const n1 = A.musicNotes().length;
+  check('Item 2: on page load (title screen, no openMenu call, Music Low default) the title track plays: 40+ notes in 10 s', st === 'menu' && n1 >= 40 && g.opt('MUSIC.playing()') === 'title', `state ${st}, music ${g.settings.music}, notes ${n1}`);
+  g.tapBtn('m-start'); for (let i = 0; i < 120; i++) { A.now += 1 / 60; g.update(); }
+  check('Item 2 (guard): after FIGHT! from the page-load title the stage tune plays', g.state() === 'playing' && g.opt('MUSIC.playing()') === 'battlefield' && A.musicNotes().length > n1 + 10, `state ${g.state()}, ${g.opt('MUSIC.playing()')}`);
 }
 
 // ---------- 58. Wall bounce (VERIFIED at 5a361d8) ----------
