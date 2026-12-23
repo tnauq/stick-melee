@@ -57,7 +57,7 @@ function pollPadButtons() {
   if (items.length) {
     const curState = controlsOpen ? 'controls' : screen || matchState;
     if (menuSelState !== curState) { menuSel = 0; menuSelState = curState; prevNav = nav; }   // a button held while the menu opens doesn't act
-    if (screen) { for (const [k, x, y] of [['L', -1, 0], ['R', 1, 0], ['U', 0, -1], ['D', 0, 1]]) if (nav[k] && !prevNav[k]) moveSel(x, y); }
+    if (screen || (matchState === 'menu' && !controlsOpen)) { for (const [k, x, y] of [['L', -1, 0], ['R', 1, 0], ['U', 0, -1], ['D', 0, 1]]) if (nav[k] && !prevNav[k]) moveSel(x, y); }
     else { if (nav.up && !prevNav.up) menuSel--; if (nav.down && !prevNav.down) menuSel++; }
     markMenuSel();
     const sel = menuItems()[menuSel];
@@ -68,16 +68,16 @@ function pollPadButtons() {
     if (matchState === 'menu' && !controlsOpen && !screen) { if (nav.x && !prevNav.x) TAP['m-a1']({ preventDefault() {} }); if (nav.y && !prevNav.y) TAP['m-a2']({ preventDefault() {} }); }
     const afterState = controlsOpen ? 'controls' : screen || matchState;
     if (menuSelState !== afterState) { menuSel = 0; menuSelState = menuItems().length ? afterState : null; markMenuSel(); }   // the press changed screens
-  } else if (!(kbNav && screen)) { menuSelState = null; markMenuSel(!anyPad); }
+  } else if (!(kbNav && (screen || matchState === 'menu') && !controlsOpen)) { menuSelState = null; markMenuSel(!anyPad); }
   if (!nav.a && !nav.b) padMenuLock = false;
   prevNav = nav;
 }
 // Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.
 // M2-ENG-01t: the menu lists (MENU_ITEMS, VOL_STEPS) live in src/data/menus.js
-let screen = null, kbNav = false;   // M3-UI-01 (exact name): the open versus screen (src/ui/screens.js) or null; the highlight follows the arrow keys
+let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all';   // M3-UI-01 (exact name): the open versus screen (src/ui/screens.js) or null; the highlight follows the arrow keys
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
-  if (screen) return screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES)).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -85,7 +85,7 @@ function markMenuSel(off) {   // off: clear every highlight (no pad connected)
   const items = off ? [] : menuItems();
   if (items.length) menuSel = ((menuSel % items.length) + items.length) % items.length;
   for (const k in MENU_ITEMS) MENU_ITEMS[k].forEach(id => { const e = $(id); if (e && e.classList) e.classList.remove('sel'); });
-  [...SCREENS.flatMap(k => screenItems(k, FIGHTER_KEYS, STAGE_KEYS, DROPS)), 'o-chars', 'o-stage'].forEach(id => { const e = $(id); if (e && e.classList) e.classList.remove('sel'); });
+  [...SCREENS.flatMap(k => screenItems(k, FIGHTER_KEYS, STAGE_KEYS, DROPS)), ...SETTING_TABS.flatMap(t => settingItems(t[0])), 'o-chars', 'o-stage'].forEach(id => { const e = $(id); if (e && e.classList) e.classList.remove('sel'); });
   const e = items.length ? $(items[menuSel]) : null; if (e && e.classList) e.classList.add('sel');
 }
 function loop(now) {
@@ -119,6 +119,7 @@ requestAnimationFrame(loop);
 const $ = id => document.getElementById(id);
 const isTouch = typeof window !== 'undefined' && (('ontouchstart' in window) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0));
 let padConnected = false;
+$('settings').innerHTML = settingsHtml(); $('records').innerHTML = recordsHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('credits').innerHTML = creditsHtml(VERSION);   // M3-UI-02, M3-STAT-01, M3-UI-07 (before the buttons are wired)
 if (isTouch) scenery.q.i = 1;   // phones start the scenery at 3/4 resolution; it steps down from there if frames are slow
 if (typeof window !== 'undefined') {
   window.addEventListener('gamepadconnected', () => {
@@ -137,10 +138,10 @@ function refreshMenu() {
   const F1 = FIGHTERS[settings.p1], F2 = FIGHTERS[settings.p2];
   $('m-p1').textContent = '< ' + F1.name + ' >'; $('m-p1d').textContent = F1.desc;
   $('m-p2').textContent = '< ' + F2.name + ' >'; $('m-p2d').textContent = F2.desc;
-  [[1, F1, '#33ccff'], [2, F2, '#ff5a5a']].forEach(([n, f, own]) => { const i = settings['alt' + n] || 0, a = f.alts[i] || {}, b = $('m-a' + n); b.textContent = 'Outfit ' + (i + 1) + ': ' + (a.name || 'Own colour'); if (b.style) b.style.boxShadow = 'inset 9px 0 0 ' + (a.body || own) + (a.cloth ? ', inset 14px 0 0 ' + a.cloth : ''); });   // M2-COS-01
+  [[1, F1, '#33ccff'], [2, F2, '#ff5a5a']].forEach(([n, f, own]) => { const i = settings['alt' + n] || 0, a = f.alts[i] || {}, b = $('m-a' + n); b.textContent = 'Outfit ' + (i + 1) + (cssW < 760 || cssH < 521 ? '' : ': ' + (a.name || 'Own colour')); if (b.style) b.style.boxShadow = 'inset 9px 0 0 ' + (a.body || own) + (a.cloth ? ', inset 14px 0 0 ' + a.cloth : ''); });   // M2-COS-01
   $('m-lvl').textContent = cpuLv().name;
   $('m-ver').textContent = 'v' + VERSION;   // M4-REL-05a
-  $('m-stage').textContent = (STAGES[settings.stage] || STAGES.battlefield).name;
+  $('m-stage').textContent = settings.rndStage ? 'Random stage' : (STAGES[settings.stage] || STAGES.battlefield).name;   // M3-UI-11
   $('m-hazards').textContent = 'Hazards: ' + (settings.hazards ? 'On' : 'Off');   // M2-STG-03c
   $('m-items').textContent = 'Items: ' + ({ off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[settings.items] || 'Off');   // M2-ITM-00f
   $('m-players').textContent = settings.players === 2 ? '2 Players' : '1 vs CPU'; $('m-count').textContent = 'Fighters: ' + (2 + !!settings.p3 + !!settings.p4);   // M3-ENG-01
@@ -149,7 +150,7 @@ function refreshMenu() {
   $('m-music').textContent = 'Music: ' + (MUSIC_NAMES[settings.music] || 'Off');
   $('m-flash').textContent = 'Flashes: ' + ({ normal: 'Normal', reduced: 'Reduced', off: 'Off' })[flashMode()];   // M3-A11Y-02b
   $('m-shake').textContent = 'Shake: ' + (settings.shake == null ? 100 : settings.shake) + '%';
-  $('m-pad').textContent = padLayout().name;
+  $('m-pad').textContent = padLayout().name; $('m-controls').textContent = 'Keys and buttons';
   $('m-scene').textContent = 'Stage: ' + (settings.flatStage ? 'Flat' : '3D'); $('m-look').textContent = 'Filter: ' + { anime: 'Anime', vhs: 'VHS', clean: 'Clean' }[settings.look || 'anime']; $('m-cam').textContent = 'Camera: ' + (settings.fixedCam ? 'Fixed' : 'Follow');
   $('t-l1').textContent = settings.players === 2 ? 'Player 1' : 'You'; $('t-l2').textContent = settings.players === 2 ? 'Player 2' : 'CPU'; show('m-lvl', settings.players !== 2);
   previewStage();
@@ -191,10 +192,10 @@ function startMatch(opts = {}) {
   countdown = opts.countdown !== undefined ? opts.countdown : 180;
   goShown = countdown === 0;
   matchState = 'playing';
-  closeScreen(); show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true);
+  closeScreen(); show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true); wipe();
 }
 function openMenu() {
-  matchState = 'menu'; solo = null; closeScreen(); refreshMenu();
+  matchState = 'menu'; solo = null; closeScreen(); refreshMenu(); menuSelState = null; wipe();
   MUSIC.start('title');
   show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
 }
@@ -247,4 +248,3 @@ function showResults() {   // M3-UI-05 (exact name): the table (players in the o
   if (T && T.style) { T.style.gridTemplateColumns = 'auto ' + 'minmax(0, 1fr) '.repeat(L.length); T.innerHTML = '<span></span>' + L.map(p => `<span class="p" style="--c:${sideColor(p)}"><b>${PLACE[P.get(p.id)]}</b>${esc(p.s.name)}<i>${esc(slotName(p))}</i></span>`).join('') + resultRows(L, rules).map(([l, ...v]) => `<span class="l">${l}</span>` + v.map(x => `<span>${esc(x)}</span>`).join('')).join(''); }
   winners = L.filter(hasWon).slice(0, 2).map(poser);
 }
-function poser(p, i, W) { const n = isCpu(p) ? matchFrames % 3 : p.input && p.input.attackHeld ? 1 : p.input && p.input.specialHeld ? 2 : 0, d = Object.assign(JSON.parse(PLAYER_INIT[p.id]), { x: (i - (W.length - 1) / 2) * 84, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: p.alt || 0 }); setFighter(d, p.fighter); const V = d.s.victory[n]; d.action = { type: 'taunt', t: 0, dur: V.dur, poses: V.poses }; d.pick = n; return d; }   // (exact name) a copy of p in the victory pose its held button picks

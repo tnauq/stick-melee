@@ -2214,14 +2214,14 @@ spec: A Melee-style flow: Title → Mode select → Character select (4 slot pan
 done when: browser-check: the full flow at all sizes on touch, keyboard, and stub pads; 4 pads each pick a different fighter; settings persist between matches ("Rematch" keeps choices).
 
 ### M3-UI-02 Settings screen
-status: TODO
+status: DONE 7a1ca05 ([MANUAL] owner session 2026-12-22, second part: src/ui/home.js SETTING_TABS, section 444; a new setting adds its row there)
 area: menu   deps: M3-UI-01   size: L
 why: Settings are on the title. With controls, touch layout, audio, video, accessibility, gameplay and data settings, a dedicated screen with tabs is needed.
 spec: Tabs: Controls (M1-INP-02, M1-TOUCH-05, rumble, haptics, tap jump), Audio (master, music, SFX, announcer, UI sounds), Video (quality, blood, screen shake, flashes, particles, show hitboxes in training), Accessibility (M3-A11Y), Gameplay (default rules, pause behaviour), Data (export/import, reset, unlock all). Each setting has a short description line.
 done when: browser-check: every setting reachable and changeable by touch, keyboard and pad at all sizes; every setting persists (G8).
 
 ### M3-UI-03 Main menu and mode select
-status: TODO (part a DONE b626ee5: the Solo screen and Events, sections 437 and 440; left: the main menu itself)
+status: DONE 7a1ca05 ([MANUAL] owner session 2026-12-22, second part: section 444; entries for replays, unlocks and online come with those items) Earlier: TODO (part a DONE b626ee5: the Solo screen and Events, sections 437 and 440; left: the main menu itself)
 area: menu   deps: M3-UI-01   size: M
 why: The title is a settings form with FIGHT!.
 spec: Main menu: Versus, Solo (Classic, Target Test, Home-Run, Multi-Man, Events), Training, Online (M4), Records/Stats, Replays, Settings, Unlocks/Collection, Credits. Big buttons, 1 column on phones, pad navigable. Title music.
@@ -2249,7 +2249,7 @@ spec: A "How to play" mode: a short interactive lesson series in training mode w
 done when: each lesson's success detection is tested with a scripted input; browser-check renders the prompts at all sizes; touch button names appear when the last input was touch.
 
 ### M3-UI-07 Credits and about
-status: TODO
+status: TODO (part a DONE 7a1ca05: the Credits screen, section 444; left: the build sha, which needs a step in the deploy workflow)
 area: menu   deps: M3-UI-03   size: S
 spec: Credits (the owner, the agents, libraries if any), a short "inspired by Super Smash Bros. Melee and Stick Arena; not affiliated with Nintendo" disclaimer (legal, see M4-LEGAL), version and build sha.
 done when: the screen exists with the build sha from a constant updated at deploy.
@@ -2431,7 +2431,7 @@ spec: Export a JSON file (settings, save, profiles; replays optional as a separa
 done when: browser-check: export, clear storage, import, all data back.
 
 ### M3-STAT-01 Records and stats
-status: ASSIGNED 3800224 (spec run: part d DONE 3c9ec10 (REVIEW item 72, section 280); part e DONE 4d143df (REVIEW item 75, section 285); left: records per mode and the Records screen (after M3-UI-02)) Earlier: ASSIGNED aa352e1 (verify run: part d = REVIEW item 72, Lucas) Earlier: TODO (spec run 30ee13b: part d = Backlog 133 [READY], techTry / techOk, section 280; part e = Backlog 138 [READY], move use counts saveData.moves, section 285; left: records per mode and the Records screen (after M3-UI-02)) Earlier: TODO (part a DONE c701103, section 262; part b DONE f8bad15, section 263; part c M3-STAT-01c DONE b6dd103, verified verify run at d429d94, section 265; left: tech rate, most-used move, records per mode, the Records screen (after M3-UI-02))
+status: TODO (Records screen and best scores per mode DONE 7a1ca05, section 444; left: per profile, with M3-UI-10) Earlier: ASSIGNED 3800224 (spec run: part d DONE 3c9ec10 (REVIEW item 72, section 280); part e DONE 4d143df (REVIEW item 75, section 285); left: records per mode and the Records screen (after M3-UI-02)) Earlier: ASSIGNED aa352e1 (verify run: part d = REVIEW item 72, Lucas) Earlier: TODO (spec run 30ee13b: part d = Backlog 133 [READY], techTry / techOk, section 280; part e = Backlog 138 [READY], move use counts saveData.moves, section 285; left: records per mode and the Records screen (after M3-UI-02)) Earlier: TODO (part a DONE c701103, section 262; part b DONE f8bad15, section 263; part c M3-STAT-01c DONE b6dd103, verified verify run at d429d94, section 265; left: tech rate, most-used move, records per mode, the Records screen (after M3-UI-02))
 area: stats   deps: M3-SAVE-01   size: M
 why: Melee's Data screen: per-fighter usage, KOs, falls, etc.
 spec: Lifetime stats per fighter and per profile: matches, wins, KOs, falls, SDs, damage dealt/taken, play time, L-cancel rate, tech rate, most-used move. Records per mode. A Records screen.
@@ -2535,7 +2535,7 @@ spec: Countdown, GO, GAME, fighter name on select, the winner's name, "New recor
 done when: a stubbed `speechSynthesis` receives the expected phrases in a scripted match.
 
 ### M3-AUD-04 Single AudioContext and mixer
-status: TODO (part a M3-AUD-04a DONE 7739219, section 256; part b M3-AUD-04b DONE b3e0e66, verified verify run at d429d94, section 261: title m-sound cycles the SFX bus VOL_STEPS; part c = master / voice / music sliders on the settings screen, after M3-UI-02)
+status: DONE 7a1ca05 ([MANUAL] owner session 2026-12-22, second part: part c = master, effects, music and announcer volume in the settings, section 444) Earlier: TODO (part a M3-AUD-04a DONE 7739219, section 256; part b M3-AUD-04b DONE b3e0e66, verified verify run at d429d94, section 261: title m-sound cycles the SFX bus VOL_STEPS; part c = master / voice / music sliders on the settings screen, after M3-UI-02)
 area: audio   deps: M0-AUDIO-01   size: S
 why: 2 AudioContexts (SFX + music) can fail on iOS. A mixer with master/music/SFX/announcer buses is cleaner.
 spec: One AudioContext with 4 gain buses. Unlock inside a user gesture (as now). Volume sliders 0-100 per bus.
@@ -2625,14 +2625,14 @@ spec: Named tags (up to 8 characters, on-screen keyboard for pads and touch) sel
 done when: a tag entered with a stub pad appears above the fighter.
 
 ### M3-UI-11 Quick-play from the title
-status: TODO
+status: DONE 7a1ca05 ([MANUAL] owner session 2026-12-22, second part: FIGHT! on the main menu, Random after the last stage, section 444)
 area: menu   deps: M3-UI-01   size: S
 why: The current title has a one-tap FIGHT!. After M3-UI-01 the flow is longer. Phone players want a quick match.
 spec: A "Quick match" button on the main menu: last used fighter, a random legal stage, vs a CPU at the last used level. One tap from the main menu into a match.
 done when: browser-check: Quick match starts a match in one tap with the last settings.
 
 ### M3-UI-12 Loading and transitions
-status: TODO
+status: DONE 7a1ca05 ([MANUAL] owner session 2026-12-22, second part: wipe(), section 444)
 area: ui   deps: M3-UI-01   size: S
 spec: Screen transitions (a 10-frame wipe), presentation only, skippable by any input. Respect reduced motion (`prefers-reduced-motion`: instant transitions).
 done when: render test of the transition; with reduced motion, none.
@@ -3146,7 +3146,7 @@ spec: Every stage hazard has a ≥ 60-frame visual telegraph (lava starts bubbli
 done when: render tests detect the telegraph ≥ 60 frames before each hazard's first active frame.
 
 ### M3-STAT-03 Versus records matrix
-status: ASSIGNED 80a6eb8 (spec run: part a DONE 66961b0 (REVIEW item 76, section 288); part b = the matrix on the Records screen, after M3-UI-02) Earlier: ASSIGNED 3800224 (spec run: part a = REVIEW item 76 (Lucas, section 288); part b = the matrix on the Records screen, after M3-UI-02) Earlier: TODO (spec run c188536: part a = Backlog 141 [READY], section 288: saveData.vs[winner][loser] and saveData.stages[stage], counted at match end; part b = the matrix on the Records screen, after M3-UI-02)
+status: DONE 7a1ca05 ([MANUAL] owner session 2026-12-22, second part: wins against each fighter and most played stages on the Records screen, section 444) Earlier: ASSIGNED 80a6eb8 (spec run: part a DONE 66961b0 (REVIEW item 76, section 288); part b = the matrix on the Records screen, after M3-UI-02) Earlier: ASSIGNED 3800224 (spec run: part a = REVIEW item 76 (Lucas, section 288); part b = the matrix on the Records screen, after M3-UI-02) Earlier: TODO (spec run c188536: part a = Backlog 141 [READY], section 288: saveData.vs[winner][loser] and saveData.stages[stage], counted at match end; part b = the matrix on the Records screen, after M3-UI-02)
 area: stats   deps: M3-STAT-01   size: S
 spec: Melee's "Vs. Records": a matrix of wins between each pair of fighters (and between profiles), win rates, the most-played stages.
 done when: a scripted set of 5 matches gives the right matrix.

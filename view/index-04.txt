@@ -1,3 +1,18 @@
+function feetWorld(p) {
+  const leg = p.leg || { nH: 15, nK: 5, fH: -15, fK: 5, drop: 0 };   // standing: a move that is active on the very first update of a match comes before the first pose
+  if (p.s && p.s.ball) return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K]) => { const j = legJoints(H, K); return sized(p, ballPoint(p, j.fx, j.fy, p.s.ball.leg)); });
+  const bp = bodyPose(p), th = bp.tilt * Math.PI / 180;
+  return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K]) => {
+    const j = legJoints(H, K); const lx = j.fx * p.facing, ly = j.fy;
+    return sized(p, { x: p.x + lx * Math.cos(th) - ly * Math.sin(th), y: p.y + leg.drop + lx * Math.sin(th) + ly * Math.cos(th) });
+  });
+}
+
+// ---------- Hurtboxes: hitTest checks the attacker's activeHitboxes against hurtCapsule(victim) ----------
+let debugHitboxes = false;
+function footWorld(p) { return feetWorld(p)[0]; }
+function headWorld(p) { const c = hurtCapsule(p); return { x: c.x2, y: c.y2 }; }   // M2-ENG-02
+// Capsule from the feet midpoint (x1, y1) to the head centre (x2, y2), radius 14. Follows crouch / slide (leg.drop) and body tilt.
 function hurtCapsule(p) {
   const c = bodyCapsule(p), k = p.s && p.s.scale; if (!k || k === 1) return c; const a = sized(p, { x: c.x1, y: c.y1 }), b = sized(p, { x: c.x2, y: c.y2 }); return { x1: c.feet ? c.x1 : a.x, y1: c.feet ? c.y1 : a.y, x2: b.x, y2: b.y, r: c.r * k };
 }

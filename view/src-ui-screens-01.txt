@@ -2,20 +2,20 @@ import { SLOT_SHAPES, TEAMS } from '../sim/lineup.js';
 import { RULE_PRESETS, RULE_SETS_MAX, SPECIAL_MODES } from '../sim/rules.js';
 // The versus screens: characters (M3-UI-01), stages (M2-STG-11), rules (M3-RULE-01), items (M2-ITM-01). This module holds their markup, the order a pad or the arrow keys
 // walk through them, and pure functions that change the settings object; index.html draws the pictures and wires the buttons.
-export const SCREENS = ['setup', 'stages', 'rules', 'itemlist', 'solo', 'events'];
-export const SCREEN_BACK = { setup: null, stages: 'setup', rules: 'setup', itemlist: 'rules', solo: null, events: 'solo' };
+export const SCREENS = ['setup', 'stages', 'rules', 'itemlist', 'solo', 'events', 'settings', 'records', 'credits'];
+export const SCREEN_BACK = { setup: null, stages: 'setup', rules: 'setup', itemlist: 'rules', solo: null, events: 'solo', settings: null, records: null, credits: null };
 export const LEGAL_STAGES = ['battlefield', 'fd', 'storyheights', 'dreamfields', 'arena', 'fountain'];   // Competitive: the six tournament layouts
 const SLOTS = [1, 2, 3, 4];
-const btn = (id, text, cls = '') => `<button id="${id}"${cls ? ` class="${cls}"` : ''}>${text}</button>`;
-const head = (back, title, more = '') => `<div class="s-head">${btn(back, 'Back')}<h2>${title}</h2>${more}</div>`;
+export const btn = (id, text, cls = '') => `<button id="${id}"${cls ? ` class="${cls}"` : ''}>${text}</button>`;
+export const screenHead = (back, title, more = '') => `<div class="s-head">${btn(back, 'Back')}<h2>${title}</h2>${more}</div>`;
 export function setupHtml(keys, names) {
-  return head('s-back', 'Characters', btn('s-rules', 'Rules') + btn('s-teams', 'Teams: Off') + btn('s-ff', 'Friendly fire: Off'))
+  return screenHead('s-back', 'Characters', btn('s-rules', 'Rules') + btn('s-teams', 'Teams: Off') + btn('s-ff', 'Friendly fire: Off'))
     + `<div id="s-grid">${keys.map((k, i) => `<button id="s-f-${k}" aria-label="${names[i]}"><canvas id="s-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}<button id="s-f-random" aria-label="Random"><canvas id="s-i-random" width="150" height="112"></canvas><span>Random</span></button></div>`
     + `<div id="s-slots">${SLOTS.map(n => `<div class="s-slot" id="s-slot${n}">${btn('s-c' + n, '')}<button id="s-p${n}" class="pic"><canvas id="s-d${n}" width="320" height="300"></canvas><span id="s-n${n}"></span></button><div class="s-row">${btn('s-o' + n, '')}${btn('s-l' + n, '')}${btn('s-h' + n, '')}${btn('s-t' + n, '')}</div></div>`).join('')}</div>`
     + `<div class="row s-foot">${btn('s-stage', '')}${btn('s-go', 'FIGHT!', 'big')}</div>`;
 }
 export function stagesHtml(keys, names) {
-  return head('g-back', 'Stage', btn('g-hazards', '') + btn('g-list', 'Random picks'))
+  return screenHead('g-back', 'Stage', btn('g-hazards', '') + btn('g-list', 'Random picks'))
     + `<div id="g-grid">${keys.map((k, i) => `<button id="g-${k}"><canvas id="g-i-${k}" width="320" height="180"></canvas><span>${names[i]}${LEGAL_STAGES.includes(k) ? ' &#9733;' : ''}</span><b id="g-on-${k}" class="hidden">&#10003;</b></button>`).join('')}<button id="g-random"><canvas id="g-i-random" width="320" height="180"></canvas><span>Random</span></button></div>`
     + '<div class="desc" id="g-note"></div>';
 }
@@ -27,24 +27,24 @@ export const RULE_ROWS = [
 ];
 export function rulesHtml() {
   const own = Array.from({ length: RULE_SETS_MAX }, (_, i) => btn('r-own' + (i + 1), '', 'hidden')).join('');
-  return head('r-back', 'Rules', btn('r-save', 'Keep as my own') + btn('r-forget', 'Forget'))
+  return screenHead('r-back', 'Rules', btn('r-save', 'Keep as my own') + btn('r-forget', 'Forget'))
     + `<div class="row s-wrap">${Object.keys(RULE_PRESETS).map(k => btn('r-set-' + k, RULE_PRESETS[k].name)).join('')}${own}</div>`
     + `<div id="r-list">${RULE_ROWS.map(([k, label]) => `<button id="r-${k}"><span>${label}</span><b id="r-v-${k}"></b></button>`).join('')}${['items:Items', 'hazards:Hazards'].map(q => q.split(':')).map(([k, label]) => `<button id="r-${k}"><span>${label}</span><b id="r-v-${k}"></b></button>`).join('')}</div>`
     + '<div class="desc" id="r-note"></div>';
 }
 export function itemsHtml(types) {
-  return head('i-back', 'Items', btn('i-freq', '') + btn('i-all', 'All on') + btn('i-none', 'All off')) + `<div id="i-grid">${types.map(k => `<button id="i-${k}" aria-label="${ITEM_NAMES[k] || k}"><canvas id="i-i-${k}" width="96" height="72"></canvas><span>${ITEM_NAMES[k] || k}</span></button>`).join('')}</div>`;
+  return screenHead('i-back', 'Items', btn('i-freq', '') + btn('i-all', 'All on') + btn('i-none', 'All off')) + `<div id="i-grid">${types.map(k => `<button id="i-${k}" aria-label="${ITEM_NAMES[k] || k}"><canvas id="i-i-${k}" width="96" height="72"></canvas><span>${ITEM_NAMES[k] || k}</span></button>`).join('')}</div>`;
 }
 export function soloHtml(keys, names, modes) {   // M3-UI-03 (the solo part): the fighter, then the modes with that fighter's records
-  return head('q-back', 'Solo') + `<div id="q-grid">${keys.map((k, i) => `<button id="q-f-${k}" aria-label="${names[i]}"><canvas id="q-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}</div>`
+  return screenHead('q-back', 'Solo') + `<div id="q-grid">${keys.map((k, i) => `<button id="q-f-${k}" aria-label="${names[i]}"><canvas id="q-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}</div>`
     + `<div id="q-modes">${Object.keys(modes).filter(k => !modes[k].event).map(k => `<button id="q-m-${k}"><b>${modes[k].name}</b><span>${modes[k].words}</span><i id="q-r-${k}"></i></button>`).join('')}<button id="q-m-events"><b>Events</b><span>Set pieces with a goal of their own</span><i id="q-r-events"></i></button></div>`;
 }
-export function eventsHtml(list) { return head('e-back', 'Events') + `<div id="e-list">${list.map((e, i) => `<button id="e-${i}"><b id="e-n${i}"></b><span id="e-w${i}"></span><i id="e-r${i}"></i></button>`).join('')}</div>`; }   // M3-MODE-06
+export function eventsHtml(list) { return screenHead('e-back', 'Events') + `<div id="e-list">${list.map((e, i) => `<button id="e-${i}"><b id="e-n${i}"></b><span id="e-w${i}"></span><i id="e-r${i}"></i></button>`).join('')}</div>`; }   // M3-MODE-06
 export const ITEM_NAMES = { capsule: 'Capsule', boombox: 'Boombox', disco: 'Disco mine', vinyl: 'Record', cabinet: 'Cabinet', ramen: 'Ramen', mixtape: 'Mixtape', bat: 'Bat', neon: 'Neon tube', fan: 'Paper fan', sling: 'Slingshot', skate: 'Skateboard', onigiri: 'Rice ball', burger: 'Burger', heart: 'Heart', soda: 'XXL soda', espresso: 'Espresso', feather: 'Feather', gacha: 'Gacha ball' };
 // What a pad and the arrow keys can reach on each screen (hidden buttons are skipped).
 export function screenItems(screen, fighters, stages, types, modes = []) {   // modes: the keys of SOLO_MODES; the events are ev1, ev2 ...
   const ev = modes.filter(k => /^ev\d+$/.test(k)); if (screen === 'solo') return [...modes.filter(k => !ev.includes(k)).map(k => 'q-m-' + k), 'q-m-events', ...fighters.map(k => 'q-f-' + k), 'q-back'];
-  if (screen === 'events') return [...ev.map((k, i) => 'e-' + i), 'e-back'];
+  if (screen === 'events') return [...ev.map((k, i) => 'e-' + i), 'e-back']; if (screen === 'records') return ['h-f-all', ...fighters.map(k => 'h-f-' + k), 'h-back']; if (screen === 'credits') return ['k-back'];   // the settings: settingItems (src/ui/home.js)
   if (screen === 'setup') return ['s-go', 's-stage', ...fighters.map(k => 's-f-' + k), 's-f-random', ...SLOTS.flatMap(n => ['s-c' + n, 's-p' + n, 's-o' + n, 's-l' + n, 's-h' + n, 's-t' + n]), 's-back', 's-rules', 's-teams', 's-ff'];
   if (screen === 'stages') return [...stages.map(k => 'g-' + k), 'g-random', 'g-back', 'g-hazards', 'g-list'];
   if (screen === 'rules') return [...Object.keys(RULE_PRESETS).map(k => 'r-set-' + k), ...Array.from({ length: RULE_SETS_MAX }, (_, i) => 'r-own' + (i + 1)), ...RULE_ROWS.map(q => 'r-' + q[0]), 'r-items', 'r-hazards', 'r-back', 'r-save', 'r-forget'];

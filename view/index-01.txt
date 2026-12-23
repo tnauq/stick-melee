@@ -28,44 +28,57 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .overlay button.sel, .overlay button:focus-visible { background: var(--sun); color: var(--ink); outline: none; }   /* gamepad / keyboard highlight */
 .desc { font-size: 14px; color: #c3c9e6; min-height: 17px; }
 .hint { font-size: 13px; color: #aeb6da; max-width: 980px; text-align: center; line-height: 1.45; }
-/* Title: the chosen fighters stand on the chosen stage (drawn by the game canvas in #t-ring), with their cards either side and the match setup below. */
-#menu { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto auto auto auto; justify-items: center; align-items: center; gap: 10px; padding: 16px max(20px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(20px, env(safe-area-inset-left, 0px));
-  background: linear-gradient(180deg, rgba(8, 10, 28, 0.62) 0, rgba(8, 10, 28, 0.05) 24%, rgba(8, 10, 28, 0) 46%, rgba(8, 10, 28, 0.9) 72%, rgba(8, 10, 28, 0.96) 100%); }
+/* The main menu (M3-UI-03): a slanted panel with the list on the left; on the right the match one tap away: its fighters on its stage (drawn by the game canvas in #t-ring) over their cards. */
+#menu { display: grid; grid-template-columns: minmax(390px, 36%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 34px; align-items: stretch; justify-content: stretch; padding: 22px max(26px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(34px, env(safe-area-inset-left, 0px)); overflow-x: hidden;
+  background: linear-gradient(0deg, rgba(8, 10, 28, 0.9) 0, rgba(8, 10, 28, 0.55) 20%, rgba(8, 10, 28, 0) 40%); }
 #menu.hidden { display: none; }
 .logo { line-height: 0; position: relative; } .logo h1 { font-size: 0; margin: 0; }   /* the words stay for screen readers; the logo is the drawing */
 #m-lvl.hidden, #o-chars.hidden, #o-stage.hidden, #o-modes.hidden { display: none; }
-.logo svg { height: clamp(48px, 11vh, 86px); width: auto; max-width: 92vw; overflow: visible; }
-#m-ver { position: absolute; right: -6px; bottom: -12px; font-size: 12px; line-height: 1; font-weight: 600; color: #c3c9e6; }
-.t-mid { display: grid; grid-template-columns: minmax(150px, 270px) minmax(0, 1fr) minmax(150px, 270px); width: 100%; max-width: 1180px; height: 100%; align-items: center; }
-#t-ring { height: 100%; }
-.t-card { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-align: left; }
-.t-card.p2 { align-items: flex-end; text-align: right; }
+.logo svg { height: auto; width: 100%; max-width: 440px; overflow: visible; }
+#m-ver { position: absolute; right: 0; bottom: -14px; font-size: 12px; line-height: 1; font-weight: 600; color: #c3c9e6; }
+.m-side { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding-left: 6px; min-height: 0; }
+.m-side::before { content: ''; position: fixed; z-index: -1; top: -5vh; bottom: -5vh; left: -30vw; width: calc(30vw + max(390px, 36vw) + 46px); background: linear-gradient(90deg, rgba(8, 10, 28, 0.96) 60%, rgba(16, 20, 52, 0.9)); border-right: 5px solid var(--p1); box-shadow: 7px 0 0 rgba(11, 14, 34, 0.9), 11px 0 0 var(--p2); transform: skewX(-8deg); }
+.m-list { display: flex; flex-direction: column; gap: 9px; flex: 1; justify-content: center; }
+#menu .m-list button { --a: #8fa3d9; --b: #1c2250; position: relative; display: grid; grid-template-columns: 40px 1fr; grid-template-rows: auto auto; align-items: center; column-gap: 16px; text-align: left; margin: 0 0 0 calc(var(--i) * -9.4px + 48px); min-width: 0; width: calc(100% - 60px); min-height: 58px; padding: 7px 18px 8px 22px; clip-path: none; transform: skewX(-8deg); background: linear-gradient(90deg, var(--b), rgba(28, 34, 80, 0.72)); border-left: 7px solid var(--a); transition: transform 0.09s, background 0.09s; animation: m-in 0.3s calc(var(--i) * 0.028s) cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
+@keyframes m-in { from { opacity: 0; transform: translateX(-120px) skewX(-8deg); } }
+.m-list svg { grid-row: 1 / 3; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; color: var(--a); }
+.m-list b { font-size: 25px; font-weight: 800; line-height: 1.05; letter-spacing: 0.01em; } .m-list span { font-size: 13.5px; font-weight: 500; line-height: 1.15; color: #b9c1e6; }
+#menu .m-list .v { --a: #33ccff; } #menu .m-list .s { --a: #37d67a; } #menu .m-list .t { --a: #ff9f45; } #menu .m-list .r { --a: #ffd23f; } #menu .m-list .o { --a: #b9a7ff; } #menu .m-list .c { --a: #ff7bd5; }
+#menu .m-list .big { --a: #fff; --b: #e8443f; background: linear-gradient(90deg, #e8443f, #ff6a3c); min-height: 78px; width: calc(100% - 40px); } .m-list .big b { font-size: 37px; } .m-list .big span { color: #ffe3dc; font-size: 14.5px; } .m-list .big svg { width: 44px; height: 44px; margin-left: -5px; }
+@media (hover: hover) { #menu .m-list button:hover { transform: translateX(14px) skewX(-8deg); background: var(--sun); color: var(--ink); --a: var(--ink); --b: var(--sun); } .m-list button:hover span { color: var(--ink); } }
+#menu .m-list button.sel, #menu .m-list button:focus-visible { transform: translateX(14px) skewX(-8deg); background: var(--sun); color: var(--ink); --a: var(--ink); --b: var(--sun); } .m-list button.sel span, .m-list button:focus-visible span { color: var(--ink); }
+#menu .m-list button:active { transform: translateX(6px) skewX(-8deg) scale(0.98); }
+.m-right { display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; min-height: 0; } #t-ring { flex: 1; width: 100%; min-height: 0; }
+.t-mid { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; width: 100%; max-width: 720px; }
+.t-card { display: flex; flex-direction: column; gap: 6px; min-width: 0; } .t-card .row { gap: 6px; } .t-card.p2 .row { justify-content: flex-end; } .t-who { display: flex; align-items: center; gap: 10px; } .t-card.p2 .t-who { justify-content: flex-end; }
 .t-card .lbl { width: auto; font-size: 16px; font-weight: 700; color: #7fe0ff; background: rgba(11, 14, 34, 0.86); padding: 3px 14px; clip-path: polygon(6px 0, 100% 0, calc(100% - 6px) 100%, 0 100%); }
 .t-card.p2 .lbl { color: #ffa5a2; }
-.t-card .desc { color: #fff; font-weight: 600; text-shadow: 0 1px 2px rgba(8, 10, 28, 1), 0 0 8px rgba(8, 10, 28, 0.95), 0 0 16px rgba(8, 10, 28, 0.8); max-width: 230px; min-height: 34px; }
+.t-card .desc { color: #fff; font-weight: 600; min-height: 0; text-shadow: 0 1px 2px rgba(8, 10, 28, 1), 0 0 8px rgba(8, 10, 28, 0.95); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #menu button.name { font-size: 27px; font-weight: 800; min-width: 0; width: 100%; padding: 9px 14px; }
 .p1 button.name { background: #0e7fae; } .p2 button.name { background: #b93a3c; }
-#menu button.name.sel, #menu button.name:focus-visible { background: var(--sun); }
+#menu button.name.sel, #menu button.name:focus-visible { background: var(--sun); } #m-players, #m-lvl { white-space: nowrap; }
 .t-card button:not(.name) { min-width: 0; font-size: 15px; padding: 7px 16px; }
-.t-stage button { min-width: 150px; } #menu #m-stage { min-width: 250px; font-size: 21px; font-weight: 800; }
-#t-opts .row { gap: 5px; flex-wrap: wrap; justify-content: center; }
-#m-pad::before { content: 'Pad: '; }
-#t-opts button { min-width: 0; font-size: 14px; font-weight: 600; padding: 7px 14px; background: rgba(30, 35, 70, 0.92); }
-.t-go button { margin: 0; } #m-training, #m-setup, #m-solo { font-size: 20px; padding: 13px 22px; min-width: 130px; }
-@media (max-width: 720px) and (min-height: 521px) {   /* phone held upright */
-  .t-mid { grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr) auto; } #t-ring { grid-column: 1 / 3; grid-row: 1; } .t-card { grid-row: 2; padding: 0 4px; }
-  .t-stage { flex-wrap: wrap; justify-content: center; } #menu #m-stage { width: 100%; } .t-stage button { flex: 1; min-width: 120px; } .hint { display: none; }
-  .t-go { width: 100%; } .overlay .t-go button { min-width: 0; flex: 2; } .overlay .t-go #m-training, .overlay .t-go #m-setup, .overlay .t-go #m-solo { flex: 1.2; min-width: 0; padding: 13px 4px; font-size: 16px; }
+#menu #m-stage { min-width: 300px; font-size: 20px; font-weight: 800; padding: 9px 26px; }
+#wipe { position: fixed; z-index: 60; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; } #wipe::before { content: ''; position: absolute; inset: -10% -40%; background: var(--ink); border-left: 14px solid var(--p2); box-shadow: -8px 0 0 var(--ink), -20px 0 0 var(--p1); }   /* M3-UI-12: between two screens, never in the way of a tap */
+#wipe.go::before { animation: wipe 0.2s cubic-bezier(0.45, 0, 0.7, 0.4); } @keyframes wipe { from { visibility: visible; transform: translateX(-2%) skewX(-8deg); } to { visibility: visible; transform: translateX(125%) skewX(-8deg); } }
+@media (prefers-reduced-motion: reduce) { #wipe.go::before, #menu .m-list button { animation: none; } #menu .m-list button { transition: none; } }
+@media (max-width: 720px) and (min-height: 521px) {   /* phone held upright: logo, fighters, cards, stage, list */
+  #menu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr) auto auto; gap: 10px; padding: max(14px, env(safe-area-inset-top, 0px)) 16px max(14px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(8, 10, 28, 0.7) 0, rgba(8, 10, 28, 0) 22%, rgba(8, 10, 28, 0) 38%, rgba(8, 10, 28, 0.93) 62%); }
+  .m-side, .m-right { display: contents; } .m-side::before { display: none; } .logo { grid-row: 1; justify-self: center; width: min(86vw, 360px); } #t-ring { grid-row: 2; } .t-mid { grid-row: 3; gap: 12px; }
+  #menu #m-stage { grid-row: 4; width: 100%; min-width: 0; } #menu { grid-template-rows: auto minmax(120px, 1fr) auto auto auto; } .m-list { grid-row: 5; } .hint { display: none; }
+  .m-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; padding: 0 6px; } #menu .m-list button, #menu .m-list .big { width: auto; margin: 0; min-height: 52px; column-gap: 10px; grid-template-columns: 30px 1fr; padding: 6px 12px; } .m-list button:not(.big) span { display: none; } .m-list button:not(.big) svg { width: 28px; height: 28px; grid-row: 1; } .m-list button:not(.big) b { font-size: 21px; } #menu .m-list .big { grid-column: 1 / 3; min-height: 70px; grid-template-columns: 46px 1fr; }
+  #menu button.name { font-size: 23px; } .t-card button:not(.name) { font-size: 13px; padding: 7px 10px; } .t-card .desc { font-size: 13px; }
 }
 @media (max-height: 520px) {
   .overlay { gap: 3px; justify-content: flex-start; padding-top: 6px; }   /* phone held sideways: everything fits in 375 px */
   .overlay button { padding: 5px 14px; font-size: 15px; }
   .overlay button.big { font-size: 19px; margin-top: 0; }
-  #menu { gap: 5px; padding-top: 8px; padding-bottom: 8px; } .logo svg { height: 40px; } #m-ver { bottom: -9px; }
-  .t-mid { grid-template-columns: minmax(130px, 190px) minmax(0, 1fr) minmax(130px, 190px); } .t-card { gap: 4px; }
+  #menu { grid-template-columns: minmax(300px, 40%) minmax(0, 1fr); gap: 0 22px; padding-top: 10px; padding-bottom: 8px; } .logo svg { max-width: 250px; } #m-ver { left: 258px; right: auto; bottom: 0; }
+  .m-side { gap: 6px; padding-left: 0; } .m-side::before { width: calc(30vw + max(300px, 40vw) + 26px); } .m-list { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 10px; align-content: center; padding: 0 26px 0 4px; } #menu .m-list button, #menu .m-list .big { width: auto; margin: 0; min-height: 44px; column-gap: 9px; grid-template-columns: 24px 1fr; padding: 3px 8px 3px 10px; border-left-width: 5px; } .m-list button:not(.big) span { display: none; } .m-list button:not(.big) svg { width: 24px; height: 24px; grid-row: 1; stroke-width: 3.4; } .m-list b { font-size: 18px; } #menu .m-list .big { grid-column: 1 / 3; min-height: 58px; grid-template-columns: 40px 1fr; } .m-list .big b { font-size: 27px; } .m-list .big span { font-size: 12.5px; } .m-list .big svg { width: 36px; height: 36px; }
+  .m-right { gap: 5px; } .t-mid { gap: 14px; }
+  .t-card { gap: 3px; } .t-card .lbl { font-size: 13px; padding: 1px 10px; }
   #menu button.name { font-size: 20px; padding: 5px 12px; } .t-card button:not(.name) { font-size: 13px; padding: 5px 12px; }
-  #menu #m-stage { font-size: 17px; min-width: 190px; } .t-stage button { min-width: 110px; font-size: 14px; }
-  #t-opts .row { gap: 3px; } #t-opts button { font-size: 12px; padding: 5px 9px; } #m-training, #m-setup, #m-solo { font-size: 16px; padding: 7px 16px; }
+  #menu #m-stage { font-size: 16px; min-width: 220px; padding: 5px 18px; }
   #controls { gap: 2px; padding: 4px; } #controls h2 { font-size: 18px; margin: 0; } #controls button { font-size: 12px; min-width: 0; padding: 4px 10px; } #c-list { gap: 3px; } #controls .row { gap: 4px; }
   .desc { display: none; }
   .hint { display: none; }
@@ -100,8 +113,17 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .screen #i-grid button { width: clamp(82px, 11vw, 116px); font-size: 13px; }
 #q-modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px 10px; width: 100%; max-width: 1080px; } .screen #q-modes button { min-width: 0; text-align: left; padding: 10px 22px 12px; display: flex; flex-direction: column; gap: 3px; } #q-modes b { font-size: 21px; font-weight: 800; } #q-modes span { font-size: 14px; font-weight: 500; color: #c3c9e6; min-height: 2.3em; } #q-modes i { font-style: normal; font-size: 15px; color: var(--sun); } #q-modes button.sel span, #q-modes button.sel i { color: var(--ink); }
 #e-list { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; width: 100%; max-width: 1180px; } .screen #e-list button { min-width: 0; text-align: left; padding: 9px 16px 10px; display: flex; flex-direction: column; gap: 3px; } #e-list b { font-size: 18px; font-weight: 800; line-height: 1.1; } #e-list span { font-size: 13px; font-weight: 500; color: #c3c9e6; line-height: 1.25; flex: 1; } #e-list i { font-style: normal; font-size: 14px; color: var(--sun); min-height: 1.1em; } #e-list button.out { opacity: 0.4; } #e-list button.cur { box-shadow: inset 0 -4px 0 var(--sun); } #e-list button.sel span, #e-list button.sel i { color: var(--ink); }
+/* The rooms behind the main menu (src/ui/home.js): settings, records, credits. */
+#m-pad::before { content: 'Pad: '; }
+.n-tabs button.cur { background: var(--sun); color: var(--ink); } .n-list { display: grid; grid-template-columns: 1fr; gap: 9px; width: 100%; max-width: 860px; margin-top: 14px; } .n-list.hidden { display: none; }
+.n-row { display: grid; grid-template-columns: 320px 1fr; gap: 20px; align-items: center; } .screen .n-row button { min-width: 0; text-align: left; padding: 15px 24px; font-size: 19px; } .n-row span { font-size: 16px; line-height: 1.3; color: #c3c9e6; }
+#h-grid { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; max-width: 1180px; } .screen #h-grid button { min-width: 0; width: clamp(70px, 10vw, 112px); padding: 0 0 5px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 2px; font-size: 14px; line-height: 1.1; } #h-grid button.cur { box-shadow: inset 0 0 0 3px var(--sun); } #h-f-all b { flex: 1; display: grid; place-items: center; font-size: 30px; color: var(--sun); } #h-f-all.sel b { color: var(--ink); }
+.h-cols { display: grid; grid-template-columns: 1.1fr 1.2fr 1fr; gap: 14px; width: 100%; max-width: 1180px; align-items: start; } .h-table { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; background: rgba(24, 29, 64, 0.86); border-top: 4px solid var(--p1); padding: 12px 16px 14px; font-size: 16px; } #h-solo { border-color: var(--sun); } #h-vs { border-color: var(--p2); } .h-table h3:not(:first-child) { margin-top: 12px; } .h-table h3 { grid-column: 1 / 3; margin: 0 0 6px; font-size: 19px; font-weight: 800; } .h-table span { color: #c3c9e6; } .h-table b { text-align: right; } .h-table .none { grid-column: 1 / 3; }
+.k-text { width: 100%; max-width: 640px; font-size: 17px; line-height: 1.45; color: #dfe3f7; } .k-text h3 { font-size: 34px; font-weight: 800; margin: 14px 0 18px; color: #fff; } .k-text small { font-size: 16px; color: #c3c9e6; } .k-text p { margin: 0 0 16px; } .k-text p b { display: block; color: var(--sun); font-size: 15px; } .k-text a { color: #7fe0ff; } .k-text .small { font-size: 14px; color: #aeb6da; border-top: 1px solid rgba(255, 255, 255, 0.2); padding-top: 14px; }
+@media (max-width: 860px) and (min-height: 521px) { .h-cols { grid-template-columns: 1fr; } .n-row { grid-template-columns: 1fr; gap: 2px; } .n-row span { padding: 0 6px; font-size: 13px; } .screen .n-row button { width: 100%; } }
 @media (max-width: 720px) and (min-height: 521px) { #s-slots { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; max-height: none; } .screen .s-head { flex-wrap: wrap; justify-content: center; } .screen .s-head h2 { flex: 1 1 60%; } .screen .s-head button { flex: 0 1 auto; padding: 7px 12px; } .s-foot { width: 100%; } .screen .s-foot button { min-width: 0; flex: 1; } #r-list { grid-template-columns: 1fr; } .screen #r-list button { padding: 8px 16px; font-size: 16px; } .screen #s-grid button, .screen #q-grid button { width: 78px; } .screen #g-grid button { width: 46%; } #q-modes { grid-template-columns: 1fr 1fr; gap: 6px; } .screen #q-modes button { padding: 8px 14px 9px; justify-content: space-between; } #q-modes b { font-size: 18px; line-height: 1.1; } #q-modes span { font-size: 13px; min-height: 0; } #e-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .screen #e-list button { padding: 7px 10px; min-height: 134px; } #e-list b { font-size: 15px; } #e-list span { font-size: 12px; } }
 @media (max-height: 520px) { .screen { gap: 5px; padding-top: 6px; padding-bottom: 6px; } .screen .s-head button, .screen .s-wrap button { font-size: 13px; padding: 6px 12px; } .screen #s-grid button, .screen #q-grid button { width: 60px; font-size: 11px; padding-bottom: 3px; } #s-grid, #g-grid, #i-grid, #q-grid { gap: 5px; } #q-modes { gap: 5px 8px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } .screen #q-modes button { padding: 5px 16px 6px; gap: 0; } #q-modes b { font-size: 16px; } #q-modes span { font-size: 12px; min-height: 0; } #q-modes i { font-size: 13px; } #e-list { gap: 4px; } .screen #e-list button { padding: 4px 11px 5px; gap: 0; } #e-list b { font-size: 13px; } #e-list span { font-size: 11px; line-height: 1.15; } #e-list i { font-size: 11px; } #s-slots { min-height: 120px; gap: 7px; } .screen .s-slot button { font-size: 12px; padding: 5px 2px; } .s-slot .pic span { font-size: 14px; } #s-stage { font-size: 15px; }
+  .n-list { gap: 7px 18px; margin-top: 6px; max-width: none; grid-template-columns: 1fr 1fr; } .n-row { grid-template-columns: 178px 1fr; gap: 9px; } .screen .n-row button { font-size: 14px; padding: 12px 12px; } .n-row span { font-size: 11.5px; line-height: 1.2; } .screen #h-grid button { width: 60px; font-size: 11px; padding-bottom: 3px; } #h-f-all b { font-size: 18px; } .h-cols { gap: 8px; } .h-table { font-size: 12px; padding: 6px 10px 8px; gap: 0 8px; } .h-table h3 { font-size: 14px; margin-bottom: 2px; } .k-text { font-size: 13px; line-height: 1.35; } .k-text h3 { font-size: 22px; margin: 4px 0 8px; } .k-text p { margin-bottom: 8px; } .k-text .small { font-size: 11.5px; padding-top: 8px; }
   .screen #g-grid button { width: 146px; font-size: 13px; } #r-list { gap: 4px 10px; } .screen #r-list button { font-size: 13px; padding: 5px 14px; } .screen #i-grid button { width: 74px; font-size: 11px; } }
 </style>
 </head>
@@ -111,17 +133,28 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 <div id="msg"></div>
 <div id="pausebtn" class="hidden">II</div>
 <div id="menu" class="overlay">
+  <div class="m-side">
   <div class="logo"><svg viewBox="-6 -2 475 64" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="skewX(-8) translate(6 0)">
     <g stroke="#0b0e22" stroke-width="17"><g id="lg-a"><path transform="translate(0 0)" d="M34 7H13L5 15V21L12 28H27L34 35V43L26 51H4"/><path transform="translate(46 0)" d="M2 7H38M20 7V52"/><path transform="translate(92 0)" d="M13 18V35M1 21L13 27L26 15M13 35L3 52M13 35L23 52"/><circle cx="105" cy="9" r="4.5"/><path transform="translate(126 0)" d="M36 7H15L5 17V41L15 51H36"/><path transform="translate(172 0)" d="M6 6V52M35 6L8 30L36 52"/></g><g id="lg-b"><path transform="translate(244 0)" d="M4 52V7L22 31L40 7V52"/><path transform="translate(298 0)" d="M35 7H6V51H35M6 29H29"/><path transform="translate(341 0)" d="M6 6V51H33"/><path transform="translate(381 0)" d="M35 7H6V51H35M6 29H29"/><path transform="translate(424 0)" d="M35 7H6V51H35M6 29H29"/></g></g><use href="#lg-a" stroke="#33ccff" stroke-width="9"/><use href="#lg-b" stroke="#ff5a5a" stroke-width="9"/></g></svg><h1>STICK MELEE <small id="m-ver"></small></h1></div>
-  <div class="t-mid">
-    <div class="t-card p1"><span class="lbl" id="t-l1">You</span><button id="m-p1" class="name"></button><button id="m-a1" class="alt"></button><div class="desc" id="m-p1d"></div><button id="m-players"></button></div>
-    <div id="t-ring"></div>
-    <div class="t-card p2"><span class="lbl" id="t-l2">CPU</span><button id="m-p2" class="name"></button><button id="m-a2" class="alt"></button><div class="desc" id="m-p2d"></div><button id="m-lvl"></button></div>
+    <div class="m-list">
+      <button id="m-start" class="big" style="--i:0"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M16 1l3.2 8.3L27 4.6l-4 8.1 8.5 2.8-8.5 3.2 4.2 8-7.9-4.2L16 31l-3.3-8.5-7.9 4.2 4.2-8L.5 15.5 9 12.7l-4-8.1 7.8 4.7z"/></svg><b>FIGHT!</b><span>The match on the right, one tap</span></button>
+      <button id="m-setup" class="v" style="--i:1"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8.5" cy="7" r="4"/><path d="M8.5 11v9M8.5 14l7.5 0M8.5 20l-5 9M8.5 20l5 9"/><circle cx="24" cy="7" r="4"/><path d="M24 11v9M24 15l-5-3M24 20l-5 9M24 20l5 9"/></svg><b>Versus</b><span>Up to four fighters, stages, rules</span></button>
+      <button id="m-solo" class="s" style="--i:2"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg><b>Solo</b><span>Targets, Home-Run, Multi-Man, Events</span></button>
+      <button id="m-training" class="t" style="--i:3"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5"/><rect x="9" y="7" width="14" height="20" rx="6"/><path d="M9 14h14M9 21h14M5 30h22"/></svg><b>Training</b><span>Practise on somebody who holds still</span></button>
+      <button id="m-records" class="r" style="--i:4"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 6H4c0 5 2 7 6 7M22 6h6c0 5-2 7-6 7M16 18v6M9 28h14"/></svg><b>Records</b><span>Wins, best scores, who beats whom</span></button>
+      <button id="m-settings" class="o" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26M3 16h26M3 24h26"/><circle cx="21" cy="8" r="3.5" fill="var(--b)"/><circle cx="10" cy="16" r="3.5" fill="var(--b)"/><circle cx="19" cy="24" r="3.5" fill="var(--b)"/></svg><b>Settings</b><span>Keys, sound, picture, save file</span></button>
+      <button id="m-credits" class="c" style="--i:6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z"/></svg><b>Credits</b><span>Who made this</span></button>
+    </div>
   </div>
-  <div class="row t-stage"><button id="m-stage"></button><button id="m-hazards"></button><button id="m-items"></button><button id="m-count"></button></div>
-  <div id="t-opts"><div class="row"><button id="m-scene"></button><button id="m-cam"></button><button id="m-look"></button><button id="m-blood"></button><button id="m-sound"></button><button id="m-music"></button><button id="m-flash"></button><button id="m-shake"></button><button id="m-pad"></button><button id="m-controls">Keys</button></div></div>
-  <div class="row t-go"><button id="m-start" class="big">FIGHT!</button><button id="m-setup">Set up</button><button id="m-solo">Solo</button><button id="m-training">Training</button></div>
-  <div class="hint">Keys: move A/D, jump W, attack J, special K, shield L/Shift, grab Z, pause Esc. Tap = light, hold = heavy (charges on the ground).<br>Phone: stick (flick up to jump), A, B, S (shield; S + A = grab).</div>
+  <div class="m-right">
+    <div id="t-ring"></div>
+    <div class="t-mid">
+      <div class="t-card p1"><div class="t-who"><span class="lbl" id="t-l1">You</span><span class="desc" id="m-p1d"></span></div><button id="m-p1" class="name"></button><div class="row"><button id="m-a1" class="alt"></button><button id="m-players"></button></div></div>
+      <div class="t-card p2"><div class="t-who"><span class="desc" id="m-p2d"></span><span class="lbl" id="t-l2">CPU</span></div><button id="m-p2" class="name"></button><div class="row"><button id="m-lvl"></button><button id="m-a2" class="alt"></button></div></div>
+    </div>
+    <button id="m-stage"></button>
+    <div class="hint">Keys: move A/D, jump W, attack J, special K, shield L/Shift, grab Z, pause Esc. Tap = light, hold = heavy (charges on the ground).<br>Phone: stick (flick up to jump), A, B, S (shield; S + A = grab).</div>
+  </div>
 </div>
 <div id="pause" class="overlay hidden">
   <h2>PAUSED</h2>
@@ -156,6 +189,10 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 <div id="itemlist" class="overlay hidden screen"></div>
 <div id="solo" class="overlay hidden screen"></div>
 <div id="events" class="overlay hidden screen"></div>
+<div id="settings" class="overlay hidden screen"></div>
+<div id="records" class="overlay hidden screen"></div>
+<div id="credits" class="overlay hidden screen"></div>
+<div id="wipe" aria-hidden="true"></div>
 <div id="controls" class="overlay hidden">
   <h2>KEYS</h2>
   <div class="row"><button id="c-set"></button><button id="c-say" style="min-width:0"></button></div>
@@ -233,18 +270,10 @@ import { ITEM_FREQ, ITEM_TYPES } from './src/data/items.js';
 import { ITEM_KINDS, ITEM_WEIGHT, ITEM_CONTAINERS, ITEM_BOOM, ITEM_SIZE, ITEM_LOOT_MAX, PEBBLE, FAN_LIMIT } from './src/data/item-kinds.js';
 import { MAX_SLOTS, SLOT_COLORS, SLOT_SHAPES, TEAMS, cleanSlots, seatsOf, teamsOn } from './src/sim/lineup.js';
 import { SCREENS, SCREEN_BACK, LEGAL_STAGES, RULE_ROWS, setupHtml, stagesHtml, rulesHtml, itemsHtml, soloHtml, eventsHtml, screenItems, slotInfo, nextControl, pickFighter, stepFighter, nextOutfit, nextLevel, nextHandicap, nextTeam, stepRule, randomStages } from './src/ui/screens.js';
+import { SETTING_TABS, MOVE_NAMES, settingsHtml, settingItems, recordsHtml, creditsHtml, recordRows, versusRows, stageRows } from './src/ui/home.js';
 import { newTally, placings, resultRows, PLACE } from './src/ui/results.js';
 import { RULES, RULE_STEPS, RULE_PRESETS, RULE_SETS_MAX, cleanRules, presetRules, presetOf, sameRules, handicapFactor, points, standings, hasSpecial, matchSpeed } from './src/sim/rules.js';
 import { SOLO_MODES, HOMERUN, betterScore, cleanRecords } from './src/modes/solo.js';
 import { drawStraw, drawWire, drawSoloWorld } from './src/render/solo.js';
 import { EXTRA_KITS } from './src/modes/dummy.js';
 import { EVENTS, eventDone, eventOpen } from './src/modes/events.js';
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-const msgEl = document.getElementById('msg');
-
-const keys = {};
-let joyActive = false;
-let joyId = null;
-let joyOrigin = { x: 0, y: 0 };
-let joyDx = 0, joyDy = 0;

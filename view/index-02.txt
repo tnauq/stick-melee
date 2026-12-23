@@ -1,3 +1,12 @@
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const msgEl = document.getElementById('msg');
+
+const keys = {};
+let joyActive = false;
+let joyId = null;
+let joyOrigin = { x: 0, y: 0 };
+let joyDx = 0, joyDy = 0;
 let particles = [];
 let shake = 0;
 let matchState = "playing";
@@ -79,7 +88,7 @@ function getPlatforms() {
     .concat((S.plats || []).filter(q => !q.form || q.form === form).map(q => ({ x: mainX + q.dx, y: mainY - q.dy, w: q.w, h: 12, soft: true, slope: q.slope || 0, motion: q.motion || null, x0: mainX + q.dx, y0: mainY - q.dy })));   // M2-STG-00c: motion { ax, ay, period } around (x0, y0)
 }
 let platforms = getPlatforms();
-window.addEventListener('resize', () => { platforms = getPlatforms(); });
+window.addEventListener('resize', () => { platforms = getPlatforms(); if (matchState === 'menu') refreshMenu(); });   // the title's labels are shorter on a small screen
 
 function blastZone() {
   const m = platforms[0];
@@ -242,19 +251,3 @@ function armTarget(p) {
   return { nS: ARM_POSES.idle.near[0] + bob, nE: ARM_POSES.idle.near[1], fS: ARM_POSES.idle.far[0] + bob, fE: ARM_POSES.idle.far[1] };
 }
 
-function kitPose(p) {   // M2-ENG-02 (exact name): the pose of p's move from its kit's keyframes, else null
-  const m = p.attackFrame > 0 && !p.action ? ownMove(p) : null;
-  return m && m.poses ? poseAt(m.poses, p.attackFrame - (p.heavy ? heavyShift(p, atkData(p)) : 0)) : null;
-}
-// Called once per sim frame (skipped during hitstop, so swings freeze on impact).
-function updateArms(p) {
-  p.animT++;
-  const tg = armTarget(p);
-  const k = tg.snap ? 0.7 : 0.45; // ~3 frames to settle, strikes land faster
-  if (!p.arm) p.arm = { nS: tg.nS, nE: tg.nE, fS: tg.fS, fE: tg.fE };
-  for (const key of ['nS', 'nE', 'fS', 'fE']) p.arm[key] += (tg[key] - p.arm[key]) * k;
-  p.arm.nE = clampE(p.arm.nE); p.arm.fE = clampE(p.arm.fE);
-  if (p.s.weapon) { const q = kitPose(p) || (p.action && p.action.type === 'taunt' ? poseAt(p.action.poses || actionData(p, 'taunt').poses, p.action.t) : null), w = q && q.w !== undefined ? q.w : p.s.weapon.rest || 0; p.wa = p.wa === undefined ? w : p.wa + (w - p.wa) * k; }   // M2-ENG-09: the weapon's angle off the forearm, eased like the arm
-}
-
-// Joint positions in facing-local space relative to the shoulder.

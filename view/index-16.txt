@@ -1,3 +1,4 @@
+function poser(p, i, W) { const n = isCpu(p) ? matchFrames % 3 : p.input && p.input.attackHeld ? 1 : p.input && p.input.specialHeld ? 2 : 0, d = Object.assign(JSON.parse(PLAYER_INIT[p.id]), { x: (i - (W.length - 1) / 2) * 84, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: p.alt || 0 }); setFighter(d, p.fighter); const V = d.s.victory[n]; d.action = { type: 'taunt', t: 0, dur: V.dur, poses: V.poses }; d.pick = n; return d; }   // (exact name) a copy of p in the victory pose its held button picks
 function overButtons() { const b = $('o-rematch'); if (b) b.textContent = solo ? 'Retry' : 'Rematch'; show('o-chars', !solo); show('o-stage', !solo); show('o-modes', !!solo); }
 function showSolo() {   // (exact name) the end of a solo match: the score, the record it may have set, and the way back
   const M = SOLO_MODES[solo.key], D = solo.S.done, all = saveData.solo, old = (all[solo.key] || {})[solo.f], T = $('o-table'), failed = D.score === null; overT = 0;
@@ -26,13 +27,13 @@ function showOver() {
   if (gameMode !== 'training') { players.forEach(q => { if (isCpu(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (hasWon(q)) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (players.some(q => !isCpu(q))) { const w = players.filter(hasWon), l = players.find(q => !hasWon(q)); if (players.length === 2 && w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
   overButtons(); show('over', true); show('pausebtn', false); show('ui', false);
 }
-const TAP = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button
+const TAP = {}, ACT = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button; id -> what it does, for a second button that does the same
 let fingerAt = null;   // where the last finger went down: letting go somewhere else was a scroll, not a tap
 document.addEventListener('touchstart', e => { const t = e.changedTouches && e.changedTouches[0]; fingerAt = t ? [t.clientX, t.clientY] : null; }, { passive: true, capture: true });
 function bindTap(id, fn) {
   const el = $(id); if (!el) return;
-  const go = e => { const t = e.changedTouches && e.changedTouches[0]; if (t && fingerAt && Math.hypot(t.clientX - fingerAt[0], t.clientY - fingerAt[1]) > 14) return; e.preventDefault(); SFX.unlock(); SFX.menu(); fn(); MUSIC.unlock(); refreshMenu(); saveSettings(); };
-  TAP[id] = go;
+  const go = e => { const t = e.changedTouches && e.changedTouches[0]; if (t && fingerAt && Math.hypot(t.clientX - fingerAt[0], t.clientY - fingerAt[1]) > 14) return; e.preventDefault(); SFX.unlock(); SFX.menu(); fn(); MUSIC.unlock(); refreshMenu(); if (screen === 'settings') refreshScreen(); saveSettings(); };
+  TAP[id] = go; ACT[id] = fn;
   el.addEventListener('click', go); el.addEventListener('touchend', go, { passive: false });
 }
 bindTap('m-p1', () => { settings.p1 = cycle(FIGHTER_KEYS, settings.p1); say(FIGHTERS[settings.p1].name); });
@@ -43,7 +44,9 @@ bindTap('m-count', () => {   // M3-ENG-01: 2, 3 or 4 fighters; the new ones are 
   if (!S.p3) S.p3 = free(); else if (!S.p4) S.p4 = free(); else { delete S.p3; delete S.p4; }
 });
 bindTap('m-players', () => { settings.players = settings.players === 2 ? 1 : 2; });
-bindTap('m-stage', () => { settings.stage = cycle(STAGE_KEYS, STAGES[settings.stage] ? settings.stage : 'battlefield'); });
+bindTap('m-stage', () => {   // M3-UI-11: the stages one after the other, then Random
+  const k = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage) { delete settings.rndStage; settings.stage = STAGE_KEYS[0]; } else if (k === STAGE_KEYS[STAGE_KEYS.length - 1]) settings.rndStage = true; else settings.stage = cycle(STAGE_KEYS, k);
+});
 bindTap('m-lvl', () => { settings.cpuLevel = cpuLevelNum() % 10 + 1; });
 bindTap('m-blood', () => { settings.blood = !settings.blood; });
 // M2-ENG-01t: VOL_STEPS lives in src/data/menus.js
@@ -57,7 +60,9 @@ bindTap('m-cam', () => { settings.fixedCam = !settings.fixedCam; });
 bindTap('m-hazards', () => { settings.hazards = !settings.hazards; });   // M2-STG-03c (bindTap refreshes the menu and saves)
 bindTap('m-items', () => { settings.items = cycle(Object.keys(ITEM_FREQ), settings.items || 'off'); });   // M2-ITM-00f
 bindTap('m-pad', () => { settings.padLayout = cycle(PAD_LAYOUT_KEYS, PAD_LAYOUTS[settings.padLayout] ? settings.padLayout : 'gc'); });
-bindTap('m-controls', () => { controlsOpen = true; bindCapture = null; show('menu', false); show('controls', true); refreshControls(); });
+let keysFrom = null;   // the Keys screen goes back to where it was opened from
+bindTap('m-controls', () => { keysFrom = screen; closeScreen(); controlsOpen = true; bindCapture = null; show('menu', false); show('controls', true); refreshControls(); });
+function closeKeys() { controlsOpen = false; bindCapture = null; show('controls', false); if (keysFrom) openScreen(keysFrom); else show('menu', true); }   // (exact name)
 BIND_ACTIONS.forEach(a => bindTap('c-' + a, () => { bindCapture = a; refreshControls(); }));
 bindTap('c-set', () => { bindSet = cycle(BIND_SETS, bindSet); bindCapture = null; refreshControls(); });
 bindTap('c-reset', () => { if (settings.bindings) delete settings.bindings[bindSet]; bindCapture = null; refreshControls(); });
@@ -83,7 +88,7 @@ bindTap('c-save', () => {   // M3-SAVE-02b
 });
 bindTap('c-load', () => { $('c-file').click(); });   // M3-SAVE-02b
 $('c-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; if (f) f.text().then(loadSaveText); e.target.value = ''; });   // M3-SAVE-02b
-bindTap('c-back', () => { controlsOpen = false; bindCapture = null; show('controls', false); show('menu', true); });
+bindTap('c-back', () => closeKeys());
 bindTap('m-start', () => startMatch());
 bindTap('m-training', () => startMatch({ mode: 'training' }));
 bindTap('p-resume', () => togglePause());
@@ -242,9 +247,6 @@ czone.addEventListener('touchcancel', endCz, { passive: false });
 let seatSel = 1, listEdit = false; const shown = {};   // the slot a tapped fighter goes to; stage taps edit Random's list; what each picture shows (canvas id -> key)
 const DROPS = Object.keys(ITEM_TYPES).filter(k => drops(k) > 0);
 $('setup').innerHTML = setupHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('stages').innerHTML = stagesHtml(STAGE_KEYS, STAGE_KEYS.map(k => STAGES[k].name)); $('rules').innerHTML = rulesHtml(); $('itemlist').innerHTML = itemsHtml(DROPS); $('solo').innerHTML = soloHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name), SOLO_MODES); $('events').innerHTML = eventsHtml(EVENTS);
-function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
-  screen = k; SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = 0; menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!k || !kbNav);
+function wipe() {   // (exact name) M3-UI-12: a dark sheet with two stripes sweeps off the new screen (10 frames, only a picture: taps go through it)
+  const e = $('wipe'); if (!e || !e.classList || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go');
 }
-function closeScreen() { if (!screen) return; screen = null; SCREENS.forEach(id => show(id, false)); }
-function saveNow() { refreshScreen(); saveSettings(); }
-function ruleWords(r) { return r.mode === 'time' ? r.time + ' min, points' : (r.mode === 'stamina' ? r.hp + ' HP, ' : '') + r.stocks + (r.stocks === 1 ? ' stock' : ' stocks') + (r.time ? ', ' + r.time + ' min' : ''); }
