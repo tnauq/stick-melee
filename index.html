@@ -297,6 +297,7 @@ import { Math } from './src/sim/exact.js';
 import { TOUCH_BUFFER, GAME_KEYS } from './src/data/input.js';
 import { SNAP_RING, MAX_STEPS_PER_FRAME } from './src/data/const.js';
 import { SAVESTATE_KEYS } from './src/data/training.js';
+import { KO_CALC_FRAMES } from './src/data/training.js';
 import { UPPER_ARM, FOREARM } from './src/data/arms.js';
 import { THIGH, SHIN } from './src/data/legs.js';
 import { createBackdrop, sceneryScale } from './src/render/backdrop.js';
@@ -1451,6 +1452,22 @@ function tallyHit(a, v, d) {   // M3-STAT-02 (exact name): the highest percent, 
   v.chain.n++; v.chain.d += d; if (v.chain.n > a.tally.combo || (v.chain.n === a.tally.combo && v.chain.d > a.tally.comboDmg)) { a.tally.combo = v.chain.n; a.tally.comboDmg = v.chain.d; }
 }
 function creditKO(p) { const by = players[p.lastHitBy], own = !(by && by !== p && by.stats); if (!p.stats) return; if (own) p.stats.sds++; else { by.stats.kos++; p.stats.falls++; if (by.tally) by.tally.koOf[p.id] = (by.tally.koOf[p.id] || 0) + 1; } }   // M3-STAT-01a, M3-STAT-02 (exact name): whose KO it is, or a self-destruct
+function koCalc(v, dir, dmg, dealt, bkb, angle, kbg, sk, wt) {   // M3-REP-05d (exact name): pure KO % calculator; never writes state
+  const bz = blastZone();
+  function ko(P) {
+    const kb = sk != null ? setKB(sk, bkb, kbg, wt) : meleeKB(Math.min(999, P + dealt), dmg, bkb, kbg, wt);
+    const a = (angle === 361 ? (!v.onGround ? 45 : kb <= 32 ? 0 : kb >= 32.1 ? 44 : 44 * (kb - 32) / 0.1) : angle) * Math.PI / 180;
+    const kx = Math.cos(a) * dir * kb * KB_SPEED * (v.onGround && Math.sin(a) >= 0 ? 0.8 : 1);
+    const ky = -Math.sin(a) * kb * KB_SPEED;
+    const pts = driftPath({ x: v.x, y: v.y, vx: 0, vy: 0, kx, ky, g: v.s.gravity, max: v.s.maxFall, floor: null, air: true, fr: 0.95, decay: KB_DECAY }, KO_CALC_FRAMES);
+    return pts.some(pt => pt.x < bz.left || pt.x > bz.right || pt.y < bz.top);
+  }
+  if (!ko(999)) return -1;
+  let lo = 0, hi = 999;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (ko(m)) hi = m; else lo = m + 1; }
+  return lo;
+}
+
 function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   dmg *= rules.damage;   // M3-RULE-07
   if (victim.invincible > 0) { attacker.hitstop = Math.max(attacker.hitstop || 0, hitlagFrames(dmg)); emit('particles', victim.x, victim.y - 20, 4, 0); return; }
@@ -1514,7 +1531,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
     const live = attacker.attackFrame > 0 && attacks[attacker.attackType];
     const atk = live ? atkData(attacker) : null;
     const name = live ? attacker.attackType : (attacker.action ? (attacker.action.kind || attacker.action.type) : 'hit');
-    training.lastMove = { type: name, startup: atk ? atk.startup : 0, active: atk ? atk.active : 0, recovery: atk ? atk.recovery : 0, dmg: dmg, kb: kb, hitstun: Math.floor(kb * 0.4) };
+    training.lastMove = { type: name, startup: atk ? atk.startup : 0, active: atk ? atk.active : 0, recovery: atk ? atk.recovery : 0, dmg: dmg, kb: kb, hitstun: Math.floor(kb * 0.4), ko: koCalc(victim, Math.sign(victim.x - attacker.x) || attacker.facing, dmg, dealt, bkb, angle, kbg, opts.setKB, wt) };
   }
   // Jab reset: a weak hit on a knocked-down player forces a vulnerable getup instead of a launch.
   if (victim.action && victim.action.type === 'knockdown' && kb < 70) {
@@ -3952,7 +3969,7 @@ function render() {
   if (gameMode === 'training' && matchState === 'playing') {
     ctx.save(); ctx.textAlign = 'left'; ctx.font = '12px monospace'; ctx.fillStyle = '#fff';
     const lm = training.lastMove;
-    const txt = lm ? `${lm.type} s${lm.startup}/a${lm.active}/r${lm.recovery} dmg${lm.dmg} kb${Math.round(lm.kb)} hs${lm.hitstun}` : 'no hits yet';
+    const txt = lm ? `${lm.type} s${lm.startup}/a${lm.active}/r${lm.recovery} dmg${lm.dmg} kb${Math.round(lm.kb)} hs${lm.hitstun} KO ${lm.ko >= 0 ? lm.ko + '%' : '--'}` : 'no hits yet';
     ctx.fillText(`Combo: ${training.combo} (${Math.round(training.comboDmg)}%)  L-cancel: ${training.lc.ok}/${training.lc.total}`, 12, 90);
     ctx.fillText(txt, 12, 106);
     ctx.fillText('Ledge grabs: ' + players.map(p => p.ledgeGrabs || 0).join(' / '), 110, 122);   // M3-RULE-05

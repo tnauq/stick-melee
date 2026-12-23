@@ -1,3 +1,10 @@
+## 2026-12-23T02:29:39-06:00 [IMPLEMENT] M3-REP-05d
+- Added KO_CALC_FRAMES and pure koCalc using driftPath for training KO % calculator
+- Added second import line for KO_CALC_FRAMES from training.js (SAVESTATE_KEYS import unchanged)
+- training.lastMove stores ko; HUD shows KO n% or --
+- TODO: M3-REP-05d: fsmash on Battlefield and FD, usmash on Battlefield from the centre: the real hit at ko + 6 crosses a side / top blast zone and at ko - 6 does not; jab -1 or > 300; HUD `KO <n>%`; snapshot() unchanged; KO_CALC_FRAMES = 180 in training.js
+- Deviation: none (separate import line to keep SAVESTATE_KEYS import exact for M2-ENG-01al)
+
 ## 2026-12-23T01:59:00-06:00 [MANUAL] Slick, the first fighter to be won in Adventure (Claude, asked for by the owner)
 - M2-FTR-SLICK: a tall skater with a cap, curls and roller skates and no grip at all: he rolls on after everything he does, his wavedash is the longest of all, he crawls and floats. Spark ball (slow, bounces once), Missile (hold to charge; one in eight goes off twice as hard as planned), Jump punch (25 % on its first frame, nose to nose, hardly anything after), Spin (tap B to rise). His taunt hurts, a little.
 - He waits at a new place on the second page of the map; whoever beats him there can play him. Six outfits, three victory poses, a voice, an ending, his own Target Test course.
