@@ -709,7 +709,7 @@ function legTarget(p) {
     return fk(p.vy < 0 ? AIR_LEGS.jump : AIR_LEGS.fall);
   }
   // Grounded: plant both feet on the floor (y = 40 below the hip, raised by the hip drop).
-  let st = GROUND_STANCE.idle, drop = 0, nearLift = 0, farLift = 0, nearX, farX;
+  let st = p.s.stand || GROUND_STANCE.idle, drop = st.drop, nearLift = 0, farLift = 0, nearX, farX;   // M2-FTR-OGRE: a kit's own way of standing (`stand`)
   const atkStance = p.attackFrame > 0 && GROUND_STANCE[(ownMove(p) || {}).stance || p.attackType];   // M2-FTR-BRICK: a kit move may stand like another one
   if (atkStance) {
     st = atkStance; drop = st.drop;
@@ -1034,6 +1034,7 @@ function drawBody(p) {
   if (isIntangible(p) || (p.invincible > 0 && !star)) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
   if (wire) ; else if (look === 'scarf') { ribbonDraw(ctx, FL.a, 9, cl.scarf, cl.scarfShade, F.ink, silhouette); ribbonDraw(ctx, FL.b, 7.5, cl.scarf, cl.scarfShade, F.ink, silhouette); }
   else if (look === 'cape') { ribbonDraw(ctx, FL.a, 26, cl.cape, cl.capeShade, F.ink, silhouette); }
+  else if (look === 'horns') { ribbonDraw(ctx, FL.a, 17, cl.hide, cl.hideShade, F.ink, silhouette); }
   else if (look === 'ball') { ribbonDraw(ctx, FL.a, 4.6, cl.band, cl.bandShade, F.ink, silhouette); }
   else if (look === 'round') { ribbonDraw(ctx, FL.a, 5.6, cl.band, cl.bandShade, F.ink, silhouette); ribbonDraw(ctx, FL.b, 5, cl.band, cl.bandShade, F.ink, silhouette); }
   if (BB) ctx.translate(p.x + shakeX, BB.y - p.s.ball.y); else ctx.translate(p.x + shakeX, p.y + leg.drop);
@@ -1120,12 +1121,35 @@ function hitTest(a, b, type) {
   return hitCircle(a, b, type) >= 0;
 }
 function targetOK(atk, op) { return !atk.targets || atk.targets === 'all' || (atk.targets === 'ground') === !!op.onGround; }
+function outOfBounds(p) { const bz = blastZone(); return p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right; }
+function fallOut(p) {   // over a blast line: a stock is gone
+  koEffects(p); dropOverride(p); items = items.filter(it => it.holder !== p.id);   // M2-ITM-00b: a KO loses the held item
+  if (gameMode !== 'training' && !solo) {
+    if (rules.mode !== 'time' || suddenDeathOn) p.stocks--; creditKO(p);   // M3-STAT-01a
+    p.staleQueue = [];
+  }
+  p.hp = 0;
+  if (solo) { creditKO(p); p.staleQueue = []; SOLO_MODES[solo.key].ko(solo.S, soloApi, p); } else if (p.stocks > 0 || gameMode === 'training') {
+    respawn(p);
+  } else if (lineup) leaveMatch(p);
+}
 function commandGrab(p, op) {
-  endShield(op); op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.helpless = false; op.fastFalling = false;
-  p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
+  if (op.grabInfo) releaseGrab(op, false); endShield(op); op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.helpless = false; op.fastFalling = false;
+  p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) }; emit('sfx', 'grab');
+  if (((ownMove(p) || {}).variants || {}).got) { startAction(op, 'grabbed', { by: p.id }); op.facing = -p.facing; p.variant = 'got'; p.attackFrame = 1; p.hitLog = {}; return; }   // M2-FTR-OGRE: the move goes on with the victim in hand
   endAttack(p);
   startAction(p, 'hold'); startAction(op, 'grabbed', { by: p.id }); op.facing = -p.facing;
-  emit('sfx', 'grab');
+}
+// M2-FTR-OGRE: what a behaviour does with the victim in its user's hand. holdAt = where it hangs from now on (dx along the facing, dy down), squeeze = damage without a throw,
+// letGo = it flies (o = { dmg, bkb, kbg, angle, effect, electric }) or, without o, it is simply free. carried(p) = the victim of a move that goes on, null in an ordinary grab.
+function carried(p) { return p.grabInfo && p.attackFrame > 0 ? players[p.grabInfo.victim] : null; }
+function placeCarried(p) { const v = carried(p), at = p.sp && p.sp.at; if (v && at) { v.x = p.x + p.facing * at[0]; v.y = p.y + at[1]; v.vx = 0; v.vy = 0; v.onGround = false; } }
+function holdAt(p, dx, dy) { if (!p.sp) p.sp = {}; p.sp.at = [dx, dy]; placeCarried(p); }
+function squeeze(p, dmg, electric) { const v = carried(p); if (!v) return; const hp0 = v.hp; v.hp = Math.min(999, v.hp + dmg * rules.damage); creditHit(p, v, v.hp - hp0); v.zap = !!electric; v.hitstop = hitlagFrames(dmg); p.hitstop = hitlagFrames(dmg); emit('hudshake', v.id, 6); emit('particles', v.x, v.y - 20, 5, p.facing); emit('sfx', 'hit', dmg, true, electric ? 'zap' : undefined); }
+function letGo(p, o) {
+  const v = carried(p); if (!p.grabInfo) return; placeCarried(p); p.grabInfo = null; if (!v) return; if (v.action && v.action.type === 'grabbed') v.action = null;
+  if (!o) { startAction(v, 'airrelease'); v.vx = p.facing * 3; v.vy = -5; return; }
+  emit('sfx', 'throw'); applyHit(p, v, o.dmg, o.bkb, o.angle, o.kbg, { move: p.attackType, electric: !!o.electric, effect: o.effect }); if (players.length > 2) v.thrown = { by: p.id, dmg: o.dmg * 0.5, t: 10, hit: [] };
 }
 
 // Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
@@ -1550,7 +1574,7 @@ function pickVariant(p, type) {   // M2-FTR-STICK: an angled tilt / smash: the s
   return y < 0 ? (V.up ? 'up' : null) : V.down ? 'down' : null;
 }
 function specialOf(p) { const m = ownMove(p); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
-const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, pink: '#ff4fd8' };   // what a behaviour may call
+const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, pink: '#ff4fd8', dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
@@ -2822,6 +2846,15 @@ function cpuReach(key) {   // (exact name): { move: [{ f, k, x, y, r, dmg, bkb, 
   return CPU_REACH[key] = R;
 }
 const STUCK = ['asleep', 'stunned', 'buried', 'frozen', 'shieldbreak', 'landing'];   // actions a body cannot leave: a free hit
+function cpuBig(c, t, M, inp) {   // M2-CPU-OGRE (exact name): a kit's slowest and hardest blow (`big: { s, need, at, edge }`): walks up to somebody who cannot move for long enough (a broken shield, sleep) and lets go; on some of the opponent's trips off the stage it waits at the edge with it
+  const B = c.s.cpu.big, spare = cpuStuck(t) - B.need, q = platforms[c.onPlat] || platforms[0], s = t.x < q.x + q.w / 2 ? -1 : 1, edge = s < 0 ? q.x : q.x + q.w, far = (t.x - edge) * s; let goal = null, face = c.facing, wait = false;
+  if (!c.onGround || !actionable(c) || c.shielding || c.jumpsquat > 0 || t.stocks <= 0) return false;
+  if (!t.onGround && far > 0) { const back = -(t.vx + t.kbVx) * s, eta = t.ledge ? 40 : back > 0.5 ? far / Math.max(3, back) : 99; if (M.big == null) M.big = cpuRand(c) < B.edge * cpuLevelNum() / 9; if (M.big && eta < 26) M.big = false; if (M.big && t.y < q.y + 260) { face = s; goal = edge - s * (34 + B.at); wait = eta > 72; if (Math.abs(goal - c.x) > 150) goal = null; } }
+  else { M.big = null; if (spare > 0 && t.onGround && Math.abs(t.y - c.y) < 50) { face = Math.sign(t.x - c.x) || c.facing; goal = t.x - face * B.at; if (Math.abs(goal - c.x) > 14 + spare * c.s.walk * 0.6) goal = null; } }
+  if (goal === null) return false; const off = goal - c.x;
+  if (Math.abs(off) > 14) cpuStick(inp, Math.sign(off) * (Math.abs(off) > 130 ? 1 : 0.5), 0); else if (c.facing !== face) cpuStick(inp, face * 0.5, 0); else if (!wait) { cpuB(inp, B.s, face); M.big = M.big && false; }
+  return true;
+}
 function cpuStuck(t) { const a = t.action; return a && STUCK.includes(a.type) ? Math.max(0, a.dur - a.t) : 0; }   // (exact name): updates until it can act again
 function cpuFloor(q) { let y = null; for (const pl of platforms) if (q.x > pl.x && q.x < pl.x + pl.w && pl.y - 40 >= q.y - 2 && (y === null || pl.y - 40 < y)) y = pl.y - 40; return y; }   // the standing height under a body
 function cpuPick(c, t, only, sure, wait = 0) {   // (exact name): a move of c that will hit t as things are going: { mv, h } or null; `only` = the moves to look at, sure = it must also hit if t stops where it is, wait = pressed that many updates from now
@@ -2960,7 +2993,8 @@ function cpuThink(c, t) {
     if (M.hogT > 0) { M.hogT--; cpuStick(inp, toStage, 0); }   // M1-CPU-06a: just ran off the edge to hog the ledge: drift back onto it (no jump, no up-B); recovers normally once HOG_DRIFT runs out
     else if (!c.helpless && c.attackFrame === 0 && !c.pending) {
       const rh = gameMode === 'training' ? training.recover : 'none', djY = rh === 'low' ? stage.y + 60 : rh === 'high' ? -Infinity : stage.y - 140, upY = rh === 'low' ? stage.y + 60 : stage.y - 60;   // M1-CPU-10e: high = double jump at once; low = wait 60 below the stage top
-      if (c.vy > 0 && c.jumps > 0 && c.y > djY) { inp.jump = inp.jumpPressed = true; }   // controlPlayer double-jumps (vy = s.dj, jumps--)
+      const KF = c.s.cpu && c.s.cpu.far; if (KF && rh === 'none' && gap > KF.gap && c.vy > -1 && c.y < stage.y - (c.jumps > 0 ? 40 : 110)) cpuB(inp, KF.s, toStage);   // M2-CPU-OGRE: far out: a special that carries him in, while there is height left for the jump and the climb
+      else if (c.vy > 0 && c.jumps > 0 && c.y > djY) { inp.jump = inp.jumpPressed = true; }   // controlPlayer double-jumps (vy = s.dj, jumps--)
       else if (c.s.wallJump && c.jumps === 0 && c.wallT > 0 && !c.wallJumped && c.y > stage.y + 20 && !M.giveUp) {
         inp.jump = inp.jumpPressed = true;   // controlPlayer kicks off the wall (wallT > 0)
       }
@@ -3033,6 +3067,7 @@ function cpuThink(c, t) {
     if (Math.abs(off) > 10) cpuStick(inp, Math.sign(off) * (Math.abs(off) > 40 ? 1 : 0.5), 0);
     const a = t.action;
     if (view && (view.act === 'ledgegetup' || view.act === 'ledgeroll') && a && a.inv && a.t >= a.inv[1] - 8 && !c.shielding) { cpuStick(inp, 0, 0); inp.cstick = { x: 0, y: 1 }; }   // C-stick down = down-smash; its circles at +-40 cover the getup (34 in) and the roll (90 in) end spots
+  } else if (cpuEnabled && !dummy && c.s.cpu && c.s.cpu.big && cpuBig(c, t, M, inp)) {   // M2-CPU-OGRE
   } else if (cpuEnabled && !dummy && cpuLava(c, M, inp)) {   // M2-STG-09: up, before the lava comes
   } else if (cpuEnabled && items.length > 0 && !dummy && cpuItem(c, t, M, inp)) {   // M2-ITM-18: this update is about an item
   } else if (cpuEnabled && !c.ledge && c.stocks > 0 && t.stocks > 0 && c.hitstop === 0 && c.hitstun === 0 && c.attackFrame === 0 && c.shieldStun === 0 && !c.helpless) {
@@ -3077,7 +3112,7 @@ function cpuThink(c, t) {
       }
     }
     if (KC.b && !c.shielding && !(M.ddT > 0) && !c.pending && !inp.attackPressed && !inp.grabPressed && !inp.jumpPressed && !inp.cstick && !inp.sideEdge && !inp.downEdge && !inp.dropFlick) for (const q of KC.b) {   // M2-CPU: the kit's rules for its specials (format: DEV_RULES "Fighter kits"); a rule rolls its dice only when it fits
-      const dy = t.y - c.y; if (cpuLevelNum() < (q.lv || 1) || (q.air !== undefined && q.air === c.onGround) || (q.at && (ad < q.at[0] || ad > q.at[1])) || (q.y ? dy < q.y[0] || dy > q.y[1] : Math.abs(dy) > 50) || (q.hp && (t.hp < q.hp[0] || t.hp > q.hp[1])) || (q.face && c.facing !== dir)) continue;
+      const dy = t.y - c.y; if (cpuLevelNum() < (q.lv || 1) || cpuLevelNum() > (q.to || 10) || (q.air !== undefined && q.air === c.onGround) || (q.at && (ad < q.at[0] || ad > q.at[1])) || (q.y ? dy < q.y[0] || dy > q.y[1] : Math.abs(dy) > 50) || (q.hp && (t.hp < q.hp[0] || t.hp > q.hp[1])) || (q.face && c.facing !== dir)) continue;
       if (q.room && (c.x + dir * q.room < stage.x || c.x + dir * q.room > stage.x + stage.w)) continue;
       if (q.foe === 'shot' ? !projectiles.some(o => o.owner !== c.id && o.reflectable && Math.sign(c.x - o.x) === Math.sign(o.vx) && Math.abs(c.x - o.x) < Math.abs(o.vx) * 5 + 40 && Math.abs(o.y - c.y + 10) < 60) : q.foe === 'startup' ? !(M.rd && t.attackFrame > 0 && t.attackFrame <= atkData(t).startup - 3) : q.foe === 'shield' ? !(view && view.shielding) : q.foe === 'jab' ? !(view && /jab/.test(view.attackType || '')) : q.foe === 'sure' ? !cpuPick(c, t, [{ n: 'nspecial', s: 'sspecial', u: 'uspecial', d: 'dspecial' }[q.s]]) : q.foe === 'ground' ? !t.onGround : q.foe === 'stuck' ? !(t.action && STUCK.includes(t.action.type) && t.action.dur - t.action.t > (q.need || 12)) : false) continue;
       if (cpuRand(c) >= (q.foe === 'startup' ? 1 : q.foe === 'shot' ? q.p * cpuLevelNum() : q.p * cpuLv().aggro)) continue;
@@ -3310,10 +3345,10 @@ function simStep() {
       if (p.attackType === 'ftilt' && p.onGround && frame <= atk.startup) p.vx = p.facing * STEP_IN;
       // B-move effects (pink energy) so specials read differently from normals
       if (SPECIAL_MOVES.has(p.attackType) && p.hand) {
-        if (frame % 2 === 0 && frame <= atk.startup + atk.active) emit('particles', p.hand.x, p.hand.y, 1, 0, [SPECIAL_COLOR, '#ffd6f5']);
+        if (frame % 2 === 0 && frame <= atk.startup + atk.active) emit('particles', p.hand.x, p.hand.y, 1, 0, atk.effect === 'darkness' ? DARK_PAL : [SPECIAL_COLOR, '#ffd6f5']);
       }
       { const B = specialOf(p); if (B && B.onFrame) B.onFrame(p, frame, atk, simApi); }   // M2-ENG-02: what a special does (src/sim/specials.js)
-      if (frame > atk.startup && frame <= atk.startup + atk.active) {
+      if (p.attackType && frame > atk.startup && frame <= atk.startup + atk.active) {   // a behaviour may have ended the move
         if (p.attackType === 'ftilt' && p.onGround) p.vx = p.facing * STEP_IN;           // directional attack steps in for reach
         if (p.attackType === 'fsmash' && p.onGround && p.stepIn) p.vx = p.facing * STEP_IN * 0.7;
         const shift = heavyShift(p, atk), grp = (atk.rehit || []).filter(f => frame >= f + shift).length;
@@ -3321,7 +3356,7 @@ function simStep() {
       }
       p.hbPrev = { type: p.attackType, frame: frame, list: activeHitboxes(p).map(h => ({ x: h.x, y: h.y, k: h.k })) };
       if (atk.turnOn && frame === atk.turnOn) p.facing = -p.facing;
-      p.attackFrame++;
+      if (p.attackType) p.attackFrame++;
       if (p.attackFrame > total) {
         if ((atk.helpless === undefined ? p.attackType === 'uspecial' : atk.helpless) && !p.onGround) p.helpless = true;
         endAttack(p);
@@ -3430,20 +3465,10 @@ function simStep() {
     }
     });
 
-    const bz = blastZone();
-    if (p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right) {
-      koEffects(p); dropOverride(p); items = items.filter(it => it.holder !== p.id);   // M2-ITM-00b: a KO loses the held item
-      if (gameMode !== 'training' && !solo) {
-        if (rules.mode !== 'time' || suddenDeathOn) p.stocks--; creditKO(p);   // M3-STAT-01a
-        p.staleQueue = [];
-      }
-      p.hp = 0;
-      if (solo) { creditKO(p); p.staleQueue = []; SOLO_MODES[solo.key].ko(solo.S, soloApi, p); } else if (p.stocks > 0 || gameMode === 'training') {
-        respawn(p);
-      } else if (lineup) leaveMatch(p);
-    }
+    if (!carried(p) && outOfBounds(p)) fallOut(p);
     updateLegs(p);
   });
+  players.forEach(p => { const v = carried(p); if (!v) return; placeCarried(p); if (outOfBounds(p)) { p.grabInfo = null; v.action = null; endAttack(p); fallOut(p); fallOut(v); } });   // M2-FTR-OGRE: whoever he takes over the edge goes down with him, in the same update
 
   stepProjectiles();   // M2-ENG-03a: after every player has stepped, before the hit pass
   stepItems();   // M2-ITM-00a: after the projectiles, before the hit pass
@@ -3596,7 +3621,7 @@ function stepFlair(list) {
   list.forEach(p => {
     if (p.stocks > 0 && p.attackFrame > 0 && p.attackType && matchState === 'playing') { const m = atkData(p), S = flairOf(p); if (p.attackFrame === m.startup + 2 && !(p.hitstop > 0) && S.swung !== p.attackType + matchFrames && !m.special) { S.swung = p.attackType + matchFrames; SFX.swing(p.fighter, m.dmg >= 13, voiceOf(p.fighter).hit); } }   // M3-AUD-01
     if (p.stocks <= 0 || !p.arm || !p.leg) return; const F = flairOf(p), h = p.s.scale ? bodyCapsule(Object.assign({}, p, { s: Object.assign({}, p.s, { scale: 0 }) })) : hurtCapsule(p), th = bodyPose(p).tilt * Math.PI / 180, look = p.s.look, f = p.facing, v = Math.hypot(p.vx, p.vy), k = Math.hypot(p.kbVx || 0, p.kbVy || 0), air = !p.onGround;
-    if (look !== 'square' && look !== 'bolt') { const back = look === 'scarf' ? [-3, 15] : look === 'cape' ? [-5, 21] : look === 'ball' ? [-2, -21] : [-13, -7], x = h.x2 + (back[0] * Math.cos(th) * f - back[1] * Math.sin(th)), y = h.y2 + back[0] * f * Math.sin(th) + back[1] * Math.cos(th), o = { n: look === 'scarf' ? 9 : 7, len: look === 'scarf' ? 7.5 : look === 'cape' ? 8.4 : 6, dir: f, wind: scenery.wind, t: p.animT }; ribbonStep(F.a, x, y, o); ribbonStep(F.b, x, y + 2, Object.assign({}, o, { n: o.n - 2, t: o.t + 31 })); }
+    if (look !== 'square' && look !== 'bolt') { const back = look === 'scarf' ? [-3, 15] : look === 'cape' ? [-5, 21] : look === 'horns' ? [-8, 44] : look === 'ball' ? [-2, -21] : [-13, -7], x = h.x2 + (back[0] * Math.cos(th) * f - back[1] * Math.sin(th)), y = h.y2 + back[0] * f * Math.sin(th) + back[1] * Math.cos(th), o = { n: look === 'scarf' ? 9 : 7, len: look === 'scarf' ? 7.5 : look === 'cape' ? 8.4 : 6, dir: f, wind: scenery.wind, t: p.animT }; ribbonStep(F.a, x, y, o); ribbonStep(F.b, x, y + 2, Object.assign({}, o, { n: o.n - 2, t: o.t + 31 })); }
     const fast = !p.hitstop && (k > 11 || (look === 'scarf' ? v > 8.5 : v > 12.5) || (p.attackFrame > 0 && (p.attackType === 'sspecial' || p.attackType === 'uspecial')));
     if (fast) { const b = bodyPose(p); F.ghosts.push({ x: p.x, y: p.y, drop: p.leg.drop, tilt: b.tilt, headY: b.headY, facing: f, nA: armJoints(p.arm.nS, p.arm.nE), fA: armJoints(p.arm.fS, p.arm.fE), nL: legJoints(p.leg.nH, p.leg.nK), fL: legJoints(p.leg.fH, p.leg.fK) }); if (F.ghosts.length > 7) F.ghosts.shift(); } else F.ghosts.shift();
     if (lowQuality()) return; const rnd = fxRandom;
