@@ -79,7 +79,7 @@ function bTake(B, G, W) {   // what hits it in this update; it flashes, shudders
   if (!bossSolid(B)) return; const e = bossPoint(B, 0.05), t = bossPoint(B, 0.95), dx = t.x - e.x, dy = t.y - e.y, L = dx * dx + dy * dy;
   for (const h of G.blows()) {
     const k = bClamp(((h.x - e.x) * dx + (h.y - e.y) * dy) / L, 0, 1), x = e.x + dx * k, y = e.y + dy * k, d = Math.hypot(h.x - x, h.y - y); if (d > h.r + BOSS.r) continue;
-    const px = d > 1 ? x + (h.x - x) / d * BOSS.r * 0.8 : x, py = d > 1 ? y + (h.y - y) / d * BOSS.r * 0.8 : y; h.land(px, py); B.hp = Math.max(0, B.hp - h.dmg); B.hurt = 10; B.hitAt = [px, py]; B.y -= 1.5; B.x += Math.sign(x - h.x) * Math.min(5, h.dmg * 0.25);
+    const px = d > 1 ? x + (h.x - x) / d * BOSS.r * 0.8 : x, py = d > 1 ? y + (h.y - y) / d * BOSS.r * 0.8 : y; if (!h.land(px, py)) continue; B.hp = Math.max(0, B.hp - h.dmg); B.hurt = 10; B.hitAt = [px, py]; B.y -= 1.5; B.x += Math.sign(x - h.x) * Math.min(5, h.dmg * 0.25);
     if (B.hp <= 0) { B.dead = 1; B.two = null; B.ring = null; B.lines = []; B.spots = null; G.emit('flash', 'screen'); G.emit('sfx', 'shieldBreak'); bThud(G, x, y, 130); return; }
     if (!B.broke && B.hp <= B.max / 2) { B.move = 'snap'; B.ph = 0; B.u = 0; B.lines = []; return; }
   }
