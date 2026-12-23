@@ -1,3 +1,10 @@
+## 2026-12-23T08:40:17-06:00 [IMPLEMENT] M2-ENG-01ap
+- TRAVEL object moved to src/data/menus.js (exported after VOL_STEPS)
+- Second import line for TRAVEL in index.html (below exact.js)
+- TRAVEL declaration replaced by comment in index.html
+- TODO: M2-ENG-01ap: TRAVEL lives in src/data/menus.js; golden c5908270b7ccd93d; n-size reads Stick travel: Normal then Long
+- Deviation: none
+
 ## 2026-12-23T08:40:00-06:00 [MANUAL] Mimic: a treasure chest that swallows people (Claude, at the owner's request)
 - M2-FTR-MIMIC: a chest on two brass paws, eyes on the lid, teeth, a long tongue. Light, slow, five jumps in the air. Neutral B breathes people in; then down swallows them, and from that moment their neutral B is his, whoever it was, and their head looks out over his lid. A or B spits them out instead. A hit of 30 or more, a taunt or a lost stock takes the copy away again. Side B is the key he lost (a hard blow on the ground, two turns in the air), up B goes up and comes down with the lid first, coins roll off to both sides, down B shuts the lid: hits up to 25 do not matter, and from the air he drops like a safe.
 - He is won on the first page of Adventure ("Finders keepers", after Thumbnails). M2-CPU-MIMIC: his CPU breathes in from level 5 on and plays what it has swallowed.
