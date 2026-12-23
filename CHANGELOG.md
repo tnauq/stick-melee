@@ -1,3 +1,8 @@
+## 2026-12-23T05:18:20-06:00 [IMPLEMENT] M4-DET-07a
+- Added stateHash() with FNV-1a over sim fields in snapshot order, no JSON
+- TODO: M4-DET-07a: TODO line passes (unsigned 32-bit, 0 JSON, state unchanged, equal on same inputs, sensitive to rules/winSide/solo.S, not -0/p.s, median <=1.5x snapshot)
+- Deviation: none
+
 ## 2026-12-23T05:00:00-06:00 [MANUAL] The last boss is CPU: a floating computer with an entrance, a stage and hazards of his own (Claude, at the owner's request)
 - M3-BOSS-02: CPU replaces the pencil at the end of Classic and of Adventure. A round head after the Aztec Sun Stone, built as a computer; eleven attacks (tongue, drop, rolling leaps, bits, rays, cables from above, a wave, his fan, error messages, two loaded players, two plugs), a second phase at half health, health by difficulty.
 - His entrance: a relief in the wall that wakes up, types, cracks the wall and comes out, about five seconds, once per visit; any key, tap or pad button skips it. It is outside the match: the clock, the recording and the replay do not know it.
