@@ -3,7 +3,7 @@
 For whoever continues, a person or a session. CHANGELOG.md has the details of every step ([MANUAL] entries), ROADMAP.md the status of every item, GDD.md how each part works. Everything under Done is on main since the evening of 2026-12-22; nothing is claimed or half done there. The new sound waits on a branch for the owner's ears, see Left.
 
 ## Done
-- **Fighters:** Volt, Blade, Puff, Ogre, Slick, Lancer and Golem (these three are won in Adventure) are new; Stick, Brick and Zip have complete kits; six outfits each. The roster may grow now, before the module split is through (owner decision 40).
+- **Fighters:** Volt, Blade, Puff, Ogre, Slick, Lancer, Golem and Shade (these four are won in Adventure) are new; Stick, Brick and Zip have complete kits; six outfits each. The roster may grow now, before the module split is through (owner decision 40).
 - **Items:** 16 new items and creatures, off by default; CPUs use them.
 - **Matches for 2 to 4**, teams, friendly fire, taking a team mate's stock.
 - **Set up** on the title: character select, stage select, rule sets (stock, time, stamina, handicap, five presets, five of your own), special matches (Giant, Tiny, Invisible, Super sudden death, Slow motion, Lightning, Fixed camera, Single button).

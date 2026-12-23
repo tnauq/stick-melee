@@ -53,6 +53,10 @@ STAGES.targets_slick = course('Course: Slick', 520, [-90, 2120, -140, 420],
 STAGES.targets_golem = course('Course: Golem', 320, [-600, 940, -200, 380],
   [block(-560, -60, 140), block(760, -20, 150)], [soft(100, 150, 120), soft(-550, 110, 110), soft(790, 180, 110)],
   [[50, 70], [170, 250], [310, 330], [-230, 60], [-490, 20], [-500, 230], [540, 40], [830, 60], [860, 290], [430, -120]]);
+// Shade: ledges that hang apart, a wall to vanish through the gap of, and targets around corners.
+STAGES.targets_shade = course('Course: Shade', 300, [-500, 1080, -240, 640],
+  [block(460, 120, 110), block(760, 40, 70, 300), block(-360, 90, 120), block(640, 330, 60, 90)], [soft(60, 220, 110), soft(-220, 330, 90), soft(300, 440, 90)],
+  [[240, 60], [515, 190], [700, -60], [900, 110], [670, 450], [345, 520], [105, 330], [-175, 420], [-410, 170], [-130, -60]]);
 // Lancer: two pillars too high to jump, and targets on the slant of a vault.
 STAGES.targets_lancer = course('Course: Lancer', 300, [-170, 1210, -150, 640],
   [block(430, 170, 70, 330), block(700, 330, 70, 490), block(980, 110, 210)], [soft(60, 240, 110), soft(-160, 180, 90)],
