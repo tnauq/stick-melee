@@ -6,6 +6,18 @@
 - Menus and devices without the 3D scenery show the same model painted flat (`paintOlmec`). New icon in Classic and on the map; the torn corner of the map shows red traces.
 - Sections 464 (the only word in the entrance is his name) and 467 (the model, the poses, no word in the fight, the hand-over from the entrance).
 
+## 2026-12-23T06:00:00-06:00 [MANUAL] Lancer: a pole with two blades, strongest close to his hands (Claude, at the owner's request)
+- M2-FTR-LANCER: plumed helmet, breastplate, a pole as long as he is, held in both hands and sliding through them. The opposite of Blade: a hit right in front of his hands does nearly twice as much as one with the end of the pole. Specials: a slam that charges for two seconds, four blows with one end after the other, a pole vault that follows the stick, a parry that gives a hit back 1.5 times as hard. Six outfits, three victory poses, a course in Target Test.
+- He is won on the Adventure map ("Point taken", under Hold the line). M2-CPU-LANCER: his CPU walks in close; two of three hits land with the strong part.
+- M3-MODE-06: three more events, 23 now: Sword Dance, Vault the Gap (a tower that is climbed against the clock), Counter Culture.
+- The fighter lists of the frame table and of the CPU soak come from the roster now, so a new fighter is measured without being added by hand.
+
+## 2026-12-23T06:30:00-06:00 [REVIEW] verify run, reviewed 70ea893
+- Health OK: node tests/sim.js 1139/1139 (check.sh exceeds the 2-min timeout; tests run separately); no DEV_RULES violations, no other commits.
+- VERIFIED M2-ENG-01ai (931e193): diff matches spec, section 374 promoted to check(), pass-order line dropped.
+- NOT VERIFIED M4-DET-07a (fc744ca): stateHash() passes every behavior check, but the timing bound fails on 4 local runs (hash 1.66-1.71x snapshot vs 1.5x allowed; CI saw TODO-PASS). Left as todo(); marked for the spec run (loosen bound or drop key-string hashing).
+- No rejected edit files. Moved M2-ENG-01ap from the Backlog to Lucas (anchors once each). [READY] count left: 9.
+
 ## 2026-12-23T05:21:10-06:00 [IMPLEMENT] M2-ENG-01ai
 - moved IMPACT_KB and MAX_DECALS into src/data/fx.js
 - TODO: M2-ENG-01ai: golden passes; IMPACT_KB 120, MAX_DECALS 700 remain available

@@ -1,6 +1,6 @@
 // How each fighter sounds (ROADMAP M3-AUD-01): numbers for the synthesizer (index.html SFX), no recordings.
 //   jump: [from, to] Hz of the jump and, higher, of the double jump; wave; land: Hz of the thud (low = heavy); yell: Hz of the cry when it is knocked out; swing: Hz of the air a move cuts (low = a big limb);
-//   hit: what its blows sound like: 'punch' | 'slab' (heavy) | 'snap' (light, quick) | 'zap' (electric) | 'blade' (metal) | 'soft'
+//   hit: what its blows sound like: 'punch' | 'slab' (heavy) | 'snap' (light, quick) | 'zap' (electric) | 'blade' (metal) | 'wood' (a pole) | 'soft'
 export const VOICES = {
   stick: { jump: [330, 520], wave: 'triangle', land: 300, yell: 560, swing: 1500, hit: 'punch' },
   brick: { jump: [150, 230], wave: 'square', land: 140, yell: 240, swing: 620, hit: 'slab' },
@@ -9,6 +9,7 @@ export const VOICES = {
   blade: { jump: [290, 440], wave: 'sine', land: 340, yell: 470, swing: 3800, hit: 'blade' },
   puff: { jump: [620, 1240], wave: 'sine', land: 700, yell: 1100, swing: 1000, hit: 'soft' },
   ogre: { jump: [104, 158], wave: 'sawtooth', land: 104, yell: 165, swing: 440, hit: 'slab' },
+  lancer: { jump: [220, 370], wave: 'square', land: 230, yell: 349, swing: 1150, hit: 'wood' },
   slick: { jump: [246, 494], wave: 'triangle', land: 250, yell: 392, swing: 1900, hit: 'snap' },
   glitch: { jump: [740, 1480], wave: 'square', land: 880, yell: 1320, swing: 3400, hit: 'zap' },
   echo: { jump: [262, 392], wave: 'sine', land: 310, yell: 430, swing: 1250, hit: 'punch' },

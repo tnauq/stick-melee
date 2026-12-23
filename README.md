@@ -99,6 +99,7 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 | Puff | 60 (easy to launch) | Slow on the ground, very fast in the air, 5 air jumps | 1x | A tied balloon with a sash, boots and two stubs for arms |
 | Ogre | 109 | Slow, falls fast | 1.15x | Horns, tusks and a hide, big boots |
 | Slick | 100 | Slides everywhere, floats | 1x | A cap with a long brim, curls, roller skates |
+| Lancer | 95 | Medium, falls fast | 1x | Plumed helmet, breastplate, a pole with two blades |
 
 **Specials**
 
@@ -112,6 +113,7 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 | Puff | **Rollout**: hold to wind up, let go to roll | **Pound**: a slap that carries you along; eats shields | **Sing**: puts grounded opponents nearby to sleep; no height | **Rest**: one frame, point blank, a knockout; then you sleep for 4 seconds |
 | Ogre | **Crushing punch**: takes a whole second; hold back at the start to turn around and hit harder | **Choke rush**: grabs through shields and slams; in the air both go down together | **Dark climb**: a rising grab; whoever it catches is a second jump | **Stomp kick**: slides along the ground; a steep dive in the air |
 | Slick | **Spark ball**: a slow ball of sparks that bounces once | **Missile**: hold B to charge, let go to fly; one in eight misfires and goes off twice as hard | **Jump punch**: straight up; right next to somebody its first frame hits like a truck, the rest hardly at all | **Spin**: whirls through people; tap B to rise |
+| Lancer | **Charged slam**: hold to charge; let go at full charge and it lands at once, like a falling tree | **Relay**: press B again for up to 4 blows with one end after the other, the stick aims them | **Pole vault**: plants the pole and flies off it, up to 45 degrees to either side | **Parry**: turns a hit back on the attacker, 1.5 times as hard; a shorter moment than Blade's |
 <!-- generated: end -->
 
 Every move of every fighter, with damage and frames: [MOVES.md](MOVES.md).

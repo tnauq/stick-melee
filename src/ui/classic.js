@@ -28,6 +28,7 @@ export const ENDINGS = {
   ogre: 'All his life Ogre was drawn too small. Now he decides how big the paper is.',
   glitch: 'Glitch has closed the page without saving. It was that, or saving.',
   slick: 'Slick rolled off the edge of the paper and simply kept rolling. Postcards arrive now and then.',
+  lancer: 'Where the machine had stood, Lancer planted his pole. It makes a fine flagstaff.',
   echo: 'Traced, copied, crossed out. And then, at last, a line that nobody had drawn before.',
 };
 export function endingOf(f) { return ENDINGS[f] || 'The screen is dark. From here on everybody plays for themselves.'; }

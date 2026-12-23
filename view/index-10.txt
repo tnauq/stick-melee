@@ -103,7 +103,7 @@ const SFX = (() => {
   return {
     unlock: () => A(),
     // M3-AUD-01: kind = what the blow sounds like (voices.js), on top of the thud every hit has
-    hit: (dmg, special, kind) => { const j = Math.min(1, dmg / 20); if (kind === 'blade') { tone(2100 - j * 500, 0.16 + j * 0.14, 'triangle', 0.09, 1500); tone(3300, 0.09, 'sine', 0.05, 2600); } else if (kind === 'zap') { for (let i = 0; i < 3; i++) tone(900 + i * 340, 0.05, 'sawtooth', 0.05 + j * 0.03, 240, i * 0.035); } else if (kind === 'slab') tone(92 - j * 24, 0.2 + j * 0.12, 'sine', 0.2, 38); else if (kind === 'snap') tone(1250, 0.04, 'square', 0.05, 520); else if (kind === 'soft') tone(420, 0.1, 'sine', 0.12, 190);
+    hit: (dmg, special, kind) => { const j = Math.min(1, dmg / 20); if (kind === 'blade') { tone(2100 - j * 500, 0.16 + j * 0.14, 'triangle', 0.09, 1500); tone(3300, 0.09, 'sine', 0.05, 2600); } else if (kind === 'zap') { for (let i = 0; i < 3; i++) tone(900 + i * 340, 0.05, 'sawtooth', 0.05 + j * 0.03, 240, i * 0.035); } else if (kind === 'slab') tone(92 - j * 24, 0.2 + j * 0.12, 'sine', 0.2, 38); else if (kind === 'wood') { tone(520 - j * 200, 0.07, 'triangle', 0.16, 240); tone(1180 - j * 300, 0.035, 'square', 0.05, 700); } else if (kind === 'snap') tone(1250, 0.04, 'square', 0.05, 520); else if (kind === 'soft') tone(420, 0.1, 'sine', 0.12, 190);
        const k = Math.min(1, dmg / 20); noise(0.08 + k * 0.12, 0.18 + k * 0.25, special ? 2400 : 900 - k * 400); tone(special ? 520 : 140 - k * 50, 0.1 + k * 0.1, special ? 'sawtooth' : 'square', 0.08 + k * 0.1, special ? 260 : 50); },
     block: () => { tone(880, 0.06, 'triangle', 0.1, 660); },
     shieldBreak: () => { noise(0.4, 0.3, 600); tone(300, 0.5, 'sawtooth', 0.12, 80); },

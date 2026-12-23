@@ -24,13 +24,13 @@ export function kitStats(s, overs) {
 }
 // A circle with `frames: [a, b]` is live only on those move frames; without it, on every active frame of the move.
 export function boxLive(h, frame) { return !h.frames || (frame >= h.frames[0] && frame <= h.frames[1]); }
-// Pose keyframes [{ f, arms: [nS, nE, fS, fE], legs: [nH, nK, fH, fK], lean, drop, w (weapon angle off the forearm) }], f rising: the pose of a frame, interpolated between its neighbours.
+// Pose keyframes [{ f, arms: [nS, nE, fS, fE], legs: [nH, nK, fH, fK], lean, drop, w (weapon angle off the forearm), g (where on a sliding weapon the hand is) }], f rising: the pose of a frame, interpolated between its neighbours.
 export function poseAt(poses, frame, snap) {
   if (!poses || !poses.length) return null;
   let i = 0; while (i < poses.length - 1 && poses[i + 1].f <= frame) i++;
   const a = poses[i], b = poses[Math.min(i + 1, poses.length - 1)], k = b.f > a.f && !snap ? Math.max(0, Math.min(1, (frame - a.f) / (b.f - a.f))) : 0;   // snap: from picture to picture, nothing in between (M2-FTR-GLITCH)
   const mix = (x, y) => x === undefined ? y : y === undefined ? x : x + (y - x) * k, list = key => !a[key] && !b[key] ? null : (a[key] || b[key]).map((v, j) => mix(v, (b[key] || a[key])[j]));
-  return { arms: list('arms'), legs: list('legs'), lean: mix(a.lean, b.lean), drop: mix(a.drop || 0, b.drop || 0), w: mix(a.w, b.w) };
+  return { arms: list('arms'), legs: list('legs'), lean: mix(a.lean, b.lean), drop: mix(a.drop || 0, b.drop || 0), w: mix(a.w, b.w), g: mix(a.g, b.g) };
 }
 // Round fighters (kit `ball`: { r, y, arm, leg }): the body is one circle around (0, y), limbs start on its rim. Where the end of a limb goes that would reach (x, y) from its
 // root in the usual skeleton, relative to the circle's centre; k = the limb's length factor. Used by the hitboxes, the hurtbox and the drawing alike.

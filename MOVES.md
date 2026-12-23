@@ -192,3 +192,27 @@ Slippery: slides, floats and now and then explodes.
 | Side B | Missile | side + B | 7 | 21-54 | 74 | - |
 | Up B | Jump punch | up + B | 1-25 | 9-28 | 42 | - |
 | Down B | Spin | down + B | 1-5 x10 | 9-50 | 64 | - |
+
+## Lancer
+Pole fighter: strongest close to his hands.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Prod and butt | A | 3-5 | 5-6 | 15 | - |
+| Jab 2 | Prod and butt | A, A | 3-6 | 5-7 | 20 | - |
+| Forward tilt | Broadside | forward + A | 7-12 | 7-10 | 24 | - |
+| Up tilt | Windmill | up + A | 6-10 | 6-14 | 27 | - |
+| Down tilt | Trip | down + A | 7-11 | 6-8 | 21 | - |
+| Dash attack | Couched lance | A while dashing | 8-12 | 9-15 | 35 | - |
+| Forward smash | Timber | hold A / flick forward + A | 12-21 | 14-17 | 43 | - |
+| Up smash | Flagpole | up, hold A | 9-18 | 12-16 | 40 | - |
+| Down smash | Carousel | down, hold A | 4-14 x2 | 8-23 | 42 | - |
+| Neutral air | Propeller | A in the air | 4-9 x2 | 6-25 | 34 | 15 |
+| Forward air | Hew | forward + A | 7-12 | 7-10 | 25 | 15 |
+| Back air | Back thrust | back + A | 8-13 | 8-11 | 25 | 16 |
+| Up air | Crescent | up + A | 7-11 | 6-10 | 23 | 14 |
+| Down air | Nail | down + A | 9-14 | 11-16 | 38 | 26 |
+| Neutral B | Charged slam | B | 7-10 | 16-19 | 45 | - |
+| Side B | Relay | side + B | 3-5 | 6-8 | 27 | - |
+| Up B | Pole vault | up + B | 5-12 | 8-19 | 37 | - |
+| Down B | Parry | down + B | - | - | 43 | - |
