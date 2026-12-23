@@ -30,7 +30,7 @@ export function cleanTour(raw, fighters, stages) {   // what a save file or a re
 }
 
 // ---- the match of a stage ----
-const bossMode = diff => ({
+export const bossMode = diff => ({
   name: BOSS.name, words: TOUR_KIND.boss.words, plates: 1, music: 'fd', stage: () => 'page', more: 'low', show: tourTime, bubble: true,
   slots: (f, alt) => [{ f, alt, cpu: false, team: 0 }, ...[1, 2].map(() => ({ f: 'stick', lv: 1, team: 1, wire: true }))],
   start(S, G) { S.boss = newBoss(diff); S.snapAt = 0; G.players.slice(1).forEach(p => G.leave(p)); },
