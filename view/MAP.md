@@ -138,11 +138,11 @@ Each chunk is an exact, read-only copy of those lines of index.html. Find the fu
 |---|---|---|
 | `src-data-songs-01.txt` | 1-7 | MUSIC_VOLS:1, SONGS:2 |
 
-## `src/data/stages.js` (19 lines; edit it with a `FILE: src/data/stages.js` line, edits/README.md)
+## `src/data/stages.js` (20 lines; edit it with a `FILE: src/data/stages.js` line, edits/README.md)
 
 | Chunk | lines | Top-level declarations (name:line) |
 |---|---|---|
-| `src-data-stages-01.txt` | 1-19 | STAGES:1 |
+| `src-data-stages-01.txt` | 1-20 | STAGES:1 |
 
 ## `src/data/thresholds.js` (3 lines; edit it with a `FILE: src/data/thresholds.js` line, edits/README.md)
 
