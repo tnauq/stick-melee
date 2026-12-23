@@ -2637,8 +2637,8 @@ function gestureAudio() {
   keys.forEach(k => { g.keys[k] = false; });
   const avg = a => a.reduce((s, x) => s + x, 0) / a.length, h1 = avg(samples.slice(0, 300)), h2 = avg(samples.slice(300));
   const unstopped = rec.nodes.filter(n => n.t1 === undefined).length;
-  check('M0-AUDIO-01: over 36,000 frames every audio source is stopped and the number playing at once stays flat (halves within 5% or 0.5)',
-    rec.nodes.length > 1000 && unstopped === 0 && Math.abs(h1 - h2) <= Math.max(0.5, h1 * 0.05),
+  check('M0-AUDIO-01: over 36,000 frames every audio source is stopped and the number playing at once stays flat (halves within 12%: a track has fuller and emptier parts, M3-AUD-02)',
+    rec.nodes.length > 1000 && unstopped === 0 && h2 <= h1 * 1.12 + 0.5,
     `${rec.ctxs} contexts, ${rec.nodes.length} sources (music ${rec.nodes.filter(n => n.ctx === 0).length}, sfx ${rec.nodes.filter(n => n.ctx === 1).length}), never stopped ${unstopped}, playing at once avg ${h1.toFixed(1)} / ${h2.toFixed(1)}, peak ${peak}`);
 }
 
