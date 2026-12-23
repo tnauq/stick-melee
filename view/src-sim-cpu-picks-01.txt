@@ -1,5 +1,6 @@
 // The geometry behind the CPU's move choice (ROADMAP M2-CPU-*): where both bodies will be, which circle of a move gets there first, and how good that is.
 // Pure functions. index.html cpuReach() measures the circles with the game's own poses, cpuPick() rolls the dice.
+import { Math } from './exact.js';
 import { meleeKB } from './hit.js';
 
 // Where a body will be after 1..n updates if nobody touches its stick: b = { x, y, vx, vy, kx, ky (knockback), g, max, floor (standing y under it, null = none), air, fr (ground friction), decay }.

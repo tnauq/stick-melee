@@ -9,6 +9,7 @@ function stepFollow() { if (scenery.cut > 0) scenery.cut--; const own = soloView
 }
 function viewCamera() {   // the 2D transform of this frame: { s, ox, oy } as getCamera()
   if (matchState === 'menu') return menuCamera();
+  if (cinema.on && cinema.cam) { const C = cinema.cam, s = cssH / C.h; return { s, ox: cssW / 2 - C.x * s, oy: cssH / 2 - C.y * s }; }   // M3-REP-02: the free camera of a replay
   if ((settings.fixedCam || (gameMode === 'versus' && hasSpecial(rules, 'fixed'))) && !soloView()) return getCamera();
   const s = cssH / follow.h; return { s, ox: cssW / 2 - follow.x * s, oy: cssH / 2 - follow.y * s };
 }
@@ -239,7 +240,7 @@ let goFlash = 0;
 // M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
 let matchFrames = 0;
 
-function update() { simStep(); presentEvents(); if (matchState === 'gameOver') stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { stepDolls(); stepFlair(dolls); } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
+function update() { const live = matchState === 'playing'; simStep(); if (live) tapeTick(); presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { stepDolls(); stepFlair(dolls); } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
 
 function fmtClock(frames) {
   const f = Math.max(0, frames);

@@ -1,11 +1,3 @@
-## 2026-12-22T20:34:00-06:00 [REVIEW] spec run, reviewed a3e4c31
-- Health OK: REVIEWER=1 bash tools/check.sh passes (index.html + src/ 7373 lines). Tests 1082/1082; TODO 0/16 (all assigned and [READY] lines measure their gap).
-- Violations: none. Since 1b1d529 only [MANUAL] owner commits 7a1ca05 / cb9ac18 and state: commits; no edit file applied or rejected, no draft waiting. Implementer cap 16/16 reached for 2026-12-22.
-- Verified / failed: none landed (240 M3-REP-05d and 236 M2-ENG-01an still open, TODO-FAIL, anchors once).
-- Seams (72b749b..a3e4c31, owner landing b626ee5 / 7a1ca05 read as one change): snapshotRing() / restoreFrom() miss solo.S, rules and winSide, snapshot() / restore() miss rules and winSide, while timeUp() replaces rules mid-match -> new item 241 M4-DET-03c (section 445); stateHash (233) extended to hash them (section 383 gains rules / winSide sensitivity). Play-test 3 level 9 CPU matches per stage, hazards on: BF 19 KOs median 140%, FD 19 / 142%, Lava Temple 20 / 148%, Train Top 20 / 150%, Arena Shift 21 / 145%; no NaN, no stuck fighter, every match ended; same script at 72b749b BF 146% / FD 155%: no KO drift.
-- Roadmap: M4-DET-03 ASSIGNED (part c), M4-DET-07 ASSIGNED (part a), M3-HUD-01 parts a / b [READY], M2-ENG-01 parts ap / aq [READY].
-- Assigned: Benjamin = 240 M3-REP-05d -> 241 M4-DET-03c -> 233 M4-DET-07a; Lucas = 236 M2-ENG-01an, 224 M2-ENG-01ai, 228 M2-ENG-01aj (independent); Harper = drafting (next: M2-STG-07d redraft, M4-DET-07b, M2-ENG-01ak, M3-HUD-01c, M3-A11Y-03).
-- [READY] 10/10 (new: 242 M3-HUD-01a damage popups, 243 M3-HUD-01b its Settings button, 244 M2-ENG-01ap TRAVEL -> menus.js, 245 M2-ENG-01aq SPECIAL_COLOR / WIRE_COL -> fx.js; sections 446-449).
 ## 2026-12-22T21:10:00-06:00 [MANUAL] The game as an app: home screen, full screen, without a network (Claude, at the owner's request)
 - M4-REL-01: manifest, icons and a service worker (`app/`, `sw.js`): the game can be installed and plays without a network; with one, the newest version always comes first. The deploy step of the guard workflow copies the new files; nothing else in it changed.
 - M4-REL-02: full screen in Settings > App and saves and in the corner of the main menu on touch devices; phones turn to landscape where the browser allows it. Left: a hint to turn the phone.
@@ -20,6 +12,14 @@
 - M4-DET-04: `src/sim/exact.js` computes sine, cosine, arc functions, distance, power, exp and log from exact steps, so that a replay recorded in Chrome plays the same in Safari and Firefox. No line of the simulation changed but one `**`; the new `Math` takes the place of the built-in one.
 - Section 451 is new (one checksum over 100,000 results); tools/browser-check.js plays the same ten-minute match in every browser engine it finds.
 
+## 2026-12-22T20:34:00-06:00 [REVIEW] spec run, reviewed a3e4c31
+- Health OK: REVIEWER=1 bash tools/check.sh passes (index.html + src/ 7373 lines). Tests 1082/1082; TODO 0/16 (all assigned and [READY] lines measure their gap).
+- Violations: none. Since 1b1d529 only [MANUAL] owner commits 7a1ca05 / cb9ac18 and state: commits; no edit file applied or rejected, no draft waiting. Implementer cap 16/16 reached for 2026-12-22.
+- Verified / failed: none landed (240 M3-REP-05d and 236 M2-ENG-01an still open, TODO-FAIL, anchors once).
+- Seams (72b749b..a3e4c31, owner landing b626ee5 / 7a1ca05 read as one change): snapshotRing() / restoreFrom() miss solo.S, rules and winSide, snapshot() / restore() miss rules and winSide, while timeUp() replaces rules mid-match -> new item 241 M4-DET-03c (section 445); stateHash (233) extended to hash them (section 383 gains rules / winSide sensitivity). Play-test 3 level 9 CPU matches per stage, hazards on: BF 19 KOs median 140%, FD 19 / 142%, Lava Temple 20 / 148%, Train Top 20 / 150%, Arena Shift 21 / 145%; no NaN, no stuck fighter, every match ended; same script at 72b749b BF 146% / FD 155%: no KO drift.
+- Roadmap: M4-DET-03 ASSIGNED (part c), M4-DET-07 ASSIGNED (part a), M3-HUD-01 parts a / b [READY], M2-ENG-01 parts ap / aq [READY].
+- Assigned: Benjamin = 240 M3-REP-05d -> 241 M4-DET-03c -> 233 M4-DET-07a; Lucas = 236 M2-ENG-01an, 224 M2-ENG-01ai, 228 M2-ENG-01aj (independent); Harper = drafting (next: M2-STG-07d redraft, M4-DET-07b, M2-ENG-01ak, M3-HUD-01c, M3-A11Y-03).
+- [READY] 10/10 (new: 242 M3-HUD-01a damage popups, 243 M3-HUD-01b its Settings button, 244 M2-ENG-01ap TRAVEL -> menus.js, 245 M2-ENG-01aq SPECIAL_COLOR / WIRE_COL -> fx.js; sections 446-449).
 ## 2026-12-22T20:15:00-06:00 [MANUAL] Replays: record, watch, wind, keep and share matches (Claude, at the owner's request)
 - M3-REP-01: every match but training is recorded: how it began, the CPUs' seeds and every person's inputs (`src/sim/tape.js`, under 200 KB for 8 minutes of 4 people). It plays again to the same state, solo modes, items, hazards, teams and the tie rematch included. Both sticks count in steps of 1/80 now, as in Melee.
 - M3-REP-02: a Replays entry on the main menu: the last 10 matches keep themselves, saved ones stay; filters by fighter and stage, names, a file to share and to open. The bar under a running replay: pause, one update, 10 s back and on, any spot on the line, x0.25 to x4, inputs, hitboxes, free camera; by hand, keys and pad. "Save replay" on the results screen (M3-UI-05).

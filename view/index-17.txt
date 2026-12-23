@@ -1,3 +1,125 @@
+function newSeed() {   // (exact name) the seed of a CPU's dice: drawn and written down, or read from the replay
+  if (cinema.on) return cinema.rec.seeds[cinema.seed++] >>> 0; const v = (Math.random() * 4294967296) >>> 0; if (reel) reel.seeds.push(v); return v;
+}
+function loadReel() {   // (exact name) the match is set up: write down how it began
+  Object.assign(reel, { mode: gameMode, f: solo ? solo.f : null, alt: solo ? solo.alt : 0, slots: lineup && !solo ? JSON.parse(JSON.stringify(lineup.slots)) : null, ff: !!(lineup && lineup.ff), rules: JSON.parse(JSON.stringify(rules)), set: Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]]).filter(q => q[1] !== undefined)), stage: currentStage, countdown });
+}
+const printF = new Float64Array(1), printW = new Uint32Array(printF.buffer);
+function matchPrint() {   // (exact name) a checksum (FNV-1a) of where everybody is, how fast, how hurt, and of the dice
+  let h = 0x811c9dc5; const put = v => { printF[0] = +v || 0; for (const w of printW) { h ^= w; h = Math.imul(h, 0x01000193) >>> 0; } };
+  players.forEach(p => { put(p.x); put(p.y); put(p.vx); put(p.vy); put(p.kbVx); put(p.kbVy); put(p.hp); put(p.stocks); put(p.shieldHP); }); cpuRng.forEach(q => put(q.s)); put(itemRng.s); put(projectiles.length); put(items.length); put(matchFrames); return h;
+}
+function tapeTick() {   // (exact name) after every update of a running match: count it, check it, notice the end
+  const T = cinema.on ? cinema : reel; if (!T) return; T.t++;
+  if (T.t % 120 === 0) { const h = matchPrint(), was = cinema.on ? cinema.rec.prints[T.t / 120 - 1] : 0; if (reel) reel.prints.push(h); else if (cinema.odd < 0 && was !== undefined && was !== h) { cinema.odd = T.t; refreshCinema(); } }
+  if (reel) { if (matchState === 'gameOver') keepReel(); return; }
+  if (T.t % 600 === 0) markCinema(); if (T.t >= T.rec.len && matchState === 'playing') { T.paused = T.over = true; refreshCinema(); }   // the match went another way: there is nothing more to read
+}
+let shelfOf = null, lastReel = null, shelfNew = [], shelfAsk = null;   // the replays on the shelf (null = not read yet); the match that has just ended; those that ended while the shelf was being read
+function keepReel() {   // (exact name) the match is over: onto the shelf, the oldest unsaved one rolls off
+  const { t, tapes: L, ...how } = reel, at = Date.now(); reel = null;
+  lastReel = Object.assign({ id: Math.max(at, lastReel ? lastReel.id + 1 : 0), at, name: '', keep: false }, how, { len: t, who: players.map(p => ({ f: p.fighter, alt: p.alt || 0, cpu: isCpu(p), id: p.id })), won: solo ? [] : players.filter(hasWon).map(p => p.id), tapes: players.map((p, i) => (L[i] ? tapes.bytes(L[i]) : null)) });
+  const R = lastReel; vault.put(R); if (shelfOf) { shelfOf.push(R); rollShelf(); } else { shelfNew.push(R); readShelf(); }
+}
+function rollShelf() { overflowing(shelfOf).forEach(id => { shelfOf = shelfOf.filter(R => R.id !== id); vault.del(id); }); }
+function readShelf() { return shelfAsk || (shelfAsk = vault.all().then(L => { shelfOf = L.filter(R => R && Array.isArray(R.tapes) && !shelfNew.some(q => q.id === R.id)).concat(shelfNew); shelfNew = []; rollShelf(); if (screen === 'replays') refreshScreen(); })); }
+function cinemaInput(p) { const D = cinema.data[p.id], k = cinema.at[p.id]++ * tapes.size; return D && k + tapes.size <= D.length ? tapes.unpack(D, k) : cpuBlankInput(); }   // (exact name) what this person pressed in this update
+function putSettings(S) { SIM_SETTINGS.forEach(k => { if (S[k] === undefined) delete settings[k]; else settings[k] = S[k]; }); }
+function stepAside(S) { if (!aside) aside = Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]])); putSettings(S); }   // (exact names) other settings for the simulation, never saved; stepBack brings the player's own back
+function stepBack() { if (!aside) return; putSettings(aside); aside = null; }
+function playReplay(R) {   // (exact name) from the start; the viewer's settings step aside until closeCinema
+  closeCinema(); stepAside(R.set);
+  Object.assign(cinema, { on: true, rec: R, data: R.tapes.map(B => (B ? tapes.read(B) : null)), at: [0, 0, 0, 0], seed: 0, t: 0, goal: -1, speed: 1, paused: false, over: false, marks: [], odd: -1, cam: null, idle: 0 });
+  startMatch({ mode: R.mode, f: R.f, alt: R.alt, replay: R, countdown: R.countdown }); frame = R.frame || 0; winners = []; overT = 0; markCinema(); show('ui', false); show('pausebtn', false); show('cinema', true); refreshCinema();
+}
+function closeCinema() {   // (exact name)
+  if (!cinema.on) return; stepBack();
+  Object.assign(cinema, { on: false, rec: null, data: [], marks: [], cam: null, goal: -1, drag: null }); PRESENT.on = true; show('cinema', false);
+}
+function leaveCinema() { const id = cinema.rec && cinema.rec.id; openMenu(); openScreen('replays'); pickReplay(id); }
+function markCinema() { const C = cinema; if (!C.marks.some(m => m.t === C.t)) C.marks.push({ t: C.t, at: C.at.slice(), seed: C.seed, rules: JSON.stringify(rules), snap: snapshot() }); }   // (exact name) every 600 updates: a place to wind back to
+function cinemaSeek(t) {   // (exact name) wind to update t: back = the last mark before it, then on without picture or sound
+  const C = cinema; t = Math.max(0, Math.min(C.rec.len, Math.round(t))); if (t < C.t) { const m = C.marks.filter(q => q.t <= t).sort((a, b) => b.t - a.t)[0]; restore(m.snap); rules = JSON.parse(m.rules); winSide = null; C.t = m.t; C.at = m.at.slice(); C.seed = m.seed; goFlash = 0; overT = 0; }
+  if (C.over && t < C.rec.len) { C.over = false; C.paused = false; } C.goal = t; C.idle = 0;
+}
+function cinemaFrame() {   // (exact name) once per picture: winds towards the goal for at most 24 ms; true = no ordinary update in this picture
+  const C = cinema; if (C.goal >= 0) {
+    const t0 = performance.now(); PRESENT.on = false; while (C.t < C.goal && matchState === 'playing' && performance.now() - t0 < 24) { update(); if (C.over && C.t < C.goal) break; } PRESENT.on = true;
+    if (C.t >= C.goal || matchState !== 'playing' || C.over) { C.goal = -1; if (matchState !== 'playing') { C.over = C.paused = true; overT = 100; } freshPicture(); } refreshCinema(); return true;
+  }
+  if (matchState === 'gameOver' && overT >= 100 && !C.over) { C.over = C.paused = true; } if (!C.paused) C.idle++; if (C.t % 10 === 0 || C.paused) refreshCinema(); return C.paused;
+}
+function freshPicture() { particles = []; effects = []; blood = []; decals = []; shake = 0; screenFlash = 0; impactT = 0; simEvents = []; players.forEach(q => { q.hpShown = q.hpTarget = q.hp; q.hudShake = 0; }); resetFollow(); }   // after a jump: nothing of the old place stays on the picture
+function cinemaPlay(stop) {   // (exact name) pause and go on; at the end: once more from the start
+  const C = cinema; C.idle = 0; if (stop === undefined && C.over) { cinemaSeek(0); C.over = C.paused = false; } else C.paused = stop === undefined ? !C.paused : stop; refreshCinema();
+}
+function cinemaStep(d) { const C = cinema; C.idle = 0; C.paused = true; if (d > 0 && !C.over && matchState === 'playing') { update(); C.paused = true; } else if (d < 0) { const t = C.t - 1; cinemaSeek(t); C.paused = true; } refreshCinema(); }   // (exact name) one update on, or back
+function cinemaSpeed(d) { const i = PLAY_SPEEDS.indexOf(cinema.speed); cinema.speed = PLAY_SPEEDS[d ? Math.max(0, Math.min(PLAY_SPEEDS.length - 1, i + d)) : (i + 1) % PLAY_SPEEDS.length]; cinema.idle = 0; refreshCinema(); }
+function cinemaCam(on) { const C = cinema; C.idle = 0; if (on === undefined ? !C.cam : on) C.cam = C.cam || { x: follow.x, y: follow.y, h: follow.h }; else C.cam = null; refreshCinema(); }   // (exact name) the free camera: drag, two fingers or the wheel, the C-stick and the triggers
+function panCinema(dx, dy, zoom = 1) { cinemaCam(true); const C = cinema.cam, V = stageView(); C.h = Math.max(120, Math.min(V.h * 2.2, C.h * zoom)); C.x = Math.max(V.x - V.w / 2, Math.min(V.x + V.w * 1.5, C.x + dx * C.h / cssH)); C.y = Math.max(V.y - V.h / 2, Math.min(V.y + V.h * 1.5, C.y + dy * C.h / cssH)); }   // (exact name) pixels of the screen
+function refreshCinema() {   // (exact name) the bar
+  const C = cinema, R = C.rec, T = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }, W = (id, w) => { const e = $(id); if (e && e.style) e.style.width = w; }; if (!C.on) return;
+  T('d-play', C.over ? 'Again' : C.paused ? 'Play' : 'Pause'); T('d-speed', 'x' + C.speed); T('d-time', replayClock(C.t) + ' / ' + replayClock(R.len)); W('d-fill', 100 * C.t / R.len + '%'); T('d-note', C.goal >= 0 ? 'Winding ...' : C.odd >= 0 ? 'Made with another version of the game: from ' + replayClock(C.odd) + ' on it no longer shows what happened' : '');
+  show('d-odd', C.odd >= 0); { const e = $('d-odd'); if (e && e.style) e.style.left = 100 * C.odd / R.len + '%'; } [['d-inputs', C.inputs], ['d-boxes', debugHitboxes], ['d-cam', !!C.cam]].forEach(([id, on]) => { const e = $(id); if (e && e.classList) e.classList.toggle('cur', !!on); });
+  const e = $('cinema'); if (e && e.classList) e.classList.toggle('away', C.idle > 240 && !C.paused);   // four seconds without a touch: out of the picture
+}
+function cinemaKey(code, again) {   // (exact name) true = used
+  const D = { ArrowLeft: () => cinemaSeek(cinema.t - 600), ArrowRight: () => cinemaSeek(cinema.t + 600), Comma: () => cinemaStep(-1), Period: () => cinemaStep(1), KeyA: () => panCinema(-60, 0), KeyD: () => panCinema(60, 0), KeyW: () => panCinema(0, -60), KeyS: () => panCinema(0, 60), Equal: () => panCinema(0, 0, 0.9), Minus: () => panCinema(0, 0, 1.1) }, O = { Space: () => cinemaPlay(), Enter: () => cinemaPlay(), KeyK: () => cinemaPlay(), ArrowUp: () => cinemaSpeed(1), ArrowDown: () => cinemaSpeed(-1), KeyI: () => { cinema.inputs = !cinema.inputs; }, KeyH: () => { debugHitboxes = !debugHitboxes; }, KeyC: () => cinemaCam(), Home: () => cinemaSeek(0), End: () => cinemaSeek(cinema.rec.len), Escape: () => leaveCinema() };
+  const f = D[code] || (again ? null : O[code]); if (!f) return !!O[code]; cinema.idle = 0; f(); refreshCinema(); return true;
+}
+function cinemaPad(pads, nav) {   // (exact name) A pause, B back, left / right 10 s, up / down speed, X inputs, Y hitboxes, R one update, C-stick and triggers the camera, L the camera follows again
+  const n = k => nav[k] && !prevNav[k]; if (n('a') && !padMenuLock) cinemaPlay(); if (n('b')) { padMenuLock = true; leaveCinema(); return; } if (n('L')) cinemaSeek(cinema.t - 600); if (n('R')) cinemaSeek(cinema.t + 600); if (n('U')) cinemaSpeed(1); if (n('D')) cinemaSpeed(-1); if (n('x')) cinema.inputs = !cinema.inputs; if (n('y')) debugHitboxes = !debugHitboxes;
+  const gp = Array.prototype.find.call(pads || [], Boolean), v = i => (gp && gp.buttons && gp.buttons[i] ? Math.max(gp.buttons[i].value || 0, gp.buttons[i].pressed ? 1 : 0) : 0), ax = i => { const x = (gp && gp.axes && gp.axes[i]) || 0; return Math.abs(x) > 0.25 ? x : 0; }; if (!gp) return;
+  nav.step = v(5) > 0.5; nav.home = v(4) > 0.5; if (n('step')) cinemaStep(1); if (n('home')) cinemaCam(false); const z = v(6) - v(7); if (ax(2) || ax(3) || Math.abs(z) > 0.3) panCinema(ax(2) * 14, ax(3) * 14, 1 + 0.03 * (Math.abs(z) > 0.3 ? z : 0));
+}
+function drawCinemaInputs() {   // (exact name) what everybody presses: both sticks, the buttons
+  const L = players.filter(p => p.stocks > 0 || players.length === 2), w = Math.min(190, (cssW - 24) / L.length - 8), bar = $('cinema'), y = cssH - ((bar && bar.offsetHeight) || 82) - 50, k = Math.min(1, w / 170); ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  L.forEach((p, i) => { const I = p.input || {}, x = cssW / 2 + (i - (L.length - 1) / 2) * (w + 8) - w / 2, on = [['A', I.attackHeld || I.attackPressed], ['B', I.specialHeld || I.specialPressed], ['J', I.jump], ['S', I.shield], ['G', I.grabPressed]];
+    ctx.fillStyle = 'rgba(8,10,28,0.72)'; ctx.fillRect(x, y, w, 46); ctx.fillStyle = sideColor(p); ctx.fillRect(x, y, 4, 46); const ring = (cx, v, c) => { ctx.strokeStyle = '#8fa3d9'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(cx, y + 23, 15 * k, 0, 7); ctx.stroke(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(cx + v.x * 13 * k, y + 23 + v.y * 13 * k, 5 * k, 0, 7); ctx.fill(); };
+    ring(x + 24 * k, { x: I.stickX || 0, y: I.stickY || 0 }, '#fff'); ring(x + 60 * k, I.cstickHeld || { x: 0, y: 0 }, '#ffd23f'); ctx.font = '700 ' + Math.round(13 * k) + 'px ' + HUD_FACE; on.forEach(([t, v], n) => { const cx = x + (90 + n * 18) * k; ctx.fillStyle = v ? '#ffd23f' : 'rgba(143,163,217,0.25)'; ctx.fillRect(cx - 8 * k, y + 14, 16 * k, 18); ctx.fillStyle = v ? '#0b0e22' : '#8fa3d9'; ctx.fillText(t, cx, y + 24); }); });
+  ctx.restore();
+}
+
+// ======================= Tournaments (M5-MODE-01) =======================
+// The bracket: src/modes/bracket.js; the screen: src/ui/cup.js. A match between CPUs can be watched or skipped: skipped means played at full speed behind the screen, not thrown with dice.
+const cupSet = { n: 8, who: [], kind: 'double', best: 1, rules: 'competitive', sel: 0, past: [], pick: null };   // the next tournament while it is put together; past = the last winners; pick = the match chosen in the bracket
+const CUP_KEY = 'sm.cup', RULES_OF_CUP = { competitive: () => cleanRules(RULE_PRESETS.competitive.set), mine: () => Object.assign(matchRules(), { teams: false, handicap: 'off' }) };
+const pickOne = L => L[Math.floor(Math.random() * L.length)], drawn = L => L.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
+function cupCpu(i) { const free = CUP_NAMES.filter(n => !cupSet.who.some(w => w && w.name === n)); return { name: pickOne(free.length ? free : CUP_NAMES), f: FIGHTER_KEYS[i % FIGHTER_KEYS.length], alt: Math.floor(i / FIGHTER_KEYS.length) % 6, cpu: true, lv: 5 + Math.floor(Math.random() * 5) }; }   // (exact name) an entrant for place i
+function fillCup(all) { if (all) cupSet.who = cupSet.who.filter(w => !w.cpu); while (cupSet.who.length < CUP_MAX) cupSet.who.push(cupCpu(cupSet.who.length)); if (all) { const n = cupSet.n; cupSet.who = drawn(cupSet.who.slice(0, n)).concat(cupSet.who.slice(n)); } }
+function saveCup() { try { localStorage.setItem(CUP_KEY, JSON.stringify({ set: { n: cupSet.n, who: cupSet.who, kind: cupSet.kind, best: cupSet.best, rules: cupSet.rules }, past: cupSet.past, now: cup, by: cup && cup.rules })); } catch (e) {} }   // (exact name)
+function loadCup() {   // (exact name) what is stored, checked: the entrants, the last winners, a tournament that is going on
+  let o = {}; try { o = JSON.parse(localStorage.getItem(CUP_KEY) || '{}') || {}; } catch (e) {} const S = o.set || {}, probe = cleanCup({ kind: 'single', best: 1, who: S.who, seeds: (Array.isArray(S.who) ? S.who : []).map((_, i) => i), matches: [] }, FIGHTER_KEYS);
+  if (probe) cupSet.who = probe.who; if (Number.isInteger(S.n) && S.n >= CUP_MIN && S.n <= CUP_MAX) cupSet.n = S.n; if (CUP_KINDS[S.kind]) cupSet.kind = S.kind; if (CUP_BEST.includes(S.best)) cupSet.best = S.best; if (RULES_OF_CUP[S.rules]) cupSet.rules = S.rules;
+  cupSet.past = (Array.isArray(o.past) ? o.past : []).slice(0, 5).map(q => ({ name: String((q && q.name) || '?').slice(0, 16), f: FIGHTER_KEYS.includes(q && q.f) ? q.f : FIGHTER_KEYS[0], n: (q && q.n) | 0, at: +(q && q.at) || 0 })); cup = o.now ? cleanCup(o.now, FIGHTER_KEYS) : null; if (cup) cup.rules = RULES_OF_CUP[o.by] ? o.by : 'competitive'; fillCup();
+}
+function startCup() {   // (exact name) the draw
+  cup = newCup({ who: cupSet.who.slice(0, cupSet.n).map(w => Object.assign({}, w)), kind: cupSet.kind, best: cupSet.best, seeds: drawn(Array.from({ length: cupSet.n }, (_, i) => i)) }); cup.rules = cupSet.rules; cupSet.pick = null; saveCup();
+}
+function cupNext() { const L = cupReady(cup); return L.find(m => m.id === cupSet.pick) || L[0] || null; }   // (exact name) the match the big button starts
+function playCup(id, sim, all) {   // (exact name) one game of match id; sim = behind the screen, all = then the next one between CPUs
+  const m = cup.matches[id], R = RULES_OF_CUP[cup.rules](), L = randomStages(settings, STAGE_KEYS, cup.rules === 'competitive'); stepBack(); const own = Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]])); cupNow = { id, sim: !!sim, all: !!all, done: false };
+  stepAside(Object.assign(own, { players: 1, items: R.items, hazards: R.hazards }, cup.rules === 'competitive' ? { autoLCancel: false } : {})); startMatch({ cup: cupNow, slots: m.p.map(e => { const w = cup.who[e]; return { f: w.f, alt: w.alt, cpu: w.cpu, lv: w.lv }; }), rules: R, stage: pickOne(L), countdown: sim ? 0 : 180 });
+}
+function tellCup() {   // (exact name) the game is over: into the bracket
+  const seat = hasWon(players[0]) ? 0 : 1, over = cupGame(cup, cupNow.id, seat); cupNow.done = over; if (over) cupSet.pick = null; const best = cupDone(cup); if (best && over) { cupSet.past.unshift({ name: best.name, f: best.f, n: cup.who.length, at: Date.now() }); cupSet.past.length = Math.min(5, cupSet.past.length); } saveCup();
+}
+function endCupMatch() { cupNow = null; PRESENT.on = true; stepBack(); }
+function leaveCupMatch() { openMenu(); openScreen('cup'); }
+function stopCupSim() { if (!cupNow || !cupNow.sim) return; endCupMatch(); matchState = 'menu'; refreshScreen(); }
+function cupFrame() {   // (exact name) once per picture: 24 ms of the match behind the screen
+  const t0 = performance.now(); PRESENT.on = false; while (matchState === 'playing' && performance.now() - t0 < 24) update(); PRESENT.on = true; MUSIC.tick(); if (matchState === 'playing') { if (frame % 30 < 8) refreshScreen(); return true; }
+  const all = cupNow.all; tellCup(); const more = all || !cupNow.done ? cupReady(cup).find(m => (cupNow.done ? true : m.id === cupNow.id) && m.p.every(p => cup.who[p].cpu)) : null; endCupMatch(); matchState = 'menu'; if (more) playCup(more.id, true, all); refreshScreen(); return true;
+}
+
+// ======================= The versus screens: characters, stages, rules, items (M3-UI-01, M2-STG-11, M3-RULE-01, M2-ITM-01) =======================
+// Markup, walking order and the functions that change the settings: src/ui/screens.js. Here: what the buttons say, the pictures, the taps.
+let seatSel = 1, listEdit = false; const shown = {};   // the slot a tapped fighter goes to; stage taps edit Random's list; what each picture shows (canvas id -> key)
+const DROPS = Object.keys(ITEM_TYPES).filter(k => drops(k) > 0);
+$('setup').innerHTML = setupHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('stages').innerHTML = stagesHtml(STAGE_KEYS, STAGE_KEYS.map(k => STAGES[k].name)); $('rules').innerHTML = rulesHtml(); $('itemlist').innerHTML = itemsHtml(DROPS); $('solo').innerHTML = soloHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name), SOLO_MODES); $('events').innerHTML = eventsHtml(EVENTS);
+function wipe() {   // (exact name) M3-UI-12: a dark sheet with two stripes sweeps off the new screen (10 frames, only a picture: taps go through it)
+  const e = $('wipe'); if (!e || !e.classList || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go');
+}
 function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
   if (k !== screen) wipe();
   const from = screen; screen = k; SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
@@ -35,14 +157,16 @@ function refreshScreen() {
     T('q-r-events', EVENTS.filter((e, i) => eventDone(i, saveData.solo)).length + ' of ' + EVENTS.length + ' done');
   } else if (screen === 'settings') {   // M3-UI-02: the m- buttons were set by refreshMenu, the n- ones show what their twins on the Keys screen show
     refreshMenu(); refreshControls(); SETTING_TABS.forEach(([k]) => { show('n-list-' + k, k === settingTab); mark('n-tab-' + k, 'cur', k === settingTab); }); ['paddz', 'shieldT', 'chargeT', 'autoLC', 'quality', 'say'].forEach(k => T('n-' + k, $('c-' + k).textContent));
-    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings');
+    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings'); showApp();
   } else if (screen === 'records') {   // M3-STAT-01, M3-STAT-03
     const D = saveData, f = recordOf, nm = k => FIGHTERS[k].name, H = (id, title, rows, none) => { const e = $(id); if (e) e.innerHTML = `<h3>${title}</h3>` + (rows.length ? rows.map(([l, v]) => (v === undefined ? `<h3>${l}</h3>` : `<span>${l}</span><b>${v}</b>`)).join('') : `<span class="none">${none}</span>`); }, played = f === 'all' ? stageRows(D, STAGE_KEYS).map(([k, n]) => [STAGES[k].name, n + (n === 1 ? ' match' : ' matches')]) : [];
     ['all', ...FIGHTER_KEYS].forEach(k => mark('h-f-' + k, 'cur', k === f)); FIGHTER_KEYS.forEach(k => fighterPic('h-i-' + k, k, 0, 0, true));
     H('h-stats', f === 'all' ? 'All fighters' : nm(f), recordRows(D, f, FIGHTER_KEYS, m => (f !== 'all' && FIGHTERS[f].info && FIGHTERS[f].info.moves[m]) || MOVE_NAMES[m] || m).map(([l, v]) => [l, FIGHTERS[v] ? nm(v) : v]));
     H('h-solo', 'Solo', Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event).map(k => { const A = D.solo[k] || {}, L = f === 'all' ? Object.keys(A) : f in A ? [f] : [], top = L.reduce((q, x) => (q === null || betterScore(SOLO_MODES[k], A[x], A[q]) ? x : q), null); return [SOLO_MODES[k].name, top === null ? '-' : SOLO_MODES[k].show(A[top]) + (f === 'all' ? ' (' + nm(top) + ')' : '')]; }).concat([['Events', EVENTS.filter((e, i) => eventDone(i, D.solo)).length + ' of ' + EVENTS.length]]));
     H('h-vs', f === 'all' ? 'Won and lost' : nm(f) + ' against', versusRows(D, f, FIGHTER_KEYS).map(([k, w, l]) => [nm(k), w + ' : ' + l]).concat(played.length ? [['Most played stages'], ...played] : []), 'No matches yet');
-  } else if (screen === 'events') EVENTS.forEach((e, i) => { const open = eventOpen(i, saveData.solo), done = eventDone(i, saveData.solo), all = Object.values(saveData.solo['ev' + (i + 1)] || {}); T('e-n' + i, open ? e.name : 'Locked'); T('e-w' + i, open ? e.words : 'Finish the five before'); T('e-r' + i, done ? e.show(Math.min(...all)) : ''); mark('e-' + i, 'out', !open); mark('e-' + i, 'cur', done); });
+  } else if (screen === 'replays') showReplays();
+  else if (screen === 'cup') showCup();
+  else if (screen === 'events') EVENTS.forEach((e, i) => { const open = eventOpen(i, saveData.solo), done = eventDone(i, saveData.solo), all = Object.values(saveData.solo['ev' + (i + 1)] || {}); T('e-n' + i, open ? e.name : 'Locked'); T('e-w' + i, open ? e.words : 'Finish the five before'); T('e-r' + i, done ? e.show(Math.min(...all)) : ''); mark('e-' + i, 'out', !open); mark('e-' + i, 'cur', done); });
 }
 function itemWord(k) { return { off: 'Off', verylow: 'Very low', low: 'Low', medium: 'Medium', high: 'High', veryhigh: 'Very high' }[k] || 'Off'; }
 // Pictures: the fighters are drawn by the game itself on its own canvas and copied over, all within one frame.
@@ -103,62 +227,28 @@ function moveSel(dx, dy) {
   L.forEach((id, i) => { const b = i === menuSel ? null : box(id); if (!b) return; const x = b[0] - a[0], y = b[1] - a[1], along = dx ? x * dx : y * dy, off = Math.abs(dx ? y : x); if (along > 6 && along + off * 2.4 < d) { d = along + off * 2.4; best = i; } });
   if (best >= 0) menuSel = best; markMenuSel(); const e = $(menuItems()[menuSel]); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'nearest' });
 }
-function screenKey(code) {   // (exact name) keys on the main menu and its screens: arrows or WASD move, Enter / Space / J press, Escape goes back; true = used
-  const D = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }[code];
-  if (D) { if (!kbNav) { kbNav = true; menuSel = 0; markMenuSel(); } else moveSel(...D); return true; }
-  if (code === 'Escape') { if (screen) openScreen(SCREEN_BACK[screen]); return true; }
-  if (/^(Enter|Space|KeyJ)$/.test(code)) { const id = kbNav ? menuItems()[menuSel] : screen === 'setup' ? 's-go' : !screen && code === 'Enter' ? 'm-start' : null; if (id && TAP[id]) TAP[id]({ preventDefault() {} }); return true; }
-  return false;
+// The replays' screen and the bar under a running replay (M3-REP-02)
+$('replays').innerHTML = replaysHtml(); $('cinema').innerHTML = cinemaHtml();
+const ySel = { who: null, where: null, kept: false, id: null, note: '' };   // the filters, the chosen replay, a line of news
+function pickReplay(id) { ySel.id = id; ySel.note = ''; if (screen === 'replays') refreshScreen(); }
+function shownReplays() { return replayList(shelfOf || [], ySel); }
+function chosenReplay() { const L = shownReplays(); return L.find(R => R.id === ySel.id) || L[0] || null; }
+function replayTitle(R) { return replayWho(R, k => FIGHTERS[k].name); }
+function showReplays() {   // (exact name) refreshScreen's part for this screen
+  if (!shelfOf) readShelf(); const L = shownReplays(), R = chosenReplay(), T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, nm = k => FIGHTERS[k].name, now = Date.now(); T('y-who', 'Fighter: ' + (ySel.who ? nm(ySel.who) : 'All')); T('y-where', 'Stage: ' + (ySel.where ? STAGES[ySel.where].name : 'All')); T('y-kept', 'Show: ' + (ySel.kept ? 'saved' : 'all')); T('y-note', ySel.note);
+  T('y-none', !shelfOf ? 'Reading ...' : shelfOf.length ? 'Nothing here with these filters.' : 'No replays yet. The last 10 matches show up here by themselves.'); show('y-none', !L.length);
+  for (let i = 0; i < REPLAY_ROWS; i++) { const Q = L[i], e = $('y-' + i); show('y-' + i, !!Q); if (!Q) continue; T('y-t' + i, (Q.keep ? '\u2605 ' : '') + (Q.name || replayTitle(Q))); T('y-l' + i, replayClock(Q.len)); T('y-w' + i, (Q.name ? replayTitle(Q) + ', ' : '') + (Q.mode === 'versus' ? '' : SOLO_MODES[Q.mode].name + ', ') + STAGES[Q.stage].name + ', ' + replayDay(Q.at, now)); if (e && e.classList) e.classList.toggle('cur', Q === R); }
+  show('y-side', !!R); if (!R) return; for (let i = 0; i < 4; i++) { const w = R.who[i]; show('y-f' + i, !!w); if (w) fighterPic('y-f' + i, w.f, w.alt, w.id, true); }
+  const W = R.who.filter(w => R.won.includes(w.id)); T('y-info', W.length ? W.map(w => nm(w.f)).join(' and ') + (W.length > 1 ? ' win' : ' wins') : R.mode === 'versus' ? '' : SOLO_MODES[R.mode].name); T('y-keep', R.keep ? '\u2605 Saved' : 'Save');
 }
-
-// Buttons only record state; update() samples it once per frame.
-function bindButton(id, onDown, onUp) {
-  const el = document.getElementById(id);
-  el.addEventListener('touchstart', e => { e.preventDefault(); onDown(); }, { passive: false });
-  if (onUp) {
-    el.addEventListener('touchend', e => { e.preventDefault(); onUp(); }, { passive: false });
-    el.addEventListener('touchcancel', () => onUp());
-  }
+function shareReplay(R) {   // (exact name) a file: through the phone's share sheet, or as a download
+  const name = 'stick-melee-' + R.who.map(w => w.f).join('-') + '-' + new Date(R.at).toISOString().slice(0, 16).replace(/[T:]/g, '-') + '.json', text = replayFile(R), file = typeof File === 'function' ? new File([text], name, { type: 'application/json' }) : null;
+  if (isTouch && file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: 'Stick Melee: ' + replayTitle(R) }).catch(() => {}); return; }
+  const url = URL.createObjectURL(file || new Blob([text], { type: 'application/json' })), a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); ySel.note = 'Saved as ' + name;
 }
-bindButton('attack', () => { touch.attackQueued = TOUCH_BUFFER + 1; touch.attack = true; }, () => { touch.attack = false; });
-bindButton('special', () => { touch.specialQueued = TOUCH_BUFFER + 1; touch.special = true; }, () => { touch.special = false; });
-bindButton('shield', () => { touch.shield = true; }, () => { touch.shield = false; });
-bindButton('zbtn', () => { touch.grab = true; }, () => { touch.grab = false; });
-bindButton('jbtn', () => { touch.jump = true; }, () => { touch.jump = false; });
-
-canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });
-
-// M2-ENG-01ah: GAME_KEYS lives in src/data/input.js
-document.addEventListener('keydown', e => {
-  SFX.unlock(); MUSIC.unlock();
-  if (controlsOpen) {
-    if (!bindCapture && e.code !== 'Escape') { keys[e.code] = true; showKeyTest(); }   // M3-UI-08c: the keyboard tester sees held keys (not a key being captured, never Escape)
-    if (bindCapture && bindSet === 'pad') { if (e.code === 'Escape') { bindCapture = null; refreshControls(); } }   // M1-INP-02e: a pad row waits for a pad button; only Escape cancels
-    else if (bindCapture) { if (e.code !== 'Escape') { settings.bindings = settings.bindings || {}; settings.bindings[bindSet] = Object.assign({}, settings.bindings[bindSet], { [bindCapture]: [e.code] }); saveSettings(); } bindCapture = null; refreshControls(); }
-    else if (e.code === 'Escape') closeKeys();
-    if (e.preventDefault) e.preventDefault(); return;
-  }
-  if ((screen || matchState === 'menu') && screenKey(e.code)) { if (e.preventDefault) e.preventDefault(); return; }
-  if (matchState === "gameOver" && (e.code === 'KeyR' || e.code === 'Enter')) { again(); return; }
-  if (e.code === 'Escape') { togglePause(); return; }
-  if (e.code === 'KeyR' && gameMode === 'training' && matchState === 'playing') {
-    trainingReset(); return;
-  }
-  if (gameMode === 'training' && !e.repeat && SAVESTATE_KEYS[e.code]) {   // M3-REP-05a
-    const [op, slot] = SAVESTATE_KEYS[e.code]; if (op === 'save') saveState(slot); else loadState(slot); return;
-  }
-  if (e.code === 'KeyF' && gameMode === 'training' && matchState === 'paused') { stepFrame(); return; }   // M3-REP-05c
-  if (e.code === 'KeyH' && !e.repeat) debugHitboxes = !debugHitboxes;
-  if (e.code === 'KeyP' && !e.repeat) { poseViewer = poseViewer + 1 >= POSE_VIEW_LIST.length ? -1 : poseViewer + 1; }
-  keys[e.code] = true;
-  if (GAME_KEYS.has(e.code)) e.preventDefault();
-});
-document.addEventListener('keyup', e => { keys[e.code] = false; if (controlsOpen) showKeyTest(); });   // M3-UI-08c
-window.addEventListener('blur', () => {
-  for (let k in keys) keys[k] = false;
-  touch.shield = false; touch.attack = false; touch.special = false; touch.grab = false; touch.jump = false;
-});
-</script>
-</body>
-</html>
-
+function takeReplay(text) {   // (exact name) a file somebody sent
+  const R = readReplay(text, { fighters: FIGHTER_KEYS, stages: Object.keys(STAGES), modes: Object.keys(SOLO_MODES), items: Object.keys(ITEM_FREQ) }); if (!R) { ySel.note = 'This is not a replay this version can play.'; refreshScreen(); return false; }
+  shelfOf = (shelfOf || []).filter(q => q.id !== R.id).concat(R); vault.put(R); Object.assign(ySel, { who: null, where: null, kept: false }); pickReplay(R.id); ySel.note = 'Added.'; refreshScreen(); return true;
+}
+bindTap('m-replays', () => { ySel.note = ''; openScreen('replays'); }); bindTap('y-back', () => openScreen(null)); bindTap('y-who', () => { ySel.who = cycle([null, ...FIGHTER_KEYS], ySel.who); refreshScreen(); }); bindTap('y-where', () => { ySel.where = cycle([null, ...STAGE_KEYS], ySel.where); refreshScreen(); }); bindTap('y-kept', () => { ySel.kept = !ySel.kept; refreshScreen(); });
+for (let i = 0; i < REPLAY_ROWS; i++) bindTap('y-' + i, () => { const R = shownReplays()[i]; if (!R) return; if (ySel.id === R.id) playReplay(R); else pickReplay(R.id); });   // the first tap chooses, the second one plays

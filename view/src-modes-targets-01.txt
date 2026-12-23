@@ -1,3 +1,4 @@
+import { Math } from '../sim/exact.js';
 import { STAGES } from '../data/stages.js';
 // Target Test (ROADMAP M3-MODE-02, M3-MODE-03): ten targets against the clock, on a course built around what each fighter does best. Interface: see src/modes/solo.js.
 // A course is a stage of its own (`solo`, so the stage lists skip it), measured from the top left corner of its first platform: dx to the right, dy up. bodies = solid blocks

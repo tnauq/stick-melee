@@ -2221,7 +2221,7 @@ spec: Tabs: Controls (M1-INP-02, M1-TOUCH-05, rumble, haptics, tap jump), Audio 
 done when: browser-check: every setting reachable and changeable by touch, keyboard and pad at all sizes; every setting persists (G8).
 
 ### M3-UI-03 Main menu and mode select
-status: DONE 7a1ca05 ([MANUAL] owner session 2026-12-22, second part: section 444; entries for replays, unlocks and online come with those items) Earlier: TODO (part a DONE b626ee5: the Solo screen and Events, sections 437 and 440; left: the main menu itself)
+status: DONE 7a1ca05 ([MANUAL] owner session 2026-12-22, second part: section 444; Replays bcf13fa; Tournament 1ae0bf7; entries for unlocks and online come with those items) Earlier: TODO (part a DONE b626ee5: the Solo screen and Events, sections 437 and 440; left: the main menu itself)
 area: menu   deps: M3-UI-01   size: M
 why: The title is a settings form with FIGHT!.
 spec: Main menu: Versus, Solo (Classic, Target Test, Home-Run, Multi-Man, Events), Training, Online (M4), Records/Stats, Replays, Settings, Unlocks/Collection, Credits. Big buttons, 1 column on phones, pad navigable. Title music.
@@ -2235,7 +2235,7 @@ spec: Pause availability from the rule set. In Competitive with pause off, Start
 done when: tests: Competitive preset, Start does nothing; Casual, it pauses.
 
 ### M3-UI-05 Results screen
-status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 433; Save replay comes with M3-REP-02)
+status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 433; Save replay bcf13fa)
 area: menu   deps: M2-COS-03, M3-STAT-02   size: M
 why: Game over shows "P1 WINS!" and 2 buttons.
 spec: The winner's victory pose (M2-COS-03), placings for all players, per-player stats (KOs, falls, SDs, damage given/taken, longest combo, L-cancel %, tech %), Rematch / Change characters / Change stage / Menu / Save replay (M3-REP-02).
@@ -2447,20 +2447,20 @@ done when: a scripted match gives exact numbers.
 ## M3 replays
 
 ### M3-REP-01 Input replay recording
-status: TODO
+status: DONE bcf13fa ([MANUAL] owner session 2026-12-22, second part: section 450; 148 KB for 8 minutes of 4 shaky pads)
 area: replay   deps: M4-DET-05   size: L
 why: Melee has no replays, but Slippi made them essential. Deterministic replays need only the initial state (settings, seed, fighters, stage) and every player's input per frame.
 spec: Record per frame: each player's input (compact: bitfield + quantised sticks at 1/80 resolution, Melee-like). Store in IndexedDB with metadata (date, fighters, stage, result, duration). A 8-minute 4-player replay should be < 200 KB.
 done when: a recorded match replays to an identical final state hash; size test < 200 KB for 8 minutes × 4 players.
 
 ### M3-REP-02 Replay browser and playback controls
-status: TODO
+status: DONE bcf13fa ([MANUAL] owner session 2026-12-22, second part: section 450, browser-check works every control by touch and mouse at six sizes)
 area: replay   deps: M3-REP-01   size: M
 spec: A Replays screen: list with filters (fighter, stage, date), play, delete, rename, export file, import file. Playback: pause, frame advance, ×0.25/×0.5/×1/×2 speed, seek (by re-simulating from the start or from periodic snapshots), show inputs overlay, hitbox overlay, free camera.
 done when: browser-check: each control works on touch and pad; seeking to frame 3000 shows the same state as playing to it.
 
 ### M3-REP-03 Replay version compatibility
-status: TODO
+status: DONE bcf13fa ([MANUAL] owner session 2026-12-22, second part: section 450. Built differently: no build sha and no version number, a checksum of the match every 2 s shows whether and from when on a replay differs, so harmless updates raise no warning)
 area: replay   deps: M3-REP-01   size: S
 why: Any sim change breaks old replays (the same inputs give different results).
 spec: Each replay stores the build sha and a sim version number. Old replays show "made with an older version: may not play correctly". Optional: keep the last N sim versions loadable (only after M2-ENG-01, since modules can be versioned). M5 may revisit this.
@@ -2726,7 +2726,7 @@ spec: Snapshots into preallocated typed arrays or flat objects (no deep cloning 
 done when: perf test: snapshot + restore p95 < 0.2 ms at 4 players with items on the throttled reference.
 
 ### M4-DET-04 Cross-engine float determinism
-status: TODO
+status: DONE 3c8af2e ([MANUAL] owner session 2026-12-22, second part: src/sim/exact.js, section 451; the game's own sin, cos, tan, atan, atan2, acos, hypot, exp, log and pow. browser-check compares a match of ten minutes in every engine it finds; so far Chromium and Node agree, Firefox and Safari are not installed here)
 area: eng   deps: M4-DET-02   size: L
 why: IEEE-754 + − × ÷ and `Math.sqrt` are exact in every JS engine, but `Math.sin`, `Math.cos`, `Math.atan2`, `Math.pow`, `Math.exp` and `Math.hypot` are not guaranteed to give identical bits across V8 (Chrome), JavaScriptCore (Safari) and SpiderMonkey (Firefox). Knockback angles, DI and launch vectors use trig.
 spec: Replace every transcendental function in the sim with deterministic versions: lookup tables for sin/cos by integer tenth-degree (3600 entries generated by a fixed polynomial, not by `Math.sin` at load), an `atan2` by a fixed polynomial approximation, and `pow` replaced by multiplication (the formulas only need integer powers). Angles in the sim are stored as integers (tenths of a degree). Optionally quantise positions to 1/256 unit each frame to stop drift from accumulating.
@@ -2857,13 +2857,13 @@ spec: The owner picks a license (BLOCKED on an owner decision; the reviewer list
 done when: the file exists.
 
 ### M4-REL-01 PWA: manifest, icons, service worker
-status: TODO
+status: DONE 8daf191 ([MANUAL] owner session 2026-12-22, second part: app/, sw.js, section 453; browser-check pulls the plug, reloads and plays. Built differently: no list of files and no version to look after, the newest files are asked for at every start, so there is no "Update available")
 area: release   deps: M2-ENG-01   size: M
 spec: `manifest.webmanifest` (name, short name, icons 192/512 and maskable, `display: fullscreen`, `orientation: landscape`, theme colours), icons drawn as SVG and rasterised at build... no build step: provide hand-written SVG icons plus PNGs generated once by a tool script (`tools/icons.js`, reviewer-owned) and committed. A service worker that precaches every module and the page, with a version string; on a new version it shows "Update available: restart" instead of updating mid-match. iOS meta tags (`apple-mobile-web-app-capable`, status bar style, touch icon).
 done when: Lighthouse PWA checks pass (or the equivalent installability criteria in Playwright: manifest valid, service worker controls the page, offline reload works); offline test: load, go offline, reload, play a match.
 
 ### M4-REL-02 Fullscreen and orientation
-status: TODO
+status: DONE 8daf191 ([MANUAL] owner session 2026-12-22, second part: Settings > App and saves and the corner of the main menu, section 453; left: the "rotate your phone" overlay, the menus and the game fit a portrait phone as they are)
 area: release   deps: M4-REL-01   size: S
 why: On phones the browser UI takes space; landscape is required.
 spec: A fullscreen button on the title (Fullscreen API where supported; on iOS Safari, which doesn't support element fullscreen for non-video [verify], show "Add to Home Screen" instructions instead). Lock orientation to landscape when in fullscreen (`screen.orientation.lock` where supported). In portrait, show a "rotate your phone" overlay and pause.
@@ -2974,7 +2974,7 @@ spec: An in-game editor: place the main stage (polylines), platforms, ledges, sp
 done when: a built stage can be saved, loaded, played, and shared via URL.
 
 ### M5-MODE-01 Tournament mode (local brackets)
-status: TODO
+status: DONE 1ae0bf7 ([MANUAL] owner session 2026-12-22, second part: src/modes/bracket.js, src/ui/cup.js, section 452; left: striking stages by hand)
 area: mode   deps: M3-RULE-01, M4-NET-08   size: L
 spec: Up to 32 entrants (human names or CPUs), single or double elimination, Bo3/Bo5 with stage striking, results saved. CPU-vs-CPU matches can be simulated instantly (no rendering) or watched.
 done when: a 16-CPU double-elimination bracket completes in simulate mode.

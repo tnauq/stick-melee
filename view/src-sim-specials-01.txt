@@ -5,6 +5,7 @@
 //   onEnd(p, S)          the move is over, for whatever reason (also when its user is hit)
 // m = atkData(p); S = the sim's functions (simApi in index.html). A behaviour changes only its own player and calls S; what it
 // has to remember goes into p.sp (plain data, cleared when a move starts and ends), so snapshots and rollback carry it.
+import { Math } from './exact.js';
 export const SPECIAL_DEFAULT = { nspecial: 'burst', sspecial: 'lunge', uspecial: 'rise', dspecial: 'stomp' };
 
 // The nearest of 16 directions to the stick (up when it is at rest), as a unit vector.

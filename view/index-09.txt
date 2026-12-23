@@ -146,7 +146,7 @@ function qualityTick(ms) {   // M3-ART-04b (exact name): called by loop() once p
   if (q.low !== was && settings.quality === 'auto') resize();
 }
 function flashMode() { return settings.reduceFlash ? 'off' : (settings.flashes || 'normal'); }   // M3-A11Y-02: 'normal' | 'reduced' | 'off'; the old reduceFlash flag (M1-ART-04) = off
-function saveSettings() { try { localStorage.setItem(SAVE_KEYS.settings, JSON.stringify(settings)); if (localStorage.removeItem) localStorage.removeItem('stickMeleeSettings'); } catch (e) {} }   // M3-SAVE-01a
+function saveSettings() { try { localStorage.setItem(SAVE_KEYS.settings, JSON.stringify(aside ? Object.assign({}, settings, aside) : settings)); if (localStorage.removeItem) localStorage.removeItem('stickMeleeSettings'); } catch (e) {} }   // M3-SAVE-01a
 function exportSave() {   // M3-SAVE-02a
   let save = null, profiles = null;
   try { const s = localStorage.getItem(SAVE_KEYS.save); if (s) save = JSON.parse(s); } catch (e) {}

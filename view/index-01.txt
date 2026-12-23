@@ -4,6 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>Stick Melee - Platform Fighter</title>
+<meta name="description" content="A fast stick-figure platform fighter in the browser: versus for up to four, tournaments, solo modes, training, replays. Free, on phones and computers.">
+<link rel="manifest" href="app/manifest.webmanifest">
+<link rel="icon" type="image/png" href="app/icon-192.png">
+<link rel="apple-touch-icon" href="app/apple-180.png">
+<meta name="theme-color" content="#0b0e22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Stick Melee">
 <style>
 :root { --face: "Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", "Helvetica Neue", Arial, sans-serif; --ink: #0b0e22; --p1: #33ccff; --p2: #ff5a5a; --sun: #ffd23f; }
 body { margin: 0; background: #000; overflow: hidden; touch-action: none; font-family: var(--face); }
@@ -33,7 +42,8 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   background: linear-gradient(0deg, rgba(8, 10, 28, 0.9) 0, rgba(8, 10, 28, 0.55) 20%, rgba(8, 10, 28, 0) 40%); }
 #menu.hidden { display: none; }
 .logo { line-height: 0; position: relative; } .logo h1 { font-size: 0; margin: 0; }   /* the words stay for screen readers; the logo is the drawing */
-#m-lvl.hidden, #o-chars.hidden, #o-stage.hidden, #o-modes.hidden { display: none; }
+#menu #m-full { position: absolute; z-index: 2; top: max(12px, env(safe-area-inset-top, 0px)); right: max(12px, env(safe-area-inset-right, 0px)); width: 46px; height: 42px; min-width: 0; margin: 0; padding: 9px 11px; } #m-full svg { width: 100%; height: 100%; display: block; }
+#m-full.hidden, #m-lvl.hidden, #o-chars.hidden, #o-stage.hidden, #o-modes.hidden { display: none; }
 .logo svg { height: auto; width: 100%; max-width: 440px; overflow: visible; }
 #m-ver { position: absolute; right: 0; bottom: -14px; font-size: 12px; line-height: 1; font-weight: 600; color: #c3c9e6; }
 .m-side { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding-left: 6px; min-height: 0; }
@@ -43,7 +53,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @keyframes m-in { from { opacity: 0; transform: translateX(-120px) skewX(-8deg); } }
 .m-list svg { grid-row: 1 / 3; width: 34px; height: 34px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; color: var(--a); }
 .m-list b { font-size: 25px; font-weight: 800; line-height: 1.05; letter-spacing: 0.01em; } .m-list span { font-size: 13.5px; font-weight: 500; line-height: 1.15; color: #b9c1e6; }
-#menu .m-list .v { --a: #33ccff; } #menu .m-list .s { --a: #37d67a; } #menu .m-list .t { --a: #ff9f45; } #menu .m-list .r { --a: #ffd23f; } #menu .m-list .o { --a: #b9a7ff; } #menu .m-list .c { --a: #ff7bd5; }
+#menu .m-list .v { --a: #33ccff; } #menu .m-list .s { --a: #37d67a; } #menu .m-list .t { --a: #ff9f45; } #menu .m-list .r { --a: #ffd23f; } #menu .m-list .o { --a: #b9a7ff; } #menu .m-list .c { --a: #ff7bd5; } #menu .m-list .p { --a: #7ee8ff; } #menu .m-list .u { --a: #ff8a5c; }
 #menu .m-list .big { --a: #fff; --b: #e8443f; background: linear-gradient(90deg, #e8443f, #ff6a3c); min-height: 78px; width: calc(100% - 40px); } .m-list .big b { font-size: 37px; } .m-list .big span { color: #ffe3dc; font-size: 14.5px; } .m-list .big svg { width: 44px; height: 44px; margin-left: -5px; }
 @media (hover: hover) { #menu .m-list button:hover { transform: translateX(14px) skewX(-8deg); background: var(--sun); color: var(--ink); --a: var(--ink); --b: var(--sun); } .m-list button:hover span { color: var(--ink); } }
 #menu .m-list button.sel, #menu .m-list button:focus-visible { transform: translateX(14px) skewX(-8deg); background: var(--sun); color: var(--ink); --a: var(--ink); --b: var(--sun); } .m-list button.sel span, .m-list button:focus-visible span { color: var(--ink); }
@@ -62,6 +72,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 #wipe { position: fixed; z-index: 60; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; } #wipe::before { content: ''; position: absolute; inset: -10% -40%; background: var(--ink); border-left: 14px solid var(--p2); box-shadow: -8px 0 0 var(--ink), -20px 0 0 var(--p1); }   /* M3-UI-12: between two screens, never in the way of a tap */
 #wipe.go::before { animation: wipe 0.2s cubic-bezier(0.45, 0, 0.7, 0.4); } @keyframes wipe { from { visibility: visible; transform: translateX(-2%) skewX(-8deg); } to { visibility: visible; transform: translateX(125%) skewX(-8deg); } }
 @media (prefers-reduced-motion: reduce) { #wipe.go::before, #menu .m-list button { animation: none; } #menu .m-list button { transition: none; } }
+@media (min-width: 721px) and (min-height: 521px) and (max-height: 800px) { .m-side { gap: 12px; } .m-list { gap: 6px; } #menu .m-list button:not(.big) { min-height: 53px; } }
 @media (max-width: 720px) and (min-height: 521px) {   /* phone held upright: logo, fighters, cards, stage, list */
   #menu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr) auto auto; gap: 10px; padding: max(14px, env(safe-area-inset-top, 0px)) 16px max(14px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(8, 10, 28, 0.7) 0, rgba(8, 10, 28, 0) 22%, rgba(8, 10, 28, 0) 38%, rgba(8, 10, 28, 0.93) 62%); }
   .m-side, .m-right { display: contents; } .m-side::before { display: none; } .logo { grid-row: 1; justify-self: center; width: min(86vw, 360px); } #t-ring { grid-row: 2; } .t-mid { grid-row: 3; gap: 12px; }
@@ -125,6 +136,23 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @media (max-height: 520px) { .screen { gap: 5px; padding-top: 6px; padding-bottom: 6px; } .screen .s-head button, .screen .s-wrap button { font-size: 13px; padding: 6px 12px; } .screen #s-grid button, .screen #q-grid button { width: 60px; font-size: 11px; padding-bottom: 3px; } #s-grid, #g-grid, #i-grid, #q-grid { gap: 5px; } #q-modes { gap: 5px 8px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } .screen #q-modes button { padding: 5px 16px 6px; gap: 0; } #q-modes b { font-size: 16px; } #q-modes span { font-size: 12px; min-height: 0; } #q-modes i { font-size: 13px; } #e-list { gap: 4px; } .screen #e-list button { padding: 4px 11px 5px; gap: 0; } #e-list b { font-size: 13px; } #e-list span { font-size: 11px; line-height: 1.15; } #e-list i { font-size: 11px; } #s-slots { min-height: 120px; gap: 7px; } .screen .s-slot button { font-size: 12px; padding: 5px 2px; } .s-slot .pic span { font-size: 14px; } #s-stage { font-size: 15px; }
   .n-list { gap: 7px 18px; margin-top: 6px; max-width: none; grid-template-columns: 1fr 1fr; } .n-row { grid-template-columns: 178px 1fr; gap: 9px; } .screen .n-row button { font-size: 14px; padding: 12px 12px; } .n-row span { font-size: 11.5px; line-height: 1.2; } .screen #h-grid button { width: 60px; font-size: 11px; padding-bottom: 3px; } #h-f-all b { font-size: 18px; } .h-cols { gap: 8px; } .h-table { font-size: 12px; padding: 6px 10px 8px; gap: 0 8px; } .h-table h3 { font-size: 14px; margin-bottom: 2px; } .k-text { font-size: 13px; line-height: 1.35; } .k-text h3 { font-size: 22px; margin: 4px 0 8px; } .k-text p { margin-bottom: 8px; } .k-text .small { font-size: 11.5px; padding-top: 8px; }
   .screen #g-grid button { width: 146px; font-size: 13px; } #r-list { gap: 4px 10px; } .screen #r-list button { font-size: 13px; padding: 5px 14px; } .screen #i-grid button { width: 74px; font-size: 11px; } }
+.screen .y-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 34%); gap: 16px; flex: 1; min-height: 0; width: 100%; } #y-list { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 2px; }
+.screen #y-list button { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; text-align: left; width: 100%; margin: 0; padding: 8px 14px; flex: none; } #y-list b { font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #y-list i { font-style: normal; font-variant-numeric: tabular-nums; color: #ffd23f; } #y-list span { grid-column: 1 / 3; font-size: 13px; color: #b9c1e6; } .screen #y-list button.hidden, .y-none.hidden { display: none; } .screen #y-list button.cur { background: #3c4a9e; box-shadow: inset 7px 0 0 var(--sun); }
+.y-side { display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-height: 0; } .y-side.hidden, .y-f.hidden { display: none; } .y-pics { display: flex; justify-content: center; } .y-pics canvas { width: 50%; min-width: 0; max-width: 150px; height: auto; } #y-info { text-align: center; font-weight: 700; min-height: 1.3em; } .y-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .screen .y-row button { margin: 0; min-width: 0; padding: 9px 8px; } .screen #y-play { margin: 0; }
+#cinema { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; padding: 6px max(12px, env(safe-area-inset-right, 0px)) max(8px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); background: linear-gradient(0deg, rgba(8, 10, 28, 0.88), rgba(8, 10, 28, 0)); transition: opacity 0.3s; font-family: inherit; color: #fff; user-select: none; -webkit-user-select: none; } #cinema.hidden { display: none; } #cinema.away { opacity: 0; }
+#d-line { position: relative; height: 26px; margin: 0 4px 4px; cursor: pointer; touch-action: none; } #d-line::before { content: ''; position: absolute; left: 0; right: 0; top: 10px; height: 6px; background: rgba(143, 163, 217, 0.35); } #d-fill { position: absolute; left: 0; top: 10px; height: 6px; background: #ffd23f; pointer-events: none; } #d-fill::after { content: ''; position: absolute; right: -8px; top: -5px; width: 16px; height: 16px; border-radius: 50%; background: #ffd23f; } #d-odd { position: absolute; top: 5px; width: 3px; height: 16px; background: #ff5a5a; pointer-events: none; } #d-odd.hidden { display: none; }
+#d-row { display: flex; gap: 6px; align-items: center; justify-content: center; flex-wrap: wrap; } #cinema button { font: 700 14px/1 inherit; font-family: inherit; color: #fff; background: rgba(28, 34, 80, 0.92); border: 2px solid rgba(143, 163, 217, 0.45); border-radius: 6px; padding: 9px 11px; min-width: 44px; min-height: 38px; } #cinema button.cur { background: #ffd23f; color: #0b0e22; } #cinema button.sel { outline: 3px solid #ffd23f; } #d-play { min-width: 74px; } #d-time { font: 700 14px/1 inherit; font-family: inherit; font-variant-numeric: tabular-nums; margin-left: 8px; white-space: nowrap; } #d-note { text-align: center; font-size: 13px; color: #ffb35c; min-height: 0; } #d-note:not(:empty) { padding-top: 5px; }
+@media (max-width: 720px) and (min-height: 521px) { .screen .y-cols { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; } .y-pics canvas { max-width: 96px; } #d-row { gap: 5px; } #cinema button { padding: 9px 8px; } }
+@media (max-height: 520px) { .screen #y-list button { padding: 5px 12px; } #y-list b { font-size: 15px; } #y-list span { font-size: 12px; } #y-side { gap: 5px; } .y-pics canvas { max-width: 92px; } .screen .y-row button { padding: 6px 6px; font-size: 13px; } .screen #y-play { padding: 7px; } #cinema button { padding: 7px 7px; min-height: 34px; min-width: 38px; font-size: 12.5px; } #d-play { min-width: 56px; } #d-time { font-size: 13px; margin-left: 4px; } #d-row { flex-wrap: nowrap; gap: 5px; } #d-line { height: 20px; margin-bottom: 2px; } #d-line::before, #d-fill { top: 7px; } }
+.u-set { display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; width: 100%; } .u-set.hidden, .u-run.hidden, .u-pic.hidden, .u-e.hidden, .u-m.hidden { display: none; } #u-who { flex: 1; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; align-content: start; padding: 2px; }
+.screen #u-who button { margin: 0; min-width: 0; padding: 4px 6px 6px; display: flex; flex-direction: column; align-items: center; } .screen #u-who button.hidden { display: none; } #u-who canvas { width: 72px; height: 54px; } #u-who b { font-size: 14px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #u-who span { font-size: 12px; color: #b9c1e6; } .screen #u-who button.cur { background: #3c4a9e; box-shadow: inset 0 -5px 0 var(--sun); } .screen #u-who button.own span { color: var(--sun); }
+.u-run { display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; width: 100%; } #u-map { flex: 1; min-height: 0; overflow: auto; background: rgba(8, 10, 28, 0.45); overscroll-behavior: contain; } #u-paper { position: relative; margin: 0 auto; } #u-lines { position: absolute; left: 0; top: 0; fill: none; stroke: rgba(143, 163, 217, 0.5); stroke-width: 2; }
+.screen #u-paper button { position: absolute; width: 156px; height: 48px; margin: 0; min-width: 0; padding: 3px 9px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-content: center; gap: 1px 8px; text-align: left; font-size: 13px; line-height: 1.25; font-weight: 600; clip-path: none; transform: none; border-left: 4px solid rgba(143, 163, 217, 0.5); background: rgba(28, 34, 80, 0.95); } .screen #u-paper button.hidden { display: none; } .screen #u-paper button.lost { border-left-color: #ff8a5c; } .screen #u-paper button.due { border-left-color: #37d67a; } .screen #u-paper button.cur { outline: 3px solid var(--sun); }
+#u-paper span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 1.25em; } #u-paper i { font-style: normal; font-variant-numeric: tabular-nums; } #u-paper .won { color: var(--sun); font-weight: 800; } #u-paper .out { opacity: 0.5; }
+#u-next { display: flex; align-items: center; justify-content: center; gap: 14px; } #u-next canvas { width: 96px; height: 72px; flex: none; } #u-p1 { transform: scaleX(-1); } .u-words { display: flex; flex-direction: column; align-items: center; min-width: 210px; } .u-words b { font-size: 21px; font-weight: 800; } .u-words span { font-size: 14px; color: #b9c1e6; text-align: center; } .u-do { display: flex; gap: 8px; flex-wrap: wrap; } .screen .u-do button { margin: 0; min-width: 0; } .screen .u-do button.hidden { display: none; }
+.u-foot { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.3fr); gap: 10px; width: 100%; align-items: center; } .screen .u-foot button { margin: 0; min-width: 0; padding: 9px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .screen .u-foot button.hidden { display: block; visibility: hidden; }
+@media (max-height: 520px) { #menu #m-cup b { font-size: 14.5px; letter-spacing: -0.02em; } .u-foot { gap: 6px; } .screen .u-foot button { padding: 6px 4px; font-size: 13px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 5px; } #u-who canvas { width: 48px; height: 36px; } #u-who b { font-size: 12px; } #u-who span { font-size: 11px; } #u-set, #u-run { gap: 5px; } #u-next { gap: 8px; } #u-next canvas { width: 64px; height: 48px; } .u-words b { font-size: 16px; } .u-words span { font-size: 12px; } .screen .u-do button { padding: 7px 12px; font-size: 14px; } #u-past { display: none; } }
+@media (max-width: 720px) and (min-height: 521px) { #menu #m-full { top: 92px; } #menu #m-cup b { font-size: 17px; } .u-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } #u-next { flex-wrap: wrap; } .u-words { flex: 1; min-width: 150px; } #u-next canvas { width: 72px; height: 54px; } .u-do { width: 100%; justify-content: center; } }
 </style>
 </head>
 <body>
@@ -139,14 +167,17 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
     <div class="m-list">
       <button id="m-start" class="big" style="--i:0"><svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" stroke="none" d="M16 1l3.2 8.3L27 4.6l-4 8.1 8.5 2.8-8.5 3.2 4.2 8-7.9-4.2L16 31l-3.3-8.5-7.9 4.2 4.2-8L.5 15.5 9 12.7l-4-8.1 7.8 4.7z"/></svg><b>FIGHT!</b><span>The match on the right, one tap</span></button>
       <button id="m-setup" class="v" style="--i:1"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="8.5" cy="7" r="4"/><path d="M8.5 11v9M8.5 14l7.5 0M8.5 20l-5 9M8.5 20l5 9"/><circle cx="24" cy="7" r="4"/><path d="M24 11v9M24 15l-5-3M24 20l-5 9M24 20l5 9"/></svg><b>Versus</b><span>Up to four fighters, stages, rules</span></button>
-      <button id="m-solo" class="s" style="--i:2"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg><b>Solo</b><span>Targets, Home-Run, Multi-Man, Events</span></button>
-      <button id="m-training" class="t" style="--i:3"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5"/><rect x="9" y="7" width="14" height="20" rx="6"/><path d="M9 14h14M9 21h14M5 30h22"/></svg><b>Training</b><span>Practise on somebody who holds still</span></button>
-      <button id="m-records" class="r" style="--i:4"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 6H4c0 5 2 7 6 7M22 6h6c0 5-2 7-6 7M16 18v6M9 28h14"/></svg><b>Records</b><span>Wins, best scores, who beats whom</span></button>
-      <button id="m-settings" class="o" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26M3 16h26M3 24h26"/><circle cx="21" cy="8" r="3.5" fill="var(--b)"/><circle cx="10" cy="16" r="3.5" fill="var(--b)"/><circle cx="19" cy="24" r="3.5" fill="var(--b)"/></svg><b>Settings</b><span>Keys, sound, picture, save file</span></button>
-      <button id="m-credits" class="c" style="--i:6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z"/></svg><b>Credits</b><span>Who made this</span></button>
+      <button id="m-cup" class="u" style="--i:2"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h9v8H3M3 19h9v8H3M12 9h8v14h-8M20 16h9"/></svg><b>Tournament</b><span>Brackets for 3 to 32, people and CPUs</span></button>
+      <button id="m-solo" class="s" style="--i:3"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg><b>Solo</b><span>Targets, Home-Run, Multi-Man, Events</span></button>
+      <button id="m-training" class="t" style="--i:4"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5"/><rect x="9" y="7" width="14" height="20" rx="6"/><path d="M9 14h14M9 21h14M5 30h22"/></svg><b>Training</b><span>Practise on somebody who holds still</span></button>
+      <button id="m-records" class="r" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 6H4c0 5 2 7 6 7M22 6h6c0 5-2 7-6 7M16 18v6M9 28h14"/></svg><b>Records</b><span>Wins, best scores, who beats whom</span></button>
+      <button id="m-replays" class="p" style="--i:6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16a12 12 0 1 0 4-9M4 4v6h6"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg><b>Replays</b><span>Watch, keep and share your matches</span></button>
+      <button id="m-settings" class="o" style="--i:7"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 8h26M3 16h26M3 24h26"/><circle cx="21" cy="8" r="3.5" fill="var(--b)"/><circle cx="10" cy="16" r="3.5" fill="var(--b)"/><circle cx="19" cy="24" r="3.5" fill="var(--b)"/></svg><b>Settings</b><span>Keys, sound, picture, save file</span></button>
+      <button id="m-credits" class="c" style="--i:8"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 12a6 6 0 0 1 12-2 6 6 0 0 1 12 2c0 8-12 15-12 15z"/></svg><b>Credits</b><span>Who made this</span></button>
     </div>
   </div>
   <div class="m-right">
+    <button id="m-full" class="hidden" aria-label="Full screen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V3h6M21 9V3h-6M3 15v6h6M21 15v6h-6" fill="none" stroke="currentColor" stroke-width="3"/></svg></button>
     <div id="t-ring"></div>
     <div class="t-mid">
       <div class="t-card p1"><div class="t-who"><span class="lbl" id="t-l1">You</span><span class="desc" id="m-p1d"></span></div><button id="m-p1" class="name"></button><div class="row"><button id="m-a1" class="alt"></button><button id="m-players"></button></div></div>
@@ -180,7 +211,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
     <h2 id="over-title"></h2>
     <div class="desc" id="over-sub"></div>
     <div id="o-table"></div>
-    <div class="row o-go"><button id="o-rematch" class="big">Rematch</button><button id="o-chars">Characters</button><button id="o-stage">Stage</button><button id="o-modes" class="hidden">Modes</button><button id="o-menu">Menu</button></div>
+    <div class="row o-go"><button id="o-rematch" class="big">Rematch</button><button id="o-chars">Characters</button><button id="o-stage">Stage</button><button id="o-save">Save replay</button><button id="o-modes" class="hidden">Modes</button><button id="o-menu">Menu</button></div>
   </div>
 </div>
 <div id="setup" class="overlay hidden screen"></div>
@@ -192,6 +223,9 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 <div id="settings" class="overlay hidden screen"></div>
 <div id="records" class="overlay hidden screen"></div>
 <div id="credits" class="overlay hidden screen"></div>
+<div id="replays" class="overlay hidden screen"></div>
+<div id="cup" class="overlay hidden screen"></div>
+<div id="cinema" class="hidden"></div>
 <div id="wipe" aria-hidden="true"></div>
 <div id="controls" class="overlay hidden">
   <h2>KEYS</h2>
@@ -221,6 +255,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   </div>
 </div>
 <script type="module">
+import { Math } from './src/sim/exact.js';
 import { TOUCH_BUFFER, GAME_KEYS } from './src/data/input.js';
 import { SNAP_RING, MAX_STEPS_PER_FRAME } from './src/data/const.js';
 import { SAVESTATE_KEYS } from './src/data/training.js';
@@ -271,6 +306,10 @@ import { ITEM_KINDS, ITEM_WEIGHT, ITEM_CONTAINERS, ITEM_BOOM, ITEM_SIZE, ITEM_LO
 import { MAX_SLOTS, SLOT_COLORS, SLOT_SHAPES, TEAMS, cleanSlots, seatsOf, teamsOn } from './src/sim/lineup.js';
 import { SCREENS, SCREEN_BACK, LEGAL_STAGES, RULE_ROWS, setupHtml, stagesHtml, rulesHtml, itemsHtml, soloHtml, eventsHtml, screenItems, slotInfo, nextControl, pickFighter, stepFighter, nextOutfit, nextLevel, nextHandicap, nextTeam, stepRule, randomStages } from './src/ui/screens.js';
 import { SETTING_TABS, MOVE_NAMES, settingsHtml, settingItems, recordsHtml, creditsHtml, recordRows, versusRows, stageRows } from './src/ui/home.js';
+import { tapes } from './src/sim/tape.js';
+import { replaysHtml, cinemaHtml, CINEMA_ITEMS, replayItems, REPLAY_ROWS, SIM_SETTINGS, PLAY_SPEEDS, replayClock, replayList, replayWho, replayDay, overflowing, replayFile, readReplay, vault } from './src/ui/replays.js';
+import { CUP_MIN, CUP_MAX, CUP_BEST, CUP_KINDS, CUP_NAMES, newCup, cupGame, cupReady, cupOver, cleanCup } from './src/modes/bracket.js';
+import { CUP_BOX, cupHtml, cupItems, cupMap, cupWords, cupTitle, cupLeft, cupPodium, cupDone } from './src/ui/cup.js';
 import { newTally, placings, resultRows, PLACE } from './src/ui/results.js';
 import { RULES, RULE_STEPS, RULE_PRESETS, RULE_SETS_MAX, cleanRules, presetRules, presetOf, sameRules, handicapFactor, points, standings, hasSpecial, matchSpeed } from './src/sim/rules.js';
 import { SOLO_MODES, HOMERUN, betterScore, cleanRecords } from './src/modes/solo.js';

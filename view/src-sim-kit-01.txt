@@ -1,6 +1,7 @@
 // Fighter kits (ROADMAP M2-ENG-02). A kit is one entry of FIGHTERS: the fighter's stats plus only what differs from the shared
 // tables (attacks, HITBOXES, THROWS, ACTIONS), merged live by atkData / throwData / actionData. Format: DEV_RULES.md "Fighter kits".
 // Pure functions: s = the kit (p.s), type = a key of attacks, frame = p.attackFrame (1 = the update of the press).
+import { Math } from './exact.js';
 
 export function kitMove(s, type) { return (s && s.moves && s.moves[type]) || null; }
 // The move's hitbox circles: the kit's own list, else the shared one (which hangs on attacks[type]).
