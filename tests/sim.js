@@ -10620,7 +10620,7 @@ function hitsOf(f, mv, o = {}) {
 {
   const R = dataMoveL('src/data/hud.js', ['HUD_FACE'], '4f0a34c705121e65');
   const stay = /^function scoreboard\(menu\) /m.test(html) && tryVal(() => { const g = boot(); g.render(); return true; }) === true;
-  todo('M2-ENG-01ao: HUD_FACE lives in the new module src/data/hud.js (`export const HUD_FACE = `, no import in it), imported on its own line, declared nowhere in index.html (scoreboard stays; a match still renders); the data is unchanged (golden 4f0a34c705121e65); a 600-update CPU match stays finite',
+  check('M2-ENG-01ao: HUD_FACE lives in the new module src/data/hud.js (`export const HUD_FACE = `, no import in it), imported on its own line, declared nowhere in index.html (scoreboard stays; a match still renders); the data is unchanged (golden 4f0a34c705121e65); a 600-update CPU match stays finite',
     dataMoveOk(R) && stay, JSON.stringify(Object.assign({ stay }, R)));
 }
 

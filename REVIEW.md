@@ -1,9 +1,9 @@
 # Stick Melee Review
-Reviewed commit: b45e28f   Review time: 2026-12-23T11:50:00-06:00   Run: verify
+Reviewed commit: cf72a06   Review time: 2026-12-23T12:58:00-06:00   Run: verify
 Last spec run: 31b0448
-Health: OK (no DEV_RULES violations since ab00f16: apply-edits 3804960 M3-HUD-01b only; implementer 8ea5972 / d0b009c add edits/ and proposals/ files only; index.html 5284 lines)
-Tests: 1178/1178 passed, todo 1/8 before promotion (node tests/sim.js at b45e28f, ~4 min here); section 447 (M3-HUD-01b) promoted to check(); guards of 01x (9503) and 01af (9782) no longer require SPECIAL_COLOR in index.html
-Roadmap (STATE.md): M0 50/50, M1 129/129, M2 64/87, M3 41/65, M4 6/34, M5 2/18, P 0/10
+Health: OK (no DEV_RULES violations since b45e28f: apply-edits b6d38c3 M2-ENG-01ao only; implementer 10981dc adds edits/ file only; index.html 5285 lines)
+Tests: 1179/1179 passed, todo 1/7 before promotion (node tests/sim.js at cf72a06, ~8 min here; tools/check.sh exceeded 4.5 min here); section 410 (M2-ENG-01ao) promoted to check()
+Roadmap (STATE.md): M0 50/50, M1 129/129, M2 72/87, M3 41/65, M4 6/34, M5 2/18, P 0/10
 DEV_RULES violations since 4429c39: none. Commits: apply-edits 4d255b1 (M3-REP-05d) and its `edits:` / `state:` commits, implementer submissions 56fefd3 / ad831e8 / 5209be3 / e85902c (edits/ and proposals/ files only), [MANUAL] owner commits b5a865b / b239c3a / 683ef21 / 612c6c4 / d0c0b38 / cc15884 / ab91cf3 / 6a7010a (index.html 8945 lines with src/, no shrink). "Other commits": none.
 M2-ENG-01an landed during this run (c466c3f, edits/M2-ENG-01an-2.md) and is verified below.
 Spec fix this run (every open and [READY] item): 40 blocks said "SEARCH `<script type="module">` -> REPLACE that line, then a new import line", which puts the import ABOVE `import { Math } from './src/sim/exact.js';` and fails M4-DET-04 (everywhere) page=false: exactly why edits/rejected/20261223-073304-M2-ENG-01an.md and 20261223-062923-M3-REP-05d.md failed. They now SEARCH the exact.js import line (once, view/index-01.txt) and insert below it.
@@ -26,6 +26,7 @@ Seams (diff a3e4c31..31b0448 read as one change: owner landings (touch controls,
 | 228 M2-ENG-01aj (Lucas) | VERIFIED -> DONE 103a7c2 | diff = the spec (STATES, SPECIAL_MOVES appended to actions.js, second import line, two declarations replaced by comments), no test-only code; section 375 passes (golden e19b53813e2a775e); promoted to check(), pass-order line dropped |
 | Draft proposals/M2-STG-07d-2.md | REJECTED -> proposals/rejected/20261223-025400-M2-STG-07d-2.md | the phase flip only reverses the 40-unit drift, the cars never change order; the full design (swapX, numbers at 0 / 1380 / 1439 / 1440 / 1500 / 2999) is written in the rejection for M2-STG-07d-3 |
 | edits/rejected/20261223-172910-M2-ENG-01aq.md | reviewer-side: test guard | edit applied cleanly but CI check failed on M2-ENG-01x (line 9503), which required `^const SPECIAL_COLOR =` to stay in index.html (01af guard at 9782 the same); both guards now drop that term; Lucas resubmits the same edit unchanged |
+| 237 M2-ENG-01ao (Benjamin) | VERIFIED -> DONE b6d38c3 | diff = the spec (new src/data/hud.js 2 lines, import below the Math import, HUD_FACE line replaced by a comment), no test-only code; section 410 promoted; tests 1179/1179 |
 | 243 M3-HUD-01b (Benjamin) | VERIFIED -> DONE 3804960 | diff = the spec (n-dmg row in the Picture tab, T('n-dmg') label, bindTap cycling absent -> true -> false -> absent), no test-only code; section 447 promoted; tests 1178/1178 |
 | Backlog 242-245, 235, 237, 232, 220, 204, 206 | still [READY] (10) | TODO-FAIL at 31b0448; every SEARCH text once (index.html + src/); import blocks fixed |
 
