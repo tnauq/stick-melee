@@ -160,6 +160,13 @@ export const SPECIALS = {
     S.emit('fx', 'shock', p.x + p.facing * 20, p.y + 40, { dur: 16, color: S.dark, r: 80 }); S.emit('shake', 5); S.emit('sfx', 'land', p.fighter); S.endAttack(p); S.startAction(p, 'landing', { dur: m.landingLag }); return true;
   } },
 
+  // ---- Echo (M2-FTR-ECHO) ----
+  // A ball of sound: hops along the ground, lower every time.
+  ping: { onFrame(p, f, m, S) {
+    if (!p.onGround && f <= m.startup) p.vy = Math.min(p.vy, 3); if (f !== m.startup + 1) return; const B = m.shot;
+    S.spawnProjectile(p, { x: p.x + p.facing * 30, y: p.y - 24, vx: p.facing * B.speed, vy: -B.up, g: B.g, r: B.r, life: B.life, dmg: m.dmg, bkb: m.bkb, kbg: m.kbg, angle: m.angle, ground: 'bounce', kind: 'ping' }); S.emit('sfx', 'twinkle');
+  }, onLand(p, m, S) { S.endAttack(p); S.startAction(p, 'landing', { dur: m.landingLag }); return true; } },
+
   // ---- items (M2-ITM-09) ----
   slingshot: { onFrame(p, f, m, S) { if (f === m.startup + 1) S.fireSling(p, m.shot); } },
 

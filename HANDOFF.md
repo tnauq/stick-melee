@@ -13,6 +13,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Main menu** with settings, records and credits; FIGHT! starts the match beside it in one tap.
 - **Replays:** every match is recorded; watch, wind, keep, name and share them. They play the same in every browser (M4-DET-04).
 - **Tournaments:** 3 to 32 people and CPUs, single or double elimination, CPU matches watched or skipped.
+- **Unlocks:** a secret fighter who has to be beaten and nine hats (Records > Unlocks); Settings opens everything at once.
 - **An app:** the game can be installed on phones and computers, fills the screen and plays without a network.
 - **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes.
 - **Sounds:** a voice per fighter, and blades, fists, electricity and kicks hit differently.

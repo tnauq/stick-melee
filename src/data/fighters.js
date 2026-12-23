@@ -7,4 +7,10 @@ import { VOLT } from '../fighters/volt.js';
 import { KIT_BLADE } from '../fighters/blade.js';
 import { KIT_PUFF } from '../fighters/puff.js';
 import { KIT_OGRE } from '../fighters/ogre.js';
-export const FIGHTERS = { stick: KIT_STICK, brick: KIT_BRICK, zip: KIT_ZIP, volt: VOLT, blade: KIT_BLADE, puff: KIT_PUFF, ogre: KIT_OGRE };
+import { KIT_ECHO } from '../fighters/echo.js';
+// A kit that extends another one (`extends`): its own fields on top, moves, throws and actions field by field, words by word.
+function extendKit(base, own) {
+  const each = (a, b) => { const o = Object.assign({}, a); for (const k in b) o[k] = Object.assign({}, a && a[k], b[k]); return o; }, info = Object.assign({}, base.info, own.info);
+  for (const k of ['moves', 'specials']) info[k] = Object.assign({}, base.info[k], own.info[k]); return Object.assign({}, base, own, { info, moves: each(base.moves, own.moves), throws: each(base.throws, own.throws), actions: each(base.actions, own.actions) });
+}
+export const FIGHTERS = { stick: KIT_STICK, brick: KIT_BRICK, zip: KIT_ZIP, volt: VOLT, blade: KIT_BLADE, puff: KIT_PUFF, ogre: KIT_OGRE, echo: extendKit(KIT_STICK, KIT_ECHO) };

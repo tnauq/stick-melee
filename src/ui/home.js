@@ -7,7 +7,7 @@ export const SETTING_TABS = [
   ['picture', 'Picture', [['m-scene', '3D stages, or flat ones for old devices'], ['m-look', 'Anime, an old video tape, or plain'], ['m-cam', 'Follows the fighters, or shows the whole stage'], ['n-quality', 'Low draws fewer pixels; Auto decides by itself'], ['m-blood', 'Red drops when it hurts']]],
   ['comfort', 'Comfort', [['m-flash', 'Bright flashes at knock-outs'], ['m-shake', 'The picture shakes with hard hits'], ['n-shieldT', 'Hold the shield button, or press once for on and once for off'], ['n-chargeT', 'The same for charging a smash attack'], ['n-autoLC', 'Lands every air attack softly by itself (not for tournaments)']]],
   ['quick', 'Quick match', [['m-count', 'How many fighters FIGHT! starts with'], ['m-items', 'How often things to throw and eat fall from the sky'], ['m-hazards', 'Lava, trains, cranes: whether the stage joins in']]],
-  ['save', 'App and saves', [['n-full', 'No bars of the browser around the picture'], ['n-install', 'On your home screen like an app'], ['n-save', 'Your settings and records as a file'], ['n-load', 'Bring back a saved file (replaces what is here)'], ['n-fresh', 'All settings as on the first day; records stay']]],
+  ['save', 'App and saves', [['n-full', 'No bars of the browser around the picture'], ['n-install', 'On your home screen like an app'], ['n-save', 'Your settings and records as a file'], ['n-load', 'Bring back a saved file (replaces what is here)'], ['n-open', 'Every secret fighter and every hat at once, without playing for them'], ['n-fresh', 'All settings as on the first day; records stay']]],
 ];
 export function settingsHtml() {
   return screenHead('n-back', 'Settings') + `<div class="row s-wrap n-tabs">${SETTING_TABS.map(([k, name]) => btn('n-tab-' + k, name)).join('')}</div>`
@@ -15,7 +15,7 @@ export function settingsHtml() {
 }
 export function settingItems(tab) { const T = SETTING_TABS.find(t => t[0] === tab) || SETTING_TABS[0]; return [...T[2].map(r => r[0]), ...SETTING_TABS.map(t => 'n-tab-' + t[0]), 'n-back']; }   // rows first: that is where the highlight starts
 export function recordsHtml(keys, names) {
-  return screenHead('h-back', 'Records') + `<div id="h-grid"><button id="h-f-all" aria-label="All"><b>All</b><span>Total</span></button>${keys.map((k, i) => `<button id="h-f-${k}" aria-label="${names[i]}"><canvas id="h-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}</div>`
+  return screenHead('h-back', 'Records', btn('h-unlocks', 'Unlocks')) + `<div id="h-grid"><button id="h-f-all" aria-label="All"><b>All</b><span>Total</span></button>${keys.map((k, i) => `<button id="h-f-${k}" aria-label="${names[i]}"><canvas id="h-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}</div>`
     + '<div class="h-cols"><div class="h-table" id="h-stats"></div><div class="h-table" id="h-solo"></div><div class="h-table" id="h-vs"></div></div>';
 }
 export function creditsHtml(version) {

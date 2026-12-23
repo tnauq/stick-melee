@@ -14,7 +14,7 @@ function data(root = ROOT) {
 }
 function tables(D) {
   for (const t in D.HITBOXES) if (D.attacks[t] && !D.attacks[t].hitboxes) D.attacks[t].hitboxes = D.HITBOXES[t];   // index.html does this at boot
-  const K = Object.values(D.FIGHTERS), times = v => (Math.round(v * 100) / 100) + 'x', weight = w => `${w}${w >= 110 ? ' (hard to launch)' : w <= 80 ? ' (easy to launch)' : ''}`;
+  const K = Object.values(D.FIGHTERS).filter(s => !s.secret), times = v => (Math.round(v * 100) / 100) + 'x', weight = w => `${w}${w >= 110 ? ' (hard to launch)' : w <= 80 ? ' (easy to launch)' : ''}`;
   const row = c => '| ' + c.join(' | ') + ' |', table = (head, rows) => [row(head), row(head.map(() => '---')), ...rows.map(row)].join('\n');
   const readme = table(['Fighter', 'Weight', 'Speed', 'Power', 'Look'], K.map(s => [s.name, weight(s.weight), s.info.speed, times(s.power), s.info.look])) + '\n\n**Specials**\n\n' +
     table(['Fighter', 'Neutral B', 'Side B', 'Up B', 'Down B'], K.map(s => [s.name, ...['nspecial', 'sspecial', 'uspecial', 'dspecial'].map(m => `**${s.info.moves[m]}**: ${s.info.specials[m]}`)]));
