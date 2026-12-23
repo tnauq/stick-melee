@@ -35,6 +35,7 @@ export const CUES = {
   menu: () => [{ s: 'uitick', g: 0.3, r: 1 }],
   yes: () => [{ s: 'uiyes', g: 0.3, r: 1 }, { s: 'low2', g: 0.35, r: 1.2 }],
   no: () => [{ s: 'uino', g: 0.25, r: 1 }],
+  call: (R, n) => (n > 1 ? [{ s: 'orchmaj', g: 0.3 + 0.05 * Math.min(6, n), r: pow(2, (Math.min(6, n) * 2 - 7) / 12), at: 0.12 }, { s: 'crash', g: 0.2, r: 1.1, at: 0.12 }] : [{ s: 'gate', g: 0.35, r: 0.8, at: 0.12 }, { s: 'uiyes', g: 0.3, r: 0.84, at: 0.12 }]),   // the announcer's word on a KO: a run climbs by whole tones
   count: (R, go) => (go ? [{ s: 'orch', g: 0.6, r: 1.189 }, { s: 'crash', g: 0.34, r: 1 }, { s: 'low3', g: 0.8, r: 1 }, { s: 'gate', g: 0.4, r: 1 }] : [{ s: 'taiko', g: 0.75, r: 1 }, { s: 'timp', g: 0.45, r: 1.122 }]),
 };
 export function cuesFor(name, args, dice) { const C = CUES[name]; return C ? C(dice, ...args) : []; }

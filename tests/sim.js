@@ -9291,8 +9291,8 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
     dataMoveOk(R) && /^const training = \{/m.test(html) && t === 'stand', JSON.stringify(Object.assign({ t }, R)));
 }
 {
-  const R = dataMoveL('src/data/songs.js', ['MUSIC_VOLS', 'MUSIC_NAMES', 'SONGS'], 'a6e1a145b39213a2');
-  check('M2-ENG-01l: MUSIC_VOLS, MUSIC_NAMES and SONGS live in src/data/songs.js, imported on one line, declared nowhere in index.html (AUDIO / MUSIC stay); the data is unchanged (golden a6e1a145b39213a2); a 600-update CPU match stays finite',
+  const R = dataMoveL('src/data/songs.js', ['MUSIC_VOLS', 'MUSIC_NAMES'], '929fa4cdcae75d89');   // the three old loops (SONGS) left with the sound pass of 2026-12-22: src/data/tracks.js has every track
+  check('M2-ENG-01l: MUSIC_VOLS and MUSIC_NAMES live in src/data/songs.js, imported on one line, declared nowhere in index.html (AUDIO / MUSIC stay); the data is unchanged (golden 929fa4cdcae75d89); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^const AUDIO = /m.test(html), JSON.stringify(R));
 }
 {
@@ -10951,9 +10951,14 @@ function hitsOf(f, mv, o = {}) {
     { const s = go({ announcer: false }); s.g.startMatch({ countdown: 61 }); steps(s.g, 80); const q = go({ sound: false }); q.g.startMatch({ countdown: 61 }); steps(q.g, 80); o.quiet = s.said.length + q.said.length; const v = go(); v.g.settings.vol = Object.assign({}, v.g.settings.vol, { sfx: 50 }); v.g.opt('say')('x'); o.vol = v.said[0]; }
     { const s = go(), g = s.g; g.tapBtn('m-controls'); const a = g.el('c-say').textContent; g.tapBtn('c-say'); const b = g.el('c-say').textContent, kept = g.opt('sanitizeSettings')(JSON.parse(JSON.stringify(g.settings))).announcer; g.tapBtn('c-say'); o.button = [a, b, kept, g.el('c-say').textContent, g.opt('sanitizeSettings')({}).announcer].join(); }
     { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 61 }); steps(g, 70); o.without = g.state(); }
+    // the word on a KO: runs within 6 s, then how it was done; one per KO, said 16 updates later, not in training
+    { const seen = [], ko = (s, by, v, how = {}) => { const g = s.g, q = g.players[v]; q.lastHitBy = by; q.creditT = 480; q.groundT = 0; q.invincible = 0; q.action = null; q.baseLaunch = how.down ? -Math.PI / 2 : Math.PI / 4; q.stats.dealt = (q.fresh || 0) + (how.clean ? 0 : 5); g.players[by].hp = how.hp || 0; q.x = how.down ? 640 : -9000; q.y = how.down ? 9000 : 300; const st = q.stocks; for (let i = 0; i < 6 && q.stocks === st; i++) g.update(); const c = g.opt('calls'); seen.push(c.length && c[0].t < 2 ? c[0].text + c[0].n : '-'); };
+      const four = { countdown: 0, slots: [0, 1, 2, 3].map(i => ({ f: 'stick', cpu: i > 0, lv: 1 })) }, s = go(); s.g.startMatch(four); s.g.setCpu(false); steps(s.g, 5); ko(s, 0, 1); ko(s, 0, 2); ko(s, 0, 3); s.said.length = 0; steps(s.g, 60); const spoken = s.words(); steps(s.g, 361); ko(s, 0, 1, { down: 1 }); ko(s, 2, 3, { clean: 1 }); steps(s.g, 361); ko(s, 0, 1, { hp: 150 }); steps(s.g, 361); ko(s, 0, 1, { hp: 149 }); o.calls = seen.join() + '|' + spoken;
+      seen.length = 0; const t = go(); t.g.startMatch({ mode: 'training', countdown: 0 }); steps(t.g, 5); ko(t, 0, 1, { down: 1 }); const m = go(); m.g.startMatch({ mode: 'mmendless', f: 'stick', countdown: 0 }); steps(m.g, 90); const alive = m.g.players.filter(q => q.id > 0 && q.stocks > 0).slice(0, 2).map(q => q.id); ko(m, 0, alive[0], { down: 1 }); ko(m, 0, alive[1], { down: 1 }); o.callsElse = seen.join(); }
     return o; });
   const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
   ck('M3-AUD-03', 'the announcer names a picked fighter, counts down, calls the end, the winner or the winning team, sudden death and a new record', o => o.match === 'Blade,Random,Brick|3,2,1,Go!|Game!,Brick wins!' && o.team === 'Game!,Blue team wins!' && o.sudden === 'Sudden death' && o.record === 'Finish!,New record!');
+  ck('M3-AUD-03 (calls)', 'KOs within 6 s of each other are counted out loud (Double KO, Triple KO); a single one is named by how it was done: straight down, by a stock that never landed a hit, or at 150 % and more; nothing in training, wireframes only count for a run', o => o.calls === '-,Double KO2,Triple KO3,Spiked1,Erased1,Sketchy1,-|Triple KO' && o.callsElse === '-,-,Double KO2');
   ck('M3-AUD-03 (off)', 'it is as loud as the sound effects, silent with them or by its own switch on the Keys screen, and a browser without speech is fine', o => o.quiet === 0 && o.vol === 'x@0.5' && o.button === 'Announcer: On,Announcer: Off,false,Announcer: On,' && o.without === 'playing');
 }
 
