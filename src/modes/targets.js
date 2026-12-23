@@ -49,6 +49,10 @@ STAGES.targets_ogre = course('Course: Ogre', 340, [-120, 1560, -460, 460],
 STAGES.targets_slick = course('Course: Slick', 520, [-90, 2120, -140, 420],
   [block(930, 0, 360), block(1790, 120, 310)], [soft(230, 230, 120), soft(1060, 230, 110)],
   [[480, 40], [-60, 100], [290, 330], [720, 50], [1110, 40], [1120, 340], [1330, 180], [1540, 110], [1950, 160], [2090, 330]]);
+// Glitch: one step up, one down, and a few targets only a key or a square in an arc gets to.
+STAGES.targets_glitch = course('Course: Glitch', 300, [-380, 1200, -160, 740],
+  [block(470, 60, 120), block(760, 220, 120, 240), block(-340, 180, 120), block(1040, -100, 160)], [soft(60, 330, 110), soft(300, 520, 90), soft(-240, 480, 90)],
+  [[270, 50], [540, 130], [660, -40], [820, 300], [960, 110], [1120, -20], [1100, 330], [115, 410], [345, 690], [-280, 260]]);
 // Echo: Stick's course in the mirror.
 function mirrorCourse([w, [x0, x1, y0, y1], bodies, plats, targets]) { const flip = q => Object.assign({}, q, { dx: w - q.dx - q.w }); return [w, [w - x1, w - x0, y0, y1], bodies.map(flip), plats.map(flip), targets.map(([x, ...r]) => [w - x, ...r])]; }
 STAGES.targets_echo = course('Course: Echo', ...mirrorCourse(stickCourse));

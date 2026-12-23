@@ -3,7 +3,7 @@
 # Exit code 0 = safe to commit. Anything else = do NOT commit.
 #   bash tools/check.sh              check the working tree (before committing)
 #   bash tools/check.sh --after-push fetch origin and check origin/main:index.html (after pushing)
-set -uo pipefail   # with it, never `printf ... | grep -q`: grep stops reading at the first match, printf dies of a broken pipe now and then, and the check fails for no reason; use <<<
+set -uo pipefail
 cd "$(dirname "$0")/.."
 F=index.html
 fail() { echo "FAIL: $*"; echo "Do not commit. If you can't fix it: git checkout -- $F"; exit 1; }
@@ -106,7 +106,7 @@ if [ "${REVIEWER:-0}" != "1" ]; then
     fi
     pend=$(git show HEAD:CHANGELOG.md 2>/dev/null | awk '/^## .*\[REVIEW\]/{exit} {print}' | grep -E '^## .*\[IMPLEMENT\]')
     for id in $(printf '%s\n' "$newhdr" | grep -oE '\b(M[0-9P]|R[0-9]+)-[A-Z0-9]+(-[0-9]+[a-z]*)?\b' | sort -u); do
-      if grep -qE "(^|[^A-Za-z0-9-])$id([^A-Za-z0-9]|$)" <<< "$pend"; then
+      if printf '%s\n' "$pend" | grep -qE "(^|[^A-Za-z0-9-])$id([^A-Za-z0-9]|$)"; then
         fail "$id already has an [IMPLEMENT] entry in this pass. Never commit an item twice; if two runs are working in the same clone, stop this one."
       fi
     done
@@ -119,7 +119,7 @@ node --check /tmp/stick-melee-check.js || fail "the game script does not parse."
 for mod in $mods; do cp "$mod" /tmp/stick-melee-mod.mjs; node --check /tmp/stick-melee-mod.mjs || fail "$mod does not parse as a module."; done
 if [ -d src ]; then
   for s in $(find src -type f -name '*.js' | LC_ALL=C sort); do
-    grep -qxF "$s" <<< "$mods" || fail "$s is not imported by the game (index.html's script and its imports). A module nobody imports is dead code or a second game: import it or delete it."
+    printf '%s\n' "$mods" | grep -qxF "$s" || fail "$s is not imported by the game (index.html's script and its imports). A module nobody imports is dead code or a second game: import it or delete it."
   done
 fi
 
@@ -176,7 +176,7 @@ if [ -n "$newhdr" ]; then
   if git diff --cached --quiet HEAD -- index.html src && ! git diff --cached HEAD -- CHANGELOG.md | grep -q '^+.*SKIPPED'; then no "an [IMPLEMENT] entry without an index.html or src/ change (unless it says SKIPPED <ID>)."; fi
   pend=$(git show HEAD:CHANGELOG.md | awk '/^## .*\[REVIEW\]/{exit} {print}' | grep -E '^## .*\[IMPLEMENT\]')
   for id in $(printf '%s\n' "$newhdr" | grep -oE '\b(M[0-9P]|R[0-9]+)-[A-Z0-9]+(-[0-9]+[a-z]*)?\b' | sort -u); do
-    grep -qE "(^|[^A-Za-z0-9-])$id([^A-Za-z0-9]|$)" <<< "$pend" && no "$id already has an [IMPLEMENT] entry in this pass."
+    printf '%s\n' "$pend" | grep -qE "(^|[^A-Za-z0-9-])$id([^A-Za-z0-9]|$)" && no "$id already has an [IMPLEMENT] entry in this pass."
   done
 fi
 exit 0

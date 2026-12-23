@@ -1,9 +1,23 @@
+## 2026-12-23T02:56:00-06:00 [MANUAL] Glitch, the last secret of Adventure+ (Claude, asked for by the owner)
+- M2-FTR-GLITCH: a flat figure made of squares that never finished loading: it jumps from picture to picture, two colours peel off it, and it hits with things from a desktop: a big cursor, pop-ups, brackets, a folder, a loading bar, a caps lock key. Error (a sign with a number from 1 to 9: 1 hurts him, 7 heals him, 8 freezes, 9 is the end), Dead pixels (squares in an arc), Arrow key (throws him up and leaves him free to act, once per trip off the ground), Buffer (swallows three shots, lets them out at once), a fan that lifts without hurting.
+- He waits behind The Author in Adventure+; the Target Test with nine fighters is the second way to him. Six outfits, three victory poses, a voice, an ending, his own Target Test course.
+- M2-CPU-GLITCH: holds the box out against shots, uses the sign at arm's length.
+- The engine: `snap` (poses without anything in between), `prop` (a thing drawn where a move hits), `noLCancel`, `oncePerAir`, a circle that keeps what it swallows (`store`), wind that lifts (`S.gust`).
+- Section 462 is new; 75 (golden table), 399, 402, 456 and 460 follow.
+
 ## 2026-12-23T02:39:09-06:00 [IMPLEMENT] M2-ENG-01an
 - Moved STUCK constant to src/data/cpu-dice.js as exported data
 - Added second import line for STUCK from cpu-dice.js (after the existing one)
 - Replaced inline STUCK declaration with comment
 - TODO: M2-ENG-01an: STUCK joins src/data/cpu-dice.js (golden 7c2c2307db5bfd7e)
 - Deviation: none (import placed after existing cpu-dice import to keep exact.js first)
+
+## 2026-12-23T02:30:00-06:00 [MANUAL] Slick, the first fighter to be won in Adventure (Claude, asked for by the owner)
+- M2-FTR-SLICK: a tall skater with a cap, curls and roller skates and no grip at all: he rolls on after everything he does, his wavedash is the longest of all, he crawls and floats. Spark ball (slow, bounces once), Missile (hold to charge; one in eight goes off twice as hard as planned), Jump punch (25 % on its first frame, nose to nose, hardly anything after), Spin (tap B to rise). His taunt hurts, a little.
+- He waits at a new place on the second page of the map; whoever beats him there can play him. Six outfits, three victory poses, a voice, an ending, his own Target Test course.
+- M2-CPU-SLICK: comes in with wavedashes from level 7 on, answers out of his shield with the punch.
+- The engine: a kit can have its own grip (`traction`), a taunt that touches (`actions.taunt.hit`), a shot that bounces only so often (`hops`); behaviours can throw a die that replays and rollback throw the same (`S.roll`).
+- Section 461 is new; 75 (golden table), 456 and 460 follow.
 
 ## 2026-12-23T02:29:39-06:00 [IMPLEMENT] M3-REP-05d
 - Added KO_CALC_FRAMES and pure koCalc using driftPath for training KO % calculator
@@ -13,13 +27,6 @@
 - Deviation: none (separate import line to keep SAVESTATE_KEYS import exact for M2-ENG-01al)
 
 ## 2026-12-23T01:59:00-06:00 [MANUAL] Slick, the first fighter to be won in Adventure (Claude, asked for by the owner)
-- M2-FTR-SLICK: a tall skater with a cap, curls and roller skates and no grip at all: he rolls on after everything he does, his wavedash is the longest of all, he crawls and floats. Spark ball (slow, bounces once), Missile (hold to charge; one in eight goes off twice as hard as planned), Jump punch (25 % on its first frame, nose to nose, hardly anything after), Spin (tap B to rise). His taunt hurts, a little.
-- He waits at a new place on the second page of the map; whoever beats him there can play him. Six outfits, three victory poses, a voice, an ending, his own Target Test course.
-- M2-CPU-SLICK: comes in with wavedashes from level 7 on, answers out of his shield with the punch.
-- The engine: a kit can have its own grip (`traction`), a taunt that touches (`actions.taunt.hit`), a shot that bounces only so often (`hops`); behaviours can throw a die that replays and rollback throw the same (`S.roll`).
-- tools/check.sh: a race between `printf` and `grep -q` could fail a good commit under load ("is not imported by the game"); gone.
-- Section 461 is new; 75 (golden table), 399, 437, 456 and 460 follow.
-
 ## 2026-12-23T01:45:00-06:00 [MANUAL] Adventure and Adventure+ (Claude, asked for by the owner)
 - M5-MODE-02, owner decision 42: Solo > Adventure is a map of 18 fights on three pages of a sketchbook, each with a twist (metal, giants, everybody tiny, rain of items, rising lava, only aerials count) and three stars to win; The Author waits at the end. A win is kept and opens the places behind it.
 - Beating the map opens Adventure+: the same places with stronger CPUs, a stock less, the stages' dangers on and the pencil at its hardest, and a hidden place.
