@@ -72,7 +72,7 @@ function drawHurtboxes() {
 }
 // ---------- Poses for actions (rolls, dodges, grabs, throws, techs, ledge, charging) ----------
 // Returns { arms:{nS,nE,fS,fE}, fk:[nH,nK,fH,fK] | stance:{near,far,drop}, drop, tilt } or null.
-const SPECIAL_MOVES = new Set(['nspecial', 'sspecial', 'uspecial', 'dspecial']);
+// M2-ENG-01aj: SPECIAL_MOVES lives in src/data/actions.js
 const ease = f => f * f * (3 - 2 * f);
 function actionPose(p) {
   const A = (nS, nE, fS, fE) => ({ nS, nE, fS, fE });

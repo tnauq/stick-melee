@@ -1,6 +1,8 @@
 export const RUNTURN_FRAMES = 20; // unverified for our cast; GDD deviation
 export const TURN_FRAMES = 11;
 export const PIVOT_FRAMES = 10;   // M1-MOV-04: pivotT after a pivot (marks pivot attacks; estimate, GDD deviations)
+export const STATES = ['out', 'hitlag', 'action', 'ledge', 'tumble', 'hitstun', 'attack', 'charge', 'attackStart', 'jumpsquat', 'helpless', 'air', 'shield', 'squat', 'crouch', 'crawl', 'run', 'dash', 'walk', 'standup', 'idle'];
+export const SPECIAL_MOVES = new Set(['nspecial', 'sspecial', 'uspecial', 'dspecial']);
 export const ACTIONS = {
   roll:        { dur: 31, inv: [4, 19] },
   spotdodge:   { dur: 22, inv: [2, 15] },
