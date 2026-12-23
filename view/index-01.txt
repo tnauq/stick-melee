@@ -295,6 +295,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 </div>
 <script type="module">
 import { Math } from './src/sim/exact.js';
+import { IMPACT_KB, MAX_DECALS } from './src/data/fx.js';
 import { TOUCH_BUFFER, GAME_KEYS } from './src/data/input.js';
 import { SNAP_RING, MAX_STEPS_PER_FRAME } from './src/data/const.js';
 import { SAVESTATE_KEYS } from './src/data/training.js';
