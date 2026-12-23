@@ -94,7 +94,8 @@ void main() {
     else if (k == 7) {   // steel: a dim mirror of the sky, a hard light from the sun and a soft one from every lamp
       vec3 r = reflect(v, N); float fr = pow(1. - max(dot(N, -v), 0.), 4.), s = max(dot(r, uSunDir), 0.), sh = .25 + .75 * shade(1.); c = c * .72 + skyBase(r) * (.05 + .30 * fr) + uSunCol * sh * (pow(s, 14.) * .10 + pow(s, 70.) * .55);
       for (int i = 0; i < ${BD_LIGHTS}; i++) { vec3 L = uLP[i] - vW; float d2 = dot(L, L); c += uLC[i] * (.02 + vC * 1.6) * pow(max(dot(r, L / sqrt(d2 + 1.)), 0.), 12.) / (1. + d2 / 30000.); }
-      c += vec3(1., .13, .03) * uBoss.y * smoothstep(.46, .8, fbm(vW.xy * .035 + vec2(0., uTime * .25))) * 1.3 + vC * vA.x * uBoss.x; c = mix(c, vec3(1.5, 1.42, 1.36), uBoss.z);
+      float gap = 1. - smoothstep(.014, .036, max(vC.r, max(vC.g, vC.b)));   // heat glows in the gaps between the plates first, on the plates only when he is close to bursting
+      c += vec3(1., .15, .03) * (uBoss.y * gap * (1.9 + .5 * sin(uTime * 3. + vW.y * .06)) + max(uBoss.y - .8, 0.) * .8 * smoothstep(.46, .8, fbm(vW.xy * .035 + vec2(0., uTime * .25)))) + vC * vA.x * uBoss.x; c = mix(c, vec3(1.5, 1.42, 1.36), uBoss.z);
     } else c += vC * vA.x * (1. + uPulse);
   }
   float f = 1. - exp(-pow(dist * uFog.x, 1.5)); if (k == 3 || k == 4) f = max(f, smoothstep(uFog.y * .35, uFog.y, dist));
