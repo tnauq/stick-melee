@@ -1,3 +1,4 @@
+import { cleanTour } from '../modes/classic.js';
 import { btn, screenHead } from './screens.js';
 import { cleanSlots } from '../sim/lineup.js';
 import { cleanRules } from '../sim/rules.js';
@@ -24,15 +25,16 @@ export function overflowing(L) { return L.filter(R => !R.keep).sort((a, b) => b.
 // ---- the file: one line of text, so that it goes through every messenger; whatever comes in is checked piece by piece
 const toText = B => { let s = ''; for (let i = 0; i < B.length; i += 8192) s += String.fromCharCode.apply(null, B.subarray(i, i + 8192)); return btoa(s); }, toBytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
 export function replayFile(R) { return JSON.stringify(Object.assign({ game: 'stick-melee', kind: 'replay' }, R, { tapes: R.tapes.map(B => (B ? toText(B) : null)) })); }
-export function readReplay(text, K) {   // K = { fighters, stages, modes, items }: the keys this version of the game knows; null = not a replay it can play
+export function readReplay(text, K) {   // K = { fighters, stages, modes, items, versus (the stages of Classic) }: the keys this version of the game knows; null = not a replay it can play
   try {
     const o = JSON.parse(text), int = (v, lo, hi, d) => (Number.isInteger(v) && v >= lo && v <= hi ? v : d), S = o.set || {}, solo = o.mode !== 'versus'; if (o.game !== 'stick-melee' || o.kind !== 'replay' || (solo && !K.modes.includes(o.mode)) || !K.stages.includes(o.stage) || !(int(o.len, 1, 432000, 0) > 0)) return null;
     const words = v => (typeof v === 'string' ? v.replace(/[^\p{L}\p{N} .,!?+-]/gu, '').slice(0, 40) : ''), set = { p1: S.p1, p2: S.p2, alt1: int(S.alt1, 0, 5, 0), alt2: int(S.alt2, 0, 5, 0), players: S.players === 2 ? 2 : 1, level: int(S.level, 0, 2, 1), stage: o.stage, hazards: S.hazards === true, items: K.items.includes(S.items) ? S.items : 'off', chargeToggle: S.chargeToggle === true, autoLCancel: S.autoLCancel === true }; if (int(S.cpuLevel, 1, 10, 0)) set.cpuLevel = S.cpuLevel;
     const slots = o.slots === null || solo ? null : cleanSlots(o.slots, K.fighters); if (!K.fighters.includes(set.p1) || !K.fighters.includes(set.p2) || (o.slots && !solo && !slots) || (solo && !K.fighters.includes(o.f))) return null;
+    const tour = o.mode === 'classic' ? cleanTour(o.tour, K.fighters, K.versus || K.stages) : null; if (o.mode === 'classic' && !tour) return null;
     const rules = cleanRules(o.rules, K.items); if (Array.isArray(o.rules && o.rules.hc)) rules.hc = o.rules.hc.slice(0, 4).map(v => int(v, 1, 9, 5)); const nums = (L, n) => (Array.isArray(L) ? L.slice(0, n).map(v => int(v, 0, 4294967295, 0)) : []);
     const tapes = (Array.isArray(o.tapes) ? o.tapes : []).slice(0, 4).map(t => (typeof t === 'string' && t.length < 4e6 ? toBytes(t) : null)), at = int(o.at, 0, 8e15, 0); if (!tapes.some(Boolean) && !(slots && slots.every(q => q.cpu))) return null;
     const who = (Array.isArray(o.who) ? o.who : []).slice(0, 4).map(w => ({ f: K.fighters.includes(w && w.f) ? w.f : set.p1, alt: int(w && w.alt, 0, 5, 0), cpu: !!(w && w.cpu), id: int(w && w.id, 0, 3, 0) }));
-    return { id: int(o.id, 1, 8e15, at || 1), at, name: words(o.name), keep: true, mode: o.mode, f: solo ? o.f : null, alt: int(o.alt, 0, 5, 0), slots, ff: o.ff === true, rules, set, stage: o.stage, frame: int(o.frame, 0, 4e9, 0), countdown: int(o.countdown, 0, 600, 180), seeds: nums(o.seeds, 400), prints: nums(o.prints, 4000), len: o.len, who, won: nums(o.won, 4), tapes };
+    return { id: int(o.id, 1, 8e15, at || 1), at, name: words(o.name), keep: true, mode: o.mode, tour, f: solo ? o.f : null, alt: int(o.alt, 0, 5, 0), slots, ff: o.ff === true, rules, set, stage: o.stage, frame: int(o.frame, 0, 4e9, 0), countdown: int(o.countdown, 0, 600, 180), seeds: nums(o.seeds, 400), prints: nums(o.prints, 4000), len: o.len, who, won: nums(o.won, 4), tapes };
   } catch (e) { return null; }
 }
 // ---- the shelf: IndexedDB where there is one, otherwise only this visit remembers
