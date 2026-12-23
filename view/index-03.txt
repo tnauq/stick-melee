@@ -11,10 +11,16 @@ function updateArms(p) {
   if (!p.arm) p.arm = { nS: tg.nS, nE: tg.nE, fS: tg.fS, fE: tg.fE };
   for (const key of ['nS', 'nE', 'fS', 'fE']) p.arm[key] += (tg[key] - p.arm[key]) * k;
   p.arm.nE = clampE(p.arm.nE); p.arm.fE = clampE(p.arm.fE);
+  if (p.s.look === 'chest') { const o = lidTarget(p); p.lid = p.lid === undefined ? o : p.lid + (o - p.lid) * (p.attackFrame > 0 ? 0.6 : 0.35); if (!(p.attackFrame > 0)) for (const q of ['nS', 'fS']) p.arm[q] -= 360 * Math.round((p.arm[q] - tg[q]) / 360); }   // M2-FTR-MIMIC
   if (p.s.weapon) { const q = kitPose(p) || (p.action && p.action.type === 'taunt' ? poseAt(p.action.poses || actionData(p, 'taunt').poses, p.action.t) : null), H = p.s.weapon.hold, w = q && q.w !== undefined ? q.w : (H && H[p.crouching ? 'crouch' : p.shielding ? 'shield' : p.onGround ? '' : 'air']) || p.s.weapon.rest || 0; if (p.s.weapon.slide) { const g = q && q.g !== undefined ? q.g : p.s.weapon.grip; p.wg = p.wg === undefined ? g : p.wg + (g - p.wg) * k; if (Math.abs(w - p.wa) > 180) p.wa += 360 * Math.round((w - p.wa) / 360); }   // M2-FTR-LANCER: a pole slides through the hands; whole turns of it are forgotten
     p.wa = p.wa === undefined ? w : p.wa + (w - p.wa) * k; }   // M2-ENG-09: the weapon's angle off the forearm, eased like the arm
 }
 
+function lidTarget(p) {   // M2-FTR-MIMIC (exact name): how far the lid is open: the pose's `o`, else what he is doing; below 0 = shut tight, eyes and all
+  const q = kitPose(p) || (p.action && p.action.type === 'taunt' ? poseAt(p.action.poses || actionData(p, 'taunt').poses, p.action.t) : null); if (q && q.o !== undefined) return q.o; const t = p.animT;
+  if (p.shielding || p.action && /roll|spotdodge|airdodge|tech/.test(p.action.type)) return 0; if (p.hitstun > 0 || p.tumble) return 0.55 + 0.35 * Math.sin(t * 0.7); if (p.action && /hold|pummel/.test(p.action.type)) return 0.1 + 0.25 * Math.max(0, Math.sin(t * 0.4));
+  return p.onGround ? 0.22 + 0.06 * Math.sin(t * 0.075) + Math.min(0.14, Math.abs(p.vx) * 0.02) * Math.abs(Math.sin(t * 0.3)) : p.vy < 0 ? 0.12 : 0.42;
+}
 // Joint positions in facing-local space relative to the shoulder.
 function armJoints(S, E) {
   const s = S * Math.PI / 180, e = (S + clampE(E)) * Math.PI / 180;

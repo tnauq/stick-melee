@@ -2,6 +2,7 @@
 // (open by themselves at the end of a match), hint = how to get it, any = its conditions, one of them is enough: [counter, who, how much], read by unlockValue (src/ui/unlocks.js).
 export const UNLOCKS = [
   { id: 'golem', kind: 'fighter', name: 'Golem', hint: 'Win "Between a rock" on the first page of Adventure', any: [['adv', 'a7', 1]] },
+  { id: 'mimic', kind: 'fighter', name: 'Mimic', hint: 'Win "Finders keepers" on the first page of Adventure', any: [['adv', 'a8', 1]] },
   { id: 'slick', kind: 'fighter', name: 'Slick', hint: 'Beat him on the second page of Adventure', any: [['adv', 'b7', 1]] },
   { id: 'lancer', kind: 'fighter', name: 'Lancer', hint: 'Win "Point taken" on the second page of Adventure', any: [['adv', 'b9', 1]] },
   { id: 'hook', kind: 'fighter', name: 'Hook', hint: 'Win "Deep end" on the last page of Adventure', any: [['adv', 'c7', 1]] },

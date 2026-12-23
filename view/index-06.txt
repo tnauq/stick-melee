@@ -114,7 +114,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
   }
   const hp0 = victim.hp; victim.hp = Math.min(999, victim.hp + dealt); creditHit(attacker, victim, victim.hp - hp0);   // M3-STAT-01a
   emit('dmgnum', victim.x, victim.y - 75, victim.hp - hp0);   // M3-HUD-01a: the percent this hit added, for the optional popup (presentation decides)
-  if (victim.overs && victim.overs.length) { const L = victim.overs.filter(q => q.until !== 'hit'); if (L.length !== victim.overs.length) { victim.overs = L; setFighter(victim, victim.fighter); } }   // M2-ENG-05
+  if (victim.overs && victim.overs.length) { const L = victim.overs.filter(q => q.until !== 'hit' && !(q.until === 'hard' && dmg >= 30)); if (L.length !== victim.overs.length) { victim.overs = L; setFighter(victim, victim.fighter); } }   // M2-ENG-05
   if (opts.noFlinch) { emit('particles', victim.x, victim.y - 20, 4, Math.sign(victim.x - attacker.x)); emit('hudshake', victim.id, 4); return; }   // M2-FTR-VOLT: damage only, the victim keeps acting (Fox's laser)
   // Armor: if victim's current move has armor and this hit is under threshold during the window, absorb without KB
   if (victim.attackType && victim.attackFrame > 0) {
@@ -220,11 +220,11 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
 
 function startAttack(p, type, heavy = false, chargeMult = 1) {
   if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
-  if (p.airOnce && !p.onGround && (kitMove(p.s, type) || {}).oncePerAir) return;   // M2-FTR-GLITCH: once per trip off the ground (his up B leaves him free to act)
+  if (p.airOnce && !p.onGround && (haveMove(p, type) || {}).oncePerAir) return;   // M2-FTR-GLITCH: once per trip off the ground (his up B leaves him free to act)
 
   p.attackType = type;
   if (p.stats && p.stats.moves) p.stats.moves[type] = (p.stats.moves[type] || 0) + 1;   // M3-STAT-01e: move use counts
-  p.heavy = !!heavy && (kitMove(p.s, type) || {}).heavy !== false;   // M2-ENG-02: `heavy: false` = the move has no heavy version
+  p.heavy = !!heavy && (haveMove(p, type) || {}).heavy !== false;   // M2-ENG-02: `heavy: false` = the move has no heavy version
   p.chargeMult = chargeMult; p.sp = null; p.variant = pickVariant(p, type);
   p.attackAir = !p.onGround;
   if (!p.onGround && p.s && p.s.djc && p.djRise && p.vy < 0) p.vy = 0;
@@ -239,14 +239,12 @@ function startAttack(p, type, heavy = false, chargeMult = 1) {
   const B = specialOf(p); if (B && B.onStart) B.onStart(p, atkData(p), simApi);
 }
 function pickVariant(p, type) {   // M2-FTR-STICK: an angled tilt / smash: the stick (or C-stick) held forward and a little up or down at the press; the kit has `variants: { up, down }`
-  const V = (kitMove(p.s, type) || {}).variants, i = p.input; if (!V || !(V.up || V.down) || !i) return null;
+  const V = (haveMove(p, type) || {}).variants, i = p.input; if (!V || !(V.up || V.down) || !i) return null;
   const c = i.cstick, x = c ? c.x : i.stickX, y = c ? c.y : i.stickY; if (!(c || i.analog) || Math.abs(y) < 0.25 || Math.abs(y) > Math.abs(x) * 1.2) return null;
   return y < 0 ? (V.up ? 'up' : null) : V.down ? 'down' : null;
 }
 function specialOf(p) { const m = ownMove(p); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
 function gust(p, dx, dy, r, up, max) { foesOf(p).forEach(q => { if (!isIntangible(q) && !q.ledge && !(q.action && q.action.type === 'grabbed') && circleHitsCapsule(p.x + p.facing * dx, p.y + dy, r, hurtCapsule(q))) { q.vy = Math.max(-max, Math.min(q.vy, 2) - up); q.onGround = false; q.fastFalling = false; } }); }   // M2-FTR-GLITCH (exact name): wind: whoever is in the circle goes up, unhurt
-function roll(p, n) { if (n === 9 && solo && solo.M.nines) return 8; return Math.floor(mulberry32((matchFrames + 1) * 7919 + p.id * 104729)() * n); }   // M2-FTR-SLICK (exact name): a die with n sides for a behaviour, 0 to n - 1. It hangs on the match's clock and the player alone, so replays and rollback throw the same
-const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], pink: '#ff4fd8', dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
-
-// Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
-// Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
+function suck(p, reach, force) {   // M2-FTR-MIMIC (exact name): whoever is in front of him within reach is drawn towards him
+  foesOf(p).forEach(q => { const d = (q.x - p.x) * p.facing; if (d < 8 || d > reach || Math.abs(q.y - p.y) > 58 || q.ledge || isIntangible(q) || (q.action && q.action.type === 'grabbed')) return; q.vx -= p.facing * force * (q.onGround ? 1 : 0.7); if (q.onGround && Math.abs(q.vx) < 1.4) q.x -= p.facing * 1.5; if (!q.onGround) q.vy += Math.sign(p.y - q.y) * 0.16; });
+}

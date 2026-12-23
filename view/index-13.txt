@@ -1,255 +1,419 @@
-const backdrop = createBackdrop(document.getElementById('bg'));   // null without WebGL2: the flat stage is drawn as before
-const scenery = { t: 0, last: 0, shown: false, scale: 1, q: { i: 0, buf: [], done: false }, wind: 0, gust: 0, spin: 0, excite: 0, cut: 0, cutAt: 2, punch: 0, lines: 0, focus: { x: 0.5, y: 0.5 }, formK: 0, lift: { fire: 0, grass: 0, rock: 0, water: 0 }, board: null, boardKey: '' };
-const follow = { x: 800, y: 457.5, h: 675, vx: 0, vy: 0, vh: 0 };
-function resetFollow() { puffs = []; const V = stageView(); Object.assign(follow, { x: V.x + V.w / 2, y: V.y + V.h / 2, h: fitHeight(V, cssW / cssH), vx: 0, vy: 0, vh: 0 }); }
-function stepFollow() { if (scenery.cut > 0) scenery.cut--; if (entrance) { const q = sceneView(entrance.t, platforms[0]); Object.assign(follow, { x: q.x, y: q.y, h: Math.max(q.h, q.w / (cssW / cssH)), vx: 0, vy: 0, vh: 0 }); return; } const own = soloView(); if (own) { const k = own.k || 0.3; follow.x += (own.x - follow.x) * k; follow.y += (own.y - follow.y) * k; follow.h += (Math.max(own.h, (own.w || 0) / (cssW / cssH)) - follow.h) * 0.1; follow.vx = follow.vy = follow.vh = 0; return; }   // once per update: every living fighter, and the spot of a fresh KO, stay in view
-  const boxes = players.filter(p => p.stocks > 0).map(p => ({ x0: p.x - 25, x1: p.x + 25, y0: p.y - 85, y1: p.y + 40 }));
-  effects.forEach(e => { if (e.kind === 'koblast') boxes.push({ x0: e.x, x1: e.x, y0: e.y, y1: e.y }); });
-  followStep(follow, followTarget(boxes, stageView(), cssW / cssH));
-}
-function viewCamera() {   // the 2D transform of this frame: { s, ox, oy } as getCamera()
-  if (matchState === 'menu') return menuCamera();
-  if (cinema.on && cinema.cam) { const C = cinema.cam, s = cssH / C.h; return { s, ox: cssW / 2 - C.x * s, oy: cssH / 2 - C.y * s }; }   // M3-REP-02: the free camera of a replay
-  if ((settings.fixedCam || (gameMode === 'versus' && hasSpecial(rules, 'fixed'))) && !soloView()) return getCamera();
-  const s = cssH / follow.h; return { s, ox: cssW / 2 - follow.x * s, oy: cssH / 2 - follow.y * s };
-}
-// Draws the 3D stage for this frame's camera and shake; returns false when it is off or cannot run.
-function drawScenery(cam, sx, sy) {
-  const on = !!backdrop && backdrop.ok() && !settings.flatStage && !lowQuality() && scenery.scale > 0, S = scenery;
-  if (on !== S.shown && backdrop) document.getElementById('bg').style.visibility = on ? 'visible' : 'hidden';
-  S.shown = on; if (!on) return false;
-  const now = performance.now() / 1000, dt = S.last ? Math.min(0.1, now - S.last) : 0, st = STAGES[currentStage] || STAGES.battlefield, menu = matchState === 'menu', ease = r => 1 - Math.exp(-dt * r); S.last = now; S.t += dt;
-  const W = !menu && settings.hazards === true && st.wind, wt = W ? matchFrames % W.every - (W.every - W.dur) : -999, wd = W ? (Math.floor(matchFrames / W.every) % 2 === 0 ? 1 : -1) : 0, blow = W && matchFrames % W.every >= W.every - W.dur ? (Math.floor(matchFrames / W.every) % 2 === 0 ? 1 : -1) : 0;
-  S.wind += (blow - S.wind) * ease(2); S.spin += dt * (1 + Math.abs(S.wind) * 9 + Math.abs(S.gust) * 5); S.gust += ((wt > -170 ? wd : 0) - S.gust) * ease(wt > -170 ? 1.7 : 1);   // the mill turns to the stage 170 updates before it blows
-  const form = st.cycle && !menu ? stageForm : 'base'; S.formK += ((form === 'base' ? 0 : 1) - S.formK) * ease(3); for (const k in S.lift) S.lift[k] += ((k === form ? 1 : 0) - S.lift[k]) * ease(2.4);
-  const calm = flashMode() !== 'normal', glow = calm ? 0.35 : 1, lights = []; let hype = 0;
-  if (!menu) {
-    for (const e of effects) { const k = { koblast: 14, boom: 16, rays: 4, shock: 2.6, star: 1.6, ring: 1.6, clank: 2.2 }[e.kind]; if (!k) continue; const a = 1 - e.t / e.dur; if (e.kind === 'koblast' || e.kind === 'boom') hype = 1; else if (e.kind === 'rays') hype = Math.max(hype, 0.45); lights.push({ x: e.x, y: e.y, c: linColor(/^#[0-9a-f]{6}$/i.test(e.color) ? e.color : '#ffffff').map(v => v * k * a * glow) }); }
-    for (const q of projectiles) { const o = players[q.owner]; if (o) lights.push({ x: q.x, y: q.y, c: linColor(o.color).map(v => v * 1.1) }); }
-    lights.sort((a, b) => b.c[0] + b.c[1] + b.c[2] - a.c[0] - a.c[1] - a.c[2]); lights.length = Math.min(lights.length, 4);
-  }
-  S.excite = Math.max(hype, S.excite - dt * 0.55);
-  let lines = 0, punch = 0; if (!menu) for (const e of effects) { const k = { koblast: 1.1, boom: 0.9, rays: 0.95 }[e.kind]; if (!k) continue; const q = e.kind === 'koblast' ? edgeBlast(e) : e, a = k * Math.max(0, 1 - e.t / (e.kind === 'koblast' ? 26 : 15)); if (a > lines) { lines = a; S.focus = { x: (q.x * cam.s + cam.ox) / cssW, y: 1 - (q.y * cam.s + cam.oy) / cssH }; } }
-  S.lines = lines * (calm ? 0.35 : 1); S.punch = S.lines; const look = settings.look || 'anime';
-  const who = menu ? (screen ? [] : dolls) : players.filter(p => p.stocks > 0), view = { x: (cssW / 2 - cam.ox - sx) / cam.s, y: (cssH / 2 - cam.oy - sy) / cam.s, h: cssH / cam.s };
-  return backdrop.draw({ key: st.scene || (currentStage in STAGES ? currentStage : 'battlefield'), w: platforms[0].w, cssW, cssH, scale: Math.min(dpr, 1.5) * S.scale, view, time: S.t, wind: S.wind, spin: S.spin, excite: S.excite, pulse: S.excite * (calm ? 0 : 0.8), form, formK: S.formK, formLift: S.lift,
-    platforms, lights, mf: menu ? 0 : currentStage === 'lavatemple' ? lavaClock(matchFrames) : matchFrames, hazards: !menu && (settings.hazards === true || lavaOn()), BALL: STAGES.craneyard.ball, gust: S.gust, warn: !menu && currentStage === 'arena' && arenaWarn(matchFrames), look, focus: S.focus, lines: S.lines, punch: S.punch, impact: S.cut > 0 && !menu ? (S.cut > S.cutAt ? 1 : 2) : 0, props: menu ? [] : shownProps().map(q => { const o = itemPose(q.type, q.state, S.t, q.vx, q.seed), k = q.type === 'cabinet' ? 1.1 : 1.3; o.s = k; o.dy += q.r * (k - 1); return Object.assign(q, o); }), figures: who.filter(p => menu || !unseen(p)).map(p => ({ x: p.x, y: p.y + 40, r: 30, a: 0.62 })), shadows: S.scale > 0.5, shut: !!entrance && entrance.t < 150, boss: menu ? null : theBoss(calm), board: currentStage === 'arena' ? scoreboard(menu) : null });
-}
-function theBoss(calm) {   // M3-BOSS-02 (exact name): how CPU's 3D head stands in this picture, or null
-  const m = platforms[0]; if (entrance) return entrancePose(entrance.t, { x: m.x + m.w / 2, y: m.y, me: players[0] }); const B = solo && solo.S && solo.S.boss; return B ? bossPose(B, { me: players[0], t: matchFrames + 180 - Math.min(180, countdown), calm, y: m.y, w: m.w, x0: m.x }) : null;
-}
-function scoreboard(menu) {   // Arena Shift's stadium screen shows the live match; redrawn only when its text changes
-  const S = scenery, two = isTwoP(), alarm = !menu && arenaWarn(matchFrames) && Math.floor(matchFrames / 15) % 2, names = menu ? [FIGHTERS[settings.p1].name, FIGHTERS[settings.p2].name] : players.map(p => p.s.name), big = menu ? ['VS', ''] : players.map(p => p.stocks > 0 ? Math.floor(p.hp) + '%' : 'OUT'), dots = menu ? [0, 0] : players.map(p => p.stocks);
-  const key = [names, big, dots, menu, two, alarm].join('|'); if (S.boardKey === key) return { key, canvas: S.board };
-  if (!S.board) { S.board = document.createElement('canvas'); S.board.width = 560; S.board.height = 240; } S.boardKey = key; const g = S.board.getContext('2d');
-  g.fillStyle = '#0c1230'; g.fillRect(0, 0, 560, 240); g.textAlign = 'center'; const face = HUD_FACE;
-  [0, 1].forEach(i => { const x = 140 + i * 280, c = players[i].color; g.fillStyle = c; g.fillRect(i ? 552 : 0, 0, 8, 240); g.font = '700 40px ' + face; g.fillText(names[i].toUpperCase(), x, 62); g.fillStyle = '#fff'; g.font = '800 96px ' + face; g.fillText(big[i], menu ? 280 : x, 158); g.fillStyle = c; for (let k = 0; k < dots[i]; k++) g.fillRect(x - dots[i] * 17 + k * 34 + 5, 190, 24, 14); });
-  if (alarm) { g.fillStyle = '#e8243f'; g.fillRect(0, 0, 560, 240); g.fillStyle = '#fff'; g.font = '800 120px ' + face; g.fillText('SHIFT!', 280, 160); }
-  return { key, canvas: S.board };
-}
-function drawTargetHints(cam) {   // (exact name) a small mark at the screen's edge for every target outside the picture
-  ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.lineJoin = 'round'; for (const q of solo.S.targets) { const x = q.x * cam.s + cam.ox, y = q.y * cam.s + cam.oy, R = 9; if (!q.on || (x > -10 && x < cssW + 10 && y > -10 && y < cssH + 10)) continue;
-    const bx = Math.max(R + 8, Math.min(cssW - R - 8, x)), by = Math.max(R + 8, Math.min(cssH - R - 8, y)), a = Math.atan2(y - by, x - bx); ctx.beginPath(); ctx.moveTo(bx + Math.cos(a) * (R + 7), by + Math.sin(a) * (R + 7)); ctx.lineTo(bx + Math.cos(a + 0.75) * R, by + Math.sin(a + 0.75) * R); ctx.lineTo(bx + Math.cos(a - 0.75) * R, by + Math.sin(a - 0.75) * R); ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 4; ctx.stroke(); ctx.fillStyle = '#fff'; ctx.fill();
-    [[R, '#ff4d4d'], [R * 0.6, '#ffffff'], [R * 0.28, '#ff4d4d']].forEach(([r, c], i) => { ctx.beginPath(); ctx.arc(bx, by, r, 0, Math.PI * 2); if (!i) ctx.stroke(); ctx.fillStyle = c; ctx.fill(); }); } ctx.restore();
-}
-// A fighter outside the picture shows up in a bubble at the screen's edge, pointing to where it is.
-function drawOffscreen(cam) {
-  players.forEach(p => {
-    if (p.stocks <= 0) return; const x = p.x * cam.s + cam.ox, y = (p.y - 20) * cam.s + cam.oy, R = Math.max(26, Math.min(40, cssH * 0.055)), pad = R + 16; if (x > -8 && x < cssW + 8 && y > -8 && y < cssH + 8) return;
-    const bx = Math.max(pad, Math.min(cssW - pad, x)), by = Math.max(pad, Math.min(cssH - pad, y)), a = Math.atan2(y - by, x - bx), k = R / 78;
-    ctx.save(); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = p.color; ctx.beginPath(); ctx.moveTo(bx + Math.cos(a) * (R + 13), by + Math.sin(a) * (R + 13)); ctx.lineTo(bx + Math.cos(a + 0.42) * R, by + Math.sin(a + 0.42) * R); ctx.lineTo(bx + Math.cos(a - 0.42) * R, by + Math.sin(a - 0.42) * R); ctx.closePath(); ctx.fill();
-    ctx.beginPath(); ctx.arc(bx, by, R, 0, Math.PI * 2); ctx.fillStyle = 'rgba(11, 14, 34, 0.86)'; ctx.fill(); ctx.save(); ctx.clip(); ctx.translate(bx, by); ctx.scale(k, k); ctx.translate(-p.x, -(p.y - 20)); drawStick(p); ctx.restore();
-    ctx.strokeStyle = p.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(bx, by, R, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-  });
-}
-// Title screen: the two chosen fighters stand on the chosen stage and show off a move now and then. They are copies, never the match's players.
-const DOLL_MOVES = ['fsmash', 'jab', 'usmash', 'ftilt', 'dtilt', 'utilt'].filter(m => attacks[m]);
-const dollPool = PLAYER_INIT.map((q, i) => Object.assign(JSON.parse(q), { x: i ? 862 : 738, y: 572, facing: i ? -1 : 1, onGround: true, wasGround: true, trail: [], rest: 90 + i * 70, turn: i * 2 }));
-dollPool.forEach(d => setFighter(d, 'stick')); const dolls = dollPool.slice(0, 2);   // M3-ENG-01: one per slot of the line-up
-function previewStage() {   // the title shows the stage and fighters picked in the menu
-  if (matchState !== 'menu') return;
-  const outfits = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0), L = matchSlots() || [{ f: settings.p1, alt: outfits[0] }, { f: settings.p2, alt: outfits[1] }], n = L.length;
-  dolls.length = 0; dolls.push(...dollPool.slice(0, n));
-  dolls.forEach((d, i) => { const k = L[i].f; d.alt = L[i].alt; d.hat = i === 0 && settings.ctl1 !== 'cpu' && settings.hat && isOpen(settings.hat) ? settings.hat : null; d.x = 800 + (i - (n - 1) / 2) * (n < 3 ? 124 : 96); d.facing = d.x > 800 ? -1 : 1; if (d.fighter !== k) { setFighter(d, k); d.rest = Math.min(d.rest, 12); d.attackFrame = 0; d.attackType = null; } });
-  const key = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (key !== currentStage) { currentStage = key; platforms = getPlatforms(); }
-}
-function stepDolls() {
-  dolls.forEach(d => {
-    if (d.attackFrame > 0) { const a = atkData(d); if (++d.attackFrame > a.startup + a.active + a.recovery) { d.attackFrame = 0; d.attackType = null; } }
-    else if (--d.rest <= 0) { d.attackType = DOLL_MOVES[d.turn++ % DOLL_MOVES.length]; d.attackFrame = 1; d.rest = 150 + (d.id * 47 + d.turn * 31) % 90; }
-    updateArms(d); updateLegs(d);
-  });
-}
-// ---- the fighters' show-only state: cloth, afterimages, smoke (kept outside the players, so no snapshot or test of the sim ever sees it)
-const flairs = new WeakMap(); let puffs = [], silhouette = null; const palCache = {};
-function flairOf(p) { let F = flairs.get(p); if (!F) flairs.set(p, F = { a: {}, b: {}, ghosts: [], ground: true }); return F; }
-function tint(c, k) { return k ? '#' + [1, 3, 5].map(i => { const v = parseInt(c.slice(i, i + 2), 16); return Math.round(v + (255 - v) * k).toString(16).padStart(2, '0'); }).join('') : c; }   // c mixed with white
-function palette(c) { return palCache[c] || (palCache[c] = { far: shade(c, 0.74), dark: shade(c, 0.36), hair: shade(c, 0.62) }); }
-function moodOf(p) {
-  const a = p.action && p.action.type; if (p.tumble || a === 'shieldbreak') return 'out'; if (p.hitstun > 0 || p.shieldStun > 0 || /grabbed|stunned|frozen|buried|knockdown/.test(a || '')) return 'hurt';
-  if (p.pending && p.pending.charging) return 'charge'; if (p.attackFrame > 3 && p.attackType && atkData(p).mood) return atkData(p).mood; if (p.attackFrame > 0 || /throw|pummel|grab|ledgeattack|getupattack/.test(a || '')) return 'fierce'; if (a === 'asleep') return 'blink';
-  return (p.animT + p.id * 71) % 210 < 7 ? 'blink' : Math.abs(p.vx) > 5 || p.hp >= 100 ? 'set' : 'calm';
-}
-function puff(x, y, r, vx, vy, dur, tone) { if (puffs.length < 90) puffs.push({ x, y, r, vx, vy, t: 0, dur, tone }); }
-function stepFlair(list) {
-  if (matchState === 'playing' && settings.hazards === true) { const B = STAGES.craneyard.ball, W = (STAGES[currentStage] || {}).wind; if ((currentStage === 'craneyard' && matchFrames % B.every === B.every - B.dur - CRANE_LEAD) || (W && matchFrames % W.every === W.every - W.dur - 170) || (currentStage === 'lavatemple' && matchFrames % STAGES.lavatemple.lava.every === STAGES.lavatemple.lava.start - 20)) SFX.horn(); }   // the hazard announces itself
-  puffs = puffs.filter(q => { q.x += q.vx; q.y += q.vy; q.vx *= 0.92; q.vy = q.vy * 0.92 - 0.03; return ++q.t < q.dur; });
-  list.forEach(p => {
-    if (p.stocks > 0 && p.attackFrame > 0 && p.attackType && matchState === 'playing') { const m = atkData(p), S = flairOf(p); if (p.attackFrame === m.startup + 2 && !(p.hitstop > 0) && S.swung !== p.attackType + matchFrames && !m.special) { S.swung = p.attackType + matchFrames; SFX.swing(p.fighter, m.dmg >= 13, voiceOf(p.fighter).hit); } }   // M3-AUD-01
-    if (p.stocks <= 0 || !p.arm || !p.leg) return; const F = flairOf(p), h = p.s.scale ? bodyCapsule(Object.assign({}, p, { s: Object.assign({}, p.s, { scale: 0 }) })) : hurtCapsule(p), th = bodyPose(p).tilt * Math.PI / 180, look = p.s.look, f = p.facing, v = Math.hypot(p.vx, p.vy), k = Math.hypot(p.kbVx || 0, p.kbVy || 0), air = !p.onGround;
-    if (look !== 'square' && look !== 'bolt') { const back = look === 'scarf' ? [-3, 15] : look === 'cape' ? [-5, 21] : look === 'plume' ? [-13, -19] : look === 'horns' ? [-8, 44] : look === 'coat' ? [-6, 40] : look === 'skate' ? [-7, 52] : look === 'ball' ? [-2, -21] : [-13, -7], x = h.x2 + (back[0] * Math.cos(th) * f - back[1] * Math.sin(th)), y = h.y2 + back[0] * f * Math.sin(th) + back[1] * Math.cos(th), o = { n: look === 'scarf' ? 9 : 7, len: look === 'scarf' ? 7.5 : look === 'cape' ? 8.4 : 6, dir: f, wind: scenery.wind, t: p.animT }; ribbonStep(F.a, x, y, o); ribbonStep(F.b, x, y + 2, Object.assign({}, o, { n: o.n - 2, t: o.t + 31 })); }
-    const fast = !p.hitstop && (k > 11 || (look === 'scarf' ? v > 8.5 : v > 12.5) || (p.attackFrame > 0 && (p.attackType === 'sspecial' || p.attackType === 'uspecial')));
-    if (fast) { const b = bodyPose(p); F.ghosts.push({ x: p.x, y: p.y, drop: p.leg.drop, tilt: b.tilt, headY: b.headY, facing: f, nA: armJoints(p.arm.nS, p.arm.nE), fA: armJoints(p.arm.fS, p.arm.fE), nL: legJoints(p.leg.nH, p.leg.nK), fL: legJoints(p.leg.fH, p.leg.fK) }); if (F.ghosts.length > 7) F.ghosts.shift(); } else F.ghosts.shift();
-    if (lowQuality()) return; const rnd = fxRandom;
-    if (k > 10 && p.hitstun > 0 && !p.hitstop) puff(p.x + (rnd() - 0.5) * 16, p.y - 18 + (rnd() - 0.5) * 20, 5 + rnd() * 6 + k * 0.22, (rnd() - 0.5) * 0.8, (rnd() - 0.5) * 0.8, 20 + rnd() * 12, p.hp > 90 ? 1 : 0);
-    if (!air && !F.ground) for (const s of [-1, 1]) for (let i = 0; i < 2; i++) puff(p.x + s * 8, p.y + 37, 4 + rnd() * 3, s * (1.6 + i + rnd()), -0.4 - rnd() * 0.5, 13 + rnd() * 6, 0);
-    if (air && F.ground && p.vy < -8) for (let i = 0; i < 3; i++) puff(p.x + (i - 1) * 9, p.y + 38, 4 + rnd() * 3, (i - 1) * 1.1, -0.3, 13, 0);
-    if (!air && (p.dashT > 0 || p.running) && p.animT % 6 === 0 && Math.abs(p.vx) > 5) puff(p.x - f * 12, p.y + 37, 3 + rnd() * 3, -f * 1.2, -0.5, 14, 0);
-    if (p.hp >= 100 && p.animT % 11 === 0) puff(h.x2 + (rnd() - 0.5) * 18, h.y2 - 12, 3 + rnd() * 3, 0, -1.3, 24, 2);
-    F.ground = !air;
-  });
-}
-function drawPuffs() {
-  ctx.save(); const tone = [['#f4f0e6', '#c9c2b8'], ['#4a4458', '#2a2638'], ['#ffe9d6', '#ffc9a8']]; ctx.lineWidth = 2.6; ctx.strokeStyle = INK;
-  for (const pass of [0, 1, 2]) for (const q of puffs) { const k = q.t / q.dur, r = q.r * (0.6 + 0.9 * Math.sqrt(k)) * (k > 0.55 ? 1 - (k - 0.55) / 0.45 : 1); if (r < 0.6) continue; ctx.globalAlpha = q.tone === 2 ? 0.55 : 1; ctx.beginPath(); ctx.arc(q.x - (pass === 2 ? r * 0.18 : 0), q.y - (pass === 2 ? r * 0.2 : 0), pass === 2 ? r * 0.72 : r, 0, Math.PI * 2); if (pass === 0) { if (q.tone !== 2) ctx.stroke(); } else { ctx.fillStyle = tone[q.tone][pass === 1 ? 1 : 0]; ctx.fill(); } }
-  ctx.restore();
-}
-function drawAura(p) {   // a charging fighter burns: jagged flames that climb with the charge
-  const ch = p.pending && p.pending.charging; if (!ch) return; const k = Math.min(1, p.pending.c / CHARGE_MAX), B = p.pending.kind === 'B', n = 22, R = 30 + 20 * k, t = p.animT;
-  ctx.save(); ctx.lineJoin = 'miter'; for (const [s, c, a] of [[1.12, INK, 0.8], [1, B ? SPECIAL_COLOR : '#ff8a1e', 0.85], [0.74, B ? '#ffd6f5' : '#ffe36e', 0.9]]) { ctx.globalAlpha = a * (0.4 + 0.6 * k); ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < n; i++) { const g = i / n * Math.PI * 2, up = Math.max(0, -Math.sin(g)), z = i % 2 ? 0.74 : 1 + (0.18 + 0.75 * up * k) * Math.abs(Math.sin(t * 0.37 + i * 2.4)); ctx.lineTo(p.x + Math.cos(g) * R * 0.82 * z * s, p.y - 14 + Math.sin(g) * R * 1.25 * z * s); } ctx.closePath(); ctx.fill(); } ctx.restore();
-}
-function drawShots() {   // the slingshot's pebbles and the plush dragon's flames
-  projectiles.forEach(q => { if (q.kind === 'pebble') { ctx.save(); ctx.translate(q.x, q.y); ctx.rotate(q.life * 0.4); ctx.beginPath(); for (const [i, r] of [6, 5, 6.4, 4.8, 5.8].entries()) { const a = i / 5 * 6.283; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.closePath(); ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); ctx.fillStyle = '#b9b3a4'; ctx.fill(); ctx.restore(); }
-    else if (q.kind === 'flame') { ctx.save(); ctx.translate(q.x, q.y); ctx.scale(Math.sign(q.vx) || 1, 1); for (const [k, c] of [[1.25, INK], [1.05, '#ff6a1e'], [0.66, '#ffd23f'], [0.32, '#fff7d6']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(11 * k, 0); ctx.quadraticCurveTo(4 * k, -11 * k, -8 * k, -8 * k); ctx.lineTo(-13 * k, -2 * k - (q.life % 6)); ctx.lineTo(-20 * k, 0); ctx.lineTo(-13 * k, 3 * k); ctx.lineTo(-8 * k, 8 * k); ctx.quadraticCurveTo(4 * k, 11 * k, 11 * k, 0); ctx.fill(); } ctx.restore(); } });
-}
-function shownProps() {   // every item to draw: lying, falling, held, thrown (blinking ones skip frames)
-  const L = [], add = (type, x, y, state, vx, seed) => L.push({ type, x, y, r: ITEM_TYPES[type].r, state, vx, seed }), s = q => Math.abs(q.x * 0.13) % 6;
-  items.forEach((it, i) => { if (it.holder < 0 && !it.live && it.timer > ITEM_LIFE - ITEM_BLINK && Math.floor(it.timer / 4) % 2) return; if (it.holder >= 0 && players[it.holder] && holdsTool(players[it.holder])) return;   // a tool is drawn in the fighter's hand
-    const h = it.holder >= 0 && players[it.holder]; add(it.type, h ? h.x + h.facing * 17 : it.x, h ? h.y - 8 : it.y, h ? 'held' : it.live ? 'live' : it.state, h ? h.facing : 0, i * 1.7); });
-  projectiles.forEach(q => { if (q.item) add(q.item, q.x, q.y, 'thrown', q.vx, 0); }); return L;
-}
-function menuCamera() {   // stands the two fighters inside the title's free middle area (#t-ring), with a slow drift for depth
-  const el = document.getElementById('t-ring'), q = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null; if (!q || !q.width) return getCamera();
-  const s = Math.max(0.5, Math.min(q.height / 200, q.width / (dolls.length < 3 ? 330 : 90 + dolls.length * 96), cssH / 330)), t = scenery.t, foot = q.top + q.height * 0.9;
-  return { s, ox: q.left + q.width / 2 - (800 + Math.sin(t * 0.21) * 16) * s, oy: foot - (612 + Math.sin(t * 0.16) * 5) * s };
-}
-function drawDolls() { if (!lowQuality()) dolls.forEach(d => drawTrail(d)); dolls.forEach(d => drawStick(d)); }
-
-function drawStar(x, y, r, rot, color, alpha) {
-  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = color;
-  ctx.beginPath();
-  for (let i = 0; i < 8; i++) { const rr = i % 2 === 0 ? r : r * 0.28, a = i * Math.PI / 4; ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
-  ctx.closePath(); ctx.fill(); ctx.restore();
-}
-function edgeBlast(e) {   // a KO blast starts at the edge of the picture, whatever the camera shows: slide it out along its own direction
-  const cam = viewCamera(), dx = -Math.cos(e.ang), dy = -Math.sin(e.ang), x0 = -cam.ox / cam.s, y0 = -cam.oy / cam.s, x1 = x0 + cssW / cam.s, y1 = y0 + cssH / cam.s;
-  const t = Math.min(dx > 0 ? (x1 - e.x) / dx : dx < 0 ? (x0 - e.x) / dx : Infinity, dy > 0 ? (y1 - e.y) / dy : dy < 0 ? (y0 - e.y) / dy : Infinity);
-  return t > 0 && t < 4000 ? Object.assign({}, e, { x: e.x + dx * t, y: e.y + dy * t }) : e;
-}
-function drawEffects() {
-  for (const q of effects) {
-    const e = q.kind === 'koblast' ? edgeBlast(q) : q, f = e.t / e.dur, al = 1 - f;
-    ctx.save(); ctx.globalAlpha = al; ctx.strokeStyle = e.color; ctx.fillStyle = e.color;
-    if (e.kind === 'dmgnum') { const s = Math.round(e.v) + '%', y = e.y - 40 * f; ctx.font = 'bold 26px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = INK; ctx.strokeText(s, e.x, y); ctx.fillText(s, e.x, y); }   // M3-HUD-01a: rises 40 units and fades over its 45 updates
-    else if (e.kind === 'ring') { ctx.lineWidth = 4 * al + 1; ctx.beginPath(); ctx.arc(e.x, e.y, 6 + e.r * f, 0, Math.PI * 2); ctx.stroke(); }
-    else if (e.kind === 'shock') { ctx.lineWidth = 4 * al + 1; ctx.beginPath(); ctx.ellipse(e.x, e.y, 10 + e.r * f, (10 + e.r * f) * 0.22, 0, 0, Math.PI * 2); ctx.stroke(); }
-    else if (e.kind === 'streak') { ctx.lineWidth = 3; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(e.x - e.dir * 20, e.y + i * 14); ctx.lineTo(e.x - e.dir * (50 + 30 * f), e.y + i * 14); ctx.stroke(); } }
-    else if (e.kind === 'koblast') {
-      ctx.globalCompositeOperation = 'lighter';   // a fan of tapered light beams from the edge the fighter crossed
-      for (let i = -3; i <= 3; i++) {
-        const a = e.ang + i * 0.17 + Math.sin(e.x + i * 9) * 0.04, len = (i % 2 ? 420 : 760) * Math.min(1, f * 3.2 + 0.15), wd = (i % 2 ? 18 : 34) * al, c = Math.cos(a), n = Math.sin(a);
-        ctx.globalAlpha = al * (i % 2 ? 0.55 : 0.8); ctx.fillStyle = i % 2 ? '#fff' : e.color;
-        ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(e.x + c * len * 0.3 - n * wd, e.y + n * len * 0.3 + c * wd); ctx.lineTo(e.x + c * len, e.y + n * len); ctx.lineTo(e.x + c * len * 0.3 + n * wd, e.y + n * len * 0.3 - c * wd); ctx.closePath(); ctx.fill();
+function clankCheck() {
+  for (let i = 0; i < players.length; i++) {
+    for (let j = i + 1; j < players.length; j++) {
+      const a = players[i], b = players[j]; if (allied(i, j)) continue;
+      const getBoxes = (q) => {
+        if (!(q.stocks > 0 && q.hitstop === 0 && q.onGround && !q.attackAir && q.attackType)) return [];
+        const hbs = activeHitboxes(q), defs = moveBoxes(q);
+        return hbs.map(box => {
+          const data = atkData(q, defs[box.k]);
+          if (data.grab || defs[box.k].noHit) return null;
+          return Object.assign({}, box, { dmg: data.dmg || 0 });
+        }).filter(Boolean);
+      };
+      const boxesA = getBoxes(a), boxesB = getBoxes(b);
+      let da = -1, db = -1, overlapped = false;
+      for (const b1 of boxesA) for (const b2 of boxesB) {
+        if (Math.hypot(b1.x - b2.x, b1.y - b2.y) < b1.r + b2.r) {
+          overlapped = true;
+          da = Math.max(da, b1.dmg);
+          db = Math.max(db, b2.dmg);
+        }
       }
-      ctx.globalAlpha = al; ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(e.x, e.y, 26 * al + 6, 0, Math.PI * 2); ctx.fill();
+      if (!overlapped) continue;
+      const lag = hitlagFrames(Math.max(da, db));
+      if (da <= db + CLANK_RANGE) {
+        startAction(a, 'rebound', { dur: Math.ceil(0.559 * (da + 10)) });
+        a.hitstop = lag; a.vx = 0;
+      }
+      if (db <= da + CLANK_RANGE) {
+        startAction(b, 'rebound', { dur: Math.ceil(0.559 * (db + 10)) });
+        b.hitstop = lag; b.vx = 0;
+      }
+      emit('sfx', 'block');
+      emit('particles', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20, 6, 0, ['#fff', '#ffe066']);
+      emit('fx', 'clank', (a.x + b.x) / 2, (a.y + b.y) / 2 - 20);   // M3-ART-02a
     }
-    else if (e.kind === 'boom') {
-      const k = Math.sqrt(f), R = e.r; ctx.globalAlpha = 1;
-      if (f < 0.42) { drawBurst(ctx, e.x, e.y, R * (0.55 + 0.75 * k), Math.floor(e.x) % 91, '#ff5a1e', INK, 1 - f); drawBurst(ctx, e.x, e.y, R * (0.4 + 0.45 * k), Math.floor(e.y) % 83, '#ffd23f', INK, 1 - f); }
-      ctx.globalAlpha = al; ctx.strokeStyle = '#fff'; for (const o of [0.7, 1, 1.25]) { ctx.lineWidth = 7 * al; ctx.beginPath(); ctx.arc(e.x, e.y, R * o * k * 1.25, 0, Math.PI * 2); ctx.stroke(); }
-      if (e.t === 1 && !e.smoked) { e.smoked = true; for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283; puff(e.x + Math.cos(a) * R * 0.35, e.y + Math.sin(a) * R * 0.3, 12 + (i * 7) % 11, Math.cos(a) * (3 + i % 3), Math.sin(a) * (2.4 + i % 2), 34 + (i * 5) % 14, i % 3 ? 1 : 0); } }
+  }
+}
+function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
+  if ((STAGES[currentStage] || {}).cycle && arenaForm(matchFrames) !== stageForm) { platforms = getPlatforms(); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
+  platforms.forEach((q, i) => {
+    if (q.track) players.forEach(p => { if (p.onGround && p.onPlat === i && p.stocks > 0) p.x -= q.track; });   // M2-STG-07b (exact key): a track body carries the players standing on it to the left
+    if (!q.motion) return;
+    const isle = q.motion.isle && isleAt(STAGES.isles.isles, q.set, settings.hazards === true ? matchFrames : 0), s = isle ? 0 : Math.sin(2 * Math.PI * matchFrames / q.motion.period + (q.motion.phase || 0)), nx = isle ? q.x0 + isle.dx : q.x0 + q.motion.ax * s, ny = isle ? q.y0 : q.y0 + q.motion.ay * s, dx = nx - q.x, dy = ny - q.y;
+    q.x = nx; q.y = ny; if (isle) q.away = isle.away;   // M2-STG-10
+    players.forEach(p => { if (p.onGround && p.onPlat === i) { p.x += dx; p.y += dy; } });
+    players.forEach(p => { if (p.ledge && q.main && (p.ledgeBody || 0) === i) { p.x += dx; p.y += dy; } });   // M2-STG-07c: a player hanging on a moving solid body's ledge moves with it
+    projectiles.forEach(o => { if (o.ground === 'stop' && o.vx === 0 && Math.abs(o.y + o.r - (surfaceY(q, o.x + dx) - dy)) < 1e-6 && o.x + o.r > q.x - dx && o.x - o.r < q.x - dx + q.w) { o.x += dx; o.y += dy; } });   // M2-STG-08d: a resting 'stop' projectile rides a moving sloped platform
+    items.forEach(o => { const r = ITEM_TYPES[o.type].r; if (o.holder < 0 && o.state === 'ground' && Math.abs(o.y + r - (surfaceY(q, o.x + dx) - dy)) < 1e-6 && o.x > q.x - dx && o.x < q.x - dx + q.w) { o.x += dx; o.y += dy; } });   // M2-STG-08d: a resting item rides a moving sloped platform
+  });
+}
+function stepWind() {   // M2-STG-03b (exact name): a stage's wind blows only with settings.hazards; a pure function of matchFrames
+  const W = settings.hazards === true && STAGES[currentStage] && STAGES[currentStage].wind; if (!W) return;
+  if (matchFrames % W.every < W.every - W.dur) return;
+  const dir = Math.floor(matchFrames / W.every) % 2 === 0 ? 1 : -1;
+  players.forEach(p => { if (p.stocks > 0 && !p.ledge && !(p.action && p.action.type === 'grabbed')) p.x += dir * W.push; });
+}
+function wreckingBall(mf) {   // M2-STG-06b (exact name): the ball's centre and radius, a pure function of matchFrames; null when it is not out
+  const B = currentStage === 'craneyard' && settings.hazards === true && STAGES.craneyard.ball; if (!B) return null;
+  const t = mf % B.every - (B.every - B.dur); if (t < 0) return null;
+  const m = platforms[0], dir = Math.floor(mf / B.every) % 2 === 0 ? 1 : -1, th = -dir * B.amp * Math.cos(Math.PI * t / B.dur);
+  return { x: m.x + m.w / 2 + B.len * Math.sin(th), y: m.y - B.pivot + B.len * Math.cos(th), r: B.r };
+}
+function thrownHits() {   // M3-ENG-07 (exact name): for 10 updates a thrown body hits everybody it flies into, for half the throw's damage; never the thrower
+  players.forEach(v => {
+    const T = v.thrown; if (!T) return; if (v.hitstop > 0) return; if (T.t-- <= 0 || v.stocks <= 0) { v.thrown = null; return; }
+    players.forEach(op => { if (op === v || op.id === T.by || T.hit.includes(op.id) || op.stocks <= 0 || !mayHit(T.by, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(v.x, v.y - 8, 24, hurtCapsule(op))) return;
+      T.hit.push(op.id); queueHit(projHitter({ owner: T.by, x: v.x, y: v.y, vx: v.vx + v.kbVx || op.x - v.x }), op, T.dmg, 30, 361, 60); });
+  });
+}
+function hazardHits() {   // M2-STG-06b (exact name): the wrecking ball hits every player it touches; no KO credit (owner -1)
+  const b = wreckingBall(matchFrames), B = STAGES.craneyard.ball; if (!b) return;
+  players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.hitstun > 0 || isIntangible(op) || (op.action && op.action.type === 'grabbed') || !circleHitsCapsule(b.x, b.y, b.r, hurtCapsule(op))) return;
+    queueHit(projHitter({ owner: -1, x: b.x, y: b.y, vx: op.x - b.x }), op, B.dmg, B.bkb, B.angle, B.kbg); });
+}
+function lavaOn() { return currentStage === 'lavatemple' && (solo ? !!solo.M.hazards : settings.hazards === true); }
+function lavaClock(mf) { return Math.floor(mf * ((solo && solo.S.lava) || 1)); }   // an event may make it rise more often
+function lavaTop(mf = matchFrames) { return lavaOn() ? platforms[0].y - lavaLevel(lavaClock(mf)) : 1e6; }   // M2-STG-09 (exact name): the lava's surface in the world; far below without the hazard
+function lavaHits() {   // M2-STG-09 (exact name): the lava burns whoever stands in it and throws them straight up, always equally hard: it never takes a stock by itself
+  const y = lavaTop(), L = STAGES.lavatemple.lava; if (y > 1e5) return;
+  players.forEach(op => { if (op.stocks <= 0 || op.hitstop > 0 || op.lavaT > matchFrames || op.invincible > 0 || isIntangible(op) || (op.action && /grabbed|respawn/.test(op.action.type)) || op.y + 40 < y + 3) return;
+    op.lavaT = matchFrames + L.again; endLedge(op); queueHit(projHitter({ owner: -1, x: op.x, y: y + 30, vx: 0 }), op, L.dmg, 0, 90, 100, { setKB: L.kb, poke: true }); });
+}
+function pillarBox(i) { const q = STAGES.lavatemple.pillars[i], s = platforms[1 + q.plat]; return { x: s.x + s.w / 2 - q.w / 2, y: s.y0 + 12, w: q.w, h: platforms[0].y - s.y0 - 12 }; }   // (exact name) the stone under side platform i
+function stepPillars() {   // M2-STG-09 (exact name): attacks wear the two pillars down; a broken one drops its platform for 20 seconds. The state sits on the platform (hp, gone), so snapshots carry it
+  if (!lavaOn()) return;
+  STAGES.lavatemple.pillars.forEach((P, i) => { const s = platforms[1 + P.plat], B = pillarBox(i); if (s.gone) { if (matchFrames >= s.gone) { s.gone = 0; s.hp = P.hp; s.y = s.y0; emit('fx', 'ring', B.x + B.w / 2, B.y + B.h, { dur: 20, color: '#ffd23f', r: 60 }); } return; }
+    if (s.hp === undefined) s.hp = P.hp; const key = 'pillar' + i;
+    players.forEach(p => { const S = p.hitSnap; if (!S || s.gone || (p.hitLog && p.hitLog[key])) return; const n = S.list.findIndex(h => Math.hypot(h.x - Math.max(B.x, Math.min(B.x + B.w, h.x)), h.y - Math.max(B.y, Math.min(B.y + B.h, h.y))) < h.r); if (n < 0) return;
+      p.hitLog = Object.assign(p.hitLog || {}, { [key]: true }); s.hp -= S.ahs[n].dmg; emit('fx', 'clank', B.x + B.w / 2, S.list[n].y); emit('sfx', 'block'); if (s.hp > 0) return;
+      s.gone = matchFrames + P.back; s.y = 1e5; players.forEach(q => { if (q.onPlat === 1 + P.plat) q.onPlat = -1; }); for (const k of [0.2, 0.5, 0.8]) emit('fx', 'boom', B.x + B.w / 2, B.y + B.h * k, { dur: 22, color: '#ffb35c', r: 46 }); emit('shake', 10); emit('sfx', 'boom'); }); });
+}
+function leakEvery() { const L = (STAGES[currentStage] || {}).leaks; return !L ? 0 : solo ? solo.M.leaks || 0 : settings.hazards === true ? L.every : 0; }   // (exact name) M3-BOSS-02: the updates of one round of the Mainframe's hazards, 0 = off
+function leakHits() {   // M3-BOSS-02 (exact name): coolant from a burst pipe, the pool it leaves, a cut cable that goes live, and a pool under current; nobody gets the credit, and a burn waits 40 updates for the next one
+  const every = leakEvery(); if (!every) return; const L = STAGES.mainframe.leaks, Q = leaksAt(matchFrames, L, every), m = platforms[0], P = Q.pour, W = Q.wire, pool = Q.pool, y = m.y;
+  if (P && P.t === -L.warn) emit('sfx', 'hiss'); if (P && P.t === 0) { emit('sfx', 'boom'); emit('shake', 7); } if (P && P.t >= 0 && P.t < L.pour - 10 && P.t % 5 === 0) emit('particles', m.x + P.x, y - 14, 3, P.t % 10 ? 1 : -1, ['#5dff7a', '#1fbf4a', '#d8ffe0']); if (W && (W.t === 0 || W.t === 32)) emit('sfx', 'hit', 12, false, 'zap');
+  players.forEach(op => {
+    if (op.stocks <= 0 || op.hitstop > 0 || op.invincible > 0 || isIntangible(op) || (op.action && /grabbed|respawn/.test(op.action.type))) return; const C = hurtCapsule(op), burn = (x, o) => { op.leakT = matchFrames + 40; endLedge(op); queueHit(projHitter({ owner: -1, x: x, y: op.y, vx: op.x - x || 1 }), op, o.dmg, o.bkb, o.angle, o.kbg, { electric: !!o.electric }); };
+    if (pool && !pool.live && matchFrames % 30 === 0 && op.onGround && op.onPlat === 0 && Math.abs(op.x - m.x - pool.x) < pool.r) { op.hp = Math.min(999, op.hp + L.seep); if (op.stats) op.stats.taken += L.seep; emit('particles', op.x, y - 8, 4, 0, ['#5dff7a', '#d8ffe0']); }   // it burns a little, and throws nobody
+    if (op.leakT > matchFrames) return;
+    if (P && P.t >= 0 && P.t < L.pour - 10 && Math.min(Math.abs(C.x1 - m.x - P.x), Math.abs(C.x2 - m.x - P.x)) < L.w / 2 - 6 + C.r && Math.max(C.y1, C.y2) > y - L.top) { burn(m.x + P.x, { dmg: L.pourDmg, angle: 70, bkb: 46, kbg: 40 }); return; }
+    if (W && W.t >= 0 && [14, 46, 78].some(h => circleHitsCapsule(m.x + W.x, y - h, L.wireR, C))) { burn(m.x + W.x, { dmg: L.wireDmg, angle: 76, bkb: 52, kbg: 56, electric: true }); return; }
+    if (pool && pool.live && op.onGround && op.onPlat === 0 && Math.abs(op.x - m.x - pool.x) < pool.r) burn(m.x + pool.x, { dmg: L.wireDmg, angle: 82, bkb: 52, kbg: 56, electric: true });
+  });
+}
+function cpuLeaks(c, t, inp) {   // M3-BOSS-02 (exact name): a CPU steps out from under a joint that is about to burst, away from a cable and off a pool under current (off any pool, when nobody is near); true = this update is spent on it
+  const every = leakEvery(); if (!every || !c.onGround || c.ledge || c.hitstun > 0 || c.hitstop > 0 || c.attackFrame > 0 || c.action || c.jumpsquat > 0) return false;
+  const L = STAGES.mainframe.leaks, Q = leaksAt(matchFrames, L, every), m = platforms[0], x = c.x - m.x, low = c.onPlat === 0, bad = [], q = Q.pool; if (Q.pour && Q.pour.t > -56) bad.push([Q.pour.x, L.w / 2 + 30]); if (low && q && (q.live || q.soon || Math.abs(t.x - c.x) > 220)) bad.push([q.x, L.poolW / 2 + 18]); if (low && Q.wire && Q.wire.t > -50) bad.push([Q.wire.x, L.wireR + 34]);
+  const on = bad.filter(([a, r]) => Math.abs(x - a) < r); if (!on.length) return false; const lo = Math.min(...on.map(([a, r]) => a - r)), hi = Math.max(...on.map(([a, r]) => a + r)); cpuStick(inp, lo > 24 && (hi > m.w - 24 || x - lo < hi - x) ? -1 : 1, 0); return true;
+}
+function cpuLava(c, M, inp) {   // M2-STG-09 (exact name): a CPU goes up to a platform that stays dry before the lava arrives; true = this update is spent on it
+  if (lavaTop(matchFrames + 100) > 1e5 || c.ledge || c.hitstun > 0 || c.hitstop > 0 || c.attackFrame > 0) return false; const hot = Math.min(lavaTop(), lavaTop(matchFrames + 60), lavaTop(matchFrames + 100)), feet = c.y + 40, dry = platforms.filter(q => !q.gone && q.y < hot - 8);
+  if (c.onGround ? feet < hot - 6 : dry.some(q => q.y >= feet - 4 && c.x > q.x + 12 && c.x < q.x + q.w - 12)) return false;   // stands dry, or will land dry
+  const cost = q => Math.abs(q.x + q.w / 2 - c.x) + Math.max(0, feet - q.y) * 0.7, up = dry.sort((a, b) => cost(a) - cost(b))[0]; if (!up) return false;
+  const dx = up.x + up.w / 2 - c.x, over = Math.abs(dx) < up.w / 2 - 22; if (M.jumpHold > 0) { M.jumpHold--; inp.jump = true; } cpuStick(inp, over ? Math.sign(dx) * (c.onGround || Math.abs(dx) < 12 ? 0 : 0.4) : Math.sign(dx), 0);
+  if (c.onGround) { if (over && c.jumpsquat === 0 && !c.action) { inp.jump = inp.jumpPressed = true; M.jumpHold = c.s.jumpsquat + 14; } }
+  else if (feet > up.y - 6 && c.vy > -1.5) { if (c.jumps > 0) { inp.jump = inp.jumpPressed = true; } else if (!c.helpless && feet > hot - 70) { cpuStick(inp, Math.sign(dx) * (over ? 0.3 : 1), -1); inp.specialPressed = true; } }
+  return true;
+}
+function drainTouch(p) { if (p.pending) { touch.attackQueued = 0; touch.specialQueued = 0; } else { touch.attackQueued = Math.max(0, +touch.attackQueued - 1); touch.specialQueued = Math.max(0, +touch.specialQueued - 1); } }
+function stepSlots() {   // M3-ENG-01 (exact name): everybody of a line-up who is still in acts, in slot order
+  players.forEach((p, i) => {
+    const seat = lineup.seats[i]; if (p.stocks <= 0) { if (seat && lineup.teams) { sampleP1Input(p, i, seat); if (p.input.attackPressed && matchFrames > p.outAt + 30) shareStock(p); } return; }
+    if (seat) { sampleP1Input(p, i, seat); controlPlayer(p, p.input); if (seat.touch) drainTouch(p); return; }
+    if (slotOf(p).idle || slotOf(p).guard) { p.input = cpuBlankInput(); if (slotOf(p).guard && p.onGround && (matchFrames + i * 37) % 130 < 96 && p.shieldHP > 20) p.input.shield = p.input.shieldPressed = true; controlPlayer(p, p.input); return; }   // the straw dummy; an event's opponent that only shields
+    thinking = p; cpuThink(p, cpuTarget(p)); if (cpuEnabled) controlPlayer(p, p.input); thinking = null;
+  });
+}
+function lender(p) { return players.filter(q => q !== p && q.stocks > 1 && teamOf(q) === teamOf(p)).sort((a, b) => b.stocks - a.stocks || a.id - b.id)[0]; }   // (exact name) the team mate p could take a stock from
+function shareStock(p) {   // M3-RULE-06 (exact name): somebody who is out takes a stock of the team mate who has the most, and is back
+  const q = lender(p); if (!q) return false; q.stocks--; p.stocks = 1; p.hp = 0; p.outAt = undefined; respawn(p); emit('sfx', 'heal'); return true;
+}
+function leaveMatch(p) {   // M3-ENG-01 (exact name): the last stock is gone and the others play on
+  if (p.grabInfo) releaseGrab(p, false);
+  endAttack(p); endShield(p); endLedge(p); endHitstun(p); p.action = null; p.pending = null; p.hitstop = 0; p.hitSnap = null; p.jumpsquat = 0; p.onGround = false; p.onPlat = -1;
+  p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.outAt = matchFrames;
+}
+const soloApi = {   // (exact name) what a solo mode may use (src/modes/solo.js)
+  get players() { return players; }, get platforms() { return platforms; }, get stage() { return STAGES[currentStage]; }, get matchFrames() { return matchFrames; }, keys: FIGHTER_KEYS, emit, spawnItem, add: addOverride,
+  rnd: () => cpuRng[0](),   // slot 1 is a person, so its numbers are free; seeded and part of every snapshot
+  enter(p, x, y) { respawn(p); p.stocks = 1; p.hp = 0; p.outAt = undefined; if (x !== undefined) { p.action = null; p.invincible = 0; p.x = x; p.y = y; } },
+  back: p => respawn(p), slot: slotOf, leave(p) { p.stocks = 0; leaveMatch(p); }, own(p, key) { p.overs = []; setFighter(p, key); }, level(p, n) { p.lv = n; },
+  // M3-BOSS-01: what is no fighter hits, shoots and is hit. o = { x, y (where it touches), vx (which way it sends you), dmg, bkb, kbg, angle, set (a fixed launch) }; false = nothing there to hit
+  touch: (p, x, y, r) => p.stocks > 0 && circleHitsCapsule(x, y, r, hurtCapsule(p)),
+  hit(p, o) { if (p.stocks <= 0 || isIntangible(p) || (p.action && (p.action.type === 'grabbed' || p.action.type === 'respawn'))) return false; queueHit(projHitter({ owner: -1, x: p.x - Math.sign(o.vx || 1) * 8, y: o.y, vx: o.vx }), p, o.dmg, o.bkb || 0, o.angle, o.kbg === undefined ? 100 : o.kbg, Object.assign(o.set === undefined ? {} : { setKB: o.set }, o.electric ? { electric: true } : {})); return true; },
+  pull(p, dx) { if (p.stocks > 0 && !p.ledge && !(p.hitstop > 0) && !(p.action && /grabbed|respawn/.test(p.action.type))) p.x += dx; },   // M3-BOSS-02: a draught moves p by dx in this update
+  shoot: o => spawnProjectile({ id: -1 }, o),
+  blows() {   // every attack and shot of this update as circles { x, y, r, dmg, land }; land(x, y) = it has hit there: once per swing, with the hitlag, sparks and sound of a hit; false = this swing has hit already
+    const L = [], mark = (x, y, d, dir, kind, sp) => { emit('fx', 'star', x, y, { r: Math.min(30, 12 + d) }); emit('sfx', 'hit', d, sp, kind); emit('particles', x, y, 8 + Math.floor(d / 2), dir, sp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null); emit('shake', Math.min(8, 3 + Math.floor(d / 4))); };
+    players.forEach(p => { const H = p.hitSnap, key = H && H.grp + ':scenery'; if (H) H.list.forEach((h, i) => { const a = H.ahs[i]; if (!a.grab) L.push({ x: h.x, y: h.y, r: h.r, dmg: a.dmg, land(x, y) { if (p.hitLog && p.hitLog[key]) return false; p.hitLog = Object.assign(p.hitLog || {}, { [key]: true }); p.hitThisMove = true; p.hitstop = Math.max(p.hitstop || 0, hitlagFrames(a.dmg)); if (p.stats) p.stats.dealt += a.dmg; mark(x, y, a.dmg, Math.sign(p.x - x) || 1, hitSound(p, a), SPECIAL_MOVES.has(H.type)); return true; } }); }); });
+    projectiles.forEach(q => { if (q.owner >= 0) L.push({ x: q.x, y: q.y, r: q.r || 8, dmg: q.dmg || 0, land(x, y) { if (!projectiles.includes(q) || q.sceneryT > matchFrames) return false; if (q.pierce) q.sceneryT = matchFrames + 30; else projectiles = projectiles.filter(o => o !== q); const p = players[q.owner]; if (p && p.stats) p.stats.dealt += q.dmg; mark(x, y, q.dmg, Math.sign(q.vx) || 1, undefined, true); return true; } }); }); return L;
+  }
+};
+function stepSolo() {   // (exact name) after the hits of every update
+  if (matchState !== 'playing') return; solo.M.step(solo.S, soloApi); if (solo.S.done) { matchState = 'gameOver'; showSolo(); }
+}
+// The last boss's entrance (M3-BOSS-02): a picture before the countdown (what it shows: src/modes/boss.js sceneAt). It stands outside the match: no clock runs, nothing is recorded, no snapshot and no replay knows it.
+let entrance = null, entranceSeen = false;   // (exact names) { t, held (a pad button was down already) }; it runs once per visit to the page, any key, tap or button ends it
+function beginEntrance() { entrance = { t: 0, held: true }; entranceSeen = true; show('ui', false); show('pausebtn', false); stepFollow(); }   // (exact name)
+function endEntrance() { if (!entrance) return; const early = entrance.t < BOSS.scene; entrance = null; show('ui', isTouch && !padConnected); show('pausebtn', true); if (early) { particles = []; effects = []; shake = 0; resetFollow(); const V = soloView(); if (V) Object.assign(follow, { x: V.x, y: V.y, h: Math.max(V.h, (V.w || 0) / (cssW / cssH)) }); wipe(); } }   // (exact name)
+function skipEntrance() { if (!entrance || entrance.t < 12) return !!entrance; endEntrance(); return true; }   // (exact name) true = the press was for the entrance
+function stepEntrance() { entrance.t++; sceneStep(entrance.t, soloApi); if (entrance.t > 178) emit('music', 'tick'); emit('age'); if (entrance.t >= BOSS.scene) endEntrance(); }   // (exact name) one update of it; the music starts when he is out
+function soloView() { const M = solo && matchState !== 'menu' ? solo.M : null; return M && M.view ? M.view(solo.S, soloApi) : null; }   // (exact name) a camera of the mode's own, or null
+function simStep() {
+  frame++;
+  if (suddenDeathMsgT > 0) suddenDeathMsgT--;
+  if (matchState === "menu") emit('music', 'tick');
+  if (matchState !== "playing") return;
+  emit('music', 'tick');
+  if (goFlash > 0) goFlash--;
+  if (countdown > 0) { countdown--; if (countdown % 60 === 0) emit('sfx', 'count', countdown === 0); if (countdown === 0) goFlash = 40; return; }
+  // HUD percent roll-up (presentation only)
+  emit('hud');   // M4-DET-02f: presentEvents rolls the HUD percent up
+  matchFrames++;
+  if (slowmo > 0) { slowmo--; if (slowmo % 2 === 1) return; }
+  if (gameMode === 'training' && training.speed < 1) { training.speedAcc += training.speed; if (training.speedAcc < 1 - 1e-9) return; training.speedAcc -= 1; }
+  // M4-DET-02e: the screenFlash / impactT countdowns are in presentEvents' aging
+  stepPlatforms();   // M2-STG-00c: once per sim update, before the players step
+  stepWind();   // M2-STG-03b: after the platforms, before the players step
+  if (currentStage === 'arena' && arenaWarn(matchFrames)) emit('shake', 2);   // M2-STG-05b
+  players.forEach(p => { if (p.diShowT > 0) p.diShowT--; if (p.struggleT > 0) p.struggleT--; });
+  // M4-DET-02f: blood and the HUD shake are stepped in presentEvents' aging
+  if (lineup) stepSlots(); else {
+  const p0 = isTwoP() ? players[0] : players[1 - cpuSlot];
+  sampleP1Input(p0, 0);
+  controlPlayer(p0, p0.input);
+  drainTouch(p0);
+  if (isTwoP()) { sampleP1Input(players[1], 1); controlPlayer(players[1], players[1].input); }
+  if (!isTwoP()) { const c = players[cpuSlot]; cpuThink(c, players[1 - cpuSlot]); if (cpuEnabled) controlPlayer(c, c.input); }
+  }
+  players.forEach(q => { q.shieldAge = q.shielding ? (q.shieldAge || 0) + 1 : 0; if (q.pivotT > 0) q.pivotT--; });
+  clankCheck();   // M1-ATK-09: all hitbox-vs-hitbox clanks of this update, before any player's hits
+
+  players.forEach(p => {
+    if (lineup && p.stocks <= 0) return;   // M3-ENG-01: out of the match
+    if (p.hitstop > 0) { if (p.hitstop === 1) { if (p.diPending) { applyDI(p); p.diPending = false; } if (p.asdiPending) { applyASDI(p); p.asdiPending = false; } } p.hitstop--; return; }
+    updateArms(p);
+    if (p.hitstun > 0) p.hitstun--;
+    if (p.creditT > 0 && --p.creditT === 0) p.lastHitBy = -1; p.groundT = p.onGround && actionable(p) ? (p.groundT || 0) + 1 : 0; if (p.groundT >= KO_CREDIT_GROUND) { p.lastHitBy = -1; p.creditT = 0; }   // M3-STAT-01a
+    if (p.overs && p.overs.length) { let gone = false; p.overs.forEach(q => { if (q.t > 0 && --q.t === 0) { q.until = 'now'; gone = true; } }); if (gone) { p.overs = p.overs.filter(q => q.until !== 'now'); setFighter(p, p.fighter); } }   // M2-ENG-05
+    if (p.shieldStun > 0) p.shieldStun--;
+    if (p.shielding && p.tally) p.tally.shield++;
+    if (p.intangible > 0) p.intangible--;
+    if (p.invincible > 0) p.invincible--;
+    if (p.techT > 0) p.techT--;
+    if (p.meteorT > 0) p.meteorT--;
+    if (p.wallT > 0) p.wallT--;
+    if (p.lcancelT > 0) p.lcancelT--;
+    if (p.noLedgeT > 0) p.noLedgeT--;
+    if (p.dropT > 0) p.dropT--;
+    if (p.flash > 0) p.flash--;
+    if (p.powershieldT > 0) p.powershieldT--;
+    if (p.twinkle > 0) p.twinkle--;
+    p.noGrav = false;
+
+    // Shield health: drains while held, regenerates otherwise, breaks at 0.
+    if (p.shielding) { p.shieldHP -= SHIELD_DRAIN * (1 - 0.94 * shieldLight(p)); if (p.shieldHP <= 0) shieldBreak(p); }
+    else if (!(p.action && p.action.type === 'shieldbreak')) p.shieldHP = Math.min(SHIELD_MAX, p.shieldHP + SHIELD_REGEN);
+
+    if (p.ledge) {
+      p.vx = 0;
+      p.vy = 0;
+      p.ledgeT++;
+      ledgeOptions(p);
+      if (p.ledge || p.action) { updateLegs(p); return; }
     }
-    else if (e.kind === 'clank') { ctx.lineWidth = 3; const len = 6 + e.r * f; for (const ang of [Math.PI/4, 3*Math.PI/4]) { ctx.beginPath(); ctx.moveTo(e.x - Math.cos(ang)*len, e.y - Math.sin(ang)*len); ctx.lineTo(e.x + Math.cos(ang)*len, e.y + Math.sin(ang)*len); ctx.stroke(); } }
-    else if (e.kind === 'ripple') { ctx.lineWidth = 2; const r1 = e.r * (0.9 + 0.4 * f); ctx.beginPath(); ctx.arc(e.x, e.y, r1, 0, Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.arc(e.x, e.y, r1*0.8, 0, Math.PI*2); ctx.stroke(); }
-    else if (e.kind === 'rays') { if (!lowQuality() && e.t < 9) drawBurst(ctx, e.x, e.y, (34 + e.r * 0.5) * (0.7 + 0.5 * f), Math.floor(e.x + e.y) % 97, '#ffd23f', INK, 1); ctx.lineWidth = 3; for (let i = 0; i < 8; i++) { const ang = i * Math.PI/4; const r0 = 20, r1 = 30 + e.r * f; ctx.beginPath(); ctx.moveTo(e.x + Math.cos(ang)*r0, e.y + Math.sin(ang)*r0); ctx.lineTo(e.x + Math.cos(ang)*r1, e.y + Math.sin(ang)*r1); ctx.stroke(); } }
-    else if (e.kind === 'star') { if (!lowQuality() && e.t < 6) drawBurst(ctx, e.x, e.y, 13 + e.r * 0.55 * (0.7 + f), Math.floor(e.x * 3 + e.y) % 89, '#ff9a2e', INK, 1); ctx.lineWidth = 2; const len = e.r * (0.6 + 0.4 * f); for (let i = 0; i < 4; i++) { const ang = i * Math.PI/4; ctx.beginPath(); ctx.moveTo(e.x - Math.cos(ang)*len, e.y - Math.sin(ang)*len); ctx.lineTo(e.x + Math.cos(ang)*len, e.y + Math.sin(ang)*len); ctx.stroke(); } }
-    else if (e.kind === 'vstreak') { ctx.lineWidth = 3; for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(e.x + i * 10, e.y - 10); ctx.lineTo(e.x + i * 10, e.y - 40 - 20 * f); ctx.stroke(); } }
-    ctx.restore();
+
+    if (p.action && stepAction(p)) { updateLegs(p); return; }
+
+    if (p.attackFrame > 0 && p.attackType) {
+      const atk = atkData(p);
+      const total = atk.startup + atk.active + atk.recovery;
+      const frame = p.attackFrame;
+      // Movement effects of specials
+      if (p.attackType === 'ftilt' && p.onGround && frame <= atk.startup) p.vx = p.facing * STEP_IN;
+      // B-move effects (pink energy) so specials read differently from normals
+      if (SPECIAL_MOVES.has(p.attackType) && p.hand) {
+        if (frame % 2 === 0 && frame <= atk.startup + atk.active) emit('particles', p.hand.x, p.hand.y, 1, 0, atk.effect === 'darkness' ? DARK_PAL : [SPECIAL_COLOR, '#ffd6f5']);
+      }
+      { const B = specialOf(p); if (B && B.onFrame) B.onFrame(p, frame, atk, simApi); }   // M2-ENG-02: what a special does (src/sim/specials.js)
+      if (p.attackType && frame > atk.startup && frame <= atk.startup + atk.active) {   // a behaviour may have ended the move
+        if (p.attackType === 'ftilt' && p.onGround) p.vx = p.facing * STEP_IN;           // directional attack steps in for reach
+        if (p.attackType === 'fsmash' && p.onGround && p.stepIn) p.vx = p.facing * STEP_IN * 0.7;
+        const shift = heavyShift(p, atk), grp = (atk.rehit || []).filter(f => frame >= f + shift).length;
+        const defs = moveBoxes(p), list = activeHitboxes(p).filter(h => !defs[h.k].noHit), hbs = list.map(h => defs[h.k]); p.hitSnap = { type: p.attackType, grp, list, hbs, ahs: hbs.map(hb => atkData(p, hb)), dsGround: p.attackType === 'dspecial' && p.onGround, low: !!atk.low };   // M1-EDGE-12: this frame's circles, tested after every player has stepped
+      }
+      p.hbPrev = { type: p.attackType, frame: frame, list: activeHitboxes(p).map(h => ({ x: h.x, y: h.y, k: h.k })) };
+      if (atk.turnOn && frame === atk.turnOn) p.facing = -p.facing;
+      if (p.attackType) p.attackFrame++;
+      if (p.attackFrame > total) {
+        if ((atk.helpless === undefined ? p.attackType === 'uspecial' : atk.helpless) && !p.onGround) p.helpless = true;
+        endAttack(p);
+      }
+    }
+
+    // Facing is only changed by controlPlayer / the CPU on the ground, never by velocity.
+    if (p.attackFrame > 0) endShield(p);
+    if (!p.noGrav) {
+      p.vy += p.s.gravity; if (p.vy > 0) p.djRise = false;
+      p.vy = Math.min(p.vy, p.s.maxFall);
+      if (p.fastFalling) p.vy = p.s.fastFall;
+    }
+    p.prevX = p.x;
+    p.prevY = p.y;
+    p.x += p.vx + p.kbVx;
+    p.y += p.vy + p.kbVy;
+    { const m = Math.hypot(p.kbVx, p.kbVy); if (m > 0) { const k = Math.max(0, m - KB_DECAY) / m; p.kbVx *= k; p.kbVy *= k; } }
+    if (p.onGround) { p.kbVx *= 0.8; if (p.kbVy > 0) p.kbVy = 0; }
+    if (p.airOnce && (p.onGround || p.ledge || p.hitstun > 0)) p.airOnce = false;   // M2-FTR-GLITCH
+    if (p.onGround) p.vx *= (p.action && p.action.slide) ? (p.s.slideFriction || 0.92) : solo && solo.M.ice ? 0.965 : p.s.traction || groundFriction;   // M2-FTR-SLICK: a kit's own grip; an event may freeze the ground
+    else if (!(p.input && p.input.move) || p.hitstun > 0) p.vx *= airFriction;
+    const was = { ground: p.onGround, tumble: p.tumble, helpless: p.helpless, airdodge: !!(p.action && p.action.type === 'airdodge'), kbSpeed: Math.hypot(p.kbVx || 0, p.kbVy || 0) };   // M1-ENG-02e: launch speed before the landing zeroes kbVy
+    p.onGround = false;
+    // do not force ledge=false here; handled above
+
+    platforms.forEach(plat => {
+      const feet = p.y + 40;
+      const holdingDown = p.input && p.input.down;
+      const tvy = p.vy + p.kbVy;
+      const top = surfaceY(plat, p.x), top0 = surfaceY(plat, p.prevX);
+      const snap = plat.slope && was.ground && p.onPlat === platforms.indexOf(plat) ? SLOPE_SNAP : 0;   // M2-STG-08a: a grounded player stays on a slope going down
+      if (plat.soft && was.ground && p.onSoft && p.input && p.input.dropFlick && !p.action && tvy >= 0) p.dropT = Math.max(p.dropT, 8);
+      const passDown = !was.ground && holdingDown && !(p.attackFrame > 0 && p.attackType) && !(p.action && p.action.type === 'airdodge' && Math.abs((p.input && p.input.stickX) || 0) >= WAVELAND_SIDE);
+      if (plat.soft && (passDown || p.dropT > 0) && tvy >= 0) return;
+      const crossedTop = tvy >= 0 && p.prevY + 40 <= top0 + 0.01 && feet > top && p.x > plat.x - 4 && p.x < plat.x + plat.w + 4;
+      // Main stage is solid on all sides
+      if (plat.main && !crossedTop) {
+        const bot = plat.y + (plat.depth || plat.h), L = plat.x - BODY_HALF_W, R = plat.x + plat.w + BODY_HALF_W;
+        const px = p.prevX;
+        // Walls: a body below the landing band that moved into the side of the stage body stops at the wall.
+        if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R && (px <= L || px >= R)) {
+          p.x = px <= L ? L : R;
+          const kbIn = p.kbVx;
+          if ((p.vx + p.kbVx) * (px <= L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
+          const cpuWallTech = isCpu(p) && cpuRand(p) < cpuLv(p).tech;
+          if (p.hitstun > 0 && (p.techT > 0 || cpuWallTech) && !p.action) {
+            p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0;
+            startAction(p, 'walltech', { dir: px <= L ? -1 : 1 }); emit('sfx', 'tech');   // M2-STG-08e: dir = the side of the body the wall is on (-1 = its left wall)
+          } else if (p.hitstun > 0 && p.tumble && kbIn * (px <= L ? 1 : -1) > 1) {
+            p.kbVx = -kbIn * WALL_BOUNCE;   // rebound away from the stage; hitstun, tumble, kbVy unchanged
+          }
+        } else if (p.x > L && p.x < R && p.y - 30 < bot && p.y - tvy - 30 >= bot - 0.01 && tvy < 0) {
+          const kbInY = p.kbVy;
+          p.y = bot + 30; p.vy = 0; p.kbVy = 0; // came up from below the body: stop under it
+          const cpuCeilTech = p.hitstun > 0 && isCpu(p) && cpuRand(p) < cpuLv(p).tech;
+          if (p.hitstun > 0 && (p.techT > 0 || cpuCeilTech) && !p.action) {
+            p.hitstun = 0; p.tumble = false; p.techT = 0; p.vx = 0; p.kbVx = 0;
+            startAction(p, 'ceiltech'); emit('sfx', 'tech');
+          } else if (p.hitstun > 0 && p.tumble && kbInY < -1) p.kbVy = -kbInY * WALL_BOUNCE;
+        }
+        if (feet > plat.y + plat.h + 14 && p.y - 30 < bot && p.x > L && p.x < R) {
+          p.x = Math.abs(p.x - L) < Math.abs(p.x - R) ? L : R;
+          if ((p.vx + p.kbVx) * (p.x === L ? 1 : -1) > 0) { p.vx = 0; p.kbVx = 0; }
+        }
+        if (!p.onGround && feet > plat.y + plat.h + 14 && p.y - 30 < bot && (Math.abs(p.x - L) <= 4 || Math.abs(p.x - R) <= 4)) {
+          p.wallT = 8; p.wallDir = Math.abs(p.x - L) <= 4 ? -1 : 1;
+        }
+      }
+      if ((p.x > plat.x - 4 && p.x < plat.x + plat.w + 4 &&
+          feet > top - snap && feet < top + plat.h + Math.max(14, tvy + 2) && tvy >= 0) || crossedTop) {
+        p.y = top - 40;   // M2-STG-08a
+        p.vy = 0; p.kbVy = 0;
+        p.onSoft = !!plat.soft; p.onPlat = platforms.indexOf(plat);   // M2-STG-00c: the platform this player stands on (an index: plain data for M4)
+        p.onGround = true;
+        p.jumps = 1 + p.s.airJumps;
+        p.wallJumped = false;
+        p.tumble = false;
+        p.fastFalling = false;
+        p.helpless = false;
+      }
+    });
+    if (p.onGround && !was.ground) onLand(p, was);
+    if (!p.onGround && was.ground) {
+      if (p.action && GROUND_ONLY_ACTIONS.has(p.action.type)) p.action = null;   // M1-EDGE-21: sliding off the edge = normal fall (Melee edge cancel)
+      endShield(p); p.jumpsquat = 0;
+    }
+
+    const lm = p.attackFrame > 0 && p.attackType ? ownMove(p) : null, lr = lm && lm.ledgeReach && p.attackFrame > atkData(p).startup ? lm.ledgeReach : 1;   // M2-FTR-ZIP: a recovery that grabs the ledge from farther away
+    const snapRangeX = 28 * lr;
+    const snapRangeY = 36 * lr;
+    platforms.forEach((main, bi) => { if (!main.main) return;   // M2-STG-08c: the ledges of every solid body (bi = its platforms index)
+    for (const side of [-1, 1]) {
+      const edgeX = side < 0 ? main.x : main.x + main.w;
+      const occupied = players.some(o => o !== p && o.ledge && (o.ledgeBody || 0) === bi && ledgeSide(o) === side);   // M2-STG-08c: edge-hog per body
+      if (main.ledges && !main.ledges[side < 0 ? 0 : 1]) continue;   // M2-STG-00d: no ledge on this side
+      const canGrab = !p.onGround && p.vy + p.kbVy > 0 && !p.ledge && !occupied && !(p.noLedgeT > 0) &&
+        !(p.action && p.action.type !== 'airdodge') && Math.abs(p.x - edgeX) < snapRangeX && Math.abs(p.y - main.y) < snapRangeY;
+      if (canGrab) {
+        p.ledge = true; p.x = edgeX + side * 12; p.y = main.y - 22; p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.jumps = p.s.airJumps;
+        p.wallJumped = false; p.ledgeGrabs = (p.ledgeGrabs || 0) + 1;
+        p.fastFalling = false; p.hitstun = 0; p.tumble = false; p.helpless = false; endAttack(p);
+        p.action = null; p.pending = null; p.ledgeT = 0; p.facing = -side;
+        p.intangible = LEDGE_INV;   // Melee: 7-frame catch + 30 frames on every grab
+        p.ledgeBody = bi;   // M2-STG-08c (exact name): the platforms index of the body whose ledge p holds
+      }
+    }
+    });
+
+    if (!carried(p) && outOfBounds(p)) fallOut(p);
+    updateLegs(p);
+  });
+  players.forEach(p => { const v = carried(p); if (!v) return; placeCarried(p); if (outOfBounds(p)) { p.grabInfo = null; v.action = null; endAttack(p); fallOut(p); fallOut(v); } });   // M2-FTR-OGRE: whoever he takes over the edge goes down with him, in the same update
+
+  stepProjectiles();   // M2-ENG-03a: after every player has stepped, before the hit pass
+  stepItems();   // M2-ITM-00a: after the projectiles, before the hit pass
+  if (solo && solo.M.act) solo.M.act(solo.S, soloApi);   // M3-BOSS-01: the boss moves; what it hits is queued with the other hits
+  players.forEach(p => {   // M1-EDGE-12: one hit pass after every player has stepped (owner decision 32a)
+    const s = p.hitSnap; p.hitSnap = null; if (!s || (p.action && p.action.type === 'grabbed')) return;
+    players.forEach(op => {
+      if (op !== p && op.stocks > 0 && mayHit(p.id, op) && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
+        const ci = hitCircleList(s.list, op, s.type, s.low, s.hbs);
+        if (ci < 0) return;
+        const key = s.grp + ':' + op.id;
+        if (p.hitLog && p.hitLog[key]) return;
+        const hb = s.hbs[ci], ah = s.ahs[ci];
+        if (!targetOK(hb.targets ? { targets: hb.targets } : ah, op)) return;
+        if (ah.grab) { if (!(op.invincible > 0) && !op.ledge) commandGrab(p, op); p.hitThisMove = true; return; }
+        const ang = s.dsGround ? (ah.groundAngle != null ? ah.groundAngle : ah.angle) : ah.angle;
+        queueHit(p, op, ah.dmg, ah.bkb, ang, ah.kbg, { electric: !!ah.electric, effect: ah.effect, shield: ah.shield, move: s.type, setKB: ah.setKB, poke: shieldPoked(op, s.list[ci]) });
+        if (!p.hitLog) p.hitLog = {};
+        p.hitLog[key] = true;
+        p.hitThisMove = true;
+      }
+    });
+  });
+  projectileClanks();   // M2-ENG-03c: projectile vs projectile first
+  projectileClashes();   // M2-ENG-03f: projectile vs melee hitboxes, after projectile vs projectile
+  projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied
+  thrownHits();   // M3-ENG-07
+  hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits
+  lavaHits(); leakHits();
+  for (const e of hitEvents.splice(0)) { applyHit(e.attacker, e.victim, ...e.rest); const o = e.rest[4], B = o && o.move && e.attacker.attackType === o.move && specialOf(e.attacker); if (B && B.onHit) B.onHit(e.attacker, e.victim, atkData(e.attacker), simApi); }   // M1-ATK-10: every hit of this update lands, whatever the slot order
+  if (currentStage === 'lavatemple') players.forEach(p => { if (p.lavaT === matchFrames + STAGES.lavatemple.lava.again && p.hitstun > 18) { p.hitstun = 18; p.jumps = Math.max(p.jumps, Math.min(1, p.s.airJumps)); } });   // M2-STG-09: thrown out of the lava one can act again near the top, with a jump left
+  if (rules.mode === 'stamina' && gameMode === 'versus' && matchState === 'playing') staminaOut();
+  if (solo) stepSolo(); else if (lineup && matchState === 'playing') {   // M3-ENG-01: the match ends when one side is left
+    const side = new Set(players.filter(q => q.stocks > 0).map(teamOf)), last = players.filter(q => q.stocks <= 0 && q.outAt === matchFrames);
+    if (side.size === 0 && !suddenDeathOn) suddenDeath(last); else if (side.size === 0) { last[0].stocks = 1; matchState = 'gameOver'; showOver(); }
+    else if (side.size === 1) { matchState = 'gameOver'; showOver(); }
+  } else if (gameMode !== 'training' && matchState === 'playing') {
+    const out = players.filter(q => q.stocks <= 0).length;
+    if (out === players.length && !suddenDeathOn) suddenDeath();
+    else if (out === players.length) { players[0].stocks = 1; matchState = 'gameOver'; showOver(); }
+    else if (out > 0) { matchState = 'gameOver'; showOver(); }
   }
-}
-function drawTrail(p) {   // the swing as one brush stroke: inked, tapered at the tail, with a white-hot edge
-  if (p.trail.some(q => q.s)) { const T = p.trail, cut = (L, w, a) => { if (L.length < 2) return; ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.globalAlpha = a; ctx.strokeStyle = '#dfe8ff'; ctx.lineWidth = w; ctx.beginPath(); L.forEach((q, k) => k ? ctx.lineTo(q.x, q.y) : ctx.moveTo(q.x, q.y)); ctx.stroke(); ctx.restore(); }; cut(T.filter((q, k) => q.s || (T[k - 1] && T[k - 1].s) || (T[k + 1] && T[k + 1].s)), 2.4, 0.5); }   // M2-ART-FTR-03: the swing outside its active frames is a thin pale line
-  const T = p.trail.filter(q => !q.s); if (T.length < 2) return;
-  const B = p.trailKind === 'B', hot = B ? '#ffd6f5' : '#ffffff', body = B ? SPECIAL_COLOR : p.trailHeavy ? '#ffd84a' : p.color, W = B ? 21 : p.trailHeavy ? 19 : 12;
-  const side = (k, w) => { const a = T[Math.max(0, k - 1)], b = T[Math.min(T.length - 1, k + 1)], l = Math.hypot(b.x - a.x, b.y - a.y) || 1, q = w * Math.pow((k + 0.2) / T.length, 0.8) / 2; return [-(b.y - a.y) / l * q, (b.x - a.x) / l * q]; };
-  const pass = (w, color, alpha, ink) => { ctx.globalAlpha = alpha; ctx.beginPath(); T.forEach((q, k) => { const n = side(k, w); k ? ctx.lineTo(q.x + n[0], q.y + n[1]) : ctx.moveTo(q.x + n[0], q.y + n[1]); }); for (let k = T.length - 1; k >= 0; k--) { const n = side(k, w); ctx.lineTo(T[k].x - n[0], T[k].y - n[1]); } ctx.closePath(); if (ink) { ctx.strokeStyle = INK; ctx.lineWidth = 3; ctx.stroke(); } ctx.fillStyle = color; ctx.fill(); };
-  ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; pass(W, body, 0.9, true); pass(W * 0.42, hot, 0.95, false);
-  ctx.globalAlpha = 0.7; ctx.strokeStyle = hot; ctx.lineWidth = 1.6; for (const o of [-0.8, 0.8]) { ctx.beginPath(); T.forEach((q, k) => { const n = side(k, W * 1.5); k > 1 ? ctx.lineTo(q.x + n[0] * o, q.y + n[1] * o) : ctx.moveTo(q.x + n[0] * o, q.y + n[1] * o); }); ctx.stroke(); }
-  ctx.restore();
-}
-// Hand glow: pink orb on B moves; growing orb while charging; twinkle star at full charge.
-function drawHandFx(p) {
-  if (!p.hand) return;
-  const h = p.hand, t = p.animT;
-  const orb = (r, color, a) => { ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(h.x, h.y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
-  if (p.attackFrame > 0 && SPECIAL_MOVES.has(p.attackType)) {
-    const atk = atkData(p);
-    if (p.attackFrame <= atk.startup + atk.active) { orb(11 + Math.sin(t * 0.8) * 2, SPECIAL_COLOR, 0.3); orb(5, '#ffd6f5', 0.9); }
-  }
-  if (p.pending && p.pending.charging) {
-    const fr = Math.min(1, p.pending.c / CHARGE_MAX);
-    const col = p.pending.kind === 'B' ? SPECIAL_COLOR : '#ffffff';
-    orb(4 + 9 * fr + Math.sin(t * 0.9) * 1.5, col, 0.25 + 0.2 * fr); orb(2 + 3 * fr, '#fff', 0.9);
-  }
-  if (p.twinkle > 0) {
-    const a = Math.min(1, p.twinkle / 12);
-    drawStar(h.x, h.y, 9 + (30 - p.twinkle) * 0.25, t * 0.25, '#fff', a);
-    drawStar(h.x + 10, h.y - 12, 5, -t * 0.3, '#ffe36e', a * 0.8);
-  }
+  if (gameMode === 'versus' && matchState === 'playing') { if (suddenDeathOn || hasSpecial(rules, 'sudden')) bombRain(); if (!suddenDeathOn && rules.time > 0 && matchFrames >= rules.time * 3600) timeUp(); }   // M3-RULE-02
+
+
+
+  emit('age');   // M4-DET-02d: one full sim update ran; presentEvents ages particles, effects and shake
+  const W = training.adv;
+  if (W && W.val === null) { W.t++; if (W.fa < 0 && actionable(players[W.a])) W.fa = W.t; if (W.fv < 0 && actionable(players[W.v])) W.fv = W.t;
+    if (W.fa >= 0 && W.fv >= 0) W.val = W.fv - W.fa; else if (W.t > 600) training.adv = null; }
+  for (const q of players) { if (!q.onGround) { q.dashT = 0; q.running = false; q.turnT = 0; } q.state = deriveState(q); }   // M1-ENG-02b: the movement family's exit: no dash / run / turn timer survives an airborne update
+
+
 }
 
-function pctColor(pct) {
-  const f = Math.min(1, pct / 150);
-  const r = 255, g = Math.round(255 - 200 * f), b = Math.round(255 - 255 * Math.min(1, f * 2));
-  return `rgb(${r},${g},${b})`;
-}
-const HUD_FACE = '"Avenir Next Condensed", "Roboto Condensed", sans-serif-condensed, "Arial Narrow", "Helvetica Neue", Arial, sans-serif';
-function hudSpots(n) {   // M3-ENG-03 (exact name): the centre, top and half width of each player's plate: two as before; three or four stand two and two beside the clock (each slot keeps its place), or in two rows on a narrow screen; clear of the pause button
-  const small = cssH < 460 || cssW < 520, w = small ? 66 : 82;
-  if (n <= 2) return [0, 1].map(i => ({ x: cssW * (cssW < 520 ? (i === 0 ? 0.2 : 0.8) : i === 0 ? 0.3 : 0.7), y: 12, w }));
-  if (cssW < 520) return [0, 1, 2, 3].slice(0, n).map(i => ({ x: cssW * (i % 2 ? 0.76 : 0.24), y: i < 2 ? 12 : 84, w: 58 }));
-  const mid = 52, edge = 16, pitch = Math.min(188, (cssW / 2 - mid - edge) / 2), hw = Math.min(w, pitch / 2 - 5);
-  return [-1.5, -0.5, 0.5, 1.5].slice(0, n).map(k => ({ x: cssW / 2 + Math.sign(k) * (mid + pitch * Math.abs(k)), y: 12, w: hw }));
-}
-function drawHudPanel(p, cx, top, wide) {
-  const sh = p.hudShake > 0 ? (fxRandom() - 0.5) * p.hudShake * 0.8 : 0;
-  ctx.save();
-  ctx.textAlign = 'center';
-  const small = cssH < 460 || cssW < 520, hw = wide || (small ? 66 : 82), ht = small ? 58 : 72, k = 9;   // a dark slanted plate: readable in front of any stage
-  ctx.fillStyle = 'rgba(11, 14, 34, 0.72)'; ctx.beginPath(); ctx.moveTo(cx - hw + k, top - 6); ctx.lineTo(cx + hw + k, top - 6); ctx.lineTo(cx + hw - k, top + ht); ctx.lineTo(cx - hw - k, top + ht); ctx.closePath(); ctx.fill();
-  if (lineup && p.stocks <= 0) ctx.globalAlpha = 0.55;
-  ctx.fillStyle = sideColor(p); ctx.beginPath(); ctx.moveTo(cx - hw + k, top - 6); ctx.lineTo(cx - hw + k + 5, top - 6); ctx.lineTo(cx - hw - k + 5, top + ht); ctx.lineTo(cx - hw - k, top + ht); ctx.closePath(); ctx.fill();
-  ctx.font = '700 13px ' + HUD_FACE; ctx.fillStyle = tint(sideColor(p), lineup ? 0.35 : 0); const tag = (slotOf(p).idle ? '' : slotName(p) + ' ') + (stranger(p) ? '???' : p.s.name.toUpperCase()); ctx.fillText(tag, cx + (lineup ? 7 : 0), top + 10, hw * 2 - (lineup ? 32 : 14));
-  if (lineup) { slotShape(p.id, cx - Math.min(hw - 12, (ctx.measureText(tag) || { width: tag.length * 7 }).width / 2 + 6), top + 5.5, 4.6); ctx.fill(); }
-  ctx.font = '800 ' + (small ? 32 : 40) + 'px ' + HUD_FACE; ctx.lineWidth = 4; ctx.lineJoin = 'round'; ctx.strokeStyle = '#0b0e22';
-  const shown = p.hpShown === undefined ? p.hp : p.hpShown, base = top + (small ? 39 : 47);
-  const out = !!lineup && p.stocks <= 0, hpLeft = rules.mode === 'stamina' && gameMode === 'versus' ? Math.max(0, Math.ceil(rules.hp - shown)) : -1, txt = out ? 'OUT' : hpLeft >= 0 ? String(hpLeft) : Math.floor(shown) + '%';
-  ctx.strokeText(txt, cx + sh, base + sh); ctx.fillStyle = out ? '#8d93b5' : pctColor(hpLeft >= 0 ? shown / rules.hp * 150 : shown); ctx.fillText(txt, cx + sh, base + sh);
-  ctx.fillStyle = sideColor(p); if (rules.mode === 'time' && gameMode === 'versus' && !suddenDeathOn) { const n = points(p, rules); ctx.font = '700 14px ' + HUD_FACE; ctx.fillStyle = '#fff'; ctx.fillText((n > 0 ? '+' : '') + n, cx, top + ht - 6); }
-  else if (solo && !solo.M.event) ; else if (p.stocks > 5) { ctx.beginPath(); ctx.arc(cx - 14, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); ctx.font = '700 13px ' + HUD_FACE; ctx.fillText('x' + p.stocks, cx + 6, top + ht - 6); }
-  else for (let i = 0; i < Math.max(0, p.stocks); i++) { ctx.beginPath(); ctx.arc(cx - (p.stocks - 1) * 8 + i * 16, top + ht - 11, 4.6, 0, Math.PI * 2); ctx.fill(); }
-  ctx.restore();
-}
-let goFlash = 0;
-// M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
-let matchFrames = 0;
-
-function update() { const live = matchState === 'playing'; if (entrance && live) stepEntrance(); else { simStep(); if (live) tapeTick(); } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { stepDolls(); stepFlair(dolls); } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
-
-function fmtClock(frames) {
-  const f = Math.max(0, frames);
-  const mm = Math.floor(f / 3600);
-  const ss = Math.floor((f % 3600) / 60);
-  const cc = Math.floor((f % 60) * 100 / 60);
-  return String(mm).padStart(2, '0') + ':' + String(ss).padStart(2, '0') + '.' + String(cc).padStart(2, '0');
-}
+// ======================= 3D scenery, follow camera, title fighters (presentation only) =======================
+// The sim never reads anything below. src/render/: mesh.js (shapes), scenes.js (one scene per stage), backdrop.js (WebGL2), camera.js.

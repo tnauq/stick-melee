@@ -12,6 +12,7 @@ export const VOICES = {
   golem: { jump: [82, 123], wave: 'square', land: 74, yell: 110, swing: 330, hit: 'slab' },
   lancer: { jump: [220, 370], wave: 'square', land: 230, yell: 349, swing: 1150, hit: 'wood' },
   hook: { jump: [123, 185], wave: 'sine', land: 98, yell: 147, swing: 520, hit: 'slab' },
+  mimic: { jump: [277, 554], wave: 'square', land: 175, yell: 415, swing: 880, hit: 'wood' },
   shade: { jump: [392, 494], wave: 'sine', land: 460, yell: 523, swing: 2900, hit: 'snap' },
   slick: { jump: [246, 494], wave: 'triangle', land: 250, yell: 392, swing: 1900, hit: 'snap' },
   glitch: { jump: [740, 1480], wave: 'square', land: 880, yell: 1320, swing: 3400, hit: 'zap' },

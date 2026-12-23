@@ -1730,7 +1730,7 @@ spec: Weight 114. Very slow ground movement but a long dash. Big body (hurtbox r
 done when: the general list plus: cargo walk and jump are possible and the 4 cargo throws work; the stored punch charge persists across shield cancel; the bury status lasts as per M1-HIT-04; Golem's hurtbox radius is 18.
 
 ### M2-FTR-MIMIC Mimic (copy ability, multi-jumper)
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE 74d20be (section 470, golden frame data, course cleared in 14.25 s)
 area: fighter   deps: M2-ENG-05, M2-ENG-03   size: XL
 why: The Kirby archetype: multiple jumps, inhale to copy an opponent's neutral-B.
 spec: Weight 70. 5 air jumps (each lower), floaty, slow fall, slow air speed. Look: a round body like Puff but with a single antenna (a line with a dot).
@@ -2106,7 +2106,7 @@ spec: Cargo throw routes toward the closest blast zone, stores punch charge when
 done when: the shared list plus: cargo throws are aimed toward the nearest blast zone in ≥ 80% of cases.
 
 ### M2-CPU-MIMIC Mimic CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE 74d20be (copies in 28 of 28 matches at level 9, breathes in from level 5, recovers 36 of 36)
 area: cpu   deps: M2-FTR-MIMIC   size: S
 spec: Inhales and copies at level ≥ 5, uses the copied ability as its main projectile, stone only as a landing mixup.
 done when: the shared list plus: copies an ability in ≥ 60% of matches at level 9.
