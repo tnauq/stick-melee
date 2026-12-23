@@ -1,3 +1,4 @@
+import { Math } from '../sim/exact.js';
 import { STAGES } from '../data/stages.js';
 import { OVERRIDES } from '../sim/kit.js';
 import { TARGETS_MODE } from './targets.js';

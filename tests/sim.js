@@ -11035,6 +11035,28 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-REP-03', 'a replay of another version says so and marks the moment from which on it differs', o => o.older === 'true,true,true');
 }
 
+// ---------- 446. ROADMAP M4-DET-04 the same numbers in every browser: src/sim/exact.js (owner session 2026-12-22, second part) ----------
+{
+  const R = tryVal(() => { const o = {}, g = boot(1280, 720, { noStart: true }), X = g.opt('Math'), V = Math, dir = path.join(__dirname, '..'), read = f => fs.readFileSync(path.join(dir, f), 'utf8'); o.own = X !== V && X.sin !== V.sin && X.max === V.max && X.random === V.random && X.PI === V.PI;
+    const F = new Float64Array(1), U = new Uint32Array(F.buffer), dice = (r => () => { r = (r * 1664525 + 1013904223) >>> 0; return r / 4294967296; })(7), ulps = (a, b) => { if (a === b) return 0; F[0] = a; const p = U[1] * 4294967296 + U[0]; F[0] = b; return V.abs(p - (U[1] * 4294967296 + U[0])); };
+    // close to the built-in ones, and one checksum over 100,000 results: any engine that runs this file must come to the same one
+    let h = 0x811c9dc5; const worst = {}, put = (k, v, b) => { worst[k] = V.max(worst[k] || 0, ulps(v, b)); F[0] = v; for (const w of U) { h ^= w; h = V.imul(h, 0x01000193) >>> 0; } };
+    for (let i = 0; i < 11112; i++) { const a = (dice() - 0.5) * 14, b = (dice() - 0.5) * 3000, c = (dice() - 0.5) * 600, d = dice() * 40; put('sin', X.sin(a), V.sin(a)); put('cos', X.cos(b), V.cos(b)); put('atan2', X.atan2(b, c), V.atan2(b, c)); put('hypot', X.hypot(b, c), V.hypot(b, c)); put('exp', X.exp(a), V.exp(a)); put('log', X.log(d), V.log(d)); put('atan', X.atan(c / 100), V.atan(c / 100)); put('square', X.pow(c, 2), c * c); put('acos', X.acos(c / 300), V.acos(c / 300)); }
+    o.near = Object.entries(worst).filter(q => q[1] > 2); o.hash = h.toString(16); let far = 0; for (let i = 0; i < 4000; i++) { const x = dice() * 30, y = (dice() - 0.5) * 6; far = V.max(far, V.abs(X.pow(x, y) / V.pow(x, y) - 1)); } o.pow = far < 1e-13;
+    o.odd = [X.sin(0), X.cos(0), 1 / X.sin(-0), X.sin(Infinity), X.atan2(0, -1), X.atan2(-0, -1), X.atan2(0, 1), 1 / X.atan2(-0, 1), X.atan2(5, 0), X.atan2(-5, 0), X.hypot(), X.hypot(3, 4), X.hypot(1e300, 1e300) > 1e300, X.hypot(NaN, 1), X.pow(0, 0), X.pow(-2, 3), X.pow(2, -2), X.pow(9, 0.5), X.pow(-1, 0.5), X.exp(0), X.log(1), X.log(0), X.log(-1)].join();
+    // chance stays the built-in one, also when a test replaces it
+    { const was = V.random; V.random = () => 0.25; o.chance = X.random() === 0.25; V.random = was; }
+    // the whole simulation uses it: every module outside picture, menu and sound that needs one of these functions imports it, index.html first of all; nobody uses the functions it does not cover
+    const inexact = /\bMath\.(sin|cos|tan|asin|acos|atan|atan2|sinh|cosh|tanh|asinh|acosh|atanh|exp|expm1|log|log2|log10|log1p|pow|cbrt|hypot)\b/, never = /\bMath\.(asin|sinh|cosh|tanh|asinh|acosh|atanh|expm1|log2|log10|log1p|cbrt)\b|[\w)\]] \*\* /, code = t => t.replace(/\/\/.*$/gm, ''), L = ['sim', 'modes', 'fighters', 'data'].flatMap(d => fs.readdirSync(path.join(dir, 'src', d)).filter(f => /\.js$/.test(f) && f !== 'exact.js').map(f => 'src/' + d + '/' + f));
+    o.miss = L.filter(f => { const t = code(read(f)); return (inexact.test(t) && !/^import \{ Math \} from '[./]+(sim\/)?exact\.js';$/m.test(t)) || never.test(t); }); const page = code(html.slice(html.indexOf('<script type="module">') + 22)); o.page = /^\s*(?:\/\/.*\n\s*)*import \{ Math \} from '\.\/src\/sim\/exact\.js';\s*\nimport/.test(page) && !never.test(page);
+    // the same seeds give the same match, to the last digit: 4 CPUs, 1800 updates
+    { const run = () => { const was = V.random, q = (r => () => { r = (r * 1664525 + 1013904223) >>> 0; return r / 4294967296; })(99), k = boot(1280, 720, { noStart: true }); V.random = q; k.startMatch({ countdown: 0, slots: ['blade', 'puff', 'volt', 'brick'].map(f => ({ f, cpu: true, lv: 9 })), settings: { stage: 'fd', items: 'high' } }); steps(k, 1800); V.random = was; return k.opt('matchPrint()'); }; o.twice = run() === run(); }
+    return o; });
+  const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
+  ck('M4-DET-04', 'sine, cosine, arc tangent and cosine, distance, power, exp and log are computed from exact steps: within 2 units in the last place of the built-in ones, 100,000 results give one known checksum, the odd cases behave', o => o.own && o.near.length === 0 && o.hash === '31379a95' && o.pow && o.odd === '0,1,-Infinity,NaN,3.141592653589793,-3.141592653589793,0,-Infinity,1.5707963267948966,-1.5707963267948966,0,5,true,NaN,1,-8,0.25,3,NaN,1,0,-Infinity,NaN' && o.chance);
+  ck('M4-DET-04 (everywhere)', 'index.html and every module of the simulation use them and none of the functions left out; the same seeds give the same match', o => o.miss.length === 0 && o.page && o.twice);
+}
+
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------
 {
   const R = tryVal(() => {

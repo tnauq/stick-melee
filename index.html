@@ -232,6 +232,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   </div>
 </div>
 <script type="module">
+import { Math } from './src/sim/exact.js';
 import { TOUCH_BUFFER, GAME_KEYS } from './src/data/input.js';
 import { SNAP_RING, MAX_STEPS_PER_FRAME } from './src/data/const.js';
 import { SAVESTATE_KEYS } from './src/data/training.js';
@@ -3037,7 +3038,7 @@ function cpuThink(c, t) {
     else if (c.shielding && cpuRand(c) < 0.03) { inp.shield = true; if (cpuRand(c) < 0.5) { cpuStick(inp, 0, 1); inp.downEdge = true; } else { const d = cpuRand(c) < 0.5 ? -1 : 1; cpuStick(inp, d, 0); inp.sideEdge = d; } }
     else if (c.onGround && ad < 75 && !c.shielding && cpuRand(c) < 0.006) { const k = Math.floor(cpuRand(c) * 3); inp.cstick = k === 0 ? { x: dir, y: 0 } : k === 1 ? { x: 0, y: -1 } : { x: 0, y: 1 }; }
     if (inp.grabPressed || inp.cstick || inp.sideEdge || inp.downEdge || inp.dropFlick) { /* pressed an option this frame */ }
-    else if ((ad < NEAR + 20 + 30 * CPU_EYE[cpuLevelNum() - 1] || (view && (view.attackFrame > 0 || view.attackType))) && !c.shielding && cpuRand(c) < 0.058 * cpuLv().aggro * (c.onGround ? 1 : 1.05) * (1 + CPU_EYE[cpuLevelNum() - 1] ** 2)) { // M1-CPU-02 aerial *1.05
+    else if ((ad < NEAR + 20 + 30 * CPU_EYE[cpuLevelNum() - 1] || (view && (view.attackFrame > 0 || view.attackType))) && !c.shielding && cpuRand(c) < 0.058 * cpuLv().aggro * (c.onGround ? 1 : 1.05) * (1 + CPU_EYE[cpuLevelNum() - 1] * CPU_EYE[cpuLevelNum() - 1])) { // M1-CPU-02 aerial *1.05
       const high = view && !view.onGround && ((view.vy || 0) < -0.4 || (view.y && view.y < c.y - 30)), eye = cpuRand(c) < CPU_EYE[cpuLevelNum() - 1], pk = eye ? cpuPick(c, t) : null;   // M2-CPU: a level's eye picks a move that connects, or waits for one
       if (pk) cpuPress(c, inp, pk.mv, dir);
       else if (!eye) {
