@@ -11232,6 +11232,14 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-01 (points)', 'the bonuses come when they are earned, a lost stage is worth nothing below zero, the difficulty multiplies; every fighter has an ending', o => o.plain === 'Stage cleared/Time/Damage' && /Up in the air/.test(o.air) && /Untouched\/Lightning/.test(o.clean) && o.house === 'Targets/Full house/Sharpshooter' && o.lost === 0 && Math.abs(o.times - 1.5) < 0.01 && o.words);
 }
 
+// ---------- 459. Two reports of the owner (2026-12-23): the stage out of place on phones, Puff's long arms ----------
+{
+  const R = tryVal(() => { const o = {}, had = 'visualViewport' in globalThis, old = globalThis.visualViewport, g = boot(844, 390, { noStart: true }), size = id => { const s = g.el(id).style; return s.width + ' ' + s.height; }; try { const w = g.opt('window'), was = w.visualViewport; w.visualViewport = { width: 844, height: 330 }; g.opt('resize()'); o.small = [size('bg'), g.opt('canvas').style.width + ' ' + g.opt('canvas').style.height, g.opt('cssH')].join(); w.visualViewport = was; } finally { if (had) globalThis.visualViewport = old; }
+    const h = boot(1280, 720, { noStart: true }), P = (h.settings.p1 = 'puff', h.startMatch({ countdown: 0 }), h.players[0]), B = P.s.ball, far = []; for (const m of Object.keys(P.s.moves).filter(k => k !== 'uspecial' && k !== 'dspecial')) { Object.assign(P, { x: 700, y: /air$/.test(m) ? 250 : 572, vx: 0, vy: 0, onGround: !/air$/.test(m), attackFrame: 0, attackType: null, action: null, facing: 1, hitstun: 0 }); h.startAttack(P, m); for (let i = 0; i < 40 && P.attackType === m; i++) { h.opt('updateArms')(P); for (const [S, E] of [[P.arm.nS, P.arm.nE], [P.arm.fS, P.arm.fE]]) { const j = h.opt('armJoints')(S, E), e = h.opt('ballEnd')(B, j.hx, j.hy, B.arm); far.push(Math.hypot(e.x, e.y) - B.r); } P.attackFrame++; } } o.arm = Math.max(...far); return o; });
+  check('Owner report (landscape): the 3D stage and the fighters are drawn on layers of the same size, also when browser bars cover a part of the page', !!R && R.small === '844px 330px,844px 330px,330', JSON.stringify(R));
+  check('Owner report (Puff): no move stretches an arm more than 9 units out of the body', !!R && R.arm > 3 && R.arm <= 9, JSON.stringify(R));
+}
+
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------
 {
   const R = tryVal(() => {

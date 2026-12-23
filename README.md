@@ -93,7 +93,7 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 | Zip | 80 (easy to launch) | Fast, floaty | 0.9x | Visor, fin and yellow scarf, thin lines |
 | Volt | 75 (easy to launch) | Fast, falls very fast | 0.92x | Jagged hair, mask, lightning seams |
 | Blade | 87 | Medium, long reach | 1x | Sword, cape, circlet |
-| Puff | 60 (easy to launch) | Slow on the ground, very fast in the air, 5 air jumps | 1x | A tied balloon with a sash, mittens and boots |
+| Puff | 60 (easy to launch) | Slow on the ground, very fast in the air, 5 air jumps | 1x | A tied balloon with a sash, boots and two stubs for arms |
 | Ogre | 109 | Slow, falls fast | 1.15x | Horns, tusks and a hide, big boots |
 
 **Specials**
@@ -105,7 +105,7 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 | Zip | **Two-palm push**: a quick push with both palms | **Dash slash**: passes through people, untouchable on the way | **Spinning rise**: climbs and grabs the ledge from far away | **Springboard kick**: a dive kick that bounces off whoever it hits |
 | Volt | **Darts**: quick shots; in the air they only damage | **Bolt dash**: a dash straight through | **Charged launch**: aims in 16 directions after a charge | **Shine**: hits on frame 1, reflects shots while held, can be jumped out of |
 | Blade | **Shield breaker**: hold to charge; triple damage to shields | **Dancing blade**: press B again for up to 4 cuts, the stick aims them | **Rising slash**: untouchable at the start, climbs fast | **Counter**: turns a hit back on the attacker, 1.2 times as hard |
-| Puff | **Rollout**: hold to wind up, let go to roll | **Pound**: a palm that carries you along; eats shields | **Sing**: puts grounded opponents nearby to sleep; no height | **Rest**: one frame, point blank, a knockout; then you sleep for 4 seconds |
+| Puff | **Rollout**: hold to wind up, let go to roll | **Pound**: a slap that carries you along; eats shields | **Sing**: puts grounded opponents nearby to sleep; no height | **Rest**: one frame, point blank, a knockout; then you sleep for 4 seconds |
 | Ogre | **Crushing punch**: takes a whole second; hold back at the start to turn around and hit harder | **Choke rush**: grabs through shields and slams; in the air both go down together | **Dark climb**: a rising grab; whoever it catches is a second jump | **Stomp kick**: slides along the ground; a steep dive in the air |
 <!-- generated: end -->
 
