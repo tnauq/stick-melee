@@ -12,8 +12,11 @@ Low-TTK side-view platform fighter mashup:
 
 Or open `index.html` locally in any browser.
 
+### Classic
+**Solo > Classic** is a run of eleven stages on one set of stocks, on five difficulties: single fights, a team fight, a giant, ten outlines, one of metal, and at the end The Author, the pencil that draws them all. The run is saved between the stages; a continue costs half of the points.
+
 ### Unlocks
-**Records > Unlocks** shows what there is to play for: nine hats, and somebody who only turns up once you have played enough. **Settings > App and saves** opens everything at once.
+**Records > Unlocks** shows what there is to play for: ten hats, and somebody who only turns up once you have played enough. **Settings > App and saves** opens everything at once.
 
 ### On your phone, like an app
 Android: menu of the browser > **Install app**, or **Settings > App and saves > Install the game**. iPhone and iPad: open the game in Safari, **Share > Add to Home Screen**. Started from there it fills the whole screen, and it plays without a network once it has been opened with one. In the browser, the corner of the main menu switches to full screen (Android and computers).

@@ -1,3 +1,9 @@
+## 2026-12-22T22:50:00-06:00 [MANUAL] Classic mode and its boss (Claude, at the owner's request)
+- M3-MODE-01: Solo > Classic: eleven stages on one set of stocks, five difficulties, points with 22 named bonuses, continues for half of them, saved between the stages, records, replays of every stage.
+- M3-BOSS-01: The Author, a giant pencil on a sketchbook: ten attacks with a warning each, a tip that snaps at half health, fighters it draws on the spot.
+- M3-MODE-09 (part a): an ending per fighter. Clearing Classic opens a hat; clearing it as Stick is a second way to the secret fighter.
+- Sections 457 and 458 are new; `solo.M` is the running solo mode everywhere.
+
 ## 2026-12-22T22:20:00-06:00 [MANUAL] The secret fighter's tile is really hidden (Claude)
 - The grids of fighters gave every button a `display` of its own, which won against `.hidden`: the closed fighter could be seen and picked. The rule for hidden buttons now wins, a tap on a closed tile does nothing, and tools/browser-check.js looks for it.
 
