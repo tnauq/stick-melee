@@ -1,3 +1,9 @@
+## 2026-12-23T06:00:00-06:00 [MANUAL] Lancer: a pole with two blades, strongest close to his hands (Claude, at the owner's request)
+- M2-FTR-LANCER: plumed helmet, breastplate, a pole as long as he is, held in both hands and sliding through them. The opposite of Blade: a hit right in front of his hands does nearly twice as much as one with the end of the pole. Specials: a slam that charges for two seconds, four blows with one end after the other, a pole vault that follows the stick, a parry that gives a hit back 1.5 times as hard. Six outfits, three victory poses, a course in Target Test.
+- He is won on the Adventure map ("Point taken", under Hold the line). M2-CPU-LANCER: his CPU walks in close; two of three hits land with the strong part.
+- M3-MODE-06: three more events, 23 now: Sword Dance, Vault the Gap (a tower that is climbed against the clock), Counter Culture.
+- The fighter lists of the frame table and of the CPU soak come from the roster now, so a new fighter is measured without being added by hand.
+
 ## 2026-12-23T06:30:00-06:00 [REVIEW] verify run, reviewed 70ea893
 - Health OK: node tests/sim.js 1139/1139 (check.sh exceeds the 2-min timeout; tests run separately); no DEV_RULES violations, no other commits.
 - VERIFIED M2-ENG-01ai (931e193): diff matches spec, section 374 promoted to check(), pass-order line dropped.

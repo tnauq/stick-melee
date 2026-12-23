@@ -7,7 +7,7 @@ import { STAGES } from '../data/stages.js';
 export const TARGET_R = 21;
 const block = (dx, dy, w, depth = 40, ledges) => (ledges ? { dx, dy, w, depth, ledges } : { dx, dy, w, depth }), soft = (dx, dy, w) => ({ dx, dy, w });
 // x0 .. x1, y0 (lowest) .. y1 (highest) = the box the course fills; falling out of it, with some room to spare, ends the run.
-function course(name, w, [x0, x1, y0, y1], bodies, plats, targets) {
+export function course(name, w, [x0, x1, y0, y1], bodies, plats, targets) {
   const cx = 800, left = cx - w / 2, K = 5.26, room = 330;
   return { name, solo: true, scene: 'targets', music: 'targets', main: { w }, bodies, plats, targets, spawns: [w * 0.3 - w / 2, 0, 0, 0], respawns: [0, 0, 0, 0],
     blast: [(left + x0 - room - cx) / K, (left + x1 + room - cx) / K, (y1 + room) / K, (y0 - room) / K], camera: { x: left + x0 - 140, y: 612 - y1 - 150, w: x1 - x0 + 280, h: y1 - y0 + 300 } };
@@ -49,6 +49,10 @@ STAGES.targets_ogre = course('Course: Ogre', 340, [-120, 1560, -460, 460],
 STAGES.targets_slick = course('Course: Slick', 520, [-90, 2120, -140, 420],
   [block(930, 0, 360), block(1790, 120, 310)], [soft(230, 230, 120), soft(1060, 230, 110)],
   [[480, 40], [-60, 100], [290, 330], [720, 50], [1110, 40], [1120, 340], [1330, 180], [1540, 110], [1950, 160], [2090, 330]]);
+// Lancer: two pillars too high to jump, and targets on the slant of a vault.
+STAGES.targets_lancer = course('Course: Lancer', 300, [-170, 1210, -150, 640],
+  [block(430, 170, 70, 330), block(700, 330, 70, 490), block(980, 110, 210)], [soft(60, 240, 110), soft(-160, 180, 90)],
+  [[240, 60], [-115, 280], [115, 340], [330, 380], [465, 250], [585, 330], [735, 420], [735, 630], [890, 230], [1150, 190]]);
 // Glitch: one step up, one down, and a few targets only a key or a square in an arc gets to.
 STAGES.targets_glitch = course('Course: Glitch', 300, [-380, 1200, -160, 740],
   [block(470, 60, 120), block(760, 220, 120, 240), block(-340, 180, 120), block(1040, -100, 160)], [soft(60, 330, 110), soft(300, 520, 90), soft(-240, 480, 90)],
