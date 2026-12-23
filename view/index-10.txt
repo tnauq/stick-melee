@@ -186,7 +186,7 @@ function respawn(p) {
   p.hitstun = 0;
   p.tumble = false;
   p.fastFalling = false;
-  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null;
+  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null; p.airOnce = false; p.stored = null;
   p.action = null; endLedge(p); p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
   if (p.grabInfo) releaseGrab(p, false);
   startAction(p, 'respawn'); specialStart(p);

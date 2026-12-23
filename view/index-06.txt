@@ -210,6 +210,7 @@ function applyHit(attacker, victim, dmg, bkb, angle, kbg = 100, opts = {}) {
 
 function startAttack(p, type, heavy = false, chargeMult = 1) {
   if (p.attackFrame > 0 || p.hitstun > 0 || p.shieldStun > 0 || p.jumpsquat > 0 || p.shielding || p.ledge || p.helpless || p.action) return; // commit through startup/recovery; no attacking out of shield
+  if (p.airOnce && !p.onGround && (kitMove(p.s, type) || {}).oncePerAir) return;   // M2-FTR-GLITCH: once per trip off the ground (his up B leaves him free to act)
 
   p.attackType = type;
   if (p.stats && p.stats.moves) p.stats.moves[type] = (p.stats.moves[type] || 0) + 1;   // M3-STAT-01e: move use counts
@@ -233,8 +234,9 @@ function pickVariant(p, type) {   // M2-FTR-STICK: an angled tilt / smash: the s
   return y < 0 ? (V.up ? 'up' : null) : V.down ? 'down' : null;
 }
 function specialOf(p) { const m = ownMove(p); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
+function gust(p, dx, dy, r, up, max) { foesOf(p).forEach(q => { if (!isIntangible(q) && !q.ledge && !(q.action && q.action.type === 'grabbed') && circleHitsCapsule(p.x + p.facing * dx, p.y + dy, r, hurtCapsule(q))) { q.vy = Math.max(-max, Math.min(q.vy, 2) - up); q.onGround = false; q.fastFalling = false; } }); }   // M2-FTR-GLITCH (exact name): wind: whoever is in the circle goes up, unhurt
 function roll(p, n) { return Math.floor(mulberry32((matchFrames + 1) * 7919 + p.id * 104729)() * n); }   // M2-FTR-SLICK (exact name): a die with n sides for a behaviour, 0 to n - 1. It hangs on the match's clock and the player alone, so replays and rollback throw the same
-const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], pink: '#ff4fd8', dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
+const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], pink: '#ff4fd8', dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).

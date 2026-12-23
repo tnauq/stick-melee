@@ -201,6 +201,34 @@ export const SPECIALS = {
     if (f % 5 === 0) S.emit('fx', 'ring', p.x, p.y - 6 + (f % 3) * 12, { dur: 9, color: S.pink, r: 34 }); if (f % 8 === 1) S.emit('sfx', 'swing', false, p.fighter);
   }, onLand() { return true; } },
 
+  // ---- Glitch (M2-FTR-GLITCH) ----
+  // One square per press, each in an arc of its own; B again = the next one, sooner.
+  pixels: { onFrame(p, f, m, S) {
+    if (f === 1) p.sp = { again: false }; if (!p.sp) return; if (!p.onGround && f <= m.startup) p.vy = Math.min(p.vy, 3);
+    if (f === m.startup + 1) { const k = S.roll(p, 5); S.spawnProjectile(p, { x: p.x + p.facing * 18, y: p.y - 58, vx: p.facing * (2.4 + k * 1.15) + p.vx * 0.3, vy: -9.6 - (4 - k) * 0.7, g: m.shot.g, r: m.shot.r, life: m.shot.life, dmg: m.dmg, bkb: m.bkb, kbg: m.kbg, angle: m.angle, kind: 'pixel' }); S.emit('sfx', 'swing', false, p.fighter); }
+    if (f > m.startup && p.input && p.input.specialPressed) p.sp.again = true; if (p.sp.again && f === m.again) { p.attackFrame = m.startup - 6; p.sp.again = false; }
+  }, onLand() { return true; } },
+  // The sign: a number from 1 to 9 picks the variant. 1 hurts himself, 7 takes something back.
+  error: { onStart(p, m, S) { p.variant = String(1 + S.roll(p, 9)); }, onFrame(p, f, m, S) {
+    if (!p.onGround && f <= m.startup) { p.vy = Math.min(p.vy, 2.4); p.vx *= 0.94; } if (f !== m.startup + 1) return;
+    if (p.variant === '1') p.hp = Math.min(999, p.hp + 12); if (p.variant === '9') { S.emit('shake', 6); S.emit('sfx', 'boom'); } else S.emit('sfx', 'twinkle');
+  }, onHit(p, v, m, S) { if (p.variant === '7') { p.hp = Math.max(0, p.hp - 8); S.emit('sfx', 'heal'); } } },
+  // The key with the arrow throws him up; he can act as soon as it has let go of him. `oncePerAir`: not again before he has been on the ground, on a ledge or hit.
+  arrowkey: { onFrame(p, f, m, S) {
+    if (f <= m.startup) { p.vx *= 0.8; if (!p.onGround) { p.vy = Math.min(p.vy, 1); p.noGrav = true; } return; }
+    if (f === m.startup + 1) { p.sp = { x: p.x, y: p.y + 48 }; p.vy = -m.rise; p.vx = (p.input ? p.input.stickX || 0 : 0) * 5; p.onGround = false; p.fastFalling = false; p.airOnce = true; S.emit('fx', 'ring', p.x, p.y + 40, { dur: 12, color: '#ffffff', r: 40 }); S.emit('sfx', 'jump', p.fighter, true); }
+    if (f === m.startup + 14) S.endAttack(p);
+  }, onLand() { return true; } },
+  // Holds the box out as long as B is held (its circle has `store`: projectileClashes puts a shot in). With three shots in it the same press lets them all out: 3 times what they would have done.
+  buffer: { onStart(p, m, S) { if (p.stored && p.stored.n >= 3) { p.variant = 'out'; p.chargeMult = Math.max(18, Math.min(60, 3 * p.stored.d)); p.stored = null; S.emit('sfx', 'twinkle'); } }, onFrame(p, f, m, S) {
+    if (!p.onGround) p.vy = Math.min(p.vy, 3.2); p.vx *= 0.9; if (p.variant === 'out') { if (f === m.startup + 1) { S.emit('shake', 6); S.emit('sfx', 'boom'); } return; }
+    if (f === m.hold && p.input && p.input.specialHeld && !(p.stored && p.stored.n >= 3)) p.attackFrame = m.hold - 2;
+  }, onLand() { return true; } },
+  // Wind upwards: whoever is above him goes up and is not hurt.
+  fan: { onFrame(p, f, m, S) { if (f <= m.startup || f > m.startup + m.active) return; const G = m.gust; S.gust(p, 0, G.dy, G.r, G.up, G.max); if (!p.onGround && f % 2) p.vy -= 0.34; if (f % 6 === 1) S.emit('sfx', 'swing', false, p.fighter); } },
+  // Straight down on a key.
+  capslock: { onFrame(p, f, m, S) { if (f <= m.startup) { p.vy = Math.min(p.vy, 0.8); p.vx *= 0.8; return; } if (f > m.startup + m.active) return; if (f === m.startup + 1) p.fastFalling = false; p.vy = 15.5; p.noGrav = true; p.vx *= 0.9; S.emit('fx', 'vstreak', p.x, p.y - 30, { dur: 5, color: '#ffffff' }); } },
+
   // ---- items (M2-ITM-09) ----
   slingshot: { onFrame(p, f, m, S) { if (f === m.startup + 1) S.fireSling(p, m.shot); } },
 

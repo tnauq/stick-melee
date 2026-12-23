@@ -132,7 +132,7 @@ function resetPositions() {
   const main = platforms[0];
   const SP = (STAGES[currentStage] || STAGES.battlefield).spawns || [-0.2 * main.w, 0.2 * main.w], cx = main.x + main.w / 2;   // M2-STG-00b: spawn x offsets from the main stage's centre, by slot
   players.forEach((p, i) => { p.x = cx + SP[i % SP.length]; p.y = main.y - 40; });
-  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; endAttack(p); p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; endLedge(p); p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; /* isolation: single-hit early-out strengthened */ p.wallJumped = false; p.wallT = 0; });
+  players.forEach(p => { p.vx = 0; p.vy = 0; p.kbVx = 0; p.kbVy = 0; p.hp = 0; endAttack(p); p.airOnce = false; p.stored = null; p.jumps = 1 + p.s.airJumps; p.hitstun = 0; p.tumble = false; endLedge(p); p.shieldStun = 0; p.fastFalling = false; p.hitThisMove = false; /* isolation: single-hit early-out strengthened */ p.wallJumped = false; p.wallT = 0; });
 }
 resetPositions();
 
@@ -214,7 +214,7 @@ const POSE_VIEW_LIST = Object.keys(ARM_POSES).concat(Object.keys(ATTACK_ARMS).ma
 
 // Target arm angles for a player this frame: { nS, nE, fS, fE, snap }
 function armTarget(p) {
-  const t = p.animT;
+  const t = poseClock(p);
   if (p.id === 0 && poseViewer >= 0) {
     const name = POSE_VIEW_LIST[poseViewer];
     if (name.endsWith(':strike')) { const A = ATTACK_ARMS[name.split(':')[0]]; const f = A.farStrike || A.far; return { nS: A.strike[0], nE: A.strike[1], fS: f[0], fE: f[1] }; }

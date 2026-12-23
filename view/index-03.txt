@@ -1,12 +1,13 @@
 function kitPose(p) {   // M2-ENG-02 (exact name): the pose of p's move from its kit's keyframes, else null
   const m = p.attackFrame > 0 && !p.action ? ownMove(p) : null;
-  return m && m.poses ? poseAt(m.poses, p.attackFrame - (p.heavy ? heavyShift(p, atkData(p)) : 0)) : null;
+  return m && m.poses ? poseAt(m.poses, p.attackFrame - (p.heavy ? heavyShift(p, atkData(p)) : 0), p.s.snap) : null;
 }
+function poseClock(p) { const n = p.s && p.s.snap; return n ? p.animT - p.animT % n : p.animT; }   // M2-FTR-GLITCH (exact name): the clock of standing, walking and falling; a kit with `snap` moves on every so many updates only
 // Called once per sim frame (skipped during hitstop, so swings freeze on impact).
 function updateArms(p) {
   p.animT++;
   const tg = armTarget(p);
-  const k = tg.snap ? 0.7 : 0.45; // ~3 frames to settle, strikes land faster
+  const k = p.s && p.s.snap ? 1 : tg.snap ? 0.7 : 0.45; // ~3 frames to settle, strikes land faster
   if (!p.arm) p.arm = { nS: tg.nS, nE: tg.nE, fS: tg.fS, fE: tg.fE };
   for (const key of ['nS', 'nE', 'fS', 'fE']) p.arm[key] += (tg[key] - p.arm[key]) * k;
   p.arm.nE = clampE(p.arm.nE); p.arm.fE = clampE(p.arm.fE);
@@ -59,7 +60,7 @@ function isLowProfile(p) {
   return p.onGround && (p.crouching || isCrouched(p) || !!(p.action && p.action.type === 'slide'));
 }
 function bodyPose(p) {
-  const t = p.animT;
+  const t = poseClock(p);
   let tilt = 0, headY = -50;
   const attacking = p.attackFrame > 0;
   const ap = actionPose(p);
@@ -108,7 +109,7 @@ function plantFoot(p, tiltDeg, fx, fy) {
 }
 
 function legTarget(p) {
-  const t = p.animT;
+  const t = poseClock(p);
   const bp = bodyPose(p);
   const fk = L => ({ nH: L.near[0], nK: L.near[1], fH: L.far[0], fK: L.far[1], drop: 0 });
   const ap = actionPose(p);
@@ -177,7 +178,7 @@ function updateLegs(p) {
   p.groundFrames = p.onGround ? (p.groundFrames || 0) + 1 : 0;
   const tg = legTarget(p);
   // Planted feet track exactly once settled on the ground; everything else eases (~3 frames).
-  const k = (tg.planted && p.groundFrames > 3) ? 1 : (tg.snap ? 0.7 : 0.45);
+  const k = (tg.planted && p.groundFrames > 3) || (p.s && p.s.snap) ? 1 : (tg.snap ? 0.7 : 0.45);
   if (!p.leg) p.leg = { nH: tg.nH, nK: tg.nK, fH: tg.fH, fK: tg.fK, drop: tg.drop };
   for (const key of ['nH', 'nK', 'fH', 'fK', 'drop']) p.leg[key] += (tg[key] - p.leg[key]) * k;
   p.leg.nK = clampK(p.leg.nK); p.leg.fK = clampK(p.leg.fK);

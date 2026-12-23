@@ -26,6 +26,7 @@ export const ENDINGS = {
   blade: 'The pen is mightier than the sword. Nobody ever said that about a pencil.',
   puff: 'Puff ate the eraser. It tasted of mistakes.',
   ogre: 'All his life Ogre was drawn too small. Now he decides how big the paper is.',
+  glitch: 'Glitch has closed the page without saving. It was that, or saving.',
   slick: 'Slick rolled off the edge of the paper and simply kept rolling. Postcards arrive now and then.',
   echo: 'Traced, copied, crossed out. And then, at last, a line that nobody had drawn before.',
 };

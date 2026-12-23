@@ -27,6 +27,7 @@ export const ADVENTURE = [
   { id: 'c4', from: ['c2', 'c3'], at: [56, 50], name: 'Crowded page', words: 'Three at once', stage: 'craneyard', foes: [advFoe('stick', 4), advFoe('blade', 4), advFoe('volt', 4)], stocks: 4, par: 70 },
   { id: 'c5', from: ['c4'], at: [70, 84], name: 'Underlined twice', words: 'Two giants', stage: 'fd', foes: [advFoe('brick', 5, { giant: true }), advFoe('ogre', 5, { giant: true })], stocks: 3, par: 100 },
   { id: 'x1', from: ['c4'], plus: true, at: [68, 14], name: 'Traced', words: 'Somebody has copied Stick, line for line', stage: 'battlefield', foes: [advFoe('echo', 5)], stocks: 3, foeStocks: 3, par: 120 },
+  { id: 'x2', from: ['c6'], plus: true, at: [90, 14], name: 'Not responding', words: 'Something is wrong with this corner of the page', stage: 'page', foes: [advFoe('glitch', 6)], stocks: 3, foeStocks: 3, par: 120 },
   { id: 'c6', from: ['c4'], at: [88, 46], name: 'The Author', words: 'Whoever draws stick figures can rub them out again', stage: 'page', boss: 3, stocks: 3, par: 150 },
 ];
 export const ADV_LAST = 'c6';
