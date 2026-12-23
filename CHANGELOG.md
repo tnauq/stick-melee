@@ -1,3 +1,8 @@
+## 2026-12-23T03:24:06-06:00 [IMPLEMENT] M4-DET-03c
+- snapshots carry rules, winSide and solo.S through both snapshot/restore and ring paths
+- TODO: M4-DET-03c: ring solo back false / false, rules / winSide back false through both paths
+- Deviation: none
+
 ## 2026-12-23T02:58:00-06:00 [REVIEW] spec run, reviewed 31b0448 (rebased to af0e986)
 - Health OK (REVIEWER=1 bash tools/check.sh); tests 1133/1133 at af0e986, TODO 0/14 pass (all TODO-FAIL as they must).
 - DEV_RULES violations: none (only apply-edits, state:, implementer edits/ + proposals/ submissions and [MANUAL] owner commits since 4429c39).
