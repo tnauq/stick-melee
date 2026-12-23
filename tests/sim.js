@@ -10609,7 +10609,7 @@ function hitsOf(f, mv, o = {}) {
   const R = dataMoveL('src/data/cpu-dice.js', ['STUCK'], '7c2c2307db5bfd7e');
   const keep = tryVal(() => /^export const CPU_LPUNISH = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/cpu-dice.js'), 'utf8')));
   const stay = /^function cpuStuck\(t\) /m.test(html);
-  todo('M2-ENG-01an: STUCK is appended to src/data/cpu-dice.js (CPU_OOS .. LEDGE_PUNISH_X stay there), imported on a second import line from it, declared nowhere in index.html (cpuStuck stays); the data is unchanged (golden 7c2c2307db5bfd7e); a 600-update CPU match stays finite',
+  check('M2-ENG-01an: STUCK is appended to src/data/cpu-dice.js (CPU_OOS .. LEDGE_PUNISH_X stay there), imported on a second import line from it, declared nowhere in index.html (cpuStuck stays); the data is unchanged (golden 7c2c2307db5bfd7e); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
 {
@@ -10659,12 +10659,13 @@ function hitsOf(f, mv, o = {}) {
 // driftPath(..., KO_CALC_FRAMES 180) with no floor; a binary search over 0..999; -1 if 999 does not KO. Accuracy measured with that model
 // against the real sim (training, dummy 'stand', DI 'none', first side / top crossing within 260 updates): fsmash from the centre
 // Battlefield 111 vs 109, FD 119 vs 118; usmash 141 vs 139, 137 vs 141; ftilt 242 vs 238. The test brackets the real KO: at K + 6 the real
-// hit crosses a side / top blast zone, at K - 6 it does not.
+// hit crosses a side / top blast zone, at K - 6 it does not. Fixed at spec run 31b0448: a training dummy KO'd inside one update respawns at 0%
+// before the loop sees its position (and training keeps its stocks), so a percent reset after the hit also counts as the crossing unless the dummy was at the bottom blast zone (a fall, not a launch KO).
 {
   const tr = (stage, o) => { const g = boot(1280, 720, o || {}); g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, blood: false, stage } }); g.setCpu(true); g.opt("training.cpuMode = 'stand'"); g.opt("training.di = 'none'"); steps(g, 30); return g; };
   const hitAt = (stage, mv, pct, o) => { const g = tr(stage, o), a = p(g, 0), v = p(g, 1), main = g.platforms()[0]; a.x = main.x + main.w / 2; a.facing = 1; v.hp = pct; g.startAttack(a, mv);
     const bz = g.opt('blastZone')(), s0 = v.stocks; let hit = false, cross = false;
-    for (let i = 0; i < 260 && v.stocks === s0; i++) { if (!hit) { v.x = a.x + 40; v.y = a.y - (mv === 'usmash' ? 20 : 0); v.vx = v.vy = v.kbVx = v.kbVy = 0; } const h = v.hp; g.update(); if (v.hp > h) hit = true; if (v.x > bz.right - 1 || v.x < bz.left + 1 || v.y < bz.top + 1) cross = true; }
+    for (let i = 0; i < 260 && v.stocks === s0; i++) { if (!hit) { v.x = a.x + 40; v.y = a.y - (mv === 'usmash' ? 20 : 0); v.vx = v.vy = v.kbVx = v.kbVy = 0; } const h = v.hp, py = v.y; g.update(); if (hit && v.hp < h && py < bz.bottom - 50) cross = true; if (v.hp > h) hit = true; if (v.x > bz.right - 1 || v.x < bz.left + 1 || v.y < bz.top + 1) cross = true; }
     return { g, ko: tryVal(() => g.opt('training.lastMove').ko), cross };
   };
   const R = tryVal(() => {
@@ -10679,7 +10680,7 @@ function hitsOf(f, mv, o = {}) {
     out.konst = tryVal(() => /^export const KO_CALC_FRAMES = 180;/m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/training.js'), 'utf8')));
     return out;
   });
-  todo('M3-REP-05d: after a training hit, training.lastMove.ko = koCalc(victim, dir, dmg, dealt, bkb, angle, kbg, setKB, weight), the lowest percent (0..999, -1 = never) at which that hit crosses the left / right / top blast zone from the victim\'s position (no DI; KO_CALC_FRAMES = 180 in src/data/training.js); fsmash from the centre of Battlefield / FD and usmash on Battlefield: the real hit at ko + 6 crosses a side / top blast zone and at ko - 6 does not; a jab gives -1 or > 300; the training HUD shows `KO <n>%`; koCalc leaves snapshot() unchanged',
+  check('M3-REP-05d: after a training hit, training.lastMove.ko = koCalc(victim, dir, dmg, dealt, bkb, angle, kbg, setKB, weight), the lowest percent (0..999, -1 = never) at which that hit crosses the left / right / top blast zone from the victim\'s position (no DI; KO_CALC_FRAMES = 180 in src/data/training.js); fsmash from the centre of Battlefield / FD and usmash on Battlefield: the real hit at ko + 6 crosses a side / top blast zone and at ko - 6 does not; a jab gives -1 or > 300; the training HUD shows `KO <n>%`; koCalc leaves snapshot() unchanged',
     !!R && R.cases.every(c => c.ok) && (R.jab === -1 || R.jab > 300) && R.hud && Number.isInteger(R.pure.k1) && R.pure.same && R.konst === true, JSON.stringify(R));
 }
 // ---------- 431. ROADMAP M3-RULE-01 to 04, 07: rule sets, the clock, points, stamina, sudden death (owner session 2026-12-22) ----------

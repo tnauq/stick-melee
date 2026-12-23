@@ -1,3 +1,13 @@
+## 2026-12-23T02:58:00-06:00 [REVIEW] spec run, reviewed 31b0448 (rebased to af0e986)
+- Health OK (REVIEWER=1 bash tools/check.sh); tests 1133/1133 at af0e986, TODO 0/14 pass (all TODO-FAIL as they must).
+- DEV_RULES violations: none (only apply-edits, state:, implementer edits/ + proposals/ submissions and [MANUAL] owner commits since 4429c39).
+- Verified: M2-ENG-01an DONE c466c3f (landed during this run; section 409 promoted). M3-REP-05d DONE 4d255b1 (section 413 promoted; diff matches the spec, koCalc pure). Test fix in section 413: a training dummy KO'd inside one update respawns at 0% before the loop saw it, so the correct K 111 / 119 / 141 read as failures; a percent reset away from the bottom blast zone now counts as the crossing.
+- Rejected edit files read: 20261223-073304-M2-ENG-01an (import above exact.js, as the spec said) and 20261223-074226-M3-REP-05d-2 (spec said extend the SAVESTATE_KEYS line, section 381 wants it alone). Spec fix: 40 import blocks in open / [READY] items now SEARCH `import { Math } from './src/sim/exact.js';` and insert below it.
+- Draft M2-STG-07d-2 REJECTED (the phase flip never changes the cars' order); the full design (swapX, x at 0 / 1380 / 1439 / 1440 / 1500 / 2999, q.warn) is in the rejection for M2-STG-07d-3.
+- Seams: koCalc touches no other lane item; 9 level 9 CPU-vs-CPU matches (incl. Slick, Train Top): all ended, no NaN, KO medians 135 / 150 / 154% (no drift).
+- Roadmap: M3-REP-05 part d DONE (parts e frame advantage / f hitbox overlay left, next for Harper); M2-STG-07 note on the rejected draft.
+- Lanes: Benjamin = M4-DET-03c (now After: none) -> M4-DET-07a; Lucas = M2-ENG-01ai, M2-ENG-01aj; Harper = drafting (M2-STG-07d-3 first). [READY] 10/10 (0 new; all anchors re-checked once).
+
 ## 2026-12-23T03:30:00-06:00 [MANUAL] Floating Isles, a stage that leaves (Claude, asked for by the owner)
 - M2-STG-10: five sets of islands over a sea of clouds. With hazards on a set stays twenty seconds, then drifts off to the left while the next one comes in from the right; without them the first one stays. A house in a meadow, two halves in autumn, a ruin, three steps in blossom, a long field with lamps.
 - Won at a new place on the second page of Adventure. CPUs run for the edge and jump when the next island is near enough.
