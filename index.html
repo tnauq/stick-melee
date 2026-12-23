@@ -3006,6 +3006,10 @@ function cpuBig(c, t, M, inp) {   // M2-CPU-OGRE (exact name): a kit's slowest a
 }
 function cpuStuck(t) { const a = t.action; return a && STUCK.includes(a.type) ? Math.max(0, a.dur - a.t) : 0; }   // (exact name): updates until it can act again
 function cpuFloor(q) { let y = null; for (const pl of platforms) if (q.x > pl.x && q.x < pl.x + pl.w && pl.y - 40 >= q.y - 2 && (y === null || pl.y - 40 < y)) y = pl.y - 40; return y; }   // the standing height under a body
+function cpuTooDeep(c, ty, main) {   // M2-CPU-SHADE (exact name): beside the stage and falling fast: would he be out of reach of the edge by the time this move is over? (`deep`: how far below it he may be then, with a jump left and without; an attack right after a jump takes the jump back)
+  const x = c.x + c.vx * 12, m = Object.assign({}, attacks[ty], kitMove(c.s, ty)); if (x > main.x && x < main.x + main.w) return false;
+  let y = c.y, v = c.djCancel ? c.djCancel.vy : c.vy; for (let i = m.startup + m.active + m.recovery; i > 0; i--) { v = Math.min(c.fastFalling ? c.s.fastFall : c.s.maxFall, v + c.s.gravity); y += v; } return y > main.y + c.s.cpu.deep[c.jumps > 0 ? 0 : 1];
+}
 function cpuPick(c, t, only, sure, wait = 0) {   // (exact name): a move of c that will hit t as things are going: { mv, h } or null; `only` = the moves to look at, sure = it must also hit if t stops where it is, wait = pressed that many updates from now
   const s = c.s, R = cpuReach(c.fighter), K = s.cpu || {}, like = K.like || {}, air = !c.onGround, dir = Math.sign(t.x - c.x) || c.facing, main = cpuMain(c), hc = hurtCapsule(t), lv = cpuLevelNum();
   const me = driftPath({ x: c.x, y: c.y, vx: c.vx, vy: c.vy, kx: 0, ky: 0, g: s.gravity, max: c.fastFalling ? s.fastFall : s.maxFall, floor: cpuFloor(c), air, fr: runs(c) ? 0.95 : 0.84, decay: 0 }, 30).slice(wait);
@@ -3013,7 +3017,7 @@ function cpuPick(c, t, only, sure, wait = 0) {   // (exact name): a move of c th
   const still = sure ? foe.map(() => ({ x: t.x, y: t.y })) : null, cap = { x1: hc.x1 - t.x, y1: hc.y1 - t.y, x2: hc.x2 - t.x, y2: hc.y2 - t.y, r: hc.r }, v = { hp: t.hp, weight: t.s.weight, off: t.x < main.x - 10 || t.x > main.x + main.w + 10, hitstun: Math.max(t.hitstun || 0, cpuStuck(t)), stuck: cpuStuck(t), shield: !!t.shielding };
   const L = only || (air ? CPU_AIR : runs(c) ? ['dashatk'] : CPU_GROUND).concat(Object.keys((air ? K.likeAir : like) || {}).filter(k => /special$/.test(k))), C = []; let sum = 0;
   for (const mv of L) {
-    const ty = mv.split(':')[0], lk = air && K.likeAir && K.likeAir[ty] !== undefined ? K.likeAir[ty] : like[ty], w = lk === undefined ? (/smash$/.test(ty) ? 0.28 : 1) : lk, only1 = K.sure && K.sure[ty]; if (!w || (only1 && (lv < only1.lv || v.shield || isIntangible(t) || t.invincible > 0))) continue;
+    const ty = mv.split(':')[0], lk = air && K.likeAir && K.likeAir[ty] !== undefined ? K.likeAir[ty] : like[ty], w = lk === undefined ? (/smash$/.test(ty) ? 0.28 : 1) : lk, only1 = K.sure && K.sure[ty]; if (air && K.deep && cpuTooDeep(c, ty, main)) continue; if (!w || (only1 && (lv < only1.lv || v.shield || isIntangible(t) || t.invincible > 0))) continue;
     const h = firstHit(R[mv], ty === 'fsmash' || ty === 'sspecial' ? dir : c.facing, me, foe, cap, air, only1 ? 9 : 4); if (!h || (still && !firstHit(R[mv], c.facing, me, still, cap, air, 0))) continue;
     if (only1 && meleeKB(t.hp + h.dmg, h.dmg, h.bkb, h.kbg, t.s.weight) < only1.kb * Math.sqrt(t.s.gravity / 0.72)) continue;   // a move that is only worth it when it takes the stock (Rest): kb = the knockback that KOs a Stick from the stage, others by their gravity
     const q = Math.pow(w * (sure && K.edge && K.edge[ty] || 1) * pickScore(h, v, (c.staleQueue || []).filter(k => k === ty).length), 1 + lv * 0.15); C.push({ mv, h, q }); sum += q;
@@ -3150,7 +3154,7 @@ function cpuThink(c, t) {
     cpuStick(inp, Math.abs(ex) > 20 ? ed : 0, 0);
     if (WALL && c.vy > 1 && c.jumps > 1 && c.y > t.y - 6 && c.attackFrame === 0) { inp.jump = inp.jumpPressed = true; }   // M2-CPU-PUFF: the wall of pain: follows with its air jumps, two kept for the way back
     const fav = M.egF && M.egT > 3 ? Object.keys(c.s.cpu.edge) : null, pk = c.attackFrame === 0 ? cpuPick(c, t, fav || CPU_AIR, true) : null; if (pk) { const e = inp.stickX; cpuPress(c, inp, pk.mv, ed); if (inp.cstick) cpuStick(inp, e, 0); M.egT = pk.h.f + 1; }   // M2-CPU: the aerial that connects, a meteor first
-    else if (c.attackFrame === 0 && !fav && Math.abs(ex) < 26 && Math.abs(t.y - c.y) < 40) { cpuStick(inp, ed * 0.5, 0); inp.attackPressed = true; M.egT = 0; }   // stick toward the target: fair when facing it, bair when not
+    else if (c.attackFrame === 0 && !fav && Math.abs(ex) < 26 && Math.abs(t.y - c.y) < 40 && !((c.s.cpu || {}).deep && cpuTooDeep(c, 'fair', cpuMain(c)))) { cpuStick(inp, ed * 0.5, 0); inp.attackPressed = true; M.egT = 0; }   // stick toward the target: fair when facing it, bair when not
   } else if (cpuEnabled && c.onGround && ((platforms[c.onPlat] || {}).track || (platforms[c.onPlat] || {}).away) && c.stocks > 0 && c.hitstop === 0 && c.hitstun === 0) {   // M2-STG-07e: standing on a track body: full hop off it
     const adrift = !!platforms[c.onPlat].away; if (adrift) cpuStick(inp, 1, 0); else cpuStick(inp, c.x > stage.x && c.x < stage.x + stage.w ? (c.x < stage.x + stage.w / 2 ? -1 : 1) : (c.x < stage.x ? 1 : -1), 0);   // under the body: out to the nearer side; beside it: toward it
     if (!adrift || cpuAdrift(c, stage)) { inp.jump = true; if (actionable(c)) inp.jumpPressed = true; }   // held through jumpsquat = full hop; the recovery branch takes over in the air
@@ -3285,7 +3289,7 @@ function cpuThink(c, t) {
         if (atk === 'ftilt' || atk === 'fair') cpuStick(inp, c.facing * 0.5, 0);
         else if (atk === 'uair') cpuStick(inp, 0, -0.5);
         else cpuStick(inp, 0, 0);   // jab / nair
-        inp.attackPressed = true;
+        inp.attackPressed = !(KC.deep && !c.onGround && cpuTooDeep(c, atk, cpuMain(c)));
       }
     }
     const shot = KC.box && cpuLevelNum() >= KC.box && !c.shielding && c.jumpsquat === 0 && !(c.stored && c.stored.n >= 3) && projectiles.find(o => o.owner !== c.id && !allied(o.owner, c.id) && o.absorbable && Math.sign(c.x - o.x) === Math.sign(o.vx) && Math.abs(c.x - o.x) < Math.abs(o.vx) * 9 + 50 && Math.abs(o.y - c.y + 10) < 60);   // M2-CPU-GLITCH: a kit that swallows shots (`box`: from this level on) lets go of whatever it was up to

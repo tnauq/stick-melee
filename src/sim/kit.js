@@ -40,7 +40,8 @@ export function ballEnd(b, x, y, k) { const q = b.r * 0.78 / (Math.hypot(x, y) |
 // The whole kit with every inherited value filled in (validation, move lists, tools; the sim merges live instead).
 export function resolveKit(s, attacks, throws, lag) {
   const moves = {}, thr = {};
-  for (const t of Object.keys(attacks)) { const m = Object.assign({}, attacks[t], kitMove(s, t) || {}); m.hitboxes = kitBoxes(s, t, attacks[t]); if (m.landingLag === undefined && lag[t] !== undefined) m.landingLag = lag[t]; m.own = !!kitMove(s, t); moves[t] = m; }
+  for (const t of Object.keys(attacks)) { if (attacks[t].kitOnly && !kitMove(s, t)) continue;   // a move only some kits have
+    const m = Object.assign({}, attacks[t], kitMove(s, t) || {}); m.hitboxes = kitBoxes(s, t, attacks[t]); if (m.landingLag === undefined && lag[t] !== undefined) m.landingLag = lag[t]; m.own = !!kitMove(s, t); moves[t] = m; }
   for (const k of Object.keys(throws)) thr[k] = Object.assign({}, throws[k], s.throws && s.throws[k]);
   return Object.assign({}, s, { moves, throws: thr });
 }
