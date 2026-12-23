@@ -45,6 +45,10 @@ STAGES.targets_ogre = course('Course: Ogre', 340, [-120, 1560, -460, 460],
   [block(460, 110, 260), block(840, 220, 220), block(1060, -420, 460), block(1520, 200, 40, 660)],
   [soft(1120, -270, 90), soft(1370, -150, 90), soft(1120, 0, 90)],
   [[210, 60], [-84, 50], [60, 250], [670, 160, 24], [590, 300], [1010, 270, 24], [940, 420], [1280, 90], [1410, -60], [1476, -374, 24]]);
+// Slick: long floors to roll along and two gaps that want a flight.
+STAGES.targets_slick = course('Course: Slick', 520, [-90, 2120, -140, 420],
+  [block(930, 0, 360), block(1790, 120, 310)], [soft(230, 230, 120), soft(1060, 230, 110)],
+  [[480, 40], [-60, 100], [290, 330], [720, 50], [1110, 40], [1120, 340], [1330, 180], [1540, 110], [1950, 160], [2090, 330]]);
 // Echo: Stick's course in the mirror.
 function mirrorCourse([w, [x0, x1, y0, y1], bodies, plats, targets]) { const flip = q => Object.assign({}, q, { dx: w - q.dx - q.w }); return [w, [w - x1, w - x0, y0, y1], bodies.map(flip), plats.map(flip), targets.map(([x, ...r]) => [w - x, ...r])]; }
 STAGES.targets_echo = course('Course: Echo', ...mirrorCourse(stickCourse));
