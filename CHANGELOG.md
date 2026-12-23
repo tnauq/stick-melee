@@ -6,6 +6,15 @@
 - Roadmap: M4-DET-03 ASSIGNED (part c), M4-DET-07 ASSIGNED (part a), M3-HUD-01 parts a / b [READY], M2-ENG-01 parts ap / aq [READY].
 - Assigned: Benjamin = 240 M3-REP-05d -> 241 M4-DET-03c -> 233 M4-DET-07a; Lucas = 236 M2-ENG-01an, 224 M2-ENG-01ai, 228 M2-ENG-01aj (independent); Harper = drafting (next: M2-STG-07d redraft, M4-DET-07b, M2-ENG-01ak, M3-HUD-01c, M3-A11Y-03).
 - [READY] 10/10 (new: 242 M3-HUD-01a damage popups, 243 M3-HUD-01b its Settings button, 244 M2-ENG-01ap TRAVEL -> menus.js, 245 M2-ENG-01aq SPECIAL_COLOR / WIRE_COL -> fx.js; sections 446-449).
+## 2026-12-22T21:05:00-06:00 [MANUAL] Tournaments (Claude, at the owner's request)
+- M5-MODE-01: a Tournament entry on the main menu: 3 to 32 people and CPUs, single or double elimination, best of 1, 3 or 5, Competitive rules or one's own, a bracket to look at, matches between CPUs watched or skipped (really played, at full speed behind the screen), places, the last winners. The bracket is stored after every game.
+- The player's settings step aside for a replay or a tournament match in one place now (`stepAside`, `stepBack`).
+- Section 447 is new; 444, the CSS check and the menu golden (348) know the new screen; tools/browser-check.js plays a tournament at six sizes.
+
+## 2026-12-22T21:00:00-06:00 [MANUAL] The same numbers in every browser (Claude, at the owner's request)
+- M4-DET-04: `src/sim/exact.js` computes sine, cosine, arc functions, distance, power, exp and log from exact steps, so that a replay recorded in Chrome plays the same in Safari and Firefox. No line of the simulation changed but one `**`; the new `Math` takes the place of the built-in one.
+- Section 446 is new (one checksum over 100,000 results); tools/browser-check.js plays the same ten-minute match in every browser engine it finds.
+
 ## 2026-12-22T20:15:00-06:00 [MANUAL] Replays: record, watch, wind, keep and share matches (Claude, at the owner's request)
 - M3-REP-01: every match but training is recorded: how it began, the CPUs' seeds and every person's inputs (`src/sim/tape.js`, under 200 KB for 8 minutes of 4 people). It plays again to the same state, solo modes, items, hazards, teams and the tie rematch included. Both sticks count in steps of 1/80 now, as in Melee.
 - M3-REP-02: a Replays entry on the main menu: the last 10 matches keep themselves, saved ones stay; filters by fighter and stage, names, a file to share and to open. The bar under a running replay: pause, one update, 10 s back and on, any spot on the line, x0.25 to x4, inputs, hitboxes, free camera; by hand, keys and pad. "Save replay" on the results screen (M3-UI-05).

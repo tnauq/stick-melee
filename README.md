@@ -12,6 +12,9 @@ Low-TTK side-view platform fighter mashup:
 
 Or open `index.html` locally in any browser.
 
+### Tournaments
+**Tournament** in the main menu: 3 to 32 entrants, people and CPUs in any mix, single or double elimination, best of 1, 3 or 5. Tap an entrant to change the fighter, the level or the name, or to turn a CPU into a person; people take turns at the same screen. Matches between CPUs can be watched or skipped (they are played out behind the bracket, not rolled with dice). The bracket is still there after closing the page.
+
 ### Replays
 The game remembers your last 10 matches; **Save replay** on the results screen (or **Save** under **Replays**) keeps one for good. Watch them under **Replays** in the main menu, send them to somebody with **Share**, open what you were sent with **Open a file**.
 While one plays: Space or A pauses, left / right wind 10 seconds, up / down change the speed, comma and full stop go one frame back and on, I shows everybody's inputs, H the hitboxes, C frees the camera (drag, pinch or mouse wheel; WASD, plus and minus; the C-stick and the triggers), Esc or B leaves.
