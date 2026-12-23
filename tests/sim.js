@@ -1136,7 +1136,7 @@ function bootPad(extra = {}) {
   const AH = g.opt('activeHitboxes'), HC = g.opt('hurtCapsule'), FW = g.opt('footWorld');
   const have = typeof AH === 'function' && typeof HC === 'function' && typeof FW === 'function';
   check('Part B: footWorld, activeHitboxes, hurtCapsule exist', have, `footWorld=${typeof FW} activeHitboxes=${typeof AH} hurtCapsule=${typeof HC}`);
-  const types = Object.keys(g.attacks);
+  const types = Object.keys(g.attacks).filter(t => !g.attacks[t].kitOnly);   // the moves only some kits have bring their own circles
   const noHb = types.filter(t => !(Array.isArray(g.attacks[t].hitboxes) && g.attacks[t].hitboxes.length));
   check('Part B: every attack has a hitboxes list', noHb.length === 0, noHb.length ? 'missing: ' + noHb.join(',') : `${types.length} attacks`);
   if (have) {
@@ -9206,8 +9206,8 @@ const dataMoveOk = R => !!R && R.inBundle && R.errors === 0 && R.imported && R.e
     !!R && R.inBundle && R.errors === 0 && R.imported && R.exported && R.stillHere.length === 0 && R.bad === 0 && one.length === 0 && fs.readdirSync(dir).length === keys.length, JSON.stringify(Object.assign({ one, keys }, R)));
 }
 {
-  const R = dataMove('src/data/attacks.js', ['attacks'], '8e709ebd3f6bfc25', 'attacks');
-  check('M2-ENG-01d: attacks lives in src/data/attacks.js (`export const attacks = `), index.html imports it under <script type="module"> and no longer declares it; the attacks data after boot (hitboxes attached) is unchanged (golden 8e709ebd3f6bfc25); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
+  const R = dataMove('src/data/attacks.js', ['attacks'], '8e709ebd3f6bfc25', 'Object.fromEntries(Object.entries(attacks).filter(([k, v]) => !v.kitOnly))');
+  check('M2-ENG-01d: attacks lives in src/data/attacks.js (`export const attacks = `), index.html imports it under <script type="module"> and no longer declares it; the attacks data after boot (hitboxes attached) is unchanged (golden 8e709ebd3f6bfc25; moves only some kits have are not in it); a 600-update CPU match stays finite', dataMoveOk(R), JSON.stringify(R));
 }
 {
   const R = dataMove('src/data/hitboxes.js', ['HITBOXES'], 'ad52b215ee95cead', 'HITBOXES'), loop = /^for \(const t in HITBOXES\) attacks\[t\]\.hitboxes = HITBOXES\[t\];$/m.test(html);
@@ -10911,7 +10911,7 @@ function hitsOf(f, mv, o = {}) {
     { const g = boot(1280, 720, { noStart: true }); g.tapBtn('m-solo'); g.tapBtn('q-m-events'); const a = [g.opt('screen'), g.el('e-n0').textContent, g.el('e-n7').textContent, g.opt('menuItems()').length].join(); g.tapBtn('e-7'); const b = g.state(); g.tapBtn('e-0'); const c = [g.state(), g.opt('gameMode'), g.players[0].fighter].join(); g.togglePause(); g.tapBtn('p-menu'); o.screen = [a, b, c, g.opt('screen')].join('|'); }
     return o; });
   const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
-  ck('M3-MODE-06', '23 events, each with its own fighter where it names one; all of them run and draw', o => o.n === 23 && o.words && o.runs);
+  ck('M3-MODE-06', '25 events, each with its own fighter where it names one; all of them run and draw', o => o.n === 25 && o.words && o.runs);
   ck('M3-MODE-06 (goals)', 'a KO event is won by the last foe out, with the time as the record, and lost with your last stock; surviving counts the damage taken; running out of time, losing the ally or hitting with a move that does not count fails', o => o.win === 'gameOver,true,true,stick' && o.lose === 'gameOver,,{}' && o.only === '0,true,true' && o.survive === '50,playing,gameOver,0' && o.late === 'gameOver,' && o.side === 'true,false' && o.mate === 'gameOver,' && o.shields === 'true,3,gameOver,true');
   ck('M3-MODE-06 (set-ups)', 'a metal opponent has twice the weight, the tiny ones stay tiny on every stock, the lava rises twice as often without touching the player\'s own settings', o => o.metal && o.tiny === '0.6,0.6,0.6,0.6,0.6,playing' && o.lava === 'true,1800,false');
   ck('M3-MODE-06 (screen)', 'events open five at a time, a locked one does not start, and quitting leads back to the list', o => o.tiers === 'true,true,false,false|true,true,false' && o.screen === `events,First Steps,Locked,${o.n + 1}|menu|playing,ev1,stick|events`);
