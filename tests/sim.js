@@ -1733,7 +1733,7 @@ const MENU_IDS = ['m-start', 'm-setup', 'm-solo', 'm-training', 'm-records', 'm-
   press(13); const s2 = sel().join(',');
   press(12); const s3 = sel().join(',');
   g.pad.axes[1] = 1; for (let i = 0; i < 30; i++) poll(); g.pad.axes[1] = 0; poll(); const s4 = sel().join(',');
-  check('Pad menus: title menu: highlight starts on m-start, stick down x2 -> m-solo, D-pad down -> m-training, D-pad up -> m-solo, holding down 30 polls moves one step', s0 === 'm-start' && s1 === 'm-solo' && s2 === 'm-training' && s3 === 'm-solo' && s4 === 'm-training', `${s0} / ${s1} / ${s2} / ${s3} / ${s4}`);
+  check('Pad menus: title menu: highlight starts on m-start, stick down x2 -> m-cup, D-pad down -> m-solo, D-pad up -> m-cup, holding down 30 polls moves one step', s0 === 'm-start' && s1 === 'm-cup' && s2 === 'm-solo' && s3 === 'm-cup' && s4 === 'm-solo', `${s0} / ${s1} / ${s2} / ${s3} / ${s4}`);
   stick(-1, 4); const w = sel().join(',');
   check('Pad menus: up from the first item wraps to the last (m-stage)', w === 'm-stage', w);
   const st0 = g.settings.stage; press(0); const st1 = g.settings.stage;
@@ -1759,12 +1759,13 @@ const MENU_IDS = ['m-start', 'm-setup', 'm-solo', 'm-training', 'm-records', 'm-
   t.btn(9, true); tp(); t.btn(9, false); tp(); for (let k = 0; k < 2; k++) { t.pad.axes[1] = 1; tp(); t.pad.axes[1] = 0; tp(); }
   const tsel = MENU_IDS.filter(id => t.el(id).classList.contains('sel')).join(',');
   check('Pad menus: in training the pause menu reaches the training buttons (down x2 -> p-cpumode)', tsel === 'p-cpumode', tsel);
-  let err = null, bad = 0; const f = bootPad(), ALL = [...new Set([...MENU_IDS, ...f.opt('[...SCREENS.flatMap(k => screenItems(k, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))), ...SETTING_TABS.flatMap(t => settingItems(t[0]))]')])];   // M3-UI-03: a pad reaches every screen from the title
+  let err = null, bad = 0; const f = bootPad(), ALL = [...new Set([...MENU_IDS, ...f.opt('[...SCREENS.flatMap(k => screenItems(k, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))), ...SETTING_TABS.flatMap(t => settingItems(t[0])), ...replayItems(), ...cupItems(true), ...cupItems(false)]')])];   // M3-UI-03: a pad reaches every screen from the title
   for (let i = 0; i < 4000 && !err; i++) {
     if (i % 3 === 0) { [0, 1, 9, 12, 13].forEach(b => f.btn(b, Math.random() < 0.15)); f.pad.axes[1] = Math.random() < 0.2 ? (Math.random() < 0.5 ? -1 : 1) : 0; }
     try { f.opt('pollPadButtons')(); } catch (e) { err = e.message + ' @' + i; }
     const n = ALL.filter(id => f.el(id).classList.contains('sel')).length;   // checked right after the poll (a KO in update() shows it next poll)
-    if ((f.state() === 'playing' && n !== 0) || (f.state() !== 'playing' && n !== 1)) bad++;
+    const plays = (f.state() === 'playing' && !f.opt('screen')) || f.opt('cinema.on');   // (a skipped tournament match runs behind its screen; a replay has a bar of its own)
+    if (plays ? n !== 0 : n !== 1) bad++;
     try { if (f.state() === 'playing') f.update(); if (i % 4 === 0) f.render(); } catch (e) { err = e.message + ' @' + i; }
   }
   check('Pad menus: pad menu fuzz, 4000 polls of random A/B/Start/D-pad/stick: no throw, exactly one highlight on menus and none in play', !err && bad === 0, `err=${err} bad=${bad}`);
@@ -10513,7 +10514,7 @@ function hitsOf(f, mv, o = {}) {
       const { g } = line([bot('stick'), 'zip', 'brick', 'puff']); g.opt('(globalThis.__sh = [], slotShape = (id, x, y, r) => { __sh.push(id); ctx.beginPath(); }, 0)'); g.render(); const seen = g.opt('__sh').slice(); g.opt('(delete globalThis.__sh, 0)'); o.marks = { ids: [0, 1, 2, 3].map(i => seen.filter(k => k === i).length), shapes: new Set(g.opt('SLOT_SHAPES')).size }; }
     { const { g, P } = line(['stick', 'zip', 'brick', 'puff']); P[0].x = 420; P[1].x = 1180; P[2].x = 800; P[3].x = 900; for (let i = 0; i < 160; i++) { P[0].x = 420; P[1].x = 1180; P[1].y = 300; P[1].vy = 0; g.update(); } const c = g.opt('viewCamera')(), S = P.map(q => [q.x * c.s + c.ox, q.y * c.s + c.oy]); o.cam = S.every(([x, y]) => x > 20 && x < 1260 && y > 20 && y < 700); }
     // a snapshot in the middle of a 4-player match with items gives the same 200 updates again
-    { const { g, P } = line([bot('stick'), bot('volt', 7), bot('blade', 5), bot('puff')], { cpu: true, set: { items: 'veryhigh', stage: 'battlefield' } }); steps(g, 700); const st = () => dataHash({ p: P.map(q => { const c = Object.assign({}, q); delete c.s; delete c.trail; return c; }), i: g.opt('items'), q: g.opt('projectiles'), r: g.opt('cpuRng.map(r => r.s)') }), S = g.opt('snapshot')(); steps(g, 200); const a = st(); g.opt('restore')(S); steps(g, 200); o.snap = a === st(); }
+    { const { g, P } = line([bot('stick'), bot('volt', 7), bot('blade', 5), bot('puff')], { cpu: true, set: { items: 'veryhigh', stage: 'battlefield' } }); steps(g, 700); const flat = v => (Array.isArray(v) ? v.map(flat) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, flat(v[k])])) : v), st = () => dataHash(flat({ p: P.map(q => { const c = Object.assign({}, q); delete c.s; delete c.trail; return c; }), i: g.opt('items'), q: g.opt('projectiles'), r: g.opt('cpuRng.map(r => r.s)') })), S = g.opt('snapshot')();   /* sorted: a field that was undefined in the snapshot comes back at the end */ steps(g, 200); const a = st(); g.opt('restore')(S); steps(g, 200); o.snap = a === st(); }
     // the title: 2, 3, 4 fighters; what is saved survives, rubbish does not
     { const g = boot(1280, 720, { noStart: true }); const L = () => (g.opt('matchSlots')() || []).map(q => q.f + (q.cpu ? '*' : '')).join(), t = [L()]; g.tapBtn('m-count'); t.push(L()); g.tapBtn('m-count'); t.push(L(), g.opt('dolls').length, g.el('m-count').textContent); g.tapBtn('m-start'); t.push(P4(g)); const c = g.opt('sanitizeSettings')({ p3: 'volt', p4: 'nobody', alt3: 9, ctl3: 'human', lv2: 7, lv3: 0, team1: 1, team2: 8, teams: true, ff: 'yes' }); o.title = { t: t.join(' | '), clean: ['p3', 'p4', 'alt3', 'ctl3', 'lv2', 'lv3', 'team1', 'team2', 'teams', 'ff'].map(k => c[k]).join() }; }
     return o; });

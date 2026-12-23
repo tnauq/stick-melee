@@ -11,7 +11,8 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Solo** on the title: Target Test (6 courses), Home-Run Contest, Multi-Man (7 variants), 15 events; records per fighter.
 - **Lava Temple**, a hazard stage.
 - **Main menu** with settings, records and credits; FIGHT! starts the match beside it in one tap.
-- **Replays:** every match is recorded; watch, wind, keep, name and share them.
+- **Replays:** every match is recorded; watch, wind, keep, name and share them. They play the same in every browser (M4-DET-04).
+- **Tournaments:** 3 to 32 people and CPUs, single or double elimination, CPU matches watched or skipped.
 - **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes.
 - **Sounds:** a voice per fighter, and blades, fists, electricity and kicks hit differently.
 - **Announcer:** the browser's own voice names fighters, counts down and calls the winner; Keys screen > Announcer switches it off.
@@ -21,7 +22,9 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **M2-STG-10 Floating Isles:** not started, back to TODO. The engine treats `platforms[0]` as the fixed main stage (spawns, blast zone, CPU recovery); that has to be untangled before islands can move.
 - **M3-MODE-06:** 15 of the 30 events are in. The others need fighters or stages that do not exist yet.
 - **The new sound** (M3-AUD-01, -02, -05, KO calls): built, tested, not on main. The first round missed the owner's taste; he wants early hardstyle (about 155 bpm, distinct kicks and synths, a grandiose echo, no words, a real song structure), a sound kit picked like one sold to beat makers, and small layers while composing. That version is on the branch `claude/owner-session-2026-12-22d` (kit, arranger, 16 scores, worker, tests, GDD text). It lands only after he has listened and agreed.
-- **Worth doing next:** M4-DET-04 (own sine, power and root, so that a replay from Chrome plays the same in Safari, and online play later), M3-REP-04 (a recorded dummy for training), M3-A11Y-03, M2-ENG-04.
+- **M5-MODE-01:** striking stages by hand before a match between people is left; the stage is drawn.
+- **M4-DET-04:** checked in Chromium and Node only, no other engine was at hand; `node tools/browser-check.js` compares Firefox and WebKit where Playwright has them.
+- **Worth doing next:** M4-DET-05 and -06 (rules and a CI check for the same numbers everywhere), M3-REP-04 (a recorded dummy for training), M3-A11Y-03, M2-ENG-04.
 - **P-01** (fast and slow test tiers): the suite takes about 4 minutes in CI and every implementer edit pays for it.
 
 ## Good to know
