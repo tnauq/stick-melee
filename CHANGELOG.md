@@ -1,3 +1,8 @@
+## 2026-12-23T11:21:27-06:00 [IMPLEMENT] M3-HUD-01b
+- Added n-dmg setting row in Picture tab for damage numbers (Training/On/Off)
+- TODO: M3-HUD-01b:
+- Deviation: none
+
 ## 2026-12-23T10:50:00-06:00 [REVIEW] verify run, reviewed ab00f16
 - Health OK (no DEV_RULES violations; apply-edits b6d85a2 M2-ENG-01ap and c988e84 M3-HUD-01a; index.html 5284 lines). Tests 1176/1176, todo 2/10 before promotion.
 - Verified: M3-HUD-01a (c988e84) and M2-ENG-01ap (b6d85a2); sections 446 and 448 promoted to check(), their pass-order lines dropped, ROADMAP statuses set.
