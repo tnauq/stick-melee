@@ -1,3 +1,9 @@
+## 2026-12-22T19:30:00-06:00 [MANUAL] The main menu, with settings, records, credits and transitions (Claude, at the owner's request)
+- M3-UI-03: the title is a menu now: FIGHT!, Versus, Solo, Training, Records, Settings, Credits on a slanted panel, beside it the match that FIGHT! starts in one tap (M3-UI-11): fighters, level and stage can be changed right there, the stage button ends with Random. Arrow keys, WASD, pads, mouse and fingers walk it; the highlight returns to the entry one came from.
+- M3-UI-02 settings: six tabs (controls, sound, picture, comfort, quick match, save file), every row with a line that says what it does; new rows: master and announcer volume (M3-AUD-04c), tap jump, touch stick fixed or floating and its travel, reset. The small buttons of the old title moved there; the Keys screen goes back to where it was opened from.
+- M3-STAT-01 / M3-STAT-03 records: totals and per fighter, favourite move, best solo scores, wins against each fighter, most played stages. M3-UI-07 credits. M3-UI-12: a 10-frame wipe between screens and into the match, off with reduced motion.
+- Sections 37, 42, 45, 47, 48, 49, 241, 296, 320 and the menu golden (348) follow the new layout; section 444 is new; tools/browser-check.js looks at the menu and its rooms at six sizes.
+
 ## 2026-12-22T16:45:00-06:00 [REVIEW] verify run, reviewed 1b1d529
 - Health OK; no DEV_RULES violations (18f749f is an apply-edits commit); no rejected edit files.
 - Tests 1073/1073 passed (node tests/sim.js takes ~3 min); 1 verified: M2-ENG-01ah DONE 18f749f (data move into src/data/input.js, no test-only code) - section 373 promoted to check(), pass-order line dropped, ROADMAP status updated.
