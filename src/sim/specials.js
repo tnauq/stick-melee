@@ -80,6 +80,27 @@ export const SPECIALS = {
     if (!p.onGround && f <= m.counter.frames[1]) p.vy = Math.min(p.vy, 3.4);
   } },
 
+  // ---- Lancer (M2-FTR-LANCER) ----
+  // Hold B at m.holdAt to charge (m.holdMax updates, up to 3.6 x the damage). Let go early and the blow has to come down first; at full charge it is there in the next update, and it falls by itself half a second later.
+  slam: { onFrame(p, f, m, S) {
+    if (f === 1) p.sp = { c: 0, w: 0 }; if (!p.sp) return; const B = !!(p.input && p.input.specialHeld), full = p.sp.c >= m.holdMax;
+    if (f <= m.startup) { p.vx *= p.onGround ? 0.8 : 0.96; if (!p.onGround) p.vy = Math.min(p.vy, 2.6); }
+    if (f === m.holdAt) {
+      if (B && !full) { p.sp.c++; p.attackFrame--; p.chargeMult = 1 + 2.6 * p.sp.c / m.holdMax; if (p.sp.c % 12 === 0) S.emit('particles', p.x - p.facing * 22, p.y - 44, 2, 0, [S.pink, '#ffd6f5', '#fff']); if (p.sp.c === m.holdMax) { p.twinkle = 30; S.emit('sfx', 'twinkle'); } }
+      else if (full && B && p.sp.w < 30) { p.sp.w++; p.attackFrame--; } else if (full) p.attackFrame = m.startup;
+    }
+    if (f === m.startup + 1) { S.emit('fx', 'streak', p.x + p.facing * 40, p.y - 14, { dur: 9, color: S.pink, dir: p.facing }); if (p.sp.c > m.holdMax * 0.5) { S.emit('fx', 'shock', p.x + p.facing * 62, p.y + 40, { dur: 18, color: S.pink, r: 60 + 50 * p.sp.c / m.holdMax }); S.emit('shake', full ? 9 : 4); S.emit('sfx', 'boom'); } }
+  } },
+  // Plants the pole and rides it: the stick leans the flight up to 45 degrees to either side, at rest it goes straight up. The pole's foot is a blow of its own.
+  vault: { onFrame(p, f, m, S) {
+    if (f === 1) { p.sp = { a: 0 }; p.fastFalling = false; } if (!p.sp) return;
+    if (f <= m.startup) { p.vx *= 0.8; if (!p.onGround) p.vy = Math.min(p.vy, 1.4); return; }
+    if (f === m.startup + 1) { S.emit('fx', 'shock', p.x + p.facing * 24, p.y + 40, { dur: 14, color: S.pink, r: 54 }); S.emit('sfx', 'throw'); }
+    if (f < m.startup + 3) { p.vx = 0; p.vy = 0; p.noGrav = true; return; }
+    if (f === m.startup + 3) { const x = p.input ? p.input.stickX || 0 : 0, y = p.input ? p.input.stickY || 0 : 0, a = Math.hypot(x, y) < 0.3 ? 0 : Math.max(-Math.PI / 4, Math.min(Math.PI / 4, Math.atan2(x, Math.max(0.001, -y)))); p.sp.a = a; p.vx = Math.sin(a) * m.rise * 0.86; p.vy = -Math.cos(a) * m.rise; p.onGround = false; if (Math.abs(a) > 0.12) p.facing = Math.sign(a); }
+    if (f <= m.startup + 12 && f % 2 === 0) S.emit('particles', p.x, p.y + 34, 2, 0, [S.pink, '#ffd6f5', '#fff']);
+  } },
+
   // ---- Puff (M2-FTR-PUFF) ----
   // Hold B at m.holdAt to wind up (up to m.holdMax updates), let go to roll: faster and up to 2.2 x harder. Holding back brakes, a hit bounces it off.
   rollout: { onFrame(p, f, m, S) {
