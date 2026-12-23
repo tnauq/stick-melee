@@ -1,3 +1,9 @@
+## 2026-12-23T03:44:00-06:00 [MANUAL] roadmap: four finished items closed, the next ones claimed for the owner session (Claude, at the owner's request)
+- Closed, they were live and only their status line was open: M2-FTR-GLITCH, M2-CPU-GLITCH, M2-STG-10 (owner session of last night), M2-ITM-00 (all parts verified).
+- Claimed (status ASSIGNED [MANUAL], not for the lanes, not for drafts): M2-ENG-04, the fighters Lancer, Golem, Shade, Hook, Mimic and Twins with their CPUs, M2-BAL-01 to 04, M2-ART-FTR-01 and -02, M2-COS-02, M3-MODE-06, P-01 and the new M3-BOSS-02. Whatever is not finished goes back to TODO at the end of the session.
+- Not touched, theirs as before: M2-ENG-01, M2-STG-05, -07, -08, M4-DET-07, M3-HUD-01, M3-REP-05 and everything in the lanes and the [READY] Backlog.
+- Owner decision 43: the last boss is CPU, a floating computer, instead of the pencil.
+
 ## 2026-12-23T03:45:00-06:00 [REVIEW] verify run, reviewed 5acf8af
 - Health OK, tests 1133/1133; no violations (c042387 and 5acf8af are apply-edits commits).
 - VERIFIED M4-DET-03c (c042387): diff matches the 4 spec edits, no test-only code; section 445 promoted to check(), pass-order line dropped, M4-DET-03 now DONE. M4-DET-07a After is now none.

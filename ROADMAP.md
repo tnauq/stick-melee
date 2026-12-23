@@ -102,6 +102,7 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 
 ## Owner decisions (2026-12-23, binding; given by the owner in an owner session)
 42. **Adventure mode is a map of fights** (settles decision 41): a series of fights against the CPU, worked through over time, that opens fighters and stages for good; no side-scrolling levels. **Adventure+** opens after it: the same map, harder, and it is where the secrets come from. Everything that was open on 2026-12-23 stays open; the fighters and stages still to come start closed and are won on the map (amends decision 8: "14 non-secret fighters are available from the start" holds for the seven that exist).
+43. **The last boss is CPU** (replaces the pencil of M3-BOSS-01): a floating computer whose face starts from the Aztec Sun Stone. He is part of the background until he breaks out of it in a short cutscene, and he fights on a stage of his own whose dangers are green liquid from burst pipes and live wires. Item M3-BOSS-02.
 
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
@@ -1508,7 +1509,7 @@ spec: stepPlatforms carries every 'stop' projectile with vx 0 whose bottom is on
 done when: section 306: a resting 'stop' projectile keeps its offset on a sliding and on a rising / sinking platform for 900 updates.
 
 ### M2-ENG-04 Multi-body fighters (puppet)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: eng   deps: M2-ENG-02, M1-CPU-01   size: L
 why: Twins is two bodies controlled together (Ice Climbers). One body is the leader, the other the partner, AI-driven to copy the leader's inputs with a delay.
 spec: A player can own a secondary body (`p.partner`) with its own hurtbox, percent, KB, state. It copies the leader's inputs with a 2-frame delay [verify Nana's delay] when close, and uses simple AI when separated (desync). If the partner is KO'd, the stock is not lost. If the leader is KO'd, the stock is lost and the partner disappears. Hitting either body counts for that body only.
@@ -1620,7 +1621,7 @@ spec: Weight 87. Long, moderately floaty jump, good traction. Look: a straight s
 done when: the general list plus: tipper vs sour test on fsmash, fair and dtilt (the tip circle wins when both overlap); the counter test (hit during the window = counter attack, outside = hit taken); a sword hitbox hits a target while Blade's hurtbox capsule is 40+ units away from the target's hitbox (disjoint test).
 
 ### M2-FTR-HOOK Hook (chain tether, tether grab)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: fighter   deps: M2-ENG-09, M2-ENG-03   size: XL
 why: The tether archetype (Samus/Link/Young Link): a grab that reaches far but is slow, and a tether recovery that grabs the ledge from a distance.
 spec: Weight 104. Floaty, slow fall, good air speed. Look: a chain coiled on the shoulder, a hooked hand.
@@ -1648,7 +1649,7 @@ spec: Weight 60. The lowest gravity, high air speed and air acceleration, 5 air 
 done when: the general list plus: Rest's hitbox is active on frame 1 only and KOs Stick at centre at ≤ 45%; 5 air jumps measured with decreasing heights; Sing puts a grounded opponent to sleep for the status formula's frames.
 
 ### M2-FTR-TWINS Twins (two-body puppet)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: fighter   deps: M2-ENG-04   size: XL
 why: The Ice Climbers archetype: two bodies controlled together, desync techniques, wobbling.
 spec: Weight 88 each. Mid-speed, low jumps, poor air speed. Look: two small stick figures, one with a pointed hood (leader), one with a round hood (partner), in matching alts.
@@ -1662,7 +1663,7 @@ spec: Weight 88 each. Mid-speed, low jumps, poor air speed. Look: two small stic
 done when: the general list plus: desync test (shield the leader during the partner's landing lag, the partner's queued aerial comes out later); wobbling test (a scripted wobble keeps the victim grabbed ≥ 600 frames with the rule off; with the rule on the victim is released after 4 pummels); the up-B without the partner gains < 30 units height.
 
 ### M2-FTR-SHADE Shade (ninja, needles, chain, teleport)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: fighter   deps: M2-ENG-03, M2-ENG-09   size: XL
 why: The Sheik archetype: fast tilts, strong frame data, a fast fair, a chaingrab-like dthrow, a teleport recovery.
 spec: Weight 90. Mid-fast. Look: a wrapped face (a line across the head), a long scarf tail behind.
@@ -1703,7 +1704,7 @@ spec: Weight 100. The lowest traction (wavedash ≈ 2× Stick's), slow dash, flo
 done when: the general list plus: wavedash distance ≥ 1.8× Stick's; misfire rate 1/8 ± 2% over 2000 seeded trials; the up-B sweet spot frame does ≥ 20 damage and the sour hit 1.
 
 ### M2-FTR-LANCER Lancer (staff, disjoint, counter)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: fighter   deps: M2-ENG-09, M2-FTR-BLADE   size: XL
 why: A second weapon fighter with a different shape (a long staff held in the middle, with hitboxes on both ends): it differs from Blade by having its sweet spot at the **base** (Roy style), and spinning both-end attacks.
 spec: Weight 95. Fast fall, high traction. Look: a staff of length 90 held across the body.
@@ -1716,7 +1717,7 @@ spec: Weight 95. Fast fall, high traction. Look: a staff of length 90 held acros
 done when: the general list plus: the base vs tip test is the reverse of Blade's (the inner circle wins and is stronger); the vault follows the stick ±20°; the counter multiplier is 1.5.
 
 ### M2-FTR-GOLEM Golem (super heavy, cargo throw)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: fighter   deps: M2-ENG-02   size: XL
 why: The DK/Bowser archetype: the heaviest, a carry throw ("cargo"), the biggest hurtbox, chaingrab vulnerability.
 spec: Weight 114. Very slow ground movement but a long dash. Big body (hurtbox radius 18 vs 14). Look: a big rectangular torso drawn as a hollow box, small head.
@@ -1729,7 +1730,7 @@ spec: Weight 114. Very slow ground movement but a long dash. Big body (hurtbox r
 done when: the general list plus: cargo walk and jump are possible and the 4 cargo throws work; the stored punch charge persists across shield cancel; the bury status lasts as per M1-HIT-04; Golem's hurtbox radius is 18.
 
 ### M2-FTR-MIMIC Mimic (copy ability, multi-jumper)
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: fighter   deps: M2-ENG-05, M2-ENG-03   size: XL
 why: The Kirby archetype: multiple jumps, inhale to copy an opponent's neutral-B.
 spec: Weight 70. 5 air jumps (each lower), floaty, slow fall, slow air speed. Look: a round body like Puff but with a single antenna (a line with a dot).
@@ -1749,7 +1750,7 @@ spec: `extends: 'stick'` with: stronger smashes (+15% kbg), stronger fair and ba
 done when: the general list plus: the move data differs from Stick only in the listed fields (a diff test against Stick's golden rows).
 
 ### M2-FTR-GLITCH Glitch (secret: Game & Watch style)
-status: TODO
+status: DONE bd53c0e ([MANUAL] owner session 2026-12-23: src/fighters/glitch.js, src/render/glitch.js, section 462; won at place x2 of Adventure+)
 area: fighter   deps: M2-ENG-05, all other fighters' kits   size: XL
 why: Owner decision 8: the second secret unlock. Mr. Game & Watch: flat 2D animation with no transitions (snap poses), light, and a random hammer.
 spec: Weight 60. Looks: a pure black silhouette with no lines, drawn in "frames" (no interpolation between poses, every pose snaps). Moves borrow ideas from other fighters but with odd frame data:
@@ -1764,28 +1765,28 @@ done when: the general list plus: Judgement values 1-9 each appear in 900 seeded
 ## M2 balance and roster-wide items
 
 ### M2-BAL-01 Roster weight and speed table
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: fighter   deps: all M2-FTR items   size: S
 why: With 16 fighters the archetypes must stay distinct.
 spec: A GDD table: weight, gravity, fall speed, fast-fall speed, jumpsquat, dash speed, run speed, initial dash, air speed, air accel, traction, jump heights, air jumps, for each fighter. The reviewer checks each new fighter against this table.
 done when: the table exists. A test asserts every fighter's stats match the table.
 
 ### M2-BAL-02 Roster-wide KO table and tier sanity
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: fighter   deps: M2-BAL-01   size: M
 why: Low time-to-kill (pillar 2) must hold for every fighter, while heavies and lights still differ.
 spec: For every pair (attacker × victim, 16 × 16 = 256), measure the fsmash and usmash KO % against a recovering level 9 CPU at centre (Battlefield-layout stage). The table goes in the GDD. Targets: median fsmash KO across all pairs 90-110% (like the current Stick target), no pair under 50% (except Ogre's crushing punch and Puff's Rest, which use their own targets), no pair over 160%.
 done when: a check test computes the matrix (it can run in a separate "slow tests" mode under 3 minutes). The GDD table matches.
 
 ### M2-BAL-03 CPU vs CPU round robin
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: fighter   deps: M2-BAL-02, M1-CPU-03   size: M
 why: A rough balance signal, and a crash finder.
 spec: All 120 unique fighter pairs, level 9 vs level 9, 3 matches per pair per stage (on 2 stages), stock 4. Record win rates. Any fighter with a total win rate < 25% or > 75% is a balance finding for the reviewer.
 done when: the result table is written to `tests/roundrobin.json` and summarised in REVIEW.md.
 
 ### M2-BAL-04 Matchup-specific chaingrabs and infinites audit
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: fighter   deps: M2-BAL-03   size: M
 why: Melee has chaingrabs (Marth on spacies, Ice Climbers on everyone). Infinite chaingrabs at every percent are anti-fun. The owner accepted Melee chaingrabs; infinites from bugs are out (glitches).
 spec: For each pair: a scripted throw → regrab loop. A chain that works from 0% to 150%+ is an "infinite" finding and gets fixed by tuning throw KB, unless it's Twins' wobble (a rule option).
@@ -1865,7 +1866,7 @@ spec: A stage with breakable pillars (the Brinstar pillars that can be destroyed
 done when: the general list plus: the lava cycle is a pure function of frame; lava never KOs directly (a test at 0% and 150%); pillars break after 30 damage and respawn after 20 s.
 
 ### M2-STG-10 Hazard stage "Floating Isles"
-status: TODO (claimed and not started on 2026-12-22; the engine treats platforms[0] as the fixed main stage: spawns, blast zone; CPU recovery uses cpuBody since M2-STG-07e)
+status: DONE 927078f ([MANUAL] owner session 2026-12-23: STAGES.isles, five sets of islands, section 463; won at place b8 of Adventure)
 area: stage   deps: M2-STG-08   size: L
 why: A stage with no main stage after a timer (Melee Poké Floats style): a series of floating islands scroll by, one set every 30 s.
 spec: 5 island configurations in a fixed order, each scrolling in, staying 20 s, then scrolling out. Hazards off = the first configuration stays forever.
@@ -1881,7 +1882,7 @@ done when: browser-check: all 10 stages selectable at all sizes; Random picks on
 ## M2 items (owner decision 10)
 
 ### M2-ITM-00 Item system
-status: ASSIGNED 81e1eb4 (verify run dd3ec02: part z DONE 8a61ca9 (section 361 promoted); part aa DONE f0670ca; part h DONE 0cd33f4 (section 338 `M2-ENG-01h:` promoted); parts i-n = Backlog 189-194, open) Earlier: ASSIGNED 16e9b68 (verify run: part g DONE fb739fb (section 338 promoted); part h = item 188, Benjamin, open) Earlier: ASSIGNED b38ab35 (verify run: part f DONE 6b6693c (section 335 promoted); part g DONE 9c571f1 (section 327 promoted); remaining parts per Backlog) Earlier: ASSIGNED 6ee4f9e (verify run: part f DONE 5bdd0df (section 320 promoted); part g = item 176, Benjamin, open) Earlier: ASSIGNED 7ed4387 (verify run: part i DONE 6d9f4fe (section 337 promoted); part f = item 172, Benjamin, open) Earlier: ASSIGNED 56e22f1 (verify run: part h DONE 9eb1148 (section 328 promoted); part e DONE 0915702 (section 319 promoted); open: part h = item 177, part i = item 186, Benjamin) Earlier: ASSIGNED cd67605 (spec run: part d DONE 08563ff (section 318 promoted); part e = REVIEW item 171 (Benjamin, open); part h = item 177 (Benjamin, After 00e, from Backlog); new part i = item 186 (Benjamin, After 00h; seam finding: a thrown item in `projectiles` is not counted toward ITEM_MAX, so a rest / catch with 4 items out loses it; section 337); parts f, g = Backlog 172 / 176 [READY]) Earlier: ASSIGNED abe8352 (verify run: part c DONE c7013ea (section 317 promoted); parts d, e open, Benjamin) Earlier: ASSIGNED f740146 (spec run: part c = REVIEW item 169, part d = item 170 (After 169), part e = item 171 (After 170), all Benjamin; parts f, g, h = Backlog 172 / 176 / 177 [READY]; seam check: items 169-171 / 177 / M2-ENG-01f edit disjoint lines) Earlier: ASSIGNED e3212a1 (verify run: part b DONE 83347ff verified; part c = REVIEW item 169, Benjamin) Earlier:  ASSIGNED c7e0e2c (spec run c7e0e2c: part b = REVIEW item 168, Benjamin, section 316; parts c-f = Backlog 169-172 [READY]; new part g = Backlog 176 [READY] (a resting item rides a moving platform, section 327, seam finding); new part h = Backlog 177 [READY] (spawn schedule survives skipped updates: itemLastF, section 328, seam finding)) Earlier: ASSIGNED 4022b72 (spec run 4022b72: part a = REVIEW item 106, Lucas, section 313: items / ITEM_FREQ / ITEM_TYPES.capsule / spawnItem / stepItems / itemRng; parts b-f = Backlog 168-172 [READY]: pickup (316), throw as a projectile (317), catch (318), 20 s despawn + blink (319), title Items button (320); estimates in GDD deviations "Items: system") Earlier: TODO
+status: DONE 6d9f4fe ([MANUAL] 2026-12-23: parts a to i are verified and their tests promoted, sections 313, 316-320, 327, 328 and 337; only this line was left open) Earlier: ASSIGNED 81e1eb4 (verify run dd3ec02: part z DONE 8a61ca9 (section 361 promoted); part aa DONE f0670ca; part h DONE 0cd33f4 (section 338 `M2-ENG-01h:` promoted); parts i-n = Backlog 189-194, open) Earlier: ASSIGNED 16e9b68 (verify run: part g DONE fb739fb (section 338 promoted); part h = item 188, Benjamin, open) Earlier: ASSIGNED b38ab35 (verify run: part f DONE 6b6693c (section 335 promoted); part g DONE 9c571f1 (section 327 promoted); remaining parts per Backlog) Earlier: ASSIGNED 6ee4f9e (verify run: part f DONE 5bdd0df (section 320 promoted); part g = item 176, Benjamin, open) Earlier: ASSIGNED 7ed4387 (verify run: part i DONE 6d9f4fe (section 337 promoted); part f = item 172, Benjamin, open) Earlier: ASSIGNED 56e22f1 (verify run: part h DONE 9eb1148 (section 328 promoted); part e DONE 0915702 (section 319 promoted); open: part h = item 177, part i = item 186, Benjamin) Earlier: ASSIGNED cd67605 (spec run: part d DONE 08563ff (section 318 promoted); part e = REVIEW item 171 (Benjamin, open); part h = item 177 (Benjamin, After 00e, from Backlog); new part i = item 186 (Benjamin, After 00h; seam finding: a thrown item in `projectiles` is not counted toward ITEM_MAX, so a rest / catch with 4 items out loses it; section 337); parts f, g = Backlog 172 / 176 [READY]) Earlier: ASSIGNED abe8352 (verify run: part c DONE c7013ea (section 317 promoted); parts d, e open, Benjamin) Earlier: ASSIGNED f740146 (spec run: part c = REVIEW item 169, part d = item 170 (After 169), part e = item 171 (After 170), all Benjamin; parts f, g, h = Backlog 172 / 176 / 177 [READY]; seam check: items 169-171 / 177 / M2-ENG-01f edit disjoint lines) Earlier: ASSIGNED e3212a1 (verify run: part b DONE 83347ff verified; part c = REVIEW item 169, Benjamin) Earlier:  ASSIGNED c7e0e2c (spec run c7e0e2c: part b = REVIEW item 168, Benjamin, section 316; parts c-f = Backlog 169-172 [READY]; new part g = Backlog 176 [READY] (a resting item rides a moving platform, section 327, seam finding); new part h = Backlog 177 [READY] (spawn schedule survives skipped updates: itemLastF, section 328, seam finding)) Earlier: ASSIGNED 4022b72 (spec run 4022b72: part a = REVIEW item 106, Lucas, section 313: items / ITEM_FREQ / ITEM_TYPES.capsule / spawnItem / stepItems / itemRng; parts b-f = Backlog 168-172 [READY]: pickup (316), throw as a projectile (317), catch (318), 20 s despawn + blink (319), title Items button (320); estimates in GDD deviations "Items: system") Earlier: TODO
 area: item   deps: M2-ENG-03, M1-ATK-08   size: XL
 why: No items exist.
 spec: Items are sim entities: `{ type, x, y, vx, vy, holder, state, timer }`. Spawning: a frame-based schedule from the rule set's item frequency (None/Very Low/Low/Medium/High/Very High) and the per-item toggles, using the seeded RNG. Spawn points: random positions above stage surfaces. Pickup: A near an item while grounded (or an aerial pickup with Z in the air [verify Melee: air catch with A]). Holding: the item is drawn in the hand. Throwing: Z or a smash input throws it in 4 directions (soft or hard by the smash vs tilt input). A thrown item is a projectile (M2-ENG-03) with item-specific properties. Item catching: A or Z at the right time catches a thrown item. Items despawn after 20 s on the ground (blinking for the last 3 s).
@@ -2010,7 +2011,7 @@ spec: Each fighter has 6 alts: a body colour, a line colour, and an accessory co
 done when: browser-check: each alt renders and is distinguishable from the others (pixel diff > 10%); two players with the same fighter can't pick the same alt in a match (the second one gets the next free alt).
 
 ### M2-COS-02 Unlockable cosmetics
-status: TODO (nine hats for every fighter DONE b73ff24, [MANUAL] owner session 2026-12-22, second part: src/render/hats.js, section 456; left: trail colours, hats that belong to one fighter)
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO (nine hats for every fighter DONE b73ff24, [MANUAL] owner session 2026-12-22, second part: src/render/hats.js, section 456; left: trail colours, hats that belong to one fighter)
 area: art   deps: M2-COS-01, M3-UNL-01   size: M
 why: Owner decision 8: cosmetics unlock through play.
 spec: Per fighter: 2 hats/headgear and 1 trail colour set unlockable (examples: a crown, a bandana, a halo; trails gold, ice, shadow). Cosmetic only (no hitbox changes).
@@ -2057,7 +2058,7 @@ spec: Spaces fair at tipper range (keeps the opponent at the sword tip distance)
 done when: the shared list plus: ≥ 40% of Blade's fair hits at level 9 are tippers.
 
 ### M2-CPU-HOOK Hook CPU
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: cpu   deps: M2-FTR-HOOK   size: S
 spec: Charges neutral-B at a distance, uses the tether to recover low, avoids tether grab at close range (too slow) except as a punish.
 done when: the shared list plus: the tether is used in ≥ 50% of low recoveries.
@@ -2069,13 +2070,13 @@ spec: Bair walls, Rest only as a confirmed punish (after an uthrow or out of a d
 done when: the shared list plus: Rest whiff rate (no hit) ≤ 20% at level 9.
 
 ### M2-CPU-TWINS Twins CPU
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: cpu   deps: M2-FTR-TWINS   size: M
 spec: Keeps the partner close (stops pressing forward when the partner is separated), desync-based mixups at level 10, wobble only when the rule allows it and level ≥ 9.
 done when: the shared list plus: the partner is within 60 units ≥ 80% of the time at level 9.
 
 ### M2-CPU-SHADE Shade CPU
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: cpu   deps: M2-FTR-SHADE   size: S
 spec: Stores needles at a distance, dthrow tech chases, vanish recovery aimed at the ledge or high depending on the opponent's position.
 done when: the shared list plus: tech chase regrabs after dthrow ≥ 30% at level 9.
@@ -2093,19 +2094,19 @@ spec: Wavedash approach at level ≥ 7 (Slick's long wavedash is its movement), 
 done when: the shared list plus: up-B OoS sweet spot hits at level 9 ≥ 50% of attempts.
 
 ### M2-CPU-LANCER Lancer CPU
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: cpu   deps: M2-FTR-LANCER   size: S
 spec: Close-range pressure to land base sweet spots, counter on reads, pole vault recovery toward the ledge.
 done when: the shared list plus: ≥ 40% of hits are sweet spots at level 9.
 
 ### M2-CPU-GOLEM Golem CPU
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: cpu   deps: M2-FTR-GOLEM   size: S
 spec: Cargo throw routes toward the closest blast zone, stores punch charge whenever safe, recovers horizontally with up-B (never tries to recover from below the stage depth).
 done when: the shared list plus: cargo throws are aimed toward the nearest blast zone in ≥ 80% of cases.
 
 ### M2-CPU-MIMIC Mimic CPU
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: cpu   deps: M2-FTR-MIMIC   size: S
 spec: Inhales and copies at level ≥ 5, uses the copied ability as its main projectile, stone only as a landing mixup.
 done when: the shared list plus: copies an ability in ≥ 60% of matches at level 9.
@@ -2117,7 +2118,7 @@ spec: Stick's CPU with more smash usage and a lower recovery threshold.
 done when: the shared list.
 
 ### M2-CPU-GLITCH Glitch CPU
-status: TODO
+status: DONE bd53c0e ([MANUAL] owner session 2026-12-23: section 462)
 area: cpu   deps: M2-FTR-GLITCH   size: S
 spec: Bucket against projectile users, Judgement at mid range, no L-cancel attempts on its no-L-cancel aerials.
 done when: the shared list plus: the bucket is used against ≥ 50% of incoming projectiles at level 9.
@@ -2126,14 +2127,14 @@ done when: the shared list plus: the bucket is used against ≥ 50% of incoming 
 Each fighter's look is specified in its kit item. These items are the polish passes that come after the kit works.
 
 ### M2-ART-FTR-01 Silhouette test at small sizes
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: art   deps: all M2-FTR items   size: M
 why: On a 667x375 phone with the camera zoomed out for 4 players, fighters are about 30 px tall. They must still be told apart.
 spec: A Playwright test renders each fighter's idle, run and an attack pose at 30 px height in black on white. Pairwise pixel difference must be > 15% for every pair. Fighters failing it get a stronger accessory (bigger head shape, longer weapon, thicker lines).
 done when: the test passes for all 120 pairs.
 
 ### M2-ART-FTR-02 Per-fighter trail and special colours
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: art   deps: all M2-FTR items   size: S
 why: A moves have white trails, B moves pink. With 16 fighters, B colours can differ per fighter while staying distinct from A trails (pillar 3).
 spec: Each fighter has a B-move colour (from a set of 16 that are all far from white). A trails stay white for everyone.
@@ -2328,6 +2329,13 @@ why: Owner decision 11: Classic ends with an original boss (like Master Hand).
 spec: A giant floating stick-figure hand (drawn with lines, 4× fighter scale) with HP (300 at difficulty 3, scaled), not KO-able by knockback (stamina-only). 10 attacks with clear tells (≥ 30 frames of telegraph for each): slap, punch, poke (multi-hit), grab and squeeze, finger gun (projectile bullets drawn as stars, not a gun: owner said no guns → "finger flick" shooting stars), crush from above, sweep, drill, laser line (a telegraphed vertical line), clap (if difficulty ≥ 4, a second hand appears at 50% HP). Deterministic attack selection from a seeded RNG.
 done when: tests: every attack has a ≥ 30 frame telegraph; the boss can be defeated by a scripted attacker; every attack is avoidable (a scripted dodge path exists for each).
 
+### M3-BOSS-02 The last boss: CPU
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts)
+area: mode   deps: M3-BOSS-01, M3-MODE-01, M5-MODE-02   size: XL
+why: Owner decision 43: the end of Classic and of Adventure is a floating computer named CPU, not a pencil.
+spec: A head as large as the pencil was, health instead of a percentage, nothing launches it. The face starts from the Sun Stone: a round face with a tongue inside rings of glyphs, built as a computer (screens for eyes, a slot for the mouth, ring traces, connector rays). The first time he is met he is a relief in the back wall; he cracks loose and floats forward in a cutscene of a few seconds that any button skips. A stage of its own: pipes that burst and let a green liquid out, live wires; both with warnings of at least 30 updates. At least ten attacks, each with a warning of at least 30 updates and a way past it; a second phase at half health.
+done when: the tests of M3-BOSS-01 hold for him (warnings, every attack avoidable, a scripted attacker wins); the cutscene can be skipped, never moves the match clock and a replay or a snapshot plays through it exactly; the hazards warn for at least 30 updates and leave standing room at all times.
+
 ### M3-MODE-02 Target Test (per fighter)
 status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: framework and the courses of the six fighters, section 437; clears proved by tools/target-clear.js, tests/clears.json)
 area: mode   deps: M2 fighter items, M2-STG-00   size: XL
@@ -2371,7 +2379,7 @@ spec: Wire-frame-style enemies (drawn as dotted outlines), weak (1-hit KO-able a
 done when: tests: 10-Man ends after 10 KOs; 3-Minute ends at 10,800 frames; at most 3 enemies at once; records saved.
 
 ### M3-MODE-06 Event Matches (30, one item each)
-status: TODO (framework DONE b626ee5 ([MANUAL] owner session 2026-12-22: src/modes/events.js, section 440; events 1, 2, 3, 4, 5, 16, 17, 18, 20, 22, 23, 24, 25, 28 and 29 DONE b626ee5; 11, 12, 19, 26 and 27 DONE in the owner session of 2026-12-23; the other 10 wait for their fighters) Earlier: TODO (framework), and each event below its own item
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO (framework DONE b626ee5 ([MANUAL] owner session 2026-12-22: src/modes/events.js, section 440; events 1, 2, 3, 4, 5, 16, 17, 18, 20, 22, 23, 24, 25, 28 and 29 DONE b626ee5; 11, 12, 19, 26 and 27 DONE in the owner session of 2026-12-23; the other 10 wait for their fighters) Earlier: TODO (framework), and each event below its own item
 area: mode   deps: M3-RULE-01, M3-ENG-01   size: L (framework)
 spec (framework): an event = a rule set + a fixed fighter/stage/opponents + a goal condition (KO n enemies, survive t seconds, protect an ally, hit a target, finish under t, without taking damage...) + an unlock (M3-UNL-01). Events unlock in tiers of 5 by clearing the previous tier. Best time/score per event saved.
 done when: framework tests: a dummy event with a "survive 5 s" goal clears; a failing condition ends it.
@@ -3024,7 +3032,7 @@ done when: the reviewer has measured the need; then a renderer with pixel-diff <
 These items improve the agent pipeline itself. The reviewer may assign one at any time when the pipeline is the bottleneck, at most 1 per review. P items change reviewer-owned files (tests, tools, docs) unless noted, so the reviewer does them itself rather than assigning them to the implementer.
 
 ### P-01 Fast and slow test tiers
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
 area: test   deps: -   size: M
 why: `node tests/sim.js` runs everything every commit. With hundreds of new tests (the 256-pair KO matrix, round robins, soak tests), one run will take many minutes and slow every pass.
 spec: Split into `tests/sim.js` (fast tier, < 60 s, run by `check.sh`) and `tests/slow.js` (matrix, round robin, soak, determinism across engines: run by the reviewer each review and by the guard workflow nightly). Tests are tagged with a tier.
