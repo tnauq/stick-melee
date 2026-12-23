@@ -1,3 +1,8 @@
+## 2026-12-23T04:00:00-06:00 [MANUAL] The tests run on all cores; a gamepad's highlight stays on one button (Claude, at the owner's request)
+- P-01, first part: `node tests/sim.js` spreads its sections over the machine's cores (`tests/parts.js`): same lines, same order, same last line and exit code. `node tests/sim.js 457` runs one section in seconds, `--one` everything in one process, `--times` names the slowest.
+- Every section starts with random numbers of its own (its seed hangs on its number), so a new section no longer changes the results of the ones behind it. `boot(w, h, { quiet: true })` runs the simulation without what is only for the eye; the four longest CPU soaks use it.
+- Bug, found by the new random numbers in section 42: with a gamepad, buttons of the tournament, replay, unlock and map screens kept their highlight when it moved on. `markMenuSel` now clears whatever it marked; a screen that opens has its highlight at once.
+
 ## 2026-12-23T03:44:00-06:00 [MANUAL] roadmap: four finished items closed, the next ones claimed for the owner session (Claude, at the owner's request)
 - Closed, they were live and only their status line was open: M2-FTR-GLITCH, M2-CPU-GLITCH, M2-STG-10 (owner session of last night), M2-ITM-00 (all parts verified).
 - Claimed (status ASSIGNED [MANUAL], not for the lanes, not for drafts): M2-ENG-04, the fighters Lancer, Golem, Shade, Hook, Mimic and Twins with their CPUs, M2-BAL-01 to 04, M2-ART-FTR-01 and -02, M2-COS-02, M3-MODE-06, P-01 and the new M3-BOSS-02. Whatever is not finished goes back to TODO at the end of the session.

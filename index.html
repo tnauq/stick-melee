@@ -4226,7 +4226,8 @@ function pollPadButtons() {
     else if (nav.b && !prevNav.b && controlsOpen) { TAP['c-back']({ preventDefault() {} }); padMenuLock = true; }
     if (matchState === 'menu' && !controlsOpen && !screen) { if (nav.x && !prevNav.x) TAP['m-a1']({ preventDefault() {} }); if (nav.y && !prevNav.y) TAP['m-a2']({ preventDefault() {} }); }
     const afterState = controlsOpen ? 'controls' : screen || matchState;
-    if (menuSelState !== afterState) { menuSel = 0; menuSelState = menuItems().length ? afterState : null; markMenuSel(); }   // the press changed screens
+    if (menuSelState !== afterState) { menuSel = 0; menuSelState = menuItems().length ? afterState : null; }   // the press changed screens
+    markMenuSel();   // a screen that opened has its highlight at once, a closed one none
   } else if (!(kbNav && (screen || matchState === 'menu') && !controlsOpen)) { menuSelState = null; markMenuSel(!anyPad); }
   if (!nav.a && !nav.b) padMenuLock = false;
   prevNav = nav;
@@ -4241,12 +4242,12 @@ function menuItems() {
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
+const marked = new Set();   // the ids that have the highlight
 function markMenuSel(off) {   // off: clear every highlight (no pad connected)
   const items = off ? [] : menuItems();
   if (items.length) menuSel = ((menuSel % items.length) + items.length) % items.length;
-  for (const k in MENU_ITEMS) MENU_ITEMS[k].forEach(id => { const e = $(id); if (e && e.classList) e.classList.remove('sel'); });
-  [...SCREENS.flatMap(k => screenItems(k, FIGHTER_KEYS, STAGE_KEYS, DROPS)), ...SETTING_TABS.flatMap(t => settingItems(t[0])), 'o-chars', 'o-stage'].forEach(id => { const e = $(id); if (e && e.classList) e.classList.remove('sel'); });
-  const e = items.length ? $(items[menuSel]) : null; if (e && e.classList) e.classList.add('sel');
+  marked.forEach(id => { const e = $(id); if (e && e.classList) e.classList.remove('sel'); }); marked.clear();   // every screen's buttons, the tournament's, the replays' and the maps' too
+  const e = items.length ? $(items[menuSel]) : null; if (e && e.classList) { e.classList.add('sel'); marked.add(items[menuSel]); }
 }
 function loop(now) {
   const t0 = performance.now();   // M3-ART-04b: work time of this frame

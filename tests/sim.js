@@ -1,6 +1,7 @@
 // Stick Melee headless test harness.
 // Loads the real game script from index.html, stubs the browser, and MEASURES behaviour.
 // Run: node tests/sim.js   (exit code 1 on any failure)
+//      node tests/sim.js 457 460   only these sections, in seconds. How the sections share the cores: tests/parts.js.
 // Rule: every test must measure something in the running sim. No assert(true).
 
 const fs = require('fs');
@@ -81,6 +82,7 @@ function boot(viewW = 1280, viewH = 720, opts = {}) {
     g.setCpu(false);
   }
   g.canvas = canvas;
+  if (opts.quiet) g.opt('PRESENT.on = false');   // the simulation only, nothing that is just for the eye: long CPU matches run a third faster
   return g;
 }
 
@@ -120,6 +122,7 @@ function pinnedDamage(type, dx = 40) {
 }
 
 // ---------- 0. File integrity (index.html has been blanked 7 times; see DEV_RULES.md) ----------
+if (require(require('path').join(__dirname, 'parts.js')).run(__filename)) return;   // several sections at once (ROADMAP P-01); `node tests/sim.js 457` runs one section, `--one` everything in this process
 {
   const lines = html.split('\n').length + GS.files.reduce((n, f) => n + fs.readFileSync(path.join(__dirname, '..', f), 'utf8').split('\n').length, 0);   // M2-ENG-01: index.html plus the src/ modules it imports
   const REQUIRED = ['function sampleP1Input', 'function update', 'function render', 'function startMatch', 'function hitTest', 'function meleeKB', 'function startAttack'];
@@ -132,7 +135,7 @@ function pinnedDamage(type, dx = 40) {
 }
 
 // ---------- 1. Script health ----------
-let g0;
+let g0 = tryVal(() => boot());   // shared by later sections (FIGHTERS, attacks, opt): every process has one (tests/parts.js)
 try { g0 = boot(); check('Script parses and boots', true, 'new Function compiled index.html <script>'); }
 catch (e) { check('Script parses and boots', false, e.message); console.log('\nFailures: ' + failures); process.exit(1); }
 
@@ -6100,7 +6103,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   const saved = seed, dmg = [];
   for (let L = 1; L <= 10; L++) { let d = 0;
     for (let r = 0; r < 16; r++) { seed = 1000 + r * 131;
-      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, cpuLevel: L, stage: 'battlefield' } }); g.setCpu(true); ground(g);
+      const g = boot(1280, 720, { quiet: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, cpuLevel: L, stage: 'battlefield' } }); g.setCpu(true); ground(g);
       const v = p(g, 0); let last = v.hp;
       for (let f = 0; f < 3600; f++) { g.update(); if (v.hp > last) d += v.hp - last; last = v.hp; if (v.stocks < 4 || v.hp > 150) { v.hp = 0; last = 0; v.stocks = 4; } } }
     dmg.push(Math.round(d)); }
@@ -6667,7 +6670,7 @@ function acLandAt(fighter, move, L, heavy = false) {
 // every window end starts a DD_COOL (90; 60 broke section 200) cooldown in which the CPU approaches as before, so it still reaches a passive opponent.
 {
   const ddRun = (L, k) => tryVal(() => {
-    const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(true); ground(g);
+    const g = boot(1280, 720, { quiet: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd', cpuLevel: L } }); g.settings.cpuLevel = L; g.setCpu(true); ground(g);
     const h = p(g, 0), c = p(g, 1), main = g.platforms()[0]; const hx = main.x + 150 + 6 * k;
     c.x = hx + 185; c.y = main.y - 40; c.vx = 0; c.vy = 0; c.onGround = true; c.action = null; c.attackFrame = 0; c.shielding = false; c.facing = -1;
     let dd = 0, near = -1;
@@ -7140,7 +7143,7 @@ function acLandAt(fighter, move, L, heavy = false) {
   try {
     const stages = boot().opt('STAGE_KEYS'), F = ['stick', 'brick', 'zip'];
     for (let m = 0; m < 100; m++) { const stage = stages[m % stages.length], f1 = F[m % 3], f2 = F[Math.floor(m / 3) % 3], lv = 1 + (m * 7) % 10; seed = 500 + m;
-      const g = boot(); g.startMatch({ countdown: 0, settings: { p1: f1, p2: f2, level: 1, cpuLevel: lv, stage } }); g.setCpu(true); ran++;
+      const g = boot(1280, 720, { quiet: true }); g.startMatch({ countdown: 0, settings: { p1: f1, p2: f2, level: 1, cpuLevel: lv, stage } }); g.setCpu(true); ran++;
       g.opt('(() => { const o = sampleP1Input; sampleP1Input = (q, slot = 0) => { if (slot === 0 && !isTwoP()) { cpuThink(q, players[1]); return; } return o(q, slot); }; })()');
       const idle = [0, 0], last = ['', ''], mx = [0, 0];
       for (let i = 0; i < 4000 && g.state() === 'playing'; i++) { g.update();
@@ -10317,7 +10320,7 @@ function hitsOf(f, mv, o = {}) {
 // its stocks to itself (Ogre keeps his crushing punch for somebody who cannot move and for the edge, section 454), and it recovers from 33+ of the 36 spots below the lip that section "Item 2" uses (100 of 108). Puff's up-B does not climb (ROADMAP: it recovers with its jumps), so it gets 2 or all 5 air jumps instead of 0 or 1.
 {
   const SP = ['nspecial', 'sspecial', 'uspecial', 'dspecial'], NORMALS = ['jab', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash', 'nair', 'fair', 'bair', 'uair', 'dair'], L9 = ['battlefield', 'fd', 'dreamfields', 'fountain', 'skygarden'];
-  const two = (f, r, stage) => { seed = 500 + r * 17; const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: 1, cpuLevel: 9, stage } }); g.setCpu(true); g.opt(`cpuRng = [mulberry32(${r * 31 + 7}), mulberry32(${r * 17 + 3})]`); return g; };
+  const two = (f, r, stage) => { seed = 500 + r * 17; const g = boot(1280, 720, { quiet: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: f, level: 1, cpuLevel: 9, stage } }); g.setCpu(true); g.opt(`cpuRng = [mulberry32(${r * 31 + 7}), mulberry32(${r * 17 + 3})]`); return g; };
   const soak = (f, min = 10) => { const use = {}, hits = {}; let sds = 0, falls = 0, strong = 0, fairs = 0;
     for (let r = 0; r < min; r++) { const g = two(f, r, L9[r % 5]); g.opt('(sampleP1Input = q => { if (q.id === 0) cpuThink(q, players[1]); })'); const a = p(g, 0), b = p(g, 1); let pf = 0, pt = null, hp = 0;
       for (let i = 0; i < 3600; i++) { const h0 = a.hp; g.update(); a.stocks = b.stocks = 4; const t = b.attackType, k = b.attackFrame; if (k > 0 && (pf === 0 || t !== pt || k < pf)) use[t] = (use[t] || 0) + 1; pf = k; pt = t;
