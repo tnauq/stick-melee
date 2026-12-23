@@ -1509,7 +1509,7 @@ spec: stepPlatforms carries every 'stop' projectile with vx 0 whose bottom is on
 done when: section 306: a resting 'stop' projectile keeps its offset on a sliding and on a rising / sinking platform for 900 updates.
 
 ### M2-ENG-04 Multi-body fighters (puppet)
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE feaace9 (section 471)
 area: eng   deps: M2-ENG-02, M1-CPU-01   size: L
 why: Twins is two bodies controlled together (Ice Climbers). One body is the leader, the other the partner, AI-driven to copy the leader's inputs with a delay.
 spec: A player can own a secondary body (`p.partner`) with its own hurtbox, percent, KB, state. It copies the leader's inputs with a 2-frame delay [verify Nana's delay] when close, and uses simple AI when separated (desync). If the partner is KO'd, the stock is not lost. If the leader is KO'd, the stock is lost and the partner disappears. Hitting either body counts for that body only.
@@ -1649,7 +1649,7 @@ spec: Weight 60. The lowest gravity, high air speed and air acceleration, 5 air 
 done when: the general list plus: Rest's hitbox is active on frame 1 only and KOs Stick at centre at ≤ 45%; 5 air jumps measured with decreasing heights; Sing puts a grounded opponent to sleep for the status formula's frames.
 
 ### M2-FTR-TWINS Twins (two-body puppet)
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE feaace9 (section 471, golden frame data, course cleared in 15.32 s)
 area: fighter   deps: M2-ENG-04   size: XL
 why: The Ice Climbers archetype: two bodies controlled together, desync techniques, wobbling.
 spec: Weight 88 each. Mid-speed, low jumps, poor air speed. Look: two small stick figures, one with a pointed hood (leader), one with a round hood (partner), in matching alts.
@@ -2070,7 +2070,7 @@ spec: Bair walls, Rest only as a confirmed punish (after an uthrow or out of a d
 done when: the shared list plus: Rest whiff rate (no hit) ≤ 20% at level 9.
 
 ### M2-CPU-TWINS Twins CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE feaace9 (waits for the one who is cut off, wobbles from level 9 where the rule allows it, recovers 36 of 36)
 area: cpu   deps: M2-FTR-TWINS   size: M
 spec: Keeps the partner close (stops pressing forward when the partner is separated), desync-based mixups at level 10, wobble only when the rule allows it and level ≥ 9.
 done when: the shared list plus: the partner is within 60 units ≥ 80% of the time at level 9.
@@ -2379,7 +2379,7 @@ spec: Wire-frame-style enemies (drawn as dotted outlines), weak (1-hit KO-able a
 done when: tests: 10-Man ends after 10 KOs; 3-Minute ends at 10,800 frames; at most 3 enemies at once; records saved.
 
 ### M3-MODE-06 Event Matches (30, one item each)
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO (framework DONE b626ee5 ([MANUAL] owner session 2026-12-22: src/modes/events.js, section 440; events 1, 2, 3, 4, 5, 16, 17, 18, 20, 22, 23, 24, 25, 28 and 29 DONE b626ee5; 11, 12, 19, 26 and 27 DONE in the owner session of 2026-12-23; the other 10 wait for their fighters) Earlier: TODO (framework), and each event below its own item
+status: DONE feaace9 (all 30 events: section 440)
 area: mode   deps: M3-RULE-01, M3-ENG-01   size: L (framework)
 spec (framework): an event = a rule set + a fixed fighter/stage/opponents + a goal condition (KO n enemies, survive t seconds, protect an ally, hit a target, finish under t, without taking damage...) + an unlock (M3-UNL-01). Events unlock in tiers of 5 by clearing the previous tier. Best time/score per event saved.
 done when: framework tests: a dummy event with a "survive 5 s" goal clears; a failing condition ends it.

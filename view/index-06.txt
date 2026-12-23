@@ -1,3 +1,18 @@
+function walkItem(it, K) {   // (exact name) M2-ITM-07: a boombox left alone gets up and walks; true = it went off
+  if (it.state !== 'ground' && !it.walk) return false; it.idle = (it.idle || 0) + 1; if (it.idle < K.walk) return false; const T = ITEM_TYPES[it.type], bang = () => { items = items.filter(o => o !== it); itemBlast(it.x, it.y, -1, T); return true; };
+  if (!it.walk) { const t = players.filter(q => q.stocks > 0).sort((a, b) => Math.abs(a.x - it.x) - Math.abs(b.x - it.x))[0]; it.walk = t && t.x < it.x ? -1 : 1; emit('sfx', 'horn'); }
+  if (it.idle > K.walk + K.fuse || players.some(q => q.stocks > 0 && !isIntangible(q) && circleHitsCapsule(it.x, it.y, T.r + 2, hurtCapsule(q)))) return bang();
+  const s = platforms.find(q => it.x >= q.x && it.x <= q.x + q.w && Math.abs(it.y + T.r - surfaceY(q, it.x)) < 3); if (s && (it.x + it.walk * 14 < s.x || it.x + it.walk * 14 > s.x + s.w)) it.walk = -it.walk; it.vx = it.walk * 1.4; return false;
+}
+function stepCritter(it) {   // (exact name) M2-ITM-17: one update of a creature; what it does depends only on its age and on where everybody is; its owner is never a target
+  const K = ITEM_KINDS[it.type], T = ITEM_TYPES[it.type]; if (!it.live) it.live = { owner: -1 }; const own = it.live.owner; it.age = (it.age || 0) + 1; if (it.age > K.life) { emit('fx', 'ring', it.x, it.y, { dur: 14, color: '#fff', r: 30 }); return false; }
+  const foes = players.filter(q => q.id !== own && q.stocks > 0 && (own < 0 || teamOf(q) !== teamOf(players[own])) && !isIntangible(q) && !(q.action && q.action.type === 'respawn')).sort((a, b) => Math.hypot(a.x - it.x, a.y - it.y) - Math.hypot(b.x - it.x, b.y - it.y)), t = foes[0], hit = (q, o = {}) => queueHit(projHitter({ owner: own, x: it.x, y: it.y, vx: q.x - it.x || 1 }), q, T.dmg, T.bkb, o.angle === undefined ? 361 : o.angle, T.kbg, o.effect ? { effect: o.effect } : {}), near = r => foes.filter(q => circleHitsCapsule(it.x, it.y, r, hurtCapsule(q)));
+  if (K.critter === 'spit') { if (t && it.age % 48 === 24 && Math.abs(t.x - it.x) < 560) { const d = Math.sign(t.x - it.x) || 1; it.face = d; spawnProjectile({ id: own }, { x: it.x + d * 18, y: it.y - 4, vx: d * 6, vy: Math.max(-2.4, Math.min(2.4, (t.y - 10 - it.y) / Math.max(60, Math.abs(t.x - it.x)) * 6)), g: 0, life: 84, r: 9, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, kind: 'flame' }); emit('sfx', 'throw'); } }
+  else if (K.critter === 'bounce') { if (!it.vx) it.vx = t && t.x < it.x ? -5 : 5; const m = stageBox(); if (it.x < m.x + 16) it.vx = 5; else if (it.x > m.x + m.w - 16) it.vx = -5; it.cd = Math.max(0, (it.cd || 0) - 1); const q = !it.cd && near(T.r)[0]; if (q) { hit(q); it.cd = 36; it.vx = -it.vx; } }
+  else if (K.critter === 'freeze') { it.vy = 0; if (t) { const d = Math.hypot(t.x - it.x, t.y - 12 - it.y) || 1; it.x += (t.x - it.x) / d * 1.7; it.y += (t.y - 12 - it.y) / d * 1.7; } const q = near(T.r - 4)[0]; if (q) { hit(q, { effect: 'freeze' }); emit('fx', 'ring', it.x, it.y, { dur: 16, color: '#bff4ff', r: 44 }); return false; } }
+  else if (K.critter === 'sleep' && it.age % 90 === 45) { emit('fx', 'ring', it.x, it.y, { dur: 22, color: '#d9b8ff', r: 96 }); emit('sfx', 'heal'); near(90).filter(q => q.onGround).forEach(q => hit(q, { effect: 'sleep', angle: 90 })); }
+  return true;
+}
 function heldItem(p) { return items.find(it => it.holder === p.id) || null; }   // M2-ITM-00b (exact name): the item p holds, else null
 // M2-ENG-01r: ITEM_LIFE, ITEM_BLINK, ITEM_MAX, ITEM_GRAV and ITEM_FALL live in src/data/items.js
 let items = [], itemRng = mulberry32(3), itemLastF = 0;   // M2-ITM-00a (exact names): live items (sim state); their own seeded stream, reset by restartMatch; M2-ITM-00h: last spawn frame
@@ -40,7 +55,7 @@ function stepItems() {   // M2-ITM-00a (exact name): the spawn schedule (a pure 
   syncTools();
 }
 // M2-ENG-01af: KO_CREDIT_FRAMES and KO_CREDIT_GROUND live in src/data/moves.js
-function creditHit(a, v, d) { if (a === v || !a.stats || !v.stats) return; a.stats.dealt += d; v.stats.taken += d; v.lastHitBy = a.id; v.creditT = KO_CREDIT_FRAMES; tallyHit(players[a.id], v, d); }   // M3-STAT-01a
+function creditHit(a0, v, d) { const a = a0.id >= 0 && players[a0.id] ? leadOf(a0) : a0; if (a === v || !a.stats || !v.stats) return; a.stats.dealt += d; leadOf(v).stats.taken += d; v.lastHitBy = a.id; v.creditT = KO_CREDIT_FRAMES; tallyHit(players[a.id], v, d); }   // M3-STAT-01a
 function tallyHit(a, v, d) {   // M3-STAT-02 (exact name): the highest percent, and combos: hits by the same player while the victim is in hitstun or held
   if (!a || !a.tally || !v.tally) return; v.tally.peak = Math.max(v.tally.peak, v.hp); const on = v.chain && v.chain.by === a.id && (v.hitstun > 0 || (v.action && v.action.type === 'grabbed')); if (!on) v.chain = { by: a.id, n: 0, d: 0 };
   v.chain.n++; v.chain.d += d; if (v.chain.n > a.tally.combo || (v.chain.n === a.tally.combo && v.chain.d > a.tally.comboDmg)) { a.tally.combo = v.chain.n; a.tally.comboDmg = v.chain.d; }
@@ -234,20 +249,3 @@ function pickVariant(p, type) {   // M2-FTR-STICK: an angled tilt / smash: the s
   const c = i.cstick, x = c ? c.x : i.stickX, y = c ? c.y : i.stickY; if (!(c || i.analog) || Math.abs(y) < 0.25 || Math.abs(y) > Math.abs(x) * 1.2) return null;
   return y < 0 ? (V.up ? 'up' : null) : V.down ? 'down' : null;
 }
-function specialOf(p) { const m = ownMove(p); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
-function gust(p, dx, dy, r, up, max) { foesOf(p).forEach(q => { if (!isIntangible(q) && !q.ledge && !(q.action && q.action.type === 'grabbed') && circleHitsCapsule(p.x + p.facing * dx, p.y + dy, r, hurtCapsule(q))) { q.vy = Math.max(-max, Math.min(q.vy, 2) - up); q.onGround = false; q.fastFalling = false; } }); }   // M2-FTR-GLITCH (exact name): wind: whoever is in the circle goes up, unhurt
-function suck(p, reach, force) {   // M2-FTR-MIMIC (exact name): whoever is in front of him within reach is drawn towards him
-  foesOf(p).forEach(q => { const d = (q.x - p.x) * p.facing; if (d < 8 || d > reach || Math.abs(q.y - p.y) > 58 || q.ledge || isIntangible(q) || (q.action && q.action.type === 'grabbed')) return; q.vx -= p.facing * force * (q.onGround ? 1 : 0.7); if (q.onGround && Math.abs(q.vx) < 1.4) q.x -= p.facing * 1.5; if (!q.onGround) q.vy += Math.sign(p.y - q.y) * 0.16; });
-}
-function copyOf(p) { const q = p.overs && p.overs.find(e => e.id === 'copy'); return q ? q.use.slice(5) : null; }   // M2-FTR-MIMIC (exact name): whose neutral B he has
-function copyFrom(p) {   // the one inside is swallowed: his neutral B is Mimic's until a hit of 30 or more, a taunt or a lost stock
-  const v = carried(p); if (!v || !COPIES.includes(v.fighter)) return false; p.stored = null; p.storedCharge = 0; addOverride(p, { id: 'copy', use: 'copy:' + v.fighter, until: 'hard' }); return true;
-}
-function letCopyGo(p) { dropOverride(p, 'copy'); p.stored = null; p.storedCharge = 0; emit('fx', 'star', p.x, p.y - 40, { dur: 18, r: 30 }); }   // (exact name) M2-FTR-MIMIC
-function copyLook(p) { const k = copyOf(p), a = k && FIGHTERS[k]; return a ? { look: a.look, head: a.ball ? 13 : Math.min(17, a.head), cl: clothOf(null) } : null; }   // (exact name) whose head looks out of him
-function inside(v) { const by = v.action && v.action.type === 'grabbed' ? players[v.action.by] : null; return !!by && !!(ownMove(by) || {}).inside && !!by.grabInfo; }   // M2-FTR-MIMIC (exact name): in somebody's mouth: not to be seen
-function roll(p, n) { if (n === 9 && solo && solo.M.nines) return 8; return Math.floor(mulberry32((matchFrames + 1) * 7919 + p.id * 104729)() * n); }   // M2-FTR-SLICK (exact name): a die with n sides for a behaviour, 0 to n - 1. It hangs on the match's clock and the player alone, so replays and rollback throw the same
-const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, gust, ledgeNear, suck, copy: copyFrom, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], pink: '#ff4fd8', dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
-
-// Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
-// Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).

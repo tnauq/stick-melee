@@ -30,6 +30,7 @@ export const ENDINGS = {
   slick: 'Slick rolled off the edge of the paper and simply kept rolling. Postcards arrive now and then.',
   golem: 'Golem sat down in the hole the machine had left. He has not moved since. Birds nest on him.',
   mimic: 'The next one to come along found a chest in the empty hall, and no key. There was a good deal of chewing.',
+  twins: 'They put their two halves together, just once, and cut themselves out of the page. Hand in hand, of course.',
   hook: 'Hook let his chain down into the shaft. It went on for a long time. He took a breath, and followed it.',
   shade: 'When the lights came back there was only a hat on the floor. It fits everybody, and nobody has asked for it.',
   lancer: 'Where the machine had stood, Lancer planted his pole. It makes a fine flagstaff.',

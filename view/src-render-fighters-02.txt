@@ -1,3 +1,8 @@
+export function drawSpark(c, q) {
+  const t = q.life; c.save(); c.translate(q.x, q.y); c.lineCap = 'round'; for (let i = 0; i < 9; i++) { const a = i * 0.698 + t * 0.21 * (i % 2 ? 1 : -1), l = q.r * (1.25 + 0.75 * Math.abs(Math.sin(t * 0.37 + i * 1.9))), x = Math.cos(a) * l, y = Math.sin(a) * l; c.strokeStyle = INK; c.lineWidth = 4.4; c.beginPath(); c.moveTo(x * 0.4, y * 0.4); c.lineTo(x, y); c.stroke(); c.strokeStyle = i % 3 ? '#ffb13d' : '#fff3b0'; c.lineWidth = 2; c.stroke(); }
+  c.beginPath(); c.arc(0, 0, q.r * 0.72, 0, Math.PI * 2); c.strokeStyle = INK; c.lineWidth = 3.6; c.stroke(); c.fillStyle = '#ff8a2e'; c.fill(); c.fillStyle = '#fff6cf'; c.beginPath(); c.arc(0, 0, q.r * 0.4, 0, Math.PI * 2); c.fill(); c.restore();
+}
+// A thrown dart: a short lightning bolt that points where it flies; thin = the one thrown in the air.
 export function drawDart(c, q) {
   const f = Math.sign(q.vx) || 1, w = q.flinch === false ? 0.62 : 1, z = Math.floor(q.life / 2) % 2 ? 1 : -1, P = [[22, 0], [4, -5 * w], [6, -1.4 * w], [-18, -4.6 * w * z], [-5, 1.2 * w], [-8, 4.8 * w], [6, 2 * w]];
   c.save(); c.translate(q.x, q.y); c.scale(f, 1); c.lineJoin = 'miter'; c.globalAlpha *= 0.4; c.fillStyle = CLOTH.volt; c.fillRect(-46, -1.6 * w, 34, 3.2 * w); c.globalAlpha /= 0.4; fiPoly(c, P); c.strokeStyle = INK; c.lineWidth = 5 * w + 1; c.stroke(); c.fillStyle = CLOTH.volt; c.fill(); fiPoly(c, [[17, 0], [4, -2 * w], [-6, 0], [5, 1.4 * w]]); c.fillStyle = '#fff'; c.fill(); c.restore();

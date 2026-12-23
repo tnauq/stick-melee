@@ -14,7 +14,7 @@ export const OVERRIDES = {};
 const overSet = q => (q.use && OVERRIDES[q.use]) || q;
 export function ownMove(p) {
   const t = p.attackType, m = kitMove(p.s, t), v = m && p.variant && m.variants ? m.variants[p.variant] : null; let o = null;
-  if (p.overs) for (const e of p.overs) { const q = overSet(e), w = q.whole && q.whole[t]; if (w) return p.variant && w.variants && w.variants[p.variant] ? Object.assign({}, w, w.variants[p.variant]) : w;   // whole = a move of somebody else, nothing of the own one left (M2-FTR-MIMIC)
+  if (p.overs) for (const e of p.overs) { const q = overSet(e), w = q.whole && q.whole[t], theirs = w && w.variants && w.variants[p.variant]; if (w && (theirs || !v)) return theirs ? Object.assign({}, w, w.variants[p.variant]) : w;   // whole = a move of somebody else, nothing of the own one left (M2-FTR-MIMIC); a variant that only the own one has is still the own one (he is swallowing when he gets it)
     if (q.moves && q.moves[t]) o = Object.assign(o || {}, q.moves[t]); }
   return v || o ? Object.assign({}, m, v, o) : m;
 }
