@@ -14,6 +14,12 @@ function hitTest(a, b, type) {
   return hitCircle(a, b, type) >= 0;
 }
 function targetOK(atk, op) { return !atk.targets || atk.targets === 'all' || (atk.targets === 'ground') === !!op.onGround; }
+function ledgeNear(p, x, y, r) {   // M2-FTR-SHADE (exact name): the free ledge within r of a point, for a line that p threw = the place he would hang at, or null
+  let best = null; platforms.forEach((m, bi) => { if (!m.main) return; for (const side of [-1, 1]) {
+    const ex = side < 0 ? m.x : m.x + m.w, d = Math.hypot(ex - x, m.y - y); if (d >= r || (best && d >= best.d) || (p.x - ex) * side < -20 || (m.ledges && !m.ledges[side < 0 ? 0 : 1])) continue;
+    if (p.noLedgeT > 0 || players.some(o => o !== p && o.ledge && (o.ledgeBody || 0) === bi && ledgeSide(o) === side)) continue; best = { d, x: ex + side * 12, y: m.y - 22 }; } });
+  return best && { x: best.x, y: best.y };
+}
 function outOfBounds(p) { const bz = blastZone(); return p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right; }
 function fallOut(p) {   // over a blast line: a stock is gone
   koEffects(p); dropOverride(p); items = items.filter(it => it.holder !== p.id);   // M2-ITM-00b: a KO loses the held item
@@ -120,6 +126,7 @@ let projectiles = [];   // M2-ENG-03a (exact name): live projectiles (sim state)
 function spawnProjectile(owner, o) {   // M2-ENG-03a (exact name): o = { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }; null when PROJ_MAX are live
   if (projectiles.length >= PROJ_MAX) return null;
   const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle, ground: o.ground || 'destroy', clanks: o.clanks !== false, reflectable: o.reflectable !== false, absorbable: o.absorbable !== false, pierce: !!o.pierce, hit: [] };
+  if (o.blast) q.blast = o.blast;   // M2-FTR-HOOK: { at, r }: for its last `at` updates it is a blast of radius r
   if (o.flinch === false) q.flinch = false; if (o.kind) q.kind = o.kind; if (o.hops !== undefined) q.hops = o.hops;   // M2-FTR-VOLT: flinch false = damage only; kind = how it is drawn; M2-FTR-SLICK: hops = how often a 'bounce' one bounces
   projectiles.push(q); return q;
 }
@@ -137,7 +144,9 @@ function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after t
 }
 function stepProjectiles() {   // M2-ENG-03a (exact name): gravity, move, age; removed at life 0 or past a blast line
   const bz = blastZone();
-  projectiles = projectiles.filter(q => { const py = q.y; q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life--; return q.life > 0 && q.x > bz.left && q.x < bz.right && q.y > bz.top && q.y < bz.bottom && projGround(q, py); });
+  projectiles.forEach(q => { if (!q.blast || q.life !== q.blast.at + 1) return; q.r = q.blast.r; q.vx = q.vy = q.g = 0; q.y -= 8; q.hit = []; q.clanks = false; emit('fx', 'ring', q.x, q.y, { dur: 16, color: '#ffcf5a', r: q.r + 14 }); emit('fx', 'puff', q.x, q.y, { dur: 22, r: q.r * 0.8 }); emit('sfx', 'boom'); emit('shake', 4);
+    const p = players[q.owner]; if (p && p.stocks > 0 && !p.action && !(p.hitstun > 0) && Math.hypot(p.x - q.x, p.y + 20 - q.y) < q.r + 26) { p.vy = -11; p.onGround = false; p.fastFalling = false; } });   // M2-FTR-HOOK: it goes off; its owner is only lifted
+  projectiles = projectiles.filter(q => { const py = q.y; q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life--; return q.life > 0 && q.x > bz.left && q.x < bz.right && q.y > bz.top && q.y < bz.bottom && ((q.blast && q.life <= q.blast.at) || projGround(q, py)); });
 }
 function projectileClashes() {   // M2-ENG-03f (exact name): an active melee hitbox cancels another player's projectile within CLANK_RANGE; the attacker is not affected
   projectiles = projectiles.filter(q => {
@@ -159,7 +168,7 @@ function projectileClashes() {   // M2-ENG-03f (exact name): an active melee hit
 }
 function projHitter(q) {   // M2-ENG-03b (exact name): stand-in attacker of a projectile hit (owner's id / stats; the projectile's place and direction); hitlag and pushback land on it, not on the owner
   const o = players[q.owner];
-  return { id: q.owner, x: q.x, y: q.y, facing: Math.sign(q.vx) || (o ? o.facing : 1), hitstop: 0, onGround: false, attackType: null, attackFrame: 0, action: null, stats: o ? o.stats : null, staleQueue: [], fighter: o ? o.fighter : null, color: o ? o.color : '#fff' };
+  return { id: q.owner, x: q.x, y: q.y, facing: Math.sign(q.vx) || (o ? o.facing : 1), hitstop: 0, onGround: false, attackType: null, attackFrame: 0, action: null, stats: o ? o.stats : null, staleQueue: [], fighter: o ? o.fighter : null, color: o ? o.color : '#fff', shot: q.kind || null };
 }
 // M2-ENG-01y: POWERSHIELD_REFLECT lives in src/data/const.js
 function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of different owners that touch clank by the hitbox priority rule (CLANK_RANGE)
@@ -239,13 +248,4 @@ function walkItem(it, K) {   // (exact name) M2-ITM-07: a boombox left alone get
   if (!it.walk) { const t = players.filter(q => q.stocks > 0).sort((a, b) => Math.abs(a.x - it.x) - Math.abs(b.x - it.x))[0]; it.walk = t && t.x < it.x ? -1 : 1; emit('sfx', 'horn'); }
   if (it.idle > K.walk + K.fuse || players.some(q => q.stocks > 0 && !isIntangible(q) && circleHitsCapsule(it.x, it.y, T.r + 2, hurtCapsule(q)))) return bang();
   const s = platforms.find(q => it.x >= q.x && it.x <= q.x + q.w && Math.abs(it.y + T.r - surfaceY(q, it.x)) < 3); if (s && (it.x + it.walk * 14 < s.x || it.x + it.walk * 14 > s.x + s.w)) it.walk = -it.walk; it.vx = it.walk * 1.4; return false;
-}
-function stepCritter(it) {   // (exact name) M2-ITM-17: one update of a creature; what it does depends only on its age and on where everybody is; its owner is never a target
-  const K = ITEM_KINDS[it.type], T = ITEM_TYPES[it.type]; if (!it.live) it.live = { owner: -1 }; const own = it.live.owner; it.age = (it.age || 0) + 1; if (it.age > K.life) { emit('fx', 'ring', it.x, it.y, { dur: 14, color: '#fff', r: 30 }); return false; }
-  const foes = players.filter(q => q.id !== own && q.stocks > 0 && (own < 0 || teamOf(q) !== teamOf(players[own])) && !isIntangible(q) && !(q.action && q.action.type === 'respawn')).sort((a, b) => Math.hypot(a.x - it.x, a.y - it.y) - Math.hypot(b.x - it.x, b.y - it.y)), t = foes[0], hit = (q, o = {}) => queueHit(projHitter({ owner: own, x: it.x, y: it.y, vx: q.x - it.x || 1 }), q, T.dmg, T.bkb, o.angle === undefined ? 361 : o.angle, T.kbg, o.effect ? { effect: o.effect } : {}), near = r => foes.filter(q => circleHitsCapsule(it.x, it.y, r, hurtCapsule(q)));
-  if (K.critter === 'spit') { if (t && it.age % 48 === 24 && Math.abs(t.x - it.x) < 560) { const d = Math.sign(t.x - it.x) || 1; it.face = d; spawnProjectile({ id: own }, { x: it.x + d * 18, y: it.y - 4, vx: d * 6, vy: Math.max(-2.4, Math.min(2.4, (t.y - 10 - it.y) / Math.max(60, Math.abs(t.x - it.x)) * 6)), g: 0, life: 84, r: 9, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, kind: 'flame' }); emit('sfx', 'throw'); } }
-  else if (K.critter === 'bounce') { if (!it.vx) it.vx = t && t.x < it.x ? -5 : 5; const m = stageBox(); if (it.x < m.x + 16) it.vx = 5; else if (it.x > m.x + m.w - 16) it.vx = -5; it.cd = Math.max(0, (it.cd || 0) - 1); const q = !it.cd && near(T.r)[0]; if (q) { hit(q); it.cd = 36; it.vx = -it.vx; } }
-  else if (K.critter === 'freeze') { it.vy = 0; if (t) { const d = Math.hypot(t.x - it.x, t.y - 12 - it.y) || 1; it.x += (t.x - it.x) / d * 1.7; it.y += (t.y - 12 - it.y) / d * 1.7; } const q = near(T.r - 4)[0]; if (q) { hit(q, { effect: 'freeze' }); emit('fx', 'ring', it.x, it.y, { dur: 16, color: '#bff4ff', r: 44 }); return false; } }
-  else if (K.critter === 'sleep' && it.age % 90 === 45) { emit('fx', 'ring', it.x, it.y, { dur: 22, color: '#d9b8ff', r: 96 }); emit('sfx', 'heal'); near(90).filter(q => q.onGround).forEach(q => hit(q, { effect: 'sleep', angle: 90 })); }
-  return true;
 }

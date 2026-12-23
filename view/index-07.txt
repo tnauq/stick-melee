@@ -1,3 +1,10 @@
+const mkInState = () => ({ prevTaunt: false, lastTapDir: 0, lastTapAge: 99, prevKx: 0, kbDash: false, prevShield: false, prevSide: 0, prevDown: false, prevKC: false,
+  prevGrab: false, prevOct: -1, prevCstickDir: -1, prevJump: false, prevKeyAttack: false, prevKeySpecial: false });
+const inState = [mkInState(), mkInState()];
+// Keyboard maps. 1P: P1 also gets the arrows and right shift. 2P: P1 = WASD side, P2 = arrows + Numpad 1/2/3/0 (or , . / ;).
+// M2-ENG-01i: the keyboard maps (KEYMAP_1P, KEYMAPS_2P) live in src/data/input.js
+function isTwoP() { return gameMode === 'versus' && settings.players === 2 && !lineup; }
+// M2-ENG-01aa: BIND_ACTIONS lives in src/data/input.js
 function activeKeymap(set) {
   const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
   const out = Object.assign({}, base);
@@ -316,7 +323,7 @@ function controlPlayer(p, inp) {
   if (inp.grabPressed && !attacking && !p.pending && p.jumpsquat === 0 && holdsTool(p)) { throwItem(p, inp); return; }   // M2-ITM-04: a tool in hand is used with A and thrown with the grab button
   if (inp.grabPressed && !attacking && !p.pending && p.jumpsquat === 0) {
     if (p.onGround) { startAction(p, !jcGrab && Math.abs(p.vx) >= p.s.dash * 0.7 ? 'dashgrab' : 'grab'); return; }
-    startAttack(p, 'nair'); return;
+    startAttack(p, kitMove(p.s, 'zair') ? 'zair' : 'nair'); return;   // M2-FTR-HOOK: a kit with a move of its own on this button
   }
   // Air dodge: shield in the air. Directional dodges keep momentum (wavedash into the ground).
   if (inp.shieldPressed && !p.onGround && !attacking && !p.pending) {

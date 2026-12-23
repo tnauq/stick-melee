@@ -1,0 +1,48 @@
+import { fiSil, fiLimb, fiPoly, fiInked, fiPart, fiEyes, fiMouth } from './ink.js';
+// Hook's drawing (ROADMAP M2-FTR-HOOK): a deep-sea diver. A round brass helmet with a window, a collar with bolts, a canvas suit, lead boots; a tank with a hose on his back, a coil of chain over the hip, a hook where the near hand would be.
+// Same frame and same F as src/render/fighters.js: facing right, hips at 0, 0. F.stored (0-1) = how far the hook is wound up: it glows. F.out = it is at the end of the chain just now.
+const DV_LEAD = '#4b5164', DV_LEADLIT = '#7f879c', DV_STEEL = '#d5dcec', DV_DARK = '#8b94ad', DV_GLASS = '#12304a';
+function dvCurve(c, x, y, a, s, fill, ink) {   // the hook itself: shank along a, then round and back to a point
+  c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); c.lineCap = 'round'; c.lineJoin = 'round'; const way = () => { c.beginPath(); c.moveTo(-3, 0); c.lineTo(7, 0); c.arc(8.4, 5.4, 5.6, -Math.PI / 2, Math.PI * 0.62); }; if (ink) { c.strokeStyle = ink; c.lineWidth = 6.6; way(); c.stroke(); } c.strokeStyle = fill; c.lineWidth = 3.4; way(); c.stroke(); if (ink) { fiPoly(c, [[4.4, 12], [1.2, 7.4], [6.6, 8.6]]); c.strokeStyle = ink; c.lineWidth = 2; c.stroke(); c.fillStyle = fill; c.fill(); } c.restore();
+}
+function dvArm(c, F, j, near) {
+  const sy = F.shoulderY, A = [0, sy], E = [j.ex, sy + j.ey], H = [j.hx, sy + j.hy], a = Math.atan2(H[1] - E[1], H[0] - E[0]), k = Math.cos(a), s = Math.sin(a), lit = F.sil ? null : near ? F.col : F.far, at = (u, v) => [H[0] + u * k - v * s, H[1] + u * s + v * k];
+  fiInked(c, F, (dx, dy, q) => fiLimb(c, [A, E, H], [7.6 * q, 6.6 * q, 6.4 * q], dx, dy), near ? F.far : F.dark, lit);
+  if (near) { const g = F.stored || 0; if (g > 0 && !F.sil) { c.save(); c.globalAlpha *= 0.2 + 0.35 * g; c.fillStyle = '#ffcf5a'; c.beginPath(); c.arc(...at(12, 2), 9 + 9 * g + (g >= 1 ? Math.sin(F.t * 0.5) * 2 : 0), 0, Math.PI * 2); c.fill(); c.restore(); } if (!F.out) dvCurve(c, ...at(3, 0), a, 1.12, F.sil || DV_STEEL, F.sil ? null : F.ink); }
+  fiPart(c, F, [at(-5, -5), at(2.4, -5.4), at(2.4, 5.4), at(-5, 5)], F.cl.brassShade, 2.6); if (!F.sil) { fiPoly(c, [at(-3.8, -3.8), at(1.2, -4.2), at(1.2, 0), at(-3.8, 0.4)]); c.fillStyle = F.cl.brass; c.fill(); }   // the cuff
+  if (!near) fiInked(c, F, (dx, dy, q) => { c.beginPath(); c.arc(at(6, 0)[0] + dx * 0.6, at(6, 0)[1] + dy * 0.6, 5.6 * (q === 1 ? 1 : 0.62), 0, Math.PI * 2); }, F.cl.brassShade, F.sil ? null : F.cl.brass);
+}
+function dvLeg(c, F, j, near) {
+  const K = [j.kx, j.ky], T = [j.fx, j.fy], lit = F.sil ? null : near ? F.col : F.far; fiInked(c, F, (dx, dy, q) => fiLimb(c, [[0, 0], K, [T[0], T[1] - 3]], [9 * q, 8 * q, 7.6 * q], dx, dy), near ? F.far : F.dark, lit);
+  c.save(); c.translate(T[0], T[1] - 1); c.rotate(Math.max(-1.2, Math.min(1.1, Math.atan2(T[0] - K[0], T[1] - K[1]) * -0.6))); fiPart(c, F, [[-7.4, -9], [5.4, -9.4], [7, -4.6], [13, -3], [14.6, 1.4], [14.6, 4], [-8, 4], [-8.4, -2]], DV_LEAD, 2.8); if (!F.sil) { fiPoly(c, [[-5.8, -7.4], [4.2, -7.8], [5, -4], [-6.4, -3]]); c.fillStyle = DV_LEADLIT; c.fill(); fiPoly(c, [[7.4, -3.4], [12.2, -1.8], [13, 1], [7.4, 1]]); c.fillStyle = F.cl.brass; c.fill(); } c.restore();
+}
+function dvBack(c, F) {   // the tank, and a hose up to the helmet
+  const sy = F.shoulderY; fiPart(c, F, [[-19, sy - 8], [-11, sy - 11], [-6, sy - 6], [-6, sy + 16], [-16, sy + 18], [-20, sy + 12]], DV_LEAD, 3); if (!F.sil) { fiPoly(c, [[-17.4, sy - 6], [-13, sy - 8], [-12.4, sy + 14], [-17.6, sy + 11]]); c.fillStyle = DV_LEADLIT; c.fill(); c.fillStyle = F.cl.brass; c.fillRect(-19, sy + 1, 12, 3); }
+  c.lineCap = 'round'; const way = () => { c.beginPath(); c.moveTo(-14, sy - 9); c.bezierCurveTo(-24, sy - 24, -26, F.headY + 6, -14, F.headY - 2); c.stroke(); }; c.strokeStyle = F.sil || F.ink; c.lineWidth = 7.4; way(); if (F.sil) return; c.strokeStyle = '#2c3350'; c.lineWidth = 3.8; way(); c.setLineDash([1.6, 3.4]); c.lineCap = 'butt'; c.strokeStyle = '#6c7698'; way(); c.setLineDash([]);
+}
+export function drawDiveHead(c, F) {   // also the picture on tiles and in the corner of the screen
+  const R = F.head * 1.24, y = F.headY + 1, P = L => L.map(([u, v]) => [u * R, y + v * R]); c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
+  fiPart(c, F, P([[-0.3, -0.9], [-0.24, -1.3], [0.28, -1.3], [0.34, -0.9]]), F.cl.brassShade, 3);   // the valve on top
+  c.beginPath(); c.arc(0, y, R, 0, Math.PI * 2); if (F.sil) { fiSil(c, F); c.restore(); return; }
+  c.strokeStyle = F.ink; c.lineWidth = 3.4; c.stroke(); c.fillStyle = F.cl.brassShade; c.fill(); c.save(); c.clip(); c.beginPath(); c.arc(F.rimX * 2.2, y - 2.4, R * 0.94, 0, Math.PI * 2); c.fillStyle = F.cl.brass; c.fill(); c.globalAlpha *= 0.55; c.fillStyle = '#fff3cf'; c.beginPath(); c.ellipse(F.rimX * 5 - 2, y - R * 0.56, R * 0.4, R * 0.16, -0.5, 0, Math.PI * 2); c.fill(); c.restore();
+  c.beginPath(); c.arc(-0.66 * R, y - 0.02 * R, 0.26 * R, 0, Math.PI * 2); c.strokeStyle = F.ink; c.lineWidth = 2.6; c.stroke(); c.fillStyle = DV_GLASS; c.fill();   // a little window at the side
+  const X = 0.3 * R, Y = y + 0.06 * R, r = 0.66 * R; c.beginPath(); c.arc(X, Y, r + 3.2, 0, Math.PI * 2); c.strokeStyle = F.ink; c.lineWidth = 2.6; c.stroke(); c.fillStyle = F.cl.brassShade; c.fill(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4 + 0.4; c.beginPath(); c.arc(X + Math.cos(a) * (r + 1.5), Y + Math.sin(a) * (r + 1.5), 1.25, 0, Math.PI * 2); c.fillStyle = '#fff0c0'; c.fill(); }
+  c.save(); c.beginPath(); c.arc(X, Y, r, 0, Math.PI * 2); c.strokeStyle = F.ink; c.lineWidth = 2; c.stroke(); c.fillStyle = F.far; c.fill(); c.clip(); c.fillStyle = F.col; c.beginPath(); c.arc(X + F.rimX, Y - 1, r * 0.92, 0, Math.PI * 2); c.fill(); fiEyes(c, F, X + r * 0.12, Y - r * 0.08, R / 18.6); fiMouth(c, F, X + r * 0.2, Y + r * 0.62, R / 20);
+  c.globalAlpha *= 0.3; c.fillStyle = '#bfefff'; fiPoly(c, [[X - r, Y - r * 0.1], [X + r * 0.3, Y - r], [X + r * 0.7, Y - r], [X - r, Y + r * 0.5]]); c.fill(); c.restore(); c.restore();
+}
+export function drawDive(c, F, weapon) {   // weapon = draws a held item
+  const sy = F.shoulderY, lit = F.sil ? null : F.col; c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; dvBack(c, F); dvLeg(c, F, F.fLeg, false); dvArm(c, F, F.fArm, false);
+  fiInked(c, F, (dx, dy, q) => fiPoly(c, [[-8 * q + dx, sy - 6], [8 * q + dx, sy - 6], [11.4 * q + dx, sy + 1], [10 * q + dx, sy + 12], [8.6 * q + dx, -1], [-8.6 * q + dx, -1], [-10 * q + dx, sy + 12], [-11.4 * q + dx, sy + 1]]), F.far, lit); if (!F.sil) { c.fillStyle = F.ink; c.fillRect(-9.6, -8, 19.2, 7.4); c.fillStyle = F.cl.brassShade; c.fillRect(-8.6, -7, 17.2, 5.4); c.fillStyle = F.cl.brass; c.fillRect(-3, -7.6, 6.4, 6.6); }
+  dvLeg(c, F, F.nLeg, true); if (!F.sil) for (const [r, w] of [[8.4, 5.4], [8.4, 2.4]]) { c.strokeStyle = w > 4 ? F.ink : DV_DARK; c.lineWidth = w; c.beginPath(); c.ellipse(-8.4, 3, r, r * 0.8, 0.3, 0, Math.PI * 2); c.stroke(); if (w < 4) { c.setLineDash([2.4, 2.6]); c.strokeStyle = DV_STEEL; c.stroke(); c.setLineDash([]); } }   // a coil of chain on the hip
+  drawDiveHead(c, F); fiPart(c, F, [[-13.6, sy + 0.5], [-11, sy - 8.4], [-5, sy - 11.4], [7, sy - 11.4], [12.4, sy - 8], [14.6, sy + 0.5], [8, sy + 5.6], [-7.6, sy + 5.6]], F.cl.brassShade, 3); if (!F.sil) { fiPoly(c, [[-10.6, sy - 1.4], [-8.8, sy - 6.8], [-4, sy - 9.2], [6, sy - 9.2], [10, sy - 6.4], [11, sy - 1.6], [0, sy + 1.4]]); c.fillStyle = F.cl.brass; c.fill(); c.fillStyle = F.ink; for (const [x, v] of [[-8, 1.6], [0, 3.4], [8, 1.8]]) { c.beginPath(); c.arc(x, sy + v, 1.3, 0, Math.PI * 2); c.fill(); } }   // the collar
+  weapon(c, F); dvArm(c, F, F.nArm, true); c.restore();
+}
+export function hookTip(c) { dvCurve(c, -2, 0, 0, 1.3, DV_STEEL, '#0b0e22'); }   // at the end of a thrown chain
+export function drawHookShot(c, q) {   // the thrown hook: it turns; a full one burns
+  const k = Math.max(0, Math.min(1, (q.r - 9) / 12)), s = 0.95 + 0.95 * k; c.save(); c.translate(q.x, q.y); if (k > 0.3) { c.globalAlpha *= 0.35 * k + 0.1; c.fillStyle = '#ffb347'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(-Math.sign(q.vx || 1) * i * q.r * 0.7, Math.sin(q.life + i) * 3, q.r * (1.15 - i * 0.2), 0, Math.PI * 2); c.fill(); } c.globalAlpha /= 0.35 * k + 0.1; } c.rotate(-q.life * 0.5 * Math.sign(q.vx || 1)); dvCurve(c, -4 * s, -5 * s, 0, s * 1.25, k >= 1 ? '#fff0c0' : DV_STEEL, '#0b0e22'); c.restore();
+}
+export function drawAnchor(c, q) {
+  if (q.blast && q.life <= q.blast.at) { const k = 1 - q.life / (q.blast.at + 1); c.save(); c.translate(q.x, q.y); for (const [r, col] of [[1, '#0b0e22'], [0.92, '#ff8b3d'], [0.66, '#ffe27a'], [0.36, '#ffffff']]) { c.fillStyle = col; c.beginPath(); for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2, z = q.r * r * (i % 2 ? 0.7 : 1.05) * (0.8 + 0.3 * k); if (i) c.lineTo(Math.cos(a) * z, Math.sin(a) * z); else c.moveTo(Math.cos(a) * z, Math.sin(a) * z); } c.closePath(); c.fill(); } c.restore(); return; }
+  c.save(); c.translate(q.x, q.y + (q.rest ? 0 : 0)); c.lineCap = 'round'; c.lineJoin = 'round'; const hot = q.life < 26 && q.life % 8 < 4, way = () => { c.beginPath(); c.moveTo(0, -13); c.lineTo(0, 8); c.moveTo(-6, -8); c.lineTo(6, -8); c.moveTo(-11, 1); c.quadraticCurveTo(-9, 10, 0, 10); c.quadraticCurveTo(9, 10, 11, 1); }; c.strokeStyle = '#0b0e22'; c.lineWidth = 8; way(); c.stroke(); c.strokeStyle = hot ? '#ff7a4a' : DV_LEADLIT; c.lineWidth = 4; way(); c.stroke(); c.beginPath(); c.arc(0, -16, 3.6, 0, Math.PI * 2); c.strokeStyle = '#0b0e22'; c.lineWidth = 5; c.stroke(); c.strokeStyle = hot ? '#ffd23f' : DV_STEEL; c.lineWidth = 2; c.stroke(); c.restore();
+}
+

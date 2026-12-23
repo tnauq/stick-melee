@@ -151,7 +151,8 @@ function activeHitboxes(p) {
   const list = [], fr = p.attackFrame - heavyShift(p, atk);
   moveBoxes(p).forEach((h, k) => {   // M2-ENG-02: k = the circle's index in moveBoxes(p); a circle with `frames` is live only on those
     if (!boxLive(h, fr)) return;
-    const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : h.joint === 'foot2' ? feetWorld(p)[1] : h.joint === 'head' ? headWorld(p) : h.joint === 'weapon' ? weaponAt(p, h.at) : { x: p.x, y: p.y };
+    const o = h.joint === 'hand' ? hand : h.joint === 'foot' ? foot : h.joint === 'foot2' ? feetWorld(p)[1] : h.joint === 'head' ? headWorld(p) : h.joint === 'weapon' ? weaponAt(p, h.at) : h.joint === 'tip' && p.sp && p.sp.x !== undefined ? { x: hand.x + (p.sp.x - hand.x) * (h.at || 1), y: hand.y + (p.sp.y - hand.y) * (h.at || 1) } : { x: p.x, y: p.y };   // tip = the end of a chain or line (p.sp.x, p.sp.y), at = how far out
+   
     const z = (p.s && p.s.scale) || 1, at = z === 1 ? { x: o.x + (h.dx || 0) * p.facing, y: o.y + (h.dy || 0) } : h.joint === 'body' ? sized(p, { x: p.x + (h.dx || 0) * p.facing, y: p.y + (h.dy || 0) }) : { x: o.x + (h.dx || 0) * p.facing * z, y: o.y + (h.dy || 0) * z };
     list.push({ x: at.x, y: at.y, r: h.r * z, k });
   });

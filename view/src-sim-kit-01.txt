@@ -38,7 +38,8 @@ export function ballEnd(b, x, y, k) { const q = b.r * 0.78 / (Math.hypot(x, y) |
 // The whole kit with every inherited value filled in (validation, move lists, tools; the sim merges live instead).
 export function resolveKit(s, attacks, throws, lag) {
   const moves = {}, thr = {};
-  for (const t of Object.keys(attacks)) { const m = Object.assign({}, attacks[t], kitMove(s, t) || {}); m.hitboxes = kitBoxes(s, t, attacks[t]); if (m.landingLag === undefined && lag[t] !== undefined) m.landingLag = lag[t]; m.own = !!kitMove(s, t); moves[t] = m; }
+  for (const t of Object.keys(attacks)) { if (attacks[t].kitOnly && !kitMove(s, t)) continue;   // a move only some kits have
+    const m = Object.assign({}, attacks[t], kitMove(s, t) || {}); m.hitboxes = kitBoxes(s, t, attacks[t]); if (m.landingLag === undefined && lag[t] !== undefined) m.landingLag = lag[t]; m.own = !!kitMove(s, t); moves[t] = m; }
   for (const k of Object.keys(throws)) thr[k] = Object.assign({}, throws[k], s.throws && s.throws[k]);
   return Object.assign({}, s, { moves, throws: thr });
 }
@@ -76,7 +77,7 @@ export function kitErrors(key, s, ref) {
     if (!m.hitboxes.length && !m.special) bad(at('hitboxes'), 'the move has no hitbox (only a move with a `special`, like a throw, may have none)');
     m.hitboxes.forEach((h, i) => {
       const w = f => at(`hitboxes[${i}]${f ? '.' + f : ''}`);
-      if (!['hand', 'foot', 'foot2', 'head', 'body', 'weapon'].includes(h.joint)) bad(w('joint'), `unknown joint ${h.joint}`); if (h.joint === 'weapon' && (!s.weapon || !(h.at >= 0 && h.at <= 1))) bad(w('at'), 'a weapon circle needs a kit `weapon` and at = 0-1 (hilt to tip)');
+      if (!['hand', 'foot', 'foot2', 'head', 'body', 'weapon', 'tip'].includes(h.joint)) bad(w('joint'), `unknown joint ${h.joint}`); if (h.joint === 'weapon' && (!s.weapon || !(h.at >= 0 && h.at <= 1))) bad(w('at'), 'a weapon circle needs a kit `weapon` and at = 0-1 (hilt to tip)');
       if ((h.joint !== 'weapon' || h.dx !== undefined || h.dy !== undefined) && (!num(h.dx) || !num(h.dy))) bad(w(), 'dx and dy are required');
       if (!num(h.r) || h.r < 2 || h.r > 80) bad(w('r'), `radius must be 2-80, is ${h.r}`);
       if (h.angle !== undefined && !angle(h.angle)) bad(w('angle'), `must be 0-360 or 361, is ${h.angle}`);

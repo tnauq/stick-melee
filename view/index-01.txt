@@ -368,6 +368,8 @@ import { EVENTS, eventDone, eventOpen } from './src/modes/events.js';
 import { BOSS, BOSS_MOVES, bossPhases, phaseLength } from './src/modes/boss.js';
 import { sceneStep, sceneView } from './src/modes/boss.js';
 import { TOUR_LEVELS, classicMatch, newTour, cleanTour, tourKind, tourLevel, tourStep, tourAgain, tourRecord, cleanTours, tourPoints } from './src/modes/classic.js';
+import { drawNeedle, drawChain } from './src/render/shade.js';
+import { drawHookShot, drawAnchor, hookTip } from './src/render/hook.js';
 import { drawBoss, drawSlug, drawSpike, drawLeaks, drawEntrance, drawEntranceHud, bossPose, entrancePose } from './src/render/boss.js';
 import { tourHtml, tourItems, tourWords, levelWords, endingOf, ENDINGS } from './src/ui/classic.js';
 import { ADVENTURE, ADV_PAGES, ADV_LAST, advPlace, advPage, advMap, advOpen, advStars, advMode, advResult, advParWords, cleanAdv } from './src/modes/adventure.js';

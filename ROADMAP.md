@@ -1621,7 +1621,7 @@ spec: Weight 87. Long, moderately floaty jump, good traction. Look: a straight s
 done when: the general list plus: tipper vs sour test on fsmash, fair and dtilt (the tip circle wins when both overlap); the counter test (hit during the window = counter attack, outside = hit taken); a sword hitbox hits a target while Blade's hurtbox capsule is 40+ units away from the target's hitbox (disjoint test).
 
 ### M2-FTR-HOOK Hook (chain tether, tether grab)
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE 2f75b6e (section 469, golden frame data, course cleared in 12.13 s)
 area: fighter   deps: M2-ENG-09, M2-ENG-03   size: XL
 why: The tether archetype (Samus/Link/Young Link): a grab that reaches far but is slow, and a tether recovery that grabs the ledge from a distance.
 spec: Weight 104. Floaty, slow fall, good air speed. Look: a chain coiled on the shoulder, a hooked hand.
@@ -1663,7 +1663,7 @@ spec: Weight 88 each. Mid-speed, low jumps, poor air speed. Look: two small stic
 done when: the general list plus: desync test (shield the leader during the partner's landing lag, the partner's queued aerial comes out later); wobbling test (a scripted wobble keeps the victim grabbed ≥ 600 frames with the rule off; with the rule on the victim is released after 4 pummels); the up-B without the partner gains < 30 units height.
 
 ### M2-FTR-SHADE Shade (ninja, needles, chain, teleport)
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE 2f75b6e (section 468, golden frame data, course cleared in 11.15 s)
 area: fighter   deps: M2-ENG-03, M2-ENG-09   size: XL
 why: The Sheik archetype: fast tilts, strong frame data, a fast fair, a chaingrab-like dthrow, a teleport recovery.
 spec: Weight 90. Mid-fast. Look: a wrapped face (a line across the head), a long scarf tail behind.
@@ -2058,7 +2058,7 @@ spec: Spaces fair at tipper range (keeps the opponent at the sword tip distance)
 done when: the shared list plus: ≥ 40% of Blade's fair hits at level 9 are tippers.
 
 ### M2-CPU-HOOK Hook CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE 2f75b6e (chain used in 22 of 30 low recoveries, recovers 36 of 36)
 area: cpu   deps: M2-FTR-HOOK   size: S
 spec: Charges neutral-B at a distance, uses the tether to recover low, avoids tether grab at close range (too slow) except as a punish.
 done when: the shared list plus: the tether is used in ≥ 50% of low recoveries.
@@ -2076,7 +2076,7 @@ spec: Keeps the partner close (stops pressing forward when the partner is separa
 done when: the shared list plus: the partner is within 60 units ≥ 80% of the time at level 9.
 
 ### M2-CPU-SHADE Shade CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE 2f75b6e (every special in the 10-minute soak, no self-destruct in 20 minutes, recovers 36 of 36)
 area: cpu   deps: M2-FTR-SHADE   size: S
 spec: Stores needles at a distance, dthrow tech chases, vanish recovery aimed at the ledge or high depending on the opponent's position.
 done when: the shared list plus: tech chase regrabs after dthrow ≥ 30% at level 9.
