@@ -167,6 +167,40 @@ export const SPECIALS = {
     S.spawnProjectile(p, { x: p.x + p.facing * 30, y: p.y - 24, vx: p.facing * B.speed, vy: -B.up, g: B.g, r: B.r, life: B.life, dmg: m.dmg, bkb: m.bkb, kbg: m.kbg, angle: m.angle, ground: 'bounce', kind: 'ping' }); S.emit('sfx', 'twinkle');
   }, onLand(p, m, S) { S.endAttack(p); S.startAction(p, 'landing', { dur: m.landingLag }); return true; } },
 
+  // ---- Slick (M2-FTR-SLICK) ----
+  // A slow ball of sparks: dips, touches the ground once, is gone the second time.
+  spark: { onFrame(p, f, m, S) {
+    if (!p.onGround && f <= m.startup) p.vy = Math.min(p.vy, 2.6); if (f === m.startup - 2) S.emit('particles', p.x + p.facing * 6, p.y + 36, 4, p.facing, S.sparks); if (f !== m.startup + 1) return; const B = m.shot;
+    S.spawnProjectile(p, { x: p.x + p.facing * 32, y: p.y + 8, vx: p.facing * B.speed, vy: -B.up, g: B.g, r: B.r, life: B.life, dmg: m.dmg, bkb: m.bkb, kbg: m.kbg, angle: m.angle, ground: 'bounce', hops: B.hops, kind: 'spark' }); S.emit('sfx', 'swing', false, p.fighter);
+  }, onLand(p, m, S) { S.endAttack(p); S.startAction(p, 'landing', { dur: m.landingLag }); return true; } },
+  // Hold B at m.holdAt to wind up (up to m.holdMax updates, up to 2.4 x the damage and the speed that goes with it), let go to fly, head first. One launch in eight misfires (variant `misfire`): full speed and more, whatever the charge.
+  missile: { onFrame(p, f, m, S) {
+    if (f === 1) { p.sp = { c: 0, v: 0 }; p.fastFalling = false; } if (!p.sp) return;
+    if (f <= m.startup) { p.vx *= 0.88; if (!p.onGround) p.vy = Math.min(p.vy, 1.6); if (f % 6 === 0) S.emit('particles', p.x - p.facing * 16, p.y + 34, 1, -p.facing, S.sparks); }
+    if (f === m.holdAt && p.input && p.input.specialHeld && p.sp.c < m.holdMax) { p.sp.c++; p.attackFrame--; if (p.sp.c === m.holdMax) { p.twinkle = 30; S.emit('sfx', 'twinkle'); } }
+    if (f === m.startup + 1) {
+      const k = p.sp.c / m.holdMax, bad = S.roll(p, 8) === 0; if (bad) p.variant = 'misfire'; else p.chargeMult = 1 + 1.43 * k; p.sp.v = bad ? m.variants.misfire.selfVel : m.selfVel + 7.5 * k; p.onGround = false; p.vy = bad ? -3.2 : -2.6;
+      S.emit('sfx', bad ? 'boom' : 'jump', p.fighter, true); S.emit('fx', 'ring', p.x - p.facing * 20, p.y, { dur: 14, color: bad ? '#ffb13d' : S.pink, r: bad ? 84 : 44 }); if (bad) { S.emit('shake', 7); S.emit('particles', p.x, p.y, 16, -p.facing, S.sparks); }
+    }
+    if (f <= m.startup || f > m.startup + m.active) { if (f === m.startup + m.active + 1) p.vx *= 0.45; return; }
+    p.vx = p.facing * p.sp.v; p.vy = Math.min(p.vy, 3.4) - p.s.gravity * 0.62; S.emit('fx', 'streak', p.x - p.facing * 14, p.y - 6, { dur: 9, color: p.variant === 'misfire' ? '#ffb13d' : S.pink, dir: p.facing }); if (f % 2 === 0) S.emit('particles', p.x - p.facing * 34, p.y + 2, p.variant === 'misfire' ? 3 : 1, -p.facing, S.sparks);
+  }, onHit(p, v, m, S) { S.endAttack(p); p.onGround = false; p.vy = -7; p.vx = -p.facing * 3.5; p.fastFalling = false; },
+  onLand(p, m, S) { if (p.attackFrame <= m.startup + 1) return true; const v = p.vx; S.endAttack(p); S.startAction(p, 'landing', { dur: m.landingLag }); p.vx = v; return true; } },   // slides on his belly
+  // Rolls half a step in, then goes straight up behind the fist.
+  jumppunch: { onFrame(p, f, m, S) {
+    if (f <= m.startup) { if (p.onGround) p.vx = p.facing * 3; else { p.vx *= 0.8; p.vy = Math.min(p.vy, 1.4); } return; }
+    if (f === m.startup + 1) { p.vy = -m.rise; p.vx = (p.input ? p.input.stickX || 0 : 0) * 3; p.onGround = false; p.fastFalling = false; S.emit('fx', 'ring', p.x + p.facing * 10, p.y - 10, { dur: 12, color: '#ffb13d', r: 40 }); }
+    if (f <= m.startup + m.active) S.emit('particles', p.x, p.y + 32, 2, 0, S.sparks);
+  }, onHit(p, v, m, S) { if (p.attackFrame <= m.startup + 2) { S.emit('shake', 6); S.emit('sfx', 'boom'); } } },
+  // Whirls through people. The stick steers; every tap of B lifts him, a little less each time.
+  spin: { onFrame(p, f, m, S) {
+    const x = p.input ? p.input.stickX || 0 : 0, on = f > m.startup && f <= m.startup + m.active;
+    if (f === 1) { p.sp = { up: 0, face: p.facing }; p.fastFalling = false; if (!p.onGround) p.vy = Math.min(p.vy, -3); } if (!p.sp) return;
+    if (f > 1 && f <= m.startup + 36 && p.input && p.input.specialPressed && p.sp.up < 9) { p.sp.up++; p.vy = Math.min(p.vy, -(7.6 - p.sp.up * 0.55)); p.onGround = false; S.emit('particles', p.x, p.y + 34, 3, 0, S.sparks); }
+    if (f === m.startup + m.active + 1) p.facing = p.sp.face; if (!on) return; if (f % 3 === 0) p.facing = -p.facing; p.vx = Math.max(-6.4, Math.min(6.4, p.vx + x * (p.onGround ? 0.95 : 0.7))); if (!p.onGround) p.vy = Math.min(p.vy, 4.2);
+    if (f % 5 === 0) S.emit('fx', 'ring', p.x, p.y - 6 + (f % 3) * 12, { dur: 9, color: S.pink, r: 34 }); if (f % 8 === 1) S.emit('sfx', 'swing', false, p.fighter);
+  }, onLand() { return true; } },
+
   // ---- items (M2-ITM-09) ----
   slingshot: { onFrame(p, f, m, S) { if (f === m.startup + 1) S.fireSling(p, m.shot); } },
 

@@ -120,7 +120,7 @@ let projectiles = [];   // M2-ENG-03a (exact name): live projectiles (sim state)
 function spawnProjectile(owner, o) {   // M2-ENG-03a (exact name): o = { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }; null when PROJ_MAX are live
   if (projectiles.length >= PROJ_MAX) return null;
   const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle, ground: o.ground || 'destroy', clanks: o.clanks !== false, reflectable: o.reflectable !== false, absorbable: o.absorbable !== false, pierce: !!o.pierce, hit: [] };
-  if (o.flinch === false) q.flinch = false; if (o.kind) q.kind = o.kind;   // M2-FTR-VOLT: flinch false = damage only; kind = how it is drawn
+  if (o.flinch === false) q.flinch = false; if (o.kind) q.kind = o.kind; if (o.hops !== undefined) q.hops = o.hops;   // M2-FTR-VOLT: flinch false = damage only; kind = how it is drawn; M2-FTR-SLICK: hops = how often a 'bounce' one bounces
   projectiles.push(q); return q;
 }
 // M2-ENG-01y: PROJ_BOUNCE lives in src/data/const.js
@@ -131,7 +131,7 @@ function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after t
     if (s.soft) { if (!above || q.ground === 'destroy') continue; }   // soft platforms catch only 'stop' / 'bounce', from above
     else if (!above) { if (q.y + q.r > s.y && q.y - q.r < s.y + s.depth) { if (q.ground !== 'slide') return false; q.slide = -q.slide; q.vx = -q.vx; q.x += q.vx * 2; } continue; }   // M2-ITM-10: a sliding item bounces off a wall   // the main body's side or underside
     if (q.ground === 'destroy') return false;
-    q.y = sy - q.r; if (q.ground === 'slide') { q.vy = 0; q.vx = q.slide; } else if (q.ground === 'stop') { q.vx = 0; q.vy = 0; q.rest = true; } else q.vy = -q.vy * PROJ_BOUNCE;
+    q.y = sy - q.r; if (q.ground === 'slide') { q.vy = 0; q.vx = q.slide; } else if (q.ground === 'stop') { q.vx = 0; q.vy = 0; q.rest = true; } else { if (q.hops !== undefined && --q.hops < 0) return false; q.vy = -q.vy * PROJ_BOUNCE; }
   }
   return true;
 }

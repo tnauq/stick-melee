@@ -30,6 +30,7 @@ function actionInput(p, inp) {
   if (a.type === 'runturn' && inp.jumpPressed && p.onGround) { p.facing = a.dir; p.action = null; p.jumpsquat = 2; return; }   // M1-MOV-11a: 2 = what a standing jump reaches on its press update
   if (a.type === 'shieldrelease' && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 2; return; }
   if ((a.type === 'runbrake' || a.type === 'slide') && inp.jumpPressed && p.onGround) { p.action = null; p.jumpsquat = 2; return; }
+  if (a.type === 'taunt') { const H = actionData(p, 'taunt').hit; if (H && a.t === H.f) foesOf(p).forEach(q => { if (q.stocks > 0 && !isIntangible(q) && circleHitsCapsule(p.x + p.facing * H.dx, p.y + H.dy, H.r, hurtCapsule(q))) queueHit(p, q, H.dmg, H.bkb, H.angle, H.kbg, { move: 'taunt' }); }); }   // M2-FTR-SLICK: a taunt that touches (kit actions.taunt.hit)
   if (a.type === 'runbrake' && p.onGround && inp.shieldPressed) { p.action = null; p.shielding = true; return; }   // M1-MOV-02: shield out of run brake
   if (a.type === 'runbrake' && p.onGround && inp.grabPressed) { startAction(p, 'grab'); return; }   // M1-MOV-02: standing grab out of run brake
   if (a.type === 'runbrake' && p.onGround && ((inp.attackPressed && inp.up) || (inp.cstick && inp.cstick.y < 0 && -inp.cstick.y > Math.abs(inp.cstick.x)))) { p.action = null; startAttack(p, 'usmash', false); return; }   // M1-MOV-02b: up-smash out of run brake (uncharged)

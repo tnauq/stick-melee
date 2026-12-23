@@ -217,7 +217,8 @@ function pickVariant(p, type) {   // M2-FTR-STICK: an angled tilt / smash: the s
   return y < 0 ? (V.up ? 'up' : null) : V.down ? 'down' : null;
 }
 function specialOf(p) { const m = ownMove(p); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
-const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, pink: '#ff4fd8', dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
+function roll(p, n) { return Math.floor(mulberry32((matchFrames + 1) * 7919 + p.id * 104729)() * n); }   // M2-FTR-SLICK (exact name): a die with n sides for a behaviour, 0 to n - 1. It hangs on the match's clock and the player alone, so replays and rollback throw the same
+const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, roll, sparks: ['#ffb13d', '#fff3b0', '#ff7a45'], pink: '#ff4fd8', dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
@@ -247,20 +248,3 @@ function bindingConflicts(set) {
   return conflicts;
 }
 let bindSet = '1p', bindCapture = null, controlsOpen = false;   // M2-ENG-01aa: BIND_SETS and BIND_SET_NAMES live in src/data/input.js
-function refreshControls() {
-  $('c-set').textContent = 'Set: ' + BIND_SET_NAMES[bindSet];
-  for (const a of BIND_ACTIONS) {
-    const el = $('c-' + a);
-    const pad = bindSet === 'pad', use = !pad || PAD_BIND_ACTIONS.includes(a);   // M1-INP-02e: the Pad set shows only the pad-bindable rows
-    if (el && el.classList) el.classList.toggle('hidden', !use);
-    if (el && use) el.textContent = bindCapture === a ? a + (pad ? ': press a pad button (Start cancels)' : ': press a key (Esc cancels)') : a + ': ' + (((pad ? activePadMap() : activeKeymap(bindSet))[a] || []).join(' ') || '-');
-  }
-  showKeyTest();   // M3-UI-08c
-  $('c-warn').textContent = bindingConflicts(bindSet).length ? 'Conflict: ' + bindingConflicts(bindSet).join(', ') : '';
-  $('c-paddz').textContent = 'Deadzone: ' + Math.round((settings.padDeadzone ?? STICK.deadzone) * 100) + '%';   // M3-UI-08b
-  $('c-say').textContent = 'Announcer: ' + (settings.announcer === false ? 'Off' : 'On'); $('c-quality').textContent = 'Quality: ' + ({ high: 'High', low: 'Low', auto: 'Auto' }[settings.quality] || 'High');   // M3-ART-04b
-  $('c-shieldT').textContent = 'Shield: ' + (settings.shieldToggle ? 'Toggle' : 'Hold'); $('c-chargeT').textContent = 'Charge: ' + (settings.chargeToggle ? 'Toggle' : 'Hold'); $('c-autoLC').textContent = 'Auto L-cancel: ' + (settings.autoLCancel ? 'On' : 'Off');   // M3-A11Y-04d
-}
-
-// slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
-// M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js

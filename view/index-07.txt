@@ -1,3 +1,20 @@
+function refreshControls() {
+  $('c-set').textContent = 'Set: ' + BIND_SET_NAMES[bindSet];
+  for (const a of BIND_ACTIONS) {
+    const el = $('c-' + a);
+    const pad = bindSet === 'pad', use = !pad || PAD_BIND_ACTIONS.includes(a);   // M1-INP-02e: the Pad set shows only the pad-bindable rows
+    if (el && el.classList) el.classList.toggle('hidden', !use);
+    if (el && use) el.textContent = bindCapture === a ? a + (pad ? ': press a pad button (Start cancels)' : ': press a key (Esc cancels)') : a + ': ' + (((pad ? activePadMap() : activeKeymap(bindSet))[a] || []).join(' ') || '-');
+  }
+  showKeyTest();   // M3-UI-08c
+  $('c-warn').textContent = bindingConflicts(bindSet).length ? 'Conflict: ' + bindingConflicts(bindSet).join(', ') : '';
+  $('c-paddz').textContent = 'Deadzone: ' + Math.round((settings.padDeadzone ?? STICK.deadzone) * 100) + '%';   // M3-UI-08b
+  $('c-say').textContent = 'Announcer: ' + (settings.announcer === false ? 'Off' : 'On'); $('c-quality').textContent = 'Quality: ' + ({ high: 'High', low: 'Low', auto: 'Auto' }[settings.quality] || 'High');   // M3-ART-04b
+  $('c-shieldT').textContent = 'Shield: ' + (settings.shieldToggle ? 'Toggle' : 'Hold'); $('c-chargeT').textContent = 'Charge: ' + (settings.chargeToggle ? 'Toggle' : 'Hold'); $('c-autoLC').textContent = 'Auto L-cancel: ' + (settings.autoLCancel ? 'On' : 'Off');   // M3-A11Y-04d
+}
+
+// slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
+// M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js
 const NO_KEYS = Object.fromEntries(BIND_ACTIONS.concat(Object.keys(KEYMAP_1P)).map(a => [a, []]));   // M3-ENG-01: a third or fourth person has a pad only
 function sampleP1Input(p, slot = 0, seat = null) {   // seat = the controls of this slot in a line-up (seatsOf)
   if (cinema.on) { p.input = cinemaInput(p); return; }   // M3-REP-01: a replay moves everybody
@@ -406,7 +423,7 @@ function controlPlayer(p, inp) {
 
 
   // Crouch (for crouch cancel): grounded, holding down, not moving or attacking
-  p.crouching = p.onGround && inp.down && !attacking && !p.pending && !p.shielding && Math.abs(p.vx) < 1.5;
+  p.crouching = p.onGround && inp.down && !attacking && !p.pending && !p.shielding && Math.abs(p.vx) < Math.max(1.5, (p.s.crawl || 0) + 0.1);   // M2-FTR-SLICK: a crawl faster than 1.5 is still a crawl
   if (p.crouchT > 0 && !p.crouching) p.standT = STANDUP_FRAMES;   // M1-MOV-05a: released this update
   p.crouchT = p.crouching ? (p.crouchT || 0) + 1 : 0;
 

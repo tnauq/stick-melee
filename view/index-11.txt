@@ -238,6 +238,7 @@ function cpuThink(c, t) {
     if (M.da && ad <= 200) { cpuStick(inp, dir, 0); const pk = runs(c) ? cpuPick(c, t, ['dashatk']) : null; if (pk) { cpuPress(c, inp, 'dashatk', dir); M.da = false; } }
     if (M.bk > 0) { M.bk--; if (!c.onGround) M.bk = 0; else if (c.facing === dir) cpuStick(inp, -dir * 0.5, 0); else if (c.jumpsquat === 0) { inp.jump = inp.jumpPressed = true; M.bk = 0; } }   // M2-CPU-PUFF: turns its back first, then hops in for a back air
     else if (KC.hop && c.onGround && ad > 70 && ad < 220 && cpuRand(c) < KC.hop) { if (KC.back && c.facing === dir && cpuRand(c) < KC.back) M.bk = 14; else { inp.jump = inp.jumpPressed = true; M.jumpHold = 0; } }   // M2-CPU: a fighter that lives in the air short-hops more
+    if (KC.wd && cpuLevelNum() >= 7 && c.onGround && t.onGround && c.jumpsquat === 0 && !M.wdo && ad > KC.wd.at[0] && ad < KC.wd.at[1] && Math.abs(t.y - c.y) < 60 && c.x + dir * 190 > stage.x && c.x + dir * 190 < stage.x + stage.w && cpuRand(c) < KC.wd.p) { M.wdo = -dir; M.wdJ = false; M.wdT = 0; }   // M2-CPU-SLICK: a kit that comes in with a wavedash (`wd: { p, at }`)
     if (cpuRand(c) < 0.018 && c.onGround && ad > 70 && ad < 220) {
       const full = cpuRand(c) >= 0.55; inp.jump = inp.jumpPressed = true; M.jumpHold = full ? c.s.jumpsquat + 2 : 0;
     }

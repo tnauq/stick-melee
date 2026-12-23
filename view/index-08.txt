@@ -86,7 +86,7 @@ function stepAction(p) {
       break;
     case 'runbrake':
       if (!p.onGround) { p.action = null; break; }
-      p.vx *= 0.71;   // skid residual polish (M1 residual)
+      p.vx *= p.s.traction ? 0.96 : 0.71;   // skid residual polish (M1 residual)
       if (a.t >= a.dur) p.action = null;
       // early cancel on jump/attack/special or strong stick
       if (p.input && (p.input.jump || p.input.attack || p.input.special || Math.abs(p.input.move || 0) > 0.65)) p.action = null;
@@ -112,7 +112,7 @@ function stepAction(p) {
       break;
     case 'grab': case 'dashgrab': {
       const isDash = a.type === 'dashgrab';
-      p.vx *= isDash ? 0.85 : 0.5;
+      p.vx *= isDash ? 0.85 : p.s.traction ? 0.92 : 0.5;
       const winLo = isDash ? 11 : 7, winHi = isDash ? 12 : 8, reach = (isDash ? 64 : 54) + (p.s.grabReach || 0);   // M2-FTR-BLADE: grabReach = extra reach of the kit
       if (a.t >= winLo && a.t <= winHi && !p.grabInfo) {
         const op = nearOf(p).find(q => !q.ledge && !isIntangible(q) && !(q.invincible > 0) && !(q.action && /^(grabbed|hold|pummel|throw)$/.test(q.action.type)) &&

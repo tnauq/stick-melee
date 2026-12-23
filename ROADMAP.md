@@ -1690,7 +1690,7 @@ spec: Weight 109. Fast fall, slow ground speed, short dash, high traction. Look:
 done when: the general list plus: the crushing punch KOs Stick at the ledge at ≤ 45%; dair angle is a spike (not cancellable in tests); recovery from 150 out and 100 below fails, from 100 out and 50 below succeeds.
 
 ### M2-FTR-SLICK Slick (low traction, misfire)
-status: TODO
+status: DONE ab91cf3 ([MANUAL] owner session 2026-12-23: src/fighters/slick.js, section 461; won at place b7 of Adventure, owner decision 42)
 area: fighter   deps: M0-DEF-04   size: XL
 why: The Luigi archetype: the longest wavedash, slippery movement, a random strong side-B, a strong close-range up-B.
 spec: Weight 100. The lowest traction (wavedash ≈ 2× Stick's), slow dash, floaty, high jump. Look: a tall thin figure with a cap brim on the head.
@@ -2087,7 +2087,7 @@ spec: Crushing punch only as an edge punish or on a shield-broken opponent (neve
 done when: the shared list plus: crushing punch lands ≥ 80% on shield-broken opponents.
 
 ### M2-CPU-SLICK Slick CPU
-status: TODO
+status: DONE ab91cf3 ([MANUAL] owner session 2026-12-23: section 461)
 area: cpu   deps: M2-FTR-SLICK   size: S
 spec: Wavedash approach at level ≥ 7 (Slick's long wavedash is its movement), up-B out of shield as a KO punish.
 done when: the shared list plus: up-B OoS sweet spot hits at level 9 ≥ 50% of attempts.
