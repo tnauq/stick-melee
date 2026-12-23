@@ -110,6 +110,56 @@ export const SPECIALS = {
     p.vx *= 0.9; if (!p.onGround) p.vy = Math.min(p.vy, 6); p.sp.tilt = f < 226 ? p.facing * -(Math.min(74, Math.max(0, f - 2) * 7) + Math.sin(f * 0.05) * 3) : p.sp.tilt * 0.8;
   }, onLand() { return true; } },
 
+  // ---- Ogre (M2-FTR-OGRE) ----
+  // A punch that takes a whole second. The stick held back in its first frames turns him around, which makes it harder still.
+  crush: { onFrame(p, f, m, S) {
+    if (f === 1) p.sp = { turned: 0 }; if (!p.sp) return; const x = p.input ? p.input.stickX || 0 : 0, h = p.hand || p;
+    if (f <= 9 && !p.sp.turned && x * p.facing < -0.5) { p.facing = -p.facing; p.sp.turned = 1; p.variant = 'back'; S.emit('sfx', 'twinkle'); }
+    if (f <= m.startup) { p.vx *= p.onGround ? 0.8 : 0.97; if (!p.onGround) p.vy = Math.min(p.vy, 2.4); if (f % 12 === 0) S.emit('fx', 'ring', h.x, h.y, { dur: 12, color: S.dark, r: 14 + f * 0.7 }); }
+    if (f === m.startup + 1) { p.vx = p.facing * (p.onGround ? 8 : 10); S.emit('fx', 'streak', p.x + p.facing * 30, p.y - 20, { dur: 12, color: S.dark, dir: p.facing }); S.emit('fx', 'ring', p.x + p.facing * 46, p.y - 18, { dur: 16, color: S.dark, r: 74 }); S.emit('shake', 6); S.emit('sfx', 'boom'); }
+  }, onLand() { return true; } },
+  // A rush with an open hand. Whoever it takes hold of is lifted and slammed; in the air the two of them go down together, and the ground does the rest.
+  choke: { onFrame(p, f, m, S) {
+    if (p.variant === 'got' || p.variant === 'fall') {
+      if (f === 1) { p.variant = p.onGround ? 'got' : 'fall'; p.fastFalling = false; S.carry(p, 32, -4); } if (!p.sp) return;
+      if (p.variant === 'fall') { p.vx = p.facing * 2.5; p.vy = f < 6 ? -2 : 15; p.noGrav = true; S.carry(p, 32, -2 + Math.min(8, f)); if (f === 12) p.attackFrame--; if (f > 5) S.emit('fx', 'vstreak', p.x + p.facing * 16, p.y - 40, { dur: 6, color: S.dark }); if (p.grabInfo && --p.grabInfo.timer <= 0) { S.letGo(p); S.endAttack(p); p.vy = -6; } return; }
+      p.vx = 0; if (!p.onGround) { S.letGo(p); S.endAttack(p); return; }
+      const k = Math.min(1, f / 7); S.carry(p, f < m.startup - 1 ? 32 : 40, f < m.startup - 1 ? -2 - 20 * k : 4);
+      if (f === m.startup + 1) { S.emit('fx', 'shock', p.x + p.facing * 40, p.y + 40, { dur: 18, color: S.dark, r: 80 }); S.emit('shake', 7); S.letGo(p, m); }
+      return;
+    }
+    if (f === 1) p.fastFalling = false;
+    if (f <= m.startup) { p.vx *= 0.75; if (!p.onGround) { p.vy = Math.min(p.vy, 1.4); p.noGrav = true; } return; }
+    if (f <= m.startup + m.active) { p.vx = p.facing * m.selfVel; if (!p.onGround) { p.vy = 0; p.noGrav = true; } S.emit('fx', 'streak', p.x - p.facing * 12, p.y - 16, { dur: 9, color: S.dark, dir: p.facing }); }
+    else if (f === m.startup + m.active + 1) p.vx = p.facing * 5;
+  }, onLand(p, m, S) {
+    if (p.variant !== 'fall' || !p.grabInfo) return true;
+    const b = Object.assign({}, m, m.fall, { dmg: Math.round(m.fall.dmg * p.s.power) }); S.carry(p, 38, 4); S.emit('fx', 'shock', p.x + p.facing * 30, p.y + 40, { dur: 20, color: S.dark, r: 110 }); S.emit('shake', 9); S.emit('sfx', 'boom');
+    S.letGo(p, b); S.endAttack(p); S.startAction(p, 'landing', { dur: m.landingLag + 10 }); return true;
+  }, onEnd(p, S) { if (p.grabInfo) S.letGo(p); } },
+  // A slow climb with both arms up. Whoever it touches is held and shocked three times, then thrown off: Ogre hops up from it and may act again.
+  climb: { onFrame(p, f, m, S) {
+    if (p.variant === 'got') {
+      if (f > m.startup + 1 || !p.grabInfo) return; p.vx = 0; p.vy = 0; p.noGrav = true; p.onGround = false; S.carry(p, 26, -8 + Math.sin(f * 1.7) * 3);
+      if (f === 6 || f === 11 || f === 16) { S.squeeze(p, 2, true); S.emit('fx', 'ring', p.x + p.facing * 22, p.y - 16, { dur: 9, color: S.dark, r: 34 }); }
+      if (f === m.startup + 1) { S.letGo(p, m); p.vy = -13; p.vx = -p.facing * 3; p.fastFalling = false; }
+      return;
+    }
+    if (f <= m.startup) { p.vx *= 0.8; if (!p.onGround) p.vy = Math.min(p.vy, 1.5); }
+    if (f === m.startup + 1) { p.vy = -m.rise; p.vx = (p.input ? p.input.stickX || 0 : 0) * 4.2; p.onGround = false; p.fastFalling = false; }
+    if (f > m.startup && f <= m.startup + m.active) S.emit('particles', p.x, p.y + 26, 2, 0, S.darkPal);
+  }, onEnd(p, S) { if (p.grabInfo) S.letGo(p); } },
+  // Along the ground a sliding boot; from the air (variant `air`) a steep dive that ends in the floor.
+  divekick: { onStart(p) { p.variant = p.onGround ? null : 'air'; p.fastFalling = false; }, onFrame(p, f, m, S) {
+    const on = f > m.startup && f <= m.startup + m.active;
+    if (p.variant !== 'air') { if (on) { p.vx = p.facing * m.selfVel * (p.onGround ? 1 : 0.6); S.emit('fx', 'streak', p.x - p.facing * 10, p.y + 16, { dur: 8, color: S.dark, dir: p.facing }); } else p.vx *= 0.84; return; }
+    if (f <= m.startup) { p.vx *= 0.85; p.vy = f <= 4 ? -3.4 : Math.min(p.vy, 0.6); return; }
+    if (on) { p.vx = p.facing * 7; p.vy = 15; p.noGrav = true; if (f % 2) S.emit('particles', p.x - p.facing * 10, p.y - 10, 1, 0, S.darkPal); }
+  }, onLand(p, m, S) {
+    if (p.variant !== 'air') return true; if (p.attackFrame <= m.startup) { p.variant = null; return true; }   // touched down before the dive: the sliding boot
+    S.emit('fx', 'shock', p.x + p.facing * 20, p.y + 40, { dur: 16, color: S.dark, r: 80 }); S.emit('shake', 5); S.emit('sfx', 'land', p.fighter); S.endAttack(p); S.startAction(p, 'landing', { dur: m.landingLag }); return true;
+  } },
+
   // ---- items (M2-ITM-09) ----
   slingshot: { onFrame(p, f, m, S) { if (f === m.startup + 1) S.fireSling(p, m.shot); } },
 

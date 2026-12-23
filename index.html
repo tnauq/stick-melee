@@ -709,7 +709,7 @@ function legTarget(p) {
     return fk(p.vy < 0 ? AIR_LEGS.jump : AIR_LEGS.fall);
   }
   // Grounded: plant both feet on the floor (y = 40 below the hip, raised by the hip drop).
-  let st = GROUND_STANCE.idle, drop = 0, nearLift = 0, farLift = 0, nearX, farX;
+  let st = p.s.stand || GROUND_STANCE.idle, drop = st.drop, nearLift = 0, farLift = 0, nearX, farX;   // M2-FTR-OGRE: a kit's own way of standing (`stand`)
   const atkStance = p.attackFrame > 0 && GROUND_STANCE[(ownMove(p) || {}).stance || p.attackType];   // M2-FTR-BRICK: a kit move may stand like another one
   if (atkStance) {
     st = atkStance; drop = st.drop;
@@ -1034,6 +1034,7 @@ function drawBody(p) {
   if (isIntangible(p) || (p.invincible > 0 && !star)) ctx.globalAlpha = 0.45 + 0.2 * Math.sin(t * 0.9);
   if (wire) ; else if (look === 'scarf') { ribbonDraw(ctx, FL.a, 9, cl.scarf, cl.scarfShade, F.ink, silhouette); ribbonDraw(ctx, FL.b, 7.5, cl.scarf, cl.scarfShade, F.ink, silhouette); }
   else if (look === 'cape') { ribbonDraw(ctx, FL.a, 26, cl.cape, cl.capeShade, F.ink, silhouette); }
+  else if (look === 'horns') { ribbonDraw(ctx, FL.a, 17, cl.hide, cl.hideShade, F.ink, silhouette); }
   else if (look === 'ball') { ribbonDraw(ctx, FL.a, 4.6, cl.band, cl.bandShade, F.ink, silhouette); }
   else if (look === 'round') { ribbonDraw(ctx, FL.a, 5.6, cl.band, cl.bandShade, F.ink, silhouette); ribbonDraw(ctx, FL.b, 5, cl.band, cl.bandShade, F.ink, silhouette); }
   if (BB) ctx.translate(p.x + shakeX, BB.y - p.s.ball.y); else ctx.translate(p.x + shakeX, p.y + leg.drop);
@@ -1120,12 +1121,35 @@ function hitTest(a, b, type) {
   return hitCircle(a, b, type) >= 0;
 }
 function targetOK(atk, op) { return !atk.targets || atk.targets === 'all' || (atk.targets === 'ground') === !!op.onGround; }
+function outOfBounds(p) { const bz = blastZone(); return p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right; }
+function fallOut(p) {   // over a blast line: a stock is gone
+  koEffects(p); dropOverride(p); items = items.filter(it => it.holder !== p.id);   // M2-ITM-00b: a KO loses the held item
+  if (gameMode !== 'training' && !solo) {
+    if (rules.mode !== 'time' || suddenDeathOn) p.stocks--; creditKO(p);   // M3-STAT-01a
+    p.staleQueue = [];
+  }
+  p.hp = 0;
+  if (solo) { creditKO(p); p.staleQueue = []; SOLO_MODES[solo.key].ko(solo.S, soloApi, p); } else if (p.stocks > 0 || gameMode === 'training') {
+    respawn(p);
+  } else if (lineup) leaveMatch(p);
+}
 function commandGrab(p, op) {
-  endShield(op); op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.helpless = false; op.fastFalling = false;
-  p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) };
+  if (op.grabInfo) releaseGrab(op, false); endShield(op); op.hitstun = 0; op.tumble = false; op.vx = 0; op.vy = 0; op.kbVx = 0; op.kbVy = 0; op.helpless = false; op.fastFalling = false;
+  p.grabInfo = { victim: op.id, timer: Math.round(76 + op.hp * 1.6) }; emit('sfx', 'grab');
+  if (((ownMove(p) || {}).variants || {}).got) { startAction(op, 'grabbed', { by: p.id }); op.facing = -p.facing; p.variant = 'got'; p.attackFrame = 1; p.hitLog = {}; return; }   // M2-FTR-OGRE: the move goes on with the victim in hand
   endAttack(p);
   startAction(p, 'hold'); startAction(op, 'grabbed', { by: p.id }); op.facing = -p.facing;
-  emit('sfx', 'grab');
+}
+// M2-FTR-OGRE: what a behaviour does with the victim in its user's hand. holdAt = where it hangs from now on (dx along the facing, dy down), squeeze = damage without a throw,
+// letGo = it flies (o = { dmg, bkb, kbg, angle, effect, electric }) or, without o, it is simply free. carried(p) = the victim of a move that goes on, null in an ordinary grab.
+function carried(p) { return p.grabInfo && p.attackFrame > 0 ? players[p.grabInfo.victim] : null; }
+function placeCarried(p) { const v = carried(p), at = p.sp && p.sp.at; if (v && at) { v.x = p.x + p.facing * at[0]; v.y = p.y + at[1]; v.vx = 0; v.vy = 0; v.onGround = false; } }
+function holdAt(p, dx, dy) { if (!p.sp) p.sp = {}; p.sp.at = [dx, dy]; placeCarried(p); }
+function squeeze(p, dmg, electric) { const v = carried(p); if (!v) return; const hp0 = v.hp; v.hp = Math.min(999, v.hp + dmg * rules.damage); creditHit(p, v, v.hp - hp0); v.zap = !!electric; v.hitstop = hitlagFrames(dmg); p.hitstop = hitlagFrames(dmg); emit('hudshake', v.id, 6); emit('particles', v.x, v.y - 20, 5, p.facing); emit('sfx', 'hit', dmg, true, electric ? 'zap' : undefined); }
+function letGo(p, o) {
+  const v = carried(p); if (!p.grabInfo) return; placeCarried(p); p.grabInfo = null; if (!v) return; if (v.action && v.action.type === 'grabbed') v.action = null;
+  if (!o) { startAction(v, 'airrelease'); v.vx = p.facing * 3; v.vy = -5; return; }
+  emit('sfx', 'throw'); applyHit(p, v, o.dmg, o.bkb, o.angle, o.kbg, { move: p.attackType, electric: !!o.electric, effect: o.effect }); if (players.length > 2) v.thrown = { by: p.id, dmg: o.dmg * 0.5, t: 10, hit: [] };
 }
 
 // Melee knockback: KB = ((((p/10 + p*d/20) * 200/(w+100) * 1.4) + 18) * kbg/100) + bkb
@@ -1550,7 +1574,7 @@ function pickVariant(p, type) {   // M2-FTR-STICK: an angled tilt / smash: the s
   return y < 0 ? (V.up ? 'up' : null) : V.down ? 'down' : null;
 }
 function specialOf(p) { const m = ownMove(p); return SPECIALS[(m && m.special) || SPECIAL_DEFAULT[p.attackType]] || null; }   // M2-ENG-02 (exact name): the behaviour of p's current move (src/sim/specials.js)
-const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, pink: '#ff4fd8' };   // what a behaviour may call
+const simApi = { emit, spawnProjectile, startAction, endAttack, fireSling, carry: holdAt, squeeze, letGo, pink: '#ff4fd8', dark: '#9a5cff', darkPal: DARK_PAL };   // what a behaviour may call
 
 // Keyboard dash: double-tap left/right (Melee: smash the stick sideways).
 // Per-slot input edge state (slot 0 = P1, slot 1 = P2 in 2-player versus).
@@ -3310,10 +3334,10 @@ function simStep() {
       if (p.attackType === 'ftilt' && p.onGround && frame <= atk.startup) p.vx = p.facing * STEP_IN;
       // B-move effects (pink energy) so specials read differently from normals
       if (SPECIAL_MOVES.has(p.attackType) && p.hand) {
-        if (frame % 2 === 0 && frame <= atk.startup + atk.active) emit('particles', p.hand.x, p.hand.y, 1, 0, [SPECIAL_COLOR, '#ffd6f5']);
+        if (frame % 2 === 0 && frame <= atk.startup + atk.active) emit('particles', p.hand.x, p.hand.y, 1, 0, atk.effect === 'darkness' ? DARK_PAL : [SPECIAL_COLOR, '#ffd6f5']);
       }
       { const B = specialOf(p); if (B && B.onFrame) B.onFrame(p, frame, atk, simApi); }   // M2-ENG-02: what a special does (src/sim/specials.js)
-      if (frame > atk.startup && frame <= atk.startup + atk.active) {
+      if (p.attackType && frame > atk.startup && frame <= atk.startup + atk.active) {   // a behaviour may have ended the move
         if (p.attackType === 'ftilt' && p.onGround) p.vx = p.facing * STEP_IN;           // directional attack steps in for reach
         if (p.attackType === 'fsmash' && p.onGround && p.stepIn) p.vx = p.facing * STEP_IN * 0.7;
         const shift = heavyShift(p, atk), grp = (atk.rehit || []).filter(f => frame >= f + shift).length;
@@ -3321,7 +3345,7 @@ function simStep() {
       }
       p.hbPrev = { type: p.attackType, frame: frame, list: activeHitboxes(p).map(h => ({ x: h.x, y: h.y, k: h.k })) };
       if (atk.turnOn && frame === atk.turnOn) p.facing = -p.facing;
-      p.attackFrame++;
+      if (p.attackType) p.attackFrame++;
       if (p.attackFrame > total) {
         if ((atk.helpless === undefined ? p.attackType === 'uspecial' : atk.helpless) && !p.onGround) p.helpless = true;
         endAttack(p);
@@ -3430,20 +3454,10 @@ function simStep() {
     }
     });
 
-    const bz = blastZone();
-    if (p.y > bz.bottom || p.y < bz.top || p.x < bz.left || p.x > bz.right) {
-      koEffects(p); dropOverride(p); items = items.filter(it => it.holder !== p.id);   // M2-ITM-00b: a KO loses the held item
-      if (gameMode !== 'training' && !solo) {
-        if (rules.mode !== 'time' || suddenDeathOn) p.stocks--; creditKO(p);   // M3-STAT-01a
-        p.staleQueue = [];
-      }
-      p.hp = 0;
-      if (solo) { creditKO(p); p.staleQueue = []; SOLO_MODES[solo.key].ko(solo.S, soloApi, p); } else if (p.stocks > 0 || gameMode === 'training') {
-        respawn(p);
-      } else if (lineup) leaveMatch(p);
-    }
+    if (!carried(p) && outOfBounds(p)) fallOut(p);
     updateLegs(p);
   });
+  players.forEach(p => { const v = carried(p); if (!v) return; placeCarried(p); if (outOfBounds(p)) { p.grabInfo = null; v.action = null; endAttack(p); fallOut(p); fallOut(v); } });   // M2-FTR-OGRE: whoever he takes over the edge goes down with him, in the same update
 
   stepProjectiles();   // M2-ENG-03a: after every player has stepped, before the hit pass
   stepItems();   // M2-ITM-00a: after the projectiles, before the hit pass
@@ -3596,7 +3610,7 @@ function stepFlair(list) {
   list.forEach(p => {
     if (p.stocks > 0 && p.attackFrame > 0 && p.attackType && matchState === 'playing') { const m = atkData(p), S = flairOf(p); if (p.attackFrame === m.startup + 2 && !(p.hitstop > 0) && S.swung !== p.attackType + matchFrames && !m.special) { S.swung = p.attackType + matchFrames; SFX.swing(p.fighter, m.dmg >= 13, voiceOf(p.fighter).hit); } }   // M3-AUD-01
     if (p.stocks <= 0 || !p.arm || !p.leg) return; const F = flairOf(p), h = p.s.scale ? bodyCapsule(Object.assign({}, p, { s: Object.assign({}, p.s, { scale: 0 }) })) : hurtCapsule(p), th = bodyPose(p).tilt * Math.PI / 180, look = p.s.look, f = p.facing, v = Math.hypot(p.vx, p.vy), k = Math.hypot(p.kbVx || 0, p.kbVy || 0), air = !p.onGround;
-    if (look !== 'square' && look !== 'bolt') { const back = look === 'scarf' ? [-3, 15] : look === 'cape' ? [-5, 21] : look === 'ball' ? [-2, -21] : [-13, -7], x = h.x2 + (back[0] * Math.cos(th) * f - back[1] * Math.sin(th)), y = h.y2 + back[0] * f * Math.sin(th) + back[1] * Math.cos(th), o = { n: look === 'scarf' ? 9 : 7, len: look === 'scarf' ? 7.5 : look === 'cape' ? 8.4 : 6, dir: f, wind: scenery.wind, t: p.animT }; ribbonStep(F.a, x, y, o); ribbonStep(F.b, x, y + 2, Object.assign({}, o, { n: o.n - 2, t: o.t + 31 })); }
+    if (look !== 'square' && look !== 'bolt') { const back = look === 'scarf' ? [-3, 15] : look === 'cape' ? [-5, 21] : look === 'horns' ? [-8, 44] : look === 'ball' ? [-2, -21] : [-13, -7], x = h.x2 + (back[0] * Math.cos(th) * f - back[1] * Math.sin(th)), y = h.y2 + back[0] * f * Math.sin(th) + back[1] * Math.cos(th), o = { n: look === 'scarf' ? 9 : 7, len: look === 'scarf' ? 7.5 : look === 'cape' ? 8.4 : 6, dir: f, wind: scenery.wind, t: p.animT }; ribbonStep(F.a, x, y, o); ribbonStep(F.b, x, y + 2, Object.assign({}, o, { n: o.n - 2, t: o.t + 31 })); }
     const fast = !p.hitstop && (k > 11 || (look === 'scarf' ? v > 8.5 : v > 12.5) || (p.attackFrame > 0 && (p.attackType === 'sspecial' || p.attackType === 'uspecial')));
     if (fast) { const b = bodyPose(p); F.ghosts.push({ x: p.x, y: p.y, drop: p.leg.drop, tilt: b.tilt, headY: b.headY, facing: f, nA: armJoints(p.arm.nS, p.arm.nE), fA: armJoints(p.arm.fS, p.arm.fE), nL: legJoints(p.leg.nH, p.leg.nK), fL: legJoints(p.leg.fH, p.leg.fK) }); if (F.ghosts.length > 7) F.ghosts.shift(); } else F.ghosts.shift();
     if (lowQuality()) return; const rnd = fxRandom;
