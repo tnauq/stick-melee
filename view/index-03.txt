@@ -11,7 +11,8 @@ function updateArms(p) {
   if (!p.arm) p.arm = { nS: tg.nS, nE: tg.nE, fS: tg.fS, fE: tg.fE };
   for (const key of ['nS', 'nE', 'fS', 'fE']) p.arm[key] += (tg[key] - p.arm[key]) * k;
   p.arm.nE = clampE(p.arm.nE); p.arm.fE = clampE(p.arm.fE);
-  if (p.s.weapon) { const q = kitPose(p) || (p.action && p.action.type === 'taunt' ? poseAt(p.action.poses || actionData(p, 'taunt').poses, p.action.t) : null), w = q && q.w !== undefined ? q.w : p.s.weapon.rest || 0; p.wa = p.wa === undefined ? w : p.wa + (w - p.wa) * k; }   // M2-ENG-09: the weapon's angle off the forearm, eased like the arm
+  if (p.s.weapon) { const q = kitPose(p) || (p.action && p.action.type === 'taunt' ? poseAt(p.action.poses || actionData(p, 'taunt').poses, p.action.t) : null), H = p.s.weapon.hold, w = q && q.w !== undefined ? q.w : (H && H[p.crouching ? 'crouch' : p.shielding ? 'shield' : p.onGround ? '' : 'air']) || p.s.weapon.rest || 0; if (p.s.weapon.slide) { const g = q && q.g !== undefined ? q.g : p.s.weapon.grip; p.wg = p.wg === undefined ? g : p.wg + (g - p.wg) * k; if (Math.abs(w - p.wa) > 180) p.wa += 360 * Math.round((w - p.wa) / 360); }   // M2-FTR-LANCER: a pole slides through the hands; whole turns of it are forgotten
+    p.wa = p.wa === undefined ? w : p.wa + (w - p.wa) * k; }   // M2-ENG-09: the weapon's angle off the forearm, eased like the arm
 }
 
 // Joint positions in facing-local space relative to the shoulder.
@@ -202,9 +203,10 @@ function handWorld(p) {
 // M2-ENG-09: the held weapon in the world, from its butt (x0, y0) to its tip (x1, y1); kit.weapon = { len, grip (where the hand holds it, 0 = the butt), rest, style }.
 function weaponAngle(p) { const arm = p.arm || { nS: 15, nE: 30 }, j = armJoints(arm.nS, arm.nE), b = p.s && p.s.ball; return (b ? Math.atan2(j.hx, j.hy) : Math.atan2(j.hx - j.ex, j.hy - j.ey)) + (p.wa || 0) * Math.PI / 180; }   // (exact name): along the forearm (a round fighter: along the arm), plus the pose's turn
 function weaponLen(p) { const m = p.attackFrame > 0 ? ownMove(p) : null; return p.s.weapon.len * ((m && m.len) || 1); }   // M2-ITM-05: a move may lengthen the weapon (`len`)
+function weaponGrip(p) { const W = p.s.weapon; return W.slide && p.wg !== undefined ? p.wg : W.grip || 0; }   // (exact name) where on the weapon the near hand is, 0 = its back end
 function weaponLine(p) {   // (exact name)
   const W = p.s && p.s.weapon; if (!W) return null;
-  const H = handWorld(p), a = weaponAngle(p), th = bodyPose(p).tilt * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), lx = Math.sin(a) * p.facing, ly = Math.cos(a), dx = lx * c - ly * s, dy = lx * s + ly * c, L = weaponLen(p) * (p.s.scale || 1), g = W.grip || 0;
+  const H = handWorld(p), a = weaponAngle(p), th = bodyPose(p).tilt * Math.PI / 180, c = Math.cos(th), s = Math.sin(th), lx = Math.sin(a) * p.facing, ly = Math.cos(a), dx = lx * c - ly * s, dy = lx * s + ly * c, L = weaponLen(p) * (p.s.scale || 1), g = weaponGrip(p);
   return { x0: H.x - dx * g * L, y0: H.y - dy * g * L, x1: H.x + dx * (1 - g) * L, y1: H.y + dy * (1 - g) * L };
 }
 function weaponAt(p, k) { const L = weaponLine(p); return L ? { x: L.x0 + (L.x1 - L.x0) * k, y: L.y0 + (L.y1 - L.y0) * k } : handWorld(p); }

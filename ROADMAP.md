@@ -1704,7 +1704,7 @@ spec: Weight 100. The lowest traction (wavedash ≈ 2× Stick's), slow dash, flo
 done when: the general list plus: wavedash distance ≥ 1.8× Stick's; misfire rate 1/8 ± 2% over 2000 seeded trials; the up-B sweet spot frame does ≥ 20 damage and the sour hit 1.
 
 ### M2-FTR-LANCER Lancer (staff, disjoint, counter)
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE 895b529 (section 465, golden frame data, course cleared in 10.55 s)
 area: fighter   deps: M2-ENG-09, M2-FTR-BLADE   size: XL
 why: A second weapon fighter with a different shape (a long staff held in the middle, with hitboxes on both ends): it differs from Blade by having its sweet spot at the **base** (Roy style), and spinning both-end attacks.
 spec: Weight 95. Fast fall, high traction. Look: a staff of length 90 held across the body.
@@ -2094,7 +2094,7 @@ spec: Wavedash approach at level ≥ 7 (Slick's long wavedash is its movement), 
 done when: the shared list plus: up-B OoS sweet spot hits at level 9 ≥ 50% of attempts.
 
 ### M2-CPU-LANCER Lancer CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: DONE 895b529 (every special in the 10-minute soak, recovers 36 of 36)
 area: cpu   deps: M2-FTR-LANCER   size: S
 spec: Close-range pressure to land base sweet spots, counter on reads, pole vault recovery toward the ledge.
 done when: the shared list plus: ≥ 40% of hits are sweet spots at level 9.

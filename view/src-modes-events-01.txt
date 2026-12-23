@@ -1,13 +1,17 @@
 import { OVERRIDES } from '../sim/kit.js';
+import { STAGES } from '../data/stages.js';
+import { course } from './targets.js';
 // Event matches (ROADMAP M3-MODE-06): a fixed set-up with a goal and a way to fail. Interface: see src/modes/solo.js; every event is one of SOLO_MODES under the key ev<number>.
 //   f: the fighter (none = your choice); foes / mates: slots { f, lv, metal, giant, guard (stands and shields), wire (an outline that hits hard; with thin: a light one) }; stage; stocks (yours), foeStocks; time in seconds; hp / foeHp = your / their damage at the start
 //   goal: 'ko' (all foes out, inside the time if there is one) | 'survive' (until the time is up; the damage you took is the score) | 'points' (more KOs minus falls than anybody else when time is up)
-//         | 'shields' (break n shields); only = the moves of yours that hurt; tiny, hazards, lava (how many times faster it rises), rain: { every, kinds } = items that fall; ice = nobody has a grip; nines = every sign of Glitch says 9; needs = the fighter who has to be open first; mate: the ally may not lose a stock (free: it may)
+//         | 'top' (stand on the last platform of the stage before the time is up) | 'shields' (break n shields); only = the moves of yours that hurt; tiny, hazards, lava (how many times faster it rises), rain: { every, kinds } = items that fall; ice = nobody has a grip; nines = every sign of Glitch says 9; needs = the fighter who has to be open first; mate: the ally may not lose a stock (free: it may)
 // Tiers of five: the next five open when the five before them are done.
 OVERRIDES.metal = { mul: { weight: 2 } };
+// The Spire (event Vault the Gap): soft platforms straight up; two of the steps are more than two jumps high.
+STAGES.spire = Object.assign(course('The Spire', 380, [-190, 570, 0, 1440], [], [{ dx: 40, dy: 190, w: 110 }, { dx: 240, dy: 380, w: 110 }, { dx: -30, dy: 780, w: 120 }, { dx: 220, dy: 970, w: 110 }, { dx: 110, dy: 1370, w: 140 }], []), { spawns: [-120, 60, 140, 0], respawns: [-60, 60, 0, 0] });
 const AERIALS = ['nair', 'fair', 'bair', 'uair', 'dair'], TIER = 5, time = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
 export const event = (name, words, o) => ({
-  name, words, event: true, f: o.f || null, needs: o.needs || null, ice: !!o.ice, nines: !!o.nines, hazards: !!o.hazards, plates: 1 + (o.mates || []).length + o.foes.length, more: 'low', show: v => (o.goal === 'survive' ? v + '% taken' : o.goal === 'points' ? (50 - v > 0 ? '+' : '') + (50 - v) + ' points' : time(v)), stage: () => o.stage || 'battlefield',
+  name, words, event: true, f: o.f || null, needs: o.needs || null, ice: !!o.ice, nines: !!o.nines, hazards: !!o.hazards, view: o.view || null, bubble: true, plates: 1 + (o.mates || []).length + o.foes.length, more: 'low', show: v => (o.goal === 'survive' ? v + '% taken' : o.goal === 'points' ? (50 - v > 0 ? '+' : '') + (50 - v) + ' points' : time(v)), stage: () => o.stage || 'battlefield',
   slots: (f, alt) => { const team = o.goal === 'points' ? -1 : 0; return [{ f: o.f || f, alt: o.f && o.f !== f ? 0 : alt, cpu: false, team }, ...(o.mates || []).map(q => Object.assign({ team }, q)), ...o.foes.map(q => Object.assign({ team: team < 0 ? -1 : 1 }, q))]; },
   hurts: o.only ? (a, move) => a.id !== 0 || o.only.includes(move) : null,
   dress(G, p) { const q = G.slot(p); if (q.metal) { G.add(p, { id: 'event', use: 'metal', until: 'stock' }); p.color = '#c3cbe0'; } if (q.wire) G.add(p, { id: 'event', use: q.thin ? 'wire' : 'cruel', until: 'stock' }); if (q.giant) G.add(p, { id: 'size', use: 'size:big', until: 'stock' }); if (o.tiny) G.add(p, { id: 'size', use: 'size:small', until: 'stock' }); },
@@ -17,6 +21,7 @@ export const event = (name, words, o) => ({
     if (o.goal === 'shields') for (const p of foes) { const b = !!(p.action && p.action.type === 'shieldbreak'); if (b && !p.wasBroken) S.n++; p.wasBroken = b; }
     if (me.stocks <= 0 || S.fail) S.done = { score: null, lost: true }; else if (o.goal === 'shields') { if (S.n >= o.n) S.done = { score: G.matchFrames }; else if (end) S.done = { score: null, lost: true }; }
     else if (o.goal === 'points') { if (end) S.done = foes.every(p => sum(p) < sum(me)) ? { score: Math.max(0, 50 - sum(me)) } : { score: null, lost: true }; }
+    else if (o.goal === 'top') { if (me.onGround && me.onPlat === G.platforms.length - 1) S.done = { score: G.matchFrames }; else if (end) S.done = { score: null, lost: true }; }
     else if (o.goal === 'survive') { if (end) S.done = { score: Math.round(me.stats.taken) }; } else if (foes.every(p => p.stocks <= 0)) S.done = { score: G.matchFrames }; else if (end) S.done = { score: null, lost: true };
   },
   ko(S, G, p) { const mate = p.id > 0 && p.id <= (o.mates || []).length; if (mate && !o.free) S.fail = true; if (!(o.goal === 'survive' && p.id > 0)) p.stocks--; if (p.stocks > 0) { G.back(p); this.dress(G, p); } else G.leave(p); },
@@ -45,6 +50,9 @@ export const EVENTS = [
   event('Sky High', 'Two who take their time coming down, on islands that do not wait', { needs: 'slick', foes: [cpu('puff', 6), cpu('slick', 6)], stage: 'isles', hazards: true, stocks: 3 }),
   event('Echoes', 'Echo, Stick and the same again: the most points in two minutes', { f: 'echo', needs: 'echo', foes: [cpu('stick', 6), cpu('echo', 6), cpu('stick', 6)], goal: 'points', time: 120 }),
   event('Glitch in the System', 'Every sign says nine, his too, and nothing else works', { f: 'glitch', needs: 'glitch', foes: [cpu('glitch', 5)], stage: 'fd', only: ['sspecial'], nines: true, stocks: 2, foeStocks: 2 }),
+  event('Sword Dance', 'Your own reflection, and somebody with a longer blade', { f: 'blade', needs: 'lancer', foes: [cpu('blade', 6), cpu('lancer', 6)], stage: 'fd', stocks: 3 }),
+  event('Vault the Gap', 'Stand on the highest platform within 25 seconds', { f: 'lancer', needs: 'lancer', foes: [cpu('zip', 3), cpu('stick', 3)], stage: 'spire', goal: 'top', time: 25, stocks: 2, view: (S, G) => { const p = G.players[0]; return { x: 800 + (p.x - 800) * 0.4, y: p.y - 70, h: 720, w: 760, k: 0.13 }; } }),
+  event('Counter Culture', 'Nothing works but what you turn back on Zip', { f: 'lancer', needs: 'lancer', foes: [cpu('zip', 6)], stage: 'fd', only: ['dspecial'], stocks: 3 }),
 ];
 export function eventDone(i, records) { return Object.keys(records['ev' + (i + 1)] || {}).length > 0; }   // records = saveData.solo
 export function eventOpen(i, records) { const t = Math.floor(i / TIER); for (let k = (t - 1) * TIER; k < t * TIER; k++) if (k >= 0 && !eventDone(k, records)) return false; return true; }
