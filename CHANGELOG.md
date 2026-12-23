@@ -1,3 +1,10 @@
+## 2026-12-23T03:00:00-06:00 [MANUAL] Glitch, the last secret of Adventure+ (Claude, asked for by the owner)
+- M2-FTR-GLITCH: a flat figure made of squares that never finished loading: it jumps from picture to picture, two colours peel off it, and it hits with things from a desktop: a big cursor, pop-ups, brackets, a folder, a loading bar, a caps lock key. Error (a sign with a number from 1 to 9: 1 hurts him, 7 heals him, 8 freezes, 9 is the end), Dead pixels (squares in an arc), Arrow key (throws him up and leaves him free to act, once per trip off the ground), Buffer (swallows three shots, lets them out at once), a fan that lifts without hurting.
+- He waits behind The Author in Adventure+; the Target Test with nine fighters is the second way to him. Six outfits, three victory poses, a voice, an ending, his own Target Test course.
+- M2-CPU-GLITCH: holds the box out against shots, uses the sign at arm's length.
+- The engine: `snap` (poses without anything in between), `prop` (a thing drawn where a move hits), `noLCancel`, `oncePerAir`, a circle that keeps what it swallows (`store`), wind that lifts (`S.gust`).
+- Section 462 is new; 75 (golden table), 399, 402, 456 and 460 follow.
+
 ## 2026-12-23T02:30:00-06:00 [MANUAL] Slick, the first fighter to be won in Adventure (Claude, asked for by the owner)
 - M2-FTR-SLICK: a tall skater with a cap, curls and roller skates and no grip at all: he rolls on after everything he does, his wavedash is the longest of all, he crawls and floats. Spark ball (slow, bounces once), Missile (hold to charge; one in eight goes off twice as hard as planned), Jump punch (25 % on its first frame, nose to nose, hardly anything after), Spin (tap B to rise). His taunt hurts, a little.
 - He waits at a new place on the second page of the map; whoever beats him there can play him. Six outfits, three victory poses, a voice, an ending, his own Target Test course.
