@@ -1,3 +1,9 @@
+## 2026-12-23T07:00:00-06:00 [MANUAL] Golem: a heap of rock who carries people off (Claude, at the owner's request)
+- M2-FTR-GOLEM: broad shoulders with moss on them, a very small head with a sprout on it, fists like boulders. Forward throw lifts the opponent over his head: he walks and jumps with it and throws in any direction, or takes it over the edge with him. Neutral B winds up a punch that keeps (the cracks in his fist light up), side B hammers whoever stands into the floor, up B whirls far to the side, down B shakes the ground as often as B is pressed.
+- He is won on the first page of Adventure ("Between a rock", under Lost luggage). M2-CPU-GOLEM: his CPU carries people to the nearer side, winds the punch up when nobody is near and keeps it with the shield.
+- M3-MODE-06: two more events, 25 now: Lullaby (Puff against three Golems), Heavy Cargo (carry Stick along the train).
+- For kits: a throw can go on as a move, a hurtbox can be wider, a circle can be for people on the ground or in the air only, looks can live in files of their own (`src/render/golem.js`, `src/render/ink.js`).
+
 ## 2026-12-23T07:10:00-06:00 [MANUAL] CPU is a fully mechanical Olmec head (Claude, at the owner's request)
 - M3-BOSS-02: new model after the owner's picture: `src/render/olmec.js`, a 3D head written as code (steel plates with seams, heavy brows, a broad nose, thick lips, glowing eyes that follow you, gears, a jaw with a furnace behind it) that stands in the scene of the Mainframe under the same lamps. The stage is dark steel and red light now, so he starts as a part of its wall.
 - All green text is gone: the typed lines and the tagline of the entrance, the letters on his forehead, the 1 and 0 he threw, the error and loading windows. Green is only the coolant.

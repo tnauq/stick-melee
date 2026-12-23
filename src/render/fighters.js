@@ -1,18 +1,19 @@
 // The fighters' drawing: inked, tapered limbs over the same joints the sim uses (hitboxes come from the joints, so nothing here moves one).
-// Each look has its own silhouette: Stick = spiky mullet and headband, Brick = flat-top, spiked shoulder pad and slab fists, Zip = visor, fin and scarf, Volt = a jagged bolt of hair, a mask and lightning seams, Blade = swept fringe, circlet, collar and cape, Puff = a tied balloon with a sash, mittens and boots, Ogre = two horns, tusks, a mane, a hide over the shoulders and heavy boots, Echo = combed back hair, a round mirror on the forehead and a long coat, Slick = a cap with a long brim over a cloud of curls, a shirt tied around the hips and roller skates, Lancer = a helmet with a tall plume, a breastplate over a skirt of strips and a pole held in both hands.
+// Each look has its own silhouette: Stick = spiky mullet and headband, Brick = flat-top, spiked shoulder pad and slab fists, Zip = visor, fin and scarf, Volt = a jagged bolt of hair, a mask and lightning seams, Blade = swept fringe, circlet, collar and cape, Puff = a tied balloon with a sash, mittens and boots, Ogre = two horns, tusks, a mane, a hide over the shoulders and heavy boots, Echo = combed back hair, a round mirror on the forehead and a long coat, Slick = a cap with a long brim over a cloud of curls, a shirt tied around the hips and roller skates, Lancer = a helmet with a tall plume, a breastplate over a skirt of strips and a pole held in both hands; Golem (golem.js) = boulders with moss on the shoulders and a tiny head.
 // Everything is drawn in the fighter's own frame (facing right, hips at 0, 0); the caller sets position, lean and facing.
 // F = { look, head (radius), headY, shoulderY, nArm, fArm { ex, ey, hx, hy }, nLeg, fLeg { kx, ky, fx, fy }, col, far, dark, ink, rim, rimX, rimY, mood, t, cl (accessory colours, clothOf), sil (one flat colour), grow }
 import { ballEnd } from '../sim/kit.js';
 import { drawPixel, drawPixelHead } from './glitch.js';
-export const INK = '#0b0e22', CLOTH = { band: '#fff3d6', bandShade: '#d9b88c', scarf: '#ffd23f', scarfShade: '#d08a1e', steel: '#c9d2e8', steelShade: '#77809f', volt: '#f6ff7a', voltShade: '#a9b51f', cape: '#7a4de0', capeShade: '#4a2a9c', gold: '#ffcf5a', goldShade: '#b97f1e', hide: '#9a6238', hideShade: '#5f3a1f', horn: '#f6ead0', hornShade: '#bfa374', coat: '#f1f4ff', coatShade: '#a7b1d6', cap: '#ff7a45', capShade: '#b8431f', plume: '#35d07f', plumeShade: '#168049' };
+import { drawRock, drawRockHead } from './golem.js';
+import { fiSil, fiLimb, fiPoly, fiInked, fiPart, fiEyes, fiMouth } from './ink.js';
+export const INK = '#0b0e22', CLOTH = { band: '#fff3d6', bandShade: '#d9b88c', scarf: '#ffd23f', scarfShade: '#d08a1e', steel: '#c9d2e8', steelShade: '#77809f', volt: '#f6ff7a', voltShade: '#a9b51f', cape: '#7a4de0', capeShade: '#4a2a9c', gold: '#ffcf5a', goldShade: '#b97f1e', hide: '#9a6238', hideShade: '#5f3a1f', horn: '#f6ead0', hornShade: '#bfa374', coat: '#f1f4ff', coatShade: '#a7b1d6', cap: '#ff7a45', capShade: '#b8431f', plume: '#35d07f', plumeShade: '#168049', moss: '#86dd52', mossShade: '#3f8f33' };
+const LOOKS = { pixel: [drawPixel, drawPixelHead], rock: [drawRock, drawRockHead] };   // looks drawn in files of their own: the whole figure, the head
 // Accessory colours: CLOTH, or an alternate outfit's one colour on whatever the look wears (band, scarf, cape, steel ...).
 const mix = (hex, f) => '#' + [1, 3, 5].map(i => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * f)).toString(16).padStart(2, '0')).join(''), outfits = {};
 export function clothOf(c) {
   if (!c) return CLOTH; if (outfits[c]) return outfits[c]; const d = mix(c, 0.66), o = outfits[c] = Object.assign({}, CLOTH);
-  for (const k of ['band', 'scarf', 'steel', 'volt', 'cape', 'hide', 'coat', 'cap', 'plume']) { o[k] = c; o[k + 'Shade'] = d; } return o;
+  for (const k of ['band', 'scarf', 'steel', 'volt', 'cape', 'hide', 'coat', 'cap', 'plume', 'moss']) { o[k] = c; o[k + 'Shade'] = d; } return o;
 }
-// One flat colour; F.grow = how far it reaches past the drawing (the player's outline around an alternate outfit).
-function fiSil(c, F) { c.fillStyle = F.sil; c.fill(); if (F.grow) { c.strokeStyle = F.sil; c.lineWidth = F.grow * 2; c.stroke(); } }
 const FI = {
   round:  { arm: [5.4, 4.4, 5], leg: [7, 5.4, 5], chest: 7.2, waist: 4.4, fist: 5, foot: 9.5 },
   square: { arm: [9.5, 8, 9.5], leg: [10.5, 8.6, 10], chest: 12.5, waist: 8.6, fist: 8, foot: 13 },
@@ -25,19 +26,6 @@ const FI = {
   skate:  { arm: [4.6, 3.6, 4.2], leg: [6.4, 4.6, 4], chest: 6.4, waist: 3.8, fist: 4.6, foot: 12.5 },
   scarf:  { arm: [4, 3.2, 3.6], leg: [5.8, 4, 3], chest: 5.6, waist: 3.2, fist: 3.8, foot: 10.5 },
 };
-// A limb through 3 points with its own width at each: one path of 3 circles and 2 tapered bars, all wound the same way.
-function fiLimb(c, p, w, dx = 0, dy = 0) {
-  c.beginPath();
-  for (let i = 0; i < p.length; i++) { const r = w[i] / 2, x = p[i][0] + dx, y = p[i][1] + dy; c.moveTo(x + r, y); c.arc(x, y, r, 0, Math.PI * 2);
-    if (i) { const a = p[i - 1], X = a[0] + dx, Y = a[1] + dy, l = Math.hypot(x - X, y - Y) || 1, nx = -(y - Y) / l, ny = (x - X) / l, q = w[i - 1] / 2; c.moveTo(X + nx * q, Y + ny * q); c.lineTo(X - nx * q, Y - ny * q); c.lineTo(x - nx * r, y - ny * r); c.lineTo(x + nx * r, y + ny * r); c.closePath(); } }
-}
-function fiPoly(c, pts) { c.beginPath(); pts.forEach((p, i) => i ? c.lineTo(p[0], p[1]) : c.moveTo(p[0], p[1])); c.closePath(); }
-// Ink line first, then the flat colour, then the lit side as a thinner copy pushed towards the light.
-function fiInked(c, F, path, fill, lit, w = 3) {
-  path(0, 0, 1); if (F.sil) { fiSil(c, F); return; }
-  c.strokeStyle = F.ink; c.lineWidth = w; c.stroke(); c.fillStyle = fill; c.fill(); if (lit) { path(F.rimX * 0.9, F.rimY * 0.9, 0.56); c.fillStyle = lit; c.fill(); }
-}
-function fiPart(c, F, pts, fill, w = 3) { fiPoly(c, pts); if (F.sil) { fiSil(c, F); return; } c.strokeStyle = F.ink; c.lineWidth = w; c.stroke(); c.fillStyle = fill; c.fill(); }   // a flat inked piece that belongs to the outline
 function fiZig(c, F, a, b, w, n = 5) {   // a lightning seam from a to b
   if (F.sil) return; const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; c.beginPath();
   for (let i = 0; i <= n; i++) { const k = i / n, z = i === 0 || i === n ? 0 : (i % 2 ? w : -w); c.lineTo(a[0] + (b[0] - a[0]) * k + nx * z, a[1] + (b[1] - a[1]) * k + ny * z); }
@@ -86,22 +74,6 @@ function fiLeg(c, F, S, j, col, lit) {
   fiInked(c, F, (x, y, k) => fiPoly(c, F.look === 'square' ? [[-L * 0.42 * k, -h * 0.75 * k], [L * 0.3 * k, -h * 0.75 * k], [toe * k, -h * 0.1 * k], [toe * k, h * 0.35 * k], [-L * 0.42 * k, h * 0.35 * k]] : [[-L * 0.34 * k, -h * 0.6 * k], [L * 0.14 * k, -h * 0.72 * k], [toe * k, h * 0.2 * k], [toe * 0.9 * k, h * 0.42 * k], [-L * 0.36 * k, h * 0.42 * k]]), F.dark, F.look === 'round' ? F.cl.bandShade : F.look === 'square' || F.look === 'plume' ? F.cl.steelShade : F.look === 'bolt' ? F.cl.volt : F.cl.scarf);
   c.restore();
 }
-function fiEyes(c, F, x, y, s) {   // two slanted eyes in a 3/4 view; the mood sets lids, brows and pupils
-  const m = F.mood, hurt = m === 'hurt' || m === 'out', wide = m === 'fierce' ? 1.12 : m === 'charge' ? 0.62 : m === 'calm' ? 0.94 : 1;
-  for (const [ex, k] of [[x - 4.7 * s, 0.94], [x + 4.4 * s, 1]]) {
-    if (m === 'blink') { c.strokeStyle = F.ink; c.lineWidth = 2 * s; c.beginPath(); c.moveTo(ex - 3 * s, y + 1); c.lineTo(ex + 3 * s, y + 1); c.stroke(); continue; }
-    if (hurt) { c.strokeStyle = '#fff'; c.lineWidth = 4.6 * s; const d = ex < x ? 1 : -1, z = () => { c.beginPath(); c.moveTo(ex - 3 * s * d, y - 3.4 * s); c.lineTo(ex + 2.6 * s * d, y); c.lineTo(ex - 3 * s * d, y + 3.4 * s); c.stroke(); }; c.strokeStyle = F.ink; z(); c.lineWidth = 2 * s; c.strokeStyle = '#fff'; z(); continue; }
-    const h = 5.4 * wide * s, w = 3.7 * k * s, tilt = ex < x ? 1 : -1; fiPoly(c, [[ex - w, y - h * (tilt > 0 ? 0.92 : 0.3)], [ex + w, y - h * (tilt > 0 ? 0.3 : 0.92)], [ex + w * 0.86, y + h * 0.72], [ex - w * 0.86, y + h * 0.72]]);
-    c.lineWidth = 1.8 * s; c.strokeStyle = F.ink; c.stroke(); c.fillStyle = '#fff'; c.fill(); c.fillStyle = F.ink; c.beginPath(); c.ellipse(ex + 0.9 * s, y + 0.5 * s, 1.55 * s, 2.5 * wide * s, 0, 0, Math.PI * 2); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(ex + 1.5 * s, y - 0.8 * s, 0.75 * s, 0, Math.PI * 2); c.fill();
-  }
-  if (!hurt) { const b = m === 'fierce' || m === 'charge' ? 3.4 : 1.5; c.strokeStyle = F.ink; c.lineWidth = 2.6 * s; c.lineCap = 'round'; c.beginPath(); c.moveTo(x - 9 * s, y - (6.6 + (m === 'calm' ? 0.4 : 0)) * s); c.lineTo(x - 1.4 * s, y - (6.6 - b) * s); c.moveTo(x + 1.2 * s, y - (6.6 - b) * s); c.lineTo(x + 8.6 * s, y - 6.8 * s); c.stroke(); }
-}
-function fiMouth(c, F, x, y, s) {
-  c.strokeStyle = F.ink; c.lineWidth = 1.8 * s;
-  if (F.mood === 'fierce') { fiPoly(c, [[x - 3.6 * s, y - 1.6 * s], [x + 4.4 * s, y - 2.2 * s], [x + 2.8 * s, y + 3 * s], [x - 2 * s, y + 2.8 * s]]); c.stroke(); c.fillStyle = '#7c1022'; c.fill(); c.fillStyle = '#fff'; c.fillRect(x - 2.8 * s, y - 1.9 * s, 6.2 * s, 1.5 * s); }
-  else if (F.mood === 'hurt' || F.mood === 'charge' || F.mood === 'out') { c.beginPath(); c.rect(x - 3.6 * s, y - 1.4 * s, 7.4 * s, 3 * s); c.stroke(); c.fillStyle = '#fff'; c.fill(); c.lineWidth = 0.9; c.beginPath(); for (const k of [-1.2, 1.2]) { c.moveTo(x + k * s, y - 1.4 * s); c.lineTo(x + k * s, y + 1.6 * s); } c.stroke(); }
-  else { c.beginPath(); c.moveTo(x - 2 * s, y + 0.8); c.lineTo(x + 3 * s, y); c.stroke(); }
-}
 // Puff's whole body: a balloon, knot on top, sash around the middle. R = its radius, sq = how flat a crouch presses it.
 function fiBall(c, F, R) {
   const sq = F.ball ? F.ball.sq : 1, s = R / 15, X = R * (2 - sq) ** 0.5, Y = R * sq; c.save();
@@ -116,7 +88,7 @@ function fiBall(c, F, R) {
   c.restore();
 }
 export function drawHead(c, F) {
-  if (F.look === 'pixel') { drawPixelHead(c, F); return; }
+  if (LOOKS[F.look]) { LOOKS[F.look][1](c, F); return; }
   if (F.look === 'ball') { c.save(); c.translate(0, F.headY); c.lineJoin = 'round'; fiBall(c, F, F.head); c.restore(); return; }
   const R = F.head, y = F.headY, s = R / 15, hair = F.dark, gl = F.hairLit; c.save(); c.translate(0, y); c.lineJoin = 'round';
   if (F.look === 'horns') {
@@ -207,7 +179,7 @@ function fiReach(F) {
   if (!best) return f; const { x, y, d } = best, a = (U * U - V * V + d * d) / (2 * d), h = Math.sqrt(Math.max(0, U * U - a * a)), px = -y / d, py = x / d, s = py > 0 ? 1 : -1; return { ex: x / d * a + px * h * s, ey: y / d * a + py * h * s, hx: x, hy: y };   // the elbow hangs down
 }
 export function drawFighter(c, F) {
-  if (F.look === 'pixel') { drawPixel(c, F); return; }   // Glitch: src/render/glitch.js
+  if (LOOKS[F.look]) { LOOKS[F.look][0](c, F, fiWeapon); return; }
   if (F.look === 'ball' && F.ball) { const S = FI.ball, lit = F.sil ? null : F.col, far = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; fiBallLimb(c, F, S, F.fLeg, 1, F.dark, far); fiStub(c, F, F.fArm, F.far, F.dark, false); fiBallLimb(c, F, S, F.nLeg, 1, F.far, lit); c.translate(0, F.headY); fiBall(c, F, F.ball.r); c.translate(0, -F.headY); if (F.weapon) { const e = ballEnd(F.ball, F.nArm.hx, F.nArm.hy, F.ball.arm); fiWeapon(c, F, [e.x, F.headY + e.y]); } fiStub(c, F, F.nArm, F.col, F.far, true); c.restore(); return; }
   if (F.weapon && F.weapon.two) F = Object.assign({}, F, { fArm: fiReach(F) });
   const S = FI[F.look] || FI.round, sy = F.shoulderY, lit = F.sil ? null : F.col, farLit = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';

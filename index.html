@@ -694,7 +694,7 @@ function isLowProfile(p) {
 }
 function bodyPose(p) {
   const t = poseClock(p);
-  let tilt = 0, headY = -50;
+  let tilt = 0, headY = -50, pivot = 0;
   const attacking = p.attackFrame > 0;
   const ap = actionPose(p);
   if (ap) {
@@ -707,7 +707,7 @@ function bodyPose(p) {
     const T = { jab: 4, ftilt: 8, utilt: 4, dtilt: 15, nair: 5, fair: 7, bair: -7, dair: 20, fsmash: 5, usmash: -18, uair: -15, dashatk: 10, dsmash: 10, nspecial: 8, sspecial: 6, uspecial: -10, dspecial: 18 };
     tilt = (T[p.attackType] || 6) * p.facing;   // lean is relative to facing
     const um = atkData(p);                      // per-fighter unique-move look (FIGHTERS[key].moves): lean / spin
-    if (um.lean !== undefined) tilt = um.lean * p.facing;
+    if (um.lean !== undefined) tilt = um.lean * p.facing; if (um.pivot) pivot = um.pivot; if (um.headY) headY = um.headY;   // M2-FTR-GOLEM: what a spinning move turns around, and how far the head is pulled in
     const kp = kitPose(p); if (kp && kp.lean !== undefined) tilt = kp.lean * p.facing;   // M2-ENG-02
     if (um.spin && p.attackFrame > um.startup) tilt = Math.min(1, (p.attackFrame - um.startup) / (um.active + 6)) * 360 * um.spin * p.facing;
     if (p.sp && p.sp.tilt !== undefined) tilt = p.sp.tilt;   // M2-ENG-02: a special may turn the whole body (world degrees)
@@ -718,7 +718,7 @@ function bodyPose(p) {
   else if (isCrouched(p)) { tilt = 14 * p.facing; headY = -40; }
   else if (Math.abs(p.vx) > 1.5) tilt = p.facing * 10;
   else headY = -50 + Math.sin(t * 0.093) * 1.5;
-  return { tilt, headY };
+  return { tilt, headY, pivot };
 }
 
 // Solve a 2-bone leg so the foot lands on (tx, ty) in facing-local space. Returns [H, K] in degrees.
@@ -786,7 +786,7 @@ function legTarget(p) {
   else if (isCrouched(p)) { st = GROUND_STANCE.crouch; drop = st.drop * Math.min(1, (p.crouchT || SQUAT_FRAMES) / SQUAT_FRAMES); }   // M1-MOV-05a: squat lowers over 3 frames
   else if (p.standT > 0 && Math.abs(p.vx) <= 0.5) { st = GROUND_STANCE.crouch; drop = st.drop * p.standT / (STANDUP_FRAMES + 1); }   // M1-MOV-05a: stand-up rises over 6 frames
   nearX = st.near; farX = st.far;
-  if (!p.attackFrame && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0 && !(p.moonT > 0)) {   // M1-ART-01b: the moonwalk keeps its stance (it slides backward faster than 1.5)
+  if ((!p.attackFrame || (ownMove(p) || {}).walks) && Math.abs(p.vx) > 1.5 && p.jumpsquat === 0 && !(p.moonT > 0)) {   // M1-ART-01b: the moonwalk keeps its stance (it slides backward faster than 1.5)
     // Run cycle: feet stride +/-22, the swinging foot lifts up to 12.
     const ph = t * 0.185;
     nearX = Math.sin(ph) * 22; farX = Math.sin(ph + Math.PI) * 22;
@@ -907,7 +907,7 @@ function bodyCapsule(p) {   // the capsule at normal size (feetWorld is sized al
   const bp = bodyPose(p), th = bp.tilt * Math.PI / 180, drop = p.leg ? p.leg.drop : 0;
   const ft = p.leg ? feetWorld(p) : [{ x: p.x, y: p.y + 40 }, { x: p.x, y: p.y + 40 }];
   const o = { x1: (ft[0].x + ft[1].x) / 2, y1: (ft[0].y + ft[1].y) / 2,
-           x2: p.x - bp.headY * Math.sin(th), y2: p.y + drop + bp.headY * Math.cos(th), r: 14 }; if (p.s && p.s.scale) o.feet = true; return o;
+           x2: p.x - bp.headY * Math.sin(th), y2: p.y + drop + bp.headY * Math.cos(th), r: (p.s && p.s.bodyR) || 14 }; if (p.s && p.s.scale) o.feet = true; return o;
 }
 function circleHitsCapsule(cx, cy, cr, c) {
   const dx = c.x2 - c.x1, dy = c.y2 - c.y1, L2 = dx * dx + dy * dy || 1;
@@ -1018,7 +1018,7 @@ function actionPose(p) {
       return { arms: go ? A(25, 0, 20, 0) : A(80, 45, 76, 45), stance: { near: 16, far: -14 }, drop: go ? 10 : 3, tilt: go ? 18 : 3 };
     }
     case 'grabbed': {
-      const w = Math.sin(t * 0.6) * 15;
+      const w = Math.sin(t * 0.6) * 15, by = players[a.by]; if (by && by.attackType === 'cargo') return { arms: A(20 + w, 30, -20 - w, 30), fk: [10 + w * 0.7, 24, -14 - w * 0.7, 24], drop: 0, tilt: -84 * p.facing };   // M2-FTR-GOLEM: flat on his hands
       return { arms: A(-30 + w, 30, -60 - w, 30), fk: [15 + w * 0.6, 30, -10 - w * 0.6, 25], drop: 0, tilt: 8 };
     }
     case 'ceiltech': return Object.assign({}, tuck, { drop: 2, pivot: 20, tilt: -360 * Math.min(1, a.t / 12) * p.facing });
@@ -1095,7 +1095,7 @@ function drawBody(p) {
   if (FL.star && !(p.invincible > 0)) FL.star = false; const star = FL.star && !white;
   const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
   const pal = palette(star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : bodyColor(p)), alt = altOf(p), cl = clothOf(alt.cloth), nA = armJoints(arm.nS, arm.nE), fA = armJoints(arm.fS, arm.fE), nL = legJoints(leg.nH, leg.nK), fL = legJoints(leg.fH, leg.fK);
-  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette };
+  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette, stored: p.stored ? Math.min(1, p.stored.n / (((p.s.moves || {}).nspecial || {}).turns || 3)) : 0 };
   const wire = !!slotOf(p).wire && matchState !== 'menu', figure = look === 'straw' ? drawStraw : wire && !silhouette ? (c, f) => drawWire(c, f, white ? '#ffffff' : WIRE_COL) : drawFighter;
   if (!silhouette && !lowQuality() && !wire) FL.ghosts.forEach((g, k) => { const n = FL.ghosts.length; if (k % 2) return; ctx.save(); ctx.globalAlpha = 0.07 + 0.26 * k / n; const gc = Math.cos(g.tilt * Math.PI / 180), gs = Math.sin(g.tilt * Math.PI / 180); ctx.transform(gc * g.facing, gs * g.facing, -gs, gc, g.x, g.y + g.drop); (look === 'straw' ? drawStraw : drawFighter)(ctx, Object.assign({}, F, { headY: BB ? headY : g.headY, shoulderY: g.headY + 28, nArm: g.nA, fArm: g.fA, nLeg: g.nL, fLeg: g.fL, weapon: null, sil: p.color })); ctx.restore(); });
   ctx.save();
@@ -1183,10 +1183,10 @@ function hitCircle(a, b, type) {
   const c = hurtCapsule(b);
   return activeHitboxes(a).findIndex(h => h.px !== undefined ? capsulesTouch(h.px, h.py, h.x, h.y, h.r, c) : circleHitsCapsule(h.x, h.y, h.r, c));
 }
-function hitCircleList(list, b, type, low) {   // M1-EDGE-12: hitCircle on a snapshot list of circles
+function hitCircleList(list, b, type, low, own) {   // M1-EDGE-12: hitCircle on a snapshot list of circles; own = the circles' data: one with `targets` ('ground' / 'air') lets the others pass on (M2-FTR-GOLEM)
   if (type === 'fsmash' && isLowProfile(b) && !low) return -1;
   const c = hurtCapsule(b);
-  return list.findIndex(h => h.px !== undefined ? capsulesTouch(h.px, h.py, h.x, h.y, h.r, c) : circleHitsCapsule(h.x, h.y, h.r, c));
+  return list.findIndex((h, i) => (!own || !own[i] || targetOK(own[i], b)) && (h.px !== undefined ? capsulesTouch(h.px, h.py, h.x, h.y, h.r, c) : circleHitsCapsule(h.x, h.y, h.r, c)));
 }
 function hitTest(a, b, type) {
   return hitCircle(a, b, type) >= 0;
@@ -2315,6 +2315,7 @@ function stepAction(p) {
         if (a.kind === 'bthrow') off = a.t < 4 ? 30 - a.t * 15 : -30;
         if (a.kind === 'uthrow') { off = 10; oy = -Math.min(a.t, 6) * 8; }
         if (a.kind === 'dthrow') { off = 26; oy = 10; }
+        if (a.t === T.release && T.into) { p.action = null; startAttack(p, T.into); g.timer = Math.round(((ownMove(p) || {}).hold || 100) + v.hp * 1.1); break; }   // M2-FTR-GOLEM: this throw goes on as a move with the victim in hand
         if (a.t === T.release) {
           v.x = p.x + p.facing * off; v.y = p.y + oy;
           p.grabInfo = null; v.action = null;
@@ -3006,6 +3007,16 @@ function cpuItem(c, t, M, inp) {   // (exact name) M2-ITM-18: what a CPU of leve
   const dx = o.x - c.x, touch = (ITEM_KINDS[o.type] || {}).touch; if (Math.abs(dx) > (touch ? 8 : 22)) { cpuStick(inp, Math.sign(dx) * (Math.abs(dx) > 90 ? 1 : 0.5), 0); return true; }
   if (!touch && o.state === 'ground' && M.frames % 5 === 0) inp.attackPressed = true; return true;
 }
+function cpuBusy(c, t, inp, stage) {   // M2-CPU-GOLEM (exact name): what a CPU does while a long move of its kit runs (`busy: true`): cargo, a punch being wound up, slaps on the floor
+  const dx = t.x - c.x, ad = Math.abs(dx), dy = t.y - c.y, dir = Math.sign(dx) || c.facing, lv = cpuLevelNum(), type = c.attackType;
+  if (type === 'cargo' && !c.variant) {   // to the nearer side, and off
+    const s = c.x < stage.x + stage.w / 2 ? -1 : 1, edge = s < 0 ? stage.x : stage.x + stage.w, left = c.grabInfo ? c.grabInfo.timer : 0; cpuStick(inp, s, 0);
+    if (c.attackFrame > 13 && ((edge - c.x) * s < 46 || left < 34 || cpuRand(c) < 0.05 - 0.004 * lv)) inp.attackPressed = true;
+  } else if (type === 'nspecial' && c.s.moves.nspecial.turns && !c.variant) {
+    const n = c.stored ? c.stored.n : 0, near = ad < 190 && Math.abs(dy) < 150 && t.stocks > 0 && !(t.action && STUCK.includes(t.action.type));
+    if (n >= 3 && ad > 26 && ad < 104 && c.facing === dir && dy > -64 && dy < 40 && cpuRand(c) < 0.03 * lv) inp.specialPressed = true; else if (near && cpuRand(c) < 0.012 * lv) inp.shield = inp.shieldPressed = true;
+  } else if (type === 'dspecial' && (c.s.moves.dspecial || {}).again && ad < 124 && dy > -70 && dy < 50 && cpuRand(c) < 0.03 * lv) inp.specialPressed = true;
+}
 function cpuMain(c) { return (STAGES[currentStage] || {}).isles ? cpuBody(c) : platforms[0]; }   // M2-STG-10 (exact name)
 function cpuBody(c) {   // M2-STG-07e (exact name): the solid body the CPU plays on: the nearest main, non-track platform by horizontal distance; platforms[0] on a one-body stage (ties keep the first)
   let best = platforms[0], bd = Infinity;
@@ -3231,7 +3242,8 @@ function cpuThink(c, t) {
       const dy = t.y - c.y; if (cpuLevelNum() < (q.lv || 1) || cpuLevelNum() > (q.to || 10) || (q.air !== undefined && q.air === c.onGround) || (q.at && (ad < q.at[0] || ad > q.at[1])) || (q.y ? dy < q.y[0] || dy > q.y[1] : Math.abs(dy) > 50) || (q.hp && (t.hp < q.hp[0] || t.hp > q.hp[1])) || (q.face && c.facing !== dir)) continue;
       if (q.room && (c.x + dir * q.room < stage.x || c.x + dir * q.room > stage.x + stage.w)) continue;
       if (q.full && !(c.stored && c.stored.n >= 3)) continue;   // M2-CPU-GLITCH: only with a full box
-      if (q.foe === 'shot' ? !projectiles.some(o => o.owner !== c.id && o.reflectable && Math.sign(c.x - o.x) === Math.sign(o.vx) && Math.abs(c.x - o.x) < Math.abs(o.vx) * 5 + 40 && Math.abs(o.y - c.y + 10) < 60) : q.foe === 'startup' ? !(M.rd && t.attackFrame > 0 && t.attackFrame <= atkData(t).startup - 3) : q.foe === 'shield' ? !(view && view.shielding) : q.foe === 'jab' ? !(view && /jab/.test(view.attackType || '')) : q.foe === 'sure' ? !cpuPick(c, t, [{ n: 'nspecial', s: 'sspecial', u: 'uspecial', d: 'dspecial' }[q.s]]) : q.foe === 'ground' ? !t.onGround : q.foe === 'stuck' ? !(t.action && STUCK.includes(t.action.type) && t.action.dur - t.action.t > (q.need || 12)) : false) continue;
+      if (q.store) { const n = c.stored ? c.stored.n : 0; if (n < q.store[0] || n > q.store[1]) continue; }   // M2-CPU-GOLEM: only with so much of a charge stored
+      if (q.foe === 'shot' ? !projectiles.some(o => o.owner !== c.id && o.reflectable && Math.sign(c.x - o.x) === Math.sign(o.vx) && Math.abs(c.x - o.x) < Math.abs(o.vx) * 5 + 40 && Math.abs(o.y - c.y + 10) < 60) : q.foe === 'startup' ? !(M.rd && t.attackFrame > 0 && t.attackFrame <= atkData(t).startup - 3) : q.foe === 'shield' ? !(view && view.shielding) : q.foe === 'jab' ? !(view && /jab/.test(view.attackType || '')) : q.foe === 'sure' ? !cpuPick(c, t, [{ n: 'nspecial', s: 'sspecial', u: 'uspecial', d: 'dspecial' }[q.s] + (q.va ? ':' + q.va : '')]) : q.foe === 'ground' ? !t.onGround : q.foe === 'stuck' ? !(t.action && STUCK.includes(t.action.type) && t.action.dur - t.action.t > (q.need || 12)) : false) continue;
       if (cpuRand(c) >= (q.foe === 'startup' ? 1 : q.foe === 'shot' ? q.p * cpuLevelNum() : q.p * cpuLv().aggro)) continue;
       if (q.hop && c.onGround) { M.q = { s: q.s, d: dir, t: 0 }; break; }
       if (q.mv) cpuPress(c, inp, q.mv, dir); else cpuB(inp, q.s, dir); if (q.hold) { M.holdB = q.hold[0] + Math.floor(cpuRand(c) * (q.hold[1] - q.hold[0])); inp.specialHeld = M.holdB > 0; } break;
@@ -3250,6 +3262,7 @@ function cpuThink(c, t) {
     const m = atkData(c), nx = m.next; if (nx && nx[1] && c.sp && !c.sp.b && c.attackFrame >= nx[0] && c.attackFrame <= nx[1]) { if (cpuRand(c) < 0.03 * cpuLevelNum()) cpuB(inp, t.hp > 70 && cpuRand(c) < 0.6 ? 'u' : 'n', 0); }
     else if (/^jab2?$/.test(c.attackType) && c.attackFrame > m.startup + m.active && cpuRand(c) < 0.04 * cpuLevelNum()) inp.attackPressed = true;
   }
+  if (cpuEnabled && !dummy && c.attackFrame > 0 && c.s.cpu && c.s.cpu.busy) cpuBusy(c, t, inp, stage);   // M2-CPU-GOLEM: a move that asks for more input while it runs
   if (cpuEnabled && !dummy && c.attackFrame > 0 && c.attackAir && !c.onGround) {   // M1-CPU-04a: one L-cancel dice per aerial; one shield press when the feet will reach a platform top within about 4 updates
     if (M.lcFor !== c.attackType) { M.lcFor = c.attackType; M.lcGo = cpuLevelNum() >= 7 && cpuRand(c) < CPU_LCANCEL[cpuLevelNum() - 1]; }
     const fall = c.vy + c.kbVy, feet = c.y + 40;
@@ -3629,7 +3642,7 @@ function simStep() {
     const s = p.hitSnap; p.hitSnap = null; if (!s || (p.action && p.action.type === 'grabbed')) return;
     players.forEach(op => {
       if (op !== p && op.stocks > 0 && mayHit(p.id, op) && !isIntangible(op) && !(op.action && op.action.type === 'grabbed')) {
-        const ci = hitCircleList(s.list, op, s.type, s.low);
+        const ci = hitCircleList(s.list, op, s.type, s.low, s.hbs);
         if (ci < 0) return;
         const key = s.grp + ':' + op.id;
         if (p.hitLog && p.hitLog[key]) return;
