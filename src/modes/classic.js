@@ -55,7 +55,7 @@ export function classicMatch(T) {   // the stage the tour has reached, as a solo
     hud(S, G) { if (q.kind !== 'targets') return M.hud.call(M, S, G); return [tourTime(TOUR_TARGETS_TIME - G.matchFrames), S.left + (S.left === 1 ? ' target left' : ' targets left')]; },
   });
 }
-SOLO_MODES.classic = { name: 'Classic', words: 'Eleven stages on one set of stocks, and whoever draws you at the end', plates: 1, more: 'high', show: v => v.toLocaleString('en-US') + ' points', rows: () => [], tour: true };
+SOLO_MODES.classic = { name: 'Classic', words: 'Eleven stages, one set of stocks, and a boss', plates: 1, more: 'high', show: v => v.toLocaleString('en-US') + ' points', rows: () => [], tour: true };
 
 // ---- the points ----
 // w = { kind, won, s (seconds), given, taken, falls (stocks lost), sds, peak, combo, comboDmg, shield (updates), moves: { type: times }, broken (targets), mate (your company is still there), snap (seconds until the pencil's tip went) }
