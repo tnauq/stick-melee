@@ -312,3 +312,27 @@ Chest: swallows people and does what they do. A swallowed neutral B goes with a 
 | Side B | Skeleton key | side + B | 16-20 | 21-26 | 56 | - |
 | Up B | Treasure fall | up + B | 6-9 x2 | 7-72 | 80 | - |
 | Down B | Shut | down + B | - | - | 75 | - |
+
+## Twins
+Two of them: everything happens twice. The second one does everything six updates later and only near the first. Lose her and the stock goes on without her. While he holds somebody she is free: A for his knee is A for her too.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Paper cut | A | 4 | 5-7 | 16 | - |
+| Jab 2 | Paper cut | A, A | 4 | 5-7 | 20 | - |
+| Forward tilt | Snip | forward + A | 9 | 8-11 | 27 | - |
+| Up tilt | Over the top | up + A | 7 | 6-13 | 26 | - |
+| Down tilt | Hem | down + A | 5 | 7-9 | 22 | - |
+| Dash attack | Running cut | A while dashing | 8 | 9-13 | 35 | - |
+| Forward smash | Big snip | hold A / flick forward + A | 12-14 | 14-17 | 47 | - |
+| Up smash | Crescent | up, hold A | 10-13 | 12-17 | 41 | - |
+| Down smash | Both sides | down, hold A | 10-12 x2 | 7-16 | 40 | - |
+| Neutral air | Windmill | A in the air | 5-8 | 6-23 | 35 | 15 |
+| Forward air | Overhead | forward + A | 11 | 14-18 | 38 | 20 |
+| Back air | Behind the back | back + A | 10 | 8-12 | 28 | 16 |
+| Up air | Point up | up + A | 8 | 7-15 | 28 | 14 |
+| Down air | Paperweight | down + A | 7 | 10-35 | 49 | 22 |
+| Neutral B | Paper plane | B | - | - | 36 | - |
+| Side B | Round dance | side + B | 3-5 x6 | 9-44 | 60 | - |
+| Up B | Unfold | up + B | 6 | 13-56 | 64 | - |
+| Down B | Paste | down + B | 4 | 12-16 | 41 | - |

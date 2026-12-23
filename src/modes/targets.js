@@ -65,6 +65,10 @@ STAGES.targets_shade = course('Course: Shade', 300, [-500, 1080, -240, 640],
 STAGES.targets_mimic = course('Course: Mimic', 320, [-420, 1160, -360, 560],
   [block(480, 100, 60, 380), block(700, 100, 60, 380), block(480, -320, 280), block(960, 40, 140), block(-380, 160, 110)], [soft(90, 230, 110), soft(560, 330, 120), soft(-200, 380, 90)],
   [[250, 50], [145, 330], [620, -270], [620, -90], [620, 460], [1030, 110], [900, -60], [-330, 250], [-155, 470], [400, -60]]);
+// Twins: a climb for the chain and gaps for the round dance; what one of them misses the other may hit.
+STAGES.targets_twins = course('Course: Twins', 340, [-420, 1240, -200, 640],
+  [block(560, 0, 160), block(900, 90, 130, 260), block(-400, 40, 130)], [soft(110, 240, 120), soft(620, 300, 100), soft(-330, 330, 100)],
+  [[250, 50], [170, 340], [450, 90], [640, 60], [670, 420], [810, 40], [965, 200], [1130, 120], [-335, 130], [-280, 440]]);
 // Lancer: two pillars too high to jump, and targets on the slant of a vault.
 STAGES.targets_lancer = course('Course: Lancer', 300, [-170, 1210, -150, 640],
   [block(430, 170, 70, 330), block(700, 330, 70, 490), block(980, 110, 210)], [soft(60, 240, 110), soft(-160, 180, 90)],

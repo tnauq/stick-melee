@@ -1,3 +1,14 @@
+## 2026-12-23T09:45:00-06:00 [MANUAL] Fix: Mimic finishes swallowing with his own move (Claude)
+- M2-FTR-MIMIC: the copied neutral B took over in the middle of the swallowing, so its second half ran at once: a stray shot or blow, and with Puff inside a rollout without numbers that turned the victim's percentage into "NaN". `ownMove` now keeps a variant that only the own move has. Section 470 swallows every fighter and watches it.
+- Records on a phone: 16 fighters made the page taller than the screen; now one row of tiles (two on narrow phones) and two columns under Won and lost.
+
+## 2026-12-23T09:40:00-06:00 [MANUAL] Twins: one player, two bodies (Claude, at the owner's request)
+- M2-ENG-04: a fighter can have a second body. It does what the first one did 6 updates ago (Melee's delay) while it is near, waits with a press that finds it busy, and comes back on its own when it is cut off. It has its own percent (small, in the corner of the plate); losing it costs no stock, but it stays away until the next one.
+- M2-FTR-TWINS: two white paper dolls cut from one sheet, a folded hat and a bow, each with half a pair of scissors. Neutral B folds a paper plane each, side B is a round dance that carries further with both, up B throws her up and a paper chain unfolds that pulls him after her (alone it is a hop), down B is a splash of glue. Whom one of them holds the other may hit.
+- New rule Wobbling: allowed, or free after 4 knees; Competitive has the limit.
+- They are won on the second page of Adventure ("Cut from one sheet", under Two columns). M2-CPU-TWINS: their CPU waits for the one who is cut off; at level 9 it wobbles where the rule allows it, at level 10 he grabs while she swings.
+- M3-MODE-06: the last two events, 30 now: Better Together (neither of you may go down), The Final Test (all 16 fighters, two at a time).
+
 ## 2026-12-23T16:45:00-06:00 [REVIEW] verify run, reviewed 4fe10b5
 - Health: OK, tests 1182/1182 (+1 promoted check for M2-ENG-01af).
 - VERIFIED M2-ENG-01af (4b7b4f3): constants moved verbatim, TODO passed, promoted to check(), pass-order line dropped.
