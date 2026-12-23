@@ -1814,7 +1814,7 @@ function pinnedReach(fighter, type) {
   const hideSels = rules.filter(r => /display\s*:\s*none/.test(r.body)).flatMap(r => r.sels);
   // Every element the game hides with show(id, false) must be matched by a display:none selector.
   const ids = [...new Set([...m[1].matchAll(/show\('([\w-]+)'/g)].map(x => x[1]))];
-  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist', 'settings', 'replays', 'cup'].map(k => g.el(k).innerHTML).join(''); }) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
+  const made = tryVal(() => { const g = boot(1280, 720, { noStart: true }); return ['setup', 'stages', 'rules', 'itemlist', 'settings', 'replays', 'cup', 'solo', 'records'].map(k => g.el(k).innerHTML).join(''); }) || '';   // M3-UI-01: the versus screens' markup comes from src/ui/screens.js; an id may be built from a prefix ('s-o' + n)
   const miss = ids.filter(id => {
     const own = html.includes('id="' + id + '"') ? null : made.match(new RegExp('<(\\w+)[^>]*id="' + id + '[\\w-]*"')); if (own) return !hideSels.some(q => ['.overlay ' + own[1] + '.hidden', '#g-grid ' + own[1] + '.hidden', ...((own[0].match(/class="([^"]*)"/) || [, ''])[1].split(/\s+/).filter(c => c && c !== 'hidden').map(c => '.' + c + '.hidden'))].includes(q));
     const tag = (html.match(new RegExp('<(\\w+)[^>]*id="' + id + '"[^>]*>')) || [])[0] || '';
@@ -2767,8 +2767,8 @@ function throwDataOf(fighter, kind) {
       }
     }
   }
-  const allActive = Object.entries(dump).filter(([k, v]) => !/^volt\/nspecial|^blade\/dspecial/.test(k) && (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
-  check('M0-TEST-01: every reachable move x 4 fighters has active frames and a hitbox (frame-data dump; the dart throw of Volt hits with its projectile only)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
+  const allActive = Object.entries(dump).filter(([k, v]) => !/^(volt|echo)\/nspecial|^blade\/dspecial/.test(k) && (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
+  check('M0-TEST-01: every reachable move x 4 fighters has active frames and a hitbox (frame-data dump; the dart throw of Volt and the ping of Echo hit with their projectile only)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
   check('M0-TEST-01: executed frame data matches the golden table tests/framedata.json (regenerate with UPDATE_FRAMEDATA=1 only for an intended change, in the same review)',
     !!golden && diffs.length === 0, golden ? (diffs.length ? `${diffs.length} differences: ${diffs.slice(0, 6).join(' | ')}` : `${Object.keys(golden).length} entries, no unexpected difference`) + (expected.length ? `; ${expected.length} expected (FRAMEDATA_EXPECTED): ${expected.slice(0, 4).join(' | ')}` : '') : 'tests/framedata.json missing');
 }
@@ -10835,7 +10835,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-02', 'every fighter has a course of its own with ten targets, all in the open, apart from each other and inside the camera\'s box; its clear is on file', o => o.courses.length >= 6 && o.courses.every(c => /^\w+\/true\/10\/true\/true\/true\/10$/.test(c)) && o.clears.every(Boolean));
   ck('M3-MODE-02 (targets)', 'an attack or a shot breaks a target; the last one stops the clock and the best time is kept per fighter', o => o.play === '9,8,0,gameOver,true,true');
   ck('M3-MODE-02 (tough, fall)', 'Brick\'s three tough targets only give way to a hit of 12 or more; falling ends the run without a record', o => o.tough === '3,true,false,9' && o.fall === 'gameOver,,{}');
-  ck('M3-UI-03 (solo)', 'Solo on the title opens fighters and modes with the records of the marked fighter; a tap on a mode starts it; the courses stay out of the stage lists', o => o.lists === `false,${o.courses.length + 1}` && o.screen === `solo,true,true,${o.courses.length + 10}|Record: 123.4 m/No record yet|playing|blade|targets`);
+  ck('M3-UI-03 (solo)', 'Solo on the title opens fighters and modes with the records of the marked fighter; a tap on a mode starts it; the courses stay out of the stage lists (the secret fighter has a course, and no tile yet)', o => o.lists === `false,${o.courses.length + 1}` && o.screen === `solo,true,true,${o.courses.length + 9}|Record: 123.4 m/No record yet|playing|blade|targets`);
   ck('M3-UI (scroll)', 'letting go of a finger that has moved more than 14 px presses nothing', o => o.scroll === 'menu,playing');
 }
 
@@ -10963,7 +10963,7 @@ function hitsOf(f, mv, o = {}) {
     { const k = boot(1280, 720, { noStart: true, realKeys: true }), press = c => { k.key(c); k.key(c, false); }, S = () => k.opt("menuItems().filter(id => $(id).classList.contains('sel'))").join(); press('ArrowDown'); const a = S(); press('ArrowDown'); press('KeyS'); press('ArrowUp'); const b = S(); press('Enter'); const c = k.opt('screen'); press('Escape'); o.keys = [a, b, c, k.opt('screen'), S(), k.state()].join(); const q = boot(1280, 720, { noStart: true, realKeys: true }); q.key('Enter'); o.enter = q.state(); }
     // settings: one tab at a time; every row changes something that survives saving; the twins of the Keys screen agree with it
     g.tapBtn('m-settings'); const tabs = g.opt('SETTING_TABS.map(t => t[0])'), shown = () => tabs.filter(k => !hid('n-list-' + k)).join(); o.tabs = tabs.map(k => { g.tapBtn('n-tab-' + k); return shown() === k; }).every(Boolean);
-    const rows = g.opt('SETTING_TABS.flatMap(t => t[2].map(r => r[0]))'), save = () => JSON.stringify(g.opt('sanitizeSettings')(JSON.parse(JSON.stringify(g.settings)))), noop = ['m-controls', 'n-full', 'n-install', 'n-save', 'n-load', 'n-fresh'];
+    const rows = g.opt('SETTING_TABS.flatMap(t => t[2].map(r => r[0]))'), save = () => JSON.stringify(g.opt('sanitizeSettings')(JSON.parse(JSON.stringify(g.settings)))), noop = ['m-controls', 'n-full', 'n-install', 'n-save', 'n-load', 'n-open', 'n-fresh'];
     o.dead = rows.filter(id => !noop.includes(id)).filter(id => { const a = save(), t = T(id); g.tapBtn(id); const changed = save() !== a && T(id) !== t; for (let i = 0; i < 12 && save() !== a; i++) g.tapBtn(id); return !changed; }); o.empty = rows.filter(id => !T(id)); o.words = g.opt('SETTING_TABS.every(t => t[2].every(r => r[1].length > 10))');
     g.tapBtn('n-tab-comfort'); const was = T('n-shieldT'); g.tapBtn('n-shieldT'); o.twin = [T('n-shieldT') === T('c-shieldT'), T('n-shieldT') !== was, (T('n-shieldT') === 'Shield: Toggle') === g.settings.shieldToggle].join(); g.tapBtn('m-controls'); const inKeys = [scr(), hid('controls'), hid('settings')].join(); g.tapBtn('c-back'); o.keysBack = [inKeys, scr(), hid('controls')].join();
     { const old = globalThis.confirm; globalThis.confirm = () => true; try { g.tapBtn('n-fresh'); } finally { if (old) globalThis.confirm = old; else delete globalThis.confirm; } o.fresh = save() === JSON.stringify(g.opt('sanitizeSettings')({})) && T('n-shieldT') === 'Shield: Hold'; } g.tapBtn('n-back');
