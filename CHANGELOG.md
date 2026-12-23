@@ -1,3 +1,8 @@
+## 2026-12-23T04:00:00-06:00 [MANUAL] Five more events: The Big One, Slip Up, Sky High, Echoes, Glitch in the System (Claude)
+- M3-MODE-06: events 11, 12, 19, 26 and 27 of the plan, now that their fighters and their stage exist (Slick stands in for Mimic in Sky High). An event with somebody who has not been found yet stays shut.
+- An event can freeze the ground (`ice`) and make every sign of Glitch a nine (`nines`). The list of events fits upright phones with 20 of them.
+- Section 440 follows.
+
 ## 2026-12-23T03:30:00-06:00 [MANUAL] Floating Isles, a stage that leaves (Claude, asked for by the owner)
 - M2-STG-10: five sets of islands over a sea of clouds. With hazards on a set stays twenty seconds, then drifts off to the left while the next one comes in from the right; without them the first one stays. A house in a meadow, two halves in autumn, a ruin, three steps in blossom, a long field with lamps.
 - Won at a new place on the second page of Adventure. CPUs run for the edge and jump when the next island is near enough.

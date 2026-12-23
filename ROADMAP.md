@@ -2371,7 +2371,7 @@ spec: Wire-frame-style enemies (drawn as dotted outlines), weak (1-hit KO-able a
 done when: tests: 10-Man ends after 10 KOs; 3-Minute ends at 10,800 frames; at most 3 enemies at once; records saved.
 
 ### M3-MODE-06 Event Matches (30, one item each)
-status: TODO (framework DONE b626ee5 ([MANUAL] owner session 2026-12-22: src/modes/events.js, section 440; events 1, 2, 3, 4, 5, 16, 17, 18, 20, 22, 23, 24, 25, 28 and 29 DONE b626ee5; the other 15 wait for their fighters or stages) Earlier: TODO (framework), and each event below its own item
+status: TODO (framework DONE b626ee5 ([MANUAL] owner session 2026-12-22: src/modes/events.js, section 440; events 1, 2, 3, 4, 5, 16, 17, 18, 20, 22, 23, 24, 25, 28 and 29 DONE b626ee5; 11, 12, 19, 26 and 27 DONE in the owner session of 2026-12-23; the other 10 wait for their fighters) Earlier: TODO (framework), and each event below its own item
 area: mode   deps: M3-RULE-01, M3-ENG-01   size: L (framework)
 spec (framework): an event = a rule set + a fixed fighter/stage/opponents + a goal condition (KO n enemies, survive t seconds, protect an ally, hit a target, finish under t, without taking damage...) + an unlock (M3-UNL-01). Events unlock in tiers of 5 by clearing the previous tier. Best time/score per event saved.
 done when: framework tests: a dummy event with a "survive 5 s" goal clears; a failing condition ends it.
