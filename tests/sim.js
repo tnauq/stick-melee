@@ -2746,7 +2746,7 @@ function throwDataOf(fighter, kind) {
 {
   const GROUND = ['jab', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash'], AIR = ['nair', 'fair', 'bair', 'dair', 'uair'], SPECIAL = ['nspecial', 'sspecial', 'uspecial', 'dspecial'];
   const dump = {};
-  for (const fighter of ['stick', 'brick', 'zip', 'volt', 'blade', 'puff', 'ogre', 'echo']) {
+  for (const fighter of ['stick', 'brick', 'zip', 'volt', 'blade', 'puff', 'ogre', 'slick', 'echo']) {
     for (const m of GROUND) dump[`${fighter}/${m}/ground`] = frameDataOf(fighter, m);
     for (const m of ['fsmash', 'usmash', 'dsmash']) dump[`${fighter}/${m}/ground/charged`] = frameDataOf(fighter, m, { charge: true });
     for (const m of AIR) for (const heavy of [false, true]) dump[`${fighter}/${m}/air${heavy ? '/heavy' : ''}`] = frameDataOf(fighter, m, { air: true, heavy });
@@ -2767,8 +2767,8 @@ function throwDataOf(fighter, kind) {
       }
     }
   }
-  const allActive = Object.entries(dump).filter(([k, v]) => !/^(volt|echo)\/nspecial|^blade\/dspecial/.test(k) && (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
-  check('M0-TEST-01: every reachable move x 4 fighters has active frames and a hitbox (frame-data dump; the dart throw of Volt and the ping of Echo hit with their projectile only)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
+  const allActive = Object.entries(dump).filter(([k, v]) => !/^(volt|echo|slick)\/nspecial|^blade\/dspecial/.test(k) && (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
+  check('M0-TEST-01: every reachable move x 4 fighters has active frames and a hitbox (frame-data dump; the dart throw of Volt, the ping of Echo and the spark of Slick hit with their projectile only)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
   check('M0-TEST-01: executed frame data matches the golden table tests/framedata.json (regenerate with UPDATE_FRAMEDATA=1 only for an intended change, in the same review)',
     !!golden && diffs.length === 0, golden ? (diffs.length ? `${diffs.length} differences: ${diffs.slice(0, 6).join(' | ')}` : `${Object.keys(golden).length} entries, no unexpected difference`) + (expected.length ? `; ${expected.length} expected (FRAMEDATA_EXPECTED): ${expected.slice(0, 4).join(' | ')}` : '') : 'tests/framedata.json missing');
 }
@@ -10325,7 +10325,7 @@ function hitsOf(f, mv, o = {}) {
       sds += b.stats.sds; falls += b.stats.falls; }
     return { least: Math.min(...SP.filter(k => f !== 'ogre' || k !== 'nspecial').map(k => use[k] || 0)), missing: NORMALS.filter(k => !use[k]), sp: SP.map(k => use[k] || 0).join('/'), sds, falls, strong, fairs }; };
   const back = f => { let ok = 0; for (const stage of ['battlefield', 'fd']) for (const d of [20, 50, 90]) for (const dy of [40, 80, 120]) for (const j of f === 'puff' ? [2, 5] : [0, 1]) { const g = two(f, d + dy + j, stage), pl = g.platforms()[0], a = p(g, 0), v = p(g, 1); a.x = pl.x + pl.w - 60; Object.assign(v, { x: pl.x - d, y: pl.y + dy, vx: 0, vy: 2, kbVx: 0, kbVy: 0, jumps: j, onGround: false }); const st = v.stocks; for (let i = 0; i < 300; i++) { g.update(); if (v.stocks < st) break; if (v.onGround || v.ledge) { ok++; break; } } } return ok; };
-  const saved = seed, R = tryVal(() => Object.fromEntries(['stick', 'brick', 'zip', 'volt', 'blade', 'puff', 'ogre', 'echo'].map(f => [f, Object.assign(soak(f, f === 'zip' ? 20 : 10), { back: back(f) })])));
+  const saved = seed, R = tryVal(() => Object.fromEntries(['stick', 'brick', 'zip', 'volt', 'blade', 'puff', 'ogre', 'slick', 'echo'].map(f => [f, Object.assign(soak(f, f === 'zip' ? 20 : 10), { back: back(f) })])));
   check('M2-CPU (shared list): in a 10-minute level-9 soak against a level-9 Stick every fighter uses each special 5+ times and every normal at least once, self-destructs on under 2 % of its lost stocks (one allowed), and recovers from 33+ of 36 spots below the lip', !!R && Object.values(R).every(q => q.least >= 5 && q.missing.length === 0 && q.sds <= Math.max(1, q.falls * 0.02) && q.back >= 33), JSON.stringify(R));
   check('M2-CPU-ZIP / M2-CPU-BLADE: in the same soak (20 minutes for Zip) 30+ % of Zip\'s forward-air hits on an opponent above 70 % are the knee\'s sweet spot, and 40+ % of Blade\'s forward-air hits are the sword\'s tip', !!R && R.zip.fairs >= 5 && R.zip.strong >= 0.3 * R.zip.fairs && R.blade.fairs >= 10 && R.blade.strong >= 0.4 * R.blade.fairs, JSON.stringify(R && { zip: [R.zip.strong, R.zip.fairs], blade: [R.blade.strong, R.blade.fairs] }));
   // scripted situations at level 9
@@ -10835,7 +10835,7 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-02', 'every fighter has a course of its own with ten targets, all in the open, apart from each other and inside the camera\'s box; its clear is on file', o => o.courses.length >= 6 && o.courses.every(c => /^\w+\/true\/10\/true\/true\/true\/10$/.test(c)) && o.clears.every(Boolean));
   ck('M3-MODE-02 (targets)', 'an attack or a shot breaks a target; the last one stops the clock and the best time is kept per fighter', o => o.play === '9,8,0,gameOver,true,true');
   ck('M3-MODE-02 (tough, fall)', 'Brick\'s three tough targets only give way to a hit of 12 or more; falling ends the run without a record', o => o.tough === '3,true,false,9' && o.fall === 'gameOver,,{}');
-  ck('M3-UI-03 (solo)', 'Solo on the title opens fighters and modes with the records of the marked fighter; a tap on a mode starts it; the courses stay out of the stage lists (the secret fighter has a course, and no tile yet)', o => o.lists === `false,${o.courses.length + 1}` && o.screen === `solo,true,true,${o.courses.length + 11}|Record: 123.4 m/No record yet|playing|blade|targets`);
+  ck('M3-UI-03 (solo)', 'Solo on the title opens fighters and modes with the records of the marked fighter; a tap on a mode starts it; the courses stay out of the stage lists (the secret fighter has a course, and no tile yet)', o => o.lists === `false,${o.courses.length + 1}` && o.screen === `solo,true,true,${o.courses.length + 10}|Record: 123.4 m/No record yet|playing|blade|targets`);
   ck('M3-UI (scroll)', 'letting go of a finger that has moved more than 14 px presses nothing', o => o.scroll === 'menu,playing');
 }
 
