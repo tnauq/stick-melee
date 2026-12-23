@@ -4,6 +4,7 @@
 //   00nnnnnn                 n + 1 updates as expected
 //   01xxxyyy                 only the stick moved, by -4 to 3 steps each way
 //   1cbaaaaa + the bytes of  a small stick step (1 byte) or a whole stick (2), held buttons (1), edges (2), C-stick flick (2), C-stick held (2), shield pressure (1)
+import { Math } from './exact.js';
 import { STICK } from '../data/thresholds.js';
 export const tapes = (() => {
   const W = 10, NONE = 255, HELD = ['jump', 'attackHeld', 'specialHeld', 'shield', 'analog', 'instantA', 'instantB', 'kbTapJump'], EDGE = ['jumpPressed', 'attackPressed', 'specialPressed', 'shieldPressed', 'grabPressed', 'taunt', 'smashFlick', 'dropFlick'];

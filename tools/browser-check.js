@@ -135,6 +135,12 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     if (errs.length) fails.push('outfits: page errors: ' + errs.join(' | '));
     await pg.close();
   }
+  // M4-DET-04: the same seeded match of ten minutes in every browser engine that is installed here ends in the same state, to the last digit
+  {
+    const game = `(() => { const was = Math.random; let r = 99; Math.random = () => { r = (r * 1664525 + 1013904223) >>> 0; return r / 4294967296; }; startMatch({ countdown: 0, slots: ['blade', 'puff', 'volt', 'brick'].map(f => ({ f, cpu: true, lv: 9 })), rules: { stocks: 99, time: 0 }, settings: { stage: 'craneyard', items: 'high', hazards: true } }); PRESENT.on = false; for (let i = 0; i < 36000; i++) update(); PRESENT.on = true; Math.random = was; return matchPrint() + '/' + matchFrames; })()`, got = {};
+    for (const k of ['chromium', 'firefox', 'webkit']) { let e = null; try { e = await require('playwright')[k].launch(); } catch (x) { got[k] = 'not installed'; continue; } try { const pg = await e.newPage(); await pg.goto(file); await pg.waitForTimeout(300); got[k] = await pg.evaluate(c => __sm(c), game); } catch (x) { got[k] = 'error ' + x.message.slice(0, 80); } await e.close(); }
+    const L = Object.values(got).filter(v => v !== 'not installed'); out.push('one match in every engine: ' + JSON.stringify(got)); if (new Set(L).size !== 1 || !/^\d+\/\d+$/.test(L[0])) fails.push('the same match differs between browsers: ' + JSON.stringify(got));
+  }
   await b.close(); srv.close(); out.forEach(l => console.log(l));
   if (fails.length) { fails.forEach(f => console.log('FAIL  ' + f)); process.exitCode = 1; } else console.log('OK: browser check passed');
 })();
