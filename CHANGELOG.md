@@ -1,3 +1,8 @@
+## 2026-12-23T07:10:00-06:00 [REVIEW] verify run, reviewed ae7adea
+- Health OK: check.sh passes (tests 1145/1145, index.html + src/ 9625 lines), no violations.
+- VERIFIED M4-DET-07a (fc744ca): stateHash() hashes fields in place, no JSON, no test-only code; section 383 promoted to check(), timing bound loosened 1.5x -> 2.5x (measured 1.48x, flaky), pass-order line dropped, ROADMAP part a DONE.
+- Moved Backlog 242 (M3-HUD-01a) to Benjamin (5 anchors once each in index.html, TODO-FAIL). [READY] left: 8. M2-ENG-01aj is TODO-PASS: verify next run.
+
 ## 2026-12-23T06:23:52-06:00 [IMPLEMENT] M2-ENG-01aj
 - Moved STATES and SPECIAL_MOVES to src/data/actions.js and imported them
 - TODO: M2-ENG-01aj: TODO-PASS

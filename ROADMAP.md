@@ -2757,7 +2757,7 @@ spec: On every push: run 3 seeded matches (2P, 4P with items, a hazard stage) fo
 done when: the check runs in the guard workflow and fails on a desync.
 
 ### M4-DET-07 Desync detection and reporting
-status: ASSIGNED a3e4c31 (spec run a3e4c31: part a = REVIEW item 233 (Benjamin, After: M4-DET-03c), section 383, its spec and test now also hash rules and winSide (and solo.S); part b = the desync dump, next for Harper) Earlier: TODO (spec run 1cd0d30: part a = Backlog 233 [READY], section 383: stateHash() (exact), FNV-1a over 32-bit words of the snapshot() data walked in place; part b = the desync dump (Next for Harper 4)) Earlier: TODO
+status: PART a DONE fc744ca (stateHash(), verified at ae7adea; part b = the desync dump, still to spec). ASSIGNED a3e4c31 (spec run a3e4c31: part a = REVIEW item 233 (Benjamin, After: M4-DET-03c), section 383, its spec and test now also hash rules and winSide (and solo.S); part b = the desync dump, next for Harper) Earlier: TODO (spec run 1cd0d30: part a = Backlog 233 [READY], section 383: stateHash() (exact), FNV-1a over 32-bit words of the snapshot() data walked in place; part b = the desync dump (Next for Harper 4)) Earlier: TODO
 area: net   deps: M4-DET-02   size: S
 spec: A cheap state hash (FNV-1a or xxhash32 over the sim fields, in fixed order) computed every frame in debug, every 30 frames online. On a desync, both peers dump the last 60 frames of inputs and the snapshot before the desync into a downloadable file (for debugging only, stored on the device, never uploaded: owner decision 12).
 done when: a forced desync in a test produces a dump with the right frame number.
@@ -3141,7 +3141,7 @@ spec: Melee's pause camera rotates and zooms in 3D. Ours is 2D: in Casual, while
 done when: browser-check: pan and zoom change the view; the screenshot downloads a PNG.
 
 ### M3-HUD-01 Damage display options
-status: TODO (spec run a3e4c31: part a = Backlog 242 [READY], section 446: the damage popup (sim event dmgnum, effect, settings.dmgNumbers absent = training only / true / false); part b = Backlog 243 [READY], After 242, section 447: the n-dmg button in Settings > Picture; part c (HUD position bottom / top, HUD size) next for Harper) Earlier: TODO
+status: PART a ASSIGNED ae7adea (Backlog 242, Benjamin). TODO (spec run a3e4c31: part a = Backlog 242 [READY], section 446: the damage popup (sim event dmgnum, effect, settings.dmgNumbers absent = training only / true / false); part b = Backlog 243 [READY], After 242, section 447: the n-dmg button in Settings > Picture; part c (HUD position bottom / top, HUD size) next for Harper) Earlier: TODO
 area: hud   deps: M3-ENG-03   size: S
 spec: Settings: show damage numbers popping up on hits (off by default, on in training), HUD position (bottom/top), HUD size.
 done when: tests for each option.
