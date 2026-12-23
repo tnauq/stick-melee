@@ -9451,7 +9451,7 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
 {
   const R = dataMoveL('src/data/actions.js', ['RUNTURN_FRAMES', 'TURN_FRAMES', 'PIVOT_FRAMES', 'ACTIONS'], '4216432242e755aa');
   check('M2-ENG-01q: RUNTURN_FRAMES, TURN_FRAMES, PIVOT_FRAMES and ACTIONS live in src/data/actions.js, imported on one line, declared nowhere in index.html (GROUND_ONLY_ACTIONS and actionData stay); the data is unchanged (golden 4216432242e755aa); a 600-update CPU match stays finite',
-    dataMoveOk(R) && /^const GROUND_ONLY_ACTIONS = /m.test(html) && /^function actionData\(/m.test(html), JSON.stringify(R));
+    dataMoveOk(R) && (/^const GROUND_ONLY_ACTIONS = /m.test(html) || /^\/\/ M2-ENG-01ar: GROUND_ONLY_ACTIONS lives in src\/data\/actions\.js$/m.test(html)) && /^function actionData\(/m.test(html), JSON.stringify(R));
 }
 {
   const N = ['ITEM_CATCH_R', 'ITEM_PICK_R', 'ITEM_THROW', 'ITEM_LIFE', 'ITEM_BLINK', 'ITEM_MAX', 'ITEM_GRAV', 'ITEM_FALL'];
@@ -9500,7 +9500,7 @@ const constKeep = (names) => tryVal(() => { const t = fs.readFileSync(path.join(
 }
 {
   const R = dataMoveL('src/data/const.js', CONST_X, 'eee2b4c384aa9b10'), keep = constKeep(CONST_V.concat(CONST_W));
-  const fns = ['shieldLight', 'shieldRadius', 'shieldCentre', 'shieldPoked'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && /^const GROUND_ONLY_ACTIONS = /m.test(html) && /^const SLIDE_HIT = /m.test(html);
+  const fns = ['shieldLight', 'shieldRadius', 'shieldCentre', 'shieldPoked'].every(n => new RegExp('^function ' + n + '\\(', 'm').test(html)) && (/^const GROUND_ONLY_ACTIONS = /m.test(html) || /^\/\/ M2-ENG-01ar: GROUND_ONLY_ACTIONS lives in src\/data\/actions\.js$/m.test(html)) && (/^const SLIDE_HIT = /m.test(html) || /^\/\/ M2-ENG-01af: SLIDE_HIT lives in src\/data\/moves\.js$/m.test(html));
   check('M2-ENG-01x: the shield / defence constants SHIELD_MAX .. ROLL_DIST (19 names on 7 lines) are appended to src/data/const.js, imported on a third import line from it, declared nowhere in index.html (shieldLight .. shieldPoked, GROUND_ONLY_ACTIONS, SLIDE_HIT stay (SPECIAL_COLOR moves to src/data/fx.js in M2-ENG-01aq)); the data is unchanged (golden eee2b4c384aa9b10); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && fns, JSON.stringify(Object.assign({ keep, fns }, R)));
 }
@@ -9786,7 +9786,7 @@ const CONST_AD = ['WORLD_W', 'WORLD_H', 'BLAST_TOP', 'gravity', 'maxFall', 'fast
 
 {
   const R = dataMoveL('src/data/const.js', ['START_STOCKS', 'TIME_LIMIT'], 'c21057f68849d2f5'), keep = constKeep(CONST_V.concat(CONST_W, CONST_X, CONST_Y, CONST_AD));
-  const stay = /^const VERSION = /m.test(html) && /^let matchFrames = /m.test(html) && /^let goFlash = /m.test(html);
+  const stay = (/^const VERSION = /m.test(html) || /^\/\/ M2-ENG-01as: VERSION lives in src\/data\/const\.js$/m.test(html)) && /^let matchFrames = /m.test(html) && /^let goFlash = /m.test(html);
   check('M2-ENG-01ag: START_STOCKS and TIME_LIMIT (the match rules: 4 stocks, 8:00) are appended to src/data/const.js after part ad\'s lines, imported on their own line, declared nowhere in index.html (VERSION, `let goFlash`, `let matchFrames` stay); the data is unchanged (golden c21057f68849d2f5); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
@@ -9854,7 +9854,7 @@ function simModuleIso(file, fns, grid) {   // loads a src/sim/ module alone: its
 {
   const R = dataMoveL('src/data/actions.js', ['STATES', 'SPECIAL_MOVES'], 'e19b53813e2a775e', '[STATES, [...SPECIAL_MOVES]]');
   const keep = tryVal(() => /^export const ACTIONS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/actions.js'), 'utf8')));
-  const stay = /^function deriveState\(/m.test(html) && /^const ease = /m.test(html) && /^const GROUND_ONLY_ACTIONS = /m.test(html);
+  const stay = /^function deriveState\(/m.test(html) && /^const ease = /m.test(html) && (/^const GROUND_ONLY_ACTIONS = /m.test(html) || /^\/\/ M2-ENG-01ar: GROUND_ONLY_ACTIONS lives in src\/data\/actions\.js$/m.test(html));
   check('M2-ENG-01aj: STATES and SPECIAL_MOVES are appended to src/data/actions.js (RUNTURN_FRAMES .. ACTIONS stay there), imported on a second import line from it, declared nowhere in index.html (deriveState, `const ease`, GROUND_ONLY_ACTIONS stay); the data is unchanged (golden e19b53813e2a775e); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
@@ -10600,7 +10600,7 @@ function hitsOf(f, mv, o = {}) {
     { const g = at(14300, true); let bad = 0; for (let i = 0; i < 1500; i++) { g.update(); if (g.state() === 'gameOver') break; if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; } out.bad = bad; }
     return out;
   });
-  todo('M2-STG-05d: STAGES.arena.bodies = [{ dx 120, dy 90, w 140, depth 90, ledges [false, false], form "rock" }]; in the rock form (matchFrames 14400..16199) platforms[1] is that solid body (dx 120, top 90 above the main top, w 140, depth 90), then the rock form\'s two soft platforms, and the base, fire, grass and water forms have no second solid body; a player walking on the main body stops at its walls (main.x + 100..110 from the left, + 270..280 from the right) and stays on platforms[0]; a player dropped on it stands on it (onPlat 1, 90 above the main top); neither of its edges can be grabbed; when the form ends a player standing on it is airborne within 2 updates and lands on the main body; a player standing where it appears is pushed out of it; a 1500-update level 9 CPU match in the rock form stays finite',
+  check('M2-STG-05d: STAGES.arena.bodies = [{ dx 120, dy 90, w 140, depth 90, ledges [false, false], form "rock" }]; in the rock form (matchFrames 14400..16199) platforms[1] is that solid body (dx 120, top 90 above the main top, w 140, depth 90), then the rock form\'s two soft platforms, and the base, fire, grass and water forms have no second solid body; a player walking on the main body stops at its walls (main.x + 100..110 from the left, + 270..280 from the right) and stays on platforms[0]; a player dropped on it stands on it (onPlat 1, 90 above the main top); neither of its edges can be grabbed; when the form ends a player standing on it is airborne within 2 updates and lands on the main body; a player standing where it appears is pushed out of it; a 1500-update level 9 CPU match in the rock form stays finite',
     !!R && R.bodies === '[{"dx":120,"dy":90,"w":140,"depth":90,"ledges":[false,false],"form":"rock"}]' && R.rock === '[[120,90,140,true,90,"[false,false]"],[100,210,120,false,0,"null"],[680,120,150,false,0,"null"]]' && R.others.join() === '0,0,0,0'
       && R.wallL.x >= 100 && R.wallL.x <= 110.01 && R.wallL.ground && R.wallL.plat === 0 && R.wallR.x >= 269.99 && R.wallR.x <= 280 && R.wallR.ground && R.wallR.plat === 0
       && R.stand.ground && R.stand.plat === 1 && Math.abs(R.stand.dy - 90) < 0.01 && R.grab === false && R.end.on === 1 && R.end.air >= 0 && R.end.air <= 2 && R.end.plat === 0 && Math.abs(R.end.dy) < 0.01 && R.pushed.out && R.pushed.fin && R.bad === 0, JSON.stringify(R));
@@ -11696,8 +11696,205 @@ function hitsOf(f, mv, o = {}) {
   const R = dataMoveL('src/data/fx.js', ['SPECIAL_COLOR', 'WIRE_COL'], '9bbfc7434c5eb01b');
   const keep = tryVal(() => { const t = fs.readFileSync(path.join(__dirname, '..', 'src/data/fx.js'), 'utf8').trim().split('\n'); return /^export const FX_KINDS = \{/.test(t[t.length - 1]) && /^export const FIRE_PAL = /m.test(t.join('\n')); });
   const live = tryVal(() => boot().SPECIAL_COLOR);
-  todo('M2-ENG-01aq: SPECIAL_COLOR and WIRE_COL are in src/data/fx.js (above FX_KINDS, which stays the last line), imported on their own line from it, declared nowhere in index.html; the data is unchanged (golden 9bbfc7434c5eb01b); a 600-update CPU match stays finite',
+  check('M2-ENG-01aq: SPECIAL_COLOR and WIRE_COL are in src/data/fx.js (above FX_KINDS, which stays the last line), imported on their own line from it, declared nowhere in index.html; the data is unchanged (golden 9bbfc7434c5eb01b); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && live === '#ff4fd8', JSON.stringify(Object.assign({ keep, live }, R)));
+}
+
+// ---------- 471. ROADMAP M2-STG-07d: Train Top's side cars trade places every 1500 updates (spec run 2026-12-23 14:30) ----------
+// Measured at 7f302bd: the side cars only drift (07c, x = x0 + 40 sin(2 pi mf / 1500 + phase)); they never change order (ROADMAP M2-STG-07: "every
+// 25 s the cars change order"). Spec (estimate, Big Blue-like, GDD deviations; design of spec run 31b0448): motion.swap 1500 on both side cars;
+// swapX(q, mf) (exact) = the car's resting x: it slides 1500 units out over 1380..1439 of each 1500, changes sides at 1440, slides into the other
+// slot (60 from the middle car, by its own width) over 1440..1499; q.warn counts 60 .. 1 over 1320..1379. Only with settings.hazards === true.
+{
+  const R = tryVal(() => {
+    const out = {}, tt = (haz, extra = {}) => { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: Object.assign({ p1: 'stick', p2: 'stick', stage: 'traintop', hazards: haz }, extra) }); g.setCpu(false); return g; };
+    const D = boot(1280, 720, { noStart: true }).opt('STAGES').traintop; out.swap = D && (D.bodies || []).map(b => (b.motion && b.motion.swap) || 0).join();
+    out.fn = typeof boot(1280, 720, { noStart: true }).opt('swapX');
+    const MF = [0, 1319, 1320, 1379, 1380, 1439, 1440, 1499, 1500, 2999];
+    const at = (g, mf) => { g.opt(`(matchFrames = ${mf}, stepPlatforms(), 0)`); const pl = g.platforms(); return [+pl[1].x.toFixed(2), +pl[2].x.toFixed(2), pl[1].warn || 0, pl[2].warn || 0, +pl[0].x.toFixed(2)]; };
+    { const g = tt(true); out.on = MF.map(mf => at(g, mf)); }
+    { const g = tt(false); out.off = [1440, 1500].map(mf => at(g, mf)); }
+    { const g = tt(true); let mid = true; const x0 = g.platforms()[0].x; for (let i = 0; i < 1500; i++) { g.update(); if (g.platforms()[0].x !== x0) mid = false; }
+      const pl = g.platforms(); out.run = [g.opt('matchFrames'), +pl[1].x.toFixed(2), +pl[2].x.toFixed(2)]; out.mid = mid && p(g, 0).stocks === 4 && p(g, 1).stocks === 4; }
+    { const g = tt(true), a = p(g, 0); g.opt('(matchFrames = 1300, stepPlatforms(), 0)'); p(g, 1).x = 800; dropAt(a, 380, 560); steps(g, 30); const on = a.onGround && a.onPlat === 1, s0 = a.stocks;
+      steps(g, 140); out.rider = { on, lost: s0 - a.stocks }; }
+    { const g = tt(true, { level: 9 }); g.setCpu(true); g.players[0].cpu = true; let bad = 0; for (let i = 0; i < 3000; i++) { g.update(); if (g.state() === 'gameOver') g.restartMatch(); if (g.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y) || !Number.isFinite(q.hp))) bad++; } out.bad = bad; }
+    return out;
+  });
+  const W = [[230, 1070, 0, 0], [202.5, 1097.5, 0, 0], [202.62, 1097.38, 60, 60], [210.58, 1089.42, 1, 1], [210.73, 1089.27, 0, 0], [-1255.11, 2555.11, 0, 0], [2560.05, -1320.05, 0, 0], [1094.83, 145.17, 0, 0], [1070, 170, 0, 0], [204.83, 1095.17, 0, 0]];
+  const near = (a, b) => Math.abs(a - b) < 0.02, sw = f => 40 * Math.sin(2 * Math.PI * f / 1500);
+  todo('M2-STG-07d: both Train Top side cars have motion.swap 1500 (the track none) and swapX is a function; with hazards on, platforms[1] / [2] x at matchFrames 0 / 1319 / 1320 / 1379 / 1380 / 1439 / 1440 / 1499 / 1500 / 2999 = 230 / 202.5 / 202.62 / 210.58 / 210.73 / -1255.11 / 2560.05 / 1094.83 / 1070 / 204.83 and 1070 / 1097.5 / 1097.38 / 1089.42 / 1089.27 / 2555.11 / -1320.05 / 145.17 / 170 / 1095.17 (within 0.02), q.warn 60 at 1320, 1 at 1379, 0 at 1319 and 1380, platforms[0] at x 590 throughout; with hazards off the cars only drift (1440: 230 + 40 sin, 1070 - 40 sin); 1500 real updates from the start end at the swapped slots (1070 / 170) with the middle car unmoved and no stock lost; a player standing still on the left car from matchFrames 1330 loses a stock by 1470; a 3000-update level 9 CPU-vs-CPU match with hazards stays finite',
+    !!R && R.swap === '1500,1500,0' && R.fn === 'function' && R.on.every((r, i) => near(r[0], W[i][0]) && near(r[1], W[i][1]) && r[2] === W[i][2] && r[3] === W[i][3] && r[4] === 590)
+      && near(R.off[0][0], 230 + sw(1440)) && near(R.off[0][1], 1070 - sw(1440)) && near(R.off[1][0], 230) && near(R.off[1][1], 1070)
+      && R.run[0] === 1500 && near(R.run[1], 1070) && near(R.run[2], 170) && R.mid && R.rider.on && R.rider.lost === 1 && R.bad === 0, JSON.stringify(R));
+}
+
+// ---------- 472. ROADMAP M2-ENG-01ak: the platform list is built by src/sim/stage.js, stagePlatforms(key, mf) (spec run 2026-12-23 14:30; Harper's draft proposals/done/M2-ENG-01ak.md, rewritten) ----------
+// Measured at 7f302bd: getPlatforms() (index.html) reads currentStage and matchFrames itself and writes stageForm; isleTo beside it. Spec: stage.js exports
+// stageFormAt(key, mf) and stagePlatforms(key, mf) (exact names, pure: arguments only), isleTo moves with them; getPlatforms() stays in index.html as one line
+// that sets stageForm and returns stagePlatforms(currentStage, matchFrames), so its 5 callers do not change. Golden = the platform lists of every stage at
+// 7 matchFrames (Arena Shift's 5 forms), motion.swap left out (M2-STG-07d adds it).
+const platGold = list => dataHash(JSON.parse(JSON.stringify(list, (k, x) => (k === 'swap' ? undefined : x))));
+const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
+{
+  const R = tryVal(() => {
+    const g = boot(1280, 720, { noStart: true }), keys = Object.keys(g.opt('STAGES')), o = {};
+    o.game = platGold(keys.map(k => PLAT_MF.map(mf => [g.opt(`(currentStage = ${JSON.stringify(k)}, matchFrames = ${mf}, getPlatforms())`), g.opt('stageForm')])));
+    const sp = g.opt('typeof stagePlatforms === "function" ? stagePlatforms : null'), sf = g.opt('typeof stageFormAt === "function" ? stageFormAt : null');
+    o.mod = sp && sf ? platGold(keys.map(k => PLAT_MF.map(mf => [sp(k, mf), sf(k, mf)]))) : null;
+    const text = tryVal(() => fs.readFileSync(path.join(__dirname, '..', 'src/sim/stage.js'), 'utf8')) || '';
+    o.exported = /^export function stagePlatforms\(key, mf\) \{/m.test(text) && /^export function stageFormAt\(key, mf\) \{/m.test(text) && /^export function isleTo\(q\) \{/m.test(text);
+    o.pure = !/currentStage|matchFrames|stageForm/.test(text.replace(/\/\/.*$/gm, ''));
+    o.oneLine = /^function getPlatforms\(\) \{ stageForm = stageFormAt\(currentStage, matchFrames\); return stagePlatforms\(currentStage, matchFrames\); \}/m.test(html) && !/^function isleTo\(/m.test(html);
+    o.imported = html.split('\n').includes("import { stagePlatforms, stageFormAt } from './src/sim/stage.js';");
+    o.errors = GS.errors.length;
+    { const h = boot(1280, 720, { noStart: true }); h.startMatch({ countdown: 0, settings: { stage: 'arena', cpuLevel: 9 } }); h.setCpu(true); h.opt('(matchFrames = 14390, 0)'); let bad = 0, forms = new Set();
+      for (let i = 0; i < 600; i++) { h.update(); forms.add(h.opt('stageForm')); if (h.players.some(q => !Number.isFinite(q.x) || !Number.isFinite(q.y))) bad++; } o.arena = { bad, forms: [...forms].join() }; }
+    return o;
+  });
+  const G = '540e988abe5d805e';   // platGold at 7f302bd
+  todo('M2-ENG-01ak: src/sim/stage.js exports stageFormAt(key, mf), stagePlatforms(key, mf) and isleTo(q) and reads no currentStage / matchFrames / stageForm; index.html imports the first two on their own line, keeps getPlatforms() as the one line that sets stageForm and returns stagePlatforms(currentStage, matchFrames), and declares no isleTo; every stage\'s platform list and form at matchFrames 0 / 3600 / 5400 / 9000 / 12600 / 14400 / 19800 is unchanged through both getPlatforms() and the module (golden ' + G + '); an Arena Shift CPU match through the base -> rock form change stays finite',
+    !!R && R.game === G && R.mod === G && R.exported && R.pure && R.oneLine && R.imported && R.errors === 0 && R.arena.bad === 0, JSON.stringify(R));
+}
+
+// ---------- 473. ROADMAP M3-REP-05f: a "Hitboxes" button in the training pause menu (spec run 2026-12-23 14:30) ----------
+// Measured at 7f302bd: the hitbox / hurtbox view (debugHitboxes, drawHurtboxes) is only on the H key, so touch and pad players cannot reach it
+// (ROADMAP M3-REP-05: "a hitbox overlay (existing H key, also in the training menu)"). Spec: pause button p-boxes ("Hitboxes: off" / "on", training
+// only, in MENU_ITEMS.paused just before 'p-menu'); boxesLabel() (exact) writes the label; a tap and the H key both toggle debugHitboxes and the label.
+{
+  const R = tryVal(() => { const o = {}, strokes = [];
+    { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick' } }); o.vsHidden = g.el('p-boxes').classList.contains('hidden'); }
+    const g = boot(1280, 720, { noStart: true, strokes }); g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); ground(g);
+    const draw = () => { strokes.length = 0; g.render(); return strokes.length; };
+    o.trShown = !g.el('p-boxes').classList.contains('hidden'); o.l0 = g.el('p-boxes').textContent; o.d0 = g.opt('debugHitboxes'); const s0 = draw();
+    g.tapBtn('p-boxes'); o.l1 = g.el('p-boxes').textContent; o.d1 = g.opt('debugHitboxes'); const s1 = draw(); o.more = s1 - s0;
+    g.key('KeyH'); g.key('KeyH', false); o.l2 = g.el('p-boxes').textContent; o.d2 = g.opt('debugHitboxes');
+    g.key('KeyH'); g.key('KeyH', false); g.restartMatch(); o.l3 = g.el('p-boxes').textContent;
+    const MI = g.opt('MENU_ITEMS').paused; o.order = MI.indexOf('p-boxes') >= 0 && MI.indexOf('p-boxes') === MI.indexOf('p-menu') - 1;
+    o.html = /<button id="p-input" class="hidden">Inputs: on<\/button>\n  <button id="p-boxes" class="hidden">Hitboxes: off<\/button>\n/.test(html);
+    o.fn = typeof g.opt('boxesLabel');
+    return o; });
+  todo('M3-REP-05f: the training pause menu has a button p-boxes (in index.html right under p-input; hidden in versus, shown in training) reading "Hitboxes: off"; a tap turns debugHitboxes on, relabels it "Hitboxes: on" and the next render strokes more (the hurtboxes); the H key turns it off again and the label follows ("Hitboxes: off"); a restarted training match shows the current state ("Hitboxes: on" after H again); p-boxes is in MENU_ITEMS.paused right before p-menu; boxesLabel is a function',
+    !!R && R.vsHidden && R.trShown && R.l0 === 'Hitboxes: off' && R.d0 === false && R.d1 === true && R.l1 === 'Hitboxes: on' && R.more > 0 && R.d2 === false && R.l2 === 'Hitboxes: off' && R.l3 === 'Hitboxes: on' && R.order && R.html && R.fn === 'function', JSON.stringify(R));
+}
+
+// ---------- 474. ROADMAP M3-HUD-01c: the percent plates at the top or the bottom, settings.hudPos (spec run 2026-12-23 14:30) ----------
+// Measured at 7f302bd: hudSpots(n) puts every plate at the top (y 12, a second row at 84 on a narrow screen); there is no setting (ROADMAP M3-HUD-01:
+// "HUD position ... settings"; Melee's HUD is at the bottom). Spec: hudPlace(L) (exact) mirrors hudSpots' plates to the bottom edge when
+// settings.hudPos === 'bottom' (y = cssH - y - ht, ht 72, or 58 on a small screen); sanitizeSettings keeps 'top' / 'bottom'; Settings > Picture
+// button n-hud cycles "HUD: Top" (absent) -> "HUD: Bottom" ('bottom') -> "HUD: Top" (absent again). The HUD size is part d.
+{
+  const R = tryVal(() => { const o = {};
+    const ys = (w, h, pos, four) => { const texts = []; const g = boot(w, h, { noStart: true, texts }); if (pos) g.settings.hudPos = pos;
+      g.startMatch(Object.assign({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'fd' } }, four ? { slots: [0, 1, 2, 3].map(i => ({ f: 'stick', cpu: true, lv: 1 })) } : {})); g.setCpu(false); steps(g, 2);
+      texts.length = 0; g.render(); return texts.filter(t => t[0] === '0%').map(t => Math.round(t[2])).sort((a, b) => a - b).join(); };
+    o.top = ys(1280, 720); o.bot = ys(1280, 720, 'bottom'); o.topS = ys(667, 375); o.botS = ys(667, 375, 'bottom'); o.top4 = ys(480, 320, null, true); o.bot4 = ys(480, 320, 'bottom', true);
+    const sf = boot().opt('sanitizeSettings'); o.san = [sf({ hudPos: 'bottom' }).hudPos, sf({ hudPos: 'top' }).hudPos, sf({ hudPos: 'left' }).hudPos, sf({}).hudPos].map(String).join();
+    { const g = boot(1280, 720, { noStart: true }); g.opt('openScreen')('settings'); g.opt("(settingTab = 'picture', refreshScreen(), 0)");
+      const lab = () => (g.el('n-hud').textContent || ''), L = [lab()], V = [String(g.settings.hudPos)]; for (let i = 0; i < 2; i++) { g.tapBtn('n-hud'); L.push(lab()); V.push(String(g.settings.hudPos)); }
+      const row = (g.opt('SETTING_TABS').find(t => t[0] === 'picture') || [])[2] || [], items = g.opt("settingItems('picture')") || [];
+      o.L = L.join('|'); o.V = V.join(); o.row = row.findIndex(r => r[0] === 'n-hud') === row.findIndex(r => r[0] === 'n-dmg') + 1; o.pad = items.includes('n-hud'); o.html = /id="n-hud"/.test(g.opt('settingsHtml()') || ''); }
+    o.fn = typeof boot().opt('hudPlace');
+    return o; });
+  todo('M3-HUD-01c: with settings.hudPos absent the plates\' percent text stays where it is (1280x720 y 59, 667x375 y 51, four players at 480x320 in two rows y 51 / 123); with \'bottom\' it is mirrored to the bottom edge (1280x720 y 683, 667x375 y 344, four players at 480x320 y 217 / 289, the second row above the first); sanitizeSettings keeps \'bottom\' and \'top\' and drops anything else; Settings > Picture has n-hud right after n-dmg (SETTING_TABS, settingsHtml, settingItems) cycling "HUD: Top" -> "HUD: Bottom" -> "HUD: Top" (hudPos undefined -> bottom -> undefined); hudPlace is a function',
+    !!R && R.top === '59,59' && R.topS === '51,51' && R.top4 === '51,51,123,123' && R.bot === '683,683' && R.botS === '344,344' && R.bot4 === '217,217,289,289' && R.san === 'bottom,top,undefined,undefined'
+      && R.L === 'HUD: Top|HUD: Bottom|HUD: Top' && R.V === 'undefined,bottom,undefined' && R.row && R.pad && R.html && R.fn === 'function', JSON.stringify(R));
+}
+
+// ---------- 475. ROADMAP M2-ENG-01ar: GROUND_ONLY_ACTIONS joins src/data/actions.js (spec run 2026-12-23 14:30) ----------
+// Measured at 7f302bd: `const GROUND_ONLY_ACTIONS = new Set([...]);` (M1-EDGE-21's list of actions that end when the player leaves the ground, 1 reader
+// in simStep's edge check, never written) is action data in index.html; src/data/actions.js holds ACTIONS, STATES, SPECIAL_MOVES. Golden = dataHash of
+// its members at 7f302bd (a Set hashes as {}, so the test hashes [...GROUND_ONLY_ACTIONS]).
+{
+  const R = dataMoveL('src/data/actions.js', ['GROUND_ONLY_ACTIONS'], 'aa98d99d13e57fa5', '[...GROUND_ONLY_ACTIONS]');
+  const keep = tryVal(() => /^export const ACTIONS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/actions.js'), 'utf8')) && /^\/\/ M2-ENG-01x: ROLL_DIST lives in src\/data\/const\.js$/m.test(html));
+  todo('M2-ENG-01ar: GROUND_ONLY_ACTIONS (still a Set) is in src/data/actions.js (ACTIONS stays), imported on its own line from it, declared nowhere in index.html (the ROLL_DIST comment under it stays); its members are unchanged (golden aa98d99d13e57fa5); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true && tryVal(() => boot().opt('GROUND_ONLY_ACTIONS instanceof Set')) === true, JSON.stringify(Object.assign({ keep }, R)));
+}
+
+// ---------- 476. ROADMAP M2-ENG-01as: VERSION joins src/data/const.js (spec run 2026-12-23 14:30) ----------
+// Measured at 7f302bd: `const VERSION = '0.1.0';` (M4-REL-05a, shown on the title and written into save exports, never assigned) is a constant in index.html.
+{
+  const R = dataMoveL('src/data/const.js', ['VERSION'], 'da1f4d42e8de080a');
+  const shown = tryVal(() => { const g = boot(); return g.el('m-ver').textContent; });
+  todo('M2-ENG-01as: VERSION is in src/data/const.js, imported on its own line from it, declared nowhere in index.html; still \'0.1.0\' (golden da1f4d42e8de080a) and the title still reads "v0.1.0"; a 600-update CPU match stays finite',
+    dataMoveOk(R) && shown === 'v0.1.0', JSON.stringify(Object.assign({ shown }, R)));
+}
+
+// ---------- 477. ROADMAP M4-DET-07b: the desync dump: the last 60 updates' inputs and hashes, a downloadable report (spec run 2026-12-23 14:30) ----------
+// Measured at 7f302bd: stateHash() exists (07a) but nothing keeps a history or builds a report. Spec (owner decision 12: on the device only):
+// DESYNC_N = 60 (src/data/const.js); `desync` = { on: false, ring: [], n: 0, dump: null }; desyncTick() (after every live update, only when desync.on)
+// writes ring[n % 60] = { f: matchFrames, h: stateHash(), inputs: each player's input copied }; desyncCheck(f, h) compares a peer's hash for update f
+// with ours: same or unknown -> null, different -> desync.dump = { frame: f, mine, theirs: h, inputs (the last <= 60 entries, oldest first, copies),
+// snap: snapshot() } (returned); desyncFile(d) = JSON.stringify(d) (and a download when the page has Blob). The ring starts over in a new match.
+{
+  const R = tryVal(() => { const o = {};
+    const run = (on, n) => { seed = 4711; const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'zip', stage: 'battlefield', level: 9 } }); g.setCpu(true); g.players[0].cpu = true;
+      const D = g.opt('typeof desync === "object" ? desync : null'); if (D && on) D.on = true; steps(g, n); return { g, D }; };
+    { const { g, D } = run(false, 100); o.off = D ? [D.on, D.ring.length, D.n].join() : 'none'; o.hOff = g.opt('stateHash()'); }
+    const { g, D } = run(true, 100); o.hOn = g.opt('stateHash()'); o.N = g.opt('typeof DESYNC_N === "number" ? DESYNC_N : null');
+    if (D) { const mf = g.opt('matchFrames'), fs0 = D.ring.map(e => e.f).sort((a, b) => a - b);
+      o.ring = { len: D.ring.length, n: D.n, first: fs0[0], last: fs0[fs0.length - 1], mf, nowHash: D.ring.find(e => e.f === mf).h === g.opt('stateHash()'), inputs: D.ring.every(e => e.inputs.length === 2 && e.inputs.every(i => typeof i.stickX === 'number')) };
+      const chk = g.opt('desyncCheck'), e80 = D.ring.find(e => e.f === mf - 20);
+      o.same = chk(e80.f, e80.h); o.unknown = chk(mf - 90, 12345);
+      const d = chk(e80.f, (e80.h ^ 1) >>> 0);
+      o.dump = d && { frame: d.frame === e80.f, mine: d.mine === e80.h, theirs: d.theirs === ((e80.h ^ 1) >>> 0), n: d.inputs.length, order: d.inputs.every((x, i) => i === 0 || x.f === d.inputs[i - 1].f + 1), end: d.inputs[d.inputs.length - 1].f === mf, kept: D.dump === d, snap: !!d.snap && d.snap.matchFrames === mf };
+      steps(g, 5); o.copied = d ? d.inputs[d.inputs.length - 1].f === mf && d.inputs.length === 60 : false;
+      const txt = tryVal(() => g.opt('desyncFile')(d)); o.file = typeof txt === 'string' && tryVal(() => JSON.parse(txt).frame) === e80.f;
+      g.restartMatch(); steps(g, 10); o.fresh = D.n === 10 && Math.max(...D.ring.slice(0, 10).map(e => e.f)) <= g.opt('matchFrames'); }
+    return o; });
+  todo('M4-DET-07b: DESYNC_N is 60 and `desync` is off by default (nothing kept: ring empty, n 0 after 100 updates); with desync.on a 100-update CPU match keeps 60 ring entries (n 100) for the last 60 matchFrames, each with both players\' inputs, and the newest hash equals stateHash(); the sim is unchanged by it (same stateHash as the run without); desyncCheck(f, our hash) and desyncCheck(an update no longer kept, x) give null; desyncCheck(f, another hash) returns desync.dump = { frame f, mine, theirs, inputs: 60 entries in order ending at the current update, snap: snapshot() of now }, and its entries are copies (5 more updates leave it as it was); desyncFile(dump) is JSON that parses back to that frame; after restartMatch the ring starts over (n 10 after 10 updates)',
+    !!R && R.off === 'false,0,0' && R.N === 60 && R.hOn === R.hOff && !!R.ring && R.ring.len === 60 && R.ring.n === 100 && R.ring.last === R.ring.mf && R.ring.first === R.ring.mf - 59 && R.ring.nowHash && R.ring.inputs
+      && R.same === null && R.unknown === null && !!R.dump && Object.values(R.dump).every(v => v === true || v === 60) && R.copied && R.file && R.fresh, JSON.stringify(R));
+}
+
+// ---------- 478. ROADMAP M2-ENG-01at: TOUR_KEY joins src/data/save.js (spec run 2026-12-23 14:30; after M2-ENG-01s, which makes save.js) ----------
+// Measured at 7f302bd: `const TOUR_KEY = 'sm.tour';` (the localStorage key of a running Classic tour, 3 readers, never written) is a save key in
+// index.html; M2-ENG-01s moves SAVE_KEYS and the other save constants into src/data/save.js.
+{
+  const R = dataMoveL('src/data/save.js', ['TOUR_KEY'], '0ff58889a74a0a2f');
+  const keep = tryVal(() => /^export const SAVE_KEYS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/save.js'), 'utf8')) && /^function saveTour\(\) \{/m.test(html) && /^let tour = /m.test(html));
+  todo('M2-ENG-01at: TOUR_KEY is appended to src/data/save.js (SAVE_KEYS .. PROFILE_MAX of M2-ENG-01s stay), imported on its own line from it, declared nowhere in index.html (`let tour`, saveTour stay); still \'sm.tour\' (golden 0ff58889a74a0a2f); a 600-update CPU match stays finite',
+    dataMoveOk(R) && keep === true, JSON.stringify(Object.assign({ keep }, R)));
+}
+
+// ---------- 479. ROADMAP M3-ART-07a: Train Top's cars show a warning sign before they leave (spec run 2026-12-23 14:30; after M2-STG-07d) ----------
+// Measured at 7f302bd: no telegraph for the cars' swap (M2-STG-07d gives q.warn 60 .. 1 over updates 1320..1379 of every 1500). ROADMAP M3-ART-07:
+// ">= 60-frame visual telegraph ... train cars flash before switching". Spec: render draws a '!' (fillText, 800 40px HUD_FACE, #ffd23f) at
+// (q.x + q.w / 2, q.y - 30) over every platform with q.warn > 0, blinking 8 on / 8 off from the first warn update (Math.floor((60 - q.warn) / 8) % 2 === 0)
+// with normal flashes, steady with reduced / no flashes (M3-A11Y-02); drawn on the 2D canvas, so it shows over the 3D stage too.
+{
+  const R = tryVal(() => { const o = {};
+    const look = flashes => { const texts = []; const g = boot(1280, 720, { noStart: true, texts }); if (flashes) g.settings.flashes = flashes;
+      g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'traintop', hazards: true } }); g.setCpu(false); const on = [], spots = new Set();
+      for (let mf = 1310; mf < 1390; mf++) { g.opt(`(matchFrames = ${mf}, stepPlatforms(), 0)`); texts.length = 0; g.render(); const bang = texts.filter(t => t[0] === '!'); if (bang.length) { on.push(mf); bang.forEach(t => spots.add(Math.round(t[1]) + ':' + Math.round(t[2]))); } }
+      const pl = g.platforms(); return { n: on.length, first: on[0], last: on[on.length - 1], spots: spots.size, cars: [1, 2].map(i => Math.round(pl[i].y - 30)).join() }; };
+    o.normal = look(); o.reduced = look('reduced');
+    return o; });
+  todo('M3-ART-07a: on Train Top with hazards on, a \'!\' is drawn over both side cars during their warn updates: with normal flashes on 32 of the updates 1320..1379 (8 on / 8 off, the first at 1320, so >= 60 updates before the cars leave at 1380), none at 1310..1319 or 1380..1389; with reduced flashes on all 60 (1320..1379)',
+    !!R && R.normal.n === 32 && R.normal.first === 1320 && R.normal.last <= 1379 && R.reduced.n === 60 && R.reduced.first === 1320 && R.reduced.last === 1379, JSON.stringify(R));
+}
+
+// ---------- 480. ROADMAP M3-HUD-01d: the HUD size, settings.hudSize 80..130 % (spec run 2026-12-23 14:30; after M3-HUD-01c) ----------
+// Measured at 7f302bd: the plates have one size (82 / 66 half width, 72 / 58 high). Spec: hudScale() (exact) = settings.hudSize / 100 (absent = 1;
+// sanitizeSettings keeps multiples of 10 from 80 to 130); hudPanelAt(p, q) (exact) draws a plate through ctx.translate(q.x, q.y) + ctx.scale(k, k) at
+// (0, 0) when k !== 1 (unchanged drawing at k = 1); hudPlace's bottom edge uses the scaled height. Settings > Picture button n-hsize after n-hud:
+// "HUD size: 100%" -> 110 -> 120 -> 130 -> 80 -> 90 -> 100 (absent again).
+{
+  const R = tryVal(() => { const o = {};
+    const look = (size, pos) => { const texts = [], translates = []; const g = boot(1280, 720, { noStart: true, texts, translates }); if (size) g.settings.hudSize = size; if (pos) g.settings.hudPos = pos;
+      g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'fd' } }); g.setCpu(false); steps(g, 2); texts.length = 0; translates.length = 0; g.render();
+      return { pct: texts.filter(t => t[0] === '0%').map(t => Math.round(t[1]) + ':' + Math.round(t[2])).join(), tr: translates.filter(t => Math.abs(t[0] - 384) < 0.01 || Math.abs(t[0] - 896) < 0.01).map(t => Math.round(t[0]) + ':' + (+t[1].toFixed(1))).join() }; };
+    o.plain = look(); o.big = look(120); o.bigBot = look(120, 'bottom'); o.small = look(80, 'bottom');
+    const sf = boot().opt('sanitizeSettings'); o.san = [sf({ hudSize: 120 }).hudSize, sf({ hudSize: 130 }).hudSize, sf({ hudSize: 135 }).hudSize, sf({ hudSize: 70 }).hudSize, sf({ hudSize: '110' }).hudSize, sf({}).hudSize].map(String).join();
+    { const g = boot(1280, 720, { noStart: true }); g.opt('openScreen')('settings'); g.opt("(settingTab = 'picture', refreshScreen(), 0)");
+      const lab = () => (g.el('n-hsize').textContent || ''), L = [lab()], V = [String(g.settings.hudSize)]; for (let i = 0; i < 6; i++) { g.tapBtn('n-hsize'); L.push(lab().replace('HUD size: ', '')); V.push(String(g.settings.hudSize)); }
+      const row = (g.opt('SETTING_TABS').find(t => t[0] === 'picture') || [])[2] || []; o.L = L.join('|'); o.V = V.join(); o.row = row.length > 0 && row.findIndex(r => r[0] === 'n-hsize') === row.findIndex(r => r[0] === 'n-hud') + 1; o.pad = (g.opt("settingItems('picture')") || []).includes('n-hsize'); }
+    o.fn = [typeof boot().opt('hudScale'), typeof boot().opt('hudPanelAt')].join();
+    return o; });
+  todo('M3-HUD-01d: at 1280x720 with hudSize absent the percent text stays at 384 / 896, y 59 with no plate translate; with 120 each plate is drawn through translate(384 | 896, 12) with its percent at (0, 47); 120 at the bottom translates to y 621.6 (720 - 12 - 72 x 1.2), 80 at the bottom to y 650.4; sanitizeSettings keeps 120 and 130 and drops 135, 70, "110" and absent; Settings > Picture n-hsize right after n-hud reads "HUD size: 100%" and cycles 110 / 120 / 130 / 80 / 90 / 100 (hudSize 110 .. 90, then absent); hudScale and hudPanelAt are functions',
+    !!R && R.plain.pct === '384:59,896:59' && R.plain.tr === '' && R.big.tr === '384:12,896:12' && R.big.pct === '0:47,0:47' && R.bigBot.tr === '384:621.6,896:621.6' && R.small.tr === '384:650.4,896:650.4'
+      && R.san === '120,130,undefined,undefined,undefined,undefined' && R.L === 'HUD size: 100%|110%|120%|130%|80%|90%|100%' && R.V === 'undefined,110,120,130,80,90,undefined' && R.row && R.pad && R.fn === 'function,function', JSON.stringify(R));
 }
 
 console.log(`\n${passes} passed, ${failures} failed` + (todoPass + todoFail ? `; todo ${todoPass}/${todoPass + todoFail} (assigned items, not counted)` : ''));

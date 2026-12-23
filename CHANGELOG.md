@@ -1,3 +1,14 @@
+## 2026-12-23T15:20:00-06:00 [REVIEW] spec run, reviewed 7f302bd
+- Health OK (REVIEWER=1 tools/check.sh: safe to commit, 10531 lines). Tests 1180/1180 at 7f302bd; 1182 checks after promotion, 10 new TODO lines (sections 471-480), all TODO-FAIL.
+- DEV_RULES violations: none (apply-edits 0b1eac1 / dfcc401; implementer commits add edits/ and proposals/ files only; no other commits).
+- VERIFIED M2-STG-05d (0b1eac1, section 408) and M2-ENG-01aq (dfcc401, section 449): diffs = the specs, no test-only code; promoted to check(), pass-order lines dropped; ROADMAP M2-STG-05 DONE (every done-when holds).
+- Rejected edit files since cf72a06: none. CI-rejected drafts (M2-STG-07d-3 x2, M3-HUD-01c, M3-REP-05e, M4-DET-07b): anchors typed from memory, and drafts of items whose status began with "PART"; the reviewer wrote those items itself (246, 249, 252); statuses begin with TODO again.
+- Drafts: M2-ENG-01ak -> proposals/done (rewritten as item 247); M3-A11Y-03 -> proposals/rejected/20261223-205000-M3-A11Y-03.md (no blocks; part-a design in the rejection).
+- Seams: 07d / 01ak share no line; three module-move guards (sections 352, 359, 375; 370) widened so 220 / 250 / 251 cannot be rejected by an old "stays in index.html" check (the M2-ENG-01aq failure mode). Play-test: KO percent lists identical at 31b0448 and 7f302bd (BF median 64, FD 72, 3 seeds each, no NaN): no drift.
+- Roadmap: M2-STG-05 DONE; M2-STG-07 part d ASSIGNED; M3-REP-05 part e needs no work (M1-HUD-04c, section 153), part f [READY]; M3-HUD-01 c / d, M4-DET-07 b [READY]; M2-ENG-01 ak assigned, ar / as / at [READY]; M3-ART-07 part a [READY]. GDD deviations: Train Top swap, desync report, HUD position / size.
+- Assigned: Benjamin = 246 M2-STG-07d (section 471), 247 M2-ENG-01ak (After 07d, section 472); Lucas = 220 M2-ENG-01af, 204 M2-ENG-01s (both After: none).
+- [READY] 10/10 (8 new: 248 M3-REP-05f, 249 M3-HUD-01c, 250 M2-ENG-01ar, 251 M2-ENG-01as, 252 M4-DET-07b, 253 M2-ENG-01at, 254 M3-ART-07a, 255 M3-HUD-01d; kept 232, 206 with 206's wording fixed).
+
 ## 2026-12-23T13:27:20-06:00 [IMPLEMENT] M2-STG-05d
 - Added STAGES.arena.bodies rock form solid block (dx 120, dy 90, w 140, depth 90, no ledges)
 - Filtered S.bodies by form in getPlatforms so only matching form bodies appear
