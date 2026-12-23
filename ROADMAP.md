@@ -3032,7 +3032,7 @@ done when: the reviewer has measured the need; then a renderer with pixel-diff <
 These items improve the agent pipeline itself. The reviewer may assign one at any time when the pipeline is the bottleneck, at most 1 per review. P items change reviewer-owned files (tests, tools, docs) unless noted, so the reviewer does them itself rather than assigning them to the implementer.
 
 ### P-01 Fast and slow test tiers
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts) Earlier: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (the sections run in parallel processes since c726749: tests/parts.js; the slow tier comes with M2-BAL-02 / -03; not for the lanes) Earlier: TODO
 area: test   deps: -   size: M
 why: `node tests/sim.js` runs everything every commit. With hundreds of new tests (the 256-pair KO matrix, round robins, soak tests), one run will take many minutes and slow every pass.
 spec: Split into `tests/sim.js` (fast tier, < 60 s, run by `check.sh`) and `tests/slow.js` (matrix, round robin, soak, determinism across engines: run by the reviewer each review and by the guard workflow nightly). Tests are tagged with a tier.
