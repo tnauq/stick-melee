@@ -1,3 +1,10 @@
+## 2026-12-23T02:30:00-06:00 [MANUAL] Slick, the first fighter to be won in Adventure (Claude, asked for by the owner)
+- M2-FTR-SLICK: a tall skater with a cap, curls and roller skates and no grip at all: he rolls on after everything he does, his wavedash is the longest of all, he crawls and floats. Spark ball (slow, bounces once), Missile (hold to charge; one in eight goes off twice as hard as planned), Jump punch (25 % on its first frame, nose to nose, hardly anything after), Spin (tap B to rise). His taunt hurts, a little.
+- He waits at a new place on the second page of the map; whoever beats him there can play him. Six outfits, three victory poses, a voice, an ending, his own Target Test course.
+- M2-CPU-SLICK: comes in with wavedashes from level 7 on, answers out of his shield with the punch.
+- The engine: a kit can have its own grip (`traction`), a taunt that touches (`actions.taunt.hit`), a shot that bounces only so often (`hops`); behaviours can throw a die that replays and rollback throw the same (`S.roll`).
+- Section 461 is new; 75 (golden table), 456 and 460 follow.
+
 ## 2026-12-23T01:45:00-06:00 [MANUAL] Adventure and Adventure+ (Claude, asked for by the owner)
 - M5-MODE-02, owner decision 42: Solo > Adventure is a map of 18 fights on three pages of a sketchbook, each with a twist (metal, giants, everybody tiny, rain of items, rising lava, only aerials count) and three stars to win; The Author waits at the end. A win is kept and opens the places behind it.
 - Beating the map opens Adventure+: the same places with stronger CPUs, a stock less, the stages' dangers on and the pencil at its hardest, and a hidden place.
