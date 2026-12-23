@@ -5,7 +5,7 @@
 // a direct eval inside the game's own scope, so a tool can run game code by name in either form: pg.evaluate(() => __sm('startMatch({})')).
 // The game files on disk are never changed; only the copy sent to the browser carries the line.
 const http = require('http'), fs = require('fs'), path = require('path');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 const HOOK = '\n;window.__sm = s => eval(s);   // tools/page-server.js (reviewer tools only)\n';
 function inject(html) { const i = html.lastIndexOf('</script>'); return i < 0 ? html : html.slice(0, i) + HOOK + html.slice(i); }
 // startPageServer(indexPath) -> Promise<{ url, close }>; url points at the index.html.

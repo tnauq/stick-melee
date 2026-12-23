@@ -4,7 +4,7 @@ const path = require('path');
 let chromium; try { ({ chromium } = require('playwright')); } catch (e) { console.log('SKIP: playwright not installed'); process.exit(0); }
 const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: served over http; game code runs through __sm (works for a module page too)
 (async () => {
-  const srv = await startPageServer(process.argv[2] || path.join(__dirname, '..', 'index.html')), file = srv.url;
+  let srv = await startPageServer(process.argv[2] || path.join(__dirname, '..', 'index.html')), file = srv.url;
   const b = await chromium.launch(); const fails = [], out = [];
   for (const [w, h] of [[844, 390], [667, 375], [1280, 720]]) {
     const pg = await b.newPage({ viewport: { width: w, height: h } }); const errs = [];
@@ -138,6 +138,12 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     for (const k in r.sil) if (!(r.sil[k] > 20)) fails.push(`${k}: idle silhouettes differ in only ${r.sil[k]} %`);
     if (errs.length) fails.push('outfits: page errors: ' + errs.join(' | '));
     await pg.close();
+  }
+  // M4-REL-01: installed and without a network: a first visit, then the plug is pulled, a reload, a match
+  {
+    const cx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }), pg = await cx.newPage(), errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file + '?app'); const kept = () => pg.evaluate(async () => { const L = (await caches.keys()).filter(k => /^stick-melee-/.test(k)); return L.length ? (await (await caches.open(L[0])).keys()).length : 0; }); let n = 0; for (let i = 0; i < 60 && !(n = await kept()); i++) await pg.waitForTimeout(250);
+    await cx.setOffline(true); srv.close(); await pg.reload().catch(e => errs.push('reload: ' + e.message.slice(0, 90))); await pg.waitForTimeout(800); const st = await pg.evaluate(() => { document.getElementById('m-start').click(); return [document.title, navigator.onLine, document.getElementById('menu').classList.contains('hidden'), document.querySelectorAll('.m-list button').length].join(); }).catch(e => 'dead: ' + e.message.slice(0, 80));
+    out.push(`without a network: ${n} files kept, after a reload [${st}]`); if (n < 60 || !/,false,true,9$/.test(st) || errs.length) fails.push('without a network: ' + n + ' ' + st + ' ' + errs.join(' | ')); await cx.close(); srv = await startPageServer(process.argv[2] || path.join(__dirname, '..', 'index.html')); file = srv.url;
   }
   // M4-DET-04: the same seeded match of ten minutes in every browser engine that is installed here ends in the same state, to the last digit
   {
