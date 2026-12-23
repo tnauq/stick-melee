@@ -9844,7 +9844,7 @@ function simModuleIso(file, fns, grid) {   // loads a src/sim/ module alone: its
   const R = dataMoveL('src/data/fx.js', ['IMPACT_KB', 'MAX_DECALS'], '27fa2e55f385810f');
   const keep = tryVal(() => /^export const FX_KINDS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/fx.js'), 'utf8')));
   const stay = /^let blood = \[\], decals = \[\];/m.test(html) && /^function spawnBlood\(/m.test(html) && /^let screenFlash = 0, impactT = 0/m.test(html) && /^function koEffects\(/m.test(html);
-  todo('M2-ENG-01ai: IMPACT_KB and MAX_DECALS are appended to src/data/fx.js (FIRE_PAL .. FX_KINDS stay there), imported on a second import line from it, declared nowhere in index.html (`let blood`, spawnBlood, `let screenFlash`, koEffects stay); the data is unchanged (golden 27fa2e55f385810f: 120, 700); a 600-update CPU match stays finite',
+  check('M2-ENG-01ai: IMPACT_KB and MAX_DECALS are appended to src/data/fx.js (FIRE_PAL .. FX_KINDS stay there), imported on a second import line from it, declared nowhere in index.html (`let blood`, spawnBlood, `let screenFlash`, koEffects stay); the data is unchanged (golden 27fa2e55f385810f: 120, 700); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
 

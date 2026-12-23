@@ -1,3 +1,9 @@
+## 2026-12-23T06:30:00-06:00 [REVIEW] verify run, reviewed 70ea893
+- Health OK: node tests/sim.js 1139/1139 (check.sh exceeds the 2-min timeout; tests run separately); no DEV_RULES violations, no other commits.
+- VERIFIED M2-ENG-01ai (931e193): diff matches spec, section 374 promoted to check(), pass-order line dropped.
+- NOT VERIFIED M4-DET-07a (fc744ca): stateHash() passes every behavior check, but the timing bound fails on 4 local runs (hash 1.66-1.71x snapshot vs 1.5x allowed; CI saw TODO-PASS). Left as todo(); marked for the spec run (loosen bound or drop key-string hashing).
+- No rejected edit files. Moved M2-ENG-01ap from the Backlog to Lucas (anchors once each). [READY] count left: 9.
+
 ## 2026-12-23T05:21:10-06:00 [IMPLEMENT] M2-ENG-01ai
 - moved IMPACT_KB and MAX_DECALS into src/data/fx.js
 - TODO: M2-ENG-01ai: golden passes; IMPACT_KB 120, MAX_DECALS 700 remain available
