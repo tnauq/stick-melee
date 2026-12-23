@@ -9,7 +9,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
   for (const [w, h] of [[844, 390], [667, 375], [1280, 720]]) {
     const pg = await b.newPage({ viewport: { width: w, height: h } }); const errs = [];
     pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-    await pg.goto(file); await pg.waitForTimeout(300);
+    await pg.goto(file); await pg.waitForTimeout(1200);   // the buttons slide in first
     // Title: FIGHT! and Training fully on screen without scrolling.
     const tb = await pg.evaluate(() => ['m-start', 'm-training'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().bottom)));
     out.push(`${w}x${h} title bottoms m-start ${tb[0]} m-training ${tb[1]}`);
@@ -105,7 +105,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     await pg.evaluate(() => __sm("(saveData = sanitizeSave(null), saveData.played.stick = 20, openNews(), openMenu(), refreshMenu(), 0)")); await pg.waitForTimeout(500); if (!/waiting/.test(await pg.evaluate(() => document.getElementById('m-rec').textContent))) bad.push('nobody waits'); await press('m-records'); await pg.waitForTimeout(250); await press('h-unlocks'); await pg.waitForTimeout(250); if (h < w) await fits('unlocks'); await press('v-party');
     await press('v-echo'); await pg.waitForTimeout(400);
     if (await pg.evaluate(() => __sm("[matchState, dare, players[1].fighter, players[0].hat].join()")) !== 'playing,echo,echo,party') bad.push('no challenge ' + await pg.evaluate(() => __sm("[matchState, dare, players[1].fighter, players[0].hat].join()")));
-    await pg.evaluate(() => __sm("(countdown = 0, players[1].stocks = 0, players[1].outAt = 10, 0)")); await pg.waitForTimeout(1900); await fits('over'); if (await pg.evaluate(() => __sm("document.getElementById('over-title').textContent + isOpen('echo') + isOpen('crown')")) !== 'ECHO JOINS YOU!truetrue') bad.push('Echo did not join'); await press('o-menu'); await pg.waitForTimeout(100); await press('m-setup'); await pg.waitForTimeout(60); await fits('setup'); await press('s-f-echo'); if (await pg.evaluate(() => __sm("settings.p1 + settings.hat")) !== 'echoparty') bad.push('Echo cannot be picked');
+    await pg.evaluate(() => __sm("(countdown = 0, players[1].stocks = 0, players[1].outAt = 10, 0)")); await pg.waitForTimeout(1900); await fits('over'); if (await pg.evaluate(() => __sm("document.getElementById('over-title').textContent + isOpen('echo') + isOpen('crown')")) !== 'ECHO JOINS YOU!truetrue') bad.push('Echo did not join'); await press('o-menu'); await pg.waitForTimeout(100); await press('m-setup'); await pg.waitForTimeout(60); await fits('setup'); await press('s-p1'); await press('s-f-echo'); if (await pg.evaluate(() => __sm("settings.p1 + settings.hat")) !== 'echoparty') bad.push('Echo cannot be picked');
     out.push(`${w}x${h} versus screens: [${bad.join('; ')}] ${st}`); if (bad.length || errs.length) fails.push(`${w}x${h}: versus screens: ${bad.join('; ')} ${errs[0] || ''}`); await cx.close();
   }
   // The arrow keys on the character screen: every button can be reached
