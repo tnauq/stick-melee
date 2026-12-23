@@ -16,10 +16,10 @@ Or open `index.html` locally in any browser.
 **Solo > Classic** is a run of eleven stages on one set of stocks, on five difficulties: single fights, a team fight, a giant, ten outlines, one of metal, and at the end The Author, the pencil that draws them all. The run is saved between the stages; a continue costs half of the points.
 
 ### Adventure
-**Solo > Adventure** is a map of nineteen fights, each with a twist of its own and three stars to win. What you win is kept, and it opens new places, a fighter, a stage and hats. Beat the last page and **Adventure+** opens: the same map, harder, with something hidden on it.
+**Solo > Adventure** is a map of twenty fights, each with a twist of its own and three stars to win. What you win is kept, and it opens new places, a fighter, two stages and hats. Beat the last page and **Adventure+** opens: the same map, harder, with something hidden on it.
 
 ### Unlocks
-**Records > Unlocks** shows what there is to play for: thirteen hats, a stage, a fighter, and two who hide well. **Settings > App and saves** opens everything at once.
+**Records > Unlocks** shows what there is to play for: thirteen hats, two stages, a fighter, and two who hide well. **Settings > App and saves** opens everything at once.
 
 ### On your phone, like an app
 Android: menu of the browser > **Install app**, or **Settings > App and saves > Install the game**. iPhone and iPad: open the game in Safari, **Share > Add to Home Screen**. Started from there it fills the whole screen, and it plays without a network once it has been opened with one. In the browser, the corner of the main menu switches to full screen (Android and computers).
