@@ -101,6 +101,56 @@ export const SPECIALS = {
     if (f <= m.startup + 12 && f % 2 === 0) S.emit('particles', p.x, p.y + 34, 2, 0, [S.pink, '#ffd6f5', '#fff']);
   } },
 
+  // ---- Golem (M2-FTR-GOLEM) ----
+  // Somebody lies on his hands. He walks (m.speed), jumps once (m.hop), and A, B or grab throws: forward, back, up or down as the stick points (variants f b u d; in the air down is straight down, m.airAngle).
+  cargo: { onStart(p) { p.sp = { back: 0 }; }, onFrame(p, f, m, S) {
+    if (!p.sp) return; const i = p.input || {}, x = i.stickX || 0, y = i.stickY || 0;
+    if (p.variant) {
+      const k = Math.min(1, f / (m.startup + 1)), q = k * k, d = p.variant; if (f === 1 && d === 'b') p.facing = -p.facing; if (p.onGround) p.vx *= 0.7;
+      if (f <= m.startup + 1 && p.grabInfo) S.carry(p, d === 'u' ? 6 * k : d === 'd' ? 40 * k : 36 * q, m.at[1] + (d === 'u' ? 22 * Math.sin(k * 3.14) - 14 * q : d === 'd' ? 94 * q : 60 * q));
+      if (f === m.startup + 1 && p.grabInfo) { S.emit('fx', 'ring', p.x + p.facing * 30, p.y - 30, { dur: 12, color: S.pink, r: 46 }); S.letGo(p, d === 'd' && !p.onGround ? Object.assign({}, m, { angle: m.airAngle }) : m); }
+      return;
+    }
+    if (!p.grabInfo || --p.grabInfo.timer <= 0) { S.letGo(p); S.endAttack(p); return; }
+    if (f <= m.startup) { p.vx *= 0.6; S.carry(p, 30 * (1 - f / m.startup), m.at[1] * Math.min(1, f / m.startup * 1.1)); return; }
+    p.sp.back = x * p.facing < -0.4 ? p.sp.back + 1 : 0; if (p.sp.back > 7) { p.facing = -p.facing; p.sp.back = 0; }
+    p.vx = p.onGround ? x * m.speed : Math.max(-m.speed, Math.min(m.speed, p.vx + x * 0.4)); if (i.jumpPressed && p.onGround) { p.vy = -m.hop; p.onGround = false; S.emit('sfx', 'jump', p.fighter); }
+    S.carry(p, m.at[0], m.at[1] + (p.onGround ? Math.abs(Math.sin(f * 0.16)) * Math.min(1, Math.abs(p.vx)) * 5 : 0));
+    if (i.attackPressed || i.specialPressed || i.grabPressed || i.cstick) { const c = i.cstick, a = (c ? c.x : x) * p.facing, b = c ? c.y : y; p.variant = b < -0.5 ? 'u' : b > 0.5 ? 'd' : a < -0.4 ? 'b' : 'f'; p.attackFrame = 0; return; }
+    if (f > m.startup + 8) p.attackFrame = m.startup;   // goes on
+  }, onLand() { return true; }, onEnd(p, S) { if (p.grabInfo) S.letGo(p); } },
+  // Winds up his fist, one turn after the other (m.turn = the updates of one, m.turns of them). B again lets it go with what is there (variant `go`, 1 + m.gain x turns / m.turns); the shield keeps it for later, a full one is kept by itself and is the next B.
+  windup: { onStart(p, m) { if (p.stored && p.stored.n >= m.turns) p.variant = 'go'; }, onFrame(p, f, m, S) {
+    const n = p.stored ? p.stored.n : 0, i = p.input || {}; if (!p.onGround) p.vy = Math.min(p.vy, f <= 20 ? 3.2 : 9); p.vx *= p.onGround ? 0.8 : 0.96;
+    if (p.variant === 'go') {
+      if (f === 1) { p.sp = { n }; p.chargeMult = 1 + m.gain * n / m.turns; p.stored = null; }
+      if (f === m.startup + 1 && p.sp) { const k = p.sp.n / m.turns; p.vx = p.facing * (5 + 6 * k); S.emit('fx', 'streak', p.x + p.facing * 34, p.y - 22, { dur: 10, color: S.pink, dir: p.facing }); if (k > 0.5) { S.emit('fx', 'ring', p.x + p.facing * 48, p.y - 22, { dur: 16, color: S.pink, r: 40 + 50 * k }); S.emit('shake', 3 + 5 * k); S.emit('sfx', 'boom'); } }
+      return;
+    }
+    if (f > 6 && i.specialPressed) { p.variant = 'go'; p.attackFrame = 0; p.hitLog = {}; return; }
+    if (f > 4 && (i.shieldPressed || (i.shield && p.onGround))) { S.endAttack(p); return; }
+    if (f >= m.turn[1]) {
+      p.stored = { n: n + 1, d: 0 }; p.attackFrame = m.turn[0] - 1; S.emit('sfx', 'swing', false, p.fighter); if (p.hand) S.emit('particles', p.hand.x, p.hand.y, 2 + n, 0, [S.pink, '#ffd6f5', '#fff']);
+      if (n + 1 >= m.turns) { p.twinkle = 30; S.emit('sfx', 'twinkle'); S.endAttack(p); }
+    }
+  }, onLand() { return true; } },
+  // His head as a hammer: the sound and the dust of it.
+  headstone: { onFrame(p, f, m, S) { if (!p.onGround && f <= m.startup) p.vy = Math.min(p.vy, 2.6); if (f <= m.startup) p.vx *= 0.86; if (f === m.startup + 1) { S.emit('fx', 'shock', p.x + p.facing * 40, p.y + (p.onGround ? 40 : 6), { dur: 16, color: S.pink, r: 62 }); S.emit('shake', 5); S.emit('sfx', 'land', p.fighter); } }, onLand() { return true; } },
+  // Arms out, round and round: far to the side with the stick, hardly up. On the ground he stays on it.
+  whirl: { onFrame(p, f, m, S) {
+    const x = p.input ? p.input.stickX || 0 : 0; if (f === 1) { p.fastFalling = false; p.sp = { face: p.facing }; } if (!p.sp) return;
+    if (f <= m.startup) { p.vx *= 0.8; if (!p.onGround) p.vy = Math.min(p.vy, 1.4); return; }
+    if (f === m.startup + 1 && !p.onGround) p.vy = -m.rise; if (f > m.startup + m.active) { if (f === m.startup + m.active + 1) p.facing = p.sp.face; return; }
+    p.vx = Math.max(-7.8, Math.min(7.8, p.vx * 0.985 + x * 0.95)); if (!p.onGround) p.vy -= p.s.gravity * 0.62; if (f % 4 === 0) p.facing = -p.facing;
+    if (f % 5 === 0) S.emit('fx', 'ring', p.x, p.y - 20, { dur: 9, color: S.pink, r: 50 }); if (f % 9 === 1) S.emit('sfx', 'swing', false, p.fighter);
+  }, onLand(p, m) { return p.attackFrame <= m.startup + m.active; } },
+  // Both palms on the floor, again as soon as B is pressed again (from m.again on). In the air (variant `air`) one blow to either side.
+  tremor: { onStart(p) { p.variant = p.onGround ? null : 'air'; }, onFrame(p, f, m, S) {
+    if (p.variant === 'air') { if (f <= m.startup) { p.vy = Math.min(p.vy, 2); p.vx *= 0.92; } return; } if (f === 1) p.sp = { again: false }; if (!p.sp) return; p.vx *= 0.8;
+    if (f === m.startup + 1) { for (const d of [-1, 1]) S.emit('fx', 'shock', p.x + d * 44, p.y + 40, { dur: 15, color: S.pink, r: 58 }); S.emit('shake', 5); S.emit('sfx', 'land', p.fighter); }
+    if (f > m.startup && p.input && p.input.specialPressed) p.sp.again = true; if (p.sp.again && f >= m.again) { p.attackFrame = 3; p.hitLog = {}; p.hitThisMove = false; p.sp.again = false; }
+  }, onLand() { return true; } },
+
   // ---- Puff (M2-FTR-PUFF) ----
   // Hold B at m.holdAt to wind up (up to m.holdMax updates), let go to roll: faster and up to 2.2 x harder. Holding back brakes, a hit bounces it off.
   rollout: { onFrame(p, f, m, S) {

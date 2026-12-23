@@ -2749,12 +2749,12 @@ function throwDataOf(fighter, kind) {
 {
   const GROUND = ['jab', 'ftilt', 'utilt', 'dtilt', 'dashatk', 'fsmash', 'usmash', 'dsmash'], AIR = ['nair', 'fair', 'bair', 'dair', 'uair'], SPECIAL = ['nspecial', 'sspecial', 'uspecial', 'dspecial'];
   const dump = {};
-  for (const fighter of Object.keys(boot().FIGHTERS)) {
+  for (const [fighter, KIT] of Object.entries(boot().FIGHTERS)) {
     for (const m of GROUND) dump[`${fighter}/${m}/ground`] = frameDataOf(fighter, m);
     for (const m of ['fsmash', 'usmash', 'dsmash']) dump[`${fighter}/${m}/ground/charged`] = frameDataOf(fighter, m, { charge: true });
     for (const m of AIR) for (const heavy of [false, true]) dump[`${fighter}/${m}/air${heavy ? '/heavy' : ''}`] = frameDataOf(fighter, m, { air: true, heavy });
     for (const m of SPECIAL) for (const air of [false, true]) for (const heavy of [false, true]) dump[`${fighter}/${m}/${air ? 'air' : 'ground'}${heavy ? '/heavy' : ''}`] = frameDataOf(fighter, m, { air, heavy });
-    for (const k of ['fthrow', 'bthrow', 'uthrow', 'dthrow']) dump[`${fighter}/${k}/throw`] = throwDataOf(fighter, k);
+    for (const k of ['fthrow', 'bthrow', 'uthrow', 'dthrow']) if (!((KIT.throws || {})[k] || {}).into) dump[`${fighter}/${k}/throw`] = throwDataOf(fighter, k);   // a throw that goes on as a move (Golem's cargo) has a section of its own
   }
   const gp = path.join(__dirname, 'framedata.json');
   if (process.env.UPDATE_FRAMEDATA) fs.writeFileSync(gp, JSON.stringify(dump, null, 0).replace(/\},"/g, '},\n"') + '\n');
@@ -2770,8 +2770,8 @@ function throwDataOf(fighter, kind) {
       }
     }
   }
-  const allActive = Object.entries(dump).filter(([k, v]) => !/^(volt|echo|slick|glitch)\/nspecial|^glitch\/(uair|uspecial|dspecial)|^(blade|lancer)\/dspecial/.test(k) && (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
-  check('M0-TEST-01: every reachable move x 4 fighters has active frames and a hitbox (frame-data dump; the dart throw of Volt, the ping of Echo and the spark of Slick and the squares of Glitch hit with their projectile only, his fan, key and box do not hit)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
+  const allActive = Object.entries(dump).filter(([k, v]) => !/^(volt|echo|slick|glitch)\/nspecial|^glitch\/(uair|uspecial|dspecial)|^(blade|lancer)\/dspecial|^golem\/nspecial/.test(k) && (/\/throw$/.test(k) ? !(v.release > 0) : !v.first)).map(([k]) => k);
+  check('M0-TEST-01: every reachable move x 4 fighters has active frames and a hitbox (frame-data dump; the dart throw of Volt, the ping of Echo and the spark of Slick and the squares of Glitch hit with their projectile only, his fan, key and box do not hit, Golem only winds up)', allActive.length === 0, `${Object.keys(dump).length} entries` + (allActive.length ? `, no active frame: ${allActive.join(', ')}` : ''));
   check('M0-TEST-01: executed frame data matches the golden table tests/framedata.json (regenerate with UPDATE_FRAMEDATA=1 only for an intended change, in the same review)',
     !!golden && diffs.length === 0, golden ? (diffs.length ? `${diffs.length} differences: ${diffs.slice(0, 6).join(' | ')}` : `${Object.keys(golden).length} entries, no unexpected difference`) + (expected.length ? `; ${expected.length} expected (FRAMEDATA_EXPECTED): ${expected.slice(0, 4).join(' | ')}` : '') : 'tests/framedata.json missing');
 }
@@ -11434,6 +11434,50 @@ function hitsOf(f, mv, o = {}) {
     for (let i = 0; i < 260; i++) { if (a.attackFrame > 0 && a.attackFrame <= last && !v.hitstop && v.hp <= pc) { v.x = a.x + dx; v.y = a.y + dy; v.vx = v.vy = v.kbVx = v.kbVy = 0; v.onGround = !air && !dy; v.hitstun = 0; v.action = null; } g.update(); if (v.stocks < st) return pc; } } return 999; };
   const R = tryVal(() => ({ near: ko('fsmash', 44, 0), end: ko('fsmash', 104, 0), usmash: ko('usmash', 12, 0), fair: ko('fair', 44, 0), bair: ko('bair', -44, 0) }));
   check('M2-FTR-LANCER: KO percents on Last Stand: forward smash 50-75 near the hands and 120+ at the end, up-smash 105-140, forward air 80-120, back air 70-105', !!R && R.near >= 50 && R.near <= 75 && R.end >= 120 && R.usmash >= 105 && R.usmash <= 140 && R.fair >= 80 && R.fair <= 120 && R.bair >= 70 && R.bair <= 105, JSON.stringify(R));
+}
+
+// ---------- 466. ROADMAP M2-FTR-GOLEM the super heavy who carries people off; M2-CPU-GOLEM his CPU; events 24 and 25 (owner session 2026-12-23, second part) ----------
+{
+  const R = tryVal(() => {
+    const o = {}, duel = (v = 'stick', x = 0) => { const g = boot(1280, 720, { realKeys: true }); g.startMatch({ countdown: 0, settings: { p1: 'golem', p2: v, level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), b = p(g, 1); a.facing = 1; a.x += x; b.x = a.x + 44; return { g, a, b, K: g.rawKeys }; };
+    { const { g, a, b } = duel(), r = q => g.opt('hurtCapsule')(q).r; o.body = [r(a), r(b)].join(); }
+    // forward throw = the cargo
+    const lift = (v, x) => { const q = duel(v, x), { g, a } = q; g.startAction(a, 'grab'); steps(g, 14); q.K.KeyD = true; steps(g, 2); keysOff(g); for (let i = 0; i < 40 && a.attackType !== 'cargo'; i++) g.update(); steps(g, 16); return q; };
+    { const { g, a, b, K } = lift('stick', -150), x0 = a.x; o.lift = [a.attackType, b.action && b.action.type, Math.round(b.y - a.y) < -70].join(); K.KeyD = true; steps(g, 60); const went = a.x - x0; K.KeyI = true; g.update(); K.KeyI = false; steps(g, 8); const up = [a.onGround, Math.round(b.y - a.y) < -70, a.attackType].join('/'); steps(g, 40); o.walk = [went > 170 && went < 260, up, a.onGround, a.attackType].join(); }
+    const off = (key, air) => { const { g, a, b, K } = lift('stick', 0); if (air) { K.KeyI = true; g.update(); K.KeyI = false; steps(g, 6); } if (key) K[key] = true; K.KeyJ = true; g.update(); keysOff(g); const f = a.facing; for (let i = 0; i < 30 && a.grabInfo; i++) g.update(); g.update(); return [a.variant || a.attackType, f, a.facing, Math.sign(Math.round(b.kbVx)), Math.sign(Math.round(b.kbVy)), Math.round(b.hp)].join('/'); };
+    o.throws = [off(null), off('KeyA'), off('KeyW'), off('KeyS'), off('KeyS', true)].join(' ');
+    { const { g, a, b } = lift(), t0 = a.grabInfo.timer; let n = 0; for (; n < 400 && a.grabInfo; n++) { b.input = Object.assign({}, b.input, { attackPressed: true }); g.opt('actionInput')(b, b.input); g.update(); } o.mash = [n < t0 / 3, b.action && b.action.type, a.attackType].join(); }
+    { const { g, a, b } = lift(); g.opt('applyHit')(Object.assign({}, b, { id: 1 }), a, 5, 20, 60, 40); g.update(); o.freed = [a.grabInfo, a.attackType, (b.action || {}).type === 'grabbed'].join(); }
+    { const { g, a, b } = lift(), s0 = [a.stocks, b.stocks]; a.x = g.platforms()[0].x + g.platforms()[0].w + 300; let same = 0; for (let i = 0; i < 300 && !same; i++) { a.grabInfo && (a.grabInfo.timer = 200); g.update(); if (a.stocks < s0[0] || b.stocks < s0[1]) same = a.stocks < s0[0] && b.stocks < s0[1] ? 1 : 2; } o.both = same; }
+    // the punch that keeps
+    { const { g, a, b, K } = duel(); b.x = a.x + 700; const B = () => { K.KeyK = true; g.update(); K.KeyK = false; }; B(); steps(g, 60); const n1 = a.stored.n; K.ShiftLeft = true; steps(g, 3); const sh = [a.attackType, a.shielding, a.stored.n === n1].join('/'); K.ShiftLeft = false; steps(g, 40); B(); steps(g, 40); const n2 = a.stored.n; for (let i = 0; i < 200 && a.attackFrame > 0; i++) g.update(); const full = [a.stored.n, a.attackType].join('/'); steps(g, 40); Object.assign(b, { x: a.x + 60, y: a.y, vx: 0, vy: 0, onGround: true, action: null, invincible: 0, hp: 0 }); B(); const go = a.variant; steps(g, 14); o.punch = [n1, sh, n2 > n1, full, go, a.stored, Math.round(b.hp)].join(); g.opt('respawn')(a); a.stored = { n: 5, d: 0 }; g.opt('respawn')(a); o.lost = a.stored; }
+    { const { g, a, b, K } = duel(); a.stored = { n: 8, d: 0 }; const s = g.opt('snapshot()'); K.KeyK = true; g.update(); K.KeyK = false; steps(g, 20); const h = b.hp; g.opt('restore')(s); o.snap = [h > 20, a.stored && a.stored.n].join(); }
+    // the floor
+    const slam = (air, hp) => { const { g, a, b } = duel(); b.x = a.x + 40; b.hp = hp; if (air) { a.y -= 200; a.onGround = false; b.y = a.y; b.onGround = false; b.vy = a.vy = 0; } g.startAttack(a, 'sspecial'); for (let i = 0; i < 24 && b.hp === hp; i++) { if (air) { a.y = g.platforms()[0].y - 240; b.y = a.y; a.vy = b.vy = 0; b.x = a.x + 40; } g.update(); } return [(b.action || {}).type === 'buried' ? b.action.dur === g.opt('buryFrames')(b.hp) : 'no', b.kbVy > 0].join('/'); };
+    o.head = [slam(false, 0), slam(false, 90), slam(true, 60)].join();
+    { const { g, a, b, K } = duel(); b.x = a.x + 90; let slaps = 0, f0 = 0, hits = 0, h0 = 0; K.KeyS = true; K.KeyK = true; g.update(); K.KeyK = false; for (let i = 0; i < 80; i++) { K.KeyK = i % 3 === 0; if (b.onGround && !b.hitstun) b.x = a.x + 90; g.update(); if (a.attackFrame === 10 && f0 !== 10) slaps++; f0 = a.attackFrame; if (b.hp > h0) { hits++; h0 = b.hp; } } keysOff(g); o.slaps = [slaps >= 3, hits >= 2].join(); }
+    // up-B: far, not high
+    { const { g, a, b, K } = duel(); const m = g.platforms()[0]; b.x = m.x + 40; Object.assign(a, { x: m.x + m.w + 330, y: m.y - 20, vy: 0, onGround: false, jumps: 0 }); const x0 = a.x, y0 = a.y; K.KeyW = true; K.KeyK = true; g.update(); keysOff(g); K.KeyA = true; let top = 0; for (let i = 0; i < 48; i++) { g.update(); top = Math.max(top, y0 - a.y); } o.whirl = [Math.round(x0 - a.x) >= 240, top > 70 && top < 120].join(); for (let i = 0; i < 60 && !a.ledge && !a.onGround; i++) g.update(); o.back = !!(a.ledge || a.onGround); }
+    // his CPU: the cargo goes off the side that is nearer
+    { let near = 0, all = 0; for (let k = 0; k < 12; k++) { const { g, a, b } = lift('stick', -210 + k * 36), m = g.platforms()[0], s = a.x < m.x + m.w / 2 ? -1 : 1; seed = 900 + k; g.setCpu(true); g.opt('(settings.cpuLevel = 9, 0)'); g.opt('(sampleP1Input = q => { if (q.id === 0) cpuThink(q, players[1]); else q.input = cpuBlankInput(); })'); g.opt('(cpuThink = (f => (c, t) => { if (c.id === 0) f(c, t); else c.input = cpuBlankInput(); })(cpuThink), 0)'); for (let i = 0; i < 260 && a.grabInfo; i++) g.update(); g.update(); if (b.hp > 0) { all++; if (Math.sign(b.kbVx || b.x - a.x) === s) near++; } } o.aim = [all >= 10, near >= 0.8 * all].join(); o.aimed = near + '/' + all; }
+    { const g = boot(1280, 720, { noStart: true }), N = q => g.opt(q); o.shut = N('openKeys()').includes('golem'); N("(saveData.adv.a4 = { s: 1, t: 60 }, openScreen('adv'), advAt = 'a7', refreshScreen(), 0)"); g.tapBtn('x-go'); N('(countdown = 0, 0)'); g.update(); const foe = p(g, 1).fighter; p(g, 1).stocks = 0; for (let i = 0; i < 6 && g.state() === 'playing'; i++) g.update(); o.won = [foe, N('openKeys()').includes('golem'), /Golem/.test(g.el('o-news').textContent)].join(); }
+    { const go = n => { const g = boot(1280, 720, { noStart: true, realKeys: true }); g.startMatch({ mode: 'ev' + n, f: 'zip', countdown: 0 }); g.setCpu(false); return g; }, g = go(24), H = g.opt('applyHit'), v = p(g, 1), h0 = v.hp; H(p(g, 0), v, 10, 20, 45, 80, { move: 'fsmash' }); const none = v.hp === h0; H(p(g, 0), v, 27, 50, 80, 100, { move: 'dspecial' }); const rest = v.hp > h0;
+      const c = go(25), me = p(c, 0), w = p(c, 1), Q = c.platforms()[2]; steps(c, 20); w.x = me.x + 44; c.startAction(me, 'grab'); steps(c, 14); c.rawKeys.KeyD = true; steps(c, 2); c.rawKeys.KeyD = false; for (let i = 0; i < 40 && me.attackType !== 'cargo'; i++) c.update(); steps(c, 14); const before = c.state(); me.x = Q.x + 100; me.y = Q.y - 40; steps(c, 3); o.events = [p(g, 0).fighter, g.players.length, none, rest, before, c.state(), c.opt('solo.S').done.score > 0].join(); }
+    return o;
+  });
+  const ck = (id, text, f) => check(id + ': ' + text, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
+  ck('M2-FTR-GOLEM (cargo)', 'a hurtbox with a radius of 18 (Stick 14); forward throw lifts the victim over his head: he walks and jumps with it, A throws it forward, back (he turns), up, down (in the air straight down); mashing gets out sooner, a hit on him frees it, over the side both go in the same update', o => o.body === '18,14' && o.lift === 'cargo,grabbed,true' && o.walk === 'true,false/true/cargo,true,cargo' && /^f\/1\/1\/1\/-1\/\d+ b\/1\/-1\/-1\/-1\/\d+ u\/1\/1\/-?[01]\/-1\/\d+ d\/1\/1\/1\/-1\/\d+ d\/1\/1\/-?[01]\/1\/\d+$/.test(o.throws) && /^true,airrelease,/.test(o.mash) && o.freed === ',,false' && o.both === 1);
+  ck('M2-FTR-GOLEM (specials)', 'the punch is wound up turn by turn, the shield keeps it, B goes on with it, eight turns are kept by themselves and the next B is the punch (gone after it, and with a stock); the head buries whoever stands (as long as M1-HIT-04 says) and drives whoever flies down; the floor is slapped again and again; up-B goes 240+ to the side and 70-120 up', o => /^[2-5],\/true\/true,true,8\/,go,,2[678]$/.test(o.punch) && o.lost === null && o.snap === 'true,8' && o.head === 'true/false,true/false,no/true' && o.slaps === 'true,true' && o.whirl === 'true,true' && o.back);
+  ck('M2-CPU-GOLEM', 'carried off by the CPU, 80 % and more are thrown over the side that is nearer', o => o.aim === 'true,true');
+  ck('M2-FTR-GOLEM (won in Adventure)', 'he is closed until he is beaten at his place on the map; Lullaby (only Sing and Rest count) and Heavy Cargo (Stick has to be carried to the last car) can be won', o => o.shut === false && o.won === 'golem,true,true' && o.events === 'puff,4,true,true,playing,gameOver,true');
+}
+
+// KO percents on Last Stand from the middle, no DI and no recovery.
+{
+  const ko = (mv, dx, dy, n) => { for (let pc = 20; pc <= 240; pc += 4) { const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'golem', p2: 'stick', level: 1, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), v = p(g, 1), m = g.platforms()[0], air = /air$/.test(mv); a.facing = 1; a.x = m.x + m.w / 2; if (air) { a.y = m.y - 190; a.vy = 0; a.onGround = false; } v.hp = pc; const st = v.stocks; if (n) a.stored = { n, d: 0 }; g.startAttack(a, mv); const md = g.opt('atkData')(a), last = md.startup + md.active;
+    for (let i = 0; i < 260; i++) { if (a.attackFrame > 0 && a.attackFrame <= last && !v.hitstop && v.hp <= pc) { v.x = a.x + dx; v.y = a.y + dy; v.vx = v.vy = v.kbVx = v.kbVy = 0; v.onGround = !air && !dy; v.hitstun = 0; v.action = null; } g.update(); if (v.stocks < st) return pc; } } return 999; };
+  const R = tryVal(() => ({ punch: ko('nspecial', 50, 0, 8), fsmash: ko('fsmash', 50, 0), usmash: ko('usmash', 10, 0), dsmash: ko('dsmash', 44, 0), bair: ko('bair', -50, 0), fair: ko('fair', 44, 0) }));
+  check('M2-FTR-GOLEM: KO percents on Last Stand: the full punch 38-54, forward smash 44-62, up-smash 95-125, down smash 80-105, back air 70-95, forward air 60-85', !!R && R.punch >= 38 && R.punch <= 54 && R.fsmash >= 44 && R.fsmash <= 62 && R.usmash >= 95 && R.usmash <= 125 && R.dsmash >= 80 && R.dsmash <= 105 && R.bair >= 70 && R.bair <= 95 && R.fair >= 60 && R.fair <= 85, JSON.stringify(R));
 }
 
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------

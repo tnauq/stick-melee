@@ -1,3 +1,9 @@
+## 2026-12-23T07:00:00-06:00 [MANUAL] Golem: a heap of rock who carries people off (Claude, at the owner's request)
+- M2-FTR-GOLEM: broad shoulders with moss on them, a very small head with a sprout on it, fists like boulders. Forward throw lifts the opponent over his head: he walks and jumps with it and throws in any direction, or takes it over the edge with him. Neutral B winds up a punch that keeps (the cracks in his fist light up), side B hammers whoever stands into the floor, up B whirls far to the side, down B shakes the ground as often as B is pressed.
+- He is won on the first page of Adventure ("Between a rock", under Lost luggage). M2-CPU-GOLEM: his CPU carries people to the nearer side, winds the punch up when nobody is near and keeps it with the shield.
+- M3-MODE-06: two more events, 25 now: Lullaby (Puff against three Golems), Heavy Cargo (carry Stick along the train).
+- For kits: a throw can go on as a move, a hurtbox can be wider, a circle can be for people on the ground or in the air only, looks can live in files of their own (`src/render/golem.js`, `src/render/ink.js`).
+
 ## 2026-12-23T06:00:00-06:00 [MANUAL] Lancer: a pole with two blades, strongest close to his hands (Claude, at the owner's request)
 - M2-FTR-LANCER: plumed helmet, breastplate, a pole as long as he is, held in both hands and sliding through them. The opposite of Blade: a hit right in front of his hands does nearly twice as much as one with the end of the pole. Specials: a slam that charges for two seconds, four blows with one end after the other, a pole vault that follows the stick, a parry that gives a hit back 1.5 times as hard. Six outfits, three victory poses, a course in Target Test.
 - He is won on the Adventure map ("Point taken", under Hold the line). M2-CPU-LANCER: his CPU walks in close; two of three hits land with the strong part.

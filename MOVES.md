@@ -216,3 +216,27 @@ Pole fighter: strongest close to his hands.
 | Side B | Relay | side + B | 3-5 | 6-8 | 27 | - |
 | Up B | Pole vault | up + B | 5-12 | 8-19 | 37 | - |
 | Down B | Parry | down + B | - | - | 43 | - |
+
+## Golem
+Super heavy: carries people off. Forward throw does not throw yet: he lifts the opponent over his head. Walk and jump (once) with it; A or B throws it, forward or wherever the stick points.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Slap and lift | A | 6 | 6-8 | 18 | - |
+| Jab 2 | Slap and lift | A, A | 8 | 7-10 | 27 | - |
+| Forward tilt | Long swat | forward + A | 12 | 8-11 | 28 | - |
+| Up tilt | Over the top | up + A | 11 | 7-14 | 29 | - |
+| Down tilt | Low slap | down + A | 9 | 7-9 | 22 | - |
+| Dash attack | Rockslide | A while dashing | 9-13 | 9-23 | 45 | - |
+| Forward smash | Thunderclap | hold A / flick forward + A | 22 | 19-22 | 50 | - |
+| Up smash | Rafters | up, hold A | 20 | 15-18 | 44 | - |
+| Down smash | Twin falls | down, hold A | 17 | 12-16 | 43 | - |
+| Neutral air | Millstone | A in the air | 8-12 | 8-23 | 35 | 18 |
+| Forward air | Avalanche | forward + A | 17 | 17-20 | 41 | 28 |
+| Back air | Kickstone | back + A | 9-14 | 8-14 | 27 | 17 |
+| Up air | Keystone | up + A | 14 | 7-11 | 26 | 19 |
+| Down air | Paperweight | down + A | 16 | 15-19 | 41 | 28 |
+| Neutral B | Wind-up | B | - | - | 21 | - |
+| Side B | Headstone | side + B | 12-14 | 19-22 | 51 | - |
+| Up B | Whirl | up + B | 4-8 x5 | 6-47 | 63 | - |
+| Down B | Tremor | down + B | 6-8 | 10-13 | 30 | - |
