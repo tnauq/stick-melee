@@ -1,8 +1,8 @@
 # Stick Melee Review
-Reviewed commit: ae7adea   Review time: 2026-12-23T07:10:00-06:00   Run: verify
+Reviewed commit: 93e1506   Review time: 2026-12-23T07:40:00-06:00   Run: verify
 Last spec run: 31b0448
 Health: OK (REVIEWER=1 bash tools/check.sh: OK, index.html + src/ 9625 lines unchanged; check.sh takes ~4 min here; no DEV_RULES violations)
-Tests: 1145/1145 (check.sh at ae7adea); section 383 (M4-DET-07a) promoted to check(), bound 2.5x; TODO-PASS M2-ENG-01aj (landed 103a7c2, verify next run)
+Tests: 1154/1154 passed, todo 1/11 (node tests/sim.js at 93e1506, ~3.7 min here); section 375 (M2-ENG-01aj) promoted to check()
 Roadmap (STATE.md): M0 50/50, M1 129/129, M2 64/87, M3 41/65, M4 6/34, M5 2/18, P 0/10
 DEV_RULES violations since 4429c39: none. Commits: apply-edits 4d255b1 (M3-REP-05d) and its `edits:` / `state:` commits, implementer submissions 56fefd3 / ad831e8 / 5209be3 / e85902c (edits/ and proposals/ files only), [MANUAL] owner commits b5a865b / b239c3a / 683ef21 / 612c6c4 / d0c0b38 / cc15884 / ab91cf3 / 6a7010a (index.html 8945 lines with src/, no shrink). "Other commits": none.
 M2-ENG-01an landed during this run (c466c3f, edits/M2-ENG-01an-2.md) and is verified below.
@@ -20,12 +20,12 @@ Seams (diff a3e4c31..31b0448 read as one change: owner landings (touch controls,
 | 241 M4-DET-03c (Benjamin) | VERIFIED c042387 | section 445 promoted to check(); diff = the 4 spec edits, no test-only code; tests 1133/1133 |
 | 233 M4-DET-07a (Benjamin) | VERIFIED fc744ca | stateHash() = FNV-1a walk without JSON, no test-only code; section 383 passes at ae7adea (hashP50 0.1579 / snapP50 0.1068 = 1.48x, marginal: bound loosened to 2.5x at promotion; CI and local runs disagreed before). Promoted to check(), pass-order line dropped |
 | 224 M2-ENG-01ai (Lucas) | VERIFIED -> DONE 931e193 | diff = the spec (IMPACT_KB, MAX_DECALS appended to fx.js, second import line, two declarations replaced by comments); section 374 TODO-PASS, promoted to check(); pass-order line dropped |
-| 228 M2-ENG-01aj (Lucas) | still open | section 375 TODO-FAIL |
+| 228 M2-ENG-01aj (Lucas) | VERIFIED -> DONE 103a7c2 | diff = the spec (STATES, SPECIAL_MOVES appended to actions.js, second import line, two declarations replaced by comments), no test-only code; section 375 passes (golden e19b53813e2a775e); promoted to check(), pass-order line dropped |
 | Draft proposals/M2-STG-07d-2.md | REJECTED -> proposals/rejected/20261223-025400-M2-STG-07d-2.md | the phase flip only reverses the 40-unit drift, the cars never change order; the full design (swapX, numbers at 0 / 1380 / 1439 / 1440 / 1500 / 2999) is written in the rejection for M2-STG-07d-3 |
 | Backlog 242-245, 235, 237, 232, 220, 204, 206 | still [READY] (10) | TODO-FAIL at 31b0448; every SEARCH text once (index.html + src/); import blocks fixed |
 
 ## Changes for the next implementation pass (do in order)
-Lanes (verify run ae7adea): Benjamin = 242 (M3-HUD-01a, moved from Backlog; anchors checked once each; 243 M3-HUD-01b follows it, After: M3-HUD-01a); Lucas = 228 (M2-ENG-01aj, landed 103a7c2, TODO-PASS, verify next run), 244 (M2-ENG-01ap); Harper = drafting. Backlog [READY] 8 left (spec run tops off toward 10). Daily cap 16 (owner decision 35). Earlier: 
+Lanes (verify run 93e1506): Benjamin = 242 (M3-HUD-01a, edits/M3-HUD-01a.md pending; 243 M3-HUD-01b follows it, After: M3-HUD-01a); Lucas = 244 (M2-ENG-01ap; 228 aj is DONE 103a7c2); Harper = drafting. Backlog [READY] 8 left (spec run tops off toward 10). Daily cap 16 (owner decision 35). Earlier: 
 Base: af0e986 (re-checked at spec run 31b0448 after the owner landings: every SEARCH text of the open and [READY] items occurs once; earlier: a3e4c31, items 240 / 241 / 233 / 236 / 224 / 228 and of [READY] 235 / 237 / 232 / 220 / 204 / 206 / 242-245 was checked with `grep -cF` at a3e4c31: each occurs once in its file, or it quotes text an earlier item of its chain writes).
 How to write the SEARCH texts: every SEARCH text below is quoted exactly from index.html and occurs there once. Copy it from this file or the named chunk, keep the leading spaces exactly (count them), never shorten it. To insert a line, SEARCH the anchor line and REPLACE with the anchor line plus the new line(s).
 ### 1. M1-EDGE-12: DONE 7e7797a (verified at verify run 130f1f9; do not resubmit) - hits tested after every player has stepped

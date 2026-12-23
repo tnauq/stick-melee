@@ -1,3 +1,7 @@
+## 2026-12-23T07:40:00-06:00 [REVIEW] verify run, reviewed 93e1506
+- Health OK, no DEV_RULES violations (no "Other commits"); tests 1154/1154 passed, todo 1/11.
+- Verified M2-ENG-01aj (103a7c2): STATES + SPECIAL_MOVES moved to actions.js, golden e19b53813e2a775e, no test-only code; section 375 promoted to check(), pass-order line dropped; ROADMAP part aj DONE.
+- No rejected edit files; M3-HUD-01a edit file still pending in CI. No refill: Lucas holds M2-ENG-01ap, Benjamin M3-HUD-01a. [READY] Backlog 8 left for the spec run.
 ## 2026-12-23T07:31:21-06:00 [IMPLEMENT] M3-HUD-01a
 - emit dmgnum event from applyHit with the percent added
 - add dmgNumbersOn() deciding when popups show (training default)

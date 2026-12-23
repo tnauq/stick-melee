@@ -9855,7 +9855,7 @@ function simModuleIso(file, fns, grid) {   // loads a src/sim/ module alone: its
   const R = dataMoveL('src/data/actions.js', ['STATES', 'SPECIAL_MOVES'], 'e19b53813e2a775e', '[STATES, [...SPECIAL_MOVES]]');
   const keep = tryVal(() => /^export const ACTIONS = /m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/actions.js'), 'utf8')));
   const stay = /^function deriveState\(/m.test(html) && /^const ease = /m.test(html) && /^const GROUND_ONLY_ACTIONS = /m.test(html);
-  todo('M2-ENG-01aj: STATES and SPECIAL_MOVES are appended to src/data/actions.js (RUNTURN_FRAMES .. ACTIONS stay there), imported on a second import line from it, declared nowhere in index.html (deriveState, `const ease`, GROUND_ONLY_ACTIONS stay); the data is unchanged (golden e19b53813e2a775e); a 600-update CPU match stays finite',
+  check('M2-ENG-01aj: STATES and SPECIAL_MOVES are appended to src/data/actions.js (RUNTURN_FRAMES .. ACTIONS stay there), imported on a second import line from it, declared nowhere in index.html (deriveState, `const ease`, GROUND_ONLY_ACTIONS stay); the data is unchanged (golden e19b53813e2a775e); a 600-update CPU match stays finite',
     dataMoveOk(R) && keep === true && stay, JSON.stringify(Object.assign({ keep, stay }, R)));
 }
 
