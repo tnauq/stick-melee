@@ -157,7 +157,13 @@ export function drawHead(c, F) {
   }
   c.restore();
 }
-// Limbs of a round fighter: two joints between the rim and the end that ballEnd gives, a mitten or a boot on it.
+// The arm of a round fighter: a stub that grows out of the side of the body, no elbow, no hand. The near one's root has no ink, so it belongs to the ball.
+function fiStub(c, F, j, col, shadeCol, near) {
+  const x = j.hx, y = j.hy, l = Math.hypot(x, y) || 1, B = F.ball, e = ballEnd(B, x, y, B.arm), Y = F.headY, ux = x / l, uy = y / l, r0 = 9, r1 = 7, f = Math.atan2(uy, ux), ax = ux * B.r * 0.88, ay = Y + uy * B.r * 0.88, shape = (dx, dy) => { c.beginPath(); c.moveTo(ax - uy * r0 + dx, ay + ux * r0 + dy); c.arc(e.x + dx, Y + e.y + dy, r1, f + Math.PI / 2, f - Math.PI / 2, true); c.lineTo(ax + uy * r0 + dx, ay - ux * r0 + dy); c.closePath(); };
+  shape(0, 0); if (F.sil) { fiSil(c, F); return; } c.strokeStyle = F.ink; c.lineWidth = 3; c.stroke(); c.fillStyle = shadeCol; c.fill(); c.save(); c.clip(); shape(-1.4, -2.6); c.fillStyle = col; c.fill(); c.restore(); if (!near) return;
+  c.save(); c.beginPath(); c.arc(0, Y, B.r - 1.2, 0, Math.PI * 2); c.clip(); c.beginPath(); c.arc(ax, ay, r0 + 0.6, 0, Math.PI * 2); c.fillStyle = col; c.fill(); c.restore();
+}
+// Limbs of a round fighter: two joints between the rim and the end that ballEnd gives, a boot (or a mitten) on it.
 function fiBallLimb(c, F, S, j, leg, col, lit) {
   const x = leg ? j.fx : j.hx, y = leg ? j.fy : j.hy, mx = leg ? j.kx : j.ex, my = leg ? j.ky : j.ey, l = Math.hypot(x, y) || 1, B = F.ball, k = leg ? B.leg : B.arm, e = ballEnd(B, x, y, k), Y = F.headY, r = B.r * 0.7, a = [x / l * r, Y + y / l * r], q = [a[0] + mx * k, a[1] + my * k], E = [e.x, Y + e.y];
   fiInked(c, F, (dx, dy, w) => fiLimb(c, [a, [(q[0] + E[0]) / 2, (q[1] + E[1]) / 2], E], (leg ? S.leg : S.arm).map(v => v * w), dx, dy), col, lit); c.save(); c.translate(E[0], E[1]);
@@ -166,7 +172,7 @@ function fiBallLimb(c, F, S, j, leg, col, lit) {
   c.restore();
 }
 export function drawFighter(c, F) {
-  if (F.look === 'ball' && F.ball) { const S = FI.ball, lit = F.sil ? null : F.col, far = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; fiBallLimb(c, F, S, F.fLeg, 1, F.dark, far); fiBallLimb(c, F, S, F.fArm, 0, F.dark, far); fiBallLimb(c, F, S, F.nLeg, 1, F.far, lit); c.translate(0, F.headY); fiBall(c, F, F.ball.r); c.translate(0, -F.headY); if (F.weapon) { const e = ballEnd(F.ball, F.nArm.hx, F.nArm.hy, F.ball.arm); fiWeapon(c, F, [e.x, F.headY + e.y]); } fiBallLimb(c, F, S, F.nArm, 0, F.far, lit); c.restore(); return; }
+  if (F.look === 'ball' && F.ball) { const S = FI.ball, lit = F.sil ? null : F.col, far = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round'; fiBallLimb(c, F, S, F.fLeg, 1, F.dark, far); fiStub(c, F, F.fArm, F.far, F.dark, false); fiBallLimb(c, F, S, F.nLeg, 1, F.far, lit); c.translate(0, F.headY); fiBall(c, F, F.ball.r); c.translate(0, -F.headY); if (F.weapon) { const e = ballEnd(F.ball, F.nArm.hx, F.nArm.hy, F.ball.arm); fiWeapon(c, F, [e.x, F.headY + e.y]); } fiStub(c, F, F.nArm, F.col, F.far, true); c.restore(); return; }
   const S = FI[F.look] || FI.round, sy = F.shoulderY, lit = F.sil ? null : F.col, farLit = F.sil ? null : F.far; c.save(); c.lineJoin = 'round'; c.lineCap = 'round';
   fiLeg(c, F, S, F.fLeg, F.dark, farLit); fiArm(c, F, S, F.fArm, F.dark, farLit);
   fiInked(c, F, (dx, dy, k) => fiPoly(c, [[-S.chest * 0.42 * k + dx, sy - 7], [S.chest * 0.42 * k + dx, sy - 7], [S.chest * k + dx, sy - 2], [S.chest * 0.86 * k + dx, sy + 7], [S.waist * k + dx, -3], [-S.waist * k + dx, -3], [-S.chest * 0.86 * k + dx, sy + 7], [-S.chest * k + dx, sy - 2]]), F.far, lit);

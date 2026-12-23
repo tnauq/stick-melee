@@ -45,8 +45,7 @@ function resize() {
   dpr = Math.min(window.devicePixelRatio || 1, lowQuality() ? 1 : 2);   // M3-ART-04a: dpr capped at 1 in low quality
   canvas.width = Math.round(cssW * dpr);
   canvas.height = Math.round(cssH * dpr);
-  canvas.style.width = cssW + 'px';
-  canvas.style.height = cssH + 'px';
+  for (const e of [canvas, document.getElementById('bg')]) if (e) { e.style.width = cssW + 'px'; e.style.height = cssH + 'px'; }   // both layers: 100vh counts what a phone's browser bars cover, and the 3D stage slipped out from under the fighters
 }
 resize();
 window.addEventListener('resize', resize);
