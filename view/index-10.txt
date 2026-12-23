@@ -121,6 +121,8 @@ const SFX = (() => {
     star: () => { [659, 784, 988, 1319].forEach((f, i) => tone(f, 0.16, 'square', 0.07, 0, i * 0.08)); },
     horn: () => { for (let i = 0; i < 3; i++) { tone(233, 0.24, 'sawtooth', 0.07, 0, i * 0.42); tone(277, 0.24, 'square', 0.04, 0, i * 0.42); } },
     menu: () => tone(740, 0.05, 'square', 0.05),
+    key: (k = 1) => { tone(620 * k, 0.03, 'square', 0.045); noise(0.02, 0.05, 3000); },   // M3-BOSS-02: a key is pressed; steam from a pipe
+    hiss: () => noise(0.6, 0.12, 3400, 0.7),
     count: (go) => { tone(go ? 880 : 440, go ? 0.35 : 0.15, 'square', 0.08); say(go ? 'Go!' : String(Math.round(countdown / 60))); },
   };
 })();

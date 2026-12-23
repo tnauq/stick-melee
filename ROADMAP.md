@@ -2323,14 +2323,14 @@ spec: A series of 10 stages: 5 single matches against random fighters on random 
 done when: a scripted run (with an "instant win" debug flag) completes all 10 stages; scores and bonuses are computed; high scores per fighter saved.
 
 ### M3-BOSS-01 Classic boss: "The Hand"
-status: DONE e654380 ([MANUAL] owner session 2026-12-22, second part: a giant pencil instead of a hand, see GDD; src/modes/boss.js, src/render/boss.js, stage `page`, section 457)
+status: DONE e654380 ([MANUAL] owner session 2026-12-22, second part: a giant pencil instead of a hand; replaced by CPU on 2026-12-23, M3-BOSS-02; stage `page` stays)
 area: mode   deps: M2-ENG-03, M3-ENG-01   size: XL
 why: Owner decision 11: Classic ends with an original boss (like Master Hand).
 spec: A giant floating stick-figure hand (drawn with lines, 4× fighter scale) with HP (300 at difficulty 3, scaled), not KO-able by knockback (stamina-only). 10 attacks with clear tells (≥ 30 frames of telegraph for each): slap, punch, poke (multi-hit), grab and squeeze, finger gun (projectile bullets drawn as stars, not a gun: owner said no guns → "finger flick" shooting stars), crush from above, sweep, drill, laser line (a telegraphed vertical line), clap (if difficulty ≥ 4, a second hand appears at 50% HP). Deterministic attack selection from a seeded RNG.
 done when: tests: every attack has a ≥ 30 frame telegraph; the boss can be defeated by a scripted attacker; every attack is avoidable (a scripted dodge path exists for each).
 
 ### M3-BOSS-02 The last boss: CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-23, second part (Claude builds it; not for the lanes, not for drafts)
+status: DONE a10edf9 ([MANUAL] owner session 2026-12-23, second part: src/modes/boss.js, src/render/boss.js, stage `mainframe` with leaksAt in src/sim/stage.js, sections 457 and 464; the entrance runs outside the match, see GDD)
 area: mode   deps: M3-BOSS-01, M3-MODE-01, M5-MODE-02   size: XL
 why: Owner decision 43: the end of Classic and of Adventure is a floating computer named CPU, not a pencil.
 spec: A head as large as the pencil was, health instead of a percentage, nothing launches it. The face starts from the Sun Stone: a round face with a tongue inside rings of glyphs, built as a computer (screens for eyes, a slot for the mouth, ring traces, connector rays). The first time he is met he is a relief in the back wall; he cracks loose and floats forward in a cutscene of a few seconds that any button skips. A stage of its own: pipes that burst and let a green liquid out, live wires; both with warnings of at least 30 updates. At least ten attacks, each with a warning of at least 30 updates and a way past it; a second phase at half health.

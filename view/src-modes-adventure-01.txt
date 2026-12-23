@@ -2,7 +2,7 @@ import { event } from './events.js';
 import { SOLO_MODES } from './solo.js';
 import { bossMode } from './classic.js';
 // Adventure (ROADMAP M5-MODE-02, the owner's idea of 2026-12-23): a map of fights to work through over time; every place on it is a fight with an idea of its own, and some of them open a fighter, a stage or a hat
-// for good (src/data/unlocks.js: ['adv', place, stars]). Adventure+ opens when the pencil at the end is broken: the same map, harder, with the secrets on it (['advp', place, stars]).
+// for good (src/data/unlocks.js: ['adv', place, stars]). Adventure+ opens when CPU at the end is shut down: the same map, harder, with the secrets on it (['advp', place, stars]).
 // A place: id (page letter and number), at = [x, y] on its page in per cent, from = the places that open it (one is enough, none = open at once), plus = only on the map of Adventure+; then the fight:
 //   the options of `event` (src/modes/events.js), foes and mates with the levels of the first round, stocks = yours, par = what the third star asks for (seconds; 'survive': per cent taken at most; 'points': points ahead).
 const advFoe = (f, lv, o) => Object.assign({ f, lv }, o), advThin = (f, lv) => advFoe(f, lv, { wire: true, thin: true }), ADV_AIR = ['nair', 'fair', 'bair', 'uair', 'dair'];
@@ -29,7 +29,7 @@ export const ADVENTURE = [
   { id: 'c5', from: ['c4'], at: [70, 84], name: 'Underlined twice', words: 'Two giants', stage: 'fd', foes: [advFoe('brick', 5, { giant: true }), advFoe('ogre', 5, { giant: true })], stocks: 3, par: 100 },
   { id: 'x1', from: ['c4'], plus: true, at: [68, 14], name: 'Traced', words: 'Somebody has copied Stick, line for line', stage: 'battlefield', foes: [advFoe('echo', 5)], stocks: 3, foeStocks: 3, par: 120 },
   { id: 'x2', from: ['c6'], plus: true, at: [90, 14], name: 'Not responding', words: 'Something is wrong with this corner of the page', stage: 'page', foes: [advFoe('glitch', 6)], stocks: 3, foeStocks: 3, par: 120 },
-  { id: 'c6', from: ['c4'], at: [88, 46], name: 'The Author', words: 'Whoever draws stick figures can rub them out again', stage: 'page', boss: 3, stocks: 3, par: 150 },
+  { id: 'c6', from: ['c4'], at: [88, 46], name: 'CPU', words: 'Every opponent you ever beat was him', stage: 'mainframe', boss: 3, stocks: 3, par: 150 },
 ];
 export const ADV_LAST = 'c6';
 export function advPlace(id) { return ADVENTURE.find(q => q.id === id) || null; }

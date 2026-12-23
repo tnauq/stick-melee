@@ -1,3 +1,5 @@
+const step = 1000 / 60;
+let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
 function padTestText() {   // M3-UI-08a (exact name): per connected pad, the game action of each pressed button, the stick and the C-stick
   const pads = typeof navigator !== 'undefined' && navigator.getGamepads ? Array.from(navigator.getGamepads() || []) : [], M = activePadMap(), out = [];
   pads.forEach((gp, i) => { if (!gp) return;
@@ -43,6 +45,7 @@ function pollPadButtons() {
     prevStart = start; prevNav = { up: true, down: true, a: true, b: true }; return;   // a button still held after the capture is not a new menu press
   }
   padCapArmed = false;
+  if (entrance && matchState === 'playing') { const down = !!pads && Array.prototype.some.call(pads, gp => gp && (gp.buttons || []).some(q => q && (q.pressed || (q.value || 0) > STICK.button))); if (down && !entrance.held) skipEntrance(); else entrance.held = down; prevStart = start; prevNav = { up: true, down: true, a: true, b: true }; return; }   // M3-BOSS-02
   if (screen === 'setup') padSeats(pads);   // M3-UI-01: the second to fourth pad work their own slot
   if (start && !prevStart && !controlsOpen && !(screen === 'setup' && padJoined)) {
     if (cinema.on) cinemaPlay(); else if (matchState === 'menu') startMatch(); else if (matchState === 'gameOver') again();
@@ -207,14 +210,14 @@ function startMatch(opts = {}) {
   if (R || opts.stage) currentStage = R ? R.stage : opts.stage; if (solo) currentStage = solo.M.stage(solo.f); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; show('p-restart', !(solo && solo.tour)); }   // M3-UI-04
   if (!(opts.cup && opts.cup.sim)) MUSIC.start((solo && solo.M.music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
   restartMatch();
-  countdown = opts.countdown !== undefined ? opts.countdown : 180;
+  countdown = opts.countdown !== undefined ? opts.countdown : 180; entrance = null; const enter = !!(solo && solo.M.entrance && countdown > 0 && !R && !entranceSeen && PRESENT.on); if (enter) countdown = 60;   // M3-BOSS-02
   goShown = countdown === 0;
   matchState = 'playing'; { const q = players.find(p => !isCpu(p)); players.forEach(p => { p.hat = p === q && !R && settings.hat && isOpen(settings.hat) ? settings.hat : null; }); }   // M2-COS-02
   if (reel) loadReel(); if (opts.cup && opts.cup.sim) return;   // nobody watches: the screen of the tournament stays open
-  closeScreen(); show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true); wipe();
+  closeScreen(); show('menu', false); show('pause', false); show('over', false); show('ui', isTouch && !padConnected); show('pausebtn', true); wipe(); if (enter) beginEntrance();
 }
 function openMenu() {
-  closeCinema(); if (cupNow) endCupMatch(); dare = null; reel = null; matchState = 'menu'; solo = null; closeScreen(); refreshMenu(); menuSelState = null; wipe();
+  entrance = null; closeCinema(); if (cupNow) endCupMatch(); dare = null; reel = null; matchState = 'menu'; solo = null; closeScreen(); refreshMenu(); menuSelState = null; wipe();
   MUSIC.start('title');
   show('menu', true); show('pause', false); show('over', false); show('ui', false); show('pausebtn', false);
 }
@@ -244,11 +247,4 @@ function stepFrame() {   // M3-REP-05c (exact name): training frame advance: exa
   update();
   training.speed = sp; if (matchState === 'playing') matchState = 'paused';
   show('pause', false); return true;   // the match stays paused; the menu hides so the step can be seen (Escape / the pause button resume)
-}
-let pauseAsk = -999;   // M3-UI-04: the update of the first press while the rules switch pausing off; a second one within 2 seconds pauses after all
-function togglePause(force) {
-  if (cinema.on) { cinemaPlay(force ? true : undefined); return; }
-  if (matchState === 'playing' && !rules.pause && gameMode === 'versus' && !force && frame - pauseAsk > 120) { pauseAsk = frame; return; }
-  if (matchState === 'playing') { pauseAsk = -999; matchState = 'paused'; show('pause', true); }
-  else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
 }

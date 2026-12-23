@@ -187,6 +187,7 @@ bindButton('zbtn', () => { touch.grab = true; }, () => { touch.grab = false; });
 bindButton('jbtn', () => { touch.jump = true; }, () => { touch.jump = false; });
 
 canvas.addEventListener('touchstart', () => { SFX.unlock(); MUSIC.unlock(); }, { passive: true });
+canvas.addEventListener('pointerdown', () => { if (entrance && matchState === 'playing') skipEntrance(); });   // M3-BOSS-02
 
 // M2-ENG-01ah: GAME_KEYS lives in src/data/input.js
 document.addEventListener('keydown', e => {
@@ -198,6 +199,7 @@ document.addEventListener('keydown', e => {
     else if (e.code === 'Escape') closeKeys();
     if (e.preventDefault) e.preventDefault(); return;
   }
+  if (entrance && matchState === 'playing') { if (!e.repeat) skipEntrance(); if (e.preventDefault) e.preventDefault(); return; }   // M3-BOSS-02
   if ((screen || matchState === 'menu') && screenKey(e.code)) { if (e.preventDefault) e.preventDefault(); return; }
   if (matchState === "gameOver" && !cinema.on && (e.code === 'KeyR' || e.code === 'Enter')) { again(); return; }
   if (cinema.on) { if (cinemaKey(e.code, e.repeat) && e.preventDefault) e.preventDefault(); return; }

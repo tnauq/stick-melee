@@ -1,3 +1,10 @@
+let pauseAsk = -999;   // M3-UI-04: the update of the first press while the rules switch pausing off; a second one within 2 seconds pauses after all
+function togglePause(force) {
+  if (cinema.on) { cinemaPlay(force ? true : undefined); return; }
+  if (matchState === 'playing' && !rules.pause && gameMode === 'versus' && !force && frame - pauseAsk > 120) { pauseAsk = frame; return; }
+  if (matchState === 'playing') { pauseAsk = -999; matchState = 'paused'; show('pause', true); }
+  else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
+}
 function hasWon(p) { return winSide !== null ? teamOf(p) === winSide : p.stocks > 0 || (!!lineup && lineup.teams && players.some(q => q.stocks > 0 && teamOf(q) === teamOf(p))); }   // M3-ENG-01 (exact name)
 const WIRE_COL = '#ff7bd5';
 function sideColor(p) { return lineup && lineup.teams && !solo ? TEAMS[lineup.slots[p.id].team].color : p.color; }   // (exact name) the colour of p's side: its team's, or its own

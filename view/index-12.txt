@@ -90,6 +90,24 @@ function stepPillars() {   // M2-STG-09 (exact name): attacks wear the two pilla
       p.hitLog = Object.assign(p.hitLog || {}, { [key]: true }); s.hp -= S.ahs[n].dmg; emit('fx', 'clank', B.x + B.w / 2, S.list[n].y); emit('sfx', 'block'); if (s.hp > 0) return;
       s.gone = matchFrames + P.back; s.y = 1e5; players.forEach(q => { if (q.onPlat === 1 + P.plat) q.onPlat = -1; }); for (const k of [0.2, 0.5, 0.8]) emit('fx', 'boom', B.x + B.w / 2, B.y + B.h * k, { dur: 22, color: '#ffb35c', r: 46 }); emit('shake', 10); emit('sfx', 'boom'); }); });
 }
+function leakEvery() { const L = (STAGES[currentStage] || {}).leaks; return !L ? 0 : solo ? solo.M.leaks || 0 : settings.hazards === true ? L.every : 0; }   // (exact name) M3-BOSS-02: the updates of one round of the Mainframe's hazards, 0 = off
+function leakHits() {   // M3-BOSS-02 (exact name): coolant from a burst pipe, the pool it leaves, a cut cable that goes live, and a pool under current; nobody gets the credit, and a burn waits 40 updates for the next one
+  const every = leakEvery(); if (!every) return; const L = STAGES.mainframe.leaks, Q = leaksAt(matchFrames, L, every), m = platforms[0], P = Q.pour, W = Q.wire, pool = Q.pool, y = m.y;
+  if (P && P.t === -L.warn) emit('sfx', 'hiss'); if (P && P.t === 0) { emit('sfx', 'boom'); emit('shake', 7); } if (P && P.t >= 0 && P.t < L.pour - 10 && P.t % 5 === 0) emit('particles', m.x + P.x, y - 14, 3, P.t % 10 ? 1 : -1, ['#5dff7a', '#1fbf4a', '#d8ffe0']); if (W && (W.t === 0 || W.t === 32)) emit('sfx', 'hit', 12, false, 'zap');
+  players.forEach(op => {
+    if (op.stocks <= 0 || op.hitstop > 0 || op.invincible > 0 || isIntangible(op) || (op.action && /grabbed|respawn/.test(op.action.type))) return; const C = hurtCapsule(op), burn = (x, o) => { op.leakT = matchFrames + 40; endLedge(op); queueHit(projHitter({ owner: -1, x: x, y: op.y, vx: op.x - x || 1 }), op, o.dmg, o.bkb, o.angle, o.kbg, { electric: !!o.electric }); };
+    if (pool && !pool.live && matchFrames % 30 === 0 && op.onGround && op.onPlat === 0 && Math.abs(op.x - m.x - pool.x) < pool.r) { op.hp = Math.min(999, op.hp + L.seep); if (op.stats) op.stats.taken += L.seep; emit('particles', op.x, y - 8, 4, 0, ['#5dff7a', '#d8ffe0']); }   // it burns a little, and throws nobody
+    if (op.leakT > matchFrames) return;
+    if (P && P.t >= 0 && P.t < L.pour - 10 && Math.min(Math.abs(C.x1 - m.x - P.x), Math.abs(C.x2 - m.x - P.x)) < L.w / 2 - 6 + C.r && Math.max(C.y1, C.y2) > y - L.top) { burn(m.x + P.x, { dmg: L.pourDmg, angle: 70, bkb: 46, kbg: 40 }); return; }
+    if (W && W.t >= 0 && [14, 46, 78].some(h => circleHitsCapsule(m.x + W.x, y - h, L.wireR, C))) { burn(m.x + W.x, { dmg: L.wireDmg, angle: 76, bkb: 52, kbg: 56, electric: true }); return; }
+    if (pool && pool.live && op.onGround && op.onPlat === 0 && Math.abs(op.x - m.x - pool.x) < pool.r) burn(m.x + pool.x, { dmg: L.wireDmg, angle: 82, bkb: 52, kbg: 56, electric: true });
+  });
+}
+function cpuLeaks(c, t, inp) {   // M3-BOSS-02 (exact name): a CPU steps out from under a joint that is about to burst, away from a cable and off a pool under current (off any pool, when nobody is near); true = this update is spent on it
+  const every = leakEvery(); if (!every || !c.onGround || c.ledge || c.hitstun > 0 || c.hitstop > 0 || c.attackFrame > 0 || c.action || c.jumpsquat > 0) return false;
+  const L = STAGES.mainframe.leaks, Q = leaksAt(matchFrames, L, every), m = platforms[0], x = c.x - m.x, low = c.onPlat === 0, bad = [], q = Q.pool; if (Q.pour && Q.pour.t > -56) bad.push([Q.pour.x, L.w / 2 + 30]); if (low && q && (q.live || q.soon || Math.abs(t.x - c.x) > 220)) bad.push([q.x, L.poolW / 2 + 18]); if (low && Q.wire && Q.wire.t > -50) bad.push([Q.wire.x, L.wireR + 34]);
+  const on = bad.filter(([a, r]) => Math.abs(x - a) < r); if (!on.length) return false; const lo = Math.min(...on.map(([a, r]) => a - r)), hi = Math.max(...on.map(([a, r]) => a + r)); cpuStick(inp, lo > 24 && (hi > m.w - 24 || x - lo < hi - x) ? -1 : 1, 0); return true;
+}
 function cpuLava(c, M, inp) {   // M2-STG-09 (exact name): a CPU goes up to a platform that stays dry before the lava arrives; true = this update is spent on it
   if (lavaTop(matchFrames + 100) > 1e5 || c.ledge || c.hitstun > 0 || c.hitstop > 0 || c.attackFrame > 0) return false; const hot = Math.min(lavaTop(), lavaTop(matchFrames + 60), lavaTop(matchFrames + 100)), feet = c.y + 40, dry = platforms.filter(q => !q.gone && q.y < hot - 8);
   if (c.onGround ? feet < hot - 6 : dry.some(q => q.y >= feet - 4 && c.x > q.x + 12 && c.x < q.x + q.w - 12)) return false;   // stands dry, or will land dry
@@ -124,7 +142,8 @@ const soloApi = {   // (exact name) what a solo mode may use (src/modes/solo.js)
   back: p => respawn(p), slot: slotOf, leave(p) { p.stocks = 0; leaveMatch(p); }, own(p, key) { p.overs = []; setFighter(p, key); }, level(p, n) { p.lv = n; },
   // M3-BOSS-01: what is no fighter hits, shoots and is hit. o = { x, y (where it touches), vx (which way it sends you), dmg, bkb, kbg, angle, set (a fixed launch) }; false = nothing there to hit
   touch: (p, x, y, r) => p.stocks > 0 && circleHitsCapsule(x, y, r, hurtCapsule(p)),
-  hit(p, o) { if (p.stocks <= 0 || isIntangible(p) || (p.action && (p.action.type === 'grabbed' || p.action.type === 'respawn'))) return false; queueHit(projHitter({ owner: -1, x: p.x - Math.sign(o.vx || 1) * 8, y: o.y, vx: o.vx }), p, o.dmg, o.bkb || 0, o.angle, o.kbg === undefined ? 100 : o.kbg, o.set === undefined ? {} : { setKB: o.set }); return true; },
+  hit(p, o) { if (p.stocks <= 0 || isIntangible(p) || (p.action && (p.action.type === 'grabbed' || p.action.type === 'respawn'))) return false; queueHit(projHitter({ owner: -1, x: p.x - Math.sign(o.vx || 1) * 8, y: o.y, vx: o.vx }), p, o.dmg, o.bkb || 0, o.angle, o.kbg === undefined ? 100 : o.kbg, Object.assign(o.set === undefined ? {} : { setKB: o.set }, o.electric ? { electric: true } : {})); return true; },
+  pull(p, dx) { if (p.stocks > 0 && !p.ledge && !(p.hitstop > 0) && !(p.action && /grabbed|respawn/.test(p.action.type))) p.x += dx; },   // M3-BOSS-02: a draught moves p by dx in this update
   shoot: o => spawnProjectile({ id: -1 }, o),
   blows() {   // every attack and shot of this update as circles { x, y, r, dmg, land }; land(x, y) = it has hit there: once per swing, with the hitlag, sparks and sound of a hit; false = this swing has hit already
     const L = [], mark = (x, y, d, dir, kind, sp) => { emit('fx', 'star', x, y, { r: Math.min(30, 12 + d) }); emit('sfx', 'hit', d, sp, kind); emit('particles', x, y, 8 + Math.floor(d / 2), dir, sp ? [SPECIAL_COLOR, '#ffd6f5', '#fff'] : null); emit('shake', Math.min(8, 3 + Math.floor(d / 4))); };
@@ -135,6 +154,12 @@ const soloApi = {   // (exact name) what a solo mode may use (src/modes/solo.js)
 function stepSolo() {   // (exact name) after the hits of every update
   if (matchState !== 'playing') return; solo.M.step(solo.S, soloApi); if (solo.S.done) { matchState = 'gameOver'; showSolo(); }
 }
+// The last boss's entrance (M3-BOSS-02): a picture before the countdown (what it shows: src/modes/boss.js sceneAt). It stands outside the match: no clock runs, nothing is recorded, no snapshot and no replay knows it.
+let entrance = null, entranceSeen = false;   // (exact names) { t, held (a pad button was down already) }; it runs once per visit to the page, any key, tap or button ends it
+function beginEntrance() { entrance = { t: 0, held: true }; entranceSeen = true; show('ui', false); show('pausebtn', false); stepFollow(); }   // (exact name)
+function endEntrance() { if (!entrance) return; const early = entrance.t < BOSS.scene; entrance = null; show('ui', isTouch && !padConnected); show('pausebtn', true); if (early) { particles = []; effects = []; shake = 0; resetFollow(); const V = soloView(); if (V) Object.assign(follow, { x: V.x, y: V.y, h: Math.max(V.h, (V.w || 0) / (cssW / cssH)) }); wipe(); } }   // (exact name)
+function skipEntrance() { if (!entrance || entrance.t < 12) return !!entrance; endEntrance(); return true; }   // (exact name) true = the press was for the entrance
+function stepEntrance() { entrance.t++; sceneStep(entrance.t, soloApi); if (entrance.t > 178) emit('music', 'tick'); emit('age'); if (entrance.t >= BOSS.scene) endEntrance(); }   // (exact name) one update of it; the music starts when he is out
 function soloView() { const M = solo && matchState !== 'menu' ? solo.M : null; return M && M.view ? M.view(solo.S, soloApi) : null; }   // (exact name) a camera of the mode's own, or null
 function simStep() {
   frame++;
@@ -363,7 +388,7 @@ function simStep() {
   projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied
   thrownHits();   // M3-ENG-07
   hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits
-  lavaHits();
+  lavaHits(); leakHits();
   for (const e of hitEvents.splice(0)) { applyHit(e.attacker, e.victim, ...e.rest); const o = e.rest[4], B = o && o.move && e.attacker.attackType === o.move && specialOf(e.attacker); if (B && B.onHit) B.onHit(e.attacker, e.victim, atkData(e.attacker), simApi); }   // M1-ATK-10: every hit of this update lands, whatever the slot order
   if (currentStage === 'lavatemple') players.forEach(p => { if (p.lavaT === matchFrames + STAGES.lavatemple.lava.again && p.hitstun > 18) { p.hitstun = 18; p.jumps = Math.max(p.jumps, Math.min(1, p.s.airJumps)); } });   // M2-STG-09: thrown out of the lava one can act again near the top, with a jump left
   if (rules.mode === 'stamina' && gameMode === 'versus' && matchState === 'playing') staminaOut();

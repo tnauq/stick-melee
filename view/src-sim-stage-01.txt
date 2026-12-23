@@ -13,4 +13,13 @@ export function isleAt(I, k, mf) {
   if (u >= C - I.move) return { dx: I.step * (1 - e((u - C + I.move) / I.move)), away: false }; if (u >= C - 2 * I.move) return { dx: I.step + (I.far - I.step) * (1 - e((u - C + 2 * I.move) / I.move)), away: true };
   return { dx: I.far, away: true };
 }
+// M3-BOSS-02 (exact name): what the Mainframe's pipes and cut cables do at update mf of the match. L = STAGES.mainframe.leaks, every = the updates of one round (0 = the hazards are off). A negative t = it is still warning.
+//   pour = the joint that bursts { x (from the main body's left edge), t }; pool = the puddle it leaves { x, r (half its width now), live, soon (under current, or about to be) }; wire = the cable that goes live { x, t }; null = nothing there
+export function leaksAt(mf, L, every) {
+  const out = { pour: null, pool: null, wire: null }; if (!every) return out;
+  const n = Math.floor(mf / every), t = mf % every, x = L.joints[(n * 2 + Math.floor(n / 3)) % 3], X = L.wires[(n + Math.floor(n / 2)) % 2], a = t - Math.round(every * 0.36), b = t - Math.round(every * 0.74), end = L.pour + L.pool;
+  if (a >= -L.warn && a < L.pour) out.pour = { x, t: a }; if (b >= -L.warn && b < L.live) out.wire = { x: X, t: b };
+  if (a >= 14 && a < end + 40) { const r = L.poolW / 2 * Math.min(1, (a - 14) / 50) * (a < end ? 1 : 1 - (a - end) / 40), near = !!out.wire && Math.abs(X - x) < L.poolW / 2 + L.wireR + 12; out.pool = { x, r, live: near && b >= 0 && a < end, soon: near && b < 0 && a - b < end }; }
+  return out;
+}
 
