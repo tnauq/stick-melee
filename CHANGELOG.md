@@ -1,9 +1,20 @@
+## 2026-12-23T03:30:00-06:00 [MANUAL] Floating Isles, a stage that leaves (Claude, asked for by the owner)
+- M2-STG-10: five sets of islands over a sea of clouds. With hazards on a set stays twenty seconds, then drifts off to the left while the next one comes in from the right; without them the first one stays. A house in a meadow, two halves in autumn, a ruin, three steps in blossom, a long field with lamps.
+- Won at a new place on the second page of Adventure. CPUs run for the edge and jump when the next island is near enough.
+- The engine: the blast lines, the respawns and the items hang on where the stage is (`stageBox`), not on its main body, so a main body may move.
+- Section 463 is new; 456 and 460 follow.
+
 ## 2026-12-23T03:00:00-06:00 [MANUAL] Glitch, the last secret of Adventure+ (Claude, asked for by the owner)
 - M2-FTR-GLITCH: a flat figure made of squares that never finished loading: it jumps from picture to picture, two colours peel off it, and it hits with things from a desktop: a big cursor, pop-ups, brackets, a folder, a loading bar, a caps lock key. Error (a sign with a number from 1 to 9: 1 hurts him, 7 heals him, 8 freezes, 9 is the end), Dead pixels (squares in an arc), Arrow key (throws him up and leaves him free to act, once per trip off the ground), Buffer (swallows three shots, lets them out at once), a fan that lifts without hurting.
 - He waits behind The Author in Adventure+; the Target Test with nine fighters is the second way to him. Six outfits, three victory poses, a voice, an ending, his own Target Test course.
 - M2-CPU-GLITCH: holds the box out against shots, uses the sign at arm's length.
 - The engine: `snap` (poses without anything in between), `prop` (a thing drawn where a move hits), `noLCancel`, `oncePerAir`, a circle that keeps what it swallows (`store`), wind that lifts (`S.gust`).
 - Section 462 is new; 75 (golden table), 399, 402, 456 and 460 follow.
+
+## 2026-12-23T02:56:00-06:00 [MANUAL] Five more events: The Big One, Slip Up, Sky High, Echoes, Glitch in the System (Claude)
+- M3-MODE-06: events 11, 12, 19, 26 and 27 of the plan, now that their fighters and their stage exist (Slick stands in for Mimic in Sky High). An event with somebody who has not been found yet stays shut.
+- An event can freeze the ground (`ice`) and make every sign of Glitch a nine (`nines`). The list of events fits upright phones with 20 of them.
+- Section 440 follows.
 
 ## 2026-12-23T02:56:00-06:00 [MANUAL] Glitch, the last secret of Adventure+ (Claude, asked for by the owner)
 ## 2026-12-23T02:56:00-06:00 [MANUAL] Floating Isles, a stage that leaves (Claude, asked for by the owner)

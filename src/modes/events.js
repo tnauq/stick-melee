@@ -2,12 +2,12 @@ import { OVERRIDES } from '../sim/kit.js';
 // Event matches (ROADMAP M3-MODE-06): a fixed set-up with a goal and a way to fail. Interface: see src/modes/solo.js; every event is one of SOLO_MODES under the key ev<number>.
 //   f: the fighter (none = your choice); foes / mates: slots { f, lv, metal, giant, guard (stands and shields), wire (an outline that hits hard; with thin: a light one) }; stage; stocks (yours), foeStocks; time in seconds; hp / foeHp = your / their damage at the start
 //   goal: 'ko' (all foes out, inside the time if there is one) | 'survive' (until the time is up; the damage you took is the score) | 'points' (more KOs minus falls than anybody else when time is up)
-//         | 'shields' (break n shields); only = the moves of yours that hurt; tiny, hazards, lava (how many times faster it rises), rain: { every, kinds } = items that fall; mate: the ally may not lose a stock (free: it may)
+//         | 'shields' (break n shields); only = the moves of yours that hurt; tiny, hazards, lava (how many times faster it rises), rain: { every, kinds } = items that fall; ice = nobody has a grip; nines = every sign of Glitch says 9; needs = the fighter who has to be open first; mate: the ally may not lose a stock (free: it may)
 // Tiers of five: the next five open when the five before them are done.
 OVERRIDES.metal = { mul: { weight: 2 } };
 const AERIALS = ['nair', 'fair', 'bair', 'uair', 'dair'], TIER = 5, time = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
 export const event = (name, words, o) => ({
-  name, words, event: true, f: o.f || null, hazards: !!o.hazards, plates: 1 + (o.mates || []).length + o.foes.length, more: 'low', show: v => (o.goal === 'survive' ? v + '% taken' : o.goal === 'points' ? (50 - v > 0 ? '+' : '') + (50 - v) + ' points' : time(v)), stage: () => o.stage || 'battlefield',
+  name, words, event: true, f: o.f || null, needs: o.needs || null, ice: !!o.ice, nines: !!o.nines, hazards: !!o.hazards, plates: 1 + (o.mates || []).length + o.foes.length, more: 'low', show: v => (o.goal === 'survive' ? v + '% taken' : o.goal === 'points' ? (50 - v > 0 ? '+' : '') + (50 - v) + ' points' : time(v)), stage: () => o.stage || 'battlefield',
   slots: (f, alt) => { const team = o.goal === 'points' ? -1 : 0; return [{ f: o.f || f, alt: o.f && o.f !== f ? 0 : alt, cpu: false, team }, ...(o.mates || []).map(q => Object.assign({ team }, q)), ...o.foes.map(q => Object.assign({ team: team < 0 ? -1 : 1 }, q))]; },
   hurts: o.only ? (a, move) => a.id !== 0 || o.only.includes(move) : null,
   dress(G, p) { const q = G.slot(p); if (q.metal) { G.add(p, { id: 'event', use: 'metal', until: 'stock' }); p.color = '#c3cbe0'; } if (q.wire) G.add(p, { id: 'event', use: q.thin ? 'wire' : 'cruel', until: 'stock' }); if (q.giant) G.add(p, { id: 'size', use: 'size:big', until: 'stock' }); if (o.tiny) G.add(p, { id: 'size', use: 'size:small', until: 'stock' }); },
@@ -40,6 +40,11 @@ export const EVENTS = [
   event('Wall of Pain', 'Puff\'s back air is the only thing that works on Volt', { f: 'puff', foes: [cpu('volt', 5)], stage: 'fd', only: ['bair'], stocks: 2 }),
   event('Cruel World', 'Last a minute against the Cruel outlines', { foes: [cpu('stick', 9, { wire: true }), cpu('volt', 9, { wire: true }), cpu('blade', 9, { wire: true })], goal: 'survive', time: 60 }),
   event('Arena Champion', 'Arena Shift, three level 9 opponents', { foes: [cpu('blade', 9), cpu('volt', 9), cpu('puff', 9)], stage: 'arena', stocks: 3 }),
+  event('The Big One', 'Ogre against an Ogre twice his size', { f: 'ogre', foes: [cpu('ogre', 6, { giant: true })], stage: 'fd', stocks: 2 }),
+  event('Slip Up', 'Story Heights is frozen over: nobody has any grip', { f: 'slick', needs: 'slick', foes: [cpu('brick', 5), cpu('blade', 5)], stage: 'storyheights', ice: true, stocks: 2 }),
+  event('Sky High', 'Two who take their time coming down, on islands that do not wait', { needs: 'slick', foes: [cpu('puff', 6), cpu('slick', 6)], stage: 'isles', hazards: true, stocks: 3 }),
+  event('Echoes', 'Echo, Stick and the same again: the most points in two minutes', { f: 'echo', needs: 'echo', foes: [cpu('stick', 6), cpu('echo', 6), cpu('stick', 6)], goal: 'points', time: 120 }),
+  event('Glitch in the System', 'Every sign says nine, his too, and nothing else works', { f: 'glitch', needs: 'glitch', foes: [cpu('glitch', 5)], stage: 'fd', only: ['sspecial'], nines: true, stocks: 2, foeStocks: 2 }),
 ];
 export function eventDone(i, records) { return Object.keys(records['ev' + (i + 1)] || {}).length > 0; }   // records = saveData.solo
 export function eventOpen(i, records) { const t = Math.floor(i / TIER); for (let k = (t - 1) * TIER; k < t * TIER; k++) if (k >= 0 && !eventDone(k, records)) return false; return true; }
