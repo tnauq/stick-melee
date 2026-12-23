@@ -39,6 +39,11 @@ STAGES.targets_blade = course('Course: Blade', 260, [-440, 1180, -80, 340],
 STAGES.targets_puff = course('Course: Puff', 200, [-600, 800, 0, 860],
   [], [soft(-330, 320, 90), soft(440, 320, 90), soft(55, 560, 90), soft(640, 560, 80), soft(-520, 600, 80)],
   [[-250, 150], [-400, 430], [-180, 640], [100, 830], [380, 640], [590, 430], [450, 150], [100, 350], [760, 700], [-560, 750]]);
+// Ogre: stairs up, a long way down for the dive kick, and three tough targets for whoever takes his time.
+STAGES.targets_ogre = course('Course: Ogre', 340, [-120, 1560, -460, 460],
+  [block(460, 110, 260), block(840, 220, 220), block(1060, -420, 460), block(1520, 200, 40, 660)],
+  [soft(1120, -270, 90), soft(1370, -150, 90), soft(1120, 0, 90)],
+  [[210, 60], [-84, 50], [60, 250], [670, 160, 24], [590, 300], [1010, 270, 24], [940, 420], [1280, 90], [1410, -60], [1476, -374, 24]]);
 const clock = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
 export const TARGETS_MODE = {
   name: 'Target Test', words: 'Ten targets against the clock, on a course built for the fighter', plates: 1, stage: f => (STAGES['targets_' + f] ? 'targets_' + f : 'targets_stick'), more: 'low', show: clock,

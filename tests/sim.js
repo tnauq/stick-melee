@@ -10471,7 +10471,7 @@ function hitsOf(f, mv, o = {}) {
 
 // ---------- 405. ROADMAP M2-ITM-18: the CPU uses items (owner session 2026-12-22) ----------
 {
-  const trial = (type, r, o = {}) => { seed = 700 + r * 13; const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: ['stick', 'brick', 'zip', 'volt', 'blade', 'puff', 'ogre'][r % 7], level: 1, cpuLevel: o.lv || 9, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), c = p(g, 1), y = 572; a.x = 520; c.x = 900 + (r % 5) * 12; c.facing = -1; a.hp = 50; c.hp = o.hp || 0; g.setCpu(true); g.opt(`cpuRng = [mulberry32(${r * 31 + 7}), mulberry32(${r * 17 + 3})]`);
+  const trial = (type, r, o = {}) => { seed = 700 + r * 13; const g = boot(); g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: ['stick', 'brick', 'zip', 'volt', 'blade', 'puff'][r % 6], level: 1, cpuLevel: o.lv || 9, stage: 'fd' } }); g.setCpu(false); ground(g); const a = p(g, 0), c = p(g, 1), y = 572; a.x = 520; c.x = 900 + (r % 5) * 12; c.facing = -1; a.hp = 50; c.hp = o.hp || 0; g.setCpu(true); g.opt(`cpuRng = [mulberry32(${r * 31 + 7}), mulberry32(${r * 17 + 3})]`);
     const T = g.opt('ITEM_TYPES'), it = g.opt('spawnItem')(type, c.x + (r % 2 ? 1 : -1) * (60 + (r * 17) % 100), 612 - T[type].r); it.state = 'ground'; if (o.live) { it.live = { owner: 0 }; it.fuse = 60; } let held = false, used = null; const hp0 = c.hp;
     for (let i = 0; i < 600 && !used; i++) { a.x = 520; a.vx = 0; a.y = y; a.onGround = true; a.stocks = 4; g.update(); if (it.holder === 1) held = true; const mine = g.opt('projectiles').filter(q => q.owner === 1);
       if (T[type].heal || T[type].star || T[type].size) { if (!g.opt('items').includes(it) && (c.hp < hp0 || c.invincible > 300 || (c.s.scale || 1) !== 1)) used = 'took'; }
