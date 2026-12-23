@@ -1,3 +1,8 @@
+## 2026-12-23T05:21:10-06:00 [IMPLEMENT] M2-ENG-01ai
+- moved IMPACT_KB and MAX_DECALS into src/data/fx.js
+- TODO: M2-ENG-01ai: golden passes; IMPACT_KB 120, MAX_DECALS 700 remain available
+- Deviation: none
+
 ## 2026-12-23T05:18:20-06:00 [IMPLEMENT] M4-DET-07a
 - Added stateHash() with FNV-1a over sim fields in snapshot order, no JSON
 - TODO: M4-DET-07a: TODO line passes (unsigned 32-bit, 0 JSON, state unchanged, equal on same inputs, sensitive to rules/winSide/solo.S, not -0/p.s, median <=1.5x snapshot)
