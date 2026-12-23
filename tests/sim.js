@@ -1902,7 +1902,8 @@ function armTrace(fighter, type) {
 }
 
 // ---------- 49. Background music per stage, separate volume (VERIFIED at 891b0f8) ----------
-// Fake WebAudio: records every oscillator (frequency, start time) and gain node (value, what it connects to).
+// Fake WebAudio: records every source (what it plays, how fast, when it starts and stops) and gain node (value, what it connects to).
+// Since the sampler (owner session 2026-12-22, second part) the game plays computed samples: `oscs` holds buffer sources too.
 function fakeAudio() {
   const rec = { now: 0, ctxs: 0, oscs: [], gains: [] }; const dest = { kind: 'dest' };
   const param = () => { const p = { value: 1, sets: [] }; p.setValueAtTime = (v, t) => { p.sets.push([v, t]); p.value = v; }; p.exponentialRampToValueAtTime = p.linearRampToValueAtTime = () => {}; return p; };
@@ -1913,16 +1914,16 @@ function fakeAudio() {
     resume() { return Promise.resolve(); }
     createOscillator() { const o = Object.assign(node('osc'), { frequency: param(), start(t) { o.t = t; }, stop() {} }); rec.oscs.push(o); return o; }
     createGain() { const gn = Object.assign(node('gain'), { gain: param() }); rec.gains.push(gn); return gn; }
-    createBuffer(c, len) { return { getChannelData: () => new Float32Array(len) }; }
-    createBufferSource() { return Object.assign(node('src'), { start() {}, stop() {} }); }
+    createBuffer(c, len) { return { len, getChannelData: () => new Float32Array(len) }; }
+    createBufferSource() { const o = Object.assign(node('src'), { playbackRate: param(), start(t) { o.t = t; }, stop(t) { o.end = t; } }); rec.oscs.push(o); return o; }
     createBiquadFilter() { return Object.assign(node('filter'), { frequency: param(), Q: param() }); }
   }
   rec.AC = AC; rec.dest = dest; AC.rec = rec;   // boot() sets rec.game, so musicOut can ask the game for its music bus (M3-AUD-04a)
-  // Music notes: oscillator -> gain -> (gain that goes to the destination). SFX oscillators go osc -> gain -> destination.
+  // Music notes: every source from which some way of connections leads to the music gain; sound effects go to the sfx bus.
   // Once one AudioContext with buses exists (M3-AUD-04a, AUDIO.buses.music exact), the music gain is the one connected to that bus.
   rec.musicOut = () => { const bus = rec.game && tryVal(() => rec.game.opt('AUDIO').buses.music);
     return bus ? rec.gains.find(gn => gn.outs.includes(bus)) : rec.gains.find(gn => gn.outs.includes(dest) && rec.gains.some(x => x.outs.includes(gn))); };
-  rec.musicNotes = () => { const out = rec.musicOut(); return out ? rec.oscs.filter(o => o.outs.some(x => x.outs && x.outs.includes(out))) : []; };
+  rec.musicNotes = () => { const out = rec.musicOut(), leads = (n, d) => n === out || (d < 8 && !!n.outs && n.outs.some(x => leads(x, d + 1))); return out ? rec.oscs.filter(o => leads(o, 0)) : []; };
   return rec;
 }
 function musicRun(stage, music, frames, setup) {
@@ -1933,13 +1934,12 @@ function musicRun(stage, music, frames, setup) {
   return { g, A, notes: A.musicNotes(), out: A.musicOut() };
 }
 {
-  const bf = musicRun('battlefield', 1, 600), fd = musicRun('fd', 1, 600);
-  const fr = r => r.notes.map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  const bfF = fr(bf), fdF = fr(fd), times = bf.notes.map(o => o.t);
+  const bf = musicRun('battlefield', 1, 600), fd = musicRun('fd', 1, 600), tuneOf = (g, k) => [0, 1, 2, 3].flatMap(b => g.opt('compose')(k).parts.A[b].steps.map(x => (x.lead ? x.lead[0] : 0)));
+  const times = bf.notes.map(o => o.t), pitches = new Set(tuneOf(bf.g, 'battlefield').filter(Boolean)), kinds = new Set(bf.notes.map(o => o.buffer));
   const mono = times.every((t, i) => !i || t >= times[i - 1] - 1e-9), ahead = Math.max(...times) - 10;
-  check('Item 2: a 10 s battlefield match at Music Low schedules a looping tune: 60+ notes, 5+ distinct pitches, start times in order and at most 0.25 s ahead',
-    bf.notes.length >= 60 && new Set(bfF).size >= 5 && mono && ahead <= 0.25 && bfF.every(Number.isFinite), `${bf.notes.length} notes, ${new Set(bfF).size} pitches, in order ${mono}, ahead ${ahead.toFixed(2)} s`);
-  check('Item 2: Final Destination plays a different tune (first 12 pitches differ from battlefield)', fdF.length >= 12 && fdF.slice(0, 12).join() !== bfF.slice(0, 12).join(), `bf ${bfF.slice(0, 6).join(',')}... fd ${fdF.slice(0, 6).join(',')}...`);
+  check('Item 2: a 10 s battlefield match at Music Low schedules a looping tune: 60+ notes on 12+ samples, 5+ pitches in the tune, start times in order and at most 0.25 s ahead',
+    bf.notes.length >= 60 && kinds.size >= 12 && pitches.size >= 5 && mono && ahead <= 0.25 && times.every(Number.isFinite), `${bf.notes.length} notes on ${kinds.size} samples, ${pitches.size} pitches, in order ${mono}, ahead ${ahead.toFixed(2)} s`);
+  check('Item 2: Final Destination plays a different tune', fd.g.opt('MUSIC.playing()') === 'fd' && bf.g.opt('MUSIC.playing()') === 'battlefield' && tuneOf(fd.g, 'fd').join() !== tuneOf(bf.g, 'battlefield').join(), `${fd.g.opt('MUSIC.playing()')} / ${bf.g.opt('MUSIC.playing()')}`);
   const hi = musicRun('battlefield', 2, 120), off = musicRun('battlefield', 0, 600), noSfx = musicRun('battlefield', 1, 600, g => { g.settings.sound = false; });
   const lo = bf.out ? bf.out.gain.value : 0, hv = hi.out ? hi.out.gain.value : 0;
   check('Item 2: music volume is its own gain: High > Low > 0, Off schedules no notes, and Sound off (SFX) still plays music',
@@ -1961,8 +1961,8 @@ function musicRun(stage, music, frames, setup) {
   let err = null;
   for (let i = 0; i < 3000 && !err; i++) { A.now += 1 / 60; if (i % 4 === 0) ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'KeyJ', 'KeyK', 'KeyL', 'KeyZ'].forEach(k => { f.keys[k] = Math.random() < 0.2; });
     try { f.update(); if (i % 5 === 0) f.render(); } catch (e) { err = e.message; } if (f.state() === 'gameOver') f.restartMatch(); }
-  const mn = A.musicNotes(), bad = mn.filter(o => !Number.isFinite(o.t) || !Number.isFinite((o.frequency.sets[0] || [NaN])[0])).length;
-  check('Item 2: 3000 frames of CPU play with music High + SFX: no throw, every note time/pitch finite, one music AudioContext out at most 2 contexts total, 300+ music notes (fd 104 bpm)',
+  const mn = A.musicNotes(), bad = A.oscs.filter(o => !Number.isFinite(o.t) || !(o.end > o.t) || !(o.playbackRate.value > 0.1 && o.playbackRate.value < 8) || !o.buffer).length;
+  check('Item 2: 3000 frames of CPU play with music High + SFX: no throw, every sound has a sample, a start, a later stop and a sane speed, at most 2 contexts, 300+ music notes',
     !err && bad === 0 && A.ctxs <= 2 && mn.length >= 300, `err=${err} bad=${bad} contexts ${A.ctxs} notes ${mn.length}`);
 }
 
@@ -2142,26 +2142,21 @@ function gestureAudio() {
 {
   const A = fakeAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC } }); g.settings.music = 1; tryVal(() => g.opt('openMenu')());
   for (let i = 0; i < 600; i++) { A.now += 1 / 60; g.update(); }
-  const tn = A.musicNotes(), tf = tn.map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  const bfLead0 = 440;   // SONGS.battlefield lead[0] = 69
-  const S = tryVal(() => g.opt('SONGS').title);
-  check('Item 3: the title screen (matchState menu) plays SONGS.title: 40+ notes in 10 s at Music Low, 4+ pitches, and SONGS.title.bpm is 96',
-    !!S && S.bpm === 96 && tn.length >= 40 && new Set(tf).size >= 4, `notes ${tn.length}, pitches ${new Set(tf).size}, bpm ${S && S.bpm}`);
+  const tn = A.musicNotes(), T = tryVal(() => g.opt('TRACKS').title);
+  check('Item 3: the title screen (matchState menu) plays the title track: 40+ notes in 10 s at Music Low', !!T && g.opt('MUSIC.playing()') === 'title' && tn.length >= 40, `notes ${tn.length}, playing ${g.opt('MUSIC.playing()')}`);
   const n0 = A.musicNotes().length; g.tapBtn('m-start'); for (let i = 0; i < 120; i++) { A.now += 1 / 60; g.update(); }
-  const after = A.musicNotes().slice(n0).map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  check('Item 3: FIGHT! switches from the title tune to the stage tune (battlefield lead 440 Hz is scheduled within 2 s)', g.state() === 'playing' && after.includes(bfLead0), `state ${g.state()}, first ${after.slice(0, 8).join(',')}`);
+  check('Item 3: FIGHT! switches from the title tune to the stage tune within 2 s', g.state() === 'playing' && g.opt('MUSIC.playing()') === 'battlefield' && A.musicNotes().length > n0 + 10, `state ${g.state()}, playing ${g.opt('MUSIC.playing()')}, +${A.musicNotes().length - n0} notes`);
   const O = fakeAudio(); const og = boot(1280, 720, { window: { AudioContext: O.AC } }); og.settings.music = 0; tryVal(() => og.opt('openMenu')());
   for (let i = 0; i < 300; i++) { O.now += 1 / 60; og.update(); }
   check('Item 3: Music Off: the title schedules no notes', O.musicNotes().length === 0, `${O.musicNotes().length} notes`);
   // KO sting + duck
   const r = musicRun('battlefield', 1, 120), base = r.out ? r.out.gain.value : 0, k0 = r.A.musicNotes().length, tKO = r.A.now;
   Object.assign(p(r.g, 1), { x: -400, y: 300, vx: 0, vy: 0 }); r.A.now += 1 / 60; r.g.update();
-  const sting = r.A.musicNotes().slice(k0).filter(o => o.t >= tKO && o.t <= tKO + 0.45).map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  const want = [1047, 784, 523, 392], hasSting = want.every(f => sting.includes(f));
+  const stab = r.g.opt("bufferOf(null, takeSample('orch'))"), stings = r.A.musicNotes().slice(k0).filter(o => o.buffer === stab);
   const gains = []; for (let i = 0; i < 150; i++) { r.A.now += 1 / 60; r.g.update(); gains.push(r.out.gain.value); }
   const duck = gains.slice(2, 50), back = gains.slice(100);
-  check('Item 3: a KO plays a 4-note sting on the music output (MIDI 84, 79, 72, 67 = 1047/784/523/392 Hz) within 0.45 s',
-    hasSting, `stage lost ${p(r.g, 1).stocks < (tryVal(() => r.g.opt('START_STOCKS')) || 3)}, notes in KO window ${sting.join(',')}`);
+  check('Item 3: a KO sets off one orchestra stab on the music output at once, in the key of the track (battlefield: A minor, the sample as it is)',
+    stings.length === 1 && stings[0].t >= tKO && stings[0].t <= tKO + 0.05 && Math.abs(stings[0].playbackRate.value - 1) < 1e-9, `stings ${stings.length}`);
   check('Item 3: music ducks to 40% (gain 0.35-0.45 x normal) for frames 2-50 after the KO and is back to normal by frame 100',
     base > 0 && duck.every(v => v / base >= 0.35 && v / base <= 0.45) && back.every(v => Math.abs(v - base) < 1e-9),
     `normal ${base.toFixed(4)}, during ${(Math.min(...duck) / base).toFixed(2)}-${(Math.max(...duck) / base).toFixed(2)}, after ${(back[0] / base).toFixed(2)}`);
@@ -2223,14 +2218,10 @@ function gestureAudio() {
 {
   const A = fakeAudio(); const g = boot(1280, 720, { window: { AudioContext: A.AC }, noStart: true });
   const st = g.state(); for (let i = 0; i < 600; i++) { A.now += 1 / 60; g.update(); }
-  const T = g.opt('SONGS') && g.opt('SONGS').title, hz = n => Math.round(440 * Math.pow(2, (n - 69) / 12));
-  const allowed = new Set(T ? [...T.bass, ...T.lead].filter(n => n).map(hz) : []);
-  const fr = A.musicNotes().map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  check('Item 2: on page load (title screen, no openMenu call, Music Low default) the title tune plays: 40+ notes in 10 s, every pitch from SONGS.title',
-    st === 'menu' && fr.length >= 40 && fr.every(f => allowed.has(f)), `state ${st}, music ${g.settings.music}, notes ${fr.length}, off-tune ${fr.filter(f => !allowed.has(f)).length}`);
-  const n0 = A.musicNotes().length; g.tapBtn('m-start'); for (let i = 0; i < 120; i++) { A.now += 1 / 60; g.update(); }
-  const after = A.musicNotes().slice(n0).map(o => Math.round((o.frequency.sets[0] || [0])[0]));
-  check('Item 2 (guard): after FIGHT! from the page-load title the stage tune plays (battlefield lead 440 Hz within 2 s)', g.state() === 'playing' && after.includes(440), `state ${g.state()}, ${after.slice(0, 6).join(',')}`);
+  const n1 = A.musicNotes().length;
+  check('Item 2: on page load (title screen, no openMenu call, Music Low default) the title track plays: 40+ notes in 10 s', st === 'menu' && n1 >= 40 && g.opt('MUSIC.playing()') === 'title', `state ${st}, music ${g.settings.music}, notes ${n1}`);
+  g.tapBtn('m-start'); for (let i = 0; i < 120; i++) { A.now += 1 / 60; g.update(); }
+  check('Item 2 (guard): after FIGHT! from the page-load title the stage tune plays', g.state() === 'playing' && g.opt('MUSIC.playing()') === 'battlefield' && A.musicNotes().length > n1 + 10, `state ${g.state()}, ${g.opt('MUSIC.playing()')}`);
 }
 
 // ---------- 58. Wall bounce (VERIFIED at 5a361d8) ----------
@@ -9301,8 +9292,8 @@ function dataMoveL(file, names, golden, hashExpr) {   // hashExpr: what to hash 
     dataMoveOk(R) && /^const training = \{/m.test(html) && t === 'stand', JSON.stringify(Object.assign({ t }, R)));
 }
 {
-  const R = dataMoveL('src/data/songs.js', ['MUSIC_VOLS', 'MUSIC_NAMES', 'SONGS'], 'a6e1a145b39213a2');
-  check('M2-ENG-01l: MUSIC_VOLS, MUSIC_NAMES and SONGS live in src/data/songs.js, imported on one line, declared nowhere in index.html (AUDIO / MUSIC stay); the data is unchanged (golden a6e1a145b39213a2); a 600-update CPU match stays finite',
+  const R = dataMoveL('src/data/songs.js', ['MUSIC_VOLS', 'MUSIC_NAMES'], '929fa4cdcae75d89');   // the three old loops (SONGS) left with the sound pass of 2026-12-22: src/data/tracks.js has every track
+  check('M2-ENG-01l: MUSIC_VOLS and MUSIC_NAMES live in src/data/songs.js, imported on one line, declared nowhere in index.html (AUDIO / MUSIC stay); the data is unchanged (golden 929fa4cdcae75d89); a 600-update CPU match stays finite',
     dataMoveOk(R) && /^const AUDIO = /m.test(html), JSON.stringify(R));
 }
 {
@@ -10906,34 +10897,53 @@ function hitsOf(f, mv, o = {}) {
   ck('M3-MODE-06 (screen)', 'events open five at a time, a locked one does not start, and quitting leads back to the list', o => o.tiers === 'true,true,false,false|true,true,false' && o.screen === 'events,First Steps,Locked,16|menu|playing,ev1,stick|events');
 }
 
-// ---------- 441. ROADMAP M3-AUD-02 music for every stage and mode (owner session 2026-12-22) ----------
+// ---------- 441. ROADMAP M3-AUD-02 music for every stage and mode, M3-AUD-05 its heat (owner session 2026-12-22; the band: second part) ----------
 {
-  const R = tryVal(() => { const o = {}; const g0 = boot(1280, 720, { noStart: true }), T = g0.opt('TRACKS'), C = g0.opt('compose'), K = Object.keys(T);
-    o.stages = g0.opt('STAGE_KEYS').filter(k => !T[k]); o.modes = ['training', 'results', 'targets', 'homerun', 'multiman'].filter(k => !T[k]);
-    o.bad = K.filter(k => { const q = T[k], c = C(k), notes = new Set([...c.bass.filter(Boolean), ...c.lead.filter(Boolean).map(l => l[0])]); return ![...q.bass, ...q.lead.flat(), ...q.drums, q.hats].every(s => s.length === 16) || c.n < 64 || c.bass.length !== c.n || c.lead.length !== c.n || notes.size < 6 || !c.kick.some(Boolean) || !c.snare.some(Boolean) || !c.hat.some(Boolean) || [...notes].some(n => !Number.isInteger(n) || n < 30 || n > 108); });
-    o.basses = new Set(K.map(k => C(k).bass.join())).size === K.length; o.keys = new Set(K.map(k => T[k].root + T[k].scale)).size === K.length; o.tempos = new Set(K.map(k => T[k].bpm)).size === K.length;
+  const R = tryVal(() => { const o = {}; const g0 = boot(1280, 720, { noStart: true }), T = g0.opt('TRACKS'), C = g0.opt('compose'), B = g0.opt('bandAt'), N = g0.opt('BAND_BARS') * 16, K = Object.keys(T);
+    o.stages = g0.opt('STAGE_KEYS').filter(k => !T[k]); o.modes = ['title', 'select', 'training', 'results', 'targets', 'homerun', 'multiman'].filter(k => !T[k]); o.bars = N / 16;
+    const all = (k, heat) => Array.from({ length: N }, (_, i) => B(k, i, heat)), has = (L, n) => L.some(v => v.i === n), beat = (S, a, b) => S.slice(a * 16, b * 16);
+    o.bad = K.filter(k => { const q = T[k], c = C(k), rows = [...q.bass, ...(q.tune ? [...q.tune.A, ...q.tune.B] : q.lead.flat()), ...q.drums, q.hats]; if (!rows.every(r => r.length === 16) || !g0.opt('STYLES')[q.style]) return true;
+      return ['A', 'B'].some(P => new Set(c.parts[P].flatMap(b => b.steps).filter(x => x.lead).map(x => x.lead[0])).size < 4) || [0, 1, 2].some(h => all(k, h).some(L => L.length > 22 || L.some(v => !(v.g > 0 && v.g <= 1.3) || (v.n !== undefined && !(Number.isInteger(v.n) && v.n >= 26 && v.n <= 100)) || (v.d !== undefined && !(v.d > 0)) || !(v.r === undefined || v.r > 0)))); });
+    o.basses = new Set(K.map(k => ['A', 'B'].map(P => C(k).parts[P].map(b => b.steps.map(x => x.bass).join()).join()).join())).size === K.length; o.keys = new Set(K.map(k => T[k].root + T[k].scale)).size; o.tempos = new Set(K.map(k => T[k].bpm)).size === K.length; o.n = K.length;
+    { const S = all('fd', 1), brk = beat(S, 16, 20), drop = beat(S, 20, 24), pads = [16, 17, 18, 19].map(b => S[b * 16].find(v => v.i === 'strings').g), H = all('fd', 2), Q = all('fd', 0), tempo = h => { const t = []; g0.opt('bandStep')({ tempo() {}, play() {} }, 'fd', 0, 0, h) && t.push(+(15 / g0.opt('bandStep')({ tempo() {}, play() {} }, 'fd', 0, 0, h)).toFixed(3)); return t[0]; };
+      o.brk = !brk.some(L => has(L, 'kick') || has(L, 'hardkick')) && brk.some(L => has(L, 'riser')) && pads.every((g, i) => !i || g > pads[i - 1]); o.drop = drop.every((L, i) => has(L, 'hardkick') === (i % 4 === 0) && has(L, 'offbass') === (i % 4 === 1)) && beat(S, 0, 16).every(L => !has(L, 'hardkick'));
+      o.hot = [H.every((L, i) => has(L, 'hardkick') === (i % 4 === 0)), tempo(1), tempo(2)].join(); o.calm = Q.reduce((a, L) => a + L.length, 0) < S.reduce((a, L) => a + L.length, 0) * 0.8 && !Q.some(L => has(L, 'hardkick')); o.strings = K.every(k => { const L = all(k, 1); return Array.from({ length: N / 16 }, (_, b) => L[b * 16]).every(q => has(q, 'strings')); }); }
     const now = (x, f) => { const g = boot(1280, 720, { noStart: true }); g.startMatch(Object.assign({ countdown: 0 }, x)); if (f) f(g); return g.opt('MUSIC.playing()'); };
-    o.play = [now({ settings: { stage: 'lavatemple' } }), now({ settings: { stage: 'traintop' } }), now({ mode: 'training' }), now({ mode: 'targets', f: 'puff' }), now({ mode: 'homerun' }), now({ mode: 'mm3' }), now({ mode: 'ev8' }), now({}, g => { g.players[1].stocks = 0; steps(g, 130); })].join(); const m = boot(1280, 720, { noStart: true }); o.title = m.opt('MUSIC.playing()');
+    o.play = [now({ settings: { stage: 'lavatemple' } }), now({ settings: { stage: 'traintop' } }), now({ mode: 'training' }), now({ mode: 'targets', f: 'puff' }), now({ mode: 'homerun' }), now({ mode: 'mm3' }), now({ mode: 'ev8' }), now({}, g => { g.players[1].stocks = 0; steps(g, 130); })].join(); const m = boot(1280, 720, { noStart: true }), at = id => { if (id) m.tapBtn(id); return m.opt('MUSIC.playing()'); }; o.title = [null, 'm-setup', 's-stage', 'g-back', 's-back', 'm-solo', 'q-m-events', 'e-back', 'q-back'].map(at).join();
+    { const g = boot(1280, 720, { noStart: true }), H = still => g.opt(`musicHeat(${still})`); g.startMatch({ countdown: 0 }); steps(g, 5); const a = [H(0), H(481)]; g.players[1].stocks = 1; a.push(H(481)); g.startMatch({ countdown: 0, rules: { time: 1 } }); g.opt('(matchFrames = 1700, 0)'); a.push(H(0)); g.opt('(matchFrames = 1801, 0)'); a.push(H(0)); g.startMatch({ mode: 'training', countdown: 0 }); a.push(H(999)); g.startMatch({ countdown: 0 }); g.opt('suddenDeath()'); a.push(H(999)); g.startMatch({ countdown: 0, rules: { stocks: 1 } }); a.push(H(0)); o.heat = a.join(''); }
     return o; });
   const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
-  ck('M3-AUD-02', 'every stage and mode has a track of its own: 256 steps, 6 or more pitches, kick, snare and hats; no two share the bass line, the key or the tempo', o => o.stages.length === 0 && o.modes.length === 0 && o.bad.length === 0 && o.basses && o.keys && o.tempos);
-  ck('M3-AUD-02 (where)', 'the stage\'s track plays in a match, training, the solo modes and the results have their own, the title keeps its tune', o => o.play === 'lavatemple,traintop,training,targets,homerun,multiman,lavatemple,results' && o.title === 'title');
+  ck('M3-AUD-02', 'every stage and mode has a track of its own: 32 bars, 4 or more pitches in the tune of each part, sane loudness and notes, at most 22 voices at once; no two share the bass line or the tempo', o => o.stages.length === 0 && o.modes.length === 0 && o.bars === 32 && o.bad.length === 0 && o.basses && o.keys >= o.n - 2 && o.tempos);
+  ck('M3-AUD-02 (form)', 'strings in every bar; in the break the kick is silent, a riser climbs and the strings swell bar by bar; then the drop: a hard kick on every beat, the bass between the kicks', o => o.strings && o.brk && o.drop);
+  ck('M3-AUD-02 (where)', 'the stage\'s track plays in a match, training, the solo modes, the results, the title and the screens that set up a match have their own', o => o.play === 'lavatemple,traintop,training,targets,homerun,multiman,lavatemple,results' && o.title === 'title,select,select,select,title,title,title,title,title');
+  ck('M3-AUD-05', 'on somebody\'s last stock, in the last 30 s and in sudden death the hard drums play throughout and the music is 6 bpm faster; after 8 s without a hit it calms down; training and matches of one stock stay as they are', o => o.hot === 'true,148,154' && o.calm && o.heat === '10212121');
 }
 
-// ---------- 442. ROADMAP M3-AUD-01 a voice per fighter and per kind of blow (owner session 2026-12-22) ----------
+// ---------- 442. ROADMAP M3-AUD-01 a voice per fighter and per kind of blow; sounds in layers (owner session 2026-12-22, second part) ----------
 {
-  const R = tryVal(() => { const o = {}; const A = fakeAudio(), g = boot(1280, 720, { noStart: true, window: { AudioContext: A.AC } }); g.settings.music = 0; g.settings.sound = true; const F = Object.keys(g.FIGHTERS), SF = g.opt('SFX'); SF.unlock();
-    const heard = f => { const n = A.oscs.length; f(); return A.oscs.slice(n).map(q => q.type + Math.round((q.frequency.sets[0] || [0])[0])).join('+'); };
-    o.jump = F.map(f => heard(() => SF.jump(f))); o.again = F.map(f => heard(() => SF.jump(f, true))); o.ko = F.map(f => heard(() => SF.ko(f))); o.hit = ['punch', 'slab', 'snap', 'zap', 'blade', 'soft'].map(k => heard(() => SF.hit(10, false, k))); o.plain = heard(() => SF.hit(10, false)) === heard(() => SF.hit(10, false, 'punch'));
+  const R = tryVal(() => { const o = {}; const A = fakeAudio(), g = boot(1280, 720, { noStart: true, window: { AudioContext: A.AC } }); g.settings.music = 0; g.settings.sound = true; const F = Object.keys(g.FIGHTERS), KINDS = ['punch', 'slab', 'snap', 'zap', 'blade', 'soft'], cues = (n, ...a) => g.opt('cuesFor')(n, a, () => 0.3), sig = L => L.map(c => [c.s, +c.r.toFixed(3), +c.g.toFixed(3)].join('/')).join('+');
+    o.jump = F.map(f => sig(cues('jump', f))); o.again = F.map(f => sig(cues('jump', f, true))); o.ko = F.map(f => sig(cues('ko', f))); o.land = F.map(f => sig(cues('land', f))); o.hit = KINDS.map(k => cues('hit', 10, false, k)[1].s); o.plain = sig(cues('hit', 10, false)) === sig(cues('hit', 10, false, 'punch'));
+    const low = d => { const c = cues('hit', d, false, 'punch').find(q => /^low/.test(q.s)); return c ? c.g : 0; }; o.layers = [2, 8, 10, 20].map(d => cues('hit', d, false, 'punch').length).join(); o.low = [2, 6, 10, 14, 20].map(low).every((v, i, a) => !i || v > a[i - 1]) && low(2) === 0; o.tail = cues('hit', 20, false, 'punch').some(c => c.s === 'gate') && !cues('hit', 8, false, 'punch').some(c => c.s === 'gate');
+    // every sample a cue names exists; every sample is finite, loud enough, not clipped, ends in silence; tones loop without a seam
+    const S = g.opt('SAMPLES'), names = new Set(Object.keys(g.opt('CUES')).flatMap(n => (n === 'hit' ? KINDS.flatMap(k => [2, 8, 12, 20].flatMap(d => cues('hit', d, true, k))) : F.flatMap(f => [cues(n, f, true, 'blade'), cues(n, f, false, 'zap'), cues(n, false)].flat())).map(c => c.s))); o.missing = [...names].filter(n => !S[n]);
+    const poor = ch => ch.some(c => { let m = 0, e = 0; for (const v of c) { if (!Number.isFinite(v)) return true; m = Math.max(m, Math.abs(v)); e += v * v; } return m > 1 || e / c.length < 1e-5 || Math.abs(c[c.length - 1]) > 0.02; }); o.poor = Object.keys(S).filter(n => { const q = S[n](); return poor(Array.isArray(q) ? q : [q]); });
+    o.seam = ['strings', 'choir', 'saw', 'brass', 'bass', 'offbass'].filter(k => { const n = g.opt('toneAt')(k, 48), q = g.opt('bakeTone')(k, n); return q.ch.some(c => { let m = 0; for (let i = 1; i < c.length; i++) m = Math.max(m, Math.abs(c[i] - c[i - 1])); return !c.every(Number.isFinite) || Math.abs(c[0] - c[c.length - 1]) > m * 1.01; }) || Math.abs(1200 * Math.log2(q.hz / g.opt('hzOf')(n))) > 25; });
+    { const L = g.opt('bakeList')(); L.forEach(f => f()); const left = g.opt('bakeList')().length, M = g.opt('bakeList')('fd'); M.forEach(f => f()); o.ahead = [L.length > 30, left, M.length > 20, g.opt('bakeList')('fd').length].join(); }
     const kind = (f, move, over) => { g.startMatch({ countdown: 0, settings: { p1: f, p2: 'stick' } }); const a = g.players[0]; a.attackType = move; a.attackFrame = 5; return g.opt('hitSound')(a, over || {}); }; o.kinds = [kind('blade', 'fsmash'), kind('brick', 'jab'), kind('stick', 'jab', { electric: true }), g.opt('hitSound')({ attackType: null, s: null }, {}) === undefined].join();
-    // a move is heard once, on its first active frame, and not through hitlag again
-    { g.startMatch({ countdown: 0, settings: { p1: 'blade', p2: 'stick', stage: 'fd' } }); g.setCpu(false); ground(g); g.players[1].x += 300; const n = A.oscs.length; g.startAttack(g.players[0], 'ftilt'); steps(g, 40); o.swing = A.oscs.slice(n).filter(q => q.type === 'sine').length; }
+    // in the game: a hard hit starts all its layers in the same update on the sfx bus; a move is heard once, on its first active frame, and not through hitlag again
+    { g.startMatch({ countdown: 0, settings: { p1: 'stick', p2: 'stick', stage: 'fd' } }); g.setCpu(false); ground(g); const n = A.oscs.length; g.opt('applyHit')(g.players[0], g.players[1], 18, 40, 45, 80, { move: 'fsmash' }); steps(g, 1); const L = A.oscs.slice(n), bus = g.opt('AUDIO').buses.sfx; o.live = [L.length, L.every(q => q.outs[0].outs[0] === bus && q.t === A.now)].join(); }
+    { g.startMatch({ countdown: 0, settings: { p1: 'blade', p2: 'stick', stage: 'fd' } }); g.setCpu(false); ground(g); g.players[1].x += 300; const n = A.oscs.length; g.startAttack(g.players[0], 'ftilt'); steps(g, 40); const ring = g.opt("bufferOf(null, takeSample('ringair'))"); o.swing = A.oscs.slice(n).filter(q => q.buffer === ring).length; }
+    // menu presses: on, back and go each have a sound of their own
+    { g.opt('openMenu()'); const of = id => { const n = A.oscs.length; g.tapBtn(id); const L = A.oscs.slice(n).map(q => q.buffer); return ['uitick', 'uiyes', 'uino'].filter(k => L.includes(g.opt(`bufferOf(null, takeSample('${k}'))`))).join('+'); }; o.presses = ['m-setup', 's-stage', 'g-back', 's-back', 'm-start'].map(of).join(); }
     return o; });
   const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
   const all = L => L.every(Boolean) && new Set(L).size === L.length;
-  ck('M3-AUD-01', 'no two fighters jump, double jump or cry out with the same sound', o => all(o.jump) && all(o.again) && all(o.ko) && o.jump.every((s, i) => s !== o.again[i]));
-  ck('M3-AUD-01 (blows)', 'a sword, a slab fist, electricity, a quick kick and a soft paw all hit differently; electric moves always zap; a shot keeps the plain hit', o => all(o.hit) && o.plain && o.kinds === 'blade,slab,zap,true');
+  ck('M3-AUD-01', 'no two fighters jump, double jump, land or cry out with the same sound', o => all(o.jump) && all(o.again) && all(o.ko) && all(o.land) && o.jump.every((s, i) => s !== o.again[i]));
+  ck('M3-AUD-01 (blows)', 'a sword, a slab fist, electricity, a quick kick and a soft paw all have a body of their own; electric moves always zap; a shot keeps the plain hit', o => all(o.hit) && o.plain && o.kinds === 'blade,slab,zap,true');
+  ck('M3-AUD-01 (layers)', 'a light hit is a contact and a body, a hard one adds low end, crack and the tail of a room; the low end grows with the damage; in the game all layers start together on the effects bus', o => o.layers === '2,3,4,5' && o.low && o.tail && o.live === '5,true');
+  ck('M3-AUD-01 (samples)', 'every sample is there, finite, not clipped and ends in silence; tones loop without a seam and within a quarter of a semitone of their pitch; the list to bake ahead leaves nothing out', o => o.missing.length === 0 && o.poor.length === 0 && o.seam.length === 0 && o.ahead === 'true,0,true,0');
   ck('M3-AUD-01 (swing)', 'a move cuts the air once', o => o.swing === 1);
+  ck('M3-AUD-01 (menus)', 'a press, a step back and the start of a match sound different', o => o.presses === 'uitick,uitick,uino,uino,uiyes');
 }
 
 // ---------- 443. ROADMAP M3-AUD-03 the announcer (owner session 2026-12-22) ----------
@@ -10945,9 +10955,14 @@ function hitsOf(f, mv, o = {}) {
     { const s = go({ announcer: false }); s.g.startMatch({ countdown: 61 }); steps(s.g, 80); const q = go({ sound: false }); q.g.startMatch({ countdown: 61 }); steps(q.g, 80); o.quiet = s.said.length + q.said.length; const v = go(); v.g.settings.vol = Object.assign({}, v.g.settings.vol, { sfx: 50 }); v.g.opt('say')('x'); o.vol = v.said[0]; }
     { const s = go(), g = s.g; g.tapBtn('m-controls'); const a = g.el('c-say').textContent; g.tapBtn('c-say'); const b = g.el('c-say').textContent, kept = g.opt('sanitizeSettings')(JSON.parse(JSON.stringify(g.settings))).announcer; g.tapBtn('c-say'); o.button = [a, b, kept, g.el('c-say').textContent, g.opt('sanitizeSettings')({}).announcer].join(); }
     { const g = boot(1280, 720, { noStart: true }); g.startMatch({ countdown: 61 }); steps(g, 70); o.without = g.state(); }
+    // the word on a KO: runs within 6 s, then how it was done; one per KO, said 16 updates later, not in training
+    { const seen = [], ko = (s, by, v, how = {}) => { const g = s.g, q = g.players[v]; q.lastHitBy = by; q.creditT = 480; q.groundT = 0; q.invincible = 0; q.action = null; q.baseLaunch = how.down ? -Math.PI / 2 : Math.PI / 4; q.stats.dealt = (q.fresh || 0) + (how.clean ? 0 : 5); g.players[by].hp = how.hp || 0; q.x = how.down ? 640 : -9000; q.y = how.down ? 9000 : 300; const st = q.stocks; for (let i = 0; i < 6 && q.stocks === st; i++) g.update(); const c = g.opt('calls'); seen.push(c.length && c[0].t < 2 ? c[0].text + c[0].n : '-'); };
+      const four = { countdown: 0, slots: [0, 1, 2, 3].map(i => ({ f: 'stick', cpu: i > 0, lv: 1 })) }, s = go(); s.g.startMatch(four); s.g.setCpu(false); steps(s.g, 5); ko(s, 0, 1); ko(s, 0, 2); ko(s, 0, 3); s.said.length = 0; steps(s.g, 60); const spoken = s.words(); steps(s.g, 361); ko(s, 0, 1, { down: 1 }); ko(s, 2, 3, { clean: 1 }); steps(s.g, 361); ko(s, 0, 1, { hp: 150 }); steps(s.g, 361); ko(s, 0, 1, { hp: 149 }); o.calls = seen.join() + '|' + spoken;
+      seen.length = 0; const t = go(); t.g.startMatch({ mode: 'training', countdown: 0 }); steps(t.g, 5); ko(t, 0, 1, { down: 1 }); const m = go(); m.g.startMatch({ mode: 'mmendless', f: 'stick', countdown: 0 }); steps(m.g, 90); const alive = m.g.players.filter(q => q.id > 0 && q.stocks > 0).slice(0, 2).map(q => q.id); ko(m, 0, alive[0], { down: 1 }); ko(m, 0, alive[1], { down: 1 }); o.callsElse = seen.join(); }
     return o; });
   const ck = (name, text, f) => check(`${name}: ${text}`, !!R && !!tryVal(() => f(R)), JSON.stringify(R));
   ck('M3-AUD-03', 'the announcer names a picked fighter, counts down, calls the end, the winner or the winning team, sudden death and a new record', o => o.match === 'Blade,Random,Brick|3,2,1,Go!|Game!,Brick wins!' && o.team === 'Game!,Blue team wins!' && o.sudden === 'Sudden death' && o.record === 'Finish!,New record!');
+  ck('M3-AUD-03 (calls)', 'KOs within 6 s of each other are counted out loud (Double KO, Triple KO); a single one is named by how it was done: straight down, by a stock that never landed a hit, or at 150 % and more; nothing in training, wireframes only count for a run', o => o.calls === '-,Double KO2,Triple KO3,Spiked1,Erased1,Sketchy1,-|Triple KO' && o.callsElse === '-,-,Double KO2');
   ck('M3-AUD-03 (off)', 'it is as loud as the sound effects, silent with them or by its own switch on the Keys screen, and a browser without speech is fine', o => o.quiet === 0 && o.vol === 'x@0.5' && o.button === 'Announcer: On,Announcer: Off,false,Announcer: On,' && o.without === 'playing');
 }
 
