@@ -1,3 +1,9 @@
+## 2026-12-23T03:30:00-06:00 [MANUAL] Floating Isles, a stage that leaves (Claude, asked for by the owner)
+- M2-STG-10: five sets of islands over a sea of clouds. With hazards on a set stays twenty seconds, then drifts off to the left while the next one comes in from the right; without them the first one stays. A house in a meadow, two halves in autumn, a ruin, three steps in blossom, a long field with lamps.
+- Won at a new place on the second page of Adventure. CPUs run for the edge and jump when the next island is near enough.
+- The engine: the blast lines, the respawns and the items hang on where the stage is (`stageBox`), not on its main body, so a main body may move.
+- Section 463 is new; 456 and 460 follow.
+
 ## 2026-12-23T03:00:00-06:00 [MANUAL] Glitch, the last secret of Adventure+ (Claude, asked for by the owner)
 - M2-FTR-GLITCH: a flat figure made of squares that never finished loading: it jumps from picture to picture, two colours peel off it, and it hits with things from a desktop: a big cursor, pop-ups, brackets, a folder, a loading bar, a caps lock key. Error (a sign with a number from 1 to 9: 1 hurts him, 7 heals him, 8 freezes, 9 is the end), Dead pixels (squares in an arc), Arrow key (throws him up and leaves him free to act, once per trip off the ground), Buffer (swallows three shots, lets them out at once), a fan that lifts without hurting.
 - He waits behind The Author in Adventure+; the Target Test with nine fighters is the second way to him. Six outfits, three victory poses, a voice, an ending, his own Target Test course.

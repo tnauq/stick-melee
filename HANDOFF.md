@@ -9,12 +9,12 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Set up** on the title: character select, stage select, rule sets (stock, time, stamina, handicap, five presets, five of your own), special matches (Giant, Tiny, Invisible, Super sudden death, Slow motion, Lightning, Fixed camera, Single button).
 - **Results screen** with places, statistics and victory poses.
 - **Solo** on the title: Target Test (7 courses), Home-Run Contest, Multi-Man (7 variants), 15 events; records per fighter.
-- **Lava Temple**, a hazard stage.
+- **Lava Temple** and **Floating Isles** (won in Adventure), hazard stages.
 - **Main menu** with settings, records and credits; FIGHT! starts the match beside it in one tap.
 - **Replays:** every match is recorded; watch, wind, keep, name and share them. They play the same in every browser (M4-DET-04).
 - **Tournaments:** 3 to 32 people and CPUs, single or double elimination, CPU matches watched or skipped.
 - **Classic:** eleven stages and a boss (a giant pencil), five difficulties, saved between the stages, an ending per fighter (Solo > Classic).
-- **Adventure and Adventure+:** a map of 19 fights that opens a fighter, a stage and hats, then the same map harder, where the two secret fighters hide (Solo > Adventure). New fighters and stages are to be won there (owner decision 42).
+- **Adventure and Adventure+:** a map of 20 fights that opens a fighter, two stages and hats, then the same map harder, where the two secret fighters hide (Solo > Adventure). New fighters and stages are to be won there (owner decision 42).
 - **Unlocks:** two secret fighters (Echo, Glitch) who have to be beaten, a stage and 13 hats (Records > Unlocks); Settings opens everything at once.
 - **An app:** the game can be installed on phones and computers, fills the screen and plays without a network.
 - **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes.
@@ -23,7 +23,6 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Bug fixed:** holding down + B while the countdown ended froze the game with Volt and Puff.
 
 ## Left
-- **M2-STG-10 Floating Isles:** not started, back to TODO. The engine treats `platforms[0]` as the fixed main stage (spawns, blast zone, CPU recovery); that has to be untangled before islands can move.
 - **M3-MODE-06:** 15 of the 30 events are in. The others need fighters or stages that do not exist yet.
 - **The new sound** (M3-AUD-01, -02, -05, KO calls): built, tested, not on main. The first round missed the owner's taste; he wants early hardstyle (about 155 bpm, distinct kicks and synths, a grandiose echo, no words, a real song structure), a sound kit picked like one sold to beat makers, and small layers while composing. That version is on the branch `claude/owner-session-2026-12-22d` (kit, arranger, 16 scores, worker, tests, GDD text). It lands only after he has listened and agreed.
 - **M5-MODE-01:** striking stages by hand before a match between people is left; the stage is drawn.
