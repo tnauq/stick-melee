@@ -90,6 +90,10 @@ function copyKeep() {   // (exact name) the take is over: he repeats it at once
 function copyLabels() {   // (exact name)
   const C = copycat, T = (id, t) => { const e = $(id); if (e) e.textContent = t; }; T('p-show', 'Show him: take ' + (C.next + 1)); T('p-play', 'He repeats: ' + (!C.play ? 'nothing' : C.play > TAKES ? 'any take' : 'take ' + C.play)); T('p-fresh', 'Each round: ' + (C.fresh ? 'fresh' : 'goes on')); for (const id of ['p-play', 'p-fresh']) show(id, gameMode === 'training' && C.takes.some(Boolean));
 }
+function drawPracticePanel() {   // (exact name) training: what the last hit was worth, and what is pressed (M1-HUD-04c, -04d, M3-RULE-05); in the corner, or under the plates where they reach that far
+  const hum = players.find(p => !isCpu(p)) || players[0], F = hum.s, k = Math.min(1.5, Math.max(1, cssH / 640)), q = hudPlace(hudSpots(2))[0], z = hudScale(), edge = isTouch ? Math.max(12, $('ui').offsetLeft - 8) : 12, low = settings.hudPos === 'bottom' || q.x - q.w * z - 10 > edge + PRACTICE_W * k;
+  drawPractice(ctx, { x: edge, y: low ? 12 : q.y + (cssH < 460 || cssW < 520 ? 58 : 72) * z + 8, k, face: HUD_FACE, input: settings.inputDisplay ? hum.input || {} : null, rows: practiceRows(training, players.map(p => p.ledgeGrabs || 0), m => (F.info && F.info.moves[m]) || MOVE_NAMES[m] || m) });
+}
 function drawCopycat() {   // (exact name) what he is doing, under the plates
   const C = copycat; if (!C.rec && !C.play) return; const R = C.rec, w = ctx.measureText.bind(ctx), y = 54, line = R ? (R.n ? (R.n / 60).toFixed(1) + ' of ' + TAKE_LEN / 60 + ' s' : 'You move him now') : 'Take ' + ((C.run ? C.run.i : C.play - 1) + 1) + (C.run ? ', round ' + C.run.count : ''), more = R ? 'Pause ends it, then he repeats it' : '';
   ctx.save(); ctx.textAlign = 'center'; ctx.font = '800 17px ' + HUD_FACE; const x = cssW / 2, W = w(line).width / 2 + 26; ctx.fillStyle = 'rgba(11, 14, 34, 0.8)'; ctx.fillRect(x - W, y + 22, W * 2, 26); ctx.fillStyle = R ? '#ff5a4f' : '#ffd23f'; ctx.beginPath(); if (R) ctx.arc(x - W + 14, y + 35, 6, 0, 7); else { ctx.moveTo(x - W + 9, y + 28); ctx.lineTo(x - W + 20, y + 35); ctx.lineTo(x - W + 9, y + 42); } ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(line, x + 7, y + 41);
@@ -123,7 +127,10 @@ function overText() {   // M3-ENG-01 (exact name): [headline, line below] of a l
   const names = lineup.teams ? TEAMS.map((T, k) => mains.filter(p => S[p.id].team === k).map(p => p.s.name).join(' + ')).filter(Boolean).join(' vs ') : mains.map(p => p.s.name).join(' vs ');
   return [win, names];
 }
-let winners = [], overT = 0;   // the figures of the results screen; updates since the match ended
+let winners = [], overT = 0, gift = null;   // the figures of the results screen; updates since the match ended; the fighter or the stage this match has opened (a row of UNLOCKS): the picture shows that
+function showGift(u) {   // (exact name) u = what has just been won, or null: the headline, and whoever joins takes the winner's place in the picture
+  gift = u; if (!u) return; $('over-title').textContent = giftWords(u).toUpperCase(); winners = u.kind === 'fighter' ? [Object.assign(JSON.parse(PLAYER_INIT[0]), { fighter: u.id })].map(poser) : [];
+}
 function showResults() {   // M3-UI-05 (exact name): the table (players in the order of their place) and the winners' pose: the button held at the end picks it (nothing, A, B)
   showSnap();
   const P = placings(mains, hasWon, rules), L = mains.slice().sort((a, b) => P.get(a.id) - P.get(b.id) || a.id - b.id), esc = t => String(t).replace(/[&<>]/g, ''), T = $('o-table'); overT = 0;
@@ -132,8 +139,8 @@ function showResults() {   // M3-UI-05 (exact name): the table (players in the o
 }
 function poser(p, i, W) { const n = isCpu(p) ? matchFrames % 3 : p.input && p.input.attackHeld ? 1 : p.input && p.input.specialHeld ? 2 : 0, d = Object.assign(JSON.parse(PLAYER_INIT[p.id]), { x: (i - (W.length - 1) / 2) * 84, y: 0, facing: 1, onGround: true, wasGround: true, trail: [], alt: p.alt || 0, hat: p.hat }); setFighter(d, p.fighter); const V = d.s.victory[n]; d.action = { type: 'taunt', t: 0, dur: V.dur, poses: V.poses }; d.pick = n; return d; }   // (exact name) a copy of p in the victory pose its held button picks
 function openOver() { show('over', true); show('pausebtn', false); show('ui', false); tellReader($('over-title').textContent + '. ' + $('over-sub').textContent); }   // (exact name)
-function overButtons() { if (net.me >= 0) { netButtons(); return; } $('o-chars').textContent = 'Characters'; $('o-rematch').classList.remove('mute'); const b = $('o-rematch'); if (b) b.textContent = cupNow ? (cupNow.done ? 'To the bracket' : 'Next game') : solo ? 'Retry' : 'Rematch'; { const k = $('o-save'); if (k) k.textContent = 'Save replay'; } show('o-chars', !solo && !cupNow); show('o-stage', !solo && !cupNow && !dare); show('o-modes', !!solo);
-  const N = cupNow ? [] : openNews(); show('o-dare', !dare && !cupNow && !!challenger()); const e = $('o-news'); if (e) e.textContent = N.length ? 'New: ' + N.slice(0, 4).map(u => u.name).join(', ') + (N.length > 4 ? ` and ${N.length - 4} more` : '') + ' (Records > Unlocks)' : ''; }
+function overButtons() { gift = null; if (net.me >= 0) { netButtons(); return; } $('o-chars').textContent = 'Characters'; $('o-rematch').classList.remove('mute'); const b = $('o-rematch'); if (b) b.textContent = cupNow ? (cupNow.done ? 'To the bracket' : 'Next game') : solo ? 'Retry' : 'Rematch'; { const k = $('o-save'); if (k) k.textContent = 'Save replay'; } show('o-chars', !solo && !cupNow); show('o-stage', !solo && !cupNow && !dare); $('o-modes').textContent = 'Modes'; show('o-modes', !!solo);
+  const N = cupNow ? [] : openNews(); showGift(giftOf(N)); show('o-dare', !dare && !cupNow && !!challenger()); const e = $('o-news'); if (e) e.textContent = N.length ? 'New: ' + N.slice(0, 3).map(u => u.name).join(', ') + (N.length > 3 ? ` and ${N.length - 3} more` : '') + ' (Records > Unlocks)' : ''; }
 function showSolo() {   // (exact name) the end of a solo match: the score, the record it may have set, and the way back
   if (cinema.on) return;   // a replay counts for nothing
   if (solo.tour) { showTour(); return; } if (solo.adv) { showAdv(); return; } const M = solo.M, D = solo.S.done, all = saveData.solo, old = (all[solo.key] || {})[solo.f], T = $('o-table'), failed = D.score === null; overT = 0;
@@ -145,13 +152,13 @@ function showSolo() {   // (exact name) the end of a solo match: the score, the 
   overButtons(); openOver();
 }
 function drawWinners() {   // the winners' figures on the results screen, drawn on the game's canvas and copied, like the pictures of the versus screens
-  const cv = $('o-pic'), c = cv && cv.getContext ? cv.getContext('2d') : null; if (!c || !c.clearRect || !winners.length) return; const W = Math.min(cv.width, canvas.width, canvas.height), H = W, k = H / (winners.length > 1 ? 210 : 172);
-  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.9 - 40 * k); ctx.scale(k, k); picture = true; winners.forEach(drawStick); picture = false; ctx.restore(); c.clearRect(0, 0, cv.width, cv.height); c.drawImage(canvas, 0, 0, W, H, 0, 0, cv.width, cv.height);
+  const cv = $('o-pic'), c = cv && cv.getContext ? cv.getContext('2d') : null; if (!c || !c.clearRect || !(winners.length || gift)) return; const W = Math.min(cv.width, canvas.width, canvas.height), H = W, k = H / (winners.length > 1 ? 210 : 172), calm = flashMode() !== 'normal', hid = gift && overT < GIFT_AT; if (gift && gift.kind === 'stage' && stagePic('g-i-', [gift.id])) scenery.busy = 2;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.9 - 40 * k); ctx.scale(k, k); picture = true; silhouette = hid ? '#0b0e22' : null; winners.forEach(drawStick); picture = false; silhouette = null; ctx.restore(); c.clearRect(0, 0, cv.width, cv.height); if (gift) drawGiftBack(c, cv.width, cv.height, overT, calm); if (gift && gift.kind === 'stage') drawGiftCard(c, cv.width, cv.height, overT, $('g-i-' + gift.id), HUD_FACE); else c.drawImage(canvas, 0, 0, W, H, 0, 0, cv.width, cv.height); if (gift) drawGiftBurst(c, cv.width, cv.height, overT, calm);
 }
 function verdict() {   // M3-AUD-03 (exact name): what the announcer says when the results come up
   if (solo && solo.tour) return solo.S.done.lost ? 'Continue?' : solo.tour.over === 'won' ? 'Congratulations!' : 'Complete!'; if (solo) return solo.S.done.score === null ? 'Failed' : solo.best ? 'New record!' : 'Complete!'; const W = mains.filter(hasWon); if (!W.length) return ''; return lineup && lineup.teams ? TEAMS[lineup.slots[W[0].id].team].name + ' team wins!' : W[0].s.name + ' wins!';
 }
-function stepWinners() { overT++; if (overT === 1) say(solo ? 'Finish!' : 'Game!'); if (overT === 75) say(verdict()); if (overT === 110) MUSIC.start('results'); if (overT > 110) emit('music', 'tick'); if (overT < 110) emit('age'); winners.forEach(d => { if (overT > 50 && d.action.t < d.action.dur) d.action.t++; updateArms(d); updateLegs(d); }); if (PRESENT.on) stepFlair(winners); }   // the last KO goes on glowing while the results come up
+function stepWinners() { overT++; if (overT === 1) say(solo ? 'Finish!' : 'Game!'); if (overT === 75 && !gift) say(verdict()); if (gift && overT === GIFT_AT) { emit('sfx', 'star'); say(giftWords(gift)); } if (overT === 110) MUSIC.start('results'); if (overT > 110) emit('music', 'tick'); if (overT < 110) emit('age'); winners.forEach(d => { if (overT > (gift ? GIFT_AT : 50) && d.action.t < d.action.dur) d.action.t++; updateArms(d); updateLegs(d); }); if (PRESENT.on) stepFlair(winners); }   // the last KO goes on glowing while the results come up
 function showOver() {
   if (cinema.on || net.live || (cupNow && cupNow.sim)) return;   // a replay counts for nothing; an online match is over when both sides know it (netOver); a match nobody watched is told in the bracket
   if (cupNow) tellCup();
@@ -166,8 +173,9 @@ function showOver() {
     if (mains.some(q => !isCpu(q))) for (const S of D) { if (mains.length === 2 && w.length === 1 && l && S.vs[w[0].fighter] && l.fighter in S.vs[w[0].fighter]) S.vs[w[0].fighter][l.fighter]++; if (currentStage in S.stages) S.stages[currentStage]++; }
     writeSave(); if (D.length > 1) writeProfiles(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)';
   }
-  if (dare) { const D = FIGHTERS[dare].name, won = hasWon(players[0]); if (won && !saveData.open[dare]) { saveData.open[dare] = 1; writeSave(); emit('sfx', 'star'); } $('over-title').textContent = won ? D.toUpperCase() + ' JOINS YOU!' : D.toUpperCase() + ' WALKS AWAY'; $('over-sub').textContent = won ? 'On the character screen from now on' : 'Once more? Or later: Records > Unlocks'; }   // M3-UNL-01
-  if (series) seriesWon(series.S, hasWon(players[0]) ? 0 : 1); overButtons(); if (series) seriesEnd(); if (dare && !hasWon(players[0])) $('o-rematch').textContent = 'Try again'; openOver();
+  let joined = null;   // whoever waited and has been beaten
+  if (dare) { const D = FIGHTERS[dare].name, won = hasWon(players[0]); if (won && !saveData.open[dare]) { saveData.open[dare] = 1; writeSave(); joined = UNLOCKS.find(u => u.id === dare) || null; } $('over-title').textContent = won ? D.toUpperCase() + ' JOINS YOU!' : D.toUpperCase() + ' WALKS AWAY'; $('over-sub').textContent = won ? 'On the character screen from now on' : 'Once more? Or later: Records > Unlocks'; }   // M3-UNL-01
+  if (series) seriesWon(series.S, hasWon(players[0]) ? 0 : 1); overButtons(); if (joined) showGift(joined); if (series) seriesEnd(); if (dare && !hasWon(players[0])) $('o-rematch').textContent = 'Try again'; openOver();
 }
 const TAP = {}, ACT = {};   // id -> tap handler, so the gamepad A button can press the highlighted menu button; id -> what it does, for a second button that does the same
 let fingerAt = null;   // where the last finger went down: letting go somewhere else was a scroll, not a tap

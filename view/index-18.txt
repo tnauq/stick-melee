@@ -200,7 +200,7 @@ function panCinema(dx, dy, zoom = 1) { if (!photo.on) cinemaCam(true); const C =
 let helpFor = '';   // whose moves the page shows ('' = it is closed)
 function openHelp() { if (matchState !== 'paused') return; helpFor = (mains.find(p => !isCpu(p)) || mains[0]).fighter; show('pause', false); show('help', true); refreshHelp(); }   // (exact name)
 function closeHelp() { if (!helpFor) return; helpFor = ''; show('help', false); show('pause', matchState === 'paused'); }
-function helpWho() { const L = [...new Set(mains.map(p => p.fighter))].filter(k => FIGHTERS[k].info); helpFor = L[(L.indexOf(helpFor) + 1) % L.length]; refreshHelp(); }   // the others in this match have moves too
+function helpWho() { const L = [...new Set(mains.map(p => p.fighter))].filter(k => FIGHTERS[k] && FIGHTERS[k].info); helpFor = L[(L.indexOf(helpFor) + 1) % L.length]; refreshHelp(); }   // the others in this match have moves too
 function refreshHelp() {   // (exact name)
   const D = inHand(), F = FIGHTERS[helpFor], onoff = v => (v ? 'On' : 'Off'), M = solo ? solo.M : null;
   $('hp-keys').innerHTML = helpKeys(D); $('hp-moves').innerHTML = F && F.info ? helpMoves(F, D) : ''; $('hp-who').textContent = 'Moves of: ' + F.name;

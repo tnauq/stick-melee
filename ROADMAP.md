@@ -2907,7 +2907,7 @@ spec: First load < 1 MB transferred (no assets, so this should be easy), time to
 done when: browser-check measures both.
 
 ### M4-QA-01 Release test pass
-status: DONE fc7bd6c (docs/release-1.0.md)
+status: DONE fc7bd6c (docs/release-1.0.md; 1.0.1 44a6101 repaired what it had missed: tools/curious.js, sections 518, 519)
 area: test   deps: all M0-M3 items DONE   size: L
 spec: A release checklist run by the reviewer: every mode completed with a scripted run; every fighter vs every fighter for 1 minute (CPU 9 vs 9) on every stage with no crash; every menu at every screen size on every input type; save, export, import; replays of 20 random matches replay identically; online 2-page test for 30 minutes.
 done when: the checklist in REVIEW.md is all VERIFIED.
