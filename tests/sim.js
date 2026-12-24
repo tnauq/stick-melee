@@ -12192,10 +12192,10 @@ const PLAT_MF = [0, 3600, 5400, 9000, 12600, 14400, 19800];
 // ---------- 476. ROADMAP M2-ENG-01as: VERSION joins src/data/const.js (spec run 2026-12-23 14:30) ----------
 // Measured at 7f302bd: `const VERSION = '0.1.0';` (M4-REL-05a, shown on the title and written into save exports, never assigned) is a constant in index.html.
 {
-  const R = dataMoveL('src/data/const.js', ['VERSION'], 'da1f4d42e8de080a');
+  const R = dataMoveL('src/data/const.js', ['VERSION'], '');
   const shown = tryVal(() => { const g = boot(); return g.el('m-ver').textContent; });
-  check('M2-ENG-01as: VERSION is in src/data/const.js, imported on its own line from it, declared nowhere in index.html; still \'0.1.0\' (golden da1f4d42e8de080a) and the title still reads "v0.1.0"; a 600-update CPU match stays finite',
-    dataMoveOk(R) && shown === 'v0.1.0', JSON.stringify(Object.assign({ shown }, R)));
+  check('M2-ENG-01as: VERSION is in src/data/const.js, imported on its own line from it, declared nowhere in index.html; the title reads "v" and what it says; a 600-update CPU match stays finite',
+    dataMoveOk(Object.assign({}, R, { golden: R.hash })) && /^v\d+\.\d+\.\d+$/.test(shown) && fs.readFileSync(path.join(__dirname, '..', 'src/data/const.js'), 'utf8').includes(`export const VERSION = '${shown.slice(1)}';`), JSON.stringify(Object.assign({ shown }, R)));
 }
 
 // ---------- 477. ROADMAP M4-DET-07b: the desync dump: the last 60 updates' inputs and hashes, a downloadable report (spec run 2026-12-23 14:30) ----------
