@@ -117,6 +117,8 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
   #controls { gap: 2px; padding: 4px; } #controls h2 { font-size: 18px; margin: 0; } #controls button { font-size: 12px; min-width: 0; padding: 4px 10px; } #c-list { gap: 3px; } #controls .row { gap: 4px; }
   .t-card .desc, .hint { display: none; } .desc { font-size: 12.5px; line-height: 1.2; min-height: 0; } .desc:empty { display: none; }   /* the title has no room for them; every other line that explains something is read on a phone too */
 }
+/* a word to whoever is here for the first time */
+#m-new { position: absolute; right: 10px; top: -7px; padding: 2px 9px 3px; font-style: normal; font-size: 12.5px; font-weight: 800; line-height: 1.15; color: var(--ink); background: var(--sun); pointer-events: none; } #m-new.hidden { display: none; } @media (max-height: 520px), (max-width: 720px) { #m-new { right: 3px; top: -9px; font-size: 10px; padding: 1px 6px 2px; } }
 /* M3-A11Y-03: menus drawn bigger (settings.uiScale zooms every overlay; whatever no longer fits scrolls): what would be squeezed gets lines of its own */
 .bigger #menu button.name, .bigger .t-card .row button { white-space: nowrap; } .bigger .row { flex-wrap: wrap; } .bigger #menu #m-stage { min-width: 0; width: 100%; } .bigger #menu .m-list button { margin-left: calc(var(--i) * -5px + 50px); } .bigger #menu .m-list button:not(.big) span, .bigger .hint { display: none; } .bigger #menu .m-list button:not(.big) svg { grid-row: 1; }
 @media (max-height: 520px) { .bigger .t-mid { grid-template-columns: 1fr; gap: 6px; } .bigger #menu button.name { font-size: 14px; padding: 5px 6px; } .bigger .t-card .row button { font-size: 11px; padding: 5px 7px; } .bigger .m-list { grid-template-columns: 1fr; gap: 6px; } .bigger #menu .m-list .big { grid-column: 1; } .bigger #s-slots { min-height: 200px; } .bigger .n-list { grid-template-columns: 1fr; } .bigger #t-ring { min-height: 60px; flex: none; } }
@@ -147,7 +149,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .o-go { flex-wrap: wrap; gap: 8px; } #over .o-go button { min-width: 0; margin: 0; } #over .o-go .big { min-width: 200px; }
 @media (max-width: 720px) and (min-height: 521px) { #over { flex-direction: column; gap: 8px; } #o-pic { width: min(62vw, 34vh); } .o-main { width: 100%; flex: none; text-align: center; } .o-go { justify-content: center; } #o-table { font-size: 14px; gap: 2px 5px; } #o-table > * { padding: 3px 4px; } }
 @media (max-height: 520px) { #over { gap: 12px; align-items: flex-start; } #o-pic, .o-main { margin: auto 0; } #o-pic { width: min(30vw, 74vh); } .o-main { flex-flow: row wrap; align-content: center; align-items: baseline; gap: 4px 12px; } .o-main > * { flex: 1 0 100%; } #over-title { flex: 0 1 auto; } #over-sub { flex: 1 1 0; min-width: 0; } #o-table { font-size: 12px; gap: 1px 6px; } #o-table > * { padding: 1px 6px; } #o-table .p b { font-size: 16px; } #over h2 { font-size: 26px; } #over .o-go .big { min-width: 130px; } }
-@media (max-width: 720px) and (max-height: 520px) { .o-go { gap: 4px; } #over .o-go button { font-size: 13px; padding: 6px 9px; } #over .o-go .big { min-width: 92px; font-size: 16px; } }
+@media (max-width: 720px) and (max-height: 520px) { #menu .t-card button:not(.name) { font-size: 12px; padding: 5px 9px; white-space: nowrap; } .o-go { gap: 4px; } #over .o-go button { font-size: 13px; padding: 6px 9px; } #over .o-go .big { min-width: 92px; font-size: 16px; } }
 /* The versus screens (src/ui/screens.js): characters, stages, rules, items. */
 .screen { justify-content: flex-start; gap: 10px; background: linear-gradient(180deg, rgba(8, 10, 28, 0.94), rgba(8, 10, 28, 0.82) 40%, rgba(8, 10, 28, 0.94)); padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .s-head { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 1180px; } .s-head h2 { flex: 1; margin: 0 0 0 6px; font-size: clamp(20px, 3.4vw, 34px); font-weight: 800; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .s-head h2 small { font-size: max(12px, 0.44em); font-weight: 600; color: #ffd23f; margin-left: 8px; }
@@ -241,7 +243,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 #u-paper span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-height: 1.25em; } #u-paper i { font-style: normal; font-variant-numeric: tabular-nums; } #u-paper .won { color: var(--sun); font-weight: 800; } #u-paper .out { opacity: 0.5; }
 #u-next { display: flex; align-items: center; justify-content: center; gap: 14px; } #u-next canvas { width: 96px; height: 72px; flex: none; } #u-p1 { transform: scaleX(-1); } .u-words { display: flex; flex-direction: column; align-items: center; min-width: 210px; } .u-words b { font-size: 21px; font-weight: 800; } .u-words span { font-size: 14px; color: #b9c1e6; text-align: center; } .u-do { display: flex; gap: 8px; flex-wrap: wrap; } .screen .u-do button { margin: 0; min-width: 0; } .screen .u-do button.hidden { display: none; }
 .u-foot { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.3fr); gap: 10px; width: 100%; align-items: center; } .screen .u-foot button { margin: 0; min-width: 0; padding: 9px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .screen .u-foot button.hidden { display: block; visibility: hidden; }
-@media (max-height: 520px) { #menu #m-cup b { font-size: 14.5px; letter-spacing: -0.02em; } .u-foot { gap: 6px; } .screen .u-foot button { padding: 6px 4px; font-size: 13px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 5px; } #u-who canvas { width: 48px; height: 36px; } #u-who b { font-size: 12px; } #u-who span { font-size: 11px; } #u-set, #u-run { gap: 5px; } #u-next { gap: 8px; } #u-next canvas { width: 64px; height: 48px; } .u-words b { font-size: 16px; } .u-words span { font-size: 12px; } .screen .u-do button { padding: 7px 12px; font-size: 14px; } #u-past { display: none; } }
+@media (max-height: 520px) { #menu #m-cup b { font-size: 14.5px; letter-spacing: -0.02em; } .u-foot { gap: 6px; } .screen .u-foot button { padding: 6px 4px; font-size: 13px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 5px; } #u-who canvas { width: 48px; height: 36px; } #u-who b { font-size: 12px; } #u-who span { font-size: 11px; } #u-set, #u-run { gap: 5px; } #u-next { gap: 8px; } #u-next canvas { width: 64px; height: 48px; } .u-words b { font-size: 16px; } .u-words span { font-size: 12px; } .screen .u-do button { padding: 7px 12px; font-size: 14px; } }
 @media (max-width: 720px) and (min-height: 521px) { #menu #m-full { top: 92px; } #menu #m-cup b { font-size: 17px; } .u-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } #u-next { flex-wrap: wrap; } .u-words { flex: 1; min-width: 150px; } #u-next canvas { width: 72px; height: 54px; } .u-do { width: 100%; justify-content: center; } }
 @media (min-width: 721px) and (min-height: 521px) and (max-height: 700px) { .screen #h-grid button, .screen #q-grid button { width: clamp(56px, 6.6vw, 88px); font-size: 12.5px; } #h-stats, #h-solo, #h-vs { font-size: 14px; } #e-list { gap: 5px 8px; } .screen #e-list button { padding: 5px 14px 6px; } #e-list b { font-size: 16px; } #e-list span { font-size: 12px; } }
 /* A set of games (M4-NET-08): stages struck in turns, then the fighters. */
@@ -292,7 +294,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
       <button id="m-online" class="w" style="--i:2"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><path d="M3 16h26M16 3c-8 8-8 18 0 26M16 3c8 8 8 18 0 26"/></svg><b>Online</b><span>Straight to another player, no server</span></button>
       <button id="m-cup" class="u" style="--i:3"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h9v8H3M3 19h9v8H3M12 9h8v14h-8M20 16h9"/></svg><b>Tournament</b><span>Brackets for 3 to 32, people and CPUs</span></button>
       <button id="m-solo" class="s" style="--i:4"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle cx="16" cy="16" r="7"/><circle cx="16" cy="16" r="1.8" fill="currentColor"/></svg><b>Solo</b><span>Adventure, Classic, Targets, Events</span></button>
-      <button id="m-learn" class="l" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 11l14-6 14 6-14 6zM8 14v8c4 4 12 4 16 0v-8M30 11v9"/></svg><b>Learn</b><span>Fourteen short lessons, one by one</span></button>
+      <button id="m-learn" class="l" style="--i:5"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 11l14-6 14 6-14 6zM8 14v8c4 4 12 4 16 0v-8M30 11v9"/></svg><b>Learn</b><span>Fourteen short lessons, one by one</span><em id="m-new" class="hidden">New here?</em></button>
       <button id="m-training" class="t" style="--i:6"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2v5"/><rect x="9" y="7" width="14" height="20" rx="6"/><path d="M9 14h14M9 21h14M5 30h22"/></svg><b>Training</b><span>Practise on somebody who holds still</span></button>
       <button id="m-records" class="r" style="--i:7"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 4h12v8a6 6 0 0 1-12 0zM10 6H4c0 5 2 7 6 7M22 6h6c0 5-2 7-6 7M16 18v6M9 28h14"/></svg><b>Records</b><span id="m-rec">Wins, best scores, who beats whom</span></button>
       <button id="m-replays" class="p" style="--i:8"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16a12 12 0 1 0 4-9M4 4v6h6"/><path d="M13 11l8 5-8 5z" fill="currentColor"/></svg><b>Replays</b><span>Watch, keep and share your matches</span></button>
@@ -2837,7 +2839,7 @@ function sanitizeSettings(raw) {
   if (typeof raw.chargeToggle === 'boolean') out.chargeToggle = raw.chargeToggle;   // M3-A11Y-04c (default absent = off)
   if (typeof raw.autoLCancel === 'boolean') out.autoLCancel = raw.autoLCancel;   // M3-A11Y-04b (default absent = off)
   if (typeof raw.shieldToggle === 'boolean') out.shieldToggle = raw.shieldToggle;   // M3-A11Y-04a (default absent = off)
-  if (typeof raw.hazards === 'boolean') out.hazards = raw.hazards;   // M2-STG-03b (default absent = off)
+  if (typeof raw.hazards === 'boolean') out.hazards = raw.hazards;   // M2-STG-03b (absent = off; the first start switches them on, see the loading below)
   if (Object.prototype.hasOwnProperty.call(ITEM_FREQ, raw.items)) out.items = raw.items;   // M2-ITM-00a (default absent = off)
   out.vol = {}; for (const k of ['master', 'music', 'sfx', 'voice']) { const v = raw.vol && raw.vol[k]; out.vol[k] = typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 100; }   // M3-AUD-04a: percent per bus
   if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
@@ -2866,12 +2868,12 @@ function sanitizeSettings(raw) {
   if (typeof raw.touchDeadzone === 'number' && raw.touchDeadzone >= 0 && raw.touchDeadzone <= 0.4) out.touchDeadzone = raw.touchDeadzone;
   if (typeof raw.padDeadzone === 'number' && raw.padDeadzone >= 0.05 && raw.padDeadzone <= 0.4) out.padDeadzone = Math.round(raw.padDeadzone * 100) / 100;   // M3-UI-08b (exact name; absent = STICK.deadzone)
   for (const n of [1, 2, 3, 4]) if (cleanTag(raw['tag' + n])) out['tag' + n] = raw['tag' + n]; if (raw.plain && typeof raw.plain === 'object') out.plain = ownPart(sanitizeSettings(Object.assign({}, raw.plain, { plain: null })));   // M3-UI-10: who plays in each slot; the first person's usual controls while a tag is on
-  out.settingsVersion = 1;
+  out.settingsVersion = 2;   // 2 (1.0.2): the stage joins in from the start; whoever comes with older settings gets that once
   return out;
 }
 try {
   const parsed = JSON.parse(localStorage.getItem(SAVE_KEYS.settings) || localStorage.getItem('stickMeleeSettings') || '{}');   // M3-SAVE-01a: the old key is read when the new one is missing; the next save migrates it
-  Object.assign(settings, sanitizeSettings(parsed));
+  Object.assign(settings, sanitizeSettings(parsed)); if (!(parsed.settingsVersion > 1)) settings.hazards = true;
 } catch (e) {
   Object.assign(settings, sanitizeSettings({}));
 }
@@ -4843,7 +4845,7 @@ function loop(now) {   // M4-REL-03: a fault ends the match, not the game
 }
 function loopStep(now) {
   const t0 = performance.now();   // M3-ART-04b: work time of this frame
-  if (screen === 'stages' ? stagePic('g-i-', STAGE_KEYS) : screen === 'series' ? stagePic('sr-i-', SERIES_STAGES) : screen === 'tracks' && stagePic('z-i-', openStages())) scenery.busy = 2; if (screen === 'tracks') roomNow(); else if (screen === 'lobby') lobbyFrame();   // busy: a frame that has drawn a stage's picture, and the one after it, say nothing about how fast the game runs
+  if (screen === 'stages' ? stagePic('g-i-', STAGE_KEYS) : screen === 'series' ? stagePic('sr-i-', SERIES_STAGES) : screen === 'unlocks' ? unlockShots() : screen === 'tracks' && stagePic('z-i-', openStages())) scenery.busy = 2; if (screen === 'tracks') roomNow(); else if (screen === 'lobby') lobbyFrame();   // busy: a frame that has drawn a stage's picture, and the one after it, say nothing about how fast the game runs
   pollPadButtons();
   if (!lastTime) lastTime = now;
   let delta = now - lastTime;
@@ -4889,12 +4891,13 @@ if (typeof window !== 'undefined') {
 }
 function show(id, on) { const el = $(id); if (el && el.classList) el.classList[on ? 'remove' : 'add']('hidden'); }
 function cycleAlt(n) { const k = 'alt' + n, o = settings['alt' + (3 - n)] || 0, same = settings.p1 === settings.p2; let i = ((settings[k] || 0) + 1) % 6; if (same && i > 0 && i === o) i = (i + 1) % 6; settings[k] = i; }   // M2-COS-01 (exact name): the next outfit that is free
-function refreshMenu() {
+function refreshMenu() { show('m-new', !Object.keys(saveData.learned || {}).length && FIGHTER_KEYS.reduce((n, k) => n + (saveData.played[k] || 0), 0) < 3);   // 1.0.2: a word to whoever is here for the first time
+ 
   const F1 = FIGHTERS[settings.p1], F2 = FIGHTERS[settings.p2];
   $('m-p1').textContent = '< ' + F1.name + ' >'; $('m-p1d').textContent = F1.desc;
   $('m-p2').textContent = '< ' + F2.name + ' >'; $('m-p2d').textContent = F2.desc;
   [[1, F1, '#33ccff'], [2, F2, '#ff5a5a']].forEach(([n, f, own]) => { const i = settings['alt' + n] || 0, a = f.alts[i] || {}, b = $('m-a' + n); b.textContent = 'Outfit ' + (i + 1) + (cssW < 760 || cssH < 521 ? '' : ': ' + (a.name || 'Own colour')); if (b.style) b.style.boxShadow = 'inset 9px 0 0 ' + (a.body || own) + (a.cloth ? ', inset 14px 0 0 ' + a.cloth : ''); });   // M2-COS-01
-  $('m-lvl').textContent = cpuLv().name;
+  $('m-lvl').textContent = cssW < 740 ? cpuLv().name.replace(/ \(.*\)/, '') : cpuLv().name;   // "Lv 5" where the outfit beside it needs the room
   $('m-ver').textContent = 'v' + VERSION;   // M4-REL-05a
   $('m-stage').textContent = settings.rndStage ? 'Random stage' : (STAGES[settings.stage] || STAGES.battlefield).name;   // M3-UI-11
   $('m-hazards').textContent = 'Hazards: ' + (settings.hazards ? 'On' : 'Off');   // M2-STG-03c
@@ -5965,7 +5968,7 @@ function showUnlocks() {   // (exact name)
 }
 function unlockPic(id, u, open) {
   const c = picTo(id, [u.id, open, settings.p1].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
-  if (u.kind === 'fighter') { const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [] }); setFighter(d, u.id); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); } const k = H / 84, was = silhouette; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.5 + 44 * k); ctx.scale(k, k); picture = true; if (!open) silhouette = '#2d356b'; drawStick(d); silhouette = was; picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H); return; }
+  if (u.kind === 'fighter') { const d = Object.assign(JSON.parse(PLAYER_INIT[0]), { x: 0, y: 0, facing: 1, onGround: true, wasGround: true, trail: [] }); setFighter(d, u.id); for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); } const k = H / 84, was = silhouette; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2, H * 0.5 + (d.s.ball ? -8 : 44) * k); ctx.scale(k, k); picture = true; if (!open) silhouette = '#2d356b'; drawStick(d); silhouette = was; picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H); return; }
   if (u.kind === 'stage') { c.save(); c.translate(W / 2, H / 2); c.rotate(-0.08); c.lineJoin = 'round'; c.beginPath(); c.rect(-34, -26, 68, 52); c.strokeStyle = INK; c.lineWidth = 7; c.stroke(); c.fillStyle = open ? '#f6f0e0' : '#2d356b'; c.fill(); if (open) { c.fillStyle = '#9fb7e6'; for (const y of [-14, -2, 10]) c.fillRect(-28, y, 56, 3); c.fillStyle = '#ffb52e'; c.rotate(-0.7); c.fillRect(-4, -5, 34, 10); } c.restore(); return; }
   if (u.kind === 'trail') { swingPic(c, u.f, W / 2, H * 0.74, W * 0.4, open); return; }
   const k = u.f ? 1.28 : 1.5; c.save(); c.translate(W / 2, H * (u.f ? 0.92 : 0.86)); c.scale(k, k); c.lineJoin = 'round'; hatOn(c, u.id, { t: 9, ink: INK, sil: open ? null : '#2d356b', grow: 0 }, 16); c.restore();
@@ -5999,6 +6002,10 @@ function stagePic(id, keys) {   // one stage per call (a new 3D scene takes a mo
   if (on) c.drawImage(bg, 0, 0, bg.width, bg.height, 0, 0, W, H);
   else { const s = H / h; c.fillStyle = '#1a1a2e'; c.fillRect(0, 0, W, H); c.save(); c.translate(W / 2 - view.x * s, H / 2 - view.y * s); c.scale(s, s); drawGround(c, platforms, '#1a1a2e', ['#8d93b5', '#c9d2e8', '#8d93b5']); c.restore(); }
   [currentStage, platforms, stageForm] = keep; return true;
+}
+function unlockShots() {   // (exact name) once per frame on the page of the unlocks: a photograph of every stage that is open, one after the other; true = a 3D scene has been built for it
+  const L = UNLOCKS.filter(u => u.kind === 'stage' && isOpen(u.id)).map(u => u.id), k = L.find(q => shown['v-i-' + q] !== 'shot ' + stageLook()); if (!k) return false; const made = shown['g-i-' + k] !== stageLook() && stagePic('g-i-', [k]), c = shown['g-i-' + k] === stageLook() ? picTo('v-i-' + k, 'shot ' + stageLook()) : null; if (!c) return made;
+  c.save(); c.translate(48, 48); c.rotate(-0.08); c.fillStyle = INK; c.fillRect(-46, -30, 92, 62); c.fillStyle = '#fff'; c.fillRect(-43, -27, 86, 56); c.drawImage($('g-i-' + k), -40, -24, 80, 45); c.restore(); return made;
 }
 function stageLook() { return [settings.look, settings.flatStage, lowQuality()].join(); }
 bindTap('m-setup', () => openScreen('setup')); bindTap('o-chars', () => { const k = net.me < 0 ? 'setup' : hall && hall.line ? 'lobby' : 'online'; openMenu(); openScreen(k); }); bindTap('o-stage', () => { openMenu(); openScreen('stages'); });
@@ -6043,7 +6050,7 @@ bindTap('n-tap', () => { settings.tapJump = settings.tapJump === false; refreshS
   bindTap('n-hsize', () => { const v = settings.hudSize || 100, nx = v >= 130 ? 80 : v + 10; if (nx === 100) delete settings.hudSize; else settings.hudSize = nx; refreshScreen(); });   // M3-HUD-01d
   bindTap('n-ui', () => { const v = settings.uiScale || 100, nx = v === 100 ? 120 : v === 120 ? 150 : v === 150 ? 80 : 100; if (nx === 100) delete settings.uiScale; else settings.uiScale = nx; refreshScreen(); });   // M3-A11Y-03a
   bindTap('n-stick', () => { settings.touchStick = settings.touchStick === 'fixed' ? 'floating' : 'fixed'; refreshScreen(); }); bindTap('n-size', () => { settings.touchRadius = cycle(Object.keys(TRAVEL).map(Number), settings.touchRadius || 48); refreshScreen(); });
-bindTap('n-fresh', () => { if (!confirm('Reset all settings? Your records stay.')) return; for (const k of Object.keys(settings)) delete settings[k]; Object.assign(settings, sanitizeSettings({})); resize(); refreshScreen(); });
+bindTap('n-fresh', () => { if (!confirm('Reset all settings? Your records stay.')) return; for (const k of Object.keys(settings)) delete settings[k]; Object.assign(settings, sanitizeSettings({}), { hazards: true }); resize(); refreshScreen(); });
 bindTap('m-solo', () => openScreen('solo')); bindTap('q-back', () => openScreen(null));   // M3-UI-03: the solo modes; a tap on one starts it with the marked fighter
 FIGHTER_KEYS.forEach(k => bindTap('q-f-' + k, () => { if (!isOpen(k)) return; pickFighter(settings, 1, k, openKeys()); refreshScreen(); say(FIGHTERS[k].name); }));
 Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event && k !== 'classic' && k !== 'adventure').forEach(k => bindTap('q-m-' + k, () => startMatch({ mode: k })));

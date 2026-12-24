@@ -1,3 +1,10 @@
+## 2026-12-24T16:15:00-06:00 [MANUAL] 1.0.2: the stages live from the start (Claude, at the owner's request)
+- Hazards are on for a new player, and once for whoever comes with settings from before (settingsVersion 2); Standard, 2-minute and Stamina bring them along like Casual, Competitive has none; the name of a rule set does not depend on them (`presetOf`), only Competitive insists. Why: about half of the 23 living stages stand still without them, and nobody who picked one would have known.
+- The menu says "New here?" on Learn until the first lesson or the third match. The unlocks show a photograph of every stage that is open (`unlockShots`), and round fighters whole.
+- Narrow phones: "Lv 5" instead of "Lv 5 (Normal)" on the title, so that the outfit beside it is not broken in two; the tournament's hint is shown.
+- docs/release-1.0.md: everybody against everybody on every stage, 21420 matches: no crash.
+- tools/browser-check.js notices an explaining line that only the style sheet hides; tools/curious.js scrolls, brings other fighters, stages, hazards and items every time, and has an old save file (`--save=old`). Section 520.
+
 ## 2026-12-24T14:45:00-06:00 [MANUAL] 1.0.1: four things that broke, what phones did not show, and a welcome for whoever is won (Claude, at the owner's request)
 - Repaired: Records > Unlocks threw as soon as a stage was open (`FIGHTERS[stage].desc`); a tournament with double elimination and 3, 5, 6, 7, 9 ... entrants threw at its draw (a match of the losers with nobody, -1, on one side); in training a hit by a hazard (attacker -1) made every following update throw; the help of a paused Home-Run Contest asked the dummy for his moves; "Modes" on the results said "Retry" after a win in Adventure.
 - Repaired: on windows less than 520 px high the style sheet hid every `.desc` line (what has just been won, the score of a set, "A continue costs half of the points", an empty list of replays, the words of the rules ...). Now only the title hides its two; the results screen has room for them down to 667x375.

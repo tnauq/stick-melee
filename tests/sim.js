@@ -2483,7 +2483,7 @@ function gestureAudio() {
 
 // ---------- 69. ROADMAP M0-SAVE-01: saved settings are sanitised (VERIFIED 51e6d2a) ----------
 // A corrupted or old save must not put invalid values into `settings`: bad keys get their default, unknown keys are dropped,
-// valid values are kept, settingsVersion is 1, and the game starts and runs.
+// valid values are kept, settingsVersion is 2 (1.0.2: settings from before get the hazards switched on, once), and the game starts and runs.
 {
   const DEF = { p1: 'stick', p2: 'stick', level: 1, blood: true, sound: true, players: 1, stage: 'battlefield', padLayout: 'gc', music: 1 };
   if ('tapJump' in (tryVal(() => boot(1280, 720, { noStart: true }).opt('SETTINGS_DEFAULTS')) || {})) DEF.tapJump = true;   // M1-INP-03 adds tap jump (default on)
@@ -2501,14 +2501,16 @@ function gestureAudio() {
     finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; }
   };
   const junk = withSave('{"level":7,"stage":"old","p1":"mario","p2":null,"music":"loud","blood":"yes","sound":0,"players":3,"padLayout":5,"evil":{"x":1}}');
-  const junkOk = junk.s && Object.keys(DEF).every(k => junk.s[k] === DEF[k]) && !('evil' in junk.s) && junk.s.settingsVersion === 1 && junk.ran === true;
+  const junkOk = junk.s && Object.keys(DEF).every(k => junk.s[k] === DEF[k]) && !('evil' in junk.s) && junk.s.settingsVersion === 2 && junk.ran === true;
   const bad = ['not json', '[1,2]', 'null', '"str"'].map(withSave);
-  const badOk = bad.every(r => r.s && Object.keys(DEF).every(k => r.s[k] === DEF[k]) && Object.keys(r.s).filter(k => k !== 'vol').length === Object.keys(DEF).length + 1 && r.s.settingsVersion === 1 && r.ran === true);
+  const badOk = bad.every(r => r.s && Object.keys(DEF).every(k => r.s[k] === DEF[k]) && Object.keys(r.s).filter(k => k !== 'vol' && k !== 'hazards').length === Object.keys(DEF).length + 1 && r.s.settingsVersion === 2 && r.ran === true);
   const good = withSave('{"level":2,"stage":"fd","p1":"zip","p2":"brick","music":0,"blood":false,"sound":false,"players":2,"padLayout":"modern"}');
-  const goodOk = good.s && good.s.level === 2 && good.s.stage === 'fd' && good.s.p1 === 'zip' && good.s.p2 === 'brick' && good.s.music === 0 && good.s.blood === false && good.s.sound === false && good.s.players === 2 && good.s.padLayout === 'modern' && good.s.settingsVersion === 1 && good.ran === true;
-  check('M0-SAVE-01: a corrupted save (wrong types, out-of-range values, unknown fighter/stage/layout, extra keys) loads as defaults key by key, drops unknown keys, sets settingsVersion 1, and 300 frames run',
+  const goodOk = good.s && good.s.level === 2 && good.s.stage === 'fd' && good.s.p1 === 'zip' && good.s.p2 === 'brick' && good.s.music === 0 && good.s.blood === false && good.s.sound === false && good.s.players === 2 && good.s.padLayout === 'modern' && good.s.settingsVersion === 2 && good.ran === true;
+  const hz = ['{}', '{"settingsVersion":1,"hazards":false}', '{"settingsVersion":2,"hazards":false}', '{"settingsVersion":2}'].map(t => { const w = withSave(t); return !!(w.s && w.s.hazards); }).join();
+  check('1.0.2: a new player and whoever comes with settings from before have the stages\' hazards on; whoever switches them off after that keeps them off', hz === 'true,true,false,false', hz);
+  check('M0-SAVE-01: a corrupted save (wrong types, out-of-range values, unknown fighter/stage/layout, extra keys) loads as defaults key by key, drops unknown keys, sets settingsVersion 2, and 300 frames run',
     junkOk, JSON.stringify(junk));
-  check('M0-SAVE-01: unparseable or non-object saves ("not json", an array, null, a string) give exactly the defaults + settingsVersion 1; a fully valid save is kept as is',
+  check('M0-SAVE-01: unparseable or non-object saves ("not json", an array, null, a string) give exactly the defaults + settingsVersion 2; a fully valid save is kept as is',
     badOk && goodOk, `bad ${JSON.stringify(bad.map(r => [r.ran, r.s && Object.keys(r.s).length, r.s && r.s.settingsVersion]))}, good ${JSON.stringify(good)}`);
   const sf = tryVal(() => boot().opt('sanitizeSettings'));
   check('M0-SAVE-01: function sanitizeSettings exists and returns defaults for an empty object', typeof sf === 'function' && tryVal(() => Object.keys(DEF).every(k => sf({})[k] === DEF[k])) === true,
@@ -8408,8 +8410,8 @@ function stageFacts(key, fuzzSeed) {
       return { t0, t1, t2, on, off, saved, at: i, after: menu[i - 1] };
     } finally { if (had) globalThis.localStorage = old; else delete globalThis.localStorage; }
   });
-  check('M2-STG-03c: the title button m-hazards reads "Hazards: Off" by default; a tap sets settings.hazards true, reads "Hazards: On" and is saved in sm.settings (hazards true); a second tap turns it off ("Hazards: Off"); it is on the Quick match tab of the settings right after m-items',
-    !!R && R.t0 === 'Hazards: Off' && R.t1 === 'Hazards: On' && R.on === true && R.saved === true && R.t2 === 'Hazards: Off' && R.off === false && R.at > 0 && R.after === 'm-items', JSON.stringify(R));
+  check('M2-STG-03c: the button m-hazards reads "Hazards: On" for a new player (1.0.2; off before); a tap sets settings.hazards false, reads "Hazards: Off" and is saved in sm.settings; a second tap turns it on again; it is on the Quick match tab of the settings right after m-items',
+    !!R && R.t0 === 'Hazards: On' && R.t1 === 'Hazards: Off' && R.on === false && R.saved === false && R.t2 === 'Hazards: On' && R.off === true && R.at > 0 && R.after === 'm-items', JSON.stringify(R));
 }
 
 // ---------- 297. ROADMAP M2-ENG-03f: projectile vs a melee hitbox (spec run 0f7e491; after M2-ENG-03e) ----------
@@ -10984,7 +10986,7 @@ function hitsOf(f, mv, o = {}) {
     const rows = g.opt('SETTING_TABS.flatMap(t => t[2].map(r => r[0]))'), save = () => JSON.stringify(g.opt('sanitizeSettings')(JSON.parse(JSON.stringify(g.settings)))), noop = ['m-controls', 'n-tracks', 'n-full', 'n-install', 'n-save', 'n-load', 'n-open', 'n-fresh', 'n-crash', 'n-privacy'];
     o.dead = rows.filter(id => !noop.includes(id)).filter(id => { const a = save(), t = T(id); g.tapBtn(id); const changed = save() !== a && T(id) !== t; for (let i = 0; i < 12 && save() !== a; i++) g.tapBtn(id); return !changed; }); o.empty = rows.filter(id => !T(id)); o.words = g.opt('SETTING_TABS.every(t => t[2].every(r => r[1].length > 10))');
     g.tapBtn('n-tab-comfort'); const was = T('n-shieldT'); g.tapBtn('n-shieldT'); o.twin = [T('n-shieldT') === T('c-shieldT'), T('n-shieldT') !== was, (T('n-shieldT') === 'Shield: Toggle') === g.settings.shieldToggle].join(); g.tapBtn('m-controls'); const inKeys = [scr(), hid('controls'), hid('settings')].join(); g.tapBtn('c-back'); o.keysBack = [inKeys, scr(), hid('controls')].join();
-    { const old = globalThis.confirm; globalThis.confirm = () => true; try { g.tapBtn('n-fresh'); } finally { if (old) globalThis.confirm = old; else delete globalThis.confirm; } o.fresh = save() === JSON.stringify(g.opt('sanitizeSettings')({})) && T('n-shieldT') === 'Shield: Hold'; } g.tapBtn('n-back');
+    { const old = globalThis.confirm; globalThis.confirm = () => true; try { g.tapBtn('n-fresh'); } finally { if (old) globalThis.confirm = old; else delete globalThis.confirm; } o.fresh = save() === JSON.stringify(g.opt('sanitizeSettings')({ hazards: true })) && T('n-shieldT') === 'Shield: Hold'; } g.tapBtn('n-back');
     // records: sums, shares, the best solo score, who beat whom
     { const D = g.opt('saveData'), K = g.opt('FIGHTER_KEYS'); D.played.stick = 10; D.wins.stick = 4; D.played.volt = 2; D.wins.volt = 2; D.kos.stick = 7; D.lcTry.stick = 8; D.lcOk.stick = 2; D.moves.stick = { fair: 5, jab: 9 }; D.vs.stick.volt = 3; D.vs.volt.stick = 1; D.stages.fd = 4; D.solo.homerun = { stick: 100, volt: 250 };
       const row = (f, l) => (g.opt('recordRows')(D, f, K, m => m).find(r => r[0] === l) || [])[1]; o.rec = [row('stick', 'Matches'), row('stick', 'Won'), row('stick', 'L-cancels'), row('stick', 'Techs'), row('stick', 'Favourite move'), row('all', 'Matches'), row('all', 'Won'), row('all', 'Favourite fighter'), row('puff', 'Won')].join('|'); o.vs = [JSON.stringify(g.opt('versusRows')(D, 'stick', K)), g.opt('versusRows')(D, 'all', K).find(r => r[0] === 'volt').join(), JSON.stringify(g.opt('stageRows')(D, g.opt('STAGE_KEYS')))].join('|');
@@ -12782,4 +12784,13 @@ if (failures) process.exitCode = 1;
     { const t = boot(844, 390, { noStart: true }); t.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); steps(t, 3); try { must(t, 'applyHit({ id: -1, x: players[0].x - 10, y: players[0].y, facing: 1 }, players[0], 5, 60, 45, 50)'); steps(t, 20); if (t.opt('training.lastMove') || t.opt('training.adv') || t.opt('training.combo')) bad['training counts what the stage does'] = 1; } catch (e) { note('the stage hits somebody in training', e); } }
     return { bad: Object.keys(bad), screens, cups, games }; });
   check('1.0.1: every screen opens with a fresh save, with everything open, with half of it and with the whole map won; a tournament of any size can be drawn, shown after every game and played to its end; the help of a paused solo mode turns its page; in training a hit by the stage itself is nobody\'s combo and breaks nothing', !!R && !R.bad.length && R.screens > 400 && R.cups === 26 && R.games > 400, JSON.stringify(R).slice(0, 900));
+}
+
+// ---------- 520. 1.0.2: the stages live from the start: hazards are on for everybody who has not switched them off (owner session 2026-12-24) ----------
+// Half of the living stages (M2-STG-14) stand still without them, and they were off at first. The name of a rule set does not depend on them, only Competitive insists on none.
+{
+  const R = tryVal(() => { const g = boot(844, 390, { noStart: true }), P = g.opt('presetOf'), A = g.opt('presetRules'), o = {}; o.sets = ['standard', 'casual', 'timed', 'stamina', 'competitive'].map(k => [A(k).hazards, P(A(k)) === k, P(Object.assign({}, A(k), { hazards: !A(k).hazards })) === k].join(':')).join(' ');
+    const name = hz => { g.opt(`(settings.hazards = ${hz}, delete settings.rules, openScreen('setup'), 0)`); return g.el('s-rules').textContent; }; o.names = [name(true), name(false)].join(); g.opt("(openScreen('rules'), 0)"); g.tapBtn('r-set-competitive'); o.comp = [g.settings.hazards, g.opt('presetOf(matchRules())')].join(); g.tapBtn('r-set-standard'); o.back = [g.settings.hazards, g.opt('presetOf(matchRules())')].join(); g.opt('(openScreen(null), 0)');
+    const hint = () => { g.opt('(refreshMenu(), 0)'); return !g.hidden('m-new'); }; o.hint = [hint()]; g.opt('(saveData.learned.walk = 1, 0)'); o.hint.push(hint()); g.opt('(saveData.learned = {}, saveData.played.zip = 3, 0)'); o.hint.push(hint()); return o; });
+  check('1.0.2: Standard, Casual, 2-minute and Stamina bring the hazards and keep their name without them; Competitive has none and is not itself with them; the menu says "New here?" on Learn until the first lesson or the third match', !!R && R.sets === 'true:true:true true:true:true true:true:true true:true:true false:true:false' && R.names === 'Rules: Standard,Rules: Standard' && R.comp === 'false,competitive' && R.back === 'true,standard' && R.hint.join() === 'true,false,false', JSON.stringify(R));
 }
