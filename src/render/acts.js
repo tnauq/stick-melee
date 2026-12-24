@@ -25,7 +25,7 @@ const DRAW = {   // one drawing per hazard: (c, q = what actAt says, F = its sha
 const drawingOf = id => DRAW[id.replace(/\d+$/, '')];
 export function drawGround(c, P, sky, [solid, soft, body] = ['#3a3a4a', '#5a5a6a', '#26262f']) {   // (exact name) the flat stage itself: boxes and slopes, with the gaps in the main stage cut out; sky = the colour behind it
   P.forEach(q => {
-    if (q.ink || q.gone) return; const s = (q.slope || 0) * q.w, top = q.main ? solid : soft; if (q.depth) alShape(c, [[q.x, q.y + q.h], [q.x + q.w, q.y + s + q.h], [q.x + q.w, Math.max(q.y + q.depth, q.y + s + q.h)], [q.x, Math.max(q.y + q.depth, q.y + q.h)]], body);
+    if (q.ink || q.gone) return; const s = (q.slope || 0) * q.w, top = q.main ? solid : soft; if (q.depth && !s) { c.fillStyle = body; c.fillRect(q.x, q.y + q.h, q.w, q.depth - q.h); } else if (q.depth) alShape(c, [[q.x, q.y + q.h], [q.x + q.w, q.y + s + q.h], [q.x + q.w, Math.max(q.y + q.depth, q.y + s + q.h)], [q.x, Math.max(q.y + q.depth, q.y + q.h)]], body);
     if (s) alShape(c, [[q.x, q.y], [q.x + q.w, q.y + s], [q.x + q.w, q.y + s + q.h], [q.x, q.y + q.h]], top); else { c.fillStyle = top; c.fillRect(q.x, q.y, q.w, q.h); }
   });
   const m = P[0]; if (m && m.holes) m.holes.forEach(([a, b]) => { c.fillStyle = sky; c.fillRect(a, m.y - 1, b - a, (m.depth || 40) + 2); });
