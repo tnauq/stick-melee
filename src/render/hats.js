@@ -35,7 +35,10 @@ function brushes(c, F, R) {   // what a piece of headgear in hats-own.js is draw
     l(color, w, L) { if (F.sil && w < 5) return; c.beginPath(); pairs(L).forEach(([x, y], i) => (i ? c.lineTo(x * R, y * R) : c.moveTo(x * R, y * R))); c.lineCap = 'round'; c.strokeStyle = F.sil || color; c.lineWidth = w * R / 15 + (F.sil && F.grow ? F.grow * 2 : 0); c.stroke(); },
     g(fill, L) { if (F.sil) return hatPart(c, F, R, pairs(L), fill); c.beginPath(); pairs(L).forEach(([x, y], i) => (i ? c.lineTo(x * R, y * R) : c.moveTo(x * R, y * R))); c.closePath(); c.save(); c.globalAlpha *= 0.42; c.fillStyle = fill; c.fill(); c.restore(); c.strokeStyle = F.ink || INK; c.lineWidth = 2.6; c.stroke(); } };   // glass
 }
-export function hatOn(c, key, F, R) { if (HATS[key]) HATS[key](c, F, R); else if (OWN_HATS[key]) OWN_HATS[key](brushes(c, F, R), F.t); }   // the hat alone, the head's middle at 0, 0
+const WORN = {   // what a match puts on a head: a traffic cone, a little large for it
+  cone(c, F, R) { hatPart(c, F, R, [[-1.5, -0.42], [1.5, -0.42], [1.5, -0.78], [-1.5, -0.78]], '#ff9a4a'); hatPart(c, F, R, [[-1.02, -0.76], [1.02, -0.76], [0.3, -3.1], [-0.3, -3.1]], '#ff7a2e'); hatFlat(c, F, R, [[-0.8, -1.4], [0.8, -1.4], [0.62, -1.98], [-0.62, -1.98]], '#ffffff'); hatFlat(c, F, R, [[-0.5, -2.36], [0.5, -2.36], [0.4, -2.7], [-0.4, -2.7]], '#ffffff'); },
+};
+export function hatOn(c, key, F, R) { if (WORN[key]) WORN[key](c, F, R); else if (HATS[key]) HATS[key](c, F, R); else if (OWN_HATS[key]) OWN_HATS[key](brushes(c, F, R), F.t); }   // the hat alone, the head's middle at 0, 0
 export function drawHat(c, key, F) {
-  if (!HATS[key] && !OWN_HATS[key]) return; const round = F.look === 'ball' && F.ball, R = round ? F.ball.r * 0.8 : F.head; c.save(); c.lineJoin = 'round'; c.translate(0, F.headY - (F.look === 'shroom' && !F.bare ? R * (1.12 + (F.lid || 0)) : round ? F.ball.r * F.ball.sq * 0.34 : F.look === 'square' ? R * 0.42 : R * 0.16)); c.rotate(-0.07); hatOn(c, key, F, R); c.restore();
+  if (!HATS[key] && !OWN_HATS[key] && !WORN[key]) return; const round = F.look === 'ball' && F.ball, R = round ? F.ball.r * 0.8 : F.head; c.save(); c.lineJoin = 'round'; c.translate(0, F.headY - (F.look === 'shroom' && !F.bare ? R * (1.12 + (F.lid || 0)) : round ? F.ball.r * F.ball.sq * 0.34 : F.look === 'square' ? R * 0.42 : R * 0.16)); c.rotate(-0.07); hatOn(c, key, F, R); c.restore();
 }

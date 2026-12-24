@@ -28,6 +28,7 @@ function reelIn(p, m, S) {
 }
 
 export const SPECIALS = {
+  gadget: { onFrame(p, f, m, S) { S.gadget(p, f, m); }, onEnd(p, S) { S.gadgetEnd(p); } },   // a tool in hand (src/sim/gadgets.js)
   // ---- the shared kit (Stick, Brick, Zip) ----
   burst: { onFrame(p, f, m, S) { if (p.hand && f === m.startup + 1) S.emit('fx', 'ring', p.hand.x, p.hand.y, { dur: 14, color: S.pink, r: p.heavy ? 55 : 40 }); } },
   lunge: { onFrame(p, f, m, S) { if (f <= m.startup || f > m.startup + m.active) return; if (p.hand) S.emit('fx', 'streak', p.x, p.y - 25, { dur: 8, color: S.pink, dir: p.facing }); p.vx = p.facing * m.selfVel; } },

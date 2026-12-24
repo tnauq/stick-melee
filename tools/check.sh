@@ -123,6 +123,14 @@ if [ -d src ]; then
   done
 fi
 
+# M4-DET-05 (DEV_RULES "The same match everywhere"): whatever plays a match rolls no dice of its own, reads no clock and counts only with functions that give the same digits in every browser. Comments do not count.
+dice=$(for s in $(find src/sim src/modes src/fighters -type f -name '*.js' 2>/dev/null | LC_ALL=C sort); do
+  [ "$s" = src/sim/exact.js ] && continue
+  sed -E 's#(^|[^:])//.*$#\1#' "$s" | grep -nE 'Math\.(random|cbrt|log2|log1p|asin|acos|asinh|acosh|atanh|sinh|cosh|tanh|expm1|fround)|\bDate\b|performance\.now|\bcrypto\b|\*\*' | cut -c1-140 | sed "s#^#$s:#"
+  if sed -E 's#(^|[^:])//.*$#\1#' "$s" | grep -qE 'Math\.(sin|cos|tan|atan|atan2|pow|exp|log|hypot)\(' && ! grep -qE "^import \{ Math \} from '\.\.?/(sim/)?exact\.js';" "$s"; then echo "$s: counts with the browser's own Math (import { Math } from exact.js)"; fi
+done)
+[ -z "$dice" ] || fail "the simulation would differ from device to device (an online match or a replay would fall apart). Dice: cpuRand, itemRng, roll(p, n) or S.roll; time: matchFrames, frame; numbers: src/sim/exact.js. Found: $dice"
+
 out=$(node tests/sim.js 2>&1); code=$?
 echo "$out" | tail -1
 if [ $code -ne 0 ]; then echo "$out" | grep -E '^FAIL' | head -20; fail "tests failed."; fi

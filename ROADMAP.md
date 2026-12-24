@@ -107,6 +107,9 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 45. **Music**: every stage gets music of its own that fits its theme, one after the other; CPU fights to one of the hardstyle themes of 2026-12-22. Because the one who composes cannot hear, a model that can listens to the tracks and says what it hears; the owner sets the access up. Items M3-AUD-06, M3-AUD-07. (Recorded sound files are allowed for this, amends architecture rule 2; they are loaded when a stage needs them, never at the start.)
 46. **Online without a server of our own and without fees** (amends decision 6): matches run from player to player (WebRTC, rollback). There is a server browser, and whoever opens a game is its server. Open games are found through free public message relays (several at once, none of them ours), private ones by a short code; an invite text that is passed on by hand works when no relay does. No Cloudflare Worker, no TURN relay, nothing that the owner has to host, pay for or sign up to: two networks that cannot reach each other directly are told so. Online work does not wait for the module split any more (amends decisions 2 and 40): its code lives in files of its own (`src/net/`). Items M4-NET-01 to -03, -05 to -07, -10 to -13.
 
+## Owner decisions (2026-12-24, binding; given by the owner in an owner session)
+47. **1.0 has more than Melee: 34 fighters, 36 stages, 34 kinds of items.** The owner asked for 32 of each, had a model that can judge choose among 40 drafts of each kind, and then added the best of those that had missed (two fighters, four stages, two items). The list, the reasons and what was changed about each draft are in `docs/concepts-1.0.md`. Decision 42 holds for them: new fighters and stages start closed and are won in Adventure. Every stage gets a scene and recorded music of its own (decision 45). Supersedes M5-FTR-01. Items M2-ITM-19, M2-STG-14, M2-FTR-MORE.
+
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
 
@@ -1469,6 +1472,13 @@ why: Rollbacks make characters teleport visually when a prediction was wrong.
 spec: Presentation-only smoothing: when a player's rendered position jumps by more than 8 units after a rollback, the renderer blends from the old drawn position to the new one over 3 frames. The sim is unaffected. Hits and KOs are never delayed visually.
 done when: render test: a forced rollback with a 40-unit correction draws intermediate positions; the sim hash is unchanged.
 
+### M4-NET-14 Two games that drift apart are set right
+status: ASSIGNED [MANUAL] owner session 2026-12-24
+area: net   deps: M4-NET-01, M4-DET-07   size: M
+why: the owner's notes on rollback of 2026-12-24. Until then a checksum that differed ended the match without a result.
+spec: when the checksums of the two sides differ, the host sends its state after the last update that both have pressed for (in pieces, over the channel on which everything arrives), and both go on from there with a new count; the third time in one match it is stopped as before. The other side checks the state before it takes it. The host keeps the replay. Also: a sound or a flash that was started on a wrong guess and has not come again three updates later is cut off.
+done when: a match that is pushed off course on one side is the same on both sides again, every later checksum agrees, and the host's replay plays exactly.
+
 ### M4-NET-13 Online input display and connection stats
 status: DONE e8a0dda ([MANUAL] owner session 2026-12-23: src/net/echo.js, section 495)
 area: net   deps: M4-NET-06   size: S
@@ -1778,6 +1788,13 @@ spec: Weight 60. Looks: a pure black silhouette with no lines, drawn in "frames"
 - Unlock (owner decision 42): the last secret of Adventure+, behind The Author; as a second way: clear Target Test with every non-secret fighter.
 done when: the general list plus: Judgement values 1-9 each appear in 900 seeded trials with frequency 1/9 ± 3%; the bucket absorbs 3 projectiles then fires; `noLCancel` aerials have equal landing lag with or without the L-cancel press.
 
+### M2-FTR-MORE Seventeen more fighters
+status: ASSIGNED [MANUAL] owner session 2026-12-24 (built in batches; docs/concepts-1.0.md has all of them)
+area: fighter   deps: M2-FTR-SHROOM   size: XL
+why: owner decision 47.
+spec: Boing, Rook, Mop, Snowball, Doodle, Hive, Rikishi, Hose, Gust, Dyno, Brolly, Burrow, Strings, Ribbon, Flambe, and the two that had just missed: Orbit (an astronaut with a moon) and Magnus (magnets for hands). Each with everything DEV_RULES "Fighter kits" asks for: kit, look, habits for the CPU, voice, six outfits, headgear and trail, a Target Test course with a proof that it can be cleared, an ending, a page, a place in Adventure, its numbers in the balance table.
+done when: the sections that walk the whole roster (391, 402, 482, 483) pass with all of them.
+
 ## M2 balance and roster-wide items
 
 ### M2-BAL-01 Roster weight and speed table
@@ -1894,6 +1911,13 @@ area: stage   deps: M2-STG-01, M2-ENG-08   size: L
 why: Owner decision 44.
 spec: A clearing at night in a forest of giant glowing mushrooms, won by beating Shroom at the end of Adventure+ and closed until then. Caps of mushrooms as platforms; with hazards on, some of them throw up whoever lands on them. Everything breathes and changes its colours slowly; nothing flashes (at most one change of brightness in a second), and with reduced flashes the colours stand still.
 done when: as for every stage (M2 stages): blast zones, a CPU that gets back, all sizes, the hazard's warning, a picture on the stage select once it is open.
+
+### M2-STG-14 Twenty-three more stages
+status: ASSIGNED [MANUAL] owner session 2026-12-24 (built in batches; docs/concepts-1.0.md has all of them)
+area: stage   deps: M2-STG-08   size: XL
+why: owner decision 47.
+spec: Window Cleaners, Halfpipe, Belt Sushi, Aurora, High Tide, Bone Hall, Transformer, Bamboo, Lighthouse, Ferris Wheel, Dragonback, Lift 13, Night Market, Toy Box, Launch Pad, Stage Fright, Pinball, Hothouse, Checkmate, and the four that had just missed: Orrery (a planetarium), Clock Tower, Balloon Regatta, Two Ships. Each: `STAGES.<key>`, what happens on it as a function of the match's clock (`src/sim/stage.js`), a warning at least 60 updates before anything can hurt (M3-ART-07), a scene of its own, recorded music of its own, a place in Adventure.
+done when: every check a stage has (sections 338, 379, 485, 502) knows all of them.
 
 ### M2-STG-11 Stage select screen and legal stage list
 status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 432; pictures, legal stars, Random)
@@ -2023,6 +2047,13 @@ area: cpu   deps: all M2-ITM items, M1-CPU-01   size: M
 why: CPUs must pick up and use items or they will be easy to beat in item matches.
 spec: CPU level ≥ 3 picks up items within 200 units, uses weapons, throws throwables at the opponent, avoids mines and walking bombs, goes for heals at > 80%.
 done when: tests per item category: CPU picks up and uses it in ≥ 60% of scripted spawns at level 9.
+
+### M2-ITM-19 Fifteen more items
+status: ASSIGNED [MANUAL] owner session 2026-12-24
+area: item   deps: M2-ITM-18   size: L
+why: owner decision 47.
+spec: hot potato, marker, rubber duck, camera, magnet, bottle rocket, chattering teeth, umbrella, megaphone, jack-in-the-box, bubble tea, pinata, traffic cone, trampoline, frying pan. What each does: README "Items"; how: `src/data/gadgets.js` (numbers), `src/sim/gadgets.js` (rules), `src/render/gadgets.js` (looks).
+done when: section 512; CPUs use them; each has a model, a flat picture, a light and a name.
 
 ## M2 cosmetics
 
@@ -2781,7 +2812,7 @@ spec: DEV_RULES section "Determinism" listing the banned calls in sim modules (M
 done when: `check.sh` fails on a scratch commit adding `Math.random()` to a sim module.
 
 ### M4-DET-06 Determinism check in CI
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-24
 area: test   deps: M4-DET-04   size: S
 spec: On every push: run 3 seeded matches (2P, 4P with items, a hazard stage) for 10,800 frames each in Node and in the Playwright browsers available, and compare final hashes against each other.
 done when: the check runs in the guard workflow and fails on a desync.
@@ -2841,7 +2872,7 @@ spec: Online: no pause (Start opens a "surrender?" prompt after holding 2 s), no
 done when: tests: the online rule set has pause off and assists off regardless of local settings.
 
 ### M4-NET-08 Stage striking
-status: TODO
+status: ASSIGNED [MANUAL] owner session 2026-12-24
 area: net   deps: M4-NET-06, M2-STG-11   size: S
 why: Competitive online needs a fair stage choice: players alternately strike stages from the legal list until one remains (game 1), then the loser picks (later games) from stages not banned by the winner.
 spec: The standard Melee ruleset flow [verify current: strike 1-2-1 from 5 starters for game 1; winner bans 1 (or 2), loser picks]. Best-of-3 and best-of-5 sets online and locally.
@@ -3003,7 +3034,7 @@ spec: Spanish, Portuguese (Brazil), French, German, Japanese (the largest Melee 
 done when: each language file covers 100% of keys; browser-check renders each at all sizes.
 
 ### M5-FTR-01 Post-launch fighters
-status: TODO
+status: DROPPED (owner decision 47: more fighters come with 1.0, item M2-FTR-MORE)
 area: fighter   deps: 1.0   size: XL each
 spec: Candidate archetypes not covered by the 16: a stance-switcher (Zelda/Sheik transform), a pikmin-style summoner, a trap/zone fighter with a placed turret (no guns: a crossbow trap that fires bolts with travel time), a grappler with command grabs and no projectiles, a fighter with a "momentum" meter. The reviewer writes them as items when the owner asks for more fighters.
 done when: the owner picks which to build.
@@ -3015,7 +3046,7 @@ spec: An in-game editor: place the main stage (polylines), platforms, ledges, sp
 done when: a built stage can be saved, loaded, played, and shared via URL.
 
 ### M5-MODE-01 Tournament mode (local brackets)
-status: DONE 1ae0bf7 ([MANUAL] owner session 2026-12-22, second part: src/modes/bracket.js, src/ui/cup.js, section 452; left: striking stages by hand)
+status: DONE 1ae0bf7 ([MANUAL] owner session 2026-12-22, second part: src/modes/bracket.js, src/ui/cup.js, section 452; stages are struck by hand between two people since 2026-12-24, section 511)
 area: mode   deps: M3-RULE-01, M4-NET-08   size: L
 spec: Up to 32 entrants (human names or CPUs), single or double elimination, Bo3/Bo5 with stage striking, results saved. CPU-vs-CPU matches can be simulated instantly (no rendering) or watched.
 done when: a 16-CPU double-elimination bracket completes in simulate mode.

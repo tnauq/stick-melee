@@ -1,3 +1,11 @@
+## 2026-12-24T03:10:00-06:00 [MANUAL] Fifteen more items, sets of games, online matches that repair themselves (Claude, at the owner's request)
+- Owner decision 47: 1.0 has 34 fighters, 36 stages and 34 kinds of items. All drafts, the choice and the reasons: docs/concepts-1.0.md.
+- M2-ITM-19: hot potato, marker, rubber duck, camera, magnet, bottle rocket, chattering teeth, umbrella, megaphone, jack-in-the-box, bubble tea, pinata, traffic cone, trampoline, frying pan. The camera's picture hangs on the results screen. CPUs use all of them, and they defend themselves now while they hold a weapon (with a bat they dealt 38 and took 66 % in ten seconds, now 49 and 59).
+- M4-NET-08, M5-MODE-01: best of 3 or 5 between two, with stages struck by turns, bans and picks: on one device, in tournaments, online.
+- M4-NET-14: when the two sides of an online match differ, the host's match counts and both go on; until now that ended the match. Sounds and flashes of a wrong guess are cut off.
+- M4-DET-05, M4-DET-06: the check refuses dice, clocks and the browser's own sine in the simulation; after every push three matches are played in Node, Chromium, Firefox and WebKit and compared. All four agree to the last digit.
+- Sections 495, 496, 511, 512; the browser check plays a set of games over a real line and pushes one side off course.
+
 ## 2026-12-24T02:30:00-06:00 [MANUAL] Star KOs, warning signs, photo mode, help, a page per fighter, credits to shoot at (Claude, at the owner's request)
 - M3-ART-03: over the top a fighter flies into the sky and ends as a star, or he hits the glass in front of you. M3-ART-07: every hazard shows a sign a second and a half before, with a ghost of the place where something will move; the Isles sound a horn.
 - M3-UI-13, M4-DOC-02: the pause menu has Photo (free camera, picture as PNG) and Help (your controls, every special of your fighter, the rules of this match).

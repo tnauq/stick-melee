@@ -2,6 +2,7 @@
 // Each look has its own silhouette: Stick = spiky mullet and headband, Brick = flat-top, spiked shoulder pad and slab fists, Zip = visor, fin and scarf, Volt = a jagged bolt of hair, a mask and lightning seams, Blade = swept fringe, circlet, collar and cape, Puff = a tied balloon with a sash, mittens and boots, Ogre = two horns, tusks, a mane, a hide over the shoulders and heavy boots, Echo = combed back hair, a round mirror on the forehead and a long coat, Slick = a cap with a long brim over a cloud of curls, a shirt tied around the hips and roller skates, Lancer = a helmet with a tall plume, a breastplate over a skirt of strips and a pole held in both hands; Golem (golem.js) = boulders with moss on the shoulders and a tiny head; Shade (shade.js) = a wide straw hat over a wrapped face and a cloak of straw; Hook (hook.js) = a round brass helmet with a window, lead boots, a hook for a hand; Mimic (mimic.js) = a treasure chest with eyes on the lid, teeth, a tongue and brass paws; Twins (twins.js) = two white paper dolls with a cut edge around them, a folded hat and a bow, each with half a pair of scissors.
 // Everything is drawn in the fighter's own frame (facing right, hips at 0, 0); the caller sets position, lean and facing.
 // F = { look, head (radius), headY, shoulderY, nArm, fArm { ex, ey, hx, hy }, nLeg, fLeg { kx, ky, fx, fy }, col, far, dark, ink, rim, rimX, rimY, mood, t, cl (accessory colours, clothOf), sil (one flat colour), grow }
+import { gadgetTool } from './gadgets.js';
 import { ballEnd } from '../sim/kit.js';
 import { drawPixel, drawPixelHead } from './glitch.js';
 import { drawRock, drawRockHead } from './golem.js';
@@ -53,6 +54,7 @@ function fiWeapon(c, F, at) {   // at = [x, y] of the hand if it is not the usua
     part([[-3, -2.6], [10, -4], [L - 12, -6.4], [L, 2.4], [8, 2.8], [-3, 2.4]], '#7d88a8', [[[4, -2.8], [L - 12, -5.2], [L - 3, 1], [4, 0.4]], '#f2f6ff']); if (!F.sil) { c.fillStyle = F.ink; c.beginPath(); c.arc(8, -0.6, 1.7, 0, Math.PI * 2); c.fill(); }
   }
   else if (W.style === 'staff') { part([[B, -2.4], [L, -2.4], [L, 2.4], [B, 2.4]], '#8a5a34', [[[B, -2.4], [L, -2.4], [L, -0.6], [B, -0.6]], '#b98350']); for (const [x, d] of [[B, -1], [L, 1]]) part([[x - 9 * d, -4], [x, -4], [x + 5 * d, 0], [x, 4], [x - 9 * d, 4]], F.cl.steelShade, [[[x - 9 * d, -4], [x, -4], [x + 5 * d, 0], [x - 9 * d, 0]], F.cl.steel]); }
+  else if (gadgetTool(c, W.style, L, part, F)) { /* one of the thirteen: src/render/gadgets.js */ }
   else { part([[-11, -1.8], [4, -1.8], [4, 1.8], [-11, 1.8]], F.cl.goldShade); part([[3, -8], [7, -8], [7, 8], [3, 8]], F.cl.goldShade, [[[3, -8], [7, -8], [7, 0], [3, 0]], F.cl.gold]); part([[7, -3.6], [L - 9, -2.8], [L, 0], [L - 9, 2.8], [7, 3.6]], F.cl.steelShade, [[[7, -3.6], [L - 9, -2.8], [L, 0], [7, 0]], '#f2f6ff']); }
   c.restore();
 }
