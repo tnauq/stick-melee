@@ -103,6 +103,19 @@ jobs:
           [ -f README.md ] && cp README.md _site/ || true
           [ -d app ] && cp -r app _site/ || true   # M4-REL-01: manifest and icons
           [ -f sw.js ] && cp sw.js _site/ || true   # M4-REL-01: plays without a network
+          node tools/preload.js _site || true   # M4-PERF-02: the page's head names every module, so that all of them load at once
+      - name: Tag a new version   # M4-REL-05: VERSION in src/data/const.js is new -> the commit gets the tag v<VERSION> and a release with its patch notes and the zip for itch.io (M4-REL-04)
+        if: steps.result.outputs.ok == 'true'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n "s/^export const VERSION = '\([0-9.]*\)'.*/\1/p" src/data/const.js)
+          case "$v" in ''|0.*) exit 0 ;; esac
+          if git ls-remote --exit-code --tags origin "refs/tags/v$v" > /dev/null; then exit 0; fi
+          git tag "v$v" && git push origin "v$v"
+          awk -v v="## $v" '$0 == v { on = 1; next } /^## / { on = 0 } on' PATCHNOTES.md > /tmp/notes.md
+          bash tools/package.sh && gh release create "v$v" "dist/stick-melee-$v.zip" --title "Stick Melee $v" --notes-file /tmp/notes.md
       - uses: actions/upload-pages-artifact@v3
         if: steps.result.outputs.ok == 'true'
         with:

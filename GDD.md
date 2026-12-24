@@ -170,6 +170,8 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 - The same numbers everywhere (M4-DET-04, 2026-12-22): `src/sim/exact.js` exports a `Math` that takes the place of the built-in one in index.html and in every module of the simulation: sine, cosine, arc functions, distance, power, exp and log are computed from exact steps only (fdlibm's formulas, within 2 units in the last place of the browser's own). A new module of the simulation that uses one of them starts with `import { Math } from './exact.js'`; `**`, `Math.cbrt`, `log2`, `asin` and their like are not covered and not allowed there; section 451 looks after both.
 - Tournaments (M5-MODE-01, 2026-12-22): `src/modes/bracket.js` = the bracket as plain data: 3 to 32 entrants, single or double elimination (with the second final), best of 1, 3 or 5, places, walkovers when the number is no power of two. `src/ui/cup.js` = the screen and the picture of the bracket: winners above, losers below, time runs to the right. A match with a person is played, one between CPUs can be watched or skipped: skipped means the real match at full speed behind the screen (`cupFrame`), without sound, statistics or replay. Rules: Competitive (legal stages, no items) or those of the Versus screen; the stage is drawn. `stepAside` / `stepBack` put the player's own settings aside meanwhile, as for replays. The bracket is stored after every game (`sm.cup`) and survives a reload. Between two people the stages are struck by hand (`cup.struck`, see the next line).
 - Sets of games (M4-NET-08, 2026-12-24): best of 3 or 5 between two, on one device (`settings.best`, button "Best of" in the set-up), in a tournament and online (`lobby.best`). `src/modes/series.js` holds the rules and nothing else: the first game's stage is struck 1, 2, 1 out of five starters; later the winner bans one (not in a best of 5), the loser picks (never the stage of his own last win), then the winner and after him the loser may change fighters. `src/ui/series.js` = the screen; online each side sends only its own turns (`take`).
+- Watching (M4-NET-09, 2026-12-24): up to six may look on while two play. A private game: whoever comes with its code when both places are taken; a game in the open list: only when "Others may watch" is on (the button under the code; `settings.seenCode`, `settings.seenOpen`), then it reads "Watch" there. The host has a line of its own to each of them (`visitor` in `src/net/hall.js`); the player on the other side has nothing to do with them, and nobody waits for them. They get the match as an unfinished replay, header and all presses up to now, and then every 15 updates what has become final since (`netFeed`, about 1.6 kB a second); their game plays it with the replay player, a second behind (`cinema.rec.live`): it waits when nothing has come, runs six per cent faster when it has fallen back, and everything else a replay can do works as well (10 seconds back, the free camera, hitboxes). Checksums are compared as with any replay. The next match comes on by itself; both players see in the lobby how many watch.
+- The link as a picture (M4-NET-10, 2026-12-24): `src/ui/qr.js` writes QR codes (versions 1 to 5, error level L) without a library; the waiting screen of a private game shows its link as one.
 - The game as an app (M4-REL-01, M4-REL-02, 2026-12-22): `app/` = manifest and icons (Stick, drawn by the game itself: `tools/icons.js`), `sw.js` = the service worker. Every file is asked for at the server on every start (`no-cache`: an unchanged one costs no download), so the newest version always comes first and a page never mixes two versions. Four seconds after a good start the page sends the list of its files (`{ keep: [...] }`), and exactly this set answers when the server is gone, slow (3.5 s) or broken; there is no list to look after. `index.html?fresh` throws worker and shelf away. It runs on https only (`?app` tries it on a local server). Settings > App and saves: full screen (Android and computers; an iPhone has none for pages, there the installed game fills the screen) and Install; the corner of the main menu has full screen on touch devices.
 - Unlocks (M3-UNL-01, M2-COS-02, 2026-12-22): `src/data/unlocks.js` lists what play opens up, `saveData.open` / `openAll` / `cups` keep it. Hats open by themselves at the end of a match (`openNews`), the first person wears one (`settings.hat`, `p.hat`, drawn by `src/render/hats.js` over the head, nothing in the simulation reads it). A secret fighter has to be beaten: once its condition is met, the results offer the fight (`startDare`: Last Stand, three stocks, a level 6 CPU that is only an outline until the match begins), so does Records > Unlocks; whoever is beaten on the map of Adventure+ needs no second fight. Settings > App and saves opens everything at once.
 - Own things (M2-COS-02, 2026-12-23): every fighter has two pieces of headgear and a trail that nobody else can wear, opened by the same three deeds with everybody: 25 knock-outs, Classic on Normal or harder, all ten targets of the Target Test. Drawings: `OWN_HATS` in `src/render/hats-own.js` (32 pieces, ids `<fighter>1` and `<fighter>2`), `TRAILS` in `src/data/glow.js` (16 sets, drawn by `src/render/trail.js`). `settings.wear` and `settings.trail` keep who has what on; `hatFor` / `trailFor` say what the first person's fighter wears: his own hat before one for everybody. Records > Unlocks shows the three of one fighter at the top, the arrows under him go through the cast. Nothing in the simulation reads any of it.
@@ -598,6 +600,72 @@ Baseline for M1-PERF-01. Harness: 2 players (Stick vs Hard CPU Brick, Battlefiel
 
 - The draw cost is dominated by blood: `drawBlood()` does `beginPath` + `ellipse`/`arc` + `fill` per decal and per drop. With blood off the same run averages **129** calls per frame (worst 284), so blood is ~740 of the ~870, and it grows as decals pile up toward the cap of 700 (~2,100 calls). Batching decals into one path per colour, or drawing them once into an offscreen canvas, is the first M1-PERF-01 win.
 - `update()` allocates little; per-hit bursts come from `spawnParticles` / `spawnBlood` objects and the per-frame CPU `p2.input = {...}` object (a pool would remove both).
+
+## How fast it is (ROADMAP G7, M3-ART-01, M4-PERF-01, M4-PERF-02, M4-NET-10)
+Measured by `node tools/perf.js --write`: Chromium, every time multiplied by four (about a phone with a Snapdragon 665 against one core here), a phone's screen of 844 x 390 at two pixels to one, milliseconds per picture; 95 % = 19 of 20 are faster. At 60 pictures a second there are 16.7 ms for all of it. The graphics card's share is not in it, the machine that measures has none. The budget: the rules of an update 2 ms, a picture at low quality 8 ms, a match that goes back eight updates 8 ms (all three: the middle one of all that were measured), an update with its picture 14 ms in 19 of 20 cases, the first visit under 1 MB, its title after 2 s.
+
+Four players at level 9 (Stick, Hive, Orbit, Twins), many items, hazards and blood on, on every stage, the slowest first:
+<!-- perf-stages:start -->
+| Stage | rules | whole update | picture, low quality | update and picture, 95 % | picture, high quality |
+|---|---|---|---|---|---|
+| Train Top | 1.6 | 2.0 | 4.4 | 11.2 | 6.4 |
+| Story Heights | 1.2 | 1.6 | 3.6 | 10.4 | 7.2 |
+| Proving Grounds | 1.2 | 2.0 | 4.0 | 10.0 | 8.0 |
+| Dream Fields | 1.2 | 2.0 | 4.0 | 10.0 | 7.2 |
+| Arena Shift | 1.6 | 2.0 | 4.4 | 10.0 | 6.4 |
+| Window Cleaners | 1.2 | 2.0 | 4.0 | 10.0 | 6.0 |
+| Checkmate | 1.2 | 1.6 | 4.0 | 10.0 | 7.2 |
+| Balloon Regatta | 1.2 | 2.0 | 3.6 | 10.0 | 6.8 |
+| Belt Sushi | 1.6 | 2.0 | 4.0 | 9.6 | 6.4 |
+| Bamboo | 1.2 | 2.0 | 4.0 | 9.6 | 6.4 |
+| Stage Fright | 1.2 | 1.6 | 3.2 | 9.6 | 6.4 |
+| Lava Temple | 1.2 | 2.0 | 4.4 | 9.6 | 6.0 |
+| Fountain Steps | 1.2 | 1.6 | 3.6 | 9.2 | 7.2 |
+| Floating Isles | 1.2 | 1.6 | 3.6 | 9.2 | 6.0 |
+| Secret Forest | 1.2 | 2.0 | 3.6 | 9.2 | 8.4 |
+| Mainframe | 1.2 | 1.6 | 4.0 | 9.2 | 6.4 |
+| Aurora | 1.2 | 1.6 | 3.6 | 9.2 | 6.0 |
+| Bone Hall | 1.2 | 1.6 | 3.6 | 9.2 | 6.0 |
+| Lighthouse | 1.2 | 1.6 | 3.6 | 9.2 | 6.4 |
+| Pinball | 1.2 | 2.0 | 4.0 | 9.2 | 6.4 |
+| Hothouse | 1.2 | 1.6 | 3.6 | 9.2 | 5.6 |
+| Night Market | 1.2 | 1.6 | 4.0 | 9.2 | 4.8 |
+| Two Ships | 1.2 | 1.6 | 2.8 | 9.2 | 6.0 |
+| Transformer | 1.2 | 1.6 | 3.2 | 8.8 | 7.6 |
+| Orrery | 0.8 | 1.6 | 3.2 | 8.8 | 6.0 |
+| Last Stand | 1.2 | 1.6 | 3.6 | 8.8 | 6.4 |
+| The Blank Page | 1.2 | 1.6 | 3.2 | 8.8 | 5.2 |
+| Launch Pad | 1.2 | 1.6 | 3.6 | 8.4 | 6.4 |
+| Crane Yard | 1.2 | 1.6 | 3.2 | 8.0 | 7.2 |
+| Halfpipe | 0.8 | 1.6 | 2.8 | 8.0 | 6.4 |
+| Ferris Wheel | 1.2 | 1.6 | 2.8 | 8.0 | 5.6 |
+| Dragonback | 0.8 | 1.2 | 2.8 | 8.0 | 5.6 |
+| Lift 13 | 0.8 | 1.6 | 2.8 | 7.6 | 6.0 |
+| Toy Box | 1.2 | 1.6 | 3.2 | 7.6 | 6.0 |
+| Clock Tower | 0.8 | 1.2 | 2.8 | 7.2 | 6.4 |
+| High Tide | 0.8 | 1.2 | 2.4 | 6.4 | 5.2 |
+<!-- perf-stages:end -->
+
+An online match that goes back as far as it ever does:
+<!-- perf-back:start -->
+| Match | eight updates again, middle | 95 % |
+|---|---|---|
+| stick and blade on battlefield | 2.4 ms | 5.6 ms |
+| hive and orbit on fd | 2.4 ms | 4.4 ms |
+| twins and shroom on dragon | 5.6 ms | 13.2 ms |
+| snowball and doodle on ships | 2.8 ms | 4.8 ms |
+<!-- perf-back:end -->
+
+The first visit, without the service worker that keeps everything afterwards. Measured once more by hand on 2026-12-24 over HTTP/2, which is how GitHub Pages sends it: the game can be played after 6 s over Fast 3G, 1 s over 4G, half a second over Wi-Fi; naming every module in the page's head (`tools/preload.js`, at the deploy) saves the first of these a second.
+<!-- perf-load:start -->
+| First visit | |
+|---|---|
+| files, without music | 173 |
+| compressed | 0.84 MB |
+| the title is there, Fast 3G | 0.7 s |
+<!-- perf-load:end -->
+
+To try once by hand on real devices (nobody has yet): four players with many items on the three slowest stages above, three minutes each, on an Android phone of the Snapdragon 665 class in Chrome and on an iPhone 11 in Safari. Settings, Picture, Quality on Auto must have settled within the first ten seconds, and the match must not feel slowed down after that.
 
 ## Units (ROADMAP M1-ENG-01, units part)
 
