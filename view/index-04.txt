@@ -159,7 +159,7 @@ function slotShape(id, x, y, r) {   // M3-ENG-04 (exact name): the outline of sl
   else { const P = k === 'triangle' ? [[-1.12, -0.86], [1.12, -0.86], [0, 1.1]] : [[0, -1.25], [1.12, 0], [0, 1.25], [-1.12, 0]]; P.forEach(([a, b], i) => (i ? ctx.lineTo(x + a * r, y + b * r) : ctx.moveTo(x + a * r, y + b * r))); ctx.closePath(); }
 }
 function drawMarker(p) {   // M3-ENG-04: whose fighter this is: its slot's shape in the colour of its side, and P1 to P4 over the people
-  const r = Math.max(6.4, 5.4 / markS), y = p.y - (p.s.ball ? 42 : 82) - r + Math.sin(p.animT * 0.08) * 2; ctx.save(); ctx.lineJoin = 'round'; slotShape(p.id, p.x, y, r); ctx.strokeStyle = INK; ctx.lineWidth = r * 0.72; ctx.stroke(); ctx.fillStyle = sideColor(p); ctx.fill();
+  const r = Math.max(6.4, 5.4 / markS), y = p.y - (p.s.ball ? 42 : 82) - (p.cone > 0 ? 34 : items.some(o => o.on === p.id) ? 40 : 0) - r + Math.sin(p.animT * 0.08) * 2; ctx.save(); ctx.lineJoin = 'round'; slotShape(p.id, p.x, y, r); ctx.strokeStyle = INK; ctx.lineWidth = r * 0.72; ctx.stroke(); ctx.fillStyle = sideColor(p); ctx.fill();
   if ((lineup || tagsOn[p.id]) && !isCpu(p)) { ctx.font = '800 ' + (r * 2.1).toFixed(1) + 'px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.lineWidth = r * 0.6; ctx.strokeText(slotName(p), p.x, y - r * 1.5); ctx.fillStyle = '#fff'; ctx.fillText(slotName(p), p.x, y - r * 1.5); }
   ctx.restore();
 }
@@ -175,6 +175,12 @@ function drawStick(p) {   // M2-ITM-14: another size is drawn about the feet
 }
 function lineOut(p) {   // M2-FTR-HOOK (exact name): the end of the chain he has out, or null
   const d = p.action ? chainGrab(p) : 0; if (d > 34) return { x: p.x + p.facing * d, y: p.y - 20 }; const b = p.sp && p.sp.x !== undefined && p.attackType ? moveBoxes(p)[0] : null; return b && b.joint === 'tip' ? p.sp : null;
+}
+function gadgetPart(p) { const m = p.attackFrame > 0 ? ownMove(p) : null; return m && m.use ? p.attackFrame / (m.startup + m.active + m.recovery) : 0; }   // (exact name) how far the move with a tool is
+function drawGadgets() {   // (exact name) what the thirteen items do to the picture besides their models: before the fighters
+  platforms.forEach(q => { if (q.ink) drawInk(ctx, q, matchFrames, INK); }); items.forEach(it => { if (it.holder < 0 && (it.live || it.x0 !== undefined)) drawLoose(ctx, it, matchFrames, INK, HUD_FACE); });
+  players.forEach(p => { if (p.stocks <= 0) return; const k = (p.s && p.s.scale) || 1; if (canopy(p, gadgetApi)) drawCanopy(ctx, p.x + p.facing * 8, p.y - 58 * k, INK); const m = p.attackFrame > 0 ? ownMove(p) : null; if (!m || !m.use) return; const f = p.attackFrame, end = m.startup + m.active;
+    if (m.use === 'pull' && f > m.startup && f <= end + 6) drawField(ctx, p.x, p.y - 14, p.facing, ITEM_KINDS.magnet.pull.reach, f / 40, f > end - 16, INK); if (m.use === 'shout' && f > m.startup) drawShout(ctx, p.x + p.facing * 24, p.y - 18, p.facing, ITEM_KINDS.mega.shout.reach, (f - m.startup) / 24); });
 }
 function drawProps(p) {   // M2-FTR-GLITCH (exact name): what a move of his holds up, at its first live circle and two updates longer than it hits; `prop` = a kind of src/render/glitch.js or { kind, at: [dx, dy, r], all (one per circle), back }
   const FL = flairOf(p), m = p.attackFrame > 0 && p.attackType ? atkData(p) : null, held = p.stored ? p.stored.n : 0, K = m && m.prop ? (typeof m.prop === 'string' ? { kind: m.prop } : m.prop) : null, f0 = p.attackFrame - (m ? m.startup : 0);
@@ -205,7 +211,7 @@ function drawBody(p) {
   if (FL.star && !(p.invincible > 0)) FL.star = false; const star = FL.star && !white;
   const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
   const pal = palette(star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : bodyColor(p)), alt = altOf(p), cl = clothOf(alt.cloth), nA = armJoints(arm.nS, arm.nE), fA = armJoints(arm.fS, arm.fE), nL = legJoints(leg.nH, leg.nK), fL = legJoints(leg.fH, leg.fK);
-  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette, out: !!lineOut(p), stored: p.stored ? Math.min(1, p.stored.n / ((haveMove(p, 'nspecial') || {}).turns || (haveMove(p, 'nspecial') || {}).most || 3)) : 0, lid: p.lid, bare: look === 'shroom' && !picture && matchState !== 'menu' && capAway(p), full: look === 'chest' && !!p.grabInfo && p.attackFrame > 0, copy: copyLook(p), second: p.lead !== undefined };
+  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, gad: gadgetPart(p), gn: (heldItem(p) || {}).n || 0, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette, out: !!lineOut(p), stored: p.stored ? Math.min(1, p.stored.n / ((haveMove(p, 'nspecial') || {}).turns || (haveMove(p, 'nspecial') || {}).most || 3)) : 0, lid: p.lid, bare: look === 'shroom' && !picture && matchState !== 'menu' && capAway(p), full: look === 'chest' && !!p.grabInfo && p.attackFrame > 0, copy: copyLook(p), second: p.lead !== undefined };
   const wire = !!slotOf(p).wire && matchState !== 'menu', figure = look === 'straw' ? drawStraw : wire && !silhouette ? (c, f) => drawWire(c, f, white ? '#ffffff' : WIRE_COL) : drawFighter;
   if (!silhouette && !lowQuality() && !wire) FL.ghosts.forEach((g, k) => { const n = FL.ghosts.length; if (k % 2) return; ctx.save(); ctx.globalAlpha = 0.07 + 0.26 * k / n; const gc = Math.cos(g.tilt * Math.PI / 180), gs = Math.sin(g.tilt * Math.PI / 180); ctx.transform(gc * g.facing, gs * g.facing, -gs, gc, g.x, g.y + g.drop); (look === 'straw' ? drawStraw : drawFighter)(ctx, Object.assign({}, F, { headY: BB ? headY : g.headY, shoulderY: g.headY + 28, nArm: g.nA, fArm: g.fA, nLeg: g.nL, fLeg: g.fL, weapon: null, sil: p.color })); ctx.restore(); });
   ctx.save();
@@ -226,7 +232,7 @@ function drawBody(p) {
   if (pivot) ctx.translate(0, -pivot);
   ctx.scale(p.facing, 1);
   ctx.lineCap = 'round';
-  ctx.lineJoin = 'round'; const hat = p.hat && !wire && (look !== 'straw' || OWN_HATS[p.hat]) ? p.hat : null;
+  ctx.lineJoin = 'round'; const hat = wire ? null : p.cone > 0 ? 'cone' : p.hat && (look !== 'straw' || OWN_HATS[p.hat]) ? p.hat : null;
   if ((alt.body || (lineup && lineup.teams && !solo && matchState !== 'menu')) && !silhouette) { const G = Object.assign({}, F, { sil: matchState === 'menu' ? p.color : sideColor(p), grow: 3.4 }); drawFighter(ctx, G); if (hat) drawHat(ctx, hat, G); }   // M2-COS-01: an alternate outfit keeps the player's colour as an outline; M3-ENG-04: in teams everybody wears the team's
   if (settings.contrast && !silhouette && !picture && !wire && matchState !== 'menu') for (const [sil, grow] of [[INK, 11], ['#ffffff', 6.5]]) { const G = Object.assign({}, F, { sil, grow }); drawFighter(ctx, G); if (hat) drawHat(ctx, hat, G); }   // M3-A11Y-01c: strong outlines
   figure(ctx, F); if (hat) drawHat(ctx, hat, F);   // M2-COS-02

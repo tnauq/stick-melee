@@ -43,7 +43,7 @@ function swapX(q, mf) {   // M2-STG-07d (exact name): where a Train Top side car
   return slot + (onLeft ? -1 : 1) * 1500 * off;
 }
 function stepPlatforms() {   // M2-STG-00c (exact name): moving platforms, a pure function of matchFrames; carries the players standing on them
-  if ((STAGES[currentStage] || {}).cycle && arenaForm(matchFrames) !== stageForm) { platforms = getPlatforms(); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
+  if ((STAGES[currentStage] || {}).cycle && arenaForm(matchFrames) !== stageForm) { platforms = getPlatforms().concat(platforms.filter(q => q.ink)); players.forEach(p => { p.onPlat = -1; }); }   // M2-STG-05c: a form change rebuilds the platform list; the ground check then drops anyone whose platform is gone
   platforms.forEach((q, i) => {
     if (q.track) players.forEach(p => { if (p.onGround && p.onPlat === i && p.stocks > 0) p.x -= q.track; });   // M2-STG-07b (exact key): a track body carries the players standing on it to the left
     if (!q.motion) return;
@@ -298,7 +298,7 @@ function simStep() {
     if (p.attackFrame > 0) endShield(p);
     if (!p.noGrav) {
       p.vy += p.s.gravity; if (p.vy > 0) p.djRise = false;
-      p.vy = Math.min(p.vy, p.s.maxFall);
+      p.vy = Math.min(p.vy, p.s.maxFall); if (p.vy > 0) sail(p, gadgetApi);
       if (p.fastFalling) p.vy = p.s.fastFall;
     }
     p.prevX = p.x;

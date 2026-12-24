@@ -4,22 +4,16 @@
 'use strict';
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process'), ROOT = path.join(__dirname, '..', '..'), RATE = 44100, LEAD = 0.05;
 const arg = k => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : null; };
-const { SONGS_PRESSED } = require('./songs.js');
+const { SONGS_PRESSED } = require('./songs.js'), { biquad } = require('./band/dsp.js');
 function ff(args, input) { const r = spawnSync('ffmpeg', ['-hide_banner', '-nostats', ...args], { input, maxBuffer: 1 << 30 }); if (r.status !== 0) throw new Error('ffmpeg: ' + r.stderr.toString().slice(-600)); return r; }
 const raw = C => { const n = C[0].length, b = Buffer.alloc(n * 8); for (let i = 0; i < n; i++) { b.writeFloatLE(C[0][i], i * 8); b.writeFloatLE(C[1][i], i * 8 + 4); } return b; };
+const hiss = C => { let n = 1; return C.map(c => c.map(v => { n = (Math.imul(n, 1103515245) + 12345) >>> 0; return v + (n / 4294967296 - 0.5) * 4e-5; })); };   // LAME stumbles over some passages (an assertion about its energies); with a noise at -94 dB it does not
 function loudness(C) { const t = ff(['-f', 'f32le', '-ar', String(RATE), '-ac', '2', '-i', '-', '-af', 'ebur128=peak=true', '-f', 'null', '-'], raw(C)).stderr.toString(), S = t.slice(t.lastIndexOf('Summary:')), g = k => +(new RegExp(k + ':\\s+(-?[\\d.]+|-inf)').exec(S) || [0, 'NaN'])[1]; return { lufs: g('I'), range: g('LRA'), peak: g('Peak') }; }
 // ---- mastering: the lows in the middle, a soft knee, a limiter that sees 3 ms ahead. The same gain for every part, so that they fit together.
 function master(parts, want, tone = []) {
   for (const C of Object.values(parts)) { for (const c of C) { biquad(c, 'hp', 27, 0.7); tone.forEach(q => biquad(c, ...q)); } lowsToMiddle(C, 110); }
   let gain = 1; const loud = parts[want.part]; for (let k = 0; k < 4; k++) { const L = loudness(limit(loud, gain, want.peak)); gain *= Math.pow(10, (want.lufs - L.lufs) / 20); }
   const out = {}; for (const p in parts) out[p] = limit(parts[p], gain, want.peak); return { out, gain };
-}
-function biquad(x, type, hz, q = 0.707, db = 0) {
-  const w = 2 * Math.PI * hz / RATE, c = Math.cos(w), s = Math.sin(w), al = s / (2 * q), A = Math.pow(10, db / 40), r = 2 * Math.sqrt(A) * al; let b0, b1, b2, a0, a1, a2;
-  if (type === 'lp') { b1 = 1 - c; b0 = b2 = b1 / 2; a0 = 1 + al; a1 = -2 * c; a2 = 1 - al; } else if (type === 'hp') { b1 = -(1 + c); b0 = b2 = -b1 / 2; a0 = 1 + al; a1 = -2 * c; a2 = 1 - al; }
-  else if (type === 'bell') { b0 = 1 + al * A; b1 = -2 * c; b2 = 1 - al * A; a0 = 1 + al / A; a1 = -2 * c; a2 = 1 - al / A; } else if (type === 'lo') { b0 = A * (A + 1 - (A - 1) * c + r); b1 = 2 * A * (A - 1 - (A + 1) * c); b2 = A * (A + 1 - (A - 1) * c - r); a0 = A + 1 + (A - 1) * c + r; a1 = -2 * (A - 1 + (A + 1) * c); a2 = A + 1 + (A - 1) * c - r; }
-  else { b0 = A * (A + 1 + (A - 1) * c + r); b1 = -2 * A * (A - 1 + (A + 1) * c); b2 = A * (A + 1 + (A - 1) * c - r); a0 = A + 1 - (A - 1) * c + r; a1 = 2 * (A - 1 - (A + 1) * c); a2 = A + 1 - (A - 1) * c - r; }
-  b0 /= a0; b1 /= a0; b2 /= a0; a1 /= a0; a2 /= a0; let z1 = 0, z2 = 0; for (let i = 0; i < x.length; i++) { const v = x[i], y = b0 * v + z1; z1 = b1 * v - a1 * y + z2; z2 = b2 * v - a2 * y; x[i] = y; } return x;
 }
 function lowsToMiddle([l, r], hz) { const s = new Float64Array(l.length); for (let i = 0; i < l.length; i++) s[i] = (l[i] - r[i]) / 2; biquad(s, 'hp', hz, 0.6); for (let i = 0; i < l.length; i++) { const m = (l[i] + r[i]) / 2; l[i] = m + s[i]; r[i] = m - s[i]; } }
 function limit(C, gain, top) {   // top in dB; soft from 4 dB below it, then what is still over is turned down 3 ms before it comes
@@ -40,6 +34,6 @@ module.exports = { loudness, master, limit, biquad, hardParts, raw, ff, RATE, LE
 if (require.main === module) (async () => {
   const key = process.argv[2], S = SONGS_PRESSED[key], only = arg('only') ? arg('only').split(',') : null; if (!S) throw new Error('no such song: ' + key + ' (' + Object.keys(SONGS_PRESSED).join(', ') + ')');
   const R = await S.render({ hardParts, only }), M = master(R.parts, S.want, S.tone), dir = path.join(ROOT, 'app', 'music', key), wav = arg('wav'); fs.mkdirSync(dir, { recursive: true }); if (wav) fs.mkdirSync(wav, { recursive: true }); let bytes = 0;
-  for (const p in M.out) { const L = loudness(M.out[p]), f = path.join(dir, p + '.mp3'), pcm = raw(M.out[p]); ff(['-y', '-f', 'f32le', '-ar', String(RATE), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-q:a', String(S.quality || 3), '-map_metadata', '-1', f], pcm); if (wav) ff(['-y', '-f', 'f32le', '-ar', String(RATE), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', path.join(wav, key + '_' + p + '.wav')], pcm); const k = fs.statSync(f).size; bytes += k; console.log(p.padEnd(8), (R.bars[p] + ' bars').padEnd(8), (M.out[p][0].length / RATE).toFixed(1) + ' s', L.lufs.toFixed(1) + ' LUFS', 'peak ' + L.peak.toFixed(1), Math.round(k / 1024) + ' KB'); }
+  for (const p in M.out) { const L = loudness(M.out[p]), f = path.join(dir, p + '.mp3'), pcm = raw(M.out[p]); const mp3 = x => ff(['-y', '-f', 'f32le', '-ar', String(RATE), '-ac', '2', '-i', '-', '-c:a', 'libmp3lame', '-q:a', String(S.quality || 3), '-map_metadata', '-1', f], x); try { mp3(pcm); } catch (e) { mp3(raw(hiss(M.out[p]))); } if (wav) ff(['-y', '-f', 'f32le', '-ar', String(RATE), '-ac', '2', '-i', '-', '-c:a', 'pcm_s16le', path.join(wav, key + '_' + p + '.wav')], pcm); const k = fs.statSync(f).size; bytes += k; console.log(p.padEnd(8), (R.bars[p] + ' bars').padEnd(8), (M.out[p][0].length / RATE).toFixed(1) + ' s', L.lufs.toFixed(1) + ' LUFS', 'peak ' + L.peak.toFixed(1), Math.round(k / 1024) + ' KB'); }
   console.log(`${key}: ${R.bpm} bpm, gain ${(20 * Math.log10(M.gain)).toFixed(1)} dB, ${(bytes / 1048576).toFixed(2)} MB; bars ${JSON.stringify(R.bars)}`);
 })().catch(e => { console.error(e); process.exit(1); });

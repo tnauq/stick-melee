@@ -1,3 +1,11 @@
+## 2026-12-24T07:45:00-06:00 [MANUAL] Twenty-three living stages with music of their own (Claude, at the owner's request)
+- M2-STG-14, owner decision 47: Window Cleaners, Halfpipe, Belt Sushi, Aurora, High Tide, Bone Hall, Transformer, Bamboo, Lighthouse, Ferris Wheel, Dragonback, Lift 13, Night Market, Toy Box, Launch Pad, Stage Fright, Pinball, Hothouse, Checkmate, Orrery, Clock Tower, Balloon Regatta, Two Ships: 36 stages. Moving ground is a pure function of the match's clock, what players do to it (weight, cracks, wobbling plates, bent stalks) is part of every snapshot; every hazard warns for a second and a half and shows its sign. `src/sim/living.js`, `src/data/living.js`, drawings `src/render/acts.js`, scenes `src/render/scenes-a..e.js`.
+- M2-STG-08: solid ground may be bent or tilted (Halfpipe's bowl, Dragonback); High Tide has water to swim in.
+- M3-AUD-07: 23 recorded pieces, one per stage, by simulated musicians; a model that can hear listened to all of them twice, and its complaints (harsh trebles, loud cymbals, thin grooves) were worked in.
+- M5-MODE-02: a page of loose leaves in Adventure with six fights; six of the new stages are won there.
+- The stage screen fits 36 stages on small phones; only the last three scenes stay on the graphics card; frames that draw a stage's little picture no longer count as slow (they could push the scenery down to a lower resolution).
+- Section 513; sections 338, 379, 485 and 502 know every stage.
+
 ## 2026-12-24T03:10:00-06:00 [MANUAL] Fifteen more items, sets of games, online matches that repair themselves (Claude, at the owner's request)
 - Owner decision 47: 1.0 has 34 fighters, 36 stages and 34 kinds of items. All drafts, the choice and the reasons: docs/concepts-1.0.md.
 - M2-ITM-19: hot potato, marker, rubber duck, camera, magnet, bottle rocket, chattering teeth, umbrella, megaphone, jack-in-the-box, bubble tea, pinata, traffic cone, trampoline, frying pan. The camera's picture hangs on the results screen. CPUs use all of them, and they defend themselves now while they hold a weapon (with a bat they dealt 38 and took 66 % in ten seconds, now 49 and 59).

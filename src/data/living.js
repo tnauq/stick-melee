@@ -1,4 +1,5 @@
 import { STAGES } from './stages.js';
+import { Math } from '../sim/exact.js';
 // The 23 stages of owner decision 47 (docs/concepts-1.0.md; original designs, all numbers are estimates). `lives` = src/sim/living.js plays them; what the fields mean is written there. dx = from the main stage's left edge (main and
 // bodies too: from where it would stand in the middle), dy = above its top. A period or `every` of 60 = one second. hz = only while the hazards are on.
 const lvAdd = (key, S) => { STAGES[key] = Object.assign({ lives: true }, S); };
