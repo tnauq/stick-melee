@@ -2584,7 +2584,7 @@ done when: tests: only one context created in a full session; each bus's gain fo
 ## M3 art and effects
 
 ### M3-ART-01 Stage backgrounds
-status: TODO
+status: TODO (part a DONE 7a10756: a 3D scene for every stage, src/render/scenes.js, section 379; low quality shows the flat stage; left: the time a frame takes (G7) measured on every stage)
 area: art   deps: M2 stages, M1-PERF-03   size: L
 why: Backgrounds are plain. Each stage needs a themed background drawn with lines and simple shapes (cached, parallax layers).
 spec: 2-3 parallax layers per stage (sky gradient, far shapes, near shapes), animated lightly (clouds, lights) as presentation. Low-quality mode = a flat colour.
@@ -3183,7 +3183,7 @@ spec: Settings: show damage numbers popping up on hits (off by default, on in tr
 done when: tests for each option.
 
 ### M3-AUD-05 Dynamic music intensity
-status: TODO
+status: DONE cb11a81 ([MANUAL] owner session 2026-12-23: a last stock, the last 30 s, sudden death or a boss at half his health bring two bars of rush and then the climax of the recording: musicHeat, sections 485 and 494; the tempo stays, the parts join on the beat)
 area: audio   deps: M3-AUD-02   size: S
 spec: When any player is on their last stock (or the last 30 s of a timed match), the stage track switches to an intensified section (adds a drum layer, +6 bpm). Melee does a "last stock" speed-up on some tracks? [verify] (Melee speeds up the music at the timer's last minute in some modes.)
 done when: a test detects the drum layer after the trigger.
@@ -3196,7 +3196,7 @@ spec: `tools/music/` renders a score into parts (intro, groove, break ...), mast
 done when: tests: parts follow each other on the beat, the end of a match pulls the climax in, a missing file falls back to the old track; the first load of the page is not larger.
 
 ### M3-AUD-07 Music of its own for every stage
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fourth part (all thirteen stages have their piece, cb11a81, and a model that listens has heard every one; left: the owner listens (Settings, Sound, Hear the music) and agrees or says what to change; not for the lanes, not for drafts)
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fourth part (all thirteen stages have their piece, cb11a81, mixed once more ea7ae0d after a model that listens had heard every finished file; left: the owner listens (Settings, Sound, Hear the music) and agrees or says what to change; not for the lanes, not for drafts)
 area: audio   deps: M3-AUD-06   size: XL
 why: Owner decision 45.
 spec: One piece per stage, in a style that fits its theme, no two in the same style. Each is played to a model that can listen (a GitHub workflow on a side branch with the owner's key), corrected by what it says and by measurements (tempo, loudness, balance), and shown to the owner.

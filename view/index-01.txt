@@ -83,13 +83,18 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .t-card .desc { color: #fff; font-weight: 600; min-height: 0; text-shadow: 0 1px 2px rgba(8, 10, 28, 1), 0 0 8px rgba(8, 10, 28, 0.95); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #menu button.name { font-size: 27px; font-weight: 800; min-width: 0; width: 100%; padding: 9px 14px; }
 .p1 button.name { background: #0e7fae; } .p2 button.name { background: #b93a3c; }
-#menu button.name.sel, #menu button.name:focus-visible { background: var(--sun); } #m-players, #m-lvl { white-space: nowrap; }
+#menu button.name.sel, #menu button.name:focus-visible { background: var(--sun); } #m-players, #m-lvl { white-space: nowrap; flex: none; }
 .t-card button:not(.name) { min-width: 0; font-size: 15px; padding: 7px 16px; }
 #menu #m-stage { min-width: 300px; font-size: 20px; font-weight: 800; padding: 9px 26px; }
 #wipe { position: fixed; z-index: 60; inset: 0; overflow: hidden; pointer-events: none; visibility: hidden; } #wipe::before { content: ''; position: absolute; inset: -10% -40%; background: var(--ink); border-left: 14px solid var(--p2); box-shadow: -8px 0 0 var(--ink), -20px 0 0 var(--p1); }   /* M3-UI-12: between two screens, never in the way of a tap */
 #wipe.go::before { animation: wipe 0.2s cubic-bezier(0.45, 0, 0.7, 0.4); } @keyframes wipe { from { visibility: visible; transform: translateX(-2%) skewX(-8deg); } to { visibility: visible; transform: translateX(125%) skewX(-8deg); } }
 @media (prefers-reduced-motion: reduce) { #wipe.go::before, #menu .m-list button { animation: none; } #menu .m-list button { transition: none; } }
 @media (min-width: 721px) and (min-height: 521px) and (max-height: 800px) { .m-side { gap: 12px; } .m-list { gap: 6px; } #menu .m-list button:not(.big) { min-height: 53px; } }
+@media (min-width: 721px) and (max-width: 1080px) and (min-height: 521px) { .t-card button:not(.name) { font-size: 13px; padding: 7px 10px; } }
+@media (min-width: 721px) and (min-height: 521px) and (max-height: 700px) {   /* a small laptop: the list shrinks with the window, nothing slides below it */
+  #menu { padding-top: 14px; padding-bottom: 10px; } .m-list { gap: 4px; } #menu .m-list button:not(.big) { min-height: clamp(36px, calc((100vh - 206px) / 8), 53px); padding-top: 2px; padding-bottom: 3px; } #menu .m-list .big { min-height: 62px; padding-top: 3px; padding-bottom: 4px; }
+  .m-list b { font-size: 21px; } .m-list .big b { font-size: 30px; } .m-list span, .m-list .big span { font-size: 12px; white-space: nowrap; } .m-list svg { width: 28px; height: 28px; } .m-list .big svg { width: 38px; height: 38px; }
+}
 * { scrollbar-width: thin; scrollbar-color: #4a5488 rgba(8, 10, 28, 0.4); }
 @media (max-width: 720px) and (min-height: 521px) {   /* phone held upright: logo, fighters, cards, stage, list */
   #menu { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(120px, 1fr) auto auto; gap: 10px; padding: max(14px, env(safe-area-inset-top, 0px)) 16px max(14px, env(safe-area-inset-bottom, 0px)); background: linear-gradient(180deg, rgba(8, 10, 28, 0.7) 0, rgba(8, 10, 28, 0) 22%, rgba(8, 10, 28, 0) 38%, rgba(8, 10, 28, 0.93) 62%); }
@@ -201,6 +206,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .u-foot { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.3fr); gap: 10px; width: 100%; align-items: center; } .screen .u-foot button { margin: 0; min-width: 0; padding: 9px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .screen .u-foot button.hidden { display: block; visibility: hidden; }
 @media (max-height: 520px) { #menu #m-cup b { font-size: 14.5px; letter-spacing: -0.02em; } .u-foot { gap: 6px; } .screen .u-foot button { padding: 6px 4px; font-size: 13px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 5px; } #u-who canvas { width: 48px; height: 36px; } #u-who b { font-size: 12px; } #u-who span { font-size: 11px; } #u-set, #u-run { gap: 5px; } #u-next { gap: 8px; } #u-next canvas { width: 64px; height: 48px; } .u-words b { font-size: 16px; } .u-words span { font-size: 12px; } .screen .u-do button { padding: 7px 12px; font-size: 14px; } #u-past { display: none; } }
 @media (max-width: 720px) and (min-height: 521px) { #menu #m-full { top: 92px; } #menu #m-cup b { font-size: 17px; } .u-foot { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } #u-who { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); } #u-next { flex-wrap: wrap; } .u-words { flex: 1; min-width: 150px; } #u-next canvas { width: 72px; height: 54px; } .u-do { width: 100%; justify-content: center; } }
+@media (min-width: 721px) and (min-height: 521px) and (max-height: 700px) { .screen #g-grid button { width: clamp(140px, 17vw, 206px); font-size: 14.5px; } .screen #h-grid button, .screen #q-grid button { width: clamp(56px, 6.6vw, 88px); font-size: 12.5px; } #h-stats, #h-solo, #h-vs { font-size: 14px; } #e-list { gap: 5px 8px; } .screen #e-list button { padding: 5px 14px 6px; } #e-list b { font-size: 16px; } #e-list span { font-size: 12px; } }
 </style>
 </head>
 <body>
