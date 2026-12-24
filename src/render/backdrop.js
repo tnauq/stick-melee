@@ -214,9 +214,9 @@ export function createBackdrop(cv) {
     const ck = f.key + '|' + f.w, C = cache[ck] || (cache[ck] = compile(f.key, f.w)), S = C.S, L = S.look(f), aspect = f.cssW / f.cssH, { eye, VP } = planeCamera(f.view, aspect);
     const sl = Math.hypot(...L.sun), sun = L.sun.map(v => v / sl), solid = [{ m: C.still, M: I }], list = solid;
     const glowing = [], front = []; C.parts.forEach(({ q, m }) => { const r = q.at(f.time, f), list = q.over && !(f.boss && f.boss.deep) ? front : q.add ? glowing : solid; (r && (!r.length || Array.isArray(r[0])) ? r : [r]).forEach(M => { if (M) list.push({ m, M }); }); });
-    f.platforms.forEach((q, i) => { const pk = [i, q.w, q.h, q.depth || 0, q.slope || 0, f.form].join('|');
+    f.platforms.forEach((q, i) => { if (q.y > 5000) return; const pk = [i, q.w, q.h, q.depth || 0, q.tilts ? 0 : q.slope || 0, f.form].join('|');   // (a piece that is gone is far below)
       const m = C.plats[pk] || (C.plats[pk] = meshVao(61 + i, b => q.main ? S.deck(b, q.w, q.depth, i) : S.plat(b, q.w, q, i)));
-      list.push({ m, M: matPlace(q.x + q.w / 2 - BD_CENTRE, BD_GROUND - q.y, 0, q.slope ? { rz: -Math.atan(q.slope) } : {}) }); });
+      list.push({ m, M: matPlace(q.x + q.w / 2 - BD_CENTRE, BD_GROUND - q.y - (q.slope ? q.slope * q.w / 2 : 0), 0, q.slope ? { rz: -Math.atan(q.slope), s: [Math.hypot(1, q.slope), 1, 1] } : {}) }); });
     for (const q of f.props || []) { const fn = ITEM_MODELS[q.type]; if (!fn) continue; const m = propVao[q.type] || (propVao[q.type] = meshVao(77, fn)); list.push({ m, M: matMul(matPlace(q.x - BD_CENTRE, BD_GROUND - q.y + (q.dy || 0), q.z || 0, { rz: q.rz, s: q.s }), matPlace(0, 0, 0, { rx: q.rx, ry: q.ry })) }); }
     const drawAll = (U, all = list) => { for (const d of all) { if (!d.m) continue; gl.uniformMatrix4fv(U.uM, false, d.M); gl.bindVertexArray(d.m.v); gl.drawArrays(gl.TRIANGLES, 0, d.m.n); } };
     const P = hdr ? targets(W, H) : null, useHdr = hdr && P.ok, dl = L.disc3 || L.sun, dn = Math.hypot(...dl), disc = dl.map(v => v / dn);
