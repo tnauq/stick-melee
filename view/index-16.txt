@@ -53,7 +53,7 @@ let lastTime = 0;
 let goShown = true;
 let accumulator = 0;
 // M2-ENG-01al: MAX_STEPS_PER_FRAME lives in src/data/const.js
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; setTimeout(() => MUSIC.rest(), 300); } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
+document.addEventListener('visibilitychange', () => { netSleep(document.hidden); if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; setTimeout(() => MUSIC.rest(), 300); } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
 const step = 1000 / 60;
 let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
 function padTestText() {   // M3-UI-08a (exact name): per connected pad, the game action of each pressed button, the stick and the C-stick
@@ -137,7 +137,7 @@ function pollPadButtons() {
     const sel = menuItems()[menuSel];
     if (nav.a && !prevNav.a && sel && TAP[sel]) { TAP[sel]({ preventDefault() {} }); padMenuLock = true; }
     else if (nav.b && !prevNav.b && matchState === 'paused') { togglePause(); padMenuLock = true; }
-    else if (nav.b && !prevNav.b && screen) { stopCupSim(); openScreen(SCREEN_BACK[screen]); padMenuLock = true; }
+    else if (nav.b && !prevNav.b && screen) { stopCupSim(); openScreen(backFrom()); padMenuLock = true; }
     else if (nav.b && !prevNav.b && matchState === 'menu' && !controlsOpen) { openScreen('start'); padMenuLock = true; }   // M3-UI-14
     else if (nav.b && !prevNav.b && controlsOpen) { TAP['c-back']({ preventDefault() {} }); padMenuLock = true; }
     if (matchState === 'menu' && !controlsOpen && !screen) { if (nav.x && !prevNav.x) TAP['m-a1']({ preventDefault() {} }); if (nav.y && !prevNav.y) TAP['m-a2']({ preventDefault() {} }); }
@@ -154,7 +154,7 @@ let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all';   /
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
   if (cinema.on) return CINEMA_ITEMS;
-  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -167,7 +167,7 @@ function markMenuSel(off) {   // off: clear every highlight (no pad connected)
 }
 function loop(now) {
   const t0 = performance.now();   // M3-ART-04b: work time of this frame
-  if (screen === 'stages') stagePic('g-i-', STAGE_KEYS); else if (screen === 'tracks') { stagePic('z-i-', openStages()); roomNow(); }
+  if (screen === 'stages') stagePic('g-i-', STAGE_KEYS); else if (screen === 'tracks') { stagePic('z-i-', openStages()); roomNow(); } else if (screen === 'lobby') lobbyFrame();
   pollPadButtons();
   if (!lastTime) lastTime = now;
   let delta = now - lastTime;
@@ -175,11 +175,11 @@ function loop(now) {
   if (delta > 100) delta = 100;
   accumulator += delta;
   // Slow motion after a KO is a sim freeze on alternate frames (counted in sim frames).
-  const stepLen = step / (gameMode === 'versus' && matchState === 'playing' ? matchSpeed(rules) : 1) / (cinema.on ? cinema.speed : 1);   // M3-MODE-07: slow motion, lightning
+  const stepLen = step / (gameMode === 'versus' && matchState === 'playing' ? matchSpeed(rules) : 1) / (cinema.on ? cinema.speed : 1) * (net.live ? net.duel.pace() : 1);   // M3-MODE-07: slow motion, lightning; M4-NET-02: the one who is ahead waits a little
   if (cinema.on ? cinemaFrame() : cupNow && cupNow.sim && cupFrame()) accumulator = 0;   // M3-REP-02: a replay stands still or winds; M5-MODE-01: matches nobody watches
   let steps = 0;
   while (accumulator >= stepLen && steps < MAX_STEPS_PER_FRAME) {
-    update();
+    if (net.live) netTick(); else update();
     accumulator -= stepLen;
     steps++;
     if (countdown === 0 && matchState === 'playing' && !goShown) { goShown = true; }

@@ -1,3 +1,11 @@
+function soloHome() { return solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
+bindTap('o-menu', () => { const back = cupNow ? 'cup' : net.me >= 0 ? 'online' : null; openMenu(); if (back) openScreen(back); });
+bindTap('pausebtn', () => togglePause());
+matchState = 'menu';
+refreshMenu();
+MUSIC.start('title');
+
+// Mobile controls
 const stick = document.getElementById('stick');
 const joy = document.getElementById('joystick');
 joy.addEventListener('touchstart', e => {
@@ -81,7 +89,7 @@ czone.addEventListener('touchcancel', endCz, { passive: false });
 // ======================= Replays (M3-REP-01 to 03) =======================
 // A replay = how the match began and what every person pressed (src/sim/tape.js); the game plays it again, CPUs and all. It counts for no statistics and leaves the player's settings alone.
 function newSeed() {   // (exact name) the seed of a CPU's dice: drawn and written down, or read from the replay
-  if (cinema.on) return cinema.rec.seeds[cinema.seed++] >>> 0; const v = (Math.random() * 4294967296) >>> 0; if (reel) reel.seeds.push(v); return v;
+  if (cinema.on) return cinema.rec.seeds[cinema.seed++] >>> 0; const v = net.live ? net.seed : (Math.random() * 4294967296) >>> 0; if (reel) reel.seeds.push(v); return v;
 }
 function loadReel() {   // (exact name) the match is set up: write down how it began
   Object.assign(reel, { mode: gameMode, tour: solo && solo.tour ? JSON.parse(JSON.stringify(solo.tour)) : null, adv: solo ? solo.adv : null, f: solo ? solo.f : null, alt: solo ? solo.alt : 0, slots: lineup && !solo ? JSON.parse(JSON.stringify(lineup.slots)) : null, ff: !!(lineup && lineup.ff), rules: JSON.parse(JSON.stringify(rules)), set: Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]]).filter(q => q[1] !== undefined)), stage: currentStage, countdown });
@@ -162,95 +170,81 @@ function drawCinemaInputs() {   // (exact name) what everybody presses: both sti
   ctx.restore();
 }
 
-// ======================= Tournaments (M5-MODE-01) =======================
-// The bracket: src/modes/bracket.js; the screen: src/ui/cup.js. A match between CPUs can be watched or skipped: skipped means played at full speed behind the screen, not thrown with dice.
-const cupSet = { n: 8, who: [], kind: 'double', best: 1, rules: 'competitive', sel: 0, past: [], pick: null };   // the next tournament while it is put together; past = the last winners; pick = the match chosen in the bracket
-const CUP_KEY = 'sm.cup', RULES_OF_CUP = { competitive: () => cleanRules(RULE_PRESETS.competitive.set), mine: () => Object.assign(matchRules(), { teams: false, handicap: 'off' }) };
-const pickOne = L => L[Math.floor(Math.random() * L.length)], drawn = L => L.map(v => [Math.random(), v]).sort((a, b) => a[0] - b[0]).map(q => q[1]);
-function cupCpu(i) { const free = CUP_NAMES.filter(n => !cupSet.who.some(w => w && w.name === n)); return { name: pickOne(free.length ? free : CUP_NAMES), f: openKeys()[i % openKeys().length], alt: Math.floor(i / openKeys().length) % 6, cpu: true, lv: 5 + Math.floor(Math.random() * 5) }; }   // (exact name) an entrant for place i
-function fillCup(all) { if (all) cupSet.who = cupSet.who.filter(w => !w.cpu); while (cupSet.who.length < CUP_MAX) cupSet.who.push(cupCpu(cupSet.who.length)); if (all) { const n = cupSet.n; cupSet.who = drawn(cupSet.who.slice(0, n)).concat(cupSet.who.slice(n)); } }
-function saveCup() { try { localStorage.setItem(CUP_KEY, JSON.stringify({ set: { n: cupSet.n, who: cupSet.who, kind: cupSet.kind, best: cupSet.best, rules: cupSet.rules }, past: cupSet.past, now: cup, by: cup && cup.rules })); } catch (e) {} }   // (exact name)
-function loadCup() {   // (exact name) what is stored, checked: the entrants, the last winners, a tournament that is going on
-  let o = {}; try { o = JSON.parse(localStorage.getItem(CUP_KEY) || '{}') || {}; } catch (e) {} const S = o.set || {}, probe = cleanCup({ kind: 'single', best: 1, who: S.who, seeds: (Array.isArray(S.who) ? S.who : []).map((_, i) => i), matches: [] }, FIGHTER_KEYS);
-  if (probe) cupSet.who = probe.who; if (Number.isInteger(S.n) && S.n >= CUP_MIN && S.n <= CUP_MAX) cupSet.n = S.n; if (CUP_KINDS[S.kind]) cupSet.kind = S.kind; if (CUP_BEST.includes(S.best)) cupSet.best = S.best; if (RULES_OF_CUP[S.rules]) cupSet.rules = S.rules;
-  cupSet.past = (Array.isArray(o.past) ? o.past : []).slice(0, 5).map(q => ({ name: String((q && q.name) || '?').slice(0, 16), f: FIGHTER_KEYS.includes(q && q.f) ? q.f : FIGHTER_KEYS[0], n: (q && q.n) | 0, at: +(q && q.at) || 0 })); cup = o.now ? cleanCup(o.now, FIGHTER_KEYS) : null; if (cup) cup.rules = RULES_OF_CUP[o.by] ? o.by : 'competitive'; fillCup();
+// ======================= Online (M4-NET) =======================
+// A match between two places. Each game plays all of it from the presses of both (src/net/rollback.js); nothing else is sent, so both must begin in the same state and stay in it.
+const NET_SEAT = { keys: '1p', pad: 0, touch: true };   // whoever plays here has all the controls of this device, first player or second
+function netMatch(M, send) {   // (exact name) both sides call it with the same M = { slots, rules, stage, seed, round, wear } and their own me, delay; send = where the packets go
+  const [a, b] = M.slots; stepBack(); stepAside({ p1: a.f, p2: b.f, alt1: a.alt, alt2: b.alt, players: 2, level: 1, stage: M.stage, hazards: M.rules.hazards === true, items: M.rules.items, chargeToggle: false, autoLCancel: false });   // M4-NET-07: nobody has help from the settings
+  Object.assign(net, { live: true, me: M.me, seed: M.seed >>> 0, echo: newEcho(), sense: mkInState(), slot: [], log: [], show: [], glide: [], marks: [], done: false, heardAt: performance.now(), askAt: -9999, word: '', send }); startMatch({ slots: M.slots.map(q => ({ f: q.f, alt: q.alt, cpu: false, lv: 0, team: -1 })), rules: M.rules, stage: M.stage, countdown: M.countdown });
+  frame = 0; touch.attackQueued = touch.specialQueued = 0; inState.forEach((q, i) => { inState[i] = mkInState(); }); lineup.seats.forEach(q => { q.touch = false; }); (M.wear || []).forEach((w, i) => { players[i].hat = w.hat || null; players[i].trailSet = w.trail || null; }); net.reel = Object.assign(reel, { frame: 0 }); reel = null;
+  net.duel = newDuel({ me: M.me, size: tapes.size, blank: tapes.still, next: tapes.follow, fit: tapes.fit, now: () => Math.round(performance.now()), save: i => { net.slot[i] = snapshotRing(); }, load: netBack, step: netStep, confirm: netSure }, { delay: M.delay, round: M.round });
 }
-function startCup() {   // (exact name) the draw
-  cup = newCup({ who: cupSet.who.slice(0, cupSet.n).map(w => Object.assign({}, w)), kind: cupSet.kind, best: cupSet.best, seeds: drawn(Array.from({ length: cupSet.n }, (_, i) => i)) }); cup.rules = cupSet.rules; cupSet.pick = null; saveCup();
+function netPress() { const p = players[net.me]; net.hand.shielding = p.shielding; sampleP1Input(net.hand, net.me, NET_SEAT, net.sense); drainTouch(p); return tapes.pack(net.hand.input); }   // (exact name) what is pressed on this device now
+function netStep(B, k, again) {   // (exact name) update k of the match with both players' presses; again = it has been played before with a wrong guess
+  const live = matchState === 'playing', L = net.log[k & 63] || (net.log[k & 63] = {}); net.into = B; net.read[0] = net.read[1] = false; simStep();
+  Object.assign(L, { live, a: net.read[0] ? B[0] : null, b: net.read[1] ? B[1] : null, print: live && (k + 1) % 120 === 0 ? matchPrint() : 0, over: live && matchState === 'gameOver' }); net.show.push(...net.echo.pass(simEvents, k, again)); simEvents = [];
 }
-function cupNext() { const L = cupReady(cup); return L.find(m => m.id === cupSet.pick) || L[0] || null; }   // (exact name) the match the big button starts
-function playCup(id, sim, all) {   // (exact name) one game of match id; sim = behind the screen, all = then the next one between CPUs
-  const m = cup.matches[id], R = RULES_OF_CUP[cup.rules](), L = randomStages(settings, openStages(), cup.rules === 'competitive'); stepBack(); const own = Object.fromEntries(SIM_SETTINGS.map(k => [k, settings[k]])); cupNow = { id, sim: !!sim, all: !!all, done: false };
-  stepAside(Object.assign(own, { players: 1, items: R.items, hazards: R.hazards }, cup.rules === 'competitive' ? { autoLCancel: false } : {})); startMatch({ cup: cupNow, slots: m.p.map(e => { const w = cup.who[e]; return { f: w.f, alt: w.alt, cpu: w.cpu, lv: w.lv }; }), rules: R, stage: pickOne(L), countdown: sim ? 0 : 180 });
+function netBack(i, k) {   // (exact name) the state before update k again, from slot i; what belongs to this device or to the picture alone stays as it is
+  net.echo.back(k);
+  const Q = [touch.attackQueued, touch.specialQueued], P = players.map(q => [q.hpShown, q.hpTarget, q.hpRoll, q.hudShake]); restoreFrom(net.slot[i]); [touch.attackQueued, touch.specialQueued] = Q;
+  players.forEach((q, j) => { ['hpShown', 'hpTarget', 'hpRoll', 'hudShake'].forEach((n, m) => { if (P[j][m] === undefined) delete q[n]; else q[n] = P[j][m]; }); });
 }
-function tellCup() {   // (exact name) the game is over: into the bracket
-  const seat = hasWon(players[0]) ? 0 : 1, over = cupGame(cup, cupNow.id, seat); cupNow.done = over; if (over) cupSet.pick = null; const best = cupDone(cup); if (best && over && !best.cpu) { saveData.cups++; openNews(); writeSave(); }   // M3-UNL-01
-  if (best && over) { cupSet.past.unshift({ name: best.name, f: best.f, n: cup.who.length, at: Date.now() }); cupSet.past.length = Math.min(5, cupSet.past.length); } saveCup();
+function netSure(k) {   // (exact name) update k is final: into the recording; the last one ends the match
+  const L = net.log[k & 63], T = net.reel; if (!L.live) return; T.t++; [L.a, L.b].forEach((b, i) => { if (b) tapes.add(T.tapes[i] || (T.tapes[i] = tapes.blank()), tapes.unpack(b)); }); if (T.t % 120 === 0) { T.prints.push(L.print); netSum(T.t, L.print, 0); } if (L.over) net.done = true;
 }
-function endCupMatch() { cupNow = null; PRESENT.on = true; stepBack(); }
-function leaveCupMatch() { openMenu(); openScreen('cup'); }
-function stopCupSim() { if (!cupNow || !cupNow.sim) return; endCupMatch(); matchState = 'menu'; refreshScreen(); }
-function cupFrame() {   // (exact name) once per picture: 24 ms of the match behind the screen
-  const t0 = performance.now(); PRESENT.on = false; while (matchState === 'playing' && performance.now() - t0 < 24) update(); PRESENT.on = true; MUSIC.tick(); if (matchState === 'playing') { if (frame % 30 < 8) refreshScreen(); return true; }
-  const all = cupNow.all; tellCup(); const more = all || !cupNow.done ? cupReady(cup).find(m => (cupNow.done ? true : m.id === cupNow.id) && m.p.every(p => cup.who[p].cpu)) : null; endCupMatch(); matchState = 'menu'; if (more) playCup(more.id, true, all); refreshScreen(); return true;
+function netTick() {   // (exact name) in place of update() while an online match runs
+  const D = net.duel, was = players.map(q => [q.x, q.y]), n = D.stats.undone; net.glide = net.glide.map(g => (g && g.t > 1 ? { x: g.x, y: g.y, t: g.t - 1 } : null)); D.mend(); if (D.stats.undone > n) netGlide(was);
+  const went = D.tick(netPress); simEvents = net.show; net.show = []; presentEvents(); if (went && PRESENT.on) { stepFollow(); stepFlair(players); } net.send(D.packet()); if (net.done) netOver(); else netWatch();
+}
+function netGlide(was) {   // M4-NET-12 (exact name): the match went back and came out elsewhere: whoever is more than 8 away from where he was drawn slides over in three updates instead of jumping. Only the picture: the match knows nothing of it
+  net.marks.push([performance.now(), net.duel.stats.last]); if (net.marks.length > 600) net.marks.shift();
+  players.forEach((q, i) => { const g = net.glide[i], x = was[i][0] - q.x + (g ? g.x * g.t / 4 : 0), y = was[i][1] - q.y + (g ? g.y * g.t / 4 : 0), d = Math.hypot(x, y); if (d > 8 && d < 200) net.glide[i] = { x, y, t: 3 }; });
+}
+function netNumbers() {   // M4-NET-13 (exact name): what the line is like, in the words of the overlay
+  const now = performance.now(), S = net.duel.stats, L = net.marks.filter(m => now - m[0] < 10000); return [Math.round(S.ping) + ' ms', 'lost ' + Math.round(S.lost * 100) + '%', 'back ' + (L.length / 10).toFixed(1) + '/s, up to ' + L.reduce((a, m) => Math.max(a, m[1]), 0), 'delay ' + (net.duel.given - net.duel.update + 1)];
+}
+function drawNetNumbers() { ctx.save(); ctx.font = '700 13px ' + HUD_FACE; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(11, 14, 34, 0.72)'; const L = netNumbers(); ctx.fillRect(8, 8, 128, 12 + L.length * 16); ctx.fillStyle = '#8ff0c0'; L.forEach((t, i) => ctx.fillText(t, 16, 25 + i * 16)); ctx.restore(); if (!isTouch || padConnected) drawCinemaInputs(); }   // (exact name) Online > Numbers; what both press only where no buttons are in the way
+function netOver() {   // (exact name) this side knows every press of the match: the results. The other side may still wait for the last ones: they go out for another second
+  net.live = false; reel = net.reel; net.reel = null; keepReel(); showOver(); const D = net.duel, send = net.send; let n = 20; const more = () => { if (net.duel !== D || n-- <= 0) return; send(D.packet()); setTimeout(more, 50); }; more();
+}
+function netWatch() {   // (exact name) once per update: is the other side still there?
+  const now = performance.now(), quiet = now - net.heardAt; net.word = now - net.askAt < 2500 ? 'Press again to give up' : quiet > WAIT_SAY ? 'Waiting for ' + farName() + ' ...' : ''; if (quiet > (lobby.away ? WAIT_AWAY : WAIT_END)) { lobby.state = ''; hall.stop('left'); netStop(farName() + ' is gone: no result.'); }
+}
+function netAsk() { const now = performance.now(); if (now - net.askAt < 2500) { tellFar({ t: 'quit' }); netStop('You gave up: no result.'); } else net.askAt = now; }   // (exact name) pause, Escape or Start in an online match
+function netStop(note) { lobby.note = note; openMenu(); openScreen(hall && hall.line ? 'lobby' : 'online'); }   // (exact name) the match ends without a result
+function netSum(k, h, who) {   // (exact name) every two seconds of the match both sides compare a checksum of it; who: 0 = this side's, 1 = the other's
+  const S = lobby.sums[k] || (lobby.sums[k] = []); S[who] = h; if (!who) tellFar({ t: 'sum', k, h }); if (S[0] === undefined || S[1] === undefined) return; delete lobby.sums[k];
+  if (S[0] !== S[1] && net.live) { tellFar({ t: 'odd' }); netStop('The two games no longer showed the same match, so it was stopped: no result.'); }
 }
 
-// ======================= Classic (M3-MODE-01) =======================
-// A tour of eleven stages: src/modes/classic.js; its screen: src/ui/classic.js. The tour that is going on is saved between the stages, so a phone may close the page.
-let tour = null, tourDiff = 3;   // (exact names) the tour that is going on (null = none); how hard the next one will be
-const TOUR_KEY = 'sm.tour';
-function saveTour() { try { if (tour && tour.over !== 'won') localStorage.setItem(TOUR_KEY, JSON.stringify(tour)); else localStorage.removeItem(TOUR_KEY); } catch (e) {} }
-try { tour = cleanTour(JSON.parse(localStorage.getItem(TOUR_KEY) || 'null'), FIGHTER_KEYS, STAGE_KEYS); } catch (e) {}
-function nextTour() { openMenu(); openScreen('tour'); }   // (exact name) from the results back to the screen between the stages
-function goTour() {   // (exact name) the big button: a new tour, the next stage, a continue, or done
-  if (tour && tour.over === 'won') { tour = null; saveTour(); openScreen('solo'); return; } if (!tour) tour = newTour({ f: settings.p1, alt: settings.alt1 || 0, diff: tourDiff, keys: openKeys(), stages: openStages(), rnd: Math.random }); else if (tour.over === 'lost') tourAgain(tour);
-  saveTour(); startMatch({ mode: 'classic', f: tour.f, alt: tour.alt, tour });
+// ---- the hall and the lobby: src/net/hall.js finds the other player, src/net/lobby.js checks what he sends, src/ui/online.js holds the screens
+let hall = null, codePrint = '';   // (exact names) the hall while the online screens are in use; a checksum of this version of the game
+const lobby = { state: '', host: false, code: '', mail: '', note: '', mine: null, far: null, ready: [false, false], stage: 'random', rules: 'competitive', theirs: null, round: 0, next: null, ping: 0, pingAt: 0, sums: {}, away: false, list: [], call: '', invited: '' };   // (exact name) state: '' (the hall), 'open' (waiting for somebody), 'join', 'hand', 'invite', 'reply', 'room' (both are here); ready: [me, the other]
+const word = { text: '', size: CODE_SIZE, set: CODE_LETTERS, title: '', note: '', back: 'online', done: null };   // (exact name) what is being typed on the letters screen, and what happens to it
+const NET_KNOWN = { fighters: FIGHTER_KEYS, stages: STAGE_KEYS, items: Object.keys(ITEM_FREQ), hats: Object.keys(HATS), trails: Object.keys(TRAILS) }, HERE = regionOf(new Date().getTimezoneOffset());
+function netVersion() {   // (exact name) two games can only play the same match when they are the same game: a checksum of the page's own code and of the tables it goes by
+  if (codePrint) return codePrint; let h = 0x811c9dc5; const put = t => { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } }, e = document.querySelector ? document.querySelector('script[type=module]') : null;
+  put(e ? e.textContent : ''); put(JSON.stringify([FIGHTERS, STAGES, attacks, HITBOXES, SPECIALS, SPECIAL_DEFAULT, ITEM_TYPES, ITEM_KINDS, ARM_POSES, ATTACK_ARMS, THROWS, RULES, STICK, FX_KINDS], (k, v) => (typeof v === 'function' ? String(v) : v))); return codePrint = h.toString(36);
 }
-function dropTour() { if (!tour) return; if (tour.score > 0) keepTour(); tour = null; saveTour(); refreshScreen(); }   // (exact name) given up: the points still count
-function keepTour() {   // (exact name) a tour is over: its points and how far it went into the records; true = a new best
-  const all = saveData.solo.classic || (saveData.solo.classic = {}), best = betterScore(SOLO_MODES.classic, tour.score, all[tour.f]); if (best) all[tour.f] = tour.score; if (tour.over === 'won') tourRecord(saveData.tour, tour); writeSave(); return best;
+function farName() { return lobby.far ? lobby.far.name : 'The other one'; }   // (exact name)
+function tellFar(o) { if (hall && hall.line) hall.line.say(o); }   // (exact name) something that must arrive
+function netPick() { const S = aside || settings; return { f: S.p1, alt: S.alt1 || 0, hat: hatFor(S.p1), trail: trailFor(S.p1) }; }
+function netRules() { if (lobby.state === 'room' && !lobby.host) return lobby.theirs || onlineRules({}, NET_KNOWN.items); const own = (settings.ruleSets || []).find(q => 'own ' + q.name === lobby.rules); return onlineRules(own ? own.set : presetRules(lobby.rules), NET_KNOWN.items); }   // (exact name) the host's set
+function netDelay() { return Number.isInteger(settings.netDelay) ? settings.netDelay : wantDelay(lobby.ping); }   // (exact name)
+function openHall() {   // (exact name) the list of open games. The first time the player is told what a direct connection means, and nothing connects before he has said yes
+  lobby.state = ''; openScreen('online'); if (!settings.netOk) return; lobby.mine = netPick();
+  if (!hall) hall = newHall({ relays: net.relays || RELAYS, stuns: net.stuns || STUNS, open: url => new WebSocket(url, 'mqtt'), facts: () => ({ v: netVersion(), f: lobby.mine.f, r: rulesShort(netRules(), NET_KNOWN.items) }), region: HERE, now: () => performance.now(), later: (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); }, change: () => { if (screen === 'online' || screen === 'lobby') refreshScreen(); }, line: netLine, sure: netWord, fast: B => { if (net.duel && net.duel.take(B)) net.heardAt = performance.now(); }, shut: netGone, fail: netFailed });
+  hall.look(); refreshScreen(); if (lobby.invited) { const c = lobby.invited; lobby.invited = ''; enterCode(c); }
 }
-function showTour() {   // (exact name) the end of a stage: what it was worth; the last one closes the tour
-  const T = solo.tour, S = solo.S, me = players[0], q = T.list[T.at], at = T.at, st = me.stats, W = { kind: q.kind, won: q.kind === 'targets' || !S.done.lost, s: matchFrames / 60, given: st.dealt, taken: st.taken, falls: q.kind === 'targets' ? 0 : T.stocks - Math.max(0, me.stocks), stocks: me.stocks, sds: st.sds, peak: me.tally.peak, combo: me.tally.combo, comboDmg: me.tally.comboDmg, shield: me.tally.shield, moves: st.moves, broken: S.targets ? S.targets.filter(k => !k.on).length : 0, mate: q.kind === 'team' && players[1].stocks > 0, snap: (S.snapAt || 0) / 60 };
-  const P = tourStep(T, W), plus = v => (v < 0 ? '\u2212' : '+') + Math.abs(v).toLocaleString('en-US'), rows = P.rows.map(([l, v]) => [l, plus(v)]).concat(P.x > 1 && P.rows.length ? [[TOUR_LEVELS[T.diff - 1].name, '\u00d7 ' + P.x]] : [], (P.end || []).map(([l, v]) => [l, plus(v)]), [['Score', T.score.toLocaleString('en-US')]]), O = $('o-table'); overT = 0;
-  if (T.over === 'won') solo.best = keepTour(); saveTour(); if (!W.won) emit('sfx', 'shieldBreak');
-  $('over-title').textContent = !W.won ? 'Continue?' : T.over === 'won' ? 'CPU is shut down!' : q.kind === 'targets' ? W.broken + ' of 10 targets' : 'Stage ' + (at + 1) + ' cleared'; $('over-sub').textContent = solo.M.name + ', ' + me.s.name + (W.won ? '' : '. A continue costs half of the points.');
-  if (O && O.style) { O.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; O.innerHTML = rows.map(([l, v]) => `<span class="l">${l}</span><span>${v}</span>`).join(''); }
-  winners = W.won ? [me].map(poser) : []; { const e = $('o-pic'), c = e && e.getContext && !winners.length ? e.getContext('2d') : null; if (c && c.clearRect) c.clearRect(0, 0, e.width, e.height); }
-  overButtons(); { const b = $('o-rematch'); if (b) b.textContent = W.won ? 'Next' : 'Continue'; } show('o-modes', false); show('over', true); show('pausebtn', false); show('ui', false);
+function leaveLobby(to) {   // (exact name) back to the list, or out of the online screens altogether
+  const L = lobby.state; lobby.state = ''; if (L) { hall.unhost(); if (hall.line) tellFar({ t: 'bye' }); hall.stop('left'); } if (to !== 'online') { const H = hall; hall = null; H.close(); }
 }
-function tourPic(id, f, alt, slot, how) {   // (exact name) somebody on the screen between the stages; how = 'giant' | 'metal' | 'small'; f = 'boss' | 'many' | 'targets' for what is no fighter
-  const c = picTo(id, [f, alt, slot, how].join()); if (!c) return; const cv = $(id), W = cv.width, H = cv.height;
-  if (f === 'boss') { c.save(); c.translate(W / 2, H / 2); c.scale(W / 285, W / 285); drawBoss(c, how === 'end' ? { x: 0, y: 0, broke: true, dead: 120 } : { x: 0, y: 0 }, { me: { x: -300, y: 60 }, t: 60, face: HUD_FACE }); c.restore(); return; }
-  if (f === 'targets') { [[1, '#ff4d4d'], [0.72, '#ffffff'], [0.46, '#ff4d4d'], [0.2, '#ffffff']].forEach(([k, col], i) => { c.beginPath(); c.arc(W / 2, H / 2, 92 * k, 0, Math.PI * 2); if (!i) { c.strokeStyle = INK; c.lineWidth = 12; c.stroke(); } c.fillStyle = col; c.fill(); }); return; }
-  const put = (key, x, z, wire) => { const d = Object.assign(JSON.parse(PLAYER_INIT[slot]), { x: 0, y: 0, facing: slot < 2 ? 1 : -1, onGround: true, wasGround: true, trail: [], alt }); setFighter(d, key); if (slot === 0) d.hat = hatFor(key); if (how === 'metal') d.color = '#c3cbe0'; for (let i = 0; i < 40; i++) { updateArms(d); updateLegs(d); stepFlair([d]); }
-    const k = H / 172 * z; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2 + x, H * 0.92 - 40 * k); ctx.scale(k, k); picture = true; const was = silhouette; if (wire) silhouette = WIRE_COL; drawStick(d); silhouette = was; picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H); };
-  if (f === 'many') { [['brick', -62, 0.62], ['zip', 62, 0.62], ['stick', 0, 0.78]].forEach(([k, x, z]) => put(k, x, z, true)); return; } put(f, 0, how === 'giant' ? 1.28 : how === 'small' ? 0.8 : 1);
+const NET_WHY = { silent: 'No answer. The game may be closed by now, or the code is wrong.', full: 'Somebody was faster: that game is taken.', damaged: 'That text is damaged. Copy all of it, from the first letter to the last.', 'no way': 'Your two networks let no direct connection through. It often works when one of you changes from mobile data to Wi-Fi, or the other way round.' };
+function netFailed(why) { if (why === 'left' || !lobby.state) return; lobby.state = ''; lobby.note = NET_WHY[why] || 'The connection did not work out.'; openScreen('online'); }   // (exact name) there was never a line
+function netGone(why) {   // (exact name) there was one, and it has gone
+  if (why === 'left') return; const note = farName() + ' has left.'; lobby.ready = [false, false]; lobby.next = null; if (net.live) { netStop(note); return; } lobby.note = note; if (net.me >= 0) { lobby.state = ''; netButtons(); return; } if (lobby.state) { lobby.state = ''; openScreen('online'); }
 }
-function refreshTour() {
-  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, on = !!tour, end = on && tour.over === 'won', lost = on && tour.over === 'lost', f = on ? tour.f : settings.p1, alt = on ? tour.alt : settings.alt1 || 0, q = on && !end ? tour.list[tour.at] : null, R = saveData.tour[f], best = (saveData.solo.classic || {})[f], name = k => FIGHTERS[k].name, num = v => v.toLocaleString('en-US');
-  tourPic('j-p0', f, alt, 0); const mate = q && q.mates ? q.mates[0] : null, foes = q && q.foes ? q.foes : []; show('j-p1', !!mate); if (mate) tourPic('j-p1', mate, 0, 1, 'small'); show('j-p3', foes.length > 1);
-  tourPic('j-p2', !on || end ? 'boss' : foes[0] || q.kind, 0, 2, foes.length > 1 ? 'small' : q ? q.kind : end ? 'end' : ''); if (foes.length > 1) tourPic('j-p3', foes[1], 0, 3, 'small');
-  const w = q ? tourWords(tour, name, k => STAGES[k].name) : { no: end ? 'The end' : '', kind: end ? 'He is off' : 'Eleven stages', words: end ? endingOf(f) : 'One set of stocks, and whoever moved all your opponents at the end.', where: end ? '' : R && R.diff ? 'Cleared on ' + TOUR_LEVELS[R.diff - 1].name + (R.pure ? ', without a continue on ' + TOUR_LEVELS[R.pure - 1].name : '') : 'Not cleared yet', foes: '' };
-  T('j-no', w.no); T('j-kind', lost ? 'Knocked out' : w.kind); T('j-words', lost ? 'A continue costs half of the points.' : w.words); T('j-where', w.where); T('j-n0', name(f) + (mate ? ' and ' + name(mate) : '')); T('j-n1', w.foes || (q && q.kind !== 'boss' ? '' : BOSS.name));
-  T('j-score', on ? num(tour.score) + ' points' : best ? 'Best: ' + num(best) : ''); T('j-lives', on && !end ? (lost ? 0 : tour.stocks) + (tour.stocks === 1 && !lost ? ' stock' : ' stocks') : ''); show('j-drop', on && !end); show('j-levels', !on);
-  for (let i = 0; i < 11; i++) { const e = $('j-s' + i); if (e) { e.classList.toggle('done', on && (end || i < tour.at)); e.classList.toggle('now', !!q && i === tour.at); } } TOUR_LEVELS.forEach((k, i) => { const e = $('j-l' + (i + 1)); if (e) e.classList.toggle('cur', i + 1 === tourDiff); });
-  T('j-go', end ? 'Done' : lost ? 'Continue' : on ? 'Fight!' : 'Start: ' + levelWords(tourDiff));
+function netLine(host) {   // (exact name) the two devices are connected
+  hall.unhost(); Object.assign(lobby, { state: 'room', host, far: null, ready: [false, false], round: 0, next: null, ping: 0, pingAt: 0, sums: {}, away: false, note: '', theirs: null }); tellFar({ t: 'hi', v: netVersion(), id: hall.id, p: lobby.mine }); netSet(); SFX.star(); openScreen('lobby');
 }
-// ======================= Adventure (M5-MODE-02) =======================
-// The map of fights: src/modes/adventure.js; its screen: src/ui/adventure.js. What is won is in saveData.adv and .advp (Adventure+).
-let advPlus = false, advAt = 'a1', advLook = 0;   // (exact names) which round is on the screen, the chosen place, the page that lies open
-const advDone = () => (advPlus ? saveData.advp : saveData.adv), plusOpen = () => !!(saveData.adv[ADV_LAST] || saveData.openAll);   // (exact names)
-function goAdv() { startMatch({ mode: 'adventure', f: settings.p1, adv: { id: advAt, plus: advPlus } }); }   // (exact name)
-function toMap() {   // (exact name) back on the map after a win: on to the next place that is open and not won yet
-  const D = advDone(), L = advMap(advPlus, D).filter(q => advOpen(q, D, advPlus) && !D[q.id]), q = L.find(k => (k.from || []).includes(advAt)) || L[0]; if (q) { advAt = q.id; advLook = advPage(q); } openMenu(); openScreen('adv');
-}
-function showAdv() {   // (exact name) the end of a fight on the map: the stars of this try, what is new
-  const { id, plus } = solo.adv, q = advPlace(id), S = solo.S, D = S.done, me = players[0], st = me.stats, sum = p => p.stats.kos - p.stats.falls - p.stats.sds, W = { won: !D.lost && D.score !== null, falls: st.falls + st.sds, s: matchFrames / 60, taken: st.taken, ahead: q.goal === 'points' ? sum(me) - Math.max(...players.slice(1).map(sum)) : 0 };
-  const stars = advResult(q, plus, W), all = plus ? saveData.advp : saveData.adv, was = all[id] || { s: 0, t: 0 }, first = !was.s, O = $('o-table'); overT = 0; solo.won = W.won;
-  if (W.won) { all[id] = { s: was.s | stars, t: was.t ? Math.min(was.t, matchFrames) : matchFrames }; writeSave(); solo.best = first; }
-  $('over-title').textContent = W.won ? (id === ADV_LAST ? 'CPU is shut down!' : 'Won!') : 'Not this time'; $('over-sub').textContent = q.name + ', ' + me.s.name + (plus ? ', Adventure+' : '');
-  const row = (n, l) => [l, stars & n ? '\u2605' : was.s & n ? '\u2606' : '\u2013'], rows = [row(1, 'Win'), row(2, 'Lose no stock'), row(4, advParWords(q, plus)), ['Time', soloTime(matchFrames)]]; if (O && O.style) { O.style.gridTemplateColumns = 'auto minmax(0, 1fr)'; O.innerHTML = rows.map(([l, v]) => `<span class="l">${l}</span><span>${v}</span>`).join(''); }
-  winners = W.won ? [me].map(poser) : []; { const e = $('o-pic'), c = e && e.getContext && !winners.length ? e.getContext('2d') : null; if (c && c.clearRect) c.clearRect(0, 0, e.width, e.height); }
-  overButtons(); { const a = $('o-rematch'), b = $('o-modes'); if (a) a.textContent = W.won ? 'Map' : 'Retry'; if (b) b.textContent = W.won ? 'Retry' : 'Map'; } if (W.won && first && id === ADV_LAST && !plus) { const e = $('o-news'); if (e) e.textContent = 'Adventure+ is open. ' + e.textContent; } show('over', true); show('pausebtn', false); show('ui', false);
-}
+function netSet() { if (lobby.host) tellFar({ t: 'set', s: lobby.stage, r: netRules() }); }   // (exact name) the host says where and by which rules

@@ -186,7 +186,7 @@ function slotShape(id, x, y, r) {   // M3-ENG-04 (exact name): the outline of sl
 }
 function drawMarker(p) {   // M3-ENG-04: whose fighter this is: its slot's shape in the colour of its side, and P1 to P4 over the people
   const r = Math.max(6.4, 5.4 / markS), y = p.y - (p.s.ball ? 42 : 82) - r + Math.sin(p.animT * 0.08) * 2; ctx.save(); ctx.lineJoin = 'round'; slotShape(p.id, p.x, y, r); ctx.strokeStyle = INK; ctx.lineWidth = r * 0.72; ctx.stroke(); ctx.fillStyle = sideColor(p); ctx.fill();
-  if (lineup && !isCpu(p)) { ctx.font = '800 ' + (r * 2.1).toFixed(1) + 'px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.lineWidth = r * 0.6; ctx.strokeText('P' + (p.id + 1), p.x, y - r * 1.5); ctx.fillStyle = '#fff'; ctx.fillText('P' + (p.id + 1), p.x, y - r * 1.5); }
+  if (lineup && !isCpu(p)) { ctx.font = '800 ' + (r * 2.1).toFixed(1) + 'px ' + HUD_FACE; ctx.textAlign = 'center'; ctx.lineWidth = r * 0.6; ctx.strokeText(slotName(p), p.x, y - r * 1.5); ctx.fillStyle = '#fff'; ctx.fillText(slotName(p), p.x, y - r * 1.5); }
   ctx.restore();
 }
 function unseen(p) { return !!(p.sp && p.sp.gone) || inside(p) || gameMode === 'versus' && matchState === 'playing' && !picture && hasSpecial(rules, 'invisible') && !(p.hitstop > 0) && !(p.hitstun > 0) && !(p.action && p.action.type === 'respawn'); }   // M3-MODE-07 (exact name)

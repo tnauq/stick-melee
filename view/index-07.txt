@@ -71,9 +71,10 @@ function refreshControls() {
 // slot 0 = P1 (keyboard + touch + first pad), slot 1 = P2 (2-player versus only: arrows/numpad + second pad).
 // M2-ENG-01p: STICK and SHIELD_DROP_Y live in src/data/thresholds.js
 const NO_KEYS = Object.fromEntries(BIND_ACTIONS.concat(Object.keys(KEYMAP_1P)).map(a => [a, []]));   // M3-ENG-01: a third or fourth person has a pad only
-function sampleP1Input(p, slot = 0, seat = null) {   // seat = the controls of this slot in a line-up (seatsOf)
+function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat = the controls of this slot in a line-up (seatsOf); S = what was held an update ago
   if (cinema.on) { p.input = cinemaInput(p); return; }   // M3-REP-01: a replay moves everybody
-  const S = inState[slot], two = seat ? seat.keys !== '1p' : isTwoP(), first = seat ? seat.touch : slot === 0;
+  if (net.live && p !== net.hand) { p.input = tapes.unpack(net.into[p.id]); net.read[p.id] = true; return; }   // M4-NET-01: both players' presses come out of the duel
+  const two = seat ? seat.keys !== '1p' : isTwoP(), first = seat ? seat.touch : slot === 0;
   const KM = seat && !seat.keys ? NO_KEYS : activeKeymap(seat ? seat.keys : two ? '2p' + slot : '1p');
   const T = first ? touch : { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
   const k = c => !!keys[c], any = list => list.some(k);

@@ -1457,20 +1457,20 @@ done when: the generated README tables match the kit files in a test.
 ## M4 networking extras
 
 ### M4-NET-11 Network condition simulator (debug)
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
+status: DONE e8a0dda ([MANUAL] owner session 2026-12-23: section 495)
 area: net   deps: M4-NET-01   size: S
 spec: A debug setting that adds artificial latency, jitter and packet loss to the local transport, for testing rollback in the browser without two machines.
 done when: with 100 ms of added latency, the measured round trip in the connection display rises by 100 ± 10 ms.
 
 ### M4-NET-12 Rollback visual smoothing
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
+status: DONE e8a0dda ([MANUAL] owner session 2026-12-23: sections 495 and 497)
 area: net   deps: M4-NET-01   size: M
 why: Rollbacks make characters teleport visually when a prediction was wrong.
 spec: Presentation-only smoothing: when a player's rendered position jumps by more than 8 units after a rollback, the renderer blends from the old drawn position to the new one over 3 frames. The sim is unaffected. Hits and KOs are never delayed visually.
 done when: render test: a forced rollback with a 40-unit correction draws intermediate positions; the sim hash is unchanged.
 
 ### M4-NET-13 Online input display and connection stats
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
+status: DONE e8a0dda ([MANUAL] owner session 2026-12-23: src/net/echo.js, section 495)
 area: net   deps: M4-NET-06   size: S
 spec: An optional overlay: ping, rollback frames per second, the largest rollback in the last 10 s, packet loss %, and the remote player's input display.
 done when: browser-check shows the overlay with a simulated network.
@@ -2774,7 +2774,7 @@ spec: Replace every transcendental function in the sim with deterministic versio
 done when: a test computes 100,000 hit vectors and compares them with a golden file generated once (`tests/det_golden.json`); browser-check runs the same 36,000-frame seeded match in Chromium, WebKit and Firefox (Playwright engines) and gets the same final hash.
 
 ### M4-DET-05 Determinism contract in DEV_RULES
-status: TODO
+status: TODO (part a DONE e8a0dda: the rules in DEV_RULES.md, "The same match everywhere"; left: a grep in tools/check.sh)
 area: docs   deps: M4-DET-01..04   size: S
 why: G6 must be enforceable: a single `Math.random` slipped into the sim breaks online play silently.
 spec: DEV_RULES section "Determinism" listing the banned calls in sim modules (Math.random, Date, performance.now, Math.sin/cos/tan/atan/atan2/pow/exp/log/hypot, `for...in` over objects whose key order could differ, `Set`/`Map` iteration where insertion order depends on timing, `sort` with a non-total comparator). `tools/check.sh` greps sim modules for them.
@@ -2795,21 +2795,21 @@ done when: a forced desync in a test produces a dump with the right frame number
 ## M4 online (owner decision 6)
 
 ### M4-NET-01 Rollback core (GGPO-style)
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
+status: DONE e8a0dda ([MANUAL] owner session 2026-12-23: src/net/rollback.js, section 495)
 area: net   deps: M4-DET-03, M4-DET-04   size: XL
 why: Rollback is the standard for fighting games and what Slippi uses for Melee.
 spec: A pure function `advance(world, inputsForFrame)`. The netcode keeps: confirmed inputs per player per frame, predicted inputs (repeat the last confirmed input), the snapshot ring. When a remote input arrives for a past frame and differs from the prediction, restore the snapshot of that frame and re-simulate to the present with corrected inputs. Max rollback 8 frames (configurable 7-10); beyond that the local sim waits (time sync). Local input delay setting 0-6 frames (default 2, Slippi's default [verify]). Presentation events (SFX, particles) from rolled-back frames must not double-fire: events are tagged by frame and deduped; sounds that were played for a mispredicted event are not cancelled (accepted, as in other rollback games).
 done when: tests in Node with a simulated network (latency 0-150 ms, jitter 20 ms, 2% packet loss): both peers end with identical hashes after 10,800 frames; the rollback count and the max rollback depth are reported; with 0 latency there are no rollbacks.
 
 ### M4-NET-02 Time sync and frame advantage balancing
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
+status: DONE e8a0dda ([MANUAL] owner session 2026-12-23: sections 495 and 497, two pages in tools/browser-check.js)
 area: net   deps: M4-NET-01   size: M
 why: If one peer runs ahead, it rolls back constantly. Peers must stay in step by slowing the leader slightly.
 spec: Each peer sends its frame number with inputs. If local is ahead of remote by more than 1 frame on average over 60 frames, skip a render-frame advance (stall 1 frame) every N frames until balanced. Never stall more than 1 frame per 10.
 done when: test: with one peer's clock 1% fast, frame difference stays within ±2 over 10 minutes.
 
 ### M4-NET-03 Transport: WebRTC data channels
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
+status: DONE e8a0dda ([MANUAL] owner session 2026-12-23: src/net/link.js and seal.js, section 497)
 area: net   deps: M4-NET-01   size: L
 spec: An `RTCPeerConnection` with an unordered, unreliable data channel (`ordered: false, maxRetransmits: 0`) for inputs, and a reliable ordered channel for match setup and chat-free control messages (ready, settings, rematch, disconnect). Inputs are sent redundantly: each packet carries the last 8 unacknowledged frames of input (compact encoding, M3-REP-01's format). STUN: public servers (e.g. `stun:stun.l.google.com:19302` [verify current]). TURN: optional, configured by the owner (Cloudflare Calls TURN or self-hosted), off by default; if a connection fails without TURN, show "Direct connection failed: your network blocks peer-to-peer" with a link to help.
 done when: browser-check: two Playwright pages on the same machine connect via a local signaling stub and play 3600 frames with matching hashes.
@@ -2822,20 +2822,20 @@ spec: A Worker in a separate folder of this repo (`server/signal/`), with a Dura
 done when: unit tests for the Worker with Miniflare (if available offline; otherwise a Node mock of the Durable Object API); browser-check: two pages pair through a local instance of the Worker.
 
 ### M4-NET-05 Manual code exchange fallback
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
+status: DONE e8a0dda ([MANUAL] owner session 2026-12-23: an invitation and an answer passed on by hand, about 100 letters each; sections 496 and 497)
 area: net   deps: M4-NET-03   size: M
 why: Owner decision 6: works with no server.
 spec: Host clicks "Create invite": the game builds an SDP offer (with ICE candidates gathered, waiting up to 3 s), compresses it (deflate via `CompressionStream` + base64url), and shows it as text and a QR code. The guest pastes or scans it, the game creates an answer shown the same way, the host pastes it back. The texts should be ≤ 600 characters [verify realistic SDP size after stripping].
 done when: browser-check: two pages connect by passing the strings between them; the strings fit in 600 characters for a typical offer.
 
 ### M4-NET-06 Online lobby UI
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
+status: DONE e8a0dda ([MANUAL] owner session 2026-12-23: a list of open games through public relays (owner decision 46), private games with a code of five letters or a link, and the lobby; src/net/hall.js, src/ui/online.js, section 496)
 area: menu   deps: M4-NET-04, M4-NET-05, M3-UI-01   size: L
 spec: Online menu: Host (shows the room code, a copy button, a QR code), Join (enter code), Manual connection, Settings (input delay, max rollback, the signaling URL, TURN settings). After connecting: a shared character select (each player sees the other's cursor), rule set chosen by the host (Competitive by default), stage select by the host or by stage striking (M4-NET-08). Connection quality display (ping, rollback frames). A rematch flow keeps the connection. Disconnect handling: if no packets for 3 s, show "waiting", after 10 s end the match with "connection lost" (no winner recorded).
 done when: browser-check: the full flow with two pages and the local signaling server; a forced disconnect shows "waiting" then "connection lost".
 
 ### M4-NET-07 Online rule restrictions
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
+status: DONE e8a0dda ([MANUAL] owner session 2026-12-23: onlineRules in src/net/lobby.js, section 496)
 area: net   deps: M4-NET-06   size: S
 spec: Online: no pause (Start opens a "surrender?" prompt after holding 2 s), no slowdown on KO (M0-SIM-02 already made it presentation-only), no auto L-cancel or accessibility input assists that change gameplay (the presentation ones stay), items allowed only if both agree, max 2 players in 1.0 (4-player online is M5-NET-02).
 done when: tests: the online rule set has pause off and assists off regardless of local settings.
@@ -2854,7 +2854,7 @@ spec: A third peer can join a room as a spectator and receive both players' conf
 done when: browser-check: a 3rd page spectates and ends with the same hash.
 
 ### M4-NET-10 Online on phones
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (owner decision 46; not for the lanes, not for drafts)
+status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (part a DONE e8a0dda: hall, lobby, ping and numbers on request, lost and gone; left: a QR code for the link, the performance numbers for the GDD)
 area: net   deps: M4-NET-06   size: M
 why: Pillar 4. Phones on mobile data have higher, more variable latency. The rollback re-simulation cost must fit the floor device.
 spec: Perf test: 8 frames of rollback re-simulation (2 players) per rendered frame on the throttled reference stays under 8 ms. Phone UI for codes: a big code display, a paste button, QR code scanning via `BarcodeDetector` if supported (else manual).
