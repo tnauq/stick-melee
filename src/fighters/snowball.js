@@ -6,7 +6,7 @@ export const KIT_SNOWBALL = kitOf({
   idle: '50 60 40 70 | 14 26 -14 26 | 0 8', air: '110 20 100 20 | 24 40 -14 40 | 0 0',
   taunt: [90, '@12 90 40 -90 40 | 14 26 -14 26 | 0 8 > @22 150 60 -90 40 | 14 26 -14 26 | -6 8 > @32 90 40 -150 60 | 14 26 -14 26 | 6 8 > @42 150 60 -90 40 | 14 26 -14 26 | -6 8 > @56 60 100 50 110 | 30 60 0 60 | 8 20 > @78 60 100 50 110 | 30 60 0 60 | 8 20'],
   victory: [[90, '@16 150 0 -150 0 | 14 26 -14 26 | 0 8 > @30 170 0 -170 0 | 14 10 -14 10 | 0 -14 > @40 150 0 -150 0 | 14 26 -14 26 | 0 8'], [100, '@14 80 90 60 100 | 14 26 -14 26 | -10 8 > @90 80 90 60 100 | 14 26 -14 26 | -12 8'], [96, '@14 120 20 -120 20 | 50 90 -50 90 | 0 26 > @84 120 20 -120 20 | 50 90 -50 90 | 0 26']],
-  alts: [['Slush', '#8fd8ff', '#0a2436', '#ff8a3a'], ['Yellow', '#f2e27a', '#322c06', '#7a4f38'], ['Cherry ice', '#ff9fb4', '#360a16', '#ffffff'], ['Coal', '#555b6e', '#08090e', '#ff7a45'], ['Mint choc', '#a8ecc8', '#0c2c1c', '#6a4028']],
+  alts: [['Slush', '#8fd8ff', '#0a2436', '#ff8a3a'], ['Yellow', '#f2e27a', '#322c06', '#7a4f38'], ['Cherry ice', '#ff9fb4', '#360a16', '#ffffff'], ['Coal', '#555b6e', '#08090e', '#ff7a45'], ['Mint choc', '#5fd8a4', '#0c2c1c', '#3a2014']],
   names: 'Twig slaps / Carrot stab / Bucket butt / Snow shovel / Belly slide / Avalanche arm / Hat trick / Slush / Snow angel / Carrot dive / Rear bump / Bucket up / Bottom ball / Heads up / Pack snow / Geyser / Shake off',
   say: ['throws his head; B again and the rest of him goes after it', 'rolls and grows; hold for longer', 'the smaller he is, the higher', 'bursts and goes down one size'],
   throws: { fthrow: [7, 48, 64, 42], bthrow: [8, 46, 70, 42], uthrow: [6, 58, 78, 88], dthrow: [6, 66, 26, 74] },
