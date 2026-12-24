@@ -22,6 +22,8 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Balance:** every pair of fighters is measured: at which percentage smashes take a stock, who wins between two CPUs, which throws lead into the next grab (GDD.md "The roster in numbers", `node tools/balance.js`). Between CPUs everybody wins between 26 and 75 % of the matches; Golem, Hook, Shade, Glitch and Mimic are still the weakest.
 - **Online:** two players, straight from device to device, with a list of open games, private codes, links and invitations by hand; no server of ours, no fees (owner decision 46; GDD.md "Online" and "Finding each other"). `src/net/` holds all of it. Tried over the real internet on 2026-12-24 with two of GitHub's machines (Actions, online-check, Run workflow: `tools/online-check.js`): it shows whether the free relays in `src/data/relays.js` still work; one that has gone is replaced there.
 - **How to play:** fourteen lessons (Main menu, Learn); GDD.md "How to play".
+- **Training:** the partner repeats what he was shown (three takes of up to ten seconds, U or "Show him"); GDD.md "A partner who repeats".
+- **Name tags:** up to ten names with a fighter, controls and numbers of their own (Set up, under each player).
 - **An app:** the game can be installed on phones and computers, fills the screen and plays without a network.
 - **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes. Every stage has a recorded one in a style of its own (`tools/music`, `src/audio/disc.js`; the list is in GDD.md under "Recorded music"); the match leads them. A model that listens has heard them all; what the owner thinks of them is still to come. All of it can be heard in the game: Settings, Sound, "Hear the music".
 - **Sounds:** a voice per fighter, and blades, fists, electricity and kicks hit differently.
@@ -34,7 +36,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **M5-MODE-01:** striking stages by hand before a match between people is left; the stage is drawn.
 - **M4-REL-01:** `sw.js` was tried in Chromium only; if a phone ever shows an old or broken page, `index.html?fresh` clears it.
 - **M4-DET-04:** checked in Chromium and Node only, no other engine was at hand; `node tools/browser-check.js` compares Firefox and WebKit where Playwright has them.
-- **Worth doing next:** M4-DET-05 and -06 (rules and a CI check for the same numbers everywhere), M3-REP-04 (a recorded dummy for training), M3-A11Y-03.
+- **Worth doing next:** M4-DET-06 (a CI check for the same numbers everywhere).
 - **P-01** (fast and slow test tiers): the sections run side by side now (tests/parts.js), yet the whole check still takes almost 5 minutes on GitHub's machine and every implementer edit pays for it; under a minute was the goal. The slow part exists (`node tests/slow.js`, under four minutes on two cores) but nothing runs it by itself.
 - **People, not CPUs:** the balance numbers come from CPUs that play every fighter the same way. What the owner feels in his hands counts more; one line of numbers per move in `src/fighters/<key>.js` is all it takes to change it.
 
