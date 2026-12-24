@@ -1,3 +1,4 @@
+import { CAST } from './cast.js';
 // How each fighter sounds (ROADMAP M3-AUD-01): numbers for the synthesizer (index.html SFX), no recordings.
 //   jump: [from, to] Hz of the jump and, higher, of the double jump; wave; land: Hz of the thud (low = heavy); yell: Hz of the cry when it is knocked out; swing: Hz of the air a move cuts (low = a big limb);
 //   hit: what its blows sound like: 'punch' | 'slab' (heavy) | 'snap' (light, quick) | 'zap' (electric) | 'blade' (metal) | 'wood' (a pole) | 'soft'
@@ -20,5 +21,6 @@ export const VOICES = {
   shroom: { jump: [349, 233], wave: 'sine', land: 392, yell: 311, swing: 1100, hit: 'soft' },
   echo: { jump: [262, 392], wave: 'sine', land: 310, yell: 430, swing: 1250, hit: 'punch' },
 };
+for (const k in CAST) VOICES[k] = CAST[k].voice;
 export function voiceOf(f) { return VOICES[f] || VOICES.stick; }
 

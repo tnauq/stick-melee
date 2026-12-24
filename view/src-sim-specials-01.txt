@@ -6,6 +6,9 @@
 // m = atkData(p); S = the sim's functions (simApi in index.html). A behaviour changes only its own player and calls S; what it
 // has to remember goes into p.sp (plain data, cleared when a move starts and ends), so snapshots and rollback carry it.
 import { Math } from './exact.js';
+import { SPECIALS_A } from './specials-a.js';
+import { SPECIALS_B } from './specials-b.js';
+import { SPECIALS_C } from './specials-c.js';
 export const SPECIAL_DEFAULT = { nspecial: 'burst', sspecial: 'lunge', uspecial: 'rise', dspecial: 'stomp' };
 
 // The nearest of 16 directions to the stick (up when it is at rest), as a unit vector.
@@ -547,5 +550,7 @@ export const SPECIALS = {
     if (!p.onGround && f <= 8) p.vy = Math.min(p.vy, 2.4);
     if (f === m.startup + m.active && p.input && p.input.specialHeld) p.attackFrame = m.hold - 1;   // B held: loop the last frames of the reflector
   }, onLand(p) { return p.attackFrame > 0; } },
+  // ---- the seventeen of owner decision 47 (M2-FTR-MORE) ----
+  ...SPECIALS_A, ...SPECIALS_B, ...SPECIALS_C,
 };
 

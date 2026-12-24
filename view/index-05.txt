@@ -131,10 +131,11 @@ function queueHit(attacker, victim, ...rest) { hitEvents.push({ attacker, victim
 let projectiles = [];   // M2-ENG-03a (exact name): live projectiles (sim state)
 // M2-ENG-01y: PROJ_MAX lives in src/data/const.js
 function spawnProjectile(owner, o) {   // M2-ENG-03a (exact name): o = { x, y, vx, vy, g, life, r, dmg, bkb, kbg, angle }; null when PROJ_MAX are live
-  if (projectiles.length >= PROJ_MAX) return null;
+  if (projectiles.length >= PROJ_MAX && !o.crew) return null;
   const q = { owner: owner.id, x: o.x, y: o.y, vx: o.vx || 0, vy: o.vy || 0, g: o.g || 0, life: o.life || 60, r: o.r || 6, dmg: o.dmg || 0, bkb: o.bkb || 0, kbg: o.kbg == null ? 100 : o.kbg, angle: o.angle == null ? 361 : o.angle, ground: o.ground || 'destroy', clanks: o.clanks !== false, reflectable: o.reflectable !== false, absorbable: o.absorbable !== false, pierce: !!o.pierce, hit: [] };
   if (q.ground === 'slide') q.slide = q.vx; if (o.blast) q.blast = o.blast;   // M2-FTR-HOOK: { at, r }: for its last `at` updates it is a blast of radius r
   if (o.grow) { q.grow = o.grow; q.most = o.most; } if (o.sway) q.sway = o.sway; if (o.drag) q.drag = o.drag; if (o.back) q.back = o.back; if (o.cloud) q.cloud = true; if (o.dose) q.dose = o.dose;   // M2-FTR-SHROOM: grows to `most`, waves up and down, slows down, comes back to its owner ({ at: life left when it turns, v: speed }), a cloud (stepSpores), what a hit adds to the dose
+  if (o.crew) { q.crew = true; q.calm = !!o.calm; Object.assign(q, o.more); }   // M2-FTR-MORE: a companion or something left behind: src/sim/crew.js moves it; calm = it hurts nobody by itself
   if (o.flinch === false) q.flinch = false; if (o.kind) q.kind = o.kind; if (o.hops !== undefined) q.hops = o.hops;   // M2-FTR-VOLT: flinch false = damage only; kind = how it is drawn; M2-FTR-SLICK: hops = how often a 'bounce' one bounces
   projectiles.push(q); return q;
 }
@@ -155,8 +156,9 @@ function stepProjectiles() {   // M2-ENG-03a (exact name): gravity, move, age; r
   const bz = blastZone();
   projectiles.forEach(q => { if (!q.blast || q.life !== q.blast.at + 1) return; q.r = q.blast.r; q.vx = q.vy = q.g = 0; q.y -= 8; q.hit = []; q.clanks = false; emit('fx', 'ring', q.x, q.y, { dur: 16, color: '#ffcf5a', r: q.r + 14 }); emit('fx', 'puff', q.x, q.y, { dur: 22, r: q.r * 0.8 }); emit('sfx', 'boom'); emit('shake', 4);
     const p = players[q.owner]; if (p && p.stocks > 0 && !p.action && !(p.hitstun > 0) && Math.hypot(p.x - q.x, p.y + 20 - q.y) < q.r + 26) { p.vy = -11; p.onGround = false; p.fastFalling = false; } });   // M2-FTR-HOOK: it goes off; its owner is only lifted
+  stepCrew(simApi);   // M2-FTR-MORE: a moon, a kite, a shield on the floor ...
   projectiles.forEach(q => { if (q.grow) q.r = Math.min(q.most, q.r + q.grow); if (q.drag) { q.vx *= q.drag; q.vy *= q.drag; } if (q.sway) q.vy = q.sway * Math.cos(q.life * 0.16); if (q.back) flyBack(q); });
-  projectiles = projectiles.filter(q => { const py = q.y; q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life--; return q.life > 0 && q.x > bz.left && q.x < bz.right && q.y > bz.top && q.y < bz.bottom && ((q.blast && q.life <= q.blast.at) || projGround(q, py)); });
+  projectiles = projectiles.filter(q => { if (q.crew) return --q.life > 0; const py = q.y; q.vy += q.g; q.x += q.vx; q.y += q.vy; q.life--; return q.life > 0 && q.x > bz.left && q.x < bz.right && q.y > bz.top && q.y < bz.bottom && ((q.blast && q.life <= q.blast.at) || projGround(q, py)); });
 }
 function flyBack(q) {   // M2-FTR-SHROOM (exact name): his cap: slower and slower, then home, wherever he is by then; it hits on both ways, and on the way home towards him
   const B = q.back, o = players[q.owner]; if (q.life > B.at) { q.vx *= 0.955; q.vy *= 0.955; return; } if (q.life === B.at) { q.hit = []; q.dmg *= 0.8; } if (!o || o.stocks <= 0) { q.life = Math.min(q.life, 12); return; }
@@ -213,7 +215,7 @@ function projectileClanks() {   // M2-ENG-03c (exact name): two projectiles of d
 function projectileHits() {   // M2-ENG-03b (exact name): each projectile hits the first other player its circle touches, then is destroyed
   projectiles = projectiles.filter(q => {
     for (const op of players) {
-      if (q.cloud || (op.id === q.owner && !(q.any && q.age > 24)) || q.hit.includes(op.id) || op.stocks <= 0 || !mayHit(q.owner, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
+      if (q.cloud || q.calm || (op.id === q.owner && !(q.any && q.age > 24)) || q.hit.includes(op.id) || op.stocks <= 0 || !mayHit(q.owner, op) || isIntangible(op) || (op.action && op.action.type === 'grabbed')) continue;
       if (!circleHitsCapsule(q.x, q.y, q.r, hurtCapsule(op))) continue;
       if (q.reflectable && op.shielding && shieldLight(op) === 0 && op.shieldAge >= 1 && op.shieldAge <= POWERSHIELD_FRAMES) { q.owner = op.id; q.vx = -q.vx; q.dmg *= POWERSHIELD_REFLECT; op.powershieldT = 12; op.flash = 6; emit('powershield', op.id); return true; }   // M2-ENG-03c: powershield reflect (same condition as applyHit's), no shield damage
       if (q.item && ITEM_TYPES[q.item].blast) { itemBlast(q.x, q.y, q.owner, ITEM_TYPES[q.item]); return false; }
@@ -246,10 +248,4 @@ function drops(k) { return ITEM_WEIGHT[k] === undefined ? 1 : ITEM_WEIGHT[k]; } 
 function drawnItem(loot) {   // (exact name): the type of the next item, by weight, one draw of itemRng; loot = out of a container, so no container
   const K = Object.keys(ITEM_TYPES).filter(k => !loot || !ITEM_CONTAINERS.includes(k)), not = rules.without.split(','), W = K.map(k => not.includes(k) ? 0 : drops(k)), all = W.reduce((a, b) => a + b, 0); let d = itemRng() * all; if (!all) return null;   // M2-ITM-01: `without` = the kinds switched off
   for (let i = 0; i < K.length; i++) { d -= W[i]; if (d < 0) return K[i]; } return K[0];
-}
-function openItem(type, x, y, owner) {   // (exact name): a container opens: loot, a creature, or a bang; returns which
-  const K = ITEM_KINDS[type]; if (K.boom && itemRng() * K.boom < 1) { itemBlast(x, y, owner, ITEM_BOOM); return 'boom'; }
-  emit('fx', 'ring', x, y, { dur: 16, color: '#ffd23f', r: 46 }); emit('sfx', 'twinkle');
-  if (K.critters) { const c = spawnItem(K.critters[Math.floor(itemRng() * K.critters.length)], x, y - 6, true); if (c) { c.live = { owner }; c.age = 0; c.vy = -5; } return 'critter'; }
-  const n = K.all ? K.open : 1 + Math.floor(itemRng() * K.open); for (let i = 0; i < n; i++) { const kind = drawnItem(true), it = kind && spawnItem(kind, x + (i - (n - 1) / 2) * 18, y - 12, true); if (it) { it.vy = -5; it.vx = (i - (n - 1) / 2) * 1.7; } } return 'loot';
 }

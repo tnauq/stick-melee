@@ -11,7 +11,7 @@ export function onlineHtml() {
 export function onlineItems(asked) { return asked ? ['l-open', 'l-friend', 'l-code', 'l-hand', ...Array.from({ length: NET_ROWS }, (_, i) => 'l-' + i), 'l-numbers', 'l-back'] : ['l-yes', 'l-back']; }
 export function lobbyHtml(keys, names) {
   return screenHead('b-back', '<span id="b-head"></span>', '<span id="b-ping"></span>')
-    + `<div class="b-wait" id="b-wait"><h3 id="b-title"></h3><div id="b-code"></div><p id="b-text"></p><div id="b-mail"></div><div class="row s-wrap">${btn('b-share', 'Share', 'big')}${btn('b-copy', 'Copy')}${btn('b-paste', '', 'big')}</div></div>`
+    + `<div class="b-wait" id="b-wait"><h3 id="b-title"></h3><div id="b-code"></div><div id="b-scan"><canvas id="b-qr" width="10" height="10"></canvas><span>Or scan it with a phone</span></div><p id="b-text"></p><div id="b-mail"></div><div class="row s-wrap">${btn('b-share', 'Share', 'big')}${btn('b-copy', 'Copy')}${btn('b-paste', '', 'big')}</div></div>`
     + `<div class="b-room" id="b-room"><div class="j-vs b-vs">${[0, 1].map(i => `<div class="j-side" id="b-side${i}"><canvas id="b-d${i}" width="320" height="300"></canvas><b><span id="b-n${i}"></span><i id="b-s${i}"></i></b></div>`).join(`<div class="j-mid"><span id="b-who"></span><canvas id="b-pic" width="320" height="180"></canvas>${btn('b-stage', '')}${btn('b-rules', '')}${btn('b-best', '')}<p id="b-words"></p></div>`)}</div>`
     + `<div id="b-grid">${keys.map((k, i) => `<button id="b-f-${k}" aria-label="${names[i]}"><canvas id="b-i-${k}" width="150" height="112"></canvas></button>`).join('')}</div><div class="row s-foot">${btn('b-alt', '')}${btn('b-ready', '', 'big')}${btn('b-delay', '')}</div></div>`;
 }

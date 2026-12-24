@@ -206,6 +206,7 @@ function markMenuSel(off) {   // off: clear every highlight (no pad connected)
 const told = { item: '', screen: '' };
 function wordsOf(e) { const t = (e.getAttribute && e.getAttribute('aria-label')) || String(e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim(); return t + (e.classList.contains('cur') ? ', chosen' : ''); }
 function tellReader(t) { const e = document.getElementById('live'); if (e && t && e.textContent !== t) e.textContent = t; }   // (exact name)
+function many(id, n) { const e = $(id), v = n > 22 ? '2' : n > 11 ? '1' : ''; if (e && e.dataset && e.dataset.many !== v) e.dataset.many = v; }   // (exact name) M2-FTR-MORE: how small the cards of a list of fighters are
 function labelScreen() {   // (exact name) after every redraw of a screen
   const e = screen && document.getElementById(screen); if (!e || !e.querySelectorAll) return; const h = e.querySelector('h2'), name = h ? h.textContent.trim() : ''; if (name && e.getAttribute('aria-label') !== name) { e.setAttribute('role', 'region'); e.setAttribute('aria-label', name); }
   e.querySelectorAll('button.cur, button[aria-pressed]').forEach(b => { const v = String(b.classList.contains('cur')); if (b.getAttribute('aria-pressed') !== v) b.setAttribute('aria-pressed', v); }); if (told.screen !== screen + name) { told.screen = screen + name; if (!kbNav) tellReader(name); }

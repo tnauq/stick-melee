@@ -1,0 +1,38 @@
+import { kitOf } from './workshop.js';
+// Orbit (ROADMAP M2-FTR-MORE, owner decision 47: the astronaut). Little gravity of his own and a small moon that goes round him (MATES.moon, src/sim/crew-c.js) and hurts whoever it meets. The tank on his back lasts for a little more than a second of flying and fills up on the ground.
+export const KIT_ORBIT = kitOf({
+  name: 'Orbit', desc: 'An astronaut with a moon of his own and a tank of fuel', look: 'astro', looks: 'A round helmet with a golden window, a thick suit, a tank with two jets, a small moon', speed: 'Slow, floats, long arms', trait: 'orbit',
+  weight: 90, power: 0.97, walk: 3.8, dash: 6.6, initialDash: 8.4, full: -14.2, short: -9.4, dj: -12.2, jumpsquat: 5, airJumps: 1, wallJump: false, gravity: 0.43, maxFall: 8.8, fastFall: 13.2, airMax: 5.5, airAccel: 0.42, line: 4.1, head: 16, slideFriction: 0.93,
+  idle: '34 40 24 44 | 12 8 -12 8 | 0 2', air: '70 40 -50 40 | 30 40 -20 40 | 0 0',
+  taunt: [90, '@11 150 40 24 44 | 12 8 -12 8 | -4 2 > @21 150 0 24 44 | 12 8 -12 8 | -4 2 > @31 150 40 24 44 | 12 8 -12 8 | -4 2 > @41 150 0 24 44 | 12 8 -12 8 | -4 2 > @59 104 120 24 30 | 8 4 -8 4 | 0 0 > @79 104 120 24 30 | 8 4 -8 4 | 0 0'],
+  victory: [[116, '@16 104 124 10 20 | 8 4 -8 4 | 0 0 > @116 104 124 10 20 | 8 4 -8 4 | 0 0'], [116, '@20 110 20 -110 20 | 40 50 -30 60 | 14 -10 > @50 140 20 -80 20 | 20 60 -50 40 | -12 -18 > @80 110 20 -110 20 | 40 50 -30 60 | 14 -10'], [110, '@18 170 6 -20 40 | 14 6 -14 6 | -6 0 > @60 170 6 -20 40 | 14 6 -14 6 | -6 0']],
+  alts: [['Orange suit', '#ff9a4a', '#33160a', '#ffffff'], ['Black and gold', '#4a4c60', '#0a0a14', '#ffcf5a'], ['Lichen', '#8fc27a', '#12280c', '#fff3c0'], ['Red planet', '#a83a34', '#300c06', '#9ad0ff'], ['Second-hand', '#d8d2c0', '#26221a', '#ff5a5f']],
+  names: 'Slow, slower, slowest / Long arm / Hello, Houston / Regolith / Drift / Big push / Lift-off / Touchdown / Tumble / Reaching / Reverse thrust / Head over heels / Landing leg / Sends the moon / Thrusters / Jets / Eclipse',
+  say: ['the moon leaves on a long loop and comes back', 'both jets sideways; costs a quarter of the tank', 'flies as long as B is held and there is fuel; it fills up on the ground', 'the moon close and fast around him: it hits, and sends shots back'],
+  throws: { fthrow: [7, 54, 62, 42], bthrow: [7, 54, 62, 42], uthrow: [7, 64, 72, 90], dthrow: [6, 66, 28, 80] },
+  cpu: { near: 88, hop: 0.03, like: { ftilt: 1.6, dtilt: 1.1, fsmash: 0.7 }, likeAir: { fair: 1.8, bair: 1.5, uair: 1.4, nair: 1.2 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'uthrow', hp: [90, 999] }], b: [{ s: 'n', p: 0.04, at: [120, 320], y: [-70, 70], face: true }, { s: 's', p: 0.022, at: [100, 260], room: 240, face: true }, { s: 'd', p: 0.02, at: [0, 80] }, { s: 'd', p: 0.08, at: [0, 700], foe: 'shot' }] },
+  jabEnd: 'jab3',
+  moves: {
+    jab: ['30 100 24 44 | 12 8 -12 8 | -2 2 > 92 0 10 50 | 16 8 -14 8 | 6 2 # hand 2 0 14, body 20 -18 11', 3, 3, 8, 4, 8, 40, 361],
+    jab2: ['60 40 30 100 | 12 8 -12 8 | 2 2 > 20 50 94 0 | 18 8 -16 8 | 10 2 # body 44 -20 15, body 22 -18 12', 4, 3, 8, 4, 10, 44, 361],
+    jab3: ['20 60 20 60 | 14 20 -14 20 | -10 5 > 96 0 92 0 | 20 6 -20 6 | 12 2 # hand 2 0 17, body 26 -16 14', 5, 4, 16, 6, 32, 76, 46],
+    ftilt: ['-10 90 40 60 | 12 8 -18 8 | -10 2 > 92 0 -30 40 | 34 10 -30 6 | 14 4 # hand 4 0 17, hand -20 0 13', 6, 4, 13, 10, 14, 94, 361],
+    utilt: ['50 60 30 44 | 16 20 -12 20 | 4 5 > 172 0 20 44 | 10 6 -10 6 | -8 0 # hand 0 -4 18, body 6 -46 15', 5, 7, 12, 9.5, 34, 94, 88],
+    dtilt: ['40 40 -20 40 | 60 100 -4 60 | 0 18 > 50 40 -40 40 | 86 2 -10 74 | -14 22 # foot 4 0 14, body 26 32 13', 4, 4, 11, 8, 28, 60, 74],
+    dashatk: ['60 60 50 60 | 30 40 -20 30 | 14 2 > 100 0 90 0 | 20 30 -30 20 | 60 2 # hand 0 0 17, body 24 -6 20', 6, 12, 16, 9, 38, 64, 52],
+    fsmash: ['-50 80 50 80 | 8 8 -26 10 | -20 4 > 94 0 -60 30 | 44 14 -40 4 | 22 8 # hand 4 0 20 !18/32/100/361, hand -22 0 15, body 24 -18 14 !13', 13, 4, 21, 16, 28, 96, 361, { chargeFrame: 5 }],
+    usmash: ['20 40 20 40 | 40 80 0 70 | 4 18 > 176 0 174 0 | 6 4 -6 4 | 0 -6 # body 0 -56 23, hand 0 0 17', 8, 7, 18, 15, 36, 94, 90, { chargeFrame: 4 }],
+    dsmash: ['60 40 -60 40 | 60 110 40 110 | 0 14 > 110 0 -110 0 | 20 20 -20 20 | 0 4 # body 0 34 26, foot 14 0 15, foot2 -14 0 15', 8, 7, 18, 14, 40, 82, 34, { chargeFrame: 4 }],
+    nair: ['90 20 -90 20 | 40 70 -10 60 | 0 0 > 104 0 -104 0 | 40 20 -40 20 | 0 0 # body 0 -6 27, hand 0 0 14, foot 0 0 13', 4, 23, 11, 10.5, 22, 80, 361, { spin: 1, landingLag: 9, autocancel: 25 }],
+    fair: ['150 50 40 50 | 24 40 -14 36 | -12 0 > 78 0 40 50 | 28 30 -24 30 | 16 0 # hand 4 0 19, hand -20 0 14, body 26 -18 14', 8, 7, 14, 13.5, 22, 88, 361, { landingLag: 10, autocancel: 23 }],
+    bair: ['60 40 50 40 | 40 110 30 110 | 14 0 > 70 20 60 20 | -88 0 -80 6 | 22 0 # foot 0 0 18, foot2 0 0 16, body -24 2 15', 6, 6, 15, 13, 22, 90, 361, { landingLag: 11, autocancel: 23 }],
+    uair: ['50 40 40 40 | 40 80 20 80 | -4 0 > 60 20 -60 20 | 160 6 110 20 | -34 0 # foot 0 0 18, body 4 -46 16', 6, 9, 14, 11, 28, 90, 86, { landingLag: 10, autocancel: 24 }],
+    dair: ['120 20 -120 20 | 80 130 60 130 | 0 0 > 130 0 -130 0 | 6 0 -6 0 | 0 0 # foot 0 4 18 !13/24/84/275, foot2 0 4 16, body 0 22 14', 9, 11, 16, 11, 24, 78, 282, { landingLag: 16, autocancel: 33 }],
+    nspecial: ['-20 80 40 60 | 12 8 -16 8 | -10 3 > 96 0 20 50 | 24 10 -22 8 | 12 3 #', 12, 3, 17, 0, 0, 0, 0, { special: 'sendmoon', heavy: false, landingLag: 10 }],
+    sspecial: ['30 60 20 60 | 30 50 0 50 | 14 6 > 110 0 100 0 | -10 20 -30 20 | 64 0 # hand 0 0 17, body 26 -4 21', 9, 14, 17, 9, 36, 70, 46, { special: 'thrust', heavy: false, helpless: false, selfVel: 13.4, fuel: 26, landingLag: 14 }],
+    uspecial: ['30 60 -30 60 | 40 80 20 80 | 0 12 > 40 30 -40 30 | 12 16 -12 20 | 0 0 # body 0 44 20 @5-14 !4/40/50/66', 4, 70, 10, 4, 40, 50, 66, { special: 'jet', heavy: false, burn: 1.3, climb: 5.4, landingLag: 12 }],
+    dspecial: ['60 60 -60 60 | 20 40 -20 40 | 0 6 > 120 0 -120 0 | 14 14 -14 14 | 0 0 # body 0 -16 58 @7-24, body 0 -16 62 @26-28 !6/48/76/50', 6, 22, 14, 1.4, 20, 0, 70, { special: 'eclipse', heavy: false, helpless: false, rehit: [11, 15, 19, 26], landingLag: 10 }],
+  },
+});
+KIT_ORBIT.moves.dspecial.hitboxes.push({ joint: 'body', dx: 0, dy: -16, r: 60, noHit: true, reflect: 1.1 });
+
