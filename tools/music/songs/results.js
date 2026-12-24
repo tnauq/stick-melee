@@ -2,7 +2,7 @@
 'use strict';
 const D = require('../band/dsp.js'), O = require('../band/orchestra.js'), { makeDesk, renderParts, once } = require('../band/desk.js'), { check, lineOf, timeOf } = require('../band/score.js'), { SR, TAU, hz, rng, arr, onto } = D, KIT = O.KIT;
 const BPM = 128, S16 = 15 / BPM, BARS = { start: 2, bar: 16, vibes: 16 };
-const desk = makeDesk({ bpm: BPM, level: { kick: 0.55, drums: 1.9, gtr: 1.55, bass: 0.6, flute: 0.5, vibes: 0.74, strings: 0.4, brass: 0.5, cym: 0.8, hall: 1.3, echo: 1, far: 1 }, rest: 0.15, soft: { drums: 0, bass: 0.2 }, duck: 0.25, hold: 1.6, kick: function felt() { let p = 0; const x = D.make(0.26, t => { p += TAU * (52 + 50 * Math.exp(-t / 0.018)) / SR; return Math.sin(p) * Math.exp(-t / 0.09); }); onto(x, D.click(0.012, 1200, 0.7, 5), 0.25); return D.fade(D.norm(x), 0.0004, 0.03); },
+const desk = makeDesk({ bpm: BPM, level: { kick: 0.55, drums: 1.9, gtr: 1.55, bass: 0.6, flute: 0.45, vibes: 0.74, strings: 0.4, brass: 0.5, cym: 0.8, hall: 1.3, echo: 1, far: 1 }, rest: 0.15, soft: { drums: 0, bass: 0.2 }, duck: 0.25, hold: 1.6, kick: function felt() { let p = 0; const x = D.make(0.26, t => { p += TAU * (52 + 50 * Math.exp(-t / 0.018)) / SR; return Math.sin(p) * Math.exp(-t / 0.09); }); onto(x, D.click(0.012, 1200, 0.7, 5), 0.25); return D.fade(D.norm(x), 0.0004, 0.03); },
   under: { gtr: ['flute', 0.15] }, echo: { steps: 3, fb: 0.25, hi: 4000 }, hall: { time: 2.1, size: 0.9, damp: 5200, low: 240, pre: 0.02 }, fx: { gtr: b => { b.forEach(c => { D.bell(c, 5200, 0.45, -6); D.bell(c, 240, 0.8, 1.5); }); }, brass: b => { b.forEach(c => D.bell(c, 5200, 0.5, -3)); }, drums: b => O.roomed(b, { time: 0.5, size: 0.3, wet: 0.35, press: 0.4 }) } });
 const at = timeOf(S16), line = lineOf(S16);
 

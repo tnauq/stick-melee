@@ -3,7 +3,7 @@
 'use strict';
 const D = require('../band/dsp.js'), O = require('../band/orchestra.js'), { makeDesk, renderParts, once } = require('../band/desk.js'), { check, lineOf, timeOf } = require('../band/score.js'), { SR, TAU, rng, onto } = D, KIT = O.KIT;
 const BPM = 106, S16 = 15 / BPM, SW = 0.14, BARS = { start: 4, theme: 16, song: 16, back: 8, walk: 4, show: 16, out: 4, rush: 2 };
-const desk = makeDesk({ bpm: BPM, level: { kick: 0.72, drums: 1.55, perc: 0.62, bass: 0.72, clav: 1.05, gtr: 1.9, brass: 0.42, low: 0.4, lead: 0.8, organ: 0.62, pad: 0.6, crowd: 0.7, cym: 1.6, hall: 1.2, echo: 1.2, far: 1 }, rest: 0.2, soft: { drums: 0, bass: 0.3, brass: 0.05, pad: 0.4, organ: 0.2 }, duck: 0.4, hold: 1.6, kick: KIT.kick,
+const desk = makeDesk({ bpm: BPM, level: { kick: 0.72, drums: 1.55, perc: 0.62, bass: 0.72, clav: 1.05, gtr: 1.9, brass: 0.42, low: 0.4, lead: 0.72, organ: 0.62, pad: 0.6, crowd: 0.7, cym: 1.6, hall: 1.2, echo: 1.2, far: 1 }, rest: 0.2, soft: { drums: 0, bass: 0.3, brass: 0.05, pad: 0.4, organ: 0.2 }, duck: 0.4, hold: 1.6, kick: KIT.kick,
   under: { clav: ['brass', 0.25], organ: ['brass', 0.2] }, echo: { steps: 3, fb: 0.32, hi: 4200 }, hall: { time: 1.9, size: 0.9, damp: 5200, low: 240, pre: 0.02 }, fx: { bass: b => { b.forEach(c => D.bell(c, 82, 0.8, 2.5)); }, brass: b => { b.forEach(c => D.bell(c, 5200, 0.5, -4)); }, drums: b => O.roomed(b, { time: 0.55, size: 0.36, wet: 0.42, press: 0.8 }), perc: b => O.roomed(b, { time: 0.6, size: 0.4, wet: 0.35, press: 0.3 }) } });
 const at0 = timeOf(S16), at = (bar, s) => at0(bar, s) + (Math.floor(s + 0.01) % 2 ? SW * S16 : 0), line = lineOf(S16);
 

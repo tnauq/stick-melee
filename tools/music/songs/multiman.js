@@ -3,7 +3,7 @@
 'use strict';
 const D = require('../band/dsp.js'), O = require('../band/orchestra.js'), { makeDesk, renderParts, once } = require('../band/desk.js'), { check, lineOf, timeOf } = require('../band/score.js'), { SR, TAU, hz, rng, arr, onto } = D, KIT = O.KIT;
 const BPM = 130, S16 = 15 / BPM, BARS = { start: 4, parade: 16, canto: 16, call: 8, climb: 4, carnival: 16, sun: 16, out: 4, rush: 2 };
-const desk = makeDesk({ bpm: BPM, level: { kick: 0.8, surdo: 1.32, snare: 0.88, small: 0.46, iron: 0.6, shake: 0.75, cuica: 0.66, gtr: 1.2, bass: 0.5, brass: 0.5, low: 0.52, street: 1.12, fx: 0.9, cym: 1.05, hall: 1.3, echo: 1, far: 1 }, rest: 0.12, soft: { surdo: 0, snare: 0, small: 0, shake: 0 }, duck: 0.25, hold: 1.6, kick: KIT.kick,
+const desk = makeDesk({ bpm: BPM, level: { kick: 0.8, surdo: 1.32, snare: 0.88, small: 0.46, iron: 0.6, shake: 0.75, cuica: 0.66, gtr: 1.2, bass: 0.5, brass: 0.5, low: 0.52, street: 1.12, fx: 0.72, cym: 1.05, hall: 1.3, echo: 1, far: 1 }, rest: 0.12, soft: { surdo: 0, snare: 0, small: 0, shake: 0 }, duck: 0.25, hold: 1.6, kick: KIT.kick,
   under: { gtr: ['street', 0.2], cuica: ['brass', 0.3] }, echo: { steps: 3, fb: 0.25, hi: 4200 }, hall: { time: 2.1, size: 1.2, damp: 4800, low: 260, pre: 0.03 }, fx: { brass: b => { b.forEach(c => D.bell(c, 5200, 0.5, -3)); }, surdo: b => O.roomed(b, { time: 0.8, size: 0.6, wet: 0.35, press: 0.6 }), snare: b => O.roomed(b, { time: 0.7, size: 0.5, wet: 0.4, press: 0.8 }), small: b => O.roomed(b, { time: 0.6, size: 0.5, wet: 0.35, press: 0.4 }) } });
 const at0 = timeOf(S16), line = lineOf(S16);
 const SWAY = [0, -0.02, -0.14, -0.05], at = (bar, s) => at0(bar, s) + SWAY[Math.floor(s + 0.01) % 4] * S16;   // a samba leans forward: the third sixteenth of every beat is early
