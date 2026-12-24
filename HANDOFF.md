@@ -50,7 +50,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - The automation's [READY] items were not touched, nor were the scheduled tasks or the reviewers' instructions. Pushes to main went out only between the automation's runs (about :40 to :10 of the hour).
 - M3-ENG-01 was started before its dependency M2-ENG-01 was closed.
 - `node tools/target-clear.js` proves that every Target Test course can be cleared (`--search <fighter>` finds a new clear). It is not part of the suite on purpose: a change to movement must not turn the loop red. Run it after such a change.
-- `node tools/browser-check.js` walks every screen and every kind of solo mode at six screen sizes (about 5 minutes); it is not part of `check.sh`.
+- `node tools/browser-check.js` walks every screen and every kind of solo mode at seven screen sizes, plays online between three pages, and compares the outfits (up to half an hour on two cores); it is not part of `check.sh`. `node tools/perf.js` wants the machine for itself.
 - Records of events hang on their number: append new events, never reorder them.
 
 ## Questions for the owner
