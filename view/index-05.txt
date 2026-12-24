@@ -143,7 +143,7 @@ function projGround(q, py) {   // M2-ENG-03d (exact name): stage contact after t
   if (q.ground === 'pass') return true;   // M2-FTR-SHROOM: goes through everything
   for (const s of platforms) {
     if (q.x + q.r <= s.x || q.x - q.r >= s.x + s.w) continue;
-    const sy = surfaceY(s, q.x), above = py + q.r <= sy + 0.01 && q.y + q.r > sy;   // crossed the top surface this update (M2-STG-08d: +0.01 tolerance for slope carry)
+    if (holed(s, q.x)) continue; const sy = surfaceY(s, q.x), above = py + q.r <= sy + 0.01 && q.y + q.r > sy;   // crossed the top surface this update (M2-STG-08d: +0.01 tolerance for slope carry)
     if (s.soft) { if (!above || q.ground === 'destroy') continue; }   // soft platforms catch only 'stop' / 'bounce', from above
     else if (!above) { if (q.y + q.r > s.y && q.y - q.r < s.y + s.depth) { if (q.ground !== 'slide') return false; q.slide = -q.slide; q.vx = -q.vx; q.x += q.vx * 2; } continue; }   // M2-ITM-10: a sliding item bounces off a wall   // the main body's side or underside
     if (q.ground === 'destroy') return false;

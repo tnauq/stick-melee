@@ -206,6 +206,7 @@ function stepAction(p) {
 // M2-ENG-01v: LAND_CANCEL_SPEED lives in src/data/const.js
 function endHitstun(p) { p.hitstun = 0; p.tumble = false; }   // M1-ENG-02e: the hit family's exit (exact name)
 function onLand(p, was) {
+  hardLanding(currentStage, p, was.vy, livingApi);
   p.djRise = false;
   p.ledgeInvUsed = false;
   if (p.action && /grabbed|hold|pummel|throw|ledge/.test(p.action.type)) return;

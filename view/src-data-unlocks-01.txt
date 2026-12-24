@@ -21,6 +21,8 @@ export const UNLOCKS = [
   { id: 'page', kind: 'stage', name: 'The Blank Page', hint: 'Win "Crowded page" in Adventure', any: [['adv', 'c4', 1]] },
   { id: 'mainframe', kind: 'stage', name: 'Mainframe', hint: 'Shut CPU down in Adventure', any: [['adv', 'c6', 1]] },
   { id: 'isles', kind: 'stage', name: 'Floating Isles', hint: 'Win "Adrift" in Adventure', any: [['adv', 'b8', 1]] },
+  ...[['windows', 'Window Cleaners', 'd1', 'Scaffolding'], ['bamboo', 'Bamboo', 'd2', 'Bend, don\'t break'], ['pinball', 'Pinball', 'd3', 'Extra ball'], ['lift', 'Lift 13', 'd4', 'Between floors'], ['dragon', 'Dragonback', 'd5', 'Riding lesson'], ['ships', 'Two Ships', 'd6', 'Broadside']]
+    .map(([id, name, at, fight]) => ({ id, kind: 'stage', name, hint: `Win "${fight}" on the loose leaves of Adventure`, any: [['adv', at, 1]] })),
   { id: 'forest', kind: 'stage', name: 'Secret Forest', hint: 'It is not on any map. Adventure+ comes close', any: [['advp', 'x3', 1]] },
   { id: 'paper', kind: 'hat', name: 'Paper hat', hint: 'Win "The big eraser" in Adventure', any: [['adv', 'a6', 1]] },
   { id: 'party', kind: 'hat', name: 'Party hat', hint: 'Play 5 matches', any: [['played', 'all', 5]] },

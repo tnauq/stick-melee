@@ -216,7 +216,7 @@ function loop(now) {   // M4-REL-03: a fault ends the match, not the game
 }
 function loopStep(now) {
   const t0 = performance.now();   // M3-ART-04b: work time of this frame
-  if (screen === 'stages') stagePic('g-i-', STAGE_KEYS); else if (screen === 'series') stagePic('sr-i-', SERIES_STAGES); else if (screen === 'tracks') { stagePic('z-i-', openStages()); roomNow(); } else if (screen === 'lobby') lobbyFrame();
+  if (screen === 'stages' ? stagePic('g-i-', STAGE_KEYS) : screen === 'series' ? stagePic('sr-i-', SERIES_STAGES) : screen === 'tracks' && stagePic('z-i-', openStages())) scenery.busy = 2; if (screen === 'tracks') roomNow(); else if (screen === 'lobby') lobbyFrame();   // busy: a frame that has drawn a stage's picture, and the one after it, say nothing about how fast the game runs
   pollPadButtons();
   if (!lastTime) lastTime = now;
   let delta = now - lastTime;
@@ -234,9 +234,9 @@ function loopStep(now) {
     if (countdown === 0 && matchState === 'playing' && !goShown) { goShown = true; }
   }
   if (steps === MAX_STEPS_PER_FRAME) accumulator = 0;
-  scenery.scale = sceneryScale(scenery.q, scenery.shown || scenery.scale === 0 ? delta : 0);
+  const calm = !(scenery.busy > 0); if (!calm) scenery.busy--; scenery.scale = sceneryScale(scenery.q, calm && (scenery.shown || scenery.scale === 0) ? delta : 0);
   render();
-  qualityTick(performance.now() - t0); MUSIC.rest();   // M3-ART-04b
+  if (calm) qualityTick(performance.now() - t0); MUSIC.rest();   // M3-ART-04b
 }
 requestAnimationFrame(loop);
 
