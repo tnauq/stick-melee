@@ -23,9 +23,9 @@ const DRAW = {   // one drawing per hazard: (c, q = what actAt says, F = its sha
   cannon(c, q, [l, t, r, b], o, m) { const d = q.A.hit.dir; if (q.t < 0) { alDot(c, m.x + (d > 0 ? -40 : 430), m.y - 40, 5 + (q.t % 12 + 12) % 12 * 0.4, '#ffb03a', o.ink, 3); return; } alDot(c, (l + r) / 2, (t + b) / 2, 24, '#2c2f42', o.ink, 5); alDot(c, l + 17, t + 16, 6, '#8a90b0'); },
 };
 const drawingOf = id => DRAW[id.replace(/\d+$/, '')];
-export function drawGround(c, P, sky) {   // (exact name) the flat stage itself: boxes and slopes, with the gaps in the main stage cut out; sky = the colour behind it
+export function drawGround(c, P, sky, [solid, soft, body] = ['#3a3a4a', '#5a5a6a', '#26262f']) {   // (exact name) the flat stage itself: boxes and slopes, with the gaps in the main stage cut out; sky = the colour behind it
   P.forEach(q => {
-    if (q.ink || q.gone) return; const s = (q.slope || 0) * q.w, top = q.main ? '#3a3a4a' : '#5a5a6a'; if (q.depth) alShape(c, [[q.x, q.y + q.h], [q.x + q.w, q.y + s + q.h], [q.x + q.w, Math.max(q.y + q.depth, q.y + s + q.h)], [q.x, Math.max(q.y + q.depth, q.y + q.h)]], '#26262f');
+    if (q.ink || q.gone) return; const s = (q.slope || 0) * q.w, top = q.main ? solid : soft; if (q.depth) alShape(c, [[q.x, q.y + q.h], [q.x + q.w, q.y + s + q.h], [q.x + q.w, Math.max(q.y + q.depth, q.y + s + q.h)], [q.x, Math.max(q.y + q.depth, q.y + q.h)]], body);
     if (s) alShape(c, [[q.x, q.y], [q.x + q.w, q.y + s], [q.x + q.w, q.y + s + q.h], [q.x, q.y + q.h]], top); else { c.fillStyle = top; c.fillRect(q.x, q.y, q.w, q.h); }
   });
   const m = P[0]; if (m && m.holes) m.holes.forEach(([a, b]) => { c.fillStyle = sky; c.fillRect(a, m.y - 1, b - a, (m.depth || 40) + 2); });

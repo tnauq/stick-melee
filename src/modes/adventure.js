@@ -8,7 +8,7 @@ import { WOOD_MODE } from './wood.js';
 //   hide = nobody sees it before it opens; boss = CPU at this level, or 'wood' = Shroom (src/modes/wood.js), who = whose picture stands there then; or
 //   the options of `event` (src/modes/events.js), foes and mates with the levels of the first round, stocks = yours, par = what the third star asks for (seconds; 'survive': per cent taken at most; 'points': points ahead).
 const advFoe = (f, lv, o) => Object.assign({ f, lv }, o), advThin = (f, lv) => advFoe(f, lv, { wire: true, thin: true }), ADV_AIR = ['nair', 'fair', 'bair', 'uair', 'dair'];
-export const ADV_PAGES = ['The Margin', 'The Middle', 'The Last Page'];
+export const ADV_PAGES = ['The Margin', 'The Middle', 'Loose Leaves', 'The Last Page'], ADV_LETTERS = 'abdc';   // ADV_LETTERS = which places are on which page (their id begins with it)
 export const ADVENTURE = [
   { id: 'a1', at: [11, 66], name: 'First line', words: 'Stick was here before you', stage: 'battlefield', foes: [advFoe('stick', 1)], par: 40 },
   { id: 'a2', from: ['a1'], at: [30, 34], name: 'Paper plane', words: 'Puff does not come down by itself', stage: 'dreamfields', foes: [advFoe('puff', 2)], par: 45 },
@@ -28,6 +28,12 @@ export const ADVENTURE = [
   { id: 'b8', from: ['b5', 'b6'], at: [91, 80], name: 'Adrift', words: 'The ground leaves every twenty seconds. Be on the next piece', stage: 'isles', foes: [advFoe('zip', 5)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
   { id: 'b9', from: ['b2'], at: [11, 84], name: 'Point taken', words: 'A pole as long as he is, and he wants you close', stage: 'battlefield', foes: [advFoe('lancer', 5)], stocks: 3, foeStocks: 2, par: 90 },
   { id: 'b10', from: ['b5'], at: [50, 90], name: 'Cut from one sheet', words: 'Two of them, and they count as one. Mind the scissors', stage: 'fountain', foes: [advFoe('twins', 6)], stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'd1', from: ['a6'], at: [13, 58], name: 'Scaffolding', words: 'Two gondolas on one rope. The heavier one goes down, and he is heavier', stage: 'windows', foes: [advFoe('ogre', 4)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'd2', from: ['d1'], at: [33, 26], name: 'Bend, don\'t break', words: 'Two with blades in the reeds', stage: 'bamboo', foes: [advFoe('blade', 4), advFoe('lancer', 4)], hazards: true, stocks: 3, par: 70 },
+  { id: 'd3', from: ['d1'], at: [36, 84], name: 'Extra ball', words: 'The most points in a minute. Watch the bulbs', stage: 'pinball', foes: [advFoe('zip', 4), advFoe('volt', 4), advFoe('stick', 4)], hazards: true, goal: 'points', time: 60, par: 3 },
+  { id: 'd4', from: ['d2', 'd3'], at: [56, 52], name: 'Between floors', words: 'Nobody gets out before the doors open: last 75 seconds', stage: 'lift', foes: [advFoe('brick', 5), advFoe('golem', 5)], hazards: true, goal: 'survive', time: 75, stocks: 2, par: 90 },
+  { id: 'd5', from: ['d4'], at: [78, 20], name: 'Riding lesson', words: 'The ground leans left, the ground leans right', stage: 'dragon', foes: [advFoe('lancer', 6)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'd6', from: ['d4'], at: [84, 74], name: 'Broadside', words: 'Hook has brought a ship, a friend and something with arms', stage: 'ships', foes: [advFoe('hook', 5), advFoe('mimic', 5)], hazards: true, stocks: 3, par: 100 },
   { id: 'c1', from: ['b6'], at: [11, 62], name: 'Red ink', words: 'The lava rises: last a minute against two', stage: 'lavatemple', foes: [advFoe('brick', 4), advFoe('puff', 4)], hazards: true, lava: 1.5, goal: 'survive', time: 60, stocks: 2, par: 70 },
   { id: 'c2', from: ['c1'], at: [30, 26], name: 'Special delivery', words: 'Ogre has the train to himself', stage: 'traintop', foes: [advFoe('ogre', 7)], stocks: 3, foeStocks: 2, par: 90 },
   { id: 'c3', from: ['c1'], at: [38, 80], name: 'Bold print', words: 'Everybody starts at 120 %', stage: 'fd', foes: [advFoe('zip', 7), advFoe('stick', 7)], hp: 120, foeHp: 120, stocks: 3, par: 40 },
@@ -42,7 +48,7 @@ export const ADVENTURE = [
 ];
 export const ADV_LAST = 'c6';
 export function advPlace(id) { return ADVENTURE.find(q => q.id === id) || null; }
-export function advPage(q) { return Math.min(2, 'abcx'.indexOf(q.id[0])); }   // x = the hidden places, all on the last page
+export function advPage(q) { return q.id[0] === 'x' ? ADV_PAGES.length - 1 : ADV_LETTERS.indexOf(q.id[0]); }   // x = the hidden places, all on the last page
 export function advMap(plus, done) { return ADVENTURE.filter(q => (plus || !q.plus) && (!q.hide || (!!done && advOpen(q, done, plus)))); }   // the places there are, as far as anybody knows
 export function advOpen(q, done, plus) { return (plus || !q.plus) && (!q.from || q.from.some(k => done[k])); }   // done = saveData.adv or .advp: { place: { s (stars: 1 won, 2 no stock lost, 4 par), t (best time, in updates) } }
 export function advStars(done, plus) { return advMap(plus, done).reduce((a, q) => { const s = (done[q.id] || {}).s || 0; return a + (s & 1) + (s >> 1 & 1) + (s >> 2 & 1); }, 0); }
