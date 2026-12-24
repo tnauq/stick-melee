@@ -12719,3 +12719,8 @@ if (failures) process.exitCode = 1;
     for (const f of ['README.md', 'PATCHNOTES.md', 'PRIVACY.md', 'release/itch.md', 'app/manifest.webmanifest']) { const p = path.join(root, f); if (!fs.existsSync(p)) { o.bad.push(f + ' is missing'); continue; } fs.readFileSync(p, 'utf8').split('\n').filter(l => !/not affiliated/i.test(l)).forEach(l => note(f, l)); } return o; });
   check('M4-LEGAL-01: no text of the game, its README, patch notes, privacy page, shop page or manifest names Smash, Nintendo, their characters or stages, except the lines that say the game has nothing to do with them', !!R && R.files > 60 && !R.bad.length, JSON.stringify(R && R.bad.slice(0, 8)));
 }
+{
+  // every name in the page is there once: two things with the same id, and only the first one is ever found (the map's places e1 and e2 and two of the opponents' pictures were such a pair)
+  const R = tryVal(() => { const g = boot(1280, 720, { noStart: true }), all = html.replace(/<script\b[^>]*>[\s\S]*<\/script>/, ' ') + ['setup', 'stages', 'rules', 'itemlist', 'solo', 'events', 'tour', 'adv', 'settings', 'records', 'credits', 'crash', 'privacy', 'help', 'gallery', 'tracks', 'online', 'lobby', 'letters', 'tags', 'learn', 'teach', 'replays', 'cinema', 'cup', 'series', 'photo', 'pause', 'unlocks'].map(k => (g.el(k).innerHTML || '')).join(' '), n = {}; for (const m of all.matchAll(/\sid="([^"]+)"/g)) n[m[1]] = (n[m[1]] || 0) + 1; return { n: Object.keys(n).length, twice: Object.keys(n).filter(k => n[k] > 1) }; });
+  check('M3-UI-01: every id in the page and in the screens it makes is there once', !!R && R.n > 900 && !R.twice.length, JSON.stringify(R));
+}
