@@ -3437,7 +3437,7 @@ function cpuThink(c, t) {
   const tLow = t.stocks > 0 && !t.onGround && !t.ledge && t.y > stage.y && (t.x < stage.x || t.x > stage.x + stage.w);   // M1-CPU-06a: the target is recovering below the stage top, beside the stage
   if (!tLow) M.hogGo = null; else if (M.hogGo == null) M.hogGo = !dummy && cpuEnabled && cpuLevelNum() >= 6 && cpuRand(c) < CPU_HOG[cpuLevelNum() - 1];   // one hog dice per recovery
   if (c.ledge || c.onGround) M.hogT = 0;
-  if (!(c.action && c.action.type === 'hold')) { M.dtGo = null; M.th = undefined; } if (!(c.action && /^(hold|pummel)$/.test(c.action.type))) M.wob = null; if (!c.action && t.hitstun === 0) M.dtF = 0;   // M1-CPU-07b: one dice per grab; the follow-up ends when the target leaves hitstun
+  if (!(c.action && c.action.type === 'hold')) { M.dtGo = null; M.th = 0; } if (!(c.action && /^(hold|pummel)$/.test(c.action.type))) M.wob = null; if (!c.action && t.hitstun === 0) M.dtF = 0;   // M1-CPU-07b: one dice per grab; the follow-up ends when the target leaves hitstun
   if (dummy && !(cpuOffstage && training.recover !== 'none')) {   // M1-CPU-10e: a training dummy offstage recovers when the Recover option is set
     const mode = training.cpuMode;   // 'stand' = blank input
         if (mode === 'shield') {   // M1-CPU-10c: hold shield; the first update after a shieldstun does the OoS option once
@@ -3511,7 +3511,7 @@ function cpuThink(c, t) {
     if (M.wob && near2 && t.hp < 125 && a.type === 'hold') { if (a.t === 6 || a.t > 9) inp.attackPressed = a.t === 6 || a.t % 6 === 0; }
     else if (a.type === 'hold' && M.dtGo == null) M.dtGo = !dummy && !CH && cpuLevelNum() >= 9 && t.hp >= DTC_LO && t.hp <= ((DTC_RANGE[c.fighter] || {})[t.fighter] || DTC_HI) && cpuRand(c) < CPU_DTCOMBO[cpuLevelNum() - 1];   // M1-CPU-07b M1-CPU-07c: per-fighter range
     if (a.type === 'hold' && M.dtGo) { if (a.t >= 6) { cpuStick(inp, 0, 1); M.dtF = 1; } }   // down-throw (stick down); dtF: follow up once free
-    else if (a.type === 'hold' && M.th === undefined) { const T = c.s.cpu && c.s.cpu.thr && !dummy ? c.s.cpu.thr.find(q => cpuLevelNum() >= (q.lv || 9) && t.hp >= q.hp[0] && t.hp <= q.hp[1] && (!q.fast || t.s.maxFall >= 16)) : null; M.th = T && cpuRand(c) < 0.75 ? T.t : null; }
+    else if (a.type === 'hold' && !M.th && M.th !== null) { const T = c.s.cpu && c.s.cpu.thr && !dummy ? c.s.cpu.thr.find(q => cpuLevelNum() >= (q.lv || 9) && t.hp >= q.hp[0] && t.hp <= q.hp[1] && (!q.fast || t.s.maxFall >= 16)) : null; M.th = T && cpuRand(c) < 0.75 ? T.t : null; }
     else if (a.type === 'hold' && M.th) { if (a.t >= 6) { cpuStick(inp, M.th === 'fthrow' ? c.facing : M.th === 'bthrow' ? -c.facing : 0, M.th === 'uthrow' ? -1 : M.th === 'dthrow' ? 1 : 0); M.th = null; } }   // M2-CPU: the kit's throw for this percent
     else if (a.type === 'hold' && a.t > 15 + Math.floor(cpuRand(c) * 25)) { const k = Math.floor(cpuRand(c) * 4); if (k === 0) cpuStick(inp, c.facing, 0); else if (k === 1) cpuStick(inp, -c.facing, 0); else if (k === 2) cpuStick(inp, 0, -1); else cpuStick(inp, 0, 1); }
     if (a.type === 'grabbed' && cpuRand(c) < 0.25) inp.attackPressed = true; if (CH && a.type === 'throw' && a.kind === 'dthrow') M.chase = 70;

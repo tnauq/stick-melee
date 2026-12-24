@@ -1,5 +1,5 @@
 import { kitOf } from './workshop.js';
-// Orbit (ROADMAP M2-FTR-MORE, owner decision 47: the astronaut). Little gravity of his own and a small moon that goes round him (MATES.moon, src/sim/crew-c.js) and hurts whoever it meets. The tank on his back lasts for about a second and a half of flying and fills up on the ground.
+// Orbit (ROADMAP M2-FTR-MORE, owner decision 47: the astronaut). Little gravity of his own and a small moon that goes round him (MATES.moon, src/sim/crew-c.js) and hurts whoever it meets. The tank on his back lasts for a little more than a second of flying and fills up on the ground.
 export const KIT_ORBIT = kitOf({
   name: 'Orbit', desc: 'An astronaut with a moon of his own and a tank of fuel', look: 'astro', looks: 'A round helmet with a golden window, a thick suit, a tank with two jets, a small moon', speed: 'Slow, floats, long arms', trait: 'orbit',
   weight: 90, power: 0.97, walk: 3.8, dash: 6.6, initialDash: 8.4, full: -14.2, short: -9.4, dj: -12.2, jumpsquat: 5, airJumps: 1, wallJump: false, gravity: 0.43, maxFall: 8.8, fastFall: 13.2, airMax: 5.5, airAccel: 0.42, line: 4.1, head: 16, slideFriction: 0.93,
@@ -10,7 +10,7 @@ export const KIT_ORBIT = kitOf({
   names: 'Slow, slower, slowest / Long arm / Hello, Houston / Regolith / Drift / Big push / Lift-off / Touchdown / Tumble / Reaching / Reverse thrust / Head over heels / Landing leg / Sends the moon / Thrusters / Jets / Eclipse',
   say: ['the moon leaves on a long loop and comes back', 'both jets sideways; costs a quarter of the tank', 'flies as long as B is held and there is fuel; it fills up on the ground', 'the moon close and fast around him: it hits, and sends shots back'],
   throws: { fthrow: [7, 54, 62, 42], bthrow: [7, 54, 62, 42], uthrow: [7, 64, 72, 90], dthrow: [6, 66, 28, 80] },
-  cpu: { near: 88, hop: 0.03, like: { ftilt: 1.6, dtilt: 1.1, fsmash: 0.7 }, likeAir: { fair: 1.8, bair: 1.5, uair: 1.4, nair: 1.2 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'uthrow', hp: [90, 999] }], b: [{ s: 'n', p: 0.022, at: [120, 320], y: [-70, 70], face: true }, { s: 's', p: 0.01, at: [100, 260], room: 240, face: true }, { s: 'd', p: 0.012, at: [0, 80] }, { s: 'd', p: 0.08, at: [0, 700], foe: 'shot' }] },
+  cpu: { near: 88, hop: 0.03, like: { ftilt: 1.6, dtilt: 1.1, fsmash: 0.7 }, likeAir: { fair: 1.8, bair: 1.5, uair: 1.4, nair: 1.2 }, thr: [{ t: 'dthrow', hp: [0, 80] }, { t: 'uthrow', hp: [90, 999] }], b: [{ s: 'n', p: 0.04, at: [120, 320], y: [-70, 70], face: true }, { s: 's', p: 0.022, at: [100, 260], room: 240, face: true }, { s: 'd', p: 0.02, at: [0, 80] }, { s: 'd', p: 0.08, at: [0, 700], foe: 'shot' }] },
   jabEnd: 'jab3',
   moves: {
     jab: ['30 100 24 44 | 12 8 -12 8 | -2 2 > 92 0 10 50 | 16 8 -14 8 | 6 2 # hand 2 0 14, body 20 -18 11', 4, 3, 8, 4, 8, 40, 361],
@@ -30,7 +30,7 @@ export const KIT_ORBIT = kitOf({
     dair: ['120 20 -120 20 | 80 130 60 130 | 0 0 > 130 0 -130 0 | 6 0 -6 0 | 0 0 # foot 0 4 18 !13/24/84/275, foot2 0 4 16, body 0 22 14', 10, 9, 18, 11, 24, 78, 282, { landingLag: 17, autocancel: 35 }],
     nspecial: ['-20 80 40 60 | 12 8 -16 8 | -10 3 > 96 0 20 50 | 24 10 -22 8 | 12 3 #', 12, 3, 17, 0, 0, 0, 0, { special: 'sendmoon', heavy: false, landingLag: 10 }],
     sspecial: ['30 60 20 60 | 30 50 0 50 | 14 6 > 110 0 100 0 | -10 20 -30 20 | 64 0 # hand 0 0 17, body 26 -4 21', 9, 14, 17, 9, 36, 70, 46, { special: 'thrust', heavy: false, helpless: false, selfVel: 13.4, fuel: 26, landingLag: 14 }],
-    uspecial: ['30 60 -30 60 | 40 80 20 80 | 0 12 > 40 30 -40 30 | 12 16 -12 20 | 0 0 # body 0 44 20 @5-14 !4/40/50/66', 4, 70, 10, 4, 40, 50, 66, { special: 'jet', heavy: false, burn: 1.05, climb: 6.4, landingLag: 12 }],
+    uspecial: ['30 60 -30 60 | 40 80 20 80 | 0 12 > 40 30 -40 30 | 12 16 -12 20 | 0 0 # body 0 44 20 @5-14 !4/40/50/66', 4, 70, 10, 4, 40, 50, 66, { special: 'jet', heavy: false, burn: 1.3, climb: 5.4, landingLag: 12 }],
     dspecial: ['60 60 -60 60 | 20 40 -20 40 | 0 6 > 120 0 -120 0 | 14 14 -14 14 | 0 0 # body 0 -16 58 @7-24, body 0 -16 62 @26-28 !6/48/76/50', 6, 22, 14, 1.4, 20, 0, 70, { special: 'eclipse', heavy: false, helpless: false, rehit: [11, 15, 19, 26], landingLag: 10 }],
   },
 });

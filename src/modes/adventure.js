@@ -8,7 +8,7 @@ import { WOOD_MODE } from './wood.js';
 //   hide = nobody sees it before it opens; boss = CPU at this level, or 'wood' = Shroom (src/modes/wood.js), who = whose picture stands there then; or
 //   the options of `event` (src/modes/events.js), foes and mates with the levels of the first round, stocks = yours, par = what the third star asks for (seconds; 'survive': per cent taken at most; 'points': points ahead).
 const advFoe = (f, lv, o) => Object.assign({ f, lv }, o), advThin = (f, lv) => advFoe(f, lv, { wire: true, thin: true }), ADV_AIR = ['nair', 'fair', 'bair', 'uair', 'dair'];
-export const ADV_PAGES = ['The Margin', 'The Middle', 'Loose Leaves', 'The Last Page'], ADV_LETTERS = 'abdc';   // ADV_LETTERS = which places are on which page (their id begins with it)
+export const ADV_PAGES = ['The Margin', 'The Middle', 'Loose Leaves', 'The Fold-out', 'The Sticker Sheet', 'The Last Page'], ADV_LETTERS = 'abdefc';   // ADV_LETTERS = which places are on which page (their id begins with it)
 export const ADVENTURE = [
   { id: 'a1', at: [11, 66], name: 'First line', words: 'Stick was here before you', stage: 'battlefield', foes: [advFoe('stick', 1)], par: 40 },
   { id: 'a2', from: ['a1'], at: [30, 34], name: 'Paper plane', words: 'Puff does not come down by itself', stage: 'dreamfields', foes: [advFoe('puff', 2)], par: 45 },
@@ -34,6 +34,24 @@ export const ADVENTURE = [
   { id: 'd4', from: ['d2', 'd3'], at: [56, 52], name: 'Between floors', words: 'Nobody gets out before the doors open: last 75 seconds', stage: 'lift', foes: [advFoe('brick', 5), advFoe('golem', 5)], hazards: true, goal: 'survive', time: 75, stocks: 2, par: 90 },
   { id: 'd5', from: ['d4'], at: [78, 20], name: 'Riding lesson', words: 'The ground leans left, the ground leans right', stage: 'dragon', foes: [advFoe('lancer', 6)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
   { id: 'd6', from: ['d4'], at: [84, 74], name: 'Broadside', words: 'Hook has brought a ship, a friend and something with arms', stage: 'ships', foes: [advFoe('hook', 5), advFoe('mimic', 5)], hazards: true, stocks: 3, par: 100 },
+  { id: 'e1', from: ['b1'], at: [11, 52], name: 'Toy trouble', words: 'Somebody was packed away with his spring wound up', stage: 'toybox', foes: [advFoe('boing', 4)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'e2', from: ['e1'], at: [30, 22], name: 'Checkmate', words: 'He carries a tower, and he puts it where you wanted to be', stage: 'chess', foes: [advFoe('rook', 4)], hazards: true, stocks: 3, foeStocks: 2, par: 95 },
+  { id: 'e3', from: ['e1'], at: [31, 81], name: 'After hours', words: 'The floor is wet. There is a sign', stage: 'bonehall', foes: [advFoe('mop', 4)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'e4', from: ['e2', 'e3'], at: [49, 51], name: 'It is not melting', words: 'Every roll makes him bigger, and he starts big', stage: 'aurora', foes: [advFoe('snowball', 5, { giant: true })], hazards: true, stocks: 3, par: 60 },
+  { id: 'e5', from: ['e2'], at: [52, 13], name: 'Outside the lines', words: 'What he draws, you can stand on. So can he', stage: 'halfpipe', foes: [advFoe('doodle', 5)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'e6', from: ['e4', 'e5'], at: [69, 35], name: 'Swarm', words: 'There is one of her. There are a great many of them', stage: 'hothouse', foes: [advFoe('hive', 5)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'e7', from: ['e4'], at: [67, 80], name: 'The ring is small', words: 'He starts at nothing, you at 60 %. That is his idea of fair', stage: 'sushi', foes: [advFoe('rikishi', 5)], hp: 60, hazards: true, stocks: 3, foeStocks: 2, par: 95 },
+  { id: 'e8', from: ['e6'], at: [89, 18], name: 'Silent film', words: 'His arms are as long as the scene needs them', stage: 'theatre', foes: [advFoe('hose', 6)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'e9', from: ['e6', 'e7'], at: [89, 63], name: 'Holding on', words: 'Everything hangs on something. She on a kite', stage: 'balloons', foes: [advFoe('gust', 6)], hazards: true, stocks: 3, foeStocks: 2, par: 95 },
+  { id: 'f1', from: ['b4'], at: [11, 42], name: 'Fuse box', words: 'He counts to three, and he has never been wrong', stage: 'launchpad', foes: [advFoe('dyno', 5)], hazards: true, stocks: 3, foeStocks: 2, par: 95 },
+  { id: 'f2', from: ['f1'], at: [29, 76], name: 'Tea time', words: 'An old lady, an umbrella, a cloud of her own', stage: 'lighthouse', foes: [advFoe('brolly', 5)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'f3', from: ['f1'], at: [32, 17], name: 'Under pressure', words: 'If you cannot see him, jump', stage: 'hightide', foes: [advFoe('burrow', 5)], hazards: true, stocks: 3, foeStocks: 2, par: 95 },
+  { id: 'f4', from: ['f2', 'f3'], at: [50, 47], name: 'No strings attached', words: 'There are five of them, and they can be cut', stage: 'clocktower', foes: [advFoe('strings', 6)], hazards: true, stocks: 3, foeStocks: 2, par: 95 },
+  { id: 'f5', from: ['f2'], at: [53, 85], name: 'Ten out of ten', words: 'First the hand, then the ribbon, and the end of it last', stage: 'ferris', foes: [advFoe('ribbon', 6)], hazards: true, stocks: 3, foeStocks: 2, par: 90 },
+  { id: 'f6', from: ['f3', 'f4'], at: [70, 19], name: 'Too many cooks', words: 'Two of them in one kitchen. What falls down, you may eat', stage: 'market', foes: [advFoe('flambe', 5), advFoe('brick', 4)], hazards: true, stocks: 3, par: 100 },
+  { id: 'f7', from: ['f4', 'f5'], at: [73, 65], name: 'One small step', words: 'He has brought a moon', stage: 'orrery', foes: [advFoe('orbit', 6)], hazards: true, stocks: 3, foeStocks: 2, par: 95 },
+  { id: 'f8', from: ['f6', 'f7'], at: [90, 37], name: 'Opposites', words: 'After the first blow you are one end of something', stage: 'transformer', foes: [advFoe('magnus', 7)], hazards: true, stocks: 3, foeStocks: 2, par: 95 },
+  { id: 'f9', from: ['f8'], at: [90, 83], name: 'Group picture', words: 'Everybody hold still. Nobody will', stage: 'storyheights', foes: [advFoe('ribbon', 5), advFoe('rook', 5), advFoe('hive', 5)], stocks: 4, par: 90 },
   { id: 'c1', from: ['b6'], at: [11, 62], name: 'Red ink', words: 'The lava rises: last a minute against two', stage: 'lavatemple', foes: [advFoe('brick', 4), advFoe('puff', 4)], hazards: true, lava: 1.5, goal: 'survive', time: 60, stocks: 2, par: 70 },
   { id: 'c2', from: ['c1'], at: [30, 26], name: 'Special delivery', words: 'Ogre has the train to himself', stage: 'traintop', foes: [advFoe('ogre', 7)], stocks: 3, foeStocks: 2, par: 90 },
   { id: 'c3', from: ['c1'], at: [38, 80], name: 'Bold print', words: 'Everybody starts at 120 %', stage: 'fd', foes: [advFoe('zip', 7), advFoe('stick', 7)], hp: 120, foeHp: 120, stocks: 3, par: 40 },

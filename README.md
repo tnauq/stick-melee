@@ -1,72 +1,25 @@
 # Stick Melee
 
-Low-TTK side-view platform fighter mashup:
-- **Stick Arena** stick-figure graphics
-- **Super Smash Bros. Melee** controls & Battlefield stage layout
-- Self-contained HTML5 canvas game
-- Fully playable on mobile with on-screen joystick + buttons
+A fast platform fighter for the browser. Thirty-four fighters in thick ink, thirty-six stages with scenes and music of their own, on a phone, a keyboard or a pad: alone, on one screen, or online. Free, no adverts, no accounts, nothing to install.
 
-## Play
+**[Play it](https://tnauq.github.io/stick-melee/)**
 
-**Live:** [https://tnauq.github.io/stick-melee/](https://tnauq.github.io/stick-melee/) (enable GitHub Pages first — see below)
+Nobody has a life bar. Every hit adds to your percentage, the higher it is the further you fly, and whoever flies out of the picture has lost a stock. Matches are short: a clean hit at 90 % is usually the last one.
 
-Or open `index.html` locally in any browser.
+- [Your first minute](#your-first-minute)
+- [Controls](#controls)
+- [Playing alone](#playing-alone)
+- [Playing with others](#playing-with-others): one screen, tournaments, online
+- [Fighters](#fighters), [stages](#stages), [items](#items)
+- [Your phone, your settings, your data](#your-phone-your-settings-your-data)
+- [Who made this](#who-made-this)
 
-### Classic
-**Solo > Classic** is a run of eleven stages on one set of stocks, on five difficulties: single fights, a team fight, a giant, ten outlines, one of metal, and at the end CPU, the floating mechanical head who has been playing all of them. The run is saved between the stages; a continue costs half of the points.
+## Your first minute
+Press **FIGHT!** That is a whole match against the computer, with the fighter, the opponent, the level and the stage you see on the right of the menu; tap any of them to change it. Two buttons are enough for a start: **A** hits, **B** does something special, and the direction you hold decides which hit and which special it is. **Up + B** brings you back when you have been knocked off the stage.
 
-### Adventure
-**Solo > Adventure** is a map of twenty-six fights on the pages of a sketchbook, each with a twist of its own and three stars to win. What you win is kept, and it opens new places, fighters, stages and hats. Beat the last page and **Adventure+** opens: the same map, harder, with something hidden on it.
+**Learn** in the main menu has fourteen short lessons, from the first jump to wavedashes. **Training** has a dummy that stands, jumps, shields, recovers, or repeats what you show it. In a match the pause menu has **Help**: your controls and what your fighter's specials do.
 
-### Unlocks
-**Records > Unlocks** shows what there is to play for: hats, stages, fighters, and a few who hide well. **Settings > App and saves** opens everything at once.
-
-### On your phone, like an app
-Android: menu of the browser > **Install app**, or **Settings > App and saves > Install the game**. iPhone and iPad: open the game in Safari, **Share > Add to Home Screen**. Started from there it fills the whole screen, and it plays without a network once it has been opened with one. In the browser, the corner of the main menu switches to full screen (Android and computers).
-
-### Tournaments
-**Sets of games:** in the set-up of a match between two, and online, "Best of 3" or "Best of 5" lets both strike stages by turns before the first game; after each game the winner bans one and the loser picks the next.
-
-**Tournament** in the main menu: 3 to 32 entrants, people and CPUs in any mix, single or double elimination, best of 1, 3 or 5. Tap an entrant to change the fighter, the level or the name, or to turn a CPU into a person; people take turns at the same screen. Matches between CPUs can be watched or skipped (they are played out behind the bracket, not rolled with dice). The bracket is still there after closing the page.
-
-### Replays
-The game remembers your last 10 matches; **Save replay** on the results screen (or **Save** under **Replays**) keeps one for good. Watch them under **Replays** in the main menu, send them to somebody with **Share**, open what you were sent with **Open a file**.
-While one plays: Space or A pauses, left / right wind 10 seconds, up / down change the speed, comma and full stop go one frame back and on, I shows everybody's inputs, H the hitboxes, C frees the camera (drag, pinch or mouse wheel; WASD, plus and minus; the C-stick and the triggers), Esc or B leaves.
-
-### The stages
-There are 36, each with a scene and music of its own. Twenty-three of them move, and some of them bite (**Rules > Hazards** turns off what can hurt; every hazard shows a sign a second and a half before it comes).
-
-| Stage | What happens there |
-|---|---|
-| Window Cleaners | Two gondolas on one rope: the heavier side goes down |
-| Halfpipe | A bowl with real curves, and a coping to hang on |
-| Belt Sushi | Plates go by; one with two people on it does not hold for long |
-| Aurora | Ice: the second hard landing in one place breaks it |
-| High Tide | The sea comes up over the pier, and one swims |
-| Bone Hall | A skeleton's ribs are the platforms; its skull lifts whoever stands on it |
-| Transformer | Sparks along one of three lines. A dotted line says which |
-| Bamboo | Stalks that bend under your weight |
-| Lighthouse | Waves over the deck, from the left or the right |
-| Ferris Wheel | Gondolas go round, and in a good wind they swing |
-| Dragonback | The ground is alive and banks |
-| Lift 13 | A lift: nobody gets out while the doors are shut |
-| Night Market | Awnings throw you up, a scooter comes through |
-| Toy Box | Blocks fall and stay as ground until the train takes them |
-| Launch Pad | A countdown, then fire under both ends of the pad |
-| Stage Fright | A trapdoor in the spotlight, sets that go up with you |
-| Pinball | Bumpers, and two flippers that fire when the bulbs have run out |
-| Hothouse | Two plants snap at whoever lands beside them |
-| Checkmate | A rook that crosses the board, and stands in the way until its next move |
-| Orrery | Planets for platforms, and a moment when they stand in line |
-| Clock Tower | Wheels that carry you, a hand that sweeps the floor, a bell that pushes everybody away |
-| Balloon Regatta | Three baskets that rise and sink, and a flock of birds |
-| Two Ships | Two decks on one swell, a cannonball between them, and something with arms that takes the plank |
-
-### Stages in 3D
-Every stage has its own animated 3D scene, written in plain WebGL2 (no library, no image files), and the camera follows the fight. A fighter who leaves the picture shows up in a bubble at the screen's edge.
-Under **Settings > Picture**, **Stage: 3D / Flat** and **Camera: Follow / Fixed** switch both off. The scenery lowers its own resolution, then turns itself off, if frames get slow; browsers without WebGL2 get the flat stage. None of it affects the match.
-
-### Controls (Super Smash Bros. Melee layout)
+## Controls
 Tap a button for the **light** version. Hold it for the **heavy** version: on the ground, keep holding to **charge** up to 60 frames (a white or pink orb grows in your hand, and a twinkle means full charge; it auto-fires at full), then release to fire. In the air, the heavy fires as soon as the hold is long enough.
 
 | | Keyboard | Phone |
@@ -79,7 +32,6 @@ Tap a button for the **light** version. Hold it for the **heavy** version: on th
 | Grab (Z) | Z | Shield + A |
 | Crouch / fast-fall / drop through platform | S or ↓ | Stick down |
 | Restart after a match | R or Enter | Tap the screen |
-| Debug pose viewer | P | - |
 | Taunt (not in training) | T, or D-pad up on a pad | - |
 | Outfit (main menu) | the Outfit buttons, or X / Y on a pad | tap Outfit |
 
@@ -114,11 +66,40 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 - When you're launched into tumble, press shield within 20 frames before landing to **tech** (hold a direction to tech-roll). Miss it and you're knocked down, then you get up.
 - Ledge: you're intangible on your first grab per airtime, and only one player can hang on each ledge. Toward the stage = get up, shield = roll up, A/B = get-up attack, up = ledge jump, away/down = drop.
 
-**Knockback** uses Melee's formula (damage, percent and per-move growth). Forward smash from center KOs at about 90% (75% fully charged), up smash at about 145%. DI with the stick when hit.
+**Knockback** grows with the damage, with the percent and with each move's own growth. Forward smash from center KOs at about 90% (75% fully charged), up smash at about 145%. DI with the stick when hit.
 
-**More Melee techniques:** shield drop (shield + down on a floating platform), crouch cancel (crouching takes 2/3 knockback, and weak hits can't lift you), SDI (flick the stick while frozen in a hit to nudge yourself), jab resets (weak hits on a knocked-down player force a getup with no invincibility).
+**More techniques:** shield drop (shield + down on a floating platform), crouch cancel (crouching takes 2/3 knockback, and weak hits can't lift you), SDI (flick the stick while frozen in a hit to nudge yourself), jab resets (weak hits on a knocked-down player force a getup with no invincibility).
 
-### Fighters
+## Playing alone
+**Adventure** is a map of fifty fights on the pages of a sketchbook, each with a twist of its own and three stars to win. What you win is kept, and it opens new places, fighters, stages and hats. Beat the last page and **Adventure+** opens: the same map, harder, with something hidden on it.
+
+**Classic** is a run of eleven stages on one set of stocks, on five difficulties: single fights, a team fight, a giant, ten outlines, one of metal, and at the end CPU, the floating mechanical head who has been playing all of them. The run is saved between the stages; a continue costs half of the points.
+
+| Mode | What to do |
+|---|---|
+| Target Test | Break ten targets as fast as you can, on a course built for each fighter. Falling ends the run |
+| Home-Run Contest | Ten seconds behind a barrier to soften up the straw dummy, then one launch. A bat lies ready; the distance counts to where the dummy lands |
+| Events | 15 set pieces with a goal of their own (only aerials count, break three shields, keep an ally alive ...). Five at a time; the next five open when those are done |
+| Multi-Man | Outlines of the fighters come at you, three at a time, and fly far. Ten, a hundred, 3 or 15 minutes, endless, or Cruel, where they hit hard and hardly move |
+
+**Records > Unlocks** shows what there is to play for. **Settings > App and saves** opens everything at once: nobody has to earn anything.
+
+The computer has nine levels and a tenth for those who want to lose. It never reads your buttons: what differs is how fast it reacts, how well it recovers and how much it knows.
+
+## Playing with others
+**On one screen:** up to four people and computers in any mix, with teams, handicaps, and name tags that remember everybody's controls. Rules, stage hazards and items can be set one by one. **Best of 3** or **Best of 5** lets two players strike stages by turns before the first game; after each game the winner bans one and the loser picks the next.
+
+**Tournament:** 3 to 32 entrants, people and computers, single or double elimination. Matches between computers can be watched or skipped. The bracket is still there after the page was closed.
+
+**Online:** two players. Press **Online**, then **Go online**, and you see the open games; join one, or open your own. For a friend, make a private game and send its five-letter code, or the link, which leads straight into it.
+- The match runs directly between your two devices. There is no server of ours in between, nothing to pay for and nothing that can be switched off. Free public relays only help two players find each other.
+- Your buttons answer at once and the other side is guessed for a moment (rollback). Up to about 100 ms of ping feels close to playing in one room.
+- Two networks that let nobody in from outside, mostly mobile ones, cannot meet. The game says so when that happens; one of you in a Wi-Fi network usually helps.
+- If none of the relays answers, two messages sent by hand (chat, mail) connect you all the same: **Online > By hand**.
+
+**Replays:** the game remembers your last ten matches and keeps the ones you save. They can be wound back and forth, watched frame by frame with a free camera, and sent to somebody as a small file.
+
+## Fighters
 <!-- generated: fighters (node tools/move-list.js), do not edit by hand -->
 | Fighter | Weight | Speed | Power | Look |
 | --- | --- | --- | --- | --- |
@@ -136,6 +117,23 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 | Hook | 104 | Slow, floats down | 1.02x | A round brass helmet with a window, lead boots, a hook on a chain |
 | Mimic | 72 (easy to launch) | Slow, floats, 5 air jumps | 0.98x | A treasure chest on two short legs, eyes and teeth under the lid |
 | Twins | 88 | Medium, slides, slow in the air | 0.9x | Two paper dolls with half a pair of scissors each |
+| Boing | 80 (easy to launch) | Quick, jumps very high | 0.95x | A coil spring for a body, boxing gloves, boots with thick soles |
+| Rook | 112 (hard to launch) | Slow; without the shield quick | 1.04x | A great helm, and a tower shield bigger than himself |
+| Mop | 98 | Average, long reach | 1x | Overalls, a peaked cap, a bucket with three lines, a big bunch of keys |
+| Snowball | 94 | Small: fast. Big: slow | 1x | Three balls of snow, twigs for arms, a carrot, a bucket for a hat |
+| Doodle | 76 (easy to launch) | Quick and light | 0.92x | A wobbly outline, a paper hat, a marker as tall as himself |
+| Hive | 90 | Slow, floats down | 0.96x | A wide hat with a veil, thick gloves, a smoker; the swarm over his shoulder |
+| Rikishi | 126 (hard to launch) | Very slow, falls like a stone | 1.12x | A topknot, a belt, a great deal of everything |
+| Hose | 86 | Quick, a little floaty | 0.98x | A fire hydrant with eyes like slices of pie, limbs of black hose, work gloves |
+| Gust | 70 (easy to launch) | Quick, very light, floats | 0.9x | A windbreaker with a hood, plaits that fly, a red kite with a long tail |
+| Dyno | 106 | Average, sturdy | 1.04x | A helmet with a lamp, a beard, braces, a pickaxe |
+| Brolly | 82 | Walks briskly, falls slowly | 0.96x | A bun, a hat with a flower, a long coat, a handbag, the umbrella |
+| Burrow | 98 | Slow on the ground, quick below it | 1.02x | A pink nose, tiny glasses, a hard hat, claws like shovels |
+| Strings | 84 | Light on his feet, hangs in the air | 0.97x | Wooden joints, a painted smile, a ruff, strings up to a cross that floats over him |
+| Ribbon | 73 (easy to launch) | Quick, jumps high, light | 0.93x | A tight bun, a leotard with a sash, slippers, six feet of ribbon |
+| Flambé | 107 | Broad, hits hard, not quick | 1.06x | A tall white hat, a moustache, an apron, a heavy black pan |
+| Orbit | 90 | Slow, floats, long arms | 0.97x | A round helmet with a golden window, a thick suit, a tank with two jets, a small moon |
+| Magnus | 111 (hard to launch) | Heavy, slow to start | 1.03x | A horseshoe magnet for a head, two poles, heavy boots, a belt of loose screws |
 
 **Specials**
 
@@ -155,11 +153,59 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 | Hook | **Hook toss**: hold to wind it up, let go to throw it; shield or jump keeps it for later | **Chain lash**: a whip that ends in a pull towards him | **Spin climb**: round and round and up; grabs the ledge from far away | **Anchor**: goes off after a second or on contact; in the air it lifts him a little, and so does the blast |
 | Mimic | **Swallow**: breathes people in; then down swallows them and their neutral B is yours, A or B spits them out | **Skeleton key**: a key as long as he is wide: once and hard on the ground, round and round in the air | **Treasure fall**: up, then down with the lid first; coins run off to both sides where it lands | **Shut**: shuts the lid: hits up to 25 % do not matter; from the air it drops like a safe |
 | Twins | **Paper plane**: glides along the floor, from the air in a shallow dive; both of them throw one | **Round dance**: round and round to the side, B again climbs a little; together they get twice as far | **Unfold**: he throws her up, a paper chain unfolds, she pulls him after her; alone it is a hop | **Paste**: a splash of glue: whoever it hits is stuck for a moment |
+| Boing | **Glove on a spring**: shoots out and comes back | **Hopalong**: three hops, each higher and harder; people are floors too | **Sky spring**: straight up; on the way down his boots bounce on heads | **Wind up**: hold: three steps of tension; let go to fly in the direction of the stick |
+| Rook | **Hurl**: the shield slides, lies there, and anybody can kick it; without it: a lunge | **Sled**: rides the shield; without it: a dash with the sword in front | **Hoist**: up behind the shield; without it: a turning leap | **Plant**: holds the shield up, then a bash; without it: whistles, and the shield comes home |
+| Mop | **Mop up**: swallows shots into the bucket; held, the pump fills it line by line | **Slosh**: pours the bucket out: the fuller, the harder | **Mop copter**: turns around the mop and up | **Wet floor**: puts up the sign; whoever runs past it slips |
+| Snowball | **Heads up**: throws his head; B again and the rest of him goes after it | **Pack snow**: rolls and grows; hold for longer | **Geyser**: the smaller he is, the higher | **Shake off**: bursts and goes down one size |
+| Doodle | **Stroke**: hold and draw: solid ground for four seconds, the stick bends it | **Scribble**: a scribble that carries people along | **Sketchy jump**: jumps off a line drawn under his own feet | **Wet ink**: his line goes up under whoever stands on it; without one: a blot |
+| Hive | **Send the swarm**: the swarm goes where the stick points and stings; B again: it makes a fist; held: it comes home | **Honey pot**: a jar that breaks into a puddle; people wade through it | **Airlift**: the swarm lifts him, in any direction, if it is near | **Smoker**: a puff of smoke; the swarm comes home at once |
+| Rikishi | **A hundred hands**: palm after palm; the last one sends off | **First charge**: grabs, runs with whoever it is, and shoves | **Great leap**: very high, and down on everybody | **Stamp**: who is under the foot goes into the ground; everybody else hops |
+| Hose | **Reach**: the arm goes where the stick points while B is held; holds on to ledges | **Wheel legs**: his legs become a wheel | **Upstretch**: both arms shoot up and pull him after them, or up to a ledge | **Accordion**: folds flat while held, then pops up |
+| Gust | **Steer**: held, the kite goes where the stick points, and hits when it is fast | **Breeze**: everybody between her hand, the kite and the ground drifts away | **Up the string**: up to the kite, then down slowly under it | **Thunderstorm**: lightning into the kite and down the whole string |
+| Dyno | **Short fuse**: held: a longer fuse, a bigger bang; whoever hits it, it is theirs | **Pick and hop**: a leap behind the pickaxe that bites into ledges | **Blast off**: one stick right under his boots | **Plunger**: everything of his goes off now; or lays one down |
+| Brolly | **Little cloud**: a rain cloud looks for somebody and stays over them | **Thrust and open**: a lunge, and at the end of it the umbrella opens | **Parasol**: floats down under it; down or A closes it and she comes down point first | **Open up**: stops her in the air; what comes from the front bounces off |
+| Burrow | **Clod**: straight ahead, bigger when held | **Drill rush**: claws first, turning, up or down with the stick | **Shaft**: the same thing upwards | **Dig**: runs under the floor and comes up with a bang; leaves a molehill that trips people |
+| Strings | **Dangling fist**: one hand let down on a long string and swung from below to over his head | **Pendulum**: the cross swings and he with it, feet first | **Hoisted**: somebody pulls him straight up; with his strings cut it is only a hop | **Drops himself**: falls in a heap; whoever hits the heap has the strings around him |
+| Ribbon | **Travelling wave**: a wave leaves the ribbon and goes on by itself, slowly, up and down | **Cartwheel past**: a cartwheel over whatever is in front; nothing holds her while she is upside down | **Corkscrew**: winds the ribbon around herself and up | **Round and round**: shots are sent back, whoever is near is drawn in and let go at the last turn |
+| Flambé | **Toss**: a pancake goes up; under it with the pan and it is hotter, four times; on the floor it heals whoever eats it | **Order up**: serves what is in the pan, as hot as it is; with an empty pan, the pan | **High flame**: the pan at the floor and the gas turned up | **Pepper mill**: a cloud that makes everybody sneeze who stays in it |
+| Orbit | **Sends the moon**: the moon leaves on a long loop and comes back | **Thrusters**: both jets sideways; costs a quarter of the tank | **Jets**: flies as long as B is held and there is fuel; it fills up on the ground | **Eclipse**: the moon close and fast around him: it hits, and sends shots back |
+| Magnus | **Scrap**: a nut, a gear or a spring; it bends towards whoever carries a charge | **Along the field**: to whoever carries the other sign, away from whoever carries the same | **Maglev**: pushes off from the ground; the nearer it is, the higher | **Turns the poles**: plus is minus: whom he pulled he now pushes, with a jolt |
 <!-- generated: end -->
 
 Every move of every fighter, with damage and frames: [MOVES.md](MOVES.md).
 
-### Items
+## Stages
+There are 36, each with a scene and music of its own. Twenty-three of them move, and some of them bite: **Rules > Hazards** turns off what can hurt, and every hazard shows a sign a second and a half before it comes.
+
+| Stage | What happens there |
+|---|---|
+| Window Cleaners | Two gondolas on one rope: the heavier side goes down |
+| Halfpipe | A bowl with real curves, and a coping to hang on |
+| Belt Sushi | Plates go by; one with two people on it does not hold for long |
+| Aurora | Ice: the second hard landing in one place breaks it |
+| High Tide | The sea comes up over the pier, and one swims |
+| Bone Hall | A skeleton's ribs are the platforms; its skull lifts whoever stands on it |
+| Transformer | Sparks along one of three lines. A dotted line says which |
+| Bamboo | Stalks that bend under your weight |
+| Lighthouse | Waves over the deck, from the left or the right |
+| Ferris Wheel | Gondolas go round, and in a good wind they swing |
+| Dragonback | The ground is alive and banks |
+| Lift 13 | A lift: nobody gets out while the doors are shut |
+| Night Market | Awnings throw you up, a scooter comes through |
+| Toy Box | Blocks fall and stay as ground until the train takes them |
+| Launch Pad | A countdown, then fire under both ends of the pad |
+| Stage Fright | A trapdoor in the spotlight, sets that go up with you |
+| Pinball | Bumpers, and two flippers that fire when the bulbs have run out |
+| Hothouse | Two plants snap at whoever lands beside them |
+| Checkmate | A rook that crosses the board, and stands in the way until its next move |
+| Orrery | Planets for platforms, and a moment when they stand in line |
+| Clock Tower | Wheels that carry you, a hand that sweeps the floor, a bell that pushes everybody away |
+| Balloon Regatta | Three baskets that rise and sink, and a flock of birds |
+| Two Ships | Two decks on one swell, a cannonball between them, and something with arms that takes the plank |
+
+The scenes are drawn live, without image files. If frames get slow, the scenery lowers its own resolution and at last turns itself off; **Settings > Picture** does the same by hand. None of it affects the match.
+
+## Items
 Off by default: **Items** (Settings > Quick match, or the rules of a versus match) sets how often they fall. There are 34 kinds, and the rules of a match say which of them may come. Stand beside one and press A to pick it up, press A again to throw it (with a direction; flick for a hard throw). Food, the heart, the mixtape, the cups and the hot potato work as soon as you walk into them. Whatever stays in your hand (bat, neon tube, fan, frying pan, umbrella, slingshot, marker, camera, magnet, rocket, megaphone, bubble tea) is used with A and thrown with Z (S + A on a phone).
 
 | Item | What it does |
@@ -195,41 +241,16 @@ Off by default: **Items** (Settings > Quick match, or the rules of a versus matc
 | Trampoline | Unfolds where it lands and sends everybody up who comes down on it, for 8 seconds |
 | Frying pan | Slow, heavy, rings like a bell, sends shots back |
 
-### Menus and settings
-**FIGHT!** starts the match you see on the right in one tap: your fighter, the CPU's fighter and level and the stage under them (the last one is Random) can be changed right there and are remembered. Everything else is a room of its own: Versus, Solo, Training, Records, Settings, Credits. Arrow keys, pads, mouse and fingers all work. Matches start with a 3-2-1 countdown. Pause with Esc or the II button.
+## Your phone, your settings, your data
+**Like an app:** on Android, menu of the browser > **Install app**; on iPhone and iPad, open the page in Safari, **Share > Add to Home Screen**. It then fills the whole screen and plays without a network once it has been opened with one.
 
-**Records** add up your matches per fighter: wins, knock-outs, damage, L-cancels, techs, your favourite move, who beats whom, the best solo scores.
+**Settings** have six pages: controls (every key and pad button, the pad's layout, size and place of the touch buttons), sound, picture, comfort (flashes, shaking, colours, bigger menus, strong outlines, press once instead of hold), quick match, app and saves.
 
-**Settings** have six pages: controls (every key and pad button, pad layout, touch stick), sound, picture, comfort (flashes, shaking, press once instead of hold), quick match, save file.
+**Your data** stays on your device: saves, records, replays, settings. There are no statistics, no cookies and no accounts. What an online match shows to the other side is written down in [PRIVACY.md](PRIVACY.md). **Settings > App and saves** exports everything as a file.
 
-**Versus** opens the character screen. Tap a slot, then a fighter; each slot has its outfit, person or CPU, CPU level and team. From there you get to the stages (with Random and your own list for it) and to the rules: stocks, points or stamina, time limit, sudden death, damage and launch factors, handicap, which items fall and how often. **Special** in the rules makes a match Giant, Tiny, Invisible (you are only seen while you are being hit), Super sudden death, Slow motion, Lightning, Fixed camera or Single button (stick, jump and A). Five ready-made sets (Standard, Competitive, Casual, 2-minute, Stamina) and up to five of your own. Arrow keys and pads work on every screen; further pads join with Start.
+What changed lately: [PATCHNOTES.md](PATCHNOTES.md).
 
-**After the match** the winner poses (hold A or B at the end for another pose) beside a table with everybody's KOs, falls, damage, longest combo, L-cancels and techs.
+## Who made this
+An idea of [tnauq](https://github.com/tnauq), built by him with AI models: code, drawings, stages and tests by several of them, the music played by simulated instruments (no samples) and judged by a model that can hear. How that works, how to run the tests and how to change something: [CONTRIBUTING.md](CONTRIBUTING.md). Licence: [MIT](LICENSE).
 
-**Three or four fighters:** add them on the character screen, or with Fighters (Settings > Quick match); the extra ones start as CPUs. Everybody has a shape over the head and in the damage plates (circle, square, triangle, diamond), so nobody has to tell colours apart. Whoever loses the last stock is out, the last one standing wins, and a thrown body knocks over anyone it flies into.
-
-**Solo:** pick a fighter, then a mode. The best result is kept per fighter.
-
-| Mode | What to do |
-|---|---|
-| Target Test | Break ten targets as fast as you can, on a course built for each fighter. Falling ends the run |
-| Home-Run Contest | Ten seconds behind a barrier to soften up the straw dummy, then one launch. A bat lies ready; the distance counts to where the dummy lands |
-| Events | 15 set pieces with a goal of their own (only aerials count, break three shields, keep an ally alive ...). Five at a time; the next five open when those are done |
-| Multi-Man | Outlines of the fighters come at you, three at a time, and fly far. Ten, a hundred, 3 or 15 minutes, endless, or Cruel, where they hit hard and hardly move |
-
-CPU levels change aggression, shielding, how often it grabs, how often it techs (Easy ~15%, Hard ~90%), whether it misses recoveries (Easy sometimes does), and whether it DIs (Hard).
-
-### Feel
-Synthesized sound effects (no audio files), a Smash-style HUD (big % that turns yellow then red, stock icons, shakes on hit), KO blast rays with white flash, screen shake and brief slow motion. Blood sprays in the launch direction and splats onto the platforms where it lands. It stays there until the match resets, and you can turn it off in the menu.
-
-
-## Tests
-`node tests/sim.js` runs the real game logic headless and checks measured behaviour.
-
-## Enable GitHub Pages
-1. Go to repo **Settings** → **Pages**
-2. Source: **Deploy from a branch**
-3. Branch: `main` / `/ (root)`
-4. Save — the site will be live at https://tnauq.github.io/stick-melee/ within a minute
-
-Enjoy the sticks.
+Stick Melee is a fan's own game in the genre that Super Smash Bros. Melee made great. It is not affiliated with or endorsed by Nintendo, and it contains nothing of theirs: every fighter, stage, item, picture and sound is original.

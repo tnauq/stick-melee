@@ -22,7 +22,7 @@ export const UNLOCKS = [
   { id: 'echo', kind: 'fighter', name: 'Echo', hint: 'Somewhere on the map of Adventure+, or after 100 versus matches as Stick', any: [['advp', 'x1', 1], ['played', 'stick', 100]] },
   { id: 'glitch', kind: 'fighter', name: 'Glitch', hint: 'Behind the very last fight of Adventure+, or after the Target Test with 9 fighters', any: [['advp', 'x2', 1], ['done', 'targets', 9]] },
   { id: 'shroom', kind: 'fighter', name: 'Shroom', hint: 'Find the end of Adventure+. The real one', any: [['advp', 'x3', 1]] },
-  ...castHere.map(k => ({ id: k, kind: 'fighter', name: CAST[k].name, hint: `Win "${CAST[k].say}" on ${CAST[k].at[0] === 'e' ? 'the fold-out' : 'the back cover'} of Adventure`, any: [['adv', CAST[k].at, 1]] })),
+  ...castHere.map(k => ({ id: k, kind: 'fighter', name: CAST[k].name, hint: `Win "${CAST[k].say}" on ${CAST[k].at[0] === 'e' ? 'the fold-out' : 'the sticker sheet'} of Adventure`, any: [['adv', CAST[k].at, 1]] })),
   { id: 'page', kind: 'stage', name: 'The Blank Page', hint: 'Win "Crowded page" in Adventure', any: [['adv', 'c4', 1]] },
   { id: 'mainframe', kind: 'stage', name: 'Mainframe', hint: 'Shut CPU down in Adventure', any: [['adv', 'c6', 1]] },
   { id: 'isles', kind: 'stage', name: 'Floating Isles', hint: 'Win "Adrift" in Adventure', any: [['adv', 'b8', 1]] },
@@ -42,7 +42,7 @@ export const UNLOCKS = [
   { id: 'goldstar', kind: 'hat', name: 'Gold star', hint: 'Collect 40 stars in Adventure', any: [['stars', 'adv', 40]] },
   { id: 'laurel', kind: 'hat', name: 'Laurel wreath', hint: 'Shut CPU down in Adventure+', any: [['advp', 'c6', 1]] },
   { id: 'crown', kind: 'hat', name: 'Crown', hint: 'Beat the first one who waits for you', any: [['open', 'echo', 1]] },
-  ...Object.entries(OWN).flatMap(([f, [a, b, c]]) => { const N = f[0].toUpperCase() + f.slice(1); return [
+  ...Object.entries(OWN).flatMap(([f, [a, b, c]]) => { const N = CAST[f] ? CAST[f].name : f[0].toUpperCase() + f.slice(1); return [
     { id: f + '1', f, kind: 'hat', name: a, hint: `Knock out 25 opponents as ${N}`, any: [['kos', f, 25]] },
     { id: f + '2', f, kind: 'hat', name: b, hint: `Clear Classic as ${N} on Normal or harder`, any: [['tour', f, 3]] },
     { id: f + 't', f, kind: 'trail', name: c, hint: `Target Test: break all ten as ${N}`, any: [['course', f, 1]] }]; }),
