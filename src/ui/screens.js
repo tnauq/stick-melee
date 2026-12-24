@@ -9,14 +9,14 @@ const SLOTS = [1, 2, 3, 4];
 export const btn = (id, text, cls = '', says = '') => `<button id="${id}"${cls ? ` class="${cls}"` : ''}${says ? ` aria-label="${says}"` : ''}>${text}</button>`;   // says = the words for a screen reader where the text is only a sign
 export const screenHead = (back, title, more = '') => `<div class="s-head">${btn(back, 'Back')}<h2>${title}</h2>${more}</div>`;
 export function setupHtml(keys, names) {
-  return screenHead('s-back', 'Characters', btn('s-rules', 'Rules') + btn('s-teams', 'Teams: Off') + btn('s-ff', 'Friendly fire: Off'))
+  return screenHead('s-back', 'Characters <small id="s-more"></small>', btn('s-rules', 'Rules') + btn('s-teams', 'Teams: Off') + btn('s-ff', 'Friendly fire: Off'))
     + `<div id="s-grid">${keys.map((k, i) => `<button id="s-f-${k}" aria-label="${names[i]}"><canvas id="s-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}<button id="s-f-random" aria-label="Random"><canvas id="s-i-random" width="150" height="112"></canvas><span>Random</span></button></div>`
     + `<div id="s-slots">${SLOTS.map(n => `<div class="s-slot" id="s-slot${n}">${btn('s-c' + n, '')}<button id="s-p${n}" class="pic"><canvas id="s-d${n}" width="320" height="300"></canvas><span id="s-n${n}"></span></button><div class="s-row">${btn('s-o' + n, '')}${btn('s-w' + n, '', 'tag')}${btn('s-l' + n, '')}${btn('s-h' + n, '')}${btn('s-t' + n, '')}</div></div>`).join('')}</div>`
     + `<div class="row s-foot">${btn('s-stage', '')}${btn('s-best', '')}${btn('s-go', 'FIGHT!', 'big')}</div>`;
 }
 export function stagesHtml(keys, names) {
-  return screenHead('g-back', 'Stage', btn('g-hazards', '') + btn('g-list', 'Random picks'))
-    + `<div id="g-grid">${keys.map((k, i) => `<button id="g-${k}"><canvas id="g-i-${k}" width="320" height="180"></canvas><span>${names[i]}${LEGAL_STAGES.includes(k) ? ' &#9733;' : ''}</span><b id="g-on-${k}" class="hidden">&#10003;</b></button>`).join('')}<button id="g-random"><canvas id="g-i-random" width="320" height="180"></canvas><span>Random</span></button></div>`
+  return screenHead('g-back', 'Stage <small id="g-more"></small>', btn('g-hazards', '') + btn('g-list', 'Random picks'))
+    + `<div id="g-grid">${keys.map((k, i) => `<button id="g-${k}"><canvas id="g-i-${k}" width="320" height="180"></canvas><span>${names[i]}</span>${LEGAL_STAGES.includes(k) ? '<i>&#9733;</i>' : ''}<b id="g-on-${k}" class="hidden">&#10003;</b></button>`).join('')}<button id="g-random"><canvas id="g-i-random" width="320" height="180"></canvas><span>Random</span></button></div>`
     + '<div class="desc" id="g-note"></div>';
 }
 // One row per rule: [key, label, how its value reads].

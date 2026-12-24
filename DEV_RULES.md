@@ -79,6 +79,7 @@ It fails (and you must not commit) if:
 - you changed a reviewer-owned file (`tests/`, `tools/`, `GDD.md`, `DEV_RULES.md`, `REVIEW.md`, `ROADMAP.md`).
 
 If Playwright is installed, also run `node tools/browser-check.js` before committing a change to HTML/CSS or menus: the node harness has no CSS, so a button it reports hidden can still be on screen (training buttons showed in every versus pause until the reviewer checked in Chromium). It prints `SKIP` when Playwright is missing.
+After a change to a screen, a mode or what a save file holds, also `node tools/curious.js` (a minute per 3000 taps; `--save=all | fresh | half | map`): it taps what it sees until something breaks and tells the way there. In a test, `g.opt('...')` swallows every exception: to know whether something breaks, use `g.opt` with a try of its own, as `must` in section 519.
 
 `TODO-FAIL` lines are the "Done when" tests for the items assigned to you in REVIEW.md. They don't block a commit, but an item is only done when its TODO lines say `TODO-PASS`. Run `node tests/sim.js | grep TODO` after each item and quote the result in the CHANGELOG.
 

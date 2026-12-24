@@ -2,6 +2,19 @@
 
 For players. The long list, for people who build it, is [CHANGELOG.md](CHANGELOG.md).
 
+## 1.0.1
+**Repaired**
+- The unlocks could not be opened any more once a stage had been won, or everything had been opened.
+- A tournament with double elimination broke at the draw unless 4, 8, 16 or 32 took part.
+- Training broke when a stage's own hazard hit somebody.
+- Home-Run Contest: the second page of the help broke.
+- On phones the lines that explain were missing on many screens, the news of what you had just won among them.
+
+**New**
+- A fighter or a stage you win steps into the light on the results.
+- All 36 stages fit on one phone screen. The character and stage screens say how many are still to be won, and where.
+- Training tells you in words what the last hit was worth.
+
 ## 1.0.0
 The first whole version.
 
