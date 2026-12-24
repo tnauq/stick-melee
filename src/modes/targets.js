@@ -1,11 +1,12 @@
 import { Math } from '../sim/exact.js';
 import { STAGES } from '../data/stages.js';
+import { CAST } from '../data/cast.js';
+import { block, soft, MORE_COURSES } from './targets-b.js';
 // Target Test (ROADMAP M3-MODE-02, M3-MODE-03): ten targets against the clock, on a course built around what each fighter does best. Interface: see src/modes/solo.js.
 // A course is a stage of its own (`solo`, so the stage lists skip it), measured from the top left corner of its first platform: dx to the right, dy up. bodies = solid blocks
 // (depth = how far down), plats = soft platforms, targets = [dx, dy] or [dx, dy, damage]: a tough target (Brick's) only breaks under a hit of at least that much damage.
 // tools/target-clear.js plays every course and writes down the inputs of a full clear (tests/clears.json).
 export const TARGET_R = 21;
-const block = (dx, dy, w, depth = 40, ledges) => (ledges ? { dx, dy, w, depth, ledges } : { dx, dy, w, depth }), soft = (dx, dy, w) => ({ dx, dy, w });
 // x0 .. x1, y0 (lowest) .. y1 (highest) = the box the course fills; falling out of it, with some room to spare, ends the run.
 export function course(name, w, [x0, x1, y0, y1], bodies, plats, targets) {
   const cx = 800, left = cx - w / 2, K = 5.26, room = 330;
@@ -84,6 +85,7 @@ STAGES.targets_shroom = course('Course: Shroom', 340, [-300, 1420, -190, 520],
 // Echo: Stick's course in the mirror.
 function mirrorCourse([w, [x0, x1, y0, y1], bodies, plats, targets]) { const flip = q => Object.assign({}, q, { dx: w - q.dx - q.w }); return [w, [w - x1, w - x0, y0, y1], bodies.map(flip), plats.map(flip), targets.map(([x, ...r]) => [w - x, ...r])]; }
 STAGES.targets_echo = course('Course: Echo', ...mirrorCourse(stickCourse));
+for (const k in MORE_COURSES) STAGES['targets_' + k] = course('Course: ' + CAST[k].name, ...MORE_COURSES[k]);   // the seventeen of owner decision 47
 const clock = f => { const s = Math.max(0, f) / 60; return Math.floor(s / 60) + ':' + (s % 60).toFixed(2).padStart(5, '0'); };
 export const TARGETS_MODE = {
   name: 'Target Test', words: 'Ten targets against the clock, on a course built for the fighter', plates: 1, stage: f => (STAGES['targets_' + f] ? 'targets_' + f : 'targets_stick'), more: 'low', show: clock,

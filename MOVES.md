@@ -336,3 +336,411 @@ Two of them: everything happens twice. The second one does everything six update
 | Side B | Round dance | side + B | 3-5 x6 | 9-44 | 60 | - |
 | Up B | Unfold | up + B | 6 | 13-56 | 64 | - |
 | Down B | Paste | down + B | 4 | 12-16 | 41 | - |
+
+## Boing
+A living spring: bounces on heads, sits down and becomes a shot.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | One, two, pop | A | 3 | 4-5 | 12 | - |
+| Jab 2 | One, two, pop | A, A | 3 | 4-5 | 12 | - |
+| Forward tilt | Long left | forward + A | 8 | 5-7 | 18 | - |
+| Up tilt | Head pop | up + A | 8 | 5-9 | 20 | - |
+| Down tilt | Sole sweep | down + A | 7 | 4-6 | 15 | - |
+| Dash attack | Somersault | A while dashing | 8 | 6-17 | 30 | - |
+| Forward smash | Both gloves | hold A / flick forward + A | 12-15 | 9-11 | 30 | - |
+| Up smash | Jack in the box | up, hold A | 10-15 | 8-12 | 30 | - |
+| Down smash | Two boots | down, hold A | 12 | 7-11 | 28 | - |
+| Neutral air | Tumble | A in the air | 7-11 | 4-22 | 30 | 8 |
+| Forward air | Overhand glove | forward + A | 12 | 8-13 | 27 | 13 |
+| Back air | Heel kick | back + A | 11 | 5-9 | 22 | 9 |
+| Up air | Boot flip | up + A | 9 | 5-11 | 23 | 10 |
+| Down air | Pogo | down + A | 10 | 8-27 | 37 | 15 |
+| Neutral B | Glove on a spring | B | 5-8 | 11-26 | 41 | - |
+| Side B | Hopalong | side + B | 6 | 7-60 | 72 | - |
+| Up B | Sky spring | up + B | 6-8 | 8-61 | 71 | - |
+| Down B | Wind up | down + B | - | - | 22 | - |
+
+## Rook
+A wall that walks: nothing gets past his shield, until he throws it.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Rim and pommel | A | 5 | 4-6 | 15 | - |
+| Jab 2 | Rim and pommel | A, A | 7 | 6-8 | 21 | - |
+| Forward tilt | Shield shove | forward + A | 10 | 7-10 | 23 | - |
+| Up tilt | Rampart | up + A | 10 | 7-12 | 24 | - |
+| Down tilt | Low rim | down + A | 9 | 5-7 | 19 | - |
+| Dash attack | Battering ram | A while dashing | 12 | 7-14 | 31 | - |
+| Forward smash | Drawbridge | hold A / flick forward + A | 15-21 | 14-17 | 41 | - |
+| Up smash | Roof | up, hold A | 18 | 9-14 | 35 | - |
+| Down smash | Portcullis | down, hold A | 17 | 9-13 | 34 | - |
+| Neutral air | Turn about | A in the air | 12 | 6-18 | 31 | 13 |
+| Forward air | Chop | forward + A | 15 | 9-14 | 30 | 17 |
+| Back air | Back cut | back + A | 12 | 7-11 | 26 | 13 |
+| Up air | Spire | up + A | 11 | 7-13 | 28 | 14 |
+| Down air | Gate drop | down + A | 15 | 14-27 | 45 | 23 |
+| Neutral B | Hurl | B | - | - | 38 | - |
+| Side B | Sled | side + B | 11 | 11-52 | 68 | - |
+| Up B | Hoist | up + B | 6-10 | 8-27 | 41 | - |
+| Down B | Plant | down + B | - | - | 32 | - |
+
+## Mop
+The janitor: wipes up shots and pours them back out.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Handle jabs | A | 4 | 4-5 | 12 | - |
+| Jab 2 | Handle jabs | A, A | 6 | 6-8 | 19 | - |
+| Forward tilt | Long wipe | forward + A | 7-12 | 7-10 | 21 | - |
+| Up tilt | Ceiling cobweb | up + A | 11 | 7-13 | 25 | - |
+| Down tilt | Under the bed | down + A | 10 | 6-9 | 20 | - |
+| Dash attack | Rush job | A while dashing | 11 | 7-17 | 32 | - |
+| Forward smash | Spring clean | hold A / flick forward + A | 13-20 | 12-15 | 37 | - |
+| Up smash | Chandelier | up, hold A | 18 | 10-15 | 35 | - |
+| Down smash | Both corners | down, hold A | 15 | 7-15 | 32 | - |
+| Neutral air | Wring out | A in the air | 11 | 6-22 | 33 | 12 |
+| Forward air | Halberd | forward + A | 11-16 | 10-15 | 31 | 17 |
+| Back air | Behind the door | back + A | 13 | 7-11 | 26 | 13 |
+| Up air | Lamp duty | up + A | 11 | 7-14 | 28 | 13 |
+| Down air | Plunger | down + A | 14 | 11-18 | 36 | 21 |
+| Neutral B | Mop up | B | 3 | 7-24 | 36 | - |
+| Side B | Slosh | side + B | - | - | 35 | - |
+| Up B | Mop copter | up + B | 2-6 x5 | 7-28 | 42 | - |
+| Down B | Wet floor | down + B | - | - | 30 | - |
+
+## Snowball
+Grows when he rolls, shrinks when he is hit; throws his own head.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Twig slaps | A | 4 | 4-5 | 12 | - |
+| Jab 2 | Twig slaps | A, A | 6 | 5-7 | 19 | - |
+| Forward tilt | Carrot stab | forward + A | 11-14 | 5-7 | 18 | - |
+| Up tilt | Bucket butt | up + A | 11 | 5-10 | 21 | - |
+| Down tilt | Snow shovel | down + A | 10 | 4-7 | 16 | - |
+| Dash attack | Belly slide | A while dashing | 7-14 | 7-25 | 38 | - |
+| Forward smash | Avalanche arm | hold A / flick forward + A | 15-23 | 10-13 | 32 | - |
+| Up smash | Hat trick | up, hold A | 20 | 8-12 | 30 | - |
+| Down smash | Slush | down, hold A | 18 | 7-11 | 29 | - |
+| Neutral air | Snow angel | A in the air | 9-14 | 4-22 | 31 | 10 |
+| Forward air | Carrot dive | forward + A | 17 | 8-13 | 27 | 14 |
+| Back air | Rear bump | back + A | 15 | 6-11 | 24 | 11 |
+| Up air | Bucket up | up + A | 13 | 6-12 | 25 | 11 |
+| Down air | Bottom ball | down + A | 16 | 10-25 | 41 | 21 |
+| Neutral B | Heads up | B | - | - | 31 | - |
+| Side B | Pack snow | side + B | 9 | 10-53 | 67 | - |
+| Up B | Geyser | up + B | 6-10 | 8-25 | 41 | - |
+| Down B | Shake off | down + B | 18 | 14-17 | 37 | - |
+
+## Doodle
+Draws his own ground in the air, and blows it up.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Dots and dashes | A | 3 | 4-5 | 11 | - |
+| Jab 2 | Dots and dashes | A, A | 3 | 4-5 | 11 | - |
+| Forward tilt | Underline | forward + A | 7-9 | 5-8 | 17 | - |
+| Up tilt | Exclamation mark | up + A | 9 | 5-10 | 20 | - |
+| Down tilt | Footnote | down + A | 8 | 4-6 | 15 | - |
+| Dash attack | Skid mark | A while dashing | 9 | 6-14 | 27 | - |
+| Forward smash | Big stroke | hold A / flick forward + A | 11-16 | 9-12 | 31 | - |
+| Up smash | Arch | up, hold A | 15 | 8-13 | 30 | - |
+| Down smash | Full circle | down, hold A | 12 | 6-13 | 28 | - |
+| Neutral air | Whirl | A in the air | 10 | 4-20 | 29 | 9 |
+| Forward air | Slash | forward + A | 9-13 | 7-12 | 25 | 12 |
+| Back air | Back slash | back + A | 11 | 5-9 | 22 | 10 |
+| Up air | Hat | up + A | 9 | 5-12 | 24 | 10 |
+| Down air | Full stop | down + A | 10-13 | 10-16 | 33 | 19 |
+| Neutral B | Stroke | B | - | - | 47 | - |
+| Side B | Scribble | side + B | 2-6 x6 | 9-31 | 49 | - |
+| Up B | Sketchy jump | up + B | 5-7 | 8-23 | 37 | - |
+| Down B | Wet ink | down + B | 8 | 11-14 | 32 | - |
+
+## Hive
+A beekeeper: the swarm fights where he points, and carries him home.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Gloved pokes | A | 4 | 4-5 | 12 | - |
+| Jab 2 | Gloved pokes | A, A | 6 | 5-7 | 19 | - |
+| Forward tilt | Smoker swat | forward + A | 11 | 6-9 | 20 | - |
+| Up tilt | Hat tip | up + A | 10 | 6-11 | 23 | - |
+| Down tilt | Boot in the clover | down + A | 10 | 5-7 | 17 | - |
+| Dash attack | Shoulder | A while dashing | 12 | 7-14 | 29 | - |
+| Forward smash | Hive tool | hold A / flick forward + A | 20 | 11-14 | 34 | - |
+| Up smash | Queen bee | up, hold A | 18 | 9-13 | 32 | - |
+| Down smash | Stamp out | down, hold A | 17 | 8-12 | 31 | - |
+| Neutral air | Bumble | A in the air | 9-13 | 5-22 | 32 | 11 |
+| Forward air | Frame slam | forward + A | 16 | 9-14 | 29 | 15 |
+| Back air | Back of the glove | back + A | 14 | 6-10 | 24 | 11 |
+| Up air | Up the tree | up + A | 11 | 6-13 | 26 | 12 |
+| Down air | Heavy boots | down + A | 14 | 10-19 | 35 | 19 |
+| Neutral B | Send the swarm | B | - | - | 25 | - |
+| Side B | Honey pot | side + B | - | - | 34 | - |
+| Up B | Airlift | up + B | 6 | 9-32 | 42 | - |
+| Down B | Smoker | down + B | 5-10 | 10-18 | 36 | - |
+
+## Rikishi
+Walks through weak hits, pushes, stamps, and throws like nobody else.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Slaps | A | 6 | 4-6 | 14 | - |
+| Jab 2 | Slaps | A, A | 9 | 6-8 | 19 | - |
+| Forward tilt | Push | forward + A | 12 | 6-9 | 22 | - |
+| Up tilt | Forearm up | up + A | 10 | 7-11 | 24 | - |
+| Down tilt | Foot sweep | down + A | 11 | 6-8 | 22 | - |
+| Dash attack | Belly first | A while dashing | 14 | 8-16 | 35 | - |
+| Forward smash | Both palms | hold A / flick forward + A | 16-21 | 11-14 | 38 | - |
+| Up smash | Clap | up, hold A | 19 | 9-13 | 36 | - |
+| Down smash | Split stamp | down, hold A | 17 | 9-13 | 36 | - |
+| Neutral air | Belly | A in the air | 10-14 | 6-24 | 37 | 15 |
+| Forward air | Overarm slap | forward + A | 17 | 10-15 | 33 | 19 |
+| Back air | Seat | back + A | 15 | 7-12 | 29 | 15 |
+| Up air | Butting | up + A | 13 | 8-14 | 31 | 16 |
+| Down air | Sit down | down + A | 16 | 12-27 | 49 | 27 |
+| Neutral B | A hundred hands | B | 3 | 6-8 | 16 | - |
+| Side B | First charge | side + B | 0 | 16-39 | 59 | - |
+| Up B | Great leap | up + B | 9-17 | 13-70 | 84 | - |
+| Down B | Stamp | down + B | 13 | 18-20 | 42 | - |
+
+## Hose
+Rubber limbs: the longer you hold, the further they go, and the longer they take to come back.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Left, right, both | A | 3 | 4-5 | 12 | - |
+| Jab 2 | Left, right, both | A, A | 3 | 4-5 | 12 | - |
+| Forward tilt | Long jab | forward + A | 7-10 | 6-8 | 20 | - |
+| Up tilt | Hat grab | up + A | 9 | 6-10 | 21 | - |
+| Down tilt | Slide foot | down + A | 9 | 5-7 | 18 | - |
+| Dash attack | Slapstick | A while dashing | 11 | 7-16 | 35 | - |
+| Forward smash | Extendo | hold A / flick forward + A | 10-18 | 11-15 | 31 | - |
+| Up smash | Curtain call | up, hold A | 17 | 9-13 | 29 | - |
+| Down smash | Splits | down, hold A | 13 | 8-12 | 29 | - |
+| Neutral air | Windmill | A in the air | 10 | 5-21 | 30 | 10 |
+| Forward air | Hammer hand | forward + A | 9-15 | 9-14 | 27 | 14 |
+| Back air | Mule | back + A | 10-12 | 6-10 | 23 | 11 |
+| Up air | Bicycle kick | up + A | 6 x2 | 6-16 | 28 | 11 |
+| Down air | Piston | down + A | 13 | 9-15 | 32 | 19 |
+| Neutral B | Reach | B | 6-9 | 10-33 | 47 | - |
+| Side B | Wheel legs | side + B | 2 x7 | 12-59 | 73 | - |
+| Up B | Upstretch | up + B | 7-8 | 7-36 | 50 | - |
+| Down B | Accordion | down + B | - | - | 19 | - |
+
+## Gust
+A girl with a kite: steers it, rides it, and the wind between them is hers.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Quick slaps | A | 3 | 3-4 | 11 | - |
+| Jab 2 | Quick slaps | A, A | 3 | 4-5 | 12 | - |
+| Forward tilt | Side kick | forward + A | 10 | 4-7 | 16 | - |
+| Up tilt | High kick | up + A | 10 | 5-10 | 21 | - |
+| Down tilt | Low spin | down + A | 9 | 4-6 | 15 | - |
+| Dash attack | Tumble | A while dashing | 9 | 6-19 | 32 | - |
+| Forward smash | Whirl kick | hold A / flick forward + A | 14-17 | 9-12 | 30 | - |
+| Up smash | Pull up | up, hold A | 16 | 8-13 | 30 | - |
+| Down smash | Hands down, legs round | down, hold A | 14 | 7-12 | 28 | - |
+| Neutral air | Sail | A in the air | 8-11 | 4-24 | 32 | 8 |
+| Forward air | Tailwind kick | forward + A | 13 | 6-12 | 23 | 10 |
+| Back air | Back flick | back + A | 13 | 5-9 | 21 | 9 |
+| Up air | Loop | up + A | 10 | 5-12 | 23 | 10 |
+| Down air | Heel drop | down + A | 12 | 8-15 | 30 | 17 |
+| Neutral B | Steer | B | - | - | 40 | - |
+| Side B | Breeze | side + B | - | - | 53 | - |
+| Up B | Up the string | up + B | 7 | 7-38 | 50 | - |
+| Down B | Thunderstorm | down + B | - | - | 54 | - |
+
+## Dyno
+Dynamite with one, two or three seconds of fuse; anybody can send it back.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Fist, fist, handle | A | 4 | 4-5 | 13 | - |
+| Jab 2 | Fist, fist, handle | A, A | 7 | 6-8 | 21 | - |
+| Forward tilt | Prospecting | forward + A | 12 | 7-10 | 22 | - |
+| Up tilt | Overhead dig | up + A | 10 | 7-12 | 24 | - |
+| Down tilt | Toe tapper | down + A | 10 | 5-7 | 18 | - |
+| Dash attack | Shoulder load | A while dashing | 12 | 7-14 | 31 | - |
+| Forward smash | Pickaxe | hold A / flick forward + A | 13-21 | 13-16 | 39 | - |
+| Up smash | Ceiling work | up, hold A | 18 | 10-14 | 34 | - |
+| Down smash | Both ways | down, hold A | 15 | 8-15 | 33 | - |
+| Neutral air | Boots | A in the air | 13 | 6-20 | 31 | 12 |
+| Forward air | Rock splitter | forward + A | 16 | 10-15 | 31 | 17 |
+| Back air | Elbow | back + A | 13 | 6-10 | 25 | 12 |
+| Up air | Cave-in | up + A | 11 | 7-13 | 27 | 13 |
+| Down air | Drop hammer | down + A | 12-15 | 12-19 | 38 | 22 |
+| Neutral B | Short fuse | B | - | - | 31 | - |
+| Side B | Pick and hop | side + B | 13 | 11-26 | 46 | - |
+| Up B | Blast off | up + B | 6-11 | 10-22 | 38 | - |
+| Down B | Plunger | down + B | - | - | 28 | - |
+
+## Brolly
+An umbrella: closed a rapier, open a shield and a parachute.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Poke, poke, shoo | A | 3 | 4-5 | 11 | - |
+| Jab 2 | Poke, poke, shoo | A, A | 3 | 4-5 | 11 | - |
+| Forward tilt | Lunge | forward + A | 8-10 | 6-8 | 18 | - |
+| Up tilt | Up with you | up + A | 8 | 5-10 | 21 | - |
+| Down tilt | Trip | down + A | 8 | 5-7 | 17 | - |
+| Dash attack | Mind out | A while dashing | 8 | 6-14 | 28 | - |
+| Forward smash | Coupe | hold A / flick forward + A | 11-17 | 11-14 | 33 | - |
+| Up smash | Open under | up, hold A | 14 | 8-14 | 32 | - |
+| Down smash | Sweep the step | down, hold A | 11 | 7-14 | 30 | - |
+| Neutral air | Twirl | A in the air | 9 | 5-21 | 31 | 10 |
+| Forward air | Slap on the wrist | forward + A | 9-12 | 8-13 | 27 | 14 |
+| Back air | Behind you | back + A | 10 | 6-10 | 23 | 11 |
+| Up air | Lightning conductor | up + A | 8 | 6-13 | 26 | 11 |
+| Down air | Point first | down + A | 9-12 | 10-17 | 34 | 19 |
+| Neutral B | Little cloud | B | - | - | 35 | - |
+| Side B | Thrust and open | side + B | 5-8 x2 | 9-26 | 44 | - |
+| Up B | Parasol | up + B | 5-8 | 8-47 | 57 | - |
+| Down B | Open up | down + B | 6 | 5-16 | 30 | - |
+
+## Burrow
+Digs in, runs under the floor and comes up under people.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Claws | A | 5 | 4-5 | 13 | - |
+| Jab 2 | Claws | A, A | 7 | 5-7 | 19 | - |
+| Forward tilt | Shovel | forward + A | 12 | 6-9 | 20 | - |
+| Up tilt | Hat butt | up + A | 11 | 6-11 | 23 | - |
+| Down tilt | Root cutter | down + A | 11 | 4-7 | 17 | - |
+| Dash attack | Belly dive | A while dashing | 13 | 7-17 | 34 | - |
+| Forward smash | Excavator | hold A / flick forward + A | 16-23 | 11-14 | 35 | - |
+| Up smash | Skylight | up, hold A | 19 | 9-14 | 33 | - |
+| Down smash | Two tunnels | down, hold A | 17 | 7-12 | 30 | - |
+| Neutral air | Roll | A in the air | 10-14 | 5-24 | 34 | 11 |
+| Forward air | Scoop | forward + A | 16 | 8-13 | 27 | 14 |
+| Back air | Hind kick | back + A | 16 | 6-10 | 24 | 12 |
+| Up air | Chimney | up + A | 12 | 6-13 | 26 | 12 |
+| Down air | Auger | down + A | 4 x4 | 8-26 | 40 | 19 |
+| Neutral B | Clod | B | - | - | 34 | - |
+| Side B | Drill rush | side + B | 2-7 x5 | 11-29 | 49 | - |
+| Up B | Shaft | up + B | 2-7 x5 | 8-29 | 45 | - |
+| Down B | Dig | down + B | - | - | 36 | - |
+
+## Strings
+A puppet: he hangs in the air as long as nobody cuts his strings.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Rat-a-tat | A | 3 | 4-5 | 12 | - |
+| Jab 2 | Rat-a-tat | A, A | 3 | 4-5 | 12 | - |
+| Forward tilt | High step | forward + A | 9 | 5-7 | 19 | - |
+| Up tilt | Hands up | up + A | 7-9 | 5-10 | 21 | - |
+| Down tilt | Splits | down + A | 8 | 5-7 | 18 | - |
+| Dash attack | Falls into it | A while dashing | 10 | 6-15 | 31 | - |
+| Forward smash | Loose arm | hold A / flick forward + A | 13-17 | 12-15 | 33 | - |
+| Up smash | Curtain up | up, hold A | 10-15 | 8-13 | 30 | - |
+| Down smash | Pirouette | down, hold A | 12 | 6-14 | 29 | - |
+| Neutral air | Tangle | A in the air | 10 | 4-20 | 31 | 10 |
+| Forward air | Applause | forward + A | 13 | 7-12 | 26 | 12 |
+| Back air | Kicked backstage | back + A | 12 | 6-10 | 24 | 12 |
+| Up air | Somersault | up + A | 10 | 6-12 | 26 | 11 |
+| Down air | Let go | down + A | 10-12 | 9-17 | 34 | 19 |
+| Neutral B | Dangling fist | B | 5-10 | 11-25 | 42 | - |
+| Side B | Pendulum | side + B | 11 | 10-29 | 45 | - |
+| Up B | Hoisted | up + B | 6-7 | 7-32 | 40 | - |
+| Down B | Drops himself | down + B | - | - | 46 | - |
+
+## Ribbon
+A gymnast: her ribbon follows her hand, and its end comes last.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | One, two, and three | A | 2 | 4-6 | 13 | - |
+| Jab 2 | One, two, and three | A, A | 2 | 4-6 | 13 | - |
+| Forward tilt | Long line | forward + A | 7-8 | 5-9 | 19 | - |
+| Up tilt | Arch | up + A | 6 | 4-10 | 20 | - |
+| Down tilt | Low loop | down + A | 6 | 4-7 | 17 | - |
+| Dash attack | Grand leap | A while dashing | 5-7 | 6-15 | 27 | - |
+| Forward smash | Great wave | hold A / flick forward + A | 9-14 | 10-14 | 32 | - |
+| Up smash | Spire | up, hold A | 12 | 7-13 | 30 | - |
+| Down smash | Circle on the floor | down, hold A | 9 | 6-13 | 28 | - |
+| Neutral air | Spirals | A in the air | 5-8 | 4-20 | 29 | 9 |
+| Forward air | Over the top | forward + A | 8-11 | 6-12 | 25 | 11 |
+| Back air | Behind her back | back + A | 7-10 | 5-10 | 23 | 10 |
+| Up air | Halo | up + A | 7 | 5-14 | 26 | 10 |
+| Down air | Down through | down + A | 7-10 | 8-15 | 30 | 17 |
+| Neutral B | Travelling wave | B | 3 | 13-15 | 34 | - |
+| Side B | Cartwheel past | side + B | 7 | 5-24 | 37 | - |
+| Up B | Corkscrew | up + B | 1-4 x6 | 6-29 | 39 | - |
+| Down B | Round and round | down + B | 1-5 x6 | 6-29 | 43 | - |
+
+## Flambé
+A cook: every pancake he catches again is hotter than the last.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Pan, spoon, pan | A | 4 | 4-5 | 13 | - |
+| Jab 2 | Pan, spoon, pan | A, A | 3 | 5-6 | 14 | - |
+| Forward tilt | Skillet | forward + A | 12 | 7-9 | 23 | - |
+| Up tilt | Tosses it up | up + A | 11 | 6-11 | 25 | - |
+| Down tilt | Low heat | down + A | 11 | 6-8 | 20 | - |
+| Dash attack | Hot, coming through | A while dashing | 12 | 7-15 | 32 | - |
+| Forward smash | Breakfast special | hold A / flick forward + A | 15-22 | 14-16 | 39 | - |
+| Up smash | Ceiling pancake | up, hold A | 18 | 10-15 | 35 | - |
+| Down smash | Grease on the floor | down, hold A | 14 | 8-16 | 34 | - |
+| Neutral air | Whisk | A in the air | 12 | 6-21 | 33 | 12 |
+| Forward air | Slap from above | forward + A | 11-16 | 10-15 | 31 | 15 |
+| Back air | Back burner | back + A | 13 | 7-11 | 26 | 13 |
+| Up air | Flips it | up + A | 12 | 7-14 | 29 | 12 |
+| Down air | Bottom of the pan | down + A | 12-16 | 12-18 | 39 | 21 |
+| Neutral B | Toss | B | 5 | 9-12 | 28 | - |
+| Side B | Order up | side + B | - | - | 36 | - |
+| Up B | High flame | up + B | 5-10 | 7-24 | 38 | - |
+| Down B | Pepper mill | down + B | - | - | 37 | - |
+
+## Orbit
+An astronaut with a moon of his own and a tank of fuel.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Slow, slower, slowest | A | 4 | 4-6 | 14 | - |
+| Jab 2 | Slow, slower, slowest | A, A | 4 | 5-7 | 15 | - |
+| Forward tilt | Long arm | forward + A | 10 | 7-10 | 23 | - |
+| Up tilt | Hello, Houston | up + A | 9 | 6-12 | 24 | - |
+| Down tilt | Regolith | down + A | 8 | 5-8 | 19 | - |
+| Dash attack | Drift | A while dashing | 9 | 7-18 | 34 | - |
+| Forward smash | Big push | hold A / flick forward + A | 13-17 | 14-17 | 38 | - |
+| Up smash | Lift-off | up, hold A | 15 | 9-15 | 33 | - |
+| Down smash | Touchdown | down, hold A | 14 | 9-15 | 33 | - |
+| Neutral air | Tumble | A in the air | 10 | 5-27 | 38 | 9 |
+| Forward air | Reaching | forward + A | 13 | 9-15 | 29 | 10 |
+| Back air | Reverse thrust | back + A | 13 | 7-12 | 27 | 11 |
+| Up air | Head over heels | up + A | 11 | 7-15 | 29 | 10 |
+| Down air | Landing leg | down + A | 11-13 | 10-20 | 36 | 16 |
+| Neutral B | Sends the moon | B | - | - | 32 | - |
+| Side B | Thrusters | side + B | 9 | 10-23 | 40 | - |
+| Up B | Jets | up + B | 4 | 5-74 | 84 | - |
+| Down B | Eclipse | down + B | 1-6 x5 | 7-28 | 42 | - |
+
+## Magnus
+A magnet: his blows leave a charge that pushes away or pulls in.
+
+| Move | Name | Input | Damage | Hits on frame | Total frames | Landing lag |
+| --- | --- | --- | --- | --- | --- | --- |
+| Jab | Click, clack, bang | A | 5 | 4-5 | 13 | - |
+| Jab 2 | Click, clack, bang | A, A | 5 | 5-6 | 14 | - |
+| Forward tilt | Heavy plate | forward + A | 15 | 7-9 | 23 | - |
+| Up tilt | Lifting magnet | up + A | 15 | 7-12 | 26 | - |
+| Down tilt | Drags his boot | down + A | 13 | 6-8 | 21 | - |
+| Dash attack | Rail | A while dashing | 16 | 7-16 | 34 | - |
+| Forward smash | Both poles | hold A / flick forward + A | 19-24 | 14-16 | 40 | - |
+| Up smash | Crane | up, hold A | 14-23 | 10-15 | 35 | - |
+| Down smash | Pushes off | down, hold A | 20 | 10-15 | 36 | - |
+| Neutral air | Field | A in the air | 15 | 6-21 | 34 | 12 |
+| Forward air | Clamp | forward + A | 19 | 9-14 | 30 | 15 |
+| Back air | Repulse | back + A | 17 | 7-11 | 27 | 14 |
+| Up air | Up to the ceiling | up + A | 15 | 8-15 | 30 | 12 |
+| Down air | Dropped weight | down + A | 16-20 | 12-19 | 40 | 22 |
+| Neutral B | Scrap | B | - | - | 36 | - |
+| Side B | Along the field | side + B | 15 | 11-24 | 44 | - |
+| Up B | Maglev | up + B | 7-11 | 7-28 | 40 | - |
+| Down B | Turns the poles | down + B | 7 | 10-13 | 31 | - |

@@ -73,7 +73,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 - Landing lag + L-cancel (7-frame window, halves lag), techs (20-frame window), tech roll, knockdown, getup, jab reset.
 - Hit physics: Melee KB, DI (victim-only, up to 18 degrees, `applyDI` rotates the current knockback vector on the last hitlag frame, `97daeb3` / `862be91`; no DI when the hit keeps a grounded victim grounded (`diPending = !(onGround && kbVy >= 0)`), so crouch-cancelled weak hits and grounded 0-deg hits stay down), Sakurai angle 361 (`fd0148e`), SDI 31.56 units per flick (6 Melee units) and ASDI 15.78 (3), with floorhug (`f9d65d6`); both move in <= 4-unit steps and stop at the main stage body (`hitlagNudge`, `f18fa77`), crouch cancel (2/3 KB), hitstop, tumble.
 - Ledge: intangible 37 frames (`LEDGE_INV`) on every grab, regrab locked 29 frames (`LEDGE_REGRAB_LOCK`) after a drop, one player per ledge, get up / roll / attack / jump / drop.
-- Fighters: Stick (balanced), Brick (heavy), Zip (light), Volt (fast-faller, M2-FTR-VOLT), Blade (sword, M2-FTR-BLADE), Puff (floaty, M2-FTR-PUFF), Ogre (slow powerhouse, M2-FTR-OGRE), Slick (a skater without a grip, won in Adventure, M2-FTR-SLICK), Lancer (a pole with two blades, strongest close to his hands, won in Adventure, M2-FTR-LANCER), Golem (super heavy, carries people off, won in Adventure, M2-FTR-GOLEM), Shade (a ninja: needles that keep, a chain that follows the stick, a vanish, won in Adventure, M2-FTR-SHADE), Hook (a deep-sea diver: a thrown grab, a chain that catches ledges, an anchor, won in Adventure, M2-FTR-HOOK), Mimic (a treasure chest: swallows people and has their neutral B from then on, won in Adventure, M2-FTR-MIMIC), Twins (two paper dolls with half a pair of scissors each: one player, two bodies, won in Adventure, M2-FTR-TWINS), and three secrets, Echo (Stick's clone, M2-FTR-ECHO), Glitch (a drawing that never finished loading, M2-FTR-GLITCH) and Shroom (a mushroom: a ring of thought, a hat that comes back, a glide under it, a cloud of spores in which left becomes right, M2-FTR-SHROOM). The roster grows without waiting for the module split (owner decision 40). Outfits (M2-COS-01): six per fighter, `settings.alt1` / `alt2`, `p.alt`; the body takes the outfit's colour, `p.color` (HUD, outline, marker, effects) stays the player's. A fighter is a kit: one entry of `FIGHTERS` with its stats and only what differs from the shared tables (`src/sim/kit.js`, format in DEV_RULES "Fighter kits"); what a special does besides its hitboxes is a behaviour in `src/sim/specials.js` (M2-ENG-02).
+- Fighters: Stick (balanced), Brick (heavy), Zip (light), Volt (fast-faller, M2-FTR-VOLT), Blade (sword, M2-FTR-BLADE), Puff (floaty, M2-FTR-PUFF), Ogre (slow powerhouse, M2-FTR-OGRE), Slick (a skater without a grip, won in Adventure, M2-FTR-SLICK), Lancer (a pole with two blades, strongest close to his hands, won in Adventure, M2-FTR-LANCER), Golem (super heavy, carries people off, won in Adventure, M2-FTR-GOLEM), Shade (a ninja: needles that keep, a chain that follows the stick, a vanish, won in Adventure, M2-FTR-SHADE), Hook (a deep-sea diver: a thrown grab, a chain that catches ledges, an anchor, won in Adventure, M2-FTR-HOOK), Mimic (a treasure chest: swallows people and has their neutral B from then on, won in Adventure, M2-FTR-MIMIC), Twins (two paper dolls with half a pair of scissors each: one player, two bodies, won in Adventure, M2-FTR-TWINS), and three secrets, Echo (Stick's clone, M2-FTR-ECHO), Glitch (a drawing that never finished loading, M2-FTR-GLITCH) and Shroom (a mushroom: a ring of thought, a hat that comes back, a glide under it, a cloud of spores in which left becomes right, M2-FTR-SHROOM). Seventeen more (owner decision 47, M2-FTR-MORE), all won in Adventure, on the fold-out and the sticker sheet: Boing (a jack-in-the-box on springs), Rook (a chess tower that throws his own shield and is quicker without it), Mop (a janitor who mops up shots and pours them out), Snowball (heavier with every roll, lighter with every hit), Doodle (draws the ground he stands on), Hive (a beekeeper; the swarm goes where it is sent), Rikishi (a wrestler who does not give way), Hose (a fire hydrant with rubber limbs), Gust (a girl with a kite, wind and lightning), Dyno (a miner with short fuses that belong to whoever hit them last), Brolly (an old lady with an umbrella and a cloud), Burrow (a mole who runs under the floor), Strings (a puppet who hangs in the air until somebody cuts him loose), Ribbon (a gymnast whose ribbon arrives after she has), Flambé (a cook whose pancakes get hotter every time he catches them), Orbit (an astronaut with a moon and a tank of fuel) and Magnus (a magnet; whoever he hits is pushed away or pulled in for eight seconds). The roster grows without waiting for the module split (owner decision 40). Outfits (M2-COS-01): six per fighter, `settings.alt1` / `alt2`, `p.alt`; the body takes the outfit's colour, `p.color` (HUD, outline, marker, effects) stays the player's. A fighter is a kit: one entry of `FIGHTERS` with its stats and only what differs from the shared tables (`src/sim/kit.js`, format in DEV_RULES "Fighter kits"); what a special does besides its hitboxes is a behaviour in `src/sim/specials.js` (M2-ENG-02).
 - Input: keyboard, touch, and gamepad (GameCube layout, C-stick smashes/aerials, Start polled every rAF so it works on menus).
 - CPU moves (M2-CPU-*, 2026-12-22): `cpuPick(c, t)` measures every move's circles once per fighter from its poses, works out where both bodies will be and picks, weighted by damage per speed, KO chance and staleness, a move that will connect; `CPU_EYE` by level = how often it does that instead of the old blind jab / tilt / aerial. `CPU_COMBO` = follows its victim during hitstun, `CPU_OUT` = its own special out of shield, `CPU_READ` = a counter ready for an attack. Specials, throws, spacing: the kit's `cpu`.
 - Taunt (M3-ART-06): T or D-pad up on the ground, one per fighter, 60-84 frames, cancelled by nothing.
@@ -176,7 +176,7 @@ Tap = light, hold 8 frames = heavy. Ground heavies charge (max 60 frames `CHARGE
 - Colours of the specials (M2-ART-FTR-02, 2026-12-23): `GLOW` in `src/data/glow.js` = one colour per fighter for the swing, the hand, the rings and the sparks of his specials, each more than 30 (CIEDE2000) away from white and 12 from every other; fire, darkness and electricity keep their own. The swing of an ordinary attack is white in the middle for everybody, with an own trail too, so the two kinds are still told apart at a glance (pillar 3).
 - Telling them apart (M2-ART-FTR-01, 2026-12-23): 30 px high, black on white, every two of the 16 differ in more than 15 % of their pixels in each of three poses (`tools/browser-check.js`); the closest are Volt and Stick running (22 %).
 - Classic (M3-MODE-01, 2026-12-22): eleven stages on one set of stocks: one on one, one on one, two against two, Target Test, one on one, a giant, one on one, ten outlines, one on one, all metal, the boss. Five difficulties set the CPUs' level, the stocks and what points are worth (`TOUR_LEVELS`). A tour is plain data in `src/modes/classic.js`, saved between the stages (`sm.tour`); a continue halves the points; 22 named bonuses (`TOUR_BONUS`); records in `saveData.solo.classic` and `saveData.tour`. Every fighter has an ending (`src/ui/classic.js`).
-- Adventure (M5-MODE-02, owner decision 42, 2026-12-23): `ADVENTURE` in `src/modes/adventure.js` = 26 places on four pages of a sketchbook (`ADV_LETTERS`: which letter is which page; the page of loose leaves came with the living stages), each a fight with a twist and a goal (beat them, last n seconds, most points); `from` = one of these places has to be won first. Three stars: win, lose no stock, the par (time, damage taken or lead). Wins are kept for good (`saveData.adv`: stars and best time per place). Winning against CPU, the last place, opens Adventure+ (`saveData.advp`): the same map with levels up (3 for a single opponent, 1 for several, 9 at most), a stock less (never fewer than two; survival keeps its stocks), one more stock for a single opponent, hazards on, CPU on difficulty 5, and two hidden places, one of them behind CPU. Levels and pars are `estimate`s, set with CPUs of level 6 to 9 in the first seat. The map is drawn in `src/ui/adventure.js`. Rewards are rows of `UNLOCKS` that name a place; a row of kind 'stage' adds a stage to every list (`openStages`).
+- Adventure (M5-MODE-02, owner decision 42, 2026-12-23): `ADVENTURE` in `src/modes/adventure.js` = 50 places on six pages of a sketchbook, and three more that only Adventure+ has (`ADV_LETTERS`: which letter is which page; the loose leaves came with the living stages, the fold-out and the sticker sheet with the seventeen fighters of owner decision 47), each a fight with a twist and a goal (beat them, last n seconds, most points); `from` = one of these places has to be won first. Three stars: win, lose no stock, the par (time, damage taken or lead). Wins are kept for good (`saveData.adv`: stars and best time per place). Winning against CPU, the last place, opens Adventure+ (`saveData.advp`): the same map with levels up (3 for a single opponent, 1 for several, 9 at most), a stock less (never fewer than two; survival keeps its stocks), one more stock for a single opponent, hazards on, CPU on difficulty 5, and two hidden places, one of them behind CPU. Levels and pars are `estimate`s, set with CPUs of level 6 to 9 in the first seat. The map is drawn in `src/ui/adventure.js`. Rewards are rows of `UNLOCKS` that name a place; a row of kind 'stage' adds a stage to every list (`openStages`).
 - The boss (M3-BOSS-02, owner decision 43, 2026-12-23): CPU, a floating computer who has been playing every opponent; rules in `src/modes/boss.js`, drawing in `src/render/boss.js`. He is a colossal Olmec head, all of it machine (the owner's picture of 2026-12-23): `src/render/olmec.js` is a 3D model written as code (a sculpted surface, steel plates laid over it with gaps, lamps and vents set into them, gears, a jaw and brows that move, eyes that follow you), standing in the scene of his stage under the same lamps, about 27000 triangles; `paintOlmec` paints the same model flat for the menus and for where the 3D scenery is off. `bossPose` turns the fight's numbers into his pose, so the drawing decides nothing. What he strikes with is steel and red heat: a ram out of the mouth, slugs, spikes, falling presses, clamps on cables, two outlines forged from the floor up. No text in the fight but his name. Health instead of a percentage (165 to 490), nothing launches him; eleven attacks as lists of phases (warning, blow, rest; no warning under 30 updates). At half health he overheats, falls, starts again and is 14 % faster. All numbers are estimates. He replaces the giant pencil of 2026-12-22 (M3-BOSS-01), whose stage `page` stays as a versus stage.
 - CPU's entrance (M3-BOSS-02): `sceneAt(t)` says where he is in 312 updates: a dark part of the back wall, his eyes light up, the wall cracks around him, he tears loose, roars (name card) and floats to his place. No words but his name. It runs once per visit to the page, before the countdown, and any key, tap or pad button ends it. It stands outside the match (`entrance`, `stepEntrance` in index.html): no clock, no frame counter, no recording and no snapshot knows it, so replays start with the countdown.
 - The Mainframe's hazards (M3-BOSS-02): `leaksAt(matchFrames, STAGES.mainframe.leaks, every)`, a pure function: once per round a joint of the overhead pipe bursts (8 damage, thrown aside) and leaves a pool (1.5 every half second), and a cut cable goes live (11, electric); a pool next to a live cable is under current. In CPU's own fight they are always on and `every` follows the difficulty (1500 to 860 updates); in a versus match they need Hazards: On (1080).
@@ -204,16 +204,33 @@ Written by `node tools/balance.js <table | ko | robin | chains> --write` between
 | brick | 125 | 1.12 | 4.3 | 13 | 7.3 | 0.78 | 0.8 | 15.5 | 19.5 | 4.2 | 0.48 | 6 | 73 | 160 | 119 | 1 |
 | zip | 80 | 0.9 | 6.1 | 11 | 10.4 | 0.78 | 0.66 | 13.5 | 17.5 | 6 | 0.78 | 3 | 107 | 226 | 177 | 1 |
 | volt | 75 | 0.92 | 5.5 | 11 | 9.4 | 0.78 | 0.95 | 16.5 | 21 | 5.4 | 0.7 | 3 | 61 | 158 | 147 | 1 |
-| blade | 87 | 1 | 5.4 | 11 | 9.2 | 0.78 | 0.76 | 15.2 | 18.4 | 4.8 | 0.56 | 4 | 83 | 191 | 137 | 1 |
+| blade | 82 | 1 | 5.4 | 11 | 9.2 | 0.78 | 0.76 | 15.2 | 18.4 | 4.8 | 0.56 | 4 | 83 | 191 | 137 | 1 |
 | puff | 60 | 1 | 4.2 | 9.4 | 7.4 | 0.78 | 0.46 | 9.6 | 13.2 | 7 | 0.86 | 5 | 69 | 140 | 112/98/84/70/56 | 5 |
 | ogre | 109 | 1.15 | 4 | 12 | 6.9 | 0.78 | 0.85 | 16 | 20.5 | 4.1 | 0.44 | 6 | 63 | 141 | 105 | 1 |
 | slick | 100 | 1 | 4.6 | 9.2 | 7.8 | 0.946 | 0.62 | 12.2 | 16.4 | 4.2 | 0.46 | 5 | 96 | 235 | 184 | 1 |
 | lancer | 95 | 1 | 5.2 | 10.6 | 8.7 | 0.78 | 0.9 | 17 | 20.6 | 4.7 | 0.54 | 5 | 69 | 175 | 134 | 1 |
-| golem | 114 | 1 | 3.7 | 14 | 6.7 | 0.78 | 0.94 | 17.5 | 21.5 | 4.5 | 0.42 | 6 | 63 | 145 | 112 | 1 |
+| golem | 130 | 1 | 3.7 | 14 | 7.1 | 0.78 | 0.94 | 17.5 | 21.5 | 4.5 | 0.42 | 6 | 63 | 145 | 112 | 1 |
 | shade | 90 | 0.94 | 5.4 | 11 | 9.4 | 0.78 | 0.94 | 17.2 | 21.6 | 5.3 | 0.62 | 3 | 59 | 163 | 135 | 1 |
 | hook | 104 | 1.02 | 4.4 | 9.6 | 7.8 | 0.78 | 0.6 | 12 | 16.2 | 5.3 | 0.5 | 5 | 78 | 185 | 152 | 1 |
 | mimic | 72 | 0.98 | 4 | 9.2 | 7.1 | 0.78 | 0.5 | 10.2 | 14.4 | 4.7 | 0.5 | 4 | 70 | 138 | 104/88/72/56/42 | 5 |
 | twins | 88 | 0.9 | 4.6 | 8.6 | 7.9 | 0.93 | 0.74 | 12.2 | 15.6 | 3.9 | 0.44 | 3 | 79 | 201 | 157 | 1 |
+| boing | 80 | 0.92 | 4.7 | 9.8 | 8.2 | 0.78 | 0.76 | 13.2 | 18 | 5.7 | 0.64 | 4 | 83 | 253 | 182 | 1 |
+| rook | 112 | 1.04 | 3.6 | 11 | 6.4 | 0.78 | 0.86 | 16.2 | 20.4 | 4 | 0.42 | 6 | 55 | 134 | 98 | 1 |
+| mop | 98 | 1.07 | 4.4 | 9.6 | 7.6 | 0.78 | 0.74 | 14.4 | 18.4 | 4.6 | 0.52 | 5 | 73 | 174 | 137 | 1 |
+| snowball | 94 | 1.25 | 4.5 | 9.4 | 7.7 | 0.78 | 0.7 | 13.6 | 17.6 | 4.8 | 0.56 | 5 | 75 | 179 | 153 | 1 |
+| doodle | 80 | 1 | 5.2 | 10.4 | 8.9 | 0.78 | 0.68 | 13 | 17 | 5.2 | 0.66 | 4 | 90 | 209 | 171 | 1 |
+| hive | 102 | 1.2 | 4 | 8.8 | 7.5 | 0.78 | 0.6 | 11.6 | 15.8 | 5 | 0.5 | 5 | 85 | 195 | 175 | 1 |
+| rikishi | 126 | 1.07 | 3.4 | 13 | 5.9 | 0.78 | 0.9 | 17 | 21 | 3.9 | 0.4 | 6 | 51 | 124 | 87 | 1 |
+| hose | 86 | 1.1 | 5 | 10 | 8.4 | 0.78 | 0.68 | 13 | 17 | 5 | 0.6 | 4 | 84 | 204 | 171 | 1 |
+| gust | 82 | 1.15 | 5.2 | 10.4 | 8.8 | 0.78 | 0.56 | 10.8 | 15.4 | 5.8 | 0.72 | 3 | 99 | 238 | 204 | 1 |
+| dyno | 106 | 1.1 | 4.1 | 10 | 7.6 | 0.78 | 0.8 | 15.4 | 19.4 | 4.3 | 0.5 | 5 | 65 | 148 | 112 | 1 |
+| brolly | 82 | 0.94 | 5 | 9.6 | 7.8 | 0.78 | 0.6 | 11.6 | 16.6 | 4.8 | 0.58 | 4 | 88 | 200 | 175 | 1 |
+| burrow | 102 | 1.2 | 4 | 10 | 7.4 | 0.78 | 0.78 | 14.8 | 19 | 4.1 | 0.5 | 4 | 59 | 141 | 108 | 1 |
+| strings | 84 | 1.02 | 4.8 | 9.8 | 8.2 | 0.78 | 0.7 | 13.2 | 17.4 | 5.2 | 0.62 | 4 | 81 | 203 | 162 | 1 |
+| ribbon | 73 | 0.83 | 5.6 | 10.8 | 9.4 | 0.78 | 0.72 | 12.8 | 17.4 | 5.7 | 0.7 | 3 | 88 | 221 | 174 | 1 |
+| flambe | 107 | 1.08 | 4.2 | 10 | 7.3 | 0.78 | 0.8 | 15.2 | 19.2 | 4.3 | 0.5 | 5 | 65 | 150 | 112 | 1 |
+| orbit | 90 | 0.97 | 3.8 | 8.4 | 6.6 | 0.78 | 0.43 | 8.8 | 13.2 | 5.5 | 0.42 | 5 | 98 | 227 | 167 | 1 |
+| magnus | 118 | 1.34 | 4 | 10.2 | 7.4 | 0.78 | 0.84 | 15.8 | 19.8 | 4.3 | 0.48 | 5 | 64 | 144 | 110 | 1 |
 | echo | 100 | 1 | 5.2 | 10 | 8.8 | 0.78 | 0.72 | 14.5 | 18 | 4.5 | 0.6 | 4 | 91 | 197 | 149 | 1 |
 | glitch | 60 | 1 | 4.8 | 10 | 8.6 | 0.78 | 0.7 | 12.8 | 17.4 | 5.2 | 0.56 | 4 | 78 | 184 | 141 | 1 |
 | shroom | 94 | 1 | 4.7 | 9.8 | 8 | 0.78 | 0.6 | 11 | 16.4 | 5.7 | 0.5 | 5 | 75 | 175 | 161 | 1 |
@@ -221,48 +238,82 @@ Written by `node tools/balance.js <table | ko | robin | chains> --write` between
 
 **When a smash takes a stock:** the percentage from which on forward / up smash, uncharged, from the middle of the Battlefield layout, takes a stock from a level 9 CPU that does all it can to come back (attacker in rows; - = not below 240 %). Measured like the tuning targets above: hit where it hurts most (Blade's tip, both of the Twins), the launch is not steered; with survival DI the numbers are about 45 % higher. Targets: the median of the forward smashes 90 to 110 %, no pair under 50 or over 160 %. Ogre's crushing punch and Puff's Rest are specials with targets of their own.
 <!-- ko:start -->
-| attacker \ victim | stick | brick | zip | volt | blade | puff | ogre | slick | lancer | golem | shade | hook | mimic | twins | echo | glitch | shroom | median |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| stick | 103/139 | 112/165 | 103/119 | 96/130 | 86/132 | 89/89 | 77/155 | 114/130 | 103/148 | 103/167 | 84/146 | 117/130 | 96/100 | 98/121 | 93/139 | 89/103 | 110/119 | 98/130 |
-| brick | 66/105 | 75/127 | 66/89 | 62/98 | 55/100 | 57/64 | 77/117 | 75/96 | 69/112 | 69/127 | 52/110 | 79/98 | 62/72 | 64/91 | 59/105 | 57/75 | 75/89 | 66/98 |
-| zip | 114/96 | 127/117 | 114/82 | 110/89 | 96/91 | 100/59 | 107/107 | 127/89 | 114/103 | 117/117 | 93/100 | 130/89 | 107/69 | 110/84 | 103/96 | 100/69 | 124/82 | 110/89 |
-| volt | 112/100 | 124/121 | 112/86 | 107/96 | 96/96 | 98/62 | 127/112 | 127/93 | 114/107 | 114/124 | 93/105 | 130/93 | 107/72 | 107/86 | 103/100 | 98/72 | 124/84 | 112/96 |
-| blade | 89/132 | 105/158 | 98/112 | 89/124 | 77/127 | 86/82 | 75/148 | 110/124 | 96/141 | 96/160 | 75/139 | 112/124 | 93/91 | 89/114 | 82/132 | 84/96 | 105/112 | 89/124 |
-| puff | 121/144 | 137/167 | 117/121 | 114/132 | 107/137 | 103/91 | 137/158 | 132/130 | 124/151 | 124/169 | 100/148 | 134/132 | 112/103 | 117/124 | 110/144 | 103/105 | 127/121 | 117/132 |
-| ogre | 72/105 | 82/127 | 72/89 | 69/98 | 59/100 | 62/64 | 66/119 | 82/96 | 72/112 | 75/130 | 57/110 | 84/98 | 69/72 | 69/91 | 64/105 | 62/75 | 79/89 | 69/98 |
-| slick | 96/121 | 110/144 | 93/105 | 89/114 | 84/117 | 82/77 | 107/137 | 103/112 | 98/130 | 98/146 | 79/127 | 107/114 | 89/86 | 91/105 | 86/121 | 82/89 | 100/103 | 93/114 |
-| lancer | 98/127 | 110/151 | 103/107 | 96/117 | 82/119 | 89/79 | 79/141 | 114/117 | 100/134 | 100/151 | 79/132 | 117/117 | 96/89 | 93/110 | 86/127 | 89/91 | 110/107 | 96/117 |
-| golem | 77/96 | 86/117 | 77/82 | 72/89 | 62/91 | 66/59 | 55/110 | 86/89 | 77/103 | 79/117 | 62/103 | 89/89 | 72/66 | 72/82 | 69/96 | 66/69 | 84/82 | 72/89 |
-| shade | 96/93 | 107/112 | 98/79 | 91/89 | 79/89 | 86/55 | 75/105 | 110/86 | 98/100 | 96/114 | 75/98 | 114/86 | 93/62 | 91/82 | 82/93 | 86/66 | 107/79 | 93/89 |
-| hook | 98/103 | 112/124 | 96/86 | 91/96 | 86/96 | 82/59 | 110/114 | 107/91 | 100/110 | 103/127 | 82/107 | 110/93 | 89/69 | 96/86 | 89/103 | 82/72 | 103/84 | 96/96 |
-| mimic | 100/107 | 110/127 | 100/91 | 96/100 | 82/103 | 86/66 | 75/119 | 112/98 | 100/114 | 103/130 | 82/112 | 114/100 | 93/75 | 96/93 | 89/107 | 86/77 | 110/91 | 96/100 |
-| twins | 112/121 | 130/146 | 110/103 | 105/112 | 96/117 | 93/75 | 127/137 | 121/110 | 117/130 | 117/148 | 91/127 | 127/112 | 103/84 | 107/110 | 100/121 | 93/86 | 119/103 | 110/112 |
-| echo | 84/117 | 96/139 | 84/100 | 82/110 | 72/112 | 75/75 | 79/130 | 96/107 | 84/124 | 86/141 | 69/121 | 98/110 | 82/82 | 82/103 | 77/117 | 75/86 | 93/100 | 82/110 |
-| glitch | 93/112 | 107/134 | 91/96 | 86/105 | 82/107 | 77/69 | 105/127 | 103/103 | 96/119 | 96/137 | 75/117 | 105/105 | 84/79 | 89/96 | 84/112 | 77/82 | 98/96 | 91/105 |
-| shroom | 89/96 | 103/117 | 86/82 | 82/89 | 77/91 | 75/57 | 100/110 | 96/89 | 91/103 | 91/117 | 72/100 | 100/89 | 79/66 | 86/82 | 82/96 | 75/69 | 93/82 | 86/89 |
+| attacker \ victim | stick | brick | zip | volt | blade | puff | ogre | slick | lancer | golem | shade | hook | mimic | twins | boing | rook | mop | snowball | doodle | hive | rikishi | hose | gust | dyno | brolly | burrow | strings | ribbon | flambe | orbit | magnus | echo | glitch | shroom | median |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| stick | 103/139 | 112/165 | 103/119 | 96/130 | 82/130 | 89/89 | 77/155 | 114/130 | 103/148 | 114/182 | 84/146 | 117/130 | 96/100 | 98/121 | 103/119 | 82/158 | 96/137 | 110/130 | 103/117 | 117/127 | 89/174 | 105/124 | 103/110 | 100/148 | 103/114 | 86/144 | 105/121 | 98/112 | 89/148 | 107/105 | 91/160 | 93/139 | 89/103 | 110/119 | 101.5/130 |
+| brick | 66/105 | 75/127 | 66/89 | 62/98 | 52/96 | 57/64 | 77/117 | 75/96 | 69/112 | 75/139 | 52/110 | 79/98 | 62/72 | 64/91 | 66/89 | 50/121 | 62/103 | 75/98 | 66/89 | 77/96 | 57/132 | 69/91 | 69/82 | 64/112 | 69/84 | 55/107 | 69/91 | 64/84 | 57/112 | 72/77 | 59/124 | 59/105 | 57/75 | 75/89 | 66/97 |
+| zip | 114/96 | 127/117 | 114/82 | 110/89 | 93/89 | 100/59 | 107/107 | 127/89 | 114/103 | 127/127 | 93/100 | 130/89 | 107/69 | 110/84 | 114/82 | 91/110 | 110/96 | 117/91 | 114/82 | 130/89 | 100/124 | 119/84 | 117/75 | 112/103 | 117/77 | 98/100 | 117/84 | 110/77 | 100/103 | 121/72 | 103/112 | 103/96 | 100/69 | 124/82 | 113/89 |
+| volt | 112/100 | 124/121 | 112/86 | 107/96 | 91/93 | 98/62 | 127/112 | 127/93 | 114/107 | 124/132 | 93/105 | 130/93 | 107/72 | 107/86 | 112/86 | 89/117 | 107/100 | 114/96 | 112/84 | 127/91 | 100/127 | 117/89 | 114/77 | 110/110 | 114/82 | 96/103 | 117/89 | 107/82 | 100/110 | 119/72 | 103/117 | 103/100 | 98/72 | 124/84 | 112/93 |
+| blade | 89/132 | 105/158 | 98/112 | 89/124 | 75/121 | 86/82 | 75/148 | 110/124 | 96/141 | 105/174 | 75/139 | 112/124 | 93/91 | 89/114 | 96/112 | 72/151 | 84/130 | 107/124 | 96/112 | 110/121 | 86/167 | 100/117 | 98/103 | 91/141 | 98/107 | 79/137 | 98/117 | 91/107 | 79/141 | 103/98 | 79/153 | 82/132 | 84/96 | 105/112 | 92/124 |
+| puff | 121/144 | 137/167 | 117/121 | 114/132 | 103/132 | 103/91 | 137/158 | 132/130 | 124/151 | 134/185 | 100/148 | 134/132 | 112/103 | 117/124 | 117/121 | 98/162 | 117/141 | 124/134 | 117/121 | 134/130 | 110/179 | 121/124 | 119/112 | 121/151 | 119/117 | 107/146 | 121/124 | 112/114 | 110/151 | 124/107 | 110/165 | 110/144 | 103/105 | 127/121 | 117/132 |
+| ogre | 72/105 | 82/127 | 72/89 | 69/98 | 55/96 | 62/64 | 66/119 | 82/96 | 72/112 | 82/139 | 57/110 | 84/98 | 69/72 | 69/91 | 72/89 | 55/121 | 69/105 | 79/98 | 72/89 | 84/96 | 62/134 | 75/91 | 72/82 | 69/114 | 72/84 | 59/110 | 75/91 | 69/82 | 62/114 | 77/75 | 62/124 | 64/105 | 62/75 | 79/89 | 70.5/97 |
+| slick | 96/121 | 110/144 | 93/105 | 89/114 | 82/112 | 82/77 | 107/137 | 103/112 | 98/130 | 107/158 | 79/127 | 107/114 | 89/86 | 91/105 | 93/105 | 77/139 | 91/121 | 98/114 | 93/103 | 105/110 | 84/153 | 96/107 | 93/96 | 96/130 | 93/98 | 84/124 | 96/107 | 89/98 | 86/130 | 98/91 | 84/141 | 86/121 | 82/89 | 100/103 | 93/113 |
+| lancer | 98/127 | 110/151 | 103/107 | 96/117 | 79/117 | 89/79 | 79/141 | 114/117 | 100/134 | 110/165 | 79/132 | 117/117 | 96/89 | 93/110 | 103/107 | 82/144 | 91/124 | 110/119 | 103/105 | 117/114 | 91/158 | 105/110 | 103/98 | 96/134 | 103/103 | 84/130 | 103/110 | 96/100 | 86/134 | 107/91 | 86/146 | 86/127 | 89/91 | 110/107 | 97/117 |
+| golem | 77/96 | 86/117 | 77/82 | 72/89 | 59/89 | 66/59 | 55/110 | 86/89 | 77/103 | 86/130 | 62/103 | 89/89 | 72/66 | 72/82 | 77/82 | 59/112 | 72/96 | 84/91 | 77/82 | 89/89 | 66/124 | 79/84 | 77/75 | 75/105 | 77/77 | 64/100 | 79/84 | 72/75 | 66/105 | 82/69 | 69/114 | 69/96 | 66/69 | 84/82 | 76/89 |
+| shade | 96/93 | 107/112 | 98/79 | 91/89 | 77/86 | 86/55 | 75/105 | 110/86 | 98/100 | 105/124 | 75/98 | 114/86 | 93/62 | 91/82 | 98/79 | 77/107 | 89/93 | 107/89 | 98/77 | 112/84 | 89/119 | 103/82 | 100/72 | 93/100 | 100/75 | 82/96 | 100/82 | 96/75 | 82/100 | 105/66 | 84/110 | 82/93 | 86/66 | 107/79 | 96/86 |
+| hook | 98/103 | 112/124 | 96/86 | 91/96 | 82/93 | 82/59 | 110/114 | 107/91 | 100/110 | 110/137 | 82/107 | 110/93 | 89/69 | 96/86 | 96/86 | 79/117 | 93/100 | 103/96 | 96/84 | 110/91 | 89/130 | 98/89 | 96/75 | 98/110 | 96/79 | 86/105 | 96/89 | 91/79 | 89/110 | 100/69 | 89/119 | 89/103 | 82/72 | 103/84 | 96/93 |
+| mimic | 100/107 | 110/127 | 100/91 | 96/100 | 79/98 | 86/66 | 75/119 | 112/98 | 100/114 | 110/139 | 82/112 | 114/100 | 93/75 | 96/93 | 100/91 | 77/121 | 96/105 | 110/100 | 100/89 | 114/96 | 86/134 | 103/93 | 100/82 | 96/114 | 100/86 | 84/110 | 103/93 | 96/86 | 86/114 | 105/79 | 89/124 | 89/107 | 86/77 | 110/91 | 98/99 |
+| twins | 112/121 | 130/146 | 110/103 | 105/112 | 93/112 | 93/75 | 127/137 | 121/110 | 117/130 | 127/160 | 91/127 | 127/112 | 103/84 | 107/110 | 110/103 | 89/139 | 105/119 | 119/114 | 110/100 | 124/110 | 100/153 | 112/105 | 110/93 | 112/130 | 110/96 | 96/124 | 112/105 | 103/96 | 100/130 | 114/89 | 98/144 | 100/121 | 93/86 | 119/103 | 110/112 |
+| boing | 119/139 | 130/165 | 119/119 | 114/130 | 96/130 | 103/89 | 132/155 | 132/127 | 119/148 | 130/179 | 98/144 | 137/130 | 112/98 | 114/121 | 119/119 | 96/158 | 112/137 | 121/130 | 119/117 | 134/127 | 105/174 | 124/121 | 121/110 | 117/148 | 121/112 | 103/144 | 121/121 | 114/112 | 105/148 | 127/105 | 107/160 | 107/139 | 103/103 | 130/119 | 119/130 |
+| rook | 86/117 | 98/139 | 82/98 | 79/110 | 72/107 | 72/72 | 98/130 | 93/107 | 89/124 | 96/151 | 69/121 | 96/107 | 77/82 | 82/100 | 82/98 | 66/132 | 82/114 | 91/110 | 82/98 | 96/105 | 75/146 | 86/103 | 84/89 | 86/124 | 84/93 | 75/119 | 84/100 | 79/93 | 77/124 | 89/84 | 75/134 | 77/117 | 72/84 | 91/98 | 82/107 |
+| mop | 89/110 | 103/130 | 86/93 | 84/103 | 75/103 | 75/69 | 103/124 | 98/100 | 93/117 | 100/144 | 72/117 | 100/103 | 82/77 | 86/96 | 86/93 | 72/127 | 84/110 | 96/103 | 86/93 | 100/100 | 79/139 | 89/96 | 89/86 | 89/119 | 89/89 | 77/114 | 89/96 | 82/89 | 82/117 | 91/82 | 79/127 | 82/110 | 75/79 | 96/93 | 86/103 |
+| snowball | 69/96 | 77/117 | 69/82 | 64/89 | 55/89 | 59/59 | 77/110 | 77/89 | 69/103 | 77/127 | 55/103 | 82/89 | 64/66 | 64/82 | 69/82 | 52/110 | 64/96 | 75/91 | 69/82 | 79/89 | 59/124 | 72/84 | 69/75 | 66/103 | 69/77 | 57/100 | 72/84 | 64/77 | 59/103 | 72/72 | 59/112 | 62/96 | 59/69 | 75/82 | 69/89 |
+| doodle | 117/137 | 132/160 | 114/117 | 110/127 | 100/127 | 100/86 | 132/151 | 127/124 | 121/144 | 130/176 | 98/141 | 130/127 | 110/96 | 112/117 | 114/117 | 96/153 | 112/134 | 121/127 | 114/114 | 130/124 | 105/169 | 119/119 | 117/107 | 117/146 | 117/110 | 103/139 | 117/119 | 110/110 | 107/144 | 121/103 | 105/158 | 107/137 | 100/100 | 124/117 | 114/127 |
+| hive | 93/112 | 105/132 | 89/96 | 86/103 | 77/103 | 77/69 | 105/124 | 100/103 | 96/119 | 103/146 | 75/117 | 103/103 | 84/79 | 89/96 | 89/96 | 75/127 | 89/110 | 98/105 | 89/93 | 103/100 | 82/141 | 93/98 | 91/86 | 93/119 | 91/89 | 82/114 | 91/96 | 86/89 | 84/119 | 96/82 | 82/130 | 84/112 | 77/82 | 98/96 | 89/103 |
+| rikishi | 89/117 | 105/137 | 100/98 | 89/107 | 75/107 | 89/72 | 69/130 | 114/105 | 89/124 | 110/151 | 72/121 | 110/107 | 96/82 | 86/100 | 91/98 | 72/132 | 84/114 | 103/107 | 96/96 | 117/103 | 79/146 | 103/100 | 103/89 | 89/124 | 103/91 | 82/119 | 93/100 | 89/91 | 89/124 | 107/82 | 98/134 | 82/117 | 79/84 | 110/96 | 90/107 |
+| hose | 110/124 | 124/146 | 105/105 | 103/114 | 91/112 | 93/77 | 124/137 | 117/112 | 112/130 | 121/160 | 89/127 | 121/114 | 100/86 | 103/105 | 105/105 | 89/139 | 103/121 | 114/114 | 105/103 | 119/112 | 98/153 | 110/107 | 107/96 | 110/132 | 107/98 | 96/127 | 110/107 | 100/98 | 98/130 | 112/89 | 96/141 | 98/124 | 91/89 | 114/103 | 105/113 |
+| gust | 114/127 | 130/151 | 110/107 | 107/117 | 96/117 | 96/82 | 127/141 | 124/117 | 117/134 | 127/165 | 93/132 | 127/117 | 103/89 | 110/110 | 110/107 | 91/144 | 107/124 | 119/119 | 110/107 | 124/114 | 103/158 | 114/110 | 110/98 | 114/137 | 110/103 | 100/130 | 112/110 | 105/103 | 103/134 | 117/96 | 103/146 | 103/127 | 96/93 | 119/107 | 110/117 |
+| dyno | 79/114 | 89/137 | 82/98 | 77/107 | 64/105 | 69/72 | 59/127 | 91/105 | 82/124 | 89/151 | 64/119 | 93/107 | 75/82 | 77/98 | 82/98 | 62/130 | 75/114 | 89/107 | 82/96 | 93/103 | 69/144 | 84/100 | 82/89 | 77/124 | 82/91 | 66/117 | 82/100 | 77/91 | 69/124 | 86/84 | 72/134 | 72/114 | 69/84 | 89/96 | 78/106 |
+| brolly | 105/151 | 119/179 | 103/130 | 98/141 | 89/141 | 89/98 | 119/167 | 114/139 | 107/160 | 117/196 | 84/158 | 117/141 | 96/110 | 100/132 | 103/130 | 82/172 | 98/151 | 110/144 | 103/130 | 117/137 | 93/189 | 105/132 | 103/119 | 105/162 | 103/124 | 91/155 | 105/132 | 98/124 | 93/162 | 107/114 | 91/174 | 96/151 | 89/112 | 110/130 | 103/141 |
+| burrow | 69/110 | 77/130 | 72/93 | 66/103 | 55/100 | 59/69 | 79/121 | 79/100 | 72/117 | 79/144 | 55/114 | 82/100 | 66/75 | 66/93 | 72/93 | 52/124 | 66/107 | 77/103 | 72/91 | 82/98 | 59/137 | 75/96 | 72/84 | 69/117 | 72/86 | 57/112 | 72/96 | 66/86 | 59/117 | 75/79 | 62/127 | 62/110 | 59/79 | 77/91 | 70.5/100 |
+| strings | 107/139 | 121/165 | 105/119 | 103/130 | 91/130 | 91/89 | 121/155 | 117/127 | 110/148 | 119/179 | 89/144 | 119/130 | 100/100 | 103/121 | 105/119 | 86/158 | 103/137 | 114/130 | 105/117 | 119/127 | 96/174 | 110/121 | 105/110 | 107/148 | 105/112 | 93/144 | 107/121 | 100/112 | 96/148 | 110/105 | 96/160 | 98/139 | 91/103 | 114/119 | 105/130 |
+| ribbon | 134/146 | 151/172 | 130/124 | 127/137 | 114/134 | 117/93 | 151/160 | 144/134 | 137/155 | 148/187 | 110/151 | 151/134 | 124/103 | 130/127 | 130/124 | 107/165 | 127/144 | 137/137 | 130/124 | 148/132 | 117/182 | 137/127 | 132/114 | 134/155 | 132/117 | 117/148 | 134/127 | 127/117 | 119/155 | 137/110 | 119/167 | 121/146 | 114/107 | 141/124 | 130/134 |
+| flambe | 72/112 | 82/134 | 72/96 | 69/105 | 59/103 | 62/72 | 84/127 | 79/103 | 75/121 | 82/148 | 57/119 | 82/105 | 66/79 | 69/98 | 69/96 | 55/130 | 69/112 | 77/105 | 69/96 | 82/103 | 64/144 | 72/98 | 72/89 | 72/121 | 72/91 | 62/117 | 72/98 | 66/91 | 64/121 | 75/82 | 62/132 | 64/112 | 59/82 | 77/96 | 70.5/104 |
+| orbit | 103/137 | 117/165 | 98/117 | 96/130 | 86/127 | 86/86 | 117/153 | 110/127 | 105/146 | 114/179 | 82/144 | 114/130 | 93/98 | 98/119 | 98/117 | 82/158 | 96/137 | 107/130 | 98/117 | 112/124 | 89/172 | 103/121 | 100/107 | 103/148 | 100/110 | 89/141 | 100/119 | 93/110 | 91/148 | 105/103 | 89/160 | 91/137 | 86/100 | 107/117 | 98/128.5 |
+| magnus | 75/84 | 86/100 | 72/69 | 69/77 | 62/75 | 62/48 | 86/93 | 82/75 | 77/89 | 84/112 | 59/89 | 84/77 | 69/55 | 72/72 | 72/69 | 59/96 | 72/82 | 79/77 | 72/69 | 84/75 | 66/107 | 75/72 | 75/62 | 75/89 | 72/64 | 64/86 | 75/72 | 69/64 | 66/89 | 77/57 | 66/98 | 69/84 | 62/59 | 79/69 | 72/76 |
+| echo | 84/117 | 96/139 | 84/100 | 82/110 | 69/107 | 75/75 | 79/130 | 96/107 | 84/124 | 96/151 | 69/121 | 98/110 | 82/82 | 82/103 | 84/100 | 66/132 | 82/117 | 93/110 | 84/98 | 98/107 | 75/146 | 89/103 | 86/91 | 82/127 | 86/96 | 72/119 | 89/103 | 82/93 | 75/124 | 91/89 | 75/137 | 77/117 | 75/86 | 93/100 | 83/108.5 |
+| glitch | 93/112 | 107/134 | 91/96 | 86/105 | 79/103 | 77/69 | 105/127 | 103/103 | 96/119 | 105/148 | 75/117 | 105/105 | 84/79 | 89/96 | 89/96 | 75/130 | 89/110 | 98/105 | 89/96 | 103/103 | 82/141 | 93/98 | 91/86 | 93/121 | 91/89 | 82/117 | 93/98 | 86/89 | 84/121 | 96/82 | 82/130 | 84/112 | 77/82 | 98/96 | 90/104 |
+| shroom | 89/96 | 103/117 | 86/82 | 82/89 | 75/89 | 75/57 | 100/110 | 96/89 | 91/103 | 100/127 | 72/100 | 100/89 | 79/66 | 86/82 | 86/82 | 72/110 | 84/96 | 93/91 | 86/82 | 98/89 | 79/124 | 89/84 | 86/75 | 89/103 | 86/77 | 77/100 | 89/84 | 82/77 | 79/103 | 91/69 | 79/112 | 82/96 | 75/69 | 93/82 | 86/89 |
 <!-- ko:end -->
 
 **Level 9 against level 9:** all 120 pairs, three matches on each of two stages (Battlefield layout, Final Destination), four stocks, no items. It says how well the CPU plays them, not how strong they are in somebody's hands; under 25 or over 75 % of the matches is a finding.
 <!-- robin:start -->
 | Fighter | matches won | stocks | 
 |---|---|---|
-| blade | 75 % of 96 | +79 |
-| zip | 73 % of 96 | +84 |
-| volt | 72 % of 96 | +90 |
-| echo | 70 % of 96 | +81 |
-| brick | 69 % of 96 | +76 |
-| stick | 65 % of 96 | +63 |
-| puff | 61 % of 96 | +52 |
-| ogre | 56 % of 96 | +13 |
-| twins | 51 % of 96 | +12 |
-| shroom | 45 % of 96 | -18 |
-| lancer | 43 % of 96 | -36 |
-| slick | 34 % of 96 | -60 |
-| mimic | 29 % of 96 | -79 |
-| shade | 27 % of 96 | -93 |
-| hook | 27 % of 96 | -74 |
-| glitch | 27 % of 96 | -86 |
-| golem | 26 % of 96 | -104 |
+| zip | 74 % of 198 | +177 |
+| volt | 74 % of 198 | +191 |
+| brick | 73 % of 198 | +164 |
+| echo | 71 % of 198 | +157 |
+| blade | 69 % of 198 | +165 |
+| ribbon | 68 % of 198 | +134 |
+| stick | 67 % of 198 | +124 |
+| puff | 64 % of 198 | +106 |
+| rook | 60 % of 198 | +77 |
+| brolly | 56 % of 198 | +40 |
+| shroom | 54 % of 198 | +5 |
+| hive | 53 % of 198 | +3 |
+| ogre | 52 % of 198 | +6 |
+| twins | 51 % of 198 | +2 |
+| strings | 51 % of 198 | -7 |
+| mop | 50 % of 198 | -6 |
+| hose | 49 % of 198 | +10 |
+| doodle | 49 % of 198 | +4 |
+| boing | 47 % of 198 | -12 |
+| orbit | 47 % of 198 | -10 |
+| dyno | 46 % of 198 | -13 |
+| rikishi | 46 % of 198 | -25 |
+| gust | 46 % of 198 | -42 |
+| flambe | 46 % of 198 | -20 |
+| slick | 40 % of 198 | -85 |
+| lancer | 37 % of 198 | -95 |
+| snowball | 37 % of 198 | -81 |
+| magnus | 37 % of 198 | -111 |
+| burrow | 36 % of 198 | -89 |
+| shade | 31 % of 198 | -154 |
+| mimic | 31 % of 198 | -126 |
+| golem | 30 % of 198 | -165 |
+| glitch | 29 % of 198 | -173 |
+| hook | 28 % of 198 | -151 |
 <!-- robin:end -->
 No finding: nobody is under 25 or over 75 %.
 
@@ -272,39 +323,77 @@ No finding: nobody is under 25 or over 75 %.
 <!-- chains:start -->
 | thrower | throw | from | to | on |
 |---|---|---|---|---|
-| zip | uthrow | 20 % | 40 % | stick, echo |
-| zip | uthrow | 10 % | 20 % | zip |
-| volt | uthrow | 50 % | 60 % | stick, echo |
+| zip | uthrow | 20 % | 40 % | stick, mop, echo |
+| zip | uthrow | 10 % | 20 % | zip, boing, hose, strings |
+| zip | uthrow | 30 % | 40 % | blade |
+| zip | uthrow | 40 % | 50 % | burrow |
+| volt | uthrow | 50 % | 60 % | stick, mop, echo |
 | blade | uthrow | 0 % | 50 % | stick, echo |
 | blade | uthrow | 70 % | 80 % | brick |
-| blade | uthrow | 0 % | 10 % | zip, twins, glitch |
-| blade | uthrow | 30 % | 60 % | blade |
-| slick | uthrow | 0 % | 40 % | stick, echo |
-| lancer | uthrow | 0 % | 50 % | stick, echo |
+| blade | uthrow | 0 % | 10 % | zip, twins, hose, strings, glitch |
+| blade | uthrow | 20 % | 60 % | blade |
+| blade | uthrow | 0 % | 40 % | boing |
+| blade | uthrow | 10 % | 50 % | mop |
+| blade | uthrow | 0 % | 30 % | snowball |
+| blade | uthrow | 50 % | 70 % | dyno, flambe |
+| blade | uthrow | 30 % | 60 % | burrow |
+| blade | uthrow | 0 % | 20 % | ribbon |
+| slick | uthrow | 0 % | 40 % | stick, mop, echo |
+| slick | uthrow | 0 % | 30 % | boing |
+| slick | uthrow | 0 % | 20 % | snowball, strings |
+| slick | uthrow | 30 % | 50 % | burrow |
+| lancer | uthrow | 0 % | 50 % | stick, mop, echo |
 | lancer | uthrow | 30 % | 80 % | brick |
-| lancer | uthrow | 10 % | 20 % | zip |
-| lancer | uthrow | 0 % | 60 % | blade |
-| lancer | uthrow | 50 % | 80 % | ogre |
-| lancer | uthrow | 0 % | 10 % | glitch |
-| golem | uthrow | 0 % | 30 % | stick, echo |
-| golem | uthrow | 0 % | 10 % | blade |
-| shade | uthrow | 10 % | 60 % | stick, echo |
+| lancer | uthrow | 10 % | 20 % | zip, doodle |
+| lancer | uthrow | 0 % | 60 % | blade, burrow |
+| lancer | uthrow | 50 % | 80 % | ogre, magnus |
+| lancer | uthrow | 0 % | 40 % | boing |
+| lancer | uthrow | 0 % | 10 % | snowball, strings, glitch |
+| lancer | uthrow | 20 % | 70 % | dyno, flambe |
+| lancer | uthrow | 0 % | 20 % | ribbon |
+| golem | uthrow | 0 % | 30 % | stick, mop, echo |
+| golem | uthrow | 0 % | 10 % | blade, boing, ribbon, flambe |
+| golem | uthrow | 0 % | 20 % | snowball, burrow |
+| shade | uthrow | 10 % | 60 % | stick, mop, echo |
 | shade | uthrow | 50 % | 80 % | brick |
-| shade | uthrow | 0 % | 10 % | zip, twins, glitch |
+| shade | uthrow | 0 % | 10 % | zip, twins, doodle, hose, ribbon, glitch |
 | shade | uthrow | 30 % | 60 % | blade |
+| shade | uthrow | 0 % | 30 % | boing, snowball |
+| shade | uthrow | 40 % | 70 % | dyno |
+| shade | uthrow | 20 % | 60 % | burrow |
+| shade | uthrow | 0 % | 20 % | strings |
+| shade | uthrow | 30 % | 70 % | flambe |
+| shade | uthrow | 60 % | 90 % | magnus |
 | hook | uthrow | 60 % | 80 % | brick |
 | hook | uthrow | 70 % | 90 % | volt |
-| hook | uthrow | 40 % | 50 % | blade |
-| hook | uthrow | 60 % | 90 % | ogre |
+| hook | uthrow | 40 % | 50 % | blade, burrow |
+| hook | uthrow | 60 % | 90 % | ogre, magnus |
 | hook | uthrow | 80 % | 100 % | lancer |
-| hook | uthrow | 90 % | 110 % | golem |
+| hook | uthrow | 100 % | 130 % | golem |
 | hook | uthrow | 80 % | 110 % | shade |
-| twins | uthrow | 10 % | 80 % | stick, echo |
+| hook | uthrow | 90 % | 130 % | rikishi |
+| hook | uthrow | 50 % | 70 % | dyno, flambe |
+| twins | uthrow | 10 % | 80 % | stick, mop, echo |
 | twins | uthrow | 60 % | 70 % | brick |
 | twins | uthrow | 100 % | 110 % | brick |
-| twins | uthrow | 0 % | 10 % | zip |
-| twins | uthrow | 20 % | 90 % | blade |
-| twins | uthrow | 0 % | 30 % | twins, glitch |
+| twins | uthrow | 0 % | 10 % | zip, doodle |
+| twins | uthrow | 20 % | 80 % | blade |
+| twins | uthrow | 0 % | 30 % | twins, hose, strings, ribbon, glitch |
+| twins | uthrow | 0 % | 50 % | boing, snowball |
+| twins | uthrow | 90 % | 100 % | dyno |
+| twins | uthrow | 30 % | 90 % | burrow |
+| twins | uthrow | 60 % | 100 % | flambe |
+| ribbon | uthrow | 10 % | 50 % | stick, mop, echo |
+| ribbon | uthrow | 60 % | 70 % | brick |
+| ribbon | uthrow | 10 % | 20 % | zip |
+| ribbon | uthrow | 30 % | 50 % | blade |
+| ribbon | uthrow | 0 % | 20 % | boing, strings |
+| ribbon | uthrow | 0 % | 30 % | snowball |
+| ribbon | uthrow | 50 % | 60 % | dyno |
+| ribbon | uthrow | 30 % | 60 % | burrow |
+| ribbon | uthrow | 0 % | 10 % | ribbon |
+| ribbon | uthrow | 40 % | 60 % | flambe |
+| shroom | uthrow | 40 % | 50 % | mop |
 <!-- chains:end -->
 
 ## Deviations from Melee (ROADMAP M0-DOC-01)

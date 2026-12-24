@@ -1,0 +1,68 @@
+// Behaviours of special moves, continued (src/sim/specials.js has the hooks and the rules): Strings, Ribbon, Flambe, Orbit, Magnus (ROADMAP M2-FTR-MORE, owner decision 47).
+import { Math } from './exact.js';
+import { ownOf, clampTo, crewNew } from './crew-kit.js';
+import { stickOf, calmDown, touchDown } from './specials-a.js';
+
+const moonOf = (p, S) => S.G.crew(p, 'moon') || crewNew(p, S.G, S, 'moon', { x: p.x, y: p.y - 16, r: 12, ground: 'pass', life: p.s.trait === 'orbit' ? 1e6 : 120, more: { a: 0, st: '', vx: 0, vy: 0 } });
+export const SPECIALS_C = {
+  // ---- Strings ----
+  // The wooden cross swings, and he with it, feet first: down and up again in an arc. With the strings cut (ownOf(p).cut) it is a stumble.
+  pendulum: { onStart(p) { if (!p.onGround) p.airOnce = true; if (ownOf(p).cut > 0) p.variant = 'slack'; }, onFrame(p, f, m, S) {
+    calmDown(p, m, f, 0.8); const u = (f - m.startup) / m.active; if (u <= 0) return; if (p.variant === 'slack') { if (u <= 1) p.vx = p.facing * 5; return; } if (u > 1) { p.vx *= 0.92; return; } if (f === m.startup + 1) { S.emit('sfx', 'swing', true, p.fighter); p.sp = { air: !p.onGround }; } const down = p.sp && p.sp.air;
+    p.vx = p.facing * (3 + m.selfVel * Math.sin(Math.PI * Math.min(1, u * 1.1))); p.vy = down || u > 0.45 ? 6.4 * Math.cos(Math.PI * u) * (down ? 1 : 0.9) : 0; p.noGrav = true; p.fastFalling = false; if (p.vy < 0) p.onGround = false; if (f % 4 === 0) S.emit('fx', 'streak', p.x - p.facing * 8, p.y + 14, { dur: 7, color: S.pink, dir: p.facing });
+  }, onLand(p) { if (p.sp) p.sp.air = false; return true; } },
+  // Pulled up by whoever it is that holds the other end; cut, he only jumps.
+  hoist: { onStart(p) { p.airOnce = true; if (ownOf(p).cut > 0) p.variant = 'slack'; }, onFrame(p, f, m, S) {
+    const x = stickOf(p)[0]; calmDown(p, m, f, 0.6); const u = f - m.startup; if (u <= 0) return; if (u === 1) { p.onGround = false; p.fastFalling = false; S.emit('sfx', 'jump', p.fighter); if (p.variant) { p.vy = -10.5; p.vx = x * 3; } } if (p.variant) return; if (u <= m.pull) { p.vy = -m.rise * (1 - 0.55 * u / m.pull); p.vx = clampTo(p.vx + x * 0.9, -5.6, 5.6); p.noGrav = true; } else p.vx = clampTo(p.vx + x * 0.3, -4.6, 4.6);
+  } },
+  // Lets go of himself: a heap on the floor. Whoever hits the heap has the strings around him (the move's `counter`, variant `hit`).
+  limp: { onFrame(p, f, m, S) { if (p.variant === 'hit') { if (f === 1) { S.emit('sfx', 'twinkle'); S.emit('fx', 'ring', p.x, p.y - 20, { dur: 18, color: S.pink, r: 80 }); } return; } p.vx *= 0.8; if (f === m.counter.frames[0]) S.emit('sfx', 'land', p.fighter); if (!p.onGround) p.vy = Math.min(p.vy + 0.4, 12); }, onLand() { return true; } },
+
+  // ---- Ribbon ----
+  // The wave leaves the ribbon and goes on by itself, slowly, up and down.
+  sendwave: { onFrame(p, f, m, S) { calmDown(p, m, f, 2); if (f !== m.startup + 1) return; const old = S.mine(p, 'wave'), B = m.shot; if (old) old.life = Math.min(old.life, 8); S.spawnProjectile(p, { kind: 'wave', x: p.x + p.facing * 40, y: p.y - 14, vx: p.facing * B.speed, sway: B.sway, r: B.r, life: B.life, dmg: m.dmg, bkb: m.bkb, kbg: m.kbg, angle: m.angle, pierce: true, ground: 'pass', clanks: false }); S.emit('sfx', 'swing', false, p.fighter); }, onLand() { return true; } },
+  // A cartwheel past everything: nothing holds her while she is upside down (the move's `inv`), and her feet arrive on the other side.
+  vaultover: { onStart(p) { if (!p.onGround) p.airOnce = true; }, onFrame(p, f, m, S) { calmDown(p, m, f, 1); if (f <= m.startup) return; if (f === m.startup + 1) { p.vy = -m.hop; p.onGround = false; p.fastFalling = false; S.emit('sfx', 'jump', p.fighter); } if (f <= m.startup + m.active) { p.vx = p.facing * m.selfVel; if (f % 4 === 0) S.emit('particles', p.x, p.y, 1, 0, [S.pink, '#fff']); } else p.vx *= 0.9; }, onLand(p, m, S) { return touchDown(p, m, S); } },
+  // The ribbon round and round her: what flies at her is sent back (`reflect`), who is near is drawn in, and the last turn lets go.
+  ringround: { onFrame(p, f, m, S) { const G = S.G; if (p.onGround) p.vx *= 0.8; else { p.vy = Math.min(p.vy, 1.1); p.vx *= 0.95; } if (f <= m.startup || f > m.startup + m.active) return; if (f % 6 === 1) S.emit('sfx', 'swing', false, p.fighter); if (f > m.startup + m.active - 4) return; for (const v of G.foes(p)) { if (!G.free(v) || v.ledge || v.shielding) continue; const dx = p.x - v.x, d = Math.hypot(dx, p.y - v.y); if (d < 104 && d > 24) v.x += Math.sign(dx) * 1.5; } }, onLand() { return true; } },
+
+  // ---- Flambe ----
+  // The pancake goes up; if the pan is under it when it comes down it is one step hotter (MATES.cake, four steps). Without one in the pan he pours a new one; while it is in the air there is only the pan (variant `empty`).
+  flip: { onStart(p, m, S) { if (S.G.shots().some(q => q.crew && q.kind === 'cake' && q.owner === p.id && q.st === 'up')) p.variant = 'empty'; }, onFrame(p, f, m, S) {
+    calmDown(p, m, f, 2.6); if (f !== m.startup + 1 || p.variant) return; const G = S.G, o = ownOf(p), n = o.cake || 0, x = stickOf(p)[0], L = G.shots().filter(q => q.crew && q.kind === 'cake' && q.owner === p.id); if (L.length >= 2) G.gone(L[0]); o.cake = 0; crewNew(p, G, S, 'cake', { x: p.x + p.facing * 30, y: p.y - 32, r: 15, vx: x * 1.7 + p.vx * 0.4, vy: -9.2 - 0.35 * n, life: 900, more: { lv: n, st: 'up', bit: {} } }); S.emit('sfx', 'swing', false, p.fighter); if (n > 2) S.emit('particles', p.x + p.facing * 30, p.y - 34, 8, 0, S.sparks);
+  }, onLand() { return true; } },
+  // Dinner is served: as hot as it is. With an empty pan it is the pan itself (variant `pan`).
+  serve: { onStart(p) { if (!(ownOf(p).cake > 0)) p.variant = 'pan'; }, onFrame(p, f, m, S) { calmDown(p, m, f, 2); if (p.variant) { if (f > m.startup && f <= m.startup + m.active) p.vx = p.facing * m.selfVel; else if (f > m.startup) p.vx *= 0.86; return; } if (f !== m.startup + 1) return; const o = ownOf(p), n = o.cake || 1, B = m.shot; o.cake = 0; S.spawnProjectile(p, { kind: 'pancake', x: p.x + p.facing * 40, y: p.y - 18, vx: p.facing * (B.speed + n), vy: stickOf(p)[1] * 3, g: B.g, r: B.r + 2 * n, life: B.life, dmg: B.dmg[n], bkb: 20 + 8 * n, kbg: 70 + 3 * n, angle: 42, hops: n }); S.emit('sfx', 'throw'); if (n > 3) { S.emit('sfx', 'boom'); S.emit('shake', 5); } }, onLand() { return true; } },
+  // The pan pointed at the floor, and the gas turned all the way up.
+  flare: { onFrame(p, f, m, S) { const x = stickOf(p)[0]; calmDown(p, m, f, 1); if (f <= m.startup) return; if (f === m.startup + 1) { p.vy = -m.rise; p.vx = x * 4; p.onGround = false; p.fastFalling = false; S.emit('sfx', 'boom'); S.emit('fx', 'boom', p.x, p.y + 44, { dur: 20, color: '#ff8a1e', r: 40 }); } if (f <= m.startup + m.active) { p.vx = clampTo(p.vx + x * 0.32, -4.8, 4.8); S.emit('particles', p.x, p.y + 40, 2, 0, ['#ffd23f', '#ff7a1f', '#ff4a1e']); } } },
+  // One turn of the mill: whoever stays in it for half a second has to sneeze.
+  pepper: { onFrame(p, f, m, S) { calmDown(p, m, f, 2.4); if (f !== m.startup + 1) return; const G = S.G, old = G.crew(p, 'pepper'); if (old) old.life = Math.min(old.life, 10); crewNew(p, G, S, 'pepper', { x: p.x + p.facing * 40, y: p.y - 24, r: 16, vx: p.facing * 2.6, vy: -0.6, ground: 'pass', life: m.shot.life, more: { most: m.shot.r, nose: {} } }); S.emit('sfx', 'puff'); S.emit('fx', 'puff', p.x + p.facing * 34, p.y - 26, { dur: 18, color: '#4b4038', r: 24 }); }, onLand() { return true; } },
+
+  // ---- Orbit ----
+  sendmoon: { onFrame(p, f, m, S) { calmDown(p, m, f, 2.2); if (f !== m.startup + 1) return; const q = moonOf(p, S); if (!q || q.st === 'sent' || q.st === 'lost') { S.emit('sfx', 'puff'); return; } q.st = 'sent'; q.t = 0; q.d = p.facing; q.tilt = stickOf(p)[1]; q.x0 = p.x; q.y0 = p.y - 16; q.bit = {}; S.emit('sfx', 'throw'); }, onLand() { return true; } },
+  // Sideways on both jets; a quarter of the tank (m.fuel), or as far as what is left of it goes.
+  thrust: { onFrame(p, f, m, S) { calmDown(p, m, f, 0.6); if (f <= m.startup) return; const o = ownOf(p); if (f === m.startup + 1) { const n = o.fuel === undefined ? 100 : o.fuel; p.sp = { v: n >= m.fuel ? m.selfVel : m.selfVel * 0.55 }; o.fuel = Math.max(0, n - m.fuel); S.emit('sfx', 'jump', p.fighter, true); S.emit('fx', 'ring', p.x - p.facing * 18, p.y - 14, { dur: 12, color: '#ffd23f', r: 34 }); } if (f <= m.startup + m.active && p.sp) { p.vx = p.facing * p.sp.v; if (!p.onGround) { p.vy = 0; p.noGrav = true; } S.emit('particles', p.x - p.facing * 16, p.y - 10, 2, -p.facing, ['#ffd23f', '#ff8a1e', '#fff']); } else p.vx *= 0.88; } },
+  // The tank lasts for a little more than a second and fills up on the ground only (TRAITS.orbit). Let go of B and he is free to do something else with what is left.
+  jet: { onFrame(p, f, m, S) {
+    const [x, , i] = stickOf(p), o = ownOf(p); if (o.fuel === undefined) o.fuel = 100; calmDown(p, m, f, 0.6); if (f <= m.startup) return; if (f === m.startup + 1) { p.onGround = false; p.fastFalling = false; p.vy = Math.min(p.vy, o.fuel > 8 ? -6 : -3); S.emit('sfx', 'jump', p.fighter); } if (f > m.startup + m.active) return;
+    if (o.fuel <= 0) { S.endAttack(p); p.helpless = true; S.emit('sfx', 'puff'); return; } o.fuel = Math.max(0, o.fuel - m.burn); p.noGrav = true; p.vy = Math.max(p.vy - 0.9, -m.climb); p.vx = clampTo(p.vx + x * 0.5, -5, 5); S.emit('particles', p.x - p.facing * 8, p.y + 26, 1, 0, ['#ffd23f', '#ff8a1e', '#fff']); if (f % 9 === 0) S.emit('sfx', 'hiss'); const on = S.G.cpu(p) ? p.y > S.G.box().y - 90 : i.specialHeld; if (!on && f > m.startup + 7) { S.endAttack(p); return; } if (f === m.startup + m.active) { p.attackFrame -= m.active - 1; p.hitLog = {}; }
+  } },
+  // The moon comes close and goes round so fast that it is everywhere at once.
+  eclipse: { onFrame(p, f, m, S) { calmDown(p, m, f, 1.6); const q = moonOf(p, S); if (!p.onGround) p.vy = Math.min(p.vy, 1.8); if (!q) return; if (f > m.startup + m.active) { if (q.st === 'tight') q.st = ''; return; } if (q.st !== 'lost') q.st = 'tight'; if (f > m.startup && f % 7 === 1) S.emit('sfx', 'swing', false, p.fighter); }, onEnd(p, S) { const q = S.G.crew(p, 'moon'); if (q && q.st === 'tight') q.st = ''; }, onLand() { return true; } },
+
+  // ---- Magnus ----
+  // A nut, a gear or a spring; it bends towards whoever carries a charge.
+  scrap: { onFrame(p, f, m, S) { calmDown(p, m, f, 2.6); if (f !== m.startup + 1) return; const y = stickOf(p)[1]; crewNew(p, S.G, S, 'scrap', { x: p.x + p.facing * 28, y: p.y - 26, r: 9, vx: p.facing * m.shot.speed, vy: -m.shot.up + y * 4, ground: 'pass', life: 110, more: { n: S.roll(p, 3), dmg: m.dmg } }); S.emit('sfx', 'throw'); }, onLand() { return true; } },
+  // Along his own field: to somebody who carries the other sign, away from somebody who carries the same, straight ahead if nobody does.
+  fielddash: { onStart(p) { if (!p.onGround) p.airOnce = true; }, onFrame(p, f, m, S) {
+    calmDown(p, m, f, 0.6); const o = ownOf(p), G = S.G; if (f <= m.startup) return; if (f === m.startup + 1) { let v = null, best = 440; for (const q of G.foes(p)) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (q.pole && q.pole.by === p.id && G.free(q) && d < best) { best = d; v = q; } } let dx = p.facing, dy = 0; if (v) { const k = v.pole.s === (o.pole || 1) ? -1 : 1; dx = k * (v.x - p.x) / (best || 1); dy = k * (v.y - p.y) / (best || 1); if (k < 0) dy = Math.min(dy, -0.25); } if (p.onGround && dy > 0) dy = 0; p.sp = { dx, dy }; if (Math.abs(dx) > 0.1) p.facing = Math.sign(dx); S.emit('sfx', 'jump', p.fighter, true); S.emit('fx', 'ring', p.x, p.y - 16, { dur: 14, color: (o.pole || 1) > 0 ? '#ff4a5a' : '#4a9aff', r: 50 }); }
+    if (f <= m.startup + m.active && p.sp) { p.vx = p.sp.dx * m.selfVel; p.vy = p.sp.dy * m.selfVel; p.noGrav = true; if (p.vy < 0) p.onGround = false; S.emit('fx', 'streak', p.x - p.facing * 12, p.y - 16, { dur: 8, color: S.pink, dir: p.facing }); } else { p.vx *= 0.8; if (f === m.startup + m.active + 1) p.vy *= 0.4; }
+  }, onHit(p, v, m, S) { S.endAttack(p); p.vx *= -0.2; p.vy = -7; p.onGround = false; }, onLand() { return true; } },
+  // Pushes off from the ground; near it, further.
+  maglev: { onFrame(p, f, m, S) { const x = stickOf(p)[0]; calmDown(p, m, f, 0.8); if (f <= m.startup) return; if (f === m.startup + 1) { let near = 999; for (const s of S.G.platforms()) { if (s.gone || p.x < s.x || p.x > s.x + s.w) continue; const d = S.G.floor(s, p.x) - p.y - 40; if (d > -4 && d < near) near = d; } p.vy = -(m.rise + (near < 200 ? 2.6 : 0)); p.vx = x * 4.2; p.onGround = false; p.fastFalling = false; S.emit('sfx', 'jump', p.fighter); for (let k = 0; k < 3; k++) S.emit('fx', 'ring', p.x, p.y + 44 + 14 * k, { dur: 12 + 5 * k, color: k % 2 ? '#4a9aff' : '#ff4a5a', r: 44 - 8 * k }); } if (f <= m.startup + m.active) p.vx = clampTo(p.vx + x * 0.32, -5, 5); } },
+  // Plus is minus now: whoever he charged feels it at once (m.jolt).
+  flippoles: { onFrame(p, f, m, S) {
+    calmDown(p, m, f, 2); if (f !== m.startup + 1) return; const o = ownOf(p), G = S.G; o.pole = -(o.pole || 1); const c = o.pole > 0 ? '#ff4a5a' : '#4a9aff'; S.emit('fx', 'ring', p.x, p.y - 14, { dur: 18, color: c, r: 74 }); S.emit('fx', 'ring', p.x, p.y - 14, { dur: 12, color: '#ffffff', r: 44 }); S.emit('sfx', 'twinkle');
+    for (const v of G.foes(p)) { if (!v.pole || v.pole.by !== p.id || !G.free(v) || v.ledge) continue; const dx = v.x - p.x, dy = v.y - p.y, d = Math.hypot(dx, dy) || 1; if (d > 330) continue; const k = (v.pole.s === o.pole ? 1 : -1) * m.jolt * (1 - d / 420); v.vx += dx / d * k; v.vy += Math.min(0, dy / d * k) - 3; v.onGround = false; v.fastFalling = false; }
+  }, onLand() { return true; } },
+};

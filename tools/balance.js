@@ -4,6 +4,7 @@
 //   node tools/balance.js robin [--write]    every pair at level 9, 3 matches on each of 2 stages (tests/roundrobin.json, GDD.md)
 //   node tools/balance.js chains [--write]   how far each throw can be followed by another grab, without a gap to act in (GDD.md)
 //   ... --json                               the raw numbers instead of a table (tests/slow.js reads them)
+//   ... --from=FILE                          the raw numbers of an earlier run (what --json printed) instead of measuring
 //   ... --only=stick,volt                    only these fighters; --jobs=N child processes (default: as many as there are processors)
 // The same numbers are checked by tests/slow.js, a small sample of them by tests/sim.js (section 482).
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync, spawn } = require('child_process'), repo = path.resolve(__dirname, '..');
@@ -19,12 +20,12 @@ function stats(f) {   // one row: what the kit says, and the jumps as they come 
 // ---- the KO table ----
 // Measured as the tuning targets of GDD.md always were (tests/sim.js, section 19): the victim stands where the move hits, does not steer the launch, and from then on is a level 9 CPU that does all it can to come back. With survival DI the numbers would be about 45 % higher.
 const aim = {};   // where a smash hurts most: the tip of a blade, both of the Twins ... { 'blade fsmash golem': [dx, dy] }
-function pinned(g, a, v, mv, pc, at) {   // plays the move until its last hit has landed on a victim held at `at`; false = nothing hit
+function pinned(g, a, v, mv, pc, at) {   // (Rook is hit from behind: in front of him stands his tower; 3 per cent are Orbit's moon, not his smash) plays the move until its last hit has landed on a victim held at `at`; false = nothing hit
   g.startMatch({ countdown: 0, slots: [{ f: a, cpu: false }, { f: v, cpu: true, lv: 9 }], settings: { stage: 'battlefield', items: 'off' } }); g.setCpu(false); const P = g.opt('players'), p = P[0], q = P[1], n = P.find(o => o.lead === 0), m = g.platforms()[0], M = Object.assign({}, g.opt('attacks')[mv], p.s.moves[mv]), last = Math.max(1, ...[].concat(M.rehit || [])); for (let i = 0; i < 12; i++) g.update();
-  p.x = m.x + m.w / 2; p.y = m.y - 40; p.onGround = true; p.facing = 1; p.vx = 0; q.hp = pc; q.action = null; for (const o of P) if (o.lead === 1) { o.stocks = 0; o.x = -9000; } if (n) { n.x = p.x - 34; n.y = p.y; n.facing = 1; } g.startAttack(p, mv);
+  p.x = m.x + m.w / 2; p.y = m.y - 40; p.onGround = true; p.facing = 1; p.vx = 0; q.hp = pc; q.action = null; if (q.s.trait === 'rook') q.facing = 1; for (const o of P) if (o.lead === 1) { o.stocks = 0; o.x = -9000; } if (n) { n.x = p.x - 34; n.y = p.y; n.facing = 1; } g.startAttack(p, mv);
   let hits = 0; for (let i = 0; i < 90; i++) {   // the Twins: until she has hit as well (he holds the victim still for her with his own hit)
     q.x = p.x + at[0]; q.y = p.y + at[1]; q.vx = q.vy = q.kbVx = q.kbVy = 0; q.onGround = !at[1]; q.hitstun = 0; q.hitstop = 0; q.action = null; q.attackFrame = 0; q.jumpsquat = 0; q.ledge = false;
-    const h = q.hp; if (n && i === 6 && n.attackFrame === 0) g.startAttack(n, mv); g.update(); if (q.hp > h) hits++; const she = n && n.attackFrame > 0 && hits < 2; if (q.hp > h && p.attackFrame >= last && !she) return { p, q }; if (p.attackFrame === 0 && !she && i > 8) return hits && !n ? { p, q } : false;
+    const h = q.hp; if (n && i === 6 && n.attackFrame === 0) g.startAttack(n, mv); g.update(); const got = q.hp > h + 3.5; if (got) hits++; const she = n && n.attackFrame > 0 && hits < 2; if (got && p.attackFrame >= last && !she) return { p, q }; if (p.attackFrame === 0 && !she && i > 8) return hits && !n ? { p, q } : false;
   }
   return false;
 }
@@ -75,6 +76,7 @@ if (require.main !== module) return;
 const args = process.argv.slice(2), mode = args[0], write = args.includes('--write'), opt = k => { const q = args.find(a => a.startsWith(`--${k}=`)); return q ? q.slice(k.length + 3) : ''; }, only = opt('only').split(',').filter(Boolean), K = keys(), jobs = +opt('jobs') || os.cpus().length;
 function put(file, mark, text) { const p = path.join(repo, file), s = fs.readFileSync(p, 'utf8'), a = `<!-- ${mark}:start -->`, b = `<!-- ${mark}:end -->`; if (!s.includes(a)) throw new Error(`${file} has no ${a}`); fs.writeFileSync(p, s.slice(0, s.indexOf(a) + a.length) + '\n' + text + '\n' + s.slice(s.indexOf(b))); }
 async function split(units) {   // runs `node balance.js part <mode> <json of units>` in several processes and puts the answers together
+  if (opt('from')) return JSON.parse(fs.readFileSync(opt('from'), 'utf8'));
   const n = Math.max(1, Math.min(jobs, units.length)), parts = Array.from({ length: n }, (_, i) => units.filter((_, j) => j % n === i)), out = {}; await Promise.all(parts.map(U => new Promise((ok, no) => { const c = spawn(process.execPath, [__filename, 'part', mode, JSON.stringify(U)], { stdio: ['ignore', 'pipe', 'inherit'] }); let s = ''; c.stdout.on('data', d => { s += d; }); c.on('close', e => { if (e) no(new Error('a part failed')); else { Object.assign(out, JSON.parse(s)); ok(); } }); }))); return out;
 }
 const json = args.includes('--json'), raw = o => new Promise(ok => process.stdout.write(JSON.stringify(o) + '\n', ok));

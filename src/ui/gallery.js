@@ -1,5 +1,6 @@
 import { btn, screenHead } from './screens.js';
 import { MOVE_NAMES } from './home.js';
+import { CAST } from '../data/cast.js';
 // The fighters (ROADMAP M3-MODE-08), behind Records: who they are, every pose and every move of theirs in slow repetition, what they are good at, and what the player has done with them. Whoever is not won yet is a shadow with a hint.
 export const BIOS = {
   stick: 'The first line on the page, drawn in the margin during a very long meeting. Nobody gave him a reason to fight, so he found one himself. Everything he does is plain, and plain is hard to beat.',
@@ -21,6 +22,7 @@ export const BIOS = {
   shroom: 'He lives where the forest gets tired of being green. He does not attack, he says, he shares. Stay near him for long, and left becomes a matter of opinion.',
 };
 const BUILTIN = { idle: 'Standing', walk: 'Walking', run: 'Running', jump: 'Jumping', fall: 'Falling', shield: 'Shielding', hurt: 'Hit', taunt: 'Taunt', win0: 'Victory', win1: 'Victory with A', win2: 'Victory with B' };
+for (const k in CAST) BIOS[k] = CAST[k].bio;
 export const GALLERY_POSES = [...Object.keys(BUILTIN), ...Object.keys(MOVE_NAMES).filter(m => m !== 'jab2')];
 export function poseName(k, F) { return BUILTIN[k] || ((F.info && F.info.moves[k]) || MOVE_NAMES[k]) + ' (' + MOVE_NAMES[k] + ')'; }
 export function galleryHtml(keys, names) {

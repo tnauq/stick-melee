@@ -11,14 +11,24 @@ import { drawDive, drawDiveHead } from './hook.js';
 import { drawChest, drawChestHead } from './mimic.js';
 import { drawPaper, drawPaperHead } from './twins.js';
 import { drawShroom, drawShroomHead } from './shroom.js';
+import { drawCoil, drawCoilHead, drawTower, drawTowerHead, drawMop, drawMopHead, drawSnow, drawSnowHead, drawPen, drawPenHead, drawVeil, drawVeilHead } from './looks-a.js';
+import { drawSumo, drawSumoHead, drawHose, drawHoseHead, drawKiteGirl, drawKiteHead, drawMiner, drawMinerHead, drawGranny, drawGrannyHead, drawMole, drawMoleHead } from './looks-b.js';
+import { drawPuppet, drawPuppetHead, drawGym, drawGymHead, drawChef, drawChefHead, drawAstro, drawAstroHead, drawMagnet, drawMagnetHead } from './looks-c.js';
+import { moreWeapons } from './weapons.js';
 import { fiSil, fiLimb, fiPoly, fiInked, fiPart, fiEyes, fiMouth } from './ink.js';
-export const INK = '#0b0e22', CLOTH = { band: '#fff3d6', bandShade: '#d9b88c', scarf: '#ffd23f', scarfShade: '#d08a1e', steel: '#c9d2e8', steelShade: '#77809f', volt: '#f6ff7a', voltShade: '#a9b51f', cape: '#7a4de0', capeShade: '#4a2a9c', gold: '#ffcf5a', goldShade: '#b97f1e', hide: '#9a6238', hideShade: '#5f3a1f', horn: '#f6ead0', hornShade: '#bfa374', coat: '#f1f4ff', coatShade: '#a7b1d6', cap: '#ff7a45', capShade: '#b8431f', plume: '#35d07f', plumeShade: '#168049', moss: '#86dd52', mossShade: '#3f8f33', straw: '#f0cf78', strawShade: '#b5852f', strawDeep: '#6e4a18', brass: '#f0b64c', brassShade: '#a86c20', lock: '#ffd35c', lockShade: '#b5791c', twin: '#fff1c4', twinShade: '#d6bf86', shroom: '#d04fe8', shroomSpot: '#fff6d2', shroomGill: '#ffb7dc', shroomCream: '#fff1d2', shroomCreamShade: '#d9bd94' };
-const LOOKS = { pixel: [drawPixel, drawPixelHead], rock: [drawRock, drawRockHead], kasa: [drawKasa, drawKasaHead], dive: [drawDive, drawDiveHead], chest: [drawChest, drawChestHead], paper: [drawPaper, drawPaperHead], shroom: [drawShroom, drawShroomHead] };   // looks drawn in files of their own: the whole figure, the head
+export const INK = '#0b0e22', CLOTH = { band: '#fff3d6', bandShade: '#d9b88c', scarf: '#ffd23f', scarfShade: '#d08a1e', steel: '#c9d2e8', steelShade: '#77809f', volt: '#f6ff7a', voltShade: '#a9b51f', cape: '#7a4de0', capeShade: '#4a2a9c', gold: '#ffcf5a', goldShade: '#b97f1e', hide: '#9a6238', hideShade: '#5f3a1f', horn: '#f6ead0', hornShade: '#bfa374', coat: '#f1f4ff', coatShade: '#a7b1d6', cap: '#ff7a45', capShade: '#b8431f', plume: '#35d07f', plumeShade: '#168049', moss: '#86dd52', mossShade: '#3f8f33', straw: '#f0cf78', strawShade: '#b5852f', strawDeep: '#6e4a18', brass: '#f0b64c', brassShade: '#a86c20', lock: '#ffd35c', lockShade: '#b5791c', twin: '#fff1c4', twinShade: '#d6bf86', shroom: '#d04fe8', shroomSpot: '#fff6d2', shroomGill: '#ffb7dc', shroomCream: '#fff1d2', shroomCreamShade: '#d9bd94',
+  mitt: '#ff5a4a', mittShade: '#a82a2a', wall: '#d8434a', wallShade: '#86202c', work: '#4a86e0', workShade: '#24488c', wool: '#ff7a45', woolShade: '#b03f1e', paper: '#fff6e0', paperShade: '#cdbd94', strawHat: '#f2dc9a', strawHatShade: '#b58d44',
+  belt: '#5a3fae', beltShade: '#2f1f6a', rescue: '#e8a23a', rescueShade: '#8a5414', plait: '#c8602a', beard: '#e0793a', beardShade: '#96431a', coatRed: '#b8405a', coatRedShade: '#701f34', hardHat: '#ffd23f', hardHatShade: '#b98a10',
+  motley: '#ffd23f', motleyShade: '#b07f14', leotard: '#5a35b0', leotardShade: '#331a70', apron: '#fffaf0', apronShade: '#c3b89c', visor: '#ffb52e', visorShade: '#a8640e' };
+const LOOKS = { pixel: [drawPixel, drawPixelHead], rock: [drawRock, drawRockHead], kasa: [drawKasa, drawKasaHead], dive: [drawDive, drawDiveHead], chest: [drawChest, drawChestHead], paper: [drawPaper, drawPaperHead], shroom: [drawShroom, drawShroomHead],
+  coil: [drawCoil, drawCoilHead], tower: [drawTower, drawTowerHead], mop: [drawMop, drawMopHead], snow: [drawSnow, drawSnowHead], pen: [drawPen, drawPenHead], veil: [drawVeil, drawVeilHead],
+  sumo: [drawSumo, drawSumoHead], hose: [drawHose, drawHoseHead], kite: [drawKiteGirl, drawKiteHead], miner: [drawMiner, drawMinerHead], granny: [drawGranny, drawGrannyHead], mole: [drawMole, drawMoleHead],
+  puppet: [drawPuppet, drawPuppetHead], gym: [drawGym, drawGymHead], chef: [drawChef, drawChefHead], astro: [drawAstro, drawAstroHead], magnet: [drawMagnet, drawMagnetHead] };   // looks drawn in files of their own: the whole figure, the head
 // Accessory colours: CLOTH, or an alternate outfit's one colour on whatever the look wears (band, scarf, cape, steel ...).
 const mix = (hex, f) => '#' + [1, 3, 5].map(i => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * f)).toString(16).padStart(2, '0')).join(''), outfits = {};
 export function clothOf(c) {
   if (!c) return CLOTH; if (outfits[c]) return outfits[c]; const d = mix(c, 0.66), o = outfits[c] = Object.assign({}, CLOTH);
-  for (const k of ['band', 'scarf', 'steel', 'volt', 'cape', 'hide', 'coat', 'cap', 'plume', 'moss', 'straw', 'brass', 'lock', 'twin']) { o[k] = c; o[k + 'Shade'] = d; } o.strawDeep = mix(c, 0.4); o.shroom = c; return o;
+  for (const k of ['band', 'scarf', 'steel', 'volt', 'cape', 'hide', 'coat', 'cap', 'plume', 'moss', 'straw', 'brass', 'lock', 'twin', 'mitt', 'wall', 'work', 'wool', 'paper', 'strawHat', 'belt', 'rescue', 'plait', 'beard', 'coatRed', 'hardHat', 'motley', 'leotard', 'apron', 'visor']) { o[k] = c; o[k + 'Shade'] = d; } o.strawDeep = mix(c, 0.4); o.shroom = c; return o;
 }
 const FI = {
   round:  { arm: [5.4, 4.4, 5], leg: [7, 5.4, 5], chest: 7.2, waist: 4.4, fist: 5, foot: 9.5 },
@@ -54,6 +64,7 @@ function fiWeapon(c, F, at) {   // at = [x, y] of the hand if it is not the usua
     part([[-3, -2.6], [10, -4], [L - 12, -6.4], [L, 2.4], [8, 2.8], [-3, 2.4]], '#7d88a8', [[[4, -2.8], [L - 12, -5.2], [L - 3, 1], [4, 0.4]], '#f2f6ff']); if (!F.sil) { c.fillStyle = F.ink; c.beginPath(); c.arc(8, -0.6, 1.7, 0, Math.PI * 2); c.fill(); }
   }
   else if (W.style === 'staff') { part([[B, -2.4], [L, -2.4], [L, 2.4], [B, 2.4]], '#8a5a34', [[[B, -2.4], [L, -2.4], [L, -0.6], [B, -0.6]], '#b98350']); for (const [x, d] of [[B, -1], [L, 1]]) part([[x - 9 * d, -4], [x, -4], [x + 5 * d, 0], [x, 4], [x - 9 * d, 4]], F.cl.steelShade, [[[x - 9 * d, -4], [x, -4], [x + 5 * d, 0], [x - 9 * d, 0]], F.cl.steel]); }
+  else if (moreWeapons(c, W.style, L, B, part, F)) { /* src/render/weapons.js */ }
   else if (gadgetTool(c, W.style, L, part, F)) { /* one of the thirteen: src/render/gadgets.js */ }
   else { part([[-11, -1.8], [4, -1.8], [4, 1.8], [-11, 1.8]], F.cl.goldShade); part([[3, -8], [7, -8], [7, 8], [3, 8]], F.cl.goldShade, [[[3, -8], [7, -8], [7, 0], [3, 0]], F.cl.gold]); part([[7, -3.6], [L - 9, -2.8], [L, 0], [L - 9, 2.8], [7, 3.6]], F.cl.steelShade, [[[7, -3.6], [L - 9, -2.8], [L, 0], [7, 0]], '#f2f6ff']); }
   c.restore();
