@@ -1,0 +1,19 @@
+# Listening feedback for the game's music (ROADMAP M3-AUD-07). Lives only on listen/* branches: a push there sends the tracks named in ask.json to a model that can hear, and its answers end up in this run's log.
+# The key is the repository secret OPENAI_API_KEY; it is never printed.
+name: listen
+on:
+  push:
+    branches: ['listen/**']
+permissions:
+  contents: read
+concurrency:
+  group: listen
+jobs:
+  ask:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node ask.mjs
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}

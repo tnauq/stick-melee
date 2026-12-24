@@ -1,0 +1,14 @@
+{
+ "model": "gpt-6.3-astra",
+ "jobs": [
+  {
+   "id": "camp",
+   "files": [
+    "camp.mp3"
+   ],
+   "effort": "medium",
+   "max": 5000,
+   "question": "This is a short loop for a resting place in a fighting game: a clearing at night, a fire, somebody plays a guitar with his fingers, somebody a mouth organ, a third one whistles. 76 bpm, G major. Everything is synthesized, there are no samples. Order: 0:00 two bars of introduction, 0:06 the mouth organ tells its tune (8 bars), 0:32 the tune that is whistled (8 bars), 0:57 embers (4 quiet bars), 1:10 the first tune again.\nI do not want marks. Tell me (1) what you actually hear, instrument by instrument, with times: does the guitar sound like fingers on a real guitar, the mouth organ like a mouth organ, the whistle like lips; what gives each of them away as synthetic; (2) every FAULT with its time: wrong or clashing notes, notes out of tune, clicks, distortion, something much too loud or too quiet, a seam between two parts; (3) think of five well known campfire or resting-place pieces from popular games that people love (for example the calm guitar pieces at a bonfire or a camp); name them, and say in which measurable ways this one differs from them (tempo, density, brightness, dynamics, how the melody moves, space), and which ONE change would bring it closest to that family. Do not suggest copying any melody."
+  }
+ ]
+}
