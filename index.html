@@ -43,6 +43,17 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .overlay button.sel, .overlay button:focus-visible { background: var(--sun); color: var(--ink); outline: none; }   /* gamepad / keyboard highlight */
 .desc { font-size: 14px; color: #c3c9e6; min-height: 17px; }
 .hint { font-size: 13px; color: #aeb6da; max-width: 980px; text-align: center; line-height: 1.45; }
+/* The start screen (M3-UI-14): the name over the brawl on the game canvas; the whole screen is one button. */
+#start { justify-content: flex-start; gap: 0; padding: 0; overflow: hidden; background: linear-gradient(180deg, rgba(8, 10, 28, 0.78), rgba(8, 10, 28, 0.2) 38%, rgba(8, 10, 28, 0) 58%, rgba(8, 10, 28, 0.82)); }
+.st-logo { position: relative; z-index: 1; pointer-events: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6vh 3.4%; width: min(84vw, 138vh); margin-top: max(5.5vh, env(safe-area-inset-top, 0px)); line-height: 0; } .st-logo svg { width: 48%; height: auto; overflow: visible; fill: none; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; }
+.st-logo .st-ink { stroke: #0b0e22; stroke-width: 20; } .st-logo .st-lit { stroke: rgba(255, 255, 255, 0.85); stroke-width: 1.8; transform: translate(-1.2px, -1.8px); }
+.st-logo svg:first-child { animation: st-l 0.42s 0.06s cubic-bezier(0.5, 0, 0.9, 0.6) both; } .st-logo svg:last-child { animation: st-r 0.42s 0.06s cubic-bezier(0.5, 0, 0.9, 0.6) both; } @keyframes st-l { from { transform: translateX(-130vw); } } @keyframes st-r { from { transform: translateX(130vw); } }
+#start.blow .st-logo { animation: st-blow 0.42s cubic-bezier(0.2, 0.8, 0.3, 1); } @keyframes st-blow { 0% { transform: scale(1.09) rotate(-1.2deg); } 28% { transform: scale(0.985) rotate(0.6deg); } 60% { transform: scale(1.01) rotate(-0.2deg); } 100% { transform: none; } }
+#start #st-go { position: absolute; inset: 0; width: 100%; height: 100%; min-width: 0; margin: 0; padding: 0 16px max(4.5vh, env(safe-area-inset-bottom, 0px)); clip-path: none; background: none; box-shadow: none; transform: none; display: flex; align-items: flex-end; justify-content: center; color: #fff; }
+#start #st-go:hover, #start #st-go.sel, #start #st-go:focus-visible { background: none; color: #fff; } #st-go.sel #st-word { color: var(--sun); }
+#st-word { display: block; font-size: clamp(20px, 5.4vh, 38px); line-height: 1; font-weight: 800; font-style: italic; padding: 0.42em 1.5em 0.48em; background: linear-gradient(90deg, rgba(8, 10, 28, 0), rgba(8, 10, 28, 0.86) 22%, rgba(8, 10, 28, 0.86) 78%, rgba(8, 10, 28, 0)); } #start.ready #st-word { animation: st-beat 1.7s ease-in-out infinite; } @keyframes st-beat { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+@media (max-width: 720px) and (orientation: portrait) { .st-logo { width: 78vw; margin-top: max(8vh, env(safe-area-inset-top, 0px)); } .st-logo svg { width: 100%; } .st-logo svg:last-child { margin-left: 7vw; } #st-word { font-size: 25px; } }
+@media (prefers-reduced-motion: reduce) { .st-logo, .st-logo svg, #start.blow .st-logo, #start.ready #st-word { animation: none !important; } }
 /* The main menu (M3-UI-03): a slanted panel with the list on the left; on the right the match one tap away: its fighters on its stage (drawn by the game canvas in #t-ring) over their cards. */
 #menu { display: grid; grid-template-columns: minmax(390px, 36%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 0 34px; align-items: stretch; justify-content: stretch; padding: 22px max(26px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(34px, env(safe-area-inset-left, 0px)); overflow-x: hidden;
   background: linear-gradient(0deg, rgba(8, 10, 28, 0.9) 0, rgba(8, 10, 28, 0.55) 20%, rgba(8, 10, 28, 0) 40%); }
@@ -197,7 +208,11 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 <canvas id="c"></canvas>
 <div id="msg"></div>
 <div id="pausebtn" class="hidden">II</div>
-<div id="menu" class="overlay">
+<div id="start" class="overlay">
+  <div class="st-logo" role="img" aria-label="Stick Melee"><svg viewBox="-9 -7 226 76" aria-hidden="true"><g transform="skewX(-8) translate(9 0)"><use href="#lg-a" class="st-ink"/><use href="#lg-a" stroke="#1578c2" transform="translate(-1.5 3.5)"/><use href="#lg-a" stroke="#33ccff"/><use href="#lg-a" class="st-lit"/></g></svg><svg viewBox="-9 -7 226 76" aria-hidden="true"><g transform="skewX(-8) translate(-241 0)"><use href="#lg-b" class="st-ink"/><use href="#lg-b" stroke="#b3232c" transform="translate(-1.5 3.5)"/><use href="#lg-b" stroke="#ff5a5a"/><use href="#lg-b" class="st-lit"/></g></svg></div>
+  <button id="st-go"><b id="st-word">Loading</b></button>
+</div>
+<div id="menu" class="overlay hidden">
   <div class="m-side">
   <div class="logo"><svg viewBox="-6 -2 475 64" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="skewX(-8) translate(6 0)">
     <g stroke="#0b0e22" stroke-width="17"><g id="lg-a"><path transform="translate(0 0)" d="M34 7H13L5 15V21L12 28H27L34 35V43L26 51H4"/><path transform="translate(46 0)" d="M2 7H38M20 7V52"/><path transform="translate(92 0)" d="M13 18V35M1 21L13 27L26 15M13 35L3 52M13 35L23 52"/><circle cx="105" cy="9" r="4.5"/><path transform="translate(126 0)" d="M36 7H15L5 17V41L15 51H36"/><path transform="translate(172 0)" d="M6 6V52M35 6L8 30L36 52"/></g><g id="lg-b"><path transform="translate(244 0)" d="M4 52V7L22 31L40 7V52"/><path transform="translate(298 0)" d="M35 7H6V51H35M6 29H29"/><path transform="translate(341 0)" d="M6 6V51H33"/><path transform="translate(381 0)" d="M35 7H6V51H35M6 29H29"/><path transform="translate(424 0)" d="M35 7H6V51H35M6 29H29"/></g></g><use href="#lg-a" stroke="#33ccff" stroke-width="9"/><use href="#lg-b" stroke="#ff5a5a" stroke-width="9"/></g></svg><h1>STICK MELEE <small id="m-ver"></small></h1></div>
@@ -341,6 +356,8 @@ import { MELEE_SCALE, KB_SPEED, KB_DECAY, WEIGHT, SDI_DIST, ASDI_DIST, AMSAH_MAX
 import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
+import { DISCS } from './src/data/discs.js';
+import { openDisc } from './src/audio/disc.js';
 import { TRACKS, compose } from './src/data/tracks.js';
 import { voiceOf } from './src/data/voices.js';
 import { TRAINING_PCTS, TRAINING_SPEEDS, TRAINING_RECOVER, TRAINING_OOS, TRAINING_DI, TRAINING_TECH } from './src/data/training.js';
@@ -361,6 +378,7 @@ import { STAGES } from './src/data/stages.js';
 import { ITEM_FREQ, ITEM_TYPES } from './src/data/items.js';
 import { ITEM_KINDS, ITEM_WEIGHT, ITEM_CONTAINERS, ITEM_BOOM, ITEM_SIZE, ITEM_LOOT_MAX, PEBBLE, FAN_LIMIT } from './src/data/item-kinds.js';
 import { MAX_SLOTS, SLOT_COLORS, SLOT_SHAPES, TEAMS, cleanSlots, seatsOf, teamsOn } from './src/sim/lineup.js';
+import { CREW, startUnit, roundAt, crewAt, drawClash, drawSplinters, drawStreaks } from './src/ui/start.js';
 import { SCREENS, SCREEN_BACK, LEGAL_STAGES, RULE_ROWS, setupHtml, stagesHtml, rulesHtml, itemsHtml, soloHtml, eventsHtml, screenItems, slotInfo, nextControl, pickFighter, stepFighter, nextOutfit, nextLevel, nextHandicap, nextTeam, stepRule, randomStages } from './src/ui/screens.js';
 import { SETTING_TABS, MOVE_NAMES, settingsHtml, settingItems, recordsHtml, creditsHtml, recordRows, versusRows, stageRows } from './src/ui/home.js';
 import { tapes } from './src/sim/tape.js';
@@ -2792,8 +2810,12 @@ const AUDIO = (() => {
   }
   return { ctx, buses };
 })();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
+function musicHeat(calm) {   // (exact name) M3-AUD-05: 2 = the end is near (somebody's last stock, the last 30 s, sudden death, the boss at half his health); 0 = nobody has hit anybody for 8 s (calm = updates since); 1 = a fight
+  if (matchState !== 'playing' || gameMode === 'training' || countdown > 0 || entrance) return 1; const B = solo && solo.S && solo.S.boss, live = players.filter(p => p.stocks > 0 && !slotOf(p).idle && !slotOf(p).wire);
+  if (B ? B.hp <= B.max / 2 : suddenDeathOn || (rules.time > 0 && rules.time * 3600 - matchFrames <= 1800) || (rules.stocks > 1 && live.some(p => p.stocks === 1))) return 2; return calm > 480 ? 0 : 1;
+}
 const MUSIC = (() => {
-  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0, tune = null, hiss = null;   // tune = a track of src/data/tracks.js (M3-AUD-02), song = a 16-step loop (the title's)
+  let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0, tune = null, hiss = null, disc = null, discOut = null, want = null, asked = 0, ticked = 0, calm = 0;   // disc = recorded music (src/audio/disc.js), want = whose, asked = since when (s), calm = updates since the last hit   // tune = a track of src/data/tracks.js (M3-AUD-02), song = a 16-step loop (the title's)
   const hz = n => 440 * Math.pow(2, (n - 69) / 12);
   function ensure() {
     if (!MUSIC_VOLS[settings.music]) return null;
@@ -2802,7 +2824,7 @@ const MUSIC = (() => {
       out = ac.createGain(); out.connect(AUDIO.buses.music);
     }
     AUDIO.ctx();   // resumes the context and applies settings.vol
-    out.gain.value = MUSIC_VOLS[settings.music] * 0.25 * (duckT > 0 ? 0.4 : 1);
+    out.gain.value = MUSIC_VOLS[settings.music] * 0.25 * (duckT > 0 ? 0.4 : 1); if (disc) discOut.gain.value = MUSIC_VOLS[settings.music] * DISCS[want].gain * (duckT > 0 ? 0.4 : 1);
     return ac;
   }
   function note(n, t, dur, type, vol) {
@@ -2822,11 +2844,14 @@ const MUSIC = (() => {
   }
   return {
     unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
-    start(stage) { tune = compose(stage); song = tune || SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; },
+    start(stage) { tune = compose(stage); song = tune || SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; calm = 0; if (disc) disc.stop(0.4); disc = null; want = DISCS[stage] ? stage : null; },
+    rest() { if (disc && ac.currentTime - ticked > 0.2) disc.hush(); },   // the game stands still: so does the recording
     playing: () => (tune ? Object.keys(TRACKS).find(k => compose(k) === tune) : Object.keys(SONGS).find(k => SONGS[k] === song) || null),
     tick() {
       if (duckT > 0) duckT--;
-      if (!song) return; const a = ensure(); if (!a) return;
+      if (!song) return; const a = ensure(); if (!a) return; ticked = a.currentTime; calm = players.some(p => p.hitstun > 0 || p.shieldStun > 0) ? 0 : calm + 1;
+      if (want && !disc) { if (!discOut) { discOut = ac.createGain(); discOut.connect(AUDIO.buses.music); } asked = a.currentTime; disc = openDisc(want, DISCS[want], ac, discOut, url => fetch(url).then(q => { if (!q.ok) throw new Error(url); return q.arrayBuffer(); })); ensure(); }
+      if (disc) { disc.tick(musicHeat(calm)); if (disc.part() || (!disc.broken() && a.currentTime - asked < 4)) { nextT = 0; return; } }   // on its way: a little silence, then the old track until it is there
       const sp = 60 / song.bpm / 4;
       if (nextT < a.currentTime) nextT = a.currentTime + 0.05;   // first note, or we fell behind (tab hidden, pause)
       while (nextT < a.currentTime + 0.2) {
@@ -3830,7 +3855,7 @@ function stepFollow() { if (scenery.cut > 0) scenery.cut--; if (entrance) { cons
   followStep(follow, followTarget(boxes, stageView(), cssW / cssH));
 }
 function viewCamera() {   // the 2D transform of this frame: { s, ox, oy } as getCamera()
-  if (matchState === 'menu') return menuCamera();
+  if (matchState === 'menu') return screen === 'start' ? startCamera() : menuCamera();
   if (cinema.on && cinema.cam) { const C = cinema.cam, s = cssH / C.h; return { s, ox: cssW / 2 - C.x * s, oy: cssH / 2 - C.y * s }; }   // M3-REP-02: the free camera of a replay
   if ((settings.fixedCam || (gameMode === 'versus' && hasSpecial(rules, 'fixed'))) && !soloView()) return getCamera();
   const s = cssH / follow.h; return { s, ox: cssW / 2 - follow.x * s, oy: cssH / 2 - follow.y * s };
@@ -3852,6 +3877,7 @@ function drawScenery(cam, sx, sy) {
   }
   S.excite = Math.max(hype, S.excite - dt * 0.55);
   let lines = 0, punch = 0; if (!menu) for (const e of effects) { const k = { koblast: 1.1, boom: 0.9, rays: 0.95 }[e.kind]; if (!k) continue; const q = e.kind === 'koblast' ? edgeBlast(e) : e, a = k * Math.max(0, 1 - e.t / (e.kind === 'koblast' ? 26 : 15)); if (a > lines) { lines = a; S.focus = { x: (q.x * cam.s + cam.ox) / cssW, y: 1 - (q.y * cam.s + cam.oy) / cssH }; } }
+  if (screen === 'start') { const q = roundAt(startT); lines = q.hit < 0 ? 0.5 : 0.22 + 0.8 * Math.exp(-q.hit * 0.07); S.focus = { x: 0.5, y: 1 - START_Y }; }
   S.lines = lines * (calm ? 0.35 : 1); S.punch = S.lines; const look = settings.look || 'anime';
   const who = menu ? (screen ? [] : dolls) : players.filter(p => p.stocks > 0), view = { x: (cssW / 2 - cam.ox - sx) / cam.s, y: (cssH / 2 - cam.oy - sy) / cam.s, h: cssH / cam.s };
   return backdrop.draw({ key: st.scene || (currentStage in STAGES ? currentStage : 'battlefield'), w: platforms[0].w, cssW, cssH, scale: Math.min(dpr, 1.5) * S.scale, view, time: S.t, wind: S.wind, spin: S.spin, excite: S.excite, pulse: S.excite * (calm ? 0 : 0.8), form, formK: S.formK, formLift: S.lift,
@@ -3956,6 +3982,36 @@ function menuCamera() {   // stands the two fighters inside the title's free mid
   return { s, ox: q.left + q.width / 2 - (800 + Math.sin(t * 0.21) * 16) * s, oy: foot - (612 + Math.sin(t * 0.16) * 5) * s };
 }
 function drawDolls() { if (!lowQuality()) dolls.forEach(d => drawTrail(d)); dolls.forEach(d => drawStick(d)); }
+// ---- the start screen (M3-UI-14): the two fighters picked last run into each other in front of the others, who are pictures made once. src/ui/start.js knows who stands where.
+let startT = 0, startHeld = true; const START_Y = 0.63, crew = { key: '', pics: [] };   // START_Y: how far down the screen they meet
+const duel = [0, 1].map(i => Object.assign(JSON.parse(PLAYER_INIT[i]), { x: 0, y: 0, facing: i ? -1 : 1, onGround: false, wasGround: false, trail: [], rx: 0, ry: 0 }));   // rx, ry: his fist, foot or blade in the blow, seen from him
+function duelPose(d, at) { d.attackType = 'fsmash'; d.attackFrame = at; if (!at) d.attackType = null; updateArms(d); updateLegs(d); stepFlair([d]); }
+function blowAt(d) { d.attackType = 'fsmash'; const a = atkData(d); return a.startup + Math.ceil(a.active / 2); }
+function openStart() {   // (exact name) from the beginning: they run in again
+  startT = 0; startHeld = true; const alts = pickAlts(settings.p1, settings.alt1 || 0, settings.p2, settings.alt2 || 0);
+  duel.forEach((d, i) => { setFighter(d, i ? settings.p2 : settings.p1); d.alt = alts[i]; d.hat = i ? null : hatFor(d.fighter); const mid = blowAt(d); for (let n = 0; n < 24; n++) duelPose(d, mid); const h = [handWorld(d), ...feetWorld(d), ...(d.s.weapon ? [weaponAt(d, 0.72)] : [])].sort((a, b) => (b.x - a.x) * d.facing)[0]; d.rx = h.x + 7 * d.facing; d.ry = Math.min(h.y, 10); });   // a kick lands lower: his head stays under the name
+}
+function stepStart() {
+  startT++; const R = roundAt(startT), e = $('start'); if (R.hit === 0 && e && e.classList) { e.classList.remove('blow'); void e.offsetWidth; e.classList.add('blow'); }
+  duel.forEach(d => { const mid = blowAt(d); duelPose(d, R.k < 0.2 ? mid : R.hit > 236 && R.hit < 266 ? 0 : Math.max(1, atkData(d).startup - 2)); });
+}
+function startCamera() {   // low over the stage's ground, with a slow drift
+  const m = platforms[0], s = cssH / (cssW < cssH ? 640 : 470), t = scenery.t; return { s, ox: cssW / 2 - (m.x + m.w / 2 + Math.sin(t * 0.13) * 30) * s, oy: cssH * 0.965 - (m.y + Math.sin(t * 0.09) * 5) * s };
+}
+function castPic(q, w) {   // (exact name) one of the others in the middle of his move on a canvas of his own, w = its side on the screen (240 units); who is not won yet is a shadow
+  const n = Math.min(Math.ceil(w * Math.min(dpr, 2)), canvas.width, canvas.height), cv = document.createElement('canvas'), c = cv.getContext('2d'), k = n / 240, i = q[3] < 0 ? 0 : 1, d = Object.assign(JSON.parse(PLAYER_INIT[i]), { x: 0, y: 0, facing: i ? -1 : 1, onGround: false, wasGround: false, trail: [] }); cv.width = cv.height = n;
+  setFighter(d, q[0]); d.attackType = q[1]; for (let t = 1; t < 44; t++) { d.attackFrame = Math.min(t, q[2]); updateArms(d); updateLegs(d); stepFlair([d]); }
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, n, n); ctx.setTransform(k, 0, 0, k, n / 2, n / 2); picture = true; silhouette = isOpen(q[0]) ? null : i ? '#3a1030' : '#101a4a'; drawStick(d); silhouette = null; picture = false; ctx.restore();
+  c.drawImage(canvas, 0, 0, n, n, 0, 0, n, n); if (q[6] < 0.4) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = 'rgba(38, 26, 74, 0.36)'; c.fillRect(0, 0, n, n); } ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, n, n); ctx.restore(); return cv;
+}
+function drawStart() {   // (exact name)
+  const W = cssW, H = cssH, u = startUnit(W, H), R = roundAt(startT), calm = flashMode() !== 'normal', jolt = R.hit >= 0 && R.hit < 24 ? Math.exp(-R.hit * 0.2) * u * 0.024 * (settings.shake == null ? 100 : settings.shake) / 100 : 0, x = W / 2 + Math.sin(R.hit * 2.3) * jolt, y = H * START_Y + Math.cos(R.hit * 1.7) * jolt, K = u * 0.62 / 100;
+  const key = [Math.round(u), dpr, duel.map(d => d.fighter), openKeys().length].join(); if (crew.key !== key) { crew.key = key; let idle = !duel.some(d => d.fighter === 'stick'); crew.pics = CREW.map(q => { if (!duel.some(d => d.fighter === q[0])) return q; if (!idle) return null; idle = false; return ['stick', 'nair', 14, ...q.slice(3)]; }).filter(q => q && (isOpen(q[0]) || !FIGHTERS[q[0]].secret)).map(q => { const w = u * q[5] * 1.7; return { q, w, cv: castPic(q, w) }; }); }
+  const flat = () => ctx.setTransform(dpr, 0, 0, dpr, 0, 0), put = far => { crew.pics.forEach(({ q, w, cv }, i) => { if (q[6] < 0.4 !== far) return; const at = crewAt(q, startT, i, W / H); if (!at.a) return; ctx.setTransform(dpr, 0, 0, dpr, dpr * (x + at.x * u), dpr * (y + at.y * u)); ctx.rotate(at.turn * Math.PI / 180); ctx.drawImage(cv, -w / 2, -w / 2, w, w); }); flat(); };
+  ctx.save(); flat(); put(true); drawStreaks(ctx, x, y, u, startT); put(false); drawClash(ctx, x, y, u, startT, calm, INK);
+  duel.forEach((d, i) => { const side = i ? 1 : -1, push = R.k === 0 && !calm ? Math.sin(startT * 1.9 + i) * 0.5 * R.press : 0; ctx.setTransform(dpr * K, 0, 0, dpr * K, dpr * (x + side * R.k * u * 1.15 + push), dpr * (y - R.k * u * 0.05)); ctx.rotate(side * -0.16); ctx.translate(-d.rx, -d.ry); drawStick(d); });
+  flat(); drawSplinters(ctx, x, y, u, startT); ctx.restore();
+}
 
 function drawStar(x, y, r, rot, color, alpha) {
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.fillStyle = color;
@@ -4063,7 +4119,7 @@ let goFlash = 0;
 // M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
 let matchFrames = 0;
 
-function update() { const live = matchState === 'playing'; if (entrance && live) stepEntrance(); else { simStep(); if (live) tapeTick(); } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { stepDolls(); stepFlair(dolls); } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
+function update() { const live = matchState === 'playing'; if (entrance && live) stepEntrance(); else { simStep(); if (live) tapeTick(); } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
 
 function fmtClock(frames) {
   const f = Math.max(0, frames);
@@ -4115,7 +4171,7 @@ function render() {
   if (deep) ctx.clearRect(0, 0, canvas.width, canvas.height);
   else { ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (cam.ox + sxh), dpr * (cam.oy + syh));
-  markS = cam.s; if (menu) { if (!screen) drawDolls(); return; }
+  markS = cam.s; if (menu) { if (screen === 'start') drawStart(); else if (!screen) drawDolls(); return; }
   if (!deep) platforms.forEach(plat => {
     if (plat.depth) { ctx.fillStyle = '#26262f'; ctx.fillRect(plat.x, plat.y + plat.h, plat.w, plat.depth - plat.h); }
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
@@ -4352,7 +4408,7 @@ let lastTime = 0;
 let goShown = true;
 let accumulator = 0;
 // M2-ENG-01al: MAX_STEPS_PER_FRAME lives in src/data/const.js
-document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (matchState === 'playing') togglePause(true); lastTime = 0; setTimeout(() => MUSIC.rest(), 300); } });   // M1-EDGE-06: a hidden tab pauses a local match; lastTime = 0 so the first frame back runs no catch-up updates
 const step = 1000 / 60;
 let prevStart = false, padCapArmed = false;   // M1-INP-02e: padCapArmed = every pad button was up since the capture began
 function padTestText() {   // M3-UI-08a (exact name): per connected pad, the game action of each pressed button, the stick and the C-stick
@@ -4400,7 +4456,9 @@ function pollPadButtons() {
     prevStart = start; prevNav = { up: true, down: true, a: true, b: true }; return;   // a button still held after the capture is not a new menu press
   }
   padCapArmed = false;
-  if (entrance && matchState === 'playing') { const down = !!pads && Array.prototype.some.call(pads, gp => gp && (gp.buttons || []).some(q => q && (q.pressed || (q.value || 0) > STICK.button))); if (down && !entrance.held) skipEntrance(); else entrance.held = down; prevStart = start; prevNav = { up: true, down: true, a: true, b: true }; return; }   // M3-BOSS-02
+  const down = (entrance || screen === 'start') && !!pads && Array.prototype.some.call(pads, gp => gp && (gp.buttons || []).some(q => q && (q.pressed || (q.value || 0) > STICK.button)));   // any button at all
+  if (screen === 'start') { markMenuSel(!pads || !Array.prototype.some.call(pads, gp => gp && gp.connected !== false)); if (down && !startHeld) { TAP['st-go']({ preventDefault() {} }); markMenuSel(); } startHeld = down; prevStart = start; prevNav = { up: true, down: true, a: true, b: true }; return; }   // M3-UI-14
+  if (entrance && matchState === 'playing') { if (down && !entrance.held) skipEntrance(); else entrance.held = down; prevStart = start; prevNav = { up: true, down: true, a: true, b: true }; return; }   // M3-BOSS-02
   if (screen === 'setup') padSeats(pads);   // M3-UI-01: the second to fourth pad work their own slot
   if (start && !prevStart && !controlsOpen && !(screen === 'setup' && padJoined)) {
     if (cinema.on) cinemaPlay(); else if (matchState === 'menu') startMatch(); else if (matchState === 'gameOver') again();
@@ -4435,6 +4493,7 @@ function pollPadButtons() {
     if (nav.a && !prevNav.a && sel && TAP[sel]) { TAP[sel]({ preventDefault() {} }); padMenuLock = true; }
     else if (nav.b && !prevNav.b && matchState === 'paused') { togglePause(); padMenuLock = true; }
     else if (nav.b && !prevNav.b && screen) { stopCupSim(); openScreen(SCREEN_BACK[screen]); padMenuLock = true; }
+    else if (nav.b && !prevNav.b && matchState === 'menu' && !controlsOpen) { openScreen('start'); padMenuLock = true; }   // M3-UI-14
     else if (nav.b && !prevNav.b && controlsOpen) { TAP['c-back']({ preventDefault() {} }); padMenuLock = true; }
     if (matchState === 'menu' && !controlsOpen && !screen) { if (nav.x && !prevNav.x) TAP['m-a1']({ preventDefault() {} }); if (nav.y && !prevNav.y) TAP['m-a2']({ preventDefault() {} }); }
     const afterState = controlsOpen ? 'controls' : screen || matchState;
@@ -4483,7 +4542,7 @@ function loop(now) {
   if (steps === MAX_STEPS_PER_FRAME) accumulator = 0;
   scenery.scale = sceneryScale(scenery.q, scenery.shown || scenery.scale === 0 ? delta : 0);
   render();
-  qualityTick(performance.now() - t0);   // M3-ART-04b
+  qualityTick(performance.now() - t0); MUSIC.rest();   // M3-ART-04b
   requestAnimationFrame(loop);
 }
 requestAnimationFrame(loop);
@@ -4500,6 +4559,7 @@ if (typeof window !== 'undefined') {
     padConnected = true;
     const ui = document.getElementById('ui');
     if (ui) ui.classList.add('hidden');
+    if (screen === 'start') refreshScreen();
   });
   window.addEventListener('gamepaddisconnected', () => {
     padConnected = false;
@@ -5077,9 +5137,10 @@ function wipe() {   // (exact name) M3-UI-12: a dark sheet with two stripes swee
 }
 function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
   if (k !== screen) wipe();
-  const from = screen; screen = k; SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
+  const from = screen; screen = k; if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
 }
 function closeScreen() { if (!screen) return; screen = null; SCREENS.forEach(id => show(id, false)); }
+bindTap('st-go', () => { openScreen(null); say('Stick Melee!'); });   // M3-UI-14
 function saveNow() { refreshScreen(); saveSettings(); }
 function ruleWords(r) { return r.mode === 'time' ? r.time + ' min, points' : (r.mode === 'stamina' ? r.hp + ' HP, ' : '') + r.stocks + (r.stocks === 1 ? ' stock' : ' stocks') + (r.time ? ', ' + r.time + ' min' : ''); }
 function ruleName(r) { const k = presetOf(r), own = (settings.ruleSets || []).find(q => sameRules(q.set, r)); return k ? RULE_PRESETS[k].name : own ? own.name : 'Custom'; }
@@ -5088,7 +5149,7 @@ function setRules(r) {   // a whole set into the settings; items, hazards, teams
 }
 function refreshScreen() {
   if (!screen) { if (matchState === 'menu') refreshMenu(); return; } const S = settings, T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, mark = (id, c, on) => { const e = $(id); if (e && e.classList) e.classList[on ? 'add' : 'remove'](c); }, R = matchRules();
-  if (screen === 'setup') {
+  if (screen === 'start') T('st-word', padConnected ? 'Press any button' : isTouch ? 'Tap to start' : 'Press any key'); else if (screen === 'setup') {
     T('s-rules', 'Rules: ' + ruleName(R)); T('s-teams', 'Teams: ' + (S.teams ? 'On' : 'Off')); T('s-ff', 'Friendly fire: ' + (S.ff ? 'On' : 'Off')); show('s-ff', !!S.teams); T('s-stage', 'Stage: ' + (S.rndStage ? 'Random' : (STAGES[S.stage] || STAGES.battlefield).name));
     for (let n = 1; n <= MAX_SLOTS; n++) {
       const q = slotInfo(S, n), on = q.ctl !== 'off', e = $('s-slot' + n), col = S.teams ? TEAMS[q.team].color : SLOT_COLORS[n - 1]; if (e && e.style && e.style.setProperty) e.style.setProperty('--c', tint(col, 0.25)); mark('s-slot' + n, 'on', seatSel === n); mark('s-slot' + n, 'off', !on);
@@ -5296,12 +5357,13 @@ bindTap('n-full', fullScreen); bindTap('m-full', fullScreen); bindTap('n-install
 window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); installAsk = e; showApp(); }); for (const k of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(k, () => { resize(); showApp(); }); showApp();
 if (navigator.serviceWorker && typeof location !== 'undefined') {
   const S = navigator.serviceWorker, home = new URL('./', location.href).href; if (/[?&]fresh\b/.test(location.search)) S.getRegistrations().then(L => Promise.all(L.map(r => r.unregister()))).then(() => caches.keys()).then(L => Promise.all(L.map(k => caches.delete(k)))).then(() => { location.href = home; });
-  else if (location.protocol === 'https:' || /[?&]app\b/.test(location.search)) S.register('./sw.js', { updateViaCache: 'none' }).then(() => S.ready).then(r => setTimeout(() => r.active.postMessage({ keep: [home, ...performance.getEntriesByType('resource').map(q => q.name), ...['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-180.png'].map(f => home + 'app/' + f)] }), 4000)).catch(() => {});   // this start went well: the shelf gets exactly these files
+  else if (location.protocol === 'https:' || /[?&]app\b/.test(location.search)) S.register('./sw.js', { updateViaCache: 'none' }).then(() => S.ready).then(r => setTimeout(() => r.active.postMessage({ keep: [home, ...performance.getEntriesByType('resource').map(q => q.name).filter(u => !u.includes('/app/music/')), ...['manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'maskable-512.png', 'apple-180.png'].map(f => home + 'app/' + f)] }), 4000)).catch(() => {});   // this start went well: the shelf gets exactly these files
 }
 function screenKey(code) {   // (exact name) keys on the main menu and its screens: arrows or WASD move, Enter / Space / J press, Escape goes back; true = used
+  if (screen === 'start') { if (/^(F\d+|Tab|Shift|Control|Alt|Meta|CapsLock|Audio|Media|Volume|Browser)/.test(code)) return false; TAP['st-go']({ preventDefault() {} }); return true; }   // M3-UI-14: any key that is one
   const D = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }[code];
   if (D) { if (!kbNav) { kbNav = true; menuSel = 0; markMenuSel(); } else moveSel(...D); return true; }
-  if (code === 'Escape') { if (screen) { stopCupSim(); openScreen(SCREEN_BACK[screen]); } return true; }
+  if (code === 'Escape') { if (screen) stopCupSim(); openScreen(screen ? SCREEN_BACK[screen] : 'start'); return true; }
   if (/^(Enter|Space|KeyJ)$/.test(code)) { const id = kbNav ? menuItems()[menuSel] : screen === 'setup' ? 's-go' : !screen && code === 'Enter' ? 'm-start' : null; if (id && TAP[id]) TAP[id]({ preventDefault() {} }); return true; }
   return false;
 }
@@ -5335,6 +5397,7 @@ document.addEventListener('keydown', e => {
     if (e.preventDefault) e.preventDefault(); return;
   }
   if (entrance && matchState === 'playing') { if (!e.repeat) skipEntrance(); if (e.preventDefault) e.preventDefault(); return; }   // M3-BOSS-02
+  if (screen === 'start' && (e.ctrlKey || e.metaKey || e.altKey)) return;   // the browser's own shortcuts
   if ((screen || matchState === 'menu') && screenKey(e.code)) { if (e.preventDefault) e.preventDefault(); return; }
   if (matchState === "gameOver" && !cinema.on && (e.code === 'KeyR' || e.code === 'Enter')) { again(); return; }
   if (cinema.on) { if (cinemaKey(e.code, e.repeat) && e.preventDefault) e.preventDefault(); return; }
@@ -5356,6 +5419,7 @@ window.addEventListener('blur', () => {
   for (let k in keys) keys[k] = false;
   touch.shield = false; touch.attack = false; touch.special = false; touch.grab = false; touch.jump = false;
 });
+openScreen('start'); { const e = $('start'); if (e.classList) e.classList.add('ready'); }   // M3-UI-14: everything is loaded
 </script>
 </body>
 </html>

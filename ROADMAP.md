@@ -103,6 +103,8 @@ Owner-approved 2026-12-04 (grilling session, see the CHANGELOG `[MANUAL]` entry 
 ## Owner decisions (2026-12-23, binding; given by the owner in an owner session)
 42. **Adventure mode is a map of fights** (settles decision 41): a series of fights against the CPU, worked through over time, that opens fighters and stages for good; no side-scrolling levels. **Adventure+** opens after it: the same map, harder, and it is where the secrets come from. Everything that was open on 2026-12-23 stays open; the fighters and stages still to come start closed and are won on the map (amends decision 8: "14 non-secret fighters are available from the start" holds for the seven that exist).
 43. **The last boss is CPU** (replaces the pencil of M3-BOSS-01): a floating computer whose face started from the Aztec Sun Stone and is, since the owner's second request of 2026-12-23, a fully mechanical Olmec head that blends into its hall (no green text). He is part of the background until he breaks out of it in a short cutscene, and he fights on a stage of his own whose dangers are green liquid from burst pipes and live wires. Item M3-BOSS-02.
+44. **Adventure+ ends with a secret boss**: Shroom, in the Secret Forest. Beating him opens the stage and Shroom himself as a fighter. Psychedelic through and through; his down special is a cloud of spores; the rest of him is left to the session that builds him. His music sounds like Shpongle (an original piece, nothing copied). Items M2-FTR-SHROOM, M2-CPU-SHROOM, M2-STG-12, M3-BOSS-03.
+45. **Music**: every stage gets music of its own that fits its theme, one after the other; CPU fights to one of the hardstyle themes of 2026-12-22. Because the one who composes cannot hear, a model that can listens to the tracks and says what it hears; the owner sets the access up. Items M3-AUD-06, M3-AUD-07. (Recorded sound files are allowed for this, amends architecture rule 2; they are loaded when a stage needs them, never at the start.)
 
 ## 1.0 definition
 1.0 = M0 + M1 + M2 + M3 + M4 all DONE or explicitly DROPPED by the owner. M5 is post-1.0.
@@ -1749,6 +1751,19 @@ spec: `extends: 'stick'` with: stronger smashes (+15% kbg), stronger fair and ba
 - Unlock (owner decision 42): beat him at the hidden place of Adventure+, or play 100 versus matches as Stick and win the challenge.
 done when: the general list plus: the move data differs from Stick only in the listed fields (a diff test against Stick's golden rows).
 
+### M2-FTR-SHROOM Shroom (secret: the boss of the Secret Forest)
+status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+area: fighter   deps: M2-ENG-02, M2-ENG-05   size: L
+why: Owner decision 44.
+spec: A mushroom on two legs, psychedelic in everything he does. Down special: a cloud of spores that hangs in the air and does something strange to whoever stands in it. A kit of his own otherwise, no other fighter's moves. Closed and on no list until he has been beaten at the end of Adventure+.
+done when: the tests every fighter has (kit, numbers, course cleared, 36 of 36 recoveries), and a line in the balance tables.
+
+### M2-CPU-SHROOM His CPU
+status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+area: cpu   deps: M2-FTR-SHROOM   size: S
+spec: Uses the cloud where it helps him, follows up on whoever comes out of it, gets back to the stage.
+done when: level 9 wins between 25 and 75 % against the roster and gets back from 36 of 36 places.
+
 ### M2-FTR-GLITCH Glitch (secret: Game & Watch style)
 status: DONE bd53c0e ([MANUAL] owner session 2026-12-23: src/fighters/glitch.js, src/render/glitch.js, section 462; won at place x2 of Adventure+)
 area: fighter   deps: M2-ENG-05, all other fighters' kits   size: XL
@@ -1871,6 +1886,13 @@ area: stage   deps: M2-STG-08   size: L
 why: A stage with no main stage after a timer (Melee Poké Floats style): a series of floating islands scroll by, one set every 30 s.
 spec: 5 island configurations in a fixed order, each scrolling in, staying 20 s, then scrolling out. Hazards off = the first configuration stays forever.
 done when: the general list plus: configurations change on a frame-pure schedule; spawn points always land on an island.
+
+### M2-STG-12 Secret Forest
+status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+area: stage   deps: M2-STG-01, M2-ENG-08   size: L
+why: Owner decision 44.
+spec: A clearing at night in a forest of giant glowing mushrooms, won by beating Shroom at the end of Adventure+ and closed until then. Caps of mushrooms as platforms; with hazards on, some of them throw up whoever lands on them. Everything breathes and changes its colours slowly; nothing flashes (at most one change of brightness in a second), and with reduced flashes the colours stand still.
+done when: as for every stage (M2 stages): blast zones, a CPU that gets back, all sizes, the hazard's warning, a picture on the stage select once it is open.
 
 ### M2-STG-11 Stage select screen and legal stage list
 status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: section 432; pictures, legal stars, Random)
@@ -2335,6 +2357,13 @@ area: mode   deps: M3-BOSS-01, M3-MODE-01, M5-MODE-02   size: XL
 why: Owner decision 43: the end of Classic and of Adventure is a floating computer named CPU, not a pencil.
 spec: A head as large as the pencil was, health instead of a percentage, nothing launches it. The face: a fully mechanical Olmec head after the owner's picture (dark steel plates with seams, heavy brows, glowing red eyes, a broad nose, thick lips, gears), in the colours and the light of its stage; no green text anywhere (second request of 2026-12-23; the first version followed the Sun Stone). The first time he is met he is a relief in the back wall; he cracks loose and floats forward in a cutscene of a few seconds that any button skips. A stage of its own: pipes that burst and let a green liquid out, live wires; both with warnings of at least 30 updates. At least ten attacks, each with a warning of at least 30 updates and a way past it; a second phase at half health.
 done when: the tests of M3-BOSS-01 hold for him (warnings, every attack avoidable, a scripted attacker wins); the cutscene can be skipped, never moves the match clock and a replay or a snapshot plays through it exactly; the hazards warn for at least 30 updates and leave standing room at all times.
+
+### M3-BOSS-03 The secret boss: Shroom
+status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+area: mode   deps: M2-FTR-SHROOM, M2-STG-12, M5-MODE-02   size: L
+why: Owner decision 44.
+spec: The last place of Adventure+, behind Glitch, unseen until Glitch is beaten there. Not a match like the others: Shroom as a boss with more than a fighter's means. Winning opens Secret Forest and Shroom.
+done when: the place appears and opens as said, the fight can be won and lost, every attack only the boss has warns for at least 30 updates and can be avoided, a scripted attacker wins, both unlocks happen once.
 
 ### M3-MODE-02 Target Test (per fighter)
 status: DONE b626ee5 ([MANUAL] owner session 2026-12-22: framework and the courses of the six fighters, section 437; clears proved by tools/target-clear.js, tests/clears.json)
@@ -3140,6 +3169,13 @@ area: ui   deps: M3-ENG-02   size: S
 spec: Melee's pause camera rotates and zooms in 3D. Ours is 2D: in Casual, while paused, zoom and pan with the stick, hide the HUD with a button, and a "save screenshot" button (canvas `toBlob` → download). Disabled online.
 done when: browser-check: pan and zoom change the view; the screenshot downloads a PNG.
 
+### M3-UI-14 Start screen
+status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+area: ui   deps: M3-UI-03   size: S
+why: The owner wants a start screen before the main menu (2026-12-23).
+spec: The page opens with the name of the game, large, over a brawl: the two fighters picked last run into each other in front of the rest of the cast; fighters still to be won are shadows, secret ones are missing. "Tap to start", "Press any key" or "Press any button", whatever fits the device; any of them opens the main menu, Escape or B there goes back. The page shows the name while it loads. Reduced motion and the shake setting hold here too.
+done when: tests: the page opens closed-menu, every kind of input opens it once; browser-check: name and words are whole at six sizes, the figures are drawn, one tap opens the menu.
+
 ### M3-HUD-01 Damage display options
 status: TODO (spec run 7f302bd: part c = Backlog 249 [READY], section 474: settings.hudPos 'bottom' mirrors the plates (hudPlace), Settings > Picture n-hud; part d (HUD size 80..130 %) next for Harper) Earlier: PART a DONE c988e84 (verify run ab00f16, section 446 promoted); PART b DONE 3804960 (verify run b45e28f, section 447 promoted). Earlier: PART a ASSIGNED ae7adea (Backlog 242, Benjamin). TODO (spec run a3e4c31: part a = Backlog 242 [READY], section 446: the damage popup (sim event dmgnum, effect, settings.dmgNumbers absent = training only / true / false); part b = Backlog 243 [READY], After 242, section 447: the n-dmg button in Settings > Picture; part c (HUD position bottom / top, HUD size) next for Harper) Earlier: TODO
 area: hud   deps: M3-ENG-03   size: S
@@ -3151,6 +3187,20 @@ status: TODO
 area: audio   deps: M3-AUD-02   size: S
 spec: When any player is on their last stock (or the last 30 s of a timed match), the stage track switches to an intensified section (adds a drum layer, +6 bpm). Melee does a "last stock" speed-up on some tracks? [verify] (Melee speeds up the music at the timer's last minute in some modes.)
 done when: a test detects the drum layer after the trigger.
+
+### M3-AUD-06 Recorded music, and the first two pieces
+status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+area: audio   deps: M3-AUD-02   size: L
+why: Owner decision 45: what a phone can compute while it runs a fight is not enough for music like this.
+spec: `tools/music/` renders a score into parts (intro, groove, break ...), masters them and writes `app/music/<stage>/<part>.mp3`; the player loads them when the stage is chosen, joins them without a gap, and lets the match pick the next part (M3-AUD-05); until they are there, or without a network, the old track plays. First pieces: hardstyle for CPU's stage `mainframe`; a psychedelic, slow one for Secret Forest.
+done when: tests: parts follow each other on the beat, the end of a match pulls the climax in, a missing file falls back to the old track; the first load of the page is not larger.
+
+### M3-AUD-07 Music of its own for every stage
+status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+area: audio   deps: M3-AUD-06   size: XL
+why: Owner decision 45.
+spec: One piece per stage, in a style that fits its theme, no two in the same style. Each is played to a model that can listen (a GitHub workflow on a side branch with the owner's key), corrected by what it says and by measurements (tempo, loudness, balance), and shown to the owner.
+done when: every stage plays its own recorded piece and the owner has agreed to it.
 
 ### M3-ART-07 Hazard telegraphs
 status: TODO

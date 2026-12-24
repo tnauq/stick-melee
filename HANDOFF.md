@@ -10,6 +10,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Results screen** with places, statistics and victory poses.
 - **Solo** on the title: Target Test (a course per fighter), Home-Run Contest, Multi-Man (7 variants), 30 events; records per fighter.
 - **Lava Temple**, **Floating Isles** and **Mainframe** (the last two are won in Adventure), hazard stages.
+- **Start screen:** the name over the whole cast in a brawl; any key, tap or button goes on.
 - **Main menu** with settings, records and credits; FIGHT! starts the match beside it in one tap.
 - **Replays:** every match is recorded; watch, wind, keep, name and share them. They play the same in every browser (M4-DET-04).
 - **Tournaments:** 3 to 32 people and CPUs, single or double elimination, CPU matches watched or skipped.
@@ -19,7 +20,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Colours:** the specials of every fighter have a colour of their own; ordinary swings stay white.
 - **Balance:** every pair of fighters is measured: at which percentage smashes take a stock, who wins between two CPUs, which throws lead into the next grab (GDD.md "The roster in numbers", `node tools/balance.js`). Between CPUs everybody wins between 27 and 73 % of the matches; Golem, Hook, Shade, Glitch and Mimic are still the weakest.
 - **An app:** the game can be installed on phones and computers, fills the screen and plays without a network.
-- **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes.
+- **Music:** a track of its own, with drums, for every stage, training, the results and the solo modes. CPU's stage has the first recorded one, hardstyle (`tools/music`, `src/audio/disc.js`); the match leads it.
 - **Sounds:** a voice per fighter, and blades, fists, electricity and kicks hit differently.
 - **Announcer:** the browser's own voice names fighters, counts down and calls the winner; Keys screen > Announcer switches it off.
 - **Bug fixed:** holding down + B while the countdown ended froze the game with Volt and Puff.

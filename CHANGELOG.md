@@ -1,3 +1,13 @@
+## 2026-12-23T18:30:00-06:00 [MANUAL] CPU fights to hardstyle: recorded music (Claude, at the owner's request)
+- M3-AUD-06, first half: music can be recorded now. `tools/music/press.js` renders a score into parts, masters them and writes them as mp3; `src/audio/disc.js` joins the parts on the beat while the match picks the next one (M3-AUD-05): CPU at half his health or a last stock pulls the climax in, eight quiet seconds the break.
+- The first recording is one of the 16 hardstyle themes of 2026-12-22 (153 bpm, F minor with the flat second), for CPU's stage. About 3.7 MB, fetched when the fight begins, never at the start of the page; without a network the old track plays, or the recording if it was heard before (`sw.js`).
+- Section 485. The sounds of the fights are as they were.
+
+## 2026-12-23T18:20:00-06:00 [MANUAL] A start screen before the main menu (Claude, at the owner's request)
+- M3-UI-14: the page opens with the name of the game over a brawl: the two fighters picked last meet fist to fist, the cast runs in behind them from both sides; who still has to be won is a shadow. Any key, tap or button opens the menu ("Stick Melee!", says the announcer); Escape or B there goes back.
+- `src/ui/start.js` (who stands where, the blow, the sparks), `drawStart` in index.html, section 484, checks at six sizes in `tools/browser-check.js`. The name is on the screen while the page still loads.
+- ROADMAP: owner decisions 44 (secret boss Shroom, Secret Forest) and 45 (music), with the items for both.
+
 ## 2026-12-23T18:05:00-06:00 [REVIEW] verify run, reviewed f327cd0
 - Health OK; tests 1195/1195 (todo 1/13). check.sh's full sim takes ~9 min in this environment, ran node tests/sim.js directly.
 - Verified M2-ENG-01s (ed4a07c): pure move to src/data/save.js; section 354 promoted, pass-order line dropped.

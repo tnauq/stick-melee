@@ -6,10 +6,11 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
 (async () => {
   let srv = await startPageServer(process.argv[2] || path.join(__dirname, '..', 'index.html')), file = srv.url;
   const b = await chromium.launch(); const fails = [], out = [];
+  const visit = async (pg, wait, url = file) => { if (url) await pg.goto(url); else await pg.reload(); await pg.waitForFunction(() => document.getElementById('start').classList.contains('ready')); await pg.evaluate(() => document.getElementById('st-go').click()); await pg.waitForFunction(() => document.getElementById('menu').getAnimations({ subtree: true }).every(a => a.playState !== 'running')); await pg.waitForTimeout(wait); };   // past the start screen (M3-UI-14), until the menu's buttons have slid in
   for (const [w, h] of [[844, 390], [667, 375], [1280, 720]]) {
     const pg = await b.newPage({ viewport: { width: w, height: h } }); const errs = [];
     pg.on('pageerror', e => errs.push(e.message)); pg.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
-    await pg.goto(file); await pg.waitForTimeout(1200);   // the buttons slide in first
+    await visit(pg, 200);
     // Title: FIGHT! and Training fully on screen without scrolling.
     const tb = await pg.evaluate(() => ['m-start', 'm-training'].map(id => Math.round(document.getElementById(id).getBoundingClientRect().bottom)));
     out.push(`${w}x${h} title bottoms m-start ${tb[0]} m-training ${tb[1]}`);
@@ -17,6 +18,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     // Title with no gamepad connected: no button carries the pad highlight ('sel'); every title button fits the width.
     const tsel = await pg.evaluate(() => [...document.querySelectorAll('.sel')].map(e => e.id));
     out.push(`${w}x${h} title .sel with no pad: [${tsel.join(',')}]`);
+    if (await pg.evaluate(() => performance.getEntriesByType('resource').some(q => q.name.includes('/app/music/')))) fails.push(`${w}x${h}: recorded music is loaded before a match (M3-AUD-06)`);
     if (tsel.length) fails.push(`${w}x${h}: pad highlight shown with no pad connected: ${tsel.join(',')}`);
     const wide = await pg.evaluate(W => [...document.querySelectorAll('#menu button')].filter(e => e.getBoundingClientRect().right > W || e.getBoundingClientRect().left < 0).map(e => e.id), w);
     if (wide.length) fails.push(`${w}x${h}: title buttons off screen horizontally: ${wide.join(',')}`);
@@ -40,7 +42,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
   for (const [w, h] of [[844, 390], [667, 375], [932, 430], [915, 412], [1024, 768], [1180, 820]]) {
     const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }); const pg = await ctx.newPage(); const errs = [];
     pg.on('pageerror', e => errs.push(e.message));
-    await pg.goto(file); await pg.waitForTimeout(200);
+    await visit(pg, 200);
     await pg.evaluate(() => __sm('startMatch({ countdown: 0 });')); await pg.waitForTimeout(150);
     const r = await pg.evaluate(() => [...document.querySelectorAll('#ui .btn'), document.getElementById('joystick'), document.getElementById('czone')].filter(Boolean)
       .map(e => { const q = e.getBoundingClientRect(); return { id: e.id, l: q.left, t: q.top, r: q.right, b: q.bottom, shown: getComputedStyle(e).display !== 'none' && q.width > 0 }; }));
@@ -64,7 +66,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
       const cdp = await ctx.newCDPSession(pg); let ok = true;
       try { await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { top: 0, left: 47, right: 47, bottom: 21 } }); } catch (e) { ok = false; }
       if (!ok) { bad.push('no-override'); await ctx.close(); break; }
-      await pg.goto(file); await pg.waitForTimeout(200);
+      await visit(pg, 200);
       await pg.evaluate(() => __sm('startMatch({ countdown: 0 });')); await pg.waitForTimeout(150);
       const r = await pg.evaluate(() => [...document.querySelectorAll('#ui .btn'), document.getElementById('joystick'), document.getElementById('czone'), document.getElementById('pausebtn')].filter(Boolean)
         .map(e => { const q = e.getBoundingClientRect(); return { id: e.id, l: q.left, t: q.top, r: q.right, b: q.bottom }; }));
@@ -79,7 +81,12 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
   // Owner report 2026-12-23: a phone whose browser bar covers 60 px of the page (100vh is taller than what can be seen): both layers have the same size
   { const cx = await b.newContext({ viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true }); await cx.addInitScript(() => { const v = { width: 844, height: 330, offsetTop: 0, offsetLeft: 0, scale: 1, addEventListener() {}, removeEventListener() {} }; Object.defineProperty(window, 'visualViewport', { get: () => v }); }); const pg = await cx.newPage(); await pg.goto(file); await pg.waitForTimeout(400); const s = await pg.evaluate(() => ['c', 'bg'].map(id => { const r = document.getElementById(id).getBoundingClientRect(); return [r.left, r.top, r.width, r.height].join(); })); out.push('phone with a browser bar: layers ' + s.join(' | ')); if (s[0] !== s[1] || !/,330$/.test(s[0])) fails.push('the stage and the fighters are drawn on layers of different size: ' + s.join(' | ')); await cx.close(); }
   for (const [w, h, touch] of [[667, 375, true], [844, 390, true], [932, 430, true], [390, 844, true], [1024, 768, true], [1280, 720, false]]) {
-    const cx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }), pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file); await pg.waitForTimeout(300);
+    const cx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: touch, isMobile: touch }), pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file); await pg.waitForTimeout(1500);
+    // M3-UI-14: the start screen: the name and the words are whole and apart, somebody is drawn between them, one tap opens the menu
+    const S = await pg.evaluate(() => { const box = q => { const r = document.querySelector(q).getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom].map(Math.round); }, W = innerWidth, H = innerHeight, whole = r => r[0] >= 0 && r[1] >= 0 && r[2] <= W && r[3] <= H, logo = box('.st-logo svg:first-child').slice(0, 2).concat(box('.st-logo svg:last-child').slice(2)), word = box('#st-word'), top = document.elementFromPoint(W / 2, H * 0.5); return { logo, word, ok: whole(logo) && whole(word) && word[1] - logo[3] > H * 0.3 && logo[2] - logo[0] > W * 0.55 && !!top && top.id === 'st-go' && getComputedStyle(document.getElementById('menu')).display === 'none' }; });
+    S.drawn = await pg.evaluate(() => { __sm('render()'); const c = document.getElementById('c'), g = c.getContext('2d').getImageData(0, Math.round(c.height * 0.5), c.width, Math.round(c.height * 0.3)).data; let n = 0; for (let i = 3; i < g.length; i += 4) if (g[i] > 200) n++; return n / (g.length / 4); });
+    if (touch) await pg.tap('#st-go'); else await pg.keyboard.press('KeyQ'); await pg.waitForTimeout(300); S.menu = await pg.evaluate(() => getComputedStyle(document.getElementById('start')).display === 'none' && getComputedStyle(document.getElementById('menu')).display !== 'none');
+    if (!S.ok || !S.menu || S.drawn < 0.12) fails.push(`M3-UI-14 start screen ${w}x${h}: ${JSON.stringify(S)}`);
     const press = id => (touch ? pg.tap('#' + id) : pg.click('#' + id)), bad = [];
     const fits = async id => { const r = await pg.evaluate(id => { const e = document.getElementById(id), out = []; if (e.scrollHeight > e.clientHeight + 1 || e.scrollWidth > e.clientWidth + 1) out.push('scrolls ' + e.scrollHeight + '/' + e.clientHeight); const under = q => { for (let p = q.parentElement; p && p !== e; p = p.parentElement) if (/auto|scroll/.test(getComputedStyle(p).overflowY) && p.scrollHeight > p.clientHeight + 1) { const a = q.getBoundingClientRect(), b = p.getBoundingClientRect(); if (a.bottom > b.bottom - 3 || a.top < b.top - 3) return true; } return false; };   // scrolled out of a list that scrolls
       const B = [...e.querySelectorAll('button')].filter(q => q.offsetWidth && getComputedStyle(q).visibility !== 'hidden' && !under(q)).map(q => [q.id, q.getBoundingClientRect()]);
@@ -90,7 +97,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     // M3-REP-02: two short matches are recorded, their screen fits, one plays; every control of the bar works by hand; the shelf survives a reload
     await pg.evaluate(() => __sm(`(() => { for (const L of [['stick', 'blade'], ['volt', 'puff', 'zip', 'brick']]) { startMatch({ countdown: 0, slots: L.map(f => ({ f, cpu: true, lv: 9 })), rules: { stocks: 2 }, settings: { stage: 'fd' } }); PRESENT.on = false; for (let i = 0; i < 30000 && matchState === 'playing'; i++) update(); PRESENT.on = true; } openMenu(); return 0; })()`)); await pg.waitForTimeout(400); await press('m-replays'); await pg.waitForTimeout(300); await fits('replays'); await press('y-1'); await press('y-play'); await pg.waitForTimeout(500);
     const film = () => pg.evaluate(() => __sm("[cinema.on, cinema.paused, cinema.speed, cinema.inputs, debugHitboxes, !!cinema.cam, Math.sign(cinema.t)].join()")); if (await film() !== 'true,false,1,false,false,false,1') bad.push('replay ' + await film()); await fits('cinema'); for (const k of ['play', 'step', 'more', 'less', 'speed', 'inputs', 'boxes', 'cam']) { await press('d-' + k); await pg.waitForTimeout(80); } if (await film() !== 'true,true,2,true,true,true,1') bad.push('replay bar ' + await film());
-    { const L = await pg.evaluate(() => { const r = document.getElementById('d-line').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await pg.mouse.click(...L); let at = 0; for (let i = 0; i < 40 && Math.abs(at - 0.5) > 0.05; i++) { await pg.waitForTimeout(150); at = await pg.evaluate(() => __sm("cinema.t / cinema.rec.len")); } if (Math.abs(at - 0.5) > 0.05) bad.push('replay line ' + at); } await pg.evaluate(() => __sm("(debugHitboxes = cinema.inputs = false, 0)")); await press('d-exit'); await pg.waitForTimeout(200); await fits('replays'); await pg.reload(); await pg.waitForTimeout(600); await press('m-replays'); await pg.waitForTimeout(500); { const n = await pg.evaluate(() => __sm("shownReplays().length + screen")); if (n !== '2replays') bad.push('shelf after a reload ' + n); } await press('y-back'); await pg.waitForTimeout(300);
+    { const L = await pg.evaluate(() => { const r = document.getElementById('d-line').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }); await pg.mouse.click(...L); let at = 0; for (let i = 0; i < 40 && Math.abs(at - 0.5) > 0.05; i++) { await pg.waitForTimeout(150); at = await pg.evaluate(() => __sm("cinema.t / cinema.rec.len")); } if (Math.abs(at - 0.5) > 0.05) bad.push('replay line ' + at); } await pg.evaluate(() => __sm("(debugHitboxes = cinema.inputs = false, 0)")); await press('d-exit'); await pg.waitForTimeout(200); await fits('replays'); await visit(pg, 600, null); await press('m-replays'); await pg.waitForTimeout(500); { const n = await pg.evaluate(() => __sm("shownReplays().length + screen")); if (n !== '2replays') bad.push('shelf after a reload ' + n); } await press('y-back'); await pg.waitForTimeout(300);
     // M5-MODE-01: putting a tournament together, the bracket, matches played behind the screen, the winner
     await press('m-cup'); await pg.waitForTimeout(400); await fits('cup'); await press('u-e3'); await press('u-ctl'); await press('u-f'); await press('u-kind'); await pg.waitForTimeout(100); await fits('cup'); await pg.evaluate(() => __sm("(RULE_PRESETS.competitive.set.stocks = 1, 0)")); await press('u-go'); await pg.waitForTimeout(700); const map = async () => (await pg.evaluate(() => { const r = document.getElementById('u-next').getBoundingClientRect(), m = document.getElementById('u-map').getBoundingClientRect(), B = [...document.querySelectorAll('#u-next button')].filter(q => q.offsetWidth).map(q => q.getBoundingClientRect()); return r.bottom <= innerHeight + 1 && m.height > 90 && B.every(q => q.left >= -1 && q.right <= innerWidth + 1 && q.bottom <= innerHeight + 1); })); if (!await map()) bad.push('bracket cut off');
     await press('u-all'); for (let i = 0; i < 200 && await pg.evaluate(() => __sm('!!cupNow')); i++) await pg.waitForTimeout(150); await pg.waitForTimeout(200); if (await pg.evaluate(() => __sm("cupReady(cup).every(m => m.p.some(e => !cup.who[e].cpu)) && cup.matches.some(m => m.win !== null) && matchState")) !== 'menu') bad.push('CPU matches not skipped'); if (!await map()) bad.push('bracket cut off later');
@@ -120,14 +127,14 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
   }
   // The arrow keys on the character screen: every button can be reached
   {
-    const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); await pg.goto(file); await pg.waitForTimeout(500);
+    const pg = await b.newPage({ viewport: { width: 1280, height: 720 } }); await visit(pg, 500);
     const reach = () => pg.evaluate(() => __sm(`(() => { kbNav = true; menuSel = 0; markMenuSel(); const L = menuItems(), at = i => { menuSel = i; }, seen = new Set([0]), Q = [0]; while (Q.length) { const i = Q.shift(); for (const [x, y] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { at(i); moveSel(x, y); if (!seen.has(menuSel)) { seen.add(menuSel); Q.push(menuSel); } } } return JSON.stringify(L.filter((q, i) => !seen.has(i))); })()`)).then(t => JSON.parse(t));
     const t = await reach(); await pg.click('#m-setup'); await pg.click('#s-c3'); const r = (await reach()).concat(t);
     out.push(`arrow keys on the main menu and the character screen: out of reach [${r}]`); if (r.length) fails.push('arrow keys cannot reach ' + r.join(', ')); await pg.close();
   }
   // M3-ENG-03: with 4 players no plate lies under a touch control or the pause button
   for (const [w, h] of [[667, 375], [844, 390], [932, 430], [390, 844], [1024, 768], [1180, 820]]) {
-    const cx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file); await pg.waitForTimeout(300);
+    const cx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), pg = await cx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await visit(pg, 300);
     const r = JSON.parse(await pg.evaluate(() => __sm(`(() => { startMatch({ countdown: 0, slots: ['stick', 'brick', 'volt', 'puff'].map((f, i) => ({ f, cpu: i > 0 })) }); for (let i = 0; i < 30; i++) update(); render(); matchState = 'paused2';
       const small = cssH < 460 || cssW < 520, P = hudSpots(4).map(q => [q.x - q.w, q.y - 6, q.x + q.w, q.y + (small ? 58 : 72)]), hit = [];
       for (const id of ['joystick', 'czone', 'special', 'attack', 'shield', 'zbtn', 'jbtn', 'pausebtn']) { const e = document.getElementById(id).getBoundingClientRect(); if (!e.width) hit.push(id + ' hidden'); P.forEach((q, i) => { if (q[0] < e.right && q[2] > e.left && q[1] < e.bottom && q[3] > e.top) hit.push(id + ' / plate ' + (i + 1)); }); }
@@ -135,7 +142,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
     out.push(`${w}x${h} four players: covered [${r.hit}]`); if (r.hit.length || r.n !== 4 || errs.length) fails.push(`${w}x${h}: four players: ${r.hit.join(', ')} ${errs[0] || ''}`); await cx.close();
   }
   {
-    const pg = await b.newPage({ viewport: { width: 800, height: 600 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await pg.goto(file); await pg.waitForTimeout(300);
+    const pg = await b.newPage({ viewport: { width: 800, height: 600 } }); const errs = []; pg.on('pageerror', e => errs.push(e.message)); await visit(pg, 300);
     const r = JSON.parse(await pg.evaluate(() => __sm(`(() => {
       matchState = 'paused'; drawMarker = () => {};   // the marker over the head is the same in every outfit
       const cv = ctx.canvas, W = 150, H = 150, px = {};
@@ -170,7 +177,7 @@ const { startPageServer } = require('./page-server.js');   // M2-ENG-01 step 1: 
   // M4-DET-04: the same seeded match of ten minutes in every browser engine that is installed here ends in the same state, to the last digit
   {
     const game = `(() => { const was = Math.random; let r = 99; Math.random = () => { r = (r * 1664525 + 1013904223) >>> 0; return r / 4294967296; }; startMatch({ countdown: 0, slots: ['blade', 'puff', 'volt', 'brick'].map(f => ({ f, cpu: true, lv: 9 })), rules: { stocks: 99, time: 0 }, settings: { stage: 'craneyard', items: 'high', hazards: true } }); PRESENT.on = false; for (let i = 0; i < 36000; i++) update(); PRESENT.on = true; Math.random = was; return matchPrint() + '/' + matchFrames; })()`, got = {};
-    for (const k of ['chromium', 'firefox', 'webkit']) { let e = null; try { e = await require('playwright')[k].launch(); } catch (x) { got[k] = 'not installed'; continue; } try { const pg = await e.newPage(); await pg.goto(file); await pg.waitForTimeout(300); got[k] = await pg.evaluate(c => __sm(c), game); } catch (x) { got[k] = 'error ' + x.message.slice(0, 80); } await e.close(); }
+    for (const k of ['chromium', 'firefox', 'webkit']) { let e = null; try { e = await require('playwright')[k].launch(); } catch (x) { got[k] = 'not installed'; continue; } try { const pg = await e.newPage(); await visit(pg, 300); got[k] = await pg.evaluate(c => __sm(c), game); } catch (x) { got[k] = 'error ' + x.message.slice(0, 80); } await e.close(); }
     const L = Object.values(got).filter(v => v !== 'not installed'); out.push('one match in every engine: ' + JSON.stringify(got)); if (new Set(L).size !== 1 || !/^\d+\/\d+$/.test(L[0])) fails.push('the same match differs between browsers: ' + JSON.stringify(got));
   }
   await b.close(); srv.close(); out.forEach(l => console.log(l));

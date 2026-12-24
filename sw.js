@@ -17,7 +17,12 @@ async function keep(list) {   // a new shelf with exactly these files, then the 
   if (last && (await last.keys()).length === got.length) { const was = await Promise.all(got.map(q => last.match(q[0]))); if (got.every((q, i) => tag(q[1]) && tag(q[1]) === tag(was[i]))) return false; }
   const name = SHELF + Date.now(), c = await caches.open(name); await Promise.all(got.map(q => c.put(q[0], q[1]))); await Promise.all(old.map(k => caches.delete(k))); return true;
 }
+// Recorded music (app/music/, M3-AUD-06) never changes under its address (?v=): what was heard once is kept in a box of its own and plays without a network; an older pressing of the same part goes.
+async function record(req) {
+  const c = await caches.open('stick-music'), k = await c.match(req.url); if (k) return k; const a = await fetch(req); if (!a.ok) return a; const path = u => u.split('?')[0];
+  for (const q of await c.keys()) if (q.url !== req.url && path(q.url) === path(req.url)) await c.delete(q); await c.put(req.url, a.clone()); return a;
+}
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });
-self.addEventListener('fetch', e => { if (e.request.method === 'GET' && e.request.url.startsWith(HOME)) e.respondWith(answer(e.request)); });
+self.addEventListener('fetch', e => { if (e.request.method === 'GET' && e.request.url.startsWith(HOME)) e.respondWith(e.request.url.startsWith(HOME + 'app/music/') ? record(e.request) : answer(e.request)); });
 self.addEventListener('message', e => { if (e.data && Array.isArray(e.data.keep)) e.waitUntil(keep(e.data.keep).catch(() => false).then(v => { if (e.ports && e.ports[0]) e.ports[0].postMessage(v); })); });
