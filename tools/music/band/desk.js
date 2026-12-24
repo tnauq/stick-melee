@@ -1,12 +1,13 @@
 // The mixing desk of the recorded songs (tools/music/songs/*.js, ROADMAP M3-AUD-07): busses with a level each, two echoes, a hall behind everything, and a kick drum that makes room for itself.
 //   const desk = makeDesk({ bpm, level: { bus: gain }, soft: { bus: 0..1, how far the kick pushes it down }, duck, echo, far, hall: settings of band/dsp.js, fx: { bus: (pair, sends) => ... } }), K = desk(bars)
+//   eq: { bus: [[Hz, Q, dB] | ['hi' | 'lo', Hz, Q, dB], ...] } = what is taken off or added on a bus after its fx
 //   under: { bus: [other, depth] } (or several of them) = the bus steps back by `depth` (0..1) while the other one plays
 //   K.add(bus, sound or [left, right], seconds, gain, { pan, echo, far, hall }), K.kick(seconds, gain, how), K.down(levels) -> [left, right]; every part has its bars and TAIL seconds of what rings on
 'use strict';
 const D = require('./dsp.js'), { SR, arr, smooth, onto, SKINS } = D;
 const LEAD = 0.05, TAIL = 4;
 const kept = new Map(), once = (k, f) => { if (!kept.has(k)) kept.set(k, f()); return kept.get(k); };   // a sound is made once; the key says everything about it
-function makeDesk({ bpm, level = {}, soft = {}, rest = 0.85, duck = 0.58, hold = 2.4, echo = {}, far = {}, hall = {}, fx = {}, under = {}, kick: drum = SKINS.kick, steps = 16 }) {
+function makeDesk({ bpm, level = {}, soft = {}, rest = 0.85, duck = 0.58, hold = 2.4, echo = {}, far = {}, hall = {}, fx = {}, eq = {}, under = {}, kick: drum = SKINS.kick, steps = 16 }) {
   const S16 = 15 / bpm;
   return function desk(bars) {
     const len = bars * steps * S16, sec = LEAD + len + TAIL, pair = () => [arr(sec), arr(sec)], B = {}, sends = { echo: pair(), far: pair(), hall: pair() }, kicks = [], bus = n => B[n] || (B[n] = pair()), back = { echo: 1, far: 1, hall: 1 };
@@ -14,6 +15,7 @@ function makeDesk({ bpm, level = {}, soft = {}, rest = 0.85, duck = 0.58, hold =
     function kick(t, g = 1, o) { kicks.push([t, g]); add('kick', once('kick' + drum.name + JSON.stringify(o || 0), () => drum(o)), t, g, { hall: o && o.hall }); }
     function down(say) {
       for (const k in fx) if (B[k]) { const y = fx[k](B[k], sends, { S16, bars }); if (y) B[k] = y; }
+      for (const k in eq) if (B[k]) for (const q of eq[k]) for (const c of B[k]) if (typeof q[0] === 'string') D.biquad(c, ...q); else D.bell(c, ...q);
       const E = D.pingpong(sends.echo, S16 * (echo.steps || 3), Object.assign({ fb: 0.55, hi: 3600 }, echo)), F = D.pingpong(D.phaser(sends.far, { rate: 0.09, fb: 0.35 }), S16 * (far.steps || 5), Object.assign({ fb: 0.7, hi: 2800, lo: 340, wob: 0.0022 }, far)); for (let c = 0; c < 2; c++) { onto(sends.hall[c], E[c], 0.22); onto(sends.hall[c], F[c], 0.4); }
       const H = D.hall(sends.hall, Object.assign({ time: 5.4, size: 1.3, damp: 4800, low: 230, pre: 0.034 }, hall)), n = E[0].length, out = pair(), room = new Float64Array(n).fill(1);
       for (const [t, g] of kicks) { const a = Math.round((LEAD + t) * SR), w = Math.round(S16 * hold * SR); for (let i = 0; i < w && a + i < n; i++) room[a + i] = Math.min(room[a + i], 1 - duck * Math.min(1, g) * (1 - smooth(i / w, 0, 1))); }

@@ -1,12 +1,20 @@
 import { STAGES } from '../data/stages.js';
 import { WORLD_W, WORLD_H, STAGE_DEPTH } from '../data/const.js';
+import { putPiece } from './living.js';
 export function arenaForm(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return t < C.base ? 'base' : C.forms[Math.floor(mf / per) % C.forms.length]; }   // M2-STG-05b (exact name): the active form, a pure function of matchFrames
 export function arenaWarn(mf) { const C = STAGES.arena.cycle, per = C.base + C.form, t = mf % per; return (t >= C.base - C.warn && t < C.base) || t >= per - C.warn; }   // M2-STG-05b (exact name): true in the warn updates before each change
 export function surfaceY(s, x) { return s.slope ? s.y + Math.max(0, Math.min(s.w, x - s.x)) * s.slope : s.y; }   // M2-STG-08b (exact name): a surface's height at x (flat: s.y)
 export function stageFormAt(key, mf) { const S = STAGES[key] || STAGES.battlefield; return S.cycle ? arenaForm(mf) : 'base'; }   // M2-ENG-01ak (exact name): the form whose platforms are out at update mf
 export function isleTo(q) { const A = isleAt(STAGES.isles.isles, q.set, 0); q.x = q.x0 + A.dx; q.away = A.away; return q; }   // M2-STG-10 (exact name): puts a piece of the Floating Isles where a match begins; stepPlatforms takes it from there
-export function stagePlatforms(key, mf) {   // M2-ENG-01ak (exact name): the platform list of stage key at update mf (was getPlatforms' body; pure)
+const PIECE = ['load', 'scale', 'tip', 'bounce', 'roll', 'wall', 'look'];   // M2-STG-14: what a piece of a living stage can do (src/sim/living.js)
+function livingPlatforms(S, mf, hazards) {   // (exact name) the same list for a stage that lives: every piece knows its place and is put where it is at update mf
+  const mainX = (WORLD_W - S.main.w) / 2, mainY = WORLD_H * 0.68, piece = (b, o) => { for (const k of PIECE) if (b[k] !== undefined) o[k] = b[k]; Object.assign(o, { slope: b.slope || 0, motion: b.motion || null, x0: mainX + (b.dx || 0), y0: mainY - (b.dy || 0), x: 0, y: 0, w: b.w }); if (b.motion && b.motion.keys && b.motion.keys[0][3] !== undefined) o.tilts = true; const n = putPiece(o, mf, hazards); o.x = n.x; o.y = n.y; if (n.gone) o.gone = 1; return o; };
+  const L = [piece(S.main, { h: 18, main: true, soft: false, depth: S.main.depth || STAGE_DEPTH, ledges: S.main.ledges || [true, true] }), ...(S.bodies || []).map(b => piece(b, { h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true] })), ...(S.plats || []).map(q => piece(q, { h: 12, soft: true }))];
+  if (S.ice) L[0].ice = S.ice.panels.map(() => ({ n: 0, t: 0, at: -99 })); return L;
+}
+export function stagePlatforms(key, mf, hazards = false) {   // M2-ENG-01ak (exact name): the platform list of stage key at update mf (was getPlatforms' body; pure)
   const S = STAGES[key] || STAGES.battlefield, mainW = S.main.w;   // M2-STG-00a: geometry from the stage data, no stage-name branches
+  if (S.lives) return livingPlatforms(S, mf, hazards);
   const mainX = (WORLD_W - mainW) / 2, mainY = WORLD_H * 0.68;
   const form = stageFormAt(key, mf);   // M2-STG-05c: only the current form's platforms
   return [{ x: mainX, y: mainY, w: mainW, h: 18, main: true, soft: false, depth: STAGE_DEPTH, ledges: S.main.ledges || [true, true] }].concat((S.bodies || []).filter(b => !b.form || b.form === form).map(b => ({ x: mainX + b.dx, y: mainY - b.dy, w: b.w, h: 18, main: true, soft: false, depth: b.depth || STAGE_DEPTH, ledges: b.ledges || [true, true], track: b.track || 0, motion: b.motion || null, set: b.set, x0: mainX + b.dx, y0: mainY - b.dy })))   // M2-STG-08c: S.bodies [{ dx, dy, w, depth, ledges }] = more solid bodies, offsets like plats
