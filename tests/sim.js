@@ -4560,15 +4560,15 @@ function poseOf(g, q) {
     if (slot === 0) tryVal(() => g.opt('cpuSlot = 0'));
     g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } }); const tr = g.opt('training'); tr.cpuMode = 'stand'; ground(g);
     const h = p(g, 1 - slot), c = p(g, slot); const hit = d => g.opt('applyHit')(h, c, d, 60, 45, 100);
-    const panel = () => { texts.length = 0; g.render(); const t = texts.map(x => x[0]).find(x => /^Combo:/.test(x)); return t || null; };
+    const panel = () => { texts.length = 0; g.render(); const L = texts.map(x => x[0]), i = L.indexOf('Combo'); return i < 0 ? null : L[i + 1]; };
     hit(5); g.update(); hit(5); g.update(); const two = panel();
     for (let i = 0; i < 200 && (c.hitstun > 0 || c.hitstop > 0 || !c.onGround); i++) g.update();
     hit(7); g.update(); const fresh = panel();
     return { two, fresh };
   };
   const R = { slot1: run(1), slot0: run(0) };
-  const ok = r => r.two && /^Combo: 2 \(10%\)/.test(r.two) && r.fresh && /^Combo: 1 \(7%\)/.test(r.fresh);
-  check('M1-HUD-04b: the training panel shows the combo\'s total damage, "Combo: 2 (10%)" after two 5% hits inside hitstun and "Combo: 1 (7%)" for a new 7% hit after hitstun ended, for the human in either slot (cpuSlot 1 and 0)',
+  const ok = r => r.two === '2 hits, 10%' && r.fresh === '1 hit, 7%';
+  check('M1-HUD-04b: the training panel shows the combo\'s total damage, "2 hits, 10%" after two 5% hits inside hitstun and "1 hit, 7%" for a new 7% hit after hitstun ended, for the human in either slot (cpuSlot 1 and 0)',
     ok(R.slot1) && ok(R.slot0), JSON.stringify(R));
 }
 
@@ -4715,14 +4715,15 @@ function poseOf(g, q) {
 // ---------- 153. ROADMAP M1-HUD-04c (M1-HUD-04 part 3): training frame advantage (TODO until assigned and verified) ----------
 // Measured at 8b8265c: the panel has no frame advantage. Definition (spec): after the human's hit or shield hit, advantage = (first update on which the
 // victim is actionable) - (first update on which the attacker is actionable); actionable = no hitstop, hitstun, shieldstun, action, attack, pending,
-// jumpsquat, ledge or helpless. The test measures both itself, frame by frame, and compares with the panel's "Adv: +N" / "Adv: -N".
+// jumpsquat, ledge or helpless. The test measures both itself, frame by frame, and compares with the panel's
+// line "Advantage": "+N" / "-N" (src/ui/practice.js since 1.0.1; "Adv: +N" before).
 {
   const act = q => q.hitstop === 0 && q.hitstun === 0 && q.shieldStun === 0 && !q.action && q.attackFrame === 0 && !q.pending && q.jumpsquat === 0 && !q.ledge && !q.helpless;
   const run = (cpuMode, setup, pct) => {
     const texts = []; const g = boot(1280, 720, { texts }); g.setCpu(true);
     g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1, stage: 'fd' } }); g.opt('training').cpuMode = cpuMode; ground(g);
     const a = p(g, 0), v = p(g, 1); v.hp = pct || 0; Object.assign(a, { x: v.x - 40, facing: 1, vx: 0 }); v.facing = -1; steps(g, 20);
-    const panel = () => { texts.length = 0; g.render(); return texts.map(x => x[0]).find(x => /^Adv:/.test(x)) || null; };
+    const panel = () => { texts.length = 0; g.render(); const L = texts.map(x => x[0]), i = L.indexOf('Advantage'); return i < 0 ? null : L[i + 1]; };
     const before = panel();
     setup(g, a); let hitAt = -1, fa = -1, fv = -1;
     for (let i = 0; i < 200; i++) { g.update(); g.keys.KeyJ = false; g.keys.KeyD = false;
@@ -4731,15 +4732,15 @@ function poseOf(g, q) {
     steps(g, 2);
     return { before, hitAt, want: fa >= 0 && fv >= 0 ? fv - fa : null, shown: panel() };
   };
-  const fmt = n => n === null ? null : 'Adv: ' + (n > 0 ? '+' : '') + n;
+  const fmt = n => n === null ? null : (n > 0 ? '+' : '') + n;
   const R = {
     jabShield: run('shield', (g) => { g.keys.KeyJ = true; }),
     ftiltShield: run('shield', (g) => { g.keys.KeyD = true; g.keys.KeyJ = true; }),
     jabHit: run('stand', (g) => { g.keys.KeyJ = true; }),
     fsmash100: run('stand', (g, a) => { g.startAttack(a, 'fsmash'); }, 100),
   };
-  const ok = Object.values(R).every(r => r.before === 'Adv: --' && r.hitAt >= 0 && r.want !== null && r.shown === fmt(r.want)) && R.fsmash100.want > 10;
-  check('M1-HUD-04c: the training panel shows "Adv: --" before any hit and then the frame advantage of the human\'s last hit, "Adv: +N" / "Adv: -N", equal to the measured (victim actionable - attacker actionable) for jab and ftilt on shield, a jab hit and a fsmash at 100% (> +10)',
+  const ok = Object.values(R).every(r => r.before === '-' && r.hitAt >= 0 && r.want !== null && r.shown === fmt(r.want)) && R.fsmash100.want > 10;
+  check('M1-HUD-04c: the training panel shows "-" beside "Advantage" before any hit and then the frame advantage of the human\'s last hit, "+N" / "-N", equal to the measured (victim actionable - attacker actionable) for jab and ftilt on shield, a jab hit and a fsmash at 100% (> +10)',
     ok, JSON.stringify(R));
 }
 
@@ -6256,19 +6257,19 @@ function acLandAt(fighter, move, L, heavy = false) {
 // ---------- 207. ROADMAP M1-HUD-04d (last part of M1-HUD-04): training input display toggle and stick box (spec run e60b00a; owner decision 34a) ----------
 // Measured at e60b00a: the training panel always draws the text line "In: S:x,y <buttons> ..." (y 146); there is no toggle, no setting and
 // no drawn stick. Spec: settings.inputDisplay (default true, sanitized, persisted), pause button 'p-input' ("Inputs: on" / "Inputs: off",
-// training only, in MENU_ITEMS.paused after 'p-speed'), and under the text a 32x32 stick box at (12, 154) whose 4x4 dot is
-// fillRect(28 + stickX x 14 - 2, 170 + stickY x 14 - 2, 4, 4). Off = neither the text line nor the dot is drawn.
+// training only, in MENU_ITEMS.paused after 'p-speed'), and a drawn stick. Since 1.0.1 (src/ui/practice.js) both sticks and the five buttons
+// stand under the numbers: the left stick's 6x6 dot is fillRect(26 + stickX x 10 - 3, ..), inside the panel. Off = neither the letters nor a dot.
 {
   const texts = [], rects = []; const g = boot(1280, 720, { texts, rects }); g.setCpu(true);
   tryVal(() => g.startMatch({ mode: 'training', countdown: 0, settings: { p1: 'stick', p2: 'stick', level: 1 } })); ground(g);
   const hum = p(g, 0); g.keys.KeyD = true; g.update(); const sx = (hum.input && hum.input.stickX) || 0, sy = (hum.input && hum.input.stickY) || 0;
-  const look = () => { texts.length = 0; rects.length = 0; g.render(); return { inText: texts.some(t => t[0].startsWith('In: ')), dot: rects.some(r => Math.abs(r[0] - (28 + sx * 14 - 2)) < 0.01 && Math.abs(r[1] - (170 + sy * 14 - 2)) < 0.01 && r[2] === 4 && r[3] === 4) }; };
+  const look = () => { texts.length = 0; rects.length = 0; g.render(); return { inText: ['A', 'B', 'J', 'S', 'Z'].every(q => texts.some(t => t[0] === q)), dot: rects.some(r => Math.abs(r[0] - (26 + sx * 10 - 3)) < 0.01 && r[2] === 6 && r[3] === 6) }; };
   const on = look(); const def = g.settings.inputDisplay;
   tryVal(() => g.tapBtn('p-input')); const off = look(); const after = g.settings.inputDisplay, label = g.el('p-input').textContent;
   tryVal(() => g.tapBtn('p-input')); const back = look(); g.keys.KeyD = false;
   const san = tryVal(() => { const f = g.opt('sanitizeSettings'); return [f({}).inputDisplay, f({ inputDisplay: false }).inputDisplay, f({ inputDisplay: 'x' }).inputDisplay]; });
   const MI = tryVal(() => g.opt('MENU_ITEMS').paused) || [];
-  check('M1-HUD-04d: training input display: settings.inputDisplay defaults to true and draws the "In:" text and the stick dot (stick right: fillRect(40, 168, 4, 4)); tapping p-input turns it off ("Inputs: off", neither drawn) and on again; sanitizeSettings keeps a boolean (default true); MENU_ITEMS.paused lists p-input right after p-speed',
+  check('M1-HUD-04d: training input display: settings.inputDisplay defaults to true and draws the letters of the buttons and the stick\'s dot (stick right: 10 to the right of the middle); tapping p-input turns it off ("Inputs: off", neither drawn) and on again; sanitizeSettings keeps a boolean (default true); MENU_ITEMS.paused lists p-input right after p-speed',
     sx === 1 && def === true && on.inText && on.dot && after === false && label === 'Inputs: off' && !off.inText && !off.dot && back.inText && back.dot && !!san && san[0] === true && san[1] === false && san[2] === true && MI.indexOf('p-input') === MI.indexOf('p-speed') + 1 && MI.indexOf('p-speed') >= 0,
     JSON.stringify({ sx, sy, def, on, off, back, after, label, san, MI }));
 }
@@ -10687,12 +10688,12 @@ function hitsOf(f, mv, o = {}) {
       out.cases.push({ st, mv, K, ok });
     }
     out.jab = hitAt('battlefield', 'jab', 0).ko;
-    { const texts = []; const r = hitAt('battlefield', 'fsmash', 0, { texts }); texts.length = 0; r.g.render(); out.hud = texts.some(t => t[0].includes('KO ' + r.ko + '%')); }
+    { const texts = []; const r = hitAt('battlefield', 'fsmash', 0, { texts }); texts.length = 0; r.g.render(); const L = texts.map(t => t[0]); out.hud = L[L.indexOf('KO from') + 1] === r.ko + '%'; }
     { const g = tr('battlefield'), v = p(g, 1), kc = g.opt('koCalc'), s0 = JSON.stringify(g.opt('snapshot')()); const k1 = typeof kc === 'function' ? kc(v, 1, 18, 18, 25, 40, 95, null, 100) : 'none'; out.pure = { k1, same: JSON.stringify(g.opt('snapshot')()) === s0 }; }
     out.konst = tryVal(() => /^export const KO_CALC_FRAMES = 180;/m.test(fs.readFileSync(path.join(__dirname, '..', 'src/data/training.js'), 'utf8')));
     return out;
   });
-  check('M3-REP-05d: after a training hit, training.lastMove.ko = koCalc(victim, dir, dmg, dealt, bkb, angle, kbg, setKB, weight), the lowest percent (0..999, -1 = never) at which that hit crosses the left / right / top blast zone from the victim\'s position (no DI; KO_CALC_FRAMES = 180 in src/data/training.js); fsmash from the centre of Battlefield / FD and usmash on Battlefield: the real hit at ko + 6 crosses a side / top blast zone and at ko - 6 does not; a jab gives -1 or > 300; the training HUD shows `KO <n>%`; koCalc leaves snapshot() unchanged',
+  check('M3-REP-05d: after a training hit, training.lastMove.ko = koCalc(victim, dir, dmg, dealt, bkb, angle, kbg, setKB, weight), the lowest percent (0..999, -1 = never) at which that hit crosses the left / right / top blast zone from the victim\'s position (no DI; KO_CALC_FRAMES = 180 in src/data/training.js); fsmash from the centre of Battlefield / FD and usmash on Battlefield: the real hit at ko + 6 crosses a side / top blast zone and at ko - 6 does not; a jab gives -1 or > 300; the training panel says "KO from" and that number; koCalc leaves snapshot() unchanged',
     !!R && R.cases.every(c => c.ok) && (R.jab === -1 || R.jab > 300) && R.hud && Number.isInteger(R.pure.k1) && R.pure.same && R.konst === true, JSON.stringify(R));
 }
 // ---------- 431. ROADMAP M3-RULE-01 to 04, 07: rule sets, the clock, points, stamina, sudden death (owner session 2026-12-22) ----------
@@ -12745,4 +12746,38 @@ if (failures) process.exitCode = 1;
     [1, 0].forEach(i => g[i].tapBtn('o-rematch')); post(); play(120); o.next = [S(0, 'net.live'), S(2, '!!cinema.rec.live'), S(2, 'cinema.rec.len') > 60 && S(2, 'cinema.rec.len') < 140].join(); g[0].togglePause(); g[0].togglePause(); post(); o.stop = [S(2, '!!cinema.rec.live'), /stopped/.test(S(2, 'cinema.said'))].join(); box.push([2, null]); post(); o.gone = [S(2, 'lobby.state'), /left/.test(S(2, 'cinema.said'))].join(); g[2].tapBtn('d-exit'); o.out = [S(2, 'screen'), S(2, 'cinema.on'), S(2, 'settings.p1')].join(); return o; });
   check('M4-NET-09: somebody watches two others: he sees who plays, gets the match from its beginning and then what is pressed, a second behind; when nothing comes his game waits instead of guessing; it ends with the same numbers to the last digit; the next match comes on by itself; a match that is given up and two who leave are said so; the host decides whether anybody may watch',
     !!R && R.kept === 'true,true,true' && R.first === 'watch,brick true,zip true,1,1' && R.sees === 'true,true,true,brick/zip' && R.near && R.odd === -1 && R.time && R.hold === 'true,true,playing' && R.end === 'false,gameOver,gameOver,false,-1' && R.same && R.print && R.next === 'true,true,true' && R.stop === 'false,true' && R.gone === ',true' && R.out === 'online,false,stick', JSON.stringify(R));
+}
+
+// ---------- 518. 1.0.1: what a phone did not say, and what a win has opened (src/ui/gift.js, src/ui/practice.js, `moreToWin`; owner session 2026-12-24) ----------
+// Found by going through the game on a small window: the style sheet hid every explaining line there (".desc"), so nobody on a phone was told that he had won a fighter; "Modes" on the results
+// said "Retry" after a win in Adventure; the character screen did not say that there are more to win.
+{
+  const R = tryVal(() => {
+    const o = {}, css = (html.match(/@media \(max-height: 520px\) \{\n[\s\S]*?\n\}/) || [''])[0]; o.css = [css.length > 500, /(^|[\s,}])\.desc\s*(,[^{]*)?\{[^}]*display:\s*none/.test(css.replace(/\.t-card \.desc/g, '').replace(/\.desc:empty/g, '')), /\.t-card \.desc, \.hint \{ display: none/.test(css)].join();
+    const win = (g, id, plus) => { g.startMatch({ mode: 'adventure', f: 'stick', adv: { id, plus: !!plus }, countdown: 0 }); g.opt('(entrance = null, players.slice(1).forEach(p => { p.stocks = 1; p.x = 9000; p.y = 0; }), 0)'); steps(g, 4); return [g.opt('matchState'), g.el('over-title').textContent, g.opt('gift && gift.id'), g.opt('winners.map(w => w.fighter)').join('+')].join(); };
+    const g = boot(1280, 720, { noStart: true }), head = () => { g.opt("(openScreen('setup'), 0)"); const a = g.el('s-more').textContent; g.opt("(openScreen('stages'), 0)"); const b = g.el('g-more').textContent; g.opt('(openScreen(null), 0)'); return a + '|' + b; }; o.head = [head()];
+    g.opt("(ADVENTURE.forEach(k => { if (k.id !== 'a7') saveData.adv[k.id] = { s: 1, t: 200 }; }), UNLOCKS.forEach(u => { if (u.id !== 'golem') saveData.open[u.id] = 1; }), 0)"); o.golem = win(g, 'a7'); o.news = g.el('o-news').textContent; const S = g.opt('SFX'), said = [], star = S.star; S.star = (...a) => { said.push('star'); return star(...a); };
+    steps(g, g.opt('GIFT_AT') - 1 - g.opt('overT')); const t0 = g.opt('winners[0].action.t'); steps(g, 1); steps(g, 20); o.moves = [t0, g.opt('winners[0].action.t') > 0, said.join()].join(); S.star = star; o.again = win(g, 'a7'); o.retry = g.el('o-modes').textContent;
+    g.startMatch({ mode: 'targets', f: 'stick', countdown: 0 }); g.opt('(players[0].stocks = 1, players[0].x = -9000, 0)'); steps(g, 4); o.modes = [g.opt('matchState'), g.el('o-modes').textContent, g.opt('gift')].join();
+    const shut = id => g.opt(`(delete saveData.open['${id}'], 0)`), row = g.opt("UNLOCKS.filter(u => u.kind === 'stage' && u.any[0][0] === 'adv' && u.any[0][1] !== 'c6')")[0]; shut(row.id); g.opt(`(delete saveData.adv['${row.any[0][1]}'], 0)`); o.stage = win(g, row.any[0][1]) === `gameOver,NEW STAGE: ${row.name.toUpperCase()},${row.id},`; let drawn = 0; try { for (const t of [0, 100, 112, 118, 130, 170, 400]) { g.opt(`(overT = ${t}, drawWinners(), 0)`); drawn++; } } catch (e) { drawn = e.message; } o.drawn = drawn;
+    shut('echo'); shut('glitch'); o.head.push(head()); shut('hook'); o.head.push(head()); g.opt('(saveData.openAll = true, 0)'); o.head.push(head()); o.twins = g.opt('giftWords')({ kind: 'fighter', id: 'twins', name: 'Twins' });
+    const P = g.opt('practiceRows'), T = { combo: 3, comboDmg: 24.4, lastMove: { type: 'fsmash', dmg: 14, startup: 12, active: 4, recovery: 22, ko: 92 }, lc: { ok: 0, total: 0 }, adv: { val: 5 } }, nm = k => 'the ' + k; o.rows = [P(T, [0, 0], nm), P(Object.assign({}, T, { combo: 0, lastMove: null, adv: null, lc: { ok: 2, total: 3 } }), [1, 0], nm)].map(L => L.map(q => q.join('=')).join(';'));
+    o.open = /fighter, stage and hat/.test(g.opt('SETTING_TABS').flatMap(t => t[2]).find(q => q[0] === 'n-open')[1]); return o; });
+  check('1.0.1: a phone shows the lines that explain (only the title hides its two); who has won a fighter or a stage is told so in the headline and sees him, first as an outline, then for himself with a sound, once; "Modes" is "Modes" again after an Adventure; the character and stage screens say how many are still to be won; training has its numbers in words',
+    !!R && R.css === 'true,false,true' && R.golem === 'gameOver,GOLEM JOINS YOU!,golem,golem' && /^New: Golem/.test(R.news) && R.moves === '0,true,star' && R.again === 'gameOver,Won!,,stick' && R.retry === 'Retry' && R.modes === 'gameOver,Modes,' && R.stage && R.drawn === 7 && R.head[0] === '24 more to win in Adventure|9 more to win in Adventure' && R.head[1] === '2 more hide somewhere|' && R.head[2] === '1 more to win in Adventure|' && R.head[3] === '|' && R.twins === 'The Twins join you!' && R.open
+    && R.rows[0] === 'Combo=3 hits, 24%;Last hit=the fsmash 14%;KO from=92%;Start / hit / end=12 / 4 / 22;Advantage=+5' && R.rows[1] === 'Combo=-;Last hit=-;KO from=-;Start / hit / end=-;Advantage=-;L-cancels=2 of 3;Ledge grabs=1 / 0', JSON.stringify(R));
+}
+
+// ---------- 519. 1.0.1: three pages that stopped the game (found by tools/curious.js, owner session 2026-12-24) ----------
+// 1.0.0: the unlocks could not be opened once a stage had been won (they read the description of a fighter with the stage's name); a tournament with double elimination and 3, 5, 6, 7, 9 ... entrants
+// broke at its draw (a match in the losers' half with nobody (-1) on one side); in the Home-Run Contest the help's second page asked the dummy for his moves.
+{
+  const R = tryVal(() => {
+    const must = (g, js) => { const w = g.opt(`(() => { try { ${js}; return ''; } catch (e) { return e.message || 'broke'; } })()`); if (w) throw new Error(w); }, bad = {}, note = (k, e) => { bad[k + ': ' + e.message.slice(0, 80)] = 1; }, STATES = { fresh: '0', all: 'saveData.openAll = true', won: 'UNLOCKS.forEach(u => { saveData.open[u.id] = 1; })', half: 'UNLOCKS.forEach((u, i) => { if (i % 2) saveData.open[u.id] = 1; })', other: 'UNLOCKS.forEach((u, i) => { if (i % 2 === 0) saveData.open[u.id] = 1; })', map: 'ADVENTURE.forEach(k => { saveData.adv[k.id] = { s: 7, t: 60 }; saveData.advp[k.id] = { s: 3, t: 60 }; })' }; let screens = 0, cups = 0, games = 0;
+    for (const [state, js] of Object.entries(STATES)) { const g = boot(844, 390, { noStart: true }); g.opt(`(${js}, 0)`); const L = g.opt('openKeys()'); for (const f of new Set([L[0], L[L.length >> 1], L[L.length - 1]])) { g.opt(`(settings.p1 = '${f}', 0)`); for (const s of g.opt('SCREENS')) { try { must(g, `gal.f = settings.p1; openScreen('${s}')`); g.render(); screens++; } catch (e) { note(state + ' ' + s, e); } } } }
+    let seed = 4; const g = boot(844, 390, { noStart: true }), r = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; for (const n of [3, 4, 5, 6, 7, 8, 9, 11, 13, 16, 17, 23, 32]) for (const kind of ['single', 'double']) try {
+      must(g, `cup = null; openScreen('cup'); cupSet.n = ${n}; cupSet.kind = '${kind}'; cupSet.best = 1; refreshScreen()`); g.tapBtn('u-go'); for (let k = 0; k < 80; k++) { const id = g.opt('(cupNext() || { id: -1 }).id'); if (id < 0) break; g.opt('cupGame')(g.opt('cup'), id, r() < 0.5 ? 0 : 1); must(g, 'refreshScreen()'); games++; } if (!g.opt('!!cupDone(cup)')) bad['no winner of ' + n + ' ' + kind] = 1; g.opt('(cup = null, 0)'); cups++; } catch (e) { note('cup of ' + n + ' ' + kind, e); g.opt('(cup = null, 0)'); }
+    for (const mode of g.opt('Object.keys(SOLO_MODES)').filter(m => !['adventure', 'classic', 'learn'].includes(m) && !/^event/.test(m))) try { g.startMatch({ mode, f: 'stick', countdown: 0 }); steps(g, 3); g.togglePause(); if (g.opt('matchState') === 'paused') must(g, 'openHelp(); helpWho(); helpWho(); helpWho()'); } catch (e) { note('help in ' + mode, e); }
+    return { bad: Object.keys(bad), screens, cups, games }; });
+  check('1.0.1: every screen opens with a fresh save, with everything open, with half of it and with the whole map won; a tournament of any size can be drawn, shown after every game and played to its end; the help of a paused solo mode turns its page', !!R && !R.bad.length && R.screens > 400 && R.cups === 26 && R.games > 400, JSON.stringify(R).slice(0, 900));
 }

@@ -1,3 +1,11 @@
+## 2026-12-24T14:45:00-06:00 [MANUAL] 1.0.1: three pages that broke, what phones did not show, and a welcome for whoever is won (Claude, at the owner's request)
+- Repaired: Records > Unlocks threw as soon as a stage was open (`FIGHTERS[stage].desc`); a tournament with double elimination and 3, 5, 6, 7, 9 ... entrants threw at its draw (a match of the losers with nobody, -1, on one side); the help of a paused Home-Run Contest asked the dummy for his moves; "Modes" on the results said "Retry" after a win in Adventure.
+- Repaired: on windows less than 520 px high the style sheet hid every `.desc` line (what has just been won, the score of a set, "A continue costs half of the points", an empty list of replays, the words of the rules ...). Now only the title hides its two; the results screen has room for them down to 667x375.
+- New: whoever has been won stands on the results, first as an outline, then in the light with the announcer; a stage as a photograph (src/ui/gift.js).
+- New: the character and stage screens say how many are still to be won; all 36 stages fit on one phone screen; the star of the legal stages is on the picture.
+- New: training's numbers in words (src/ui/practice.js; M1-HUD-04c, -04d: sections 153 and 207 adapted).
+- New: tools/curious.js, somebody who taps whatever he sees. Sections 518 and 519.
+
 ## 2026-12-24T13:30:00-06:00 [MANUAL] 1.0.0 (Claude, at the owner's request)
 - M4-REL-05: VERSION is 1.0.0; the deploy gives this commit the tag v1.0.0 and makes a release with the patch notes and the zip, packed from the tagged commit; when that fails, the next push tries again.
 - M4-QA-01: the release pass, everything that was tried and what came out: docs/release-1.0.md.

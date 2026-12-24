@@ -19,3 +19,7 @@ export function unlocksHtml() {
     + '<h4 id="v-only"></h4>' + [...[0, 1, 2].map(i => ({ id: 'own' + i, hint: '' })), ...UNLOCKS.filter(u => !u.f)].map(u => (u === UNLOCKS[0] ? '<h4>For everybody</h4>' : '') + `<button class="v-row" id="v-${u.id}"><canvas id="v-i-${u.id}" width="96" height="96"></canvas><span class="v-text"><b id="v-n-${u.id}"></b><i id="v-h-${u.id}">${u.hint}</i><span class="v-bar"><span id="v-b-${u.id}"></span></span></span></button>`).join('') + '</div></div>';
 }
 export function unlockItems() { return ['v-prev', 'v-next', 'v-own0', 'v-own1', 'v-own2', ...UNLOCKS.filter(u => !u.f).map(u => 'v-' + u.id), 'v-back']; }
+export function moreToWin(kind, open) {   // the small words behind a headline: how many fighters or stages are still to be won, and where; '' = none. open(id) = it can be picked
+  const L = UNLOCKS.filter(u => u.kind === kind && !open(u.id)), adv = L.filter(u => u.any.some(c => c[0] === 'adv')).length, n = adv || L.length;
+  return !n ? '' : n + ' more ' + (adv ? 'to win in Adventure' : n > 1 ? 'hide somewhere' : 'hides somewhere');
+}
