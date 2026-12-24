@@ -18,7 +18,7 @@ The first whole version.
 **Together**
 - Up to four on one screen, teams, name tags that bring everybody's controls along.
 - Sets of three or five games with stages struck by turns, tournaments for up to 32.
-- Online for two, straight from device to device: a list of open games, private codes, links. No accounts, no fees.
+- Online for two, straight from device to device: a list of open games, private codes, links, QR codes, and up to six who watch. No accounts, no fees.
 - Replays that can be wound, stopped, looked at with a free camera and sent to a friend.
 
 **For everybody**

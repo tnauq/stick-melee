@@ -103,6 +103,12 @@ jobs:
           [ -f README.md ] && cp README.md _site/ || true
           [ -d app ] && cp -r app _site/ || true   # M4-REL-01: manifest and icons
           [ -f sw.js ] && cp sw.js _site/ || true   # M4-REL-01: plays without a network
+      - name: Tag a new version   # M4-REL-05: VERSION in src/data/const.js is new -> the commit gets the tag v<VERSION>
+        if: steps.result.outputs.ok == 'true'
+        run: |
+          v=$(sed -n "s/^export const VERSION = '\([0-9.]*\)'.*/\1/p" src/data/const.js)
+          case "$v" in ''|0.*) exit 0 ;; esac
+          if ! git ls-remote --exit-code --tags origin "refs/tags/v$v" > /dev/null; then git tag "v$v" && git push origin "v$v"; fi
       - uses: actions/upload-pages-artifact@v3
         if: steps.result.outputs.ok == 'true'
         with:

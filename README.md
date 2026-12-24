@@ -102,6 +102,7 @@ The computer has nine levels and a tenth for those who want to lose. It never re
 - The match runs directly between your two devices. There is no server of ours in between, nothing to pay for and nothing that can be switched off. Free public relays only help two players find each other.
 - Your buttons answer at once and the other side is guessed for a moment (rollback). Up to about 100 ms of ping feels close to playing in one room.
 - Two networks that let nobody in from outside, mostly mobile ones, cannot meet. The game says so when that happens; one of you in a Wi-Fi network usually helps.
+- Others can watch: whoever enters the code when both places are taken sees the match a second later, can wind back and move the camera. A game in the open list shows "Watch" if whoever opened it allows it.
 - If none of the relays answers, two messages sent by hand (chat, mail) connect you all the same: **Online > By hand**.
 
 **Replays:** the game remembers your last ten matches and keeps the ones you save. They can be wound back and forth, watched frame by frame with a free camera, and sent to somebody as a small file.

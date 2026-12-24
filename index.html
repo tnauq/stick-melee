@@ -5556,7 +5556,7 @@ function netStand() { return { t: 'stand', v: netVersion(), p: [Object.assign({ 
 function netFeed(L) {   // (exact name) the host: one more update is final. Every 15 of them, and the last one, go out together
   const T = net.reel, F = net.feed; if (F) [L.a, L.b].forEach((b, i) => { if (b) F.p[i].push(...b); }); if (T.t % 15 && !L.over) return;
   if (F) { const o = { t: 'on', r: net.M.round, at: T.t, a: toText64(F.p[0]), b: toText64(F.p[1]), q: T.prints.slice(F.n), end: !!L.over }; net.guests.forEach(g => { if (g.on) g.X.say(o); }); } net.feed = { p: [[], []], n: T.prints.length };
-  net.guests.forEach(g => { if (g.on) return; g.on = true; const R = reelCopy(T, 1, Date.now()), s = replayFile(Object.assign(R, { tapes: R.tapes.map(B => B || new Uint8Array(0)) })), size = 12000, n = Math.ceil(s.length / size); for (let i = 0; i < n; i++) g.X.say({ t: 'reel', i, n, r: net.M.round, end: !!L.over, s: s.slice(i * size, (i + 1) * size) }); });
+  net.guests.forEach(g => { if (g.on) return; g.on = true; const R = reelCopy(T, 1, Date.now()), s = replayFile(Object.assign(R, { who: R.who.map(({ tag, ...w }) => (tag && lobby.code ? { ...w, tag } : w)), tapes: R.tapes.map(B => B || new Uint8Array(0)) })), size = 12000, n = Math.ceil(s.length / size); for (let i = 0; i < n; i++) g.X.say({ t: 'reel', i, n, r: net.M.round, end: !!L.over, s: s.slice(i * size, (i + 1) * size) }); });
 }
 function netSeen(o) {   // (exact name) the one who watches: what the host tells
   const C = cinema, live = C.on && C.rec.watch ? C.rec.live : null;
