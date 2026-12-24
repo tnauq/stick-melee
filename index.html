@@ -126,8 +126,8 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .screen { justify-content: flex-start; gap: 10px; background: linear-gradient(180deg, rgba(8, 10, 28, 0.94), rgba(8, 10, 28, 0.82) 40%, rgba(8, 10, 28, 0.94)); padding: max(10px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
 .s-head { display: flex; align-items: center; gap: 8px; width: 100%; max-width: 1180px; } .s-head h2 { flex: 1; margin: 0 0 0 6px; font-size: clamp(20px, 3.4vw, 34px); font-weight: 800; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .screen .s-head button, .screen .s-wrap button { min-width: 0; font-size: 15px; padding: 8px 16px; } .s-wrap { flex-wrap: wrap; justify-content: center; gap: 6px; }
-#s-grid, #g-grid, #i-grid, #q-grid { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; max-width: 1180px; }
-.screen #s-grid button, .screen #g-grid button, .screen #i-grid button, .screen #q-grid button { position: relative; min-width: 0; padding: 0 0 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; line-height: 1.1; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
+#s-grid, #g-grid, #i-grid, #q-grid, #z-grid { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; width: 100%; max-width: 1180px; }
+.screen #s-grid button, .screen #g-grid button, .screen #i-grid button, .screen #q-grid button, .screen #z-grid button { position: relative; min-width: 0; padding: 0 0 5px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 14px; line-height: 1.1; clip-path: polygon(7px 0, 100% 0, calc(100% - 7px) 100%, 0 100%); }
 .screen #s-grid button, .screen #q-grid button { width: clamp(70px, 10vw, 112px); } .screen canvas { position: static; display: block; width: 100%; height: auto; }
 #s-slots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 1180px; flex: 1; min-height: 150px; max-height: 430px; }
 .s-slot { --c: #fff; display: flex; flex-direction: column; min-height: 0; background: rgba(24, 29, 64, 0.86); border-top: 4px solid var(--c); outline: 3px solid transparent; outline-offset: 0; } .s-slot.on { outline-color: var(--sun); } .s-slot.off .pic canvas { opacity: 0.5; }
@@ -136,7 +136,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 .s-row { display: flex; gap: 2px; } .s-row button { flex: 1; } .screen .s-slot .s-row button.hidden { display: none; }
 .screen button.sel, .screen .s-slot button.sel { background: var(--sun); color: var(--ink); } .s-slot button.pic.sel { box-shadow: inset 0 0 0 3px var(--ink); }
 .screen .s-foot { margin-top: auto; } .screen .s-foot button { margin: 0; } #s-stage { font-size: 19px; }
-.screen #g-grid button { width: clamp(140px, 22vw, 262px); font-size: 16px; } #g-grid b { position: absolute; right: 12px; top: 4px; font-size: 22px; color: var(--sun); text-shadow: 0 0 5px #000; } #s-grid button.cur, #q-grid button.cur, #g-grid button.cur, #i-grid button.cur, #r-list button.cur, .s-wrap button.cur { box-shadow: inset 0 -4px 0 var(--sun); }
+.screen #g-grid button { width: clamp(140px, 22vw, 262px); font-size: 16px; } .screen #z-grid button { width: clamp(132px, 17vw, 196px); font-size: 16px; } #z-grid span { font-size: 12.5px; font-weight: 500; color: #c3c9e6; padding: 0 9px; } .screen #z-grid button.cur, .screen .z-row button.cur { background: var(--sun); color: var(--ink); } #z-grid canvas { background: #262c54; } #z-grid button.cur span, #z-grid button.sel span { color: var(--ink); } #z-now { flex: 3; margin: 0 6px; min-height: 2.5em; display: grid; align-items: center; text-align: left; font-size: 13.5px; line-height: 1.25; color: #c3c9e6; } #tracks .s-head { position: sticky; top: calc(-1 * max(10px, env(safe-area-inset-top, 0px))); z-index: 2; background: #0b0e24; padding: 4px 0; } .z-row > span { flex: 1 0 100%; text-align: center; font-weight: 800; color: #c3c9e6; } #g-grid b { position: absolute; right: 12px; top: 4px; font-size: 22px; color: var(--sun); text-shadow: 0 0 5px #000; } #s-grid button.cur, #q-grid button.cur, #g-grid button.cur, #i-grid button.cur, #r-list button.cur, .s-wrap button.cur { box-shadow: inset 0 -4px 0 var(--sun); }
 #g-grid button.out, #i-grid button.out { opacity: 0.38; } #g-grid b.hidden { display: none; }
 #r-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 12px; width: 100%; max-width: 860px; } .screen #r-list button { min-width: 0; display: flex; justify-content: space-between; gap: 10px; padding: 10px 18px; font-size: 17px; } #r-list b { color: var(--sun); } #r-list button.sel b { color: var(--ink); } #r-list button.mute { opacity: 0.45; }
 .screen #i-grid button { width: clamp(82px, 11vw, 116px); font-size: 13px; }
@@ -177,7 +177,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 @media (max-width: 720px) and (min-height: 521px) { .v-cols { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); gap: 6px; } .v-you canvas { max-width: 170px; } }
 .k-text { width: 100%; max-width: 640px; font-size: 17px; line-height: 1.45; color: #dfe3f7; } .k-text h3 { font-size: 34px; font-weight: 800; margin: 14px 0 18px; color: #fff; } .k-text small { font-size: 16px; color: #c3c9e6; } .k-text p { margin: 0 0 16px; } .k-text p b { display: block; color: var(--sun); font-size: 15px; } .k-text a { color: #7fe0ff; } .k-text .small { font-size: 14px; color: #aeb6da; border-top: 1px solid rgba(255, 255, 255, 0.2); padding-top: 14px; }
 @media (max-width: 860px) and (min-height: 521px) { .h-cols { grid-template-columns: 1fr; } .n-row { grid-template-columns: 1fr; gap: 2px; } .n-row span { padding: 0 6px; font-size: 13px; } .screen .n-row button { width: 100%; } }
-@media (max-width: 720px) and (min-height: 521px) { #s-slots { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; max-height: none; } .screen .s-head { flex-wrap: wrap; justify-content: center; } .screen .s-head h2 { flex: 1 1 60%; } .screen .s-head button { flex: 0 1 auto; padding: 7px 12px; } .s-foot { width: 100%; } .screen .s-foot button { min-width: 0; flex: 1; } #r-list { grid-template-columns: 1fr; } .screen #r-list button { padding: 8px 16px; font-size: 16px; } .screen #s-grid button, .screen #q-grid button { width: 78px; } .screen #g-grid button { width: 46%; } #q-modes { grid-template-columns: 1fr 1fr; gap: 6px; } .screen #q-modes button { padding: 8px 14px 9px; justify-content: space-between; } #q-modes b { font-size: 18px; line-height: 1.1; } #q-modes span { font-size: 13px; min-height: 0; } #e-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .screen #e-list button { padding: 7px 10px; min-height: 134px; } #e-list b { font-size: 15px; } #e-list span { font-size: 12px; } }
+@media (max-width: 720px) and (min-height: 521px) { #z-now { flex: 1 0 100%; order: 9; margin: 0; text-align: center; } .screen #z-grid button { width: 30%; font-size: 14px; } #s-slots { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; max-height: none; } .screen .s-head { flex-wrap: wrap; justify-content: center; } .screen .s-head h2 { flex: 1 1 60%; } .screen .s-head button { flex: 0 1 auto; padding: 7px 12px; } .s-foot { width: 100%; } .screen .s-foot button { min-width: 0; flex: 1; } #r-list { grid-template-columns: 1fr; } .screen #r-list button { padding: 8px 16px; font-size: 16px; } .screen #s-grid button, .screen #q-grid button { width: 78px; } .screen #g-grid button { width: 46%; } #q-modes { grid-template-columns: 1fr 1fr; gap: 6px; } .screen #q-modes button { padding: 8px 14px 9px; justify-content: space-between; } #q-modes b { font-size: 18px; line-height: 1.1; } #q-modes span { font-size: 13px; min-height: 0; } #e-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; } .screen #e-list button { padding: 7px 10px; min-height: 134px; } #e-list b { font-size: 15px; } #e-list span { font-size: 12px; } }
 @media (max-width: 720px) and (min-height: 521px) { .screen #q-grid button { width: 64px; font-size: 12px; padding-bottom: 3px; } .screen #q-modes button { padding: 7px 14px 8px; gap: 1px; } #q-modes b { font-size: 17px; } #q-modes span { font-size: 12.5px; line-height: 1.25; min-height: 0; } #q-modes i { font-size: 13px; margin-top: auto; } #q-modes { gap: 7px 8px; } #e-list { gap: 5px 7px; } .screen #e-list button { padding: 5px 9px 5px 12px; gap: 1px; min-height: 100px; } #e-list b { font-size: 14px; } #e-list span { font-size: 11px; line-height: 1.16; } #e-list i { font-size: 11px; } }
 @media (max-width: 720px) and (min-height: 521px) and (max-height: 800px) { #q-modes span { display: none; } }
 @media (max-height: 520px) { .screen { gap: 5px; padding-top: 6px; padding-bottom: 6px; } .screen .s-head button, .screen .s-wrap button { font-size: 13px; padding: 6px 12px; } .screen #s-grid button, .screen #q-grid button { width: 60px; font-size: 11px; padding-bottom: 3px; } #s-grid, #g-grid, #i-grid, #q-grid { gap: 5px; } #q-modes { gap: 5px 8px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); } .screen #q-modes button { padding: 5px 16px 6px; gap: 0; } #q-modes b { font-size: 16px; } #q-modes span { font-size: 12px; min-height: 0; } #q-modes i { font-size: 13px; } #e-list { gap: 4px; } .screen #e-list button { padding: 4px 11px 5px; gap: 0; } #e-list b { font-size: 13px; } #e-list span { font-size: 11px; line-height: 1.15; } #e-list i { font-size: 11px; } #s-slots { min-height: 120px; gap: 7px; } .screen .s-slot button { font-size: 12px; padding: 5px 2px; } .s-slot .pic span { font-size: 14px; } #s-stage { font-size: 15px; }
@@ -278,6 +278,7 @@ canvas { position: absolute; left: 0; top: 0; display: block; width: 100vw; heig
 <div id="settings" class="overlay hidden screen"></div>
 <div id="records" class="overlay hidden screen"></div>
 <div id="credits" class="overlay hidden screen"></div>
+<div id="tracks" class="overlay hidden screen"></div>
 <div id="unlocks" class="overlay hidden screen"></div>
 <div id="replays" class="overlay hidden screen"></div>
 <div id="cup" class="overlay hidden screen"></div>
@@ -360,6 +361,7 @@ import { STICK, SHIELD_DROP_Y } from './src/data/thresholds.js';
 import { FIRE_PAL, DARK_PAL, BLOOD_COLORS, FX_KINDS } from './src/data/fx.js';
 import { MUSIC_VOLS, MUSIC_NAMES, SONGS } from './src/data/songs.js';
 import { DISCS } from './src/data/discs.js';
+import { SIDE_TRACKS, ROOM_MOODS, NOISES, roomHtml, roomItems, partWords } from './src/ui/jukebox.js';
 import { openDisc } from './src/audio/disc.js';
 import { TRACKS, compose } from './src/data/tracks.js';
 import { voiceOf } from './src/data/voices.js';
@@ -2843,7 +2845,7 @@ const AUDIO = (() => {
   return { ctx, buses };
 })();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
 function musicHeat(calm) {   // (exact name) M3-AUD-05: 2 = the end is near (somebody's last stock, the last 30 s, sudden death, the boss at half his health); 0 = nobody has hit anybody for 8 s (calm = updates since); 1 = a fight
-  if (matchState !== 'playing' || gameMode === 'training' || countdown > 0 || entrance) return 1; const B = solo && solo.S && (solo.S.boss || solo.S.wood), live = players.filter(p => p.stocks > 0 && !slotOf(p).idle && !slotOf(p).wire);
+  if (screen === 'tracks') return ROOM_MOODS[roomMood][1]; if (matchState !== 'playing' || gameMode === 'training' || countdown > 0 || entrance) return 1; const B = solo && solo.S && (solo.S.boss || solo.S.wood), live = players.filter(p => p.stocks > 0 && !slotOf(p).idle && !slotOf(p).wire);
   if (B ? (B.part ? B.part === 'three' : B.hp <= B.max / 2) : suddenDeathOn || (rules.time > 0 && rules.time * 3600 - matchFrames <= 1800) || (rules.stocks > 1 && live.some(p => p.stocks === 1))) return 2; return calm > 480 ? 0 : 1;
 }
 const MUSIC = (() => {
@@ -2877,6 +2879,8 @@ const MUSIC = (() => {
   return {
     unlock() { ensure(); },   // called from every tap / key / touch handler: WebKit only starts audio inside a user gesture
     start(stage) { tune = compose(stage); song = tune || SONGS[stage] || SONGS.battlefield; step = 0; nextT = 0; calm = 0; if (disc) disc.stop(0.4); disc = null; want = DISCS[stage] ? stage : null; },
+    stop() { if (disc) disc.stop(0.4); disc = want = song = tune = null; },
+    part: () => (want && disc && !disc.broken() ? disc.part() || '' : null),   // which part of a recording plays; '' = it is on its way; null = no recording
     rest() { if (disc && ac.currentTime - ticked > 0.2) disc.hush(); },   // the game stands still: so does the recording
     playing: () => (tune ? Object.keys(TRACKS).find(k => compose(k) === tune) : Object.keys(SONGS).find(k => SONGS[k] === song) || null),
     tick() {
@@ -4558,7 +4562,7 @@ let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all';   /
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
   if (cinema.on) return CINEMA_ITEMS;
-  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -4571,7 +4575,7 @@ function markMenuSel(off) {   // off: clear every highlight (no pad connected)
 }
 function loop(now) {
   const t0 = performance.now();   // M3-ART-04b: work time of this frame
-  if (screen === 'stages') stagePic();
+  if (screen === 'stages') stagePic('g-i-', STAGE_KEYS); else if (screen === 'tracks') { stagePic('z-i-', openStages()); roomNow(); }
   pollPadButtons();
   if (!lastTime) lastTime = now;
   let delta = now - lastTime;
@@ -4601,7 +4605,7 @@ requestAnimationFrame(loop);
 const $ = id => document.getElementById(id);
 const isTouch = typeof window !== 'undefined' && (('ontouchstart' in window) || (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0));
 let padConnected = false;
-$('settings').innerHTML = settingsHtml(); $('records').innerHTML = recordsHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('credits').innerHTML = creditsHtml(VERSION); $('unlocks').innerHTML = unlocksHtml();   // M3-UI-02, M3-STAT-01, M3-UI-07 (before the buttons are wired)
+$('settings').innerHTML = settingsHtml(); $('records').innerHTML = recordsHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('credits').innerHTML = creditsHtml(VERSION); $('tracks').innerHTML = roomHtml(STAGE_KEYS); $('unlocks').innerHTML = unlocksHtml();   // M3-UI-02, M3-STAT-01, M3-UI-07 (before the buttons are wired)
 if (isTouch) scenery.q.i = 1;   // phones start the scenery at 3/4 resolution; it steps down from there if frames are slow
 if (typeof window !== 'undefined') {
   window.addEventListener('gamepadconnected', () => {
@@ -5186,9 +5190,9 @@ function wipe() {   // (exact name) M3-UI-12: a dark sheet with two stripes swee
 }
 function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
   if (k !== screen) wipe();
-  const from = screen; screen = k; if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
+  const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); screen = k; if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
 }
-function closeScreen() { if (!screen) return; screen = null; SCREENS.forEach(id => show(id, false)); }
+function closeScreen() { if (!screen) return; screen = roomTrack = null; SCREENS.forEach(id => show(id, false)); }
 bindTap('st-go', () => { openScreen(null); say('Stick Melee!'); });   // M3-UI-14
 function saveNow() { refreshScreen(); saveSettings(); }
 function ruleWords(r) { return r.mode === 'time' ? r.time + ' min, points' : (r.mode === 'stamina' ? r.hp + ' HP, ' : '') + r.stocks + (r.stocks === 1 ? ' stock' : ' stocks') + (r.time ? ', ' + r.time + ' min' : ''); }
@@ -5224,18 +5228,31 @@ function refreshScreen() {
     { const P = plusOpen(), D = P ? saveData.advp : saveData.adv; T('q-r-adventure', (P ? 'Adventure+: ' : '') + advMap(P, D).filter(q => D[q.id]).length + ' of ' + advMap(P, D).length + ' won'); }
   } else if (screen === 'settings') {   // M3-UI-02: the m- buttons were set by refreshMenu, the n- ones show what their twins on the Keys screen show
     refreshMenu(); refreshControls(); SETTING_TABS.forEach(([k]) => { show('n-list-' + k, k === settingTab); mark('n-tab-' + k, 'cur', k === settingTab); }); ['paddz', 'shieldT', 'chargeT', 'autoLC', 'quality', 'say'].forEach(k => T('n-' + k, $('c-' + k).textContent));
-    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-dmg', 'Damage numbers: ' + (S.dmgNumbers === true ? 'On' : S.dmgNumbers === false ? 'Off' : 'Training')); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings'); T('n-open', saveData.openAll ? 'Everything is open' : 'Open everything'); showApp();
+    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-tracks', 'Hear the music'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-dmg', 'Damage numbers: ' + (S.dmgNumbers === true ? 'On' : S.dmgNumbers === false ? 'Off' : 'Training')); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings'); T('n-open', saveData.openAll ? 'Everything is open' : 'Open everything'); showApp();
   } else if (screen === 'records') {   // M3-STAT-01, M3-STAT-03
     const D = saveData, f = recordOf, nm = k => FIGHTERS[k].name, H = (id, title, rows, none) => { const e = $(id); if (e) e.innerHTML = `<h3>${title}</h3>` + (rows.length ? rows.map(([l, v]) => (v === undefined ? `<h3>${l}</h3>` : `<span>${l}</span><b>${v}</b>`)).join('') : `<span class="none">${none}</span>`); }, played = f === 'all' ? stageRows(D, STAGE_KEYS).map(([k, n]) => [STAGES[k].name, n + (n === 1 ? ' match' : ' matches')]) : [];
     ['all', ...FIGHTER_KEYS].forEach(k => mark('h-f-' + k, 'cur', k === f)); FIGHTER_KEYS.forEach(k => { show('h-f-' + k, isOpen(k)); fighterPic('h-i-' + k, k, 0, 0, true); }); { const n = UNLOCKS.filter(u => isOpen(u.id)).length; T('h-unlocks', challenger() ? 'Somebody is waiting!' : `Unlocks ${n} / ${UNLOCKS.length}`); }
     H('h-stats', f === 'all' ? 'All fighters' : nm(f), recordRows(D, f, FIGHTER_KEYS, m => (f !== 'all' && FIGHTERS[f].info && FIGHTERS[f].info.moves[m]) || MOVE_NAMES[m] || m).map(([l, v]) => [l, FIGHTERS[v] ? nm(v) : v]));
     H('h-solo', 'Solo', Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event).map(k => { const A = D.solo[k] || {}, L = f === 'all' ? Object.keys(A) : f in A ? [f] : [], top = L.reduce((q, x) => (q === null || betterScore(SOLO_MODES[k], A[x], A[q]) ? x : q), null); return [SOLO_MODES[k].name, top === null ? '-' : SOLO_MODES[k].show(A[top]) + (f === 'all' ? ' (' + nm(top) + ')' : '')]; }).concat([['Events', EVENTS.filter((e, i) => eventDone(i, D.solo)).length + ' of ' + EVENTS.length]]));
     H('h-vs', f === 'all' ? 'Won and lost' : nm(f) + ' against', versusRows(D, f, FIGHTER_KEYS).map(([k, w, l]) => [nm(k), w + ' : ' + l]).concat(played.length ? [['Most played stages'], ...played] : []), 'No matches yet');
-  } else if (screen === 'replays') showReplays();
+  } else if (screen === 'tracks') showRoom(); else if (screen === 'replays') showReplays();
   else if (screen === 'unlocks') showUnlocks();
   else if (screen === 'cup') showCup();
   else if (screen === 'events') EVENTS.forEach((e, i) => { const who = !e.needs || isOpen(e.needs), open = who && eventOpen(i, saveData.solo), done = eventDone(i, saveData.solo), all = Object.values(saveData.solo['ev' + (i + 1)] || {}); T('e-n' + i, open ? e.name : 'Locked'); T('e-w' + i, open ? e.words : who ? 'Finish the five before' : 'Somebody is missing'); T('e-r' + i, done ? e.show(Math.min(...all)) : ''); mark('e-' + i, 'out', !open); mark('e-' + i, 'cur', done); });
 }
+// The sound room (M3-UI-09): a tap plays, a second one stops. What a player has not found yet can be heard, not seen.
+let roomTrack = null, roomMood = 0;   // what plays there (null = nothing was picked), which of ROOM_MOODS it follows
+function showRoom() {   // (exact name) refreshScreen's part for this screen
+  const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, on = (id, k) => { const e = $(id); if (e && e.classList) e.classList[k === roomTrack ? 'add' : 'remove']('cur'); }; T('z-mood', ROOM_MOODS[roomMood][0]); T('z-vol', 'Music: ' + (MUSIC_NAMES[settings.music] || 'Off'));
+  STAGE_KEYS.forEach(k => { if (!isOpen(k)) fighterPic('z-i-' + k, '?', 0, 1); T('z-n-' + k, isOpen(k) ? STAGES[k].name : '???'); T('z-w-' + k, DISCS[k] ? DISCS[k].words : ''); on('z-' + k, k); }); Object.keys(SIDE_TRACKS).forEach(k => on('z-' + k, k)); roomNow();
+}
+function roomNow() {   // (exact name) the line that says what plays; every frame
+  const k = roomTrack, D = k && DISCS[k], p = MUSIC.part(), e = $('z-now'), t = !settings.music ? 'The music is off.' : !k ? 'Tap a stage to hear its music, once more to stop it. It follows the fight: try the other moods.' : (SIDE_TRACKS[k] || (isOpen(k) ? STAGES[k].name : '???')) + (!D ? '' : p ? `: ${D.words}, ${D.bpm < 90 ? D.bpm * 2 : D.bpm} beats a minute. Now ${partWords(D, p)}.` : p === '' ? ': on its way ...' : ': the recording is out of reach, this is the old track.'); if (e && e.textContent !== t) e.textContent = t;
+}
+function playRoom(k) { roomTrack = roomTrack === k ? null : k; if (roomTrack) MUSIC.start(k); else MUSIC.stop(); refreshScreen(); }   // (exact name)
+function leaveRoom() { roomMood = 0; if (roomTrack === null) return; roomTrack = null; MUSIC.start('title'); }   // (exact name)
+bindTap('n-tracks', () => openScreen('tracks')); bindTap('z-back', () => openScreen('settings')); bindTap('z-mood', () => { roomMood = (roomMood + 1) % ROOM_MOODS.length; refreshScreen(); }); bindTap('z-vol', () => { settings.music = ((settings.music | 0) + 1) % MUSIC_VOLS.length; refreshScreen(); });
+[...STAGE_KEYS, ...Object.keys(SIDE_TRACKS)].forEach(k => bindTap('z-' + k, () => playRoom(k))); NOISES.forEach(([, k, ...how], i) => bindTap('z-x' + i, () => SFX[k](...how)));
 // The unlocks (M3-UNL-01, M2-COS-02): a tap on a hat puts it on or takes it off, a tap on somebody who is waiting starts the fight.
 function showUnlocks() {   // (exact name)
   const T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, S = settings, wait = challenger(), who = wearer && isOpen(wearer) ? wearer : S.p1, own = (S.wear || {})[who], worn = own && isOpen(own) ? own : null, wears = u => (u.kind === 'trail' ? trailFor(u.f) === u.f : hatFor(who) === u.id), thing = u => u.kind === 'hat' || u.kind === 'trail';
@@ -5274,8 +5291,8 @@ function fighterPic(id, f, alt, slot, bust) {
   const k = bust ? H / 78 : H / 168; ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, W, H); ctx.translate(W / 2 - (bust ? 0 : 6), bust ? (d.s.ball ? H * 0.5 - 8 * k : H * 0.5 + 44 * k) : H * 0.84 - 40 * k); ctx.scale(k, k); picture = true; drawStick(d); picture = false; ctx.restore(); c.drawImage(canvas, 0, 0, W, H, 0, 0, W, H); ctx.clearRect(0, 0, W, H);
 }
 function itemPic(k) { const c = picTo('i-i-' + k, k); if (!c) return; const r = ITEM_TYPES[k].r, z = 1.35 * Math.min(1, 15 / r); c.save(); c.scale(z, z); itemIcon(c, k, 48 / z, 37 / z, r, 0.4, INK); c.restore(); }
-function stagePic() {   // one stage per call (a new 3D scene takes a moment to build); false = all are there
-  const k = STAGE_KEYS.find(q => shown['g-i-' + q] !== stageLook()), c = k && picTo('g-i-' + k, stageLook()); if (!c) return false; const keep = [currentStage, platforms, stageForm], W = 320, H = 180, bg = $('bg'); currentStage = k; platforms = getPlatforms(); const V = stageView(), h = Math.max(V.h * 0.86, V.w * 0.8 * H / W), view = { x: V.x + V.w / 2, y: platforms[0].y - h * 0.16, h };
+function stagePic(id, keys) {   // one stage per call (a new 3D scene takes a moment to build); false = all are there
+  const k = keys.find(q => shown[id + q] !== stageLook()), c = k && picTo(id + k, stageLook()); if (!c) return false; if (id !== 'g-i-' && shown['g-i-' + k] === stageLook()) { c.drawImage($('g-i-' + k), 0, 0); return true; } const keep = [currentStage, platforms, stageForm], W = 320, H = 180, bg = $('bg'); currentStage = k; platforms = getPlatforms(); const V = stageView(), h = Math.max(V.h * 0.86, V.w * 0.8 * H / W), view = { x: V.x + V.w / 2, y: platforms[0].y - h * 0.16, h };
   const on = !!backdrop && backdrop.ok() && !settings.flatStage && !lowQuality() && backdrop.draw({ key: k, w: platforms[0].w, cssW: W, cssH: H, scale: 1, view, time: 4, wind: 0, spin: 0.6, excite: 0, pulse: 0, form: 'base', formK: 0, formLift: { fire: 0, grass: 0, rock: 0, water: 0 }, platforms, lights: [], mf: 0, hazards: false, BALL: STAGES.craneyard.ball, gust: 0, warn: false, look: settings.look || 'anime', focus: { x: 0.5, y: 0.5 }, lines: 0, punch: 0, impact: 0, props: [], figures: [], shadows: true, board: k === 'arena' ? scoreboard(true) : null });
   if (on) c.drawImage(bg, 0, 0, bg.width, bg.height, 0, 0, W, H);
   else { const s = H / h; c.fillStyle = '#1a1a2e'; c.fillRect(0, 0, W, H); platforms.forEach(q => { c.fillStyle = q.main ? '#8d93b5' : '#c9d2e8'; c.fillRect(W / 2 + (q.x - view.x) * s, H / 2 + (q.y - view.y) * s, q.w * s, Math.max(3, (q.main ? q.depth || 40 : q.h) * s)); }); }

@@ -11756,6 +11756,22 @@ function hitsOf(f, mv, o = {}) {
   check('M3-AUD-06: a stage with a recording is quiet for the four seconds that it gets to arrive, then its old track plays; the end is near with a last stock or 30 s before the time is up, not during the countdown, and after 8 s without a hit the music rests', !!M && M.wait === 0 && M.old && M.key === 'mainframe' && M.heat === '1,0,2,2,1', JSON.stringify(M));
 }
 
+// ---------- 494. ROADMAP M3-UI-09 the sound room: src/ui/jukebox.js (owner session 2026-12-23) ----------
+{
+  const R = tryVal(() => { const o = {}, A = fakeAudio(), g = boot(1280, 720, { noStart: true, window: { AudioContext: A.AC } }), N = q => g.opt(q), J = q => JSON.parse(N(`JSON.stringify(${q})`)), has = id => J('roomHtml(STAGE_KEYS)').includes(`id="${id}"`), run = n => { for (let i = 0; i < n; i++) { A.now += 1 / 60; N('(update(), 0)'); } };
+    g.settings.music = 1; g.settings.sound = true; N("(openScreen('settings'), 0)"); o.way = [N("SETTING_TABS.find(t => t[0] === 'sound')[2].some(r => r[0] === 'n-tracks')"), N("SCREEN_BACK.tracks")].join(); N("(ACT['n-tracks'](), 0)"); o.open = N('screen');
+    const keys = J('STAGE_KEYS'), side = J('Object.keys(SIDE_TRACKS)'), all = [...new Set([...J('Object.keys(TRACKS)'), ...J('Object.keys(SONGS)')])]; o.missing = all.filter(k => !keys.includes(k) && !side.includes(k)); o.buttons = [...keys, ...side].filter(k => !has('z-' + k)); o.walk = J('roomItems(STAGE_KEYS)').filter(id => !has(id));
+    o.dumb = [...keys, ...side].filter(k => { N(`(ACT['z-${k}'](), 0)`); const a = A.oscs.length; run(90); const now = N('MUSIC.playing()'), ok = (now === k || (k === 'title' && now === 'title')) && A.oscs.length > a; N(`(ACT['z-${k}'](), 0)`); run(30); const b = A.oscs.length; run(60); return !ok || A.oscs.length !== b || N('MUSIC.playing()') !== null; });   // the second tap: silence
+    o.noise = J('NOISES').map((q, i) => i).filter(i => { const a = A.gains.length; N(`(ACT['z-x${i}'](), 0)`); return !(A.gains.length > a); });
+    const mood = () => { N("(ACT['z-mood'](), 0)"); return N('musicHeat(0)'); }; o.heat = [N('musicHeat(0)'), mood(), mood(), mood()].join(); mood();
+    N("(ACT['z-fd'](), 0)"); N("(ACT['z-back'](), 0)"); o.left = [N('screen'), N('MUSIC.playing()'), N('roomTrack'), N('musicHeat(0)')].join(); return o; });
+  check('M3-UI-09: the sound room, from the Sound settings: every track there is (stages, and those between the fights) has a button that plays it and stops it again, every noise sounds, a pad reaches everything', !!R && R.way === 'true,settings' && R.open === 'tracks' && ['missing', 'buttons', 'walk', 'dumb', 'noise'].every(k => R[k].length === 0), JSON.stringify(R));
+  check('M3-UI-09: the music follows the mood that is chosen there (a fight, the last stock, nobody hits); whoever leaves hears the title again', !!R && R.heat === '1,2,0,1' && R.left === 'settings,title,,1', JSON.stringify(R));
+  const Q = tryVal(() => { const g = boot(1280, 720, { noStart: true, discs: true }), J = q => JSON.parse(g.opt(`JSON.stringify(${q})`)), D = J('DISCS'), o = { bad: [] }, text = id => g.opt(`$('${id}').textContent`); for (const k in D) { const L = Object.keys(D[k].bars).map(p => g.opt(`partWords(DISCS['${k}'], '${p}')`)); if (!D[k].words || L.length < 8 || new Set(L).size !== L.length) o.bad.push(k + ': ' + L); }
+    g.opt("(openScreen('tracks'), 0)"); const K = J('STAGE_KEYS'), shut = K.filter(k => !g.opt(`isOpen('${k}')`)); o.shut = shut.length; o.names = K.filter(k => text('z-n-' + k) !== (shut.includes(k) ? '???' : g.opt(`STAGES['${k}'].name`)) || text('z-w-' + k) !== D[k].words); return o; });
+  check('M3-UI-09: every recording says what it is and what each of its parts does, no two alike; a stage that is not found yet can be heard, but not its name', !!Q && !Q.bad.length && Q.shut > 0 && !Q.names.length, JSON.stringify(Q));
+}
+
 // ---------- 393. tools/apply_edits.py: a block whose FILE: line was forgotten (cost M2-STG-07a and M2-ENG-01ae a run on 2026-12-22) ----------
 {
   const R = tryVal(() => {
