@@ -1,3 +1,47 @@
+function netTick() {   // (exact name) in place of update() while an online match runs
+  const D = net.duel, was = players.map(q => [q.x, q.y]), n = D.stats.undone; net.glide = net.glide.map(g => (g && g.t > 1 ? { x: g.x, y: g.y, t: g.t - 1 } : null)); D.mend(); if (D.stats.undone > n) netGlide(was);
+  const went = D.tick(netPress); simEvents = net.show; net.show = []; presentEvents(); if (went && PRESENT.on) { stepFollow(); stepFlair(players); } net.send(D.packet()); if (net.done) netOver(); else netWatch();
+}
+function netGlide(was) {   // M4-NET-12 (exact name): the match went back and came out elsewhere: whoever is more than 8 away from where he was drawn slides over in three updates instead of jumping. Only the picture: the match knows nothing of it
+  net.marks.push([performance.now(), net.duel.stats.last]); if (net.marks.length > 600) net.marks.shift();
+  players.forEach((q, i) => { const g = net.glide[i], x = was[i][0] - q.x + (g ? g.x * g.t / 4 : 0), y = was[i][1] - q.y + (g ? g.y * g.t / 4 : 0), d = Math.hypot(x, y); if (d > 8 && d < 200) net.glide[i] = { x, y, t: 3 }; });
+}
+function netNumbers() {   // M4-NET-13 (exact name): what the line is like, in the words of the overlay
+  const now = performance.now(), S = net.duel.stats, L = net.marks.filter(m => now - m[0] < 10000); return [Math.round(S.ping) + ' ms', 'lost ' + Math.round(S.lost * 100) + '%', 'back ' + (L.length / 10).toFixed(1) + '/s, up to ' + L.reduce((a, m) => Math.max(a, m[1]), 0), 'delay ' + (net.duel.given - net.duel.update + 1)];
+}
+function drawNetNumbers() { ctx.save(); ctx.font = '700 13px ' + HUD_FACE; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(11, 14, 34, 0.72)'; const L = netNumbers(); ctx.fillRect(8, 8, 128, 12 + L.length * 16); ctx.fillStyle = '#8ff0c0'; L.forEach((t, i) => ctx.fillText(t, 16, 25 + i * 16)); ctx.restore(); if (!isTouch || padConnected) drawCinemaInputs(); }   // (exact name) Online > Numbers; what both press only where no buttons are in the way
+function netOver() {   // (exact name) this side knows every press of the match: the results. The other side may still wait for the last ones: they go out for another second
+  net.live = false; reel = net.reel; net.reel = null; keepReel(); showOver(); const D = net.duel, send = net.send; let n = 20; const more = () => { if (net.duel !== D || n-- <= 0) return; send(D.packet()); setTimeout(more, 50); }; more();
+}
+function netWatch() {   // (exact name) once per update: is the other side still there?
+  const now = performance.now(), quiet = now - net.heardAt; net.word = now - net.askAt < 2500 ? 'Press again to give up' : quiet > WAIT_SAY ? 'Waiting for ' + farName() + ' ...' : ''; if (quiet > (lobby.away ? WAIT_AWAY : WAIT_END)) { lobby.state = ''; hall.stop('left'); netStop(farName() + ' is gone: no result.'); }
+}
+function netAsk() { const now = performance.now(); if (now - net.askAt < 2500) { tellFar({ t: 'quit' }); netStop('You gave up: no result.'); } else net.askAt = now; }   // (exact name) pause, Escape or Start in an online match
+function netStop(note) { lobby.note = note; openMenu(); openScreen(hall && hall.line ? 'lobby' : 'online'); }   // (exact name) the match ends without a result
+function netSum(k, h, who) {   // (exact name) every two seconds of the match both sides compare a checksum of it; who: 0 = this side's, 1 = the other's
+  const S = lobby.sums[k] || (lobby.sums[k] = []); S[who] = h; if (!who) tellFar({ t: 'sum', k, h }); if (S[0] === undefined || S[1] === undefined) return; delete lobby.sums[k];
+  if (S[0] !== S[1] && net.live) { tellFar({ t: 'odd' }); netStop('The two games no longer showed the same match, so it was stopped: no result.'); }
+}
+
+// ---- the hall and the lobby: src/net/hall.js finds the other player, src/net/lobby.js checks what he sends, src/ui/online.js holds the screens
+let hall = null, codePrint = '';   // (exact names) the hall while the online screens are in use; a checksum of this version of the game
+const lobby = { state: '', host: false, code: '', mail: '', note: '', mine: null, far: null, ready: [false, false], stage: 'random', rules: 'competitive', theirs: null, round: 0, next: null, ping: 0, pingAt: 0, sums: {}, away: false, list: [], call: '', invited: '' };   // (exact name) state: '' (the hall), 'open' (waiting for somebody), 'join', 'hand', 'invite', 'reply', 'room' (both are here); ready: [me, the other]
+const word = { text: '', size: CODE_SIZE, set: CODE_LETTERS, title: '', note: '', back: 'online', done: null };   // (exact name) what is being typed on the letters screen, and what happens to it
+const NET_KNOWN = { fighters: FIGHTER_KEYS, stages: STAGE_KEYS, items: Object.keys(ITEM_FREQ), hats: Object.keys(HATS), trails: Object.keys(TRAILS) }, HERE = regionOf(new Date().getTimezoneOffset());
+function netVersion() {   // (exact name) two games can only play the same match when they are the same game: a checksum of the page's own code and of the tables it goes by
+  if (codePrint) return codePrint; let h = 0x811c9dc5; const put = t => { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } }, e = document.querySelector ? document.querySelector('script[type=module]') : null;
+  put(e ? e.textContent : ''); put(JSON.stringify([FIGHTERS, STAGES, attacks, HITBOXES, SPECIALS, SPECIAL_DEFAULT, ITEM_TYPES, ITEM_KINDS, ARM_POSES, ATTACK_ARMS, THROWS, RULES, STICK, FX_KINDS], (k, v) => (typeof v === 'function' ? String(v) : v))); return codePrint = h.toString(36);
+}
+function farName() { return lobby.far ? (lobby.friend && lobby.far.tag) || lobby.far.name : 'The other one'; }   // (exact name)
+function tellFar(o) { if (hall && hall.line) hall.line.say(o); }   // (exact name) something that must arrive
+function netPick() { const S = aside || settings; return Object.assign({ f: S.p1, alt: S.alt1 || 0, hat: hatFor(S.p1), trail: trailFor(S.p1) }, lobby.friend && S.tag1 ? { tag: S.tag1 } : {}); }   // M3-UI-10: the name tag goes to somebody who has the code or the invitation, never to a stranger out of the list
+function netRules() { if (lobby.state === 'room' && !lobby.host) return lobby.theirs || onlineRules({}, NET_KNOWN.items); const own = (settings.ruleSets || []).find(q => 'own ' + q.name === lobby.rules); return onlineRules(own ? own.set : presetRules(lobby.rules), NET_KNOWN.items); }   // (exact name) the host's set
+function netDelay() { return Number.isInteger(settings.netDelay) ? settings.netDelay : wantDelay(lobby.ping); }   // (exact name)
+function openHall() {   // (exact name) the list of open games. The first time the player is told what a direct connection means, and nothing connects before he has said yes
+  lobby.state = ''; openScreen('online'); if (!settings.netOk) return; lobby.mine = netPick();
+  if (!hall) hall = newHall({ relays: net.relays || RELAYS, stuns: net.stuns || STUNS, open: url => new WebSocket(url, 'mqtt'), facts: () => ({ v: netVersion(), f: lobby.mine.f, r: rulesShort(netRules(), NET_KNOWN.items) }), region: HERE, now: () => performance.now(), later: (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); }, change: () => { if (screen === 'online' || screen === 'lobby') refreshScreen(); }, line: netLine, sure: netWord, fast: B => { if (net.duel && net.duel.take(B)) net.heardAt = performance.now(); }, shut: netGone, fail: netFailed });
+  hall.look(); refreshScreen(); if (lobby.invited) { const c = lobby.invited; lobby.invited = ''; enterCode(c); }
+}
 function leaveLobby(to) {   // (exact name) back to the list, or out of the online screens altogether
   const L = lobby.state; lobby.state = ''; if (L) { hall.unhost(); if (hall.line) tellFar({ t: 'bye' }); hall.stop('left'); } if (to !== 'online') { const H = hall; hall = null; H.close(); }
 }
@@ -7,7 +51,7 @@ function netGone(why) {   // (exact name) there was one, and it has gone
   if (why === 'left') return; const note = farName() + ' has left.'; lobby.ready = [false, false]; lobby.next = null; if (net.live) { netStop(note); return; } lobby.note = note; if (net.me >= 0) { lobby.state = ''; netButtons(); return; } if (lobby.state) { lobby.state = ''; openScreen('online'); }
 }
 function netLine(host) {   // (exact name) the two devices are connected
-  hall.unhost(); Object.assign(lobby, { state: 'room', host, far: null, ready: [false, false], round: 0, next: null, ping: 0, pingAt: 0, sums: {}, away: false, note: '', theirs: null }); tellFar({ t: 'hi', v: netVersion(), id: hall.id, p: lobby.mine }); netSet(); SFX.star(); openScreen('lobby');
+  hall.unhost(); Object.assign(lobby, { state: 'room', host, far: null, ready: [false, false], round: 0, next: null, ping: 0, pingAt: 0, sums: {}, away: false, note: '', theirs: null }); lobby.mine = netPick(); tellFar({ t: 'hi', v: netVersion(), id: hall.id, p: lobby.mine }); netSet(); SFX.star(); openScreen('lobby');
 }
 function netSet() { if (lobby.host) tellFar({ t: 'set', s: lobby.stage, r: netRules() }); }   // (exact name) the host says where and by which rules
 function netWord(o) {   // (exact name) something the other side says
@@ -38,8 +82,8 @@ function netChange(f) { return () => { f(); if (lobby.ready[0]) { lobby.ready[0]
 function sendText(text, url) { const n = typeof navigator !== 'undefined' ? navigator : {}; if (n.share) n.share(Object.assign({ title: 'Stick Melee', text }, url ? { url } : {})).catch(() => {}); else copyText(url || text); }   // (exact names)
 function copyText(text) { const n = typeof navigator !== 'undefined' ? navigator : {}, done = () => { lobby.call = 'Copied.'; refreshScreen(); }; if (n.clipboard && n.clipboard.writeText) n.clipboard.writeText(text).then(done, () => { if (typeof prompt === 'function') prompt('Copy this', text); }); else if (typeof prompt === 'function') prompt('Copy this', text); }
 function netLink() { return location.href.split(/[?#]/)[0] + '#play=' + lobby.code; }   // (exact name) opens the game and goes straight into the private one
-function openGame(code) { lobby.state = 'open'; lobby.code = code; lobby.host = true; lobby.note = lobby.call = ''; hall.host(code).catch(() => netFailed('damaged')); openScreen('lobby'); }   // (exact name) '' = for everybody
-function enterCode(code) { lobby.state = 'join'; lobby.code = code; lobby.host = false; lobby.note = lobby.call = ''; hall.enter(code).catch(() => netFailed('damaged')); openScreen('lobby'); }   // (exact name)
+function openGame(code) { lobby.friend = !!code; lobby.state = 'open'; lobby.code = code; lobby.host = true; lobby.note = lobby.call = ''; hall.host(code).catch(() => netFailed('damaged')); openScreen('lobby'); }   // (exact name) '' = for everybody
+function enterCode(code) { lobby.friend = true; lobby.state = 'join'; lobby.code = code; lobby.host = false; lobby.note = lobby.call = ''; hall.enter(code).catch(() => netFailed('damaged')); openScreen('lobby'); }   // (exact name)
 function byHand(f) { const t = typeof prompt === 'function' ? prompt(f.ask, '') : ''; if (t && t.trim()) f.done(t); }
 const HAND = { ask: 'Paste the invitation here (it begins with SM1)', done: t => { hall.reply(t).then(m => { lobby.mail = m; lobby.state = 'reply'; refreshScreen(); }, () => { lobby.call = NET_WHY.damaged; refreshScreen(); }); } }, HAND_BACK = { ask: 'Paste the answer here (it begins with SM2)', done: t => { hall.accept(t).then(() => { lobby.call = 'Connecting ...'; refreshScreen(); }, () => { lobby.call = NET_WHY.damaged; refreshScreen(); }); } };
 function refreshOnline() {   // (exact name)
@@ -67,8 +111,19 @@ function lobbyFrame() {   // (exact name) once per picture while the lobby is op
 function askWord(o) { Object.assign(word, { text: '', note: '' }, o); openScreen('letters'); }   // (exact name) o = { title, note, size, set, back, done(text) }
 function typeLetter(c) { if (word.set.includes(c) && word.text.length < word.size) word.text += c; refreshScreen(); }
 function refreshLetters() { $('a-title').textContent = word.title; $('a-note').textContent = word.note; $('a-word').innerHTML = wordHtml(word.text, word.size); Array.from(LETTERS).forEach((c, i) => show('a-' + i, word.set.includes(c))); }
+let tagSlot = 1, tagGoing = '';   // whose tag is chosen; the one that a second press deletes
+function refreshTags() {   // (exact name) M3-UI-10
+  const T = (id, t) => { const e = $(id); if (e && e.textContent !== t) e.textContent = t; }, now = settings['tag' + tagSlot] || ''; T('nt-title', 'Who is P' + tagSlot + '?');
+  for (let i = 0; i < PROFILE_MAX; i++) { const P = profiles[i]; show('nt-' + i, !!P); if (!P) continue; fighterPic('nt-i' + i, isOpen(P.fighter) ? P.fighter : FIGHTER_KEYS[0], P.alt || 0, tagSlot - 1, true); T('nt-n' + i, P.name); T('nt-w' + i, tagWords(P)); $('nt-' + i).classList.toggle('cur', P.name === now); }
+  show('nt-new', profiles.length < PROFILE_MAX); show('nt-none', !!now); show('nt-del', !!now); T('nt-del', tagGoing === now && now ? 'Really delete ' + now + '?' : 'Delete ' + now); T('nt-note', profiles.length ? 'A name keeps its fighter, its controls and its records. It stays on this device.' : 'A name of up to eight letters stands over your fighter and keeps your fighter, your controls and your records.');
+}
+function tagWears(n) { const P = profiles.find(q => q.name === settings['tag' + n]); if (!P || !settings['p' + n] || settings['rnd' + n]) return; P.fighter = settings['p' + n]; if (settings['alt' + n]) P.alt = settings['alt' + n]; else delete P.alt; writeProfiles(); }   // (exact name) the name in slot n remembers the fighter and the outfit
+function putTag(name) { wearTag(settings, tagSlot, name, profiles, SETTINGS_DEFAULTS); if (settings.p1 && !isOpen(settings['p' + tagSlot] || settings.p1)) settings['p' + tagSlot] = FIGHTER_KEYS[0]; tagGoing = ''; writeProfiles(); }   // (exact name)
+function newTag(name) {   // (exact name) somebody new begins with the fighter and the controls that are set at the moment
+  const t = cleanTag(name.trim()); if (!t) { openScreen('tags'); return; } if (!profiles.some(q => q.name === t)) { const { bindings, ...own } = ownPart(settings); profiles.push(Object.assign({ name: t, fighter: settings['p' + tagSlot] || FIGHTER_KEYS[0], bindings: bindings || {}, own }, settings['alt' + tagSlot] ? { alt: settings['alt' + tagSlot] } : {})); } putTag(t); openScreen('setup');
+}
 function letterKey(code) { const c = letterOf(code); if (code === 'Backspace') { word.text = word.text.slice(0, -1); refreshScreen(); return true; } if (code === 'Enter' && !kbNav) { TAP['a-ok']({ preventDefault() {} }); return true; } if (!c || !word.set.includes(c)) return false; typeLetter(c); return true; }   // (exact name)
-$('online').innerHTML = onlineHtml(); $('lobby').innerHTML = lobbyHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('letters').innerHTML = lettersHtml();
+$('online').innerHTML = onlineHtml(); $('lobby').innerHTML = lobbyHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k].name)); $('letters').innerHTML = lettersHtml(); $('tags').innerHTML = tagsHtml();
 function netAddress() {   // (exact name) what the address of the page asks for: #play=CODE = a friend's game
   if (typeof location === 'undefined') return; const m = /^#play=([a-z0-9]{5})$/i.exec(location.hash || ''), q = /[?&]lag=(\d+),(\d+),(\d+)/.exec(location.search || ''); if (q) net.lag = q.slice(1).map(Number); if (!m || cleanCode(m[1]).length !== CODE_SIZE) return;
   lobby.invited = cleanCode(m[1]); if (typeof history !== 'undefined') history.replaceState(null, '', location.href.split('#')[0]); if (matchState === 'menu' && screen !== 'start') { if (hall) leaveLobby('online'); openHall(); }
@@ -76,7 +131,7 @@ function netAddress() {   // (exact name) what the address of the page asks for:
 function wireOnline() {
   netAddress(); if (typeof window !== 'undefined' && window.addEventListener) window.addEventListener('hashchange', netAddress);
   bindTap('m-online', openHall); bindTap('l-back', () => openScreen(null)); bindTap('l-yes', () => { settings.netOk = true; openHall(); }); bindTap('l-numbers', () => { settings.netStats = !settings.netStats; refreshScreen(); });
-  bindTap('l-open', () => openGame('')); bindTap('l-friend', () => openGame(newCode())); bindTap('l-code', () => { lobby.note = ''; askWord({ title: 'Code', note: 'Five letters or numbers from your friend.', size: CODE_SIZE, set: CODE_LETTERS, back: 'online', done: t => { if (t.length === CODE_SIZE) enterCode(t); } }); }); bindTap('l-hand', () => { lobby.state = 'hand'; lobby.note = lobby.call = ''; openScreen('lobby'); });
+  bindTap('l-open', () => openGame('')); bindTap('l-friend', () => openGame(newCode())); bindTap('l-code', () => { lobby.note = ''; askWord({ title: 'Code', note: 'Five letters or numbers from your friend.', size: CODE_SIZE, set: CODE_LETTERS, back: 'online', done: t => { if (t.length === CODE_SIZE) enterCode(t); } }); }); bindTap('l-hand', () => { lobby.friend = true; lobby.state = 'hand'; lobby.note = lobby.call = ''; openScreen('lobby'); });
   for (let i = 0; i < NET_ROWS; i++) bindTap('l-' + i, () => { const g = lobby.list[i]; if (!g) return; if (g.v !== netVersion()) { lobby.note = 'That game runs in another version. Reload the page; if it still says so, the other one has to reload.'; refreshScreen(); return; } if (g.b) return; lobby.state = 'join'; lobby.code = ''; lobby.host = false; lobby.note = lobby.call = ''; hall.join(g); openScreen('lobby'); });
   bindTap('b-back', () => openScreen('online')); bindTap('b-share', () => { if (lobby.state === 'hand') { hall.invite().then(t => { lobby.mail = t; lobby.state = 'invite'; refreshScreen(); }, () => netFailed('damaged')); return; } if (lobby.state === 'open') sendText('Play Stick Melee with me! Code ' + lobby.code, netLink()); else sendText(lobby.mail); });
   bindTap('b-copy', () => copyText(lobby.state === 'open' ? netLink() : lobby.mail)); bindTap('b-paste', () => byHand(lobby.state === 'hand' ? HAND : HAND_BACK)); bindTap('b-ready', netReady);
@@ -195,57 +250,3 @@ $('setup').innerHTML = setupHtml(FIGHTER_KEYS, FIGHTER_KEYS.map(k => FIGHTERS[k]
 function wipe() {   // (exact name) M3-UI-12: a dark sheet with two stripes sweeps off the new screen (10 frames, only a picture: taps go through it)
   const e = $('wipe'); if (!e || !e.classList || (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches)) return; e.classList.remove('go'); void e.offsetWidth; e.classList.add('go');
 }
-function openScreen(k) {   // (exact name) k = one of SCREENS, null = the title
-  if (k !== screen) wipe();
-  const from = screen; if (from === 'tracks' && k !== from) leaveRoom(); if (hall && (k === 'online' || !k || k === 'start')) leaveLobby(k); screen = k; if (k === 'start') openStart(); SCREENS.forEach(id => show(id, id === k)); show('menu', !k); menuSel = k ? 0 : Math.max(0, MENU_ITEMS.menu.indexOf('m-' + from)); menuSelState = k || matchState; listEdit = false; refreshScreen(); markMenuSel(!kbNav);   // back on the title the highlight is where it was
-}
-function backFrom() { return screen === 'letters' ? word.back : screen === 'stages' && lobby.state === 'room' ? 'lobby' : SCREEN_BACK[screen]; }   // (exact name) where Back leads
-function closeScreen() { if (!screen) return; screen = roomTrack = null; SCREENS.forEach(id => show(id, false)); }
-bindTap('st-go', () => { if (lobby.invited) openHall(); else openScreen(null); say('Stick Melee!'); });   // M3-UI-14
-function saveNow() { refreshScreen(); saveSettings(); }
-function ruleWords(r) { return r.mode === 'time' ? r.time + ' min, points' : (r.mode === 'stamina' ? r.hp + ' HP, ' : '') + r.stocks + (r.stocks === 1 ? ' stock' : ' stocks') + (r.time ? ', ' + r.time + ' min' : ''); }
-function ruleName(r) { const k = presetOf(r), own = (settings.ruleSets || []).find(q => sameRules(q.set, r)); return k ? RULE_PRESETS[k].name : own ? own.name : 'Custom'; }
-function setRules(r) {   // a whole set into the settings; items, hazards, teams and friendly fire keep the fields they always had
-  const { items: it, hazards, teams, ff, ...rest } = r; settings.rules = rest; settings.items = it; settings.hazards = hazards; settings.ff = ff; if (teams) settings.teams = true;
-}
-function refreshScreen() { applyUiScale();   // M3-A11Y-03a: the menus follow settings.uiScale on every redraw (a tap, a loaded file, a reset)
-  if (!screen) { if (matchState === 'menu') refreshMenu(); return; } const S = settings, T = (id, t) => { const e = $(id); if (e) e.textContent = t; }, mark = (id, c, on) => { const e = $(id); if (e && e.classList) e.classList[on ? 'add' : 'remove'](c); }, R = matchRules();
-  if (screen === 'start') T('st-word', padConnected ? 'Press any button' : isTouch ? 'Tap to start' : 'Press any key'); else if (screen === 'setup') {
-    T('s-rules', 'Rules: ' + ruleName(R)); T('s-teams', 'Teams: ' + (S.teams ? 'On' : 'Off')); T('s-ff', 'Friendly fire: ' + (S.ff ? 'On' : 'Off')); show('s-ff', !!S.teams); T('s-stage', 'Stage: ' + (S.rndStage ? 'Random' : (STAGES[S.stage] || STAGES.battlefield).name));
-    for (let n = 1; n <= MAX_SLOTS; n++) {
-      const q = slotInfo(S, n), on = q.ctl !== 'off', e = $('s-slot' + n), col = S.teams ? TEAMS[q.team].color : SLOT_COLORS[n - 1]; if (e && e.style && e.style.setProperty) e.style.setProperty('--c', tint(col, 0.25)); mark('s-slot' + n, 'on', seatSel === n); mark('s-slot' + n, 'off', !on);
-      T('s-c' + n, { human: 'P' + n, cpu: 'CPU ' + n, off: 'Add' }[q.ctl]); T('s-n' + n, !on ? '' : q.rnd ? 'Random' : FIGHTERS[q.f].name); T('s-o' + n, 'Outfit ' + (q.alt + 1)); T('s-l' + n, 'Lv ' + q.lv); T('s-h' + n, 'HC ' + q.hc); show('s-h' + n, on && R.handicap !== 'off'); T('s-t' + n, TEAMS[q.team].name); show('s-o' + n, on && !q.rnd); show('s-l' + n, q.ctl === 'cpu'); show('s-t' + n, on && !!S.teams);
-      fighterPic('s-d' + n, !on ? '+' : q.rnd ? '?' : q.f, q.alt, n - 1);
-    }
-    { const q = slotInfo(S, seatSel), now = q.ctl === 'off' ? null : q.rnd ? 'random' : q.f; FIGHTER_KEYS.concat('random').forEach(k => { show('s-f-' + k, isOpen(k)); fighterPic('s-i-' + k, k === 'random' ? '?' : k, 0, seatSel - 1, true); mark('s-f-' + k, 'cur', k === now); }); }   // the tiles wear the colour of the slot that picks
-  } else if (screen === 'stages') {
-    const far = lobby.state === 'room', legal = ruleName(far ? netRules() : R) === 'Competitive', L = randomStages(S, openStages(), legal); show('g-hazards', !far); show('g-list', !far); T('g-hazards', 'Hazards: ' + (S.hazards ? 'On' : 'Off')); T('g-list', listEdit ? 'Done' : 'Random picks'); T('g-note', listEdit ? 'Tap the stages Random may pick.' : legal ? 'Competitive: Random picks one of the six legal stages (star).' : 'Star = legal in Competitive.');
-    STAGE_KEYS.forEach(k => { show('g-' + k, isOpen(k)); mark('g-' + k, 'cur', far ? lobby.stage === k : !listEdit && !S.rndStage && (S.stage || 'battlefield') === k); mark('g-' + k, 'out', listEdit && !L.includes(k)); show('g-on-' + k, listEdit && L.includes(k)); }); mark('g-random', 'cur', far ? lobby.stage === 'random' : S.rndStage === true); fighterPic('g-i-random', '?', 0, 1);
-  } else if (screen === 'rules') {
-    const k = presetOf(R), own = S.ruleSets || [], mine = own.findIndex(q => sameRules(q.set, R)); Object.keys(RULE_PRESETS).forEach(q => mark('r-set-' + q, 'cur', q === k));
-    for (let i = 0; i < RULE_SETS_MAX; i++) { show('r-own' + (i + 1), i < own.length); if (own[i]) T('r-own' + (i + 1), own[i].name); mark('r-own' + (i + 1), 'cur', i === mine); }
-    RULE_ROWS.forEach(([q, , f]) => { T('r-v-' + q, f(R[q])); mark('r-' + q, 'mute', (q === 'stocks' && R.mode === 'time') || (q === 'hp' && R.mode !== 'stamina') || (q === 'sd' && R.mode !== 'time') || (q === 'ledges' && (R.mode === 'time' || !R.time)) || (q === 'sudden' && !R.time)); });
-    const off = R.without ? R.without.split(',').length : 0; T('r-v-items', itemWord(R.items) + (R.items !== 'off' && off ? ', ' + (DROPS.length - off) + ' of ' + DROPS.length : '')); T('r-v-hazards', R.hazards ? 'On' : 'Off');
-    show('r-save', !k && mine < 0 && own.length < RULE_SETS_MAX); show('r-forget', mine >= 0); T('r-note', ruleName(R) + ': ' + ruleWords(R));
-  } else if (screen === 'itemlist') {
-    const off = R.without.split(','); T('i-freq', 'How often: ' + itemWord(R.items)); DROPS.forEach(k => { mark('i-' + k, 'out', off.includes(k)); itemPic(k); });
-  } else if (screen === 'tour') refreshTour(); else if (screen === 'adv') refreshAdv(); else if (screen === 'online') refreshOnline(); else if (screen === 'lobby') refreshLobby(); else if (screen === 'letters') refreshLetters(); else if (screen === 'learn') refreshLearn();
-  else if (screen === 'solo') {
-    FIGHTER_KEYS.forEach(k => { show('q-f-' + k, isOpen(k)); fighterPic('q-i-' + k, k, k === S.p1 ? S.alt1 || 0 : 0, 0, true); mark('q-f-' + k, 'cur', k === S.p1); }); for (const k of Object.keys(SOLO_MODES)) { const v = (saveData.solo[k] || {})[S.p1]; T('q-r-' + k, v === undefined ? 'No record yet' : 'Record: ' + SOLO_MODES[k].show(v)); }
-    T('q-r-events', EVENTS.filter((e, i) => eventDone(i, saveData.solo)).length + ' of ' + EVENTS.length + ' done');
-    { const P = plusOpen(), D = P ? saveData.advp : saveData.adv; T('q-r-adventure', (P ? 'Adventure+: ' : '') + advMap(P, D).filter(q => D[q.id]).length + ' of ' + advMap(P, D).length + ' won'); }
-  } else if (screen === 'settings') {   // M3-UI-02: the m- buttons were set by refreshMenu, the n- ones show what their twins on the Keys screen show
-    refreshMenu(); refreshControls(); SETTING_TABS.forEach(([k]) => { show('n-list-' + k, k === settingTab); mark('n-tab-' + k, 'cur', k === settingTab); }); ['paddz', 'shieldT', 'chargeT', 'autoLC', 'quality', 'say'].forEach(k => T('n-' + k, $('c-' + k).textContent));
-    T('n-master', 'Volume: ' + S.vol.master + '%'); T('n-tracks', 'Hear the music'); T('n-voice', 'Announcer volume: ' + S.vol.voice + '%'); T('n-tap', 'Tap jump: ' + (S.tapJump === false ? 'Off' : 'On')); T('n-dmg', 'Damage numbers: ' + (S.dmgNumbers === true ? 'On' : S.dmgNumbers === false ? 'Off' : 'Training')); T('n-hud', 'HUD: ' + (S.hudPos === 'bottom' ? 'Bottom' : 'Top')); T('n-hsize', 'HUD size: ' + (S.hudSize || 100) + '%'); T('n-ui', 'Menu size: ' + (S.uiScale || 100) + '%'); T('n-stick', 'Touch stick: ' + (S.touchStick === 'fixed' ? 'Fixed' : 'Floating')); T('n-size', 'Stick travel: ' + (TRAVEL[S.touchRadius || 48] || 'Normal')); T('n-save', 'Save to a file'); T('n-load', 'Load a file'); T('n-fresh', 'Reset the settings'); T('n-open', saveData.openAll ? 'Everything is open' : 'Open everything'); showApp();
-  } else if (screen === 'records') {   // M3-STAT-01, M3-STAT-03
-    const D = saveData, f = recordOf, nm = k => FIGHTERS[k].name, H = (id, title, rows, none) => { const e = $(id); if (e) e.innerHTML = `<h3>${title}</h3>` + (rows.length ? rows.map(([l, v]) => (v === undefined ? `<h3>${l}</h3>` : `<span>${l}</span><b>${v}</b>`)).join('') : `<span class="none">${none}</span>`); }, played = f === 'all' ? stageRows(D, STAGE_KEYS).map(([k, n]) => [STAGES[k].name, n + (n === 1 ? ' match' : ' matches')]) : [];
-    ['all', ...FIGHTER_KEYS].forEach(k => mark('h-f-' + k, 'cur', k === f)); FIGHTER_KEYS.forEach(k => { show('h-f-' + k, isOpen(k)); fighterPic('h-i-' + k, k, 0, 0, true); }); { const n = UNLOCKS.filter(u => isOpen(u.id)).length; T('h-unlocks', challenger() ? 'Somebody is waiting!' : `Unlocks ${n} / ${UNLOCKS.length}`); }
-    H('h-stats', f === 'all' ? 'All fighters' : nm(f), recordRows(D, f, FIGHTER_KEYS, m => (f !== 'all' && FIGHTERS[f].info && FIGHTERS[f].info.moves[m]) || MOVE_NAMES[m] || m).map(([l, v]) => [l, FIGHTERS[v] ? nm(v) : v]));
-    H('h-solo', 'Solo', Object.keys(SOLO_MODES).filter(k => !SOLO_MODES[k].event).map(k => { const A = D.solo[k] || {}, L = f === 'all' ? Object.keys(A) : f in A ? [f] : [], top = L.reduce((q, x) => (q === null || betterScore(SOLO_MODES[k], A[x], A[q]) ? x : q), null); return [SOLO_MODES[k].name, top === null ? '-' : SOLO_MODES[k].show(A[top]) + (f === 'all' ? ' (' + nm(top) + ')' : '')]; }).concat([['Events', EVENTS.filter((e, i) => eventDone(i, D.solo)).length + ' of ' + EVENTS.length]]));
-    H('h-vs', f === 'all' ? 'Won and lost' : nm(f) + ' against', versusRows(D, f, FIGHTER_KEYS).map(([k, w, l]) => [nm(k), w + ' : ' + l]).concat(played.length ? [['Most played stages'], ...played] : []), 'No matches yet');
-  } else if (screen === 'tracks') showRoom(); else if (screen === 'replays') showReplays();
-  else if (screen === 'unlocks') showUnlocks();
-  else if (screen === 'cup') showCup();
-  else if (screen === 'events') EVENTS.forEach((e, i) => { const who = !e.needs || isOpen(e.needs), open = who && eventOpen(i, saveData.solo), done = eventDone(i, saveData.solo), all = Object.values(saveData.solo['ev' + (i + 1)] || {}); T('e-n' + i, open ? e.name : 'Locked'); T('e-w' + i, open ? e.words : who ? 'Finish the five before' : 'Somebody is missing'); T('e-r' + i, done ? e.show(Math.min(...all)) : ''); mark('e-' + i, 'out', !open); mark('e-' + i, 'cur', done); });
-}
-// The sound room (M3-UI-09): a tap plays, a second one stops. What a player has not found yet can be heard, not seen.

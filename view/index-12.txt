@@ -1,3 +1,10 @@
+function suddenDeath(who = mains) {
+  suddenDeathOn = true; who.forEach(q => { q.sdAt = matchFrames; });
+  who.forEach(q => { q.stocks = 1; respawn(q); q.hp = rules.mode === 'stamina' ? rules.hp - 1 : 300; const n = partnerOf(q); if (n) n.hp = q.hp; });
+  msgEl.textContent = 'SUDDEN DEATH';
+  suddenDeathMsgT = 90; emit('say', 'Sudden death');
+}
+
 let simEvents = [];
 const PRESENT = { on: true };
 function emit(type, ...args) { simEvents.push([type, args]); }

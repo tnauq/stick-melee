@@ -1,3 +1,48 @@
+function boxesLabel() { const b = document.getElementById('p-boxes'); if (b) b.textContent = 'Hitboxes: ' + (debugHitboxes ? 'on' : 'off'); }   // M3-REP-05f (exact name)
+bindTap('p-boxes', () => { debugHitboxes = !debugHitboxes; boxesLabel(); });   // M3-REP-05f: the H key's hitbox view, from the training pause menu (touch, pad)
+bindTap('p-input', () => {   // M1-HUD-04d: training input display on / off (bindTap saves the settings)
+  settings.inputDisplay = !settings.inputDisplay;
+  const btn = document.getElementById('p-input');
+  if (btn) btn.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off');
+});
+bindTap('p-tech', () => {   // M1-CPU-10a
+  if (gameMode !== 'training') return;
+  training.tech = TRAINING_TECH[(TRAINING_TECH.indexOf(training.tech) + 1) % TRAINING_TECH.length];
+  const btn = document.getElementById('p-tech');
+  if (btn) btn.textContent = 'Tech: ' + training.tech;
+});
+bindTap('p-di', () => {   // M1-CPU-10b
+  if (gameMode !== 'training') return;
+  training.di = TRAINING_DI[(TRAINING_DI.indexOf(training.di) + 1) % TRAINING_DI.length];
+  const btn = document.getElementById('p-di');
+  if (btn) btn.textContent = 'DI: ' + training.di;
+});
+bindTap('p-oos', () => {   // M1-CPU-10c
+  if (gameMode !== 'training') return;
+  training.oos = TRAINING_OOS[(TRAINING_OOS.indexOf(training.oos) + 1) % TRAINING_OOS.length];
+  const btn = document.getElementById('p-oos');
+  if (btn) btn.textContent = 'OoS: ' + training.oos;
+});
+bindTap('p-rec', () => {   // M1-CPU-10e
+  if (gameMode !== 'training') return;
+  training.recover = TRAINING_RECOVER[(TRAINING_RECOVER.indexOf(training.recover) + 1) % TRAINING_RECOVER.length];
+  const btn = document.getElementById('p-rec');
+  if (btn) btn.textContent = 'Recover: ' + training.recover;
+});
+bindTap('p-cpumode', () => {
+  if (gameMode === 'training') {
+    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu', 'runaway'];
+    training.cpuMode = modes[(modes.indexOf(training.cpuMode) + 1) % modes.length];
+    $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
+  }
+});
+bindTap('p-save', () => { if (saveState(0)) togglePause(); });   // M3-REP-05b: slot 0, then resume
+bindTap('p-load', () => { if (loadState(0)) togglePause(); });   // M3-REP-05b
+bindTap('p-show', () => { copyShow(); togglePause(); }); bindTap('p-play', () => { const L = takeModes(copycat); copycat.play = L[(L.indexOf(copycat.play) + 1) % L.length]; copycat.run = null; copyLabels(); }); bindTap('p-fresh', () => { copycat.fresh = !copycat.fresh; copycat.run = null; copyLabels(); });   // M3-REP-04
+bindTap('p-step', () => stepFrame());   // M3-REP-05c: one update, stays paused
+bindTap('p-menu', () => { const back = cupNow ? 'cup' : solo ? soloHome() : null; openMenu(); if (back) openScreen(back); });
+bindTap('o-rematch', () => again());
+bindTap('o-modes', () => { if (solo && solo.adv && solo.won) { goAdv(); return; } const back = soloHome(); openMenu(); openScreen(back); });
 function soloHome() { return solo && solo.M.learn ? 'learn' : solo && solo.tour ? 'tour' : solo && solo.adv ? 'adv' : solo && solo.M.event ? 'events' : 'solo'; }   // the screen a solo match came from
 bindTap('o-menu', () => { const back = cupNow ? 'cup' : net.me >= 0 ? 'online' : null; openMenu(); if (back) openScreen(back); });
 bindTap('pausebtn', () => togglePause());
@@ -108,7 +153,7 @@ function tapeTick() {   // (exact name) after every update of a running match: c
 let shelfOf = null, lastReel = null, shelfNew = [], shelfAsk = null;   // the replays on the shelf (null = not read yet); the match that has just ended; those that ended while the shelf was being read
 function keepReel() {   // (exact name) the match is over: onto the shelf, the oldest unsaved one rolls off
   const { t, tapes: L, ...how } = reel, at = Date.now(); reel = null;
-  lastReel = Object.assign({ id: Math.max(at, lastReel ? lastReel.id + 1 : 0), at, name: '', keep: false }, how, { len: t, who: mains.map(p => ({ f: p.fighter, alt: p.alt || 0, cpu: isCpu(p), id: p.id })), won: solo ? [] : mains.filter(hasWon).map(p => p.id), tapes: mains.map((p, i) => (L[i] ? tapes.bytes(L[i]) : null)) });
+  lastReel = Object.assign({ id: Math.max(at, lastReel ? lastReel.id + 1 : 0), at, name: '', keep: false }, how, { len: t, who: mains.map(p => Object.assign({ f: p.fighter, alt: p.alt || 0, cpu: isCpu(p), id: p.id }, tagsOn[p.id] ? { tag: tagsOn[p.id] } : {})), won: solo ? [] : mains.filter(hasWon).map(p => p.id), tapes: mains.map((p, i) => (L[i] ? tapes.bytes(L[i]) : null)) });
   const R = lastReel; vault.put(R); if (shelfOf) { shelfOf.push(R); rollShelf(); } else { shelfNew.push(R); readShelf(); }
 }
 function rollShelf() { overflowing(shelfOf).forEach(id => { shelfOf = shelfOf.filter(R => R.id !== id); vault.del(id); }); }
@@ -204,48 +249,4 @@ function netBack(i, k) {   // (exact name) the state before update k again, from
 }
 function netSure(k) {   // (exact name) update k is final: into the recording; the last one ends the match
   const L = net.log[k & 63], T = net.reel; if (!L.live) return; T.t++; [L.a, L.b].forEach((b, i) => { if (b) tapes.add(T.tapes[i] || (T.tapes[i] = tapes.blank()), tapes.unpack(b)); }); if (T.t % 120 === 0) { T.prints.push(L.print); netSum(T.t, L.print, 0); } if (L.over) net.done = true;
-}
-function netTick() {   // (exact name) in place of update() while an online match runs
-  const D = net.duel, was = players.map(q => [q.x, q.y]), n = D.stats.undone; net.glide = net.glide.map(g => (g && g.t > 1 ? { x: g.x, y: g.y, t: g.t - 1 } : null)); D.mend(); if (D.stats.undone > n) netGlide(was);
-  const went = D.tick(netPress); simEvents = net.show; net.show = []; presentEvents(); if (went && PRESENT.on) { stepFollow(); stepFlair(players); } net.send(D.packet()); if (net.done) netOver(); else netWatch();
-}
-function netGlide(was) {   // M4-NET-12 (exact name): the match went back and came out elsewhere: whoever is more than 8 away from where he was drawn slides over in three updates instead of jumping. Only the picture: the match knows nothing of it
-  net.marks.push([performance.now(), net.duel.stats.last]); if (net.marks.length > 600) net.marks.shift();
-  players.forEach((q, i) => { const g = net.glide[i], x = was[i][0] - q.x + (g ? g.x * g.t / 4 : 0), y = was[i][1] - q.y + (g ? g.y * g.t / 4 : 0), d = Math.hypot(x, y); if (d > 8 && d < 200) net.glide[i] = { x, y, t: 3 }; });
-}
-function netNumbers() {   // M4-NET-13 (exact name): what the line is like, in the words of the overlay
-  const now = performance.now(), S = net.duel.stats, L = net.marks.filter(m => now - m[0] < 10000); return [Math.round(S.ping) + ' ms', 'lost ' + Math.round(S.lost * 100) + '%', 'back ' + (L.length / 10).toFixed(1) + '/s, up to ' + L.reduce((a, m) => Math.max(a, m[1]), 0), 'delay ' + (net.duel.given - net.duel.update + 1)];
-}
-function drawNetNumbers() { ctx.save(); ctx.font = '700 13px ' + HUD_FACE; ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(11, 14, 34, 0.72)'; const L = netNumbers(); ctx.fillRect(8, 8, 128, 12 + L.length * 16); ctx.fillStyle = '#8ff0c0'; L.forEach((t, i) => ctx.fillText(t, 16, 25 + i * 16)); ctx.restore(); if (!isTouch || padConnected) drawCinemaInputs(); }   // (exact name) Online > Numbers; what both press only where no buttons are in the way
-function netOver() {   // (exact name) this side knows every press of the match: the results. The other side may still wait for the last ones: they go out for another second
-  net.live = false; reel = net.reel; net.reel = null; keepReel(); showOver(); const D = net.duel, send = net.send; let n = 20; const more = () => { if (net.duel !== D || n-- <= 0) return; send(D.packet()); setTimeout(more, 50); }; more();
-}
-function netWatch() {   // (exact name) once per update: is the other side still there?
-  const now = performance.now(), quiet = now - net.heardAt; net.word = now - net.askAt < 2500 ? 'Press again to give up' : quiet > WAIT_SAY ? 'Waiting for ' + farName() + ' ...' : ''; if (quiet > (lobby.away ? WAIT_AWAY : WAIT_END)) { lobby.state = ''; hall.stop('left'); netStop(farName() + ' is gone: no result.'); }
-}
-function netAsk() { const now = performance.now(); if (now - net.askAt < 2500) { tellFar({ t: 'quit' }); netStop('You gave up: no result.'); } else net.askAt = now; }   // (exact name) pause, Escape or Start in an online match
-function netStop(note) { lobby.note = note; openMenu(); openScreen(hall && hall.line ? 'lobby' : 'online'); }   // (exact name) the match ends without a result
-function netSum(k, h, who) {   // (exact name) every two seconds of the match both sides compare a checksum of it; who: 0 = this side's, 1 = the other's
-  const S = lobby.sums[k] || (lobby.sums[k] = []); S[who] = h; if (!who) tellFar({ t: 'sum', k, h }); if (S[0] === undefined || S[1] === undefined) return; delete lobby.sums[k];
-  if (S[0] !== S[1] && net.live) { tellFar({ t: 'odd' }); netStop('The two games no longer showed the same match, so it was stopped: no result.'); }
-}
-
-// ---- the hall and the lobby: src/net/hall.js finds the other player, src/net/lobby.js checks what he sends, src/ui/online.js holds the screens
-let hall = null, codePrint = '';   // (exact names) the hall while the online screens are in use; a checksum of this version of the game
-const lobby = { state: '', host: false, code: '', mail: '', note: '', mine: null, far: null, ready: [false, false], stage: 'random', rules: 'competitive', theirs: null, round: 0, next: null, ping: 0, pingAt: 0, sums: {}, away: false, list: [], call: '', invited: '' };   // (exact name) state: '' (the hall), 'open' (waiting for somebody), 'join', 'hand', 'invite', 'reply', 'room' (both are here); ready: [me, the other]
-const word = { text: '', size: CODE_SIZE, set: CODE_LETTERS, title: '', note: '', back: 'online', done: null };   // (exact name) what is being typed on the letters screen, and what happens to it
-const NET_KNOWN = { fighters: FIGHTER_KEYS, stages: STAGE_KEYS, items: Object.keys(ITEM_FREQ), hats: Object.keys(HATS), trails: Object.keys(TRAILS) }, HERE = regionOf(new Date().getTimezoneOffset());
-function netVersion() {   // (exact name) two games can only play the same match when they are the same game: a checksum of the page's own code and of the tables it goes by
-  if (codePrint) return codePrint; let h = 0x811c9dc5; const put = t => { for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } }, e = document.querySelector ? document.querySelector('script[type=module]') : null;
-  put(e ? e.textContent : ''); put(JSON.stringify([FIGHTERS, STAGES, attacks, HITBOXES, SPECIALS, SPECIAL_DEFAULT, ITEM_TYPES, ITEM_KINDS, ARM_POSES, ATTACK_ARMS, THROWS, RULES, STICK, FX_KINDS], (k, v) => (typeof v === 'function' ? String(v) : v))); return codePrint = h.toString(36);
-}
-function farName() { return lobby.far ? lobby.far.name : 'The other one'; }   // (exact name)
-function tellFar(o) { if (hall && hall.line) hall.line.say(o); }   // (exact name) something that must arrive
-function netPick() { const S = aside || settings; return { f: S.p1, alt: S.alt1 || 0, hat: hatFor(S.p1), trail: trailFor(S.p1) }; }
-function netRules() { if (lobby.state === 'room' && !lobby.host) return lobby.theirs || onlineRules({}, NET_KNOWN.items); const own = (settings.ruleSets || []).find(q => 'own ' + q.name === lobby.rules); return onlineRules(own ? own.set : presetRules(lobby.rules), NET_KNOWN.items); }   // (exact name) the host's set
-function netDelay() { return Number.isInteger(settings.netDelay) ? settings.netDelay : wantDelay(lobby.ping); }   // (exact name)
-function openHall() {   // (exact name) the list of open games. The first time the player is told what a direct connection means, and nothing connects before he has said yes
-  lobby.state = ''; openScreen('online'); if (!settings.netOk) return; lobby.mine = netPick();
-  if (!hall) hall = newHall({ relays: net.relays || RELAYS, stuns: net.stuns || STUNS, open: url => new WebSocket(url, 'mqtt'), facts: () => ({ v: netVersion(), f: lobby.mine.f, r: rulesShort(netRules(), NET_KNOWN.items) }), region: HERE, now: () => performance.now(), later: (f, ms) => { const t = setTimeout(f, ms); return () => clearTimeout(t); }, change: () => { if (screen === 'online' || screen === 'lobby') refreshScreen(); }, line: netLine, sure: netWord, fast: B => { if (net.duel && net.duel.take(B)) net.heardAt = performance.now(); }, shut: netGone, fail: netFailed });
-  hall.look(); refreshScreen(); if (lobby.invited) { const c = lobby.invited; lobby.invited = ''; enterCode(c); }
 }

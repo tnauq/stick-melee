@@ -1,3 +1,10 @@
+function cpuLevelNum(p = thinking) {
+  if (p && p.lead !== undefined) return 5;   // M2-ENG-04: a second body on its own
+  if (lineup && p && (p.lv || lineup.slots[p.id].lv)) return p.lv || lineup.slots[p.id].lv;   // M3-ENG-01: a level of its own
+  if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
+  return [2, 5, 8][settings.level] || 5;
+}
+function cpuLv(p) { return CPU_LEVELS10[cpuLevelNum(p) - 1]; }
 function cpuTarget(c) {   // M3-ENG-01 (exact name): whom a CPU goes for in a line-up: the one it holds; the one it is hitting; else the nearest opponent, and it changes its mind only when its patience runs out or somebody else is twice as near
   if (c.grabInfo) return players[c.grabInfo.victim];
   const foes = foesOf(c); if (!foes.length) return players.find(q => q !== c);
@@ -241,10 +248,3 @@ function bombRain() {   // M3-RULE-04 (exact name): 20 s into a sudden death boo
   const t = suddenDeathOn ? matchFrames - Math.max(...players.map(p => p.sdAt || 0)) : matchFrames + 1200; if (t < 1200 || t % Math.max(18, 75 - Math.floor((t - 1200) / 300) * 12) !== 0) return; const m = stageBox(), T = ITEM_TYPES.boombox;
   const q = spawnProjectile({ id: -1 }, { x: m.x + 20 + itemRng() * (m.w - 40), y: m.y - 430, vx: 0, vy: 3, g: 0.22, life: 400, r: T.r, dmg: T.dmg, bkb: T.bkb, kbg: T.kbg, angle: 55, ground: 'stop' }); q.item = 'boombox'; q.any = true; q.age = 0;
 }
-function suddenDeath(who = mains) {
-  suddenDeathOn = true; who.forEach(q => { q.sdAt = matchFrames; });
-  who.forEach(q => { q.stocks = 1; respawn(q); q.hp = rules.mode === 'stamina' ? rules.hp - 1 : 300; const n = partnerOf(q); if (n) n.hp = q.hp; });
-  msgEl.textContent = 'SUDDEN DEATH';
-  suddenDeathMsgT = 90; emit('say', 'Sudden death');
-}
-

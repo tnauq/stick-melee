@@ -70,7 +70,7 @@ const settings = Object.assign({}, SETTINGS_DEFAULTS);
 // M2-ENG-01i: PAD_LAYOUTS lives in src/data/input.js
 const PAD_LAYOUT_KEYS = Object.keys(PAD_LAYOUTS);
 // M2-ENG-01aa: PAD_BIND_ACTIONS lives in src/data/input.js
-function activePadMap() { const out = Object.assign({}, padLayout()), b = settings.bindings && settings.bindings.pad; if (b) for (const a of PAD_BIND_ACTIONS) if (Array.isArray(b[a])) out[a] = b[a]; return out; }   // the layout with settings.bindings.pad applied
+function activePadMap(P = null) { const out = Object.assign({}, P ? PAD_LAYOUTS[(P.own || {}).padLayout] || PAD_LAYOUTS.gc : padLayout()), from = P ? P.bindings : settings.bindings, b = from && from.pad; if (b) for (const a of PAD_BIND_ACTIONS) if (Array.isArray(b[a])) out[a] = b[a]; return out; }   // the layout with settings.bindings.pad applied
 function sanitizeSettings(raw) {
   const out = Object.assign({}, SETTINGS_DEFAULTS);
   if (raw == null || typeof raw !== 'object' || Array.isArray(raw)) raw = {};
@@ -132,6 +132,7 @@ function sanitizeSettings(raw) {
   if (typeof raw.touchRadius === 'number' && raw.touchRadius >= 30 && raw.touchRadius <= 80) out.touchRadius = raw.touchRadius;
   if (typeof raw.touchDeadzone === 'number' && raw.touchDeadzone >= 0 && raw.touchDeadzone <= 0.4) out.touchDeadzone = raw.touchDeadzone;
   if (typeof raw.padDeadzone === 'number' && raw.padDeadzone >= 0.05 && raw.padDeadzone <= 0.4) out.padDeadzone = Math.round(raw.padDeadzone * 100) / 100;   // M3-UI-08b (exact name; absent = STICK.deadzone)
+  for (const n of [1, 2, 3, 4]) if (cleanTag(raw['tag' + n])) out['tag' + n] = raw['tag' + n]; if (raw.plain && typeof raw.plain === 'object') out.plain = ownPart(sanitizeSettings(Object.assign({}, raw.plain, { plain: null })));   // M3-UI-10: who plays in each slot; the first person's usual controls while a tag is on
   out.settingsVersion = 1;
   return out;
 }
@@ -154,7 +155,7 @@ function qualityTick(ms) {   // M3-ART-04b (exact name): called by loop() once p
   if (q.low !== was && settings.quality === 'auto') resize();
 }
 function flashMode() { return settings.reduceFlash ? 'off' : (settings.flashes || 'normal'); }   // M3-A11Y-02: 'normal' | 'reduced' | 'off'; the old reduceFlash flag (M1-ART-04) = off
-function saveSettings() { try { localStorage.setItem(SAVE_KEYS.settings, JSON.stringify(aside ? Object.assign({}, settings, aside) : settings)); if (localStorage.removeItem) localStorage.removeItem('stickMeleeSettings'); } catch (e) {} }   // M3-SAVE-01a
+function saveSettings() { const mine = aside ? Object.assign({}, settings, aside) : settings; if (mine.tag1 && keepOwn(mine, profiles)) writeProfiles(); try { localStorage.setItem(SAVE_KEYS.settings, JSON.stringify(aside ? Object.assign({}, settings, aside) : settings)); if (localStorage.removeItem) localStorage.removeItem('stickMeleeSettings'); } catch (e) {} }   // M3-SAVE-01a
 function exportSave() {   // M3-SAVE-02a
   let save = null, profiles = null;
   try { const s = localStorage.getItem(SAVE_KEYS.save); if (s) save = JSON.parse(s); } catch (e) {}
@@ -212,18 +213,25 @@ for (const k of ['p1', 'p2', 'p3', 'p4']) if (settings[k] && !isOpen(settings[k]
 if (settings.stage && !isOpen(settings.stage)) settings.stage = STAGE_KEYS[0];
 function writeSave() { try { localStorage.setItem(SAVE_KEYS.save, JSON.stringify(saveData)); storageFull = false; } catch (e) { storageFull = true; } }
 // M2-ENG-01s: PROFILE_MAX lives in src/data/save.js   // M3-SAVE-01c (exact): named player profiles kept in sm.profiles
+function tagNumbers(raw) { const q = sanitizeSave(raw), o = {}; for (const k of [...SAVE_STATS, 'moves', 'vs', 'stages']) o[k] = q[k]; return o; }   // (exact name) the part of a save file that one person can have
 function sanitizeProfiles(raw) {   // M3-SAVE-01c (exact name): [{ name, fighter, bindings }], at most PROFILE_MAX, names unique
   const out = []; if (!Array.isArray(raw)) return out;
   for (const r of raw) {
     if (out.length >= PROFILE_MAX) break;
     const name = r && typeof r.name === 'string' ? r.name.trim().toUpperCase() : '';
     if (!/^[A-Z0-9 ]{1,8}$/.test(name) || out.some(o => o.name === name)) continue;
-    out.push({ name, fighter: FIGHTER_KEYS.includes(r.fighter) ? r.fighter : 'stick', bindings: sanitizeSettings({ bindings: r.bindings }).bindings || {} });
+    const P = { name, fighter: FIGHTER_KEYS.includes(r.fighter) ? r.fighter : 'stick', bindings: sanitizeSettings({ bindings: r.bindings }).bindings || {} }; out.push(P);
+    if (Number.isInteger(r.alt) && r.alt > 0 && r.alt < 6) P.alt = r.alt; if (r.own && typeof r.own === 'object') { P.own = ownPart(sanitizeSettings(Object.assign({}, r.own, { plain: null }))); delete P.own.bindings; } if (r.save && typeof r.save === 'object') P.save = tagNumbers(r.save);   // M3-UI-10, M3-STAT-01: the other settings of a person, and what he has done
   }
   return out;
 }
 let profiles = [];   // M3-SAVE-01c (exact name)
 try { profiles = sanitizeProfiles(JSON.parse(localStorage.getItem(SAVE_KEYS.profiles) || 'null')); } catch (e) {}
+for (const n of [1, 2, 3, 4]) if (settings['tag' + n] && !profiles.some(q => q.name === settings['tag' + n])) delete settings['tag' + n];
+let tagsOn = [], seatTags = [];   // (exact names) M3-UI-10: the names of the running match by player, '' = none; the profiles of everybody but the first person, for their controls
+function setTags(R, own) {   // (exact name) R = a replay; own = the line-up comes from the settings, else only the first one is a person with a tag
+  const N = [1, 2, 3, 4].filter(n => settings['p' + n]); tagsOn = mains.map((q, i) => (R ? cleanTag((R.who[i] || {}).tag) : net.live || cupNow || isCpu(q) ? '' : own ? settings['tag' + (lineup ? N[i] : i + 1)] || '' : i ? '' : settings.tag1 || '')); seatTags = tagsOn.map((t, i) => (i && t && !R ? profiles.find(q => q.name === t) || null : null));
+}
 function writeProfiles() { try { localStorage.setItem(SAVE_KEYS.profiles, JSON.stringify(profiles)); storageFull = false; } catch (e) { storageFull = true; } }   // M3-SAVE-01c (exact name)
 // M2-ENG-01m: the CPU level tables (CPU_LEVELS .. DTC_RANGE, CPU_LEVELS10 and the loop that builds it) live in src/data/cpu.js
 // M2-ENG-01o: CPU_OOS, OOS_GRAB_LEFT, OOS_GRAB_X live in src/data/cpu-dice.js
@@ -241,10 +249,3 @@ function cpuOosGrab(c, t) {
   return left >= OOS_GRAB_LEFT && Math.abs(t.x - c.x) < OOS_GRAB_X && Math.abs(t.y - c.y) < 30 && c.facing === Math.sign(t.x - c.x) && cpuRand(c) < CPU_OOS[cpuLevelNum() - 1];
 }
 // M2-ENG-01o: CPU_WDOOS lives in src/data/cpu-dice.js
-function cpuLevelNum(p = thinking) {
-  if (p && p.lead !== undefined) return 5;   // M2-ENG-04: a second body on its own
-  if (lineup && p && (p.lv || lineup.slots[p.id].lv)) return p.lv || lineup.slots[p.id].lv;   // M3-ENG-01: a level of its own
-  if (settings.cpuLevel >= 1 && settings.cpuLevel <= 10) return settings.cpuLevel;
-  return [2, 5, 8][settings.level] || 5;
-}
-function cpuLv(p) { return CPU_LEVELS10[cpuLevelNum(p) - 1]; }

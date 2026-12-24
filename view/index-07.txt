@@ -34,10 +34,10 @@ const inState = [mkInState(), mkInState()];
 // M2-ENG-01i: the keyboard maps (KEYMAP_1P, KEYMAPS_2P) live in src/data/input.js
 function isTwoP() { return gameMode === 'versus' && settings.players === 2 && !lineup; }
 // M2-ENG-01aa: BIND_ACTIONS lives in src/data/input.js
-function activeKeymap(set) {
+function activeKeymap(set, P = null) {   // P = the name tag of whoever plays there: his keys (M3-UI-10); null = the first person's, which are in the settings
   const base = set === '1p' ? KEYMAP_1P : KEYMAPS_2P[set === '2p0' ? 0 : 1];
   const out = Object.assign({}, base);
-  const binds = settings.bindings && settings.bindings[set];
+  const from = P ? P.bindings : settings.bindings, binds = from && from[set];
   if (binds) for (const a of BIND_ACTIONS) if (Array.isArray(binds[a])) out[a] = binds[a];
   return out;
 }
@@ -75,7 +75,7 @@ function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat 
   if (cinema.on) { p.input = cinemaInput(p); return; }   // M3-REP-01: a replay moves everybody
   if (net.live && p !== net.hand) { p.input = tapes.unpack(net.into[p.id]); net.read[p.id] = true; return; }   // M4-NET-01: both players' presses come out of the duel
   const two = seat ? seat.keys !== '1p' : isTwoP(), first = seat ? seat.touch : slot === 0;
-  const KM = seat && !seat.keys ? NO_KEYS : activeKeymap(seat ? seat.keys : two ? '2p' + slot : '1p');
+  const P = seatTags[slot] || null, own = P ? P.own || {} : settings, KM = seat && !seat.keys ? NO_KEYS : activeKeymap(seat ? seat.keys : two ? '2p' + slot : '1p', P);   // M3-UI-10
   const T = first ? touch : { shield: false, attack: false, special: false, attackQueued: false, specialQueued: false };
   const k = c => !!keys[c], any = list => list.some(k);
   const kx = (any(KM.right) ? 1 : 0) - (any(KM.left) ? 1 : 0);
@@ -103,7 +103,7 @@ function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat 
     const n = seat ? seat.pad : slot, mine = two ? (padList[n] ? [padList[n]] : []) : padList.slice(0, 1);
     for (let i = 0; i < mine.length; i++) {
       const gp = mine[i];
-      const dz = settings.padDeadzone ?? STICK.deadzone;   // M3-UI-08b
+      const dz = own.padDeadzone ?? STICK.deadzone;   // M3-UI-08b
       let gsx = gp.axes[0] || 0, gsy = gp.axes[1] || 0;
       if (Math.hypot(gsx, gsy) < dz) { gsx = 0; gsy = 0; }
       if (Math.abs(gsx) > Math.abs(stickX) || Math.abs(gsy) > Math.abs(stickY)) {
@@ -111,7 +111,7 @@ function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat 
       }
       const b = idx => gp.buttons[idx] && (gp.buttons[idx].pressed || (gp.buttons[idx].value || 0) > STICK.button);
       const bv = idx => gp.buttons[idx] && (gp.buttons[idx].value || 0);
-      const lay = activePadMap(), any = list => list.some(b);   // M1-INP-02c: pad bindings over the layout
+      const lay = activePadMap(P), any = list => list.some(b);   // M1-INP-02c: pad bindings over the layout
       if (!padMenuLock) {   // A/B that just pressed a menu button stay ignored until released
         gpAttack = gpAttack || any(lay.attack);
         gpSpecial = gpSpecial || any(lay.special);
@@ -155,7 +155,7 @@ function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat 
   if (analog) { dropFlick = stickY >= 0.6875 && S.downLow <= 2 && !S.dropHeld; }
   else if (ky > 0 && !(S.prevKy > 0)) { dropFlick = S.downTapAge <= 15; S.downTapAge = 0; }
   S.dropHeld = stickY >= 0.6875; S.prevKy = ky;
-  const tapJump = settings.tapJump !== false; const jump = (tapJump && (analog ? stickY < -STICK.smash : ky < 0 && !halfTilt)) || gpJump || !!T.jump || any(KM.jump || []);
+  const tapJump = own.tapJump !== false; const jump = (tapJump && (analog ? stickY < -STICK.smash : ky < 0 && !halfTilt)) || gpJump || !!T.jump || any(KM.jump || []);
   const attackHeld = any(KM.attack) || T.attack || gpAttack;
   const grabHeld = any(KM.grab) || gpGrab || !!T.grab;
   const specialHeld = any(KM.special) || T.special || gpSpecial;
@@ -181,7 +181,7 @@ function sampleP1Input(p, slot = 0, seat = null, S = inState[slot]) {   // seat 
     taunt: !S.prevTaunt && tauntHeld,   // M3-ART-06: D-pad up, or T (not in training, where T saves a state; not when T is bound to something)
     cstick, cstickHeld,
   };
-  if (settings.shieldToggle) {   // M3-A11Y-04a: a press toggles a latch; the latch ends when the shield ends any other way (OoS jump, hit, break, air)
+  if (own.shieldToggle) {   // M3-A11Y-04a: a press toggles a latch; the latch ends when the shield ends any other way (OoS jump, hit, break, air)
     const raw = p.input.shield;
     if (raw && !S.prevRawShield) S.shieldOn = !S.shieldOn;
     else if (S.shieldOn && S.shieldLatchT > 1 && !p.shielding) S.shieldOn = false;

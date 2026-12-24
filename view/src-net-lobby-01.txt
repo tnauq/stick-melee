@@ -1,10 +1,11 @@
+import { cleanTag } from '../ui/tags.js';
 import { cleanRules, presetRules, presetOf, RULE_PRESETS, RULE_STEPS } from '../sim/rules.js';
 // What two players settle before an online match (M4-NET-06, M4-NET-07). Pure. Whatever comes from the other side is taken apart here and put together again from known values.
 // K = what this version of the game knows: { fighters, stages, items (how often they fall), hats, trails (whose trails there are) }
 const whole = (v, lo, hi, d) => (Number.isInteger(v) && v >= lo && v <= hi ? v : d);
 export const WAIT_SAY = 2500, WAIT_END = 12000, WAIT_AWAY = 30000;   // milliseconds without a sign of life: say that we wait; give up; give up on somebody who has told us that his game is in the background
 export function onlineRules(set, items) { return Object.assign(cleanRules(set, items), { pause: false, handicap: 'off', teams: false }); }   // nobody can stop the clock, nobody has a handicap
-export function cleanPick(o, K) { const q = o && typeof o === 'object' ? o : {}, f = K.fighters.includes(q.f) ? q.f : K.fighters[0]; return { f, alt: whole(q.alt, 0, 5, 0), hat: K.hats.includes(q.hat) ? q.hat : null, trail: q.trail === f && K.trails.includes(f) ? f : null }; }
+export function cleanPick(o, K) { const q = o && typeof o === 'object' ? o : {}, f = K.fighters.includes(q.f) ? q.f : K.fighters[0]; return { f, alt: whole(q.alt, 0, 5, 0), hat: K.hats.includes(q.hat) ? q.hat : null, trail: q.trail === f && K.trails.includes(f) ? f : null, ...(cleanTag(q.tag) ? { tag: q.tag } : {}) }; }
 export function cleanMatch(o, K) {   // the match the host proposes -> one that both games can play, or null
   if (!o || typeof o !== 'object' || !Array.isArray(o.slots) || o.slots.length !== 2 || !o.slots.every(q => q && K.fighters.includes(q.f)) || !K.stages.includes(o.stage) || !Number.isInteger(o.seed) || !Number.isInteger(o.round)) return null;
   const P = o.slots.map(q => cleanPick(q, K)); return { slots: P.map(q => ({ f: q.f, alt: q.alt })), wear: P.map(q => ({ hat: q.hat, trail: q.trail })), rules: onlineRules(o.rules, K.items), stage: o.stage, seed: o.seed >>> 0, round: o.round & 255 };

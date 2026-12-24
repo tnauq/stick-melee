@@ -2255,7 +2255,7 @@ spec: Main menu: Versus, Solo (Classic, Target Test, Home-Run, Multi-Man, Events
 done when: browser-check: each entry opens its screen at all sizes.
 
 ### M3-UI-04 Pause menu per mode
-status: TODO (part a DONE b626ee5: pause off asks for a second press, section 433; part b DONE b626ee5: Retry and Quit for the solo modes, section 435; left: training options in the pause menu follow M1-CPU-10) Earlier: TODO
+status: DONE a5b7395 (training options in three groups, section 500)
 area: menu   deps: M3-UI-02, M3-RULE-01   size: S
 why: Pause buttons depend on the mode (training has extras). Competitive presets disable pause (owner decision 15: Melee tournament rule) unless "Pause: on" in the rule set.
 spec: Pause availability from the rule set. In Competitive with pause off, Start does nothing during a match (the touch II button is hidden). Training pause gets the training options (M1-CPU-10). Single-player modes get Retry and Quit.
@@ -2458,7 +2458,7 @@ Echo: 20 versus matches with Stick, or a Classic clear with Stick. Glitch: Targe
 done when: tests: each condition triggers its unlock at the threshold and not one below; the new-challenger fight works; Unlock all unlocks every row.
 
 ### M3-SAVE-01 Save file and profiles
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (what is left, applying a profile, comes with M3-UI-10; not for the lanes, not for drafts) Earlier: ASSIGNED 11bb796 (verify run 11bb796: part c DONE e502844 (REVIEW item 165, section 321 promoted); left: applying a profile waits for M3-UI-01, debounced writes) Earlier: ASSIGNED bee53f1 (verify run bee53f1: part c = REVIEW item 165, Lucas) Earlier: TODO (spec run 4022b72: part c = Backlog 165 [READY], section 321: sanitizeProfiles / profiles / writeProfiles in sm.profiles, importSave reloads; applying a profile waits for M3-UI-01) Earlier: TODO (spec run 0520478: Harper's draft M3-SAVE-01c rejected: writeSave runs once per game over, so debouncing it changes nothing, and a v1 -> v2 migration needs a real v2 change; debounce belongs to saveSettings (written on every menu tap) and the migration to the first part that changes the save format (profiles)) Earlier: TODO (part a M3-SAVE-01a DONE 09f3375, section 250; part b M3-SAVE-01b DONE 7d57b97, section 258: saveData, played / won per fighter, storage-full warning; left: profiles, debounced writes, further sm.save contents)
+status: DONE a5b7395 (profiles with controls, fighter and numbers, section 500)
 area: save   deps: M0-SAVE-01   size: M
 why: Only `stickMeleeSettings` exists. Unlocks, records, stats, replays and named player profiles need a save format.
 spec: `localStorage` keys: `sm.settings`, `sm.save` (unlocks, records, counters), `sm.profiles` (named tags: up to 10, each with bindings, touch layout, preferred fighter). Replays in IndexedDB (M3-REP-01). Versioned with migrations. Writes are debounced and wrapped in try/catch (Safari private mode). A "storage full" warning if a write fails.
@@ -2472,7 +2472,7 @@ spec: Export a JSON file (settings, save, profiles; replays optional as a separa
 done when: browser-check: export, clear storage, import, all data back.
 
 ### M3-STAT-01 Records and stats
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (what is left, records per profile, comes with M3-UI-10; not for the lanes, not for drafts) Earlier: TODO (Records screen and best scores per mode DONE 7a1ca05, section 444; left: per profile, with M3-UI-10) Earlier: ASSIGNED 3800224 (spec run: part d DONE 3c9ec10 (REVIEW item 72, section 280); part e DONE 4d143df (REVIEW item 75, section 285); left: records per mode and the Records screen (after M3-UI-02)) Earlier: ASSIGNED aa352e1 (verify run: part d = REVIEW item 72, Lucas) Earlier: TODO (spec run 30ee13b: part d = Backlog 133 [READY], techTry / techOk, section 280; part e = Backlog 138 [READY], move use counts saveData.moves, section 285; left: records per mode and the Records screen (after M3-UI-02)) Earlier: TODO (part a DONE c701103, section 262; part b DONE f8bad15, section 263; part c M3-STAT-01c DONE b6dd103, verified verify run at d429d94, section 265; left: tech rate, most-used move, records per mode, the Records screen (after M3-UI-02))
+status: DONE a5b7395 (records per name, section 500)
 area: stats   deps: M3-SAVE-01   size: M
 why: Melee's Data screen: per-fighter usage, KOs, falls, etc.
 spec: Lifetime stats per fighter and per profile: matches, wins, KOs, falls, SDs, damage dealt/taken, play time, L-cancel rate, tech rate, most-used move. Records per mode. A Records screen.
@@ -2508,7 +2508,7 @@ spec: Each replay stores the build sha and a sim version number. Old replays sho
 done when: a replay from a different sim version shows the warning.
 
 ### M3-REP-04 Training: record and play back a dummy sequence
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (not for the lanes, not for drafts)
+status: DONE a5b7395 (section 499)
 area: mode   deps: M3-REP-01, M1-CPU-10   size: M
 why: Training needs "record the CPU's actions and replay them" to practise against a specific option (standard in modern fighting games).
 spec: In training: record up to 10 s of inputs on the CPU slot (you control it during recording), then the CPU plays it back in a loop or at random from 3 slots.
@@ -2660,7 +2660,7 @@ spec: A screen listing every music track and SFX with play buttons (unlocked by 
 done when: every track in `SONGS` appears and plays.
 
 ### M3-UI-10 Name tags
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (not for the lanes, not for drafts)
+status: DONE a5b7395 (section 500)
 area: menu   deps: M3-SAVE-01   size: S
 spec: Named tags (up to 8 characters, on-screen keyboard for pads and touch) selected per slot on the character select screen. The tag shows above the fighter in place of "P1". Profiles (M3-SAVE-01) link to tags.
 done when: a tag entered with a stub pad appears above the fighter.

@@ -149,7 +149,7 @@ function pollPadButtons() {
   if (items.length) {
     const curState = controlsOpen ? 'controls' : screen || matchState;
     if (menuSelState !== curState) { menuSel = 0; menuSelState = curState; prevNav = nav; }   // a button held while the menu opens doesn't act
-    if (screen || (matchState === 'menu' && !controlsOpen)) { for (const [k, x, y] of [['L', -1, 0], ['R', 1, 0], ['U', 0, -1], ['D', 0, 1]]) if (nav[k] && !prevNav[k]) moveSel(x, y); }
+    if (screen || (matchState === 'menu' && !controlsOpen) || (matchState === 'paused' && gameMode === 'training')) { for (const [k, x, y] of [['L', -1, 0], ['R', 1, 0], ['U', 0, -1], ['D', 0, 1]]) if (nav[k] && !prevNav[k]) moveSel(x, y); }
     else { if (nav.up && !prevNav.up) menuSel--; if (nav.down && !prevNav.down) menuSel++; }
     markMenuSel();
     const sel = menuItems()[menuSel];
@@ -162,17 +162,17 @@ function pollPadButtons() {
     const afterState = controlsOpen ? 'controls' : screen || matchState;
     if (menuSelState !== afterState) { menuSel = 0; menuSelState = menuItems().length ? afterState : null; }   // the press changed screens
     markMenuSel();   // a screen that opened has its highlight at once, a closed one none
-  } else if (!(kbNav && (screen || matchState === 'menu') && !controlsOpen)) { menuSelState = null; markMenuSel(!anyPad); }
+  } else if (!(kbNav && (screen || matchState !== 'playing') && !controlsOpen)) { menuSelState = null; markMenuSel(!anyPad); }
   if (!nav.a && !nav.b) padMenuLock = false;
   prevNav = nav;
 }
 // Gamepad menu items per screen, top to bottom (hidden buttons are skipped). The highlighted one has class 'sel'.
 // M2-ENG-01t: the menu lists (MENU_ITEMS, VOL_STEPS) live in src/data/menus.js
-let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all';   // M3-UI-01 (exact name): the open versus screen (src/ui/screens.js) or null; the highlight follows the arrow keys
+let screen = null, kbNav = false, settingTab = 'controls', recordOf = 'all', recordWho = '';   // M3-UI-01 (exact name): the open versus screen (src/ui/screens.js) or null; the highlight follows the arrow keys
 let menuSel = 0, menuSelState = null, prevNav = { up: false, down: false, a: false, b: false }, padMenuLock = false;
 function menuItems() {
   if (cinema.on) return CINEMA_ITEMS;
-  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screen === 'learn' ? learnItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
+  if (screen) return (screen === 'settings' ? settingItems(settingTab) : screen === 'replays' ? replayItems() : screen === 'cup' ? cupItems(!!cup) : screen === 'unlocks' ? unlockItems() : screen === 'tour' ? tourItems() : screen === 'tags' ? tagItems() : screen === 'adv' ? advItems() : screen === 'tracks' ? roomItems(STAGE_KEYS) : screen === 'online' ? onlineItems(!!settings.netOk) : screen === 'lobby' ? lobbyItems(lobby.state, FIGHTER_KEYS) : screen === 'letters' ? letterItems() : screen === 'learn' ? learnItems() : screenItems(screen, FIGHTER_KEYS, STAGE_KEYS, DROPS, Object.keys(SOLO_MODES))).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   if (controlsOpen) return (MENU_ITEMS.controls || []).concat('c-say').filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
   return (MENU_ITEMS[matchState] || []).concat(matchState === 'gameOver' ? ['o-chars', 'o-stage', 'o-modes'] : []).filter(id => { const e = $(id); return e && !(e.classList && e.classList.contains('hidden')); });
 }
@@ -250,7 +250,7 @@ function refreshMenu() {
   $('m-shake').textContent = 'Shake: ' + (settings.shake == null ? 100 : settings.shake) + '%';
   $('m-pad').textContent = padLayout().name; $('m-controls').textContent = 'Keys and buttons';
   $('m-scene').textContent = 'Stage: ' + (settings.flatStage ? 'Flat' : '3D'); $('m-look').textContent = 'Filter: ' + { anime: 'Anime', vhs: 'VHS', clean: 'Clean' }[settings.look || 'anime']; $('m-cam').textContent = 'Camera: ' + (settings.fixedCam ? 'Fixed' : 'Follow');
-  $('t-l1').textContent = settings.players === 2 ? 'Player 1' : 'You'; $('t-l2').textContent = settings.players === 2 ? 'Player 2' : 'CPU'; show('m-lvl', settings.players !== 2);
+  $('t-l1').textContent = settings.tag1 || (settings.players === 2 ? 'Player 1' : 'You'); $('t-l2').textContent = settings.players === 2 ? settings.tag2 || 'Player 2' : 'CPU'; show('m-lvl', settings.players !== 2);
   { const w = challenger(); $('m-rec').textContent = w ? 'Somebody is waiting for you' : 'Wins, best scores, who beats whom'; $('m-records').classList.toggle('news', !!w); }   // M3-UNL-01
   previewStage();
 }

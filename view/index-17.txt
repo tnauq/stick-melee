@@ -33,6 +33,7 @@ function startMatch(opts = {}) {
   show('p-tech', gameMode === 'training'); training.tech = 'cpu'; { const b = document.getElementById('p-tech'); if (b) b.textContent = 'Tech: cpu'; }   // M1-CPU-10a
   show('p-input', gameMode === 'training'); { const b = document.getElementById('p-input'); if (b) b.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off'); }   // M1-HUD-04d
   show('p-boxes', gameMode === 'training'); boxesLabel();   // M3-REP-05f
+  show('p-train', gameMode === 'training'); $('pause').classList.toggle('train', gameMode === 'training'); show('p-show', gameMode === 'training');   // M3-REP-04
   Object.assign(settings, opts.settings || {});
   rules = R ? JSON.parse(JSON.stringify(R.rules)) : gameMode === 'versus' ? cleanRules(Object.assign(matchRules(), opts.rules), Object.keys(ITEM_FREQ)) : Object.assign({}, RULES, solo ? { time: 0, stocks: 1 } : {});
   if (!R && rules.handicap !== 'off') rules.hc = opts.handicaps || [1, 2, 3, 4].filter(n => settings['p' + n]).map(n => settings['hc' + n] || 5);   // M3-RULE-07: by player
@@ -40,7 +41,7 @@ function startMatch(opts = {}) {
   currentStage = STAGES[settings.stage] ? settings.stage : 'battlefield'; if (settings.rndStage && !(opts.settings && opts.settings.stage) && gameMode === 'versus') { const L = randomStages(settings, openStages(), presetOf(rules) === 'competitive'); currentStage = L[Math.floor(Math.random() * L.length)]; }   // M2-STG-11
   if (R || opts.stage) currentStage = R ? R.stage : opts.stage; if (solo) currentStage = solo.M.stage(solo.f); { const b = $('p-restart'); if (b) b.textContent = solo ? 'Retry' : 'Restart'; show('p-restart', !(solo && solo.tour)); }   // M3-UI-04
   if (!(opts.cup && opts.cup.sim)) MUSIC.start((solo && solo.M.music) || (gameMode === 'training' ? 'training' : STAGES[currentStage].music || currentStage));   // M3-AUD-02
-  restartMatch();
+  restartMatch(); copyNew(); setTags(R, !solo && !opts.slots);
   countdown = opts.countdown !== undefined ? opts.countdown : 180; entrance = null; const enter = !!(solo && solo.M.entrance && countdown > 0 && !R && !entranceSeen && PRESENT.on); if (enter) countdown = 60;   // M3-BOSS-02
   goShown = countdown === 0;
   matchState = 'playing'; { const q = players.find(p => !isCpu(p)); players.forEach(p => { p.hat = p === q && !R ? hatFor(p.fighter) : null; p.trailSet = q && leadOf(p) === q && !R ? trailFor(p.fighter) : null; }); }   // M2-COS-02
@@ -70,8 +71,29 @@ function saveState(slot) {   // M3-REP-05a (exact name)
 function loadState(slot) {   // M3-REP-05a (exact name): the training options and the pause state stay as they are
   const S = trainingStates[slot];
   if (!S || gameMode !== 'training' || (matchState !== 'playing' && matchState !== 'paused')) return false;
-  const ms = matchState, keep = { cpuMode: training.cpuMode, speed: training.speed, tech: training.tech, di: training.di, oos: training.oos, recover: training.recover };
-  restore(S); matchState = ms; Object.assign(training, keep); training.speedAcc = 0; return true;
+  trainRestore(S); return true;
+}
+function trainRestore(S) { const ms = matchState, keep = { cpuMode: training.cpuMode, speed: training.speed, tech: training.tech, di: training.di, oos: training.oos, recover: training.recover }; restore(S); matchState = ms; Object.assign(training, keep); training.speedAcc = 0; }   // (exact name) back to S; the training options and the pause state stay as they are
+// The partner repeats what he was shown (M3-REP-04): the takes and rounds are in src/modes/copycat.js
+let copycat = newCopycat(1);   // (exact name)
+const copySide = () => Math.sign(players[1 - cpuSlot].x - players[cpuSlot].x), copyScene = () => players.map(p => p.fighter).join() + ' ' + currentStage;   // where the player stands from him; a take belongs to these fighters on this stage
+function copyBefore() {   // (exact name) before every update of training: a take remembers how it all stood when it began, a new round puts everything back there
+  if (copycat.full) { copycat.full = false; copyKeep(); }   // the take of the update before was the longest there is
+  const C = copycat; if (C.rec) { if (!C.rec.n) { C.rec.snap = snapshot(); C.rec.side = copySide(); } return; }
+  if (!C.play || !roundOver(C)) return; const S = roundStart(C, copySide()); if (C.fresh) trainRestore(S.snap);
+}
+function copyNew() { const at = copyScene(); if (gameMode !== 'training' || copycat.scene !== at) { copycat = newCopycat(frame); copycat.scene = at; } copycat.rec = copycat.run = null; copyLabels(); }   // (exact name) a match begins: the takes stay for as long as the same two train on the same stage
+function copyShow() { if (gameMode !== 'training') return; takeStart(copycat); copyLabels(); }   // (exact name) from now on the controls move him
+function copyKeep() {   // (exact name) the take is over: he repeats it at once
+  const R = copycat.rec; if (!R) return; takeEnd(copycat, { side: R.side }); copyLabels();
+}
+function copyLabels() {   // (exact name)
+  const C = copycat, T = (id, t) => { const e = $(id); if (e) e.textContent = t; }; T('p-show', 'Show him: take ' + (C.next + 1)); T('p-play', 'He repeats: ' + (!C.play ? 'nothing' : C.play > TAKES ? 'any take' : 'take ' + C.play)); T('p-fresh', 'Each round: ' + (C.fresh ? 'fresh' : 'goes on')); for (const id of ['p-play', 'p-fresh']) show(id, gameMode === 'training' && C.takes.some(Boolean));
+}
+function drawCopycat() {   // (exact name) what he is doing, under the plates
+  const C = copycat; if (!C.rec && !C.play) return; const R = C.rec, w = ctx.measureText.bind(ctx), y = 54, line = R ? (R.n ? (R.n / 60).toFixed(1) + ' of ' + TAKE_LEN / 60 + ' s' : 'You move him now') : 'Take ' + ((C.run ? C.run.i : C.play - 1) + 1) + (C.run ? ', round ' + C.run.count : ''), more = R ? 'Pause ends it, then he repeats it' : '';
+  ctx.save(); ctx.textAlign = 'center'; ctx.font = '800 17px ' + HUD_FACE; const x = cssW / 2, W = w(line).width / 2 + 26; ctx.fillStyle = 'rgba(11, 14, 34, 0.8)'; ctx.fillRect(x - W, y + 22, W * 2, 26); ctx.fillStyle = R ? '#ff5a4f' : '#ffd23f'; ctx.beginPath(); if (R) ctx.arc(x - W + 14, y + 35, 6, 0, 7); else { ctx.moveTo(x - W + 9, y + 28); ctx.lineTo(x - W + 20, y + 35); ctx.lineTo(x - W + 9, y + 42); } ctx.fill(); ctx.fillStyle = '#fff'; ctx.fillText(line, x + 7, y + 41);
+  if (more) { ctx.font = '700 13px ' + HUD_FACE; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(11, 14, 34, 0.9)'; ctx.strokeText(more, x, y + 64); ctx.fillText(more, x, y + 64); } ctx.restore();
 }
 function stepFrame() {   // M3-REP-05c (exact name): training frame advance: exactly one sim update while paused
   if (gameMode !== 'training' || matchState !== 'paused') return false;
@@ -84,16 +106,17 @@ let pauseAsk = -999;   // M3-UI-04: the update of the first press while the rule
 function togglePause(force) {
   if (net.live) { if (!force) netAsk(); return; }   // M4-NET-07: an online match cannot stand still
   if (cinema.on) { cinemaPlay(force ? true : undefined); return; }
+  if (matchState === 'playing' && copycat.rec && gameMode === 'training') { copyKeep(); return; }   // M3-REP-04: the first press ends the take
   if (matchState === 'playing' && !rules.pause && gameMode === 'versus' && !force && frame - pauseAsk > 120) { pauseAsk = frame; return; }
-  if (matchState === 'playing') { pauseAsk = -999; matchState = 'paused'; show('pause', true); }
-  else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); }
+  if (matchState === 'playing') { pauseAsk = -999; matchState = 'paused'; show('pause', true); kbNav = false; }
+  else if (matchState === 'paused') { matchState = 'playing'; show('pause', false); if (kbNav) { kbNav = false; markMenuSel(true); } }
 }
 function farAway(p) { return net.me >= 0 && leadOf(p).id !== net.me; }   // (exact name) M4-NET-06: somebody on the other device moves p
 function hasWon(p) { return winSide !== null ? teamOf(p) === winSide : p.stocks > 0 || (!!lineup && lineup.teams && mains.some(q => q.stocks > 0 && teamOf(q) === teamOf(p))); }   // M3-ENG-01 (exact name)
 // M2-ENG-01aq: WIRE_COL lives in src/data/fx.js
 function sideColor(p) { return lineup && lineup.teams && !solo ? TEAMS[slotOf(p).team].color : p.color; }   // (exact name) the colour of p's side: its team's, or its own
 function stranger(p) { return !!dare && p.id === 1 && countdown > 0 && matchState === 'playing'; }   // (exact name) M3-UNL-01: only an outline until the match begins
-function slotName(p) { if (net.me >= 0) return farAway(p) ? farName().split(' ').pop() : 'You'; if (cupNow && cup) return cup.who[cup.matches[cupNow.id].p[p.id]].name; return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : 'P' + (p.id + 1); }   // (exact name)
+function slotName(p) { if (net.me >= 0) return farAway(p) ? farName().split(' ').pop() : 'You'; if (cupNow && cup) return cup.who[cup.matches[cupNow.id].p[p.id]].name; return isCpu(p) ? (lineup ? 'CPU ' + (p.id + 1) : 'CPU') : tagsOn[p.id] || 'P' + (p.id + 1); }   // (exact name)
 function overText() {   // M3-ENG-01 (exact name): [headline, line below] of a line-up match
   const W = mains.filter(hasWon), hum = mains.filter(p => !isCpu(p)), S = lineup.slots;
   const win = net.me >= 0 ? (hasWon(players[net.me]) ? 'YOU WIN!' : farName().toUpperCase() + ' WINS!') : hum.length === 1 && hasWon(hum[0]) && !cupNow ? 'YOU WIN!' : lineup.teams ? TEAMS[S[W[0].id].team].name.toUpperCase() + ' TEAM WINS!' : (cupNow ? slotName(W[0]).toUpperCase() : slotName(W[0])) + ' WINS!';
@@ -132,11 +155,15 @@ function showOver() {
   if (cupNow) tellCup();
   if (rules.handicap === 'auto' && rules.hc && gameMode === 'versus') { const N = [1, 2, 3, 4].filter(n => settings['p' + n]); if (N.length === mains.length) mains.forEach((p, i) => { settings['hc' + N[i]] = Math.max(1, Math.min(9, rules.hc[i] + (hasWon(p) ? -1 : 1))); }); saveSettings(); }   // M3-RULE-07: the next match is a little closer
   const two = isTwoP();
-  const humanP = players[1 - cpuSlot]; const win = two ? (hasWon(players[0]) ? 'P1 WINS!' : 'P2 WINS!') : (hasWon(humanP) ? 'YOU WIN!' : 'CPU WINS');
+  const humanP = players[1 - cpuSlot]; const win = two ? slotName(players[hasWon(players[0]) ? 0 : 1]) + ' WINS!' : (hasWon(humanP) ? 'YOU WIN!' : 'CPU WINS');
   $('over-title').textContent = lineup ? overText()[0] : win;
   showResults();
   $('over-sub').textContent = lineup ? overText()[1] : `${players[0].s.name} vs ${players[1].s.name} (${two ? '2 players' : cpuLv().name})`;
-  if (gameMode !== 'training') { mains.forEach(q => { if (isCpu(q) || farAway(q) || !(q.fighter in saveData.played)) return; saveData.played[q.fighter]++; if (hasWon(q)) saveData.wins[q.fighter]++; if (q.stats) { for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) saveData[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) saveData.moves[q.fighter][k] = (saveData.moves[q.fighter][k] || 0) + q.stats.moves[k]; saveData.secs[q.fighter] += Math.round(matchFrames / 60); } }); if (mains.some(q => !isCpu(q))) { const w = mains.filter(hasWon), l = mains.find(q => !hasWon(q)); if (mains.length === 2 && w.length === 1 && l && saveData.vs[w[0].fighter] && l.fighter in saveData.vs[w[0].fighter]) saveData.vs[w[0].fighter][l.fighter]++; if (currentStage in saveData.stages) saveData.stages[currentStage]++; }   /* M3-STAT-03a */ writeSave(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)'; }   // M3-STAT-01c M3-STAT-01d M3-STAT-01e
+  if (gameMode !== 'training') {   // M3-STAT-01c M3-STAT-01d M3-STAT-01e M3-STAT-03a
+    const D = [saveData], w = mains.filter(hasWon), l = mains.find(q => !hasWon(q)); mains.forEach(q => { if (isCpu(q) || farAway(q) || !(q.fighter in saveData.played)) return; const P = profiles.find(t => t.name === (net.me >= 0 ? settings.tag1 : tagsOn[q.id])); if (P) { P.save = P.save || tagNumbers(null); P.fighter = q.fighter; if (q.alt) P.alt = q.alt; else delete P.alt; D.push(P.save); } for (const S of P ? [saveData, P.save] : [saveData]) countMatch(S, q); });
+    if (mains.some(q => !isCpu(q))) for (const S of D) { if (mains.length === 2 && w.length === 1 && l && S.vs[w[0].fighter] && l.fighter in S.vs[w[0].fighter]) S.vs[w[0].fighter][l.fighter]++; if (currentStage in S.stages) S.stages[currentStage]++; }
+    writeSave(); if (D.length > 1) writeProfiles(); if (storageFull) $('over-sub').textContent += ' (storage full: not saved)';
+  }
   if (dare) { const D = FIGHTERS[dare].name, won = hasWon(players[0]); if (won && !saveData.open[dare]) { saveData.open[dare] = 1; writeSave(); emit('sfx', 'star'); } $('over-title').textContent = won ? D.toUpperCase() + ' JOINS YOU!' : D.toUpperCase() + ' WALKS AWAY'; $('over-sub').textContent = won ? 'On the character screen from now on' : 'Once more? Or later: Records > Unlocks'; }   // M3-UNL-01
   overButtons(); if (dare && !hasWon(players[0])) $('o-rematch').textContent = 'Try again'; show('over', true); show('pausebtn', false); show('ui', false);
 }
@@ -205,6 +232,9 @@ bindTap('c-back', () => closeKeys());
 bindTap('m-start', () => startMatch());
 bindTap('m-training', () => startMatch({ mode: 'training' }));
 bindTap('p-resume', () => togglePause());
+function countMatch(S, q) {   // (exact name) what q did in this match, into the numbers S (everybody's, or those of his name tag)
+  S.played[q.fighter]++; if (hasWon(q)) S.wins[q.fighter]++; if (!q.stats) return; for (const k of ['kos', 'falls', 'sds', 'dealt', 'taken', 'lcTry', 'lcOk', 'techTry', 'techOk']) S[k][q.fighter] += Math.round(q.stats[k]); for (const k in q.stats.moves || {}) S.moves[q.fighter][k] = (S.moves[q.fighter][k] || 0) + q.stats.moves[k]; S.secs[q.fighter] += Math.round(matchFrames / 60);
+}
 function again() { if (net.me >= 0) { netReady(); return; } if (dare) { startDare(dare); return; } if (solo && solo.tour) { nextTour(); return; } if (solo && solo.adv) { if (solo.won) toMap(); else goAdv(); return; } if (cupNow) { if (cupNow.done) leaveCupMatch(); else playCup(cupNow.id); return; } startMatch(solo ? { mode: solo.key, f: solo.f, alt: solo.alt, lesson: solo.S.i } : {}); }   // (exact name) the same once more
 bindTap('p-restart', () => (cupNow ? playCup(cupNow.id) : solo ? again() : startMatch({ mode: gameMode })));
 bindTap('p-reset', () => { if (gameMode === 'training') { trainingReset(); togglePause(); } });
@@ -226,47 +256,3 @@ bindTap('p-speed', () => {
   const btn = document.getElementById('p-speed');
   if (btn) btn.textContent = 'Speed: x' + training.speed;
 });
-function boxesLabel() { const b = document.getElementById('p-boxes'); if (b) b.textContent = 'Hitboxes: ' + (debugHitboxes ? 'on' : 'off'); }   // M3-REP-05f (exact name)
-bindTap('p-boxes', () => { debugHitboxes = !debugHitboxes; boxesLabel(); });   // M3-REP-05f: the H key's hitbox view, from the training pause menu (touch, pad)
-bindTap('p-input', () => {   // M1-HUD-04d: training input display on / off (bindTap saves the settings)
-  settings.inputDisplay = !settings.inputDisplay;
-  const btn = document.getElementById('p-input');
-  if (btn) btn.textContent = 'Inputs: ' + (settings.inputDisplay ? 'on' : 'off');
-});
-bindTap('p-tech', () => {   // M1-CPU-10a
-  if (gameMode !== 'training') return;
-  training.tech = TRAINING_TECH[(TRAINING_TECH.indexOf(training.tech) + 1) % TRAINING_TECH.length];
-  const btn = document.getElementById('p-tech');
-  if (btn) btn.textContent = 'Tech: ' + training.tech;
-});
-bindTap('p-di', () => {   // M1-CPU-10b
-  if (gameMode !== 'training') return;
-  training.di = TRAINING_DI[(TRAINING_DI.indexOf(training.di) + 1) % TRAINING_DI.length];
-  const btn = document.getElementById('p-di');
-  if (btn) btn.textContent = 'DI: ' + training.di;
-});
-bindTap('p-oos', () => {   // M1-CPU-10c
-  if (gameMode !== 'training') return;
-  training.oos = TRAINING_OOS[(TRAINING_OOS.indexOf(training.oos) + 1) % TRAINING_OOS.length];
-  const btn = document.getElementById('p-oos');
-  if (btn) btn.textContent = 'OoS: ' + training.oos;
-});
-bindTap('p-rec', () => {   // M1-CPU-10e
-  if (gameMode !== 'training') return;
-  training.recover = TRAINING_RECOVER[(TRAINING_RECOVER.indexOf(training.recover) + 1) % TRAINING_RECOVER.length];
-  const btn = document.getElementById('p-rec');
-  if (btn) btn.textContent = 'Recover: ' + training.recover;
-});
-bindTap('p-cpumode', () => {
-  if (gameMode === 'training') {
-    const modes = ['stand', 'shield', 'jump', 'attack', 'dashdance', 'cpu', 'runaway'];
-    training.cpuMode = modes[(modes.indexOf(training.cpuMode) + 1) % modes.length];
-    $('p-cpumode').textContent = 'CPU: ' + training.cpuMode;
-  }
-});
-bindTap('p-save', () => { if (saveState(0)) togglePause(); });   // M3-REP-05b: slot 0, then resume
-bindTap('p-load', () => { if (loadState(0)) togglePause(); });   // M3-REP-05b
-bindTap('p-step', () => stepFrame());   // M3-REP-05c: one update, stays paused
-bindTap('p-menu', () => { const back = cupNow ? 'cup' : solo ? soloHome() : null; openMenu(); if (back) openScreen(back); });
-bindTap('o-rematch', () => again());
-bindTap('o-modes', () => { if (solo && solo.adv && solo.won) { goAdv(); return; } const back = soloHome(); openMenu(); openScreen(back); });

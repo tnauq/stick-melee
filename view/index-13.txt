@@ -217,12 +217,16 @@ function simStep() {
   players.forEach(p => { if (p.diShowT > 0) p.diShowT--; if (p.struggleT > 0) p.struggleT--; });
   // M4-DET-02f: blood and the HUD shake are stepped in presentEvents' aging
   if (lineup) stepSlots(); else {
-  const p0 = isTwoP() ? players[0] : players[1 - cpuSlot];
-  sampleP1Input(p0, 0);
+  const p0 = isTwoP() ? players[0] : players[1 - cpuSlot], own = gameMode !== 'training' || !copycat.rec;   // M3-REP-04: while he is shown something the controls are his
+  if (own) sampleP1Input(p0, 0); else p0.input = cpuBlankInput();
   controlPlayer(p0, p0.input);
-  drainTouch(p0);
+  if (own) drainTouch(p0);
   if (isTwoP()) { sampleP1Input(players[1], 1); controlPlayer(players[1], players[1].input); }
-  if (!isTwoP()) { const c = players[cpuSlot]; cpuThink(c, mains === players ? players[1 - cpuSlot] : cpuTarget(c)); if (cpuEnabled) controlPlayer(c, c.input); }
+  if (!isTwoP()) {
+    const c = players[cpuSlot]; if (!own) { sampleP1Input(c, 0); if (takeAdd(copycat, c.input)) copycat.full = true; controlPlayer(c, c.input); drainTouch(c); }
+    else if (gameMode === 'training' && copycat.play && copycat.run) { c.input = roundInput(copycat) || cpuBlankInput(); controlPlayer(c, c.input); }
+    else { cpuThink(c, mains === players ? players[1 - cpuSlot] : cpuTarget(c)); if (cpuEnabled) controlPlayer(c, c.input); }
+  }
   }
   if (mains !== players) stepPartners();   // M2-ENG-04
   players.forEach(q => { q.shieldAge = q.shielding ? (q.shieldAge || 0) + 1 : 0; if (q.pivotT > 0) q.pivotT--; });

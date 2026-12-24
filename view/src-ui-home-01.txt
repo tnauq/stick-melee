@@ -11,11 +11,11 @@ export const SETTING_TABS = [
 ];
 export function settingsHtml() {
   return screenHead('n-back', 'Settings') + `<div class="row s-wrap n-tabs">${SETTING_TABS.map(([k, name]) => btn('n-tab-' + k, name)).join('')}</div>`
-    + SETTING_TABS.map(([k, , rows]) => `<div class="n-list hidden" id="n-list-${k}">${rows.map(([id, words]) => `<div class="n-row">${btn(id, '')}<span id="w-${id}">${words}</span></div>`).join('')}</div>`).join('');
+    + SETTING_TABS.map(([k, , rows]) => `<div class="n-list hidden" id="n-list-${k}">${k === 'controls' ? '<div id="n-whose"></div>' : ''}${rows.map(([id, words]) => `<div class="n-row">${btn(id, '')}<span id="w-${id}">${words}</span></div>`).join('')}</div>`).join('');
 }
 export function settingItems(tab) { const T = SETTING_TABS.find(t => t[0] === tab) || SETTING_TABS[0]; return [...T[2].map(r => r[0]), ...SETTING_TABS.map(t => 'n-tab-' + t[0]), 'n-back']; }   // rows first: that is where the highlight starts
 export function recordsHtml(keys, names) {
-  return screenHead('h-back', 'Records', btn('h-unlocks', 'Unlocks')) + `<div id="h-grid"><button id="h-f-all" aria-label="All"><b>All</b><span>Total</span></button>${keys.map((k, i) => `<button id="h-f-${k}" aria-label="${names[i]}"><canvas id="h-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}</div>`
+  return screenHead('h-back', 'Records', btn('h-who', 'Of: everybody', 'hidden') + btn('h-unlocks', 'Unlocks')) + `<div id="h-grid"><button id="h-f-all" aria-label="All"><b>All</b><span>Total</span></button>${keys.map((k, i) => `<button id="h-f-${k}" aria-label="${names[i]}"><canvas id="h-i-${k}" width="150" height="112"></canvas><span>${names[i]}</span></button>`).join('')}</div>`
     + '<div class="h-cols"><div class="h-table" id="h-stats"></div><div class="h-table" id="h-solo"></div><div class="h-table" id="h-vs"></div></div>';
 }
 export function creditsHtml(version) {
