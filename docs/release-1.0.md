@@ -5,7 +5,7 @@ Done on 2026-12-24 in the owner session, on the commit that became 1.0.0. Everyt
 | What was asked | How | Result |
 |---|---|---|
 | Every mode completed with a scripted run | `node tests/sim.js`: Classic with its boss and the endings (sections 457, 458), Adventure and Adventure+ (460), the boss in the forest (488), Target Test (437) with a proof for all 34 courses (`node tools/target-clear.js`), Home-Run Contest (435), Multi-Man (436), events (440), special matches (439), fourteen lessons (498), tournaments (452) and sets of games (511), training | 1348 checks, none failed |
-| Every fighter against every fighter for a minute, items and hazards on, no crash | `node tests/slow.js cross`: 629 pairs, a fighter against himself among them, on six stages each: 3774 matches at level 9 | CROSS |
+| Every fighter against every fighter for a minute, items and hazards on, no crash | `node tests/slow.js cross`: all 595 pairs, a fighter against himself among them, at level 9 | CROSS |
 | Every stage | `node tests/slow.js soak`: three minutes with many items for each fighter, the stages in turn; `node tests/slow.js cross` meets every stage about a hundred times | no crash, every number stays one |
 | Every menu at every screen size | `node tools/browser-check.js`: seven windows from 667 x 375 to 1366 x 625, the touch controls at six, menus at 150 %, arrow keys and Enter on every screen, words for screen readers on every button | nothing cut off, covered or out of reach |
 | Save, export, import | `node tests/sim.js` (sections 250, 255, 260, 321, 500) | passed |
