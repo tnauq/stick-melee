@@ -1,3 +1,16 @@
+## 2026-12-23T21:50:00-06:00 [MANUAL] A room to listen (Claude)
+- M3-UI-09: Settings, Sound, "Hear the music": a card for every stage with what its music is, the tracks between the fights, and seventeen noises. A tap plays, a second one stops. One button says what the fight does (as in a fight, as at the last stock, as when nobody hits) and the recording follows as it would in a match; a line says which of its parts plays. `src/ui/jukebox.js`; section 494; the browser check listens in on every screen size.
+- A stage that nobody has found yet has a question mark instead of a picture and a name, but its music plays: it is no secret. The room is open from the start (the item said: after Classic), so that every piece can be judged without winning its stage first.
+- The credits say how the music was made (computed beforehand, no samples, a second AI that can hear said what to change) instead of "no recordings".
+
+## 2026-12-23T21:49:00-06:00 [MANUAL] Music of its own for every stage (Claude, at the owner's request)
+- M3-AUD-07: twelve original pieces, recorded, no two in the same style. Proving Grounds: war drums, flute, koto and shamisen over a breakbeat (132 bpm). Last Stand: a night drive on synthesizers (118). Dream Fields: a barn dance (112). Train Top: a western gallop on the roofs (156). Story Heights: swing from an old record (120). Crane Yard: big beats of anvils and pipes (126). Arena Shift: a marching band in a rave, and the stands sing (150). Fountain Steps: a nocturne in twelve over a dusty beat (96). Lava Temple: bronze gongs and dubstep (140). Sky Isles: liquid drum and bass (174). The Blank Page: a games console and what lies on the desk; now and then the picture hangs, on purpose (164). Secret Forest: psychedelic trance with sitar, flute and tabla (108).
+- Each has two tunes, a quiet middle, a build-up and two bars of rush; the fight leads through them as it does with CPU's (last stock: rush, then the climax; nobody hits anybody: the quiet part). 50 MB in all; a stage loads its 3 to 5 MB when it is played, the first load of the page is not larger, and until a file is there the old track plays.
+- No samples: the instruments are simulated in `tools/music/band` (air columns, strings on a bridge, skins, bronze, throats with resonances, a kit in a room), the scores are in `tools/music/songs`, one file each.
+- Every piece went to the model that listens and was changed by what it said, two to six rounds each: 8 to 9 of 10 at the end, "would ship" for all of them. The owner's ears have the last word (roadmap decision 45).
+- Tests play the old tracks unless they ask for recordings (`boot(w, h, { discs: true })`); section 485 wants a recording for every stage, whole, under 6 MB.
+- The secret boss: the beam that shows where the first ring is open starts at the eye. Shroom's CPU throws twice as many spore clouds; he wins 45 % now. All pairs were measured again.
+
 ## 2026-12-23T20:55:00-06:00 [REVIEW] spec run, reviewed b0e0abe
 - Health OK (`REVIEWER=1 bash tools/check.sh` exit 0); tests 1225/1225 (node tests/sim.js); todo 0/16 (11 + 5 new, all TODO-FAIL). Violations: none ("Other commits" none; only apply-edits, state, reviews and [MANUAL] owner commits touched index.html / CHANGELOG.md).
 - Verified: nothing new landed since the verify run c5a6cf2 (M2-STG-07d already DONE 2013b28).

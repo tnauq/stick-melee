@@ -1,7 +1,31 @@
 // Recorded music (ROADMAP M3-AUD-06): the tracks that exist as files, pressed by `node tools/music/press.js <key>`.
-//   v = raised with every new pressing (a new address, so that nobody hears the old one); lead = seconds of silence before the first beat; gain = loudness: every track sounds as loud as the others
+//   words = what it is, for the sound room; v = raised with every new pressing (a new address, so that nobody hears the old one); lead = seconds of silence before the first beat; gain = loudness: every track sounds as loud as the others
 //   bars = the parts and how long they are; first = where it begins; follow = what comes after a part; hot, top = the end is near: two bars of rush, then these in turn; calm = nobody hits anybody; leave = the parts it may leave for that
 export const DISCS = {
-  mainframe: { v: 2, bpm: 153, lead: 0.05, gain: 0.37, bars: { start: 8, groove: 16, break: 16, build: 8, climax: 16, second: 16, out: 8, rush: 2 }, first: 'start',
+  mainframe: { words: 'Hardstyle', v: 2, bpm: 153, lead: 0.05, gain: 0.37, bars: { start: 8, groove: 16, break: 16, build: 8, climax: 16, second: 16, out: 8, rush: 2 }, first: 'start',
     follow: { start: 'groove', groove: 'break', break: 'build', build: 'climax', climax: 'second', second: 'out', out: 'groove', rush: 'climax' }, hot: 'rush', top: ['climax', 'second'], calm: 'break', leave: ['groove', 'out'] },
+  forest: { words: 'Psychedelic trance', v: 1, bpm: 108, lead: 0.05, gain: 0.4, bars: { start: 8, path: 16, flute: 16, hollow: 8, build: 8, dance: 16, dance2: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'path', path: 'flute', flute: 'hollow', hollow: 'build', build: 'dance', dance: 'dance2', dance2: 'out', out: 'path', rush: 'dance' }, hot: 'rush', top: ['dance', 'dance2'], calm: 'hollow', leave: ['path', 'flute', 'out'] },
+  battlefield: { words: 'Drums, flute, old zithers', v: 1, bpm: 132, lead: 0.05, gain: 0.4, bars: { start: 8, theme: 16, song: 16, dawn: 8, march: 8, climax: 16, high: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'theme', theme: 'song', song: 'dawn', dawn: 'march', march: 'climax', climax: 'high', high: 'out', out: 'theme', rush: 'climax' }, hot: 'rush', top: ['climax', 'high'], calm: 'dawn', leave: ['theme', 'song', 'out'] },
+  fd: { words: 'A night drive', v: 1, bpm: 118, lead: 0.05, gain: 0.4, bars: { start: 8, drive: 16, hymn: 16, void: 8, rise: 8, climax: 16, orbit: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'drive', drive: 'hymn', hymn: 'void', void: 'rise', rise: 'climax', climax: 'orbit', orbit: 'out', out: 'drive', rush: 'climax' }, hot: 'rush', top: ['climax', 'orbit'], calm: 'void', leave: ['drive', 'hymn', 'out'] },
+  dreamfields: { words: 'A barn dance', v: 1, bpm: 112, lead: 0.05, gain: 0.4, bars: { start: 8, road: 16, reel: 16, wind: 8, build: 8, feast: 16, dance: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'road', road: 'reel', reel: 'wind', wind: 'build', build: 'feast', feast: 'dance', dance: 'out', out: 'road', rush: 'feast' }, hot: 'rush', top: ['feast', 'dance'], calm: 'wind', leave: ['road', 'reel', 'out'] },
+  traintop: { words: 'A gallop on the roofs', v: 1, bpm: 156, lead: 0.05, gain: 0.4, bars: { start: 8, gallop: 16, plains: 16, tunnel: 8, steam: 8, chase: 16, sunset: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'gallop', gallop: 'plains', plains: 'tunnel', tunnel: 'steam', steam: 'chase', chase: 'sunset', sunset: 'out', out: 'gallop', rush: 'chase' }, hot: 'rush', top: ['chase', 'sunset'], calm: 'tunnel', leave: ['gallop', 'plains', 'out'] },
+  storyheights: { words: 'Swing from an old record', v: 1, bpm: 120, lead: 0.05, gain: 0.4, bars: { start: 8, chase: 16, yarn: 16, attic: 8, stairs: 8, ball: 16, roof: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'chase', chase: 'yarn', yarn: 'attic', attic: 'stairs', stairs: 'ball', ball: 'roof', roof: 'out', out: 'chase', rush: 'ball' }, hot: 'rush', top: ['ball', 'roof'], calm: 'attic', leave: ['chase', 'yarn', 'out'] },
+  craneyard: { words: 'Big beats of iron', v: 1, bpm: 126, lead: 0.05, gain: 0.4, bars: { start: 8, haul: 16, lift: 16, night: 8, winch: 8, drop: 16, steel: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'haul', haul: 'lift', lift: 'night', night: 'winch', winch: 'drop', drop: 'steel', steel: 'out', out: 'haul', rush: 'drop' }, hot: 'rush', top: ['drop', 'steel'], calm: 'night', leave: ['haul', 'lift', 'out'] },
+  arena: { words: 'A marching band in a rave', v: 1, bpm: 150, lead: 0.05, gain: 0.4, bars: { start: 8, enter: 16, chant: 16, dark: 8, wave: 8, kickoff: 16, glory: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'enter', enter: 'chant', chant: 'dark', dark: 'wave', wave: 'kickoff', kickoff: 'glory', glory: 'out', out: 'enter', rush: 'kickoff' }, hot: 'rush', top: ['kickoff', 'glory'], calm: 'dark', leave: ['enter', 'chant', 'out'] },
+  fountain: { words: 'A nocturne in twelve', v: 1, bpm: 96, lead: 0.05, gain: 0.4, bars: { start: 4, moon: 16, stars: 16, pool: 8, rise: 8, night: 16, falling: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'moon', moon: 'stars', stars: 'pool', pool: 'rise', rise: 'night', night: 'falling', falling: 'out', out: 'moon', rush: 'night' }, hot: 'rush', top: ['night', 'falling'], calm: 'pool', leave: ['moon', 'stars', 'out'] },
+  lavatemple: { words: 'Bronze and dubstep', v: 1, bpm: 140, lead: 0.05, gain: 0.4, bars: { start: 8, gate: 16, steps: 16, deep: 8, rise: 8, burn: 16, crown: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'gate', gate: 'steps', steps: 'deep', deep: 'rise', rise: 'burn', burn: 'crown', crown: 'out', out: 'gate', rush: 'burn' }, hot: 'rush', top: ['burn', 'crown'], calm: 'deep', leave: ['gate', 'steps', 'out'] },
+  isles: { words: 'Liquid drum and bass', v: 1, bpm: 87, lead: 0.05, gain: 0.4, bars: { start: 4, fly: 16, glide: 16, cloud: 4, rise: 4, soar: 16, home: 16, out: 4, rush: 1 }, first: 'start',
+    follow: { start: 'fly', fly: 'glide', glide: 'cloud', cloud: 'rise', rise: 'soar', soar: 'home', home: 'out', out: 'fly', rush: 'soar' }, hot: 'rush', top: ['soar', 'home'], calm: 'cloud', leave: ['fly', 'glide', 'out'] },
+  page: { words: 'A console and a pencil', v: 1, bpm: 164, lead: 0.05, gain: 0.4, bars: { start: 8, scribble: 16, hero: 16, lamp: 8, again: 8, glitch: 16, ink: 16, out: 8, rush: 2 }, first: 'start',
+    follow: { start: 'scribble', scribble: 'hero', hero: 'lamp', lamp: 'again', again: 'glitch', glitch: 'ink', ink: 'out', out: 'scribble', rush: 'glitch' }, hot: 'rush', top: ['glitch', 'ink'], calm: 'lamp', leave: ['scribble', 'hero', 'out'] },
 };
