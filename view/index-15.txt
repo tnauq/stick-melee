@@ -32,7 +32,7 @@ let goFlash = 0;
 // M2-ENG-01ag: TIME_LIMIT lives in src/data/const.js
 let matchFrames = 0;
 
-function update() { const live = matchState === 'playing'; if (live && gameMode === 'training') copyBefore(); if (entrance && live) stepEntrance(); else { simStep(); if (live) { tapeTick(); desyncTick(); } } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { if (screen === 'gallery' || (screen === 'tour' && tour && tour.over === 'won')) stepGallery(); if (screen === 'shoot') stepShot(); stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
+function update() { const live = matchState === 'playing'; if (live && gameMode === 'training') copyBefore(); if (entrance && live) stepEntrance(); else { simStep(); if (live) { tapeTick(); desyncTick(); } } presentEvents(); if (matchState === 'gameOver' && (PRESENT.on || !cinema.on)) stepWinners(); if (PRESENT.on) { if (matchState === 'menu') { if (screen === 'start') stepStart(); else { if (screen === 'gallery' || (screen === 'tour' && tour && tour.over === 'won')) stepGallery(); if (screen === 'shoot') stepShot(); if (screen === 'series') stepSeries(); stepDolls(); stepFlair(dolls); } } else if (matchState !== 'paused') { stepFollow(); stepFlair(players); } } }
 
 function fmtClock(frames) {
   const f = Math.max(0, frames);
@@ -85,7 +85,7 @@ function render() {
   else { ctx.fillStyle = '#1a1a2e'; ctx.fillRect(0, 0, canvas.width, canvas.height); }
   ctx.setTransform(dpr * cam.s, 0, 0, dpr * cam.s, dpr * (cam.ox + sxh), dpr * (cam.oy + syh));
   markS = cam.s; if (menu) { if (screen === 'start') drawStart(); else if (screen === 'shoot' && credRun) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawShoot(ctx, credRun, cssW, cssH, HUD_FACE, flashMode() !== 'normal'); } else if (!screen) drawDolls(); return; }
-  if (!deep) platforms.forEach(plat => {
+  if (!deep) platforms.forEach(plat => { if (plat.ink) return;
     if (plat.depth) { ctx.fillStyle = '#26262f'; ctx.fillRect(plat.x, plat.y + plat.h, plat.w, plat.depth - plat.h); }
     ctx.fillStyle = plat.main ? '#3a3a4a' : '#5a5a6a';
     if (plat.slope) { ctx.beginPath(); ctx.moveTo(plat.x, plat.y); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope); ctx.lineTo(plat.x + plat.w, plat.y + plat.w * plat.slope + plat.h); ctx.lineTo(plat.x, plat.y + plat.h); ctx.closePath(); ctx.fill(); } else ctx.fillRect(plat.x, plat.y, plat.w, plat.h);   // M2-STG-08a: a slope is drawn slanted
@@ -98,16 +98,16 @@ function render() {
   else if (solo) drawSoloWorld(ctx, solo.key, solo.S, { platforms, x0: -cam.ox / cam.s, x1: (cssW - cam.ox) / cam.s, t: matchFrames + 180 - Math.min(180, countdown), face: HUD_FACE, best: (saveData.solo[solo.key] || {})[solo.f] || 0, calm: flashMode() !== 'normal', hit: HOMERUN.hit, me: players[0], deep });
   drawBlood();
   drawEffects();
-  if (!deep) shownProps().forEach(q => itemIcon(ctx, q.type, q.x, q.y, q.r, scenery.t + matchFrames / 60, INK));
+  drawGadgets(); if (!deep) shownProps().forEach(q => itemIcon(ctx, q.type, q.x, q.y - (q.state === 'live' ? q.r - q.base : 0), q.r, scenery.t + matchFrames / 60, INK));
   const wb = wreckingBall(matchFrames); if (wb && !deep) { const m0 = platforms[0], B = STAGES.craneyard.ball; ctx.strokeStyle = '#888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(m0.x + m0.w / 2, m0.y - B.pivot); ctx.lineTo(wb.x, wb.y); ctx.stroke(); ctx.fillStyle = '#555'; ctx.beginPath(); ctx.arc(wb.x, wb.y, wb.r, 0, Math.PI * 2); ctx.fill(); }   // M2-STG-06b: cable and ball
-  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'mindring') { drawMindRing(ctx, q, scenery.t * 60); return; } if (q.kind === 'cap') { const o = players[q.owner], A = o && o.s.look === 'shroom' ? o.s.alts[o.alt || 0] : null; drawFlyingCap(ctx, q, scenery.t * 60, clothOf(A && A.cloth)); return; } if (q.kind === 'spores') { drawSpores(ctx, q, scenery.t * 60); return; } if (q.kind === 'puff') return; if (q.kind === 'needle') { drawNeedle(ctx, q); return; } if (q.kind === 'coins') { drawCoins(ctx, q); return; } if (q.kind === 'plane') { drawPlane(ctx, q); return; } if (q.kind === 'hook') { drawHookShot(ctx, q); return; } if (q.kind === 'anchor') { drawAnchor(ctx, q); return; } if (q.kind === 'slug') { drawSlug(ctx, q); return; } if (q.kind === 'spike') { drawSpike(ctx, q); return; } if (q.kind === 'spark') { drawSpark(ctx, q); return; } if (q.kind === 'pixel') { drawProp(ctx, 'pixel', q.x, q.y, q.r, { f: 1 }); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
+  drawShots(); projectiles.forEach(q => { if (q.item || q.kind === 'pebble' || q.kind === 'flame') return; if (q.kind === 'pearl') { drawPearl(ctx, q, INK); return; } if (q.kind === 'dart') { drawDart(ctx, q); return; } if (q.kind === 'mindring') { drawMindRing(ctx, q, scenery.t * 60); return; } if (q.kind === 'cap') { const o = players[q.owner], A = o && o.s.look === 'shroom' ? o.s.alts[o.alt || 0] : null; drawFlyingCap(ctx, q, scenery.t * 60, clothOf(A && A.cloth)); return; } if (q.kind === 'spores') { drawSpores(ctx, q, scenery.t * 60); return; } if (q.kind === 'puff') return; if (q.kind === 'needle') { drawNeedle(ctx, q); return; } if (q.kind === 'coins') { drawCoins(ctx, q); return; } if (q.kind === 'plane') { drawPlane(ctx, q); return; } if (q.kind === 'hook') { drawHookShot(ctx, q); return; } if (q.kind === 'anchor') { drawAnchor(ctx, q); return; } if (q.kind === 'slug') { drawSlug(ctx, q); return; } if (q.kind === 'spike') { drawSpike(ctx, q); return; } if (q.kind === 'spark') { drawSpark(ctx, q); return; } if (q.kind === 'pixel') { drawProp(ctx, 'pixel', q.x, q.y, q.r, { f: 1 }); return; } if (q.kind === 'ping') { drawPing(ctx, q, players[q.owner] ? bodyColor(players[q.owner]) : '#ffffff'); return; } const o = players[q.owner]; ctx.fillStyle = o ? o.color : '#fff'; ctx.fillRect(q.x - q.r, q.y - q.r, q.r * 2, q.r * 2); });   // M2-ENG-03a: temporary art (a square of the owner's colour)
   if (!lowQuality()) { drawPuffs(); players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawAura(p); }); }
   if (!lowQuality()) players.forEach(p => { if (p.stocks > 0 && !unseen(p)) drawTrail(p); });   // M3-ART-04a: no trails in low quality
   particles.forEach(pt => {
     ctx.fillStyle = pt.color;
     ctx.fillRect(pt.x, pt.y, 3, 3);
   });
-  players.forEach(p => { if (p.stocks <= 0) return; const dream = solo && dreams(solo.S, p.id); const slip = net.live ? net.glide[p.id] : null; if (dream || slip) ctx.save(); if (dream) ctx.globalAlpha = 0.6 + 0.35 * Math.sin(matchFrames * 0.13 + p.id * 2); if (slip) ctx.translate(slip.x * slip.t / 4, slip.y * slip.t / 4); drawStick(p); drawHandFx(p); if (dream || slip) ctx.restore(); });   // dream (M3-BOSS-03): he is not really there
+  players.forEach(p => { if (p.stocks <= 0) return; const dream = solo && dreams(solo.S, p.id); const slip = net.live ? net.glide[p.id] : null; if (dream || slip) ctx.save(); if (dream) ctx.globalAlpha = 0.6 + 0.35 * Math.sin(matchFrames * 0.13 + p.id * 2); if (slip) ctx.translate(slip.x * slip.t / 4, slip.y * slip.t / 4); drawStick(p); drawHandFx(p); if (p.pearls && !unseen(p)) drawPearls(ctx, p.x, p.y, p.pearls.n, matchFrames); if (dream || slip) ctx.restore(); });   // dream (M3-BOSS-03): he is not really there
   players.forEach(p => {
     if (p.diShowT > 0 && p.baseLaunch != null && p.launch != null) {
       const L = 140;
@@ -139,6 +139,7 @@ function render() {
   if (debugHitboxes) drawHurtboxes();
   if (!entrance && (!soloView() || solo.M.bubble)) drawOffscreen(cam); if (solo && solo.S.targets && matchState !== 'gameOver') drawTargetHints(cam);
 
+  if (snapDue) keepSnap(canvas, cam);
   if (photo.on && !photo.hud) return;   // M3-UI-13: only the picture
   // HUD in screen space (Smash-style: big % per player that reddens with damage, stock icons)
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);

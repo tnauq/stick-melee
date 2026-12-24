@@ -1473,7 +1473,7 @@ spec: Presentation-only smoothing: when a player's rendered position jumps by mo
 done when: render test: a forced rollback with a 40-unit correction draws intermediate positions; the sim hash is unchanged.
 
 ### M4-NET-14 Two games that drift apart are set right
-status: ASSIGNED [MANUAL] owner session 2026-12-24
+status: DONE 48e9a1e ([MANUAL] owner session 2026-12-24: sections 495 and 496)
 area: net   deps: M4-NET-01, M4-DET-07   size: M
 why: the owner's notes on rollback of 2026-12-24. Until then a checksum that differed ended the match without a result.
 spec: when the checksums of the two sides differ, the host sends its state after the last update that both have pressed for (in pieces, over the channel on which everything arrives), and both go on from there with a new count; the third time in one match it is stopped as before. The other side checks the state before it takes it. The host keeps the replay. Also: a sound or a flash that was started on a wrong guess and has not come again three updates later is cut off.
@@ -2049,7 +2049,7 @@ spec: CPU level ≥ 3 picks up items within 200 units, uses weapons, throws thro
 done when: tests per item category: CPU picks up and uses it in ≥ 60% of scripted spawns at level 9.
 
 ### M2-ITM-19 Fifteen more items
-status: ASSIGNED [MANUAL] owner session 2026-12-24
+status: DONE 48e9a1e ([MANUAL] owner session 2026-12-24: section 512)
 area: item   deps: M2-ITM-18   size: L
 why: owner decision 47.
 spec: hot potato, marker, rubber duck, camera, magnet, bottle rocket, chattering teeth, umbrella, megaphone, jack-in-the-box, bubble tea, pinata, traffic cone, trampoline, frying pan. What each does: README "Items"; how: `src/data/gadgets.js` (numbers), `src/sim/gadgets.js` (rules), `src/render/gadgets.js` (looks).
@@ -2805,14 +2805,14 @@ spec: Replace every transcendental function in the sim with deterministic versio
 done when: a test computes 100,000 hit vectors and compares them with a golden file generated once (`tests/det_golden.json`); browser-check runs the same 36,000-frame seeded match in Chromium, WebKit and Firefox (Playwright engines) and gets the same final hash.
 
 ### M4-DET-05 Determinism contract in DEV_RULES
-status: TODO (part a DONE e8a0dda: the rules in DEV_RULES.md, "The same match everywhere"; left: a grep in tools/check.sh)
+status: DONE 48e9a1e ([MANUAL] owner session 2026-12-24: tools/check.sh refuses dice, clocks and the browser's own sine in the simulation)
 area: docs   deps: M4-DET-01..04   size: S
 why: G6 must be enforceable: a single `Math.random` slipped into the sim breaks online play silently.
 spec: DEV_RULES section "Determinism" listing the banned calls in sim modules (Math.random, Date, performance.now, Math.sin/cos/tan/atan/atan2/pow/exp/log/hypot, `for...in` over objects whose key order could differ, `Set`/`Map` iteration where insertion order depends on timing, `sort` with a non-total comparator). `tools/check.sh` greps sim modules for them.
 done when: `check.sh` fails on a scratch commit adding `Math.random()` to a sim module.
 
 ### M4-DET-06 Determinism check in CI
-status: ASSIGNED [MANUAL] owner session 2026-12-24
+status: DONE 48e9a1e ([MANUAL] owner session 2026-12-24: tools/same-match.js, workflow same-match.yml; three matches of three minutes come out the same in Node, Chromium, Firefox and WebKit)
 area: test   deps: M4-DET-04   size: S
 spec: On every push: run 3 seeded matches (2P, 4P with items, a hazard stage) for 10,800 frames each in Node and in the Playwright browsers available, and compare final hashes against each other.
 done when: the check runs in the guard workflow and fails on a desync.
@@ -2872,7 +2872,7 @@ spec: Online: no pause (Start opens a "surrender?" prompt after holding 2 s), no
 done when: tests: the online rule set has pause off and assists off regardless of local settings.
 
 ### M4-NET-08 Stage striking
-status: ASSIGNED [MANUAL] owner session 2026-12-24
+status: DONE 48e9a1e ([MANUAL] owner session 2026-12-24: src/modes/series.js, section 511; two people, a tournament and online)
 area: net   deps: M4-NET-06, M2-STG-11   size: S
 why: Competitive online needs a fair stage choice: players alternately strike stages from the legal list until one remains (game 1), then the loser picks (later games) from stages not banned by the winner.
 spec: The standard Melee ruleset flow [verify current: strike 1-2-1 from 5 starters for game 1; winner bans 1 (or 2), loser picks]. Best-of-3 and best-of-5 sets online and locally.
