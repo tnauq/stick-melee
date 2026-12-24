@@ -2616,7 +2616,7 @@ done when: tests: only one context created in a full session; each bus's gain fo
 ## M3 art and effects
 
 ### M3-ART-01 Stage backgrounds
-status: TODO (part a DONE 7a10756: a 3D scene for every stage, src/render/scenes.js, section 379; low quality shows the flat stage; left: the time a frame takes (G7) measured on every stage)
+status: DONE c26532c (part a 7a10756; the time a frame takes on every stage: GDD.md, How fast it is)
 area: art   deps: M2 stages, M1-PERF-03   size: L
 why: Backgrounds are plain. Each stage needs a themed background drawn with lines and simple shapes (cached, parallax layers).
 spec: 2-3 parallax layers per stage (sky gradient, far shapes, near shapes), animated lightly (clouds, lights) as presentation. Low-quality mode = a flat colour.
@@ -2784,7 +2784,7 @@ spec: A small fast PRNG (e.g. xoshiro128** or a 32-bit splitmix/mulberry32) with
 done when: grep finds no `Math.random` in sim modules; two runs with the same seed and inputs give identical state hashes for 36,000 frames; changing the presentation RNG doesn't change the hash.
 
 ### M4-DET-02 Separate sim state from presentation state
-status: ASSIGNED c802c77 (verify run: part g DONE ae5e89f (REVIEW item 178, section 329 promoted); the snapshot itself is M4-DET-03) Earlier: ASSIGNED f740146 (spec run: part f DONE a90e169 (REVIEW item 174, section 315 promoted); part g = REVIEW item 178, Lucas) Earlier: ASSIGNED 11bb796 (spec run c7e0e2c: part f = REVIEW item 174 open; part g = Backlog 178 [READY]: mulberry32 keeps its state in r.s (section 329); the snapshot itself is M4-DET-03 (Next for Harper 2)) Earlier: ASSIGNED 11bb796 (verify run 11bb796: part e DONE cca0283 (REVIEW item 105, section 312 promoted); part f = REVIEW item 174, Benjamin, section 315) Earlier: ASSIGNED 4022b72 (spec run 4022b72: part b DONE 75b22b5 (item 102, section 309 promoted); part c = REVIEW item 103, part d = item 104 (presentation ages particles / effects / shake via emit('age'), section 311), part e = item 105 (screenFlash / impactT via emit('flash'), section 312), all Benjamin; part f = Backlog 174 [READY] (hudShake / hpShown / blood, section 315, with the guard: presentation on = off after a 3000-update fuzz, true already); part g = snapshot / restore (Next for Harper 2)) Earlier: ASSIGNED 63dcef5 (verify run 63dcef5: part a DONE 8c10f53 (section 308 promoted); part b = REVIEW item 102 (Benjamin, from Backlog 163, section 309)) Earlier: ASSIGNED a56f525 (verify run a56f525: part a = REVIEW item 100 (Benjamin, from Backlog 162, section 308)) Earlier: TODO (spec run b2f9833: part a = Backlog 162 [READY], section 308: the 6 sim writes of `shake` become emit('shake', n); part b = Backlog 163 [READY], section 309: the sim's ring / shock / koblast effects.push -> emit('fx'); part c = Backlog 164 [READY], section 310: the specials' effects; part d = stepping particles / effects / shake out of simStep into presentation (Next for Harper); then the world / snapshot split) Earlier: TODO
+status: DONE c26532c (parts a to g, sections 309 to 329; the snapshot: M4-DET-03)
 area: eng   deps: M0-SIM-01, M1-ENG-03, M4-DET-01   size: L
 why: Player objects mix sim fields (x, vx, hitstun) and presentation fields (trail, flash, hudShake, animT for drawing). Snapshots for rollback must copy only the sim state, and quickly.
 spec: `world` = all sim state (players' sim fields, projectiles, items, stage timers, rng, frame counter, match state). Presentation keeps its own state keyed by player slot. A documented list of sim fields per player. Presentation reads `world`, never writes it.
@@ -2879,13 +2879,13 @@ spec: The standard Melee ruleset flow [verify current: strike 1-2-1 from 5 start
 done when: tests: the strike order and the set logic for Bo3/Bo5.
 
 ### M4-NET-09 Spectating (stretch for 1.0)
-status: TODO
+status: DONE c26532c (sections 497, 517; the browser check watches a match from a third page)
 area: net   deps: M4-NET-03   size: M
 spec: A third peer can join a room as a spectator and receive both players' confirmed inputs (a delay of 60 frames), simulating locally. No effect on players' latency (the host relays inputs; players never wait for the spectator).
 done when: browser-check: a 3rd page spectates and ends with the same hash.
 
 ### M4-NET-10 Online on phones
-status: ASSIGNED [MANUAL] owner session 2026-12-23, fifth part (part a DONE e8a0dda: hall, lobby, ping and numbers on request, lost and gone; left: a QR code for the link, the performance numbers for the GDD)
+status: DONE c26532c (QR code: section 515; the numbers: GDD.md, How fast it is)
 area: net   deps: M4-NET-06   size: M
 why: Pillar 4. Phones on mobile data have higher, more variable latency. The rollback re-simulation cost must fit the floor device.
 spec: Perf test: 8 frames of rollback re-simulation (2 players) per rendered frame on the throttled reference stays under 8 ms. Phone UI for codes: a big code display, a paste button, QR code scanning via `BarcodeDetector` if supported (else manual).
@@ -2894,14 +2894,14 @@ done when: perf numbers in the GDD; browser-check of the online screens at phone
 ## M4 performance and quality gates
 
 ### M4-PERF-01 Full-load perf certification
-status: TODO
+status: DONE c26532c (tools/perf.js, GDD.md How fast it is; real phones are the owner's to try, the list is there)
 area: perf   deps: M3-ENG-01, M2-ITM-00, M3-ART-04   size: M
 why: Owner decision 13.
 spec: The perf harness runs the worst case (4 players, Very High items, the heaviest stage, all effects on) at high quality and at low quality on the throttled reference. High may exceed the budget; low must meet it. The owner checks on real devices once (a manual checklist in the GDD: Snapdragon 665-class Android Chrome, iPhone 11 Safari).
 done when: harness numbers in the GDD; the owner checklist recorded as done in CHANGELOG `[MANUAL]`.
 
 ### M4-PERF-02 Load time and size budget
-status: TODO
+status: DONE c26532c (tools/perf.js load: 0.84 MB, the title after 0.7 s)
 area: perf   deps: M2-ENG-01   size: S
 spec: First load < 1 MB transferred (no assets, so this should be easy), time to title < 2 s on a throttled "Fast 3G" profile in Playwright.
 done when: browser-check measures both.

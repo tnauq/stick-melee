@@ -1,3 +1,7 @@
+function startCup() {   // (exact name) the draw
+  cup = newCup({ who: cupSet.who.slice(0, cupSet.n).map(w => Object.assign({}, w)), kind: cupSet.kind, best: cupSet.best, seeds: drawn(Array.from({ length: cupSet.n }, (_, i) => i)) }); cup.rules = cupSet.rules; cup.struck = !!cupSet.struck; cupSet.pick = null; saveCup();
+}
+function cupNext() { const L = cupReady(cup); return L.find(m => m.id === cupSet.pick) || L[0] || null; }   // (exact name) the match the big button starts
 function playCup(id, sim, all) {   // (exact name) one game of match id; sim = behind the screen, all = then the next one between CPUs
   const m = cup.matches[id], R = RULES_OF_CUP[cup.rules](), L = randomStages(settings, openStages(), cup.rules === 'competitive'), struck = !sim && cup.struck && m.p.some(e => !cup.who[e].cpu);
   if (struck) { if (!m.set) m.set = newSeries({ best: cup.best, first: Math.floor(Math.random() * 2), stages: openStages(), fixed: true }); if (seriesTurn(m.set)) { showSeries({ how: 'cup', S: m.set, id }); return; } }   // M4-NET-08: people strike the stages themselves

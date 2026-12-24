@@ -512,6 +512,7 @@ import { WAIT_SAY, WAIT_END, WAIT_AWAY, onlineRules, cleanPick, cleanMatch, rule
 import { RELAYS, STUNS } from './src/data/relays.js';
 import { NET_ROWS, onlineHtml, onlineItems, lobbyHtml, lobbyItems } from './src/ui/online.js';
 import { qrCode } from './src/ui/qr.js';
+import { toText64, fromText64 } from './src/net/seal.js';
 import { LETTERS, lettersHtml, letterItems, letterOf, wordHtml } from './src/ui/letters.js';
 import { replaysHtml, cinemaHtml, CINEMA_ITEMS, replayItems, REPLAY_ROWS, SIM_SETTINGS, PLAY_SPEEDS, replayClock, replayList, replayWho, replayDay, overflowing, replayFile, readReplay, vault } from './src/ui/replays.js';
 import { CUP_MIN, CUP_MAX, CUP_BEST, CUP_KINDS, CUP_NAMES, newCup, cupGame, cupReady, cupOver, cleanCup } from './src/modes/bracket.js';
