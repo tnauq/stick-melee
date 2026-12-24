@@ -15,11 +15,11 @@ export const RULE_STEPS = {
   ledges: [0, 30, 45, 60, 90, 120], sd: [1, 2], wobble: [true, false], damage: [0.5, 0.75, 1, 1.25, 1.5, 2], launch: [0.5, 0.75, 1, 1.25, 1.5, 2], handicap: ['off', 'on', 'auto'], pause: [true, false], special: ['', ...Object.keys(SPECIAL_MODES)], hazards: [false, true], teams: [false, true], ff: [false, true],
 };
 export const RULE_PRESETS = {   // owner decision 15
-  standard: { name: 'Standard', set: {} },
-  competitive: { name: 'Competitive', legal: true, set: { stocks: 4, time: 8, sudden: false, ledges: 60, wobble: false, pause: false, ff: true } },
+  standard: { name: 'Standard', set: { hazards: true } },
+  competitive: { name: 'Competitive', legal: true, set: { stocks: 4, time: 8, sudden: false, ledges: 60, wobble: false, pause: false, ff: true, hazards: false } },
   casual: { name: 'Casual', set: { stocks: 3, time: 0, items: 'medium', hazards: true } },
-  timed: { name: '2-minute', set: { mode: 'time', time: 2, items: 'medium' } },
-  stamina: { name: 'Stamina', set: { mode: 'stamina', stocks: 1, hp: 150 } },
+  timed: { name: '2-minute', set: { mode: 'time', time: 2, items: 'medium', hazards: true } },
+  stamina: { name: 'Stamina', set: { mode: 'stamina', stocks: 1, hp: 150, hazards: true } },
 };
 export const RULE_SETS_MAX = 5;   // sets of the player's own
 const between = (v, lo, hi, d) => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : d);
@@ -39,7 +39,7 @@ export const HANDICAP_STEP = 0.07;   // M3-RULE-07: Melee's handicap changes the
 export function handicapFactor(a, v) { return (1 + (a - 5) * HANDICAP_STEP) / (1 + (v - 5) * HANDICAP_STEP); }   // attacker's and victim's handicap -> factor on the knockback
 export function presetRules(key) { return Object.assign({}, RULES, (RULE_PRESETS[key] || RULE_PRESETS.standard).set); }
 export function sameRules(a, b) { return Object.keys(RULES).every(k => k === 'teams' || k === 'ff' || a[k] === b[k]); }   // teams are switched on beside the set, not in it
-export function presetOf(r) { return Object.keys(RULE_PRESETS).find(k => sameRules(presetRules(k), r)) || null; }   // null = a set of one's own
+export function presetOf(r) { return Object.keys(RULE_PRESETS).find(k => sameRules(Object.assign(presetRules(k), RULE_PRESETS[k].legal ? {} : { hazards: r.hazards }), r)) || null; }   // null = a set of one's own; whether the stage joins in is asked on the stage screen and changes no name, only Competitive insists on it
 export function points(p, r) { const q = p.stats || { kos: 0, falls: 0, sds: 0 }; return q.kos - q.falls - q.sds * r.sd; }   // time mode
 // The sides of a match, best first: [{ side, ids, key }]; equal keys = a tie. sideOf(p) = the side a player is on.
 export function standings(players, sideOf, r) {

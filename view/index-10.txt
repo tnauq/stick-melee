@@ -108,7 +108,7 @@ function sanitizeSettings(raw) {
   if (typeof raw.chargeToggle === 'boolean') out.chargeToggle = raw.chargeToggle;   // M3-A11Y-04c (default absent = off)
   if (typeof raw.autoLCancel === 'boolean') out.autoLCancel = raw.autoLCancel;   // M3-A11Y-04b (default absent = off)
   if (typeof raw.shieldToggle === 'boolean') out.shieldToggle = raw.shieldToggle;   // M3-A11Y-04a (default absent = off)
-  if (typeof raw.hazards === 'boolean') out.hazards = raw.hazards;   // M2-STG-03b (default absent = off)
+  if (typeof raw.hazards === 'boolean') out.hazards = raw.hazards;   // M2-STG-03b (absent = off; the first start switches them on, see the loading below)
   if (Object.prototype.hasOwnProperty.call(ITEM_FREQ, raw.items)) out.items = raw.items;   // M2-ITM-00a (default absent = off)
   out.vol = {}; for (const k of ['master', 'music', 'sfx', 'voice']) { const v = raw.vol && raw.vol[k]; out.vol[k] = typeof v === 'number' && Number.isFinite(v) ? Math.max(0, Math.min(100, Math.round(v))) : 100; }   // M3-AUD-04a: percent per bus
   if (typeof raw.reduceFlash === 'boolean') out.reduceFlash = raw.reduceFlash;
@@ -137,12 +137,12 @@ function sanitizeSettings(raw) {
   if (typeof raw.touchDeadzone === 'number' && raw.touchDeadzone >= 0 && raw.touchDeadzone <= 0.4) out.touchDeadzone = raw.touchDeadzone;
   if (typeof raw.padDeadzone === 'number' && raw.padDeadzone >= 0.05 && raw.padDeadzone <= 0.4) out.padDeadzone = Math.round(raw.padDeadzone * 100) / 100;   // M3-UI-08b (exact name; absent = STICK.deadzone)
   for (const n of [1, 2, 3, 4]) if (cleanTag(raw['tag' + n])) out['tag' + n] = raw['tag' + n]; if (raw.plain && typeof raw.plain === 'object') out.plain = ownPart(sanitizeSettings(Object.assign({}, raw.plain, { plain: null })));   // M3-UI-10: who plays in each slot; the first person's usual controls while a tag is on
-  out.settingsVersion = 1;
+  out.settingsVersion = 2;   // 2 (1.0.2): the stage joins in from the start; whoever comes with older settings gets that once
   return out;
 }
 try {
   const parsed = JSON.parse(localStorage.getItem(SAVE_KEYS.settings) || localStorage.getItem('stickMeleeSettings') || '{}');   // M3-SAVE-01a: the old key is read when the new one is missing; the next save migrates it
-  Object.assign(settings, sanitizeSettings(parsed));
+  Object.assign(settings, sanitizeSettings(parsed)); if (!(parsed.settingsVersion > 1)) settings.hazards = true;
 } catch (e) {
   Object.assign(settings, sanitizeSettings({}));
 }
