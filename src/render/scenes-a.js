@@ -3,7 +3,7 @@ import { SC, scPeaks, scTree, scFan, scSpan, scUnitBar, scHash, scCity, scCloudS
 import { tideAt } from '../sim/living.js';
 import { STAGES } from '../data/stages.js';
 // The scenes of the new stages, first part (ROADMAP M2-STG-14): Window Cleaners, Halfpipe, Belt Sushi, Aurora, High Tide, Bone Hall. What a scene is: src/render/scenes.js.
-const BONE = '#e9dcc0', BONE2 = '#cdbb98', STEEL = '#aab4d0', bird = b => { for (const s of [-1, 1]) b.quad([0, 0, 0], [s * 15, 5, 3], [s * 22, 1, 0], [s * 4, -2, -3], '#f4f6ff'); };
+const BONE = '#e9dcc0', BONE2 = '#cdbb98', bird = b => { for (const s of [-1, 1]) b.quad([0, 0, 0], [s * 15, 5, 3], [s * 22, 1, 0], [s * 4, -2, -3], '#f4f6ff'); };
 const flock = (n, x0, len, y, z, v, seed) => ({ build: bird, at: t => Array.from({ length: n }, (_, i) => { const k = (t * v + scHash(i + seed) * 0.3) % 1; return matPlace(x0 + k * len + scHash(i + seed + 9) * 200, y + scHash(i + seed + 4) * 120 + Math.sin(k * 9 + i) * 24, z, { s: [1.2, 0.6 + Math.sin(t * 9 + i * 1.7), 1.2] }); }) });
 
 export const SCENES_A = {
