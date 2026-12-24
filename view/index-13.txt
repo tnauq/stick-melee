@@ -96,6 +96,12 @@ function stepPillars() {   // M2-STG-09 (exact name): attacks wear the two pilla
       p.hitLog = Object.assign(p.hitLog || {}, { [key]: true }); s.hp -= S.ahs[n].dmg; emit('fx', 'clank', B.x + B.w / 2, S.list[n].y); emit('sfx', 'block'); if (s.hp > 0) return;
       s.gone = matchFrames + P.back; s.y = 1e5; players.forEach(q => { if (q.onPlat === 1 + P.plat) q.onPlat = -1; }); for (const k of [0.2, 0.5, 0.8]) emit('fx', 'boom', B.x + B.w / 2, B.y + B.h * k, { dur: 22, color: '#ffb35c', r: 46 }); emit('shake', 10); emit('sfx', 'boom'); }); });
 }
+function capsOn() { return currentStage === 'forest' && (solo ? !!solo.M.hazards : settings.hazards === true); }
+function stepCaps() {   // M2-STG-12 (exact name): the mushroom cap that has swallowed a spring throws up whoever is on it, unhurt and with every jump back
+  const C = STAGES.forest.caps, q = capsOn() ? capsAt(matchFrames, C) : null; if (!q) return; const s = platforms[1 + q.i]; if (q.t === -C.warn) emit('sfx', 'twinkle'); if (q.t < 0) return;
+  players.forEach(p => { if (p.stocks <= 0 || !p.onGround || p.onPlat !== 1 + q.i || p.hitstop > 0 || (p.action && /grabbed|respawn/.test(p.action.type))) return; if (p.attackFrame > 0) endAttack(p); p.action = null; endShield(p); p.jumpsquat = 0;
+    p.onGround = false; p.y -= 3; p.vy = -C.up; p.jumps = p.s.airJumps; p.fastFalling = false; emit('fx', 'ring', p.x, s.y, { dur: 18, color: '#ffdd40', r: 70 }); emit('sfx', 'boing'); });
+}
 function leakEvery() { const L = (STAGES[currentStage] || {}).leaks; return !L ? 0 : solo ? solo.M.leaks || 0 : settings.hazards === true ? L.every : 0; }   // (exact name) M3-BOSS-02: the updates of one round of the Mainframe's hazards, 0 = off
 function leakHits() {   // M3-BOSS-02 (exact name): coolant from a burst pipe, the pool it leaves, a cut cable that goes live, and a pool under current; nobody gets the credit, and a burn waits 40 updates for the next one
   const every = leakEvery(); if (!every) return; const L = STAGES.mainframe.leaks, Q = leaksAt(matchFrames, L, every), m = platforms[0], P = Q.pour, W = Q.wire, pool = Q.pool, y = m.y;
@@ -418,9 +424,10 @@ function simStep() {
   projectileClanks();   // M2-ENG-03c: projectile vs projectile first
   projectileClashes();   // M2-ENG-03f: projectile vs melee hitboxes, after projectile vs projectile
   projectileHits();   // M2-ENG-03b: after the players' hits are queued, before they are applied
+  stepSpores();   // M2-FTR-SHROOM
   thrownHits();   // M3-ENG-07
   hazardHits();   // M2-STG-06b: stage hazards, queued with the other hits
-  lavaHits(); leakHits();
+  lavaHits(); leakHits(); stepCaps();
   for (const e of hitEvents.splice(0)) { applyHit(e.attacker, e.victim, ...e.rest); const o = e.rest[4], B = o && o.move && e.attacker.attackType === o.move && specialOf(e.attacker); if (B && B.onHit) B.onHit(e.attacker, e.victim, atkData(e.attacker), simApi); }   // M1-ATK-10: every hit of this update lands, whatever the slot order
   if (currentStage === 'lavatemple') players.forEach(p => { if (p.lavaT === matchFrames + STAGES.lavatemple.lava.again && p.hitstun > 18) { p.hitstun = 18; p.jumps = Math.max(p.jumps, Math.min(1, p.s.airJumps)); } });   // M2-STG-09: thrown out of the lava one can act again near the top, with a jump left
   if (rules.mode === 'stamina' && gameMode === 'versus' && matchState === 'playing') staminaOut();

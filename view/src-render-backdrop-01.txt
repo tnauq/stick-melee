@@ -48,13 +48,16 @@ void main() {
 const BD_MESH_VS = `#version 300 es
 precision highp float; precision highp int;
 layout(location = 0) in vec3 aP; layout(location = 1) in vec3 aN; layout(location = 2) in vec3 aC; layout(location = 3) in vec3 aA;
-uniform mat4 uVP, uM; uniform float uTime, uWind, uExcite, uMirror, uMirrorOn; out vec3 vW, vN, vC; out vec2 vA;
+uniform mat4 uVP, uM; uniform float uTime, uWind, uExcite, uMirror, uMirrorOn, uHue; out vec3 vW, vN, vC; out vec2 vA;
+const vec3 POSTER[6] = vec3[6](vec3(1., .044, .377), vec3(1., .26, .01), vec3(1., .727, .051), vec3(.017, .677, .52), vec3(.063, .157, 1.), vec3(.305, .047, .886));   // Secret Forest
+vec3 poster(float t) { t = fract(t) * 6.; int i = int(t); return mix(POSTER[i], POSTER[(i + 1) % 6], fract(t)); }
 void main() {
   vec4 w = uM * vec4(aP, 1.); int k = int(aA.y + .5);
   if (k == 1) { float s = uTime * (1.6 + abs(uWind) * 2.4); w.z += sin(s * 1.7 + w.x * .035 + w.y * .05) * aA.z; w.x += (sin(s + w.y * .03 + w.z * .01) * .45 + uWind * 1.1) * aA.z; }
   if (k == 2) { float f = fract(aA.z * 7.31); w.y += max(0., sin(uTime * (3. + f * 3.) + aA.z * 6.283)) * (1.5 + uExcite * 26.); }
   if (k == 4) w.y += sin(w.x * .004 + uTime * .12) * 26. + sin(w.z * .006 - uTime * .1 + w.x * .002) * 22.;
   vW = w.xyz; vN = mat3(uM) * aN; vC = aC; vA = vec2(aA.x, aA.y);
+  if (k == 9) vC *= poster(uHue * .035 + aA.z);   // uHue = the time, or nothing when the screen is to be calm
   if (k == 5) vA.x *= .78 + .22 * sin(uTime * 7. + aA.z * 50.) * sin(uTime * 3.1 + aA.z * 20.);
   if (uMirrorOn > .5) { w.y = 2. * uMirror - w.y; w.x += sin(w.y * .06 + uTime * 1.8) * 2.2; }
   gl_Position = uVP * w;
@@ -204,7 +207,7 @@ export function createBackdrop(cv) {
   }
   const I = matIdentity(), v3 = (u, a) => gl.uniform3f(u, a[0], a[1], a[2]);
 
-  // f: { key, w (main stage width), cssW, cssH, scale (canvas pixels per CSS pixel), view { x, y, h }, time, wind, excite, form, platforms, lights, figures, ball, shadows, pulse, formLift, formK, spin, board { key, canvas }, props, mf, hazards, warn, gust, look ('clean' | 'anime' | 'vhs'), focus { x, y in 0..1 }, lines, punch, impact }
+  // f: { key, w (main stage width), cssW, cssH, scale (canvas pixels per CSS pixel), view { x, y, h }, time, wind, excite, form, platforms, lights, figures, ball, shadows, pulse, formLift, formK, spin, board { key, canvas }, props, mf, hazards, warn, gust, look ('clean' | 'anime' | 'vhs'), focus { x, y in 0..1 }, lines, punch, impact, calm (colours that wander stand still) }
   function draw(f) {
     if (lost || gl.isContextLost()) return false;
     const W = Math.max(1, Math.round(f.cssW * f.scale)), H = Math.max(1, Math.round(f.cssH * f.scale)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
@@ -217,7 +220,7 @@ export function createBackdrop(cv) {
     for (const q of f.props || []) { const fn = ITEM_MODELS[q.type]; if (!fn) continue; const m = propVao[q.type] || (propVao[q.type] = meshVao(77, fn)); list.push({ m, M: matMul(matPlace(q.x - BD_CENTRE, BD_GROUND - q.y + (q.dy || 0), q.z || 0, { rz: q.rz, s: q.s }), matPlace(0, 0, 0, { rx: q.rx, ry: q.ry })) }); }
     const drawAll = (U, all = list) => { for (const d of all) { if (!d.m) continue; gl.uniformMatrix4fv(U.uM, false, d.M); gl.bindVertexArray(d.m.v); gl.drawArrays(gl.TRIANGLES, 0, d.m.n); } };
     const P = hdr ? targets(W, H) : null, useHdr = hdr && P.ok, dl = L.disc3 || L.sun, dn = Math.hypot(...dl), disc = dl.map(v => v / dn);
-    const shared = U => { gl.uniform1f(U.uDirect, useHdr ? 0 : 1); if (U.uDiscDir) v3(U.uDiscDir, disc); gl.uniform1f(U.uTime, f.time); gl.uniform1f(U.uExposure, L.exposure || 1); gl.uniform2f(U.uRes, W, H); v3(U.uZenith, L.zenith); v3(U.uMid, L.mid); v3(U.uHorizon, L.horizon); v3(U.uBelow, L.below); v3(U.uSunDir, sun); v3(U.uSunCol, L.sunCol);
+    const shared = U => { gl.uniform1f(U.uDirect, useHdr ? 0 : 1); if (U.uDiscDir) v3(U.uDiscDir, disc); gl.uniform1f(U.uTime, f.time); if (U.uHue) gl.uniform1f(U.uHue, f.calm ? 0 : f.time); gl.uniform1f(U.uExposure, L.exposure || 1); gl.uniform2f(U.uRes, W, H); v3(U.uZenith, L.zenith); v3(U.uMid, L.mid); v3(U.uHorizon, L.horizon); v3(U.uBelow, L.below); v3(U.uSunDir, sun); v3(U.uSunCol, L.sunCol);
       gl.uniform4f(U.uSky, L.disc || 2, L.stars || 0, L.clouds || 0, L.discGain || 1); if (U.uNebula) v3(U.uNebula, L.nebula || [0, 0, 0]); if (U.uAurora) { v3(U.uAurora, L.aurora || [0, 0, 0]); gl.uniform1f(U.uBands, L.bands || 0); } };
     gl.disable(gl.BLEND); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.CULL_FACE);
 

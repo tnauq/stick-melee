@@ -34,6 +34,7 @@ export const ENDINGS = {
   hook: 'Hook let his chain down into the shaft. It went on for a long time. He took a breath, and followed it.',
   shade: 'When the lights came back there was only a hat on the floor. It fits everybody, and nobody has asked for it.',
   lancer: 'Where the machine had stood, Lancer planted his pole. It makes a fine flagstaff.',
+  shroom: 'Shroom has not noticed that it is over. Something green is growing out of the keyboard.',
   echo: 'Traced, copied, crossed out. And then, at last, a line that nobody had drawn before.',
 };
 export function endingOf(f) { return ENDINGS[f] || 'The screen is dark. From here on everybody plays for themselves.'; }

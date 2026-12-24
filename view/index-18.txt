@@ -243,7 +243,7 @@ let advPlus = false, advAt = 'a1', advLook = 0;   // (exact names) which round i
 const advDone = () => (advPlus ? saveData.advp : saveData.adv), plusOpen = () => !!(saveData.adv[ADV_LAST] || saveData.openAll);   // (exact names)
 function goAdv() { startMatch({ mode: 'adventure', f: settings.p1, adv: { id: advAt, plus: advPlus } }); }   // (exact name)
 function toMap() {   // (exact name) back on the map after a win: on to the next place that is open and not won yet
-  const D = advDone(), L = advMap(advPlus).filter(q => advOpen(q, D, advPlus) && !D[q.id]), q = L.find(k => (k.from || []).includes(advAt)) || L[0]; if (q) { advAt = q.id; advLook = advPage(q); } openMenu(); openScreen('adv');
+  const D = advDone(), L = advMap(advPlus, D).filter(q => advOpen(q, D, advPlus) && !D[q.id]), q = L.find(k => (k.from || []).includes(advAt)) || L[0]; if (q) { advAt = q.id; advLook = advPage(q); } openMenu(); openScreen('adv');
 }
 function showAdv() {   // (exact name) the end of a fight on the map: the stars of this try, what is new
   const { id, plus } = solo.adv, q = advPlace(id), S = solo.S, D = S.done, me = players[0], st = me.stats, sum = p => p.stats.kos - p.stats.falls - p.stats.sds, W = { won: !D.lost && D.score !== null, falls: st.falls + st.sds, s: matchFrames / 60, taken: st.taken, ahead: q.goal === 'points' ? sum(me) - Math.max(...players.slice(1).map(sum)) : 0 };

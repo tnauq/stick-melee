@@ -17,6 +17,7 @@ export const VOICES = {
   twins: { jump: [466, 700], wave: 'triangle', land: 560, yell: 780, swing: 2700, hit: 'blade' },
   slick: { jump: [246, 494], wave: 'triangle', land: 250, yell: 392, swing: 1900, hit: 'snap' },
   glitch: { jump: [740, 1480], wave: 'square', land: 880, yell: 1320, swing: 3400, hit: 'zap' },
+  shroom: { jump: [349, 233], wave: 'sine', land: 392, yell: 311, swing: 1100, hit: 'soft' },
   echo: { jump: [262, 392], wave: 'sine', land: 310, yell: 430, swing: 1250, hit: 'punch' },
 };
 export function voiceOf(f) { return VOICES[f] || VOICES.stick; }

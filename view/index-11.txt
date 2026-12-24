@@ -18,8 +18,8 @@ const AUDIO = (() => {
   return { ctx, buses };
 })();   // M3-AUD-04a: one AudioContext (iOS), buses master <- music / sfx / voice (voice: announcer, M3-AUD-03)
 function musicHeat(calm) {   // (exact name) M3-AUD-05: 2 = the end is near (somebody's last stock, the last 30 s, sudden death, the boss at half his health); 0 = nobody has hit anybody for 8 s (calm = updates since); 1 = a fight
-  if (matchState !== 'playing' || gameMode === 'training' || countdown > 0 || entrance) return 1; const B = solo && solo.S && solo.S.boss, live = players.filter(p => p.stocks > 0 && !slotOf(p).idle && !slotOf(p).wire);
-  if (B ? B.hp <= B.max / 2 : suddenDeathOn || (rules.time > 0 && rules.time * 3600 - matchFrames <= 1800) || (rules.stocks > 1 && live.some(p => p.stocks === 1))) return 2; return calm > 480 ? 0 : 1;
+  if (matchState !== 'playing' || gameMode === 'training' || countdown > 0 || entrance) return 1; const B = solo && solo.S && (solo.S.boss || solo.S.wood), live = players.filter(p => p.stocks > 0 && !slotOf(p).idle && !slotOf(p).wire);
+  if (B ? (B.part ? B.part === 'three' : B.hp <= B.max / 2) : suddenDeathOn || (rules.time > 0 && rules.time * 3600 - matchFrames <= 1800) || (rules.stocks > 1 && live.some(p => p.stocks === 1))) return 2; return calm > 480 ? 0 : 1;
 }
 const MUSIC = (() => {
   let ac = null, out = null, song = null, step = 0, nextT = 0, duckT = 0, tune = null, hiss = null, disc = null, discOut = null, want = null, asked = 0, ticked = 0, calm = 0;   // disc = recorded music (src/audio/disc.js), want = whose, asked = since when (s), calm = updates since the last hit   // tune = a track of src/data/tracks.js (M3-AUD-02), song = a 16-step loop (the title's)
@@ -130,6 +130,7 @@ const SFX = (() => {
     menu: () => tone(740, 0.05, 'square', 0.05),
     key: (k = 1) => { tone(620 * k, 0.03, 'square', 0.045); noise(0.02, 0.05, 3000); },   // M3-BOSS-02: a key is pressed; steam from a pipe
     hiss: () => noise(0.6, 0.12, 3400, 0.7),
+    boing: () => { tone(150, 0.3, 'sine', 0.14, 560); tone(76, 0.18, 'triangle', 0.12, 260); }, puff: () => noise(0.45, 0.13, 760, 0.5), wow: () => { tone(494, 0.8, 'sine', 0.06, 247); tone(330, 0.8, 'triangle', 0.05, 660, 0.05); },   // M2-STG-12 / M2-FTR-SHROOM: a spring, a cloud of spores, left becomes right
     count: (go) => { tone(go ? 880 : 440, go ? 0.35 : 0.15, 'square', 0.08); say(go ? 'Go!' : String(Math.round(countdown / 60))); },
   };
 })();
@@ -195,7 +196,7 @@ function respawn(p) {
   p.hitstun = 0;
   p.tumble = false;
   p.fastFalling = false;
-  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null; p.airOnce = false; p.stored = null;
+  p.helpless = false; endAttack(p); p.jumps = 1 + p.s.airJumps; p.pending = null; p.airOnce = false; p.stored = null; p.trip = 0; p.dose = 0;
   p.action = null; endLedge(p); p.intangible = 0; p.invincible = RESPAWN_INVINCIBLE; p.shieldHP = SHIELD_MAX; p.kbVx = 0; p.kbVy = 0;
   if (p.grabInfo) releaseGrab(p, false);
   startAction(p, 'respawn'); specialStart(p);

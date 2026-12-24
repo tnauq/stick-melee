@@ -9,14 +9,15 @@ import { drawKasa, drawKasaHead } from './shade.js';
 import { drawDive, drawDiveHead } from './hook.js';
 import { drawChest, drawChestHead } from './mimic.js';
 import { drawPaper, drawPaperHead } from './twins.js';
+import { drawShroom, drawShroomHead } from './shroom.js';
 import { fiSil, fiLimb, fiPoly, fiInked, fiPart, fiEyes, fiMouth } from './ink.js';
-export const INK = '#0b0e22', CLOTH = { band: '#fff3d6', bandShade: '#d9b88c', scarf: '#ffd23f', scarfShade: '#d08a1e', steel: '#c9d2e8', steelShade: '#77809f', volt: '#f6ff7a', voltShade: '#a9b51f', cape: '#7a4de0', capeShade: '#4a2a9c', gold: '#ffcf5a', goldShade: '#b97f1e', hide: '#9a6238', hideShade: '#5f3a1f', horn: '#f6ead0', hornShade: '#bfa374', coat: '#f1f4ff', coatShade: '#a7b1d6', cap: '#ff7a45', capShade: '#b8431f', plume: '#35d07f', plumeShade: '#168049', moss: '#86dd52', mossShade: '#3f8f33', straw: '#f0cf78', strawShade: '#b5852f', strawDeep: '#6e4a18', brass: '#f0b64c', brassShade: '#a86c20', lock: '#ffd35c', lockShade: '#b5791c', twin: '#fff1c4', twinShade: '#d6bf86' };
-const LOOKS = { pixel: [drawPixel, drawPixelHead], rock: [drawRock, drawRockHead], kasa: [drawKasa, drawKasaHead], dive: [drawDive, drawDiveHead], chest: [drawChest, drawChestHead], paper: [drawPaper, drawPaperHead] };   // looks drawn in files of their own: the whole figure, the head
+export const INK = '#0b0e22', CLOTH = { band: '#fff3d6', bandShade: '#d9b88c', scarf: '#ffd23f', scarfShade: '#d08a1e', steel: '#c9d2e8', steelShade: '#77809f', volt: '#f6ff7a', voltShade: '#a9b51f', cape: '#7a4de0', capeShade: '#4a2a9c', gold: '#ffcf5a', goldShade: '#b97f1e', hide: '#9a6238', hideShade: '#5f3a1f', horn: '#f6ead0', hornShade: '#bfa374', coat: '#f1f4ff', coatShade: '#a7b1d6', cap: '#ff7a45', capShade: '#b8431f', plume: '#35d07f', plumeShade: '#168049', moss: '#86dd52', mossShade: '#3f8f33', straw: '#f0cf78', strawShade: '#b5852f', strawDeep: '#6e4a18', brass: '#f0b64c', brassShade: '#a86c20', lock: '#ffd35c', lockShade: '#b5791c', twin: '#fff1c4', twinShade: '#d6bf86', shroom: '#d04fe8', shroomSpot: '#fff6d2', shroomGill: '#ffb7dc', shroomCream: '#fff1d2', shroomCreamShade: '#d9bd94' };
+const LOOKS = { pixel: [drawPixel, drawPixelHead], rock: [drawRock, drawRockHead], kasa: [drawKasa, drawKasaHead], dive: [drawDive, drawDiveHead], chest: [drawChest, drawChestHead], paper: [drawPaper, drawPaperHead], shroom: [drawShroom, drawShroomHead] };   // looks drawn in files of their own: the whole figure, the head
 // Accessory colours: CLOTH, or an alternate outfit's one colour on whatever the look wears (band, scarf, cape, steel ...).
 const mix = (hex, f) => '#' + [1, 3, 5].map(i => Math.round(Math.min(255, parseInt(hex.slice(i, i + 2), 16) * f)).toString(16).padStart(2, '0')).join(''), outfits = {};
 export function clothOf(c) {
   if (!c) return CLOTH; if (outfits[c]) return outfits[c]; const d = mix(c, 0.66), o = outfits[c] = Object.assign({}, CLOTH);
-  for (const k of ['band', 'scarf', 'steel', 'volt', 'cape', 'hide', 'coat', 'cap', 'plume', 'moss', 'straw', 'brass', 'lock', 'twin']) { o[k] = c; o[k + 'Shade'] = d; } o.strawDeep = mix(c, 0.4); return o;
+  for (const k of ['band', 'scarf', 'steel', 'volt', 'cape', 'hide', 'coat', 'cap', 'plume', 'moss', 'straw', 'brass', 'lock', 'twin']) { o[k] = c; o[k + 'Shade'] = d; } o.strawDeep = mix(c, 0.4); o.shroom = c; return o;
 }
 const FI = {
   round:  { arm: [5.4, 4.4, 5], leg: [7, 5.4, 5], chest: 7.2, waist: 4.4, fist: 5, foot: 9.5 },

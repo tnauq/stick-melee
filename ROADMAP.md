@@ -1752,14 +1752,14 @@ spec: `extends: 'stick'` with: stronger smashes (+15% kbg), stronger fair and ba
 done when: the general list plus: the move data differs from Stick only in the listed fields (a diff test against Stick's golden rows).
 
 ### M2-FTR-SHROOM Shroom (secret: the boss of the Secret Forest)
-status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+status: DONE 75b4b8a (section 486)
 area: fighter   deps: M2-ENG-02, M2-ENG-05   size: L
 why: Owner decision 44.
 spec: A mushroom on two legs, psychedelic in everything he does. Down special: a cloud of spores that hangs in the air and does something strange to whoever stands in it. A kit of his own otherwise, no other fighter's moves. Closed and on no list until he has been beaten at the end of Adventure+.
 done when: the tests every fighter has (kit, numbers, course cleared, 36 of 36 recoveries), and a line in the balance tables.
 
 ### M2-CPU-SHROOM His CPU
-status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+status: DONE 75b4b8a (section 486)
 area: cpu   deps: M2-FTR-SHROOM   size: S
 spec: Uses the cloud where it helps him, follows up on whoever comes out of it, gets back to the stage.
 done when: level 9 wins between 25 and 75 % against the roster and gets back from 36 of 36 places.
@@ -1888,7 +1888,7 @@ spec: 5 island configurations in a fixed order, each scrolling in, staying 20 s,
 done when: the general list plus: configurations change on a frame-pure schedule; spawn points always land on an island.
 
 ### M2-STG-12 Secret Forest
-status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+status: DONE 75b4b8a (section 487)
 area: stage   deps: M2-STG-01, M2-ENG-08   size: L
 why: Owner decision 44.
 spec: A clearing at night in a forest of giant glowing mushrooms, won by beating Shroom at the end of Adventure+ and closed until then. Caps of mushrooms as platforms; with hazards on, some of them throw up whoever lands on them. Everything breathes and changes its colours slowly; nothing flashes (at most one change of brightness in a second), and with reduced flashes the colours stand still.
@@ -2359,7 +2359,7 @@ spec: A head as large as the pencil was, health instead of a percentage, nothing
 done when: the tests of M3-BOSS-01 hold for him (warnings, every attack avoidable, a scripted attacker wins); the cutscene can be skipped, never moves the match clock and a replay or a snapshot plays through it exactly; the hazards warn for at least 30 updates and leave standing room at all times.
 
 ### M3-BOSS-03 The secret boss: Shroom
-status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+status: DONE 75b4b8a (section 488)
 area: mode   deps: M2-FTR-SHROOM, M2-STG-12, M5-MODE-02   size: L
 why: Owner decision 44.
 spec: The last place of Adventure+, behind Glitch, unseen until Glitch is beaten there. Not a match like the others: Shroom as a boss with more than a fighter's means. Winning opens Secret Forest and Shroom.
@@ -3196,7 +3196,7 @@ spec: `tools/music/` renders a score into parts (intro, groove, break ...), mast
 done when: tests: parts follow each other on the beat, the end of a match pulls the climax in, a missing file falls back to the old track; the first load of the page is not larger.
 
 ### M3-AUD-07 Music of its own for every stage
-status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (Claude builds it; not for the lanes, not for drafts)
+status: ASSIGNED [MANUAL] owner session 2026-12-23, third part (listening works, branch listen/tracks; CPU's track mixed again 75b4b8a; left: Secret Forest and the other stages; not for the lanes, not for drafts)
 area: audio   deps: M3-AUD-06   size: XL
 why: Owner decision 45.
 spec: One piece per stage, in a style that fits its theme, no two in the same style. Each is played to a model that can listen (a GitHub workflow on a side branch with the owner's key), corrected by what it says and by measurements (tempo, loudness, balance), and shown to the owner.

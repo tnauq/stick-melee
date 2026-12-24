@@ -6,7 +6,7 @@ export const CREW = [   // [fighter, move, update of the move, x, y, size, depth
   ['puff', 'fair', 12, -0.46, -0.25, 0.44, 0.1, -10], ['hook', 'fair', 19, -0.95, -0.1, 0.46, 0.15, 4], ['twins', 'fair', 16, -1.22, 0.06, 0.46, 0.2, 0], ['shade', 'nair', 14, -0.71, -0.21, 0.46, 0.2, 6],
   ['slick', 'nair', 16, 0.46, -0.21, 0.46, 0.1, -6], ['mimic', 'fair', 16, 0.94, -0.06, 0.46, 0.15, -6], ['golem', 'fair', 18, 1.22, 0.05, 0.5, 0.2, 0], ['echo', 'nair', 14, 0.71, -0.23, 0.46, 0.2, 4],
   ['zip', 'nair', 10, -0.56, 0.22, 0.6, 0.5, 8], ['blade', 'fsmash', 11, -0.8, 0.02, 0.62, 0.55, -4], ['ogre', 'nair', 12, -1.05, 0.25, 0.68, 0.6, 6],
-  ['volt', 'nair', 8, 0.58, 0.21, 0.6, 0.5, 6], ['lancer', 'nair', 15, 0.82, 0.0, 0.62, 0.55, -4], ['brick', 'fair', 10, 1.05, 0.26, 0.68, 0.6, 4], ['glitch', 'fair', 13, 0.3, 0.34, 0.42, 0.45, 0],
+  ['volt', 'nair', 8, 0.58, 0.21, 0.6, 0.5, 6], ['lancer', 'nair', 15, 0.82, 0.0, 0.62, 0.55, -4], ['brick', 'fair', 10, 1.05, 0.26, 0.68, 0.6, 4], ['glitch', 'fair', 13, 0.3, 0.34, 0.42, 0.45, 0], ['shroom', 'uair', 8, -0.3, 0.35, 0.42, 0.45, 0],
 ];
 export function startUnit(W, H) { return Math.min(H, W * 0.9); }
 export function roundAt(t) {   // where the two in front are: k = how far apart (0 = they touch), hit = updates since the blow (-1 = none yet), n = the round, press = 0 .. 1 how hard they push

@@ -37,6 +37,6 @@ function brushes(c, F, R) {   // what a piece of headgear in hats-own.js is draw
 }
 export function hatOn(c, key, F, R) { if (HATS[key]) HATS[key](c, F, R); else if (OWN_HATS[key]) OWN_HATS[key](brushes(c, F, R), F.t); }   // the hat alone, the head's middle at 0, 0
 export function drawHat(c, key, F) {
-  if (!HATS[key] && !OWN_HATS[key]) return; const round = F.look === 'ball' && F.ball, R = round ? F.ball.r * 0.8 : F.head; c.save(); c.lineJoin = 'round'; c.translate(0, F.headY - (round ? F.ball.r * F.ball.sq * 0.34 : F.look === 'square' ? R * 0.42 : R * 0.16)); c.rotate(-0.07); hatOn(c, key, F, R); c.restore();
+  if (!HATS[key] && !OWN_HATS[key]) return; const round = F.look === 'ball' && F.ball, R = round ? F.ball.r * 0.8 : F.head; c.save(); c.lineJoin = 'round'; c.translate(0, F.headY - (F.look === 'shroom' && !F.bare ? R * (1.12 + (F.lid || 0)) : round ? F.ball.r * F.ball.sq * 0.34 : F.look === 'square' ? R * 0.42 : R * 0.16)); c.rotate(-0.07); hatOn(c, key, F, R); c.restore();
 }
 

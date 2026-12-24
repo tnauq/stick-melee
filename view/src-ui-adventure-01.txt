@@ -5,7 +5,7 @@ import { TOUR_ICONS } from './classic.js';
 // The map of Adventure (ROADMAP M5-MODE-02): three pages of a sketchbook with the places of src/modes/adventure.js on them. Markup, drawings and words; index.html wires the buttons and marks what is open, won and chosen.
 // The drawings are on a page of 1000 by 600, places in per cent of it.
 const ADV_ICONS = { clock: '<circle cx="12" cy="13" r="8.6"/><path d="M12 8v5l3.4 2.4M9 1.8h6"/>', flag: '<path d="M6 22V3M6 4c4-2.4 7 2 12-.4v9c-5 2.4-8-2-12 .4"/>', bag: '<path d="M4 8.5h16V21H4zM9 8.5V5h6v3.5M4 14h16"/>', ask: '<path d="M8 8.4a4.2 4.2 0 1 1 6 3.8c-1.4.8-2 1.6-2 3.2"/><circle cx="12" cy="20" r="1" fill="currentColor"/>' };
-const placeIcon = q => (q.boss ? TOUR_ICONS.boss : q.plus ? ADV_ICONS.ask : q.goal === 'survive' ? ADV_ICONS.clock : q.goal === 'points' ? ADV_ICONS.flag : q.rain ? ADV_ICONS.bag : q.foes[0].giant ? TOUR_ICONS.giant : q.foes[0].metal ? TOUR_ICONS.metal : q.foes.length > 2 ? TOUR_ICONS.many : q.foes.length > 1 ? TOUR_ICONS.team : TOUR_ICONS.one);
+const placeIcon = q => (q.boss && !q.plus ? TOUR_ICONS.boss : q.plus ? ADV_ICONS.ask : q.goal === 'survive' ? ADV_ICONS.clock : q.goal === 'points' ? ADV_ICONS.flag : q.rain ? ADV_ICONS.bag : q.foes[0].giant ? TOUR_ICONS.giant : q.foes[0].metal ? TOUR_ICONS.metal : q.foes.length > 2 ? TOUR_ICONS.many : q.foes.length > 1 ? TOUR_ICONS.team : TOUR_ICONS.one);
 const tree = (x, y, s = 1) => `M${x} ${y}v${-34 * s}M${x} ${y - 30 * s}c${-34 * s} ${4 * s} ${-36 * s} ${-34 * s} ${-14 * s} ${-36 * s}c${2 * s} ${-26 * s} ${36 * s} ${-26 * s} ${36 * s} ${-2 * s}c${24 * s} ${4 * s} ${14 * s} ${44 * s} ${-22 * s} ${38 * s}`;
 const cloud = (x, y, s = 1) => `M${x} ${y}c${-26 * s} 0 ${-26 * s} ${-34 * s} ${2 * s} ${-32 * s}c${6 * s} ${-28 * s} ${50 * s} ${-28 * s} ${56 * s} ${-4 * s}c${34 * s} ${-6 * s} ${36 * s} ${36 * s} ${6 * s} ${36 * s}z`;
 const waves = (x, y, n) => `M${x} ${y}` + Array.from({ length: n }, () => 'q14 -20 28 0t28 0').join('');
@@ -29,6 +29,6 @@ export function advHtml() {
 export function advItems() { return [...ADVENTURE.map(q => 'x-' + q.id), 'x-prev', 'x-next', 'x-f', 'x-go', 'x-plus', 'x-back']; }
 export function advGift(id, plus) { return UNLOCKS.find(u => u.any.some(c => c[0] === (plus ? 'advp' : 'adv') && c[1] === id)) || null; }   // what winning a place opens
 export function advWho(q, plus, nameOf, stageOf) {   // who is waiting there, and where
-  const lv = q.boss ? (plus ? 'at its worst' : '') : 'level ' + Math.min(9, q.foes[0].lv + (plus ? 3 : 0)), who = q.boss ? '' : q.foes.map(k => nameOf(k.f)).join(', '); return [who + (who && lv ? ', ' : '') + lv, 'on ' + stageOf(q.stage)].filter(Boolean).join(', ');
+  const lv = q.boss ? (plus ? 'at its worst' : '') : 'level ' + Math.min(9, q.foes[0].lv + (plus ? 3 : 0)), who = q.who ? nameOf(q.who) : q.boss ? '' : q.foes.map(k => nameOf(k.f)).join(', '); return [who + (who && lv ? ', ' : '') + lv, 'on ' + stageOf(q.stage)].filter(Boolean).join(', ');
 }
 

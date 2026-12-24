@@ -17,4 +17,8 @@ STAGES.lavatemple = { name: 'Lava Temple', blast: [-224, 224, 200, -108.8], main
 STAGES.isles = { name: 'Floating Isles', blast: [-240, 240, 200, -118], main: { w: 620 }, spawns: [-150, 150, -70, 70], isles: { sets: 5, stay: 1200, move: 330, step: 980, far: 2700 },
   bodies: [{ set: 1, dx: -60, dy: 0, w: 330, depth: 110 }, { set: 1, dx: 370, dy: 40, w: 330, depth: 110 }, { set: 2, dx: 150, dy: -20, w: 320, depth: 170 }, { set: 3, dx: -90, dy: -30, w: 240, depth: 90 }, { set: 3, dx: 185, dy: 40, w: 270, depth: 90 }, { set: 3, dx: 490, dy: 110, w: 240, depth: 90 }, { set: 4, dx: -60, dy: 0, w: 740, depth: 100 }],
   plats: [{ set: 0, dx: 60, dy: 130, w: 150 }, { set: 0, dx: 410, dy: 130, w: 150 }, { set: 1, dx: 235, dy: 170, w: 150 }, { set: 2, dx: 0, dy: 90, w: 130 }, { set: 2, dx: 490, dy: 90, w: 130 }, { set: 2, dx: 245, dy: 200, w: 130 }, { set: 4, dx: 225, dy: 150, w: 170 }] };
+// M2-STG-12 (original stage, owner decision 44; numbers are estimates): three mushroom caps that rise and sink a little, as if somebody were breathing under them. With hazards on one of them glows for `warn` updates
+// once in every `every` and is a springboard for the next `on` updates: whoever lands on it is thrown up at `up`, unhurt and with every jump back (src/sim/stage.js: capsAt).
+STAGES.forest = { name: 'Secret Forest', blast: [-224, 224, 205, -112], main: { w: 760 }, spawns: [-180, 180, -80, 80], plats: [{ dx: 34, dy: 104, w: 160, motion: { ax: 0, ay: 10, period: 620, phase: 0 } }, { dx: 296, dy: 216, w: 176, motion: { ax: 0, ay: 13, period: 760, phase: 2.1 } }, { dx: 588, dy: 136, w: 148, motion: { ax: 0, ay: 11, period: 690, phase: 4.2 } }],
+  caps: { every: 1140, start: 420, warn: 75, on: 330, up: 20.5, order: [0, 2, 1, 2, 0, 1] } };
 

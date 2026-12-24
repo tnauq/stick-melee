@@ -11,11 +11,16 @@ function updateArms(p) {
   if (!p.arm) p.arm = { nS: tg.nS, nE: tg.nE, fS: tg.fS, fE: tg.fE };
   for (const key of ['nS', 'nE', 'fS', 'fE']) p.arm[key] += (tg[key] - p.arm[key]) * k;
   p.arm.nE = clampE(p.arm.nE); p.arm.fE = clampE(p.arm.fE);
+  if (p.s.look === 'shroom') { const o = capTarget(p); p.lid = p.lid === undefined ? o : p.lid + (o - p.lid) * 0.5; }   // M2-FTR-SHROOM
   if (p.s.look === 'chest') { const o = lidTarget(p); p.lid = p.lid === undefined ? o : p.lid + (o - p.lid) * (p.attackFrame > 0 ? 0.6 : 0.35); if (!(p.attackFrame > 0)) for (const q of ['nS', 'fS']) p.arm[q] -= 360 * Math.round((p.arm[q] - tg[q]) / 360); }   // M2-FTR-MIMIC
   if (p.s.weapon) { const q = kitPose(p) || (p.action && p.action.type === 'taunt' ? poseAt(p.action.poses || actionData(p, 'taunt').poses, p.action.t) : null), H = p.s.weapon.hold, w = q && q.w !== undefined ? q.w : (H && H[p.crouching ? 'crouch' : p.shielding ? 'shield' : p.onGround ? '' : 'air']) || p.s.weapon.rest || 0; if (p.s.weapon.slide) { const g = q && q.g !== undefined ? q.g : p.s.weapon.grip; p.wg = p.wg === undefined ? g : p.wg + (g - p.wg) * k; if (Math.abs(w - p.wa) > 180) p.wa += 360 * Math.round((w - p.wa) / 360); }   // M2-FTR-LANCER: a pole slides through the hands; whole turns of it are forgotten
     p.wa = p.wa === undefined ? w : p.wa + (w - p.wa) * k; }   // M2-ENG-09: the weapon's angle off the forearm, eased like the arm
 }
 
+function capTarget(p) {   // M2-FTR-SHROOM (exact name): how far the cap is off his head: the pose's `o`, else the air under it
+  const q = kitPose(p); if (q && q.o !== undefined) return q.o; if (p.hitstun > 0 || p.tumble) return 0.5; return p.onGround ? (p.landT > 0 ? -0.18 : 0) : Math.max(-0.1, Math.min(0.5, p.vy * 0.04));
+}
+function capAway(p) { return projectiles.some(q => q.kind === 'cap' && q.owner === p.id); }   // (exact name) he has thrown it and it is not back yet
 function lidTarget(p) {   // M2-FTR-MIMIC (exact name): how far the lid is open: the pose's `o`, else what he is doing; below 0 = shut tight, eyes and all
   const q = kitPose(p) || (p.action && p.action.type === 'taunt' ? poseAt(p.action.poses || actionData(p, 'taunt').poses, p.action.t) : null); if (q && q.o !== undefined) return q.o; const t = p.animT;
   if (p.shielding || p.action && /roll|spotdodge|airdodge|tech/.test(p.action.type)) return 0; if (p.hitstun > 0 || p.tumble) return 0.55 + 0.35 * Math.sin(t * 0.7); if (p.action && /hold|pummel/.test(p.action.type)) return 0.1 + 0.25 * Math.max(0, Math.sin(t * 0.4));
@@ -243,18 +248,3 @@ function legJoints(H, K) {
   return { kx, ky, fx: kx + SHIN * Math.sin(s), fy: ky + SHIN * Math.cos(s) };
 }
 
-function drawLeg(H, K, color, joints) {
-  const j = legJoints(H, K);
-  ctx.strokeStyle = color;
-  ctx.beginPath();
-  ctx.moveTo(0, 0);
-  ctx.lineTo(j.kx, j.ky);
-  ctx.lineTo(j.fx, j.fy);
-  ctx.stroke();
-  if (joints) {
-    ctx.fillStyle = '#ff0';
-    for (const [x, y] of [[0, 0], [j.kx, j.ky], [j.fx, j.fy]]) { ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill(); }
-  }
-}
-
-// World positions of both feet (used by tests).

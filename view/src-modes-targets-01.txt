@@ -77,6 +77,10 @@ STAGES.targets_lancer = course('Course: Lancer', 300, [-170, 1210, -150, 640],
 STAGES.targets_glitch = course('Course: Glitch', 300, [-380, 1200, -160, 740],
   [block(470, 60, 120), block(760, 220, 120, 240), block(-340, 180, 120), block(1040, -100, 160)], [soft(60, 330, 110), soft(300, 520, 90), soft(-240, 480, 90)],
   [[270, 50], [540, 130], [660, -40], [820, 300], [960, 110], [1120, -20], [1100, 330], [115, 410], [345, 690], [-280, 260]]);
+// Shroom: a target in a closed box (his cap goes through walls, he does not), and a string of them along a slow way down under the open cap.
+STAGES.targets_shroom = course('Course: Shroom', 340, [-300, 1420, -190, 520],
+  [block(430, 250, 26, 236, [false, false]), block(546, 250, 26, 236, [false, false]), block(430, 274, 142, 24), block(430, 38, 142, 24, [false, false]), block(1200, 90, 170, 220)], [soft(90, 230, 110), soft(-220, 90, 110)],
+  [[250, 50], [501, 118], [145, 350], [501, 340], [700, 330], [850, 270], [1000, 210], [1285, 160], [1400, -20], [-165, 190]]);
 // Echo: Stick's course in the mirror.
 function mirrorCourse([w, [x0, x1, y0, y1], bodies, plats, targets]) { const flip = q => Object.assign({}, q, { dx: w - q.dx - q.w }); return [w, [w - x1, w - x0, y0, y1], bodies.map(flip), plats.map(flip), targets.map(([x, ...r]) => [w - x, ...r])]; }
 STAGES.targets_echo = course('Course: Echo', ...mirrorCourse(stickCourse));

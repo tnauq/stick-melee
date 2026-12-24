@@ -1,3 +1,18 @@
+function drawLeg(H, K, color, joints) {
+  const j = legJoints(H, K);
+  ctx.strokeStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(0, 0);
+  ctx.lineTo(j.kx, j.ky);
+  ctx.lineTo(j.fx, j.fy);
+  ctx.stroke();
+  if (joints) {
+    ctx.fillStyle = '#ff0';
+    for (const [x, y] of [[0, 0], [j.kx, j.ky], [j.fx, j.fy]]) { ctx.beginPath(); ctx.arc(x, y, 2.5, 0, Math.PI * 2); ctx.fill(); }
+  }
+}
+
+// World positions of both feet (used by tests).
 function feetWorld(p) {
   const leg = p.leg || { nH: 15, nK: 5, fH: -15, fK: 5, drop: 0 };   // standing: a move that is active on the very first update of a match comes before the first pose
   if (p.s && p.s.ball) return [[leg.nH, leg.nK], [leg.fH, leg.fK]].map(([H, K]) => { const j = legJoints(H, K); return sized(p, ballPoint(p, j.fx, j.fy, p.s.ball.leg)); });
@@ -179,7 +194,8 @@ function drawStick(p) {   // M2-ITM-14: another size is drawn about the feet
   if (((p.sp && p.sp.gone) || inside(p)) && !silhouette && !picture) return;   // M2-FTR-SHADE: nobody is there; M2-FTR-MIMIC: he is in there
   if (unseen(p)) { const k = matchFrames % 120; if (k >= 14) return; ctx.save(); ctx.globalAlpha = 0.3 * Math.sin(Math.PI * (k + 1) / 15); const keep = silhouette; silhouette = '#ffffff'; drawSized(p); silhouette = keep; ctx.restore(); return; }   // a faint outline every two seconds
   const alone = (picture || matchState === 'menu') && p.lead === undefined && p.s && p.s.partner; if (alone) { if (picture) { ctx.save(); ctx.translate(15 * p.facing, 0); } drawSized(Object.assign({}, p, { lead: p.id, hat: null, x: p.x - (picture ? 30 : 36) * p.facing })); }   // M2-ENG-04: in the menus and on pictures nobody plays the second body: it stands beside the first
-  const out = stranger(p) && !silhouette && !picture; if (out) silhouette = '#070816'; drawSized(p); if (alone && picture) ctx.restore(); if (!silhouette && !picture && p.s && p.s.snap) drawProps(p); const out1 = !silhouette && !picture ? lineOut(p) : null; if (p.s && p.s.look === 'chest' && !silhouette && !picture && p.attackType === 'nspecial' && !p.variant && !copyOf(p)) { const m = atkData(p), f = p.attackFrame - m.startup; if (f > 0 && f <= m.active + 2) drawBreath(ctx, p.x + p.facing * 20, p.y + 6, p.facing, m.reach, p.animT); }
+  if (p.trip > 0 && !silhouette && !picture) for (const d of [-1, 1]) { ctx.save(); ctx.globalAlpha *= 0.34; ctx.translate(d * (7 + 3 * Math.sin(p.animT * 0.07)), Math.sin(p.animT * 0.05 + d) * 3); silhouette = smColor('#d04fe8', p.animT * 0.03 + d * 2, 62); drawSized(p); silhouette = null; ctx.restore(); }   // M2-FTR-SHROOM: he sees himself three times
+  const out = stranger(p) && !silhouette && !picture; if (out) silhouette = '#070816'; drawSized(p); if (alone && picture) ctx.restore(); if (!silhouette && !picture && p.s && (p.s.snap || p.s.look === 'shroom')) drawProps(p); if (p.trip > 0 && !silhouette && !picture) drawDizzy(ctx, p.x, p.y - 104, p.animT, p.trip / SPORES.trip); const out1 = !silhouette && !picture ? lineOut(p) : null; if (p.s && p.s.look === 'chest' && !silhouette && !picture && p.attackType === 'nspecial' && !p.variant && !copyOf(p)) { const m = atkData(p), f = p.attackFrame - m.startup; if (f > 0 && f <= m.active + 2) drawBreath(ctx, p.x + p.facing * 20, p.y + 6, p.facing, m.reach, p.animT); }
   if (!silhouette && !picture && p.s && p.s.partner && p.lead === undefined && p.attackType === 'uspecial' && p.sp && p.sp.n !== undefined) { const m = atkData(p), o = players[p.sp.n]; if (o && p.attackFrame > m.startup + 1 && o.variant === 'up') drawUnfold(ctx, p.x, p.y - 42, o.x, o.y + 18, p.color); }
   if (out1 && p.s.look === 'chest') { const a = p.attackType, h = a === 'sspecial' ? handWorld(p) : null; drawLick(ctx, h ? 'key' : a === 'usmash' ? 'spring' : 'tongue', h ? h.x : p.x + p.facing * (a === 'usmash' ? -2 : 14), h ? h.y : p.y + (a === 'usmash' ? -6 : 10), out1.x, out1.y); } else if (out1) { const h = handWorld(p); drawChain(ctx, h.x, h.y, out1.x, out1.y, p.s.look === 'dive' ? hookTip : null); } if (out) silhouette = null;   // M3-UNL-01: only an outline until the match begins
 }
@@ -216,7 +232,7 @@ function drawBody(p) {
   if (FL.star && !(p.invincible > 0)) FL.star = false; const star = FL.star && !white;
   const LW = p.s ? p.s.line : 3.2, HR = p.s ? p.s.head : 15, look = p.s ? p.s.look : 'round';
   const pal = palette(star ? ['#ff4f8b', '#ffd23f', '#5dff9a', '#2de2ff'][Math.floor(t / 5) % 4] : bodyColor(p)), alt = altOf(p), cl = clothOf(alt.cloth), nA = armJoints(arm.nS, arm.nE), fA = armJoints(arm.fS, arm.fE), nL = legJoints(leg.nH, leg.nK), fL = legJoints(leg.fH, leg.fK);
-  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette, out: !!lineOut(p), stored: p.stored ? Math.min(1, p.stored.n / ((haveMove(p, 'nspecial') || {}).turns || (haveMove(p, 'nspecial') || {}).most || 3)) : 0, lid: p.lid, full: look === 'chest' && !!p.grabInfo && p.attackFrame > 0, copy: copyLook(p), second: p.lead !== undefined };
+  const F = { look, ball: BB ? { arm: p.s.ball.arm, leg: p.s.ball.leg, r: BB.r, sq: BB.sq } : null, head: HR, headY, shoulderY, nArm: nA, fArm: fA, nLeg: nL, fLeg: fL, col, far: white ? '#e6ecff' : pal.far, dark: white ? '#aab4d8' : pal.dark, hairLit: white ? '#ffffff' : pal.hair, weapon: p.s && p.s.weapon ? { a: weaponAngle(p), len: weaponLen(p), grip: weaponGrip(p), style: p.s.weapon.style, two: !!p.s.weapon.two && !(p.action && !/^(taunt|landing|ledgeattack|getupattack)$/.test(p.action.type)) } : null, cl, ink: white ? '#ffffff' : alt.ink || INK, rimX: -1.1 * p.facing * (scenery.rimX || 1), rimY: -1, mood: moodOf(p), t, blow: scenery.wind * p.facing, sil: silhouette, out: !!lineOut(p), stored: p.stored ? Math.min(1, p.stored.n / ((haveMove(p, 'nspecial') || {}).turns || (haveMove(p, 'nspecial') || {}).most || 3)) : 0, lid: p.lid, bare: look === 'shroom' && !picture && matchState !== 'menu' && capAway(p), full: look === 'chest' && !!p.grabInfo && p.attackFrame > 0, copy: copyLook(p), second: p.lead !== undefined };
   const wire = !!slotOf(p).wire && matchState !== 'menu', figure = look === 'straw' ? drawStraw : wire && !silhouette ? (c, f) => drawWire(c, f, white ? '#ffffff' : WIRE_COL) : drawFighter;
   if (!silhouette && !lowQuality() && !wire) FL.ghosts.forEach((g, k) => { const n = FL.ghosts.length; if (k % 2) return; ctx.save(); ctx.globalAlpha = 0.07 + 0.26 * k / n; const gc = Math.cos(g.tilt * Math.PI / 180), gs = Math.sin(g.tilt * Math.PI / 180); ctx.transform(gc * g.facing, gs * g.facing, -gs, gc, g.x, g.y + g.drop); (look === 'straw' ? drawStraw : drawFighter)(ctx, Object.assign({}, F, { headY: BB ? headY : g.headY, shoulderY: g.headY + 28, nArm: g.nA, fArm: g.fA, nLeg: g.nL, fLeg: g.fL, weapon: null, sil: p.color })); ctx.restore(); });
   ctx.save();
