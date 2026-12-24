@@ -91,7 +91,7 @@ The computer has nine levels and a tenth for those who want to lose. It never re
 
 **Tournament:** 3 to 32 entrants, people and computers, single or double elimination. Matches between computers can be watched or skipped. The bracket is still there after the page was closed.
 
-**Online:** two players. Press **Online**, then **Go online**, and you see the open games; join one, or open your own. For a friend, make a private game and send its five-letter code, or the link, which leads straight into it.
+**Online:** two players. Press **Online**, then **Go online**, and you see the open games; join one, or open your own. For a friend, make a private game and send its five-letter code, or the link, which leads straight into it. In the same room the other phone can scan the QR code on the screen.
 - The match runs directly between your two devices. There is no server of ours in between, nothing to pay for and nothing that can be switched off. Free public relays only help two players find each other.
 - Your buttons answer at once and the other side is guessed for a moment (rollback). Up to about 100 ms of ping feels close to playing in one room.
 - Two networks that let nobody in from outside, mostly mobile ones, cannot meet. The game says so when that happens; one of you in a Wi-Fi network usually helps.

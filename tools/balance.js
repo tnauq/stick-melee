@@ -4,6 +4,7 @@
 //   node tools/balance.js robin [--write]    every pair at level 9, 3 matches on each of 2 stages (tests/roundrobin.json, GDD.md)
 //   node tools/balance.js chains [--write]   how far each throw can be followed by another grab, without a gap to act in (GDD.md)
 //   ... --json                               the raw numbers instead of a table (tests/slow.js reads them)
+//   ... --from=FILE                          the raw numbers of an earlier run (what --json printed) instead of measuring
 //   ... --only=stick,volt                    only these fighters; --jobs=N child processes (default: as many as there are processors)
 // The same numbers are checked by tests/slow.js, a small sample of them by tests/sim.js (section 482).
 const fs = require('fs'), path = require('path'), os = require('os'), { spawnSync, spawn } = require('child_process'), repo = path.resolve(__dirname, '..');
@@ -75,6 +76,7 @@ if (require.main !== module) return;
 const args = process.argv.slice(2), mode = args[0], write = args.includes('--write'), opt = k => { const q = args.find(a => a.startsWith(`--${k}=`)); return q ? q.slice(k.length + 3) : ''; }, only = opt('only').split(',').filter(Boolean), K = keys(), jobs = +opt('jobs') || os.cpus().length;
 function put(file, mark, text) { const p = path.join(repo, file), s = fs.readFileSync(p, 'utf8'), a = `<!-- ${mark}:start -->`, b = `<!-- ${mark}:end -->`; if (!s.includes(a)) throw new Error(`${file} has no ${a}`); fs.writeFileSync(p, s.slice(0, s.indexOf(a) + a.length) + '\n' + text + '\n' + s.slice(s.indexOf(b))); }
 async function split(units) {   // runs `node balance.js part <mode> <json of units>` in several processes and puts the answers together
+  if (opt('from')) return JSON.parse(fs.readFileSync(opt('from'), 'utf8'));
   const n = Math.max(1, Math.min(jobs, units.length)), parts = Array.from({ length: n }, (_, i) => units.filter((_, j) => j % n === i)), out = {}; await Promise.all(parts.map(U => new Promise((ok, no) => { const c = spawn(process.execPath, [__filename, 'part', mode, JSON.stringify(U)], { stdio: ['ignore', 'pipe', 'inherit'] }); let s = ''; c.stdout.on('data', d => { s += d; }); c.on('close', e => { if (e) no(new Error('a part failed')); else { Object.assign(out, JSON.parse(s)); ok(); } }); }))); return out;
 }
 const json = args.includes('--json'), raw = o => new Promise(ok => process.stdout.write(JSON.stringify(o) + '\n', ok));
