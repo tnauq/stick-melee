@@ -1,3 +1,10 @@
+## 2026-12-24T13:30:00-06:00 [MANUAL] 1.0.0 (Claude, at the owner's request)
+- M4-REL-05: VERSION is 1.0.0; the deploy gives this commit the tag v1.0.0 and makes a release with the patch notes and the zip.
+- M4-QA-01: the release pass, everything that was tried and what came out: docs/release-1.0.md.
+- M4-REL-06: the guard's own steps were run on a scratch copy whose newest commit had emptied a module: the check stopped it, the last good version came back with a commit of its own.
+- M4-REL-04: the zip runs from any folder that is served; the page's text, fields and pictures are in release/itch.md; the upload is the owner's.
+- DEV_RULES: what the tests ask of a new fighter.
+
 ## 2026-12-24T12:30:00-06:00 [MANUAL] Watching online, speed measured on every stage, the release pass (Claude, at the owner's request)
 - M4-NET-09: up to six may watch two others play online: with the code of a private game, or out of the open list when whoever opened the game allows it. They see the match from its beginning, a second behind, as a replay that is still growing (wind back, move the camera, hitboxes); the next match comes on by itself. The players never wait for them and see in the lobby how many there are.
 - M4-NET-10, M3-ART-01, M4-PERF-01, M4-PERF-02: `node tools/perf.js` measures every stage with four players and many items, an online match that goes back, and the first visit, on a machine slowed down to a phone; the numbers are in GDD.md "How fast it is". The deploy names every module in the page's head, so that all of them load at once.
