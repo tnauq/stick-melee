@@ -2,7 +2,7 @@
 - M4-NET-09: up to six may watch two others play online: with the code of a private game, or out of the open list when whoever opened the game allows it. They see the match from its beginning, a second behind, as a replay that is still growing (wind back, move the camera, hitboxes); the next match comes on by itself. The players never wait for them and see in the lobby how many there are.
 - M4-NET-10, M3-ART-01, M4-PERF-01, M4-PERF-02: `node tools/perf.js` measures every stage with four players and many items, an online match that goes back, and the first visit, on a machine slowed down to a phone; the numbers are in GDD.md "How fast it is". The deploy names every module in the page's head, so that all of them load at once.
 - M4-QA-01: `node tests/slow.js` has the release pass: twenty matches out of a hat replayed from their files, everybody against everybody, half an hour online over a bad line.
-- M4-REL-05: the deploy tags a new version by itself.
+- M4-REL-04, M4-REL-05: when VERSION is new the deploy tags it by itself and makes a release with the patch notes and the zip for itch.io.
 - M4-DET-02 closed: its parts are done and checked (sections 309 to 329, 445): the simulation comes out the same with its picture switched off.
 - Section 517 (somebody watches two others), section 497 (lines for those who watch); the browser check watches a match from a third page.
 

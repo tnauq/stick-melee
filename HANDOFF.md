@@ -39,7 +39,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Bug fixed:** holding down + B while the countdown ended froze the game with Volt and Puff.
 
 ## Left
-- **The release** (M4-REL-04, -05): VERSION is 1.0.0 and the deploy tags it by itself. The upload to itch.io is the owner's: `bash tools/package.sh` writes the zip, `node tools/page-pictures.js` the pictures, `release/itch.md` has the text and every field.
+- **The release** (M4-REL-04, -05): VERSION is 1.0.0; the deploy tags it by itself and makes a GitHub release with the zip for itch.io. The upload there is the owner's: the zip is on the release page (`bash tools/package.sh` writes it too), `node tools/page-pictures.js` the pictures, `release/itch.md` has the text and every field.
 - **The owner's ears** (M3-AUD-07): every stage has its recorded music; which pieces miss his taste is for him to say. To change one: its score is `tools/music/songs/<stage>.js`; `node tools/music/press.js <stage>` (needs ffmpeg) writes the files; raise `v` in `src/data/discs.js`. A model that can hear is asked through the side branch `listen/tracks`: a push of `ask.json` (the questions) and the mp3 files it names starts a workflow there that sends them with the owner's key (the secret `OPENAI_API_KEY`); the answers are in the run's log, about 6 cents each. That branch is never merged.
 - **Sounds for the blows** (M3-AUD-01) and calls for a KO: a kit from 2026-12-22 that the owner has not heard is on the branch `claude/owner-session-2026-12-22d`. The 16 scores there are out of date: the recordings took their place, CPU's hardstyle is one of them.
 - **M4-REL-01:** `sw.js` was tried in Chromium only; if a phone ever shows an old or broken page, `index.html?fresh` clears it.

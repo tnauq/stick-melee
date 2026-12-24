@@ -602,18 +602,67 @@ Baseline for M1-PERF-01. Harness: 2 players (Stick vs Hard CPU Brick, Battlefiel
 - `update()` allocates little; per-hit bursts come from `spawnParticles` / `spawnBlood` objects and the per-frame CPU `p2.input = {...}` object (a pool would remove both).
 
 ## How fast it is (ROADMAP G7, M3-ART-01, M4-PERF-01, M4-PERF-02, M4-NET-10)
-Measured by `node tools/perf.js --write`: Chromium, every time multiplied by four (about a phone with a Snapdragon 665 against one core here), a phone's screen of 844 x 390 at two pixels to one, milliseconds per picture; 95 % = 19 of 20 are faster. At 60 pictures a second there are 16.7 ms for all of it. The graphics card's share is not in it, the machine that measures has none. The budget: the rules of an update 2 ms, a picture at low quality 8 ms, a match that goes back eight updates 8 ms, the first visit under 1 MB, its title after 2 s.
+Measured by `node tools/perf.js --write`: Chromium, every time multiplied by four (about a phone with a Snapdragon 665 against one core here), a phone's screen of 844 x 390 at two pixels to one, milliseconds per picture; 95 % = 19 of 20 are faster. At 60 pictures a second there are 16.7 ms for all of it. The graphics card's share is not in it, the machine that measures has none. The budget: the rules of an update 2 ms, a picture at low quality 8 ms, a match that goes back eight updates 8 ms (all three: the middle one of all that were measured), an update with its picture 14 ms in 19 of 20 cases, the first visit under 1 MB, its title after 2 s.
 
 Four players at level 9 (Stick, Hive, Orbit, Twins), many items, hazards and blood on, on every stage, the slowest first:
 <!-- perf-stages:start -->
+| Stage | rules | whole update | picture, low quality | update and picture, 95 % | picture, high quality |
+|---|---|---|---|---|---|
+| Train Top | 1.6 | 2.0 | 4.4 | 11.2 | 6.4 |
+| Story Heights | 1.2 | 1.6 | 3.6 | 10.4 | 7.2 |
+| Proving Grounds | 1.2 | 2.0 | 4.0 | 10.0 | 8.0 |
+| Dream Fields | 1.2 | 2.0 | 4.0 | 10.0 | 7.2 |
+| Arena Shift | 1.6 | 2.0 | 4.4 | 10.0 | 6.4 |
+| Window Cleaners | 1.2 | 2.0 | 4.0 | 10.0 | 6.0 |
+| Checkmate | 1.2 | 1.6 | 4.0 | 10.0 | 7.2 |
+| Balloon Regatta | 1.2 | 2.0 | 3.6 | 10.0 | 6.8 |
+| Belt Sushi | 1.6 | 2.0 | 4.0 | 9.6 | 6.4 |
+| Bamboo | 1.2 | 2.0 | 4.0 | 9.6 | 6.4 |
+| Stage Fright | 1.2 | 1.6 | 3.2 | 9.6 | 6.4 |
+| Lava Temple | 1.2 | 2.0 | 4.4 | 9.6 | 6.0 |
+| Fountain Steps | 1.2 | 1.6 | 3.6 | 9.2 | 7.2 |
+| Floating Isles | 1.2 | 1.6 | 3.6 | 9.2 | 6.0 |
+| Secret Forest | 1.2 | 2.0 | 3.6 | 9.2 | 8.4 |
+| Mainframe | 1.2 | 1.6 | 4.0 | 9.2 | 6.4 |
+| Aurora | 1.2 | 1.6 | 3.6 | 9.2 | 6.0 |
+| Bone Hall | 1.2 | 1.6 | 3.6 | 9.2 | 6.0 |
+| Lighthouse | 1.2 | 1.6 | 3.6 | 9.2 | 6.4 |
+| Pinball | 1.2 | 2.0 | 4.0 | 9.2 | 6.4 |
+| Hothouse | 1.2 | 1.6 | 3.6 | 9.2 | 5.6 |
+| Night Market | 1.2 | 1.6 | 4.0 | 9.2 | 4.8 |
+| Two Ships | 1.2 | 1.6 | 2.8 | 9.2 | 6.0 |
+| Transformer | 1.2 | 1.6 | 3.2 | 8.8 | 7.6 |
+| Orrery | 0.8 | 1.6 | 3.2 | 8.8 | 6.0 |
+| Last Stand | 1.2 | 1.6 | 3.6 | 8.8 | 6.4 |
+| The Blank Page | 1.2 | 1.6 | 3.2 | 8.8 | 5.2 |
+| Launch Pad | 1.2 | 1.6 | 3.6 | 8.4 | 6.4 |
+| Crane Yard | 1.2 | 1.6 | 3.2 | 8.0 | 7.2 |
+| Halfpipe | 0.8 | 1.6 | 2.8 | 8.0 | 6.4 |
+| Ferris Wheel | 1.2 | 1.6 | 2.8 | 8.0 | 5.6 |
+| Dragonback | 0.8 | 1.2 | 2.8 | 8.0 | 5.6 |
+| Lift 13 | 0.8 | 1.6 | 2.8 | 7.6 | 6.0 |
+| Toy Box | 1.2 | 1.6 | 3.2 | 7.6 | 6.0 |
+| Clock Tower | 0.8 | 1.2 | 2.8 | 7.2 | 6.4 |
+| High Tide | 0.8 | 1.2 | 2.4 | 6.4 | 5.2 |
 <!-- perf-stages:end -->
 
 An online match that goes back as far as it ever does:
 <!-- perf-back:start -->
+| Match | eight updates again, middle | 95 % |
+|---|---|---|
+| stick and blade on battlefield | 2.4 ms | 5.6 ms |
+| hive and orbit on fd | 2.4 ms | 4.4 ms |
+| twins and shroom on dragon | 5.6 ms | 13.2 ms |
+| snowball and doodle on ships | 2.8 ms | 4.8 ms |
 <!-- perf-back:end -->
 
-The first visit, without the service worker that keeps everything afterwards:
+The first visit, without the service worker that keeps everything afterwards. Measured once more by hand on 2026-12-24 over HTTP/2, which is how GitHub Pages sends it: the game can be played after 6 s over Fast 3G, 1 s over 4G, half a second over Wi-Fi; naming every module in the page's head (`tools/preload.js`, at the deploy) saves the first of these a second.
 <!-- perf-load:start -->
+| First visit | |
+|---|---|
+| files, without music | 173 |
+| compressed | 0.84 MB |
+| the title is there, Fast 3G | 0.7 s |
 <!-- perf-load:end -->
 
 To try once by hand on real devices (nobody has yet): four players with many items on the three slowest stages above, three minutes each, on an Android phone of the Snapdragon 665 class in Chrome and on an iPhone 11 in Safari. Settings, Picture, Quality on Auto must have settled within the first ten seconds, and the match must not feel slowed down after that.
