@@ -25,6 +25,8 @@ Or open `index.html` locally in any browser.
 Android: menu of the browser > **Install app**, or **Settings > App and saves > Install the game**. iPhone and iPad: open the game in Safari, **Share > Add to Home Screen**. Started from there it fills the whole screen, and it plays without a network once it has been opened with one. In the browser, the corner of the main menu switches to full screen (Android and computers).
 
 ### Tournaments
+**Sets of games:** in the set-up of a match between two, and online, "Best of 3" or "Best of 5" lets both strike stages by turns before the first game; after each game the winner bans one and the loser picks the next.
+
 **Tournament** in the main menu: 3 to 32 entrants, people and CPUs in any mix, single or double elimination, best of 1, 3 or 5. Tap an entrant to change the fighter, the level or the name, or to turn a CPU into a person; people take turns at the same screen. Matches between CPUs can be watched or skipped (they are played out behind the bracket, not rolled with dice). The bracket is still there after closing the page.
 
 ### Replays
@@ -129,7 +131,7 @@ Forward tilts and forward smashes can be angled: hold the stick (or C-stick) for
 Every move of every fighter, with damage and frames: [MOVES.md](MOVES.md).
 
 ### Items
-Off by default: **Items** (Settings > Quick match, or the rules of a versus match) sets how often they fall. Stand beside one and press A to pick it up, press A again to throw it (with a direction; flick for a hard throw). Food, the heart, the mixtape and the cups work as soon as you walk into them. The bat, the neon tube, the fan and the slingshot are used with A and thrown with Z (S + A on a phone).
+Off by default: **Items** (Settings > Quick match, or the rules of a versus match) sets how often they fall. There are 34 kinds, and the rules of a match say which of them may come. Stand beside one and press A to pick it up, press A again to throw it (with a direction; flick for a hard throw). Food, the heart, the mixtape, the cups and the hot potato work as soon as you walk into them. Whatever stays in your hand (bat, neon tube, fan, frying pan, umbrella, slingshot, marker, camera, magnet, rocket, megaphone, bubble tea) is used with A and thrown with Z (S + A on a phone).
 
 | Item | What it does |
 |---|---|
@@ -148,6 +150,21 @@ Off by default: **Items** (Settings > Quick match, or the rules of a versus matc
 | XXL soda, espresso | Make you 1.5 or 0.6 times your size for 15 seconds; the other cup undoes it |
 | Feather | Three extra air jumps while you hold it |
 | Capsule-machine ball | Lets out a creature on your side: a fire-spitting plush dragon, a pinball, a freezing cloud or a music box that sends everyone near it to sleep |
+| Hot potato | Sticks to you and goes off after 8 seconds. Touch somebody and it is his |
+| Marker | Three strokes in the air you can stand on for 7 seconds. Down and A below the stage is a way back |
+| Rubber duck | Bounces six times, bigger and harder every time, and bursts at the end |
+| Camera | Takes a second. Whoever looks into the flash stands dazed; turn away in time. The picture is on the results screen |
+| Magnet | Pulls whoever is in front of you close, then throws him back |
+| Bottle rocket | Carries you where you steer. Let go (A or jump) and it flies on alone; hold on too long and it goes off under you |
+| Chattering teeth | March along the stage and bite. Kick them and they march for you |
+| Umbrella | Stabs with A. Hold up or jump while you fall and you sail; it takes one blow from above |
+| Megaphone | Three shouts that push everybody in front of you away and hurt nobody |
+| Jack-in-the-box | Waits with a boxing glove on a spring. A blow turns it round |
+| Bubble tea | Twelve pearls that stick and slow down; a dodge shakes one off |
+| Piñata | Hangs in the air. Break it for three items |
+| Traffic cone | A puts it on: it takes the next blow. Thrown, it lands on somebody else's head and does the same for him |
+| Trampoline | Unfolds where it lands and sends everybody up who comes down on it, for 8 seconds |
+| Frying pan | Slow, heavy, rings like a bell, sends shots back |
 
 ### Menus and settings
 **FIGHT!** starts the match you see on the right in one tap: your fighter, the CPU's fighter and level and the stage under them (the last one is Random) can be changed right there and are remembered. Everything else is a room of its own: Versus, Solo, Training, Records, Settings, Credits. Arrow keys, pads, mouse and fingers all work. Matches start with a 3-2-1 countdown. Pause with Esc or the II button.

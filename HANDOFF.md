@@ -4,7 +4,7 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 
 ## Done
 - **Fighters:** Volt, Blade, Puff, Ogre, Slick, Lancer, Golem, Hook, Mimic, Twins (two bodies, one player: `mains` against `players`, DEV_RULES "Fighter kits") and Shade (these seven are won in Adventure) are new; with them the planned roster of 16 is complete; Stick, Brick and Zip have complete kits; six outfits each. The roster may grow now, before the module split is through (owner decision 40).
-- **Items:** 16 new items and creatures, off by default; CPUs use them.
+- **Items:** 34 kinds and four creatures, off by default; CPUs use them. The last fifteen are the first part of owner decision 47 (34 fighters, 36 stages, 34 items for 1.0; every draft and the reasons: `docs/concepts-1.0.md`).
 - **Matches for 2 to 4**, teams, friendly fire, taking a team mate's stock.
 - **Set up** on the title: character select, stage select, rule sets (stock, time, stamina, handicap, five presets, five of your own), special matches (Giant, Tiny, Invisible, Super sudden death, Slow motion, Lightning, Fixed camera, Single button).
 - **Results screen** with places, statistics and victory poses.
@@ -21,6 +21,8 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 - **Colours:** the specials of every fighter have a colour of their own; ordinary swings stay white.
 - **Balance:** every pair of fighters is measured: at which percentage smashes take a stock, who wins between two CPUs, which throws lead into the next grab (GDD.md "The roster in numbers", `node tools/balance.js`). Between CPUs everybody wins between 26 and 75 % of the matches; Golem, Hook, Shade, Glitch and Mimic are still the weakest.
 - **Online:** two players, straight from device to device, with a list of open games, private codes, links and invitations by hand; no server of ours, no fees (owner decision 46; GDD.md "Online" and "Finding each other"). `src/net/` holds all of it. Tried over the real internet on 2026-12-24 with two of GitHub's machines (Actions, online-check, Run workflow: `tools/online-check.js`): it shows whether the free relays in `src/data/relays.js` still work; one that has gone is replaced there.
+- **Sets of games:** best of 3 or 5 with stages struck by turns: on one device, in tournaments, online. **Online** a match that drifts apart is set right by the host instead of being stopped, and sounds of a wrong guess are cut off.
+- **The same match everywhere:** `.github/workflows/same-match.yml` plays three matches in Node, Chromium, Firefox and WebKit after every push that touches the game; all four agree. (`check/same-1` is a leftover branch of the first try and can be deleted.)
 - **How to play:** fourteen lessons (Main menu, Learn); GDD.md "How to play".
 - **Training:** the partner repeats what he was shown (three takes of up to ten seconds, U or "Show him"); GDD.md "A partner who repeats".
 - **Name tags:** up to ten names with a fighter, controls and numbers of their own (Set up, under each player).
@@ -37,10 +39,8 @@ For whoever continues, a person or a session. CHANGELOG.md has the details of ev
 ## Left
 - **The owner's ears** (M3-AUD-07): every stage has its recorded music; which pieces miss his taste is for him to say. To change one: its score is `tools/music/songs/<stage>.js`; `node tools/music/press.js <stage>` (needs ffmpeg) writes the files; raise `v` in `src/data/discs.js`. A model that can hear is asked through the side branch `listen/tracks`: a push of `ask.json` (the questions) and the mp3 files it names starts a workflow there that sends them with the owner's key (the secret `OPENAI_API_KEY`); the answers are in the run's log, about 6 cents each. That branch is never merged.
 - **Sounds for the blows** (M3-AUD-01) and calls for a KO: a kit from 2026-12-22 that the owner has not heard is on the branch `claude/owner-session-2026-12-22d`. The 16 scores there are out of date: the recordings took their place, CPU's hardstyle is one of them.
-- **M5-MODE-01:** striking stages by hand before a match between people is left; the stage is drawn.
 - **M4-REL-01:** `sw.js` was tried in Chromium only; if a phone ever shows an old or broken page, `index.html?fresh` clears it.
-- **M4-DET-04:** checked in Chromium and Node only, no other engine was at hand; `node tools/browser-check.js` compares Firefox and WebKit where Playwright has them.
-- **Worth doing next:** M4-DET-06 (a CI check for the same numbers everywhere).
+- **Owner decision 47:** 17 fighters and 23 stages are still to be built, in batches (items M2-FTR-MORE, M2-STG-14).
 - **P-01** (fast and slow test tiers): the sections run side by side now (tests/parts.js), yet the whole check still takes almost 5 minutes on GitHub's machine and every implementer edit pays for it; under a minute was the goal. The slow part exists (`node tests/slow.js`, under four minutes on two cores) but nothing runs it by itself.
 - **People, not CPUs:** the balance numbers come from CPUs that play every fighter the same way. What the owner feels in his hands counts more; one line of numbers per move in `src/fighters/<key>.js` is all it takes to change it.
 
