@@ -3,6 +3,9 @@
 Owner decision 47 (2026-12-24): version 1.0 ships with more than the great example of the genre: 32 fighters, 32 stages, 32 items. "Draft extra concepts and have Astra choose the best." There were 17, 13 and 19; 32, 40 and 30 concepts were written, and Astra (OpenAI's model that also listens to the music) chose 15, 19 and 13 of them and said what would make each better. Its changes are taken unless a line below says otherwise. The order is Astra's.
 
 
+
+**Added by the owner afterwards** (2026-12-24, 02:56): the fighters Orbit and Magnus, the stages Orrery, Clock Tower, Balloon Regatta and Two Ships, the items Trampoline and Frying pan. They are listed below among those that were not chosen. That makes 34 fighters, 36 stages and 34 kinds of items.
+
 ## Fighters: 15 of 32
 
 - **Boing** (F04). his body is a coil spring. Crouching stores tension in three steps; he lands on heads and bounces on, every bounce higher; let go in the wrong direction he shoots off the stage.
