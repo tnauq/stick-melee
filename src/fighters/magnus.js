@@ -2,7 +2,7 @@ import { kitOf } from './workshop.js';
 // Magnus (ROADMAP M2-FTR-MORE, owner decision 47: the magnet man). Whoever he hits carries his charge for eight seconds, plus or minus, whatever he is at that moment (TRAITS.magnus, src/sim/crew-c.js): the same sign pushes away, the other one pulls in, the nearer the more. Down B turns him around, and with him everything.
 export const KIT_MAGNUS = kitOf({
   name: 'Magnus', desc: 'A magnet: his blows leave a charge that pushes away or pulls in', look: 'magnet', looks: 'A horseshoe magnet for a head, two poles, heavy boots, a belt of loose screws', speed: 'Heavy, slow to start', trait: 'magnus',
-  weight: 111, power: 1.18, walk: 4, dash: 7.4, initialDash: 10.2, full: -16, short: -10.8, dj: -14, jumpsquat: 5, airJumps: 1, wallJump: false, gravity: 0.84, maxFall: 15.8, fastFall: 19.8, airMax: 4.3, airAccel: 0.48, line: 4, head: 15, slideFriction: 0.88,
+  weight: 114, power: 1.26, walk: 4, dash: 7.4, initialDash: 10.2, full: -16, short: -10.8, dj: -14, jumpsquat: 5, airJumps: 1, wallJump: false, gravity: 0.84, maxFall: 15.8, fastFall: 19.8, airMax: 4.3, airAccel: 0.48, line: 4, head: 15, slideFriction: 0.88,
   idle: '40 60 30 70 | 14 8 -14 10 | 4 3', air: '80 40 -40 50 | 26 40 -14 40 | 0 0',
   taunt: [104, '@14 100 20 100 20 | 14 8 -14 8 | -4 2 > @30 84 40 116 40 | 14 8 -14 8 | -4 2 > @44 100 20 100 20 | 14 8 -14 8 | -4 2 > @60 84 40 116 40 | 14 8 -14 8 | -4 2 > @84 160 60 150 60 | 14 8 -14 8 | -10 2'],
   victory: [[110, '@18 160 70 150 70 | 16 6 -16 6 | -8 0 > @60 160 50 150 50 | 16 6 -16 6 | -10 0 > @110 160 70 150 70 | 16 6 -16 6 | -8 0'], [104, '@16 90 30 -40 100 | 14 8 -14 8 | -4 3 > @40 100 50 -40 100 | 14 8 -14 8 | -8 3 > @60 90 30 -40 100 | 14 8 -14 8 | -4 3'], [104, '@16 60 110 60 110 | 14 8 -14 8 | -4 2 > @104 60 110 60 110 | 14 8 -14 8 | -6 2']],
@@ -20,7 +20,7 @@ export const KIT_MAGNUS = kitOf({
     utilt: ['40 60 40 60 | 20 30 -12 30 | 6 9 > 170 10 168 10 | 12 6 -12 6 | -4 0 # hand 0 -4 18, body 0 -48 18', 6, 6, 14, 11.5, 34, 94, 88],
     dtilt: ['40 60 -20 60 | 60 100 -6 60 | 0 18 > 50 50 -50 50 | 84 4 -14 76 | -12 24 # foot 4 0 14, body 26 34 13', 5, 3, 13, 10, 28, 62, 40],
     dashatk: ['30 90 20 90 | 30 40 -20 30 | 18 4 > 40 80 20 90 | 50 40 -44 20 | 36 8 # body 30 -14 21, body 14 0 19', 6, 10, 18, 12, 40, 70, 48],
-    fsmash: ['-40 110 -50 110 | 10 10 -28 12 | -18 5 > 92 0 88 0 | 48 18 -42 6 | 20 9 # hand 4 0 20 !19/32/100/361, hand -20 0 15, body 26 -18 15 !14', 13, 3, 24, 17, 28, 96, 361, { chargeFrame: 5, electric: true }],
+    fsmash: ['-40 110 -50 110 | 10 10 -28 12 | -18 5 > 92 0 88 0 | 48 18 -42 6 | 20 9 # hand 4 0 20 !18/30/92/361, hand -20 0 15, body 26 -18 15 !14', 13, 3, 24, 16, 28, 88, 361, { chargeFrame: 5, electric: true }],
     usmash: ['20 50 10 50 | 44 84 4 74 | 4 20 > 176 0 174 0 | 8 4 -8 4 | 0 -4 # body 0 -58 22, hand 0 0 17, body 0 -28 17 !10.8', 9, 6, 20, 17, 36, 94, 88, { chargeFrame: 5, electric: true }],
     dsmash: ['150 60 140 60 | 30 50 -20 50 | -4 6 > 40 0 -40 0 | 50 80 -50 80 | 10 24 # body 34 32 19, body -34 32 19, body 0 32 17', 9, 6, 21, 15, 40, 82, 32, { chargeFrame: 5 }],
     nair: ['90 60 -80 60 | 40 80 0 80 | 0 0 > 100 0 -100 0 | 44 40 -44 40 | 0 0 # body 0 -8 29, hand 0 0 14, foot 0 0 13', 5, 16, 13, 11.5, 24, 84, 361, { landingLag: 12, autocancel: 24 }],

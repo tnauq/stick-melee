@@ -19,12 +19,12 @@ function stats(f) {   // one row: what the kit says, and the jumps as they come 
 // ---- the KO table ----
 // Measured as the tuning targets of GDD.md always were (tests/sim.js, section 19): the victim stands where the move hits, does not steer the launch, and from then on is a level 9 CPU that does all it can to come back. With survival DI the numbers would be about 45 % higher.
 const aim = {};   // where a smash hurts most: the tip of a blade, both of the Twins ... { 'blade fsmash golem': [dx, dy] }
-function pinned(g, a, v, mv, pc, at) {   // plays the move until its last hit has landed on a victim held at `at`; false = nothing hit
+function pinned(g, a, v, mv, pc, at) {   // (Rook is hit from behind: in front of him stands his tower; 3 per cent are Orbit's moon, not his smash) plays the move until its last hit has landed on a victim held at `at`; false = nothing hit
   g.startMatch({ countdown: 0, slots: [{ f: a, cpu: false }, { f: v, cpu: true, lv: 9 }], settings: { stage: 'battlefield', items: 'off' } }); g.setCpu(false); const P = g.opt('players'), p = P[0], q = P[1], n = P.find(o => o.lead === 0), m = g.platforms()[0], M = Object.assign({}, g.opt('attacks')[mv], p.s.moves[mv]), last = Math.max(1, ...[].concat(M.rehit || [])); for (let i = 0; i < 12; i++) g.update();
-  p.x = m.x + m.w / 2; p.y = m.y - 40; p.onGround = true; p.facing = 1; p.vx = 0; q.hp = pc; q.action = null; for (const o of P) if (o.lead === 1) { o.stocks = 0; o.x = -9000; } if (n) { n.x = p.x - 34; n.y = p.y; n.facing = 1; } g.startAttack(p, mv);
+  p.x = m.x + m.w / 2; p.y = m.y - 40; p.onGround = true; p.facing = 1; p.vx = 0; q.hp = pc; q.action = null; if (q.s.trait === 'rook') q.facing = 1; for (const o of P) if (o.lead === 1) { o.stocks = 0; o.x = -9000; } if (n) { n.x = p.x - 34; n.y = p.y; n.facing = 1; } g.startAttack(p, mv);
   let hits = 0; for (let i = 0; i < 90; i++) {   // the Twins: until she has hit as well (he holds the victim still for her with his own hit)
     q.x = p.x + at[0]; q.y = p.y + at[1]; q.vx = q.vy = q.kbVx = q.kbVy = 0; q.onGround = !at[1]; q.hitstun = 0; q.hitstop = 0; q.action = null; q.attackFrame = 0; q.jumpsquat = 0; q.ledge = false;
-    const h = q.hp; if (n && i === 6 && n.attackFrame === 0) g.startAttack(n, mv); g.update(); if (q.hp > h) hits++; const she = n && n.attackFrame > 0 && hits < 2; if (q.hp > h && p.attackFrame >= last && !she) return { p, q }; if (p.attackFrame === 0 && !she && i > 8) return hits && !n ? { p, q } : false;
+    const h = q.hp; if (n && i === 6 && n.attackFrame === 0) g.startAttack(n, mv); g.update(); const got = q.hp > h + 3.5; if (got) hits++; const she = n && n.attackFrame > 0 && hits < 2; if (got && p.attackFrame >= last && !she) return { p, q }; if (p.attackFrame === 0 && !she && i > 8) return hits && !n ? { p, q } : false;
   }
   return false;
 }

@@ -2,7 +2,7 @@ import { kitOf } from './workshop.js';
 // Rikishi (ROADMAP M2-FTR-MORE, owner decision 47): a sumo wrestler. He walks, and what is weak does not stop him while a foot stands (TRAITS.rikishi, src/sim/crew.js); he pushes instead of hitting, and whoever he gets hold of leaves the ring.
 export const KIT_RIKISHI = kitOf({
   name: 'Rikishi', desc: 'Walks through weak hits, pushes, stamps, and throws like nobody else', look: 'sumo', looks: 'A topknot, a belt, a great deal of everything', speed: 'Very slow, falls like a stone', trait: 'rikishi', walkTakes: 9,
-  weight: 126, power: 1.12, scale: 1.1, walk: 3.4, dash: 5.9, initialDash: 13, full: -15.4, short: -10, dj: -13, jumpsquat: 6, airJumps: 1, wallJump: false, gravity: 0.9, maxFall: 17, fastFall: 21, airMax: 3.9, airAccel: 0.4, line: 4.4, head: 13, bodyR: 19, slideFriction: 0.84, stand: { near: 21, far: -21, drop: 10 },
+  weight: 126, power: 1.07, scale: 1.1, walk: 3.4, dash: 5.9, initialDash: 13, full: -15.4, short: -10, dj: -13, jumpsquat: 6, airJumps: 1, wallJump: false, gravity: 0.9, maxFall: 17, fastFall: 21, airMax: 3.9, airAccel: 0.4, line: 4.4, head: 13, bodyR: 19, slideFriction: 0.84, stand: { near: 21, far: -21, drop: 10 },
   idle: '46 70 30 80 | 40 44 -40 44 | 6 10', air: '80 40 60 50 | 50 70 -10 60 | 0 0', grabReach: 14,
   taunt: [110, '@16 60 60 50 60 | 40 44 -40 44 | 14 14 > @34 80 30 -60 30 | 92 20 -30 16 | -24 4 > @48 80 30 -60 30 | 100 10 -30 16 | -26 4 > @56 60 40 40 40 | 44 50 -44 50 | 12 16 > @72 100 0 -100 0 | 40 44 -40 44 | 0 10 > @98 100 0 -100 0 | 40 44 -40 44 | 0 10'],
   victory: [[110, '@20 50 50 40 50 | 50 60 -50 60 | 24 18 > @60 50 50 40 50 | 50 60 -50 60 | 26 18 > @84 46 70 30 80 | 26 20 -26 20 | -4 4'], [100, '@20 160 20 -40 40 | 40 44 -40 44 | -4 10 > @30 70 0 -40 40 | 40 44 -40 44 | 6 10 > @46 30 100 20 110 | 26 20 -26 20 | -6 4'], [110, '@16 80 30 -60 30 | 92 20 -30 16 | -24 4 > @36 80 30 -60 30 | 104 6 -30 16 | -28 4 > @46 60 40 40 40 | 44 50 -44 50 | 12 16 > @64 40 90 30 100 | 40 44 -40 44 | 0 10']],
@@ -19,7 +19,7 @@ export const KIT_RIKISHI = kitOf({
     utilt: ['30 40 20 40 | 44 54 -44 54 | 12 16 > 150 30 140 40 | 36 34 -36 34 | -10 6 # hand 0 -4 18, body 12 -54 20', 6, 5, 13, 9.5, 38, 88, 86],
     dtilt: ['50 30 -40 40 | 60 90 -30 60 | 0 24 > 60 20 -60 20 | 88 6 -20 70 | -8 28 # foot 4 0 15, body 28 32 15', 5, 3, 14, 10, 32, 60, 70],
     dashatk: ['-30 60 -40 60 | 40 60 -40 40 | 10 8 > -50 30 -60 30 | 60 30 -50 20 | -12 6 # body 26 -8 29', 7, 9, 19, 13, 56, 62, 46],
-    fsmash: ['10 130 10 130 | 30 50 -46 40 | -14 14 > 92 0 88 0 | 58 26 -58 14 | 26 12 # hand 10 0 24, body 40 -12 22, body 22 -12 18 !15', 10, 4, 24, 20, 46, 86, 32, { chargeFrame: 4 }],
+    fsmash: ['10 130 10 130 | 30 50 -46 40 | -14 14 > 92 0 88 0 | 58 26 -58 14 | 26 12 # hand 10 0 24, body 40 -12 22, body 22 -12 18 !15', 10, 4, 24, 20, 40, 72, 32, { chargeFrame: 4 }],
     usmash: ['100 0 -100 0 | 44 50 -44 50 | 0 14 > 160 30 -160 -30 | 38 34 -38 34 | 0 6 # body 0 -76 30, body 0 -50 24', 8, 5, 23, 18, 42, 86, 88, { chargeFrame: 5 }],
     dsmash: ['80 30 -80 30 | 100 40 -30 20 | -14 6 > 60 40 -60 40 | 56 60 -56 60 | 4 24 # body 34 30 22, body -34 30 22, body 0 28 20', 8, 5, 23, 16, 46, 72, 34, { chargeFrame: 5 }],
     nair: ['80 40 -80 40 | 60 80 -40 80 | 0 0 > 100 10 -100 10 | 50 40 -50 40 | 0 0 # body 0 -4 36 @6-11, body 0 -4 32 @12-24 !9.2/16/64/361', 5, 19, 13, 13.5, 26, 82, 361, { landingLag: 15, autocancel: 26 }],
