@@ -10,7 +10,7 @@ export const KIT_SNOWBALL = kitOf({
   names: 'Twig slaps / Carrot stab / Bucket butt / Snow shovel / Belly slide / Avalanche arm / Hat trick / Slush / Snow angel / Carrot dive / Rear bump / Bucket up / Bottom ball / Heads up / Pack snow / Geyser / Shake off',
   say: ['throws his head; B again and the rest of him goes after it', 'rolls and grows; hold for longer', 'the smaller he is, the higher', 'bursts and goes down one size'],
   throws: { fthrow: [7, 48, 64, 42], bthrow: [8, 46, 70, 42], uthrow: [6, 58, 78, 88], dthrow: [6, 66, 26, 74] },
-  cpu: { near: 64, hop: 0.02, like: { ftilt: 1.4, usmash: 0.4 }, likeAir: { nair: 1.3, bair: 1.5 }, thr: [{ t: 'dthrow', hp: [0, 70] }, { t: 'bthrow', hp: [90, 999] }], b: [{ s: 'n', p: 0.014, at: [130, 380], face: true }, { s: 's', p: 0.02, at: [240, 700], room: 260, face: true, air: false, hold: 60 }, { s: 's', p: 0.012, at: [110, 300], room: 300, face: true, air: false }, { s: 'd', p: 0.012, at: [0, 60], foe: 'ground' }] },
+  cpu: { near: 64, hop: 0.02, like: { ftilt: 1.4, usmash: 0.4 }, likeAir: { nair: 1.3, bair: 1.5 }, thr: [{ t: 'dthrow', hp: [0, 70] }, { t: 'bthrow', hp: [90, 999] }], b: [{ s: 'n', p: 0.014, at: [130, 380], face: true }, { s: 's', p: 0.02, at: [240, 700], room: 260, face: true, air: false, hold: 60 }, { s: 's', p: 0.012, at: [110, 300], room: 300, face: true, air: false }, { s: 'd', p: 0.024, at: [0, 70], foe: 'ground' }, { s: 'd', p: 0.05, at: [0, 80], foe: 'startup', air: false }] },
   moves: {
     jab: ['30 100 30 90 | 14 26 -14 26 | 0 8 > 96 0 30 90 | 22 24 -18 22 | 8 6 # hand 4 0 11, body 22 -16 12', 3, 2, 7, 3, 10, 42, 361],
     jab2: ['30 90 30 100 | 18 26 -14 26 | 4 8 > 30 90 100 0 | 24 24 -20 22 | 12 6 # body 34 -20 13, body 20 -14 12', 4, 3, 12, 5, 22, 62, 40],
