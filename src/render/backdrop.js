@@ -213,7 +213,7 @@ export function createBackdrop(cv) {
     const W = Math.max(1, Math.round(f.cssW * f.scale)), H = Math.max(1, Math.round(f.cssH * f.scale)); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     const ck = f.key + '|' + f.w, C = cache[ck] || (cache[ck] = compile(f.key, f.w)), S = C.S, L = S.look(f), aspect = f.cssW / f.cssH, { eye, VP } = planeCamera(f.view, aspect);
     const sl = Math.hypot(...L.sun), sun = L.sun.map(v => v / sl), solid = [{ m: C.still, M: I }], list = solid;
-    const glowing = [], front = []; C.parts.forEach(({ q, m }) => { const r = q.at(f.time, f), list = q.over && !(f.boss && f.boss.deep) ? front : q.add ? glowing : solid; (r && (!r.length || Array.isArray(r[0])) ? r : [r]).forEach(M => { if (M) list.push({ m, M }); }); });
+    const glowing = [], front = []; C.parts.forEach(({ q, m }) => { const r = q.at(f.time, f), list = q.over && !(f.boss && f.boss.deep) ? front : q.add ? glowing : solid; (r && typeof r[0] !== 'number' ? r : [r]).forEach(M => { if (M) list.push({ m, M }); }); });
     f.platforms.forEach((q, i) => { if (q.y > 5000) return; const pk = [i, q.w, q.h, q.depth || 0, q.tilts ? 0 : q.slope || 0, f.form].join('|');   // (a piece that is gone is far below)
       const m = C.plats[pk] || (C.plats[pk] = meshVao(61 + i, b => q.main ? S.deck(b, q.w, q.depth, i) : S.plat(b, q.w, q, i)));
       list.push({ m, M: matPlace(q.x + q.w / 2 - BD_CENTRE, BD_GROUND - q.y - (q.slope ? q.slope * q.w / 2 : 0), 0, q.slope ? { rz: -Math.atan(q.slope), s: [Math.hypot(1, q.slope), 1, 1] } : {}) }); });
