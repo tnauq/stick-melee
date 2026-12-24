@@ -3348,7 +3348,7 @@ function cpuBusy(c, t, inp, stage) {   // M2-CPU-GOLEM (exact name): what a CPU 
 function cpuMain(c) { return (STAGES[currentStage] || {}).isles ? cpuBody(c) : platforms[0]; }   // M2-STG-10 (exact name)
 function cpuBody(c) {   // M2-STG-07e (exact name): the solid body the CPU plays on: the nearest main, non-track platform by horizontal distance; platforms[0] on a one-body stage (ties keep the first)
   let best = platforms[0], bd = Infinity;
-  platforms.forEach(q => { if (!q.main || q.track || q.away) return; const d = c.x < q.x ? q.x - c.x : c.x > q.x + q.w ? c.x - q.x - q.w : 0; if (d < bd) { bd = d; best = q; } });
+  platforms.forEach(q => { if (!q.main || q.track || q.away || q.gone || q.wall) return; const d = c.x < q.x ? q.x - c.x : c.x > q.x + q.w ? c.x - q.x - q.w : 0; if (d < bd) { bd = d; best = q; } });
   return best;
 }
 

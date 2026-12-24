@@ -55,7 +55,7 @@ lvAdd('market', { name: 'Night Market', blast: [-226, 226, 205, -110], main: { w
   acts: [{ id: 'scooter', every: 1320, at: 780, warn: 130, dur: 112, alt: [lvScooter(1), lvScooter(-1)], sound: ['horn', 'swing'] }] });
 
 // A child's room: blocks fall and stay as ground until the toy train comes through and knocks them over.
-const lvBlock = (dx, at, gone) => ({ dx, dy: 98, w: 98, depth: 98, ledges: [false, false], look: 'block', motion: { hz: true, every: 2700, keys: [[0, 0, 760], [at, 0, 760], [at + 34, 0, 0]], out: [[0, at], [gone, 2700]] } });
+const lvBlock = (dx, at, gone) => ({ dx, dy: 98, w: 98, depth: 98, ledges: [false, false], look: 'block', motion: { hz: true, every: 2700, keys: [[0, 0, 760], [at, 0, 760], [at + 34, 0, 0], [gone, 0, 0]], out: [[0, at], [gone, 2700]] } });
 lvAdd('toybox', { name: 'Toy Box', blast: [-224, 224, 202, -110], main: { w: 760 }, spawns: [-170, 170, -70, 70], bodies: [lvBlock(104, 360, 2146), lvBlock(558, 820, 2204), lvBlock(331, 1280, 2175)], plats: [{ dx: 286, dy: 262, w: 188, look: 'shelf' }],
   acts: [...[[104, 360], [558, 820], [331, 1280]].map(([dx, at], i) => ({ id: 'fall' + i, every: 2700, at: at + 12, warn: 102, dur: 22, box: [dx - 2, 0, dx + 100, 110], hit: { dmg: 12, bkb: 38, kbg: 60, angle: 68, again: 40 }, sound: [null, 'land'], shake: 5 })), { id: 'train', every: 2700, at: 2100, warn: 130, dur: 156, box: [-96, 0, 96, 58], move: [[0, -330, 0], [156, 1090, 0]], hit: { dmg: 10, bkb: 38, kbg: 60, angle: 60, dir: 1, again: 120 }, sound: ['horn', 'puff'] }] });
 

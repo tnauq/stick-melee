@@ -94,6 +94,10 @@ export function hardLanding(key, p, v, G) {   // (exact name) ice: whoever comes
 export function badGround(key, G, soon = 46) {   // (exact name) -> [{ x, r, jump }] in the world; jump = low and moving: over it rather than away from it
   const S = STAGES[key]; if (!S || !S.lives || !G.on()) { const m0 = G.platforms()[0]; return m0.holes ? m0.holes.map(([a, b]) => ({ x: (a + b) / 2, r: (b - a) / 2 + 16 })) : []; } const m = G.platforms()[0], mf = G.mf(), L = (m.holes || []).map(([a, b]) => ({ x: (a + b) / 2, r: (b - a) / 2 + 16 }));
   (S.holes || []).forEach(H => { const q = actAt(H, mf); if (q && q.t < 0 && q.t > -soon) L.push({ x: m.x + q.A.dx + q.A.w / 2, r: q.A.w / 2 + 18 }); });
-  actsAt(S, mf).forEach(q => { const A = q.A; if (q.t < -soon || (!A.hit && !A.push && !A.away) || (A.live && q.t >= A.live[1])) return; const F = actShape(q, m, Math.max(0, q.t + 8)), [l, t, r, b] = F.box || [F.ball[0] - F.ball[2], F.ball[1] - F.ball[2], F.ball[0] + F.ball[2], F.ball[1] + F.ball[2]]; if (b < m.y - 78 || t > m.y) return; L.push({ x: (l + r) / 2, r: (r - l) / 2 + 24, jump: m.y - t < 84 && (!!A.move || r - l > m.w * 0.7), wide: r - l > m.w * 0.7, now: q.t > -14 }); });
+  actsAt(S, mf).forEach(q => {
+    const A = q.A; if (q.t < -soon || (!A.hit && !A.push && !A.away) || (A.live && q.t >= A.live[1])) return; const box = t => { const F = actShape(q, m, Math.max(0, Math.min(A.dur, t))); return F.box || [F.ball[0] - F.ball[2], F.ball[1] - F.ball[2], F.ball[0] + F.ball[2], F.ball[1] + F.ball[2]]; };
+    const span = (a, b) => { const p = box(a), z = box(b); return [Math.min(p[0], z[0]), Math.min(p[1], z[1]), Math.max(p[2], z[2]), Math.max(p[3], z[3])]; }; let F = span(q.t, q.t + (A.move ? soon / 4 : 8)); if (A.move) { const way = span(Math.max(0, q.t), A.dur); if (way[2] - way[0] < m.w * 0.8) F = way; }   // a short way: out of all of it; a long one: over what comes
+    const [l, t, r, b] = F; if (b < m.y - 78 || t > m.y) return; const wide = r - l > m.w * 0.7; L.push({ x: (l + r) / 2, r: (r - l) / 2 + 24, jump: m.y - t < 84 && (!!A.move || wide), wide, now: q.t > -14 });
+  });
   return L;
 }
